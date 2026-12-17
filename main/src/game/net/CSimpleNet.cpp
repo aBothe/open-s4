@@ -388,6 +388,48 @@ void CC_THISCALL S4R_CSimpleNet_SetMessageLiteral(CSimpleNet *self)
     S4R_NO_TAIL_JUMP();
 }
 
+/* WSAStartup, through the runtime-filled slot 0xA3246C (stdcall, two arguments) */
+#define SIMPLENET_WSASTARTUP ((int (CC_STDCALL *)(uint32_t, void *))IAT_PTR(0x00A3246C))
+
+/* SetMessage through vtable slot 21 (0x6044AC + 0x54), as the original calls it */
+static void SimpleNetSetMessageSlot21(CSimpleNet *self, const char *text, bool flag)
+{
+    void *const fn = (*reinterpret_cast<void *const *const *>(self))[21];
+    reinterpret_cast<void (CC_THISCALL *)(CSimpleNet *, const char *, bool)>(fn)(self, text, flag);
+}
+
+int CSimpleNet::StartWinsock()
+{
+    uint8_t wsadata[0x190];
+    SIMPLENET_TRACE(1, reinterpret_cast<const char *>(0x00664F60), 1, 1);
+    const int err = SIMPLENET_WSASTARTUP(0x101, wsadata);
+
+    /* WSAEINPROGRESS 10036, WSAEPROCLIM 10067, WSASYSNOTREADY 10091, WSAVERNOTSUPPORTED 10092 */
+    const uint32_t index = static_cast<uint32_t>(err) - 10036u;
+    if (index == 0) {
+        SimpleNetSetMessageSlot21(this, reinterpret_cast<const char *>(0x00664EB8), true);
+    } else if (index == 31) {
+        SimpleNetSetMessageSlot21(this, reinterpret_cast<const char *>(0x00664ED4), true);
+    } else if (index == 55) {
+        SimpleNetSetMessageSlot21(this, reinterpret_cast<const char *>(0x00664F4C), true);
+    } else if (index == 56) {
+        SimpleNetSetMessageSlot21(this, reinterpret_cast<const char *>(0x00664F20), true);
+    }
+
+    /* the version bytes: the high byte is the first vararg, as the original pushes it first */
+    SIMPLENET_TRACE(1, reinterpret_cast<const char *>(0x00664E90), static_cast<int>(wsadata[1]), static_cast<int>(wsadata[0]));
+    SIMPLENET_TRACE(1, reinterpret_cast<const char *>(0x00664E7C), reinterpret_cast<const char *>(&wsadata[4]));
+    SIMPLENET_TRACE(1, reinterpret_cast<const char *>(0x00664E7C), reinterpret_cast<const char *>(&wsadata[0x105]));
+    return SN_FIELD(uint8_t, 0xCC) == 0 ? 1 : 0;
+}
+
+int CC_THISCALL S4R_CSimpleNet_StartWinsock(CSimpleNet *self)
+{
+    const int result = self->StartWinsock();
+    S4R_NO_TAIL_JUMP();
+    return result;
+}
+
 /* 0x580170 (vtable slot 5), see CSimpleNet.hpp */
 #define S4R_WINMM_timeGetTime ((uint32_t (CC_STDCALL *)(void))IAT_PTR(0x005C194C))  /* WINMM timeGetTime */
 #define S4R_SIMPLENET_TIMEOUT (*reinterpret_cast<const uint32_t *>(0x00A31B70))

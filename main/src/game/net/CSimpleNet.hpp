@@ -87,6 +87,12 @@ public:
      * string at 0x6829C4 (an empty string in the binary) and the flag false. The original's SEH frame is not rebuilt. */
     void SetMessageLiteral();
 
+    /* Vtable slot 23 at 0x57F3E0 (thiscall, no stack argument, plain ret; the name is a guess): calls WSAStartup(0x101,
+     * &wsadata) through the runtime slot 0xA3246C, sets an error message through vtable slot 21 for the error codes
+     * 10036, 10067, 10091 and 10092 (the other codes, and 0, set nothing), traces the version and the description and
+     * the status of the WSADATA, and returns 1 when the flag at +0xCC is clear, else 0. The name is a guess. */
+    int StartWinsock();
+
     /* Vtable slot 5 at 0x580170 (thiscall, no stack argument; returns al): walks the circular list whose sentinel is
      * pointed to by +0xBC, but only when +0xC0 is set. For each node whose stamp at +8 plus the timeout at 0xA31B70 is
      * older than timeGetTime, it increments the count at +0xC, stamps the time, calls the slot 18 predicate with the
@@ -182,6 +188,7 @@ msvc6::MsvcString *CC_THISCALL S4R_CSimpleNet_CopyBufferTo(game::net::CSimpleNet
 msvc6::MsvcString *CC_THISCALL S4R_CSimpleNet_CopyEmbeddedTextTo(game::net::CSimpleNet *self, msvc6::MsvcString *out); /* 0x57FA30 */
 void CC_THISCALL S4R_CSimpleNet_SetMessage(game::net::CSimpleNet *self, const char *text, bool flag); /* 0x57EE80 */
 void CC_THISCALL S4R_CSimpleNet_SetMessageLiteral(game::net::CSimpleNet *self); /* 0x57F050 */
+int CC_THISCALL S4R_CSimpleNet_StartWinsock(game::net::CSimpleNet *self); /* 0x57F3E0 */
 bool CC_THISCALL S4R_CSimpleNet_PollNodes(game::net::CSimpleNet *self); /* 0x580170 */
 bool CC_THISCALL S4R_CSimpleNet_SelectSockets(game::net::CSimpleNet *self, int which); /* 0x57FB00 */
 void CC_THISCALL S4R_CSimpleNet_SendPacket(game::net::CSimpleNet *self, uint32_t arg1, uint32_t arg2, const uint8_t *src, uint32_t len, uint32_t queued, uint32_t compress); /* 0x57FF80 */
