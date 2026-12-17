@@ -2834,6 +2834,7 @@ static const hooks::Hook kHooks[] = {
     {0x0041CFB0, {0x8A, 0x44, 0x24, 0x04, 0x56}, (void *)S4R_IBuildingRole_ScalarDeleting, "IBuildingRole::ScalarDeleting"},
     {0x0041E7C0, {0xC7, 0x01, 0x44, 0x42, 0x5C}, (void *)S4R_IBuildingRole_SetVtableOnly, "IBuildingRole::SetVtableOnly (0x41E7C0; stores the interface vptr)"},
     {0x004723C0, {0x8A, 0x44, 0x24, 0x04, 0x56}, (void *)S4R_CEntityEvent_DeletingDestructor, "CEntityEvent::DeletingDestructor (0x4723C0; scalar deleting destructor)"},
+    {0x0049DB70, {0x8B, 0x44, 0x24, 0x04, 0x85}, (void *)S4R_CEcoEntry_SetByte1E, "game::ecosector::CEcoEntry::SetByte1E (0x49DB70; clamps 0..99 into +0x1E)"},
     {0x00429070, {0x53, 0x55, 0x56, 0x57, 0x8B}, (void *)S4R_IBuildingRole_Dump, "IBuildingRole::Dump"},
     {0x004297D0, {0x8B, 0x44, 0x24, 0x04, 0x85}, (void *)S4R_IBuildingRole_ScaledCount, "IBuildingRole::ScaledCount"},
     {0x00429E00, {0xA1, 0xC0, 0x26, 0xA3, 0x00}, (void *)S4R_IBuildingRole_BaseStep, "IBuildingRole::BaseStep"},

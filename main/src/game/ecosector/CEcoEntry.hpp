@@ -13,11 +13,20 @@ struct CEcoEntry {
     uint8_t unknown00[4];  /* +0x00: not known */
     int32_t field4;        /* +0x04: read by CEcoManager::Field4Of (slot 33) */
     int32_t field8;        /* +0x08: read by CEcoManager::Field8Of (slot 32) */
+    uint8_t unknown0C[0x12]; /* +0x0C..+0x1D: not known */
+    uint8_t byte1E;        /* +0x1E: written by SetByte1E (0x49DB70), read by slot 79 (0x4FBD10) */
+
+    /* 0x49DB70 (thiscall, one stack argument, ret 4): clamps the value to 0..99, stores it at +0x1E and returns it */
+    uint32_t SetByte1E(int32_t value);
 };
 
 static_assert(offsetof(CEcoEntry, field4) == 0x04, "CEcoEntry::field4");
 static_assert(offsetof(CEcoEntry, field8) == 0x08, "CEcoEntry::field8");
+static_assert(offsetof(CEcoEntry, byte1E) == 0x1E, "CEcoEntry::byte1E");
 
 } /* namespace game::ecosector */
+
+/* the hook entries (dllmain.cpp) */
+uint32_t CC_THISCALL S4R_CEcoEntry_SetByte1E(game::ecosector::CEcoEntry *self, int32_t value);
 
 #endif
