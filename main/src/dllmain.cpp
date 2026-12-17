@@ -51,6 +51,7 @@
 #include "msvc6/MsvcListNode.hpp"
 #include "msvc6/MsvcListHead.hpp"
 #include "msvc6/MsvcPairIterBool.hpp"
+#include "msvc6/MsvcNodeCursor.hpp"
 #include "game/ecosector/CEcoSector_Dtor.hpp"
 #include "game/ecosector/CEcoSector_Ctor.hpp"
 #include "game/ecosector/CEcoPointerList.hpp"
@@ -1682,6 +1683,7 @@ static const hooks::Hook kHooks[] = {
     {0x0041F160, {0x53, 0x8B, 0x5C, 0x24, 0x08}, (void *)S4R_CBuilding_Save, "CBuilding::Save (slot 1; 0x41F160; base save then object list then fields then role slot 28 byte and role dump)"},
     {0x0041F270, {0x56, 0x8B, 0xF1, 0xE8, 0xC8}, (void *)S4R_CBuilding_Refresh, "CBuilding::Refresh (slot 3; 0x41F270; clears flag bits 9 and 10; re-registers; role slot 7; and 0x42A690 when the role's object is set)"},
     {0x0041F8E0, {0xA0, 0x02, 0x4C, 0x79, 0x00}, (void *)S4R_CBuilding_FillGlobals, "CBuilding::FillGlobals (slot 5; 0x41F8E0; fills the globals 0x732CF0 to 0x732CAE from this and the role's slot 5; returns 0x732C98)"},
+    {0x00514FE0, {0x8B, 0x41, 0x04, 0x85, 0xC0}, (void *)msvc6::S4R_MsvcNodeCursor_SeekNonEmpty, "msvc6::MsvcNodeCursor::SeekNonEmpty (guess: owner not known; 0x514FE0; seeks the first node with a positive count and returns bool)"},
     {0x004966A0, {0x8B, 0xC1, 0x8B, 0x4C, 0x24}, (void *)msvc6::S4R_MsvcPairIterBool_Init, "msvc6::MsvcPairIterBool::Init (guess: the pair constructor behind the map insert 0x496450; 0x4966A0; copies the dword and the byte; returns this)"},
     {0x004203D0, {0x8B, 0x44, 0x24, 0x04, 0x85}, (void *)S4R_CBuilding_SetWord46WhenZero, "CBuilding::SetWord46WhenZero (slot 17; 0x4203D0; stores the low word of the value at +0x46 if the flag is zero; sets bit 0x20 of +0x14 if the value is above zero; else clears it)"},
     {0x00420380, {0x8B, 0x44, 0x24, 0x04, 0x83}, (void *)S4R_CBuilding_NotifyIds, "CBuilding::NotifyIds (slot 31; 0x420380; the object list at +0x5C gets NotifyEach with the value)"},
