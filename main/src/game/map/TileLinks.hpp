@@ -48,6 +48,10 @@ public:
        record's last word when that index is larger. The mark is a signed compare-by-store. */
     static void AppendEntry(uint8_t *list, uint32_t value);
 
+    /* 0x51F100 (cdecl, two stack arguments: the record index, the value; plain ret). Appends value to the list of the record
+       unless it is already there; see TileLinks.cpp. */
+    static void AddWord(uint32_t index, uint32_t value);
+
     /* 0x51F1D0 (cdecl, two stack arguments: the record index, then the value; plain ret; name a guess): removes value from the
        link list of the record at index (its words_ pointer in the record table at 0x9040F8), with RemoveEntry. */
     static void RemoveFromRecord(uint32_t index, uint32_t value);
@@ -61,6 +65,7 @@ CC_CDECL void S4R_TileLinks_Release(void *list);
 CC_CDECL void S4R_TileLinks_ReleaseEntries(void *list);
 CC_CDECL bool S4R_TileLinks_RemoveEntry(void *list, uint32_t value);
 CC_CDECL void S4R_TileLinks_AppendEntry(void *list, uint32_t value);
+CC_CDECL void S4R_TileLinks_AddWord(uint32_t index, uint32_t value);
 CC_CDECL void S4R_TileLinks_RemoveFromRecord(uint32_t index, uint32_t value);
 
 #endif

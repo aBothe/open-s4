@@ -142,7 +142,50 @@ void TileLinks::RemoveFromRecord(uint32_t index, uint32_t value)
     RemoveEntry(list, value);
 }
 
+/* 0x51F100 (cdecl, two stack arguments: the record index, the value; plain ret). The list of the record is the count byte at +0,
+   the head word at +2 and one word per entry from +4. When the value is among the entries nothing changes. Otherwise, when the
+   slot after the last entry is free (its high byte is 0xFF), the value is appended. Else the list is copied to a block from
+   AllocateLinks (0x51F030) of the same count, the record takes the new block, the old list is released, and the value is
+   appended to the new list. TouchLinks (0x51EDD0, a no-op) is called last in both cases. */
+void TileLinks::AddWord(uint32_t index, uint32_t value)
+{
+    TileRecord &record = TileRecord::At(index);
+    uint8_t *list = reinterpret_cast<uint8_t *>(record.Words());
+    const uint32_t count = list[0];
+    const uint16_t *words = reinterpret_cast<const uint16_t *>(list + 4);
+    for (uint32_t k = 0; k < count; ++k)
+    {
+        if (words[k] == value)
+            return;
+    }
+
+    if (list[5 + 2 * count] == 0xFFu)
+    {
+        AppendEntry(list, value);
+    }
+    else
+    {
+        uint8_t *fresh = AllocateLinks(count);
+        record.SetWords(reinterpret_cast<uint16_t *>(fresh));
+        /* the copy is (count + 3) / 2 dwords: the head and the words (the original copies the dwords with one loop) */
+        const uint32_t dwords = (count + 3) >> 1;
+        const uint32_t *src = reinterpret_cast<const uint32_t *>(list);
+        uint32_t *dst = reinterpret_cast<uint32_t *>(fresh);
+        for (uint32_t k = 0; k < dwords; ++k)
+            dst[k] = src[k];
+        Release(list);
+        AppendEntry(fresh, value);
+    }
+    TouchLinks();
+}
+
 } // namespace game::map
+
+CC_CDECL void S4R_TileLinks_AddWord(uint32_t index, uint32_t value)
+{
+    game::map::TileLinks::AddWord(index, value);
+    S4R_NO_TAIL_JUMP();
+}
 
 CC_CDECL void S4R_TileLinks_Release(void *list)
 {
