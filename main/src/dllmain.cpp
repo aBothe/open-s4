@@ -1400,6 +1400,7 @@ static const hooks::Hook kHooks[] = {
     {0x00450460, {0x56, 0x8B, 0xF1, 0x57, 0x8B}, (void *)S4R_CHunterRole_Release, "CHunterRole::Release"},
     {0x0040D8A0, {0xA1, 0x24, 0xC7, 0x62, 0x00}, (void *)S4R_CEntityEvent_ReturnGlobal62C724, "CEntityEvent::ReturnGlobal62C724 (slot 0; 0x40D8A0; reads the global 0x62C724)"},
     {0x00474610, {0x8B, 0xD1, 0x57, 0xB9, 0x18}, (void *)S4R_CGroupMgr_ClearEntries, "CGroupMgr::ClearEntries (vtable slot 2; 0x474610)"},
+    {0x00474970, {0x53, 0x55, 0x8B, 0x6C, 0x24}, (void *)S4R_CGroupMgr_DrainEntry, "CGroupMgr::DrainEntry (vtable slot 8; 0x474970)"},
     {0x004749D0, {0x8B, 0x44, 0x24, 0x04, 0x56}, (void *)S4R_CGroupMgr_FlagBit0, "CGroupMgr::FlagBit0 (vtable slot 9; 0x4749D0)"},
     {0x00474650, {0x8B, 0x44, 0x24, 0x04, 0x56}, (void *)S4R_CGroupMgr_ValueAt68, "CGroupMgr::ValueAt68 (vtable slot 3; 0x474650)"},
     {0x00474680, {0x8B, 0x44, 0x24, 0x04, 0x56}, (void *)S4R_CGroupMgr_AddressAt6C, "CGroupMgr::AddressAt6C (vtable slot 4; 0x474680)"},

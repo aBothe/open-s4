@@ -28,6 +28,22 @@ uint8_t *CC_THISCALL S4R_CGroupMgr_AddressAt6C(CGroupMgr *self, uint32_t a, uint
 }
 
 /* the flags are one byte each at +4 (99 of them); the entries follow from +0x68 */
+void CGroupMgr::DrainEntry(uint32_t a, uint32_t b)
+{
+    uint8_t *entry = reinterpret_cast<uint8_t *>(this) + 0x68 + EntryIndex(a, b) * 0xCC;
+    int32_t *count = reinterpret_cast<int32_t *>(entry);
+    while (*count > 0) {
+        int32_t old = *count;
+        uint16_t word = *reinterpret_cast<uint16_t *>(entry + 2 + 2 * old);
+        typedef void(CC_THISCALL * Fn)(CGroupMgr *, uint32_t, uint32_t, uint32_t);
+        reinterpret_cast<Fn>(VFUNC(this, 6))(this, a, b, word);
+        if (*count >= old)
+            --*count;
+        if (*count <= 0)
+            break;
+    }
+}
+
 void CGroupMgr::ClearEntries()
 {
     uint8_t *base = reinterpret_cast<uint8_t *>(this);
@@ -53,4 +69,10 @@ int32_t CC_THISCALL S4R_CGroupMgr_FlagBit0(CGroupMgr *self, uint32_t a, uint32_t
     int32_t bit = self->FlagBit0(a, b);
     S4R_NO_TAIL_JUMP();
     return bit;
+}
+
+void CC_THISCALL S4R_CGroupMgr_DrainEntry(CGroupMgr *self, uint32_t a, uint32_t b)
+{
+    self->DrainEntry(a, b);
+    S4R_NO_TAIL_JUMP();
 }

@@ -18,6 +18,11 @@ public:
      * 99 entries (9 rows of 11, 204 bytes apart) */
     void ClearEntries();
 
+    /* 0x474970 (vtable slot 8; thiscall, two stack arguments (a, b), ret 8): drains the entry (a, b). While its count at +0x68 is
+     * positive, the virtual slot 6 is called with (a, b, the word at entry +0x6A + 2 * count); the count is then lowered by one unless
+     * slot 6 already lowered it below the count it was called with */
+    void DrainEntry(uint32_t a, uint32_t b);
+
     /* 0x4749D0 (vtable slot 9; thiscall, two stack arguments, ret 8): bit 0 of the flag byte at +4 + (11 * a + b) (0 or 1) */
     int32_t FlagBit0(uint32_t a, uint32_t b);
 
@@ -29,5 +34,6 @@ int32_t CC_THISCALL S4R_CGroupMgr_ValueAt68(CGroupMgr *self, uint32_t a, uint32_
 uint8_t *CC_THISCALL S4R_CGroupMgr_AddressAt6C(CGroupMgr *self, uint32_t a, uint32_t b);
 void CC_THISCALL S4R_CGroupMgr_ClearEntries(CGroupMgr *self);
 int32_t CC_THISCALL S4R_CGroupMgr_FlagBit0(CGroupMgr *self, uint32_t a, uint32_t b);
+void CC_THISCALL S4R_CGroupMgr_DrainEntry(CGroupMgr *self, uint32_t a, uint32_t b);
 
 #endif
