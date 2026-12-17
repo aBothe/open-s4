@@ -111,7 +111,7 @@ Generated from `tools\rtti.py` (the binary's RTTI names) and the source tree: "d
 | CEcoManager | 5F5264 | covered (declared, hooked) | game/ecosector/CEcoManager.hpp | 78 |
 | CEconomyGameInfo | 5D7498 | covered (declared, hooked) | game/info/CEconomyGameInfo.hpp | 2 |
 | CEcoSector | 5D6BBC | covered (declared, hooked) | game/ecosector/CEcoSector.hpp | 11 |
-| CEffects | 5D6F60 | covered (declared, hooked) | game/CEffects.hpp | 16 |
+| CEffects | 5D6F60 | covered (declared, hooked) | game/CEffects.hpp | 19 |
 | CEndStatistic | 5D70BC | covered (declared, hooked) | game/CEndStatistic.hpp | 11 |
 | CEntityEvent | 5C2524 | covered (declared, hooked) | game/CEntityEvent.hpp | 1 |
 | CEntityTask | 5C3018 | covered (declared, hooked) | game/CEntityTask.hpp | 3 |

@@ -7,6 +7,7 @@
 #include "game/CEffects.hpp"
 #include "engine/IGfxEngine.hpp"
 #include "resources/CGfxManager.hpp"
+#include "resources/CSoundManager.hpp"
 
 /* 0x4A3B40 (thiscall, one argument, ret 4): the int32 at this + index * 4 + 0x441B8 */
 int32_t CEffects::ReadTable441B8(int32_t index)
@@ -432,5 +433,175 @@ int32_t CC_THISCALL S4R_CEffects_PlaceMoveEntry(CEffects *self, uint32_t from, u
 void CC_THISCALL S4R_CEffects_SetLimits(CEffects *self, int32_t a1, int32_t a2, int32_t a3, int32_t a4, int32_t a5)
 {
     self->SetLimits(a1, a2, a3, a4, a5);
+    S4R_NO_TAIL_JUMP();
+}
+
+/* 0x4A32D0 (see the header); the record functions at + 0x34 are fastcall-like: ecx = entry, edx = 0x789968, one stack argument */
+typedef void(CC_FASTCALL *RecordFn)(void *, void *, int32_t);
+
+uint32_t CEffects::PopRing()
+{
+    uint8_t *const base = reinterpret_cast<uint8_t *>(this);
+    const uint32_t group = *reinterpret_cast<const uint32_t *>(base + 0x24) & 0xFu;
+    const int32_t limit = static_cast<int32_t>(*reinterpret_cast<const uint16_t *>(base + group * 2 + 0x30));
+    const int32_t pos = *reinterpret_cast<const int32_t *>(base + 0x2C);
+    if (pos >= limit) {
+        return 0;
+    }
+    const uint32_t ringSlot = (group << 6) + static_cast<uint32_t>(pos);
+    const uint32_t index = *reinterpret_cast<const uint16_t *>(base + ringSlot * 2 + 0xB0);
+    *reinterpret_cast<int32_t *>(base + 0x2C) = pos + 1;
+    GAME_VAR(uint8_t, 0x00789C32) = 1;
+    GAME_VAR(uint8_t, 0x00789C31) = 0;
+
+    uint8_t *const entry = base + 0x41B0 + static_cast<uintptr_t>(index) * 60;
+    const uint32_t kEdx = 0x00789968u;
+    if (*entry == 0x0B) {
+        const uint32_t sub = *reinterpret_cast<const uint32_t *>(entry + 0x30);
+        if (sub == 0 || sub >= 0x1000) {
+            return 0;
+        }
+        uint8_t *const other = base + 0x41B0 + static_cast<uintptr_t>(sub) * 60;
+        if (*other == 0 || *other == 0x0B) {
+            return 0;
+        }
+        const int32_t arg1 = static_cast<int32_t>(*reinterpret_cast<const uint32_t *>(base + 0x20) -
+                                                  *reinterpret_cast<const uint32_t *>(other + 8));
+        reinterpret_cast<RecordFn>(*reinterpret_cast<const uint32_t *>(other + 0x34))(other, reinterpret_cast<void *>(kEdx), arg1);
+        const int32_t arg2 = static_cast<int32_t>(*reinterpret_cast<const uint32_t *>(base + 0x20) -
+                                                  *reinterpret_cast<const uint32_t *>(entry + 8));
+        reinterpret_cast<RecordFn>(*reinterpret_cast<const uint32_t *>(entry + 0x34))(entry, reinterpret_cast<void *>(kEdx), arg2);
+    } else {
+        const int32_t arg = static_cast<int32_t>(*reinterpret_cast<const uint32_t *>(base + 0x20) -
+                                                 *reinterpret_cast<const uint32_t *>(entry + 8));
+        reinterpret_cast<RecordFn>(*reinterpret_cast<const uint32_t *>(entry + 0x34))(entry, reinterpret_cast<void *>(kEdx), arg);
+    }
+    GAME_VAR(uint32_t, 0x00789C28) = *reinterpret_cast<const uint32_t *>(entry + 0x10);
+    GAME_VAR(uint32_t, 0x00789C2C) = *reinterpret_cast<const uint32_t *>(entry + 0x14);
+    return 0x00789968u;
+}
+
+uint32_t CC_THISCALL S4R_CEffects_PopRing(CEffects *self)
+{
+    const uint32_t r = self->PopRing();
+    /* not a tail call: a jump at the end would hide this slot's ret from tools/checkrets.py */
+    S4R_NO_TAIL_JUMP();
+    return r;
+}
+
+/* 0x4A3B50 (see the header) */
+void CEffects::SampleEntry(int32_t index, uint32_t *a, uint32_t *b, uint32_t *c, uint32_t *d)
+{
+    uint8_t *const base = reinterpret_cast<uint8_t *>(this);
+    uint8_t *const entry = base + 0x41B0 + static_cast<uintptr_t>(static_cast<uint32_t>(index)) * 60;
+    const uint8_t *const clock = *reinterpret_cast<const uint8_t *const *>(0xA32A04);
+    const uint32_t now = *reinterpret_cast<const uint32_t *>(clock + 0x20);
+    const uint32_t start = *reinterpret_cast<const uint32_t *>(entry + 8);
+    const int32_t elapsed = (now < start) ? 0 : static_cast<int32_t>(now - start);
+    const int32_t span = static_cast<int32_t>(entry[3]);
+
+    *a = entry[1];
+    if (elapsed >= span) {
+        *b = *reinterpret_cast<const uint32_t *>(entry + 0x18);
+        *c = *reinterpret_cast<const uint32_t *>(entry + 0x1C);
+    } else if (elapsed <= 0) {
+        *b = *reinterpret_cast<const uint32_t *>(entry + 0x10);
+        *c = *reinterpret_cast<const uint32_t *>(entry + 0x14);
+    } else {
+        const int32_t lo = static_cast<int32_t>(*reinterpret_cast<const uint32_t *>(entry + 0x10));
+        const int32_t hi = static_cast<int32_t>(*reinterpret_cast<const uint32_t *>(entry + 0x18));
+        const int32_t num = static_cast<int32_t>(static_cast<uint32_t>(hi - lo) * static_cast<uint32_t>(elapsed));
+        *b = static_cast<uint32_t>(num / span + lo);
+        const int32_t lo2 = static_cast<int32_t>(*reinterpret_cast<const uint32_t *>(entry + 0x14));
+        const int32_t hi2 = static_cast<int32_t>(*reinterpret_cast<const uint32_t *>(entry + 0x1C));
+        const int32_t num2 = static_cast<int32_t>(static_cast<uint32_t>(hi2 - lo2) * static_cast<uint32_t>(elapsed));
+        *c = static_cast<uint32_t>(num2 / span + lo2);
+    }
+    *d = entry[5];
+}
+
+void CC_THISCALL S4R_CEffects_SampleEntry(CEffects *self, int32_t index, uint32_t *a, uint32_t *b, uint32_t *c, uint32_t *d)
+{
+    self->SampleEntry(index, a, b, c, d);
+    /* not a tail call: a jump at the end would hide this slot's ret 0x14 from tools/checkrets.py */
+    S4R_NO_TAIL_JUMP();
+}
+
+/* 0x4A3180 (see the header) */
+void CEffects::UpdateCells(int32_t pos)
+{
+    uint8_t *const base = reinterpret_cast<uint8_t *>(this);
+    const int32_t row = pos >> 4;
+    if (row != *reinterpret_cast<const int32_t *>(base + 0x28)) {
+        int32_t colLo = *reinterpret_cast<const int32_t *>(base + 0xC) >> 4;
+        int32_t colHi = *reinterpret_cast<const int32_t *>(base + 0x1C) >> 4;
+        if (colLo > 0) {
+            colLo -= 1;
+        }
+        if (colHi < 0x3F) {
+            colHi += 1;
+        }
+        *reinterpret_cast<int32_t *>(base + 0x28) = row;
+        for (uint32_t i = 0; i < 0x20; ++i) {
+            reinterpret_cast<uint32_t *>(base + 0x30)[i] = 0;
+        }
+        if (colLo <= colHi) {
+            const uint32_t cell = (static_cast<uint32_t>(row) << 6) + static_cast<uint32_t>(colLo);
+            int32_t count = colHi - colLo + 1;
+            uint16_t *cellWord = reinterpret_cast<uint16_t *>(base + 0x20B0 + static_cast<uintptr_t>(cell) * 2);
+            const uint32_t now = *reinterpret_cast<const uint32_t *>(base + 0x20);
+            do {
+                uint32_t idx = *cellWord;
+                while (idx != 0) {
+                    uint8_t *const entry = base + 0x41B0 + static_cast<uintptr_t>(idx) * 60;
+                    const uint32_t next = *reinterpret_cast<const uint16_t *>(entry + 0x3A);
+                    const uint32_t start = *reinterpret_cast<const uint32_t *>(entry + 8);
+                    const int32_t diff = static_cast<int32_t>(now - start);
+                    if (diff >= 0) {
+                        const int32_t span = *reinterpret_cast<const int32_t *>(entry + 0xC);
+                        if (diff >= span) {
+                            UnlinkEntry(static_cast<int32_t>(idx));
+                            FreeEntry(static_cast<int32_t>(idx));
+                        } else {
+                            if (entry[2] != 0) {
+                                const uint8_t flag = entry[2];
+                                entry[2] = 0;
+                                if (diff == 0) {
+                                    resources::CSoundManager *const sound = *reinterpret_cast<resources::CSoundManager *const *>(0xA32A20);
+                                    sound->PlaySoundFXAt(flag, static_cast<int32_t>(*reinterpret_cast<const uint32_t *>(entry + 0x10)),
+                                                         static_cast<int32_t>(*reinterpret_cast<const uint32_t *>(entry + 0x14)), 0);
+                                }
+                            }
+                            if (entry[1] == 0) {
+                                UnlinkEntry(static_cast<int32_t>(idx));
+                                FreeEntry(static_cast<int32_t>(idx));
+                            } else {
+                                const uint32_t group = *reinterpret_cast<const uint32_t *>(entry + 0x14) & 0xFu;
+                                uint16_t *const countWord = reinterpret_cast<uint16_t *>(base + group * 2 + 0x30);
+                                const uint32_t c = *countWord;
+                                if (c < 0x40) {
+                                    *countWord = static_cast<uint16_t>(c + 1);
+                                    *reinterpret_cast<uint16_t *>(base + ((group << 6) + c) * 2 + 0xB0) = static_cast<uint16_t>(idx);
+                                }
+                            }
+                        }
+                    }
+                    idx = next;
+                }
+                ++cellWord;
+                count -= 1;
+            } while (count != 0);
+        }
+    }
+
+    *reinterpret_cast<int32_t *>(base + 0x24) = pos;
+    *reinterpret_cast<int32_t *>(base + 0x2C) = 0;
+    reinterpret_cast<uint32_t(CC_THISCALL *)(void *)>(VFUNC(this, 2))(this);
+}
+
+void CC_THISCALL S4R_CEffects_UpdateCells(CEffects *self, int32_t pos)
+{
+    self->UpdateCells(pos);
+    /* not a tail call: a jump at the end would hide this slot's ret 4 from tools/checkrets.py */
     S4R_NO_TAIL_JUMP();
 }

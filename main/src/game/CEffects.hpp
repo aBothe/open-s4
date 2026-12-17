@@ -96,6 +96,31 @@ public:
        at + 0xC, + 0x10, + 0x14, + 0x18 and + 0x1C. + 0x20 takes the dword at + 0x20 of the object at 0xA32A04; + 0x24 and
        + 0x28 become -1 and + 0x2C becomes 0. */
     void SetLimits(int32_t a1, int32_t a2, int32_t a3, int32_t a4, int32_t a5);
+
+    /* 0x4A32D0 (thiscall, no argument, ret; vtable slot 2): takes the next index from the ring at + 0xB0 (the count and the
+       limit word for the group of + 0x24 are at + 0x2C and + 0x30). When the count reaches the limit it returns 0. Otherwise
+       the entry at this + 0x41B0 + index * 60 is taken: type 0xB entries call the entry named by their + 0x30 index first
+       (when that index is valid and that entry is neither empty nor type 0xB), then their own record function (+ 0x34) with
+       the difference of + 0x20 and the entry's + 0x8. The record functions are called with ecx = entry, edx = 0x789968 and
+       one stack argument (callee cleans). The + 0x10 and + 0x14 of the entry go to 0x789C28 and 0x789C2C. Returns 0x789968. */
+    uint32_t PopRing();
+
+    /* 0x4A3B50 (thiscall, five arguments, ret 0x14; vtable slot 13): index selects the entry at this + 0x41B0 + index * 60.
+       The byte at + 1 goes to a. The elapsed time is the dword at + 0x20 of the object at 0xA32A04 minus the dword at + 8
+       of the entry (0 when it is before it). With span = the byte at + 3: when elapsed >= span, b and c take + 0x18 and
+       + 0x1C; when elapsed <= 0 they take + 0x10 and + 0x14; otherwise both are interpolated linearly from + 0x10 to + 0x18
+       and from + 0x14 to + 0x1C, by elapsed / span. d takes the byte at + 5. */
+    void SampleEntry(int32_t index, uint32_t *a, uint32_t *b, uint32_t *c, uint32_t *d);
+
+    /* 0x4A3180 (thiscall, one argument, ret 4; vtable slot 1): pos >> 4 is the row. When it equals the row at + 0x28 nothing
+       is walked. Otherwise the row is stored at + 0x28, the 32 words from + 0x30 are cleared, and the columns from the
+       limit at + 0xC (minus 1 when above 0) to the limit at + 0x1C (plus 1 below 0x3F) are walked. For each cell the chain of
+       entries at the word index of the cell (+ 0x20B0 table) is followed through the word at entry + 0x3A. An entry whose
+       time (this + 0x20 minus the dword at entry + 8) is negative is skipped; one at or past
+       its span at + 0xC is unlinked and freed; the others play their pending sound (+ 2 flag, when the time is 0) and are
+       queued on the ring of group (entry + 0x14 & 0xF) at + 0xB0 while the group count at + 0x30 is below 0x40, or else
+       unlinked and freed. At the end + 0x24 takes pos, + 0x2C becomes 0 and the object's slot 2 (PopRing) runs. */
+    void UpdateCells(int32_t pos);
 };
 
 /* the hook entries (thiscall) */
@@ -115,5 +140,8 @@ int32_t CC_THISCALL S4R_CEffects_PlaceResourceEntry(CEffects *self, int32_t reso
 int32_t CC_THISCALL S4R_CEffects_PlaceSettlerEntry(CEffects *self, int32_t job, int32_t a2, int32_t x, int32_t y, int32_t record, int32_t tickOffset);
 int32_t CC_THISCALL S4R_CEffects_PlaceMoveEntry(CEffects *self, uint32_t from, uint32_t to, int32_t tickOffset);
 void CC_THISCALL S4R_CEffects_SetLimits(CEffects *self, int32_t a1, int32_t a2, int32_t a3, int32_t a4, int32_t a5);
+uint32_t CC_THISCALL S4R_CEffects_PopRing(CEffects *self);
+void CC_THISCALL S4R_CEffects_SampleEntry(CEffects *self, int32_t index, uint32_t *a, uint32_t *b, uint32_t *c, uint32_t *d);
+void CC_THISCALL S4R_CEffects_UpdateCells(CEffects *self, int32_t pos);
 
 #endif
