@@ -2181,6 +2181,8 @@ static const hooks::Hook kHooks[] = {
     {0x0046F830, {0xA1, 0x50, 0xC6, 0x62, 0x00}, (void *)S4R_CManakopter_TypeId, "game::simulation::CManakopter::TypeId (slot 0)"},
     {0x00470590, {0x33, 0xC0, 0xC3, 0x90, 0x90}, (void *)S4R_CManakopter_ReturnZero, "game::simulation::CManakopter::ReturnZero (slot 5)"},
     {0x0046EC40, {0x56, 0x57, 0x8B, 0x7C, 0x24}, (void *)S4R_CManakopter_Slot16, "game::simulation::CManakopter::Slot16 (slot 16)"},
+    {0x0046EC20, {0x8B, 0x44, 0x24, 0x04, 0x33}, (void *)S4R_CManakopter_AddToWalkerList, "game::simulation::CManakopter::AddToWalkerList (0x46EC20; appends the id to the walker list)"},
+    {0x0046EC70, {0x8B, 0x44, 0x24, 0x04, 0x83}, (void *)S4R_CManakopter_RemoveFromWalkerList, "game::simulation::CManakopter::RemoveFromWalkerList (0x46EC70; removes the id from the walker list)"},
     {0x00470570, {0x66, 0x8B, 0x41, 0x50, 0x8B}, (void *)S4R_CManakopter_Slot28, "game::simulation::CManakopter::Slot28 (slot 28, 0x470570)"},
     {0x0046EC60, {0x8B, 0x44, 0x24, 0x04, 0x83}, (void *)S4R_CManakopter_NotifyWalkers, "game::simulation::CManakopter::NotifyWalkers (slot 29, 0x46EC60)"},
     {0x0046F840, {0x56, 0x8B, 0xF1, 0xE8, 0x18}, (void *)S4R_CManakopter_DeletingDestructor, "game::simulation::CManakopter::DeletingDestructor (slot 2, 0x46F840)"},

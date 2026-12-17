@@ -7,6 +7,7 @@
  */
 #include "s4.h"
 #include "game/objects/CManakopter.hpp"
+#include "game/objects/ObjectIdList.hpp"
 
 namespace game::simulation {
 
@@ -42,12 +43,37 @@ int game::simulation::CManakopter::ReturnZero()
     return 0;
 }
 
-/* 0x46EC40 (thiscall, one argument; ret 4): virtual slot 16 of CManakopter. The walker helper 0x46EC70 (not rebuilt) gets the argument
-   first; then virtual slot 30 of this gets it too. */
+/* 0x46EC20 (thiscall, one argument: the id; ret 4): the walker list at +0x54 gets the id, and the value is the word +8 of this */
+void game::simulation::CManakopter::AddToWalkerList(uint32_t id)
+{
+    const uint32_t value = *reinterpret_cast<const uint16_t *>(reinterpret_cast<const uint8_t *>(this) + 0x08);
+    reinterpret_cast<game::simulation::ObjectIdList *>(reinterpret_cast<uint8_t *>(this) + 0x54)->AppendIdAndNotify(value, id);
+}
+
+void CC_THISCALL S4R_CManakopter_AddToWalkerList(game::simulation::CManakopter *self, uint32_t id)
+{
+    self->AddToWalkerList(id);
+    S4R_NO_TAIL_JUMP();
+}
+
+/* 0x46EC70 (thiscall, one argument: the id; ret 4): RemoveIdAndNotify on the walker list at +0x54 */
+void game::simulation::CManakopter::RemoveFromWalkerList(uint32_t id)
+{
+    reinterpret_cast<game::simulation::ObjectIdList *>(reinterpret_cast<uint8_t *>(this) + 0x54)->RemoveIdAndNotify(id);
+}
+
+void CC_THISCALL S4R_CManakopter_RemoveFromWalkerList(game::simulation::CManakopter *self, uint32_t id)
+{
+    self->RemoveFromWalkerList(id);
+    S4R_NO_TAIL_JUMP();
+}
+
+/* 0x46EC40 (thiscall, one argument; ret 4): virtual slot 16 of CManakopter. RemoveFromWalkerList gets the argument first; then
+   virtual slot 30 of this gets it too. */
 void game::simulation::CManakopter::Slot16(uint32_t arg)
 {
     using ArgFn = void(CC_THISCALL *)(void *, uint32_t);
-    reinterpret_cast<ArgFn>(static_cast<uintptr_t>(0x0046EC70u))(this, arg);
+    RemoveFromWalkerList(arg);
     void *const *vtable = *reinterpret_cast<void *const *const *>(this);
     reinterpret_cast<ArgFn>(vtable[30])(this, arg);
 }
@@ -59,15 +85,14 @@ void CC_THISCALL S4R_CManakopter_Slot16(game::simulation::CManakopter *self, uin
 }
 
 /* 0x470570 (thiscall, one argument; ret 4): virtual slot 28. The word at +0x50 loses bit 1 and gains bit 2 (the original's low-byte
-   and/or does the same to the word); then 0x46EC20 (not rebuilt) gets the object and the argument. */
+   and/or does the same to the word); then AddToWalkerList gets the argument. */
 void game::simulation::CManakopter::Slot28(uint32_t arg)
 {
-    using ArgFn = void(CC_THISCALL *)(void *, uint32_t);
     uint8_t *const base = reinterpret_cast<uint8_t *>(this);
     uint16_t flags = *reinterpret_cast<const uint16_t *>(base + 0x50);
     flags = static_cast<uint16_t>((flags & ~0x0002u) | 0x0004u);
     *reinterpret_cast<uint16_t *>(base + 0x50) = flags;
-    reinterpret_cast<ArgFn>(static_cast<uintptr_t>(0x0046EC20u))(this, arg);
+    AddToWalkerList(arg);
 }
 
 void CC_THISCALL S4R_CManakopter_Slot28(game::simulation::CManakopter *self, uint32_t arg)
@@ -93,8 +118,6 @@ game::simulation::CManakopter *CC_THISCALL S4R_CManakopter_DeletingDestructor(ga
     return r;
 }
 
-/* 0x46EC60 (thiscall, one argument; ret 4): virtual slot 29. The walker list at +0x54 gets the argument through 0x47A240 (not
-   rebuilt). */
 /* 0x46E960 (thiscall, one argument; ret 4): virtual slot 30. The original body is only the return. */
 void game::simulation::CManakopter::Slot30(uint32_t arg)
 {
@@ -107,11 +130,10 @@ void CC_THISCALL S4R_CManakopter_Slot30(game::simulation::CManakopter *self, uin
     S4R_NO_TAIL_JUMP();
 }
 
+/* 0x46EC60 (thiscall, one argument; ret 4): virtual slot 29. The walker list at +0x54 gets NotifyEach with the argument. */
 void game::simulation::CManakopter::NotifyWalkers(uint32_t arg)
 {
-    using ListArgFn = void(CC_THISCALL *)(void *, uint32_t);
-    uint8_t *const walkers = reinterpret_cast<uint8_t *>(this) + 0x54;
-    reinterpret_cast<ListArgFn>(static_cast<uintptr_t>(0x0047A240u))(walkers, arg);
+    reinterpret_cast<game::simulation::ObjectIdList *>(reinterpret_cast<uint8_t *>(this) + 0x54)->NotifyEach(arg);
 }
 
 void CC_THISCALL S4R_CManakopter_NotifyWalkers(game::simulation::CManakopter *self, uint32_t arg)

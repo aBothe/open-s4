@@ -20,21 +20,28 @@ public:
     /* 0x470590 (thiscall, no arguments; ret): virtual slot 5 of CManakopter. Returns 0. */
     int ReturnZero();
 
-    /* 0x46EC40 (thiscall, one argument; ret 4): virtual slot 16 of CManakopter. Calls the walker helper 0x46EC70 with the argument,
-       then virtual slot 30 of this with the same argument. The name is a guess until the walker is decoded. */
+    /* 0x46EC40 (thiscall, one argument; ret 4): virtual slot 16 of CManakopter. Calls RemoveFromWalkerList with the argument,
+       then virtual slot 30 of this with the same argument. */
     void Slot16(uint32_t arg);
 
     /* 0x470570 (thiscall, one argument; ret 4): virtual slot 28 of CManakopter. Sets bit 2 and clears bit 1 of the word at +0x50,
-       then calls 0x46EC20 (thiscall, one argument, not rebuilt; it adds the object's id to the walker list at +0x54). */
+       then calls AddToWalkerList with the argument. */
     void Slot28(uint32_t arg);
+
+    /* 0x46EC20 (thiscall, one argument: the id; ret 4): appends the id to the walker list at +0x54 (AppendIdAndNotify; the value is
+       the word +8 of this manakopter). */
+    void AddToWalkerList(uint32_t id);
+
+    /* 0x46EC70 (thiscall, one argument: the id; ret 4): removes the id from the walker list at +0x54 (RemoveIdAndNotify). */
+    void RemoveFromWalkerList(uint32_t id);
 
     /* 0x46F840 (thiscall, one argument, flags; ret 4): virtual slot 2 of CManakopter 0x5CBBE4, the scalar deleting destructor. It
        runs the base destructor 0x46F860 (CManakopter's base part, with an EH frame; called by address, not rebuilt) on this, and when
        bit 0 of flags is set it frees the object through 0x5AFEF6 (cdecl). It returns this. The same shape as CWheeler::DeletingDestructor. */
     CManakopter *DeletingDestructor(unsigned flags);
 
-    /* 0x46EC60 (thiscall, one argument; ret 4): virtual slot 29 of CManakopter. Passes the argument to 0x47A240 (thiscall, not
-       rebuilt) on the walker list at +0x54, which calls virtual slot 20 of each walker with the argument. The name is a guess. */
+    /* 0x46EC60 (thiscall, one argument; ret 4): virtual slot 29 of CManakopter. Passes the argument to ObjectIdList::NotifyEach
+       on the walker list at +0x54, which calls virtual slot 20 of each walker with the argument. The name is a guess. */
     void NotifyWalkers(uint32_t arg);
 
     /* 0x46E960 (thiscall, one argument; ret 4): virtual slot 30 of CManakopter. The body is empty; the argument is ignored. */
@@ -52,5 +59,7 @@ game::simulation::CManakopter *CC_THISCALL S4R_CManakopter_DeletingDestructor(ga
 void CC_THISCALL S4R_CManakopter_NotifyWalkers(game::simulation::CManakopter *self, uint32_t arg);
 void CC_THISCALL S4R_CManakopter_Slot30(game::simulation::CManakopter *self, uint32_t arg);
 void CC_THISCALL S4R_CManakopter_TakeDamage(game::simulation::CManakopter *self, int amount);
+void CC_THISCALL S4R_CManakopter_AddToWalkerList(game::simulation::CManakopter *self, uint32_t id);
+void CC_THISCALL S4R_CManakopter_RemoveFromWalkerList(game::simulation::CManakopter *self, uint32_t id);
 
 #endif
