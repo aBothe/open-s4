@@ -301,6 +301,27 @@ void CC_THISCALL S4R_CEffects_SetEntryPair20(CEffects *self, uint32_t index, int
     S4R_NO_TAIL_JUMP();
 }
 
+/* 0x4A3EA0 (thiscall, one stack argument, ret 4): for an index in 1..0xFFF whose entry has kind 0xB, returns 1 when its byte
+   +0x18 was nonzero and clears that byte; otherwise returns 0 and changes nothing. */
+uint8_t CEffects::TakeEntryFlag18(uint32_t index)
+{
+    if (index == 0 || index >= 0x1000)
+        return 0;
+    uint8_t *const entry = reinterpret_cast<uint8_t *>(this) + 0x41B0 + static_cast<uintptr_t>(index) * 60;
+    if (entry[0] != 0xB)
+        return 0;
+    const uint8_t was = entry[0x18];
+    entry[0x18] = 0;
+    return was != 0 ? 1 : 0;
+}
+
+uint8_t CC_THISCALL S4R_CEffects_TakeEntryFlag18(CEffects *self, uint32_t index)
+{
+    const uint8_t result = self->TakeEntryFlag18(index);
+    S4R_NO_TAIL_JUMP();
+    return result;
+}
+
 /* 0x4A3E20 (thiscall, one stack argument, ret 4; no result): for an index in 1..0xFFF whose entry has kind 0xB and whose partner
    (the dword at +0x30) is in 1..0xFFF with a kind other than 0 and 0xB, the entry is unlinked, filled from the partner's entry by
    0x4A2DB0 (thiscall, one argument, ret 4; not rebuilt) and linked again. */

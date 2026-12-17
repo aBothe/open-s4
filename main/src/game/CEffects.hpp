@@ -58,6 +58,10 @@ public:
        0xB), unlinks the index, fills it from the partner's entry (0x4A2DB0) and links it again */
     void RefillFromPartner(uint32_t index);
 
+    /* 0x4A3EA0 (thiscall, one stack argument, ret 4): for a kind 0xB entry, returns 1 when its byte +0x18 was set, and clears it;
+       returns 0 otherwise (and for index 0 or >= 0x1000) */
+    uint8_t TakeEntryFlag18(uint32_t index);
+
     /* vtable slot 3 (0x4A33A0; thiscall, no arguments, ret 0): if this is not null, calls slot 0 of the object at this + 8 with 1
        (its scalar deleting destructor, the member's vtable pointer is the dword at +8). */
     void ReleaseMember();
@@ -194,6 +198,7 @@ int32_t CC_THISCALL S4R_CEffects_RefillEntry(CEffects *self, int32_t index, int3
 int32_t CC_THISCALL S4R_CEffects_FillFromFreeHead(CEffects *self, uint32_t arg1, uint32_t index, uint32_t arg3);
 void CC_THISCALL S4R_CEffects_SetEntryPair20(CEffects *self, uint32_t index, int32_t a2, int32_t a3);
 void CC_THISCALL S4R_CEffects_RefillFromPartner(CEffects *self, uint32_t index);
+uint8_t CC_THISCALL S4R_CEffects_TakeEntryFlag18(CEffects *self, uint32_t index);
 void CC_THISCALL S4R_CEffects_ReleaseMember(CEffects *self);
 void CC_THISCALL S4R_CEffects_FreeEntry(CEffects *self, int32_t index);
 void CC_THISCALL S4R_CEffects_ReleaseEntry(CEffects *self, int32_t index);
