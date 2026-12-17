@@ -42,6 +42,9 @@ public:
        the object's virtual slot 15 equals the dword at [+0x60]+0x50 and its virtual slot 10 returns more than 0. */
     uint32_t FindOwnedNeighbour();
 
+    /* 0x46E6F0 (thiscall, no arguments; ret 0): the id of the first object of a neighbour scan of the vehicle's cell. The scan walks the 465 pairs of the offset table at 0x5F8130 (dx at 4k, dy at 4k + 1, signed bytes), reads the cell word of the grid 0x681E08 (width 0x6829A8) when both coordinates are below the width, calls the cdecl helper 0x402D90 on a non-zero cell word, and returns the first id whose object has word +0x0C equal to 0x17. Else 0. What the value 0x17 means is not established. */
+    uint32_t FindNearbyWord0C17();
+
     /* 0x46A020 (thiscall, no arguments; ret 0): advances the vehicle's motion by the time since the last call (the clock is
        the dword at +0x20 of the object at 0xA32A04, kept at +0x2C of the vehicle). Only the kinds 6, 16 and 17 (the byte at
        +0x67) move: kind 16 keeps the remainder of its step counter at +0x24; kinds 6 and 17 step the position through
@@ -242,6 +245,7 @@ int CC_THISCALL S4R_CVehicle_HealthFrame(game::simulation::CVehicle *self);
 void CC_THISCALL S4R_CVehicle_AddHealthStep(game::simulation::CVehicle *self, unsigned foundId);
 uint32_t CC_THISCALL S4R_CVehicle_FindNearbyMarkedObject(game::simulation::CVehicle *self);
 uint32_t CC_THISCALL S4R_CVehicle_FindOwnedNeighbour(game::simulation::CVehicle *self);
+uint32_t CC_THISCALL S4R_CVehicle_FindNearbyWord0C17(game::simulation::CVehicle *self);
 void CC_THISCALL S4R_CVehicle_AdvanceMotion(game::simulation::CVehicle *self);
 void CC_THISCALL S4R_CVehicle_DestroyBase(game::simulation::CVehicle *self);
 void CC_THISCALL S4R_CVehicle_Write(game::simulation::CVehicle *self, msvc6::OStream *stream);

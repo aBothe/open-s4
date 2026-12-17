@@ -52,7 +52,7 @@ public:
        (+4) picks: 6 -> the mixin's slot 0 with (this, position, 0x200000); 7 -> (this, position, 0x100000); 8 -> first the
        entry's words +0xA and +0xC are set from the dword at +0x18 when either is negative, then the same call with 0x100000;
        otherwise the mixin's slot 0 with (this, -1, 0). Position = (word +0xC << 16) + word +0xA (signed). Finally the virtual
-       slot 36 (0x46E6F0, not rebuilt) runs on this. */
+       slot 36 (0x463F60, not rebuilt) runs on this. */
     void Slot47();
 
     /* 0x463AA0 (thiscall, no arguments; ret 0; not a virtual slot). Returns 0 when the record at +0x60 is null or its dword at
@@ -70,6 +70,10 @@ public:
        address of the rebuilt function) on this. When the bit 0x200 of the dword at +0x14 is set, stores the low byte of
        RatioTableEntry() at 0x732CAC and of LevelTableEntry() at 0x732CAD. Returns the address 0x732C98. */
     uint32_t Slot5();
+
+    /* 0x46E780 (thiscall, one argument not read; ret 4; not a virtual slot). Calls the virtual slot 10 of this; when its result is
+       below the dword at +0x30 of the record at +0x60, adds the byte at 0x732BB0 to the byte at +0x21. The name is a guess. */
+    void AccumulateStep(uint32_t unusedA);
 };
 
 }
@@ -85,5 +89,6 @@ void CC_THISCALL S4R_CCatapult_Slot47(game::simulation::CCatapult *self);
 uint32_t CC_THISCALL S4R_CCatapult_RatioTableEntry(game::simulation::CCatapult *self);
 uint32_t CC_THISCALL S4R_CCatapult_LevelTableEntry(game::simulation::CCatapult *self);
 uint32_t CC_THISCALL S4R_CCatapult_Slot5(game::simulation::CCatapult *self);
+void CC_THISCALL S4R_CCatapult_AccumulateStep(game::simulation::CCatapult *self, uint32_t unusedA);
 
 #endif

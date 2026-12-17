@@ -300,6 +300,25 @@ CC_THISCALL uint32_t S4R_CCatapult_Slot5(game::simulation::CCatapult *self)
     return result;
 }
 
+/* 0x46E780 (thiscall, one argument not read; ret 4): see CCatapult.hpp. */
+void game::simulation::CCatapult::AccumulateStep(uint32_t unusedA)
+{
+    (void)unusedA;
+    uint8_t *self = reinterpret_cast<uint8_t *>(this);
+    const uint32_t value = ((uint32_t(CC_THISCALL *)(void *))VFUNC(this, 10))(this);
+    const uint8_t *rec = *reinterpret_cast<uint8_t *const *>(self + 0x60);
+    if (value < *reinterpret_cast<const uint32_t *>(rec + 0x30)) {
+        const uint8_t step = *reinterpret_cast<const uint8_t *>(0x732BB0u);
+        self[0x21] = static_cast<uint8_t>(self[0x21] + step);
+    }
+}
+
+void CC_THISCALL S4R_CCatapult_AccumulateStep(game::simulation::CCatapult *self, uint32_t unusedA)
+{
+    self->AccumulateStep(unusedA);
+    S4R_NO_TAIL_JUMP();   /* keeps the ret 4 of this function */
+}
+
 CC_THISCALL game::simulation::CCatapult *S4R_CCatapult_DeletingDestructor(game::simulation::CCatapult *self, uint32_t flags)
 {
     game::simulation::CCatapult *result = self->DeletingDestructor(flags);

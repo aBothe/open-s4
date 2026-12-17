@@ -151,7 +151,7 @@ Status after the next batch (2026-12-17, install 3295 of 3295, checkrets 0 misma
   exit, 100 CRASH lines (the baseline first-chance exceptions). Slot3 gets hits in both catapult saves.
   CCatapult::Slot47 (slot 47, 0x463FE0, thiscall, ret 0): rebuilt. It calls CVehicle::ApplyRecord(null) (0x46A3B0), then picks
   the mixin's slot 0 call from the 24-byte entry before +0x8C (index count-1, byte +0x6C) by the entry's kind byte (6, 7, 8 or
-  other), and ends with the virtual slot 36 (0x46E6F0, not rebuilt). Checkrets 3307 hooks, 0 mismatches. Both catapult saves
+  other), and ends with the virtual slot 36 (0x463F60, not rebuilt). Checkrets 3307 hooks, 0 mismatches. Both catapult saves
   load with a normal exit and no access violation; neither reaches it (no hits), so it is verified by reading only.
   Helpers for the open slot 5 (0x463B00, calls 0x46E5E0 and 0x463AA0/0x4639F0): CCatapult::RatioTableEntry (0x463AA0) and
   CCatapult::LevelTableEntry (0x4639F0, which calls 0x4B72F0 at its original address, not rebuilt) are rebuilt; names are guesses.
@@ -162,7 +162,12 @@ Status after the next batch (2026-12-17, install 3295 of 3295, checkrets 0 misma
   bit 0x200 of +0x14 is set stores the two helper bytes at 0x732CAC and 0x732CAD, and returns 0x732C98. Checkrets 3310 hooks,
   0 mismatches. It runs in the saves: 242 hits in 4-cataship-attac and 480 in 1-walk-catapult-test, both with a normal exit
   and no access violation.
-  Still open on the catapult slot 36 chain: 0x46E6F0. Slot 1 (0x463940, a debug print through MSVC6 ostream calls, not
+  CCatapult::AccumulateStep (0x46E780, thiscall, ret 4, one unused argument; name a guess): rebuilt. It calls the virtual slot 10 of this;
+  when the result is below the dword at +0x30 of the record at +0x60, it adds the byte at 0x732BB0 to the byte at +0x21. Checkrets 3312 hooks.
+  CVehicle::FindNearbyWord0C17 (0x46E6F0, thiscall, ret 0; name a guess): rebuilt. It scans the 465 neighbour pairs of the table at 0x5F8130 over the grid
+  0x681E08 (width 0x6829A8), calls the cdecl helper 0x402D90 on a non-zero cell word, and returns the first id whose word +0x0C is 0x17. The meaning of
+  that word (0x17) is not established; it may be a building kind or a settler role. Batch: both catapult saves and romans1 exit normally with no access violation; random map passes.
+  Still open: the catapult virtual slot 36 (0x463F60, called by Slot47; the earlier 0x46E6F0 note was a wrong address). Slot 1 (0x463940, a debug print through MSVC6 ostream calls, not
   rebuilt) is open.
 - Donkey slots and helpers rebuilt in the batch of 2026-12-17 (install 3298 of 3298, checkrets 0 mismatches): the deleting
   destructor (slot 2, 0x4480E0; stores the ISettlerRole vtable 0x5C67A8, then frees when bit 0 is set) and the table check

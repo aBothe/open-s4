@@ -1077,6 +1077,46 @@ uint32_t game::simulation::CVehicle::FindNearbyMarkedObject()
     return 0;
 }
 
+/* 0x46E6F0 (thiscall, no arguments; ret 0): the id of the first object of a neighbour scan of the vehicle's cell. The scan walks the 465 pairs of the offset table at 0x5F8130 (dx at 4k, dy at 4k + 1, signed bytes), reads the cell word of the grid 0x681E08 (width 0x6829A8) when both coordinates are below the width, calls the cdecl helper 0x402D90 on a non-zero cell word, and returns the first id whose object has word +0x0C equal to 0x17. Else 0. What the value 0x17 means is not established. */
+uint32_t game::simulation::CVehicle::FindNearbyWord0C17()
+{
+    const uint32_t packed = *reinterpret_cast<const uint32_t *>(reinterpret_cast<const uint8_t *>(this) + 0x18);
+    const int32_t x = static_cast<int32_t>(packed & 0xFFFFu);
+    const int32_t y = static_cast<int32_t>(packed) >> 16;
+    const uint32_t width = *reinterpret_cast<const uint32_t *>(0x006829A8);
+    const int8_t *table = reinterpret_cast<const int8_t *>(0x005F8130);
+    for (uint32_t k = 0; k < 465; ++k) {
+        const int32_t dx = table[4 * k];
+        const int32_t dy = table[4 * k + 1];
+        const uint32_t nx = static_cast<uint32_t>(x + dx);
+        const uint32_t ny = static_cast<uint32_t>(y + dy);
+        if (nx >= width || ny >= width) {
+            continue;
+        }
+        const uint16_t *grid = *reinterpret_cast<const uint16_t *const *>(0x00681E08);
+        const uint32_t cell = grid[width * ny + nx];
+        if (cell == 0) {
+            continue;
+        }
+        const uint32_t id = ((uint32_t(CC_CDECL *)(uint32_t))0x00402D90)(cell);
+        if (id == 0) {
+            continue;
+        }
+        const uint8_t *obj = *reinterpret_cast<const uint8_t *const *>(0x00738A4C + 4 * id);
+        if (*reinterpret_cast<const uint16_t *>(obj + 0x0C) == 0x17) {
+            return id;
+        }
+    }
+    return 0;
+}
+
+uint32_t CC_THISCALL S4R_CVehicle_FindNearbyWord0C17(game::simulation::CVehicle *self)
+{
+    const uint32_t id = self->FindNearbyWord0C17();
+    S4R_NO_TAIL_JUMP();
+    return id;
+}
+
 uint32_t CC_THISCALL S4R_CVehicle_FindNearbyMarkedObject(game::simulation::CVehicle *self)
 {
     const uint32_t id = self->FindNearbyMarkedObject();
