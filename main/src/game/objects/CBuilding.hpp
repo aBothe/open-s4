@@ -17,7 +17,7 @@
    its element is not known (the rebuilt code reads only the next pointers), so it stays as fields.
 
    Rebuilt here: the creation constructor 0x41EBB0, the load constructor 0x41EFF0, the destructor body 0x41EE60 and the scalar
-   deleting destructor 0x41EDF0 (slot 2). Kept original: the slot 4 (0x41F2B0), the after-load step 0x41F880, the sub-object helpers 0x4204B0, 0x420500, 0x4709C0, 0x47A340 and the
+   deleting destructor 0x41EDF0 (slot 2). Kept original: the after-load step 0x41F880, the sub-object helpers 0x4204B0, 0x420500, 0x4709C0, 0x47A340 and the
    role factory 0x425A40. The building pool alloc and free (0x41EF40 and 0x41EFB0) are CBuildingLists::AllocBlock / FreeBlock. */
 #ifndef S4R_CBUILDING_HPP
 #define S4R_CBUILDING_HPP
@@ -89,6 +89,11 @@ public:
        sync ring (format 0x62C6FC: this word +8, event, type), the building gets 0x470C70 with 1 when field14 bit 0x20000000 is clear,
        and the event is appended to the event vector (+0x34) with the copy and grow of the original (CEntityEvent records). */
     void PostEvent(const game::simulation::CEntityEvent *event);
+    /* 0x41F2B0 (thiscall, no arguments; ret 0; virtual slot 4): the building leaves the map: its map cell is released, the cell's
+       building word is cleared when flag bit 24 of +0x14 is set, a CEntityEvent (event 9) goes to the object list at +0x5C (each
+       object's slot 20), the list is cleared, the object of the id at +0x46 gets its slot 16, the manager unregisters the logic
+       update, the id leaves its building count, and the AI manager's slot 11 gets the event. The name is a guess. */
+    void RemoveFromWorld();
 
     /* 0x420390 (thiscall, two arguments: the value, the object; ret 8; virtual slot 30): forwards both to the list walk 0x47A270
        with the object list at +0x5C as its this (the walk's name is a guess; it calls the object's slot 0 and then slot 20) */
@@ -198,5 +203,6 @@ void CC_THISCALL S4R_CBuilding_ReleaseSettler(game::simulation::CBuilding *self,
 game::simulation::CBuilding *CC_THISCALL S4R_CBuilding_ScalarDeleting(game::simulation::CBuilding *self, unsigned flags);
 void CC_THISCALL S4R_CBuilding_RecordOnScreenValue(game::simulation::CBuilding *self);
 void CC_THISCALL S4R_CBuilding_PostEvent(game::simulation::CBuilding *self, const game::simulation::CEntityEvent *event);
+void CC_THISCALL S4R_CBuilding_RemoveFromWorld(game::simulation::CBuilding *self);
 
 #endif

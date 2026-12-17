@@ -318,6 +318,66 @@ void CC_THISCALL S4R_CBuilding_PostEvent(game::simulation::CBuilding *self, cons
     S4R_NO_TAIL_JUMP();
 }
 
+/* 0x41F2B0 (thiscall, no arguments; ret 0; virtual slot 4): see the header. The original's SEH frame guards the stack CEntityEvent,
+   which has no destructor of its own in the rebuilt code, so the rebuilt function keeps no frame. The name is a guess. */
+void game::simulation::CBuilding::RemoveFromWorld()
+{
+    uint8_t *const bytes = reinterpret_cast<uint8_t *>(this);
+
+    /* ReleaseMapCell (0x526040, cdecl, one argument: the object) */
+    ((void (CC_CDECL *)(void *))0x00526040)(this);
+
+    /* the cell's building word is cleared when bit 24 of the flags (+0x14) is set */
+    if ((*reinterpret_cast<const uint32_t *>(bytes + 0x14) & 0x01000000u) != 0)
+    {
+        const uint32_t cell = CellIndex();                       /* ObjectBase::CellIndex (0x472930, ret 0) */
+        uint16_t *const cellWords = *reinterpret_cast<uint16_t **>(0x006829A4u);
+        cellWords[cell] = 0;
+    }
+
+    /* the event: event 9, type 0, the id word (+8), the owner byte (+0x25) and 0 */
+    game::simulation::CEntityEvent event;
+    event.vtbl = reinterpret_cast<void *>(0x005C2524u);
+    event.event = 9;
+    event.type = 0;
+    event.data0 = static_cast<int>(*reinterpret_cast<const uint16_t *>(bytes + 0x08));
+    event.data1 = static_cast<int>(bytes[0x25]);
+    event.data2 = 0;
+
+    /* the object list at +0x5C: each object gets the event (its slot 20, PostEvent), then the list is cleared */
+    reinterpret_cast<game::simulation::ObjectIdList *>(bytes + 0x5C)->NotifyEach(reinterpret_cast<uint32_t>(&event));
+    game::simulation::NotifyObjectIdsAndClear(bytes + 0x5C);
+
+    /* the object of the id at +0x46 (the table at 0x738A4C) gets its virtual slot 16 with the id word (+8) */
+    const uint16_t word46 = *reinterpret_cast<const uint16_t *>(bytes + 0x46);
+    if (word46 != 0)
+    {
+        void *const object = reinterpret_cast<void *const *>(0x00738A4Cu)[word46];
+        void **const objectVtbl = *reinterpret_cast<void ***>(object);
+        reinterpret_cast<void(CC_THISCALL *)(void *, int)>(objectVtbl[0x40 / 4])(object, static_cast<int>(*reinterpret_cast<const uint16_t *>(bytes + 0x08)));
+    }
+
+    /* the object manager (0xA32A2C) unregisters the logic update: the slot is the manager's answer (+0x30), the id the word +8 */
+    void *const manager = *reinterpret_cast<void **>(0x00A32A2Cu);
+    ((void (CC_THISCALL *)(void *, int, int))0x00476940)(manager, *reinterpret_cast<const int *>(bytes + 0x30), static_cast<int>(*reinterpret_cast<const uint16_t *>(bytes + 0x08)));
+
+    /* the id leaves the count of its role (0x424A40 on the table at 0x6E4F80, one argument: the id word) */
+    ((void (CC_THISCALL *)(void *, int))0x00424A40)(reinterpret_cast<void *>(0x006E4F80u), static_cast<int>(*reinterpret_cast<const uint16_t *>(bytes + 0x08)));
+
+    /* the AI manager (g_pAI at 0x65F01C) gets its slot 11 (the event call, CAIMain::Event): type 4, the owner (+0x20 >> 4), the id word, 0 */
+    void *const ai = *reinterpret_cast<void **>(0x0065F01Cu);
+    void **const aiVtbl = *reinterpret_cast<void ***>(ai);
+    reinterpret_cast<void(CC_THISCALL *)(void *, int, int, int, int)>(aiVtbl[0x2C / 4])(
+        ai, 4, static_cast<int>(bytes[0x20] >> 4), static_cast<int>(*reinterpret_cast<const uint16_t *>(bytes + 0x08)), 0);
+}
+
+/* 0x41F2B0 (thiscall, no arguments; ret 0; virtual slot 4): see CBuilding::RemoveFromWorld. */
+void CC_THISCALL S4R_CBuilding_RemoveFromWorld(game::simulation::CBuilding *self)
+{
+    self->RemoveFromWorld();
+    S4R_NO_TAIL_JUMP();
+}
+
 /* 0x41F8E0 (thiscall, no arguments; ret 0; virtual slot 5): see CBuilding::FillGlobals. */
 void *CC_THISCALL S4R_CBuilding_FillGlobals(game::simulation::CBuilding *self)
 {
