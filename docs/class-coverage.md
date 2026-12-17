@@ -83,7 +83,7 @@ Generated from `tools\rtti.py` (the binary's RTTI names) and the source tree: "d
 | CBBObject | 5D6FE0 | covered (declared, hooked) | util/CBBObject.hpp | 1 |
 | CBigTempleRole | 5C44F4 | covered (declared, hooked) | game/roles/buildings/CBigTempleRole.hpp | 14 |
 | CBuilderRole | 5C6720 | covered (declared, hooked) | game/roles/settlers/CBuilderRole.hpp | 12 |
-| CBuilding | 5C464C | covered (declared, hooked) | game/objects/CBuilding.hpp | 18 |
+| CBuilding | 5C464C | covered (declared, hooked) | game/objects/CBuilding.hpp | 19 |
 | CBuildingInfoEx | 5D7390 | covered (declared, hooked) | game/info/CBuildingInfoEx.hpp | 2 |
 | CBuildingSiteInfo | 5D739C | covered (declared, hooked) | game/info/CBuildingSiteInfo.hpp | 2 |
 | CBuildingSitePileRole | 5C3830 | covered (declared, hooked) | game/roles/piles/CBuildingSitePileRole.hpp | 6 |

@@ -8,7 +8,7 @@
 
 /*
  * CBuilding.cpp - CBuilding (CBuilding.hpp): the creation constructor 0x41EBB0, the load constructor 0x41EFF0, the destructor body
- * 0x41EE60 and the scalar deleting destructor 0x41EDF0 (slot 2). The slots 0, 4, 5 and the
+ * 0x41EE60 and the scalar deleting destructor 0x41EDF0 (slot 2). The slot 4 and the
  * after-load step 0x41F880 stay original, as do the helpers that the bodies call by address (see the macros below).
  */
 #include "s4.h"
@@ -306,6 +306,14 @@ void CC_THISCALL S4R_CBuilding_Refresh(game::simulation::CBuilding *self)
     S4R_NO_TAIL_JUMP();
 }
 
+/* 0x41F8E0 (thiscall, no arguments; ret 0; virtual slot 5): see CBuilding::FillGlobals. */
+void *CC_THISCALL S4R_CBuilding_FillGlobals(game::simulation::CBuilding *self)
+{
+    void *const result = self->FillGlobals();
+    S4R_NO_TAIL_JUMP();
+    return result;
+}
+
 /* 0x420420 (thiscall, one argument: the value; ret 4; virtual slot 8): see the header. */
 void game::simulation::CBuilding::CountDownByRole(int32_t arg)
 {
@@ -346,6 +354,23 @@ void game::simulation::CBuilding::Refresh()
     if (object == nullptr || object[6] == 0 || (field14 & 0x2000000) == 0)
         return;
     reinterpret_cast<void(CC_THISCALL *)(void *, void *)>(0x0042A690)(role, this);
+}
+
+/* 0x41F8E0 (thiscall, no arguments; ret 0; virtual slot 5): see the header. The name is a guess. */
+void *game::simulation::CBuilding::FillGlobals()
+{
+    if (*reinterpret_cast<const uint8_t *>(0x00794C02) != 0 || *reinterpret_cast<const uint8_t *>(0x00794BCC) != 0)
+        reinterpret_cast<void(CC_THISCALL *)(void *)>(0x00470E50)(this);
+    *reinterpret_cast<uint32_t *>(0x00732CF0) = 0;
+    *reinterpret_cast<uint32_t *>(0x00732CF4) = 0;
+    void *role = *reinterpret_cast<void **>(reinterpret_cast<uint8_t *>(this) + 0x58);
+    void **roleVtbl = *reinterpret_cast<void ***>(role);
+    reinterpret_cast<void(CC_THISCALL *)(void *, void *, void *)>(roleVtbl[5])(role, this, reinterpret_cast<void *>(0x00732C98));
+    *reinterpret_cast<uint8_t *>(0x00732F60) = *(reinterpret_cast<uint8_t *>(this) + 0x0A);
+    const uint32_t flags = static_cast<uint32_t>(field14);
+    *reinterpret_cast<uint8_t *>(0x00732F62) = (flags & 0x80100u) == 0x100u ? 1 : 0;
+    *reinterpret_cast<uint8_t *>(0x00732CAE) = (flags & 0x200u) ? 0x1C : 0;
+    return reinterpret_cast<void *>(0x00732C98);
 }
 
 /* 0x41F160 (thiscall, one argument: the stream; ret 4; virtual slot 1): see the header. */

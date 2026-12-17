@@ -17,8 +17,7 @@
    its element is not known (the rebuilt code reads only the next pointers), so it stays as fields.
 
    Rebuilt here: the creation constructor 0x41EBB0, the load constructor 0x41EFF0, the destructor body 0x41EE60 and the scalar
-   deleting destructor 0x41EDF0 (slot 2). Kept original: the slots 0, 4 and 5 (0x41EDA0,
-   0x41F2B0, 0x41F8E0), the after-load step 0x41F880, the sub-object helpers 0x4204B0, 0x420500, 0x4709C0, 0x47A340 and the
+   deleting destructor 0x41EDF0 (slot 2). Kept original: the slot 4 (0x41F2B0), the after-load step 0x41F880, the sub-object helpers 0x4204B0, 0x420500, 0x4709C0, 0x47A340 and the
    role factory 0x425A40. The building pool alloc and free (0x41EF40 and 0x41EFB0) are CBuildingLists::AllocBlock / FreeBlock. */
 #ifndef S4R_CBUILDING_HPP
 #define S4R_CBUILDING_HPP
@@ -73,6 +72,12 @@ public:
        (0x526010), the role's slot 7 gets this, and when the role's object at +0x178 is set, its byte +6 is nonzero and field14 has
        bit 0x2000000, 0x42A690 runs on the role with this (not rebuilt). The name is a guess. */
     void Refresh();
+
+    /* 0x41F8E0 (thiscall, no arguments; ret 0; virtual slot 5): the name is a guess. When the byte 0x794C02 or 0x794BCC is set,
+       0x470E50 runs on this (not rebuilt). The globals 0x732CF0 and 0x732CF4 are cleared, the role's slot 5 gets this and the
+       pointer 0x732C98, the byte +0x0A goes to 0x732F60, (field14 & 0x80100) == 0x100 to 0x732F62 as a byte, and 0x1C (field14 bit
+       0x200) or 0 to 0x732CAE. The function returns 0x732C98 (eax, the pointer the role got). */
+    void *FillGlobals();
 
     /* 0x420390 (thiscall, two arguments: the value, the object; ret 8; virtual slot 30): forwards both to the list walk 0x47A270
        with the object list at +0x5C as its this (the walk's name is a guess; it calls the object's slot 0 and then slot 20) */
@@ -170,6 +175,7 @@ void CC_THISCALL S4R_CBuilding_NotifyListWhere(game::simulation::CBuilding *self
 void CC_THISCALL S4R_CBuilding_CountDownByRole(game::simulation::CBuilding *self, int32_t arg);
 void CC_THISCALL S4R_CBuilding_Save(game::simulation::CBuilding *self, void *stream);
 void CC_THISCALL S4R_CBuilding_Refresh(game::simulation::CBuilding *self);
+void *CC_THISCALL S4R_CBuilding_FillGlobals(game::simulation::CBuilding *self);
 void CC_THISCALL S4R_CBuilding_SetWord46WhenZero(game::simulation::CBuilding *self, int32_t flag, int32_t value);
 void CC_THISCALL S4R_CBuilding_NotifyIds(game::simulation::CBuilding *self, int32_t value);
 void CC_THISCALL S4R_CBuilding_RemoveIdAndNotifyRole(game::simulation::CBuilding *self, int32_t value);
