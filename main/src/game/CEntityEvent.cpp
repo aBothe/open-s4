@@ -39,3 +39,19 @@ game::simulation::CEntityEvent *CC_THISCALL S4R_CEntityEvent_DeletingDestructor(
     S4R_NO_TAIL_JUMP();
     return r;
 }
+
+namespace game::simulation {
+
+/* 0x41A220 (thiscall, no arguments; ret 0): the constructor body, the store of the vtable only */
+void CEntityEvent::SetVtableOnly()
+{
+    vtbl = reinterpret_cast<void *>(static_cast<uintptr_t>(0x005C2524u));
+}
+
+} /* namespace game::simulation */
+
+void CC_THISCALL S4R_CEntityEvent_SetVtableOnly(game::simulation::CEntityEvent *self)
+{
+    self->SetVtableOnly();
+    S4R_NO_TAIL_JUMP();
+}

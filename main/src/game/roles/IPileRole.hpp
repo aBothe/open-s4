@@ -41,6 +41,10 @@ public:
        delete wrapper). Returns the object in eax. */
     IPileRole *ScalarDeleting(uint8_t flags);
 
+    /* 0x4193D0, 0x419490, 0x419700 and 0x41C4D0 (thiscall, no arguments; ret 0): the base-part store of the interface.
+       Each stores the vptr only; the four pile constructors (base parts of the derived pile roles) call them. */
+    void SetVtableOnly();
+
     /* +0x00: the vtable (kVtable); not a C++ member here, the layout of the original is kept */
     char     pad0[4];
     /* +0x04: a word of the role that the save (slot 1, 0x41BE90) writes as text and the load (0x41BE40) reads back;
@@ -58,5 +62,6 @@ void CC_THISCALL S4R_IPileRole_BaseStep(game::roles::IPileRole *self, void *arg)
 void CC_THISCALL S4R_IPileRole_Attach(game::roles::IPileRole *self, game::simulation::CPile *pile);
 uint8_t CC_THISCALL S4R_IPileRole_Slot18Query(game::roles::IPileRole *self, void *a, void *b);
 game::roles::IPileRole *CC_THISCALL S4R_IPileRole_ScalarDeleting(game::roles::IPileRole *self, uint8_t flags);
+void CC_THISCALL S4R_IPileRole_SetVtableOnly(game::roles::IPileRole *self);
 
 #endif

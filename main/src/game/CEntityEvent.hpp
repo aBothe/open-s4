@@ -23,6 +23,9 @@ struct CEntityEvent {
     /* 0x4723C0 (thiscall, one argument: the flags; ret 4): the scalar deleting destructor (vtable slot 2 of 0x5C2524). It stores the
        vtable at +0x00; with bit 0 of the flags the block is freed (0x5AFEF6, cdecl). It returns this. */
     CEntityEvent *DeletingDestructor(unsigned flags);
+
+    /* 0x41A220 (thiscall, no arguments; ret 0): the constructor body, which stores the vtable 0x5C2524 at +0x00 only */
+    void SetVtableOnly();
 };
 
 static_assert(sizeof(CEntityEvent) == 0x18, "CEntityEvent is 0x18 bytes");
@@ -32,5 +35,6 @@ static_assert(sizeof(CEntityEvent) == 0x18, "CEntityEvent is 0x18 bytes");
 /* the hook entries (thiscall) */
 int32_t CC_THISCALL S4R_CEntityEvent_ReturnGlobal62C724(game::simulation::CEntityEvent *self);
 game::simulation::CEntityEvent *CC_THISCALL S4R_CEntityEvent_DeletingDestructor(game::simulation::CEntityEvent *self, unsigned flags);
+void CC_THISCALL S4R_CEntityEvent_SetVtableOnly(game::simulation::CEntityEvent *self);
 
 #endif

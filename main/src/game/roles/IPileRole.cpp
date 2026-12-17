@@ -68,3 +68,16 @@ CC_THISCALL game::roles::IPileRole *S4R_IPileRole_ScalarDeleting(game::roles::IP
     S4R_NO_TAIL_JUMP();
     return result;
 }
+
+/* 0x4193D0, 0x419490, 0x419700 and 0x41C4D0 (thiscall, no arguments; ret 0): the base-part store, the same code at all four */
+void game::roles::IPileRole::SetVtableOnly()
+{
+    /* the vptr is the first dword of the object (pad0 in the header), stored as the original does */
+    *reinterpret_cast<uintptr_t *>(this) = game::roles::IPileRole::kVtable;
+}
+
+CC_THISCALL void S4R_IPileRole_SetVtableOnly(game::roles::IPileRole *self)
+{
+    self->SetVtableOnly();
+    S4R_NO_TAIL_JUMP();
+}
