@@ -604,3 +604,16 @@ void CC_THISCALL S4R_CSimpleNet_RemoveMessagesForAddress(game::net::CSimpleNet *
     self->RemoveMessagesForAddress(address);
     S4R_NO_TAIL_JUMP();
 }
+
+/* 0x57ED90 (thiscall, no arguments; virtual slot 12; the name is a guess): a getter of the dword at +0x198 */
+uint32_t CSimpleNet::ReturnDword198()
+{
+    return *reinterpret_cast<const uint32_t *>(reinterpret_cast<const uint8_t *>(this) + 0x198);
+}
+
+uint32_t CC_THISCALL S4R_CSimpleNet_ReturnDword198(game::net::CSimpleNet *self)
+{
+    const uint32_t r = self->ReturnDword198();
+    S4R_NO_TAIL_JUMP();
+    return r;
+}
