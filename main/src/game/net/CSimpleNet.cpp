@@ -228,6 +228,8 @@ uint32_t CC_THISCALL S4R_CSimpleNet_ConvertAddressString(void *self, uint32_t un
 #define S4R_MSVCP60_Split ((void (CC_THISCALL *)(msvc6::MsvcString *))IAT_PTR(0x005C1550))  /* _Split() */
 #define S4R_MSVCP60_Eos   ((void (CC_THISCALL *)(msvc6::MsvcString *, unsigned))IAT_PTR(0x005C1548))  /* _Eos(n) */
 #define S4R_MSVCP60_Xran  ((void (CC_CDECL *)(void))IAT_PTR(0x005C14A4))  /* std::_Xran() */
+#define S4R_MSVCP60_Xlen  ((void (CC_CDECL *)(void))IAT_PTR(0x005C1560))  /* std::_Xlen() */
+#define S4R_MSVCP60_Copy  ((void (CC_THISCALL *)(msvc6::MsvcString *, unsigned))IAT_PTR(0x005C155C))  /* _Copy(n) */
 #define S4R_MSVCRT_memmove ((void *(CC_CDECL *)(void *, const void *, size_t))IAT_PTR(0x005C1718))
 
 msvc6::MsvcString *CSimpleNet::CopyBufferTo(msvc6::MsvcString *out)
@@ -289,6 +291,40 @@ msvc6::MsvcString *CSimpleNet::CopyBufferTo(msvc6::MsvcString *out)
 msvc6::MsvcString *CC_THISCALL S4R_CSimpleNet_CopyBufferTo(CSimpleNet *self, msvc6::MsvcString *out)
 {
     msvc6::MsvcString *const result = self->CopyBufferTo(out);
+    S4R_NO_TAIL_JUMP();
+    return result;
+}
+
+msvc6::MsvcString *CSimpleNet::CopyEmbeddedTextTo(msvc6::MsvcString *out)
+{
+    /* out's allocator byte takes the low byte of out's own address (the original stores that stack value, never read) */
+    out->allocator = static_cast<uint8_t>(reinterpret_cast<uintptr_t>(out));
+    out->ptr = nullptr;
+    out->len = 0;
+    out->res = 0;
+
+    const char *const text = reinterpret_cast<const char *>(reinterpret_cast<uint8_t *>(this) + 0x14);
+    uint32_t n = 0;
+    while (text[n] != 0) {
+        ++n;
+    }
+    if (n > 0xFFFFFFFDu) {
+        S4R_MSVCP60_Xlen();
+    }
+
+    MSVCP60_Tidy(out, true);
+    if (n > 0) {
+        S4R_MSVCP60_Copy(out, n);
+        S4R_MSVCRT_memmove(out->ptr, text, n);
+        out->len = n;
+        static_cast<char *>(out->ptr)[n] = 0;
+    }
+    return out;
+}
+
+msvc6::MsvcString *CC_THISCALL S4R_CSimpleNet_CopyEmbeddedTextTo(CSimpleNet *self, msvc6::MsvcString *out)
+{
+    msvc6::MsvcString *const result = self->CopyEmbeddedTextTo(out);
     S4R_NO_TAIL_JUMP();
     return result;
 }

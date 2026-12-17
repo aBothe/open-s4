@@ -214,7 +214,7 @@ Generated from `tools\rtti.py` (the binary's RTTI names) and the source tree: "d
 | CShamanRole | 5C9390 | covered (declared, hooked) | game/roles/settlers/CShamanRole.hpp | 20 |
 | CShip | 5CA4E4 | covered (declared, hooked) | game/objects/CShip.hpp | 13 |
 | CSimpleBuildingRole | 5C4EB4 | covered (declared, hooked) | game/roles/buildings/CSimpleBuildingRole.hpp | 10 |
-| CSimpleNet | 6044AC | covered (declared, hooked) | game/net/CSimpleNet.hpp | 21 |
+| CSimpleNet | 6044AC | covered (declared, hooked) | game/net/CSimpleNet.hpp | 22 |
 | CSlaveRole | 5C9504 | covered (declared, hooked) | game/roles/settlers/CSlaveRole.hpp | 19 |
 | CSmallTempleInfo | 5D73E4 | covered (declared, hooked) | game/info/CSmallTempleInfo.hpp | 2 |
 | CSmallTempleRole | 5C4A10 | covered (declared, hooked) | game/roles/buildings/CSmallTempleRole.hpp | 12 |
