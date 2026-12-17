@@ -11,6 +11,7 @@
  */
 #include "s4.h"
 #include "CFutureEvents.hpp"
+#include "game/CGameClock.hpp"
 
 /* the base vtable stored by the body (the same as CLogic's base vtable) */
 #define VTBL_CFutureEvents_Base ((const void *)0x005D6FE0)
@@ -85,8 +86,8 @@ void CC_THISCALL S4R_CFutureEvents_UnlinkRecord(CFutureEvents *self, uint32_t in
     S4R_NO_TAIL_JUMP();
 }
 
-/* the clock object (its dword +0x20 is the tick) and the shared object table (a pointer per id, 0 = none) */
-#define FUTURE_CLOCK_OBJECT ((const uint8_t *)0x00A32A04)
+/* the shared object table (a pointer per id, 0 = none); the tick is game::CGameClock::Tick(), which reads the dword at +0x20
+ * of the object whose pointer is at 0xA32A04 */
 #define FUTURE_OBJECT_TABLE ((uint8_t *const *)0x00738A4C)
 /* the handler table of the expired kinds: ten thiscall functions, one per kind below 10 (the names are not known yet) */
 #define FUTURE_EXPIRE_HANDLERS ((void *const *)0x006501BC)
@@ -98,7 +99,7 @@ void CFutureEvents::Sweep()
     uint8_t *const base = reinterpret_cast<uint8_t *>(this);
     base[8] = 1;
     *reinterpret_cast<int32_t *>(base + 0xC) = -1;
-    const uint32_t now = *reinterpret_cast<const uint32_t *>(FUTURE_CLOCK_OBJECT + 0x20);
+    const uint32_t now = static_cast<uint32_t>(game::CGameClock::Tick());
     const uint32_t slot = now & 0x1F;
     uint16_t cur = *reinterpret_cast<const uint16_t *>(base + 0x56 + slot * 24);
     if (cur == 0) {
@@ -151,7 +152,7 @@ bool CFutureEvents::Schedule(uint32_t kind, uint32_t delay, uint32_t objectId, u
     const uint16_t head = *reinterpret_cast<const uint16_t *>(base + 0x3E);
     if (head == 0)
         return false;
-    const uint32_t time = *reinterpret_cast<const uint32_t *>(FUTURE_CLOCK_OBJECT + 0x20) + delay;
+    const uint32_t time = static_cast<uint32_t>(game::CGameClock::Tick()) + delay;
     UnlinkRecord(head);
     InsertAfter((time & 0x1Fu) + 2u, head);
     uint8_t *const rec = base + 0x10 + static_cast<uintptr_t>(head) * 24;

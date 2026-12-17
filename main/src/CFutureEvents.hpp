@@ -31,7 +31,7 @@ public:
 
     /* 0x4A4A90 (thiscall, no stack argument, ret; the name is a guess): the expiry sweep. It walks the chain of records that starts
      * at the bucket word of the current clock slot (the word at this + 0x56 + slot * 24, slot = tick & 0x1F, tick = the dword at
-     * +0x20 of the clock 0xA32A04). A record expires when its object (the table 0x738A4C at its word +2) has another dword +4, or
+     * +0x20 of the clock object whose pointer is at 0xA32A04, read through game::CGameClock::Tick). A record expires when its object (the table 0x738A4C at its word +2) has another dword +4, or
      * when its time (dword +8) is not after the tick; an expired record of kind below 10 first runs the handler at 0x6501BC[kind].
      * Expired records are unlinked and moved behind record 1. The flag byte +8 is 1 while the sweep runs and 0 when it ends. */
     void Sweep();
