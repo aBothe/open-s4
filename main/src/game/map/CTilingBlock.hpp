@@ -38,6 +38,16 @@ public:
     /* 0x51FD80 (cdecl, no arguments, plain ret): labels the runs of equal cells of the 16 x 16 block into the grid at +0x418. */
     static void LabelComponents();
 
+    /* 0x5200B0 (cdecl, one stack argument, plain ret): the pass after the labels. The argument is the grid (0 or 1, the
+       pointer at 0x9A4124 + 4 * pass). It first takes AssignIndices with the tile count + 1 (the tile count at 0x869D3C),
+       then ReserveTiles with the counter at +0x8C18. Then every cell of the block gets the record index of its label
+       (+0x8C1C + 4 * entry) in the uint16 grid, and every entry with a list (+0xC18 + 0x100 * i) gets its record at
+       0x9040F8: the flags are the kind from the table at 0x8352D8 (of the first list item) with the cell count (0..0x100)
+       in bits 13..21, and the position is the centre of the entry's cells, moved to a neighbour by FindNeighbour.
+       The centre divides by the cell count without a check, as the original does (an empty entry with a list would
+       fault there too). */
+    static void Publish(uint32_t pass);
+
 private:
     /* helpers for the object's tables, shared by the routines of this class */
     static int32_t &Word(uint32_t offset);
@@ -60,5 +70,6 @@ void CC_THISCALL S4R_CTilingBlock_BuildFlagged(game::map::CTilingBlock *self, in
 void CC_THISCALL S4R_CTilingBlock_AssignIndices(game::map::CTilingBlock *self, uint32_t base);
 void CC_THISCALL S4R_CTilingBlock_Join(game::map::CTilingBlock *self, int32_t p1, int32_t p2);
 void CC_CDECL S4R_CTilingBlock_LabelComponents();
+void CC_CDECL S4R_CTilingBlock_Publish(uint32_t pass);
 
 #endif

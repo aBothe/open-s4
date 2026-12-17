@@ -143,8 +143,8 @@ public:
     static uint32_t FindNeighbour(uint32_t pos, int32_t value, uint32_t index);
 
     /* 0x5202F0 (cdecl, no arguments, plain ret): clears the block counters and the per-block byte grid at 0x86ADBC, builds
-       every 16 x 16 block with Build (and BuildFlagged when the block's count is not 256), runs the label pass 0x51FD80 and
-       0x5200B0 for each, then 0x51E510 and the pass that counts the tiles flagged with bit 28 by their low nibble. */
+       every 16 x 16 block with Build (and BuildFlagged when the block's count is not 256), runs CTilingBlock::LabelComponents (0x51FD80) and
+       CTilingBlock::Publish (0x5200B0) for each, then 0x51E510 and the pass that counts the tiles flagged with bit 28 by their low nibble. */
     static void BuildBlocks();
 
     /* 0x51E510 (cdecl, no arguments, plain ret): when the flag at 0x8F3E08 is set, it either makes record count + 1 the

@@ -1,6 +1,9 @@
 /* game/map/CTilingBlock.cpp - see CTilingBlock.hpp */
 #include "s4.h"
 #include "game/map/CTilingBlock.hpp"
+#include "game/map/CTiling.hpp"
+#include "game/map/MapPosition.hpp"
+#include "game/map/TileRecord.hpp"
 
 namespace game::map {
 
@@ -265,6 +268,63 @@ void CTilingBlock::Join(int32_t p1, int32_t p2)
     }
 }
 
+/* 0x5200B0 (cdecl, one stack argument, plain ret): the grid is pass (the pointer at 0x9A4124 + 4 * pass). The block origin
+   is words[0] (x) and words[1] (y). The accumulators of an entry are two dwords at 0x8E1C + 8 * entry: the count (bits 20 and
+   up) with the sum of the columns (low 20 bits), and the sum of the rows. */
+void CTilingBlock::Publish(uint32_t pass)
+{
+    CTilingBlock *const block = Instance();
+    block->AssignIndices(GAME_VAR(uint32_t, 0x00869D3Cu) + 1u);
+    game::map::CTiling::ReserveTiles(Word(0x8C18u));
+
+    const int32_t blockX = Word(0);
+    const int32_t blockY = Word(4);
+    const uint32_t width = GAME_VAR(uint32_t, 0x009A4134u);
+    uint16_t *const grid = GAME_VAR(uint16_t *, 0x009A4124u + 4u * pass);
+
+    for (uint32_t i = 0; i < 0x100u; ++i) {
+        Word(0x8E1Cu + 4u * i) = 0;
+    }
+
+    for (uint32_t row = 0; row < 16; ++row) {
+        for (uint32_t column = 0; column < 16; ++column) {
+            uint16_t *const cell = grid + (static_cast<uint32_t>(blockY) + row) * width + static_cast<uint32_t>(blockX) + column;
+            const int32_t label = Word(0x418u + 0x40u * row + 4u * column);
+            if (label < 0) {
+                continue;
+            }
+            const uint32_t entry = static_cast<uint32_t>(Word(0x818u + 4u * static_cast<uint32_t>(label)));
+            *cell = static_cast<uint16_t>(Word(0x8C1Cu + 4u * entry));
+            Word(0x8E1Cu + 8u * entry) = static_cast<int32_t>(static_cast<uint32_t>(Word(0x8E1Cu + 8u * entry)) + column + 0x100000u);
+            Word(0x8E20u + 8u * entry) = static_cast<int32_t>(static_cast<uint32_t>(Word(0x8E20u + 8u * entry)) + row);
+        }
+    }
+
+    const int32_t entries = Word(0x14);
+    for (int32_t i = 0; i < entries; ++i) {
+        const uint32_t item = static_cast<uint32_t>(i);
+        if (Word(0xC18u + 0x100u * item) <= 0) {
+            continue;
+        }
+        const int32_t packed = Word(0x8E1Cu + 8u * item);
+        const int32_t count = packed >> 20;
+        /* no check for a zero count: the original divides here as well */
+        const int32_t yCentre = Word(0x8E20u + 8u * item) / count + blockY;
+        const int32_t xCentre = (packed & 0xFFFFF) / count;
+        const uint32_t pos = static_cast<uint32_t>(xCentre) + static_cast<uint32_t>(blockX) + (static_cast<uint32_t>(yCentre) << 16);
+
+        /* the kind of the entry: the table at 0x8352D8 indexed by the first item of its list (+0xC1C + 0x100 * i) */
+        const uint32_t kind = GAME_VAR(uint32_t, 0x008352D8u + 4u * static_cast<uint32_t>(Word(0xC1Cu + 0x100u * item)));
+        const int32_t value = Word(0x8C1Cu + 4u * item);
+        const uint32_t found = game::map::CTiling::FindNeighbour(pos, value, pass);
+
+        const uint32_t clamped = count < 0 ? 0u : (count > 0x100 ? 0x100u : static_cast<uint32_t>(count));
+        TileRecord &record = TileRecord::At(static_cast<uint32_t>(value));
+        record.SetPosition(MapPosition(static_cast<int>(found)));
+        record.SetFlags((kind & 0xFFC01FFFu) | (clamped << 13));
+    }
+}
+
 } // namespace game::map
 
 void CC_THISCALL S4R_CTilingBlock_Build(game::map::CTilingBlock *self, int32_t a0, int32_t a1)
@@ -294,5 +354,11 @@ void CC_THISCALL S4R_CTilingBlock_Join(game::map::CTilingBlock *self, int32_t p1
 void CC_CDECL S4R_CTilingBlock_LabelComponents()
 {
     game::map::CTilingBlock::LabelComponents();
+    S4R_NO_TAIL_JUMP();
+}
+
+void CC_CDECL S4R_CTilingBlock_Publish(uint32_t pass)
+{
+    game::map::CTilingBlock::Publish(pass);
     S4R_NO_TAIL_JUMP();
 }

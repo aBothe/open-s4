@@ -3,7 +3,8 @@
    at 0x681DFC and 0x9A4124); the tiles of a 16x16 block form doubly linked chains (heads at 0x83DC2C). The names owner, sector
    and ecoSector are the ones of the game's trace text in CWalking::GoalCheck (0x523C90). Namespace game::map.
 
-   The rebuild only reads the records. They are written by the original's tiling code at 0x51E500-0x522D30: the start of
+   The rebuild reads the records and writes the flags and the position of a record in CTilingBlock::Publish (0x5200B0),
+   the only rebuilt writer so far. Other records are written by the original's tiling code at 0x51E500-0x522D30: the start of
    that range is CTiles in TilesAndLinks.cpp (by its trace texts), the source file of the rest is not known. All stores found
    by a scan of the exe for the table address are in that range (a store through a pointer handed to another function
    would not show up). The main ones:
@@ -46,6 +47,10 @@ public:
     uint16_t NextId() const { return nextId_; }
     /* the links of the tile: a count byte, and from +4 the indices of the linked tiles */
     uint16_t *Words() const { return words_; }
+
+    /* writers used by CTilingBlock::Publish: the flags (+0x00) and the position (+0x08) of the tile */
+    void SetFlags(uint32_t flags) { flags_ = flags; }
+    void SetPosition(MapPosition pos) { pos_ = pos; }
 
 private:
     uint32_t    flags_;     /* +0x00 */

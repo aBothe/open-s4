@@ -418,6 +418,7 @@
 #include "game/CMapGeneratorHost.hpp"
 #include "game/map/CTiling.hpp"
 #include "game/map/CTilingBlock.hpp"
+#include "game/map/TileIdSet.hpp"
 #include "game/CEntityEvent.hpp"
 #include "game/roles/CHJBRole.hpp"
 #include "util/Adler32.hpp"
@@ -1414,11 +1415,14 @@ static const hooks::Hook kHooks[] = {
     {0x0051F7E0, {0x8B, 0x41, 0x14, 0x33, 0xD2}, (void *)S4R_CTilingBlock_AssignIndices, "CTilingBlock::AssignIndices (0x51F7E0; thiscall; one stack argument; ret 4)"},
     {0x0051F720, {0x8B, 0x44, 0x24, 0x08, 0x56}, (void *)S4R_CTilingBlock_Join, "CTilingBlock::Join (0x51F720; thiscall; two stack arguments; ret 8)"},
     {0x0051FD80, {0x83, 0xEC, 0x10, 0x53, 0x55}, (void *)S4R_CTilingBlock_LabelComponents, "CTilingBlock::LabelComponents (0x51FD80; cdecl; no stack arguments; plain ret)"},
+    {0x005200B0, {0xA1, 0x3C, 0x9D, 0x86, 0x00}, (void *)S4R_CTilingBlock_Publish, "CTilingBlock::Publish (0x5200B0; cdecl; one stack argument; plain ret)"},
     {0x00522DA0, {0x8B, 0x44, 0x24, 0x04, 0x8B}, (void *)S4R_CTiling_ClampedTable849D34, "CTiling::ClampedTable849D34 (slot 9; 0x522DA0; reads the table at 0x849D34; not below 0)"},
     {0x00522660, {0xA1, 0xF8, 0x40, 0x9A, 0x00}, (void *)S4R_CTiling_ResetTables, "CTiling::ResetTables (slot 1; 0x522660; clears the tables at 0x9A4124 and 0x9A4128 and the words at 0x9A4130)"},
     {0x005226A0, {0xA1, 0xF8, 0x40, 0x9A, 0x00}, (void *)S4R_CTiling_Tick, "CTiling::Tick (slot 2; 0x5226A0; the flag at 0x9A40F8 calls 0x51EE50, then slot 5 of the fog object)"},
     {0x0051F4F0, {0x8B, 0x0D, 0x30, 0x41, 0x9A}, (void *)S4R_CTiling_ClearGlobalWords, "CTiling::ClearGlobalWords (0x51F4F0; clears the words at 0x9A4130..0x9A4140 when 0x9A4130 is set)"},
     {0x00520270, {0x8B, 0x15, 0x34, 0x41, 0x9A}, (void *)S4R_CTiling_SetBorderFlags, "CTiling::SetBorderFlags (0x520270; bit 0 on the border of the grid at 0x9A4140)"},
+    {0x0051E9F0, {0x8B, 0x44, 0x24, 0x04, 0xC7}, (void *)S4R_TileIdSet_Reset, "game::map::TileIdSet::Reset (0x51E9F0; thiscall; one stack argument; ret 4)"},
+    {0x0051EA00, {0x8B, 0x01, 0x48, 0x78, 0x14}, (void *)S4R_TileIdSet_Contains, "game::map::TileIdSet::Contains (0x51EA00; thiscall; one stack argument; ret 4; bool)"},
     {0x0051F520, {0xA1, 0x34, 0x41, 0x9A, 0x00}, (void *)S4R_CTiling_UpdateEdgeFlag, "CTiling::UpdateEdgeFlag (0x51F520; the flag 0x80 of the cell at x, y)"},
     {0x0051F620, {0x83, 0xEC, 0x18, 0x8B, 0x15}, (void *)S4R_CTiling_UpdateEdgeFlagsForBlocks, "CTiling::UpdateEdgeFlagsForBlocks (0x51F620; UpdateEdgeFlag over the cells of the non-zero blocks at 0x832828)"},
     {0x0051F420, {0x56, 0x57, 0xE8, 0xC9, 0x00}, (void *)S4R_CTiling_Setup, "CTiling::Setup (0x51F420; width, cell and flag grids, neighbour offsets)"},

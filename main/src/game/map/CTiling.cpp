@@ -692,15 +692,15 @@ void game::map::CTiling::BuildBlocks()
             const int32_t rowOffset = (y >> 4) << 6;
             for (int32_t x = 0; x < width; x += 16) {
                 block->Build(x, y);
-                reinterpret_cast<void (CC_CDECL *)()>(0x0051FD80u)();
-                reinterpret_cast<void (CC_CDECL *)(int32_t)>(0x005200B0u)(0);
+                game::map::CTilingBlock::LabelComponents();
+                game::map::CTilingBlock::Publish(0);
                 const int32_t n = GAME_VAR(int32_t, 0x008348C8u);
                 GAME_VAR(int32_t, 0x009A40FCu) += n;
                 GAME_VAR(uint8_t, 0x0086ADBCu + static_cast<uint32_t>(rowOffset + (x >> 4))) += static_cast<uint8_t>(n >> 1);
                 if (n != 0x100) {
                     block->BuildFlagged(x, y);
-                    reinterpret_cast<void (CC_CDECL *)()>(0x0051FD80u)();
-                    reinterpret_cast<void (CC_CDECL *)(int32_t)>(0x005200B0u)(1);
+                    game::map::CTilingBlock::LabelComponents();
+                    game::map::CTilingBlock::Publish(1);
                 }
             }
         }
