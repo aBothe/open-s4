@@ -18,6 +18,14 @@ public:
      * 99 entries (9 rows of 11, 204 bytes apart) */
     void ClearEntries();
 
+    /* 0x4746B0 (vtable slot 5; thiscall, three stack arguments (group, index, kind), ret 0xC; returns bool): the table object
+     * 0x738A4C[kind] must exist, have group (byte +0x20 >> 4) equal to group, and not have bit `index` in its slot-21 mask; the entry
+     * (group, index) must hold fewer than 100 words. Otherwise, when the table's word at +0xC is 0x2C and its byte at +0xA is odd, the
+     * entry's flag byte bit 0 must be clear and the mask must be zero; the table's slot 22 is called with (index << 12) | bit, slot 23 is
+     * called with 0x800 on the table of each word in the entry, and bit 0 of the flag byte is set. Otherwise the table's slot 23 is called
+     * with the bit, and its result must contain the bit. Then `kind` is appended to the entry and true is returned. */
+    bool AddWord(uint32_t group, uint32_t index, uint32_t kind);
+
     /* 0x4747E0 (vtable slot 6; thiscall, three stack arguments (group, index, kind), ret 0xC; returns bool): the table object
      * 0x738A4C[kind] must exist, have group (byte +0x20 >> 4) equal to group, and have bit `index` in its slot-21 mask; else false.
      * The word `kind` (low 16 bits) is removed from the entry (group, index) (+0x68: count, words from +4) by moving the last word into
@@ -50,5 +58,6 @@ int32_t CC_THISCALL S4R_CGroupMgr_FlagBit0(CGroupMgr *self, uint32_t a, uint32_t
 void CC_THISCALL S4R_CGroupMgr_DrainEntry(CGroupMgr *self, uint32_t a, uint32_t b);
 void CC_THISCALL S4R_CGroupMgr_ProcessTable(CGroupMgr *self, uint32_t kind);
 bool CC_THISCALL S4R_CGroupMgr_RemoveWord(CGroupMgr *self, uint32_t group, uint32_t index, uint32_t kind);
+bool CC_THISCALL S4R_CGroupMgr_AddWord(CGroupMgr *self, uint32_t group, uint32_t index, uint32_t kind);
 
 #endif

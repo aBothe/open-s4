@@ -44,6 +44,57 @@ void CGroupMgr::DrainEntry(uint32_t a, uint32_t b)
     }
 }
 
+bool CGroupMgr::AddWord(uint32_t group, uint32_t index, uint32_t kind)
+{
+    void *const *tables = reinterpret_cast<void *const *>(0x00738A4C);
+    uint8_t *table = reinterpret_cast<uint8_t *>(tables[kind]);
+    if (table == nullptr)
+        return false;
+    if ((static_cast<uint32_t>(table[0x20]) >> 4) != group)
+        return false;
+    uint32_t bit = 1u << index;
+    typedef uint32_t(CC_THISCALL * MaskFn)(void *);
+    typedef uint32_t(CC_THISCALL * ResultFn)(void *, uint32_t);
+    typedef void(CC_THISCALL * VoidFn)(void *, uint32_t);
+    uint32_t mask = reinterpret_cast<MaskFn>(VFUNC(table, 21))(table);
+    if ((bit & mask) != 0)
+        return false;
+
+    uint8_t *self = reinterpret_cast<uint8_t *>(this);
+    uint32_t idx = EntryIndex(group, index);
+    uint8_t *entry = self + 0x68 + idx * 0xCC;
+    int32_t *count = reinterpret_cast<int32_t *>(entry);
+    if (*count >= 0x64)
+        return false;
+
+    bool special = *reinterpret_cast<uint16_t *>(table + 0xC) == 0x2C && (table[0xA] & 1) != 0;
+    if (!special) {
+        uint32_t result = reinterpret_cast<ResultFn>(VFUNC(table, 23))(table, bit);
+        if ((bit & result) == 0)
+            return false;
+    } else {
+        uint8_t *flag = self + 4 + idx;
+        if ((*flag & 1) != 0)
+            return false;
+        if (mask != 0)
+            return false;
+        reinterpret_cast<VoidFn>(VFUNC(table, 22))(table, (index << 12) | bit);
+        int32_t words = *count;
+        for (int32_t i = 0; i < words; ++i) {
+            uint16_t word = *reinterpret_cast<uint16_t *>(entry + 4 + 2 * i);
+            void *other = tables[word];
+            if (other != nullptr)
+                reinterpret_cast<VoidFn>(VFUNC(other, 23))(other, 0x800);
+        }
+        *flag = static_cast<uint8_t>(*flag | 1);
+    }
+
+    int32_t n = *count;
+    *reinterpret_cast<uint16_t *>(entry + 4 + 2 * n) = static_cast<uint16_t>(kind);
+    *count = n + 1;
+    return true;
+}
+
 bool CGroupMgr::RemoveWord(uint32_t group, uint32_t index, uint32_t kind)
 {
     void *const *tables = reinterpret_cast<void *const *>(0x00738A4C);
@@ -160,4 +211,11 @@ bool CC_THISCALL S4R_CGroupMgr_RemoveWord(CGroupMgr *self, uint32_t group, uint3
     bool removed = self->RemoveWord(group, index, kind);
     S4R_NO_TAIL_JUMP();
     return removed;
+}
+
+bool CC_THISCALL S4R_CGroupMgr_AddWord(CGroupMgr *self, uint32_t group, uint32_t index, uint32_t kind)
+{
+    bool added = self->AddWord(group, index, kind);
+    S4R_NO_TAIL_JUMP();
+    return added;
 }
