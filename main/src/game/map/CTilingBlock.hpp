@@ -1,7 +1,9 @@
-/* game/map/CTilingBlock.hpp - the 16 x 16 tile block object at 0x8348C0 (a plain global, no vtable). Its caller is the
-   block loop that RebuildSectors runs (0x52033E). Layout: words[0] and words[1] hold the two arguments of Build, words[2]
-   counts the tiles that took the owner-flag branch, words[3] counts the tiles set to -1, words[4] and words[5] are zero,
-   and words[6 + 16 * row + column] holds one cell word per tile of the block. */
+/* game/map/CTilingBlock.hpp - the object at 0x8348C0 (a plain global, no vtable). Its caller is the block loop that
+   RebuildSectors runs (0x52033E). The object is larger than this class: fields at +0x8C18 and at +0xC18 + 0x100 * i are
+   used by AssignIndices and by the routines around it, and they are not modelled here. This class covers the first 262
+   words. Layout: words[0] and words[1] hold the two arguments of Build, words[2] counts the tiles that took the
+   owner-flag branch, words[3] counts the tiles set to -1, words[4] and words[5] are zero, and words[6 + 16 * row +
+   column] holds one cell word per tile of the block. */
 #ifndef S4R_GAME_MAP_CTILINGBLOCK_HPP
 #define S4R_GAME_MAP_CTILINGBLOCK_HPP
 
@@ -24,14 +26,20 @@ public:
        from the index table at 0x5F91A0 (after a stored tile) is flagged; the rest store the argument flags. */
     void BuildFlagged(int32_t a0, int32_t a1);
 
+    /* 0x51F7E0 (thiscall, one stack argument, ret 4): for the first words[5] entries (the count at +0x14), an entry
+       at +0xC18 + 0x100 * i that is greater than zero gets the argument plus the counter at +0x8C18 (the counter then
+       goes up); other entries get zero. The results go to the array at +0x8C1C. */
+    void AssignIndices(uint32_t base);
+
     uint32_t words[262];
 };
 
-static_assert(sizeof(CTilingBlock) == 262 * 4, "CTilingBlock is 6 header words and 256 cell words");
+static_assert(sizeof(CTilingBlock) == 262 * 4, "the modelled part: 6 header words and 256 cell words");
 
 } // namespace game::map
 
 void CC_THISCALL S4R_CTilingBlock_Build(game::map::CTilingBlock *self, int32_t a0, int32_t a1);
 void CC_THISCALL S4R_CTilingBlock_BuildFlagged(game::map::CTilingBlock *self, int32_t a0, int32_t a1);
+void CC_THISCALL S4R_CTilingBlock_AssignIndices(game::map::CTilingBlock *self, uint32_t base);
 
 #endif

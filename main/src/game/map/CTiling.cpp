@@ -550,3 +550,19 @@ void CC_CDECL S4R_CTiling_RelinkTiles()
     game::map::CTiling::RelinkTiles();
     S4R_NO_TAIL_JUMP();
 }
+
+/* 0x51E570 (see the header) */
+uint32_t game::map::CTiling::ReserveTiles(int32_t delta)
+{
+    const uint32_t old = GAME_VAR(uint32_t, 0x00869D3C);
+    GAME_VAR(int32_t, 0x00904060) += delta;
+    GAME_VAR(uint32_t, 0x00869D3C) = old + (uint32_t)delta;
+    return old + 1;
+}
+
+uint32_t CC_CDECL S4R_CTiling_ReserveTiles(int32_t delta)
+{
+    const uint32_t r = game::map::CTiling::ReserveTiles(delta);
+    S4R_NO_TAIL_JUMP();
+    return r;
+}

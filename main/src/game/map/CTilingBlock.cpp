@@ -89,6 +89,24 @@ void CTilingBlock::BuildFlagged(int32_t a0, int32_t a1)
     }
 }
 
+void CTilingBlock::AssignIndices(uint32_t base)
+{
+    uint8_t *const object = reinterpret_cast<uint8_t *>(this);
+    uint32_t *const counter = reinterpret_cast<uint32_t *>(object + 0x8C18);
+    *counter = 0;
+    const int32_t count = (int32_t)words[5];
+    for (int32_t i = 0; i < count; ++i) {
+        const int32_t *const entry = reinterpret_cast<const int32_t *>(object + 0xC18 + 0x100 * (uint32_t)i);
+        uint32_t *const out = reinterpret_cast<uint32_t *>(object + 0x8C1C) + i;
+        if (*entry > 0) {
+            *out = base + *counter;
+            *counter += 1;
+        } else {
+            *out = 0;
+        }
+    }
+}
+
 } // namespace game::map
 
 void CC_THISCALL S4R_CTilingBlock_Build(game::map::CTilingBlock *self, int32_t a0, int32_t a1)
@@ -100,5 +118,11 @@ void CC_THISCALL S4R_CTilingBlock_Build(game::map::CTilingBlock *self, int32_t a
 void CC_THISCALL S4R_CTilingBlock_BuildFlagged(game::map::CTilingBlock *self, int32_t a0, int32_t a1)
 {
     self->BuildFlagged(a0, a1);
+    S4R_NO_TAIL_JUMP();
+}
+
+void CC_THISCALL S4R_CTilingBlock_AssignIndices(game::map::CTilingBlock *self, uint32_t base)
+{
+    self->AssignIndices(base);
     S4R_NO_TAIL_JUMP();
 }

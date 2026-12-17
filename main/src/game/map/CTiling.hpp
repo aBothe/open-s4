@@ -121,6 +121,10 @@ public:
        0xFFFFFFFD with LinkTile. */
     static void RelinkTiles();
 
+    /* 0x51E570 (cdecl, one stack argument, plain ret): adds the argument to the tile count at 0x869D3C and to the word at
+       0x904060; returns the count from before the call plus one. */
+    static uint32_t ReserveTiles(int32_t delta);
+
     /* 0x51F6E0 (fastcall: the block pointer in ecx; ret 0): resets the 0x28008-byte table at the block: the dword at +0 and
        at +0x8004 are 0, the dword at +0x28004 is 1, the dwords +4..+0x8000 are 0, the dwords +0x8008..+0x28000 are -1, and
        the byte at +4 is 1 */
@@ -161,6 +165,7 @@ void CC_CDECL S4R_CTiling_CountSectors(uint32_t withEcoSectors);
 void CC_CDECL S4R_CTiling_RebuildFreeList();
 void CC_CDECL S4R_CTiling_LinkTile(uint32_t tile);
 void CC_CDECL S4R_CTiling_RelinkTiles();
+uint32_t CC_CDECL S4R_CTiling_ReserveTiles(int32_t delta);
 void CC_CDECL S4R_CTiling_UpdateEdgeFlag(int32_t x, int32_t y);
 void CC_CDECL S4R_CTiling_UpdateEdgeFlagsForBlocks();
 void CC_CDECL S4R_CTiling_Setup(int32_t width, void *cells, void *flags, void *extra);
