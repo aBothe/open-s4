@@ -418,6 +418,7 @@
 #include "game/CEffects.hpp"
 #include "game/CMapGeneratorHost.hpp"
 #include "game/map/CTiling.hpp"
+#include "game/map/CTilingBlock.hpp"
 #include "game/CEntityEvent.hpp"
 #include "game/roles/CHJBRole.hpp"
 #include "util/Adler32.hpp"
@@ -1409,6 +1410,8 @@ static const hooks::Hook kHooks[] = {
     {0x004749D0, {0x8B, 0x44, 0x24, 0x04, 0x56}, (void *)S4R_CGroupMgr_FlagBit0, "CGroupMgr::FlagBit0 (vtable slot 9; 0x4749D0)"},
     {0x00474650, {0x8B, 0x44, 0x24, 0x04, 0x56}, (void *)S4R_CGroupMgr_ValueAt68, "CGroupMgr::ValueAt68 (vtable slot 3; 0x474650)"},
     {0x00474680, {0x8B, 0x44, 0x24, 0x04, 0x56}, (void *)S4R_CGroupMgr_AddressAt6C, "CGroupMgr::AddressAt6C (vtable slot 4; 0x474680)"},
+    {0x0051F850, {0x83, 0xEC, 0x08, 0x8B, 0x44}, (void *)S4R_CTilingBlock_Build, "CTilingBlock::Build (0x51F850; thiscall; two stack arguments; ret 8)"},
+    {0x0051F980, {0x83, 0xEC, 0x10, 0x8B, 0x54}, (void *)S4R_CTilingBlock_BuildFlagged, "CTilingBlock::BuildFlagged (0x51F980; thiscall; two stack arguments; ret 8)"},
     {0x00522DA0, {0x8B, 0x44, 0x24, 0x04, 0x8B}, (void *)S4R_CTiling_ClampedTable849D34, "CTiling::ClampedTable849D34 (slot 9; 0x522DA0; reads the table at 0x849D34; not below 0)"},
     {0x00522660, {0xA1, 0xF8, 0x40, 0x9A, 0x00}, (void *)S4R_CTiling_ResetTables, "CTiling::ResetTables (slot 1; 0x522660; clears the tables at 0x9A4124 and 0x9A4128 and the words at 0x9A4130)"},
     {0x005226A0, {0xA1, 0xF8, 0x40, 0x9A, 0x00}, (void *)S4R_CTiling_Tick, "CTiling::Tick (slot 2; 0x5226A0; the flag at 0x9A40F8 calls 0x51EE50, then slot 5 of the fog object)"},
