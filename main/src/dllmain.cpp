@@ -2950,6 +2950,7 @@ static const hooks::Hook kHooks[] = {
     {0x004A3CE0, {0x8B, 0x44, 0x24, 0x04, 0x56}, (void *)S4R_CEffects_SetEntryByte5Modulo, "CEffects::SetEntryByte5Modulo (0x4A3CE0; vtable slot 17; thiscall; two stack arguments; ret 8; entry +5 = value % entry +4)"},
     {0x004A3C10, {0x8B, 0x44, 0x24, 0x04, 0x85}, (void *)S4R_CEffects_SetEntryField30, "CEffects::SetEntryField30 (0x4A3C10; vtable slot 14; thiscall; two stack arguments; ret 8; clamped to 10..500 at +0x30)"},
     {0x004A3590, {0x56, 0x8B, 0x74, 0x24, 0x08}, (void *)S4R_CEffects_LinkEntry, "CEffects::LinkEntry (0x4A3590; entry table at +0x41B0; grid at +0x20B0)"},
+    {0x004A3C60, {0x56, 0x8B, 0x74, 0x24, 0x08}, (void *)S4R_CEffects_RefillEntry, "CEffects::RefillEntry (0x4A3C60; thiscall; four stack arguments; ret 0x10; eax result)"},
     {0x004A3600, {0x8B, 0x44, 0x24, 0x04, 0x56}, (void *)S4R_CEffects_UnlinkEntry, "CEffects::UnlinkEntry (0x4A3600; entry table at +0x41B0; grid at +0x20B0)"},
     {0x004A2650, {0x8B, 0x44, 0x24, 0x04, 0x53}, (void *)S4R_CEffects_Entry_Fill, "CEffects::Entry::Fill (0x4A2650; the entry at ecx; graphics offsets via IGfxEngine)"},
     {0x004A33A0, {0x85, 0xC9, 0x74, 0x0A, 0x8B}, (void *)S4R_CEffects_ReleaseMember, "CEffects::ReleaseMember (vtable slot 3; 0x4A33A0)"},

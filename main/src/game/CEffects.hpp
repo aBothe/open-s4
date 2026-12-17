@@ -42,6 +42,10 @@ public:
        of its cell's list (the grid word at +0x20B0 when it is the head) and clears its +0x38 and +0x3A links. */
     void UnlinkEntry(int32_t index);
 
+    /* 0x4A3C60 (thiscall, four stack arguments, ret 0x10; eax result; the name is a guess): UnlinkEntry, the original fill 0x4A27A0
+       of the entry with (index, a2, a3), then LinkEntry. Returns the fill's result; 0 for index 0. The fourth argument is unused. */
+    int32_t RefillEntry(int32_t index, int32_t a2, int32_t a3, int32_t a4);
+
     /* vtable slot 3 (0x4A33A0; thiscall, no arguments, ret 0): if this is not null, calls slot 0 of the object at this + 8 with 1
        (its scalar deleting destructor, the member's vtable pointer is the dword at +8). */
     void ReleaseMember();
@@ -169,6 +173,7 @@ void CC_THISCALL S4R_CEffects_SetEntryField30(CEffects *self, int32_t index, int
 void CC_THISCALL S4R_CEffects_SetEntryByte5Modulo(CEffects *self, int32_t index, int32_t value);
 void CC_THISCALL S4R_CEffects_LinkEntry(CEffects *self, int32_t index);
 void CC_THISCALL S4R_CEffects_UnlinkEntry(CEffects *self, int32_t index);
+int32_t CC_THISCALL S4R_CEffects_RefillEntry(CEffects *self, int32_t index, int32_t a2, int32_t a3, int32_t a4);
 void CC_THISCALL S4R_CEffects_ReleaseMember(CEffects *self);
 void CC_THISCALL S4R_CEffects_FreeEntry(CEffects *self, int32_t index);
 void CC_THISCALL S4R_CEffects_ReleaseEntry(CEffects *self, int32_t index);

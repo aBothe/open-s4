@@ -235,6 +235,29 @@ void CC_THISCALL S4R_CEffects_UnlinkEntry(CEffects *self, int32_t index)
     S4R_NO_TAIL_JUMP();
 }
 
+/* 0x4A3C60 (thiscall, four stack arguments, ret 0x10; eax result; the name is a guess). A zero index returns 0 at once. Else the
+   entry is unlinked (UnlinkEntry), filled by the original 0x4A27A0 (thiscall with the entry as this, the index and the next two
+   arguments, ret 0xC; not rebuilt yet) and linked again (LinkEntry). The fourth argument is never read. */
+int32_t CEffects::RefillEntry(int32_t index, int32_t a2, int32_t a3, int32_t a4)
+{
+    (void)a4;
+    if (index == 0) {
+        return 0;
+    }
+    UnlinkEntry(index);
+    uint8_t *const entry = reinterpret_cast<uint8_t *>(this) + 0x41B0 + static_cast<uintptr_t>(static_cast<uint32_t>(index)) * 60;
+    const int32_t result = reinterpret_cast<int32_t(CC_THISCALL *)(void *, int32_t, int32_t, int32_t)>(0x004A27A0u)(entry, index, a2, a3);
+    LinkEntry(index);
+    return result;
+}
+
+int32_t CC_THISCALL S4R_CEffects_RefillEntry(CEffects *self, int32_t index, int32_t a2, int32_t a3, int32_t a4)
+{
+    const int32_t result = self->RefillEntry(index, a2, a3, a4);
+    S4R_NO_TAIL_JUMP();
+    return result;
+}
+
 /* 0x4A2650 (thiscall, six arguments, ret 0x18): see the header for the entry fields */
 void CEffects::Entry::Fill(int32_t a1, int32_t a2, int32_t x, int32_t y, int32_t a5, int32_t a6)
 {
