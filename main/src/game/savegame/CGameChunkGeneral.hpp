@@ -57,6 +57,8 @@ public:
     uint32_t    f84c;            /* +0x84C */
     uint32_t    f850;            /* +0x850 */
     uint32_t    f854;            /* +0x854 */
+
+    uint32_t Load(void *stream);     /* 0x4077C0 (vtable slot 0, stdcall: the object, the stream; ret 8; returns the version) */
 };
 
 static_assert(__builtin_offsetof(CGameChunkGeneral, flags) == 0x004, "flags");
@@ -84,6 +86,7 @@ static_assert(sizeof(CGameChunkGeneral) == 0x858, "CGameChunkGeneral");
 /* hook entry points (original addresses in the comments) */
 void CC_CDECL S4R_SaveGeneral(io::CMapFile *f);                                  /* 0x4E6E90: the GENERAL chunk */
 void CC_STDCALL S4R_CGameChunkGeneral_Save(void *self, void *stream);            /* 0x407AC0: vtable slot 1 */
+uint32_t CC_STDCALL S4R_CGameChunkGeneral_Load(void *self, void *stream);            /* 0x4077C0: vtable slot 0 */
 void CC_FASTCALL S4R_CGameChunkGeneral_Crc(void *self);                          /* 0x407CE0: the checksum at +0x840 */
 void CC_THISCALL S4R_CrcByte(uint32_t *crc, uint32_t b);                         /* 0x407F80 */
 void CC_THISCALL S4R_CrcBuffer(uint32_t *crc, const uint8_t *p, uint32_t n);     /* 0x407F30 */

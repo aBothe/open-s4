@@ -132,7 +132,7 @@ Generated from `tools\rtti.py` (the binary's RTTI names) and the source tree: "d
 | CFreeWorkerRole | 5C715C | covered (declared, hooked) | game/roles/settlers/CFreeWorkerRole.hpp | 6 |
 | CFutureEvents | 5D71A0 | not declared |  | 0 |
 | CGame_InitNetwork | 603D50 | not declared |  | 0 |
-| CGameChunkGeneral | 5D91B0 | declared only | game/savegame/CGameChunkGeneral.hpp | 0 |
+| CGameChunkGeneral | 5D91B0 | covered (declared, hooked) | game/savegame/CGameChunkGeneral.hpp | 1 |
 | CGameHost | 603F64 | covered (declared, hooked) | game/net/CGameHost.hpp | 5 |
 | CGameScriptManager | 5CC810 | covered (declared, hooked) | game/script/CGameScriptManager.hpp | 13 |
 | CGameState | 5D816C | covered (declared, hooked) | game/states/CGameState.hpp | 2 |
@@ -343,4 +343,4 @@ Generated from `tools\rtti.py` (the binary's RTTI names) and the source tree: "d
 | strstreambuf | 5C91B0 | not declared |  | 0 |
 | type_info | 604FCC | not declared |  | 0 |
 
-Totals: covered 262, declared only 9, not declared 67, of 338 distinct names.
+Totals: covered 263, declared only 8, not declared 67, of 338 distinct names.

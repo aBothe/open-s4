@@ -129,6 +129,116 @@ void CC_STDCALL S4R_CGameChunkGeneral_Save(void *selfp, void *s)
     WriteDword6(s, 0x1D642B9F);
 }
 
+/* ---------- the loader (vtable slot 0, 0x4077C0) ---------- */
+
+/* the stream's virtual slots: 0 reads bytes (stdcall: the stream, the buffer, the count), 2 reads a dword and returns
+ * it, 3 checks a marker dword (stdcall: the stream, the marker; the result is not used) */
+static void ReadBytes(void *s, void *p, uint32_t n)
+{
+    ((void (CC_STDCALL *)(void *, void *, uint32_t))VFUNC(s, 0))(s, p, n);
+}
+static uint32_t ReadDword(void *s)
+{
+    return ((uint32_t (CC_STDCALL *)(void *))VFUNC(s, 2))(s);
+}
+static void ReadMarker(void *s, uint32_t marker)
+{
+    ((void (CC_STDCALL *)(void *, uint32_t))VFUNC(s, 3))(s, marker);
+}
+
+/* 0x4077C0: the fields in the order of the file format, each block gated by the version (3 to 8). The object's
+ * defaults (the directory cleared, the flags of the last blocks) are set before the reads. A version outside 1..8
+ * raises the original's error: the log line and the exception 0x60C650 thrown through 0x5B0280. */
+uint32_t CGameChunkGeneral::Load(void *s)
+{
+    for (uint32_t k = 0; k < 0x400; k++)
+        dir[k] = 0;
+    b834 = 0;
+    b82c = 0;
+    for (uint32_t k = 0; k < 7; k++)
+        misc82d[k] = 0;
+    b83c = 0xff;
+    b83d = 0;
+    f840 = 0;
+    b844 = 0;
+    f850 = 0x1BB7353;
+    f854 = 0;
+
+    ReadMarker(s, 0x2D642B9B);
+    uint32_t version = 0;
+    ReadBytes(s, &version, 4);
+    if (version >= 3) {
+        ReadBytes(s, &flags, 4);
+        ReadBytes(s, &f10, 4);
+        ReadBytes(s, &f14, 4);
+        ReadBytes(s, &f18, 4);
+        ReadBytes(s, &f1c, 4);
+        ReadBytes(s, &f20, 4);
+        ReadBytes(s, name, 0x40);
+        ReadBytes(s, text, 0x100);
+        ReadBytes(s, date, 0x1A);
+        ReadBytes(s, &f180, 4);
+        ReadBytes(s, &count, 4);
+        for (int k = 0; k < 8; k++)
+            entries[k].Load(s);
+        ReadBytes(s, &f428, 4);
+        ReadBytes(s, &f838, 4);
+        ReadBytes(s, &f848, 4);
+        ReadBytes(s, &f84c, 4);
+        uint8_t small = 0;
+        ReadBytes(s, &small, 1);
+        if (small >= 0x19)
+            small = 0;
+        f08 = small;
+        ReadBytes(s, &f0c, 4);
+        ReadMarker(s, 0x2D642B9C);
+    }
+    if (version >= 4) {
+        ReadMarker(s, 0x7D642B9B);
+        ReadBytes(s, dir, 0x400);
+        ReadMarker(s, 0x8D642B9C);
+    }
+    if (version >= 5) {
+        ReadMarker(s, 0x0D642B9B);
+        ReadBytes(s, &b834, 1);
+        ReadBytes(s, &b82c, 1);
+        ReadBytes(s, misc82d, 7);
+        ReadMarker(s, 0x1D642B9B);
+    }
+    if (version >= 6) {
+        ReadBytes(s, &b83c, 1);
+        ReadBytes(s, &b83d, 1);
+        ReadBytes(s, &f840, 4);
+        ReadMarker(s, 0x1D642B9D);
+    }
+    if (version >= 7) {
+        ReadBytes(s, &b844, 1);
+        ReadMarker(s, 0x1D642B9E);
+    }
+    if (version >= 8) {
+        f850 = ReadDword(s);
+        f854 = ReadDword(s);
+        ReadMarker(s, 0x1D642B9F);
+    }
+    if (version < 1 || version > 8) {
+        /* the original's error: the log line (3, 0x62675C), then the exception object (its vptr 0x5C1B88) thrown */
+        ((void (CC_CDECL *)(int, const char *))(*reinterpret_cast<void *const *>(0x005C1064)))(
+            3, reinterpret_cast<const char *>(0x0062675C));
+        alignas(8) uint8_t exception[0x10] = {};
+        reinterpret_cast<void *(CC_THISCALL *)(void *)>(0x00404200)(exception);
+        reinterpret_cast<void (CC_CDECL *)(void *, const void *)>(0x005B0280)(exception,
+                                                                            reinterpret_cast<const void *>(0x0060C650));
+    }
+    return version;
+}
+
+uint32_t CC_STDCALL S4R_CGameChunkGeneral_Load(void *selfp, void *s)
+{
+    uint32_t version = static_cast<CGameChunkGeneral *>(selfp)->Load(s);
+    S4R_NO_TAIL_JUMP();
+    return version;
+}
+
 /* ---------- the checksum (0x407CE0, fastcall: the object at ECX) ---------- */
 
 /* sets +0x840: the CRC-32 state (from zero) over the fields in this order, then its low 16 bits swapped */

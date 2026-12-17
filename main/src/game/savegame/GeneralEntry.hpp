@@ -15,9 +15,12 @@ struct GeneralEntry {
     uint32_t d4c;        /* +0x4C */
     uint8_t  b50;        /* +0x50 */
     uint8_t  pad[3];
+
+    void Load(void *stream);                 /* 0x407750 (thiscall, one stack argument: the stream; ret 4) */
 };
 static_assert(sizeof(GeneralEntry) == 0x54, "GeneralEntry");
 
 } /* namespace game::savegame */
+void CC_THISCALL S4R_GeneralEntry_Load(game::savegame::GeneralEntry *self, void *stream); /* 0x407750 */
 
 #endif

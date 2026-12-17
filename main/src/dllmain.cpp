@@ -375,6 +375,7 @@
 #include "game/roles/settlers/CSaboteurRole.hpp"
 #include "game/roles/CWarriorBehavior.hpp"
 #include "game/savegame/CGameChunkGeneral.hpp"
+#include "game/savegame/GeneralEntry.hpp"
 #include "game/script/CScriptManager.hpp"
 #include "game/script/CStdScriptFile.hpp"
 #include "game/script/ScriptHelpers.hpp"
@@ -936,6 +937,8 @@ static const hooks::Hook kHooks[] = {
     {0x004A0140, {0x55, 0x8B, 0xEC, 0x6A, 0xFF}, (void *)S4R_EcoSectors_Save, "save eco sectors chunk", true},
     {0x00407AC0, {0x53, 0x55, 0x56, 0x8B, 0x74}, (void *)S4R_CGameChunkGeneral_Save, "general chunk save"},
     {0x00407CE0, {0x83, 0xEC, 0x08, 0x53, 0x55}, (void *)S4R_CGameChunkGeneral_Crc, "general chunk checksum", true},
+    {0x004077C0, {0x83, 0xEC, 0x08, 0x53, 0x55}, (void *)S4R_CGameChunkGeneral_Load, "game::savegame::CGameChunkGeneral::Load (0x4077C0)"},
+    {0x00407750, {0x51, 0x56, 0x8B, 0x74, 0x24}, (void *)S4R_GeneralEntry_Load, "game::savegame::GeneralEntry::Load (0x407750)"},
     {0x00407F80, {0x8B, 0x01, 0x56, 0x8B, 0x74}, (void *)S4R_CrcByte, "crc byte", true},
     {0x00407F30, {0x56, 0x8B, 0x74, 0x24, 0x0C}, (void *)S4R_CrcBuffer, "crc buffer", true},
     {0x00407EF0, {0x56, 0x8B, 0x31, 0x33, 0xC0}, (void *)S4R_CrcHigh16, "crc high 16", true},
