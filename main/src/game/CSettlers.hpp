@@ -17,7 +17,9 @@ public:
 
     /* +0x00: the settlers' block pool (CSettler::AllocBlock / FreeBlock) */
     util::BlockPool pool;
-    uint32_t dword18;                /* +0x18: not read by the rebuilt code */
+    /* +0x18: the settler count of the lookup 0x4551D0 (AddSettler): raised by each add, the add is refused at 0x7FFF */
+    uint16_t settlerCount;
+    uint16_t word1A;                 /* +0x1A: not read by the rebuilt code */
     /* +0x1C, +0x988, +0x12F4: three tables of 9 rows x 67 columns (Lookup reads the first; the save writes all three) */
     uint32_t grids[3][9 * 67];
 
@@ -30,6 +32,27 @@ public:
     /* 0x455720 (thiscall, two arguments: a and b; ret 8): the dword of the first table at row a, column b (67 * a + b) */
     uint32_t Lookup(uint32_t a, uint32_t b) const { return grids[0][67 * a + b]; }
 
+    /* 0x4551D0 (thiscall, five stack arguments: x, y, the player, the kind, the count; ret 0x14; returns the settler's id, or 0
+       when the settler count has reached 0x7FFF): adds a settler of the kind at (x, y) for the player. The cell's owner (the low
+       nibble of its tile record) decides whether a kind-1 settler gets a flee role object (CFleeRole::Construct, 0x2C bytes) or the
+       role comes from CreateRole. Then the id is allocated, the settler (CSettler::CreateAndPlace, 0x68 bytes) is placed, the
+       census is updated (PlaceSettler, CountSettler), and with count > 0 the AI gets event 0x14 (CAIMain slot 11). Written in
+       CSettlers_Add.cpp; the role object is freed when the settler did not take it. */
+    uint32_t AddSettler(unsigned x, unsigned y, unsigned player, unsigned kind, int count);
+
+    /* 0x455860 (thiscall, two stack arguments; ret 8): the count of (player, kind) at +0x988 (index kind + player * 0x43), then
+       the statistics object (0x795938) counts the same event (CStatistic::CountEvent, 0x4B9020). Called from 0x4551D0 and others. */
+    void CountSettler(int player, int kind);
+
+    /* 0x455740 (thiscall, the settler as the stack argument; ret 4): the settler's flags (bit 30 set, bit 6 cleared), the second
+       count of its (kind, word) index at +0x12F4, the id list at +0x1C (the old id goes to the settler's word at +0x2A), and the
+       old object's word at +0x28 when it is a kind-1 object. Bug of the original kept, see BUGS.md (row 137). */
+    void PlaceSettler(void *settler);
+
+    /* 0x455E70 (stdcall, the player and the settler index as stack arguments; ret 8; returns the role object or null): the role
+       object of the settler index of the player (CSettlers_Role.cpp). */
+    static void *CreateRole(int player, int index);
+
     /* 0x455370 (thiscall, six arguments; ret 0x18; still the original): the placement order of the big temple role */
     void PlaceOrder(int x, int y, int kind, int entryValue, int arg5, int arg6)
     {
@@ -38,6 +61,7 @@ public:
 };
 
 static_assert(offsetof(CSettlers, pool) == 0x00, "pool");
+static_assert(offsetof(CSettlers, settlerCount) == 0x18, "settlerCount");
 static_assert(offsetof(CSettlers, grids) == 0x1C, "grids");
 static_assert(sizeof(CSettlers) == 0x1C + 3 * 9 * 67 * 4, "three grids of 9 x 67 dwords");
 
@@ -46,5 +70,9 @@ static_assert(sizeof(CSettlers) == 0x1C + 3 * 9 * 67 * 4, "three grids of 9 x 67
 /* the hook entries (thiscall) */
 bool CC_THISCALL S4R_CSettlers_Report(game::simulation::CSettlers *self, int id, int x, int y);
 CC_THISCALL uint32_t S4R_CSettlers_Lookup(game::simulation::CSettlers *self, unsigned a, unsigned b);
+uint32_t CC_THISCALL S4R_CSettlers_AddSettler(game::simulation::CSettlers *self, unsigned x, unsigned y, unsigned player, unsigned kind, int count);
+void CC_THISCALL S4R_CSettlers_CountSettler(game::simulation::CSettlers *self, int player, int kind);
+void CC_THISCALL S4R_CSettlers_PlaceSettler(game::simulation::CSettlers *self, void *settler);
+void *CC_STDCALL S4R_CSettlers_CreateRole(int player, int index);
 
 #endif

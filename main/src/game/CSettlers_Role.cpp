@@ -1,12 +1,12 @@
 /**
- * @file CSettlerCensus_Role.cpp
- * @brief CSettlerCensus
+ * @file CSettlers_Role.cpp
+ * @brief CSettlers
  * @details
- *   `src/game/CSettlerCensus_Role.cpp` (with `CSettlerCensus.hpp`)
- *   `CSettlerCensus::CreateRole` (0x455E70, stdcall, the settler role of a player and index). Hooked. The first rebuild read the role type at 11 bytes per entry; the original reads it at 44 bytes per entry (it computes 11 * k and then reads `[eax * 4 + 0x72E148]`), so it read other bytes and took the default case. That null role caused the earlier romans1 crash at 0x453330 in the settler creation 0x453180. Verified: the romans1, vikings1 and mayans1 seed traces are identical with the hook on and off (7/7 each; one vikings1 run showed 6/7 from harness timing and passed on re-run), and a romans1 mission run reaches the game without a crash. Constructors not rebuilt: 0x452C70, 0x44A1D0, 0x45B200, 0x452940, 0x450DA0, 0x44C8D0, 0x44B5B0, 0x450550, 0x459AF0, 0x45A270, 0x45D7F0, 0x448050, 0x45D170. The default case's report and debugger break are not reproduced.
+ *   `src/game/CSettlers_Role.cpp` (with `CSettlers.hpp`)
+ *   `CSettlers::CreateRole` (0x455E70, stdcall, the settler role of a player and index). Hooked. The first rebuild read the role type at 11 bytes per entry; the original reads it at 44 bytes per entry (it computes 11 * k and then reads `[eax * 4 + 0x72E148]`), so it read other bytes and took the default case. That null role caused the earlier romans1 crash at 0x453330 in the settler creation 0x453180. Verified: the romans1, vikings1 and mayans1 seed traces are identical with the hook on and off (7/7 each; one vikings1 run showed 6/7 from harness timing and passed on re-run), and a romans1 mission run reaches the game without a crash. Constructors not rebuilt: 0x452C70, 0x44A1D0, 0x45B200, 0x452940, 0x450DA0, 0x44C8D0, 0x44B5B0, 0x450550, 0x459AF0, 0x45A270, 0x45D7F0, 0x448050, 0x45D170. The default case's report and debugger break are not reproduced.
  */
 
-/* game/CSettlerCensus_Role.cpp - CSettlerCensus::CreateRole (0x455E70, stdcall: the player and the settler index as stack
+/* game/CSettlers_Role.cpp - CSettlers::CreateRole (0x455E70, stdcall: the player and the settler index as stack
    arguments; ret 8). It creates the role object of the settler index of the player: the role type is the byte at
    0x72E148 + (index + player * 0x46) * 44 (the original computes 11 * k and then reads [eax * 4 + 0x72E148], so the
    row stride is 44 bytes; the first rebuild used 11 and read the wrong rows); each type gets a block of its size from the game's heap (game_new), then its
@@ -16,7 +16,7 @@
    of the original is not reproduced, as in the other functions. */
 #include "msvc6.h"
 #include "s4.h"
-#include "game/CSettlerCensus.hpp"
+#include "game/CSettlers.hpp"
 #include "game/roles/settlers/CBuilderRole.hpp"
 #include "game/roles/settlers/CCarrierRole.hpp"
 #include "game/roles/settlers/CDiggerRole.hpp"
@@ -59,7 +59,7 @@ static void *NewListHead()
 }
 
 /* 0x455E70 (stdcall, two stack arguments; ret 8) */
-void *CSettlerCensus::CreateRole(int player, int index)
+void *CSettlers::CreateRole(int player, int index)
 {
     uint8_t type = ROLE_TYPE_TABLE[(index + player * 0x46) * ROLE_ROW_STRIDE];
     void *obj;
@@ -168,7 +168,7 @@ void *CSettlerCensus::CreateRole(int player, int index)
 
 }
 
-void *CC_STDCALL S4R_CSettlerCensus_CreateRole(int player, int index)
+void *CC_STDCALL S4R_CSettlers_CreateRole(int player, int index)
 {
-    return game::simulation::CSettlerCensus::CreateRole(player, index);
+    return game::simulation::CSettlers::CreateRole(player, index);
 }

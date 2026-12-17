@@ -1,23 +1,23 @@
 /**
- * @file CSettlerCensus_Place.cpp
- * @brief CSettlerCensus
+ * @file CSettlers_Place.cpp
+ * @brief CSettlers
  * @details
- *   `src/game/CSettlerCensus_Place.cpp` (with `CSettlerCensus.hpp`)
- *   `CSettlerCensus::PlaceSettler` (0x455740): the settler's flags (bit 30 set, bit 6 cleared), the second count of its (kind, word) index at +0x12F4, the id list at +0x1C (the old id goes to the settler's word at +0x2A), and the old object's word at +0x28 when it is a kind-1 object. Bug of the original kept: with no such object the write goes to address 0x28 (BUGS row to add). Checked: checkrets 0 mismatches (2120 hooks); romans1 seed trace identical with the placement skipped and on.
+ *   `src/game/CSettlers_Place.cpp` (with `CSettlers.hpp`)
+ *   `CSettlers::PlaceSettler` (0x455740): the settler's flags (bit 30 set, bit 6 cleared), the second count of its (kind, word) index at +0x12F4, the id list at +0x1C (the old id goes to the settler's word at +0x2A), and the old object's word at +0x28 when it is a kind-1 object. Bug of the original kept: with no such object the write goes to address 0x28 (BUGS row to add). Checked: checkrets 0 mismatches (2120 hooks); romans1 seed trace identical with the placement skipped and on.
  */
 
-/* game/CSettlerCensus_Place.cpp - CSettlerCensus::PlaceSettler (0x455740).
+/* game/CSettlers_Place.cpp - CSettlers::PlaceSettler (0x455740).
    Bug of the original kept: when the old object of the list is missing or not kind 1, the original sets its local to 0 and
    then still writes the word at +0x28 of address 0 (the write goes to the address 0x28); the rebuilt code does the same. */
 #include "msvc6.h"
 #include "game/objects/ObjectBase.hpp"
-#include "game/CSettlerCensus.hpp"
+#include "game/CSettlers.hpp"
 #include "game/CObjectList.hpp"
 
 namespace game::simulation {
 
 /* 0x455740 (thiscall, the settler as the stack argument; ret 4) */
-void CSettlerCensus::PlaceSettler(void *settler)
+void CSettlers::PlaceSettler(void *settler)
 {
     char *s = (char *)settler;
 
@@ -48,7 +48,7 @@ void CSettlerCensus::PlaceSettler(void *settler)
 
 }
 
-void CC_THISCALL S4R_CSettlerCensus_PlaceSettler(game::simulation::CSettlerCensus *self, void *settler)
+void CC_THISCALL S4R_CSettlers_PlaceSettler(game::simulation::CSettlers *self, void *settler)
 {
     self->PlaceSettler(settler);
 }

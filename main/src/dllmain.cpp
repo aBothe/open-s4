@@ -302,7 +302,7 @@
 #include "game/CMapObjectMgr.hpp"
 #include "msvc6_deque.h"
 #include "msvc6_ehvec.h"
-#include "game/CSettlerCensus.hpp"
+#include "game/CSettlers.hpp"
 #include "game/garrison/CGarrisonSlot.hpp"
 #include "game/garrison/CGarrisonPlan.hpp"
 #include "game/roles/CLookupResult.hpp"
@@ -1536,9 +1536,10 @@ static const hooks::Hook kHooks[] = {
     {0x004B98C0, {0x56, 0x8B, 0x74, 0x24, 0x0C}, (void *)S4R_CStatistic_CountKindTable2, "CStatistic::CountKindTable2 (0x4B98C0)", true},
     {0x004B99A0, {0x8B, 0x44, 0x24, 0x04, 0x56}, (void *)S4R_CStatistic_CountKindTable3, "CStatistic::CountKindTable3 (0x4B99A0)", true},
     {0x004B9A40, {0x8B, 0x44, 0x24, 0x04, 0x56}, (void *)S4R_CStatistic_CountKindTable4, "CStatistic::CountKindTable4 (0x4B9A40)", true},
-    {0x00455860, {0x8B, 0x44, 0x24, 0x04, 0x8B}, (void *)S4R_CSettlerCensus_CountSettler, "CSettlerCensus::CountSettler"},
-    {0x00455740, {0x8B, 0x44, 0x24, 0x04, 0x53}, (void *)S4R_CSettlerCensus_PlaceSettler, "CSettlerCensus::PlaceSettler"},
-    {0x00455E70, {0x55, 0x8B, 0xEC, 0x64, 0xA1}, (void *)S4R_CSettlerCensus_CreateRole, "CSettlerCensus::CreateRole"},
+    {0x004551D0, {0x6A, 0xFF, 0x68, 0x2E, 0x38}, (void *)S4R_CSettlers_AddSettler, "CSettlers::AddSettler"},
+    {0x00455860, {0x8B, 0x44, 0x24, 0x04, 0x8B}, (void *)S4R_CSettlers_CountSettler, "CSettlers::CountSettler"},
+    {0x00455740, {0x8B, 0x44, 0x24, 0x04, 0x53}, (void *)S4R_CSettlers_PlaceSettler, "CSettlers::PlaceSettler"},
+    {0x00455E70, {0x55, 0x8B, 0xEC, 0x64, 0xA1}, (void *)S4R_CSettlers_CreateRole, "CSettlers::CreateRole"},
     {0x00453640, {0x51, 0x8B, 0x44, 0x24, 0x08}, (void *)S4R_CSettler_AllocBlock, "CSettler::AllocBlock"},
     {0x004635C0, {0x8B, 0x54, 0x24, 0x08, 0x8B}, (void *)S4R_CGarrisonPlanList_CopyDown, "CGarrisonPlanList::CopyDown"},
     {0x00462FF0, {0x83, 0xEC, 0x0C, 0x8B, 0x41}, (void *)S4R_CGarrisonSlotList_InsertN, "CGarrisonSlotList::InsertN"},
