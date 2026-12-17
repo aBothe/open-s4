@@ -81,3 +81,27 @@ CC_THISCALL void S4R_IPileRole_SetVtableOnly(game::roles::IPileRole *self)
     self->SetVtableOnly();
     S4R_NO_TAIL_JUMP();
 }
+
+/* 0x4193F0 (virtual slot 10; thiscall, one argument; ret 4): a no-op */
+void game::roles::IPileRole::NoOpSlot10(int32_t unused)
+{
+    (void)unused;
+}
+
+void CC_THISCALL S4R_IPileRole_NoOpSlot10(game::roles::IPileRole *self, int32_t unused)
+{
+    self->NoOpSlot10(unused);
+    S4R_NO_TAIL_JUMP();
+}
+
+/* 0x41C000 (virtual slot 16; thiscall, one argument; ret 4): a no-op */
+void game::roles::IPileRole::NoOpSlot16(int32_t unused)
+{
+    (void)unused;
+}
+
+void CC_THISCALL S4R_IPileRole_NoOpSlot16(game::roles::IPileRole *self, int32_t unused)
+{
+    self->NoOpSlot16(unused);
+    S4R_NO_TAIL_JUMP();
+}

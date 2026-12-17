@@ -365,3 +365,15 @@ void CC_THISCALL S4R_CPile_VisitSubRecordSlot20(game::simulation::CPile *self, u
     self->VisitSubRecordSlot20(arg);
     S4R_NO_TAIL_JUMP();
 }
+
+/* 0x41A5E0 (virtual slot 8; thiscall, one argument; ret 4): a no-op */
+void game::simulation::CPile::NoOpSlot8(int32_t unused)
+{
+    (void)unused;
+}
+
+void CC_THISCALL S4R_CPile_NoOpSlot8(game::simulation::CPile *self, int32_t unused)
+{
+    self->NoOpSlot8(unused);
+    S4R_NO_TAIL_JUMP();
+}

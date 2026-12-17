@@ -32,6 +32,11 @@ public:
        with the pile (CPile::Construct); the interface does nothing with it. */
     void Attach(game::simulation::CPile *pile);
 
+    /* 0x4193F0 (thiscall, one argument; ret 4; virtual slot 10): a no-op. The name is a guess. */
+    void NoOpSlot10(int32_t unused);
+
+    /* 0x41C000 (thiscall, one argument; ret 4; virtual slot 16): a no-op. The name is a guess. */
+    void NoOpSlot16(int32_t unused);
     /* 0x419400 (thiscall, two arguments; ret 8): virtual slot 18. Returns false (xor al, al); the two arguments are not
        read. Name not known: see UNCERTAIN in the report. */
     uint8_t Slot18Query(void *a, void *b);
@@ -63,5 +68,8 @@ void CC_THISCALL S4R_IPileRole_Attach(game::roles::IPileRole *self, game::simula
 uint8_t CC_THISCALL S4R_IPileRole_Slot18Query(game::roles::IPileRole *self, void *a, void *b);
 game::roles::IPileRole *CC_THISCALL S4R_IPileRole_ScalarDeleting(game::roles::IPileRole *self, uint8_t flags);
 void CC_THISCALL S4R_IPileRole_SetVtableOnly(game::roles::IPileRole *self);
+
+void CC_THISCALL S4R_IPileRole_NoOpSlot10(game::roles::IPileRole *self, int32_t unused); /* 0x4193F0 */
+void CC_THISCALL S4R_IPileRole_NoOpSlot16(game::roles::IPileRole *self, int32_t unused); /* 0x41C000 */
 
 #endif

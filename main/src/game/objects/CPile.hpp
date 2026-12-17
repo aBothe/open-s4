@@ -71,6 +71,8 @@ public:
     /* 0x41A5D0 (thiscall, one argument; ret 4; virtual slot 6): returns 0 (xor eax,eax). The argument is not read. */
     int32_t ReturnZero(int32_t unused);
 
+    /* 0x41A5E0 (thiscall, one argument; ret 4; virtual slot 8): a no-op. The name is a guess. */
+    void NoOpSlot8(int32_t unused);
     /* 0x41A900 (thiscall, one argument; ret 4; virtual slot 28): the sub-record list (+0x5C) is visited with the argument
        (game::simulation::VisitEntriesSlot20, 0x41BB60). The name is a guess. */
     void VisitSubRecordSlot20(uint32_t arg);
@@ -167,6 +169,7 @@ void CC_THISCALL S4R_CPile_Destruct(game::simulation::CPile *self);
 game::simulation::CPile *CC_THISCALL S4R_CPile_ScalarDeleting(game::simulation::CPile *self, unsigned flags);
 int32_t CC_THISCALL S4R_CPile_ReturnGlobal627750(game::simulation::CPile *self);
 int32_t CC_THISCALL S4R_CPile_ReturnZero(game::simulation::CPile *self, int32_t unused); /* 0x41A5D0 */
+void CC_THISCALL S4R_CPile_NoOpSlot8(game::simulation::CPile *self, int32_t unused); /* 0x41A5E0 */
 void CC_THISCALL S4R_CPile_VisitSubRecordSlot20(game::simulation::CPile *self, uint32_t arg); /* 0x41A900 */
 uint32_t CC_THISCALL S4R_CPile_GetPileKind(game::simulation::CPile *self);
 uint32_t CC_THISCALL S4R_CPile_GetAmountByte(game::simulation::CPile *self);
