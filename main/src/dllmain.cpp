@@ -1369,6 +1369,7 @@ static const hooks::Hook kHooks[] = {
     {0x00589040, {0x8B, 0x44, 0x24, 0x04, 0x53}, (void *)S4R_CFile_Seek, "CFile::Seek"},
     {0x00403AA0, {0x33, 0xC0, 0xC2, 0x04, 0x00}, (void *)S4R_CFile_ReturnZeroSlot0, "CFile::ReturnZeroSlot0 (slot 0; 0x403AA0; returns 0)"},
     {0x00403AB0, {0x33, 0xC0, 0xC2, 0x04, 0x00}, (void *)S4R_CFile_ReturnZeroSlot1, "CFile::ReturnZeroSlot1 (slot 1; 0x403AB0; returns 0)"},
+    {0x00403AC0, {0xC2, 0x04, 0x00, 0x90, 0x90}, (void *)S4R_CFile_NoOpSlot2, "CFile::NoOpSlot2 (virtual slot 2; 0x403AC0; ret 4 no-op)"},
     {0x00403B00, {0x8D, 0x41, 0x04, 0xC3, 0x90}, (void *)S4R_CFile_ReturnNameAddress, "CFile::ReturnNameAddress (slot 3; 0x403B00; returns the address of name)"},
     {0x00450D10, {0x32, 0xC0, 0xC2, 0x04, 0x00}, (void *)S4R_CMushroomFarmerRole_ReturnFalse, "CMushroomFarmerRole::ReturnFalse (slot 15; 0x450D10; returns false)"},
     {0x004506B0, {0x8B, 0x44, 0x24, 0x04, 0x50}, (void *)S4R_CMushroomFarmerRole_ReregisterWalker, "CMushroomFarmerRole::ReregisterWalker (slot 3; 0x4506B0; forwards to the registration 0x526010)"},

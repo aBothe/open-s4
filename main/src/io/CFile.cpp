@@ -190,6 +190,18 @@ int32_t CC_THISCALL S4R_CFile_ReturnZeroSlot1(io::CFile *self, int32_t unused)
     return result;
 }
 
+/* 0x403AC0 (virtual slot 2; one argument; ret 4): a no-op */
+void io::CFile::NoOpSlot2(int32_t unused)
+{
+    (void)unused;
+}
+
+void CC_THISCALL S4R_CFile_NoOpSlot2(io::CFile *self, int32_t unused)
+{
+    self->NoOpSlot2(unused);
+    S4R_NO_TAIL_JUMP();
+}
+
 /* 0x403B00 (virtual slot 3): lea eax, [ecx+4]; ret: the address of the name member */
 msvc6::MsvcString *io::CFile::ReturnNameAddress()
 {

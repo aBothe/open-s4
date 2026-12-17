@@ -21,6 +21,9 @@ struct CFile {                  /* io::CFile : IFile, 0x30 bytes (RTTI ".?AVCFil
     /* 0x403AB0 (virtual slot 1; one argument; ret 4): returns the constant 0 */
     int32_t ReturnZeroSlot1(int32_t unused);
 
+    /* 0x403AC0 (virtual slot 2; one argument; ret 4): a no-op. The slot is also in the IFile base vtable 0x5C1B48. The name is a guess. */
+    void NoOpSlot2(int32_t unused);
+
     /* 0x403B00 (virtual slot 3): lea eax, [ecx+4]; ret: the address of the name member */
     msvc6::MsvcString *ReturnNameAddress();
 };
@@ -42,6 +45,7 @@ io::CFile *CC_THISCALL S4R_CFile_ctor(io::CFile *self); /* 0x407280: the io::CFi
 void   CC_THISCALL S4R_CFile_dtor(io::CFile *self);
 int32_t CC_THISCALL S4R_CFile_ReturnZeroSlot0(io::CFile *self, int32_t unused);
 int32_t CC_THISCALL S4R_CFile_ReturnZeroSlot1(io::CFile *self, int32_t unused);
+void CC_THISCALL S4R_CFile_NoOpSlot2(io::CFile *self, int32_t unused); /* 0x403AC0 */
 msvc6::MsvcString *CC_THISCALL S4R_CFile_ReturnNameAddress(io::CFile *self);
 extern "C" void CC_CDECL S4R_FileTrace(const char *format, const char *file, int line, ...);
 #include "msvc6_exception.h"
