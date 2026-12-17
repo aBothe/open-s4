@@ -108,7 +108,7 @@ void CTilingBlock::AssignIndices(uint32_t base)
 }
 
 /* The object at 0x8348C0 as dwords, by byte offset: 0x14 is the count (the record counter), 0x18 the cell grid, 0x418
-   the label grid, 0x818 the node table, 0x1018 the entry queue, and 0xC18 + 0x100 * k the list or record k. */
+   the label grid, 0x818 the node table, 0xA18 the entry values, and 0xC18 + 0x100 * k the list or record k. */
 int32_t &CTilingBlock::Word(uint32_t offset)
 {
     return GAME_VAR(int32_t, 0x008348C0u + offset);
@@ -118,7 +118,7 @@ int32_t &CTilingBlock::Word(uint32_t offset)
 int32_t CTilingBlock::NewEntry(int32_t value)
 {
     const int32_t entry = Word(0x10);
-    Word(0x1018u + 4u * (uint32_t)entry) = value;
+    Word(0xA18u + 4u * (uint32_t)entry) = value;
     Word(0x818u + 4u * (uint32_t)entry) = -1;
     Word(0x10) = entry + 1;
     return entry;
@@ -146,6 +146,95 @@ void CTilingBlock::CloseRunIfOpen(int32_t node)
 {
     if (Word(0x818u + 4u * (uint32_t)node) < 0) {
         CloseRun(node);
+    }
+}
+
+/* 0x51FD80 (cdecl, no arguments): the runs of equal cells get entries (values at +0xA18, nodes at +0x818). The
+   labels of each cell go to the grid at +0x418; a run that is joined to a label above or to the left merges through
+   Join, and a closed run gets its record through CloseRun. */
+void CTilingBlock::LabelComponents()
+{
+    const auto cell = [](uint32_t r, uint32_t c) { return Word(0x18u + 0x40u * r + 4u * c); };
+    const auto label = [](uint32_t r, uint32_t c) { return Word(0x418u + 0x40u * r + 4u * c); };
+    const auto setLabel = [](uint32_t r, uint32_t c, int32_t value) { Word(0x418u + 0x40u * r + 4u * c) = value; };
+
+    /* row 0: a run continues while the cell to the left has the same value */
+    int32_t cur = -1;
+    for (uint32_t c = 0; c < 16; ++c) {
+        const int32_t v = cell(0, c);
+        int32_t out;
+        if (v >= 0) {
+            if (cur < 0) {
+                cur = NewEntry(v);
+            } else if (v != cell(0, c - 1)) {
+                CloseRun(cur);
+                cur = NewEntry(v);
+            }
+            out = cur;
+        } else {
+            if (cur >= 0) {
+                CloseRun(cur);
+            }
+            cur = -1;
+            out = -1;
+        }
+        setLabel(0, c, out);
+    }
+    if (cur >= 0) {
+        CloseRun(cur);
+    }
+
+    /* rows 1 to 15: a run also continues into the cell above, and the labels of the cells above are joined */
+    for (uint32_t r = 1; r < 16; ++r) {
+        const int32_t v0 = cell(r, 0);
+        if (v0 < 0) {
+            cur = -1;
+        } else if (v0 == cell(r - 1, 0)) {
+            cur = label(r - 1, 0);
+        } else {
+            cur = NewEntry(v0);
+        }
+        setLabel(r, 0, cur);
+
+        for (uint32_t c = 1; c < 16; ++c) {
+            const int32_t v = cell(r, c);
+            const int32_t upLeftIn = cell(r - 1, c - 1);
+            const int32_t upIn = cell(r - 1, c);
+            const int32_t upLeft = label(r - 1, c - 1);
+            const int32_t upLabel = label(r - 1, c);
+            int32_t out;
+            if (v < 0) {
+                if (cur >= 0) {
+                    CloseRunIfOpen(cur);
+                }
+                cur = -1;
+                out = -1;
+            } else if (cur < 0) {
+                if (v == upLeftIn) {
+                    cur = upLeft;
+                } else if (v == upIn) {
+                    cur = upLabel;
+                } else {
+                    cur = NewEntry(v);
+                }
+                out = cur;
+            } else {
+                if (v != cell(r, c - 1)) {
+                    CloseRunIfOpen(cur);
+                    cur = NewEntry(v);
+                }
+                if (v == upLeftIn && cur != upLeft) {
+                    Instance()->Join(cur, upLeft);
+                } else if (v == upIn && cur != upLabel) {
+                    Instance()->Join(cur, upLabel);
+                }
+                out = cur;
+            }
+            setLabel(r, c, out);
+        }
+        if (cur >= 0) {
+            CloseRunIfOpen(cur);
+        }
     }
 }
 
@@ -199,5 +288,11 @@ void CC_THISCALL S4R_CTilingBlock_AssignIndices(game::map::CTilingBlock *self, u
 void CC_THISCALL S4R_CTilingBlock_Join(game::map::CTilingBlock *self, int32_t p1, int32_t p2)
 {
     self->Join(p1, p2);
+    S4R_NO_TAIL_JUMP();
+}
+
+void CC_CDECL S4R_CTilingBlock_LabelComponents()
+{
+    game::map::CTilingBlock::LabelComponents();
     S4R_NO_TAIL_JUMP();
 }

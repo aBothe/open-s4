@@ -35,6 +35,9 @@ public:
        their two labels, and the members of the other label's list move to it. */
     void Join(int32_t p1, int32_t p2);
 
+    /* 0x51FD80 (cdecl, no arguments, plain ret): labels the runs of equal cells of the 16 x 16 block into the grid at +0x418. */
+    static void LabelComponents();
+
 private:
     /* helpers for the object's tables, shared by the routines of this class */
     static int32_t &Word(uint32_t offset);
@@ -56,5 +59,6 @@ void CC_THISCALL S4R_CTilingBlock_Build(game::map::CTilingBlock *self, int32_t a
 void CC_THISCALL S4R_CTilingBlock_BuildFlagged(game::map::CTilingBlock *self, int32_t a0, int32_t a1);
 void CC_THISCALL S4R_CTilingBlock_AssignIndices(game::map::CTilingBlock *self, uint32_t base);
 void CC_THISCALL S4R_CTilingBlock_Join(game::map::CTilingBlock *self, int32_t p1, int32_t p2);
+void CC_CDECL S4R_CTilingBlock_LabelComponents();
 
 #endif
