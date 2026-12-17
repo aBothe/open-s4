@@ -158,8 +158,12 @@ Status after the next batch (2026-12-17, install 3295 of 3295, checkrets 0 misma
   Batch (3 additions, checkrets 3309 hooks, 0 mismatches): both catapult saves and romans1 exit normally with no access
   violation (romans1 100 CRASH lines, the baseline); the random map passes. None of the three new functions gets hits in these
   saves, so they are verified by reading only.
-  Still open on the catapult slot 36 chain: 0x46E6F0. Slot 5 (0x463B00) and slot 1 (0x463940, a debug print through MSVC6
-  ostream calls, not rebuilt) are open.
+  CCatapult::Slot5 (slot 5, 0x463B00, thiscall, ret 0): rebuilt. It calls CWheeler::StepAndDraw (0x46E5E0) on this, then when
+  bit 0x200 of +0x14 is set stores the two helper bytes at 0x732CAC and 0x732CAD, and returns 0x732C98. Checkrets 3310 hooks,
+  0 mismatches. It runs in the saves: 242 hits in 4-cataship-attac and 480 in 1-walk-catapult-test, both with a normal exit
+  and no access violation.
+  Still open on the catapult slot 36 chain: 0x46E6F0. Slot 1 (0x463940, a debug print through MSVC6 ostream calls, not
+  rebuilt) is open.
 - Donkey slots and helpers rebuilt in the batch of 2026-12-17 (install 3298 of 3298, checkrets 0 mismatches): the deleting
   destructor (slot 2, 0x4480E0; stores the ISettlerRole vtable 0x5C67A8, then frees when bit 0 is set) and the table check
   0x448D00 (CDonkeyRole::HasTableEntry, true when one of the two 12-byte entries at +0x54 is non-zero). romans1 gives no hits

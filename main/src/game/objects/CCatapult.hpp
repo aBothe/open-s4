@@ -65,6 +65,11 @@ public:
        r = 0x4B72F0(w) clamped to c; q = (4 * r) / c. Else q = (4 * byte +0x6B) / (dword record +0x54). Both: the entry at
        0x62C1DC + 4 * (4 - q) when q <= 4, else entry 0. The name is a guess. */
     uint32_t LevelTableEntry();
+
+    /* 0x463B00 (thiscall, no arguments; ret 0). Virtual slot 5 of CCatapult 0x5C9D58. Calls CWheeler::StepAndDraw (0x46E5E0, the
+       address of the rebuilt function) on this. When the bit 0x200 of the dword at +0x14 is set, stores the low byte of
+       RatioTableEntry() at 0x732CAC and of LevelTableEntry() at 0x732CAD. Returns the address 0x732C98. */
+    uint32_t Slot5();
 };
 
 }
@@ -79,5 +84,6 @@ void CC_THISCALL S4R_CCatapult_Slot3(game::simulation::CCatapult *self);
 void CC_THISCALL S4R_CCatapult_Slot47(game::simulation::CCatapult *self);
 uint32_t CC_THISCALL S4R_CCatapult_RatioTableEntry(game::simulation::CCatapult *self);
 uint32_t CC_THISCALL S4R_CCatapult_LevelTableEntry(game::simulation::CCatapult *self);
+uint32_t CC_THISCALL S4R_CCatapult_Slot5(game::simulation::CCatapult *self);
 
 #endif

@@ -281,6 +281,25 @@ CC_THISCALL uint32_t S4R_CCatapult_LevelTableEntry(game::simulation::CCatapult *
     return result;
 }
 
+/* 0x463B00 (thiscall, no arguments; ret 0): virtual slot 5, see CCatapult.hpp. */
+uint32_t game::simulation::CCatapult::Slot5()
+{
+    ((void(CC_THISCALL *)(void *))0x46E5E0u)(this);
+    const uint32_t flags = *reinterpret_cast<uint32_t *>(reinterpret_cast<uint8_t *>(this) + 0x14);
+    if ((flags & 0x200u) != 0) {
+        *reinterpret_cast<uint8_t *>(0x732CACu) = static_cast<uint8_t>(RatioTableEntry());
+        *reinterpret_cast<uint8_t *>(0x732CADu) = static_cast<uint8_t>(LevelTableEntry());
+    }
+    return 0x732C98u;
+}
+
+CC_THISCALL uint32_t S4R_CCatapult_Slot5(game::simulation::CCatapult *self)
+{
+    const uint32_t result = self->Slot5();
+    S4R_NO_TAIL_JUMP();   /* keeps the ret 0 of this function */
+    return result;
+}
+
 CC_THISCALL game::simulation::CCatapult *S4R_CCatapult_DeletingDestructor(game::simulation::CCatapult *self, uint32_t flags)
 {
     game::simulation::CCatapult *result = self->DeletingDestructor(flags);
