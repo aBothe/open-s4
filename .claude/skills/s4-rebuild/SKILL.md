@@ -300,6 +300,19 @@ Whenever analysis shows a bug, quirk, dead code or misleading message in the ori
 3. Mention new findings in the reply to the user.
 Differences introduced by the rebuild itself go in the paragraph below that table, not in the bug list.
 
+## Addresses and offsets: use the known symbol, not the raw number
+- Before writing a raw game address (`GAME_VAR(..., 0x009A4134)`, a call target, a table base) or a raw field offset
+  (`[ecx + 0x41B0]`, `+ 0x30`), check whether it already has a symbol:
+  - a field or class member of the object's type in its header (grep the class header and `static_assert`s for the offset);
+  - a named global or constant in the owner's `<Scope>Constants.hpp`, or a `GAME_VAR` name in another file of the folder;
+  - a function, method or thunk that already reaches the data (the getter or setter of that table, a rebuilt member);
+  - a symbol of the game or a DLL, as shown by `dis.py` annotations (`GfxEngine.dll!?Convert...`), or in `kHooks` labels.
+- If a symbol exists, use it, and keep the address in a comment only where the symbol's comment does not already give it.
+- If no symbol exists, add one (a named member, a getter, or a constant) and say in the comment where the name comes from.
+  Do not add a new raw literal to a function body when a name for the same address is already in the repo.
+- Grep the repo for the address and the offset (`rg -n "0x009A4134|0x41B0"`) before writing them, and again before the
+  commit, so a second copy of a known address does not slip in.
+
 ## Finding code
 - Linear disassembly with `dis.py` stops at data inside `.text`; disassemble with capstone `skipdata = True` to cover all of it.
 - Ghidra has no functions in parts of 0x52xxxx-0x57xxxx (in-game GUI dialog procedures): find their start by the
