@@ -1417,6 +1417,7 @@ static const hooks::Hook kHooks[] = {
     {0x0051F520, {0xA1, 0x34, 0x41, 0x9A, 0x00}, (void *)S4R_CTiling_UpdateEdgeFlag, "CTiling::UpdateEdgeFlag (0x51F520; the flag 0x80 of the cell at x, y)"},
     {0x0051F620, {0x83, 0xEC, 0x18, 0x8B, 0x15}, (void *)S4R_CTiling_UpdateEdgeFlagsForBlocks, "CTiling::UpdateEdgeFlagsForBlocks (0x51F620; UpdateEdgeFlag over the cells of the non-zero blocks at 0x832828)"},
     {0x0051F420, {0x56, 0x57, 0xE8, 0xC9, 0x00}, (void *)S4R_CTiling_Setup, "CTiling::Setup (0x51F420; width, cell and flag grids, neighbour offsets)"},
+    {0x0051F6E0, {0x8B, 0xD1, 0x56, 0x57, 0xB9}, (void *)S4R_CTiling_ResetBlockTable, "CTiling::ResetBlockTable (0x51F6E0; fastcall; resets the 0x28008-byte table at the block in ecx)"},
     {0x00522F20, {0xA1, 0xFC, 0x40, 0x9A, 0x00}, (void *)S4R_CTiling_ReturnGlobal9A40FC, "CTiling::ReturnGlobal9A40FC (slot 14; 0x522F20; reads the global 0x9A40FC)"},
     {0x00523170, {0x33, 0xC0, 0xC2, 0x04, 0x00}, (void *)S4R_CTiling_ReturnZero, "CTiling::ReturnZero (slot 18; 0x523170; returns 0)"},
     {0x00522F10, {0xA1, 0x38, 0x41, 0x9A, 0x00}, (void *)S4R_CTiling_ReturnGlobalDifference, "CTiling::ReturnGlobalDifference (slot 13; 0x522F10; reads 0x9A4138 minus 0x9A40FC)"},

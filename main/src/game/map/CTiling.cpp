@@ -258,3 +258,23 @@ void CC_CDECL S4R_CTiling_Setup(int32_t width, void *cells, void *flags, void *e
 {
     game::map::CTiling::Setup(width, cells, flags, extra);
 }
+
+/* 0x51F6E0 (fastcall, the block in ecx, ret 0): see the header. The stores run in the original's order. */
+void game::map::CTiling::ResetBlockTable(void *block)
+{
+    uint8_t *const base = static_cast<uint8_t *>(block);
+    *reinterpret_cast<uint32_t *>(base) = 0;
+    *reinterpret_cast<uint32_t *>(base + 0x28004) = 1;
+    uint32_t *const words = reinterpret_cast<uint32_t *>(base);
+    for (uint32_t i = 1; i <= 0x2000; ++i)
+        words[i] = 0;
+    for (uint32_t i = 0x2001; i <= 0xA000; ++i)
+        words[i] = 0xFFFFFFFFu;
+    base[4] = 1;
+    *reinterpret_cast<uint32_t *>(base + 0x8004) = 0;
+}
+
+void CC_FASTCALL S4R_CTiling_ResetBlockTable(void *block)
+{
+    game::map::CTiling::ResetBlockTable(block);
+}
