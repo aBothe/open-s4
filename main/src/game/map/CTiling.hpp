@@ -68,6 +68,12 @@ public:
        table byte at 0x832828 + 0x80 * row + 2 * col is not zero, UpdateEdgeFlag for every cell of the block */
     static void UpdateEdgeFlagsForBlocks();
 
+    /* 0x51F420 (cdecl, four arguments (width, cells, flags, extra); ret 0): ClearGlobalWords, then the width W, W * W, the
+       three pointers (0x9A413C, 0x9A4140, 0x9A4144), two arrays of six values at 0x86AD48 and 0x86AD60 (base + stride * W of the
+       table at 0x5F7F68), the six neighbour offsets at 0x9040D8..0x9040EC (-1-W, -W, -1, 1, W, W+1), 19 values at 0x83DADC
+       (dy * W + dx of the byte pairs at 0x66E6EC) and 1 at 0x9A4130 */
+    static void Setup(int32_t width, void *cells, void *flags, void *extra);
+
     /* 0x51F4F0 (cdecl, no arguments; ret 0): when the word at 0x9A4130 is set, clears it and the four words 0x9A4134..0x9A4140 */
     static void ClearGlobalWords();
 
@@ -98,5 +104,6 @@ void CC_CDECL S4R_CTiling_ClearGlobalWords();
 void CC_CDECL S4R_CTiling_SetBorderFlags();
 void CC_CDECL S4R_CTiling_UpdateEdgeFlag(int32_t x, int32_t y);
 void CC_CDECL S4R_CTiling_UpdateEdgeFlagsForBlocks();
+void CC_CDECL S4R_CTiling_Setup(int32_t width, void *cells, void *flags, void *extra);
 
 #endif

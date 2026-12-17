@@ -217,3 +217,44 @@ void CC_CDECL S4R_CTiling_UpdateEdgeFlagsForBlocks()
 {
     game::map::CTiling::UpdateEdgeFlagsForBlocks();
 }
+
+/* 0x51F420 (cdecl, four arguments, ret 0): see the header. */
+void game::map::CTiling::Setup(int32_t width, void *cells, void *flags, void *extra)
+{
+    ClearGlobalWords();
+    GAME_VAR(int32_t, 0x009A4134) = width;
+    GAME_VAR(int32_t, 0x009A4138) = width * width;
+    GAME_VAR(void *, 0x009A413C) = cells;
+    GAME_VAR(void *, 0x009A4140) = flags;
+    GAME_VAR(void *, 0x009A4144) = extra;
+
+    /* six (base, stride) pairs at 0x5F7F68: the value base + stride * W goes to two arrays, at 0x86AD48 and 0x86AD60 */
+    for (int32_t i = 0; i < 6; ++i) {
+        const int32_t base = GAME_VAR(int32_t, 0x005F7F68 + 8 * i);
+        const int32_t stride = GAME_VAR(int32_t, 0x005F7F6C + 8 * i);
+        const int32_t value = base + stride * width;
+        GAME_VAR(int32_t, 0x0086AD48 + 4 * i) = value;
+        GAME_VAR(int32_t, 0x0086AD60 + 4 * i) = value;
+    }
+
+    /* the six neighbour offsets of UpdateEdgeFlag */
+    GAME_VAR(int32_t, 0x009040D8) = -1 - width;
+    GAME_VAR(int32_t, 0x009040DC) = -width;
+    GAME_VAR(int32_t, 0x009040E0) = -1;
+    GAME_VAR(int32_t, 0x009040E4) = 1;
+    GAME_VAR(int32_t, 0x009040E8) = width;
+    GAME_VAR(int32_t, 0x009040EC) = width + 1;
+
+    /* 19 values: dy * W + dx of the signed byte pairs at 0x66E6EC (dx) and 0x66E6ED (dy), one per four bytes */
+    for (int32_t k = 0; k < 0x4C; k += 4) {
+        const int32_t dx = GAME_VAR(int8_t, 0x0066E6EC + k);
+        const int32_t dy = GAME_VAR(int8_t, 0x0066E6ED + k);
+        GAME_VAR(int32_t, 0x0083DADC + k) = dy * width + dx;
+    }
+    GAME_VAR(int32_t, 0x009A4130) = 1;
+}
+
+void CC_CDECL S4R_CTiling_Setup(int32_t width, void *cells, void *flags, void *extra)
+{
+    game::map::CTiling::Setup(width, cells, flags, extra);
+}
