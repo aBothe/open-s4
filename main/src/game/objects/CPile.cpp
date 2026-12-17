@@ -377,3 +377,17 @@ void CC_THISCALL S4R_CPile_NoOpSlot8(game::simulation::CPile *self, int32_t unus
     self->NoOpSlot8(unused);
     S4R_NO_TAIL_JUMP();
 }
+
+uint16_t game::simulation::CPile::ReturnWord52WhenZero(int32_t arg)
+{
+    if (arg != 0)
+        return 0;
+    return *reinterpret_cast<const uint16_t *>(reinterpret_cast<const uint8_t *>(this) + 0x52);
+}
+
+int32_t CC_THISCALL S4R_CPile_ReturnWord52WhenZero(game::simulation::CPile *self, int32_t arg)
+{
+    const int32_t result = self->ReturnWord52WhenZero(arg);
+    S4R_NO_TAIL_JUMP();
+    return result;
+}

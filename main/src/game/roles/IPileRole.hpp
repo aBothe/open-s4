@@ -39,6 +39,8 @@ public:
     void NoOpSlot16(int32_t unused);
     void NoOpSlot12(int32_t first, int32_t second);
     void NoOpSlot17(int32_t unused);
+    void NoOpSlot11(int32_t first, int32_t second);
+    uint8_t Slot13Query(void *a, void *b);
     /* 0x419400 (thiscall, two arguments; ret 8): virtual slot 18. Returns false (xor al, al); the two arguments are not
        read. Name not known: see UNCERTAIN in the report. */
     uint8_t Slot18Query(void *a, void *b);
@@ -75,5 +77,7 @@ void CC_THISCALL S4R_IPileRole_NoOpSlot10(game::roles::IPileRole *self, int32_t 
 void CC_THISCALL S4R_IPileRole_NoOpSlot16(game::roles::IPileRole *self, int32_t unused); /* 0x41C000 */
 void CC_THISCALL S4R_IPileRole_NoOpSlot12(game::roles::IPileRole *self, int32_t first, int32_t second); /* 0x41BFC0 */
 void CC_THISCALL S4R_IPileRole_NoOpSlot17(game::roles::IPileRole *self, int32_t unused); /* 0x41C010 */
+void CC_THISCALL S4R_IPileRole_NoOpSlot11(game::roles::IPileRole *self, int32_t first, int32_t second); /* 0x4193C0 */
+uint8_t CC_THISCALL S4R_IPileRole_Slot13Query(game::roles::IPileRole *self, void *a, void *b); /* 0x41BFD0 */
 
 #endif
