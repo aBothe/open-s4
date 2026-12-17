@@ -2647,6 +2647,7 @@ static const hooks::Hook kHooks[] = {
     {0x004480D0, {0xA1, 0x5C, 0x96, 0x62, 0x00}, (void *)S4R_CDonkeyRole_GlobalValue, "CDonkeyRole::GlobalValue"},
     {0x00448580, {0x8B, 0x44, 0x24, 0x04, 0x50}, (void *)S4R_CDonkeyRole_Unlink, "CDonkeyRole::Unlink"},
     {0x00448590, {0x56, 0x57, 0x8B, 0x7C, 0x24}, (void *)S4R_CDonkeyRole_Assign, "CDonkeyRole::Assign"},
+    {0x00449050, {0x56, 0x8B, 0xF1, 0x57, 0x66}, (void *)S4R_CDonkeyRole_SetTargetPos, "CDonkeyRole::SetTargetPos (0x449050; thiscall; ret 4; walks the target and runs slot 4)"},
     {0x00448670, {0x8B, 0x4C, 0x24, 0x04, 0x33}, (void *)S4R_CDonkeyRole_MakeWalker, "CDonkeyRole::MakeWalker"},
     {0x00448820, {0x80, 0x79, 0x04, 0x20, 0x75}, (void *)S4R_CDonkeyRole_WalkAdvance, "CDonkeyRole::WalkAdvance"},
     {0x004474D0, {0x6A, 0x20, 0xE8, 0x6B, 0x8D}, (void *)msvc6::S4R_MsvcListNode_Construct, "MsvcListNode::Construct"},

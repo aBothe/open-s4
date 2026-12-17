@@ -16,6 +16,7 @@
 #include "game/CObjectList.hpp"
 #include "game/roles/ISettlerRole.hpp"
 #include "game/roles/settlers/CCarrierRole.hpp"
+#include "game/roles/settlers/CDonkeyRole.hpp"
 
 namespace game::simulation {
 
@@ -111,7 +112,7 @@ void CCatapultMixin::Slot4(uint32_t unusedA)
             game::roles::ISettlerRole *role = RoleOf(obj);
             if (RoleIdOf(role) == 0x14) {
                 const uint32_t result = ((uint32_t (CC_THISCALL *)(void *, int, int))VFUNC(owner, 35))(owner, 1, index);
-                ((void (CC_THISCALL *)(void *, uint32_t))(uintptr_t)0x00449050)(role, result);
+                static_cast<game::roles::settlers::CDonkeyRole *>(role)->SetTargetPos(result);
             }
             role = RoleOf(obj);
             if (RoleIdOf(role) == 1) {

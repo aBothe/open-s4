@@ -3,11 +3,11 @@
  * @brief CDonkeyRole (RTTI)
  * @details
  *   `src/game/roles/settlers/CDonkeyRole.cpp` (class CDonkeyRole, vtable 0x5C6D18, role id 0x14 = DONKEY)
- *   the donkey role, partly rebuilt. Rebuilt and hooked: Construct (0x448050, the factory's type 0x14: the base constructor, the vtable, the fields zeroed; the bytes past the struct written as raw offsets), GlobalValue (0x4480D0, slot 0), RoleId (0x4480B0, slot 18), IsIdle (0x4480C0), and 0x448580, 0x448670, 0x448820, 0x448590. Original: the dump (0x4482F0, slot 1), the deleting destructor (0x4480E0, slot 2), the load constructor (0x448110), the step after a release (0x448A90, slot 9), the logic step (0x448850, slot 10), the job step (0x4486A0, slot 7), the handler (0x449490, slot 14), the check of slot 17 (0x4485E0), slot 33 (0x4493D0). Checked: checkrets 2127 hooks, 0 mismatches; seed traces identical with the constructor hook on and off for romans1, vikings1, mayans1 (6/6 each, fast start).
+ *   the donkey role, partly rebuilt. Rebuilt and hooked: Construct (0x448050, the factory's type 0x14: the base constructor, the vtable, the fields zeroed; the bytes past the struct written as raw offsets), GlobalValue (0x4480D0, slot 0), RoleId (0x4480B0, slot 18), IsIdle (0x4480C0), and 0x448580, 0x448670, 0x448820, 0x448590, and the target setter 0x449050 (SetTargetPos, not in a vtable; the catapult mixin's slot 4 calls it for role id 0x14). Original: the dump (0x4482F0, slot 1), the deleting destructor (0x4480E0, slot 2), the load constructor (0x448110), the step after a release (0x448A90, slot 9), the logic step (0x448850, slot 10), the job step (0x4486A0, slot 7), the handler (0x449490, slot 14), the check of slot 17 (0x4485E0), slot 33 (0x4493D0). Checked: checkrets 2127 hooks, 0 mismatches; seed traces identical with the constructor hook on and off for romans1, vikings1, mayans1 (6/6 each, fast start).
  */
 
 /* CDonkeyRole.cpp - CDonkeyRole (CDonkeyRole.hpp), partial: 0x448050, 0x4480D0, 0x4480B0, 0x4480C0, 0x448580, 0x448670, 0x448820,
-   0x448590. Not rebuilt yet: the dump (0x4482F0, slot 1), the deleting destructor (0x4480E0, slot 2), the load constructor
+   0x448590, 0x449050. Not rebuilt yet: the dump (0x4482F0, slot 1), the deleting destructor (0x4480E0, slot 2), the load constructor
    (0x448110), the step after a release (0x448A90, slot 9), the logic step (0x448850, slot 10),
    the job step (0x4486A0, slot 7), the handler (0x449490, slot 14), the check of slot 17 (0x4485E0), slot 33 (0x4493D0). */
 #include "game/roles/SettlerRoleId.hpp"
@@ -15,6 +15,8 @@
 #include "game/roles/settlers/CDonkeyRole.hpp"
 #include "game/objects/ObjectBase.hpp"
 #include "game/movement/CWalking.hpp"
+#include "game/objects/MovingEntity.hpp"
+#include "game/CObjectList.hpp"
 
 /* the role id of the donkey (the value of slot 18) */
 
@@ -115,6 +117,27 @@ void CDonkeyRole::Assign(game::simulation::ObjectBase *settler)
     field40 = 0;
 }
 
+/* 0x449050 (thiscall, one argument: a position; ret 4). Does nothing while the word at +0x4C is zero. The target is the
+   object of targetId when it is of kind 1, else none; the position is stored at +0x18; while the byte at +0x2F is set the
+   target walks to the position (MovingEntity::WalkTo, flags 0) and runs BaseStepBody on it. A target of none with the
+   byte set is a null walk, as in the original. */
+void CDonkeyRole::SetTargetPos(uint32_t pos)
+{
+    char *s = reinterpret_cast<char *>(this);
+    if (*(uint16_t *)(s + 0x4C) == 0) {
+        return;
+    }
+    game::simulation::ObjectBase *target = game::simulation::CObjectList::Instance()[targetId];
+    if (target != nullptr && *(reinterpret_cast<const uint8_t *>(target) + 0xA) != 1) {
+        target = nullptr;
+    }
+    *(uint32_t *)(s + 0x18) = pos;
+    if (*(uint8_t *)(s + 0x2F) != 0) {
+        reinterpret_cast<game::simulation::MovingEntity *>(target)->WalkTo(static_cast<int>(pos), 0);
+        BaseStepBody(target);
+    }
+}
+
 }
 }
 }
@@ -157,4 +180,10 @@ CC_THISCALL void S4R_CDonkeyRole_WalkAdvance(game::roles::settlers::CDonkeyRole 
 CC_THISCALL void S4R_CDonkeyRole_Assign(game::roles::settlers::CDonkeyRole *self, game::simulation::ObjectBase *settler)
 {
     self->Assign(settler);
+}
+
+CC_THISCALL void S4R_CDonkeyRole_SetTargetPos(game::roles::settlers::CDonkeyRole *self, uint32_t pos)
+{
+    self->SetTargetPos(pos);
+    S4R_NO_TAIL_JUMP();   /* keeps the ret 4 of this function */
 }

@@ -118,8 +118,10 @@ run with the three warship hooks skipped has the same 100, so they do not come f
 Status after the next batch (2026-12-17, install 3295 of 3295, checkrets 0 mismatches):
 - Catapult mixin slot 4 (0x464250) is rebuilt. It calls the donkey helper 0x449050 (not rebuilt, called by its address) for
   role id 0x14, and CCarrierRole::SetSettlerTarget (0x446730, rebuilt) for role id 1. Then it steps the owner's record ring.
-  The helper 0x449050 belongs to CDonkeyRole by a medium-confidence trace (a call-site gate on role id 0x14); its field
-  reads are not confirmed yet.
+  The helper 0x449050 belongs to CDonkeyRole (a call-site gate on role id 0x14); it is rebuilt below.
+- Donkey helper 0x449050 is rebuilt as CDonkeyRole::SetTargetPos (a member, not in a vtable). The +0x4C word and the +0x2F
+  byte are the fields Construct zeroes; the walk calls MovingEntity::WalkTo (0x479FD0, rebuilt) and the slot 4 call is
+  BaseStepBody (0x458F20, rebuilt). The catapult slot 4 now calls the member instead of the raw address. Not exercised yet.
 - Warship mixin slot 4 (0x46D560) is rebuilt as a thunk: it steps the record ring at this-0x58 (owner+0x50), as the original does.
   The class at owner+0x50 is unknown.
 - romans1: only warship slot 2 is hit (260). The catapult slot 4, the carrier function and warship slots 1, 3 and 4 get no

@@ -53,6 +53,12 @@ public:
        dwords +0x34, +0x38 and +0x40 are zeroed. */
     void Assign(game::simulation::ObjectBase *settler);
 
+    /* 0x449050 (thiscall, one argument: a position; ret 4): the donkey's target setter. It does nothing while the word at
+       +0x4C is zero. Otherwise the object of targetId (+0x30) is taken when it is of kind 1 (else none), the position is
+       stored at +0x18, and while the byte at +0x2F is set that object walks to the position (MovingEntity::WalkTo, flags 0)
+       and runs BaseStepBody (the role's virtual slot 4) on it. The walk does not test the object, as the original does not. */
+    void SetTargetPos(uint32_t pos);
+
     uint32_t targetId;  /* +0x30: the id set by Assign (the settler's id; the original stores a dword) */
     int      field34;   /* +0x34: zeroed by Assign (not named yet) */
     int      field38;   /* +0x38: zeroed by Assign (not named yet) */
@@ -78,5 +84,6 @@ void CC_THISCALL S4R_CDonkeyRole_Unlink(game::roles::settlers::CDonkeyRole *self
 void *CC_THISCALL S4R_CDonkeyRole_MakeWalker(game::roles::settlers::CDonkeyRole *self, game::simulation::ObjectBase *settler);
 void CC_THISCALL S4R_CDonkeyRole_WalkAdvance(game::roles::settlers::CDonkeyRole *self, game::simulation::ObjectBase *settler);
 void CC_THISCALL S4R_CDonkeyRole_Assign(game::roles::settlers::CDonkeyRole *self, game::simulation::ObjectBase *settler);
+void CC_THISCALL S4R_CDonkeyRole_SetTargetPos(game::roles::settlers::CDonkeyRole *self, uint32_t pos);
 
 #endif
