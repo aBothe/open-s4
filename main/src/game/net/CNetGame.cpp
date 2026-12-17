@@ -101,3 +101,36 @@ bool CC_THISCALL S4R_CNetGame_Start(CNetGame *self, bool localCreator, int a2, i
 
 MsvcString *CC_THISCALL S4R_CNetGame_AddressText(CNetGame *self, MsvcString *out, unsigned addr) { return self->AddressText(out, addr); }
 void CC_THISCALL S4R_CNetGame_SendTo(CNetGame *self, CEvn_Event *ev, uint8_t mask) { self->SendTo(ev, mask); }
+
+/* 0x5AFEF6 (cdecl, one argument: the block): operator delete */
+#define OPERATOR_DELETE(block) ((void (CC_CDECL *)(void *))0x005AFEF6)((block))
+
+/* 0x57C710 - the destructor body: the vtable is stored first, then the host (+8) is released through slot 0 of its vtable
+ * with flag 1 (the original's call: ecx = host, one stack argument 1), and the pointer is cleared */
+void CNetGame::DtorBody()
+{
+    CGameHost *h = host;
+    vptr = VTBL_CNetGame;
+    if (h) {
+        ((void (CC_THISCALL *)(CGameHost *, int))VFUNC(h, 0))(h, 1);
+        host = NULL;
+    }
+}
+
+/* 0x57C6F0 - the scalar deleting destructor: runs the body, then frees the object when bit 0 of flags is set */
+void *CNetGame::DeletingDestructor(uint8_t flags)
+{
+    DtorBody();
+    if (flags & 1)
+        OPERATOR_DELETE(this);
+    return this;
+}
+
+void *CC_THISCALL S4R_CNetGame_DeletingDestructor(CNetGame *self, uint8_t flags)
+{
+    void *r = self->DeletingDestructor(flags);
+    /* not a tail call: a jump at the end would hide this slot's ret 4 from tools/checkrets.py */
+    S4R_NO_TAIL_JUMP();
+    return r;
+}
+

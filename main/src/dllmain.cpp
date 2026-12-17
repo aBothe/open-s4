@@ -380,6 +380,7 @@
 #include "CS4InvalidMapException.hpp"
 #include "CS4ErrorException.hpp"
 #include "CGame_InitNetwork.hpp"
+#include "CRingBuffer_CEvn_Logic.hpp"
 #include "game/script/IScriptFile.hpp"
 #include "engine/ISoundEngine.hpp"
 #include "engine/IEventEngine.hpp"
@@ -537,6 +538,8 @@ static const hooks::Hook kHooks[] = {
     {0x004E9F00, {0x8B, 0xC1, 0xC7, 0x00, 0x40}, (void *)S4R_CSystemEventHandler_ctor, "CSystemEventHandler ctor", true},
     {0x0057C6B0, {0x8B, 0xC1, 0x33, 0xC9, 0x88}, (void *)S4R_CNetGame_ctor, "CNetGame ctor"},
     {0x0057C730, {0x64, 0xA1, 0x00, 0x00, 0x00}, (void *)S4R_CNetGame_Start, "CNetGame::Start"},
+    {0x0057C6F0, {0x56, 0x8B, 0xF1, 0xE8, 0x18}, (void *)S4R_CNetGame_DeletingDestructor, "game::net::CNetGame deleting destructor (0x57C6F0)"},
+    {0x004E73B0, {0x56, 0x8B, 0xF1, 0x8B, 0x4E}, (void *)S4R_CRingBuffer_CEvn_Logic_DeletingDestructor, "CRingBuffer<CEvn_Logic> deleting destructor (0x4E73B0)"},
     {0x00579620, {0x8B, 0x41, 0x14, 0x85, 0xC0}, (void *)S4R_CGameHost_SetStacksOnce, "CGameHost::SetStacksOnce", true},
     {0x004D56C0, {0x51, 0xA0, 0x10, 0x8E, 0x7B}, (void *)S4R_GetManualPath, "GetManualPath"},
     {0x004D5800, {0x51, 0xA0, 0x50, 0x8E, 0x7B}, (void *)S4R_GetTipsPath, "GetTipsPath", true},
