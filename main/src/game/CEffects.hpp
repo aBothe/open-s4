@@ -67,6 +67,15 @@ public:
            times the direction, or zero when t <= 0. The result (+0xC) is t, or 1 when t <= 0. The third argument is
            added to the tick (+8). The frame count (+6) comes from GfxResourceFrames of resource 0x15 (at least 1) */
         void FillMove(uint32_t from, uint32_t to, int32_t tickOffset);
+
+        /* 0x4A26D0 (thiscall, three stack arguments, ret 0xC): fills kind 8 (type byte at + 0) for a frame of the graphics
+           object at 0xA32A1C: the frame (first argument, low byte at + 1) gives the count at + 6 (GfxResourceFrames, at
+           least 1, see FillResource) and the tick at + 8 is the time object's tick (0xA32A04 + 0x20) with the span at + 0xC
+           set to 0x7FFFFFFF. The two arguments x and y are stored at + 0x10 and + 0x14 and at + 0x18 and + 0x1C; the
+           screen offsets from the graphics engine (ConvertMapPositionToWorldScreenOffsets, truncated to int32 as _ftol
+           does) go to + 0x20 and + 0x24 and again to + 0x28 and + 0x2C. + 0x30 is 0x64 and + 0x34 a dword from the global
+           at 0x650090. */
+        void FillFrame(uint32_t frame, int32_t x, int32_t y);
     };
 
     /* 0x4A38F0 (thiscall, six arguments, ret 0x18; no vtable name): if the count word at this + 0x4226 is 0, returns the
@@ -127,6 +136,12 @@ public:
        of the new frame rises by one, the frame is stored at + 1, and the entry's + 6 and + 7 bytes are set from
        GfxResourceFrames(0xA32A1C, frame) (+ 6 = (count == 0) + count, + 7 = 0). */
     void SetEntryFrame(int32_t index, int32_t frame);
+
+    /* 0x4A3A50 (thiscall, three arguments, ret 0xC; vtable slot 10): the head index of the free list at + 0x4226 is taken
+       (word); when it is not 0 that entry is unlinked, filled with Entry::FillFrame (frame, x, y) and linked again, and the
+       frame counter of frame (+ 0x441B8, when frame is below 0x74) rises by one. The result is the index (0 when the list
+       is empty). */
+    uint32_t AddEntry(uint32_t frame, int32_t x, int32_t y);
 };
 
 /* the hook entries (thiscall) */
@@ -150,5 +165,7 @@ uint32_t CC_THISCALL S4R_CEffects_PopRing(CEffects *self);
 void CC_THISCALL S4R_CEffects_SampleEntry(CEffects *self, int32_t index, uint32_t *a, uint32_t *b, uint32_t *c, uint32_t *d);
 void CC_THISCALL S4R_CEffects_UpdateCells(CEffects *self, int32_t pos);
 void CC_THISCALL S4R_CEffects_SetEntryFrame(CEffects *self, int32_t index, int32_t frame);
+void CC_THISCALL S4R_CEffects_Entry_FillFrame(CEffects::Entry *self, uint32_t frame, int32_t x, int32_t y);
+uint32_t CC_THISCALL S4R_CEffects_AddEntry(CEffects *self, uint32_t frame, int32_t x, int32_t y);
 
 #endif

@@ -487,3 +487,42 @@ void CC_CDECL S4R_CTiling_RebuildFreeList()
     game::map::CTiling::RebuildFreeList();
     S4R_NO_TAIL_JUMP();
 }
+
+/* 0x51E5A0 (see the header) */
+void game::map::CTiling::LinkTile(int32_t tile)
+{
+    const uint32_t i = static_cast<uint32_t>(tile);
+    const uintptr_t rec = 0x009040F8u + 20u * i;
+    const int32_t key = static_cast<int32_t>(GAME_VAR(uint32_t, 0x00904100u + 20u * i));
+    const uint32_t cell = static_cast<uint32_t>((key >> 20) << 6) + (static_cast<uint32_t>(key >> 4) & 0xFFFu);
+    uint16_t *const cellWord = reinterpret_cast<uint16_t *>(0x0083DC2Cu + 4u * cell);
+    const uint16_t head = cellWord[0];
+    if (head == 0) {
+        cellWord[0] = static_cast<uint16_t>(i);
+        cellWord[1] = static_cast<uint16_t>(i);
+        *reinterpret_cast<uint16_t *>(rec + 0xC) = 0;
+        *reinterpret_cast<uint16_t *>(rec + 0xE) = 0;
+        return;
+    }
+    if (cellWord[1] == 0) {
+        cellWord[1] = head;
+    }
+    if (GAME_VAR(uint32_t, static_cast<uintptr_t>(rec)) & 0x08000000u) {
+        const uint16_t tail = cellWord[1];
+        *reinterpret_cast<uint16_t *>(0x009040F8u + 20u * tail + 0xE) = static_cast<uint16_t>(i);
+        *reinterpret_cast<uint16_t *>(rec + 0xE) = 0;
+        *reinterpret_cast<uint16_t *>(rec + 0xC) = tail;
+        cellWord[1] = static_cast<uint16_t>(i);
+    } else {
+        *reinterpret_cast<uint16_t *>(0x009040F8u + 20u * head + 0xC) = static_cast<uint16_t>(i);
+        *reinterpret_cast<uint16_t *>(rec + 0xC) = 0;
+        *reinterpret_cast<uint16_t *>(rec + 0xE) = head;
+        cellWord[0] = static_cast<uint16_t>(i);
+    }
+}
+
+void CC_CDECL S4R_CTiling_LinkTile(uint32_t tile)
+{
+    game::map::CTiling::LinkTile(static_cast<int32_t>(tile));
+    S4R_NO_TAIL_JUMP();
+}

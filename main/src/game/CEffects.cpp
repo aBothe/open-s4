@@ -634,3 +634,66 @@ void CC_THISCALL S4R_CEffects_SetEntryFrame(CEffects *self, int32_t index, int32
     self->SetEntryFrame(index, frame);
     S4R_NO_TAIL_JUMP();
 }
+
+/* 0x4A26D0 (see the header) */
+void CEffects::Entry::FillFrame(uint32_t frame, int32_t x, int32_t y)
+{
+    uint8_t *const e = reinterpret_cast<uint8_t *>(this);
+    *reinterpret_cast<int32_t *>(e + 0x10) = x;
+    *reinterpret_cast<int32_t *>(e + 0x14) = y;
+    e[1] = static_cast<uint8_t>(frame);
+    e[2] = 0;
+    e[4] = 0x10;
+    const uint32_t frames = S4R_GfxResourceFrames(static_cast<resources::CGfxManager *>(GAME_VAR(void *, 0x00A32A1C)), static_cast<unsigned>(frame)) & 0xFF;
+    e[6] = static_cast<uint8_t>((frames == 0 ? 1u : 0u) + frames);
+    e[5] = 0;
+    e[7] = 0;
+    e[3] = 0;
+    *reinterpret_cast<int32_t *>(e + 0x18) = x;
+    *reinterpret_cast<int32_t *>(e + 0x1C) = y;
+    const uint8_t *const clock = GAME_VAR(const uint8_t *, 0x00A32A04);
+    *reinterpret_cast<uint32_t *>(e + 8) = *reinterpret_cast<const uint32_t *>(clock + 0x20);
+    *reinterpret_cast<int32_t *>(e + 0xC) = 0x7FFFFFFF;
+    float offsetX = 0.0f;
+    float offsetY = 0.0f;
+    engine::IGfxEngine::Current()->ConvertMapPositionToWorldScreenOffsets(x, y, offsetX, offsetY);
+    const int32_t ix = static_cast<int32_t>(offsetX);
+    const int32_t iy = static_cast<int32_t>(offsetY);
+    *reinterpret_cast<int32_t *>(e + 0x20) = ix;
+    *reinterpret_cast<int32_t *>(e + 0x24) = iy;
+    *reinterpret_cast<int32_t *>(e + 0x28) = ix;
+    *reinterpret_cast<int32_t *>(e + 0x2C) = iy;
+    *reinterpret_cast<int32_t *>(e + 0x30) = 0x64;
+    e[0] = 8;
+    *reinterpret_cast<uint32_t *>(e + 0x34) = GAME_VAR(uint32_t, 0x00650090);
+}
+
+void CC_THISCALL S4R_CEffects_Entry_FillFrame(CEffects::Entry *self, uint32_t frame, int32_t x, int32_t y)
+{
+    self->FillFrame(frame, x, y);
+    S4R_NO_TAIL_JUMP();
+}
+
+/* 0x4A3A50 (see the header) */
+uint32_t CEffects::AddEntry(uint32_t frame, int32_t x, int32_t y)
+{
+    uint8_t *const base = reinterpret_cast<uint8_t *>(this);
+    const uint32_t index = *reinterpret_cast<const uint16_t *>(base + 0x4226);
+    if (index != 0) {
+        UnlinkEntry(static_cast<int32_t>(index));
+        reinterpret_cast<Entry *>(base + 0x41B0 + static_cast<uintptr_t>(index) * 60)->FillFrame(frame, x, y);
+        LinkEntry(static_cast<int32_t>(index));
+        if (frame < 0x74u) {
+            reinterpret_cast<int32_t *>(base + 0x441B8)[frame] += 1;
+        }
+    }
+    return index;
+}
+
+uint32_t CC_THISCALL S4R_CEffects_AddEntry(CEffects *self, uint32_t frame, int32_t x, int32_t y)
+{
+    const uint32_t r = self->AddEntry(frame, x, y);
+    /* not a tail call: a jump at the end would hide this slot's ret 0xC from tools/checkrets.py */
+    S4R_NO_TAIL_JUMP();
+    return r;
+}

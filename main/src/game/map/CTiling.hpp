@@ -109,6 +109,13 @@ public:
        0x9A40EC is 0. */
     static void RebuildFreeList();
 
+    /* 0x51E5A0 (cdecl, one argument, plain ret): links the tile (the argument) into the chain of its cell. The cell is
+       found from the packed position at record + 8 (y in bits 20 and up, x in bits 4 to 15); the cell word pair at
+       0x83DC2C + 4 * cell is the head (low word) and the tail (high word). An empty cell gets the tile as head and tail
+       with prev and next 0. Otherwise a zero tail becomes the head; when the tile's flags have bit 27 set it is appended
+       after the tail, else it is put in front of the head. */
+    static void LinkTile(int32_t tile);
+
     /* 0x51F6E0 (fastcall: the block pointer in ecx; ret 0): resets the 0x28008-byte table at the block: the dword at +0 and
        at +0x8004 are 0, the dword at +0x28004 is 1, the dwords +4..+0x8000 are 0, the dwords +0x8008..+0x28000 are -1, and
        the byte at +4 is 1 */
@@ -147,6 +154,7 @@ void CC_CDECL S4R_CTiling_RelabelEcoSector(int32_t tile, uint32_t ecoSector);
 void CC_CDECL S4R_CTiling_RebuildSectors(uint32_t useManager);
 void CC_CDECL S4R_CTiling_CountSectors(uint32_t withEcoSectors);
 void CC_CDECL S4R_CTiling_RebuildFreeList();
+void CC_CDECL S4R_CTiling_LinkTile(uint32_t tile);
 void CC_CDECL S4R_CTiling_UpdateEdgeFlag(int32_t x, int32_t y);
 void CC_CDECL S4R_CTiling_UpdateEdgeFlagsForBlocks();
 void CC_CDECL S4R_CTiling_Setup(int32_t width, void *cells, void *flags, void *extra);
