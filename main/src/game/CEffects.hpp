@@ -68,7 +68,7 @@ public:
     uint8_t TakeEntryFlag18(uint32_t index);
 
     /* 0x4A3EE0 (thiscall, no arguments, ret; the name is a guess): walks (s * s + 31) / 32 grid cells from the cursor at +0x441B0
-       (x low word, y high word; s = Landscape::Size). Entries in a visited cell's chain whose time (this +0x20 minus +8) is at or
+       (x low word, y high word; s = Landscape::Size() >> 4, the block count). Entries in a visited cell's chain whose time (this +0x20 minus +8) is at or
        past their span (+0xC) are unlinked and freed. The cursor is stored at the end as (y << 16) + x */
     void SweepCellsFromCursor();
 

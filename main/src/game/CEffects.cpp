@@ -420,7 +420,8 @@ int32_t CC_THISCALL S4R_CEffects_FillFreeHeadSpan(CEffects *self, uint32_t arg1,
 }
 
 /* 0x4A3EE0 (thiscall, no arguments, ret; the name is a guess): walks the grid cells from the cursor (the dword at +0x441B0: x in
-   the low word, y in the high word). With s the map size (Landscape::Size) the walk takes (s * s + 31) / 32 steps. Each step
+   the low word, y in the high word). With s the map size in cells shifted right by 4 (Landscape::Size() >> 4, the grid's block
+   count) the walk takes (s * s + 31) / 32 steps. Each step
    visits the cell (x, y) of the grid (word table +0x20B0, index y * 64 + x): x is advanced after the visit, and wraps to 0 when it
    reaches s with y advancing (y wraps to 0 at s). Each entry in the cell's chain (through +0x3A) whose time (the dword at +0x20 of
    this, minus the dword at entry + 8) is at or past its span (+0xC) is unlinked and freed (FreeEntry); the others stay. The cursor
@@ -428,7 +429,7 @@ int32_t CC_THISCALL S4R_CEffects_FillFreeHeadSpan(CEffects *self, uint32_t arg1,
 void CEffects::SweepCellsFromCursor()
 {
     uint8_t *const base = reinterpret_cast<uint8_t *>(this);
-    const int32_t size = game::map::Landscape::Get().Size();
+    const int32_t size = game::map::Landscape::Get().Size() >> 4; /* the grid is in blocks of 16 cells (see LinkEntry) */
     const uint32_t tick = *reinterpret_cast<const uint32_t *>(base + 0x20);
     const uint32_t cursor = *reinterpret_cast<const uint32_t *>(base + 0x441B0);
     int32_t x = static_cast<int32_t>(cursor & 0xFFFF);
