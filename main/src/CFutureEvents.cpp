@@ -140,3 +140,129 @@ void CC_THISCALL S4R_CFutureEvents_Sweep(CFutureEvents *self)
     self->Sweep();
     S4R_NO_TAIL_JUMP();
 }
+
+/* 0x4A4A00 (thiscall, five stack arguments, ret 0x14): see the header. The record's kind byte takes the low byte of kind. */
+bool CFutureEvents::Schedule(uint32_t kind, uint32_t delay, uint32_t objectId, uint32_t arg4, uint32_t arg5)
+{
+    uint8_t *const base = reinterpret_cast<uint8_t *>(this);
+    *reinterpret_cast<int32_t *>(base + 0xC) = -1;
+    if (kind == 0)
+        return false;
+    const uint16_t head = *reinterpret_cast<const uint16_t *>(base + 0x3E);
+    if (head == 0)
+        return false;
+    const uint32_t time = *reinterpret_cast<const uint32_t *>(FUTURE_CLOCK_OBJECT + 0x20) + delay;
+    UnlinkRecord(head);
+    InsertAfter((time & 0x1Fu) + 2u, head);
+    uint8_t *const rec = base + 0x10 + static_cast<uintptr_t>(head) * 24;
+    /* the object's dword +4 (0 when the id has no object or the id is 0) */
+    uint32_t objWord = 0;
+    if (objectId != 0) {
+        const uint8_t *obj = FUTURE_OBJECT_TABLE[objectId];
+        if (obj != nullptr)
+            objWord = *reinterpret_cast<const uint32_t *>(obj + 4);
+    }
+    rec[0] = static_cast<uint8_t>(kind);
+    *reinterpret_cast<uint16_t *>(rec + 2) = static_cast<uint16_t>(objectId);
+    *reinterpret_cast<uint32_t *>(rec + 4) = objWord;
+    *reinterpret_cast<uint32_t *>(rec + 8) = time;
+    *reinterpret_cast<uint32_t *>(rec + 0xC) = arg4;
+    *reinterpret_cast<uint32_t *>(rec + 0x10) = arg5;
+    return true;
+}
+
+bool CC_THISCALL S4R_CFutureEvents_Schedule(CFutureEvents *self, uint32_t kind, uint32_t delay, uint32_t objectId, uint32_t arg4, uint32_t arg5)
+{
+    const bool r = self->Schedule(kind, delay, objectId, arg4, arg5);
+    S4R_NO_TAIL_JUMP();
+    return r;
+}
+
+/* 0x4A4B40 (thiscall, no stack argument, ret): see the header. Records are 24 bytes at this + 0x10 + index * 24; kind byte 0 = free. */
+int32_t CFutureEvents::Compact()
+{
+    uint8_t *const base = reinterpret_cast<uint8_t *>(this);
+    auto rec = [base](uint32_t i) { return base + 0x10 + static_cast<uintptr_t>(i) * 24; };
+    auto ended = [this](uint32_t hi) {
+        const int32_t r = static_cast<int32_t>(hi) - 0x21;
+        *reinterpret_cast<int32_t *>(reinterpret_cast<uint8_t *>(this) + 0xC) = r;
+        return r;
+    };
+    if (*reinterpret_cast<const int32_t *>(base + 0xC) >= 0)
+        return *reinterpret_cast<const int32_t *>(base + 0xC);
+
+    /* hi: from 0x3FFF down to 0x22 for a used record */
+    uint32_t hi = 0x3FFF;
+    while (rec(hi)[0] == 0) {
+        --hi;
+        if (hi < 0x22u) {
+            *reinterpret_cast<int32_t *>(base + 0xC) = 0;
+            return 0;
+        }
+    }
+
+    uint32_t lo = 0x22;
+    for (;;) {
+        /* lo: from the current lo up to a free record; the walk ends when lo meets hi */
+        if (rec(lo)[0] != 0) {
+            do {
+                ++lo;
+                if (lo >= hi)
+                    return ended(hi);
+            } while (rec(lo)[0] != 0);
+        }
+        /* hi: down to a used record; the walk ends when lo meets hi */
+        if (rec(hi)[0] == 0) {
+            do {
+                --hi;
+                if (lo >= hi)
+                    return ended(hi);
+            } while (rec(hi)[0] == 0);
+        }
+        UnlinkRecord(lo);
+        UnlinkRecord(hi);
+        const uint32_t slot = *reinterpret_cast<const uint32_t *>(rec(hi) + 8) & 0x1Fu;
+        uint8_t *const dst = rec(lo);
+        uint8_t *const src = rec(hi);
+        for (int k = 0; k < 24; ++k)
+            dst[k] = src[k];
+        for (int k = 0; k < 24; ++k)
+            src[k] = 0;
+        InsertAfter(1, hi);
+        InsertAfter(slot + 2, lo);
+        --hi;
+    }
+}
+
+int32_t CC_THISCALL S4R_CFutureEvents_Compact(CFutureEvents *self)
+{
+    const int32_t r = self->Compact();
+    S4R_NO_TAIL_JUMP();
+    return r;
+}
+
+/* 0x4A48F0 (thiscall, no stack argument, ret): see the header. */
+void CFutureEvents::Init()
+{
+    uint8_t *const base = reinterpret_cast<uint8_t *>(this);
+    uint32_t *const dwords = reinterpret_cast<uint32_t *>(base + 0x10);
+    for (uint32_t k = 0; k < 0x18000u; ++k)
+        dwords[k] = 0;
+    base[8] = 0;
+    *reinterpret_cast<int32_t *>(base + 0xC) = -1;
+    auto rec = [base](uint32_t i) { return base + 0x10 + static_cast<uintptr_t>(i) * 24; };
+    *reinterpret_cast<uint16_t *>(base + 0x3E) = 0x22;
+    *reinterpret_cast<uint16_t *>(rec(0x22) + 0x14) = 1;
+    *reinterpret_cast<uint16_t *>(rec(0x22) + 0x16) = 0x23;
+    for (uint32_t i = 0x23; i < 0x3FFFu; ++i) {
+        *reinterpret_cast<uint16_t *>(rec(i) + 0x14) = static_cast<uint16_t>(i - 1);
+        *reinterpret_cast<uint16_t *>(rec(i) + 0x16) = static_cast<uint16_t>(i + 1);
+    }
+    *reinterpret_cast<uint16_t *>(rec(0x3FFF) + 0x14) = 0x3FFE;
+}
+
+void CC_THISCALL S4R_CFutureEvents_Init(CFutureEvents *self)
+{
+    self->Init();
+    S4R_NO_TAIL_JUMP();
+}

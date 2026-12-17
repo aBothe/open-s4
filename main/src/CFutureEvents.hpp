@@ -35,11 +35,34 @@ public:
      * when its time (dword +8) is not after the tick; an expired record of kind below 10 first runs the handler at 0x6501BC[kind].
      * Expired records are unlinked and moved behind record 1. The flag byte +8 is 1 while the sweep runs and 0 when it ends. */
     void Sweep();
+
+    /* 0x4A4A00 (thiscall, five stack arguments, ret 0x14; the name is a guess; returns bool): takes the free-list head (the
+     * next word of record 1, at this+0x3E) and fills it: kind = kind (the low byte), the time = clock tick + delay, the object id
+     * (word +2) = objectId with the dword +4 = that object's dword +4 (0 when none), dword +0xC = arg4, dword +0x10 = arg5. It is
+     * then inserted after record (time & 0x1F) + 2, the bucket that Sweep reads. False when kind is 0 or the free list is empty. */
+    bool Schedule(uint32_t kind, uint32_t delay, uint32_t objectId, uint32_t arg4, uint32_t arg5);
+
+    /* 0x4A4B40 (thiscall, no stack argument, ret; returns int; the name is a guess): when the dword +0xC is not negative, it is
+     * returned as it is. Otherwise it looks for the highest used record at index 0x22 or above (the records 0x22..0x3FFF, of which
+     * kind byte 0 is free). With none, +0xC becomes 0 and the result 0. Else it walks up from index 0x22 to a free record (lo) and
+     * down from the used record (hi); each pair moves the used record into the free slot (its 24 bytes, then zero at hi), links
+     * hi after record 1 and lo into the bucket of its time (the low 5 bits of the time, + 2). The walk ends when lo meets hi; the
+     * result and +0xC become hi - 0x21. */
+    int32_t Compact();
+
+    /* 0x4A48F0 (thiscall, no stack argument, ret; the name is a guess): clears the 0x60000 bytes of the record table (this + 0x10),
+     * sets byte +8 to 0 and dword +0xC to -1, and chains the records 0x22..0x3FFF into the free list: the free head word (+0x3E,
+     * the next word of record 1) is 0x22, record 0x22 has prev 1 and next 0x23, each record i in 0x23..0x3FFE has prev i - 1 and
+     * next i + 1, and the prev word of record 0x3FFF is 0x3FFE. */
+    void Init();
 };
 
 void *CC_THISCALL S4R_CFutureEvents_DeletingDestructor(CFutureEvents *self, uint8_t flags); /* 0x4A48A0 */
 void CC_THISCALL S4R_CFutureEvents_InsertAfter(CFutureEvents *self, uint32_t after, uint32_t node); /* 0x4A4950 */
 void CC_THISCALL S4R_CFutureEvents_UnlinkRecord(CFutureEvents *self, uint32_t index); /* 0x4A49A0 */
 void CC_THISCALL S4R_CFutureEvents_Sweep(CFutureEvents *self); /* 0x4A4A90 */
+int32_t CC_THISCALL S4R_CFutureEvents_Compact(CFutureEvents *self); /* 0x4A4B40 */
+void CC_THISCALL S4R_CFutureEvents_Init(CFutureEvents *self); /* 0x4A48F0 */
+bool CC_THISCALL S4R_CFutureEvents_Schedule(CFutureEvents *self, uint32_t kind, uint32_t delay, uint32_t objectId, uint32_t arg4, uint32_t arg5); /* 0x4A4A00 */
 
 #endif
