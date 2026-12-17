@@ -52,6 +52,11 @@ public:
     void SetFlags(uint32_t flags) { flags_ = flags; }
     void SetPosition(MapPosition pos) { pos_ = pos; }
 
+    /* 0x51F270 (cdecl, one stack argument: the index; plain ret; name is a guess): when the index is 10 to 0x7FFE (unsigned
+       range check) and the record is in use (flags below 0xFFFFFFFD, unsigned), releases the record's link list with
+       TileLinks::ReleaseEntries and frees the record with the original 0x51E920. Does nothing otherwise. */
+    static void Release(uint32_t index);
+
 private:
     uint32_t    flags_;     /* +0x00 */
     uint16_t    sector_;    /* +0x04 */
@@ -75,5 +80,7 @@ private:
 };
 
 } /* namespace game::map */
+
+CC_CDECL void S4R_TileRecord_Release(uint32_t index);
 
 #endif

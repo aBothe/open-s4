@@ -26,11 +26,23 @@ public:
        (count byte at +0, words from +4). When found, the entry is set to replacement and true is returned. The compare is a
        dword compare of value with the zero-extended entry word, so a value above 0xFFFF never matches. */
     static bool ReplaceEntry(uint8_t *list, uint32_t value, uint16_t replacement);
+
+    /* 0x51EC10 (cdecl, one stack argument, the record; the original tail-calls the no-op 0x51EDD0): sets the record's count
+       byte and its words to the pattern 0xFF00FF00 (ceil(count / 2) dwords after the head), and when the record's pool index
+       is below the pool mark at 0x869D38, lowers the mark to that index (signed compare). The record's index is its offset
+       from the word pool 0x873E04, divided by 2. */
+    static void Release(uint8_t *list);
+
+    /* 0x51F1F0 (cdecl, one stack argument, the record; plain ret): for each entry word, calls the original 0x51F1D0 with
+       (word, head word), where the head is the word at +2, and then calls Release on the record. */
+    static void ReleaseEntries(uint8_t *list);
 };
 
 } // namespace game::map
 
 CC_CDECL uint8_t *S4R_TileLinks_Create(const void *source);
 CC_CDECL bool S4R_TileLinks_ReplaceEntry(void *list, uint32_t value, uint16_t replacement);
+CC_CDECL void S4R_TileLinks_Release(void *list);
+CC_CDECL void S4R_TileLinks_ReleaseEntries(void *list);
 
 #endif

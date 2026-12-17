@@ -1,6 +1,6 @@
 # Open points of the rebuild
 
-Status as of 2026-12-17 (HEAD 7e3ed551). Each point names what is known, what is not, and what would settle it. The per-area notes are in the `remaining-*.md` files; this file collects what is still unfinished or unverified across them.
+Status as of 2026-12-17 (HEAD 9392c99f, batch 4 in the commit after it). Each point names what is known, what is not, and what would settle it. The per-area notes are in the `remaining-*.md` files; this file collects what is still unfinished or unverified across them.
 
 ## 1. Rebuild work still pending
 
@@ -14,7 +14,8 @@ Status as of 2026-12-17 (HEAD 7e3ed551). Each point names what is known, what is
 - **0x51FAE0, 0x51ED30 and 0x51F0B0** are rebuilt: `TileWalkQueue::Push` (the helper of the walk; also called from 0x520F16 and 0x52144C, still original) and `game::map::TileLinks::ReplaceEntry` / `Create` (the word lists of the link records; the class name is a guess after `TilesAndLinks.cpp`). `Create` still calls the original allocator 0x51F030. The walk 0x51FB90 is still original.
 - **Flood fill 0x51FB90, TODO-B (neighbour offsets): settled.** A debugger read of the running game gives the table at 0x86AD48 as `{1, W+1, W, -1, -(W+1), -W}` twice, with W = 512 (the dword at 0x9A4134 is 0x200).
 - **Flood fill 0x51FB90, TODO-A (the byte array at 0x903E1D): partly settled.** The walk writes its count byte at `0x903E1D + local index` (local index = the dword at 0x903E18), and `TileWalkQueue::Push` writes the -1 slots at `0x903E1D + 4 * count`. So the byte array and the slot ring share the same memory. Whether the walk relies on that is not settled. A pause at a known point of the walk would show it.
-- **Hooks run or not.** The build installs 3184 of 3184 functions (random-map test), but no run shows that the new hooks are called.
+- **Hooks run or not: settled for batches 3 and 4.** The random-map test with `S4REBUILD_COUNT=1` installs 3187 of 3187 functions and counts hits for every batch-3 and batch-4 hook: `TileWalkQueue::Push` 1982, `TileLinks::ReplaceEntry` 4, `TileLinks::Create` 124, `TileLinks::Release` 165, `TileLinks::ReleaseEntries` 56, `TileRecord::Release` 38. The one hook not counted is `CTilingBlock::Publish` (0x5200B0): `CTiling::BuildBlocks` calls it directly from rebuilt code, so its entry hook never fires (see section 2).
+- **0x51EC10, 0x51F1F0 and 0x51F270** are rebuilt: `game::map::TileLinks::Release` (clears a link record to the 0xFF00FF00 pattern and lowers the pool mark at 0x869D38), `TileLinks::ReleaseEntries` (calls the original 0x51F1D0 for each entry word, then Release), and `game::map::TileRecord::Release` (the index range 10 to 0x7FFE and the free check, then ReleaseEntries and the original 0x51E920 free). The original callees 0x51F1D0 (it calls 0x51ECA0, not analysed), 0x51E920 and 0x51F030 are still original. The name `Release` for 0x51F270 is a guess.
 
 ## 2. Rebuilt code the tests do not exercise
 
@@ -26,6 +27,7 @@ Hit counts (`S4REBUILD_COUNT=1`) from the walk-test, the mayans roundtrip and th
 | CTiling::InitRecords (0x51E410) | 0 | not counted | 0 | called directly by InitRecordsDefault, so the address hook does not count it |
 | CTiling::UnlinkTile (0x51E650) | 0 | not counted | 44 | runs only in the random map here |
 | CTiling::AllocRecord (0x51E790) | 0 | not counted | 77 | runs only in the random map here |
+| CTilingBlock::Publish (0x5200B0) | not measured | not measured | 0 | rebuilt CTiling::BuildBlocks calls it directly, so the entry hook is not reached; its code runs through BuildBlocks |
 
 - **Callers of UnlinkTile and AllocRecord** are at 0x51E883, 0x51E8D3 and 0x51E946. They are in code that is not hooked. Their function has not been named.
 - **Roundtrip hit counts.** The roundtrip gate has no hit counts in the earlier runs. The last run (LabelComponents) did count, and only that hook was filtered.
