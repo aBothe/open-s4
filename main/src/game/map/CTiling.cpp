@@ -112,3 +112,19 @@ void CC_THISCALL S4R_CTiling_ResetTables(game::map::CTiling *self)
     game::map::CTiling::ResetTables();
     S4R_NO_TAIL_JUMP();
 }
+
+/* 0x5226A0 (thiscall, no arguments, ret 0; vtable slot 2): see the header. The fog object's slot 5 takes no arguments. */
+void game::map::CTiling::Tick()
+{
+    if (GAME_VAR(uint32_t, 0x009A40F8) != 0)
+        ((void(CC_CDECL *)(int))0x0051EE50)(0x10);
+    game::map::CFogging *const fog = game::map::CFogging::Current();
+    typedef void(CC_THISCALL * Fn)(game::map::CFogging *);
+    reinterpret_cast<Fn>(VFUNC(fog, 5))(fog);
+}
+
+void CC_THISCALL S4R_CTiling_Tick(game::map::CTiling *self)
+{
+    (void)self;
+    game::map::CTiling::Tick();
+}
