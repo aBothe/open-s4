@@ -263,7 +263,7 @@ Generated from `tools\rtti.py` (the binary's RTTI names) and the source tree: "d
 | CStateVideo | 5DA65C | covered (declared, hooked) | game/states/CStateVideo.hpp | 3 |
 | CStateXMD3Briefing | 5DA740 | covered (declared, hooked) | game/states/campaigns/CStateXMD3Briefing.hpp | 4 |
 | CStateXMD3Campaigns | 5DA824 | covered (declared, hooked) | game/states/campaigns/CStateXMD3Campaigns.hpp | 4 |
-| CStaticConfigVarInt | 5C6E78 | declared only | config/CConfigVar.hpp | 0 |
+| CStaticConfigVarInt | 5C6E78 | covered (declared, hooked) | config/CConfigVar.hpp | 3 |
 | CStatistic | 5D7D1C | covered (declared, hooked) | game/CStatistic.hpp | 7 |
 | CStatisticArchive | 5D7E00 | covered (declared, hooked) | game/CStatisticArchive.hpp | 4 |
 | CStdCargoCounter | 5D6530 | covered (declared, hooked) | util/CStdCargoCounter.hpp | 1 |
@@ -343,4 +343,4 @@ Generated from `tools\rtti.py` (the binary's RTTI names) and the source tree: "d
 | strstreambuf | 5C91B0 | not declared |  | 0 |
 | type_info | 604FCC | not declared |  | 0 |
 
-Totals: covered 269, declared only 2, not declared 67, of 338 distinct names.
+Totals: covered 270, declared only 1, not declared 67, of 338 distinct names.
