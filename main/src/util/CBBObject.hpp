@@ -18,6 +18,10 @@ public:
     /* 0x4A3010 (thiscall, one argument: the flags, bit 0 = delete the object; ret 4): slot 0, the scalar deleting destructor.
        The argument is a dword on the stack; the original reads its low byte. */
     CBBObject *ScalarDeleting(uint32_t flags); /* returns this (eax) */
+
+    /* 0x4A3000 (thiscall, no stack argument; ret 0): stores VTBL_CBBObject at this and nothing else (the base part of the
+       constructors that set this vtable). */
+    void SetVtableOnly();
 };
 
 static_assert(offsetof(CBBObject, vtable) == 0x00, "CBBObject::vtable");
@@ -26,5 +30,6 @@ static_assert(offsetof(CBBObject, vtable) == 0x00, "CBBObject::vtable");
 
 /* hook entry point (CBBObject.cpp) */
 util::CBBObject *CC_THISCALL S4R_CBBObject_ScalarDeleting(util::CBBObject *self, uint32_t flags); /* 0x4A3010 */
+void CC_THISCALL S4R_CBBObject_SetVtableOnly(util::CBBObject *self); /* 0x4A3000 */
 
 #endif

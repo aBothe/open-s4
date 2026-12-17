@@ -64,6 +64,15 @@ template <class T> struct DequeIterator {
         cur = elem;
     }
 
+    /* 0x478120 (the original default constructor; thiscall, no arguments; ret 0): clears the four words to null. */
+    void Clear()
+    {
+        blockFirst = nullptr;
+        blockEnd = nullptr;
+        cur = nullptr;
+        node = nullptr;
+    }
+
     /* 0x477D70 (operator++): the next element; at the end of the block the next block's first element */
     void Increment()
     {
@@ -283,6 +292,7 @@ static_assert(offsetof(DequeRecord<uint16_t>, count) == 0x2C, "DequeRecord::coun
 }
 
 /* the hook entries of the deque steps (uint16_t elements, the list records of the object manager and the eco sectors) */
+void CC_THISCALL S4R_DequeIteratorClear(msvc6::DequeIterator<uint16_t> *self);
 void CC_THISCALL S4R_DequeIncrement(msvc6::DequeIterator<uint16_t> *self);
 void CC_THISCALL S4R_DequeDecrement(msvc6::DequeIterator<uint16_t> *self);
 void CC_THISCALL S4R_DequeAdd(msvc6::DequeIterator<uint16_t> *self, int n);

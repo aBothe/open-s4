@@ -26,6 +26,13 @@ void **CC_CDECL S4R_DequeCopyRange(void *const *first, void *const *last, void *
     return out;
 }
 
+/* 0x478120 (the original default constructor; thiscall, no arguments; ret 0): clears the four words to null */
+void CC_THISCALL S4R_DequeIteratorClear(msvc6::DequeIterator<uint16_t> *self)
+{
+    self->Clear();
+    S4R_NO_TAIL_JUMP();
+}
+
 void CC_THISCALL S4R_DequeIncrement(msvc6::DequeIterator<uint16_t> *self)   /* 0x477D70 */
 {
     self->Increment();
