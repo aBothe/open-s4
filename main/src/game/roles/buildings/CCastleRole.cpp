@@ -1,6 +1,6 @@
 /* CCastleRole.cpp - CCastleRole (CCastleRole.hpp): 0x425870 (ScalarDeleting), 0x425890 (ReleaseBuffers), 0x425860 (TypeId),
-   0x425850 (Kind), 0x42D9C0 (SetEntry), 0x42DA00 (Slot6), 0x42DA80 (Slot27).
-   Not rebuilt yet (original code): the dump 0x42D9B0 (slot 1), slot 5 0x42DA30 (it calls the gfx engine 0x586370 and the military
+   0x425850 (Kind), 0x42D9C0 (SetEntry), 0x42DA00 (Slot6), 0x42DA80 (Slot27), 0x42D9B0 (Dump, which calls the military dump 0x431F90).
+   Not rebuilt yet (original code): slot 5 0x42DA30 (it calls the gfx engine 0x586370 and the military
    slot 5 0x432CA0, and writes into its argument), the factory 0x424FB9 (the allocation and the constructor's stores).
    Original functions still called: 0x432270 (the military slot 6, by Slot6), 0x433120 (the military slot 27, by Slot27). */
 #include "s4.h"
@@ -91,7 +91,20 @@ int CCastleRole::Slot27(int n)
 }
 }
 
+/* 0x42D9B0 (thiscall, one argument: the stream; ret 4): virtual slot 1, the dump. The castle has no dump of its own: the original
+   tail-jumps to the military dump (0x431F90), so this calls it with the same arguments. */
+void game::roles::buildings::CCastleRole::Dump(msvc6::OStream &stream)
+{
+    ((void (CC_THISCALL *)(void *, msvc6::OStream *))(uintptr_t)0x00431F90)(this, &stream);
+}
+
 /* the hook thunks end in their own ret N: no tail jump (tools\checkrets.py cannot follow a jump) */
+
+CC_THISCALL void S4R_CCastleRole_Dump(game::roles::buildings::CCastleRole *self, void *stream)
+{
+    self->Dump(*(msvc6::OStream *)stream);
+    S4R_NO_TAIL_JUMP();
+}
 
 CC_THISCALL game::roles::buildings::CCastleRole *S4R_CCastleRole_ScalarDeleting(game::roles::buildings::CCastleRole *self, unsigned flags)
 {

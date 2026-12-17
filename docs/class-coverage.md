@@ -91,7 +91,7 @@ Generated from `tools\rtti.py` (the binary's RTTI names) and the source tree: "d
 | CBuildingSupplyPriority | 5D68D4 | covered (declared, hooked) | game/ecosector/supply/CBuildingSupplyPriority.hpp | 10 |
 | CCarrierRole | 5C6904 | covered (declared, hooked) | game/roles/settlers/CCarrierRole.hpp | 8 |
 | CCart | 5C9B78 | covered (declared, hooked) | game/objects/CCart.hpp | 53 |
-| CCastleRole | 5C4A94 | covered (declared, hooked) | game/roles/buildings/CCastleRole.hpp | 9 |
+| CCastleRole | 5C4A94 | covered (declared, hooked) | game/roles/buildings/CCastleRole.hpp | 10 |
 | CCatapult | 5C9D40 | not declared |  | 0 |
 | CCDDrive | 5DA930 | not declared |  | 0 |
 | CClient | 603B98 | covered (declared, hooked) | game/net/CClient.hpp | 1 |
@@ -309,7 +309,7 @@ Generated from `tools\rtti.py` (the binary's RTTI names) and the source tree: "d
 | CWarShip | 5CB238 | not declared |  | 0 |
 | CWeaponSideBarInfo | 5D74E0 | covered (declared, hooked) | game/info/CWeaponSideBarInfo.hpp | 2 |
 | CWheeler | 5CB800 | covered (declared, hooked) | game/objects/CWheeler.hpp | 6 |
-| CWorkshopBuildingRole | 5C64F4 | covered (declared, hooked) | game/roles/buildings/CWorkshopBuildingRole.hpp | 6 |
+| CWorkshopBuildingRole | 5C64F4 | covered (declared, hooked) | game/roles/buildings/CWorkshopBuildingRole.hpp | 7 |
 | CWorkUpBuildingRole | 5C4E30 | covered (declared, hooked) | game/roles/buildings/CWorkUpBuildingRole.hpp | 12 |
 | CWorldManager | 5C1A54 | covered (declared, hooked) | CWorldManager.hpp | 2 |
 | Error | 5C1F94 | not declared |  | 0 |

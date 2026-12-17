@@ -3,7 +3,7 @@
    confirmed (the fields used by the original reach +0x194).
    Rebuilt here: the scalar deleting destructor (slot 2, 0x442980) and its body (0x4429A0), slot 0 (type id), slot 10,
    slot 17, slot 23 and slot 28 (kind).
-   Still original: the dump (slot 1, 0x442B40), slots 3, 5, 6, 7, 8, 11, 13, 14, 15, 16, 18, 22 (the EH-framed 0x443BA0)
+   Also rebuilt: the dump (slot 1, 0x442B40). Still original: slots 3, 5, 6, 7, 8, 11, 13, 14, 15, 16, 18, 22 (the EH-framed 0x443BA0)
    and 19 (the EH-framed 0x442F40), and the shared slots of the interface.
 
    Fields after the interface's 0x178 bytes (only the ones used by the rebuilt code are named):
@@ -22,6 +22,12 @@ namespace buildings {
 
 class CWorkshopBuildingRole : public IBuildingRole {
 public:
+    /* 0x442B40 (thiscall, one argument: the stream; ret 4): virtual slot 1, the dump. The base dump (IBuildingRole::Dump, 0x429070),
+       then " 1 ", the byte +0x17D, the byte +0x17C (ints), the word +0x17E, the dword +0x180 (unsigned), the id vector (begin +0x188,
+       end +0x18C; its count is unsigned, (end - begin) / 2, 0 for a null begin, then its values), " 5 " and the five bytes at
+       +0x194 (ints). */
+    void Dump(msvc6::OStream &stream);
+
     /* 0x442980 (thiscall, one argument: the flags; ret 4; returns the object): virtual slot 2, the scalar deleting
        destructor. Runs DestructorBody, then frees the block when bit 0 of the flags is set. */
     game::roles::IBuildingRole *ScalarDeleting(unsigned flags);
@@ -46,16 +52,26 @@ public:
     int KindSlot28();
 
     /* the fields after the interface's 0x178 bytes (see the header comment) */
-    char      pad178[0x188 - 0x178]; /* +0x178: not named here (the footprint of slot 7, not rebuilt) */
+    char      pad178[0x17C - 0x178]; /* +0x178: not named here (the footprint of slot 7, not rebuilt) */
+    uint8_t   field17C;     /* +0x17C: a byte, printed by the dump (int) */
+    uint8_t   field17D;     /* +0x17D: a byte, printed by the dump (int) */
+    uint16_t  field17E;     /* +0x17E: a word, printed by the dump */
+    int32_t   field180;     /* +0x180: printed by the dump (unsigned) */
+    char      pad184[0x188 - 0x184];
     uint16_t *ids;          /* +0x188: the vector of object ids, begin */
     uint16_t *idsEnd;       /* +0x18C: the vector of object ids, end */
     uint16_t *idsCap;       /* +0x190: the vector of object ids, capacity */
+    uint8_t   field194[5];  /* +0x194: five bytes, printed by the dump (int each) */
 };
 
 /* the class adds fields to IBuildingRole (which has fields), so it is not standard layout; the offsets are the original's */
 #pragma clang diagnostic push
 #pragma clang diagnostic ignored "-Winvalid-offsetof"
+static_assert(offsetof(CWorkshopBuildingRole, field17C) == 0x17C, "field17C");
+static_assert(offsetof(CWorkshopBuildingRole, field17E) == 0x17E, "field17E");
+static_assert(offsetof(CWorkshopBuildingRole, field180) == 0x180, "field180");
 static_assert(offsetof(CWorkshopBuildingRole, ids) == 0x188, "ids");
+static_assert(offsetof(CWorkshopBuildingRole, field194) == 0x194, "field194");
 static_assert(offsetof(CWorkshopBuildingRole, idsEnd) == 0x18C, "idsEnd");
 static_assert(offsetof(CWorkshopBuildingRole, idsCap) == 0x190, "idsCap");
 #pragma clang diagnostic pop
@@ -65,6 +81,7 @@ static_assert(offsetof(CWorkshopBuildingRole, idsCap) == 0x190, "idsCap");
 }
 
 /* the hook entries (thiscall; the argument lists as the original's stack cleanup) */
+void CC_THISCALL S4R_CWorkshopBuildingRole_Dump(game::roles::buildings::CWorkshopBuildingRole *self, void *stream);
 game::roles::IBuildingRole *CC_THISCALL S4R_CWorkshopBuildingRole_ScalarDeleting(game::roles::buildings::CWorkshopBuildingRole *self, unsigned flags);
 void CC_THISCALL S4R_CWorkshopBuildingRole_DestructorBody(game::roles::buildings::CWorkshopBuildingRole *self);
 int CC_THISCALL S4R_CWorkshopBuildingRole_TypeId(game::roles::buildings::CWorkshopBuildingRole *self);

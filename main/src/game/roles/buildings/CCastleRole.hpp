@@ -4,8 +4,8 @@
    The base part ends at 0x178. The class derives from IBuildingRole by the brief; its slots 6 and 27 call the military role's
    own slots (0x432270, 0x433120), which suggests CMilitaryBuildingRole as its base (see the report).
    Only the small slots are rebuilt here: the destructor (slot 2) with its body (0x425890), the type and kind (slots 0 and 28), the
-   table entry setter (slot 7), and the two overrides that forward to the military slots (6 and 27). Still original: the dump
-   (slot 1, 0x42D9B0) and slot 5 (0x42DA30). Slots shared with CMilitaryBuildingRole are not rebuilt here. */
+   table entry setter (slot 7), and the two overrides that forward to the military slots (6 and 27). Also rebuilt: the dump (slot 1, 0x42D9B0), which forwards to the military dump
+   (0x431F90). Still original: slot 5 (0x42DA30). Slots shared with CMilitaryBuildingRole are not rebuilt here. */
 #ifndef S4R_CCASTLEROLE_HPP
 #define S4R_CCASTLEROLE_HPP
 
@@ -21,6 +21,10 @@ namespace buildings {
 
 class CCastleRole : public IBuildingRole {
 public:
+    /* 0x42D9B0 (thiscall, one argument: the stream; ret 4): virtual slot 1, the dump. The castle shares the military dump: it
+       calls CMilitaryBuildingRole::Dump (0x431F90) with the same arguments. */
+    void Dump(msvc6::OStream &stream);
+
     /* 0x425870 (thiscall, one argument: the flags; ret 4): virtual slot 2, the scalar deleting destructor: runs ReleaseBuffers and,
        with bit 0 of the flags, frees the block (0x5AFEF6, cdecl). Returns the object. */
     CCastleRole *ScalarDeleting(unsigned flags);
@@ -96,6 +100,7 @@ static_assert(sizeof(CCastleRole) == 0x1C0, "the castle object is 0x1C0 bytes");
 }
 
 /* the hook entries (thiscall; the argument lists as the original's stack cleanup) */
+void CC_THISCALL S4R_CCastleRole_Dump(game::roles::buildings::CCastleRole *self, void *stream);
 game::roles::buildings::CCastleRole *CC_THISCALL S4R_CCastleRole_ScalarDeleting(game::roles::buildings::CCastleRole *self, unsigned flags);
 void CC_THISCALL S4R_CCastleRole_ReleaseBuffers(game::roles::buildings::CCastleRole *self);
 int CC_THISCALL S4R_CCastleRole_TypeId(game::roles::buildings::CCastleRole *self);

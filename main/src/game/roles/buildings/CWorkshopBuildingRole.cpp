@@ -1,6 +1,6 @@
 /* CWorkshopBuildingRole.cpp - CWorkshopBuildingRole (CWorkshopBuildingRole.hpp): 0x442980 (slot 2, the scalar deleting
    destructor), 0x4429A0 (its body), 0x442950 (slot 0), 0x442960 (slot 10), 0x443100 (slot 17), 0x442970 (slot 23),
-   0x442940 (slot 28). Not rebuilt: see the header. */
+   0x442940 (slot 28), 0x442B40 (slot 1, the dump). Not rebuilt: see the header. */
 #include "s4.h"
 #include "msvc6.h"
 #include "game/EntityConstants.hpp"
@@ -59,6 +59,27 @@ void CWorkshopBuildingRole::NoOpSlot23(int a, int b)
     (void)b;
 }
 
+/* 0x442B40 (thiscall, one argument: the stream; ret 4): virtual slot 1, the dump. The base dump is IBuildingRole::Dump (0x429070);
+   then " 1 ", the byte +0x17D, the byte +0x17C, the word +0x17E, the dword +0x180 (unsigned), the id vector (begin +0x188, end +0x18C:
+   its count, unsigned, (end - begin) / 2, 0 for a null begin, and its values), " 5 " and the five bytes at +0x194. */
+void CWorkshopBuildingRole::Dump(msvc6::OStream &stream)
+{
+    IBuildingRole::Dump(stream);
+    msvc6::OStream &s = stream;
+    s << (char)(' ') << (unsigned)(1) << (char)(' ');
+    s << (char)(' ') << (int)field17D << (char)(' ');
+    s << (char)(' ') << (int)field17C << (char)(' ');
+    s << (char)(' ') << (unsigned short)field17E << (char)(' ');
+    s << (char)(' ') << (unsigned)field180 << (char)(' ');
+    int32_t n = ids ? (int32_t)(idsEnd - ids) : 0;
+    s << (char)(' ') << (unsigned)n << (char)(' ');
+    for (int32_t i = 0; i < n; i++)
+        s << (char)(' ') << (unsigned short)ids[i] << (char)(' ');
+    s << (char)(' ') << (unsigned)(5) << (char)(' ');
+    for (int i = 0; i < 5; i++)
+        s << (char)(' ') << (int)field194[i] << (char)(' ');
+}
+
 /* 0x442940 (thiscall, no arguments; ret 0): virtual slot 28 */
 int CWorkshopBuildingRole::KindSlot28()
 {
@@ -106,6 +127,12 @@ CC_THISCALL void S4R_CWorkshopBuildingRole_NoOpSlot17(game::roles::buildings::CW
 CC_THISCALL void S4R_CWorkshopBuildingRole_NoOpSlot23(game::roles::buildings::CWorkshopBuildingRole *self, int a, int b)
 {
     self->NoOpSlot23(a, b);
+    S4R_NO_TAIL_JUMP();
+}
+
+CC_THISCALL void S4R_CWorkshopBuildingRole_Dump(game::roles::buildings::CWorkshopBuildingRole *self, void *stream)
+{
+    self->Dump(*(msvc6::OStream *)stream);
     S4R_NO_TAIL_JUMP();
 }
 
