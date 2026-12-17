@@ -2140,6 +2140,7 @@ static const hooks::Hook kHooks[] = {
     {0x004F68E0, {0x56, 0x8B, 0xF1, 0xE8, 0x68}, (void *)S4R_CTrace_DeletingDestructor, "CTrace::DeletingDestructor (slot 0; 0x4F68E0)"},
     {0x004F6930, {0x8B, 0x15, 0xEC, 0x27, 0x7D}, (void *)S4R_CTrace_LinkAtHead, "CTrace::LinkAtHead (0x4F6930)"},
     {0x0046AC80, {0x51, 0x56, 0x8B, 0xF1, 0x8B}, (void *)S4R_CStdCargoCounter_Reset, "CStdCargoCounter::Reset (0x46AC80)"},
+    {0x0046ABF0, {0x8B, 0x41, 0x04, 0x40, 0x89}, (void *)S4R_CStdCargoCounter_Count, "CStdCargoCounter::Count (0x46ABF0)"},
     {0x004BCA10, {0x32, 0xC0, 0xC3, 0x90, 0x90}, (void *)S4R_CGameState_Run, "game::states::CGameState::Run (slot 1; 0x4BCA10)"},
     {0x004BCA20, {0x32, 0xC0, 0xC2, 0x04, 0x00}, (void *)S4R_CGameState_HandleEvent, "game::states::CGameState::HandleEvent (slot 2; 0x4BCA20)"},
     {0x00468550, {0x56, 0x8B, 0x74, 0x24, 0x08}, (void *)S4R_CTransportShip_SumCountsForKey, "game::simulation::CTransportShip::SumCountsForKey"},

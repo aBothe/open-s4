@@ -266,7 +266,7 @@ Generated from `tools\rtti.py` (the binary's RTTI names) and the source tree: "d
 | CStaticConfigVarInt | 5C6E78 | covered (declared, hooked) | config/CConfigVar.hpp | 3 |
 | CStatistic | 5D7D1C | covered (declared, hooked) | game/CStatistic.hpp | 7 |
 | CStatisticArchive | 5D7E00 | covered (declared, hooked) | game/CStatisticArchive.hpp | 4 |
-| CStdCargoCounter | 5D6530 | covered (declared, hooked) | util/CStdCargoCounter.hpp | 1 |
+| CStdCargoCounter | 5D6530 | covered (declared, hooked) | util/CStdCargoCounter.hpp | 2 |
 | CStdScriptFile | 5D6624 | covered (declared, hooked) | game/script/CStdScriptFile.hpp | 3 |
 | CStone | 5C2CF4 | covered (declared, hooked) | game/objects/CStone.hpp | 4 |
 | CStorageBuildingRole | 5C6244 | covered (declared, hooked) | game/roles/buildings/CStorageBuildingRole.hpp | 9 |

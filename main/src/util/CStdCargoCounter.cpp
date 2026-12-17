@@ -16,8 +16,43 @@ void CStdCargoCounter::Reset()
     countC = 0;
 }
 
+/* 0x46ABF0: the +4 field is raised by 1 on every call (the original does this too, and Reset later frees the same field, so
+ * after a counted call Reset passes a small integer to 0x5AFEF6; kept as found, see docs/remaining-infrastructure.md). */
+void CStdCargoCounter::Count(uint32_t kind, uint32_t index)
+{
+    buffer = (void *)((uintptr_t)buffer + 1);
+    if (kind == 1) {
+        count8++;
+        uint32_t t = ((const uint8_t *)0x0072E0FC)[index];
+        if (t == 0) {
+            count14++;
+            return;
+        }
+        count10++;
+        switch (t - 1) {
+        case 0: count18++; break;
+        case 1: count1C++; break;
+        case 2: count20++; break;
+        case 3: count24++; break;
+        default: break;
+        }
+        return;
+    }
+    if (kind == 4) {
+        countC++;
+        if (index == 5)
+            count28++;
+    }
+}
+
 void CC_THISCALL S4R_CStdCargoCounter_Reset(CStdCargoCounter *self)
 {
     self->Reset();
+    S4R_NO_TAIL_JUMP();
+}
+
+void CC_THISCALL S4R_CStdCargoCounter_Count(CStdCargoCounter *self, uint32_t kind, uint32_t index)
+{
+    self->Count(kind, index);
     S4R_NO_TAIL_JUMP();
 }
