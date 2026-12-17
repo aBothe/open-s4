@@ -20,6 +20,8 @@
  */
 #include "s4.h"
 #include "game/net/CSimpleNet.hpp"
+#include "io/PackedEncoder.hpp"
+#include "msvc6_list.h"
 
 namespace game::net {
 
@@ -369,4 +371,78 @@ bool CC_THISCALL S4R_CSimpleNet_SelectSockets(game::net::CSimpleNet *self, int w
     const bool result = self->SelectSockets(which);
     S4R_NO_TAIL_JUMP();
     return result;
+}
+
+/* 0x57FF80 (vtable slot 8), see CSimpleNet.hpp */
+#define S4R_WINSOCK_htons ((uint16_t (CC_STDCALL *)(uint32_t))IAT_PTR(0x00A31C18))
+#define S4R_SIMPLENET_SEND_BLOCK (*reinterpret_cast<game::net::CSimpleNet::SendBlock *>(0x00A31C28))
+#define S4R_SIMPLENET_NEW ((uint8_t *(CC_CDECL *)(uint32_t))0x005B0242)  /* the game's operator new */
+
+void CSimpleNet::SendPacket(uint32_t arg1, uint32_t arg2, const uint8_t *src, uint32_t len, uint32_t queued, uint32_t compress)
+{
+    typedef void (CC_THISCALL *SendFn)(void *, void *);
+    typedef msvc6::ListNode<SendBlock> Node;
+
+    uint8_t *const self = reinterpret_cast<uint8_t *>(this);
+    SendBlock &block = S4R_SIMPLENET_SEND_BLOCK;
+
+    block.tick = S4R_WINMM_timeGetTime();
+    block.zero = 0;
+    block.arg = arg1;
+    block.port = S4R_WINSOCK_htons(arg2);
+
+    /* the counter at +0xC4 goes into the header before it advances; it wraps at 0x400 */
+    uint16_t &counter = *reinterpret_cast<uint16_t *>(self + 0xC4);
+    uint32_t header = (static_cast<uint32_t>(counter) & 0x3FFu) << 2;
+    const uint32_t queuedFlag = static_cast<uint8_t>(queued) != 0 ? 1u : 0u;
+    header |= queuedFlag;
+    counter = static_cast<uint16_t>(counter + 1);
+    if (counter == 0x400) {
+        counter = 0;
+    }
+
+    if (static_cast<uint8_t>(compress) != 0) {
+        /* the packed path: at most 0x400 bytes, through a buffer with 0x20 zero bytes after them (the encoder may read on) */
+        const uint32_t n = len > 0x400 ? 0x400 : len;
+        uint8_t buf[0x420];
+        S4R_MSVCRT_memmove(buf, src, n);
+        for (uint32_t i = 0; i < 0x20; ++i) {
+            buf[n + i] = 0;
+        }
+        io::PackedEncoder *const ctx = io::S4R_PackedEncoder_New();
+        *reinterpret_cast<io::PackedEncoder **>(self + 0x11A4) = ctx;
+        for (uint32_t i = 0; i < 0x800; ++i) {
+            block.payload[i] = 0;
+        }
+        const unsigned packed = io::S4R_PackedBlock(ctx, block.payload, buf, n);
+        io::S4R_PackedEncoder_Delete(ctx);
+        header |= ((n & 0x3FFu) << 12) | ((packed & 0x3FFu) << 22);
+    } else {
+        /* the raw path: len bytes with no cap, and the stored length is len modulo 0x400 */
+        S4R_MSVCRT_memmove(block.payload, src, len);
+        header |= (len & 0x3FFu) << 22;
+    }
+    block.header = header;
+
+    if (queuedFlag != 0) {
+        Node *const head = *reinterpret_cast<Node **>(self + 0xBC);
+        Node *const prev = head->prev;
+        Node *const node = reinterpret_cast<Node *>(S4R_SIMPLENET_NEW(0x81C));
+        node->next = head != nullptr ? head : node;
+        node->prev = prev != nullptr ? prev : node;
+        head->prev = node;
+        Node *const back = node->prev;
+        back->next = node;
+        S4R_MSVCRT_memmove(&node->value, &block, sizeof(SendBlock));
+        *reinterpret_cast<uint32_t *>(self + 0xC0) += 1;
+    }
+
+    const SendFn send = reinterpret_cast<SendFn>((*reinterpret_cast<void *const *const *>(self))[0x48 / 4]);
+    send(self, &block);
+}
+
+void CC_THISCALL S4R_CSimpleNet_SendPacket(game::net::CSimpleNet *self, uint32_t arg1, uint32_t arg2, const uint8_t *src, uint32_t len, uint32_t queued, uint32_t compress)
+{
+    self->SendPacket(arg1, arg2, src, len, queued, compress);
+    S4R_NO_TAIL_JUMP();
 }

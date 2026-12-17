@@ -54,14 +54,7 @@ struct PackedBits {
  * 0x5A00D0). Used by the encoder's code assignment and by the decoder's table rebuild. */
 int PackedCountsSort(uint16_t *counts, uint16_t *pairs);
 
-}
-
-static_assert(sizeof(io::PackedCode) == 4, "io::PackedCode");
-static_assert(sizeof(io::PackedCodeTable) == 0x0C, "io::PackedCodeTable");
-static_assert(sizeof(io::PackedEncoder) == 0x18, "io::PackedEncoder");
-static_assert(sizeof(io::PackedBits) == 0x1C, "io::PackedBits");
-
-/* hook entry points (original addresses in the comments) */
+/* hook entry points (original addresses in the comments); defined inside io in PackedEncoder.cpp */
 io::PackedEncoder *CC_CDECL S4R_PackedEncoder_New();                                         /* 0x5891c0 */
 void CC_CDECL S4R_PackedEncoder_Delete(io::PackedEncoder *self);                             /* 0x589210 */
 void CC_FASTCALL S4R_PackedEncoder_Construct(io::PackedEncoder *self);                       /* 0x59f300 */
@@ -69,5 +62,11 @@ void CC_FASTCALL S4R_PackedEncoder_Destruct(io::PackedEncoder *self);           
 unsigned CC_CDECL S4R_PackedBlock(io::PackedEncoder *self, uint8_t *out, const uint8_t *in, unsigned n); /* 0x5891f0 */
 unsigned CC_THISCALL S4R_PackedEncoder_Block(io::PackedEncoder *self, uint8_t *out, const uint8_t *in, unsigned n); /* 0x59f410 */
 
+}
+
+static_assert(sizeof(io::PackedCode) == 4, "io::PackedCode");
+static_assert(sizeof(io::PackedCodeTable) == 0x0C, "io::PackedCodeTable");
+static_assert(sizeof(io::PackedEncoder) == 0x18, "io::PackedEncoder");
+static_assert(sizeof(io::PackedBits) == 0x1C, "io::PackedBits");
 
 #endif

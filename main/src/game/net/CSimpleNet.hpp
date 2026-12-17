@@ -77,6 +77,27 @@ public:
      * zero timeout. On SOCKET_ERROR it formats WSAGetLastError into the buffer at +0x1A0 and passes it to slot 21 (trace),
      * then returns false; otherwise it returns whether select found any socket. The name is a guess from the behaviour. */
     bool SelectSockets(int which);
+
+    /* The 0x812-byte record that SendPacket fills at 0xA31C28 (the global block of the original, also queued in the list at
+     * +0xBC): tick, zero, arg, port (htons of the second argument), the header dword (unaligned, at +0xE: bit 0 is the queued
+     * flag, bits 2-11 the 10-bit counter, bits 12-21 the original length (packed only), bits 22-31 the stored length) and the
+     * payload (0x800 bytes at +0x12). Packed, so the fields are at their byte offsets. */
+    struct SendBlock {
+        uint32_t tick;           /* +0: timeGetTime */
+        uint32_t zero;           /* +4 */
+        uint32_t arg;            /* +8: the first argument */
+        uint16_t port;           /* +0xC: htons of the second argument */
+        uint32_t header;         /* +0xE (unaligned) */
+        uint8_t  payload[0x800]; /* +0x12 */
+    } __attribute__((packed));
+
+    /* Vtable slot 8 at 0x57FF80 (thiscall, six stack arguments, ret 0x18; the name is a guess): fills the record at 0xA31C28
+     * with the tick, zero, arg1 and htons(arg2), then the payload: the raw bytes of src (len bytes, no cap), or, when compress
+     * is set, the packed bytes of at most 0x400 of them (the encoder 0x5891C0, the block 0x5891F0 and the release 0x589210).
+     * The header takes the counter at +0xC4 (which then advances, wrapping at 0x400) and the queued flag. When queued is set,
+     * the record is appended to the list at +0xBC (its count at +0xC0). Then the record is passed to slot 18 (the send).
+     * The bound 0x5891E0 is only a size computation with an unused result, so it is not called. */
+    void SendPacket(uint32_t arg1, uint32_t arg2, const uint8_t *src, uint32_t len, uint32_t queued, uint32_t compress);
 };
 }
 
@@ -90,5 +111,8 @@ void *CC_THISCALL S4R_CSimpleNet_StoreAddressAndConvert(void *self, uint32_t add
 msvc6::MsvcString *CC_THISCALL S4R_CSimpleNet_CopyBufferTo(game::net::CSimpleNet *self, msvc6::MsvcString *out); /* 0x57EC20 */
 bool CC_THISCALL S4R_CSimpleNet_PollNodes(game::net::CSimpleNet *self); /* 0x580170 */
 bool CC_THISCALL S4R_CSimpleNet_SelectSockets(game::net::CSimpleNet *self, int which); /* 0x57FB00 */
+void CC_THISCALL S4R_CSimpleNet_SendPacket(game::net::CSimpleNet *self, uint32_t arg1, uint32_t arg2, const uint8_t *src, uint32_t len, uint32_t queued, uint32_t compress); /* 0x57FF80 */
+
+static_assert(sizeof(game::net::CSimpleNet::SendBlock) == 0x812, "CSimpleNet::SendBlock is 0x812 bytes");
 
 #endif
