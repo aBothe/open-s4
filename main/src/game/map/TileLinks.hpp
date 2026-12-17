@@ -36,6 +36,21 @@ public:
     /* 0x51F1F0 (cdecl, one stack argument, the record; plain ret): for each entry word, calls the original 0x51F1D0 with
        (word, head word), where the head is the word at +2, and then calls Release on the record. */
     static void ReleaseEntries(uint8_t *list);
+
+    /* 0x51ECA0 (cdecl, two stack arguments: the list, the value; bool result): finds the first entry word equal to value (a
+       dword compare with the zero-extended word). When found, the last entry moves into its slot, the last slot is set to
+       0xFF00, the count drops by one, and when the old count was odd the first-free mark at 0x869D38 is lowered to the pool
+       index past the released words. Returns true when an entry was removed; the no-op 0x51EDD0 is called either way. */
+    static bool RemoveEntry(uint8_t *list, uint32_t value);
+
+    /* 0x51EC60 (cdecl, two stack arguments: the list, the value; plain ret): appends the low word of value as the entry
+       after the last one, raises the count byte by one, and raises the top mark at 0x86BDFC to the pool index of the
+       record's last word when that index is larger. The mark is a signed compare-by-store. */
+    static void AppendEntry(uint8_t *list, uint32_t value);
+
+    /* 0x51F1D0 (cdecl, two stack arguments: the record index, then the value; plain ret; name a guess): removes value from the
+       link list of the record at index (its words_ pointer in the record table at 0x9040F8), with RemoveEntry. */
+    static void RemoveFromRecord(uint32_t index, uint32_t value);
 };
 
 } // namespace game::map
@@ -44,5 +59,8 @@ CC_CDECL uint8_t *S4R_TileLinks_Create(const void *source);
 CC_CDECL bool S4R_TileLinks_ReplaceEntry(void *list, uint32_t value, uint16_t replacement);
 CC_CDECL void S4R_TileLinks_Release(void *list);
 CC_CDECL void S4R_TileLinks_ReleaseEntries(void *list);
+CC_CDECL bool S4R_TileLinks_RemoveEntry(void *list, uint32_t value);
+CC_CDECL void S4R_TileLinks_AppendEntry(void *list, uint32_t value);
+CC_CDECL void S4R_TileLinks_RemoveFromRecord(uint32_t index, uint32_t value);
 
 #endif

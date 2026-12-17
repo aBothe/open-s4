@@ -1,6 +1,7 @@
 /* game/map/TileLinks.cpp - see TileLinks.hpp */
 #include "s4.h"
 #include "game/map/TileLinks.hpp"
+#include "game/map/TileRecord.hpp"
 
 namespace game::map {
 
@@ -16,12 +17,6 @@ uint8_t *AllocateLinks(uint32_t count)
 void TouchLinks()
 {
     reinterpret_cast<void(CC_CDECL *)()>(0x0051EDD0u)();
-}
-
-/* 0x51F1D0 (cdecl, two stack arguments: the entry word, then the head word; plain ret). Still original. */
-void ReleaseLink(uint32_t word, uint32_t head)
-{
-    reinterpret_cast<void(CC_CDECL *)(uint32_t, uint32_t)>(0x0051F1D0u)(word, head);
 }
 
 } // namespace
@@ -91,9 +86,60 @@ void TileLinks::ReleaseEntries(uint8_t *list)
     const uint32_t head = *reinterpret_cast<uint16_t *>(list + 2);
     for (uint32_t k = 0; k < count; ++k) {
         const uint32_t word = *reinterpret_cast<uint16_t *>(list + 4 + 2 * k);
-        ReleaseLink(word, head);
+        RemoveFromRecord(word, head);
     }
     Release(list);
+}
+
+/* 0x51ECA0 (cdecl, two stack arguments; bool result; plain ret) */
+bool TileLinks::RemoveEntry(uint8_t *list, uint32_t value)
+{
+    const uint32_t count = list[0];
+    for (uint32_t i = 0; i < count; ++i) {
+        uint16_t *entry = reinterpret_cast<uint16_t *>(list + 4 + 2 * i);
+        if (static_cast<uint32_t>(*entry) != value) {
+            continue;
+        }
+        /* the last entry (at +2 + 2 * count, the word after the entries) moves into the removed slot, and its own slot is cleared */
+        uint16_t *last = reinterpret_cast<uint16_t *>(list + 2 + 2 * count);
+        *entry = *last;
+        *last = 0xFF00u;
+        list[0] = static_cast<uint8_t>(count - 1);
+        if (count & 1u) {
+            /* an odd old count frees the pool index past the released words; the first-free mark at 0x869D38 is signed */
+            const int32_t base = static_cast<int32_t>(reinterpret_cast<uint32_t>(list) - 0x00873E04u) >> 1;
+            const int32_t freed = base + static_cast<int32_t>(((count - 1) & 1u) + count + 1);
+            int32_t &firstFree = *reinterpret_cast<int32_t *>(0x00869D38u);
+            if (freed < firstFree) {
+                firstFree = freed;
+            }
+        }
+        TouchLinks();
+        return true;
+    }
+    TouchLinks();
+    return false;
+}
+
+/* 0x51EC60 (cdecl, two stack arguments; plain ret) */
+void TileLinks::AppendEntry(uint8_t *list, uint32_t value)
+{
+    const uint32_t count = list[0];
+    list[0] = static_cast<uint8_t>(count + 1);
+    *reinterpret_cast<uint16_t *>(list + 4 + 2 * count) = static_cast<uint16_t>(value);
+    const int32_t base = static_cast<int32_t>(reinterpret_cast<uint32_t>(list) - 0x00873E04u) >> 1;
+    const int32_t used = base + static_cast<int32_t>(((count - 1) & 1u) + count + 3);
+    int32_t &topMark = *reinterpret_cast<int32_t *>(0x0086BDFCu);
+    if (used >= topMark) {
+        topMark = used;
+    }
+}
+
+/* 0x51F1D0 (cdecl, two stack arguments; plain ret) */
+void TileLinks::RemoveFromRecord(uint32_t index, uint32_t value)
+{
+    uint8_t *list = reinterpret_cast<uint8_t *>(TileRecord::At(index).Words());
+    RemoveEntry(list, value);
 }
 
 } // namespace game::map
@@ -108,6 +154,28 @@ CC_CDECL void S4R_TileLinks_Release(void *list)
 CC_CDECL void S4R_TileLinks_ReleaseEntries(void *list)
 {
     game::map::TileLinks::ReleaseEntries(static_cast<uint8_t *>(list));
+    /* not a tail call: a jump at the end would hide this slot's ret from tools/checkrets.py */
+    S4R_NO_TAIL_JUMP();
+}
+
+CC_CDECL bool S4R_TileLinks_RemoveEntry(void *list, uint32_t value)
+{
+    const bool removed = game::map::TileLinks::RemoveEntry(static_cast<uint8_t *>(list), value);
+    /* not a tail call: a jump at the end would hide this slot's ret from tools/checkrets.py */
+    S4R_NO_TAIL_JUMP();
+    return removed;
+}
+
+CC_CDECL void S4R_TileLinks_AppendEntry(void *list, uint32_t value)
+{
+    game::map::TileLinks::AppendEntry(static_cast<uint8_t *>(list), value);
+    /* not a tail call: a jump at the end would hide this slot's ret from tools/checkrets.py */
+    S4R_NO_TAIL_JUMP();
+}
+
+CC_CDECL void S4R_TileLinks_RemoveFromRecord(uint32_t index, uint32_t value)
+{
+    game::map::TileLinks::RemoveFromRecord(index, value);
     /* not a tail call: a jump at the end would hide this slot's ret from tools/checkrets.py */
     S4R_NO_TAIL_JUMP();
 }
