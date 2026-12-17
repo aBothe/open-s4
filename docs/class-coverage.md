@@ -130,7 +130,7 @@ Generated from `tools\rtti.py` (the binary's RTTI names) and the source tree: "d
 | CFogging | 5F7DEC | covered (declared, hooked) | game/map/CFogging.hpp | 22 |
 | CFreeCarrierInfo | 5D7468 | covered (declared, hooked) | game/info/CFreeCarrierInfo.hpp | 2 |
 | CFreeWorkerRole | 5C715C | covered (declared, hooked) | game/roles/settlers/CFreeWorkerRole.hpp | 6 |
-| CFutureEvents | 5D71A0 | not declared |  | 0 |
+| CFutureEvents | 5D71A0 | covered (declared, hooked) | CFutureEvents.hpp | 1 |
 | CGame_InitNetwork | 603D50 | covered (declared, hooked) | CGame_InitNetwork.hpp | 1 |
 | CGameChunkGeneral | 5D91B0 | covered (declared, hooked) | game/savegame/CGameChunkGeneral.hpp | 1 |
 | CGameHost | 603F64 | covered (declared, hooked) | game/net/CGameHost.hpp | 5 |
@@ -343,4 +343,4 @@ Generated from `tools\rtti.py` (the binary's RTTI names) and the source tree: "d
 | strstreambuf | 5C91B0 | not declared |  | 0 |
 | type_info | 604FCC | not declared |  | 0 |
 
-Totals: covered 273, declared only 1, not declared 64, of 338 distinct names.
+Totals: covered 274, declared only 1, not declared 63, of 338 distinct names.
