@@ -140,6 +140,25 @@ public:
            does) go to + 0x20 and + 0x24 and again to + 0x28 and + 0x2C. + 0x30 is 0x64 and + 0x34 a dword from the global
            at 0x650090. */
         void FillFrame(uint32_t frame, int32_t x, int32_t y);
+
+        /* 0x4A27A0 (thiscall, three stack arguments, ret 0xC; eax result; the name is a guess): steps the entry towards a target.
+           The tick (+8) is compared with the stored stamp; the byte +7 counts the ticks modulo the divisor (byte +6). While the
+           tick delta is below the threshold (byte +3) and above 0, the current position (+0x10, +0x14 map; +0x20, +0x24 screen)
+           moves towards the target (+0x18, +0x1C map; +0x28, +0x2C screen) by delta / threshold; otherwise the current position
+           takes the target. Then, when bit 0 of the third argument is clear, the target is the first two arguments (+0x18, +0x1C),
+           its screen offsets come from IGfxEngine::ConvertMapPositionToWorldScreenOffsets (+0x28, +0x2C), and the screen distance
+           from the current screen position (+0x20, +0x24) gives the level (dword +0x30 times the square root of the squared
+           distance, >> 9, clamped to 1..0xFF) stored in byte +3, with byte +4 = 0x10 and byte +5 = the direction code of 0x4A2070
+           (stdcall, two floats). With bit 0 set, the target takes the current position, byte +3 is 1, and eax is the divisor.
+           The tick is stored at +8, the span at +0xC is 0x7FFFFFFF, byte +0 is 8, and +0x34 takes the dword at 0x650090.
+           The +0x18 and +0x1C fields are the target map position here, not the screen offsets that FillResource and
+           FillMove store there. */
+        int32_t SetTarget(int32_t x, int32_t y, uint32_t flag);
+
+        /* 0x4A2070 (stdcall, two float arguments, ret 8; eax result; the name is a guess): a direction code 0..15 of the vector
+           (a, b). The constants are read from the image: K1 = tan 33.75 degrees (0x5D6F54), K3 = tan 22.5 degrees (0x5D6F4C).
+           The sign cases and comparisons are described at the definition in CEffects.cpp. */
+        static uint32_t DirectionCode(float a, float b);
     };
 
     /* 0x4A38F0 (thiscall, six arguments, ret 0x18; no vtable name): if the count word at this + 0x4226 is 0, returns the
@@ -245,6 +264,9 @@ void CC_THISCALL S4R_CEffects_SampleEntry(CEffects *self, int32_t index, uint32_
 void CC_THISCALL S4R_CEffects_UpdateCells(CEffects *self, int32_t pos);
 void CC_THISCALL S4R_CEffects_SetEntryFrame(CEffects *self, int32_t index, int32_t frame);
 void CC_THISCALL S4R_CEffects_Entry_FillFrame(CEffects::Entry *self, uint32_t frame, int32_t x, int32_t y);
+int32_t CC_THISCALL S4R_CEffects_Entry_SetTarget(CEffects::Entry *self, int32_t x, int32_t y, uint32_t flag);
+uint32_t CC_STDCALL S4R_CEffects_Entry_DirectionCode(float a, float b);
+uint32_t CC_FASTCALL S4R_IntegerSqrt(uint32_t value);
 uint32_t CC_THISCALL S4R_CEffects_AddEntry(CEffects *self, uint32_t frame, int32_t x, int32_t y);
 
 #endif

@@ -238,7 +238,7 @@ void CC_THISCALL S4R_CEffects_UnlinkEntry(CEffects *self, int32_t index)
 
 /* 0x4A3C60 (thiscall, four stack arguments, ret 0x10; eax result; the name is a guess). A zero index returns 0 at once. Else the
    entry is unlinked (UnlinkEntry), filled by the original 0x4A27A0 (thiscall with the entry as this, the index and the next two
-   arguments, ret 0xC; not rebuilt yet) and linked again (LinkEntry). The fourth argument is never read. */
+   arguments, ret 0xC; rebuilt as Entry::SetTarget, reached through its address) and linked again (LinkEntry). The fourth argument is never read. */
 int32_t CEffects::RefillEntry(int32_t index, int32_t a2, int32_t a3, int32_t a4)
 {
     (void)a4;
@@ -544,6 +544,177 @@ void CC_THISCALL S4R_CEffects_Entry_FillFromSource(CEffects::Entry *self, uint32
 {
     self->FillFromSource(id, index, src, flag);
     S4R_NO_TAIL_JUMP();
+}
+
+namespace {
+const uint32_t kEffectsSetTargetStampAddr = 0x00650090u; /* dword stored at +0x34 by Entry::SetTarget; no symbol yet */
+
+/* 0x4A2960 (fastcall: the value in ecx, result in eax, plain ret; the name is a guess): floor of the square root of a 32-bit
+   value, by the bit-by-bit method, starting at bit 0x40000000 (value >= 0x10000) or 0x4000. The original also leaves the
+   remainder in ecx; its only direct caller (0x4A28C9) overwrites ecx before reading it, so this version does not keep it. */
+uint32_t IntegerSqrt(uint32_t value)
+{
+    uint32_t bit = value >= 0x10000u ? 0x40000000u : 0x4000u;
+    uint32_t root = 0;
+    while (bit != 0) {
+        const uint32_t trial = root + bit;
+        if (value >= trial) {
+            value -= trial;
+            root = (trial + bit) >> 1;
+        } else {
+            root >>= 1;
+        }
+        bit >>= 2;
+    }
+    return root;
+}
+
+/* the interpolation step of Entry::SetTarget: from + (to - from) * delta / threshold (signed, as imul and idiv) */
+int32_t InterpolateStep(int32_t from, int32_t to, int32_t delta, int32_t threshold)
+{
+    const int32_t product = static_cast<int32_t>(static_cast<uint32_t>(to - from) * static_cast<uint32_t>(delta));
+    return product / threshold + from;
+}
+}
+
+/* 0x4A2070 (stdcall, two float arguments, ret 8; eax result; the name is a guess). With p = b - K1 * a and q = K2 * b - a
+   (K1 at 0x5D6F54, K2 = -K1 at 0x5D6F50), the base is 0xC when q < 0 and p > 0, 8 when q < 0 otherwise, 4 when q >= 0 and
+   p < 0, and 0 otherwise. The case's values s0 and s1 (see the code) then give +2 or +3 when s1 < s0 (s1 > K3 * s0 decides),
+   and +0 or +1 otherwise (K3 * s1 > s0 decides). K3 is at 0x5D6F4C. The x87 code works in double precision and stores p and q
+   as floats, which is what the code below does. */
+uint32_t CEffects::Entry::DirectionCode(float a, float b)
+{
+    const double k1 = GAME_VAR(float, 0x005D6F54u);
+    const double k2 = GAME_VAR(float, 0x005D6F50u);
+    const double k3 = GAME_VAR(float, 0x005D6F4Cu);
+
+    const float p = static_cast<float>(static_cast<double>(b) - k1 * static_cast<double>(a));
+    const float q = static_cast<float>(k2 * static_cast<double>(b) - static_cast<double>(a));
+
+    uint32_t base;
+    float s0;
+    float s1;
+    if (q < 0.0f) {
+        if (p > 0.0f) {
+            base = 0xC;
+            s0 = p;
+            s1 = -q;
+        } else {
+            base = 8;
+            s0 = -q;
+            s1 = -p;
+        }
+    } else {
+        if (p < 0.0f) {
+            base = 4;
+            s0 = -p;
+            s1 = q;
+        } else {
+            base = 0;
+            s0 = q;
+            s1 = p;
+        }
+    }
+
+    if (s1 < s0)
+        return static_cast<double>(s1) > static_cast<double>(s0) * k3 ? base + 2 : base + 3;
+    return static_cast<double>(s1) * k3 > static_cast<double>(s0) ? base : base + 1;
+}
+
+/* 0x4A27A0 (thiscall, three stack arguments, ret 0xC; eax result; the name is a guess). See the header for the fields. The
+   tick is the dword at +0x20 of the clock object 0xA32A04. The divisor (byte +6) is never zero here. The division of the
+   sum (byte +7 plus delta) gives the new byte +7 as the remainder. */
+int32_t CEffects::Entry::SetTarget(int32_t x, int32_t y, uint32_t flag)
+{
+    uint8_t *const e = reinterpret_cast<uint8_t *>(this);
+    int32_t *const d = reinterpret_cast<int32_t *>(this);
+    const int32_t tick = *reinterpret_cast<const int32_t *>(GAME_VAR(uint8_t *, 0x00A32A04) + 0x20);
+
+    int32_t delta = 0;
+    if (static_cast<uint32_t>(tick) >= static_cast<uint32_t>(d[2]))
+        delta = static_cast<int32_t>(static_cast<uint32_t>(tick) - static_cast<uint32_t>(d[2]));
+
+    const uint32_t divisor = e[6];
+    e[7] = static_cast<uint8_t>((static_cast<uint32_t>(e[7]) + static_cast<uint32_t>(delta)) % divisor);
+
+    const int32_t threshold = e[3];
+    if (delta < threshold) {
+        if (delta > 0) {
+            d[4] = InterpolateStep(d[4], d[6], delta, threshold);
+            d[5] = InterpolateStep(d[5], d[7], delta, threshold);
+            d[8] = InterpolateStep(d[8], d[10], delta, threshold);
+            d[9] = InterpolateStep(d[9], d[11], delta, threshold);
+        }
+    } else {
+        d[4] = d[6];
+        d[5] = d[7];
+        d[8] = d[10];
+        d[9] = d[11];
+    }
+
+    int32_t result;
+    if ((flag & 1) == 0) {
+        d[6] = x;
+        d[7] = y;
+        float offsetX = 0.0f;
+        float offsetY = 0.0f;
+        engine::IGfxEngine::Current()->ConvertMapPositionToWorldScreenOffsets(x, y, offsetX, offsetY);
+        const int32_t screenX = static_cast<int32_t>(offsetX);
+        const int32_t screenY = static_cast<int32_t>(offsetY);
+        d[10] = screenX;
+        d[11] = screenY;
+
+        const int32_t dx = screenX - d[8];
+        const int32_t dy = screenY - d[9];
+        const uint32_t distanceSquared = static_cast<uint32_t>(dx) * static_cast<uint32_t>(dx) + static_cast<uint32_t>(dy) * static_cast<uint32_t>(dy);
+        const uint32_t distance = IntegerSqrt(distanceSquared);
+
+        int32_t level = static_cast<int32_t>(static_cast<uint32_t>(d[12]) * distance) >> 9;
+        if (level <= 0)
+            level = 1;
+        else if (level > 0xFF)
+            level = 0xFF;
+
+        e[4] = 0x10;
+        const uint32_t direction = DirectionCode(static_cast<float>(dx), static_cast<float>(dy));
+        e[5] = static_cast<uint8_t>(direction);
+        e[3] = static_cast<uint8_t>(level);
+        result = level;
+    } else {
+        d[6] = d[4];
+        d[7] = d[5];
+        d[10] = d[8];
+        d[11] = d[9];
+        e[3] = 1;
+        result = static_cast<int32_t>(divisor);
+    }
+
+    d[2] = tick;
+    d[3] = 0x7FFFFFFF;
+    e[0] = 8;
+    d[13] = *reinterpret_cast<const int32_t *>(kEffectsSetTargetStampAddr);
+    return result;
+}
+
+int32_t CC_THISCALL S4R_CEffects_Entry_SetTarget(CEffects::Entry *self, int32_t x, int32_t y, uint32_t flag)
+{
+    const int32_t result = self->SetTarget(x, y, flag);
+    S4R_NO_TAIL_JUMP();
+    return result;
+}
+
+uint32_t CC_STDCALL S4R_CEffects_Entry_DirectionCode(float a, float b)
+{
+    const uint32_t result = CEffects::Entry::DirectionCode(a, b);
+    S4R_NO_TAIL_JUMP();
+    return result;
+}
+
+uint32_t CC_FASTCALL S4R_IntegerSqrt(uint32_t value)
+{
+    const uint32_t result = IntegerSqrt(value);
+    S4R_NO_TAIL_JUMP();
+    return result;
 }
 
 /* 0x4A2650 (thiscall, six arguments, ret 0x18): see the header for the entry fields */
