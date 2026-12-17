@@ -144,7 +144,7 @@ Generated from `tools\rtti.py` (the binary's RTTI names) and the source tree: "d
 | CGoodDistributionInfo | 5D748C | covered (declared, hooked) | game/info/CGoodDistributionInfo.hpp | 2 |
 | CGoodsStatisticInfo | 5D7474 | covered (declared, hooked) | game/info/CGoodsStatisticInfo.hpp | 2 |
 | CGoodTransportPriority | 5D7298 | covered (declared, hooked) | game/ecosector/CGoodTransportPriority.hpp | 9 |
-| CGroupMgr | 5CC298 | not declared |  | 0 |
+| CGroupMgr | 5CC298 | covered (declared, hooked) | game/CGroupMgr.hpp | 2 |
 | CGroupSideBarInfo | 5D74BC | covered (declared, hooked) | game/info/CGroupSideBarInfo.hpp | 2 |
 | CGuiEventHandler | 602040 | not declared |  | 0 |
 | CHive | 5C27C4 | covered (declared, hooked) | game/objects/CHive.hpp | 3 |
@@ -343,4 +343,4 @@ Generated from `tools\rtti.py` (the binary's RTTI names) and the source tree: "d
 | strstreambuf | 5C91B0 | not declared |  | 0 |
 | type_info | 604FCC | not declared |  | 0 |
 
-Totals: covered 283, declared only 0, not declared 55, of 338 distinct names.
+Totals: covered 284, declared only 0, not declared 54, of 338 distinct names.
