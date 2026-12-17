@@ -63,6 +63,13 @@ public:
        TileLinks::ReleaseEntries and frees the record with the original 0x51E920. Does nothing otherwise. */
     static void Release(uint32_t index);
 
+    /* 0x522F50 (stdcall, four stack arguments: x, y, a, b; ret 0x10; bool result; name is a guess): the cell (x, y) has its head
+       record in the word at 0x83DC2C + 4 * ((y << 6) + x), and the chain runs through the next id (+0x0E). For each record of the
+       chain with flag 0x10000000, each linked record with the same flag is compared: a match has bits 4 to 15 of its dword at +8
+       equal to a and bits 20 to 31 (signed shift) equal to b. Note: this reads the dword at +8 as bit fields, not as the x and y
+       of MapPosition (the low and high word); the original's layout is not settled yet. */
+    static bool FindLinkedMatch(int32_t x, int32_t y, uint32_t a, uint32_t b);
+
 private:
     uint32_t    flags_;     /* +0x00 */
     uint16_t    sector_;    /* +0x04 */
@@ -88,5 +95,6 @@ private:
 } /* namespace game::map */
 
 CC_CDECL void S4R_TileRecord_Release(uint32_t index);
+CC_STDCALL bool S4R_TileRecord_FindLinkedMatch(int32_t x, int32_t y, uint32_t a, uint32_t b);
 
 #endif
