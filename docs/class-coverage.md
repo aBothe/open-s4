@@ -154,7 +154,7 @@ Generated from `tools\rtti.py` (the binary's RTTI names) and the source tree: "d
 | CHunterRole | 5C79F8 | covered (declared, hooked) | game/roles/settlers/CHunterRole.hpp | 5 |
 | CInfoExchangeEx | 5D7378 | covered (declared, hooked) | game/info/CInfoExchangeEx.hpp | 2 |
 | CInfoExchangeInt | 5D7384 | covered (declared, hooked) | game/info/CInfoExchangeInt.hpp | 2 |
-| CInputProcessor | 5D75FC | not declared |  | 0 |
+| CInputProcessor | 5D75FC | covered (declared, hooked) | CInputProcessor.hpp | 2 |
 | CInstallationInfo | 5DBCA0 | covered (declared, hooked) | game/info/CInstallationInfo.hpp | 4 |
 | CInternationalTrader | 5D76E8 | not declared |  | 0 |
 | CLandAnimal | 5C3558 | covered (declared, hooked) | game/animals/CLandAnimal.hpp | 6 |
@@ -323,7 +323,7 @@ Generated from `tools\rtti.py` (the binary's RTTI names) and the source tree: "d
 | IDecoObject | 5C24AC | not declared |  | 0 |
 | IEntity | 5CBEE0 | not declared |  | 0 |
 | IEventEngine | 604958 | covered (declared, hooked) | engine/IEventEngine.hpp | 1 |
-| IEventHandler | 5D7608 | not declared |  | 0 |
+| IEventHandler | 5D7608 | covered (declared, hooked) | IEventHandler.hpp | 1 |
 | IExtraCD | 5DC2FC | covered (declared, hooked) | addons/IExtraCD.hpp | 1 |
 | IFileEx | 5C1CB4 | not declared |  | 0 |
 | IFlyingEntity | 5CB9BC | covered (declared, hooked) | game/objects/IFlyingEntity.hpp | 2 |
@@ -343,4 +343,4 @@ Generated from `tools\rtti.py` (the binary's RTTI names) and the source tree: "d
 | strstreambuf | 5C91B0 | not declared |  | 0 |
 | type_info | 604FCC | not declared |  | 0 |
 
-Totals: covered 275, declared only 1, not declared 62, of 338 distinct names.
+Totals: covered 277, declared only 1, not declared 60, of 338 distinct names.
