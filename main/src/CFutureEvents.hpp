@@ -17,8 +17,15 @@ public:
     /* 0x4A48A0 (vtable slot 0 of 0x5D71A0; thiscall, one stack argument; ret 4): runs DtorBody, frees the block at this-4
      * (operator delete at 0x5AFEF6) when bit 0 of flags is set. Returns the block address (this-4) on both paths. */
     void *DeletingDestructor(uint8_t flags);
+
+    /* 0x4A4950 (thiscall, two stack arguments, ret 8; the name is a guess): links the record `node` after the record `after` in
+     * the list of 24-byte records at this + 0x10 (index * 24). Uses the low words: the node's prev word (+0x14) becomes `after`,
+     * its next word (+0x16) takes the old next of `after`, `after`'s next word becomes `node`, and the old next's prev word
+     * becomes `node` when there was one. */
+    void InsertAfter(uint32_t after, uint32_t node);
 };
 
 void *CC_THISCALL S4R_CFutureEvents_DeletingDestructor(CFutureEvents *self, uint8_t flags); /* 0x4A48A0 */
+void CC_THISCALL S4R_CFutureEvents_InsertAfter(CFutureEvents *self, uint32_t after, uint32_t node); /* 0x4A4950 */
 
 #endif

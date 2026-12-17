@@ -38,3 +38,27 @@ void *CC_THISCALL S4R_CFutureEvents_DeletingDestructor(CFutureEvents *self, uint
     S4R_NO_TAIL_JUMP();
     return r;
 }
+
+/* 0x4A4950 (thiscall, two stack arguments, ret 8): the records are 24 bytes, at this + 0x10 + index * 24. Within a record the
+ * prev word is at +0x14 and the next word at +0x16. Only the low words of the arguments are used. The old next of `after` is
+ * read before any store, as in the original. */
+void CFutureEvents::InsertAfter(uint32_t after, uint32_t node)
+{
+    uint8_t *const base = reinterpret_cast<uint8_t *>(this);
+    const uint16_t a = static_cast<uint16_t>(after);
+    const uint16_t n = static_cast<uint16_t>(node);
+    uint8_t *const nodeRec = base + 0x10 + static_cast<uintptr_t>(n) * 24;
+    uint8_t *const afterRec = base + 0x10 + static_cast<uintptr_t>(a) * 24;
+    *reinterpret_cast<uint16_t *>(nodeRec + 0x14) = a;
+    const uint16_t old = *reinterpret_cast<const uint16_t *>(afterRec + 0x16);
+    *reinterpret_cast<uint16_t *>(nodeRec + 0x16) = old;
+    *reinterpret_cast<uint16_t *>(afterRec + 0x16) = n;
+    if (old != 0)
+        *reinterpret_cast<uint16_t *>(base + 0x10 + static_cast<uintptr_t>(old) * 24 + 0x14) = n;
+}
+
+void CC_THISCALL S4R_CFutureEvents_InsertAfter(CFutureEvents *self, uint32_t after, uint32_t node)
+{
+    self->InsertAfter(after, node);
+    S4R_NO_TAIL_JUMP();
+}
