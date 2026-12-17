@@ -58,6 +58,15 @@ public:
     /* 0x4203D0 (thiscall, two arguments: the flag, the value; ret 8; virtual slot 17): when the flag is zero, stores the low word of the value at +0x46 and sets bit 0x20 of the word at +0x14 when the value is above zero, else clears it */
     void SetWord46WhenZero(int32_t flag, int32_t value);
 
+    /* 0x420420 (thiscall, one argument: the value; ret 4; virtual slot 8): the role's slot 27 gives a count n; when n is above
+       zero the byte at +0x21 is lowered by n, or, when n reaches it, the byte is zeroed and, unless bit 0x20000000 of the dword at
+       +4 is set, the role's slot 29 gets this and 0x41FBA0 runs with 0 (that function is not rebuilt; the names are guesses) */
+    void CountDownByRole(int32_t arg);
+
+    /* 0x420390 (thiscall, two arguments: the value, the object; ret 8; virtual slot 30): forwards both to the list walk 0x47A270
+       with the object list at +0x5C as its this (the walk's name is a guess; it calls the object's slot 0 and then slot 20) */
+    void NotifyListWhere(int32_t value, void *object);
+
     /* 0x420380 (thiscall, one argument: the value; ret 4; virtual slot 31): the object list at +0x5C gets NotifyEach with the value (see ObjectIdList) */
     void NotifyIds(int32_t value);
 
@@ -146,6 +155,8 @@ void CC_THISCALL S4R_CBuilding_LogicUpdate(game::simulation::CBuilding *self);
 int32_t CC_THISCALL S4R_CBuilding_ReturnGlobal628180(game::simulation::CBuilding *self);
 int32_t CC_THISCALL S4R_CBuilding_ReturnWord46WhenZero(game::simulation::CBuilding *self, int32_t flag);
 int32_t CC_THISCALL S4R_CBuilding_CellOfPoint4C(game::simulation::CBuilding *self);
+void CC_THISCALL S4R_CBuilding_NotifyListWhere(game::simulation::CBuilding *self, int32_t value, void *object);
+void CC_THISCALL S4R_CBuilding_CountDownByRole(game::simulation::CBuilding *self, int32_t arg);
 void CC_THISCALL S4R_CBuilding_SetWord46WhenZero(game::simulation::CBuilding *self, int32_t flag, int32_t value);
 void CC_THISCALL S4R_CBuilding_NotifyIds(game::simulation::CBuilding *self, int32_t value);
 void CC_THISCALL S4R_CBuilding_RemoveIdAndNotifyRole(game::simulation::CBuilding *self, int32_t value);

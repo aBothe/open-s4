@@ -279,6 +279,45 @@ int32_t CC_THISCALL S4R_CBuilding_CellOfPoint4C(game::simulation::CBuilding *sel
     return result;
 }
 
+void CC_THISCALL S4R_CBuilding_NotifyListWhere(game::simulation::CBuilding *self, int32_t value, void *object)
+{
+    self->NotifyListWhere(value, object);
+    S4R_NO_TAIL_JUMP();
+}
+
+void CC_THISCALL S4R_CBuilding_CountDownByRole(game::simulation::CBuilding *self, int32_t arg)
+{
+    self->CountDownByRole(arg);
+    S4R_NO_TAIL_JUMP();
+}
+
+/* 0x420420 (thiscall, one argument: the value; ret 4; virtual slot 8): see the header. */
+void game::simulation::CBuilding::CountDownByRole(int32_t arg)
+{
+    void *role = *reinterpret_cast<void **>(reinterpret_cast<uint8_t *>(this) + 0x58);
+    void **roleVtbl = *reinterpret_cast<void ***>(role);
+    const int32_t n = reinterpret_cast<int32_t(CC_THISCALL *)(void *, int32_t)>(roleVtbl[27])(role, arg);
+    if (n <= 0)
+        return;
+    uint8_t *byte21 = reinterpret_cast<uint8_t *>(this) + 0x21;
+    if (n < static_cast<int32_t>(*byte21)) {
+        *byte21 = static_cast<uint8_t>(*byte21 - n);
+        return;
+    }
+    *byte21 = 0;
+    if (reinterpret_cast<uint32_t *>(this)[1] & 0x20000000u)
+        return;
+    reinterpret_cast<void(CC_THISCALL *)(void *, void *)>(roleVtbl[29])(role, this);
+    reinterpret_cast<void(CC_THISCALL *)(void *, int32_t)>(0x0041FBA0)(this, 0);
+}
+
+/* 0x420390 (thiscall, two arguments: the value, the object; ret 8; virtual slot 30): the list walk 0x47A270 (not rebuilt) with the
+   object list at +0x5C as its this and the same two arguments. */
+void game::simulation::CBuilding::NotifyListWhere(int32_t value, void *object)
+{
+    reinterpret_cast<void(CC_THISCALL *)(void *, int32_t, void *)>(0x0047A270)(reinterpret_cast<uint8_t *>(this) + 0x5C, value, object);
+}
+
 /* 0x420290 (thiscall, no arguments; ret 0): the cell index of point4C. The row is the high word read as signed (sar 16), the
    column the low word (and 0xFFFF); the cell is row * width + column, with the width from the global at 0x6829A8. */
 int32_t game::simulation::CBuilding::CellOfPoint4C() const

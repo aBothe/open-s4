@@ -1676,6 +1676,8 @@ static const hooks::Hook kHooks[] = {
     {0x0041EDA0, {0xA1, 0x80, 0x81, 0x62, 0x00}, (void *)S4R_CBuilding_ReturnGlobal628180, "CBuilding::ReturnGlobal628180 (slot 0; 0x41EDA0; reads the global 0x628180)"},
     {0x00420400, {0x8B, 0x44, 0x24, 0x04, 0x85}, (void *)S4R_CBuilding_ReturnWord46WhenZero, "CBuilding::ReturnWord46WhenZero (slot 18; 0x420400; returns the word at +0x46 when the flag is zero; otherwise 0)"},
     {0x00420290, {0x8B, 0x49, 0x4C, 0x8B, 0xC1}, (void *)S4R_CBuilding_CellOfPoint4C, "CBuilding::CellOfPoint4C (0x420290; the cell index of the point at +0x4C; ret 0)"},
+    {0x00420390, {0x8B, 0x44, 0x24, 0x08, 0x8B}, (void *)S4R_CBuilding_NotifyListWhere, "CBuilding::NotifyListWhere (slot 30; 0x420390; forwards the value and the object to the list walk 0x47A270 with the list at +0x5C)"},
+    {0x00420420, {0x8B, 0x54, 0x24, 0x04, 0x56}, (void *)S4R_CBuilding_CountDownByRole, "CBuilding::CountDownByRole (slot 8; 0x420420; the role slot 27 count lowers the byte at +0x21)"},
     {0x004203D0, {0x8B, 0x44, 0x24, 0x04, 0x85}, (void *)S4R_CBuilding_SetWord46WhenZero, "CBuilding::SetWord46WhenZero (slot 17; 0x4203D0; stores the low word of the value at +0x46 if the flag is zero; sets bit 0x20 of +0x14 if the value is above zero; else clears it)"},
     {0x00420380, {0x8B, 0x44, 0x24, 0x04, 0x83}, (void *)S4R_CBuilding_NotifyIds, "CBuilding::NotifyIds (slot 31; 0x420380; the object list at +0x5C gets NotifyEach with the value)"},
     {0x00420360, {0x56, 0x57, 0x8B, 0x7C, 0x24}, (void *)S4R_CBuilding_RemoveIdAndNotifyRole, "CBuilding::RemoveIdAndNotifyRole (slot 16; 0x420360; removes the value from the list at +0x5C and calls slot 31 of the role at +0x58 with this and the value)"},
