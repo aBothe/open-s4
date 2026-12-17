@@ -32,3 +32,9 @@ try {
     Stop-Game
     Restore-Config
 }
+# The game log (run.ps1 starts it empty) decides the result: a fatal exception is a
+# failure even when the window closed, and so is a game that did not exit normally.
+$fatal = Count-LogLines "CRASH exception 0xC0000005"
+if ($fatal -gt 0) { throw "the game crashed: $fatal fatal exception(s) (0xC0000005) in $Log" }
+if ((Count-LogLines "normal exit") -eq 0) { throw "the game did not exit normally: no 'normal exit' in $Log" }
+"random map: no fatal exception, normal exit"
