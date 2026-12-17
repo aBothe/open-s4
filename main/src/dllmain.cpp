@@ -1413,6 +1413,7 @@ static const hooks::Hook kHooks[] = {
     {0x00522660, {0xA1, 0xF8, 0x40, 0x9A, 0x00}, (void *)S4R_CTiling_ResetTables, "CTiling::ResetTables (slot 1; 0x522660; clears the tables at 0x9A4124 and 0x9A4128 and the words at 0x9A4130)"},
     {0x005226A0, {0xA1, 0xF8, 0x40, 0x9A, 0x00}, (void *)S4R_CTiling_Tick, "CTiling::Tick (slot 2; 0x5226A0; the flag at 0x9A40F8 calls 0x51EE50, then slot 5 of the fog object)"},
     {0x0051F4F0, {0x8B, 0x0D, 0x30, 0x41, 0x9A}, (void *)S4R_CTiling_ClearGlobalWords, "CTiling::ClearGlobalWords (0x51F4F0; clears the words at 0x9A4130..0x9A4140 when 0x9A4130 is set)"},
+    {0x00520270, {0x8B, 0x15, 0x34, 0x41, 0x9A}, (void *)S4R_CTiling_SetBorderFlags, "CTiling::SetBorderFlags (0x520270; bit 0 on the border of the grid at 0x9A4140)"},
     {0x00522F20, {0xA1, 0xFC, 0x40, 0x9A, 0x00}, (void *)S4R_CTiling_ReturnGlobal9A40FC, "CTiling::ReturnGlobal9A40FC (slot 14; 0x522F20; reads the global 0x9A40FC)"},
     {0x00523170, {0x33, 0xC0, 0xC2, 0x04, 0x00}, (void *)S4R_CTiling_ReturnZero, "CTiling::ReturnZero (slot 18; 0x523170; returns 0)"},
     {0x00522F10, {0xA1, 0x38, 0x41, 0x9A, 0x00}, (void *)S4R_CTiling_ReturnGlobalDifference, "CTiling::ReturnGlobalDifference (slot 13; 0x522F10; reads 0x9A4138 minus 0x9A40FC)"},

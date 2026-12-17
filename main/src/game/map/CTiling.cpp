@@ -138,3 +138,23 @@ void CC_CDECL S4R_CTiling_ClearGlobalWords()
 {
     game::map::CTiling::ClearGlobalWords();
 }
+
+/* 0x520270 (cdecl, no arguments, ret 0): see the header. The width is the dword at 0x9A4134, the grid 0x9A4140 (one byte per cell). */
+void game::map::CTiling::SetBorderFlags()
+{
+    const int32_t width = GAME_VAR(int32_t, 0x009A4134);
+    uint8_t *const flags = GAME_VAR(uint8_t *, 0x009A4140);
+    for (int32_t i = 0; i < width; ++i)
+        flags[i] |= 1;                                   /* row 0 */
+    for (int32_t i = 0; i < width; ++i)
+        flags[(width - 1) * width + i] |= 1;             /* row W-1 */
+    for (int32_t k = 0; k < width; ++k)
+        flags[k * width] |= 1;                           /* column 0 */
+    for (int32_t k = 0; k < width; ++k)
+        flags[(width - 1) + k * width] |= 1;             /* column W-1 */
+}
+
+void CC_CDECL S4R_CTiling_SetBorderFlags()
+{
+    game::map::CTiling::SetBorderFlags();
+}

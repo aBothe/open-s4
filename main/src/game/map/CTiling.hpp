@@ -55,6 +55,10 @@ public:
     /* 0x523170 (thiscall, one argument; ret 4; virtual slot 18): returns the constant 0 */
     int32_t ReturnZero(int32_t unused);
 
+    /* 0x520270 (cdecl, no arguments; ret 0): sets bit 0 of the flag bytes at the grid 0x9A4140 (width W = the dword at 0x9A4134)
+       on its border: row 0, row W-1, column 0 and column W-1 */
+    static void SetBorderFlags();
+
     /* 0x51F4F0 (cdecl, no arguments; ret 0): when the word at 0x9A4130 is set, clears it and the four words 0x9A4134..0x9A4140 */
     static void ClearGlobalWords();
 
@@ -82,5 +86,6 @@ int32_t CC_THISCALL S4R_CTiling_ReturnGlobalDifference(game::map::CTiling *self)
 void CC_THISCALL S4R_CTiling_ResetTables(game::map::CTiling *self);
 void CC_THISCALL S4R_CTiling_Tick(game::map::CTiling *self);
 void CC_CDECL S4R_CTiling_ClearGlobalWords();
+void CC_CDECL S4R_CTiling_SetBorderFlags();
 
 #endif
