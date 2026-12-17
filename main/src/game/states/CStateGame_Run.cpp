@@ -26,6 +26,7 @@
 #include "game/net/CGameHost.hpp"
 #include "game/CGameStateHandler.hpp"
 #include "game/CGameType.hpp"
+#include "game/CGameClock.hpp"
 #include "game/CMapObjectMgr.hpp"
 #include "game/states/CStateGame.hpp"
 #include "game/CStatistic.hpp"
@@ -411,7 +412,7 @@ bool CStateGame::Run()
                     net    = (char *)g_pNetGame;
                     net[6] = FUN_00579640_TickReady(*(void **)(net + 8), 1);
                     unsigned tick = static_cast<unsigned>(S4R_CGameHost_Tick2(reinterpret_cast<::game::net::CGameHost *>(*(void **)((char *)g_pNetGame + 8))));
-                    *(unsigned *)(g_pGameClock + 0x20) = tick;
+                    ::game::CGameClock::SetTick(tick);
                     g_currentTick = tick;
                     if (EndRequested()) {
                         OnGameEnd();
@@ -433,7 +434,7 @@ bool CStateGame::Run()
                             if (!(g_syncPlayerMask & EventTarget())) {
                                 CEvn_Logic ev(CMD_RANDOM_SEED, random.seed >> 16, (uint8_t)::game::PlayerTable::Get().LocalPlayer());
                                 FUN_0057c980_Session_Send(g_pNetGame, &ev);
-                                SeedSyncTick() = *(unsigned *)(g_pGameClock + 0x20);
+                                SeedSyncTick() = static_cast<unsigned>(::game::CGameClock::Tick());
                             }
                         }
                         if (low == 0 && !(g_syncPlayerMask & EventTarget())) {

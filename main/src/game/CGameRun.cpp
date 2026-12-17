@@ -32,6 +32,7 @@ using game::ecosector::CEcoSectorManager;
 #include "util/CTraceRing.hpp"
 #include "game/CLogic.hpp"
 #include "game/CGameType.hpp"
+#include "game/CGameClock.hpp"
 #include "game/CStatistic.hpp"
 #include "game/CTextMsgHandler.hpp"
 #include "game/objects/ObjectBase.hpp"
@@ -67,7 +68,6 @@ static void Trace(const char *format)
 #define g_pScript     GAME_VAR(void *, 0x007792A0)
 #define g_ecoSectors  ((void *)0x00779890) /* CEcoSectorManager */
 
-#define g_pGameClock  GAME_VAR(char *, 0x00A32A04) /* +0x20: current tick */
 #define g_numPlayers  GAME_VAR(int, 0x007D207C)
 
 
@@ -287,7 +287,7 @@ void CC_CDECL S4R_UpdateCamera()
 
 bool CC_CDECL S4R_CheckPlayTimeReminder()
 {
-    long long tick = *(unsigned *)(g_pGameClock + 0x20);
+    long long tick = static_cast<unsigned>(game::CGameClock::Tick());
     unsigned  sec;
     __asm__ volatile("fildll %[t]\n\t"
                      "fmuls  0x005D6548\n\t" /* 0.071f: seconds per tick */

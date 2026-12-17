@@ -11,4 +11,11 @@ int32_t CGameClock::Tick()
     return *reinterpret_cast<const int32_t *>(object + kTickOffset);
 }
 
+/* the dword at +0x20 of the object at 0xA32A04 takes the tick (CStateGame_Run.cpp, the network tick) */
+void CGameClock::SetTick(uint32_t tick)
+{
+    uint8_t *object = *reinterpret_cast<uint8_t *const *>(kGlobalPointer);
+    *reinterpret_cast<uint32_t *>(object + kTickOffset) = tick;
+}
+
 } /* namespace game */

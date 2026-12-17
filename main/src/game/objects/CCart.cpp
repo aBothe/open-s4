@@ -37,6 +37,7 @@
 #include "game/map/TileRecord.hpp"
 #include "game/map/Landscape.hpp"
 #include "s4.h"
+#include "game/CGameClock.hpp"
 #include "game/objects/CCart.hpp"
 #include "game/EntityConstants.hpp"
 #include "game/CEntityEvent.hpp"
@@ -658,8 +659,7 @@ bool CCart::ServeGarrisonPlans()
             do {
                 game::ecosector::CEcoSector *record = ECO_SECTOR_TABLE[sector];
                 FUN_0049C5D0_SectorDeliver(record, static_cast<uint32_t>(id), plan->word1);
-                const uint8_t *timeObject = GAME_VAR(uint8_t *, 0x00A32A04);
-                plan->word4 = *reinterpret_cast<const uint32_t *>(timeObject + 0x20);
+                plan->word4 = static_cast<uint32_t>(game::CGameClock::Tick());
                 done++;
             } while (done < static_cast<int32_t>(plan->word0) - static_cast<int32_t>(plan->word3));
         }

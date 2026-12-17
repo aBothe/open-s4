@@ -8,6 +8,7 @@
  * job and the second job) and sets the globals. The type data is read without a null check, as in the original.
  */
 #include "game/objects/CShip.hpp"
+#include "game/CGameClock.hpp"
 #include "resources/CGfxManager.hpp"
 #include "game/EntityLoad.hpp"
 #include "game/movement/ship/CShipSearch.hpp"
@@ -256,8 +257,7 @@ game::simulation::CShip *CC_THISCALL S4R_CShip_DeletingDtor(game::simulation::CS
 void game::simulation::CShip::StepTimerAndWalker()
 {
     uint8_t *self8 = reinterpret_cast<uint8_t *>(this);
-    const uint8_t *clockObj = *reinterpret_cast<const uint8_t *const *>(0x00A32A04);
-    const uint32_t clock = *reinterpret_cast<const uint32_t *>(clockObj + 0x20);
+    const uint32_t clock = static_cast<uint32_t>(game::CGameClock::Tick());
     const uint32_t timer = *reinterpret_cast<const uint32_t *>(self8 + 0xA4);
     if (timer + 0x14u < clock) {
         const uint32_t id = FindNearbyMarkedObject();

@@ -8,6 +8,7 @@
 
 /* CFogging.cpp - the rebuilt methods of CFogging (CFogging.hpp) */
 #include "game/map/TileRecord.hpp"
+#include "game/CGameClock.hpp"
 #include "game/PlayerTable.hpp"
 #include "s4.h"
 #include "game/map/Landscape.hpp"
@@ -212,7 +213,7 @@ void CFogging::SwitchCounterStep()
     for (FogRevealNode *n = head->next; n != head; n = n->next)
         SightRing((int)n->value1, (int)n->value2, 0x23);
     FogRevealNode *first = head->next;
-    const uint32_t tick = *(const uint32_t *)(GAME_VAR(uint8_t *, 0x00A32A04) + 0x20);
+    const uint32_t tick = static_cast<uint32_t>(game::CGameClock::Tick());
     if (first->value3 > tick)
         return;
     first->prev->next = first->next;

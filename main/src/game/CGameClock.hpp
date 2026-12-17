@@ -17,6 +17,8 @@ public:
 
     /* the current game tick (0x4FAE40 slot 73 of CEcoManager reads it; see CGameClock.cpp) */
     static int32_t Tick();
+    /* stores the current game tick (CStateGame_Run writes it for each network tick) */
+    static void SetTick(uint32_t tick);
 };
 
 } /* namespace game */

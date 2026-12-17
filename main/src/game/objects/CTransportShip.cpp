@@ -6,6 +6,7 @@
  * the step, as in the original. The frame byte goes to 0x732CAC; the returned address is 0x732C98.
  */
 #include "game/objects/CTransportShip.hpp"
+#include "game/CGameClock.hpp"
 #include "game/ObjectByteFields.hpp"
 #include "game/ObjectTaskDispatch.hpp"
 #include "engine/IEventEngine.hpp"
@@ -363,8 +364,7 @@ void CC_THISCALL S4R_CTransportShip_HandleEvent(game::simulation::CTransportShip
 void game::simulation::CTransportShip::StepTimerAndWalker()
 {
     uint8_t *self8 = reinterpret_cast<uint8_t *>(this);
-    const uint8_t *clockObj = *reinterpret_cast<const uint8_t *const *>(0x00A32A04);
-    const uint32_t clock = *reinterpret_cast<const uint32_t *>(clockObj + 0x20);
+    const uint32_t clock = static_cast<uint32_t>(game::CGameClock::Tick());
     const uint32_t timer = *reinterpret_cast<const uint32_t *>(self8 + 0xA4);
     const uint32_t interval = *reinterpret_cast<const uint32_t *>(0x005CA4DCu);
     if (timer + interval < clock) {

@@ -13,6 +13,7 @@
 #include "s4.h"
 #include "game/objects/CVehicle.hpp"
 #include "game/CEntityTask.hpp"
+#include "game/CGameClock.hpp"
 #include "game/ObjectIdList.hpp"
 #include "game/objects/ObjectIdList.hpp"
 #include "resources/CGfxManager.hpp"
@@ -90,8 +91,6 @@ int CVehicle::HealthFrame()
 }
 
 /* 0x46A020: the motion of the vehicle by the clock. The raw offsets are those of the original (see CVehicle.hpp). */
-#define VEHICLE_CLOCK_GLOBAL ((uint32_t)0x00A32A04u)  /* holds the pointer to the clock object */
-#define VEHICLE_CLOCK_OFFSET 0x20
 #define VEHICLE_OFF_LAST_CLOCK 0x2C
 #define VEHICLE_OFF_STATE 0x14
 #define VEHICLE_OFF_STEP24 0x24
@@ -109,8 +108,7 @@ int CVehicle::HealthFrame()
 
 void CVehicle::AdvanceMotion()
 {
-    const uint32_t clockObject = *(const uint32_t *)(uintptr_t)VEHICLE_CLOCK_GLOBAL;
-    const uint32_t clock = *(const uint32_t *)(uintptr_t)(clockObject + VEHICLE_CLOCK_OFFSET);
+    const uint32_t clock = static_cast<uint32_t>(game::CGameClock::Tick());
     uint8_t *raw = (uint8_t *)this;
     uint32_t delta = clock - *(uint32_t *)(raw + VEHICLE_OFF_LAST_CLOCK);
     if (delta == 0) {
@@ -563,9 +561,7 @@ void game::simulation::CVehicle::TurnTowardObject(int id)
     void **subVt = *(void ***)sub;
     ((void (CC_THISCALL *)(void *, int, unsigned, unsigned, int, unsigned))subVt[3])(sub, 6, value, (unsigned)word, id, tpos);
 
-    uint8_t *arg = *(uint8_t **)0x00A32A04;
-    uint32_t field = *(uint32_t *)(arg + 0x20);
-    SetField70(field);
+    SetField70(static_cast<uint32_t>(game::CGameClock::Tick()));
 
     void **vt = *(void ***)this;
     ((void (CC_THISCALL *)(void *))vt[53])(this);

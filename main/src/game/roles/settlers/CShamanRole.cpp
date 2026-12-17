@@ -20,6 +20,7 @@
 #include "game/map/TileRecord.hpp"
 #include "game/map/Landscape.hpp"
 #include "s4.h"
+#include "game/CGameClock.hpp"
 #include "game/roles/settlers/CShamanRole.hpp"
 #include "game/ObjectIds.hpp"
 #include "game/CObjectList.hpp"
@@ -62,7 +63,6 @@ using game::simulation::CObjectList;
 #define SHAMAN_GOAL_STEP_B     GAME_VAR(int, 0x00731DB8)  /* subtracted from the goal state for the tag 7 (meaning not known) */
 #define SHAMAN_CELL_FLAGS      GAME_VAR(uint8_t *, 0x00681CF0) /* one flag byte per cell (bit 4 resets the goal state) */
 #define SHAMAN_MANAGER         GAME_VAR(void *, 0x0065FE28)   /* the manager of the goal positions (vtable slot 3) */
-#define SHAMAN_SECONDARY_NEXT  GAME_VAR(void *, 0x00A32A04)   /* the global whose +0x20 is passed to the second base's step */
 
 #define SHAMAN_VTABLE          0x005C93A8   /* the primary vtable (+0x00) */
 #define SHAMAN_VTABLE_BASE2    0x005C9390   /* the second base's vtable (+0x30) */
@@ -226,8 +226,7 @@ void CShamanRole::GoalStep(game::simulation::ObjectBase *settler)
     if (settler->field14 & 0x8000)
         return;
     int flag = proceed ? 0x10 : 0;
-    void *nextGlobal = SHAMAN_SECONDARY_NEXT;
-    int value = *reinterpret_cast<int *>(static_cast<char *>(nextGlobal) + 0x20);
+    int value = game::CGameClock::Tick();
     ORIG_47B780(&secondaryVtbl, settler, value, flag);
 }
 

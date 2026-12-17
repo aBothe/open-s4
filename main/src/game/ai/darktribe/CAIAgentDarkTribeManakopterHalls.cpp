@@ -26,6 +26,7 @@
 #include "game/ai/agents/CAIAgent.hpp"
 #include "game/ai/darktribe/CAIAgentDarkTribeManakopterHalls.hpp"
 #include "game/CBuildingLists.hpp"
+#include "game/CGameClock.hpp"
 
 using game::ai::agents::CAIAgent;
 using game::ai::darktribe::CAIAgentDarkTribeManakopterHalls;
@@ -40,7 +41,6 @@ namespace game::ai::darktribe {
 #define AI_DT_HALLS_KIND        0x50                          /* the building kind the lookup asks for */
 #define AI_DT_HALLS_FLAG        0x2000000                     /* the building's flag at +0x14 (must be set) */
 #define AI_DT_HALLS_PLAYER_TABLE ((const uint32_t *)0x00732C10) /* per player (stride 8): the dword at p * 8 (must be zero) */
-#define AI_DT_HALLS_TIME_OBJECT  GAME_VAR(uint8_t *, 0x00A32A04) /* the game time object: its dword at +0x20 */
 #define AI_DT_HALLS_TIME_DIVISOR 14u                          /* the time quotient: (+0x20) / 14 */
 
 /* 0x511510 (ret 0): the body. The original jumps to the base body (0x5030F0); the same call here. */
@@ -74,7 +74,7 @@ uint32_t CAIAgentDarkTribeManakopterHalls::Tick(uint32_t time, uint32_t arg2)
         return 0;
     if (AI_DT_HALLS_PLAYER_TABLE[p * 2] != 0)
         return 0;
-    uint32_t timeValue = *reinterpret_cast<uint32_t *>(AI_DT_HALLS_TIME_OBJECT + 0x20);
+    uint32_t timeValue = static_cast<uint32_t>(game::CGameClock::Tick());
     uint32_t q = timeValue / AI_DT_HALLS_TIME_DIVISOR;
     uint8_t *record = AIPlayerRecord(p);
     int32_t diff = static_cast<int32_t>(q) - static_cast<int32_t>(this->stamp);

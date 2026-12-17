@@ -5,6 +5,7 @@
 
 #include "s4.h"
 #include "game/CEffects.hpp"
+#include "game/CGameClock.hpp"
 #include "game/map/Landscape.hpp"
 #include "engine/IGfxEngine.hpp"
 #include "resources/CGfxManager.hpp"
@@ -331,7 +332,7 @@ uint8_t CC_THISCALL S4R_CEffects_TakeEntryFlag18(CEffects *self, uint32_t index)
 void CEffects::SweepEntries()
 {
     uint8_t *const base = reinterpret_cast<uint8_t *>(this);
-    const int32_t tick = *reinterpret_cast<const int32_t *>(GAME_VAR(uint8_t *, 0x00A32A04) + 0x20);
+    const int32_t tick = game::CGameClock::Tick();
     *reinterpret_cast<int32_t *>(base + 0x441B0) = 0;
     *reinterpret_cast<int32_t *>(base + 0x441B4) = tick;
     *reinterpret_cast<uint16_t *>(base + 0x4226) = 0;
@@ -628,7 +629,7 @@ int32_t CEffects::Entry::SetTarget(int32_t x, int32_t y, uint32_t flag)
 {
     uint8_t *const e = reinterpret_cast<uint8_t *>(this);
     int32_t *const d = reinterpret_cast<int32_t *>(this);
-    const int32_t tick = *reinterpret_cast<const int32_t *>(GAME_VAR(uint8_t *, 0x00A32A04) + 0x20);
+    const int32_t tick = game::CGameClock::Tick();
 
     int32_t delta = 0;
     if (static_cast<uint32_t>(tick) >= static_cast<uint32_t>(d[2]))
@@ -731,7 +732,7 @@ void CEffects::Entry::Fill(int32_t a1, int32_t a2, int32_t x, int32_t y, int32_t
     e[6] = static_cast<uint8_t>(frames);
     e[7] = 0;
     *reinterpret_cast<uint32_t *>(e + 0xC) = frames;
-    const int32_t tick = *reinterpret_cast<const int32_t *>(GAME_VAR(uint8_t *, 0x00A32A04) + 0x20);
+    const int32_t tick = game::CGameClock::Tick();
     *reinterpret_cast<int32_t *>(e + 8) = tick + a6;
     engine::IGfxEngine::Current()->ConvertMapPositionToWorldScreenOffsets(x, y, *reinterpret_cast<float *>(e + 0x18), *reinterpret_cast<float *>(e + 0x1C));
     e[0] = 7;
@@ -759,7 +760,7 @@ void CEffects::Entry::FillResource(int32_t resource, uint8_t a2, int32_t x, int3
     e[6] = static_cast<uint8_t>(frames);
     e[7] = 0;
     *reinterpret_cast<uint32_t *>(e + 0xC) = frameOverride > 0 ? static_cast<uint32_t>(frameOverride) : frames;
-    const int32_t tick = *reinterpret_cast<const int32_t *>(GAME_VAR(uint8_t *, 0x00A32A04) + 0x20);
+    const int32_t tick = game::CGameClock::Tick();
     *reinterpret_cast<int32_t *>(e + 8) = tick + tickOffset;
     engine::IGfxEngine::Current()->ConvertMapPositionToWorldScreenOffsets(x, y, *reinterpret_cast<float *>(e + 0x18), *reinterpret_cast<float *>(e + 0x1C));
     if (flag != 0) {
@@ -794,7 +795,7 @@ void CEffects::Entry::FillSettler(int32_t job, uint8_t a2, int32_t x, int32_t y,
     e[6] = static_cast<uint8_t>(raw != 0 ? raw : 1);
     e[7] = 0;
     *reinterpret_cast<uint32_t *>(e + 0xC) = raw;
-    const int32_t tick = *reinterpret_cast<const int32_t *>(GAME_VAR(uint8_t *, 0x00A32A04) + 0x20);
+    const int32_t tick = game::CGameClock::Tick();
     *reinterpret_cast<int32_t *>(e + 8) = tick + tickOffset;
     engine::IGfxEngine::Current()->ConvertMapPositionToWorldScreenOffsets(x, y, *reinterpret_cast<float *>(e + 0x18), *reinterpret_cast<float *>(e + 0x1C));
     e[0] = 3;
@@ -854,7 +855,7 @@ void CEffects::Entry::FillMove(uint32_t from, uint32_t to, int32_t tickOffset)
     const uint32_t count = S4R_GfxResourceFrames(static_cast<resources::CGfxManager *>(GAME_VAR(void *, 0x00A32A1C)), 0x15) & 0xFF;
     e[6] = static_cast<uint8_t>(count != 0 ? count : 1);
     e[0] = 6;
-    const int32_t tick = *reinterpret_cast<const int32_t *>(GAME_VAR(uint8_t *, 0x00A32A04) + 0x20);
+    const int32_t tick = game::CGameClock::Tick();
     *reinterpret_cast<int32_t *>(e + 8) = tick + tickOffset;
     *reinterpret_cast<uint32_t *>(e + 0x34) = GAME_VAR(uint32_t, 0x00650088);
 }
@@ -951,8 +952,7 @@ void CEffects::SetLimits(int32_t a1, int32_t a2, int32_t a3, int32_t a4, int32_t
     *reinterpret_cast<int32_t *>(base + 0x14) = ClampLimit(a3);
     *reinterpret_cast<int32_t *>(base + 0x18) = ClampLimit(a4);
     *reinterpret_cast<int32_t *>(base + 0x1C) = ClampLimit(a5);
-    const uint8_t *const global = *reinterpret_cast<uint8_t *const *>(0xA32A04);
-    *reinterpret_cast<uint32_t *>(base + 0x20) = *reinterpret_cast<const uint32_t *>(global + 0x20);
+    *reinterpret_cast<uint32_t *>(base + 0x20) = static_cast<uint32_t>(game::CGameClock::Tick());
     *reinterpret_cast<int32_t *>(base + 0x24) = -1;
     *reinterpret_cast<int32_t *>(base + 0x28) = -1;
     *reinterpret_cast<int32_t *>(base + 0x2C) = 0;
@@ -1050,8 +1050,7 @@ void CEffects::SampleEntry(int32_t index, uint32_t *a, uint32_t *b, uint32_t *c,
 {
     uint8_t *const base = reinterpret_cast<uint8_t *>(this);
     uint8_t *const entry = base + 0x41B0 + static_cast<uintptr_t>(static_cast<uint32_t>(index)) * 60;
-    const uint8_t *const clock = *reinterpret_cast<const uint8_t *const *>(0xA32A04);
-    const uint32_t now = *reinterpret_cast<const uint32_t *>(clock + 0x20);
+    const uint32_t now = static_cast<uint32_t>(game::CGameClock::Tick());
     const uint32_t start = *reinterpret_cast<const uint32_t *>(entry + 8);
     const int32_t elapsed = (now < start) ? 0 : static_cast<int32_t>(now - start);
     const int32_t span = static_cast<int32_t>(entry[3]);
@@ -1207,8 +1206,7 @@ void CEffects::Entry::FillFrame(uint32_t frame, int32_t x, int32_t y)
     e[3] = 0;
     *reinterpret_cast<int32_t *>(e + 0x18) = x;
     *reinterpret_cast<int32_t *>(e + 0x1C) = y;
-    const uint8_t *const clock = GAME_VAR(const uint8_t *, 0x00A32A04);
-    *reinterpret_cast<uint32_t *>(e + 8) = *reinterpret_cast<const uint32_t *>(clock + 0x20);
+    *reinterpret_cast<uint32_t *>(e + 8) = static_cast<uint32_t>(game::CGameClock::Tick());
     *reinterpret_cast<int32_t *>(e + 0xC) = 0x7FFFFFFF;
     float offsetX = 0.0f;
     float offsetY = 0.0f;

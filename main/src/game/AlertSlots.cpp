@@ -3,16 +3,16 @@
 #include "s4.h"
 #include "game/CTextMsgHandler.hpp"
 #include "game/AlertSlots.hpp"
+#include "game/CGameClock.hpp"
 #include "game/map/HexDistance.hpp"
 
 namespace game {
 namespace simulation {
 
-/* the current tick: the dword at +0x20 of the object at 0xA32A04 */
+/* the current tick: the game clock (the dword at +0x20 of the object at 0xA32A04) */
 int AlertSlots::CurrentTick()
 {
-    const uint8_t *object = GAME_VAR(uint8_t *, 0x00A32A04);
-    return *reinterpret_cast<const int32_t *>(object + 0x20);
+    return CGameClock::Tick();
 }
 
 /* 0x487F00: an active slot within RANGE of (x, y) (the hex distance of the differences) */

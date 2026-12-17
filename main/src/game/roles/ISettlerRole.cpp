@@ -10,6 +10,7 @@
 #include "game/map/TileRecord.hpp"
 #include "game/map/Landscape.hpp"
 #include "s4.h"
+#include "game/CGameClock.hpp"
 #include "game/roles/ISettlerRole.hpp"
 #include "game/objects/ObjectBase.hpp"
 #include "game/CObjectList.hpp"
@@ -424,8 +425,6 @@ uint8_t ISettlerRole::ReleaseBase(game::simulation::ObjectBase *settler, int val
     return 0;
 }
 
-/* the game state at 0xA32A04 (CStateGame): its dword at +0x20 is the game tick value (CAIMain's g_aiTickValue) */
-#define ROLE_GAME_STATE_PTR  GAME_VAR(uint8_t *, 0x00A32A04)
 /* the map visibility object at 0x66063C: its slot 8 tests a cell (x low word, y high word); not rebuilt */
 #define ROLE_VIEW_OBJ        GAME_VAR(void *, 0x0066063C)
 /* the sound manager (0xA32A20), the same object as IBuildingRole's sound */
@@ -470,7 +469,7 @@ void ISettlerRole::LookupWalkRecord(unsigned index, WalkRecord *out)
    Bugs of the original kept: the divisors (byte +7 in every case, byte +6 in B) are not checked: a zero divides by zero. */
 void ISettlerRole::WalkStep(game::simulation::ObjectBase *settler)
 {
-    uint32_t now = *(uint32_t *)(ROLE_GAME_STATE_PTR + 0x20);
+    uint32_t now = static_cast<uint32_t>(game::CGameClock::Tick());
     uint32_t lastStep = MovingOf(settler).dword2C;   /* the settler's last walk step (not in ObjectBase) */
     word8 = (uint16_t)(now - lastStep);
     MovingOf(settler).dword2C = now;

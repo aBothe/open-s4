@@ -23,6 +23,7 @@
 #include "resources/CSoundManager.hpp"
 #include "game/CLogic.hpp"
 #include "game/CGameType.hpp"
+#include "game/CGameClock.hpp"
 #include "game/CStatistic.hpp"
 #include "game/map/MapCells.hpp"
 #include "game/states/CStateGame.hpp"
@@ -275,7 +276,7 @@ void CLogic::Update()
     game::simulation::CMapObjectMgr::Current()->LogicUpdate();
 
     /* two callbacks and the statistics every 16 ticks (phase 14), the eco sectors in phase 15 */
-    unsigned phase = *(unsigned *)(g_pGameClock + 0x20) & 0x0F;
+    unsigned phase = static_cast<unsigned>(::game::CGameClock::Tick()) & 0x0F;
     if (phase == 0x0E) {
         typedef void(CC_CDECL * Callback1)(unsigned, int, uint8_t);
         typedef void(CC_CDECL * Callback2)(unsigned, int, unsigned);
@@ -290,7 +291,7 @@ void CLogic::Update()
         game::ecosector::S4R_SectorTable_0x4a0940((void *)0x00779890);
         game::ecosector::S4R_SectorTable_0x4a0960((void *)0x00779890);
     }
-    unsigned tick = *(unsigned *)(g_pGameClock + 0x20);
+    unsigned tick = static_cast<unsigned>(::game::CGameClock::Tick());
     if (tick % 0x348 == 0 || tick == 1) /* at the start and every 840 ticks */
         FUN_004babc0((void *)0x0079F3C8);
 

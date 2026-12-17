@@ -9,6 +9,7 @@
 /* CHouseWorkerRole.cpp - CHouseWorkerRole (CHouseWorkerRole.hpp): 0x44F3D0 (LogicUpdate), 0x44F720 (HandleEvent),
    0x44F6F0 (PopAndUpdate), and the walk of the state 7 (WalkTarget, 0x44F449) */
 #include "s4.h"
+#include "game/CGameClock.hpp"
 #include "game/roles/settlers/CHouseWorkerRole.hpp"
 #include "game/CObjectList.hpp"
 #include "game/roles/GoalTable.hpp"
@@ -23,8 +24,6 @@
 #include "game/EntityTaskList.hpp"
 
 using game::simulation::CObjectList;
-
-#define HOUSE_GLOBAL  GAME_VAR(uint8_t *, 0x00A32A04)    /* the running game (its tick at +0x20) */
 
 /* states of the role (its byte at +0x04): the case labels of the original; the names are guesses */
 #define HOUSE_STATE_WALK      0      /* walk: target from the walk computation (0x44F449) */
@@ -73,7 +72,7 @@ void SendGoal(game::simulation::ObjectBase *settler, unsigned kind, uint16_t wor
 /* 0x44F3D0 (thiscall, one argument: the settler; ret 4) */
 void CHouseWorkerRole::LogicUpdate(game::simulation::ObjectBase *settler)
 {
-    MovingOf(settler).dword2C = *(int *)(HOUSE_GLOBAL + 0x20);
+    MovingOf(settler).dword2C = static_cast<int>(game::CGameClock::Tick());
     game::roles::ISettlerRole::SetCursor(settler, MovingOf(settler).task->record);
 
     /* the state indexes the jump table directly (the original has no -7 here: `movsx eax, [esi+4]; cmp eax, 0x18`) */

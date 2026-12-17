@@ -4,9 +4,10 @@
  * UpdateByState, with the handlers of its jump table at 0x4138B4). Names of the handlers are guesses from what they do.
  * Not rebuilt (other subsystems): 0x470CD0 (object base check, ret 0), 0x479FF0 (move/speed of the entity, ret 4),
  * 0x4F4B00 (sound is playing, ret 4), 0x4F35F0 (play a sound, ret 0x10), 0x5866B0 (record table, ret 0x10),
- * the view object's cell test (vtable slot 8 of 0x66063C), the generator object (0xA32A04, byte +0x20 and dword +0x20).
+ * the view object's cell test (vtable slot 8 of 0x66063C); the game tick comes from game::CGameClock (0xA32A04, +0x20).
  */
 #include "s4.h"
+#include "game/CGameClock.hpp"
 #include "game/animals/CAnimal.hpp"
 #include "game/animals/AnimalKind.hpp"
 #include "game/animals/CAnimalManager.hpp"
@@ -16,7 +17,6 @@
 namespace game {
 namespace animals {
 
-#define UPD_RNG          GAME_VAR(uint8_t *, 0x00A32A04)   /* the generator object: byte +0x20, dword +0x20 */
 #define UPD_SOUND_OBJ    GAME_VAR(void *, 0x00A32A20)      /* the sound object (not rebuilt) */
 #define UPD_RECORD_OBJ   GAME_VAR(void *, 0x00A32A1C)      /* the record object (not rebuilt) */
 #define UPD_VIEW_OBJ     GAME_VAR(void *, 0x0066063C)      /* the view object: slot 8 tests a cell (not rebuilt) */
@@ -85,13 +85,13 @@ void CAnimal::LogicUpdate()
    handler through the jump table (A: StepMoveByRemainder, B: StepSoundRoll, C: frame = 0, else nothing). */
 void CAnimal::UpdateByState()
 {
-    uint8_t delta = (uint8_t)(UPD_RNG[0x20] - (uint8_t)dword2C);
+    uint8_t delta = (uint8_t)((uint32_t)game::CGameClock::Tick() - (uint8_t)dword2C);
     byte79 = delta;
     if (delta == 0)
         return;
     if (field60 == 5)
         return;
-    uint32_t value = *(uint32_t *)(UPD_RNG + 0x20);
+    uint32_t value = static_cast<uint32_t>(game::CGameClock::Tick());
     uint32_t sub = (uint32_t)taskType - 6;
     dword2C = (int)value;
     if (sub > 0x15)

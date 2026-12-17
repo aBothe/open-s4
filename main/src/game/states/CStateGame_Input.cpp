@@ -21,6 +21,7 @@
 #include "game/ai/CAIMain.hpp"
 #include "game/net/CGameHost.hpp"
 #include "game/CGameType.hpp"
+#include "game/CGameClock.hpp"
 #include "game/CHJBMgr.hpp"
 #include "game/net/CNetGame.hpp"
 #include "game/CBuildingLists.hpp"
@@ -724,7 +725,6 @@ static void SendLogic(unsigned type, unsigned wParam, unsigned lParam = 0)
 static void SendGoHome() { S4R_SendCommand(0x13, (unsigned)g_players[::game::PlayerTable::Get().LocalPlayer()].f04, (unsigned)g_players[::game::PlayerTable::Get().LocalPlayer()].f00); }
 
 #define g_gameSpeed              GAME_VAR(int, 0x00652250)
-#define g_pGameClock             GAME_VAR(void *, 0x00A32A04)
 
 /* 0x0D: a character typed */
 static bool OnChar(CStateGame *self, const CEvn_Event *ev)
@@ -981,7 +981,7 @@ static void OnSaveGame(CStateGame *self, const CEvn_Event *ev)
 {
     char *me = (char *)self;
     {
-        long long t = (unsigned)*(int *)((char *)g_pGameClock + 0x20);
+        long long t = static_cast<unsigned>(::game::CGameClock::Tick());
         int       v;
         __asm__ volatile("fildll %[t]\n\t"
                          "fmuls  %[k]\n\t"

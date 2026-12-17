@@ -10,6 +10,7 @@
 #include "game/PlayerTable.hpp"
 #include "game/map/Landscape.hpp"
 #include "s4.h"
+#include "game/CGameClock.hpp"
 #include "game/roles/settlers/CTowerSoldier.hpp"
 #include "game/CObjectList.hpp"
 #include "game/ai/AIConstants.hpp"
@@ -377,8 +378,7 @@ void CTowerSoldier::LogicStep(game::simulation::ObjectBase *settler)
 void CTowerSoldier::Slot17(int unused)
 {
     (void)unused;
-    const uint8_t *object = GAME_VAR(uint8_t *, 0x00A32A04);
-    field30 = *reinterpret_cast<const uint32_t *>(object + 0x20);
+    field30 = static_cast<uint32_t>(game::CGameClock::Tick());
 }
 
 /* 0x45EEA0 (virtual slot 9; thiscall, one argument; ret 4). The same as CSlaveRole::ReleaseStep. */
@@ -542,8 +542,7 @@ static void CaseThird(CTowerSoldier &self, game::simulation::ObjectBase *settler
         return;
     }
     const uint32_t threshold = self.field30 + 0x2D;
-    const uint8_t *clock = reinterpret_cast<const uint8_t *>(GAME_VAR(void *, 0x00A32A04));
-    if (*reinterpret_cast<const uint32_t *>(clock + 0x20) < threshold) {
+    if (static_cast<uint32_t>(game::CGameClock::Tick()) < threshold) {
         DefaultTask(self, settler);
         return;
     }
@@ -567,7 +566,7 @@ void CTowerSoldier::Slot6(game::simulation::ObjectBase *settler)
                 reinterpret_cast<game::simulation::AlertSlots *>(0x007792F8)->Add(PosX(pos), PosY(pos));
             }
             ((void(CC_THISCALL *)(void *, int, int))VFUNC(target, 7))(target, value, static_cast<int>(owner));
-            field30 = *reinterpret_cast<const uint32_t *>(GAME_VAR(uint8_t *, 0x00A32A04) + 0x20);
+            field30 = static_cast<uint32_t>(game::CGameClock::Tick());
         }
     } else if (state != 17) {
         return;
