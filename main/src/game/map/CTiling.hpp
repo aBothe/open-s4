@@ -230,6 +230,17 @@ public:
 
     /* 0x523160 (virtual slot 17; one stack argument, ret 4): does nothing; the argument is unused */
     void DoNothing(int32_t unused);
+
+    /* 0x522F30 (virtual slot 15; one stack argument, ret 4): the dword at 0x9A4100 + 4 * index when index is below 9, else 0 */
+    int32_t ReadGlobalTable9A4100(int32_t index);
+
+    /* 0x51F600 (cdecl, no arguments, ret 0): clears the 0x80 bit of byte 3 of every cell of the 0x9A4134 x 0x9A4134 grid at
+       0x9A413C */
+    static void ClearEdgeFlagsOnGrid();
+
+    /* 0x51F5C0 (cdecl, two arguments (x, y), ret 0): UpdateEdgeFlag at (x, y), then at (x + dx, y + dy) for the six pairs
+       of dwords at 0x5F7F68 (stride 8) */
+    static void UpdateEdgeFlagsAround(int32_t x, int32_t y);
 };
 
 } /* namespace game::map */
@@ -242,6 +253,9 @@ int32_t CC_THISCALL S4R_CTiling_ReturnZero(game::map::CTiling *self, int32_t unu
 int32_t CC_THISCALL S4R_CTiling_ReturnGlobalDifference(game::map::CTiling *self);
 int32_t CC_THISCALL S4R_CTiling_ReturnGlobalAtLeastOne(game::map::CTiling *self);
 void CC_THISCALL S4R_CTiling_DoNothing(game::map::CTiling *self, int32_t unused);
+int32_t CC_THISCALL S4R_CTiling_ReadGlobalTable9A4100(game::map::CTiling *self, int32_t index);
+void CC_CDECL S4R_CTiling_ClearEdgeFlagsOnGrid();
+void CC_CDECL S4R_CTiling_UpdateEdgeFlagsAround(int32_t x, int32_t y);
 void CC_THISCALL S4R_CTiling_ResetTables(game::map::CTiling *self);
 void CC_THISCALL S4R_CTiling_Init(game::map::CTiling *self, int32_t width, void *cells, void *flags, void *table124, void *table128,
                                   void *extra, uint32_t sectorFlag);

@@ -113,6 +113,49 @@ void CC_THISCALL S4R_CTiling_DoNothing(game::map::CTiling *self, int32_t unused)
     S4R_NO_TAIL_JUMP();
 }
 
+/* 0x522F30 (virtual slot 15; one stack argument, ret 4): see the header */
+int32_t game::map::CTiling::ReadGlobalTable9A4100(int32_t index)
+{
+    if (static_cast<uint32_t>(index) >= 9)
+        return 0;
+    return reinterpret_cast<const int32_t *>(static_cast<uintptr_t>(0x009A4100u))[index];
+}
+
+int32_t CC_THISCALL S4R_CTiling_ReadGlobalTable9A4100(game::map::CTiling *self, int32_t index)
+{
+    const int32_t result = self->ReadGlobalTable9A4100(index);
+    S4R_NO_TAIL_JUMP();
+    return result;
+}
+
+/* 0x51F600 (cdecl, no arguments, ret 0): see the header */
+void game::map::CTiling::ClearEdgeFlagsOnGrid()
+{
+    const int32_t count = GAME_VAR(int32_t, 0x009A4134) * GAME_VAR(int32_t, 0x009A4134);
+    uint8_t *const cells = GAME_VAR(uint8_t *, 0x009A413C);
+    for (int32_t i = 0; i < count; ++i)
+        cells[4 * i + 3] &= 0x7F;
+}
+
+void CC_CDECL S4R_CTiling_ClearEdgeFlagsOnGrid()
+{
+    game::map::CTiling::ClearEdgeFlagsOnGrid();
+}
+
+/* 0x51F5C0 (cdecl, two arguments, ret 0): see the header. The six (dx, dy) pairs are at 0x5F7F68, each an int32. */
+void game::map::CTiling::UpdateEdgeFlagsAround(int32_t x, int32_t y)
+{
+    UpdateEdgeFlag(x, y);
+    const int32_t *const pairs = reinterpret_cast<const int32_t *>(static_cast<uintptr_t>(0x005F7F68u));
+    for (int32_t i = 0; i < 6; ++i)
+        UpdateEdgeFlag(x + pairs[2 * i], y + pairs[2 * i + 1]);
+}
+
+void CC_CDECL S4R_CTiling_UpdateEdgeFlagsAround(int32_t x, int32_t y)
+{
+    game::map::CTiling::UpdateEdgeFlagsAround(x, y);
+}
+
 /* 0x522660 (thiscall, no arguments, ret 0; vtable slot 1): see the header. The fog object's slot 3 takes no arguments. */
 void game::map::CTiling::ResetTables()
 {
