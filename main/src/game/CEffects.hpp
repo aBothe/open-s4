@@ -28,6 +28,10 @@ public:
        clamped to 10..500 at entry + 0x30 */
     void SetEntryField30(int32_t index, int32_t value);
 
+    /* 0x4A3CE0 (thiscall, two arguments, ret 8; vtable slot 17): for index 1..0xFFF whose entry has kind 8 and whose byte at
+       entry + 4 is above 1, and for value >= 0, stores value % (that byte) at entry + 5 */
+    void SetEntryByte5Modulo(int32_t index, int32_t value);
+
     /* 0x4A3590 (thiscall, one argument, ret 4): links the entry at this + 0x41B0 + index * 60 into the grid cell of its
        position (x at +0x10, y at +0x14; cell = (y >> 4) * 64 + (x >> 4), the word table at +0x20B0). On first use the
        entry's in-use byte is set and its +0x34 dword takes the global at 0x650074. The entry is put at the head of the
@@ -162,6 +166,7 @@ int32_t CC_THISCALL S4R_CEffects_ReadTable401B0(CEffects *self, int32_t index);
 void CC_THISCALL S4R_CEffects_WriteTable401B0(CEffects *self, int32_t index, int32_t value);
 uint8_t CC_THISCALL S4R_CEffects_GetEntryByte5(CEffects *self, int32_t index);
 void CC_THISCALL S4R_CEffects_SetEntryField30(CEffects *self, int32_t index, int32_t value);
+void CC_THISCALL S4R_CEffects_SetEntryByte5Modulo(CEffects *self, int32_t index, int32_t value);
 void CC_THISCALL S4R_CEffects_LinkEntry(CEffects *self, int32_t index);
 void CC_THISCALL S4R_CEffects_UnlinkEntry(CEffects *self, int32_t index);
 void CC_THISCALL S4R_CEffects_ReleaseMember(CEffects *self);

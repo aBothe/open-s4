@@ -224,6 +224,12 @@ public:
 
     /* 0x522F10 (virtual slot 13; no arguments): the global at 0x9A4138 minus the global at 0x9A40FC */
     int32_t ReturnGlobalDifference();
+
+    /* 0x522F00 (virtual slot 12; no arguments): the global at 0x9A4138, or 1 when that is not positive */
+    int32_t ReturnGlobalAtLeastOne();
+
+    /* 0x523160 (virtual slot 17; one stack argument, ret 4): does nothing; the argument is unused */
+    void DoNothing(int32_t unused);
 };
 
 } /* namespace game::map */
@@ -234,6 +240,8 @@ int32_t CC_THISCALL S4R_CTiling_NegativeOrZeroTable8F3E0C(game::map::CTiling *se
 int32_t CC_THISCALL S4R_CTiling_ReturnGlobal9A40FC(game::map::CTiling *self);
 int32_t CC_THISCALL S4R_CTiling_ReturnZero(game::map::CTiling *self, int32_t unused);
 int32_t CC_THISCALL S4R_CTiling_ReturnGlobalDifference(game::map::CTiling *self);
+int32_t CC_THISCALL S4R_CTiling_ReturnGlobalAtLeastOne(game::map::CTiling *self);
+void CC_THISCALL S4R_CTiling_DoNothing(game::map::CTiling *self, int32_t unused);
 void CC_THISCALL S4R_CTiling_ResetTables(game::map::CTiling *self);
 void CC_THISCALL S4R_CTiling_Init(game::map::CTiling *self, int32_t width, void *cells, void *flags, void *table124, void *table128,
                                   void *extra, uint32_t sectorFlag);

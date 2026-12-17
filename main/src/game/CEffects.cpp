@@ -112,6 +112,26 @@ void CC_THISCALL S4R_CEffects_SetEntryField30(CEffects *self, int32_t index, int
     S4R_NO_TAIL_JUMP();
 }
 
+/* 0x4A3CE0 (thiscall, two arguments, ret 8): see the header */
+void CEffects::SetEntryByte5Modulo(int32_t index, int32_t value)
+{
+    const uint32_t i = static_cast<uint32_t>(index);
+    if (i == 0 || i >= 0x1000)
+        return;
+    uint8_t *const entry = reinterpret_cast<uint8_t *>(this) + 0x41B0 + static_cast<uintptr_t>(i) * 60;
+    if (entry[0] != 8 || entry[4] <= 1)
+        return;
+    if (value < 0)
+        return;
+    entry[5] = static_cast<uint8_t>(value % static_cast<int32_t>(entry[4]));
+}
+
+void CC_THISCALL S4R_CEffects_SetEntryByte5Modulo(CEffects *self, int32_t index, int32_t value)
+{
+    self->SetEntryByte5Modulo(index, value);
+    S4R_NO_TAIL_JUMP();
+}
+
 void CC_THISCALL S4R_CEffects_LinkEntry(CEffects *self, int32_t index)
 {
     self->LinkEntry(index);

@@ -87,6 +87,32 @@ int32_t CC_THISCALL S4R_CTiling_ReturnGlobalDifference(game::map::CTiling *self)
     return result;
 }
 
+/* 0x522F00 (virtual slot 12; no arguments): see the header */
+int32_t game::map::CTiling::ReturnGlobalAtLeastOne()
+{
+    const int32_t value = GAME_VAR(int32_t, 0x009A4138);
+    return value > 0 ? value : 1;
+}
+
+int32_t CC_THISCALL S4R_CTiling_ReturnGlobalAtLeastOne(game::map::CTiling *self)
+{
+    const int32_t result = self->ReturnGlobalAtLeastOne();
+    S4R_NO_TAIL_JUMP();
+    return result;
+}
+
+/* 0x523160 (virtual slot 17; one stack argument, ret 4): see the header */
+void game::map::CTiling::DoNothing(int32_t unused)
+{
+    (void)unused;
+}
+
+void CC_THISCALL S4R_CTiling_DoNothing(game::map::CTiling *self, int32_t unused)
+{
+    self->DoNothing(unused);
+    S4R_NO_TAIL_JUMP();
+}
+
 /* 0x522660 (thiscall, no arguments, ret 0; vtable slot 1): see the header. The fog object's slot 3 takes no arguments. */
 void game::map::CTiling::ResetTables()
 {
