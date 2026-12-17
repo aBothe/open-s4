@@ -50,6 +50,10 @@ public:
        a kind byte of 0 or 0xB; else the free-list head (+0x4226) is unlinked, filled by 0x4A2DF0 and linked again; returns the head */
     int32_t FillFromFreeHead(uint32_t arg1, uint32_t index, uint32_t arg3);
 
+    /* 0x4A3DE0 (thiscall, three stack arguments, ret 0xC): for index 1..0xFFF whose entry has kind 0xB, stores a2 at the entry's
+       +0x20 and a3 at +0x24; otherwise nothing happens */
+    void SetEntryPair20(uint32_t index, int32_t a2, int32_t a3);
+
     /* vtable slot 3 (0x4A33A0; thiscall, no arguments, ret 0): if this is not null, calls slot 0 of the object at this + 8 with 1
        (its scalar deleting destructor, the member's vtable pointer is the dword at +8). */
     void ReleaseMember();
@@ -179,6 +183,7 @@ void CC_THISCALL S4R_CEffects_LinkEntry(CEffects *self, int32_t index);
 void CC_THISCALL S4R_CEffects_UnlinkEntry(CEffects *self, int32_t index);
 int32_t CC_THISCALL S4R_CEffects_RefillEntry(CEffects *self, int32_t index, int32_t a2, int32_t a3, int32_t a4);
 int32_t CC_THISCALL S4R_CEffects_FillFromFreeHead(CEffects *self, uint32_t arg1, uint32_t index, uint32_t arg3);
+void CC_THISCALL S4R_CEffects_SetEntryPair20(CEffects *self, uint32_t index, int32_t a2, int32_t a3);
 void CC_THISCALL S4R_CEffects_ReleaseMember(CEffects *self);
 void CC_THISCALL S4R_CEffects_FreeEntry(CEffects *self, int32_t index);
 void CC_THISCALL S4R_CEffects_ReleaseEntry(CEffects *self, int32_t index);

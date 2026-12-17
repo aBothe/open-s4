@@ -2950,6 +2950,7 @@ static const hooks::Hook kHooks[] = {
     {0x004A3CE0, {0x8B, 0x44, 0x24, 0x04, 0x56}, (void *)S4R_CEffects_SetEntryByte5Modulo, "CEffects::SetEntryByte5Modulo (0x4A3CE0; vtable slot 17; thiscall; two stack arguments; ret 8; entry +5 = value % entry +4)"},
     {0x004A3C10, {0x8B, 0x44, 0x24, 0x04, 0x85}, (void *)S4R_CEffects_SetEntryField30, "CEffects::SetEntryField30 (0x4A3C10; vtable slot 14; thiscall; two stack arguments; ret 8; clamped to 10..500 at +0x30)"},
     {0x004A3590, {0x56, 0x8B, 0x74, 0x24, 0x08}, (void *)S4R_CEffects_LinkEntry, "CEffects::LinkEntry (0x4A3590; entry table at +0x41B0; grid at +0x20B0)"},
+    {0x004A3DE0, {0x8B, 0x44, 0x24, 0x04, 0x85}, (void *)S4R_CEffects_SetEntryPair20, "CEffects::SetEntryPair20 (0x4A3DE0; thiscall; three stack arguments; ret 0xC; kind 0xB entries get +0x20 and +0x24)"},
     {0x004A3D60, {0x53, 0x8B, 0x5C, 0x24, 0x0C}, (void *)S4R_CEffects_FillFromFreeHead, "CEffects::FillFromFreeHead (0x4A3D60; thiscall; three stack arguments; ret 0xC; eax result)"},
     {0x004A3C60, {0x56, 0x8B, 0x74, 0x24, 0x08}, (void *)S4R_CEffects_RefillEntry, "CEffects::RefillEntry (0x4A3C60; thiscall; four stack arguments; ret 0x10; eax result)"},
     {0x004A3600, {0x8B, 0x44, 0x24, 0x04, 0x56}, (void *)S4R_CEffects_UnlinkEntry, "CEffects::UnlinkEntry (0x4A3600; entry table at +0x41B0; grid at +0x20B0)"},

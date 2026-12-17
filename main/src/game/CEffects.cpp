@@ -282,6 +282,25 @@ int32_t CEffects::FillFromFreeHead(uint32_t arg1, uint32_t index, uint32_t arg3)
     return static_cast<int32_t>(head);
 }
 
+/* 0x4A3DE0 (thiscall, three stack arguments, ret 0xC): for an index in 1..0xFFF whose entry has kind 0xB, stores a2 at +0x20 and
+   a3 at +0x24 of the entry. Otherwise nothing happens. */
+void CEffects::SetEntryPair20(uint32_t index, int32_t a2, int32_t a3)
+{
+    if (index == 0 || index >= 0x1000)
+        return;
+    uint8_t *const entry = reinterpret_cast<uint8_t *>(this) + 0x41B0 + static_cast<uintptr_t>(index) * 60;
+    if (entry[0] != 0xB)
+        return;
+    *reinterpret_cast<int32_t *>(entry + 0x20) = a2;
+    *reinterpret_cast<int32_t *>(entry + 0x24) = a3;
+}
+
+void CC_THISCALL S4R_CEffects_SetEntryPair20(CEffects *self, uint32_t index, int32_t a2, int32_t a3)
+{
+    self->SetEntryPair20(index, a2, a3);
+    S4R_NO_TAIL_JUMP();
+}
+
 int32_t CC_THISCALL S4R_CEffects_FillFromFreeHead(CEffects *self, uint32_t arg1, uint32_t index, uint32_t arg3)
 {
     const int32_t result = self->FillFromFreeHead(arg1, index, arg3);
