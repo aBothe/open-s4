@@ -55,6 +55,15 @@ public:
     /* 0x51F1D0 (cdecl, two stack arguments: the record index, then the value; plain ret; name a guess): removes value from the
        link list of the record at index (its words_ pointer in the record table at 0x9040F8), with RemoveEntry. */
     static void RemoveFromRecord(uint32_t index, uint32_t value);
+
+    /* 0x51EB50 (cdecl, one stack argument: the number of words; eax result; the name is a guess): the first index of a free run
+       of words in the word pool, or 0. It moves the first-free mark (0x869D38) and the top mark (0x86BDFC) as it scans. */
+    static int32_t FindFreeRun(int32_t words);
+
+    /* 0x51EB10 (cdecl, one stack argument: the number of words; eax result; the name is a guess): allocates count entries of a
+       list (count rounded up to even, plus two words) with FindFreeRun, raises the top mark to the end of the block, and returns
+       its first index, or 0. */
+    static int32_t AllocateWords(int32_t count);
 };
 
 } // namespace game::map
@@ -67,5 +76,7 @@ CC_CDECL bool S4R_TileLinks_RemoveEntry(void *list, uint32_t value);
 CC_CDECL void S4R_TileLinks_AppendEntry(void *list, uint32_t value);
 CC_CDECL void S4R_TileLinks_AddWord(uint32_t index, uint32_t value);
 CC_CDECL void S4R_TileLinks_RemoveFromRecord(uint32_t index, uint32_t value);
+CC_CDECL int32_t S4R_TileLinks_FindFreeRun(int32_t words);
+CC_CDECL int32_t S4R_TileLinks_AllocateWords(int32_t count);
 
 #endif

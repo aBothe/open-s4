@@ -1440,6 +1440,8 @@ static const hooks::Hook kHooks[] = {
     {0x0051ECA0, {0x8B, 0x44, 0x24, 0x04, 0x33}, (void *)S4R_TileLinks_RemoveEntry, "game::map::TileLinks::RemoveEntry (0x51ECA0; cdecl; two stack arguments; bool)"},
     {0x0051EC60, {0x8B, 0x44, 0x24, 0x04, 0x33}, (void *)S4R_TileLinks_AppendEntry, "game::map::TileLinks::AppendEntry (0x51EC60; cdecl; two stack arguments; plain ret)"},
     {0x0051F1D0, {0x8B, 0x44, 0x24, 0x08, 0x50}, (void *)S4R_TileLinks_RemoveFromRecord, "game::map::TileLinks::RemoveFromRecord (0x51F1D0; cdecl; two stack arguments; plain ret)"},
+    {0x0051EB10, {0x8B, 0x44, 0x24, 0x04, 0x56}, (void *)S4R_TileLinks_AllocateWords, "game::map::TileLinks::AllocateWords (0x51EB10; cdecl; one stack argument: word count; eax result)"},
+    {0x0051EB50, {0xA1, 0x38, 0x9D, 0x86, 0x00}, (void *)S4R_TileLinks_FindFreeRun, "game::map::TileLinks::FindFreeRun (0x51EB50; cdecl; one stack argument: word count; eax result)"},
     {0x0051F520, {0xA1, 0x34, 0x41, 0x9A, 0x00}, (void *)S4R_CTiling_UpdateEdgeFlag, "CTiling::UpdateEdgeFlag (0x51F520; the flag 0x80 of the cell at x, y)"},
     {0x0051F620, {0x83, 0xEC, 0x18, 0x8B, 0x15}, (void *)S4R_CTiling_UpdateEdgeFlagsForBlocks, "CTiling::UpdateEdgeFlagsForBlocks (0x51F620; UpdateEdgeFlag over the cells of the non-zero blocks at 0x832828)"},
     {0x005225B0, {0x8B, 0x01, 0x53, 0x55, 0x56}, (void *)S4R_CTiling_Init, "CTiling::Init (vtable slot 0; 0x5225B0; thiscall; seven stack arguments; ret 0x1C)"},

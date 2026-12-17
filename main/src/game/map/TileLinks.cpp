@@ -19,6 +19,29 @@ void TouchLinks()
     reinterpret_cast<void(CC_CDECL *)()>(0x0051EDD0u)();
 }
 
+/* the first-free mark of the word pool (0x869D38, signed) and the top mark (0x86BDFC, signed) */
+int32_t &FirstFreeMark()
+{
+    return *reinterpret_cast<int32_t *>(0x00869D38u);
+}
+
+int32_t &TopMark()
+{
+    return *reinterpret_cast<int32_t *>(0x0086BDFCu);
+}
+
+/* the pool index of a record: its offset from the word pool (TileRecord::WordPool) in words */
+int32_t PoolIndexOf(const uint8_t *list)
+{
+    return static_cast<int32_t>(reinterpret_cast<uint32_t>(list) - reinterpret_cast<uint32_t>(TileRecord::WordPool())) >> 1;
+}
+
+/* the high byte of the pool word at index (the word is at WordPool + 2 * index, little endian) */
+uint8_t WordHigh(int32_t index)
+{
+    return reinterpret_cast<const uint8_t *>(TileRecord::WordPool())[2 * index + 1];
+}
+
 } // namespace
 
 /* 0x51F0B0 (cdecl, one stack argument; plain ret) */
@@ -71,10 +94,9 @@ void TileLinks::Release(uint8_t *list)
         words[i] = 0xFF00FF00u;
     }
     /* the pool index of the record: its offset from 0x873E04 is a whole number of words; the mark at 0x869D38 is signed */
-    const int32_t index = static_cast<int32_t>(reinterpret_cast<uint32_t>(list) - 0x00873E04u) >> 1;
-    int32_t &poolMark = *reinterpret_cast<int32_t *>(0x00869D38u);
-    if (index < poolMark) {
-        poolMark = index;
+    const int32_t index = PoolIndexOf(list);
+    if (index < FirstFreeMark()) {
+        FirstFreeMark() = index;
     }
     TouchLinks();
 }
@@ -107,11 +129,10 @@ bool TileLinks::RemoveEntry(uint8_t *list, uint32_t value)
         list[0] = static_cast<uint8_t>(count - 1);
         if (count & 1u) {
             /* an odd old count frees the pool index past the released words; the first-free mark at 0x869D38 is signed */
-            const int32_t base = static_cast<int32_t>(reinterpret_cast<uint32_t>(list) - 0x00873E04u) >> 1;
+            const int32_t base = PoolIndexOf(list);
             const int32_t freed = base + static_cast<int32_t>(((count - 1) & 1u) + count + 1);
-            int32_t &firstFree = *reinterpret_cast<int32_t *>(0x00869D38u);
-            if (freed < firstFree) {
-                firstFree = freed;
+            if (freed < FirstFreeMark()) {
+                FirstFreeMark() = freed;
             }
         }
         TouchLinks();
@@ -127,12 +148,62 @@ void TileLinks::AppendEntry(uint8_t *list, uint32_t value)
     const uint32_t count = list[0];
     list[0] = static_cast<uint8_t>(count + 1);
     *reinterpret_cast<uint16_t *>(list + 4 + 2 * count) = static_cast<uint16_t>(value);
-    const int32_t base = static_cast<int32_t>(reinterpret_cast<uint32_t>(list) - 0x00873E04u) >> 1;
+    const int32_t base = PoolIndexOf(list);
     const int32_t used = base + static_cast<int32_t>(((count - 1) & 1u) + count + 3);
-    int32_t &topMark = *reinterpret_cast<int32_t *>(0x0086BDFCu);
-    if (used >= topMark) {
-        topMark = used;
+    if (used >= TopMark()) {
+        TopMark() = used;
     }
+}
+
+/* 0x51EB50 (cdecl, one stack argument: the number of words; eax result; the name is a guess). Moves the first-free mark up to
+   the first pool word, in steps of two, whose high byte is not below 0xFE. Then it moves the top mark down past the words
+   whose high byte (two below it) is 0xFF. When the first-free index is below the top mark and the words from there on, up to
+   the requested count, all have high byte 0xFF, that index is the result. Else the top mark is the result when the words
+   above it still fit below 0x3FFFE, and 0 is the result when they do not. */
+int32_t TileLinks::FindFreeRun(int32_t words)
+{
+    int32_t start = FirstFreeMark();
+    while (WordHigh(start) < 0xFE) {
+        start += 2;
+    }
+    FirstFreeMark() = start;
+
+    int32_t top = TopMark();
+    while (WordHigh(top - 2) == 0xFF) {
+        top -= 2;
+    }
+    TopMark() = top;
+
+    if (start < top) {
+        const int32_t end = start + words;
+        int32_t index = start;
+        while (index < end && WordHigh(index) == 0xFF) {
+            index += 2;
+        }
+        if (index >= end) {
+            return start;
+        }
+    }
+    /* signed, as the original's setl: the room above the top mark against the request */
+    const int32_t room = 0x0003FFFE - top;
+    return (room >= words) ? top : 0;
+}
+
+/* 0x51EB10 (cdecl, one stack argument: the number of words; eax result; the name is a guess). Allocates the words of a count
+   entry list: the count rounded up to even, plus two. The block is found by FindFreeRun (0x51EB50); the top mark rises to its
+   end when that is larger. Returns the first index of the block, or 0 when there is no room. */
+int32_t TileLinks::AllocateWords(int32_t count)
+{
+    const int32_t words = count + (count & 1) + 2;
+    const int32_t start = FindFreeRun(words);
+    if (start == 0) {
+        return 0;
+    }
+    const int32_t end = start + words;
+    if (end > TopMark()) {
+        TopMark() = end;
+    }
+    return start;
 }
 
 /* 0x51F1D0 (cdecl, two stack arguments; plain ret) */
@@ -231,4 +302,20 @@ CC_CDECL uint8_t *S4R_TileLinks_Create(const void *source)
 CC_CDECL bool S4R_TileLinks_ReplaceEntry(void *list, uint32_t value, uint16_t replacement)
 {
     return game::map::TileLinks::ReplaceEntry(static_cast<uint8_t *>(list), value, replacement);
+}
+
+CC_CDECL int32_t S4R_TileLinks_FindFreeRun(int32_t words)
+{
+    const int32_t start = game::map::TileLinks::FindFreeRun(words);
+    /* not a tail call: a jump at the end would hide this slot's ret from tools/checkrets.py */
+    S4R_NO_TAIL_JUMP();
+    return start;
+}
+
+CC_CDECL int32_t S4R_TileLinks_AllocateWords(int32_t count)
+{
+    const int32_t start = game::map::TileLinks::AllocateWords(count);
+    /* not a tail call: a jump at the end would hide this slot's ret from tools/checkrets.py */
+    S4R_NO_TAIL_JUMP();
+    return start;
 }
