@@ -19,6 +19,7 @@ public:
     bool CreateGui(void *guiSet);                  /* 0x4c22d0 */
     static CGameState *CC_CDECL Create(int param); /* 0x4c0eb0 */
     static void CC_CDECL SetTexts(int campaign, int mission); /* 0x4c2420 */
+    static bool CC_CDECL CopyGfx35To1();           /* 0x4d0670: copies GFX\35.* over GFX\1.* (ten extensions); false if a copy fails */
 
     int     m_campaign;     /* +4: 0 = no campaign (map chosen elsewhere), 1 Romans, 2 Vikings, 3 Mayas, 4 Dark Tribe */
     int     m_mission;      /* +8: 0-based */

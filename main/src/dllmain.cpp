@@ -672,13 +672,15 @@ static const hooks::Hook kHooks[] = {
     {0x004C1310, {0x6A, 0xFF, 0x68, 0x87, 0x71}, (void *)S4R_CStateBriefing_ctor, "CStateBriefing ctor", true},
     {0x004C15D0, {0x56, 0x8B, 0xF1, 0xE8, 0x18}, (void *)S4R_CStateBriefing_DeletingDtor, "CStateBriefing deleting dtor"},
     {0x004C15F0, {0x6A, 0xFF, 0x68, 0xA8, 0x71}, (void *)S4R_CStateBriefing_dtor, "CStateBriefing dtor", true},
-    /* CStateBriefing::HandleEvent (0x4C1640) is not hooked: its rebuilt OK case skips the original map check (0x4D0670)
-       and the setup at 0x583F40 before the map starts, so a mayans1 save is 43 KB short and does not load. */
+    /* CStateBriefing::HandleEvent (0x4C1640) is not hooked: with its OK case rebuilt, a mayans1 save is 43 KB short and
+       does not load. CStateBriefing::CopyGfx35To1 (0x4D0670, the map check's file copy) is hooked and does not change
+       that; the cause in HandleEvent is still open. */
     {0x004C1EE0, {0xA0, 0x2A, 0x44, 0x7B, 0x00}, (void *)S4R_CStateBriefing_Run, "CStateBriefing::Run"},
     {0x004C1F70, {0x8A, 0x44, 0x24, 0x04, 0x83}, (void *)S4R_CStateBriefing_ShowPreview, "CStateBriefing::ShowPreview", true},
     {0x004C2030, {0x6A, 0xFF, 0x68, 0x64, 0x72}, (void *)S4R_CStateBriefing_Open, "CStateBriefing::Open"},
     {0x004C22D0, {0x64, 0xA1, 0x00, 0x00, 0x00}, (void *)S4R_CStateBriefing_CreateGui, "CStateBriefing::CreateGui", true},
     {0x004C2420, {0x8B, 0x44, 0x24, 0x04, 0x53}, (void *)game::states::campaigns::CStateBriefing::SetTexts, "CStateBriefing::SetTexts", true},
+    {0x004D0670, {0x6A, 0xFF, 0x68, 0x54, 0x80}, (void *)game::states::campaigns::CStateBriefing::CopyGfx35To1, "CStateBriefing::CopyGfx35To1"},
     {0x00534570, {0x64, 0xA1, 0x00, 0x00, 0x00}, (void *)S4R_BriefingDialogProc, "BriefingDialogProc", true},
     {0x00534460, {0xA1, 0x0C, 0x2A, 0xA3, 0x00}, (void *)S4R_InitBriefingDialog, "InitBriefingDialog", true},
     {0x004C3ED0, {0x6A, 0xFF, 0x68, 0x0B, 0x75}, (void *)game::states::menus::CStateEndStatistic::Create, "CStateEndStatistic factory", true},

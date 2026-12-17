@@ -43,6 +43,30 @@ static const int *const kBriefingTextIds[4][4] = {
 
 CGameState *CC_CDECL CStateBriefing::Create(int param) { return new CStateBriefing(param); }
 
+/* 0x4D0670, called by the map starts of the briefings (StartMapFile and the other briefing states through
+   FUN_004d0670): copies GFX\35.<ext> over GFX\1.<ext> for the ten extensions. A failed SetFileAttributes is
+   logged and the copy goes on; a failed CopyFile is logged and the function returns false. */
+bool CC_CDECL CStateBriefing::CopyGfx35To1()
+{
+    resources::CGfxManager::Current()->DisableGfxFile(1);
+
+    static const char *const kExtensions[10] = {".gfx", ".gil", ".p24", ".p25", ".p26", ".p44", ".p45", ".p46", ".pi2", ".pi4"};
+    char dir[0x104];
+    GetCurrentDirectoryA(sizeof dir, dir);
+    for (int i = 0; i < 10; i++) {
+        char src[0x200], dst[0x200];
+        crt_snprintf(src, sizeof src, "%s\\GFX\\35%s", dir, kExtensions[i]);
+        crt_snprintf(dst, sizeof dst, "%s\\GFX\\1%s", dir, kExtensions[i]);
+        if (!SetFileAttributesA(dst, FILE_ATTRIBUTE_NORMAL))
+            S4R_Log("::SetFileAttributes() at file %s failed!", dst);
+        if (!CopyFileA(src, dst, FALSE)) {
+            S4R_Log("::CopyFile() %s -> %s failed!", src, dst);
+            return false;
+        }
+    }
+    return true;
+}
+
 /* test switch (not part of the original): S4REBUILD_MAP=campaign,mission (1-based, e.g. 1,1 for Romans 1) starts
    that campaign mission from the main menu. The first briefing built after the start sends its OK once, so the
    single player menus and the clicks are skipped; the mission then starts as with the button. Unset: no effect. */
