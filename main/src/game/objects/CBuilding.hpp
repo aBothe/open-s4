@@ -74,10 +74,16 @@ public:
     void Refresh();
 
     /* 0x41F8E0 (thiscall, no arguments; ret 0; virtual slot 5): the name is a guess. When the byte 0x794C02 or 0x794BCC is set,
-       0x470E50 runs on this (not rebuilt). The globals 0x732CF0 and 0x732CF4 are cleared, the role's slot 5 gets this and the
+       0x470E50 runs on this (see RecordOnScreenValue). The globals 0x732CF0 and 0x732CF4 are cleared, the role's slot 5 gets this and the
        pointer 0x732C98, the byte +0x0A goes to 0x732F60, (field14 & 0x80100) == 0x100 to 0x732F62 as a byte, and 0x1C (field14 bit
        0x200) or 0 to 0x732CAE. The function returns 0x732C98 (eax, the pointer the role got). */
     void *FillGlobals();
+
+    /* 0x470E50 (thiscall, no arguments; ret 0): the name is a guess. When the owner nibble (+0x20 >> 4) is the player 0x794BD0 and
+       the colour test (0x794BFC mode, 0x794BE4 saved) passes, and the IGfxEngine projection (0x5C1230) of +0x18 lies inside the
+       0x794BD4..0x794BE0 range, the 16-bit value at +0x08 is appended to the u16 vector 0x794BF0..0x794BF8 (0x794BE4 is saved
+       when 0x794BCC is 0). The vector grows by size + max(size,1) words through the game heap. */
+    void RecordOnScreenValue();
 
     /* 0x420390 (thiscall, two arguments: the value, the object; ret 8; virtual slot 30): forwards both to the list walk 0x47A270
        with the object list at +0x5C as its this (the walk's name is a guess; it calls the object's slot 0 and then slot 20) */
@@ -185,5 +191,6 @@ void CC_THISCALL S4R_CBuilding_AppendIdNode(game::simulation::CBuilding *self, i
 void CC_THISCALL S4R_CBuilding_Destruct(game::simulation::CBuilding *self);
 void CC_THISCALL S4R_CBuilding_ReleaseSettler(game::simulation::CBuilding *self, unsigned index);
 game::simulation::CBuilding *CC_THISCALL S4R_CBuilding_ScalarDeleting(game::simulation::CBuilding *self, unsigned flags);
+void CC_THISCALL S4R_CBuilding_RecordOnScreenValue(game::simulation::CBuilding *self);
 
 #endif

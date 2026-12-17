@@ -306,6 +306,12 @@ void CC_THISCALL S4R_CBuilding_Refresh(game::simulation::CBuilding *self)
     S4R_NO_TAIL_JUMP();
 }
 
+void CC_THISCALL S4R_CBuilding_RecordOnScreenValue(game::simulation::CBuilding *self)
+{
+    self->RecordOnScreenValue();
+    S4R_NO_TAIL_JUMP();
+}
+
 /* 0x41F8E0 (thiscall, no arguments; ret 0; virtual slot 5): see CBuilding::FillGlobals. */
 void *CC_THISCALL S4R_CBuilding_FillGlobals(game::simulation::CBuilding *self)
 {
@@ -354,6 +360,83 @@ void game::simulation::CBuilding::Refresh()
     if (object == nullptr || object[6] == 0 || (field14 & 0x2000000) == 0)
         return;
     reinterpret_cast<void(CC_THISCALL *)(void *, void *)>(0x0042A690)(role, this);
+}
+
+/* 0x470E50 (thiscall, no arguments; ret 0): see the header. The name is a guess. */
+void game::simulation::CBuilding::RecordOnScreenValue()
+{
+    const uint8_t *const bytes = reinterpret_cast<const uint8_t *>(this);
+    if ((static_cast<uint32_t>(bytes[0x20]) >> 4) != *reinterpret_cast<const uint32_t *>(0x00794BD0))
+        return;
+
+    const int32_t mode = *reinterpret_cast<const int32_t *>(0x00794BFC);
+    uint32_t mask = 0x00FF0000u;
+    if (mode == 1)
+        mask = 0x00FFFF00u;
+    else if (mode == 2)
+        mask = 0x00FFFFFFu;
+
+    const uint32_t colour = ((uint32_t(CC_CDECL *)(void *))0x004A9790)((void *)this);
+    const uint32_t saved = *reinterpret_cast<const uint32_t *>(0x00794BE4);
+    const uint32_t flags14 = *reinterpret_cast<const uint32_t *>(bytes + 0x14);
+    if ((flags14 & 0x2000u) == 0 && bytes[0x0A] != 8)
+        return;
+
+    if (mode == 0)
+    {
+        const uint32_t colourHi = colour & 0x00FF0000u;
+        const uint32_t savedHi = saved & 0x00FF0000u;
+        if (colourHi < savedHi)
+            return;
+        if (colourHi == savedHi && ((colour ^ saved) & 0x0000FF00u) != 0)
+            return;
+    }
+    else if ((colour & mask) != (saved & mask))
+        return;
+
+    const uint32_t word18 = *reinterpret_cast<const uint32_t *>(bytes + 0x18);
+    int32_t x = -1;
+    int32_t y = -1;
+    const int32_t visible = ((int32_t(CC_STDCALL *)(uint32_t, int32_t, int32_t *, int32_t *))IAT_PTR(0x005C1230))(
+        word18 & 0xFFFFu, static_cast<int32_t>(word18) >> 16, &x, &y);
+    if (visible == 0)
+        return;
+
+    if (x < *reinterpret_cast<const int32_t *>(0x00794BD4) || x > *reinterpret_cast<const int32_t *>(0x00794BDC))
+        return;
+    if (y < *reinterpret_cast<const int32_t *>(0x00794BD8) || y > *reinterpret_cast<const int32_t *>(0x00794BE0))
+        return;
+
+    if (*reinterpret_cast<const uint8_t *>(0x00794BCC) == 0)
+        *reinterpret_cast<uint32_t *>(0x00794BE4) = colour;
+
+    /* u16 vector at 0x794BF0 (begin), 0x794BF4 (end), 0x794BF8 (capacity end); insertion is always at the end */
+    const uint16_t value = *reinterpret_cast<const uint16_t *>(bytes + 0x08);
+    uint8_t *&begin = *reinterpret_cast<uint8_t **>(0x00794BF0);
+    uint8_t *&end = *reinterpret_cast<uint8_t **>(0x00794BF4);
+    uint8_t *&capacityEnd = *reinterpret_cast<uint8_t **>(0x00794BF8);
+
+    if (capacityEnd - end >= 2)
+    {
+        *reinterpret_cast<uint16_t *>(end) = value;
+        end += 2;
+        return;
+    }
+
+    const uint32_t oldCount = (begin != nullptr) ? static_cast<uint32_t>(end - begin) / 2u : 0u;
+    const uint32_t growBy = oldCount > 1u ? oldCount : 1u;
+    const uint32_t newCount = oldCount + growBy;
+    uint8_t *const fresh = ((uint8_t *(CC_CDECL *)(uint32_t))0x005B0242)(newCount * 2u);
+
+    uint8_t *dst = fresh;
+    for (const uint8_t *src = begin; src != end; src += 2, dst += 2)
+        *reinterpret_cast<uint16_t *>(dst) = *reinterpret_cast<const uint16_t *>(src);
+    *reinterpret_cast<uint16_t *>(dst) = value;
+
+    ((void (CC_CDECL *)(void *))0x005AFEF6)(begin);
+    begin = fresh;
+    end = fresh + oldCount * 2u + 2u;
+    capacityEnd = fresh + newCount * 2u;
 }
 
 /* 0x41F8E0 (thiscall, no arguments; ret 0; virtual slot 5): see the header. The name is a guess. */
