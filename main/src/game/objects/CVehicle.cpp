@@ -286,6 +286,56 @@ void game::simulation::CVehicle::SetField70(uint32_t value)
     *reinterpret_cast<uint32_t *>(self + 0x70) = *reinterpret_cast<uint32_t *>(typeData + 0x4C) + value;
 }
 
+/* 0x469A90 (see CVehicle.hpp): kind 7 reads the byte +0x75, kind 0x14 the byte +0x77 */
+bool game::simulation::CVehicle::IsCounterPending(uint32_t kind)
+{
+    const uint8_t *self = reinterpret_cast<const uint8_t *>(this);
+    if (kind == 7) {
+        return self[0x75] != 0;
+    }
+    if (kind == 0x14) {
+        return self[0x77] != 0;
+    }
+    return false;
+}
+
+/* 0x469AC0 (see CVehicle.hpp): the counter of the kind goes down and the word +0x78 goes up */
+void game::simulation::CVehicle::DecrementCounter(uint32_t kind)
+{
+    uint8_t *self = reinterpret_cast<uint8_t *>(this);
+    if (kind == 7) {
+        self[0x75] = static_cast<uint8_t>(self[0x75] - 1);
+        ++*reinterpret_cast<uint16_t *>(self + 0x78);
+    } else if (kind == 0x14) {
+        self[0x77] = static_cast<uint8_t>(self[0x77] - 1);
+        ++*reinterpret_cast<uint16_t *>(self + 0x78);
+    }
+}
+
+/* 0x4699F0 (see CVehicle.hpp): clears the flags and the counters, then reads the counters from the type table at 0x7320C8 */
+void game::simulation::CVehicle::ResetCounters()
+{
+    uint8_t *self = reinterpret_cast<uint8_t *>(this);
+    *reinterpret_cast<uint32_t *>(self + 0x14) = (*reinterpret_cast<uint32_t *>(self + 0x14) & 0xFDFFFFFFu) | 0x01000100u;
+    *reinterpret_cast<uint16_t *>(self + 0x78) = 0;
+    *reinterpret_cast<uint16_t *>(self + 0x80) = 0;
+
+    const uint32_t k = self[0x20] & 0xFu;
+    const uint32_t index = *reinterpret_cast<uint16_t *>(self + 0xC) + 6u * k;
+    const uint8_t *entry = reinterpret_cast<const uint8_t *>(static_cast<uintptr_t>(0x007320C8u)) + 92u * index;
+    const uint8_t first = entry[0];
+    const uint8_t fourth = entry[4];
+    self[0x74] = first;
+    self[0x75] = first;
+    self[0x76] = fourth;
+    self[0x77] = fourth;
+
+    const uint32_t sum = (static_cast<uint32_t>(fourth) + static_cast<uint32_t>(first)) & 0xFFFFu;
+    *reinterpret_cast<uint16_t *>(self + 0x7A) = static_cast<uint16_t>(sum);
+    *reinterpret_cast<uint16_t *>(self + 0x7C) = static_cast<uint16_t>(static_cast<int32_t>(0xFFFEu) / static_cast<int32_t>(sum));
+    *reinterpret_cast<uint16_t *>(self + 0x7E) = 1;
+}
+
 /* 0x469DB0 (see CVehicle.hpp): an empty body; both arguments are ignored */
 void game::simulation::CVehicle::NoOpSlot34(uint32_t unusedA, uint32_t unusedB)
 {
@@ -811,6 +861,25 @@ void CC_THISCALL S4R_CVehicle_NoOpSlot32(game::simulation::CVehicle *self, uint3
 void CC_THISCALL S4R_CVehicle_SetField70(game::simulation::CVehicle *self, uint32_t value)
 {
     self->SetField70(value);
+    S4R_NO_TAIL_JUMP();
+}
+
+bool CC_THISCALL S4R_CVehicle_IsCounterPending(game::simulation::CVehicle *self, uint32_t kind)
+{
+    const bool result = self->IsCounterPending(kind);
+    S4R_NO_TAIL_JUMP();
+    return result;
+}
+
+void CC_THISCALL S4R_CVehicle_DecrementCounter(game::simulation::CVehicle *self, uint32_t kind)
+{
+    self->DecrementCounter(kind);
+    S4R_NO_TAIL_JUMP();
+}
+
+void CC_THISCALL S4R_CVehicle_ResetCounters(game::simulation::CVehicle *self)
+{
+    self->ResetCounters();
     S4R_NO_TAIL_JUMP();
 }
 

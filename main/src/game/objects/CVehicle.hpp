@@ -170,6 +170,17 @@ public:
     /* 0x469E80 (thiscall, one stack argument; ret 4): this+0x70 becomes the dword at the type data's +0x4C plus the argument.
        The +0x70 field is not declared on CVehicle; the body writes it raw, as the original does. */
     void SetField70(uint32_t value);
+    /* 0x469A90 (thiscall, one stack argument: the kind; ret 4): true when the counter of the kind is set. Kind 7 reads the byte +0x75,
+       kind 0x14 the byte +0x77; other kinds give false. The name is a guess. */
+    bool IsCounterPending(uint32_t kind);
+    /* 0x469AC0 (thiscall, one stack argument: the kind; ret 4): for kind 7 the byte +0x75 and for kind 0x14 the byte +0x77 go down by
+       one, and the word +0x78 goes up by one. Other kinds change nothing. The name is a guess. */
+    void DecrementCounter(uint32_t kind);
+    /* 0x4699F0 (thiscall, no arguments; ret 0): clears bit 0x02000000 of the dword +0x14 and sets 0x01000100. Clears the words +0x78 and
+       +0x80. Then it takes the counters from the table at 0x7320C8 (92-byte entries, index = the word +0xC plus six times the low nibble
+       of the byte +0x20): the bytes +0x74 and +0x75 from entry byte 0, +0x76 and +0x77 from entry byte 4, the word +0x7A = their sum,
+       the word +0x7C = 0xFFFE / sum (a signed division; a zero sum faults as in the original), and the word +0x7E = 1. The name is a guess. */
+    void ResetCounters();
     /* 0x46A3B0 (thiscall, one argument: the record, or null for the type's default; ret 4): sets the heading (when the
        record's byte +6 is not negative), the flag 0x100 of field14 from the record's byte +0x14, the kind byte from +4 and
        the graphics job (SetGfxJob) from the word +0xE. With null: the flag is set, the kind byte is 0x11, and the job is the
@@ -240,6 +251,9 @@ void CC_THISCALL S4R_CVehicle_NoOpSlot37(game::simulation::CVehicle *self, uint3
 int CC_THISCALL S4R_CVehicle_GetPositionPacked(game::simulation::CVehicle *self, uint32_t unusedA, uint32_t unusedB);
 void CC_THISCALL S4R_CVehicle_NoOpSlot32(game::simulation::CVehicle *self, uint32_t unusedA);
 void CC_THISCALL S4R_CVehicle_SetField70(game::simulation::CVehicle *self, uint32_t value);
+bool CC_THISCALL S4R_CVehicle_IsCounterPending(game::simulation::CVehicle *self, uint32_t kind);
+void CC_THISCALL S4R_CVehicle_DecrementCounter(game::simulation::CVehicle *self, uint32_t kind);
+void CC_THISCALL S4R_CVehicle_ResetCounters(game::simulation::CVehicle *self);
 void CC_THISCALL S4R_CVehicle_NoOpSlot30(game::simulation::CVehicle *self, uint32_t unusedA, uint32_t unusedB);
 void CC_THISCALL S4R_CVehicle_NoOpSlot31(game::simulation::CVehicle *self, uint32_t unusedA);
 void CC_THISCALL S4R_CVehicle_NoOpSlot33(game::simulation::CVehicle *self, uint32_t unusedA, uint32_t unusedB);
