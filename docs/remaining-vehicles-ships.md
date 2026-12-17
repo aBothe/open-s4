@@ -151,7 +151,7 @@ Status after the next batch (2026-12-17, install 3295 of 3295, checkrets 0 misma
 - Donkey helper 0x449050 is rebuilt as CDonkeyRole::SetTargetPos (a member, not in a vtable). The +0x4C word and the +0x2F
   byte are the fields Construct zeroes; the walk calls MovingEntity::WalkTo (0x479FD0, rebuilt) and the slot 4 call is
   BaseStepBody (0x458F20, rebuilt). The catapult slot 4 now calls the member instead of the raw address. Not exercised yet.
-- Warship mixin slot 4 (0x46D560) is rebuilt as a thunk: it steps the record ring at this-0x58 (owner+0x50), as the original does.
+- Warship mixin slot 4 (0x46D560): the rebuilt thunk crashed the cataship save (4-cataship-attac, S4REBUILD_LOAD): access violation at the vtable call in CVehicle::StepRecordRing (the object at this-0x58 had vtable 1, i.e. it was freed). Only this hook reproduces it (3 of 3 runs; skipping the other 127 ship and vehicle hooks changes nothing; StepRecordRing alone is clean). The hook-table entry is removed so the original runs; the C++ body stays. Cause not found: the original code does the same step. Build clean (3304 hooks, 0 mismatches); cataship and 1-walk-catapult-test now load with a normal exit.
   The class at owner+0x50 is unknown.
 - romans1: only warship slot 2 is hit (260). The catapult slot 4, the carrier function and warship slots 1, 3 and 4 get no
   hits, so they are not exercised in play.
