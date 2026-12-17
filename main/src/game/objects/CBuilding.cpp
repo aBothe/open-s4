@@ -13,6 +13,7 @@
  */
 #include "s4.h"
 #include "game/objects/CBuilding.hpp"
+#include "game/objects/ObjectIdList.hpp"
 #include "game/CBuildingLists.hpp"
 #include "msvc6_stream.h"
 #include "game/EntityConstants.hpp"
@@ -287,5 +288,33 @@ void game::simulation::CBuilding::SetWord46WhenZero(int32_t flag, int32_t value)
 void CC_THISCALL S4R_CBuilding_SetWord46WhenZero(game::simulation::CBuilding *self, int32_t flag, int32_t value)
 {
     self->SetWord46WhenZero(flag, value);
+    S4R_NO_TAIL_JUMP();
+}
+
+/* 0x420380 (thiscall, one argument: the value; ret 4; virtual slot 31): the object list at +0x5C gets NotifyEach with the value */
+void game::simulation::CBuilding::NotifyIds(int32_t value)
+{
+    reinterpret_cast<game::simulation::ObjectIdList *>(reinterpret_cast<uint8_t *>(this) + 0x5C)->NotifyEach(static_cast<uint32_t>(value));
+}
+
+void CC_THISCALL S4R_CBuilding_NotifyIds(game::simulation::CBuilding *self, int32_t value)
+{
+    self->NotifyIds(value);
+    S4R_NO_TAIL_JUMP();
+}
+
+/* 0x420360 (thiscall, one argument: the value; ret 4; virtual slot 16): RemoveIdAndNotify on the list at +0x5C, then virtual slot 31 of the role at +0x58 with (this, value) */
+void game::simulation::CBuilding::RemoveIdAndNotifyRole(int32_t value)
+{
+    reinterpret_cast<game::simulation::ObjectIdList *>(reinterpret_cast<uint8_t *>(this) + 0x5C)->RemoveIdAndNotify(static_cast<uint32_t>(value));
+    void *role = *reinterpret_cast<void **>(reinterpret_cast<uint8_t *>(this) + 0x58);
+    void **vtbl = *reinterpret_cast<void ***>(role);
+    typedef void (CC_THISCALL *Slot31Fn)(void *self, void *building, int32_t value);
+    reinterpret_cast<Slot31Fn>(reinterpret_cast<uintptr_t>(vtbl[31]))(role, this, value);
+}
+
+void CC_THISCALL S4R_CBuilding_RemoveIdAndNotifyRole(game::simulation::CBuilding *self, int32_t value)
+{
+    self->RemoveIdAndNotifyRole(value);
     S4R_NO_TAIL_JUMP();
 }
