@@ -1033,6 +1033,7 @@ static const hooks::Hook kHooks[] = {
     {0x00488990, {0x83, 0xEC, 0x10, 0x89, 0x4C}, (void *)S4R_CBuildingSupplyPriority_SetPriorities, "CBuildingSupplyPriority::SetPriorities"},
     {0x00488A60, {0x83, 0xEC, 0x10, 0x53, 0x8B}, (void *)S4R_CBuildingSupplyPriority_ChangePriority, "CBuildingSupplyPriority::ChangePriority"},
     {0x004881C0, {0xA1, 0xB0, 0xED, 0x64, 0x00}, (void *)S4R_CBuildingSupplyPriority_ReturnGlobal64EDB0, "CBuildingSupplyPriority::ReturnGlobal64EDB0 (slot 0; 0x4881C0; reads the global 0x64EDB0)"},
+    {0x00488090, {0x6A, 0xFF, 0x68, 0x0B, 0x4D}, (void *)S4R_CPersistence_ConstructBase, "CPersistence::ConstructBase (base of the persistent objects; 0x488090; vtable, two bytes, map header with the shared nil node)"},
     {0x0049CC40, {0x56, 0x8B, 0x74, 0x24, 0x08}, (void *)S4R_CEcoSector_GetSupplyPriorities, "CEcoSector::GetSupplyPriorities"},
     {0x0049CC70, {0x8B, 0x44, 0x24, 0x04, 0x85}, (void *)S4R_CEcoSector_SetSupplyPriorities, "CEcoSector::SetSupplyPriorities"},
     {0x0049CC90, {0x0F, 0xBE, 0x44, 0x24, 0x0C}, (void *)S4R_CEcoSector_ChangeSupplyPriority, "CEcoSector::ChangeSupplyPriority"},

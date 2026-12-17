@@ -36,4 +36,7 @@ static_assert(offsetof(CPersistence, map) + offsetof(msvc6::Tree<PersistenceMapN
 
 }
 
+/* 0x488090, the thunk of ConstructBase for the hook (thiscall, one stack argument, ret 4: the kind, its low byte is passed twice) */
+void CC_THISCALL S4R_CPersistence_ConstructBase(game::simulation::CPersistence *self, uint32_t kind);
+
 #endif

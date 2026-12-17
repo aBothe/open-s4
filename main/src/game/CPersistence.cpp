@@ -63,3 +63,11 @@ void CPersistence::ConstructBase(uint8_t a, uint8_t b)
 }
 
 }
+
+/* 0x488090, the thunk of ConstructBase for the hook */
+void CC_THISCALL S4R_CPersistence_ConstructBase(game::simulation::CPersistence *self, uint32_t kind)
+{
+    const uint8_t low = static_cast<uint8_t>(kind);
+    self->ConstructBase(low, low);
+    S4R_NO_TAIL_JUMP();
+}

@@ -182,7 +182,7 @@ Generated from `tools\rtti.py` (the binary's RTTI names) and the source tree: "d
 | CNet_Event | 603F70 | not declared |  | 0 |
 | CNetInputProcessor | 5D7B6C | not declared |  | 0 |
 | CNotifyExceptMushroomfarmer | 5C5318 | covered (declared, hooked) | game/CNotifyExceptMushroomfarmer.hpp | 1 |
-| CPersistence | 5C2224 | declared only | game/CPersistence.hpp | 0 |
+| CPersistence | 5C2224 | covered (declared, hooked) | game/CPersistence.hpp | 1 |
 | CPile | 5C3A80 | covered (declared, hooked) | game/objects/CPile.hpp | 11 |
 | CPioneerRole | 5C7CB0 | covered (declared, hooked) | game/roles/settlers/CPioneerRole.hpp | 6 |
 | CPlant | 5C2A5C | covered (declared, hooked) | game/objects/CPlant.hpp | 4 |
@@ -343,4 +343,4 @@ Generated from `tools\rtti.py` (the binary's RTTI names) and the source tree: "d
 | strstreambuf | 5C91B0 | not declared |  | 0 |
 | type_info | 604FCC | not declared |  | 0 |
 
-Totals: covered 279, declared only 1, not declared 58, of 338 distinct names.
+Totals: covered 280, declared only 0, not declared 58, of 338 distinct names.
