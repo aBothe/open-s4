@@ -102,7 +102,7 @@ void CAIMain::Start()
 void CAIMain::StopPartGlobals()
 {
     GAME_VAR(void *, 0x007D894C) = nullptr;
-    GAME_VAR(uint32_t, 0x007D8950) = 0;
+    AI_GAME_TICK = 0;
     GAME_VAR(int32_t, 0x007D8948) = 0;
 }
 

@@ -15,7 +15,7 @@
 #include "s4.h"
 
 /* the procedure pointers (the original's globals; only the network code reads them) */
-#define g_ws_module             GAME_VAR(HMODULE, 0x00A32598)
+#define g_ws_module             g_hWinsock
 #define g_ws_WSACleanup            GAME_VAR(FARPROC, 0x00A32450)
 #define g_ws_WSAGetLastError       GAME_VAR(FARPROC, 0x00A31C20)
 #define g_ws_inet_addr             GAME_VAR(FARPROC, 0x00A32588)

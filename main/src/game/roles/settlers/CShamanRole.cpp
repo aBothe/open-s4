@@ -37,6 +37,7 @@
 #include "game/CGameType.hpp"
 #include "game/EntityAction.hpp"
 #include "game/EntityTaskList.hpp"
+#include "game/roles/piles/PileConstants.hpp"
 
 using game::simulation::CObjectList;
 
@@ -503,7 +504,7 @@ uint8_t game::roles::settlers::CShamanRole::StepSectorOfSettler(game::simulation
     }
 
     const int32_t cell = game::map::Landscape::Get().Index(settler->pos);
-    const uint16_t record = GAME_VAR(uint16_t *, 0x00681DFC)[cell];
+    const uint16_t record = PILE_CELL_IDS[cell];
     void *sector = reinterpret_cast<void **>(0x007798A4)[::game::map::TileRecord::At(record).EcoSector()];
     if (sector == nullptr) {
         return 0;

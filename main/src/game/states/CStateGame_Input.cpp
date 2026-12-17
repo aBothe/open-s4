@@ -968,7 +968,7 @@ static void OnPlayerAddress(const CEvn_Event *ev)
 }
 
 #define g_saveTime              GAME_VAR(int, 0x007B75BC)
-#define g_pFileNames            GAME_VAR(void *, 0x0065D6D0)
+#define g_pFileNames            g_pObj_65D6D0
 #define crt_Xlen                ((void (CC_CDECL *)(void))IAT_PTR(0x005C1560))
 #define MSVCP60_StrConcat       ((MsvcString * (CC_CDECL *)(MsvcString *, const MsvcString *, const char *))IAT_PTR(0x005C14C0))
 #define MSVCP60_Grow            ((bool (CC_THISCALL *)(MsvcString *, unsigned, bool))IAT_PTR(0x005C154C))

@@ -164,7 +164,7 @@ void CStateGame::ZoomDown(int steps)
 
 /* 0x4CA9B0: +0xB4 / +0xB8 are the border scroll directions set by the mouse position (x: 2 = right, other
    non-zero = left; y: 4 = down, other non-zero = up); the speed is the setting at 0x7B8D78 */
-#define g_scrollSpeed GAME_VAR(int, 0x007B8D78)
+#define g_scrollSpeed g_cfgScrollStep
 void CStateGame::BorderScroll()
 {
     int dx = *(int *)((char *)this + 0xB4);

@@ -44,7 +44,7 @@ using msvc6::MsvcString;
 #define g_pMapObjects     GAME_VAR(void *, 0x00A32A2C)
 #define g_pScript         GAME_VAR(void *, 0x007792A0)
 #define g_pGroups         GAME_VAR(void *, 0x0062C8DC)
-#define g_pGameSettingsObj GAME_VAR(char *, 0x007B65C0) /* +0x290: game kind, 2 = network */
+#define g_pGameSettingsObj g_gameSettings /* +0x290: game kind, 2 = network */
 #define g_pNetGame        GAME_VAR(void *, 0x00A32A38)
 #define g_saveProgress    GAME_VAR(int, 0x006548CC)
 #define g_7b8b60          GAME_VAR(int, 0x007B8B60)

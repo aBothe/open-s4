@@ -41,6 +41,7 @@
 using game::ai::agents::CAIAgentPioneers;
 
 #include "game/ai/sectors/CAINormalSectorAI.hpp"
+#include "game/roles/piles/PileConstants.hpp"
 
 namespace {
 
@@ -74,7 +75,7 @@ uint32_t Dword(const uint8_t *base, uint32_t offset)
    that record */
 uint32_t CellRecordLow(game::map::CellIndex cell)
 {
-    const uint16_t *recordIds = GAME_VAR(uint16_t *, 0x00681DFC);
+    const uint16_t *recordIds = PILE_CELL_IDS;
     const uint32_t record = recordIds[cell];
     return ::game::map::TileRecord::At(record).Sector();
 }

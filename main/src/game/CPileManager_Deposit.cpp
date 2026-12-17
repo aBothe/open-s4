@@ -14,6 +14,7 @@
 #include "game/objects/CPile.hpp"
 #include "game/map/CellRecordMap.hpp"
 #include "game/CObjectList.hpp"
+#include "game/roles/piles/PileConstants.hpp"
 
 namespace game::simulation {
 
@@ -27,7 +28,7 @@ const uintptr_t kSpiralEnd   = 0x00678261;
 const uintptr_t kSecondPartStart = 0x0066E6ED;
 
 /* the map width (cells per row; the map is square) and the per-cell tables (pointer variables, one word or byte per cell) */
-#define DEP_CELL_REC    GAME_VAR(uint16_t *, 0x00681DFC)  /* the record index of each cell (SETTLER_CELL_IDS) */
+#define DEP_CELL_REC    PILE_CELL_IDS  /* the record index of each cell (SETTLER_CELL_IDS) */
 #define DEP_CELL_FLAGS  GAME_VAR(uint8_t *, 0x00681CF0)   /* the flag byte of each cell; 0x39 is the blocking mask */
 /* 48-byte entries by kind: +0 the dword the kind maps to (CellRecordMap's index) */
 #define DEP_KIND_TABLE  0x007D19B4

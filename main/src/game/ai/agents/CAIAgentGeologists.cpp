@@ -33,6 +33,7 @@
 using game::ai::agents::CAIAgentGeologists;
 
 #include "game/ai/sectors/CAINormalSectorAI.hpp"
+#include "game/ai/AIConstants.hpp"
 
 namespace {
 
@@ -121,7 +122,7 @@ uint32_t CAIAgentGeologists::Tick(uint32_t arg1, uint32_t arg2)
 
     /* pass 2: the candidates */
     game::ai::taskforce::CAITaskForceMember *node = candidates.childHead;
-    const uint32_t time = GAME_VAR(uint32_t, 0x007D8950);
+    const uint32_t time = AI_GAME_TICK;
     int32_t        used = 0;
     const uint32_t playerValue = owner.PlayerIndex();
     const uint32_t T = GAME_VAR(uint32_t, 0x00807724 + playerValue * 4);

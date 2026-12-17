@@ -27,10 +27,11 @@
 #include "game/CGameType.hpp"
 #include "game/EntityAction.hpp"
 #include "game/EntityTaskList.hpp"
+#include "game/roles/piles/PileConstants.hpp"
 
 using game::simulation::CObjectList;
 
-#define CARRIER_CELL_OBJECTS GAME_VAR(uint16_t *, 0x00681DFC)    /* cell -> object id (neighbours of the search) */
+#define CARRIER_CELL_OBJECTS PILE_CELL_IDS    /* cell -> object id (neighbours of the search) */
 #define CARRIER_START_CELLS  GAME_VAR(uint16_t *, 0x009A4124)    /* cell -> object id (the settler's cell) */
 #define CARRIER_SEARCH_COUNT GAME_VAR(uint16_t, 0x0066E5FA)      /* the number of search offsets minus one */
 #define CARRIER_SEARCH_TABLE 0x0066E6ED                          /* (dx, dy) pairs, 4 bytes per step */

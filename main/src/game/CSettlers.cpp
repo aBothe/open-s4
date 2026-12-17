@@ -14,6 +14,7 @@
 #include "game/roles/GoalTable.hpp"
 #include "game/objects/ObjectBase.hpp"
 #include "game/CObjectList.hpp"
+#include "game/roles/piles/PileConstants.hpp"
 
 namespace game::simulation {
 
@@ -24,7 +25,7 @@ namespace {
 #define CELL_OFFSET_TABLE_END   ((const int8_t *)0x0066F68D)
 /* a word per cell: the object id that occupies it (0x681E08) */
 /* a word per cell: the record index of the cell (0x681DFC) */
-#define CELL_RECORD_IDS         GAME_VAR(uint16_t *, 0x00681DFC)
+#define CELL_RECORD_IDS         PILE_CELL_IDS
 
 }
 

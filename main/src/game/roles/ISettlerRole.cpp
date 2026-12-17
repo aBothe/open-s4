@@ -30,6 +30,7 @@
 #include "game/EntityTaskList.hpp"
 #include "game/objects/CSettler.hpp"
 #include "game/roles/settlers/CFleeRole.hpp"
+#include "game/roles/piles/PileConstants.hpp"
 
 using game::simulation::CObjectList;
 
@@ -40,7 +41,7 @@ using game::simulation::CObjectList;
 
 /* game globals of the base release (the same as the piles' records, see game/roles/piles/PileConstants.hpp) */
 /* the index of each map cell's TileRecord (index = cell) */
-#define SETTLER_CELL_IDS         GAME_VAR(uint16_t *, 0x00681DFC)
+#define SETTLER_CELL_IDS         PILE_CELL_IDS
 /* the eco sectors by index (CEcoSectorManager's g_ecoSectorObjects) */
 #define SETTLER_SECTORS          ((game::ecosector::CEcoSector **)0x007798A4)
 #define SETTLER_CELL_FLAGS       GAME_VAR(uint8_t *, 0x00681CF0)   /* one flag byte per cell; 0x20 = marked */

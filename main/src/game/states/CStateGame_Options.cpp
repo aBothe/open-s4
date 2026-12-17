@@ -47,17 +47,17 @@ using ::game::states::game::SPlayerOption;
 #define cfg_Filtering          GAME_VAR(int, 0x007B8E68)
 #define cfg_MsgHistory         GAME_VAR(int, 0x007B8CE8)
 #define cfg_MsgLevelMask       GAME_VAR(int, 0x007B8C90)
-#define cfg_SoundFXEnabled     GAME_VAR(int, 0x007B8C50)
-#define cfg_SoundFXVolume      GAME_VAR(int, 0x007B8CD8)
-#define cfg_MusicEnabled       GAME_VAR(int, 0x007B8CC8)
-#define cfg_MusicVolume        GAME_VAR(int, 0x007B8E48)
+#define cfg_SoundFXEnabled     g_cfgSound2On
+#define cfg_SoundFXVolume      g_cfgSound2Volume
+#define cfg_MusicEnabled       g_cfgMusicOn
+#define cfg_MusicVolume        g_cfgMusicVolume
 #define cfg_VoiceChatEnabled   GAME_VAR(int, 0x007B8DA8)
 #define cfg_VoiceChatVolume    GAME_VAR(int, 0x007B8DD8)
 #define cfg_VoiceChatMicro     GAME_VAR(int, 0x007B8D38)
 #define cfg_MP3UserFolder      GAME_VAR(int, 0x007B8BA0)
 #define cfg_ExtendedTooltip    GAME_VAR(int, 0x007B8C80)
-#define cfg_BorderScroll       GAME_VAR(int, 0x007B8E38)
-#define cfg_ScrollStepValue    GAME_VAR(int, 0x007B8D78)
+#define cfg_BorderScroll       g_cfgBorderScroll
+#define cfg_ScrollStepValue    g_cfgScrollStep
 #define cfg_PopupAllMsgs       GAME_VAR(int, 0x007B8DE8)
 #define cfg_ChatMessageFilter  GAME_VAR(int, 0x007B8C70)
 #define cfg_AILevel            GAME_VAR(int, 0x007B8DF8)
@@ -147,7 +147,7 @@ void CStateGame::FillOptions()
     o->scrollStep        = cfg_ScrollStepValue;
     o->popupAllMsgs      = cfg_PopupAllMsgs != 0;
     o->f148              = 4;
-    o->f150              = *(int *)(GAME_VAR(char *, 0x007B65C0) + 0x58);
+    o->f150              = *(int *)(g_gameSettings + 0x58);
     o->localPlayer0      = ::game::PlayerTable::Get().LocalPlayer() - 1;
 
     unsigned filter = (unsigned)cfg_ChatMessageFilter;

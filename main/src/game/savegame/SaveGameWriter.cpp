@@ -101,7 +101,7 @@ bool SaveGameWriter::SaveWorld()
 }
 
 
-#define GAME_SETTINGS  GAME_VAR(char *, 0x007B65C0)     /* g_pGameSettingsObj (the settings object) */
+#define GAME_SETTINGS  g_gameSettings     /* g_pGameSettingsObj (the settings object) */
 #define GF(T, off) (*(T *)(G + (off)))
 
 static void CopyNarrow(char *dst, unsigned cap, const char *src)
@@ -185,9 +185,9 @@ void SaveGameWriter::SaveGeneral()
     obj.f08 = GF(uint32_t, 0x2B4);
     obj.f0c = GF(uint32_t, 0x2B8);
     obj.f10 = GF(uint32_t, 0x290);
-    obj.f14 = GAME_VAR(uint32_t, 0x00A32694);
-    obj.f18 = GAME_VAR(uint32_t, 0x00A32698);
-    obj.f1c = GAME_VAR(uint32_t, 0x00A3269C);
+    obj.f14 = g_versionMajor;
+    obj.f18 = g_versionMinor;
+    obj.f1c = g_versionBuild;
     obj.f20 = *(const uint32_t *)(A + 8);
 
     CopyWide(obj.name, 32, GF(const wchar_t *, 0x04));

@@ -55,6 +55,7 @@
 #include "game/CSelection.hpp"
 #include "game/objects/ObjectIdList.hpp"
 #include "resources/CGfxManager.hpp"
+#include "game/roles/piles/PileConstants.hpp"
 
 namespace game::simulation {
 
@@ -69,7 +70,7 @@ namespace game::simulation {
 #define CART_FLAG_GOODS      0x00030000u
 
 /* the cell's record index (the eco sector's slot index table, 0x681DFC, one word per cell) and the tile records (their ecoSector) and the sector table (0x7798A4) */
-#define CELL_SLOT_INDEX     GAME_VAR(uint16_t *, 0x00681DFC)
+#define CELL_SLOT_INDEX     PILE_CELL_IDS
 #define ECO_SECTOR_TABLE    ((game::ecosector::CEcoSector **)0x007798A4) /* an inline array of pointers: the original indexes it directly */
 #define CELL_OBJECT_WORDS   GAME_VAR(uint16_t *, 0x00681E08)
 #define OBJECT_TABLE        ((game::simulation::ObjectBase **)0x00738A4C) /* an inline array of pointers, indexed directly by the original */

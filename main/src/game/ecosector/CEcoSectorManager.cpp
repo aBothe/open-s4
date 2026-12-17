@@ -20,6 +20,7 @@
 #include "game/CBuildingLists.hpp"
 #include "game/CObjectList.hpp"
 #include "game/objects/ObjectBase.hpp"
+#include "game/roles/piles/PileConstants.hpp"
 using engine::CEvn_Event;
 using game::ecosector::CEcoSector;
 using game::ecosector::CEcoSectorIterator;
@@ -29,7 +30,7 @@ using util::SUShortVector;
 #define g_numPlayers  GAME_VAR(int, 0x007D207C)
 #define g_ecoSectorObjects ((CEcoSector **)0x007798A4) /* sectors by id */
 #define g_ecoIterators     ((CEcoSectorIterator *)0x007D1BF0) /* per player, from player 1 */
-#define g_slotIndexTable   GAME_VAR(uint16_t *, 0x00681DFC)
+#define g_slotIndexTable   PILE_CELL_IDS
 
 /* original helpers called through their addresses (boundary of the rebuilt manager code) */
 #define FUN_0049DAE0_SlotEach       ((void (CC_THISCALL *)(void *))0x0049DAE0)  /* called on each slot sector, ret 0 */

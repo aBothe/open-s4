@@ -32,7 +32,7 @@ using game::SGameMessage;
 #define g_msgBigFlag   GAME_VAR(int, 0x007B8DE8)
 #define g_classMask    GAME_VAR(unsigned, 0x007B8C90)
 #define g_msgArray     ((int *)0x007D20E8)        /* {text pointer, classification} per visible message */
-#define g_pEngine      GAME_VAR(IEventEngine *, 0x00A32A10)
+#define g_pEngine      ::engine::IEventEngine::Current()
 #define g_cfgSection   ((const char *)0x0065DE70) /* "WARNINGMSG_CLASSIFICATION" */
 #define g_keyTable     ((const char *const *)0x005EABD4) /* {key name, ?} per text id */
 
