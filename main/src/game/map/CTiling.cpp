@@ -54,3 +54,17 @@ int32_t CC_THISCALL S4R_CTiling_ReturnGlobal9A40FC(game::map::CTiling *self)
     S4R_NO_TAIL_JUMP();
     return result;
 }
+
+/* 0x523170 (thiscall, one argument; ret 4; virtual slot 18): the constant 0 */
+int32_t game::map::CTiling::ReturnZero(int32_t unused)
+{
+    (void)unused;
+    return 0;
+}
+
+int32_t CC_THISCALL S4R_CTiling_ReturnZero(game::map::CTiling *self, int32_t unused)
+{
+    const int32_t result = self->ReturnZero(unused);
+    S4R_NO_TAIL_JUMP();
+    return result;
+}

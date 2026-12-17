@@ -18,6 +18,9 @@ public:
     /* 0x4121C0 (thiscall, one argument: the flags; ret 4): virtual slot 2, the scalar deleting destructor. Destruct; with bit 0
        of the flags the object goes back to the deco pool. Returns the object. */
     CShadowHerb *ScalarDeleting(unsigned flags);
+
+    /* 0x4125F0 (thiscall, one argument; ret 4; virtual slot 6): returns the constant 1 */
+    int32_t ReturnOne(int32_t unused);
     /* 0x4121E0 (thiscall, no arguments; ret 0): sets the vtable to CShadowHerb's and runs the decorative interface's destructor */
     void Destruct();
 };
@@ -27,6 +30,7 @@ public:
 /* the hook entries (thiscall) */
 int CC_THISCALL S4R_CShadowHerb_ClassWord(game::simulation::CShadowHerb *self);
 game::simulation::CShadowHerb *CC_THISCALL S4R_CShadowHerb_ScalarDeleting(game::simulation::CShadowHerb *self, unsigned flags);
+int32_t CC_THISCALL S4R_CShadowHerb_ReturnOne(game::simulation::CShadowHerb *self, int32_t unused);
 void CC_THISCALL S4R_CShadowHerb_Destruct(game::simulation::CShadowHerb *self);
 
 #endif

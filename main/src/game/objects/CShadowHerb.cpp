@@ -39,3 +39,17 @@ CShadowHerb *CShadowHerb::ScalarDeleting(unsigned flags)
 int CC_THISCALL S4R_CShadowHerb_ClassWord(game::simulation::CShadowHerb *self) { return self->ClassWord(); }
 game::simulation::CShadowHerb *CC_THISCALL S4R_CShadowHerb_ScalarDeleting(game::simulation::CShadowHerb *self, unsigned flags) { return self->ScalarDeleting(flags); }
 void CC_THISCALL S4R_CShadowHerb_Destruct(game::simulation::CShadowHerb *self) { self->Destruct(); }
+
+/* 0x4125F0 (thiscall, one argument; ret 4; virtual slot 6): the constant 1 */
+int32_t game::simulation::CShadowHerb::ReturnOne(int32_t unused)
+{
+    (void)unused;
+    return 1;
+}
+
+int32_t CC_THISCALL S4R_CShadowHerb_ReturnOne(game::simulation::CShadowHerb *self, int32_t unused)
+{
+    const int32_t result = self->ReturnOne(unused);
+    S4R_NO_TAIL_JUMP();
+    return result;
+}
