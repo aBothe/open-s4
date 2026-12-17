@@ -2,7 +2,7 @@
    IBuildingRole (game/roles/IBuildingRole.hpp). The object is built by the original code (the constructor and the stream
    loader 0x41D740 are not rebuilt); its size is not confirmed (the fields below reach +0x190).
    Rebuilt here: the scalar deleting destructor (slot 2, 0x41D6E0) and its body (0x41D700), slot 0 (type id), slot 7 (the
-   footprint lookup), the constant slots 10, 11, 17, 19, 20, 23 and 28. Still original: the dump (slot 1), the step (slot 3),
+   footprint lookup), the dump (slot 1), the constant slots 10, 11, 17, 19, 20, 23 and 28. Still original: the step (slot 3),
    slots 5, 6, 13, 14, 22 and the shared slots of the interface.
 
    Fields after the interface's 0x178 bytes (the destructor 0x41D700, the footprint lookup 0x41D920, the loader 0x41D740):
@@ -57,6 +57,11 @@ public:
     /* 0x41D690 (thiscall, no arguments; ret 0): virtual slot 28, returns 11 */
     int ReturnConstSlot28();
 
+    /* 0x41D850 (thiscall, one argument: the stream; ret 4): virtual slot 1, the dump. The base dump (IBuildingRole::Dump), then
+       " 3 ", " mode " (the byte at +0x17C as an int), " count " (the number of ids, the byte of the vector length in 16-bit
+       entries), then " id " for each id (16-bit values). */
+    void Dump(msvc6::OStream &stream);
+
     /* 0x41D920 (thiscall, one argument: the object; ret 4): virtual slot 7, the footprint record of the object: the record
        of the table at 0x68CFB0 at index 83 * (byte +0x20 & 0xF) + word +0xC (the record is 0x350 bytes), stored at +0x178 */
     void SelectFootprint(game::simulation::ObjectBase *obj);
@@ -97,6 +102,7 @@ uint8_t CC_THISCALL S4R_CBarrackRole_ReturnTrueSlot19(game::roles::buildings::CB
 void CC_THISCALL S4R_CBarrackRole_NoOpSlot20(game::roles::buildings::CBarrackRole *self, int unused);
 void CC_THISCALL S4R_CBarrackRole_NoOpSlot23(game::roles::buildings::CBarrackRole *self, int a, int b);
 int CC_THISCALL S4R_CBarrackRole_ReturnConstSlot28(game::roles::buildings::CBarrackRole *self);
+void CC_THISCALL S4R_CBarrackRole_Dump(game::roles::buildings::CBarrackRole *self, void *stream);
 void CC_THISCALL S4R_CBarrackRole_SelectFootprint(game::roles::buildings::CBarrackRole *self, game::simulation::ObjectBase *obj);
 
 #endif

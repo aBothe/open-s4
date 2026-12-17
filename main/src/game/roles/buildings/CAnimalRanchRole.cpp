@@ -1,6 +1,6 @@
 /* CAnimalRanchRole.cpp - CAnimalRanchRole (CAnimalRanchRole.hpp): 0x41CFE0 (TypeId), 0x41CFD0 (Kind), 0x41CFF0 (ScalarDeleting),
-   0x41D010 (Destruct, the body of the scalar deleting destructor).
-   Not rebuilt (original code): 0x41D050 (slot 1, the dump), 0x41D140 (slot 3, the state machine), 0x41D0C0 (slot 6, init),
+   0x41D010 (Destruct, the body of the scalar deleting destructor), 0x41D050 (Dump, slot 1).
+   Not rebuilt (original code): 0x41D140 (slot 3, the state machine), 0x41D0C0 (slot 6, init),
    0x41D0B0 (slot 7, forwards to 0x444030), and the slots shared with CWorkUpBuildingRole (0x444500 slot 5, 0x41CF20 slot 10,
    0x4449D0 slot 11, 0x444730 slot 13, 0x4446A0 slot 14, 0x444340 slot 17, 0x444970 slot 18, 0x4441F0 slot 19, 0x444790 slot 22,
    0x41CF30 slot 23). The constructor is the factory 0x424C25 (original). */
@@ -39,6 +39,16 @@ void CAnimalRanchRole::Destruct()
     vtable = reinterpret_cast<void *>(game::roles::IBuildingRole::kVtable);
 }
 
+/* 0x41D050 (thiscall, one argument: the stream; ret 4): virtual slot 1, the dump. The base dump is the original
+   CWorkUpBuildingRole dump at 0x443F40, called by address; then " 1 " and " flag190 " (the byte at +0x190 as an int). */
+void CAnimalRanchRole::Dump(msvc6::OStream &stream)
+{
+    ((void (CC_THISCALL *)(void *, msvc6::OStream *))(uintptr_t)0x00443F40)(this, &stream);
+    msvc6::OStream &s = stream;
+    s << (char)(' ') << (unsigned)(1) << (char)(' ');
+    s << (char)(' ') << (int)flag190 << (char)(' ');
+}
+
 /* 0x41CFF0 (thiscall, one argument: the flags; ret 4): virtual slot 2, the scalar deleting destructor */
 CAnimalRanchRole *CAnimalRanchRole::ScalarDeleting(unsigned flags)
 {
@@ -67,6 +77,12 @@ CC_THISCALL int S4R_CAnimalRanchRole_Kind(game::roles::buildings::CAnimalRanchRo
     auto result = self->Kind();
     S4R_NO_TAIL_JUMP();
     return result;
+}
+
+CC_THISCALL void S4R_CAnimalRanchRole_Dump(game::roles::buildings::CAnimalRanchRole *self, void *stream)
+{
+    self->Dump(*(msvc6::OStream *)stream);
+    S4R_NO_TAIL_JUMP();
 }
 
 CC_THISCALL game::roles::buildings::CAnimalRanchRole *S4R_CAnimalRanchRole_ScalarDeleting(game::roles::buildings::CAnimalRanchRole *self, unsigned flags)

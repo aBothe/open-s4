@@ -2794,6 +2794,8 @@ static const hooks::Hook kHooks[] = {
     {0x0041D920, {0x8B, 0x54, 0x24, 0x04, 0x56}, (void *)S4R_CBarrackRole_SelectFootprint, "CBarrackRole::SelectFootprint"},
     {0x0041DAF0, {0xB0, 0x01, 0xC2, 0x08, 0x00}, (void *)S4R_CBarrackRole_ReturnTrueSlot19, "CBarrackRole::ReturnTrueSlot19"},
     {0x0041E3B0, {0xC2, 0x04, 0x00, 0x90, 0x90}, (void *)S4R_CBarrackRole_NoOpSlot20, "CBarrackRole::NoOpSlot20"},
+    {0x0041D850, {0x51, 0x53, 0x55, 0x56, 0x57}, (void *)S4R_CBarrackRole_Dump, "CBarrackRole::Dump (vtable slot 1; 0x41D850)"},
+    {0x0041D050, {0x53, 0x8B, 0x5C, 0x24, 0x08}, (void *)S4R_CAnimalRanchRole_Dump, "CAnimalRanchRole::Dump (vtable slot 1; 0x41D050)"},
     {0x0041E720, {0x33, 0xC0, 0xC2, 0x04, 0x00}, (void *)S4R_CBigTempleRole_ReturnZero13, "CBigTempleRole::ReturnZero13"},
     {0x0041E730, {0x33, 0xC0, 0xC2, 0x04, 0x00}, (void *)S4R_CBigTempleRole_ReturnZero14, "CBigTempleRole::ReturnZero14"},
     {0x0041E740, {0xC2, 0x04, 0x00, 0x90, 0x90}, (void *)S4R_CBigTempleRole_NoOp17, "CBigTempleRole::NoOp17"},

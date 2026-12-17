@@ -1,6 +1,7 @@
 /* CBarrackRole.cpp - CBarrackRole (CBarrackRole.hpp): 0x41D6E0 (slot 2, the scalar deleting destructor), 0x41D700 (its body),
    0x41D6A0 (slot 0), 0x41D6B0 (slot 10), 0x41D6C0 (slot 11), 0x41D680 (slot 17), 0x41DAF0 (slot 19), 0x41E3B0 (slot 20),
-   0x41D6D0 (slot 23), 0x41D690 (slot 28), 0x41D920 (slot 7, the footprint lookup). Not rebuilt: see the header. */
+   0x41D6D0 (slot 23), 0x41D690 (slot 28), 0x41D920 (slot 7, the footprint lookup), 0x41D850 (slot 1, the dump).
+   Not rebuilt: see the header. */
 #include "s4.h"
 #include "msvc6.h"
 #include "game/EntityConstants.hpp"
@@ -36,6 +37,21 @@ game::roles::IBuildingRole *CBarrackRole::ScalarDeleting(unsigned flags)
     if (flags & 1)
         CALL_OPERATOR_DELETE((void *)this);
     return this;
+}
+
+/* 0x41D850 (thiscall, one argument: the stream; ret 4): virtual slot 1, the dump. The base dump (0x429070, IBuildingRole::Dump),
+   then " 3 ", " mode " (the byte at +0x17C as an int), " count " (the number of ids; 0 when the vector is empty), then
+   " id " for each id (16-bit values). */
+void CBarrackRole::Dump(msvc6::OStream &stream)
+{
+    IBuildingRole::Dump(stream);
+    msvc6::OStream &s = stream;
+    s << (char)(' ') << (unsigned)(3) << (char)(' ');
+    s << (char)(' ') << (int)mode << (char)(' ');
+    uint8_t count = ids ? (uint8_t)(idsEnd - ids) : 0;
+    s << (char)(' ') << (int)count << (char)(' ');
+    for (int i = 0; i < count; i++)
+        s << (char)(' ') << (unsigned short)ids[i] << (char)(' ');
 }
 
 /* 0x41D6A0 (thiscall, no arguments; ret 0): virtual slot 0 */
@@ -150,6 +166,12 @@ CC_THISCALL uint8_t S4R_CBarrackRole_ReturnTrueSlot19(game::roles::buildings::CB
     bool r = self->ReturnTrueSlot19(a, b);
     S4R_NO_TAIL_JUMP();
     return r ? 1 : 0;
+}
+
+CC_THISCALL void S4R_CBarrackRole_Dump(game::roles::buildings::CBarrackRole *self, void *stream)
+{
+    self->Dump(*(msvc6::OStream *)stream);
+    S4R_NO_TAIL_JUMP();
 }
 
 CC_THISCALL void S4R_CBarrackRole_NoOpSlot20(game::roles::buildings::CBarrackRole *self, int unused)
