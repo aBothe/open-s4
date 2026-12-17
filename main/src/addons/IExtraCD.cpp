@@ -33,3 +33,15 @@ void *CC_THISCALL S4R_IExtraCD_DeletingDestructor(IExtraCD *self, uint8_t flags)
     S4R_NO_TAIL_JUMP();
     return r;
 }
+
+/* 0x4E3F00 (thiscall, no arguments; ret 0): the constructor body of the interface, the vtable store only */
+void IExtraCD::SetVtableOnly()
+{
+    *reinterpret_cast<const void **>(this) = VTBL_IExtraCD;
+}
+
+void CC_THISCALL S4R_IExtraCD_SetVtableOnly(IExtraCD *self)
+{
+    self->SetVtableOnly();
+    S4R_NO_TAIL_JUMP();
+}

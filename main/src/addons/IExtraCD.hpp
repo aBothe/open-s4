@@ -18,9 +18,13 @@ public:
     /* 0x4E3F10 (vtable slot 0 of the original vtable 0x5DC2FC; thiscall, one stack argument; ret 4): stores the vtable,
      * frees the object when bit 0 of flags is set, returns this */
     void *DeletingDestructor(uint8_t flags);
+
+    /* 0x4E3F00 (thiscall, no arguments; ret 0): the constructor body of the interface, which stores its vtable 0x5DC2FC only */
+    void SetVtableOnly();
 };
 }
 
 void *CC_THISCALL S4R_IExtraCD_DeletingDestructor(addons::IExtraCD *self, uint8_t flags); /* 0x4E3F10 */
+void CC_THISCALL S4R_IExtraCD_SetVtableOnly(addons::IExtraCD *self); /* 0x4E3F00 */
 
 #endif

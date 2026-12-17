@@ -324,6 +324,12 @@ void *CWalking::AbstractDeletingDestructor(int flags)
     return this;
 }
 
+/* 0x5237F0 (thiscall, no arguments; ret 0): stores the abstract CWalking vtable only */
+void CWalking::SetVtableOnly()
+{
+    vtbl = WALK_VTBL;
+}
+
 /* 0x523AA0 (thiscall, two arguments: target, flags): the goal becomes none through the virtual slot 2 (the same
    function in all five tables; it is rebuilt in the next step), then the walker joins target's job list */
 void CWalking::SetFlagsAndAttach(CWalking *target, int flags)
@@ -598,6 +604,7 @@ void CC_THISCALL S4R_CWalkingBase_AttachTo(game::movement::CWalking *self, game:
 void CC_FASTCALL S4R_CWalkingBase_DestroyBase(game::movement::CWalking *self) { self->DestroyBase(); }
 void *CC_THISCALL S4R_CWalkingBase_DeletingDestructor(game::movement::CWalking *self, int flags) { return self->DeletingDestructor(flags); }
 void *CC_THISCALL S4R_CWalking_AbstractDeletingDestructor(game::movement::CWalking *self, int flags) { return self->AbstractDeletingDestructor(flags); }
+void CC_THISCALL S4R_CWalking_SetVtableOnly(game::movement::CWalking *self) { self->SetVtableOnly(); __asm__ __volatile__("" ::: "memory"); }
 void CC_THISCALL S4R_CWalkingBase_SetPosition(game::movement::CWalking *self, int pos, int flags) { self->SetPosition(game::map::MapPosition(pos), flags); }
 void CC_THISCALL S4R_CWalkingBase_SpreadJob(game::movement::CWalking *self, int center, int flags) { self->SpreadJob(center, flags); }
 void CC_THISCALL S4R_CWalkingBase_GoalCheck(game::movement::CWalking *self, int pos) { self->GoalCheck(game::map::MapPosition(pos)); }

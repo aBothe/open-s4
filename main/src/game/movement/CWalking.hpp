@@ -116,6 +116,9 @@ public:
     /* 0x523800 (thiscall, one argument): the deleting destructor of the abstract CWalking (vtable 0x5F933C): sets
        that vtable and frees when bit 0 of flags is set; it does not detach (no walker of this type exists) */
     void *AbstractDeletingDestructor(int flags);
+    /* 0x5237F0 (thiscall, no arguments; ret 0): stores the abstract CWalking vtable (0x5F933C) only, with no zeroing. The one
+       caller seen is a jmp at 0x5BAD23 (not decoded). */
+    void SetVtableOnly();
 
     /* The fields of +0x00 to +0x20 are the properties (ObjectProperties.hpp), the first member: the registry's view
        (ObjectProperties.hpp lists the bytes ObjectBase uses for other meanings: SHARED BY TWO TYPES, USED DIFFERENTLY)
@@ -227,6 +230,7 @@ void CC_THISCALL S4R_CWalkingBase_AttachTo(game::movement::CWalking *self, game:
 void CC_FASTCALL S4R_CWalkingBase_DestroyBase(game::movement::CWalking *self);
 void *CC_THISCALL S4R_CWalkingBase_DeletingDestructor(game::movement::CWalking *self, int flags);
 void *CC_THISCALL S4R_CWalking_AbstractDeletingDestructor(game::movement::CWalking *self, int flags);
+void CC_THISCALL S4R_CWalking_SetVtableOnly(game::movement::CWalking *self);
 void CC_THISCALL S4R_CWalkingBase_SetPosition(game::movement::CWalking *self, int pos, int flags);
 void CC_THISCALL S4R_CWalkingBase_SpreadJob(game::movement::CWalking *self, int center, int flags);
 void CC_THISCALL S4R_CWalkingBase_GoalCheck(game::movement::CWalking *self, int pos);
