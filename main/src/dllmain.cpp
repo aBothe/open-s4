@@ -1439,6 +1439,7 @@ static const hooks::Hook kHooks[] = {
     {0x004A26D0, {0x8B, 0x44, 0x24, 0x04, 0x53}, (void *)S4R_CEffects_Entry_FillFrame, "CEffects::Entry::FillFrame (0x4A26D0; thiscall; three stack arguments; ret 0xC)"},
     {0x004A3A50, {0x53, 0x56, 0x57, 0x8B, 0xF9}, (void *)S4R_CEffects_AddEntry, "CEffects::AddEntry (0x4A3A50; vtable slot 10; thiscall; three stack arguments; ret 0xC)"},
     {0x0051E5A0, {0x8B, 0x4C, 0x24, 0x04, 0x53}, (void *)S4R_CTiling_LinkTile, "CTiling::LinkTile (0x51E5A0; cdecl; one stack argument; plain ret)"},
+    {0x0051E6D0, {0x53, 0x8B, 0x1D, 0x3C, 0x9D}, (void *)S4R_CTiling_RelinkTiles, "CTiling::RelinkTiles (0x51E6D0; cdecl; no stack arguments; plain ret)"},
 {0x00522F20, {0xA1, 0xFC, 0x40, 0x9A, 0x00}, (void *)S4R_CTiling_ReturnGlobal9A40FC, "CTiling::ReturnGlobal9A40FC (slot 14; 0x522F20; reads the global 0x9A40FC)"},
     {0x00523170, {0x33, 0xC0, 0xC2, 0x04, 0x00}, (void *)S4R_CTiling_ReturnZero, "CTiling::ReturnZero (slot 18; 0x523170; returns 0)"},
     {0x00522F10, {0xA1, 0x38, 0x41, 0x9A, 0x00}, (void *)S4R_CTiling_ReturnGlobalDifference, "CTiling::ReturnGlobalDifference (slot 13; 0x522F10; reads 0x9A4138 minus 0x9A40FC)"},

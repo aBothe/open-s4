@@ -526,3 +526,27 @@ void CC_CDECL S4R_CTiling_LinkTile(uint32_t tile)
     game::map::CTiling::LinkTile(static_cast<int32_t>(tile));
     S4R_NO_TAIL_JUMP();
 }
+
+/* 0x51E6D0 (see the header) */
+void game::map::CTiling::RelinkTiles()
+{
+    uint32_t *const cellWords = reinterpret_cast<uint32_t *>(0x0083DB2Cu);
+    for (uint32_t k = 0; k < 0x1080u; ++k) {
+        cellWords[k] = 0;
+    }
+    const int32_t count = GAME_VAR(int32_t, 0x00869D3C);
+    if (count < 10) {
+        return;
+    }
+    for (int32_t i = 10; i <= count; ++i) {
+        if (GAME_VAR(uint32_t, 0x009040F8u + 20u * static_cast<uint32_t>(i)) < 0xFFFFFFFDu) {
+            LinkTile(i);
+        }
+    }
+}
+
+void CC_CDECL S4R_CTiling_RelinkTiles()
+{
+    game::map::CTiling::RelinkTiles();
+    S4R_NO_TAIL_JUMP();
+}
