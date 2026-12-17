@@ -1686,6 +1686,7 @@ static const hooks::Hook kHooks[] = {
     {0x0041F8E0, {0xA0, 0x02, 0x4C, 0x79, 0x00}, (void *)S4R_CBuilding_FillGlobals, "CBuilding::FillGlobals (slot 5; 0x41F8E0; fills the globals 0x732CF0 to 0x732CAE from this and the role's slot 5; returns 0x732C98)"},
     {0x00514FE0, {0x8B, 0x41, 0x04, 0x85, 0xC0}, (void *)msvc6::S4R_MsvcNodeCursor_SeekNonEmpty, "msvc6::MsvcNodeCursor::SeekNonEmpty (guess: owner not known; 0x514FE0; seeks the first node with a positive count and returns bool)"},
     {0x0058AAB0, {0x8B, 0x51, 0x08, 0x56, 0x8B}, (void *)S4R_TextLineReader_NextChar, "TextLineReader::NextChar (guess: owner not known; 0x58AAB0; folds CR and CRLF into LF and counts lines and columns)"},
+    {0x00580170, {0x53, 0x56, 0x57, 0x8B, 0xF9}, (void *)S4R_CSimpleNet_PollNodes, "CSimpleNet::PollNodes (vtable slot 5; 0x580170; polls the timed node list and logs each expired node)"},
     {0x00580590, {0x8B, 0x44, 0x24, 0x04, 0x50}, (void *)S4R_CSimpleNet_StoreAddressAndConvert, "CSimpleNet::StoreAddressAndConvert (vtable slot 11; 0x580590; stores the argument at 0xA31C24 and returns the Winsock inet_ntoa result)"},
     {0x0057EC20, {0x51, 0x8A, 0x81, 0xD0, 0x00}, (void *)S4R_CSimpleNet_CopyBufferTo, "CSimpleNet::CopyBufferTo (vtable slot 2; 0x57EC20; copies the string at +0xD0 into the output string)"},
     {0x004966A0, {0x8B, 0xC1, 0x8B, 0x4C, 0x24}, (void *)msvc6::S4R_MsvcPairIterBool_Init, "msvc6::MsvcPairIterBool::Init (guess: the pair constructor behind the map insert 0x496450; 0x4966A0; copies the dword and the byte; returns this)"},

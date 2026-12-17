@@ -267,3 +267,53 @@ msvc6::MsvcString *CC_THISCALL S4R_CSimpleNet_CopyBufferTo(CSimpleNet *self, msv
     S4R_NO_TAIL_JUMP();
     return result;
 }
+
+/* 0x580170 (vtable slot 5), see CSimpleNet.hpp */
+#define S4R_WINMM_timeGetTime ((uint32_t (CC_STDCALL *)(void))IAT_PTR(0x005C194C))  /* WINMM timeGetTime */
+#define S4R_SIMPLENET_TIMEOUT (*reinterpret_cast<const uint32_t *>(0x00A31B70))
+
+bool CSimpleNet::PollNodes()
+{
+    typedef bool (CC_THISCALL *CheckFn)(void *, uint32_t *);
+    typedef void *(CC_THISCALL *ConvertFn)(void *, uint32_t);
+
+    uint8_t *const self = reinterpret_cast<uint8_t *>(this);
+    if (*reinterpret_cast<const uint32_t *>(self + 0xC0) == 0) {
+        return true;
+    }
+    const uint32_t now = S4R_WINMM_timeGetTime();
+    uint8_t *head = *reinterpret_cast<uint8_t *const *>(self + 0xBC);
+    uint8_t *node = *reinterpret_cast<uint8_t *const *>(head);
+    if (node == head) {
+        return true;
+    }
+    for (;;) {
+        uint32_t *const stamp = reinterpret_cast<uint32_t *>(node + 8);
+        if (static_cast<uint32_t>(*stamp + S4R_SIMPLENET_TIMEOUT) < now) {
+            *reinterpret_cast<uint32_t *>(node + 0xC) += 1;
+            *stamp = now;
+            const CheckFn check = reinterpret_cast<CheckFn>((*reinterpret_cast<void *const *const *>(self))[0x48 / 4]);
+            if (!check(self, stamp)) {
+                return false;
+            }
+            const uint32_t count = *reinterpret_cast<uint32_t *>(node + 0xC);
+            const ConvertFn convert = reinterpret_cast<ConvertFn>((*reinterpret_cast<void *const *const *>(self))[0x2C / 4]);
+            const char *const text = static_cast<const char *>(convert(self, *reinterpret_cast<uint32_t *>(node + 0x10)));
+            const uint32_t bits = (*reinterpret_cast<uint32_t *>(node + 0x16) >> 2) & 0x3FF;
+            const uint32_t word = *reinterpret_cast<uint16_t *>(node + 0x1A);
+            ((void (CC_CDECL *)(const char *, ...))0x004F69B0)(reinterpret_cast<const char *>(0x006652CC), bits, word, text, count);
+        }
+        node = *reinterpret_cast<uint8_t *const *>(node);
+        head = *reinterpret_cast<uint8_t *const *>(self + 0xBC);
+        if (node == head) {
+            return true;
+        }
+    }
+}
+
+bool CC_THISCALL S4R_CSimpleNet_PollNodes(game::net::CSimpleNet *self)
+{
+    const bool result = self->PollNodes();
+    S4R_NO_TAIL_JUMP();
+    return result;
+}

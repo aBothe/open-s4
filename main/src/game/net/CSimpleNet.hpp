@@ -62,6 +62,14 @@ public:
      * first n bytes (n is 0 there); when the source is whole and its buffer is not at the count limit 0xFE, it shares the
      * buffer (refcount + 1); otherwise it grows out and copies the bytes and writes the terminator. */
     msvc6::MsvcString *CopyBufferTo(msvc6::MsvcString *out);
+
+    /* Vtable slot 5 at 0x580170 (thiscall, no stack argument; returns al): walks the circular list whose sentinel is
+     * pointed to by +0xBC, but only when +0xC0 is set. For each node whose stamp at +8 plus the timeout at 0xA31B70 is
+     * older than timeGetTime, it increments the count at +0xC, stamps the time, calls the slot 18 predicate with the
+     * stamp address, and returns false when the predicate fails. Otherwise it logs the count, the slot 11 string of
+     * +0x10, the bits from +0x16 and the word at +0x1A through 0x4F69B0. Returns true when the walk is complete.
+     * The name is a guess from the behaviour. */
+    bool PollNodes();
 };
 }
 
@@ -73,5 +81,6 @@ uint32_t CC_THISCALL S4R_CSimpleNet_ReturnDword19C(game::net::CSimpleNet *self);
 uint8_t CC_THISCALL S4R_CSimpleNet_ReturnByteCC(game::net::CSimpleNet *self); /* 0x57EC10 */
 void *CC_THISCALL S4R_CSimpleNet_StoreAddressAndConvert(void *self, uint32_t address); /* 0x580590; self is unused */
 msvc6::MsvcString *CC_THISCALL S4R_CSimpleNet_CopyBufferTo(game::net::CSimpleNet *self, msvc6::MsvcString *out); /* 0x57EC20 */
+bool CC_THISCALL S4R_CSimpleNet_PollNodes(game::net::CSimpleNet *self); /* 0x580170 */
 
 #endif
