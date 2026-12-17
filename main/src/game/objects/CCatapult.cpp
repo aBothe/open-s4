@@ -319,6 +319,53 @@ void CC_THISCALL S4R_CCatapult_AccumulateStep(game::simulation::CCatapult *self,
     S4R_NO_TAIL_JUMP();   /* keeps the ret 4 of this function */
 }
 
+/* 0x463F60 (thiscall, no arguments; ret 0): see CCatapult.hpp. The call of 0x47BC10 is made by address: it is a mixin
+   function with three stack arguments that it cleans up (ret 0xC). */
+void game::simulation::CCatapult::Slot36()
+{
+    uint8_t *self = reinterpret_cast<uint8_t *>(this);
+    const uint8_t *counter = *reinterpret_cast<uint8_t *const *>(0x00A32A04u);
+    const uint32_t base = *reinterpret_cast<const uint32_t *>(0x005CB7F8u);
+    const uint32_t edi = *reinterpret_cast<const uint32_t *>(counter + 0x20);
+    if (*reinterpret_cast<const uint32_t *>(self + 0xD0) + base < edi) {
+        LoadFromNeighbourPile();
+        const uint32_t id = FindNearbyWord0C17();
+        if (id != 0) {
+            AccumulateStep(id);
+        }
+        *reinterpret_cast<uint32_t *>(self + 0xD0) = edi;
+    }
+    const bool reached = edi >= *reinterpret_cast<const uint32_t *>(self + 0x70);
+    const uint8_t slotResult = ((uint8_t(CC_THISCALL *)(void *))VFUNC(this, 51))(this);
+    uint32_t flags = (slotResult != 0 ? 0u : 2u) | (reached ? 0u : 1u);
+    if ((*reinterpret_cast<const uint32_t *>(self + 0x14) & 0x8000u) == 0) {
+        ((void(CC_THISCALL *)(void *, void *, uint32_t, uint32_t))0x0047BC10u)(self + 0xB0, this, edi, flags);
+    }
+}
+
+void CC_THISCALL S4R_CCatapult_Slot36(game::simulation::CCatapult *self)
+{
+    self->Slot36();
+    S4R_NO_TAIL_JUMP();
+}
+
+/* 0x463DF0 (thiscall, two stack arguments; ret 8): see CCatapult.hpp. */
+void game::simulation::CCatapult::Slot33(uint32_t unusedA, uint32_t factor)
+{
+    (void)unusedA;
+    uint8_t *self = reinterpret_cast<uint8_t *>(this);
+    const uint32_t constant = ((uint32_t(CC_THISCALL *)(void *))VFUNC(this, 57))(this);
+    const uint8_t product = static_cast<uint8_t>(static_cast<uint8_t>(constant) * static_cast<uint8_t>(factor));
+    *reinterpret_cast<uint32_t *>(self + 0xCC) = 0;
+    self[0x6B] = static_cast<uint8_t>(self[0x6B] + product);
+}
+
+void CC_THISCALL S4R_CCatapult_Slot33(game::simulation::CCatapult *self, uint32_t unusedA, uint32_t factor)
+{
+    self->Slot33(unusedA, factor);
+    S4R_NO_TAIL_JUMP();   /* keeps the ret 8 of this function */
+}
+
 CC_THISCALL game::simulation::CCatapult *S4R_CCatapult_DeletingDestructor(game::simulation::CCatapult *self, uint32_t flags)
 {
     game::simulation::CCatapult *result = self->DeletingDestructor(flags);

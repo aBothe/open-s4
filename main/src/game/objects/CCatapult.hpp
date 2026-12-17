@@ -74,6 +74,19 @@ public:
     /* 0x46E780 (thiscall, one argument not read; ret 4; not a virtual slot). Calls the virtual slot 10 of this; when its result is
        below the dword at +0x30 of the record at +0x60, adds the byte at 0x732BB0 to the byte at +0x21. The name is a guess. */
     void AccumulateStep(uint32_t unusedA);
+
+    /* 0x463F60 (thiscall, no arguments; ret 0; virtual slot 36, the per-tick routine called by Slot47). It reads the counter
+       object at the global 0xA32A04 (dword +0x20, edi) and the global 0x5CB7F8. When the dword at +0xD0 plus the global is
+       below edi, it calls LoadFromNeighbourPile, then FindNearbyWord0C17, and when that id is non-zero AccumulateStep(id);
+       then it stores edi at +0xD0. Afterwards it calls the virtual slot 51 and computes flags: 0 or 2 by its result, plus 1
+       when edi is below the dword at +0x70. When the bit 0x8000 of +0x14 is clear, it calls 0x47BC10 on the mixin (+0xB0)
+       with (this, edi, flags). The name is a guess. */
+    void Slot36();
+
+    /* 0x463DF0 (thiscall, two stack arguments; ret 8; virtual slot 33). It takes the class constant (virtual slot 57, 4) and
+       multiplies its low byte by the low byte of the second argument; the first argument is not read. It clears the dword at
+       +0xCC and adds the product to the byte at +0x6B. The name is a guess. */
+    void Slot33(uint32_t unusedA, uint32_t factor);
 };
 
 }
@@ -90,5 +103,7 @@ uint32_t CC_THISCALL S4R_CCatapult_RatioTableEntry(game::simulation::CCatapult *
 uint32_t CC_THISCALL S4R_CCatapult_LevelTableEntry(game::simulation::CCatapult *self);
 uint32_t CC_THISCALL S4R_CCatapult_Slot5(game::simulation::CCatapult *self);
 void CC_THISCALL S4R_CCatapult_AccumulateStep(game::simulation::CCatapult *self, uint32_t unusedA);
+void CC_THISCALL S4R_CCatapult_Slot36(game::simulation::CCatapult *self);
+void CC_THISCALL S4R_CCatapult_Slot33(game::simulation::CCatapult *self, uint32_t unusedA, uint32_t factor);
 
 #endif
