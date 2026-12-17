@@ -324,7 +324,7 @@ Generated from `tools\rtti.py` (the binary's RTTI names) and the source tree: "d
 | IEntity | 5CBEE0 | not declared |  | 0 |
 | IEventEngine | 604958 | declared only | engine/IEventEngine.hpp | 0 |
 | IEventHandler | 5D7608 | not declared |  | 0 |
-| IExtraCD | 5DC2FC | declared only | addons/IExtraCD.hpp | 0 |
+| IExtraCD | 5DC2FC | covered (declared, hooked) | addons/IExtraCD.hpp | 1 |
 | IFileEx | 5C1CB4 | not declared |  | 0 |
 | IFlyingEntity | 5CB9BC | covered (declared, hooked) | game/objects/IFlyingEntity.hpp | 2 |
 | IFogging | 5F7E40 | not declared |  | 0 |
@@ -333,7 +333,7 @@ Generated from `tools\rtti.py` (the binary's RTTI names) and the source tree: "d
 | INetworkEngine | 604058 | not declared |  | 0 |
 | IPileRole | 5C3708 | covered (declared, hooked) | game/roles/IPileRole.hpp | 4 |
 | IS4ChunkObject | 5CC820 | not declared |  | 0 |
-| IScriptFile | 5D6634 | declared only | game/script/IScriptFile.hpp | 0 |
+| IScriptFile | 5D6634 | covered (declared, hooked) | game/script/IScriptFile.hpp | 1 |
 | ISelectableSettlerRole | 5C80DC | covered (declared, hooked) | game/roles/ISelectableSettlerRole.hpp | 9 |
 | ISettlerRole | 5C67A8 | covered (declared, hooked) | game/roles/ISettlerRole.hpp | 24 |
 | ISimpleNet | 604518 | not declared |  | 0 |
@@ -343,4 +343,4 @@ Generated from `tools\rtti.py` (the binary's RTTI names) and the source tree: "d
 | strstreambuf | 5C91B0 | not declared |  | 0 |
 | type_info | 604FCC | not declared |  | 0 |
 
-Totals: covered 263, declared only 8, not declared 67, of 338 distinct names.
+Totals: covered 265, declared only 6, not declared 67, of 338 distinct names.

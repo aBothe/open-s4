@@ -11,7 +11,13 @@ public:
     virtual ~IScriptFile() {}
     virtual const void *Data() = 0; /* slot 1 (0x487bc0 for CStdScriptFile) */
     virtual unsigned    Size() = 0; /* slot 2 (0x487bd0 for CStdScriptFile) */
+
+    /* 0x487B50 (vtable slot 0 of the original vtable 0x5D6634; thiscall, one stack argument; ret 4): stores the vtable,
+     * frees the object when bit 0 of flags is set, returns this */
+    void *DeletingDestructor(uint8_t flags);
 };
 }
+
+void *CC_THISCALL S4R_IScriptFile_DeletingDestructor(game::script::IScriptFile *self, uint8_t flags); /* 0x487B50 */
 
 #endif
