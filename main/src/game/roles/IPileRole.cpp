@@ -105,3 +105,26 @@ void CC_THISCALL S4R_IPileRole_NoOpSlot16(game::roles::IPileRole *self, int32_t 
     self->NoOpSlot16(unused);
     S4R_NO_TAIL_JUMP();
 }
+
+void game::roles::IPileRole::NoOpSlot12(int32_t first, int32_t second)
+{
+    (void)first;
+    (void)second;
+}
+
+void CC_THISCALL S4R_IPileRole_NoOpSlot12(game::roles::IPileRole *self, int32_t first, int32_t second)
+{
+    self->NoOpSlot12(first, second);
+    S4R_NO_TAIL_JUMP();
+}
+
+void game::roles::IPileRole::NoOpSlot17(int32_t unused)
+{
+    (void)unused;
+}
+
+void CC_THISCALL S4R_IPileRole_NoOpSlot17(game::roles::IPileRole *self, int32_t unused)
+{
+    self->NoOpSlot17(unused);
+    S4R_NO_TAIL_JUMP();
+}

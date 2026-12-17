@@ -26,6 +26,9 @@ public:
 
     /* 0x412AA0 (thiscall, one argument, unused; ret 4; virtual slot 28): returns the word at +0x0C (the decorative object's word, see CDecoObject::LookupWord0C), zero-extended */
     uint16_t ReturnWord0C(int32_t unused);
+
+    /* 0x412A00 (thiscall, no arguments; ret 0; virtual slot 25, LogicUpdate): the stone has no tick work, the original is a bare ret */
+    void LogicUpdate();
     /* 0x4127E0 (thiscall, no arguments; ret 0): sets the vtable to CStone's, clears the terrain byte of the cell when the stone
        cannot be built over (buildOver TooBig), and runs the decorative interface's destructor */
     void Destruct();
@@ -39,5 +42,6 @@ game::simulation::CStone *CC_THISCALL S4R_CStone_ScalarDeleting(game::simulation
 int32_t CC_THISCALL S4R_CStone_ReturnThirtyTwo(game::simulation::CStone *self);
 int32_t CC_THISCALL S4R_CStone_ReturnWord0C(game::simulation::CStone *self, int32_t unused);
 void CC_THISCALL S4R_CStone_Destruct(game::simulation::CStone *self);
+void CC_THISCALL S4R_CStone_LogicUpdate(game::simulation::CStone *self); /* 0x412A00 */
 
 #endif

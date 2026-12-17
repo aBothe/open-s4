@@ -37,6 +37,8 @@ public:
 
     /* 0x41C000 (thiscall, one argument; ret 4; virtual slot 16): a no-op. The name is a guess. */
     void NoOpSlot16(int32_t unused);
+    void NoOpSlot12(int32_t first, int32_t second);
+    void NoOpSlot17(int32_t unused);
     /* 0x419400 (thiscall, two arguments; ret 8): virtual slot 18. Returns false (xor al, al); the two arguments are not
        read. Name not known: see UNCERTAIN in the report. */
     uint8_t Slot18Query(void *a, void *b);
@@ -71,5 +73,7 @@ void CC_THISCALL S4R_IPileRole_SetVtableOnly(game::roles::IPileRole *self);
 
 void CC_THISCALL S4R_IPileRole_NoOpSlot10(game::roles::IPileRole *self, int32_t unused); /* 0x4193F0 */
 void CC_THISCALL S4R_IPileRole_NoOpSlot16(game::roles::IPileRole *self, int32_t unused); /* 0x41C000 */
+void CC_THISCALL S4R_IPileRole_NoOpSlot12(game::roles::IPileRole *self, int32_t first, int32_t second); /* 0x41BFC0 */
+void CC_THISCALL S4R_IPileRole_NoOpSlot17(game::roles::IPileRole *self, int32_t unused); /* 0x41C010 */
 
 #endif

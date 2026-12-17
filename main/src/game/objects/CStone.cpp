@@ -74,3 +74,14 @@ int32_t CC_THISCALL S4R_CStone_ReturnWord0C(game::simulation::CStone *self, int3
     S4R_NO_TAIL_JUMP();
     return result;
 }
+
+void game::simulation::CStone::LogicUpdate()
+{
+    /* the stone has no tick work: the original at 0x412A00 is a bare ret */
+}
+
+void CC_THISCALL S4R_CStone_LogicUpdate(game::simulation::CStone *self)
+{
+    self->LogicUpdate();
+    S4R_NO_TAIL_JUMP();
+}
