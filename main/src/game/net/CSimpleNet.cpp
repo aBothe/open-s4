@@ -377,6 +377,17 @@ void CC_THISCALL S4R_CSimpleNet_SetMessage(CSimpleNet *self, const char *text, b
     S4R_NO_TAIL_JUMP();
 }
 
+void CSimpleNet::SetMessageLiteral()
+{
+    SetMessage(reinterpret_cast<const char *>(0x006829C4), false);
+}
+
+void CC_THISCALL S4R_CSimpleNet_SetMessageLiteral(CSimpleNet *self)
+{
+    self->SetMessageLiteral();
+    S4R_NO_TAIL_JUMP();
+}
+
 /* 0x580170 (vtable slot 5), see CSimpleNet.hpp */
 #define S4R_WINMM_timeGetTime ((uint32_t (CC_STDCALL *)(void))IAT_PTR(0x005C194C))  /* WINMM timeGetTime */
 #define S4R_SIMPLENET_TIMEOUT (*reinterpret_cast<const uint32_t *>(0x00A31B70))
