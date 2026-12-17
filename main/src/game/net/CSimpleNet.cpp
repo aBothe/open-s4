@@ -534,3 +534,73 @@ bool CC_THISCALL S4R_CSimpleNet_ReceivePacket(game::net::CSimpleNet *self, uint3
     S4R_NO_TAIL_JUMP();
     return result;
 }
+
+/* 0x4F69B0 (cdecl: the format, then its two arguments): the trace used by the message removal */
+#define S4R_SIMPLENET_TRACE_MSG ((void (CC_CDECL *)(const char *, int, const char *))0x004F69B0)
+/* the same trace with only the text (the original pushes two arguments on this branch) */
+#define S4R_SIMPLENET_TRACE_MSG_NONE ((void (CC_CDECL *)(const char *, const char *))0x004F69B0)
+
+/* 0x57FE70 (thiscall, one stack argument; ret 4; virtual slot 20; returns bool; the name is a guess) */
+bool CSimpleNet::RemoveAcknowledged(uint32_t seq)
+{
+    uint8_t *const self = reinterpret_cast<uint8_t *>(this);
+    if (*reinterpret_cast<const uint32_t *>(self + 0xC0) == 0)
+        return true;
+
+    uint8_t *const sentinel = *reinterpret_cast<uint8_t *const *>(self + 0xBC);
+    uint8_t *node = *reinterpret_cast<uint8_t *const *>(sentinel);
+    const uint32_t want = seq & 0xFFFFu;
+    while (node != sentinel) {
+        /* the sequence is bits 2-11 of the dword at node+0x16 (inside the SendBlock header) */
+        const uint32_t got = (*reinterpret_cast<const uint32_t *>(node + 0x16) >> 2) & 0x3FFu;
+        if (got == want) {
+            EraseNode(self + 0xB8, node);
+            return true;
+        }
+        node = *reinterpret_cast<uint8_t *const *>(node);
+    }
+    return false;
+}
+
+/* 0x57FEE0 (thiscall, one stack argument; ret 4; virtual slot 13; the name is a guess) */
+void CSimpleNet::RemoveMessagesForAddress(uint32_t address)
+{
+    uint8_t *const self = reinterpret_cast<uint8_t *>(this);
+    uint32_t removed = 0;
+    if (*reinterpret_cast<const uint32_t *>(self + 0xC0) != 0) {
+        uint8_t *const sentinel = *reinterpret_cast<uint8_t *const *>(self + 0xBC);
+        uint8_t *node = *reinterpret_cast<uint8_t *const *>(sentinel);
+        while (node != sentinel) {
+            if (*reinterpret_cast<const uint32_t *>(node + 0x10) == address) {
+                EraseNode(self + 0xB8, node);
+                ++removed;
+                if (*reinterpret_cast<const uint32_t *>(self + 0xC0) == 0)
+                    break;
+                /* after a removal the scan starts again from the first node */
+                node = *reinterpret_cast<uint8_t *const *>(sentinel);
+            } else {
+                node = *reinterpret_cast<uint8_t *const *>(node);
+            }
+        }
+    }
+
+    /* the text comes from slot 11 (+0x2C) with the address */
+    const char *const text = ((const char *(CC_THISCALL *)(void *, uint32_t))((*reinterpret_cast<void *const *const *>(self))[0x2C / 4]))(self, address);
+    if (removed != 0)
+        S4R_SIMPLENET_TRACE_MSG("SimpleNet.cpp: Removed %d msgs for IP %s!", static_cast<int>(removed), text);
+    else
+        S4R_SIMPLENET_TRACE_MSG_NONE("SimpleNet.cpp: No msgs could be removed for IP %s!", text);
+}
+
+bool CC_THISCALL S4R_CSimpleNet_RemoveAcknowledged(game::net::CSimpleNet *self, uint32_t seq)
+{
+    const bool result = self->RemoveAcknowledged(seq);
+    S4R_NO_TAIL_JUMP();
+    return result;
+}
+
+void CC_THISCALL S4R_CSimpleNet_RemoveMessagesForAddress(game::net::CSimpleNet *self, uint32_t address)
+{
+    self->RemoveMessagesForAddress(address);
+    S4R_NO_TAIL_JUMP();
+}

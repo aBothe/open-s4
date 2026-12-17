@@ -1691,6 +1691,8 @@ static const hooks::Hook kHooks[] = {
     {0x0058AAB0, {0x8B, 0x51, 0x08, 0x56, 0x8B}, (void *)S4R_TextLineReader_NextChar, "TextLineReader::NextChar (guess: owner not known; 0x58AAB0; folds CR and CRLF into LF and counts lines and columns)"},
     {0x0057FF80, {0x81, 0xEC, 0x20, 0x04, 0x00}, (void *)S4R_CSimpleNet_SendPacket, "CSimpleNet::SendPacket (vtable slot 8; 0x57FF80; name guessed; packs a record into 0xA31C28, queues it when flagged, and sends it through slot 18)"},
     {0x0057FC00, {0x83, 0xEC, 0x18, 0x8B, 0x44}, (void *)S4R_CSimpleNet_ReceivePacket, "CSimpleNet::ReceivePacket (vtable slot 7; 0x57FC00; name guessed)"},
+    {0x0057FE70, {0x56, 0x8B, 0xF1, 0x57, 0x8B}, (void *)S4R_CSimpleNet_RemoveAcknowledged, "CSimpleNet::RemoveAcknowledged (vtable slot 20; 0x57FE70; name guessed)"},
+    {0x0057FEE0, {0x53, 0x8B, 0x5C, 0x24, 0x08}, (void *)S4R_CSimpleNet_RemoveMessagesForAddress, "CSimpleNet::RemoveMessagesForAddress (vtable slot 13; 0x57FEE0; name guessed)"},
     {0x0057FB00, {0x83, 0xEC, 0x08, 0x53, 0x55}, (void *)S4R_CSimpleNet_SelectSockets, "CSimpleNet::SelectSockets (vtable slot 6; 0x57FB00; builds a select fd set from the socket list and polls it with a zero timeout)"},
     {0x00580170, {0x53, 0x56, 0x57, 0x8B, 0xF9}, (void *)S4R_CSimpleNet_PollNodes, "CSimpleNet::PollNodes (vtable slot 5; 0x580170; polls the timed node list and logs each expired node)"},
     {0x00580590, {0x8B, 0x44, 0x24, 0x04, 0x50}, (void *)S4R_CSimpleNet_StoreAddressAndConvert, "CSimpleNet::StoreAddressAndConvert (vtable slot 11; 0x580590; stores the argument at 0xA31C24 and returns the Winsock inet_ntoa result)"},

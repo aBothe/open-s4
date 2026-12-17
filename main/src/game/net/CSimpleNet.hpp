@@ -105,6 +105,16 @@ public:
      * A header with bit 1 is an ack: slot 20 gets its sequence and the call returns true at once. A header with bit 0 asks
      * for an ack, which is sent with sendto. A recvfrom or sendto failure formats WSAGetLastError and passes it to slot 21. */
     bool ReceivePacket(uint32_t *data, uint32_t *length);
+
+    /* Vtable slot 20 at 0x57FE70 (thiscall, one stack argument, ret 4; returns bool; the name is a guess): removes the first
+     * node of the list at +0xB8 whose sequence (bits 2-11 of the dword at node+0x16) equals the argument, and returns true.
+     * It returns true at once when the count at +0xC0 is zero, and false when the list is not empty and nothing matches. */
+    bool RemoveAcknowledged(uint32_t seq);
+
+    /* Vtable slot 13 at 0x57FEE0 (thiscall, one stack argument, ret 4; the name is a guess): removes every node whose dword
+     * at +0x10 equals the argument, restarting the scan after each removal. It then traces through 0x4F69B0 with
+     * "Removed %d msgs for IP %s!" or "No msgs could be removed for IP %s!", the text coming from slot 11 (+0x2C). */
+    void RemoveMessagesForAddress(uint32_t address);
 };
 }
 
@@ -120,6 +130,8 @@ bool CC_THISCALL S4R_CSimpleNet_PollNodes(game::net::CSimpleNet *self); /* 0x580
 bool CC_THISCALL S4R_CSimpleNet_SelectSockets(game::net::CSimpleNet *self, int which); /* 0x57FB00 */
 void CC_THISCALL S4R_CSimpleNet_SendPacket(game::net::CSimpleNet *self, uint32_t arg1, uint32_t arg2, const uint8_t *src, uint32_t len, uint32_t queued, uint32_t compress); /* 0x57FF80 */
 bool CC_THISCALL S4R_CSimpleNet_ReceivePacket(game::net::CSimpleNet *self, uint32_t *data, uint32_t *length); /* 0x57FC00 */
+bool CC_THISCALL S4R_CSimpleNet_RemoveAcknowledged(game::net::CSimpleNet *self, uint32_t seq); /* 0x57FE70 */
+void CC_THISCALL S4R_CSimpleNet_RemoveMessagesForAddress(game::net::CSimpleNet *self, uint32_t address); /* 0x57FEE0 */
 
 static_assert(sizeof(game::net::CSimpleNet::SendBlock) == 0x812, "CSimpleNet::SendBlock is 0x812 bytes");
 
