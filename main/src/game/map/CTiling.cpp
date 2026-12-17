@@ -158,3 +158,38 @@ void CC_CDECL S4R_CTiling_SetBorderFlags()
 {
     game::map::CTiling::SetBorderFlags();
 }
+
+/* 0x51F520 (cdecl, two arguments (x, y), ret 0): see the header. The type of an object id is the low nibble of the dword at
+   0x9040F8 + 20 * id; the cell records at 0x9A413C are 4 bytes each, the id table at 0x9A4124 is one word per cell. */
+void game::map::CTiling::UpdateEdgeFlag(int32_t x, int32_t y)
+{
+    const uint32_t width = GAME_VAR(uint32_t, 0x009A4134);
+    const int32_t idx = static_cast<int32_t>(width) * y + x;
+    uint8_t *const cells = GAME_VAR(uint8_t *, 0x009A413C);
+    const uint16_t *const ids = GAME_VAR(const uint16_t *, 0x009A4124);
+    const bool inner = static_cast<uint32_t>(x - 1) < width - 2 && static_cast<uint32_t>(y - 1) < width - 2;
+    bool set = false;
+    if (inner) {
+        const uint32_t type = GAME_VAR(uint32_t, 0x009040F8 + 20u * ids[idx]) & 0xF;
+        if (type != 0) {
+            for (int32_t k = 0; k < 6 && !set; ++k) {
+                const int32_t offset = GAME_VAR(int32_t, 0x009040D8 + 4 * k);
+                const int32_t n = idx + offset;
+                const uint32_t neighbourType = GAME_VAR(uint32_t, 0x009040F8 + 20u * ids[n]) & 0xF;
+                if (neighbourType == type)
+                    continue;
+                if (cells[n * 4 + 1] > 8)
+                    set = true;
+            }
+        }
+    }
+    if (set)
+        cells[idx * 4 + 3] |= 0x80;
+    else
+        cells[idx * 4 + 3] &= 0x7F;
+}
+
+void CC_CDECL S4R_CTiling_UpdateEdgeFlag(int32_t x, int32_t y)
+{
+    game::map::CTiling::UpdateEdgeFlag(x, y);
+}

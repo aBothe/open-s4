@@ -59,6 +59,11 @@ public:
        on its border: row 0, row W-1, column 0 and column W-1 */
     static void SetBorderFlags();
 
+    /* 0x51F520 (cdecl, two arguments (x, y); ret 0): the flag 0x80 (byte +3 of the 4-byte cell at 0x9A413C) of the cell
+       (x, y), set when an inner cell has a neighbour (six offsets at 0x9040D8..0x9040EC) of another object type whose
+       byte +1 is above 8; cleared otherwise and for a cell of type 0 */
+    static void UpdateEdgeFlag(int32_t x, int32_t y);
+
     /* 0x51F4F0 (cdecl, no arguments; ret 0): when the word at 0x9A4130 is set, clears it and the four words 0x9A4134..0x9A4140 */
     static void ClearGlobalWords();
 
@@ -87,5 +92,6 @@ void CC_THISCALL S4R_CTiling_ResetTables(game::map::CTiling *self);
 void CC_THISCALL S4R_CTiling_Tick(game::map::CTiling *self);
 void CC_CDECL S4R_CTiling_ClearGlobalWords();
 void CC_CDECL S4R_CTiling_SetBorderFlags();
+void CC_CDECL S4R_CTiling_UpdateEdgeFlag(int32_t x, int32_t y);
 
 #endif
