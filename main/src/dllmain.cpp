@@ -120,6 +120,7 @@
 #include "addons/CRegistry.hpp"
 #include "config/CConfigVar.hpp"
 #include "config/CConfigVarArray.hpp"
+#include "config/CConfigManager.hpp"
 #include "game/objects/CDecoObject.hpp"
 #include "game/objects/CTree.hpp"
 #include "game/objects/CPlant.hpp"
@@ -1371,6 +1372,7 @@ static const hooks::Hook kHooks[] = {
     {0x00403B00, {0x8D, 0x41, 0x04, 0xC3, 0x90}, (void *)S4R_CFile_ReturnNameAddress, "CFile::ReturnNameAddress (slot 3; 0x403B00; returns the address of name)"},
     {0x00450D10, {0x32, 0xC0, 0xC2, 0x04, 0x00}, (void *)S4R_CMushroomFarmerRole_ReturnFalse, "CMushroomFarmerRole::ReturnFalse (slot 15; 0x450D10; returns false)"},
     {0x004506B0, {0x8B, 0x44, 0x24, 0x04, 0x50}, (void *)S4R_CMushroomFarmerRole_ReregisterWalker, "CMushroomFarmerRole::ReregisterWalker (slot 3; 0x4506B0; forwards to the registration 0x526010)"},
+    {0x004506C0, {0x8B, 0x44, 0x24, 0x04, 0x50}, (void *)S4R_CMushroomFarmerRole_ReregisterWalkerSlot11, "CMushroomFarmerRole::ReregisterWalkerSlot11 (slot 11; 0x4506C0; registration of CWalking)"},
     {0x00589080, {0x8B, 0x41, 0x2C, 0x50, 0xFF}, (void *)S4R_CFile_Tell, "CFile::Tell", true},
     {0x00589090, {0x53, 0x55, 0x56, 0x8B, 0xF1}, (void *)S4R_CFile_GetSize, "CFile::GetSize"},
     {0x005890D0, {0x8B, 0x41, 0x2C, 0x8B, 0x40}, (void *)S4R_CFile_IsEof, "CFile::IsEof"},
@@ -2982,6 +2984,8 @@ static const hooks::Hook kHooks[] = {
     {0x004A3590, {0x56, 0x8B, 0x74, 0x24, 0x08}, (void *)S4R_CEffects_LinkEntry, "CEffects::LinkEntry (0x4A3590; entry table at +0x41B0; grid at +0x20B0)"},
     {0x004A3690, {0x83, 0xEC, 0x10, 0xA1, 0x04}, (void *)S4R_CEffects_SweepEntries, "CEffects::SweepEntries (0x4A3690; thiscall; no arguments; ret; expiry sweep and free-list rebuild)"},
     {0x004A4950, {0x8B, 0x54, 0x24, 0x08, 0x56}, (void *)S4R_CFutureEvents_InsertAfter, "CFutureEvents::InsertAfter (0x4A4950; thiscall; two stack arguments; ret 8; links a 24-byte record after another at +0x10)"},
+    {0x004A4D70, {0x33, 0xC0, 0xC2, 0x04, 0x00}, (void *)S4R_CFutureEvents_ReturnZeroSlot7, "CFutureEvents::ReturnZeroSlot7 (slot 7 of 0x5D71A0; 0x4A4D70; returns 0)"},
+    {0x00596780, {0x8B, 0x54, 0x24, 0x04, 0x8B}, (void *)S4R_CConfigManager_Slot1, "CConfigManager::Slot1 (virtual slot 1 of 0x604EF0; 0x596780; slot 16 with (path, 0))"},
     {0x004A49A0, {0x8B, 0x44, 0x24, 0x04, 0x56}, (void *)S4R_CFutureEvents_UnlinkRecord, "CFutureEvents::UnlinkRecord (0x4A49A0; thiscall; one stack argument; ret 4; removes a 24-byte record from the list at +0x10)"},
     {0x004A4A00, {0x53, 0x8B, 0x5C, 0x24, 0x08}, (void *)S4R_CFutureEvents_Schedule, "CFutureEvents::Schedule (0x4A4A00; thiscall; five stack arguments; ret 0x14; returns bool; takes the free-list head and inserts it into the bucket of the time)"},
     {0x004A48F0, {0x8B, 0xD1, 0x56, 0x57, 0xB9}, (void *)S4R_CFutureEvents_Init, "CFutureEvents::Init (0x4A48F0; thiscall; no arguments; ret; clears the record table and chains records 0x22..0x3FFF into the free list)"},

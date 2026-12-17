@@ -50,6 +50,8 @@ public:
      * result and +0xC become hi - 0x21. */
     int32_t Compact();
 
+    /* 0x4A4D70 (vtable slot 7 of 0x5D71A0; thiscall, one stack argument; ret 4): returns 0. The name is a guess. */
+    int32_t ReturnZeroSlot7(int32_t unused);
     /* 0x4A48F0 (thiscall, no stack argument, ret; the name is a guess): clears the 0x60000 bytes of the record table (this + 0x10),
      * sets byte +8 to 0 and dword +0xC to -1, and chains the records 0x22..0x3FFF into the free list: the free head word (+0x3E,
      * the next word of record 1) is 0x22, record 0x22 has prev 1 and next 0x23, each record i in 0x23..0x3FFE has prev i - 1 and
@@ -63,6 +65,7 @@ void CC_THISCALL S4R_CFutureEvents_UnlinkRecord(CFutureEvents *self, uint32_t in
 void CC_THISCALL S4R_CFutureEvents_Sweep(CFutureEvents *self); /* 0x4A4A90 */
 int32_t CC_THISCALL S4R_CFutureEvents_Compact(CFutureEvents *self); /* 0x4A4B40 */
 void CC_THISCALL S4R_CFutureEvents_Init(CFutureEvents *self); /* 0x4A48F0 */
+int32_t CC_THISCALL S4R_CFutureEvents_ReturnZeroSlot7(CFutureEvents *self, int32_t unused); /* 0x4A4D70 */
 bool CC_THISCALL S4R_CFutureEvents_Schedule(CFutureEvents *self, uint32_t kind, uint32_t delay, uint32_t objectId, uint32_t arg4, uint32_t arg5); /* 0x4A4A00 */
 
 #endif

@@ -45,6 +45,9 @@ public:
     }
     /* number of keys of a section (the playlist loader, CSoundManager.cpp, takes it as the number of entries) */
     int GetKeyCount(const char *sec) { return ((int (CC_THISCALL *)(CConfigManager *, const char *))VFUNC(this, 10))(this, sec); }
+    /* 0x596780 (thiscall, one stack argument: the path; virtual slot 1 of VTBL_ConfigManager 0x604EF0; returns eax): calls
+       slot 16 with (path, 0) and returns what that call returns. The name is a guess. */
+    uint32_t Slot1(const char *path);
     void *GetEntry(const char *sec, const char *key)
     {
         return ((void *(CC_THISCALL *)(CConfigManager *, const char *, const char *))VFUNC(this, 6))(this, sec, key);
@@ -81,5 +84,7 @@ static_assert(offsetof(CConfigManager, sections) + offsetof(msvc6::Tree<ConfigMa
 /* its vtables (CConfigManager.cpp) */
 #define VTBL_ConfigManagerBase  ((const void *)0x00604EAC)
 #define VTBL_ConfigManager      ((const void *)0x00604EF0)
+
+void CC_THISCALL S4R_CConfigManager_Slot1(config::CConfigManager *self, const char *path); /* 0x596780 */
 
 #endif

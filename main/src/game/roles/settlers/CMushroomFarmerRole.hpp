@@ -30,6 +30,10 @@ public:
        registration of CWalking (0x526010, Reregister) and returns nothing. */
     void ReregisterWalker(void *walker);
 
+    /* 0x4506C0 (thiscall, one argument: the walker object; ret 4; virtual slot 11): the same forwarder as slot 3, passing the
+       argument to the cdecl registration of CWalking (0x526010). The name is a guess. */
+    void ReregisterWalkerSlot11(void *walker);
+
     /* 0x450550 (thiscall, no arguments; ret 0; returns this): the factory's constructor (type 0xF). The ISettlerRole
        constructor 0x4586C0, then the vtable 0x5C7B54 and the dword +0x2C cleared */
     CMushroomFarmerRole *Construct();
@@ -69,5 +73,6 @@ void CC_THISCALL S4R_CMushroomFarmerRole_WorkStep(game::roles::settlers::CMushro
 int32_t CC_THISCALL S4R_CMushroomFarmerRole_ReturnGlobal629F40(game::roles::settlers::CMushroomFarmerRole *self);
 int32_t CC_THISCALL S4R_CMushroomFarmerRole_ReturnFalse(game::roles::settlers::CMushroomFarmerRole *self, int32_t unused);
 void CC_THISCALL S4R_CMushroomFarmerRole_ReregisterWalker(game::roles::settlers::CMushroomFarmerRole *self, void *walker); /* 0x4506B0 */
+void CC_THISCALL S4R_CMushroomFarmerRole_ReregisterWalkerSlot11(game::roles::settlers::CMushroomFarmerRole *self, void *walker); /* 0x4506C0 */
 
 #endif

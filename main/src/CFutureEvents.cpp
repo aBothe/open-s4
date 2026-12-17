@@ -266,3 +266,17 @@ void CC_THISCALL S4R_CFutureEvents_Init(CFutureEvents *self)
     self->Init();
     S4R_NO_TAIL_JUMP();
 }
+
+/* 0x4A4D70 (vtable slot 7 of 0x5D71A0; thiscall, one stack argument; ret 4): returns 0 */
+int32_t CFutureEvents::ReturnZeroSlot7(int32_t unused)
+{
+    (void)unused;
+    return 0;
+}
+
+int32_t CC_THISCALL S4R_CFutureEvents_ReturnZeroSlot7(CFutureEvents *self, int32_t unused)
+{
+    const int32_t result = self->ReturnZeroSlot7(unused);
+    S4R_NO_TAIL_JUMP();
+    return result;
+}

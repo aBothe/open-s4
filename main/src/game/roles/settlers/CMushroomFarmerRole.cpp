@@ -183,6 +183,17 @@ void CC_THISCALL S4R_CMushroomFarmerRole_ReregisterWalker(game::roles::settlers:
     S4R_NO_TAIL_JUMP();
 }
 
+/* 0x4506C0 (virtual slot 11; thiscall, one argument; ret 4): the same registration as slot 3 */
+void game::roles::settlers::CMushroomFarmerRole::ReregisterWalkerSlot11(void *walker)
+{
+    ((void(CC_CDECL *)(void *))(uintptr_t)0x00526010)(walker);
+}
+
+void CC_THISCALL S4R_CMushroomFarmerRole_ReregisterWalkerSlot11(game::roles::settlers::CMushroomFarmerRole *self, void *walker)
+{
+    self->ReregisterWalkerSlot11(walker);
+    S4R_NO_TAIL_JUMP();
+}
 int32_t CC_THISCALL S4R_CMushroomFarmerRole_ReturnFalse(game::roles::settlers::CMushroomFarmerRole *self, int32_t unused)
 {
     const int32_t result = self->ReturnFalse(unused);
