@@ -107,17 +107,15 @@ void CTilingBlock::AssignIndices(uint32_t base)
     }
 }
 
-namespace {
-
 /* The object at 0x8348C0 as dwords, by byte offset: 0x14 is the count (the record counter), 0x18 the cell grid, 0x418
    the label grid, 0x818 the node table, 0x1018 the entry queue, and 0xC18 + 0x100 * k the list or record k. */
-int32_t &Word(uint32_t offset)
+int32_t &CTilingBlock::Word(uint32_t offset)
 {
     return GAME_VAR(int32_t, 0x008348C0u + offset);
 }
 
-/* 0x51F720 helpers: a new entry (the counter at +0x10) with the value and an unset node. */
-int32_t NewEntry(int32_t value)
+/* a new entry (the counter at +0x10) with the value and an unset node */
+int32_t CTilingBlock::NewEntry(int32_t value)
 {
     const int32_t entry = Word(0x10);
     Word(0x1018u + 4u * (uint32_t)entry) = value;
@@ -126,7 +124,7 @@ int32_t NewEntry(int32_t value)
     return entry;
 }
 
-void ListPush(int32_t list, int32_t item)
+void CTilingBlock::ListPush(int32_t list, int32_t item)
 {
     const uint32_t head = 0xC18u + 0x100u * (uint32_t)list;
     const int32_t n = Word(head);
@@ -135,7 +133,7 @@ void ListPush(int32_t list, int32_t item)
 }
 
 /* closes a run: the node gets the next record number, and the record holds the node */
-void CloseRun(int32_t node)
+void CTilingBlock::CloseRun(int32_t node)
 {
     const int32_t record = Word(0x14);
     Word(0x818u + 4u * (uint32_t)node) = record;
@@ -144,14 +142,12 @@ void CloseRun(int32_t node)
     Word(0x14) = record + 1;
 }
 
-void CloseRunIfOpen(int32_t node)
+void CTilingBlock::CloseRunIfOpen(int32_t node)
 {
     if (Word(0x818u + 4u * (uint32_t)node) < 0) {
         CloseRun(node);
     }
 }
-
-} // namespace
 
 void CTilingBlock::Join(int32_t p1, int32_t p2)
 {

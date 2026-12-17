@@ -566,3 +566,36 @@ uint32_t CC_CDECL S4R_CTiling_ReserveTiles(int32_t delta)
     S4R_NO_TAIL_JUMP();
     return r;
 }
+
+uint32_t game::map::CTiling::FindNeighbour(uint32_t pos, int32_t value, uint32_t index)
+{
+    const int32_t x = (int32_t)(pos & 0xFFFF);
+    const int32_t y = (int32_t)pos >> 16;
+    const uint16_t *grid = GAME_VAR(const uint16_t *, 0x009A4124 + 4 * index);
+    const int32_t width = GAME_VAR(int32_t, 0x009A4134);
+    if ((uint32_t)grid[y * width + x] == (uint32_t)value) {
+        return pos;
+    }
+    const bool interior = (uint32_t)(y - 16) < (uint32_t)(width - 32) && (uint32_t)(x - 2) < (uint32_t)(width - 16);
+    for (int i = 0; i < 720; ++i) {
+        const int32_t dx = (int8_t)GAME_VAR(uint8_t, 0x005F8134 + 4 * i);
+        const int32_t dy = (int8_t)GAME_VAR(uint8_t, 0x005F8135 + 4 * i);
+        if (interior) {
+            if ((uint32_t)grid[width * (y + dy) + (x + dx)] == (uint32_t)value) {
+                return ((uint32_t)(y + dy) << 16) + (uint32_t)(x + dx);
+            }
+        } else if ((uint32_t)(y + dy) < (uint32_t)width && (uint32_t)(x + dx) < (uint32_t)width) {
+            if ((uint32_t)grid[width * (y + dy) + (x + dx)] == (uint32_t)value) {
+                return ((uint32_t)(y + dy) << 16) + (uint32_t)(x + dx);
+            }
+        }
+    }
+    return pos;
+}
+
+uint32_t CC_CDECL S4R_CTiling_FindNeighbour(uint32_t pos, int32_t value, uint32_t index)
+{
+    const uint32_t r = game::map::CTiling::FindNeighbour(pos, value, index);
+    S4R_NO_TAIL_JUMP();
+    return r;
+}

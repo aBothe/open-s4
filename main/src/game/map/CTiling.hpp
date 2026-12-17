@@ -125,6 +125,13 @@ public:
        0x904060; returns the count from before the call plus one. */
     static uint32_t ReserveTiles(int32_t delta);
 
+    /* 0x520980 (cdecl, three stack arguments, plain ret): pos packs y << 16 | x. Returns pos when the grid (the pointer at
+       0x9A4124 + 4 * index, width at 0x9A4134) already holds value at pos. Otherwise it tries the 720 neighbour offsets from
+       the signed byte pairs at 0x5F8134 + 4i (dx) and 0x5F8135 + 4i (dy) in order and returns the first neighbour
+       ((y + dy) << 16) + (x + dx) whose cell holds value, else pos. Inside the interior (y - 16 and x - 2 in range) the
+       neighbours are read unchecked, as the original does; elsewhere only neighbours inside the grid are used. */
+    static uint32_t FindNeighbour(uint32_t pos, int32_t value, uint32_t index);
+
     /* 0x51F6E0 (fastcall: the block pointer in ecx; ret 0): resets the 0x28008-byte table at the block: the dword at +0 and
        at +0x8004 are 0, the dword at +0x28004 is 1, the dwords +4..+0x8000 are 0, the dwords +0x8008..+0x28000 are -1, and
        the byte at +4 is 1 */
@@ -166,6 +173,7 @@ void CC_CDECL S4R_CTiling_RebuildFreeList();
 void CC_CDECL S4R_CTiling_LinkTile(uint32_t tile);
 void CC_CDECL S4R_CTiling_RelinkTiles();
 uint32_t CC_CDECL S4R_CTiling_ReserveTiles(int32_t delta);
+uint32_t CC_CDECL S4R_CTiling_FindNeighbour(uint32_t pos, int32_t value, uint32_t index);
 void CC_CDECL S4R_CTiling_UpdateEdgeFlag(int32_t x, int32_t y);
 void CC_CDECL S4R_CTiling_UpdateEdgeFlagsForBlocks();
 void CC_CDECL S4R_CTiling_Setup(int32_t width, void *cells, void *flags, void *extra);

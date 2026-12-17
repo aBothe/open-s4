@@ -35,6 +35,16 @@ public:
        their two labels, and the members of the other label's list move to it. */
     void Join(int32_t p1, int32_t p2);
 
+private:
+    /* helpers for the object's tables, shared by the routines of this class */
+    static int32_t &Word(uint32_t offset);
+    static int32_t NewEntry(int32_t value);
+    static void ListPush(int32_t list, int32_t item);
+    static void CloseRun(int32_t node);
+    static void CloseRunIfOpen(int32_t node);
+
+public:
+
     uint32_t words[262];
 };
 

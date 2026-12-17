@@ -1442,6 +1442,7 @@ static const hooks::Hook kHooks[] = {
     {0x00520B30, {0x53, 0x55, 0x56, 0x57, 0xB9}, (void *)S4R_CTiling_RebuildSectors, "CTiling::RebuildSectors (0x520B30; cdecl)"},
     {0x00520AB0, {0xA1, 0x34, 0x41, 0x9A, 0x00}, (void *)S4R_CTiling_CountSectors, "CTiling::CountSectors (0x520AB0; cdecl)"},
     {0x0051E710, {0x53, 0x56, 0x57, 0x33, 0xFF}, (void *)S4R_CTiling_RebuildFreeList, "CTiling::RebuildFreeList (0x51E710; cdecl)"},
+    {0x00520980, {0x83, 0xEC, 0x08, 0x8B, 0x4C}, (void *)S4R_CTiling_FindNeighbour, "CTiling::FindNeighbour (0x520980; cdecl; three stack arguments)"},
     {0x004A26D0, {0x8B, 0x44, 0x24, 0x04, 0x53}, (void *)S4R_CEffects_Entry_FillFrame, "CEffects::Entry::FillFrame (0x4A26D0; thiscall; three stack arguments; ret 0xC)"},
     {0x004A3A50, {0x53, 0x56, 0x57, 0x8B, 0xF9}, (void *)S4R_CEffects_AddEntry, "CEffects::AddEntry (0x4A3A50; vtable slot 10; thiscall; three stack arguments; ret 0xC)"},
     {0x0051E5A0, {0x8B, 0x4C, 0x24, 0x04, 0x53}, (void *)S4R_CTiling_LinkTile, "CTiling::LinkTile (0x51E5A0; cdecl; one stack argument; plain ret)"},
@@ -3703,6 +3704,82 @@ static void DumpTrapCounts()
     S4R_Log("assumed unused hooks: %u in the table, %u called in this run", flagged, called);
 }
 
+/* Caller trace (debugging only, S4REBUILD_CALLERS=1): a trampoline at the start of two original routines logs the
+   return address and the first three stack arguments of the first calls, then runs the original instructions it
+   replaced and continues in the original routine. Logging only. */
+static volatile uint32_t g_callerLogs[2];
+static BYTE             *g_callerStubs;
+static const uintptr_t   kCallerAt[2]    = {0x00521270u, 0x004A09E0u};
+static const uintptr_t   kCallerNext[2]  = {0x00521275u, 0x004A09E7u};
+static const BYTE        kCallerReplay[2][8] = {{0xB8, 0x08, 0x00, 0x02, 0x00, 0, 0, 0},
+                                                {0x53, 0x55, 0x56, 0x8B, 0x74, 0x24, 0x14, 0}};
+static const size_t      kCallerReplayLen[2] = {5, 7};
+static const char       *kCallerName[2]  = {"CTiling flood fill (0x521270)", "eco sector routine (0x4A09E0)"};
+
+static void CC_CDECL CallerTrace(uint32_t who, uint32_t ret, uint32_t a1, uint32_t a2, uint32_t a3)
+{
+    if (g_callerLogs[who]++ < 40)
+        S4R_Log("CALLER %s ret=%08X a1=%08X a2=%08X a3=%08X", kCallerName[who], (unsigned)ret, (unsigned)a1,
+                (unsigned)a2, (unsigned)a3);
+}
+
+static bool MakeCallerStub(size_t w, BYTE *at)
+{
+    size_t  n = 0;
+    uint32_t who = (uint32_t)w;
+    int32_t rel;
+    at[n++] = 0x9C;                     /* pushfd */
+    at[n++] = 0x60;                     /* pushad */
+    for (int k = 0; k < 4; k++) {       /* push a3, a2, a1, ret: each is at [esp+48] after the previous push */
+        at[n++] = 0xFF;
+        at[n++] = 0x74;
+        at[n++] = 0x24;
+        at[n++] = 0x30;
+    }
+    at[n++] = 0x68;                     /* push who */
+    memcpy(at + n, &who, 4);
+    n += 4;
+    at[n++] = 0xE8;                     /* call CallerTrace */
+    rel = (int32_t)((uintptr_t)&CallerTrace - ((uintptr_t)at + n + 4));
+    memcpy(at + n, &rel, 4);
+    n += 4;
+    at[n++] = 0x83;                     /* add esp, 20 */
+    at[n++] = 0xC4;
+    at[n++] = 0x14;
+    at[n++] = 0x61;                     /* popad */
+    at[n++] = 0x9D;                     /* popfd */
+    memcpy(at + n, kCallerReplay[w], kCallerReplayLen[w]);
+    n += kCallerReplayLen[w];
+    at[n++] = 0xE9;                     /* jmp back into the original routine */
+    rel = (int32_t)(kCallerNext[w] - ((uintptr_t)at + n + 4));
+    memcpy(at + n, &rel, 4);
+    n += 4;
+    return n <= 64;
+}
+
+static void InstallCallerTraps()
+{
+    char flag[8] = "";
+    if (!GetEnvironmentVariableA("S4REBUILD_CALLERS", flag, sizeof flag) || flag[0] != '1')
+        return;
+    g_callerStubs = (BYTE *)VirtualAlloc(NULL, 64 * 2, MEM_COMMIT | MEM_RESERVE, PAGE_EXECUTE_READWRITE);
+    if (!g_callerStubs) {
+        S4R_Log("caller trace: no memory for the trampolines");
+        return;
+    }
+    for (size_t w = 0; w < 2; w++) {
+        BYTE *at = g_callerStubs + 64 * w;
+        if (!MakeCallerStub(w, at)) {
+            S4R_Log("caller trace: stub too long for %08X", (unsigned)kCallerAt[w]);
+            continue;
+        }
+        if (Patch(kCallerAt[w], at))
+            S4R_Log("caller trace installed at %08X (%s)", (unsigned)kCallerAt[w], kCallerName[w]);
+        else
+            S4R_Log("caller trace FAILED at %08X", (unsigned)kCallerAt[w]);
+    }
+}
+
 static void InstallHooks()
 {
     char flag[8];
@@ -3760,6 +3837,7 @@ static void InstallHooks()
             S4R_Log("FAILED to install %s at %08X", kHooks[i].name, (unsigned)kHooks[i].original);
     }
     S4R_Log("%u of %u rebuilt functions installed", ok, (unsigned)HOOK_COUNT);
+    InstallCallerTraps();
     if (g_trapping)
         S4R_Log("%u assumed unused hooks trapped (logging only)", trapped);
     if (skipped)
