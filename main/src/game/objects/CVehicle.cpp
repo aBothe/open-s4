@@ -278,6 +278,14 @@ void game::simulation::CVehicle::NoOpSlot32(uint32_t unusedA)
     (void)unusedA;
 }
 
+/* 0x469E80 (see CVehicle.hpp): this+0x70 = the type data's dword +0x4C + value */
+void game::simulation::CVehicle::SetField70(uint32_t value)
+{
+    uint8_t *self = reinterpret_cast<uint8_t *>(this);
+    uint8_t *typeData = *reinterpret_cast<uint8_t **>(self + 0x60);
+    *reinterpret_cast<uint32_t *>(self + 0x70) = *reinterpret_cast<uint32_t *>(typeData + 0x4C) + value;
+}
+
 /* 0x469DB0 (see CVehicle.hpp): an empty body; both arguments are ignored */
 void game::simulation::CVehicle::NoOpSlot34(uint32_t unusedA, uint32_t unusedB)
 {
@@ -507,7 +515,7 @@ void game::simulation::CVehicle::TurnTowardObject(int id)
 
     uint8_t *arg = *(uint8_t **)0x00A32A04;
     uint32_t field = *(uint32_t *)(arg + 0x20);
-    ((void (CC_THISCALL *)(void *, unsigned))0x00469E80)(this, field);
+    SetField70(field);
 
     void **vt = *(void ***)this;
     ((void (CC_THISCALL *)(void *))vt[53])(this);
@@ -797,6 +805,12 @@ int CC_THISCALL S4R_CVehicle_GetPositionPacked(game::simulation::CVehicle *self,
 void CC_THISCALL S4R_CVehicle_NoOpSlot32(game::simulation::CVehicle *self, uint32_t unusedA)
 {
     self->NoOpSlot32(unusedA);
+    S4R_NO_TAIL_JUMP();
+}
+
+void CC_THISCALL S4R_CVehicle_SetField70(game::simulation::CVehicle *self, uint32_t value)
+{
+    self->SetField70(value);
     S4R_NO_TAIL_JUMP();
 }
 

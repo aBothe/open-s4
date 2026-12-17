@@ -165,9 +165,11 @@ public:
        The direction from this vehicle's packed position to the target's is turned to (TurnToHeading), then the speed
        value of the typeData (+0x48) plus the distance goes to the virtual slot 3 of the object at 0xA32A28 + 0x20 (the
        arguments are 6, the value, this word +0x8, the id and the target position), the value at 0xA32A04 + 0x20 is
-       stored by SetField70 (0x469E80, not rebuilt: it writes +0x70 of the vehicle's derived class), and the virtual
-       slot 53 of this runs last. The meanings of those virtual slots are not decoded. */
+       stored by SetField70 (0x469E80), and the virtual slot 53 of this runs last. The meanings of those virtual slots are not decoded. */
     void TurnTowardObject(int id);
+    /* 0x469E80 (thiscall, one stack argument; ret 4): this+0x70 becomes the dword at the type data's +0x4C plus the argument.
+       The +0x70 field is not declared on CVehicle; the body writes it raw, as the original does. */
+    void SetField70(uint32_t value);
     /* 0x46A3B0 (thiscall, one argument: the record, or null for the type's default; ret 4): sets the heading (when the
        record's byte +6 is not negative), the flag 0x100 of field14 from the record's byte +0x14, the kind byte from +4 and
        the graphics job (SetGfxJob) from the word +0xE. With null: the flag is set, the kind byte is 0x11, and the job is the
@@ -237,6 +239,7 @@ void CC_THISCALL S4R_CVehicle_AddByte6B(game::simulation::CVehicle *self, uint32
 void CC_THISCALL S4R_CVehicle_NoOpSlot37(game::simulation::CVehicle *self, uint32_t unusedA);
 int CC_THISCALL S4R_CVehicle_GetPositionPacked(game::simulation::CVehicle *self, uint32_t unusedA, uint32_t unusedB);
 void CC_THISCALL S4R_CVehicle_NoOpSlot32(game::simulation::CVehicle *self, uint32_t unusedA);
+void CC_THISCALL S4R_CVehicle_SetField70(game::simulation::CVehicle *self, uint32_t value);
 void CC_THISCALL S4R_CVehicle_NoOpSlot30(game::simulation::CVehicle *self, uint32_t unusedA, uint32_t unusedB);
 void CC_THISCALL S4R_CVehicle_NoOpSlot31(game::simulation::CVehicle *self, uint32_t unusedA);
 void CC_THISCALL S4R_CVehicle_NoOpSlot33(game::simulation::CVehicle *self, uint32_t unusedA, uint32_t unusedB);

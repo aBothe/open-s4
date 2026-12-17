@@ -2134,6 +2134,7 @@ static const hooks::Hook kHooks[] = {
     {0x00469220, {0xC2, 0x04, 0x00, 0x90, 0x90}, (void *)S4R_CVehicle_NoOpSlot37, "game::simulation::CVehicle::NoOpSlot37 (slot 37)"},
     {0x004674B0, {0x8B, 0x41, 0x18, 0xC2, 0x08}, (void *)S4R_CVehicle_GetPositionPacked, "game::simulation::CVehicle::GetPositionPacked (slot 35)"},
     {0x00469D70, {0xC2, 0x04, 0x00, 0x90, 0x90}, (void *)S4R_CVehicle_NoOpSlot32, "game::simulation::CVehicle::NoOpSlot32 (slot 32)"},
+    {0x00469E80, {0x8B, 0x41, 0x60, 0x8B, 0x50}, (void *)S4R_CVehicle_SetField70, "game::simulation::CVehicle::SetField70 (0x469E80; thiscall; one stack argument; ret 4)"},
     {0x00469D80, {0xC2, 0x08, 0x00, 0x90, 0x90}, (void *)S4R_CVehicle_NoOpSlot30, "game::simulation::CVehicle::NoOpSlot30 (slot 30)"},
     {0x00469D90, {0xC2, 0x04, 0x00, 0x90, 0x90}, (void *)S4R_CVehicle_NoOpSlot31, "game::simulation::CVehicle::NoOpSlot31 (slot 31)"},
     {0x00469DA0, {0xC2, 0x08, 0x00, 0x90, 0x90}, (void *)S4R_CVehicle_NoOpSlot33, "game::simulation::CVehicle::NoOpSlot33 (slot 33)"},
