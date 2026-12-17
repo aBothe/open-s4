@@ -25,9 +25,13 @@ public:
     /* 0x4A99D0 (vtable slot 0 of 0x5D75FC; thiscall, one stack argument; ret 4): runs DtorBody, then frees the object
      * (operator delete at 0x5AFEF6) when bit 0 of flags is set. Returns this. */
     void *DeletingDestructor(uint8_t flags);
+    /* 0x4AA680 (thiscall, no stack argument; ret): stores 84 dwords into the block at +4 (vtable pointers of the parts
+     * of the block, each at its offset), in the order of the disassembly. */
+    void SetBlockVtables();
 };
 
 void CC_THISCALL S4R_CInputProcessor_DtorBody(CInputProcessor *self);                       /* 0x4AA5F0 */
 void *CC_THISCALL S4R_CInputProcessor_DeletingDestructor(CInputProcessor *self, uint8_t flags); /* 0x4A99D0 */
+void CC_THISCALL S4R_CInputProcessor_SetBlockVtables(CInputProcessor *self); /* 0x4AA680 */
 
 #endif

@@ -111,7 +111,7 @@ Generated from `tools\rtti.py` (the binary's RTTI names) and the source tree: "d
 | CEcoManager | 5F5264 | covered (declared, hooked) | game/ecosector/CEcoManager.hpp | 78 |
 | CEconomyGameInfo | 5D7498 | covered (declared, hooked) | game/info/CEconomyGameInfo.hpp | 2 |
 | CEcoSector | 5D6BBC | covered (declared, hooked) | game/ecosector/CEcoSector.hpp | 11 |
-| CEffects | 5D6F60 | covered (declared, hooked) | game/CEffects.hpp | 14 |
+| CEffects | 5D6F60 | covered (declared, hooked) | game/CEffects.hpp | 16 |
 | CEndStatistic | 5D70BC | covered (declared, hooked) | game/CEndStatistic.hpp | 11 |
 | CEntityEvent | 5C2524 | covered (declared, hooked) | game/CEntityEvent.hpp | 1 |
 | CEntityTask | 5C3018 | covered (declared, hooked) | game/CEntityTask.hpp | 3 |
@@ -154,7 +154,7 @@ Generated from `tools\rtti.py` (the binary's RTTI names) and the source tree: "d
 | CHunterRole | 5C79F8 | covered (declared, hooked) | game/roles/settlers/CHunterRole.hpp | 5 |
 | CInfoExchangeEx | 5D7378 | covered (declared, hooked) | game/info/CInfoExchangeEx.hpp | 2 |
 | CInfoExchangeInt | 5D7384 | covered (declared, hooked) | game/info/CInfoExchangeInt.hpp | 2 |
-| CInputProcessor | 5D75FC | covered (declared, hooked) | CInputProcessor.hpp | 2 |
+| CInputProcessor | 5D75FC | covered (declared, hooked) | CInputProcessor.hpp | 3 |
 | CInstallationInfo | 5DBCA0 | covered (declared, hooked) | game/info/CInstallationInfo.hpp | 4 |
 | CInternationalTrader | 5D76E8 | not declared |  | 0 |
 | CLandAnimal | 5C3558 | covered (declared, hooked) | game/animals/CLandAnimal.hpp | 6 |

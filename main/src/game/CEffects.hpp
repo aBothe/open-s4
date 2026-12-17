@@ -84,6 +84,18 @@ public:
        at + 0x4226 is not 0, the entry at that count is unlinked, filled with Entry::FillSettler, linked again, and the result
        is its frame count (+0xC) plus tickOffset. Otherwise the result is tickOffset. */
     int32_t PlaceSettlerEntry(int32_t job, int32_t a2, int32_t x, int32_t y, int32_t record, int32_t tickOffset);
+
+    /* 0x4A3870 (thiscall, three arguments, ret 0xC; vtable slot 7): the packed point from (x in the low word, y in the high
+       word) and to (the second argument) with tickOffset. The result of PlaceResourceEntry (resource 0x14, x and y from
+       from, tickOffset, no frame override, flag 0) is the tick. When the count word at + 0x4226 is 0 that result is returned.
+       Otherwise the entry at that count is unlinked, filled with Entry::FillMove (from, to, the result), linked again, and
+       the result is its frame count (+0xC) plus the result of PlaceResourceEntry. */
+    int32_t PlaceMoveEntry(uint32_t from, uint32_t to, int32_t tickOffset);
+
+    /* 0x4A30D0 (thiscall, five arguments, ret 0x14; vtable slot 0): the five arguments are clamped to 0..0x3FF and stored
+       at + 0xC, + 0x10, + 0x14, + 0x18 and + 0x1C. + 0x20 takes the dword at + 0x20 of the object at 0xA32A04; + 0x24 and
+       + 0x28 become -1 and + 0x2C becomes 0. */
+    void SetLimits(int32_t a1, int32_t a2, int32_t a3, int32_t a4, int32_t a5);
 };
 
 /* the hook entries (thiscall) */
@@ -101,5 +113,7 @@ void CC_THISCALL S4R_CEffects_Entry_FillMove(CEffects::Entry *self, uint32_t fro
 int32_t CC_THISCALL S4R_CEffects_PlaceEntry(CEffects *self, int32_t a1, int32_t a2, int32_t a3, int32_t a4, int32_t a5, int32_t a6);
 int32_t CC_THISCALL S4R_CEffects_PlaceResourceEntry(CEffects *self, int32_t resource, int32_t a2, int32_t x, int32_t y, int32_t tickOffset, int32_t frameOverride, int32_t flag);
 int32_t CC_THISCALL S4R_CEffects_PlaceSettlerEntry(CEffects *self, int32_t job, int32_t a2, int32_t x, int32_t y, int32_t record, int32_t tickOffset);
+int32_t CC_THISCALL S4R_CEffects_PlaceMoveEntry(CEffects *self, uint32_t from, uint32_t to, int32_t tickOffset);
+void CC_THISCALL S4R_CEffects_SetLimits(CEffects *self, int32_t a1, int32_t a2, int32_t a3, int32_t a4, int32_t a5);
 
 #endif

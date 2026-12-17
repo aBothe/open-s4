@@ -356,6 +356,51 @@ int32_t CEffects::PlaceSettlerEntry(int32_t job, int32_t a2, int32_t x, int32_t 
     return tickOffset;
 }
 
+/* 0x4A3870 (see the header) */
+int32_t CEffects::PlaceMoveEntry(uint32_t from, uint32_t to, int32_t tickOffset)
+{
+    uint8_t *const base = reinterpret_cast<uint8_t *>(this);
+    const int32_t x = static_cast<int32_t>(from & 0xFFFFu);
+    const int32_t y = static_cast<int32_t>(from) >> 16;
+    const int32_t result = PlaceResourceEntry(0x14, 0, x, y, tickOffset, 0, 0);
+    const uint16_t count = *reinterpret_cast<const uint16_t *>(base + 0x4226);
+    if (count == 0) {
+        return result;
+    }
+    UnlinkEntry(count);
+    CEffects::Entry *const entry = reinterpret_cast<CEffects::Entry *>(base + 0x41B0 + static_cast<uintptr_t>(count) * 60);
+    entry->FillMove(from, to, result);
+    LinkEntry(count);
+    return static_cast<int32_t>(*reinterpret_cast<const uint32_t *>(reinterpret_cast<const uint8_t *>(entry) + 0xC)) + result;
+}
+
+/* 0x4A30D0 (see the header) */
+static int32_t ClampLimit(int32_t value)
+{
+    if (value < 0) {
+        return 0;
+    }
+    if (value > 0x3FF) {
+        return 0x3FF;
+    }
+    return value;
+}
+
+void CEffects::SetLimits(int32_t a1, int32_t a2, int32_t a3, int32_t a4, int32_t a5)
+{
+    uint8_t *const base = reinterpret_cast<uint8_t *>(this);
+    *reinterpret_cast<int32_t *>(base + 0xC) = ClampLimit(a1);
+    *reinterpret_cast<int32_t *>(base + 0x10) = ClampLimit(a2);
+    *reinterpret_cast<int32_t *>(base + 0x14) = ClampLimit(a3);
+    *reinterpret_cast<int32_t *>(base + 0x18) = ClampLimit(a4);
+    *reinterpret_cast<int32_t *>(base + 0x1C) = ClampLimit(a5);
+    const uint8_t *const global = *reinterpret_cast<uint8_t *const *>(0xA32A04);
+    *reinterpret_cast<uint32_t *>(base + 0x20) = *reinterpret_cast<const uint32_t *>(global + 0x20);
+    *reinterpret_cast<int32_t *>(base + 0x24) = -1;
+    *reinterpret_cast<int32_t *>(base + 0x28) = -1;
+    *reinterpret_cast<int32_t *>(base + 0x2C) = 0;
+}
+
 int32_t CC_THISCALL S4R_CEffects_PlaceEntry(CEffects *self, int32_t a1, int32_t a2, int32_t a3, int32_t a4, int32_t a5, int32_t a6)
 {
     const int32_t result = self->PlaceEntry(a1, a2, a3, a4, a5, a6);
@@ -375,4 +420,17 @@ int32_t CC_THISCALL S4R_CEffects_PlaceSettlerEntry(CEffects *self, int32_t job, 
     const int32_t result = self->PlaceSettlerEntry(job, a2, x, y, record, tickOffset);
     S4R_NO_TAIL_JUMP();
     return result;
+}
+
+int32_t CC_THISCALL S4R_CEffects_PlaceMoveEntry(CEffects *self, uint32_t from, uint32_t to, int32_t tickOffset)
+{
+    const int32_t result = self->PlaceMoveEntry(from, to, tickOffset);
+    S4R_NO_TAIL_JUMP();
+    return result;
+}
+
+void CC_THISCALL S4R_CEffects_SetLimits(CEffects *self, int32_t a1, int32_t a2, int32_t a3, int32_t a4, int32_t a5)
+{
+    self->SetLimits(a1, a2, a3, a4, a5);
+    S4R_NO_TAIL_JUMP();
 }
