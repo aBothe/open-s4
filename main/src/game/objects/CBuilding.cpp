@@ -312,6 +312,12 @@ void CC_THISCALL S4R_CBuilding_RecordOnScreenValue(game::simulation::CBuilding *
     S4R_NO_TAIL_JUMP();
 }
 
+void CC_THISCALL S4R_CBuilding_PostEvent(game::simulation::CBuilding *self, const game::simulation::CEntityEvent *event)
+{
+    self->PostEvent(event);
+    S4R_NO_TAIL_JUMP();
+}
+
 /* 0x41F8E0 (thiscall, no arguments; ret 0; virtual slot 5): see CBuilding::FillGlobals. */
 void *CC_THISCALL S4R_CBuilding_FillGlobals(game::simulation::CBuilding *self)
 {
@@ -437,6 +443,69 @@ void game::simulation::CBuilding::RecordOnScreenValue()
     begin = fresh;
     end = fresh + oldCount * 2u + 2u;
     capacityEnd = fresh + newCount * 2u;
+}
+
+/* the element copy of the original's copy-construct 0x471830 (dst, src): the vtable 0x5C2224 and the payload +4..+0x14 */
+static void CopyEventRecord(game::simulation::CEntityEvent *dst, const game::simulation::CEntityEvent *src)
+{
+    uint32_t *d = reinterpret_cast<uint32_t *>(dst);
+    const uint32_t *s = reinterpret_cast<const uint32_t *>(src);
+    d[0] = 0x005C2224u;
+    d[1] = s[1];
+    d[2] = s[2];
+    d[3] = s[3];
+    d[4] = s[4];
+    d[5] = s[5];
+}
+
+/* 0x471130 (thiscall, one argument: the event; ret 4; virtual slot 20): see the header. The name is a guess. */
+void game::simulation::CBuilding::PostEvent(const game::simulation::CEntityEvent *event)
+{
+    const uint8_t *const bytes = reinterpret_cast<const uint8_t *>(this);
+
+    /* the sync trace entry: the format 0x62C6FC, this word at +8, the event number and the type of the event */
+    util::STraceEntry *entry = util::CTraceRing::Instance().Next();
+    if (entry != nullptr)
+    {
+        entry->format = reinterpret_cast<const char *>(0x0062C6FCu);
+        entry->a = *reinterpret_cast<const uint16_t *>(bytes + 0x08);
+        entry->b = static_cast<unsigned>(event->event);
+        entry->c = static_cast<unsigned>(event->type);
+    }
+
+    if ((*reinterpret_cast<const uint32_t *>(bytes + 0x14) & 0x20000000u) == 0)
+        ((void (CC_THISCALL *)(void *, int))0x00470C70)(this, 1);
+
+    /* push_back at the end: the insertion point is always the end, so the shift and tail copies of the original are empty */
+    if (events.end - events.last >= 1)
+    {
+        CopyEventRecord(events.last, event);
+        ++events.last;
+        return;
+    }
+
+    /* grow: size + max(size, 1) elements; the old elements are copied, then the new one, then the old range is destroyed
+       (vtable 0x5C2524 written, as 0x471410 does) and the old buffer is deleted. The event may point into the old buffer, so it is read
+       only after the old elements are copied. */
+    const uint32_t size = (events.first != nullptr) ? static_cast<uint32_t>(events.last - events.first) : 0u;
+    const uint32_t growBy = size > 1u ? size : 1u;
+    const uint32_t newCount = size + growBy;
+    game::simulation::CEntityEvent *const fresh = reinterpret_cast<game::simulation::CEntityEvent *>(
+        ((uint8_t *(CC_CDECL *)(uint32_t))0x005B0242)(newCount * 0x18u));
+
+    game::simulation::CEntityEvent *out = fresh;
+    for (game::simulation::CEntityEvent *src = events.first; src != events.last; ++src, ++out)
+        CopyEventRecord(out, src);
+    CopyEventRecord(out, event);
+    ++out;
+
+    for (game::simulation::CEntityEvent *p = events.first; p != events.last; ++p)
+        *reinterpret_cast<uint32_t *>(p) = 0x005C2524u;
+    ((void (CC_CDECL *)(void *))0x005AFEF6)(events.first);
+
+    events.first = fresh;
+    events.last = out;
+    events.end = fresh + newCount;
 }
 
 /* 0x41F8E0 (thiscall, no arguments; ret 0; virtual slot 5): see the header. The name is a guess. */

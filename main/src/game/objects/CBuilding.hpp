@@ -85,6 +85,11 @@ public:
        when 0x794BCC is 0). The vector grows by size + max(size,1) words through the game heap. */
     void RecordOnScreenValue();
 
+    /* 0x471130 (thiscall, one argument: the event; ret 4; virtual slot 20): the name is a guess. The event is traced into the
+       sync ring (format 0x62C6FC: this word +8, event, type), the building gets 0x470C70 with 1 when field14 bit 0x20000000 is clear,
+       and the event is appended to the event vector (+0x34) with the copy and grow of the original (CEntityEvent records). */
+    void PostEvent(const game::simulation::CEntityEvent *event);
+
     /* 0x420390 (thiscall, two arguments: the value, the object; ret 8; virtual slot 30): forwards both to the list walk 0x47A270
        with the object list at +0x5C as its this (the walk's name is a guess; it calls the object's slot 0 and then slot 20) */
     void NotifyListWhere(int32_t value, void *object);
@@ -192,5 +197,6 @@ void CC_THISCALL S4R_CBuilding_Destruct(game::simulation::CBuilding *self);
 void CC_THISCALL S4R_CBuilding_ReleaseSettler(game::simulation::CBuilding *self, unsigned index);
 game::simulation::CBuilding *CC_THISCALL S4R_CBuilding_ScalarDeleting(game::simulation::CBuilding *self, unsigned flags);
 void CC_THISCALL S4R_CBuilding_RecordOnScreenValue(game::simulation::CBuilding *self);
+void CC_THISCALL S4R_CBuilding_PostEvent(game::simulation::CBuilding *self, const game::simulation::CEntityEvent *event);
 
 #endif

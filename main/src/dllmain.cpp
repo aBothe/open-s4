@@ -1684,6 +1684,7 @@ static const hooks::Hook kHooks[] = {
     {0x0041F160, {0x53, 0x8B, 0x5C, 0x24, 0x08}, (void *)S4R_CBuilding_Save, "CBuilding::Save (slot 1; 0x41F160; base save then object list then fields then role slot 28 byte and role dump)"},
     {0x0041F270, {0x56, 0x8B, 0xF1, 0xE8, 0xC8}, (void *)S4R_CBuilding_Refresh, "CBuilding::Refresh (slot 3; 0x41F270; clears flag bits 9 and 10; re-registers; role slot 7; and 0x42A690 when the role's object is set)"},
     {0x00470E50, {0x83, 0xEC, 0x10, 0x33, 0xC0}, (void *)S4R_CBuilding_RecordOnScreenValue, "CBuilding::RecordOnScreenValue (0x470E50; name guessed; appends the visible building value to the screen vector at 0x794BF0)"},
+    {0x00471130, {0x51, 0x53, 0x55, 0x8B, 0x6C}, (void *)S4R_CBuilding_PostEvent, "CBuilding::PostEvent (vtable slot 20; 0x471130; name guessed; traces the event and appends it to the event vector at +0x34)"},
     {0x0041F8E0, {0xA0, 0x02, 0x4C, 0x79, 0x00}, (void *)S4R_CBuilding_FillGlobals, "CBuilding::FillGlobals (slot 5; 0x41F8E0; fills the globals 0x732CF0 to 0x732CAE from this and the role's slot 5; returns 0x732C98)"},
     {0x00514FE0, {0x8B, 0x41, 0x04, 0x85, 0xC0}, (void *)msvc6::S4R_MsvcNodeCursor_SeekNonEmpty, "msvc6::MsvcNodeCursor::SeekNonEmpty (guess: owner not known; 0x514FE0; seeks the first node with a positive count and returns bool)"},
     {0x0058AAB0, {0x8B, 0x51, 0x08, 0x56, 0x8B}, (void *)S4R_TextLineReader_NextChar, "TextLineReader::NextChar (guess: owner not known; 0x58AAB0; folds CR and CRLF into LF and counts lines and columns)"},
