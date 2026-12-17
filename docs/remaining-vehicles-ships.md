@@ -126,6 +126,12 @@ Status after the next batch (2026-12-17, install 3295 of 3295, checkrets 0 misma
   It is built and checkrets-clean (3302 hooks, 0 mismatches) but not yet run in a test; the next romans1 run covers it.
   The rest of the class is not rebuilt. In the romans1 test (install 3301 of 3301, checkrets
   0 mismatches) they are not exercised: no hits.
+- CVehicle::FindOwnedNeighbour (0x4640D0, the neighbour search by owner reference, a helper of the catapult slot 36 chain)
+  is rebuilt: 0 when the low nibble of +0x20 is 1; else the first of 91 neighbour cells whose object (via the hooked
+  0x402DB0) matches the owner reference at [+0x60]+0x50 and has a positive virtual slot 10. Built, checkrets 3303 hooks,
+  0 mismatches. Not yet exercised in a test run.
+  Still open on the catapult slot 36 chain: 0x463B30 (needs 0x41A560 and the catapult slot 57), 0x46E6F0. Slot 47 (0x463FE0)
+  and slot 35 (0x4643B0, a 0x66E6EC direction table) are also still open.
 - Donkey slots and helpers rebuilt in the batch of 2026-12-17 (install 3298 of 3298, checkrets 0 mismatches): the deleting
   destructor (slot 2, 0x4480E0; stores the ISettlerRole vtable 0x5C67A8, then frees when bit 0 is set) and the table check
   0x448D00 (CDonkeyRole::HasTableEntry, true when one of the two 12-byte entries at +0x54 is non-zero). romans1 gives no hits

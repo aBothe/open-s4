@@ -35,6 +35,13 @@ public:
        offsets) that is of kind 8 with word0C 0x1F, or 0. The vehicle's callers push this id to AddHealthStep. See CVehicle.cpp. */
     uint32_t FindNearbyMarkedObject();
 
+    /* 0x4640D0 (thiscall, no arguments; ret 0): the id of a neighbour of the vehicle's cell that the vehicle's owner
+       reference matches, or 0. It returns 0 when the low nibble of the byte at +0x20 is 1. Otherwise it walks the 91 pairs of
+       the offset table at 0x5F8130 (dx, dy as signed bytes, 4-byte stride), takes the cell word of the grid 0x6829A4 when both
+       coordinates are below the width (0x6829A8), and accepts the id when the helper 0x402DB0 returns it (kind 0x10),
+       the object's virtual slot 15 equals the dword at [+0x60]+0x50 and its virtual slot 10 returns more than 0. */
+    uint32_t FindOwnedNeighbour();
+
     /* 0x46A020 (thiscall, no arguments; ret 0): advances the vehicle's motion by the time since the last call (the clock is
        the dword at +0x20 of the object at 0xA32A04, kept at +0x2C of the vehicle). Only the kinds 6, 16 and 17 (the byte at
        +0x67) move: kind 16 keeps the remainder of its step counter at +0x24; kinds 6 and 17 step the position through
@@ -234,6 +241,7 @@ void CC_THISCALL S4R_CVehicle_TakeDamage(game::simulation::CVehicle *self, int a
 int CC_THISCALL S4R_CVehicle_HealthFrame(game::simulation::CVehicle *self);
 void CC_THISCALL S4R_CVehicle_AddHealthStep(game::simulation::CVehicle *self, unsigned foundId);
 uint32_t CC_THISCALL S4R_CVehicle_FindNearbyMarkedObject(game::simulation::CVehicle *self);
+uint32_t CC_THISCALL S4R_CVehicle_FindOwnedNeighbour(game::simulation::CVehicle *self);
 void CC_THISCALL S4R_CVehicle_AdvanceMotion(game::simulation::CVehicle *self);
 void CC_THISCALL S4R_CVehicle_DestroyBase(game::simulation::CVehicle *self);
 void CC_THISCALL S4R_CVehicle_Write(game::simulation::CVehicle *self, msvc6::OStream *stream);

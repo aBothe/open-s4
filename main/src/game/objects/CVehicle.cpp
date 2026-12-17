@@ -1084,6 +1084,56 @@ uint32_t CC_THISCALL S4R_CVehicle_FindNearbyMarkedObject(game::simulation::CVehi
     return id;
 }
 
+/* 0x4640D0 (thiscall, no arguments; ret 0): see CVehicle.hpp. The helper 0x402DB0 (cdecl, hooked) returns its argument when
+   the object at that id has kind 0x10, else 0. The owner reference is the dword at +0x50 of the block at +0x60. */
+uint32_t game::simulation::CVehicle::FindOwnedNeighbour()
+{
+    uint8_t *self = reinterpret_cast<uint8_t *>(this);
+    if ((self[0x20] & 0x0F) == 1) {
+        return 0;
+    }
+    const uint32_t ownerRef = *reinterpret_cast<const uint32_t *>(*reinterpret_cast<uint8_t *const *>(self + 0x60) + 0x50);
+    const uint32_t packed = *reinterpret_cast<const uint32_t *>(self + 0x18);
+    const int32_t x = static_cast<int32_t>(packed & 0xFFFFu);
+    const int32_t y = static_cast<int32_t>(packed) >> 16;
+    const uint32_t width = *reinterpret_cast<const uint32_t *>(0x006829A8);
+    const int8_t *table = reinterpret_cast<const int8_t *>(0x005F8130);
+    for (uint32_t k = 0; k < 91; ++k) {
+        const int32_t dx = table[4 * k];
+        const int32_t dy = table[4 * k + 1];
+        const uint32_t nx = static_cast<uint32_t>(x + dx);
+        const uint32_t ny = static_cast<uint32_t>(y + dy);
+        if (nx >= width || ny >= width) {
+            continue;
+        }
+        const uint16_t *grid = *reinterpret_cast<const uint16_t *const *>(0x006829A4);
+        const uint32_t cell = grid[width * ny + nx];
+        if (cell == 0) {
+            continue;
+        }
+        const uint32_t id = ((uint32_t(CC_CDECL *)(uint32_t))0x00402DB0)(cell);
+        if (id == 0) {
+            continue;
+        }
+        void *obj = *reinterpret_cast<void *const *>(0x00738A4C + 4 * id);
+        const uint32_t objRef = ((uint32_t(CC_THISCALL *)(void *))VFUNC(obj, 15))(obj);
+        if (objRef != ownerRef) {
+            continue;
+        }
+        if (static_cast<int32_t>(((int32_t(CC_THISCALL *)(void *))VFUNC(obj, 10))(obj)) > 0) {
+            return id;
+        }
+    }
+    return 0;
+}
+
+uint32_t CC_THISCALL S4R_CVehicle_FindOwnedNeighbour(game::simulation::CVehicle *self)
+{
+    const uint32_t id = self->FindOwnedNeighbour();
+    S4R_NO_TAIL_JUMP();
+    return id;
+}
+
 void CC_THISCALL S4R_CVehicle_AdvanceMotion(game::simulation::CVehicle *self)
 {
     self->AdvanceMotion();
