@@ -93,7 +93,7 @@ Generated from `tools\rtti.py` (the binary's RTTI names) and the source tree: "d
 | CCart | 5C9B78 | covered (declared, hooked) | game/objects/CCart.hpp | 53 |
 | CCastleRole | 5C4A94 | covered (declared, hooked) | game/roles/buildings/CCastleRole.hpp | 10 |
 | CCatapult | 5C9D40 | not declared |  | 0 |
-| CCDDrive | 5DA930 | covered (declared, hooked) | game/CCDDrive.hpp | 3 |
+| CCDDrive | 5DA930 | covered (declared, hooked) | game/CCDDrive.hpp | 4 |
 | CClient | 603B98 | covered (declared, hooked) | game/net/CClient.hpp | 1 |
 | CClientList | 603C74 | covered (declared, hooked) | game/net/CClientList.hpp | 1 |
 | CClipboard | 5DBF30 | not declared |  | 0 |

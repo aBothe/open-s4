@@ -58,6 +58,43 @@ uint32_t CC_THISCALL S4R_CCDDrive_DriveType(CCDDrive *self, char letter)
     return type;
 }
 
+/* 0x4DFEF0 (vtable slot 1). The letter at index is probed (slot 0). The letter is kept when the probe result fits the index:
+ * the result equals the index or is 1, or the index is 1, or the result is 5 and the index is 2..4, or the index is 5 and the result
+ * is 2..4, or the result is 7 and the index is 2..4 or 6, or the index is 7 and the result is 2..4 or 6. Otherwise the entry becomes '.'.
+ * A probe result of 0 also gives '.'. The entry is returned. */
+char CCDDrive::SetDriveLetter(int32_t index)
+{
+    if (index <= 0 || index >= 9)
+        return 0;
+    char letter = driveLetters[index];
+    int32_t probe = ProbeDrive(letter);
+    bool probeIsEarly = probe == 2 || probe == 3 || probe == 4;
+    bool indexIsEarly = index == 2 || index == 3 || index == 4;
+    bool keep = false;
+    if (probe != 0) {
+        if (probe == index || probe == 1 || index == 1)
+            keep = true;
+        else if (probe == 5 && indexIsEarly)
+            keep = true;
+        else if (index == 5 && probeIsEarly)
+            keep = true;
+        else if (probe == 7 && (indexIsEarly || index == 6))
+            keep = true;
+        else if (index == 7 && (probeIsEarly || probe == 6))
+            keep = true;
+    }
+    char result = keep ? letter : '.';
+    driveLetters[index] = result;
+    return result;
+}
+
+char CC_THISCALL S4R_CCDDrive_SetDriveLetter(CCDDrive *self, int32_t index)
+{
+    char result = self->SetDriveLetter(index);
+    S4R_NO_TAIL_JUMP();
+    return result;
+}
+
 int CC_THISCALL S4R_CCDDrive_ProbeDrive(CCDDrive *self, char letter)
 {
     int index = self->ProbeDrive(letter);
