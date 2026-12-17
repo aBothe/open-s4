@@ -101,10 +101,57 @@ void game::simulation::CCatapult::LoadFromNeighbourPile()
     self[0x6B] = static_cast<uint8_t>(self[0x6B] + static_cast<uint8_t>(scale * count));
 }
 
+/* 0x4643B0 (thiscall, two arguments, not read; ret 8): virtual slot 35, see CCatapult.hpp. The loop variable of the original
+   is the remainder of the byte at +0x44 modulo 6, so the next step counts from the remainder (kept as it is). */
+uint32_t game::simulation::CCatapult::FindNeighbourCell(uint32_t unusedA, uint32_t unusedB)
+{
+    (void)unusedA;
+    (void)unusedB;
+    uint8_t *self = reinterpret_cast<uint8_t *>(this);
+    const int32_t start = static_cast<int8_t>(self[0x44]);
+    const int32_t bound = start + 6;
+    const uint32_t packed = *reinterpret_cast<uint32_t *>(self + 0x18);
+    const int32_t x = static_cast<int32_t>(packed & 0xFFFFu);
+    const int32_t y = static_cast<int32_t>(packed) >> 16;
+    const int8_t *ring = reinterpret_cast<const int8_t *>(0x66E6ECu);
+    int32_t esi = start;
+    do {
+        esi = esi % 6;
+        const int32_t r = (esi + 3) % 6;
+        const int32_t idx = 2 * r + 8;
+        const int32_t dx = ring[idx * 4];
+        const int32_t dy = ring[idx * 4 + 1];
+        const int32_t nx = x + dx;
+        const int32_t ny = y + dy;
+        const uint32_t width = *reinterpret_cast<uint32_t *>(0x6829A8u);
+        const uint16_t *grid = *reinterpret_cast<uint16_t **>(0x681E08u);
+        const uint16_t cell = grid[static_cast<int32_t>(width) * ny + nx];
+        bool found = true;
+        if (cell != 0) {
+            const uint8_t *obj = *reinterpret_cast<uint8_t **>(0x738A4Cu + 4u * cell);
+            if (obj[0xA] == 0) {
+                found = false;
+            }
+        }
+        if (found) {
+            return (static_cast<uint32_t>(ny) << 16) + static_cast<uint32_t>(nx);
+        }
+        esi = esi + 1;
+    } while (esi < bound);
+    return 0;
+}
+
 void CC_THISCALL S4R_CCatapult_LoadFromNeighbourPile(game::simulation::CCatapult *self)
 {
     self->LoadFromNeighbourPile();
     S4R_NO_TAIL_JUMP();
+}
+
+CC_THISCALL uint32_t S4R_CCatapult_FindNeighbourCell(game::simulation::CCatapult *self, uint32_t unusedA, uint32_t unusedB)
+{
+    const uint32_t result = self->FindNeighbourCell(unusedA, unusedB);
+    S4R_NO_TAIL_JUMP();   /* keeps the ret 8 of this function */
+    return result;
 }
 
 CC_THISCALL game::simulation::CCatapult *S4R_CCatapult_DeletingDestructor(game::simulation::CCatapult *self, uint32_t flags)

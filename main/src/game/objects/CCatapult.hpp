@@ -35,6 +35,12 @@ public:
        The result is taken from the pile by CPile::TakeAmount (0x41A560), and the byte at +0x6B grows by the constant times the
        result (its low byte). The name is a guess from the take. */
     void LoadFromNeighbourPile();
+
+    /* 0x4643B0 (thiscall, two arguments, not read; ret 8): virtual slot 35 of CCatapult 0x5C9D58. Walks six cells of the
+       ring 0x66E6EC (signed x and y offsets, indexed from the byte at +0x44 modulo 6) around the position at +0x18 and returns
+       the packed position (y << 16) + x of the first cell that is empty or holds an object whose kind byte is not zero; 0
+       when the walk finds none. The grid is the one at 0x681E08, with the width at 0x6829A8. */
+    uint32_t FindNeighbourCell(uint32_t unusedA, uint32_t unusedB);
 };
 
 }
@@ -44,5 +50,6 @@ void CC_THISCALL S4R_CCatapult_ClearIndexWithArgs(game::simulation::CCatapult *s
 int CC_THISCALL S4R_CCatapult_ConstantFour(game::simulation::CCatapult *self);
 game::simulation::CCatapult *CC_THISCALL S4R_CCatapult_DeletingDestructor(game::simulation::CCatapult *self, uint32_t flags);
 void CC_THISCALL S4R_CCatapult_LoadFromNeighbourPile(game::simulation::CCatapult *self);
+uint32_t CC_THISCALL S4R_CCatapult_FindNeighbourCell(game::simulation::CCatapult *self, uint32_t unusedA, uint32_t unusedB);
 
 #endif
