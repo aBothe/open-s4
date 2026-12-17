@@ -143,7 +143,7 @@ Generated from `tools\rtti.py` (the binary's RTTI names) and the source tree: "d
 | CGfxManager | 604B0C | covered (declared, hooked) | resources/CGfxManager.hpp | 13 |
 | CGoodDistributionInfo | 5D748C | covered (declared, hooked) | game/info/CGoodDistributionInfo.hpp | 2 |
 | CGoodsStatisticInfo | 5D7474 | covered (declared, hooked) | game/info/CGoodsStatisticInfo.hpp | 2 |
-| CGoodTransportPriority | 5D7298 | covered (declared, hooked) | game/ecosector/CGoodTransportPriority.hpp | 7 |
+| CGoodTransportPriority | 5D7298 | covered (declared, hooked) | game/ecosector/CGoodTransportPriority.hpp | 8 |
 | CGroupMgr | 5CC298 | not declared |  | 0 |
 | CGroupSideBarInfo | 5D74BC | covered (declared, hooked) | game/info/CGroupSideBarInfo.hpp | 2 |
 | CGuiEventHandler | 602040 | not declared |  | 0 |

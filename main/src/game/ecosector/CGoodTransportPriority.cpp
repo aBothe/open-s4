@@ -2,7 +2,7 @@
  * @file CGoodTransportPriority.cpp
  * @brief CGoodTransportPriority
  * @details
- *   Hooks: the constructor 0x4A5A60, the four tribe tables 0x4A5AE0, 0x4A5C20, 0x4A5D70, 0x4A5ED0, StampValue 0x4A5900, the listing of the goods in priority order 0x4A5910 and the change of one good's priority 0x4A5990. Still original: Save (vtable slot 1, 0x4A5700) and the stream reader 0x4A57D0.
+ *   Hooks: the constructor 0x4A5A60, the four tribe tables 0x4A5AE0, 0x4A5C20, 0x4A5D70, 0x4A5ED0, StampValue 0x4A5900, the listing of the goods in priority order 0x4A5910 and the change of one good's priority 0x4A5990. Still original: the stream reader 0x4A57D0.
  *   Selftest against the original code: `tools\test\priority_selftest.py`.
  */
 #include "msvc6.h"
@@ -260,6 +260,28 @@ void CGoodTransportPriority::ChangePriority(Good good, int change)
 
 using game::ecosector::CGoodTransportPriority;
 
+/* 0x408740 (thiscall, one stack argument: the stream): the base record, the stamp of the object through its virtual
+   StampValue; not rebuilt */
+#define CGOODTRANSPORTPRIORITY_WRITE_STAMP_ADDR 0x00408740u
+
+/* 0x4A5700 (thiscall, ret 4; vtable slot 1): the base record (0x408740), then ' ' 1 ' ', ' ' ready ' ' (the bool, its
+   low byte), ' ' count ' ' (int), ' ' 2 ' ', ' ' 43 ' ' (the goods, unsigned), and for each good ' ' priority ' '
+   (uint16) */
+void CGoodTransportPriority::Save(msvc6::OStream &stream)
+{
+    ((void (CC_THISCALL *)(void *, msvc6::OStream *))(uintptr_t)CGOODTRANSPORTPRIORITY_WRITE_STAMP_ADDR)(this, &stream);
+
+    stream << ' ' << 1u << ' ';
+    stream << ' ';
+    stream.OutBoolByte(ready);
+    stream << ' ';
+    stream << ' ' << static_cast<int>(count) << ' ';
+    stream << ' ' << 2u << ' ';
+    stream << ' ' << static_cast<unsigned>(game::simulation::kGoodKindCount) << ' ';
+    for (uint16_t value : priority)
+        stream << ' ' << value << ' ';
+}
+
 /* hook entries */
 CGoodTransportPriority *CC_THISCALL S4R_CGoodTransportPriority_Ctor(CGoodTransportPriority *self, game::simulation::TribeKind tribe)
 {
@@ -281,4 +303,10 @@ int CC_THISCALL S4R_CGoodTransportPriority_GoodsByPriority(const CGoodTransportP
 void CC_THISCALL S4R_CGoodTransportPriority_ChangePriority(CGoodTransportPriority *self, game::simulation::GoodKind good, int change)
 {
     self->ChangePriority(good, change);
+}
+
+void CC_THISCALL S4R_CGoodTransportPriority_Save(CGoodTransportPriority *self, msvc6::OStream *stream)
+{
+    self->Save(*stream);
+    S4R_NO_TAIL_JUMP();
 }

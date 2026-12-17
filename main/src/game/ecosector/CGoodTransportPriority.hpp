@@ -5,6 +5,7 @@
 #define S4R_CGOODTRANSPORTPRIORITY_HPP
 
 #include "msvc6.h"
+#include "msvc6_stream.h"
 #include "config/CConfigVar.hpp"
 #include "game/GoodKind.hpp"
 #include "game/TribeKind.hpp"
@@ -25,6 +26,8 @@ public:
     /* 0x4A5990: kToFront gives the good priority 1, kToBack the priority count, and the goods in between move by one.
        Any other change swaps the good with the one whose priority is that much higher or lower, if there is one */
     void ChangePriority(game::simulation::GoodKind good, int change);
+    /* 0x4A5700 (vtable slot 1): the stamp of the base record, then the priorities as the save writes them */
+    void Save(msvc6::OStream &stream);
 
     static constexpr int kToFront = 0;
     static constexpr int kToBack = 100;
@@ -61,5 +64,7 @@ void CC_THISCALL S4R_CGoodTransportPriority_Trojans(game::ecosector::CGoodTransp
 uint32_t CC_THISCALL S4R_CGoodTransportPriority_StampValue(const game::ecosector::CGoodTransportPriority *self);
 int CC_THISCALL S4R_CGoodTransportPriority_GoodsByPriority(const game::ecosector::CGoodTransportPriority *self, game::simulation::GoodKind *out);
 void CC_THISCALL S4R_CGoodTransportPriority_ChangePriority(game::ecosector::CGoodTransportPriority *self, game::simulation::GoodKind good, int change);
+/* 0x4A5700 (thiscall, ret 4; vtable slot 1): the save of the priorities */
+void CC_THISCALL S4R_CGoodTransportPriority_Save(game::ecosector::CGoodTransportPriority *self, msvc6::OStream *stream);
 
 #endif
