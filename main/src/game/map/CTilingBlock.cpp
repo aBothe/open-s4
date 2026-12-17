@@ -112,6 +112,13 @@ void CTilingBlock::AssignIndices(uint32_t base)
 
 /* The object at 0x8348C0 as dwords, by byte offset: 0x14 is the count (the record counter), 0x18 the cell grid, 0x418
    the label grid, 0x818 the node table, 0xA18 the entry values, and 0xC18 + 0x100 * k the list or record k. */
+/* 0x51FB50 (cdecl, no arguments, plain ret) */
+void CTilingBlock::ClearLists()
+{
+    for (uint32_t i = 0; i < 0x80; ++i)
+        Word(0xC18 + 0x100 * i) = 0;
+}
+
 int32_t &CTilingBlock::Word(uint32_t offset)
 {
     return GAME_VAR(int32_t, 0x008348C0u + offset);
@@ -360,5 +367,11 @@ void CC_CDECL S4R_CTilingBlock_LabelComponents()
 void CC_CDECL S4R_CTilingBlock_Publish(uint32_t pass)
 {
     game::map::CTilingBlock::Publish(pass);
+    S4R_NO_TAIL_JUMP();
+}
+
+void CC_CDECL S4R_CTilingBlock_ClearLists()
+{
+    game::map::CTilingBlock::ClearLists();
     S4R_NO_TAIL_JUMP();
 }

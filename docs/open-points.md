@@ -10,6 +10,7 @@ Status as of 2026-12-17 (HEAD 7e3ed551). Each point names what is known, what is
 - **CEffects slot 6 / 0x4A22C0** is not read.
 - **0x4C1640** is the CStateBriefing OK handler (see BUGS.md rows 8 and 9). Earlier notes listed it as low priority. It is not rebuilt.
 - **0x51E9F0 and 0x51EA00** are rebuilt as `game::map::TileIdSet::Reset` and `Contains`. The class name is a guess after its job; the owner is not identified. The callers (0x51FBDD, 0x51FCCB and others) are still original.
+- **0x51FB50, 0x51FAC0 and 0x51FB80** are rebuilt: `CTilingBlock::ClearLists` (the 128 list counts at +0xC18) and `game::map::TileWalkQueue::Reset` / `ResetInstance` (the queue object at 0x903E10; the class name is a guess). The walk 0x51FB90 and its helper 0x51FAE0 are still original.
 
 ## 2. Rebuilt code the tests do not exercise
 

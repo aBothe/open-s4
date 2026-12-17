@@ -48,6 +48,9 @@ public:
        fault there too). */
     static void Publish(uint32_t pass);
 
+    /* 0x51FB50 (cdecl, no arguments, plain ret): sets the count word (+0) of the 128 lists at +0xC18 + 0x100 * i to zero. */
+    static void ClearLists();
+
 private:
     /* helpers for the object's tables, shared by the routines of this class */
     static int32_t &Word(uint32_t offset);
@@ -71,5 +74,6 @@ void CC_THISCALL S4R_CTilingBlock_AssignIndices(game::map::CTilingBlock *self, u
 void CC_THISCALL S4R_CTilingBlock_Join(game::map::CTilingBlock *self, int32_t p1, int32_t p2);
 void CC_CDECL S4R_CTilingBlock_LabelComponents();
 void CC_CDECL S4R_CTilingBlock_Publish(uint32_t pass);
+void CC_CDECL S4R_CTilingBlock_ClearLists();
 
 #endif
