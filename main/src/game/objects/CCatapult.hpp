@@ -54,6 +54,17 @@ public:
        otherwise the mixin's slot 0 with (this, -1, 0). Position = (word +0xC << 16) + word +0xA (signed). Finally the virtual
        slot 36 (0x46E6F0, not rebuilt) runs on this. */
     void Slot47();
+
+    /* 0x463AA0 (thiscall, no arguments; ret 0; not a virtual slot). Returns 0 when the record at +0x60 is null or its dword at
+       +0x30 is zero. Else q = (7 * slot 10 of this) / (dword +0x30) (unsigned); the result is the dword at 0x62C1F0 + 4 * (7 - q)
+       when q <= 7, else the entry 0. The name is a guess: it is a table lookup by a ratio. */
+    uint32_t RatioTableEntry();
+
+    /* 0x4639F0 (thiscall, no arguments; ret 0; not a virtual slot). Returns 0 when the record at +0x60 is null. With the low
+       nibble of the byte at +0x20 equal to 1: n = dword 0x5D78AC->+8 (1 when not positive), w = the high nibble, c = 40 * n,
+       r = 0x4B72F0(w) clamped to c; q = (4 * r) / c. Else q = (4 * byte +0x6B) / (dword record +0x54). Both: the entry at
+       0x62C1DC + 4 * (4 - q) when q <= 4, else entry 0. The name is a guess. */
+    uint32_t LevelTableEntry();
 };
 
 }
@@ -66,5 +77,7 @@ void CC_THISCALL S4R_CCatapult_LoadFromNeighbourPile(game::simulation::CCatapult
 uint32_t CC_THISCALL S4R_CCatapult_FindNeighbourCell(game::simulation::CCatapult *self, uint32_t unusedA, uint32_t unusedB);
 void CC_THISCALL S4R_CCatapult_Slot3(game::simulation::CCatapult *self);
 void CC_THISCALL S4R_CCatapult_Slot47(game::simulation::CCatapult *self);
+uint32_t CC_THISCALL S4R_CCatapult_RatioTableEntry(game::simulation::CCatapult *self);
+uint32_t CC_THISCALL S4R_CCatapult_LevelTableEntry(game::simulation::CCatapult *self);
 
 #endif

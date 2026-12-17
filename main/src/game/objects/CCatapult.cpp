@@ -211,6 +211,76 @@ void CC_THISCALL S4R_CCatapult_Slot47(game::simulation::CCatapult *self)
     S4R_NO_TAIL_JUMP();   /* keeps the ret 0 of this function */
 }
 
+/* 0x463AA0 (thiscall, no arguments; ret 0): see CCatapult.hpp. */
+uint32_t game::simulation::CCatapult::RatioTableEntry()
+{
+    uint8_t *self = reinterpret_cast<uint8_t *>(this);
+    uint8_t *rec = *reinterpret_cast<uint8_t **>(self + 0x60);
+    if (rec == nullptr) {
+        return 0;
+    }
+    const uint32_t divisor = *reinterpret_cast<uint32_t *>(rec + 0x30);
+    if (divisor == 0) {
+        return 0;
+    }
+    const uint32_t v = ((uint32_t(CC_THISCALL *)(void *))VFUNC(this, 10))(this);
+    const uint32_t q = (7u * v) / divisor;
+    const uint32_t idx = (q <= 7u) ? 7u - q : 0u;
+    return *reinterpret_cast<uint32_t *>(0x62C1F0u + 4u * idx);
+}
+
+CC_THISCALL uint32_t S4R_CCatapult_RatioTableEntry(game::simulation::CCatapult *self)
+{
+    const uint32_t result = self->RatioTableEntry();
+    S4R_NO_TAIL_JUMP();   /* keeps the ret 0 of this function */
+    return result;
+}
+
+/* Entry 4 - q of the table at base (q <= 4), else entry 0: the common end of 0x4639F0. */
+static uint32_t LevelTablePick(uint32_t base, uint32_t q)
+{
+    const uint32_t idx = (q <= 4u) ? 4u - q : 0u;
+    return *reinterpret_cast<uint32_t *>(base + 4u * idx);
+}
+
+/* 0x4639F0 (thiscall, no arguments; ret 0): see CCatapult.hpp. */
+uint32_t game::simulation::CCatapult::LevelTableEntry()
+{
+    uint8_t *self = reinterpret_cast<uint8_t *>(this);
+    uint8_t *rec = *reinterpret_cast<uint8_t **>(self + 0x60);
+    if (rec == nullptr) {
+        return 0;
+    }
+    const uint32_t flags = self[0x20];
+    if ((flags & 0xFu) == 1u) {
+        uint8_t *g = *reinterpret_cast<uint8_t **>(0x5D78ACu);
+        int32_t n = *reinterpret_cast<int32_t *>(g + 8);
+        if (n <= 0) {
+            n = 1;
+        }
+        const uint32_t w = (flags & 0xFFu) >> 4;
+        uint32_t r = ((uint32_t(CC_CDECL *)(uint32_t))0x4B72F0u)(w);
+        const uint32_t cap = static_cast<uint32_t>(n) * 40u;
+        if (cap == 0) {
+            return *reinterpret_cast<uint32_t *>(0x62C1DCu);
+        }
+        if (r > cap) {
+            r = cap;
+        }
+        return LevelTablePick(0x62C1DCu, (r * 4u) / cap);
+    }
+    const uint32_t b = self[0x6B];
+    const uint32_t d = *reinterpret_cast<uint32_t *>(rec + 0x54);
+    return LevelTablePick(0x62C1DCu, (b * 4u) / d);
+}
+
+CC_THISCALL uint32_t S4R_CCatapult_LevelTableEntry(game::simulation::CCatapult *self)
+{
+    const uint32_t result = self->LevelTableEntry();
+    S4R_NO_TAIL_JUMP();   /* keeps the ret 0 of this function */
+    return result;
+}
+
 CC_THISCALL game::simulation::CCatapult *S4R_CCatapult_DeletingDestructor(game::simulation::CCatapult *self, uint32_t flags)
 {
     game::simulation::CCatapult *result = self->DeletingDestructor(flags);

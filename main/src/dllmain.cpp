@@ -1585,6 +1585,8 @@ static const hooks::Hook kHooks[] = {
     {0x00463DE0, {0xC7, 0x81, 0xCC, 0x00, 0x00}, (void *)S4R_CCatapult_ClearIndexWithArgs, "game::simulation::CCatapult::ClearIndexWithArgs (slot 34; 0x463DE0; thiscall; ret 8; clears +0xCC)"},
     {0x00463800, {0xB8, 0x04, 0x00, 0x00, 0x00}, (void *)S4R_CCatapult_ConstantFour, "game::simulation::CCatapult::ConstantFour (slot 57; 0x463800; thiscall; ret 0; returns 4)"},
     {0x00463B30, {0x51, 0x56, 0x8B, 0xF1, 0x8A}, (void *)S4R_CCatapult_LoadFromNeighbourPile, "game::simulation::CCatapult::LoadFromNeighbourPile (0x463B30; thiscall; ret 0; takes a load from the owner's pile)"},
+    {0x004639F0, {0x56, 0x8B, 0x71, 0x60, 0x85}, (void *)S4R_CCatapult_LevelTableEntry, "game::simulation::CCatapult::LevelTableEntry (0x4639F0; thiscall; ret 0; table 0x62C1DC; uses 0x4B72F0)"},
+    {0x00463AA0, {0x56, 0x8B, 0xF1, 0x8B, 0x46}, (void *)S4R_CCatapult_RatioTableEntry, "game::simulation::CCatapult::RatioTableEntry (0x463AA0; thiscall; ret 0; table 0x62C1F0 by a ratio of slot 10)"},
     {0x00463FE0, {0x56, 0x57, 0x8B, 0xF1, 0x6A}, (void *)S4R_CCatapult_Slot47, "game::simulation::CCatapult::Slot47 (slot 47; 0x463FE0; thiscall; ret 0; ApplyRecord(null), mixin slot 0, then slot 36)"},
     {0x00463910, {0x56, 0x8B, 0xF1, 0x8B, 0x96}, (void *)S4R_CCatapult_Slot3, "game::simulation::CCatapult::Slot3 (slot 3; 0x463910; thiscall; ret 0; mixin slot 0 then SetTypeRecordAndRegister)"},
     {0x004643B0, {0x83, 0xEC, 0x08, 0x53, 0x55}, (void *)S4R_CCatapult_FindNeighbourCell, "game::simulation::CCatapult::FindNeighbourCell (slot 35; 0x4643B0; thiscall; ret 8; ring walk for a free cell)"},

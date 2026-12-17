@@ -153,7 +153,13 @@ Status after the next batch (2026-12-17, install 3295 of 3295, checkrets 0 misma
   the mixin's slot 0 call from the 24-byte entry before +0x8C (index count-1, byte +0x6C) by the entry's kind byte (6, 7, 8 or
   other), and ends with the virtual slot 36 (0x46E6F0, not rebuilt). Checkrets 3307 hooks, 0 mismatches. Both catapult saves
   load with a normal exit and no access violation; neither reaches it (no hits), so it is verified by reading only.
-  Still open on the catapult slot 36 chain: 0x46E6F0.
+  Helpers for the open slot 5 (0x463B00, calls 0x46E5E0 and 0x463AA0/0x4639F0): CCatapult::RatioTableEntry (0x463AA0) and
+  CCatapult::LevelTableEntry (0x4639F0, which calls 0x4B72F0 at its original address, not rebuilt) are rebuilt; names are guesses.
+  Batch (3 additions, checkrets 3309 hooks, 0 mismatches): both catapult saves and romans1 exit normally with no access
+  violation (romans1 100 CRASH lines, the baseline); the random map passes. None of the three new functions gets hits in these
+  saves, so they are verified by reading only.
+  Still open on the catapult slot 36 chain: 0x46E6F0. Slot 5 (0x463B00) and slot 1 (0x463940, a debug print through MSVC6
+  ostream calls, not rebuilt) are open.
 - Donkey slots and helpers rebuilt in the batch of 2026-12-17 (install 3298 of 3298, checkrets 0 mismatches): the deleting
   destructor (slot 2, 0x4480E0; stores the ISettlerRole vtable 0x5C67A8, then frees when bit 0 is set) and the table check
   0x448D00 (CDonkeyRole::HasTableEntry, true when one of the two 12-byte entries at +0x54 is non-zero). romans1 gives no hits
