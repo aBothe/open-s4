@@ -258,6 +258,37 @@ int32_t CC_THISCALL S4R_CEffects_RefillEntry(CEffects *self, int32_t index, int3
     return result;
 }
 
+/* 0x4A3D60 (thiscall, three stack arguments, ret 0xC; eax result; the name is a guess). Index 0 or >= 0x1000 gives 0, and so
+   does an entry whose kind byte is 0 or 0xB. Else the free-list head (the word at +0x4226) is taken out (UnlinkEntry), filled
+   by the original 0x4A2DF0 (thiscall, ret 0x10; not rebuilt) with the head's entry as this and (arg1, index, the entry of
+   index, arg3), and linked again (LinkEntry). Returns the head, or 0 when the list is empty. */
+int32_t CEffects::FillFromFreeHead(uint32_t arg1, uint32_t index, uint32_t arg3)
+{
+    if (index == 0 || index >= 0x1000)
+        return 0;
+    uint8_t *const base = reinterpret_cast<uint8_t *>(this);
+    uint8_t *const source = base + 0x41B0 + static_cast<uintptr_t>(index) * 60;
+    const uint8_t kind = source[0];
+    if (kind == 0 || kind == 0xB)
+        return 0;
+    const uint32_t head = *reinterpret_cast<const uint16_t *>(base + 0x4226);
+    if (head == 0)
+        return 0;
+    UnlinkEntry(static_cast<int32_t>(head));
+    uint8_t *const headEntry = base + 0x41B0 + static_cast<uintptr_t>(head) * 60;
+    using FillFn = void(CC_THISCALL *)(void *, uint32_t, uint32_t, void *, uint32_t);
+    reinterpret_cast<FillFn>(0x004A2DF0u)(headEntry, arg1, index, source, arg3);
+    LinkEntry(static_cast<int32_t>(head));
+    return static_cast<int32_t>(head);
+}
+
+int32_t CC_THISCALL S4R_CEffects_FillFromFreeHead(CEffects *self, uint32_t arg1, uint32_t index, uint32_t arg3)
+{
+    const int32_t result = self->FillFromFreeHead(arg1, index, arg3);
+    S4R_NO_TAIL_JUMP();
+    return result;
+}
+
 /* 0x4A2650 (thiscall, six arguments, ret 0x18): see the header for the entry fields */
 void CEffects::Entry::Fill(int32_t a1, int32_t a2, int32_t x, int32_t y, int32_t a5, int32_t a6)
 {
