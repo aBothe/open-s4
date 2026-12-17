@@ -164,7 +164,7 @@ Generated from `tools\rtti.py` (the binary's RTTI names) and the source tree: "d
 | CMagicSpellSideBarInfo | 5D74B0 | covered (declared, hooked) | game/info/CMagicSpellSideBarInfo.hpp | 2 |
 | CManakopter | 5CBBE4 | covered (declared, hooked) | game/objects/CManakopter.hpp | 8 |
 | CManakopterHallRole | 5C5A6C | covered (declared, hooked) | game/roles/buildings/CManakopterHallRole.hpp | 10 |
-| CMapCheck | 5E894C | covered (declared, hooked) | game/CMapCheck.hpp | 2 |
+| CMapCheck | 5E894C | covered (declared, hooked) | game/CMapCheck.hpp | 4 |
 | CMapFile | 5C1B40 | covered (declared, hooked) | io/CMapFile.hpp | 6 |
 | CMapGeneratorHost | 5E8DF8 | covered (declared, hooked) | game/CMapGeneratorHost.hpp | 5 |
 | CMayaCatapult | 5CA04C | not declared |  | 0 |

@@ -20,3 +20,33 @@ uint32_t CC_STDCALL CMapCheck::KeyHashSlot0(uint32_t a1, uint32_t a2, uint32_t a
 {
     return KeyHash(a1, a2, a3, a4, a5);
 }
+
+/* 0x4F05D0: the name is copied (at most 1023 bytes) and lowercased in a 0x400-byte buffer; strstr looks for needle in it */
+bool CC_CDECL CMapCheck::Match(const char *name, const char *needle)
+{
+    if (name == nullptr || *name == '\0')
+        return false;
+    if (needle == nullptr || *needle == '\0')
+        return true;
+    char buf[0x400];
+    strncpy(buf, name, 0x3ff);
+    buf[0x3ff] = '\0';
+    _strlwr(buf);
+    return strstr(buf, needle) != nullptr;
+}
+
+/* 0x4F0570 (slot 1): the table at 0x65D520 holds 16-byte records; a record's value is read at +0xC. The loop tests the value of
+ * the next record before it enters it, so the records are read while their value is nonzero. */
+uint32_t CC_STDCALL CMapCheck::Lookup(const char *name, uint32_t key1, uint32_t key2)
+{
+    const Record *table = (const Record *)0x0065D520;
+    if (table[0].value == 0)
+        return 0;
+    for (int i = 0;; ++i) {
+        const Record &r = table[i];
+        if (r.key1 == key1 && r.key2 == key2 && Match(name, r.text))
+            return r.value;
+        if (table[i + 1].value == 0)
+            return 0;
+    }
+}
