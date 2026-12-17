@@ -195,7 +195,7 @@ Generated from `tools\rtti.py` (the binary's RTTI names) and the source tree: "d
 | CPriestRole | 5C7E0C | covered (declared, hooked) | game/roles/settlers/CPriestRole.hpp | 10 |
 | CProductionBuildingRole | 5C4DAC | covered (declared, hooked) | game/roles/buildings/CProductionBuildingRole.hpp | 12 |
 | CProductionPileRole | 5C3C20 | covered (declared, hooked) | game/roles/piles/CProductionPileRole.hpp | 7 |
-| CRandomMaps | 5E8EF8 | not declared |  | 0 |
+| CRandomMaps | 5E8EF8 | covered (declared, hooked) | CRandomMaps.hpp | 1 |
 | CRegistry | 5E9034 | covered (declared, hooked) | addons/CRegistry.hpp | 1 |
 | CResidenceBuildingRole | 5C4B18 | covered (declared, hooked) | game/roles/buildings/CResidenceBuildingRole.hpp | 10 |
 | CResourceCollectorInfo | 5D73A8 | covered (declared, hooked) | game/info/CResourceCollectorInfo.hpp | 2 |
@@ -214,7 +214,7 @@ Generated from `tools\rtti.py` (the binary's RTTI names) and the source tree: "d
 | CShamanRole | 5C9390 | covered (declared, hooked) | game/roles/settlers/CShamanRole.hpp | 20 |
 | CShip | 5CA4E4 | covered (declared, hooked) | game/objects/CShip.hpp | 13 |
 | CSimpleBuildingRole | 5C4EB4 | covered (declared, hooked) | game/roles/buildings/CSimpleBuildingRole.hpp | 10 |
-| CSimpleNet | 6044AC | covered (declared, hooked) | game/net/CSimpleNet.hpp | 5 |
+| CSimpleNet | 6044AC | covered (declared, hooked) | game/net/CSimpleNet.hpp | 6 |
 | CSlaveRole | 5C9504 | covered (declared, hooked) | game/roles/settlers/CSlaveRole.hpp | 19 |
 | CSmallTempleInfo | 5D73E4 | covered (declared, hooked) | game/info/CSmallTempleInfo.hpp | 2 |
 | CSmallTempleRole | 5C4A10 | covered (declared, hooked) | game/roles/buildings/CSmallTempleRole.hpp | 12 |
@@ -343,4 +343,4 @@ Generated from `tools\rtti.py` (the binary's RTTI names) and the source tree: "d
 | strstreambuf | 5C91B0 | not declared |  | 0 |
 | type_info | 604FCC | not declared |  | 0 |
 
-Totals: covered 278, declared only 1, not declared 59, of 338 distinct names.
+Totals: covered 279, declared only 1, not declared 58, of 338 distinct names.

@@ -386,6 +386,7 @@
 #include "CInputProcessor.hpp"
 #include "IEventHandler.hpp"
 #include "game/net/CSimpleNet.hpp"
+#include "CRandomMaps.hpp"
 #include "game/script/IScriptFile.hpp"
 #include "engine/ISoundEngine.hpp"
 #include "engine/IEventEngine.hpp"
@@ -556,6 +557,8 @@ static const hooks::Hook kHooks[] = {
     {0x0057ED60, {0x8B, 0x41, 0x10, 0xC3, 0x90}, (void *)S4R_CSimpleNet_ReturnDword10, "CSimpleNet::ReturnDword10 (slot 4; 0x57ED60; returns the dword at +0x10)"},
     {0x0057ED70, {0x8B, 0x81, 0x7C, 0x01, 0x00}, (void *)S4R_CSimpleNet_ReturnDword17C, "CSimpleNet::ReturnDword17C (slot 9; 0x57ED70; returns the dword at +0x17C)"},
     {0x0057ED80, {0x8B, 0x81, 0x9C, 0x01, 0x00}, (void *)S4R_CSimpleNet_ReturnDword19C, "CSimpleNet::ReturnDword19C (slot 10; 0x57ED80; returns the dword at +0x19C)"},
+    {0x0057EC10, {0x8A, 0x81, 0xCC, 0x00, 0x00}, (void *)S4R_CSimpleNet_ReturnByteCC, "CSimpleNet::ReturnByteCC (slot 1; 0x57EC10; returns the byte at +0xCC)"},
+    {0x004F1DA0, {0x8B, 0x41, 0x10, 0xC3, 0x90}, (void *)S4R_CRandomMaps_ReturnDword10, "CRandomMaps::ReturnDword10 (slot 3; 0x4F1DA0; returns the dword at +0x10)"},
     {0x00579620, {0x8B, 0x41, 0x14, 0x85, 0xC0}, (void *)S4R_CGameHost_SetStacksOnce, "CGameHost::SetStacksOnce", true},
     {0x004D56C0, {0x51, 0xA0, 0x10, 0x8E, 0x7B}, (void *)S4R_GetManualPath, "GetManualPath"},
     {0x004D5800, {0x51, 0xA0, 0x50, 0x8E, 0x7B}, (void *)S4R_GetTipsPath, "GetTipsPath", true},

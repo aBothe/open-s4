@@ -166,6 +166,18 @@ uint32_t CSimpleNet::ReturnDword19C()
     return *reinterpret_cast<uint32_t *>(reinterpret_cast<uint8_t *>(this) + 0x19C);
 }
 
+uint8_t CSimpleNet::ReturnByteCC()
+{
+    return *(reinterpret_cast<uint8_t *>(this) + 0xCC);
+}
+
+uint8_t CC_THISCALL S4R_CSimpleNet_ReturnByteCC(CSimpleNet *self)
+{
+    const uint8_t result = self->ReturnByteCC();
+    S4R_NO_TAIL_JUMP();
+    return result;
+}
+
 uint32_t CC_THISCALL S4R_CSimpleNet_ReturnDword19C(CSimpleNet *self)
 {
     const uint32_t result = self->ReturnDword19C();
