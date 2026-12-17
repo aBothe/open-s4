@@ -16,6 +16,18 @@ public:
        this + index * 4 + 0x401B0 (the table is not named yet) */
     int32_t ReadTable401B0(int32_t index);
 
+    /* 0x4A3D30 (thiscall, two arguments, ret 8; vtable slot 19 of the 0x5D6F74 table): stores the second argument at
+       this + index * 4 + 0x401B0, the write side of ReadTable401B0 */
+    void WriteTable401B0(int32_t index, int32_t value);
+
+    /* 0x4A3CB0 (thiscall, one argument, ret 4; vtable slot 16): for index 1..0xFFF whose entry at this + 0x41B0 + index * 60
+       has kind 8, returns the byte at entry + 5; otherwise 0 */
+    uint8_t GetEntryByte5(int32_t index);
+
+    /* 0x4A3C10 (thiscall, two arguments, ret 8; vtable slot 14): for index 1..0xFFF whose entry has kind 8, stores value
+       clamped to 10..500 at entry + 0x30 */
+    void SetEntryField30(int32_t index, int32_t value);
+
     /* 0x4A3590 (thiscall, one argument, ret 4): links the entry at this + 0x41B0 + index * 60 into the grid cell of its
        position (x at +0x10, y at +0x14; cell = (y >> 4) * 64 + (x >> 4), the word table at +0x20B0). On first use the
        entry's in-use byte is set and its +0x34 dword takes the global at 0x650074. The entry is put at the head of the
@@ -147,6 +159,9 @@ public:
 /* the hook entries (thiscall) */
 int32_t CC_THISCALL S4R_CEffects_ReadTable441B8(CEffects *self, int32_t index);
 int32_t CC_THISCALL S4R_CEffects_ReadTable401B0(CEffects *self, int32_t index);
+void CC_THISCALL S4R_CEffects_WriteTable401B0(CEffects *self, int32_t index, int32_t value);
+uint8_t CC_THISCALL S4R_CEffects_GetEntryByte5(CEffects *self, int32_t index);
+void CC_THISCALL S4R_CEffects_SetEntryField30(CEffects *self, int32_t index, int32_t value);
 void CC_THISCALL S4R_CEffects_LinkEntry(CEffects *self, int32_t index);
 void CC_THISCALL S4R_CEffects_UnlinkEntry(CEffects *self, int32_t index);
 void CC_THISCALL S4R_CEffects_ReleaseMember(CEffects *self);

@@ -21,6 +21,12 @@ int32_t CEffects::ReadTable401B0(int32_t index)
     return *reinterpret_cast<const int32_t *>(reinterpret_cast<const char *>(this) + static_cast<uintptr_t>(static_cast<uint32_t>(index)) * 4 + 0x401B0);
 }
 
+/* 0x4A3D30 (thiscall, two arguments, ret 8; vtable slot 19): stores value at this + index * 4 + 0x401B0 */
+void CEffects::WriteTable401B0(int32_t index, int32_t value)
+{
+    *reinterpret_cast<int32_t *>(reinterpret_cast<char *>(this) + static_cast<uintptr_t>(static_cast<uint32_t>(index)) * 4 + 0x401B0) = value;
+}
+
 /* 0x4A3590 (thiscall, one argument, ret 4): see the header for the entry and grid layout */
 void CEffects::LinkEntry(int32_t index)
 {
@@ -56,6 +62,54 @@ int32_t CC_THISCALL S4R_CEffects_ReadTable401B0(CEffects *self, int32_t index)
     const int32_t result = self->ReadTable401B0(index);
     S4R_NO_TAIL_JUMP();
     return result;
+}
+
+void CC_THISCALL S4R_CEffects_WriteTable401B0(CEffects *self, int32_t index, int32_t value)
+{
+    self->WriteTable401B0(index, value);
+    S4R_NO_TAIL_JUMP();
+}
+
+/* 0x4A3CB0 (thiscall, one argument, ret 4): see the header; the entry is 60 bytes at this + 0x41B0 */
+uint8_t CEffects::GetEntryByte5(int32_t index)
+{
+    const uint32_t i = static_cast<uint32_t>(index);
+    if (i == 0 || i >= 0x1000)
+        return 0;
+    const uint8_t *const entry = reinterpret_cast<const uint8_t *>(this) + 0x41B0 + static_cast<uintptr_t>(i) * 60;
+    if (entry[0] != 8)
+        return 0;
+    return entry[5];
+}
+
+/* 0x4A3C10 (thiscall, two arguments, ret 8): see the header */
+void CEffects::SetEntryField30(int32_t index, int32_t value)
+{
+    const uint32_t i = static_cast<uint32_t>(index);
+    if (i == 0 || i >= 0x1000)
+        return;
+    uint8_t *const entry = reinterpret_cast<uint8_t *>(this) + 0x41B0 + static_cast<uintptr_t>(i) * 60;
+    if (entry[0] != 8)
+        return;
+    int32_t clamped = value;
+    if (clamped < 10)
+        clamped = 10;
+    else if (clamped > 500)
+        clamped = 500;
+    *reinterpret_cast<int32_t *>(entry + 0x30) = clamped;
+}
+
+uint8_t CC_THISCALL S4R_CEffects_GetEntryByte5(CEffects *self, int32_t index)
+{
+    const uint8_t result = self->GetEntryByte5(index);
+    S4R_NO_TAIL_JUMP();
+    return result;
+}
+
+void CC_THISCALL S4R_CEffects_SetEntryField30(CEffects *self, int32_t index, int32_t value)
+{
+    self->SetEntryField30(index, value);
+    S4R_NO_TAIL_JUMP();
 }
 
 void CC_THISCALL S4R_CEffects_LinkEntry(CEffects *self, int32_t index)
