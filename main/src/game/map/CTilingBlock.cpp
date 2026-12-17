@@ -107,6 +107,79 @@ void CTilingBlock::AssignIndices(uint32_t base)
     }
 }
 
+namespace {
+
+/* The object at 0x8348C0 as dwords, by byte offset: 0x14 is the count (the record counter), 0x18 the cell grid, 0x418
+   the label grid, 0x818 the node table, 0x1018 the entry queue, and 0xC18 + 0x100 * k the list or record k. */
+int32_t &Word(uint32_t offset)
+{
+    return GAME_VAR(int32_t, 0x008348C0u + offset);
+}
+
+/* 0x51F720 helpers: a new entry (the counter at +0x10) with the value and an unset node. */
+int32_t NewEntry(int32_t value)
+{
+    const int32_t entry = Word(0x10);
+    Word(0x1018u + 4u * (uint32_t)entry) = value;
+    Word(0x818u + 4u * (uint32_t)entry) = -1;
+    Word(0x10) = entry + 1;
+    return entry;
+}
+
+void ListPush(int32_t list, int32_t item)
+{
+    const uint32_t head = 0xC18u + 0x100u * (uint32_t)list;
+    const int32_t n = Word(head);
+    Word(head + 4u + 4u * (uint32_t)n) = item;
+    Word(head) = n + 1;
+}
+
+/* closes a run: the node gets the next record number, and the record holds the node */
+void CloseRun(int32_t node)
+{
+    const int32_t record = Word(0x14);
+    Word(0x818u + 4u * (uint32_t)node) = record;
+    Word(0xC18u + 0x100u * (uint32_t)record) = 1;
+    Word(0xC1Cu + 0x100u * (uint32_t)record) = node;
+    Word(0x14) = record + 1;
+}
+
+void CloseRunIfOpen(int32_t node)
+{
+    if (Word(0x818u + 4u * (uint32_t)node) < 0) {
+        CloseRun(node);
+    }
+}
+
+} // namespace
+
+void CTilingBlock::Join(int32_t p1, int32_t p2)
+{
+    const int32_t ra = Word(0x818u + 4u * (uint32_t)p2);
+    const int32_t rb = Word(0x818u + 4u * (uint32_t)p1);
+    if (rb < 0) {
+        Word(0x818u + 4u * (uint32_t)p1) = ra;
+        ListPush(ra, p1);
+        return;
+    }
+    if (ra == rb) {
+        return;
+    }
+    const int32_t lo = ra < rb ? ra : rb;
+    const int32_t hi = ra < rb ? rb : ra;
+    const int32_t n = Word(0xC18u + 0x100u * (uint32_t)lo);
+    for (int32_t i = 0; i < n; ++i) {
+        const int32_t x = Word(0xC1Cu + 0x100u * (uint32_t)lo + 4u * (uint32_t)i);
+        Word(0x818u + 4u * (uint32_t)x) = hi;
+        ListPush(hi, x);
+    }
+    if (lo < Word(0x14)) {
+        Word(0xC18u + 0x100u * (uint32_t)lo) = 0;
+    } else {
+        Word(0x14) -= 1;
+    }
+}
+
 } // namespace game::map
 
 void CC_THISCALL S4R_CTilingBlock_Build(game::map::CTilingBlock *self, int32_t a0, int32_t a1)
@@ -124,5 +197,11 @@ void CC_THISCALL S4R_CTilingBlock_BuildFlagged(game::map::CTilingBlock *self, in
 void CC_THISCALL S4R_CTilingBlock_AssignIndices(game::map::CTilingBlock *self, uint32_t base)
 {
     self->AssignIndices(base);
+    S4R_NO_TAIL_JUMP();
+}
+
+void CC_THISCALL S4R_CTilingBlock_Join(game::map::CTilingBlock *self, int32_t p1, int32_t p2)
+{
+    self->Join(p1, p2);
     S4R_NO_TAIL_JUMP();
 }

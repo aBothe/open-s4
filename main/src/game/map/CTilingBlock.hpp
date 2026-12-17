@@ -31,6 +31,10 @@ public:
        goes up); other entries get zero. The results go to the array at +0x8C1C. */
     void AssignIndices(uint32_t base);
 
+    /* 0x51F720 (thiscall, two stack arguments, ret 8): joins the node p1 to the node p2. Both nodes get the lower of
+       their two labels, and the members of the other label's list move to it. */
+    void Join(int32_t p1, int32_t p2);
+
     uint32_t words[262];
 };
 
@@ -41,5 +45,6 @@ static_assert(sizeof(CTilingBlock) == 262 * 4, "the modelled part: 6 header word
 void CC_THISCALL S4R_CTilingBlock_Build(game::map::CTilingBlock *self, int32_t a0, int32_t a1);
 void CC_THISCALL S4R_CTilingBlock_BuildFlagged(game::map::CTilingBlock *self, int32_t a0, int32_t a1);
 void CC_THISCALL S4R_CTilingBlock_AssignIndices(game::map::CTilingBlock *self, uint32_t base);
+void CC_THISCALL S4R_CTilingBlock_Join(game::map::CTilingBlock *self, int32_t p1, int32_t p2);
 
 #endif
