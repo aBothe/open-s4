@@ -72,3 +72,62 @@ void CC_THISCALL S4R_CWarShip_Slot27(game::simulation::CWarShip *self, const uin
     self->Slot27(object);
     S4R_NO_TAIL_JUMP();   /* keeps the ret 4 of this function */
 }
+
+/* 0x46D2C0 (thiscall, no arguments; ret 0): see CWarShip.hpp. */
+void game::simulation::CWarShip::Slot36()
+{
+    uint8_t *self = reinterpret_cast<uint8_t *>(this);
+    uint8_t *counter = *reinterpret_cast<uint8_t *const *>(0x00A32A04u);
+    const uint32_t clock = *reinterpret_cast<const uint32_t *>(counter + 0x20);
+    const bool reached = clock >= *reinterpret_cast<const uint32_t *>(self + 0x70);
+    const uint8_t slotResult = ((uint8_t(CC_THISCALL *)(void *))VFUNC(this, 51))(this);
+    const uint32_t flags = (slotResult != 0 ? 0u : 2u) | (reached ? 0u : 1u);
+    const uint32_t threshold = *reinterpret_cast<const uint32_t *>(self + 0xA4)
+        + *reinterpret_cast<const uint32_t *>(0x005CA4DCu);
+    if (threshold < clock) {
+        ((void(CC_THISCALL *)(void *))0x0046D630u)(this);
+        const uint32_t object = ((uint32_t(CC_THISCALL *)(void *))0x00467C70u)(this);
+        if (object != 0) {
+            ((void(CC_THISCALL *)(void *, uint32_t))0x00467D00u)(this, object);
+        }
+        *reinterpret_cast<uint32_t *>(self + 0xA4) = clock;
+    }
+    ((void(CC_THISCALL *)(void *, void *, uint32_t, uint32_t))0x0047BC10u)(self + 0xA8, this, clock, flags);
+}
+
+void CC_THISCALL S4R_CWarShip_Slot36(game::simulation::CWarShip *self)
+{
+    self->Slot36();
+    S4R_NO_TAIL_JUMP();
+}
+
+/* 0x46CF60 (thiscall, no arguments; ret 0): see CWarShip.hpp. */
+void game::simulation::CWarShip::DtorBody()
+{
+    *reinterpret_cast<void **>(this) = reinterpret_cast<void *>(0x005CB250);
+    *reinterpret_cast<void **>(reinterpret_cast<uint8_t *>(this) + 0xA8) = reinterpret_cast<void *>(0x005CB238);
+    ((void(CC_THISCALL *)(void *))0x00467500u)(this);
+}
+
+void CC_THISCALL S4R_CWarShip_DtorBody(game::simulation::CWarShip *self)
+{
+    self->DtorBody();
+    S4R_NO_TAIL_JUMP();
+}
+
+/* 0x46CF40 (thiscall, one argument: the flags; ret 4): see CWarShip.hpp. */
+game::simulation::CWarShip *game::simulation::CWarShip::DeletingDestructor(uint32_t flags)
+{
+    DtorBody();
+    if ((flags & 1u) != 0) {
+        ((void(CC_CDECL *)(void *))0x0046D170u)(this);
+    }
+    return this;
+}
+
+game::simulation::CWarShip *CC_THISCALL S4R_CWarShip_DeletingDestructor(game::simulation::CWarShip *self, uint32_t flags)
+{
+    game::simulation::CWarShip *result = self->DeletingDestructor(flags);
+    S4R_NO_TAIL_JUMP();   /* keeps the ret 4 of this function */
+    return result;
+}
