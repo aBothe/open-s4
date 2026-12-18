@@ -66,6 +66,10 @@ public:
        of the table at 0x68CFB0 at index 83 * (byte +0x20 & 0xF) + word +0xC (the record is 0x350 bytes), stored at +0x178 */
     void SelectFootprint(game::simulation::ObjectBase *obj);
 
+    /* 0x41DB00 (thiscall, one argument: the key; ret 4): virtual slot 13. Walks the id vector (+0x184) and returns the first
+       id whose object's slot 15 equals the key; 0 when there is no vector or no match. */
+    uint32_t FindIdWhereValue(int key);
+
     /* the fields after the interface's 0x178 bytes */
     uint8_t   *footprint;    /* +0x178: the footprint record of the object (slot 7) */
     uint8_t    mode;         /* +0x17C: the state byte, 2 after the constructor (the name is a guess) */
@@ -100,6 +104,7 @@ uint8_t CC_THISCALL S4R_CBarrackRole_ReturnTrueSlot11(game::roles::buildings::CB
 void CC_THISCALL S4R_CBarrackRole_NoOpSlot17(game::roles::buildings::CBarrackRole *self, int unused);
 uint8_t CC_THISCALL S4R_CBarrackRole_ReturnTrueSlot19(game::roles::buildings::CBarrackRole *self, int a, int b);
 void CC_THISCALL S4R_CBarrackRole_NoOpSlot20(game::roles::buildings::CBarrackRole *self, int unused);
+uint32_t CC_THISCALL S4R_CBarrackRole_FindIdWhereValue(game::roles::buildings::CBarrackRole *self, int key); /* 0x41DB00 */
 void CC_THISCALL S4R_CBarrackRole_NoOpSlot23(game::roles::buildings::CBarrackRole *self, int a, int b);
 int CC_THISCALL S4R_CBarrackRole_ReturnConstSlot28(game::roles::buildings::CBarrackRole *self);
 void CC_THISCALL S4R_CBarrackRole_Dump(game::roles::buildings::CBarrackRole *self, void *stream);

@@ -186,6 +186,28 @@ CC_THISCALL void S4R_CBarrackRole_NoOpSlot23(game::roles::buildings::CBarrackRol
     S4R_NO_TAIL_JUMP();
 }
 
+/* 0x41DB00 (thiscall, one argument: the key; ret 4): virtual slot 13 (see the header) */
+uint32_t game::roles::buildings::CBarrackRole::FindIdWhereValue(int key)
+{
+    if (ids == nullptr)
+        return 0;
+    const uint32_t count = static_cast<uint32_t>(idsEnd - ids);
+    for (uint32_t i = 0; i < count; ++i) {
+        game::simulation::ObjectBase *object = reinterpret_cast<game::simulation::ObjectBase *const *>(0x00738A4C)[ids[i]];
+        void **vt = *reinterpret_cast<void ***>(object);
+        if (((int32_t (CC_THISCALL *)(void *))vt[15])(object) == key)
+            return ids[i];
+    }
+    return 0;
+}
+
+CC_THISCALL uint32_t S4R_CBarrackRole_FindIdWhereValue(game::roles::buildings::CBarrackRole *self, int key)
+{
+    auto result = self->FindIdWhereValue(key);
+    S4R_NO_TAIL_JUMP();
+    return result;
+}
+
 CC_THISCALL int S4R_CBarrackRole_ReturnConstSlot28(game::roles::buildings::CBarrackRole *self)
 {
     int r = self->ReturnConstSlot28();
