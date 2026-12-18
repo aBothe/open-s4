@@ -1,15 +1,17 @@
 /* CWorkshopBuildingRole.cpp - CWorkshopBuildingRole (CWorkshopBuildingRole.hpp): 0x442980 (slot 2, the scalar deleting
    destructor), 0x4429A0 (its body), 0x442950 (slot 0), 0x442960 (slot 10), 0x443100 (slot 17), 0x442970 (slot 23),
-   0x442940 (slot 28), 0x442B40 (slot 1, the dump). Not rebuilt: see the header. */
+   0x442940 (slot 28), 0x442B40 (slot 1, the dump), 0x443630 (slot 5). Not rebuilt: see the header. */
 #include "s4.h"
 #include "msvc6.h"
 #include "game/EntityConstants.hpp"
 #include "game/roles/buildings/CWorkshopBuildingRole.hpp"
 #include "game/roles/IBuildingRole.hpp"
 #include "game/objects/ObjectBase.hpp"
+#include "game/roles/buildings/BuildingConstants.hpp"
 
 /* game globals and original functions */
 #define WORKSHOP_TYPE_ID       GAME_VAR(int, 0x00629474)                /* the role's type id (slot 0) */
+#define WORKSHOP_GFX()         static_cast<::resources::CGfxManager *>(GAME_VAR(void *, 0x00A32A1C))  /* the graphics manager */
 #define WORKSHOP_KIND          5                                        /* the kind number of the workshop (slot 28) */
 #define WORKSHOP_OBJECT_TABLE  ((game::simulation::ObjectBase *const *)0x00738A4C) /* the object table, one pointer per id */
 #define WORKSHOP_OBJECT_FLAG_10 0x10                                    /* bit 0x10 of the object's field14 (slot 18) */
@@ -17,6 +19,30 @@
 namespace game {
 namespace roles {
 namespace buildings {
+
+/* 0x443630 (thiscall, two arguments: the object and the out block; ret 8): virtual slot 5. The base step (slot 4) on the
+   object; the building image (0x586370, the job counters at +0x4C; the job is the object's byte +0x44, whose meaning is not
+   known); the group record's byte (the table 0x7D19C4) at out+0x2CB; the level image (StoreLevelImage, when the level is not
+   zero); the base's 0x429930; when the role's byte +0x1D is 1, the record 0x4544B0 for the target (targetId) at
+   out+0xC8 + 16 * (the signed byte +0x1DC of the table entry); then the listed ids (the vector begin and end), one record each
+   at out+0x218. */
+void CWorkshopBuildingRole::Slot5(game::simulation::ObjectBase *obj, uintptr_t *out)
+{
+    void **vt = *reinterpret_cast<void ***>(this);
+    ((void (CC_THISCALL *)(void *, void *))vt[4])(this, obj);
+    GetBuildingImage(WORKSHOP_GFX(), out, obj->byte20 & 0xF, reinterpret_cast<const uint8_t *>(obj)[0x44], 1, &jobs[0]);
+    const uint32_t group = obj->byte20 >> 4;
+    reinterpret_cast<uint8_t *>(out)[0x2CB] = static_cast<uint8_t>(*reinterpret_cast<const uint32_t *>(0x007D19C4u + group * 48u));
+    StoreLevelImage(WORKSHOP_GFX(), *this, out);
+    ((void (CC_THISCALL *)(void *, void *, uint32_t))0x00429930)(this, out, group);
+    if (byte1D == 1) {
+        const int offset = static_cast<int8_t>(reinterpret_cast<const uint8_t *>(tableEntry)[0x1DC]) * 16;
+        game::simulation::ObjectBase *target = reinterpret_cast<game::simulation::ObjectBase **>(0x00738A4C)[targetId];
+        ((void (CC_THISCALL *)(void *, void *))0x004544B0)(target, reinterpret_cast<uint8_t *>(out) + 0xC8 + offset);
+    }
+    uint8_t *record = reinterpret_cast<uint8_t *>(out) + 0x218;
+    AddListedRecords(ids, idsEnd, record);
+}
 
 /* 0x4429A0 (thiscall, no arguments; ret 0): the destructor body */
 void CWorkshopBuildingRole::DestructorBody()
@@ -137,6 +163,12 @@ CC_THISCALL uint8_t S4R_CWorkshopBuildingRole_ReturnTrueSlot10(game::roles::buil
     bool r = self->ReturnTrueSlot10();
     S4R_NO_TAIL_JUMP();
     return r ? 1 : 0;
+}
+
+CC_THISCALL void S4R_CWorkshopBuildingRole_Slot5(game::roles::buildings::CWorkshopBuildingRole *self, game::simulation::ObjectBase *obj, uintptr_t *out)
+{
+    self->Slot5(obj, out);
+    S4R_NO_TAIL_JUMP();
 }
 
 CC_THISCALL void S4R_CWorkshopBuildingRole_NoOpSlot17(game::roles::buildings::CWorkshopBuildingRole *self, int unused)

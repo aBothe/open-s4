@@ -3019,6 +3019,7 @@ static const hooks::Hook kHooks[] = {
     {0x00431F90, {0x53, 0x8B, 0x5C, 0x24, 0x08}, (void *)S4R_CMilitaryBuildingRole_Dump, "CMilitaryBuildingRole::Dump (vtable slot 1; 0x431F90)"},
     {0x004374E0, {0x53, 0x8B, 0x5C, 0x24, 0x08}, (void *)S4R_CResidenceBuildingRole_Dump, "CResidenceBuildingRole::Dump (vtable slot 1; 0x4374E0)"},
     {0x0043A020, {0x53, 0x55, 0x56, 0x57, 0x8B}, (void *)S4R_CStorageBuildingRole_Dump, "CStorageBuildingRole::Dump (vtable slot 1; 0x43A020)"},
+    {0x00443630, {0x81, 0xEC, 0xD0, 0x02, 0x00}, (void *)S4R_CWorkshopBuildingRole_Slot5, "CWorkshopBuildingRole::Slot5 (virtual slot 5; 0x443630)"},
     {0x00442B40, {0x53, 0x55, 0x56, 0x57, 0x8B}, (void *)S4R_CWorkshopBuildingRole_Dump, "CWorkshopBuildingRole::Dump (vtable slot 1; 0x442B40)"},
     {0x0041E720, {0x33, 0xC0, 0xC2, 0x04, 0x00}, (void *)S4R_CBigTempleRole_ReturnZero13, "CBigTempleRole::ReturnZero13"},
     {0x0041E730, {0x33, 0xC0, 0xC2, 0x04, 0x00}, (void *)S4R_CBigTempleRole_ReturnZero14, "CBigTempleRole::ReturnZero14"},

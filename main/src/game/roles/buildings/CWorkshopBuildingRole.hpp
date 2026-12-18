@@ -3,7 +3,7 @@
    confirmed (the fields used by the original reach +0x194).
    Rebuilt here: the scalar deleting destructor (slot 2, 0x442980) and its body (0x4429A0), slot 0 (type id), slot 10,
    slot 17, slot 23 and slot 28 (kind).
-   Also rebuilt: the dump (slot 1, 0x442B40). Still original: slots 3, 5, 6, 7, 8, 11, 13, 14, 15, 16, 18, 22 (the EH-framed 0x443BA0)
+   Also rebuilt: the dump (slot 1, 0x442B40) and slot 5 (0x443630). Still original: slots 3, 6, 7, 8, 11, 13, 14, 15, 16, 18, 22 (the EH-framed 0x443BA0)
    and 19 (the EH-framed 0x442F40), and the shared slots of the interface.
 
    Fields after the interface's 0x178 bytes (only the ones used by the rebuilt code are named):
@@ -48,6 +48,9 @@ public:
     /* 0x442970 (thiscall, two arguments; ret 8): virtual slot 23, empty */
     void NoOpSlot23(int a, int b);
 
+    /* 0x443630 (thiscall, two arguments: the object and the out block; ret 8): virtual slot 5. See the .cpp */
+    void Slot5(game::simulation::ObjectBase *obj, uintptr_t *out);
+
     /* 0x442940 (thiscall, no arguments; ret 0): virtual slot 28, the kind number of the workshop (5) */
     int KindSlot28();
 
@@ -57,7 +60,7 @@ public:
     void SetIdsFlag10(int unused, uint8_t set);
 
     /* the fields after the interface's 0x178 bytes (see the header comment) */
-    char      pad178[0x17C - 0x178]; /* +0x178: not named here (the footprint of slot 7, not rebuilt) */
+    void     *tableEntry;  /* +0x178: the table entry (a 0x350-byte record), read by slot 5 at +0x1DC; set by slot 7 (not rebuilt) */
     uint8_t   field17C;     /* +0x17C: a byte, printed by the dump (int) */
     uint8_t   field17D;     /* +0x17D: a byte, printed by the dump (int) */
     uint16_t  field17E;     /* +0x17E: a word, printed by the dump */
@@ -72,6 +75,7 @@ public:
 /* the class adds fields to IBuildingRole (which has fields), so it is not standard layout; the offsets are the original's */
 #pragma clang diagnostic push
 #pragma clang diagnostic ignored "-Winvalid-offsetof"
+static_assert(offsetof(CWorkshopBuildingRole, tableEntry) == 0x178, "tableEntry");
 static_assert(offsetof(CWorkshopBuildingRole, field17C) == 0x17C, "field17C");
 static_assert(offsetof(CWorkshopBuildingRole, field17E) == 0x17E, "field17E");
 static_assert(offsetof(CWorkshopBuildingRole, field180) == 0x180, "field180");
@@ -91,6 +95,7 @@ game::roles::IBuildingRole *CC_THISCALL S4R_CWorkshopBuildingRole_ScalarDeleting
 void CC_THISCALL S4R_CWorkshopBuildingRole_DestructorBody(game::roles::buildings::CWorkshopBuildingRole *self);
 int CC_THISCALL S4R_CWorkshopBuildingRole_TypeId(game::roles::buildings::CWorkshopBuildingRole *self);
 uint8_t CC_THISCALL S4R_CWorkshopBuildingRole_ReturnTrueSlot10(game::roles::buildings::CWorkshopBuildingRole *self);
+void CC_THISCALL S4R_CWorkshopBuildingRole_Slot5(game::roles::buildings::CWorkshopBuildingRole *self, game::simulation::ObjectBase *obj, uintptr_t *out); /* 0x443630 */
 void CC_THISCALL S4R_CWorkshopBuildingRole_NoOpSlot17(game::roles::buildings::CWorkshopBuildingRole *self, int unused);
 void CC_THISCALL S4R_CWorkshopBuildingRole_NoOpSlot23(game::roles::buildings::CWorkshopBuildingRole *self, int a, int b);
 int CC_THISCALL S4R_CWorkshopBuildingRole_KindSlot28(game::roles::buildings::CWorkshopBuildingRole *self);
