@@ -1,19 +1,21 @@
 /* CEyeCatcherRole.cpp - CEyeCatcherRole (CEyeCatcherRole.hpp): 0x425930 (TypeId), 0x425920 (Kind), 0x425970 (ScalarDeleting),
    0x425990 (Destruct, the body of the scalar deleting destructor), 0x42FA20 (SetTypeEntry, slot 7), 0x42FA90 (slot 3),
    0x425940 and 0x425950 (slots 10 and 11), 0x4258F0 and 0x425900 (slots 13 and 14), 0x425910 (slot 17), 0x425960 (slot 23).
-   0x42FA60 (slot 6, calls 0x42A160 and the role's slot 22).
-   Not rebuilt (original code): 0x42FAA0 (slot 5), 0x42FB40 (slot 22, the statistics writer). */
+   0x42FA60 (slot 6, calls 0x42A160 and the role's slot 22), 0x42FAA0 (slot 5, the building image and the level image).
+   Not rebuilt (original code): 0x42FB40 (slot 22, the statistics writer). */
 #include "s4.h"
 #include "msvc6.h"
 #include "game/EntityConstants.hpp"
 #include "game/roles/buildings/CEyeCatcherRole.hpp"
 #include "game/roles/buildings/BuildingTypeTable.hpp"
+#include "game/roles/buildings/BuildingConstants.hpp"
 #include "game/objects/CBuilding.hpp"
 #include "game/objects/ObjectBase.hpp"
 
 /* game globals and original functions */
 #define EYE_TYPE_ID          GAME_VAR(int, 0x00628AA8)  /* the role's type id (slot 0) */
 #define EYE_KIND             0x13                       /* the kind number (slot 28), a guess */
+#define EYE_GFX()            static_cast<::resources::CGfxManager *>(GAME_VAR(void *, 0x00A32A1C))  /* the graphics manager */
 
 namespace game {
 namespace roles {
@@ -63,6 +65,27 @@ void CEyeCatcherRole::SetTypeEntry(game::simulation::CBuilding *building)
     uint32_t low = building->byte20 & 0xF;
     uint32_t index = low * 83u + building->word0C;
     typeEntry = BuildingTypeEntry(index);
+}
+
+/* 0x42FAA0 (thiscall, two arguments: the object and the out block; ret 8): virtual slot 5. The base step (slot 4) on the
+   object; the building image into the out block (0x586370: the kind is the object's low nibble at +0x20, the word at +0x0C,
+   the flags 1, the role's job counters at +0x4C); then, when the level (byte at +0x164) is set, the level's resource image
+   (0x586770: the id is the level, the direction 0, the frame is the cycle at +0x167) into the out block's dwords at +0x68 and
+   +0x6C, and the sign-extended words at +0x168 and +0x16A into +0x70 and +0x74. The out block has no named type yet. */
+void CEyeCatcherRole::Slot5(game::simulation::ObjectBase *object, uintptr_t *out)
+{
+    void **vt = *reinterpret_cast<void ***>(this);
+    ((void (CC_THISCALL *)(void *, void *))vt[4])(this, object);
+    ORIG_GFX_JOBS(EYE_GFX(), out, object->byte20 & 0xF, object->word0C, 1, &jobs[0]);
+    if (level != 0) {
+        uintptr_t image[2] = {0, 0};
+        S4R_GfxGetResourceImage(EYE_GFX(), image, level, 0, cycle);
+        uint8_t *block = reinterpret_cast<uint8_t *>(out);
+        *reinterpret_cast<uintptr_t *>(block + 0x68) = image[0];
+        *reinterpret_cast<uintptr_t *>(block + 0x6C) = image[1];
+        *reinterpret_cast<int32_t *>(block + 0x70) = static_cast<int32_t>(static_cast<int16_t>(word168));
+        *reinterpret_cast<int32_t *>(block + 0x74) = static_cast<int32_t>(static_cast<int16_t>(word16A));
+    }
 }
 
 /* 0x42FA60 (thiscall, one argument: the object; ret 4): virtual slot 6. The original 0x42A160 takes the object (one stack
@@ -157,6 +180,12 @@ CC_THISCALL void S4R_CEyeCatcherRole_Destruct(game::roles::buildings::CEyeCatche
 CC_THISCALL void S4R_CEyeCatcherRole_SetTypeEntry(game::roles::buildings::CEyeCatcherRole *self, game::simulation::CBuilding *building)
 {
     self->SetTypeEntry(building);
+    S4R_NO_TAIL_JUMP();
+}
+
+CC_THISCALL void S4R_CEyeCatcherRole_Slot5(game::roles::buildings::CEyeCatcherRole *self, game::simulation::ObjectBase *object, uintptr_t *out)
+{
+    self->Slot5(object, out);
     S4R_NO_TAIL_JUMP();
 }
 
