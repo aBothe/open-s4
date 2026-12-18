@@ -12,6 +12,7 @@
 #include "s4.h"
 #include "game/CPileManager.hpp"
 #include "game/roles/settlers/CCarrierRole.hpp"
+#include "game/movement/CWalking.hpp"
 #include "game/CPileManager.hpp"
 #include "game/CPileManager.hpp"
 #include "game/roles/RoleConstants.hpp"
@@ -482,4 +483,23 @@ void CC_THISCALL S4R_CCarrierRole_SetSettlerTarget(game::roles::settlers::CCarri
 {
     self->SetSettlerTarget(value);
     S4R_NO_TAIL_JUMP();
+}
+
+/* walker type of the carrier (the first argument of 0x5257F0) */
+#define CARRIER_WALKER_TYPE 1
+
+/* 0x4454E0 (thiscall, one argument: the settler; ret 4). The this pointer is not read. */
+void *game::roles::settlers::CCarrierRole::MakeWalker(game::simulation::ObjectBase *settler)
+{
+    unsigned player = settler->byte20 >> 4;
+    void *walker = S4R_CWalking_Create(CARRIER_WALKER_TYPE, (int)player);
+    static_cast<game::movement::CWalking *>(walker)->SetPosition(-1, 0); /* slot 2 (0x523A20), a direct call */
+    return walker;
+}
+
+CC_THISCALL void *S4R_CCarrierRole_MakeWalker(game::roles::settlers::CCarrierRole *self, game::simulation::ObjectBase *settler)
+{
+    void *walker = self->MakeWalker(settler);
+    S4R_NO_TAIL_JUMP();
+    return walker;
 }

@@ -46,6 +46,11 @@ public:
        larger, else 0. Any other state: the trace "HunterJob - Update unknown task" (0x629E90) and nothing else. */
     void ReduceFrame(game::simulation::MovingEntity *settler);
 
+    /* 0x44FAA0 (thiscall, one argument: the settler; ret 4; virtual slot 5): creates the settler's walker (0x5257F0 with
+       type 1 and the settler's player, the byte at +0x20 shifted by 4), calls its slot 2 (CWalking::SetPosition) with
+       (-1, 0) and returns the walker. The this pointer is not read. */
+    void *MakeWalker(game::simulation::ObjectBase *settler);
+
     /* 0x44F930 (thiscall, no arguments; ret 0): the destructor body. Stores the vtable 0x5C67A8 (ISettlerRole) at +0 and nothing else. */
     void DtorBody();
 
@@ -66,6 +71,7 @@ int32_t CC_THISCALL S4R_CHunterRole_ReturnGlobal(game::roles::settlers::CHunterR
 void CC_THISCALL S4R_CHunterRole_ReregisterWalker(game::roles::settlers::CHunterRole *self, void *walker);
 void CC_THISCALL S4R_CHunterRole_ReregisterWalkerClearMark(game::roles::settlers::CHunterRole *self, void *walker); /* 0x44FA80 */
 void CC_THISCALL S4R_CHunterRole_ReduceFrame(game::roles::settlers::CHunterRole *self, game::simulation::MovingEntity *settler); /* 0x44FFB0, ret 4 */
+void *CC_THISCALL S4R_CHunterRole_MakeWalker(game::roles::settlers::CHunterRole *self, game::simulation::ObjectBase *settler); /* 0x44FAA0, ret 4 */
 void CC_THISCALL S4R_CHunterRole_DtorBody(game::roles::settlers::CHunterRole *self); /* 0x44F930 (thiscall, ret 0) */
 game::roles::settlers::CHunterRole *CC_THISCALL S4R_CHunterRole_ScalarDtor(game::roles::settlers::CHunterRole *self, uint32_t flags); /* 0x44F9F0 (thiscall, ret 4) */
 

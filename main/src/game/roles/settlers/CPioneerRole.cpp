@@ -392,3 +392,22 @@ void CC_THISCALL S4R_CPioneerRole_ReregisterAndPopQueue(game::roles::settlers::C
     self->ReregisterAndPopQueue(walker);
     S4R_NO_TAIL_JUMP();
 }
+
+/* walker type of the pioneer (the first argument of 0x5257F0) */
+#define PIONEER_WALKER_TYPE 0
+
+/* 0x4512E0 (thiscall, one argument: the settler; ret 4). The this pointer is not read. */
+void *game::roles::settlers::CPioneerRole::MakeWalker(game::simulation::ObjectBase *settler)
+{
+    unsigned player = settler->byte20 >> 4;
+    void *walker = S4R_CWalking_Create(PIONEER_WALKER_TYPE, (int)player);
+    static_cast<game::movement::CWalking *>(walker)->SetPosition(-1, 0); /* slot 2 (0x523A20), a direct call */
+    return walker;
+}
+
+CC_THISCALL void *S4R_CPioneerRole_MakeWalker(game::roles::settlers::CPioneerRole *self, game::simulation::ObjectBase *settler)
+{
+    void *walker = self->MakeWalker(settler);
+    S4R_NO_TAIL_JUMP();
+    return walker;
+}

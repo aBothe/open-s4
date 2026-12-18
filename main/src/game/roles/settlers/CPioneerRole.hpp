@@ -38,6 +38,11 @@ public:
        The EH cleanup frame of the original (0x5B35E3) is not rebuilt. */
     CPioneerRole &Load(msvc6::IStream &stream);
 
+    /* 0x4512E0 (thiscall, one argument: the settler; ret 4; virtual slot 5): creates the settler's walker (0x5257F0 with
+       type 0 and the settler's player, the byte at +0x20 shifted by 4), calls its slot 2 (CWalking::SetPosition) with
+       (-1, 0) and returns the walker. The this pointer is not read. */
+    void *MakeWalker(game::simulation::ObjectBase *settler);
+
     /* 0x450E20 (thiscall, no arguments; ret 0; virtual slot 18): returns the constant 11 */
     int32_t ReturnEleven();
 
@@ -78,5 +83,6 @@ int32_t CC_THISCALL S4R_CPioneerRole_ReturnGlobal629FC4(game::roles::settlers::C
 
 void CC_THISCALL S4R_CPioneerRole_PrepareWalk(game::roles::settlers::CPioneerRole *self, game::simulation::ObjectBase *settler); /* 0x4512B0 */
 void CC_THISCALL S4R_CPioneerRole_ReregisterAndPopQueue(game::roles::settlers::CPioneerRole *self, game::simulation::ObjectBase *walker); /* 0x451250 */
+void *CC_THISCALL S4R_CPioneerRole_MakeWalker(game::roles::settlers::CPioneerRole *self, game::simulation::ObjectBase *settler); /* 0x4512E0, ret 4 */
 
 #endif

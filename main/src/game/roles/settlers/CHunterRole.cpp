@@ -10,6 +10,7 @@
 #include "s4.h"
 #include "game/CPileManager.hpp"
 #include "game/roles/settlers/CHunterRole.hpp"
+#include "game/movement/CWalking.hpp"
 #include "game/CPileManager.hpp"
 #include "game/CPileManager.hpp"
 #include "game/CObjectList.hpp"
@@ -221,4 +222,23 @@ game::roles::settlers::CHunterRole *CC_THISCALL S4R_CHunterRole_ScalarDtor(game:
     game::roles::settlers::CHunterRole *r = self->ScalarDtor(flags);
     S4R_NO_TAIL_JUMP();
     return r;
+}
+
+/* walker type of the hunter (the first argument of 0x5257F0) */
+#define HUNTER_WALKER_TYPE 1
+
+/* 0x44FAA0 (thiscall, one argument: the settler; ret 4). The this pointer is not read. */
+void *game::roles::settlers::CHunterRole::MakeWalker(game::simulation::ObjectBase *settler)
+{
+    unsigned player = settler->byte20 >> 4;
+    void *walker = S4R_CWalking_Create(HUNTER_WALKER_TYPE, (int)player);
+    static_cast<game::movement::CWalking *>(walker)->SetPosition(-1, 0); /* slot 2 (0x523A20), a direct call */
+    return walker;
+}
+
+CC_THISCALL void *S4R_CHunterRole_MakeWalker(game::roles::settlers::CHunterRole *self, game::simulation::ObjectBase *settler)
+{
+    void *walker = self->MakeWalker(settler);
+    S4R_NO_TAIL_JUMP();
+    return walker;
 }

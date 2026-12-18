@@ -33,6 +33,11 @@ public:
        (states 10 to 39; the others return). Virtual slot 10. */
     void LogicUpdate(game::simulation::ObjectBase *settler);
 
+    /* 0x4454E0 (thiscall, one argument: the settler; ret 4; virtual slot 5): creates the settler's walker (0x5257F0 with
+       type 1 and the settler's player, the byte at +0x20 shifted by 4), calls its slot 2 (CWalking::SetPosition) with
+       (-1, 0) and returns the walker. The this pointer is not read. */
+    void *MakeWalker(game::simulation::ObjectBase *settler);
+
     /* 0x445140 (thiscall, no arguments; ret 0): virtual slot 18, returns 1 (the name is a guess from the value) */
     int32_t ReturnOne();
     /* 0x445150 (thiscall, no arguments; ret 0): virtual slot 0, returns the global at 0x6294BC (not named yet) */
@@ -72,6 +77,7 @@ private:
 /* QueueStep and LogicUpdate: */
 void CC_THISCALL S4R_CCarrierRole_QueueStep(game::roles::settlers::CCarrierRole *self, game::simulation::ObjectBase *settler);
 void CC_THISCALL S4R_CCarrierRole_LogicUpdate(game::roles::settlers::CCarrierRole *self, game::simulation::ObjectBase *settler);
+void *CC_THISCALL S4R_CCarrierRole_MakeWalker(game::roles::settlers::CCarrierRole *self, game::simulation::ObjectBase *settler); /* 0x4454E0, ret 4 */
 int32_t CC_THISCALL S4R_CCarrierRole_ReturnOne(game::roles::settlers::CCarrierRole *self);
 int32_t CC_THISCALL S4R_CCarrierRole_ReturnGlobal(game::roles::settlers::CCarrierRole *self);
 int32_t CC_THISCALL S4R_CCarrierRole_ReturnByte2D(game::roles::settlers::CCarrierRole *self);
