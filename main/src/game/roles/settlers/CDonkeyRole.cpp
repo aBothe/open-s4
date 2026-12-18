@@ -9,7 +9,8 @@
 /* CDonkeyRole.cpp - CDonkeyRole (CDonkeyRole.hpp), partial: 0x448050, 0x4480D0, 0x4480B0, 0x4480C0, 0x448580, 0x448670, 0x448820,
    0x448590, 0x449050. Not rebuilt yet: the dump (0x4482F0, slot 1), the deleting destructor (0x4480E0, slot 2), the load constructor
    (0x448110), the step after a release (0x448A90, slot 9), the logic step (0x448850, slot 10),
-   the job step (0x4486A0, slot 7), the handler (0x449490, slot 14), the check of slot 17 (0x4485E0), slot 33 (0x4493D0). */
+   the job step (0x4486A0, slot 7), the handler (0x449490, slot 14), the check of slot 17 (0x4485E0), slot 33 (0x4493D0).
+   Rebuilt, not hooked yet: the field getters 0x448DD0 (ReturnField34) and 0x448EB0 (ReturnField38). */
 #include "game/roles/SettlerRoleId.hpp"
 #include "s4.h"
 #include "game/roles/settlers/CDonkeyRole.hpp"
@@ -157,6 +158,18 @@ bool CDonkeyRole::HasTableEntry()
     return false;
 }
 
+/* 0x448DD0 (thiscall, no arguments; ret 0): returns the dword at +0x34 (field34) */
+int CDonkeyRole::ReturnField34()
+{
+    return field34;
+}
+
+/* 0x448EB0 (thiscall, no arguments; ret 0): returns the dword at +0x38 (field38) */
+int CDonkeyRole::ReturnField38()
+{
+    return field38;
+}
+
 /* 0x4480E0 (thiscall, one argument: the flags; ret 4; returns this): the deleting destructor. The base destructor body
    (0x448100 in the original) stores the ISettlerRole vtable; then bit 0 of the flags frees the block. */
 CDonkeyRole *CDonkeyRole::DeletingDestructor(uint32_t flags)
@@ -228,4 +241,18 @@ game::roles::settlers::CDonkeyRole *CC_THISCALL S4R_CDonkeyRole_DeletingDestruct
 bool CC_THISCALL S4R_CDonkeyRole_HasTableEntry(game::roles::settlers::CDonkeyRole *self)
 {
     return self->HasTableEntry();
+}
+
+int CC_THISCALL S4R_CDonkeyRole_ReturnField34(game::roles::settlers::CDonkeyRole *self)
+{
+    const int result = self->ReturnField34();
+    S4R_NO_TAIL_JUMP();
+    return result;
+}
+
+int CC_THISCALL S4R_CDonkeyRole_ReturnField38(game::roles::settlers::CDonkeyRole *self)
+{
+    const int result = self->ReturnField38();
+    S4R_NO_TAIL_JUMP();
+    return result;
 }

@@ -134,6 +134,13 @@ void CMilitaryBuildingRole::Slot17(int32_t unused)
     (void)unused;
 }
 
+/* 0x433271 (thiscall, one argument, unused; ret 4): returns the byte at +0x180, zero-extended. The argument is not read. */
+uint8_t CMilitaryBuildingRole::ReturnField180(int32_t unused)
+{
+    (void)unused;
+    return field180;
+}
+
 }
 }
 }
@@ -203,4 +210,11 @@ CC_THISCALL void S4R_CMilitaryBuildingRole_Slot17(game::roles::buildings::CMilit
 {
     self->Slot17(unused);
     S4R_NO_TAIL_JUMP();
+}
+
+CC_THISCALL int32_t S4R_CMilitaryBuildingRole_ReturnField180(game::roles::buildings::CMilitaryBuildingRole *self, int32_t unused)
+{
+    const int32_t result = self->ReturnField180(unused);
+    S4R_NO_TAIL_JUMP();
+    return result;
 }

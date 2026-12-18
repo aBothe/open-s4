@@ -68,6 +68,12 @@ public:
        of the table at +0x54 is not zero (the entries at +0x54 and +0x60). Called by the check of slot 17 (0x4485E0). */
     bool HasTableEntry();
 
+    /* 0x448DD0 (thiscall, no arguments; ret 0): returns the dword at +0x34 (field34, zeroed by Assign). The name is a guess. */
+    int ReturnField34();
+
+    /* 0x448EB0 (thiscall, no arguments; ret 0): returns the dword at +0x38 (field38, zeroed by Assign). The name is a guess. */
+    int ReturnField38();
+
     uint32_t targetId;  /* +0x30: the id set by Assign (the settler's id; the original stores a dword) */
     int      field34;   /* +0x34: zeroed by Assign (not named yet) */
     int      field38;   /* +0x38: zeroed by Assign (not named yet) */
@@ -96,5 +102,7 @@ void CC_THISCALL S4R_CDonkeyRole_Assign(game::roles::settlers::CDonkeyRole *self
 void CC_THISCALL S4R_CDonkeyRole_SetTargetPos(game::roles::settlers::CDonkeyRole *self, uint32_t pos);
 game::roles::settlers::CDonkeyRole *CC_THISCALL S4R_CDonkeyRole_DeletingDestructor(game::roles::settlers::CDonkeyRole *self, uint32_t flags);
 bool CC_THISCALL S4R_CDonkeyRole_HasTableEntry(game::roles::settlers::CDonkeyRole *self);
+int CC_THISCALL S4R_CDonkeyRole_ReturnField34(game::roles::settlers::CDonkeyRole *self); /* 0x448DD0 */
+int CC_THISCALL S4R_CDonkeyRole_ReturnField38(game::roles::settlers::CDonkeyRole *self); /* 0x448EB0 */
 
 #endif

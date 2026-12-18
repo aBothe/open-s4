@@ -63,6 +63,10 @@ public:
        The name is a guess from the slot. */
     void Slot17(int32_t unused);
 
+    /* 0x433271 (thiscall, one argument, unused; ret 4): returns the byte at +0x180 (field180), zero-extended. The argument is not
+       read. The name is a guess. */
+    uint8_t ReturnField180(int32_t unused);
+
     /* the fields after the IBuildingRole part (its size is 0x178) */
     void    *typeEntry;      /* +0x178: the building type table entry of the object (set by SetEntry; 0x350 bytes each) */
     uint8_t  count;          /* +0x17C: a counter of the building (its meaning is not known; the dump prints it) */
@@ -130,5 +134,6 @@ void CC_THISCALL S4R_CMilitaryBuildingRole_BaseStep(game::roles::buildings::CMil
 int32_t CC_THISCALL S4R_CMilitaryBuildingRole_Slot13(game::roles::buildings::CMilitaryBuildingRole *self, int32_t unused);
 int32_t CC_THISCALL S4R_CMilitaryBuildingRole_Slot14(game::roles::buildings::CMilitaryBuildingRole *self, int32_t unused);
 void CC_THISCALL S4R_CMilitaryBuildingRole_Slot17(game::roles::buildings::CMilitaryBuildingRole *self, int32_t unused);
+int32_t CC_THISCALL S4R_CMilitaryBuildingRole_ReturnField180(game::roles::buildings::CMilitaryBuildingRole *self, int32_t unused); /* 0x433271 */
 
 #endif
