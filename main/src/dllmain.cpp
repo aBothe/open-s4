@@ -3188,6 +3188,7 @@ static const hooks::Hook kHooks[] = {
     {0x0042A800, {0x56, 0x8B, 0xF1, 0xE8, 0x08}, (void *)S4R_CBuildingSiteRole_Construct, "CBuildingSiteRole::Construct"},
     {0x0042B170, {0x53, 0x56, 0x57, 0x8B, 0x7C}, (void *)S4R_CBuildingSiteRole_Slot6, "CBuildingSiteRole::Slot6 (virtual slot 6; 0x42B170)"},
     {0x0042C8F0, {0x8B, 0x44, 0x24, 0x04, 0x53}, (void *)S4R_CBuildingSiteRole_SendDeliveries, "CBuildingSiteRole::SendDeliveries (virtual slot 24; 0x42C8F0)"},
+    {0x0042C6D0, {0x56, 0x57, 0x8B, 0xF1, 0xE8}, (void *)S4R_CBuildingSiteRole_Slot9, "CBuildingSiteRole::Slot9 (virtual slot 9; 0x42C6D0)"},
     {0x0042B0F0, {0x56, 0x8B, 0x74, 0x24, 0x08}, (void *)S4R_CBuildingSiteRole_SetFrameTable, "CBuildingSiteRole::SetFrameTable (virtual slot 7; 0x42B0F0)"},
     {0x0042B2F0, {0x8B, 0x91, 0xAC, 0x01, 0x00}, (void *)S4R_CBuildingSiteRole_Slot5, "CBuildingSiteRole::Slot5 (virtual slot 5; 0x42B2F0)"},
     {0x0042A8E0, {0xC2, 0x04, 0x00, 0x90, 0x90}, (void *)S4R_CBuildingSiteRole_Init, "CBuildingSiteRole::Init"},

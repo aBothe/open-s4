@@ -264,6 +264,30 @@ void CBuildingSiteRole::Slot6(game::simulation::ObjectBase *obj)
     ((void (CC_THISCALL *)(void *, uint32_t, uint32_t))vt[11])(manager, 5u, static_cast<uint32_t>(obj->byte20 >> 4));
 }
 
+/* 0x42C6D0 (thiscall, no arguments; ret 0): virtual slot 9. The helper 0x42AC60 (no arguments) gives a count n; if n is
+   positive, the flag1B8 toggle decides the group: when it is 1, it is cleared and 0x42CDE0, 0x42CE10, 0x42CEA0 and 0x42CE40
+   run with n; otherwise it is set to 1 and 0x42CAE0, 0x42CBA0, 0x42CCF0 and 0x42CC60 run with n. The helpers are not
+   rebuilt; they are called by address. */
+void CBuildingSiteRole::Slot9()
+{
+    const int32_t n = ((int32_t (CC_THISCALL *)(void *))0x0042AC60)(this);
+    if (n <= 0)
+        return;
+    if (flag1B8 == 1) {
+        flag1B8 = 0;
+        ((void (CC_THISCALL *)(void *, int32_t))0x0042CDE0)(this, n);
+        ((void (CC_THISCALL *)(void *, int32_t))0x0042CE10)(this, n);
+        ((void (CC_THISCALL *)(void *, int32_t))0x0042CEA0)(this, n);
+        ((void (CC_THISCALL *)(void *, int32_t))0x0042CE40)(this, n);
+    } else {
+        flag1B8 = 1;
+        ((void (CC_THISCALL *)(void *, int32_t))0x0042CAE0)(this, n);
+        ((void (CC_THISCALL *)(void *, int32_t))0x0042CBA0)(this, n);
+        ((void (CC_THISCALL *)(void *, int32_t))0x0042CCF0)(this, n);
+        ((void (CC_THISCALL *)(void *, int32_t))0x0042CC60)(this, n);
+    }
+}
+
 /* 0x42C8F0 (thiscall, one argument: the object; ret 4): virtual slot 24. The position is the object's +0x18 dword (x in
    the low word, y in the high word, signed). Each of the three piles (pile7, pile32, pile14) that is set sends its delivered
    amount: the kind 7, 0x20 and 0xE with delivered7, delivered32 and delivered14. */
@@ -479,6 +503,12 @@ CC_THISCALL void S4R_CBuildingSiteRole_Slot6(game::roles::buildings::CBuildingSi
 CC_THISCALL void S4R_CBuildingSiteRole_SendDeliveries(game::roles::buildings::CBuildingSiteRole *self, game::simulation::ObjectBase *obj)
 {
     self->SendDeliveries(obj);
+    S4R_NO_TAIL_JUMP();
+}
+
+CC_THISCALL void S4R_CBuildingSiteRole_Slot9(game::roles::buildings::CBuildingSiteRole *self)
+{
+    self->Slot9();
     S4R_NO_TAIL_JUMP();
 }
 
