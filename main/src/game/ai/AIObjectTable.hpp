@@ -19,6 +19,9 @@ game::map::MapPosition ObjectPackedPosition(uint32_t id);
 uint32_t ObjectDword4(int32_t id);
 /* 0x5084C0 (cdecl, one id): the kind nibble of the object, the low 4 bits of its field14 (+0x14); no check of the id */
 uint32_t ObjectKindNibble(uint32_t id);
+/* 0x5084E0 (cdecl, four arguments: the id, type, x, y; plain ret): the kind nibble of the object to *type, the low word of
+   its dword at +0x18 to *x and the high word (signed) to *y; no check of the object (as the original) */
+void ObjectTypePosition(uint32_t id, uint32_t *type, int32_t *x, int32_t *y);
 /* 0x5089A0 (cdecl, one id): the word at +0x2A of the object when it is a building (kind 0x08), else 0 */
 uint32_t BuildingWord2AOrZero(uint32_t id);
 /* 0x508360 (cdecl, two arguments (the id, the kind), plain ret): false for no object; else true when the kind nibble of
@@ -59,6 +62,7 @@ uint32_t CC_CDECL S4R_AIObjectTable_ListKindIs11(uint32_t id);     /* 0x508940 *
 uint32_t CC_CDECL S4R_AIObjectTable_PackedPosition(uint32_t id);   /* 0x5082E0 */
 uint32_t CC_CDECL S4R_AIObjectTable_Dword4(int32_t id);            /* 0x508230 */
 uint32_t CC_CDECL S4R_AIObjectTable_KindNibble(uint32_t id);      /* 0x5084C0 */
+void CC_CDECL S4R_AIObjectTable_TypePosition(uint32_t id, uint32_t *type, int32_t *x, int32_t *y); /* 0x5084E0 */
 uint32_t CC_CDECL S4R_AIObjectTable_BuildingWord2A(uint32_t id);  /* 0x5089A0 */
 bool CC_CDECL S4R_AIObjectTable_KindNibbleFlagged(uint32_t id, uint32_t kind); /* 0x508360 */
 uint32_t CC_CDECL S4R_AIObjectTable_Field14(uint32_t id);         /* 0x508390 */

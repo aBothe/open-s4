@@ -114,6 +114,16 @@ uint32_t ObjectKindNibble(uint32_t id)
     return static_cast<uint32_t>(CObjectList::Instance()[id]->field14) & 0xFu;
 }
 
+/* 0x5084E0 (cdecl, four arguments): see the header */
+void ObjectTypePosition(uint32_t id, uint32_t *type, int32_t *x, int32_t *y)
+{
+    auto object = CObjectList::Instance()[id];
+    *type = static_cast<uint32_t>(object->field14) & 0xFu;
+    const uint32_t dword18 = *reinterpret_cast<const uint32_t *>(reinterpret_cast<const uint8_t *>(object) + 0x18);
+    *x = static_cast<int32_t>(dword18 & 0xFFFFu);
+    *y = static_cast<int32_t>(dword18) >> 16;
+}
+
 /* 0x5089A0 (cdecl, one id): the word at +0x2A of a building (kind 0x08); 0 for no object or another kind */
 uint32_t BuildingWord2AOrZero(uint32_t id)
 {
@@ -213,6 +223,12 @@ taskforce::CAITaskForceMember *AttachRecord(uint32_t id, uint32_t flag)
 uint32_t CC_CDECL S4R_AIObjectTable_KindNibble(uint32_t id)
 {
     return game::ai::ObjectKindNibble(id);
+}
+
+void CC_CDECL S4R_AIObjectTable_TypePosition(uint32_t id, uint32_t *type, int32_t *x, int32_t *y)
+{
+    game::ai::ObjectTypePosition(id, type, x, y);
+    S4R_NO_TAIL_JUMP();
 }
 
 uint32_t CC_CDECL S4R_AIObjectTable_BuildingWord2A(uint32_t id)

@@ -35,7 +35,6 @@ using game::ai::agents::CAIAgentIntruderCombat;
 
 /* the original's functions called by the rebuilt code (not rebuilt; the argument order is the stack order of the call) */
 #define FUN_0051DD10_Check       ((int32_t (CC_CDECL *)(uint32_t playerId, int32_t x, int32_t y))0x0051DD10)
-#define FUN_005084E0_Member      ((void (CC_CDECL *)(uint32_t id, uint32_t *type, int32_t *x, int32_t *y))0x005084E0)
 #define FUN_00509A40_IterInit    ((void (CC_THISCALL *)(void *iter, uint32_t playerId, uint32_t kind, uint32_t value))0x00509A40)
 #define FUN_00509A90_IterNext    ((uint8_t (CC_THISCALL *)(void *iter, uint32_t *id))0x00509A90)
 
@@ -220,7 +219,7 @@ uint32_t CAIAgentIntruderCombat::ScanKind(uint32_t kind)
                                 uint32_t typeOfMember = 0;
                                 int32_t mx = 0;
                                 int32_t my = 0;
-                                FUN_005084E0_Member(member->id, &typeOfMember, &mx, &my);
+                                game::ai::ObjectTypePosition(member->id, &typeOfMember, &mx, &my);
                                 if (typeOfMember == 2) {
                                     int32_t dist = S4R_AIMapCell_Distance_5080A0(mx - x, my - y);
                                     if (dist < groupDist) {

@@ -3713,6 +3713,7 @@ static const hooks::Hook kHooks[] = {
     {0x005149D0, {0x56, 0x8B, 0xF1, 0x8B, 0x46}, (void *)S4R_CAITaskForce_SetObjectDword40, "taskforce::CAITaskForce::SetObjectDword40 (0x5149D0)"},
     {0x00508230, {0x8B, 0x4C, 0x24, 0x04, 0x33}, (void *)S4R_AIObjectTable_Dword4, "AIObjectTable::Dword4 (0x508230)"},
     {0x005084C0, {0x8B, 0x44, 0x24, 0x04, 0x8B}, (void *)S4R_AIObjectTable_KindNibble, "AIObjectTable::KindNibble (0x5084C0)"},
+    {0x005084E0, {0x8B, 0x44, 0x24, 0x04, 0x8B}, (void *)S4R_AIObjectTable_TypePosition, "AIObjectTable::TypePosition (0x5084E0)"},
     {0x005089A0, {0x8B, 0x44, 0x24, 0x04, 0x8B}, (void *)S4R_AIObjectTable_BuildingWord2A, "AIObjectTable::BuildingWord2A (0x5089A0)"},
     {0x0050CAF0, {0x83, 0xC8, 0xFF, 0xC2, 0x04}, (void *)S4R_CAITaskForceReservoir_Slot4_50CAF0, "taskforce::CAITaskForceReservoir::Unused (slot 4 at 0x50CAF0)"},
     {0x005164E0, {0x8B, 0x44, 0x24, 0x04, 0x83}, (void *)S4R_CAITaskForceSquad_KindCount, "taskforce::CAITaskForceSquad::KindCount (slot 4 at 0x5164E0)"},
