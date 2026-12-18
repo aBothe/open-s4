@@ -212,6 +212,12 @@ uint32_t CAIAgentGlobalSuicideMission::Tick(uint32_t now, uint32_t arg2)
     }
     return packedValue | 0x200;
 }
+
+/* 0x506920 (thiscall, one argument; ret 4): sets the owner (+0x24). */
+void CAIAgentGlobalSuicideMission::SetOwner(players::CAIPlayerAI *newOwner)
+{
+    this->owner = newOwner;
+}
 } /* namespace game::ai::agents */
 
 /* hook entry points: thin thunks to the members */
@@ -220,3 +226,8 @@ CAIAgentGlobalSuicideMission *CC_THISCALL S4R_CAIAgentGlobalSuicideMission_Delet
 void CC_STDCALL S4R_CAIAgentGlobalSuicideMission_Load(CAIAgentGlobalSuicideMission *self, io::stream::CMemStream *stream) { self->Load(*stream); }
 void CC_STDCALL S4R_CAIAgentGlobalSuicideMission_Save(CAIAgentGlobalSuicideMission *self, io::stream::CMemStream *stream) { self->Save(*stream); }
 uint32_t CC_THISCALL S4R_CAIAgentGlobalSuicideMission_Tick(CAIAgentGlobalSuicideMission *self, uint32_t now, uint32_t arg2) { return self->Tick(now, arg2); }
+void CC_THISCALL S4R_CAIAgentGlobalSuicideMission_SetOwner(CAIAgentGlobalSuicideMission *self, game::ai::players::CAIPlayerAI *owner)
+{
+    self->SetOwner(owner);
+    S4R_NO_TAIL_JUMP();
+}

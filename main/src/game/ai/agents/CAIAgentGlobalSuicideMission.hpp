@@ -30,6 +30,8 @@ public:
     void Load(io::stream::CMemStream &stream);  /* 0x506BE0 (slot 3, ret 8) */
     void Save(io::stream::CMemStream &stream);  /* 0x506C20 (slot 4, ret 8) */
     uint32_t Tick(uint32_t now, uint32_t arg2);  /* 0x506A00 (slot 1, ret 8) */
+    /* 0x506920 (thiscall, one argument; ret 4): sets the owner (+0x24). The owner's constructor (0x50CA8D) calls it. */
+    void SetOwner(players::CAIPlayerAI *newOwner);
 };
 }
 
@@ -44,6 +46,7 @@ void CC_THISCALL S4R_CAIAgentGlobalSuicideMission_DtorBody(game::ai::agents::CAI
 void CC_STDCALL S4R_CAIAgentGlobalSuicideMission_Load(game::ai::agents::CAIAgentGlobalSuicideMission *self, io::stream::CMemStream *stream);                                       /* 0x506BE0 (slot 3, ret 8) */
 void CC_STDCALL S4R_CAIAgentGlobalSuicideMission_Save(game::ai::agents::CAIAgentGlobalSuicideMission *self, io::stream::CMemStream *stream);                                       /* 0x506C20 (slot 4, ret 8) */
 uint32_t CC_THISCALL S4R_CAIAgentGlobalSuicideMission_Tick(game::ai::agents::CAIAgentGlobalSuicideMission *self, uint32_t now, uint32_t arg2); /* 0x506A00 (slot 1, ret 8) */
+void CC_THISCALL S4R_CAIAgentGlobalSuicideMission_SetOwner(game::ai::agents::CAIAgentGlobalSuicideMission *self, game::ai::players::CAIPlayerAI *owner); /* 0x506920 (ret 4) */
 uint32_t CC_CDECL S4R_CAIAgentGlobalSuicideMission_FindTarget(uint32_t flag, uint32_t kind, int32_t x, int32_t y);                  /* 0x506930 (cdecl, ret 0) */
 
 #endif

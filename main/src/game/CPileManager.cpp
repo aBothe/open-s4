@@ -58,6 +58,12 @@ int CPileManager::Create(int x, int y, uint8_t pileKind, int amount, unsigned ro
     return id;
 }
 
+/* 0x41B1C0 (thiscall, no argument; plain ret): the creation counter (+0x18) is set to 0. */
+void CPileManager::ClearCreations()
+{
+    creations = 0;
+}
+
 }
 
 /* the hook entry */
@@ -65,4 +71,10 @@ int CC_THISCALL S4R_CPileManager_Create(game::simulation::CPileManager *self, in
                                         unsigned roleKind, uint8_t byte4A, uint8_t byte49, uint16_t word4C, uint16_t word4E)
 {
     return self->Create(x, y, pileKind, amount, roleKind, byte4A, byte49, word4C, word4E);
+}
+
+void CC_THISCALL S4R_CPileManager_ClearCreations(game::simulation::CPileManager *self)
+{
+    self->ClearCreations();
+    S4R_NO_TAIL_JUMP();
 }

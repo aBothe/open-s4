@@ -29,6 +29,8 @@ public:
     uint32_t Tick(uint32_t arg1, uint32_t arg2);  /* 0x505710 (slot 1, ret 8) */
     void Load(io::stream::CMemStream &stream);  /* 0x505720 (slot 3, ret 8) */
     void Save(io::stream::CMemStream &stream);  /* 0x505770 (slot 4, ret 8) */
+    /* 0x5057D0 (thiscall, one argument; ret 4): sets the owner (+0x24). */
+    void SetOwner(sectors::CAINormalSectorAI *newOwner);
 };
 }
 
@@ -47,5 +49,6 @@ void CC_THISCALL S4R_CAIAgentEvalDefence_DtorBody(game::ai::agents::CAIAgentEval
 uint32_t CC_THISCALL S4R_CAIAgentEvalDefence_Tick(game::ai::agents::CAIAgentEvalDefence *self, uint32_t arg1, uint32_t arg2);  /* 0x505710 (slot 1, ret 8) */
 void CC_STDCALL S4R_CAIAgentEvalDefence_Load(game::ai::agents::CAIAgentEvalDefence *self, io::stream::CMemStream *stream);                         /* 0x505720 (slot 3, ret 8) */
 void CC_STDCALL S4R_CAIAgentEvalDefence_Save(game::ai::agents::CAIAgentEvalDefence *self, io::stream::CMemStream *stream);                         /* 0x505770 (slot 4, ret 8) */
+void CC_THISCALL S4R_CAIAgentEvalDefence_SetOwner(game::ai::agents::CAIAgentEvalDefence *self, game::ai::sectors::CAINormalSectorAI *owner); /* 0x5057D0 (ret 4) */
 
 #endif

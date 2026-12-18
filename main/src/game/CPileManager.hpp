@@ -38,6 +38,10 @@ public:
        carried goods). A count of 0 does nothing. The original's writes to the cells and piles are kept as they are. */
     void DepositNear(int x, int y, int value, int count);
 
+    /* 0x41B1C0 (thiscall, no argument; plain ret): sets the creation counter to 0. The CLogic destructor body (0x4B2730) calls
+       it on this object (the pile manager at 0x68CF60) before the static objects after it are destroyed. */
+    void ClearCreations();
+
     /* +0x00..+0x17: the pile block pool (util::BlockPool, see CPile.cpp; not a member of this class) */
     uint8_t  poolBytes[0x18];
     /* +0x18: the number of piles created so far (the counter of Create, capped at kPileCreationCap; a signed compare in the original) */
@@ -52,5 +56,6 @@ static_assert(offsetof(CPileManager, creations) == 0x18, "creations");
 int CC_THISCALL S4R_CPileManager_Create(game::simulation::CPileManager *self, int x, int y, uint8_t pileKind, int amount,
                                         unsigned roleKind, uint8_t byte4A, uint8_t byte49, uint16_t word4C, uint16_t word4E);
 void CC_THISCALL S4R_CPileManager_DepositNear(game::simulation::CPileManager *self, int x, int y, int value, int count);
+void CC_THISCALL S4R_CPileManager_ClearCreations(game::simulation::CPileManager *self); /* 0x41B1C0 (ret 0) */
 
 #endif

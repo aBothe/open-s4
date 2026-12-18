@@ -3,7 +3,7 @@
  * @brief CAIAgentEvalDefence
  * @details
  *   `src/game/ai/CAIAgentEvalDefence.cpp` (with `CAIAgentEvalDefence.hpp`)
- *   the defence evaluation agent (vtable 0x5F5D40), embedded in the player's AI object (the player's constructor at 0x5127xx is original). Fields: owner +0x24 (the player's AI object: the this of the defence body 0x5123B0), value +0x28 (carried by Load and Save). Rebuilt: the constructor (0x5056C0), the deleting destructor (0x5056E0), the body (0x505700), the tick (slot 1, 0x505710: the owner's defence evaluation), Load (slot 3, 0x505720: tags 0xA59F5000, 0xA59F5002 and 0xA59F5001, the index, the base's part, the value) and Save (slot 4, 0x505770). Original, the boundary: the defence evaluation 0x5123B0 (called); the setter 0x5057D0 is not traced and stays original. Checked (2026-12-10): checkrets (0 mismatches of 1158 hooks); the Romans 1 seed trace identical with the family's hooks left out (7 of 7 lines); in game (temporary hit log, removed again): the constructor once, the tick in the seed run, Save twice on one object 1 ms apart in the quick save (the cause, the player's save calling it twice, was not traced), Load once in the load run. Save and load: the rebuilt save loads in the rebuilt game (`savetest.ps1 -Name saveev`, `loadtest.ps1 -Save saveev`: loading save, HITLOG Load, a normal exit with no failure line), the rebuilt save loads in the original (`loadtest.ps1 -Save saveev -Original`: the mission screen shows), and the original's save loads in the rebuilt game (`saveorig`: the Load ran, a normal exit). Not run: a mutation of Load or Save, the deleting destructor and the body (no object was deleted).
+ *   the defence evaluation agent (vtable 0x5F5D40), embedded in the player's AI object (the player's constructor at 0x5127xx is original). Fields: owner +0x24 (the player's AI object: the this of the defence body 0x5123B0), value +0x28 (carried by Load and Save). Rebuilt: the constructor (0x5056C0), the deleting destructor (0x5056E0), the body (0x505700), the tick (slot 1, 0x505710: the owner's defence evaluation), Load (slot 3, 0x505720: tags 0xA59F5000, 0xA59F5002 and 0xA59F5001, the index, the base's part, the value) and Save (slot 4, 0x505770). Original, the boundary: the defence evaluation 0x5123B0 (called); the setter 0x5057D0 (SetOwner) is rebuilt too, not traced by the runs above. Checked (2026-12-10): checkrets (0 mismatches of 1158 hooks); the Romans 1 seed trace identical with the family's hooks left out (7 of 7 lines); in game (temporary hit log, removed again): the constructor once, the tick in the seed run, Save twice on one object 1 ms apart in the quick save (the cause, the player's save calling it twice, was not traced), Load once in the load run. Save and load: the rebuilt save loads in the rebuilt game (`savetest.ps1 -Name saveev`, `loadtest.ps1 -Save saveev`: loading save, HITLOG Load, a normal exit with no failure line), the rebuilt save loads in the original (`loadtest.ps1 -Save saveev -Original`: the mission screen shows), and the original's save loads in the rebuilt game (`saveorig`: the Load ran, a normal exit). Not run: a mutation of Load or Save, the deleting destructor and the body (no object was deleted).
  */
 
 /*
@@ -132,4 +132,18 @@ void CAIAgentEvalDefence::Save(io::stream::CMemStream &stream)
 void CC_STDCALL S4R_CAIAgentEvalDefence_Save(CAIAgentEvalDefence *self, io::stream::CMemStream *stream)
 {
     self->Save(*stream);
+}
+
+namespace game::ai::agents {
+/* 0x5057D0 (thiscall, one argument; ret 4): sets the owner (+0x24). */
+void CAIAgentEvalDefence::SetOwner(sectors::CAINormalSectorAI *newOwner)
+{
+    this->owner = newOwner;
+}
+} /* namespace game::ai::agents */
+
+void CC_THISCALL S4R_CAIAgentEvalDefence_SetOwner(CAIAgentEvalDefence *self, game::ai::sectors::CAINormalSectorAI *owner)
+{
+    self->SetOwner(owner);
+    S4R_NO_TAIL_JUMP();
 }
