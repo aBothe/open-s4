@@ -4,8 +4,8 @@
  */
 
 /*
- * CAIConfigInt.cpp - rebuilt slots of CAIConfigInt (vtable 0x5C5A14). The constructor 0x431150 and the slot 2 (0x431180) stay
- * original. The slots 3 to 6 are the CConfigVar defaults (config/CConfigVar.cpp). The base destructor body 0x50ED20 (the store of
+ * CAIConfigInt.cpp - rebuilt slots of CAIConfigInt (vtable 0x5C5A14) and its constructor Construct (0x431150, not hooked). The slot 2
+ * (0x431180) stays original. The slots 3 to 6 are the CConfigVar defaults (config/CConfigVar.cpp). The base destructor body 0x50ED20 (the store of
  * the base vtable 0x5C5A40) is called as the rebuilt CConfigVar body.
  * The float conversion of slot 7 is the plain (int) cast, the truncation that the game's _ftol (0x5B043E) performs; NaN and
  * out-of-range inputs are not checked against _ftol's result, and no game path reaches them.
@@ -15,6 +15,24 @@
 #include "game/ai/config/CAIConfigInt.hpp"
 
 using game::ai::config::CAIConfigInt;
+
+/* 0x431150 (ret 8, returns this): the constructor. The ConfigVarBase constructor 0x599320 (thiscall, four arguments, ret 0x10)
+ * gets the section "AI" (0x628DAC), the key, 1 and 1; then the vtable 0x5C5A14 is stored and the default goes to +8 */
+CAIConfigInt *CAIConfigInt::Construct(const char *key, int32_t value)
+{
+    ((void(CC_THISCALL *)(void *, const char *, const char *, int, int))0x00599320)(
+        this, reinterpret_cast<const char *>(0x00628DAC), key, 1, 1);
+    this->m_vptr = reinterpret_cast<const void *>(0x005C5A14);
+    this->m_value = value;
+    return this;
+}
+
+CAIConfigInt *CC_THISCALL S4R_CAIConfigInt_Construct(CAIConfigInt *self, const char *key, int32_t value)
+{
+    CAIConfigInt *result = self->Construct(key, value);
+    S4R_NO_TAIL_JUMP();   /* keeps the ret 8 of this function */
+    return result;
+}
 
 /* 0x431290 (slot 0): returns the value (mov eax, [ecx+8]; ret) */
 int32_t CC_THISCALL S4R_CAIConfigInt_GetValue(CAIConfigInt *self)

@@ -106,6 +106,17 @@ void CAIMain::StopPartGlobals()
     GAME_VAR(int32_t, 0x007D8948) = 0;
 }
 
+/* 0x508590 (cdecl, ret 0): the start half of the part. The object pointer at 0xA32A04 is read first, then the width at
+   0x6829A8 is stored at 0x7D8948, the object's +0x4C at 0x7D894C, and 0 at 0x7D8950 (the tick) and 0x7D8940, in that order */
+void CAIMain::StartPartGlobals()
+{
+    uint8_t *object = GAME_VAR(uint8_t *, 0x00A32A04);
+    GAME_VAR(int32_t, 0x007D8948) = GAME_VAR(int32_t, 0x006829A8);
+    GAME_VAR(uint8_t *, 0x007D894C) = object + 0x4C;
+    AI_GAME_TICK = 0;
+    GAME_VAR(uint32_t, 0x007D8940) = 0;
+}
+
 /* 0x50AF40 (ret 0): slot 5, Stop. When the manager is active: all players are removed (slot 9), the parts stop,
    and the active flag is cleared. */
 void CAIMain::Stop()
@@ -386,6 +397,13 @@ void CC_THISCALL S4R_CAIMain_Start(CAIMain *self)
 void CC_CDECL S4R_CAIMain_StopPartGlobals_5085C0(void)
 {
     game::ai::CAIMain::StopPartGlobals();
+    S4R_NO_TAIL_JUMP();   /* keeps the ret 0 here (no tail jump) */
+}
+
+/* 0x508590: thunk to CAIMain::StartPartGlobals (cdecl, ret 0) */
+void CC_CDECL S4R_CAIMain_StartPartGlobals_508590(void)
+{
+    game::ai::CAIMain::StartPartGlobals();
     S4R_NO_TAIL_JUMP();   /* keeps the ret 0 here (no tail jump) */
 }
 

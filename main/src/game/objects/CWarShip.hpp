@@ -63,9 +63,13 @@ public:
     void DtorBody();
 
     /* 0x46CF40 (thiscall, one argument: the flags; ret 4; returns this; virtual slot 2 of CWarShip 0x5CB250): the deleting
-       destructor. It calls DtorBody and, when bit 0 of the flags is set, 0x46D170 (cdecl, one argument: a push onto the free
-       list at 0x731F08, not rebuilt). */
+       destructor. It calls DtorBody and, when bit 0 of the flags is set, 0x46D170 (cdecl, one argument: the free, see FreeBlock). */
     CWarShip *DeletingDestructor(uint32_t flags);
+
+    /* 0x46D170 (cdecl, one argument: the block; ret 0): the pool free of the table at 0x731EF8. It is util::BlockPool::FreeBlock
+       on that pool (the debug unmark when the flag at 0x731F0C is set, then the push onto the free list at 0x731F08). Static;
+       the owning class is a guess (only the warship destructor calls it). */
+    static void FreeBlock(void *block);
 };
 
 }
@@ -79,5 +83,6 @@ void CC_THISCALL S4R_CWarShip_Slot36(game::simulation::CWarShip *self);
 void CC_THISCALL S4R_CWarShip_Slot47(game::simulation::CWarShip *self);
 void CC_THISCALL S4R_CWarShip_DtorBody(game::simulation::CWarShip *self);
 game::simulation::CWarShip *CC_THISCALL S4R_CWarShip_DeletingDestructor(game::simulation::CWarShip *self, uint32_t flags);
+void CC_CDECL S4R_CWarShip_FreeBlock_46D170(void *block);   /* 0x46D170 (cdecl, one argument, ret 0) */
 
 #endif

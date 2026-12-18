@@ -5,7 +5,8 @@
    the float argument truncated like _ftol, stored at +8), slot 8 (SetValue 0x4312B0), slot 9 (the deleting destructor 0x4312E0).
    The slots 3 to 6 (0x431260, 0x431250, 0x431280, 0x431270) are the CConfigVar defaults shared by all config variables; they are
    rebuilt in config/CConfigVar.cpp.
-   Stays original: the constructor 0x431150, slot 2 (0x431180, an empty std::string through the hidden pointer; the same code is
+   Rebuilt as a member, not hooked: the constructor 0x431150 (Construct).
+   Stays original: slot 2 (0x431180, an empty std::string through the hidden pointer; the same code is
    the slot 2 of CConfigVar and CAIConfigIntEx) and the base destructor body 0x431300 (inlined in the rebuilt destructor).
    Namespace game::ai::config. */
 #ifndef S4R_CAICONFIGINT_HPP
@@ -21,6 +22,10 @@ public:
     void SetFromFloat(float value);                  /* 0x4312C0 (slot 7, ret 4) */
     void SetValue(int32_t value);                    /* 0x4312B0 (slot 8, ret 4) */
     CAIConfigInt *DeletingDestructor(int32_t flags); /* 0x4312E0 (slot 9, ret 4) */
+    /* 0x431150 (thiscall, two arguments: the key and the default value; ret 8; returns this): the constructor. It calls the
+       ConfigVarBase constructor 0x599320 with the section "AI" (the string at 0x628DAC), the key, 1 and 1, then stores the
+       vtable 0x5C5A14 and the value at +8. */
+    CAIConfigInt *Construct(const char *key, int32_t value);
 
     const void *m_vptr;   /* +0x00: the vtable 0x5C5A14 (set by the constructor) */
     uint8_t     m_valid;  /* +0x04: the CConfigVar base flags */
@@ -33,6 +38,7 @@ static_assert(offsetof(game::ai::config::CAIConfigInt, m_value) == 0x08, "CAICon
 static_assert(sizeof(game::ai::config::CAIConfigInt) == 0x0C, "CAIConfigInt layout");
 
 /* hook entry points (the rebuilt code of CAIConfigInt.cpp; thiscall, with the stack arguments of each slot) */
+game::ai::config::CAIConfigInt *CC_THISCALL S4R_CAIConfigInt_Construct(game::ai::config::CAIConfigInt *self, const char *key, int32_t value);
 int32_t CC_THISCALL S4R_CAIConfigInt_GetValue(game::ai::config::CAIConfigInt *self);
 float CC_THISCALL S4R_CAIConfigInt_GetFloat(game::ai::config::CAIConfigInt *self);
 void CC_THISCALL S4R_CAIConfigInt_SetFromFloat(game::ai::config::CAIConfigInt *self, float value);

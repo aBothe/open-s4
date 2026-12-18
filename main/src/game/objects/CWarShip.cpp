@@ -8,6 +8,7 @@
 #include "msvc6.h"
 #include "s4.h"
 #include "game/objects/CWarShip.hpp"
+#include "util/BlockPool.hpp"
 
 uint32_t game::simulation::CWarShip::ClassConstant()
 {
@@ -208,4 +209,17 @@ game::simulation::CWarShip *CC_THISCALL S4R_CWarShip_DeletingDestructor(game::si
     game::simulation::CWarShip *result = self->DeletingDestructor(flags);
     S4R_NO_TAIL_JUMP();   /* keeps the ret 4 of this function */
     return result;
+}
+
+/* 0x46D170 (cdecl, one argument: the block; ret 0): the pool free on the table at 0x731EF8, the same code as
+   util::BlockPool::FreeBlock (see CWarShip.hpp) */
+void game::simulation::CWarShip::FreeBlock(void *block)
+{
+    reinterpret_cast<util::BlockPool *>(0x00731EF8)->FreeBlock(block);
+}
+
+void CC_CDECL S4R_CWarShip_FreeBlock_46D170(void *block)
+{
+    game::simulation::CWarShip::FreeBlock(block);
+    S4R_NO_TAIL_JUMP();   /* keeps the ret 0 here (no tail jump) */
 }

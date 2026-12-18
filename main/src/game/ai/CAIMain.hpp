@@ -66,6 +66,10 @@ public:
     /* 0x5085C0 (cdecl, no arguments, ret 0): the reset half of the part 0x508590 starts; clears the map width (0x7D8948),
        the AI random generator pointer (0x7D894C) and the game tick (0x7D8950). Called by Stop. */
     static void StopPartGlobals();
+    /* 0x508590 (cdecl, no arguments, ret 0): the start half of the same part. Reads the map width (0x6829A8) and the object
+       pointer at 0xA32A04 (its type is not named; the field at +0x4C is used as is), then stores the width (0x7D8948), the
+       object's +0x4C (0x7D894C), clears the game tick (0x7D8950) and 0x7D8940. Still called by address from Start. Static. */
+    static void StartPartGlobals();
 
     const void *vtable;                              /* +0x00: 0x5F6628 (set by the constructor) */
     uint8_t     active;                              /* +0x04: the manager is running (set by Start, cleared by Stop) */
@@ -103,6 +107,7 @@ void CC_THISCALL S4R_CAIMain_DtorBody(game::ai::CAIMain *self);               /*
 void CC_THISCALL S4R_CAIMain_Start(game::ai::CAIMain *self);                  /* 0x50AED0 (slot 3) */
 void CC_THISCALL S4R_CAIMain_Stop(game::ai::CAIMain *self);                   /* 0x50AF40 (slot 5) */
 void CC_CDECL S4R_CAIMain_StopPartGlobals_5085C0(void);                 /* 0x5085C0 (cdecl, ret 0) */
+void CC_CDECL S4R_CAIMain_StartPartGlobals_508590(void);                /* 0x508590 (cdecl, ret 0) */
 bool CC_THISCALL S4R_CAIMain_IsActive(game::ai::CAIMain *self);               /* 0x50AF30 (slot 4) */
 void CC_THISCALL S4R_CAIMain_Update(game::ai::CAIMain *self);                 /* 0x50AFC0 (slot 6) */
 void CC_THISCALL S4R_CAIMain_PlayerAdded(game::ai::CAIMain *self, int player);   /* 0x50B020 (slot 7) */
