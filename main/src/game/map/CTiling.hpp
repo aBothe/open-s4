@@ -64,9 +64,7 @@ public:
 
     /* 0x849D34 (dword per sector id): the number of cells of each sector. CountSectors adds one per cell with that sector. */
     static constexpr uintptr_t kSectorCells = 0x00849D34;
-    /* 0x8F3E0C (dword per eco sector id): the number of cells of each eco sector; -1 for an unused id (RebuildSectors sets it).
-       CountSectors adds one per cell with that eco sector. */
-    static constexpr uintptr_t kEcoSectorCells = 0x008F3E0C;
+    /* 0x8F3E0C (the cell count of each eco sector) is EcoSectorCells in EcoSectorCells.hpp. */
     /* 0x8348B8 (dword): the last eco sector id handed out when no eco sector manager is used (RebuildSectors). */
     static constexpr uintptr_t kNextEcoSectorId = 0x008348B8;
     /* 0x86BE00 (dword): the search cursor of PositionOfEcoSector (a record index). */

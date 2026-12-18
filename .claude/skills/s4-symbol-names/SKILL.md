@@ -52,6 +52,8 @@ Accept a name when at least two of these agree. Note the disagreement otherwise.
 - Getters that read a record return the field's name without `Get` (`PlayerFightingStrength`); a setter is
   `SetX`. Keep the thunk `S4R_<Class>_<Name>` in step with the member name.
 - Table indices: name the table by what it indexes (`killsByAttacker`, `killsByOwner`), not by a number.
+- Table types: a global table indexed by an id gets a class named after its content (`EcoSectorCells`), and its
+  element a struct named after one entry (`EcoSector`); section 4, rule 8.
 - Constants: a game value gets a named constant at the top of the file (`kMaxDisplayedStrength = 0x180`); plain
   arithmetic (shifts, `* 0x1128`, `+ 4`) stays literal (see the constants section of the s4-rebuild skill).
 - One type per header; a new type gets its own header named after it.
@@ -71,9 +73,30 @@ Apply these steps to the functions you touch (do not sweep other files for them)
 5. **Use the field names in comments** instead of offsets; keep the original address in the first line of the comment.
 6. **Keep the original's bugs** with a `/* bug of the original kept: ... */` comment; do not "fix" them while naming.
 7. **Give the function a name that says its job** when the `S4R_` name is a guess (the member name, not the address).
+8. **Extract table expressions into a table type.** An expression that indexes a global table by an id, such as
+   `GAME_VAR(int32_t, kEcoSectorCells + static_cast<uintptr_t>(id) * 4)`, `GAME_VAR(uint32_t, kEcoSectorCells + 4u * id) = 0`
+   or `GAME_VAR(int32_t, kEcoSectorCells + 4u * ecoSector) += 1`, is replaced by a table class and an element struct:
+   - **Check first** whether a type for the table or its element exists: `git grep -n -i "<table address>"` and
+     `git grep -n "class \w*\|struct \w*"` in the folder. Reuse it. Do not reuse a type for a different table: the game
+     object at 0x7798A4 (`CEcoSector`) is not the cell-count table at 0x8F3E0C, so the struct is `EcoSector`, not `CEcoSector`.
+   - **The table class** (`EcoSectorCells`) holds the table's address as `static constexpr uintptr_t kAddress` and the
+     entry count, and returns the element through `static Elem &At(uint32_t id)`. The name is what the table holds,
+     not its address. Put the address comment and the evidence in the header.
+   - **The element struct** (`EcoSector`) holds one dword or record. Each property is an accessor (`CellCount()`,
+     `SetCellCount(n)`) and a `static_assert(sizeof(...) == N)` pins the size. A step the original does
+     (`+= 1` in CountSectors) becomes a named method (`AddCell()`). The struct keeps the private field with its offset
+     comment, like `TileRecord`.
+   - **Namespace and files**: the folder's namespace (`game::map`), one type per header (`EcoSector.hpp`,
+     `EcoSectorCells.hpp`). The owner (`CTiling.cpp`) includes the new header; the owner's header keeps only the
+     comment that points to the table class.
+   - **The address arithmetic stays as the original computes it.** `At(id)` indexes an `Elem *` with `id`, which
+     gives the same bytes as `base + id * sizeof(Elem)` in 32-bit pointer arithmetic. The casts are dropped only when
+     the index type has the same bits.
+   - Verify it as a rename (section 6): the trace must be identical.
 
-Do not add abstractions the original code does not need (no new classes, no templates, no policy objects).
-A helper that is used once and does not name a step is not expressive, it is noise.
+Do not add abstractions the original code does not need (no templates, no policy objects). A new class is allowed
+only for the table and element types of rule 8, and only when the table is used by the class. A helper that is used
+once and does not name a step is not expressive, it is noise.
 
 ## 5. Procedure for one symbol or one class
 1. Read the header and the `.cpp` of the class (`main\src\game\...`), its thunks in the header and the `kHooks[]`

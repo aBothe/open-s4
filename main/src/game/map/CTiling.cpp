@@ -18,6 +18,7 @@
 #include "s4.h"
 #include "game/map/CTiling.hpp"
 #include "game/map/TileRecord.hpp"
+#include "game/map/EcoSectorCells.hpp"
 #include "game/map/BlockIndex.hpp"
 #include "game/map/CFogging.hpp"
 #include "game/map/CTilingBlock.hpp"
@@ -39,7 +40,7 @@ int32_t CTiling::NegativeOrZeroTable8F3E0C(int32_t index)
     if (static_cast<uint32_t>(index) >= 0x4000) {
         return 0;
     }
-    const int32_t value = GAME_VAR(int32_t, kEcoSectorCells + static_cast<uintptr_t>(static_cast<uint32_t>(index)) * 4);
+    const int32_t value = EcoSectorCells::At(static_cast<uint32_t>(index)).CellCount();
     return value < 0 ? value : 0;
 }
 
@@ -50,7 +51,7 @@ uint32_t CTiling::PositionOfEcoSector(int32_t ecoSector)
     if (id - 1 >= 0x3FFF) {
         return 0;
     }
-    if (GAME_VAR(int32_t, kEcoSectorCells + static_cast<uintptr_t>(id) * 4) <= 0) {
+    if (EcoSectorCells::At(id).CellCount() <= 0) {
         return 0;
     }
 
@@ -561,7 +562,7 @@ void game::map::CTiling::RebuildSectors(uint8_t useManager)
     ResetBlockTable(reinterpret_cast<void *>(0x00841D30));
     const int32_t count = GAME_VAR(int32_t, kTileCount);
     for (uint32_t i = 0; i < 0x4000; ++i) {
-        GAME_VAR(int32_t, kEcoSectorCells + 4u * i) = -1;
+        EcoSectorCells::At(i).SetCellCount(-1);
     }
     GAME_VAR(uint32_t, kNextEcoSectorId) = 0;
     GAME_VAR(uint32_t, kEcoSearchCursor) = 0;
@@ -597,7 +598,7 @@ void game::map::CTiling::RebuildSectors(uint8_t useManager)
                 GAME_VAR(uint32_t, kNextEcoSectorId) += 1;
                 id = GAME_VAR(uint32_t, kNextEcoSectorId);
             }
-            GAME_VAR(uint32_t, kEcoSectorCells + 4u * id) = 0;
+            EcoSectorCells::At(id).SetCellCount(0);
             RelabelEcoSector(i, id);
         }
     }
@@ -626,7 +627,7 @@ void game::map::CTiling::CountSectors(uint8_t withEcoSectors)
         if (ecoSector == 0) {
             continue;
         }
-        GAME_VAR(int32_t, kEcoSectorCells + 4u * ecoSector) += 1;
+        EcoSectorCells::At(ecoSector).AddCell();
         if (withEcoSectors != 0) {
             ((void (CC_THISCALL *)(void *, int, int, int))0x004A09E0)(reinterpret_cast<void *>(0x00779890), static_cast<int>(i), 0, static_cast<int>(ecoSector));
         }
