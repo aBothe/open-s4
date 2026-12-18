@@ -10,12 +10,28 @@
 /* the clients of the session (RTTI CClientList, vtable 0x603C74): a std::vector<CClient> in +8 / +0xC */
 namespace game::net {
 struct CClientList {
-    char     pad0[8];
-    CClient *first, *last;
+    void    **vtable;   /* +0x00: the vtable 0x603C74; the destructor body stores it */
+    char     pad4[4];   /* +0x04..+0x07 */
+    CClient *first, *last; /* +0x08 and +0x0C: the clients (0x20 bytes each) */
+    void    *capacityEnd;  /* +0x10: the end of the allocated block (the vector's capacity end); not read by Remove */
+
     bool     Remove(unsigned addr); /* 0x5732f0 (ret 4): false when the client is not in the list */
+
+    /* 0x572E60 (thiscall, no arguments; ret 0): the destructor body. It stores the vtable, runs the slot 0 of every client
+       with flag 0 (the client's destructor without its delete), frees the array and clears the three pointers. */
+    void DestructBody();
+    /* 0x572E40 (thiscall, one argument: the flags; ret 4; returns this): slot 0 of the vtable 0x603C74, the scalar deleting
+       destructor: DestructBody (0x572E60), then game_delete when bit 0 of the flags is set. */
+    CClientList *ScalarDeleting(uint8_t flags);
 };
+static_assert(offsetof(CClientList, vtable) == 0x00, "vtable");
+static_assert(offsetof(CClientList, first) == 0x08, "first");
+static_assert(offsetof(CClientList, last) == 0x0C, "last");
+static_assert(offsetof(CClientList, capacityEnd) == 0x10, "capacityEnd");
 }
 
 bool CC_THISCALL S4R_CClientList_Remove(game::net::CClientList *self, unsigned addr);
+void CC_THISCALL S4R_CClientList_DestructBody(game::net::CClientList *self); /* 0x572E60 (ret 0) */
+game::net::CClientList *CC_THISCALL S4R_CClientList_ScalarDeleting(game::net::CClientList *self, uint8_t flags); /* 0x572E40 (ret 4) */
 
 #endif

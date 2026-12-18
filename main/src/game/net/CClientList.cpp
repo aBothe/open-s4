@@ -40,3 +40,39 @@ bool CClientList::Remove(unsigned addr)
 }
 
 bool CC_THISCALL S4R_CClientList_Remove(CClientList *self, unsigned addr) { return self->Remove(addr); }
+
+/* 0x572E60 (thiscall, no arguments; ret 0): the destructor body. It stores the vtable 0x603C74, runs the slot 0 of each
+   client from the first up to the end pointer with flag 0 (the client's destructor, which does not free it), frees the
+   array (game_delete, 0x5AFEF6) and clears the three pointers. */
+void CClientList::DestructBody()
+{
+    vtable = reinterpret_cast<void **>(static_cast<uintptr_t>(0x00603C74u));
+    for (CClient *c = first; c != last; c++)
+        ((void (CC_THISCALL *)(void *, int))c->vtable[0])(c, 0);
+    game_delete(first);
+    first = nullptr;
+    last = nullptr;
+    capacityEnd = nullptr;
+}
+
+/* 0x572E40 (thiscall, one argument: the flags; ret 4; returns this): the scalar deleting destructor of the vtable slot 0 */
+CClientList *CClientList::ScalarDeleting(uint8_t flags)
+{
+    DestructBody();
+    if ((flags & 1) != 0)
+        game_delete(this);
+    return this;
+}
+
+void CC_THISCALL S4R_CClientList_DestructBody(CClientList *self)
+{
+    self->DestructBody();
+    S4R_NO_TAIL_JUMP();
+}
+
+CClientList *CC_THISCALL S4R_CClientList_ScalarDeleting(CClientList *self, uint8_t flags)
+{
+    CClientList *result = self->ScalarDeleting(flags);
+    S4R_NO_TAIL_JUMP();
+    return result;
+}
