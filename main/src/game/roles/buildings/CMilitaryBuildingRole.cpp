@@ -1,7 +1,8 @@
 /* CMilitaryBuildingRole.cpp - CMilitaryBuildingRole (CMilitaryBuildingRole.hpp): 0x425390 (ScalarDeleting), 0x4253B0 (ReleaseBuffers),
    0x425380 (TypeId), 0x425370 (Kind), 0x432230 (SetEntry).
    0x431F90 (Dump, slot 1).
-   Not rebuilt yet (original code): 0x432CA0 (slot 5), 0x432270 (slot 6), 0x433120 (slot 27), the
+   0x433120 (Slot27).
+   Not rebuilt yet (original code): 0x432CA0 (slot 5), 0x432270 (slot 6), the
    factory 0x424E52 (the allocation and the constructor's stores), and the slots shared with CCastleRole (3, 10, 11, 13, 14, 17,
    19, 20, 22, 23, 25, 29, 31 at 0x432C00, 0x432F80, 0x432FD0, 0x425340, 0x425350, 0x425360, 0x432790, 0x433340,
    0x434300, 0x4341C0, 0x433000, 0x433070, 0x434750). */
@@ -141,6 +142,23 @@ uint8_t CMilitaryBuildingRole::ReturnField180(int32_t unused)
     return field180;
 }
 
+/* 0x433120 (thiscall, one argument: the count; ret 4; slot 27). Returns the count clamped by 0x4297D0, or 0 when it is not positive.
+   For a positive count, the object of ownerId (the object table at 0x738A4C) is checked: when it is of kind 8 and the flag 0x4000000 of
+   its field14 is clear, and the byte at +0x21 is above the count, 0x432AE0 is called with the difference and the flag 0. */
+int32_t CMilitaryBuildingRole::Slot27(int32_t size)
+{
+    const int32_t count = ((int32_t (CC_STDCALL *)(int32_t))0x004297D0)(size);
+    if (count <= 0)
+        return 0;
+    game::simulation::ObjectBase *object = GAME_VAR(game::simulation::ObjectBase **, 0x00738A4C)[ownerId];
+    if (object != nullptr && static_cast<int>(object->kind) == 8 && (object->field14 & 0x4000000) == 0) {
+        const int32_t difference = static_cast<int32_t>(reinterpret_cast<const uint8_t *>(object)[0x21]) - count;
+        if (difference > 0)
+            ((void (CC_THISCALL *)(void *, int32_t, int32_t))0x00432AE0)(this, difference, 0);
+    }
+    return count;
+}
+
 }
 }
 }
@@ -195,6 +213,13 @@ CC_THISCALL void S4R_CMilitaryBuildingRole_SetEntry(game::roles::buildings::CMil
 CC_THISCALL int32_t S4R_CMilitaryBuildingRole_Slot13(game::roles::buildings::CMilitaryBuildingRole *self, int32_t unused)
 {
     auto result = self->Slot13(unused);
+    S4R_NO_TAIL_JUMP();
+    return result;
+}
+
+CC_THISCALL int32_t S4R_CMilitaryBuildingRole_Slot27(game::roles::buildings::CMilitaryBuildingRole *self, int32_t size)
+{
+    auto result = self->Slot27(size);
     S4R_NO_TAIL_JUMP();
     return result;
 }

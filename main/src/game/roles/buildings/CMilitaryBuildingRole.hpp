@@ -2,7 +2,7 @@
    The object is 0x1B8 bytes (the factory at 0x424E52 pushes 0x1B8; the base constructor 0x428D10 is the one of IBuildingRole, the
    fields from +0x198 are set by the constructor's argument, see the fields). The base part ends at 0x178.
    Only the small slots are rebuilt here: the destructor (slot 2) with its body (0x4253B0), the type and kind (slots 0 and 28) and
-   the table entry setter (slot 7) and the dump (slot 1, 0x431F90). Still original: slots 5 (0x432CA0), 6 (0x432270) and 27 (0x433120).
+   the table entry setter (slot 7) and the dump (slot 1, 0x431F90). Still original: slots 5 (0x432CA0) and 6 (0x432270).
    Slot 4 (0x432F40, the base step override) is rebuilt here too, shared with CCastleRole.
    Slots 3, 10, 11, 13, 14, 17, 19, 20, 22, 23, 25, 29 and 31 are shared with CCastleRole (not rebuilt). */
 #ifndef S4R_CMILITARYBUILDINGROLE_HPP
@@ -66,6 +66,11 @@ public:
     /* 0x433271 (thiscall, one argument, unused; ret 4): returns the byte at +0x180 (field180), zero-extended. The argument is not
        read. The name is a guess. */
     uint8_t ReturnField180(int32_t unused);
+
+    /* 0x433120 (thiscall, one argument: the count; ret 4): virtual slot 27. Returns the count clamped by 0x4297D0 (0 when it is not
+       positive). For a positive count, when the object of ownerId is of kind 8 and the flag 0x4000000 of its field14 is clear, and
+       the byte at +0x21 is above the count, 0x432AE0 is called with the difference and the flag 0. The name is a guess. */
+    int32_t Slot27(int32_t size);
 
     /* the fields after the IBuildingRole part (its size is 0x178) */
     void    *typeEntry;      /* +0x178: the building type table entry of the object (set by SetEntry; 0x350 bytes each) */
@@ -133,6 +138,7 @@ void CC_THISCALL S4R_CMilitaryBuildingRole_SetEntry(game::roles::buildings::CMil
 void CC_THISCALL S4R_CMilitaryBuildingRole_BaseStep(game::roles::buildings::CMilitaryBuildingRole *self, game::simulation::CBuilding *building);
 int32_t CC_THISCALL S4R_CMilitaryBuildingRole_Slot13(game::roles::buildings::CMilitaryBuildingRole *self, int32_t unused);
 int32_t CC_THISCALL S4R_CMilitaryBuildingRole_Slot14(game::roles::buildings::CMilitaryBuildingRole *self, int32_t unused);
+int32_t CC_THISCALL S4R_CMilitaryBuildingRole_Slot27(game::roles::buildings::CMilitaryBuildingRole *self, int32_t size); /* 0x433120 */
 void CC_THISCALL S4R_CMilitaryBuildingRole_Slot17(game::roles::buildings::CMilitaryBuildingRole *self, int32_t unused);
 int32_t CC_THISCALL S4R_CMilitaryBuildingRole_ReturnField180(game::roles::buildings::CMilitaryBuildingRole *self, int32_t unused); /* 0x433271 */
 
