@@ -232,6 +232,25 @@ et\`.
   the disassembly before relying on them.
 - Each hook's 5 expected bytes come from the exe with pefile. Labels in `kHooks` contain no commas.
 
+## Generalizing same-behaving code: shared helpers, not copies
+- When two or more rebuilt functions run the same instructions with the same callees, the block goes into one helper
+  in the shared header of their group (`game/roles/buildings/BuildingConstants.hpp` for the building roles). The eye
+  catcher, storage and production slot 5 ports all had the level image (0x586770 into the out block at +0x68..+0x74)
+  and the record loop (0x41A2A0 for each listed object whose byte +0x49 is 1); these are `StoreLevelImage` and
+  `AddListedRecords` there.
+- Only identical behavior is shared. Similar-looking blocks that differ in one step (a bound, an extra check, an order of
+  calls) stay separate, or take that difference as a parameter, and the difference is written in the comment.
+- A helper keeps the original's order of side effects. The production slot 5 port calls the level image before the
+  base animation (0x429930), and that order is part of the behavior, not a detail of the layout.
+- Name the helper by what the game does, not by the caller that first needed it. Take the state the block reads as
+  explicit parameters (the role, the list pointers, the out block) rather than reaching into the caller's fields.
+- A header of helpers holds functions and macros only. A new type still gets its own header (one type per header).
+- Refactor the existing callers in the same commit that adds the helper. Build and run checkrets; the hook count must
+  not change and the mismatch count must stay 0. A refactor is not an addition: it does not count toward the batch of
+  three.
+- Do not share across groups to save a few lines. Roles of different groups (the military role and the building
+  roles) share a helper only when the same code is in both and the names still fit.
+
 ## Testing rules
 Test scripts in `tools\test\` (PowerShell; they find the game from their own location and write screenshots,
 config backups and copied logs to `build\test\`, which git ignores). They follow the rules below:
