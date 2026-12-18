@@ -6,7 +6,7 @@
  * open file, the header word, and two VC6 trees of chunks (io::MapTree) with their nodes' values.
  *
  * The members that are rebuilt (io/CMapFile.cpp): the constructor (0x403810), the destructor (0x403CE0,
- * the deleting one 0x4039D0 is original and calls it), Open (0x403F90), Close (0x404220), the CRC of a
+ * the deleting one 0x4039D0 (ScalarDtor) calls it), Open (0x403F90), Close (0x404220), the CRC of a
  * file range (0x404E10), the sub-object's constructor (0x406C50) and its wrappers around the io::CFile
  * (0x407500, 0x407520, 0x407560, 0x407580) and the chunk record writer (0x404AF0, WriteChunk). Still original:
  * the tree helpers (the VC6 std::map code at 0x4053D0-0x406940, the node factory 0x406920 and the chunk reader
@@ -80,6 +80,7 @@ public:
     /* the members (the object is built in place by the callers) */
     void     Construct(uint8_t flag);                             /* 0x403810 */
     void     Destruct();                                          /* 0x403CE0 */
+    CMapFile *ScalarDtor(uint8_t flags);                          /* 0x4039D0 (slot 0, thiscall, ret 4): Destruct, then game_delete when bit 0 is set */
     void     Open(const msvc6::MsvcString *name, unsigned mode, bool check); /* 0x403F90 */
     void     Close();                                             /* 0x404220 */
     unsigned Crc(unsigned from, unsigned to);                     /* 0x404E10 */
@@ -109,6 +110,7 @@ static_assert(__builtin_offsetof(io::CMapFile, table) == 0x7C, "table");
 /* hook entry points (original addresses in the comments) */
 io::CMapFile *CC_THISCALL S4R_CMapFile_ctor(io::CMapFile *self, int flag);                  /* 0x403810 */
 void CC_FASTCALL S4R_CMapFile_dtor(io::CMapFile *self);                            /* 0x403ce0 */
+io::CMapFile *CC_THISCALL S4R_CMapFile_ScalarDtor(io::CMapFile *self, uint8_t flags); /* 0x4039d0 (ret 4) */
 void CC_THISCALL S4R_CMapFile_Open(io::CMapFile *self, const msvc6::MsvcString *name, unsigned mode, int check); /* 0x403f90 */
 void CC_FASTCALL S4R_CMapFile_Close(io::CMapFile *self);                           /* 0x404220 */
 unsigned CC_THISCALL S4R_CMapFile_Crc(io::CMapFile *self, unsigned from, unsigned to); /* 0x404e10 */

@@ -17,6 +17,9 @@ public:
      * static objects, releases the objects at +0x20 (vtable slot 2) and +0x24 (slot 3), and sets the base vtable 0x5D6FE0.
      * The original's exception frame (fs:[0] and the state word) is not reproduced. */
     void DtorBody();
+    /* 0x4B2710 (thiscall, one argument: the flags; ret 4; returns this): the scalar deleting destructor, virtual slot 0 of the
+     * vtable 0x5D77C8: DtorBody (0x4B2730), then game_delete when bit 0 of the flags is set */
+    CLogic *ScalarDtor(uint8_t flags);
 };
 }
 void CC_THISCALL S4R_CLogic_Update(game::simulation::CLogic *self);
@@ -24,5 +27,6 @@ void CC_THISCALL S4R_CLogic_SpreadLevels(game::simulation::CLogic *self);
 void CC_THISCALL S4R_CLogic_UpdateCursor(game::simulation::CLogic *self);
 void CC_THISCALL S4R_CLogic_UpdateAmbientSound(game::simulation::CLogic *self);
 void CC_THISCALL S4R_CLogic_DtorBody(game::simulation::CLogic *self); /* 0x4B2730 */
+game::simulation::CLogic *CC_THISCALL S4R_CLogic_ScalarDtor(game::simulation::CLogic *self, uint8_t flags); /* 0x4B2710 (ret 4) */
 
 #endif

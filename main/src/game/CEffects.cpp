@@ -1045,6 +1045,21 @@ uint32_t CC_THISCALL S4R_CEffects_PopRing(CEffects *self)
     return r;
 }
 
+/* 0x4A3530 (thiscall, one argument, ret 4; eax 0): vtable slot 25, a stub: the argument is not read, the result is 0 */
+int32_t CEffects::ReturnZero(int32_t arg)
+{
+    (void)arg;
+    return 0;
+}
+
+int32_t CC_THISCALL S4R_CEffects_ReturnZero(CEffects *self, int32_t arg)
+{
+    const int32_t r = self->ReturnZero(arg);
+    /* not a tail call: a jump at the end would hide this slot's ret 4 from tools/checkrets.py */
+    S4R_NO_TAIL_JUMP();
+    return r;
+}
+
 /* 0x4A3B50 (see the header) */
 void CEffects::SampleEntry(int32_t index, uint32_t *a, uint32_t *b, uint32_t *c, uint32_t *d)
 {

@@ -338,6 +338,23 @@ void CC_THISCALL S4R_CLogic_DtorBody(CLogic *self)
     S4R_NO_TAIL_JUMP();
 }
 
+/* 0x4B2710 (thiscall, one argument: the flags; ret 4; returns this): the scalar deleting destructor, virtual slot 0 */
+CLogic *CLogic::ScalarDtor(uint8_t flags)
+{
+    DtorBody();
+    if ((flags & 1) != 0)
+        game_delete(this);
+    return this;
+}
+
+CLogic *CC_THISCALL S4R_CLogic_ScalarDtor(CLogic *self, uint8_t flags)
+{
+    CLogic *result = self->ScalarDtor(flags);
+    /* not a tail call: a jump at the end would hide this slot's ret 4 from tools/checkrets.py */
+    S4R_NO_TAIL_JUMP();
+    return result;
+}
+
 void CC_THISCALL S4R_CLogic_Update(CLogic *self) { self->CLogic::Update(); }
 void CC_THISCALL S4R_CLogic_SpreadLevels(CLogic *self) { self->SpreadLevels(); }
 void CC_THISCALL S4R_CLogic_UpdateCursor(CLogic *self) { self->UpdateCursor(); }

@@ -231,8 +231,26 @@ void CMapFile::Construct(uint8_t a)
         table[i] = 0;
 }
 
-/* 0x403ce0 (the deleting destructor 0x4039d0 is original and calls it) */
+/* 0x403ce0 (the deleting destructor 0x4039d0, ScalarDtor, calls it) */
 void CC_FASTCALL S4R_CMapFile_dtor(CMapFile *self) { self->Destruct(); }
+
+/* 0x4039d0 (thiscall, one argument: the flags; ret 4; returns this): the scalar deleting destructor, virtual slot 0 of the
+   vtable 0x5C1B40: Destruct (0x403CE0), then game_delete when bit 0 of the flags is set */
+CMapFile *CMapFile::ScalarDtor(uint8_t flags)
+{
+    Destruct();
+    if ((flags & 1) != 0)
+        game_delete(this);
+    return this;
+}
+
+CMapFile *CC_THISCALL S4R_CMapFile_ScalarDtor(CMapFile *self, uint8_t flags)
+{
+    CMapFile *result = self->ScalarDtor(flags);
+    /* not a tail call: a jump at the end would hide this slot's ret 4 from tools/checkrets.py */
+    S4R_NO_TAIL_JUMP();
+    return result;
+}
 
 void CMapFile::Destruct()
 {

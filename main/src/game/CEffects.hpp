@@ -197,6 +197,10 @@ public:
        one stack argument (callee cleans). The + 0x10 and + 0x14 of the entry go to 0x789C28 and 0x789C2C. Returns 0x789968. */
     uint32_t PopRing();
 
+    /* 0x4A3530 (thiscall, one argument, ret 4; eax 0): vtable slot 25 of CEffects. The argument is not read and the result is
+       always 0; the slot is a stub whose purpose is not known yet. */
+    int32_t ReturnZero(int32_t arg);
+
     /* 0x4A3B50 (thiscall, five arguments, ret 0x14; vtable slot 13): index selects the entry at this + 0x41B0 + index * 60.
        The byte at + 1 goes to a. The elapsed time is the dword at + 0x20 of the object at 0xA32A04 minus the dword at + 8
        of the entry (0 when it is before it). With span = the byte at + 3: when elapsed >= span, b and c take + 0x18 and
@@ -260,6 +264,7 @@ int32_t CC_THISCALL S4R_CEffects_PlaceSettlerEntry(CEffects *self, int32_t job, 
 int32_t CC_THISCALL S4R_CEffects_PlaceMoveEntry(CEffects *self, uint32_t from, uint32_t to, int32_t tickOffset);
 void CC_THISCALL S4R_CEffects_SetLimits(CEffects *self, int32_t a1, int32_t a2, int32_t a3, int32_t a4, int32_t a5);
 uint32_t CC_THISCALL S4R_CEffects_PopRing(CEffects *self);
+int32_t CC_THISCALL S4R_CEffects_ReturnZero(CEffects *self, int32_t arg); /* 0x4A3530 (ret 4) */
 void CC_THISCALL S4R_CEffects_SampleEntry(CEffects *self, int32_t index, uint32_t *a, uint32_t *b, uint32_t *c, uint32_t *d);
 void CC_THISCALL S4R_CEffects_UpdateCells(CEffects *self, int32_t pos);
 void CC_THISCALL S4R_CEffects_SetEntryFrame(CEffects *self, int32_t index, int32_t frame);
