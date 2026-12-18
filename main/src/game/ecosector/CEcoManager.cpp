@@ -1319,6 +1319,19 @@ bool CEcoManager::Slot50(const void *object, uint32_t x, uint32_t y)
     }
 }
 
+/* 0x4F7130 (thiscall, two stack arguments: row, column; ret 8; uses this): the 5-byte entry of this object's table. A row of 5
+   or more gives null; otherwise the entry is this + 5 * (column + 83 * row) (the column is not checked, as the original). */
+uint8_t *CEcoManager::TableEntry(uint32_t row, uint32_t column)
+{
+    constexpr uint32_t kTableRows = 5;
+    constexpr uint32_t kColumnStride = 83;
+    constexpr uint32_t kEntrySize = 5;
+    if (row >= kTableRows)
+        return nullptr;
+    const uint32_t index = column + kColumnStride * row;
+    return reinterpret_cast<uint8_t *>(this) + kEntrySize * index;
+}
+
 /* 0x4F8640 (slot 10, stdcall, ret 0x14): the object's vtable slot 0x88 is called as in slot 31 (the vtable pointer as this, the
    object as the stack argument) and its result t indexes two entries: B1 = Index(t, arg2) and B2 = Index(t, arg4), where Index
    is the thiscall 0x4F7130 on the singleton that 0x4F70D0 returns. The singleton is fetched before each lookup, as the original
@@ -1797,6 +1810,14 @@ bool CC_THISCALL S4R_CEcoManager_Slot50(CEcoManager *, const void *object, uint3
 bool CC_THISCALL S4R_CEcoManager_Slot10(CEcoManager *, void *object, uint32_t arg2, uint32_t pos1, uint32_t arg4, uint32_t pos2)
 {
     return CEcoManager::PairBoundsTest(object, arg2, pos1, arg4, pos2);
+}
+
+/* 0x4F7130 (thiscall, ret 8): the table entry thunk; not a vtable slot, so only the address hook uses it */
+uint8_t *CC_THISCALL S4R_CEcoManager_TableEntry(CEcoManager *self, uint32_t row, uint32_t column)
+{
+    uint8_t *entry = self->TableEntry(row, column);
+    S4R_NO_TAIL_JUMP();
+    return entry;
 }
 
 int32_t CC_THISCALL S4R_CEcoManager_Slot34(CEcoManager *, const void *object)

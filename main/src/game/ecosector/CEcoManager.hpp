@@ -56,6 +56,9 @@ public:
     static int32_t Lookup48(const void *object);                                  /* 0x4F9140 (slot 34, ret 4) */
     static int32_t Lookup83(const void *object, uint32_t offset, uint32_t table); /* 0x4F9100 (slot 31), 0x4F9160 (slot 35), ret 8 */
     static bool PairBoundsTest(void *object, uint32_t arg2, uint32_t pos1, uint32_t arg4, uint32_t pos2); /* 0x4F8640 (slot 10, ret 0x14) */
+    /* 0x4F7130 (thiscall, two stack arguments: row, column; ret 8; uses this): the 5-byte entry of the table in this object,
+       this + 5 * (column + 83 * row); a row of 5 or more gives null. PairBoundsTest reaches it through the original address. */
+    uint8_t *TableEntry(uint32_t row, uint32_t column);
     static bool Slot9(void *object, uint32_t player, uint32_t x, uint32_t y);                     /* 0x4F85F0 (slot 9, ret 0x10) */
     static uint32_t Slot18(const void *object, uint32_t id);                                      /* 0x4F89F0 (slot 18, ret 8) */
     static uint32_t Slot20(const void *object, uint32_t id);                                      /* 0x4F89D0 (slot 20, ret 8) */
@@ -224,6 +227,7 @@ public:
 
 /* hook entry points (thiscall, with the stack arguments of each slot) */
 int32_t CC_THISCALL S4R_CEcoManager_Slot0(game::ecosector::CEcoManager *self, uint32_t unused);
+uint8_t *CC_THISCALL S4R_CEcoManager_TableEntry(game::ecosector::CEcoManager *self, uint32_t row, uint32_t column); /* 0x4F7130 (ret 8, not a vtable slot) */
 uint32_t CC_THISCALL S4R_CEcoManager_Slot2(game::ecosector::CEcoManager *self, void *object, uint32_t player, uint32_t x, uint32_t y); /* 0x4F7860 (slot 2, ret 0x10) */
 uint32_t CC_THISCALL S4R_CEcoManager_Slot3(game::ecosector::CEcoManager *self, void *object, uint32_t player); /* 0x4F77B0 (slot 3, ret 8) */
 bool CC_THISCALL S4R_CEcoManager_Slot5(game::ecosector::CEcoManager *self, void *object, uint32_t player, uint32_t arg); /* 0x4F7C80 (slot 5, ret 0xC) */

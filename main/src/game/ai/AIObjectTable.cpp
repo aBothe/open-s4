@@ -12,6 +12,9 @@
 #include "s4.h"
 #include "game/ai/AIObjectTable.hpp"
 #include "game/CObjectList.hpp"
+#include "game/objects/CBuilding.hpp"
+#include "game/map/CellIndex.hpp"
+#include "game/ai/AIMapCells.hpp"
 #include "game/CEntityEvent.hpp"
 #include "game/EntityConstants.hpp"
 
@@ -110,6 +113,20 @@ uint32_t BuildingWord2AOrZero(uint32_t id)
     return *reinterpret_cast<const uint16_t *>(reinterpret_cast<const uint8_t *>(object) + 0x2A);
 }
 
+/* 0x5089C0 (cdecl, two arguments: the id and the sector, plain ret): a building (kind 8) with bit 25 of field14 set, whose cell's
+   tile record (table A, the cell of point4C) has the sector word equal to the argument; false otherwise */
+bool BuildingCellSectorIs(uint32_t id, uint32_t sector)
+{
+    const game::simulation::ObjectBase *object = CObjectList::Instance()[id];
+    if (!object || object->kind != game::simulation::ObjectKind::Building)
+        return false;
+    if (!ObjectFlag25(id))
+        return false;
+    const game::simulation::CBuilding *building = static_cast<const game::simulation::CBuilding *>(object);
+    const game::map::CellIndex cell = game::map::PositionIndex(game::map::MapPosition(building->point4C));
+    return MapCellRecordLow(cell) == sector;
+}
+
 /* 0x508360 (cdecl, two arguments, plain ret): the object exists, its kind nibble is the kind, and field14 has bit 24 or 25 */
 bool ObjectKindNibbleFlagged(uint32_t id, uint32_t kind)
 {
@@ -191,6 +208,13 @@ uint32_t CC_CDECL S4R_AIObjectTable_KindNibble(uint32_t id)
 uint32_t CC_CDECL S4R_AIObjectTable_BuildingWord2A(uint32_t id)
 {
     return game::ai::BuildingWord2AOrZero(id);
+}
+
+bool CC_CDECL S4R_AIObjectTable_BuildingCellSectorIs(uint32_t id, uint32_t sector)
+{
+    const bool result = game::ai::BuildingCellSectorIs(id, sector);
+    S4R_NO_TAIL_JUMP();
+    return result;
 }
 
 bool CC_CDECL S4R_AIObjectTable_KindNibbleFlagged(uint32_t id, uint32_t kind)

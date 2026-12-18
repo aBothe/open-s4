@@ -64,6 +64,15 @@ void CObjectList::Delete(int id)
     LastId() = last;
 }
 
+/* 0x402D90 (cdecl, one id, plain ret): the id when the object of that id has the kind Building (+0x0A = 8), else 0 */
+uint32_t CObjectList::KindEightIdOrZero(uint32_t id)
+{
+    const ObjectBase *object = Instance()[id];
+    if (object == nullptr || object->kind != ObjectKind::Building)
+        return 0;
+    return id;
+}
+
 }
 
 /* the hook entries */
@@ -80,4 +89,11 @@ int CC_CDECL S4R_CObjectList_AllocId()
 void CC_STDCALL S4R_CObjectList_Delete(int id)
 {
     game::simulation::CObjectList::Instance().Delete(id);
+}
+
+uint32_t CC_CDECL S4R_CObjectList_KindEightIdOrZero(uint32_t id)
+{
+    const uint32_t result = game::simulation::CObjectList::KindEightIdOrZero(id);
+    S4R_NO_TAIL_JUMP();
+    return result;
 }

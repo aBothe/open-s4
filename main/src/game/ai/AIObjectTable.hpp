@@ -30,6 +30,10 @@ uint32_t ObjectField14(uint32_t id);
 bool ObjectFlag24Or25(uint32_t id);
 /* 0x508310 (cdecl, one id, plain ret): bit 25 of field14 (+0x14) of the object; false for no object */
 bool ObjectFlag25(uint32_t id);
+/* 0x5089C0 (cdecl, two arguments: the id and the sector, plain ret): true when the object is a building (kind 8), its bit 25 of
+   field14 is set, and the low word of the tile record of its cell (CBuilding::point4C, table A) equals the sector argument. The
+   Recruitment tick (CAIAgentRecruitment) calls it through the original address. */
+bool BuildingCellSectorIs(uint32_t id, uint32_t sector);
 /* 0x5083A0 (cdecl, one id, plain ret): the high nibble of the byte at +0x20 of the object (its kind as the callers read it);
    no check of the object pointer, as the original */
 uint32_t ObjectByte20HighNibble(uint32_t id);
@@ -68,4 +72,5 @@ void CC_CDECL S4R_AIObjectTable_PostPlaceEvent(uint32_t id, uint32_t x, uint32_t
 game::ai::taskforce::CAITaskForceMember *CC_CDECL S4R_AIObjectTable_AttachRecord(uint32_t id, uint32_t flag); /* 0x508400 */
 
 uint32_t CC_CDECL S4R_AIObjectTable_Dword4C_508AB0(uint32_t id);  /* 0x508AB0 */
+bool CC_CDECL S4R_AIObjectTable_BuildingCellSectorIs(uint32_t id, uint32_t sector); /* 0x5089C0 */
 #endif
