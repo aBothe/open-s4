@@ -18,6 +18,11 @@ struct CGarrisonSlot {
     uint8_t  pad5[3]; /* +0x05 */
     uint32_t word8;   /* +0x08 */
     uint32_t wordC;   /* +0x0C */
+
+    /* 0x463600 (cdecl, two arguments: the destination, the source; ret 0): the element copy of the slot list. Copies
+       word0, flag4, word8 and wordC (the pads are not copied, as the original); a null destination does nothing.
+       Static: it does not use this. */
+    static void CopyElement(CGarrisonSlot *dest, const CGarrisonSlot *src);
 };
 
 static_assert(sizeof(CGarrisonSlot) == 0x10, "a garrison slot is 0x10 bytes");
@@ -35,5 +40,7 @@ game::garrison::CGarrisonSlot *CC_THISCALL S4R_CGarrisonSlotList_CopyDown(game::
                                                                           const game::garrison::CGarrisonSlot *src);
 void CC_THISCALL S4R_CGarrisonSlotList_InsertN(game::garrison::CGarrisonSlotList *self, game::garrison::CGarrisonSlot *pos,
                                                unsigned count, const game::garrison::CGarrisonSlot *value);
+/* 0x463600 (cdecl, ret 0): thunk to CGarrisonSlot::CopyElement */
+void CC_CDECL S4R_CGarrisonSlot_CopyElement(game::garrison::CGarrisonSlot *dest, const game::garrison::CGarrisonSlot *src);
 
 #endif

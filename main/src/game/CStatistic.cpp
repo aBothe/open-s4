@@ -143,6 +143,25 @@ int CC_CDECL S4R_StatValueB(int player)
     return (int)(*(const uint32_t *)((uintptr_t)0x007D1B70 + 0x90u * (unsigned)player) ^ 0x17A65B3Cu);
 }
 
+/* 0x4B7760 (cdecl, two arguments; ret 0): the add to the first coded value of player p; the record at 0x7D1B68 + 0x90 * p
+   (the word at +0 gets bit 0 set; the value at +4 is decoded, the amount is added (32 bits) and it is coded again).
+   Players outside 1..count do nothing (the unsigned test as the original). */
+void game::simulation::CStatistic::AddToValueA(uint32_t player, uint32_t amount)
+{
+    if (player - 1u >= (uint32_t)g_numPlayers)
+        return;
+    uint32_t *rec = (uint32_t *)((uintptr_t)0x007D1B68u + 0x90u * player);
+    rec[0] |= 1u;
+    rec[1] = ((rec[1] ^ 0x27356334u) + amount) ^ 0x27356334u;
+}
+
+/* 0x4B7760: thunk to CStatistic::AddToValueA (cdecl, ret 0) */
+void CC_CDECL S4R_CStatistic_AddToValueA(uint32_t player, uint32_t amount)
+{
+    CStatistic::AddToValueA(player, amount);
+    S4R_NO_TAIL_JUMP();   /* keeps the ret 0 here (no tail jump to the static body) */
+}
+
 /* 0x4BA070: two values per player from S4R_StatValueA / S4R_StatValueB */
 void CC_THISCALL S4R_Statistic_UpdateValues(char *self)
 {

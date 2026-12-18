@@ -32,6 +32,10 @@ struct CStatistic {
     void        CountKindTable2(int player, int kind); /* 0x4B98C0 (ret 8): table at block+0xD30, total +0xE3C; kind < 0x43 only */
     void        CountKindTable3(int player, int kind); /* 0x4B99A0 (ret 8): table at block+0xE44, total +0xF50; no kind check */
     void        CountKindTable4(int player, int kind); /* 0x4B9A40 (ret 8): table at block+0xF54, total +0x1060; no kind check */
+    /* 0x4B7760 (cdecl, two arguments: the player, the amount; ret 0): adds the amount to the first coded value of player p,
+       the value S4R_StatValueA reads: the record at 0x7D1B68 + 0x90 * p, its word at +0 gets bit 0 set and its word at +4
+       is XOR 0x27356334 coded. Players outside 1..count do nothing. Static: it does not use this. */
+    static void AddToValueA(uint32_t player, uint32_t amount);
 };
 }
 
@@ -55,5 +59,7 @@ void CC_THISCALL S4R_Statistic_UpdatePlayers(char *self);
 void CC_THISCALL S4R_PlayerStat_Update(char *rec, int player);
 int CC_CDECL S4R_StatValueA(int player);
 int CC_CDECL S4R_StatValueB(int player);
+/* 0x4B7760 (cdecl, ret 0): thunk to CStatistic::AddToValueA */
+void CC_CDECL S4R_CStatistic_AddToValueA(uint32_t player, uint32_t amount);
 
 #endif

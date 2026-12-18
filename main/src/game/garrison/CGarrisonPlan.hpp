@@ -15,6 +15,10 @@ struct CGarrisonPlan {
     uint32_t word2;   /* +0x08 */
     uint32_t word3;   /* +0x0C */
     uint32_t word4;   /* +0x10 */
+
+    /* 0x463630 (cdecl, two arguments: the destination, the source; ret 0): the element copy of the plan list; copies all
+       five dwords. A null destination does nothing. Static: it does not use this. */
+    static void CopyElement(CGarrisonPlan *dest, const CGarrisonPlan *src);
 };
 
 static_assert(sizeof(CGarrisonPlan) == 0x14, "a garrison plan is 0x14 bytes");
@@ -30,5 +34,7 @@ game::garrison::CGarrisonPlan *CC_THISCALL S4R_CGarrisonPlanList_CopyDown(game::
                                                                           const game::garrison::CGarrisonPlan *src);
 void CC_THISCALL S4R_CGarrisonPlanList_InsertN(game::garrison::CGarrisonPlanList *self, game::garrison::CGarrisonPlan *pos,
                                                unsigned count, const game::garrison::CGarrisonPlan *value);
+/* 0x463630 (cdecl, ret 0): thunk to CGarrisonPlan::CopyElement */
+void CC_CDECL S4R_CGarrisonPlan_CopyElement(game::garrison::CGarrisonPlan *dest, const game::garrison::CGarrisonPlan *src);
 
 #endif

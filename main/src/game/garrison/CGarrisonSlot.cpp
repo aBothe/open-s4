@@ -26,3 +26,21 @@ void CC_THISCALL S4R_CGarrisonSlotList_InsertN(game::garrison::CGarrisonSlotList
 {
     self->InsertN(pos, count, value);
 }
+
+/* 0x463600 (cdecl, two arguments; ret 0): the element copy of the slot list; the four fields the original moves */
+void game::garrison::CGarrisonSlot::CopyElement(game::garrison::CGarrisonSlot *dest, const game::garrison::CGarrisonSlot *src)
+{
+    if (!dest)
+        return;
+    dest->word0 = src->word0;
+    dest->flag4 = src->flag4;
+    dest->word8 = src->word8;
+    dest->wordC = src->wordC;
+}
+
+/* 0x463600: thunk to CGarrisonSlot::CopyElement (cdecl, ret 0) */
+void CC_CDECL S4R_CGarrisonSlot_CopyElement(game::garrison::CGarrisonSlot *dest, const game::garrison::CGarrisonSlot *src)
+{
+    game::garrison::CGarrisonSlot::CopyElement(dest, src);
+    S4R_NO_TAIL_JUMP();   /* keeps the ret 0 here (no tail jump to the static body) */
+}

@@ -25,3 +25,22 @@ void CC_THISCALL S4R_CGarrisonPlanList_InsertN(game::garrison::CGarrisonPlanList
 {
     self->InsertN(pos, count, value);
 }
+
+/* 0x463630 (cdecl, two arguments; ret 0): the element copy of the plan list; all five dwords */
+void game::garrison::CGarrisonPlan::CopyElement(game::garrison::CGarrisonPlan *dest, const game::garrison::CGarrisonPlan *src)
+{
+    if (!dest)
+        return;
+    dest->word0 = src->word0;
+    dest->word1 = src->word1;
+    dest->word2 = src->word2;
+    dest->word3 = src->word3;
+    dest->word4 = src->word4;
+}
+
+/* 0x463630: thunk to CGarrisonPlan::CopyElement (cdecl, ret 0) */
+void CC_CDECL S4R_CGarrisonPlan_CopyElement(game::garrison::CGarrisonPlan *dest, const game::garrison::CGarrisonPlan *src)
+{
+    game::garrison::CGarrisonPlan::CopyElement(dest, src);
+    S4R_NO_TAIL_JUMP();   /* keeps the ret 0 here (no tail jump to the static body) */
+}
