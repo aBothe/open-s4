@@ -219,8 +219,9 @@ int CWalking::Scan(game::map::MapPosition pos, int b)
 
     /* 0x524842: the target is kept when it is a valid cell with the walker's record value and its flags are not 7 */
     int cand = ScanTarget(this);
-    int cy = cand >> 16;
-    int cx = cand & 0xFFFF;
+    const game::map::MapPosition candAt(cand);
+    int cy = candAt.Y();
+    int cx = candAt.X();
     bool keep = false;
     if ((unsigned)cy < (unsigned)W && (unsigned)cx < (unsigned)W) {
         int c = cy * W + cx;
@@ -246,7 +247,7 @@ int CWalking::Scan(game::map::MapPosition pos, int b)
                 continue;
             if (BlockBits(c) >= 7)
                 continue;
-            ScanTarget(this) = (ny << 16) + nx;           /* 0x524938 */
+            ScanTarget(this) = static_cast<int>(game::map::MapPosition::Pack(nx, ny));           /* 0x524938 */
             found = true;
             break;
         }
@@ -256,8 +257,9 @@ int CWalking::Scan(game::map::MapPosition pos, int b)
 
     /* 0x524943: the direction of the target from the position and the choice among the classes */
     int tgt = ScanTarget(this);
-    int tx = tgt & 0xFFFF;
-    int ty = tgt >> 16;
+    const game::map::MapPosition tgtAt(tgt);
+    int tx = tgtAt.X();
+    int ty = tgtAt.Y();
     int dir = static_cast<int>(game::map::HexDirection(tx - x0, ty - y0));
     int prevIdx = dir == 0 ? 5 : dir - 1;                 /* the ring index before dir */
     int idx;

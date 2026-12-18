@@ -26,8 +26,8 @@ int FlyingEntityBuckets::FindNearest(int owner, int sub, int x, int y, unsigned 
     do {
         ObjectBase *object = CObjectList::Instance()[id];
         const uint32_t pos = static_cast<uint32_t>(static_cast<int>(object->pos));
-        const int objX = static_cast<int>(pos & 0xFFFF);
-        const int objY = static_cast<int>(static_cast<int16_t>(pos >> 16));
+        const int objX = object->pos.X();
+        const int objY = object->pos.Y();
         const unsigned distance = static_cast<unsigned>(game::map::HexDistance(x - objX, y - objY));
         if (distance < bestDistance) {
             const int flags = *reinterpret_cast<const int16_t *>(reinterpret_cast<const uint8_t *>(object) + 0x50);

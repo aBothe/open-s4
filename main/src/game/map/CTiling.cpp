@@ -1059,8 +1059,9 @@ uint32_t CC_CDECL S4R_CTiling_ReserveTiles(int32_t delta)
 
 uint32_t game::map::CTiling::FindNeighbour(uint32_t pos, int32_t value, uint32_t index)
 {
-    const int32_t x = (int32_t)(pos & 0xFFFF);
-    const int32_t y = (int32_t)pos >> 16;
+    const game::map::MapPosition at(static_cast<int>(pos));
+    const int32_t x = at.X();
+    const int32_t y = at.Y();
     const uint16_t *grid = GAME_VAR(const uint16_t *, kTileIdGrids + 4 * index);
     const int32_t width = GAME_VAR(int32_t, kGridWidth);
     if ((uint32_t)grid[y * width + x] == (uint32_t)value) {

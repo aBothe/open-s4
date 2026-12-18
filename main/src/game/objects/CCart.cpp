@@ -1097,7 +1097,7 @@ void CCart::PostPositionEvent(int32_t x, int32_t y)
     ev.event = 0x11;
     ev.type = 0xD;
     ev.data0 = 0;
-    ev.data1 = static_cast<int32_t>((static_cast<uint32_t>(y) << 16) + static_cast<uint32_t>(x));
+    ev.SetPosition(game::map::MapPosition::Pack(x, y));
     ev.data2 = 0;
     PostTask(this, &ev);
 }

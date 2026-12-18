@@ -1421,10 +1421,12 @@ bool CEcoManager::PairBoundsTest(void *object, uint32_t arg2, uint32_t pos1, uin
     const int8_t *const b1 = reinterpret_cast<const int8_t *>(index(singleton(), t, arg2));
     const int8_t *const b2 = reinterpret_cast<const int8_t *>(index(singleton(), t, arg4));
 
-    const int32_t x1 = static_cast<int32_t>(pos1 & 0xFFFFu);
-    const int32_t y1 = static_cast<int32_t>(pos1) >> 16;
-    const int32_t x2 = static_cast<int32_t>(pos2 & 0xFFFFu);
-    const int32_t y2 = static_cast<int32_t>(pos2) >> 16;
+    const game::map::MapPosition at1(static_cast<int>(pos1));
+    const game::map::MapPosition at2(static_cast<int>(pos2));
+    const int32_t x1 = at1.X();
+    const int32_t y1 = at1.Y();
+    const int32_t x2 = at2.X();
+    const int32_t y2 = at2.Y();
     if (game::map::HexDistance(x2 - x1, y2 - y1) < 5)
         return true;
     if (x1 + b1[0] > x2 + b2[1])

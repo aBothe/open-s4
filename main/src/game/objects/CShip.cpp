@@ -324,8 +324,9 @@ void game::simulation::CShip::HandleEvent(const CEntityEvent *ev)
         return;
     }
     if (ev->event == 0x11 && ev->type == 0xD) {
-        const uint32_t x = static_cast<uint32_t>(ev->data1) & 0xFFFFu;
-        const uint32_t y = static_cast<uint32_t>(ev->data1 >> 16); /* sar: the high word is signed */
+        const game::map::MapPosition evAt = ev->Position();
+        const uint32_t x = static_cast<uint32_t>(evAt.X());
+        const uint32_t y = static_cast<uint32_t>(evAt.Y()); /* sar: the high word is signed */
         const uint8_t r = SHIP_EVENT_HELPER(this, x, y, static_cast<uint32_t>(ev->data0));
         SHIP_EVENT_FLAG |= r;
     }

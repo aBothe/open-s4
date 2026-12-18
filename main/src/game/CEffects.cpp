@@ -271,10 +271,12 @@ void CEffects::Entry::FillSettler(int32_t job, uint8_t sound, int32_t mapX, int3
    the fields in this order, and so does this code. */
 void CEffects::Entry::FillMove(uint32_t from, uint32_t to, int32_t tickOffset)
 {
-    const int32_t px = static_cast<int32_t>(from & 0xFFFFu);
-    const int32_t py = static_cast<int32_t>(from) >> 16;
-    const int32_t qx = static_cast<int32_t>(to & 0xFFFFu);
-    const int32_t qy = static_cast<int32_t>(to) >> 16;
+    const game::map::MapPosition fromAt(static_cast<int>(from));
+    const game::map::MapPosition toAt(static_cast<int>(to));
+    const int32_t px = fromAt.X();
+    const int32_t py = fromAt.Y();
+    const int32_t qx = toAt.X();
+    const int32_t qy = toAt.Y();
     id = static_cast<uint8_t>(kMoveResource);
     soundId = 0;
     x = px;
@@ -760,8 +762,9 @@ void CEffects::SweepCellsFromCursor()
     const int32_t size = game::map::Landscape::Get().Size() >> kCellsPerBlockShift;
     const uint32_t now = tick;
     const uint32_t cursor = static_cast<uint32_t>(sweepCursor);
-    int32_t x = static_cast<int32_t>(cursor & 0xFFFFu);
-    int32_t y = static_cast<int32_t>(cursor) >> 16;
+    const game::map::MapPosition cursorAt(static_cast<int>(cursor));
+    int32_t x = cursorAt.X();
+    int32_t y = cursorAt.Y();
     const int32_t steps = (size * size + 31) / 32;
     uint16_t *const grid = &cellHead[0][0];
     for (int32_t step = 0; step < steps; ++step) {
@@ -960,8 +963,9 @@ int32_t CEffects::PlaceSettlerEntry(int32_t job, int32_t a2, int32_t x, int32_t 
 /* 0x4A3870 (see the header): a move from 'from' to 'to'; the tick is that of a PlaceResourceEntry of resource 0x14 at 'from' */
 int32_t CEffects::PlaceMoveEntry(uint32_t from, uint32_t to, int32_t tickOffset)
 {
-    const int32_t x = static_cast<int32_t>(from & 0xFFFFu);
-    const int32_t y = static_cast<int32_t>(from) >> 16;
+    const game::map::MapPosition fromAt(static_cast<int>(from));
+    const int32_t x = fromAt.X();
+    const int32_t y = fromAt.Y();
     const int32_t result = PlaceResourceEntry(static_cast<int32_t>(kPlaceMoveResource), 0, x, y, tickOffset, 0, 0);
     const uint32_t index = FreeListHead();
     if (index == 0) {

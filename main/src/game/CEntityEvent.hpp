@@ -6,6 +6,7 @@
 #define S4R_CENTITYEVENT_HPP
 
 #include "msvc6.h"
+#include "game/map/MapPosition.hpp"
 
 namespace game::simulation {
 
@@ -16,6 +17,11 @@ struct CEntityEvent {
     int data0;    /* +0x0C: the data words of the trace line; the arm and release events put a value here ... */
     int data1;    /* +0x10: ... and a position word here (x in the low word, y in the high word) */
     int data2;    /* +0x14 */
+
+    /* data1 as a position, for the event kinds that carry one (x in the low word, y in the high word). The other kinds
+       use data1 as a plain word, so the field stays an int. */
+    game::map::MapPosition Position() const { return game::map::MapPosition(data1); }
+    void SetPosition(game::map::MapPosition p) { data1 = static_cast<int>(p); }
 
     /* 0x40D8A0 (thiscall, no arguments; ret 0; vtable slot 0 of 0x5C2524): returns the global at 0x62C724 (not named yet) */
     int32_t ReturnGlobal62C724();

@@ -58,8 +58,9 @@ uint32_t TileWalkQueue::FloodFill(TileIdSet *set, uint32_t tid, uint32_t pos)
     constexpr uint32_t kSetMinId = 10u;
     constexpr uint32_t kSetIdSpan = 0x7FF4u;
 
-    const uint32_t x = pos & 0xFFFFu;
-    const int32_t y = static_cast<int32_t>(pos) >> 16;
+    const game::map::MapPosition walkAt(static_cast<int>(pos));
+    const uint32_t x = static_cast<uint32_t>(walkAt.X());
+    const int32_t y = walkAt.Y();
     const int32_t width = *reinterpret_cast<const int32_t *>(kGridWidthAddr);
     const uint16_t *grid = reinterpret_cast<uint16_t *const *>(kGridTableAddr)[tid];
     const uint32_t seed = grid[width * y + static_cast<int32_t>(x)];

@@ -64,8 +64,9 @@ bool CBuildingLists::HasManakopterHallWithin(int packed, int player)
     int count = manakopterHallCount[player];
     if (count <= 0)
         return false;
-    int px = packed & 0xFFFF;
-    int py = packed >> 16;
+    const game::map::MapPosition packedAt(packed);
+    int px = packedAt.X();
+    int py = packedAt.Y();
     for (int i = 0; i < count; i++) {
         const game::map::MapPosition &hall = manakopterHalls[player][i];
         int distance = game::map::HexDistance(hall.X() - px, hall.Y() - py);

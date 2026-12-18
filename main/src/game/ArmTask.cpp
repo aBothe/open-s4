@@ -53,8 +53,9 @@ bool ArmTask(void *self, void *target, void *second, uint8_t flag)
     CCart *chosen = nullptr;
     if (!pending) {
         const int32_t packed = *reinterpret_cast<int32_t *>(t + 0x4C);
-        const int col = static_cast<int>(static_cast<uint32_t>(packed) & 0xFFFFu);
-        const int row = packed >> 16;
+        const game::map::MapPosition packedAt(packed);
+        const int col = packedAt.X();
+        const int row = packedAt.Y();
         const uint32_t nibble = static_cast<uint32_t>(t[0x20]) >> 4;
         chosen = reinterpret_cast<CCart *>(FindNearestObject(4, 5, nibble, col, row));
     } else {
