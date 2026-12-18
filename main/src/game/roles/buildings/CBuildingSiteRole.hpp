@@ -115,6 +115,16 @@ public:
     int32_t   field184;        /* +0x184: zeroed by the default constructor; read by the stream constructor; printed by the dump */
     int32_t   field188;        /* +0x188: zeroed by the default constructor; read by the stream constructor; printed by the dump */
     uint8_t   mode18C;         /* +0x18C: the site's mode (slot 11 tests 2, slot 7 tests 5); read by the stream constructor */
+    /* 0x42C3B0 (thiscall, one argument: the object id; ret 4; not virtual): a helper of the site's slots. The object with
+       word0C 2 decrements counter18D; word0C 3 decrements counter191 when it is not zero. */
+    void DecrementCountersOf(uint32_t id);
+
+    /* 0x42AC60 (thiscall, no arguments; ret 0; not virtual): a helper of the site's slots. When the owner's object (ownerId)
+       has the kind byte 8, the record word of the owner's cell: the cell index is y * the map width + x of the object's dword
+       at +0x4C (unnamed), its id comes from table A (0x9A4124), and the record at 0x9040FC + 20 * id gives its high word;
+       0 otherwise. The meaning of the +0x4C dword and of the record is not known. */
+    uint32_t OwnerCellRecordWord();
+
     uint8_t   counter18D;      /* +0x18D: a counter that the helper 0x42C3B0 decrements; read by the stream constructor */
     uint8_t   byte18E;         /* +0x18E: read by the stream constructor; NOT written by the default constructor (as the original) */
     uint8_t   byte18F;         /* +0x18F: read by the stream constructor; zeroed by the default constructor */
@@ -202,5 +212,7 @@ uint8_t CC_THISCALL S4R_CBuildingSiteRole_ReturnTrueSlot19(game::roles::building
 uint16_t CC_THISCALL S4R_CBuildingSiteRole_PileIdOf(game::roles::buildings::CBuildingSiteRole *self, int kind);
 int CC_THISCALL S4R_CBuildingSiteRole_Stock(game::roles::buildings::CBuildingSiteRole *self, int kind);
 void CC_THISCALL S4R_CBuildingSiteRole_SetSiteSlotAndSize(game::roles::buildings::CBuildingSiteRole *self, int slot, int size);
+void CC_THISCALL S4R_CBuildingSiteRole_DecrementCountersOf(game::roles::buildings::CBuildingSiteRole *self, uint32_t id); /* 0x42C3B0 */
+uint32_t CC_THISCALL S4R_CBuildingSiteRole_OwnerCellRecordWord(game::roles::buildings::CBuildingSiteRole *self); /* 0x42AC60 */
 
 #endif

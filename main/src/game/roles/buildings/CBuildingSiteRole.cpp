@@ -563,3 +563,40 @@ CC_THISCALL void S4R_CBuildingSiteRole_SetSiteSlotAndSize(game::roles::buildings
     self->SetSiteSlotAndSize(slot, size);
     S4R_NO_TAIL_JUMP();
 }
+
+/* 0x42C3B0 (thiscall, one argument: the object id; ret 4; not virtual): a helper of the site's slots (see the header) */
+void game::roles::buildings::CBuildingSiteRole::DecrementCountersOf(uint32_t id)
+{
+    game::simulation::ObjectBase *object = reinterpret_cast<game::simulation::ObjectBase *const *>(0x00738A4C)[id];
+    if (object->word0C == 2)
+        --counter18D;
+    else if (object->word0C == 3 && counter191 != 0)
+        --counter191;
+}
+
+CC_THISCALL void S4R_CBuildingSiteRole_DecrementCountersOf(game::roles::buildings::CBuildingSiteRole *self, uint32_t id)
+{
+    self->DecrementCountersOf(id);
+    S4R_NO_TAIL_JUMP();
+}
+
+/* 0x42AC60 (thiscall, no arguments; ret 0; not virtual): a helper of the site's slots (see the header) */
+uint32_t game::roles::buildings::CBuildingSiteRole::OwnerCellRecordWord()
+{
+    game::simulation::ObjectBase *owner = reinterpret_cast<game::simulation::ObjectBase *const *>(0x00738A4C)[ownerId];
+    if (owner == nullptr || reinterpret_cast<uint8_t *>(owner)[0x0A] != 8)
+        return 0;
+    const int32_t pos = *reinterpret_cast<const int32_t *>(reinterpret_cast<uint8_t *>(owner) + 0x4C);
+    const int32_t x = pos & 0xFFFF;
+    const int32_t y = pos >> 16;
+    const int32_t cell = y * GAME_VAR(int32_t, 0x006829A8) + x;
+    const uint16_t id = (*reinterpret_cast<const uint16_t *const *>(0x009A4124))[cell];
+    return *reinterpret_cast<const uint32_t *>(0x009040FC + 20u * id) >> 16;
+}
+
+CC_THISCALL uint32_t S4R_CBuildingSiteRole_OwnerCellRecordWord(game::roles::buildings::CBuildingSiteRole *self)
+{
+    auto result = self->OwnerCellRecordWord();
+    S4R_NO_TAIL_JUMP();
+    return result;
+}
