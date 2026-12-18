@@ -99,6 +99,7 @@ public:
     int         CountHumans() const;
     msvc6::MsvcString *GetMapTitle(msvc6::MsvcString *out) const;
     void        SetPlayerName2(int player, const msvc6::MsvcWString &name);
+    uint8_t     Get4A7() const;         /* 0x578CF0: m_4a7 */
 };
 }
 static_assert(sizeof(game::CGameSettings) == 0x4C4, "game::CGameSettings");
@@ -106,6 +107,7 @@ static_assert(__builtin_offsetof(game::CGameSettings, m_playerCount) == 0x300, "
 static_assert(__builtin_offsetof(game::CGameSettings, m_briefingText) == 0x320, "game::CGameSettings");
 static_assert(__builtin_offsetof(game::CGameSettings, m_playerName) == 0x380, "game::CGameSettings");
 static_assert(__builtin_offsetof(game::CGameSettings, m_4a0) == 0x4A0, "game::CGameSettings");
+static_assert(__builtin_offsetof(game::CGameSettings, m_4a7) == 0x4A7, "game::CGameSettings");
 
 /* hook targets */
 extern "C" {
@@ -118,6 +120,7 @@ bool        CC_THISCALL S4R_CGameSettings_LoadMap(game::CGameSettings *self, msv
 int         CC_THISCALL S4R_CGameSettings_CountHumans(game::CGameSettings *self);
 msvc6::MsvcString *CC_THISCALL S4R_CGameSettings_GetMapTitle(game::CGameSettings *self, msvc6::MsvcString *out);
 void        CC_THISCALL S4R_CGameSettings_SetPlayerName2(game::CGameSettings *self, int player, const msvc6::MsvcWString *name);
+uint8_t     CC_THISCALL S4R_CGameSettings_Get4A7(game::CGameSettings *self);
 }
 
 #endif

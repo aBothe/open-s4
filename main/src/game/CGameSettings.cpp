@@ -237,6 +237,12 @@ void CGameSettings::SetPlayerName2(int player, const msvc6::MsvcWString &name)
         m_playerName2[player].Assign(name);
 }
 
+/* 0x578CF0: the byte at +0x4a7 (m_4a7); the caller at 0x578A30 reads it from g_gameSettings */
+uint8_t CGameSettings::Get4A7() const
+{
+    return m_4a7;
+}
+
 /* ------------------------------------------------------------------------ */
 /* maps                                                                     */
 /* ------------------------------------------------------------------------ */
@@ -711,6 +717,14 @@ msvc6::MsvcString *CC_THISCALL S4R_CGameSettings_GetMapTitle(CGameSettings *self
 void CC_THISCALL S4R_CGameSettings_SetPlayerName2(CGameSettings *self, int player, const msvc6::MsvcWString *name)
 {
     self->SetPlayerName2(player, *name);
+}
+/* 0x578CF0: thunk to CGameSettings::Get4A7 */
+uint8_t CC_THISCALL S4R_CGameSettings_Get4A7(CGameSettings *self)
+{
+    uint8_t r = self->Get4A7();
+    /* not a tail call: a jump at the end would hide this slot's ret from tools/checkrets.py */
+    S4R_NO_TAIL_JUMP();
+    return r;
 }
 }
 
