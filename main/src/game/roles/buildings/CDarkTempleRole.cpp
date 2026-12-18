@@ -2,18 +2,22 @@
    0x42E960 (Destruct, the body of the scalar deleting destructor), 0x42EC30 (SetTypeEntry, slot 7), 0x42E910 and 0x42E920
    (slots 10 and 11), 0x42E8B0 and 0x42E8C0 (slots 13 and 14), 0x42E8D0 (slot 17), 0x42E8E0 and 0x42E930 (slots 22 and 23).
    0x42EAF0 (Dump, slot 1).
-   Not rebuilt (original code): 0x42ED30 (slot 3), 0x42F540 (slot 5), 0x42EC90 (slot 6), 0x42F440
+   Also rebuilt: slot 5 (0x42F540, the base step and the building image; see Slot5).
+   Not rebuilt (original code): 0x42ED30 (slot 3), 0x42EC90 (slot 6), 0x42F440
    (slot 19), the constructor 0x42E7F0 and the stream constructor 0x42E9A0 (the istream reads). */
 #include "s4.h"
 #include "msvc6.h"
 #include "game/EntityConstants.hpp"
 #include "game/roles/buildings/CDarkTempleRole.hpp"
 #include "game/roles/buildings/BuildingTypeTable.hpp"
+#include "game/roles/buildings/BuildingConstants.hpp"
+#include "game/objects/ObjectBase.hpp"
 #include "game/objects/CBuilding.hpp"
 
 /* game globals and original functions */
 #define DARK_TYPE_ID        GAME_VAR(int, 0x00628AA4)   /* the role's type id (slot 0) */
 #define DARK_KIND           0x12                        /* the kind number (slot 28), a guess */
+#define DARK_GFX()          static_cast<::resources::CGfxManager *>(GAME_VAR(void *, 0x00A32A1C))  /* the graphics manager */
 
 namespace game {
 namespace roles {
@@ -68,6 +72,16 @@ void CDarkTempleRole::Dump(msvc6::OStream &stream)
     s << (char)(' ') << count << (char)(' ');
     for (unsigned i = 0; i < count; i++)
         s << (char)(' ') << (int)itemsBegin[i] << (char)(' ');
+}
+
+/* 0x42F540 (thiscall, two arguments: the object and the out block; ret 8): virtual slot 5. The base step (slot 4) on the
+   object, then the building image (0x586370, the job counters at +0x4C) with the object's tribe nibble (byte +0x20 & 0xF),
+   its word +0x0C and the value 1. The out block's layout is not named yet. */
+void CDarkTempleRole::Slot5(game::simulation::ObjectBase *obj, uintptr_t *out)
+{
+    void **vt = *reinterpret_cast<void ***>(this);
+    ((void (CC_THISCALL *)(void *, void *))vt[4])(this, obj);
+    GetBuildingImage(DARK_GFX(), out, obj->byte20 & 0xF, obj->word0C, 1, &jobs[0]);
 }
 
 /* 0x42EC30 (thiscall, one argument: the building; ret 4): virtual slot 7. The index t = 83 * (byte20 & 0xF) + word0C; the entry is
@@ -217,5 +231,11 @@ CC_THISCALL void S4R_CDarkTempleRole_NoOpSlot22(game::roles::buildings::CDarkTem
 CC_THISCALL void S4R_CDarkTempleRole_NoOpSlot23(game::roles::buildings::CDarkTempleRole *self, int a, int b)
 {
     self->NoOpSlot23(a, b);
+    S4R_NO_TAIL_JUMP();
+}
+
+CC_THISCALL void S4R_CDarkTempleRole_Slot5(game::roles::buildings::CDarkTempleRole *self, game::simulation::ObjectBase *obj, uintptr_t *out)
+{
+    self->Slot5(obj, out);
     S4R_NO_TAIL_JUMP();
 }

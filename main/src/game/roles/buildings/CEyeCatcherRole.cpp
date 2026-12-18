@@ -76,7 +76,7 @@ void CEyeCatcherRole::Slot5(game::simulation::ObjectBase *object, uintptr_t *out
 {
     void **vt = *reinterpret_cast<void ***>(this);
     ((void (CC_THISCALL *)(void *, void *))vt[4])(this, object);
-    ORIG_GFX_JOBS(EYE_GFX(), out, object->byte20 & 0xF, object->word0C, 1, &jobs[0]);
+    GetBuildingImage(EYE_GFX(), out, object->byte20 & 0xF, object->word0C, 1, &jobs[0]);
     StoreLevelImage(EYE_GFX(), *this, out);
 }
 

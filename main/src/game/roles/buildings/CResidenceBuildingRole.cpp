@@ -169,7 +169,7 @@ void CResidenceBuildingRole::BaseStepThrough(game::simulation::CBuilding *buildi
     uint16_t word = *reinterpret_cast<uint16_t *>(raw + 0x0C);
     void    *gfx = GAME_VAR(void *, 0x00A32A1C);
     void    *sub = reinterpret_cast<uint8_t *>(this) + 0x4C;
-    ORIG_GFX_JOBS(gfx, arg2, kind, (int)word, 1, sub);
+    GetBuildingImage(gfx, reinterpret_cast<void *>(static_cast<uintptr_t>(arg2)), kind, (int)word, 1, sub);
 }
 
 /* 0x4374E0 (thiscall, one argument: the stream; ret 4): virtual slot 1, the dump. The base dump is IBuildingRole::Dump (0x429070);

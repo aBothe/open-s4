@@ -34,7 +34,7 @@ void CGatherBuildingRole::Slot5(game::simulation::ObjectBase *obj, uintptr_t *ou
 {
     void **vt = *reinterpret_cast<void ***>(this);
     ((void (CC_THISCALL *)(void *, void *))vt[4])(this, obj);
-    ORIG_GFX_JOBS(GATHER_GFX(), out, obj->byte20 & 0xF, obj->word0C, 1, &jobs[0]);
+    GetBuildingImage(GATHER_GFX(), out, obj->byte20 & 0xF, obj->word0C, 1, &jobs[0]);
     ((void (CC_THISCALL *)(void *, void *, uint32_t))0x00429930)(this, out, obj->byte20 >> 4);
     game::simulation::ObjectBase *found = reinterpret_cast<game::simulation::ObjectBase **>(0x00738A4C)[foundId];
     if (reinterpret_cast<const uint8_t *>(found)[0x49] == 1)

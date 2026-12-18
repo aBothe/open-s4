@@ -9,10 +9,14 @@
 #include "game/roles/IBuildingRole.hpp"
 #include "game/objects/ObjectBase.hpp"
 
-/* 0x586370 (thiscall, the graphics manager, the value, the job, the kind, a flag and the job counters; ret 0x14): the job
-   counters of a building's graphics */
-#define ORIG_GFX_JOBS(gfx, value, kind, word, one, jobs) \
-    S4R_GfxGetBuildingImage(reinterpret_cast<resources::CGfxManager *>(gfx), reinterpret_cast<uintptr_t *>(value), static_cast<int>(kind), static_cast<unsigned>(word), static_cast<unsigned>(one), reinterpret_cast<unsigned *>(jobs))
+/* the building image of an object (the rebuilt S4R_GfxGetBuildingImage, 0x586370): the image goes to out (flags 1 the
+   building, 2 its construction), and the job counters (ten {job, frame} pairs of the .dil level) to jobs. The roles pass the
+   object's tribe nibble as the kind and its word +0x0C as the job. */
+inline void GetBuildingImage(void *gfx, void *out, uint32_t kind, uint32_t job, uint32_t flags, void *jobs)
+{
+    S4R_GfxGetBuildingImage(reinterpret_cast<resources::CGfxManager *>(gfx), reinterpret_cast<uintptr_t *>(out),
+                            static_cast<int>(kind), job, flags, reinterpret_cast<unsigned *>(jobs));
+}
 
 /* the level image (0x586770) of a role whose level (byte +0x164) is set: the image goes to the out block at +0x68 and +0x6C,
    the words at +0x168 and +0x16A (sign-extended) to +0x70 and +0x74. The out block's layout is not named yet. */

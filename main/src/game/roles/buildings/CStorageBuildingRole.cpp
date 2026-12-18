@@ -133,7 +133,7 @@ void CStorageBuildingRole::Slot5(game::simulation::ObjectBase *obj, uintptr_t *o
 {
     void **vt = *reinterpret_cast<void ***>(this);
     ((void (CC_THISCALL *)(void *, void *))vt[4])(this, obj);
-    ORIG_GFX_JOBS(STORAGE_GFX(), out, obj->byte20 & 0xF, obj->word0C, 1, &jobs[0]);
+    GetBuildingImage(STORAGE_GFX(), out, obj->byte20 & 0xF, obj->word0C, 1, &jobs[0]);
     uint8_t *record = reinterpret_cast<uint8_t *>(out) + STORAGE_RECORDS;
     AddListedRecords(ids, idsEnd, record);
 }

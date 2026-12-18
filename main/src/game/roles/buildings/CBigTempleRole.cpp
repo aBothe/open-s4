@@ -122,7 +122,7 @@ void CBigTempleRole::Animate(game::simulation::ObjectBase *obj, int value)
     ((void (CC_THISCALL *)(void *, void *))VFUNC(this, 4))(this, obj);     /* the base step of the object (slot 4) */
     unsigned kind = obj->byte20 & 0xF;
     unsigned word = obj->word0C;
-    ORIG_GFX_JOBS(BIGTEMPLE_GFX(), value, kind, word, 1, &jobs[0]);     /* 0x586370: the job counters */
+    GetBuildingImage(BIGTEMPLE_GFX(), reinterpret_cast<void *>(static_cast<uintptr_t>(value)), kind, word, 1, &jobs[0]);     /* 0x586370: the job counters */
 }
 
 /* 0x41E870 (thiscall, one argument: the object; ret 4): virtual slot 6 */

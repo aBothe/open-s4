@@ -30,7 +30,7 @@ void CSimpleBuildingRole::Slot5(game::simulation::ObjectBase *obj, uintptr_t *ou
     uint8_t *block = reinterpret_cast<uint8_t *>(out);
     void **vt = *reinterpret_cast<void ***>(this);
     ((void (CC_THISCALL *)(void *, void *))vt[4])(this, obj);
-    ORIG_GFX_JOBS(SIMPLE_GFX(), out, obj->byte20 & 0xF, obj->word0C, 1, &jobs[0]);
+    GetBuildingImage(SIMPLE_GFX(), out, obj->byte20 & 0xF, obj->word0C, 1, &jobs[0]);
     const uint32_t group = obj->byte20 >> 4;
     block[0x2CB] = static_cast<uint8_t>(*reinterpret_cast<const uint32_t *>(0x007D19C4u + group * 48u));
     ((void (CC_THISCALL *)(void *, void *, uint32_t))0x00429930)(this, out, group);

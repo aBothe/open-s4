@@ -34,7 +34,7 @@ void CFarmBuildingRole::Slot5(game::simulation::ObjectBase *obj, uintptr_t *out)
 {
     void **vt = *reinterpret_cast<void ***>(this);
     ((void (CC_THISCALL *)(void *, void *))vt[4])(this, obj);
-    ORIG_GFX_JOBS(FARM_GFX(), out, obj->byte20 & 0xF, obj->word0C, 1, &jobs[0]);
+    GetBuildingImage(FARM_GFX(), out, obj->byte20 & 0xF, obj->word0C, 1, &jobs[0]);
     ((void (CC_THISCALL *)(void *, void *, uint32_t))0x00429930)(this, out, obj->byte20 >> 4);
     game::simulation::ObjectBase *listed = reinterpret_cast<game::simulation::ObjectBase **>(0x00738A4C)[objectId];
     if (reinterpret_cast<const uint8_t *>(listed)[0x49] == 1)
