@@ -1,6 +1,6 @@
 /* game/roles/buildings/CBuildingSiteRole.cpp - the building role of a construction site (CBuildingSiteRole.hpp).
    Rebuilt: the default constructor 0x42A800, the stream constructor 0x42A960, the destructor body 0x42A950, the scalar deleting
-   destructor 0x42A930 (slot 2), and the slots 0, 10, 13, 14, 17, 19, 20, 23, 28 (see the header). The base constructors
+   destructor 0x42A930 (slot 2), and the slots 0, 5, 10, 13, 14, 17, 19, 20, 23, 28 (see the header). The base constructors
    0x428D10 (default) and 0x428D70 (stream) are IBuildingRole's and are called by their original addresses. */
 #include "s4.h"
 #include "msvc6.h"
@@ -9,10 +9,12 @@
 #include "game/roles/buildings/CBuildingSiteRole.hpp"
 #include "game/CObjectList.hpp"
 #include "game/roles/RoleConstants.hpp"
+#include "game/roles/buildings/BuildingConstants.hpp"
 
 using game::simulation::CObjectList;
 
 /* game globals and originals */
+#define SITE_GFX()             static_cast<::resources::CGfxManager *>(GAME_VAR(void *, 0x00A32A1C))  /* the graphics manager */
 #define SITE_VTABLE            ((void *)0x005C50E0)            /* the vptr of CBuildingSiteRole */
 #define SITE_TYPE_ID           GAME_VAR(int, 0x00628974)       /* the role type id returned by slot 0 */
 #define ORIG_BASE_DEFAULT_CTOR ((void (CC_THISCALL *)(void *))0x00428D10)        /* IBuildingRole default ctor, no arguments */
@@ -213,6 +215,39 @@ void CBuildingSiteRole::Init(int unused)
 }
 
 /* 0x42A920 (thiscall, two arguments; ret 8): virtual slot 23, empty */
+/* 0x42B2F0 (thiscall, two arguments: the object and the out block; ret 8): virtual slot 5. No base step. The progress
+   (field1AC) is kept in the window [field19C - counter191, field19C]: below field19C - counter191 it moves up by counter191,
+   or to field19C when it is below field19C - 2 * counter191. The mid point (field1A0 - progress) / 2 selects the flags: below
+   it, flags 2 and the step field1A4 * progress; else flags 3 and the step field1A4 * (progress - mid + 1). The value
+   0xFFFF - step goes to out+0x5C (zero when it is above 0xFFFF). Then the building image (0x586370) with the object's byte
+   +0x44 as the job and no job table. */
+void CBuildingSiteRole::Slot5(game::simulation::ObjectBase *obj, uintptr_t *out)
+{
+    int32_t progress = field1AC;
+    const int32_t window = counter191;
+    if (progress < field19C - window) {
+        if (progress < field19C - 2 * window)
+            progress = field19C;
+        else
+            progress += window;
+    }
+    field1AC = progress;
+
+    const int32_t mid = (field1A0 - progress) >> 1;
+    uint32_t step;
+    uint32_t flags;
+    if (progress < mid) {
+        step = static_cast<uint32_t>(field1A4) * static_cast<uint32_t>(progress);
+        flags = 2;
+    } else {
+        step = static_cast<uint32_t>(field1A4) * static_cast<uint32_t>(progress - mid + 1);
+        flags = 3;
+    }
+    const uint32_t value = 0xFFFFu - step;
+    *reinterpret_cast<uint32_t *>(reinterpret_cast<uint8_t *>(out) + 0x5C) = value <= 0xFFFFu ? value : 0u;
+    GetBuildingImage(SITE_GFX(), out, obj->byte20 & 0xF, reinterpret_cast<const uint8_t *>(obj)[0x44], flags, nullptr);
+}
+
 void CBuildingSiteRole::NoOpSlot23(int a, int b)
 {
     (void)a;
@@ -340,6 +375,12 @@ CC_THISCALL uint8_t S4R_CBuildingSiteRole_ReturnTrue(game::roles::buildings::CBu
 CC_THISCALL void S4R_CBuildingSiteRole_Init(game::roles::buildings::CBuildingSiteRole *self, int unused)
 {
     self->Init(unused);
+    S4R_NO_TAIL_JUMP();
+}
+
+CC_THISCALL void S4R_CBuildingSiteRole_Slot5(game::roles::buildings::CBuildingSiteRole *self, game::simulation::ObjectBase *obj, uintptr_t *out)
+{
+    self->Slot5(obj, out);
     S4R_NO_TAIL_JUMP();
 }
 

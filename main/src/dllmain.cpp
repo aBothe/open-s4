@@ -3184,6 +3184,7 @@ static const hooks::Hook kHooks[] = {
     {0x00425A10, {0x56, 0x8B, 0xF1, 0xE8, 0x18}, (void *)S4R_CDarkMushroomFarmRole_ScalarDeleting, "CDarkMushroomFarmRole::ScalarDeleting"},
     {0x00425A30, {0xC7, 0x01, 0x44, 0x42, 0x5C}, (void *)S4R_CDarkMushroomFarmRole_DestructorBody, "CDarkMushroomFarmRole::DestructorBody", true},
     {0x0042A800, {0x56, 0x8B, 0xF1, 0xE8, 0x08}, (void *)S4R_CBuildingSiteRole_Construct, "CBuildingSiteRole::Construct"},
+    {0x0042B2F0, {0x8B, 0x91, 0xAC, 0x01, 0x00}, (void *)S4R_CBuildingSiteRole_Slot5, "CBuildingSiteRole::Slot5 (virtual slot 5; 0x42B2F0)"},
     {0x0042A8E0, {0xC2, 0x04, 0x00, 0x90, 0x90}, (void *)S4R_CBuildingSiteRole_Init, "CBuildingSiteRole::Init"},
     {0x0042A8F0, {0x33, 0xC0, 0xC3, 0x90, 0x90}, (void *)S4R_CBuildingSiteRole_ReturnZero, "CBuildingSiteRole::ReturnZero"},
     {0x0042A900, {0xA1, 0x74, 0x89, 0x62, 0x00}, (void *)S4R_CBuildingSiteRole_TypeId, "CBuildingSiteRole::TypeId"},
