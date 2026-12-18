@@ -348,6 +348,12 @@ void CWalking::SetNextPos(game::map::MapPosition value)
     nextPos = value;
 }
 
+/* 0x414310 (thiscall, one argument: the flags; ret 4): stateFlags (+0x30) becomes the argument */
+void CWalking::SetStateFlags(int value)
+{
+    stateFlags = value;
+}
+
 /* 0x523AA0 (thiscall, two arguments: target, flags): the goal becomes none through the virtual slot 2 (the same
    function in all five tables; it is rebuilt in the next step), then the walker joins target's job list */
 void CWalking::SetFlagsAndAttach(CWalking *target, int flags)
@@ -626,6 +632,7 @@ void CC_THISCALL S4R_CWalking_SetVtableOnly(game::movement::CWalking *self) { se
 void CC_THISCALL S4R_CWalking_SetPos(game::movement::CWalking *self, int value) { self->SetPos(game::map::MapPosition(value)); S4R_NO_TAIL_JUMP(); }
 void CC_THISCALL S4R_CWalking_SetStepCount(game::movement::CWalking *self, int value) { self->SetStepCount(value); S4R_NO_TAIL_JUMP(); }
 void CC_THISCALL S4R_CWalking_SetNextPos(game::movement::CWalking *self, int value) { self->SetNextPos(game::map::MapPosition(value)); S4R_NO_TAIL_JUMP(); }
+void CC_THISCALL S4R_CWalking_SetStateFlags(game::movement::CWalking *self, int value) { self->SetStateFlags(value); S4R_NO_TAIL_JUMP(); }
 void CC_THISCALL S4R_CWalkingBase_SetPosition(game::movement::CWalking *self, int pos, int flags) { self->SetPosition(game::map::MapPosition(pos), flags); }
 void CC_THISCALL S4R_CWalkingBase_SpreadJob(game::movement::CWalking *self, int center, int flags) { self->SpreadJob(center, flags); }
 void CC_THISCALL S4R_CWalkingBase_GoalCheck(game::movement::CWalking *self, int pos) { self->GoalCheck(game::map::MapPosition(pos)); }

@@ -92,11 +92,14 @@ public:
     /* 0x41CB70 (thiscall, one argument: the value; ret 4): sets the counter */
     void SetCounter(uint32_t value);
 
+    /* 0x41CDA0 (thiscall, no arguments; ret 0): the field at +0x10 (field10, cleared by the constructor) */
+    uint32_t Field10();
+
     /* the bytes after the IPileRole part (its 6 bytes) */
     char     pad6[2];
     uint32_t state;      /* +0x08: the trade state (State); 0 after the constructor and the attach, 1 to 4 in use */
     uint32_t counter;    /* +0x0C: the counter (Counter, SetCounter, slots 7 and 8, slot 4 requires 0) */
-    uint32_t field10;    /* +0x10: cleared by the constructor; no read in the rebuilt functions */
+    uint32_t field10;    /* +0x10: cleared by the constructor; read by Field10 (0x41CDA0) */
 };
 
 /* the class adds fields to IPileRole (which has fields), so it is not standard layout; the offsets are the original's */
@@ -130,5 +133,6 @@ game::roles::piles::CTradePileRole *CC_THISCALL S4R_CTradePileRole_ScalarDeletin
 uint32_t CC_THISCALL S4R_CTradePileRole_State(game::roles::piles::CTradePileRole *self);
 uint32_t CC_THISCALL S4R_CTradePileRole_Counter(game::roles::piles::CTradePileRole *self);
 void CC_THISCALL S4R_CTradePileRole_SetCounter(game::roles::piles::CTradePileRole *self, uint32_t value);
+uint32_t CC_THISCALL S4R_CTradePileRole_Field10(game::roles::piles::CTradePileRole *self); /* 0x41CDA0 */
 
 #endif

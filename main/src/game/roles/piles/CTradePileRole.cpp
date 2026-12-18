@@ -219,6 +219,12 @@ void CTradePileRole::SetCounter(uint32_t value)
     counter = value;
 }
 
+/* 0x41CDA0 (thiscall, no arguments; ret 0): the field at +0x10 (field10) */
+uint32_t CTradePileRole::Field10()
+{
+    return field10;
+}
+
 }
 }
 }
@@ -322,4 +328,11 @@ CC_THISCALL void S4R_CTradePileRole_SetCounter(game::roles::piles::CTradePileRol
 {
     self->SetCounter(value);
     S4R_NO_TAIL_JUMP();
+}
+
+CC_THISCALL uint32_t S4R_CTradePileRole_Field10(game::roles::piles::CTradePileRole *self)
+{
+    auto result = self->Field10();
+    S4R_NO_TAIL_JUMP();
+    return result;
 }
