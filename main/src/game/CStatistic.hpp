@@ -90,6 +90,14 @@ struct CStatistic {
     /* 0x4B9B00 (thiscall, one stack argument: the player; ret 4): the dword at +0xBA0 of the player's block
        (stride 0x1128). The name is a guess: the field's meaning is not known. */
     uint32_t    PlayerWordBA0(uint32_t player);
+
+    /* 0x4B9B20 (thiscall, one stack argument: the player; ret 4): the dword at +0x1070 of the player's block
+       (stride 0x1128). The name is a guess: the field's meaning is not known. */
+    uint32_t    PlayerWord1070(uint32_t player);
+
+    /* 0x4B9B90 (thiscall, one stack argument: the player; ret 4): the dword at +0x1068 of the player's block
+       (stride 0x1128). The name is a guess: the field's meaning is not known. */
+    uint32_t    PlayerWord1068(uint32_t player);
 };
 }
 
@@ -145,5 +153,9 @@ uint32_t CC_THISCALL S4R_CStatistic_PlayerWordF50(game::simulation::CStatistic *
 uint32_t CC_THISCALL S4R_CStatistic_PlayerWord1060(game::simulation::CStatistic *self, uint32_t player);
 /* 0x4B9B00 (thiscall, one stack argument; ret 4): thunk to CStatistic::PlayerWordBA0 */
 uint32_t CC_THISCALL S4R_CStatistic_PlayerWordBA0(game::simulation::CStatistic *self, uint32_t player);
+/* 0x4B9B20 (thiscall, one stack argument; ret 4): thunk to CStatistic::PlayerWord1070 */
+uint32_t CC_THISCALL S4R_CStatistic_PlayerWord1070(game::simulation::CStatistic *self, uint32_t player);
+/* 0x4B9B90 (thiscall, one stack argument; ret 4): thunk to CStatistic::PlayerWord1068 */
+uint32_t CC_THISCALL S4R_CStatistic_PlayerWord1068(game::simulation::CStatistic *self, uint32_t player);
 
 #endif

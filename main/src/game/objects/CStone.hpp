@@ -4,7 +4,8 @@
    helper 0x4127E0 (Destruct: the vtable store; when buildOver is TooBig, the terrain byte of the object's cell (the table
    at 0x681E0C) is cleared; then the decorative interface's destructor 0x40D800).
    The original helper has an EH frame (handler 0x5B1BB8); nothing in its body throws, so the rebuild does not reproduce it.
-   Not rebuilt (still original): the save of slot 1 (0x4128C0) and the other slots (0x4129A0, 0x412A10, 0x412AB0, ...). */
+   Rebuilt, not hooked yet: the image update of slot 5 (0x4129A0, RefreshImage).
+   Not rebuilt (still original): the save of slot 1 (0x4128C0) and the other slots (0x412A10, 0x412AB0, ...). */
 #ifndef S4R_CSTONE_HPP
 #define S4R_CSTONE_HPP
 
@@ -20,6 +21,12 @@ public:
     /* 0x412740 (thiscall, one argument: the flags; ret 4): virtual slot 2, the scalar deleting destructor. Destruct; with bit 0
        of the flags the object goes back to the deco pool. Returns the object. */
     CStone *ScalarDeleting(unsigned flags);
+
+    /* 0x4129A0 (thiscall, no arguments; ret 0; virtual slot 5): the image update. When the byte at +0x21 (the health byte, the
+       stone's count) is zero it returns 0; else it calls GfxGetObjectImage on the manager 0xA32A1C (image 0x732C98, job = the word
+       at +0x26, frame 0, dir = the byte), sets 0x732F60 to 0x10, 0x732CAE to 0 and 0x732F62 to 1 when (field14 & 0x80100) == 0x100,
+       else 0, and returns 0x732C98. The name is a guess. */
+    uint32_t RefreshImage();
 
     /* 0x412AB0 (thiscall, no arguments; ret 0; virtual slot 15): returns the constant 32 */
     int32_t ReturnThirtyTwo();
@@ -51,5 +58,6 @@ void CC_THISCALL S4R_CStone_Destruct(game::simulation::CStone *self);
 void CC_THISCALL S4R_CStone_LogicUpdate(game::simulation::CStone *self); /* 0x412A00 */
 void CC_THISCALL S4R_CStone_NoOpSlot8(game::simulation::CStone *self, int32_t unused); /* 0x412720 */
 void CC_THISCALL S4R_CStone_NoOpSlot29(game::simulation::CStone *self); /* 0x412710 */
+uint32_t CC_THISCALL S4R_CStone_RefreshImage(game::simulation::CStone *self); /* 0x4129A0 */
 
 #endif

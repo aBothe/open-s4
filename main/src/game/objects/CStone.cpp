@@ -7,6 +7,7 @@
 #include "game/CDecoObjects.hpp"
 #include "game/objects/CDecoObject.hpp"
 #include "game/objects/BuildOverRule.hpp"
+#include "resources/CGfxManager.hpp"
 
 namespace game::simulation {
 
@@ -99,6 +100,31 @@ void CC_THISCALL S4R_CStone_NoOpSlot8(game::simulation::CStone *self, int32_t un
 
 void game::simulation::CStone::NoOpSlot29()
 {
+}
+
+/* 0x4129A0 (thiscall, no arguments; ret 0; virtual slot 5): the health byte (+0x21) zero returns 0. Otherwise GfxGetObjectImage on
+   the manager at 0xA32A1C with the image 0x732C98, job = the word at +0x26, frame 0 and dir = the byte; then 0x732F60 = 0x10,
+   0x732CAE = 0, 0x732F62 = 1 when (field14 & 0x80100) == 0x100 (else 0), and the result is 0x732C98. The name is a guess. */
+uint32_t game::simulation::CStone::RefreshImage()
+{
+    const uint8_t byte21 = health;
+    if (byte21 == 0)
+        return 0;
+    CDecoObject *deco = reinterpret_cast<CDecoObject *>(this);
+    resources::CGfxManager *manager = static_cast<resources::CGfxManager *>(GAME_VAR(void *, 0x00A32A1C));
+    S4R_GfxGetObjectImage(manager, reinterpret_cast<resources::GfxImage *>(uintptr_t(0x00732C98)), deco->word26, 0, byte21);
+    GAME_VAR(uint8_t, 0x00732F60) = 0x10;
+    const int flags = field14 & 0x80100;
+    GAME_VAR(uint8_t, 0x00732CAE) = 0;
+    GAME_VAR(uint8_t, 0x00732F62) = (flags == 0x100) ? 1 : 0;
+    return 0x00732C98u;
+}
+
+uint32_t CC_THISCALL S4R_CStone_RefreshImage(game::simulation::CStone *self)
+{
+    const uint32_t result = self->RefreshImage();
+    S4R_NO_TAIL_JUMP();
+    return result;
 }
 
 void CC_THISCALL S4R_CStone_NoOpSlot29(game::simulation::CStone *self)
