@@ -256,34 +256,32 @@ uint32_t CC_THISCALL S4R_CStatistic_PlayerWord220(game::simulation::CStatistic *
     return result;
 }
 
-/* 0x4B9240 (thiscall on the statistics object, one stack argument: the player; ret 4): the dword at +0x224 of the player's
-   block, the blocks have a stride of 0x1128 (the player index is not checked, as the original). The name is a guess:
-   the field's meaning is not known. */
-uint32_t game::simulation::CStatistic::PlayerWord224(uint32_t player)
+/* 0x4B9240 (thiscall, one stack argument: the player; ret 4): the dword at +0x224 of the player's block
+   (stride 0x1128). CountEvent (0x4B9020) adds one here for a settler event of kind class 0 (the total is +0x110). */
+uint32_t game::simulation::CStatistic::PlayerSettlerEventsClass0(uint32_t player)
 {
     return *reinterpret_cast<const uint32_t *>(reinterpret_cast<const uint8_t *>(this) + player * 0x1128u + 0x224u);
 }
 
-/* 0x4B9240: thunk to CStatistic::PlayerWord224 (thiscall, ret 4) */
-uint32_t CC_THISCALL S4R_CStatistic_PlayerWord224(game::simulation::CStatistic *self, uint32_t player)
+/* 0x4B9240: thunk to CStatistic::PlayerSettlerEventsClass0 (thiscall, ret 4) */
+uint32_t CC_THISCALL S4R_CStatistic_SettlerEventsClass0(game::simulation::CStatistic *self, uint32_t player)
 {
-    const uint32_t result = self->PlayerWord224(player);
+    const uint32_t result = self->PlayerSettlerEventsClass0(player);
     S4R_NO_TAIL_JUMP();
     return result;
 }
 
-/* 0x4B92A0 (thiscall on the statistics object, one stack argument: the player; ret 4): the dword at +0x228 of the player's
-   block, the blocks have a stride of 0x1128 (the player index is not checked, as the original). The name is a guess:
-   the field's meaning is not known. */
-uint32_t game::simulation::CStatistic::PlayerWord228(uint32_t player)
+/* 0x4B92A0 (thiscall, one stack argument: the player; ret 4): the dword at +0x228 of the player's block
+   (stride 0x1128). CountEvent adds one here for a settler event of the other kind classes; the classes 1, 6, 7 and 14 count only the total. */
+uint32_t game::simulation::CStatistic::PlayerSettlerEventsOther(uint32_t player)
 {
     return *reinterpret_cast<const uint32_t *>(reinterpret_cast<const uint8_t *>(this) + player * 0x1128u + 0x228u);
 }
 
-/* 0x4B92A0: thunk to CStatistic::PlayerWord228 (thiscall, ret 4) */
-uint32_t CC_THISCALL S4R_CStatistic_PlayerWord228(game::simulation::CStatistic *self, uint32_t player)
+/* 0x4B92A0: thunk to CStatistic::PlayerSettlerEventsOther (thiscall, ret 4) */
+uint32_t CC_THISCALL S4R_CStatistic_SettlerEventsOther(game::simulation::CStatistic *self, uint32_t player)
 {
-    const uint32_t result = self->PlayerWord228(player);
+    const uint32_t result = self->PlayerSettlerEventsOther(player);
     S4R_NO_TAIL_JUMP();
     return result;
 }
@@ -296,18 +294,16 @@ uint32_t game::simulation::CStatistic::PlayerWord760(uint32_t player)
     return *reinterpret_cast<const uint32_t *>(reinterpret_cast<const uint8_t *>(this) + player * 0x1128u + 0x760u);
 }
 
-/* 0x4B98A0 (thiscall on the statistics object, one stack argument: the player; ret 4): the dword at +0xD2C of the player's
-   block, the blocks have a stride of 0x1128 (the player index is not checked, as the original). The name is a guess:
-   the field's meaning is not known. */
-uint32_t game::simulation::CStatistic::PlayerWordD2C(uint32_t player)
+/* 0x4B98A0 (thiscall, one stack argument: the player; ret 4): the total of table 1 (+0xD2C of the player's block).
+   Table 1 (CountKindTable1, +0xC20) counts the kills of kind 1 by the attacker, per object type (CMapObjectMgr_Kill.cpp). */
+uint32_t game::simulation::CStatistic::PlayerKind1ByAttackerTotal(uint32_t player)
 {
     return *reinterpret_cast<const uint32_t *>(reinterpret_cast<const uint8_t *>(this) + player * 0x1128u + 0xD2Cu);
 }
 
-/* 0x4B9940 (thiscall on the statistics object, one stack argument: the player; ret 4): the dword at +0xE3C of the player's
-   block, the blocks have a stride of 0x1128 (the player index is not checked, as the original). The name is a guess:
-   the field's meaning is not known. */
-uint32_t game::simulation::CStatistic::PlayerWordE3C(uint32_t player)
+/* 0x4B9940 (thiscall, one stack argument: the player; ret 4): the total of table 2 (+0xE3C of the player's block).
+   Table 2 (CountKindTable2, +0xD30) counts the kills of kind 1 by the owner of the object (the owner nibble), per object type. */
+uint32_t game::simulation::CStatistic::PlayerKind1ByOwnerTotal(uint32_t player)
 {
     return *reinterpret_cast<const uint32_t *>(reinterpret_cast<const uint8_t *>(this) + player * 0x1128u + 0xE3Cu);
 }
@@ -320,34 +316,30 @@ uint32_t game::simulation::CStatistic::PlayerWordE40(uint32_t player)
     return *reinterpret_cast<const uint32_t *>(reinterpret_cast<const uint8_t *>(this) + player * 0x1128u + 0xE40u);
 }
 
-/* 0x4B9A20 (thiscall on the statistics object, one stack argument: the player; ret 4): the dword at +0xF50 of the player's
-   block, the blocks have a stride of 0x1128 (the player index is not checked, as the original). The name is a guess:
-   the field's meaning is not known. */
-uint32_t game::simulation::CStatistic::PlayerWordF50(uint32_t player)
+/* 0x4B9A20 (thiscall, one stack argument: the player; ret 4): the total of table 3 (+0xF50 of the player's block).
+   Table 3 (CountKindTable3, +0xE44) counts the kills of kinds 2 and 4 by the attacker, per object type. */
+uint32_t game::simulation::CStatistic::PlayerKind24ByAttackerTotal(uint32_t player)
 {
     return *reinterpret_cast<const uint32_t *>(reinterpret_cast<const uint8_t *>(this) + player * 0x1128u + 0xF50u);
 }
 
-/* 0x4B9AC0 (thiscall on the statistics object, one stack argument: the player; ret 4): the dword at +0x1060 of the player's
-   block, the blocks have a stride of 0x1128 (the player index is not checked, as the original). The name is a guess:
-   the field's meaning is not known. */
-uint32_t game::simulation::CStatistic::PlayerWord1060(uint32_t player)
+/* 0x4B9AC0 (thiscall, one stack argument: the player; ret 4): the total of table 4 (+0x1060 of the player's block).
+   Table 4 (CountKindTable4, +0xF54) counts the kills of kinds 2 and 4 by the owner of the object, per object type. */
+uint32_t game::simulation::CStatistic::PlayerKind24ByOwnerTotal(uint32_t player)
 {
     return *reinterpret_cast<const uint32_t *>(reinterpret_cast<const uint8_t *>(this) + player * 0x1128u + 0x1060u);
 }
 
-/* 0x4B9B00 (thiscall on the statistics object, one stack argument: the player; ret 4): the dword at +0xBA0 of the player's
-   block, the blocks have a stride of 0x1128 (the player index is not checked, as the original). The name is a guess:
-   the field's meaning is not known. */
-uint32_t game::simulation::CStatistic::PlayerWordBA0(uint32_t player)
+/* 0x4B9B00 (thiscall, one stack argument: the player; ret 4): the strength base (+0xBA0 of the player's block).
+   SetFightingStrength raises the new strength to this value when it is below it (the name is a guess). */
+uint32_t game::simulation::CStatistic::PlayerStrengthBase(uint32_t player)
 {
     return *reinterpret_cast<const uint32_t *>(reinterpret_cast<const uint8_t *>(this) + player * 0x1128u + 0xBA0u);
 }
 
-/* 0x4B9B20 (thiscall on the statistics object, one stack argument: the player; ret 4): the dword at +0x1070 of the player's
-   block, the blocks have a stride of 0x1128 (the player index is not checked, as the original). The name is a guess:
-   the field's meaning is not known. */
-uint32_t game::simulation::CStatistic::PlayerWord1070(uint32_t player)
+/* 0x4B9B20 (thiscall, one stack argument: the player; ret 4): a maximum kept by the statistics update (+0x1070 of the
+   player's block; the name is a guess). */
+uint32_t game::simulation::CStatistic::PlayerMaxDisplayStrength(uint32_t player)
 {
     return *reinterpret_cast<const uint32_t *>(reinterpret_cast<const uint8_t *>(this) + player * 0x1128u + 0x1070u);
 }
@@ -368,18 +360,18 @@ uint32_t CC_THISCALL S4R_CStatistic_PlayerWord760(game::simulation::CStatistic *
     return result;
 }
 
-/* 0x4B98A0: thunk to CStatistic::PlayerWordD2C (thiscall, ret 4) */
-uint32_t CC_THISCALL S4R_CStatistic_PlayerWordD2C(game::simulation::CStatistic *self, uint32_t player)
+/* 0x4B98A0: thunk to CStatistic::PlayerKind1ByAttackerTotal (thiscall, ret 4) */
+uint32_t CC_THISCALL S4R_CStatistic_Kind1ByAttackerTotal(game::simulation::CStatistic *self, uint32_t player)
 {
-    const uint32_t result = self->PlayerWordD2C(player);
+    const uint32_t result = self->PlayerKind1ByAttackerTotal(player);
     S4R_NO_TAIL_JUMP();
     return result;
 }
 
-/* 0x4B9940: thunk to CStatistic::PlayerWordE3C (thiscall, ret 4) */
-uint32_t CC_THISCALL S4R_CStatistic_PlayerWordE3C(game::simulation::CStatistic *self, uint32_t player)
+/* 0x4B9940: thunk to CStatistic::PlayerKind1ByOwnerTotal (thiscall, ret 4) */
+uint32_t CC_THISCALL S4R_CStatistic_Kind1ByOwnerTotal(game::simulation::CStatistic *self, uint32_t player)
 {
-    const uint32_t result = self->PlayerWordE3C(player);
+    const uint32_t result = self->PlayerKind1ByOwnerTotal(player);
     S4R_NO_TAIL_JUMP();
     return result;
 }
@@ -392,34 +384,34 @@ uint32_t CC_THISCALL S4R_CStatistic_PlayerWordE40(game::simulation::CStatistic *
     return result;
 }
 
-/* 0x4B9A20: thunk to CStatistic::PlayerWordF50 (thiscall, ret 4) */
-uint32_t CC_THISCALL S4R_CStatistic_PlayerWordF50(game::simulation::CStatistic *self, uint32_t player)
+/* 0x4B9A20: thunk to CStatistic::PlayerKind24ByAttackerTotal (thiscall, ret 4) */
+uint32_t CC_THISCALL S4R_CStatistic_Kind24ByAttackerTotal(game::simulation::CStatistic *self, uint32_t player)
 {
-    const uint32_t result = self->PlayerWordF50(player);
+    const uint32_t result = self->PlayerKind24ByAttackerTotal(player);
     S4R_NO_TAIL_JUMP();
     return result;
 }
 
-/* 0x4B9AC0: thunk to CStatistic::PlayerWord1060 (thiscall, ret 4) */
-uint32_t CC_THISCALL S4R_CStatistic_PlayerWord1060(game::simulation::CStatistic *self, uint32_t player)
+/* 0x4B9AC0: thunk to CStatistic::PlayerKind24ByOwnerTotal (thiscall, ret 4) */
+uint32_t CC_THISCALL S4R_CStatistic_Kind24ByOwnerTotal(game::simulation::CStatistic *self, uint32_t player)
 {
-    const uint32_t result = self->PlayerWord1060(player);
+    const uint32_t result = self->PlayerKind24ByOwnerTotal(player);
     S4R_NO_TAIL_JUMP();
     return result;
 }
 
-/* 0x4B9B00: thunk to CStatistic::PlayerWordBA0 (thiscall, ret 4) */
-uint32_t CC_THISCALL S4R_CStatistic_PlayerWordBA0(game::simulation::CStatistic *self, uint32_t player)
+/* 0x4B9B00: thunk to CStatistic::PlayerStrengthBase (thiscall, ret 4) */
+uint32_t CC_THISCALL S4R_CStatistic_StrengthBase(game::simulation::CStatistic *self, uint32_t player)
 {
-    const uint32_t result = self->PlayerWordBA0(player);
+    const uint32_t result = self->PlayerStrengthBase(player);
     S4R_NO_TAIL_JUMP();
     return result;
 }
 
-/* 0x4B9B20: thunk to CStatistic::PlayerWord1070 (thiscall, ret 4) */
-uint32_t CC_THISCALL S4R_CStatistic_PlayerWord1070(game::simulation::CStatistic *self, uint32_t player)
+/* 0x4B9B20: thunk to CStatistic::PlayerMaxDisplayStrength (thiscall, ret 4) */
+uint32_t CC_THISCALL S4R_CStatistic_MaxDisplayStrength(game::simulation::CStatistic *self, uint32_t player)
 {
-    const uint32_t result = self->PlayerWord1070(player);
+    const uint32_t result = self->PlayerMaxDisplayStrength(player);
     S4R_NO_TAIL_JUMP();
     return result;
 }

@@ -56,44 +56,44 @@ struct CStatistic {
     uint32_t    PlayerWord220(uint32_t player);
 
     /* 0x4B9240 (thiscall, one stack argument: the player; ret 4): the dword at +0x224 of the player's block
-       (stride 0x1128). The name is a guess: the field's meaning is not known. */
-    uint32_t    PlayerWord224(uint32_t player);
+       (stride 0x1128). CountEvent (0x4B9020) adds one here for a settler event of kind class 0 (the total is +0x110). */
+    uint32_t    PlayerSettlerEventsClass0(uint32_t player);
 
     /* 0x4B92A0 (thiscall, one stack argument: the player; ret 4): the dword at +0x228 of the player's block
-       (stride 0x1128). The name is a guess: the field's meaning is not known. */
-    uint32_t    PlayerWord228(uint32_t player);
+       (stride 0x1128). CountEvent adds one here for a settler event of the other kind classes; the classes 1, 6, 7 and 14 count only the total. */
+    uint32_t    PlayerSettlerEventsOther(uint32_t player);
 
     /* 0x4B94A0 (thiscall, one stack argument: the player; ret 4): the dword at +0x760 of the player's block
        (stride 0x1128). The name is a guess: the field's meaning is not known. */
     uint32_t    PlayerWord760(uint32_t player);
 
-    /* 0x4B98A0 (thiscall, one stack argument: the player; ret 4): the dword at +0xD2C of the player's block
-       (stride 0x1128). The name is a guess: the field's meaning is not known. */
-    uint32_t    PlayerWordD2C(uint32_t player);
+    /* 0x4B98A0 (thiscall, one stack argument: the player; ret 4): the total of table 1 (+0xD2C of the player's block).
+       Table 1 (CountKindTable1, +0xC20) counts the kills of kind 1 by the attacker, per object type (CMapObjectMgr_Kill.cpp). */
+    uint32_t    PlayerKind1ByAttackerTotal(uint32_t player);
 
-    /* 0x4B9940 (thiscall, one stack argument: the player; ret 4): the dword at +0xE3C of the player's block
-       (stride 0x1128). The name is a guess: the field's meaning is not known. */
-    uint32_t    PlayerWordE3C(uint32_t player);
+    /* 0x4B9940 (thiscall, one stack argument: the player; ret 4): the total of table 2 (+0xE3C of the player's block).
+       Table 2 (CountKindTable2, +0xD30) counts the kills of kind 1 by the owner of the object (the owner nibble), per object type. */
+    uint32_t    PlayerKind1ByOwnerTotal(uint32_t player);
 
     /* 0x4B9980 (thiscall, one stack argument: the player; ret 4): the dword at +0xE40 of the player's block
        (stride 0x1128). The name is a guess: the field's meaning is not known. */
     uint32_t    PlayerWordE40(uint32_t player);
 
-    /* 0x4B9A20 (thiscall, one stack argument: the player; ret 4): the dword at +0xF50 of the player's block
-       (stride 0x1128). The name is a guess: the field's meaning is not known. */
-    uint32_t    PlayerWordF50(uint32_t player);
+    /* 0x4B9A20 (thiscall, one stack argument: the player; ret 4): the total of table 3 (+0xF50 of the player's block).
+       Table 3 (CountKindTable3, +0xE44) counts the kills of kinds 2 and 4 by the attacker, per object type. */
+    uint32_t    PlayerKind24ByAttackerTotal(uint32_t player);
 
-    /* 0x4B9AC0 (thiscall, one stack argument: the player; ret 4): the dword at +0x1060 of the player's block
-       (stride 0x1128). The name is a guess: the field's meaning is not known. */
-    uint32_t    PlayerWord1060(uint32_t player);
+    /* 0x4B9AC0 (thiscall, one stack argument: the player; ret 4): the total of table 4 (+0x1060 of the player's block).
+       Table 4 (CountKindTable4, +0xF54) counts the kills of kinds 2 and 4 by the owner of the object, per object type. */
+    uint32_t    PlayerKind24ByOwnerTotal(uint32_t player);
 
-    /* 0x4B9B00 (thiscall, one stack argument: the player; ret 4): the dword at +0xBA0 of the player's block
-       (stride 0x1128). The name is a guess: the field's meaning is not known. */
-    uint32_t    PlayerWordBA0(uint32_t player);
+    /* 0x4B9B00 (thiscall, one stack argument: the player; ret 4): the strength base (+0xBA0 of the player's block).
+       SetFightingStrength raises the new strength to this value when it is below it (the name is a guess). */
+    uint32_t    PlayerStrengthBase(uint32_t player);
 
-    /* 0x4B9B20 (thiscall, one stack argument: the player; ret 4): the dword at +0x1070 of the player's block
-       (stride 0x1128). The name is a guess: the field's meaning is not known. */
-    uint32_t    PlayerWord1070(uint32_t player);
+    /* 0x4B9B20 (thiscall, one stack argument: the player; ret 4): a maximum kept by the statistics update (+0x1070 of the
+       player's block; the name is a guess). */
+    uint32_t    PlayerMaxDisplayStrength(uint32_t player);
 
     /* 0x4B9B90 (thiscall, one stack argument: the player; ret 4): the dword at +0x1068 of the player's block
        (stride 0x1128). The name is a guess: the field's meaning is not known. */
@@ -145,26 +145,26 @@ uint32_t CC_THISCALL S4R_CStatistic_PlayerWordBC8(game::simulation::CStatistic *
 
 /* 0x4B9220 (thiscall, one stack argument; ret 4): thunk to CStatistic::PlayerWord220 */
 uint32_t CC_THISCALL S4R_CStatistic_PlayerWord220(game::simulation::CStatistic *self, uint32_t player);
-/* 0x4B9240 (thiscall, one stack argument; ret 4): thunk to CStatistic::PlayerWord224 */
-uint32_t CC_THISCALL S4R_CStatistic_PlayerWord224(game::simulation::CStatistic *self, uint32_t player);
-/* 0x4B92A0 (thiscall, one stack argument; ret 4): thunk to CStatistic::PlayerWord228 */
-uint32_t CC_THISCALL S4R_CStatistic_PlayerWord228(game::simulation::CStatistic *self, uint32_t player);
+/* 0x4B9240 (thiscall, one stack argument; ret 4): thunk to CStatistic::PlayerSettlerEventsClass0 */
+uint32_t CC_THISCALL S4R_CStatistic_SettlerEventsClass0(game::simulation::CStatistic *self, uint32_t player);
+/* 0x4B92A0 (thiscall, one stack argument; ret 4): thunk to CStatistic::PlayerSettlerEventsOther */
+uint32_t CC_THISCALL S4R_CStatistic_SettlerEventsOther(game::simulation::CStatistic *self, uint32_t player);
 /* 0x4B94A0 (thiscall, one stack argument; ret 4): thunk to CStatistic::PlayerWord760 */
 uint32_t CC_THISCALL S4R_CStatistic_PlayerWord760(game::simulation::CStatistic *self, uint32_t player);
-/* 0x4B98A0 (thiscall, one stack argument; ret 4): thunk to CStatistic::PlayerWordD2C */
-uint32_t CC_THISCALL S4R_CStatistic_PlayerWordD2C(game::simulation::CStatistic *self, uint32_t player);
-/* 0x4B9940 (thiscall, one stack argument; ret 4): thunk to CStatistic::PlayerWordE3C */
-uint32_t CC_THISCALL S4R_CStatistic_PlayerWordE3C(game::simulation::CStatistic *self, uint32_t player);
+/* 0x4B98A0 (thiscall, one stack argument; ret 4): thunk to CStatistic::PlayerKind1ByAttackerTotal */
+uint32_t CC_THISCALL S4R_CStatistic_Kind1ByAttackerTotal(game::simulation::CStatistic *self, uint32_t player);
+/* 0x4B9940 (thiscall, one stack argument; ret 4): thunk to CStatistic::PlayerKind1ByOwnerTotal */
+uint32_t CC_THISCALL S4R_CStatistic_Kind1ByOwnerTotal(game::simulation::CStatistic *self, uint32_t player);
 /* 0x4B9980 (thiscall, one stack argument; ret 4): thunk to CStatistic::PlayerWordE40 */
 uint32_t CC_THISCALL S4R_CStatistic_PlayerWordE40(game::simulation::CStatistic *self, uint32_t player);
-/* 0x4B9A20 (thiscall, one stack argument; ret 4): thunk to CStatistic::PlayerWordF50 */
-uint32_t CC_THISCALL S4R_CStatistic_PlayerWordF50(game::simulation::CStatistic *self, uint32_t player);
-/* 0x4B9AC0 (thiscall, one stack argument; ret 4): thunk to CStatistic::PlayerWord1060 */
-uint32_t CC_THISCALL S4R_CStatistic_PlayerWord1060(game::simulation::CStatistic *self, uint32_t player);
-/* 0x4B9B00 (thiscall, one stack argument; ret 4): thunk to CStatistic::PlayerWordBA0 */
-uint32_t CC_THISCALL S4R_CStatistic_PlayerWordBA0(game::simulation::CStatistic *self, uint32_t player);
-/* 0x4B9B20 (thiscall, one stack argument; ret 4): thunk to CStatistic::PlayerWord1070 */
-uint32_t CC_THISCALL S4R_CStatistic_PlayerWord1070(game::simulation::CStatistic *self, uint32_t player);
+/* 0x4B9A20 (thiscall, one stack argument; ret 4): thunk to CStatistic::PlayerKind24ByAttackerTotal */
+uint32_t CC_THISCALL S4R_CStatistic_Kind24ByAttackerTotal(game::simulation::CStatistic *self, uint32_t player);
+/* 0x4B9AC0 (thiscall, one stack argument; ret 4): thunk to CStatistic::PlayerKind24ByOwnerTotal */
+uint32_t CC_THISCALL S4R_CStatistic_Kind24ByOwnerTotal(game::simulation::CStatistic *self, uint32_t player);
+/* 0x4B9B00 (thiscall, one stack argument; ret 4): thunk to CStatistic::PlayerStrengthBase */
+uint32_t CC_THISCALL S4R_CStatistic_StrengthBase(game::simulation::CStatistic *self, uint32_t player);
+/* 0x4B9B20 (thiscall, one stack argument; ret 4): thunk to CStatistic::PlayerMaxDisplayStrength */
+uint32_t CC_THISCALL S4R_CStatistic_MaxDisplayStrength(game::simulation::CStatistic *self, uint32_t player);
 /* 0x4B9B90 (thiscall, one stack argument; ret 4): thunk to CStatistic::PlayerWord1068 */
 uint32_t CC_THISCALL S4R_CStatistic_PlayerWord1068(game::simulation::CStatistic *self, uint32_t player);
 
