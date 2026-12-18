@@ -352,6 +352,22 @@ int32_t CC_THISCALL S4R_CPile_ReturnZero(game::simulation::CPile *self, int32_t 
     return result;
 }
 
+/* 0x41A5C0 (direct call; thiscall, two arguments that are not read; ret 8): true when the amount byte (+0x45) is above the
+ * byte at +0x46 (the available count of TakeAmount), as the original's cmp, sbb, neg sequence computes it */
+bool game::simulation::CPile::HasAvailable(int32_t unused1, int32_t unused2)
+{
+    (void)unused1;
+    (void)unused2;
+    return amountByte > byte46;
+}
+
+int32_t CC_THISCALL S4R_CPile_HasAvailable(game::simulation::CPile *self, int32_t unused1, int32_t unused2)
+{
+    const int32_t result = self->HasAvailable(unused1, unused2);
+    S4R_NO_TAIL_JUMP();
+    return result;
+}
+
 int32_t CC_THISCALL S4R_CPile_ReturnGlobal627750(game::simulation::CPile *self)
 {
     const int32_t result = self->ReturnGlobal627750();

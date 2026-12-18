@@ -68,6 +68,11 @@ public:
     /* 0x419C40 (thiscall, no arguments; ret 0; virtual slot 0): returns the global at 0x627750 (not named yet) */
     int32_t ReturnGlobal627750();
 
+    /* 0x41A5C0 (thiscall, two arguments that are not read; ret 8; a direct call, not a vtable slot): true when the amount byte
+       (+0x45) is above the byte at +0x46, that is when one item is available to take (the difference TakeAmount reads).
+       The name is a guess. */
+    bool HasAvailable(int32_t unused1, int32_t unused2);
+
     /* 0x41A5D0 (thiscall, one argument; ret 4; virtual slot 6): returns 0 (xor eax,eax). The argument is not read. */
     int32_t ReturnZero(int32_t unused);
 
@@ -172,6 +177,7 @@ static_assert(offsetof(CPile, eventsBegin) == 0x38, "eventsBegin");
 static_assert(offsetof(CPile, eventsCap) == 0x40, "eventsCap");
 static_assert(offsetof(CPile, pileKind) == 0x44, "pileKind");
 static_assert(offsetof(CPile, amountByte) == 0x45, "amountByte");
+static_assert(offsetof(CPile, byte46) == 0x46, "byte46");
 static_assert(offsetof(CPile, roleType) == 0x48, "roleType");
 static_assert(offsetof(CPile, byte49) == 0x49, "byte49");
 static_assert(offsetof(CPile, byte4A) == 0x4A, "byte4A");
@@ -195,6 +201,7 @@ void CC_THISCALL S4R_CPile_Destruct(game::simulation::CPile *self);
 game::simulation::CPile *CC_THISCALL S4R_CPile_ScalarDeleting(game::simulation::CPile *self, unsigned flags);
 int32_t CC_THISCALL S4R_CPile_ReturnGlobal627750(game::simulation::CPile *self);
 int32_t CC_THISCALL S4R_CPile_ReturnZero(game::simulation::CPile *self, int32_t unused); /* 0x41A5D0 */
+int32_t CC_THISCALL S4R_CPile_HasAvailable(game::simulation::CPile *self, int32_t unused1, int32_t unused2); /* 0x41A5C0 (ret 8) */
 void CC_THISCALL S4R_CPile_NoOpSlot8(game::simulation::CPile *self, int32_t unused); /* 0x41A5E0 */
 int32_t CC_THISCALL S4R_CPile_ReturnWord52WhenZero(game::simulation::CPile *self, int32_t arg); /* 0x41A9E0 */
 void CC_THISCALL S4R_CPile_VisitSubRecordSlot20(game::simulation::CPile *self, uint32_t arg); /* 0x41A900 */
