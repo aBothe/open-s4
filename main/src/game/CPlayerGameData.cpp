@@ -12,6 +12,10 @@
  * (stdcall: stream, value). */
 #include "s4.h"
 #include "game/CPlayerGameData.hpp"
+#include "game/ecosector/CEcoSectorManager.hpp"
+
+#define OPERATOR_NEW(size) ((void *(CC_CDECL *)(uint32_t))0x005B0242)((size))
+#define OPERATOR_DELETE(block) ((void (CC_CDECL *)(void *))0x005AFEF6)((block))
 
 #define STREAM_READ(stream, buf, count) \
     (((uint32_t (CC_STDCALL *)(void *, void *, uint32_t))VFUNC((stream), 0))((stream), (buf), (count)))
@@ -58,6 +62,60 @@ void CPlayerGameData::Save(void *stream)
     S4R_CPlayerGameData_SaveBlock(stream, block78, 8);
 }
 
+/* 0x4B8A30 (thiscall, ret 4): the list is emptied first (each node is unlinked, freed and the count goes down), then
+   a node is appended for every eco sector slot of the player, found by FindSlotOfOwner and FindSlotOfOwnerAfter. */
+void CPlayerGameData::ResetSlotList(int player)
+{
+    SlotNode *sentinel = static_cast<SlotNode *>(listSentinel84);
+    SlotNode *node = sentinel->next;
+    while (node != sentinel) {
+        SlotNode *next = node->next;
+        node->prev->next = next;
+        next->prev = node->prev;
+        OPERATOR_DELETE(node);
+        count88 -= 1;
+        node = next;
+    }
+
+    game::ecosector::CEcoSectorManager &sectors = game::ecosector::CEcoSectorManager::Instance();
+    int slot = sectors.FindSlotOfOwner(player);
+    while (slot > 0) {
+        AppendSlot(static_cast<uint16_t>(slot));
+        slot = sectors.FindSlotOfOwnerAfter(player, slot);
+    }
+}
+
+/* 0x4B8AB0 (thiscall, ret 4): a new node goes at the end of the list, before the sentinel, and holds the word */
+void CPlayerGameData::AppendSlot(uint16_t slot)
+{
+    SlotNode *sentinel = static_cast<SlotNode *>(listSentinel84);
+    SlotNode *last = sentinel->prev;
+    SlotNode *node = static_cast<SlotNode *>(OPERATOR_NEW(sizeof(SlotNode)));
+    node->next = sentinel;
+    node->prev = last;
+    sentinel->prev = node;
+    last->next = node;
+    node->slot = slot;
+    count88 += 1;
+}
+
+/* 0x4B8B10 (thiscall, ret 4): every node that holds the word is unlinked and freed; the others stay in place */
+void CPlayerGameData::RemoveSlot(uint16_t slot)
+{
+    SlotNode *sentinel = static_cast<SlotNode *>(listSentinel84);
+    SlotNode *node = sentinel->next;
+    while (node != sentinel) {
+        SlotNode *next = node->next;
+        if (node->slot == slot) {
+            node->prev->next = next;
+            next->prev = node->prev;
+            OPERATOR_DELETE(node);
+            count88 -= 1;
+        }
+        node = next;
+    }
+}
+
 } /* namespace game */
 
 /* 0x4B89B0 (slot 0) */
@@ -70,4 +128,22 @@ void CC_STDCALL S4R_CPlayerGameData_Load(game::CPlayerGameData *self, void *stre
 void CC_STDCALL S4R_CPlayerGameData_Save(game::CPlayerGameData *self, void *stream)
 {
     self->Save(stream);
+}
+
+/* 0x4B8A30 (thiscall, ret 4) */
+void CC_THISCALL S4R_CPlayerGameData_ResetSlotList(game::CPlayerGameData *self, int player)
+{
+    self->ResetSlotList(player);
+}
+
+/* 0x4B8AB0 (thiscall, ret 4) */
+void CC_THISCALL S4R_CPlayerGameData_AppendSlot(game::CPlayerGameData *self, uint16_t slot)
+{
+    self->AppendSlot(slot);
+}
+
+/* 0x4B8B10 (thiscall, ret 4) */
+void CC_THISCALL S4R_CPlayerGameData_RemoveSlot(game::CPlayerGameData *self, uint16_t slot)
+{
+    self->RemoveSlot(slot);
 }

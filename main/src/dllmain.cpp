@@ -3734,6 +3734,9 @@ static const hooks::Hook kHooks[] = {
     {0x004A3010, {0x8A, 0x44, 0x24, 0x04, 0x56}, (void *)S4R_CBBObject_ScalarDeleting, "CBBObject::ScalarDeleting (slot 0)"},
     {0x004B89B0, {0x56, 0x8B, 0x74, 0x24, 0x0C}, (void *)S4R_CPlayerGameData_Load, "CPlayerGameData::Load (slot 0)"},
     {0x004B89F0, {0x56, 0x8B, 0x74, 0x24, 0x0C}, (void *)S4R_CPlayerGameData_Save, "CPlayerGameData::Save (slot 1)"},
+    {0x004B8A30, {0x53, 0x56, 0x57, 0x8B, 0xF9}, (void *)S4R_CPlayerGameData_ResetSlotList, "CPlayerGameData::ResetSlotList"},
+    {0x004B8AB0, {0x53, 0x8B, 0xD9, 0x56, 0x57}, (void *)S4R_CPlayerGameData_AppendSlot, "CPlayerGameData::AppendSlot"},
+    {0x004B8B10, {0x53, 0x56, 0x57, 0x8B, 0xF9}, (void *)S4R_CPlayerGameData_RemoveSlot, "CPlayerGameData::RemoveSlot"},
     /* CPlayerManager (game/CPlayerManager.cpp): the save part of the player table, slots 0 and 1 */
     {0x004F1430, {0x53, 0x8B, 0x5C, 0x24, 0x0C}, (void *)S4R_CPlayerManager_Load, "CPlayerManager::Load (slot 0)"},
     {0x004F14B0, {0x8B, 0x0D, 0x7C, 0x20, 0x7D}, (void *)S4R_CPlayerManager_Save, "CPlayerManager::Save (slot 1)"},

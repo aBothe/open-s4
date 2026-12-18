@@ -20,11 +20,6 @@
 #define STREAM_WRITE_DWORD(stream, value) \
     (((void (CC_STDCALL *)(void *, uint32_t))VFUNC((stream), 5))((stream), (value)))
 
-/* 0x4B8A30: CPlayerGameData's list reset for one player (thiscall, the record in ecx, the player as one argument; ret 4).
-   Not rebuilt yet: it unlinks and frees the record's list nodes and asks the eco sector manager for the slots of the player. */
-typedef void (CC_THISCALL *ResetPlayerListsFn)(game::CPlayerGameData *record, int player);
-#define RESET_PLAYER_LISTS ((ResetPlayerListsFn)0x004B8A30)
-
 namespace game {
 
 /* 0x4F1430 (slot 0): the count is read between 0 and 0xC (slot 1), the local player is a dword (slot 2). For each player
@@ -36,7 +31,7 @@ void CPlayerManager::Load(void *stream)
     LocalPlayer() = (int)STREAM_READ_DWORD(stream);
     for (int player = 1; player <= NumPlayers(); ++player) {
         GameData(player).Load(stream);
-        RESET_PLAYER_LISTS(&GameData(player), player);
+        GameData(player).ResetSlotList(player);
     }
     for (int player = 1; player <= NumPlayers(); ++player)
         Info(player).Load(stream);

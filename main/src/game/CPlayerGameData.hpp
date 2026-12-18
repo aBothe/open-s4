@@ -35,6 +35,23 @@ public:
 
     /* 0x4B89F0 (stdcall, the object and the stream as two arguments; ret 8): slot 1 */
     void Save(void *stream);
+
+    /* one node of the slot list at +0x84: next and previous link, then the word (an eco sector slot) */
+    struct SlotNode {
+        SlotNode *next;   /* +0x00 */
+        SlotNode *prev;   /* +0x04 */
+        uint16_t  slot;   /* +0x08 */
+    };
+
+    /* 0x4B8A30 (thiscall, the player as one argument; ret 4): frees every node of the list, then appends one node
+       for each eco sector slot owned by the player */
+    void ResetSlotList(int player);
+
+    /* 0x4B8AB0 (thiscall, the word as one argument; ret 4): appends a node holding the word */
+    void AppendSlot(uint16_t slot);
+
+    /* 0x4B8B10 (thiscall, the word as one argument; ret 4): unlinks and frees every node that holds the word */
+    void RemoveSlot(uint16_t slot);
 };
 
 static_assert(offsetof(CPlayerGameData, vtable) == 0x00, "CPlayerGameData::vtable");
@@ -43,6 +60,7 @@ static_assert(offsetof(CPlayerGameData, block78) == 0x78, "CPlayerGameData::bloc
 static_assert(offsetof(CPlayerGameData, flag80) == 0x80, "CPlayerGameData::flag80");
 static_assert(offsetof(CPlayerGameData, listSentinel84) == 0x84, "CPlayerGameData::listSentinel84");
 static_assert(offsetof(CPlayerGameData, count88) == 0x88, "CPlayerGameData::count88");
+static_assert(sizeof(CPlayerGameData::SlotNode) == 0xC, "CPlayerGameData::SlotNode");
 
 } /* namespace game */
 
@@ -52,5 +70,9 @@ void CC_STDCALL S4R_CPlayerGameData_Save(game::CPlayerGameData *self, void *stre
 /* the counted blocks (stdcall, ret 0xC) */
 void CC_STDCALL S4R_CPlayerGameData_LoadBlock(void *stream, void *dst, uint32_t maxSize); /* 0x4B8930 */
 void CC_STDCALL S4R_CPlayerGameData_SaveBlock(void *stream, const void *src, uint32_t size); /* 0x4B8980 */
+/* the slot list (thiscall, ret 4) */
+void CC_THISCALL S4R_CPlayerGameData_ResetSlotList(game::CPlayerGameData *self, int player); /* 0x4B8A30 */
+void CC_THISCALL S4R_CPlayerGameData_AppendSlot(game::CPlayerGameData *self, uint16_t slot); /* 0x4B8AB0 */
+void CC_THISCALL S4R_CPlayerGameData_RemoveSlot(game::CPlayerGameData *self, uint16_t slot); /* 0x4B8B10 */
 
 #endif
