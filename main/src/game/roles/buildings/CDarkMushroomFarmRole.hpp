@@ -4,7 +4,7 @@
    The role has no fields of its own that the rebuilt code uses; it works on the interface's fields (targetId at +0x08,
    the flag byte at +0x1D).
    Rebuilt here: the scalar deleting destructor (slot 2, 0x425A10) and its body (0x425A30), slot 0 (type id), slot 10,
-   13, 14, 17, 19, 22, 23 and 28. Also rebuilt: the dump (slot 1, 0x42DC00), which prints the seven dwords at +0x180 to +0x198 (words180). Still original: slots 3, 5, 6, 7 and 11 and the shared slots of the
+   11, 13, 14, 17, 19, 22, 23 and 28. Also rebuilt: the dump (slot 1, 0x42DC00), which prints the seven dwords at +0x180 to +0x198 (words180). Still original: slots 3, 5, 6 and 7 and the shared slots of the
    interface (4, 8, 9, 12, 15, 16, 18, 20, 21, 24 to 27, 29 to 31). */
 #ifndef S4R_CDARKMUSHROOMFARMROLE_HPP
 #define S4R_CDARKMUSHROOMFARMROLE_HPP
@@ -57,6 +57,11 @@ public:
     /* 0x425A00 (thiscall, two arguments; ret 8): virtual slot 23, empty */
     void NoOpSlot23(int a, int b);
 
+    /* 0x42E720 (thiscall, no arguments; ret 0; returns true): virtual slot 11. Reads the object of the table entry ownerId
+       (CObjectList) and its byte at +0x25 (beyond ObjectBase, its name is not known). When that byte is above zero, the dword
+       at the start of the record 0x7D1BD8 + 0x90 * byte is incremented (the table's name is not known). */
+    bool CountOwnerRecord();
+
     /* 0x4259D0 (thiscall, no arguments; ret 0): virtual slot 28, returns 0x14 */
     int ReturnConstSlot28();
 
@@ -86,6 +91,7 @@ void CC_THISCALL S4R_CDarkMushroomFarmRole_NoOpSlot17(game::roles::buildings::CD
 uint8_t CC_THISCALL S4R_CDarkMushroomFarmRole_SetTarget(game::roles::buildings::CDarkMushroomFarmRole *self, int unused, unsigned targetId);
 void CC_THISCALL S4R_CDarkMushroomFarmRole_NoOpSlot22(game::roles::buildings::CDarkMushroomFarmRole *self, int a, int b);
 void CC_THISCALL S4R_CDarkMushroomFarmRole_NoOpSlot23(game::roles::buildings::CDarkMushroomFarmRole *self, int a, int b);
+uint8_t CC_THISCALL S4R_CDarkMushroomFarmRole_CountOwnerRecord(game::roles::buildings::CDarkMushroomFarmRole *self);
 int CC_THISCALL S4R_CDarkMushroomFarmRole_ReturnConstSlot28(game::roles::buildings::CDarkMushroomFarmRole *self);
 
 #endif

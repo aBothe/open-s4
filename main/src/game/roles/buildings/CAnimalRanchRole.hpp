@@ -2,13 +2,15 @@
    game/roles/IBuildingRole.hpp for the shared layer. The object is 0x194 bytes (the factory 0x424C25 pushes 0x194 for the new
    and then stores the vptr 0x5C4244 of the base constructor 0x428D10, then 0x5C41C0).
    Rebuilt here: the type id (slot 0), the kind (slot 28), the scalar deleting destructor (slot 2) and its body 0x41D010.
-   Rebuilt: the dump (slot 1, 0x41D050). Still original (see the .cpp): the state machine (slot 3, 0x41D140), slot 6 (0x41D0C0), slot 7
-   (0x41D0B0, forwards to 0x444030), and the slots shared with CWorkUpBuildingRole (5, 10, 11, 13, 14, 17, 18, 19, 22, 23).
+   Rebuilt: the dump (slot 1, 0x41D050) and slot 7 (0x41D0B0, forwards to CWorkUpBuildingRole::SetTableEntry, 0x444030).
+   Still original (see the .cpp): the state machine (slot 3, 0x41D140), slot 6 (0x41D0C0), and the slots shared with
+   CWorkUpBuildingRole (5, 10, 11, 13, 14, 17, 18, 19, 22, 23).
    The base slots (4, 8, 9, 12, 15, 16, 20, 21, 24 to 27, 29 to 31) are the IBuildingRole ones. */
 #ifndef S4R_CANIMALRANCHROLE_HPP
 #define S4R_CANIMALRANCHROLE_HPP
 
 #include "msvc6.h"
+#include "game/objects/ObjectBase.hpp"
 #include "game/roles/IBuildingRole.hpp"
 
 /* CAnimalRanchRole.cpp */
@@ -38,6 +40,10 @@ public:
        stores the vptr of IBuildingRole (0x5C4244). */
     void Destruct();
 
+    /* 0x41D0B0 (thiscall, one argument: the object; ret 4): virtual slot 7. Forwards the object to CWorkUpBuildingRole::SetTableEntry
+       (0x444030) with this still in ecx; that member sets +0x178 (the IBuildingRole part both classes share) from the object. */
+    void SetTableEntry(game::simulation::ObjectBase *object);
+
     /* the fields after the base (IBuildingRole ends at 0x178) */
     char     pad178[0x180 - 0x178];
     uint8_t  mode;              /* +0x180: the byte argument of the factory (its +0x13 byte); the constructor stores it */
@@ -66,5 +72,6 @@ int CC_THISCALL S4R_CAnimalRanchRole_Kind(game::roles::buildings::CAnimalRanchRo
 void CC_THISCALL S4R_CAnimalRanchRole_Dump(game::roles::buildings::CAnimalRanchRole *self, void *stream);
 game::roles::buildings::CAnimalRanchRole *CC_THISCALL S4R_CAnimalRanchRole_ScalarDeleting(game::roles::buildings::CAnimalRanchRole *self, unsigned flags);
 void CC_THISCALL S4R_CAnimalRanchRole_Destruct(game::roles::buildings::CAnimalRanchRole *self);
+void CC_THISCALL S4R_CAnimalRanchRole_SetTableEntry(game::roles::buildings::CAnimalRanchRole *self, game::simulation::ObjectBase *object);
 
 #endif

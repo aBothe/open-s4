@@ -2,7 +2,7 @@
    IBuildingRole (game/roles/IBuildingRole.hpp). The factory (the caller of the constructor 0x428D10 at 0x424DCC) allocates
    0x180 bytes; the object is 0x180 bytes (the size is from that allocation, not otherwise confirmed).
    Rebuilt here: the scalar deleting destructor (slot 2, 0x4256C0) and its body (0x4256E0), slot 0 (type id), slot 10, 11,
-   13, 14, 17, 23 and 28. Also rebuilt: the dump (slot 1, 0x42FD70). Still original: the step (slot 3), slots 5, 6, 7, 18, 19 and 22, the stream
+   13, 14, 17, 18, 23 and 28. Also rebuilt: the dump (slot 1, 0x42FD70). Still original: the step (slot 3), slots 5, 6, 7, 19 and 22, the stream
    loader (0x42FCF0, sets the vptr and reads the stream) and the shared slots of the interface.
 
    Fields of its own (after the interface's 0x178 bytes):
@@ -54,6 +54,10 @@ public:
     /* 0x4256B0 (thiscall, two arguments; ret 8): virtual slot 23, empty */
     void NoOpSlot23(int a, int b);
 
+    /* 0x430480 (thiscall, two arguments: an unused int, the flag byte; ret 8): virtual slot 18. The object of the table entry
+       objectId (CObjectList) gets the bit 0x10 of its flags (field14, +0x14) set when the byte is not zero, cleared otherwise */
+    void SetObjectFlag10(int unused, uint8_t set);
+
     /* 0x425670 (thiscall, no arguments; ret 0): virtual slot 28, returns 8 */
     int ReturnConstSlot28();
 
@@ -82,6 +86,7 @@ int CC_THISCALL S4R_CFarmBuildingRole_ReturnZeroSlot13(game::roles::buildings::C
 unsigned CC_THISCALL S4R_CFarmBuildingRole_ObjectId(game::roles::buildings::CFarmBuildingRole *self, int unused);
 void CC_THISCALL S4R_CFarmBuildingRole_NoOpSlot17(game::roles::buildings::CFarmBuildingRole *self, int unused);
 void CC_THISCALL S4R_CFarmBuildingRole_NoOpSlot23(game::roles::buildings::CFarmBuildingRole *self, int a, int b);
+void CC_THISCALL S4R_CFarmBuildingRole_SetObjectFlag10(game::roles::buildings::CFarmBuildingRole *self, int unused, uint8_t set);
 int CC_THISCALL S4R_CFarmBuildingRole_ReturnConstSlot28(game::roles::buildings::CFarmBuildingRole *self);
 
 #endif

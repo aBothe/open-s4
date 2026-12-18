@@ -1,6 +1,6 @@
 /* CDarkMushroomFarmRole.cpp - CDarkMushroomFarmRole (CDarkMushroomFarmRole.hpp): 0x425A10 (slot 2, the scalar deleting
    destructor), 0x425A30 (its body), 0x4259E0 (slot 0), 0x4259F0 (slot 10), 0x4259A0 (slot 13), 0x4259B0 (slot 14),
-   0x4259C0 (slot 17), 0x42DDE0 (slot 19), 0x42E190 (slot 22), 0x425A00 (slot 23), 0x4259D0 (slot 28), 0x42DC00 (slot 1, the dump).
+   0x4259C0 (slot 17), 0x42DDE0 (slot 19), 0x42E720 (slot 11), 0x42E190 (slot 22), 0x425A00 (slot 23), 0x4259D0 (slot 28), 0x42DC00 (slot 1, the dump).
    Not rebuilt: see the header. */
 #include "s4.h"
 #include "msvc6.h"
@@ -16,6 +16,9 @@ using game::simulation::CObjectList;
 #define DARK_MUSHROOM_TYPE_ID     GAME_VAR(int, 0x00628A20)                /* the role's type id (slot 0) */
 #define DARK_MUSHROOM_SLOT28_VALUE 0x14                                    /* the value of slot 28 */
 #define DARK_MUSHROOM_FLAG_BIT    0x100u                                   /* bit of the object's flags cleared by slot 19 */
+#define DARK_MUSHROOM_OWNER_COUNT_OFFSET 0x25                              /* the owner's byte past ObjectBase, read by slot 11 (name not known) */
+#define DARK_MUSHROOM_RECORD_TABLE       0x007D1BD8u                       /* the records counted by slot 11 (table name not known) */
+#define DARK_MUSHROOM_RECORD_STRIDE      0x90                              /* the size of one record of that table */
 
 namespace game {
 namespace roles {
@@ -76,6 +79,18 @@ bool CDarkMushroomFarmRole::SetTarget(int unused, unsigned id)
     CObjectList::Instance()[id]->field14 &= ~(int)DARK_MUSHROOM_FLAG_BIT;
     byte1D = 1;
     return false;
+}
+
+/* 0x42E720 (thiscall, no arguments; ret 0; returns true): virtual slot 11. The owner's object is the table entry ownerId; the
+   byte at its +0x25 (beyond ObjectBase, not named) above zero selects the record at 0x7D1BD8 + 0x90 * byte, whose first dword is
+   incremented. No null check on the table entry, as the original. */
+bool CDarkMushroomFarmRole::CountOwnerRecord()
+{
+    game::simulation::ObjectBase *owner = CObjectList::Instance()[ownerId];
+    uint8_t count = reinterpret_cast<uint8_t *>(owner)[DARK_MUSHROOM_OWNER_COUNT_OFFSET];
+    if (count > 0)
+        ++*reinterpret_cast<int *>(DARK_MUSHROOM_RECORD_TABLE + DARK_MUSHROOM_RECORD_STRIDE * count);
+    return true;
 }
 
 /* 0x42E190 (thiscall, two arguments; ret 8): virtual slot 22 */
@@ -185,6 +200,13 @@ CC_THISCALL void S4R_CDarkMushroomFarmRole_NoOpSlot23(game::roles::buildings::CD
 {
     self->NoOpSlot23(a, b);
     S4R_NO_TAIL_JUMP();
+}
+
+CC_THISCALL uint8_t S4R_CDarkMushroomFarmRole_CountOwnerRecord(game::roles::buildings::CDarkMushroomFarmRole *self)
+{
+    bool r = self->CountOwnerRecord();
+    S4R_NO_TAIL_JUMP();
+    return r ? 1 : 0;
 }
 
 CC_THISCALL int S4R_CDarkMushroomFarmRole_ReturnConstSlot28(game::roles::buildings::CDarkMushroomFarmRole *self)

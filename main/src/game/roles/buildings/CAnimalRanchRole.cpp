@@ -1,13 +1,14 @@
 /* CAnimalRanchRole.cpp - CAnimalRanchRole (CAnimalRanchRole.hpp): 0x41CFE0 (TypeId), 0x41CFD0 (Kind), 0x41CFF0 (ScalarDeleting),
-   0x41D010 (Destruct, the body of the scalar deleting destructor), 0x41D050 (Dump, slot 1).
+   0x41D010 (Destruct, the body of the scalar deleting destructor), 0x41D050 (Dump, slot 1), 0x41D0B0 (SetTableEntry, slot 7).
    Not rebuilt (original code): 0x41D140 (slot 3, the state machine), 0x41D0C0 (slot 6, init),
-   0x41D0B0 (slot 7, forwards to 0x444030), and the slots shared with CWorkUpBuildingRole (0x444500 slot 5, 0x41CF20 slot 10,
+   and the slots shared with CWorkUpBuildingRole (0x444500 slot 5, 0x41CF20 slot 10,
    0x4449D0 slot 11, 0x444730 slot 13, 0x4446A0 slot 14, 0x444340 slot 17, 0x444970 slot 18, 0x4441F0 slot 19, 0x444790 slot 22,
    0x41CF30 slot 23). The constructor is the factory 0x424C25 (original). */
 #include "s4.h"
 #include "msvc6.h"
 #include "game/EntityConstants.hpp"
 #include "game/roles/buildings/CAnimalRanchRole.hpp"
+#include "game/roles/buildings/CWorkUpBuildingRole.hpp"
 
 /* game globals and original functions */
 #define ANIMAL_TYPE_ID    GAME_VAR(int, 0x00627ADC)      /* the role's type id (slot 0) */
@@ -37,6 +38,14 @@ void CAnimalRanchRole::Destruct()
     field188 = 0;
     field18C = 0;
     vtable = reinterpret_cast<void *>(game::roles::IBuildingRole::kVtable);
+}
+
+/* 0x41D0B0 (thiscall, one argument: the object; ret 4): virtual slot 7. The original pushes the object and calls
+   CWorkUpBuildingRole::SetTableEntry (0x444030) with this still in ecx, so that member runs on this object's IBuildingRole part
+   (+0x178, the same offset in both classes). Called here through the reinterpret cast of this. */
+void CAnimalRanchRole::SetTableEntry(game::simulation::ObjectBase *object)
+{
+    reinterpret_cast<game::roles::buildings::CWorkUpBuildingRole *>(this)->SetTableEntry(object);
 }
 
 /* 0x41D050 (thiscall, one argument: the stream; ret 4): virtual slot 1, the dump. The base dump is the original
@@ -95,5 +104,11 @@ CC_THISCALL game::roles::buildings::CAnimalRanchRole *S4R_CAnimalRanchRole_Scala
 CC_THISCALL void S4R_CAnimalRanchRole_Destruct(game::roles::buildings::CAnimalRanchRole *self)
 {
     self->Destruct();
+    S4R_NO_TAIL_JUMP();
+}
+
+CC_THISCALL void S4R_CAnimalRanchRole_SetTableEntry(game::roles::buildings::CAnimalRanchRole *self, game::simulation::ObjectBase *object)
+{
+    self->SetTableEntry(object);
     S4R_NO_TAIL_JUMP();
 }

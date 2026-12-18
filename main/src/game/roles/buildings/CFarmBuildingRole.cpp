@@ -1,15 +1,20 @@
 /* CFarmBuildingRole.cpp - CFarmBuildingRole (CFarmBuildingRole.hpp): 0x4256C0 (slot 2, the scalar deleting destructor),
    0x4256E0 (its body), 0x425680 (slot 0), 0x425690 (slot 10), 0x4256A0 (slot 11), 0x425640 (slot 13), 0x425650 (slot 14),
-   0x425660 (slot 17), 0x4256B0 (slot 23), 0x425670 (slot 28), 0x42FD70 (slot 1, the dump). Not rebuilt: see the header. */
+   0x425660 (slot 17), 0x430480 (slot 18), 0x4256B0 (slot 23), 0x425670 (slot 28), 0x42FD70 (slot 1, the dump). Not rebuilt: see the header. */
 #include "s4.h"
 #include "msvc6.h"
 #include "game/EntityConstants.hpp"
 #include "game/roles/buildings/CFarmBuildingRole.hpp"
 #include "game/roles/IBuildingRole.hpp"
+#include "game/objects/ObjectBase.hpp"
+#include "game/CObjectList.hpp"
+
+using game::simulation::CObjectList;
 
 /* game globals and original functions */
 #define FARM_TYPE_ID              GAME_VAR(int, 0x00628AAC)                /* the role's type id (slot 0) */
 #define FARM_SLOT28_VALUE         8                                        /* the value of slot 28 */
+#define FARM_OBJECT_FLAG_BIT      0x10                                     /* bit of the object's flags set or cleared by slot 18 */
 
 namespace game {
 namespace roles {
@@ -50,6 +55,17 @@ bool CFarmBuildingRole::ReturnTrueSlot11()
 
 /* 0x42FD70 (thiscall, one argument: the stream; ret 4): virtual slot 1, the dump. The base dump is IBuildingRole::Dump (0x429070);
    then " 1 " and the word objectId (+0x17C, unsigned). */
+/* 0x430480 (thiscall, two arguments: an unused int, the flag byte; ret 8): virtual slot 18. The object of the table entry
+   objectId gets the bit 0x10 of its flags (field14) set when the byte is not zero, cleared otherwise. */
+void CFarmBuildingRole::SetObjectFlag10(int unused, uint8_t set)
+{
+    (void)unused;
+    game::simulation::ObjectBase *object = CObjectList::Instance()[objectId];
+    if (set != 0)
+        object->field14 |= FARM_OBJECT_FLAG_BIT;
+    else
+        object->field14 &= ~FARM_OBJECT_FLAG_BIT;
+}
 void CFarmBuildingRole::Dump(msvc6::OStream &stream)
 {
     IBuildingRole::Dump(stream);
@@ -160,6 +176,12 @@ CC_THISCALL void S4R_CFarmBuildingRole_NoOpSlot17(game::roles::buildings::CFarmB
 CC_THISCALL void S4R_CFarmBuildingRole_NoOpSlot23(game::roles::buildings::CFarmBuildingRole *self, int a, int b)
 {
     self->NoOpSlot23(a, b);
+    S4R_NO_TAIL_JUMP();
+}
+
+CC_THISCALL void S4R_CFarmBuildingRole_SetObjectFlag10(game::roles::buildings::CFarmBuildingRole *self, int unused, uint8_t set)
+{
+    self->SetObjectFlag10(unused, set);
     S4R_NO_TAIL_JUMP();
 }
 
