@@ -7,7 +7,7 @@
    the interface.
 
    Fields after the interface's 0x178 bytes (the body 0x439E00, the slot 3 0x43A3D0, the slot 7 0x43A2C0):
-     +0x178 footprint: the record of the footprint table (0x68CFB0, 0x350-byte records) chosen by slot 7 (not rebuilt)
+     +0x178 footprint: the record of the footprint table (0x68CFB0, 0x350-byte records) chosen by slot 7 (SelectFootprint)
      +0x1B0 ids / +0x1B4 idsEnd / +0x1B8 idsCap: a vector of 16-bit object ids (the body frees the begin pointer) */
 #ifndef S4R_CSTORAGEBUILDINGROLE_HPP
 #define S4R_CSTORAGEBUILDINGROLE_HPP
@@ -59,8 +59,13 @@ public:
     /* 0x439DA0 (thiscall, no arguments; ret 0): virtual slot 28, the kind number of the storage (0xC) */
     int KindSlot28();
 
+    /* 0x43A2C0 (thiscall, one argument: the object; ret 4): virtual slot 7. The footprint record of the object (the barrack's rule:
+       index 83 * (byte +0x20 & 0xF) + word +0xC, records of 0x350 bytes) goes to +0x178; then 0x43AED0 (the original) gets the sector
+       word of the object (0x4202D0). */
+    void SelectFootprint(game::simulation::ObjectBase *obj);
+
     /* the fields after the interface's 0x178 bytes (see the header comment) */
-    void     *footprint;    /* +0x178: the footprint record of the object (set by slot 7, not rebuilt) */
+    void     *footprint;    /* +0x178: the footprint record of the object (set by slot 7, SelectFootprint) */
     int32_t   field17C;     /* +0x17C: printed by the dump (int) */
     uint8_t   field180[0x2B]; /* +0x180: 43 bytes, printed by the dump (int each) */
     char      pad1AB[0x1B0 - 0x1AB];
@@ -95,5 +100,6 @@ int CC_THISCALL S4R_CStorageBuildingRole_ReturnZeroSlot13(game::roles::buildings
 void CC_THISCALL S4R_CStorageBuildingRole_NoOpSlot17(game::roles::buildings::CStorageBuildingRole *self, int unused);
 void CC_THISCALL S4R_CStorageBuildingRole_NoOpSlot23(game::roles::buildings::CStorageBuildingRole *self, int a, int b);
 int CC_THISCALL S4R_CStorageBuildingRole_KindSlot28(game::roles::buildings::CStorageBuildingRole *self);
+void CC_THISCALL S4R_CStorageBuildingRole_SelectFootprint(game::roles::buildings::CStorageBuildingRole *self, game::simulation::ObjectBase *obj);
 
 #endif

@@ -3261,6 +3261,7 @@ static const hooks::Hook kHooks[] = {
     {0x00439DE0, {0x56, 0x8B, 0xF1, 0xE8, 0x18}, (void *)S4R_CStorageBuildingRole_ScalarDeleting, "CStorageBuildingRole::ScalarDeleting"},
     {0x00439E00, {0x51, 0x56, 0x8B, 0xF1, 0x8B}, (void *)S4R_CStorageBuildingRole_DestructorBody, "CStorageBuildingRole::DestructorBody", true},
     {0x0043A3D0, {0x56, 0x8B, 0x74, 0x24, 0x08}, (void *)S4R_CStorageBuildingRole_StartObjectTask, "CStorageBuildingRole::StartObjectTask"},
+    {0x0043A2C0, {0x56, 0x8B, 0xF1, 0x8B, 0x4C}, (void *)S4R_CStorageBuildingRole_SelectFootprint, "CStorageBuildingRole::SelectFootprint (vtable slot 7; 0x43A2C0)"},
     {0x0043A790, {0xC2, 0x04, 0x00, 0x90, 0x90}, (void *)S4R_CStorageBuildingRole_NoOpSlot17, "CStorageBuildingRole::NoOpSlot17"},
     {0x0043B390, {0x33, 0xC0, 0xC2, 0x04, 0x00}, (void *)S4R_CTradingBuildingRole_ReturnZeroSlot13, "CTradingBuildingRole::ReturnZeroSlot13"},
     {0x0043B3A0, {0xB8, 0x0D, 0x00, 0x00, 0x00}, (void *)S4R_CTradingBuildingRole_KindSlot28, "CTradingBuildingRole::KindSlot28"},

@@ -14,6 +14,9 @@
 #define STORAGE_TASK_FLAG      0x200                                    /* bit of the object's flag word (+0x14) that runs slot 22 */
 #define STORAGE_TASK_SLOT22    22                                       /* the role's virtual slot called by slot 3 */
 #define STORAGE_OBJECT_TASK    14                                       /* the task the object gets from slot 3 */
+#define STORAGE_FOOTPRINTS     ((uint8_t *)0x0068CFB0)                  /* the footprint table, 0x350-byte records */
+#define STORAGE_FOOTPRINT_SIZE 0x350u                                   /* the size of a footprint record */
+#define STORAGE_FOOTPRINT_KIND 83u                                      /* the index step of the object's kind (byte +0x20 & 0xF) */
 
 namespace game {
 namespace roles {
@@ -103,6 +106,18 @@ int CStorageBuildingRole::KindSlot28()
     return STORAGE_KIND;
 }
 
+/* 0x43A2C0 (thiscall, one argument: the object; ret 4): virtual slot 7. Sets the footprint record (see the header); then the
+   sector word of the object (0x4202D0) goes to 0x43AED0, the original that fills the id vector (not rebuilt). */
+void CStorageBuildingRole::SelectFootprint(game::simulation::ObjectBase *obj)
+{
+    uint8_t kind = obj->byte20 & 0xF;
+    uint16_t word0C = *reinterpret_cast<uint16_t *>(reinterpret_cast<uint8_t *>(obj) + 0x0C);
+    uint32_t index = STORAGE_FOOTPRINT_KIND * kind + word0C;
+    footprint = STORAGE_FOOTPRINTS + STORAGE_FOOTPRINT_SIZE * index;
+    const uint32_t sector = ((uint32_t (CC_THISCALL *)(void *))0x004202D0)(obj);
+    ((void (CC_THISCALL *)(void *, int))0x0043AED0)(this, (int)sector);
+}
+
 }
 }
 }
@@ -171,4 +186,10 @@ CC_THISCALL int S4R_CStorageBuildingRole_KindSlot28(game::roles::buildings::CSto
     int r = self->KindSlot28();
     S4R_NO_TAIL_JUMP();
     return r;
+}
+
+CC_THISCALL void S4R_CStorageBuildingRole_SelectFootprint(game::roles::buildings::CStorageBuildingRole *self, game::simulation::ObjectBase *obj)
+{
+    self->SelectFootprint(obj);
+    S4R_NO_TAIL_JUMP();
 }
