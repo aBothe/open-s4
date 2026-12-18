@@ -330,6 +330,24 @@ void CWalking::SetVtableOnly()
     vtbl = WALK_VTBL;
 }
 
+/* 0x414250 (thiscall, one argument: pos; ret 4): the current position (+0x18) becomes the argument */
+void CWalking::SetPos(game::map::MapPosition value)
+{
+    pos = value;
+}
+
+/* 0x4142B0 (thiscall, one argument: the count; ret 4): stepCount (+0x24) becomes the argument */
+void CWalking::SetStepCount(int value)
+{
+    stepCount = value;
+}
+
+/* 0x414320 (thiscall, one argument: pos; ret 4): nextPos (+0x2C), the position Walk moves to next, becomes the argument */
+void CWalking::SetNextPos(game::map::MapPosition value)
+{
+    nextPos = value;
+}
+
 /* 0x523AA0 (thiscall, two arguments: target, flags): the goal becomes none through the virtual slot 2 (the same
    function in all five tables; it is rebuilt in the next step), then the walker joins target's job list */
 void CWalking::SetFlagsAndAttach(CWalking *target, int flags)
@@ -605,6 +623,9 @@ void CC_FASTCALL S4R_CWalkingBase_DestroyBase(game::movement::CWalking *self) { 
 void *CC_THISCALL S4R_CWalkingBase_DeletingDestructor(game::movement::CWalking *self, int flags) { return self->DeletingDestructor(flags); }
 void *CC_THISCALL S4R_CWalking_AbstractDeletingDestructor(game::movement::CWalking *self, int flags) { return self->AbstractDeletingDestructor(flags); }
 void CC_THISCALL S4R_CWalking_SetVtableOnly(game::movement::CWalking *self) { self->SetVtableOnly(); __asm__ __volatile__("" ::: "memory"); }
+void CC_THISCALL S4R_CWalking_SetPos(game::movement::CWalking *self, int value) { self->SetPos(game::map::MapPosition(value)); S4R_NO_TAIL_JUMP(); }
+void CC_THISCALL S4R_CWalking_SetStepCount(game::movement::CWalking *self, int value) { self->SetStepCount(value); S4R_NO_TAIL_JUMP(); }
+void CC_THISCALL S4R_CWalking_SetNextPos(game::movement::CWalking *self, int value) { self->SetNextPos(game::map::MapPosition(value)); S4R_NO_TAIL_JUMP(); }
 void CC_THISCALL S4R_CWalkingBase_SetPosition(game::movement::CWalking *self, int pos, int flags) { self->SetPosition(game::map::MapPosition(pos), flags); }
 void CC_THISCALL S4R_CWalkingBase_SpreadJob(game::movement::CWalking *self, int center, int flags) { self->SpreadJob(center, flags); }
 void CC_THISCALL S4R_CWalkingBase_GoalCheck(game::movement::CWalking *self, int pos) { self->GoalCheck(game::map::MapPosition(pos)); }

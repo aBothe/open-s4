@@ -71,6 +71,12 @@ public:
     void Dump(msvc6::OStream &os);
     int State() const;
     void SetState(int value);
+    /* 0x414250 (thiscall, one argument: pos; ret 4): the current position (+0x18) becomes the argument */
+    void SetPos(game::map::MapPosition value);
+    /* 0x4142B0 (thiscall, one argument: the count; ret 4): stepCount (+0x24) becomes the argument */
+    void SetStepCount(int value);
+    /* 0x414320 (thiscall, one argument: pos; ret 4): nextPos (+0x2C), the position Walk moves to next, becomes the argument */
+    void SetNextPos(game::map::MapPosition value);
     /* 0x524CC0 (thiscall, no argument; slot 8 of all five vtables): the next position (+0x2C) while the state is 6 or 9
        (the state dword compared as an unsigned value, so a state above 9 gives -1); -1 otherwise */
     game::map::MapPosition PendingNextPos() const;
@@ -231,6 +237,9 @@ void CC_FASTCALL S4R_CWalkingBase_DestroyBase(game::movement::CWalking *self);
 void *CC_THISCALL S4R_CWalkingBase_DeletingDestructor(game::movement::CWalking *self, int flags);
 void *CC_THISCALL S4R_CWalking_AbstractDeletingDestructor(game::movement::CWalking *self, int flags);
 void CC_THISCALL S4R_CWalking_SetVtableOnly(game::movement::CWalking *self);
+void CC_THISCALL S4R_CWalking_SetPos(game::movement::CWalking *self, int value);
+void CC_THISCALL S4R_CWalking_SetStepCount(game::movement::CWalking *self, int value);
+void CC_THISCALL S4R_CWalking_SetNextPos(game::movement::CWalking *self, int value);
 void CC_THISCALL S4R_CWalkingBase_SetPosition(game::movement::CWalking *self, int pos, int flags);
 void CC_THISCALL S4R_CWalkingBase_SpreadJob(game::movement::CWalking *self, int center, int flags);
 void CC_THISCALL S4R_CWalkingBase_GoalCheck(game::movement::CWalking *self, int pos);
