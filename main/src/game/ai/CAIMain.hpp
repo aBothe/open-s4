@@ -70,6 +70,9 @@ public:
        pointer at 0xA32A04 (its type is not named; the field at +0x4C is used as is), then stores the width (0x7D8948), the
        object's +0x4C (0x7D894C), clears the game tick (0x7D8950) and 0x7D8940. Still called by address from Start. Static. */
     static void StartPartGlobals();
+    /* 0x5085E0 (cdecl, no arguments, ret 0): the AI tick of this frame: the game tick (0x7D8950) becomes the dword at +0x20 of
+       the game clock object (the object at 0xA32A04, game::CGameClock::Tick). Called first by Update. Static. */
+    static void SetTickValue();
 
     const void *vtable;                              /* +0x00: 0x5F6628 (set by the constructor) */
     uint8_t     active;                              /* +0x04: the manager is running (set by Start, cleared by Stop) */
@@ -108,6 +111,7 @@ void CC_THISCALL S4R_CAIMain_Start(game::ai::CAIMain *self);                  /*
 void CC_THISCALL S4R_CAIMain_Stop(game::ai::CAIMain *self);                   /* 0x50AF40 (slot 5) */
 void CC_CDECL S4R_CAIMain_StopPartGlobals_5085C0(void);                 /* 0x5085C0 (cdecl, ret 0) */
 void CC_CDECL S4R_CAIMain_StartPartGlobals_508590(void);                /* 0x508590 (cdecl, ret 0) */
+void CC_CDECL S4R_CAIMain_SetTickValue_5085E0(void);                    /* 0x5085E0 (cdecl, ret 0) */
 bool CC_THISCALL S4R_CAIMain_IsActive(game::ai::CAIMain *self);               /* 0x50AF30 (slot 4) */
 void CC_THISCALL S4R_CAIMain_Update(game::ai::CAIMain *self);                 /* 0x50AFC0 (slot 6) */
 void CC_THISCALL S4R_CAIMain_PlayerAdded(game::ai::CAIMain *self, int player);   /* 0x50B020 (slot 7) */

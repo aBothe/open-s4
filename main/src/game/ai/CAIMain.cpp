@@ -22,6 +22,7 @@
 #include "game/ai/CAIPlayerSlotTable.hpp"
 #include "game/ai/agents/CAIAgent.hpp"
 #include "game/ai/agents/CAIAgentEvaluation.hpp"
+#include "game/CGameClock.hpp"
 #include "util/CTraceRing.hpp"
 #include "game/ai/AIConstants.hpp"
 #include "game/map/MapSector.hpp"
@@ -48,7 +49,6 @@ using game::ai::CAIMain;
 #define FUN_00508FF0_Start         ((void (CC_CDECL *)(void))0x00508FF0)                      /* ret 0 (a machine id check) */
 #define FUN_00515030_Stop          ((void (CC_CDECL *)(void))0x00515030)                      /* ret 0 */
 #define FUN_0050C740_CreatePlayer  ((void *(CC_CDECL *)(int, void *))0x0050C740)              /* ret 0: (player, arg) */
-#define FUN_005085E0_SetTickValue ((void (CC_CDECL *)(void))0x005085E0)  /* ret 0: g_aiTickValue = [[0xA32A04] + 0x20] */
 #define FUN_0050E890_Step         ((void (CC_CDECL *)(void))0x0050E890)  /* ret 0 */
 #define FUN_005153F0_Step         ((void (CC_CDECL *)(void))0x005153F0)  /* ret 0 */
 
@@ -117,6 +117,13 @@ void CAIMain::StartPartGlobals()
     GAME_VAR(uint32_t, 0x007D8940) = 0;
 }
 
+/* 0x5085E0 (cdecl, no arguments, ret 0): the game tick of the AI (0x7D8950) takes the dword at +0x20 of the clock object at
+   0xA32A04 (the same read as CGameClock::Tick: the pointer is loaded, then the dword). Update calls it first. */
+void CAIMain::SetTickValue()
+{
+    AI_GAME_TICK = static_cast<uint32_t>(game::CGameClock::Tick());
+}
+
 /* 0x50AF40 (ret 0): slot 5, Stop. When the manager is active: all players are removed (slot 9), the parts stop,
    and the active flag is cleared. */
 void CAIMain::Stop()
@@ -152,7 +159,7 @@ void CAIMain::CreatePlayer(int player, io::stream::CMemStream *arg)
 /* 0x50AFC0 (ret 0): the AI tick. The eco and scheduler steps run only when a player has an AI object (flags != 0). */
 void CAIMain::Update()
 {
-    FUN_005085E0_SetTickValue();
+    SetTickValue();
     FUN_0050E890_Step();
     if (this->flags == 0)
         return;
@@ -404,6 +411,13 @@ void CC_CDECL S4R_CAIMain_StopPartGlobals_5085C0(void)
 void CC_CDECL S4R_CAIMain_StartPartGlobals_508590(void)
 {
     game::ai::CAIMain::StartPartGlobals();
+    S4R_NO_TAIL_JUMP();   /* keeps the ret 0 here (no tail jump) */
+}
+
+/* 0x5085E0: thunk to CAIMain::SetTickValue (cdecl, ret 0) */
+void CC_CDECL S4R_CAIMain_SetTickValue_5085E0(void)
+{
+    game::ai::CAIMain::SetTickValue();
     S4R_NO_TAIL_JUMP();   /* keeps the ret 0 here (no tail jump) */
 }
 

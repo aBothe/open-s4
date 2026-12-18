@@ -287,6 +287,14 @@ bool CAStar64::Search(game::map::MapPosition start, game::map::MapPosition goal,
     }
 }
 
+/* 0x5194A0 (cdecl, no arguments, ret 0): the open list is emptied: the count (0x8079E0) and the sentinel's key (0x8079E4) are 0 */
+void CAStar64::ResetOpen()
+{
+    util::MinHeap &open = Open();
+    open.count = 0;
+    open.At(0).key = 0;
+}
+
 }
 
 /* the hook entries */
@@ -301,3 +309,9 @@ bool CC_CDECL S4R_CAStar64_SetupWindow(unsigned start, unsigned goal)
 }
 bool CC_CDECL S4R_CAStar64_VisitedTest(unsigned cell, unsigned newCost) { return game::astar::CAStar64::VisitedTest(cell, newCost); }
 void CC_CDECL S4R_CAStar64_BackStep(uint8_t *path) { game::astar::CAStar64::BackStep(path); }
+/* 0x5194A0: thunk to CAStar64::ResetOpen (cdecl, ret 0) */
+void CC_CDECL S4R_CAStar64_ResetOpen_5194A0(void)
+{
+    game::astar::CAStar64::ResetOpen();
+    S4R_NO_TAIL_JUMP();   /* keeps the ret 0 here (no tail jump) */
+}

@@ -61,6 +61,8 @@ public:
     static unsigned &StartCell() { return *reinterpret_cast<unsigned *>(0x008179E4); }
     static uint32_t *Records() { return reinterpret_cast<uint32_t *>(0x008179E8); }
     static util::MinHeap &Open() { return *reinterpret_cast<util::MinHeap *>(0x008079E0); }
+    /* 0x5194A0 (cdecl, no arguments, ret 0): empties the open list: its count (+0) and the key of the sentinel (+4) become 0. Static. */
+    static void ResetOpen();
 
     /* the map tables the callbacks read (the map's data; not owned by this class) */
     static uint8_t *BlockedBytes() { return *reinterpret_cast<uint8_t **>(0x00681CF0); }
@@ -81,5 +83,6 @@ bool CC_THISCALL S4R_CAStar64_Search(game::astar::CAStar64 *self, unsigned start
 bool CC_CDECL S4R_CAStar64_SetupWindow(unsigned start, unsigned goal);
 bool CC_CDECL S4R_CAStar64_VisitedTest(unsigned cell, unsigned newCost);
 void CC_CDECL S4R_CAStar64_BackStep(uint8_t *path);
+void CC_CDECL S4R_CAStar64_ResetOpen_5194A0(void);
 
 #endif
