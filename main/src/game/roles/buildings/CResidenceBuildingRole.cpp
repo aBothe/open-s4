@@ -1,8 +1,8 @@
 /* CResidenceBuildingRole.cpp - CResidenceBuildingRole (CResidenceBuildingRole.hpp): 0x425520 (ScalarDeleting), 0x425540 (Release),
    0x4254F0 (TypeId), 0x4254E0 (Kind), 0x425500 (ReturnTrue), 0x4254B0 (Zero13), 0x4254C0 (Zero14), 0x4254D0 (NoOp17),
    0x425510 (NoOp23), 0x4378F0 (BaseStepThrough), 0x437630 (SetEntry).
-   0x4374E0 (Dump, slot 1), 0x437930 (SubtractLimitFromStatistic, slot 11), 0x437540 (Start, slot 6).
-   Not rebuilt yet (original code): 0x437690 (slot 3),
+   0x4374E0 (Dump, slot 1), 0x437930 (SubtractLimitFromStatistic, slot 11), 0x437540 (Start, slot 6), 0x437690 (RunState, slot 3).
+   Not rebuilt yet (original code):
    0x437970 (slot 22), and the factory 0x424F76 (the object's allocation and the call of the constructor 0x428D10). */
 #include "s4.h"
 #include "msvc6.h"
@@ -16,11 +16,22 @@
 #include "game/CStatistic.hpp"
 #include "game/ecosector/CEcoSectorManager.hpp"
 #include "game/ai/CAIMain.hpp"
+#include "game/CSettlers.hpp"
+#include "game/map/Landscape.hpp"
+#include "game/map/TileRecord.hpp"
+#include "game/roles/piles/PileConstants.hpp"
 
 /* game globals and original functions */
 #define RESIDENCE_TYPE_ID    GAME_VAR(int, 0x00629220)              /* the role's type id (slot 0) */
 #define RESIDENCE_KIND       0xE
 #define ORIG_ROLE_BASE_INIT  ((void (CC_THISCALL *)(void *, void *))0x0042A160)              /* thiscall(role, object), ret 4 */                                     /* the residence's kind number (slot 28) */
+
+/* 0x457F10 (thiscall on the settler manager; the x and y arguments by pointer, in and out, then the sector; ret 0xC; bool): finds
+   a free cell near (x, y) for the sector. Not rebuilt yet. */
+#define ORIG_SETTLER_FIND_CELL ((bool (CC_THISCALL *)(void *, int *, int *, int))0x00457F10)
+/* 0x4B91A0 (thiscall on the statistics object at 0x795938; arguments (group, 1); ret 8): one step of the group's statistic.
+   Not rebuilt yet. */
+#define ORIG_STATISTIC_STEP ((void (CC_THISCALL *)(void *, int, int))0x004B91A0)
 
 /* the building type table: 0x350-byte entries; the index is 83 * (the low nibble of +0x20) + the word at +0x0C */
 
@@ -34,6 +45,58 @@ namespace {
 int32_t EntryLimit(void *entry)
 {
     return *reinterpret_cast<int32_t *>(reinterpret_cast<uint8_t *>(entry) + 0x1F0);
+}
+
+}
+
+namespace {
+
+/* the byte at an offset of a building type entry (unsigned and signed reads) */
+uint8_t EntryU8(void *entry, uint32_t offset)
+{
+    return *(reinterpret_cast<uint8_t *>(entry) + offset);
+}
+
+int8_t EntryS8(void *entry, uint32_t offset)
+{
+    return *reinterpret_cast<int8_t *>(reinterpret_cast<uint8_t *>(entry) + offset);
+}
+
+/* the local player's number (the global at 0x7D2080) */
+int32_t LocalPlayerNumber()
+{
+    return *reinterpret_cast<const int32_t *>(0x007D2080);
+}
+
+/* the settler cap: 10000 / the player count when there are more than 4 players, else 2500 (the player count at 0x7D207C, signed) */
+int32_t SettlerCap()
+{
+    const int32_t players = *reinterpret_cast<const int32_t *>(0x007D207C);
+    return players > 4 ? 10000 / players : 2500;
+}
+
+/* the settler count of a group: the kinds 1 to 66 of the group's row in the second table of the settler manager (grids[1] at 0x988,
+   67 dwords a group; this pointer is grids[1][1], the kind 1 of the group 0) */
+int32_t GroupSettlerTotal(int32_t group)
+{
+    const uint32_t *table = reinterpret_cast<const uint32_t *>(0x0072CDDC);
+    int32_t total = 0;
+    for (int32_t kind = 0; kind < 66; ++kind)
+        total += static_cast<int32_t>(table[67 * group + kind]);
+    return total;
+}
+
+/* slot 22 of a role, called with (object, arg) */
+void CallSlot22(void *role, void *obj, int arg)
+{
+    ((void (CC_THISCALL *)(void *, void *, int))VFUNC(role, 22))(role, obj, arg);
+}
+
+/* the AI notice that a residence of the group reached its limit: slot 11 of the AI manager with (8, group, the object's id, 0) */
+void NoticeLimitReached(game::simulation::ObjectBase *obj, int group)
+{
+    void *ai = game::ai::CAIMain::Current();
+    ((void (CC_THISCALL *)(void *, int, int, int, int))VFUNC(ai, 11))(ai, 8, group, obj->id, 0);
 }
 
 }
@@ -171,8 +234,7 @@ void game::roles::buildings::CResidenceBuildingRole::Start(game::simulation::Obj
         else
         {
             count = static_cast<uint8_t>(limit + 1);
-            void *ai = game::ai::CAIMain::Current();
-            ((void (CC_THISCALL *)(void *, int, int, int, int))VFUNC(ai, 11))(ai, 8, group, obj->id, 0);
+            NoticeLimitReached(obj, group);
         }
     }
     eco.Step();
@@ -182,9 +244,96 @@ void game::roles::buildings::CResidenceBuildingRole::Start(game::simulation::Obj
         obj->RegisterForLogicUpdate(0x1F);
 }
 
+/* 0x437690 (thiscall, one argument: the object; ret 4): virtual slot 3, the state machine of the residence. When the object's bit
+   0x200 is set, slot 22 runs with 1 first. State 2 counts flag05 up to the entry's byte at +0x1E0 (logic update 0xE each step); past
+   it, state 3 starts while the counter is below the limit (logic update 1). State 3 places a settler while the counter is below the
+   limit: the eco sector of the object's cell gives the cell search (0x457F10), the settler count of the group must be below the cap,
+   and AddSettler adds the entry's kind. A settler counts a step of the statistic, and the counter goes up. At the limit the AI gets
+   its notice and the function returns. The tail registers the next logic update: 0xE with state 2 when the entry's byte at +0x1E0
+   is set, else 0x1F. */
+void game::roles::buildings::CResidenceBuildingRole::RunState(game::simulation::ObjectBase *obj)
+{
+    if ((obj->field14 & 0x200) != 0)
+        CallSlot22(this, obj, 1);
+    if (active == 2)
+    {
+        if (flag05 <= EntryU8(typeEntry, 0x1E0))
+        {
+            flag05 = static_cast<uint8_t>(flag05 + 1);
+            obj->RegisterForLogicUpdate(0xE);
+            return;
+        }
+        if (static_cast<int32_t>(count) >= EntryLimit(typeEntry))
+            return;
+        flag05 = 0;
+        active = 3;
+        obj->RegisterForLogicUpdate(1);
+        return;
+    }
+    if (active != 3)
+        return;
+    const int32_t limit = EntryLimit(typeEntry);
+    if (static_cast<int32_t>(count) >= limit)
+        return;
+
+    /* the object's position: x in the low word, y in the high word; the cell index is y * width + x */
+    const uint32_t pos = static_cast<uint32_t>(obj->pos);
+    const int32_t x = static_cast<int32_t>(pos & 0xFFFF);
+    const int32_t y = static_cast<int32_t>(pos) >> 16;
+    const int32_t width = game::map::Landscape::Get().Size();
+    const uint16_t record = PILE_CELL_IDS[width * y + x];
+    const int32_t group = obj->byte20 >> 4;
+    const uint16_t ecoSector = game::map::TileRecord::At(record).EcoSector();
+
+    if (GroupSettlerTotal(group) < SettlerCap())
+    {
+        int32_t cellX = x;
+        int32_t cellY = y;
+        if (ORIG_SETTLER_FIND_CELL(&game::simulation::CSettlers::Instance(), &cellX, &cellY, ecoSector))
+        {
+            const int32_t kind = EntryS8(typeEntry, 0x1DE);
+            const uint32_t id = game::simulation::CSettlers::Instance().AddSettler(
+                static_cast<uint32_t>(cellX), static_cast<uint32_t>(cellY), static_cast<uint32_t>(group),
+                static_cast<uint32_t>(kind), 0);
+            if (static_cast<int32_t>(id) > 0)
+            {
+                ORIG_STATISTIC_STEP(reinterpret_cast<void *>(0x00795938), group, 1);
+                count = static_cast<uint8_t>(count + 1);
+                if (static_cast<int32_t>(count) >= limit)
+                {
+                    NoticeLimitReached(obj, group);
+                    if (((obj->field14 & 0x200) != 0) && group == LocalPlayerNumber())
+                        CallSlot22(this, obj, 1);
+                    return;
+                }
+                if (((obj->field14 & 0x200) != 0) && group == LocalPlayerNumber())
+                    CallSlot22(this, obj, 1);
+            }
+        }
+    }
+
+    /* the tail: the next logic update */
+    if (EntryU8(typeEntry, 0x1E0) != 0)
+    {
+        flag05 = 0;
+        obj->RegisterForLogicUpdate(0xE);
+        active = 2;
+    }
+    else
+    {
+        obj->RegisterForLogicUpdate(0x1F);
+    }
+}
+
 CC_THISCALL void S4R_CResidenceBuildingRole_Start(game::roles::buildings::CResidenceBuildingRole *self, game::simulation::ObjectBase *obj)
 {
     self->Start(obj);
+    S4R_NO_TAIL_JUMP();
+}
+
+CC_THISCALL void S4R_CResidenceBuildingRole_RunState(game::roles::buildings::CResidenceBuildingRole *self, game::simulation::ObjectBase *obj)
+{
+    self->RunState(obj);
     S4R_NO_TAIL_JUMP();
 }
 

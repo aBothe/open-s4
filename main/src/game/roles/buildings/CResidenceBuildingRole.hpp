@@ -2,8 +2,8 @@
    The object is 0x180 bytes (the factory at 0x424F76 pushes 0x180; the base constructor 0x428D10 is the one of IBuildingRole).
    The base part ends at 0x178, so the fields below start there.
    Only the small slots are rebuilt here: the destructor (slot 2), the type and kind (slots 0 and 28), the constant slots (10, 13,
-   14, 17, 23), the base step forward (slot 5), the table entry setter (slot 7) and the dump (slot 1, 0x4374E0), slot 11 (0x437930) and slot 6 (0x437540). Still original:
-   slots 3 (0x437690) and 22 (0x437970). */
+   14, 17, 23), the base step forward (slot 5), the table entry setter (slot 7) and the dump (slot 1, 0x4374E0), slot 3 (0x437690), slot 11 (0x437930) and slot 6 (0x437540). Still original:
+   slot 22 (0x437970). */
 #ifndef S4R_CRESIDENCEBUILDINGROLE_HPP
 #define S4R_CRESIDENCEBUILDINGROLE_HPP
 
@@ -68,6 +68,10 @@ public:
        the counter = 0, the statistic gets the entry's limit, the eco sector count and step, the logic update). */
     void Start(game::simulation::ObjectBase *obj);
 
+    /* 0x437690 (thiscall, one argument: the object; ret 4): virtual slot 3, the state machine of the residence (state 2 counts flag05 up
+       to the entry's byte at +0x1E0; state 3 places the settlers while the counter is below the limit). */
+    void RunState(game::simulation::ObjectBase *obj);
+
     /* the fields after the IBuildingRole part (its size is 0x178) */
     void    *typeEntry;     /* +0x178: the building type table entry of the object (set by SetEntry; 0x350 bytes each) */
     uint8_t  count;         /* +0x17C: the residence's counter (compared with the entry's limit at +0x1F0 by the original code) */
@@ -101,5 +105,6 @@ void CC_THISCALL S4R_CResidenceBuildingRole_Dump(game::roles::buildings::CReside
 void CC_THISCALL S4R_CResidenceBuildingRole_SetEntry(game::roles::buildings::CResidenceBuildingRole *self, game::simulation::ObjectBase *obj);
 uint8_t CC_THISCALL S4R_CResidenceBuildingRole_SubtractLimitFromStatistic(game::roles::buildings::CResidenceBuildingRole *self);
 void CC_THISCALL S4R_CResidenceBuildingRole_Start(game::roles::buildings::CResidenceBuildingRole *self, game::simulation::ObjectBase *obj);
+void CC_THISCALL S4R_CResidenceBuildingRole_RunState(game::roles::buildings::CResidenceBuildingRole *self, game::simulation::ObjectBase *obj);
 
 #endif
