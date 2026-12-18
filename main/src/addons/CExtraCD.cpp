@@ -48,6 +48,16 @@ using io::S4R_FileExists;
 /* 0x4e3eb0 */
 CExtraCD::~CExtraCD() { CExtraCD::Reset(); }
 
+/* 0x4e3e90 (slot 0; thiscall, one stack argument; ret 4): the body is the non-virtual call of 0x4e3eb0, then game_delete
+ * when bit 0 of flags is set; returns this */
+void *CExtraCD::DeletingDestructor(uint8_t flags)
+{
+    this->CExtraCD::~CExtraCD();
+    if (flags & 1)
+        game_delete(this);
+    return this;
+}
+
 /* 0x4e3f30 - forget the GUI set and the cached detection result */
 void CExtraCD::Reset()
 {
@@ -167,3 +177,12 @@ void CExtraCD::ShowStartScreenOf(const char *guiSetFile, int screen, bool onlyIf
 /* Entry points for the hooks on the original member functions (qualified calls, no virtual dispatch) */
 bool CC_THISCALL S4R_ExtraCD_IsAvailable(addons::CExtraCD *self) { return self->CExtraCD::IsAvailable(); }
 void CC_THISCALL S4R_ExtraCD_ShowMainScreen(addons::CExtraCD *self, int a, int b) { self->CExtraCD::ShowMainScreen(a, b); }
+
+/* 0x4e3e90: thunk to CExtraCD::DeletingDestructor */
+void *CC_THISCALL S4R_ExtraCD_DeletingDestructor(addons::CExtraCD *self, uint8_t flags)
+{
+    void *r = self->DeletingDestructor(flags);
+    /* not a tail call: a jump at the end would hide this slot's ret 4 from tools/checkrets.py */
+    S4R_NO_TAIL_JUMP();
+    return r;
+}

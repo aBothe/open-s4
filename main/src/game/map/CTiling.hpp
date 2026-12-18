@@ -50,6 +50,13 @@ public:
        the argument is below 0x4000 (as unsigned), returned when it is negative, else 0; 0 for an argument of 0x4000 or more */
     int32_t NegativeOrZeroTable8F3E0C(int32_t index);
 
+    /* 0x522DF0 (thiscall, one argument, ret 4; vtable slot 11): the packed position (dword +8) of the tile whose eco sector (word
+       +6) is the argument, 0 when there is none. The argument must be 1 to 0x4000 and its entry in the table 0x8F3E0C positive.
+       A word cache at 0x86BE04 (by eco sector) and the cursor at 0x86BE00 narrow the search: the cached record is tried first,
+       then the records from the cursor up to the count at 0x869D3C, then the records 10 to the cursor; the cursor moves to the
+       record found (and to 10 when none is found). */
+    uint32_t PositionOfEcoSector(int32_t ecoSector);
+
     /* 0x522F20 (thiscall, no arguments; ret 0; virtual slot 14): returns the global at 0x009A40FC (not named yet) */
     int32_t ReturnGlobal9A40FC();
 
@@ -287,6 +294,7 @@ void CC_CDECL S4R_CTiling_InitRecords(uint32_t tag);
 void CC_CDECL S4R_CTiling_InitRecordsDefault();
 void CC_CDECL S4R_CTiling_UpdateEdgeFlag(int32_t x, int32_t y);
 void CC_CDECL S4R_CTiling_UpdateEdgeFlagsForBlocks();
+uint32_t CC_THISCALL S4R_CTiling_PositionOfEcoSector(game::map::CTiling *self, int32_t ecoSector);
 void CC_CDECL S4R_CTiling_Setup(int32_t width, void *cells, void *flags, void *extra);
 void CC_FASTCALL S4R_CTiling_ResetBlockTable(void *block);
 uint32_t CC_THISCALL S4R_CTiling_AllocateSlot(void *block, uint8_t flag);

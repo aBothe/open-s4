@@ -31,6 +31,64 @@ int32_t CTiling::NegativeOrZeroTable8F3E0C(int32_t index)
     return value < 0 ? value : 0;
 }
 
+/* 0x522DF0 (thiscall, one argument, ret 4; vtable slot 11): see the header */
+uint32_t CTiling::PositionOfEcoSector(int32_t ecoSector)
+{
+    const uint32_t id = static_cast<uint32_t>(ecoSector);
+    if (id - 1 >= 0x3FFF) {
+        return 0;
+    }
+    if (GAME_VAR(int32_t, 0x008F3E0C + static_cast<uintptr_t>(id) * 4) <= 0) {
+        return 0;
+    }
+
+    /* the cached record: its index is the word at 0x86BE04 + 2 * id, used when it lies in 10 .. 0x7FFE */
+    const uint32_t cached = GAME_VAR(uint16_t, 0x0086BE04 + static_cast<uintptr_t>(id) * 2);
+    if (cached - 10 <= 0x7FF4) {
+        const uintptr_t record = 0x009040F8 + static_cast<uintptr_t>(cached) * 20;
+        if (GAME_VAR(uint32_t, record) < 0xFFFFFFFD && GAME_VAR(uint16_t, record + 6) == id) {
+            return GAME_VAR(uint32_t, record + 8);
+        }
+    }
+
+    /* the scan: from the cursor (reset to 10 when it is below 10 or above the count), then from 10 to the cursor */
+    int32_t cursor = GAME_VAR(int32_t, 0x0086BE00);
+    const int32_t count = GAME_VAR(int32_t, 0x00869D3C);
+    if (cursor < 10 || cursor > count) {
+        cursor = 10;
+        GAME_VAR(int32_t, 0x0086BE00) = 10;
+    }
+
+    for (int32_t r = cursor; r <= count; ++r) {
+        const uintptr_t record = 0x009040F8 + static_cast<uintptr_t>(static_cast<uint32_t>(r)) * 20;
+        if (GAME_VAR(uint32_t, record) < 0xFFFFFFFD) {
+            const uint32_t key = GAME_VAR(uint16_t, record + 6);
+            if (static_cast<int32_t>(key) > 0) {
+                GAME_VAR(uint16_t, 0x0086BE04 + static_cast<uintptr_t>(key) * 2) = static_cast<uint16_t>(r);
+                if (key == id) {
+                    GAME_VAR(int32_t, 0x0086BE00) = r;
+                    return GAME_VAR(uint32_t, record + 8);
+                }
+            }
+        }
+    }
+    for (int32_t r = 10; r <= cursor; ++r) {
+        const uintptr_t record = 0x009040F8 + static_cast<uintptr_t>(static_cast<uint32_t>(r)) * 20;
+        if (GAME_VAR(uint32_t, record) < 0xFFFFFFFD) {
+            const uint32_t key = GAME_VAR(uint16_t, record + 6);
+            if (static_cast<int32_t>(key) > 0) {
+                GAME_VAR(uint16_t, 0x0086BE04 + static_cast<uintptr_t>(key) * 2) = static_cast<uint16_t>(r);
+                if (key == id) {
+                    GAME_VAR(int32_t, 0x0086BE00) = r;
+                    return GAME_VAR(uint32_t, record + 8);
+                }
+            }
+        }
+    }
+    GAME_VAR(int32_t, 0x0086BE00) = 10;
+    return 0;
+}
+
 } /* namespace game::map */
 
 int32_t CC_THISCALL S4R_CTiling_ClampedTable849D34(game::map::CTiling *self, int32_t index)
@@ -43,6 +101,13 @@ int32_t CC_THISCALL S4R_CTiling_ClampedTable849D34(game::map::CTiling *self, int
 int32_t CC_THISCALL S4R_CTiling_NegativeOrZeroTable8F3E0C(game::map::CTiling *self, int32_t index)
 {
     const int32_t result = self->NegativeOrZeroTable8F3E0C(index);
+    S4R_NO_TAIL_JUMP();
+    return result;
+}
+
+uint32_t CC_THISCALL S4R_CTiling_PositionOfEcoSector(game::map::CTiling *self, int32_t ecoSector)
+{
+    const uint32_t result = self->PositionOfEcoSector(ecoSector);
     S4R_NO_TAIL_JUMP();
     return result;
 }
