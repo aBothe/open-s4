@@ -151,9 +151,8 @@ uint32_t game::simulation::CCatapult::FindNeighbourCell(uint32_t unusedA, uint32
     uint8_t *self = reinterpret_cast<uint8_t *>(this);
     const int32_t start = static_cast<int8_t>(self[0x44]);
     const int32_t bound = start + 6;
-    const uint32_t packed = *reinterpret_cast<uint32_t *>(self + 0x18);
-    const int32_t x = static_cast<int32_t>(packed & 0xFFFFu);
-    const int32_t y = static_cast<int32_t>(packed) >> 16;
+    const int32_t x = pos.X();
+    const int32_t y = pos.Y();
     const int8_t *ring = reinterpret_cast<const int8_t *>(0x66E6ECu);
     int32_t esi = start;
     do {
@@ -232,9 +231,8 @@ void game::simulation::CCatapult::Slot47()
             int16_t *wa = reinterpret_cast<int16_t *>(entry + 0xA);
             int16_t *wc = reinterpret_cast<int16_t *>(entry + 0xC);
             if (kind == 8 && (*wc < 0 || *wa < 0)) {
-                const uint32_t packed = *reinterpret_cast<uint32_t *>(self + 0x18);
-                *wa = static_cast<int16_t>(packed & 0xFFFFu);
-                *wc = static_cast<int16_t>(static_cast<int32_t>(packed) >> 16);
+                *wa = static_cast<int16_t>(this->pos.X());
+                *wc = static_cast<int16_t>(this->pos.Y());
             }
             const uint32_t pos = static_cast<uint32_t>((static_cast<int32_t>(*wc) << 16) + static_cast<int32_t>(*wa));
             const uint32_t flag = (kind == 6) ? 0x200000u : 0x100000u;
@@ -432,9 +430,8 @@ void game::simulation::CCatapult::ConvertEventIntoGoal(game::simulation::CEntity
                     /* the tile record of the cell at this object's position (+0x18 of this): the cell word table 0x681DFC */
                     const uint16_t *cells = *reinterpret_cast<const uint16_t *const *>(0x00681DFCu);
                     const int32_t width = *reinterpret_cast<const int32_t *>(0x006829A8u);
-                    const uint32_t here = *reinterpret_cast<const uint32_t *>(self + 0x18);
-                    const int32_t hereY = static_cast<int32_t>(here) >> 16;
-                    const int32_t hereX = static_cast<int32_t>(here & 0xFFFFu);
+                    const int32_t hereY = this->pos.Y();
+                    const int32_t hereX = this->pos.X();
                     const uint32_t cell = cells[hereY * width + hereX];
                     const int32_t value = static_cast<int32_t>(*reinterpret_cast<const uint32_t *>(0x009040FCu + 20u * cell) >> 16);
                     game::simulation::CEntityEvent local{};
@@ -480,9 +477,8 @@ void game::simulation::CCatapult::Slot56(uint32_t objectId)
     /* the cell of the position at +0x18 (x low word, y high word) in the cell table 0x681DFC */
     const uint16_t *cells = *reinterpret_cast<const uint16_t *const *>(0x00681DFCu);
     const int32_t width = *reinterpret_cast<const int32_t *>(0x006829A8u);
-    const uint32_t here = *reinterpret_cast<const uint32_t *>(self + 0x18);
-    const int32_t hereY = static_cast<int32_t>(here) >> 16;
-    const int32_t hereX = static_cast<int32_t>(here & 0xFFFFu);
+    const int32_t hereY = this->pos.Y();
+    const int32_t hereX = this->pos.X();
     const uint32_t cell = cells[hereY * width + hereX];
     const int32_t value = static_cast<int32_t>(*reinterpret_cast<const uint32_t *>(0x009040FCu + 20u * cell) >> 16);
     game::simulation::CEntityEvent local{};
