@@ -275,3 +275,14 @@ void CC_THISCALL S4R_CFileEx_dtor(CFileEx *f)
     S4R_CFileEx_Close((char *)f + 0x50, FILEEX_H, 0x92);
     CFile_Destroy(&f->file);
 }
+
+/* 0x4074E0 (virtual slot 6 of VTBL_CFileEx; thiscall, one stack argument: the flags; ret 4; returns f): the scalar deleting
+   destructor: the destructor body (0x4073F0), then game_delete when bit 0 of the flags is set */
+io::CFileEx *CC_THISCALL S4R_CFileEx_ScalarDeleting(io::CFileEx *f, uint8_t flags)
+{
+    S4R_CFileEx_dtor(f);
+    if ((flags & 1) != 0)
+        game_delete(f);
+    S4R_NO_TAIL_JUMP();
+    return f;
+}

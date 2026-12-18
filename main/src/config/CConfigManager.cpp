@@ -332,3 +332,20 @@ void CC_THISCALL S4R_CConfigManager_Slot1(CConfigManager *self, const char *path
     self->Slot1(path);
     S4R_NO_TAIL_JUMP();
 }
+
+/* 0x599CB0 (thiscall, one stack argument: the flags; ret 4; returns this): the scalar deleting destructor of VTBL_ConfigManagerBase.
+   The vtable is stored before the flags are tested, as in the original */
+CConfigManager *CConfigManager::ScalarDeleting(uint8_t flags)
+{
+    vtable = VTBL_ConfigManagerBase;
+    if ((flags & 1) != 0)
+        game_delete(this);
+    return this;
+}
+
+CConfigManager *CC_THISCALL S4R_CConfigManager_ScalarDeleting(CConfigManager *self, uint8_t flags)
+{
+    CConfigManager *r = self->ScalarDeleting(flags);
+    S4R_NO_TAIL_JUMP();
+    return r;
+}

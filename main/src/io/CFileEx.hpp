@@ -36,6 +36,9 @@ bool     CC_THISCALL S4R_CFileEx_MapFile(void *base, const char *name, const cha
 uint8_t *CC_THISCALL S4R_CFileEx_GetData(void *base);
 void     CC_THISCALL S4R_CFileEx_Delete(void *base);
 void     CC_THISCALL S4R_CFileEx_dtor(io::CFileEx *f);
+/* 0x4074E0 (virtual slot 6 of VTBL_CFileEx; thiscall, one stack argument: the flags; ret 4; returns f): the scalar deleting
+   destructor: the destructor body S4R_CFileEx_dtor, then game_delete when bit 0 of the flags is set */
+io::CFileEx *CC_THISCALL S4R_CFileEx_ScalarDeleting(io::CFileEx *f, uint8_t flags);
 /* the inlined constructor and destructor of io::CFileEx (CStateMainMenu.cpp), and its virtual base IFileEx */
 void  FileEx_Construct(io::CFileEx *f);
 void  FileEx_Destruct(io::CFileEx *f);

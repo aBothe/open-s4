@@ -48,6 +48,9 @@ public:
     /* 0x596780 (thiscall, one stack argument: the path; virtual slot 1 of VTBL_ConfigManager 0x604EF0; returns eax): calls
        slot 16 with (path, 0) and returns what that call returns. The name is a guess. */
     uint32_t Slot1(const char *path);
+    /* 0x599CB0 (thiscall, one stack argument: the flags; ret 4; returns this): the scalar deleting destructor of VTBL_ConfigManagerBase
+       (0x604EAC): stores that vtable, then game_delete when bit 0 of the flags is set */
+    CConfigManager *ScalarDeleting(uint8_t flags);
     void *GetEntry(const char *sec, const char *key)
     {
         return ((void *(CC_THISCALL *)(CConfigManager *, const char *, const char *))VFUNC(this, 6))(this, sec, key);
@@ -86,5 +89,6 @@ static_assert(offsetof(CConfigManager, sections) + offsetof(msvc6::Tree<ConfigMa
 #define VTBL_ConfigManager      ((const void *)0x00604EF0)
 
 void CC_THISCALL S4R_CConfigManager_Slot1(config::CConfigManager *self, const char *path); /* 0x596780 */
+config::CConfigManager *CC_THISCALL S4R_CConfigManager_ScalarDeleting(config::CConfigManager *self, uint8_t flags); /* 0x599CB0 */
 
 #endif
