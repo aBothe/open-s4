@@ -49,6 +49,10 @@ public:
        is 1), else 0; an empty id gives 0. The sibling of KindEightIdOrZero (kind 1 instead of 8). */
     static uint32_t KindOneIdOrZero(uint32_t id);
 
+    /* 0x4B7A00 (cdecl, one id, plain ret; static): the object of the id when it is a settler (kind byte +0x0A is 1)
+       and bit 0x02000000 of field14 (+0x14) is set; null otherwise (an empty id gives null too) */
+    static ObjectBase *SettlerWithField14Bit2000000(uint32_t id);
+
     ObjectBase *entries[CAPACITY];
 };
 
@@ -62,5 +66,6 @@ int CC_CDECL S4R_CObjectList_AllocId();
 void CC_STDCALL S4R_CObjectList_Delete(int id);
 uint32_t CC_CDECL S4R_CObjectList_KindEightIdOrZero(uint32_t id); /* 0x402D90 (cdecl, plain ret) */
 uint32_t CC_CDECL S4R_CObjectList_KindOneIdOrZero(uint32_t id);   /* 0x402D70 (cdecl, plain ret) */
+game::simulation::ObjectBase *CC_CDECL S4R_CObjectList_SettlerWithField14Bit2000000(uint32_t id); /* 0x4B7A00 (cdecl, plain ret) */
 
 #endif

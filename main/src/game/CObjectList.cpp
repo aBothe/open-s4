@@ -82,6 +82,15 @@ uint32_t CObjectList::KindOneIdOrZero(uint32_t id)
     return id;
 }
 
+/* 0x4B7A00 (cdecl, one id, plain ret): the settler of the id when bit 0x02000000 of field14 (+0x14) is set, else null */
+ObjectBase *CObjectList::SettlerWithField14Bit2000000(uint32_t id)
+{
+    ObjectBase *object = Instance()[id];
+    if (object == nullptr || object->kind != ObjectKind::Settler || (object->field14 & 0x02000000) == 0)
+        return nullptr;
+    return object;
+}
+
 }
 
 /* the hook entries */
@@ -110,6 +119,13 @@ uint32_t CC_CDECL S4R_CObjectList_KindEightIdOrZero(uint32_t id)
 uint32_t CC_CDECL S4R_CObjectList_KindOneIdOrZero(uint32_t id)
 {
     const uint32_t result = game::simulation::CObjectList::KindOneIdOrZero(id);
+    S4R_NO_TAIL_JUMP();
+    return result;
+}
+
+game::simulation::ObjectBase *CC_CDECL S4R_CObjectList_SettlerWithField14Bit2000000(uint32_t id)
+{
+    game::simulation::ObjectBase *const result = game::simulation::CObjectList::SettlerWithField14Bit2000000(id);
     S4R_NO_TAIL_JUMP();
     return result;
 }
