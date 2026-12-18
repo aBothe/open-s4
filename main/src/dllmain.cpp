@@ -1599,6 +1599,7 @@ static const hooks::Hook kHooks[] = {
     {0x0050BBC0, {0x8B, 0x44, 0x24, 0x08, 0x8B}, (void *)S4R_SAIKindIterator_Init, "game::ai::darktribe::SAIKindIterator::Init (0x50BBC0)"},
     {0x00487DE0, {0x8B, 0x0D, 0xEC, 0x92, 0x77}, (void *)S4R_ScriptRegFunc, "game::script::ScriptRegFunc (0x487DE0, registers through the current manager)"},
     {0x00487F30, {0x80, 0x39, 0x00, 0x74, 0x05}, (void *)S4R_AlertSlots_SlotFill, "game::simulation::AlertSlots::Slot::Fill (0x487F30)"},
+    {0x005180C0, {0x8B, 0x44, 0x24, 0x04, 0x56}, (void *)S4R_CAIWatchTowers_NextUsed, "CAIWatchTowers::NextUsed (0x5180C0)"},
     {0x005154E0, {0xA1, 0x70, 0x70, 0x80, 0x00}, (void *)S4R_CAITaskForce_TotalNumberOfTaskForces, "CAITaskForce::TotalNumberOfTaskForces (0x5154E0)"},
     {0x004A3530, {0x33, 0xC0, 0xC2, 0x04, 0x00}, (void *)S4R_CEffects_ReturnZero, "CEffects::ReturnZero (0x4A3530; a stub, returns 0)"},
     {0x0044F720, {0x53, 0x8B, 0x5C, 0x24, 0x0C}, (void *)S4R_CHouseWorkerRole_HandleEvent, "CHouseWorkerRole::HandleEvent"},
