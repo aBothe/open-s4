@@ -256,6 +256,54 @@ uint32_t CC_THISCALL S4R_CStatistic_PlayerWord220(game::simulation::CStatistic *
     return result;
 }
 
+/* 0x4B9240 (thiscall on the statistics object, one stack argument: the player; ret 4): the dword at +0x224 of the player's
+   block, the blocks have a stride of 0x1128 (the player index is not checked, as the original). The name is a guess:
+   the field's meaning is not known. */
+uint32_t game::simulation::CStatistic::PlayerWord224(uint32_t player)
+{
+    return *reinterpret_cast<const uint32_t *>(reinterpret_cast<const uint8_t *>(this) + player * 0x1128u + 0x224u);
+}
+
+/* 0x4B9240: thunk to CStatistic::PlayerWord224 (thiscall, ret 4) */
+uint32_t CC_THISCALL S4R_CStatistic_PlayerWord224(game::simulation::CStatistic *self, uint32_t player)
+{
+    const uint32_t result = self->PlayerWord224(player);
+    S4R_NO_TAIL_JUMP();
+    return result;
+}
+
+/* 0x4B92A0 (thiscall on the statistics object, one stack argument: the player; ret 4): the dword at +0x228 of the player's
+   block, the blocks have a stride of 0x1128 (the player index is not checked, as the original). The name is a guess:
+   the field's meaning is not known. */
+uint32_t game::simulation::CStatistic::PlayerWord228(uint32_t player)
+{
+    return *reinterpret_cast<const uint32_t *>(reinterpret_cast<const uint8_t *>(this) + player * 0x1128u + 0x228u);
+}
+
+/* 0x4B92A0: thunk to CStatistic::PlayerWord228 (thiscall, ret 4) */
+uint32_t CC_THISCALL S4R_CStatistic_PlayerWord228(game::simulation::CStatistic *self, uint32_t player)
+{
+    const uint32_t result = self->PlayerWord228(player);
+    S4R_NO_TAIL_JUMP();
+    return result;
+}
+
+/* 0x4B94A0 (thiscall on the statistics object, one stack argument: the player; ret 4): the dword at +0x760 of the player's
+   block, the blocks have a stride of 0x1128 (the player index is not checked, as the original). The name is a guess:
+   the field's meaning is not known. */
+uint32_t game::simulation::CStatistic::PlayerWord760(uint32_t player)
+{
+    return *reinterpret_cast<const uint32_t *>(reinterpret_cast<const uint8_t *>(this) + player * 0x1128u + 0x760u);
+}
+
+/* 0x4B94A0: thunk to CStatistic::PlayerWord760 (thiscall, ret 4) */
+uint32_t CC_THISCALL S4R_CStatistic_PlayerWord760(game::simulation::CStatistic *self, uint32_t player)
+{
+    const uint32_t result = self->PlayerWord760(player);
+    S4R_NO_TAIL_JUMP();
+    return result;
+}
+
 /* 0x4BA070: two values per player from S4R_StatValueA / S4R_StatValueB */
 void CC_THISCALL S4R_Statistic_UpdateValues(char *self)
 {
