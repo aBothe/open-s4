@@ -19,6 +19,7 @@
 #include "game/map/CTiling.hpp"
 #include "game/map/TileRecord.hpp"
 #include "game/map/EcoSectorCells.hpp"
+#include "game/map/EcoSectorRecordCache.hpp"
 #include "game/map/BlockIndex.hpp"
 #include "game/map/CFogging.hpp"
 #include "game/map/CTilingBlock.hpp"
@@ -55,8 +56,8 @@ uint32_t CTiling::PositionOfEcoSector(int32_t ecoSector)
         return 0;
     }
 
-    /* the cached record: its index is the word at 0x86BE04 + 2 * id, used when it lies in 10 .. 0x7FFE */
-    const uint32_t cached = GAME_VAR(uint16_t, kEcoSectorRecordCache + static_cast<uintptr_t>(id) * 2);
+    /* the cached record: its index is the EcoSectorRecordCache entry of the id, used when it lies in 10 .. 0x7FFE */
+    const uint32_t cached = EcoSectorRecordCache::At(id).Index();
     if (cached - 10 <= 0x7FF4) {
         const uintptr_t record = 0x009040F8 + static_cast<uintptr_t>(cached) * 20;
         if (GAME_VAR(uint32_t, record) < 0xFFFFFFFD && GAME_VAR(uint16_t, record + 6) == id) {
@@ -65,11 +66,11 @@ uint32_t CTiling::PositionOfEcoSector(int32_t ecoSector)
     }
 
     /* the scan: from the cursor (reset to 10 when it is below 10 or above the count), then from 10 to the cursor */
-    int32_t cursor = GAME_VAR(int32_t, kEcoSearchCursor);
+    int32_t cursor = EcoSectorRecordCache::Cursor();
     const int32_t count = GAME_VAR(int32_t, kTileCount);
     if (cursor < 10 || cursor > count) {
         cursor = 10;
-        GAME_VAR(int32_t, kEcoSearchCursor) = 10;
+        EcoSectorRecordCache::SetCursor(10);
     }
 
     for (int32_t r = cursor; r <= count; ++r) {
@@ -77,9 +78,9 @@ uint32_t CTiling::PositionOfEcoSector(int32_t ecoSector)
         if (GAME_VAR(uint32_t, record) < 0xFFFFFFFD) {
             const uint32_t key = GAME_VAR(uint16_t, record + 6);
             if (static_cast<int32_t>(key) > 0) {
-                GAME_VAR(uint16_t, kEcoSectorRecordCache + static_cast<uintptr_t>(key) * 2) = static_cast<uint16_t>(r);
+                EcoSectorRecordCache::At(key).SetIndex(static_cast<uint16_t>(r));
                 if (key == id) {
-                    GAME_VAR(int32_t, kEcoSearchCursor) = r;
+                    EcoSectorRecordCache::SetCursor(r);
                     return GAME_VAR(uint32_t, record + 8);
                 }
             }
@@ -90,15 +91,15 @@ uint32_t CTiling::PositionOfEcoSector(int32_t ecoSector)
         if (GAME_VAR(uint32_t, record) < 0xFFFFFFFD) {
             const uint32_t key = GAME_VAR(uint16_t, record + 6);
             if (static_cast<int32_t>(key) > 0) {
-                GAME_VAR(uint16_t, kEcoSectorRecordCache + static_cast<uintptr_t>(key) * 2) = static_cast<uint16_t>(r);
+                EcoSectorRecordCache::At(key).SetIndex(static_cast<uint16_t>(r));
                 if (key == id) {
-                    GAME_VAR(int32_t, kEcoSearchCursor) = r;
+                    EcoSectorRecordCache::SetCursor(r);
                     return GAME_VAR(uint32_t, record + 8);
                 }
             }
         }
     }
-    GAME_VAR(int32_t, kEcoSearchCursor) = 10;
+    EcoSectorRecordCache::SetCursor(10);
     return 0;
 }
 
@@ -561,14 +562,9 @@ void game::map::CTiling::RebuildSectors(uint8_t useManager)
 {
     ResetBlockTable(reinterpret_cast<void *>(0x00841D30));
     const int32_t count = GAME_VAR(int32_t, kTileCount);
-    for (uint32_t i = 0; i < 0x4000; ++i) {
-        EcoSectorCells::At(i).SetCellCount(-1);
-    }
+    EcoSectorCells::MarkAllUnused();
     GAME_VAR(uint32_t, kNextEcoSectorId) = 0;
-    GAME_VAR(uint32_t, kEcoSearchCursor) = 0;
-    for (uint32_t i = 0; i < 0x2000; ++i) {
-        GAME_VAR(uint32_t, kEcoSectorRecordCache + 4u * i) = 0;
-    }
+    EcoSectorRecordCache::Clear();
     if (count < 10) {
         return;
     }

@@ -18,6 +18,14 @@ public:
 
     /* the entry of an eco sector id; the caller checks the id, as the original does */
     static EcoSector &At(uint32_t id) { return reinterpret_cast<EcoSector *>(kAddress)[id]; }
+
+    /* every entry to -1 (unused), the first step of RebuildSectors */
+    static void MarkAllUnused()
+    {
+        for (uint32_t id = 0; id < kEntryCount; ++id) {
+            At(id).SetCellCount(-1);
+        }
+    }
 };
 
 }

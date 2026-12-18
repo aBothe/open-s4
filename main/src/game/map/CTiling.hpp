@@ -67,10 +67,7 @@ public:
     /* 0x8F3E0C (the cell count of each eco sector) is EcoSectorCells in EcoSectorCells.hpp. */
     /* 0x8348B8 (dword): the last eco sector id handed out when no eco sector manager is used (RebuildSectors). */
     static constexpr uintptr_t kNextEcoSectorId = 0x008348B8;
-    /* 0x86BE00 (dword): the search cursor of PositionOfEcoSector (a record index). */
-    static constexpr uintptr_t kEcoSearchCursor = 0x0086BE00;
-    /* 0x86BE04 (a word per eco sector id): the record index last seen for each eco sector, the cache of PositionOfEcoSector. */
-    static constexpr uintptr_t kEcoSectorRecordCache = 0x0086BE04;
+    /* 0x86BE00 (the search cursor) and 0x86BE04 (the record index per eco sector id) are EcoSectorRecordCache in EcoSectorRecordCache.hpp. */
 
     /* the object the pointer at 0x5F916C holds (read on every call; a test may replace it) */
     static CTiling *Current() { return *reinterpret_cast<CTiling *const *>(0x005F916C); }
