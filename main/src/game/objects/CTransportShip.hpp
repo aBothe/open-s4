@@ -103,6 +103,14 @@ public:
        ids are looked up in the table at 0x738A4C; an id of 0 is skipped. Then, when the byte +0x124 is set, it is cleared and the
        DrainIfAnyCount (0x468A40) runs. The name is a guess. */
     void DispatchPendingTasks();
+
+    /* 0x4687D0 (thiscall, one argument: the id; ret 4; a direct call, not a vtable slot): stores the dword at +0xA8, the
+       first id of the secondary dispatch (the id RunSecondaryDispatch and HandleEvent compare with). The name is a guess. */
+    void SetIdA8(uint32_t value);
+
+    /* 0x4688A0 (thiscall, one argument: the id; ret 4; a direct call, not a vtable slot): stores the dword at +0xAC, the
+       second id of the secondary dispatch. The name is a guess. */
+    void SetIdAC(uint32_t value);
 };
 
 }
@@ -124,5 +132,7 @@ void CC_THISCALL S4R_CTransportShip_ApplyCurrentRecordAndCopyKind(game::simulati
 void CC_THISCALL S4R_CTransportShip_HandleEvent(game::simulation::CTransportShip *self, const game::simulation::CEntityEvent *ev);
 void CC_THISCALL S4R_CTransportShip_StepTimerAndWalker(game::simulation::CTransportShip *self);
 void CC_THISCALL S4R_CTransportShip_DispatchPendingTasks(game::simulation::CTransportShip *self);
+void CC_THISCALL S4R_CTransportShip_SetIdA8(game::simulation::CTransportShip *self, uint32_t value); /* 0x4687D0 (ret 4) */
+void CC_THISCALL S4R_CTransportShip_SetIdAC(game::simulation::CTransportShip *self, uint32_t value); /* 0x4688A0 (ret 4) */
 
 #endif

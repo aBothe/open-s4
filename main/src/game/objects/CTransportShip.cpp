@@ -452,3 +452,27 @@ void CC_THISCALL S4R_CTransportShip_DispatchPendingTasks(game::simulation::CTran
     self->DispatchPendingTasks();
     S4R_NO_TAIL_JUMP();
 }
+
+/* 0x4687D0 (direct call; thiscall, one argument; ret 4): mov eax, [esp+4]; mov [ecx+0xA8], eax. The id is stored as it is. */
+void game::simulation::CTransportShip::SetIdA8(uint32_t value)
+{
+    *reinterpret_cast<uint32_t *>(reinterpret_cast<uint8_t *>(this) + 0xA8u) = value;
+}
+
+void CC_THISCALL S4R_CTransportShip_SetIdA8(game::simulation::CTransportShip *self, uint32_t value)
+{
+    self->SetIdA8(value);
+    S4R_NO_TAIL_JUMP();
+}
+
+/* 0x4688A0 (direct call; thiscall, one argument; ret 4): mov eax, [esp+4]; mov [ecx+0xAC], eax. The id is stored as it is. */
+void game::simulation::CTransportShip::SetIdAC(uint32_t value)
+{
+    *reinterpret_cast<uint32_t *>(reinterpret_cast<uint8_t *>(this) + 0xACu) = value;
+}
+
+void CC_THISCALL S4R_CTransportShip_SetIdAC(game::simulation::CTransportShip *self, uint32_t value)
+{
+    self->SetIdAC(value);
+    S4R_NO_TAIL_JUMP();
+}
