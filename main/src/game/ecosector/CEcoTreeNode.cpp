@@ -29,6 +29,18 @@ uint32_t CEcoTreeNode::NonNullChildCount() const
     return count;
 }
 
+/* 0x4FDFD0 (thiscall, ret 0): the first index i in 0..ChildCount() - 1 with Child(i) == 0; -1 when there is none
+   (also when ChildCount() is not positive). */
+int32_t CEcoTreeNode::FirstNullChildIndex() const
+{
+    const int32_t total = static_cast<int32_t>(ChildCount());
+    for (int32_t i = 0; i < total; ++i) {
+        if (Child(i) == 0)
+            return i;
+    }
+    return -1;
+}
+
 /* 0x4FD9D0 (thiscall, two arguments, ret 8): the original reads the first two dwords of the node. */
 void CEcoTreeNode::ReadKey(uint32_t *a, uint32_t *b) const
 {
@@ -69,6 +81,13 @@ uint32_t CC_THISCALL S4R_CEcoTreeNode_Child(const game::ecosector::CEcoTreeNode 
 uint32_t CC_THISCALL S4R_CEcoTreeNode_NonNullChildCount(const game::ecosector::CEcoTreeNode *self)
 {
     return self->NonNullChildCount();
+}
+
+int32_t CC_THISCALL S4R_CEcoTreeNode_FirstNullChildIndex(const game::ecosector::CEcoTreeNode *self)
+{
+    const int32_t result = self->FirstNullChildIndex();
+    S4R_NO_TAIL_JUMP();
+    return result;
 }
 
 void CC_THISCALL S4R_CEcoTreeNode_ReadKey(const game::ecosector::CEcoTreeNode *self, uint32_t *a, uint32_t *b)

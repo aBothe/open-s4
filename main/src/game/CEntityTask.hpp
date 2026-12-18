@@ -31,6 +31,15 @@ struct CEntityTask {
     /* 0x472E00 (thiscall, ret 4): the element writer of a CEntityTask list (the vtable slot 1, called by CVehicle::Write):
        the base record (0x408740), then the fields as ' ' value ' ' pairs in the order of the struct */
     void Write(msvc6::OStream &stream);
+
+    /* 0x46B2C0 (stdcall: first, last, dst; ret 0xC): copies the records from first up to last (not included) to dst,
+       one after the other with CEntityTask::Copy (0x413E30); returns the dst after the last copy (dst itself when
+       first == last). Static: it works on an array of tasks, not on one object. */
+    static CEntityTask *CopyRange(const CEntityTask *first, const CEntityTask *last, CEntityTask *dst);
+
+    /* 0x46B300 (stdcall: dst, count, src; ret 0xC): copies *src into count records from dst on, with CEntityTask::Copy
+       (0x413E30) for each; nothing when count is 0. Static: the array fill, not a method of one task. */
+    static void FillRange(CEntityTask *dst, uint32_t count, const CEntityTask *src);
 };
 
 static_assert(offsetof(CEntityTask, type) == 0x04, "type");
@@ -48,5 +57,11 @@ void CC_CDECL S4R_CEntityTask_Copy(void *dst, const void *src);
 /* 0x472E00 (thiscall, ret 4): the hook thunk of CEntityTask::Write */
 void CC_THISCALL S4R_CEntityTask_Write(game::simulation::CEntityTask *self, msvc6::OStream *stream);
 int32_t CC_THISCALL S4R_CEntityTask_ReturnGlobal62C728(game::simulation::CEntityTask *self);
+
+/* 0x46B2C0 (stdcall, ret 0xC): the hook thunk of CEntityTask::CopyRange */
+game::simulation::CEntityTask *CC_STDCALL S4R_CEntityTask_CopyRange(const game::simulation::CEntityTask *first, const game::simulation::CEntityTask *last, game::simulation::CEntityTask *dst);
+
+/* 0x46B300 (stdcall, ret 0xC): the hook thunk of CEntityTask::FillRange */
+void CC_STDCALL S4R_CEntityTask_FillRange(game::simulation::CEntityTask *dst, uint32_t count, const game::simulation::CEntityTask *src);
 
 #endif

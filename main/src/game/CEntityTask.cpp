@@ -84,3 +84,35 @@ int32_t CC_THISCALL S4R_CEntityTask_ReturnGlobal62C728(game::simulation::CEntity
     S4R_NO_TAIL_JUMP();
     return result;
 }
+
+/* 0x46B2C0 (stdcall, ret 0xC; first, last, dst): copies the records from first up to last (not included) to dst, each
+   with CEntityTask::Copy (0x413E30). The steps are one record (0x18 bytes, the typed pointer step). Returns dst after the
+   last copy, dst itself when the range is empty. */
+game::simulation::CEntityTask *game::simulation::CEntityTask::CopyRange(const CEntityTask *first, const CEntityTask *last, CEntityTask *dst)
+{
+    CEntityTask *out = dst;
+    for (const CEntityTask *src = first; src != last; ++src, ++out)
+        S4R_CEntityTask_Copy(out, src);
+    return out;
+}
+
+/* 0x46B300 (stdcall, ret 0xC; dst, count, src): count copies of *src in a row from dst on, each with CEntityTask::Copy
+   (0x413E30). Nothing is copied when count is 0. */
+void game::simulation::CEntityTask::FillRange(CEntityTask *dst, uint32_t count, const CEntityTask *src)
+{
+    for (uint32_t i = 0; i < count; ++i)
+        S4R_CEntityTask_Copy(dst + i, src);
+}
+
+game::simulation::CEntityTask *CC_STDCALL S4R_CEntityTask_CopyRange(const game::simulation::CEntityTask *first, const game::simulation::CEntityTask *last, game::simulation::CEntityTask *dst)
+{
+    game::simulation::CEntityTask *out = game::simulation::CEntityTask::CopyRange(first, last, dst);
+    S4R_NO_TAIL_JUMP();
+    return out;
+}
+
+void CC_STDCALL S4R_CEntityTask_FillRange(game::simulation::CEntityTask *dst, uint32_t count, const game::simulation::CEntityTask *src)
+{
+    game::simulation::CEntityTask::FillRange(dst, count, src);
+    S4R_NO_TAIL_JUMP();
+}
