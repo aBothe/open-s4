@@ -141,9 +141,9 @@ void CAnimalManager::SpawnKindAt(int x, int y)
 
 /* 0x415910 (thiscall, four arguments: x, y, n, kind): the cell (x, y) must be on the map (both below the map width).
    The kind's table count (KindTableCount) is the first argument of the virtual method at slot EFFECTS_SLOT of the
-   effects object (CEffects, vtable 0x5D6F74, method 0x4A38F0; the object at +0x24 of the logic object at 0xA32A28),
-   called with (count, 0, x, y, n, 0). That is a separate subsystem (the effects), not rebuilt. Returns the method's
-   result. */
+   effects object (game::CEffects, vtable 0x5D6F74, method PlaceEntry 0x4A38F0; the object at +0x24 of the logic object at
+   0xA32A28), called with (count, 0, x, y, n, 0). The effects are a separate subsystem (CEffects.cpp), rebuilt by its own
+   hooks. Returns the method's result. */
 int CAnimalManager::PlaceKind(int x, int y, int n, int kind)
 {
     int W = game::map::Landscape::Get().Size();

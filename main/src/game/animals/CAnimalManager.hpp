@@ -59,7 +59,8 @@ public:
        in about 1 of 100 cases) placed in a 5x5 area of the block, when every word of that area passes the test */
     void SpawnKindAt(int x, int y);
     /* 0x415910 (thiscall, four arguments: x, y, n, kind): the cell (x, y) of the map (both below the map width), the
-       kind's table count and the virtual method at slot 8 of CEffects (0x4A38F0, not rebuilt). Returns its result */
+       kind's table count and the virtual method at slot 8 of game::CEffects (PlaceEntry, 0x4A38F0, rebuilt in CEffects.cpp).
+       Returns its result */
     int PlaceKind(int x, int y, int n, int kind);
 
     util::BlockPool pool;               /* +0x00: the block pool of the animal objects */

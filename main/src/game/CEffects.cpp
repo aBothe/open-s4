@@ -1,6 +1,9 @@
 /**
  * @file CEffects.cpp
- * @brief CEffects (RTTI, vtable 0x5D6F74): the table accessors at 0x4A3B40 and the other entries not yet rebuilt
+ * @brief CEffects (RTTI, vtable 0x5D6F74): the effect table, its entries and their chains, the rings that draw them.
+ *
+ * Every method keeps the arithmetic of the original at its address (named in the first line of its comment). The
+ * names of the fields and methods are in CEffects.hpp.
  */
 
 #include "s4.h"
@@ -11,548 +14,104 @@
 #include "resources/CGfxManager.hpp"
 #include "resources/CSoundManager.hpp"
 
-/* 0x4A3B40 (thiscall, one argument, ret 4): the int32 at this + index * 4 + 0x441B8 */
-int32_t CEffects::ReadTable441B8(int32_t index)
-{
-    return *reinterpret_cast<const int32_t *>(reinterpret_cast<const char *>(this) + static_cast<uintptr_t>(static_cast<uint32_t>(index)) * 4 + 0x441B8);
-}
-
-/* 0x4A3D50 (thiscall, one argument, ret 4): the int32 at this + index * 4 + 0x401B0 */
-int32_t CEffects::ReadTable401B0(int32_t index)
-{
-    return *reinterpret_cast<const int32_t *>(reinterpret_cast<const char *>(this) + static_cast<uintptr_t>(static_cast<uint32_t>(index)) * 4 + 0x401B0);
-}
-
-/* 0x4A3D30 (thiscall, two arguments, ret 8; vtable slot 19): stores value at this + index * 4 + 0x401B0 */
-void CEffects::WriteTable401B0(int32_t index, int32_t value)
-{
-    *reinterpret_cast<int32_t *>(reinterpret_cast<char *>(this) + static_cast<uintptr_t>(static_cast<uint32_t>(index)) * 4 + 0x401B0) = value;
-}
-
-/* 0x4A3590 (thiscall, one argument, ret 4): see the header for the entry and grid layout */
-void CEffects::LinkEntry(int32_t index)
-{
-    uint8_t *const base = reinterpret_cast<uint8_t *>(this);
-    uint8_t *const entry = base + 0x41B0 + static_cast<uintptr_t>(static_cast<uint32_t>(index)) * 60;
-    if (entry[0] == 0) {
-        entry[0] = 1;
-        *reinterpret_cast<uint32_t *>(entry + 0x34) = GAME_VAR(uint32_t, 0x00650074);
-    }
-    const int32_t x = *reinterpret_cast<const int32_t *>(entry + 0x10);
-    const int32_t y = *reinterpret_cast<const int32_t *>(entry + 0x14);
-    const uintptr_t cell = static_cast<uintptr_t>(static_cast<uint32_t>(((y >> 4) << 6) + (x >> 4)));
-    uint16_t *const grid = reinterpret_cast<uint16_t *>(base + 0x20B0);
-    const uint16_t oldHead = grid[cell];
-    grid[cell] = static_cast<uint16_t>(index);
-    *reinterpret_cast<uint16_t *>(entry + 0x38) = 0;
-    *reinterpret_cast<uint16_t *>(entry + 0x3A) = oldHead;
-    if (oldHead != 0) {
-        uint8_t *const oldEntry = base + 0x41B0 + static_cast<uintptr_t>(oldHead) * 60;
-        *reinterpret_cast<uint16_t *>(oldEntry + 0x38) = static_cast<uint16_t>(index);
-    }
-}
-
-int32_t CC_THISCALL S4R_CEffects_ReadTable441B8(CEffects *self, int32_t index)
-{
-    const int32_t result = self->ReadTable441B8(index);
-    S4R_NO_TAIL_JUMP();
-    return result;
-}
-
-int32_t CC_THISCALL S4R_CEffects_ReadTable401B0(CEffects *self, int32_t index)
-{
-    const int32_t result = self->ReadTable401B0(index);
-    S4R_NO_TAIL_JUMP();
-    return result;
-}
-
-void CC_THISCALL S4R_CEffects_WriteTable401B0(CEffects *self, int32_t index, int32_t value)
-{
-    self->WriteTable401B0(index, value);
-    S4R_NO_TAIL_JUMP();
-}
-
-/* 0x4A3CB0 (thiscall, one argument, ret 4): see the header; the entry is 60 bytes at this + 0x41B0 */
-uint8_t CEffects::GetEntryByte5(int32_t index)
-{
-    const uint32_t i = static_cast<uint32_t>(index);
-    if (i == 0 || i >= 0x1000)
-        return 0;
-    const uint8_t *const entry = reinterpret_cast<const uint8_t *>(this) + 0x41B0 + static_cast<uintptr_t>(i) * 60;
-    if (entry[0] != 8)
-        return 0;
-    return entry[5];
-}
-
-/* 0x4A3C10 (thiscall, two arguments, ret 8): see the header */
-void CEffects::SetEntryField30(int32_t index, int32_t value)
-{
-    const uint32_t i = static_cast<uint32_t>(index);
-    if (i == 0 || i >= 0x1000)
-        return;
-    uint8_t *const entry = reinterpret_cast<uint8_t *>(this) + 0x41B0 + static_cast<uintptr_t>(i) * 60;
-    if (entry[0] != 8)
-        return;
-    int32_t clamped = value;
-    if (clamped < 10)
-        clamped = 10;
-    else if (clamped > 500)
-        clamped = 500;
-    *reinterpret_cast<int32_t *>(entry + 0x30) = clamped;
-}
-
-uint8_t CC_THISCALL S4R_CEffects_GetEntryByte5(CEffects *self, int32_t index)
-{
-    const uint8_t result = self->GetEntryByte5(index);
-    S4R_NO_TAIL_JUMP();
-    return result;
-}
-
-void CC_THISCALL S4R_CEffects_SetEntryField30(CEffects *self, int32_t index, int32_t value)
-{
-    self->SetEntryField30(index, value);
-    S4R_NO_TAIL_JUMP();
-}
-
-/* 0x4A3CE0 (thiscall, two arguments, ret 8): see the header */
-void CEffects::SetEntryByte5Modulo(int32_t index, int32_t value)
-{
-    const uint32_t i = static_cast<uint32_t>(index);
-    if (i == 0 || i >= 0x1000)
-        return;
-    uint8_t *const entry = reinterpret_cast<uint8_t *>(this) + 0x41B0 + static_cast<uintptr_t>(i) * 60;
-    if (entry[0] != 8 || entry[4] <= 1)
-        return;
-    if (value < 0)
-        return;
-    entry[5] = static_cast<uint8_t>(value % static_cast<int32_t>(entry[4]));
-}
-
-void CC_THISCALL S4R_CEffects_SetEntryByte5Modulo(CEffects *self, int32_t index, int32_t value)
-{
-    self->SetEntryByte5Modulo(index, value);
-    S4R_NO_TAIL_JUMP();
-}
-
-void CC_THISCALL S4R_CEffects_LinkEntry(CEffects *self, int32_t index)
-{
-    self->LinkEntry(index);
-    S4R_NO_TAIL_JUMP();
-}
-
-/* 0x4A3600 (thiscall, one argument, ret 4): see the header for the entry and grid layout */
-void CEffects::UnlinkEntry(int32_t index)
-{
-    uint8_t *const base = reinterpret_cast<uint8_t *>(this);
-    uint8_t *const entry = base + 0x41B0 + static_cast<uintptr_t>(static_cast<uint32_t>(index)) * 60;
-    const uint16_t prev = *reinterpret_cast<const uint16_t *>(entry + 0x38);
-    const uint16_t next = *reinterpret_cast<const uint16_t *>(entry + 0x3A);
-    if (prev != 0) {
-        uint8_t *const prevEntry = base + 0x41B0 + static_cast<uintptr_t>(prev) * 60;
-        *reinterpret_cast<uint16_t *>(prevEntry + 0x3A) = next;
-    } else {
-        const int32_t x = *reinterpret_cast<const int32_t *>(entry + 0x10);
-        const int32_t y = *reinterpret_cast<const int32_t *>(entry + 0x14);
-        const uintptr_t cell = static_cast<uintptr_t>(static_cast<uint32_t>(((y >> 4) << 6) + (x >> 4)));
-        reinterpret_cast<uint16_t *>(base + 0x20B0)[cell] = next;
-    }
-    if (next != 0) {
-        uint8_t *const nextEntry = base + 0x41B0 + static_cast<uintptr_t>(next) * 60;
-        *reinterpret_cast<uint16_t *>(nextEntry + 0x38) = prev;
-    }
-    *reinterpret_cast<uint16_t *>(entry + 0x38) = 0;
-    *reinterpret_cast<uint16_t *>(entry + 0x3A) = 0;
-}
-
-/* vtable slot 3 (0x4A33A0, thiscall, no arguments, ret 0): see the header */
-void CEffects::ReleaseMember()
-{
-    if (this == nullptr)
-        return;
-    void *const member = reinterpret_cast<uint8_t *>(this) + 8;
-    typedef void(CC_THISCALL * DeleteFn)(void *, uint32_t);
-    reinterpret_cast<DeleteFn>(VFUNC(member, 0))(member, 1);
-}
-
-void CC_THISCALL S4R_CEffects_ReleaseMember(CEffects *self)
-{
-    self->ReleaseMember();
-    S4R_NO_TAIL_JUMP();
-}
-
-/* 0x4A3540 (thiscall, one argument, ret 4): see the header for the free list */
-void CEffects::FreeEntry(int32_t index)
-{
-    uint8_t *const base = reinterpret_cast<uint8_t *>(this);
-    uint8_t *const entry = base + 0x41B0 + static_cast<uintptr_t>(static_cast<uint32_t>(index)) * 60;
-    entry[0] = 0;
-    const uint16_t head = *reinterpret_cast<const uint16_t *>(base + 0x4226);
-    *reinterpret_cast<uint16_t *>(base + 0x4226) = static_cast<uint16_t>(index);
-    *reinterpret_cast<uint16_t *>(entry + 0x3A) = head;
-    *reinterpret_cast<uint16_t *>(entry + 0x38) = 1;
-    if (head != 0) {
-        uint8_t *const headEntry = base + 0x41B0 + static_cast<uintptr_t>(head) * 60;
-        *reinterpret_cast<uint16_t *>(headEntry + 0x38) = static_cast<uint16_t>(index);
-    }
-}
-
-/* vtable slot 9 (0x4A39E0, thiscall, one argument, ret 4): see the header */
-void CEffects::ReleaseEntry(int32_t index)
-{
-    const uint32_t idx = static_cast<uint32_t>(index);
-    if (idx == 0 || idx >= 0x1000)
-        return;
-    uint8_t *const base = reinterpret_cast<uint8_t *>(this);
-    uint8_t *const entry = base + 0x41B0 + static_cast<uintptr_t>(idx) * 60;
-    const uint8_t kind = entry[0];
-    if (kind == 0)
-        return;
-    if (kind == 8) {
-        const uint32_t id = entry[1];
-        if (id < 0x74) {
-            int32_t *const counter = reinterpret_cast<int32_t *>(base + 0x441B8 + static_cast<uintptr_t>(id) * 4);
-            if (*counter > 0)
-                *counter -= 1;
-        }
-    }
-    UnlinkEntry(index);
-    FreeEntry(index);
-}
-
-void CC_THISCALL S4R_CEffects_FreeEntry(CEffects *self, int32_t index)
-{
-    self->FreeEntry(index);
-    S4R_NO_TAIL_JUMP();
-}
-
-void CC_THISCALL S4R_CEffects_ReleaseEntry(CEffects *self, int32_t index)
-{
-    self->ReleaseEntry(index);
-    S4R_NO_TAIL_JUMP();
-}
-
-void CC_THISCALL S4R_CEffects_UnlinkEntry(CEffects *self, int32_t index)
-{
-    self->UnlinkEntry(index);
-    S4R_NO_TAIL_JUMP();
-}
-
-/* 0x4A3C60 (thiscall, four stack arguments, ret 0x10; eax result; the name is a guess). A zero index returns 0 at once. Else the
-   entry is unlinked (UnlinkEntry), filled by the original 0x4A27A0 (thiscall with the entry as this, the index and the next two
-   arguments, ret 0xC; rebuilt as Entry::SetTarget, reached through its address) and linked again (LinkEntry). The fourth argument is never read. */
-int32_t CEffects::RefillEntry(int32_t index, int32_t a2, int32_t a3, int32_t a4)
-{
-    (void)a4;
-    if (index == 0) {
-        return 0;
-    }
-    UnlinkEntry(index);
-    uint8_t *const entry = reinterpret_cast<uint8_t *>(this) + 0x41B0 + static_cast<uintptr_t>(static_cast<uint32_t>(index)) * 60;
-    const int32_t result = reinterpret_cast<int32_t(CC_THISCALL *)(void *, int32_t, int32_t, int32_t)>(0x004A27A0u)(entry, index, a2, a3);
-    LinkEntry(index);
-    return result;
-}
-
-int32_t CC_THISCALL S4R_CEffects_RefillEntry(CEffects *self, int32_t index, int32_t a2, int32_t a3, int32_t a4)
-{
-    const int32_t result = self->RefillEntry(index, a2, a3, a4);
-    S4R_NO_TAIL_JUMP();
-    return result;
-}
-
-/* 0x4A3D60 (thiscall, three stack arguments, ret 0xC; eax result; the name is a guess). Index 0 or >= 0x1000 gives 0, and so
-   does an entry whose kind byte is 0 or 0xB. Else the free-list head (the word at +0x4226) is taken out (UnlinkEntry), filled
-   by the original 0x4A2DF0 (thiscall, ret 0x10; not rebuilt) with the head's entry as this and (arg1, index, the entry of
-   index, arg3), and linked again (LinkEntry). Returns the head, or 0 when the list is empty. */
-int32_t CEffects::FillFromFreeHead(uint32_t arg1, uint32_t index, uint32_t arg3)
-{
-    if (index == 0 || index >= 0x1000)
-        return 0;
-    uint8_t *const base = reinterpret_cast<uint8_t *>(this);
-    uint8_t *const source = base + 0x41B0 + static_cast<uintptr_t>(index) * 60;
-    const uint8_t kind = source[0];
-    if (kind == 0 || kind == 0xB)
-        return 0;
-    const uint32_t head = *reinterpret_cast<const uint16_t *>(base + 0x4226);
-    if (head == 0)
-        return 0;
-    UnlinkEntry(static_cast<int32_t>(head));
-    uint8_t *const headEntry = base + 0x41B0 + static_cast<uintptr_t>(head) * 60;
-    using FillFn = void(CC_THISCALL *)(void *, uint32_t, uint32_t, void *, uint32_t);
-    reinterpret_cast<FillFn>(0x004A2DF0u)(headEntry, arg1, index, source, arg3);
-    LinkEntry(static_cast<int32_t>(head));
-    return static_cast<int32_t>(head);
-}
-
-/* 0x4A3DE0 (thiscall, three stack arguments, ret 0xC): for an index in 1..0xFFF whose entry has kind 0xB, stores a2 at +0x20 and
-   a3 at +0x24 of the entry. Otherwise nothing happens. */
-void CEffects::SetEntryPair20(uint32_t index, int32_t a2, int32_t a3)
-{
-    if (index == 0 || index >= 0x1000)
-        return;
-    uint8_t *const entry = reinterpret_cast<uint8_t *>(this) + 0x41B0 + static_cast<uintptr_t>(index) * 60;
-    if (entry[0] != 0xB)
-        return;
-    *reinterpret_cast<int32_t *>(entry + 0x20) = a2;
-    *reinterpret_cast<int32_t *>(entry + 0x24) = a3;
-}
-
-void CC_THISCALL S4R_CEffects_SetEntryPair20(CEffects *self, uint32_t index, int32_t a2, int32_t a3)
-{
-    self->SetEntryPair20(index, a2, a3);
-    S4R_NO_TAIL_JUMP();
-}
-
-/* 0x4A3EA0 (thiscall, one stack argument, ret 4): for an index in 1..0xFFF whose entry has kind 0xB, returns 1 when its byte
-   +0x18 was nonzero and clears that byte; otherwise returns 0 and changes nothing. */
-uint8_t CEffects::TakeEntryFlag18(uint32_t index)
-{
-    if (index == 0 || index >= 0x1000)
-        return 0;
-    uint8_t *const entry = reinterpret_cast<uint8_t *>(this) + 0x41B0 + static_cast<uintptr_t>(index) * 60;
-    if (entry[0] != 0xB)
-        return 0;
-    const uint8_t was = entry[0x18];
-    entry[0x18] = 0;
-    return was != 0 ? 1 : 0;
-}
-
-uint8_t CC_THISCALL S4R_CEffects_TakeEntryFlag18(CEffects *self, uint32_t index)
-{
-    const uint8_t result = self->TakeEntryFlag18(index);
-    S4R_NO_TAIL_JUMP();
-    return result;
-}
-
-/* 0x4A3690 (thiscall, no arguments, ret): the sweep of the entry table. The dword at +0x441B0 is 0 and +0x441B4 the tick (the
-   dword at +0x20 of the object at 0xA32A04); the free-list head word at +0x4226 is 0. Then for each index from 2 to 0xFFF: an
-   entry whose kind byte (+0) is not 0 is kept while its tick (tick minus +8) is below its span (+0xC), otherwise it is unlinked
-   (UnlinkEntry). Every entry that is free (or was just unlinked) is cleared and chained after the previous free entry: +0x38
-   takes the previous index, the previous entry's +0x3A takes this index (index 1's +0x3A is the head word at +0x4226). */
-void CEffects::SweepEntries()
-{
-    uint8_t *const base = reinterpret_cast<uint8_t *>(this);
-    const int32_t tick = game::CGameClock::Tick();
-    *reinterpret_cast<int32_t *>(base + 0x441B0) = 0;
-    *reinterpret_cast<int32_t *>(base + 0x441B4) = tick;
-    *reinterpret_cast<uint16_t *>(base + 0x4226) = 0;
-    uint32_t prev = 1;
-    for (uint32_t index = 2; index < 0x1000; ++index) {
-        uint8_t *const entry = base + 0x41B0 + index * 60;
-        if (entry[0] != 0) {
-            const int32_t elapsed = tick - *reinterpret_cast<const int32_t *>(entry + 8);
-            if (elapsed < *reinterpret_cast<const int32_t *>(entry + 0xC))
-                continue;
-            UnlinkEntry(static_cast<int32_t>(index));
-        }
-        for (uint32_t k = 0; k < 60; ++k)
-            entry[k] = 0;
-        *reinterpret_cast<uint16_t *>(entry + 0x38) = static_cast<uint16_t>(prev);
-        *reinterpret_cast<uint16_t *>(base + 0x41B0 + prev * 60 + 0x3A) = static_cast<uint16_t>(index);
-        prev = index;
-    }
-}
-
-void CC_THISCALL S4R_CEffects_SweepEntries(CEffects *self)
-{
-    self->SweepEntries();
-    S4R_NO_TAIL_JUMP();
-}
-
-/* 0x4A3E20 (thiscall, one stack argument, ret 4; no result): for an index in 1..0xFFF whose entry has kind 0xB and whose partner
-   (the dword at +0x30) is in 1..0xFFF with a kind other than 0 and 0xB, the entry is unlinked, filled from the partner's entry by
-   0x4A2DB0 (thiscall, one argument, ret 4; not rebuilt) and linked again. */
-void CEffects::RefillFromPartner(uint32_t index)
-{
-    if (index == 0 || index >= 0x1000)
-        return;
-    uint8_t *const base = reinterpret_cast<uint8_t *>(this);
-    uint8_t *const entry = base + 0x41B0 + static_cast<uintptr_t>(index) * 60;
-    if (entry[0] != 0xB)
-        return;
-    const uint32_t partner = *reinterpret_cast<const uint32_t *>(entry + 0x30);
-    if (partner == 0 || partner >= 0x1000)
-        return;
-    uint8_t *const partnerEntry = base + 0x41B0 + static_cast<uintptr_t>(partner) * 60;
-    if (partnerEntry[0] == 0 || partnerEntry[0] == 0xB)
-        return;
-    UnlinkEntry(static_cast<int32_t>(index));
-    reinterpret_cast<void(CC_THISCALL *)(void *, void *)>(0x004A2DB0u)(entry, partnerEntry);
-    LinkEntry(static_cast<int32_t>(index));
-}
-
-void CC_THISCALL S4R_CEffects_RefillFromPartner(CEffects *self, uint32_t index)
-{
-    self->RefillFromPartner(index);
-    S4R_NO_TAIL_JUMP();
-}
-
-int32_t CC_THISCALL S4R_CEffects_FillFromFreeHead(CEffects *self, uint32_t arg1, uint32_t index, uint32_t arg3)
-{
-    const int32_t result = self->FillFromFreeHead(arg1, index, arg3);
-    S4R_NO_TAIL_JUMP();
-    return result;
-}
-
-/* 0x4A3800 (thiscall, six stack arguments, ret 0x18; eax result; vtable slot 6; the name is a guess). With an empty free list
-   (the word at +0x4226 is 0) the result is arg4. Else the head is taken out (UnlinkEntry), filled by the original 0x4A22C0
-   (thiscall, six stack arguments, ret 0x18; not rebuilt) with the head's entry as this and (arg1..arg6), and linked again
-   (LinkEntry). The result is the head's span (the dword at +0xC) plus arg4. */
-int32_t CEffects::FillFreeHeadSpan(uint32_t arg1, uint32_t arg2, uint32_t arg3, uint32_t arg4, uint32_t arg5, uint32_t arg6)
-{
-    uint8_t *const base = reinterpret_cast<uint8_t *>(this);
-    const uint32_t head = *reinterpret_cast<const uint16_t *>(base + 0x4226);
-    if (head == 0)
-        return static_cast<int32_t>(arg4);
-    UnlinkEntry(static_cast<int32_t>(head));
-    uint8_t *const headEntry = base + 0x41B0 + static_cast<uintptr_t>(head) * 60;
-    using FillFn = void(CC_THISCALL *)(void *, uint32_t, uint32_t, uint32_t, uint32_t, uint32_t, uint32_t);
-    reinterpret_cast<FillFn>(0x004A22C0u)(headEntry, arg1, arg2, arg3, arg4, arg5, arg6);
-    LinkEntry(static_cast<int32_t>(head));
-    const int32_t span = *reinterpret_cast<const int32_t *>(headEntry + 0xC);
-    return static_cast<int32_t>(static_cast<uint32_t>(span) + arg4);
-}
-
-int32_t CC_THISCALL S4R_CEffects_FillFreeHeadSpan(CEffects *self, uint32_t arg1, uint32_t arg2, uint32_t arg3, uint32_t arg4, uint32_t arg5, uint32_t arg6)
-{
-    const int32_t result = self->FillFreeHeadSpan(arg1, arg2, arg3, arg4, arg5, arg6);
-    S4R_NO_TAIL_JUMP();
-    return result;
-}
-
-/* 0x4A3EE0 (thiscall, no arguments, ret; the name is a guess): walks the grid cells from the cursor (the dword at +0x441B0: x in
-   the low word, y in the high word). With s the map size in cells shifted right by 4 (Landscape::Size() >> 4, the grid's block
-   count) the walk takes (s * s + 31) / 32 steps. Each step
-   visits the cell (x, y) of the grid (word table +0x20B0, index y * 64 + x): x is advanced after the visit, and wraps to 0 when it
-   reaches s with y advancing (y wraps to 0 at s). Each entry in the cell's chain (through +0x3A) whose time (the dword at +0x20 of
-   this, minus the dword at entry + 8) is at or past its span (+0xC) is unlinked and freed (FreeEntry); the others stay. The cursor
-   is stored at the end as (y << 16) + x. */
-void CEffects::SweepCellsFromCursor()
-{
-    uint8_t *const base = reinterpret_cast<uint8_t *>(this);
-    const int32_t size = game::map::Landscape::Get().Size() >> 4; /* the grid is in blocks of 16 cells (see LinkEntry) */
-    const uint32_t tick = *reinterpret_cast<const uint32_t *>(base + 0x20);
-    const uint32_t cursor = *reinterpret_cast<const uint32_t *>(base + 0x441B0);
-    int32_t x = static_cast<int32_t>(cursor & 0xFFFF);
-    int32_t y = static_cast<int32_t>(cursor) >> 16;
-    const int32_t steps = (size * size + 31) / 32;
-    for (int32_t step = 0; step < steps; ++step) {
-        if (x >= size) {
-            x = 0;
-            ++y;
-        }
-        if (y >= size)
-            y = 0;
-        uint32_t head = *reinterpret_cast<const uint16_t *>(base + 0x20B0 + (static_cast<uintptr_t>(y) * 64 + static_cast<uintptr_t>(x)) * 2);
-        while (head != 0) {
-            uint8_t *const entry = base + 0x41B0 + static_cast<uintptr_t>(head) * 60;
-            const uint32_t next = *reinterpret_cast<const uint16_t *>(entry + 0x3A);
-            const int32_t elapsed = static_cast<int32_t>(tick - *reinterpret_cast<const uint32_t *>(entry + 8));
-            if (elapsed >= *reinterpret_cast<const int32_t *>(entry + 0xC)) {
-                UnlinkEntry(static_cast<int32_t>(head));
-                FreeEntry(static_cast<int32_t>(head));
-            }
-            head = next;
-        }
-        ++x;
-    }
-    *reinterpret_cast<uint32_t *>(base + 0x441B0) = (static_cast<uint32_t>(y) << 16) + static_cast<uint32_t>(x);
-}
-
-void CC_THISCALL S4R_CEffects_SweepCellsFromCursor(CEffects *self)
-{
-    self->SweepCellsFromCursor();
-    S4R_NO_TAIL_JUMP();
-}
-
-/* 0x4A2DB0 (thiscall, one argument, ret 4): see the header for the fields */
-void CEffects::Entry::CopyFrom(const Entry *src)
-{
-    uint8_t *const e = reinterpret_cast<uint8_t *>(this);
-    const uint8_t *const s = reinterpret_cast<const uint8_t *>(src);
-    if (e[4] > 1)
-        e[5] = static_cast<uint8_t>(s[5] % e[4]);
-    *reinterpret_cast<int32_t *>(e + 0x10) = *reinterpret_cast<const int32_t *>(s + 0x10);
-    int32_t y = *reinterpret_cast<const int32_t *>(s + 0x14);
-    if (y < 0x400)
-        ++y;
-    *reinterpret_cast<int32_t *>(e + 0x14) = y;
-}
-
-void CC_THISCALL S4R_CEffects_Entry_CopyFrom(CEffects::Entry *self, const CEffects::Entry *src)
-{
-    self->CopyFrom(src);
-    S4R_NO_TAIL_JUMP();
-}
-
-/* 0x4A2990 (fastcall: the entry in ecx, the output object in edx, one stack argument, ret 4): the remainder of the argument
-   divided by the entry's byte +6 is the frame of GfxGetResourceImage (0x586770; the manager at 0xA32A1C; the entry's byte +1 is
-   the resource id; direction 0) into the output. Then the output's byte +0x2C8 is 0x80 and its dwords +0x2B8 and +0x2BC are the
-   entry's +0x18 and +0x1C. */
-void CEffects::Entry::FillImageFrame(void *out, uint32_t arg) const
-{
-    const uint8_t *const e = reinterpret_cast<const uint8_t *>(this);
-    uint8_t *const o = reinterpret_cast<uint8_t *>(out);
-    const uint32_t frame = arg % e[6];
-    S4R_GfxGetResourceImage(static_cast<resources::CGfxManager *>(GAME_VAR(void *, 0x00A32A1C)),
-        reinterpret_cast<uintptr_t *>(out), e[1], 0, frame);
-    o[0x2C8] = 0x80;
-    *reinterpret_cast<int32_t *>(o + 0x2B8) = *reinterpret_cast<const int32_t *>(e + 0x18);
-    *reinterpret_cast<int32_t *>(o + 0x2BC) = *reinterpret_cast<const int32_t *>(e + 0x1C);
-}
-
-void CC_FASTCALL S4R_CEffects_Entry_FillImageFrame(CEffects::Entry *self, void *out, uint32_t arg)
-{
-    self->FillImageFrame(out, arg);
-    S4R_NO_TAIL_JUMP();
-}
-
-/* 0x4A2DF0 (thiscall, four stack arguments, ret 0x10): fills the entry from the source entry for the resource id (the first
-   argument): +1 the id's low byte, +2 and +3 zero, +4 the source's byte +4 when the flag (the fourth argument's bit 0) is set,
-   else 1, +5 zero, +6 the frame count of GfxResourceFrames for the id (0 becomes 1), +7 zero, +8 and +0xC copied from the
-   source, +0x18 zero, +0x20 and +0x24 zero, +0x30 the second argument (the index); the kind byte (+0) becomes 0xB, +0x34 takes
-   the dword at 0x65009C (no symbol yet), and CopyFrom (0x4A2DB0) then copies the source's +0x10 and +0x14. */
-namespace {
-const uint32_t kEffectsFillStampAddr = 0x0065009Cu; /* dword stored at +0x34 by Entry::FillFromSource; no symbol yet */
-}
-
-void CEffects::Entry::FillFromSource(uint32_t id, uint32_t index, const Entry *src, uint32_t flag)
-{
-    uint8_t *const e = reinterpret_cast<uint8_t *>(this);
-    const uint8_t *const s = reinterpret_cast<const uint8_t *>(src);
-    e[1] = static_cast<uint8_t>(id);
-    e[2] = 0;
-    e[3] = 0;
-    e[4] = (flag & 1) != 0 ? s[4] : 1;
-    e[5] = 0;
-    uint32_t frames = S4R_GfxResourceFrames(static_cast<resources::CGfxManager *>(GAME_VAR(void *, 0x00A32A1C)), id) & 0xFF;
-    if (frames == 0)
-        frames = 1;
-    e[6] = static_cast<uint8_t>(frames);
-    e[7] = 0;
-    *reinterpret_cast<uint32_t *>(e + 8) = *reinterpret_cast<const uint32_t *>(s + 8);
-    *reinterpret_cast<uint32_t *>(e + 0xC) = *reinterpret_cast<const uint32_t *>(s + 0xC);
-    e[0x18] = 0;
-    *reinterpret_cast<uint32_t *>(e + 0x20) = 0;
-    *reinterpret_cast<uint32_t *>(e + 0x24) = 0;
-    *reinterpret_cast<uint32_t *>(e + 0x30) = index;
-    e[0] = 0xB;
-    *reinterpret_cast<uint32_t *>(e + 0x34) = *reinterpret_cast<const uint32_t *>(kEffectsFillStampAddr);
-    CopyFrom(src);
-}
-
-void CC_THISCALL S4R_CEffects_Entry_FillFromSource(CEffects::Entry *self, uint32_t id, uint32_t index, const CEffects::Entry *src, uint32_t flag)
-{
-    self->FillFromSource(id, index, src, flag);
-    S4R_NO_TAIL_JUMP();
-}
+namespace game {
 
 namespace {
-const uint32_t kEffectsSetTargetStampAddr = 0x00650090u; /* dword stored at +0x34 by Entry::SetTarget; no symbol yet */
+
+/* the game's global values used by the effects (addresses of the S4_Main.exe image) */
+const uint32_t kGraphicsManagerAddr = 0x00A32A1Cu;       /* the graphics resource manager (GfxResourceFrames, GfxGetResourceImage) */
+const uint32_t kSoundManagerAddr = 0x00A32A20u;          /* the sound manager (PlaySoundFXAt) */
+const uint32_t kDrawHandlerTableAddr = 0x00650070u;      /* the draw handler of kind k: the dword at this + 4 * k */
+const uint32_t kResourceBoundAddr = 0x006829A8u;         /* the exclusive bound of the map positions of PlaceResourceEntry */
+const uint32_t kSettlerRecordsAddr = 0x007D19B4u;        /* the settler records: 48 bytes each; race at +0, flag at +0x10 */
+const uint32_t kSettlerRecordSize = 48u;
+const uint32_t kSettlerFlagOffset = 0x10u;
+const uint32_t kJobIdTableAddr = 0x005D6E04u;            /* the resource id of each job: a dword per job */
+const uint32_t kDirectionK1Addr = 0x005D6F54u;           /* float constants of DirectionCode */
+const uint32_t kDirectionK2Addr = 0x005D6F50u;           /*   K2 = -K1 */
+const uint32_t kDirectionK3Addr = 0x005D6F4Cu;           /*   K3 = tan 22.5 degrees */
+const uint32_t kRecordOutputAddr = 0x00789968u;          /* the record PopRing draws into (edx of a draw handler) */
+const uint32_t kPopPosXAddr = 0x00789C28u;               /* the x and y of the last drawn entry */
+const uint32_t kPopPosYAddr = 0x00789C2Cu;
+const uint32_t kPopFlag32Addr = 0x00789C32u;             /* set to 1 by PopRing */
+const uint32_t kPopFlag31Addr = 0x00789C31u;             /* set to 0 by PopRing */
+const uint32_t kFillFreeHeadSpanOriginalAddr = 0x004A22C0u; /* the original fill of FillFreeHeadSpan (not rebuilt) */
+
+/* the resource ids and fixed numbers of the effects */
+const uint32_t kMoveResource = 0x15u;                    /* the resource of the frame count of a move (FillMove) */
+const uint32_t kPlaceMoveResource = 0x14u;               /* the resource of PlaceMoveEntry's tick */
+const uint32_t kSettlerFramesLayer = 2u;                 /* the last argument of GfxSettlerFrames in FillSettler */
+const uint32_t kNoEnd = 0x7FFFFFFFu;                     /* the lifetime of an effect that does not end */
+const int32_t kDefaultScalePercent = 0x64;               /* the scale of a frame (partnerOrScale) */
+const int32_t kMinScalePercent = 10;
+const int32_t kMaxScalePercent = 500;
+const uint32_t kMaxMapPosition = 0x3FFu;                 /* the limits of SetLimits */
+const int32_t kCellsPerBlockShift = 4;                   /* a cell is 16 map units */
+const uint32_t kRingGroupMask = 0xFu;                    /* the ring group of a position: its low 4 bits */
+const uint32_t kRingGroupCapacity = 0x40u;               /* the entries of one ring group */
+const int32_t kLevelShift = 9;                           /* SetTarget scales the distance by partnerOrScale >> 9 */
+const int32_t kLevelMax = 0xFF;
+const uint32_t kFrameTableLimit = 0x56u;                 /* SetEntryFrame takes frames below this */
+const uint32_t kFrameCountersMax = 0x74u;                /* only frame ids below this have a counter */
+const float kMoveStartOffsetY = -18.0f;                  /* FillMove: the start point is 18 units higher on the screen */
+const float kMoveEndOffsetX = 48.0f;                     /* FillMove: the end point less (48, 90) screen units */
+const float kMoveEndOffsetY = 90.0f;
+const float kMoveTicksPerUnit = 0.2f;                    /* FillMove: the move takes distance * 0.2 ticks */
+
+typedef void(CC_FASTCALL *DrawFn)(void *, void *, int32_t);
+
+/* the graphics manager object */
+resources::CGfxManager *GraphicsManager()
+{
+    return static_cast<resources::CGfxManager *>(GAME_VAR(void *, kGraphicsManagerAddr));
+}
+
+/* the frame count of a resource: GfxResourceFrames & 0xFF, at least 1 (used by every fill) */
+uint32_t ResourceFrameCount(uint32_t resource)
+{
+    const uint32_t count = S4R_GfxResourceFrames(GraphicsManager(), static_cast<unsigned>(resource)) & 0xFF;
+    return count != 0 ? count : 1;
+}
+
+/* the draw handler of a kind: the dword in the table at 0x650070 */
+uint32_t DrawHandlerOfKind(uint32_t kind)
+{
+    return GAME_VAR(uint32_t, kDrawHandlerTableAddr + 4u * kind);
+}
+
+/* the cell of a map position: 16 x 16 units per cell, 64 cells per row (see LinkEntry) */
+uintptr_t CellIndex(int32_t x, int32_t y)
+{
+    return static_cast<uintptr_t>(static_cast<uint32_t>(((y >> kCellsPerBlockShift) << 6) + (x >> kCellsPerBlockShift)));
+}
+
+/* a 32-bit integer read as float in place (the fills store screen offsets as floats in the int32 fields) */
+float &AsFloat(int32_t &slot)
+{
+    return *reinterpret_cast<float *>(&slot);
+}
+
+/* a + b in 32 bits (the ticks of the original are added without overflow checks) */
+int32_t AddTicks(int32_t a, int32_t b)
+{
+    return static_cast<int32_t>(static_cast<uint32_t>(a) + static_cast<uint32_t>(b));
+}
+
+/* 0x4A30D0: a limit is kept within 0..0x3FF */
+int32_t ClampLimit(int32_t value)
+{
+    if (value < 0) {
+        return 0;
+    }
+    if (value > static_cast<int32_t>(kMaxMapPosition)) {
+        return static_cast<int32_t>(kMaxMapPosition);
+    }
+    return value;
+}
 
 /* 0x4A2960 (fastcall: the value in ecx, result in eax, plain ret; the name is a guess): floor of the square root of a 32-bit
    value, by the bit-by-bit method, starting at bit 0x40000000 (value >= 0x10000) or 0x4000. The original also leaves the
-   remainder in ecx; its only direct caller (0x4A28C9) overwrites ecx before reading it, so this version does not keep it. */
+   remainder in ecx; its only caller (SetTarget, after the call at 0x4A28C9) reads eax only, so this version does not keep it. */
 uint32_t IntegerSqrt(uint32_t value)
 {
     uint32_t bit = value >= 0x10000u ? 0x40000000u : 0x4000u;
@@ -576,18 +135,307 @@ int32_t InterpolateStep(int32_t from, int32_t to, int32_t delta, int32_t thresho
     const int32_t product = static_cast<int32_t>(static_cast<uint32_t>(to - from) * static_cast<uint32_t>(delta));
     return product / threshold + from;
 }
+
+} /* namespace */
+
+/* ---- Entry ---- */
+
+/* 0x4A2650 (thiscall, six stack arguments, ret 0x18): kind 7 (animal). The animal's direction is a5, its frame count and
+   lifetime come from GfxAnimalFrames, and the start tick is the clock's tick plus a6. */
+void CEffects::Entry::Fill(int32_t a1, int32_t a2, int32_t mapX, int32_t mapY, int32_t a5, int32_t a6)
+{
+    x = mapX;
+    y = mapY;
+    id = static_cast<uint8_t>(a1);
+    soundId = static_cast<uint8_t>(a2);
+    const uint32_t frames = S4R_GfxAnimalFrames(GraphicsManager(), static_cast<unsigned>(a1));
+    directionCount = 6;
+    direction = static_cast<uint8_t>(a5);
+    frameCount = static_cast<uint8_t>(frames);
+    frameTicks = 0;
+    lifetime = static_cast<int32_t>(frames);
+    startTick = AddTicks(static_cast<int32_t>(CGameClock::Tick()), a6);
+    StoreScreenOffsets(mapX, mapY);
+    kind = kKindAnimal;
+    drawHandler = DrawHandlerOfKind(kKindAnimal);
 }
 
-/* 0x4A2070 (stdcall, two float arguments, ret 8; eax result; the name is a guess). With p = b - K1 * a and q = K2 * b - a
-   (K1 at 0x5D6F54, K2 = -K1 at 0x5D6F50), the base is 0xC when q < 0 and p > 0, 8 when q < 0 otherwise, 4 when q >= 0 and
-   p < 0, and 0 otherwise. The case's values s0 and s1 (see the code) then give +2 or +3 when s1 < s0 (s1 > K3 * s0 decides),
-   and +0 or +1 otherwise (K3 * s1 > s0 decides). K3 is at 0x5D6F4C. The x87 code works in double precision and stores p and q
-   as floats, which is what the code below does. */
+/* the screen offsets of (mapX, mapY) go to targetX and targetY as floats (the engine at 0xA32A08 converts them) */
+void CEffects::Entry::StoreScreenOffsets(int32_t mapX, int32_t mapY)
+{
+    engine::IGfxEngine::Current()->ConvertMapPositionToWorldScreenOffsets(mapX, mapY, AsFloat(targetX), AsFloat(targetY));
+}
+
+/* 0x4A2DB0 (thiscall, one argument, ret 4): the source's map position; its y is raised by one below 0x400. The direction is
+   the source's modulo this directionCount when that is above 1. */
+void CEffects::Entry::CopyFrom(const Entry *src)
+{
+    if (directionCount > 1) {
+        direction = static_cast<uint8_t>(src->direction % directionCount);
+    }
+    x = src->x;
+    int32_t sy = src->y;
+    if (sy < 0x400) {
+        ++sy;
+    }
+    y = sy;
+}
+
+/* 0x4A2990 (fastcall: the entry in ecx, the output object in edx, one stack argument, ret 4; the draw handler of kind 2): the
+   remainder of the argument by frameCount is the frame of GfxGetResourceImage (0x586770; the resource is id, direction 0)
+   drawn into the output. The output's byte +0x2C8 becomes 0x80 and its dwords +0x2B8 and +0x2BC take targetX and targetY. */
+void CEffects::Entry::FillImageFrame(void *out, uint32_t arg) const
+{
+    uint8_t *const o = reinterpret_cast<uint8_t *>(out);
+    const uint32_t frame = arg % frameCount;
+    S4R_GfxGetResourceImage(GraphicsManager(), reinterpret_cast<uintptr_t *>(out), id, 0, frame);
+    o[0x2C8] = 0x80;
+    *reinterpret_cast<int32_t *>(o + 0x2B8) = targetX;
+    *reinterpret_cast<int32_t *>(o + 0x2BC) = targetY;
+}
+
+/* 0x4A2DF0 (thiscall, four stack arguments, ret 0x10): kind 0xB. The entry takes the resource id, its frame count (at least 1),
+   the source's start tick and lifetime, and the partner index; directionCount is the source's when flag bit 0 is set, else 1. */
+void CEffects::Entry::FillFromSource(uint32_t newId, uint32_t index, const Entry *src, uint32_t flag)
+{
+    id = static_cast<uint8_t>(newId);
+    soundId = 0;
+    spanOrLevel = 0;
+    directionCount = (flag & 1) != 0 ? src->directionCount : 1;
+    direction = 0;
+    frameCount = static_cast<uint8_t>(ResourceFrameCount(newId));
+    frameTicks = 0;
+    startTick = src->startTick;
+    lifetime = src->lifetime;
+    PartnerFlag() = 0;
+    screenX = 0;
+    screenY = 0;
+    partnerOrScale = static_cast<int32_t>(index);
+    kind = kKindPartnered;
+    drawHandler = DrawHandlerOfKind(kKindPartnered);
+    CopyFrom(src);
+}
+
+/* 0x4A2160 (thiscall, seven stack arguments, ret 0x1C): kind 2 (flag 0) or kind 9 (flag set). The lifetime is frameOverride
+   when that is above 0, else the frame count; the start tick is the clock's tick plus tickOffset. */
+void CEffects::Entry::FillResource(int32_t resource, uint8_t sound, int32_t mapX, int32_t mapY, int32_t tickOffset,
+                                   int32_t frameOverride, uint8_t flag)
+{
+    x = mapX;
+    y = mapY;
+    id = static_cast<uint8_t>(resource);
+    soundId = sound;
+    const uint32_t frames = ResourceFrameCount(static_cast<uint32_t>(resource));
+    directionCount = 1;
+    direction = 0;
+    frameCount = static_cast<uint8_t>(frames);
+    frameTicks = 0;
+    lifetime = frameOverride > 0 ? frameOverride : static_cast<int32_t>(frames);
+    startTick = AddTicks(static_cast<int32_t>(CGameClock::Tick()), tickOffset);
+    StoreScreenOffsets(mapX, mapY);
+    if (flag != 0) {
+        kind = kKindFlaggedImage;
+        drawHandler = DrawHandlerOfKind(kKindFlaggedImage);
+    } else {
+        kind = kKindImage;
+        drawHandler = DrawHandlerOfKind(kKindImage);
+    }
+}
+
+/* 0x4A2210 (thiscall, six stack arguments, ret 0x18): kind 3 (settler). The record gives the race (directionCount) and the
+   flag (direction). The frame count and the lifetime are GfxSettlerFrames of the race and the job's resource id. */
+void CEffects::Entry::FillSettler(int32_t job, uint8_t sound, int32_t mapX, int32_t mapY, int32_t record, int32_t tickOffset)
+{
+    const uint32_t row = static_cast<uint32_t>(record) * kSettlerRecordSize;
+    soundId = sound;
+    x = mapX;
+    y = mapY;
+    id = static_cast<uint8_t>(job);
+    const uint32_t race = GAME_VAR(uint32_t, kSettlerRecordsAddr + row);
+    directionCount = static_cast<uint8_t>(race);
+    direction = static_cast<uint8_t>(GAME_VAR(uint32_t, kSettlerRecordsAddr + row + kSettlerFlagOffset));
+    const uint32_t jobId = GAME_VAR(uint32_t, kJobIdTableAddr + 4u * static_cast<uint32_t>(job));
+    const uint32_t frames = S4R_GfxSettlerFrames(GraphicsManager(), static_cast<int>(race), jobId, kSettlerFramesLayer);
+    frameCount = static_cast<uint8_t>(frames != 0 ? frames : 1);
+    frameTicks = 0;
+    lifetime = static_cast<int32_t>(frames);
+    startTick = AddTicks(static_cast<int32_t>(CGameClock::Tick()), tickOffset);
+    StoreScreenOffsets(mapX, mapY);
+    kind = kKindSettler;
+    drawHandler = DrawHandlerOfKind(kKindSettler);
+}
+
+/* 0x4A24D0 (thiscall, three stack arguments, ret 0xC): kind 6 (move) from the packed point 'from' (x in the low word, y in the
+   high word) to 'to'. The start is the screen offset of 'from' (18 up); the step is the vector to the end point (less 48
+   and 90) divided by t = (int)(0.2 * distance), or zeros when t is 0. The lifetime is t (1 when t is 0). The original writes
+   the fields in this order, and so does this code. */
+void CEffects::Entry::FillMove(uint32_t from, uint32_t to, int32_t tickOffset)
+{
+    const int32_t px = static_cast<int32_t>(from & 0xFFFFu);
+    const int32_t py = static_cast<int32_t>(from) >> 16;
+    const int32_t qx = static_cast<int32_t>(to & 0xFFFFu);
+    const int32_t qy = static_cast<int32_t>(to) >> 16;
+    id = static_cast<uint8_t>(kMoveResource);
+    soundId = 0;
+    x = px;
+    y = py;
+    engine::IGfxEngine *const engine = engine::IGfxEngine::Current();
+    engine->ConvertMapPositionToWorldScreenOffsets(px, py, AsFloat(targetX), AsFloat(targetY));
+    AsFloat(targetX) = AsFloat(targetX) + 0.0f;
+    AsFloat(targetY) = AsFloat(targetY) + kMoveStartOffsetY;
+    float endX = 0.0f;
+    float endY = 0.0f;
+    engine->ConvertMapPositionToWorldScreenOffsets(qx, qy, endX, endY);
+    const float tx = endX - kMoveEndOffsetX;
+    const float ty = endY - kMoveEndOffsetY;
+    const float dx = tx - AsFloat(targetX);
+    const float dy = ty - AsFloat(targetY);
+    const float distance = __builtin_sqrtf(dx * dx + dy * dy);
+    const int32_t t = static_cast<int32_t>(distance * kMoveTicksPerUnit);
+    int32_t result = 1;
+    if (t > 0) {
+        const float inv = 1.0f / static_cast<float>(t);
+        AsFloat(screenX) = inv * dx;
+        AsFloat(screenY) = inv * dy;
+        AsFloat(targetScreenX) = static_cast<float>(qx - px) * inv;
+        AsFloat(targetScreenY) = static_cast<float>(qy - py) * inv;
+        result = t;
+    } else {
+        screenX = 0;
+        screenY = 0;
+        targetScreenX = 0;
+        targetScreenY = 0;
+    }
+    direction = 0;
+    frameTicks = 0;
+    lifetime = result;
+    directionCount = 1;
+    frameCount = static_cast<uint8_t>(ResourceFrameCount(kMoveResource));
+    kind = kKindMove;
+    startTick = AddTicks(static_cast<int32_t>(CGameClock::Tick()), tickOffset);
+    drawHandler = DrawHandlerOfKind(kKindMove);
+}
+
+/* 0x4A26D0 (thiscall, three stack arguments, ret 0xC): kind 8 (frame). The frame id is stored at +1; the map position is stored
+   as the position and as the target; the screen offsets of it fill screenX..targetScreenY as ints; the scale is 100. */
+void CEffects::Entry::FillFrame(uint32_t frame, int32_t mapX, int32_t mapY)
+{
+    x = mapX;
+    y = mapY;
+    id = static_cast<uint8_t>(frame);
+    soundId = 0;
+    directionCount = 0x10;
+    frameCount = static_cast<uint8_t>(ResourceFrameCount(frame));
+    direction = 0;
+    frameTicks = 0;
+    spanOrLevel = 0;
+    targetX = mapX;
+    targetY = mapY;
+    startTick = static_cast<int32_t>(CGameClock::Tick());
+    lifetime = static_cast<int32_t>(kNoEnd);
+    float offsetX = 0.0f;
+    float offsetY = 0.0f;
+    engine::IGfxEngine::Current()->ConvertMapPositionToWorldScreenOffsets(mapX, mapY, offsetX, offsetY);
+    const int32_t ix = static_cast<int32_t>(offsetX);
+    const int32_t iy = static_cast<int32_t>(offsetY);
+    screenX = ix;
+    screenY = iy;
+    targetScreenX = ix;
+    targetScreenY = iy;
+    partnerOrScale = kDefaultScalePercent;
+    kind = kKindFrame;
+    drawHandler = DrawHandlerOfKind(kKindFrame);
+}
+
+/* 0x4A27A0 (thiscall, three stack arguments, ret 0xC; eax result): steps a kind-8 entry towards its target. The elapsed ticks
+   are added to frameTicks (modulo frameCount). While the elapsed ticks are below spanOrLevel and above 0, the current
+   position moves towards the target by (target - current) * elapsed / span; at or past the span it takes the target. Then the
+   target is set: with flag bit 0 clear it is (mapX, mapY) with its screen offsets, and spanOrLevel becomes the level (the
+   scale times the screen distance, shifted by 9, clamped to 1..0xFF) with direction the DirectionCode; with bit 0 set the
+   target is the current position and spanOrLevel 1, and the result is the frame count. Both end with startTick = tick,
+   lifetime 0x7FFFFFFF, kind 8 and the handler of kind 8. */
+int32_t CEffects::Entry::SetTarget(int32_t mapX, int32_t mapY, uint32_t flag)
+{
+    const int32_t now = static_cast<int32_t>(CGameClock::Tick());
+
+    int32_t delta = 0;
+    if (static_cast<uint32_t>(now) >= static_cast<uint32_t>(startTick)) {
+        delta = static_cast<int32_t>(static_cast<uint32_t>(now) - static_cast<uint32_t>(startTick));
+    }
+
+    const uint32_t divisor = frameCount;
+    frameTicks = static_cast<uint8_t>((static_cast<uint32_t>(frameTicks) + static_cast<uint32_t>(delta)) % divisor);
+
+    const int32_t threshold = spanOrLevel;
+    if (delta < threshold) {
+        if (delta > 0) {
+            x = InterpolateStep(x, targetX, delta, threshold);
+            y = InterpolateStep(y, targetY, delta, threshold);
+            screenX = InterpolateStep(screenX, targetScreenX, delta, threshold);
+            screenY = InterpolateStep(screenY, targetScreenY, delta, threshold);
+        }
+    } else {
+        x = targetX;
+        y = targetY;
+        screenX = targetScreenX;
+        screenY = targetScreenY;
+    }
+
+    int32_t result;
+    if ((flag & 1) == 0) {
+        targetX = mapX;
+        targetY = mapY;
+        float offsetX = 0.0f;
+        float offsetY = 0.0f;
+        engine::IGfxEngine::Current()->ConvertMapPositionToWorldScreenOffsets(mapX, mapY, offsetX, offsetY);
+        const int32_t sx = static_cast<int32_t>(offsetX);
+        const int32_t sy = static_cast<int32_t>(offsetY);
+        targetScreenX = sx;
+        targetScreenY = sy;
+
+        const int32_t dx = sx - screenX;
+        const int32_t dy = sy - screenY;
+        const uint32_t distanceSquared = static_cast<uint32_t>(dx) * static_cast<uint32_t>(dx) + static_cast<uint32_t>(dy) * static_cast<uint32_t>(dy);
+        const uint32_t distance = IntegerSqrt(distanceSquared);
+
+        int32_t level = static_cast<int32_t>(static_cast<uint32_t>(partnerOrScale) * distance) >> kLevelShift;
+        if (level <= 0) {
+            level = 1;
+        } else if (level > kLevelMax) {
+            level = kLevelMax;
+        }
+
+        directionCount = 0x10;
+        const uint32_t dirCode = DirectionCode(static_cast<float>(dx), static_cast<float>(dy));
+        direction = static_cast<uint8_t>(dirCode);
+        spanOrLevel = static_cast<uint8_t>(level);
+        result = level;
+    } else {
+        targetX = x;
+        targetY = y;
+        targetScreenX = screenX;
+        targetScreenY = screenY;
+        spanOrLevel = 1;
+        result = static_cast<int32_t>(divisor);
+    }
+
+    startTick = now;
+    lifetime = static_cast<int32_t>(kNoEnd);
+    kind = kKindFrame;
+    drawHandler = DrawHandlerOfKind(kKindFrame);
+    return result;
+}
+
+/* 0x4A2070 (stdcall, two float arguments, ret 8; eax result; the name is a guess): the direction code 0..15 of the vector
+   (a, b). With p = b - K1 * a and q = K2 * b - a (K1 at 0x5D6F54, K2 = -K1 at 0x5D6F50), the base is 0xC when q < 0 and p > 0,
+   8 when q < 0 otherwise, 4 when q >= 0 and p < 0, and 0 otherwise; the case's s0 and s1 then give +2 or +3 when s1 < s0
+   (s1 > K3 * s0 decides), and +0 or +1 otherwise (K3 * s1 > s0 decides). K3 is at 0x5D6F4C. The x87 code works in double
+   precision and stores p and q as floats, which is what this code does. */
 uint32_t CEffects::Entry::DirectionCode(float a, float b)
 {
-    const double k1 = GAME_VAR(float, 0x005D6F54u);
-    const double k2 = GAME_VAR(float, 0x005D6F50u);
-    const double k3 = GAME_VAR(float, 0x005D6F4Cu);
+    const double k1 = GAME_VAR(float, kDirectionK1Addr);
+    const double k2 = GAME_VAR(float, kDirectionK2Addr);
+    const double k3 = GAME_VAR(float, kDirectionK3Addr);
 
     const float p = static_cast<float>(static_cast<double>(b) - k1 * static_cast<double>(a));
     const float q = static_cast<float>(k2 * static_cast<double>(b) - static_cast<double>(a));
@@ -617,541 +465,414 @@ uint32_t CEffects::Entry::DirectionCode(float a, float b)
         }
     }
 
-    if (s1 < s0)
+    if (s1 < s0) {
         return static_cast<double>(s1) > static_cast<double>(s0) * k3 ? base + 2 : base + 3;
+    }
     return static_cast<double>(s1) * k3 > static_cast<double>(s0) ? base : base + 1;
 }
 
-/* 0x4A27A0 (thiscall, three stack arguments, ret 0xC; eax result; the name is a guess). See the header for the fields. The
-   tick is the dword at +0x20 of the clock object 0xA32A04. The divisor (byte +6) is never zero here. The division of the
-   sum (byte +7 plus delta) gives the new byte +7 as the remainder. */
-int32_t CEffects::Entry::SetTarget(int32_t x, int32_t y, uint32_t flag)
+/* ---- CEffects ---- */
+
+/* 0x4A3B40 (thiscall, one argument, ret 4; vtable slot 12 of the 0x5D6F60 table): the frame counter of frame id index */
+int32_t CEffects::ReadFrameCount(int32_t index)
 {
-    uint8_t *const e = reinterpret_cast<uint8_t *>(this);
-    int32_t *const d = reinterpret_cast<int32_t *>(this);
-    const int32_t tick = game::CGameClock::Tick();
+    return frameCounts[static_cast<uint32_t>(index)];
+}
 
-    int32_t delta = 0;
-    if (static_cast<uint32_t>(tick) >= static_cast<uint32_t>(d[2]))
-        delta = static_cast<int32_t>(static_cast<uint32_t>(tick) - static_cast<uint32_t>(d[2]));
+/* 0x4A3D50 (thiscall, one argument, ret 4; vtable slot 18 of the 0x5D6F60 table): entryValues[index] */
+int32_t CEffects::ReadEntryValue(int32_t index)
+{
+    return entryValues[static_cast<uint32_t>(index)];
+}
 
-    const uint32_t divisor = e[6];
-    e[7] = static_cast<uint8_t>((static_cast<uint32_t>(e[7]) + static_cast<uint32_t>(delta)) % divisor);
+/* 0x4A3D30 (thiscall, two arguments, ret 8; vtable slot 19): entryValues[index] = value */
+void CEffects::WriteEntryValue(int32_t index, int32_t value)
+{
+    entryValues[static_cast<uint32_t>(index)] = value;
+}
 
-    const int32_t threshold = e[3];
-    if (delta < threshold) {
-        if (delta > 0) {
-            d[4] = InterpolateStep(d[4], d[6], delta, threshold);
-            d[5] = InterpolateStep(d[5], d[7], delta, threshold);
-            d[8] = InterpolateStep(d[8], d[10], delta, threshold);
-            d[9] = InterpolateStep(d[9], d[11], delta, threshold);
-        }
-    } else {
-        d[4] = d[6];
-        d[5] = d[7];
-        d[8] = d[10];
-        d[9] = d[11];
+/* 0x4A3CB0 (thiscall, one argument, ret 4; vtable slot 16): for an index 1..0xFFF whose entry is kind 8, its direction */
+uint8_t CEffects::GetEntryDirection(int32_t index)
+{
+    const uint32_t i = static_cast<uint32_t>(index);
+    if (i == 0 || i >= kEntryCount) {
+        return 0;
     }
-
-    int32_t result;
-    if ((flag & 1) == 0) {
-        d[6] = x;
-        d[7] = y;
-        float offsetX = 0.0f;
-        float offsetY = 0.0f;
-        engine::IGfxEngine::Current()->ConvertMapPositionToWorldScreenOffsets(x, y, offsetX, offsetY);
-        const int32_t screenX = static_cast<int32_t>(offsetX);
-        const int32_t screenY = static_cast<int32_t>(offsetY);
-        d[10] = screenX;
-        d[11] = screenY;
-
-        const int32_t dx = screenX - d[8];
-        const int32_t dy = screenY - d[9];
-        const uint32_t distanceSquared = static_cast<uint32_t>(dx) * static_cast<uint32_t>(dx) + static_cast<uint32_t>(dy) * static_cast<uint32_t>(dy);
-        const uint32_t distance = IntegerSqrt(distanceSquared);
-
-        int32_t level = static_cast<int32_t>(static_cast<uint32_t>(d[12]) * distance) >> 9;
-        if (level <= 0)
-            level = 1;
-        else if (level > 0xFF)
-            level = 0xFF;
-
-        e[4] = 0x10;
-        const uint32_t direction = DirectionCode(static_cast<float>(dx), static_cast<float>(dy));
-        e[5] = static_cast<uint8_t>(direction);
-        e[3] = static_cast<uint8_t>(level);
-        result = level;
-    } else {
-        d[6] = d[4];
-        d[7] = d[5];
-        d[10] = d[8];
-        d[11] = d[9];
-        e[3] = 1;
-        result = static_cast<int32_t>(divisor);
+    const Entry &entry = entries[i];
+    if (entry.kind != kKindFrame) {
+        return 0;
     }
-
-    d[2] = tick;
-    d[3] = 0x7FFFFFFF;
-    e[0] = 8;
-    d[13] = *reinterpret_cast<const int32_t *>(kEffectsSetTargetStampAddr);
-    return result;
+    return entry.direction;
 }
 
-int32_t CC_THISCALL S4R_CEffects_Entry_SetTarget(CEffects::Entry *self, int32_t x, int32_t y, uint32_t flag)
+/* 0x4A3C10 (thiscall, two arguments, ret 8; vtable slot 14): for an index 1..0xFFF whose entry is kind 8, the scale, clamped */
+void CEffects::SetEntryScale(int32_t index, int32_t value)
 {
-    const int32_t result = self->SetTarget(x, y, flag);
-    S4R_NO_TAIL_JUMP();
-    return result;
-}
-
-uint32_t CC_STDCALL S4R_CEffects_Entry_DirectionCode(float a, float b)
-{
-    const uint32_t result = CEffects::Entry::DirectionCode(a, b);
-    S4R_NO_TAIL_JUMP();
-    return result;
-}
-
-uint32_t CC_FASTCALL S4R_IntegerSqrt(uint32_t value)
-{
-    const uint32_t result = IntegerSqrt(value);
-    S4R_NO_TAIL_JUMP();
-    return result;
-}
-
-/* 0x4A2650 (thiscall, six arguments, ret 0x18): see the header for the entry fields */
-void CEffects::Entry::Fill(int32_t a1, int32_t a2, int32_t x, int32_t y, int32_t a5, int32_t a6)
-{
-    uint8_t *const e = reinterpret_cast<uint8_t *>(this);
-    *reinterpret_cast<int32_t *>(e + 0x10) = x;
-    *reinterpret_cast<int32_t *>(e + 0x14) = y;
-    e[1] = static_cast<uint8_t>(a1);
-    e[2] = static_cast<uint8_t>(a2);
-    const uint32_t frames = S4R_GfxAnimalFrames(static_cast<resources::CGfxManager *>(GAME_VAR(void *, 0x00A32A1C)), static_cast<unsigned>(a1));
-    e[4] = 6;
-    e[5] = static_cast<uint8_t>(a5);
-    e[6] = static_cast<uint8_t>(frames);
-    e[7] = 0;
-    *reinterpret_cast<uint32_t *>(e + 0xC) = frames;
-    const int32_t tick = game::CGameClock::Tick();
-    *reinterpret_cast<int32_t *>(e + 8) = tick + a6;
-    engine::IGfxEngine::Current()->ConvertMapPositionToWorldScreenOffsets(x, y, *reinterpret_cast<float *>(e + 0x18), *reinterpret_cast<float *>(e + 0x1C));
-    e[0] = 7;
-    *reinterpret_cast<uint32_t *>(e + 0x34) = GAME_VAR(uint32_t, 0x0065008C);
-}
-
-void CC_THISCALL S4R_CEffects_Entry_Fill(CEffects::Entry *self, int32_t a1, int32_t a2, int32_t x, int32_t y, int32_t a5, int32_t a6)
-{
-    self->Fill(a1, a2, x, y, a5, a6);
-    S4R_NO_TAIL_JUMP();
-}
-
-/* 0x4A2160 (thiscall, seven arguments, ret 0x1C): see the header */
-void CEffects::Entry::FillResource(int32_t resource, uint8_t a2, int32_t x, int32_t y, int32_t tickOffset, int32_t frameOverride, uint8_t flag)
-{
-    uint8_t *const e = reinterpret_cast<uint8_t *>(this);
-    *reinterpret_cast<int32_t *>(e + 0x10) = x;
-    *reinterpret_cast<int32_t *>(e + 0x14) = y;
-    e[1] = static_cast<uint8_t>(resource);
-    e[2] = a2;
-    const uint32_t count = S4R_GfxResourceFrames(static_cast<resources::CGfxManager *>(GAME_VAR(void *, 0x00A32A1C)), static_cast<unsigned>(resource)) & 0xFF;
-    const uint32_t frames = count != 0 ? count : 1;
-    e[4] = 1;
-    e[5] = 0;
-    e[6] = static_cast<uint8_t>(frames);
-    e[7] = 0;
-    *reinterpret_cast<uint32_t *>(e + 0xC) = frameOverride > 0 ? static_cast<uint32_t>(frameOverride) : frames;
-    const int32_t tick = game::CGameClock::Tick();
-    *reinterpret_cast<int32_t *>(e + 8) = tick + tickOffset;
-    engine::IGfxEngine::Current()->ConvertMapPositionToWorldScreenOffsets(x, y, *reinterpret_cast<float *>(e + 0x18), *reinterpret_cast<float *>(e + 0x1C));
-    if (flag != 0) {
-        e[0] = 9;
-        *reinterpret_cast<uint32_t *>(e + 0x34) = GAME_VAR(uint32_t, 0x00650094);
-    } else {
-        e[0] = 2;
-        *reinterpret_cast<uint32_t *>(e + 0x34) = GAME_VAR(uint32_t, 0x00650078);
+    const uint32_t i = static_cast<uint32_t>(index);
+    if (i == 0 || i >= kEntryCount) {
+        return;
     }
-}
-
-void CC_THISCALL S4R_CEffects_Entry_FillResource(CEffects::Entry *self, int32_t resource, uint8_t a2, int32_t x, int32_t y, int32_t tickOffset, int32_t frameOverride, uint8_t flag)
-{
-    self->FillResource(resource, a2, x, y, tickOffset, frameOverride, flag);
-    S4R_NO_TAIL_JUMP();
-}
-
-/* 0x4A2210 (thiscall, six arguments, ret 0x18): see the header */
-void CEffects::Entry::FillSettler(int32_t job, uint8_t a2, int32_t x, int32_t y, int32_t record, int32_t tickOffset)
-{
-    uint8_t *const e = reinterpret_cast<uint8_t *>(this);
-    const uint32_t row = static_cast<uint32_t>(record) * 48;
-    e[2] = a2;
-    *reinterpret_cast<int32_t *>(e + 0x10) = x;
-    *reinterpret_cast<int32_t *>(e + 0x14) = y;
-    e[1] = static_cast<uint8_t>(job);
-    const uint32_t race = GAME_VAR(uint32_t, 0x007D19B4 + row);
-    e[4] = static_cast<uint8_t>(race);
-    e[5] = static_cast<uint8_t>(GAME_VAR(uint32_t, 0x007D19C4 + row));
-    const uint32_t jobId = GAME_VAR(uint32_t, 0x005D6E04 + 4u * static_cast<uint32_t>(job));
-    const uint32_t raw = S4R_GfxSettlerFrames(static_cast<resources::CGfxManager *>(GAME_VAR(void *, 0x00A32A1C)), static_cast<int>(race), jobId, 2);
-    e[6] = static_cast<uint8_t>(raw != 0 ? raw : 1);
-    e[7] = 0;
-    *reinterpret_cast<uint32_t *>(e + 0xC) = raw;
-    const int32_t tick = game::CGameClock::Tick();
-    *reinterpret_cast<int32_t *>(e + 8) = tick + tickOffset;
-    engine::IGfxEngine::Current()->ConvertMapPositionToWorldScreenOffsets(x, y, *reinterpret_cast<float *>(e + 0x18), *reinterpret_cast<float *>(e + 0x1C));
-    e[0] = 3;
-    *reinterpret_cast<uint32_t *>(e + 0x34) = GAME_VAR(uint32_t, 0x0065007C);
-}
-
-void CC_THISCALL S4R_CEffects_Entry_FillSettler(CEffects::Entry *self, int32_t job, uint8_t a2, int32_t x, int32_t y, int32_t record, int32_t tickOffset)
-{
-    self->FillSettler(job, a2, x, y, record, tickOffset);
-    S4R_NO_TAIL_JUMP();
-}
-
-/* 0x4A24D0 (thiscall, three stack arguments, ret 0xC): see the header. The fields are written in the original's order. */
-void CEffects::Entry::FillMove(uint32_t from, uint32_t to, int32_t tickOffset)
-{
-    uint8_t *const e = reinterpret_cast<uint8_t *>(this);
-    const int32_t px = static_cast<int32_t>(from & 0xFFFF);
-    const int32_t py = static_cast<int32_t>(from) >> 16;
-    const int32_t qx = static_cast<int32_t>(to & 0xFFFF);
-    const int32_t qy = static_cast<int32_t>(to) >> 16;
-    e[1] = 0x15;
-    e[2] = 0;
-    *reinterpret_cast<int32_t *>(e + 0x10) = px;
-    *reinterpret_cast<int32_t *>(e + 0x14) = py;
-    engine::IGfxEngine *const engine = engine::IGfxEngine::Current();
-    float *const ox1 = reinterpret_cast<float *>(e + 0x18);
-    float *const oy1 = reinterpret_cast<float *>(e + 0x1C);
-    engine->ConvertMapPositionToWorldScreenOffsets(px, py, *ox1, *oy1);
-    *ox1 = *ox1 + 0.0f;
-    *oy1 = *oy1 - 18.0f;
-    float ox2 = 0.0f, oy2 = 0.0f;
-    engine->ConvertMapPositionToWorldScreenOffsets(qx, qy, ox2, oy2);
-    const float tx = ox2 - 48.0f;
-    const float ty = oy2 - 90.0f;
-    const float dx = tx - *ox1;
-    const float dy = ty - *oy1;
-    const float distance = __builtin_sqrtf(dx * dx + dy * dy);
-    const int32_t t = static_cast<int32_t>(distance * 0.2f);
-    uint32_t result = 1;
-    if (t > 0) {
-        const float inv = 1.0f / static_cast<float>(t);
-        *reinterpret_cast<float *>(e + 0x20) = inv * dx;
-        *reinterpret_cast<float *>(e + 0x24) = inv * dy;
-        *reinterpret_cast<float *>(e + 0x28) = static_cast<float>(qx - px) * inv;
-        *reinterpret_cast<float *>(e + 0x2C) = static_cast<float>(qy - py) * inv;
-        result = static_cast<uint32_t>(t);
-    } else {
-        *reinterpret_cast<int32_t *>(e + 0x20) = 0;
-        *reinterpret_cast<int32_t *>(e + 0x24) = 0;
-        *reinterpret_cast<int32_t *>(e + 0x28) = 0;
-        *reinterpret_cast<int32_t *>(e + 0x2C) = 0;
+    Entry &entry = entries[i];
+    if (entry.kind != kKindFrame) {
+        return;
     }
-    e[5] = 0;
-    e[7] = 0;
-    *reinterpret_cast<uint32_t *>(e + 0xC) = result;
-    e[4] = 1;
-    const uint32_t count = S4R_GfxResourceFrames(static_cast<resources::CGfxManager *>(GAME_VAR(void *, 0x00A32A1C)), 0x15) & 0xFF;
-    e[6] = static_cast<uint8_t>(count != 0 ? count : 1);
-    e[0] = 6;
-    const int32_t tick = game::CGameClock::Tick();
-    *reinterpret_cast<int32_t *>(e + 8) = tick + tickOffset;
-    *reinterpret_cast<uint32_t *>(e + 0x34) = GAME_VAR(uint32_t, 0x00650088);
-}
-
-void CC_THISCALL S4R_CEffects_Entry_FillMove(CEffects::Entry *self, uint32_t from, uint32_t to, int32_t tickOffset)
-{
-    self->FillMove(from, to, tickOffset);
-    S4R_NO_TAIL_JUMP();
-}
-
-/* 0x4A38F0 (thiscall, six arguments, ret 0x18): see the header for the behaviour */
-int32_t CEffects::PlaceEntry(int32_t a1, int32_t a2, int32_t a3, int32_t a4, int32_t a5, int32_t a6)
-{
-    uint8_t *const base = reinterpret_cast<uint8_t *>(this);
-    const uint16_t count = *reinterpret_cast<const uint16_t *>(base + 0x4226);
-    if (count == 0) {
-        return a6;
+    int32_t clamped = value;
+    if (clamped < kMinScalePercent) {
+        clamped = kMinScalePercent;
+    } else if (clamped > kMaxScalePercent) {
+        clamped = kMaxScalePercent;
     }
-    UnlinkEntry(count);
-    CEffects::Entry *const entry = reinterpret_cast<CEffects::Entry *>(base + 0x41B0 + static_cast<uintptr_t>(count) * 60);
-    entry->Fill(a1, a2, a3, a4, a5, a6);
-    LinkEntry(count);
-    return static_cast<int32_t>(*reinterpret_cast<const uint32_t *>(reinterpret_cast<const uint8_t *>(entry) + 0xC)) + a6;
+    entry.partnerOrScale = clamped;
 }
 
-/* 0x4A3750 (see the header) */
-int32_t CEffects::PlaceResourceEntry(int32_t resource, int32_t a2, int32_t x, int32_t y, int32_t tickOffset, int32_t frameOverride, int32_t flag)
+/* 0x4A3CE0 (thiscall, two arguments, ret 8; vtable slot 17): for an index 1..0xFFF whose entry is kind 8 with more than one
+   direction, and for value >= 0, the direction becomes value modulo the direction count */
+void CEffects::SetEntryDirection(int32_t index, int32_t value)
 {
-    uint8_t *const base = reinterpret_cast<uint8_t *>(this);
-    const uint32_t bound = *reinterpret_cast<const uint32_t *>(0x6829A8);
-    if (static_cast<uint32_t>(x) < bound && static_cast<uint32_t>(y) < bound) {
-        const uint16_t count = *reinterpret_cast<const uint16_t *>(base + 0x4226);
-        if (count != 0) {
-            UnlinkEntry(count);
-            CEffects::Entry *const entry = reinterpret_cast<CEffects::Entry *>(base + 0x41B0 + static_cast<uintptr_t>(count) * 60);
-            entry->FillResource(resource, static_cast<uint8_t>(a2), x, y, tickOffset, frameOverride, static_cast<uint8_t>(flag));
-            LinkEntry(count);
-            return static_cast<int32_t>(*reinterpret_cast<const uint32_t *>(reinterpret_cast<const uint8_t *>(entry) + 0xC)) + tickOffset;
-        }
+    const uint32_t i = static_cast<uint32_t>(index);
+    if (i == 0 || i >= kEntryCount) {
+        return;
     }
-    return tickOffset != 0 ? tickOffset : 1;
-}
-
-/* 0x4A3960 (see the header) */
-int32_t CEffects::PlaceSettlerEntry(int32_t job, int32_t a2, int32_t x, int32_t y, int32_t record, int32_t tickOffset)
-{
-    uint8_t *const base = reinterpret_cast<uint8_t *>(this);
-    const uint16_t count = *reinterpret_cast<const uint16_t *>(base + 0x4226);
-    if (job != 0 && count != 0) {
-        UnlinkEntry(count);
-        CEffects::Entry *const entry = reinterpret_cast<CEffects::Entry *>(base + 0x41B0 + static_cast<uintptr_t>(count) * 60);
-        entry->FillSettler(job, static_cast<uint8_t>(a2), x, y, record, tickOffset);
-        LinkEntry(count);
-        return static_cast<int32_t>(*reinterpret_cast<const uint32_t *>(reinterpret_cast<const uint8_t *>(entry) + 0xC)) + tickOffset;
+    Entry &entry = entries[i];
+    if (entry.kind != kKindFrame || entry.directionCount <= 1) {
+        return;
     }
-    return tickOffset;
-}
-
-/* 0x4A3870 (see the header) */
-int32_t CEffects::PlaceMoveEntry(uint32_t from, uint32_t to, int32_t tickOffset)
-{
-    uint8_t *const base = reinterpret_cast<uint8_t *>(this);
-    const int32_t x = static_cast<int32_t>(from & 0xFFFFu);
-    const int32_t y = static_cast<int32_t>(from) >> 16;
-    const int32_t result = PlaceResourceEntry(0x14, 0, x, y, tickOffset, 0, 0);
-    const uint16_t count = *reinterpret_cast<const uint16_t *>(base + 0x4226);
-    if (count == 0) {
-        return result;
-    }
-    UnlinkEntry(count);
-    CEffects::Entry *const entry = reinterpret_cast<CEffects::Entry *>(base + 0x41B0 + static_cast<uintptr_t>(count) * 60);
-    entry->FillMove(from, to, result);
-    LinkEntry(count);
-    return static_cast<int32_t>(*reinterpret_cast<const uint32_t *>(reinterpret_cast<const uint8_t *>(entry) + 0xC)) + result;
-}
-
-/* 0x4A30D0 (see the header) */
-static int32_t ClampLimit(int32_t value)
-{
     if (value < 0) {
-        return 0;
+        return;
     }
-    if (value > 0x3FF) {
-        return 0x3FF;
+    entry.direction = static_cast<uint8_t>(value % static_cast<int32_t>(entry.directionCount));
+}
+
+/* 0x4A3590 (thiscall, one argument, ret 4): links the entry into the chain of its cell. An entry of kind 0 becomes kind 1 with
+   the handler of kind 1. The entry becomes the head of its cell chain. */
+void CEffects::LinkEntry(int32_t index)
+{
+    Entry &entry = entries[static_cast<uint32_t>(index)];
+    if (entry.kind == kKindFree) {
+        entry.kind = kKindUnfilled;
+        entry.drawHandler = DrawHandlerOfKind(kKindUnfilled);
     }
-    return value;
-}
-
-void CEffects::SetLimits(int32_t a1, int32_t a2, int32_t a3, int32_t a4, int32_t a5)
-{
-    uint8_t *const base = reinterpret_cast<uint8_t *>(this);
-    *reinterpret_cast<int32_t *>(base + 0xC) = ClampLimit(a1);
-    *reinterpret_cast<int32_t *>(base + 0x10) = ClampLimit(a2);
-    *reinterpret_cast<int32_t *>(base + 0x14) = ClampLimit(a3);
-    *reinterpret_cast<int32_t *>(base + 0x18) = ClampLimit(a4);
-    *reinterpret_cast<int32_t *>(base + 0x1C) = ClampLimit(a5);
-    *reinterpret_cast<uint32_t *>(base + 0x20) = static_cast<uint32_t>(game::CGameClock::Tick());
-    *reinterpret_cast<int32_t *>(base + 0x24) = -1;
-    *reinterpret_cast<int32_t *>(base + 0x28) = -1;
-    *reinterpret_cast<int32_t *>(base + 0x2C) = 0;
-}
-
-int32_t CC_THISCALL S4R_CEffects_PlaceEntry(CEffects *self, int32_t a1, int32_t a2, int32_t a3, int32_t a4, int32_t a5, int32_t a6)
-{
-    const int32_t result = self->PlaceEntry(a1, a2, a3, a4, a5, a6);
-    S4R_NO_TAIL_JUMP();
-    return result;
-}
-
-int32_t CC_THISCALL S4R_CEffects_PlaceResourceEntry(CEffects *self, int32_t resource, int32_t a2, int32_t x, int32_t y, int32_t tickOffset, int32_t frameOverride, int32_t flag)
-{
-    const int32_t result = self->PlaceResourceEntry(resource, a2, x, y, tickOffset, frameOverride, flag);
-    S4R_NO_TAIL_JUMP();
-    return result;
-}
-
-int32_t CC_THISCALL S4R_CEffects_PlaceSettlerEntry(CEffects *self, int32_t job, int32_t a2, int32_t x, int32_t y, int32_t record, int32_t tickOffset)
-{
-    const int32_t result = self->PlaceSettlerEntry(job, a2, x, y, record, tickOffset);
-    S4R_NO_TAIL_JUMP();
-    return result;
-}
-
-int32_t CC_THISCALL S4R_CEffects_PlaceMoveEntry(CEffects *self, uint32_t from, uint32_t to, int32_t tickOffset)
-{
-    const int32_t result = self->PlaceMoveEntry(from, to, tickOffset);
-    S4R_NO_TAIL_JUMP();
-    return result;
-}
-
-void CC_THISCALL S4R_CEffects_SetLimits(CEffects *self, int32_t a1, int32_t a2, int32_t a3, int32_t a4, int32_t a5)
-{
-    self->SetLimits(a1, a2, a3, a4, a5);
-    S4R_NO_TAIL_JUMP();
-}
-
-/* 0x4A32D0 (see the header); the record functions at + 0x34 are fastcall-like: ecx = entry, edx = 0x789968, one stack argument */
-typedef void(CC_FASTCALL *RecordFn)(void *, void *, int32_t);
-
-uint32_t CEffects::PopRing()
-{
-    uint8_t *const base = reinterpret_cast<uint8_t *>(this);
-    const uint32_t group = *reinterpret_cast<const uint32_t *>(base + 0x24) & 0xFu;
-    const int32_t limit = static_cast<int32_t>(*reinterpret_cast<const uint16_t *>(base + group * 2 + 0x30));
-    const int32_t pos = *reinterpret_cast<const int32_t *>(base + 0x2C);
-    if (pos >= limit) {
-        return 0;
+    const uintptr_t cell = CellIndex(entry.x, entry.y);
+    uint16_t *const grid = &cellHead[0][0];
+    const uint16_t oldHead = grid[cell];
+    grid[cell] = static_cast<uint16_t>(index);
+    entry.prev = 0;
+    entry.next = oldHead;
+    if (oldHead != 0) {
+        entries[oldHead].prev = static_cast<uint16_t>(index);
     }
-    const uint32_t ringSlot = (group << 6) + static_cast<uint32_t>(pos);
-    const uint32_t index = *reinterpret_cast<const uint16_t *>(base + ringSlot * 2 + 0xB0);
-    *reinterpret_cast<int32_t *>(base + 0x2C) = pos + 1;
-    GAME_VAR(uint8_t, 0x00789C32) = 1;
-    GAME_VAR(uint8_t, 0x00789C31) = 0;
+}
 
-    uint8_t *const entry = base + 0x41B0 + static_cast<uintptr_t>(index) * 60;
-    const uint32_t kEdx = 0x00789968u;
-    if (*entry == 0x0B) {
-        const uint32_t sub = *reinterpret_cast<const uint32_t *>(entry + 0x30);
-        if (sub == 0 || sub >= 0x1000) {
-            return 0;
-        }
-        uint8_t *const other = base + 0x41B0 + static_cast<uintptr_t>(sub) * 60;
-        if (*other == 0 || *other == 0x0B) {
-            return 0;
-        }
-        const int32_t arg1 = static_cast<int32_t>(*reinterpret_cast<const uint32_t *>(base + 0x20) -
-                                                  *reinterpret_cast<const uint32_t *>(other + 8));
-        reinterpret_cast<RecordFn>(*reinterpret_cast<const uint32_t *>(other + 0x34))(other, reinterpret_cast<void *>(kEdx), arg1);
-        const int32_t arg2 = static_cast<int32_t>(*reinterpret_cast<const uint32_t *>(base + 0x20) -
-                                                  *reinterpret_cast<const uint32_t *>(entry + 8));
-        reinterpret_cast<RecordFn>(*reinterpret_cast<const uint32_t *>(entry + 0x34))(entry, reinterpret_cast<void *>(kEdx), arg2);
+/* 0x4A3600 (thiscall, one argument, ret 4): the inverse of LinkEntry: the entry leaves its cell chain */
+void CEffects::UnlinkEntry(int32_t index)
+{
+    Entry &entry = entries[static_cast<uint32_t>(index)];
+    const uint16_t prev = entry.prev;
+    const uint16_t next = entry.next;
+    if (prev != 0) {
+        entries[prev].next = next;
     } else {
-        const int32_t arg = static_cast<int32_t>(*reinterpret_cast<const uint32_t *>(base + 0x20) -
-                                                 *reinterpret_cast<const uint32_t *>(entry + 8));
-        reinterpret_cast<RecordFn>(*reinterpret_cast<const uint32_t *>(entry + 0x34))(entry, reinterpret_cast<void *>(kEdx), arg);
+        uint16_t *const grid = &cellHead[0][0];
+        grid[CellIndex(entry.x, entry.y)] = next;
     }
-    GAME_VAR(uint32_t, 0x00789C28) = *reinterpret_cast<const uint32_t *>(entry + 0x10);
-    GAME_VAR(uint32_t, 0x00789C2C) = *reinterpret_cast<const uint32_t *>(entry + 0x14);
-    return 0x00789968u;
+    if (next != 0) {
+        entries[next].prev = prev;
+    }
+    entry.prev = 0;
+    entry.next = 0;
 }
 
-uint32_t CC_THISCALL S4R_CEffects_PopRing(CEffects *self)
+/* vtable slot 3 (0x4A33A0, thiscall, no arguments, ret 0): calls the owned object's slot 0 (the scalar deleting destructor)
+   with 1. The owned object is embedded at +0x08. The null check of the original is in the thunk (S4R_CEffects_ReleaseMember). */
+void CEffects::ReleaseMember()
 {
-    const uint32_t r = self->PopRing();
-    /* not a tail call: a jump at the end would hide this slot's ret from tools/checkrets.py */
-    S4R_NO_TAIL_JUMP();
-    return r;
+    void *const member = &ownedObject;
+    typedef void(CC_THISCALL * DeleteFn)(void *, uint32_t);
+    reinterpret_cast<DeleteFn>(VFUNC(member, 0))(member, 1);
 }
 
-/* 0x4A3530 (thiscall, one argument, ret 4; eax 0): vtable slot 25, a stub: the argument is not read, the result is 0 */
+/* 0x4A3540 (thiscall, one argument, ret 4): puts the entry at the head of the free list */
+void CEffects::FreeEntry(int32_t index)
+{
+    Entry &entry = entries[static_cast<uint32_t>(index)];
+    entry.kind = kKindFree;
+    const uint16_t head = FreeListHead();
+    FreeListHead() = static_cast<uint16_t>(index);
+    entry.next = head;
+    entry.prev = 1;
+    if (head != 0) {
+        entries[head].prev = static_cast<uint16_t>(index);
+    }
+}
+
+/* vtable slot 9 (0x4A39E0, thiscall, one argument, ret 4): ignores index 0, indices >= 0x1000 and free entries. A kind-8 entry
+   gives up one count of its frame counter (not below 0). Then it is unlinked and freed. */
+void CEffects::ReleaseEntry(int32_t index)
+{
+    const uint32_t i = static_cast<uint32_t>(index);
+    if (i == 0 || i >= kEntryCount) {
+        return;
+    }
+    const Entry &entry = entries[i];
+    if (entry.kind == kKindFree) {
+        return;
+    }
+    if (entry.kind == kKindFrame) {
+        const uint32_t frame = entry.id;
+        if (frame < kFrameCountersMax && frameCounts[frame] > 0) {
+            frameCounts[frame] -= 1;
+        }
+    }
+    UnlinkEntry(index);
+    FreeEntry(index);
+}
+
+/* 0x4A3800 (see the header): with an empty free list the result is arg4; else the head is filled by the original (not rebuilt) */
+int32_t CEffects::FillFreeHeadSpan(uint32_t arg1, uint32_t arg2, uint32_t arg3, uint32_t arg4, uint32_t arg5, uint32_t arg6)
+{
+    const uint32_t head = FreeListHead();
+    if (head == 0) {
+        return static_cast<int32_t>(arg4);
+    }
+    UnlinkEntry(static_cast<int32_t>(head));
+    Entry &headEntry = entries[head];
+    using FillFn = void(CC_THISCALL *)(void *, uint32_t, uint32_t, uint32_t, uint32_t, uint32_t, uint32_t);
+    reinterpret_cast<FillFn>(kFillFreeHeadSpanOriginalAddr)(&headEntry, arg1, arg2, arg3, arg4, arg5, arg6);
+    LinkEntry(static_cast<int32_t>(head));
+    return AddTicks(headEntry.lifetime, static_cast<int32_t>(arg4));
+}
+
+/* 0x4A3C60 (see the header): the entry is unlinked, its SetTarget runs with (index, a2, a3) as (mapX, mapY, flag), and it is linked again */
+int32_t CEffects::RefillEntry(int32_t index, int32_t a2, int32_t a3, int32_t a4)
+{
+    (void)a4;
+    if (index == 0) {
+        return 0;
+    }
+    UnlinkEntry(index);
+    const int32_t result = entries[static_cast<uint32_t>(index)].SetTarget(index, a2, a3);
+    LinkEntry(index);
+    return result;
+}
+
+/* 0x4A3D60 (see the header): fills the free-list head from the source entry of index */
+int32_t CEffects::FillFromFreeHead(uint32_t arg1, uint32_t index, uint32_t arg3)
+{
+    if (index == 0 || index >= kEntryCount) {
+        return 0;
+    }
+    const Entry &source = entries[index];
+    if (source.kind == kKindFree || source.kind == kKindPartnered) {
+        return 0;
+    }
+    const uint32_t head = FreeListHead();
+    if (head == 0) {
+        return 0;
+    }
+    UnlinkEntry(static_cast<int32_t>(head));
+    entries[head].FillFromSource(arg1, index, &source, arg3);
+    LinkEntry(static_cast<int32_t>(head));
+    return static_cast<int32_t>(head);
+}
+
+/* 0x4A3DE0 (see the header): for an index whose entry is kind 0xB, the pair values go to screenX and screenY */
+void CEffects::SetPartnerPair(uint32_t index, int32_t a2, int32_t a3)
+{
+    if (index == 0 || index >= kEntryCount) {
+        return;
+    }
+    Entry &entry = entries[index];
+    if (entry.kind != kKindPartnered) {
+        return;
+    }
+    entry.screenX = a2;
+    entry.screenY = a3;
+}
+
+/* 0x4A3EA0 (see the header): for an index whose entry is kind 0xB, returns 1 when its flag byte was set; clears it */
+uint8_t CEffects::TakePartnerFlag(uint32_t index)
+{
+    if (index == 0 || index >= kEntryCount) {
+        return 0;
+    }
+    Entry &entry = entries[index];
+    if (entry.kind != kKindPartnered) {
+        return 0;
+    }
+    const uint8_t was = entry.PartnerFlag();
+    entry.PartnerFlag() = 0;
+    return was != 0 ? 1 : 0;
+}
+
+/* 0x4A3690 (see the header): the sweep of the entry table; rebuilds the free list */
+void CEffects::SweepEntries()
+{
+    const int32_t now = static_cast<int32_t>(CGameClock::Tick());
+    sweepCursor = 0;
+    sweepTick = now;
+    FreeListHead() = 0;
+    uint32_t prev = 1;
+    for (uint32_t index = 2; index < kEntryCount; ++index) {
+        Entry &entry = entries[index];
+        if (entry.kind != kKindFree) {
+            const int32_t elapsed = static_cast<int32_t>(static_cast<uint32_t>(now) - static_cast<uint32_t>(entry.startTick));
+            if (elapsed < entry.lifetime) {
+                continue;
+            }
+            UnlinkEntry(static_cast<int32_t>(index));
+        }
+        uint8_t *const bytes = reinterpret_cast<uint8_t *>(&entry);
+        for (uint32_t k = 0; k < sizeof(Entry); ++k) {
+            bytes[k] = 0;
+        }
+        entry.prev = static_cast<uint16_t>(prev);
+        entries[prev].next = static_cast<uint16_t>(index);
+        prev = index;
+    }
+}
+
+/* 0x4A3E20 (see the header): refills a kind-0xB entry from its partner (kind other than 0 and 0xB) */
+void CEffects::RefillFromPartner(uint32_t index)
+{
+    if (index == 0 || index >= kEntryCount) {
+        return;
+    }
+    Entry &entry = entries[index];
+    if (entry.kind != kKindPartnered) {
+        return;
+    }
+    const uint32_t partner = static_cast<uint32_t>(entry.partnerOrScale);
+    if (partner == 0 || partner >= kEntryCount) {
+        return;
+    }
+    const Entry &partnerEntry = entries[partner];
+    if (partnerEntry.kind == kKindFree || partnerEntry.kind == kKindPartnered) {
+        return;
+    }
+    UnlinkEntry(static_cast<int32_t>(index));
+    entry.CopyFrom(&partnerEntry);
+    LinkEntry(static_cast<int32_t>(index));
+}
+
+/* 0x4A3EE0 (see the header): walks the grid cells from the sweep cursor and frees the expired entries of each cell */
+void CEffects::SweepCellsFromCursor()
+{
+    const int32_t size = game::map::Landscape::Get().Size() >> kCellsPerBlockShift;
+    const uint32_t now = tick;
+    const uint32_t cursor = static_cast<uint32_t>(sweepCursor);
+    int32_t x = static_cast<int32_t>(cursor & 0xFFFFu);
+    int32_t y = static_cast<int32_t>(cursor) >> 16;
+    const int32_t steps = (size * size + 31) / 32;
+    uint16_t *const grid = &cellHead[0][0];
+    for (int32_t step = 0; step < steps; ++step) {
+        if (x >= size) {
+            x = 0;
+            ++y;
+        }
+        if (y >= size) {
+            y = 0;
+        }
+        uint32_t head = grid[static_cast<uintptr_t>(y) * kCellsPerSide + static_cast<uintptr_t>(x)];
+        while (head != 0) {
+            Entry &entry = entries[head];
+            const uint32_t next = entry.next;
+            const int32_t elapsed = static_cast<int32_t>(now - static_cast<uint32_t>(entry.startTick));
+            if (elapsed >= entry.lifetime) {
+                UnlinkEntry(static_cast<int32_t>(head));
+                FreeEntry(static_cast<int32_t>(head));
+            }
+            head = next;
+        }
+        ++x;
+    }
+    sweepCursor = static_cast<int32_t>((static_cast<uint32_t>(y) << 16) + static_cast<uint32_t>(x));
+}
+
+/* 0x4A3530 (see the header): a stub */
 int32_t CEffects::ReturnZero(int32_t arg)
 {
     (void)arg;
     return 0;
 }
 
-int32_t CC_THISCALL S4R_CEffects_ReturnZero(CEffects *self, int32_t arg)
-{
-    const int32_t r = self->ReturnZero(arg);
-    /* not a tail call: a jump at the end would hide this slot's ret 4 from tools/checkrets.py */
-    S4R_NO_TAIL_JUMP();
-    return r;
-}
-
-/* 0x4A3B50 (see the header) */
+/* 0x4A3B50 (see the header): the id, and the position of the entry at the elapsed time */
 void CEffects::SampleEntry(int32_t index, uint32_t *a, uint32_t *b, uint32_t *c, uint32_t *d)
 {
-    uint8_t *const base = reinterpret_cast<uint8_t *>(this);
-    uint8_t *const entry = base + 0x41B0 + static_cast<uintptr_t>(static_cast<uint32_t>(index)) * 60;
-    const uint32_t now = static_cast<uint32_t>(game::CGameClock::Tick());
-    const uint32_t start = *reinterpret_cast<const uint32_t *>(entry + 8);
+    const Entry &entry = entries[static_cast<uint32_t>(index)];
+    const uint32_t now = static_cast<uint32_t>(CGameClock::Tick());
+    const uint32_t start = static_cast<uint32_t>(entry.startTick);
     const int32_t elapsed = (now < start) ? 0 : static_cast<int32_t>(now - start);
-    const int32_t span = static_cast<int32_t>(entry[3]);
+    const int32_t span = static_cast<int32_t>(entry.spanOrLevel);
 
-    *a = entry[1];
+    *a = entry.id;
     if (elapsed >= span) {
-        *b = *reinterpret_cast<const uint32_t *>(entry + 0x18);
-        *c = *reinterpret_cast<const uint32_t *>(entry + 0x1C);
+        *b = static_cast<uint32_t>(entry.targetX);
+        *c = static_cast<uint32_t>(entry.targetY);
     } else if (elapsed <= 0) {
-        *b = *reinterpret_cast<const uint32_t *>(entry + 0x10);
-        *c = *reinterpret_cast<const uint32_t *>(entry + 0x14);
+        *b = static_cast<uint32_t>(entry.x);
+        *c = static_cast<uint32_t>(entry.y);
     } else {
-        const int32_t lo = static_cast<int32_t>(*reinterpret_cast<const uint32_t *>(entry + 0x10));
-        const int32_t hi = static_cast<int32_t>(*reinterpret_cast<const uint32_t *>(entry + 0x18));
-        const int32_t num = static_cast<int32_t>(static_cast<uint32_t>(hi - lo) * static_cast<uint32_t>(elapsed));
-        *b = static_cast<uint32_t>(num / span + lo);
-        const int32_t lo2 = static_cast<int32_t>(*reinterpret_cast<const uint32_t *>(entry + 0x14));
-        const int32_t hi2 = static_cast<int32_t>(*reinterpret_cast<const uint32_t *>(entry + 0x1C));
-        const int32_t num2 = static_cast<int32_t>(static_cast<uint32_t>(hi2 - lo2) * static_cast<uint32_t>(elapsed));
-        *c = static_cast<uint32_t>(num2 / span + lo2);
+        const int32_t num = static_cast<int32_t>(static_cast<uint32_t>(entry.targetX - entry.x) * static_cast<uint32_t>(elapsed));
+        *b = static_cast<uint32_t>(num / span + entry.x);
+        const int32_t num2 = static_cast<int32_t>(static_cast<uint32_t>(entry.targetY - entry.y) * static_cast<uint32_t>(elapsed));
+        *c = static_cast<uint32_t>(num2 / span + entry.y);
     }
-    *d = entry[5];
+    *d = entry.direction;
 }
 
-void CC_THISCALL S4R_CEffects_SampleEntry(CEffects *self, int32_t index, uint32_t *a, uint32_t *b, uint32_t *c, uint32_t *d)
-{
-    self->SampleEntry(index, a, b, c, d);
-    /* not a tail call: a jump at the end would hide this slot's ret 0x14 from tools/checkrets.py */
-    S4R_NO_TAIL_JUMP();
-}
-
-/* 0x4A3180 (see the header) */
+/* 0x4A3180 (see the header): the cells of the row of pos are walked when the row changed; expired entries are freed, pending
+   sounds play, the others are queued in their ring group; then PopRing runs through the vtable */
 void CEffects::UpdateCells(int32_t pos)
 {
-    uint8_t *const base = reinterpret_cast<uint8_t *>(this);
-    const int32_t row = pos >> 4;
-    if (row != *reinterpret_cast<const int32_t *>(base + 0x28)) {
-        int32_t colLo = *reinterpret_cast<const int32_t *>(base + 0xC) >> 4;
-        int32_t colHi = *reinterpret_cast<const int32_t *>(base + 0x1C) >> 4;
+    const int32_t row = pos >> kCellsPerBlockShift;
+    if (row != cursorRow) {
+        int32_t colLo = limits[0] >> kCellsPerBlockShift;
+        int32_t colHi = limits[4] >> kCellsPerBlockShift;
         if (colLo > 0) {
             colLo -= 1;
         }
-        if (colHi < 0x3F) {
+        if (colHi < static_cast<int32_t>(kCellsPerSide - 1)) {
             colHi += 1;
         }
-        *reinterpret_cast<int32_t *>(base + 0x28) = row;
+        cursorRow = row;
+        /* the 32 dwords from +0x30 (ringCount and unnamed50) are cleared */
+        uint32_t *const words = reinterpret_cast<uint32_t *>(&ringCount[0]);
         for (uint32_t i = 0; i < 0x20; ++i) {
-            reinterpret_cast<uint32_t *>(base + 0x30)[i] = 0;
+            words[i] = 0;
         }
         if (colLo <= colHi) {
-            const uint32_t cell = (static_cast<uint32_t>(row) << 6) + static_cast<uint32_t>(colLo);
+            const uintptr_t cell = (static_cast<uintptr_t>(static_cast<uint32_t>(row)) << 6) + static_cast<uintptr_t>(static_cast<uint32_t>(colLo));
             int32_t count = colHi - colLo + 1;
-            uint16_t *cellWord = reinterpret_cast<uint16_t *>(base + 0x20B0 + static_cast<uintptr_t>(cell) * 2);
-            const uint32_t now = *reinterpret_cast<const uint32_t *>(base + 0x20);
+            uint16_t *cellWord = &cellHead[0][0] + cell;
+            const uint32_t now = tick;
             do {
                 uint32_t idx = *cellWord;
                 while (idx != 0) {
-                    uint8_t *const entry = base + 0x41B0 + static_cast<uintptr_t>(idx) * 60;
-                    const uint32_t next = *reinterpret_cast<const uint16_t *>(entry + 0x3A);
-                    const uint32_t start = *reinterpret_cast<const uint32_t *>(entry + 8);
-                    const int32_t diff = static_cast<int32_t>(now - start);
+                    Entry &entry = entries[idx];
+                    const uint32_t next = entry.next;
+                    const int32_t diff = static_cast<int32_t>(now - static_cast<uint32_t>(entry.startTick));
                     if (diff >= 0) {
-                        const int32_t span = *reinterpret_cast<const int32_t *>(entry + 0xC);
-                        if (diff >= span) {
+                        if (diff >= entry.lifetime) {
                             UnlinkEntry(static_cast<int32_t>(idx));
                             FreeEntry(static_cast<int32_t>(idx));
                         } else {
-                            if (entry[2] != 0) {
-                                const uint8_t flag = entry[2];
-                                entry[2] = 0;
+                            if (entry.soundId != 0) {
+                                const uint8_t flag = entry.soundId;
+                                entry.soundId = 0;
                                 if (diff == 0) {
-                                    resources::CSoundManager *const sound = *reinterpret_cast<resources::CSoundManager *const *>(0xA32A20);
-                                    sound->PlaySoundFXAt(flag, static_cast<int32_t>(*reinterpret_cast<const uint32_t *>(entry + 0x10)),
-                                                         static_cast<int32_t>(*reinterpret_cast<const uint32_t *>(entry + 0x14)), 0);
+                                    resources::CSoundManager *const sound = GAME_VAR(resources::CSoundManager *, kSoundManagerAddr);
+                                    sound->PlaySoundFXAt(flag, entry.x, entry.y, 0);
                                 }
                             }
-                            if (entry[1] == 0) {
+                            if (entry.id == 0) {
                                 UnlinkEntry(static_cast<int32_t>(idx));
                                 FreeEntry(static_cast<int32_t>(idx));
                             } else {
-                                const uint32_t group = *reinterpret_cast<const uint32_t *>(entry + 0x14) & 0xFu;
-                                uint16_t *const countWord = reinterpret_cast<uint16_t *>(base + group * 2 + 0x30);
-                                const uint32_t c = *countWord;
-                                if (c < 0x40) {
-                                    *countWord = static_cast<uint16_t>(c + 1);
-                                    *reinterpret_cast<uint16_t *>(base + ((group << 6) + c) * 2 + 0xB0) = static_cast<uint16_t>(idx);
+                                const uint32_t group = static_cast<uint32_t>(entry.y) & kRingGroupMask;
+                                const uint32_t c = ringCount[group];
+                                if (c < kRingGroupCapacity) {
+                                    ringCount[group] = static_cast<uint16_t>(c + 1);
+                                    ring[group][c] = static_cast<uint16_t>(idx);
                                 }
                             }
                         }
@@ -1164,102 +885,427 @@ void CEffects::UpdateCells(int32_t pos)
         }
     }
 
-    *reinterpret_cast<int32_t *>(base + 0x24) = pos;
-    *reinterpret_cast<int32_t *>(base + 0x2C) = 0;
+    cursorPos = pos;
+    ringPos = 0;
     reinterpret_cast<uint32_t(CC_THISCALL *)(void *)>(VFUNC(this, 2))(this);
 }
 
-void CC_THISCALL S4R_CEffects_UpdateCells(CEffects *self, int32_t pos)
+/* 0x4A3AB0 (see the header): moves a kind-8 entry to frame id 'frame' and updates the two frame counters */
+void CEffects::SetEntryFrame(int32_t index, int32_t frame)
+{
+    if (index == 0 || static_cast<uint32_t>(frame) >= kFrameTableLimit) {
+        return;
+    }
+    Entry &entry = entries[static_cast<uint32_t>(index)];
+    if (entry.kind != kKindFrame) {
+        return;
+    }
+    const uint32_t oldFrame = entry.id;
+    if (oldFrame < kFrameCountersMax) {
+        frameCounts[oldFrame] -= (frameCounts[oldFrame] > 0) ? 1 : 0;
+    }
+    frameCounts[frame] += 1;
+    entry.id = static_cast<uint8_t>(frame);
+    const uint32_t frames = ResourceFrameCount(static_cast<uint32_t>(frame));
+    entry.frameTicks = 0;
+    entry.frameCount = static_cast<uint8_t>(frames);
+}
+
+/* 0x4A3A50 (see the header): takes the free-list head as a frame at (x, y); the frame counter of frame rises */
+uint32_t CEffects::AddEntry(uint32_t frame, int32_t x, int32_t y)
+{
+    const uint32_t index = FreeListHead();
+    if (index != 0) {
+        UnlinkEntry(static_cast<int32_t>(index));
+        entries[index].FillFrame(frame, x, y);
+        LinkEntry(static_cast<int32_t>(index));
+        if (frame < kFrameCountersMax) {
+            frameCounts[frame] += 1;
+        }
+    }
+    return index;
+}
+
+/* 0x4A3750 (see the header): a resource effect when the position is inside the bound and the free list is not empty */
+int32_t CEffects::PlaceResourceEntry(int32_t resource, int32_t a2, int32_t x, int32_t y, int32_t tickOffset, int32_t frameOverride, int32_t flag)
+{
+    const uint32_t bound = GAME_VAR(uint32_t, kResourceBoundAddr);
+    if (static_cast<uint32_t>(x) < bound && static_cast<uint32_t>(y) < bound) {
+        const uint32_t index = FreeListHead();
+        if (index != 0) {
+            UnlinkEntry(static_cast<int32_t>(index));
+            Entry &entry = entries[index];
+            entry.FillResource(resource, static_cast<uint8_t>(a2), x, y, tickOffset, frameOverride, static_cast<uint8_t>(flag));
+            LinkEntry(static_cast<int32_t>(index));
+            return AddTicks(entry.lifetime, tickOffset);
+        }
+    }
+    return tickOffset != 0 ? tickOffset : 1;
+}
+
+/* 0x4A3960 (see the header): a settler effect when the job is not 0 and the free list is not empty */
+int32_t CEffects::PlaceSettlerEntry(int32_t job, int32_t a2, int32_t x, int32_t y, int32_t record, int32_t tickOffset)
+{
+    const uint32_t index = FreeListHead();
+    if (job != 0 && index != 0) {
+        UnlinkEntry(static_cast<int32_t>(index));
+        Entry &entry = entries[index];
+        entry.FillSettler(job, static_cast<uint8_t>(a2), x, y, record, tickOffset);
+        LinkEntry(static_cast<int32_t>(index));
+        return AddTicks(entry.lifetime, tickOffset);
+    }
+    return tickOffset;
+}
+
+/* 0x4A3870 (see the header): a move from 'from' to 'to'; the tick is that of a PlaceResourceEntry of resource 0x14 at 'from' */
+int32_t CEffects::PlaceMoveEntry(uint32_t from, uint32_t to, int32_t tickOffset)
+{
+    const int32_t x = static_cast<int32_t>(from & 0xFFFFu);
+    const int32_t y = static_cast<int32_t>(from) >> 16;
+    const int32_t result = PlaceResourceEntry(static_cast<int32_t>(kPlaceMoveResource), 0, x, y, tickOffset, 0, 0);
+    const uint32_t index = FreeListHead();
+    if (index == 0) {
+        return result;
+    }
+    UnlinkEntry(static_cast<int32_t>(index));
+    Entry &entry = entries[index];
+    entry.FillMove(from, to, result);
+    LinkEntry(static_cast<int32_t>(index));
+    return AddTicks(entry.lifetime, result);
+}
+
+/* 0x4A30D0 (see the header): the five limits, and the tick as of now */
+void CEffects::SetLimits(int32_t a1, int32_t a2, int32_t a3, int32_t a4, int32_t a5)
+{
+    limits[0] = ClampLimit(a1);
+    limits[1] = ClampLimit(a2);
+    limits[2] = ClampLimit(a3);
+    limits[3] = ClampLimit(a4);
+    limits[4] = ClampLimit(a5);
+    tick = static_cast<uint32_t>(CGameClock::Tick());
+    cursorPos = -1;
+    cursorRow = -1;
+    ringPos = 0;
+}
+
+/* 0x4A32D0 (see the header): takes the next entry of the ring group and draws it through its handler. A kind-0xB entry draws
+   its partner first. The drawn entry's x and y go to 0x789C28 and 0x789C2C; the result is the record 0x789968. */
+uint32_t CEffects::PopRing()
+{
+    const uint32_t group = static_cast<uint32_t>(cursorPos) & kRingGroupMask;
+    const int32_t limit = static_cast<int32_t>(ringCount[group]);
+    if (ringPos >= limit) {
+        return 0;
+    }
+    const uint32_t index = ring[group][ringPos];
+    ringPos += 1;
+    GAME_VAR(uint8_t, kPopFlag32Addr) = 1;
+    GAME_VAR(uint8_t, kPopFlag31Addr) = 0;
+
+    Entry &entry = entries[index];
+    if (entry.kind == kKindPartnered) {
+        const uint32_t sub = static_cast<uint32_t>(entry.partnerOrScale);
+        if (sub == 0 || sub >= kEntryCount) {
+            return 0;
+        }
+        Entry &other = entries[sub];
+        if (other.kind == kKindFree || other.kind == kKindPartnered) {
+            return 0;
+        }
+        const int32_t otherAge = static_cast<int32_t>(tick - static_cast<uint32_t>(other.startTick));
+        reinterpret_cast<DrawFn>(other.drawHandler)(&other, reinterpret_cast<void *>(kRecordOutputAddr), otherAge);
+        const int32_t age = static_cast<int32_t>(tick - static_cast<uint32_t>(entry.startTick));
+        reinterpret_cast<DrawFn>(entry.drawHandler)(&entry, reinterpret_cast<void *>(kRecordOutputAddr), age);
+    } else {
+        const int32_t age = static_cast<int32_t>(tick - static_cast<uint32_t>(entry.startTick));
+        reinterpret_cast<DrawFn>(entry.drawHandler)(&entry, reinterpret_cast<void *>(kRecordOutputAddr), age);
+    }
+    GAME_VAR(uint32_t, kPopPosXAddr) = static_cast<uint32_t>(entry.x);
+    GAME_VAR(uint32_t, kPopPosYAddr) = static_cast<uint32_t>(entry.y);
+    return kRecordOutputAddr;
+}
+
+/* 0x4A38F0 (see the header): fills the free-list head with the animal effect (Entry::Fill) */
+int32_t CEffects::PlaceEntry(int32_t a1, int32_t a2, int32_t a3, int32_t a4, int32_t a5, int32_t a6)
+{
+    const uint32_t index = FreeListHead();
+    if (index == 0) {
+        return a6;
+    }
+    UnlinkEntry(static_cast<int32_t>(index));
+    Entry &entry = entries[index];
+    entry.Fill(a1, a2, a3, a4, a5, a6);
+    LinkEntry(static_cast<int32_t>(index));
+    return AddTicks(entry.lifetime, a6);
+}
+
+} /* namespace game */
+
+/* ---- the hook thunks: each calls the member of the same name; the global scope keeps the names kHooks[] uses ---- */
+
+int32_t CC_THISCALL S4R_CEffects_ReadFrameCount(game::CEffects *self, int32_t index)
+{
+    const int32_t result = self->ReadFrameCount(index);
+    S4R_NO_TAIL_JUMP();
+    return result;
+}
+
+int32_t CC_THISCALL S4R_CEffects_ReadEntryValue(game::CEffects *self, int32_t index)
+{
+    const int32_t result = self->ReadEntryValue(index);
+    S4R_NO_TAIL_JUMP();
+    return result;
+}
+
+void CC_THISCALL S4R_CEffects_WriteEntryValue(game::CEffects *self, int32_t index, int32_t value)
+{
+    self->WriteEntryValue(index, value);
+    S4R_NO_TAIL_JUMP();
+}
+
+uint8_t CC_THISCALL S4R_CEffects_GetEntryDirection(game::CEffects *self, int32_t index)
+{
+    const uint8_t result = self->GetEntryDirection(index);
+    S4R_NO_TAIL_JUMP();
+    return result;
+}
+
+void CC_THISCALL S4R_CEffects_SetEntryScale(game::CEffects *self, int32_t index, int32_t value)
+{
+    self->SetEntryScale(index, value);
+    S4R_NO_TAIL_JUMP();
+}
+
+void CC_THISCALL S4R_CEffects_SetEntryDirection(game::CEffects *self, int32_t index, int32_t value)
+{
+    self->SetEntryDirection(index, value);
+    S4R_NO_TAIL_JUMP();
+}
+
+void CC_THISCALL S4R_CEffects_LinkEntry(game::CEffects *self, int32_t index)
+{
+    self->LinkEntry(index);
+    S4R_NO_TAIL_JUMP();
+}
+
+void CC_THISCALL S4R_CEffects_UnlinkEntry(game::CEffects *self, int32_t index)
+{
+    self->UnlinkEntry(index);
+    S4R_NO_TAIL_JUMP();
+}
+
+int32_t CC_THISCALL S4R_CEffects_RefillEntry(game::CEffects *self, int32_t index, int32_t a2, int32_t a3, int32_t a4)
+{
+    const int32_t result = self->RefillEntry(index, a2, a3, a4);
+    S4R_NO_TAIL_JUMP();
+    return result;
+}
+
+int32_t CC_THISCALL S4R_CEffects_FillFromFreeHead(game::CEffects *self, uint32_t arg1, uint32_t index, uint32_t arg3)
+{
+    const int32_t result = self->FillFromFreeHead(arg1, index, arg3);
+    S4R_NO_TAIL_JUMP();
+    return result;
+}
+
+int32_t CC_THISCALL S4R_CEffects_FillFreeHeadSpan(game::CEffects *self, uint32_t arg1, uint32_t arg2, uint32_t arg3, uint32_t arg4, uint32_t arg5, uint32_t arg6)
+{
+    const int32_t result = self->FillFreeHeadSpan(arg1, arg2, arg3, arg4, arg5, arg6);
+    S4R_NO_TAIL_JUMP();
+    return result;
+}
+
+void CC_THISCALL S4R_CEffects_SetPartnerPair(game::CEffects *self, uint32_t index, int32_t a2, int32_t a3)
+{
+    self->SetPartnerPair(index, a2, a3);
+    S4R_NO_TAIL_JUMP();
+}
+
+void CC_THISCALL S4R_CEffects_RefillFromPartner(game::CEffects *self, uint32_t index)
+{
+    self->RefillFromPartner(index);
+    S4R_NO_TAIL_JUMP();
+}
+
+uint8_t CC_THISCALL S4R_CEffects_TakePartnerFlag(game::CEffects *self, uint32_t index)
+{
+    const uint8_t result = self->TakePartnerFlag(index);
+    S4R_NO_TAIL_JUMP();
+    return result;
+}
+
+void CC_THISCALL S4R_CEffects_SweepEntries(game::CEffects *self)
+{
+    self->SweepEntries();
+    S4R_NO_TAIL_JUMP();
+}
+
+void CC_THISCALL S4R_CEffects_SweepCellsFromCursor(game::CEffects *self)
+{
+    self->SweepCellsFromCursor();
+    S4R_NO_TAIL_JUMP();
+}
+
+void CC_THISCALL S4R_CEffects_ReleaseMember(game::CEffects *self)
+{
+    if (self != nullptr) {
+        self->ReleaseMember();
+    }
+    S4R_NO_TAIL_JUMP();
+}
+
+void CC_THISCALL S4R_CEffects_FreeEntry(game::CEffects *self, int32_t index)
+{
+    self->FreeEntry(index);
+    S4R_NO_TAIL_JUMP();
+}
+
+void CC_THISCALL S4R_CEffects_ReleaseEntry(game::CEffects *self, int32_t index)
+{
+    self->ReleaseEntry(index);
+    S4R_NO_TAIL_JUMP();
+}
+
+void CC_THISCALL S4R_CEffects_Entry_Fill(game::CEffects::Entry *self, int32_t a1, int32_t a2, int32_t mapX, int32_t mapY, int32_t a5, int32_t a6)
+{
+    self->Fill(a1, a2, mapX, mapY, a5, a6);
+    S4R_NO_TAIL_JUMP();
+}
+
+void CC_THISCALL S4R_CEffects_Entry_CopyFrom(game::CEffects::Entry *self, const game::CEffects::Entry *src)
+{
+    self->CopyFrom(src);
+    S4R_NO_TAIL_JUMP();
+}
+
+void CC_FASTCALL S4R_CEffects_Entry_FillImageFrame(game::CEffects::Entry *self, void *out, uint32_t arg)
+{
+    self->FillImageFrame(out, arg);
+    S4R_NO_TAIL_JUMP();
+}
+
+void CC_THISCALL S4R_CEffects_Entry_FillFromSource(game::CEffects::Entry *self, uint32_t id, uint32_t index, const game::CEffects::Entry *src, uint32_t flag)
+{
+    self->FillFromSource(id, index, src, flag);
+    S4R_NO_TAIL_JUMP();
+}
+
+void CC_THISCALL S4R_CEffects_Entry_FillResource(game::CEffects::Entry *self, int32_t resource, uint8_t sound, int32_t mapX, int32_t mapY, int32_t tickOffset, int32_t frameOverride, uint8_t flag)
+{
+    self->FillResource(resource, sound, mapX, mapY, tickOffset, frameOverride, flag);
+    S4R_NO_TAIL_JUMP();
+}
+
+void CC_THISCALL S4R_CEffects_Entry_FillSettler(game::CEffects::Entry *self, int32_t job, uint8_t sound, int32_t mapX, int32_t mapY, int32_t record, int32_t tickOffset)
+{
+    self->FillSettler(job, sound, mapX, mapY, record, tickOffset);
+    S4R_NO_TAIL_JUMP();
+}
+
+void CC_THISCALL S4R_CEffects_Entry_FillMove(game::CEffects::Entry *self, uint32_t from, uint32_t to, int32_t tickOffset)
+{
+    self->FillMove(from, to, tickOffset);
+    S4R_NO_TAIL_JUMP();
+}
+
+int32_t CC_THISCALL S4R_CEffects_PlaceEntry(game::CEffects *self, int32_t a1, int32_t a2, int32_t a3, int32_t a4, int32_t a5, int32_t a6)
+{
+    const int32_t result = self->PlaceEntry(a1, a2, a3, a4, a5, a6);
+    S4R_NO_TAIL_JUMP();
+    return result;
+}
+
+int32_t CC_THISCALL S4R_CEffects_PlaceResourceEntry(game::CEffects *self, int32_t resource, int32_t a2, int32_t x, int32_t y, int32_t tickOffset, int32_t frameOverride, int32_t flag)
+{
+    const int32_t result = self->PlaceResourceEntry(resource, a2, x, y, tickOffset, frameOverride, flag);
+    S4R_NO_TAIL_JUMP();
+    return result;
+}
+
+int32_t CC_THISCALL S4R_CEffects_PlaceSettlerEntry(game::CEffects *self, int32_t job, int32_t a2, int32_t x, int32_t y, int32_t record, int32_t tickOffset)
+{
+    const int32_t result = self->PlaceSettlerEntry(job, a2, x, y, record, tickOffset);
+    S4R_NO_TAIL_JUMP();
+    return result;
+}
+
+int32_t CC_THISCALL S4R_CEffects_PlaceMoveEntry(game::CEffects *self, uint32_t from, uint32_t to, int32_t tickOffset)
+{
+    const int32_t result = self->PlaceMoveEntry(from, to, tickOffset);
+    S4R_NO_TAIL_JUMP();
+    return result;
+}
+
+void CC_THISCALL S4R_CEffects_SetLimits(game::CEffects *self, int32_t a1, int32_t a2, int32_t a3, int32_t a4, int32_t a5)
+{
+    self->SetLimits(a1, a2, a3, a4, a5);
+    S4R_NO_TAIL_JUMP();
+}
+
+uint32_t CC_THISCALL S4R_CEffects_PopRing(game::CEffects *self)
+{
+    const uint32_t r = self->PopRing();
+    /* not a tail call: a jump at the end would hide this slot's ret from tools/checkrets.py */
+    S4R_NO_TAIL_JUMP();
+    return r;
+}
+
+int32_t CC_THISCALL S4R_CEffects_ReturnZero(game::CEffects *self, int32_t arg)
+{
+    const int32_t r = self->ReturnZero(arg);
+    /* not a tail call: a jump at the end would hide this slot's ret 4 from tools/checkrets.py */
+    S4R_NO_TAIL_JUMP();
+    return r;
+}
+
+void CC_THISCALL S4R_CEffects_SampleEntry(game::CEffects *self, int32_t index, uint32_t *a, uint32_t *b, uint32_t *c, uint32_t *d)
+{
+    self->SampleEntry(index, a, b, c, d);
+    /* not a tail call: a jump at the end would hide this slot's ret 0x14 from tools/checkrets.py */
+    S4R_NO_TAIL_JUMP();
+}
+
+void CC_THISCALL S4R_CEffects_UpdateCells(game::CEffects *self, int32_t pos)
 {
     self->UpdateCells(pos);
     /* not a tail call: a jump at the end would hide this slot's ret 4 from tools/checkrets.py */
     S4R_NO_TAIL_JUMP();
 }
 
-/* 0x4A3AB0 (see the header) */
-void CEffects::SetEntryFrame(int32_t index, int32_t frame)
-{
-    if (index == 0 || static_cast<uint32_t>(frame) >= 0x56u) {
-        return;
-    }
-    uint8_t *const base = reinterpret_cast<uint8_t *>(this);
-    uint8_t *const entry = base + 0x41B0 + static_cast<uintptr_t>(static_cast<uint32_t>(index)) * 60;
-    if (entry[0] != 8) {
-        return;
-    }
-    int32_t *const counters = reinterpret_cast<int32_t *>(base + 0x441B8);
-    const uint32_t oldFrame = entry[1];
-    if (oldFrame < 0x74) {
-        counters[oldFrame] -= (counters[oldFrame] > 0) ? 1 : 0;
-    }
-    counters[frame] += 1;
-    entry[1] = static_cast<uint8_t>(frame);
-    const uint32_t frames = S4R_GfxResourceFrames(static_cast<resources::CGfxManager *>(GAME_VAR(void *, 0x00A32A1C)), static_cast<unsigned>(frame)) & 0xFF;
-    entry[7] = 0;
-    entry[6] = static_cast<uint8_t>((frames == 0 ? 1u : 0u) + frames);
-}
-
-void CC_THISCALL S4R_CEffects_SetEntryFrame(CEffects *self, int32_t index, int32_t frame)
+void CC_THISCALL S4R_CEffects_SetEntryFrame(game::CEffects *self, int32_t index, int32_t frame)
 {
     self->SetEntryFrame(index, frame);
     S4R_NO_TAIL_JUMP();
 }
 
-/* 0x4A26D0 (see the header) */
-void CEffects::Entry::FillFrame(uint32_t frame, int32_t x, int32_t y)
+void CC_THISCALL S4R_CEffects_Entry_FillFrame(game::CEffects::Entry *self, uint32_t frame, int32_t mapX, int32_t mapY)
 {
-    uint8_t *const e = reinterpret_cast<uint8_t *>(this);
-    *reinterpret_cast<int32_t *>(e + 0x10) = x;
-    *reinterpret_cast<int32_t *>(e + 0x14) = y;
-    e[1] = static_cast<uint8_t>(frame);
-    e[2] = 0;
-    e[4] = 0x10;
-    const uint32_t frames = S4R_GfxResourceFrames(static_cast<resources::CGfxManager *>(GAME_VAR(void *, 0x00A32A1C)), static_cast<unsigned>(frame)) & 0xFF;
-    e[6] = static_cast<uint8_t>((frames == 0 ? 1u : 0u) + frames);
-    e[5] = 0;
-    e[7] = 0;
-    e[3] = 0;
-    *reinterpret_cast<int32_t *>(e + 0x18) = x;
-    *reinterpret_cast<int32_t *>(e + 0x1C) = y;
-    *reinterpret_cast<uint32_t *>(e + 8) = static_cast<uint32_t>(game::CGameClock::Tick());
-    *reinterpret_cast<int32_t *>(e + 0xC) = 0x7FFFFFFF;
-    float offsetX = 0.0f;
-    float offsetY = 0.0f;
-    engine::IGfxEngine::Current()->ConvertMapPositionToWorldScreenOffsets(x, y, offsetX, offsetY);
-    const int32_t ix = static_cast<int32_t>(offsetX);
-    const int32_t iy = static_cast<int32_t>(offsetY);
-    *reinterpret_cast<int32_t *>(e + 0x20) = ix;
-    *reinterpret_cast<int32_t *>(e + 0x24) = iy;
-    *reinterpret_cast<int32_t *>(e + 0x28) = ix;
-    *reinterpret_cast<int32_t *>(e + 0x2C) = iy;
-    *reinterpret_cast<int32_t *>(e + 0x30) = 0x64;
-    e[0] = 8;
-    *reinterpret_cast<uint32_t *>(e + 0x34) = GAME_VAR(uint32_t, 0x00650090);
-}
-
-void CC_THISCALL S4R_CEffects_Entry_FillFrame(CEffects::Entry *self, uint32_t frame, int32_t x, int32_t y)
-{
-    self->FillFrame(frame, x, y);
+    self->FillFrame(frame, mapX, mapY);
     S4R_NO_TAIL_JUMP();
 }
 
-/* 0x4A3A50 (see the header) */
-uint32_t CEffects::AddEntry(uint32_t frame, int32_t x, int32_t y)
+int32_t CC_THISCALL S4R_CEffects_Entry_SetTarget(game::CEffects::Entry *self, int32_t mapX, int32_t mapY, uint32_t flag)
 {
-    uint8_t *const base = reinterpret_cast<uint8_t *>(this);
-    const uint32_t index = *reinterpret_cast<const uint16_t *>(base + 0x4226);
-    if (index != 0) {
-        UnlinkEntry(static_cast<int32_t>(index));
-        reinterpret_cast<Entry *>(base + 0x41B0 + static_cast<uintptr_t>(index) * 60)->FillFrame(frame, x, y);
-        LinkEntry(static_cast<int32_t>(index));
-        if (frame < 0x74u) {
-            reinterpret_cast<int32_t *>(base + 0x441B8)[frame] += 1;
-        }
-    }
-    return index;
+    const int32_t result = self->SetTarget(mapX, mapY, flag);
+    S4R_NO_TAIL_JUMP();
+    return result;
 }
 
-uint32_t CC_THISCALL S4R_CEffects_AddEntry(CEffects *self, uint32_t frame, int32_t x, int32_t y)
+uint32_t CC_STDCALL S4R_CEffects_Entry_DirectionCode(float a, float b)
+{
+    const uint32_t result = game::CEffects::Entry::DirectionCode(a, b);
+    S4R_NO_TAIL_JUMP();
+    return result;
+}
+
+uint32_t CC_FASTCALL S4R_IntegerSqrt(uint32_t value)
+{
+    const uint32_t result = game::IntegerSqrt(value);
+    S4R_NO_TAIL_JUMP();
+    return result;
+}
+
+uint32_t CC_THISCALL S4R_CEffects_AddEntry(game::CEffects *self, uint32_t frame, int32_t x, int32_t y)
 {
     const uint32_t r = self->AddEntry(frame, x, y);
     /* not a tail call: a jump at the end would hide this slot's ret 0xC from tools/checkrets.py */
