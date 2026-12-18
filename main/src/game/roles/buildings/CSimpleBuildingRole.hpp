@@ -2,7 +2,8 @@
    The object is 0x180 bytes (the factory at 0x424B70 pushes 0x180): the 0x178 bytes of IBuildingRole, then the fields below.
    Rebuilt here: the scalar deleting destructor (slot 2) and its body, the dump (slot 1), the type id (slot 0), the type
    setter (slot 7), and the slots that return or do nothing (10, 11, 13, 14, 17, 23, 28).
-   Still original: slots 3, 5, 6, 19 and 22 (the state machine and the start), and the stream constructor (0x438920). */
+   Also rebuilt: slot 5 (0x4390B0). Still original: slots 3, 6, 19 and 22 (the state machine and the start), and the stream
+   constructor (0x438920). */
 #ifndef S4R_CSIMPLEBUILDINGROLE_HPP
 #define S4R_CSIMPLEBUILDINGROLE_HPP
 
@@ -37,6 +38,8 @@ public:
     int ReturnOneSlot28();
 
     /* 0x4255A0 (thiscall, no arguments; ret 0): virtual slot 10, returns true */
+    /* 0x4390B0 (thiscall, two arguments: the object and the out block; ret 8): virtual slot 5. See the .cpp */
+    void Slot5(game::simulation::ObjectBase *obj, uintptr_t *out);
     bool ReturnTrueSlot10();
 
     /* 0x4255B0 (thiscall, no arguments; ret 0): virtual slot 11, returns true */
@@ -86,6 +89,7 @@ game::roles::buildings::CSimpleBuildingRole *CC_THISCALL S4R_CSimpleBuildingRole
 void CC_THISCALL S4R_CSimpleBuildingRole_Dump(game::roles::buildings::CSimpleBuildingRole *self, void *stream);
 int CC_THISCALL S4R_CSimpleBuildingRole_TypeId(game::roles::buildings::CSimpleBuildingRole *self);
 int CC_THISCALL S4R_CSimpleBuildingRole_ReturnOneSlot28(game::roles::buildings::CSimpleBuildingRole *self);
+void CC_THISCALL S4R_CSimpleBuildingRole_Slot5(game::roles::buildings::CSimpleBuildingRole *self, game::simulation::ObjectBase *obj, uintptr_t *out);
 uint8_t CC_THISCALL S4R_CSimpleBuildingRole_ReturnTrueSlot10(game::roles::buildings::CSimpleBuildingRole *self);
 uint8_t CC_THISCALL S4R_CSimpleBuildingRole_ReturnTrueSlot11(game::roles::buildings::CSimpleBuildingRole *self);
 uint32_t CC_THISCALL S4R_CSimpleBuildingRole_ReturnZeroSlot13(game::roles::buildings::CSimpleBuildingRole *self, int unused);

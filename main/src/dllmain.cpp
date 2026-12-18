@@ -3253,6 +3253,7 @@ static const hooks::Hook kHooks[] = {
     {0x00437540, {0x56, 0x57, 0x8B, 0x7C, 0x24}, (void *)S4R_CResidenceBuildingRole_Start, "CResidenceBuildingRole::Start (slot 6)"},
     {0x00437690, {0x51, 0x56, 0x57, 0x8B, 0x7C}, (void *)S4R_CResidenceBuildingRole_RunState, "CResidenceBuildingRole::RunState (slot 3)"},
     {0x004378F0, {0x56, 0x8B, 0xF1, 0x57, 0x8B}, (void *)S4R_CResidenceBuildingRole_BaseStepThrough, "CResidenceBuildingRole::BaseStepThrough"},
+    {0x004390B0, {0x53, 0x56, 0x8B, 0xF1, 0x57}, (void *)S4R_CSimpleBuildingRole_Slot5, "CSimpleBuildingRole::Slot5 (vtable slot 5; 0x4390B0)"},
     {0x00438990, {0x53, 0x8B, 0x5C, 0x24, 0x08}, (void *)S4R_CSimpleBuildingRole_Dump, "CSimpleBuildingRole::Dump"},
     {0x004394D0, {0x53, 0x8B, 0x5C, 0x24, 0x08}, (void *)S4R_CSmallTempleRole_Dump, "CSmallTempleRole::Dump"},
     {0x00439550, {0x8B, 0x54, 0x24, 0x04, 0x56}, (void *)S4R_CSmallTempleRole_SetEntry, "CSmallTempleRole::SetEntry"},

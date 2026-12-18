@@ -2,21 +2,41 @@
    0x425590 (slot 0), 0x425580 (slot 28), 0x4255A0 (slot 10), 0x4255B0 (slot 11), 0x425550 (slot 13), 0x425560 (slot 14),
    0x425570 (slot 17), 0x4255C0 (slot 23).
    0x4389F0 (slot 7, the type setter with the 0x72E154 kind table).
-   Not rebuilt yet (original code): slot 3 (0x438BF0), slot 5 (0x4390B0), slot 6 (0x438A70), slot 19 (0x438B00), slot 22
+   Not rebuilt yet (original code): slot 3 (0x438BF0), slot 6 (0x438A70), slot 19 (0x438B00), slot 22
    (0x439140), the stream constructor (0x438920). */
 #include "s4.h"
 #include "msvc6.h"
 #include "game/roles/buildings/CSimpleBuildingRole.hpp"
+#include "game/roles/buildings/BuildingConstants.hpp"
 #include "game/roles/IBuildingRole.hpp"
 #include "game/objects/ObjectBase.hpp"
 #include "msvc6_stream.h"
 
 /* game globals and the vtable of the base */
 #define SIMPLE_TYPE_ID   GAME_VAR(int, 0x006293D8)   /* the role's type id (slot 0) */
+#define SIMPLE_GFX()     static_cast<::resources::CGfxManager *>(GAME_VAR(void *, 0x00A32A1C))  /* the graphics manager */
 
 namespace game {
 namespace roles {
 namespace buildings {
+
+/* 0x4390B0 (thiscall, two arguments: the object and the out block; ret 8): virtual slot 5. The base step (slot 4) on the
+   object; the building image (0x586370, the job counters at +0x4C); the group record's byte (the table 0x7D19C4, 48 bytes per
+   group, the byte at out+0x2CB); the base's 0x429930 (the out block and the group); then, when byte +0x1D is 1 and the
+   object's word +0x0C is 0x1B, the object-image record (0x4544B0) of the target object at out+0xC8. The out block's layout
+   is not named yet. */
+void CSimpleBuildingRole::Slot5(game::simulation::ObjectBase *obj, uintptr_t *out)
+{
+    uint8_t *block = reinterpret_cast<uint8_t *>(out);
+    void **vt = *reinterpret_cast<void ***>(this);
+    ((void (CC_THISCALL *)(void *, void *))vt[4])(this, obj);
+    ORIG_GFX_JOBS(SIMPLE_GFX(), out, obj->byte20 & 0xF, obj->word0C, 1, &jobs[0]);
+    const uint32_t group = obj->byte20 >> 4;
+    block[0x2CB] = static_cast<uint8_t>(*reinterpret_cast<const uint32_t *>(0x007D19C4u + group * 48u));
+    ((void (CC_THISCALL *)(void *, void *, uint32_t))0x00429930)(this, out, group);
+    if (byte1D == 1 && obj->word0C == 0x1B)
+        ((void (CC_THISCALL *)(void *, void *))0x004544B0)(GAME_VAR(game::simulation::ObjectBase **, 0x00738A4C)[targetId], block + 0xC8);
+}
 
 /* 0x4255F0 (thiscall, no arguments; ret 0): the destructor body, stores the IBuildingRole vptr */
 void CSimpleBuildingRole::Destruct()
@@ -178,6 +198,12 @@ CC_THISCALL uint32_t S4R_CSimpleBuildingRole_ReturnZeroSlot14(game::roles::build
     auto result = self->ReturnZeroSlot14(unused);
     S4R_NO_TAIL_JUMP();
     return result;
+}
+
+CC_THISCALL void S4R_CSimpleBuildingRole_Slot5(game::roles::buildings::CSimpleBuildingRole *self, game::simulation::ObjectBase *obj, uintptr_t *out)
+{
+    self->Slot5(obj, out);
+    S4R_NO_TAIL_JUMP();
 }
 
 CC_THISCALL void S4R_CSimpleBuildingRole_NoOpSlot17(game::roles::buildings::CSimpleBuildingRole *self, int unused)
