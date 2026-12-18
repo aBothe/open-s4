@@ -38,7 +38,6 @@ using game::ai::agents::CAIAgentIntruderCombat;
 #define FUN_005084E0_Member      ((void (CC_CDECL *)(uint32_t id, uint32_t *type, int32_t *x, int32_t *y))0x005084E0)
 #define FUN_00509A40_IterInit    ((void (CC_THISCALL *)(void *iter, uint32_t playerId, uint32_t kind, uint32_t value))0x00509A40)
 #define FUN_00509A90_IterNext    ((uint8_t (CC_THISCALL *)(void *iter, uint32_t *id))0x00509A90)
-#define FUN_00510460_Notify      ((void (CC_THISCALL *)(void *owner, uint32_t id, uint32_t value))0x00510460)
 
 namespace game::ai::agents {
 /* the iterator of the scan (the class of 0x509A40 and 0x509A90). Its size is not known: the frame of the original has room for
@@ -315,7 +314,7 @@ uint32_t CAIAgentIntruderCombat::Tick(uint32_t arg1, uint32_t arg2)
             if (slot->pairedId == 0) {
                 SendToFreePlace(slot->id);
                 uint32_t value = S4R_AIObjectTable_KindNibble(slot->id);
-                FUN_00510460_Notify(&owner, slot->id, value);
+                owner.NotifyItem(slot->id, value);
             }
             slot = next;
         }

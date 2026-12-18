@@ -146,6 +146,21 @@ CAISectorAI *CAISectorAI::ScalarDtor(uint32_t flags)
 }
 
 /* 0x510410 (slot 0, ret 4): the deleting helper. If the pointer argument is not null, calls its vtable slot 4 with flag 1 */
+/* 0x510460 (thiscall, two stack arguments; ret 8): see the header */
+void CAISectorAI::NotifyItem(uint32_t id, uint32_t value)
+{
+    if (id == 0) {
+        return;
+    }
+    /* items is at +0x20; the original reads items[id] with no bound check */
+    uint8_t *base = reinterpret_cast<uint8_t *>(this);
+    taskforce::CAITaskForce *item = reinterpret_cast<taskforce::CAITaskForce **>(base + 0x20)[id];
+    if (item == nullptr) {
+        return;
+    }
+    item->AddCandidate(value, 0);
+}
+
 void CAISectorAI::Slot0(void *p)
 {
     if (p)
@@ -182,6 +197,12 @@ bool CAISectorAI::Slot10(uint32_t a)
 }
 
 /* 0x5104B0: thunk to CAISectorAI::Slot10 */
+void CC_THISCALL S4R_CAISectorAI_NotifyItem(game::ai::sectors::CAISectorAI *self, uint32_t id, uint32_t value)
+{
+    self->NotifyItem(id, value);
+    S4R_NO_TAIL_JUMP();
+}
+
 bool CC_THISCALL S4R_CAISectorAI_Slot10(CAISectorAI *self, uint32_t a)
 {
     return self->Slot10(a);
