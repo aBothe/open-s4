@@ -12,9 +12,17 @@
 /* The message line of the game screen (RTTI CTextMsgHandler, vtable 0x5F4F04, the event handler is its
    slot 0). The queue is a global (vector at 0x7D20D0, at most *0x65DCA0 messages); the functions around
    it are free functions of the original, kept here as static members. Their names are guesses. */
+/* hook thunk of game::CTextMsgHandler::SetVtableOnly (0x004F5810) */
+void CC_CDECL S4R_CTextMsgHandler_SetVtableOnly();
+
 namespace game {
 class CTextMsgHandler {
 public:
+    static const uint32_t kVtable = 0x005F4F04; /* stored at +0x00 of the object */
+    static const uint32_t kInstance = 0x007D20E0; /* the global object (its owner is not named in the repo) */
+
+    /* 0x004F5810 (cdecl, no arguments; ret 0): stores the vptr at the global object, and nothing else */
+    static void SetVtableOnly();
     static const char *GetKey(unsigned textId);                       /* 0x4f3200: the config key name of a text id */
     static bool Classify(const char *key, int *cls);                  /* 0x4f6110: shown for this classification? */
     static unsigned LowestFlag(unsigned v);                           /* 0x4f6730 */

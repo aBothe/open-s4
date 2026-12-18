@@ -36,7 +36,20 @@
 /* game/ai/CAIShaman.cpp - CAIShaman: the shaman's searches (slots 0 to 3) */
 #include "game/map/TileRecord.hpp"
 #include "s4.h"
+#include "StoreVtable.hpp"
 #include "game/ai/darktribe/CAIShaman.hpp"
+
+/* 0x00514600 (cdecl, no arguments; ret 0): stores the vptr at the global object, and nothing else */
+void game::ai::darktribe::CAIShaman::SetVtableOnly()
+{
+    StoreVtable<game::ai::darktribe::CAIShaman::kVtable>(reinterpret_cast<void *>(game::ai::darktribe::CAIShaman::kInstance));
+}
+
+void CC_CDECL S4R_CAIShaman_SetVtableOnly()
+{
+    game::ai::darktribe::CAIShaman::SetVtableOnly();
+    S4R_NO_TAIL_JUMP();
+}
 #include "game/map/CellIndex.hpp"
 #include "game/map/HexDistance.hpp"
 #include "util/CRandom.hpp"

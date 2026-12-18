@@ -7,8 +7,16 @@
 /* CMapCheck (RTTI vtable 0x5E894C). Rebuilt here: the key hash (0x4F0510, cdecl, five arguments) and
  * its slot 0 (0x4F04E0, stdcall, ret 0x14), which passes its five arguments to the hash in the same order.
  * The table compare (slot 1, 0x4F0570) stays original; the table filler (0x4F0470) is rebuilt as FillTable. */
+/* hook thunk of CMapCheck::SetVtableOnly (0x004F0660) */
+void CC_CDECL S4R_CMapCheck_SetVtableOnly();
+
 class CMapCheck {
 public:
+    static const uint32_t kVtable = 0x005E894C; /* stored at +0x00 of the object */
+    static const uint32_t kInstance = 0x007B93F4; /* the global object (its owner is not named in the repo) */
+
+    /* 0x004F0660 (cdecl, no arguments; ret 0): stores the vptr at the global object, and nothing else */
+    static void SetVtableOnly();
     /* one 16-byte record of the table at 0x65D520 (filled by FillTable); the record with value 0 ends the table */
     struct Record {
         const char *text;

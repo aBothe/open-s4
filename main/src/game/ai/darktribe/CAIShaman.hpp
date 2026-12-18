@@ -7,6 +7,9 @@
 
 #include "msvc6.h"
 
+/* hook thunk of game::ai::darktribe::CAIShaman::SetVtableOnly (0x00514600) */
+void CC_CDECL S4R_CAIShaman_SetVtableOnly();
+
 namespace game::ai::darktribe {
 
 #define VTBL_CAIShaman  ((const void *)0x005F74DC)
@@ -14,6 +17,11 @@ namespace game::ai::darktribe {
 /* the fields the rebuilt functions use (partial: the size of the object is not known yet; the names are guesses from the code) */
 class CAIShaman {
 public:
+    static const uint32_t kVtable = 0x005F74DC; /* stored at +0x00 of the object */
+    static const uint32_t kInstance = 0x00807048; /* the global object (its owner is not named in the repo) */
+
+    /* 0x00514600 (cdecl, no arguments; ret 0): stores the vptr at the global object, and nothing else */
+    static void SetVtableOnly();
     const void *vtable;      /* +0x00 */
     int32_t kind;            /* +0x04: the kind of the last search (slot 0, 0x514100) */
     uint32_t team;           /* +0x08: the team table entry of the kind (0x8076DC) */

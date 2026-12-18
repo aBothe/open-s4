@@ -18,7 +18,20 @@
 #include "resources/CTextManager.hpp"
 #include "config/CConfigManager.hpp"
 #include "engine/IEventEngine.hpp"
+#include "StoreVtable.hpp"
 #include "game/CTextMsgHandler.hpp"
+
+/* 0x004F5810 (cdecl, no arguments; ret 0): stores the vptr at the global object, and nothing else */
+void game::CTextMsgHandler::SetVtableOnly()
+{
+    StoreVtable<game::CTextMsgHandler::kVtable>(reinterpret_cast<void *>(game::CTextMsgHandler::kInstance));
+}
+
+void CC_CDECL S4R_CTextMsgHandler_SetVtableOnly()
+{
+    game::CTextMsgHandler::SetVtableOnly();
+    S4R_NO_TAIL_JUMP();
+}
 #include "game/SMessageVector.hpp"
 #include "game/SGameMessage.hpp"
 using config::CConfigManager;

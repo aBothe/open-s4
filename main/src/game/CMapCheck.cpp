@@ -1,6 +1,19 @@
 /* game/CMapCheck.cpp - the key hash (0x4F0510) and slot 0 (0x4F04E0), see game/CMapCheck.hpp */
 #include "s4.h"
+#include "StoreVtable.hpp"
 #include "game/CMapCheck.hpp"
+
+/* 0x004F0660 (cdecl, no arguments; ret 0): stores the vptr at the global object, and nothing else */
+void CMapCheck::SetVtableOnly()
+{
+    StoreVtable<CMapCheck::kVtable>(reinterpret_cast<void *>(CMapCheck::kInstance));
+}
+
+void CC_CDECL S4R_CMapCheck_SetVtableOnly()
+{
+    CMapCheck::SetVtableOnly();
+    S4R_NO_TAIL_JUMP();
+}
 
 /* 0x4F0510: the bit fields of the five arguments are packed into a key; the result keeps the upper
  * half of a mixed value and the first argument in the lower half */
