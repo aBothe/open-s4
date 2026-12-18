@@ -6,13 +6,14 @@
    Rebuilt here (vtable slot, index = offset / 4):
      0  0x42A900 TypeId                       2  0x42A930 scalar deleting destructor (calls Destruct 0x42A950)
      5  0x42B2F0 Slot5 (no base step; see the .cpp)
+     7  0x42B0F0 SetFrameTable (the type table record; calls 0x42A690, not rebuilt)
      10 0x42A910 returns true                 13 0x42C7C0 Stock (the amount still needed of a material kind)
      14 0x42C8A0 PileIdOf (the pile id of a material kind)
      17 0x42C8E0 no-op                        19 0x42C3A0 returns true
      20 0x42A8E0 no-op (Init)                 23 0x42A920 no-op
      28 0x42A8F0 returns 0
    Not rebuilt (still the original code): slot 1 0x42ACB0 (dump, the float part uses the stream's state inline), slot 3
-   0x42B3C0, slot 6 0x42B170, slot 7 0x42B0F0, slot 8 0x42C3F0, slot 9 0x42C6D0, slot 11 0x42C560, slot 22
+   0x42B3C0, slot 6 0x42B170, slot 8 0x42C3F0, slot 9 0x42C6D0, slot 11 0x42C560, slot 22
    0x42D4F0, slot 24 0x42C8F0 (their helpers are not rebuilt either: 0x42AC60, 0x42C3B0; 0x42B2A0 is rebuilt as SetSiteSlotAndSize).
    The default constructor 0x42A800 and the stream constructor 0x42A960 are rebuilt (ConstructFromStream).
 
@@ -73,6 +74,9 @@ public:
     /* 0x42B2F0 (thiscall, two arguments: the object and the out block; ret 8): virtual slot 5. See the .cpp */
     void Slot5(game::simulation::ObjectBase *obj, uintptr_t *out);
 
+    /* 0x42B0F0 (thiscall, one argument: the object; ret 4): virtual slot 7. See the .cpp */
+    void SetFrameTable(game::simulation::ObjectBase *obj);
+
     /* 0x42C8A0 (thiscall, one argument: the material kind; ret 4): virtual slot 14. Kind 7 gives the pile id at +0x1B0, kind
        0xE the one at +0x1B4, kind 0x20 the one at +0x1B2; any other kind gives 0 */
     uint16_t PileIdOf(int kind);
@@ -87,7 +91,7 @@ public:
     void SetSiteSlotAndSize(int slot, int size);
 
     /* the fields (the base IBuildingRole ends at 0x178; the fields of the site start at 0x17C) */
-    char      pad178[0x17C - sizeof(IBuildingRole)];
+    void     *tableEntry;      /* +0x178: the type table record (0x68CFB0, 848-byte records) chosen by slot 7 */
     int32_t   field17C;        /* +0x17C: read by the stream constructor, zeroed by the default one; printed by the dump */
     int32_t   gridSlot;         /* +0x180: the site's slot in CBuildingLists::siteGrids[player] (-1: none) */
     int32_t   field184;        /* +0x184: zeroed by the default constructor; read by the stream constructor; printed by the dump */
@@ -128,6 +132,7 @@ static_assert(offsetof(CBuildingSiteRole, field17C) == 0x17C, "field17C");
 static_assert(offsetof(CBuildingSiteRole, gridSlot) == 0x180, "gridSlot");
 static_assert(offsetof(CBuildingSiteRole, field184) == 0x184, "field184");
 static_assert(offsetof(CBuildingSiteRole, field188) == 0x188, "field188");
+static_assert(offsetof(CBuildingSiteRole, tableEntry) == 0x178, "tableEntry");
 static_assert(offsetof(CBuildingSiteRole, mode18C) == 0x18C, "mode18C");
 static_assert(offsetof(CBuildingSiteRole, counter18D) == 0x18D, "counter18D");
 static_assert(offsetof(CBuildingSiteRole, byte18E) == 0x18E, "byte18E");
@@ -167,6 +172,7 @@ game::roles::buildings::CBuildingSiteRole *CC_THISCALL S4R_CBuildingSiteRole_Sca
 int CC_THISCALL S4R_CBuildingSiteRole_TypeId(game::roles::buildings::CBuildingSiteRole *self);
 uint8_t CC_THISCALL S4R_CBuildingSiteRole_ReturnTrue(game::roles::buildings::CBuildingSiteRole *self);
 void CC_THISCALL S4R_CBuildingSiteRole_Slot5(game::roles::buildings::CBuildingSiteRole *self, game::simulation::ObjectBase *obj, uintptr_t *out); /* 0x42B2F0 */
+void CC_THISCALL S4R_CBuildingSiteRole_SetFrameTable(game::roles::buildings::CBuildingSiteRole *self, game::simulation::ObjectBase *obj); /* 0x42B0F0 */
 void CC_THISCALL S4R_CBuildingSiteRole_Init(game::roles::buildings::CBuildingSiteRole *self, int unused);
 void CC_THISCALL S4R_CBuildingSiteRole_NoOpSlot23(game::roles::buildings::CBuildingSiteRole *self, int a, int b);
 int CC_THISCALL S4R_CBuildingSiteRole_ReturnZero(game::roles::buildings::CBuildingSiteRole *self);

@@ -1,6 +1,6 @@
 /* game/roles/buildings/CBuildingSiteRole.cpp - the building role of a construction site (CBuildingSiteRole.hpp).
    Rebuilt: the default constructor 0x42A800, the stream constructor 0x42A960, the destructor body 0x42A950, the scalar deleting
-   destructor 0x42A930 (slot 2), and the slots 0, 5, 10, 13, 14, 17, 19, 20, 23, 28 (see the header). The base constructors
+   destructor 0x42A930 (slot 2), and the slots 0, 5, 7, 10, 13, 14, 17, 19, 20, 23, 28 (see the header). The base constructors
    0x428D10 (default) and 0x428D70 (stream) are IBuildingRole's and are called by their original addresses. */
 #include "s4.h"
 #include "msvc6.h"
@@ -215,6 +215,25 @@ void CBuildingSiteRole::Init(int unused)
 }
 
 /* 0x42A920 (thiscall, two arguments; ret 8): virtual slot 23, empty */
+/* 0x42B0F0 (thiscall, one argument: the object; ret 4): virtual slot 7. The type table record (0x68CFB0, 848-byte records)
+   of the kind (byte +0x20 low nibble) * 83 + the object's byte +0x44 goes to tableEntry. Its bytes +7, +3, +2 and +4 go to
+   byte190, need7, need32 and need14. With its byte +6 set and mode18C == 5, the helper 0x42A690 runs on the role with the
+   object (not rebuilt; CBuilding::Refresh calls it the same way). */
+void CBuildingSiteRole::SetFrameTable(game::simulation::ObjectBase *obj)
+{
+    const uint32_t kind = obj->byte20 & 0xFu;
+    const uint32_t index = kind * 83u + reinterpret_cast<const uint8_t *>(obj)[0x44];
+    const uintptr_t entryAddress = 0x0068CFB0u + index * 848u;
+    const uint8_t *entry = reinterpret_cast<const uint8_t *>(entryAddress);
+    tableEntry = reinterpret_cast<void *>(entryAddress);
+    byte190 = entry[7];
+    need7 = entry[3];
+    need32 = entry[2];
+    need14 = entry[4];
+    if (entry[6] != 0 && mode18C == 5)
+        ((void (CC_THISCALL *)(void *, void *))0x0042A690)(this, obj);
+}
+
 /* 0x42B2F0 (thiscall, two arguments: the object and the out block; ret 8): virtual slot 5. No base step. The progress
    (field1AC) is kept in the window [field19C - counter191, field19C]: below field19C - counter191 it moves up by counter191,
    or to field19C when it is below field19C - 2 * counter191. The mid point (field1A0 - progress) / 2 selects the flags: below
@@ -381,6 +400,12 @@ CC_THISCALL void S4R_CBuildingSiteRole_Init(game::roles::buildings::CBuildingSit
 CC_THISCALL void S4R_CBuildingSiteRole_Slot5(game::roles::buildings::CBuildingSiteRole *self, game::simulation::ObjectBase *obj, uintptr_t *out)
 {
     self->Slot5(obj, out);
+    S4R_NO_TAIL_JUMP();
+}
+
+CC_THISCALL void S4R_CBuildingSiteRole_SetFrameTable(game::roles::buildings::CBuildingSiteRole *self, game::simulation::ObjectBase *obj)
+{
+    self->SetFrameTable(obj);
     S4R_NO_TAIL_JUMP();
 }
 
