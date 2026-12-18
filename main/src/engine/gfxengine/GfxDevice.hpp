@@ -30,22 +30,22 @@ public:
 
     uint32_t reserved00;    /* +0x00 (the original's first word: not used by the rebuilt code) */
     void *dd;               /* +0x04 IDirectDraw (the same pointer as the global 0x18C40958) */
-    void *clipper1;         /* +0x08 IDirectDrawClipper (CreateClipper, SetHWnd) */
+    void *primaryClipper;         /* +0x08 IDirectDrawClipper (CreateClipper, SetHWnd) */
     void *clipper2;         /* +0x0C IDirectDrawClipper */
     void *surface10;        /* +0x10 IDirectDrawSurface (released by the cleanup of CreateSoftware) */
     void *surface14;        /* +0x14 IDirectDrawSurface (released by the cleanup) */
     uint8_t reserved18[0x34 - 0x18];
     void *surface34;        /* +0x34 IDirectDrawSurface (the surface the non-NT4 path uses; released by the cleanup) */
-    void *wrap38;           /* +0x38 surface wrapper of the common init (NewSurface) */
-    void *wrap3C;           /* +0x3C surface wrapper (landscape) */
-    void *wrap40;           /* +0x40 surface wrapper (test surface in CreateSoftware, released by the cleanup) */
-    void *wrap44;           /* +0x44 primary surface wrapper */
+    void *landscapeSurface;  /* +0x38 surface wrapper: the landscape surface of the common init ("CreateLandscapeSurface") */
+    void *finalRenderSurface; /* +0x3C surface wrapper: the final render surface; ShowFrame blits it to the primary */
+    void *testSurface;           /* +0x40 surface wrapper (test surface in CreateSoftware, released by the cleanup) */
+    void *primarySurface;           /* +0x44 primary surface wrapper */
     uint8_t reserved48[0x108 - 0x48];
-    void *wrap108;          /* +0x108 minimap surface wrapper */
-    void *wrap10C;          /* +0x10C minimap area surface wrapper */
+    void *minimapSurface;          /* +0x108 minimap surface wrapper */
+    void *minimapAreaSurface;          /* +0x10C minimap area surface wrapper */
     uint8_t reserved110[0x148 - 0x110];
-    void *wrap148;          /* +0x148 move cursor surface wrapper */
-    void *wrap14C;          /* +0x14C zoom cursor surface wrapper */
+    void *moveCursorSurface;          /* +0x148 move cursor surface wrapper */
+    void *zoomCursorSurface;          /* +0x14C zoom cursor surface wrapper */
     uint8_t reserved150[0x6F4 - 0x150];
     uint8_t initFlag6F4;    /* +0x6F4 the common init is done (the engine is initialized) */
     uint8_t initFlag6F5;    /* +0x6F5 the same flag, checked by IsSoftwareRenderingAvailable */
@@ -65,18 +65,26 @@ uint32_t CC_THISCALL S4R_GfxDevice_CreateSoftware(GfxDevice *self, bool fullscre
 bool CC_THISCALL S4R_GfxDevice_InitCommon(GfxDevice *self);
 
 static_assert(offsetof(GfxDevice, dd) == 0x04, "GfxDevice::dd");
-static_assert(offsetof(GfxDevice, clipper1) == 0x08, "GfxDevice::clipper1");
+static_assert(offsetof(GfxDevice, primaryClipper) == 0x08, "GfxDevice::primaryClipper");
+static_assert(offsetof(GfxDevice, clipper2) == 0x0C, "GfxDevice::clipper2");
 static_assert(offsetof(GfxDevice, surface10) == 0x10, "GfxDevice::surface10");
+static_assert(offsetof(GfxDevice, surface14) == 0x14, "GfxDevice::surface14");
 static_assert(offsetof(GfxDevice, surface34) == 0x34, "GfxDevice::surface34");
-static_assert(offsetof(GfxDevice, wrap38) == 0x38, "GfxDevice::wrap38");
-static_assert(offsetof(GfxDevice, wrap44) == 0x44, "GfxDevice::wrap44");
-static_assert(offsetof(GfxDevice, wrap108) == 0x108, "GfxDevice::wrap108");
-static_assert(offsetof(GfxDevice, wrap148) == 0x148, "GfxDevice::wrap148");
+static_assert(offsetof(GfxDevice, landscapeSurface) == 0x38, "GfxDevice::landscapeSurface");
+static_assert(offsetof(GfxDevice, finalRenderSurface) == 0x3C, "GfxDevice::finalRenderSurface");
+static_assert(offsetof(GfxDevice, testSurface) == 0x40, "GfxDevice::testSurface");
+static_assert(offsetof(GfxDevice, primarySurface) == 0x44, "GfxDevice::primarySurface");
+static_assert(offsetof(GfxDevice, minimapSurface) == 0x108, "GfxDevice::minimapSurface");
+static_assert(offsetof(GfxDevice, minimapAreaSurface) == 0x10C, "GfxDevice::minimapAreaSurface");
+static_assert(offsetof(GfxDevice, moveCursorSurface) == 0x148, "GfxDevice::moveCursorSurface");
+static_assert(offsetof(GfxDevice, zoomCursorSurface) == 0x14C, "GfxDevice::zoomCursorSurface");
 static_assert(offsetof(GfxDevice, initFlag6F4) == 0x6F4, "GfxDevice::initFlag6F4");
+static_assert(offsetof(GfxDevice, initFlag6F5) == 0x6F5, "GfxDevice::initFlag6F5");
 static_assert(offsetof(GfxDevice, resolutionPossible) == 0x6F6, "GfxDevice::resolutionPossible");
 static_assert(offsetof(GfxDevice, flag6FB) == 0x6FB, "GfxDevice::flag6FB");
 static_assert(offsetof(GfxDevice, flag718) == 0x718, "GfxDevice::flag718");
 static_assert(offsetof(GfxDevice, flag719) == 0x719, "GfxDevice::flag719");
+static_assert(offsetof(GfxDevice, flag71A) == 0x71A, "GfxDevice::flag71A");
 static_assert(offsetof(GfxDevice, cursor71C) == 0x71C, "GfxDevice::cursor71C");
 static_assert(offsetof(GfxDevice, cursor744) == 0x744, "GfxDevice::cursor744");
 static_assert(sizeof(GfxDevice) == 0x76C, "GfxDevice size (operator new(0x76C) in the original)");

@@ -97,8 +97,8 @@ bool GfxDevice::InitCommon()
 
     /* the wrapper of the +0x40 surface (created for the common init) */
     G_U8(0x18C39078) = 1;
-    this->wrap40 = NewSurface(G_NT4 != 0);
-    if (this->wrap40 == NULL) {
+    this->testSurface = NewSurface(G_NT4 != 0);
+    if (this->testSurface == NULL) {
         GFX_TRACE("GFX ENGINE: Not enough memory to create surface object!");
         return false;
     }
@@ -138,24 +138,24 @@ bool GfxDevice::InitCommon()
     }
 
     /* the primary surface wrapper, and its CreatePrimarySurface (slot 0x2C) */
-    this->wrap44 = NewSurface(G_NT4 != 0);
-    if (this->wrap44 == NULL) {
+    this->primarySurface = NewSurface(G_NT4 != 0);
+    if (this->primarySurface == NULL) {
         GFX_TRACE("GFX ENGINE: Not enough memory to create surface object!");
         return false;
     }
     uint32_t primaryFlag = (G_FULLSCREEN != 0 && this->flag71A != 0) ? 1u : 0u;
-    hr = ((WrapCreateFn)VT(this->wrap44)[0x2C / 4])(this->wrap44, Target(this, this->dd), RenderConfig().width,
+    hr = ((WrapCreateFn)VT(this->primarySurface)[0x2C / 4])(this->primarySurface, Target(this, this->dd), RenderConfig().width,
                                                    RenderConfig().height, 1, 0, 0, ModeIsOne(), 1, 0, primaryFlag);
     if (hr != 0) {
         ReportError(hr, "CreatePrimarySurface");
         return false;
     }
     if (G_FULLSCREEN != 0)
-        ((WrapRetFn)VT(this->wrap44)[0x10 / 4])(this->wrap44); /* the result is not checked (original) */
+        ((WrapRetFn)VT(this->primarySurface)[0x10 / 4])(this->primarySurface); /* the result is not checked (original) */
 
     /* the bit depth of the primary surface: 16 bits are needed */
     uint32_t bitDepth = 0;
-    hr = ((WrapGetFn)VT(this->wrap44)[0x38 / 4])(this->wrap44, &bitDepth);
+    hr = ((WrapGetFn)VT(this->primarySurface)[0x38 / 4])(this->primarySurface, &bitDepth);
     if (hr != 0) {
         ReportError(hr, "RetrieveBitDepth");
         return false;
@@ -167,7 +167,7 @@ bool GfxDevice::InitCommon()
 
     /* the pixel format: its low byte gives the colour class (1 or 2) */
     uint32_t pixelFormat = 0;
-    hr = ((WrapGetFn)VT(this->wrap44)[0x34 / 4])(this->wrap44, &pixelFormat);
+    hr = ((WrapGetFn)VT(this->primarySurface)[0x34 / 4])(this->primarySurface, &pixelFormat);
     if (hr != 0) {
         ReportError(hr, "RetrievePixelFormatFromPrimarySurface");
         return false;
@@ -175,102 +175,102 @@ bool GfxDevice::InitCommon()
     G_MODE = (pixelFormat & 0xFF) != 0 ? 1 : 2;
 
     /* the move cursor surface (+0x148) and its cursor object (+0x71C) */
-    this->wrap148 = NewSurface(G_NT4 != 0);
-    if (this->wrap148 == NULL) {
+    this->moveCursorSurface = NewSurface(G_NT4 != 0);
+    if (this->moveCursorSurface == NULL) {
         GFX_TRACE("GFX ENGINE: Not enough memory to create surface object!");
         return false;
     }
-    hr = ((WrapCreateFn)VT(this->wrap148)[0x2C / 4])(this->wrap148, Target(this, this->dd), 0x20, 0x20, 1, 0, 0,
+    hr = ((WrapCreateFn)VT(this->moveCursorSurface)[0x2C / 4])(this->moveCursorSurface, Target(this, this->dd), 0x20, 0x20, 1, 0, 0,
                                                     ModeIsOne(), 0, 0, G_FULLSCREEN);
     if (hr != 0) {
         ReportError(hr, "CreateMoveCursorSurface");
         return false;
     }
-    ((CursorInitFn)0x18C10340)(this->cursor71C, 0x73, this->wrap148, CursorValue());
-    ((WrapSetFn)VT(this->wrap148)[0x30 / 4])(this->wrap148, 8, CursorAddress()); /* colour key, result not checked */
+    ((CursorInitFn)0x18C10340)(this->cursor71C, 0x73, this->moveCursorSurface, CursorValue());
+    ((WrapSetFn)VT(this->moveCursorSurface)[0x30 / 4])(this->moveCursorSurface, 8, CursorAddress()); /* colour key, result not checked */
 
     /* the zoom cursor surface (+0x14C) and its cursor object (+0x744) */
-    this->wrap14C = NewSurface(G_NT4 != 0);
-    if (this->wrap14C == NULL) {
+    this->zoomCursorSurface = NewSurface(G_NT4 != 0);
+    if (this->zoomCursorSurface == NULL) {
         GFX_TRACE("GFX ENGINE: Not enough memory to create surface object!");
         return false;
     }
-    hr = ((WrapCreateFn)VT(this->wrap14C)[0x2C / 4])(this->wrap14C, Target(this, this->dd), 0x20, 0x20, 1, 0, 0,
+    hr = ((WrapCreateFn)VT(this->zoomCursorSurface)[0x2C / 4])(this->zoomCursorSurface, Target(this, this->dd), 0x20, 0x20, 1, 0, 0,
                                                     ModeIsOne(), 0, 0, G_FULLSCREEN);
     if (hr != 0) {
         ReportError(hr, "CreationZoomCursorSurface");
         return false;
     }
-    ((CursorInitFn)0x18C10340)(this->cursor744, 0x74, this->wrap14C, CursorValue());
-    ((WrapSetFn)VT(this->wrap14C)[0x30 / 4])(this->wrap14C, 8, CursorAddress());
+    ((CursorInitFn)0x18C10340)(this->cursor744, 0x74, this->zoomCursorSurface, CursorValue());
+    ((WrapSetFn)VT(this->zoomCursorSurface)[0x30 / 4])(this->zoomCursorSurface, 8, CursorAddress());
 
     /* the minimap surface (+0x108), 240 x 160 */
-    this->wrap108 = NewSurface(G_NT4 != 0);
-    if (this->wrap108 == NULL) {
+    this->minimapSurface = NewSurface(G_NT4 != 0);
+    if (this->minimapSurface == NULL) {
         GFX_TRACE("GFX ENGINE: Not enough memory to create surface object!");
         return false;
     }
-    hr = ((WrapCreateFn)VT(this->wrap108)[0x2C / 4])(this->wrap108, Target(this, this->dd), 0xF0, 0xA0, 1, 0, 0,
+    hr = ((WrapCreateFn)VT(this->minimapSurface)[0x2C / 4])(this->minimapSurface, Target(this, this->dd), 0xF0, 0xA0, 1, 0, 0,
                                                     ModeIsOne(), 0, 0, G_FULLSCREEN);
     if (hr != 0) {
         ReportError(hr, "CreateMiniMapSurface");
         return false;
     }
-    ((WrapCallFn)VT(this->wrap108)[0x10 / 4])(this->wrap108, 0);
-    ((WrapSetFn)VT(this->wrap108)[0x30 / 4])(this->wrap108, 8, MiniMapKey());
+    ((WrapCallFn)VT(this->minimapSurface)[0x10 / 4])(this->minimapSurface, 0);
+    ((WrapSetFn)VT(this->minimapSurface)[0x30 / 4])(this->minimapSurface, 8, MiniMapKey());
 
     /* the minimap area surface (+0x10C), 240 x 160 */
-    this->wrap10C = NewSurface(G_NT4 != 0);
-    if (this->wrap10C == NULL) {
+    this->minimapAreaSurface = NewSurface(G_NT4 != 0);
+    if (this->minimapAreaSurface == NULL) {
         GFX_TRACE("GFX ENGINE: Not enough memory to create surface object!");
         return false;
     }
-    hr = ((WrapCreateFn)VT(this->wrap10C)[0x2C / 4])(this->wrap10C, Target(this, this->dd), 0xF0, 0xA0, 1, 0, 0,
+    hr = ((WrapCreateFn)VT(this->minimapAreaSurface)[0x2C / 4])(this->minimapAreaSurface, Target(this, this->dd), 0xF0, 0xA0, 1, 0, 0,
                                                     ModeIsOne(), 0, 0, G_FULLSCREEN);
     if (hr != 0) {
         ReportError(hr, "CreateMiniMapAreaSurface");
         return false;
     }
-    hr = ((WrapCallFn)VT(this->wrap10C)[0x10 / 4])(this->wrap10C, 0);
+    hr = ((WrapCallFn)VT(this->minimapAreaSurface)[0x10 / 4])(this->minimapAreaSurface, 0);
     if (hr != 0)
         ReportError(hr, "ClearMiniMapSurface"); /* the original goes on */
-    hr = ((WrapSetFn)VT(this->wrap10C)[0x30 / 4])(this->wrap10C, 8, MiniMapKey());
+    hr = ((WrapSetFn)VT(this->minimapAreaSurface)[0x30 / 4])(this->minimapAreaSurface, 8, MiniMapKey());
     if (hr != 0)
         ReportError(hr, "SetMiniMapColorKey"); /* the original goes on */
 
     GFX_TRACE("GFX ENGINE: Size of render surface: %d x %d", RenderConfig().width, RenderConfig().height);
 
     /* the landscape surface (+0x38), and the back buffer of the final surface (+0x3C) */
-    this->wrap38 = NewSurface(G_NT4 != 0);
-    if (this->wrap38 == NULL) {
+    this->landscapeSurface = NewSurface(G_NT4 != 0);
+    if (this->landscapeSurface == NULL) {
         GFX_TRACE("GFX ENGINE: Not enough memory to create surface object!");
         return false;
     }
     uint32_t renderFlag = (G_U8(0x18C38FCC) & 1) != 0 ? 1u : 0u;
-    hr = ((WrapCreateFn)VT(this->wrap38)[0x2C / 4])(this->wrap38, Target(this, this->dd), RenderConfig().width,
+    hr = ((WrapCreateFn)VT(this->landscapeSurface)[0x2C / 4])(this->landscapeSurface, Target(this, this->dd), RenderConfig().width,
                                                    RenderConfig().height, 1, renderFlag, 0, ModeIsOne(), 0, 0,
                                                    G_FULLSCREEN);
     if (hr != 0) {
         ReportError(hr, "CreateLandscapeSurface");
         return false;
     }
-    this->wrap3C = NewSurface(G_NT4 != 0);
-    if (this->wrap3C == NULL) {
+    this->finalRenderSurface = NewSurface(G_NT4 != 0);
+    if (this->finalRenderSurface == NULL) {
         GFX_TRACE("GFX ENGINE: Not enough memory to create surface object!");
         return false;
     }
 
     if (this->flag71A != 0 && G_FULLSCREEN != 0) {
         /* the back buffer of the primary surface is the final surface */
-        uint32_t backBuffer = ((WrapRetFn)VT(this->wrap44)[0x4C / 4])(this->wrap44);
-        ((WrapCallFn)VT(this->wrap3C)[0x48 / 4])(this->wrap3C, backBuffer);
-        if (((WrapRetFn)VT(this->wrap3C)[0x44 / 4])(this->wrap3C) == 0) {
+        uint32_t backBuffer = ((WrapRetFn)VT(this->primarySurface)[0x4C / 4])(this->primarySurface);
+        ((WrapCallFn)VT(this->finalRenderSurface)[0x48 / 4])(this->finalRenderSurface, backBuffer);
+        if (((WrapRetFn)VT(this->finalRenderSurface)[0x44 / 4])(this->finalRenderSurface) == 0) {
             GFX_TRACE("GFX ENGINE: Cannot find backbuffer!");
             return false;
         }
     } else {
         /* the final render surface (+0x3C) */
-        hr = ((WrapCreateFn)VT(this->wrap3C)[0x2C / 4])(this->wrap3C, Target(this, this->dd), RenderConfig().width,
+        hr = ((WrapCreateFn)VT(this->finalRenderSurface)[0x2C / 4])(this->finalRenderSurface, Target(this, this->dd), RenderConfig().width,
                                                        RenderConfig().height, 1, renderFlag, 0, ModeIsOne(), 0,
                                                        renderFlag, 0);
         if (hr != 0) {
@@ -280,7 +280,7 @@ bool GfxDevice::InitCommon()
     }
 
     /* the two clippers: CreateClipper on the DirectDraw object, SetHWnd, and SetClipper on the primary wrapper */
-    hr = ((DDCreateClipperFn)VT(this->dd)[0x10 / 4])(this->dd, 0, &this->clipper1, NULL);
+    hr = ((DDCreateClipperFn)VT(this->dd)[0x10 / 4])(this->dd, 0, &this->primaryClipper, NULL);
     if (hr != 0) {
         ReportError(hr, "CreateClipper1");
         return false;
@@ -290,12 +290,12 @@ bool GfxDevice::InitCommon()
         ReportError(hr, "CreateClipper2");
         return false;
     }
-    hr = ((ClipSetHWndFn)VT(this->clipper1)[0x20 / 4])(this->clipper1, 0, RenderConfig().hwnd);
+    hr = ((ClipSetHWndFn)VT(this->primaryClipper)[0x20 / 4])(this->primaryClipper, 0, RenderConfig().hwnd);
     if (hr != 0) {
         ReportError(hr, "AssignClipper1");
         return false;
     }
-    hr = ((WrapCallFn)VT(this->wrap44)[0x40 / 4])(this->wrap44, (uint32_t)this->clipper1);
+    hr = ((WrapCallFn)VT(this->primarySurface)[0x40 / 4])(this->primarySurface, (uint32_t)this->primaryClipper);
     if (hr != 0) {
         ReportError(hr, "SetClipper1");
         return false;

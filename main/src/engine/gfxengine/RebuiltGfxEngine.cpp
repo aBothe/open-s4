@@ -510,8 +510,8 @@ void RebuiltGfxEngine::FixCursor(bool fix, bool hide)
 
 /* 0x18C0F850: the frame. A minimised window or the 0x18C40A5C flag ends with success. Without the device, or with
  * flag718 set, it ends with failure. With renderSetupFlag clear, the frame goes to the original blit 0x18C0EA50.
- * Otherwise the render surface (wrap3C, 0 to w x h, w and h capped at 640 x 480) is blitted to the primary surface
- * (wrap44) at (0x18C38FE0, 0x18C38FE4): IDirectDrawSurface::Blt through the wrapper's slot 0x14, DDBLT_WAIT, with the
+ * Otherwise the render surface (finalRenderSurface, 0 to w x h, w and h capped at 640 x 480) is blitted to the primary surface
+ * (primarySurface) at (0x18C38FE0, 0x18C38FE4): IDirectDrawSurface::Blt through the wrapper's slot 0x14, DDBLT_WAIT, with the
  * global DDBLTFX at 0x18C66490. A failed blit is reported. */
 bool RebuiltGfxEngine::ShowFrame()
 {
@@ -528,7 +528,7 @@ bool RebuiltGfxEngine::ShowFrame()
         return false;
     if (renderSetupFlag == 0)
         return DeviceRenderFrame(dev);
-    if (dev->wrap3C == NULL || dev->wrap44 == NULL) {
+    if (dev->finalRenderSurface == NULL || dev->primarySurface == NULL) {
         /* the original passes the engine pointer as the error code on this path */
         ReportError((uint32_t)(uintptr_t)this, "BlitFinalRenderSurfaceToPrimary");
         return false;
@@ -543,9 +543,9 @@ bool RebuiltGfxEngine::ShowFrame()
     const int32_t y0 = GAME_VAR(int32_t, 0x18C38FE4);
     const RECT src = {0, 0, (LONG)w, (LONG)h};
     const RECT dst = {x0, y0, x0 + (LONG)w, y0 + (LONG)h};
-    void **vt = *(void ***)dev->wrap44;
+    void **vt = *(void ***)dev->primarySurface;
     const uint32_t hr = ((uint32_t(CC_THISCALL *)(void *, const RECT *, void *, const RECT *, uint32_t, void *))vt[0x14 / 4])(
-        dev->wrap44, &dst, dev->wrap3C, &src, 0x200 /* DDBLT_WAIT */, (void *)(uintptr_t)0x18C66490);
+        dev->primarySurface, &dst, dev->finalRenderSurface, &src, 0x200 /* DDBLT_WAIT */, (void *)(uintptr_t)0x18C66490);
     if (hr != 0) {
         ReportError(hr, "BlitFinalRenderSurfaceToPrimary");
         return false;
@@ -578,14 +578,14 @@ bool RebuiltGfxEngine::IsResolutionPossible(int mode)
     }
 
     uint32_t bpp = 16;
-    void **primVt = *(void ***)dev->wrap44;
-    hr = ((uint32_t(CC_THISCALL *)(void *, uint32_t *))primVt[0x38 / 4])(dev->wrap44, &bpp);
+    void **primVt = *(void ***)dev->primarySurface;
+    hr = ((uint32_t(CC_THISCALL *)(void *, uint32_t *))primVt[0x38 / 4])(dev->primarySurface, &bpp);
     if (hr != 0) {
         ReportError(hr, "GetBitDepthWhileResChecking");
         return false;
     }
     uint32_t w = 0, h = 0;
-    hr = ((uint32_t(CC_THISCALL *)(void *, uint32_t *, uint32_t *))primVt[0x3C / 4])(dev->wrap44, &w, &h);
+    hr = ((uint32_t(CC_THISCALL *)(void *, uint32_t *, uint32_t *))primVt[0x3C / 4])(dev->primarySurface, &w, &h);
     if (hr != 0) {
         ReportError(hr, "GetSurfaceSizeWhileResChecking");
         return false;
