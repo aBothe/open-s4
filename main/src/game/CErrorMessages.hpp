@@ -19,9 +19,18 @@ public:
 
     /* 0x4E3AE0 (fastcall, the pointer in ecx; ret 0): the dword the pointer points to (the code that Text reads first) */
     static uint32_t CC_FASTCALL ReadCode(const uint32_t *code);
+
+    static const uint32_t kVtable = 0x005DC0E8;   /* CErrorMessages' vtable, stored at +0x00 */
+    static const uint32_t kInstance = 0x007B8B3C; /* the global object the store at 0x4E3B20 writes (its owner is not named) */
+
+    /* 0x4E3B20 (cdecl, no arguments; ret 0): stores the vptr at the global object, and nothing else */
+    static void SetVtableOnly();
 };
 
 /* hook entry (CErrorMessages.cpp): the original calling convention */
 uint32_t CC_FASTCALL S4R_CErrorMessages_ReadCode(const uint32_t *code); /* 0x4E3AE0 */
+
+/* hook thunk of CErrorMessages::SetVtableOnly (0x4E3B20) */
+void CC_CDECL S4R_CErrorMessages_SetVtableOnly();
 
 #endif

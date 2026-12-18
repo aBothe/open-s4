@@ -74,6 +74,8 @@
 #include "game/states/CStateAOSplash.hpp"
 #include "game/states/CStateBriefing.hpp"
 #include "game/CErrorMessages.hpp"
+#include "game/CTutorial.hpp"
+#include "game/CDarkTribe.hpp"
 #include "game/CMapCheck.hpp"
 #include "game/CCDDrive.hpp"
 #include "game/CGroupMgr.hpp"
@@ -703,6 +705,9 @@ static const hooks::Hook kHooks[] = {
     {0x004C2420, {0x8B, 0x44, 0x24, 0x04, 0x53}, (void *)game::states::campaigns::CStateBriefing::SetTexts, "CStateBriefing::SetTexts", true},
     {0x004D0670, {0x6A, 0xFF, 0x68, 0x54, 0x80}, (void *)game::states::campaigns::CStateBriefing::CopyGfx35To1, "CStateBriefing::CopyGfx35To1"},
     {0x004E3AF0, {0x8B, 0x4C, 0x24, 0x04, 0xE8}, (void *)&CErrorMessages::Text, "CErrorMessages::Text (vtable slot 0; 0x4E3AF0)"},
+    {0x004E3B20, {0xC7, 0x05, 0x3C, 0x8B, 0x7B}, (void *)S4R_CErrorMessages_SetVtableOnly, "CErrorMessages::SetVtableOnly (0x4E3B20)"},
+    {0x004BBE20, {0xC7, 0x05, 0x98, 0x3F, 0x7B}, (void *)S4R_CTutorial_SetVtableOnly, "CTutorial::SetVtableOnly (0x4BBE20)"},
+    {0x0048FB20, {0xC7, 0x05, 0x6C, 0x98, 0x77}, (void *)S4R_CDarkTribe_SetVtableOnly, "CDarkTribe::SetVtableOnly (0x48FB20)"},
     {0x004F0510, {0x8B, 0x4C, 0x24, 0x14, 0x8B}, (void *)CMapCheck::KeyHash, "CMapCheck::KeyHash (0x4F0510)"},
     {0x004F0570, {0xA1, 0x2C, 0xD5, 0x65, 0x00}, (void *)CMapCheck::Lookup, "CMapCheck::Lookup (vtable slot 1; 0x4F0570)"},
     {0x004F05D0, {0x8B, 0x44, 0x24, 0x04, 0x81}, (void *)CMapCheck::Match, "CMapCheck::Match (0x4F05D0)"},
