@@ -68,6 +68,20 @@ void CEcoSector::AddStock(int kind, int amount)
     }
 }
 
+/* 0x49A910 (thiscall, two arguments: the index and the amount; ret 8): the word of the index in the table at +0x24 gets the
+   amount. A sum below zero is stored as 0 (the sign of the 32-bit sum), a sum above 0xFFFF as 0xFFFF (the original's signed
+   compare with 0xFFFF). The table has no named field yet; the constructor zero-fills it (CEcoSector_Ctor.cpp, a024). */
+void CEcoSector::AddToWord24(int index, int amount)
+{
+    uint16_t *words = reinterpret_cast<uint16_t *>(reinterpret_cast<uint8_t *>(this) + 0x24);
+    int sum = (int)words[index] + amount;
+    if (sum < 0)
+        sum = 0;
+    else if (sum > 0xFFFF)
+        sum = 0xFFFF;
+    words[index] = (uint16_t)sum;
+}
+
 /* 0x497D90 (ret 0): the class word of CEcoSector, the value that start-up stores in the global 0x64FFF8 */
 #define g_ecoSectorClassWord GAME_VAR(uint32_t, 0x0064FFF8)
 uint32_t CEcoSector::ClassWord() { return g_ecoSectorClassWord; }
@@ -77,4 +91,9 @@ uint32_t CC_THISCALL S4R_CEcoSector_ClassWord(CEcoSector *self) { return self->C
 void CC_THISCALL S4R_CEcoSector_Push(CEcoSector *self, int slot, unsigned id) { self->Push(slot, id); }
 void CC_THISCALL S4R_CEcoSector_Remove(CEcoSector *self, unsigned id) { self->Remove(id); }
 void CC_THISCALL S4R_CEcoSector_AddStock(CEcoSector *self, int kind, int amount) { self->AddStock(kind, amount); }
+void CC_THISCALL S4R_CEcoSector_AddToWord24(CEcoSector *self, int index, int amount)
+{
+    self->AddToWord24(index, amount);
+    S4R_NO_TAIL_JUMP();
+}
 

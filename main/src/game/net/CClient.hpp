@@ -19,10 +19,15 @@ struct CClient {
 
     /* 0x572D70 (thiscall, no arguments; ret 0): stores the vtable 0x603B98 only */
     void SetVtableOnly();
+
+    /* 0x572CC0 (thiscall, one argument: the flags; ret 4; returns this): slot 0 of the vtable 0x603B98, the scalar deleting
+       destructor: SetVtableOnly (0x572D70), then game_delete when bit 0 of the flags is set */
+    CClient *ScalarDeleting(uint8_t flags);
 };
 }
 
 bool CC_THISCALL S4R_CClient_MatchesAddress(game::net::CClient *self, unsigned addr);
 void CC_THISCALL S4R_CClient_SetVtableOnly(game::net::CClient *self);
+game::net::CClient *CC_THISCALL S4R_CClient_ScalarDeleting(game::net::CClient *self, uint8_t flags); /* 0x572CC0 */
 
 #endif

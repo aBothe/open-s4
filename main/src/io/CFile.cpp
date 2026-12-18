@@ -162,6 +162,23 @@ void CC_THISCALL S4R_CFile_dtor(CFile *self)
     CFile_Destroy(self);
 }
 
+/* 0x403B20 (thiscall, one argument: the flags; ret 4; returns this): virtual slot 6 of the vtable 0x5C1B68, the scalar deleting
+   destructor: the body (0x403B40), then game_delete when bit 0 of the flags is set */
+io::CFile *io::CFile::ScalarDeleting(uint8_t flags)
+{
+    CFile_Destroy(this);
+    if ((flags & 1) != 0)
+        game_delete(this);
+    return this;
+}
+
+io::CFile *CC_THISCALL S4R_CFile_ScalarDeleting(io::CFile *self, uint8_t flags)
+{
+    io::CFile *result = self->ScalarDeleting(flags);
+    S4R_NO_TAIL_JUMP();
+    return result;
+}
+
 /* 0x403AA0 (virtual slot 0; one argument; ret 4): the constant 0 */
 int32_t io::CFile::ReturnZeroSlot0(int32_t unused)
 {

@@ -26,6 +26,10 @@ struct CFile {                  /* io::CFile : IFile, 0x30 bytes (RTTI ".?AVCFil
 
     /* 0x403B00 (virtual slot 3): lea eax, [ecx+4]; ret: the address of the name member */
     msvc6::MsvcString *ReturnNameAddress();
+
+    /* 0x403B20 (thiscall, one argument: the flags; ret 4; returns this): virtual slot 6 of the vtable 0x5C1B68, the scalar
+       deleting destructor: the destructor body (0x403B40), then game_delete when bit 0 of the flags is set */
+    io::CFile *ScalarDeleting(uint8_t flags);
 };
 }
 #define VTBL_IFile_base     ((const void *)0x005C1B48)
@@ -43,6 +47,7 @@ int    CC_THISCALL S4R_CFile_IsEof(io::CFile *self);
 int    CC_THISCALL S4R_CFile_Close(io::CFile *self, const char *file, int line);
 io::CFile *CC_THISCALL S4R_CFile_ctor(io::CFile *self); /* 0x407280: the io::CFile part of a io::CFileEx built with new */
 void   CC_THISCALL S4R_CFile_dtor(io::CFile *self);
+io::CFile *CC_THISCALL S4R_CFile_ScalarDeleting(io::CFile *self, uint8_t flags); /* 0x403B20 */
 int32_t CC_THISCALL S4R_CFile_ReturnZeroSlot0(io::CFile *self, int32_t unused);
 int32_t CC_THISCALL S4R_CFile_ReturnZeroSlot1(io::CFile *self, int32_t unused);
 void CC_THISCALL S4R_CFile_NoOpSlot2(io::CFile *self, int32_t unused); /* 0x403AC0 */
