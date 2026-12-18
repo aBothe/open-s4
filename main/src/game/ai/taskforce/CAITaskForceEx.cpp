@@ -25,7 +25,7 @@ CAITaskForceEx *CAITaskForceEx::ScalarDtor(uint32_t flags) {
 void CAITaskForceEx::PopTarget() {
     target[0] = target[1];
     target[1] = target[2];
-    target[2] = -1;
+    target[2] = game::map::MapPosition::None();
 }
 
 } /* namespace game::ai::taskforce */

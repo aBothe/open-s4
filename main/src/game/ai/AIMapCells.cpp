@@ -381,7 +381,7 @@ int32_t CC_CDECL S4R_AIMapCell_NearestKind_508D50(int32_t kind, int32_t x0, int3
             continue;
         const game::map::CellIndex cell(static_cast<uint32_t>(y) * width + static_cast<uint32_t>(x));
         if (static_cast<int32_t>(game::ai::MapCellRecordLowFromB(cell)) == kind)
-            return static_cast<int32_t>((static_cast<uint32_t>(y) << 16) + static_cast<uint32_t>(x));
+            return static_cast<int32_t>(game::map::MapPosition::Pack(x, y));
     }
     return -1;
 }

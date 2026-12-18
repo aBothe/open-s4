@@ -20,6 +20,7 @@
 #include "game/ai/taskforce/CAITaskForceDerived.hpp"
 #include "game/ai/taskforce/CAINearbyCounts.hpp"
 #include "game/ai/AIObjectTable.hpp"
+#include "game/map/MapPosition.hpp"
 #include "game/ai/taskforce/CAITaskForceGroup.hpp"
 #include "game/ai/AIMapCells.hpp"
 #include "TestSwitches.hpp"
@@ -700,9 +701,9 @@ uint32_t CC_THISCALL S4R_CAITaskForce_Slot9(game::ai::taskforce::CAITaskForce *s
 void CC_THISCALL S4R_CAITaskForceDerived_ClearTargets_515C30(game::ai::taskforce::CAITaskForceEx *self)
 {
     S4R_TestSwitchAI(); /* test builds only (TestSwitches.hpp): S4REBUILD_SELFTEST=aidiff or probe, once */
-    self->target[0] = -1;
-    self->target[1] = -1;
-    self->target[2] = -1;
+    self->target[0] = game::map::MapPosition::None();
+    self->target[1] = game::map::MapPosition::None();
+    self->target[2] = game::map::MapPosition::None();
 }
 
 /* 0x517720 (thiscall, one stack argument, ret 4): when the child list has a head and the target (+0x54, packed: x low word,
@@ -716,8 +717,9 @@ void CC_THISCALL S4R_CAITaskForceDerived_PostFlagAtTarget_517720(game::ai::taskf
     if (target <= 0)
         return;
     const uint32_t id = head->id;
-    const uint32_t x = static_cast<uint32_t>(target) & 0xFFFFu;
-    const uint32_t y = static_cast<uint32_t>(target >> 16);
+    const game::map::MapPosition at(target);
+    const uint32_t x = static_cast<uint32_t>(at.X());
+    const uint32_t y = static_cast<uint32_t>(at.Y());
     S4R_AIObjectTable_PostPlaceEvent(id, x, y, flag);
 }
 
@@ -732,7 +734,8 @@ int32_t CC_THISCALL S4R_CAITaskForceDerived_Route_517750(game::ai::taskforce::CA
     if (kind <= 0)
         return -1;
     const uint32_t packed = S4R_AIObjectTable_Dword4C_508AB0(static_cast<uint32_t>(targetId));
-    const int32_t result = S4R_AIMapCell_NearestKind_508D50(kind, static_cast<int32_t>(packed & 0xFFFFu), static_cast<int32_t>(packed) >> 16, 0xF);
+    const game::map::MapPosition at(static_cast<int>(packed));
+    const int32_t result = S4R_AIMapCell_NearestKind_508D50(kind, at.X(), at.Y(), 0xF);
     /* not a tail call: a jump at the end would hide this thunk's ret 4 from tools/checkrets.py */
     __asm__ __volatile__("" ::: "memory");
     return result;
@@ -747,10 +750,9 @@ uint32_t CC_THISCALL S4R_CAITaskForceDerived_HeadCell_5177A0(game::ai::taskforce
         return 0;
     const uint32_t id = head->id;
     const uint32_t packed = S4R_AIObjectTable_PackedPosition(id);
-    const uint32_t x = packed & 0xFFFFu;
-    const int32_t y = static_cast<int32_t>(packed) >> 16;
-    const uint32_t cell = static_cast<uint32_t>(y * GAME_VAR(int32_t, 0x007D8948) + static_cast<int32_t>(x));
-    return S4R_AIMapCell_RecordLowFromB(cell);
+    const game::map::MapPosition at(static_cast<int>(packed));
+    const game::map::CellIndex cell = game::map::PositionIndex(at);
+    return game::ai::MapCellRecordLowFromB(cell);
 }
 
 /* 0x5177D0 (thiscall, no arguments, plain ret): with a positive target count (+0x3C), when the first child's cell value (see 0x5177A0)
@@ -765,8 +767,9 @@ void CC_THISCALL S4R_CAITaskForceDerived_SubStep_5177D0(game::ai::taskforce::CAI
     const int32_t current = self->position50;
     uint32_t currentValue = 0;
     if (current > 0) {
-        const uint32_t cell = static_cast<uint32_t>((current >> 16) * GAME_VAR(int32_t, 0x007D8948) + (current & 0xFFFF));
-        currentValue = S4R_AIMapCell_RecordLowFromB(cell);
+        const game::map::MapPosition at(current);
+        const game::map::CellIndex cell = game::map::PositionIndex(at);
+        currentValue = game::ai::MapCellRecordLowFromB(cell);
     }
     if (headValue == currentValue)
         return;
@@ -803,16 +806,16 @@ bool CC_THISCALL S4R_CAITaskForceDerived_ResolveTarget_515FD0(game::ai::taskforc
     }
     if (current < 0)
         return false;
-    const int32_t stride = *reinterpret_cast<const int32_t *>(0x007D8948);
-    const uint32_t cell = static_cast<uint32_t>(current >> 16) * static_cast<uint32_t>(stride) + (static_cast<uint32_t>(current) & 0xFFFF);
-    if (S4R_AIMapCell_FlagBit0(cell) == 0)
+    const game::map::MapPosition at(current);
+    const game::map::CellIndex cell = game::map::PositionIndex(at);
+    if (game::ai::MapCellFlagBit0(cell) == 0)
         return true;
     const int32_t target = static_cast<int32_t>(self->objectId);
     int32_t y = target >> 16;
     int32_t x = target & 0xFFFF;
     const int32_t dist = S4R_AIMapCell_FindUnflaggedOffset_509370(&x, &y);
     if (dist >= 0 && dist < 16) {
-        self->position50 = (y << 16) + x;
+        self->position50 = game::map::MapPosition::Pack(x, y);
         return true;
     }
     self->position50 = target;
@@ -857,10 +860,12 @@ bool CC_THISCALL S4R_CAITaskForceDerived_ScanPath_515C60(game::ai::taskforce::CA
             --count;
             index = (index - 1) & 0xF;
         }
-        const int32_t curY = static_cast<int32_t>(cur) >> 16;
-        const int32_t curX = static_cast<int32_t>(cur & 0xFFFFu);
-        const int32_t prevY = static_cast<int32_t>(prev) >> 16;
-        const int32_t prevX = static_cast<int32_t>(prev & 0xFFFFu);
+        const game::map::MapPosition curAt(static_cast<int>(cur));
+        const game::map::MapPosition prevAt(static_cast<int>(prev));
+        const int32_t curY = curAt.Y();
+        const int32_t curX = curAt.X();
+        const int32_t prevY = prevAt.Y();
+        const int32_t prevX = prevAt.X();
         acc += game::ai::MapCellDistance(curX - prevX, curY - prevY);
         const game::map::CellIndex cell = game::map::GridIndex(static_cast<uint32_t>(curX), static_cast<uint32_t>(curY), static_cast<uint32_t>(stride));
         prev = cur;
@@ -941,7 +946,7 @@ int32_t CC_THISCALL S4R_CAITaskForceDerived_RandomSpot_517490(game::ai::taskforc
             const uint32_t sy = AIRandom().Step();
             int32_t y = static_cast<int32_t>((sy >> 16) % static_cast<uint32_t>(span)) + 0x10;
             if (S4R_AIMapCell_FindUnflaggedOffset_509370(&x, &y) >= 0)
-                return static_cast<int32_t>(static_cast<uint32_t>(y) << 16) + x;
+                return static_cast<int32_t>(game::map::MapPosition::Pack(x, y));
         }
         return -1;
     }

@@ -89,10 +89,10 @@ bool CAIAgentGeologists::NextCell(GeoRecord *rec, uint32_t *x, uint32_t *y)
 /* 0x5055D0 (ret 0xC): FillRecord. The record is in ecx (the out pointer). The stack holds the packed position (x in the low
    word, y in the high word, signed), then the start and the end index, which select table words at kRecordStartTable and
    kRecordEndTable (stride 4). The end index is clamped first. Nothing here uses the object, so it is static. */
-void CAIAgentGeologists::FillRecord(GeoRecord *rec, uint32_t position, uint32_t startIndex, uint32_t endIndex)
+void CAIAgentGeologists::FillRecord(GeoRecord *rec, game::map::MapPosition position, uint32_t startIndex, uint32_t endIndex)
 {
-    rec->x = position & 0xFFFF;
-    rec->y = static_cast<uint32_t>(static_cast<int32_t>(position) >> 16);
+    rec->x = static_cast<uint32_t>(position.X());
+    rec->y = static_cast<uint32_t>(position.Y());
     if (endIndex >= kRecordEndLimit)
         endIndex = kRecordEndClamp;
     rec->endIndex = *reinterpret_cast<const uint16_t *>(kRecordEndTable + endIndex * 4);
@@ -144,7 +144,7 @@ uint32_t CAIAgentGeologists::Tick(uint32_t arg1, uint32_t arg2)
             node->stamp = time;
             const game::map::MapPosition position = game::ai::ObjectPackedPosition(id);
             GeoRecord rec = {};
-            FillRecord(&rec, static_cast<uint32_t>(static_cast<int>(position)), 0xC, 0x32);
+            FillRecord(&rec, position, 0xC, 0x32);
 
             bool created = false;
             for (;;) {
@@ -204,7 +204,7 @@ uint32_t CAIAgentGeologists::Tick(uint32_t arg1, uint32_t arg2)
 uint32_t CC_THISCALL S4R_CAIAgentGeologists_Tick(CAIAgentGeologists *self, uint32_t arg1, uint32_t arg2) { return self->Tick(arg1, arg2); }
 void CC_THISCALL S4R_CAIAgentGeologists_FillRecord(CAIAgentGeologists::GeoRecord *rec, uint32_t position, uint32_t startIndex, uint32_t endIndex)
 {
-    CAIAgentGeologists::FillRecord(rec, position, startIndex, endIndex);
+    CAIAgentGeologists::FillRecord(rec, game::map::MapPosition(static_cast<int>(position)), startIndex, endIndex);
 }
 bool CC_THISCALL S4R_CAIAgentGeologists_NextCell(CAIAgentGeologists::GeoRecord *rec, uint32_t *x, uint32_t *y)
 {

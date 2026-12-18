@@ -121,8 +121,9 @@ void CAIAgentIntruderCombat::SendToFreePlace(uint32_t id)
     S4R_AIMapCell_NearestSameCount_51DA40(searchOut, pos.X(), pos.Y(), 0x20, mask);
     if (searchOut[0] > 0) {
         uint32_t found = S4R_AIObjectTable_Dword4C_508AB0(searchOut[0]);
-        x = found & 0xFFFF;
-        y = static_cast<int32_t>(found) >> 16;
+        const game::map::MapPosition foundAt(static_cast<int>(found));
+        x = static_cast<uint32_t>(foundAt.X());
+        y = foundAt.Y();
     }
     game::ai::PostPlaceEvent(id, static_cast<int32_t>(x), y, 0);
 }

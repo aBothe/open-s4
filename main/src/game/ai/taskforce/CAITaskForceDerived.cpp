@@ -20,6 +20,7 @@
  */
 #include "s4.h"
 #include "game/ai/AIConstants.hpp"
+#include "game/map/MapPosition.hpp"
 #include "game/ai/AIRandomTable.hpp"
 #include "game/ai/taskforce/CAITaskForceDerived.hpp"
 #include "game/ai/taskforce/CAINearbyCounts.hpp"
@@ -85,8 +86,9 @@ void CAITaskForceDerived::TimedRetarget() {
         const uint32_t nibble = flags & 0xF;
         uint8_t *object = *reinterpret_cast<uint8_t *const *>(kObjectTable + 4 * id);
         const uint32_t packed = *reinterpret_cast<const uint32_t *>(object + kObjectPosition);
-        const uint32_t x = packed & 0xFFFF;
-        const int32_t y = static_cast<int32_t>(packed) >> 16;
+        const game::map::MapPosition packedAt(static_cast<int>(packed));
+        const uint32_t x = static_cast<uint32_t>(packedAt.X());
+        const int32_t y = packedAt.Y();
 
         CAINearbyCounts counts;
         FUN_0051D380_Fill(&counts, x, static_cast<uint32_t>(y), kCountRadius, nibble);

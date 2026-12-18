@@ -178,7 +178,8 @@ uint32_t CAIAgentGlobalSuicideMission::Tick(uint32_t now, uint32_t arg2)
         found = target->objectId;
         if (S4R_AIObjectTable_KindNibbleFlagged(found, 0xC)) {
             uint32_t packed = S4R_AIObjectTable_Dword4C_508AB0(found);
-            int32_t dist = S4R_AIMapCell_Distance_5080A0(static_cast<int32_t>(packed & 0xFFFF) - x, (static_cast<int32_t>(packed) >> 16) - y);
+            const game::map::MapPosition packedAt(static_cast<int>(packed));
+            int32_t dist = S4R_AIMapCell_Distance_5080A0(packedAt.X() - x, packedAt.Y() - y);
             limit = dist;
             if (dist <= 10)
                 skipSearch = true;
@@ -207,7 +208,7 @@ uint32_t CAIAgentGlobalSuicideMission::Tick(uint32_t now, uint32_t arg2)
         S4R_CAIAgentGlobalSuicideMission_NotifyTarget(target, now, found);
     } else {
         /* no target at all: the record gets the cell's packed position (slot 8, arguments 1, packed, 0) */
-        uint32_t packed = (static_cast<uint32_t>(y) << 16) + static_cast<uint32_t>(x);
+        uint32_t packed = static_cast<uint32_t>(game::map::MapPosition::Pack(x, y));
         AI_CALL_SLOT8(target, 1, packed, 0);
     }
     return packedValue | 0x200;

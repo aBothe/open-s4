@@ -86,7 +86,7 @@ uint32_t CAIAgentMovingHome::Tick(uint32_t arg1, uint32_t arg2)
         if (entry->subtype == 3) {
             if (static_cast<uint32_t>(entry->childCount) > 0) {
                 /* the owner's position (+0xF8 and +0xFC) and the cell's high word */
-                const uint32_t ownerPacked = (owner.posY << 16) + owner.posX;
+                const uint32_t ownerPacked = static_cast<uint32_t>(game::map::MapPosition::Pack(owner.posX, owner.posY));
                 const uint32_t cellValue = game::ai::MapCellRecordHigh(PackedCell(game::map::MapPosition(static_cast<int>(ownerPacked))));
                 /* the members of the task force, from the tail */
                 game::ai::taskforce::CAITaskForceMember *node = entry->childTail;

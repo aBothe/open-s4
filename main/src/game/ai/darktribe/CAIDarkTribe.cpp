@@ -223,7 +223,7 @@ bool CAIDarkTribe::ScanBlockCells(uint32_t blockX, uint32_t blockY, util::DwordV
                 uint32_t flagged = NeighbourFlagCount(x, y);
                 bool take = (pass == 0) ? (flagged > 4) : (flagged != 0);
                 if (take) {
-                    uint32_t packed = (y << 16) + x;
+                    uint32_t packed = static_cast<uint32_t>(game::map::MapPosition::Pack(x, y));
                     vec->InsertN(vec->last, 1, &packed);
                 }
             }
@@ -469,7 +469,7 @@ int32_t CAIDarkTribe::BlockIndexOfWord(int32_t x, int32_t y) const
 {
     const int32_t bx = x >> 4;
     const int32_t by = y >> 4;
-    const uint32_t packed = (static_cast<uint32_t>(by) << 16) + static_cast<uint32_t>(bx);
+    const uint32_t packed = static_cast<uint32_t>(game::map::MapPosition::Pack(bx, by));
     if (!CellHasWord(game::map::MapPosition(static_cast<int>(packed))))
         return 0;
     return static_cast<int32_t>(static_cast<uint32_t>(width) * static_cast<uint32_t>(by) + static_cast<uint32_t>(bx));
@@ -783,7 +783,7 @@ uint64_t CAIDarkTribe::VisitFlagged(uint32_t packed, uint32_t flagArg)
         if (ny < 0 || ny > height || nx < 0 || nx > width)
             continue;
         if (map::CTiling::Current()->AcceptsNeighbour(x, y, nx, ny))
-            VisitCell((static_cast<uint32_t>(ny) << 16) + static_cast<uint32_t>(nx));
+            VisitCell(static_cast<uint32_t>(game::map::MapPosition::Pack(nx, ny)));
     }
 
     const int32_t searchAt = IndexOfVectorValue(packed);
@@ -794,7 +794,7 @@ uint64_t CAIDarkTribe::VisitFlagged(uint32_t packed, uint32_t flagArg)
         RemoveIndex(idsAt);
 
     /* the word of the cell below (x, y + 1) gives the index of the record to return */
-    const uint32_t below = (static_cast<uint32_t>(y + 1) << 16) + static_cast<uint32_t>(x);
+    const uint32_t below = static_cast<uint32_t>(game::map::MapPosition::Pack(x, y + 1));
     const int32_t t = CellWordMinus1(game::map::MapPosition(static_cast<int>(below)));
     if (t < 0)
         return 0;
@@ -822,7 +822,7 @@ uint32_t CAIDarkTribe::Slot2Search(uint32_t packed, util::DwordVector &vec)
     const int32_t y = at.Y();
     const int32_t cx = static_cast<int32_t>(x) >> 4;
     const int32_t cy = y >> 4;
-    const uint32_t block = (static_cast<uint32_t>(cy) << 16) + static_cast<uint32_t>(cx);
+    const uint32_t block = static_cast<uint32_t>(game::map::MapPosition::Pack(cx, cy));
     const int32_t xi = static_cast<int32_t>(x);
 
     if (IndexOfValue(block) != -1) {
@@ -832,7 +832,7 @@ uint32_t CAIDarkTribe::Slot2Search(uint32_t packed, util::DwordVector &vec)
             const game::map::MapPosition t(static_cast<int>(id));
             const uint32_t tx = static_cast<uint32_t>(t.X());
             const int32_t ty = t.Y();
-            const uint32_t tblock = (static_cast<uint32_t>(ty >> 4) << 16) + (tx >> 4);
+            const uint32_t tblock = static_cast<uint32_t>(game::map::MapPosition::Pack(static_cast<int>(tx >> 4), ty >> 4));
             if (tblock == block && IsNeighbourOffset(xi, y, static_cast<int32_t>(tx), ty))
                 return id;
         }
@@ -898,10 +898,10 @@ uint32_t CAIDarkTribe::Slot2(uint32_t packed)
  * original returns the entry pointer's low byte replaced by 1 in eax (the 0x501350 result); edx is not set there. */
 uint64_t CAIDarkTribe::Slot6(int32_t x, int32_t y, uint32_t flagArg)
 {
-    const uint32_t id = (static_cast<uint32_t>(y) << 16) + static_cast<uint32_t>(x);
+    const uint32_t id = static_cast<uint32_t>(game::map::MapPosition::Pack(x, y));
     const int32_t cx = x >> 4;
     const int32_t cy = y >> 4;
-    const uint32_t block = (static_cast<uint32_t>(cy) << 16) + static_cast<uint32_t>(cx);
+    const uint32_t block = static_cast<uint32_t>(game::map::MapPosition::Pack(cx, cy));
 
     if (IndexOfId(id) != -1) {
         ListNode *sentinel = list.head;
@@ -1005,8 +1005,9 @@ void CAIDarkTribe::ExpandFrontier()
         flag = false;
 
         const uint32_t key = (index >= 0 && static_cast<unsigned>(index) < search.Size()) ? search.first[index] : 0u;
-        const uint32_t x = key & 0xFFFFu;
-        const uint32_t y = static_cast<uint32_t>(static_cast<int32_t>(key) >> 16);
+        const game::map::MapPosition keyAt(static_cast<int>(key));
+        const uint32_t x = static_cast<uint32_t>(keyAt.X());
+        const uint32_t y = static_cast<uint32_t>(keyAt.Y());
         map::MapSector *entry = map::MapSector::At(x, y);
 
         int32_t next = -1;

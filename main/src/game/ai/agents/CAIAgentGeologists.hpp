@@ -8,6 +8,7 @@
 #define S4R_CAIAGENTGEOLOGISTS_HPP
 
 #include "msvc6.h"
+#include "game/map/MapPosition.hpp"
 #include "game/ai/agents/CAIAgent.hpp"
 
 namespace game::ai::sectors {
@@ -32,7 +33,7 @@ public:
     static_assert(sizeof(GeoRecord) == 0x10, "GeoRecord is 16 bytes");
 
     /* 0x5055D0 (ret 0xC): the packed position and the two indexes fill the record; the out pointer is ecx in the original */
-    static void FillRecord(GeoRecord *rec, uint32_t position, uint32_t startIndex, uint32_t endIndex);
+    static void FillRecord(GeoRecord *rec, game::map::MapPosition position, uint32_t startIndex, uint32_t endIndex);
 
     /* 0x505620 (ret 8): the next cell of the record's table walk; the cell goes to the two outputs (both 0 when none) */
     static bool NextCell(GeoRecord *rec, uint32_t *x, uint32_t *y);

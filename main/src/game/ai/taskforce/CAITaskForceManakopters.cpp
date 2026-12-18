@@ -86,8 +86,8 @@ void CAITaskForceManakopters::StepState() {
         }
         for (CAITaskForceMember *node = childHead; node != nullptr; node = node->next) {
             const uint32_t id = node->id;
-            const int32_t x = position50 & 0xFFFF;
-            const int32_t y = position50 >> 16;
+            const int32_t x = position50.X();
+            const int32_t y = position50.Y();
             SetTargetOf(id, x, y);
         }
         byte35 = 0x67;

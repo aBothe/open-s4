@@ -187,7 +187,7 @@ void PostPlaceEvent(uint32_t id, uint32_t x, uint32_t y, uint32_t flag)
     ev.event = 0x11;
     ev.type = 0xD;
     ev.data0 = (flag & 0xFFu) != 0 ? 0 : 4;
-    ev.data1 = static_cast<int>((y << 16) + x);
+    ev.data1 = static_cast<int>(game::map::MapPosition::Pack(x, y));
     ev.data2 = 0;
     reinterpret_cast<void(CC_THISCALL *)(void *, game::simulation::CEntityEvent *)>(VFUNC(entity, PLACE_ENTITY_EVENT_SLOT))(entity, &ev);
 }

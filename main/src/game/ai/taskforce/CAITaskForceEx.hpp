@@ -7,6 +7,7 @@
 #define S4R_CAITASKFORCEEX_HPP
 
 #include "msvc6.h"
+#include "game/map/MapPosition.hpp"
 #include "game/ai/taskforce/CAITaskForce.hpp"
 
 namespace game::ai::taskforce {
@@ -15,8 +16,8 @@ namespace game::ai::taskforce {
 
 class CAITaskForceEx : public CAITaskForce {
 public:
-    int32_t position50;              /* +0x50: the current position, packed (x in the low word, y in the high word); SetCurrent (0x516130) stores it */
-    int32_t target[3];               /* +0x54..+0x5C: the queued targets, packed; -1 when empty (0x515C30 clears them, 0x515C40 pops) */
+    game::map::MapPosition position50;              /* +0x50: the current position, packed (x in the low word, y in the high word); SetCurrent (0x516130) stores it */
+    game::map::MapPosition target[3]; /* +0x54..+0x5C: the queued targets, packed; MapPosition::None() when empty (0x515C30 clears them, 0x515C40 pops) */
 
     /* 0x50CB70 (vtable slot 2, thiscall, one stack argument (the flags), ret 4): the scalar deleting destructor. */
     CAITaskForceEx *ScalarDtor(uint32_t flags);

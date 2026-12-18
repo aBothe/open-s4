@@ -134,7 +134,7 @@ uint8_t CAIAgentDarkTribeAttack::BucketsReady()
 void CAIAgentDarkTribeAttack::OrderMode(uint32_t mode)
 {
     game::ai::sectors::CAIDarkTribeSectorAI *owner = this->owner;
-    uint32_t packed = (owner->posY << 16) + owner->posX;
+    uint32_t packed = static_cast<uint32_t>(game::map::MapPosition::Pack(owner->posX, owner->posY));
     SAIOwnerIterator it;
     it.Begin(&owner->group, AI_DT_ATTACK_BUCKET);
     while (it.Next()) {
