@@ -92,6 +92,14 @@ Apply these steps to the functions you touch (do not sweep other files for them)
    - **The address arithmetic stays as the original computes it.** `At(id)` indexes an `Elem *` with `id`, which
      gives the same bytes as `base + id * sizeof(Elem)` in 32-bit pointer arithmetic. The casts are dropped only when
      the index type has the same bits.
+   - **Neighbouring globals and bulk loops.** Look at the addresses around the table (`findptr.py`, the owner's
+     constants): a scalar right in front of or behind it that the same functions use (the search cursor at 0x86BE00 in
+     front of the cache at 0x86BE04) belongs in the table class (`Cursor()`, `SetCursor()`). A loop that fills or clears
+     the whole table (RebuildSectors) becomes a static method of the table class (`MarkAllUnused()`, `Clear()`), written
+     with the original's element width (0x2000 dwords for a 0x4000-word table) so the bytes stay the same.
+     Two tables used by the same functions stay two classes: do not merge tables of different address or element size.
+   - **Index ranges the original does not check** (a key up to 0xFFFF into a 0x4000-entry table) are kept as the
+     original does them; write the overrun in the table header as a bug of the original kept (rule 6).
    - Verify it as a rename (section 6): the trace must be identical.
 
 Do not add abstractions the original code does not need (no templates, no policy objects). A new class is allowed
@@ -109,11 +117,15 @@ once and does not name a step is not expressive, it is noise.
 6. Build, check, test (section 6), commit, push (section 7).
 
 ## 6. Verify
+- Setup: system Python lacks `pefile`, `capstone`, `ziglang`; create a venv in the scratchpad and install them first.
 - Build: `$env:PYTHON = '<scratchpad>\venv\Scripts\python.exe'; cmd /c .\build.cmd` in the repository folder. Check for
   new errors (warnings from the existing macro redefinitions were already there).
 - Stack cleanup: `& $env:PYTHON -I tools\checkrets.py ..\..\S4_Main.exe build\S4Rebuild.dll` must say 0 mismatches.
 - Behaviour: `powershell -NoProfile -ExecutionPolicy Bypass -File tools\test\seedrun.ps1 -Mission romans1 -Skip "<full hook names>"`
-  and compare with the hooks on. Use the full `kHooks` names; short names skip nothing. Renames only: the trace must be
+  and compare with the hooks on. Use the full `kHooks` names; short names skip nothing. Skip every hook whose body you
+  touched. `grep -n` the function in `dllmain.cpp` first: a function with no `kHooks[]` entry (or one reached only
+  through a vtable patch) cannot be skipped and the trace does not exercise it; say so in the commit and the report.
+  Also run `tools\test\random-map.ps1` when the code runs during map generation (sector and tile tables). Renames only: the trace must be
   identical. If a change is more than a rename, also run the other seed suites the class touches.
 - A name is correct when the caller's code still reads as the game's logic after the rename. If it reads worse, the
   name is wrong; keep the guess and say so.
