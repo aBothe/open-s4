@@ -6,7 +6,8 @@
    (slot 1) writes and the load (0x41BE40) reads back. The derived pile roles add their own fields after it.
    Rebuilt here: slot 2 (0x41BF50, the family base, FamilyListStep), slot 4 (0x4193E0, the base step of the four normal pile
    classes), slot 5 (0x41BEF0, UnlistWhenEmpty), slot 6 (0x41BF20, ListWhenFlagged), slot 9 (0x41BFB0, the attach),
-   slot 18 (0x419400) and slot 19 (0x419410, the scalar deleting destructor). The rest: see IPileRole.cpp. */
+   slot 3 (0x41BF80, RemoveWhenEmpty), slot 14 (0x41C020, ReseatInCellList), slot 18 (0x419400) and slot 19 (0x419410,
+   the scalar deleting destructor). The rest: see IPileRole.cpp. */
 #ifndef S4R_IPILEROLE_HPP
 #define S4R_IPILEROLE_HPP
 
@@ -36,6 +37,8 @@ public:
     /* 0x4193F0 (thiscall, one argument; ret 4; virtual slot 10): a no-op. The name is a guess. */
     void NoOpSlot10(int32_t unused);
 
+    /* 0x4193A0 (thiscall, one argument; ret 4; virtual slot 7): a no-op. The name is a guess. */
+    void NoOpSlot7(int32_t unused);
     /* 0x41C000 (thiscall, one argument; ret 4; virtual slot 16): a no-op. The name is a guess. */
     void NoOpSlot16(int32_t unused);
     void NoOpSlot12(int32_t first, int32_t second);
@@ -56,6 +59,12 @@ public:
     /* 0x41BEF0 (thiscall, one stack argument: the pile; ret 4): virtual slot 5. When the pile is listed (field14 bit 0x40) and
        amountByte - byte46 is not positive, game::map::RemoveFromCellList(pile, 0, 0) runs. The name is a guess. */
     void UnlistWhenEmpty(game::simulation::CPile *pile);
+    /* 0x41BF80 (thiscall, two stack arguments: the pile, an ignored value; ret 8): virtual slot 3. The same test as slot 5
+       (listed, amountByte - byte46 not positive), then game::map::RemoveFromCellList(pile, ignored, 0). The name is a guess. */
+    void RemoveWhenEmpty(game::simulation::CPile *pile, uint32_t ignored);
+    /* 0x41C020 (thiscall, three stack arguments: the pile and two cells; ret 0xC): virtual slot 14. When the pile is listed
+       (field14 bit 0x40), RemoveFromCellList(pile, -1, cellA) runs, then AddToCellList(pile, -1, cellB). The name is a guess. */
+    void ReseatInCellList(game::simulation::CPile *pile, uint32_t cellA, uint32_t cellB);
 
     /* 0x419410 (thiscall, one argument: the flags byte; ret 4): virtual slot 19, the scalar deleting destructor. Stores
        the interface's vtable, then with bit 0 of the flags the block is freed through 0x5AFEF6 (the game's operator
@@ -85,6 +94,7 @@ uint8_t CC_THISCALL S4R_IPileRole_Slot18Query(game::roles::IPileRole *self, void
 game::roles::IPileRole *CC_THISCALL S4R_IPileRole_ScalarDeleting(game::roles::IPileRole *self, uint8_t flags);
 void CC_THISCALL S4R_IPileRole_SetVtableOnly(game::roles::IPileRole *self);
 
+void CC_THISCALL S4R_IPileRole_NoOpSlot7(game::roles::IPileRole *self, int32_t unused); /* 0x4193A0 */
 void CC_THISCALL S4R_IPileRole_NoOpSlot10(game::roles::IPileRole *self, int32_t unused); /* 0x4193F0 */
 void CC_THISCALL S4R_IPileRole_NoOpSlot16(game::roles::IPileRole *self, int32_t unused); /* 0x41C000 */
 void CC_THISCALL S4R_IPileRole_NoOpSlot12(game::roles::IPileRole *self, int32_t first, int32_t second); /* 0x41BFC0 */
@@ -93,6 +103,8 @@ void CC_THISCALL S4R_IPileRole_NoOpSlot11(game::roles::IPileRole *self, int32_t 
 void CC_THISCALL S4R_IPileRole_FamilyListStep(game::roles::IPileRole *self, game::simulation::CPile *pile, uint32_t ignored); /* 0x41BF50 */
 void CC_THISCALL S4R_IPileRole_ListWhenFlagged(game::roles::IPileRole *self, game::simulation::CPile *pile); /* 0x41BF20 */
 void CC_THISCALL S4R_IPileRole_UnlistWhenEmpty(game::roles::IPileRole *self, game::simulation::CPile *pile); /* 0x41BEF0 */
+void CC_THISCALL S4R_IPileRole_RemoveWhenEmpty(game::roles::IPileRole *self, game::simulation::CPile *pile, uint32_t ignored); /* 0x41BF80 */
+void CC_THISCALL S4R_IPileRole_ReseatInCellList(game::roles::IPileRole *self, game::simulation::CPile *pile, uint32_t cellA, uint32_t cellB); /* 0x41C020 */
 uint8_t CC_THISCALL S4R_IPileRole_Slot13Query(game::roles::IPileRole *self, void *a, void *b); /* 0x41BFD0 */
 
 #endif

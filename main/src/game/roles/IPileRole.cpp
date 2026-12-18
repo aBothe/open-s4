@@ -75,7 +75,33 @@ void IPileRole::UnlistWhenEmpty(game::simulation::CPile *pile)
     game::map::RemoveFromCellList(pile, 0, 0);
 }
 
+/* 0x41BF80 (virtual slot 3; thiscall, two stack arguments; ret 8): the same test as slot 5, then the remove with the ignored value and cell 0 */
+void IPileRole::RemoveWhenEmpty(game::simulation::CPile *pile, uint32_t ignored)
+{
+    if ((pile->field14 & PILE_FIELD14_LISTED) == 0)
+        return;
+    const int32_t left = static_cast<int32_t>(pile->amountByte) - static_cast<int32_t>(pile->byte46);
+    if (left > 0)
+        return;
+    game::map::RemoveFromCellList(pile, ignored, 0);
 }
+
+/* 0x41C020 (virtual slot 14; thiscall, three stack arguments; ret 0xC): a listed pile leaves cell cellA and enters cellB, both with -1 */
+void IPileRole::ReseatInCellList(game::simulation::CPile *pile, uint32_t cellA, uint32_t cellB)
+{
+    if ((pile->field14 & PILE_FIELD14_LISTED) == 0)
+        return;
+    game::map::RemoveFromCellList(pile, 0xFFFFFFFFu, cellA);
+    game::map::AddToCellList(pile, 0xFFFFFFFFu, cellB);
+}
+
+}
+}
+
+/* 0x4193A0 (virtual slot 7; thiscall, one argument; ret 4): a no-op; the argument is not read */
+void game::roles::IPileRole::NoOpSlot7(int32_t unused)
+{
+    (void)unused;
 }
 
 CC_THISCALL void S4R_IPileRole_FamilyListStep(game::roles::IPileRole *self, game::simulation::CPile *pile, uint32_t ignored)
@@ -93,6 +119,18 @@ CC_THISCALL void S4R_IPileRole_ListWhenFlagged(game::roles::IPileRole *self, gam
 CC_THISCALL void S4R_IPileRole_UnlistWhenEmpty(game::roles::IPileRole *self, game::simulation::CPile *pile)
 {
     self->UnlistWhenEmpty(pile);
+    S4R_NO_TAIL_JUMP();
+}
+
+CC_THISCALL void S4R_IPileRole_RemoveWhenEmpty(game::roles::IPileRole *self, game::simulation::CPile *pile, uint32_t ignored)
+{
+    self->RemoveWhenEmpty(pile, ignored);
+    S4R_NO_TAIL_JUMP();
+}
+
+CC_THISCALL void S4R_IPileRole_ReseatInCellList(game::roles::IPileRole *self, game::simulation::CPile *pile, uint32_t cellA, uint32_t cellB)
+{
+    self->ReseatInCellList(pile, cellA, cellB);
     S4R_NO_TAIL_JUMP();
 }
 
