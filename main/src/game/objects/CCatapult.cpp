@@ -2,9 +2,9 @@
  * @file CCatapult.cpp
  * @brief CCatapult (RTTI, primary vtable 0x5C9D58, derived from CVehicle)
  * @details
- *   Partial: virtual slots 31 (0x463DD0), 34 (0x463DE0) and 57 (0x463800). The mixin sub-object at +0xB0 is in
- *   CCatapultMixin.cpp. The rest of the class (the constructor 0x463700, slots 1 to 5, 27, 33, 35, 36, 47, 56 and the
- *   others) is not rebuilt yet.
+ *   Partial: virtual slots 2, 3, 5, 27, 31 (0x463DD0), 33, 34 (0x463DE0), 35, 36, 47, 56 and 57 (0x463800), and the
+ *   constructor 0x463700 (rebuilt, not hooked yet). The mixin sub-object at +0xB0 is in CCatapultMixin.cpp. Not
+ *   rebuilt: slot 1 (a debug print).
  */
 
 #include "msvc6.h"
@@ -50,6 +50,38 @@ CCatapult *CCatapult::DeletingDestructor(uint32_t flags)
     return this;
 }
 
+/* 0x463700 (thiscall, seven stack arguments; ret 0x1C; returns this): the constructor, see CCatapult.hpp. The original's SEH
+   frame is not reproduced (C++ EH is left out): its unwind action for an exception after the base constructor is the
+   CVehicle::DestroyBase path (0x5B3DC0 -> 0x45FA80 on this). */
+CCatapult *CCatapult::Construct(int32_t id, uint32_t arg2, uint32_t arg3, uint32_t arg4, uint32_t arg5, uint32_t arg6,
+                                uint32_t runSlot47Flag)
+{
+    /* base constructor 0x46DEA0 (thiscall, ret 0x1C): the same seven arguments in the same order */
+    ((void(CC_THISCALL *)(void *, int32_t, uint32_t, uint32_t, uint32_t, uint32_t, uint32_t, uint32_t))0x0046DEA0)(
+        this, id, arg2, arg3, arg4, arg5, arg6, runSlot47Flag);
+
+    uint8_t *self = reinterpret_cast<uint8_t *>(this);
+    uint8_t *mixin = self + 0xB0;   /* the CCatapultMixin sub-object (lea edi, [esi+0xB0]) */
+
+    /* mixin constructor 0x47B320 (CWarriorBehavior::Construct, hooked; thiscall, no arguments; ret 0) */
+    ((void *(CC_THISCALL *)(void *))0x0047B320)(mixin);
+
+    *(self + 0xC8) = 1;                                              /* the byte at +0xC8 (not named yet) */
+    *reinterpret_cast<uint32_t *>(self + 0xCC) = 0;                  /* the target index */
+    *reinterpret_cast<uint32_t *>(self + 0xD0) = 0;                  /* the counter Slot36 compares with the clock */
+    *reinterpret_cast<void **>(this) = reinterpret_cast<void *>(0x005C9D58);
+    *reinterpret_cast<void **>(mixin) = reinterpret_cast<void *>(0x005C9D40);
+
+    /* mixin init 0x47B350 (CWarriorBehavior::Init, hooked; thiscall, three arguments: the object, -1, 0; ret 0xC) */
+    ((void(CC_THISCALL *)(void *, void *, int32_t, uint32_t))0x0047B350)(mixin, this, -1, 0u);
+
+    /* the low byte of the seventh argument (test bl, bl in the original) */
+    if ((runSlot47Flag & 0xFFu) == 0) {
+        Slot47();
+    }
+    return this;
+}
+
 }
 
 CC_THISCALL void S4R_CCatapult_ClearIndex(game::simulation::CCatapult *self, uint32_t unusedA)
@@ -67,6 +99,14 @@ CC_THISCALL void S4R_CCatapult_ClearIndexWithArgs(game::simulation::CCatapult *s
 CC_THISCALL int S4R_CCatapult_ConstantFour(game::simulation::CCatapult *self)
 {
     return self->ConstantFour();
+}
+
+game::simulation::CCatapult *CC_THISCALL S4R_CCatapult_Construct(game::simulation::CCatapult *self, int32_t id, uint32_t arg2, uint32_t arg3,
+                                                                 uint32_t arg4, uint32_t arg5, uint32_t arg6, uint32_t runSlot47Flag)
+{
+    self->Construct(id, arg2, arg3, arg4, arg5, arg6, runSlot47Flag);
+    S4R_NO_TAIL_JUMP();   /* keeps the ret 0x1C of this function */
+    return self;
 }
 
 /* 0x463B30 (thiscall, no arguments; ret 0): see CCatapult.hpp. */

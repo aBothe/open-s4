@@ -2,8 +2,8 @@
    vtable 0x5CB238; the primary vtable 0x5CB250 belongs to CWarShip itself, and the other warship kinds share these slots).
    The class name is a guess from the RTTI record, the same as CCatapultMixin: every slot forwards to the owning vehicle, which
    sits at this-0xA8 (the constructor stores the mixin vtable at owner+0xA8 and calls the base init 0x47B350 on it).
-   Slot 0 is the shared stub 0x47B350, so only slots 1 to 3 are rebuilt here. Slot 4 (0x46D560) is not rebuilt yet: it calls
-   0x46A420 on the sub-object at owner+0x50, which is not the owner itself. */
+   Slot 0 is the shared stub 0x47B350, so only slots 1 to 3 are rebuilt here. Slot 4 (0x46D560) calls
+   0x46A420 on the owner (this-0xA8). */
 #ifndef S4R_CWARSHIPMIXIN_HPP
 #define S4R_CWARSHIPMIXIN_HPP
 
@@ -31,9 +31,9 @@ public:
        after the two calls above. The name is a guess. */
     void Slot3(uint32_t unusedA, uint32_t id, uint32_t unusedC);
 
-    /* 0x46D560 (thiscall, one stack argument, not read; ret 4): virtual slot 4 of the mixin. The original is a thunk: it moves
-       this back by 0x58 (to owner+0x50, not to the owner at this-0xA8) and runs the record ring step CVehicle::StepRecordRing
-       (0x46A420) there. So the object it steps is the sub-object at owner+0x50; that object's class is not known. */
+    /* 0x46D560 (thiscall, one stack argument, not read; ret 4): virtual slot 4 of the mixin. The original is
+       `add ecx, 0xFFFFFF58` (-0xA8, the owner offset) and then calls CVehicle::StepRecordRing (0x46A420), so the object it
+       steps is the owner. */
     void Slot4(uint32_t unusedA);
 };
 

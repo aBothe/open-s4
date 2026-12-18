@@ -2,7 +2,7 @@
  * @file CWarShip.cpp
  * @brief CWarShip (RTTI, primary vtable 0x5CB250, derived from CVehicle)
  * @details
- *   Partial: virtual slot 55 (0x46CF30). The rest of the class is not rebuilt yet.
+ *   Partial: the members of CWarShip.hpp (slots 0, 2, 5, 27, 36, 47, 55, 63 and the dtor body). The constructor is not rebuilt yet.
  */
 
 #include "msvc6.h"
@@ -112,6 +112,71 @@ void CC_THISCALL S4R_CWarShip_Slot36(game::simulation::CWarShip *self)
 {
     self->Slot36();
     S4R_NO_TAIL_JUMP();
+}
+
+/* 0x46D340 (thiscall, no arguments; ret 0): see CWarShip.hpp. */
+void game::simulation::CWarShip::Slot47()
+{
+    uint8_t *self = reinterpret_cast<uint8_t *>(this);
+    ApplyRecord(nullptr);
+    void *mixin = self + 0xA8;
+    const uint8_t count = self[0x6C];
+    uint8_t *entry = nullptr;
+    if (count != 0) {
+        entry = *reinterpret_cast<uint8_t **>(self + 0x8C) + 24 * count - 24;
+    }
+    if (entry == nullptr) {
+        ((void(CC_THISCALL *)(void *, void *, uint32_t, uint32_t))VFUNC(mixin, 0))(mixin, this, 0xFFFFFFFFu, 0u);
+    } else {
+        const uint8_t kind = entry[4];
+        switch (kind) {
+        case 6: {
+            /* 0x46D3B8: the position of the words +0xA and +0xC, flag 0x200000 */
+            const int16_t wa = *reinterpret_cast<const int16_t *>(entry + 0xA);
+            const int16_t wc = *reinterpret_cast<const int16_t *>(entry + 0xC);
+            const uint32_t pos = static_cast<uint32_t>((static_cast<int32_t>(wc) << 16) + static_cast<int32_t>(wa));
+            ((void(CC_THISCALL *)(void *, void *, uint32_t, uint32_t))VFUNC(mixin, 0))(mixin, this, pos, 0x200000u);
+            break;
+        }
+        case 7:
+        case 8: {
+            /* 0x46D40F (7) and 0x46D3E7 (8, the words are first taken from the dword +0x18 of this when one is negative) */
+            int16_t *wa = reinterpret_cast<int16_t *>(entry + 0xA);
+            int16_t *wc = reinterpret_cast<int16_t *>(entry + 0xC);
+            if (kind == 8 && (*wc < 0 || *wa < 0)) {
+                const uint32_t packed = *reinterpret_cast<uint32_t *>(self + 0x18);
+                *wa = static_cast<int16_t>(packed & 0xFFFFu);
+                *wc = static_cast<int16_t>(static_cast<int32_t>(packed) >> 16);
+            }
+            const uint32_t pos = static_cast<uint32_t>((static_cast<int32_t>(*wc) << 16) + static_cast<int32_t>(*wa));
+            ((void(CC_THISCALL *)(void *, void *, uint32_t, uint32_t))VFUNC(mixin, 0))(mixin, this, pos, 0x100000u);
+            break;
+        }
+        case 10: {
+            /* 0x46D390: the zero-extended word +0x10, flag 0x600000 */
+            const uint32_t pos = *reinterpret_cast<const uint16_t *>(entry + 0x10);
+            ((void(CC_THISCALL *)(void *, void *, uint32_t, uint32_t))VFUNC(mixin, 0))(mixin, this, pos, 0x600000u);
+            break;
+        }
+        case 36: {
+            /* 0x46D43E: clears the flag 0x100 of +0x14, then 0x46C350 on the table at 0x731EF8 with the word +8; no slot 36 */
+            *reinterpret_cast<uint32_t *>(self + 0x14) &= ~0x100u;
+            const uint32_t id = *reinterpret_cast<const uint16_t *>(self + 8);
+            ((void(CC_THISCALL *)(void *, uint32_t))0x0046C350u)(reinterpret_cast<void *>(0x00731EF8u), id);
+            return;
+        }
+        default:
+            ((void(CC_THISCALL *)(void *, void *, uint32_t, uint32_t))VFUNC(mixin, 0))(mixin, this, 0xFFFFFFFFu, 0u);
+            break;
+        }
+    }
+    ((void(CC_THISCALL *)(void *))VFUNC(this, 36))(this);
+}
+
+void CC_THISCALL S4R_CWarShip_Slot47(game::simulation::CWarShip *self)
+{
+    self->Slot47();
+    S4R_NO_TAIL_JUMP();   /* keeps the ret 0 of this function */
 }
 
 /* 0x46CF60 (thiscall, no arguments; ret 0): see CWarShip.hpp. */

@@ -93,12 +93,13 @@ void CC_THISCALL S4R_CWarShipMixin_Slot3(game::simulation::CWarShipMixin *self, 
     S4R_NO_TAIL_JUMP();   /* keeps the ret 0xC of this function */
 }
 
-/* 0x46D560 (thiscall, one stack argument, not read; ret 4): virtual slot 4, see CWarShipMixin.hpp. The original adds -0x58 to
-   the mixin pointer and tail-calls CVehicle::StepRecordRing (0x46A420) on that address, so the step runs on owner+0x50. */
+/* 0x46D560 (thiscall, one stack argument, not read; ret 4): virtual slot 4, see CWarShipMixin.hpp. The original is
+   `add ecx, 0xFFFFFF58` (that is -0xA8, the owner offset) and then calls CVehicle::StepRecordRing (0x46A420), so the step
+   runs on the owner (this-0xA8), as in Slots 1 to 3. (The first rebuild used -0x58: a misread of the immediate.) */
 void game::simulation::CWarShipMixin::Slot4(uint32_t unusedA)
 {
     (void)unusedA;
-    reinterpret_cast<CVehicle *>(reinterpret_cast<uint8_t *>(this) - 0x58)->StepRecordRing();
+    OwnerOf(this)->StepRecordRing();
 }
 
 void CC_THISCALL S4R_CWarShipMixin_Slot4(game::simulation::CWarShipMixin *self, uint32_t unusedA)

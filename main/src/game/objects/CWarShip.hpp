@@ -1,6 +1,6 @@
 /* game/objects/CWarShip.hpp - the warship (RTTI CWarShip, primary vtable 0x5CB250, derived from CVehicle; the mixin sub-object
    at +0xA8 is CWarShipMixin, see CWarShipMixin.hpp). PARTIAL: only the virtual slot 55 is rebuilt here; the rest of the class,
-   including the constructor and the slot 47 routine, is not. */
+   including the constructor, is not. */
 #ifndef S4R_CWARSHIP_HPP
 #define S4R_CWARSHIP_HPP
 
@@ -42,6 +42,22 @@ public:
        The flags are (slot 51 returned zero ? 2 : 0) | (clock below +0x70 ? 1 : 0). The name is a guess. */
     void Slot36();
 
+    /* 0x46D340 (thiscall, no arguments; ret 0; virtual slot 47 of CWarShip 0x5CB250): the record step of the warship, the same
+       shape as CCatapult::Slot47 (0x463FE0). It calls ApplyRecord(null) (0x46A3B0). When the byte +0x6C (n) is not zero and the
+       24-byte entry n-1 of the table at +0x8C is not null, the entry's kind byte (+4) picks a case (jump table at 0x46D47C, byte
+       map at 0x46D494; the words are signed unless said otherwise):
+       - 6 (0x46D3B8): the mixin's slot 0 (0x47B350) with (this, position, 0x200000), position = (word +0xC << 16) + word +0xA.
+       - 7 (0x46D40F): the same with flag 0x100000 and the words as they are.
+       - 8 (0x46D3E7): when the word +0xC or +0xA is negative, first +0xA takes the low word and +0xC the signed high word of the
+         dword +0x18 of this; then the same call as 7.
+       - 10 (0x46D390): the mixin's slot 0 with (this, the zero-extended word +0x10, 0x600000).
+       - 36 (0x46D43E): clears the flag 0x100 of the flags at +0x14, then calls 0x46C350 (thiscall on the table at 0x731EF8, one
+         argument: the zero-extended word +8, ret 4, not rebuilt). It returns there: slot 36 does not run.
+       - any other kind, or an empty table: the mixin's slot 0 with (this, -1, 0) (0x46D45B).
+       Every case except 36 ends with the virtual slot 36 (0x46D2C0) on this. The mixin's slot 0 is the stub 0x47B350 (ret 0xC,
+       the object, the position, the flags). The name is a guess. */
+    void Slot47();
+
     /* 0x46CF60 (thiscall, no arguments; ret 0): the warship base body. It stores the vtable 0x5CB250 at +0 and the mixin vtable
        0x5CB238 at +0xA8, then tail-jumps to the ship base destructor 0x467500 (CShip dtor, hooked), which stores its own vtable. */
     void DtorBody();
@@ -60,6 +76,7 @@ uint32_t CC_THISCALL S4R_CWarShip_GlobalWord62C510(game::simulation::CWarShip *s
 uint32_t CC_THISCALL S4R_CWarShip_Slot5(game::simulation::CWarShip *self);
 void CC_THISCALL S4R_CWarShip_Slot27(game::simulation::CWarShip *self, const uint8_t *object);
 void CC_THISCALL S4R_CWarShip_Slot36(game::simulation::CWarShip *self);
+void CC_THISCALL S4R_CWarShip_Slot47(game::simulation::CWarShip *self);
 void CC_THISCALL S4R_CWarShip_DtorBody(game::simulation::CWarShip *self);
 game::simulation::CWarShip *CC_THISCALL S4R_CWarShip_DeletingDestructor(game::simulation::CWarShip *self, uint32_t flags);
 

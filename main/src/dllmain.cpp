@@ -1582,6 +1582,7 @@ static const hooks::Hook kHooks[] = {
     {0x00446730, {0x33, 0xC0, 0x66, 0x8B, 0x41}, (void *)S4R_CCarrierRole_SetSettlerTarget, "CCarrierRole::SetSettlerTarget (0x446730; thiscall; ret 4; called by catapult mixin slot 4)"},
     {0x00464250, {0x56, 0x57, 0x8B, 0xF9, 0x8B}, (void *)S4R_CCatapultMixin_Slot4, "game::simulation::CCatapultMixin::Slot4 (0x464250; mixin slot 4; thiscall; ret 4)"},
     {0x004640D0, {0x8A, 0x41, 0x20, 0x83, 0xEC}, (void *)S4R_CVehicle_FindOwnedNeighbour, "game::simulation::CVehicle::FindOwnedNeighbour (0x4640D0; thiscall; ret 0; neighbour search by owner reference)"},
+    {0x0046D560, {0x81, 0xC1, 0x58, 0xFF, 0xFF}, (void *)S4R_CWarShipMixin_Slot4, "game::simulation::CWarShipMixin::Slot4 (0x46D560; mixin slot 4; thiscall; ret 4; steps the owner, this-0xA8)"},
     {0x00463DD0, {0xC7, 0x81, 0xCC, 0x00, 0x00}, (void *)S4R_CCatapult_ClearIndex, "game::simulation::CCatapult::ClearIndex (slot 31; 0x463DD0; thiscall; ret 4; clears +0xCC)"},
     {0x00463DE0, {0xC7, 0x81, 0xCC, 0x00, 0x00}, (void *)S4R_CCatapult_ClearIndexWithArgs, "game::simulation::CCatapult::ClearIndexWithArgs (slot 34; 0x463DE0; thiscall; ret 8; clears +0xCC)"},
     {0x00463800, {0xB8, 0x04, 0x00, 0x00, 0x00}, (void *)S4R_CCatapult_ConstantFour, "game::simulation::CCatapult::ConstantFour (slot 57; 0x463800; thiscall; ret 0; returns 4)"},

@@ -1,6 +1,7 @@
 /* game/objects/CCatapult.hpp - the catapult base (RTTI CCatapult, primary vtable 0x5C9D58, derived from CVehicle; the mixin
    sub-object at +0xB0 is CCatapultMixin, vtable 0x5C9D40). The target index is the dword at +0xCC (the mixin reads it as
-   mixin+0x1C). PARTIAL: only the virtual slots 31, 34 and 57 are rebuilt here; the rest of the class is not. */
+   mixin+0x1C). PARTIAL: the virtual slots 2, 3, 5, 27, 31, 33, 34, 35, 36, 47, 56 and 57 are rebuilt here; slot 1 (a debug print) and the
+   rest of the class are not. */
 #ifndef S4R_CCATAPULT_HPP
 #define S4R_CCATAPULT_HPP
 
@@ -12,6 +13,18 @@ namespace game::simulation {
 
 class CCatapult : public CVehicle {
 public:
+    /* 0x463700 (thiscall, seven stack arguments; ret 0x1C; returns this): the constructor of the catapult. Calls the base
+       constructor 0x46DEA0 (thiscall, seven arguments, ret 0x1C; it stores the CWheeler vtable 0x5CB800 at +0 and calls
+       0x468F60, another seven-argument ret 0x1C function, not identified) with the same seven arguments. Then:
+       the mixin at +0xB0 is built by its constructor 0x47B320 (CWarriorBehavior::Construct, hooked, called by address);
+       the bytes +0xC8 = 1, the dwords +0xCC = 0 and +0xD0 = 0; the vtable 0x5C9D58 at +0 and the mixin vtable 0x5C9D40 at
+       +0xB0; the mixin's init 0x47B350 (CWarriorBehavior::Init, hooked; thiscall, three arguments: the object, -1, 0;
+       ret 0xC); and when the low byte of the seventh argument is zero, Slot47 (0x463FE0). Argument names are guesses: the
+       first is an id (-1 takes the base's other path, see 0x46DEA0), the others are only forwarded. The base's own
+       exception cleanup (the unwind action 0x5B3DC0 = 0x45FA80, i.e. CVehicle::DestroyBase on this) is not reproduced,
+       like the other constructors (C++ EH is left out). */
+    CCatapult *Construct(int32_t id, uint32_t arg2, uint32_t arg3, uint32_t arg4, uint32_t arg5, uint32_t arg6, uint32_t runSlot47Flag);
+
     /* 0x463DD0 (thiscall, one argument, not read; ret 4). Virtual slot 31 of CCatapult 0x5C9D58: clears the target index at +0xCC. */
     void ClearIndex(uint32_t unusedA);
 
@@ -111,6 +124,8 @@ public:
 
 }
 
+game::simulation::CCatapult *CC_THISCALL S4R_CCatapult_Construct(game::simulation::CCatapult *self, int32_t id, uint32_t arg2, uint32_t arg3,
+                                                                 uint32_t arg4, uint32_t arg5, uint32_t arg6, uint32_t runSlot47Flag);
 void CC_THISCALL S4R_CCatapult_ClearIndex(game::simulation::CCatapult *self, uint32_t unusedA);
 void CC_THISCALL S4R_CCatapult_ClearIndexWithArgs(game::simulation::CCatapult *self, uint32_t unusedA, uint32_t unusedB);
 int CC_THISCALL S4R_CCatapult_ConstantFour(game::simulation::CCatapult *self);
