@@ -205,6 +205,38 @@ void AddKindTasks(CAnimal *animal, int kind)
     }
 }
 
+/* 0x413410 (thiscall, no arguments; ret 0): the destructor body. The vtable of CAnimal (0x5C2F90) is stored; every node
+   of the ring list is unlinked and freed (ringCount drops per node), the sentinel is freed, the ring is cleared, then the
+   base destructor (MovingEntity::Destruct, 0x479CD0) runs last. Same shape as CLandAnimal::Destruct. */
+void CAnimal::DtorBody()
+{
+    vtbl = ANIMAL_VTBL;
+    RingNode *sentinel = ring;
+    RingNode *node = sentinel->next;
+    while (node != sentinel) {
+        RingNode *following = node->next;
+        node->prev->next = node->next;
+        node->next->prev = node->prev;
+        game_delete(node);
+        ringCount--;
+        node = following;
+    }
+    game_delete(sentinel);
+    ring = nullptr;
+    ringCount = 0;
+    game::simulation::MovingEntity::Destruct();
+}
+
+/* 0x4133F0 (thiscall, one argument: the flags; ret 4; returns this): the scalar deleting destructor. DtorBody; with bit 0
+   of the flags the object is freed with operator delete (game_delete, 0x5AFEF6). */
+CAnimal *CAnimal::ScalarDeleting(unsigned flags)
+{
+    DtorBody();
+    if ((flags & 1) != 0)
+        game_delete(this);
+    return this;
+}
+
 }
 }
 
@@ -212,6 +244,21 @@ void AddKindTasks(CAnimal *animal, int kind)
 game::animals::CAnimal *CC_THISCALL S4R_CAnimal_Construct(game::animals::CAnimal *self, int x, int y, int kind, int id)
 {
     return self->Construct(x, y, kind, id);
+}
+
+/* 0x413410 */
+void CC_THISCALL S4R_CAnimal_DtorBody(game::animals::CAnimal *self)
+{
+    self->DtorBody();
+    S4R_NO_TAIL_JUMP();
+}
+
+/* 0x4133F0 */
+game::animals::CAnimal *CC_THISCALL S4R_CAnimal_ScalarDeleting(game::animals::CAnimal *self, unsigned flags)
+{
+    game::animals::CAnimal *result = self->ScalarDeleting(flags);
+    S4R_NO_TAIL_JUMP();
+    return result;
 }
 
 uint32_t CC_THISCALL S4R_KindTableCount(void *obj, int index)

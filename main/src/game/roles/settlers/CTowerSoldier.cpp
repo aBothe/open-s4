@@ -1,4 +1,4 @@
-/* game/roles/settlers/CTowerSoldier.cpp - CTowerSoldier (CTowerSoldier.hpp): 0x45E8B0 (the stream constructor, Load) and
+/* game/roles/settlers/CTowerSoldier.cpp - CTowerSoldier (CTowerSoldier.hpp): 0x45E820 (the default constructor, Construct), 0x45E8B0 (the stream constructor, Load) and
    0x45E880 (the scalar deleting destructor, ScalarDelete). Rebuilt here; the other functions of the class are not.
 
    The stream constructor's exception frame (handler 0x5B3C28) only restores the exception chain; the rebuilt code
@@ -64,6 +64,20 @@ CTowerSoldier *CTowerSoldier::ScalarDelete(unsigned flags)
     *reinterpret_cast<uintptr_t *>(this) = ISETTLER_BASE_VTABLE;
     if (flags & 1)
         game_delete(this);
+    return this;
+}
+
+/* 0x45E820 (thiscall, no arguments; ret 0; returns this): the default constructor. The base constructor runs first, then
+   the vtable of the class; the bytes +0x2C to +0x2F and the dword +0x30 become 0. */
+CTowerSoldier *CTowerSoldier::Construct()
+{
+    ISettlerRole::Construct();
+    *reinterpret_cast<uintptr_t *>(this) = TOWER_SOLDIER_VTABLE;
+    byte2C = 0;
+    RawByte(0x2D) = 0;
+    RawByte(0x2E) = 0;
+    RawByte(0x2F) = 0;
+    field30 = 0;
     return this;
 }
 
@@ -604,6 +618,14 @@ void CTowerSoldier::Slot6(game::simulation::ObjectBase *settler)
 } /* namespace settlers */
 } /* namespace roles */
 } /* namespace game */
+
+/* hook entry: 0x45E820 (see Construct) */
+game::roles::settlers::CTowerSoldier *CC_THISCALL S4R_CTowerSoldier_Construct(game::roles::settlers::CTowerSoldier *self)
+{
+    game::roles::settlers::CTowerSoldier *result = self->Construct();
+    S4R_NO_TAIL_JUMP();
+    return result;
+}
 
 /* hook entry: 0x45E870 (see TypeId) */
 CC_THISCALL int S4R_CTowerSoldier_TypeId(game::roles::settlers::CTowerSoldier *self)

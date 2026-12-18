@@ -68,6 +68,13 @@ public:
     void PlaySoundAtPosition(int sound);
     /* 0x4133C0 (thiscall, no arguments; ret 0): virtual slot 29. Always false */
     bool ReturnFalse();
+    /* 0x413410 (thiscall, no arguments; ret 0): the destructor body. The vtable of CAnimal (0x5C2F90) is stored, every node
+       of the ring list is unlinked and freed (ringCount drops per node), the sentinel is freed, then MovingEntity::Destruct
+       (0x479CD0) runs. See CAnimal.cpp. */
+    void DtorBody();
+    /* 0x4133F0 (thiscall, one argument: the flags; ret 4; returns this; virtual slot 2): the scalar deleting destructor.
+       DtorBody; with bit 0 of the flags the object is freed with operator delete (0x5AFEF6). See CAnimal.cpp. */
+    CAnimal *ScalarDeleting(unsigned flags);
     /* 0x4133D0 (thiscall, one argument, unused; ret 4): virtual slot 8. Does nothing. The name is a guess from the slot. */
     void NoOpSlot8(int unused);
     /* 0x4133E0 (thiscall, one argument, unused; ret 4): virtual slot 9. Does nothing. The name is a guess from the slot. */
@@ -75,7 +82,7 @@ public:
 
     int       field60;    /* +0x60: 0 */
     uint8_t   pad64[4];
-    RingNode *ring;       /* +0x68: the sentinel of the ring list (the nodes are freed by the land animal) */
+    RingNode *ring;       /* +0x68: the sentinel of the ring list (freed by DtorBody) */
     int       ringCount;  /* +0x6C */
     void     *kindEntry;  /* +0x70: the AnimalKind of the animal (set by SetKind) */
     uint8_t   byte74;     /* +0x74: 0x48 (set by SetRecord) */
@@ -144,6 +151,8 @@ void CC_THISCALL S4R_CAnimal_NoOpSlot9(game::animals::CAnimal *self, int unused)
 uint32_t CC_THISCALL S4R_CAnimal_FillRecord(game::animals::CAnimal *self);
 void CC_THISCALL S4R_CAnimal_LogicUpdate(game::animals::CAnimal *self);
 void CC_THISCALL S4R_CAnimal_UpdateByState(game::animals::CAnimal *self);
+void CC_THISCALL S4R_CAnimal_DtorBody(game::animals::CAnimal *self);
+game::animals::CAnimal *CC_THISCALL S4R_CAnimal_ScalarDeleting(game::animals::CAnimal *self, unsigned flags);
 
 namespace game {
 namespace animals {

@@ -1,5 +1,5 @@
 /* game/roles/settlers/CTowerSoldier.hpp - the tower soldier's settler role (RTTI CTowerSoldier, vtable 0x5C9A1C).
-   Derives from ISettlerRole (0x30 bytes). The stream constructor reads four bytes (+0x2C to +0x2F) and a dword (+0x30). Rebuilt: the stream constructor 0x45E8B0 (Load) and the scalar deleting destructor 0x45E880.
+   Derives from ISettlerRole (0x30 bytes). The stream constructor reads four bytes (+0x2C to +0x2F) and a dword (+0x30). Rebuilt: the default constructor 0x45E820 (Construct), the stream constructor 0x45E8B0 (Load) and the scalar deleting destructor 0x45E880.
    The other CTowerSoldier functions (0x45E850 to 0x45F580) are not rebuilt yet. */
 #ifndef S4R_CTOWERSOLDIER_HPP
 #define S4R_CTOWERSOLDIER_HPP
@@ -29,6 +29,10 @@ public:
        destructor 0x45E8A0 stores the ISettlerRole vtable (0x5C67A8) at +0x00; with bit 0 of the flags the object is
        freed with game_delete. */
     CTowerSoldier *ScalarDelete(unsigned flags);
+
+    /* 0x45E820 (thiscall, no arguments; ret 0; returns this): the default constructor. ISettlerRole::Construct (0x4586C0)
+       first, then the vtable 0x5C9A1C at +0x00; the bytes +0x2C to +0x2F and the dword +0x30 become 0. */
+    CTowerSoldier *Construct();
 
     /* the byte at +0x2C is ISettlerRole::byte2C; +0x2D to +0x2F lie in the base's walkStepX storage and are used as raw bytes */
     uint8_t &RawByte(unsigned offset) { return reinterpret_cast<uint8_t *>(this)[offset]; }
@@ -149,5 +153,6 @@ game::movement::CWalking *CC_THISCALL S4R_CTowerSoldier_CreateWalk(game::roles::
 void CC_THISCALL S4R_CTowerSoldier_Slot6(game::roles::settlers::CTowerSoldier *self, game::simulation::ObjectBase *settler);
 void CC_THISCALL S4R_CTowerSoldier_NotifyTargetRole(game::roles::settlers::CTowerSoldier *self, game::simulation::ObjectBase *settler);
 void CC_THISCALL S4R_CTowerSoldier_WalkOrNotify(game::roles::settlers::CTowerSoldier *self, game::simulation::ObjectBase *settler);
+game::roles::settlers::CTowerSoldier *CC_THISCALL S4R_CTowerSoldier_Construct(game::roles::settlers::CTowerSoldier *self);
 
 #endif /* S4R_CTOWERSOLDIER_HPP */
