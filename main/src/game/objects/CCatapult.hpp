@@ -14,7 +14,8 @@ namespace game::simulation {
 class CCatapult : public CVehicle {
 public:
     /* 0x463700 (thiscall, seven stack arguments; ret 0x1C; returns this): the constructor of the catapult. Calls the base
-       constructor 0x46DEA0 (thiscall, seven arguments, ret 0x1C; it stores the CWheeler vtable 0x5CB800 at +0 and calls
+       constructor 0x46DEA0 (thiscall, seven arguments, ret 0x1C; this is the CWheeler constructor, which stores the CWheeler vtable 0x5CB800 at +0; so the binary
+       treats a catapult as a CWheeler. CWheeler adds no fields to CVehicle, so the layout is the same; the C++ base is still CVehicle. It calls
        0x468F60, another seven-argument ret 0x1C function, not identified) with the same seven arguments. Then:
        the mixin at +0xB0 is built by its constructor 0x47B320 (CWarriorBehavior::Construct, hooked, called by address);
        the bytes +0xC8 = 1, the dwords +0xCC = 0 and +0xD0 = 0; the vtable 0x5C9D58 at +0 and the mixin vtable 0x5C9D40 at

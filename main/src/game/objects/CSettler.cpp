@@ -369,3 +369,21 @@ int32_t CC_THISCALL S4R_CSettler_ReturnGlobal62A044(game::simulation::CSettler *
     S4R_NO_TAIL_JUMP();
     return result;
 }
+
+/* the health cap table (0x72E14A): 4 bytes per entry, read by HealthCap and CreateAndPlace */
+#define CSETTLER_HEALTH_CAP_TABLE  0x0072E14Au
+
+/* 0x454810 (thiscall, no arguments; ret 0; virtual slot 11): the health cap of the settler's type (see CSettler.hpp) */
+uint8_t game::simulation::CSettler::HealthCap()
+{
+    const unsigned nibble = byte20 & 0x0Fu;
+    const unsigned entry = 11u * word0C + 770u * nibble;
+    return *reinterpret_cast<const uint8_t *>(CSETTLER_HEALTH_CAP_TABLE + entry * 4u);
+}
+
+int32_t CC_THISCALL S4R_CSettler_HealthCap(game::simulation::CSettler *self)
+{
+    const int32_t result = self->HealthCap();
+    S4R_NO_TAIL_JUMP();
+    return result;
+}

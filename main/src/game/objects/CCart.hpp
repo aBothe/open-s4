@@ -152,6 +152,10 @@ public:
     /* 0x45FBD0 (thiscall, two stack arguments, neither read; ret 8; CCart vtable slot 35). Returns the packed position of the first
        free cell in the ring around the cart's cell (see CCart.cpp), or 0. The name is a guess. */
     uint32_t SearchFreeCell(uint32_t, uint32_t);
+    /* 0x45FC90 (thiscall, two stack arguments, neither read; ret 8; CCart vtable slot 57). The ring search of SearchFreeCell
+       (0x45FBD0) without its gate on the bit 0x2000000 of field14, and with the offsets at index 2 * ((q + 3) % 6) + 0x11 of the table
+       at 0x66E6EC (SearchFreeCell reads index + 8). Returns the packed position of the first free cell, or 0. The name is a guess. */
+    uint32_t SearchFreeCellSecondRing(uint32_t, uint32_t);
     /* 0x46E400 (thiscall, one argument: the flags; ret 4; CCart vtable slot 54). Moves the cart by the direction given by the low nibble
        of the flags (see CCart.cpp) and updates the flags byte at +0x64. The name is a guess. */
     void ApplyDirection(uint32_t flags);

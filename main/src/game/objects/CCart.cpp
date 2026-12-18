@@ -499,6 +499,37 @@ uint32_t CCart::SearchFreeCell(uint32_t, uint32_t)
     return 0;
 }
 
+/* 0x45FC90 (thiscall, two stack arguments, neither read; ret 8; CCart vtable slot 57). See CCart.hpp: the ring search of
+   SearchFreeCell without the flag gate, with the offset index 2 * ((q + 3) % 6) + 0x11. The name is a guess. */
+uint32_t CCart::SearchFreeCellSecondRing(uint32_t, uint32_t)
+{
+    const uint8_t *const base = reinterpret_cast<const uint8_t *>(this);
+    const int32_t start = static_cast<int8_t>(base[0x44]);
+    const int32_t limit = start + 6;
+    const uint32_t pos = *reinterpret_cast<const uint32_t *>(base + 0x18);
+    const int32_t x0 = static_cast<int32_t>(pos & 0xFFFFu);
+    const int32_t y0 = static_cast<int32_t>(pos) >> 16;
+    const int32_t width = *reinterpret_cast<const int32_t *>(0x006829A8);
+    int32_t k = start;
+    for (;;) {
+        const int32_t q = k % 6;
+        const int32_t idx = 2 * ((q + 3) % 6) + 0x11;
+        const int32_t dx = static_cast<int8_t>(*reinterpret_cast<const uint8_t *>(0x0066E6ECu + 4u * static_cast<uint32_t>(idx)));
+        const int32_t dy = static_cast<int8_t>(*reinterpret_cast<const uint8_t *>(0x0066E6EDu + 4u * static_cast<uint32_t>(idx)));
+        const int32_t x = x0 + dx;
+        const int32_t y = y0 + dy;
+        const uint32_t id = CELL_OBJECT_WORDS[width * y + x];
+        if (id == 0u || reinterpret_cast<const uint8_t *>(OBJECT_TABLE[id])[0xA] != 0) {
+            return (static_cast<uint32_t>(y) << 16) + static_cast<uint32_t>(x);
+        }
+        k = q + 1;
+        if (k >= limit) {
+            break;
+        }
+    }
+    return 0;
+}
+
 /* 0x46E100 (thiscall, one argument: the object id; ret 4; CCart vtable slot 56). When the object of the id has kind 2 or 4, its
    vtable slot 0x8C (the kind byte of this, the id of this) gives a packed position, stored at +0xA4 (zero ends the call). The cell
    of that position must pass the object at +0x54 (slots 0x14 and 0x18 with the cell index). Then 0x46A520 (x, y, 0) gives a flag that

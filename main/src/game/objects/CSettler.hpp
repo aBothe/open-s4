@@ -46,6 +46,11 @@ public:
     /* 0x453440 (thiscall, no arguments; ret 0; virtual slot 0): returns the global at 0x62A044 (not named yet) */
     int32_t ReturnGlobal62A044();
 
+    /* 0x454810 (thiscall, no arguments; ret 0; virtual slot 11): the health cap of the settler's type. The byte of the
+       table at 0x72E14A (4 bytes per entry) at index 11 * word0C + 770 * (the low nibble of byte20), the same table that
+       CreateAndPlace reads. The name is a guess. */
+    uint8_t HealthCap();
+
     void LogicUpdate();
 
     /* 0x454790 (thiscall, one argument: the amount of the hit; ret 4): virtual slot 8, the settler's damage. The role's
@@ -86,6 +91,7 @@ game::simulation::CSettler *CC_THISCALL S4R_CSettler_CreateAndPlace(game::simula
 void CC_CDECL S4R_CSettler_FreeBlock(void *block);
 void CC_THISCALL S4R_CSettler_LogicUpdate(game::simulation::CSettler *self);
 int32_t CC_THISCALL S4R_CSettler_ReturnGlobal62A044(game::simulation::CSettler *self);
+int32_t CC_THISCALL S4R_CSettler_HealthCap(game::simulation::CSettler *self);
 void CC_THISCALL S4R_CSettler_TakeDamage(game::simulation::CSettler *self, int amount);
 void CC_THISCALL S4R_CSettler_AssignFleeRole(game::simulation::CSettler *self, unsigned ownsArg, game::roles::ISettlerRole *roleArg);
 void *CC_CDECL S4R_CSettler_AllocBlock(int size);
