@@ -433,6 +433,7 @@
 #include "game/roles/CHJBRole.hpp"
 #include "util/Adler32.hpp"
 #include "game/CPlayerGameData.hpp"
+#include "game/CPlayerManager.hpp"
 #include "game/CStatisticArchive.hpp"
 #include "util/CBBObject.hpp"
 #include "util/DwordVector.hpp"
@@ -2462,6 +2463,7 @@ static const hooks::Hook kHooks[] = {
     /* CPlayerInfo (game/info/CPlayerInfo.cpp): Load and Save (slots 0 and 1) */
     {0x004F1160, {0x56, 0x8B, 0x74, 0x24, 0x0C}, (void *)S4R_CPlayerInfo_Load, "CPlayerInfo::Load (slot 0)"},
     {0x004F1190, {0x56, 0x8B, 0x74, 0x24, 0x0C}, (void *)S4R_CPlayerInfo_Save, "CPlayerInfo::Save (slot 1)"},
+    {0x004F10A0, {0x53, 0x56, 0x57, 0x33, 0xDB}, (void *)S4R_CPlayerInfo_Reset, "CPlayerInfo::Reset"},
     /* CInstallationInfo (game/info/CInstallationInfo.cpp): the constructor, the start-up loads and their helpers */
     {0x004E1990, {0xC7, 0x05, 0xEC, 0x89, 0x7B}, (void *)S4R_CInstallationInfo_Construct, "CInstallationInfo::Construct"},
     {0x004E1350, {0x8B, 0x0D, 0x80, 0xB9, 0x5D}, (void *)S4R_CInstallationInfo_LoadStartupConfigs, "CInstallationInfo::LoadStartupConfigs (slot 0)"},
@@ -3732,6 +3734,9 @@ static const hooks::Hook kHooks[] = {
     {0x004A3010, {0x8A, 0x44, 0x24, 0x04, 0x56}, (void *)S4R_CBBObject_ScalarDeleting, "CBBObject::ScalarDeleting (slot 0)"},
     {0x004B89B0, {0x56, 0x8B, 0x74, 0x24, 0x0C}, (void *)S4R_CPlayerGameData_Load, "CPlayerGameData::Load (slot 0)"},
     {0x004B89F0, {0x56, 0x8B, 0x74, 0x24, 0x0C}, (void *)S4R_CPlayerGameData_Save, "CPlayerGameData::Save (slot 1)"},
+    /* CPlayerManager (game/CPlayerManager.cpp): the save part of the player table, slots 0 and 1 */
+    {0x004F1430, {0x53, 0x8B, 0x5C, 0x24, 0x0C}, (void *)S4R_CPlayerManager_Load, "CPlayerManager::Load (slot 0)"},
+    {0x004F14B0, {0x8B, 0x0D, 0x7C, 0x20, 0x7D}, (void *)S4R_CPlayerManager_Save, "CPlayerManager::Save (slot 1)"},
     {0x004B8930, {0x53, 0x8B, 0x5C, 0x24, 0x10}, (void *)S4R_CPlayerGameData_LoadBlock, "CPlayerGameData::LoadBlock", true},
     {0x004B8980, {0x56, 0x8B, 0x74, 0x24, 0x08}, (void *)S4R_CPlayerGameData_SaveBlock, "CPlayerGameData::SaveBlock", true},
     {0x004BA960, {0x8B, 0xD1, 0x56, 0x57, 0x33}, (void *)S4R_CStatisticArchive_Init, "CStatisticArchive::Init (constructor)"},

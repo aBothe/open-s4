@@ -1,0 +1,59 @@
+/* game/CPlayerManager.hpp - CPlayerManager (RTTI, vtable 0x5E8D00): the save part of the player table. Its object is the
+ * global at 0x7D19AC (CPlayerInfo.hpp); it has no data of its own. The state is in globals:
+ *   0x7D207C  the number of players (count; the game's g_numPlayers)
+ *   0x7D2080  the local player's index (PlayerTable::LocalPlayer reads the same dword)
+ *   0x7D19B0  CPlayerInfo records, stride 0x30 (record 1 at 0x7D19E0)
+ *   0x7D1B60  CPlayerGameData records, stride 0x90 (record 1 at 0x7D1BF0)
+ * Records are 1-based: record 0 is not saved.
+ *
+ * Vtable: slots 0 and 1 are Load and Save (stdcall, the object and the stream as two arguments; ret 8). The object
+ * argument is not used: the manager is the global at 0x7D19AC. Save and Load use the stream's virtual slots (see
+ * CPlayerGameData.cpp): slot 1 reads a dword between two bounds, slot 2 reads a dword, slot 5 writes a dword.
+ * Namespace game. */
+#ifndef S4R_CPLAYERMANAGER_HPP
+#define S4R_CPLAYERMANAGER_HPP
+
+#include "msvc6.h"
+#include "game/CPlayerGameData.hpp"
+#include "game/info/CPlayerInfo.hpp"
+
+namespace game {
+
+#define VTBL_CPlayerManager  ((const void *)0x005E8D00)
+
+class CPlayerManager {
+public:
+    /* the player count (0x7D207C) and the local player (0x7D2080): the globals, read and written in place */
+    static int &NumPlayers() { return *reinterpret_cast<int *>(0x007D207C); }
+    static int &LocalPlayer() { return *reinterpret_cast<int *>(0x007D2080); }
+
+    /* the record of player i (1 to NumPlayers): CPlayerInfo at 0x7D19B0 + 0x30 * i */
+    static info::CPlayerInfo &Info(int player)
+    {
+        return *reinterpret_cast<info::CPlayerInfo *>(0x007D19B0 + 0x30 * player);
+    }
+
+    /* the saved game data of player i: CPlayerGameData at 0x7D1B60 + 0x90 * i (the size of the record is not known, so
+       the stride is kept as bytes) */
+    static CPlayerGameData &GameData(int player)
+    {
+        return *reinterpret_cast<CPlayerGameData *>(0x007D1B60 + 0x90 * player);
+    }
+
+    /* 0x4F1430 (slot 0, stdcall, ret 8): the count (slot 1 of the stream, between 0 and 0xC), the local player (slot 2),
+       then for each player: the game data's Load and the reset of its lists (0x4B8A30, not rebuilt: called as an
+       original), then for each player the CPlayerInfo Load. */
+    void Load(void *stream);
+
+    /* 0x4F14B0 (slot 1, stdcall, ret 8): the count and the local player (slot 5 of the stream), then the game data's
+       Save for each player, then the CPlayerInfo Save for each player. */
+    void Save(void *stream);
+};
+
+} /* namespace game */
+
+/* hook entry points (CPlayerManager.cpp) */
+void CC_STDCALL S4R_CPlayerManager_Load(game::CPlayerManager *self, void *stream); /* 0x4F1430 (slot 0, ret 8) */
+void CC_STDCALL S4R_CPlayerManager_Save(game::CPlayerManager *self, void *stream); /* 0x4F14B0 (slot 1, ret 8) */
+
+#endif

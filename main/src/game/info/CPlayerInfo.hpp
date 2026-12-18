@@ -40,6 +40,10 @@ struct CPlayerInfo {
     /* 0x4F1190 (stdcall, the record and the stream as two arguments; ret 8): slot 1. Writes race and colour with the
        stream's write (its vtable slot 4). */
     void Save(void *stream);
+
+    /* 0x4F10A0 (thiscall, no arguments; ret 0): clears race, +0x08, +0x0C, +0x10 and colour to zero, then assigns the
+       empty string to the name (the MSVCP60 assign with a zero length, through the IAT). Called by the constructor. */
+    void Reset();
 };
 
 static_assert(sizeof(CPlayerInfo) == 0x30, "CPlayerInfo is 0x30 bytes");
@@ -55,5 +59,6 @@ static_assert(offsetof(CPlayerInfo, active) == 0x2C, "CPlayerInfo::active");
 /* hook entry points (CPlayerInfo.cpp) */
 void CC_STDCALL S4R_CPlayerInfo_Load(game::info::CPlayerInfo *self, void *stream); /* 0x4F1160 (slot 0, ret 8) */
 void CC_STDCALL S4R_CPlayerInfo_Save(game::info::CPlayerInfo *self, void *stream); /* 0x4F1190 (slot 1, ret 8) */
+void CC_THISCALL S4R_CPlayerInfo_Reset(game::info::CPlayerInfo *self); /* 0x4F10A0 (thiscall, ret 0) */
 
 #endif
