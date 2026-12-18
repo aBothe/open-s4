@@ -274,6 +274,22 @@ int CBuildingSiteRole::Stock(int kind)
     return 0;
 }
 
+/* 0x42B2A0 (thiscall, two arguments: the grid slot and the size; ret 8; not virtual): a size of 1 or less zeroes the size class
+   (+0x184) and the size (+0x188) and leaves gridSlot; otherwise the slot goes to gridSlot (+0x180), the size to +0x188 and the
+   size class (size + 16) / 32 + 1, at most 8, to +0x184 */
+void CBuildingSiteRole::SetSiteSlotAndSize(int slot, int size)
+{
+    if (size <= 1) {
+        field188 = 0;
+        field184 = 0;
+        return;
+    }
+    field188 = size;
+    gridSlot = slot;
+    int sizeClass = ((size + 16) >> 5) + 1;
+    field184 = sizeClass <= 8 ? sizeClass : 8;
+}
+
 }
 }
 }
@@ -365,4 +381,10 @@ CC_THISCALL int S4R_CBuildingSiteRole_Stock(game::roles::buildings::CBuildingSit
     auto result = self->Stock(kind);
     S4R_NO_TAIL_JUMP();
     return result;
+}
+
+CC_THISCALL void S4R_CBuildingSiteRole_SetSiteSlotAndSize(game::roles::buildings::CBuildingSiteRole *self, int slot, int size)
+{
+    self->SetSiteSlotAndSize(slot, size);
+    S4R_NO_TAIL_JUMP();
 }

@@ -12,7 +12,7 @@
      28 0x42A8F0 returns 0
    Not rebuilt (still the original code): slot 1 0x42ACB0 (dump, the float part uses the stream's state inline), slot 3
    0x42B3C0, slot 5 0x42B2F0, slot 6 0x42B170, slot 7 0x42B0F0, slot 8 0x42C3F0, slot 9 0x42C6D0, slot 11 0x42C560, slot 22
-   0x42D4F0, slot 24 0x42C8F0 (their helpers are not rebuilt either: 0x42AC60, 0x42B2A0, 0x42C3B0).
+   0x42D4F0, slot 24 0x42C8F0 (their helpers are not rebuilt either: 0x42AC60, 0x42C3B0; 0x42B2A0 is rebuilt as SetSiteSlotAndSize).
    The default constructor 0x42A800 and the stream constructor 0x42A960 are rebuilt (ConstructFromStream).
 
    Fields from the constructors, the stream loader, the slots above and the dump. The names come from the use; the
@@ -76,6 +76,11 @@ public:
     /* 0x42C7C0 (thiscall, one argument: the material kind; ret 4): virtual slot 13. For the kinds 7, 0xE and 0x20: 0 when the
        kind's flag (need) is zero, else need - delivered - the pile's amount (the pile's virtual slot 10). Other kinds give 0 */
     int Stock(int kind);
+
+    /* 0x42B2A0 (thiscall, two arguments: the grid slot and the size; ret 8; not virtual): a helper of the site's slots. A size
+       of 1 or less zeroes +0x184 (the size class) and +0x188 (the size) and leaves gridSlot as it is. Otherwise it stores the
+       slot at gridSlot (+0x180) and the size at +0x188, and the size class at +0x184 = (size + 16) / 32 + 1, at most 8 */
+    void SetSiteSlotAndSize(int slot, int size);
 
     /* the fields (the base IBuildingRole ends at 0x178; the fields of the site start at 0x17C) */
     char      pad178[0x17C - sizeof(IBuildingRole)];
@@ -164,5 +169,6 @@ void CC_THISCALL S4R_CBuildingSiteRole_NoOpSlot17(game::roles::buildings::CBuild
 uint8_t CC_THISCALL S4R_CBuildingSiteRole_ReturnTrueSlot19(game::roles::buildings::CBuildingSiteRole *self, int a, int b);
 uint16_t CC_THISCALL S4R_CBuildingSiteRole_PileIdOf(game::roles::buildings::CBuildingSiteRole *self, int kind);
 int CC_THISCALL S4R_CBuildingSiteRole_Stock(game::roles::buildings::CBuildingSiteRole *self, int kind);
+void CC_THISCALL S4R_CBuildingSiteRole_SetSiteSlotAndSize(game::roles::buildings::CBuildingSiteRole *self, int slot, int size);
 
 #endif
