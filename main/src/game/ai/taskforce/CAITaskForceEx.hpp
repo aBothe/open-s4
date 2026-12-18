@@ -20,6 +20,10 @@ public:
 
     /* 0x50CB70 (vtable slot 2, thiscall, one stack argument (the flags), ret 4): the scalar deleting destructor. */
     CAITaskForceEx *ScalarDtor(uint32_t flags);
+
+    /* 0x515C40 (thiscall, no arguments, ret 0): pops the first queued target: target[0] = target[1], target[1] = target[2],
+       target[2] = -1. */
+    void PopTarget();
 };
 
 static_assert(offsetof(CAITaskForceEx, position50) == 0x50, "CAITaskForceEx::position50");
@@ -30,5 +34,6 @@ static_assert(sizeof(CAITaskForceEx) == 0x60, "CAITaskForceEx size");
 
 /* hook entry point (CAITaskForceEx.cpp). The task-force wrappers of CAITaskForce.cpp call it too. */
 game::ai::taskforce::CAITaskForce *CC_THISCALL S4R_CAITaskForceEx_ScalarDtor(game::ai::taskforce::CAITaskForce *self, uint32_t flags); /* 0x50CB70 (slot 2, ret 4) */
+void CC_THISCALL S4R_CAITaskForceEx_PopTarget(game::ai::taskforce::CAITaskForce *self); /* 0x515C40 (thiscall, ret 0) */
 
 #endif

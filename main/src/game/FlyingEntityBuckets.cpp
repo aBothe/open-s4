@@ -57,6 +57,16 @@ void FlyingEntityBuckets::Remove(int owner, int sub, uint32_t id)
     *reinterpret_cast<uint16_t *>(object + 0x28) = 0;
 }
 
+/* 0x46F540 (thiscall, one stack argument: the id; ret 4). See the header. */
+void FlyingEntityBuckets::RemoveCounted(uint32_t id)
+{
+    const uint8_t *object = reinterpret_cast<const uint8_t *>(CObjectList::Instance()[id]);
+    const int owner = object[0x20] >> 4;
+    const int sub = *reinterpret_cast<const uint16_t *>(object + 0x0C);
+    counts[sub + 2 * owner] -= 1;
+    Remove(owner, sub, id);
+}
+
 }
 }
 
@@ -64,6 +74,13 @@ void FlyingEntityBuckets::Remove(int owner, int sub, uint32_t id)
 void CC_THISCALL S4R_FlyingEntityBuckets_Remove(game::simulation::FlyingEntityBuckets *self, int owner, int sub, uint32_t id)
 {
     self->Remove(owner, sub, id);
+    S4R_NO_TAIL_JUMP();
+}
+
+/* hook entry: 0x46F540 (see FlyingEntityBuckets::RemoveCounted) */
+void CC_THISCALL S4R_FlyingEntityBuckets_RemoveCounted(game::simulation::FlyingEntityBuckets *self, uint32_t id)
+{
+    self->RemoveCounted(id);
     S4R_NO_TAIL_JUMP();
 }
 

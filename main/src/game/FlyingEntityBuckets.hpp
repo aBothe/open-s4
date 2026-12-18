@@ -30,6 +30,11 @@ public:
        head becomes the next id. Both of its links are then cleared. The count is not changed here (0x46F540). The id is not
        checked, as in the original. The objects are read through CObjectList. */
     void Remove(int owner, int sub, uint32_t id);
+
+    /* 0x46F540 (thiscall: this is the list; one stack argument: the id; ret 4): the count of the object's bucket goes down by one
+       (the bucket is sub + 2 * owner, with sub the word +0x0C of the object and owner the high nibble of its byte +0x20), then
+       Remove runs with the same owner, sub and id. */
+    void RemoveCounted(uint32_t id);
 };
 
 }
@@ -40,5 +45,7 @@ int CC_THISCALL S4R_FlyingEntityBuckets_FindNearest(game::simulation::FlyingEnti
                                                     unsigned mask);
 /* the hook entry of Remove: thiscall, the list in ecx, three stack arguments (ret 0xC; 0x46F440) */
 void CC_THISCALL S4R_FlyingEntityBuckets_Remove(game::simulation::FlyingEntityBuckets *self, int owner, int sub, uint32_t id);
+/* the hook entry of RemoveCounted: thiscall, the list in ecx, one stack argument (ret 4; 0x46F540) */
+void CC_THISCALL S4R_FlyingEntityBuckets_RemoveCounted(game::simulation::FlyingEntityBuckets *self, uint32_t id);
 
 #endif

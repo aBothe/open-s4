@@ -253,6 +253,15 @@ uint8_t CAITaskForce::FirstMemberPosition(uint32_t *xOut, int32_t *yOut) {
     return 1;
 }
 
+/* 0x5149F0 (thiscall, one stack argument: the mode, ret 4). See the header. */
+uint8_t CAITaskForce::TestFlagMode(uint32_t mode) {
+    if (mode == 2)
+        return (flags & 0x2000u) != 0;
+    if (mode == 1 && (flags & 0x1000u) != 0)
+        return game::ai::ObjectFlag24Or25AndSerial(objectId, objectDword);
+    return 0;
+}
+
 /* 0x50CB00 (slot 8, ret 0xC): the base answer, false; the arguments are not read */
 uint32_t CAITaskForce::Slot8(uint32_t a, uint32_t b, uint32_t c) {
     (void)a;
@@ -447,6 +456,13 @@ uint8_t CC_THISCALL S4R_CAITaskForce_AssignKindTable_517C10(CAITaskForce *self, 
 
 /* 0x514A30 */
 uint8_t CC_THISCALL S4R_CAITaskForce_FirstMemberPosition(CAITaskForce *self, uint32_t *xOut, int32_t *yOut) { return self->FirstMemberPosition(xOut, yOut); }
+
+/* 0x5149F0 */
+uint8_t CC_THISCALL S4R_CAITaskForce_TestFlagMode(CAITaskForce *self, uint32_t mode) {
+    const uint8_t result = self->TestFlagMode(mode);
+    S4R_NO_TAIL_JUMP();
+    return result;
+}
 
 /* 0x514750 (slot 3): the original does nothing for a null object */
 void CC_THISCALL S4R_CAITaskForce_Delete(CAITaskForce *self) {
