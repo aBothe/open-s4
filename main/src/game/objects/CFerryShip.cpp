@@ -184,9 +184,9 @@ int32_t CFerryShip::SearchNeighbourCells(int32_t *outX, int32_t *outY)
     const uint16_t count = *reinterpret_cast<const uint16_t *>(0x0066E5BEu + 4u * index);
     const uint32_t width = static_cast<uint32_t>(game::map::Landscape::Get().Size());
     const uint8_t *const cells = game::map::Landscape::Get().Bytes();
-    const int32_t pos = *reinterpret_cast<const int32_t *>(base + 0x18);
-    const int32_t x0 = static_cast<int32_t>(static_cast<uint32_t>(pos) & 0xFFFFu);
-    const int32_t y0 = pos >> 16;
+    const game::map::MapPosition pos(*reinterpret_cast<const int32_t *>(base + 0x18));
+    const int32_t x0 = pos.X();
+    const int32_t y0 = pos.Y();
     for (uint32_t k = 0; k <= count; ++k) {
         const int8_t dx = static_cast<int8_t>(*reinterpret_cast<const uint8_t *>(0x0066E6ECu + 4u * k));
         const int8_t dy = static_cast<int8_t>(*reinterpret_cast<const uint8_t *>(0x0066E6EDu + 4u * k));

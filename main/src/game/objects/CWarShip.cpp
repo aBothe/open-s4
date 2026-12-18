@@ -72,9 +72,9 @@ void game::simulation::CWarShip::Slot27(const uint8_t *object)
         ((void(CC_THISCALL *)(void *, const uint8_t *))0x0046A8F0u)(this, object);
         return;
     }
-    const uint32_t packed = *reinterpret_cast<const uint32_t *>(object + 0x10);
-    const uint32_t x = packed & 0xFFFFu;
-    const int32_t y = static_cast<int32_t>(packed) >> 16;
+    const game::map::MapPosition at(*reinterpret_cast<const int32_t *>(object + 0x10));
+    const uint32_t x = static_cast<uint32_t>(at.X());
+    const int32_t y = at.Y();
     const uint8_t found = ((uint8_t(CC_THISCALL *)(void *, uint32_t, int32_t))0x0046D570u)(this, x, y);
     if (found == 0) {
         ((void(CC_THISCALL *)(void *, const uint8_t *))0x0046A8F0u)(this, object);

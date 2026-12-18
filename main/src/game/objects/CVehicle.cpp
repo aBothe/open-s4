@@ -469,9 +469,9 @@ void game::simulation::CVehicle::RelinkRoleAndNotify()
         break;
     }
 
-    const uint32_t packed = *reinterpret_cast<const uint32_t *>(reinterpret_cast<const uint8_t *>(this) + 0x18);
-    const int y = static_cast<int>(static_cast<int32_t>(packed) >> 16);
-    const int x = static_cast<int>(packed & 0xFFFFu);
+    const game::map::MapPosition at(*reinterpret_cast<const int32_t *>(reinterpret_cast<const uint8_t *>(this) + 0x18));
+    const int y = at.Y();
+    const int x = at.X();
     game::CTextMsgHandler::ShowMessageAtFmt(static_cast<int>(textId), human, x, y, 0, 0);
 }
 
