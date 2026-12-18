@@ -2,8 +2,8 @@
    0x425380 (TypeId), 0x425370 (Kind), 0x432230 (SetEntry).
    0x431F90 (Dump, slot 1).
    Not rebuilt yet (original code): 0x432CA0 (slot 5), 0x432270 (slot 6), 0x433120 (slot 27), the
-   factory 0x424E52 (the allocation and the constructor's stores), and the slots shared with CCastleRole (3, 4, 10, 11, 13, 14, 17,
-   19, 20, 22, 23, 25, 29, 31 at 0x432C00, 0x432F40, 0x432F80, 0x432FD0, 0x425340, 0x425350, 0x425360, 0x432790, 0x433340,
+   factory 0x424E52 (the allocation and the constructor's stores), and the slots shared with CCastleRole (3, 10, 11, 13, 14, 17,
+   19, 20, 22, 23, 25, 29, 31 at 0x432C00, 0x432F80, 0x432FD0, 0x425340, 0x425350, 0x425360, 0x432790, 0x433340,
    0x434300, 0x4341C0, 0x433000, 0x433070, 0x434750). */
 #include "s4.h"
 #include "msvc6.h"
@@ -96,6 +96,18 @@ void CMilitaryBuildingRole::Dump(msvc6::OStream &stream)
     }
 }
 
+/* 0x432F40 (thiscall, one argument: the building; ret 4): virtual slot 4, shared with CCastleRole. The base step 0x429E00 first;
+   then, when ticks (+0x0A) is not 0 and field190 (+0x190) is set, the cycle byte (+0x167) becomes (cycle + 1) % field194 (+0x194)
+   (signed 32-bit remainder, stored as its low byte, as the original's idiv and `mov [esi+0x167], dl`). */
+void CMilitaryBuildingRole::BaseStep(game::simulation::CBuilding *building)
+{
+    IBuildingRole::BaseStep(building);
+    if (ticks == 0 || field190 == 0)
+        return;
+    const int32_t next = static_cast<int32_t>(cycle) + 1;
+    cycle = static_cast<uint8_t>(next % field194);
+}
+
 /* 0x432230 (thiscall, one argument: the object; ret 4) */
 void CMilitaryBuildingRole::SetEntry(game::simulation::ObjectBase *obj)
 {
@@ -158,6 +170,12 @@ CC_THISCALL int S4R_CMilitaryBuildingRole_Kind(game::roles::buildings::CMilitary
 CC_THISCALL void S4R_CMilitaryBuildingRole_Dump(game::roles::buildings::CMilitaryBuildingRole *self, void *stream)
 {
     self->Dump(*(msvc6::OStream *)stream);
+    S4R_NO_TAIL_JUMP();
+}
+
+CC_THISCALL void S4R_CMilitaryBuildingRole_BaseStep(game::roles::buildings::CMilitaryBuildingRole *self, game::simulation::CBuilding *building)
+{
+    self->BaseStep(building);
     S4R_NO_TAIL_JUMP();
 }
 

@@ -113,6 +113,7 @@ public:
     static uint32_t Slot7(void *manager, uint32_t index, const void *centre, void *vector, uint32_t radius); /* 0x4F7E00 (slot 7, stdcall, ret 0x14) */
     static uint32_t Slot15(void *object, uint32_t arg2, uint32_t selector);                       /* 0x4F8890 (slot 15, ret 0xC) */
     static uint32_t Slot22(void *object, uint32_t arg2);                                          /* 0x4F8A30 (slot 22, ret 8) */
+    static uint32_t Slot21(uint32_t unused, uint32_t id);                                         /* 0x4F8A10 (slot 21, ret 8) */
     static uint32_t Slot71(void *object);                                                         /* 0x4FAE00 (slot 71, ret 4) */
     static uint32_t Slot72(void *object);                                                         /* 0x4FAE20 (slot 72, ret 4) */
     static uint32_t Slot28(void *object, uint32_t id);                                            /* 0x4F8CB0 (slot 28, ret 8) */
@@ -263,6 +264,7 @@ uint32_t CC_STDCALL S4R_CEcoManager_Slot48(void *object, uint32_t arg2, void *ve
 uint32_t CC_STDCALL S4R_CEcoManager_Slot63(void *object, uint32_t arg2, void *vector); /* 0x4FA4B0 (slot 63, stdcall, ret 0xC) */
 uint32_t CC_STDCALL S4R_CEcoManager_Slot7(void *manager, uint32_t index, const void *centre, void *vector, uint32_t radius); /* 0x4F7E00 (slot 7, stdcall, ret 0x14) */
 uint32_t CC_THISCALL S4R_CEcoManager_Slot15(game::ecosector::CEcoManager *self, void *object, uint32_t arg2, uint32_t selector); /* 0x4F8890 (slot 15, ret 0xC) */
+uint32_t CC_THISCALL S4R_CEcoManager_Slot21(game::ecosector::CEcoManager *self, uint32_t unused, uint32_t id); /* 0x4F8A10 (slot 21, ret 8) */
 uint32_t CC_THISCALL S4R_CEcoManager_Slot22(game::ecosector::CEcoManager *self, void *object, uint32_t arg2); /* 0x4F8A30 (slot 22, ret 8) */
 uint32_t CC_THISCALL S4R_CEcoManager_Slot71(game::ecosector::CEcoManager *self, void *object); /* 0x4FAE00 (slot 71, ret 4) */
 uint32_t CC_THISCALL S4R_CEcoManager_Slot72(game::ecosector::CEcoManager *self, void *object); /* 0x4FAE20 (slot 72, ret 4) */

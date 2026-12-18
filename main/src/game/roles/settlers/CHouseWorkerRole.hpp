@@ -47,6 +47,9 @@ public:
        type 1 and the player), calls the walker's slot 2 with (-1, 0) and returns the walker. Virtual slot 5. */
     void *MakeWalker(game::simulation::ObjectBase *settler);
 
+    /* 0x44EEC0 (thiscall, no arguments; ret 0): virtual slot 0, the role's type id (the global at 0x629CE8, read as it is) */
+    int TypeId();
+
     /* 0x44EEB0 (thiscall, no arguments): the constant 4 (the role's kind size). Virtual slot 18. */
     game::roles::SettlerRoleId Kind();
 
@@ -80,6 +83,7 @@ static_assert(offsetof(CHouseWorkerRole, walkStepY) == 0x30, "walkStepY");
 }
 
 /* the hook entries (thiscall) */
+int CC_THISCALL S4R_CHouseWorkerRole_TypeId(game::roles::settlers::CHouseWorkerRole *self);
 void CC_THISCALL S4R_CHouseWorkerRole_LogicUpdate(game::roles::settlers::CHouseWorkerRole *self, game::simulation::ObjectBase *settler);
 void CC_THISCALL S4R_CHouseWorkerRole_HandleEvent(game::roles::settlers::CHouseWorkerRole *self, game::simulation::ObjectBase *settler, game::roles::RoleEvent *ev);
 void CC_THISCALL S4R_CHouseWorkerRole_PopAndUpdate(game::roles::settlers::CHouseWorkerRole *self, game::simulation::ObjectBase *settler);

@@ -943,6 +943,21 @@ uint32_t CEcoManager::Slot15(void *object, uint32_t arg2, uint32_t selector)
     return reinterpret_cast<Helper>(kSlot15Helper[selector])(singleton, r, arg2);
 }
 
+/* 0x4F8A10 (slot 21, thiscall, two stack arguments, the first unused; ret 8): the sub-object at +0x58 of the object of the id
+   (the object table 0x738A4C, read as it is: no check for a missing object, as in the original), and its byte at +0x1D.
+   The original loads the id into eax, then writes the byte into al, so eax keeps the id's upper 24 bits: this does the same.
+   For a building the sub-object is its IBuildingRole, and the byte is IBuildingRole::byte1D (+0x1D, named there only as
+   "cleared by Init; printed by the dump"); the kind of the object is not checked here, so the raw offset is kept.
+   No call: the callees are none. */
+uint32_t CEcoManager::Slot21(uint32_t unused, uint32_t id)
+{
+    (void)unused;
+    const uint8_t *object = reinterpret_cast<const uint8_t *>(game::simulation::CObjectList::Instance()[id]);
+    const uint8_t *subObject = *reinterpret_cast<const uint8_t *const *>(object + kObjectSubObjectOffset);
+    const uint32_t byte = subObject[0x1D];
+    return (id & 0xFFFFFF00u) | byte;
+}
+
 /* 0x4F8A30 (slot 22, thiscall, two stack arguments: the object and arg2; ret 8): the object's vtable slot at +0x88 gives r; the
    result is the dword at the start of record 83 * r + arg2 of the table at 0x68D1A0 (848 bytes each) */
 uint32_t CEcoManager::Slot22(void *object, uint32_t arg2)
@@ -1673,6 +1688,13 @@ uint32_t CC_STDCALL S4R_CEcoManager_Slot7(void *manager, uint32_t index, const v
 uint32_t CC_THISCALL S4R_CEcoManager_Slot15(CEcoManager *, void *object, uint32_t arg2, uint32_t selector)
 {
     return CEcoManager::Slot15(object, arg2, selector);
+}
+
+uint32_t CC_THISCALL S4R_CEcoManager_Slot21(CEcoManager *, uint32_t unused, uint32_t id)
+{
+    uint32_t result = CEcoManager::Slot21(unused, id);
+    S4R_NO_TAIL_JUMP();
+    return result;
 }
 
 uint32_t CC_THISCALL S4R_CEcoManager_Slot22(CEcoManager *, void *object, uint32_t arg2)

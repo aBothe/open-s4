@@ -3,7 +3,8 @@
    fields from +0x198 are set by the constructor's argument, see the fields). The base part ends at 0x178.
    Only the small slots are rebuilt here: the destructor (slot 2) with its body (0x4253B0), the type and kind (slots 0 and 28) and
    the table entry setter (slot 7) and the dump (slot 1, 0x431F90). Still original: slots 5 (0x432CA0), 6 (0x432270) and 27 (0x433120).
-   Slots 3, 4, 10, 11, 13, 14, 17, 19, 20, 22, 23, 25, 29 and 31 are shared with CCastleRole (not rebuilt). */
+   Slot 4 (0x432F40, the base step override) is rebuilt here too, shared with CCastleRole.
+   Slots 3, 10, 11, 13, 14, 17, 19, 20, 22, 23, 25, 29 and 31 are shared with CCastleRole (not rebuilt). */
 #ifndef S4R_CMILITARYBUILDINGROLE_HPP
 #define S4R_CMILITARYBUILDINGROLE_HPP
 
@@ -42,6 +43,13 @@ public:
     /* 0x432230 (thiscall, one argument: the object; ret 4): virtual slot 7, sets the table entry of the object's type
        (see TypeEntryOf in the .cpp) */
     void SetEntry(game::simulation::ObjectBase *obj);
+
+    /* 0x432F40 (thiscall, one argument: the building; ret 4): virtual slot 4, shared with CCastleRole (the slot's base is
+       IBuildingRole::BaseStep, 0x429E00, called here as a member). Calls the base step, then when ticks (+0x0A) is not 0 and
+       field190 (+0x190) is set, cycle (+0x167) becomes (cycle + 1) % field194 (+0x194), signed, stored as its low byte.
+       A zero field194 divides by zero, as the original does. The +0x190 and +0x194 names are this class's; CCastleRole's
+       layout at those offsets is not checked. */
+    void BaseStep(game::simulation::CBuilding *building);
 
     /* 0x425340 (thiscall, one argument, ret 4): virtual slot 13, shared with CCastleRole. Returns 0; the argument is not read.
        The name is a guess from the slot. */
@@ -118,6 +126,7 @@ int CC_THISCALL S4R_CMilitaryBuildingRole_TypeId(game::roles::buildings::CMilita
 int CC_THISCALL S4R_CMilitaryBuildingRole_Kind(game::roles::buildings::CMilitaryBuildingRole *self);
 void CC_THISCALL S4R_CMilitaryBuildingRole_Dump(game::roles::buildings::CMilitaryBuildingRole *self, void *stream);
 void CC_THISCALL S4R_CMilitaryBuildingRole_SetEntry(game::roles::buildings::CMilitaryBuildingRole *self, game::simulation::ObjectBase *obj);
+void CC_THISCALL S4R_CMilitaryBuildingRole_BaseStep(game::roles::buildings::CMilitaryBuildingRole *self, game::simulation::CBuilding *building);
 int32_t CC_THISCALL S4R_CMilitaryBuildingRole_Slot13(game::roles::buildings::CMilitaryBuildingRole *self, int32_t unused);
 int32_t CC_THISCALL S4R_CMilitaryBuildingRole_Slot14(game::roles::buildings::CMilitaryBuildingRole *self, int32_t unused);
 void CC_THISCALL S4R_CMilitaryBuildingRole_Slot17(game::roles::buildings::CMilitaryBuildingRole *self, int32_t unused);
