@@ -31,6 +31,8 @@ public:
     /* 0x510460 (thiscall, two stack arguments; ret 8): the owner's notify of an item: when id is not 0 and items[id] is set,
      * items[id]->AddCandidate(value, 0). The index is not checked against the fifteen items (as the original). */
     void NotifyItem(uint32_t id, uint32_t value);
+    /* 0x510440 (thiscall, one stack argument; ret 4): NotifyItem(id, the kind nibble of the object id). */
+    void NotifyItemOfKind(uint32_t id);
     static void Slot0(void *p);                                          /* 0x510410 (slot 0, ret 4): deleting helper, calls p->vtable[4](1) when p is not null */
     CAISectorAI *ScalarDtor(uint32_t flags);                            /* 0x5101B0 (slot 4, ret 4) */
 
@@ -71,6 +73,7 @@ void CC_STDCALL S4R_CAISectorAI_Save(game::ai::sectors::CAISectorAI *self, io::s
 void CC_THISCALL S4R_CAISectorAI_Slot2(game::ai::sectors::CAISectorAI *self, uint32_t a1, uint32_t a2, uint32_t a3, uint32_t a4, uint32_t *out); /* 0x5104C0 (slot 2, ret 0x14) */
 bool CC_THISCALL S4R_CAISectorAI_Slot10(game::ai::sectors::CAISectorAI *self, uint32_t a); /* 0x5104B0 (slot 10, ret 4) */
 void CC_THISCALL S4R_CAISectorAI_NotifyItem(game::ai::sectors::CAISectorAI *self, uint32_t id, uint32_t value); /* 0x510460 (ret 8) */
+void CC_THISCALL S4R_CAISectorAI_NotifyItemOfKind(game::ai::sectors::CAISectorAI *self, uint32_t id); /* 0x510440 (ret 4) */
 uint32_t CC_THISCALL S4R_CAISectorAI_Slot3(game::ai::sectors::CAISectorAI *self, uint32_t a, uint32_t b, uint32_t c); /* 0x5104E0 (slot 3, ret 0xC) */
 void CC_STDCALL S4R_CAISectorAI_Slot0(void *p); /* 0x510410 (slot 0, ret 4): deleting helper, calls p->vtable[4](1) when p is not null */
 game::ai::sectors::CAISectorAI *CC_THISCALL S4R_CAISectorAI_ScalarDtor(game::ai::sectors::CAISectorAI *self, uint32_t flags); /* 0x5101B0 (slot 4, ret 4) */

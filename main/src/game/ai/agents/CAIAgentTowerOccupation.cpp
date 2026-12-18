@@ -23,8 +23,6 @@ using game::ai::agents::CAIAgentTowerOccupation;
 using game::ai::taskforce::CAITaskForceMember;
 
 
-/* 0x510440 (ret 4, thiscall: this = the owner, one argument: the id of the entry); not rebuilt */
-#define FUN_00510440_TowerNotify ((void (CC_THISCALL *)(void *owner, uint32_t id))0x00510440)
 
 namespace game::ai::agents {
 /* 0x512B90 (ret 0): the body. The original jumps to the base body (0x5030F0). */
@@ -65,7 +63,7 @@ uint32_t CAIAgentTowerOccupation::Tick(uint32_t arg1, uint32_t arg2)
             skip = found && found->pairedId == id;
         }
         if (!skip)
-            FUN_00510440_TowerNotify(&owner, id);
+            owner.NotifyItemOfKind(id);
         node = next;
     }
     return 0;

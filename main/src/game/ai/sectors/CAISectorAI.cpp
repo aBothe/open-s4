@@ -33,6 +33,7 @@
 #include "s4.h"
 #include "game/ai/sectors/CAISectorAI.hpp"
 #include "io/stream/CMemStream.hpp"
+#include "game/ai/AIObjectTable.hpp"
 
 using game::ai::sectors::CAISectorAI;
 
@@ -161,6 +162,12 @@ void CAISectorAI::NotifyItem(uint32_t id, uint32_t value)
     item->AddCandidate(value, 0);
 }
 
+/* 0x510440 (thiscall, one stack argument; ret 4): see the header */
+void CAISectorAI::NotifyItemOfKind(uint32_t id)
+{
+    NotifyItem(id, ObjectKindNibble(id));
+}
+
 void CAISectorAI::Slot0(void *p)
 {
     if (p)
@@ -200,6 +207,12 @@ bool CAISectorAI::Slot10(uint32_t a)
 void CC_THISCALL S4R_CAISectorAI_NotifyItem(game::ai::sectors::CAISectorAI *self, uint32_t id, uint32_t value)
 {
     self->NotifyItem(id, value);
+    S4R_NO_TAIL_JUMP();
+}
+
+void CC_THISCALL S4R_CAISectorAI_NotifyItemOfKind(game::ai::sectors::CAISectorAI *self, uint32_t id)
+{
+    self->NotifyItemOfKind(id);
     S4R_NO_TAIL_JUMP();
 }
 
