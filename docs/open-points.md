@@ -233,7 +233,7 @@ Classes whose functions are still original, with the reason found:
 - **CGroupMgr** slot 10 (0x474C70): EH-framed. Slot 8 (DrainEntry) calls slot 6 (0x4747E0, rebuilt but not reached by
   the walk test).
 - **CRandomMaps** 0x4F1E00 and 0x4F1DC0: EH-framed. **CDarkTribe** 0x48F0C0 and 0x48F1F0: EH-framed.
-- **CFutureEvents** 0x4A4C50, 0x4A4A00, 0x4A4A90: throw `CS4InvalidMapException`; not read further.
+- **CFutureEvents** load 0x4A4C50 (vtable 0x5D71A8 slot 0, the table's chunk) is original: it throws (0x5B0280) when the saved count is out of range; the exception type is not named. Schedule 0x4A4A00 and Sweep 0x4A4A90 are rebuilt; their callers are virtual and not found yet. Save 0x4A4D20 is original.
 - **CLogicRingBuffer** (`CRingBuffer<CEvn_Logic>` functions 0x4E72A0, 0x4E7340, 0x4E7360 ...): library template, not rebuilt;
   its own 0x4E4A30, 0x4E4B20 and 0x4E4B90 were not read.
 - **CCDDrive** slot 2 (0x4E0050) and later: not read. Slots 0, 1 and the helpers `DriveType` and `FileExists` are rebuilt.
