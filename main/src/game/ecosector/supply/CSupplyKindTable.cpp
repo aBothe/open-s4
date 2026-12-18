@@ -57,6 +57,15 @@ SupplyInsertResult<SupplyKindTableNode> *CSupplyKindTable::Insert(SupplyInsertRe
     return result;
 }
 
+/* 0x48E5B0: the walk to the left until the left child is the nil sentinel */
+SupplyKindTableNode *CSupplyKindTable::Leftmost(SupplyKindTableNode *node)
+{
+    SupplyKindTableNode *nil = SupplyKindTableNil::Node();
+    while (node->left != nil)
+        node = node->left;
+    return node;
+}
+
 /* 0x48C370: value_type(kind, map()) with its two temporaries, then insert */
 CSupplyKindMap *CSupplyKindTable::At(const int *kind)
 {
@@ -94,4 +103,11 @@ game::ecosector::supply::SupplyInsertResult<game::ecosector::supply::SupplyKindT
 game::ecosector::supply::CSupplyKindMap *CC_THISCALL S4R_CSupplyKindTable_At(game::ecosector::supply::CSupplyKindTable *self, const int *kind)
 {
     return self->At(kind);
+}
+
+game::ecosector::supply::SupplyKindTableNode *CC_CDECL S4R_CSupplyKindTable_Leftmost(game::ecosector::supply::SupplyKindTableNode *node)
+{
+    game::ecosector::supply::SupplyKindTableNode *r = game::ecosector::supply::CSupplyKindTable::Leftmost(node);
+    S4R_NO_TAIL_JUMP();
+    return r;
 }

@@ -86,6 +86,10 @@ public:
     void WriteBytesSlot(const void *src, uint32_t n);             /* slot 4, 0x4083A0: through the callback at +0x14 */
     void WriteDwordSlot(uint32_t v);                              /* slots 5 and 6, 0x4083C0 / 0x4083D0: through the callback at +0x18 */
 
+    /* 0x4083E0 (thiscall, one argument: the seed; ret 4): the Adler-32 of the buffer (base, size) continued from seed
+       (util::Adler32, 0x58A740). Not a vtable slot; the caller is CAIScripting (0x50FFD0, slot 3). */
+    uint32_t Checksum(uint32_t seed);
+
     /* the callbacks of the streams without a buffer (Count*) or with an owned one (Store*) */
     void CountBytes(uint32_t n);                  /* 0x408410: the size grows by n */
     void StoreBytes(const void *src, uint32_t n); /* 0x408420: writes n bytes from src at the cursor */
@@ -124,6 +128,7 @@ uint32_t CC_STDCALL S4R_CMemStream_ReadDword(io::stream::CMemStream *self);     
 void CC_STDCALL S4R_CMemStream_ReadDwordExpect(io::stream::CMemStream *self, uint32_t expected); /* slot 3, 0x408340 */
 void CC_STDCALL S4R_CMemStream_WriteBytesV(io::stream::CMemStream *self, const void *src, uint32_t n); /* slot 4 */
 void CC_STDCALL S4R_CMemStream_WriteDwordV(io::stream::CMemStream *self, uint32_t v);    /* slots 5 and 6 */
+uint32_t CC_THISCALL S4R_CMemStream_Checksum(io::stream::CMemStream *self, uint32_t seed); /* 0x4083E0 */
 }
 }
 

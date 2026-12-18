@@ -16,6 +16,12 @@ public:
     /* 0x4E3AF0 (stdcall, ret 4): the code is read through the pointer argument; code 1 selects entry 1
      * (the missing CD), any other code selects entry 0 ("Unknown Error"). */
     static const char *CC_STDCALL Text(const uint32_t *code);
+
+    /* 0x4E3AE0 (fastcall, the pointer in ecx; ret 0): the dword the pointer points to (the code that Text reads first) */
+    static uint32_t CC_FASTCALL ReadCode(const uint32_t *code);
 };
+
+/* hook entry (CErrorMessages.cpp): the original calling convention */
+uint32_t CC_FASTCALL S4R_CErrorMessages_ReadCode(const uint32_t *code); /* 0x4E3AE0 */
 
 #endif

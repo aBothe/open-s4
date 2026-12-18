@@ -10,3 +10,16 @@ const char *CC_STDCALL CErrorMessages::Text(const uint32_t *code)
     int index = ((int)value == 1) ? 1 : 0;
     return ERROR_MESSAGE_TABLE[index].text;
 }
+
+/* 0x4E3AE0 */
+uint32_t CC_FASTCALL CErrorMessages::ReadCode(const uint32_t *code)
+{
+    return *code;
+}
+
+uint32_t CC_FASTCALL S4R_CErrorMessages_ReadCode(const uint32_t *code)
+{
+    const uint32_t r = CErrorMessages::ReadCode(code);
+    S4R_NO_TAIL_JUMP();
+    return r;
+}

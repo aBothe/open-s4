@@ -10,6 +10,7 @@
  */
 #include "s4.h"
 #include "io/stream/CMemStream.hpp"
+#include "util/Adler32.hpp"
 
 using io::stream::CMemStream;
 
@@ -183,6 +184,12 @@ void CMemStream::WriteDwordSlot(uint32_t v)
     ((void (CC_FASTCALL *)(CMemStream *, uint32_t))cbDword)(this, v);
 }
 
+/* 0x4083E0: the checksum of the buffer, continued from the seed (the original pushes the seed, size and base for Adler32) */
+uint32_t CMemStream::Checksum(uint32_t seed)
+{
+    return util::Adler32(base, size, seed);
+}
+
 /* hook entry points: the original calling conventions; each calls its member */
 void CC_THISCALL S4R_CMemStream_InitDefault(CMemStream *self) { self->InitDefault(); }
 void CC_THISCALL S4R_CMemStream_InitWrap(CMemStream *self, uint8_t *buf, uint32_t bufSize) { self->InitWrap(buf, bufSize); }
@@ -199,6 +206,12 @@ uint32_t CC_STDCALL S4R_CMemStream_ReadDword(CMemStream *self) { return self->Re
 void CC_STDCALL S4R_CMemStream_ReadDwordExpect(CMemStream *self, uint32_t expected) { self->ReadDwordExpectSlot(expected); }
 void CC_STDCALL S4R_CMemStream_WriteBytesV(CMemStream *self, const void *src, uint32_t n) { self->WriteBytesSlot(src, n); }
 void CC_STDCALL S4R_CMemStream_WriteDwordV(CMemStream *self, uint32_t v) { self->WriteDwordSlot(v); }
+uint32_t CC_THISCALL S4R_CMemStream_Checksum(CMemStream *self, uint32_t seed)
+{
+    const uint32_t r = self->Checksum(seed);
+    S4R_NO_TAIL_JUMP();
+    return r;
+}
 
 }
 }

@@ -19,6 +19,10 @@ struct CSupplyKindTable {
                                                     const SupplyKindTableEntry *entry);
     /* 0x48C370 (thiscall, ret 4): operator[](const int &): the map of the kind, inserted empty if it is missing */
     CSupplyKindMap *At(const int *kind);
+
+    /* 0x48E5B0 (cdecl, one argument; ret 0): the node of the tree under node whose left child is the nil sentinel (the
+       leftmost node; node itself when its left child is nil) */
+    static SupplyKindTableNode *Leftmost(SupplyKindTableNode *node);
 };
 
 static_assert(sizeof(CSupplyKindTable) == 0x10, "CSupplyKindTable is 0x10 bytes");
@@ -30,5 +34,6 @@ game::ecosector::supply::SupplyInsertResult<game::ecosector::supply::SupplyKindT
     game::ecosector::supply::CSupplyKindTable *self, game::ecosector::supply::SupplyInsertResult<game::ecosector::supply::SupplyKindTableNode> *result,
     const game::ecosector::supply::SupplyKindTableEntry *entry);                                                     /* 0x48C8C0 */
 game::ecosector::supply::CSupplyKindMap *CC_THISCALL S4R_CSupplyKindTable_At(game::ecosector::supply::CSupplyKindTable *self, const int *kind); /* 0x48C370 */
+game::ecosector::supply::SupplyKindTableNode *CC_CDECL S4R_CSupplyKindTable_Leftmost(game::ecosector::supply::SupplyKindTableNode *node); /* 0x48E5B0 */
 
 #endif
