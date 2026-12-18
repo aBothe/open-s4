@@ -17,12 +17,20 @@
 #include "game/CPlayerGameData.hpp"
 #include "game/info/CPlayerInfo.hpp"
 
+/* hook thunk of game::CPlayerManager::SetVtableOnly (0x004F0E40) */
+void CC_CDECL S4R_CPlayerManager_SetVtableOnly();
+
 namespace game {
 
 #define VTBL_CPlayerManager  ((const void *)0x005E8D00)
 
 class CPlayerManager {
 public:
+    static const uint32_t kVtable = 0x005E8D00; /* stored at +0x00 of the object */
+    static const uint32_t kInstance = 0x007D19AC; /* the global object (the store at 0x004F0E40 writes its vptr) */
+
+    /* 0x004F0E40 (cdecl, no arguments; ret 0): stores the vptr at the global object, and nothing else */
+    static void SetVtableOnly();
     /* the player count (0x7D207C) and the local player (0x7D2080): the globals, read and written in place */
     static int &NumPlayers() { return *reinterpret_cast<int *>(0x007D207C); }
     static int &LocalPlayer() { return *reinterpret_cast<int *>(0x007D2080); }

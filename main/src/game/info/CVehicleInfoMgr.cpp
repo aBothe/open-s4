@@ -14,7 +14,20 @@
    4. Unless loadFile is nonzero, call the XML loader 0x0046C810 on this. */
 #include <string.h>
 
+#include "StoreVtable.hpp"
 #include "game/info/CVehicleInfoMgr.hpp"
+
+/* 0x0046CDF0 (cdecl, no arguments; ret 0): stores the vptr at the global object, and nothing else */
+void game::info::CVehicleInfoMgr::SetVtableOnly()
+{
+    StoreVtable<game::info::CVehicleInfoMgr::kVtable>(reinterpret_cast<void *>(game::info::CVehicleInfoMgr::kInstance));
+}
+
+void CC_CDECL S4R_CVehicleInfoMgr_SetVtableOnly()
+{
+    game::info::CVehicleInfoMgr::SetVtableOnly();
+    S4R_NO_TAIL_JUMP();
+}
 
 namespace game::info {
 

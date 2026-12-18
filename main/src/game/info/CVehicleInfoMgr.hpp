@@ -8,10 +8,18 @@
 
 #include "msvc6.h"
 
+/* hook thunk of game::info::CVehicleInfoMgr::SetVtableOnly (0x0046CDF0) */
+void CC_CDECL S4R_CVehicleInfoMgr_SetVtableOnly();
+
 namespace game::info {
 
 class CVehicleInfoMgr {
 public:
+    static const uint32_t kVtable = 0x005CB158; /* stored at +0x00 of the object */
+    static const uint32_t kInstance = 0x00732B94; /* the global object (the store at 0x0046CDF0 writes its vptr) */
+
+    /* 0x0046CDF0 (cdecl, no arguments; ret 0): stores the vptr at the global object, and nothing else */
+    static void SetVtableOnly();
     /* The record table: 0x2B2 dwords at 0x007320C8. A record is 23 dwords (92 bytes) at index d + 6*c (the same index that
        CVehicle uses: word0C + 6 * (byte20 & 0xF)). */
     static constexpr uint32_t kTableAddr = 0x007320C8;
