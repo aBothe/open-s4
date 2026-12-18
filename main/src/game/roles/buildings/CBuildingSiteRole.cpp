@@ -293,9 +293,8 @@ void CBuildingSiteRole::Slot9()
    amount: the kind 7, 0x20 and 0xE with delivered7, delivered32 and delivered14. */
 void CBuildingSiteRole::SendDeliveries(game::simulation::ObjectBase *obj)
 {
-    const uint32_t pos = *reinterpret_cast<const uint32_t *>(reinterpret_cast<const uint8_t *>(obj) + 0x18);
-    const uint32_t x = pos & 0xFFFFu;
-    const int32_t y = static_cast<int32_t>(pos) >> 16;
+    const uint32_t x = static_cast<uint32_t>(obj->pos.X());
+    const int32_t y = obj->pos.Y();
     if (pile7 != 0) SendBatches(x, y, 7u, delivered7);
     if (pile32 != 0) SendBatches(x, y, 0x20u, delivered32);
     if (pile14 != 0) SendBatches(x, y, 0xEu, delivered14);

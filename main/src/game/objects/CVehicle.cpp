@@ -546,11 +546,11 @@ int game::simulation::CVehicle::TurnToHeading(int dir)
 void game::simulation::CVehicle::TurnTowardObject(int id)
 {
     uint8_t *self = (uint8_t *)this;
-    uint8_t *target = GAME_VAR(uint8_t *, 0x00738A4C + 4 * id);
-    uint32_t tpos = *(uint32_t *)(target + 0x18);
-    uint32_t opos = *(uint32_t *)(self + 0x18);
-    int dy = (int)((int32_t)tpos >> 16) - (int)((int32_t)opos >> 16);
-    int dx = (int)(tpos & 0xffffu) - (int)(opos & 0xffffu);
+    const ObjectBase *target = GAME_VAR(ObjectBase *, 0x00738A4C + 4 * id);
+    const game::map::MapPosition tpos = target->pos;
+    const game::map::MapPosition &opos = this->pos;
+    int dy = tpos.Y() - opos.Y();
+    int dx = tpos.X() - opos.X();
     int dir = S4R_HexDirection(dx, dy);
     int dist = TurnToHeading(dir);
 
@@ -559,7 +559,7 @@ void game::simulation::CVehicle::TurnTowardObject(int id)
     uint16_t word = *(uint16_t *)(self + 0x8);
     uint32_t value = *(uint32_t *)(*(uint8_t **)(self + 0x60) + 0x48) + (uint32_t)dist;
     void **subVt = *(void ***)sub;
-    ((void (CC_THISCALL *)(void *, int, unsigned, unsigned, int, unsigned))subVt[3])(sub, 6, value, (unsigned)word, id, tpos);
+    ((void (CC_THISCALL *)(void *, int, unsigned, unsigned, int, unsigned))subVt[3])(sub, 6, value, (unsigned)word, id, static_cast<unsigned>(static_cast<int>(tpos)));
 
     SetField70(static_cast<uint32_t>(game::CGameClock::Tick()));
 
@@ -1133,9 +1133,8 @@ uint32_t game::simulation::CVehicle::FindOwnedNeighbour()
         return 0;
     }
     const uint32_t ownerRef = *reinterpret_cast<const uint32_t *>(*reinterpret_cast<uint8_t *const *>(self + 0x60) + 0x50);
-    const uint32_t packed = *reinterpret_cast<const uint32_t *>(self + 0x18);
-    const int32_t x = static_cast<int32_t>(packed & 0xFFFFu);
-    const int32_t y = static_cast<int32_t>(packed) >> 16;
+    const int32_t x = this->pos.X();
+    const int32_t y = this->pos.Y();
     const uint32_t width = *reinterpret_cast<const uint32_t *>(0x006829A8);
     const int8_t *table = reinterpret_cast<const int8_t *>(0x005F8130);
     for (uint32_t k = 0; k < 91; ++k) {

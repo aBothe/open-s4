@@ -145,9 +145,8 @@ void game::simulation::CWarShip::Slot47()
             int16_t *wa = reinterpret_cast<int16_t *>(entry + 0xA);
             int16_t *wc = reinterpret_cast<int16_t *>(entry + 0xC);
             if (kind == 8 && (*wc < 0 || *wa < 0)) {
-                const uint32_t packed = *reinterpret_cast<uint32_t *>(self + 0x18);
-                *wa = static_cast<int16_t>(packed & 0xFFFFu);
-                *wc = static_cast<int16_t>(static_cast<int32_t>(packed) >> 16);
+                *wa = static_cast<int16_t>(this->pos.X());
+                *wc = static_cast<int16_t>(this->pos.Y());
             }
             const uint32_t pos = static_cast<uint32_t>((static_cast<int32_t>(*wc) << 16) + static_cast<int32_t>(*wa));
             ((void(CC_THISCALL *)(void *, void *, uint32_t, uint32_t))VFUNC(mixin, 0))(mixin, this, pos, 0x100000u);

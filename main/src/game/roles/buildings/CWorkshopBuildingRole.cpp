@@ -125,9 +125,8 @@ void CWorkshopBuildingRole::SetTableEntry(game::simulation::ObjectBase *obj)
     tableEntry = const_cast<uint8_t *>(entry);
     if (entry[6] == 0)
         return;
-    const uint32_t pos = *reinterpret_cast<const uint32_t *>(&obj->pos);
-    const int32_t x = (int32_t)(pos & 0xFFFFu);
-    const int32_t y = (int32_t)pos >> 16;
+    const int32_t x = obj->pos.X();
+    const int32_t y = obj->pos.Y();
     const int32_t cell = (y + (int8_t)entry[0x2B]) * GAME_VAR(int32_t, 0x006829A8) + (int8_t)entry[0x2A] + x;
     uint16_t *cells = GAME_VAR(uint16_t *, 0x00A094C8);
     if (cells[cell] < 0xC000)
@@ -147,9 +146,8 @@ bool CWorkshopBuildingRole::Slot11()
         void *logic = GAME_VAR(void *, 0x00A32A28);
         void *sub = *(void **)((uint8_t *)logic + 0x24);
         const game::simulation::ObjectBase *target = reinterpret_cast<game::simulation::ObjectBase *const *>(0x00738A4Cu)[id];
-        const uint32_t pos = *reinterpret_cast<const uint32_t *>(reinterpret_cast<const uint8_t *>(target) + 0x18);
-        const int x = (int)(pos & 0xFFFFu);
-        const int y = (int)pos >> 16;
+        const int x = target->pos.X();
+        const int y = target->pos.Y();
         ((void (CC_THISCALL *)(void *, int, int, int, int, int, int, int))VFUNC(sub, 4))(sub, 0x3E, 3, x, y, 0, 0, 0);
         ((void (CC_THISCALL *)(void *, unsigned))0x0046C350)(reinterpret_cast<void *>(0x00731EF8), static_cast<unsigned>(id));
         field17E = 0;

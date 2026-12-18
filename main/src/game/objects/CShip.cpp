@@ -171,9 +171,8 @@ void game::simulation::CShip::ApplyCurrentRecord()
         int16_t &wx = *reinterpret_cast<int16_t *>(rec + 0xA);
         int16_t &wy = *reinterpret_cast<int16_t *>(rec + 0xC);
         if (wx < 0 || wy < 0) {
-            const int32_t p = *reinterpret_cast<int32_t *>(self + 0x18);
-            wx = static_cast<int16_t>(p & 0xFFFF);
-            wy = static_cast<int16_t>(p >> 16);
+            wx = static_cast<int16_t>(this->pos.X());
+            wy = static_cast<int16_t>(this->pos.Y());
         }
         [[fallthrough]];
     }

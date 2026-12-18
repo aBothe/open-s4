@@ -609,8 +609,7 @@ void CTowerSoldier::Slot6(game::simulation::ObjectBase *settler)
             uint8_t *t = reinterpret_cast<uint8_t *>(target);
             const uint32_t targetOwner = t[0x20] >> 4;
             if (targetOwner == static_cast<uint32_t>(::game::PlayerTable::Get().LocalPlayer())) {
-                const uint32_t pos = *reinterpret_cast<const uint32_t *>(t + 0x18);
-                reinterpret_cast<game::simulation::AlertSlots *>(0x007792F8)->Add(PosX(pos), PosY(pos));
+                reinterpret_cast<game::simulation::AlertSlots *>(0x007792F8)->Add(target->pos.X(), target->pos.Y());
             }
             ((void(CC_THISCALL *)(void *, int, int))VFUNC(target, 7))(target, value, static_cast<int>(owner));
             field30 = static_cast<uint32_t>(game::CGameClock::Tick());
