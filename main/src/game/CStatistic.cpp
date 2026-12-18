@@ -510,6 +510,42 @@ void CC_THISCALL S4R_Statistic_UpdatePlayers(char *self)
         S4R_PlayerStat_Update((char *)self + 0x112C + 0x1128 * (p - 1), p);
 }
 
+/* 0x4B9BD0: CStatistic::SetFightingStrength (thiscall, two stack arguments; ret 8). The player is checked (1..8, else
+   nothing happens); a positive value is scaled as value * 256 / 100 (the 32-bit product, divided with sign), raised to
+   the record's +0xBA0 when it is below it, and capped at 0x180 otherwise. The value is stored at +0x1124 and the
+   player's statistic is updated. */
+void CStatistic::SetFightingStrength(int player, int value)
+{
+    if (player < 1 || player >= 9)
+        return;
+    char *rec = (char *)this + 0x112C + 0x1128 * (player - 1);
+    int   v   = 0;
+    if (value > 0) {
+        v = (int)((uint32_t)value << 8) / 100;
+        int minimum = STAT_I(rec, 0xBA0);
+        if (v >= minimum) {
+            if (v > 0x180)
+                v = 0x180;
+        } else {
+            v = minimum;
+        }
+    }
+    STAT_I(rec, 0x1124) = v;
+    S4R_PlayerStat_Update(rec, player);
+}
+
+/* the fighting strength of a player: the +0xBC0 of the record (players 1..8; the caller checks the player) */
+int CStatistic::PlayerFightingStrength(int player)
+{
+    return STAT_I((char *)this + 0x112C + 0x1128 * (player - 1), 0xBC0);
+}
+
+/* 0x4B9BD0: thunk to CStatistic::SetFightingStrength (thiscall, ret 8) */
+void CC_THISCALL S4R_CStatistic_SetFightingStrength(game::simulation::CStatistic *self, int player, int value)
+{
+    self->SetFightingStrength(player, value);
+}
+
 /* 0x4BA120: CStatistic::Update; once in a game, when the settings' +0x2C0 is positive, the 0xAC bytes
    at +0xA08 of each of the 9 records are copied to +0x107C */
 void CC_THISCALL S4R_Statistic_Update(char *self)

@@ -98,6 +98,16 @@ struct CStatistic {
     /* 0x4B9B90 (thiscall, one stack argument: the player; ret 4): the dword at +0x1068 of the player's block
        (stride 0x1128). The name is a guess: the field's meaning is not known. */
     uint32_t    PlayerWord1068(uint32_t player);
+
+    /* 0x4B9BD0 (thiscall, two stack arguments: the player and the value; ret 8): the fighting strength of a player, set by
+       the script command SetFightingStrength. Players 1..8 only. A value above 0 is scaled to the record (value * 256 / 100,
+       signed); the result is raised to the record's +0xBA0 when it is below it and capped at 0x180 otherwise; a value of 0
+       or less stores 0. The result goes to +0x1124, then S4R_PlayerStat_Update runs for the player. */
+    void        SetFightingStrength(int player, int value);
+
+    /* the fighting strength of a player: the value at +0xBC0 of the record, set by S4R_PlayerStat_Update (read by the script
+       command GetOffenceFightingStrength). Players 1..8 only. */
+    int         PlayerFightingStrength(int player);
 };
 }
 
@@ -157,5 +167,8 @@ uint32_t CC_THISCALL S4R_CStatistic_PlayerWordBA0(game::simulation::CStatistic *
 uint32_t CC_THISCALL S4R_CStatistic_PlayerWord1070(game::simulation::CStatistic *self, uint32_t player);
 /* 0x4B9B90 (thiscall, one stack argument; ret 4): thunk to CStatistic::PlayerWord1068 */
 uint32_t CC_THISCALL S4R_CStatistic_PlayerWord1068(game::simulation::CStatistic *self, uint32_t player);
+
+/* 0x4B9BD0 (thiscall, two stack arguments; ret 8): thunk to CStatistic::SetFightingStrength */
+void CC_THISCALL S4R_CStatistic_SetFightingStrength(game::simulation::CStatistic *self, int player, int value);
 
 #endif

@@ -39,6 +39,11 @@ void CC_CDECL S4R_LuaConstantLibraries(SLuaHolder *holder);
 void CC_CDECL S4R_LuaFunctionLibraries(SLuaHolder *holder);
 /* test switch: reads the library entries back through the Lua API and logs the counts (S4REBUILD_LUACHECK) */
 void CC_CDECL S4R_LuaCheckLibraries(SLuaHolder *holder);
+
+/* the fighting strength commands (ScriptFightingStrength.cpp): cdecl Lua C functions; they read the player (and the value
+   for the setter) from the Lua stack. 0x4840A0 and 0x484960. */
+int  CC_CDECL S4R_LuaGetOffenceFightingStrength(void);
+void CC_CDECL S4R_LuaSetFightingStrength(void);
 }
 
 #endif
