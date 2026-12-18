@@ -71,7 +71,7 @@ bool CStorageBuildingRole::Slot11()
 {
     if (ownerId == 0)
         return true;
-    void *object = GAME_VAR(void **, 0x00738A4C)[ownerId];
+    void *object = reinterpret_cast<void **>(0x00738A4C)[ownerId];
     const uint32_t sector = ((uint32_t (CC_THISCALL *)(void *))0x004202D0)(object);
     void *cell = GAME_VAR(void **, 0x007798A4)[sector];
     for (int j = 1; j < 0x2B; ++j)

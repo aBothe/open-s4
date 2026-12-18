@@ -37,7 +37,7 @@ inline void AddListedRecords(const uint16_t *begin, const uint16_t *end, uint8_t
         return;
     const int32_t count = static_cast<int32_t>(end - begin);
     for (int32_t i = 0; i < count; ++i) {
-        game::simulation::ObjectBase *listed = GAME_VAR(game::simulation::ObjectBase **, 0x00738A4C)[begin[i]];
+        game::simulation::ObjectBase *listed = reinterpret_cast<game::simulation::ObjectBase **>(0x00738A4C)[begin[i]];
         if (reinterpret_cast<const uint8_t *>(listed)[0x49] == 1) {
             ((void (CC_STDCALL *)(void *))0x0041A2A0)(record);
             record += 0x10;

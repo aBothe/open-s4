@@ -35,7 +35,7 @@ void CSimpleBuildingRole::Slot5(game::simulation::ObjectBase *obj, uintptr_t *ou
     block[0x2CB] = static_cast<uint8_t>(*reinterpret_cast<const uint32_t *>(0x007D19C4u + group * 48u));
     ((void (CC_THISCALL *)(void *, void *, uint32_t))0x00429930)(this, out, group);
     if (byte1D == 1 && obj->word0C == 0x1B)
-        ((void (CC_THISCALL *)(void *, void *))0x004544B0)(GAME_VAR(game::simulation::ObjectBase **, 0x00738A4C)[targetId], block + 0xC8);
+        ((void (CC_THISCALL *)(void *, void *))0x004544B0)(reinterpret_cast<game::simulation::ObjectBase **>(0x00738A4C)[targetId], block + 0xC8);
 }
 
 /* 0x4255F0 (thiscall, no arguments; ret 0): the destructor body, stores the IBuildingRole vptr */

@@ -150,7 +150,7 @@ int32_t CMilitaryBuildingRole::Slot27(int32_t size)
     const int32_t count = ((int32_t (CC_STDCALL *)(int32_t))0x004297D0)(size);
     if (count <= 0)
         return 0;
-    game::simulation::ObjectBase *object = GAME_VAR(game::simulation::ObjectBase **, 0x00738A4C)[ownerId];
+    game::simulation::ObjectBase *object = reinterpret_cast<game::simulation::ObjectBase **>(0x00738A4C)[ownerId];
     if (object != nullptr && static_cast<int>(object->kind) == 8 && (object->field14 & 0x4000000) == 0) {
         const int32_t difference = static_cast<int32_t>(reinterpret_cast<const uint8_t *>(object)[0x21]) - count;
         if (difference > 0)

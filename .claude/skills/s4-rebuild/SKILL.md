@@ -231,6 +231,15 @@ et\`.
 - A subagent's mapping of callees is a read-only report: verify its key claims (the `ret` size, the arithmetic) in
   the disassembly before relying on them.
 - Each hook's 5 expected bytes come from the exe with pefile. Labels in `kHooks` contain no commas.
+- Read the addressing mode of every global before writing its access. `GAME_VAR(T, addr)` expands to `*(T *)addr`, so
+  `GAME_VAR(T *, addr)[i]` reads element 0 and then indexes that value. For an array at a fixed address write
+  `reinterpret_cast<T *>(addr)[i]`. Check the disassembly: `mov reg, [addr]` then `[reg + idx*4]` means the original
+  dereferences a pointer (then `GAME_VAR(T *, addr)` is right); `[idx*4 + addr]` means `addr` is the array base.
+  Sweep a file for the pattern `GAME_VAR\([^)]*\*\*, *0x[0-9A-Fa-f]+\)\[` before the build. Not reached by a test
+  route is not checked: storage slot 11 and military slot 27 carried this bug and passed because their branches were
+  not on the test routes.
+- A port that reads a global only in one branch is checked on a route that takes that branch, or the branch is
+  named as unverified in the commit message.
 
 ## Generalizing same-behaving code: shared helpers, not copies
 - When two or more rebuilt functions run the same instructions with the same callees, the block goes into one helper
