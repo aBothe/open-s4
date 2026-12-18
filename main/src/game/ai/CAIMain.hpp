@@ -51,6 +51,9 @@ public:
      * the original 0x4B77A0 (the counter the original 0x4B7760 adds to; the counter is clamped at 0). No caller in the sources yet.
      * Static: it does not use this. */
     static void SubtractFromPlayerCounter(uint32_t player, uint32_t value);
+    /* 0x508EE0 (cdecl, two arguments: the player, the kind; ret 0): the counter of the kind for the player, the dword at
+     * 0x72CDD8 + (kind + 67 * player) * 4 (the table's owner is not named). Static: it does not use this. */
+    static uint32_t PlayerKindCount(uint32_t player, uint32_t kind);
     /* 0x50E9A0 (cdecl, four arguments: x, y, from, to; ret 0): the event 2 move of the cell weights (the body is in CAIMain.cpp,
      * with TransferCellWeight's comment). Static: it does not use this. */
     static void TransferCellWeight(int x, int y, int from, int to);
@@ -125,6 +128,7 @@ void *CC_THISCALL S4R_CAIMain_GlobalForKind(game::ai::CAIMain *self, int kind); 
 void CC_THISCALL S4R_CAIMain_NoOpSlot14(game::ai::CAIMain *self, int arg);                /* 0x50B470 (slot 14) */
 void CC_CDECL S4R_CAIMain_AddToPlayerCounter(uint32_t player, uint32_t value);            /* 0x5096A0 (ret 0) */
 void CC_CDECL S4R_CAIMain_SubtractFromPlayerCounter(uint32_t player, uint32_t value);     /* 0x5096C0 (ret 0) */
+uint32_t CC_CDECL S4R_CAIMain_PlayerKindCount(uint32_t player, uint32_t kind);  /* 0x508EE0 (ret 0) */
 void CC_CDECL S4R_CAIMain_TransferCellWeight(int x, int y, int from, int to);            /* 0x50E9A0 (ret 0) */
 void CC_CDECL S4R_CAIMain_UpdateCellNeighbourhood(int cellX, int cellY);                      /* 0x50E900 (ret 0) */
 void CC_CDECL S4R_CAIMain_UpdateAroundPosition(int x, int y);                                 /* 0x50E980 (ret 0) */

@@ -503,6 +503,22 @@ void CC_CDECL S4R_CAIMain_SubtractFromPlayerCounter(uint32_t player, uint32_t va
     S4R_NO_TAIL_JUMP();   /* keeps the ret 0 here (no tail jump to the static body) */
 }
 
+/* 0x508EE0 (cdecl, two arguments: the player, the kind; ret 0): the table at 0x72CDD8 has one dword for each player and kind,
+   67 kinds a player (the table's owner is not named). */
+#define AI_PLAYER_KIND_COUNT_STRIDE 67
+uint32_t CAIMain::PlayerKindCount(uint32_t player, uint32_t kind)
+{
+    return reinterpret_cast<const uint32_t *>(0x0072CDD8)[kind + AI_PLAYER_KIND_COUNT_STRIDE * player];
+}
+
+/* 0x508EE0 */
+uint32_t CC_CDECL S4R_CAIMain_PlayerKindCount(uint32_t player, uint32_t kind)
+{
+    const uint32_t result = CAIMain::PlayerKindCount(player, kind);
+    S4R_NO_TAIL_JUMP();   /* keeps the ret 0 here (no tail jump to the static body) */
+    return result;
+}
+
 void CAIMain::UpdateAroundPosition(int x, int y)
 {
     UpdateCellNeighbourhood(x >> 4, y >> 4);

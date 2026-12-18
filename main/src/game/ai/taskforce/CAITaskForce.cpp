@@ -34,6 +34,16 @@ void CAITaskForce::UnlinkPartner() {
     }
 }
 
+/* 0x514970 (thiscall, one stack argument, ret 4). See the header. */
+void CAITaskForce::LinkPartner(CAITaskForce *other) {
+    UnlinkPartner();
+    if (other) {
+        other->UnlinkPartner();
+        partner = other;
+        other->partner = this;
+    }
+}
+
 /* 0x514940: every member of the child list gets owner, prev and next cleared; then the list is cleared */
 void CAITaskForce::ClearChildren() {
     CAITaskForceMember *m = childHead;
@@ -498,6 +508,12 @@ void CC_THISCALL S4R_CAITaskForce_ClearChildren(CAITaskForce *self) {
 /* 0x5149B0 */
 void CC_THISCALL S4R_CAITaskForce_UnlinkPartner(CAITaskForce *self) {
     self->UnlinkPartner();
+}
+
+/* 0x514970 */
+void CC_THISCALL S4R_CAITaskForce_LinkPartner(CAITaskForce *self, CAITaskForce *other) {
+    self->LinkPartner(other);
+    S4R_NO_TAIL_JUMP();
 }
 
 /* 0x515530 */

@@ -68,6 +68,9 @@ public:
     void DtorBody();
     /* 0x5149B0 (thiscall, ret 0): clears the partner link on both sides. */
     void UnlinkPartner();
+    /* 0x514970 (thiscall, one stack argument, ret 4): links this task force with the other one. This one's partner is cleared
+       first (UnlinkPartner); a null other stops there. Else the other one's partner is cleared, and both sides point at each other. */
+    void LinkPartner(CAITaskForce *other);
     /* 0x514940 (thiscall, ret 0): clears every member of the child list and the list itself. */
     void ClearChildren();
     /* 0x5148A0 (thiscall, one argument, ret 4): removes a member from the child list; returns one of the AI_TF_REMOVE_*. */
@@ -183,6 +186,7 @@ uint8_t CC_THISCALL S4R_CAITaskForce_TestFlagMode(game::ai::taskforce::CAITaskFo
 void CC_THISCALL S4R_CAITaskForceReservoir_Slot10(game::ai::taskforce::CAITaskForce *self);                                         /* 0x50CB20 (slot 10, ret 0) */
 uint8_t CC_THISCALL S4R_CAITaskForceDerived_Slot8(game::ai::taskforce::CAITaskForceDerived *self, uint32_t kind, uint32_t b, uint32_t c); /* 0x516D20 (slot 8, ret 0xC) */
 void CC_THISCALL S4R_CAITaskForce_UnlinkPartner(game::ai::taskforce::CAITaskForce *self);                                    /* 0x5149B0 (ret 0) */
+void CC_THISCALL S4R_CAITaskForce_LinkPartner(game::ai::taskforce::CAITaskForce *self, game::ai::taskforce::CAITaskForce *other); /* 0x514970 (thiscall, one stack argument, ret 4) */
 void CC_CDECL S4R_CAITaskForce_UnlinkGlobal(game::ai::taskforce::CAITaskForce *tf);                                          /* 0x515530 (cdecl, ret 0) */
 void CC_CDECL S4R_CAITaskForce_LinkGlobal(game::ai::taskforce::CAITaskForce *tf);                                            /* 0x5154F0 (cdecl, ret 0) */
 int32_t CC_CDECL S4R_CAITaskForce_TotalNumberOfTaskForces();                                                                 /* 0x5154E0 (cdecl, ret 0) */

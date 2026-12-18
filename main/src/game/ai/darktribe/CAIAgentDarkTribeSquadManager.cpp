@@ -14,7 +14,7 @@
  *
  * The helpers are not the squad family's (CAIAgentSquads): AttachMembers takes the node whose flag 0x20000000 is clear (not the
  * link test), and LinkNodes' second search has no type test. MarkObjects walks the objects of a kind with the original's
- * iterator (0x50BBC0, 0x50BBE0, 0x50BC00: boundary, shared with other code) and marks the owner's slot with each object whose
+ * iterator (0x50BBE0, 0x50BC00: boundary, shared with other code; the fill 0x50BBC0 is SAIKindIterator::Init) and marks the owner's slot with each object whose
  * lookup (0x508400) is empty or has a zero word at +8.
  *
  * The tick (0x504B80, ret 8): arg1 is the game time T. The phase (+0x28) selects one of four MarkObjects calls, then the
@@ -33,6 +33,7 @@
 #include "game/ai/AIConstants.hpp"
 #include "game/ai/agents/CAIAgent.hpp"
 #include "game/ai/darktribe/CAIAgentDarkTribeSquadManager.hpp"
+#include "game/ai/darktribe/SAIKindIterator.hpp"
 #include "game/ai/taskforce/CAITaskForce.hpp"
 #include "game/ai/taskforce/CAITaskForce.hpp"
 
@@ -49,14 +50,6 @@ namespace game::ai::darktribe {
 #define AI_DT_SQUAD_DRAW_BASE   0x1F4                           /* 500: added to the node's flagsStamp with the draw */
 #define AI_DT_SQUAD_MINCOUNT    0x10000                         /* the start of the minimum search */
 
-/* the object iterator of MarkObjects (0x50BBC0 fills it: kind at +0, the current object at +4, the player at +8; the
-   iterator 0x50BBE0 / 0x50BC00 move the current object) */
-struct SAIKindIterator {
-    uint32_t kind;
-    void *current;
-    uint32_t player;
-};
-static_assert(sizeof(SAIKindIterator) == 12, "SAIKindIterator size");
 
 
 /* 0x5114E0 (ret 0): the body. The original jumps to the base body (0x5030F0); the same call here. */
@@ -150,7 +143,7 @@ void CAIAgentDarkTribeSquadManager::MarkObjects(uint32_t kind, uint32_t slot)
         return;
     uint32_t p = owner->PlayerIndex();
     SAIKindIterator it;
-    FUN_0050BBC0_IterInit(&it, p, kind);
+    it.Init(p, kind);
     void *obj = FUN_0050BBE0_IterFirst(&it);
     uint32_t count = 0;
     while (obj != nullptr) {
