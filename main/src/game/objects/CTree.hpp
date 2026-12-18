@@ -27,6 +27,11 @@ public:
 
     /* 0x413280 (thiscall, no arguments; ret 0; virtual slot 15): returns the constant 22 */
     int32_t ReturnTwentyTwo();
+
+    /* 0x413240 (thiscall, one argument: the flag, its low byte; ret 4; virtual slot 28). The lookup CDecoObject::LookupWord0C
+       (0x40DA00, the flag as a bool) gives r; w is the word at +0x0C. Returns r when r == w; r when buildOver (+0x44) is
+       nonzero; w when the byte flag49 (+0x49) is 1; else 0. The name is a guess. */
+    int32_t ResolveWord0C(int32_t flag);
     /* 0x412C60 (thiscall, no arguments; ret 0): sets the vtable to CTree's and runs the decorative interface's destructor */
     void Destruct();
 };
@@ -38,6 +43,7 @@ int CC_THISCALL S4R_CTree_ClassWord(game::simulation::CTree *self);
 game::simulation::CTree *CC_THISCALL S4R_CTree_ScalarDeleting(game::simulation::CTree *self, unsigned flags);
 int32_t CC_THISCALL S4R_CTree_ReturnOne(game::simulation::CTree *self, int32_t unused);
 int32_t CC_THISCALL S4R_CTree_ReturnTwentyTwo(game::simulation::CTree *self);
+int32_t CC_THISCALL S4R_CTree_ResolveWord0C(game::simulation::CTree *self, int32_t flag); /* 0x413240 */
 void CC_THISCALL S4R_CTree_Destruct(game::simulation::CTree *self);
 
 #endif

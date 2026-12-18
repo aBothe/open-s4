@@ -61,6 +61,29 @@ int32_t CC_THISCALL S4R_CTree_ReturnTwentyTwo(game::simulation::CTree *self)
     return result;
 }
 
+/* 0x413240 (thiscall, one argument: the flag; ret 4; virtual slot 28): see CTree.hpp. The decorative fields are read through
+   CDecoObject (the same layout): buildOver at +0x44, flag49 at +0x49; the word at +0x0C is the one LookupWord0C falls back to. */
+int32_t game::simulation::CTree::ResolveWord0C(int32_t flag)
+{
+    CDecoObject *deco = reinterpret_cast<CDecoObject *>(this);
+    const int32_t word = *reinterpret_cast<const uint16_t *>(reinterpret_cast<const uint8_t *>(this) + 0x0C);
+    const int32_t found = deco->LookupWord0C((flag & 0xFF) != 0);
+    if (found == word)
+        return found;
+    if (static_cast<uint8_t>(deco->buildOver) != 0)
+        return found;
+    if (deco->flag49 == 1)
+        return word;
+    return 0;
+}
+
+int32_t CC_THISCALL S4R_CTree_ResolveWord0C(game::simulation::CTree *self, int32_t flag)
+{
+    const int32_t result = self->ResolveWord0C(flag);
+    S4R_NO_TAIL_JUMP();
+    return result;
+}
+
 /* 0x413230 (thiscall, one argument; ret 4; virtual slot 6): the constant 1 */
 int32_t game::simulation::CTree::ReturnOne(int32_t unused)
 {

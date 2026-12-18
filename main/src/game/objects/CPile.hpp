@@ -76,6 +76,16 @@ public:
 
     /* 0x41A9E0 (thiscall, one argument; ret 4; virtual slot 18): when the argument is 0, returns the word at +0x52 zero-extended; otherwise returns 0 */
     uint16_t ReturnWord52WhenZero(int32_t arg);
+
+    /* 0x41A980 (thiscall, two arguments: the skip flag, the value; ret 8; virtual slot 17). A nonzero skip flag does nothing.
+       With a zero flag and a positive value, the word at +0x52 takes the value and bit 0x20 of field14 is set. Otherwise bit
+       0x20 is cleared and, when the word at +0x52 is nonzero, ReleaseTaskLists (0x41A790) runs, the word is cleared and the
+       role's slot 15 gets (this, the old word). The name is a guess. */
+    void SetWord52OrRelease(int32_t skip, int32_t value);
+
+    /* 0x41A840 (thiscall, one argument: the event; ret 4; virtual slot 27). Event number 7 runs the role's slot 16 and event
+       number 8 the role's slot 17, each with (role, this); then bit 31 of field14 is set. The name is a guess. */
+    void HandleRoleEvent(const CEntityEvent *entityEvent);
     /* 0x41A900 (thiscall, one argument; ret 4; virtual slot 28): the sub-record list (+0x5C) is visited with the argument
        (game::simulation::VisitEntriesSlot20, 0x41BB60). The name is a guess. */
     void VisitSubRecordSlot20(uint32_t arg);
@@ -190,5 +200,7 @@ unsigned CC_CDECL S4R_CPile_IdIfPile(unsigned id);
 int CC_THISCALL S4R_CPile_AddAmount(game::simulation::CPile *self, int count);
 void CC_THISCALL S4R_CPile_TakeAmount(game::simulation::CPile *self, int count);
 void CC_THISCALL S4R_CPile_CountAmount(game::simulation::CPile *self, int amount, int sector);
+void CC_THISCALL S4R_CPile_SetWord52OrRelease(game::simulation::CPile *self, int32_t skip, int32_t value); /* 0x41A980 */
+void CC_THISCALL S4R_CPile_HandleRoleEvent(game::simulation::CPile *self, const game::simulation::CEntityEvent *entityEvent); /* 0x41A840 */
 
 #endif

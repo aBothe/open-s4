@@ -415,3 +415,45 @@ int32_t CC_THISCALL S4R_CPile_ReturnWord52WhenZero(game::simulation::CPile *self
     S4R_NO_TAIL_JUMP();
     return result;
 }
+
+/* 0x41A980 (virtual slot 17; thiscall, two arguments; ret 8): see CPile.hpp. The role's slot 15 is called with (this, old word) */
+void game::simulation::CPile::SetWord52OrRelease(int32_t skip, int32_t value)
+{
+    if (skip != 0)
+        return;
+    if (value > 0) {
+        word52 = static_cast<uint16_t>(value);
+        field14 |= 0x20;
+        return;
+    }
+    field14 &= ~0x20;
+    if (word52 == 0)
+        return;
+    ReleaseTaskLists(this);
+    const int old = word52;
+    word52 = 0;
+    ((void (CC_THISCALL *)(void *, CPile *, int))VFUNC(role, 15))(role, this, old);
+}
+
+void CC_THISCALL S4R_CPile_SetWord52OrRelease(game::simulation::CPile *self, int32_t skip, int32_t value)
+{
+    self->SetWord52OrRelease(skip, value);
+    S4R_NO_TAIL_JUMP();
+}
+
+/* 0x41A840 (virtual slot 27; thiscall, one argument: the event; ret 4): see CPile.hpp */
+void game::simulation::CPile::HandleRoleEvent(const CEntityEvent *entityEvent)
+{
+    const int number = entityEvent->event;
+    if (number == 7)
+        ((void (CC_THISCALL *)(void *, CPile *))VFUNC(role, 16))(role, this);
+    else if (number == 8)
+        ((void (CC_THISCALL *)(void *, CPile *))VFUNC(role, 17))(role, this);
+    field14 |= static_cast<int>(0x80000000u);
+}
+
+void CC_THISCALL S4R_CPile_HandleRoleEvent(game::simulation::CPile *self, const game::simulation::CEntityEvent *entityEvent)
+{
+    self->HandleRoleEvent(entityEvent);
+    S4R_NO_TAIL_JUMP();
+}
