@@ -10,6 +10,70 @@ namespace game::map {
 
 class CTiling {
 public:
+    /* The game's tiling globals, by their addresses. Each name comes from its uses in this class (the readers and writers
+       are named in the comment); the original's own names are not known. */
+
+    /* 0x9A4134 (dword): the map width in cells. Setup stores it; Init, the cell loops and the block tables read it. */
+    static constexpr uintptr_t kGridWidth = 0x009A4134;
+    /* 0x9A4138 (dword): width * width, the cell count. Setup stores it; ReturnGlobalAtLeastOne reads it. */
+    static constexpr uintptr_t kGridCellCount = 0x009A4138;
+    /* 0x9A413C: the cell records, 4 bytes per cell. Setup stores the pointer; byte +1 is the kind (Init compares it with 8),
+       byte +3 holds the edge flag 0x80 (UpdateEdgeFlag). */
+    static constexpr uintptr_t kCellRecords = 0x009A413C;
+    /* 0x9A4140: one flag byte per cell; bit 0 marks a cell that is excluded (SetBorderFlags, Init, BuildFlagged). */
+    static constexpr uintptr_t kCellFlags = 0x009A4140;
+    /* 0x9A4144: the extra pointer of Setup; Init hands it to the fog object together with the cells. */
+    static constexpr uintptr_t kCellExtra = 0x009A4144;
+    /* 0x9A4124: two grid pointers, one per pass (pass 0 at 0x9A4124, pass 1 at 0x9A4128): a uint16 per cell with the tile
+       record index of the cell. Init stores table124 and table128; Publish and FindNeighbour index them by the pass. */
+    static constexpr uintptr_t kTileIdGrids = 0x009A4124;
+    /* 0x9A40F8 (dword): set to 1 at the end of Init and cleared by ResetTables; Tick runs its work only while it is set. The
+       name is a guess from those uses. */
+    static constexpr uintptr_t kIsActive = 0x009A40F8;
+    /* 0x9A4130 (dword): set by Setup, cleared with the four words 0x9A4134..0x9A4140 by ClearGlobalWords. */
+    static constexpr uintptr_t kGeometrySet = 0x009A4130;
+    /* 0x9A40FC (dword): the sum of the entry counts of the blocks (BuildBlocks adds one count per block). The name is a guess
+       from that use; ReturnGlobalDifference subtracts it from the cell count. */
+    static constexpr uintptr_t kBlockEntryTotal = 0x009A40FC;
+    /* 0x9A4100 (nine dwords, by owner 0..8): the tiles with bit 28 in their flags, counted per owner (low nibble) by BuildBlocks. */
+    static constexpr uintptr_t kFlaggedTilesByOwner = 0x009A4100;
+    /* 0x9A40E8 (dword): the last record of the free list (RebuildFreeList); InitRecords sets 0x7FFE. */
+    static constexpr uintptr_t kLastFreeTile = 0x009A40E8;
+
+    /* 0x9040F8: the table of 20-byte tile records (TileRecord). The field offsets are +4 sector, +6 eco sector, +8 position,
+       +0xC previous link, +0xE next link (see TileRecord.hpp). */
+    static constexpr uintptr_t kTileRecords = 0x009040F8;
+    /* 0x869D3C (dword): the tile count, the highest record in use (AllocRecord raises it, RebuildFreeList and ReserveTiles
+       move it; Publish takes the count plus one as the base of the new records). */
+    static constexpr uintptr_t kTileCount = 0x00869D3C;
+    /* 0x904060 (dword): the number of records in use (RebuildFreeList sets it, AllocRecord and FreeRecord move it). */
+    static constexpr uintptr_t kUsedTileCount = 0x00904060;
+    /* 0x9041B4 (dword): the next record to hand out (the pending index of AllocRecord). It lies inside record 9's position
+       field, as the original does. */
+    static constexpr uintptr_t kNextFreeTile = 0x009041B4;
+    /* 0x9040D8: the six neighbour offsets of UpdateEdgeFlag (dwords: -1 - W, -W, -1, 1, W, W + 1); Setup writes them. */
+    static constexpr uintptr_t kEdgeNeighbourOffsets = 0x009040D8;
+    /* 0x83DADC: 19 dwords, dy * W + dx of the byte pairs at 0x66E6EC; Setup writes them, CTilingBlock::BuildFlagged reads them. */
+    static constexpr uintptr_t kNeighbourOffsets19 = 0x0083DADC;
+    /* 0x832828: one byte of owner bits per 16 x 16 block (2 bytes per block, 0x80 per row of blocks); MarkOwnerBits sets them,
+       BlockOwners and RebuildBlockTables fill them. */
+    static constexpr uintptr_t kBlockOwnerBits = 0x00832828;
+    /* 0x83DC2C: the head and tail record of the tile chain of each block (a word each, 4 bytes per block), used by LinkTile,
+       UnlinkTile, BlockOwners and ClearOwnerBits. */
+    static constexpr uintptr_t kBlockTileChains = 0x0083DC2C;
+
+    /* 0x849D34 (dword per sector id): the number of cells of each sector. CountSectors adds one per cell with that sector. */
+    static constexpr uintptr_t kSectorCells = 0x00849D34;
+    /* 0x8F3E0C (dword per eco sector id): the number of cells of each eco sector; -1 for an unused id (RebuildSectors sets it).
+       CountSectors adds one per cell with that eco sector. */
+    static constexpr uintptr_t kEcoSectorCells = 0x008F3E0C;
+    /* 0x8348B8 (dword): the last eco sector id handed out when no eco sector manager is used (RebuildSectors). */
+    static constexpr uintptr_t kNextEcoSectorId = 0x008348B8;
+    /* 0x86BE00 (dword): the search cursor of PositionOfEcoSector (a record index). */
+    static constexpr uintptr_t kEcoSearchCursor = 0x0086BE00;
+    /* 0x86BE04 (a word per eco sector id): the record index last seen for each eco sector, the cache of PositionOfEcoSector. */
+    static constexpr uintptr_t kEcoSectorRecordCache = 0x0086BE04;
+
     /* the object the pointer at 0x5F916C holds (read on every call; a test may replace it) */
     static CTiling *Current() { return *reinterpret_cast<CTiling *const *>(0x005F916C); }
 

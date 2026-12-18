@@ -28,7 +28,7 @@ namespace game::map {
 /* 0x522DA0 (thiscall, one argument, ret 4; vtable slot 9): the int32 at the table 0x849D34 indexed by the argument, not below 0 */
 int32_t CTiling::ClampedTable849D34(int32_t index)
 {
-    const int32_t value = GAME_VAR(int32_t, 0x00849D34 + static_cast<uintptr_t>(static_cast<uint32_t>(index)) * 4);
+    const int32_t value = GAME_VAR(int32_t, kSectorCells + static_cast<uintptr_t>(static_cast<uint32_t>(index)) * 4);
     return value < 0 ? 0 : value;
 }
 
@@ -39,7 +39,7 @@ int32_t CTiling::NegativeOrZeroTable8F3E0C(int32_t index)
     if (static_cast<uint32_t>(index) >= 0x4000) {
         return 0;
     }
-    const int32_t value = GAME_VAR(int32_t, 0x008F3E0C + static_cast<uintptr_t>(static_cast<uint32_t>(index)) * 4);
+    const int32_t value = GAME_VAR(int32_t, kEcoSectorCells + static_cast<uintptr_t>(static_cast<uint32_t>(index)) * 4);
     return value < 0 ? value : 0;
 }
 
@@ -50,12 +50,12 @@ uint32_t CTiling::PositionOfEcoSector(int32_t ecoSector)
     if (id - 1 >= 0x3FFF) {
         return 0;
     }
-    if (GAME_VAR(int32_t, 0x008F3E0C + static_cast<uintptr_t>(id) * 4) <= 0) {
+    if (GAME_VAR(int32_t, kEcoSectorCells + static_cast<uintptr_t>(id) * 4) <= 0) {
         return 0;
     }
 
     /* the cached record: its index is the word at 0x86BE04 + 2 * id, used when it lies in 10 .. 0x7FFE */
-    const uint32_t cached = GAME_VAR(uint16_t, 0x0086BE04 + static_cast<uintptr_t>(id) * 2);
+    const uint32_t cached = GAME_VAR(uint16_t, kEcoSectorRecordCache + static_cast<uintptr_t>(id) * 2);
     if (cached - 10 <= 0x7FF4) {
         const uintptr_t record = 0x009040F8 + static_cast<uintptr_t>(cached) * 20;
         if (GAME_VAR(uint32_t, record) < 0xFFFFFFFD && GAME_VAR(uint16_t, record + 6) == id) {
@@ -64,11 +64,11 @@ uint32_t CTiling::PositionOfEcoSector(int32_t ecoSector)
     }
 
     /* the scan: from the cursor (reset to 10 when it is below 10 or above the count), then from 10 to the cursor */
-    int32_t cursor = GAME_VAR(int32_t, 0x0086BE00);
-    const int32_t count = GAME_VAR(int32_t, 0x00869D3C);
+    int32_t cursor = GAME_VAR(int32_t, kEcoSearchCursor);
+    const int32_t count = GAME_VAR(int32_t, kTileCount);
     if (cursor < 10 || cursor > count) {
         cursor = 10;
-        GAME_VAR(int32_t, 0x0086BE00) = 10;
+        GAME_VAR(int32_t, kEcoSearchCursor) = 10;
     }
 
     for (int32_t r = cursor; r <= count; ++r) {
@@ -76,9 +76,9 @@ uint32_t CTiling::PositionOfEcoSector(int32_t ecoSector)
         if (GAME_VAR(uint32_t, record) < 0xFFFFFFFD) {
             const uint32_t key = GAME_VAR(uint16_t, record + 6);
             if (static_cast<int32_t>(key) > 0) {
-                GAME_VAR(uint16_t, 0x0086BE04 + static_cast<uintptr_t>(key) * 2) = static_cast<uint16_t>(r);
+                GAME_VAR(uint16_t, kEcoSectorRecordCache + static_cast<uintptr_t>(key) * 2) = static_cast<uint16_t>(r);
                 if (key == id) {
-                    GAME_VAR(int32_t, 0x0086BE00) = r;
+                    GAME_VAR(int32_t, kEcoSearchCursor) = r;
                     return GAME_VAR(uint32_t, record + 8);
                 }
             }
@@ -89,15 +89,15 @@ uint32_t CTiling::PositionOfEcoSector(int32_t ecoSector)
         if (GAME_VAR(uint32_t, record) < 0xFFFFFFFD) {
             const uint32_t key = GAME_VAR(uint16_t, record + 6);
             if (static_cast<int32_t>(key) > 0) {
-                GAME_VAR(uint16_t, 0x0086BE04 + static_cast<uintptr_t>(key) * 2) = static_cast<uint16_t>(r);
+                GAME_VAR(uint16_t, kEcoSectorRecordCache + static_cast<uintptr_t>(key) * 2) = static_cast<uint16_t>(r);
                 if (key == id) {
-                    GAME_VAR(int32_t, 0x0086BE00) = r;
+                    GAME_VAR(int32_t, kEcoSearchCursor) = r;
                     return GAME_VAR(uint32_t, record + 8);
                 }
             }
         }
     }
-    GAME_VAR(int32_t, 0x0086BE00) = 10;
+    GAME_VAR(int32_t, kEcoSearchCursor) = 10;
     return 0;
 }
 
@@ -127,7 +127,7 @@ uint32_t CC_THISCALL S4R_CTiling_PositionOfEcoSector(game::map::CTiling *self, i
 /* 0x522F20 (thiscall, no arguments; ret 0; virtual slot 14): the global at 0x009A40FC */
 int32_t game::map::CTiling::ReturnGlobal9A40FC()
 {
-    return GAME_VAR(int32_t, 0x009A40FC);
+    return GAME_VAR(int32_t, kBlockEntryTotal);
 }
 
 int32_t CC_THISCALL S4R_CTiling_ReturnGlobal9A40FC(game::map::CTiling *self)
@@ -154,7 +154,7 @@ int32_t CC_THISCALL S4R_CTiling_ReturnZero(game::map::CTiling *self, int32_t unu
 /* 0x522F10 (virtual slot 13; no arguments): the global at 0x9A4138 minus the global at 0x9A40FC */
 int32_t game::map::CTiling::ReturnGlobalDifference()
 {
-    return GAME_VAR(int32_t, 0x009A4138) - GAME_VAR(int32_t, 0x009A40FC);
+    return GAME_VAR(int32_t, kGridCellCount) - GAME_VAR(int32_t, kBlockEntryTotal);
 }
 
 int32_t CC_THISCALL S4R_CTiling_ReturnGlobalDifference(game::map::CTiling *self)
@@ -167,7 +167,7 @@ int32_t CC_THISCALL S4R_CTiling_ReturnGlobalDifference(game::map::CTiling *self)
 /* 0x522F00 (virtual slot 12; no arguments): see the header */
 int32_t game::map::CTiling::ReturnGlobalAtLeastOne()
 {
-    const int32_t value = GAME_VAR(int32_t, 0x009A4138);
+    const int32_t value = GAME_VAR(int32_t, kGridCellCount);
     return value > 0 ? value : 1;
 }
 
@@ -195,7 +195,7 @@ int32_t game::map::CTiling::ReadGlobalTable9A4100(int32_t index)
 {
     if (static_cast<uint32_t>(index) >= 9)
         return 0;
-    return reinterpret_cast<const int32_t *>(static_cast<uintptr_t>(0x009A4100u))[index];
+    return reinterpret_cast<const int32_t *>(static_cast<uintptr_t>(kFlaggedTilesByOwner))[index];
 }
 
 int32_t CC_THISCALL S4R_CTiling_ReadGlobalTable9A4100(game::map::CTiling *self, int32_t index)
@@ -208,8 +208,8 @@ int32_t CC_THISCALL S4R_CTiling_ReadGlobalTable9A4100(game::map::CTiling *self, 
 /* 0x51F600 (cdecl, no arguments, ret 0): see the header */
 void game::map::CTiling::ClearEdgeFlagsOnGrid()
 {
-    const int32_t count = GAME_VAR(int32_t, 0x009A4134) * GAME_VAR(int32_t, 0x009A4134);
-    uint8_t *const cells = GAME_VAR(uint8_t *, 0x009A413C);
+    const int32_t count = GAME_VAR(int32_t, kGridWidth) * GAME_VAR(int32_t, kGridWidth);
+    uint8_t *const cells = GAME_VAR(uint8_t *, kCellRecords);
     for (int32_t i = 0; i < count; ++i)
         cells[4 * i + 3] &= 0x7F;
 }
@@ -236,15 +236,15 @@ void CC_CDECL S4R_CTiling_UpdateEdgeFlagsAround(int32_t x, int32_t y)
 /* 0x522660 (thiscall, no arguments, ret 0; vtable slot 1): see the header. The fog object's slot 3 takes no arguments. */
 void game::map::CTiling::ResetTables()
 {
-    if (GAME_VAR(uint32_t, 0x009A40F8) == 0)
+    if (GAME_VAR(uint32_t, kIsActive) == 0)
         return;
-    GAME_VAR(uint32_t, 0x009A40F8) = 0;
+    GAME_VAR(uint32_t, kIsActive) = 0;
     game::map::CFogging *const fog = game::map::CFogging::Current();
     typedef void(CC_THISCALL * Fn)(game::map::CFogging *);
     reinterpret_cast<Fn>(VFUNC(fog, 3))(fog);
     game::movement::ship::CShipRegistry::CleanUp();
-    GAME_VAR(uint32_t, 0x009A4124) = 0;
-    GAME_VAR(uint32_t, 0x009A4128) = 0;
+    GAME_VAR(uint32_t, kTileIdGrids) = 0;
+    GAME_VAR(uint32_t, (kTileIdGrids + 4)) = 0;
     ClearGlobalWords();  /* the tail jump into 0x51F4F0 */
 }
 
@@ -263,11 +263,11 @@ void game::map::CTiling::Init(int32_t width, void *cells, void *flags, void *tab
     typedef void(CC_THISCALL * ResetFn)(game::map::CTiling *);
     reinterpret_cast<ResetFn>(VFUNC(this, 1))(this);
     Setup(width, cells, flags, extra);
-    GAME_VAR(void *, 0x009A4124) = table124;
-    GAME_VAR(void *, 0x009A4128) = table128;
+    GAME_VAR(void *, kTileIdGrids) = table124;
+    GAME_VAR(void *, (kTileIdGrids + 4)) = table128;
     const int32_t count = width * width;
-    const uint8_t *const cellTable = GAME_VAR(const uint8_t *, 0x009A413C);
-    uint8_t *const flagTable = GAME_VAR(uint8_t *, 0x009A4140);
+    const uint8_t *const cellTable = GAME_VAR(const uint8_t *, kCellRecords);
+    uint8_t *const flagTable = GAME_VAR(uint8_t *, kCellFlags);
     for (int32_t i = 0; i < count; ++i) {
         if (cellTable[4 * i + 1] <= 8)
             flagTable[i] |= 1;
@@ -283,7 +283,7 @@ void game::map::CTiling::Init(int32_t width, void *cells, void *flags, void *tab
     CountSectors(static_cast<uint8_t>(sectorFlag));
     RebuildBlockTables();
     UpdateEdgeFlagsForBlocks();
-    GAME_VAR(uint32_t, 0x009A40F8) = 1;
+    GAME_VAR(uint32_t, kIsActive) = 1;
 }
 
 void CC_THISCALL S4R_CTiling_Init(game::map::CTiling *self, int32_t width, void *cells, void *flags, void *table124, void *table128,
@@ -295,7 +295,7 @@ void CC_THISCALL S4R_CTiling_Init(game::map::CTiling *self, int32_t width, void 
 /* 0x5226A0 (thiscall, no arguments, ret 0; vtable slot 2): see the header. The fog object's slot 5 takes no arguments. */
 void game::map::CTiling::Tick()
 {
-    if (GAME_VAR(uint32_t, 0x009A40F8) != 0)
+    if (GAME_VAR(uint32_t, kIsActive) != 0)
         ((void(CC_CDECL *)(int))0x0051EE50)(0x10);
     game::map::CFogging *const fog = game::map::CFogging::Current();
     typedef void(CC_THISCALL * Fn)(game::map::CFogging *);
@@ -311,13 +311,13 @@ void CC_THISCALL S4R_CTiling_Tick(game::map::CTiling *self)
 /* 0x51F4F0 (cdecl, no arguments, ret 0): when the word at 0x9A4130 is set, clears it and the four words 0x9A4134..0x9A4140 */
 void game::map::CTiling::ClearGlobalWords()
 {
-    if (GAME_VAR(uint32_t, 0x009A4130) == 0)
+    if (GAME_VAR(uint32_t, kGeometrySet) == 0)
         return;
-    GAME_VAR(uint32_t, 0x009A4130) = 0;
-    GAME_VAR(uint32_t, 0x009A4134) = 0;
-    GAME_VAR(uint32_t, 0x009A4138) = 0;
-    GAME_VAR(uint32_t, 0x009A413C) = 0;
-    GAME_VAR(uint32_t, 0x009A4140) = 0;
+    GAME_VAR(uint32_t, kGeometrySet) = 0;
+    GAME_VAR(uint32_t, kGridWidth) = 0;
+    GAME_VAR(uint32_t, kGridCellCount) = 0;
+    GAME_VAR(uint32_t, kCellRecords) = 0;
+    GAME_VAR(uint32_t, kCellFlags) = 0;
 }
 
 void CC_CDECL S4R_CTiling_ClearGlobalWords()
@@ -328,8 +328,8 @@ void CC_CDECL S4R_CTiling_ClearGlobalWords()
 /* 0x520270 (cdecl, no arguments, ret 0): see the header. The width is the dword at 0x9A4134, the grid 0x9A4140 (one byte per cell). */
 void game::map::CTiling::SetBorderFlags()
 {
-    const int32_t width = GAME_VAR(int32_t, 0x009A4134);
-    uint8_t *const flags = GAME_VAR(uint8_t *, 0x009A4140);
+    const int32_t width = GAME_VAR(int32_t, kGridWidth);
+    uint8_t *const flags = GAME_VAR(uint8_t *, kCellFlags);
     for (int32_t i = 0; i < width; ++i)
         flags[i] |= 1;                                   /* row 0 */
     for (int32_t i = 0; i < width; ++i)
@@ -349,19 +349,19 @@ void CC_CDECL S4R_CTiling_SetBorderFlags()
    0x9040F8 + 20 * id; the cell records at 0x9A413C are 4 bytes each, the id table at 0x9A4124 is one word per cell. */
 void game::map::CTiling::UpdateEdgeFlag(int32_t x, int32_t y)
 {
-    const uint32_t width = GAME_VAR(uint32_t, 0x009A4134);
+    const uint32_t width = GAME_VAR(uint32_t, kGridWidth);
     const int32_t idx = static_cast<int32_t>(width) * y + x;
-    uint8_t *const cells = GAME_VAR(uint8_t *, 0x009A413C);
-    const uint16_t *const ids = GAME_VAR(const uint16_t *, 0x009A4124);
+    uint8_t *const cells = GAME_VAR(uint8_t *, kCellRecords);
+    const uint16_t *const ids = GAME_VAR(const uint16_t *, kTileIdGrids);
     const bool inner = static_cast<uint32_t>(x - 1) < width - 2 && static_cast<uint32_t>(y - 1) < width - 2;
     bool set = false;
     if (inner) {
-        const uint32_t type = GAME_VAR(uint32_t, 0x009040F8 + 20u * ids[idx]) & 0xF;
+        const uint32_t type = GAME_VAR(uint32_t, kTileRecords + 20u * ids[idx]) & 0xF;
         if (type != 0) {
             for (int32_t k = 0; k < 6 && !set; ++k) {
-                const int32_t offset = GAME_VAR(int32_t, 0x009040D8 + 4 * k);
+                const int32_t offset = GAME_VAR(int32_t, kEdgeNeighbourOffsets + 4 * k);
                 const int32_t n = idx + offset;
-                const uint32_t neighbourType = GAME_VAR(uint32_t, 0x009040F8 + 20u * ids[n]) & 0xF;
+                const uint32_t neighbourType = GAME_VAR(uint32_t, kTileRecords + 20u * ids[n]) & 0xF;
                 if (neighbourType == type)
                     continue;
                 if (cells[n * 4 + 1] > 8)
@@ -386,10 +386,10 @@ void CC_CDECL S4R_CTiling_UpdateEdgeFlag(int32_t x, int32_t y)
    the second (y). */
 void game::map::CTiling::UpdateEdgeFlagsForBlocks()
 {
-    const int32_t blocks = GAME_VAR(int32_t, 0x009A4134) >> 4;
+    const int32_t blocks = GAME_VAR(int32_t, kGridWidth) >> 4;
     if (blocks <= 0)
         return;
-    const uint8_t *const table = reinterpret_cast<const uint8_t *>(0x00832828);
+    const uint8_t *const table = reinterpret_cast<const uint8_t *>(kBlockOwnerBits);
     for (int32_t row = 0; row < blocks; ++row) {
         for (int32_t col = 0; col < blocks; ++col) {
             if (table[0x80 * row + 2 * col] == 0)
@@ -410,11 +410,11 @@ void CC_CDECL S4R_CTiling_UpdateEdgeFlagsForBlocks()
 void game::map::CTiling::Setup(int32_t width, void *cells, void *flags, void *extra)
 {
     ClearGlobalWords();
-    GAME_VAR(int32_t, 0x009A4134) = width;
-    GAME_VAR(int32_t, 0x009A4138) = width * width;
-    GAME_VAR(void *, 0x009A413C) = cells;
-    GAME_VAR(void *, 0x009A4140) = flags;
-    GAME_VAR(void *, 0x009A4144) = extra;
+    GAME_VAR(int32_t, kGridWidth) = width;
+    GAME_VAR(int32_t, kGridCellCount) = width * width;
+    GAME_VAR(void *, kCellRecords) = cells;
+    GAME_VAR(void *, kCellFlags) = flags;
+    GAME_VAR(void *, kCellExtra) = extra;
 
     /* six (base, stride) pairs at 0x5F7F68: the value base + stride * W goes to two arrays, at 0x86AD48 and 0x86AD60 */
     for (int32_t i = 0; i < 6; ++i) {
@@ -426,7 +426,7 @@ void game::map::CTiling::Setup(int32_t width, void *cells, void *flags, void *ex
     }
 
     /* the six neighbour offsets of UpdateEdgeFlag */
-    GAME_VAR(int32_t, 0x009040D8) = -1 - width;
+    GAME_VAR(int32_t, kEdgeNeighbourOffsets) = -1 - width;
     GAME_VAR(int32_t, 0x009040DC) = -width;
     GAME_VAR(int32_t, 0x009040E0) = -1;
     GAME_VAR(int32_t, 0x009040E4) = 1;
@@ -437,9 +437,9 @@ void game::map::CTiling::Setup(int32_t width, void *cells, void *flags, void *ex
     for (int32_t k = 0; k < 0x4C; k += 4) {
         const int32_t dx = GAME_VAR(int8_t, 0x0066E6EC + k);
         const int32_t dy = GAME_VAR(int8_t, 0x0066E6ED + k);
-        GAME_VAR(int32_t, 0x0083DADC + k) = dy * width + dx;
+        GAME_VAR(int32_t, kNeighbourOffsets19 + k) = dy * width + dx;
     }
-    GAME_VAR(int32_t, 0x009A4130) = 1;
+    GAME_VAR(int32_t, kGeometrySet) = 1;
 }
 
 void CC_CDECL S4R_CTiling_Setup(int32_t width, void *cells, void *flags, void *extra)
@@ -491,23 +491,23 @@ void game::map::CTiling::RelabelSector(int32_t tile, uint32_t sector)
 {
     static_assert(sizeof(int32_t) == 4, "worklist entries");
     int32_t work[0x8000];
-    const uint32_t mask = GAME_VAR(uint32_t, 0x009040F8 + 20u * static_cast<uint32_t>(tile)) & 0x3C000000u;
-    const uint16_t rootSector = GAME_VAR(uint16_t, 0x009040FC + 20u * static_cast<uint32_t>(tile));
+    const uint32_t mask = GAME_VAR(uint32_t, kTileRecords + 20u * static_cast<uint32_t>(tile)) & 0x3C000000u;
+    const uint16_t rootSector = GAME_VAR(uint16_t, (kTileRecords + 4) + 20u * static_cast<uint32_t>(tile));
     work[0] = tile;
     uint32_t head = 0;
     uint32_t count = 1;
     while (head != count) {
         const uint32_t idx = static_cast<uint32_t>(work[head]);
         head += 1;
-        if (GAME_VAR(uint16_t, 0x009040FC + 20u * idx) != rootSector) {
+        if (GAME_VAR(uint16_t, (kTileRecords + 4) + 20u * idx) != rootSector) {
             continue;
         }
-        GAME_VAR(uint16_t, 0x009040FC + 20u * idx) = static_cast<uint16_t>(sector);
-        const uint8_t *const links = GAME_VAR(const uint8_t *, 0x009040F8 + 20u * idx + 0x10);
+        GAME_VAR(uint16_t, (kTileRecords + 4) + 20u * idx) = static_cast<uint16_t>(sector);
+        const uint8_t *const links = GAME_VAR(const uint8_t *, kTileRecords + 20u * idx + 0x10);
         const uint32_t linkCount = links[0];
         for (uint32_t k = 0; k < linkCount; ++k) {
             const uint32_t linked = *reinterpret_cast<const uint16_t *>(links + 4 + 2 * k);
-            if (GAME_VAR(uint32_t, 0x009040F8 + 20u * linked) & mask) {
+            if (GAME_VAR(uint32_t, kTileRecords + 20u * linked) & mask) {
                 work[count] = static_cast<int32_t>(linked);
                 count += 1;
             }
@@ -525,23 +525,23 @@ void CC_CDECL S4R_CTiling_RelabelSector(int32_t tile, uint32_t sector)
 void game::map::CTiling::RelabelEcoSector(int32_t tile, uint32_t ecoSector)
 {
     int32_t work[0x8000];
-    const uint32_t owner = GAME_VAR(uint32_t, 0x009040F8 + 20u * static_cast<uint32_t>(tile)) & 0xFu;
-    const uint16_t rootEcoSector = GAME_VAR(uint16_t, 0x009040FE + 20u * static_cast<uint32_t>(tile));
+    const uint32_t owner = GAME_VAR(uint32_t, kTileRecords + 20u * static_cast<uint32_t>(tile)) & 0xFu;
+    const uint16_t rootEcoSector = GAME_VAR(uint16_t, (kTileRecords + 6) + 20u * static_cast<uint32_t>(tile));
     work[0] = tile;
     uint32_t head = 0;
     uint32_t count = 1;
     while (head != count) {
         const uint32_t idx = static_cast<uint32_t>(work[head]);
         head += 1;
-        if (GAME_VAR(uint16_t, 0x009040FE + 20u * idx) != rootEcoSector) {
+        if (GAME_VAR(uint16_t, (kTileRecords + 6) + 20u * idx) != rootEcoSector) {
             continue;
         }
-        GAME_VAR(uint16_t, 0x009040FE + 20u * idx) = static_cast<uint16_t>(ecoSector);
-        const uint8_t *const links = GAME_VAR(const uint8_t *, 0x009040F8 + 20u * idx + 0x10);
+        GAME_VAR(uint16_t, (kTileRecords + 6) + 20u * idx) = static_cast<uint16_t>(ecoSector);
+        const uint8_t *const links = GAME_VAR(const uint8_t *, kTileRecords + 20u * idx + 0x10);
         const uint32_t linkCount = links[0];
         for (uint32_t k = 0; k < linkCount; ++k) {
             const uint32_t linked = *reinterpret_cast<const uint16_t *>(links + 4 + 2 * k);
-            if ((GAME_VAR(uint32_t, 0x009040F8 + 20u * linked) & 0xFu) == owner) {
+            if ((GAME_VAR(uint32_t, kTileRecords + 20u * linked) & 0xFu) == owner) {
                 work[count] = static_cast<int32_t>(linked);
                 count += 1;
             }
@@ -559,26 +559,26 @@ void CC_CDECL S4R_CTiling_RelabelEcoSector(int32_t tile, uint32_t ecoSector)
 void game::map::CTiling::RebuildSectors(uint8_t useManager)
 {
     ResetBlockTable(reinterpret_cast<void *>(0x00841D30));
-    const int32_t count = GAME_VAR(int32_t, 0x00869D3C);
+    const int32_t count = GAME_VAR(int32_t, kTileCount);
     for (uint32_t i = 0; i < 0x4000; ++i) {
-        GAME_VAR(int32_t, 0x008F3E0C + 4u * i) = -1;
+        GAME_VAR(int32_t, kEcoSectorCells + 4u * i) = -1;
     }
-    GAME_VAR(uint32_t, 0x008348B8) = 0;
-    GAME_VAR(uint32_t, 0x0086BE00) = 0;
+    GAME_VAR(uint32_t, kNextEcoSectorId) = 0;
+    GAME_VAR(uint32_t, kEcoSearchCursor) = 0;
     for (uint32_t i = 0; i < 0x2000; ++i) {
-        GAME_VAR(uint32_t, 0x0086BE04 + 4u * i) = 0;
+        GAME_VAR(uint32_t, kEcoSectorRecordCache + 4u * i) = 0;
     }
     if (count < 10) {
         return;
     }
     for (int32_t i = 10; i <= count; ++i) {
-        const uint32_t flags = GAME_VAR(uint32_t, 0x009040F8 + 20u * static_cast<uint32_t>(i));
-        GAME_VAR(uint16_t, 0x009040FC + 20u * static_cast<uint32_t>(i)) = (flags >= 0xFFFFFFFDu) ? 0xFFFF : 0;
-        GAME_VAR(uint16_t, 0x009040FE + 20u * static_cast<uint32_t>(i)) = (flags >= 0xFFFFFFFDu) ? 0xFFFF : 0;
+        const uint32_t flags = GAME_VAR(uint32_t, kTileRecords + 20u * static_cast<uint32_t>(i));
+        GAME_VAR(uint16_t, (kTileRecords + 4) + 20u * static_cast<uint32_t>(i)) = (flags >= 0xFFFFFFFDu) ? 0xFFFF : 0;
+        GAME_VAR(uint16_t, (kTileRecords + 6) + 20u * static_cast<uint32_t>(i)) = (flags >= 0xFFFFFFFDu) ? 0xFFFF : 0;
     }
     for (int32_t i = 10; i <= count; ++i) {
-        const uint32_t flags = GAME_VAR(uint32_t, 0x009040F8 + 20u * static_cast<uint32_t>(i));
-        const uint32_t sector = GAME_VAR(uint16_t, 0x009040FC + 20u * static_cast<uint32_t>(i));
+        const uint32_t flags = GAME_VAR(uint32_t, kTileRecords + 20u * static_cast<uint32_t>(i));
+        const uint32_t sector = GAME_VAR(uint16_t, (kTileRecords + 4) + 20u * static_cast<uint32_t>(i));
         if (sector == 0 && (flags & 0x04000000u) == 0) {
             const uint8_t flag = (flags & 0x08000000u) ? 8 : 2;
             const uint32_t slot = AllocateSlot(reinterpret_cast<void *>(0x00841D30), flag);
@@ -586,18 +586,18 @@ void game::map::CTiling::RebuildSectors(uint8_t useManager)
         }
     }
     for (int32_t i = 10; i <= count; ++i) {
-        const uint32_t flags = GAME_VAR(uint32_t, 0x009040F8 + 20u * static_cast<uint32_t>(i));
-        const uint32_t ecoSector = GAME_VAR(uint16_t, 0x009040FE + 20u * static_cast<uint32_t>(i));
+        const uint32_t flags = GAME_VAR(uint32_t, kTileRecords + 20u * static_cast<uint32_t>(i));
+        const uint32_t ecoSector = GAME_VAR(uint16_t, (kTileRecords + 6) + 20u * static_cast<uint32_t>(i));
         const uint32_t owner = flags & 0xFu;
         if (ecoSector == 0 && owner != 0) {
             uint32_t id = 0;
             if (useManager != 0) {
                 id = static_cast<uint32_t>(((int (CC_THISCALL *)(void *, int))0x004A09C0)(reinterpret_cast<void *>(0x00779890), static_cast<int>(owner)));
             } else {
-                GAME_VAR(uint32_t, 0x008348B8) += 1;
-                id = GAME_VAR(uint32_t, 0x008348B8);
+                GAME_VAR(uint32_t, kNextEcoSectorId) += 1;
+                id = GAME_VAR(uint32_t, kNextEcoSectorId);
             }
-            GAME_VAR(uint32_t, 0x008F3E0C + 4u * id) = 0;
+            GAME_VAR(uint32_t, kEcoSectorCells + 4u * id) = 0;
             RelabelEcoSector(i, id);
         }
     }
@@ -612,21 +612,21 @@ void CC_CDECL S4R_CTiling_RebuildSectors(uint32_t useManager)
 /* 0x520AB0 (see the header) */
 void game::map::CTiling::CountSectors(uint8_t withEcoSectors)
 {
-    const uint32_t width = GAME_VAR(uint32_t, 0x009A4134);
+    const uint32_t width = GAME_VAR(uint32_t, kGridWidth);
     const uint32_t cells = width * width;
-    const uint16_t *const ids = GAME_VAR(const uint16_t *, 0x009A4124);
+    const uint16_t *const ids = GAME_VAR(const uint16_t *, kTileIdGrids);
     for (uint32_t i = 0; i < cells; ++i) {
         const uint32_t id = ids[i];
-        const uint32_t sector = GAME_VAR(uint16_t, 0x009040FC + 20u * id);
-        const uint32_t ecoSector = GAME_VAR(uint16_t, 0x009040FE + 20u * id);
+        const uint32_t sector = GAME_VAR(uint16_t, (kTileRecords + 4) + 20u * id);
+        const uint32_t ecoSector = GAME_VAR(uint16_t, (kTileRecords + 6) + 20u * id);
         if (sector == 0) {
             continue;
         }
-        GAME_VAR(int32_t, 0x00849D34 + 4u * sector) += 1;
+        GAME_VAR(int32_t, kSectorCells + 4u * sector) += 1;
         if (ecoSector == 0) {
             continue;
         }
-        GAME_VAR(int32_t, 0x008F3E0C + 4u * ecoSector) += 1;
+        GAME_VAR(int32_t, kEcoSectorCells + 4u * ecoSector) += 1;
         if (withEcoSectors != 0) {
             ((void (CC_THISCALL *)(void *, int, int, int))0x004A09E0)(reinterpret_cast<void *>(0x00779890), static_cast<int>(i), 0, static_cast<int>(ecoSector));
         }
@@ -650,23 +650,23 @@ void game::map::CTiling::RebuildFreeList()
     uint32_t off = 0xC8;
     uint32_t id = 10;
     do {
-        const uint32_t flags = GAME_VAR(uint32_t, 0x009040F8 + off);
+        const uint32_t flags = GAME_VAR(uint32_t, kTileRecords + off);
         if (flags < 0xFFFFFFFDu) {
             used += 1;
             last = id;
         } else {
-            GAME_VAR(uint32_t, 0x009040FC + off) = prevId;
-            GAME_VAR(uint32_t, 0x00904100 + prevOff) = id;
+            GAME_VAR(uint32_t, (kTileRecords + 4) + off) = prevId;
+            GAME_VAR(uint32_t, (kTileRecords + 8) + prevOff) = id;
             prevId = id;
             prevOff = off;
         }
         off += 20;
         id += 1;
     } while (off <= 0x9FFD8u);
-    GAME_VAR(uint32_t, 0x00904100 + 20u * prevId) = 0x7FFF;
-    GAME_VAR(uint32_t, 0x00904060) = used;
-    GAME_VAR(uint32_t, 0x00869D3C) = last;
-    GAME_VAR(uint32_t, 0x009A40E8) = prevId;
+    GAME_VAR(uint32_t, (kTileRecords + 8) + 20u * prevId) = 0x7FFF;
+    GAME_VAR(uint32_t, kUsedTileCount) = used;
+    GAME_VAR(uint32_t, kTileCount) = last;
+    GAME_VAR(uint32_t, kLastFreeTile) = prevId;
     GAME_VAR(uint32_t, 0x009A40EC) = 0;
 }
 
@@ -681,9 +681,9 @@ void game::map::CTiling::LinkTile(int32_t tile)
 {
     const uint32_t i = static_cast<uint32_t>(tile);
     const uintptr_t rec = 0x009040F8u + 20u * i;
-    const int32_t key = static_cast<int32_t>(GAME_VAR(uint32_t, 0x00904100u + 20u * i));
+    const int32_t key = static_cast<int32_t>(GAME_VAR(uint32_t, (kTileRecords + 8) + 20u * i));
     const uint32_t cell = BlockIndex::Of(MapPosition(key)).Index();
-    uint16_t *const cellWord = reinterpret_cast<uint16_t *>(0x0083DC2Cu + 4u * cell);
+    uint16_t *const cellWord = reinterpret_cast<uint16_t *>(kBlockTileChains + 4u * cell);
     const uint16_t head = cellWord[0];
     if (head == 0) {
         cellWord[0] = static_cast<uint16_t>(i);
@@ -697,12 +697,12 @@ void game::map::CTiling::LinkTile(int32_t tile)
     }
     if (GAME_VAR(uint32_t, static_cast<uintptr_t>(rec)) & 0x08000000u) {
         const uint16_t tail = cellWord[1];
-        *reinterpret_cast<uint16_t *>(0x009040F8u + 20u * tail + 0xE) = static_cast<uint16_t>(i);
+        *reinterpret_cast<uint16_t *>(kTileRecords + 20u * tail + 0xE) = static_cast<uint16_t>(i);
         *reinterpret_cast<uint16_t *>(rec + 0xE) = 0;
         *reinterpret_cast<uint16_t *>(rec + 0xC) = tail;
         cellWord[1] = static_cast<uint16_t>(i);
     } else {
-        *reinterpret_cast<uint16_t *>(0x009040F8u + 20u * head + 0xC) = static_cast<uint16_t>(i);
+        *reinterpret_cast<uint16_t *>(kTileRecords + 20u * head + 0xC) = static_cast<uint16_t>(i);
         *reinterpret_cast<uint16_t *>(rec + 0xC) = 0;
         *reinterpret_cast<uint16_t *>(rec + 0xE) = head;
         cellWord[0] = static_cast<uint16_t>(i);
@@ -720,20 +720,20 @@ void game::map::CTiling::UnlinkTile(int32_t tile)
 {
     const uint32_t i = static_cast<uint32_t>(tile);
     const uintptr_t rec = 0x009040F8u + 20u * i;
-    const int32_t key = static_cast<int32_t>(GAME_VAR(uint32_t, 0x00904100u + 20u * i));
+    const int32_t key = static_cast<int32_t>(GAME_VAR(uint32_t, (kTileRecords + 8) + 20u * i));
     const uint32_t cell = BlockIndex::Of(MapPosition(key)).Index();
-    uint16_t *const cellWord = reinterpret_cast<uint16_t *>(0x0083DC2Cu + 4u * cell);
+    uint16_t *const cellWord = reinterpret_cast<uint16_t *>(kBlockTileChains + 4u * cell);
     const uint16_t prev = *reinterpret_cast<uint16_t *>(rec + 0xC);
     const uint16_t next = *reinterpret_cast<uint16_t *>(rec + 0xE);
     if (prev == 0) {
         cellWord[0] = next;
     } else {
-        *reinterpret_cast<uint16_t *>(0x009040F8u + 20u * prev + 0xE) = next;
+        *reinterpret_cast<uint16_t *>(kTileRecords + 20u * prev + 0xE) = next;
     }
     if (next == 0) {
         cellWord[1] = prev;
     } else {
-        *reinterpret_cast<uint16_t *>(0x009040F8u + 20u * next + 0xC) = prev;
+        *reinterpret_cast<uint16_t *>(kTileRecords + 20u * next + 0xC) = prev;
     }
 }
 
@@ -746,10 +746,10 @@ void CC_CDECL S4R_CTiling_UnlinkTile(uint32_t tile)
 /* 0x51E790 (see the header) */
 uint32_t game::map::CTiling::AllocRecord()
 {
-    if (GAME_VAR(int32_t, 0x00904060u) >= 0x7FF5) {
+    if (GAME_VAR(int32_t, kUsedTileCount) >= 0x7FF5) {
         ((void (CC_CDECL *)(const char *))0x004F69B0)(reinterpret_cast<const char *>(0x00660740u));
         RebuildFreeList();
-        if (GAME_VAR(int32_t, 0x00904060u) >= 0x7FF5) {
+        if (GAME_VAR(int32_t, kUsedTileCount) >= 0x7FF5) {
             if (((int (CC_STDCALL *)(int, const char *, unsigned, const char *))IAT_PTR(0x005C1054))(
                     1, reinterpret_cast<const char *>(0x006606E0u), 0x167u, reinterpret_cast<const char *>(0x00660728u)) == 1) {
                 __asm__ __volatile__("int3");
@@ -757,11 +757,11 @@ uint32_t game::map::CTiling::AllocRecord()
             return 0;
         }
     }
-    uint32_t idx = GAME_VAR(uint32_t, 0x009041B4u);
+    uint32_t idx = GAME_VAR(uint32_t, kNextFreeTile);
     if (idx - 10u > 0x7FF4u) {
         ((void (CC_CDECL *)(const char *))0x004F69B0)(reinterpret_cast<const char *>(0x00660690u));
         RebuildFreeList();
-        idx = GAME_VAR(uint32_t, 0x009041B4u);
+        idx = GAME_VAR(uint32_t, kNextFreeTile);
         if (idx - 10u > 0x7FF4u) {
             if (((int (CC_STDCALL *)(int, const char *, unsigned, const char *))IAT_PTR(0x005C1054))(
                     1, reinterpret_cast<const char *>(0x006606E0u), 0x17Du, reinterpret_cast<const char *>(0x00660674u)) == 1) {
@@ -770,13 +770,13 @@ uint32_t game::map::CTiling::AllocRecord()
             return 0;
         }
     }
-    const uint32_t next = GAME_VAR(uint32_t, 0x00904100u + 20u * idx);
-    GAME_VAR(uint32_t, 0x009040FCu + 20u * next) = 9;
-    GAME_VAR(uint32_t, 0x009041B4u) = next;
-    GAME_VAR(uint32_t, 0x009040F8u + 20u * idx) = 0;
-    GAME_VAR(int32_t, 0x00904060u) = GAME_VAR(int32_t, 0x00904060u) + 1;
-    if (static_cast<int32_t>(idx) > GAME_VAR(int32_t, 0x00869D3Cu)) {
-        GAME_VAR(uint32_t, 0x00869D3Cu) = idx;
+    const uint32_t next = GAME_VAR(uint32_t, (kTileRecords + 8) + 20u * idx);
+    GAME_VAR(uint32_t, (kTileRecords + 4) + 20u * next) = 9;
+    GAME_VAR(uint32_t, kNextFreeTile) = next;
+    GAME_VAR(uint32_t, kTileRecords + 20u * idx) = 0;
+    GAME_VAR(int32_t, kUsedTileCount) = GAME_VAR(int32_t, kUsedTileCount) + 1;
+    if (static_cast<int32_t>(idx) > GAME_VAR(int32_t, kTileCount)) {
+        GAME_VAR(uint32_t, kTileCount) = idx;
     }
     return idx;
 }
@@ -800,10 +800,10 @@ void game::map::CTiling::MarkOwnerBits(MapPosition pos, uint32_t owner)
     const uint32_t offset = block.Offset(2u);
     const int32_t blockX = block.X();
     auto byteAt = [offset](uint32_t base) -> uint8_t & { return *reinterpret_cast<uint8_t *>(base + offset); };
-    if (byteAt(0x00832828u) & bit) {
+    if (byteAt(kBlockOwnerBits) & bit) {
         return;
     }
-    byteAt(0x00832828u) |= bit;
+    byteAt(kBlockOwnerBits) |= bit;
     byteAt(0x008327A9u) |= bit;
     byteAt(0x00832829u) |= bit;
     byteAt(0x008328A9u) |= bit;
@@ -874,7 +874,7 @@ uint8_t game::map::CTiling::BlockFlags(int32_t x, int32_t y)
 {
     const uint32_t offset = BlockIndex(x, y).Offset(2u);
     auto at = [offset](uint32_t base) -> uint8_t { return *reinterpret_cast<uint8_t *>(base + offset); };
-    uint8_t value = static_cast<uint8_t>(at(0x008328A8u) | at(0x00832828u) | at(0x008327A8u));
+    uint8_t value = static_cast<uint8_t>(at(0x008328A8u) | at(kBlockOwnerBits) | at(0x008327A8u));
     if (x > 0) {
         value = static_cast<uint8_t>(value | at(0x008328A6u) | at(0x00832826u) | at(0x008327A6u));
     }
@@ -896,7 +896,7 @@ uint32_t CC_CDECL S4R_CTiling_BlockFlags(int32_t x, int32_t y)
 uint32_t game::map::CTiling::BlockOwners(int32_t x, int32_t y)
 {
     uint32_t mask = 0;
-    for (uint16_t id = *reinterpret_cast<uint16_t *>(0x0083DC2Cu + 4u * BlockIndex(x, y).Index()); id != 0;
+    for (uint16_t id = *reinterpret_cast<uint16_t *>(kBlockTileChains + 4u * BlockIndex(x, y).Index()); id != 0;
          id = TileRecord::At(id).NextId()) {
         const uint32_t owner = TileRecord::At(id).Flags() & 0xFu;
         mask |= static_cast<uint32_t>(static_cast<int32_t>(1u << owner) >> 1);
@@ -921,7 +921,7 @@ void game::map::CTiling::RebuildBlockTables()
     }
     for (int32_t y = 0; y < blocks; ++y) {
         for (int32_t x = 0; x < blocks; ++x) {
-            GAME_VAR(uint8_t, 0x00832828u + BlockIndex(x, y).Offset(2u)) = static_cast<uint8_t>(BlockOwners(x, y));
+            GAME_VAR(uint8_t, kBlockOwnerBits + BlockIndex(x, y).Offset(2u)) = static_cast<uint8_t>(BlockOwners(x, y));
         }
     }
     for (int32_t y = 0; y < blocks; ++y) {
@@ -947,14 +947,14 @@ void game::map::CTiling::ClearOwnerBits(MapPosition pos, uint32_t owner)
     }
     const BlockIndex block = BlockIndex::Of(pos);
     const uint32_t ownerFlag = 0x10u << (owner & 31u);
-    for (uint16_t id = *reinterpret_cast<uint16_t *>(0x0083DC2Cu + 4u * block.Index()); id != 0;
+    for (uint16_t id = *reinterpret_cast<uint16_t *>(kBlockTileChains + 4u * block.Index()); id != 0;
          id = TileRecord::At(id).NextId()) {
         if (TileRecord::At(id).Flags() & ownerFlag) {
             return;
         }
     }
     const uint32_t bit = static_cast<uint32_t>(static_cast<int32_t>(1u << (owner & 31u)) >> 1);
-    uint8_t *const entry = reinterpret_cast<uint8_t *>(0x00832828u + block.Offset(2u));
+    uint8_t *const entry = reinterpret_cast<uint8_t *>(kBlockOwnerBits + block.Offset(2u));
     *entry = static_cast<uint8_t>(*entry & ~bit);
 }
 
@@ -982,22 +982,22 @@ void game::map::CTiling::FreeRecord(uint32_t index)
         ClearOwnerBits(record.Position(), owner);
     }
     record.SetFlags(0xFFFFFFFFu);
-    const uint32_t oldHead = GAME_VAR(uint32_t, 0x009041B4u);
-    GAME_VAR(uint32_t, 0x009041B4u) = index;
-    GAME_VAR(uint32_t, 0x009040FCu + 20u * index) = 9;
-    GAME_VAR(uint32_t, 0x00904100u + 20u * index) = oldHead;
-    GAME_VAR(uint32_t, 0x009040FCu + 20u * oldHead) = index;
-    const int32_t count = GAME_VAR(int32_t, 0x00904060u) - 1;
-    GAME_VAR(int32_t, 0x00904060u) = count;
+    const uint32_t oldHead = GAME_VAR(uint32_t, kNextFreeTile);
+    GAME_VAR(uint32_t, kNextFreeTile) = index;
+    GAME_VAR(uint32_t, (kTileRecords + 4) + 20u * index) = 9;
+    GAME_VAR(uint32_t, (kTileRecords + 8) + 20u * index) = oldHead;
+    GAME_VAR(uint32_t, (kTileRecords + 4) + 20u * oldHead) = index;
+    const int32_t count = GAME_VAR(int32_t, kUsedTileCount) - 1;
+    GAME_VAR(int32_t, kUsedTileCount) = count;
     if (count < 0) {
         RebuildFreeList();
     }
-    if (GAME_VAR(uint32_t, 0x00869D3Cu) == index) {
+    if (GAME_VAR(uint32_t, kTileCount) == index) {
         uint32_t top = index - 1u;
         while (TileRecord::At(top).Flags() == 0xFFFFFFFFu) {
             --top;
         }
-        GAME_VAR(uint32_t, 0x00869D3Cu) = top;
+        GAME_VAR(uint32_t, kTileCount) = top;
     }
 }
 
@@ -1014,12 +1014,12 @@ void game::map::CTiling::RelinkTiles()
     for (uint32_t k = 0; k < 0x1080u; ++k) {
         cellWords[k] = 0;
     }
-    const int32_t count = GAME_VAR(int32_t, 0x00869D3C);
+    const int32_t count = GAME_VAR(int32_t, kTileCount);
     if (count < 10) {
         return;
     }
     for (int32_t i = 10; i <= count; ++i) {
-        if (GAME_VAR(uint32_t, 0x009040F8u + 20u * static_cast<uint32_t>(i)) < 0xFFFFFFFDu) {
+        if (GAME_VAR(uint32_t, kTileRecords + 20u * static_cast<uint32_t>(i)) < 0xFFFFFFFDu) {
             LinkTile(i);
         }
     }
@@ -1034,9 +1034,9 @@ void CC_CDECL S4R_CTiling_RelinkTiles()
 /* 0x51E570 (see the header) */
 uint32_t game::map::CTiling::ReserveTiles(int32_t delta)
 {
-    const uint32_t old = GAME_VAR(uint32_t, 0x00869D3C);
-    GAME_VAR(int32_t, 0x00904060) += delta;
-    GAME_VAR(uint32_t, 0x00869D3C) = old + (uint32_t)delta;
+    const uint32_t old = GAME_VAR(uint32_t, kTileCount);
+    GAME_VAR(int32_t, kUsedTileCount) += delta;
+    GAME_VAR(uint32_t, kTileCount) = old + (uint32_t)delta;
     return old + 1;
 }
 
@@ -1051,8 +1051,8 @@ uint32_t game::map::CTiling::FindNeighbour(uint32_t pos, int32_t value, uint32_t
 {
     const int32_t x = (int32_t)(pos & 0xFFFF);
     const int32_t y = (int32_t)pos >> 16;
-    const uint16_t *grid = GAME_VAR(const uint16_t *, 0x009A4124 + 4 * index);
-    const int32_t width = GAME_VAR(int32_t, 0x009A4134);
+    const uint16_t *grid = GAME_VAR(const uint16_t *, kTileIdGrids + 4 * index);
+    const int32_t width = GAME_VAR(int32_t, kGridWidth);
     if ((uint32_t)grid[y * width + x] == (uint32_t)value) {
         return pos;
     }
@@ -1084,14 +1084,14 @@ void game::map::CTiling::BuildBlocks()
 {
     reinterpret_cast<void (CC_CDECL *)()>(0x0051EDE0u)();
     for (uint32_t i = 0; i < 9; ++i) {
-        GAME_VAR(int32_t, 0x009A4100u + 4u * i) = 0;
+        GAME_VAR(int32_t, kFlaggedTilesByOwner + 4u * i) = 0;
     }
     for (uint32_t i = 0; i < 0x420; ++i) {
         GAME_VAR(int32_t, 0x0086AD7Cu + 4u * i) = 0;
     }
-    GAME_VAR(int32_t, 0x009A40FCu) = 0;
+    GAME_VAR(int32_t, kBlockEntryTotal) = 0;
 
-    const int32_t width = GAME_VAR(int32_t, 0x009A4134u);
+    const int32_t width = GAME_VAR(int32_t, kGridWidth);
     if (width > 0) {
         game::map::CTilingBlock *block = game::map::CTilingBlock::Instance();
         for (int32_t y = 0; y < width; y += 16) {
@@ -1101,7 +1101,7 @@ void game::map::CTiling::BuildBlocks()
                 game::map::CTilingBlock::LabelComponents();
                 game::map::CTilingBlock::Publish(0);
                 const int32_t n = GAME_VAR(int32_t, 0x008348C8u);
-                GAME_VAR(int32_t, 0x009A40FCu) += n;
+                GAME_VAR(int32_t, kBlockEntryTotal) += n;
                 GAME_VAR(uint8_t, 0x0086ADBCu + static_cast<uint32_t>(rowOffset + (x >> 4))) += static_cast<uint8_t>(n >> 1);
                 if (n != 0x100) {
                     block->BuildFlagged(x, y);
@@ -1115,11 +1115,11 @@ void game::map::CTiling::BuildBlocks()
     FlushPendingRecord();
 
     const int32_t cells = width * width;
-    const uint16_t *ids = GAME_VAR(const uint16_t *, 0x009A4124u);
+    const uint16_t *ids = GAME_VAR(const uint16_t *, kTileIdGrids);
     for (int32_t i = 0; i < cells; ++i) {
-        const uint32_t flags = GAME_VAR(uint32_t, 0x009040F8u + 20u * ids[i]);
+        const uint32_t flags = GAME_VAR(uint32_t, kTileRecords + 20u * ids[i]);
         if (flags & 0x10000000u) {
-            GAME_VAR(int32_t, 0x009A4100u + 4u * (flags & 0xFu)) += 1;
+            GAME_VAR(int32_t, kFlaggedTilesByOwner + 4u * (flags & 0xFu)) += 1;
         }
     }
 }
@@ -1135,11 +1135,11 @@ void game::map::CTiling::FlushPendingRecord()
     if (GAME_VAR(uint32_t, 0x008F3E08u) == 0) {
         return;
     }
-    const uint32_t count = GAME_VAR(uint32_t, 0x00869D3Cu);
-    if (count == GAME_VAR(uint32_t, 0x00904060u) + 9u) {
+    const uint32_t count = GAME_VAR(uint32_t, kTileCount);
+    if (count == GAME_VAR(uint32_t, kUsedTileCount) + 9u) {
         const uint32_t next = count + 1;
-        GAME_VAR(uint32_t, 0x009041B4u) = next;
-        GAME_VAR(int32_t, 0x009040FCu + 20u * next) = 9;
+        GAME_VAR(uint32_t, kNextFreeTile) = next;
+        GAME_VAR(int32_t, (kTileRecords + 4) + 20u * next) = 9;
         RelinkTiles();
     } else {
         RebuildFreeList();
@@ -1157,7 +1157,7 @@ void CC_CDECL S4R_CTiling_FlushPendingRecord()
 void game::map::CTiling::InitRecords(uint32_t tag)
 {
     const auto word = [](uint32_t index, uint32_t offset) -> uint32_t & {
-        return GAME_VAR(uint32_t, 0x009040F8u + 20u * index + offset);
+        return GAME_VAR(uint32_t, kTileRecords + 20u * index + offset);
     };
     word(0, 0x00) = 0x10u;
     word(0, 0x04) = 0;
@@ -1180,14 +1180,14 @@ void game::map::CTiling::InitRecords(uint32_t tag)
         word(n, 0x04) = n - 1;
         word(n, 0x08) = n + 1;
     }
-    GAME_VAR(uint32_t, 0x00904060u) = 0;
+    GAME_VAR(uint32_t, kUsedTileCount) = 0;
     GAME_VAR(uint32_t, 0x008F3E04u) = 0;
     GAME_VAR(uint32_t, 0x0083DB28u) = 0;
-    GAME_VAR(uint32_t, 0x009041B4u) = 10;
+    GAME_VAR(uint32_t, kNextFreeTile) = 10;
     GAME_VAR(uint32_t, 0x009041C4u) = 9;
     GAME_VAR(uint32_t, 0x009A40D8u) = 0x7FFFu;
-    GAME_VAR(uint32_t, 0x009A40E8u) = 0x7FFEu;
-    GAME_VAR(uint32_t, 0x00869D3Cu) = 9;
+    GAME_VAR(uint32_t, kLastFreeTile) = 0x7FFEu;
+    GAME_VAR(uint32_t, kTileCount) = 9;
     GAME_VAR(uint32_t, 0x008F3E08u) = 1;
 }
 
