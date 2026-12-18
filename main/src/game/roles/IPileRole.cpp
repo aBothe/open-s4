@@ -1,13 +1,17 @@
-/* IPileRole.cpp - IPileRole (IPileRole.hpp): 0x4193E0 (slot 4), 0x41BFB0 (slot 9), 0x419400 (slot 18), 0x419410 (slot 19) */
+/* IPileRole.cpp - IPileRole (IPileRole.hpp): 0x41BF50 (slot 2), 0x4193E0 (slot 4), 0x41BEF0 (slot 5), 0x41BF20 (slot 6),
+   0x41BFB0 (slot 9), 0x419400 (slot 18), 0x419410 (slot 19) */
 #include "s4.h"
 #include "game/EntityConstants.hpp"
 #include "game/roles/IPileRole.hpp"
 #include "game/objects/CPile.hpp"
+#include "game/map/CellObjectList.hpp"
 
 /* original function still called (its stack cleanup as in the disassembly) */
 
 /* flag bit of the scalar deleting destructor: free the block */
 #define PILEROLE_DELETE_FLAG 0x01
+/* bit of field14 (ObjectBase): the object is in a cell list (CellObjectList.hpp) */
+#define PILE_FIELD14_LISTED 0x40
 
 namespace game {
 namespace roles {
@@ -44,7 +48,52 @@ IPileRole *IPileRole::ScalarDeleting(uint8_t flags)
     return this;
 }
 
+/* 0x41BF50 (virtual slot 2; thiscall, two stack arguments; ret 8): the family base. The role is not read; with the pile not
+   listed (field14 bit 0x40 clear) and flag50 set, the pile goes to the cell list with the ignored value and cell 0. */
+void IPileRole::FamilyListStep(game::simulation::CPile *pile, uint32_t ignored)
+{
+    if ((pile->field14 & PILE_FIELD14_LISTED) == 0 && pile->flag50 != 0)
+        game::map::AddToCellList(pile, ignored, 0);
 }
+
+/* 0x41BF20 (virtual slot 6; thiscall, one stack argument; ret 4): the same guard as slot 2, then the add with 0, 0 */
+void IPileRole::ListWhenFlagged(game::simulation::CPile *pile)
+{
+    if ((pile->field14 & PILE_FIELD14_LISTED) == 0 && pile->flag50 != 0)
+        game::map::AddToCellList(pile, 0, 0);
+}
+
+/* 0x41BEF0 (virtual slot 5; thiscall, one stack argument; ret 4): a listed pile with no amount left (amountByte - byte46 <= 0)
+   leaves its cell list (RemoveFromCellList with 0, 0). The amounts are signed in the original (sub, then test, jg). */
+void IPileRole::UnlistWhenEmpty(game::simulation::CPile *pile)
+{
+    if ((pile->field14 & PILE_FIELD14_LISTED) == 0)
+        return;
+    const int32_t left = static_cast<int32_t>(pile->amountByte) - static_cast<int32_t>(pile->byte46);
+    if (left > 0)
+        return;
+    game::map::RemoveFromCellList(pile, 0, 0);
+}
+
+}
+}
+
+CC_THISCALL void S4R_IPileRole_FamilyListStep(game::roles::IPileRole *self, game::simulation::CPile *pile, uint32_t ignored)
+{
+    self->FamilyListStep(pile, ignored);
+    S4R_NO_TAIL_JUMP();
+}
+
+CC_THISCALL void S4R_IPileRole_ListWhenFlagged(game::roles::IPileRole *self, game::simulation::CPile *pile)
+{
+    self->ListWhenFlagged(pile);
+    S4R_NO_TAIL_JUMP();
+}
+
+CC_THISCALL void S4R_IPileRole_UnlistWhenEmpty(game::roles::IPileRole *self, game::simulation::CPile *pile)
+{
+    self->UnlistWhenEmpty(pile);
+    S4R_NO_TAIL_JUMP();
 }
 
 CC_THISCALL void S4R_IPileRole_BaseStep(game::roles::IPileRole *self, void *arg)

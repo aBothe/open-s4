@@ -4,7 +4,8 @@
    slot 9 when it is constructed and the role's slot 19 when an owned role is freed.
    Layout: the vtable at +0x00 (the object has no vptr member, as in ISettlerRole), the word at +0x04 that the save
    (slot 1) writes and the load (0x41BE40) reads back. The derived pile roles add their own fields after it.
-   Rebuilt here: slot 4 (0x4193E0, the base step of the four normal pile classes), slot 9 (0x41BFB0, the attach),
+   Rebuilt here: slot 2 (0x41BF50, the family base, FamilyListStep), slot 4 (0x4193E0, the base step of the four normal pile
+   classes), slot 5 (0x41BEF0, UnlistWhenEmpty), slot 6 (0x41BF20, ListWhenFlagged), slot 9 (0x41BFB0, the attach),
    slot 18 (0x419400) and slot 19 (0x419410, the scalar deleting destructor). The rest: see IPileRole.cpp. */
 #ifndef S4R_IPILEROLE_HPP
 #define S4R_IPILEROLE_HPP
@@ -45,6 +46,17 @@ public:
        read. Name not known: see UNCERTAIN in the report. */
     uint8_t Slot18Query(void *a, void *b);
 
+    /* 0x41BF50 (thiscall, two stack arguments: the pile, an ignored value; ret 8): virtual slot 2, the family base of the pile
+       roles (CProductionPileRole calls it first). When the pile is not in a cell list (field14 bit 0x40 clear) and its flag50
+       is set, game::map::AddToCellList(pile, ignored, 0) runs. The role object itself is not read. The name is a guess. */
+    void FamilyListStep(game::simulation::CPile *pile, uint32_t ignored);
+    /* 0x41BF20 (thiscall, one stack argument: the pile; ret 4): virtual slot 6. The same guard as slot 2 (not listed, flag50 set),
+       then game::map::AddToCellList(pile, 0, 0). The name is a guess. */
+    void ListWhenFlagged(game::simulation::CPile *pile);
+    /* 0x41BEF0 (thiscall, one stack argument: the pile; ret 4): virtual slot 5. When the pile is listed (field14 bit 0x40) and
+       amountByte - byte46 is not positive, game::map::RemoveFromCellList(pile, 0, 0) runs. The name is a guess. */
+    void UnlistWhenEmpty(game::simulation::CPile *pile);
+
     /* 0x419410 (thiscall, one argument: the flags byte; ret 4): virtual slot 19, the scalar deleting destructor. Stores
        the interface's vtable, then with bit 0 of the flags the block is freed through 0x5AFEF6 (the game's operator
        delete wrapper). Returns the object in eax. */
@@ -78,6 +90,9 @@ void CC_THISCALL S4R_IPileRole_NoOpSlot16(game::roles::IPileRole *self, int32_t 
 void CC_THISCALL S4R_IPileRole_NoOpSlot12(game::roles::IPileRole *self, int32_t first, int32_t second); /* 0x41BFC0 */
 void CC_THISCALL S4R_IPileRole_NoOpSlot17(game::roles::IPileRole *self, int32_t unused); /* 0x41C010 */
 void CC_THISCALL S4R_IPileRole_NoOpSlot11(game::roles::IPileRole *self, int32_t first, int32_t second); /* 0x4193C0 */
+void CC_THISCALL S4R_IPileRole_FamilyListStep(game::roles::IPileRole *self, game::simulation::CPile *pile, uint32_t ignored); /* 0x41BF50 */
+void CC_THISCALL S4R_IPileRole_ListWhenFlagged(game::roles::IPileRole *self, game::simulation::CPile *pile); /* 0x41BF20 */
+void CC_THISCALL S4R_IPileRole_UnlistWhenEmpty(game::roles::IPileRole *self, game::simulation::CPile *pile); /* 0x41BEF0 */
 uint8_t CC_THISCALL S4R_IPileRole_Slot13Query(game::roles::IPileRole *self, void *a, void *b); /* 0x41BFD0 */
 
 #endif
