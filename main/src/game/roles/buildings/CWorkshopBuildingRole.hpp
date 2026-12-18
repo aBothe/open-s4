@@ -3,7 +3,7 @@
    confirmed (the fields used by the original reach +0x194).
    Rebuilt here: the scalar deleting destructor (slot 2, 0x442980) and its body (0x4429A0), slot 0 (type id), slot 10,
    slot 17, slot 23 and slot 28 (kind).
-   Also rebuilt: the dump (slot 1, 0x442B40) and slot 5 (0x443630). Still original: slots 3, 6, 7, 8, 11, 13, 14, 15, 16, 18, 22 (the EH-framed 0x443BA0)
+   Also rebuilt: the dump (slot 1, 0x442B40), slot 5 (0x443630), slot 7 (0x442CB0, SetTableEntry), slots 13 to 16 (the id walks), and slot 18 (0x4438F0). Still original: slots 3, 6, 8, 11, 22 (the EH-framed 0x443BA0)
    and 19 (the EH-framed 0x442F40), and the shared slots of the interface.
 
    Fields after the interface's 0x178 bytes (only the ones used by the rebuilt code are named):
@@ -54,6 +54,12 @@ public:
     /* 0x442940 (thiscall, no arguments; ret 0): virtual slot 28, the kind number of the workshop (5) */
     int KindSlot28();
 
+    /* 0x442CB0 (thiscall, one argument: the object; ret 4): virtual slot 7, the table entry setter. The entry is the
+       building type table (0x68CFB0, 848 bytes) at index 83 * (byte +0x20 low nibble) + the job byte (+0x44). tableEntry is
+       set to it. When the entry's byte +6 is not 0 and the map cell of the building's position (the entry's bytes +0x2A and
+       +0x2B are offsets) has a word of 0xC000 or more, and 0x426340(job) is true, the bit 0x10 of the cell's high byte is set. */
+    void SetTableEntry(game::simulation::ObjectBase *obj);
+
     /* 0x443770 (thiscall, one argument: the key; ret 4): virtual slot 14, and 0x443890 is slot 13 with the same code (the walk
        is shared by one thunk). Walks the id vector; the first object whose slot 15
        (no arguments) returns the key gives its id. Returns 0 when none does. */
@@ -74,7 +80,7 @@ public:
     void SetIdsFlag10(int unused, uint8_t set);
 
     /* the fields after the interface's 0x178 bytes (see the header comment) */
-    void     *tableEntry;  /* +0x178: the table entry (a 0x350-byte record), read by slot 5 at +0x1DC; set by slot 7 (not rebuilt) */
+    void     *tableEntry;  /* +0x178: the table entry (a 0x350-byte record), read by slot 5 at +0x1DC; set by slot 7 (SetTableEntry) */
     uint8_t   field17C;     /* +0x17C: a byte, printed by the dump (int) */
     uint8_t   field17D;     /* +0x17D: a byte, printed by the dump (int) */
     uint16_t  field17E;     /* +0x17E: a word, printed by the dump */
@@ -116,6 +122,7 @@ int CC_THISCALL S4R_CWorkshopBuildingRole_KindSlot28(game::roles::buildings::CWo
 uint32_t CC_THISCALL S4R_CWorkshopBuildingRole_FindIdWhereValue(game::roles::buildings::CWorkshopBuildingRole *self, int key); /* 0x443770 */
 uint8_t CC_THISCALL S4R_CWorkshopBuildingRole_HasIdWhereValue(game::roles::buildings::CWorkshopBuildingRole *self, int key); /* 0x4437D0 */
 uint32_t CC_THISCALL S4R_CWorkshopBuildingRole_FindIdWhereValueAndByteSum(game::roles::buildings::CWorkshopBuildingRole *self, int key); /* 0x443820 */
+void CC_THISCALL S4R_CWorkshopBuildingRole_SetTableEntry(game::roles::buildings::CWorkshopBuildingRole *self, game::simulation::ObjectBase *obj); /* 0x442CB0 */
 void CC_THISCALL S4R_CWorkshopBuildingRole_SetIdsFlag10(game::roles::buildings::CWorkshopBuildingRole *self, int unused, uint8_t set); /* 0x4438F0 */
 
 #endif

@@ -115,6 +115,28 @@ int CWorkshopBuildingRole::KindSlot28()
     return WORKSHOP_KIND;
 }
 
+/* 0x442CB0 (thiscall, one argument: the object; ret 4): virtual slot 7, the table entry setter. */
+void CWorkshopBuildingRole::SetTableEntry(game::simulation::ObjectBase *obj)
+{
+    const uint32_t kind = obj->byte20 & 0xFu;
+    const uint32_t job = reinterpret_cast<const uint8_t *>(obj)[0x44];
+    const uint32_t index = 83u * kind + job;
+    const uint8_t *entry = reinterpret_cast<const uint8_t *>(0x0068CFB0u + 848u * index);
+    tableEntry = const_cast<uint8_t *>(entry);
+    if (entry[6] == 0)
+        return;
+    const uint32_t pos = *reinterpret_cast<const uint32_t *>(&obj->pos);
+    const int32_t x = (int32_t)(pos & 0xFFFFu);
+    const int32_t y = (int32_t)pos >> 16;
+    const int32_t cell = (y + (int8_t)entry[0x2B]) * GAME_VAR(int32_t, 0x006829A8) + (int8_t)entry[0x2A] + x;
+    uint16_t *cells = GAME_VAR(uint16_t *, 0x00A094C8);
+    if (cells[cell] < 0xC000)
+        return;
+    if (((uint8_t (CC_CDECL *)(uint32_t))0x00426340)(job) == 0)
+        return;
+    reinterpret_cast<uint8_t *>(GAME_VAR(uint16_t *, 0x00A094C8))[cell * 2 + 1] |= 0x10;
+}
+
 /* the id walk of slots 14, 15 and 16: the vector entries, in order; the object of each id is in the table, and its slot 15
    (no arguments) gives the value that the key is compared with */
 static inline int32_t WorkshopSlot15Of(game::simulation::ObjectBase *obj)
@@ -249,6 +271,12 @@ CC_THISCALL int S4R_CWorkshopBuildingRole_KindSlot28(game::roles::buildings::CWo
     int r = self->KindSlot28();
     S4R_NO_TAIL_JUMP();
     return r;
+}
+
+CC_THISCALL void S4R_CWorkshopBuildingRole_SetTableEntry(game::roles::buildings::CWorkshopBuildingRole *self, game::simulation::ObjectBase *obj)
+{
+    self->SetTableEntry(obj);
+    S4R_NO_TAIL_JUMP();
 }
 
 CC_THISCALL uint32_t S4R_CWorkshopBuildingRole_FindIdWhereValue(game::roles::buildings::CWorkshopBuildingRole *self, int key)
