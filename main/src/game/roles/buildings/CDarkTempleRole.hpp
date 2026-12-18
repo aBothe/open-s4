@@ -4,7 +4,7 @@
    Rebuilt here: the type id (slot 0), the scalar deleting destructor (slot 2) and its body 0x42E960, the footprint setter
    (slot 7, 0x42EC30), the constant slots 10, 11, 13, 14, 28, and the empty slots 17, 22, 23.
    Rebuilt: the dump (slot 1, 0x42EAF0). Still original (see the .cpp): the constructor (0x42E7F0) and the stream constructor (0x42E9A0),
-   slot 3 (0x42ED30), slot 6 (0x42EC90), slot 19 (0x42F440). Also rebuilt: slot 5 (0x42F540, the base step and the building image).
+   slot 3 (0x42ED30), slot 19 (0x42F440). Also rebuilt: slot 5 (0x42F540, the base step and the building image) and slot 6 (0x42EC90, the reset).
    The base slots (4, 8, 9, 12, 15, 16, 18, 20, 21, 24 to 27, 29 to 31) are the IBuildingRole ones. */
 #ifndef S4R_CDARKTEMPLEROLE_HPP
 #define S4R_CDARKTEMPLEROLE_HPP
@@ -49,6 +49,11 @@ public:
 
     /* 0x42F540 (thiscall, two arguments: the object and the out block; ret 8): virtual slot 5. See the .cpp */
     void Slot5(game::simulation::ObjectBase *obj, uintptr_t *out);
+
+    /* 0x42EC90 (thiscall, one argument: the object; ret 4): virtual slot 6. The base step 0x42A160, then byte +0x1D is set to 1,
+       the key at +0x17C is the building's first point (+0x48) plus 0x10001, the six counters, +0x198, +0x1A0 are cleared, +0x19C
+       is set to -1024, the list end is set to its begin (the original copy loop is empty), and 0x470C70(obj, 0x1F) runs. */
+    void Slot6(game::simulation::ObjectBase *obj);
 
     /* 0x42EC30 (thiscall, one argument: the building; ret 4): virtual slot 7. Sets the building type entry at +0x178 (the table at
        0x68CFB0; the index is 83 times the low nibble of the building's byte at +0x20, plus its word at +0x0C; an entry is 848 bytes)
@@ -114,5 +119,6 @@ void CC_THISCALL S4R_CDarkTempleRole_NoOpSlot17(game::roles::buildings::CDarkTem
 void CC_THISCALL S4R_CDarkTempleRole_NoOpSlot22(game::roles::buildings::CDarkTempleRole *self, int a, int b);
 void CC_THISCALL S4R_CDarkTempleRole_NoOpSlot23(game::roles::buildings::CDarkTempleRole *self, int a, int b);
 void CC_THISCALL S4R_CDarkTempleRole_Slot5(game::roles::buildings::CDarkTempleRole *self, game::simulation::ObjectBase *obj, uintptr_t *out); /* 0x42F540 */
+void CC_THISCALL S4R_CDarkTempleRole_Slot6(game::roles::buildings::CDarkTempleRole *self, game::simulation::ObjectBase *obj); /* 0x42EC90 */
 
 #endif

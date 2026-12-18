@@ -2,8 +2,8 @@
    0x42E960 (Destruct, the body of the scalar deleting destructor), 0x42EC30 (SetTypeEntry, slot 7), 0x42E910 and 0x42E920
    (slots 10 and 11), 0x42E8B0 and 0x42E8C0 (slots 13 and 14), 0x42E8D0 (slot 17), 0x42E8E0 and 0x42E930 (slots 22 and 23).
    0x42EAF0 (Dump, slot 1).
-   Also rebuilt: slot 5 (0x42F540, the base step and the building image; see Slot5).
-   Not rebuilt (original code): 0x42ED30 (slot 3), 0x42EC90 (slot 6), 0x42F440
+   Also rebuilt: slot 5 (0x42F540, the base step and the building image; see Slot5) and slot 6 (0x42EC90; see Slot6).
+   Not rebuilt (original code): 0x42ED30 (slot 3), 0x42F440
    (slot 19), the constructor 0x42E7F0 and the stream constructor 0x42E9A0 (the istream reads). */
 #include "s4.h"
 #include "msvc6.h"
@@ -231,6 +231,29 @@ CC_THISCALL void S4R_CDarkTempleRole_NoOpSlot22(game::roles::buildings::CDarkTem
 CC_THISCALL void S4R_CDarkTempleRole_NoOpSlot23(game::roles::buildings::CDarkTempleRole *self, int a, int b)
 {
     self->NoOpSlot23(a, b);
+    S4R_NO_TAIL_JUMP();
+}
+
+/* 0x42EC90 (thiscall, one argument: the object; ret 4): virtual slot 6, the reset of the building's state. */
+void game::roles::buildings::CDarkTempleRole::Slot6(game::simulation::ObjectBase *obj)
+{
+    ((void (CC_THISCALL *)(void *, void *))0x0042A160)(this, obj);
+    byte1D = 1;
+    const uint32_t first = *reinterpret_cast<const uint32_t *>(reinterpret_cast<const uint8_t *>(obj) + 0x48);
+    typeKey = first + 0x10001u;
+    for (int i = 0; i < 6; ++i)
+        counters[i] = 0;
+    field198 = 0;
+    field19C = -1024;
+    field1A0 = 0;
+    /* the original copies the list from its end to its end, which copies nothing, and then sets the end to the begin */
+    itemsEnd = itemsBegin;
+    ((void (CC_THISCALL *)(void *, int32_t))0x00470C70)(obj, 0x1F);
+}
+
+CC_THISCALL void S4R_CDarkTempleRole_Slot6(game::roles::buildings::CDarkTempleRole *self, game::simulation::ObjectBase *obj)
+{
+    self->Slot6(obj);
     S4R_NO_TAIL_JUMP();
 }
 
