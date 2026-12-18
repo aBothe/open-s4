@@ -241,6 +241,29 @@ et\`.
 - A port that reads a global only in one branch is checked on a route that takes that branch, or the branch is
   named as unverified in the commit message.
 
+## Checks from batches 16 to 28: what the thunk table does not show
+- Compare the signedness of every bound. A `jl` / `jg` in the listing is a signed compare, `jb` / `ja` unsigned. The
+  rebuilt bound must use the same type: a `uint32_t row` with `row >= 5` disagrees with `jl` for a negative row.
+  CEcoManager::TableEntry was unsigned and was corrected to a signed compare (batch 26); TableByteB5A already had it.
+- Read the member's source against the disassembly at the same address, not only the thunk's name. A thunk can be
+  named after a member that does something else. Compare the callees, the stores (vtable, flag bytes) and the order.
+- Scalar deleting destructors share one shape: `push esi; mov esi, ecx; call <body>; test byte [esp+8], 1; je; push
+  esi; call <delete>; mov eax, esi; ret 4`. The body call and the bit-0 test are the two facts to confirm. CFileEx,
+  CAnimal, ExtraCD and CGameState all matched; CGameState writes its base vtable directly and calls no body.
+- Do not hook a CRT or allocator helper as if it were a member. `0x5AFEF6` is the operator delete used by every class
+  (the OPERATOR_DELETE macros in the sources); `0x5B062E` is `free`. Hooking them changes every free in the game. A
+  shared helper like that stays original and is called by its address.
+- A `printf`-style trace is checked through its format strings: the push of each string address must match the source
+  text exactly (CAITaskForce::CheckGlobalCount, 0x66002C and 0x65FFF0). The trace function is called by address.
+- A field-stride check: `lea` chains that compute `eax * 549 * 8` are `player * 0x1128`, the CStatistic stride. Write the
+  product out before trusting the offset.
+- A thunk is counted only when its header is included in `dllmain.cpp`. Batches 20 and 22 failed to build because the
+  header for the new thunk was missing; the build error names the missing symbol, so add the include and rebuild.
+- Before a batch is registered, `tools/checkrets.py` must report 0 mismatches on the new hook bytes. The bytes are the
+  first five bytes at the address; a thunk that starts with `mov eax, [esp+4]` has `8B 44 24 04` and one more byte.
+- Entries that are not members (the GFX, WINSOCK, MSVCP and MSVCRT imports, the SIMPLENET data) are skipped by
+  `find_thunks.py`; they are not part of the rebuild.
+
 ## Generalizing same-behaving code: shared helpers, not copies
 - When two or more rebuilt functions run the same instructions with the same callees, the block goes into one helper
   in the shared header of their group (`game/roles/buildings/BuildingConstants.hpp` for the building roles). The eye
