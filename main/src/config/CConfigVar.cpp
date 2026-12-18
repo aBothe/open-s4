@@ -10,6 +10,7 @@
  * configvars.inc): construction, destruction and the static initializers that register them
  */
 #include "s4.h"
+#include "StoreVtable.hpp"
 #include "config/CConfigVar.hpp"
 #include "config/CConfigManager.hpp"
 
@@ -153,7 +154,7 @@ void CC_THISCALL S4R_CConfigVar_DtorBody(CConfigVar *self)
    store of the vptr 0x5C5A40 and nothing else. */
 void CConfigVar::SetVtableOnly()
 {
-    m_vptr = VTBL_ConfigVar;
+    StoreVtable(this, VTBL_ConfigVar);
 }
 
 void CC_THISCALL S4R_CConfigVar_SetVtableOnly(CConfigVar *self)

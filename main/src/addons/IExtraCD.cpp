@@ -9,6 +9,7 @@
  * the implementation is CExtraCD (addons/CExtraCD.cpp).
  */
 #include "s4.h"
+#include "StoreVtable.hpp"
 #include "addons/IExtraCD.hpp"
 
 using addons::IExtraCD;
@@ -37,7 +38,7 @@ void *CC_THISCALL S4R_IExtraCD_DeletingDestructor(IExtraCD *self, uint8_t flags)
 /* 0x4E3F00 (thiscall, no arguments; ret 0): the constructor body of the interface, the vtable store only */
 void IExtraCD::SetVtableOnly()
 {
-    *reinterpret_cast<const void **>(this) = VTBL_IExtraCD;
+    StoreVtable(this, VTBL_IExtraCD);
 }
 
 void CC_THISCALL S4R_IExtraCD_SetVtableOnly(IExtraCD *self)

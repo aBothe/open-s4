@@ -4,6 +4,7 @@
  */
 
 #include "s4.h"
+#include "StoreVtable.hpp"
 #include "util/CStringEngine.hpp"
 
 /* 0x4F4FF0 (thiscall, one argument: the flags; ret 4): stores the CStringEngine vtable (0x5F4DAC), then frees the object when bit 0 of
@@ -28,7 +29,7 @@ CStringEngine *CC_THISCALL S4R_CStringEngine_DeletingDestructor(CStringEngine *s
 /* 0x4F4FE0 (thiscall, no arguments; ret 0): the constructor body, which stores the CStringEngine vtable only */
 void CStringEngine::SetVtableOnly()
 {
-    vtable = static_cast<uintptr_t>(0x005F4DACu);
+    StoreVtable<0x005F4DACu>(this);
 }
 
 void CC_THISCALL S4R_CStringEngine_SetVtableOnly(CStringEngine *self)

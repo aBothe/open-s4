@@ -1,6 +1,7 @@
 /* IBuildingRole.cpp - IBuildingRole (IBuildingRole.hpp): 0x41CFB0 (slot 2), 0x429E00 (slot 4), 0x42A630 (slot 20),
    0x4297D0 (slot 27) and the forwarding and empty slots 9, 12, 15, 16, 18, 19, 21, 29, 31 */
 #include "s4.h"
+#include "StoreVtable.hpp"
 #include "msvc6_stream.h"
 #include "msvc6.h"
 #include "game/EntityConstants.hpp"
@@ -352,7 +353,7 @@ CC_THISCALL game::roles::IBuildingRole *S4R_IBuildingRole_ScalarDeleting(game::r
 /* 0x41E7C0 (thiscall, no arguments; ret 0): the constructor body of the interface, which stores the vptr only */
 void game::roles::IBuildingRole::SetVtableOnly()
 {
-    vtable = reinterpret_cast<void *>(game::roles::IBuildingRole::kVtable);
+    StoreVtable<game::roles::IBuildingRole::kVtable>(this);
 }
 
 CC_THISCALL void S4R_IBuildingRole_SetVtableOnly(game::roles::IBuildingRole *self)

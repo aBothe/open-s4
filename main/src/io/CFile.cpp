@@ -27,6 +27,7 @@
  * temporary that the original would destroy while unwinding is freed before the throw instead.
  */
 #include "s4.h"
+#include "StoreVtable.hpp"
 #include "io/FileCommon.hpp"
 #include "io/CFile.hpp"
 #include "io/CFileEx.hpp"
@@ -226,7 +227,7 @@ void CC_THISCALL S4R_CFile_NoOpSlot2(io::CFile *self, int32_t unused)
 /* 0x403AD0 (thiscall, no arguments; ret 0): the base-part store of the IFile vptr 0x5C1B48 */
 void io::CFile::SetVtableOnly()
 {
-    vptr = VTBL_IFile_base;
+    StoreVtable(this, VTBL_IFile_base);
 }
 
 void CC_THISCALL S4R_CFile_SetVtableOnly(io::CFile *self)

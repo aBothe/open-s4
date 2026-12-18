@@ -4,6 +4,7 @@
  */
 
 #include "s4.h"
+#include "StoreVtable.hpp"
 #include "game/CEntityEvent.hpp"
 
 namespace game::simulation {
@@ -45,7 +46,7 @@ namespace game::simulation {
 /* 0x41A220 (thiscall, no arguments; ret 0): the constructor body, the store of the vtable only */
 void CEntityEvent::SetVtableOnly()
 {
-    vtbl = reinterpret_cast<void *>(static_cast<uintptr_t>(0x005C2524u));
+    StoreVtable<0x005C2524u>(this);
 }
 
 } /* namespace game::simulation */

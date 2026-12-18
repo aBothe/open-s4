@@ -7,6 +7,7 @@
 
 /* util/CBBObject.cpp - CBBObject: the scalar deleting destructor (0x4A3010, slot 0) */
 #include "s4.h"
+#include "StoreVtable.hpp"
 #include "util/CBBObject.hpp"
 
 namespace util {
@@ -24,7 +25,7 @@ CBBObject *CBBObject::ScalarDeleting(uint32_t flags)
 /* 0x4A3000: stores VTBL_CBBObject only (no delete, no return value) */
 void CBBObject::SetVtableOnly()
 {
-    vtable = VTBL_CBBObject;
+    StoreVtable(this, VTBL_CBBObject);
 }
 
 } /* namespace util */

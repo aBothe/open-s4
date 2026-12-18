@@ -29,6 +29,7 @@
  * and are still the original (manager vtable 0x604EF0).
  */
 #include "s4.h"
+#include "StoreVtable.hpp"
 #include "util/GameHeap.hpp"
 #include "config/CConfigManager.hpp"
 #include "config/CConfigVar.hpp"
@@ -353,7 +354,7 @@ CConfigManager *CC_THISCALL S4R_CConfigManager_ScalarDeleting(CConfigManager *se
 /* 0x599CA0 (thiscall, no arguments; ret 0): the base-part store of VTBL_ConfigManagerBase */
 void CConfigManager::SetVtableOnly()
 {
-    vtable = VTBL_ConfigManagerBase;
+    StoreVtable(this, VTBL_ConfigManagerBase);
 }
 
 void CC_THISCALL S4R_CConfigManager_SetVtableOnly(CConfigManager *self)

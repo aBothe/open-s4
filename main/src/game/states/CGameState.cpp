@@ -4,6 +4,7 @@
  */
 
 #include "s4.h"
+#include "StoreVtable.hpp"
 #include "game/states/CGameState.hpp"
 
 /* 0x4BCA10 (thiscall, no arguments; ret; slot 1): the base state does nothing and returns false. */
@@ -37,7 +38,7 @@ CGameState *CGameState::ScalarDtor(uint32_t flags)
 /* 0x4BD2E0 and 0x573960 (thiscall, no arguments; ret 0): the base-part store, the same store as ScalarDtor */
 void CGameState::SetVtableOnly()
 {
-    *reinterpret_cast<uint32_t *>(this) = 0x005D816C;
+    StoreVtable<0x005D816Cu>(this);
 }
 
 }

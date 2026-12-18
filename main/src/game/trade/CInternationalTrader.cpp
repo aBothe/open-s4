@@ -4,6 +4,7 @@
  */
 
 #include "s4.h"
+#include "StoreVtable.hpp"
 #include "game/trade/CInternationalTrader.hpp"
 
 using game::trade::CInternationalTrader;
@@ -11,7 +12,7 @@ using game::trade::CInternationalTrader;
 /* 0x4B1180 (thiscall, no arguments; ret 0): stores the vptr 0x5D76E8 at +0x00 and nothing else */
 void CInternationalTrader::SetVtableOnly()
 {
-    *reinterpret_cast<uint32_t *>(this) = kVtable;
+    StoreVtable<kVtable>(this);
 }
 
 void CC_THISCALL S4R_CInternationalTrader_SetVtableOnly(CInternationalTrader *self)

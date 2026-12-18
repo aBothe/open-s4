@@ -7,6 +7,7 @@
 
 /* CClient.cpp - CClient (CClient.hpp) */
 #include "s4.h"
+#include "StoreVtable.hpp"
 #include "game/net/CClient.hpp"
 using game::net::CClient;
 
@@ -17,7 +18,7 @@ bool CC_THISCALL S4R_CClient_MatchesAddress(CClient *self, unsigned addr) { retu
 /* 0x572D70 (thiscall, no arguments; ret 0): stores the vtable 0x603B98 only */
 void CClient::SetVtableOnly()
 {
-    vtable = reinterpret_cast<void **>(static_cast<uintptr_t>(0x00603B98u));
+    StoreVtable<0x00603B98u>(this);
 }
 
 void CC_THISCALL S4R_CClient_SetVtableOnly(CClient *self)

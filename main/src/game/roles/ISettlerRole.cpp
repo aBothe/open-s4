@@ -22,6 +22,7 @@
 
 /* ISettlerRole.cpp - ISettlerRole (ISettlerRole.hpp): 0x4586C0, 0x458FE0, 0x444AA0, 0x459750, 0x459790, 0x459470, 0x452F40, 0x4504B0 */
 #include "game/map/TileRecord.hpp"
+#include "StoreVtable.hpp"
 #include "game/map/Landscape.hpp"
 #include "s4.h"
 #include "game/CGameClock.hpp"
@@ -918,7 +919,7 @@ CC_THISCALL void S4R_ISettlerRole_BaseStepBody(game::roles::ISettlerRole *self, 
 /* 0x444B60, 0x447620 and 0x448100 (thiscall, no arguments; ret 0): the base-part store, the same code at all three */
 void game::roles::ISettlerRole::SetVtableOnly()
 {
-    *reinterpret_cast<uintptr_t *>(this) = ISETTLER_VTABLE;
+    StoreVtable<ISETTLER_VTABLE>(this);
 }
 
 CC_THISCALL void S4R_ISettlerRole_SetVtableOnly(game::roles::ISettlerRole *self)

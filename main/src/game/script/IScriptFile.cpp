@@ -9,6 +9,7 @@
  * CStdScriptFile (script/CStdScriptFile.cpp).
  */
 #include "s4.h"
+#include "StoreVtable.hpp"
 #include "game/script/IScriptFile.hpp"
 
 using game::script::IScriptFile;
@@ -37,7 +38,7 @@ void *CC_THISCALL S4R_IScriptFile_DeletingDestructor(IScriptFile *self, uint8_t 
 /* 0x487B40 (thiscall, no arguments; ret 0): the base-part store of the vptr 0x5D6634 */
 void IScriptFile::SetVtableOnly()
 {
-    *reinterpret_cast<const void **>(this) = VTBL_IScriptFile;
+    StoreVtable(this, VTBL_IScriptFile);
 }
 
 void CC_THISCALL S4R_IScriptFile_SetVtableOnly(IScriptFile *self)

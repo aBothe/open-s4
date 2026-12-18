@@ -1,6 +1,7 @@
 /* IPileRole.cpp - IPileRole (IPileRole.hpp): 0x41BF50 (slot 2), 0x4193E0 (slot 4), 0x41BEF0 (slot 5), 0x41BF20 (slot 6),
    0x41BFB0 (slot 9), 0x419400 (slot 18), 0x419410 (slot 19) */
 #include "s4.h"
+#include "StoreVtable.hpp"
 #include "game/EntityConstants.hpp"
 #include "game/roles/IPileRole.hpp"
 #include "game/objects/CPile.hpp"
@@ -160,7 +161,7 @@ CC_THISCALL game::roles::IPileRole *S4R_IPileRole_ScalarDeleting(game::roles::IP
 void game::roles::IPileRole::SetVtableOnly()
 {
     /* the vptr is the first dword of the object (pad0 in the header), stored as the original does */
-    *reinterpret_cast<uintptr_t *>(this) = game::roles::IPileRole::kVtable;
+    StoreVtable<game::roles::IPileRole::kVtable>(this);
 }
 
 CC_THISCALL void S4R_IPileRole_SetVtableOnly(game::roles::IPileRole *self)

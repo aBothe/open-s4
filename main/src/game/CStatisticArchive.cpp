@@ -11,6 +11,7 @@
  * slot 0 reads bytes (stdcall: stream, buf, count), slot 3 reads a dword that must equal the expected value (stdcall:
  * stream, expected), slot 4 writes bytes (stdcall: stream, buf, count) and slot 6 writes a dword (stdcall: stream, value). */
 #include "s4.h"
+#include "StoreVtable.hpp"
 #include "game/CStatisticArchive.hpp"
 
 #define STREAM_READ(stream, buf, count) \
@@ -56,7 +57,7 @@ CStatisticArchive *CStatisticArchive::Init()
 /* 0x4BAA10 (thiscall, ret 0): the vtable only */
 void CStatisticArchive::SetVtableOnly()
 {
-    vtable = VTBL_CStatisticArchive;
+    StoreVtable(this, VTBL_CStatisticArchive);
 }
 
 /* 0x4BAA20 (slot 0): the tag, then a flag; with the flag 1 five dwords (read and not checked), the three big tables

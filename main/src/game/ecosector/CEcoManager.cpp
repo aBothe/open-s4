@@ -48,6 +48,7 @@
  * (0x4FAE00, 0x4FAE20) forward to 0x4B9610 and 0x4B9660 and stay original.
  */
 #include "game/map/TileRecord.hpp"
+#include "StoreVtable.hpp"
 #include "s4.h"
 #include "msvc6_ehvec.h"
 #include "game/ecosector/CEcoManager.hpp"
@@ -1940,7 +1941,7 @@ void CC_THISCALL S4R_CEcoManager_DtorBody(CEcoManager *self)
 /* 0x4F75A0 (thiscall, no arguments; ret 0): the base-part store of IAIEcoManager's vptr kBaseVtable (0x5F53BC) */
 void CEcoManager::SetVtableOnly()
 {
-    *reinterpret_cast<uint32_t *>(this) = kBaseVtable;
+    StoreVtable<kBaseVtable>(this);
 }
 
 void CC_THISCALL S4R_CEcoManager_SetVtableOnly(CEcoManager *self)

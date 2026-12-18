@@ -14,6 +14,7 @@
  * per row), and the groups' influence through CWalkingCells (0x51BE00).
  */
 #include "game/map/TileRecord.hpp"
+#include "StoreVtable.hpp"
 #include "game/map/Landscape.hpp"
 #include "s4.h"
 #include "game/movement/CWalking.hpp"
@@ -327,7 +328,7 @@ void *CWalking::AbstractDeletingDestructor(int flags)
 /* 0x5237F0 (thiscall, no arguments; ret 0): stores the abstract CWalking vtable only */
 void CWalking::SetVtableOnly()
 {
-    vtbl = WALK_VTBL;
+    StoreVtable(this, WALK_VTBL);
 }
 
 /* 0x414250 (thiscall, one argument: pos; ret 4): the current position (+0x18) becomes the argument */
