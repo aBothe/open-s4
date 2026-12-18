@@ -1,9 +1,9 @@
 /* game/roles/settlers/CMushroomFarmerRole.hpp - the mushroom farmer settler role (RTTI CMushroomFarmerRole, vtable 0x5C7B54, role id
    0xF = MUSHROOMFARMER). No own fields are named yet: the rebuilt functions use the ISettlerRole fields only (state, word20,
    and the settler's id and flags through the pointer).
-   Rebuilt: the queue step (virtual slot 9, 0x450A90), the release (slot 16, 0x450CD0) and the type id (slot 18, 0x450570).
+   Rebuilt: the queue step (virtual slot 9, 0x450A90), the release (slot 16, 0x450CD0), the type id (slot 18, 0x450570) and the walker (slot 5, 0x4506D0).
    Still the original code: the logic step (slot 10, 0x4508D0), the goal handler (slot 14, 0x450AC0), the slots 8 (0x450850),
-   5 (0x4506D0), 7 (0x450700), 11 (0x4506C0), 15 (0x450D10) and the slots 0 to 2 (0x450580, 0x450650, 0x450590) and 3 (0x4506B0, now rebuilt),
+   7 (0x450700), 11 (0x4506C0), 15 (0x450D10) and the slots 0 to 2 (0x450580, 0x450650, 0x450590) and 3 (0x4506B0, now rebuilt),
    the constructor and the destructor. */
 #ifndef S4R_CMUSHROOMFARMERROLE_HPP
 #define S4R_CMUSHROOMFARMERROLE_HPP
@@ -29,6 +29,11 @@ public:
     /* 0x4506B0 (thiscall, one argument: the walker object; ret 4; virtual slot 3): passes the argument to the cdecl
        registration of CWalking (0x526010, Reregister) and returns nothing. */
     void ReregisterWalker(void *walker);
+
+    /* 0x4506D0 (thiscall, one argument: the settler; ret 4; virtual slot 5): creates the settler's walker (0x5257F0 with type 0
+       and the settler's player, the byte at +0x20 shifted by 4), calls its slot 2 (CWalking::SetPosition) with (-1, 0) and
+       returns the walker. The this pointer is not read. */
+    void *MakeWalker(game::simulation::ObjectBase *settler);
 
     /* 0x4506C0 (thiscall, one argument: the walker object; ret 4; virtual slot 11): the same forwarder as slot 3, passing the
        argument to the cdecl registration of CWalking (0x526010). The name is a guess. */
@@ -74,5 +79,6 @@ int32_t CC_THISCALL S4R_CMushroomFarmerRole_ReturnGlobal629F40(game::roles::sett
 int32_t CC_THISCALL S4R_CMushroomFarmerRole_ReturnFalse(game::roles::settlers::CMushroomFarmerRole *self, int32_t unused);
 void CC_THISCALL S4R_CMushroomFarmerRole_ReregisterWalker(game::roles::settlers::CMushroomFarmerRole *self, void *walker); /* 0x4506B0 */
 void CC_THISCALL S4R_CMushroomFarmerRole_ReregisterWalkerSlot11(game::roles::settlers::CMushroomFarmerRole *self, void *walker); /* 0x4506C0 */
+void *CC_THISCALL S4R_CMushroomFarmerRole_MakeWalker(game::roles::settlers::CMushroomFarmerRole *self, game::simulation::ObjectBase *settler); /* 0x4506D0, ret 4 */
 
 #endif

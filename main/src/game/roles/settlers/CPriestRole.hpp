@@ -1,9 +1,9 @@
 /* game/roles/settlers/CPriestRole.hpp - the priest settler role (RTTI CPriestRole, vtable 0x5C7E0C, role id 9 = PRIEST), see s4.h.
    Rebuilt: the queue step (virtual slot 9, 0x452490), the logic step (slot 10, 0x4521E0), the event handler (slot 14,
-   0x452510), the event assign (slot 11, 0x4520D0), the small slots 0, 2, 3, 18 and 27.
+   0x452510), the event assign (slot 11, 0x4520D0), the walker (slot 5, 0x452100), the small slots 0, 2, 3, 18 and 27.
    The stream loader constructor (0x451EC0, CPriestRole::Load, not a vtable slot) is rebuilt; the EH cleanup frame of the
    original (0x5B3634) is not. Still the original code: the dump (slot 1, 0x452030),
-   slot 5 (0x452100), slot 7 (0x452130). Slots 17 and 23 to 26 are the functions of ISelectableSettlerRole (0x5C80DC),
+   slot 7 (0x452130). Slots 17 and 23 to 26 are the functions of ISelectableSettlerRole (0x5C80DC),
    inherited unchanged; the base functions are those of ISettlerRole. */
 #ifndef S4R_CPRIESTROLE_HPP
 #define S4R_CPRIESTROLE_HPP
@@ -64,6 +64,11 @@ public:
     /* 0x451E90 (slot 0, thiscall, no arguments; ret 0): the dword at 0x629FE4 (its meaning is not known) */
     uint32_t Slot0Value() const;
 
+    /* 0x452100 (slot 5, thiscall, one argument: the settler; ret 4): creates the settler's walker (0x5257F0 with type 0 and the
+       settler's player, the byte at +0x20 shifted by 4), calls its slot 2 (CWalking::SetPosition) with (-1, 0) and returns it.
+       The this pointer is not read. */
+    void *MakeWalker(game::simulation::ObjectBase *settler);
+
     /* the role's own fields (from +0x30; +0x18 to +0x2C are the ISettlerRole fields) */
     game::simulation::EntityTaskList queue; /* +0x30: the role's task list */
     int      target3C;   /* +0x3C: the index of the current target; -1 = none (the constructor sets -1) */
@@ -92,5 +97,6 @@ uint32_t CC_THISCALL S4R_CPriestRole_Slot0Value(game::roles::settlers::CPriestRo
 void CC_THISCALL S4R_CPriestRole_WalkRegister(game::roles::settlers::CPriestRole *self, void *arg);
 int CC_THISCALL S4R_CPriestRole_Slot27Value(game::roles::settlers::CPriestRole *self, int unused);
 void *CC_THISCALL S4R_CPriestRole_Load(game::roles::settlers::CPriestRole *self, void *stream);
+void *CC_THISCALL S4R_CPriestRole_MakeWalker(game::roles::settlers::CPriestRole *self, game::simulation::ObjectBase *settler); /* 0x452100, ret 4 */
 
 #endif

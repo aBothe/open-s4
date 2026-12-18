@@ -422,3 +422,24 @@ void *CC_THISCALL S4R_CPriestRole_Load(game::roles::settlers::CPriestRole *self,
     S4R_NO_TAIL_JUMP();
     return self;
 }
+
+/* walker type of the priest (the first argument of 0x5257F0) */
+#define PRIEST_WALKER_TYPE 0
+
+/* 0x452100 (thiscall, one argument: the settler; ret 4; virtual slot 5): creates the settler's walker (0x5257F0 with type 0
+   and the settler's player, the byte at +0x20 shifted by 4), calls its slot 2 (CWalking::SetPosition) with (-1, 0) and
+   returns the walker. The this pointer is not read. */
+void *game::roles::settlers::CPriestRole::MakeWalker(game::simulation::ObjectBase *settler)
+{
+    unsigned player = settler->byte20 >> 4;
+    void *walker = S4R_CWalking_Create(PRIEST_WALKER_TYPE, (int)player);
+    static_cast<game::movement::CWalking *>(walker)->SetPosition(-1, 0); /* slot 2 (0x523A20), a direct call */
+    return walker;
+}
+
+void *CC_THISCALL S4R_CPriestRole_MakeWalker(game::roles::settlers::CPriestRole *self, game::simulation::ObjectBase *settler)
+{
+    void *walker = self->MakeWalker(settler);
+    S4R_NO_TAIL_JUMP();
+    return walker;
+}
