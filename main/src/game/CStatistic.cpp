@@ -106,6 +106,18 @@ void CC_THISCALL S4R_CStatistic_Subtract(CStatistic *self, int player, int kind,
 
 CStatistic *CC_THISCALL S4R_CStatistic_Construct(CStatistic *self) { return self->Construct(); }
 void CC_THISCALL S4R_CStatistic_Reset(CStatistic *self) { self->Reset(); }
+
+/* 0x4B9630 (thiscall, two stack arguments; ret 8): adds the amount to the dword at +0xA04 of the player's record (stride 0x1128) */
+void CStatistic::AddToRecordA04(int player, int amount)
+{
+    *reinterpret_cast<int *>(reinterpret_cast<char *>(this) + 0x1128 * player + 0xA04) += amount;
+}
+
+void CC_THISCALL S4R_CStatistic_AddToRecordA04(CStatistic *self, int player, int amount)
+{
+    self->AddToRecordA04(player, amount);
+    S4R_NO_TAIL_JUMP();
+}
 void CC_THISCALL S4R_CStatistic_Assign(CStatistic *self, CStatistic *src) { self->Assign(src); }
 
 /* ------------------------------------------------------------------------ */

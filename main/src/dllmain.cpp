@@ -403,6 +403,8 @@
 #include "CRandomMaps.hpp"
 #include "game/script/IScriptFile.hpp"
 #include "game/trade/CInternationalTrader.hpp"
+#include "game/unnamed/CUnnamedVptrA.hpp"
+#include "game/unnamed/CUnnamedVptrB.hpp"
 #include "engine/ISoundEngine.hpp"
 #include "engine/IEventEngine.hpp"
 #include "game/script/CScriptManager.hpp"
@@ -3363,6 +3365,9 @@ static const hooks::Hook kHooks[] = {
     {0x004505B0, {0xC7, 0x01, 0xA8, 0x67, 0x5C}, (void *)S4R_ISettlerRole_SetVtableOnly, "ISettlerRole::SetVtableOnly (0x4505B0; base part, site 10)"},
     {0x0045A2E0, {0xC7, 0x01, 0xA8, 0x67, 0x5C}, (void *)S4R_ISettlerRole_SetVtableOnly, "ISettlerRole::SetVtableOnly (0x45A2E0; base part, site 11)"},
     {0x0045E8A0, {0xC7, 0x01, 0xA8, 0x67, 0x5C}, (void *)S4R_ISettlerRole_SetVtableOnly, "ISettlerRole::SetVtableOnly (0x45E8A0; base part, site 12)"},
+    {0x004B9630, {0x8B, 0x44, 0x24, 0x04, 0x8D}, (void *)S4R_CStatistic_AddToRecordA04, "CStatistic::AddToRecordA04 (0x4B9630; dummy name for the +0xA04 field)"},
+    {0x0058A8B0, {0xC7, 0x01, 0xD4, 0x4C, 0x60}, (void *)S4R_CUnnamedVptrA_SetVtableOnly, "game::unnamed::CUnnamedVptrA::SetVtableOnly (0x58A8B0; dummy name)"},
+    {0x00594070, {0xC7, 0x01, 0xDC, 0x4C, 0x60}, (void *)S4R_CUnnamedVptrB_SetVtableOnly, "game::unnamed::CUnnamedVptrB::SetVtableOnly (0x594070; dummy name)"},
     {0x004B1180, {0xC7, 0x01, 0xE8, 0x76, 0x5D}, (void *)S4R_CInternationalTrader_SetVtableOnly, "game::trade::CInternationalTrader::SetVtableOnly (0x4B1180)"},
     {0x00599CA0, {0xC7, 0x01, 0xAC, 0x4E, 0x60}, (void *)S4R_CConfigManager_SetVtableOnly, "config::CConfigManager::SetVtableOnly (0x599CA0; base-part store of 0x604EAC)"},
     {0x004F75A0, {0xC7, 0x01, 0xBC, 0x53, 0x5F}, (void *)S4R_CEcoManager_SetVtableOnly, "game::ecosector::CEcoManager::SetVtableOnly (0x4F75A0; IAIEcoManager base part)"},
