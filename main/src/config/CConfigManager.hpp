@@ -51,6 +51,8 @@ public:
     /* 0x599CB0 (thiscall, one stack argument: the flags; ret 4; returns this): the scalar deleting destructor of VTBL_ConfigManagerBase
        (0x604EAC): stores that vtable, then game_delete when bit 0 of the flags is set */
     CConfigManager *ScalarDeleting(uint8_t flags);
+    /* 0x599CA0 (thiscall, no arguments; ret 0): the base-part store, stores VTBL_ConfigManagerBase (0x604EAC) and nothing else */
+    void SetVtableOnly();
     void *GetEntry(const char *sec, const char *key)
     {
         return ((void *(CC_THISCALL *)(CConfigManager *, const char *, const char *))VFUNC(this, 6))(this, sec, key);
@@ -90,5 +92,6 @@ static_assert(offsetof(CConfigManager, sections) + offsetof(msvc6::Tree<ConfigMa
 
 void CC_THISCALL S4R_CConfigManager_Slot1(config::CConfigManager *self, const char *path); /* 0x596780 */
 config::CConfigManager *CC_THISCALL S4R_CConfigManager_ScalarDeleting(config::CConfigManager *self, uint8_t flags); /* 0x599CB0 */
+void CC_THISCALL S4R_CConfigManager_SetVtableOnly(config::CConfigManager *self); /* 0x599CA0 */
 
 #endif

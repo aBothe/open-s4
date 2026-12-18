@@ -402,6 +402,7 @@
 #include "game/net/CSimpleNet.hpp"
 #include "CRandomMaps.hpp"
 #include "game/script/IScriptFile.hpp"
+#include "game/trade/CInternationalTrader.hpp"
 #include "engine/ISoundEngine.hpp"
 #include "engine/IEventEngine.hpp"
 #include "game/script/CScriptManager.hpp"
@@ -3352,6 +3353,17 @@ static const hooks::Hook kHooks[] = {
     {0x004F7790, {0xB8, 0x02, 0x00, 0x00, 0x00}, (void *)S4R_CEcoManager_Slot0, "game::ecosector::CEcoManager (slot 0)"},
     {0x004F75D0, {0x56, 0x8B, 0xF1, 0xE8, 0xE8}, (void *)S4R_CEcoManager_DeletingDtor, "game::ecosector::CEcoManager deleting destructor (slot 1)"},
     {0x004F76C0, {0x6A, 0xFF, 0x68, 0xB6, 0x9F}, (void *)S4R_CEcoManager_DtorBody, "game::ecosector::CEcoManager destructor body (0x4F76C0)"},
+    {0x00445180, {0xC7, 0x01, 0xA8, 0x67, 0x5C}, (void *)S4R_ISettlerRole_SetVtableOnly, "ISettlerRole::SetVtableOnly (0x445180; base part, site 4)"},
+    {0x00449A50, {0xC7, 0x01, 0xA8, 0x67, 0x5C}, (void *)S4R_ISettlerRole_SetVtableOnly, "ISettlerRole::SetVtableOnly (0x449A50; base part, site 5)"},
+    {0x00449C90, {0xC7, 0x01, 0xA8, 0x67, 0x5C}, (void *)S4R_ISettlerRole_SetVtableOnly, "ISettlerRole::SetVtableOnly (0x449C90; base part, site 6)"},
+    {0x0044A1C0, {0xC7, 0x01, 0xA8, 0x67, 0x5C}, (void *)S4R_ISettlerRole_SetVtableOnly, "ISettlerRole::SetVtableOnly (0x44A1C0; base part, site 7)"},
+    {0x0044ED70, {0xC7, 0x01, 0xA8, 0x67, 0x5C}, (void *)S4R_ISettlerRole_SetVtableOnly, "ISettlerRole::SetVtableOnly (0x44ED70; base part, site 8)"},
+    {0x0044F930, {0xC7, 0x01, 0xA8, 0x67, 0x5C}, (void *)S4R_ISettlerRole_SetVtableOnly, "ISettlerRole::SetVtableOnly (0x44F930; base part, site 9)"},
+    {0x004505B0, {0xC7, 0x01, 0xA8, 0x67, 0x5C}, (void *)S4R_ISettlerRole_SetVtableOnly, "ISettlerRole::SetVtableOnly (0x4505B0; base part, site 10)"},
+    {0x0045A2E0, {0xC7, 0x01, 0xA8, 0x67, 0x5C}, (void *)S4R_ISettlerRole_SetVtableOnly, "ISettlerRole::SetVtableOnly (0x45A2E0; base part, site 11)"},
+    {0x0045E8A0, {0xC7, 0x01, 0xA8, 0x67, 0x5C}, (void *)S4R_ISettlerRole_SetVtableOnly, "ISettlerRole::SetVtableOnly (0x45E8A0; base part, site 12)"},
+    {0x004B1180, {0xC7, 0x01, 0xE8, 0x76, 0x5D}, (void *)S4R_CInternationalTrader_SetVtableOnly, "game::trade::CInternationalTrader::SetVtableOnly (0x4B1180)"},
+    {0x00599CA0, {0xC7, 0x01, 0xAC, 0x4E, 0x60}, (void *)S4R_CConfigManager_SetVtableOnly, "config::CConfigManager::SetVtableOnly (0x599CA0; base-part store of 0x604EAC)"},
     {0x004F75A0, {0xC7, 0x01, 0xBC, 0x53, 0x5F}, (void *)S4R_CEcoManager_SetVtableOnly, "game::ecosector::CEcoManager::SetVtableOnly (0x4F75A0; IAIEcoManager base part)"},
     {0x00487B40, {0xC7, 0x01, 0x34, 0x66, 0x5D}, (void *)S4R_IScriptFile_SetVtableOnly, "game::script::IScriptFile::SetVtableOnly (0x487B40)"},
     {0x00403AD0, {0xC7, 0x01, 0x48, 0x1B, 0x5C}, (void *)S4R_CFile_SetVtableOnly, "io::CFile::SetVtableOnly (0x403AD0; IFile base part)"},

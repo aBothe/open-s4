@@ -349,3 +349,15 @@ CConfigManager *CC_THISCALL S4R_CConfigManager_ScalarDeleting(CConfigManager *se
     S4R_NO_TAIL_JUMP();
     return r;
 }
+
+/* 0x599CA0 (thiscall, no arguments; ret 0): the base-part store of VTBL_ConfigManagerBase */
+void CConfigManager::SetVtableOnly()
+{
+    vtable = VTBL_ConfigManagerBase;
+}
+
+void CC_THISCALL S4R_CConfigManager_SetVtableOnly(CConfigManager *self)
+{
+    self->SetVtableOnly();
+    S4R_NO_TAIL_JUMP();
+}
