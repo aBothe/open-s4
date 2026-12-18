@@ -18,8 +18,13 @@ public:
     /* 0x4041E0 (vtable slot 0 of 0x5C1B88; thiscall, one stack argument; ret 4): runs DtorBody, then frees the object
      * (operator delete at 0x5AFEF6) when bit 0 of flags is set. Returns this. */
     void *DeletingDestructor(uint8_t flags);
+
+    /* 0x404200 (thiscall, no arguments; ret 0): the base-part store of the vtable 0x5C1B88 (mov eax, ecx first, so eax is
+     * this on return). Returns this. */
+    void *SetVtableOnlyReturnThis();
 };
 
 void *CC_THISCALL S4R_CS4InvalidMapException_DeletingDestructor(CS4InvalidMapException *self, uint8_t flags); /* 0x4041E0 */
+void *CC_THISCALL S4R_CS4InvalidMapException_SetVtableOnlyReturnThis(CS4InvalidMapException *self); /* 0x404200 */
 
 #endif

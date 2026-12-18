@@ -1,8 +1,8 @@
 /* CResidenceBuildingRole.cpp - CResidenceBuildingRole (CResidenceBuildingRole.hpp): 0x425520 (ScalarDeleting), 0x425540 (Release),
    0x4254F0 (TypeId), 0x4254E0 (Kind), 0x425500 (ReturnTrue), 0x4254B0 (Zero13), 0x4254C0 (Zero14), 0x4254D0 (NoOp17),
    0x425510 (NoOp23), 0x4378F0 (BaseStepThrough), 0x437630 (SetEntry).
-   0x4374E0 (Dump, slot 1).
-   Not rebuilt yet (original code): 0x437690 (slot 3), 0x437540 (slot 6), 0x437930 (slot 11),
+   0x4374E0 (Dump, slot 1), 0x437930 (SubtractLimitFromStatistic, slot 11), 0x437540 (Start, slot 6).
+   Not rebuilt yet (original code): 0x437690 (slot 3),
    0x437970 (slot 22), and the factory 0x424F76 (the object's allocation and the call of the constructor 0x428D10). */
 #include "s4.h"
 #include "msvc6.h"
@@ -12,10 +12,15 @@
 #include "game/roles/buildings/BuildingTypeTable.hpp"
 #include "game/objects/ObjectBase.hpp"
 #include "game/objects/CBuilding.hpp"
+#include "game/CObjectList.hpp"
+#include "game/CStatistic.hpp"
+#include "game/ecosector/CEcoSectorManager.hpp"
+#include "game/ai/CAIMain.hpp"
 
 /* game globals and original functions */
 #define RESIDENCE_TYPE_ID    GAME_VAR(int, 0x00629220)              /* the role's type id (slot 0) */
-#define RESIDENCE_KIND       0xE                                     /* the residence's kind number (slot 28) */
+#define RESIDENCE_KIND       0xE
+#define ORIG_ROLE_BASE_INIT  ((void (CC_THISCALL *)(void *, void *))0x0042A160)              /* thiscall(role, object), ret 4 */                                     /* the residence's kind number (slot 28) */
 
 /* the building type table: 0x350-byte entries; the index is 83 * (the low nibble of +0x20) + the word at +0x0C */
 
@@ -24,6 +29,12 @@ namespace roles {
 namespace buildings {
 
 namespace {
+
+/* the limit of a type entry: the dword at +0x1F0 */
+int32_t EntryLimit(void *entry)
+{
+    return *reinterpret_cast<int32_t *>(reinterpret_cast<uint8_t *>(entry) + 0x1F0);
+}
 
 }
 
@@ -116,6 +127,65 @@ void CResidenceBuildingRole::SetEntry(game::simulation::ObjectBase *obj)
 
 }
 }
+}
+
+/* 0x437930 (thiscall, no arguments; ret 0): the owner's object is the table entry at this+6 (ownerId); the statistic gets
+   CStatistic::AddToRecordA04(group, -limit), group = the owner's byte +0x20 >> 4, limit = the dword at +0x1F0 of the type entry */
+bool game::roles::buildings::CResidenceBuildingRole::SubtractLimitFromStatistic()
+{
+    int32_t limit = EntryLimit(typeEntry);
+    game::simulation::ObjectBase *owner = game::simulation::CObjectList::Instance()[ownerId];
+    int group = owner->byte20 >> 4;
+    reinterpret_cast<game::simulation::CStatistic *>(0x00795938)->AddToRecordA04(group, -limit);
+    return true;
+}
+
+CC_THISCALL uint8_t S4R_CResidenceBuildingRole_SubtractLimitFromStatistic(game::roles::buildings::CResidenceBuildingRole *self)
+{
+    auto result = self->SubtractLimitFromStatistic();
+    S4R_NO_TAIL_JUMP();
+    return result;
+}
+
+/* 0x437540 (thiscall, one argument: the object; ret 4): virtual slot 6, the start of the building. The base init (0x42A160),
+   active = 3, the counter = 0, and the statistic gets (group, limit), group = the object's byte +0x20 >> 4. Then, while the eco
+   sector manager counts settlers of the group: the counter becomes the count, or the limit + 1 with the AI notice (slot 11 of
+   the AI manager with (8, group, the object's id, 0)). The eco sector manager steps; the virtual slot 22 runs when the object's
+   bit 0x200 is set; the object registers for a logic update (0x1F) while the counter is below the limit. */
+void game::roles::buildings::CResidenceBuildingRole::Start(game::simulation::ObjectBase *obj)
+{
+    ORIG_ROLE_BASE_INIT(this, obj);
+    active = 3;
+    int32_t limit = EntryLimit(typeEntry);
+    int group = obj->byte20 >> 4;
+    count = 0;
+    reinterpret_cast<game::simulation::CStatistic *>(0x00795938)->AddToRecordA04(group, limit);
+    game::ecosector::CEcoSectorManager &eco = game::ecosector::CEcoSectorManager::Instance();
+    if (eco.Count(group) != 0)
+    {
+        int32_t now = eco.Count(group);
+        if (now < limit)
+        {
+            count = static_cast<uint8_t>(now);
+        }
+        else
+        {
+            count = static_cast<uint8_t>(limit + 1);
+            void *ai = game::ai::CAIMain::Current();
+            ((void (CC_THISCALL *)(void *, int, int, int, int))VFUNC(ai, 11))(ai, 8, group, obj->id, 0);
+        }
+    }
+    eco.Step();
+    if ((obj->field14 & 0x200) != 0)
+        ((void (CC_THISCALL *)(void *, void *, int))VFUNC(this, 22))(this, obj, 0);
+    if (static_cast<int32_t>(count) < limit)
+        obj->RegisterForLogicUpdate(0x1F);
+}
+
+CC_THISCALL void S4R_CResidenceBuildingRole_Start(game::roles::buildings::CResidenceBuildingRole *self, game::simulation::ObjectBase *obj)
+{
+    self->Start(obj);
+    S4R_NO_TAIL_JUMP();
 }
 
 /* the hook thunks end in their own ret N: no tail jump (tools\checkrets.py cannot follow a jump) */

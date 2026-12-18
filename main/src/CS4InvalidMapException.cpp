@@ -10,6 +10,7 @@
  */
 #include "s4.h"
 #include "CS4InvalidMapException.hpp"
+#include "StoreVtable.hpp"
 
 /* the game's vtable of CS4InvalidMapException (its slot 0 is the deleting destructor) */
 #define VTBL_CS4InvalidMapException ((const void *)0x005C1B88)
@@ -24,12 +25,26 @@ void CS4InvalidMapException::DtorBody()
     CS4InvalidMapException_BaseDestructor(this);
 }
 
+/* 0x404200 (thiscall, no arguments; ret 0): the base-part store (mov eax, ecx; mov [eax], 0x5C1B88; ret) */
+void *CS4InvalidMapException::SetVtableOnlyReturnThis()
+{
+    StoreVtable(this, VTBL_CS4InvalidMapException);
+    return this;
+}
+
 void *CS4InvalidMapException::DeletingDestructor(uint8_t flags)
 {
     DtorBody();
     if (flags & 1)
         OPERATOR_DELETE(this);
     return this;
+}
+
+void *CC_THISCALL S4R_CS4InvalidMapException_SetVtableOnlyReturnThis(CS4InvalidMapException *self)
+{
+    void *r = self->SetVtableOnlyReturnThis();
+    S4R_NO_TAIL_JUMP();
+    return r;
 }
 
 void *CC_THISCALL S4R_CS4InvalidMapException_DeletingDestructor(CS4InvalidMapException *self, uint8_t flags)

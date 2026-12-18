@@ -15,6 +15,20 @@ void CUnnamedVptrB::SetVtableOnly()
     StoreVtable<0x00604cdcu>(this);
 }
 
+/* 0x594060 (thiscall, no arguments; ret 0): mov eax, ecx; mov [eax], 0x604CDC; ret */
+void *CUnnamedVptrB::SetVtableOnlyReturnThis()
+{
+    StoreVtable<0x00604CDCu>(this);
+    return this;
+}
+
+void *CC_THISCALL S4R_CUnnamedVptrB_SetVtableOnlyReturnThis(CUnnamedVptrB *self)
+{
+    void *r = self->SetVtableOnlyReturnThis();
+    S4R_NO_TAIL_JUMP();
+    return r;
+}
+
 void CC_THISCALL S4R_CUnnamedVptrB_SetVtableOnly(CUnnamedVptrB *self)
 {
     self->SetVtableOnly();

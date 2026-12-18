@@ -10,10 +10,14 @@ class CUnnamedVptrB {
 public:
     /* 0x00594070 (thiscall, no arguments; ret 0): stores the vptr 0x00604CDC at +0x00 and nothing else */
     void SetVtableOnly();
+
+    /* 0x594060 (thiscall, no arguments; ret 0): the same store as SetVtableOnly, preceded by mov eax, ecx, so eax is this on return */
+    void *SetVtableOnlyReturnThis();
 };
 }
 
 /* hook thunk of CUnnamedVptrB::SetVtableOnly (0x00594070) */
 void CC_THISCALL S4R_CUnnamedVptrB_SetVtableOnly(game::unnamed::CUnnamedVptrB *self);
+void *CC_THISCALL S4R_CUnnamedVptrB_SetVtableOnlyReturnThis(game::unnamed::CUnnamedVptrB *self); /* 0x594060 */
 
 #endif
