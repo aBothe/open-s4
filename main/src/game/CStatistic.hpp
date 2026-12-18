@@ -46,6 +46,10 @@ struct CStatistic {
     /* 0x4B9610 (thiscall, one stack argument: the player; ret 4): the dword at +8 of the player's block (stride 0x1128).
        The name is a guess: the field's meaning is not known. */
     uint32_t    PlayerWord8(uint32_t player);
+
+    /* 0x4B9BB0 (thiscall, one stack argument: the player; ret 4; virtual slot 2): the dword at +0xBC8 of the player's block
+       (stride 0x1128). The name is a guess: the field's meaning is not known. */
+    uint32_t    PlayerWordBC8(uint32_t player);
 };
 }
 
@@ -77,5 +81,8 @@ void CC_CDECL S4R_CStatistic_AddClampedAmount(uint32_t player);
 void CC_CDECL S4R_CStatistic_SubtractFromValueA(uint32_t player, uint32_t amount);
 /* 0x4B9610 (thiscall, one stack argument; ret 4): thunk to CStatistic::PlayerWord8 */
 uint32_t CC_THISCALL S4R_CStatistic_PlayerWord8(game::simulation::CStatistic *self, uint32_t player);
+
+/* 0x4B9BB0 (thiscall, one stack argument; ret 4): thunk to CStatistic::PlayerWordBC8 */
+uint32_t CC_THISCALL S4R_CStatistic_PlayerWordBC8(game::simulation::CStatistic *self, uint32_t player);
 
 #endif

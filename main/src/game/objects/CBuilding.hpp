@@ -54,6 +54,11 @@ public:
        on the grid of the map width (the global at 0x6829A8): row * width + column, the row taken as a signed high word */
     int32_t CellOfPoint4C() const;
 
+    /* 0x4202D0 (thiscall, no arguments; plain ret; virtual slot none, called by address from CEcoManager slot 24): the high
+       word of the dword at +4 of the tile record of the cell that CellOfPoint4C gives. The cell's word is the record index
+       from the table at 0x681DFC (one word per cell); the records are 20 bytes each, from 0x9040F8. The name is a guess. */
+    uint32_t CellRecordHighWord() const;
+
     /* 0x4203D0 (thiscall, two arguments: the flag, the value; ret 8; virtual slot 17): when the flag is zero, stores the low word of the value at +0x46 and sets bit 0x20 of the word at +0x14 when the value is above zero, else clears it */
     void SetWord46WhenZero(int32_t flag, int32_t value);
 
@@ -192,6 +197,7 @@ int32_t CC_THISCALL S4R_CBuilding_ReturnGlobal628180(game::simulation::CBuilding
 uint32_t CC_THISCALL S4R_CBuilding_FootprintCellIndex(game::simulation::CBuilding *self);
 int32_t CC_THISCALL S4R_CBuilding_ReturnWord46WhenZero(game::simulation::CBuilding *self, int32_t flag);
 int32_t CC_THISCALL S4R_CBuilding_CellOfPoint4C(game::simulation::CBuilding *self);
+uint32_t CC_THISCALL S4R_CBuilding_CellRecordHighWord(game::simulation::CBuilding *self); /* 0x4202D0 */
 void CC_THISCALL S4R_CBuilding_NotifyListWhere(game::simulation::CBuilding *self, int32_t value, void *object);
 void CC_THISCALL S4R_CBuilding_CountDownByRole(game::simulation::CBuilding *self, int32_t arg);
 void CC_THISCALL S4R_CBuilding_Save(game::simulation::CBuilding *self, void *stream);

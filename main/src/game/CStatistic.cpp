@@ -224,6 +224,22 @@ uint32_t CC_THISCALL S4R_CStatistic_PlayerWord8(game::simulation::CStatistic *se
     return result;
 }
 
+/* 0x4B9BB0 (thiscall on the statistics object, one stack argument: the player; ret 4): the dword at +0xBC8 of the player's
+   block, the blocks have a stride of 0x1128 (the player index is not checked, as the original). The name is a guess:
+   the field's meaning is not known. */
+uint32_t game::simulation::CStatistic::PlayerWordBC8(uint32_t player)
+{
+    return *reinterpret_cast<const uint32_t *>(reinterpret_cast<const uint8_t *>(this) + player * 0x1128u + 0xBC8u);
+}
+
+/* 0x4B9BB0: thunk to CStatistic::PlayerWordBC8 (thiscall, ret 4) */
+uint32_t CC_THISCALL S4R_CStatistic_PlayerWordBC8(game::simulation::CStatistic *self, uint32_t player)
+{
+    const uint32_t result = self->PlayerWordBC8(player);
+    S4R_NO_TAIL_JUMP();
+    return result;
+}
+
 /* 0x4BA070: two values per player from S4R_StatValueA / S4R_StatValueB */
 void CC_THISCALL S4R_Statistic_UpdateValues(char *self)
 {

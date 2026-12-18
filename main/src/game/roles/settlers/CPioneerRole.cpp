@@ -355,3 +355,40 @@ void CC_THISCALL S4R_CPioneerRole_PrepareWalk(game::roles::settlers::CPioneerRol
     self->PrepareWalk(settler);
     S4R_NO_TAIL_JUMP();
 }
+
+/* 0x451250 (thiscall, one argument: the walker; ret 4; virtual slot 3): the cdecl registration (0x526010) of the walker,
+   then, when this role's dword +0x48 is nonzero, the walker's word +0x48 = 0xFFFF and its dword +0x58 = this + 0x40. The
+   walker's +0x5C gets the dword at the address stored in the node that +0x58 points to (the node's +4 pointer), or 0 when
+   +0x58 is 0. Last, that step is repeated as many times as the byte +0xC of this role, the byte is counted down to 0 and the
+   walker's +0x5C is set to the dword at its own value on each step. The name is a guess: the meaning of the fields is not
+   known. */
+void game::roles::settlers::CPioneerRole::ReregisterAndPopQueue(game::simulation::ObjectBase *walker)
+{
+    uint8_t *const self8 = reinterpret_cast<uint8_t *>(this);
+    uint8_t *const raw = reinterpret_cast<uint8_t *>(walker);
+    ((void(CC_CDECL *)(void *))(uintptr_t)0x00526010)(walker);
+    if (*reinterpret_cast<uint32_t *>(self8 + 0x48) != 0) {
+        *reinterpret_cast<uint16_t *>(raw + 0x48) = 0xFFFFu;
+        *reinterpret_cast<uint32_t *>(raw + 0x58) = static_cast<uint32_t>(reinterpret_cast<uintptr_t>(self8 + 0x40));
+    }
+    const uint32_t head = *reinterpret_cast<uint32_t *>(raw + 0x58);
+    uint32_t first = 0;
+    if (head != 0) {
+        const uint32_t inner = *reinterpret_cast<uint32_t *>(head + 4u);
+        first = *reinterpret_cast<uint32_t *>(inner);
+    }
+    *reinterpret_cast<uint32_t *>(raw + 0x5C) = first;
+    uint8_t *const count = self8 + 0xC;
+    while (*count != 0) {
+        const uint32_t cur = *reinterpret_cast<uint32_t *>(raw + 0x5C);
+        *reinterpret_cast<uint32_t *>(raw + 0x5C) = *reinterpret_cast<uint32_t *>(cur);
+        *count = static_cast<uint8_t>(*count - 1u);
+    }
+}
+
+/* 0x451250: thunk to CPioneerRole::ReregisterAndPopQueue (thiscall, ret 4) */
+void CC_THISCALL S4R_CPioneerRole_ReregisterAndPopQueue(game::roles::settlers::CPioneerRole *self, game::simulation::ObjectBase *walker)
+{
+    self->ReregisterAndPopQueue(walker);
+    S4R_NO_TAIL_JUMP();
+}

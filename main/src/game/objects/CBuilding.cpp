@@ -280,6 +280,14 @@ int32_t CC_THISCALL S4R_CBuilding_CellOfPoint4C(game::simulation::CBuilding *sel
     return result;
 }
 
+/* 0x4202D0: thunk to CBuilding::CellRecordHighWord (thiscall, plain ret) */
+uint32_t CC_THISCALL S4R_CBuilding_CellRecordHighWord(game::simulation::CBuilding *self)
+{
+    const uint32_t result = self->CellRecordHighWord();
+    S4R_NO_TAIL_JUMP();
+    return result;
+}
+
 void CC_THISCALL S4R_CBuilding_NotifyListWhere(game::simulation::CBuilding *self, int32_t value, void *object)
 {
     self->NotifyListWhere(value, object);
@@ -612,6 +620,17 @@ int32_t game::simulation::CBuilding::CellOfPoint4C() const
     const uint32_t column = point & 0xFFFFu;
     const uint32_t width = *reinterpret_cast<const uint32_t *>(0x006829A8);
     return static_cast<int32_t>(static_cast<uint32_t>(row) * width + column);
+}
+
+/* 0x4202D0 (thiscall, no arguments; plain ret): the high word of the dword at +4 of the tile record (20 bytes, from 0x9040F8)
+   of the cell from CellOfPoint4C; the cell's word is the record index from the table at 0x681DFC. The name is a guess. */
+uint32_t game::simulation::CBuilding::CellRecordHighWord() const
+{
+    const int32_t cell = CellOfPoint4C();
+    const uint16_t *const cellWords = GAME_VAR(const uint16_t *, 0x00681DFC);
+    const uint32_t index = cellWords[cell];
+    const uint32_t dword = GAME_VAR(uint32_t, 0x009040FCu + 20u * index);
+    return dword >> 16;
 }
 
 /* 0x4203D0 (thiscall, two arguments: the flag, the value; ret 8; virtual slot 17): when the flag is zero, the low word of the value goes to +0x46, and bit 0x20 of the word at +0x14 is set when the value is above zero, else cleared */
