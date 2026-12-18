@@ -1,6 +1,6 @@
 /* game/roles/buildings/CBuildingSiteRole.cpp - the building role of a construction site (CBuildingSiteRole.hpp).
    Rebuilt: the default constructor 0x42A800, the stream constructor 0x42A960, the destructor body 0x42A950, the scalar deleting
-   destructor 0x42A930 (slot 2), and the slots 0, 5, 7, 10, 13, 14, 17, 19, 20, 23, 28 (see the header). The base constructors
+   destructor 0x42A930 (slot 2), and the slots 0, 5, 6, 7, 10, 13, 14, 17, 19, 20, 23, 28 (see the header). The base constructors
    0x428D10 (default) and 0x428D70 (stream) are IBuildingRole's and are called by their original addresses. */
 #include "s4.h"
 #include "msvc6.h"
@@ -215,11 +215,9 @@ void CBuildingSiteRole::Init(int unused)
 }
 
 /* 0x42A920 (thiscall, two arguments; ret 8): virtual slot 23, empty */
-/* 0x42B0F0 (thiscall, one argument: the object; ret 4): virtual slot 7. The type table record (0x68CFB0, 848-byte records)
-   of the kind (byte +0x20 low nibble) * 83 + the object's byte +0x44 goes to tableEntry. Its bytes +7, +3, +2 and +4 go to
-   byte190, need7, need32 and need14. With its byte +6 set and mode18C == 5, the helper 0x42A690 runs on the role with the
-   object (not rebuilt; CBuilding::Refresh calls it the same way). */
-void CBuildingSiteRole::SetFrameTable(game::simulation::ObjectBase *obj)
+/* the type table record of the object (0x68CFB0, 848-byte records; index = kind * 83 + the object's byte +0x44): the record
+   goes to tableEntry, and its bytes +7, +3, +2 and +4 to byte190, need7, need32 and need14. Returns the record. */
+const uint8_t *CBuildingSiteRole::SelectTableEntry(game::simulation::ObjectBase *obj)
 {
     const uint32_t kind = obj->byte20 & 0xFu;
     const uint32_t index = kind * 83u + reinterpret_cast<const uint8_t *>(obj)[0x44];
@@ -230,6 +228,49 @@ void CBuildingSiteRole::SetFrameTable(game::simulation::ObjectBase *obj)
     need7 = entry[3];
     need32 = entry[2];
     need14 = entry[4];
+    return entry;
+}
+
+/* 0x42B170 (thiscall, one argument: the object; ret 4): virtual slot 6. Clears amount1C4 and the delivered amounts, takes the
+   table record (SelectTableEntry), sets field1A8 from the helper 0x585FA0 (kind, 0x35, 2), sets field1A0 to 200 times the
+   sum of the needs and field1A4 to 0x1FFFE divided by field1A0, then the object's flags (+0x14, bit 0x2000000 cleared,
+   0x1001000 set), targetId 0 and ownerId the object's id. Then the helpers 0x42CEE0 (the object) and 0x470C70 (0x10 on the
+   object), and the AI manager's slot 11 with (5, the object's group). The helpers are not rebuilt; they are called by address. */
+void CBuildingSiteRole::Slot6(game::simulation::ObjectBase *obj)
+{
+    amount1C4 = 0.0f;
+    SelectTableEntry(obj);
+    delivered7 = 0;
+    delivered32 = 0;
+    delivered14 = 0;
+
+    const uint32_t kind = obj->byte20 & 0xFu;
+    field1A8 = static_cast<int32_t>(((uint32_t (CC_THISCALL *)(void *, uint32_t, uint32_t, uint32_t))0x00585FA0)(SITE_GFX(), kind, 0x35u, 2u));
+
+    const uint32_t needSum = static_cast<uint32_t>(need7) + static_cast<uint32_t>(need32) + static_cast<uint32_t>(need14);
+    const int32_t divisor = static_cast<int32_t>(needSum * 200u);
+    field1A0 = divisor;
+    field1A4 = 0x1FFFE / divisor;
+
+    obj->field14 = (obj->field14 & 0xFDFFFFFFu) | 0x1001000u;
+    targetId = 0;
+    ownerId = obj->id;
+
+    ((void (CC_THISCALL *)(void *, void *))0x0042CEE0)(this, obj);
+    ((void (CC_THISCALL *)(void *, uint32_t))0x00470C70)(obj, 0x10u);
+
+    void *manager = GAME_VAR(void *, 0x0065F01C);
+    void **vt = *reinterpret_cast<void ***>(manager);
+    ((void (CC_THISCALL *)(void *, uint32_t, uint32_t))vt[11])(manager, 5u, static_cast<uint32_t>(obj->byte20 >> 4));
+}
+
+/* 0x42B0F0 (thiscall, one argument: the object; ret 4): virtual slot 7. The type table record (0x68CFB0, 848-byte records)
+   of the kind (byte +0x20 low nibble) * 83 + the object's byte +0x44 goes to tableEntry. Its bytes +7, +3, +2 and +4 go to
+   byte190, need7, need32 and need14. With its byte +6 set and mode18C == 5, the helper 0x42A690 runs on the role with the
+   object (not rebuilt; CBuilding::Refresh calls it the same way). */
+void CBuildingSiteRole::SetFrameTable(game::simulation::ObjectBase *obj)
+{
+    const uint8_t *entry = SelectTableEntry(obj);
     if (entry[6] != 0 && mode18C == 5)
         ((void (CC_THISCALL *)(void *, void *))0x0042A690)(this, obj);
 }
@@ -400,6 +441,12 @@ CC_THISCALL void S4R_CBuildingSiteRole_Init(game::roles::buildings::CBuildingSit
 CC_THISCALL void S4R_CBuildingSiteRole_Slot5(game::roles::buildings::CBuildingSiteRole *self, game::simulation::ObjectBase *obj, uintptr_t *out)
 {
     self->Slot5(obj, out);
+    S4R_NO_TAIL_JUMP();
+}
+
+CC_THISCALL void S4R_CBuildingSiteRole_Slot6(game::roles::buildings::CBuildingSiteRole *self, game::simulation::ObjectBase *obj)
+{
+    self->Slot6(obj);
     S4R_NO_TAIL_JUMP();
 }
 

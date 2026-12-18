@@ -6,6 +6,7 @@
    Rebuilt here (vtable slot, index = offset / 4):
      0  0x42A900 TypeId                       2  0x42A930 scalar deleting destructor (calls Destruct 0x42A950)
      5  0x42B2F0 Slot5 (no base step; see the .cpp)
+     6  0x42B170 Slot6 (the table entry, the needs, the sums; calls 0x585FA0, 0x42CEE0, 0x470C70, the AI manager's slot 11 by address)
      7  0x42B0F0 SetFrameTable (the type table record; calls 0x42A690, not rebuilt)
      10 0x42A910 returns true                 13 0x42C7C0 Stock (the amount still needed of a material kind)
      14 0x42C8A0 PileIdOf (the pile id of a material kind)
@@ -13,7 +14,7 @@
      20 0x42A8E0 no-op (Init)                 23 0x42A920 no-op
      28 0x42A8F0 returns 0
    Not rebuilt (still the original code): slot 1 0x42ACB0 (dump, the float part uses the stream's state inline), slot 3
-   0x42B3C0, slot 6 0x42B170, slot 8 0x42C3F0, slot 9 0x42C6D0, slot 11 0x42C560, slot 22
+   0x42B3C0, slot 8 0x42C3F0, slot 9 0x42C6D0, slot 11 0x42C560, slot 22
    0x42D4F0, slot 24 0x42C8F0 (their helpers are not rebuilt either: 0x42AC60, 0x42C3B0; 0x42B2A0 is rebuilt as SetSiteSlotAndSize).
    The default constructor 0x42A800 and the stream constructor 0x42A960 are rebuilt (ConstructFromStream).
 
@@ -77,6 +78,12 @@ public:
     /* 0x42B0F0 (thiscall, one argument: the object; ret 4): virtual slot 7. See the .cpp */
     void SetFrameTable(game::simulation::ObjectBase *obj);
 
+    /* 0x42B170 (thiscall, one argument: the object; ret 4): virtual slot 6. See the .cpp */
+    void Slot6(game::simulation::ObjectBase *obj);
+
+    /* the type table record of the object (0x68CFB0): sets tableEntry, byte190, need7, need32 and need14; returns the record */
+    const uint8_t *SelectTableEntry(game::simulation::ObjectBase *obj);
+
     /* 0x42C8A0 (thiscall, one argument: the material kind; ret 4): virtual slot 14. Kind 7 gives the pile id at +0x1B0, kind
        0xE the one at +0x1B4, kind 0x20 the one at +0x1B2; any other kind gives 0 */
     uint16_t PileIdOf(int kind);
@@ -110,8 +117,8 @@ public:
     uint8_t   need14;          /* +0x197: the amount needed of material 0xE (from the type table, entry byte +4) */
     uint8_t   delivered14;     /* +0x198: the amount delivered of material 0xE; read by the stream constructor */
     int32_t   field19C;        /* +0x19C: read by the stream constructor; printed by the dump */
-    int32_t   field1A0;        /* +0x1A0: read by the stream constructor; set by slot 6 (a ratio from the sum of the needs) */
-    int32_t   field1A4;        /* +0x1A4: read by the stream constructor; set by slot 6 (0x1FFFE divided by the same sum) */
+    int32_t   field1A0;        /* +0x1A0: read by the stream constructor; set by slot 6 (200 times the sum of the three needs) */
+    int32_t   field1A4;        /* +0x1A4: read by the stream constructor; set by slot 6 (0x1FFFE divided by field1A0) */
     int32_t   field1A8;        /* +0x1A8: read by the stream constructor; set by slot 6 (the result of the helper 0x585FA0) */
     int32_t   field1AC;        /* +0x1AC: read by the stream constructor; used and written by slot 5 */
     uint16_t  pile7;           /* +0x1B0: the pile id of material 7 (0 = none); slot 14 and slot 13 */
@@ -172,6 +179,7 @@ game::roles::buildings::CBuildingSiteRole *CC_THISCALL S4R_CBuildingSiteRole_Sca
 int CC_THISCALL S4R_CBuildingSiteRole_TypeId(game::roles::buildings::CBuildingSiteRole *self);
 uint8_t CC_THISCALL S4R_CBuildingSiteRole_ReturnTrue(game::roles::buildings::CBuildingSiteRole *self);
 void CC_THISCALL S4R_CBuildingSiteRole_Slot5(game::roles::buildings::CBuildingSiteRole *self, game::simulation::ObjectBase *obj, uintptr_t *out); /* 0x42B2F0 */
+void CC_THISCALL S4R_CBuildingSiteRole_Slot6(game::roles::buildings::CBuildingSiteRole *self, game::simulation::ObjectBase *obj); /* 0x42B170 */
 void CC_THISCALL S4R_CBuildingSiteRole_SetFrameTable(game::roles::buildings::CBuildingSiteRole *self, game::simulation::ObjectBase *obj); /* 0x42B0F0 */
 void CC_THISCALL S4R_CBuildingSiteRole_Init(game::roles::buildings::CBuildingSiteRole *self, int unused);
 void CC_THISCALL S4R_CBuildingSiteRole_NoOpSlot23(game::roles::buildings::CBuildingSiteRole *self, int a, int b);
