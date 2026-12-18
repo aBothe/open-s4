@@ -133,6 +133,7 @@
 #include "game/CNotifyExceptMushroomfarmer.hpp"
 #include "util/MinHeap.hpp"
 #include "game/map/HexDistance.hpp"
+#include "game/ai/darktribe/SAIKindIterator.hpp"
 #include "game/astar/CAStar64.hpp"
 #include "game/movement/CAStar64Normal.hpp"
 #include "game/movement/CAStar64Worker.hpp"
@@ -1593,6 +1594,9 @@ static const hooks::Hook kHooks[] = {
     {0x004B9A20, {0x8B, 0x44, 0x24, 0x04, 0x8D}, (void *)S4R_CStatistic_Kind24ByAttackerTotal, "CStatistic::PlayerKind24ByAttackerTotal (0x4B9A20)"},
     {0x004B9AC0, {0x8B, 0x44, 0x24, 0x04, 0x8D}, (void *)S4R_CStatistic_Kind24ByOwnerTotal, "CStatistic::PlayerKind24ByOwnerTotal (0x4B9AC0)"},
     {0x004B9B90, {0x8B, 0x44, 0x24, 0x04, 0x8D}, (void *)S4R_CStatistic_PlayerWord1068, "CStatistic::PlayerWord1068 (0x4B9B90)"},
+    {0x005194A0, {0x33, 0xC0, 0xA3, 0xE0, 0x79}, (void *)S4R_CAStar64_ResetOpen_5194A0, "CAStar64::ResetOpen (0x5194A0)"},
+    {0x005085E0, {0xA1, 0x04, 0x2A, 0xA3, 0x00}, (void *)S4R_CAIMain_SetTickValue_5085E0, "CAIMain::SetTickValue (0x5085E0)"},
+    {0x0050BBC0, {0x8B, 0x44, 0x24, 0x08, 0x8B}, (void *)S4R_SAIKindIterator_Init, "game::ai::darktribe::SAIKindIterator::Init (0x50BBC0)"},
     {0x005154E0, {0xA1, 0x70, 0x70, 0x80, 0x00}, (void *)S4R_CAITaskForce_TotalNumberOfTaskForces, "CAITaskForce::TotalNumberOfTaskForces (0x5154E0)"},
     {0x004A3530, {0x33, 0xC0, 0xC2, 0x04, 0x00}, (void *)S4R_CEffects_ReturnZero, "CEffects::ReturnZero (0x4A3530; a stub, returns 0)"},
     {0x0044F720, {0x53, 0x8B, 0x5C, 0x24, 0x0C}, (void *)S4R_CHouseWorkerRole_HandleEvent, "CHouseWorkerRole::HandleEvent"},
