@@ -264,6 +264,32 @@ void CBuildingSiteRole::Slot6(game::simulation::ObjectBase *obj)
     ((void (CC_THISCALL *)(void *, uint32_t, uint32_t))vt[11])(manager, 5u, static_cast<uint32_t>(obj->byte20 >> 4));
 }
 
+/* 0x42C8F0 (thiscall, one argument: the object; ret 4): virtual slot 24. The position is the object's +0x18 dword (x in
+   the low word, y in the high word, signed). Each of the three piles (pile7, pile32, pile14) that is set sends its delivered
+   amount: the kind 7, 0x20 and 0xE with delivered7, delivered32 and delivered14. */
+void CBuildingSiteRole::SendDeliveries(game::simulation::ObjectBase *obj)
+{
+    const uint32_t pos = *reinterpret_cast<const uint32_t *>(reinterpret_cast<const uint8_t *>(obj) + 0x18);
+    const uint32_t x = pos & 0xFFFFu;
+    const int32_t y = static_cast<int32_t>(pos) >> 16;
+    if (pile7 != 0) SendBatches(x, y, 7u, delivered7);
+    if (pile32 != 0) SendBatches(x, y, 0x20u, delivered32);
+    if (pile14 != 0) SendBatches(x, y, 0xEu, delivered14);
+}
+
+/* the count is delivered / 2; it is sent by 0x41B6F0 (on the fixed object at 0x68CF60; arguments x, y, kind, count; ret 0x10)
+   in batches of eight, the last batch takes the rest. The helper is not rebuilt; it is called by address. */
+void CBuildingSiteRole::SendBatches(uint32_t x, int32_t y, uint32_t kind, uint32_t delivered)
+{
+    uint32_t count = delivered >> 1;
+    void *sink = reinterpret_cast<void *>(0x0068CF60u);
+    while (count > 0) {
+        const uint32_t batch = count > 8 ? 8u : count;
+        ((void (CC_THISCALL *)(void *, uint32_t, int32_t, uint32_t, uint32_t))0x0041B6F0)(sink, x, y, kind, batch);
+        count -= batch;
+    }
+}
+
 /* 0x42B0F0 (thiscall, one argument: the object; ret 4): virtual slot 7. The type table record (0x68CFB0, 848-byte records)
    of the kind (byte +0x20 low nibble) * 83 + the object's byte +0x44 goes to tableEntry. Its bytes +7, +3, +2 and +4 go to
    byte190, need7, need32 and need14. With its byte +6 set and mode18C == 5, the helper 0x42A690 runs on the role with the
@@ -447,6 +473,12 @@ CC_THISCALL void S4R_CBuildingSiteRole_Slot5(game::roles::buildings::CBuildingSi
 CC_THISCALL void S4R_CBuildingSiteRole_Slot6(game::roles::buildings::CBuildingSiteRole *self, game::simulation::ObjectBase *obj)
 {
     self->Slot6(obj);
+    S4R_NO_TAIL_JUMP();
+}
+
+CC_THISCALL void S4R_CBuildingSiteRole_SendDeliveries(game::roles::buildings::CBuildingSiteRole *self, game::simulation::ObjectBase *obj)
+{
+    self->SendDeliveries(obj);
     S4R_NO_TAIL_JUMP();
 }
 

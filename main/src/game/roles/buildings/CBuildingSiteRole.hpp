@@ -7,6 +7,7 @@
      0  0x42A900 TypeId                       2  0x42A930 scalar deleting destructor (calls Destruct 0x42A950)
      5  0x42B2F0 Slot5 (no base step; see the .cpp)
      6  0x42B170 Slot6 (the table entry, the needs, the sums; calls 0x585FA0, 0x42CEE0, 0x470C70, the AI manager's slot 11 by address)
+     24 0x42C8F0 SendDeliveries (the delivered material of the three piles, sent in batches of eight; calls 0x41B6F0 by address)
      7  0x42B0F0 SetFrameTable (the type table record; calls 0x42A690, not rebuilt)
      10 0x42A910 returns true                 13 0x42C7C0 Stock (the amount still needed of a material kind)
      14 0x42C8A0 PileIdOf (the pile id of a material kind)
@@ -15,7 +16,7 @@
      28 0x42A8F0 returns 0
    Not rebuilt (still the original code): slot 1 0x42ACB0 (dump, the float part uses the stream's state inline), slot 3
    0x42B3C0, slot 8 0x42C3F0, slot 9 0x42C6D0, slot 11 0x42C560, slot 22
-   0x42D4F0, slot 24 0x42C8F0 (their helpers are not rebuilt either: 0x42AC60, 0x42C3B0; 0x42B2A0 is rebuilt as SetSiteSlotAndSize).
+   0x42D4F0 (their helpers are not rebuilt either: 0x42AC60, 0x42C3B0; 0x42B2A0 is rebuilt as SetSiteSlotAndSize).
    The default constructor 0x42A800 and the stream constructor 0x42A960 are rebuilt (ConstructFromStream).
 
    Fields from the constructors, the stream loader, the slots above and the dump. The names come from the use; the
@@ -80,6 +81,12 @@ public:
 
     /* 0x42B170 (thiscall, one argument: the object; ret 4): virtual slot 6. See the .cpp */
     void Slot6(game::simulation::ObjectBase *obj);
+
+    /* 0x42C8F0 (thiscall, one argument: the object; ret 4): virtual slot 24. Sends the delivered material of each pile */
+    void SendDeliveries(game::simulation::ObjectBase *obj);
+
+    /* sends delivered / 2 units of one material kind from the position (x, y), in batches of at most eight (0x41B6F0) */
+    void SendBatches(uint32_t x, int32_t y, uint32_t kind, uint32_t delivered);
 
     /* the type table record of the object (0x68CFB0): sets tableEntry, byte190, need7, need32 and need14; returns the record */
     const uint8_t *SelectTableEntry(game::simulation::ObjectBase *obj);
@@ -180,6 +187,7 @@ int CC_THISCALL S4R_CBuildingSiteRole_TypeId(game::roles::buildings::CBuildingSi
 uint8_t CC_THISCALL S4R_CBuildingSiteRole_ReturnTrue(game::roles::buildings::CBuildingSiteRole *self);
 void CC_THISCALL S4R_CBuildingSiteRole_Slot5(game::roles::buildings::CBuildingSiteRole *self, game::simulation::ObjectBase *obj, uintptr_t *out); /* 0x42B2F0 */
 void CC_THISCALL S4R_CBuildingSiteRole_Slot6(game::roles::buildings::CBuildingSiteRole *self, game::simulation::ObjectBase *obj); /* 0x42B170 */
+void CC_THISCALL S4R_CBuildingSiteRole_SendDeliveries(game::roles::buildings::CBuildingSiteRole *self, game::simulation::ObjectBase *obj); /* 0x42C8F0 */
 void CC_THISCALL S4R_CBuildingSiteRole_SetFrameTable(game::roles::buildings::CBuildingSiteRole *self, game::simulation::ObjectBase *obj); /* 0x42B0F0 */
 void CC_THISCALL S4R_CBuildingSiteRole_Init(game::roles::buildings::CBuildingSiteRole *self, int unused);
 void CC_THISCALL S4R_CBuildingSiteRole_NoOpSlot23(game::roles::buildings::CBuildingSiteRole *self, int a, int b);
