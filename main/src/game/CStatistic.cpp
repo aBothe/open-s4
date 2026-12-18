@@ -162,6 +162,32 @@ void CC_CDECL S4R_CStatistic_AddToValueA(uint32_t player, uint32_t amount)
     S4R_NO_TAIL_JUMP();   /* keeps the ret 0 here (no tail jump to the static body) */
 }
 
+/* the global amount of AddClampedAmount (an int; its name is not known) */
+#define g_clampedAmount GAME_VAR(int32_t, 0x00795770)
+
+/* 0x4B7430 (cdecl, one argument; ret 0): the amount is the global clamped to 1..99 (signed compares, as the original).
+   It is added to the first value (AddToValueA, which checks the player) and then to the word at +8 of the player's
+   record (0x7D1B68 + 0x90 * p, the second value's word at 0x7D1B70), XOR 0x17A65B3C coded. The second add has no
+   range check on the player, as the original. */
+void game::simulation::CStatistic::AddClampedAmount(uint32_t player)
+{
+    int32_t amount = g_clampedAmount;
+    if (amount < 1)
+        amount = 1;
+    else if (amount > 99)
+        amount = 99;
+    AddToValueA(player, static_cast<uint32_t>(amount));
+    uint32_t *rec = (uint32_t *)((uintptr_t)0x007D1B68u + 0x90u * player);
+    rec[2] = ((rec[2] ^ 0x17A65B3Cu) + static_cast<uint32_t>(amount)) ^ 0x17A65B3Cu;
+}
+
+/* 0x4B7430: thunk to CStatistic::AddClampedAmount (cdecl, ret 0) */
+void CC_CDECL S4R_CStatistic_AddClampedAmount(uint32_t player)
+{
+    CStatistic::AddClampedAmount(player);
+    S4R_NO_TAIL_JUMP();   /* keeps the ret 0 here (no tail jump to the static body) */
+}
+
 /* 0x4BA070: two values per player from S4R_StatValueA / S4R_StatValueB */
 void CC_THISCALL S4R_Statistic_UpdateValues(char *self)
 {

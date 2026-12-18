@@ -440,6 +440,19 @@ bool CAIDarkTribe::CellHasWord(game::map::MapPosition pos) const
     return CellWordMinus1(pos) != -1;
 }
 
+/* 0x4FF5B0 (stdcall, object, x, y; ret 0xC): the block of the cell (x >> 4, y >> 4, arithmetic shifts) is packed as
+   (by << 16) + bx and tested with CellHasWord; with a word the result is width * by + bx (the width is the area's
+   width at +8), otherwise 0. */
+int32_t CAIDarkTribe::BlockIndexOfWord(int32_t x, int32_t y) const
+{
+    const int32_t bx = x >> 4;
+    const int32_t by = y >> 4;
+    const uint32_t packed = (static_cast<uint32_t>(by) << 16) + static_cast<uint32_t>(bx);
+    if (!CellHasWord(game::map::MapPosition(static_cast<int>(packed))))
+        return 0;
+    return static_cast<int32_t>(static_cast<uint32_t>(width) * static_cast<uint32_t>(by) + static_cast<uint32_t>(bx));
+}
+
 /* 0x501640 (thiscall, no arguments, plain ret): the element count of the 8-byte record vector (0 when its first is null) */
 uint32_t CAIDarkTribe::RecordCount(const CellRecordVector *recordVector)
 {
@@ -1135,6 +1148,12 @@ bool CC_STDCALL S4R_CAIDarkTribe_ScanBlockCells_500AA0(uint32_t a1, uint32_t blo
 
 int32_t CC_STDCALL S4R_CAIDarkTribe_CellWordMinus1_500330(void *self, uint32_t pos) { return Tribe(self)->CellWordMinus1(game::map::MapPosition(static_cast<int>(pos))); }
 bool CC_STDCALL S4R_CAIDarkTribe_CellHasWord_500310(void *self, uint32_t pos) { return Tribe(self)->CellHasWord(game::map::MapPosition(static_cast<int>(pos))); }
+int32_t CC_STDCALL S4R_CAIDarkTribe_BlockIndexOfWord_4FF5B0(void *self, int32_t x, int32_t y)
+{
+    const int32_t result = Tribe(self)->BlockIndexOfWord(x, y);
+    S4R_NO_TAIL_JUMP();
+    return result;
+}
 uint32_t CC_THISCALL S4R_CAIDarkTribe_RecordCount_501640(CAIDarkTribe::CellRecordVector *self) { return CAIDarkTribe::RecordCount(self); }
 void CC_STDCALL S4R_CAIDarkTribe_RemoveKeyed_500640(void *self, uint32_t key) { Tribe(self)->RemoveKeyed(key); }
 bool CC_STDCALL S4R_CAIDarkTribe_SetRecord_5001D0(void *self, int32_t index, const uint8_t *record) { return Tribe(self)->SetRecord(index, record); }

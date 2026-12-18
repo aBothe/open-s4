@@ -1,8 +1,8 @@
 /* game/ai/CAIAreaTable.hpp - the static object of the AI at 0x7D8C90: the highest used index, 16 entries of three dwords
    and a block of 0x240 bytes. No RTTI: the class name and the word "area" are a guess. An entry is in use when its third
    dword is above 0 (0x50ACF0). Rebuilt: the reset (0x50AC10), the load (0x50AC50) with the load of one entry (0x50AB20),
-   the save (0x50ACA0) with the save of one entry (0x50AB50), and the recount (0x50ACF0). The setters 0x50AB80 and 0x50ABD0
-   and the clear of the block (0x50AC30) stay original. */
+   the save (0x50ACA0) with the save of one entry (0x50AB50), the recount (0x50ACF0) and the clear of one entry (0x50ABD0).
+   The setter 0x50AB80 and the clear of the block (0x50AC30) stay original. */
 #ifndef S4R_CAIAREATABLE_HPP
 #define S4R_CAIAREATABLE_HPP
 
@@ -37,6 +37,8 @@ public:
     void Load(io::stream::CMemStream &stream);  /* 0x50AC50 (ret 4) */
     void Save(io::stream::CMemStream &stream);  /* 0x50ACA0 (ret 4) */
     void Recount();                             /* 0x50ACF0 (ret 0) */
+    void ClearEntry(uint32_t index);            /* 0x50ABD0 (ret 4): empties entries[index] for index 1..15, other values do nothing;
+                                                   the highest index is counted again when it was that entry */
 };
 
 static_assert(sizeof(CAIAreaTable::Entry) == 0x0C, "CAIAreaTable::Entry layout");
@@ -50,6 +52,7 @@ void CC_THISCALL S4R_CAIAreaTable_Reset(CAIAreaTable *self);                    
 void CC_THISCALL S4R_CAIAreaTable_Load(CAIAreaTable *self, io::stream::CMemStream *stream);              /* 0x50AC50 */
 void CC_THISCALL S4R_CAIAreaTable_Save(CAIAreaTable *self, io::stream::CMemStream *stream);              /* 0x50ACA0 */
 void CC_THISCALL S4R_CAIAreaTable_Recount(CAIAreaTable *self);                                           /* 0x50ACF0 */
+void CC_THISCALL S4R_CAIAreaTable_ClearEntry(CAIAreaTable *self, uint32_t index);                        /* 0x50ABD0 */
 
 }
 

@@ -86,6 +86,9 @@ public:
     /* the cell word and the records */
     int32_t CellWordMinus1(game::map::MapPosition pos) const;                      /* 0x500330 */
     bool CellHasWord(game::map::MapPosition pos) const;                            /* 0x500310 */
+    /* 0x4FF5B0 (stdcall, object, x, y; ret 0xC): the block (x >> 4, y >> 4) is tested with CellHasWord; when it has a word
+       the result is width * (y >> 4) + (x >> 4), otherwise 0 */
+    int32_t BlockIndexOfWord(int32_t x, int32_t y) const;
     void AppendRecord(const uint64_t *record);                       /* 0x500180 */
     bool SetRecord(int32_t index, const uint8_t *record);            /* 0x5001D0 */
     void RemoveRecord(int32_t index);                                /* 0x500260 */
@@ -180,6 +183,7 @@ uint32_t CC_STDCALL S4R_CAIDarkTribe_Slot2_4FF040(void *self, uint32_t packed); 
 bool CC_STDCALL S4R_CAIDarkTribe_ScanBlockCells_500AA0(uint32_t a1, uint32_t blockX, uint32_t blockY, uint32_t unusedArg4, util::DwordVector *vec); /* 0x500AA0 (stdcall, ret 0x14) */
 int32_t CC_STDCALL S4R_CAIDarkTribe_CellWordMinus1_500330(void *self, uint32_t pos); /* 0x500330 (stdcall, ret 8) */
 bool CC_STDCALL S4R_CAIDarkTribe_CellHasWord_500310(void *self, uint32_t pos); /* 0x500310 (stdcall, ret 8) */
+int32_t CC_STDCALL S4R_CAIDarkTribe_BlockIndexOfWord_4FF5B0(void *self, int32_t x, int32_t y); /* 0x4FF5B0 (stdcall, ret 0xC) */
 uint32_t CC_THISCALL S4R_CAIDarkTribe_RecordCount_501640(game::ai::darktribe::CAIDarkTribe::CellRecordVector *self); /* 0x501640 (thiscall, no arguments) */
 void CC_STDCALL S4R_CAIDarkTribe_RemoveKeyed_500640(void *self, uint32_t key); /* 0x500640 (stdcall, ret 8) */
 bool CC_STDCALL S4R_CAIDarkTribe_SetRecord_5001D0(void *self, int32_t index, const uint8_t *record); /* 0x5001D0 (stdcall, ret 0xC) */

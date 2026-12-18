@@ -66,6 +66,22 @@ void CC_THISCALL S4R_CAIAreaTable_EntrySave(CAIAreaTable::Entry *self, CMemStrea
 void CC_THISCALL S4R_CAIAreaTable_Reset(CAIAreaTable *self) { self->Reset(); }
 void CC_THISCALL S4R_CAIAreaTable_Load(CAIAreaTable *self, CMemStream *stream) { self->Load(*stream); }
 void CC_THISCALL S4R_CAIAreaTable_Save(CAIAreaTable *self, CMemStream *stream) { self->Save(*stream); }
+/* 0x50ABD0 (thiscall, one argument; ret 4): the entry index 1..15 is emptied (index - 1 unsigned below 15, the original's
+   test); when the highest index was this entry, the highest is counted again (0x50ACF0). */
+void CAIAreaTable::ClearEntry(uint32_t index)
+{
+    if (index - 1u >= 15u)
+        return;
+    entries[index] = {0, 0, 0};
+    if (highest == static_cast<int32_t>(index))
+        Recount();
+}
+
 void CC_THISCALL S4R_CAIAreaTable_Recount(CAIAreaTable *self) { self->Recount(); }
+void CC_THISCALL S4R_CAIAreaTable_ClearEntry(CAIAreaTable *self, uint32_t index)
+{
+    self->ClearEntry(index);
+    S4R_NO_TAIL_JUMP();
+}
 
 }

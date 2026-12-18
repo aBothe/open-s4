@@ -36,6 +36,9 @@ struct CStatistic {
        the value S4R_StatValueA reads: the record at 0x7D1B68 + 0x90 * p, its word at +0 gets bit 0 set and its word at +4
        is XOR 0x27356334 coded. Players outside 1..count do nothing. Static: it does not use this. */
     static void AddToValueA(uint32_t player, uint32_t amount);
+    /* 0x4B7430 (cdecl, one argument; ret 0): adds the global amount (the int at 0x795770, clamped to 1..99) to the player's
+       first coded value (AddToValueA) and to the second (the word at +8 of the same record, XOR 0x17A65B3C). Static. */
+    static void AddClampedAmount(uint32_t player);
 };
 }
 
@@ -61,5 +64,7 @@ int CC_CDECL S4R_StatValueA(int player);
 int CC_CDECL S4R_StatValueB(int player);
 /* 0x4B7760 (cdecl, ret 0): thunk to CStatistic::AddToValueA */
 void CC_CDECL S4R_CStatistic_AddToValueA(uint32_t player, uint32_t amount);
+/* 0x4B7430 (cdecl, ret 0): thunk to CStatistic::AddClampedAmount */
+void CC_CDECL S4R_CStatistic_AddClampedAmount(uint32_t player);
 
 #endif
