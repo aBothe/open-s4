@@ -1,8 +1,9 @@
 /* CSimpleBuildingRole.cpp - CSimpleBuildingRole (CSimpleBuildingRole.hpp): 0x4255F0 (Destruct), 0x4255D0 (slot 2), 0x438990 (slot 1),
    0x425590 (slot 0), 0x425580 (slot 28), 0x4255A0 (slot 10), 0x4255B0 (slot 11), 0x425550 (slot 13), 0x425560 (slot 14),
    0x425570 (slot 17), 0x4255C0 (slot 23).
-   Not rebuilt yet (original code): slot 3 (0x438BF0), slot 5 (0x4390B0), slot 6 (0x438A70), slot 7 (0x4389F0, the type setter
-   with the 0x72E154 kind table), slot 19 (0x438B00), slot 22 (0x439140), the stream constructor (0x438920). */
+   0x4389F0 (slot 7, the type setter with the 0x72E154 kind table).
+   Not rebuilt yet (original code): slot 3 (0x438BF0), slot 5 (0x4390B0), slot 6 (0x438A70), slot 19 (0x438B00), slot 22
+   (0x439140), the stream constructor (0x438920). */
 #include "s4.h"
 #include "msvc6.h"
 #include "game/roles/buildings/CSimpleBuildingRole.hpp"
@@ -96,6 +97,22 @@ void CSimpleBuildingRole::NoOpSlot23(int a, int b)
     (void)b;
 }
 
+/* 0x4389F0 (thiscall, one argument: the building object; ret 4): virtual slot 7, the type setter (see the header) */
+void CSimpleBuildingRole::SetType(game::simulation::ObjectBase *building)
+{
+    uint32_t a = building->byte20 & 0xF;
+    uint32_t e = 83 * a + building->word0C;
+    typeEntry = reinterpret_cast<uint8_t *>(0x0068CFB0) + 848 * e;
+    if (building->word0C == 0x1B) {
+        *reinterpret_cast<uint32_t *>(reinterpret_cast<uint8_t *>(this) + 0x20) = 0;
+        return;
+    }
+    int32_t kind = static_cast<int8_t>(reinterpret_cast<uint8_t *>(typeEntry)[0x1DE]);
+    int32_t idx = 11 * kind + 770 * static_cast<int32_t>(a);
+    uint32_t record = reinterpret_cast<uint32_t *>(0x0072E154)[idx];
+    *reinterpret_cast<uint32_t *>(reinterpret_cast<uint8_t *>(this) + 0x20) = reinterpret_cast<uint32_t *>(record)[2];
+}
+
 }
 }
 }
@@ -172,5 +189,11 @@ CC_THISCALL void S4R_CSimpleBuildingRole_NoOpSlot17(game::roles::buildings::CSim
 CC_THISCALL void S4R_CSimpleBuildingRole_NoOpSlot23(game::roles::buildings::CSimpleBuildingRole *self, int a, int b)
 {
     self->NoOpSlot23(a, b);
+    S4R_NO_TAIL_JUMP();
+}
+
+CC_THISCALL void S4R_CSimpleBuildingRole_SetType(game::roles::buildings::CSimpleBuildingRole *self, game::simulation::ObjectBase *building)
+{
+    self->SetType(building);
     S4R_NO_TAIL_JUMP();
 }

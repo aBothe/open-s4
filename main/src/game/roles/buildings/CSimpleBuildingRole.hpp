@@ -1,9 +1,8 @@
 /* game/roles/buildings/CSimpleBuildingRole.hpp - the simple building's role (RTTI CSimpleBuildingRole, vtable 0x5C4EB4), see s4.h.
    The object is 0x180 bytes (the factory at 0x424B70 pushes 0x180): the 0x178 bytes of IBuildingRole, then the fields below.
-   Rebuilt here: the scalar deleting destructor (slot 2) and its body, the dump (slot 1), the type id (slot 0), and the slots
-   that return or do nothing (10, 11, 13, 14, 17, 23, 28).
-   Still original: slots 3, 5, 6, 7, 19 and 22 (the state machine, the type setter with the 0x72E154 kind table, and the
-   start), and the stream constructor (0x438920). */
+   Rebuilt here: the scalar deleting destructor (slot 2) and its body, the dump (slot 1), the type id (slot 0), the type
+   setter (slot 7), and the slots that return or do nothing (10, 11, 13, 14, 17, 23, 28).
+   Still original: slots 3, 5, 6, 19 and 22 (the state machine and the start), and the stream constructor (0x438920). */
 #ifndef S4R_CSIMPLEBUILDINGROLE_HPP
 #define S4R_CSIMPLEBUILDINGROLE_HPP
 
@@ -54,6 +53,13 @@ public:
 
     /* 0x4255C0 (thiscall, two arguments; ret 8): virtual slot 23, no-op */
     void NoOpSlot23(int a, int b);
+
+    /* 0x4389F0 (thiscall, one argument: the building object; ret 4): virtual slot 7, the type setter. a = the low nibble of the
+       building's byte +0x20, e = 83 * a + the building's word +0x0C; typeEntry = 0x68CFB0 + 848 * e. When the building's word
+       +0x0C is 0x1B the role's dword at +0x20 becomes 0 and that is all. Otherwise kind = the entry's signed byte +0x1DE,
+       idx = 11 * kind + 770 * a, and the dword at +0x20 becomes the second dword (+8) of the record that the table at 0x72E154
+       (dword pointers) holds at idx. The +0x20 field is in IBuildingRole's padding, written by offset. */
+    void SetType(game::simulation::ObjectBase *building);
 
     /* the fields after the base (0x178 bytes) */
     void    *typeEntry;     /* +0x178: the building type's entry of the table at 0x68CFB0 (848 bytes), set by the type setter (slot 7) */

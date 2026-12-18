@@ -2,8 +2,8 @@
    The object is 0x180 bytes (the factory at 0x424D50 pushes 0x180): the 0x178 bytes of IBuildingRole, then the fields below.
    Rebuilt here: the scalar deleting destructor (slot 2) and its body, the dump (slot 1), the type id (slot 0), the
    start of a gather (slot 19), and the slots that return or do nothing (10, 11, 13, 14, 17, 23, 28).
-   Still original: the state machine (slot 3, 0x4307F0), slots 5, 6 and 22, the type setter (slot 7, 0x430630) and the
-   stream constructor (0x430540). */
+   Rebuilt here also: the type setter (slot 7).
+   Still original: the state machine (slot 3, 0x4307F0), slots 5, 6 and 22, and the stream constructor (0x430540). */
 #ifndef S4R_CGATHERBUILDINGROLE_HPP
 #define S4R_CGATHERBUILDINGROLE_HPP
 
@@ -59,6 +59,12 @@ public:
 
     /* 0x425440 (thiscall, no arguments; ret 0): virtual slot 28, returns 6 */
     int ReturnSixSlot28();
+
+    /* 0x430630 (thiscall, one argument: the building object; ret 4): virtual slot 7, the type setter. a = the low nibble of the
+       building's byte +0x20, e = 83 * a + the building's word +0x0C; typeEntry = 0x68CFB0 + 848 * e. Then kind = the entry's
+       signed byte +0x1DE and idx = 11 * kind + 770 * a; the role's dword at +0x20 becomes the first dword of the record that
+       the table at 0x72E154 (dword pointers) holds at idx. The +0x20 field is in IBuildingRole's padding, written by offset. */
+    void SetType(game::simulation::ObjectBase *building);
 
     /* the fields after the base (0x178 bytes) */
     void    *typeEntry;     /* +0x178: the building type's entry of the table at 0x68CFB0 (848 bytes), set by the type setter (slot 7) */

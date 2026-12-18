@@ -1,8 +1,9 @@
 /* CGatherBuildingRole.cpp - CGatherBuildingRole (CGatherBuildingRole.hpp): 0x4254A0 (Destruct), 0x425480 (slot 2), 0x4305D0 (slot 1),
    0x425450 (slot 0), 0x430790 (slot 19), 0x430A90 (slot 11), 0x425460 (slot 10), 0x425410 (slot 13), 0x425420 (slot 14),
    0x425430 (slot 17), 0x425470 (slot 23), 0x425440 (slot 28).
-   Not rebuilt yet (original code): slot 3 (0x4307F0), slot 5 (0x430A20), slot 6 (0x4306A0), slot 7 (0x430630, the type setter
-   with the 0x72E154 kind table), slot 22 (0x430AA0, the trace of the state), the stream constructor (0x430540). */
+   0x430630 (slot 7, the type setter with the 0x72E154 kind table).
+   Not rebuilt yet (original code): slot 3 (0x4307F0), slot 5 (0x430A20), slot 6 (0x4306A0), slot 22 (0x430AA0, the trace of
+   the state), the stream constructor (0x430540). */
 #include "s4.h"
 #include "msvc6.h"
 #include "game/roles/buildings/CGatherBuildingRole.hpp"
@@ -120,6 +121,18 @@ int CGatherBuildingRole::ReturnSixSlot28()
     return 6;
 }
 
+/* 0x430630 (thiscall, one argument: the building object; ret 4): virtual slot 7, the type setter (see the header) */
+void CGatherBuildingRole::SetType(game::simulation::ObjectBase *building)
+{
+    uint32_t a = building->byte20 & 0xF;
+    uint32_t e = 83 * a + building->word0C;
+    typeEntry = reinterpret_cast<uint8_t *>(0x0068CFB0) + 848 * e;
+    int32_t kind = static_cast<int8_t>(reinterpret_cast<uint8_t *>(typeEntry)[0x1DE]);
+    int32_t idx = 11 * kind + 770 * static_cast<int32_t>(a);
+    uint32_t record = reinterpret_cast<uint32_t *>(0x0072E154)[idx];
+    *reinterpret_cast<uint32_t *>(reinterpret_cast<uint8_t *>(this) + 0x20) = *reinterpret_cast<uint32_t *>(record);
+}
+
 }
 }
 }
@@ -204,4 +217,10 @@ CC_THISCALL int S4R_CGatherBuildingRole_ReturnSixSlot28(game::roles::buildings::
     auto result = self->ReturnSixSlot28();
     S4R_NO_TAIL_JUMP();
     return result;
+}
+
+CC_THISCALL void S4R_CGatherBuildingRole_SetType(game::roles::buildings::CGatherBuildingRole *self, game::simulation::ObjectBase *building)
+{
+    self->SetType(building);
+    S4R_NO_TAIL_JUMP();
 }
