@@ -203,6 +203,11 @@ public:
        settler's step byte +0x45 is set to 0xFF and the duration (+0x06) is 9, or 8 / 7 by the cell flag for the walk jobs 1
        and 0x3C, and the settler is registered with it. */
     void BaseStepBody(game::simulation::ObjectBase *settler);
+
+    /* 0x444B60, 0x447620 and 0x448100 (thiscall, no arguments; ret 0): the base-part store of the interface. Each stores the
+       vptr 0x5C67A8 at +0x00 and nothing else; the destructor bodies of the derived roles (CBuilderRole, CDiggerRole,
+       CDonkeyRole) call them. */
+    void SetVtableOnly();
 };
 
 static_assert(offsetof(ISettlerRole, vtable) == 0x00, "vtable");
@@ -248,6 +253,7 @@ void CC_THISCALL S4R_ISettlerRole_SetCursor(game::roles::ISettlerRole *self, gam
 void CC_THISCALL S4R_ISettlerRole_SetTarget(game::roles::ISettlerRole *self, game::simulation::ObjectBase *settler, int value, int unused);
 void CC_THISCALL S4R_ISettlerRole_SetWord22(game::roles::ISettlerRole *self, int value);
 int CC_THISCALL S4R_ISettlerRole_Word22ObjectPos(game::roles::ISettlerRole *self);
+void CC_THISCALL S4R_ISettlerRole_SetVtableOnly(game::roles::ISettlerRole *self); /* 0x444B60, 0x447620, 0x448100 */
 uint8_t CC_THISCALL S4R_ISettlerRole_FindCellNear(game::roles::ISettlerRole *self, const game::simulation::ObjectBase *from, int index);
 uint8_t CC_THISCALL S4R_ISettlerRole_CheckGoal(game::roles::ISettlerRole *self, game::simulation::ObjectBase *settler);
 uint8_t CC_THISCALL S4R_ISettlerRole_WalkCheck(game::roles::ISettlerRole *self, game::simulation::ObjectBase *settler);

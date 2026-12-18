@@ -18,6 +18,9 @@ public:
 
     /* 0x50ED20: the base destructor body; stores the vtable 0x5C5A40 (mov [ecx], 0x5C5A40; ret). Called by the derived destructors. */
     void DtorBody();
+    /* 0x431300, 0x48B430, 0x4B30C0, 0x4F0970, 0x5996C0, 0x5996F0, 0x599770, 0x5997E0 and 0x599C90 (thiscall, no arguments, ret 0):
+     * the base-part store of CConfigVar, the same vptr store as DtorBody without the rest of its body. Only the vptr at +0x00. */
+    void SetVtableOnly();
     /* 0x431350 (slot 9 of 0x5C5A40, thiscall, ret 4): the scalar deleting destructor. Runs DtorBody, then deletes the object when
      * flags bit 0 is set (test byte [esp+4], 1; call 0x5AFEF6). Returns this. */
     CConfigVar *DeletingDestructor(uint32_t flags);
@@ -52,6 +55,8 @@ void CC_THISCALL S4R_CConfigVar_NoOpSlot7(config::CConfigVar *self, uint32_t arg
 void CC_THISCALL S4R_CConfigVar_NoOpSlot8(config::CConfigVar *self, uint32_t arg); /* 0x431330 (slot 8, ret 4) */
 /* Hook thunks of the members above: the base destructor body (0x50ED20) and the deleting destructor (0x431350). */
 void CC_THISCALL S4R_CConfigVar_DtorBody(config::CConfigVar *self);
+/* hook thunk of CConfigVar::SetVtableOnly (nine sites, see the member) */
+void CC_THISCALL S4R_CConfigVar_SetVtableOnly(config::CConfigVar *self);
 /* hook thunk of CConfigVar::DefaultString (0x431180, slot 2) */
 msvc6::MsvcString *CC_THISCALL S4R_CConfigVar_DefaultString(config::CConfigVar *self, msvc6::MsvcString *out);
 config::CConfigVar *CC_THISCALL S4R_CConfigVar_DeletingDestructor(config::CConfigVar *self, uint32_t flags);

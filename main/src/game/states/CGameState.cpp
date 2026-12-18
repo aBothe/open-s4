@@ -34,6 +34,19 @@ CGameState *CGameState::ScalarDtor(uint32_t flags)
     return this;
 }
 
+/* 0x4BD2E0 and 0x573960 (thiscall, no arguments; ret 0): the base-part store, the same store as ScalarDtor */
+void CGameState::SetVtableOnly()
+{
+    *reinterpret_cast<uint32_t *>(this) = 0x005D816C;
+}
+
+}
+
+/* 0x4BD2E0 and 0x573960 (thiscall, ret 0): hook entry, see SetVtableOnly. */
+void CC_THISCALL S4R_CGameState_SetVtableOnly(game::states::CGameState *self)
+{
+    self->SetVtableOnly();
+    S4R_NO_TAIL_JUMP();
 }
 
 /* 0x4BCA30 (thiscall, one argument: the flags; ret 4; slot 0): hook entry, see ScalarDtor. */

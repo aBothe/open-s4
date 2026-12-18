@@ -915,6 +915,18 @@ CC_THISCALL void S4R_ISettlerRole_BaseStepBody(game::roles::ISettlerRole *self, 
     self->BaseStepBody(settler);
 }
 
+/* 0x444B60, 0x447620 and 0x448100 (thiscall, no arguments; ret 0): the base-part store, the same code at all three */
+void game::roles::ISettlerRole::SetVtableOnly()
+{
+    *reinterpret_cast<uintptr_t *>(this) = ISETTLER_VTABLE;
+}
+
+CC_THISCALL void S4R_ISettlerRole_SetVtableOnly(game::roles::ISettlerRole *self)
+{
+    self->SetVtableOnly();
+    S4R_NO_TAIL_JUMP();
+}
+
 CC_THISCALL int S4R_ISettlerRole_Word22ObjectPos(game::roles::ISettlerRole *self)
 {
     int result = static_cast<int>(self->Word22ObjectPos());

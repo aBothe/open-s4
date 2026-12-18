@@ -16,8 +16,15 @@ public:
     /* 0x4BCA30 (thiscall, one argument: the flags; ret 4; vtable slot 0): the scalar deleting destructor of the base state.
      * Stores the vtable 0x5D816C, then frees the object when bit 0 of the flags is set. Returns this. */
     CGameState *ScalarDtor(uint32_t flags);
+
+    /* 0x4BD2E0 and 0x573960 (thiscall, no arguments; ret 0): the base-part store of the state, the same store as ScalarDtor;
+     * stores the vtable 0x5D816C at +0x00 and nothing else. */
+    void SetVtableOnly();
 };
 }
+
+/* the base-part store of CGameState (thiscall, ret 0), see SetVtableOnly */
+void CC_THISCALL S4R_CGameState_SetVtableOnly(game::states::CGameState *self); /* 0x4BD2E0, 0x573960 */
 
 /* hook entry points on the original members of a state class C (qualified calls, no virtual dispatch) */
 #define S4R_STATE_HOOKS(C)                                                     \

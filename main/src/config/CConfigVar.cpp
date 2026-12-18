@@ -149,6 +149,19 @@ void CC_THISCALL S4R_CConfigVar_DtorBody(CConfigVar *self)
     self->DtorBody();
 }
 
+/* 0x431300, 0x48B430, 0x4B30C0, 0x4F0970, 0x5996C0, 0x5996F0, 0x599770, 0x5997E0 and 0x599C90 (thiscall, ret 0): the base-part
+   store of the vptr 0x5C5A40 and nothing else. */
+void CConfigVar::SetVtableOnly()
+{
+    m_vptr = VTBL_ConfigVar;
+}
+
+void CC_THISCALL S4R_CConfigVar_SetVtableOnly(CConfigVar *self)
+{
+    self->SetVtableOnly();
+    S4R_NO_TAIL_JUMP();
+}
+
 CConfigVar *CC_THISCALL S4R_CConfigVar_DeletingDestructor(CConfigVar *self, uint32_t flags)
 {
     CConfigVar *r = self->DeletingDestructor(flags);
