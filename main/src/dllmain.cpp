@@ -3353,6 +3353,7 @@ static const hooks::Hook kHooks[] = {
     {0x004F7790, {0xB8, 0x02, 0x00, 0x00, 0x00}, (void *)S4R_CEcoManager_Slot0, "game::ecosector::CEcoManager (slot 0)"},
     {0x004F75D0, {0x56, 0x8B, 0xF1, 0xE8, 0xE8}, (void *)S4R_CEcoManager_DeletingDtor, "game::ecosector::CEcoManager deleting destructor (slot 1)"},
     {0x004F76C0, {0x6A, 0xFF, 0x68, 0xB6, 0x9F}, (void *)S4R_CEcoManager_DtorBody, "game::ecosector::CEcoManager destructor body (0x4F76C0)"},
+    {0x00444C30, {0xC7, 0x01, 0xA8, 0x67, 0x5C}, (void *)S4R_ISettlerRole_SetVtableOnly, "ISettlerRole::SetVtableOnly (0x444C30; base part, site 10)"},
     {0x00445180, {0xC7, 0x01, 0xA8, 0x67, 0x5C}, (void *)S4R_ISettlerRole_SetVtableOnly, "ISettlerRole::SetVtableOnly (0x445180; base part, site 4)"},
     {0x00449A50, {0xC7, 0x01, 0xA8, 0x67, 0x5C}, (void *)S4R_ISettlerRole_SetVtableOnly, "ISettlerRole::SetVtableOnly (0x449A50; base part, site 5)"},
     {0x00449C90, {0xC7, 0x01, 0xA8, 0x67, 0x5C}, (void *)S4R_ISettlerRole_SetVtableOnly, "ISettlerRole::SetVtableOnly (0x449C90; base part, site 6)"},
