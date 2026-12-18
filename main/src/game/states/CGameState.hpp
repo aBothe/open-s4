@@ -13,6 +13,9 @@ public:
     virtual ~CGameState() {}
     virtual bool Run() { return false; }                                   /* 0x4bca10 */
     virtual bool HandleEvent(const engine::CEvn_Event *ev) { (void)ev; return false; } /* 0x4bca20 */
+    /* 0x4BCA30 (thiscall, one argument: the flags; ret 4; vtable slot 0): the scalar deleting destructor of the base state.
+     * Stores the vtable 0x5D816C, then frees the object when bit 0 of the flags is set. Returns this. */
+    CGameState *ScalarDtor(uint32_t flags);
 };
 }
 
@@ -44,5 +47,7 @@ public:
 bool CC_THISCALL S4R_CGameState_Run(game::states::CGameState *self);
 /* hook entry for the base virtual CGameState::HandleEvent (0x4BCA20, slot 2; thiscall, one argument, ret 4) */
 bool CC_THISCALL S4R_CGameState_HandleEvent(game::states::CGameState *self, const engine::CEvn_Event *ev);
+/* hook entry for the base deleting destructor CGameState::ScalarDtor (0x4BCA30, slot 0; thiscall, one argument, ret 4) */
+game::states::CGameState *CC_THISCALL S4R_CGameState_ScalarDtor(game::states::CGameState *self, uint32_t flags);
 
 #endif

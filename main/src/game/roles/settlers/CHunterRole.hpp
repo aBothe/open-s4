@@ -45,6 +45,13 @@ public:
        frame (MovingEntity::frame, +0x24 of the settler) is reduced by the role's word8: frame - word8 (as bytes) when the frame is
        larger, else 0. Any other state: the trace "HunterJob - Update unknown task" (0x629E90) and nothing else. */
     void ReduceFrame(game::simulation::MovingEntity *settler);
+
+    /* 0x44F930 (thiscall, no arguments; ret 0): the destructor body. Stores the vtable 0x5C67A8 (ISettlerRole) at +0 and nothing else. */
+    void DtorBody();
+
+    /* 0x44F9F0 (thiscall, one argument: the flags; ret 4; virtual slot 2): the scalar deleting destructor. Runs DtorBody, frees
+       the object when bit 0 of the flags is set (game_delete, 0x5AFEF6) and returns this. */
+    CHunterRole *ScalarDtor(uint32_t flags);
 };
 
 }
@@ -59,5 +66,7 @@ int32_t CC_THISCALL S4R_CHunterRole_ReturnGlobal(game::roles::settlers::CHunterR
 void CC_THISCALL S4R_CHunterRole_ReregisterWalker(game::roles::settlers::CHunterRole *self, void *walker);
 void CC_THISCALL S4R_CHunterRole_ReregisterWalkerClearMark(game::roles::settlers::CHunterRole *self, void *walker); /* 0x44FA80 */
 void CC_THISCALL S4R_CHunterRole_ReduceFrame(game::roles::settlers::CHunterRole *self, game::simulation::MovingEntity *settler); /* 0x44FFB0, ret 4 */
+void CC_THISCALL S4R_CHunterRole_DtorBody(game::roles::settlers::CHunterRole *self); /* 0x44F930 (thiscall, ret 0) */
+game::roles::settlers::CHunterRole *CC_THISCALL S4R_CHunterRole_ScalarDtor(game::roles::settlers::CHunterRole *self, uint32_t flags); /* 0x44F9F0 (thiscall, ret 4) */
 
 #endif

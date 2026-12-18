@@ -21,3 +21,25 @@ bool CC_THISCALL S4R_CGameState_HandleEvent(game::states::CGameState *self, cons
     S4R_NO_TAIL_JUMP();
     return result;
 }
+
+namespace game::states {
+
+/* 0x4BCA30 (thiscall, one argument: the flags; ret 4; slot 0): stores the base vtable 0x5D816C, then frees the object when
+   bit 0 of the flags is set (game_delete, 0x5AFEF6). Returns this. */
+CGameState *CGameState::ScalarDtor(uint32_t flags)
+{
+    *reinterpret_cast<uint32_t *>(this) = 0x005D816C;
+    if (flags & 1)
+        game_delete(this);
+    return this;
+}
+
+}
+
+/* 0x4BCA30 (thiscall, one argument: the flags; ret 4; slot 0): hook entry, see ScalarDtor. */
+game::states::CGameState *CC_THISCALL S4R_CGameState_ScalarDtor(game::states::CGameState *self, uint32_t flags)
+{
+    game::states::CGameState *r = self->ScalarDtor(flags);
+    S4R_NO_TAIL_JUMP();
+    return r;
+}

@@ -194,3 +194,31 @@ void CC_THISCALL S4R_CHunterRole_ReduceFrame(game::roles::settlers::CHunterRole 
     self->ReduceFrame(settler);
     S4R_NO_TAIL_JUMP();
 }
+
+/* 0x44F930 (thiscall, no arguments; ret 0): the base vtable (ISettlerRole, 0x5C67A8) is stored at +0; nothing else. */
+void game::roles::settlers::CHunterRole::DtorBody()
+{
+    vtable = reinterpret_cast<void *>(0x005C67A8);
+}
+
+/* 0x44F9F0 (thiscall, one argument: the flags; ret 4; virtual slot 2): the body, then the object is freed when bit 0 is set. */
+game::roles::settlers::CHunterRole *game::roles::settlers::CHunterRole::ScalarDtor(uint32_t flags)
+{
+    DtorBody();
+    if (flags & 1)
+        game_delete(this);
+    return this;
+}
+
+void CC_THISCALL S4R_CHunterRole_DtorBody(game::roles::settlers::CHunterRole *self)
+{
+    self->DtorBody();
+    S4R_NO_TAIL_JUMP();
+}
+
+game::roles::settlers::CHunterRole *CC_THISCALL S4R_CHunterRole_ScalarDtor(game::roles::settlers::CHunterRole *self, uint32_t flags)
+{
+    game::roles::settlers::CHunterRole *r = self->ScalarDtor(flags);
+    S4R_NO_TAIL_JUMP();
+    return r;
+}
