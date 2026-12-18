@@ -181,9 +181,10 @@ Status after the next batch (2026-12-17, install 3295 of 3295, checkrets 0 misma
 - Donkey helper 0x449050 is rebuilt as CDonkeyRole::SetTargetPos (a member, not in a vtable). The +0x4C word and the +0x2F
   byte are the fields Construct zeroes; the walk calls MovingEntity::WalkTo (0x479FD0, rebuilt) and the slot 4 call is
   BaseStepBody (0x458F20, rebuilt). The catapult slot 4 now calls the member instead of the raw address. Not exercised yet.
-- CWarShip::Slot47 (0x46D340, slot 47, ret 0): rebuilt as a member, NOT hooked. The jump table at +0x8C routes kinds 6, 7, 8, 10 and 36 to
+- Sweep for the misread immediate (Slot4 type): every kHooks entry (3106 entries, 3102 distinct addresses) was disassembled at its first instruction. Only three start with an ecx adjustment: 0x46D560 (fixed, -0xA8), 0x5193D0 (`sub ecx, 0`, a no-op, fine) and 0x58A6B0 (CFileEx::Delete, `add ecx, -0x50`, the adjustor for the sub-object; FX subtracts 0x50, so the rebuild matches). No other mismatch was found. checkrets reports 3325 hooks, about 220 more than the kHooks table holds; the source of the extra checks is not yet identified.
+- CWarShip::Slot47 (0x46D340, slot 47, ret 0): rebuilt as a member and HOOKED. Trace check on 4-cataship-attac: 12 tick lines, identical with and without the hook (S4REBUILD_SKIP); the function ran once in that save, so the check is thin. vikings1 never reaches it. The jump table at +0x8C routes kinds 6, 7, 8, 10 and 36 to
   mixin slot 0 and the slot-36 call; the default path calls mixin slot 0 with (this, -1, 0). Kind 36 calls 0x46C350 on the table at 0x731EF8 and
-  returns. Names of the record fields and of 0x46C350 are guesses. Not tested yet: hook after a seed-trace comparison of kinds 6 to 10 and 36.
+  returns. Names of the record fields and of 0x46C350 are guesses. Kinds 6 to 10 and 36 are not exercised by the test save yet.
 - Warship mixin slot 4 (0x46D560): rebuilt and hooked again. The earlier crash in the cataship save came from a misread immediate: the original
   `add ecx, 0xFFFFFF58` is -0xA8 (the owner offset), but the rebuild used -0x58, so it stepped owner+0x50, which is not an object. The body now
   steps the owner (OwnerOf). With the hook: 4-cataship-attac 3 of 3 normal exits (was 3 of 3 crashes); 1-walk-catapult-test normal exit; checkrets 3325 hooks, 0 mismatches.
