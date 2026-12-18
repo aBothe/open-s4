@@ -113,6 +113,17 @@ void TileLinks::ReleaseEntries(uint8_t *list)
     Release(list);
 }
 
+/* 0x51F230 (cdecl, one stack argument; plain ret; name a guess) */
+void TileLinks::AddEntries(uint8_t *list)
+{
+    const uint32_t count = list[0];
+    const uint32_t head = *reinterpret_cast<uint16_t *>(list + 2);
+    for (uint32_t k = 0; k < count; ++k) {
+        const uint32_t word = *reinterpret_cast<uint16_t *>(list + 4 + 2 * k);
+        AddWord(word, head);
+    }
+}
+
 /* 0x51ECA0 (cdecl, two stack arguments; bool result; plain ret) */
 bool TileLinks::RemoveEntry(uint8_t *list, uint32_t value)
 {
@@ -270,6 +281,13 @@ CC_CDECL void S4R_TileLinks_Release(void *list)
 CC_CDECL void S4R_TileLinks_ReleaseEntries(void *list)
 {
     game::map::TileLinks::ReleaseEntries(static_cast<uint8_t *>(list));
+    /* not a tail call: a jump at the end would hide this slot's ret from tools/checkrets.py */
+    S4R_NO_TAIL_JUMP();
+}
+
+CC_CDECL void S4R_TileLinks_AddEntries(void *list)
+{
+    game::map::TileLinks::AddEntries(static_cast<uint8_t *>(list));
     /* not a tail call: a jump at the end would hide this slot's ret from tools/checkrets.py */
     S4R_NO_TAIL_JUMP();
 }

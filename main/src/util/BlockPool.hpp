@@ -52,5 +52,6 @@ static_assert(offsetof(BlockPool, debug) == 0x14, "debug");
 void CC_FASTCALL S4R_BlockPool_Refill(util::BlockPool *self);
 int CC_THISCALL S4R_BlockPool_Mark(util::BlockPool *self, void **local);
 void CC_THISCALL S4R_BlockPool_Unmark(util::BlockPool *self, void **local);
+void CC_THISCALL S4R_BlockPool_FreeBlock(util::BlockPool *self, void *block); /* 0x43CA40 (a pool of its own, the same code) */
 
 #endif

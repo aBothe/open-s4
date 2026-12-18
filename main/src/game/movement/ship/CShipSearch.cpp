@@ -47,6 +47,17 @@ int CShipSearch::RegisterAndMark(game::map::MapPosition cell)
     return 1;
 }
 
+/* 0x526D40 (cdecl, one argument: the cell; returns 1 or 0; the name is a guess, see CShipSearch.hpp) */
+int CShipSearch::CanRegister(game::map::MapPosition cell)
+{
+    int W = game::map::Landscape::Get().Size();
+    int c = (int)cell.y * W + (int)cell.x;
+    uint16_t *words = *(uint16_t **)0x00A094C8;
+    if ((words[c] & 0xCB00) != 0xC000)
+        return 0;
+    return CShipRegistryLeaves::FindFreeSlot(cell) != nullptr ? 1 : 0;
+}
+
 /* 0x526DC0 (cdecl, two arguments: to, from; the caller pops 8): RemoveAndRecompute(from), then RegisterAndMark(to);
    when that fails and the removal succeeded, RegisterAndMark(from) restores the old cell. Returns true when the
    registration of to succeeded. The name is a guess. */
@@ -86,6 +97,13 @@ int CC_CDECL S4R_ShipSearch_RemoveAndRecompute(uint32_t cell)
 int CC_CDECL S4R_ShipSearch_RegisterAndMark(uint32_t cell)
 {
     return game::movement::ship::CShipSearch::RegisterAndMark(game::map::MapPosition(cell));
+}
+int CC_CDECL S4R_ShipSearch_CanRegister(uint32_t cell)
+{
+    int r = game::movement::ship::CShipSearch::CanRegister(game::map::MapPosition(cell));
+    /* not a tail call: a jump at the end would hide this slot's ret from tools/checkrets.py */
+    S4R_NO_TAIL_JUMP();
+    return r;
 }
 int CC_CDECL S4R_ShipSearch_RemoveAndRegister(uint32_t to, uint32_t from)
 {

@@ -106,3 +106,10 @@ void BlockPool::Unmark(void **local)
 void CC_FASTCALL S4R_BlockPool_Refill(util::BlockPool *self) { self->Refill(); }
 int CC_THISCALL S4R_BlockPool_Mark(util::BlockPool *self, void **local) { return self->Mark(local); }
 void CC_THISCALL S4R_BlockPool_Unmark(util::BlockPool *self, void **local) { self->Unmark(local); }
+/* 0x43CA40: the free of a pool of its own (thiscall, the block; ret 4), the same code as FreeBlock */
+void CC_THISCALL S4R_BlockPool_FreeBlock(util::BlockPool *self, void *block)
+{
+    self->FreeBlock(block);
+    /* not a tail call: a jump at the end would hide this slot's ret from tools/checkrets.py */
+    S4R_NO_TAIL_JUMP();
+}

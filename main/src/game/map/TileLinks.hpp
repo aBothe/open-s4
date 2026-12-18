@@ -37,6 +37,10 @@ public:
        (word, head word), where the head is the word at +2, and then calls Release on the record. */
     static void ReleaseEntries(uint8_t *list);
 
+    /* 0x51F230 (cdecl, one stack argument, the record; plain ret; name a guess, the mirror of ReleaseEntries): for each entry word,
+       calls AddWord (0x51F100) with (word, head word), where the head is the word at +2. */
+    static void AddEntries(uint8_t *list);
+
     /* 0x51ECA0 (cdecl, two stack arguments: the list, the value; bool result): finds the first entry word equal to value (a
        dword compare with the zero-extended word). When found, the last entry moves into its slot, the last slot is set to
        0xFF00, the count drops by one, and when the old count was odd the first-free mark at 0x869D38 is lowered to the pool
@@ -72,6 +76,7 @@ CC_CDECL uint8_t *S4R_TileLinks_Create(const void *source);
 CC_CDECL bool S4R_TileLinks_ReplaceEntry(void *list, uint32_t value, uint16_t replacement);
 CC_CDECL void S4R_TileLinks_Release(void *list);
 CC_CDECL void S4R_TileLinks_ReleaseEntries(void *list);
+CC_CDECL void S4R_TileLinks_AddEntries(void *list);
 CC_CDECL bool S4R_TileLinks_RemoveEntry(void *list, uint32_t value);
 CC_CDECL void S4R_TileLinks_AppendEntry(void *list, uint32_t value);
 CC_CDECL void S4R_TileLinks_AddWord(uint32_t index, uint32_t value);
