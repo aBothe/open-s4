@@ -25,6 +25,10 @@ public:
     static int MinDistanceCode(uint32_t *list, uint32_t target);
     /* 0x526260 (thiscall, one argument; ret 4): collects the cells within 18 of the position from the buckets around it */
     static int CollectAround(uint32_t *list, uint32_t p);
+    /* 0x526480 (cdecl, two arguments: the packed cells a, b; ret 0, the caller pops): the hex distance of the two cells. The
+       packed cell has x in the low word and y in the high word; dx = x(b) - x(a) (unsigned low words), dy = y(b) - y(a)
+       (signed high words, sar 16), then game::map::HexDistance(dx, dy) (0x51BCA0). */
+    static int PackedDistance(uint32_t a, uint32_t b);
 };
 
 }
@@ -38,5 +42,6 @@ void CC_THISCALL S4R_ShipRegistry_ListAppend(uint32_t *list, uint32_t value);
 int CC_THISCALL S4R_ShipRegistry_CollectNear(uint32_t *list, uint32_t x, uint32_t y, uint32_t target);
 int CC_THISCALL S4R_ShipRegistry_MinDistanceCode(uint32_t *list, uint32_t target);
 int CC_THISCALL S4R_ShipRegistry_CollectAround(uint32_t *list, uint32_t p);
+int CC_CDECL S4R_ShipRegistry_PackedDistance(uint32_t a, uint32_t b); /* 0x526480 */
 
 #endif

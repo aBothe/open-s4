@@ -19,6 +19,7 @@
 #include "game/roles/RoleConstants.hpp"
 #include "game/CPileManager.hpp"
 #include "game/objects/ObjectBase.hpp"
+#include "game/objects/MovingEntity.hpp"
 #include "game/CPileManager.hpp"
 #include "game/roles/RoleEvent.hpp"
 #include "game/CPileManager.hpp"
@@ -37,6 +38,7 @@ using game::simulation::CObjectList;
 
 #define TEXT_UNKNOWN_EVENT   ((const char *)0x00629F0C)  /* "ConvertEventIntoGoal HunterRole - unknown event %u" */
 #define TEXT_GATHER_SENT     ((const char *)0x00629ED4)  /* "HunterRole: GATHER was sent to Hunter %d for Entity %d" */
+#define TEXT_UPDATE_UNKNOWN_TASK ((const char *)0x00629E90)  /* "HunterJob - Update unknown task" (ReduceFrame) */
 
 namespace game {
 namespace roles {
@@ -169,5 +171,26 @@ void game::roles::settlers::CHunterRole::ReregisterWalkerClearMark(void *walker)
 void CC_THISCALL S4R_CHunterRole_ReregisterWalkerClearMark(game::roles::settlers::CHunterRole *self, void *walker)
 {
     self->ReregisterWalkerClearMark(walker);
+    S4R_NO_TAIL_JUMP();
+}
+
+/* 0x44FFB0 (virtual slot 8; thiscall, one argument: the settler; ret 4). See the header. */
+void game::roles::settlers::CHunterRole::ReduceFrame(game::simulation::MovingEntity *settler)
+{
+    if (state == 4 || state == 0x15) {
+        /* the compare is on the full values (cmp eax, edx); only the subtraction is a byte (sub al, dl) */
+        const uint32_t frame = settler->frame;
+        if (frame > word8)
+            settler->frame = static_cast<uint8_t>(frame - static_cast<uint8_t>(word8));
+        else
+            settler->frame = 0;
+    } else {
+        S4R_Trace(TEXT_UPDATE_UNKNOWN_TASK);
+    }
+}
+
+void CC_THISCALL S4R_CHunterRole_ReduceFrame(game::roles::settlers::CHunterRole *self, game::simulation::MovingEntity *settler)
+{
+    self->ReduceFrame(settler);
     S4R_NO_TAIL_JUMP();
 }

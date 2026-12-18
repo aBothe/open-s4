@@ -18,6 +18,11 @@ public:
         int32_t x;        /* +4 */
         int32_t y;        /* +8 */
         int32_t expiry;   /* +0xC: the tick after which the slot is free */
+
+        /* 0x487F30 (thiscall on the slot, three stack arguments: the tick, x, y; ret 0xC): when the slot is free (used 0), it takes
+           the position: used 1, x, y, and expiry = tick + LIFETIME (0x1A4). Returns true when it was taken, false when the slot
+           was in use. The original AlertSlots::Add (0x487F60) calls it at its end; the rebuilt Add does the same steps inline. */
+        bool Fill(int tick, int x, int y);
     };
     static_assert(sizeof(Slot) == 0x10, "AlertSlots::Slot is 16 bytes");
 
@@ -42,5 +47,7 @@ private:
 
 /* hook entry: thiscall, two stack arguments (ret 8) */
 void CC_THISCALL S4R_AlertSlots_Add(game::simulation::AlertSlots *self, int x, int y);
+/* hook entry of AlertSlots::Slot::Fill (0x487F30): thiscall on the slot, three stack arguments (ret 0xC) */
+bool CC_THISCALL S4R_AlertSlots_SlotFill(game::simulation::AlertSlots::Slot *self, int tick, int x, int y);
 
 #endif

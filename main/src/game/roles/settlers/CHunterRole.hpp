@@ -11,6 +11,9 @@
 /* CHunterRole.cpp */
 
 namespace game {
+namespace simulation {
+class MovingEntity;
+}
 namespace roles {
 namespace settlers {
 
@@ -37,6 +40,11 @@ public:
     /* 0x44FA80 (thiscall, one argument: the walker; ret 4; virtual slot 11): the cdecl registration of CWalking
        (0x526010), then byte2C (the mark, +0x2C) is cleared. The name is a guess. */
     void ReregisterWalkerClearMark(void *walker);
+
+    /* 0x44FFB0 (thiscall, one argument: the settler; ret 4; virtual slot 8): for the states 4 and 0x15 the settler's animation
+       frame (MovingEntity::frame, +0x24 of the settler) is reduced by the role's word8: frame - word8 (as bytes) when the frame is
+       larger, else 0. Any other state: the trace "HunterJob - Update unknown task" (0x629E90) and nothing else. */
+    void ReduceFrame(game::simulation::MovingEntity *settler);
 };
 
 }
@@ -50,5 +58,6 @@ int32_t CC_THISCALL S4R_CHunterRole_ReturnEight(game::roles::settlers::CHunterRo
 int32_t CC_THISCALL S4R_CHunterRole_ReturnGlobal(game::roles::settlers::CHunterRole *self);
 void CC_THISCALL S4R_CHunterRole_ReregisterWalker(game::roles::settlers::CHunterRole *self, void *walker);
 void CC_THISCALL S4R_CHunterRole_ReregisterWalkerClearMark(game::roles::settlers::CHunterRole *self, void *walker); /* 0x44FA80 */
+void CC_THISCALL S4R_CHunterRole_ReduceFrame(game::roles::settlers::CHunterRole *self, game::simulation::MovingEntity *settler); /* 0x44FFB0, ret 4 */
 
 #endif

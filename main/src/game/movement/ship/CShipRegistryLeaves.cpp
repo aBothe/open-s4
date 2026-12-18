@@ -126,6 +126,16 @@ int CShipRegistryLeaves::CollectNear(uint32_t *list, uint32_t x, uint32_t y, uin
     return i;
 }
 
+/* 0x526480 (cdecl, two arguments a, b; ret 0): the hex distance of the two packed cells (x in the low word, y in the high word).
+   The original reads the high words with sar (signed) and the low words with and 0xFFFF (unsigned), then tail-jumps to
+   HexDistance (0x51BCA0) with dx in ecx and dy in edx. */
+int CShipRegistryLeaves::PackedDistance(uint32_t a, uint32_t b)
+{
+    const int dx = (int)(b & 0xFFFF) - (int)(a & 0xFFFF);
+    const int dy = ((int32_t)b >> 16) - ((int32_t)a >> 16);
+    return game::map::HexDistance(dx, dy);
+}
+
 /* 0x5261B0 (thiscall, one argument (the target); ret 4): over the list (count at +0, items from +4), the distances d of the
    items below 10 give two minima. When d is below the first (which starts at 0, so it never is) the first moves to the
    second and d becomes the first; else the second is lowered to d. The result is 10 - second, with 10 as the start of the
@@ -214,3 +224,9 @@ void CC_THISCALL S4R_ShipRegistry_ListAppend(uint32_t *list, uint32_t value) { g
 int CC_THISCALL S4R_ShipRegistry_CollectNear(uint32_t *list, uint32_t x, uint32_t y, uint32_t target) { return game::movement::ship::CShipRegistryLeaves::CollectNear(list, x, y, target); }
 int CC_THISCALL S4R_ShipRegistry_MinDistanceCode(uint32_t *list, uint32_t target) { return game::movement::ship::CShipRegistryLeaves::MinDistanceCode(list, target); }
 int CC_THISCALL S4R_ShipRegistry_CollectAround(uint32_t *list, uint32_t p) { return game::movement::ship::CShipRegistryLeaves::CollectAround(list, p); }
+int CC_CDECL S4R_ShipRegistry_PackedDistance(uint32_t a, uint32_t b)
+{
+    const int distance = game::movement::ship::CShipRegistryLeaves::PackedDistance(a, b);
+    S4R_NO_TAIL_JUMP();
+    return distance;
+}

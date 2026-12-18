@@ -21,6 +21,18 @@ bool AlertSlots::NearActive(const Slot &slot, int x, int y) const
     return game::map::HexDistance(x - slot.x, y - slot.y) <= RANGE;
 }
 
+/* 0x487F30 (thiscall on the slot; three stack arguments: tick, x, y; ret 0xC). See the header. */
+bool AlertSlots::Slot::Fill(int tick, int x, int y)
+{
+    if (used != 0)
+        return false;
+    used = 1;
+    expiry = tick + LIFETIME;
+    this->x = x;
+    this->y = y;
+    return true;
+}
+
 /* 0x487F60 (thiscall on the table; ret 8). See the header. The free index is the first slot that is unused or expired
    (a slot found expired is marked unused as it is scanned). An active slot within range returns without a change apart
    from the expired slots already cleared. */
@@ -66,4 +78,12 @@ void CC_THISCALL S4R_AlertSlots_Add(game::simulation::AlertSlots *self, int x, i
 {
     self->Add(x, y);
     S4R_NO_TAIL_JUMP();
+}
+
+/* hook entry: 0x487F30 (see AlertSlots::Slot::Fill) */
+bool CC_THISCALL S4R_AlertSlots_SlotFill(game::simulation::AlertSlots::Slot *self, int tick, int x, int y)
+{
+    const bool taken = self->Fill(tick, x, y);
+    S4R_NO_TAIL_JUMP();
+    return taken;
 }
