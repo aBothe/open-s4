@@ -3287,6 +3287,7 @@ static const hooks::Hook kHooks[] = {
     {0x004429A0, {0x51, 0x56, 0x8B, 0xF1, 0x8B}, (void *)S4R_CWorkshopBuildingRole_DestructorBody, "CWorkshopBuildingRole::DestructorBody", true},
     {0x00443100, {0xC2, 0x04, 0x00, 0x90, 0x90}, (void *)S4R_CWorkshopBuildingRole_NoOpSlot17, "CWorkshopBuildingRole::NoOpSlot17"},
     {0x00444030, {0x8B, 0x54, 0x24, 0x04, 0x85}, (void *)S4R_CWorkUpBuildingRole_SetTableEntry, "CWorkUpBuildingRole::SetTableEntry"},
+    {0x00444500, {0x81, 0xEC, 0xD0, 0x02, 0x00}, (void *)S4R_CWorkUpBuildingRole_Slot5, "CWorkUpBuildingRole::Slot5 (virtual slot 5; 0x444500; shared with CAnimalRanchRole)"},
     {0x00444340, {0xC2, 0x04, 0x00, 0x90, 0x90}, (void *)S4R_CWorkUpBuildingRole_NoOp, "CWorkUpBuildingRole::NoOp"},
     {0x004446A0, {0x53, 0x8B, 0x5C, 0x24, 0x08}, (void *)S4R_CWorkUpBuildingRole_FindIdWithValue14, "CWorkUpBuildingRole::FindIdWithValue14"},
     {0x00444730, {0x53, 0x8B, 0x5C, 0x24, 0x08}, (void *)S4R_CWorkUpBuildingRole_FindIdWithValue13, "CWorkUpBuildingRole::FindIdWithValue13"},

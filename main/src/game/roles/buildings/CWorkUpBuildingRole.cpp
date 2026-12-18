@@ -1,7 +1,7 @@
 /* CWorkUpBuildingRole.cpp - CWorkUpBuildingRole (CWorkUpBuildingRole.hpp): 0x425610 (TypeId), 0x425620 (ScalarDeleting), 0x41CF40
    (DestroyBody), 0x425600 (Kind), 0x444030 (SetTableEntry), 0x41CF20 and 0x4449D0 (ReturnTrue, ReturnTrue11), 0x444340 (NoOp),
-   0x41CF30 (NoOp23), 0x444730 and 0x4446A0 (FindIdWithValue), 0x444970 (SetFlag10ForAll).
-   Not rebuilt (original code): the debug dump 0x443F40, slot 3 0x444350, slot 5 0x444500, slot 6 0x444070, slot 19 0x4441F0,
+   0x41CF30 (NoOp23), 0x444730 and 0x4446A0 (FindIdWithValue), 0x444970 (SetFlag10ForAll), 0x444500 (Slot5).
+   Not rebuilt (original code): the debug dump 0x443F40, slot 3 0x444350, slot 6 0x444070, slot 19 0x4441F0,
    slot 22 0x444790 (see the header). */
 #include "s4.h"
 #include "msvc6.h"
@@ -11,11 +11,13 @@
 #include "game/roles/RoleConstants.hpp"
 #include "game/roles/buildings/CWorkUpBuildingRole.hpp"
 #include "game/roles/buildings/BuildingTypeTable.hpp"
+#include "game/roles/buildings/BuildingConstants.hpp"
 
 using game::simulation::CObjectList;
 
 /* game globals and constants */
 #define WORKUP_TYPE_ID        GAME_VAR(int, 0x00629478)   /* the role's type id (slot 0) */
+#define WORKUP_GFX()          static_cast<::resources::CGfxManager *>(GAME_VAR(void *, 0x00A32A1C))  /* the graphics manager */
 #define WORKUP_KIND           2                            /* the constant of slot 28 (its meaning is not known) */
 #define WORKUP_FLAG_10        0x10                         /* the flag bit set on the objects of the list (slot 18) */
 
@@ -113,6 +115,33 @@ void CWorkUpBuildingRole::NoOp(int unused)
 }
 
 /* 0x41CF30 (thiscall, two arguments, unused; ret 8) */
+/* 0x444500 (thiscall, two arguments: the object and the out block; ret 8): virtual slot 5, shared with CAnimalRanchRole. The
+   base step (slot 4) on the object; the building image (0x586370, the job counters at +0x4C); the group record's byte (the table
+   0x7D19C4) at out+0x2CB; the level image (StoreLevelImage, when the level is not zero); the base's 0x429930; when the target
+   (targetId) has byte +0x49 equal to 1 and the role's byte +0x1D is 1, the record 0x4544B0 at out+0xC8; then the found object
+   (word +0x17E): one record (0x41A2A0) at out+0x218 when its byte +0x49 is 1; then the listed ids (+0x184 to +0x188), one each. */
+void CWorkUpBuildingRole::Slot5(game::simulation::ObjectBase *obj, uintptr_t *out)
+{
+    void **vt = *reinterpret_cast<void ***>(this);
+    ((void (CC_THISCALL *)(void *, void *))vt[4])(this, obj);
+    GetBuildingImage(WORKUP_GFX(), out, obj->byte20 & 0xF, obj->word0C, 1, &jobs[0]);
+    const uint32_t group = obj->byte20 >> 4;
+    reinterpret_cast<uint8_t *>(out)[0x2CB] = static_cast<uint8_t>(*reinterpret_cast<const uint32_t *>(0x007D19C4u + group * 48u));
+    StoreLevelImage(WORKUP_GFX(), *this, out);
+    ((void (CC_THISCALL *)(void *, void *, uint32_t))0x00429930)(this, out, group);
+    if (byte1D == 1) {
+        game::simulation::ObjectBase *target = reinterpret_cast<game::simulation::ObjectBase **>(0x00738A4C)[targetId];
+        ((void (CC_THISCALL *)(void *, void *))0x004544B0)(target, reinterpret_cast<uint8_t *>(out) + 0xC8);
+    }
+    uint8_t *record = reinterpret_cast<uint8_t *>(out) + 0x218;
+    game::simulation::ObjectBase *found = reinterpret_cast<game::simulation::ObjectBase **>(0x00738A4C)[word17E];
+    if (reinterpret_cast<const uint8_t *>(found)[0x49] == 1) {
+        ((void (CC_STDCALL *)(void *))0x0041A2A0)(record);
+        record += 0x10;
+    }
+    AddListedRecords(idsBegin, idsEnd, record);
+}
+
 void CWorkUpBuildingRole::NoOp23(int a, int b)
 {
 }
@@ -200,6 +229,12 @@ CC_THISCALL uint8_t S4R_CWorkUpBuildingRole_ReturnTrue11(game::roles::buildings:
 CC_THISCALL void S4R_CWorkUpBuildingRole_NoOp(game::roles::buildings::CWorkUpBuildingRole *self, int unused)
 {
     self->NoOp(unused);
+    S4R_NO_TAIL_JUMP();
+}
+
+CC_THISCALL void S4R_CWorkUpBuildingRole_Slot5(game::roles::buildings::CWorkUpBuildingRole *self, game::simulation::ObjectBase *obj, uintptr_t *out)
+{
+    self->Slot5(obj, out);
     S4R_NO_TAIL_JUMP();
 }
 

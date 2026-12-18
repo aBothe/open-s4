@@ -4,10 +4,9 @@
 
    Rebuilt here (vtable slot, address): 0 (0x425610) type id, 2 (0x425620) scalar deleting destructor, 7 (0x444030) table entry,
    10 (0x41CF20) and 11 (0x4449D0) return true, 13 (0x444730) and 14 (0x4446A0) id search, 17 (0x444340) no-op, 18 (0x444970) flag
-   0x10 over the id list, 23 (0x41CF30) no-op, 28 (0x425600) constant. Plus the destructor body (0x41CF40, not a slot).
+   0x10 over the id list, 23 (0x41CF30) no-op, 28 (0x425600) constant. Slot 5 (0x444500) is also the slot 5 of CAnimalRanchRole. Plus the destructor body (0x41CF40, not a slot).
 
-   Not rebuilt (original code): slot 1 (0x443F40, the debug dump), slot 3 (0x444350, SEH frame), slot 5 (0x444500, also in the
-   vtable of CAnimalRanchRole), slot 6 (0x444070, setup of the entry and the list), slot 19 (0x4441F0, SEH frame, event),
+   Not rebuilt (original code): slot 1 (0x443F40, the debug dump), slot 3 (0x444350, SEH frame), slot 6 (0x444070, setup of the entry and the list), slot 19 (0x4441F0, SEH frame, event),
    slot 22 (0x444790, SEH frame). Slots 4, 8, 9, 12, 15, 16, 18-21, 24-27, 29-31 are the interface's (IBuildingRole). */
 #ifndef S4R_CWORKUPBUILDINGROLE_HPP
 #define S4R_CWORKUPBUILDINGROLE_HPP
@@ -50,6 +49,10 @@ public:
 
     /* 0x444340 (thiscall, one argument, unused; ret 4): virtual slot 17, no-op */
     void NoOp(int unused);
+
+    /* 0x444500 (thiscall, two arguments: the object and the out block; ret 8): virtual slot 5, also the slot 5 of CAnimalRanchRole.
+       See the .cpp */
+    void Slot5(game::simulation::ObjectBase *obj, uintptr_t *out);
 
     /* 0x41CF30 (thiscall, two arguments, unused; ret 8): virtual slot 23, no-op */
     void NoOp23(int a, int b);
@@ -97,6 +100,7 @@ static_assert(offsetof(CWorkUpBuildingRole, idsCap) == 0x18C, "idsCap");
 }
 
 /* the hook entries (thiscall; the argument lists as the original's stack cleanup) */
+void CC_THISCALL S4R_CWorkUpBuildingRole_Slot5(game::roles::buildings::CWorkUpBuildingRole *self, game::simulation::ObjectBase *obj, uintptr_t *out); /* 0x444500 */
 int CC_THISCALL S4R_CWorkUpBuildingRole_TypeId(game::roles::buildings::CWorkUpBuildingRole *self);
 game::roles::buildings::CWorkUpBuildingRole *CC_THISCALL S4R_CWorkUpBuildingRole_ScalarDeleting(game::roles::buildings::CWorkUpBuildingRole *self, unsigned flags);
 void CC_THISCALL S4R_CWorkUpBuildingRole_DestroyBody(game::roles::buildings::CWorkUpBuildingRole *self);
