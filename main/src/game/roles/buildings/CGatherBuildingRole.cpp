@@ -2,7 +2,7 @@
    0x425450 (slot 0), 0x430790 (slot 19), 0x430A90 (slot 11), 0x425460 (slot 10), 0x425410 (slot 13), 0x425420 (slot 14),
    0x425430 (slot 17), 0x425470 (slot 23), 0x425440 (slot 28).
    0x430630 (slot 7, the type setter with the 0x72E154 kind table).
-   Not rebuilt yet (original code): slot 3 (0x4307F0), slot 5 (0x430A20), slot 6 (0x4306A0), slot 22 (0x430AA0, the trace of
+   Not rebuilt yet (original code): slot 3 (0x4307F0), slot 6 (0x4306A0), slot 22 (0x430AA0, the trace of
    the state), the stream constructor (0x430540). */
 #include "s4.h"
 #include "msvc6.h"
@@ -12,6 +12,9 @@
 #include "game/roles/RoleConstants.hpp"
 #include "game/objects/ObjectBase.hpp"
 #include "msvc6_stream.h"
+#include "game/roles/buildings/BuildingConstants.hpp"
+
+#define GATHER_GFX()     static_cast<::resources::CGfxManager *>(GAME_VAR(void *, 0x00A32A1C))  /* the graphics manager */
 
 using game::simulation::CObjectList;
 
@@ -22,6 +25,21 @@ using game::simulation::CObjectList;
 namespace game {
 namespace roles {
 namespace buildings {
+
+/* 0x430A20 (thiscall, two arguments: the object and the out block; ret 8): virtual slot 5. The base step (slot 4) on the object;
+   the building image (0x586370, the job counters at +0x4C); the base's 0x429930 (the out block and the object's group, the
+   tribe-independent high nibble of +0x20); then, when the found object (the id in foundId) has byte +0x49 equal to 1, one
+   record (0x41A2A0) at out+0x218. The out block's layout is not named yet. */
+void CGatherBuildingRole::Slot5(game::simulation::ObjectBase *obj, uintptr_t *out)
+{
+    void **vt = *reinterpret_cast<void ***>(this);
+    ((void (CC_THISCALL *)(void *, void *))vt[4])(this, obj);
+    ORIG_GFX_JOBS(GATHER_GFX(), out, obj->byte20 & 0xF, obj->word0C, 1, &jobs[0]);
+    ((void (CC_THISCALL *)(void *, void *, uint32_t))0x00429930)(this, out, obj->byte20 >> 4);
+    game::simulation::ObjectBase *found = GAME_VAR(game::simulation::ObjectBase **, 0x00738A4C)[foundId];
+    if (reinterpret_cast<const uint8_t *>(found)[0x49] == 1)
+        ((void (CC_STDCALL *)(void *))0x0041A2A0)(reinterpret_cast<uint8_t *>(out) + 0x218);
+}
 
 /* 0x4254A0 (thiscall, no arguments; ret 0): the destructor body, stores the IBuildingRole vptr */
 void CGatherBuildingRole::Destruct()
@@ -198,6 +216,12 @@ CC_THISCALL uint32_t S4R_CGatherBuildingRole_FoundIdSlot14(game::roles::building
     auto result = self->FoundIdSlot14(unused);
     S4R_NO_TAIL_JUMP();
     return result;
+}
+
+CC_THISCALL void S4R_CGatherBuildingRole_Slot5(game::roles::buildings::CGatherBuildingRole *self, game::simulation::ObjectBase *obj, uintptr_t *out)
+{
+    self->Slot5(obj, out);
+    S4R_NO_TAIL_JUMP();
 }
 
 CC_THISCALL void S4R_CGatherBuildingRole_NoOpSlot17(game::roles::buildings::CGatherBuildingRole *self, int unused)

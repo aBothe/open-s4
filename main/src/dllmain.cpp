@@ -3092,6 +3092,7 @@ static const hooks::Hook kHooks[] = {
     {0x00425380, {0xA1, 0xE4, 0x91, 0x62, 0x00}, (void *)S4R_CMilitaryBuildingRole_TypeId, "CMilitaryBuildingRole::TypeId"},
     {0x00425390, {0x56, 0x8B, 0xF1, 0xE8, 0x18}, (void *)S4R_CMilitaryBuildingRole_ScalarDeleting, "CMilitaryBuildingRole::ScalarDeleting"},
     {0x004253B0, {0x51, 0x56, 0x8B, 0xF1, 0x57}, (void *)S4R_CMilitaryBuildingRole_ReleaseBuffers, "CMilitaryBuildingRole::ReleaseBuffers", true},
+    {0x00430A20, {0x53, 0x56, 0x8B, 0xF1, 0x57}, (void *)S4R_CGatherBuildingRole_Slot5, "CGatherBuildingRole::Slot5 (vtable slot 5; 0x430A20)"},
     {0x00425410, {0x33, 0xC0, 0xC2, 0x04, 0x00}, (void *)S4R_CGatherBuildingRole_ReturnZeroSlot13, "CGatherBuildingRole::ReturnZeroSlot13"},
     {0x00425420, {0x33, 0xC0, 0x66, 0x8B, 0x81}, (void *)S4R_CGatherBuildingRole_FoundIdSlot14, "CGatherBuildingRole::FoundIdSlot14"},
     {0x00425430, {0xC2, 0x04, 0x00, 0x90, 0x90}, (void *)S4R_CGatherBuildingRole_NoOpSlot17, "CGatherBuildingRole::NoOpSlot17"},

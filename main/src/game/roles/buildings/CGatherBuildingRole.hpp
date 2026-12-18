@@ -3,7 +3,8 @@
    Rebuilt here: the scalar deleting destructor (slot 2) and its body, the dump (slot 1), the type id (slot 0), the
    start of a gather (slot 19), and the slots that return or do nothing (10, 11, 13, 14, 17, 23, 28).
    Rebuilt here also: the type setter (slot 7).
-   Still original: the state machine (slot 3, 0x4307F0), slots 5, 6 and 22, and the stream constructor (0x430540). */
+   Also rebuilt: slot 5 (0x430A20). Still original: the state machine (slot 3, 0x4307F0), slots 6 and 22, and the stream
+   constructor (0x430540). */
 #ifndef S4R_CGATHERBUILDINGROLE_HPP
 #define S4R_CGATHERBUILDINGROLE_HPP
 
@@ -40,6 +41,8 @@ public:
     bool Start(game::simulation::ObjectBase *building, int id);
 
     /* 0x430A90 (thiscall, no arguments; ret 0): virtual slot 11, returns true */
+    /* 0x430A20 (thiscall, two arguments: the object and the out block; ret 8): virtual slot 5. See the .cpp */
+    void Slot5(game::simulation::ObjectBase *obj, uintptr_t *out);
     bool ReturnTrueSlot11();
 
     /* 0x425460 (thiscall, no arguments; ret 0): virtual slot 10, returns true */
@@ -91,6 +94,7 @@ game::roles::buildings::CGatherBuildingRole *CC_THISCALL S4R_CGatherBuildingRole
 void CC_THISCALL S4R_CGatherBuildingRole_Dump(game::roles::buildings::CGatherBuildingRole *self, void *stream);
 int CC_THISCALL S4R_CGatherBuildingRole_TypeId(game::roles::buildings::CGatherBuildingRole *self);
 uint8_t CC_THISCALL S4R_CGatherBuildingRole_Start(game::roles::buildings::CGatherBuildingRole *self, game::simulation::ObjectBase *building, int id);
+void CC_THISCALL S4R_CGatherBuildingRole_Slot5(game::roles::buildings::CGatherBuildingRole *self, game::simulation::ObjectBase *obj, uintptr_t *out);
 uint8_t CC_THISCALL S4R_CGatherBuildingRole_ReturnTrueSlot11(game::roles::buildings::CGatherBuildingRole *self);
 uint8_t CC_THISCALL S4R_CGatherBuildingRole_ReturnTrueSlot10(game::roles::buildings::CGatherBuildingRole *self);
 uint32_t CC_THISCALL S4R_CGatherBuildingRole_ReturnZeroSlot13(game::roles::buildings::CGatherBuildingRole *self, int unused);
