@@ -23,6 +23,9 @@ public:
     void Remove(uint32_t index);                                         /* 0x5181F0 (slot 5, ret 4) */
     void Tick();                                                         /* 0x518220 (slot 6, ret 0) */
     void UpdateEntries();                                                /* 0x518280 (slot 7, ret 0) */
+    uint32_t AllocateIndex();                                            /* 0x518110 (ret 0): used and top go up by one; returns the new top */
+    bool InUse(uint32_t index);                                          /* 0x518150 (ret 4): index <= used, unsigned compare */
+    uint32_t NextUsed(uint32_t from);                                    /* 0x5180C0 (ret 4): the next entry in use after from; 0 when none */
 
     uint32_t vptr;          /* +0x00: the vtable 0x5F7A48 (set by the constructor; not read by the rebuilt slots) */
     uint8_t  flag;          /* +0x04: set by Init, cleared by ClearFlag */
@@ -53,5 +56,8 @@ uint32_t CC_THISCALL S4R_CAIWatchTowers_Allocate(game::ai::entities::CAIWatchTow
 void CC_THISCALL S4R_CAIWatchTowers_Remove(game::ai::entities::CAIWatchTowers *self, uint32_t index);                        /* 0x5181F0 (slot 5, ret 4) */
 void CC_THISCALL S4R_CAIWatchTowers_Tick(game::ai::entities::CAIWatchTowers *self);                                          /* 0x518220 (slot 6, ret 0) */
 void CC_THISCALL S4R_CAIWatchTowers_UpdateEntries(game::ai::entities::CAIWatchTowers *self);                                 /* 0x518280 (slot 7, ret 0) */
+uint32_t CC_THISCALL S4R_CAIWatchTowers_AllocateIndex(game::ai::entities::CAIWatchTowers *self);                            /* 0x518110 (ret 0) */
+bool CC_THISCALL S4R_CAIWatchTowers_InUse(game::ai::entities::CAIWatchTowers *self, uint32_t index);                       /* 0x518150 (ret 4) */
+uint32_t CC_THISCALL S4R_CAIWatchTowers_NextUsed(game::ai::entities::CAIWatchTowers *self, uint32_t from);                 /* 0x5180C0 (ret 4) */
 
 #endif

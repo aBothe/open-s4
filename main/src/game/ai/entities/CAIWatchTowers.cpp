@@ -9,11 +9,10 @@
  * Helpers, kept as calls to the originals (thiscall unless noted):
  *   0x517FF0  reset of the entry array (ecx = entries; no arguments)
  *   0x517FD0  set of one entry (ecx = entry; three stack arguments, ret 0xC)
- *   0x518110  allocate: +8 (used) and +0xC (top) each go up by one; returns the new top
  *   0x518120  release of one entry (one argument): resets it and takes one from used
- *   0x518150  the check of an index against used (one argument; 1 when index <= used)
- *   0x5180C0  the next entry in use from the given index (one argument)
  *   0x518000  update of one entry (ecx = entry); returns its flags (bit 1 of the result: the callback is due)
+ *
+ * Members rebuilt here as well (called by the slots above): AllocateIndex (0x518110), InUse (0x518150), NextUsed (0x5180C0).
  */
 #include "s4.h"
 #include "game/ai/entities/CAIWatchTowers.hpp"
@@ -24,10 +23,7 @@ namespace {
 
 #define FUN_00517FF0_Reset     ((void (CC_THISCALL *)(void *entries))0x00517FF0)
 #define FUN_00517FD0_SetEntry  ((void (CC_THISCALL *)(void *entry, uint32_t a, uint32_t b, uint32_t c))0x00517FD0)
-#define FUN_00518110_Allocate  ((uint32_t (CC_THISCALL *)(void *self))0x00518110)
 #define FUN_00518120_Release   ((void (CC_THISCALL *)(void *self, uint32_t index))0x00518120)
-#define FUN_00518150_InUse     ((bool (CC_THISCALL *)(void *self, uint32_t index))0x00518150)
-#define FUN_005180C0_NextUsed  ((uint32_t (CC_THISCALL *)(void *self, uint32_t from))0x005180C0)
 #define FUN_00518000_Update    ((uint32_t (CC_THISCALL *)(void *entry))0x00518000)
 
 /* the no-op callback (0x5182B0, ret 8): the value the callback holds after Init and ResetCallback */
@@ -76,7 +72,7 @@ void CAIWatchTowers::ResetCallback()
 /* 0x5181C0 (ret 0xC): slot 4. Allocates a new top entry, sets it from the three arguments and returns its index. */
 uint32_t CAIWatchTowers::Allocate(uint32_t a, uint32_t b, uint32_t c)
 {
-    const uint32_t index = FUN_00518110_Allocate(this);
+    const uint32_t index = AllocateIndex();
     FUN_00517FD0_SetEntry(EntryAt(this, index), a, b, c);
     return index;
 }
@@ -84,7 +80,7 @@ uint32_t CAIWatchTowers::Allocate(uint32_t a, uint32_t b, uint32_t c)
 /* 0x5181F0 (ret 4): slot 5. Releases the entry when the index is in use and the entry is not free. */
 void CAIWatchTowers::Remove(uint32_t index)
 {
-    if (!FUN_00518150_InUse(this, index))
+    if (!InUse(index))
         return;
     if (*reinterpret_cast<const int32_t *>(EntryAt(this, index)) == -1)
         return;
@@ -100,7 +96,7 @@ void CAIWatchTowers::Tick()
         return;
     do {
         this->counter += 0xF;
-        const uint32_t next = FUN_005180C0_NextUsed(this, static_cast<uint32_t>(this->cursor));
+        const uint32_t next = NextUsed(static_cast<uint32_t>(this->cursor));
         this->cursor = static_cast<int32_t>(next);
         const uint32_t flags = FUN_00518000_Update(EntryAt(this, next));
         if ((flags & 2) != 0) {
@@ -118,6 +114,39 @@ void CAIWatchTowers::UpdateEntries()
         if (*reinterpret_cast<const int32_t *>(entry) != -1)
             FUN_00518000_Update(entry);
     }
+}
+
+/* 0x518110 (ret 0): AllocateIndex. Adds one to used and one to top; returns the new top (the index of the new entry). */
+uint32_t CAIWatchTowers::AllocateIndex()
+{
+    this->used += 1;
+    this->top += 1;
+    return static_cast<uint32_t>(this->top);
+}
+
+/* 0x518150 (ret 4): InUse. True when index <= used. The original compares them unsigned (cmp used, index; sbb). */
+bool CAIWatchTowers::InUse(uint32_t index)
+{
+    return static_cast<uint32_t>(this->used) >= index;
+}
+
+/* 0x5180C0 (ret 4): NextUsed. The first entry in use after from, scanning from+1 up to top (signed compares, as the original).
+   If none, it scans again from entry 2 to top. Returns the index found, or 0.
+   Bug of the original kept: the second scan starts at entry 2, so entry 1 is only reached by the first scan (from = 0). */
+uint32_t CAIWatchTowers::NextUsed(uint32_t from)
+{
+    const int32_t last = this->top;
+    int32_t i = static_cast<int32_t>(from);
+    while (i < last) {
+        ++i;
+        if (*reinterpret_cast<const int32_t *>(EntryAt(this, static_cast<uint32_t>(i))) != -1)
+            return static_cast<uint32_t>(i);
+    }
+    for (int32_t j = 2; j <= last; ++j) {
+        if (*reinterpret_cast<const int32_t *>(EntryAt(this, static_cast<uint32_t>(j))) != -1)
+            return static_cast<uint32_t>(j);
+    }
+    return 0;
 }
 
 } /* namespace game::ai::entities */
@@ -168,4 +197,28 @@ void CC_THISCALL S4R_CAIWatchTowers_Tick(CAIWatchTowers *self)
 void CC_THISCALL S4R_CAIWatchTowers_UpdateEntries(CAIWatchTowers *self)
 {
     self->UpdateEntries();
+}
+
+/* 0x518110: thunk to CAIWatchTowers::AllocateIndex */
+uint32_t CC_THISCALL S4R_CAIWatchTowers_AllocateIndex(CAIWatchTowers *self)
+{
+    const uint32_t index = self->AllocateIndex();
+    S4R_NO_TAIL_JUMP();
+    return index;
+}
+
+/* 0x518150: thunk to CAIWatchTowers::InUse */
+bool CC_THISCALL S4R_CAIWatchTowers_InUse(CAIWatchTowers *self, uint32_t index)
+{
+    const bool inUse = self->InUse(index);
+    S4R_NO_TAIL_JUMP();
+    return inUse;
+}
+
+/* 0x5180C0: thunk to CAIWatchTowers::NextUsed */
+uint32_t CC_THISCALL S4R_CAIWatchTowers_NextUsed(CAIWatchTowers *self, uint32_t from)
+{
+    const uint32_t next = self->NextUsed(from);
+    S4R_NO_TAIL_JUMP();
+    return next;
 }
