@@ -337,6 +337,7 @@ void CC_THISCALL S4R_CCart_MoveTo(game::simulation::CCart *self, uint32_t pos);
 void CC_THISCALL S4R_CCart_MarkCellAndNeighbours(game::simulation::CCart *self, uint32_t pos);
 void CC_THISCALL S4R_CCart_ClearCellAndNeighbours(game::simulation::CCart *self, uint32_t pos);
 uint32_t CC_THISCALL S4R_CCart_SearchFreeCell(game::simulation::CCart *self, uint32_t, uint32_t);
+uint32_t CC_THISCALL S4R_CCart_SearchFreeCellSecondRing(game::simulation::CCart *self, uint32_t, uint32_t);
 void CC_THISCALL S4R_CCart_ApplyDirection(game::simulation::CCart *self, uint32_t flags);
 void CC_THISCALL S4R_CCart_HandleObjectReached(game::simulation::CCart *self, uint32_t objectId);
 bool CC_THISCALL S4R_CCart_TestKindAndNoDirectDamage(game::simulation::CCart *self);

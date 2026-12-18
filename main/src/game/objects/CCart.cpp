@@ -1324,6 +1324,14 @@ CC_THISCALL uint32_t S4R_CCart_SearchFreeCell(game::simulation::CCart *self, uin
     return r;
 }
 
+/* 0x45FC90 hook: the second-ring search (thiscall, two arguments, ret 8) */
+CC_THISCALL uint32_t S4R_CCart_SearchFreeCellSecondRing(game::simulation::CCart *self, uint32_t a, uint32_t b)
+{
+    auto r = self->SearchFreeCellSecondRing(a, b);
+    S4R_NO_TAIL_JUMP();
+    return r;
+}
+
 CC_THISCALL void S4R_CCart_ApplyDirection(game::simulation::CCart *self, uint32_t flags)
 {
     self->ApplyDirection(flags);
