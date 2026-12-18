@@ -2,7 +2,7 @@
    0x425590 (slot 0), 0x425580 (slot 28), 0x4255A0 (slot 10), 0x4255B0 (slot 11), 0x425550 (slot 13), 0x425560 (slot 14),
    0x425570 (slot 17), 0x4255C0 (slot 23).
    0x4389F0 (slot 7, the type setter with the 0x72E154 kind table).
-   Not rebuilt yet (original code): slot 3 (0x438BF0), slot 6 (0x438A70), slot 19 (0x438B00), slot 22
+   Not rebuilt yet (original code): slot 3 (0x438BF0), slot 19 (0x438B00), slot 22
    (0x439140), the stream constructor (0x438920). */
 #include "s4.h"
 #include "msvc6.h"
@@ -36,6 +36,24 @@ void CSimpleBuildingRole::Slot5(game::simulation::ObjectBase *obj, uintptr_t *ou
     ((void (CC_THISCALL *)(void *, void *, uint32_t))0x00429930)(this, out, group);
     if (byte1D == 1 && obj->word0C == 0x1B)
         ((void (CC_THISCALL *)(void *, void *))0x004544B0)(reinterpret_cast<game::simulation::ObjectBase **>(0x00738A4C)[targetId], block + 0xC8);
+}
+
+/* 0x438A70 (thiscall, one argument: the object; ret 4): virtual slot 6, the start. The base step (0x42A160) on the object;
+   the role's byte +0x17C and byte +0x1C are cleared and active is set to 1; the type setter (SetType) fills the entry and the
+   dword at +0x20 from the building; 0x470C70 runs with 2; then, when the object's flag 0x200 is set, the virtual slot 22 runs
+   with (the object, 0). */
+void CSimpleBuildingRole::Slot6(game::simulation::ObjectBase *obj)
+{
+    ((void (CC_THISCALL *)(void *, void *))0x0042A160)(this, obj);
+    byte17C = 0;
+    byte1C = 0;
+    active = 1;
+    SetType(obj);
+    ((void (CC_THISCALL *)(void *, int32_t))0x00470C70)(obj, 2);
+    if (obj->field14 & 0x200) {
+        void **vt = *reinterpret_cast<void ***>(this);
+        ((void (CC_THISCALL *)(void *, void *, int))vt[22])(this, obj, 0);
+    }
 }
 
 /* 0x4255F0 (thiscall, no arguments; ret 0): the destructor body, stores the IBuildingRole vptr */
@@ -203,6 +221,12 @@ CC_THISCALL uint32_t S4R_CSimpleBuildingRole_ReturnZeroSlot14(game::roles::build
 CC_THISCALL void S4R_CSimpleBuildingRole_Slot5(game::roles::buildings::CSimpleBuildingRole *self, game::simulation::ObjectBase *obj, uintptr_t *out)
 {
     self->Slot5(obj, out);
+    S4R_NO_TAIL_JUMP();
+}
+
+CC_THISCALL void S4R_CSimpleBuildingRole_Slot6(game::roles::buildings::CSimpleBuildingRole *self, game::simulation::ObjectBase *obj)
+{
+    self->Slot6(obj);
     S4R_NO_TAIL_JUMP();
 }
 

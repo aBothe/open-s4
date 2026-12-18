@@ -2,7 +2,7 @@
    The object is 0x180 bytes (the factory at 0x424B70 pushes 0x180): the 0x178 bytes of IBuildingRole, then the fields below.
    Rebuilt here: the scalar deleting destructor (slot 2) and its body, the dump (slot 1), the type id (slot 0), the type
    setter (slot 7), and the slots that return or do nothing (10, 11, 13, 14, 17, 23, 28).
-   Also rebuilt: slot 5 (0x4390B0). Still original: slots 3, 6, 19 and 22 (the state machine and the start), and the stream
+   Also rebuilt: slot 5 (0x4390B0) and slot 6 (0x438A70, the start). Still original: slots 3, 19 and 22 (the state machine), and the stream
    constructor (0x438920). */
 #ifndef S4R_CSIMPLEBUILDINGROLE_HPP
 #define S4R_CSIMPLEBUILDINGROLE_HPP
@@ -36,6 +36,11 @@ public:
 
     /* 0x425580 (thiscall, no arguments; ret 0): virtual slot 28, returns 1 */
     int ReturnOneSlot28();
+
+    /* 0x438A70 (thiscall, one argument: the object; ret 4): virtual slot 6, the start. The base step (0x42A160), the flags
+       (byte +0x17C = 0, byte +0x1C = 0, active = 1), the type setter (SetType), 0x470C70 with 2, and when the object's flag 0x200
+       is set the virtual slot 22 runs with (the object, 0). */
+    void Slot6(game::simulation::ObjectBase *obj);
 
     /* 0x4255A0 (thiscall, no arguments; ret 0): virtual slot 10, returns true */
     /* 0x4390B0 (thiscall, two arguments: the object and the out block; ret 8): virtual slot 5. See the .cpp */
@@ -90,6 +95,7 @@ void CC_THISCALL S4R_CSimpleBuildingRole_Dump(game::roles::buildings::CSimpleBui
 int CC_THISCALL S4R_CSimpleBuildingRole_TypeId(game::roles::buildings::CSimpleBuildingRole *self);
 int CC_THISCALL S4R_CSimpleBuildingRole_ReturnOneSlot28(game::roles::buildings::CSimpleBuildingRole *self);
 void CC_THISCALL S4R_CSimpleBuildingRole_Slot5(game::roles::buildings::CSimpleBuildingRole *self, game::simulation::ObjectBase *obj, uintptr_t *out);
+void CC_THISCALL S4R_CSimpleBuildingRole_Slot6(game::roles::buildings::CSimpleBuildingRole *self, game::simulation::ObjectBase *obj); /* 0x438A70 */
 uint8_t CC_THISCALL S4R_CSimpleBuildingRole_ReturnTrueSlot10(game::roles::buildings::CSimpleBuildingRole *self);
 uint8_t CC_THISCALL S4R_CSimpleBuildingRole_ReturnTrueSlot11(game::roles::buildings::CSimpleBuildingRole *self);
 uint32_t CC_THISCALL S4R_CSimpleBuildingRole_ReturnZeroSlot13(game::roles::buildings::CSimpleBuildingRole *self, int unused);
