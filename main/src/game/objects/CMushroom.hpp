@@ -2,8 +2,9 @@
    Rebuilt and hooked: the class word of slot 0 (0x4114A0, ClassWord; the dword at 0x626C64), the scalar deleting destructor
    of slot 2 (0x4114B0, ScalarDeleting; the pool free is CDecoObjects::FreeBlock, 0x40DD40) and the destructor
    helper 0x411560 (Destruct: the vtable store, then the decorative interface's destructor 0x40D800).
+   Rebuilt, not hooked: the step of slot 8 (0x411900, AdvanceFrames).
    Not rebuilt (still original): the save of slot 1 (0x411630), the load and the other slots (0x4114B0 is the only
-   other one of this group; 0x411790, 0x411900, 0x411960, 0x40D6E0, ...). */
+   other one of this group; 0x411790, 0x411960, 0x40D6E0, ...). */
 #ifndef S4R_CMUSHROOM_HPP
 #define S4R_CMUSHROOM_HPP
 
@@ -22,6 +23,11 @@ public:
 
     /* 0x411960 (thiscall, one argument; ret 4; virtual slot 6): returns the constant 1 */
     int32_t ReturnOne(int32_t unused);
+    /* 0x411900 (thiscall, one argument, unused; ret 4; virtual slot 8): one step of the mushroom's sequence. The same
+       instructions as CPlant::AdvanceFrames (0x411FF0) with step 1: the flag at +0x49 is counted up, bit 0x02000000 of field14
+       is cleared, the counter at +0x24 is zeroed, word26 = the sequence job of word0C plus the flag, byte4A = the object's
+       frame count of that word, the dword at +0x4C is zeroed, and the logic update is registered with 0x1F. The name is a guess. */
+    void AdvanceFrames(int32_t unused);
     /* 0x411560 (thiscall, no arguments; ret 0): sets the vtable to CMushroom's and runs the decorative interface's destructor */
     void Destruct();
 };
@@ -33,5 +39,6 @@ int CC_THISCALL S4R_CMushroom_ClassWord(game::simulation::CMushroom *self);
 game::simulation::CMushroom *CC_THISCALL S4R_CMushroom_ScalarDeleting(game::simulation::CMushroom *self, unsigned flags);
 int32_t CC_THISCALL S4R_CMushroom_ReturnOne(game::simulation::CMushroom *self, int32_t unused);
 void CC_THISCALL S4R_CMushroom_Destruct(game::simulation::CMushroom *self);
+void CC_THISCALL S4R_CMushroom_AdvanceFrames(game::simulation::CMushroom *self, int32_t unused);
 
 #endif

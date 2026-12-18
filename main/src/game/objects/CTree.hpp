@@ -34,6 +34,11 @@ public:
     int32_t ResolveWord0C(int32_t flag);
     /* 0x412C60 (thiscall, no arguments; ret 0): sets the vtable to CTree's and runs the decorative interface's destructor */
     void Destruct();
+    /* 0x4131A0 (thiscall, one argument, not read; ret 4; virtual slot 8): the tree's per-step update. When flag49 is 3 the
+       terrain byte of the object's cell (CellIndex, the terrain pointer at 0x681E0C) is cleared. Then flag49 counts up, byte24
+       is zeroed, word26 becomes the sequence job of word0C plus flag49, byte4A the object-frames result of that frame; at flag49 4
+       the object registers for the logic update with byte4A - 1, at flag49 9 with task 0x1F. The name is a guess. */
+    void AdvanceStage(int32_t unused);
 };
 
 }
@@ -45,5 +50,6 @@ int32_t CC_THISCALL S4R_CTree_ReturnOne(game::simulation::CTree *self, int32_t u
 int32_t CC_THISCALL S4R_CTree_ReturnTwentyTwo(game::simulation::CTree *self);
 int32_t CC_THISCALL S4R_CTree_ResolveWord0C(game::simulation::CTree *self, int32_t flag); /* 0x413240 */
 void CC_THISCALL S4R_CTree_Destruct(game::simulation::CTree *self);
+void CC_THISCALL S4R_CTree_AdvanceStage(game::simulation::CTree *self, int32_t unused); /* 0x4131A0 */
 
 #endif

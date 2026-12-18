@@ -1,6 +1,6 @@
 /* CDarkMushroomFarmRole.cpp - CDarkMushroomFarmRole (CDarkMushroomFarmRole.hpp): 0x425A10 (slot 2, the scalar deleting
    destructor), 0x425A30 (its body), 0x4259E0 (slot 0), 0x4259F0 (slot 10), 0x4259A0 (slot 13), 0x4259B0 (slot 14),
-   0x4259C0 (slot 17), 0x42DDE0 (slot 19), 0x42E720 (slot 11), 0x42E190 (slot 22), 0x425A00 (slot 23), 0x4259D0 (slot 28), 0x42DC00 (slot 1, the dump).
+   0x4259C0 (slot 17), 0x42DDE0 (slot 19), 0x42E720 (slot 11), 0x42E190 (slot 22), 0x425A00 (slot 23), 0x4259D0 (slot 28), 0x42DC00 (slot 1, the dump), 0x42DD10 (slot 7, SetFrameTable).
    Not rebuilt: see the header. */
 #include "s4.h"
 #include "msvc6.h"
@@ -9,6 +9,7 @@
 #include "game/roles/IBuildingRole.hpp"
 #include "game/objects/ObjectBase.hpp"
 #include "game/CObjectList.hpp"
+#include "resources/CGfxManager.hpp"
 
 using game::simulation::CObjectList;
 
@@ -214,4 +215,26 @@ CC_THISCALL int S4R_CDarkMushroomFarmRole_ReturnConstSlot28(game::roles::buildin
     int r = self->ReturnConstSlot28();
     S4R_NO_TAIL_JUMP();
     return r;
+}
+
+/* 0x42DD10 (thiscall, one argument: the object; ret 4): virtual slot 7. See the header. The fields at +0x178 (the table
+   entry pointer) and +0x17C (the frames result) are in pad178 and are written by their byte offsets; the dword at +0xC8 (read
+   here) is not named. The object is not null-checked, as in the original. */
+void game::roles::buildings::CDarkMushroomFarmRole::SetFrameTable(game::simulation::ObjectBase &source)
+{
+    const uint32_t kind = source.byte20 & 0xFu;
+    const uint32_t index = kind * 83u + static_cast<uint32_t>(source.word0C);
+    const uint32_t tableEntry = 0x0068CFB0u + index * 848u;
+    uint8_t *raw = reinterpret_cast<uint8_t *>(this);
+    *reinterpret_cast<uint32_t *>(raw + 0x178) = tableEntry;
+    const uint32_t job = *reinterpret_cast<uint32_t *>(raw + 0xC8);
+    resources::CGfxManager *gfx = GAME_VAR(resources::CGfxManager *, 0x00A32A1C);
+    const unsigned frames = S4R_GfxBuildingFrames(gfx, static_cast<int>(kind), job);
+    *reinterpret_cast<uint32_t *>(raw + 0x17C) = frames;
+}
+
+CC_THISCALL void S4R_CDarkMushroomFarmRole_SetFrameTable(game::roles::buildings::CDarkMushroomFarmRole *self, game::simulation::ObjectBase *source)
+{
+    self->SetFrameTable(*source);
+    S4R_NO_TAIL_JUMP();
 }

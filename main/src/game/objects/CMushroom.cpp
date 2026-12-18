@@ -6,6 +6,7 @@
 #include "game/objects/CMushroom.hpp"
 #include "game/CDecoObjects.hpp"
 #include "game/objects/CDecoObject.hpp"
+#include "resources/CGfxManager.hpp"
 
 namespace game::simulation {
 
@@ -52,4 +53,31 @@ int32_t CC_THISCALL S4R_CMushroom_ReturnOne(game::simulation::CMushroom *self, i
     const int32_t result = self->ReturnOne(unused);
     S4R_NO_TAIL_JUMP();
     return result;
+}
+
+/* 0x411900 (thiscall, one argument, unused; ret 4; virtual slot 8): one step of the mushroom's sequence, the same instructions
+   as CPlant::AdvanceFrames (0x411FF0) with step 1. The gfx manager is the global at 0x00A32A1C, read before each call as the
+   original does. The name is a guess. */
+void game::simulation::CMushroom::AdvanceFrames(int32_t unused)
+{
+    (void)unused;
+    CDecoObject *deco = reinterpret_cast<CDecoObject *>(this);
+    deco->flag49 = (uint8_t)(deco->flag49 + 1);
+    field14 &= (int32_t)0xFDFFFFFF;
+    deco->byte24 = 0;
+    resources::CGfxManager *gfx = resources::CGfxManager::Current();
+    const uint32_t job = S4R_GfxSeqJob5(gfx, (int)word0C);
+    const uint16_t frame = (uint16_t)(job + deco->flag49);
+    deco->word26 = frame;
+    gfx = resources::CGfxManager::Current();
+    deco->byte4A = (uint8_t)S4R_GfxObjectFrames(gfx, (unsigned)frame);
+    /* the original stores a dword zero at +0x4C (word4C and the two bytes after it) */
+    *reinterpret_cast<uint32_t *>(reinterpret_cast<uint8_t *>(this) + 0x4C) = 0;
+    RegisterForLogicUpdate(0x1F);
+}
+
+void CC_THISCALL S4R_CMushroom_AdvanceFrames(game::simulation::CMushroom *self, int32_t unused)
+{
+    self->AdvanceFrames(unused);
+    S4R_NO_TAIL_JUMP();
 }

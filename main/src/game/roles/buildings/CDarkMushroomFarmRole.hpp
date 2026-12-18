@@ -4,13 +4,14 @@
    The role has no fields of its own that the rebuilt code uses; it works on the interface's fields (targetId at +0x08,
    the flag byte at +0x1D).
    Rebuilt here: the scalar deleting destructor (slot 2, 0x425A10) and its body (0x425A30), slot 0 (type id), slot 10,
-   11, 13, 14, 17, 19, 22, 23 and 28. Also rebuilt: the dump (slot 1, 0x42DC00), which prints the seven dwords at +0x180 to +0x198 (words180). Still original: slots 3, 5, 6 and 7 and the shared slots of the
+   11, 13, 14, 17, 19, 22, 23, 28 and 7 (SetFrameTable, 0x42DD10). Also rebuilt: the dump (slot 1, 0x42DC00), which prints the seven dwords at +0x180 to +0x198 (words180). Still original: slots 3, 5 and 6 and the shared slots of the
    interface (4, 8, 9, 12, 15, 16, 18, 20, 21, 24 to 27, 29 to 31). */
 #ifndef S4R_CDARKMUSHROOMFARMROLE_HPP
 #define S4R_CDARKMUSHROOMFARMROLE_HPP
 
 #include "msvc6.h"
 #include "game/roles/IBuildingRole.hpp"
+#include "game/objects/ObjectBase.hpp"
 
 /* CDarkMushroomFarmRole.cpp */
 
@@ -50,6 +51,11 @@ public:
        goes to +0x08, the target object's flags (+0x14 of the object table entry) lose the bit 0x100, and the flag byte at
        +0x1D is set to 1. */
     bool SetTarget(int unused, unsigned targetId);
+
+    /* 0x42DD10 (thiscall, one argument: the object; ret 4): virtual slot 7. Reads the object's byte20 & 0xF (the kind, a) and
+       word0C (w); the table entry of index 83 * a + w (848 bytes each, from 0x68CFB0) goes to +0x178 (in pad178, its name is
+       not known), then +0x17C takes GfxBuildingFrames(gfx, a, the role's dword at +0xC8). The +0xC8 field is not named yet. */
+    void SetFrameTable(game::simulation::ObjectBase &source);
 
     /* 0x42E190 (thiscall, two arguments; ret 8): virtual slot 22, empty */
     void NoOpSlot22(int a, int b);
@@ -93,5 +99,6 @@ void CC_THISCALL S4R_CDarkMushroomFarmRole_NoOpSlot22(game::roles::buildings::CD
 void CC_THISCALL S4R_CDarkMushroomFarmRole_NoOpSlot23(game::roles::buildings::CDarkMushroomFarmRole *self, int a, int b);
 uint8_t CC_THISCALL S4R_CDarkMushroomFarmRole_CountOwnerRecord(game::roles::buildings::CDarkMushroomFarmRole *self);
 int CC_THISCALL S4R_CDarkMushroomFarmRole_ReturnConstSlot28(game::roles::buildings::CDarkMushroomFarmRole *self);
+void CC_THISCALL S4R_CDarkMushroomFarmRole_SetFrameTable(game::roles::buildings::CDarkMushroomFarmRole *self, game::simulation::ObjectBase *source); /* 0x42DD10 */
 
 #endif
