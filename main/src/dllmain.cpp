@@ -3133,6 +3133,8 @@ static const hooks::Hook kHooks[] = {
     {0x00425660, {0xC2, 0x04, 0x00, 0x90, 0x90}, (void *)S4R_CFarmBuildingRole_NoOpSlot17, "CFarmBuildingRole::NoOpSlot17"},
     {0x00425670, {0xB8, 0x08, 0x00, 0x00, 0x00}, (void *)S4R_CFarmBuildingRole_ReturnConstSlot28, "CFarmBuildingRole::ReturnConstSlot28"},
     {0x004302A0, {0x53, 0x56, 0x8B, 0xF1, 0x57}, (void *)S4R_CFarmBuildingRole_Slot5, "CFarmBuildingRole::Slot5 (vtable slot 5; 0x4302A0)"},
+    {0x00430480, {0x8A, 0x44, 0x24, 0x08, 0x84}, (void *)S4R_CFarmBuildingRole_SetObjectFlag10, "CFarmBuildingRole::SetObjectFlag10 (vtable slot 18; 0x430480)"},
+    {0x0042FDD0, {0x8B, 0x54, 0x24, 0x04, 0x56}, (void *)S4R_CFarmBuildingRole_SelectFootprint, "CFarmBuildingRole::SelectFootprint (vtable slot 7; 0x42FDD0)"},
     {0x0042FD70, {0x53, 0x8B, 0x5C, 0x24, 0x08}, (void *)S4R_CFarmBuildingRole_Dump, "CFarmBuildingRole::Dump (vtable slot 1; 0x42FD70)"},
     {0x00425680, {0xA1, 0xAC, 0x8A, 0x62, 0x00}, (void *)S4R_CFarmBuildingRole_TypeId, "CFarmBuildingRole::TypeId"},
     {0x00425690, {0xB0, 0x01, 0xC3, 0x90, 0x90}, (void *)S4R_CFarmBuildingRole_ReturnTrueSlot10, "CFarmBuildingRole::ReturnTrueSlot10"},
