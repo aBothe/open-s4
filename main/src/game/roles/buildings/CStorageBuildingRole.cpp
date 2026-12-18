@@ -61,6 +61,21 @@ bool CStorageBuildingRole::ReturnTrueSlot10()
     return true;
 }
 
+/* 0x439E40 (thiscall, no arguments; ret 0): virtual slot 11. An owner id of 0 gives true at once. Otherwise the owner object
+   (table 0x738A4C) gives its sector through 0x4202D0, the cell is the entry of 0x7798A4, and 0x49B2D0 gets (the owner id, j) for
+   j = 1 to 42; its results are not used. Returns true. */
+bool CStorageBuildingRole::Slot11()
+{
+    if (ownerId == 0)
+        return true;
+    void *object = GAME_VAR(void **, 0x00738A4C)[ownerId];
+    const uint32_t sector = ((uint32_t (CC_THISCALL *)(void *))0x004202D0)(object);
+    void *cell = GAME_VAR(void **, 0x007798A4)[sector];
+    for (int j = 1; j < 0x2B; ++j)
+        ((uint8_t (CC_THISCALL *)(void *, int, int))0x0049B2D0)(cell, ownerId, j);
+    return true;
+}
+
 /* 0x439DB0 (thiscall, one argument; ret 4): virtual slot 13 */
 int CStorageBuildingRole::ReturnZeroSlot13(int unused)
 {
@@ -147,6 +162,13 @@ CC_THISCALL void S4R_CStorageBuildingRole_StartObjectTask(game::roles::buildings
 {
     self->StartObjectTask(object);
     S4R_NO_TAIL_JUMP();
+}
+
+CC_THISCALL uint8_t S4R_CStorageBuildingRole_Slot11(game::roles::buildings::CStorageBuildingRole *self)
+{
+    bool r = self->Slot11();
+    S4R_NO_TAIL_JUMP();
+    return r ? 1 : 0;
 }
 
 CC_THISCALL uint8_t S4R_CStorageBuildingRole_ReturnTrueSlot10(game::roles::buildings::CStorageBuildingRole *self)

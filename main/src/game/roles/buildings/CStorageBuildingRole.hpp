@@ -3,7 +3,7 @@
    an EH-framed function and is not rebuilt); its size is not confirmed (the fields below reach +0x1BC).
    Rebuilt here: the scalar deleting destructor (slot 2, 0x439DE0) and its body (0x439E00), slot 0 (type id), slot 3 (the object
    task), and the constant slots 10, 13, 17, 23 and 28.
-   Also rebuilt: the dump (slot 1, 0x43A020). Still original: slots 5, 6, 7, 8, 11, 14 and 22 (the EH-framed 0x43A480), and the shared slots of
+   Also rebuilt: the dump (slot 1, 0x43A020) and slot 11 (0x439E40). Still original: slots 5, 6, 7, 8, 14 and 22 (the EH-framed 0x43A480), and the shared slots of
    the interface.
 
    Fields after the interface's 0x178 bytes (the body 0x439E00, the slot 3 0x43A3D0, the slot 7 0x43A2C0):
@@ -46,6 +46,10 @@ public:
 
     /* 0x439DC0 (thiscall, no arguments; ret 0): virtual slot 10, returns true */
     bool ReturnTrueSlot10();
+
+    /* 0x439E40 (thiscall, no arguments; ret 0): virtual slot 11. Returns true; the owner id (+0x06) selects the object and its
+       sector cell, and the cell gets 0x49B2D0 for each index 1 to 42 (results not used) */
+    bool Slot11();
 
     /* 0x439DB0 (thiscall, one argument; ret 4): virtual slot 13, returns 0 */
     int ReturnZeroSlot13(int unused);
@@ -96,6 +100,7 @@ int CC_THISCALL S4R_CStorageBuildingRole_TypeId(game::roles::buildings::CStorage
 void CC_THISCALL S4R_CStorageBuildingRole_Dump(game::roles::buildings::CStorageBuildingRole *self, void *stream);
 void CC_THISCALL S4R_CStorageBuildingRole_StartObjectTask(game::roles::buildings::CStorageBuildingRole *self, game::simulation::ObjectBase *object);
 uint8_t CC_THISCALL S4R_CStorageBuildingRole_ReturnTrueSlot10(game::roles::buildings::CStorageBuildingRole *self);
+uint8_t CC_THISCALL S4R_CStorageBuildingRole_Slot11(game::roles::buildings::CStorageBuildingRole *self);
 int CC_THISCALL S4R_CStorageBuildingRole_ReturnZeroSlot13(game::roles::buildings::CStorageBuildingRole *self, int unused);
 void CC_THISCALL S4R_CStorageBuildingRole_NoOpSlot17(game::roles::buildings::CStorageBuildingRole *self, int unused);
 void CC_THISCALL S4R_CStorageBuildingRole_NoOpSlot23(game::roles::buildings::CStorageBuildingRole *self, int a, int b);
