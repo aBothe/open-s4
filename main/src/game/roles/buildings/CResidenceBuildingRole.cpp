@@ -276,8 +276,9 @@ void game::roles::buildings::CResidenceBuildingRole::RunState(game::simulation::
     if (static_cast<int32_t>(count) >= limit)
         return;
 
-    /* the object's position: x in the low word, y in the high word; the cell index is y * width + x */
-    const uint32_t pos = static_cast<uint32_t>(obj->pos);
+    /* the building's first footprint point (CBuilding::point48, +0x48 in the original, not the object's pos at +0x18): x in the
+       low word, y in the high word; the cell index is y * width + x */
+    const uint32_t pos = static_cast<uint32_t>(static_cast<const game::simulation::CBuilding *>(obj)->point48);
     const int32_t x = static_cast<int32_t>(pos & 0xFFFF);
     const int32_t y = static_cast<int32_t>(pos) >> 16;
     const int32_t width = game::map::Landscape::Get().Size();
