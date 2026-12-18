@@ -23,6 +23,9 @@ struct CBuildingSupplyPriority : game::simulation::CPersistence {
     void Construct(game::simulation::TribeKind tribe);
     /* 0x4881C0 (thiscall, no arguments; ret 0; virtual slot 0): returns the global at 0x0064EDB0 (not named yet) */
     int32_t ReturnGlobal64EDB0();
+    /* 0x48C350 (thiscall, no arguments; ret 0; virtual slot 7) and 0x48C360 (the same code; virtual slot 6): the address of
+       the map's header pointer, `map.head` (+8 of the object, the Tree's _Head field; see CPersistence.hpp). Nothing is read. */
+    void *MapHeadAddress();
     /* 0x488B30 (thiscall, no arguments, ret 0): the rows of the table that every tribe has */
     void InitCommon();
     /* the tribe initializers (thiscall, no arguments, ret 0): InitCommon, then the rows of the tribe */
@@ -50,6 +53,8 @@ struct CBuildingSupplyPriority : game::simulation::CPersistence {
 }
 
 int32_t CC_THISCALL S4R_CBuildingSupplyPriority_ReturnGlobal64EDB0(game::ecosector::supply::CBuildingSupplyPriority *self);
+void *CC_THISCALL S4R_CBuildingSupplyPriority_MapHeadAddress_48C350(game::ecosector::supply::CBuildingSupplyPriority *self); /* 0x48C350 (slot 7) */
+void *CC_THISCALL S4R_CBuildingSupplyPriority_MapHeadAddress_48C360(game::ecosector::supply::CBuildingSupplyPriority *self); /* 0x48C360 (slot 6) */
 
 /* 0x488090 hook entry: the constructor (thiscall, ret 4); returns this, as the original does in eax */
 game::ecosector::supply::CBuildingSupplyPriority *CC_THISCALL S4R_CBuildingSupplyPriority_Construct(game::ecosector::supply::CBuildingSupplyPriority *self,

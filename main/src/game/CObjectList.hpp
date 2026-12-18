@@ -53,6 +53,11 @@ public:
        and bit 0x02000000 of field14 (+0x14) is set; null otherwise (an empty id gives null too) */
     static ObjectBase *SettlerWithField14Bit2000000(uint32_t id);
 
+    /* 0x4B7A90 (cdecl, two arguments: the id and the group; plain ret; static): the object of the id when it is a building
+       (kind byte +0x0A is 8), bit 0x04000000 of field14 (+0x14) is clear and the high nibble of byte20 (+0x20) equals
+       group; null otherwise (an empty id gives null too) */
+    static ObjectBase *BuildingOfGroupWithoutField14Bit4000000(uint32_t id, uint32_t group);
+
     ObjectBase *entries[CAPACITY];
 };
 
@@ -67,5 +72,6 @@ void CC_STDCALL S4R_CObjectList_Delete(int id);
 uint32_t CC_CDECL S4R_CObjectList_KindEightIdOrZero(uint32_t id); /* 0x402D90 (cdecl, plain ret) */
 uint32_t CC_CDECL S4R_CObjectList_KindOneIdOrZero(uint32_t id);   /* 0x402D70 (cdecl, plain ret) */
 game::simulation::ObjectBase *CC_CDECL S4R_CObjectList_SettlerWithField14Bit2000000(uint32_t id); /* 0x4B7A00 (cdecl, plain ret) */
+game::simulation::ObjectBase *CC_CDECL S4R_CObjectList_BuildingOfGroupWithoutField14Bit4000000(uint32_t id, uint32_t group); /* 0x4B7A90 (cdecl, plain ret) */
 
 #endif

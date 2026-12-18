@@ -403,3 +403,24 @@ int32_t CC_THISCALL S4R_CBuildingSupplyPriority_ReturnGlobal64EDB0(game::ecosect
     S4R_NO_TAIL_JUMP();
     return result;
 }
+
+/* 0x48C350 (thiscall, no arguments; ret 0; virtual slot 7) and 0x48C360 (virtual slot 6, the same code): the address of the
+   map's header pointer, map.head (+8) */
+void *game::ecosector::supply::CBuildingSupplyPriority::MapHeadAddress()
+{
+    return reinterpret_cast<void *>(&map.head);
+}
+
+void *CC_THISCALL S4R_CBuildingSupplyPriority_MapHeadAddress_48C350(CBuildingSupplyPriority *self)
+{
+    void *const result = self->MapHeadAddress();
+    S4R_NO_TAIL_JUMP();
+    return result;
+}
+
+void *CC_THISCALL S4R_CBuildingSupplyPriority_MapHeadAddress_48C360(CBuildingSupplyPriority *self)
+{
+    void *const result = self->MapHeadAddress();
+    S4R_NO_TAIL_JUMP();
+    return result;
+}

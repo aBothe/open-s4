@@ -91,6 +91,18 @@ ObjectBase *CObjectList::SettlerWithField14Bit2000000(uint32_t id)
     return object;
 }
 
+/* 0x4B7A90 (cdecl, two arguments, plain ret): the building of the id when bit 0x04000000 of field14 is clear and the high
+   nibble of byte20 (+0x20) is the group; null otherwise */
+ObjectBase *CObjectList::BuildingOfGroupWithoutField14Bit4000000(uint32_t id, uint32_t group)
+{
+    ObjectBase *object = Instance()[id];
+    if (object == nullptr || object->kind != ObjectKind::Building || (object->field14 & 0x04000000) != 0)
+        return nullptr;
+    if ((static_cast<uint32_t>(object->byte20) >> 4) != group)
+        return nullptr;
+    return object;
+}
+
 }
 
 /* the hook entries */
@@ -126,6 +138,13 @@ uint32_t CC_CDECL S4R_CObjectList_KindOneIdOrZero(uint32_t id)
 game::simulation::ObjectBase *CC_CDECL S4R_CObjectList_SettlerWithField14Bit2000000(uint32_t id)
 {
     game::simulation::ObjectBase *const result = game::simulation::CObjectList::SettlerWithField14Bit2000000(id);
+    S4R_NO_TAIL_JUMP();
+    return result;
+}
+
+game::simulation::ObjectBase *CC_CDECL S4R_CObjectList_BuildingOfGroupWithoutField14Bit4000000(uint32_t id, uint32_t group)
+{
+    game::simulation::ObjectBase *const result = game::simulation::CObjectList::BuildingOfGroupWithoutField14Bit4000000(id, group);
     S4R_NO_TAIL_JUMP();
     return result;
 }
