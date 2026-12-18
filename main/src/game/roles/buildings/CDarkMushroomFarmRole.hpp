@@ -4,7 +4,7 @@
    The role has no fields of its own that the rebuilt code uses; it works on the interface's fields (targetId at +0x08,
    the flag byte at +0x1D).
    Rebuilt here: the scalar deleting destructor (slot 2, 0x425A10) and its body (0x425A30), slot 0 (type id), slot 10,
-   11, 13, 14, 17, 19, 22, 23, 28 and 7 (SetFrameTable, 0x42DD10), and 5 (0x42E120, the building image), and 6 (0x42DD70, the frame count). Also rebuilt: the dump (slot 1, 0x42DC00), which prints the seven dwords at +0x180 to +0x198 (words180). Still original: slot 3 and the shared slots of the
+   11, 13, 14, 17, 19, 22, 23, 28 and 7 (SetFrameTable, 0x42DD10), and 5 (0x42E120, the building image), and 6 (0x42DD70, the frame count), and 3 (0x42DE70, the state machine). Also rebuilt: the dump (slot 1, 0x42DC00), which prints the seven dwords at +0x180 to +0x198 (words180). Still original: the shared slots of the
    interface (4, 8, 9, 12, 15, 16, 18, 20, 21, 24 to 27, 29 to 31). */
 #ifndef S4R_CDARKMUSHROOMFARMROLE_HPP
 #define S4R_CDARKMUSHROOMFARMROLE_HPP
@@ -58,6 +58,10 @@ public:
     /* 0x42E120 (thiscall, two arguments: the object and the out block; ret 8): virtual slot 5. See the .cpp */
     void Slot5(game::simulation::ObjectBase *obj, uintptr_t *out);
 
+    /* 0x42DE70 (thiscall, one argument: the object; ret 4): virtual slot 3, the state machine of the farm (the states are
+       the active byte 1 to 5; any other value logs the unknown update). See the .cpp */
+    void Slot3(game::simulation::ObjectBase *obj);
+
     /* 0x42DD70 (thiscall, one argument: the object; ret 4): virtual slot 6. See the .cpp */
     void Slot6(game::simulation::ObjectBase *obj);
 
@@ -93,6 +97,7 @@ static_assert(offsetof(CDarkMushroomFarmRole, words180) == 0x180, "words180");
 }
 
 /* the hook entries (thiscall) */
+void CC_THISCALL S4R_CDarkMushroomFarmRole_Slot3(game::roles::buildings::CDarkMushroomFarmRole *self, game::simulation::ObjectBase *obj); /* 0x42DE70 */
 void CC_THISCALL S4R_CDarkMushroomFarmRole_Slot6(game::roles::buildings::CDarkMushroomFarmRole *self, game::simulation::ObjectBase *obj); /* 0x42DD70 */
 void CC_THISCALL S4R_CDarkMushroomFarmRole_Slot5(game::roles::buildings::CDarkMushroomFarmRole *self, game::simulation::ObjectBase *obj, uintptr_t *out); /* 0x42E120 */
 void CC_THISCALL S4R_CDarkMushroomFarmRole_Dump(game::roles::buildings::CDarkMushroomFarmRole *self, void *stream);

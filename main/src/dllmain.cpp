@@ -3178,6 +3178,7 @@ static const hooks::Hook kHooks[] = {
     {0x004259C0, {0xC2, 0x04, 0x00, 0x90, 0x90}, (void *)S4R_CDarkMushroomFarmRole_NoOpSlot17, "CDarkMushroomFarmRole::NoOpSlot17"},
     {0x004259D0, {0xB8, 0x14, 0x00, 0x00, 0x00}, (void *)S4R_CDarkMushroomFarmRole_ReturnConstSlot28, "CDarkMushroomFarmRole::ReturnConstSlot28"},
     {0x0042DD70, {0x56, 0x57, 0x8B, 0x7C, 0x24}, (void *)S4R_CDarkMushroomFarmRole_Slot6, "CDarkMushroomFarmRole::Slot6 (virtual slot 6; 0x42DD70)"},
+    {0x0042DE70, {0x53, 0x55, 0x56, 0x57, 0x8B}, (void *)S4R_CDarkMushroomFarmRole_Slot3, "CDarkMushroomFarmRole::Slot3 (virtual slot 3; 0x42DE70)"},
     {0x0042E120, {0x56, 0x8B, 0xF1, 0xB0, 0x03}, (void *)S4R_CDarkMushroomFarmRole_Slot5, "CDarkMushroomFarmRole::Slot5 (virtual slot 5; 0x42E120)"},
     {0x0042DC00, {0x53, 0x8B, 0x5C, 0x24, 0x08}, (void *)S4R_CDarkMushroomFarmRole_Dump, "CDarkMushroomFarmRole::Dump (vtable slot 1; 0x42DC00)"},
     {0x004259E0, {0xA1, 0x20, 0x8A, 0x62, 0x00}, (void *)S4R_CDarkMushroomFarmRole_TypeId, "CDarkMushroomFarmRole::TypeId"},
