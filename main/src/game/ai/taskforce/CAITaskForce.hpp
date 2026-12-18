@@ -92,6 +92,9 @@ public:
     void Delete();
     /* 0x5167D0 (thiscall, ret 4): sets the state; when it changes, the time is stamped. */
     void SetState(uint32_t v);
+    /* 0x514760 (thiscall, one stack argument, ret 4): the subtype becomes the argument. When it changes and the list of the new
+       subtype (0x5F75C0[argument]) is this task force's list (listIndex), the owner's counters move from the old subtype to the new one. */
+    void SetSubtype(int32_t newSubtype);
     /* 0x514A80 (thiscall, ret 0): sets flag bit 0x2000. */
     void SetFlag2000();
     /* 0x5149D0 (thiscall, ret 0): objectDword = the object dword of objectId; sets flag bit 0x1000. */
@@ -175,6 +178,7 @@ void CC_THISCALL S4R_CAITaskForce_ClearChildren(game::ai::taskforce::CAITaskForc
 uint32_t CC_THISCALL S4R_CAITaskForce_Slot8(game::ai::taskforce::CAITaskForce *self, uint32_t a, uint32_t b, uint32_t c); /* 0x50CB00 (slot 8, ret 0xC): returns false */
 uint32_t CC_THISCALL S4R_CAITaskForce_Slot9(game::ai::taskforce::CAITaskForce *self, uint32_t a);                                          /* 0x50CB10 (slot 9, ret 4): returns true */
 game::ai::taskforce::CAITaskForce *CC_THISCALL S4R_CAITaskForceReservoir_ScalarDtor(game::ai::taskforce::CAITaskForce *self, uint32_t flags); /* 0x50CB30 (slot 2, ret 4) */
+void CC_THISCALL S4R_CAITaskForce_SetSubtype(game::ai::taskforce::CAITaskForce *self, int32_t newSubtype); /* 0x514760 (ret 4) */
 void CC_THISCALL S4R_CAITaskForce_SetState37(game::ai::taskforce::CAITaskForce *self, uint32_t v);       /* 0x5167D0 (thiscall, one stack argument, ret 4) */
 void CC_THISCALL S4R_CAITaskForce_SetFlag2000(game::ai::taskforce::CAITaskForce *self);                       /* 0x514A80 (thiscall, ret 0) */
 void CC_THISCALL S4R_CAITaskForce_SetObjectDword40(game::ai::taskforce::CAITaskForce *self);                  /* 0x5149D0 (thiscall, ret 0) */

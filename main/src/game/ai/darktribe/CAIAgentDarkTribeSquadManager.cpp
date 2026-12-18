@@ -14,7 +14,7 @@
  *
  * The helpers are not the squad family's (CAIAgentSquads): AttachMembers takes the node whose flag 0x20000000 is clear (not the
  * link test), and LinkNodes' second search has no type test. MarkObjects walks the objects of a kind with the original's
- * iterator (0x50BBE0, 0x50BC00: boundary, shared with other code; the fill 0x50BBC0 is SAIKindIterator::Init) and marks the owner's slot with each object whose
+ * iterator (0x50BBE0: boundary, shared with other code; the fill 0x50BBC0 is SAIKindIterator::Init and the step 0x50BC00 is SAIKindIterator::Next) and marks the owner's slot with each object whose
  * lookup (0x508400) is empty or has a zero word at +8.
  *
  * The tick (0x504B80, ret 8): arg1 is the game time T. The phase (+0x28) selects one of four MarkObjects calls, then the
@@ -153,7 +153,7 @@ void CAIAgentDarkTribeSquadManager::MarkObjects(uint32_t kind, uint32_t slot)
         game::ai::taskforce::CAITaskForceMember *entry = S4R_AIObjectTable_AttachRecord(static_cast<uint32_t>(reinterpret_cast<uintptr_t>(obj)), 0);
         if (entry == nullptr || entry->owner == nullptr)
             S4R_CAITaskForce_AddCandidate(reinterpret_cast<game::ai::taskforce::CAITaskForce *>(slotObj), static_cast<uint32_t>(reinterpret_cast<uintptr_t>(obj)), 0);
-        obj = FUN_0050BC00_IterNext(&it);
+        obj = it.Next();
     }
 }
 

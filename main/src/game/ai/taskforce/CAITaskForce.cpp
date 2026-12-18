@@ -223,6 +223,21 @@ void CAITaskForce::SetState(uint32_t v) {
     }
 }
 
+/* 0x514760 (thiscall, one stack argument, ret 4): see the header. The list of a subtype is read from the table at 0x5F75C0. */
+#define AI_TF_SUBTYPE_LIST ((const int32_t *)0x005F75C0)
+
+void CAITaskForce::SetSubtype(int32_t newSubtype) {
+    if (subtype == newSubtype)
+        return;
+    if (AI_TF_SUBTYPE_LIST[newSubtype] != listIndex)
+        return;
+    if (owner != nullptr) {
+        owner->subtypeCounts[subtype] -= 1;
+        owner->subtypeCounts[newSubtype] += 1;
+    }
+    subtype = newSubtype;
+}
+
 /* 0x514A80 (thiscall, ret 0): sets bit 0x2000 of the flags */
 void CAITaskForce::SetFlag2000() {
     flags |= AI_TF_FLAG_2000;
@@ -436,6 +451,9 @@ uint8_t CC_THISCALL S4R_CAITaskForceDerived_Slot8(game::ai::taskforce::CAITaskFo
     }
     return 1;
 }
+
+/* 0x514760 */
+void CC_THISCALL S4R_CAITaskForce_SetSubtype(CAITaskForce *self, int32_t newSubtype) { self->SetSubtype(newSubtype); }
 
 /* 0x5167D0 */
 void CC_THISCALL S4R_CAITaskForce_SetState37(CAITaskForce *self, uint32_t v) { self->SetState(v); }

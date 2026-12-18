@@ -1,0 +1,22 @@
+/* game/ai/SAIOwnerIterator.cpp - SAIOwnerIterator (SAIOwnerIterator.hpp), the owner's list iterator. Rebuilt: Begin (0x514FC0).
+   Next (0x514FE0) is still the original's call. */
+#include "s4.h"
+#include "game/ai/SAIOwnerIterator.hpp"
+
+namespace game::ai {
+
+/* 0x514FC0 (thiscall, two stack arguments: the base (owner + 0x5C) and the bucket index; ret 8). See the header. */
+void SAIOwnerIterator::Begin(void *base, uint32_t index)
+{
+    cur = nullptr;
+    next = *reinterpret_cast<taskforce::CAITaskForce *const *>(static_cast<uint8_t *>(base) + 0x68 + 4 * index);
+}
+
+}
+
+/* 0x514FC0 */
+void CC_THISCALL S4R_SAIOwnerIterator_Begin(game::ai::SAIOwnerIterator *self, void *base, uint32_t index)
+{
+    self->Begin(base, index);
+    S4R_NO_TAIL_JUMP();
+}

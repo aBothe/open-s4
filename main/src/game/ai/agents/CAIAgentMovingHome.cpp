@@ -44,7 +44,6 @@ CAIAgentMovingHome *CAIAgentMovingHome::DeletingDtor(uint32_t flags)
    first mismatching member. What makes a member leave the cell (the losses, as the owner sees them) is not checked yet.
    Original, the boundary: 0x514760 (the entry's state), 0x513E90 (the owner's send-home notify) and the entry's vtable slots
    2, 5 and 8 (the entry's class is not rebuilt). */
-#define FUN_00514760_EntryState ((void (CC_THISCALL *)(void *entry, uint32_t value))0x00514760)
 #define FUN_00513E90_OwnerNotify ((void (CC_THISCALL *)(void *owner, void *entry))0x00513E90)
 
 #include "game/ai/sectors/CAINormalSectorAI.hpp"
@@ -102,7 +101,7 @@ uint32_t CAIAgentMovingHome::Tick(uint32_t arg1, uint32_t arg2)
                     node = node->prev;
                 }
                 if (mismatch == nullptr) {
-                    FUN_00514760_EntryState(entry, 5);
+                    entry->SetSubtype(5);
                     ((void (CC_THISCALL *)(void *, uint32_t, uint32_t, uint32_t))VFUNC(entry, 8))(entry, 0, 0, 0);
                 } else {
                     ((void (CC_THISCALL *)(void *, void *, uint32_t))VFUNC(entry, 5))(entry, mismatch, 2);

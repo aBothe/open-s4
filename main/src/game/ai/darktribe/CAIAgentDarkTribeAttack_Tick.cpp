@@ -280,7 +280,7 @@ uint32_t CAIAgentDarkTribeAttack::Tick(uint32_t arg1, uint32_t arg2)
             AI_NODE_ORDER(node, AI_DT_ATTACK_ORDER_FINISHED, 0, 0);
             CAITaskForce *link = node->partner;
             if (link != nullptr) {
-                FUN_00514760_Set(link, 2);
+                link->SetSubtype(2);
                 AI_NODE_ORDER(link, AI_DT_ATTACK_ORDER_LINK_SIX, 0, 0);
             }
         }

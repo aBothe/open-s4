@@ -1,16 +1,38 @@
-/* game/ai/darktribe/SAIKindIterator.cpp - SAIKindIterator (SAIKindIterator.hpp), the squad manager's object iterator. Rebuilt: Init
-   (0x50BBC0). The original's other two iterator functions (0x50BBE0, 0x50BC00) are still original. */
+/* game/ai/darktribe/SAIKindIterator.cpp - SAIKindIterator (SAIKindIterator.hpp), the squad manager's object iterator. Rebuilt:
+   Init (0x50BBC0) and Next (0x50BC00). The original's first function (0x50BBE0) is still original. */
 #include "s4.h"
 #include "game/ai/darktribe/SAIKindIterator.hpp"
 
 namespace game::ai::darktribe {
 
+/* the object table: the object of each id at 0x738A4C + 4 * id; id 0 is the end of the chains */
+#define AI_KIND_OBJECT_TABLE ((uint8_t *const *)0x00738A4C)
+
 /* 0x50BBC0 (thiscall, two stack arguments: the player, then the kind; ret 8). See the header. */
 void SAIKindIterator::Init(uint32_t p, uint32_t k)
 {
     kind = k;
-    current = nullptr;
+    current = 0;
     player = p;
+}
+
+/* 0x50BC00 (thiscall, ret 0). The objects are chained by id: the next id of an object is the word at +0x2A, and an object
+   counts when the dword at +0x14 has 0x3000000 set. The chain is walked from the current id to the next counting object,
+   which becomes the current one; 0 at the end. Returns that id. */
+void *SAIKindIterator::Next()
+{
+    uint32_t id = current;
+    for (;;) {
+        const uint8_t *obj = AI_KIND_OBJECT_TABLE[id];
+        id = *reinterpret_cast<const uint16_t *>(obj + 0x2A);
+        if (id == 0)
+            break;
+        const uint8_t *candidate = AI_KIND_OBJECT_TABLE[id];
+        if ((*reinterpret_cast<const uint32_t *>(candidate + 0x14) & 0x3000000u) != 0)
+            break;
+    }
+    current = id;
+    return reinterpret_cast<void *>(static_cast<uintptr_t>(id));
 }
 
 }
@@ -20,4 +42,12 @@ void CC_THISCALL S4R_SAIKindIterator_Init(game::ai::darktribe::SAIKindIterator *
 {
     self->Init(player, kind);
     S4R_NO_TAIL_JUMP();
+}
+
+/* 0x50BC00 */
+void *CC_THISCALL S4R_SAIKindIterator_Next(game::ai::darktribe::SAIKindIterator *self)
+{
+    void *found = self->Next();
+    S4R_NO_TAIL_JUMP();
+    return found;
 }
