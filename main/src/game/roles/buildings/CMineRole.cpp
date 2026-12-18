@@ -1,7 +1,7 @@
 /* CMineRole.cpp - CMineRole (CMineRole.hpp): 0x434B10 (TypeId), 0x434B30 (ScalarDeleting), 0x434B00 (Kind), 0x434F80 (SetTableEntry),
-   0x434B20 and 0x435530 (ReturnTrue, ReturnTrue11), 0x434AF0 (ReturnZero), 0x435540 (EnsureOwnerTask).
+   0x434B20 and 0x435530 (ReturnTrue, ReturnTrue11), 0x434AF0 (ReturnZero), 0x435540 (EnsureOwnerTask), 0x435430 (Slot5).
    Not rebuilt (original code): the destructor body 0x434B50 (called by ScalarDeleting), the debug dump 0x434D80, slot 3 0x4352E0,
-   slot 5 0x435430, slot 6 0x434FC0, slot 14 0x435560, slot 19 0x4351A0, slot 22 0x435CA0, slot 23 0x435880 (see the header). */
+   slot 6 0x434FC0, slot 14 0x435560, slot 19 0x4351A0, slot 22 0x435CA0, slot 23 0x435880 (see the header). */
 #include "s4.h"
 #include "msvc6.h"
 #include "game/objects/ObjectBase.hpp"
@@ -10,6 +10,7 @@
 #include "game/roles/RoleConstants.hpp"
 #include "game/roles/buildings/CMineRole.hpp"
 #include "game/roles/buildings/BuildingTypeTable.hpp"
+#include "game/roles/buildings/BuildingConstants.hpp"
 
 using game::simulation::CObjectList;
 
@@ -17,6 +18,7 @@ using game::simulation::CObjectList;
 #define MINE_TYPE_ID          GAME_VAR(int, 0x00629218)   /* the role's type id (slot 0) */
 #define MINE_KIND             7                            /* the constant of slot 28 (its meaning is not known) */
 #define MINE_TASK_10          0x10                         /* the task given to the owner (slot 17) */
+#define MINE_GFX()            static_cast<::resources::CGfxManager *>(GAME_VAR(void *, 0x00A32A1C))  /* the graphics manager */
 #define MINE_OWNER_FLAG       0x20000000                   /* the owner's flag that skips the task (slot 17) */
 
 /* the destructor body of CMineRole (0x434B50, frees the lists): not rebuilt yet, called from ScalarDeleting */
@@ -75,6 +77,32 @@ bool CMineRole::ReturnTrue11()
 int CMineRole::ReturnZero(int unused)
 {
     return 0;
+}
+
+/* 0x435430 (thiscall, two arguments: the object and the out block; ret 8): virtual slot 5. The base step (slot 4) on the
+   object; the building image (0x586370, the job counters at +0x4C); the group record's byte (the table 0x7D19C4, 48 bytes per
+   group) at out+0x2CB; the base's 0x429930 (the out block and the object's group); when the target object (targetId) has byte
+   +0x49 equal to 1 and the role's byte +0x1D is 1, the record 0x4544B0 at out+0xC8; then the found object (word +0x17E): one
+   record (0x41A2A0) at out+0x218 when its byte +0x49 is 1; then the listed ids (+0x18C to +0x190), one record each. */
+void CMineRole::Slot5(game::simulation::ObjectBase *obj, uintptr_t *out)
+{
+    void **vt = *reinterpret_cast<void ***>(this);
+    ((void (CC_THISCALL *)(void *, void *))vt[4])(this, obj);
+    GetBuildingImage(MINE_GFX(), out, obj->byte20 & 0xF, obj->word0C, 1, &jobs[0]);
+    const uint32_t group = obj->byte20 >> 4;
+    reinterpret_cast<uint8_t *>(out)[0x2CB] = static_cast<uint8_t>(*reinterpret_cast<const uint32_t *>(0x007D19C4u + group * 48u));
+    ((void (CC_THISCALL *)(void *, void *, uint32_t))0x00429930)(this, out, group);
+    if (byte1D == 1) {
+        game::simulation::ObjectBase *target = reinterpret_cast<game::simulation::ObjectBase **>(0x00738A4C)[targetId];
+        ((void (CC_THISCALL *)(void *, void *))0x004544B0)(target, reinterpret_cast<uint8_t *>(out) + 0xC8);
+    }
+    uint8_t *record = reinterpret_cast<uint8_t *>(out) + 0x218;
+    game::simulation::ObjectBase *found = reinterpret_cast<game::simulation::ObjectBase **>(0x00738A4C)[word17E];
+    if (reinterpret_cast<const uint8_t *>(found)[0x49] == 1) {
+        ((void (CC_STDCALL *)(void *))0x0041A2A0)(record);
+        record += 0x10;
+    }
+    AddListedRecords(idsBegin, idsEnd, record);
 }
 
 void CMineRole::NoOp23(int a, int b)
@@ -145,6 +173,12 @@ CC_THISCALL int S4R_CMineRole_ReturnZero(game::roles::buildings::CMineRole *self
 CC_THISCALL void S4R_CMineRole_EnsureOwnerTask(game::roles::buildings::CMineRole *self, int unused)
 {
     self->EnsureOwnerTask(unused);
+    S4R_NO_TAIL_JUMP();
+}
+
+void CC_THISCALL S4R_CMineRole_Slot5(game::roles::buildings::CMineRole *self, game::simulation::ObjectBase *obj, uintptr_t *out)
+{
+    self->Slot5(obj, out);
     S4R_NO_TAIL_JUMP();
 }
 

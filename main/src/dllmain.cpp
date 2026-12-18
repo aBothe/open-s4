@@ -1635,6 +1635,7 @@ static const hooks::Hook kHooks[] = {
     {0x0041A9E0, {0x8B, 0x44, 0x24, 0x04, 0x85}, (void *)S4R_CPile_ReturnWord52WhenZero, "CPile::ReturnWord52WhenZero (virtual slot 18; 0x41A9E0; word at +0x52 when arg is 0, else 0)"},
     {0x004125E0, {0xC2, 0x04, 0x00, 0x90, 0x90}, (void *)S4R_CShadowHerb_NoOpSlot8, "CShadowHerb::NoOpSlot8 (virtual slot 8; 0x4125E0; ret 4 no-op)"},
     {0x00431A90, {0xC2, 0x08, 0x00, 0x90, 0x90}, (void *)S4R_CManakopterHallRole_NoOp22, "CManakopterHallRole::NoOp22 (virtual slot 22; 0x431A90; ret 8 no-op)"},
+    {0x00435430, {0x53, 0x55, 0x56, 0x8B, 0xF1}, (void *)S4R_CMineRole_Slot5, "CMineRole::Slot5 (virtual slot 5; 0x435430)"},
     {0x00435880, {0xC2, 0x08, 0x00, 0x90, 0x90}, (void *)S4R_CMineRole_NoOp23, "CMineRole::NoOp23 (virtual slot 23; 0x435880; ret 8 no-op)"},
     {0x0044FA80, {0x8B, 0x44, 0x24, 0x04, 0x56}, (void *)S4R_CHunterRole_ReregisterWalkerClearMark, "CHunterRole::ReregisterWalkerClearMark (slot 11; 0x44FA80; registration, then byte2C = 0)"},
     {0x004512B0, {0x8B, 0x44, 0x24, 0x04, 0x50}, (void *)S4R_CPioneerRole_PrepareWalk, "CPioneerRole::PrepareWalk (slot 11; 0x4512B0; word12 = settler id, field14 flags, registration)"},

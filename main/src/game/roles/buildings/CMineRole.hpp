@@ -5,7 +5,7 @@
    Rebuilt here (vtable slot, address): 0 (0x434B10) type id, 2 (0x434B30) scalar deleting destructor, 7 (0x434F80) table entry,
    10 (0x434B20) and 11 (0x435530) return true, 13 (0x434AF0) returns zero, 17 (0x435540) the owner's task, 28 (0x434B00) constant.
 
-   Not rebuilt (original code): slot 1 (0x434D80, the debug dump), slot 3 (0x4352E0), slot 5 (0x435430), slot 6 (0x434FC0, setup),
+   Not rebuilt (original code): slot 1 (0x434D80, the debug dump), slot 3 (0x4352E0), slot 6 (0x434FC0, setup),
    slot 14 (0x435560, search of the id list with a fallback), slot 19 (0x4351A0), slot 22 (0x435CA0), slot 23 (0x435880), and the
    destructor body (0x434B50, frees the lists at +0x18C and +0x19C). Slots 4, 8, 9, 12, 15, 16, 18, 20, 21, 24-27, 29-31 are the
    interface's (IBuildingRole). */
@@ -51,6 +51,9 @@ public:
        0x470C70) unless its flags (+0x14) have bit 0x20000000 */
     void EnsureOwnerTask(int unused);
 
+    /* 0x435430 (thiscall, two arguments: the object and the out block; ret 8): virtual slot 5. See the .cpp */
+    void Slot5(game::simulation::ObjectBase *obj, uintptr_t *out);
+
     /* 0x435880 (thiscall, two arguments, unused; ret 8; virtual slot 23): a no-op. The name is a guess. */
     void NoOp23(int a, int b);
 
@@ -88,6 +91,7 @@ uint8_t CC_THISCALL S4R_CMineRole_ReturnTrue(game::roles::buildings::CMineRole *
 uint8_t CC_THISCALL S4R_CMineRole_ReturnTrue11(game::roles::buildings::CMineRole *self);
 int CC_THISCALL S4R_CMineRole_ReturnZero(game::roles::buildings::CMineRole *self, int unused);
 void CC_THISCALL S4R_CMineRole_EnsureOwnerTask(game::roles::buildings::CMineRole *self, int unused);
+void CC_THISCALL S4R_CMineRole_Slot5(game::roles::buildings::CMineRole *self, game::simulation::ObjectBase *obj, uintptr_t *out); /* 0x435430 */
 void CC_THISCALL S4R_CMineRole_NoOp23(game::roles::buildings::CMineRole *self, int a, int b); /* 0x435880 */
 
 #endif
