@@ -4,7 +4,7 @@
    The role has no fields of its own that the rebuilt code uses; it works on the interface's fields (targetId at +0x08,
    the flag byte at +0x1D).
    Rebuilt here: the scalar deleting destructor (slot 2, 0x425A10) and its body (0x425A30), slot 0 (type id), slot 10,
-   11, 13, 14, 17, 19, 22, 23, 28 and 7 (SetFrameTable, 0x42DD10), and 5 (0x42E120, the building image). Also rebuilt: the dump (slot 1, 0x42DC00), which prints the seven dwords at +0x180 to +0x198 (words180). Still original: slots 3 and 6 and the shared slots of the
+   11, 13, 14, 17, 19, 22, 23, 28 and 7 (SetFrameTable, 0x42DD10), and 5 (0x42E120, the building image), and 6 (0x42DD70, the frame count). Also rebuilt: the dump (slot 1, 0x42DC00), which prints the seven dwords at +0x180 to +0x198 (words180). Still original: slot 3 and the shared slots of the
    interface (4, 8, 9, 12, 15, 16, 18, 20, 21, 24 to 27, 29 to 31). */
 #ifndef S4R_CDARKMUSHROOMFARMROLE_HPP
 #define S4R_CDARKMUSHROOMFARMROLE_HPP
@@ -58,6 +58,9 @@ public:
     /* 0x42E120 (thiscall, two arguments: the object and the out block; ret 8): virtual slot 5. See the .cpp */
     void Slot5(game::simulation::ObjectBase *obj, uintptr_t *out);
 
+    /* 0x42DD70 (thiscall, one argument: the object; ret 4): virtual slot 6. See the .cpp */
+    void Slot6(game::simulation::ObjectBase *obj);
+
     void SetFrameTable(game::simulation::ObjectBase &source);
 
     /* 0x42E190 (thiscall, two arguments; ret 8): virtual slot 22, empty */
@@ -74,7 +77,8 @@ public:
     /* 0x4259D0 (thiscall, no arguments; ret 0): virtual slot 28, returns 0x14 */
     int ReturnConstSlot28();
 
-    char    pad178[0x180 - 0x178];
+    void    *tableEntry;    /* +0x178: the type table record (0x68CFB0, 0x350-byte records) set by the frame table choice */
+    int32_t  framesResult;   /* +0x17C: the graphics job count (0x586140) of the building's kind and job; set by slot 6 */
     int32_t words180[7];    /* +0x180 .. +0x198: seven dwords, printed by the dump (their meaning is not known) */
 };
 
@@ -89,6 +93,7 @@ static_assert(offsetof(CDarkMushroomFarmRole, words180) == 0x180, "words180");
 }
 
 /* the hook entries (thiscall) */
+void CC_THISCALL S4R_CDarkMushroomFarmRole_Slot6(game::roles::buildings::CDarkMushroomFarmRole *self, game::simulation::ObjectBase *obj); /* 0x42DD70 */
 void CC_THISCALL S4R_CDarkMushroomFarmRole_Slot5(game::roles::buildings::CDarkMushroomFarmRole *self, game::simulation::ObjectBase *obj, uintptr_t *out); /* 0x42E120 */
 void CC_THISCALL S4R_CDarkMushroomFarmRole_Dump(game::roles::buildings::CDarkMushroomFarmRole *self, void *stream);
 game::roles::IBuildingRole *CC_THISCALL S4R_CDarkMushroomFarmRole_ScalarDeleting(game::roles::buildings::CDarkMushroomFarmRole *self, unsigned flags);

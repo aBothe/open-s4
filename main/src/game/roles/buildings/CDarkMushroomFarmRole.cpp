@@ -1,6 +1,6 @@
 /* CDarkMushroomFarmRole.cpp - CDarkMushroomFarmRole (CDarkMushroomFarmRole.hpp): 0x425A10 (slot 2, the scalar deleting
    destructor), 0x425A30 (its body), 0x4259E0 (slot 0), 0x4259F0 (slot 10), 0x4259A0 (slot 13), 0x4259B0 (slot 14),
-   0x4259C0 (slot 17), 0x42DDE0 (slot 19), 0x42E720 (slot 11), 0x42E190 (slot 22), 0x425A00 (slot 23), 0x4259D0 (slot 28), 0x42DC00 (slot 1, the dump), 0x42DD10 (slot 7, SetFrameTable), 0x42E120 (slot 5).
+   0x4259C0 (slot 17), 0x42DDE0 (slot 19), 0x42E720 (slot 11), 0x42E190 (slot 22), 0x425A00 (slot 23), 0x4259D0 (slot 28), 0x42DC00 (slot 1, the dump), 0x42DD10 (slot 7, SetFrameTable), 0x42E120 (slot 5), 0x42DD70 (slot 6).
    Not rebuilt: see the header. */
 #include "s4.h"
 #include "msvc6.h"
@@ -139,6 +139,12 @@ CC_THISCALL void S4R_CDarkMushroomFarmRole_Slot5(game::roles::buildings::CDarkMu
     S4R_NO_TAIL_JUMP();
 }
 
+CC_THISCALL void S4R_CDarkMushroomFarmRole_Slot6(game::roles::buildings::CDarkMushroomFarmRole *self, game::simulation::ObjectBase *obj)
+{
+    self->Slot6(obj);
+    S4R_NO_TAIL_JUMP();
+}
+
 CC_THISCALL void S4R_CDarkMushroomFarmRole_Dump(game::roles::buildings::CDarkMushroomFarmRole *self, void *stream)
 {
     self->Dump(*(msvc6::OStream *)stream);
@@ -246,8 +252,24 @@ void game::roles::buildings::CDarkMushroomFarmRole::Slot5(game::simulation::Obje
     GetBuildingImage(DARK_MUSHROOM_GFX(), out, obj->byte20 & 0xF, obj->word0C, 1, &jobs[0]);
 }
 
+/* 0x42DD70 (thiscall, one argument: the object; ret 4): virtual slot 6. The base helper 0x42A160 runs on the role with
+   the object; the flag byte +0x04 is set; the graphics job count 0x586140 (the object's tribe nibble, the dword at +0xC8)
+   goes to framesResult; the seven dwords words180 are cleared; then 0x470C70 runs on the object with 1. The helpers are
+   not rebuilt; they are called by address. */
+void game::roles::buildings::CDarkMushroomFarmRole::Slot6(game::simulation::ObjectBase *obj)
+{
+    ((void (CC_THISCALL *)(void *, void *))0x0042A160)(this, obj);
+    active = 1;
+    const uint32_t kind = obj->byte20 & 0xFu;
+    const uint32_t job = *reinterpret_cast<uint32_t *>(reinterpret_cast<uint8_t *>(this) + 0xC8);
+    framesResult = static_cast<int32_t>(((uint32_t (CC_THISCALL *)(void *, uint32_t, uint32_t))0x00586140)(DARK_MUSHROOM_GFX(), kind, job));
+    for (int i = 0; i < 7; ++i)
+        words180[i] = 0;
+    ((void (CC_THISCALL *)(void *, uint32_t))0x00470C70)(obj, 1u);
+}
+
 /* 0x42DD10 (thiscall, one argument: the object; ret 4): virtual slot 7. See the header. The fields at +0x178 (the table
-   entry pointer) and +0x17C (the frames result) are in pad178 and are written by their byte offsets; the dword at +0xC8 (read
+   entry pointer) and +0x17C (the frames result) are named (tableEntry, framesResult) and written by name; the dword at +0xC8 (read
    here) is not named. The object is not null-checked, as in the original. */
 void game::roles::buildings::CDarkMushroomFarmRole::SetFrameTable(game::simulation::ObjectBase &source)
 {
