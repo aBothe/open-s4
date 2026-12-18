@@ -1,0 +1,55 @@
+/**
+ * @file ByteRanges.cpp
+ * @brief util::CopyBytes and util::FillBytes (ByteRanges.hpp)
+ * @details
+ *   0x49E800 (stdcall, ret 0xC) and 0x49E830 (stdcall, ret 0xC): byte copy and byte copy/fill, verified in the disassembly.
+ *   Both are free functions (no class owns them); see ByteRanges.hpp.
+ */
+
+/* util/ByteRanges.cpp - see ByteRanges.hpp. */
+#include "msvc6.h"
+#include "util/ByteRanges.hpp"
+
+namespace util {
+
+uint32_t CopyBytes(uint32_t first, uint32_t last, uint32_t dst)
+{
+    /* 0x49E800: the loop stops at last (equality, as the original); the destination pointer advances even when it is null */
+    uint32_t out = dst;
+    for (uint32_t src = first; src != last; ++src) {
+        if (out != 0)
+            *reinterpret_cast<uint8_t *>(static_cast<uintptr_t>(out)) = *reinterpret_cast<const uint8_t *>(static_cast<uintptr_t>(src));
+        ++out;
+    }
+    return out;
+}
+
+uint32_t FillBytes(uint32_t dst, uint32_t count, uint32_t src)
+{
+    /* 0x49E830: count 0 returns 0 (the original returns the count register); otherwise the result is dst + count */
+    if (count == 0)
+        return 0;
+    uint32_t out = dst;
+    for (uint32_t i = count; i != 0; --i) {
+        if (out != 0)
+            *reinterpret_cast<uint8_t *>(static_cast<uintptr_t>(out)) = *reinterpret_cast<const uint8_t *>(static_cast<uintptr_t>(src));
+        ++out;
+    }
+    return out;
+}
+
+}
+
+uint32_t CC_STDCALL S4R_ByteCopy(uint32_t first, uint32_t last, uint32_t dst)
+{
+    uint32_t r = util::CopyBytes(first, last, dst);
+    S4R_NO_TAIL_JUMP();   /* keeps the ret 0xC here (no tail jump to the namespace function) */
+    return r;
+}
+
+uint32_t CC_STDCALL S4R_ByteFill(uint32_t dst, uint32_t count, uint32_t src)
+{
+    uint32_t r = util::FillBytes(dst, count, src);
+    S4R_NO_TAIL_JUMP();   /* keeps the ret 0xC here (no tail jump to the namespace function) */
+    return r;
+}

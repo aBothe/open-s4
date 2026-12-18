@@ -162,6 +162,26 @@ void CC_CDECL S4R_CStatistic_AddToValueA(uint32_t player, uint32_t amount)
     S4R_NO_TAIL_JUMP();   /* keeps the ret 0 here (no tail jump to the static body) */
 }
 
+/* 0x4B77A0 (cdecl, two arguments; ret 0): the subtract sibling of AddToValueA. The record is 0x7D1B68 + 0x90 * p; the word at +0
+   gets bit 0 set; the decoded value (+4 XOR 0x27356334) is reduced by the amount, or set to 0 when it is below the amount
+   (unsigned compare, as the original); it is coded again. Players outside 1..count do nothing (the unsigned test). */
+void game::simulation::CStatistic::SubtractFromValueA(uint32_t player, uint32_t amount)
+{
+    if (player - 1u >= (uint32_t)g_numPlayers)
+        return;
+    uint32_t *rec = (uint32_t *)((uintptr_t)0x007D1B68u + 0x90u * player);
+    uint32_t value = rec[1] ^ 0x27356334u;
+    rec[0] |= 1u;
+    rec[1] = (value < amount ? 0u : value - amount) ^ 0x27356334u;
+}
+
+/* 0x4B77A0: thunk to CStatistic::SubtractFromValueA (cdecl, ret 0) */
+void CC_CDECL S4R_CStatistic_SubtractFromValueA(uint32_t player, uint32_t amount)
+{
+    CStatistic::SubtractFromValueA(player, amount);
+    S4R_NO_TAIL_JUMP();   /* keeps the ret 0 here (no tail jump to the static body) */
+}
+
 /* the global amount of AddClampedAmount (an int; its name is not known) */
 #define g_clampedAmount GAME_VAR(int32_t, 0x00795770)
 
