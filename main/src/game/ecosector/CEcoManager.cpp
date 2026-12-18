@@ -1064,6 +1064,19 @@ uint32_t CEcoManager::Slot24(uint32_t, uint32_t id)
     return ((uint32_t(CC_THISCALL *)(void *))0x004202D0)(const_cast<uint8_t *>(object));
 }
 
+/* 0x4F8E10 (slot 30, stdcall, four stack arguments, the first unused; ret 0x10). The original reads the object of the id from the
+   object table (0x738A4C, through CObjectList here) and never checks it for null. */
+bool CEcoManager::Slot30(uint32_t, uint32_t id, uint32_t *lowWord, uint32_t *highWord)
+{
+    *lowWord = 0;
+    *highWord = 0;
+    const uint8_t *object = reinterpret_cast<const uint8_t *>(game::simulation::CObjectList::Instance()[id]);
+    const uint32_t field50 = *reinterpret_cast<const uint32_t *>(object + kObjectField50Offset);
+    *lowWord = field50 & 0xFFFF;
+    *highWord = static_cast<uint32_t>(static_cast<int32_t>(field50) >> 16);
+    return true;
+}
+
 /* 0x4F8A70 (slot 23, thiscall, two stack arguments, the first unused; ret 8): 0 when the kind word (ObjectBase::word0C) of
    the object id is not 0x28, 0x29 or 0x2A; else the result of 0x437670 on the sub-object at +0x58. The original does not check
    for a missing object, and neither does this port. 0x437670 is called by address: its object is not typed yet */
@@ -1710,6 +1723,13 @@ uint32_t CC_THISCALL S4R_CEcoManager_Slot24(CEcoManager *, uint32_t unused, uint
 uint32_t CC_THISCALL S4R_CEcoManager_Slot23(CEcoManager *, uint32_t unused, uint32_t id)
 {
     return CEcoManager::Slot23(unused, id);
+}
+
+bool CC_STDCALL S4R_CEcoManager_Slot30(uint32_t unused, uint32_t id, uint32_t *lowWord, uint32_t *highWord)
+{
+    const bool result = CEcoManager::Slot30(unused, id, lowWord, highWord);
+    S4R_NO_TAIL_JUMP();
+    return result;
 }
 
 bool CC_THISCALL S4R_CEcoManager_Slot52(CEcoManager *, const void *object, int32_t value, uint32_t x, uint32_t y, uint32_t radius)

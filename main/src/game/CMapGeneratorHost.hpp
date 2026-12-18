@@ -25,6 +25,11 @@ public:
 
     /* 0x4F1720 (thiscall, no arguments; ret 0; virtual slot 8): returns false (the name is a guess from the value) */
     bool ReturnFalse();
+
+    /* 0x4F1C30 (thiscall, three arguments: the index, the value A, the value B; ret 0xC; virtual slot 7): when the index is
+       1 to 8, stores the value A at +0xD8 + index * 4 and the value B at +0xFC + index * 4 (two tables of 8 dwords, the names
+       are not known); other indexes do nothing. */
+    void SetTablePair(int32_t index, int32_t valueA, int32_t valueB);
 };
 
 /* the hook entries (thiscall) */
@@ -33,5 +38,6 @@ bool CC_THISCALL S4R_CMapGeneratorHost_ReturnFalse(CMapGeneratorHost *self);
 int32_t CC_THISCALL S4R_CMapGeneratorHost_ReturnField138(CMapGeneratorHost *self);
 int32_t CC_THISCALL S4R_CMapGeneratorHost_ReturnField13C(CMapGeneratorHost *self);
 int32_t CC_THISCALL S4R_CMapGeneratorHost_ReturnField0D0(CMapGeneratorHost *self);
+void CC_THISCALL S4R_CMapGeneratorHost_SetTablePair(CMapGeneratorHost *self, int32_t index, int32_t valueA, int32_t valueB);
 
 #endif

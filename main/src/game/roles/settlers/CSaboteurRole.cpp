@@ -8,9 +8,10 @@
 
 /* CSaboteurRole.cpp - CSaboteurRole (CSaboteurRole.hpp): 0x452940 (Construct), 0x452970 (TypeId), 0x452960 (Kind), 0x45CFF0 (CreateWalk),
    0x452980 (ScalarDeleting), 0x4529A0 (ResetVtable).
+   0x452AC0 (BeginWalk, slot 11) is rebuilt too.
    Not rebuilt (original code): the vtable 0x5C7F68 slots 0 to 5 (0x47B350, 0x45CD60, 0x45CFB0, 0x452BB0, 0x45CF80, 0x606C40),
    the state functions (0x45B710, 0x45B8C0, 0x45BE40, 0x45C550, 0x45C1E0, 0x45C600, 0x45D010, 0x45D050,
-   0x45D060), 0x452A60, 0x452AC0, 0x452AE0 and the walk / save functions of slots 6 to 38. */
+   0x45D060), 0x452A60, 0x452AE0 and the walk / save functions of slots 6 to 38. */
 #include "s4.h"
 #include "game/roles/settlers/CSaboteurRole.hpp"
 #include "game/objects/ObjectBase.hpp"
@@ -95,6 +96,18 @@ CSaboteurRole *CSaboteurRole::ScalarDeleting(unsigned flags)
     return this;
 }
 
+/* the walk start of the soldier code, shared with CShamanRole::BeginWalk (0x45B7D0, thiscall, one argument; ret 4). Called by
+   address with this as the role, as the original calls it: the hook thunk of that address runs the shared code. */
+#define ORIG_45B7D0 ((void (CC_THISCALL *)(void *, game::simulation::ObjectBase *))0x0045B7D0)
+
+/* 0x452AC0 (thiscall, one argument: the settler; ret 4): virtual slot 11. Calls the walk start 0x45B7D0 with the settler (ecx is
+   still the role), then zeroes the dword +0x64 */
+void CSaboteurRole::BeginWalk(game::simulation::ObjectBase *settler)
+{
+    ORIG_45B7D0(this, settler);
+    *reinterpret_cast<uint32_t *>(reinterpret_cast<char *>(this) + 0x64) = 0;
+}
+
 /* 0x4529A0 (thiscall, no arguments; ret 0): stores the vtable 0x5C7F80 at +0 and 0x5C7F68 at +0x30, then the original
    tail-jumps to 0x45B2D0 (the destructor body that the soldier shares; it stores the soldier vtables 0x5C967C / 0x5C9664
    and frees the list at +0x58). The rebuild calls it and returns, so the thunk keeps its own ret 0.
@@ -142,6 +155,12 @@ CC_THISCALL game::roles::settlers::CSaboteurRole *S4R_CSaboteurRole_ScalarDeleti
     auto result = self->ScalarDeleting(flags);
     S4R_NO_TAIL_JUMP();
     return result;
+}
+
+CC_THISCALL void S4R_CSaboteurRole_BeginWalk(game::roles::settlers::CSaboteurRole *self, game::simulation::ObjectBase *settler)
+{
+    self->BeginWalk(settler);
+    S4R_NO_TAIL_JUMP();
 }
 
 CC_THISCALL void S4R_CSaboteurRole_ResetVtable(game::roles::settlers::CSaboteurRole *self)

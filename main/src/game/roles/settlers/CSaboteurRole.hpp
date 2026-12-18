@@ -40,6 +40,11 @@ public:
        deleting destructor. Runs the destructor body 0x4529A0 and frees the object when bit 0 of the flags is set. */
     CSaboteurRole *ScalarDeleting(unsigned flags);
 
+    /* 0x452AC0 (thiscall, one argument: the settler; ret 4): virtual slot 11 of the 0x5C7F80 part, the start of a walk. Calls the
+       walk start 0x45B7D0 (the soldier code shared with CShamanRole::BeginWalk; called by address with this as the role, as the
+       original does), then zeroes the dword +0x64. The name BeginWalk is a guess from the callee. */
+    void BeginWalk(game::simulation::ObjectBase *settler);
+
     /* 0x4529A0 (thiscall, no arguments; ret 0): the destructor body; stores the vtables 0x5C7F80 at +0 and 0x5C7F68 at +0x30,
        then the original destructor body 0x45B2D0 (called, not jumped to; see the .cpp) */
     void ResetVtable();
@@ -60,6 +65,7 @@ int CC_THISCALL S4R_CSaboteurRole_TypeId(game::roles::settlers::CSaboteurRole *s
 int CC_THISCALL S4R_CSaboteurRole_Kind(game::roles::settlers::CSaboteurRole *self);
 game::movement::CWalking *CC_THISCALL S4R_CSaboteurRole_CreateWalk(game::roles::settlers::CSaboteurRole *self, game::simulation::ObjectBase *settler);
 game::roles::settlers::CSaboteurRole *CC_THISCALL S4R_CSaboteurRole_ScalarDeleting(game::roles::settlers::CSaboteurRole *self, unsigned flags);
+void CC_THISCALL S4R_CSaboteurRole_BeginWalk(game::roles::settlers::CSaboteurRole *self, game::simulation::ObjectBase *settler);
 void CC_THISCALL S4R_CSaboteurRole_ResetVtable(game::roles::settlers::CSaboteurRole *self);
 void *CC_THISCALL S4R_CSaboteurRole_Load(game::roles::settlers::CSaboteurRole *self, void *stream);
 
