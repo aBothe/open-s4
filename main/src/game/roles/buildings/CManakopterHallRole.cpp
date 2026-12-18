@@ -178,3 +178,48 @@ uint8_t CC_THISCALL S4R_CManakopterHallRole_ReturnFalse19(game::roles::buildings
     S4R_NO_TAIL_JUMP();
     return result;
 }
+
+/* 0x431780 (thiscall, one argument: the object; ret 4): virtual slot 6, the setup (see the header) */
+void game::roles::buildings::CManakopterHallRole::Setup(game::simulation::ObjectBase *object)
+{
+    ((void (CC_THISCALL *)(void *, void *))0x0042A160)(this, object);
+    reinterpret_cast<uint8_t *>(this)[0x04] = 2;
+    field17C = GAME_VAR(uint32_t, 0x0072C388);
+    counter180 = GAME_VAR(uint32_t, 0x0072C368);
+    counter184 = GAME_VAR(uint32_t, 0x0072C378);
+    field194 = 0;
+    field188 = 0;
+    field18C = 0;
+    field190 = 0;
+    ((void (CC_THISCALL *)(void *, int32_t))0x00470C70)(object, 0x0E);
+}
+
+CC_THISCALL void S4R_CManakopterHallRole_Setup(game::roles::buildings::CManakopterHallRole *self, game::simulation::ObjectBase *object)
+{
+    self->Setup(object);
+    S4R_NO_TAIL_JUMP();
+}
+
+/* 0x431AA0 (thiscall, one argument: the good index; ret 4): virtual slot 17 (see the header) */
+void game::roles::buildings::CManakopterHallRole::OnGoodTeleported(int good)
+{
+    if (good == 7)
+    {
+        ++counter180;
+        return;
+    }
+    if (good == 0x14)
+    {
+        ++counter184;
+        return;
+    }
+    const uint32_t *names = reinterpret_cast<const uint32_t *>(0x005C58B8);
+    ((void (CC_CDECL *)(int, const char *, ...))IAT_PTR(0x005C1064))(1, "Shaman teleported invalid good %s to ManakopterHall.",
+        reinterpret_cast<const char *>(names[good * 2]), reinterpret_cast<const char *>(names[good * 2 + 1]));
+}
+
+void CC_THISCALL S4R_CManakopterHallRole_OnGoodTeleported(game::roles::buildings::CManakopterHallRole *self, int good)
+{
+    self->OnGoodTeleported(good);
+    S4R_NO_TAIL_JUMP();
+}

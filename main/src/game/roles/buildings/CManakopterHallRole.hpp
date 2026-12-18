@@ -7,9 +7,8 @@
    10 (0x4314E0) and 11 (0x4314F0) return true, 13 (0x4314B0) and 14 (0x4314C0) return zero, 23 (0x431500) no-op, 28 (0x4314D0)
    constant. Plus the destructor body (0x431620, not a slot: it stores the IBuildingRole vptr).
 
-   Not rebuilt (original code): slot 1 (0x431630, the debug dump), slot 3 (0x4317F0), slot 5 (0x431A10), slot 6 (0x431780, the
-   setup: the constructor-like part that stores the globals 0x72C388, 0x72C368, 0x72C378 and calls 0x470C70), slot 17 (0x431AA0),
-   slot 19 (0x4317E0), slot 22 (0x431A90). Slots 4, 8, 9, 12, 15, 16, 18, 20, 21, 24-27, 29-31 are the interface's (IBuildingRole). */
+   Rebuilt and hooked: slot 6 (0x431780, Setup), slot 17 (0x431AA0, OnGoodTeleported), slot 19 (0x4317E0, ReturnFalse19).
+   Not rebuilt (original code): slot 1 (0x431630, the debug dump), slot 3 (0x4317F0), slot 5 (0x431A10), slot 22 (0x431A90). Slots 4, 8, 9, 12, 15, 16, 18, 20, 21, 24-27, 29-31 are the interface's (IBuildingRole). */
 #ifndef S4R_CMANAKOPTERHALLROLE_HPP
 #define S4R_CMANAKOPTERHALLROLE_HPP
 
@@ -60,14 +59,33 @@ public:
     /* 0x4317E0 (thiscall, two arguments, unused; ret 8): virtual slot 19, returns false (xor al, al) */
     bool ReturnFalse19(int a, int b);
 
+    /* 0x431780 (thiscall, one argument: the object; ret 4): virtual slot 6, the setup. The base step (0x42A160), the byte +0x4
+       set to 2, the globals 0x72C388, 0x72C368 and 0x72C378 into +0x17C, +0x180 and +0x184, zero in +0x188 to +0x194, then
+       0x470C70 with the object and 14. */
+    void Setup(game::simulation::ObjectBase *object);
+
+    /* 0x431AA0 (thiscall, one argument: the good index; ret 4): virtual slot 17. Good 7 increments counter180, good 0x14
+       increments counter184; any other index prints the trace "Shaman teleported invalid good %s to ManakopterHall."
+       with the good's name pair from the table 0x5C58B8 (8 bytes per good). */
+    void OnGoodTeleported(int good);
+
     /* the field after IBuildingRole (0x178 bytes), offset of the original */
     void    *tableEntry;      /* +0x178: the table entry of the object (set by SetTableEntry), a 0x350-byte record */
+    uint32_t field17C;     /* +0x17C: the global 0x72C388 at the setup (slot 6; the name is not known) */
+    uint32_t counter180;   /* +0x180: the global 0x72C368 at the setup; slot 17 increments it */
+    uint32_t counter184;   /* +0x184: the global 0x72C378 at the setup; slot 17 increments it */
+    uint32_t field188;     /* +0x188: zero after the setup (the name is not known) */
+    uint32_t field18C;     /* +0x18C: zero after the setup */
+    uint32_t field190;     /* +0x190: zero after the setup */
+    uint32_t field194;     /* +0x194: zero after the setup */
 };
 
 /* the field offset (the class adds a field to IBuildingRole, so it is not standard layout; the offset is the original's) */
 #pragma clang diagnostic push
 #pragma clang diagnostic ignored "-Winvalid-offsetof"
 static_assert(offsetof(CManakopterHallRole, tableEntry) == 0x178, "tableEntry");
+static_assert(offsetof(CManakopterHallRole, counter180) == 0x180, "counter180");
+static_assert(offsetof(CManakopterHallRole, field194) == 0x194, "field194");
 #pragma clang diagnostic pop
 
 }
@@ -87,5 +105,7 @@ int CC_THISCALL S4R_CManakopterHallRole_ReturnZero14(game::roles::buildings::CMa
 void CC_THISCALL S4R_CManakopterHallRole_NoOp23(game::roles::buildings::CManakopterHallRole *self, int a, int b);
 void CC_THISCALL S4R_CManakopterHallRole_NoOp22(game::roles::buildings::CManakopterHallRole *self, int a, int b); /* 0x431A90 */
 uint8_t CC_THISCALL S4R_CManakopterHallRole_ReturnFalse19(game::roles::buildings::CManakopterHallRole *self, int a, int b);
+void CC_THISCALL S4R_CManakopterHallRole_OnGoodTeleported(game::roles::buildings::CManakopterHallRole *self, int good); /* 0x431AA0 */
+void CC_THISCALL S4R_CManakopterHallRole_Setup(game::roles::buildings::CManakopterHallRole *self, game::simulation::ObjectBase *object); /* 0x431780 */
 
 #endif
