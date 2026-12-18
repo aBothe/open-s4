@@ -1,12 +1,13 @@
 /* CStorageBuildingRole.cpp - CStorageBuildingRole (CStorageBuildingRole.hpp): 0x439DE0 (slot 2, the scalar deleting destructor),
    0x439E00 (its body), 0x439D90 (slot 0), 0x43A3D0 (slot 3), 0x439DC0 (slot 10), 0x439DB0 (slot 13), 0x43A790 (slot 17),
-   0x439DD0 (slot 23), 0x439DA0 (slot 28), 0x43A020 (slot 1, the dump). Not rebuilt: see the header. */
+   0x439DD0 (slot 23), 0x439DA0 (slot 28), 0x43A020 (slot 1, the dump), 0x43A400 (slot 5). Not rebuilt: see the header. */
 #include "s4.h"
 #include "msvc6.h"
 #include "game/EntityConstants.hpp"
 #include "game/roles/buildings/CStorageBuildingRole.hpp"
 #include "game/roles/IBuildingRole.hpp"
 #include "game/objects/ObjectBase.hpp"
+#include "game/roles/buildings/BuildingConstants.hpp"
 
 /* game globals and original functions */
 #define STORAGE_TYPE_ID        GAME_VAR(int, 0x006293E0)                /* the role's type id (slot 0) */
@@ -16,6 +17,8 @@
 #define STORAGE_OBJECT_TASK    14                                       /* the task the object gets from slot 3 */
 #define STORAGE_FOOTPRINTS     ((uint8_t *)0x0068CFB0)                  /* the footprint table, 0x350-byte records */
 #define STORAGE_FOOTPRINT_SIZE 0x350u                                   /* the size of a footprint record */
+#define STORAGE_GFX()          static_cast<::resources::CGfxManager *>(GAME_VAR(void *, 0x00A32A1C))  /* the graphics manager */
+#define STORAGE_RECORDS        0x218u                                   /* the out block's offset of the records of slot 5 */
 #define STORAGE_FOOTPRINT_KIND 83u                                      /* the index step of the object's kind (byte +0x20 & 0xF) */
 
 namespace game {
@@ -121,6 +124,29 @@ int CStorageBuildingRole::KindSlot28()
     return STORAGE_KIND;
 }
 
+/* 0x43A400 (thiscall, two arguments: the object and the out block; ret 8): virtual slot 5. The base step (slot 4) on the
+   object; the building image into the out block (0x586370: the kind is the object's low nibble at +0x20, the word at +0x0C,
+   the flags 1, the role's job counters at +0x4C); then, for each id of the id vector (+0x1B0 to +0x1B4, 16-bit ids), the object
+   of the table 0x738A4C at that index, when its byte +0x49 is 1, gets its record (0x41A2A0, the record pointer, then 0x10 more
+   bytes) from +0x218 of the out block onward. The byte +0x49 and the out block's layout are not named yet. */
+void CStorageBuildingRole::Slot5(game::simulation::ObjectBase *obj, uintptr_t *out)
+{
+    void **vt = *reinterpret_cast<void ***>(this);
+    ((void (CC_THISCALL *)(void *, void *))vt[4])(this, obj);
+    ORIG_GFX_JOBS(STORAGE_GFX(), out, obj->byte20 & 0xF, obj->word0C, 1, &jobs[0]);
+    if (ids == nullptr)
+        return;
+    uint8_t *record = reinterpret_cast<uint8_t *>(out) + STORAGE_RECORDS;
+    const int32_t count = static_cast<int32_t>(idsEnd - ids);
+    for (int32_t i = 0; i < count; ++i) {
+        game::simulation::ObjectBase *listed = GAME_VAR(game::simulation::ObjectBase **, 0x00738A4C)[ids[i]];
+        if (reinterpret_cast<const uint8_t *>(listed)[0x49] == 1) {
+            ((void (CC_STDCALL *)(void *))0x0041A2A0)(record);
+            record += 0x10;
+        }
+    }
+}
+
 /* 0x43A2C0 (thiscall, one argument: the object; ret 4): virtual slot 7. Sets the footprint record (see the header); then the
    sector word of the object (0x4202D0) goes to 0x43AED0, the original that fills the id vector (not rebuilt). */
 void CStorageBuildingRole::SelectFootprint(game::simulation::ObjectBase *obj)
@@ -208,6 +234,12 @@ CC_THISCALL int S4R_CStorageBuildingRole_KindSlot28(game::roles::buildings::CSto
     int r = self->KindSlot28();
     S4R_NO_TAIL_JUMP();
     return r;
+}
+
+CC_THISCALL void S4R_CStorageBuildingRole_Slot5(game::roles::buildings::CStorageBuildingRole *self, game::simulation::ObjectBase *obj, uintptr_t *out)
+{
+    self->Slot5(obj, out);
+    S4R_NO_TAIL_JUMP();
 }
 
 CC_THISCALL void S4R_CStorageBuildingRole_SelectFootprint(game::roles::buildings::CStorageBuildingRole *self, game::simulation::ObjectBase *obj)

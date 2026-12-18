@@ -3,7 +3,7 @@
    an EH-framed function and is not rebuilt); its size is not confirmed (the fields below reach +0x1BC).
    Rebuilt here: the scalar deleting destructor (slot 2, 0x439DE0) and its body (0x439E00), slot 0 (type id), slot 3 (the object
    task), and the constant slots 10, 13, 17, 23 and 28.
-   Also rebuilt: the dump (slot 1, 0x43A020) and slot 11 (0x439E40). Still original: slots 5, 6, 7, 8, 14 and 22 (the EH-framed 0x43A480), and the shared slots of
+   Also rebuilt: the dump (slot 1, 0x43A020), slot 5 (0x43A400), slot 7 (0x43A2C0) and slot 11 (0x439E40). Still original: slots 6, 8, 14 and 22 (the EH-framed 0x43A480), and the shared slots of
    the interface.
 
    Fields after the interface's 0x178 bytes (the body 0x439E00, the slot 3 0x43A3D0, the slot 7 0x43A2C0):
@@ -63,6 +63,11 @@ public:
     /* 0x439DA0 (thiscall, no arguments; ret 0): virtual slot 28, the kind number of the storage (0xC) */
     int KindSlot28();
 
+    /* 0x43A400 (thiscall, two arguments: the object and the out block; ret 8): virtual slot 5. The base step (slot 4), the
+       building image (0x586370) into the out block, then the record (0x41A2A0, 0x10 bytes each, from +0x218 of the out block)
+       of each listed object (the id vector at +0x1B0 to +0x1B4) whose byte +0x49 is 1 */
+    void Slot5(game::simulation::ObjectBase *obj, uintptr_t *out);
+
     /* 0x43A2C0 (thiscall, one argument: the object; ret 4): virtual slot 7. The footprint record of the object (the barrack's rule:
        index 83 * (byte +0x20 & 0xF) + word +0xC, records of 0x350 bytes) goes to +0x178; then 0x43AED0 (the original) gets the sector
        word of the object (0x4202D0). */
@@ -105,6 +110,7 @@ int CC_THISCALL S4R_CStorageBuildingRole_ReturnZeroSlot13(game::roles::buildings
 void CC_THISCALL S4R_CStorageBuildingRole_NoOpSlot17(game::roles::buildings::CStorageBuildingRole *self, int unused);
 void CC_THISCALL S4R_CStorageBuildingRole_NoOpSlot23(game::roles::buildings::CStorageBuildingRole *self, int a, int b);
 int CC_THISCALL S4R_CStorageBuildingRole_KindSlot28(game::roles::buildings::CStorageBuildingRole *self);
+void CC_THISCALL S4R_CStorageBuildingRole_Slot5(game::roles::buildings::CStorageBuildingRole *self, game::simulation::ObjectBase *obj, uintptr_t *out);
 void CC_THISCALL S4R_CStorageBuildingRole_SelectFootprint(game::roles::buildings::CStorageBuildingRole *self, game::simulation::ObjectBase *obj);
 
 #endif
