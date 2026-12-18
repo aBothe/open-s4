@@ -27,10 +27,27 @@ void *CRingBuffer_CEvn_Logic::DeletingDestructor(uint8_t flags)
     return this;
 }
 
+/* 0x4E7340 (vtable slot 2; thiscall, no arguments; ret 0): the entry at the head, then the head moves on by one, modulo
+ * the capacity. The original computes the entry from the old head before the division, and stores the remainder at +0x08. */
+void *CRingBuffer_CEvn_Logic::TakeHeadEntry()
+{
+    const uint32_t oldHead = head;
+    uint8_t *entry = reinterpret_cast<uint8_t *>(owned14) + oldHead * 0x20; /* 0x20-byte entries */
+    head = (oldHead + 1) % capacity;
+    return entry;
+}
+
 void *CC_THISCALL S4R_CRingBuffer_CEvn_Logic_DeletingDestructor(CRingBuffer_CEvn_Logic *self, uint8_t flags)
 {
     void *r = self->DeletingDestructor(flags);
     /* not a tail call: a jump at the end would hide this slot's ret 4 from tools/checkrets.py */
+    S4R_NO_TAIL_JUMP();
+    return r;
+}
+
+void *CC_THISCALL S4R_CRingBuffer_CEvn_Logic_TakeHeadEntry(CRingBuffer_CEvn_Logic *self)
+{
+    void *r = self->TakeHeadEntry();
     S4R_NO_TAIL_JUMP();
     return r;
 }

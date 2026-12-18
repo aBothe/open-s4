@@ -1,13 +1,18 @@
 /* CRingBuffer_CEvn_Logic.hpp - part of the address map of S4_Main.exe, see s4.h
  *
- * The instance of the ring-buffer template for CEvn_Logic (RTTI name ?$CRingBuffer@VCEvn_Logic@@, vtable 0x5DC41C). Only
- * what its deleting destructor (0x4E73B0) uses is declared: the pointer at +0x14, which the destructor releases through slot 2
- * of its vtable with flag 3 before it frees the object. The rest of the layout is not known yet; the name is a placeholder
- * until the template is identified.
+ * The instance of the ring-buffer template for CEvn_Logic (RTTI name ?$CRingBuffer@VCEvn_Logic@@, vtable 0x5DC41C). Its
+ * layout, from the functions that read it:
+ *   +0x00 the vtable (stored by the deleting destructor 0x4E73B0)
+ *   +0x04 the capacity (the divisor of the index arithmetic in 0x4E7340 and 0x4E72A0; the name is a guess)
+ *   +0x08 the head: the index of the entry that 0x4E7340 takes next
+ *   +0x0C the tail: the index that 0x4E72A0 (slot 1, not rebuilt) uses for its entry; the name is a guess
+ *   +0x14 the pointer the deleting destructor releases (see the note on owned14 below)
+ * The entries are 0x20 bytes each (0x4E7340 computes head * 0x20 + the pointer at +0x14).
  */
 #ifndef S4R_CRINGBUFFER_CEVNLOGIC_HPP
 #define S4R_CRINGBUFFER_CEVNLOGIC_HPP
 
+#include <stddef.h>
 #include "msvc6.h"
 
 class CRingBuffer_CEvn_Logic {
@@ -16,11 +21,29 @@ public:
      * +0x14 through slot 2 of its vtable with flag 3 (when set), then frees the object when bit 0 of flags is set. Returns this. */
     void *DeletingDestructor(uint8_t flags);
 
-    /* +0x14: the object the ring buffer owns (released by the destructor) */
-    uint8_t pad00[0x14];
-    void   *owned14;
+    /* 0x4E7340 (vtable slot 2 of 0x5DC41C; thiscall, no arguments; ret 0): takes the entry at the head. Returns
+     * entries + head * 0x20 and moves the head on: head = (head + 1) % capacity (the division by a zero capacity faults,
+     * as in the original). */
+    void *TakeHeadEntry();
+
+    void    *vtable;     /* +0x00: the vtable (0x5DC41C; stored by the deleting destructor) */
+    uint32_t capacity;   /* +0x04: the number of entries; the divisor of the head's wrap (0x4E7340) */
+    uint32_t head;       /* +0x08: the index of the next entry to take (0x4E7340 writes it) */
+    uint32_t tail;       /* +0x0C: the index used by 0x4E72A0 (not rebuilt); a guess from its use */
+    uint8_t  pad10[4];   /* +0x10: not read by the rebuilt code */
+    /* +0x14: read by 0x4E7340 as the base of the 0x20-byte entries (TakeHeadEntry) and released by the destructor through
+     * slot 2 with flag 3. Both uses cannot be one object type as far as known: the destructor's reading is not resolved
+     * yet (the destructor is kept as it was). */
+    void    *owned14;
 };
 
+static_assert(offsetof(CRingBuffer_CEvn_Logic, vtable) == 0x00, "vtable");
+static_assert(offsetof(CRingBuffer_CEvn_Logic, capacity) == 0x04, "capacity");
+static_assert(offsetof(CRingBuffer_CEvn_Logic, head) == 0x08, "head");
+static_assert(offsetof(CRingBuffer_CEvn_Logic, tail) == 0x0C, "tail");
+static_assert(offsetof(CRingBuffer_CEvn_Logic, owned14) == 0x14, "owned14");
+
 void *CC_THISCALL S4R_CRingBuffer_CEvn_Logic_DeletingDestructor(CRingBuffer_CEvn_Logic *self, uint8_t flags); /* 0x4E73B0 */
+void *CC_THISCALL S4R_CRingBuffer_CEvn_Logic_TakeHeadEntry(CRingBuffer_CEvn_Logic *self); /* 0x4E7340 */
 
 #endif
