@@ -137,6 +137,26 @@ void CWorkshopBuildingRole::SetTableEntry(game::simulation::ObjectBase *obj)
     reinterpret_cast<uint8_t *>(GAME_VAR(uint16_t *, 0x00A094C8))[cell * 2 + 1] |= 0x10;
 }
 
+/* 0x443950 (thiscall, no arguments; ret 0): virtual slot 11. A set id (+0x17E) is released: the object of that id gets the
+   message (type 0x3E, subtype 3, its position, three zeros) on the logic object's sub-object (virtual slot 4), 0x46C350 releases
+   the id from the table at 0x731EF8, and +0x17E is cleared. Returns true. */
+bool CWorkshopBuildingRole::Slot11()
+{
+    const uint16_t id = field17E;
+    if (id != 0) {
+        void *logic = GAME_VAR(void *, 0x00A32A28);
+        void *sub = *(void **)((uint8_t *)logic + 0x24);
+        const game::simulation::ObjectBase *target = reinterpret_cast<game::simulation::ObjectBase *const *>(0x00738A4Cu)[id];
+        const uint32_t pos = *reinterpret_cast<const uint32_t *>(reinterpret_cast<const uint8_t *>(target) + 0x18);
+        const int x = (int)(pos & 0xFFFFu);
+        const int y = (int)pos >> 16;
+        ((void (CC_THISCALL *)(void *, int, int, int, int, int, int, int))VFUNC(sub, 4))(sub, 0x3E, 3, x, y, 0, 0, 0);
+        ((void (CC_THISCALL *)(void *, unsigned))0x0046C350)(reinterpret_cast<void *>(0x00731EF8), static_cast<unsigned>(id));
+        field17E = 0;
+    }
+    return true;
+}
+
 /* the id walk of slots 14, 15 and 16: the vector entries, in order; the object of each id is in the table, and its slot 15
    (no arguments) gives the value that the key is compared with */
 static inline int32_t WorkshopSlot15Of(game::simulation::ObjectBase *obj)
@@ -277,6 +297,13 @@ CC_THISCALL void S4R_CWorkshopBuildingRole_SetTableEntry(game::roles::buildings:
 {
     self->SetTableEntry(obj);
     S4R_NO_TAIL_JUMP();
+}
+
+CC_THISCALL bool S4R_CWorkshopBuildingRole_Slot11(game::roles::buildings::CWorkshopBuildingRole *self)
+{
+    auto result = self->Slot11();
+    S4R_NO_TAIL_JUMP();
+    return result;
 }
 
 CC_THISCALL uint32_t S4R_CWorkshopBuildingRole_FindIdWhereValue(game::roles::buildings::CWorkshopBuildingRole *self, int key)

@@ -3,7 +3,7 @@
    confirmed (the fields used by the original reach +0x194).
    Rebuilt here: the scalar deleting destructor (slot 2, 0x442980) and its body (0x4429A0), slot 0 (type id), slot 10,
    slot 17, slot 23 and slot 28 (kind).
-   Also rebuilt: the dump (slot 1, 0x442B40), slot 5 (0x443630), slot 7 (0x442CB0, SetTableEntry), slots 13 to 16 (the id walks), and slot 18 (0x4438F0). Still original: slots 3, 6, 8, 11, 22 (the EH-framed 0x443BA0)
+   Also rebuilt: the dump (slot 1, 0x442B40), slot 5 (0x443630), slot 7 (0x442CB0, SetTableEntry), slots 13 to 16 (the id walks), slot 11 (0x443950, the id release), and slot 18 (0x4438F0). Still original: slots 3, 6, 8, 22 (the EH-framed 0x443BA0)
    and 19 (the EH-framed 0x442F40), and the shared slots of the interface.
 
    Fields after the interface's 0x178 bytes (only the ones used by the rebuilt code are named):
@@ -59,6 +59,11 @@ public:
        set to it. When the entry's byte +6 is not 0 and the map cell of the building's position (the entry's bytes +0x2A and
        +0x2B are offsets) has a word of 0xC000 or more, and 0x426340(job) is true, the bit 0x10 of the cell's high byte is set. */
     void SetTableEntry(game::simulation::ObjectBase *obj);
+
+    /* 0x443950 (thiscall, no arguments; ret 0): virtual slot 11. If the id at +0x17E is set, the object of that id gets a
+       message on the logic object's sub-object (type 0x3E, subtype 3, its position, three zeros), the id is released by
+       0x46C350 (on the table at 0x731EF8), and +0x17E is cleared. Returns true either way. */
+    bool Slot11();
 
     /* 0x443770 (thiscall, one argument: the key; ret 4): virtual slot 14, and 0x443890 is slot 13 with the same code (the walk
        is shared by one thunk). Walks the id vector; the first object whose slot 15
@@ -123,6 +128,7 @@ uint32_t CC_THISCALL S4R_CWorkshopBuildingRole_FindIdWhereValue(game::roles::bui
 uint8_t CC_THISCALL S4R_CWorkshopBuildingRole_HasIdWhereValue(game::roles::buildings::CWorkshopBuildingRole *self, int key); /* 0x4437D0 */
 uint32_t CC_THISCALL S4R_CWorkshopBuildingRole_FindIdWhereValueAndByteSum(game::roles::buildings::CWorkshopBuildingRole *self, int key); /* 0x443820 */
 void CC_THISCALL S4R_CWorkshopBuildingRole_SetTableEntry(game::roles::buildings::CWorkshopBuildingRole *self, game::simulation::ObjectBase *obj); /* 0x442CB0 */
+bool CC_THISCALL S4R_CWorkshopBuildingRole_Slot11(game::roles::buildings::CWorkshopBuildingRole *self); /* 0x443950 */
 void CC_THISCALL S4R_CWorkshopBuildingRole_SetIdsFlag10(game::roles::buildings::CWorkshopBuildingRole *self, int unused, uint8_t set); /* 0x4438F0 */
 
 #endif
