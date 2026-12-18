@@ -461,9 +461,8 @@ void CCart::MoveTo(uint32_t packed)
 void CCart::MarkCellAndNeighbours(uint32_t packed)
 {
     const int32_t width = *reinterpret_cast<const int32_t *>(0x006829A8);
-    const int32_t x = static_cast<int32_t>(packed & 0xFFFFu);
-    const int32_t y = static_cast<int32_t>(packed) >> 16;
-    const int32_t index = y * width + x;
+    const game::map::MapPosition at(static_cast<int>(packed));
+    const int32_t index = at.Y() * width + at.X();
     CELL_OBJECT_WORDS[index] = static_cast<uint16_t>(id);
     for (int32_t k = 0; k < 6; ++k)
         CELL_OBJECT_WORDS[index + CART_NEAR_OFFSETS[k]] = static_cast<uint16_t>(k + 1);
@@ -474,9 +473,8 @@ void CCart::MarkCellAndNeighbours(uint32_t packed)
 void CCart::ClearCellAndNeighbours(uint32_t packed)
 {
     const int32_t width = *reinterpret_cast<const int32_t *>(0x006829A8);
-    const int32_t x = static_cast<int32_t>(packed & 0xFFFFu);
-    const int32_t y = static_cast<int32_t>(packed) >> 16;
-    const int32_t index = y * width + x;
+    const game::map::MapPosition at(static_cast<int>(packed));
+    const int32_t index = at.Y() * width + at.X();
     CELL_OBJECT_WORDS[index] = 0;
     for (int32_t k = 0; k < 6; ++k)
         CELL_OBJECT_WORDS[index + CART_NEAR_OFFSETS[k]] = 0;
@@ -496,9 +494,9 @@ uint32_t CCart::SearchFreeCell(uint32_t, uint32_t)
     }
     const int32_t start = static_cast<int8_t>(base[0x44]);
     const int32_t limit = start + 6;
-    const uint32_t pos = *reinterpret_cast<const uint32_t *>(base + 0x18);
-    const int32_t x0 = static_cast<int32_t>(pos & 0xFFFFu);
-    const int32_t y0 = static_cast<int32_t>(pos) >> 16;
+    const game::map::MapPosition cart(static_cast<int>(*reinterpret_cast<const uint32_t *>(base + 0x18)));
+    const int32_t x0 = cart.X();
+    const int32_t y0 = cart.Y();
     const int32_t width = *reinterpret_cast<const int32_t *>(0x006829A8);
     int32_t k = start;
     for (;;) {
@@ -527,9 +525,9 @@ uint32_t CCart::SearchFreeCellSecondRing(uint32_t, uint32_t)
     const uint8_t *const base = reinterpret_cast<const uint8_t *>(this);
     const int32_t start = static_cast<int8_t>(base[0x44]);
     const int32_t limit = start + 6;
-    const uint32_t pos = *reinterpret_cast<const uint32_t *>(base + 0x18);
-    const int32_t x0 = static_cast<int32_t>(pos & 0xFFFFu);
-    const int32_t y0 = static_cast<int32_t>(pos) >> 16;
+    const game::map::MapPosition cart(static_cast<int>(*reinterpret_cast<const uint32_t *>(base + 0x18)));
+    const int32_t x0 = cart.X();
+    const int32_t y0 = cart.Y();
     const int32_t width = *reinterpret_cast<const int32_t *>(0x006829A8);
     int32_t k = start;
     for (;;) {
@@ -577,7 +575,8 @@ void CCart::HandleObjectReached(uint32_t objectId)
         return;
     }
     const int32_t width = *reinterpret_cast<const int32_t *>(0x006829A8);
-    const uint32_t cell = static_cast<uint32_t>(static_cast<int32_t>(packed) >> 16) * static_cast<uint32_t>(width) + (packed & 0xFFFFu);
+    const game::map::MapPosition at(static_cast<int>(packed));
+    const uint32_t cell = static_cast<uint32_t>(at.Y()) * static_cast<uint32_t>(width) + static_cast<uint32_t>(at.X());
     void *const picker = *reinterpret_cast<void *const *>(base + 0x54);
     void *const *const pickerVtable = *reinterpret_cast<void *const *const *>(picker);
     if (reinterpret_cast<BoolFn>(pickerVtable[0x14 / 4])(picker, cell) == 0) {
@@ -586,7 +585,7 @@ void CCart::HandleObjectReached(uint32_t objectId)
     if (reinterpret_cast<BoolFn>(pickerVtable[0x18 / 4])(picker, cell) == 0) {
         return;
     }
-    const uint8_t flag = reinterpret_cast<ThreeFn>(static_cast<uintptr_t>(0x0046A520u))(this, packed & 0xFFFFu, static_cast<uint32_t>(static_cast<int32_t>(packed) >> 16), 0u);
+    const uint8_t flag = reinterpret_cast<ThreeFn>(static_cast<uintptr_t>(0x0046A520u))(this, static_cast<uint32_t>(at.X()), static_cast<uint32_t>(at.Y()), 0u);
     *reinterpret_cast<uint8_t *>(0x00731EF4) = static_cast<uint8_t>(*reinterpret_cast<const uint8_t *>(0x00731EF4) | flag);
     reinterpret_cast<VoidArgFn>(objVtable[0xA4 / 4])(obj, thisId);
     void *const hub = *reinterpret_cast<void *const *>(0x0062C8DC);
@@ -623,8 +622,8 @@ void CCart::ApplyDirection(uint32_t flags)
         const uint32_t oldPos = *reinterpret_cast<const uint32_t *>(base + 0x18);
         const uint32_t newPos = *reinterpret_cast<const uint32_t *>(0x005F7FC8u + 4u * kind) + oldPos;
         const int32_t width = *reinterpret_cast<const int32_t *>(0x006829A8);
-        const uint32_t cell = static_cast<uint32_t>(static_cast<int32_t>(newPos) >> 16) * static_cast<uint32_t>(width)
-                              + (newPos & 0xFFFFu);
+        const game::map::MapPosition newAt(static_cast<int>(newPos));
+        const uint32_t cell = static_cast<uint32_t>(newAt.Y()) * static_cast<uint32_t>(width) + static_cast<uint32_t>(newAt.X());
         reinterpret_cast<VoidArgFn>(vtable[0xC8 / 4])(this, oldPos);
         void *const object = *reinterpret_cast<void *const *>(base + 0x54);
         void *const *const objectVtable = *reinterpret_cast<void *const *const *>(object);

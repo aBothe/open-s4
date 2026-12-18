@@ -209,15 +209,13 @@ uint32_t CAIAgentDarkTribeSquadManager::Tick(uint32_t time, uint32_t arg2)
         if (static_cast<int32_t>(n) < limit) {
             /* a new node of the bucket 2 gets the two assignments */
             void *fresh = FUN_00514CD0_Bucket(&owner->group, 2);
-            uint32_t packed = (owner->posY << 16) +
-                              owner->posX;
-            FUN_00510D90_Assign(owner, fresh, packed, 2, 10);
-            packed = (owner->posY << 16) +
-                     owner->posX;
-            FUN_00510D90_Assign(owner, fresh, packed, 3, 5);
+            game::map::MapPosition ownerAt = game::map::MapPosition::Pack(owner->posX, owner->posY);
+            FUN_00510D90_Assign(owner, fresh, ownerAt, 2, 10);
+            ownerAt = game::map::MapPosition::Pack(owner->posX, owner->posY);
+            FUN_00510D90_Assign(owner, fresh, ownerAt, 3, 5);
         } else if (best != nullptr) {
             uint32_t id = best->childHead->id;
-            const uint32_t pos = static_cast<uint32_t>(static_cast<int>(game::ai::ObjectPackedPosition(id)));
+            const game::map::MapPosition pos = game::ai::ObjectPackedPosition(id);
             FUN_00510D90_Assign(owner, best, pos, 2, 10);
             FUN_00510D90_Assign(owner, best, pos, 3, 5);
         }
@@ -238,8 +236,8 @@ uint32_t CAIAgentDarkTribeSquadManager::Tick(uint32_t time, uint32_t arg2)
                 game::map::CellCoord at = {0, 0};
                 if (S4R_CAITaskForce_FirstMemberPosition(node, &at.x, reinterpret_cast<int32_t *>(&at.y))) {
                     if (FUN_00511B50_Assign(owner, &at.x, &at.y, 15, 50)) {
-                        uint32_t packed = static_cast<uint32_t>(static_cast<int>(at.Packed()));
-                        AI_NODE_ORDER(node, 1, packed, 0);
+                        const game::map::MapPosition packedAt(static_cast<int>(at.Packed()));
+                        AI_NODE_ORDER(node, 1, static_cast<uint32_t>(static_cast<int>(packedAt)), 0);
                     }
                 }
             }

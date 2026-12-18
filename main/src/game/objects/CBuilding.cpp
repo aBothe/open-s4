@@ -23,6 +23,7 @@
 #include "game/movement/CWalking.hpp"
 #include "game/objects/ObjectKind.hpp"
 #include "game/CEntityEvent.hpp"
+#include "game/map/MapPosition.hpp"
 
 namespace game::simulation {
 
@@ -468,11 +469,11 @@ void game::simulation::CBuilding::RecordOnScreenValue()
     else if ((colour & mask) != (saved & mask))
         return;
 
-    const uint32_t word18 = *reinterpret_cast<const uint32_t *>(bytes + 0x18);
+    const game::map::MapPosition at(static_cast<int>(*reinterpret_cast<const uint32_t *>(bytes + 0x18)));
     int32_t x = -1;
     int32_t y = -1;
     const int32_t visible = ((int32_t(CC_STDCALL *)(uint32_t, int32_t, int32_t *, int32_t *))IAT_PTR(0x005C1230))(
-        word18 & 0xFFFFu, static_cast<int32_t>(word18) >> 16, &x, &y);
+        static_cast<uint32_t>(at.X()), at.Y(), &x, &y);
     if (visible == 0)
         return;
 
@@ -615,11 +616,9 @@ void game::simulation::CBuilding::Save(msvc6::OStream &stream)
    column the low word (and 0xFFFF); the cell is row * width + column, with the width from the global at 0x6829A8. */
 int32_t game::simulation::CBuilding::CellOfPoint4C() const
 {
-    const uint32_t point = static_cast<uint32_t>(point4C);
-    const int32_t row = static_cast<int32_t>(point) >> 16;
-    const uint32_t column = point & 0xFFFFu;
+    const game::map::MapPosition at(point4C);
     const uint32_t width = *reinterpret_cast<const uint32_t *>(0x006829A8);
-    return static_cast<int32_t>(static_cast<uint32_t>(row) * width + column);
+    return static_cast<int32_t>(static_cast<uint32_t>(at.Y()) * width + static_cast<uint32_t>(at.X()));
 }
 
 /* 0x4202D0 (thiscall, no arguments; plain ret): the high word of the dword at +4 of the tile record (20 bytes, from 0x9040F8)
@@ -729,9 +728,9 @@ void CC_THISCALL S4R_CBuilding_AppendIdNode(game::simulation::CBuilding *self, i
    (the dword at 0x6829A8), plus the low word */
 uint32_t game::simulation::CBuilding::FootprintCellIndex()
 {
-    const int32_t point = point48;
+    const game::map::MapPosition at(point48);
     const int32_t width = *reinterpret_cast<const int32_t *>(static_cast<uintptr_t>(0x006829A8u));
-    return static_cast<uint32_t>((point >> 16) * width + static_cast<int32_t>(point & 0xFFFF));
+    return static_cast<uint32_t>(at.Y() * width + at.X());
 }
 
 uint32_t CC_THISCALL S4R_CBuilding_FootprintCellIndex(game::simulation::CBuilding *self)

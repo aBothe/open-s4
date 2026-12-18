@@ -810,9 +810,9 @@ bool CC_THISCALL S4R_CAITaskForceDerived_ResolveTarget_515FD0(game::ai::taskforc
     const game::map::CellIndex cell = game::map::PositionIndex(at);
     if (game::ai::MapCellFlagBit0(cell) == 0)
         return true;
-    const int32_t target = static_cast<int32_t>(self->objectId);
-    int32_t y = target >> 16;
-    int32_t x = target & 0xFFFF;
+    const game::map::MapPosition target(static_cast<int32_t>(self->objectId));
+    int32_t y = target.Y();
+    int32_t x = target.X();
     const int32_t dist = S4R_AIMapCell_FindUnflaggedOffset_509370(&x, &y);
     if (dist >= 0 && dist < 16) {
         self->position50 = game::map::MapPosition::Pack(x, y);

@@ -21,6 +21,7 @@
  * The trace lines are written into the sync ring at 0x65D588 (CTraceRing). They are the original's texts.
  */
 #include "s4.h"
+#include "game/map/MapPosition.hpp"
 #include "game/ai/AIConstants.hpp"
 #include "game/ai/AIObjectTable.hpp"
 #include "game/ai/agents/CAIAgentAttack.hpp"
@@ -119,8 +120,9 @@ uint8_t CAIAgentAttack::SetTarget(uint32_t id)
     this->targetPlayer = id;
     this->targetB = static_cast<uint32_t>(value);
     this->field44 = static_cast<uint8_t>(S4R_AIObjectTable_ByteNibble20(static_cast<int32_t>(id)));
-    this->countLo = static_cast<uint32_t>(packed) & 0xFFFF;
-    this->countHi = static_cast<uint32_t>(packed >> 16);
+    const game::map::MapPosition targetAt(packed);
+    this->countLo = static_cast<uint32_t>(targetAt.X());
+    this->countHi = static_cast<uint32_t>(targetAt.Y());
     return 1;
 }
 } /* namespace game::ai::agents */

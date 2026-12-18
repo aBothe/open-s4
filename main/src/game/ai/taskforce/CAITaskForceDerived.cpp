@@ -21,6 +21,7 @@
 #include "s4.h"
 #include "game/ai/AIConstants.hpp"
 #include "game/map/MapPosition.hpp"
+#include "game/ai/AIObjectTable.hpp"
 #include "game/ai/AIRandomTable.hpp"
 #include "game/ai/taskforce/CAITaskForceDerived.hpp"
 #include "game/ai/taskforce/CAINearbyCounts.hpp"
@@ -35,10 +36,6 @@ namespace {
 constexpr uint32_t kRecordGate = 0x20;
 constexpr uint32_t kRecordKinds = 0x24;
 constexpr uint32_t kRecordParam = 0x28;
-
-/* the object table (an object pointer per id, 4 bytes each); an object's packed position is at +0x18 (x low, y high) */
-constexpr uintptr_t kObjectTable = 0x00738A4C;
-constexpr uint32_t kObjectPosition = 0x18;
 
 /* the radius that 0x51D380 counts the objects in */
 constexpr uint32_t kCountRadius = 0x14;
@@ -84,9 +81,7 @@ void CAITaskForceDerived::TimedRetarget() {
     while (child != nullptr) {
         const uint32_t id = child->id;
         const uint32_t nibble = flags & 0xF;
-        uint8_t *object = *reinterpret_cast<uint8_t *const *>(kObjectTable + 4 * id);
-        const uint32_t packed = *reinterpret_cast<const uint32_t *>(object + kObjectPosition);
-        const game::map::MapPosition packedAt(static_cast<int>(packed));
+        const game::map::MapPosition packedAt = game::ai::ObjectPackedPosition(id);
         const uint32_t x = static_cast<uint32_t>(packedAt.X());
         const int32_t y = packedAt.Y();
 

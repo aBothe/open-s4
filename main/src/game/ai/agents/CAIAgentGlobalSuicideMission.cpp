@@ -177,8 +177,7 @@ uint32_t CAIAgentGlobalSuicideMission::Tick(uint32_t now, uint32_t arg2)
     if ((target->flags & 0xFF0) == 0x40 && FUN_005149F0_Flag(target, 1)) {
         found = target->objectId;
         if (S4R_AIObjectTable_KindNibbleFlagged(found, 0xC)) {
-            uint32_t packed = S4R_AIObjectTable_Dword4C_508AB0(found);
-            const game::map::MapPosition packedAt(static_cast<int>(packed));
+            const game::map::MapPosition packedAt(static_cast<int>(S4R_AIObjectTable_Dword4C_508AB0(found)));
             int32_t dist = S4R_AIMapCell_Distance_5080A0(packedAt.X() - x, packedAt.Y() - y);
             limit = dist;
             if (dist <= 10)
