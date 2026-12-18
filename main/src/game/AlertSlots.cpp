@@ -1,4 +1,9 @@
-/* game/AlertSlots.cpp - the alert slot table at 0x7792F8 (see AlertSlots.hpp) */
+/* game/AlertSlots.cpp - game::simulation::AlertSlots (see AlertSlots.hpp): the 15 alert slots at 0x7792F8, 16 bytes each (used, x, y,
+   expiry tick). The name is a guess from the use.
+   `Add` (0x487F60, thiscall, two arguments x, y; ret 8): when no active slot lies within hex distance 25, the first unused or expired
+   slot takes the position for 0x1A4 ticks and the event 0x992 is sent to the local player through 0x4F5E80, which is not rebuilt and is
+   called at its original address (the boundary). Its caller is slot 6 of CTowerSoldier, which is not rebuilt.
+   Checked: checkrets 0 mismatches; romans1 identical; random-map runs through. Not logged in a test run. */
 #include "game/PlayerTable.hpp"
 #include "s4.h"
 #include "game/CTextMsgHandler.hpp"

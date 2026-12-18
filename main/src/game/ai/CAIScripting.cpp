@@ -1,6 +1,8 @@
 /**
  * @file CAIScripting.cpp
  * @brief CAIScripting (namespace game::ai): slot 0 (the Lua library "AI"), the no-op slots 1 and 2 and the checksum slot 3.
+ * @details
+ *   The vtable is 0x5F6F78 (no base class). Its Lua tables: constants 0x5F6E60, C functions 0x5F6EC0 and 0x5F6EE8.
  */
 
 /*

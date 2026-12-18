@@ -1,4 +1,12 @@
-/* game/CellObjectList.cpp - see the header (0x41A690, 0x41A6F0, 0x41AA50, 0x49A9C0, 0x49AA20). */
+/* game/map/CellObjectList.cpp - the per-cell object lists (0x41A690, 0x41A6F0, 0x41AA50, 0x49A9C0, 0x49AA20). Owner class not named.
+   AddToCellList (0x41A690), RemoveFromCellList (0x41A6F0), RemoveIfListed (0x41AA50, bit 0x40 of field14), CellListInsertHead
+   (0x49A9C0) and CellListRemove (0x49AA20). The cell list is chosen by the count in the high word of the cell's 20-byte record
+   (table 0x7798A4); the index inside it comes from virtual slot 15 of the object. Slot 15 does NOT pop its id argument (the
+   original leaves it on the stack for the next call), so the rebuild pushes and removes it itself in CallSlot15. A first version
+   cast slot 15 to a callee-pops thiscall type, which shifted the stack on every call: the map start crashed in the pile release
+   (CPileManager::Create, CPile.cpp:96). Found by bisecting the five hook names (IsListed matches whole names).
+   Checked after the fix: checkrets 0 mismatches; romans1 identical (6 of 6, hook on vs off); random-map runs through (27 throw
+   lines, 0 access violations). */
 #include "game/map/TileRecord.hpp"
 #include "msvc6.h"
 #include "game/map/CellObjectList.hpp"

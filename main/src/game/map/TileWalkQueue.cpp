@@ -1,4 +1,12 @@
-/* game/map/TileWalkQueue.cpp - see TileWalkQueue.hpp */
+/* game/map/TileWalkQueue.cpp - game::map::TileWalkQueue (see TileWalkQueue.hpp): the queue of the flood fill (the class name is a guess).
+   FloodFill (0x51FB90, cdecl, three arguments: set, table id, position; returns the count): the flood fill over the word grid at
+   0x9A4124 + 4 * table id, from the position, with the queue at 0x903E10 and the id set. The set is reset to the seed value and filled with
+   the other values; the mark bytes at 0x903E1D share memory with the Push slots (open point). TileIdSet::Add is the append that the flood
+   fill does inline.
+   Reset (0x51FAC0), ResetInstance (0x51FB80), and Push (0x51FAE0, thiscall, two stack arguments, ret 8): Push stores the key, the cell
+   index W*y + x and the local index of a 16 x 16 block, and writes a -1 slot of the 144-entry ring. The callers 0x51FBE9, 0x520F16 and
+   0x52144C are still original.
+   Checked: checkrets 0 mismatches; random map hits 1982 for Push and 1 for Reset and ResetInstance. Not yet tested in the game. */
 #include "s4.h"
 #include "game/map/TileWalkQueue.hpp"
 

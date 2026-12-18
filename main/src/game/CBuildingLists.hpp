@@ -1,4 +1,7 @@
-/* game/CBuildingLists.hpp - part of the address map of S4_Main.exe, see s4.h */
+/* game/CBuildingLists.hpp - CBuildingLists: the building lists of the shared table at 0x6E4F80 (0x472F4 bytes): per
+   player and building type the first building id, the counts {under construction, finished} and the round-robin cursor;
+   30 building-site levelling grids per player (BuildingSiteGrid.hpp); the manakopter hall positions; the building pool
+   is util::BlockPool (see util/BlockPool.cpp). Functions: CBuildingLists.cpp. */
 #ifndef S4R_CBUILDINGLISTS_HPP
 #define S4R_CBUILDINGLISTS_HPP
 

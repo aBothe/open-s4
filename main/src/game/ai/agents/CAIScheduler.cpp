@@ -1,15 +1,24 @@
 /**
  * @file CAIScheduler.cpp
- * @brief CAIScheduler
+ * @brief CAIScheduler (namespace game::ai::agents): vtable 0x5F59A8; the child list helpers, the tick and the destructors.
  * @details
- *   `src/game/ai/CAIScheduler.cpp` (with `CAIScheduler.hpp`)
- *   the scheduler (vtable 0x5F59A8): an agent with its child list (+0x24 count, +0x28 head; the scheduler object of CAIMain at +0x30). Rebuilt: the list helpers Detach (0x5032E0: unlinks the agent when it is on this list), Unlink (0x503300), InsertSorted (0x503280: ordered by the key at +4, then the key at +0x10) and SetKey (0x503370: moves an agent when its key changes). Still original, the boundary: the constructor 0x5031B0 (calls the agent constructor 0x5030A0, then stores 0x5F59A8), Init 0x503240 (ret 0x10), the deleting destructor 0x5031D0 and the body 0x5031F0 (which calls ClearChildren 0x503350), ClearChildren 0x503350, and the tick (slot 1) 0x5033A0. Checked (2026-12-10): the Romans 1 seed trace identical with the ten hooks left out (7 of 7 lines); a mutation of InsertSorted (the list head skipped for the insert) changed all 7 seed lines, so the seed trace sees the list order; in game, Romans 1 and the random map run with 1145 of 1145 installed and no exception line.
+ *   The scheduler is an agent with its child list (+0x24 count, +0x28 head; the scheduler object of CAIMain at +0x30).
+ *   Rebuilt: the list helpers Detach (0x5032E0: unlinks the agent when it is on this list), Unlink (0x503300), InsertSorted
+ *   (0x503280: ordered by the key at +4, then the key at +0x10) and SetKey (0x503370: moves an agent when its key changes).
+ *   Tick (slot 1, 0x5033A0, thiscall, now and budget, ret 8): walks the child list while the child is due (key1 <= now) and its cost
+ *   (reserved08[1]) fits the budget; calls each child's slot 1 with (now, budget); takes the delay (result >> 12) and units
+ *   (result & 0xFFF), with reserved08[0] and reserved08[1] as the fallbacks; unlinks, re-times and re-inserts the child; returns the
+ *   packed next due time. The fields reserved08[0] and [1] keep their base name because three agents read them.
+ *   ScalarDtor (slot 0, 0x5031D0, thiscall): the deleting destructor; it calls DtorBody.
+ *   DtorBody (0x5031F0): stores the scheduler vtable 0x5F59A8, calls ClearChildren (0x503350), which detaches every child (Detach),
+ *   then runs the agent body (0x5030F0). The original SEH frame of the body is not modelled.
+ *   Still original: the constructor 0x5031B0 (calls the agent constructor 0x5030A0, then stores 0x5F59A8) and Init 0x503240 (ret 0x10).
  */
 
 /*
  * CAIScheduler.cpp - the list helpers of CAIScheduler (CAIScheduler.hpp): the child list of the scheduler, ordered by
  * key1 then key2. Rebuilt: Detach (0x5032E0, ret 4), Unlink (0x503300, ret 4), InsertSorted (0x503280, ret 4) and
- * SetKey (0x503370, ret 8). The scheduler's constructor, Init, destructors, ClearChildren and tick are original.
+ * SetKey (0x503370, ret 8). The constructor and Init are original; the destructors, ClearChildren and the tick are rebuilt too (see the Doxygen block).
  */
 #include "s4.h"
 #include "game/ai/agents/CAIAgent.hpp"

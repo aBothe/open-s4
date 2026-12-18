@@ -1,4 +1,6 @@
-/* game/ecosector/CEcoRecordList.cpp - CEcoRecordList::Insert (0x4FC7E0), with its thunk.
+/* game/ecosector/CEcoRecordList.cpp - CEcoRecordList (new, provisional name): the vector of 76-byte records pushed to by
+   CEcoManager slot 8. Insert (0x4FC7E0, thiscall; vector::insert of a count of one value) is rebuilt with its thunk.
+   CEcoRecord::Assign (0x4FCB30, operator=) is added.
    The original is the MSVC6 vector::insert(pos, count, value) over 76-byte records. The SEH frame is not used here.
    Raw slots (past end, or new storage) are filled with CEcoRecord::CopyFrom, live records with CEcoRecord::Assign,
    and the old records are cleared with ClearItems before their storage is freed. */

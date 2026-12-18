@@ -1,4 +1,18 @@
-/* game/map/TileLinks.cpp - see TileLinks.hpp */
+/* game/map/TileLinks.cpp - game::map::TileLinks (see TileLinks.hpp): the word lists of the tiling code (the class name is a guess after
+   TilesAndLinks.cpp). Owner calls: none; all functions are cdecl.
+   Create (0x51F0B0, one argument); ReplaceEntry (0x51ED30, three arguments, bool).
+   Release (0x51EC10, one argument): clears the list to 0xFF00FF00 and lowers the pool mark at 0x869D38.
+   ReleaseEntries (0x51F1F0, one argument): calls RemoveFromRecord per entry word.
+   AppendEntry (0x51EC60, two arguments): appends a word and raises the top mark at 0x86BDFC.
+   RemoveEntry (0x51ECA0, two arguments, bool): removes the first match, moves the last entry into its slot and lowers the first-free
+   mark at 0x869D38 for an odd count. Its only caller, RemoveFromRecord, calls it directly.
+   RemoveFromRecord (0x51F1D0, two arguments): the record's words_ through RemoveEntry.
+   AddWord (0x51F100, two arguments: record index, value): appends the value to the record's word list unless it is there; a full list is
+   copied to a block from 0x51F030 and the old one is released through Release; calls the no-op 0x51EDD0. The caller 0x51F234 (takes its
+   list in eax) is not rebuilt.
+   The allocator 0x51F030 and the free 0x51E920 are still original.
+   Checked: checkrets 0 mismatches; random map 3190 of 3190 installed, 27 E06D7363 lines (baseline); with S4REBUILD_COUNT=1 the hooks counted
+   Create 114, ReplaceEntry 2, Release 142, ReleaseEntries 52, AppendEntry 1776, RemoveFromRecord 1236. */
 #include "s4.h"
 #include "game/map/TileLinks.hpp"
 #include "game/map/TileRecord.hpp"

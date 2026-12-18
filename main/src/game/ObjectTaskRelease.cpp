@@ -1,5 +1,8 @@
-/* game/ObjectTaskRelease.cpp - 0x4408F0 and 0x441140 (see the header). The original passes the caller's `this` through to
-   KeyPairRemove, so the removal runs on the same owner. */
+/* game/ObjectTaskRelease.cpp - ClearTaskPairTwo (0x4408F0) and RemoveTaskPairThree (0x441140), thiscall, the id (ret 4).
+   ClearTaskPairTwo removes the pair (id, 2) with KeyPairRemove (0x43D230), then clears the owner dword +0x284, the byte +0x288 and the
+   dword +0x28C. RemoveTaskPairThree removes the pair (id, 3). The original passes the caller's `this` through to KeyPairRemove, so the
+   removal runs on the same owner. Their callers are not identified yet. Checked: checkrets 0 mismatches; romans1 identical (6 of 6);
+   random-map runs through. */
 #include "s4.h"
 #include "game/ObjectTaskRelease.hpp"
 #include "game/KeyPairList.hpp"

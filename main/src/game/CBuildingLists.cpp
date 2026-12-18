@@ -1,8 +1,19 @@
 /**
  * @file CBuildingLists.cpp
- * @brief CBuildingLists
+ * @brief CBuildingLists: the building lists of the shared table at 0x6E4F80
  * @details
- *   CBuildingLists (CBuildingLists.hpp): FirstObject (0x426020), and the building pool of the shared table (its block pool header at 0x6E4F80, a util::BlockPool): the alloc 0x41EF40 (`AllocBlock`: the "Sizes mismatch." check, refill and debug mark through BlockPool::Refill and BlockPool::Mark) and the free 0x41EFB0 (`FreeBlock`: the debug check 0x588910, kept original, then the head of the free list). Checked: build, checkrets (1154 hooks, 0 mismatches), Romans 1 seed trace identical with the six hooks left out (7 of 7 lines); the hit log shows the alloc 19 times in a Romans 1 run (the buildings).
+ *   Functions: FirstObject (0x426020). FirstFor (0x508AF0, cdecl, player and kind): FirstObject on the object at
+ *   0x6E4F80; callers are CAIDarkTribePlayerAI and the recruitment tick. CountOf (0x4261D0, thiscall, three stack
+ *   arguments, ret 0xC): mode 0 the under-construction count, 1 the finished count, 2 the sum, else 0; fixed after the
+ *   HUD showed +XX counts. CountFor (0x508AD0, cdecl wrapper on the object at 0x6E4F80). HasManakopterHallWithin
+ *   (0x428BE0, thiscall, ret 8): true when a manakopter hall of the player is within HexDistance below 25.
+ *   The block pool that the building objects use: alloc 0x41EF40 (AllocBlock: the "Sizes mismatch." check, refill and
+ *   debug mark through BlockPool::Refill and BlockPool::Mark) and free 0x41EFB0 (FreeBlock: the debug check 0x588910,
+ *   kept original, then the head of the free list).
+ *   Verification: build; checkrets 0 mismatches; Romans 1 seed traces identical with the hooks left out (7 of 7 lines);
+ *   the alloc was hit 19 times in a Romans 1 run (the buildings). CountOf and CountFor: the AI test map hits 186769 and
+ *   2958 times. FirstFor and HasManakopterHallWithin: no runtime hit seen (HasManakopterHallWithin is not confirmed as
+ *   hit in a run; romans1 seed A/B identical with it skipped).
  */
 
 /* CBuildingLists.cpp - CBuildingLists (CBuildingLists.hpp): FirstObject 0x426020, and the building pool's alloc 0x41EF40 and free 0x41EFB0.

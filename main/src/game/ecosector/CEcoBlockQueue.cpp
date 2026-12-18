@@ -1,5 +1,7 @@
-/* game/ecosector/CEcoBlockQueue.cpp - CEcoBlockQueue::Reset (0x4F6BD0), IsEmpty (0x4F6C70), Init (0x4F6C00), FindStart (0x4F6F00),
-   OwnsEntryChain (0x4F6FC0) and NextCell (0x4F6C90), with their thunks. */
+/* game/ecosector/CEcoBlockQueue.cpp - CEcoBlockQueue: Reset (0x4F6BD0, zeroes the struct and returns this), IsEmpty (0x4F6C70,
+   head == tail), Init (0x4F6C00, the constructor), FindStart (0x4F6F00, the start scan over the passable cells), OwnsEntryChain
+   (0x4F6FC0, the record-chain check), and NextCell (0x4F6C90, the BFS step: pops the head cell and enqueues its passable, unvisited
+   neighbours), with their thunks. FindStart and OwnsEntryChain are reached only through Init. */
 #include "game/map/TileRecord.hpp"
 #include "game/ecosector/CEcoBlockQueue.hpp"
 

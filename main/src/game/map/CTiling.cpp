@@ -1,6 +1,18 @@
 /**
  * @file CTiling.cpp
- * @brief CTiling (game/map/CTiling.hpp): the table readers of its vtable (slots 9 and 10)
+ * @brief CTiling (game/map/CTiling.hpp): the table readers and writers of its vtable (slots 9 and 10), the owner bits and the block tables
+ * @details
+ *   `MarkOwnerBits` (0x51C1A0, cdecl, two arguments: the position, the owner); `CreateTile` (0x51E880, cdecl, two arguments: flags and
+ *   position; returns the index); `CopyTile` (0x51E8D0, cdecl, one argument; returns the new index). Random map hits: CreateTile 51,
+ *   CopyTile 22, UnlinkTile 39.
+ *   `BlockFlags` (0x51C080, cdecl, two arguments: x, y; reads only; returns the OR of the block's bytes and its neighbours; 1024 hits from
+ *   original callers). `ClearOwnerBits` (0x51C270, cdecl: the position and the owner; the neighbour calls of the original are read-only and
+ *   their results unused, so they are not made). `FreeRecord` (0x51E920, cdecl, one argument; TileRecord::Release calls it directly).
+ *   `BlockOwners` (0x51C030, cdecl, two arguments: x, y; reads only; the owner bits of a block from its tile list).
+ *   `RebuildBlockTables` (0x51C100, cdecl, no arguments): clears 0x2100 bytes at 0x8327A8, then writes the owner bytes at 0x832828 and the
+ *   flag bytes at 0x832829 for the n by n blocks, n = map size at 0x6829A8 >> 4.
+ *   Checked: checkrets 0 mismatches; random map 3198 of 3198 installed, 27 E06D7363 lines; romans1 seed trace with the hook on and skipped:
+ *   130 of 131 lines compared, identical.
  */
 
 #include "s4.h"

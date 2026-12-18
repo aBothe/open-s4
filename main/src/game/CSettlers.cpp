@@ -1,9 +1,23 @@
 /**
  * @file CSettlers.cpp
- * @brief CSettlers (guess: no RTTI; the settler manager at 0x72C450): Report (0x455660) and the Lookup thunk (0x455720)
+ * @brief CSettlers (our name, no RTTI; the settler manager at 0x72C450): Report (0x455660) and the Lookup thunk (0x455720)
  * @details
- *   Report (0x455660, thiscall, id, x, y; ret 0xC, hooked): searches the 1000-entry neighbour table at 0x66E6ED (pairs of signed bytes, x then y, 4 bytes a step) for the first free cell (inside the square map, no id in the cell word 0x681E08, the record of the cell at 0x681DFC with a sector in its TileRecord). The id goes into the cell, the settler (CObjectList::Instance()[id]) gets pos = (x << 16) + y, and it sends its own goal (GoalTable::SendOwnGoal, rebuilt). Boundary (original): none (the goal send is rebuilt). Note: the packed pos here is (x << 16) + y, while ObjectBase.hpp names x in bits 4..15 and y in 20..31: one of the two is wrong and is not yet settled. The x and y arguments were swapped in the first commit (fixed: nx = y + byte at ebx, ny = x + byte at ebx-1).
+ *   The manager holds the settlers' `util::BlockPool` first, then three 9 x 67 dword tables. `util::BlockPool` has the pool
+ *   discipline as methods (`AllocBlock(size)` with the "Sizes mismatch." throw, `FreeBlock(block)`); the settler, animal, pile,
+ *   building and deco pools call them on their own pool, and the settler and animal allocs also throw on a too large size, as the
+ *   original. The pool users (`CSettler::AllocBlock/FreeBlock`, `NearestObject`, the big temple role, the call-event roles and the
+ *   settler save write) read the object only through `CSettlers::Instance()`.
+ *   Report (0x455660, thiscall, id, x, y; ret 0xC, hooked): searches the 1000-entry neighbour table at 0x66E6ED (pairs of signed
+ *   bytes, x then y, 4 bytes a step) for the first free cell (inside the square map, no id in the cell word 0x681E08, the record of
+ *   the cell at 0x681DFC with a sector in its TileRecord). The id goes into the cell, the settler (`CObjectList::Instance()[id]`)
+ *   gets pos = (x << 16) + y, and it sends its own goal (`GoalTable::SendOwnGoal`, rebuilt). Boundary (original): none.
+ *   Open: the packed pos here is (x << 16) + y, while ObjectBase.hpp names x in bits 4..15 and y in 20..31; one of the two is wrong
+ *   and is not yet settled.
  *   Lookup (0x455720, thiscall, a, b; ret 8, hooked): the dword at this + 0x1C + (67 * a + b) * 4; inline in the header, the thunk is here.
+ *   PlaceOrder (0x455370) is still original and is called through the class.
+ *   Checked: checkrets 0 mismatches; seed traces on Romans 1 and the dark test map identical with the four hooks skipped and with
+ *   the baselines (`Lookup` ran 26 and 87 times, `AllocBlock` 161 and 109 times from original callers); a random map renders and
+ *   exits normally. Not exercised: `Report`, the settler save and `PlaceOrder`.
  */
 
 #include "game/map/TileRecord.hpp"

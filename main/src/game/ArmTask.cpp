@@ -1,5 +1,21 @@
-/* game/ArmTask.cpp - 0x440920 (see the header). The chosen object is a CCart-layout object (the CCart accessors are called on it, as
-   the original does). The two path results are not read by the original; each call gets its own 0x58-byte result buffer. */
+/**
+ * @file ArmTask.cpp
+ * @brief game::simulation::ArmTask (0x440920): arms an object with a task
+ * @details
+ *   ArmTask (0x440920, thiscall, three stack arguments; ret 0xC; bool; a name guess; the owner is not named). It refuses
+ *   when KeyPairCount(3, flag) is nonzero or +0x290 is set. It picks the chosen object: the nearest of kinds 2 and 4 by
+ *   FindNearestObject, or the pending object, or self. It refuses when the chosen object has +0x138 set or when neither
+ *   FindPath (0x518730, rebuilt) finds a path. Then KeyPairAdd(chosen id, 3, flag), and on the chosen object SetObjectIdB,
+ *   SetObjectIdA, SetPending138(2) and either the pending branch (SetFlag128(0), NotifyBuildings, SetFlag13D) or the task
+ *   branch (position to +0x12C, SetFlag128(1), SetFlag12A(0), the EntityTask {0x5C2524, 0x11, 0xD, 0, target position, 0}
+ *   through vtable slot 20, SetFlag13D).
+ *   The chosen object is a CCart-layout object (the CCart accessors are called on it, as the original does). The two path
+ *   results are not read by the original; each call gets its own 0x58-byte result buffer. The SEH frame of the original is
+ *   not reproduced (no destructor calls in the body). The EntityTask vtable is the one the original uses at this site
+ *   (0x5C2524; the open 0x5C2224 discrepancy is not resolved here).
+ *   Verification: checkrets 0 mismatches; romans1 identical (6 of 6, hook on vs off); random-map runs through. Verified by
+ *   reading and the gates; the task branch is probably not reached in romans1.
+ */
 #include "msvc6.h"
 #include "game/ArmTask.hpp"
 #include "game/objects/CCart.hpp"

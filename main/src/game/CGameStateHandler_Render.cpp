@@ -1,8 +1,14 @@
 /**
  * @file CGameStateHandler_Render.cpp
- * @brief -
+ * @brief CGameStateHandler, the render part of S4_Main
  * @details
- *   CGameStateHandler, the render part: creating and configuring GfxEngine.dll's
+ *   Creating GfxEngine.dll's IGfxEngine (0x4EC130); the render configuration from the settings and the window with its
+ *   fallbacks and error messages (0x4EC270); window styles and size (0x4ED2B0); the GUI graphics manager (0x4EC900);
+ *   checking and switching resolutions, and between menus and game, with the GUI graphics sets of the local player's
+ *   race (0x4ECBC0, 0x4ECC90); drawing a game frame (CStateGame::DrawGame, 0x4C6110); and the map callbacks that
+ *   GfxEngine calls: map arrays (0x4C64B0), object layer (0x476D00), minimap colours (0x402DD0), icon layer
+ *   (0x402F20 / 0x402F30) and owner ids (0x402F90). GfxEngine.dll itself and the objects' own drawing data
+ *   (vfunc 5) stay original.
  */
 
 /*

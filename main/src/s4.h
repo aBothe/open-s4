@@ -4,7 +4,7 @@
  * Everything listed here still lives in the original executable: global
  * variables, imports, and the functions that have NOT been rebuilt (they keep
  * their Ghidra-style names, FUN_xxxxxxxx, where their purpose is unknown).
- * The rebuilt free functions are declared at the bottom.
+ * The rebuilt free functions are declared at the bottom. The class headers it still includes are trimmed as globals get owners.
  *
  * Every class has its own header, <folder>/<ClassName>.hpp. s4.h does not include the class
  * headers: each .cpp (and header) includes the ones it uses, by path. The headers hold the

@@ -3,6 +3,8 @@
  * @brief CTextMsgHandler
  * @details
  *   the message line of the game screen (CTextMsgHandler, 0x4F5850-0x4F6730)
+ *   The message queue is a global vector at 0x7D20D0. Seed traces identical; a quick save shows the same message icon as the original.
+ *   Not exercised: the texts in a screenshot, timers running out.
  */
 
 /*

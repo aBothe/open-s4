@@ -1,4 +1,12 @@
-/* game/ai/taskforce/CAITaskForcePriests.cpp - CAITaskForcePriests (see CAITaskForcePriests.hpp). */
+/**
+ * @file CAITaskForcePriests.cpp
+ * @brief CAITaskForcePriests (namespace game::ai::taskforce): the priest task force base
+ * @details
+ *   IsAddEntityOk (0x516DA0, vtable 0x5F7844 slot 9, static, stdcall, ret 4): true when the entity's kind nibble
+ *   (AIObjectTable::ObjectKindNibble) is 6; else it logs the game's string at 0x660330 through 0x508FA0 and returns false.
+ *   ScalarDtor (0x516AB0, vtable 0x5F7844 slot 2) runs the shared body (CAITaskForceEx::ScalarDtor, 0x50CB70).
+ *   The class derives from CAITaskForceDerived. The Roman, Viking, Maya and Trojan variants are in their own files.
+ */
 #include "s4.h"
 #include "game/ai/taskforce/CAITaskForcePriests.hpp"
 #include "game/ai/taskforce/CAITaskForceEx.hpp"

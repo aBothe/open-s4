@@ -1,8 +1,10 @@
 /**
  * @file CStateGame_Options.cpp
- * @brief CStateGame
+ * @brief CStateGame: the in-game options (`SGameOptions` at +0xE4, `SPlayerOption`)
  * @details
- *   CStateGame: the in-game options (graphics, sound, messages, scrolling)
+ *   FillOptions (0x4C66F0), ApplyOptions (0x4C6CE0), ApplySoundOptions (0x4C7230), CheatCommand (0x4C70D0, "!win").
+ *   The GUI controller's Refresh (0x561430) stays original. Run at every game start: seed traces identical, and the end
+ *   statistic screen works after them. The options panels themselves were not opened.
  */
 
 /*

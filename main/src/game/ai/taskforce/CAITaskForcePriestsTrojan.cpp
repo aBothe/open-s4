@@ -1,4 +1,10 @@
-/* game/ai/taskforce/CAITaskForcePriestsTrojan.cpp - CAITaskForcePriestsTrojan (see CAITaskForcePriestsTrojan.hpp). */
+/**
+ * @file CAITaskForcePriestsTrojan.cpp
+ * @brief CAITaskForcePriestsTrojan (namespace game::ai::taskforce): the trojan priest task force
+ * @details
+ *   ScalarDtor (0x516CF0, vtable 0x5F7880 slot 2) runs the shared body (CAITaskForceEx::ScalarDtor, 0x50CB70).
+ *   A subclass of CAITaskForcePriests; its vtable differs only in slot 2.
+ */
 #include "s4.h"
 #include "game/ai/taskforce/CAITaskForcePriestsTrojan.hpp"
 #include "game/ai/taskforce/CAITaskForceEx.hpp"

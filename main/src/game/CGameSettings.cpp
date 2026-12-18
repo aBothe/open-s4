@@ -1,8 +1,13 @@
 /**
  * @file CGameSettings.cpp
- * @brief CGameSettings
+ * @brief CGameSettings: the game settings (the object at `g_gameSettings`)
  * @details
- *   the settings of the game to start or being played (CGameType.cpp of the original; the
+ *   The settings of the game to start or being played (`CGameType.cpp` of the original): constructor, Reset and
+ *   destructor (0x4ED920, 0x4EDAB0, 0x4EDF10). LoadMap (0x4EE590): a map through MapAccess.dll with its description,
+ *   briefing texts, players, teams, races and preview, or a savegame header. The map checksum test (0x4EE140), small
+ *   members (0x4EFDD0-0x4EFF60) and ShowHtml (0x4ED430).
+ *   Bug 80 is fixed here: Reset also zeroes the figure index m_158, which the original leaves uninitialised and the
+ *   network lobby reads (see BUGS.md).
  */
 
 /*

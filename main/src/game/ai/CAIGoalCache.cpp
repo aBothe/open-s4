@@ -1,6 +1,8 @@
 /**
  * @file CAIGoalCache.cpp
  * @brief CAIGoalCache (namespace game::ai): Load (slot 0, 0x50B720) and Save (slot 1, 0x50B770).
+ * @details
+ *   The vtable is 0x5F73FC.
  */
 
 /*

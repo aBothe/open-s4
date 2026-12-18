@@ -1,6 +1,8 @@
-/* game/ecosector/CEcoPointerList.cpp - CEcoPointerList::Size (0x4FE3E0), At (0x4FE400), FindByKey (0x4FE600), Lookup (0x4FE4E0)
-   and LookupInRange (0x4FE580), with their thunks. The original's out-pointer slots for the key pair are local variables here;
-   the caller never reads them back, so the result is the same. */
+/* game/ecosector/CEcoPointerList.cpp - CEcoPointerList: Size (0x4FE3E0, (end - begin) / 4, 0 when begin is null), At (0x4FE400, 0
+   when out of range), FindByKey (0x4FE600, the first element whose ReadKey pair equals (a, b), 0 when none), Lookup (0x4FE4E0,
+   Lookup(kind, x, y) for kinds 0x10, 0x20 and 0x40 with one to three levels of FindChild/Child) and LookupInRange (0x4FE580, Lookup at
+   the centre, then over a square of radius r), with their thunks. The out-pointer slots of the key pair are local variables here; the
+   caller never reads them back, so the result is the same. */
 #include "game/ecosector/CEcoPointerList.hpp"
 #include "game/ecosector/CEcoTreeNode.hpp"
 

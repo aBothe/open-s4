@@ -1,8 +1,14 @@
 /**
  * @file CExtraCD.cpp
- * @brief CExtraCD, CScreenManager
+ * @brief CExtraCD (the add-on base), CScreenManager
  * @details
- *   CExtraCD, the base of the add-ons ("extra CDs"): the cached detection and the screen switching. Test switch (not in the original, off by default): `S4REBUILD_FORCE_ADDONS=MissionCD2,MissionCD3` reports the named add-ons as installed, skipping their file and registry checks, so their menus can be reached on a machine without that CD (this machine has neither "Die Neue Welt" nor "Große Feldzüge"). The files of those add-ons are then missing: the menus may show missing graphics. The log names the forced add-on.
+ *   Add-on detection (CMissionCD, CAddOn, CMissionCD2 = "Die Neue Welt", CMissionCD3), the map add-on check, random
+ *   races, and the add-on's GUI set loader (CExtraCD::LoadGuiSet, 0x4E4180). The cached detection and the screen
+ *   switching are the base's own code. Test switch (not in the original, off by default):
+ *   `S4REBUILD_FORCE_ADDONS=MissionCD2,MissionCD3` reports the named add-ons as installed, skipping their file and
+ *   registry checks, so their menus can be reached on a machine without that CD (this machine has neither "Die Neue
+ *   Welt" nor "Große Feldzüge"). The files of those add-ons are then missing: the menus may show missing graphics.
+ *   The log names the forced add-on.
  */
 
 /*

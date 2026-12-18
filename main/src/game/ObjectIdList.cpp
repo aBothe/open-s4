@@ -1,4 +1,16 @@
-/* game/ObjectIdList.cpp - see the header. Both walks use the same node layout as msvc6::List (next +0, prev +4, id word +8). */
+/**
+ * @file ObjectIdList.cpp
+ * @brief game::simulation::NotifyObjectIdsSlot20 (0x47A240) and NotifyObjectIdsAndClear (0x47A160)
+ * @details
+ *   NotifyObjectIdsSlot20 (0x47A240, thiscall, one argument; ret 4): for each node of the std::list of object ids (head
+ *   at list+4, id word at node+8), the object's virtual slot 20 is called with the argument. There is no null check (the
+ *   original dereferences).
+ *   NotifyObjectIdsAndClear (0x47A160, thiscall, no arguments; ret 0): slot 17 with (0, 0) for each node whose id is
+ *   positive and whose object is not null. Then every node is unlinked, freed with game_delete and the size decremented.
+ *   Both walks use the same node layout as msvc6::List (next +0, prev +4, id word +8). The owner is not named.
+ *   Verification: checkrets 0 mismatches; romans1 identical (6 of 6, hook on vs off); random-map runs through. Verified by
+ *   reading and the gates; these walks may not run in romans1.
+ */
 #include "msvc6.h"
 #include "util/GameHeap.hpp"
 #include "game/ObjectIdList.hpp"

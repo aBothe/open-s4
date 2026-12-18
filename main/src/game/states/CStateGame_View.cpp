@@ -1,8 +1,11 @@
 /**
  * @file CStateGame_View.cpp
- * @brief CStateGame
+ * @brief CStateGame: the view, zoom, pause and the orders sent to the GUI controller
  * @details
- *   CStateGame: the view (scroll offsets, zoom), pause and the orders sent to the GUI controller
+ *   CStateGame's view: UpdateView (0x4CA8C0), CenterOn (0x4CAA30), ZoomUp / ZoomDown (0x4CA6C0, 0x4CA7C0: x87 code as
+ *   the original's, event 0x25D), BorderScroll (0x4CA9B0), ResetViewRect (0x4CA9F0), TogglePause (0x4C6530),
+ *   TicksAllowed (0x4C7520), SendOrder (0x4C65C0), ScreenToMinimap (0x4C6690).
+ *   Checked: the view after wheel zoom in Romans 1 equals the original's (screenshots); seed traces identical.
  */
 
 /*

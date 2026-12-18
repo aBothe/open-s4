@@ -1,5 +1,17 @@
-/* game/ai/CAIResourceMap.cpp - the init of the AI's resource map (0x50E280), see CAIResourceMap.hpp for the globals.
- * The callees stay original, behind the macros below (all cdecl, ret 0 unless said). */
+/**
+ * @file CAIResourceMap.cpp
+ * @brief game::ai::CAIResourceMap: the AI's resource map (Init 0x50E280, Stop 0x50E880, SetupConstants 0x50DFD0)
+ * @details
+ *   Init (0x50E280, cdecl, static; the class game::ai::CAIResourceMap in CAIResourceMap.hpp): clears the tables, sets
+ *   the block count n = width >> 4 and 0x805E28 = (n*n+0x2F)/48, then two passes over the blocks through 0x50E390,
+ *   0x50E530, 0x50E6A0 and 0x50E430. The width check reports through BB_Support. CAIMain::Start calls it.
+ *   Stop (0x50E880, cdecl, static): clears the ready flag at 0x805EC0; called from CAIMain::Stop.
+ *   SetupConstants (0x50DFD0, cdecl, static): sets the 16 dwords at 0x805E74 to 7 and four constants; called from Init.
+ *   The callees stay original, behind the macros above.
+ *   Verification: checkrets 0 mismatches; romans1 and dark-test A/B identical for all three (the original run with the
+ *   hook skipped). Stop's runtime path is not reached by the seed traces. The random map gives 27 CRASH lines
+ *   (0xE06D7363) with Init.
+ */
 #include "msvc6.h"
 #include "game/ai/CAIResourceMap.hpp"
 

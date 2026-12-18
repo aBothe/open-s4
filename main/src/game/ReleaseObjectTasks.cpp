@@ -1,4 +1,14 @@
-/* game/ReleaseObjectTasks.cpp - see the header (0x469C70). The SEH frame of the original is not reproduced. */
+/**
+ * @file ReleaseObjectTasks.cpp
+ * @brief game::simulation::ReleaseObjectTasks (0x469C70): the release of an object's tasks
+ * @details
+ *   ReleaseObjectTasks (0x469C70, thiscall, no arguments; ret 0; the SEH frame is not reproduced). Walks 0x526040 on the
+ *   object; a pending value at +0x18 goes to vtable slot 50; a type 9 task goes to the list at +0x98, which is then
+ *   cleared; then UnregisterFromLogicUpdate (0x476940), RemoveFromOwnerBucket, and virtual slot 11 of the global at
+ *   0x65F01C. The class name is not known.
+ *   Verification: checkrets 0 mismatches; romans1 identical (6 of 7 lines, 6 compared, 0 different); random-map runs
+ *   through. Verified by reading and the gates; the release may not run in romans1.
+ */
 #include "msvc6.h"
 #include "game/CEntityEvent.hpp"
 #include "game/ObjectIdList.hpp"

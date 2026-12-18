@@ -3,6 +3,16 @@
  * @brief the AI's object table: the packed position of an object by id (namespace game::ai)
  * @details
  *   0x5082E0 (cdecl): the table at 0x738A4C holds a pointer per id; the packed position is the dword at +0x18 of the object.
+ *   ObjectDword4 (0x508230, cdecl): 0 when the id is not positive or the object is missing, else the dword at +4 of the object.
+ *   ObjectWordC (0x5082C0, the word at +0xC) and ObjectListKindIs11 (0x508940, the list's byte at +0xC is 0x11) serve the Geologists tick (0x505810) and the Pioneers tick (0x5061A0).
+ *   ObjectFlag24Or25 (0x5082F0) and ObjectFlag25 (0x508310): bits 24 and 25 of field14 (+0x14); false for no object. ObjectFlag24Or25AndSerial (0x508330) adds a serial check (+0x04 equals the argument); it is the test of CAIAgentAttack::CheckTarget.
+ *   ObjectByte20HighNibble (0x5083A0), ObjectSetField14Bits (0x5083C0) and ObjectClearField14Bits (0x5083E0): no check of the object pointer, as the original.
+ *   PostPlaceEvent (0x5085F0): the object, cast to IMovingEntity, gets a CEntityEvent (event 0x11, type 0xD) through its vtable slot 20. The meaning (placing a unit) is a guess from the callers.
+ *   BuildingWord2AOrZero (0x5089A0): the word at +0x2A when the object is a building (kind 0x08), else 0.
+ *   AttachRecord (0x508400): the holder record of an id. With flag bit 0, no field10 and the field14 bits 0x3000000 set, it allocates a zeroed 0x18-byte record and attaches it; otherwise it returns the current field10. This fixes the 0x51230D crash of the earlier port, which returned null when field10 was set.
+ *   PostPlaceEvent casts with the RTTI descriptors 0x626AD8 and 0x626D00; the event vtable is 0x5C2524.
+ *   ObjectKindNibble (0x5084C0, cdecl): field14 & 0xF of the object. ObjectKindNibbleFlagged (0x508360): the object exists, its kind nibble is the kind, and bit 24 or 25 of field14 is set.
+ *   ObjectField14 (0x508390, cdecl): no null check, kept as an original bug (BUGS.md 143).
  */
 
 /*

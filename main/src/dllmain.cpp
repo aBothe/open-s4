@@ -3,6 +3,8 @@
  * @brief CAddOn, CClient, CClientList, CEcoSector, CEcoSectorIterator, CEcoSectorManager
  * @details
  *   S4Rebuild.dll: installs the rebuilt functions into S4_Main.exe.
+ *   kHooks[] is the hook table: {original address, its expected first 5 bytes, the replacement, a name}. The DLL checks the bytes
+ *   before it installs a hook.
  */
 
 /*

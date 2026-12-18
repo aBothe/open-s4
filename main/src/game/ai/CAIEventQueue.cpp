@@ -1,6 +1,17 @@
 /**
  * @file CAIEventQueue.cpp
- * @brief CAIEventQueue (namespace game::ai): Front (slot 2, 0x509D20) and Save (slot 1, 0x50A0D0).
+ * @brief CAIEventQueue (namespace game::ai): vtable 0x5F6470, no base; Load, Save and Front rebuilt.
+ * @details
+ *   Complete: the vtable has three code slots, all rebuilt.
+ *   Front (slot 2, 0x509D20, stdcall, ret 0xC): copies the item at the head; with the flag it takes the item; when the head reaches
+ *   the count the vector is emptied.
+ *   Save (slot 1, 0x50A0D0, ret 8): tag 0x221AE300, head, count, the 16-byte items through the stream's vtable +0x10, tag 0x221AE301.
+ *   Load (slot 0, 0x509E60, ret 8): tag 0x221AE300, a check (0x10, 0x10), the head, the count; each item is read as 16 bytes (the
+ *   stream's vtable +0x00) and pushed at the end; when the vector is full it grows (new size = size + (1, or size when size > 1), the
+ *   items copied, the new item stored, the old block freed through 0x5AFEF6, first, last and end set); tag 0x221AE301.
+ *   The original's first copy loop of the old items is never run by the compiled code and is left out.
+ *   The helpers 0x50A1A0, 0x50A1F0, 0x50A170 and 0x50A190 are not called: their work is written out in the port.
+ *   Layout: head at +4, vector at +8 (first +0xC, last +0x10, end +0x14).
  */
 
 /*

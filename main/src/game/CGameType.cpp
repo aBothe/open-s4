@@ -1,8 +1,9 @@
 /**
  * @file CGameType.cpp
- * @brief -
+ * @brief CGameType: the hook entry points of CGameType (CGameType.hpp)
  * @details
- *   the hook entry points of CGameType (CGameType.hpp)
+ *   The entry points of CGameType at 0x5839F0, 0x583A00 and 0x583A10. The game settings object itself is in
+ *   CGameSettings.cpp.
  */
 
 /* CGameType.cpp - the hook entry points of CGameType (CGameType.hpp) */

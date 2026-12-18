@@ -1,8 +1,11 @@
 /**
  * @file CStateLocalType.cpp
- * @brief CGameStateHandler, CStateLocalType
+ * @brief CGameStateHandler, CStateLocalType: the single player screens
  * @details
- *   CStateLocalType, the "Single Player" screen (dialog 7): campaign / free game, AI level
+ *   CStateLocalType, the "Single Player" screen (dialog 7): campaign or free game, AI level. CStateCampaign3X3 ("The
+ *   Three Races Campaign", dialog 8). CStateBriefing, the mission briefing (dialog 0xA): OK loads the map and starts
+ *   the game. CStateEndStatistic, the statistics (dialog 0xD). Their dialog procedures, and the campaign progress in
+ *   `MiscData2.cfg`.
  */
 
 /*

@@ -1,5 +1,8 @@
-/* game/ObjectByteFields.cpp - the accessors 0x468BD0, 0x468BE0 and 0x468BF0 (see the header). The original reads the argument
-   as a byte (the low byte of the stack word), so the thunks take it as unsigned and store the low byte. */
+/* game/ObjectByteFields.cpp - three accessors of an object of unnamed class (owner not named yet). GetDwordB8 (0x468BD0, thiscall, no
+   arguments; returns the dword at +0xB8), SetByteB4 (0x468BE0) and SetByteB5 (0x468BF0): thiscall with one byte argument (ret 4) that
+   store the byte at +0xB4 and +0xB5. The original reads the argument as a byte (the low byte of the stack word), so the thunks take it
+   as unsigned and store the low byte. SetDwordB8 (0x468BC0) is in ObjectTaskArm.cpp. Checked: checkrets 0 mismatches; romans1
+   identical; random-map runs through. */
 #include "s4.h"
 #include "game/ObjectByteFields.hpp"
 

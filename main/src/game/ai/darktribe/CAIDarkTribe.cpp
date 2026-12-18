@@ -2,16 +2,38 @@
  * @file CAIDarkTribe.cpp
  * @brief CAIDarkTribe (namespace game::ai, vtable 0x5F5790): the member functions of the owner object and the hook thunks.
  * @details
- *   Slot 4 (0x4FF3B0, stdcall with the object and a kind; ret 8): for kind 0x31 the cell vector's first and last pointers
- *   (+0x2078, +0x207C) give a difference; the result is true when that difference, with its two low bits cleared, is above 0.
- *   For any other kind, or when the first is 0, the result is false.
- *   Slot 3 (0x4FF320, stdcall with the object; ret 4): the first id of the object's list (ListIdAt 0) is taken; when the
- *   count at +0x2070 is not 0, every list node with that id is unlinked and deleted (the count goes down by one for each),
- *   and the flag byte +0x24 is set when the count is below 10. The result is the first id (0 when the list is empty).
- *   ListIdAt (0x5005D0, stdcall, object and index; ret 8): the id of the node at the index (the head's next, then the next
- *   pointer for each step); 0 when the index is negative or not below the count.
- *   The free S4R_CAIDarkTribe_* functions at the end are the hook thunks: they keep the calling convention of the original
- *   and forward to the member.
+ *   The class has named fields at pinned offsets; its functions are members, and the S4R_CAIDarkTribe_* hooks are thunks.
+ *   CAIDarkTribe::Current() is the live object pointer at 0x7D2814. Landscape, HexOffset, MapSector and CTiling own the map globals it reads.
+ *   Slot 1 (0x4FEEF0, stdcall, ret 4): the teardown wrapper, rebuilt as S4R_CAIDarkTribe_Slot1_4FEEF0. It calls the original 0x5014D0,
+ *   0x500700 and 0x500F30 in that order.
+ *     0x500F30 is ported as CAIDarkTribe::SweepRecords (hooked as S4R_CAIDarkTribe_RecordSweep_500F30); it shares RecordCellIfNew with 0x4FFC90.
+ *     0x5014D0 is ported as CAIDarkTribe::RequestManakopterHall (hooked as S4R_CAIDarkTribe_RequestManakopterHall_5014D0): it orders a
+ *     manakopter hall (building kind 0x50) when none stands, the timer is due and 0x428AE0 finds a site. The timer and site branches are
+ *     checked by reading only.
+ *     0x500700 is ported as CAIDarkTribe::ExpandFrontier (hooked as S4R_CAIDarkTribe_ExpandFrontier_500700). The frame read at 0x50079E is
+ *     the zeroed vector `first`; see docs/remaining-ai-economy.md. The insert, remove and candidate branches are not observed by the seed runs.
+ *   Slot 2 (0x4FF040, stdcall with the object and the packed position; ret 8): returns a list id or a cell id near the position, or 0
+ *     (list node in the block, then the own cell, then the neighbouring blocks). Rebuilt as S4R_CAIDarkTribe_Slot2_4FF040. Not reached by the
+ *     dark-test or romans1 seed runs.
+ *   Slot 3 (0x4FF320, stdcall with the object; ret 4): removes every node of the list (head at +0x206C, count at +0x2070) whose id is the first
+ *     id, and sets the flag byte +0x24 when the count falls below 10. Rebuilt as S4R_CAIDarkTribe_Slot3, with the list index helper 0x5005D0
+ *     (S4R_CAIDarkTribe_ListIdAt, stdcall, ret 8). Not reached in a 20 s specialist run.
+ *   Slot 4 (0x4FF3B0, stdcall with the object and a kind; ret 8): for kind 0x31 the difference of the dwords at +0x2078 and +0x207C, with its
+ *     two low bits cleared, is above 0 (and the start is not 0). Rebuilt as S4R_CAIDarkTribe_Slot4. For any other kind the result is false.
+ *   Slot 5 (0x4FF3E0, stdcall with the type; ret 8; CAIDarkTribe::Slot5): for type 0x31, when the cell lookup 0x500C20 (called by address;
+ *     stdcall, ret 4) gives a non-zero result, a CEvn_Logic (type 0x13A1, wParam the type, lParam the result, sender the byte at +4, now named
+ *     `player`) goes to the session through the inline CNetGame::Send (0x57C980, thiscall, ret 4; src/game/net/CNetGame.hpp). Returns true
+ *     when sent. The original's SEH frame is not modelled. Whether the lookup result is non-zero in the one dark-test hit is not verified, so
+ *     the send path is not seen at runtime.
+ *   Slot 6 (0x4FEF10, stdcall with the object, x, y and a flag; ret 0x10): removes the list nodes with the id, sets +0x24 when the count is below
+ *     10, and takes the flagged exit (eax = cell | 1) or visits 0x4FFA10. Rebuilt as S4R_CAIDarkTribe_Slot6_4FEF10. Not reached by the seed or
+ *     specialist runs. Its leaves are rebuilt too: the vector index search 0x500460 (S4R_CAIDarkTribe_IndexOfValue, stdcall, ret 8; -1 when
+ *     absent), the entry flag test 0x501350 (S4R_CAIDarkTribe_EntryFlagged, stdcall, ret 8) and the list node removal 0x501730
+ *     (S4R_CAIDarkTribe_ListRemove, thiscall on the list at +0x2068 with the count at +8, ret 8). Slot 6 also needs 0x4FFA10 (large), 0x500310
+ *     and 0x4FFC90, which are not rebuilt.
+ *   ListIdAt (0x5005D0, stdcall, object and index; ret 8): the id of the node at the index (the head's next, then the next pointer for each
+ *     step); 0 when the index is negative or not below the count.
+ *   The free S4R_CAIDarkTribe_* functions at the end are the hook thunks: they keep the calling convention of the original and forward to the member.
  */
 
 /* game/ai/CAIDarkTribe.cpp - CAIDarkTribe */

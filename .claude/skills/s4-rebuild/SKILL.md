@@ -7,7 +7,7 @@ description: Rebuild (decompile to C++) functions of S4_Main.exe (The Settlers I
 
 Project: this repository, `Exe\decomp\rebuild\` in the game folder (the game is two levels up: `..\..\S4_Main.exe`;
 paths below starting with `Exe\`, `Config\` or `Log\` are relative to the game folder, the others to the repository).
-Read `README.md` first: layout and use. The bugs found so far are in `BUGS.md`.
+Read `README.md` first ("Source files": the layout and where each file's details are). The bugs found so far are in `BUGS.md`.
 
 ## Shell: always PowerShell for build and test
 - Run every build, test and tool command through the PowerShell tool, never Bash: `build.cmd`, `tools\test\*.ps1`,

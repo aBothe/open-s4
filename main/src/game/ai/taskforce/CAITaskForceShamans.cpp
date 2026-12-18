@@ -1,4 +1,20 @@
-/* game/ai/taskforce/CAITaskForceShamans.cpp - CAITaskForceShamans (see CAITaskForceShamans.hpp). */
+/**
+ * @file CAITaskForceShamans.cpp
+ * @brief CAITaskForceShamans (namespace game::ai::taskforce): the shamans task force
+ * @details
+ *   ScalarDtor (0x515390, vtable 0x5F766C slot 2) runs the shared body (0x50CB70).
+ *   StepState (0x517AB0, vtable slot 10 of 0x5F766C, thiscall, ret 0): byte34 = 8, then a switch on byte35 over 0x6B..0x70.
+ *   0x6B sends a message to each member (SendEvent1C), sets byte35 = 0x6C and SetState(9). 0x6C requires bit 0x8000 of each
+ *   member's ObjectField14 (0x508390), then SetState(8). 0x6F requires IsShamanGoalStateAtMostZero on every member, then SetState(0xA).
+ *   0x70 requires SendEvent3IfKind36 on every member, then byte35 = 0x6F. 0x6D, 0x6E and the rest call RunSubState (0x516260) by address.
+ *   SendEvent1C (0x5086A0, cdecl, (id, data0), ret 0) and SendEvent3IfKind36 (0x508800, cdecl, (id, data0), returns bool): the object
+ *   table entry is cast to IAnimatedEntity (__RTDynamicCast 0x5B03B0; IEntity descriptor 0x626AD8, IAnimatedEntity 0x626AF0); a
+ *   CEntityEvent (vtable 0x5C2524) with event 0x1C, or 3 for 0x508800, goes to vtable slot 20. 0x508800 also requires the kind word
+ *   +0x0C of the animated part to be 0x36.
+ *   IsShamanGoalStateAtMostZero (0x5087D0, cdecl, (id), returns bool): the object must be a settler (ObjectKind::Settler, +0x0A) with
+ *   type word 0x36 (+0x0C); its shaman role (CSettler::role at +0x64, a CShamanRole) must have goalState (+0x6C) at most 0.
+ *   The class derives from CAITaskForce, not CAITaskForceDerived (its slot 10 is 0x517AB0).
+ */
 #include "s4.h"
 #include "game/ai/taskforce/CAITaskForceEx.hpp"
 #include "game/ai/taskforce/CAITaskForceShamans.hpp"

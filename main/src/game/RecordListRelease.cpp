@@ -1,5 +1,10 @@
-/* game/RecordListRelease.cpp - 0x462CA0 (see the header). The one caller is at 0x4629BA, a thiscall on the same object with ecx
-   set again after the call, so the value the original leaves in ecx is not read. */
+/* game/RecordListRelease.cpp - game::ReleaseFlaggedRecords (0x462CA0, thiscall, no arguments; ret 0). Owner class not named.
+   It releases each flagged record (byte +4 nonzero) of the 16-byte record list from +0xB4 to +0xB8 through
+   CMapObjectMgr::ReleaseId (0x455550, the global manager), then sets end := begin. The original's compaction loop after the walk
+   compares a value with itself, so it never runs; it is not written. The one caller (0x4629BA) is a thiscall on the same object with
+   ecx set again after the call, so the value the original leaves in ecx is not read.
+   Checked: checkrets 0 mismatches; romans1 identical (6 of 6, hook on against off); random-map runs through. Verified by reading the
+   disassembly and the gates; the caller path may not run in romans1. */
 #include "msvc6.h"
 #include "game/RecordListRelease.hpp"
 #include "game/CMapObjectMgr.hpp"

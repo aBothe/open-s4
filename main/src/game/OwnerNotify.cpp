@@ -1,4 +1,14 @@
-/* game/OwnerNotify.cpp - 0x46E0D0 (see the header). */
+/**
+ * @file OwnerNotify.cpp
+ * @brief game::simulation::NotifyOwnerObject (0x46E0D0)
+ * @details
+ *   NotifyOwnerObject (0x46E0D0, thiscall, no arguments, ret 0; a name guess; the owner class is not named): when the
+ *   int at +0xA8 is positive and the object table 0x738A4C has an object at that index, its virtual slot 31 (+0x7C) is
+ *   called with this object's id word (+8). Then the original 0x469C70 (not rebuilt; SEH-framed; calls the EntityTask
+ *   vtable 0x5C2524, the open discrepancy) runs with this.
+ *   Verification: checkrets 0 mismatches; romans1 identical (6 of 6, hook on vs off); random-map runs through. Verified by
+ *   reading and the gates; the slot-31 path may not run in romans1.
+ */
 #include "msvc6.h"
 #include "game/OwnerNotify.hpp"
 #include "game/CObjectList.hpp"

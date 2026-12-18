@@ -1,4 +1,16 @@
-/* game/BucketUnlink.cpp - see the header (0x46C480). The original's link fields are read as uint16 and written as uint16. */
+/**
+ * @file BucketUnlink.cpp
+ * @brief game::simulation::UnlinkFromBucket (0x46C480): unlinks an object from a bucket chain
+ * @details
+ *   UnlinkFromBucket (0x46C480, thiscall, three stack arguments; ret 0xC) unlinks an object from a bucket chain of the
+ *   object table. The chain uses the uint16 links +0x28 (previous id) and +0x2A (next id). When the object has no
+ *   previous one, the bucket head (uint16 at the owner's +0x160, index arg2 + 6 * arg1) takes the next id. Both links
+ *   are cleared. The owner is not named; the link fields are read and written as uint16.
+ *   Its caller 0x46C3A0 (RemoveFromOwnerBucket) also calls 0x4B96D0 (a counter subtract, not rebuilt), so that one stays
+ *   original.
+ *   Verification: checkrets 0 mismatches; romans1 identical (6 of 6, hook on vs off); random-map runs through. Verified by
+ *   reading and the gates; this unlink may not run in romans1.
+ */
 #include "msvc6.h"
 #include "game/BucketUnlink.hpp"
 #include "game/CObjectList.hpp"

@@ -1,8 +1,8 @@
 /**
  * @file startup.cpp
- * @brief -
+ * @brief Helpers called by WinMain during start-up
  * @details
- *   helper functions used by WinMain during game start-up.
+ *   Version and data directory, command line, system check, event engine, language, window class and config tables.
  */
 
 /*

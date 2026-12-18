@@ -8,6 +8,8 @@
  *   and slot 10 (0x5167F0, StepState) are rebuilt too, and the state function 0x516260 (RunSubState) that StepState calls.
  *   The test 0x5086A0, the member value 0x508960 and the other functions of the state machine are not rebuilt: they are
  *   called at their addresses.
+ *   The vtable is 0x5F7810. The tick is 0x5179D0 (owner not confirmed): byte35 not 2 calls RunSubState and returns; byte35 2 routes (0x516080) unless the state is 6, then SetState(6) and byte34 = 0xFA.
+ *   ScalarDtor (0x5164C0, vtable 0x5F7810 slot 2) runs the shared body (0x50CB70).
  */
 
 /* game/ai/taskforce/CAITaskForceSquad.cpp - the squad task force's counters and member removal */

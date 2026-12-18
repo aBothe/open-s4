@@ -1,6 +1,25 @@
 /**
  * @file CAIDarkTribeSectorAI.cpp
- * @brief CAIDarkTribeSectorAI (namespace game::ai): Load (slot 5, 0x5116B0) and Save (slot 6, 0x511780).
+ * @brief CAIDarkTribeSectorAI (namespace game::ai): vtable 0x5F7178, derives from CAISectorAI; Load, Save and slots 0, 1, 4, 7 to 10 rebuilt.
+ * @details
+ *   Load (slot 5, 0x5116B0) and Save (slot 6, 0x511780), both stdcall (object, stream), ret 8. Each calls the CAISectorAI Load or Save
+ *   on the same object (0x5101D0, 0x510270), then eight embedded sub-objects at +0x108, +0x14C, +0x174, +0x19C, +0x1C4, +0x214, +0x1EC,
+ *   +0x240: Load through vtable slot 3, Save through slot 4. Tags 0xA5921000, 0xA5920002, 0xA5921001. The inheritance is inferred.
+ *   Slot 0 (0x510410, static: it does not use this): a non-null object gets vtable slot 4 called with the argument 1.
+ *   Slot 1 (0x511A90, stdcall, ret 4): calls 0x510480 on the object (thiscall, no arguments), then vtable slot 1 of the pointer at +0x414,
+ *   with the vtable in ecx and the pointer as the one stack argument. The object is dereferenced: an early version that used the field
+ *   address as the object crashed dark-test.
+ *   Slot 4 (ScalarDtor, 0x511540, thiscall, ret 4): runs DtorBody (0x511560): the vptr, the part pointed to at +0x414 through its vtable
+ *   slot 0, the RawVector at +0x404 released by 0x50A140 (rebuilt as RawVector::Release and hooked), 5 sub-objects by 0x514720, 8 by
+ *   0x5030F0, then the base body 0x5104F0; then frees the object when bit 0 is set. The SEH frame of the original is not kept.
+ *   Slot 7 (0x511880, thiscall, ret 0x10): inserts one 16-byte record at the end of the vector at +0x10 (through 0x511D70), then at the end
+ *   of the vector at +0x404 (Entries16::PushBack, the MSVC6 push_back that reallocates). Not hit by the seed runs; verified by reading only.
+ *   Slot 8 (0x511520, thiscall, ret 0): a plain return. Slot 9 (0x511530, thiscall, ret 0): returns false.
+ *   Slot 10 (0x511AB0, thiscall, ret 4): dispatch on the record's first dword. 0x14 calls 0x510440 on this with record[2]. 0x1B calls
+ *   0x5027A0 on the object at +0x108 (first argument 1 << record[2] >> 1 when record[2] is above zero, else 0; then record[3] and 1).
+ *   0x1D calls vtable slot 6 of the pointer at +0x414 (ecx and its first stack argument are that pointer; then record[1], record[2],
+ *   and record[3] != 0). Other types return false.
+ *   Slots 2 (0x5104C0) and 3 (0x5104E0) are inherited from CAISectorAI, where they are rebuilt.
  */
 
 /*

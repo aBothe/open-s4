@@ -1,4 +1,12 @@
-/* game/ai/taskforce/CAITaskForceEx.cpp - CAITaskForceEx (see CAITaskForceEx.hpp). */
+/**
+ * @file CAITaskForceEx.cpp
+ * @brief CAITaskForceEx (namespace game::ai::taskforce): the scalar destructor body shared by the task forces
+ * @details
+ *   ScalarDtor (0x50CB70, vtable 0x5F6988 slot 2, thiscall, ret 4): stores the CAITaskForceEx vtable, runs
+ *   CAITaskForce::DtorBody and frees the object when bit 0 of the flags is set. This is the shared body of the derived
+ *   destructors (the Priests variants, the Shamans, the Manakopters, the Dark Gardeners and the war machines).
+ *   Not hit in the test maps.
+ */
 #include "s4.h"
 #include "game/ai/taskforce/CAITaskForceEx.hpp"
 

@@ -1,6 +1,19 @@
 /**
  * @file CAISectorAI.cpp
- * @brief CAISectorAI (namespace game::ai): Load (slot 5, 0x5101D0) and Save (slot 6, 0x510270).
+ * @brief CAISectorAI (namespace game::ai): vtable 0x5F7060; Load, Save and slots 0, 2, 3, 4 and 10 rebuilt.
+ * @details
+ *   Load (slot 5, 0x5101D0) and Save (slot 6, 0x510270), both stdcall (object, stream), ret 8.
+ *   Load: tag 0xA5920000, a check (1, 1; not used), tag 0xA5920002, the sub-object at +0x08 (vt slot 0), a count from a check (0, 15),
+ *   each of the fifteen items loaded (vt slot 0) when its dword is not negative, the sub-object at +0x5C (vt slot 0), a check (0x20, 0x20;
+ *   not used), 0x20 bytes at +0xE8, tag 0xA5920001.
+ *   Save: the same, with the dword 1, the count 15, each item's dword max(+0x0C, 0) and save (vt slot 1), or -1 for a null item.
+ *   Slot 0 (0x510410, the deleting helper, stdcall with one pointer argument, ret 4): calls the argument's vtable slot 4 with flag 1 when it
+ *   is not null.
+ *   Slot 2 (0x5104C0, thiscall): writes 0 and 0x20 through its last argument.
+ *   Slot 3 (0x5104E0, thiscall): returns 0.
+ *   Slot 4 (ScalarDtor, 0x5101B0, thiscall): runs the base body 0x5104F0, then frees the object when bit 0 is set.
+ *   Slot 10 (0x5104B0, thiscall, ret 4): the stub `xor al, al; ret 4`, which returns false and does not read its argument.
+ *   Slots 1 and 7 to 9 are the pure-virtual stub 0x5B037A and stay original.
  */
 
 /*

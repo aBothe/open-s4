@@ -3,6 +3,8 @@
  * @brief game::map::HexDistance (0x51BCA0), game::map::HexDirection (0x51BBE0)
  * @details
  *   the hex distance of two x, y differences (the larger absolute value when the signs agree, the sum when they differ). HexDirection gives the direction of an offset as a byte of the eight-entry table at 0x5F8000 (three signed comparisons). Shared by many callers (not owned by the path search). Checked with the seed traces of romans1, vikings1 and mayans1 (the walk's callers, see CWalking_Walk.cpp).
+ *   `game::map::HexSector` (0x51BAC0, cdecl, dx and dy; ret 0): a six-sector index of the offset, from the sum and the difference of
+ *   dx and dy (the name is a guess). Checked: checkrets 0 mismatches; romans1 identical on every compared line; random-map runs through.
  */
 
 /*

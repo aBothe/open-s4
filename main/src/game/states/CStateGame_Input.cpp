@@ -1,8 +1,11 @@
 /**
  * @file CStateGame_Input.cpp
- * @brief CStateGame, CTextMsgHandler
+ * @brief CStateGame, CTextMsgHandler: the events of the running game
  * @details
- *   CStateGame::HandleEvent (0x4C75F0): every event the running game receives
+ *   CStateGame::HandleEvent (0x4C75F0): every event of the running game. Mouse: selection frame, orders, drag and
+ *   centre scrolling, minimap, wheel zoom. Keys: scrolling, zoom, speed, groups, graphics mode, quick save, cheats.
+ *   The panel commands, chat, and the session events (sync checks, network chat, time adjustment, saving, dropped
+ *   players). The functions it calls are original.
  */
 
 /*

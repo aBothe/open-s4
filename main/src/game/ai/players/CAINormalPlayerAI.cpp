@@ -1,6 +1,13 @@
 /**
  * @file CAINormalPlayerAI.cpp
- * @brief CAINormalPlayerAI (namespace game::ai): Load (slot 0, 0x50DBA0) and Save (slot 1, 0x50DC40).
+ * @brief CAINormalPlayerAI (namespace game::ai): vtable 0x5F6B80; Load, Save and Slot5 rebuilt.
+ * @details
+ *   Load (slot 0, 0x50DBA0) and Save (slot 1, 0x50DC40), both stdcall (object, stream), ret 8. Each calls the base CAIPlayerAI's Load
+ *   or Save (0x50D520, 0x50D5E0, left original), then handles a list (count at +0x44, pointers from +0x48): Load makes each object with
+ *   the factory 0x510330 and loads it through its vtable +0x14; Save writes the count and saves each through vtable +0x18. The
+ *   empty-list branch calls the secondary base's vtable +8. The factory's arguments are inferred from its call site.
+ *   Slot5 (0x50DCB0, thiscall, ret 0): calls the base no-op CAIPlayerAI::NoOpSlot5 (0x50D510) on this, then the helpers 0x50D380 and
+ *   0x50CCE0 (thiscall, on this; called by address, not rebuilt).
  */
 
 /*

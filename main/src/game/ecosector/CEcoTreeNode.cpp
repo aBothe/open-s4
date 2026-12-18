@@ -1,4 +1,6 @@
-/* game/ecosector/CEcoTreeNode.cpp - CEcoTreeNode::ChildCount (0x4FDE80), Child (0x4FDEE0) and NonNullChildCount (0x4FDE90), with their thunks. */
+/* game/ecosector/CEcoTreeNode.cpp - CEcoTreeNode: ChildCount (0x4FDE80, mov eax, 4), Child (0x4FDEE0, 0 when out of range),
+   NonNullChildCount (0x4FDE90), ReadKey (0x4FD9D0, reads the first two dwords as a key pair) and FindChild (0x4FDF60, thiscall,
+   two arguments: the index of the first non-null child whose key equals the two arguments, -1 when none), with their thunks. */
 #include "game/ecosector/CEcoTreeNode.hpp"
 
 namespace game::ecosector {

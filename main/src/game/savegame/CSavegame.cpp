@@ -1,8 +1,24 @@
 /**
  * @file CSavegame.cpp
- * @brief CStateGame
+ * @brief CSavegame: writing a save game (0x4E5D10)
  * @details
- *   writing a save game: 0x4E5D10
+ *   The path `Save\<name>`, the chunk file and its chunks in their order (GENERAL, CURRENT, WORLD, future events,
+ *   effects, AI, eco sectors, map objects, deco objects, piles, buildings, settlers, vehicles, flying entities, animals,
+ *   script, players, statistics, groups, traders, logo, fog). The original's `catch (CBBFileException&)` and
+ *   `catch (CS4InvalidMapException&)` are two nested SEH frames.
+ *   The section and object writers are rebuilt (`S4R_WriteSection` 0x4E5C50 with the progress bar, `S4R_WriteObject`
+ *   0x4E5CD0). Their chunk parts are in `io/CMapFile_Chunks.cpp` (the section header 0x405020, the object chunk
+ *   0x404F80). The parts CURRENT (`S4R_SaveCurrent`, 0x4E7270) and WORLD (`S4R_SaveWorld`, 0x4025C0: the flag buffer of
+ *   the cells and the map arrays, then the object at 0x681CEC) are rebuilt here. GENERAL (`S4R_SaveGeneral`, 0x4E6E90)
+ *   is in `game/CGameChunkGeneral.cpp`. Every part writer is rebuilt (see `SaveGameWriter_Objects.cpp`), and so is the
+ *   chunk record writer 0x404AF0 (`io/CMapFile_Chunks.cpp`, with `io/ChunkRecord.cpp`). The packing inside it is still
+ *   the original encoder (see "Packed format").
+ *   Checked: a save of the rebuilt writers loads in the rebuilt game and in the original's loader (the rebuilt game's
+ *   load of `savetest` saves, `tools/test/loadtest.ps1`). The trace lines of a rebuilt and an original quick save are
+ *   identical (Saving, Opening, Closing, All done). The two files differ in size (414130 and 414243 bytes), which the
+ *   packed format hides, so there is no byte comparison.
+ *   Rebuild difference: the buffers of 0x404F80 (the object's stream) and of WORLD (the flag buffer) are not freed when
+ *   an exception passes through them (the original's cleanup frames do that), so they leak on a failed write.
  */
 
 /*

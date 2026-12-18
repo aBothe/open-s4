@@ -1,4 +1,11 @@
-/* game/FlyingEntityBuckets.cpp - the flying entities by owner and sub-kind (see FlyingEntityBuckets.hpp) */
+/* game/FlyingEntityBuckets.cpp - game::simulation::FlyingEntityBuckets (see FlyingEntityBuckets.hpp): the flying entities by owner and
+   sub-kind, the object at 0x732BC0 (18 heads at +4 and 18 counts at +0x4C). The name is a guess from the use; the save writes it as the
+   flying entities chunk.
+   `FindNearest` (0x46F4C0, thiscall, five arguments owner, sub, x, y, mask; ret 0x14): the nearest object of the bucket owner + 2 * sub by
+   game::map::HexDistance, taken when the flags word at +0x50 has a bit of the mask (or the mask is 0); it returns its id or 0. Kept: no null
+   check on the object table entry. The counterparts 0x46F540 (count down and remove) and 0x46F440 are not rebuilt.
+   Checked: checkrets 0 mismatches; romans1 seed trace identical on every compared line with the hook left out (6 compared; the trace line
+   count varies between runs). random-map.ps1 runs through. Not logged in a test run. */
 #include "s4.h"
 #include "game/FlyingEntityBuckets.hpp"
 #include "game/CObjectList.hpp"

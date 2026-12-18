@@ -1,17 +1,19 @@
 /**
  * @file CSettlers_Add.cpp
- * @brief CSettlers::AddSettler (0x4551D0)
+ * @brief CSettlers::AddSettler (0x4551D0): the settler lookup and add of the settler manager (CSettlers, the object at 0x72C450)
  * @details
- *   The settler lookup of the settler manager (CSettlers, the object at 0x72C450). Arguments (thiscall, ret 0x14): the cell
- *   x and y, the player, the kind and the count. The settler count (the word at +0x18) is raised first; from 0x7FFF on, the add
- *   is refused: the original reports "No more settler allowed!" (0x4F69B0, cdecl, not rebuilt) and returns 0.
+ *   Arguments (thiscall, ret 0x14): the cell x and y, the player, the kind and the count. The settler count (the word at +0x18,
+ *   `settlerCount`) is raised first; from 0x7FFF on, the add is refused: the original reports "No more settler allowed!"
+ *   (0x4F69B0, cdecl, not rebuilt, called at its address) and returns 0. The add returns the settler's id.
  *   Order kept from the original: role (a kind-1 settler in a cell of another player gets a flee role object of 0x2C bytes,
- *   otherwise CreateRole with the player's record dword and the kind), id (CObjectList::AllocId), settler block
- *   (CSettler::AllocBlock(0x68)), CSettler::CreateAndPlace with the role taken from the lookup result, the kind's flags
- *   (0x72E0B4) decide PlaceSettler and the count > 0 event to the AI (0x14), then CountSettler. At the end the role object is
- *   freed (slot 2 with 1) when the settler did not take it.
- *   The first argument of CreateRole is the first dword of the player record (0x7D19B4 + player * 48), the listing at
- *   0x455214/0x455271 (ecx, then push ebp = kind). CreateRole is stdcall (ret 8); the ecx it gets is ignored.
+ *   `CFleeRole::Construct`; otherwise `CreateRole` with the first dword of the player record (0x7D19B4 + player * 48) and the kind;
+ *   CreateRole is stdcall, ret 8, and the ecx it gets is ignored), id (`CObjectList::AllocId`), settler block (`CSettler::AllocBlock(0x68)`),
+ *   `CLookupResult::TakeFrom`, `CSettler::CreateAndPlace` with the role taken from the lookup result, the kind's flags (0x72E0B4)
+ *   decide `PlaceSettler` and the count > 0 event 0x14 to the AI (`S4R_CAIMain_Event`), then `CountSettler`. At the end the role
+ *   is freed (slot 2 with 1) when the settler did not take it. The original's SEH frame is not reproduced (it has no cleanup of its own).
+ *   Checked: checkrets 0 mismatches. The first build of the cell lookup read the table address instead of the pointer stored
+ *   there (a crash in the game); fixed. romans1 seed trace: the tick lines 10 to 280 identical with the hook on and off, no crash
+ *   (the two runs are timed, so they do not run equally long). dark-test seed trace: 7 of 7 lines identical with the hook on and off.
  */
 #include "msvc6.h"
 #include "game/CSettlers.hpp"

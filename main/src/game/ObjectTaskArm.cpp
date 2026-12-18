@@ -1,6 +1,29 @@
-/* game/ObjectTaskArm.cpp - the task arming functions and the kind handlers (see the header). The object is CObjectList::Instance()[id] (the
-   table at 0x738A4C). The original reads the fields of a null object when the table entry is missing or of the wrong kind;
-   that is kept as the original's behaviour (unverified in the game, see the README rows). */
+/* game/ObjectTaskArm.cpp - the task arming functions and the kind handlers. The object is CObjectList::Instance()[id] (the table at
+   0x738A4C). Owner class not named; the owner is the object that the task dispatcher passes (dispatcher A: 0x43C630).
+
+   ArmObjectTaskA (0x43F7C0) and ArmObjectTaskB (0x43F810), thiscall, one argument (the id; ret 4): set a flag byte and an id dword of
+   the owner (+0x27C/+0x278 and +0x27D/+0x280), then write +0xB8 of the object g_objects[id] (4 or 3) through SetDwordB8 (0x468BC0,
+   see ObjectByteFields.cpp).
+
+   HandleKindOne (0x43FEE0, thiscall, the id; ret 4), the kind-1 handler that the dispatcher calls. It removes the pair (id, 1) with
+   KeyPairRemove (0x43D230), reads +0xB8 of g_objects[id] (kind 2 or 4 only, else null) through the getter 0x468BD0, then: value 2
+   decrements the owner dword +0x2B0 when the target byte +0xBD is set and its dword +0x120 is 2, and arms task A; value 1 arms task B.
+   Logic checked line by line against the disassembly of 0x43FEE0.
+
+   HandleKindTwo (0x440850) and HandleKindThree (0x4410C0), the kind-2 and kind-3 handlers of dispatcher A. They use:
+   ArmOwnerValueA/B (0x440200, 0x440240: set a flag and an id on the owner, then SetOwnerValue 4 or 3 on the owner of the kind-1
+   object); ArmPendingA/B (0x440BC0, 0x440C10: set a flag and id, then SetPending138 4 or 3 on the kind 2/4 target, treated as a
+   CCart-layout object); CellObjectIdOf (0x4401A0: the id at the packed position of an object, cell word table 0x681E08, width
+   0x6829A8); SetPtrAt34 and SetOwnerValue (in TaskOwnerFields.cpp). Logic checked against the disassembly of 0x440850, 0x4410C0,
+   0x4401A0, 0x440200, 0x440240, 0x440BC0 and 0x440C10.
+
+   PendingOrCellIdFour (0x440B30, thiscall, one object argument; ret 4): returns the owner dword +0x290 when nonzero; otherwise the id
+   of the cell object of the argument (the CellObjectIdOf lookup) when that object is kind 4 with type word 5, else 0.
+   HasPendingOrCellIdFour (0x440B10) is the bool of it. Its callers are in 0x440920, which is not rebuilt yet.
+
+   Unverified original behaviour, kept: when the object is missing or its kind (byte +0xA) is not the expected one, the original reads
+   or writes a null object (address 0xB8 or a small address), so it would fault there; the callers are expected to pass valid ids.
+   Checked: checkrets 0 mismatches; romans1 identical (6 of 7 lines compared); random-map runs through. */
 #include "game/map/Landscape.hpp"
 #include "s4.h"
 #include "game/ObjectTaskArm.hpp"

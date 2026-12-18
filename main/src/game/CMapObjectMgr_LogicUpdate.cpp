@@ -2,7 +2,13 @@
  * @file CMapObjectMgr_LogicUpdate.cpp
  * @brief CMapObjectMgr::LogicUpdate (CMapObjectMgr.hpp): the objects of one tick
  * @details
- *   `LogicUpdate` (0x476470, thiscall, ret 0): once per tick from CLogic::Update. The sync checksum (0x62C980) takes the ids of the tick's update list and the 32 list sizes; the objects of the list get their slot 25 (LogicUpdate); the objects on the killed list of the tick are deleted; the tick advances.
+ *   `LogicUpdate` (0x476470, thiscall, ret 0): once per tick from CLogic::Update. The sync checksum (`CMapObjectMgr::LogicCrc`,
+ *   0x62C980, which uses `util::Adler32`) takes the ids of the tick's update list and the 32 list sizes (trace line
+ *   "CMapObjectMgr::LogicUpdate(): size ..."). Each id is taken off the front of the slot's list and its object gets slot 25
+ *   (LogicUpdate). The objects on the tick's killed list are deleted, and `currentSlot` advances.
+ *   Checked: checkrets 0 mismatches; the sync checksum of every tenth tick is identical to the original's on Romans 1 and the
+ *   dark test map (13 lines each, original run with both hooks skipped); the seed traces match the baselines; a random map
+ *   renders and exits normally.
  */
 
 /* game/CMapObjectMgr_LogicUpdate.cpp - see CMapObjectMgr.hpp. */

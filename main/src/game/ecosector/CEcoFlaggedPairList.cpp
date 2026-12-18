@@ -1,4 +1,6 @@
-/* game/ecosector/CEcoFlaggedPairList.cpp - CEcoFlaggedPairList: CopyFrom (0x4FBF50) and ClearItems (0x4FBFC0), with their thunks. */
+/* game/ecosector/CEcoFlaggedPairList.cpp - CEcoFlaggedPairList (new, provisional name): the 16-byte tail of CEcoRecord
+   (flag byte at +0, CEcoPairList at +4), built by CEcoManager slot 6. CopyFrom (0x4FBF50, copies the flag and the items into fresh
+   storage) and ClearItems (0x4FBFC0, frees the items) are rebuilt as members, with their thunks. */
 #include "game/ecosector/CEcoFlaggedPairList.hpp"
 
 namespace game::ecosector {

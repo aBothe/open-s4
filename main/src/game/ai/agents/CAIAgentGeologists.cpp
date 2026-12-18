@@ -1,6 +1,8 @@
 /**
  * @file CAIAgentGeologists.cpp
  * @brief CAIAgentGeologists (namespace game::ai): the tick (slot 1, 0x505810).
+ * @details
+ *   The vtable is 0x5F73CC. The owner call 0x514910 and the candidate call 0x514870 are CAITaskForce::RemoveCandidate and AddCandidate; the tick reaches them at their addresses.
  */
 
 /*

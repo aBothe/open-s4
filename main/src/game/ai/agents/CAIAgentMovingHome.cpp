@@ -2,7 +2,8 @@
  * @file CAIAgentMovingHome.cpp
  * @brief CAIAgentMovingHome (namespace game::ai)
  * @details
- *   the deleting destructor 0x512BD0 and the body 0x512BF0 (jump to 0x5030F0). The tick (slot 1, 0x506580) is still original.
+ *   the deleting destructor 0x512BD0 and the body 0x512BF0 (jump to 0x5030F0). The tick (slot 1, 0x506580) is rebuilt.
+ *   The constructor is inline in the owner (0x512650). The tick (slot 1, 0x506580) walks the owner's list at +0xCC for entries of kind 3, compares the chains at +0x14 by cell value, and calls 0x514760 and 0x513E90 at the boundary.
  */
 
 /*

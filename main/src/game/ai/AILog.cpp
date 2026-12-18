@@ -1,10 +1,11 @@
 /**
  * @file AILog.cpp
- * @brief S4R_AILog (0x508FA0): the game's printf-style trace log of the AI.
+ * @brief S4R_AILog (0x508FA0): the game's printf-style trace log of the AI
  * @details
- *   No class owns this function: it is the game's log helper, called from the AI task forces and sectors
- *   (CAITaskForcePriests, CTaskForceWarShips, CAINormalSectorAI), so it stays a free function. Checked: build, checkrets,
- *   romans1 and dark-test seed A/B with the hook skipped.
+ *   The game's variadic trace log: `_vsnprintf` into an 0x800-byte buffer, then BBSupportTracePrint at level 0xBE.
+ *   No class owns it: it is called from the AI task forces and sectors (CAITaskForcePriests, CTaskForceWarShips,
+ *   CAINormalSectorAI), so it stays a free function.
+ *   Verification: checkrets 0 mismatches; romans1 and dark-test seed A/B identical with the hook skipped; no runtime hit seen.
  */
 
 /* game/ai/AILog.cpp - S4R_AILog (0x508FA0). The original:

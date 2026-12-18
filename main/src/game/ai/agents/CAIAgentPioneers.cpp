@@ -1,6 +1,8 @@
 /**
  * @file CAIAgentPioneers.cpp
  * @brief CAIAgentPioneers (namespace game::ai): the deleting destructor (0x505F40), its body (0x505F60) and the tick (0x5061A0).
+ * @details
+ *   The vtable is 0x5F5D70; the tick is the slot 1 entry at 0x5061A0. The candidate count and the owner list are read at the offsets above; pass 2 creates objects through PostPlaceEvent with flag 1.
  */
 
 /*

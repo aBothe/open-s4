@@ -1,8 +1,11 @@
 /**
  * @file CStatistic.cpp
- * @brief CStatistic
+ * @brief CStatistic: the statistics of the running game (at 0x795938)
  * @details
- *   CStatistic (the statistics of the running game, at 0x795938): construction, copy and the
+ *   CStatistic: construction, copy and the per-player statistic blocks (stride 0x1128). CopyStartValues (0x4BA860, once
+ *   per run): the block at +0xA08 of each of the nine player records is copied to +0x107C. The base constructor, reset
+ *   and assign are also used by CEndStatistic (CEndStatistic.cpp). The per-kind counters are in
+ *   CStatistic_KindCounters.cpp.
  */
 
 /*

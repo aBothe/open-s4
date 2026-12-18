@@ -1,8 +1,11 @@
 /**
  * @file CStateMainMenu.cpp
- * @brief CGameStateHandler, CStateMainMenu
+ * @brief CGameStateHandler, CStateMainMenu: the main menu game state and its dialogs
  * @details
- *   CStateMainMenu, the main menu game state, and the dialogs it drives
+ *   GUI engine creation (0x4D6050) and the main screen builder (0x53F1D0), which decides which menu buttons are shown;
+ *   the manual and tips URL getters (0x4D56C0, 0x4D5800: a copy of g_manualUrl / g_tipsUrl through MSVCP60's copy
+ *   constructor). The main menu state (factory, constructor, destructor, Run, menu command handler), loading the start
+ *   screens GUI set, the main screen dialog procedure, the game setup dialog init and the lobby session list.
  */
 
 /*

@@ -1,8 +1,12 @@
 /**
  * @file CFile.cpp
- * @brief CFile
+ * @brief CFile, CFileEx: BaseLib's file classes
  * @details
- *   BaseLib's file classes CFile and CFileEx (..\BaseLib\Include\File.h, FileEx.h)
+ *   BaseLib's file classes (`File.h` / `FileEx.h` of the original). CFile, a `FILE*` from BaseLib's tracked fopen: open
+ *   with mode bits, read, write, seek, tell, size, close, constructor and destructor (0x588EF0-0x5890E0, 0x407280,
+ *   0x403B40). CFileEx opens a file from disk or from the game's archive (the file system at 0xA32D10, still original)
+ *   and can memory-map it (0x589F50-0x58A6B0, 0x4073F0), with BaseLib's error trace (0x58A210). Errors are thrown as
+ *   `CBBFileException` through the game's `_CxxThrowException`.
  */
 
 /*

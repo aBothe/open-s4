@@ -1,4 +1,6 @@
-/* game/ObjectFlag13D.cpp - 0x462C80 and 0x462C90 (see the header). */
+/* game/ObjectFlag13D.cpp - SetFlag13D (0x462C80, thiscall, one byte argument; ret 4) and ClearFlag13D (0x462C90, thiscall; ret 0):
+   store and clear the byte at +0x13D of a CCart-layout object (the same layout as the pending accessors of CCart). Checked:
+   checkrets 0 mismatches; romans1 identical (6 of 6); random-map runs through. */
 #include "s4.h"
 #include "game/ObjectFlag13D.hpp"
 

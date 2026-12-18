@@ -1,8 +1,11 @@
 /**
  * @file CMapObjectMgr.cpp
- * @brief CMapObjectMgr (CMapObjectMgr.hpp): the release path
+ * @brief CMapObjectMgr (CMapObjectMgr.hpp): the object manager at 0xA32A2C (the name is in the game's trace lines); the release path
  * @details
- *   `RegisterForLogicUpdate` (0x4767E0, thiscall, ret 8), `ReleaseId` (0x455550, Kill of an id without an attacker) and `UnregisterFromLogicUpdate` (0x476940, thiscall, ret 8: the id is erased from the slot's update list, then the object's flag 0x20000000 is cleared). Checked: checkrets 0 mismatches (2179 hooks).
+ *   `RegisterForLogicUpdate` (0x4767E0, thiscall, ret 8), `ReleaseId` (0x455550, Kill of an id without an attacker) and
+ *   `UnregisterFromLogicUpdate` (0x476940, thiscall, ret 8: the id is erased from the slot's update list, then the object's
+ *   flag 0x20000000 is cleared). The update lists are deques; their front growth is `DequeRecord::BuyFront` (0x477F00).
+ *   Checked: checkrets 0 mismatches.
  */
 
 /* game/CMapObjectMgr.cpp - the object manager's calls of the release path (see CMapObjectMgr.hpp). */

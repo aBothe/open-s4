@@ -1,38 +1,59 @@
 /**
  * @file CCart.cpp
- * @brief CCart (garrison plan methods 0x4623A0, 0x462480, 0x4624E0, 0x462560 and the garrison slot methods 0x461DF0, 0x462010, 0x462C20, 0x462C50 are rebuilt; the names of the last ones are guesses)
+ * @brief CCart (RTTI, vtable 0x5C9B78; the object is 0x140 bytes, built by 0x45F860 in 0x46C135)
  * @details
- *   `src/game/objects/CCart.cpp` (with `CCart.hpp`)
- *   CCart::TakeDamage (0x461220, virtual slot 8 of 0x5C9B78). The byte at +0xD4 set: ObjectBase::SubHealth (0x4728D0, rebuilt).
- *   Clear: the predicate HasWork (0x461870, rebuilt), then ReleaseCargo (0x460AF0, rebuilt) and the notify 0x461930 (Notify, rebuilt:
- *   it drives the cart's state with the objects of the ids at +0x130 and +0x134 and calls 0x43D230, 0x43C630, 0x461B30 and others,
- *   all rebuilt), and the flags at +0x14 lose the bits 0x30000 (`& 0xFFFCFFFF`) when the predicate is false.
- *   The goods slots (six 0xC-byte records at +0xE0, kind / count / spare) and their helpers 0x461620 (CountGoods), 0x461650 (AddGoods),
- *   0x461730 (RemoveGoods), 0x4617A0 (CanAcceptGoods), 0x4617E0 (CountRoomFor), 0x461820 (EmptyGoodsCapacity), 0x461840
- *   (AllGoodsSlotsFull) and the wrapper 0x461600 (ReleaseGarrisonAndPlans, which calls ReleaseGarrison and DepositGarrisonPlans and
- *   returns true) are rebuilt here too. AddGoods and RemoveGoods set or clear the bits 0x30000 of field14 by the predicate, and call
- *   the object's vtable slot 37 (0x94) with the argument 1 when a bit of 0x600 (AddGoods) or 0x200 (RemoveGoods) is set; the slot's
- *   meaning is not known. The byte at +0x13D is read by AddGoods only.
- *   CCart::ReleaseGarrison (0x462140, thiscall, ret 0; a guess for the name, the callers are ReleaseCargo and ReleaseGarrisonAndPlans,
- *   both rebuilt): for each garrison slot (the list is read again at every step) the entity of the slot's id (the object
- *   table 0x738A4C) gets tasks through its vtable slot 20 (0x50): a flagged slot two tasks (types 0x19 and 0x11 / sub 0xD) one hex
- *   step from the cart (the step table 0x66E70C, index (heading + 3) % 6); an unflagged slot one task of type 9 with the cart's
- *   id, and when the entity's word0C is 1 it is pushed to its eco sector (slot 1, the sector table 0x7798A4) or, when the cell's
- *   sector is 0, its id is released (CMapObjectMgr::ReleaseId 0x455550). The slot list is emptied at the end (the copy 0x4632A0
- *   of an empty range, then last = first).
- *   CCart::DepositGarrisonPlans (0x4625E0, thiscall, ret 0, returns true): each plan with word2 and a count places its goods
- *   around the cart (CPileManager::DepositNear, 0x41B6F0, rebuilt; chunks of up to eight), the count is zeroed, the plan list is
- *   emptied and the flag bits 0xFFFCFFFF of field14 are kept (the same mask as TakeDamage).
- *   CCart::Step (0x460DF0, thiscall, ret 0; virtual slot 36): sets the byte +0xD5 from the cell's eco sector owner (byte +0x20 >> 4),
- *   calls slot 43 and, with field14 bit 0x600, slot 37 with 1; then the kind arms (0x11, 0x1B, others) as CCart.hpp describes. Its
- *   helper 0x461BE0 stays original (called by address); 0x4623A0 is ServeGarrisonPlans. Checked by the disassembly; no CCart hit in the tests.
- *   CCart::ClearStateFlags (0x462C00, virtual slot 44): clears field14 bits 0x4400 (when 0x400 is set) or 0x2000. The name is a guess.
- *   CCart::ServeGarrisonPlans (0x4623A0, bool, called by Step) and CCart::CreditGarrisonPlan (0x462480, virtual slot 30, two
- *   arguments, adds to a plan's word3): both work on the garrison plan list, see their comments. Names are guesses.
- *   Checked: the disassembly and the stack check only. The garrison slots are filled by the original (0x462D50, the cart
- *   constructor's caller), so the path is not run by the test missions yet. Not reproduced: the EH frame (handler 0x5B3D88); its
- *   cleanups only store the task vtable (no destructor work), so the rebuilt function has no frame. A null entity (object id 0)
- *   is dereferenced as the original does.
+ *   `CCart.hpp` holds the class. The garrison plan methods 0x4623A0, 0x462480, 0x4624E0, 0x462560 and the garrison slot
+ *   methods 0x461DF0, 0x462010, 0x462C20, 0x462C50 are rebuilt here; the names of the last ones are guesses.
+ *   TakeDamage (0x461220, virtual slot 8): the byte at +0xD4 set calls ObjectBase::SubHealth (0x4728D0, rebuilt).
+ *   Clear: the predicate HasWork (0x461870, rebuilt), then ReleaseCargo (0x460AF0, rebuilt: the release when the
+ *   predicate is true) and the notify 0x461930 (Notify, rebuilt: it drives the cart's state with the objects of the ids
+ *   at +0x130 and +0x134 and calls 0x43D230, 0x43C630, 0x461B30 and others, all rebuilt). The flags at +0x14 lose the
+ *   bits 0x30000 (`& 0xFFFCFFFF`) when the predicate is false.
+ *   Helpers of the notify: ReleaseIfWork (0x460AD0), RefreshSectorLink (0x460B60), ReleaseObjectB (0x461A20),
+ *   NotifyBuildings (0x461A80) and ApplyObjectA (0x461B30).
+ *   The goods slots (six 0xC-byte records at +0xE0: kind, count, spare) and their helpers: CountGoods (0x461620),
+ *   AddGoods (0x461650), RemoveGoods (0x461730), CanAcceptGoods (0x4617A0), CountRoomFor (0x4617E0),
+ *   EmptyGoodsCapacity (0x461820), AllGoodsSlotsFull (0x461840). The wrapper ReleaseGarrisonAndPlans (0x461600) calls
+ *   ReleaseGarrison and DepositGarrisonPlans and returns true. AddGoods and RemoveGoods set or clear the bits 0x30000 of
+ *   field14 by the predicate, and call the object's vtable slot 37 (0x94) with the argument 1 when a bit of 0x600
+ *   (AddGoods) or 0x200 (RemoveGoods) is set; the slot's meaning is not known. The byte at +0x13D is read by AddGoods only.
+ *   Small accessors of the cart's state: SetObjectIdA (0x461910), GetObjectIdA (0x461920), SetObjectIdB (0x461A00),
+ *   GetObjectIdB (0x461A10), SetPending138 (0x461B80), GetPending138 (0x461BB0), SetFlag128 (0x461BC0), SetFlag12A
+ *   (0x461BD0).
+ *   ReleaseGarrison (0x462140, thiscall, ret 0; a name by its behaviour, the callers are ReleaseCargo and
+ *   ReleaseGarrisonAndPlans): for each garrison slot (the list is read again at every step), the entity of the slot's id
+ *   (the object table 0x738A4C) gets tasks through its vtable slot 20 (0x50). A flagged slot gets two tasks (types 0x19
+ *   and 0x11 / sub 0xD) one hex step from the cart (the step table 0x66E70C, index (heading + 3) % 6). An unflagged slot
+ *   gets one task of type 9 with the cart's id; when the entity's word0C is 1 it is pushed to its eco sector (slot 1, the
+ *   sector table 0x7798A4) or, when the cell's sector is 0, its id is released (CMapObjectMgr::ReleaseId 0x455550). The
+ *   slot list is emptied at the end (the copy 0x4632A0 of an empty range, then last = first).
+ *   DepositGarrisonPlans (0x4625E0, thiscall, ret 0, returns true): each plan with word2 and a count places its goods
+ *   around the cart (CPileManager::DepositNear, 0x41B6F0, rebuilt; chunks of up to eight). The count is zeroed, the plan
+ *   list is emptied, and the flag bits 0xFFFCFFFF of field14 are kept (the same mask as TakeDamage).
+ *   ServeGarrisonPlans (0x4623A0, bool, called by Step) and CreditGarrisonPlan (0x462480, virtual slot 30, two arguments,
+ *   adds to a plan's word3). Names are guesses.
+ *   Step (0x460DF0, thiscall, ret 0; virtual slot 36): sets the byte +0xD5 from the cell's eco sector owner (byte +0x20
+ *   >> 4), calls slot 43 and, with field14 bit 0x600, slot 37 with 1; then the kind arms (0x11, 0x1B, others) as CCart.hpp
+ *   describes.
+ *   ClearStateFlags (0x462C00, virtual slot 44): clears field14 bits 0x4400 (when 0x400 is set) or 0x2000. The name is a guess.
+ *   ReleaseAndNotifyBuilding (0x462970, thiscall, no arguments, ret 0; a name guess): when objectIdB (+0x134) names a
+ *   building (kind 8), 0x43C6B0 (RemoveKindPair, KeyPairList.cpp) is called with the cart's id and kind 2. Then
+ *   ReleaseFlaggedRecords (0x462CA0) when bit 0x8000 of field14 is set, otherwise ReleaseCargo (0x460AF0). Then the
+ *   original 0x46E0D0 (OwnerNotify.cpp's NotifyOwnerObject) with the cart; that call is kept as the original. 0x43C6B0
+ *   is thiscall (ret 8): its this is the building's +0x58 value, which the original loads into ecx; the call here passes
+ *   it as this.
+ *   Bugs of the original kept: the notify helpers read the role of a building (+0x58) and the word at +0x4C of the object
+ *   of an id without a check, so an id that is not a building crashes there, as the original does (not reached in a test).
+ *   A null entity (object id 0) is dereferenced as the original does.
+ *   Still original: 0x461BE0 (a state function with an EH frame; called by address from Step), and the boundary calls
+ *   0x43D230, 0x43C630, 0x43C670, 0x43CFC0 (the role tasks) and 0x46AB60 DepositGarrisonPlans (0x4625E0).
+ *   The garrison list is filled by the original (0x462D50, from the constructor). The EH frame of ReleaseGarrison
+ *   (handler 0x5B3D88) is not reproduced; its cleanups only store the task vtable, so the rebuilt function has no frame.
+ *   Verification: checkrets 0 mismatches (the goods rows: romans1 seed trace identical with the ten new hooks left out,
+ *   6 of 6 lines). The Romans 1 seed trace is identical with both notify hooks left out. A temporary log showed no hit
+ *   for ReleaseGarrison in Romans 1 and dark-test (5 to 8 s); DepositGarrisonPlans, the goods functions and the predicate
+ *   were not logged in any test run, so they are verified by reading and checkrets only. The ReleaseAndNotifyBuilding
+ *   building branch may not run in romans1.
  */
 #include "game/map/TileRecord.hpp"
 #include "game/map/Landscape.hpp"

@@ -1,4 +1,5 @@
-/* game/ecosector/CEcoPairList.cpp - CEcoPairList::Assign (0x4FBFF0), with its thunk. */
+/* game/ecosector/CEcoPairList.cpp - CEcoPairList (new, provisional name): the inner vector of 8-byte items at +0x40 of
+   CEcoRecord. Assign (0x4FBFF0, operator=) is rebuilt by the three cases of the original, with its thunk. */
 #include "game/ecosector/CEcoPairList.hpp"
 
 namespace game::ecosector {

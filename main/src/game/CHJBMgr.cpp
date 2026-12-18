@@ -1,8 +1,9 @@
 /**
  * @file CHJBMgr.cpp
- * @brief CHJBMgr, CTextMsgHandler
+ * @brief CHJBMgr
  * @details
  *   CHJBMgr (0x72C408): the "!hjb" cheat of a game and the check of its data file
+ *   Typing `!hjb` in the chat of Romans 1 runs it without trouble; its effect needs the name `Jodwein` and was not exercised.
  */
 
 /*

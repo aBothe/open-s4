@@ -1,6 +1,8 @@
 /**
  * @file CAIWatchTowers.cpp
  * @brief CAIWatchTowers (namespace game::ai): the eight virtual slots (0x518180 to 0x518280).
+ * @details
+ *   The vtable is 0x5F7A48 (no base class).
  */
 
 /*

@@ -1,4 +1,7 @@
-/* game/ai/taskforce/CAITaskForceMember.cpp - CAITaskForceMember (see CAITaskForceMember.hpp). */
+/* game/ai/taskforce/CAITaskForceMember.cpp - CAITaskForceMember (see CAITaskForceMember.hpp).
+   CAITaskForceMember::Release (0x507EE0, thiscall, no arguments; ret 0): the destructor body of an object's AI record
+   (ObjectBase::aiMember). The record leaves its task force (the owner's slot 6) and its entity info is deleted (the info's slot 0
+   with 1); both pointers are cleared. Checked: checkrets 0 mismatches. */
 #include "msvc6.h"
 #include "game/ai/taskforce/CAITaskForceMember.hpp"
 

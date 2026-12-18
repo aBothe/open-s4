@@ -4,6 +4,7 @@
  * @details
  *   0x5080F0 (cell value, table A), 0x508110 (table B, values of 0x8000 and above read as 0), 0x508140 (the high word of
  *   the record), 0x508160 (the flag bit 0) and 0x508180 (the kind byte is 0x20). Each is a cdecl function of one cell index.
+ *   MapCellRecordNibble (0x5080D0): the low nibble of table A's first dword; called by the Geologists tick. CAIAgentGlobalSuicideMission calls MapCellRecordLow directly.
  */
 
 /*

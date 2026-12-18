@@ -1,7 +1,18 @@
-/* game/CMapObjectMgr_Kill.cpp - 0x476070 (CMapObjectMgr::Kill). Transcribed from the disassembly block by block:
-     0x476070-0x4760B7 prologue and trace entry; 0x4760BA-0x4761B7 the flags, the cell release, 0x4AF230, the object's
-     virtual calls, the statistics and the owned release; 0x4761BE-0x4763DA the record push (DequeRecord::PushFront).
-   Not verified in the game: the record push paths (map growth in particular) and the statistics for attacker > 0. */
+/* game/CMapObjectMgr_Kill.cpp - `game::CMapObjectMgr::Kill` (0x476070, thiscall, id and attacker; ret 8). Transcribed from the
+   disassembly block by block:
+     0x476070-0x4760B7 prologue and the trace entry (0x41EDD0, then the format at 0x62C9F8);
+     0x4760BA-0x4761B7 the object flag bits, the map cell release (0x526040, `ReleaseMapCell`: see CWalking.cpp), 0x4AF230, the
+       object's virtual slots 21 and 4, the event manager (0x62C8DC) slot 7, the kill statistics when the attacker is set (the four
+       kind counters), and the owned release (0x507EE0, `CAITaskForceMember::Release`);
+     0x4761BE-0x4763DA the push of the id onto the front of the record of the manager's 32-slot ring (`DequeRecord::PushFront`: the
+       block cases, the map shift and the map growth).
+   The same address is `CMapObjectMgr::Update` in CMapObjectMgr.cpp, which calls it with (manager, id, value); those calls reach this
+   code. The name Kill comes from the trace string in the binary; one of the two names needs changing once the owner class is known.
+   Checked: checkrets 0 mismatches; romans1 identical (6 of 6, with Kill, the deque copy and the owned release skipped against on).
+   Not verified in the game: the kill trace never appears in the romans1 comparison (it prints only out of sync), so whether Kill runs
+   there is unknown; the push paths (map growth in particular) and the statistics for attacker > 0 are verified by reading only.
+   The null-pointer check of the push (the id is written only when the new cursor is not null) is kept as the original has it.
+   random-map runs through. */
 #include "msvc6.h"
 #include "msvc6_deque.h"
 #include "util/CTraceRing.hpp"

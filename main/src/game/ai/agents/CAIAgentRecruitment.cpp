@@ -2,7 +2,8 @@
  * @file CAIAgentRecruitment.cpp
  * @brief CAIAgentRecruitment (namespace game::ai)
  * @details
- *   the deleting destructor 0x5066C0 and the body 0x5066E0 (jump to the base body 0x5030F0). The tick (slot 1, 0x5066F0) is still original.
+ *   the deleting destructor 0x5066C0 and the body 0x5066E0 (jump to the base body 0x5030F0).
+ *   The constructor (0x5066A0) is original. The tick (slot 1, 0x5066F0) is rebuilt: the candidate count 0x508AF0, the game LCG at 0x7D894C, the predicate 0x5089C0, the next candidate 0x5089A0, the posts 0x5096E0 and a switch on the player value at +0x10.
  */
 
 /*

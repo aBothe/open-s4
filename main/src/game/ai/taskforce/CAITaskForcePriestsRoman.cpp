@@ -1,4 +1,10 @@
-/* game/ai/taskforce/CAITaskForcePriestsRoman.cpp - CAITaskForcePriestsRoman (see CAITaskForcePriestsRoman.hpp). */
+/**
+ * @file CAITaskForcePriestsRoman.cpp
+ * @brief CAITaskForcePriestsRoman (namespace game::ai::taskforce): the roman priest task force
+ * @details
+ *   ScalarDtor (0x516C60, vtable 0x5F7934 slot 2) runs the shared body (CAITaskForceEx::ScalarDtor, 0x50CB70).
+ *   A subclass of CAITaskForcePriests; its vtable differs only in slot 2.
+ */
 #include "s4.h"
 #include "game/ai/taskforce/CAITaskForcePriestsRoman.hpp"
 #include "game/ai/taskforce/CAITaskForceEx.hpp"

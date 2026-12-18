@@ -1,4 +1,23 @@
-/* game/ai/taskforce/CAITaskForceDerived.cpp - CAITaskForceDerived (see CAITaskForceDerived.hpp). */
+/**
+ * @file CAITaskForceDerived.cpp
+ * @brief CAITaskForceDerived (namespace game::ai::taskforce): the derived task force base
+ * @details
+ *   SetCurrent (0x516130, vtable slot 11 of the derived families): stores the argument at +0x50, then ClearTargets (0x515C30),
+ *   returns true (thiscall, ret 4).
+ *   Slot8 (0x516D20, thiscall, three stack arguments, ret 0xC): the shared kind test of the derived vtables (0x5F7844, 0x5F78BC,
+ *   0x5F7934, 0x5F7880, 0x5F78F8): it calls 0x514C50 and slot 11 (-1), resets the state bytes and timers, and returns true for
+ *   kinds 0 and 6 (kind 6 sets +0x35 = 0x6A, +0x37 = 7).
+ *   TimedRetarget (0x516DD0, vtable slot 10 of the derived families): before the AI clock's nextTime60 it runs RunSubState
+ *   (0x516260). Otherwise it builds the candidate kinds from the owner's player record (0x805F50 + owner * 0x17C), walks the
+ *   child list with 0x51D380, asks the virtual slots 12 and 13, and on success calls 0x5081A0 and draws the next time (0..31).
+ *   PostFlagAtTarget (0x517720, thiscall, ret 4): the first child's id is placed at the target through PostPlaceEvent (0x5085F0).
+ *   HeadCell (0x5177A0, plain ret): the table-B value of the first child's cell, 0 for an empty list.
+ *   SubStep (0x5177D0, plain ret): with a positive target count and a changed head cell, the route is passed to SetCurrent.
+ *   Route (0x517750, thiscall, ret 4): -1 for a bad target or head value; otherwise the nearest cell of the head's kind from the
+ *   target's position (0x508AB0), using game::ai::AIMapCell::NearestKind (0x508D50, ring 15 search of table B).
+ *   The Priests classes derive from this class; the Manakopters and the Shamans derive from CAITaskForce.
+ *   Callees not rebuilt: 0x51D380, 0x5081A0, 0x515C60, 0x515C30 (ClearTargets) and 0x516260 (RunSubState).
+ */
 #include "s4.h"
 #include "game/ai/AIConstants.hpp"
 #include "game/ai/AIRandomTable.hpp"

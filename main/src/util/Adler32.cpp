@@ -1,8 +1,10 @@
 /**
  * @file Adler32.cpp
- * @brief util::Adler32 (Adler32.hpp)
+ * @brief util::Adler32 (Adler32.hpp): the zlib Adler-32 of the runtime
  * @details
- *   `Adler32` (0x58A740, stdcall, ret 0xC): the sync checksum of the logic update (CMapObjectMgr::LogicUpdate) and the check of the "!hjb" cheat file use it.
+ *   `Adler32` (0x58A740, stdcall, ret 0xC). The sync checksum of the logic (`CMapObjectMgr::LogicCrc`, 0x62C980) and the
+ *   "!hjb" file check use it. The logic tick itself is in `CMapObjectMgr_LogicUpdate.cpp`.
+ *   Checked: checkrets 0 mismatches.
  */
 
 /* util/Adler32.cpp - see Adler32.hpp. */

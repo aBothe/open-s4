@@ -1,4 +1,10 @@
-/* game/ai/taskforce/CAITaskForcePriestsMaya.cpp - CAITaskForcePriestsMaya (see CAITaskForcePriestsMaya.hpp). */
+/**
+ * @file CAITaskForcePriestsMaya.cpp
+ * @brief CAITaskForcePriestsMaya (namespace game::ai::taskforce): the maya priest task force
+ * @details
+ *   ScalarDtor (0x516CC0, vtable 0x5F78BC slot 2) runs the shared body (CAITaskForceEx::ScalarDtor, 0x50CB70).
+ *   A subclass of CAITaskForcePriests; its vtable differs only in slot 2.
+ */
 #include "s4.h"
 #include "game/ai/taskforce/CAITaskForcePriestsMaya.hpp"
 #include "game/ai/taskforce/CAITaskForceEx.hpp"

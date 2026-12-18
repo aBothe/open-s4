@@ -1,8 +1,8 @@
 /**
  * @file winmain.cpp
- * @brief CGameStateHandler
+ * @brief WinMain of S4_Main.exe (original at 0x582800)
  * @details
- *   WinMain of S4_Main.exe (original at 0x582800)
+ *   WinMain, including its C++ catch handlers, which are emulated with SEH.
  */
 
 /*

@@ -1,8 +1,9 @@
 /**
  * @file CGameStateHandler.cpp
- * @brief CGameStateHandler
+ * @brief CGameStateHandler: Init, Shutdown, Cleanup and the main loop tick
  * @details
- *   CGameStateHandler: Init (engine start-up and first game states),
+ *   CGameStateHandler::Init (0x4EADF0): engine start-up and the first game states; Shutdown, Cleanup and the main loop
+ *   tick (0x4EAB90).
  */
 
 /*

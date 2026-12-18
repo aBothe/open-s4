@@ -1,4 +1,9 @@
-/* game/map/BlockList.cpp - the list of the 16 x 16 blocks near a position (see BlockList.hpp) */
+/* game/map/BlockList.cpp - the list of the 16 x 16 blocks near a position (see BlockList.hpp).
+   `game::map::BlockList::Collect` (0x51C3E0, thiscall with x, y and radius; ret 0xC): the output is a count at +0 and (x, y) entries
+   from +8 ending with (-1, -1). It takes a 5 x 5 block window, cut at the map edges, and the distance test is `game::map::HexDistance`.
+   The map is treated as square, as the original does. The name is a guess from the use. Its only caller, 0x51CA50, is not rebuilt yet.
+   Checked: checkrets 0 mismatches; the romans1 seed trace is identical with the hook left out (6 of 6 lines; once a run showed 7 lines
+   against 6 compared, not seen again in two reruns). random-map.ps1 runs through. Not logged in a test run. */
 #include "game/map/Landscape.hpp"
 #include "s4.h"
 #include "game/map/BlockList.hpp"

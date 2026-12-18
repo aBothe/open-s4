@@ -1,8 +1,10 @@
 /* game/CObjectList.hpp - the shared object list at 0x738A4C: one ObjectBase pointer per object id (ids are 16-bit), 0 = no
-   object (no class of its own in the original: a guess, named after its job). Settlers, buildings, animals, vehicles and
-   piles all share it. The counters of the ids are not fields of the list (0x778A4C, right after it, is another static,
-   std::_Winit), so they are static accessors.
-   Code that reads a kind's fields past ObjectBase casts the element to the derived class or to a byte pointer. */
+   object. The original has no class for it (a guess, named after its job; `game::simulation::CObjectList`). Settlers, buildings,
+   animals, vehicles and piles all share it, and `CObjectList::Instance()[id]` is the only access to the address.
+   `Register` (0x475FE0), `AllocId` (0x475F50) and `Delete` (0x4763F0) and the id counters (`LastId`, `PeakId`, `NextSerial`,
+   `SearchStart`) belong to it. The counters are not fields of the list (0x778A4C, right after it, is another static,
+   std::_Winit), so they are static accessors. Code that reads a kind's fields past ObjectBase casts the element to the derived
+   class or to a byte pointer. */
 #ifndef S4R_COBJECTLIST_HPP
 #define S4R_COBJECTLIST_HPP
 

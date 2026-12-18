@@ -1,4 +1,18 @@
-/* game/RemoveFromOwnerBucket.cpp - see the header (0x46C3A0 and 0x4B96D0). */
+/**
+ * @file RemoveFromOwnerBucket.cpp
+ * @brief game::simulation::RemoveFromOwnerBucket (0x46C3A0) and SubtractStatTable5 (0x4B96D0)
+ * @details
+ *   RemoveFromOwnerBucket (0x46C3A0, thiscall, one argument: the object id; ret 4) unlinks the object from its owner's
+ *   bucket (UnlinkFromBucket, 0x46C480). It takes one off the owner's uint16 counter at +0x1C (index 3 * (kind + 6 *
+ *   owner) + weight, saturating at zero; weight 1 or 2 from field14 bits 0x1000000, 0x2000000, 0x100000), and takes one
+ *   off the statistic (SubtractStatTable5).
+ *   SubtractStatTable5 (0x4B96D0, thiscall on the statistic at 0x795938, ret 0xC): the count of (player, kind) at
+ *   block + 0xB68 + 4 * kind and the total at block + 0xB80 (block = stat + 0x1128 * player); no more than the count is
+ *   taken. Names are by table offset. The total at +0xB80 lies inside the kind range of this table (kind 6); the game uses
+ *   it that way, and it is kept as is.
+ *   Verification: checkrets 0 mismatches; romans1 identical (6 of 6, hook on vs off); random-map runs through. Verified by
+ *   reading and the gates; the removal may not run in romans1.
+ */
 #include "msvc6.h"
 #include "game/BucketUnlink.hpp"
 #include "game/RemoveFromOwnerBucket.hpp"

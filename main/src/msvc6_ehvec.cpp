@@ -1,5 +1,6 @@
 /* msvc6_ehvec.cpp - the MSVC 6 eh vector destructor iterator (0x5B0286) and eh vector constructor iterator (0x5B03B6), with their
- * stdcall thunks. The SEH frames of the originals are not ported (see msvc6_ehvec.h). */
+ * stdcall thunks. The SEH frames of the originals are not ported, and the unwind destruction at 0x5B0306 is dropped with them
+ * (see msvc6_ehvec.h). The two iterators are free functions in namespace msvc6; there is no class. */
 #include "msvc6_ehvec.h"
 
 namespace msvc6 {

@@ -3,6 +3,10 @@
  * @brief CAITaskForceGroup (namespace game::ai)
  * @details
  *   the owner of the task-force lists: Construct 0x514C90, DtorBody 0x514CC0, ClearAll 0x514D00, AddTaskForce 0x514D30, RemoveTaskForce 0x514D80. CreateTaskForce 0x514CD0 and slots 0 and 1 (the load 0x514DE0 and the save 0x514ED0) are rebuilt at the end of this file.
+ *   The vtable is 0x5F762C. The save (slot 1, 0x514ED0, stdcall, ret 8) writes the tags 0xA59E0000, 0xA59E0002, 0xA59E0003, then the member count,
+ *   then each member of the eight lists (+0x6C): its subtype, a dword 0, its own save, and its partner index (-1 when none). The list at +0x68 is not saved by the binary.
+ *   The load (slot 0, 0x514DE0, stdcall, ret 8) clears the group through ClearAll (0x514D00) and rebuilds the members through the bucket getter 0x514CD0;
+ *   the temporary array is allocated with 0x5B0242 and not freed, as in the binary.
  */
 
 /* game/ai/CAITaskForceGroup.cpp - CAITaskForceGroup: constructor, destructor body, the per-type lists */

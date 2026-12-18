@@ -1,17 +1,36 @@
 /**
  * @file CAIShaman.cpp
- * @brief CAIShaman (namespace game::ai): the shaman's searches (slots 0 to 3 and the helpers 0x514000 and 0x514070)
+ * @brief CAIShaman (namespace game::ai): the shaman's searches (slots 0 to 3) and the helpers 0x514000 and 0x514070.
  * @details
- *   Slot 0 (0x514100, search for a kind), slot 1 (0x514360, the search by mask), slot 2 (0x5143C0, the nearest object of
- *   a kind) and slot 3 (0x5144C0, the ring search, FindNearby) are rebuilt in this file. The helpers 0x514000 (block score)
- *   and 0x514070 (chain scan) are rebuilt too. Helpers that are not rebuilt are called through their original addresses
- *   (0x51D1E0 search, 0x431AF0 score, 0x426020 first object, 0x5080F0 cell record, 0x49A9A0 node link).
- *
- *   0x514360 (thiscall, the object is not read; four stack arguments, ret 0x10): the mask of the kind (the dword table at
- *   0x807724, index = kind) is looked up; the search 0x51D1E0 is called with (*x, *y, radius, mask, &result), where result
- *   starts at -1. When the search returns more than 0, *x becomes the low word of the result, *y its high word (signed),
- *   and the function returns true; otherwise it returns false and leaves *x and *y as they were.
- *   0x51D1E0 is not rebuilt (cdecl, five arguments).
+ *   Vtable 0x5F74DC. The searches are members Search, SearchByMask, NearestObject, FindNearby, BlockScore and ScanChain; the
+ *   S4R_CAIShaman_* hooks are thunks to them. The class layout is partial (only the fields used so far).
+ *   Slot 0 (0x514100, search for a kind, thiscall, five stack arguments, ret 0x14): sets the object fields (kind, team and mask of the
+ *   kind, the start position and its cell record 0x5080F0); takes the sub-kind from the first building of the player (FirstObject
+ *   0x426020; its object at +0x58 through 0x431AF0 scores 7 or 0x14) or else from one draw of the AI generator; tries the cell-count
+ *   steps with the second generator at the game state's +0x4C; calls the chain scan 0x514070 for each bit of the flags. A found result
+ *   is looked up through slot 2 (kinds 7 and 0x14) or slot 3 (kind 0x19).
+ *   Slot 1 (0x514360, the search by mask, thiscall, four stack arguments, ret 0x10; the object is not read): the mask of the kind
+ *   (dword table 0x807724, index = kind) is looked up; the search 0x51D1E0 is called with (*x, *y, radius, mask, &result), where result
+ *   starts at -1. When the search returns more than 0, *x becomes the low word of the result, *y its high word (signed), and the function
+ *   returns true; otherwise it returns false and leaves *x and *y as they were. 0x51D1E0 is not rebuilt (cdecl, five arguments; a family
+ *   of more than 1300 instructions).
+ *   Slot 2 (0x5143C0, the nearest object of a kind, thiscall, three stack arguments, ret 0xC; the object is not read): the first object
+ *   is the first id of the cell's record (0x9040FC, at +2); the chain runs through the id at +0x2A, and each node's link for the kind is
+ *   S4R_AINode_KindLink (0x49A9A0, rebuilt, a word at node + 0x130 + 2 * kind). The distance is game::map::HexDistance (rebuilt, 0x51BCA0)
+ *   of the position difference; a candidate is kept when it is nearer than the best and its byte +0x45 is above its byte +0x46; its id (+8)
+ *   is returned and its position written to the two pointers. Not reproduced: a kept id without a type 0x10 object (the original reads
+ *   address 0x18; no valid id does that).
+ *   Slot 3 (0x5144C0, FindNearby, thiscall, three stack arguments, ret 0xC): the first object of type 0x20 on the hex ring around the start
+ *   cell, through the offsets at 0x66E6EC and the dispatch table 0x5145B8.
+ *   BlockScore (0x514000, thiscall, two stack arguments, ret 8; only called by slot 0): the block of (x, y) is (y >> 4) * 64 + (x >> 4);
+ *   two words of the block table 0x820324 (9 per block) give w1 (at the team entry +8) and w2; the search 0x51D1E0 is called with
+ *   (x, y, 24, mask, null); the score is (count > 0 ? 100 : 0) + 8 * count - (w1 - w2).
+ *   ScanChain (0x514070, thiscall, six stack arguments, ret 0x18; only called by slot 0): takes the first object of the kind from the
+ *   building lists (0x426020 with the kind and the second key), walks the chain through +0x2A, and scores each object whose cell record
+ *   equals the start cell (or when the flag is set) with BlockScore; the best score and its position go to the caller's out-pointers.
+ *   Rebuilt helpers: S4R_AINode_KindLink (0x49A9A0, the node link of a kind) and S4R_CAIShaman_SubKindScore (0x431AF0, the sub-kind score,
+ *   thiscall, ret 0). FirstObject and the cell record (0x5080F0) now call the rebuilt functions.
+ *   Not reproduced by the seed runs: slot 0 and the block score are not reached on the specialist map in 20 s.
  */
 
 /* game/ai/CAIShaman.cpp - CAIShaman: the shaman's searches (slots 0 to 3) */

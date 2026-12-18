@@ -1,8 +1,10 @@
 /**
  * @file CStateGame_Run.cpp
- * @brief CGameStateHandler, CStateGame, CTextMsgHandler
+ * @brief CGameStateHandler, CStateGame: the running game's loop and leaving a game
  * @details
- *   leaving a running game through "Extras" -> "Quit" -> "Yes"
+ *   Leaving a game through "Extras" -> "Quit" -> "Yes": the in-game "Extras" dialog (0x56F1D0) and the quit
+ *   confirmation (0x564390). CStateGame's per-frame loop (Run, 0x4C54A0: frame timing, rendering, game ticks, catching
+ *   up, random-seed sync). Its game end (0x4C5B90) queues the statistics and the menu to return to.
  */
 
 /*

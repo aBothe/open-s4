@@ -1,8 +1,16 @@
 /**
  * @file CAITaskForce.cpp
- * @brief CAITaskForce (namespace game::ai)
+ * @brief CAITaskForce (namespace game::ai): the base task force and its candidate list
  * @details
- *   the base task force: scalar dtor 0x514700, body 0x514720, Delete 0x514750, RemoveChild 0x5148A0, ClearChildren 0x514940, UnlinkPartner 0x5149B0, UnlinkGlobal 0x515530. Save and load (slots 0 and 1) and slots 4, 5, 8, 9, 10 stay original. The derived task forces are not rebuilt.
+ *   Base: scalar dtor 0x514700, body 0x514720, Delete 0x514750, AddChild 0x5147B0 (slot 5, links a member into the child list),
+ *   RemoveChild 0x5148A0, ClearChildren 0x514940, UnlinkPartner 0x5149B0, UnlinkGlobal 0x515530, FirstMemberPosition 0x514A30
+ *   (the first member's packed position), SetFlag2000 0x514A80, SetObjectDword40 0x5149D0, SetObjectFlags 0x514C50.
+ *   Save and load (slots 1 and 0): 0x514B70 and 0x514A90, stdcall, with the tags 0xA59E0100 to 0xA59E0103.
+ *   Candidates (used by CAIAgentGeologists and CAIAgentPioneers): AddCandidate 0x514870 and RemoveCandidate 0x514910.
+ *   Slots 8 and 9 are stubs (0x50CB00 returns false, 0x50CB10 returns true), shared with other classes' vtables.
+ *   Kinds: AssignKind 0x517A20 and AssignKindTable 0x517C10 (kinds 0 to 14 through a jump table).
+ *   The derived task forces are in CAITaskForceDerived.cpp and the squad in CAITaskForceSquad.cpp; the reservoir in
+ *   CAITaskForceReservoir.cpp.
  */
 
 /* game/ai/CAITaskForce.cpp - CAITaskForce: destructors, the child list, the partner and the global list */

@@ -2,7 +2,9 @@
    The original is the MSVC6 vector::insert(pos, count, value) over 12-byte elements, with the same algorithm as
    CEcoRecordList::Insert: the capacity path moves the tail up (or fills the raw slots and copies the tail), and the
    reallocation path copies begin..pos, the count values and pos..end into new storage of size + max(size, count) elements.
-   The SEH frame is not used here (the original has none on this path). */
+   The SEH frame is not used here (the original has none on this path).
+   Open: the reallocation branch reads its bound from a stack slot that could not be reconciled by reading alone; the port uses the
+   standard bound (the insert position). */
 #include "game/ecosector/CEcoTripleList.hpp"
 
 namespace game::ecosector {

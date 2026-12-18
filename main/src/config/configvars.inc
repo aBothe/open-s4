@@ -1,6 +1,7 @@
 /*
  * configvars.inc - the 219 global integer configuration variables of S4_Main.exe
- * (generated from the static initializers of the original; do not edit by hand)
+ * (generated from the static initializers of the original by tools/gen_configvars.py; do not edit by hand)
+ * ShowVideos is entry 178.
  *
  * CONFIG_VAR(index, crt thunk, (first 5 bytes of the thunk), variable, section, key, default,
  *            atexit guard byte, guard bit)

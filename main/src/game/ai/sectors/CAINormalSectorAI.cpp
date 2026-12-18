@@ -1,6 +1,24 @@
 /**
  * @file CAINormalSectorAI.cpp
- * @brief CAINormalSectorAI (namespace game::ai): Load (slot 5, 0x512E80) and Save (slot 6, 0x513070).
+ * @brief CAINormalSectorAI (namespace game::ai): vtable 0x5F7324, derives from CAISectorAI; Load, Save and slots 1, 4, 7 to 10 rebuilt.
+ * @details
+ *   Load (slot 5, 0x512E80) and Save (slot 6, 0x513070), both stdcall (object, stream), ret 8. Each calls the CAISectorAI Load or Save on
+ *   the same object (0x5101D0, 0x510270), then the twenty-five embedded sub-objects at +0x108 to +0xD28: Load through vtable slot 0
+ *   (offsets up to +0xAA4) and slot 3 (from +0xAF4); Save through slot 1 and slot 4. Tags 0xA5922000, 0xA5920002, 0xA5922001. The
+ *   inheritance is inferred.
+ *   Slot 0 (0x510410) and slots 2 (0x5104C0) and 3 (0x5104E0) are inherited from CAISectorAI.
+ *   Slot 1 (0x513BF0, stdcall, ret 4): the base step 0x510480, then per child either the child's vtable slot 1 or, when the sector's flag
+ *   bit 0 is set, an emptied child list. The flagged path is not counted separately.
+ *   Slot 4 (ScalarDtor, 0x512CD0, thiscall, ret 4): runs DtorBody (0x512CF0): the child array, 20 sub-objects through 0x5030F0 and
+ *   0x514720, then the base body 0x5104F0; then frees the object when bit 0 is set. The child array destructor 0x513F40 is rebuilt as
+ *   ChildArray::Destroy and hooked. The SEH frame of the original body is not kept.
+ *   Slot 7 (0x5134A0, thiscall, ret 0x10): pushes a 16-byte record onto the object's own vector at +0x10 (through the vector insert 0x511D70)
+ *   and onto each child's record vector at +0x18 (inline MSVC6 push_back; its storage is freed by game_delete).
+ *   Slot 8 (0x513DE0, thiscall, ret 0): a debug dump of the sector line, five goal sub-objects (0x50B500 stubs), and the fifteen reservoir
+ *   counts (0x508FA0 printf, cdecl variadic).
+ *   Slot 9 (0x512CC0, thiscall, ret 0): returns true.
+ *   Slot 10 (0x5136E0, thiscall, ret 4): a dispatch on record[0] over eight cases (types 3, 13, 14, 16, 20, 27, 28, 31; others false),
+ *   calling helpers by address and the vtable slots at +0x08, +0x14, +0x1C and +0x20.
  */
 
 /*

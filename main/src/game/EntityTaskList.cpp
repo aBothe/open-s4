@@ -1,7 +1,13 @@
-/* game/EntityTaskList.cpp - the task list functions (EntityTaskList.hpp): insert before a node (0x447470), erase one
-   (0x447500) and erase a range (0x4598A0). Rebuilt here; checked by reading the disassembly, checkrets and the romans1 seed
-   trace (see the README row). The original's order of the link stores is kept (the insert stores the node's own next last
-   when the node has no previous one). */
+/* game/EntityTaskList.cpp - the task list functions (see EntityTaskList.hpp): the list of CEntityTask records
+   (`game::simulation::EntityTaskList`, the size at +8; nodes of 0x20 bytes: next, prev, and the 0x18-byte record at +8).
+   `InsertBefore` (0x447470, thiscall, out, where, value; ret 0xC; returns out) links a new node before `where` and copies the record
+   with CEntityTask::Copy (0x413E30, rebuilt). The original's order of the link stores is kept (the insert stores the node's own next
+   last when the node has no previous one).
+   `Erase` (0x447500, thiscall, out, node; ret 8) unlinks and frees the node and returns the next one.
+   `EraseRange` (0x4598A0, thiscall, out, first, last; ret 0xC) erases up to last.
+   The allocator 0x5B0242 and the free 0x5AFEF6 are called at their addresses. The names are guesses from the use in 0x459260 (the
+   settler base). Checked: checkrets 0 mismatches; romans1 identical with the three hooks skipped (6 of 6), and the run with them
+   installed goes through; random-map runs through (27 throw lines as before). */
 
 #include "s4.h"
 #include "game/EntityTaskList.hpp"

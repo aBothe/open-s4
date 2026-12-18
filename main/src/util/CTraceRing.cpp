@@ -1,8 +1,8 @@
 /**
  * @file CTraceRing.cpp
- * @brief CTraceRing
+ * @brief util::CTraceRing: the sync trace rings
  * @details
- *   the sync trace rings (CTraceRing)
+ *   The sync trace rings: Next (0x41EDD0), Stop (0x4F0710) and Dump (0x4F0720).
  */
 
 /* CTraceRing.cpp - the sync trace rings (CTraceRing) */

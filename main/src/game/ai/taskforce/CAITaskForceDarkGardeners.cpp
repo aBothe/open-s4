@@ -1,4 +1,12 @@
-/* game/ai/taskforce/CAITaskForceDarkGardeners.cpp - CAITaskForceDarkGardeners (see CAITaskForceDarkGardeners.hpp). */
+/**
+ * @file CAITaskForceDarkGardeners.cpp
+ * @brief CAITaskForceDarkGardeners (namespace game::ai::taskforce): the dark gardeners task force
+ * @details
+ *   ScalarDtor (0x515330, vtable 0x5F76A0 slot 15, thiscall, ret 4): sets the base vtable 0x5F6988, runs CAITaskForce::DtorBody
+ *   and frees the object when bit 0 of the flags is set (game_delete). The slot 2 entry of vtable 0x5F76A0 (0x515360) forwards
+ *   to this member. The same body as CAITaskForceEx::ScalarDtor (0x50CB70).
+ *   Not reached at runtime in romans1.
+ */
 #include "s4.h"
 #include "game/ai/taskforce/CAITaskForceEx.hpp"
 #include "game/ai/taskforce/CAITaskForceDarkGardeners.hpp"

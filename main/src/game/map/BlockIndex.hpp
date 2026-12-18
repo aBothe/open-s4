@@ -2,7 +2,9 @@
    in the 64 by 64 grid of the tiling tables. The index is (y << 6) + x; a table has one entry per block and a stride per entry
    (the block byte table at 0x832828 has 2 bytes per block, the cell words at 0x83DC2C have 4 bytes per cell). The block is taken
    from the position's block fields (MapPosition::BlockX and BlockY: x >> 4 and y >> 4, y signed as the original's pos >> 20).
-   Namespace game::map. */
+   Namespace game::map. 
+ *   Used by `CTiling::MarkOwnerBits`, `LinkTile` and `UnlinkTile`; no hook of its own.
+*/
 #ifndef S4R_GAME_MAP_BLOCKINDEX_HPP
 #define S4R_GAME_MAP_BLOCKINDEX_HPP
 

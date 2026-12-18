@@ -2,11 +2,14 @@
  * @file CStatistic_KindCounters.cpp
  * @brief CStatistic: the four per-kind counters (0x4B9820, 0x4B98C0, 0x4B99A0, 0x4B9A40)
  * @details
- *   Each takes (player, kind) with ret 8 and counts the event in one of four per-player tables. The index is
- *   kind + player * 0x44A (dwords), so each player's block has stride 0x1128. Each table holds 67 dwords (0x43
- *   kinds); the total of the table is the dword after it. Only 0x4B9820 and 0x4B98C0 check kind < 0x43 (a
- *   signed compare: nothing is counted for a larger kind); 0x4B99A0 and 0x4B9A40 do not check it, so a kind of 67
- *   or more writes into the next region. That is the original's behaviour and is kept.
+ *   CStatistic::CountKindTable1 (0x4B9820), CountKindTable2 (0x4B98C0), CountKindTable3 (0x4B99A0) and CountKindTable4
+ *   (0x4B9A40): four per-kind counters (thiscall, player and kind; ret 8). Each adds one to a dword of the player block
+ *   (stride 0x1128, index kind + player * 0x44A) and one to the player total. Tables at block+0xC20, +0xD30, +0xE44,
+ *   +0xF54 (67 kinds each); the names are by table offset because the game names are unknown. Only the first two check
+ *   kind < 0x43 (nothing counted otherwise); the last two do not, as the original. Called from Kill (0x476070, not
+ *   rebuilt yet) and other callers not yet read.
+ *   Checked: checkrets, 0 mismatches; romans1 identical (6 of 6, hooks on against off); random-map runs through. The
+ *   counters run only in some game events, so their values are not compared; verified by reading the disassembly.
  */
 
 /* game/CStatistic_KindCounters.cpp - the four per-kind counters of CStatistic (see CStatistic.hpp). */

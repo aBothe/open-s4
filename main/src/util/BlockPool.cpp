@@ -1,4 +1,14 @@
-/* util/BlockPool.cpp - BlockPool::Refill (0x5888A0), BlockPool::Mark (0x5888E0) and BlockPool::Unmark (0x588910), see BlockPool.hpp. */
+/**
+ * @file BlockPool.cpp
+ * @brief util::BlockPool: the block pool shared by the animals, buildings, piles, settlers and deco objects
+ * @details
+ *   Refill (0x5888A0), Mark (0x5888E0) and Unmark (0x588910, ret 4: the debug check of a freed block). The pool's
+ *   discipline is in its methods: AllocBlock(size) (the `Sizes mismatch.` throw, refill, head, Mark) and
+ *   FreeBlock(block) (Unmark, head). The settler, animal, pile, building and deco pools' alloc and free functions call
+ *   these on their own pool (the settlers' and animals' allocs also throw on a too large size, as the original).
+ *   Verification: build; checkrets 0 mismatches; Romans 1 seed trace identical with the pool hooks left out; a quick
+ *   save of the rebuild loads in the original.
+ */
 #include "s4.h"
 #include "util/BlockPool.hpp"
 #include "util/GameHeap.hpp"

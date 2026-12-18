@@ -1,4 +1,7 @@
-/* game/map/TileRecord.cpp - see TileRecord.hpp */
+/* game/map/TileRecord.cpp - game::map::TileRecord::Release (0x51F270, cdecl, one argument; the name is a guess): for an index of 10 to 0x7FFE
+   whose record is in use (flags below 0xFFFFFFFD), it releases the record's link list (TileLinks::ReleaseEntries) and frees it with
+   FreeRecord (0x51E920, the original's free; rebuilt as CTiling::FreeRecord). Checked: checkrets 0 mismatches; random map hits 38 (53 in a
+   later run). */
 #include "s4.h"
 #include "game/map/TileRecord.hpp"
 #include "game/map/TileLinks.hpp"

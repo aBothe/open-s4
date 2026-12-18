@@ -2,7 +2,17 @@
  * @file ObjectBase_Events.cpp
  * @brief ObjectBase::ConvertEventIntoGoal (ObjectBase.hpp): the entity's pending events
  * @details
- *   `ConvertEventIntoGoal` (0x470CD0, thiscall, ret 0): takes the events off the front of the entity's event vector (+0x34: the animated entities, MovingEntity, CBuilding and CPile, all have it) one by one and gives each to the virtual slot 27 (HandleEvent). The original's EH frame (handler 0x5B4598) guards only the event copy on its stack, which has a trivial destructor; it is not reproduced.
+ *   `ConvertEventIntoGoal` (0x470CD0, thiscall, ret 0): takes the events off the front of the entity's event vector (+0x34, a
+ *   `msvc6::Vector<CEntityEvent>`; MovingEntity, CBuilding and CPile all have it) one by one, clears bit 31 of field14, writes the
+ *   trace line and gives each event to the virtual slot 27 (HandleEvent). True when the last handler left bit 31 clear. Shared by
+ *   MovingEntity, CBuilding and CPile: `CBuilding::LogicUpdate` (0x4203B0) and `CPile::LogicUpdate` (0x419D10) call it and then the
+ *   role's slot 3 or 10. The original's EH frame (handler 0x5B4598) guards only the event copy on its stack, which has a trivial
+ *   destructor; it is not reproduced.
+ *   Slot 25 is named `LogicUpdate` for `CAnimal` (was UpdateCounterOrMove) and `CDecoObject` (was NoOpSlot25); `ObjectBase::RunLogicUpdate`
+ *   calls it. `CSettler::LogicUpdate` (0x454510) is in `CSettler.cpp`. `CEntityEvent` has the game's field names (`event`, `type`,
+ *   `data0..2`) and one header.
+ *   Checked: checkrets 0 mismatches; seed traces on Romans 1 and the dark test map identical with the four hooks skipped (the
+ *   event loop ran 200 to 400 times from original callers) and with the baselines; a random map renders and exits normally.
  */
 
 /* game/objects/ObjectBase_Events.cpp - see ObjectBase.hpp. */

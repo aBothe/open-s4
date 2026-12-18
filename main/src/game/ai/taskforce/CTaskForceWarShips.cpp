@@ -1,4 +1,11 @@
-/* game/ai/taskforce/CTaskForceWarShips.cpp - CTaskForceWarShips (see CTaskForceWarShips.hpp). */
+/**
+ * @file CTaskForceWarShips.cpp
+ * @brief CTaskForceWarShips (namespace game::ai::taskforce): the war ships task force
+ * @details
+ *   IsAddEntityOk (0x5179A0, vtable 0x5F76D4 slot 9, static, no this): true when the entity's kind nibble is 0x0A;
+ *   else it logs the game's string at 0x6603FC through 0x508FA0 and returns false. The base class is not decoded yet.
+ *   Not reached at runtime in the test maps.
+ */
 #include "s4.h"
 #include "game/ai/taskforce/CTaskForceWarShips.hpp"
 #include "game/ai/AIObjectTable.hpp"

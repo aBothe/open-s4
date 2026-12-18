@@ -1,6 +1,24 @@
 /**
  * @file CAIDarkTribePlayerAI.cpp
- * @brief CAIDarkTribePlayerAI (namespace game::ai): Load (slot 0, 0x50D790) and Save (slot 1, 0x50D840).
+ * @brief CAIDarkTribePlayerAI (namespace game::ai): vtable 0x5F6A90; Load, Save, Slot4 and Slot5 rebuilt.
+ * @details
+ *   Load (slot 0, 0x50D790) and Save (slot 1, 0x50D840), both stdcall (object, stream), ret 8. Each calls the base CAIPlayerAI's Load or
+ *   Save (0x50D520, 0x50D5E0, left original).
+ *   Load: tag 0xA5911000, version (check 0..2); for a version other than 0 the base, tag 0xA5911002, the dwords at +0x2A8 and +0x2AC; for
+ *   version 2 with a check of 1, one list object from the factory 0x5103A0 (loaded through vtable +0x14); tag 0xA5911001; the secondary
+ *   base's vtable +8 when no list object was loaded.
+ *   Save writes the same, with the first list object (vtable +0x18) only when +0x2A8 and the count are above zero.
+ *   The list here uses count at +0x48 and items from +0x4C, as the original does, while Load and Save declare count at +0x44. That is an
+ *   open conflict.
+ *   Slot5 (0x50DA20, thiscall, ret 0): the base no-op CAIPlayerAI::NoOpSlot5 (0x50D510) and the helper 0x50D380 on this; then the value at
+ *   +0x0C through 0x508AF0 (cdecl, with 0x32; with 0x33 when the first result is 0). The result goes to +0x2AC and the flag (0x32, 0x33 or 0)
+ *   to +0x2B0; a non-zero result appends one object from the factory 0x5103A0. The helpers 0x508AF0 and 0x5103A0 are still original.
+ *   Slot4 (0x50D8E0, stdcall, ret 4): when 0x5082F0 on +0x2AC holds and 0x5083A0 on +0x2AC equals +0x0C, the player record
+ *   (0x805F50 + cell x 0x17C, fields +0x38, +0x3C, +0x40, +0x44) gives a cadence test: a or b above zero, c above zero, and the tick a
+ *   multiple of 14c. When 0x509690 is below the field +0x44, 0x508AD0 gives n; its truncated square root f gives 0x5096A0(cell, f x b + a).
+ *   The tail calls 0x510740 on the first list item (when the count is above zero), 0x50D0D0 and 0x50D470 on this, the scheduler at +0x1C
+ *   (slot 1 with the tick and 0x1FF) and the first item's slot 1. Otherwise 0x50DAA0 (thiscall on +0x74 with +0x78 and +0x7C) and
+ *   +0x70 = 0. The list uses count +0x48 and items from +0x4C, as slot 5 does.
  */
 
 /*

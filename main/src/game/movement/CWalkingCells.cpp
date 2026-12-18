@@ -3,6 +3,11 @@
  * @brief CWalkingCells (guess, no original class)
  * @details
  *   the influence of the walkers on the cells, 0x51BE00: nine shorts per cell at 0x820324, the centre cell gets the delta times 8 (or the delta itself when it is below 2 in size), the eight neighbours the delta; the group value from the table at 0x8076DC. The original has no y bounds test (kept). Checked with the registry (see CWalking.cpp).
+ *   `CWalkingCells::HasOtherGroupNear` (0x51CA50, cdecl: x, y, radius, group): true when a block of `BlockList::Collect` within the
+ *   radius holds walkers of another group, i.e. the block's total (entry 0 of the nine shorts at 0x820324) is larger than its entry
+ *   for the group's value (0x8076DC). The name is a guess from the use. Checked: checkrets 0 mismatches; the romans1 seed trace is
+ *   identical on every compared line with the hook left out (the line count varies between runs; the gate compares the common part).
+ *   random-map.ps1 runs through. Not logged in a test run. Its caller 0x45F320 (`FindRivalTarget`, see CTowerSoldier.cpp) is rebuilt.
  */
 
 /* CWalkingCells.cpp - CWalkingCells (CWalkingCells.hpp): 0x51BE00 */

@@ -4,7 +4,40 @@
    The stream constructor's exception frame (handler 0x5B3C28) only restores the exception chain; the rebuilt code
    unwinds natively, and no destructor of a member needs to run (the object has no members with destructors).
    Checked: checkrets, the romans1 seed trace (identical with the two hooks left out), random-map.ps1. Not logged in
-   any test run, so the functions are verified by reading and the gates only. */
+   any test run, so the functions are verified by reading and the gates only. 
+ *   `CTowerSoldier` (RTTI, vtable 0x5C9A1C, derives from ISettlerRole; its own field is the dword at +0x30). The stream constructor Load
+ *   (0x45E8B0): ISettlerRole::Load, the vtable, the version (unsigned) must be 1 else ThrowSettlerLoadError, then four bytes at +0x2C to
+ *   +0x2F and the dword +0x30. The virtual slots: TypeId (slot 0, 0x45E870: the global 0x62C0C0), Slot7 (slot 7, 0x45E850: empty in the
+ *   original), Kind (slot 18, 0x45E860: 0x16), Slot3 (slot 3, 0x45EA60: empty), Reset (slot 11, 0x45EA70), CreateWalk (slot 5, 0x45EA90,
+ *   the same as CSlaveRole's), ReleaseStep (slot 9, 0x45EEA0, the same as CSlaveRole's), Release (slot 16, 0x45EEF0: the target object's
+ *   role gets the settler's id through its slot 20; a target id without an object crashes, as the original does) and Slot17 (slot 17,
+ *   0x45F580: copies a dword of the global object at 0xA32A04 into +0x30). Dump (slot 1, 0x45E990: the base dump, then " 1 ", the bytes
+ *   +0x2C to +0x2F as ints and the dword +0x30 as unsigned). LogicStep (slot 10, 0x45EAC0: the cursor at +0x5C plus 8 goes to SetCursor;
+ *   state 16 sets the task to byte +0x06, state 17 to 1).
+ *   `FindNeighbourBuilding` (0x45F230, cdecl): the object of a neighbour cell of the position that belongs to another team, on a tile of
+ *   the player's team or of no team (no map-edge check, kept). `FindRivalTarget` (0x45F320, cdecl, group and game::MapPosition; ret 0):
+ *   no walkers of another group within 20 gives 0; else the nearest kind-3 flying entity of another team (FlyingEntityBuckets::FindNearest,
+ *   sub 1, flag 0x2000000); else the first neighbour-ring cell within 20 that passes FindNeighbourBuilding.
+ *   `FindWalkerTarget` (0x45EF60, thiscall, the settler and game::MapPosition; ret 8): the nearest walker cell of the owner (0x51D150,
+ *   original, the boundary) sets word +0x22 (the id when its kind byte is 1) and the settler's byte +0x44 (HexSector).
+ *   `ConvertEventIntoGoal` (0x45F030, virtual slot 14, thiscall, the settler and the event; ret 8): the event id minus 7 selects one of
+ *   three cases or the default through the byte table at 0x45F21C (events 7 and 9: the goal of the settler's kind; event 15:
+ *   FindWalkerTarget, the report, the walk goal; event 25: the report and the role byte +4 = 0x1B; others: the log and
+ *   RegisterForLogicUpdate(1) unless state bit 29 is set). The shared tail calls the dispatcher's slot 11 at 0x65F01C and clears word +0x20.
+ *   `Slot6` (0x45EB00, virtual slot 6, thiscall, the settler; ret 4) and its helper `NotifyTargetRole` (0x45EF30, thiscall; ret 4): a state
+ *   machine on the role's state. State 16 with a target (word +0x22, flag 0x2000000) sends the building-table value to the target's virtual
+ *   slot 7, calls AlertSlots::Add for a target of the local player, and stores the tick in +0x30; states 16 and 17 then switch on the byte
+ *   +0x2D (0 nothing, 1 a neighbour building or else the rival case, 2 the rival case, 3 the neighbour building with the delay, else the
+ *   default). The default sends the settler its own goal, or for state 17 a random task from the generator at 0xA32A04 +0x4C.
+ *   The tables are read at their addresses: the building table 0x68CFB0 (0x350-byte records), the goal table 0x72E148 (44 bytes per entry,
+ *   the goal byte at 0x72E14B), the kind byte 0x72E0B4, the globals 0x7964F8 (4392 bytes per owner), 0x731E30, 0x731E40 and 0x731E50, and
+ *   the sender at 0xA32A28 +0x24 whose virtual slot 6 gets six arguments (the callee is not named yet).
+ *   `WalkOrNotify` (0x45F000, thiscall, the settler; ret 4): when FindWalkerTarget finds a walker cell for the settler's position, the
+ *   virtual slot 9 (ReleaseStep) runs with the settler, else NotifyTargetRole.
+ *   Bug of the original kept: the object at word +0x20 is read without a null check in the switch and in NotifyTargetRole.
+ *   Checked: checkrets 0 mismatches; romans1 identical (6 of 6); random-map runs through (27 throw lines, as before). The functions were
+ *   not logged in a test run: `WalkOrNotify` is not exercised by the test saves; the rest is verified by reading and the gates.
+*/
 
 #include "game/map/TileRecord.hpp"
 #include "game/PlayerTable.hpp"

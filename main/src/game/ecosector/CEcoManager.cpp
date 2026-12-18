@@ -1,6 +1,46 @@
 /**
  * @file CEcoManager.cpp
- * @brief CEcoManager (namespace game::ecosector): the vtable slots 0, 1, 3, 4, 5, 31 to 35 and 73 to 75 that do not use `this`.
+ * @brief CEcoManager (namespace game::ecosector): vtable 0x5F5264, RTTI `.?AVCEcoManager@@`, partly rebuilt.
+ * @details
+ *   Rebuilt slots (the slot number is the vtable index):
+ *   - Slot 50 (added): false when x or y is 0x40 or more or the cell record chain does not own the object; otherwise walks the record
+ *     chain from the cell entry word: true at an end-flagged record or an owner mismatch, false at an id of 0.
+ *   - Slot 49 (added): true when x and y are below the map width and the object dword at +4 equals the high word of the record
+ *     (kRecordChainTable, by the cell word that the pointer at 0x681DFC leads to).
+ *   - Slot 60 (added): a switch on value - 2 (values 2 to 10) comparing the high nibble of the terrain kind of the cell (x, y) with
+ *     0x10 * (value - 1); 0 for any other value. No bound check, as in the original.
+ *   - Slot 61 (added): the byte at 0x7DB3C8 + 42 * cell + value of the cell record, with x and y below 0x40; 0 otherwise.
+ *   - Slots 53 to 58 (added): bits 0 to 2 of the bytes at 0x7DB3CF and 0x7DB3D0 of the 42-byte cell record, through the shared static
+ *     CellRecordBit, with x and y below 0x40.
+ *   - Slots 19, 41 and 42 (added): slot 19 is bit 24 clear and bit 12 set of field14 of the object table entry. Slots 41 and 42 read the
+ *     word at 0x7DB3A8 or 0x7DB3B8 plus 42 a cell and 2 a layer, through the shared static CellRecordWord.
+ *   - Slots 18 and 20 (added): the word at +0xC and bit 12 of field14 (+0x14) of the object table entry, through the AIObjectTable
+ *     helpers ObjectWordC and ObjectField14.
+ *   - Slot 29 (added): the command post of 0x4F8CF0: the trace step (now the static member TraceCommand, shared with PostCommand), then a
+ *     map-width bounds test and a CEvn_Logic of type 0x1389 sent through CNetGame::Send.
+ *   - Slot 9 (added): a map-width bounds test on x and y, the slot 0x80 call (Field8Of), and the building-list helper 0x427610 called by
+ *     address with five stack arguments.
+ *   - Slot 2 (added): a 3 by 3 cell scan that sets the per-player bitmap bits, calling 0x4FB6A0 and 0x4FC4A0 by address; returns 2.
+ *   - Slots 83 and 84 (added): the dword at +0x3FE58 and +0x3FE5C of their argument, as named constants.
+ *   - Slot 4 (0x4F7B30, added): clears one player's state (the 0x80-dword block, flags, dword tables, the entry vector via 0x4F7AF0) and
+ *     frees the player object via 0x4FE0F0.
+ *   - Slot 1 (0x4F75D0, the deleting destructor): calls DtorBody and frees the object when flags bit 0 is set.
+ *   - DtorBody (0x4F76C0, added): sets the vtables, clears the players (ClearPlayer), frees the singleton from 0x4F70D0 when the counter at
+ *     0x7D2804 reaches zero, and destroys three 0x53-element arrays through the CRT helper 0x5B0286. The SEH frame is not rebuilt. Slot 1
+ *     calls it directly, so its own hook is not hit.
+ *   - Slot 5 (0x4F7C80, added): a player's dword of the table at +0x10 is zero (true) or is the this of the helper 0x4FE360.
+ *   - Slot 3 (0x4F77B0, added): the object is the first stack argument; it calls the object's slot 4 and the helpers 0x4FAEF0 and
+ *     0x4FE450 by address. The per-player fields are named constants of the class; the object's layout is not decoded.
+ *   Static members with thiscall thunks for the slots that do not use the object:
+ *   - Slot 0 (0x4F7790): returns 2.
+ *   - Slots 32 (0x4FBB60) and 33 (0x4F77A0): a dword at +8 and +4 of the stack argument.
+ *   - Slot 34 (0x4F9140): a virtual call on the argument, then a dword from table 0x7D19B4 at index * 48.
+ *   - Slots 31 (0x4F9100) and 35 (0x4F9160): a virtual call at +0x88 on the first argument, then a dword from table 0x68D19C or 0x68D194 at
+ *     (arg2 + result * 83) * 848.
+ *   - Slot 73 (0x4FAE40): the game tick, read through game::CGameClock::Tick (the dword at +0x20 of the object at 0xA32A04).
+ *   - Slot 74 (0x4FAE50): a word from table 0x66E5C0 minus one.
+ *   - Slot 75 (0x4FAE70): two signed bytes from table 0x66E6EC through two out pointers.
+ *   The other slots stay original, among them the forwarder 0x4F8A30.
  */
 
 /*

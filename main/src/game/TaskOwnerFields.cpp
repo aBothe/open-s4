@@ -1,5 +1,13 @@
-/* game/TaskOwnerFields.cpp - the accessors 0x449340, 0x449350, 0x449360, the setter 0x448DC0 and the value setter 0x4492D0 (see the
-   header). The thunks take the byte and dword arguments as unsigned and store the low byte where the original does. */
+/* game/TaskOwnerFields.cpp - accessors and setters of the task owner, the object at +0x64 of a task target (class not named yet).
+   GetDwordAt40 (0x449340, thiscall, no arguments; returns the dword at +0x40).
+   SetByteAt2E (0x449350) and SetByteAt2F (0x449360), thiscall with one byte argument (ret 4), store the byte at +0x2E and +0x2F.
+   SetPtrAt34 (0x448DC0) stores the pointer at +0x34 of the object.
+   SetOwnerValue (0x4492D0) writes byte +0x46 of the kind-1 object, at the owner dword +0x30: 5 for value 0, 10 for 3 and 4; then +0x40.
+   It is called from ArmOwnerValueA/B in ObjectTaskArm.cpp.
+   The thunks take the byte and dword arguments as unsigned and store the low byte where the original does. Unverified original
+   behaviour, kept: a missing or wrong-kind object is written as null (crash or write at a small address).
+   Checked: checkrets 0 mismatches; romans1 identical (6 of 7 lines compared); random-map runs through. Logic checked against the
+   disassembly of 0x448DC0 and 0x4492D0. */
 #include "s4.h"
 #include "game/TaskOwnerFields.hpp"
 #include "game/CObjectList.hpp"

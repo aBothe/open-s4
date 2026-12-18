@@ -1,4 +1,15 @@
-/* game/ai/taskforce/CTaskForceWarMachines.cpp - CTaskForceWarMachines (see CTaskForceWarMachines.hpp). */
+/**
+ * @file CTaskForceWarMachines.cpp
+ * @brief CTaskForceWarMachines (namespace game::ai::taskforce): the war machines task force
+ * @details
+ *   IsAddEntityOk (0x5176D0, thiscall, one argument, vtable 0x5F7708 slot 9): for kind 8 with memberCount (+0x0C) below 1 it
+ *   returns true; kind 8 at the limit logs the limit string and returns false; any other kind logs the "not a war machine"
+ *   string through 0x508FA0 and returns false.
+ *   ScalarDtor (0x515300, vtable 0x5F7708 slot 2) runs the shared body (0x50CB70) and frees the object when flags & 1 is set.
+ *   RunStates (0x517830, vtable 0x5F7708 slot 10): the state machine by byte35, up to ten steps. It derives from CAITaskForce
+ *   (the target queue is at +0x54), and it calls CAITaskForceDerived::PostFlagAtTarget, HeadCell and SubStep.
+ *   Not reached by the test maps.
+ */
 #include "s4.h"
 #include "game/ai/taskforce/CTaskForceWarMachines.hpp"
 #include "game/ai/AIObjectTable.hpp"

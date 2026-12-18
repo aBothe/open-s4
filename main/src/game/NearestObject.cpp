@@ -1,6 +1,18 @@
-/* game/NearestObject.cpp - 0x4BB900 (see the header). Unverified in the original, recorded here and in the README row: when the chain
-   reaches a null id or an object of the wrong kind, the original reads the link (+0x2A) of address 0 (or of the object before the
-   check) and would fault; this rebuild stops the search there and returns the best candidate so far. */
+/**
+ * @file NearestObject.cpp
+ * @brief game::simulation::FindNearestObject (0x4BB900): the nearest object of a cell chain
+ * @details
+ *   FindNearestObject (0x4BB900, cdecl, five arguments; ret 0; the owner and table names are not known). Mode 1 takes
+ *   the first id from Table67Lookup (0x455720, rebuilt, CSettlers.cpp) and needs kind 1. Other modes take it from the
+ *   uint16 table 0x732058 and need kind 2 or 4. Each object of the chain (+0x2A links) is a candidate when its cell word
+ *   key (0x9040FC, low word) equals the query cell key and its predicate (vtable slot 29) holds. In mode 1, bit 12 of
+ *   field14 must also be set and the predicate must hold again. The distance is game::map::HexDistance (rebuilt).
+ *   Unverified in the original: a null id or a wrong-kind object in the chain makes the original read the +0x2A link at
+ *   address 0 (or of the rejected object), which would fault. This rebuild stops the search there and returns the best
+ *   candidate so far.
+ *   Verification: checkrets 0 mismatches; romans1 identical (6 of 6, hook on vs off); random-map runs through. Verified by
+ *   reading and the gates; the search may not run in romans1.
+ */
 #include "game/map/TileRecord.hpp"
 #include "game/map/Landscape.hpp"
 #include "msvc6.h"

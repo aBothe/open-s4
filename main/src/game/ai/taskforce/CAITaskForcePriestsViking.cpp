@@ -1,4 +1,10 @@
-/* game/ai/taskforce/CAITaskForcePriestsViking.cpp - CAITaskForcePriestsViking (see CAITaskForcePriestsViking.hpp). */
+/**
+ * @file CAITaskForcePriestsViking.cpp
+ * @brief CAITaskForcePriestsViking (namespace game::ai::taskforce): the viking priest task force
+ * @details
+ *   ScalarDtor (0x516C90, vtable 0x5F78F8 slot 2) runs the shared body (CAITaskForceEx::ScalarDtor, 0x50CB70).
+ *   A subclass of CAITaskForcePriests; its vtable differs only in slot 2.
+ */
 #include "s4.h"
 #include "game/ai/taskforce/CAITaskForcePriestsViking.hpp"
 #include "game/ai/taskforce/CAITaskForceEx.hpp"

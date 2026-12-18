@@ -1,4 +1,6 @@
-/* game/ecosector/CEcoListItem.cpp - CEcoListItem::CopyConstruct (0x4FD3C0) with its thunk. */
+/* game/ecosector/CEcoListItem.cpp - CEcoListItem (new, provisional name): the 36-byte element (0x24) of a vector with a
+   word key, a flag, a dword vector and a byte vector. CopyConstruct (0x4FD3C0, cdecl, copies into raw storage, allocating
+   both vectors) is rebuilt as a static member with its thunk. It is called by the rebuilt CEcoListItemList::Insert (0x4FC4A0). */
 #include "game/ecosector/CEcoListItem.hpp"
 
 namespace game::ecosector {

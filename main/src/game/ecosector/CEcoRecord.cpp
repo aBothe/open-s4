@@ -1,4 +1,13 @@
-/* game/ecosector/CEcoRecord.cpp - CEcoRecord::CopyFrom (0x4FD4B0) and CEcoRecord::ClearItems (0x4F8510), with their thunks. */
+/* game/ecosector/CEcoRecord.cpp - CEcoRecord (provisional name): the 76-byte record of CEcoRecordList, with its thunks.
+   CopyFrom (0x4FD4B0, cdecl) copies the fixed fields and the 8-byte items; the SEH frame of the original is dropped.
+   ClearItems (0x4F8510) deletes the items and zeroes the pointers.
+   CopyReusingItems (0x4FBD40, stdcall, returns bool) copies a record into another one, reusing the destination's item storage when it
+   fits and reallocating otherwise; false when a pointer is null.
+   CopyConstruct (0x4F8540, thiscall, one argument, returns this) is the copy into a fresh record used by CEcoManager slot 6; it copies
+   every field including field3C and allocates the items, and its item loop advances the end pointers even when the storage is null.
+   InitEmpty (0x4F84F0, thiscall, no arguments) is the constructor that slot 6 gives the record iterator 0x5B03B6: it sets field3C to the
+   top byte of this (the original's stack-temp quirk) and zeroes the item pointers.
+   Assign (0x4FCB30, operator=) is the element assign of CEcoRecordList::Insert. */
 #include "game/ecosector/CEcoRecord.hpp"
 
 namespace game::ecosector {

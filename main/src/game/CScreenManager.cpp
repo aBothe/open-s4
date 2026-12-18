@@ -1,8 +1,11 @@
 /**
  * @file CScreenManager.cpp
- * @brief CScreenManager
+ * @brief CScreenManager (singleton at 0xA30E54), CTextScroller
  * @details
- *   CScreenManager (CScreenManager.hpp): which GUI graphics file is shown
+ *   CScreenManager: which GUI graphics file is shown; it swaps the GuiEngine (0x572480-0x572550, 0x5726B0).
+ *   CTextScroller, the briefing text scroller: wrapping by the GuiEngine with `_mbs*` calls, line starts, up and down
+ *   (0x572750-0x572B30). Both class names are guesses. The briefing of Vikings 1 is byte-identical to the original's
+ *   (wrapped text). Not exercised: scrolling of a text longer than its box, the CJK wrap path.
  */
 
 /* CScreenManager.cpp - CScreenManager (CScreenManager.hpp): which GUI graphics file is shown */

@@ -1,8 +1,12 @@
 /**
  * @file CGfxManager.cpp
- * @brief CGfxManager
+ * @brief CGfxManager: the graphics files of the game (the object at `g_pGfxManager`)
  * @details
- *   CGfxManager (GfxManager.cpp of the original): the graphics files Gfx\<n>.* of the
+ *   CGfxManager (`GfxManager.cpp` of the original). The graphics files `Gfx\<n>.*`: memory-mapped images and palettes,
+ *   the index lists `.gil` / `.dil` / `.jil` / `.sil`, and the palette offsets read into memory and turned into
+ *   pointers (0x583AA0-0x585C80, 0x586B10, 0x586FA0). GfxEngine's reload callback with the landscape textures,
+ *   accessory icons and landscape objects (0x587BE0, 0x5873B0, 0x587400). The getters of the image of a settler,
+ *   building, object, animal or icon in a direction and frame, with their frame counts (0x585E30-0x586860, 0x587D60).
  */
 
 /*

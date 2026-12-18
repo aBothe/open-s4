@@ -1,6 +1,8 @@
 /**
  * @file CAIEcoSectorAIEx.cpp
  * @brief CAIEcoSectorAIEx (namespace game::ai): the deleting destructor (0x507DA0) and Execute (0x507C60).
+ * @details
+ *   The vtable is 0x5F6108 (no base class).
  */
 
 /*

@@ -1,6 +1,24 @@
 /**
  * @file CAIPlayerAI.cpp
- * @brief CAIPlayerAI (namespace game::ai): Load (slot 0, 0x50D520) and Save (slot 1, 0x50D5E0).
+ * @brief CAIPlayerAI (namespace game::ai): vtable 0x5F6924, no base; Load, Save, Tick, NoOpSlot5, Release and DtorBody rebuilt.
+ * @details
+ *   Load (slot 0, 0x50D520) and Save (slot 1, 0x50D5E0), both stdcall (object, stream), ret 8. The object is made of eight embedded
+ *   sub-objects (+0x68, +0x80, +0xD0, +0x120, +0x170, +0x1C0, +0x210, +0x238) whose own Load and Save stay original and are called
+ *   through their vtables.
+ *   Load: tag 0xA5910000, version (1 or 2), tag 0xA5910002, parts A to E, then for version 2 parts F, G and H, then tag 0xA5910001.
+ *   Save: the same tags, version 2, all eight parts.
+ *   Tick (slot 4, 0x50D4C0, stdcall with the object, ret 4): calls the helpers 0x50CF40, 0x50D0D0 and 0x50D470 on this, then slot 1
+ *   of the embedded object at +0x1C with (the game tick, 0x1FF), then slot 1 of each pointer of the list (count at +0x48, items from
+ *   +0x4C), each with the item as its stdcall argument.
+ *   NoOpSlot5 (slot 5, 0x50D510, thiscall, ret 0): a no-op.
+ *   Release (slot 3, 0x50C890, stdcall, ret 4): when the player is not null, DtorBody runs on it, then the object's index
+ *   ((player - 0x7D9074) / 692, nodes of 692 bytes at 0x7D9074) is pushed on the free list headed at 0x7D9070 (AI_RELEASE_HEAD).
+ *   DtorBody (0x50CBA0, the non-deleting destructor body): sets the vtables 0x5F6930 and 0x5F6924 and the sub-object vtable 0x5F6988
+ *   at +0x23C; calls 0x514720 on +0x23C, +0x1C4, +0x174, +0x124, +0xD4, +0x84; 0x5030F0 on +0x214; game_delete (0x5AFEF6) on the
+ *   pointer at +0x78; clears +0x78..+0x80; calls slot 0 of each list item (count at +0x48, items at +0x4C) and clears the list; then the
+ *   scheduler DtorBody 0x5031F0 on +0x1C. The original's exception frame is not reproduced.
+ *   Open: the sub-object offsets used by DtorBody (+0x84 to +0x23C) do not match the Load/Save list (+0x68 to +0x238); unresolved.
+ *   The helpers 0x50CF40, 0x50D0D0 and 0x50D470 are not rebuilt; the list item type is not named yet.
  */
 
 /*

@@ -1,8 +1,11 @@
 /**
  * @file CGameHost.cpp
- * @brief CGameHost
+ * @brief The network session: CGameHost, CNetGame, CClientList, CClient and the message stacks
  * @details
- *   the network session of a game: CGameHost (at *(g_pNetGame + 8)), with the database report
+ *   Functions at 0x572D80, 0x5732F0, 0x5746C0, 0x579AB0, 0x57A0E0-0x57A2E0, 0x57B360, 0x57BC80, 0x57CA90, 0x57D720,
+ *   0x57E410, 0x57E440 and 0x4CA690. CGameHost sits at *(g_pNetGame + 8), with the database report.
+ *   Only the per-tick Tick (0x57A2E0) runs in a single player game. The rest (dropping players, async messages, the
+ *   database report) is not exercised: it needs a multiplayer game.
  */
 
 /*

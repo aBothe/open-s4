@@ -1,6 +1,24 @@
-/* game/KeyPairList.cpp - the 12-byte record table of 0x43CF50 (KeyPairContains) and 0x43D230 (KeyPairRemove); see the header.
-   The original's element count is (end - begin) / 12, and it is 0 when begin is null. The loops of the original stop at that
-   count, so they read only the records that exist. */
+/**
+ * @file KeyPairList.cpp
+ * @brief A table of 12-byte key-pair records (key, value, extra) at the owner's +0x2A0 and +0x2A4
+ * @details
+ *   The owner class is not named yet. The original's element count is (end - begin) / 12, and it is 0 when begin is null;
+ *   the loops of the original stop at that count, so they read only the records that exist.
+ *   KeyPairContains (0x43CF50, thiscall, key and value; ret 8; bool).
+ *   KeyPairRemove (0x43D230, thiscall, key and value; ret 8; bool): removes the first record with the key by copying the
+ *   last record over it and shrinking the table. The shift loop of the original after the copy never runs.
+ *   KeyPairAdd (0x43CFC0, thiscall, key, value and flag; ret 0xC; bool): false when the pair is already there; otherwise
+ *   it appends {key, value, flag} with msvc6::Vector<KeyPair> at +0x29C (grow: size + max(size, 1), as VC6 _Insert_n).
+ *   Deviation: the original stores the flag's low byte only and leaves the upper three bytes of the third word as stack
+ *   residue; this rebuild stores the flag zero-extended.
+ *   game::simulation::RemoveKindPair (0x43C6B0, thiscall, id and kind; ret 8): kinds 1, 2 and 3 call KeyPairRemove
+ *   (0x43D230) with (id, kind) and the owner as this; kind 2 also zeroes the dword at +0x284, the byte at +0x288 and the
+ *   dword at +0x28C. The original 0x43FF80, 0x4408F0 and 0x441140 are inlined here (they only pass the kind). The owner is
+ *   the building's +0x58 object, passed as this by CCart::ReleaseAndNotifyBuilding.
+ *   Verification: checkrets 0 mismatches; romans1 identical (6 of 6, KeyPairAdd skipped vs on; RemoveKindPair hook on vs
+ *   off); random-map runs through. The grow path runs only on the first insert and on doublings, so the gates may not
+ *   reach it; verified by reading the disassembly. The kind path may not run in romans1.
+ */
 #include "s4.h"
 #include "msvc6_vector.h"
 #include "game/KeyPairList.hpp"

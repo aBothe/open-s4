@@ -1,8 +1,14 @@
 /**
  * @file CEndStatistic.cpp
- * @brief CEndStatistic, CStateGame, CStatistic
+ * @brief CEndStatistic (`g_statHistory`), with its base CStatistic
  * @details
- *   CEndStatistic (0x789C40, "g_statHistory")
+ *   `CEndStatistic` (0x789C40, `g_statHistory`): the statistics of the ended game for the end statistic screens
+ *   (`CStatistic.hpp`). Its base `CStatistic`'s constructor, reset and assign (0x4B8D00, 0x4B8D20, 0x4BA180).
+ *   Constructor, destructor, clear, MarkGameEnd (0x4A4290), Store (0x4A42A0, by value), the player name copies (0x4A4410,
+ *   0x4A45B0), the getters and the wstring move helper (0x4A4550). The static initializer and atexit glue
+ *   (0x4A4040-0x4A4070) stay original.
+ *   Checked: the end statistic screen after Esc / quit in Romans 1 is identical to the original's (names, races,
+ *   colours, map name, play time).
  */
 
 /*

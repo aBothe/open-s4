@@ -1,8 +1,19 @@
 /**
  * @file CStateLoadGame.cpp
- * @brief CGameStateHandler, CStateLoadGame
+ * @brief CGameStateHandler, CStateLoadGame: "Load Game" and the save list
  * @details
- *   CStateLoadGame, the list of saves (dialog 6); OK loads the chosen one (SaveLoader.cpp)
+ *   "Load Game" from the main menu, and the settings a save header gives to the new game (`S4R_ReadSaveSettings`,
+ *   0x4E69F0: the players, teams, map name and the race table from the save's data chunk).
+ *   CStateLoadType, the kind of save (dialog 5, 0x4CB930). CStateLoadGame, the list of saves (dialog 6, 0x4CAB50):
+ *   OK hands the name to the loader (0x4D5C50), which reads the chosen save's header with its
+ *   `catch (CBBFileException&)` / `catch (CS4InvalidMapException&)`, creates new game settings and the network object,
+ *   and pushes CStateGame or the network lobby. Their dialog procedures and list rows (0x53C680, 0x53C070, 0x53BD70).
+ *   The save list is also used by the in-game save dialog: the row chosen there (`S4R_SelectSaveRow`, 0x55E480) with
+ *   the same name field and OK button; its scroll global at 0xA18258 is set to 0 by the dialog's refresh (0x55E6A0) and
+ *   moved by one row at 0x55EB3C, the wheel handlers. The list is `Save\*.exe` whose header (read by 0x4CB600 in an
+ *   emulated `catch (...)`) has the kind asked for (0x4CB080, 0x4CB520, 0x4CB560).
+ *   Checked with `tools/test/loadtest.ps1`: same screens as the original, identical seed traces of the loaded game with
+ *   and without these hooks, and the same error screen for a save that disappeared (`-DeleteBeforeOk`).
  */
 
 /*

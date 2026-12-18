@@ -1,6 +1,6 @@
 /**
  * @file CSoundManager.cpp
- * @brief CGameRun, CSoundManager
+ * @brief CSoundManager
  * @details
  *   the sound part of the game: CSoundManager (SoundManager.cpp of the original, the object
  */

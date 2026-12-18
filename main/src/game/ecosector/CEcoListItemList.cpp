@@ -1,4 +1,7 @@
-/* game/ecosector/CEcoListItemList.cpp - CEcoListItemList::Insert (0x4FC4A0), with its thunk.
+/* game/ecosector/CEcoListItemList.cpp - CEcoListItemList (new, provisional name): the vector of 36-byte CEcoListItem
+   elements. Insert (0x4FC4A0, thiscall, ret 0xC; vector::insert of a count of one value) is rebuilt with its thunk.
+   The element assign (the key, then the vector assigns 0x4FD590 and 0x4FD720) and the element release (the body of 0x4F7AF0)
+   are members; the two vector assigns are still original and called by address.
    The original is the MSVC6 vector::insert(pos, count, value) over 36-byte elements. The SEH frame is not used here.
    Raw slots (past the end, or new storage) are filled with CEcoListItem::CopyConstruct, live elements with
    CEcoListItem::Assign, and the old elements are released with ReleaseVectors before their storage is freed. */
