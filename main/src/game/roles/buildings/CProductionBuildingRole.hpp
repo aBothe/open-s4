@@ -5,7 +5,7 @@
    Rebuilt here: the scalar deleting destructor (slot 2) and its body (the frees of the lists), the dump (slot 1), the type id
    (slot 0), the type setter (slot 7), the list searches (slots 13 and 14), the flag marking of the list objects (slot 18),
    and the slots that return or do nothing (10, 11, 17, 23, 28).
-   Still original: slots 3, 5, 6, 19 and 22, the stream constructor and the factory's inline constructor. */
+   Also rebuilt: slot 5 (0x436B90). Still original: slots 3, 6, 19 and 22, the stream constructor and the factory's inline constructor. */
 #ifndef S4R_CPRODUCTIONBUILDINGROLE_HPP
 #define S4R_CPRODUCTIONBUILDINGROLE_HPP
 
@@ -22,6 +22,9 @@ namespace buildings {
 
 class CProductionBuildingRole : public IBuildingRole {
 public:
+    /* 0x436B90 (thiscall, two arguments: the object and the out block; ret 8): virtual slot 5. See the .cpp */
+    void Slot5(game::simulation::ObjectBase *obj, uintptr_t *out);
+
     /* 0x4252C0 (thiscall, no arguments; ret 0): the destructor body. Frees the byte list, the second word list and the first
        word list (0x5AFEF6 on each begin pointer), clears their pointers, and stores the IBuildingRole vptr (0x5C4244) */
     void Destruct();
@@ -120,6 +123,7 @@ uint32_t CC_THISCALL S4R_CProductionBuildingRole_FindInEitherList(game::roles::b
 void CC_THISCALL S4R_CProductionBuildingRole_SetListMarks(game::roles::buildings::CProductionBuildingRole *self, int unused, uint8_t set);
 uint8_t CC_THISCALL S4R_CProductionBuildingRole_ReturnTrueSlot10(game::roles::buildings::CProductionBuildingRole *self);
 uint8_t CC_THISCALL S4R_CProductionBuildingRole_ReturnTrueSlot11(game::roles::buildings::CProductionBuildingRole *self);
+void CC_THISCALL S4R_CProductionBuildingRole_Slot5(game::roles::buildings::CProductionBuildingRole *self, game::simulation::ObjectBase *obj, uintptr_t *out);
 void CC_THISCALL S4R_CProductionBuildingRole_NoOpSlot17(game::roles::buildings::CProductionBuildingRole *self, int unused);
 void CC_THISCALL S4R_CProductionBuildingRole_NoOpSlot23(game::roles::buildings::CProductionBuildingRole *self, int a, int b);
 int CC_THISCALL S4R_CProductionBuildingRole_ReturnFourSlot28(game::roles::buildings::CProductionBuildingRole *self);

@@ -8,6 +8,7 @@
 #include "game/roles/buildings/CProductionBuildingRole.hpp"
 #include "game/CObjectList.hpp"
 #include "game/roles/buildings/BuildingTypeTable.hpp"
+#include "game/roles/buildings/BuildingConstants.hpp"
 #include "game/roles/IBuildingRole.hpp"
 #include "game/roles/RoleConstants.hpp"
 #include "game/objects/ObjectBase.hpp"
@@ -16,6 +17,7 @@
 using game::simulation::CObjectList;
 
 /* game globals and the constants of the type table */
+#define PRODUCTION_GFX()      static_cast<::resources::CGfxManager *>(GAME_VAR(void *, 0x00A32A1C))  /* the graphics manager */
 #define PRODUCTION_TYPE_ID    GAME_VAR(int, 0x0062921C)   /* the role's type id (slot 0) */
 #define PRODUCTION_OBJECT_FLAG_MARK 0x10                  /* bit of field14 of a listed object (set or cleared by slot 18) */
 #define PRODUCTION_VCALL_KIND_SLOT  15                    /* the object's virtual slot that the list searches compare with */
@@ -23,6 +25,28 @@ using game::simulation::CObjectList;
 namespace game {
 namespace roles {
 namespace buildings {
+
+/* 0x436B90 (thiscall, two arguments: the object and the out block; ret 8): virtual slot 5. The base step (slot 4) on the object;
+   the building image (0x586370, the job counters at +0x4C); the group record's byte (the table 0x7D19C4, 48 bytes per group,
+   the byte at out+0x2CB); the level image (StoreLevelImage); the base's 0x429930 (the out block and the group); when byte +0x1D
+   is 1, the object-image record (0x4544B0) of the target object at out+0xC8; then the records of list A (+0x184) and list B
+   (+0x194), from out+0x218 on (AddListedRecords). The out block's layout is not named yet. */
+void CProductionBuildingRole::Slot5(game::simulation::ObjectBase *obj, uintptr_t *out)
+{
+    uint8_t *block = reinterpret_cast<uint8_t *>(out);
+    void **vt = *reinterpret_cast<void ***>(this);
+    ((void (CC_THISCALL *)(void *, void *))vt[4])(this, obj);
+    ORIG_GFX_JOBS(PRODUCTION_GFX(), out, obj->byte20 & 0xF, obj->word0C, 1, &jobs[0]);
+    const uint32_t group = obj->byte20 >> 4;
+    block[0x2CB] = static_cast<uint8_t>(*reinterpret_cast<const uint32_t *>(0x007D19C4u + group * 48u));
+    StoreLevelImage(PRODUCTION_GFX(), *this, out);
+    ((void (CC_THISCALL *)(void *, void *, uint32_t))0x00429930)(this, out, group);
+    if (byte1D == 1)
+        ((void (CC_THISCALL *)(void *, void *))0x004544B0)(GAME_VAR(game::simulation::ObjectBase **, 0x00738A4C)[targetId], block + 0xC8);
+    uint8_t *record = block + 0x218;
+    AddListedRecords(listA, listAEnd, record);
+    AddListedRecords(listB, listBEnd, record);
+}
 
 namespace {
 
@@ -294,6 +318,12 @@ CC_THISCALL uint8_t S4R_CProductionBuildingRole_ReturnTrueSlot11(game::roles::bu
     auto result = self->ReturnTrueSlot11();
     S4R_NO_TAIL_JUMP();
     return result;
+}
+
+CC_THISCALL void S4R_CProductionBuildingRole_Slot5(game::roles::buildings::CProductionBuildingRole *self, game::simulation::ObjectBase *obj, uintptr_t *out)
+{
+    self->Slot5(obj, out);
+    S4R_NO_TAIL_JUMP();
 }
 
 CC_THISCALL void S4R_CProductionBuildingRole_NoOpSlot17(game::roles::buildings::CProductionBuildingRole *self, int unused)

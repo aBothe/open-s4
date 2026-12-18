@@ -77,15 +77,7 @@ void CEyeCatcherRole::Slot5(game::simulation::ObjectBase *object, uintptr_t *out
     void **vt = *reinterpret_cast<void ***>(this);
     ((void (CC_THISCALL *)(void *, void *))vt[4])(this, object);
     ORIG_GFX_JOBS(EYE_GFX(), out, object->byte20 & 0xF, object->word0C, 1, &jobs[0]);
-    if (level != 0) {
-        uintptr_t image[2] = {0, 0};
-        S4R_GfxGetResourceImage(EYE_GFX(), image, level, 0, cycle);
-        uint8_t *block = reinterpret_cast<uint8_t *>(out);
-        *reinterpret_cast<uintptr_t *>(block + 0x68) = image[0];
-        *reinterpret_cast<uintptr_t *>(block + 0x6C) = image[1];
-        *reinterpret_cast<int32_t *>(block + 0x70) = static_cast<int32_t>(static_cast<int16_t>(word168));
-        *reinterpret_cast<int32_t *>(block + 0x74) = static_cast<int32_t>(static_cast<int16_t>(word16A));
-    }
+    StoreLevelImage(EYE_GFX(), *this, out);
 }
 
 /* 0x42FA60 (thiscall, one argument: the object; ret 4): virtual slot 6. The original 0x42A160 takes the object (one stack

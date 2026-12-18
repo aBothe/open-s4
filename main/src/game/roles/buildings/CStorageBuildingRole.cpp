@@ -134,17 +134,8 @@ void CStorageBuildingRole::Slot5(game::simulation::ObjectBase *obj, uintptr_t *o
     void **vt = *reinterpret_cast<void ***>(this);
     ((void (CC_THISCALL *)(void *, void *))vt[4])(this, obj);
     ORIG_GFX_JOBS(STORAGE_GFX(), out, obj->byte20 & 0xF, obj->word0C, 1, &jobs[0]);
-    if (ids == nullptr)
-        return;
     uint8_t *record = reinterpret_cast<uint8_t *>(out) + STORAGE_RECORDS;
-    const int32_t count = static_cast<int32_t>(idsEnd - ids);
-    for (int32_t i = 0; i < count; ++i) {
-        game::simulation::ObjectBase *listed = GAME_VAR(game::simulation::ObjectBase **, 0x00738A4C)[ids[i]];
-        if (reinterpret_cast<const uint8_t *>(listed)[0x49] == 1) {
-            ((void (CC_STDCALL *)(void *))0x0041A2A0)(record);
-            record += 0x10;
-        }
-    }
+    AddListedRecords(ids, idsEnd, record);
 }
 
 /* 0x43A2C0 (thiscall, one argument: the object; ret 4): virtual slot 7. Sets the footprint record (see the header); then the

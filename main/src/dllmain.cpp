@@ -3241,6 +3241,7 @@ static const hooks::Hook kHooks[] = {
     {0x00434F80, {0x8B, 0x54, 0x24, 0x04, 0x56}, (void *)S4R_CMineRole_SetTableEntry, "CMineRole::SetTableEntry"},
     {0x00435530, {0xB0, 0x01, 0xC3, 0x90, 0x90}, (void *)S4R_CMineRole_ReturnTrue11, "CMineRole::ReturnTrue11"},
     {0x00435540, {0x33, 0xC0, 0x66, 0x8B, 0x41}, (void *)S4R_CMineRole_EnsureOwnerTask, "CMineRole::EnsureOwnerTask"},
+    {0x00436B90, {0x81, 0xEC, 0xD4, 0x02, 0x00}, (void *)S4R_CProductionBuildingRole_Slot5, "CProductionBuildingRole::Slot5 (vtable slot 5; 0x436B90)"},
     {0x00436160, {0x53, 0x8B, 0x5C, 0x24, 0x08}, (void *)S4R_CProductionBuildingRole_Dump, "CProductionBuildingRole::Dump"},
     {0x00436330, {0x8B, 0x54, 0x24, 0x04, 0x56}, (void *)S4R_CProductionBuildingRole_SetType, "CProductionBuildingRole::SetType"},
     {0x00436680, {0xC2, 0x04, 0x00, 0x90, 0x90}, (void *)S4R_CProductionBuildingRole_NoOpSlot17, "CProductionBuildingRole::NoOpSlot17"},
