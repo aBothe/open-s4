@@ -26,11 +26,22 @@ public:
      * as in the original). */
     void *TakeHeadEntry();
 
+    /* 0x4E7360 (vtable slot 3 of 0x5DC41C; thiscall, no arguments; ret 0): true when head differs from tail (the name is a
+     * guess from the two indices). */
+    bool HeadIsNotTail() const;
+
+    /* 0x4E7370 (vtable slot 4; thiscall, no arguments; ret 0): copies head into savedHead (+0x10). */
+    void SaveHead();
+
+    /* 0x4E7380 (vtable slot 5; thiscall, no arguments; ret 0): true when savedHead differs from tail. */
+    bool SavedHeadIsNotTail() const;
+
     void    *vtable;     /* +0x00: the vtable (0x5DC41C; stored by the deleting destructor) */
     uint32_t capacity;   /* +0x04: the number of entries; the divisor of the head's wrap (0x4E7340) */
     uint32_t head;       /* +0x08: the index of the next entry to take (0x4E7340 writes it) */
     uint32_t tail;       /* +0x0C: the index used by 0x4E72A0 (not rebuilt); a guess from its use */
-    uint8_t  pad10[4];   /* +0x10: not read by the rebuilt code */
+    uint32_t savedHead;  /* +0x10: a copy of head, written by SaveHead (0x4E7370) and read by SavedHeadIsNotTail (0x4E7380);
+                          * the name is a guess */
     /* +0x14: read by 0x4E7340 as the base of the 0x20-byte entries (TakeHeadEntry) and released by the destructor through
      * slot 2 with flag 3. Both uses cannot be one object type as far as known: the destructor's reading is not resolved
      * yet (the destructor is kept as it was). */
@@ -41,9 +52,13 @@ static_assert(offsetof(CRingBuffer_CEvn_Logic, vtable) == 0x00, "vtable");
 static_assert(offsetof(CRingBuffer_CEvn_Logic, capacity) == 0x04, "capacity");
 static_assert(offsetof(CRingBuffer_CEvn_Logic, head) == 0x08, "head");
 static_assert(offsetof(CRingBuffer_CEvn_Logic, tail) == 0x0C, "tail");
+static_assert(offsetof(CRingBuffer_CEvn_Logic, savedHead) == 0x10, "savedHead");
 static_assert(offsetof(CRingBuffer_CEvn_Logic, owned14) == 0x14, "owned14");
 
 void *CC_THISCALL S4R_CRingBuffer_CEvn_Logic_DeletingDestructor(CRingBuffer_CEvn_Logic *self, uint8_t flags); /* 0x4E73B0 */
 void *CC_THISCALL S4R_CRingBuffer_CEvn_Logic_TakeHeadEntry(CRingBuffer_CEvn_Logic *self); /* 0x4E7340 */
+bool CC_THISCALL S4R_CRingBuffer_CEvn_Logic_HeadIsNotTail(const CRingBuffer_CEvn_Logic *self); /* 0x4E7360 */
+void CC_THISCALL S4R_CRingBuffer_CEvn_Logic_SaveHead(CRingBuffer_CEvn_Logic *self); /* 0x4E7370 */
+bool CC_THISCALL S4R_CRingBuffer_CEvn_Logic_SavedHeadIsNotTail(const CRingBuffer_CEvn_Logic *self); /* 0x4E7380 */
 
 #endif

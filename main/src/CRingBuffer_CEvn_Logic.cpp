@@ -37,6 +37,24 @@ void *CRingBuffer_CEvn_Logic::TakeHeadEntry()
     return entry;
 }
 
+/* 0x4E7360 (vtable slot 3; thiscall, no arguments; ret 0): head != tail, as a bool (setne al). */
+bool CRingBuffer_CEvn_Logic::HeadIsNotTail() const
+{
+    return head != tail;
+}
+
+/* 0x4E7370 (vtable slot 4; thiscall, no arguments; ret 0): savedHead = head. */
+void CRingBuffer_CEvn_Logic::SaveHead()
+{
+    savedHead = head;
+}
+
+/* 0x4E7380 (vtable slot 5; thiscall, no arguments; ret 0): savedHead != tail, as a bool (setne al). */
+bool CRingBuffer_CEvn_Logic::SavedHeadIsNotTail() const
+{
+    return savedHead != tail;
+}
+
 void *CC_THISCALL S4R_CRingBuffer_CEvn_Logic_DeletingDestructor(CRingBuffer_CEvn_Logic *self, uint8_t flags)
 {
     void *r = self->DeletingDestructor(flags);
@@ -48,6 +66,26 @@ void *CC_THISCALL S4R_CRingBuffer_CEvn_Logic_DeletingDestructor(CRingBuffer_CEvn
 void *CC_THISCALL S4R_CRingBuffer_CEvn_Logic_TakeHeadEntry(CRingBuffer_CEvn_Logic *self)
 {
     void *r = self->TakeHeadEntry();
+    S4R_NO_TAIL_JUMP();
+    return r;
+}
+
+bool CC_THISCALL S4R_CRingBuffer_CEvn_Logic_HeadIsNotTail(const CRingBuffer_CEvn_Logic *self)
+{
+    const bool r = self->HeadIsNotTail();
+    S4R_NO_TAIL_JUMP();
+    return r;
+}
+
+void CC_THISCALL S4R_CRingBuffer_CEvn_Logic_SaveHead(CRingBuffer_CEvn_Logic *self)
+{
+    self->SaveHead();
+    S4R_NO_TAIL_JUMP();
+}
+
+bool CC_THISCALL S4R_CRingBuffer_CEvn_Logic_SavedHeadIsNotTail(const CRingBuffer_CEvn_Logic *self)
+{
+    const bool r = self->SavedHeadIsNotTail();
     S4R_NO_TAIL_JUMP();
     return r;
 }
