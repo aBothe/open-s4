@@ -43,6 +43,9 @@ struct CStatistic {
     /* 0x4B7430 (cdecl, one argument; ret 0): adds the global amount (the int at 0x795770, clamped to 1..99) to the player's
        first coded value (AddToValueA) and to the second (the word at +8 of the same record, XOR 0x17A65B3C). Static. */
     static void AddClampedAmount(uint32_t player);
+    /* 0x4B9610 (thiscall, one stack argument: the player; ret 4): the dword at +8 of the player's block (stride 0x1128).
+       The name is a guess: the field's meaning is not known. */
+    uint32_t    PlayerWord8(uint32_t player);
 };
 }
 
@@ -72,5 +75,7 @@ void CC_CDECL S4R_CStatistic_AddToValueA(uint32_t player, uint32_t amount);
 void CC_CDECL S4R_CStatistic_AddClampedAmount(uint32_t player);
 /* 0x4B77A0 (cdecl, ret 0): thunk to CStatistic::SubtractFromValueA */
 void CC_CDECL S4R_CStatistic_SubtractFromValueA(uint32_t player, uint32_t amount);
+/* 0x4B9610 (thiscall, one stack argument; ret 4): thunk to CStatistic::PlayerWord8 */
+uint32_t CC_THISCALL S4R_CStatistic_PlayerWord8(game::simulation::CStatistic *self, uint32_t player);
 
 #endif

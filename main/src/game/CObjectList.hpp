@@ -45,6 +45,10 @@ public:
        is 8), else 0; an empty id gives 0. Its address is the kObjectOfId constant in ecosector/CEcoManager.hpp. */
     static uint32_t KindEightIdOrZero(uint32_t id);
 
+    /* 0x402D70 (cdecl, one id, plain ret; static): the id itself when the object of that id is a settler (kind byte +0x0A
+       is 1), else 0; an empty id gives 0. The sibling of KindEightIdOrZero (kind 1 instead of 8). */
+    static uint32_t KindOneIdOrZero(uint32_t id);
+
     ObjectBase *entries[CAPACITY];
 };
 
@@ -57,5 +61,6 @@ void CC_CDECL S4R_CObjectList_Register(int id, game::simulation::ObjectBase *obj
 int CC_CDECL S4R_CObjectList_AllocId();
 void CC_STDCALL S4R_CObjectList_Delete(int id);
 uint32_t CC_CDECL S4R_CObjectList_KindEightIdOrZero(uint32_t id); /* 0x402D90 (cdecl, plain ret) */
+uint32_t CC_CDECL S4R_CObjectList_KindOneIdOrZero(uint32_t id);   /* 0x402D70 (cdecl, plain ret) */
 
 #endif

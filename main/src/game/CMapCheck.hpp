@@ -6,10 +6,10 @@
 
 /* CMapCheck (RTTI vtable 0x5E894C). Rebuilt here: the key hash (0x4F0510, cdecl, five arguments) and
  * its slot 0 (0x4F04E0, stdcall, ret 0x14), which passes its five arguments to the hash in the same order.
- * The table compare (slot 1, 0x4F0570) and the table filler (0x4F0470) stay original. */
+ * The table compare (slot 1, 0x4F0570) stays original; the table filler (0x4F0470) is rebuilt as FillTable. */
 class CMapCheck {
 public:
-    /* one 16-byte record of the table at 0x65D520 (the filler 0x4F0470 stays original); the record with value 0 ends the table */
+    /* one 16-byte record of the table at 0x65D520 (filled by FillTable); the record with value 0 ends the table */
     struct Record {
         const char *text;
         uint32_t key1;
@@ -27,6 +27,13 @@ public:
     /* 0x4F0570 (slot 1, stdcall, ret 0xc): the value of the first record whose key1 and key2 equal the arguments and whose text
      * matches name by Match; 0 when none does */
     static uint32_t CC_STDCALL Lookup(const char *name, uint32_t key1, uint32_t key2);
+    /* 0x4F0470 (cdecl, no arguments; plain ret; static): writes the table at 0x65D520: record 0 (key1 from the data word
+     * 0x65D500, key2 from 0x65D504, value 1; its text at 0x65D520 is not written), record 1 (text "ao_settle1" at 0x65D508,
+     * key1 from 0x65D514, key2 from 0x65D518, value 2), and the zero record at 0x65D540 that ends the table */
+    static void CC_CDECL FillTable();
 };
+
+/* the hook entries */
+void CC_CDECL S4R_CMapCheck_FillTable();   /* 0x4F0470 (cdecl, plain ret) */
 
 #endif

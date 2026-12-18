@@ -208,6 +208,22 @@ void CC_CDECL S4R_CStatistic_AddClampedAmount(uint32_t player)
     S4R_NO_TAIL_JUMP();   /* keeps the ret 0 here (no tail jump to the static body) */
 }
 
+/* 0x4B9610 (thiscall on the statistics object, one stack argument: the player; ret 4): the dword at +8 of the player's
+   block, the blocks have a stride of 0x1128 (the player index is not checked, as the original). It is the helper that
+   CEcoManager slot 71 calls with its result. The name is a guess: the field's meaning is not known. */
+uint32_t game::simulation::CStatistic::PlayerWord8(uint32_t player)
+{
+    return *reinterpret_cast<const uint32_t *>(reinterpret_cast<const uint8_t *>(this) + player * 0x1128u + 8u);
+}
+
+/* 0x4B9610: thunk to CStatistic::PlayerWord8 (thiscall, ret 4) */
+uint32_t CC_THISCALL S4R_CStatistic_PlayerWord8(game::simulation::CStatistic *self, uint32_t player)
+{
+    const uint32_t result = self->PlayerWord8(player);
+    S4R_NO_TAIL_JUMP();   /* keeps the ret 4 here (no tail jump to the member) */
+    return result;
+}
+
 /* 0x4BA070: two values per player from S4R_StatValueA / S4R_StatValueB */
 void CC_THISCALL S4R_Statistic_UpdateValues(char *self)
 {

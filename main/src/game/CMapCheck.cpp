@@ -35,6 +35,35 @@ bool CC_CDECL CMapCheck::Match(const char *name, const char *needle)
     return strstr(buf, needle) != nullptr;
 }
 
+/* 0x4F0470 (cdecl, no arguments; plain ret): the four data words 0x65D500, 0x65D504, 0x65D514 and 0x65D518 (names unknown)
+ * become the keys of records 0 and 1 of the table at 0x65D520, record 1 gets the text at 0x65D508 ("ao_settle1"), the values
+ * are 1 and 2, and the record at 0x65D540 is zeroed (the end of the table). Record 0's text is not written. */
+void CC_CDECL CMapCheck::FillTable()
+{
+    const uint32_t keyA1 = *reinterpret_cast<const uint32_t *>(0x0065D500);
+    const uint32_t keyA2 = *reinterpret_cast<const uint32_t *>(0x0065D504);
+    const uint32_t keyB1 = *reinterpret_cast<const uint32_t *>(0x0065D514);
+    const uint32_t keyB2 = *reinterpret_cast<const uint32_t *>(0x0065D518);
+    Record *table = reinterpret_cast<Record *>(0x0065D520);
+    table[0].key1 = keyA1;
+    table[0].key2 = keyA2;
+    table[0].value = 1;
+    table[1].text = reinterpret_cast<const char *>(0x0065D508);
+    table[1].key1 = keyB1;
+    table[1].key2 = keyB2;
+    table[1].value = 2;
+    table[2].text = nullptr;
+    table[2].key1 = 0;
+    table[2].key2 = 0;
+    table[2].value = 0;
+}
+
+void CC_CDECL S4R_CMapCheck_FillTable()
+{
+    CMapCheck::FillTable();
+    S4R_NO_TAIL_JUMP();
+}
+
 /* 0x4F0570 (slot 1): the table at 0x65D520 holds 16-byte records; a record's value is read at +0xC. The loop tests the value of
  * the next record before it enters it, so the records are read while their value is nonzero. */
 uint32_t CC_STDCALL CMapCheck::Lookup(const char *name, uint32_t key1, uint32_t key2)
