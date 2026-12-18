@@ -223,6 +223,18 @@ void CC_THISCALL S4R_CFile_NoOpSlot2(io::CFile *self, int32_t unused)
     S4R_NO_TAIL_JUMP();
 }
 
+/* 0x403AD0 (thiscall, no arguments; ret 0): the base-part store of the IFile vptr 0x5C1B48 */
+void io::CFile::SetVtableOnly()
+{
+    vptr = VTBL_IFile_base;
+}
+
+void CC_THISCALL S4R_CFile_SetVtableOnly(io::CFile *self)
+{
+    self->SetVtableOnly();
+    S4R_NO_TAIL_JUMP();
+}
+
 /* 0x403B00 (virtual slot 3): lea eax, [ecx+4]; ret: the address of the name member */
 msvc6::MsvcString *io::CFile::ReturnNameAddress()
 {

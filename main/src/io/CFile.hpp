@@ -30,6 +30,10 @@ struct CFile {                  /* io::CFile : IFile, 0x30 bytes (RTTI ".?AVCFil
     /* 0x403B20 (thiscall, one argument: the flags; ret 4; returns this): virtual slot 6 of the vtable 0x5C1B68, the scalar
        deleting destructor: the destructor body (0x403B40), then game_delete when bit 0 of the flags is set */
     io::CFile *ScalarDeleting(uint8_t flags);
+
+    /* 0x403AD0 (thiscall, no arguments; ret 0): the base-part store of the IFile interface: stores the vptr 0x5C1B48 at +0x00 and
+       nothing else */
+    void SetVtableOnly();
 };
 }
 #define VTBL_IFile_base     ((const void *)0x005C1B48)
@@ -51,6 +55,7 @@ io::CFile *CC_THISCALL S4R_CFile_ScalarDeleting(io::CFile *self, uint8_t flags);
 int32_t CC_THISCALL S4R_CFile_ReturnZeroSlot0(io::CFile *self, int32_t unused);
 int32_t CC_THISCALL S4R_CFile_ReturnZeroSlot1(io::CFile *self, int32_t unused);
 void CC_THISCALL S4R_CFile_NoOpSlot2(io::CFile *self, int32_t unused); /* 0x403AC0 */
+void CC_THISCALL S4R_CFile_SetVtableOnly(io::CFile *self);             /* 0x403AD0 */
 msvc6::MsvcString *CC_THISCALL S4R_CFile_ReturnNameAddress(io::CFile *self);
 extern "C" void CC_CDECL S4R_FileTrace(const char *format, const char *file, int line, ...);
 #include "msvc6_exception.h"

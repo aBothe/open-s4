@@ -33,3 +33,15 @@ void *CC_THISCALL S4R_IScriptFile_DeletingDestructor(IScriptFile *self, uint8_t 
     S4R_NO_TAIL_JUMP();
     return r;
 }
+
+/* 0x487B40 (thiscall, no arguments; ret 0): the base-part store of the vptr 0x5D6634 */
+void IScriptFile::SetVtableOnly()
+{
+    *reinterpret_cast<const void **>(this) = VTBL_IScriptFile;
+}
+
+void CC_THISCALL S4R_IScriptFile_SetVtableOnly(IScriptFile *self)
+{
+    self->SetVtableOnly();
+    S4R_NO_TAIL_JUMP();
+}

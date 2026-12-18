@@ -47,6 +47,7 @@ public:
     static const uint32_t kSubArrayC_Size = 0xA10;
 
     void DtorBody();                                                              /* 0x4F76C0 (the destructor body; uses this) */
+    void SetVtableOnly();                                                         /* 0x4F75A0 (base-part store of kBaseVtable, ret 0) */
     static uint32_t Slot2(void *object, uint32_t player, uint32_t x, uint32_t y); /* 0x4F7860 (slot 2, ret 0x10; returns 2) */
     static uint32_t Slot3(void *object, uint32_t player);                         /* 0x4F77B0 (slot 3, ret 8) */
     static bool Slot5(void *object, uint32_t player, uint32_t arg);               /* 0x4F7C80 (slot 5, ret 0xC) */
@@ -319,6 +320,7 @@ int32_t CC_THISCALL S4R_CEcoManager_Slot67(game::ecosector::CEcoManager *self, v
 int32_t CC_THISCALL S4R_CEcoManager_Slot68(game::ecosector::CEcoManager *self, void *source, uint32_t first, uint32_t second, uint32_t third); /* 0x4FAAB0 (slot 68, ret 0x10) */
 int32_t CC_THISCALL S4R_CEcoManager_Slot64(game::ecosector::CEcoManager *self, void *source, util::DwordVector *out); /* 0x4FA650 (slot 64, ret 8) */
 void CC_THISCALL S4R_CEcoManager_DtorBody(game::ecosector::CEcoManager *self); /* 0x4F76C0 (the destructor body, ret 0) */
+void CC_THISCALL S4R_CEcoManager_SetVtableOnly(game::ecosector::CEcoManager *self); /* 0x4F75A0 (ret 0) */
 int32_t CC_THISCALL S4R_CEcoManager_Slot8(game::ecosector::CEcoManager *self, game::ecosector::CEcoManager *manager, uint32_t mode, uint32_t player, game::ecosector::CEcoRecordList *records); /* 0x4F7CB0 (slot 8, ret 0x10) */
 bool CC_THISCALL S4R_CEcoManager_RecordChainHasOwner(game::ecosector::CEcoManager *self, uint32_t recordId); /* 0x4FBAD0 (thiscall: this is ecx, ret 4) */
 int32_t CC_THISCALL S4R_CEcoManager_ObjectKindIsNotThree(game::ecosector::CEcoManager *self); /* 0x4FBB70 (thiscall: this is ecx, ret 0) */

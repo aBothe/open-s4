@@ -1937,6 +1937,18 @@ void CC_THISCALL S4R_CEcoManager_DtorBody(CEcoManager *self)
     __asm__ __volatile__("" ::: "memory");   /* keeps the ret here (no tail jump to DtorBody) */
 }
 
+/* 0x4F75A0 (thiscall, no arguments; ret 0): the base-part store of IAIEcoManager's vptr kBaseVtable (0x5F53BC) */
+void CEcoManager::SetVtableOnly()
+{
+    *reinterpret_cast<uint32_t *>(this) = kBaseVtable;
+}
+
+void CC_THISCALL S4R_CEcoManager_SetVtableOnly(CEcoManager *self)
+{
+    self->SetVtableOnly();
+    __asm__ __volatile__("" ::: "memory");   /* keeps the ret here (no tail jump to SetVtableOnly) */
+}
+
 void *CC_THISCALL S4R_CEcoManager_DeletingDtor(CEcoManager *self, uint32_t flags)
 {
     return CEcoManager::DeletingDtor(self, flags);
