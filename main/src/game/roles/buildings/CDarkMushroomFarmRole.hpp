@@ -4,7 +4,7 @@
    The role has no fields of its own that the rebuilt code uses; it works on the interface's fields (targetId at +0x08,
    the flag byte at +0x1D).
    Rebuilt here: the scalar deleting destructor (slot 2, 0x425A10) and its body (0x425A30), slot 0 (type id), slot 10,
-   11, 13, 14, 17, 19, 22, 23, 28 and 7 (SetFrameTable, 0x42DD10). Also rebuilt: the dump (slot 1, 0x42DC00), which prints the seven dwords at +0x180 to +0x198 (words180). Still original: slots 3, 5 and 6 and the shared slots of the
+   11, 13, 14, 17, 19, 22, 23, 28 and 7 (SetFrameTable, 0x42DD10), and 5 (0x42E120, the building image). Also rebuilt: the dump (slot 1, 0x42DC00), which prints the seven dwords at +0x180 to +0x198 (words180). Still original: slots 3 and 6 and the shared slots of the
    interface (4, 8, 9, 12, 15, 16, 18, 20, 21, 24 to 27, 29 to 31). */
 #ifndef S4R_CDARKMUSHROOMFARMROLE_HPP
 #define S4R_CDARKMUSHROOMFARMROLE_HPP
@@ -55,6 +55,9 @@ public:
     /* 0x42DD10 (thiscall, one argument: the object; ret 4): virtual slot 7. Reads the object's byte20 & 0xF (the kind, a) and
        word0C (w); the table entry of index 83 * a + w (848 bytes each, from 0x68CFB0) goes to +0x178 (in pad178, its name is
        not known), then +0x17C takes GfxBuildingFrames(gfx, a, the role's dword at +0xC8). The +0xC8 field is not named yet. */
+    /* 0x42E120 (thiscall, two arguments: the object and the out block; ret 8): virtual slot 5. See the .cpp */
+    void Slot5(game::simulation::ObjectBase *obj, uintptr_t *out);
+
     void SetFrameTable(game::simulation::ObjectBase &source);
 
     /* 0x42E190 (thiscall, two arguments; ret 8): virtual slot 22, empty */
@@ -86,6 +89,7 @@ static_assert(offsetof(CDarkMushroomFarmRole, words180) == 0x180, "words180");
 }
 
 /* the hook entries (thiscall) */
+void CC_THISCALL S4R_CDarkMushroomFarmRole_Slot5(game::roles::buildings::CDarkMushroomFarmRole *self, game::simulation::ObjectBase *obj, uintptr_t *out); /* 0x42E120 */
 void CC_THISCALL S4R_CDarkMushroomFarmRole_Dump(game::roles::buildings::CDarkMushroomFarmRole *self, void *stream);
 game::roles::IBuildingRole *CC_THISCALL S4R_CDarkMushroomFarmRole_ScalarDeleting(game::roles::buildings::CDarkMushroomFarmRole *self, unsigned flags);
 void CC_THISCALL S4R_CDarkMushroomFarmRole_DestructorBody(game::roles::buildings::CDarkMushroomFarmRole *self);

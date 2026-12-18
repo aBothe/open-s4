@@ -1,12 +1,13 @@
 /* CDarkMushroomFarmRole.cpp - CDarkMushroomFarmRole (CDarkMushroomFarmRole.hpp): 0x425A10 (slot 2, the scalar deleting
    destructor), 0x425A30 (its body), 0x4259E0 (slot 0), 0x4259F0 (slot 10), 0x4259A0 (slot 13), 0x4259B0 (slot 14),
-   0x4259C0 (slot 17), 0x42DDE0 (slot 19), 0x42E720 (slot 11), 0x42E190 (slot 22), 0x425A00 (slot 23), 0x4259D0 (slot 28), 0x42DC00 (slot 1, the dump), 0x42DD10 (slot 7, SetFrameTable).
+   0x4259C0 (slot 17), 0x42DDE0 (slot 19), 0x42E720 (slot 11), 0x42E190 (slot 22), 0x425A00 (slot 23), 0x4259D0 (slot 28), 0x42DC00 (slot 1, the dump), 0x42DD10 (slot 7, SetFrameTable), 0x42E120 (slot 5).
    Not rebuilt: see the header. */
 #include "s4.h"
 #include "msvc6.h"
 #include "game/EntityConstants.hpp"
 #include "game/roles/buildings/CDarkMushroomFarmRole.hpp"
 #include "game/roles/IBuildingRole.hpp"
+#include "game/roles/buildings/BuildingConstants.hpp"
 #include "game/objects/ObjectBase.hpp"
 #include "game/CObjectList.hpp"
 #include "resources/CGfxManager.hpp"
@@ -14,6 +15,7 @@
 using game::simulation::CObjectList;
 
 /* game globals and original functions */
+#define DARK_MUSHROOM_GFX()       static_cast<::resources::CGfxManager *>(GAME_VAR(void *, 0x00A32A1C))  /* the graphics manager */
 #define DARK_MUSHROOM_TYPE_ID     GAME_VAR(int, 0x00628A20)                /* the role's type id (slot 0) */
 #define DARK_MUSHROOM_SLOT28_VALUE 0x14                                    /* the value of slot 28 */
 #define DARK_MUSHROOM_FLAG_BIT    0x100u                                   /* bit of the object's flags cleared by slot 19 */
@@ -131,6 +133,12 @@ void game::roles::buildings::CDarkMushroomFarmRole::Dump(msvc6::OStream &stream)
         s << (char)(' ') << (int)words180[i] << (char)(' ');
 }
 
+CC_THISCALL void S4R_CDarkMushroomFarmRole_Slot5(game::roles::buildings::CDarkMushroomFarmRole *self, game::simulation::ObjectBase *obj, uintptr_t *out)
+{
+    self->Slot5(obj, out);
+    S4R_NO_TAIL_JUMP();
+}
+
 CC_THISCALL void S4R_CDarkMushroomFarmRole_Dump(game::roles::buildings::CDarkMushroomFarmRole *self, void *stream)
 {
     self->Dump(*(msvc6::OStream *)stream);
@@ -215,6 +223,27 @@ CC_THISCALL int S4R_CDarkMushroomFarmRole_ReturnConstSlot28(game::roles::buildin
     int r = self->ReturnConstSlot28();
     S4R_NO_TAIL_JUMP();
     return r;
+}
+
+/* 0x42E120 (thiscall, two arguments: the object and the out block; ret 8): virtual slot 5. The three sound entries 0 to 2
+   get the rate 3, then the base step (slot 4, the interface base step) runs. The job counter jobs[2] takes the dword at
+   +0xC8 and the frame count words180[2] - 1 (job 0 when the count is zero), then the building image (0x586370) with the object's
+   tribe nibble, its word +0x0C as the job, flags 1 and the jobs table. */
+void game::roles::buildings::CDarkMushroomFarmRole::Slot5(game::simulation::ObjectBase *obj, uintptr_t *out)
+{
+    for (int k = 0; k < 3; ++k)
+        soundSlots[k].rate = 3;
+
+    void **vt = *reinterpret_cast<void ***>(this);
+    ((void (CC_THISCALL *)(void *, void *))vt[4])(this, obj);
+
+    if (words180[2] != 0) {
+        jobs[2].job = *reinterpret_cast<uint32_t *>(reinterpret_cast<uint8_t *>(this) + 0xC8);
+        jobs[2].counter = static_cast<uint32_t>(words180[2] - 1);
+    } else {
+        jobs[2].job = 0;
+    }
+    GetBuildingImage(DARK_MUSHROOM_GFX(), out, obj->byte20 & 0xF, obj->word0C, 1, &jobs[0]);
 }
 
 /* 0x42DD10 (thiscall, one argument: the object; ret 4): virtual slot 7. See the header. The fields at +0x178 (the table
