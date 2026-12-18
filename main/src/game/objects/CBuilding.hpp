@@ -149,6 +149,11 @@ public:
        the settler pool, then this building's flags are cleared and its update 0x469AF0 runs. */
     void ReleaseSettler(unsigned index);
 
+    /* 0x4262E0 (cdecl, one argument: the building type index; ret 0; static, reads only the table): true when the byte +0x1DD of the
+       type's 0x350-byte record at 0x68CFB0 is 0x0A or 0x0F. The name is a guess from the use (IBuildingRole's level part waits while
+       it is false); the original's comment said "adds 0xC to the flags", which the disassembly does not show. */
+    static bool StateTest(unsigned typeIndex);
+
     /* the fields, by the original's offsets. The names come from the code that reads or writes them. */
     uint8_t  byte24;                 /* +0x24: zeroed by the constructor (not read elsewhere in the rebuilt code) */
     uint8_t  byte25;                 /* +0x25: zeroed by the constructor */
@@ -200,6 +205,7 @@ int32_t CC_THISCALL S4R_CBuilding_CellOfPoint4C(game::simulation::CBuilding *sel
 uint32_t CC_THISCALL S4R_CBuilding_CellRecordHighWord(game::simulation::CBuilding *self); /* 0x4202D0 */
 void CC_THISCALL S4R_CBuilding_NotifyListWhere(game::simulation::CBuilding *self, int32_t value, void *object);
 void CC_THISCALL S4R_CBuilding_CountDownByRole(game::simulation::CBuilding *self, int32_t arg);
+bool CC_CDECL S4R_CBuilding_StateTest(unsigned typeIndex); /* 0x4262E0 */
 void CC_THISCALL S4R_CBuilding_Save(game::simulation::CBuilding *self, void *stream);
 void CC_THISCALL S4R_CBuilding_Refresh(game::simulation::CBuilding *self);
 void *CC_THISCALL S4R_CBuilding_FillGlobals(game::simulation::CBuilding *self);

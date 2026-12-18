@@ -740,3 +740,18 @@ uint32_t CC_THISCALL S4R_CBuilding_FootprintCellIndex(game::simulation::CBuildin
     S4R_NO_TAIL_JUMP();
     return r;
 }
+
+/* 0x4262E0 (cdecl, one argument: the type index; ret 0): the record at 0x68CFB0 + index * 0x350; its byte +0x1DD is 0x0A or 0x0F */
+bool game::simulation::CBuilding::StateTest(unsigned typeIndex)
+{
+    const uint8_t *entry = reinterpret_cast<const uint8_t *>(static_cast<uintptr_t>(BUILDING_TABLE_BASE)) + typeIndex * 0x350u;
+    const uint8_t kind = entry[0x1DD];
+    return kind == 0x0A || kind == 0x0F;
+}
+
+bool CC_CDECL S4R_CBuilding_StateTest(unsigned typeIndex)
+{
+    const bool r = game::simulation::CBuilding::StateTest(typeIndex);
+    S4R_NO_TAIL_JUMP();
+    return r;
+}

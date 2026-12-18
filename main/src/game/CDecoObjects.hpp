@@ -25,6 +25,10 @@ public:
     /* 0x40DD40 (cdecl, one argument: the block; ret 0): the block goes back to the pool (util::BlockPool::FreeBlock) */
     static void FreeBlock(void *block) { Instance().pool.FreeBlock(block); }
 
+    /* 0x40E100 (thiscall, no arguments; ret 0): zeroes the 0x2583 dwords from +0x20 (the cell arrays of this manager; rep stosd).
+       CLogic::DtorBody calls it as the destructor body of the object at 0x682A38. */
+    void ClearCells();
+
     /* The cell functions, still the original (names are guesses from the callers): */
     /* 0x40FC10 (thiscall, four arguments: x, y, the object's word0C and its slot-10 answer; ret 0x10): the cell marks of a deco object at (x, y) */
     void SetCellMarks(int x, int y, int word0C, int slot10Answer)
@@ -51,5 +55,6 @@ static_assert(offsetof(CDecoObjects, flag1C) == 0x1C, "flag1C");
 /* the hook entries (cdecl) */
 void CC_CDECL S4R_CDecoObjects_FreeBlock(void *block);
 void *CC_CDECL S4R_CDecoObjects_AllocBlock(int size);
+void CC_THISCALL S4R_CDecoObjects_ClearCells(game::simulation::CDecoObjects *self); /* 0x40E100 */
 
 #endif

@@ -9,3 +9,22 @@
 
 void CC_CDECL S4R_CDecoObjects_FreeBlock(void *block) { game::simulation::CDecoObjects::FreeBlock(block); }
 void *CC_CDECL S4R_CDecoObjects_AllocBlock(int size) { return game::simulation::CDecoObjects::AllocBlock(size); }
+
+namespace {
+/* the count of dwords that 0x40E100 zeroes (rep stosd with ecx = 0x2583) */
+constexpr unsigned kClearedCellDwords = 0x2583;
+}
+
+/* 0x40E100 (thiscall, no arguments; ret 0): the cell arrays from +0x20 are zeroed */
+void game::simulation::CDecoObjects::ClearCells()
+{
+    uint32_t *cells = reinterpret_cast<uint32_t *>(reinterpret_cast<uint8_t *>(this) + 0x20);
+    for (unsigned i = 0; i < kClearedCellDwords; ++i)
+        cells[i] = 0;
+}
+
+void CC_THISCALL S4R_CDecoObjects_ClearCells(game::simulation::CDecoObjects *self)
+{
+    self->ClearCells();
+    S4R_NO_TAIL_JUMP();
+}

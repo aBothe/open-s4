@@ -13,8 +13,20 @@ void *AllocBlock(int size)
     return CAnimalManager::Instance().pool.AllocBlock(size);
 }
 
+/* 0x418530 (cdecl, one argument: the block; ret 0) */
+void FreeBlock(void *block)
+{
+    CAnimalManager::Instance().pool.FreeBlock(block);
+}
+
 }
 }
 
-/* the hook entry */
+/* the hook entries */
 void *CC_CDECL S4R_AllocAnimalBlock(int size) { return game::animals::AllocBlock(size); }
+
+void CC_CDECL S4R_FreeAnimalBlock(void *block)
+{
+    game::animals::FreeBlock(block);
+    S4R_NO_TAIL_JUMP();
+}
