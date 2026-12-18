@@ -214,6 +214,24 @@ et\`.
 5. **Install and test:** copy `build\S4Rebuild.dll` next to `S4_Main.exe` and follow "Testing rules" below.
 6. **Document:** README layout table, and the bug list (below).
 
+## Porting methodology: checks before a function is written
+- Confirm the start address. A window that begins mid-instruction gives a wrong listing: step back to the previous
+  boundary and disassemble again. Two windows can disagree (0x434930 is a plain `ret 8`; the copy is at 0x4348F0 and
+  0x434940), so the start is confirmed by a second window, not by one listing.
+- Read the body to its last `ret`, not only the prologue. A getter can hide a side effect at its end (a call, a store
+  to a global).
+- Take the convention from `ret N` and from the call sites: the first pushed argument is the last parameter. Check the
+  argument order at each caller before writing the signature.
+- Check every field offset against the class header and its `static_assert`s. When an offset conflicts with the
+  header (the military slot 6 port: `+4` read as a vector begin where the header names it `serial`), stop that function,
+  write the conflict in the class header comment, and port the next one. Do not guess a layout to get the port done.
+- An unmapped callee is called through its original address with an ORIG cast, named by its address and what is known
+  about it (`((void (CC_THISCALL *)(void *, int32_t, int32_t))0x00432AE0)(this, difference, 0);`). Do not port a
+  callee only to port its caller.
+- A subagent's mapping of callees is a read-only report: verify its key claims (the `ret` size, the arithmetic) in
+  the disassembly before relying on them.
+- Each hook's 5 expected bytes come from the exe with pefile. Labels in `kHooks` contain no commas.
+
 ## Testing rules
 Test scripts in `tools\test\` (PowerShell; they find the game from their own location and write screenshots,
 config backups and copied logs to `build\test\`, which git ignores). They follow the rules below:
@@ -243,6 +261,14 @@ Safety and the user's files:
 - Never remove or rename `Exe\ddraw.dll` (the DirectDraw wrapper): without it the game stops with
   "not able to initialize 3d rendering". Do not modify game files; patches go in the DLL.
 - If the user interacts with the game during a test, ask before drawing conclusions about exits or input.
+
+Batch rule (every three additions):
+- Test after every 3 new rebuilt functions, not after each one. The reduced set, in this order: `savetest.ps1 -Name n`,
+  `loadtest.ps1 -Save n -Name m` (alone, nothing else running), `seedrun.ps1 -Mission romans1`,
+  `seedrun.ps1 -Mission dark-test`, `random-map.ps1`, with `$env:S4REBUILD_COUNT='1'`.
+- Pass: no `C0000005` in `Exe\S4Rebuild.log` and a normal exit of each step. Known noise: "TIMEOUT waiting for
+  'starting the game'" and the first-chance `CRASH exception 0xE06D7363`.
+- Use `dark-test` for residence buildings (load `1-dark-test.map` through the env var).
 
 Keep runs short:
 - In a mission, take screenshots or traces a few seconds (about 3-5 s) after "starting the game", not 20 s or
