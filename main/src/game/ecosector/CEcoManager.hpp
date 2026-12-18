@@ -59,6 +59,18 @@ public:
     /* 0x4F7130 (thiscall, two stack arguments: row, column; ret 8; uses this): the 5-byte entry of the table in this object,
        this + 5 * (column + 83 * row); a row of 5 or more gives null. PairBoundsTest reaches it through the original address. */
     uint8_t *TableEntry(uint32_t row, uint32_t column);
+    /* 0x4F7190 (thiscall on the singleton, two stack arguments: row, column; ret 8; uses this): a row below 5 (a signed
+       compare) gives the byte at this + 0xB5A + (column + 83 * row); a row of 5 or more gives 0. Slot 15 reaches it
+       through the original address (not a vtable slot). */
+    uint32_t TableByteB5A(int32_t row, uint32_t column) const;
+    /* the singleton pointer at 0x7D27FC: the object that 0x4F70D0 returns (the table entries are read from it) */
+    static CEcoManager *&SingletonSlot() { return *reinterpret_cast<CEcoManager **>(static_cast<uintptr_t>(0x007D27FCu)); }
+    /* the live count at 0x7D2804 (the destructor body decrements it through 0x4FAEE0) */
+    static uint32_t &LiveCount() { return *reinterpret_cast<uint32_t *>(static_cast<uintptr_t>(0x007D2804u)); }
+    /* 0x4F70C0 (cdecl, no arguments; ret 0): clears the singleton pointer (0x7D27FC); the object is not freed here */
+    static void ClearSingleton();
+    /* 0x4FAEE0 (cdecl, no arguments; ret 0): the live count goes down by one; the new count is returned (eax) */
+    static uint32_t DecrementLiveCount();
     static bool Slot9(void *object, uint32_t player, uint32_t x, uint32_t y);                     /* 0x4F85F0 (slot 9, ret 0x10) */
     static uint32_t Slot18(const void *object, uint32_t id);                                      /* 0x4F89F0 (slot 18, ret 8) */
     static uint32_t Slot20(const void *object, uint32_t id);                                      /* 0x4F89D0 (slot 20, ret 8) */
@@ -228,6 +240,9 @@ public:
 /* hook entry points (thiscall, with the stack arguments of each slot) */
 int32_t CC_THISCALL S4R_CEcoManager_Slot0(game::ecosector::CEcoManager *self, uint32_t unused);
 uint8_t *CC_THISCALL S4R_CEcoManager_TableEntry(game::ecosector::CEcoManager *self, uint32_t row, uint32_t column); /* 0x4F7130 (ret 8, not a vtable slot) */
+uint32_t CC_THISCALL S4R_CEcoManager_TableByteB5A(game::ecosector::CEcoManager *self, int32_t row, uint32_t column); /* 0x4F7190 (ret 8, not a vtable slot) */
+void CC_CDECL S4R_CEcoManager_ClearSingleton(); /* 0x4F70C0 (cdecl, ret 0) */
+uint32_t CC_CDECL S4R_CEcoManager_DecrementLiveCount(); /* 0x4FAEE0 (cdecl, ret 0) */
 uint32_t CC_THISCALL S4R_CEcoManager_Slot2(game::ecosector::CEcoManager *self, void *object, uint32_t player, uint32_t x, uint32_t y); /* 0x4F7860 (slot 2, ret 0x10) */
 uint32_t CC_THISCALL S4R_CEcoManager_Slot3(game::ecosector::CEcoManager *self, void *object, uint32_t player); /* 0x4F77B0 (slot 3, ret 8) */
 bool CC_THISCALL S4R_CEcoManager_Slot5(game::ecosector::CEcoManager *self, void *object, uint32_t player, uint32_t arg); /* 0x4F7C80 (slot 5, ret 0xC) */

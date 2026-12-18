@@ -1332,6 +1332,32 @@ uint8_t *CEcoManager::TableEntry(uint32_t row, uint32_t column)
     return reinterpret_cast<uint8_t *>(this) + kEntrySize * index;
 }
 
+/* 0x4F7190 (thiscall on the singleton, two stack arguments: row, column; ret 8; uses this): the row is compared as a signed
+   value (jl), so a row below 5 gets the byte at this + 0xB5A + (column + 83 * row); a row of 5 or more gives 0. The other two
+   helpers of slot 15 (0x4F71C0, 0x4F71F0) are the same with the table at 0xCF9 and 0xE98. */
+uint32_t CEcoManager::TableByteB5A(int32_t row, uint32_t column) const
+{
+    constexpr int32_t kRowLimit = 5;
+    constexpr uint32_t kTableOffset = 0xB5A;
+    constexpr uint32_t kRowStride = 83;
+    if (row >= kRowLimit)
+        return 0;
+    const uint32_t index = column + kRowStride * static_cast<uint32_t>(row);
+    return reinterpret_cast<const uint8_t *>(this)[kTableOffset + index];
+}
+
+/* 0x4F70C0 (cdecl, no arguments; ret 0): clears the singleton pointer at 0x7D27FC; the object itself is not freed here */
+void CEcoManager::ClearSingleton()
+{
+    SingletonSlot() = nullptr;
+}
+
+/* 0x4FAEE0 (cdecl, no arguments; ret 0): the live count at 0x7D2804 goes down by one, and the new count is returned */
+uint32_t CEcoManager::DecrementLiveCount()
+{
+    return --LiveCount();
+}
+
 /* 0x4F8640 (slot 10, stdcall, ret 0x14): the object's vtable slot 0x88 is called as in slot 31 (the vtable pointer as this, the
    object as the stack argument) and its result t indexes two entries: B1 = Index(t, arg2) and B2 = Index(t, arg4), where Index
    is the thiscall 0x4F7130 on the singleton that 0x4F70D0 returns. The singleton is fetched before each lookup, as the original
@@ -1818,6 +1844,29 @@ uint8_t *CC_THISCALL S4R_CEcoManager_TableEntry(CEcoManager *self, uint32_t row,
     uint8_t *entry = self->TableEntry(row, column);
     S4R_NO_TAIL_JUMP();
     return entry;
+}
+
+/* 0x4F7190 (thiscall, two stack arguments: row, column; ret 8): the byte table thunk of slot 15 (the table at +0xB5A) */
+uint32_t CC_THISCALL S4R_CEcoManager_TableByteB5A(CEcoManager *self, int32_t row, uint32_t column)
+{
+    const uint32_t value = self->TableByteB5A(row, column);
+    S4R_NO_TAIL_JUMP();
+    return value;
+}
+
+/* 0x4F70C0 (cdecl, ret 0) */
+void CC_CDECL S4R_CEcoManager_ClearSingleton()
+{
+    CEcoManager::ClearSingleton();
+    S4R_NO_TAIL_JUMP();
+}
+
+/* 0x4FAEE0 (cdecl, ret 0) */
+uint32_t CC_CDECL S4R_CEcoManager_DecrementLiveCount()
+{
+    const uint32_t count = CEcoManager::DecrementLiveCount();
+    S4R_NO_TAIL_JUMP();
+    return count;
 }
 
 int32_t CC_THISCALL S4R_CEcoManager_Slot34(CEcoManager *, const void *object)
