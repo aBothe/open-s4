@@ -16,7 +16,20 @@
  */
 
 #include "s4.h"
+#include "StoreVtable.hpp"
 #include "game/map/CTiling.hpp"
+
+/* 0x0051F3F0 (cdecl, no arguments; ret 0): stores the vptr at the global object, and nothing else */
+void game::map::CTiling::SetVtableOnly()
+{
+    StoreVtable<game::map::CTiling::kVtable>(reinterpret_cast<void *>(game::map::CTiling::kInstance));
+}
+
+void CC_CDECL S4R_CTiling_SetVtableOnly()
+{
+    game::map::CTiling::SetVtableOnly();
+    S4R_NO_TAIL_JUMP();
+}
 #include "game/map/TileRecord.hpp"
 #include "game/map/EcoSectorCells.hpp"
 #include "game/map/EcoSectorRecordCache.hpp"

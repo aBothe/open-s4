@@ -76,6 +76,7 @@
 #include "game/CErrorMessages.hpp"
 #include "game/CTutorial.hpp"
 #include "game/CDarkTribe.hpp"
+#include "game/CNetInputProcessor.hpp"
 #include "game/CMapCheck.hpp"
 #include "game/CCDDrive.hpp"
 #include "game/CGroupMgr.hpp"
@@ -713,6 +714,8 @@ static const hooks::Hook kHooks[] = {
     {0x0046CDF0, {0xC7, 0x05, 0x94, 0x2B, 0x73}, (void *)S4R_CVehicleInfoMgr_SetVtableOnly, "game::info::CVehicleInfoMgr::SetVtableOnly (0x46CDF0)"},
     {0x004F0E40, {0xC7, 0x05, 0xAC, 0x19, 0x7D}, (void *)S4R_CPlayerManager_SetVtableOnly, "game::CPlayerManager::SetVtableOnly (0x4F0E40)"},
     {0x004F3070, {0xC7, 0x05, 0xA0, 0x20, 0x7D}, (void *)S4R_CRegistry_SetVtableOnly, "addons::CRegistry::SetVtableOnly (0x4F3070)"},
+    {0x004B87D0, {0xC7, 0x05, 0x20, 0x59, 0x79}, (void *)S4R_CNetInputProcessor_SetVtableOnly, "CNetInputProcessor::SetVtableOnly (0x4B87D0)"},
+    {0x0051F3F0, {0xC7, 0x05, 0xF0, 0x40, 0x90}, (void *)S4R_CTiling_SetVtableOnly, "game::map::CTiling::SetVtableOnly (0x51F3F0)"},
     {0x0048FB20, {0xC7, 0x05, 0x6C, 0x98, 0x77}, (void *)S4R_CDarkTribe_SetVtableOnly, "CDarkTribe::SetVtableOnly (0x48FB20)"},
     {0x004F0510, {0x8B, 0x4C, 0x24, 0x14, 0x8B}, (void *)CMapCheck::KeyHash, "CMapCheck::KeyHash (0x4F0510)"},
     {0x004F0570, {0xA1, 0x2C, 0xD5, 0x65, 0x00}, (void *)CMapCheck::Lookup, "CMapCheck::Lookup (vtable slot 1; 0x4F0570)"},

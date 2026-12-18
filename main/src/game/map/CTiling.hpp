@@ -6,10 +6,18 @@
 #include "msvc6.h"
 #include "game/map/MapPosition.hpp"
 
+/* hook thunk of game::map::CTiling::SetVtableOnly (0x0051F3F0) */
+void CC_CDECL S4R_CTiling_SetVtableOnly();
+
 namespace game::map {
 
 class CTiling {
 public:
+    static const uint32_t kVtable = 0x005F9210; /* stored at +0x00 of the object */
+    static const uint32_t kInstance = 0x009040F0; /* the global object (the store at 0x0051F3F0 writes its vptr) */
+
+    /* 0x0051F3F0 (cdecl, no arguments; ret 0): stores the vptr at the global object, and nothing else */
+    static void SetVtableOnly();
     /* The game's tiling globals, by their addresses. Each name comes from its uses in this class (the readers and writers
        are named in the comment); the original's own names are not known. */
 
