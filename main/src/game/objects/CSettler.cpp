@@ -293,6 +293,33 @@ void CC_THISCALL S4R_CSettler_TakeDamage(game::simulation::CSettler *self, int a
 
 namespace game::simulation {
 
+/* 0x4547B0 (thiscall, one argument: the amount; ret 4; returns the health): virtual slot 6, the settler's AddHealth. See
+   CSettler.hpp. The original's cap is the table value of HealthCap (the same index: 11 * word0C + 770 * low nibble of byte20). */
+unsigned CSettler::AddHealthCapped(int amount)
+{
+    const unsigned cap = HealthCap();
+    if (amount >= 0) {
+        const int sum = (int)health + amount;
+        if (sum <= (int)cap) {
+            health = (uint8_t)sum;
+            return health;
+        }
+    }
+    health = (uint8_t)cap;
+    return health;
+}
+
+}
+
+unsigned CC_THISCALL S4R_CSettler_AddHealthCapped(game::simulation::CSettler *self, int amount)
+{
+    const unsigned result = self->AddHealthCapped(amount);
+    S4R_NO_TAIL_JUMP();
+    return result;
+}
+
+namespace game::simulation {
+
 /* 0x453AF0 (thiscall, two stack arguments; ret 8; void). See CSettler.hpp. The by-value argument is an auto_ptr:
    its owned flag is cleared once it has been taken (the original's trailing "delete the argument" is therefore dead).
    The original's `this == &rhs` tests are not reproduced: the argument lives on the stack, never in the settler. */

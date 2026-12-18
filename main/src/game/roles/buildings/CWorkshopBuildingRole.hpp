@@ -51,6 +51,11 @@ public:
     /* 0x442940 (thiscall, no arguments; ret 0): virtual slot 28, the kind number of the workshop (5) */
     int KindSlot28();
 
+    /* 0x4438F0 (thiscall, two arguments: an unused int, the flag; ret 8; void): virtual slot 18. Each object id of the vector
+       (begin +0x188, end +0x18C) is looked up in the object table (0x738A4C, one pointer per id); bit 0x10 of the object's
+       field14 is set when the flag is nonzero and cleared otherwise. The name is a guess. */
+    void SetIdsFlag10(int unused, uint8_t set);
+
     /* the fields after the interface's 0x178 bytes (see the header comment) */
     char      pad178[0x17C - 0x178]; /* +0x178: not named here (the footprint of slot 7, not rebuilt) */
     uint8_t   field17C;     /* +0x17C: a byte, printed by the dump (int) */
@@ -89,5 +94,6 @@ uint8_t CC_THISCALL S4R_CWorkshopBuildingRole_ReturnTrueSlot10(game::roles::buil
 void CC_THISCALL S4R_CWorkshopBuildingRole_NoOpSlot17(game::roles::buildings::CWorkshopBuildingRole *self, int unused);
 void CC_THISCALL S4R_CWorkshopBuildingRole_NoOpSlot23(game::roles::buildings::CWorkshopBuildingRole *self, int a, int b);
 int CC_THISCALL S4R_CWorkshopBuildingRole_KindSlot28(game::roles::buildings::CWorkshopBuildingRole *self);
+void CC_THISCALL S4R_CWorkshopBuildingRole_SetIdsFlag10(game::roles::buildings::CWorkshopBuildingRole *self, int unused, uint8_t set); /* 0x4438F0 */
 
 #endif

@@ -14,6 +14,7 @@
 #include "game/objects/CPlant.hpp"
 #include "game/CDecoObjects.hpp"
 #include "game/objects/CDecoObject.hpp"
+#include "resources/CGfxManager.hpp"
 
 namespace game::simulation {
 
@@ -42,11 +43,35 @@ CPlant *CPlant::ScalarDeleting(unsigned flags)
     return this;
 }
 
+/* 0x411FF0 (thiscall, one argument: the step, a byte; ret 4; void): virtual slot 9. See CPlant.hpp. The gfx manager is the
+   global at 0x00A32A1C, read before each call as the original does. */
+void CPlant::AdvanceFrames(uint8_t step)
+{
+    CDecoObject *deco = reinterpret_cast<CDecoObject *>(this);
+    deco->flag49 = (uint8_t)(deco->flag49 + step);
+    field14 &= (int32_t)0xFDFFFFFF;
+    deco->byte24 = 0;
+    resources::CGfxManager *gfx = GAME_VAR(resources::CGfxManager *, 0x00A32A1C);
+    const uint32_t job = S4R_GfxSeqJob5(gfx, word0C);
+    const uint16_t frame = (uint16_t)(job + deco->flag49);
+    deco->word26 = frame;
+    gfx = GAME_VAR(resources::CGfxManager *, 0x00A32A1C);
+    deco->byte4A = (uint8_t)S4R_GfxObjectFrames(gfx, frame);
+    *reinterpret_cast<uint32_t *>(reinterpret_cast<uint8_t *>(this) + 0x4C) = 0;
+    RegisterForLogicUpdate(0x1F);
+}
+
 }
 
 int CC_THISCALL S4R_CPlant_ClassWord(game::simulation::CPlant *self) { return self->ClassWord(); }
 game::simulation::CPlant *CC_THISCALL S4R_CPlant_ScalarDeleting(game::simulation::CPlant *self, unsigned flags) { return self->ScalarDeleting(flags); }
 void CC_THISCALL S4R_CPlant_Destruct(game::simulation::CPlant *self) { self->Destruct(); }
+
+void CC_THISCALL S4R_CPlant_AdvanceFrames(game::simulation::CPlant *self, uint8_t step)
+{
+    self->AdvanceFrames(step);
+    S4R_NO_TAIL_JUMP();
+}
 
 /* 0x412070 (thiscall, one argument; ret 4; virtual slot 6): the constant 1 */
 int32_t game::simulation::CPlant::ReturnOne(int32_t unused)

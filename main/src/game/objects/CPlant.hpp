@@ -31,6 +31,12 @@ public:
     uint8_t ReturnByte4B();
     /* 0x411BC0 (thiscall, no arguments; ret 0): sets the vtable to CPlant's and runs the decorative interface's destructor */
     void Destruct();
+
+    /* 0x411FF0 (thiscall, one argument: the step, a byte; ret 4; void): virtual slot 9. Adds the step to the decorative flag49,
+       clears bit 0x02000000 of field14 and byte24, sets word26 to the sequence job's frame (S4R_GfxSeqJob5 of word0C) plus flag49,
+       stores the byte the object-frames call returns at byte4A, zeroes the dword at +0x4C and registers for the logic update
+       (bit 0x1F). The name is a guess. */
+    void AdvanceFrames(uint8_t step);
 };
 
 }
@@ -42,5 +48,6 @@ int32_t CC_THISCALL S4R_CPlant_ReturnOne(game::simulation::CPlant *self, int32_t
 void CC_THISCALL S4R_CPlant_NoOpSlot8(game::simulation::CPlant *self, int32_t unused); /* 0x412060 */
 int32_t CC_THISCALL S4R_CPlant_ReturnByte4B(game::simulation::CPlant *self);
 void CC_THISCALL S4R_CPlant_Destruct(game::simulation::CPlant *self);
+void CC_THISCALL S4R_CPlant_AdvanceFrames(game::simulation::CPlant *self, uint8_t step); /* 0x411FF0 */
 
 #endif

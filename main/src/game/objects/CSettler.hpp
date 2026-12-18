@@ -58,6 +58,13 @@ public:
        ObjectBase::SubHealth takes from the settler's health. Called by the fight (the caller is not rebuilt yet). */
     void TakeDamage(int amount);
 
+    /* 0x4547B0 (thiscall, one argument: the amount; ret 4; returns the health): virtual slot 6, the settler's override of
+       ObjectBase::AddHealth (0x472890, the base). The cap is HealthCap(). Unless the amount is negative, the sum of the health
+       (+0x21) and the amount is stored and returned when it is at most the cap. Otherwise (a negative amount, or a sum above the
+       cap) the health becomes the cap, and the cap is returned. The original tests the sign with `jl`, so the negative case
+       takes the cap branch; kept as it is. The name is a guess. */
+    unsigned AddHealthCapped(int amount);
+
     /* 0x453AF0 (thiscall, two stack arguments: the owned flag and the role, an auto_ptr by value; ret 8; void): the
        settler's change to a flee role. The role (+0x60 owned flag, +0x64 pointer) and the +0x50 auto_ptr are assigned as
        MSVC6 auto_ptr operator= does; the new role's slot 11 gets the settler, then its slot 5 makes the task object that
@@ -93,6 +100,7 @@ void CC_THISCALL S4R_CSettler_LogicUpdate(game::simulation::CSettler *self);
 int32_t CC_THISCALL S4R_CSettler_ReturnGlobal62A044(game::simulation::CSettler *self);
 int32_t CC_THISCALL S4R_CSettler_HealthCap(game::simulation::CSettler *self);
 void CC_THISCALL S4R_CSettler_TakeDamage(game::simulation::CSettler *self, int amount);
+unsigned CC_THISCALL S4R_CSettler_AddHealthCapped(game::simulation::CSettler *self, int amount); /* 0x4547B0 */
 void CC_THISCALL S4R_CSettler_AssignFleeRole(game::simulation::CSettler *self, unsigned ownsArg, game::roles::ISettlerRole *roleArg);
 void *CC_CDECL S4R_CSettler_AllocBlock(int size);
 

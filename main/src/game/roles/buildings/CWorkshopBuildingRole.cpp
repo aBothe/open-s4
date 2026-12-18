@@ -6,10 +6,13 @@
 #include "game/EntityConstants.hpp"
 #include "game/roles/buildings/CWorkshopBuildingRole.hpp"
 #include "game/roles/IBuildingRole.hpp"
+#include "game/objects/ObjectBase.hpp"
 
 /* game globals and original functions */
 #define WORKSHOP_TYPE_ID       GAME_VAR(int, 0x00629474)                /* the role's type id (slot 0) */
 #define WORKSHOP_KIND          5                                        /* the kind number of the workshop (slot 28) */
+#define WORKSHOP_OBJECT_TABLE  ((game::simulation::ObjectBase *const *)0x00738A4C) /* the object table, one pointer per id */
+#define WORKSHOP_OBJECT_FLAG_10 0x10                                    /* bit 0x10 of the object's field14 (slot 18) */
 
 namespace game {
 namespace roles {
@@ -86,6 +89,24 @@ int CWorkshopBuildingRole::KindSlot28()
     return WORKSHOP_KIND;
 }
 
+/* 0x4438F0 (thiscall, two arguments: an unused int, the flag; ret 8; void): virtual slot 18. The loop reads the vector's
+   count and begin again on every pass; the same values, so it is read once here. */
+void CWorkshopBuildingRole::SetIdsFlag10(int unused, uint8_t set)
+{
+    (void)unused;
+    if (ids == nullptr)
+        return;
+    /* the original compares the index unsigned (cmp edx, ebp; jae): an end before the begin gives a huge count */
+    const uint32_t count = (uint32_t)(idsEnd - ids);
+    for (uint32_t i = 0; i < count; i++) {
+        game::simulation::ObjectBase *object = WORKSHOP_OBJECT_TABLE[ids[i]];
+        if (set != 0)
+            object->field14 |= WORKSHOP_OBJECT_FLAG_10;
+        else
+            object->field14 &= ~WORKSHOP_OBJECT_FLAG_10;
+    }
+}
+
 }
 }
 }
@@ -141,4 +162,10 @@ CC_THISCALL int S4R_CWorkshopBuildingRole_KindSlot28(game::roles::buildings::CWo
     int r = self->KindSlot28();
     S4R_NO_TAIL_JUMP();
     return r;
+}
+
+CC_THISCALL void S4R_CWorkshopBuildingRole_SetIdsFlag10(game::roles::buildings::CWorkshopBuildingRole *self, int unused, uint8_t set)
+{
+    self->SetIdsFlag10(unused, set);
+    S4R_NO_TAIL_JUMP();
 }
