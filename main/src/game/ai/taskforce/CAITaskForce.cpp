@@ -147,6 +147,40 @@ void CAITaskForce::UnlinkGlobal(CAITaskForce *tf) {
         --GlobalCount();
 }
 
+/* 0x5154F0 (cdecl, one argument, ret 0): links a task force at the head of the global list. Its previous link is cleared; the
+   old head (if any) gets it as its previous neighbour; an empty list also sets the tail; the count goes up. No null check,
+   as in the original (a null argument faults on the first store). */
+void CAITaskForce::LinkGlobal(CAITaskForce *tf) {
+    tf->globalPrev = nullptr;
+    CAITaskForce *head = GlobalHead();
+    tf->globalNext = head;
+    if (head)
+        head->globalPrev = tf;
+    else
+        GlobalTail() = tf;
+    GlobalHead() = tf;
+    ++GlobalCount();
+}
+
+/* 0x5154E0 (cdecl, no arguments, ret 0): the number of task forces on the global list (the count at 0x807070). */
+int32_t CAITaskForce::TotalNumberOfTaskForces() {
+    return GlobalCount();
+}
+
+/* 0x5155A0 (cdecl, no arguments, ret 0): debug check. It walks the global list from the head (count of the nodes) and compares
+   the count with TotalNumberOfTaskForces(): "%i task forces." when they agree, otherwise "%i task forces, but
+   TotalNumberOfTaskForces() returns %i!". Only a trace line; no state changes. Its callers are not known (see the docs). */
+void CAITaskForce::CheckGlobalCount() {
+    int32_t walked = 0;
+    for (CAITaskForce *tf = GlobalHead(); tf; tf = tf->globalNext)
+        ++walked;
+    int32_t total = TotalNumberOfTaskForces();
+    if (walked == total)
+        S4R_Trace("%i task forces.", walked);
+    else
+        S4R_Trace("%i task forces, but TotalNumberOfTaskForces() returns %i!", walked, total);
+}
+
 /* 0x514720: the vtable is stored first, then the partner, the owner's list, the children and the global list are released */
 void CAITaskForce::DtorBody() {
     vtable = VTBL_CAITaskForce;
@@ -453,6 +487,28 @@ void CC_THISCALL S4R_CAITaskForce_UnlinkPartner(CAITaskForce *self) {
 /* 0x515530 */
 void CC_CDECL S4R_CAITaskForce_UnlinkGlobal(CAITaskForce *tf) {
     CAITaskForce::UnlinkGlobal(tf);
+}
+
+/* 0x5154F0 */
+void CC_CDECL S4R_CAITaskForce_LinkGlobal(CAITaskForce *tf) {
+    CAITaskForce::LinkGlobal(tf);
+    /* not a tail call: a jump at the end would hide this function's ret 0 from tools/checkrets.py */
+    S4R_NO_TAIL_JUMP();
+}
+
+/* 0x5154E0 */
+int32_t CC_CDECL S4R_CAITaskForce_TotalNumberOfTaskForces() {
+    int32_t r = CAITaskForce::TotalNumberOfTaskForces();
+    /* not a tail call: a jump at the end would hide this function's ret 0 from tools/checkrets.py */
+    S4R_NO_TAIL_JUMP();
+    return r;
+}
+
+/* 0x5155A0 */
+void CC_CDECL S4R_CAITaskForce_CheckGlobalCount() {
+    CAITaskForce::CheckGlobalCount();
+    /* not a tail call: a jump at the end would hide this function's ret 0 from tools/checkrets.py */
+    S4R_NO_TAIL_JUMP();
 }
 
 /*

@@ -118,6 +118,12 @@ public:
     static int32_t &GlobalCount();
     /* 0x515530 (cdecl, one argument, ret 0): unlinks a task force from the global list. */
     static void UnlinkGlobal(CAITaskForce *tf);
+    /* 0x5154F0 (cdecl, one argument, ret 0): links a task force at the head of the global list; an empty list also sets the tail. */
+    static void LinkGlobal(CAITaskForce *tf);
+    /* 0x5154E0 (cdecl, no arguments, ret 0): the number of task forces on the global list (the count). */
+    static int32_t TotalNumberOfTaskForces();
+    /* 0x5155A0 (cdecl, no arguments, ret 0): debug check of the global list (walked count against TotalNumberOfTaskForces), traces only. */
+    static void CheckGlobalCount();
 };
 
 static_assert(offsetof(CAITaskForce, vtable) == 0x00, "CAITaskForce::vtable");
@@ -174,6 +180,9 @@ void CC_THISCALL S4R_CAITaskForceReservoir_Slot10(game::ai::taskforce::CAITaskFo
 uint8_t CC_THISCALL S4R_CAITaskForceDerived_Slot8(game::ai::taskforce::CAITaskForceDerived *self, uint32_t kind, uint32_t b, uint32_t c); /* 0x516D20 (slot 8, ret 0xC) */
 void CC_THISCALL S4R_CAITaskForce_UnlinkPartner(game::ai::taskforce::CAITaskForce *self);                                    /* 0x5149B0 (ret 0) */
 void CC_CDECL S4R_CAITaskForce_UnlinkGlobal(game::ai::taskforce::CAITaskForce *tf);                                          /* 0x515530 (cdecl, ret 0) */
+void CC_CDECL S4R_CAITaskForce_LinkGlobal(game::ai::taskforce::CAITaskForce *tf);                                            /* 0x5154F0 (cdecl, ret 0) */
+int32_t CC_CDECL S4R_CAITaskForce_TotalNumberOfTaskForces();                                                                 /* 0x5154E0 (cdecl, ret 0) */
+void CC_CDECL S4R_CAITaskForce_CheckGlobalCount();                                                                           /* 0x5155A0 (cdecl, ret 0) */
 /* the persistence of CAITaskForceEx, shared by the eleven derived task force vtables */
 void CC_STDCALL S4R_TaskForceFields_Load(game::ai::taskforce::CAITaskForceEx *self, io::stream::CMemStream &stream);                                               /* 0x515B70 (slot 0, ret 8) */
 void CC_STDCALL S4R_CAITaskForceBase_Load(game::ai::taskforce::CAITaskForce *self, io::stream::CMemStream &stream);                                                            /* 0x514A90 (slot 0, ret 8) */
