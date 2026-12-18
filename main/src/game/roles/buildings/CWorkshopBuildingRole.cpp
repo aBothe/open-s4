@@ -115,6 +115,61 @@ int CWorkshopBuildingRole::KindSlot28()
     return WORKSHOP_KIND;
 }
 
+/* the id walk of slots 14, 15 and 16: the vector entries, in order; the object of each id is in the table, and its slot 15
+   (no arguments) gives the value that the key is compared with */
+static inline int32_t WorkshopSlot15Of(game::simulation::ObjectBase *obj)
+{
+    void **vt = *reinterpret_cast<void ***>(obj);
+    return ((int32_t (CC_THISCALL *)(void *))vt[15])(obj);
+}
+
+/* 0x443770 (thiscall, one argument: the key; ret 4): virtual slot 14. */
+uint32_t CWorkshopBuildingRole::FindIdWhereValue(int key)
+{
+    if (ids == nullptr)
+        return 0;
+    const uint32_t count = (uint32_t)(idsEnd - ids);
+    for (uint32_t i = 0; i < count; ++i) {
+        game::simulation::ObjectBase *object = WORKSHOP_OBJECT_TABLE[ids[i]];
+        if (WorkshopSlot15Of(object) == key)
+            return ids[i];
+    }
+    return 0;
+}
+
+/* 0x4437D0 (thiscall, one argument: the key; ret 4): virtual slot 15. */
+bool CWorkshopBuildingRole::HasIdWhereValue(int key)
+{
+    if (ids == nullptr)
+        return false;
+    const uint32_t count = (uint32_t)(idsEnd - ids);
+    for (uint32_t i = 0; i < count; ++i) {
+        game::simulation::ObjectBase *object = WORKSHOP_OBJECT_TABLE[ids[i]];
+        if (WorkshopSlot15Of(object) == key)
+            return true;
+    }
+    return false;
+}
+
+/* 0x443820 (thiscall, one argument: the key; ret 4): virtual slot 16. The byte +0x45 and the byte +0x47 of the object (both
+   unsigned, their sum is compared with 8; the names of the two bytes are not known yet). */
+uint32_t CWorkshopBuildingRole::FindIdWhereValueAndByteSum(int key)
+{
+    if (ids == nullptr)
+        return 0;
+    const uint32_t count = (uint32_t)(idsEnd - ids);
+    for (uint32_t i = 0; i < count; ++i) {
+        game::simulation::ObjectBase *object = WORKSHOP_OBJECT_TABLE[ids[i]];
+        if (WorkshopSlot15Of(object) != key)
+            continue;
+        const uint8_t *bytes = reinterpret_cast<const uint8_t *>(object);
+        const uint32_t sum = (uint32_t)bytes[0x47] + (uint32_t)bytes[0x45];
+        if (sum < 8)
+            return ids[i];
+    }
+    return 0;
+}
+
 /* 0x4438F0 (thiscall, two arguments: an unused int, the flag; ret 8; void): virtual slot 18. The loop reads the vector's
    count and begin again on every pass; the same values, so it is read once here. */
 void CWorkshopBuildingRole::SetIdsFlag10(int unused, uint8_t set)
@@ -194,6 +249,27 @@ CC_THISCALL int S4R_CWorkshopBuildingRole_KindSlot28(game::roles::buildings::CWo
     int r = self->KindSlot28();
     S4R_NO_TAIL_JUMP();
     return r;
+}
+
+CC_THISCALL uint32_t S4R_CWorkshopBuildingRole_FindIdWhereValue(game::roles::buildings::CWorkshopBuildingRole *self, int key)
+{
+    auto result = self->FindIdWhereValue(key);
+    S4R_NO_TAIL_JUMP();
+    return result;
+}
+
+CC_THISCALL uint8_t S4R_CWorkshopBuildingRole_HasIdWhereValue(game::roles::buildings::CWorkshopBuildingRole *self, int key)
+{
+    auto result = self->HasIdWhereValue(key);
+    S4R_NO_TAIL_JUMP();
+    return result;
+}
+
+CC_THISCALL uint32_t S4R_CWorkshopBuildingRole_FindIdWhereValueAndByteSum(game::roles::buildings::CWorkshopBuildingRole *self, int key)
+{
+    auto result = self->FindIdWhereValueAndByteSum(key);
+    S4R_NO_TAIL_JUMP();
+    return result;
 }
 
 CC_THISCALL void S4R_CWorkshopBuildingRole_SetIdsFlag10(game::roles::buildings::CWorkshopBuildingRole *self, int unused, uint8_t set)

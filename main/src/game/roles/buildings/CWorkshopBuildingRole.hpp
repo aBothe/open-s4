@@ -54,6 +54,19 @@ public:
     /* 0x442940 (thiscall, no arguments; ret 0): virtual slot 28, the kind number of the workshop (5) */
     int KindSlot28();
 
+    /* 0x443770 (thiscall, one argument: the key; ret 4): virtual slot 14. Walks the id vector; the first object whose slot 15
+       (no arguments) returns the key gives its id. Returns 0 when none does. */
+    uint32_t FindIdWhereValue(int key);
+
+    /* 0x4437D0 (thiscall, one argument: the key; ret 4): virtual slot 15. The same walk as slot 14; returns true when an
+       object's slot 15 value equals the key. */
+    bool HasIdWhereValue(int key);
+
+    /* 0x443820 (thiscall, one argument: the key; ret 4): virtual slot 16. The walk of slot 14, but an object whose slot 15
+       value equals the key must also have the byte +0x45 plus the byte +0x47 below 8; that object's id is returned.
+       Returns 0 when none does. */
+    uint32_t FindIdWhereValueAndByteSum(int key);
+
     /* 0x4438F0 (thiscall, two arguments: an unused int, the flag; ret 8; void): virtual slot 18. Each object id of the vector
        (begin +0x188, end +0x18C) is looked up in the object table (0x738A4C, one pointer per id); bit 0x10 of the object's
        field14 is set when the flag is nonzero and cleared otherwise. The name is a guess. */
@@ -99,6 +112,9 @@ void CC_THISCALL S4R_CWorkshopBuildingRole_Slot5(game::roles::buildings::CWorksh
 void CC_THISCALL S4R_CWorkshopBuildingRole_NoOpSlot17(game::roles::buildings::CWorkshopBuildingRole *self, int unused);
 void CC_THISCALL S4R_CWorkshopBuildingRole_NoOpSlot23(game::roles::buildings::CWorkshopBuildingRole *self, int a, int b);
 int CC_THISCALL S4R_CWorkshopBuildingRole_KindSlot28(game::roles::buildings::CWorkshopBuildingRole *self);
+uint32_t CC_THISCALL S4R_CWorkshopBuildingRole_FindIdWhereValue(game::roles::buildings::CWorkshopBuildingRole *self, int key); /* 0x443770 */
+uint8_t CC_THISCALL S4R_CWorkshopBuildingRole_HasIdWhereValue(game::roles::buildings::CWorkshopBuildingRole *self, int key); /* 0x4437D0 */
+uint32_t CC_THISCALL S4R_CWorkshopBuildingRole_FindIdWhereValueAndByteSum(game::roles::buildings::CWorkshopBuildingRole *self, int key); /* 0x443820 */
 void CC_THISCALL S4R_CWorkshopBuildingRole_SetIdsFlag10(game::roles::buildings::CWorkshopBuildingRole *self, int unused, uint8_t set); /* 0x4438F0 */
 
 #endif
