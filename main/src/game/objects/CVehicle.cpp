@@ -1048,9 +1048,9 @@ void CC_THISCALL S4R_CVehicle_AddHealthStep(game::simulation::CVehicle *self, un
    and its word0C is 0x1F. Returns that id, or 0 when no neighbour matches. */
 uint32_t game::simulation::CVehicle::FindNearbyMarkedObject()
 {
-    const uint32_t packed = *reinterpret_cast<const uint32_t *>(reinterpret_cast<const uint8_t *>(this) + 0x18);
-    const int32_t x = static_cast<int32_t>(packed & 0xFFFFu);
-    const int32_t y = static_cast<int32_t>(packed) >> 16;
+    const game::map::MapPosition at(*reinterpret_cast<const int32_t *>(reinterpret_cast<const uint8_t *>(this) + 0x18));
+    const int32_t x = at.X();
+    const int32_t y = at.Y();
     const uint32_t width = *reinterpret_cast<const uint32_t *>(0x006829A8);
     const int8_t *table = reinterpret_cast<const int8_t *>(0x005F8130);
     for (uint32_t k = 0; k < 593; ++k) {
@@ -1080,9 +1080,9 @@ uint32_t game::simulation::CVehicle::FindNearbyMarkedObject()
 /* 0x46E6F0 (thiscall, no arguments; ret 0): the id of the first object of a neighbour scan of the vehicle's cell. The scan walks the 465 pairs of the offset table at 0x5F8130 (dx at 4k, dy at 4k + 1, signed bytes), reads the cell word of the grid 0x681E08 (width 0x6829A8) when both coordinates are below the width, calls the cdecl helper 0x402D90 on a non-zero cell word, and returns the first id whose object has word +0x0C equal to 0x17. Else 0. What the value 0x17 means is not established. */
 uint32_t game::simulation::CVehicle::FindNearbyWord0C17()
 {
-    const uint32_t packed = *reinterpret_cast<const uint32_t *>(reinterpret_cast<const uint8_t *>(this) + 0x18);
-    const int32_t x = static_cast<int32_t>(packed & 0xFFFFu);
-    const int32_t y = static_cast<int32_t>(packed) >> 16;
+    const game::map::MapPosition at(*reinterpret_cast<const int32_t *>(reinterpret_cast<const uint8_t *>(this) + 0x18));
+    const int32_t x = at.X();
+    const int32_t y = at.Y();
     const uint32_t width = *reinterpret_cast<const uint32_t *>(0x006829A8);
     const int8_t *table = reinterpret_cast<const int8_t *>(0x005F8130);
     for (uint32_t k = 0; k < 465; ++k) {

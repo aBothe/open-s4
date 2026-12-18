@@ -345,16 +345,15 @@ void CC_THISCALL S4R_CShip_HandleEvent(game::simulation::CShip *self, const game
 #define SHIP_STEP_TABLE ((int32_t *)0x005F7FC8)
 
 /* 0x467BC0 (slot 49): see CShip.hpp. The index and the id word are taken before the registration, as the original does. */
-void game::simulation::CShip::RegisterCellAndSetId(uint32_t pos)
+void game::simulation::CShip::RegisterCellAndSetId(game::map::MapPosition pos)
 {
     const uint16_t objectId = id;
-    const int32_t y = static_cast<int32_t>(pos) >> 16;
-    const int32_t index = y * SHIP_MAP_WIDTH + static_cast<int32_t>(pos & 0xFFFFu);
-    game::movement::ship::CShipSearch::RegisterAndMark(game::map::MapPosition(static_cast<int>(pos)));
+    const int32_t index = pos.Y() * SHIP_MAP_WIDTH + pos.X();
+    game::movement::ship::CShipSearch::RegisterAndMark(pos);
     SHIP_CELL_IDS[index] = objectId;
 }
 
-void CC_THISCALL S4R_CShip_RegisterCellAndSetId(game::simulation::CShip *self, uint32_t pos)
+void CC_THISCALL S4R_CShip_RegisterCellAndSetId(game::simulation::CShip *self, game::map::MapPosition pos)
 {
     self->RegisterCellAndSetId(pos);
     S4R_NO_TAIL_JUMP();
@@ -365,11 +364,10 @@ void CC_THISCALL S4R_CShip_RegisterCellAndSetId(game::simulation::CShip *self, u
 #define SHIP_REMOVED_TEXT 0x9A7
 
 /* 0x467C00 (slot 50): see CShip.hpp. The index is taken before the removal; the message uses the object's own position (+0x18). */
-void game::simulation::CShip::UnregisterCellAndClearId(uint32_t pos)
+void game::simulation::CShip::UnregisterCellAndClearId(game::map::MapPosition pos)
 {
-    const int32_t y = static_cast<int32_t>(pos) >> 16;
-    const int32_t index = y * SHIP_MAP_WIDTH + static_cast<int32_t>(pos & 0xFFFFu);
-    game::movement::ship::CShipSearch::RemoveAndRecompute(game::map::MapPosition(static_cast<int>(pos)));
+    const int32_t index = pos.Y() * SHIP_MAP_WIDTH + pos.X();
+    game::movement::ship::CShipSearch::RemoveAndRecompute(pos);
     SHIP_CELL_IDS[index] = 0;
     const int player = static_cast<int>(byte20 >> 4);
     if (player == SHIP_LOCAL_PLAYER) {
@@ -422,7 +420,7 @@ void CC_THISCALL S4R_CShip_MoveToNeighbour(game::simulation::CShip *self, uint32
     S4R_NO_TAIL_JUMP();
 }
 
-void CC_THISCALL S4R_CShip_UnregisterCellAndClearId(game::simulation::CShip *self, uint32_t pos)
+void CC_THISCALL S4R_CShip_UnregisterCellAndClearId(game::simulation::CShip *self, game::map::MapPosition pos)
 {
     self->UnregisterCellAndClearId(pos);
     S4R_NO_TAIL_JUMP();

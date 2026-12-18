@@ -35,7 +35,7 @@ bool CWalkingShip::WalkEnd(CWalking *w, WalkFrame &f, int &ret, int dir)
         return true;
     }
     /* 0x52462B: the goal's distance (the original's "lea edx,[ebp+2]; cmp; jl" is always taken here) */
-    int d = game::map::HexDistance((w->goal & 0xFFFF) - (f.arg & 0xFFFF), (w->goal >> 16) - (f.arg >> 16));
+    int d = game::map::HexDistance(w->goal.X() - f.arg.X(), w->goal.Y() - f.arg.Y());
     if (d <= 3) {
         w->SetState(3);                  /* 0x524652 */
         ret = 0x28;

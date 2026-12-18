@@ -46,6 +46,6 @@ CC_THISCALL int S4R_CWalkingCatapult_CellFlagClear(game::movement::CWalking *sel
 CC_THISCALL int S4R_CWalkingCatapult_CellClosed(game::movement::CWalking *self, int cell);
 CC_THISCALL int S4R_CWalkingCatapult_RecordValue(game::movement::CWalking *self, int index);
 CC_THISCALL int S4R_CWalkingCatapult_RecordIndex(game::movement::CWalking *self, int index);
-CC_THISCALL int S4R_CWalkingCatapult_Search(game::movement::CWalking *self, int start, int goal, uint8_t *out);
+CC_THISCALL int S4R_CWalkingCatapult_Search(game::movement::CWalking *self, game::map::MapPosition start, int goal, uint8_t *out);
 
 #endif

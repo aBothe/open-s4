@@ -13,6 +13,7 @@
  * The original's start cell is computed from the packed start position as y * W + x.
  */
 #include "game/map/Landscape.hpp"
+#include "game/map/MapPosition.hpp"
 #include "s4.h"
 #include "game/movement/CWalking.hpp"
 #include "game/movement/CWalkingCatapult.hpp"
@@ -28,11 +29,11 @@ namespace movement {
 } /* namespace game */
 
 /* 0x525090 (thiscall, three arguments; ret 0xC). The original ignores the object pointer in ECX. */
-int CC_THISCALL S4R_CWalkingCatapult_Search(game::movement::CWalking *self, int start, int goal, uint8_t *out)
+int CC_THISCALL S4R_CWalkingCatapult_Search(game::movement::CWalking *self, game::map::MapPosition start, int goal, uint8_t *out)
 {
     (void)self;
     const int W = game::map::Landscape::Get().Size();
-    int cell0 = (start >> 16) * W + (start & 0xFFFF);     /* 0x52509C: y * W + x of the start position */
+    int cell0 = start.Y() * W + start.X();            /* 0x52509C: y * W + x of the start position */
 
     /* 0x5250C5 to 0x525114: the neighbour k (k = 0 to 5) with cost k + 1 is marked and closed for the search */
     bool marked[6];
@@ -47,7 +48,7 @@ int CC_THISCALL S4R_CWalkingCatapult_Search(game::movement::CWalking *self, int 
     }
 
     /* 0x525125: the search with the arguments as given */
-    int result = game::movement::CAStar64Catapult::Instance().Search(game::map::MapPosition(start), game::map::MapPosition(goal), out) ? 1 : 0;
+    int result = game::movement::CAStar64Catapult::Instance().Search(start, game::map::MapPosition(goal), out) ? 1 : 0;
 
     /* 0x525131 to 0x52515A: the marked neighbours get their cost back */
     for (int k = 0; k < 6; k++) {

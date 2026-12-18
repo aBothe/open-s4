@@ -1525,9 +1525,9 @@ uint8_t CEcoManager::TryGetObjectPosition(uint32_t unusedArg, uint32_t id, uint3
 {
     const uint8_t *obj = reinterpret_cast<const uint8_t *const *>(kObjectTable)[id];
     if (obj != nullptr && obj[0xA] == 8 && (*reinterpret_cast<const uint32_t *>(obj + 0x14) & 0x4000000u) == 0) {
-        const int32_t packed = *reinterpret_cast<const int32_t *>(obj + 0x18);
-        *x = static_cast<uint32_t>(packed) & 0xFFFFu;
-        *y = packed >> 16;
+        const game::map::MapPosition at(*reinterpret_cast<const int32_t *>(obj + 0x18));
+        *x = static_cast<uint32_t>(at.X());
+        *y = at.Y();
         return 1;
     }
     *x = 0;

@@ -131,8 +131,10 @@ int CShipRegistryLeaves::CollectNear(uint32_t *list, uint32_t x, uint32_t y, uin
    HexDistance (0x51BCA0) with dx in ecx and dy in edx. */
 int CShipRegistryLeaves::PackedDistance(uint32_t a, uint32_t b)
 {
-    const int dx = (int)(b & 0xFFFF) - (int)(a & 0xFFFF);
-    const int dy = ((int32_t)b >> 16) - ((int32_t)a >> 16);
+    const game::map::MapPosition pa(static_cast<int>(a));
+    const game::map::MapPosition pb(static_cast<int>(b));
+    const int dx = pb.X() - pa.X();
+    const int dy = pb.Y() - pa.Y();
     return game::map::HexDistance(dx, dy);
 }
 
