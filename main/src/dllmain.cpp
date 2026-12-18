@@ -3163,6 +3163,7 @@ static const hooks::Hook kHooks[] = {
     {0x00425940, {0xB0, 0x01, 0xC3, 0x90, 0x90}, (void *)S4R_CEyeCatcherRole_ReturnTrueSlot10, "CEyeCatcherRole::ReturnTrueSlot10"},
     {0x00425950, {0xB0, 0x01, 0xC3, 0x90, 0x90}, (void *)S4R_CEyeCatcherRole_ReturnTrueSlot11, "CEyeCatcherRole::ReturnTrueSlot11"},
     {0x00425960, {0xC2, 0x08, 0x00, 0x90, 0x90}, (void *)S4R_CEyeCatcherRole_NoOpSlot23, "CEyeCatcherRole::NoOpSlot23"},
+    {0x0042FA60, {0x56, 0x57, 0x8B, 0x7C, 0x24}, (void *)S4R_CEyeCatcherRole_Slot6, "CEyeCatcherRole::Slot6 (vtable slot 6; 0x42FA60)"},
     {0x00425970, {0x56, 0x8B, 0xF1, 0xE8, 0x18}, (void *)S4R_CEyeCatcherRole_ScalarDeleting, "CEyeCatcherRole::ScalarDeleting"},
     {0x00425990, {0xC7, 0x01, 0x44, 0x42, 0x5C}, (void *)S4R_CEyeCatcherRole_Destruct, "CEyeCatcherRole::Destruct", true},
     {0x004259A0, {0x33, 0xC0, 0xC2, 0x04, 0x00}, (void *)S4R_CDarkMushroomFarmRole_ReturnZeroSlot13, "CDarkMushroomFarmRole::ReturnZeroSlot13"},

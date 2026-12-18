@@ -1,14 +1,15 @@
 /* CEyeCatcherRole.cpp - CEyeCatcherRole (CEyeCatcherRole.hpp): 0x425930 (TypeId), 0x425920 (Kind), 0x425970 (ScalarDeleting),
    0x425990 (Destruct, the body of the scalar deleting destructor), 0x42FA20 (SetTypeEntry, slot 7), 0x42FA90 (slot 3),
    0x425940 and 0x425950 (slots 10 and 11), 0x4258F0 and 0x425900 (slots 13 and 14), 0x425910 (slot 17), 0x425960 (slot 23).
-   Not rebuilt (original code): 0x42FAA0 (slot 5), 0x42FA60 (slot 6, calls 0x42A160 and the
-   role's slot 22), 0x42FB40 (slot 22, the statistics writer). */
+   0x42FA60 (slot 6, calls 0x42A160 and the role's slot 22).
+   Not rebuilt (original code): 0x42FAA0 (slot 5), 0x42FB40 (slot 22, the statistics writer). */
 #include "s4.h"
 #include "msvc6.h"
 #include "game/EntityConstants.hpp"
 #include "game/roles/buildings/CEyeCatcherRole.hpp"
 #include "game/roles/buildings/BuildingTypeTable.hpp"
 #include "game/objects/CBuilding.hpp"
+#include "game/objects/ObjectBase.hpp"
 
 /* game globals and original functions */
 #define EYE_TYPE_ID          GAME_VAR(int, 0x00628AA8)  /* the role's type id (slot 0) */
@@ -62,6 +63,17 @@ void CEyeCatcherRole::SetTypeEntry(game::simulation::CBuilding *building)
     uint32_t low = building->byte20 & 0xF;
     uint32_t index = low * 83u + building->word0C;
     typeEntry = BuildingTypeEntry(index);
+}
+
+/* 0x42FA60 (thiscall, one argument: the object; ret 4): virtual slot 6. The original 0x42A160 takes the object (one stack
+   argument, this in ECX). Then the role's slot 22 is called with the object and 0 when bit 9 of the object's word at +0x14 is set. */
+void CEyeCatcherRole::Slot6(game::simulation::ObjectBase *object)
+{
+    ((void (CC_THISCALL *)(void *, void *))0x0042A160)(this, object);
+    if ((object->field14 & 0x200) != 0) {
+        void **vt = *reinterpret_cast<void ***>(this);
+        ((void (CC_THISCALL *)(void *, void *, int))vt[22])(this, object, 0);
+    }
 }
 
 /* 0x42FA90 (thiscall, one argument; ret 4): virtual slot 3, empty */
@@ -145,6 +157,12 @@ CC_THISCALL void S4R_CEyeCatcherRole_Destruct(game::roles::buildings::CEyeCatche
 CC_THISCALL void S4R_CEyeCatcherRole_SetTypeEntry(game::roles::buildings::CEyeCatcherRole *self, game::simulation::CBuilding *building)
 {
     self->SetTypeEntry(building);
+    S4R_NO_TAIL_JUMP();
+}
+
+CC_THISCALL void S4R_CEyeCatcherRole_Slot6(game::roles::buildings::CEyeCatcherRole *self, game::simulation::ObjectBase *object)
+{
+    self->Slot6(object);
     S4R_NO_TAIL_JUMP();
 }
 

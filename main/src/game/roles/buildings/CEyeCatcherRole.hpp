@@ -3,7 +3,7 @@
    constructor is not found yet).
    Rebuilt here: the type id (slot 0), the kind (slot 28), the scalar deleting destructor (slot 2) and its body 0x425990, the
    type entry setter (slot 7, 0x42FA20), the empty slots 3, 17, 23, and the constant slots 10, 11, 13, 14.
-   The dump (slot 1, 0x42F9F0) is rebuilt too. Still original (see the .cpp): slot 5 (0x42FAA0), slot 6 (0x42FA60), slot 22 (0x42FB40).
+   The dump (slot 1, 0x42F9F0) and slot 6 (0x42FA60) are rebuilt too. Still original (see the .cpp): slot 5 (0x42FAA0), slot 22 (0x42FB40).
    The base slots (4, 8, 9, 12, 15, 16, 18, 19, 20, 21, 24 to 27, 29 to 31) are the IBuildingRole ones. */
 #ifndef S4R_CEYECATCHERROLE_HPP
 #define S4R_CEYECATCHERROLE_HPP
@@ -65,6 +65,10 @@ public:
     /* 0x425960 (thiscall, two arguments; ret 8): virtual slot 23, empty */
     void NoOpSlot23(int a, int b);
 
+    /* 0x42FA60 (thiscall, one argument: the object; ret 4): virtual slot 6. Calls 0x42A160 with the object, then, when bit 9 of the
+       object's word at +0x14 is set, calls the role's own slot 22 with the object and 0 */
+    void Slot6(game::simulation::ObjectBase *object);
+
     /* the fields after the base (IBuildingRole ends at 0x178) */
     void *typeEntry;            /* +0x178: the building type's entry of the table at 0x68CFB0 (set by SetTypeEntry) */
 };
@@ -89,5 +93,6 @@ uint8_t CC_THISCALL S4R_CEyeCatcherRole_ReturnFalseSlot13(game::roles::buildings
 uint8_t CC_THISCALL S4R_CEyeCatcherRole_ReturnFalseSlot14(game::roles::buildings::CEyeCatcherRole *self, int unused);
 void CC_THISCALL S4R_CEyeCatcherRole_NoOpSlot17(game::roles::buildings::CEyeCatcherRole *self, int unused);
 void CC_THISCALL S4R_CEyeCatcherRole_NoOpSlot23(game::roles::buildings::CEyeCatcherRole *self, int a, int b);
+void CC_THISCALL S4R_CEyeCatcherRole_Slot6(game::roles::buildings::CEyeCatcherRole *self, game::simulation::ObjectBase *object);
 
 #endif
