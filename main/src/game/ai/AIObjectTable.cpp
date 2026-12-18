@@ -119,9 +119,9 @@ void ObjectTypePosition(uint32_t id, uint32_t *type, int32_t *x, int32_t *y)
 {
     auto object = CObjectList::Instance()[id];
     *type = static_cast<uint32_t>(object->field14) & 0xFu;
-    const uint32_t dword18 = *reinterpret_cast<const uint32_t *>(reinterpret_cast<const uint8_t *>(object) + 0x18);
-    *x = static_cast<int32_t>(dword18 & 0xFFFFu);
-    *y = static_cast<int32_t>(dword18) >> 16;
+    /* pos is the packed cell position (x low word, y high word); the original sign-extends the high word */
+    *x = static_cast<int32_t>(static_cast<uint16_t>(object->pos.x));
+    *y = static_cast<int32_t>(static_cast<int16_t>(object->pos.y));
 }
 
 /* 0x5089A0 (cdecl, one id): the word at +0x2A of a building (kind 0x08); 0 for no object or another kind */
