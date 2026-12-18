@@ -92,6 +92,7 @@ static_assert(sizeof(CGatherBuildingRole) == 0x180, "the gather building role is
 void CC_THISCALL S4R_CGatherBuildingRole_Destruct(game::roles::buildings::CGatherBuildingRole *self);
 game::roles::buildings::CGatherBuildingRole *CC_THISCALL S4R_CGatherBuildingRole_ScalarDeleting(game::roles::buildings::CGatherBuildingRole *self, unsigned flags);
 void CC_THISCALL S4R_CGatherBuildingRole_Dump(game::roles::buildings::CGatherBuildingRole *self, void *stream);
+void CC_THISCALL S4R_CGatherBuildingRole_SetType(game::roles::buildings::CGatherBuildingRole *self, game::simulation::ObjectBase *building); /* 0x430630 */
 int CC_THISCALL S4R_CGatherBuildingRole_TypeId(game::roles::buildings::CGatherBuildingRole *self);
 uint8_t CC_THISCALL S4R_CGatherBuildingRole_Start(game::roles::buildings::CGatherBuildingRole *self, game::simulation::ObjectBase *building, int id);
 void CC_THISCALL S4R_CGatherBuildingRole_Slot5(game::roles::buildings::CGatherBuildingRole *self, game::simulation::ObjectBase *obj, uintptr_t *out);

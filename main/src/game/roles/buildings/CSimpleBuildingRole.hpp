@@ -92,6 +92,7 @@ static_assert(sizeof(CSimpleBuildingRole) == 0x180, "the simple building role is
 void CC_THISCALL S4R_CSimpleBuildingRole_Destruct(game::roles::buildings::CSimpleBuildingRole *self);
 game::roles::buildings::CSimpleBuildingRole *CC_THISCALL S4R_CSimpleBuildingRole_ScalarDeleting(game::roles::buildings::CSimpleBuildingRole *self, unsigned flags);
 void CC_THISCALL S4R_CSimpleBuildingRole_Dump(game::roles::buildings::CSimpleBuildingRole *self, void *stream);
+void CC_THISCALL S4R_CSimpleBuildingRole_SetType(game::roles::buildings::CSimpleBuildingRole *self, game::simulation::ObjectBase *building); /* 0x4389F0 */
 int CC_THISCALL S4R_CSimpleBuildingRole_TypeId(game::roles::buildings::CSimpleBuildingRole *self);
 int CC_THISCALL S4R_CSimpleBuildingRole_ReturnOneSlot28(game::roles::buildings::CSimpleBuildingRole *self);
 void CC_THISCALL S4R_CSimpleBuildingRole_Slot5(game::roles::buildings::CSimpleBuildingRole *self, game::simulation::ObjectBase *obj, uintptr_t *out);
