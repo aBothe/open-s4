@@ -62,6 +62,11 @@ public:
        of the object's flags (+0x14) for each object of the id list */
     void SetFlag10ForAll(uint8_t set, int unused);
 
+    /* 0x444650 (thiscall, one argument, unused: the object; ret 4): no virtual slot (the ranch's state machine calls it by
+       address with its object). True when every object of the id list has its byte +0x45 above its byte +0x46 (unsigned
+       compare); the list is walked to its end. The names are guesses from the use. */
+    bool AllIdsAmountAboveByte46(game::simulation::ObjectBase *unused);
+
     /* the fields after IBuildingRole (0x178 bytes), offsets of the original; the object's layout past the names is not known */
     void    *tableEntry;      /* +0x178: the table entry of the object (set by SetTableEntry), a 0x350-byte record */
     uint8_t  byte17C;         /* +0x17C: cleared by the setup (slot 6), printed by the debug dump */
@@ -104,5 +109,6 @@ void CC_THISCALL S4R_CWorkUpBuildingRole_NoOp23(game::roles::buildings::CWorkUpB
 int CC_THISCALL S4R_CWorkUpBuildingRole_FindIdWithValue13(game::roles::buildings::CWorkUpBuildingRole *self, int value);
 int CC_THISCALL S4R_CWorkUpBuildingRole_FindIdWithValue14(game::roles::buildings::CWorkUpBuildingRole *self, int value);
 void CC_THISCALL S4R_CWorkUpBuildingRole_SetFlag10ForAll(game::roles::buildings::CWorkUpBuildingRole *self, uint8_t set, int unused);
+bool CC_THISCALL S4R_CWorkUpBuildingRole_AllIdsAmountAboveByte46(game::roles::buildings::CWorkUpBuildingRole *self, game::simulation::ObjectBase *unused); /* 0x444650 */
 
 #endif

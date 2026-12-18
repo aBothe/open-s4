@@ -25,8 +25,15 @@
 #include "game/objects/ObjectKind.hpp"
 #include "game/LoadObjectByKind.hpp"
 #include "game/TaskEntryList.hpp"
+#include "resources/CGfxManager.hpp"
 
 namespace game::simulation {
+
+/* the record table of GfxGetObjectImage3 (0xB4 dwords), and the two bytes the record copies to (+0x0A and a flag) */
+#define PILE_RECORD_TABLE     ((uint32_t *)(uintptr_t)0x00732C98)
+#define PILE_RECORD_DWORDS    0xB4u
+#define PILE_RECORD_KIND      GAME_VAR(uint8_t, 0x00732F60)
+#define PILE_RECORD_FLAG      GAME_VAR(uint8_t, 0x00732F62)
 
 #define CPILE_VTBL            ((void *)0x005C3A80)   /* CPile */
 #define ECO_SECTOR_TABLE      ((game::ecosector::CEcoSector **)0x007798A4)   /* the eco sectors by index (0x7798A4) */
@@ -441,6 +448,25 @@ void CC_THISCALL S4R_CPile_SetWord52OrRelease(game::simulation::CPile *self, int
     S4R_NO_TAIL_JUMP();
 }
 
+/* 0x41A230 (virtual slot 5; thiscall, no arguments; ret 0): see CPile.hpp. The stores to 0x732F60 and 0x732F62 run only on the
+   path that calls GfxGetObjectImage3; the other exits skip them. */
+void *game::simulation::CPile::FillUpdateRecord()
+{
+    for (unsigned i = 0; i < PILE_RECORD_DWORDS; ++i)
+        PILE_RECORD_TABLE[i] = 0;
+    const uint8_t pileKindByte = pileKind;
+    if (pileKindByte == 0 || pileKindByte >= 0x2B)
+        return PILE_RECORD_TABLE;
+    const uint8_t amount = amountByte;
+    if (amount == 0)
+        return PILE_RECORD_TABLE;
+    S4R_GfxGetObjectImage3(resources::CGfxManager::Current(), reinterpret_cast<uintptr_t *>(PILE_RECORD_TABLE),
+                           pileKindByte, amount, byte4A);
+    PILE_RECORD_KIND = static_cast<uint8_t>(kind);
+    PILE_RECORD_FLAG = (static_cast<uint32_t>(field14) & 0x80100u) == 0x100u ? 1 : 0;
+    return PILE_RECORD_TABLE;
+}
+
 /* 0x41A840 (virtual slot 27; thiscall, one argument: the event; ret 4): see CPile.hpp */
 void game::simulation::CPile::HandleRoleEvent(const CEntityEvent *entityEvent)
 {
@@ -450,6 +476,13 @@ void game::simulation::CPile::HandleRoleEvent(const CEntityEvent *entityEvent)
     else if (number == 8)
         ((void (CC_THISCALL *)(void *, CPile *))VFUNC(role, 17))(role, this);
     field14 |= static_cast<int>(0x80000000u);
+}
+
+void *CC_THISCALL S4R_CPile_FillUpdateRecord(game::simulation::CPile *self)
+{
+    void *r = self->FillUpdateRecord();
+    S4R_NO_TAIL_JUMP();
+    return r;
 }
 
 void CC_THISCALL S4R_CPile_HandleRoleEvent(game::simulation::CPile *self, const game::simulation::CEntityEvent *entityEvent)

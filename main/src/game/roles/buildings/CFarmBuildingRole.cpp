@@ -1,6 +1,7 @@
 /* CFarmBuildingRole.cpp - CFarmBuildingRole (CFarmBuildingRole.hpp): 0x4256C0 (slot 2, the scalar deleting destructor),
    0x4256E0 (its body), 0x425680 (slot 0), 0x425690 (slot 10), 0x4256A0 (slot 11), 0x425640 (slot 13), 0x425650 (slot 14),
-   0x425660 (slot 17), 0x430480 (slot 18), 0x4256B0 (slot 23), 0x425670 (slot 28), 0x42FD70 (slot 1, the dump). Not rebuilt: see the header. */
+   0x425660 (slot 17), 0x430480 (slot 18), 0x4256B0 (slot 23), 0x425670 (slot 28), 0x42FD70 (slot 1, the dump), 0x42FDD0
+   (slot 7, the footprint lookup). Not rebuilt: see the header. */
 #include "s4.h"
 #include "msvc6.h"
 #include "game/EntityConstants.hpp"
@@ -12,6 +13,9 @@
 using game::simulation::CObjectList;
 
 /* game globals and original functions */
+#define FARM_FOOTPRINTS           ((uint8_t *)0x0068CFB0)                  /* the footprint table, 848-byte records (as CBarrackRole) */
+#define FARM_FOOTPRINT_SIZE       848u                                     /* the size of a footprint record */
+#define FARM_FOOTPRINT_KIND       83u                                      /* the index step of the object's kind (byte +0x20 & 0xF) */
 #define FARM_TYPE_ID              GAME_VAR(int, 0x00628AAC)                /* the role's type id (slot 0) */
 #define FARM_SLOT28_VALUE         8                                        /* the value of slot 28 */
 #define FARM_OBJECT_FLAG_BIT      0x10                                     /* bit of the object's flags set or cleared by slot 18 */
@@ -66,6 +70,16 @@ void CFarmBuildingRole::SetObjectFlag10(int unused, uint8_t set)
     else
         object->field14 &= ~FARM_OBJECT_FLAG_BIT;
 }
+/* 0x42FDD0 (thiscall, one argument: the object; ret 4): virtual slot 7. The index is 83 * (byte +0x20 & 0xF) + the word at
+   +0xC of the object; the record is 848 bytes. The two object fields are read as bytes (ObjectBase does not name them). */
+void CFarmBuildingRole::SelectFootprint(game::simulation::ObjectBase *obj)
+{
+    uint8_t kind = obj->byte20 & 0xF;
+    uint16_t word0C = *reinterpret_cast<uint16_t *>(reinterpret_cast<uint8_t *>(obj) + 0x0C);
+    uint32_t index = FARM_FOOTPRINT_KIND * kind + word0C;
+    footprint = FARM_FOOTPRINTS + FARM_FOOTPRINT_SIZE * index;
+}
+
 void CFarmBuildingRole::Dump(msvc6::OStream &stream)
 {
     IBuildingRole::Dump(stream);
@@ -190,4 +204,10 @@ CC_THISCALL int S4R_CFarmBuildingRole_ReturnConstSlot28(game::roles::buildings::
     int r = self->ReturnConstSlot28();
     S4R_NO_TAIL_JUMP();
     return r;
+}
+
+CC_THISCALL void S4R_CFarmBuildingRole_SelectFootprint(game::roles::buildings::CFarmBuildingRole *self, game::simulation::ObjectBase *obj)
+{
+    self->SelectFootprint(obj);
+    S4R_NO_TAIL_JUMP();
 }

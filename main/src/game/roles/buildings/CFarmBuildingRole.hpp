@@ -2,10 +2,12 @@
    IBuildingRole (game/roles/IBuildingRole.hpp). The factory (the caller of the constructor 0x428D10 at 0x424DCC) allocates
    0x180 bytes; the object is 0x180 bytes (the size is from that allocation, not otherwise confirmed).
    Rebuilt here: the scalar deleting destructor (slot 2, 0x4256C0) and its body (0x4256E0), slot 0 (type id), slot 10, 11,
-   13, 14, 17, 18, 23 and 28. Also rebuilt: the dump (slot 1, 0x42FD70). Still original: the step (slot 3), slots 5, 6, 7, 19 and 22, the stream
+   13, 14, 17, 18, 23 and 28. Also rebuilt: the dump (slot 1, 0x42FD70) and the footprint lookup (slot 7, 0x42FDD0).
+   Still original: the step (slot 3), slots 5, 6, 19 and 22, the stream
    loader (0x42FCF0, sets the vptr and reads the stream) and the shared slots of the interface.
 
    Fields of its own (after the interface's 0x178 bytes):
+     +0x178 footprint: the footprint record of the object (slot 7), from the table at 0x68CFB0 (848-byte records)
      +0x17C objectId: the object id (word) read by slot 14 and used as an index of the object table by slots 18 and 19
             (the name is a guess from that use) */
 #ifndef S4R_CFARMBUILDINGROLE_HPP
@@ -61,13 +63,18 @@ public:
     /* 0x425670 (thiscall, no arguments; ret 0): virtual slot 28, returns 8 */
     int ReturnConstSlot28();
 
-    /* the field of its own (see the header comment) */
-    char      pad178[4];
+    /* 0x42FDD0 (thiscall, one argument: the object; ret 4): virtual slot 7, the footprint record of the object: the record
+       of the table at 0x68CFB0 at index 83 * (byte +0x20 & 0xF) + word +0xC (the record is 848 bytes), stored at +0x178 */
+    void SelectFootprint(game::simulation::ObjectBase *obj);
+
+    /* the fields of its own (see the header comment) */
+    uint8_t   *footprint;    /* +0x178: the footprint record of the object (slot 7) */
     uint16_t  objectId;      /* +0x17C: the object id (the name is a guess) */
 };
 
 #pragma clang diagnostic push
 #pragma clang diagnostic ignored "-Winvalid-offsetof"
+static_assert(offsetof(CFarmBuildingRole, footprint) == 0x178, "footprint");
 static_assert(offsetof(CFarmBuildingRole, objectId) == 0x17C, "objectId");
 #pragma clang diagnostic pop
 
@@ -88,5 +95,6 @@ void CC_THISCALL S4R_CFarmBuildingRole_NoOpSlot17(game::roles::buildings::CFarmB
 void CC_THISCALL S4R_CFarmBuildingRole_NoOpSlot23(game::roles::buildings::CFarmBuildingRole *self, int a, int b);
 void CC_THISCALL S4R_CFarmBuildingRole_SetObjectFlag10(game::roles::buildings::CFarmBuildingRole *self, int unused, uint8_t set);
 int CC_THISCALL S4R_CFarmBuildingRole_ReturnConstSlot28(game::roles::buildings::CFarmBuildingRole *self);
+void CC_THISCALL S4R_CFarmBuildingRole_SelectFootprint(game::roles::buildings::CFarmBuildingRole *self, game::simulation::ObjectBase *obj);
 
 #endif

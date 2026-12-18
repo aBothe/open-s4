@@ -36,6 +36,24 @@ int CWorkUpBuildingRole::ListCount() const
     return idsBegin ? (int)(idsEnd - idsBegin) : 0;
 }
 
+/* 0x444650 (thiscall, one argument, unused; ret 4): see the header. The result starts true and is cleared by an object whose
+   byte +0x45 is not above its byte +0x46 (unsigned); the walk does not stop there. The object is read without a null check,
+   as the original does. */
+bool CWorkUpBuildingRole::AllIdsAmountAboveByte46(game::simulation::ObjectBase *unused)
+{
+    (void)unused;
+    bool result = true;
+    if (idsBegin == nullptr)
+        return result;
+    const int count = ListCount();
+    for (unsigned i = 0; i < static_cast<unsigned>(count); ++i) {
+        const uint8_t *object = reinterpret_cast<const uint8_t *>(CObjectList::Instance()[idsBegin[i]]);
+        if (!(object[0x45] > object[0x46]))
+            result = false;
+    }
+    return result;
+}
+
 /* 0x425610 (thiscall, no arguments; ret 0) */
 int CWorkUpBuildingRole::TypeId()
 {
@@ -209,4 +227,11 @@ CC_THISCALL void S4R_CWorkUpBuildingRole_SetFlag10ForAll(game::roles::buildings:
 {
     self->SetFlag10ForAll(set, unused);
     S4R_NO_TAIL_JUMP();
+}
+
+CC_THISCALL bool S4R_CWorkUpBuildingRole_AllIdsAmountAboveByte46(game::roles::buildings::CWorkUpBuildingRole *self, game::simulation::ObjectBase *unused)
+{
+    const bool result = self->AllIdsAmountAboveByte46(unused);
+    S4R_NO_TAIL_JUMP();
+    return result;
 }
