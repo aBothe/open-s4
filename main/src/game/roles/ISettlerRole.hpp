@@ -52,6 +52,10 @@ public:
     /* 0x444AA0 (thiscall, one argument; ret 4): sets the word at +0x22 */
     void SetWord22(uint16_t value);
 
+    /* 0x4504B0 (thiscall, no arguments; ret 0): the position (+0x18) of the object whose id is the word at +0x22 (the
+       object table 0x738A4C at that id); 0 when the id is 0 or there is no object for it */
+    game::map::MapPosition Word22ObjectPos() const;
+
     /* 0x459750 (thiscall, one argument: the settler; ret 4): true when the role has a target object (+0x20 non-zero);
        otherwise the release of the settler through the role's virtual slot 16 (the -1 event) and false */
     bool CheckGoal(game::simulation::ObjectBase *settler);
@@ -243,6 +247,7 @@ void CC_THISCALL S4R_ISettlerRole_SetTargetPos(game::roles::ISettlerRole *self, 
 void CC_THISCALL S4R_ISettlerRole_SetCursor(game::roles::ISettlerRole *self, game::simulation::ObjectBase *settler, const game::simulation::CEntityTask *record);
 void CC_THISCALL S4R_ISettlerRole_SetTarget(game::roles::ISettlerRole *self, game::simulation::ObjectBase *settler, int value, int unused);
 void CC_THISCALL S4R_ISettlerRole_SetWord22(game::roles::ISettlerRole *self, int value);
+int CC_THISCALL S4R_ISettlerRole_Word22ObjectPos(game::roles::ISettlerRole *self);
 uint8_t CC_THISCALL S4R_ISettlerRole_FindCellNear(game::roles::ISettlerRole *self, const game::simulation::ObjectBase *from, int index);
 uint8_t CC_THISCALL S4R_ISettlerRole_CheckGoal(game::roles::ISettlerRole *self, game::simulation::ObjectBase *settler);
 uint8_t CC_THISCALL S4R_ISettlerRole_WalkCheck(game::roles::ISettlerRole *self, game::simulation::ObjectBase *settler);

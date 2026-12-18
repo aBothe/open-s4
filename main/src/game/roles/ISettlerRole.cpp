@@ -6,7 +6,7 @@
  *   the base load 0x458710 (thiscall, the stream; returns the role): stores the vtable, reads the version (a dword; 0 throws at once), then the fields in the original's order: the bytes +0x04..+0x07, the word +0x08, the bytes +0x0A and +0x0B, the shorts +0x0E and +0x10, the word +0x12, the int +0x18 (the target position), the int +0x1C (the previous position), the word +0x20 (the target object's id), the word +0x22, the float tokens +0x24 and +0x28 (text, read as in the original and converted with atof). Version 2 adds the word +0x14 and the byte +0x0C; 3 and up is read like 2 and then thrown. The error is the invalid-map exception object (vtable 0x5C1B88, throw info 0x60C650, `_CxxThrowException` 0x5B0280, as EntityLoad.hpp). Boundary (original or imports): the MSVCP60 stream operators, atof (MSVCRT), the throw. The byte +0x0C is named `byteC` (the queue count of the gardener, dark gardener and thief, which read it through ROLE_BYTE_SKIP). Bug of the original kept: BUGS.md 139. Checked: `checkrets.py` 2153 hooks, 0 mismatches; dark-test seed trace identical with the hook skipped and on (6 of 6). Not reached by the test: no save is loaded on dark-test, so the loader is checked by reading only.
  */
 
-/* ISettlerRole.cpp - ISettlerRole (ISettlerRole.hpp): 0x4586C0, 0x458FE0, 0x444AA0, 0x459750, 0x459790, 0x459470, 0x452F40 */
+/* ISettlerRole.cpp - ISettlerRole (ISettlerRole.hpp): 0x4586C0, 0x458FE0, 0x444AA0, 0x459750, 0x459790, 0x459470, 0x452F40, 0x4504B0 */
 #include "game/map/TileRecord.hpp"
 #include "game/map/Landscape.hpp"
 #include "s4.h"
@@ -267,6 +267,16 @@ void ISettlerRole::SetTarget(game::simulation::ObjectBase *settler, int value)
 void ISettlerRole::SetWord22(uint16_t value)
 {
     word22 = value;
+}
+
+/* 0x4504B0 (thiscall, no arguments; ret 0): the position (+0x18) of the object whose id is the word at +0x22; the object
+   table gives the object of the id (0 when there is none, and the id 0 has none, so the result is 0 then) */
+game::map::MapPosition ISettlerRole::Word22ObjectPos() const
+{
+    game::simulation::ObjectBase *obj = CObjectList::Instance()[word22];
+    if (obj == nullptr)
+        return game::map::MapPosition();
+    return obj->pos;
 }
 
 /* 0x459750 (thiscall, one argument: the settler; ret 4). The release goes through the virtual slot 16 of the role
@@ -889,4 +899,11 @@ CC_THISCALL game::roles::ISettlerRole *S4R_ISettlerRole_ScalarDeleting(game::rol
 CC_THISCALL void S4R_ISettlerRole_BaseStepBody(game::roles::ISettlerRole *self, game::simulation::ObjectBase *settler)
 {
     self->BaseStepBody(settler);
+}
+
+CC_THISCALL int S4R_ISettlerRole_Word22ObjectPos(game::roles::ISettlerRole *self)
+{
+    int result = static_cast<int>(self->Word22ObjectPos());
+    S4R_NO_TAIL_JUMP();
+    return result;
 }
