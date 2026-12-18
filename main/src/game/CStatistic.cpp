@@ -320,6 +320,30 @@ uint32_t game::simulation::CStatistic::PlayerWordE40(uint32_t player)
     return *reinterpret_cast<const uint32_t *>(reinterpret_cast<const uint8_t *>(this) + player * 0x1128u + 0xE40u);
 }
 
+/* 0x4B9A20 (thiscall on the statistics object, one stack argument: the player; ret 4): the dword at +0xF50 of the player's
+   block, the blocks have a stride of 0x1128 (the player index is not checked, as the original). The name is a guess:
+   the field's meaning is not known. */
+uint32_t game::simulation::CStatistic::PlayerWordF50(uint32_t player)
+{
+    return *reinterpret_cast<const uint32_t *>(reinterpret_cast<const uint8_t *>(this) + player * 0x1128u + 0xF50u);
+}
+
+/* 0x4B9AC0 (thiscall on the statistics object, one stack argument: the player; ret 4): the dword at +0x1060 of the player's
+   block, the blocks have a stride of 0x1128 (the player index is not checked, as the original). The name is a guess:
+   the field's meaning is not known. */
+uint32_t game::simulation::CStatistic::PlayerWord1060(uint32_t player)
+{
+    return *reinterpret_cast<const uint32_t *>(reinterpret_cast<const uint8_t *>(this) + player * 0x1128u + 0x1060u);
+}
+
+/* 0x4B9B00 (thiscall on the statistics object, one stack argument: the player; ret 4): the dword at +0xBA0 of the player's
+   block, the blocks have a stride of 0x1128 (the player index is not checked, as the original). The name is a guess:
+   the field's meaning is not known. */
+uint32_t game::simulation::CStatistic::PlayerWordBA0(uint32_t player)
+{
+    return *reinterpret_cast<const uint32_t *>(reinterpret_cast<const uint8_t *>(this) + player * 0x1128u + 0xBA0u);
+}
+
 /* 0x4B94A0: thunk to CStatistic::PlayerWord760 (thiscall, ret 4) */
 uint32_t CC_THISCALL S4R_CStatistic_PlayerWord760(game::simulation::CStatistic *self, uint32_t player)
 {
@@ -348,6 +372,30 @@ uint32_t CC_THISCALL S4R_CStatistic_PlayerWordE3C(game::simulation::CStatistic *
 uint32_t CC_THISCALL S4R_CStatistic_PlayerWordE40(game::simulation::CStatistic *self, uint32_t player)
 {
     const uint32_t result = self->PlayerWordE40(player);
+    S4R_NO_TAIL_JUMP();
+    return result;
+}
+
+/* 0x4B9A20: thunk to CStatistic::PlayerWordF50 (thiscall, ret 4) */
+uint32_t CC_THISCALL S4R_CStatistic_PlayerWordF50(game::simulation::CStatistic *self, uint32_t player)
+{
+    const uint32_t result = self->PlayerWordF50(player);
+    S4R_NO_TAIL_JUMP();
+    return result;
+}
+
+/* 0x4B9AC0: thunk to CStatistic::PlayerWord1060 (thiscall, ret 4) */
+uint32_t CC_THISCALL S4R_CStatistic_PlayerWord1060(game::simulation::CStatistic *self, uint32_t player)
+{
+    const uint32_t result = self->PlayerWord1060(player);
+    S4R_NO_TAIL_JUMP();
+    return result;
+}
+
+/* 0x4B9B00: thunk to CStatistic::PlayerWordBA0 (thiscall, ret 4) */
+uint32_t CC_THISCALL S4R_CStatistic_PlayerWordBA0(game::simulation::CStatistic *self, uint32_t player)
+{
+    const uint32_t result = self->PlayerWordBA0(player);
     S4R_NO_TAIL_JUMP();
     return result;
 }
