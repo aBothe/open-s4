@@ -1364,10 +1364,11 @@ bool CEcoManager::Slot50(const void *object, uint32_t x, uint32_t y)
    or more gives null; otherwise the entry is this + 5 * (column + 83 * row) (the column is not checked, as the original). */
 uint8_t *CEcoManager::TableEntry(uint32_t row, uint32_t column)
 {
-    constexpr uint32_t kTableRows = 5;
+    constexpr int32_t kTableRows = 5;
     constexpr uint32_t kColumnStride = 83;
     constexpr uint32_t kEntrySize = 5;
-    if (row >= kTableRows)
+    /* signed compare (jl at 0x4F7134): a negative row takes the table branch */
+    if (static_cast<int32_t>(row) >= kTableRows)
         return nullptr;
     const uint32_t index = column + kColumnStride * row;
     return reinterpret_cast<uint8_t *>(this) + kEntrySize * index;
