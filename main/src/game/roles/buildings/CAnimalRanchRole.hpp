@@ -44,6 +44,11 @@ public:
        (0x444030) with this still in ecx; that member sets +0x178 (the IBuildingRole part both classes share) from the object. */
     void SetTableEntry(game::simulation::ObjectBase *object);
 
+    /* 0x41D0C0 (thiscall, one argument: the object; ret 4): virtual slot 6, the start of the ranch's job for the object. Calls
+       the original work-up slot 6 (0x444070) on this, sets flag190 to 1, the sound entry 0 (active, mode 0), the first job from
+       the GFX helper (0x586090) and the object's cell flags (0x420290 gives the cell). */
+    void Slot6(game::simulation::ObjectBase *object);
+
     /* the fields after the base (IBuildingRole ends at 0x178) */
     char     pad178[0x180 - 0x178];
     uint8_t  mode;              /* +0x180: the byte argument of the factory (its +0x13 byte); the constructor stores it */
@@ -73,5 +78,6 @@ void CC_THISCALL S4R_CAnimalRanchRole_Dump(game::roles::buildings::CAnimalRanchR
 game::roles::buildings::CAnimalRanchRole *CC_THISCALL S4R_CAnimalRanchRole_ScalarDeleting(game::roles::buildings::CAnimalRanchRole *self, unsigned flags);
 void CC_THISCALL S4R_CAnimalRanchRole_Destruct(game::roles::buildings::CAnimalRanchRole *self);
 void CC_THISCALL S4R_CAnimalRanchRole_SetTableEntry(game::roles::buildings::CAnimalRanchRole *self, game::simulation::ObjectBase *object);
+void CC_THISCALL S4R_CAnimalRanchRole_Slot6(game::roles::buildings::CAnimalRanchRole *self, game::simulation::ObjectBase *object);
 
 #endif

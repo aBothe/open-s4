@@ -1,6 +1,6 @@
 /* CAnimalRanchRole.cpp - CAnimalRanchRole (CAnimalRanchRole.hpp): 0x41CFE0 (TypeId), 0x41CFD0 (Kind), 0x41CFF0 (ScalarDeleting),
    0x41D010 (Destruct, the body of the scalar deleting destructor), 0x41D050 (Dump, slot 1), 0x41D0B0 (SetTableEntry, slot 7).
-   Not rebuilt (original code): 0x41D140 (slot 3, the state machine), 0x41D0C0 (slot 6, init),
+   Not rebuilt (original code): 0x41D140 (slot 3, the state machine),
    and the slots shared with CWorkUpBuildingRole (0x444500 slot 5, 0x41CF20 slot 10,
    0x4449D0 slot 11, 0x444730 slot 13, 0x4446A0 slot 14, 0x444340 slot 17, 0x444970 slot 18, 0x4441F0 slot 19, 0x444790 slot 22,
    0x41CF30 slot 23). The constructor is the factory 0x424C25 (original). */
@@ -46,6 +46,25 @@ void CAnimalRanchRole::Destruct()
 void CAnimalRanchRole::SetTableEntry(game::simulation::ObjectBase *object)
 {
     reinterpret_cast<game::roles::buildings::CWorkUpBuildingRole *>(this)->SetTableEntry(object);
+}
+
+/* 0x41D0C0 (thiscall, one argument: the object; ret 4): virtual slot 6. The work-up slot 6 (0x444070) runs on this first; then
+   flag190 = 1, soundSlots[0] = {active 1, mode 0}, the job 0x586090(GfxManager, kind = byte20 & 0xF, id = word0C) gives the first
+   job id, stored with flag190 + 1 added; the cells of the object (0x420290) get 7 in the table at 0x681E04 and 2 in 0x681CF0. */
+void CAnimalRanchRole::Slot6(game::simulation::ObjectBase *object)
+{
+    ((void (CC_THISCALL *)(void *, void *))0x00444070)(this, object);
+    flag190 = 1;
+    soundSlots[0].active = 1;
+    soundSlots[0].mode = 0;
+    const int kind = object->byte20 & 0xF;
+    const int id = object->word0C;
+    const int job = ((int (CC_THISCALL *)(void *, int, int))0x00586090)(GAME_VAR(void *, 0x00A32A1C), kind, id);
+    jobs[0].job = (uint32_t)(job + flag190 + 1);
+    const int cellA = ((int (CC_THISCALL *)(void *))0x00420290)(object);
+    GAME_VAR(uint8_t *, 0x00681E04)[cellA] |= 7;
+    const int cellB = ((int (CC_THISCALL *)(void *))0x00420290)(object);
+    GAME_VAR(uint8_t *, 0x00681CF0)[cellB] |= 2;
 }
 
 /* 0x41D050 (thiscall, one argument: the stream; ret 4): virtual slot 1, the dump. The base dump is the original
@@ -110,5 +129,11 @@ CC_THISCALL void S4R_CAnimalRanchRole_Destruct(game::roles::buildings::CAnimalRa
 CC_THISCALL void S4R_CAnimalRanchRole_SetTableEntry(game::roles::buildings::CAnimalRanchRole *self, game::simulation::ObjectBase *object)
 {
     self->SetTableEntry(object);
+    S4R_NO_TAIL_JUMP();
+}
+
+CC_THISCALL void S4R_CAnimalRanchRole_Slot6(game::roles::buildings::CAnimalRanchRole *self, game::simulation::ObjectBase *object)
+{
+    self->Slot6(object);
     S4R_NO_TAIL_JUMP();
 }
