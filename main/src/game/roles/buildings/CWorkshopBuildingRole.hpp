@@ -54,7 +54,8 @@ public:
     /* 0x442940 (thiscall, no arguments; ret 0): virtual slot 28, the kind number of the workshop (5) */
     int KindSlot28();
 
-    /* 0x443770 (thiscall, one argument: the key; ret 4): virtual slot 14. Walks the id vector; the first object whose slot 15
+    /* 0x443770 (thiscall, one argument: the key; ret 4): virtual slot 14, and 0x443890 is slot 13 with the same code (the walk
+       is shared by one thunk). Walks the id vector; the first object whose slot 15
        (no arguments) returns the key gives its id. Returns 0 when none does. */
     uint32_t FindIdWhereValue(int key);
 

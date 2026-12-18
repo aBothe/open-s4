@@ -3296,6 +3296,7 @@ static const hooks::Hook kHooks[] = {
     {0x00442980, {0x56, 0x8B, 0xF1, 0xE8, 0x18}, (void *)S4R_CWorkshopBuildingRole_ScalarDeleting, "CWorkshopBuildingRole::ScalarDeleting"},
     {0x004429A0, {0x51, 0x56, 0x8B, 0xF1, 0x8B}, (void *)S4R_CWorkshopBuildingRole_DestructorBody, "CWorkshopBuildingRole::DestructorBody", true},
     {0x00443770, {0x53, 0x8B, 0x5C, 0x24, 0x08}, (void *)S4R_CWorkshopBuildingRole_FindIdWhereValue, "CWorkshopBuildingRole::FindIdWhereValue (vtable slot 14; 0x443770)"},
+    {0x00443890, {0x53, 0x8B, 0x5C, 0x24, 0x08}, (void *)S4R_CWorkshopBuildingRole_FindIdWhereValue, "CWorkshopBuildingRole::FindIdWhereValue (vtable slot 13; 0x443890)"},
     {0x004437D0, {0x53, 0x8B, 0x5C, 0x24, 0x08}, (void *)S4R_CWorkshopBuildingRole_HasIdWhereValue, "CWorkshopBuildingRole::HasIdWhereValue (vtable slot 15; 0x4437D0)"},
     {0x00443820, {0x53, 0x55, 0x8B, 0x6C, 0x24}, (void *)S4R_CWorkshopBuildingRole_FindIdWhereValueAndByteSum, "CWorkshopBuildingRole::FindIdWhereValueAndByteSum (vtable slot 16; 0x443820)"},
     {0x00443100, {0xC2, 0x04, 0x00, 0x90, 0x90}, (void *)S4R_CWorkshopBuildingRole_NoOpSlot17, "CWorkshopBuildingRole::NoOpSlot17"},
