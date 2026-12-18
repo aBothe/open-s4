@@ -34,7 +34,37 @@ int FlyingEntityBuckets::FindNearest(int owner, int sub, int x, int y, unsigned 
     return result;
 }
 
+/* 0x46F440 (thiscall, three stack arguments: owner, sub, id; ret 0xC). See the header. */
+void FlyingEntityBuckets::Remove(int owner, int sub, uint32_t id)
+{
+    uint8_t *object = reinterpret_cast<uint8_t *>(CObjectList::Instance()[id]);
+    const uint16_t prev = *reinterpret_cast<const uint16_t *>(object + 0x28);
+    const uint16_t next = *reinterpret_cast<const uint16_t *>(object + 0x2A);
+
+    if (prev != 0) {
+        uint8_t *prevObject = reinterpret_cast<uint8_t *>(CObjectList::Instance()[prev]);
+        *reinterpret_cast<uint16_t *>(prevObject + 0x2A) = next;
+    } else {
+        heads[sub + 2 * owner] = next;
+    }
+
+    if (next != 0) {
+        uint8_t *nextObject = reinterpret_cast<uint8_t *>(CObjectList::Instance()[next]);
+        *reinterpret_cast<uint16_t *>(nextObject + 0x28) = prev;
+    }
+
+    *reinterpret_cast<uint16_t *>(object + 0x2A) = 0;
+    *reinterpret_cast<uint16_t *>(object + 0x28) = 0;
 }
+
+}
+}
+
+/* hook entry: 0x46F440 (see FlyingEntityBuckets::Remove) */
+void CC_THISCALL S4R_FlyingEntityBuckets_Remove(game::simulation::FlyingEntityBuckets *self, int owner, int sub, uint32_t id)
+{
+    self->Remove(owner, sub, id);
+    S4R_NO_TAIL_JUMP();
 }
 
 /* hook entry: 0x46F4C0 (see FlyingEntityBuckets::FindNearest) */

@@ -24,6 +24,12 @@ public:
        flags word (+0x50) has a bit of the mask, or when the mask is 0. A nearer object wins; equal distances keep the first.
        Returns the id of the nearest object, or 0 when the bucket is empty or no object is taken. */
     int FindNearest(int owner, int sub, int x, int y, unsigned mask);
+
+    /* 0x46F440 (thiscall: this is the list; three stack arguments: owner, sub, id; ret 0xC): unlinks the object id from the
+       bucket owner + 2 * sub. Its previous id (word +0x28) is joined to its next id (word +0x2A); when it was the head, the
+       head becomes the next id. Both of its links are then cleared. The count is not changed here (0x46F540). The id is not
+       checked, as in the original. The objects are read through CObjectList. */
+    void Remove(int owner, int sub, uint32_t id);
 };
 
 }
@@ -32,5 +38,7 @@ public:
 /* the hook entry: thiscall, the list in ecx, five stack arguments (ret 0x14) */
 int CC_THISCALL S4R_FlyingEntityBuckets_FindNearest(game::simulation::FlyingEntityBuckets *self, int owner, int sub, int x, int y,
                                                     unsigned mask);
+/* the hook entry of Remove: thiscall, the list in ecx, three stack arguments (ret 0xC; 0x46F440) */
+void CC_THISCALL S4R_FlyingEntityBuckets_Remove(game::simulation::FlyingEntityBuckets *self, int owner, int sub, uint32_t id);
 
 #endif

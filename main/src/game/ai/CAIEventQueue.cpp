@@ -64,6 +64,31 @@ void CAIEventQueue::Save(io::stream::CMemStream &stream)
 
     stream.WriteTag(kSaveTagEnd);
 }
+
+/* 0x50A1A0 (stdcall, ret 0xC; first, last, dest): copies [first, last) to dest, one item (four dwords) per step, and returns
+   dest advanced by the count. first == last returns dest unchanged. The original tests dest in each step: a null dest copies
+   nothing but still advances. */
+CAIEventQueue::Item *CAIEventQueue::CopyItems(const CAIEventQueue::Item *first, const CAIEventQueue::Item *last,
+                                              CAIEventQueue::Item *dest)
+{
+    if (first == last)
+        return dest;
+    for (; first != last; ++first, ++dest) {
+        if (dest != nullptr)
+            *dest = *first;
+    }
+    return dest;
+}
+
+/* 0x50A1F0 (stdcall, ret 0xC; dest, count, value): stores count copies of *value at dest, one item per step. count 0 does
+   nothing. The original tests dest in each step: a null dest copies nothing but still advances. */
+void CAIEventQueue::FillItems(CAIEventQueue::Item *dest, uint32_t count, const CAIEventQueue::Item *value)
+{
+    for (; count != 0; --count, ++dest) {
+        if (dest != nullptr)
+            *dest = *value;
+    }
+}
 } /* namespace game::ai */
 
 /*
@@ -133,3 +158,17 @@ void CAIEventQueue::Load(io::stream::CMemStream &stream)
 bool CC_STDCALL S4R_CAIEventQueue_Front(CAIEventQueue *self, CAIEventQueue::Item *out, uint8_t consume) { return self->Front(out, consume); }
 void CC_STDCALL S4R_CAIEventQueue_Save(CAIEventQueue *self, io::stream::CMemStream *stream) { self->Save(*stream); }
 void CC_STDCALL S4R_CAIEventQueue_Load(CAIEventQueue *self, io::stream::CMemStream *stream) { self->Load(*stream); }
+
+/* hook entry points: the vector helpers of the original's Load (no object; the items are the arguments) */
+CAIEventQueue::Item *CC_STDCALL S4R_CAIEventQueue_CopyItems(const CAIEventQueue::Item *first, const CAIEventQueue::Item *last, CAIEventQueue::Item *dest)
+{
+    CAIEventQueue::Item *result = CAIEventQueue::CopyItems(first, last, dest);
+    S4R_NO_TAIL_JUMP();
+    return result;
+}
+
+void CC_STDCALL S4R_CAIEventQueue_FillItems(CAIEventQueue::Item *dest, uint32_t count, const CAIEventQueue::Item *value)
+{
+    CAIEventQueue::FillItems(dest, count, value);
+    S4R_NO_TAIL_JUMP();
+}
