@@ -11,7 +11,7 @@
  *     manakopter hall (building kind 0x50) when none stands, the timer is due and 0x428AE0 finds a site. The timer and site branches are
  *     checked by reading only.
  *     0x500700 is ported as CAIDarkTribe::ExpandFrontier (hooked as S4R_CAIDarkTribe_ExpandFrontier_500700). The frame read at 0x50079E is
- *     the zeroed vector `first`; see docs/remaining-ai-economy.md. The insert, remove and candidate branches are not observed by the seed runs.
+ *     the zeroed vector `first`; see docs/open-points.md, section 3.3. The insert, remove and candidate branches are not observed by the seed runs.
  *   Slot 2 (0x4FF040, stdcall with the object and the packed position; ret 8): returns a list id or a cell id near the position, or 0
  *     (list node in the block, then the own cell, then the neighbouring blocks). Rebuilt as S4R_CAIDarkTribe_Slot2_4FF040. Not reached by the
  *     dark-test or romans1 seed runs.

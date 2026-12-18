@@ -1,6 +1,6 @@
 /* game/roles/CWarriorBehavior.hpp - CWarriorBehavior (RTTI vtable 0x5CC704): the warrior behaviour, a mixin sub-object.
    The soldier's role (CSoldierRole) embeds it at its +0x30; the catapult and the warship embed their own mixins (see
-   docs/remaining-vehicles-ships.md). The mixin is 0x18 bytes (the soldier's +0x48 follows it). Its virtual slot 0 is
+   docs/open-points.md, section 3.5). The mixin is 0x18 bytes (the soldier's +0x48 follows it). Its virtual slot 0 is
    Init (0x47B350); slots 1 to 4 are pure (0x5B037A) in this vtable, and the soldier's live vtable 0x5C9664 replaces
    them with its own overrides. The field +4 points into a table of 100-byte records at 0x778A68 (one per warrior
    state), not to a vtable. The field names come from the code of Init; the owners of the fields are not known. */

@@ -8,7 +8,7 @@
    The role at +0x58 is an IBuildingRole (the building role interface, RTTI vtable 0x5C4244), not an ISettlerRole: the role factory
    0x425A40 (building type -> role class, kept original) returns it, and the code calls only its slots 2 (scalar deleting, flag 1),
    4 (0x41EDB0 calls slot 0x17 with this), 6 (the constructor passes this) and 0x17. The role is owned when the byte at +0x54 is set
-   (then the destructor frees it through slot 2). See BUGS.md and REWRITE.md for the open part.
+   (then the destructor frees it through slot 2). See BUGS.md and docs/open-points.md for the open part.
 
    The event vector at +0x34 is a msvc6::Vector<CEntityEvent> (its allocator object is the byte at +0x34, the three pointers at
    +0x38, +0x3C and +0x40) of 0x18-byte CEntityEvent records (vtable 0x5C2524). The allocator byte holds the byte the original's

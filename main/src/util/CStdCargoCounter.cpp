@@ -17,7 +17,7 @@ void CStdCargoCounter::Reset()
 }
 
 /* 0x46ABF0: the +4 field is raised by 1 on every call (the original does this too, and Reset later frees the same field, so
- * after a counted call Reset passes a small integer to 0x5AFEF6; kept as found, see docs/remaining-infrastructure.md). */
+ * after a counted call Reset passes a small integer to 0x5AFEF6; kept as found, see docs/open-points.md, section 3.6). */
 void CStdCargoCounter::Count(uint32_t kind, uint32_t index)
 {
     buffer = (void *)((uintptr_t)buffer + 1);

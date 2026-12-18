@@ -3728,7 +3728,7 @@ static const hooks::Hook kHooks[] = {
     {0x00519400, {0x83, 0xF9, 0x05, 0x77, 0x6A}, (void *)S4R_AStarTiling_DirectionCost, "AStarTiling::DirectionCost"},
     /* notify filter (game/CNotifyExceptMushroomfarmer.cpp): slot 0 of the class */
     {0x0042E700, {0x8B, 0x44, 0x24, 0x04, 0x80}, (void *)S4R_CNotifyExceptMushroomfarmer_Filter, "CNotifyExceptMushroomfarmer::Filter"},
-    /* remaining infrastructure (docs/remaining-infrastructure.md): CBBObject, CPlayerGameData, CStatisticArchive, CMessageStack(s) and CSystemEventHandler dtors */
+    /* remaining infrastructure (docs/open-points.md, section 3.6): CBBObject, CPlayerGameData, CStatisticArchive, CMessageStack(s) and CSystemEventHandler dtors */
     {0x004A3010, {0x8A, 0x44, 0x24, 0x04, 0x56}, (void *)S4R_CBBObject_ScalarDeleting, "CBBObject::ScalarDeleting (slot 0)"},
     {0x004B89B0, {0x56, 0x8B, 0x74, 0x24, 0x0C}, (void *)S4R_CPlayerGameData_Load, "CPlayerGameData::Load (slot 0)"},
     {0x004B89F0, {0x56, 0x8B, 0x74, 0x24, 0x0C}, (void *)S4R_CPlayerGameData_Save, "CPlayerGameData::Save (slot 1)"},

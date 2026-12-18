@@ -60,8 +60,8 @@ helper structs in a `.cpp` file.
   `addons/` -> `addons`, `util/` -> `util`, `resources/` -> `resources`, `game/` -> `game`, `game/ecosector/` -> `game::ecosector`, `game/net/` -> `game::net`,
   `game/states/` -> `game::states`; its subgroups: `game::states::menus` (main menu, load game, tutorial, credits, the
   small menu states), `game::states::campaigns` (single player and Three Races, Dark Tribe), `game::states::addons`
-  (the Add-On and Mission CD menus and briefings; some of their files are in `game/states/campaigns/`, see
-  `docs/namespace-proposal.md`), `game::states::game` (CStateGame and its parts). Inside `game::states` a name from
+  (the Add-On and Mission CD menus and briefings; some of their files are in `game/states/campaigns/`),
+  `game::states::game` (CStateGame and its parts). Inside `game::states` a name from
   the outer `game` or `addons` is written `::game::` / `::addons::` (a shadowing rule of the move).
 - MSVC runtime and ABI mirrors (MSVCRT and MSVCP60 layouts, EH records) go in `msvc6`.
 - Anything else gets a namespace that names its purpose (e.g. `hooks` for the DLL's hook table). Ask before

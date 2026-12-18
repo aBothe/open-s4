@@ -6,7 +6,7 @@
  *   Construct (0x47B320: the mixin's vtable 0x5CC704, the record table 0x778A68 at +4, the fields +8 to +0x14 cleared;
  *   hooked). Init (0x47B350: the virtual slot 0, three arguments, ret 0xC; hooked). Original: the mixin's slots 1 to 4
  *   (the soldier's overrides 0x45CD60, 0x45CFB0, 0x45CD90, 0x45CF80 and the catapult and warship ones; see
- *   `docs/remaining-vehicles-ships.md`).
+ *   `docs/open-points.md, section 3.5`).
  */
 
 /* CWarriorBehavior.cpp - CWarriorBehavior (CWarriorBehavior.hpp): 0x47B320 (the constructor), 0x47B350 (Init). */
