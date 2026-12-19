@@ -58,18 +58,6 @@ static long CallCreateSurface(void *ddObj, void **out)
     return ((long (CC_STDCALL *)(void *, void *, void **, void *))VFUNC(ddObj, 6))(ddObj, ddsd, out, NULL);
 }
 
-/* Rebuild difference: the 2D offscreen surfaces of these sizes are created in system memory although the engine asks for
- * video memory. They are the sources of the color-keyed blits into the back buffer, which took about 350 ms per frame from
- * video memory (Romans 1 timing log); from system memory the frame takes about 80 ms and the picture looks the same.
- * The rule matches by size, not by surface. 800x600 and 32x32 were tested too and are not listed: the frame time did not change. */
-static bool IsKeyedSourceSize(unsigned w, unsigned h)
-{
-    static const unsigned kSizes[][2] = { {400, 400}, {210, 168}, {210, 256}, {210, 40}, {281, 210}, {1071, 98}, {240, 160} };
-    for (unsigned i = 0; i < sizeof(kSizes) / sizeof(kSizes[0]); i++)
-        if (kSizes[i][0] == w && kSizes[i][1] == h) return true;
-    return false;
-}
-
 /* 0x18C04450 (rebuilt): the surface creation; the entry of the engine's table at 0x18C331EC */
 static long CC_THISCALL S4R_GfxCreateSurface(void *self, void *ddObj, unsigned width, unsigned height,
                                               unsigned char useVideoMemory, unsigned char wants3DDevice,
@@ -140,8 +128,11 @@ static long CC_THISCALL S4R_GfxCreateSurface(void *self, void *ddObj, unsigned w
         }
     }
 
-    /* rebuild difference (see IsKeyedSourceSize): these 2D offscreen surfaces go to system memory */
-    if (!isPrimary && !(ddsCaps & kDdscaps3DDevice) && !(ddsCaps & kDdscapsFlip) && IsKeyedSourceSize(width, height))
+    /* rebuild difference: 2D offscreen surfaces (not 3D, not flip, not textures) go to system memory even when the engine
+     * asks for video memory. They are the sources of the color-keyed blits into the back buffer, which took about 350 ms per
+     * frame from video memory (Romans 1 timing log); from system memory the frame takes about 80 ms and the picture is correct.
+     * Textures keep their video memory: moving them too drew the landscape and objects black. */
+    if (!isPrimary && (ddsCaps & kDdscapsOffscreenPlain) && !(ddsCaps & kDdscaps3DDevice) && !(ddsCaps & kDdscapsFlip))
         ddsCaps = (ddsCaps & ~(uint32_t)kDdscapsVideoMemory) | kDdscapsSystemMemory;
     void **out = (void **)((unsigned char *)self + 4); /* the engine stores the surface at this+4 */
     long hr = CallCreateSurface(ddObj, out);

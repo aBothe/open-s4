@@ -38,7 +38,11 @@ Findings so far:
 - GfxEngine.dll logs "Available vid mem for cache is -21544584": the free texture memory (about 4 GB on current drivers) minus 0x118C30 is tested as a signed number at 0x18C0E6B4, so the texture cache for the hardware landscape is not created. Making this test unsigned did not remove the pink, so it is not the (only) cause.
 - Probably the animated water texture pages are not uploaded correctly through the D3D7 emulation; not checked further.
 
-## Known issue: slow frames in a mission (not fixed)
+## Slow frames in a mission (fixed for 2D offscreen surfaces)
+Fix: in `GfxSurfaceCreate.cpp` every 2D offscreen surface (not 3D, not flip, not texture) is created in system memory, even when the engine asks for video memory. Those surfaces are the sources of the color-keyed blits into the back buffer (`DDBLT_KEYSRC`), which are slow from video memory (about 0.9 µs per source pixel). Romans 1 tooltip, left menu and eyecatcher drops are gone and the picture is correct. Textures stay in video memory: moving them too drew the landscape and objects black.
+
+Earlier investigation (the frame before the fix):
+
 A frame of a Romans 1 mission takes about 410 ms in `CStateGame::DrawGame` (`RenderTime`). Measured (average of 30 frames each):
 - the GfxEngine's own code is about 1% of the samples; about 75% of the time is in the system `ddraw.dll` and about 20% in `win32u.dll` (GDI), so the cost is in the DirectDraw path, not in the object drawing (the object draw calls take about 0.1 ms per frame);
 - the GDI `BitBlt` is not called in `RenderFrame` (0 calls per frame);
