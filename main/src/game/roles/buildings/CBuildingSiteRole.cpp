@@ -235,7 +235,8 @@ const uint8_t *CBuildingSiteRole::SelectTableEntry(game::simulation::ObjectBase 
    table record (SelectTableEntry), sets field1A8 from the helper 0x585FA0 (kind, 0x35, 2), sets field1A0 to 200 times the
    sum of the needs and field1A4 to 0x1FFFE divided by field1A0, then the object's flags (+0x14, bit 0x2000000 cleared,
    0x1001000 set), targetId 0 and ownerId the object's id. Then the helpers 0x42CEE0 (the object) and 0x470C70 (0x10 on the
-   object), and the AI manager's slot 11 with (5, the object's group). The helpers are not rebuilt; they are called by address. */
+   object), and the AI manager's slot 11 with (5, the object's group, the object's id, 0). The helpers are not rebuilt; they are
+   called by address. */
 void CBuildingSiteRole::Slot6(game::simulation::ObjectBase *obj)
 {
     amount1C4 = 0.0f;
@@ -261,7 +262,11 @@ void CBuildingSiteRole::Slot6(game::simulation::ObjectBase *obj)
 
     void *manager = GAME_VAR(void *, 0x0065F01C);
     void **vt = *reinterpret_cast<void ***>(manager);
-    ((void (CC_THISCALL *)(void *, uint32_t, uint32_t))vt[11])(manager, 5u, static_cast<uint32_t>(obj->byte20 >> 4));
+    /* Event takes four arguments (ret 0x10): the type 5, the group, the object's 16-bit id (zero-extended) and 0 (the original's ebx).
+       Passing only the first two left the other two as stack leftovers; the AI event handler 0x515490 used that third value as an
+       object id (an access violation in AttachRecord for a heap pointer). */
+    ((void (CC_THISCALL *)(void *, uint32_t, uint32_t, uint32_t, uint32_t))vt[11])(
+        manager, 5u, static_cast<uint32_t>(obj->byte20 >> 4), static_cast<uint32_t>(obj->id), 0u);
 }
 
 /* 0x42C6D0 (thiscall, no arguments; ret 0): virtual slot 9. The helper 0x42AC60 (no arguments) gives a count n; if n is
