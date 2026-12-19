@@ -29,6 +29,7 @@
 #include "game/net/CNetGame.hpp"
 #include "game/CBuildingLists.hpp"
 #include "game/states/CStateGame.hpp"
+#include "game/states/GameEventType.hpp"
 #include "game/CStatistic.hpp"
 #include "game/CTextMsgHandler.hpp"
 #include "util/CTraceRing.hpp"
@@ -38,6 +39,9 @@
 #include "game/savegame/CStateLoadGame.hpp"
 #include "game/objects/ObjectKind.hpp"
 #include "game/CObjectList.hpp"
+
+static_assert(EVENT_GAME_RESULT == (unsigned)::game::states::game::GameEventType::GameResult,
+              "EVENT_GAME_RESULT (CStateGame.hpp) and GameEventType::GameResult must match");
 
 using game::simulation::CObjectList;
 
@@ -1069,6 +1073,13 @@ static void OnSaveGame(CStateGame *self, const CEvn_Event *ev)
 /* CStateGame::HandleEvent                                                   */
 /* ------------------------------------------------------------------------ */
 
+/* rebuild addition, not in the original: logs a mouse button event and its screen position.
+ * lParam = y << 16 | x, as for the handlers above; the position is client coordinates. */
+static void LogMouseClick(const char *kind, const CEvn_Event *ev)
+{
+    S4R_Log("mouse click: %s at x=%d y=%d", kind, (int)(int16_t)(ev->lParam & 0xFFFF), (int)(int16_t)(ev->lParam >> 16));
+}
+
 
 /* the GUI controller at +0xb0 handles the event types of its range; vfunc 1 = HandleEvent */
 static void ToGuiController(CStateGame *self, const CEvn_Event *ev, unsigned line, const char *msg)
@@ -1094,87 +1105,87 @@ bool CStateGame::HandleEvent(const CEvn_Event *cev)
         ToGuiController(this, ev, 0x12C, (const char *)0x006523AC /* "Internal error (L2)- aborting! ..." */);
         return true;
     }
-    switch (type) {
-    case 0x03:
+    switch (static_cast<GameEventType>(type)) {
+    case GameEventType::ResetView:
         ResetViewRect();
         return false;
-    case 0x05: OnMouseMove(this, ev); return true;
-    case 0x07: OnLeftDown(this, ev); return true;
-    case 0x08: OnLeftUp(this, ev); return true;
-    case 0x09: return OnRightDown(this, ev);
-    case 0x0A: OnRightUp(this, ev); return true;
-    case 0x0B: return OnKeyDown(this, ev);
-    case 0x0D: return OnChar(this, ev);
-    case 0x0E: OnWheel(this, ev); return true;
-    case 0x12: OnZoom(this, ev); return true;
-    case 0x13:
+    case GameEventType::MouseMove: OnMouseMove(this, ev); return true;
+    case GameEventType::LeftButtonDown: LogMouseClick("left button down", ev); OnLeftDown(this, ev); return true;
+    case GameEventType::LeftButtonUp: LogMouseClick("left button up", ev); OnLeftUp(this, ev); return true;
+    case GameEventType::RightButtonDown: LogMouseClick("right button down", ev); return OnRightDown(this, ev);
+    case GameEventType::RightButtonUp: LogMouseClick("right button up", ev); OnRightUp(this, ev); return true;
+    case GameEventType::KeyDown: return OnKeyDown(this, ev);
+    case GameEventType::Char: return OnChar(this, ev);
+    case GameEventType::Wheel: OnWheel(this, ev); return true;
+    case GameEventType::Zoom: OnZoom(this, ev); return true;
+    case GameEventType::CenterView:
         CenterOn((int)ev->lParam, (int)ev->wParam);
         return true;
-    case 0x14: return TabOrUnhandled(ev);
-    case 0x17:
+    case GameEventType::Tab: return TabOrUnhandled(ev);
+    case GameEventType::EndGame:
         EndRequested() = 1; /* CStateGame::Run ends the game with the next tick */
         return true;
-    case 0x1A:
+    case GameEventType::OptionsFill:
         FillOptions();
         PanelMessage(me, 0x26C, 0xE4);
         return true;
-    case 0x1B: PanelMessage(me, 0x26C, 0x110); return true;
-    case 0x1C: PanelMessage(me, 0x26C, 0x128); return true;
-    case 0x1D: PanelMessage(me, 0x26C, 0x13C); return true;
-    case 0x1E: PanelMessage(me, 0x26C, 0x148); return true;
-    case 0x1F: OnPanelSetting(this, ev); return true;
-    case 0x20:
+    case GameEventType::PanelButton1B: PanelMessage(me, 0x26C, 0x110); return true;
+    case GameEventType::PanelButton1C: PanelMessage(me, 0x26C, 0x128); return true;
+    case GameEventType::PanelButton1D: PanelMessage(me, 0x26C, 0x13C); return true;
+    case GameEventType::PanelButton1E: PanelMessage(me, 0x26C, 0x148); return true;
+    case GameEventType::PanelSetting: OnPanelSetting(this, ev); return true;
+    case GameEventType::ApplyAllOptions:
         ApplyOptions();
         ApplySoundOptions();
         return true;
-    case 0x21: ApplyOptions(); return true;
-    case 0x22:
+    case GameEventType::ApplyOptions: ApplyOptions(); return true;
+    case GameEventType::ApplyOptionsMsgs:
         ApplyOptions();
         CTextMsgHandler::SetMaxMessages(SG_INT(0x144));
         CTextMsgHandler::PurgeUnclassified();
         return true;
-    case 0x23:
+    case GameEventType::ApplyOptionsFill:
         ApplyOptions();
         FillOptions();
         PanelMessage(me, 0x26B, 0x148);
         return true;
-    case 0x24: OnChatRecipients(this, ev); return true;
-    case 0x25: OnChatLeave(ev); return true;
-    case 0x26: OnChatText(this, ev); return true;
-    case 0x28: OnSave(); return true;
-    case 0x29: OnSaveGame(this, ev); return true;
-    case 0x2A: return true;
-    case EVENT_GAME_RESULT: OnGameResult(this, ev); return true;
-    case 0x38: OnPlayerLeft(ev); return true;
-    case 0x39: OnAITakesOver(this, ev); return true;
-    case 0x6A:
+    case GameEventType::ChatRecipients: OnChatRecipients(this, ev); return true;
+    case GameEventType::ChatLeave: OnChatLeave(ev); return true;
+    case GameEventType::ChatText: OnChatText(this, ev); return true;
+    case GameEventType::Save: OnSave(); return true;
+    case GameEventType::SaveGame: OnSaveGame(this, ev); return true;
+    case GameEventType::NoOp2A: return true;
+    case GameEventType::GameResult: OnGameResult(this, ev); return true;
+    case GameEventType::PlayerLeft: OnPlayerLeft(ev); return true;
+    case GameEventType::AITakesOver: OnAITakesOver(this, ev); return true;
+    case GameEventType::ClassMask:
         S4R_ApplyClassMask(ev->wParam);
         return true;
-    case 0x6E:
+    case GameEventType::ShowMessage:
         if (ev->wParam == 0)
             CTextMsgHandler::ShowMessageFmt(0x8CC, 0, 1, 1);
         return true;
-    case 0xFA2:
+    case GameEventType::SessionDropPlayer:
         ((CGameHost *)NetSession())->DropPlayer(g_players[((CEvn_Logic *)ev)->player].f08);
         return true;
-    case 0xFA3:
+    case GameEventType::SessionRandomSync:
         if (BothActive(ev))
             CheckSync((unsigned *)&Field10(), ev, &g_desyncTimeRandom,
                       (const char *)0x00652310 /* "DESYNC: ... (random check failed)!" */);
         return true;
-    case 0xFA5: OnChatReceived(ev); return true;
-    case 0xFA6:
+    case GameEventType::ChatReceived: OnChatReceived(ev); return true;
+    case GameEventType::SessionUpdateSync:
         if (BothActive(ev) && SendSync())
             CheckSync((unsigned *)&Field18(), ev, &g_desyncTimeUpdate,
                       (const char *)0x006522D0 /* "DESYNC: ... (update check failed)!" */);
         return true;
-    case 0xFA7:
+    case GameEventType::SessionTimeAdjust:
         /* the session moves the frame time */
         NextFrameTime() += ev->wParam;
         S4R_Trace((const char *)0x00652254 /* "StateGame: Time adjusted from network! %d" */, ev->wParam);
         return true;
-    case 0xFA8: OnSaveGame(this, ev); return true;
-    case 0xFA9: OnPlayerAddress(ev); return true;
+    case GameEventType::SessionSaveGame: OnSaveGame(this, ev); return true;
+    case GameEventType::SessionPlayerAddress: OnPlayerAddress(ev); return true;
     }
     return false;
 }
