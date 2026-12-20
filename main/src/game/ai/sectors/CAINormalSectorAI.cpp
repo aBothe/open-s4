@@ -483,6 +483,12 @@ int32_t CAINormalSectorAI::FindChild(uint32_t key)
     return -1;
 }
 
+/* 0x513970 (thiscall, one stack argument: the key, ret 4): HasChild. The same search as FindChild, as a yes or no. */
+bool CAINormalSectorAI::HasChild(uint32_t key)
+{
+    return FindChild(key) >= 0;
+}
+
 /* 0x513A20 (thiscall, one stack argument: the key, ret 4): RemoveChild. The child found by FindChild gets its slot 0 (the static
    deleting helper, called with the child as its one stack argument, stdcall). The count drops by one, the last child moves into
    the removed index when that was not the last, and the new tail is nulled. Returns true. */
@@ -574,6 +580,12 @@ bool CC_THISCALL S4R_CAINormalSectorAI_Slot10(CAINormalSectorAI *self, const uin
 int32_t CC_THISCALL S4R_CAINormalSectorAI_FindChild(CAINormalSectorAI *self, uint32_t key)
 {
     return self->FindChild(key);
+}
+
+/* 0x513970: thunk to CAINormalSectorAI::HasChild (thiscall, one stack argument, ret 4) */
+bool CC_THISCALL S4R_CAINormalSectorAI_HasChild(CAINormalSectorAI *self, uint32_t key)
+{
+    return self->HasChild(key);
 }
 
 /* 0x513A20: thunk to CAINormalSectorAI::RemoveChild (thiscall, one stack argument, ret 4) */
