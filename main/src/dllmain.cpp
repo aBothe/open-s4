@@ -1723,6 +1723,7 @@ static const hooks::Hook kHooks[] = {
     {0x00572E60, {0x53, 0x56, 0x57, 0x8B, 0xF9}, (void *)S4R_CClientList_DestructBody, "game::net::CClientList::DestructBody (0x572E60; thiscall; ret 0)"},
     {0x005891F0, {0x8B, 0x44, 0x24, 0x10, 0x8B}, (void *)io::S4R_PackedBlock, "io::PackedEncoder::Block wrapper (0x5891F0; cdecl; ret 0)"},
     {0x00418530, {0x8A, 0x0D, 0xCC, 0xCD, 0x68}, (void *)S4R_FreeAnimalBlock, "game::animals::FreeBlock (0x418530; cdecl; ret 0)"},
+    {0x0044FFB0, {0x8A, 0x41, 0x04, 0x56, 0x3C}, (void *)S4R_CHunterRole_ReduceFrame, "game::roles::settlers::CHunterRole::ReduceFrame (0x44FFB0; thiscall; ret 4; virtual slot 8)"},
     {0x0051F230, {0x8B, 0x44, 0x24, 0x04, 0x53}, (void *)S4R_TileLinks_AddEntries, "game::map::TileLinks::AddEntries (0x51F230; cdecl; one stack argument; plain ret)"},
     {0x0053EF00, {0x8B, 0x0D, 0x3C, 0x2A, 0xA3}, (void *)S4R_InGameInfoDialog_UpdateTexts, "game::states::InGameInfoDialog::UpdateTexts (0x53EF00; cdecl; no arguments; plain ret)"},
     {0x0044F9F0, {0x56, 0x8B, 0xF1, 0xE8, 0x38}, (void *)S4R_CHunterRole_ScalarDtor, "game::roles::settlers::CHunterRole::ScalarDtor (0x44F9F0; thiscall; ret 4)"},
