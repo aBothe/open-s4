@@ -1937,11 +1937,12 @@ void CInputProcessor::UpdateKeyedSelection()
 }
 
 /* the slot 3 check on the sub-object at CStateGame+0xB0 (0x4AAA80): nonzero while an event is pending */
-static uint32_t StateSub3(void *state)
+static uint8_t StateSub3(void *state)
 {
+    /* the slot returns a bool in AL; the upper bits of EAX are not defined, so only AL is tested (the original's test al,al) */
     void *sub = *reinterpret_cast<void *const *>(reinterpret_cast<uint8_t *>(state) + 0xB0);
     void *const *vt = *reinterpret_cast<void *const *const *>(sub);
-    return ((uint32_t (CC_THISCALL *)(void *))vt[3])(sub);
+    return ((uint8_t (CC_THISCALL *)(void *))vt[3])(sub);
 }
 
 /* 0x4AAA80 (thiscall, no arguments; ret 0): the update pump. Gate: the byte +0x34 calls 0x4AEA20, else the byte +0x6A calls 0x4AEA30;

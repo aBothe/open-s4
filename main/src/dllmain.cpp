@@ -1666,6 +1666,7 @@ static const hooks::Hook kHooks[] = {
     {0x004AEA20, {0x56, 0x8B, 0xF1, 0xE8, 0x08}, (void *)S4R_CInputProcessor_CallUpdateClearFlag34, "CInputProcessor::CallUpdateClearFlag34 (0x4AEA20; calls the update 0x4AEA30 at its address; clears the byte at +0x34)"},
     {0x004AEA30, {0xA1, 0xC0, 0x26, 0xA3, 0x00}, (void *)S4R_CInputProcessor_UpdateKeyedSelection, "CInputProcessor::UpdateKeyedSelection (0x4AEA30; keyed ids of the group appended to the selection; dispatch; group cleared)"},
     {0x004AFE90, {0x83, 0xEC, 0x1C, 0xA1, 0xA8}, (void *)S4R_CInputProcessor_InsertTileWindow, "CInputProcessor::InsertTileWindow (0x4AFE90; drag window of the player; clamp; commit; tile loop with sparse map nodes; base is the low byte of this)"},
+    {0x004AAA80, {0x64, 0xA1, 0x00, 0x00, 0x00}, (void *)S4R_CInputProcessor_RunUpdatePump, "CInputProcessor::RunUpdatePump (0x4AAA80; update pump: gate calls then 0x4AF680 then the event loop of the state sub-object; types inferred)"},
     {0x0041E3F0, {0x83, 0xEC, 0x08, 0x53, 0x55}, (void *)S4R_SUShortVector_InsertN, "util::SUShortVector::InsertN (0x41E3F0; fill insert of uint16 vectors)"},
     {0x00455660, {0x53, 0x55, 0x56, 0x57, 0x8B}, (void *)S4R_CSettlers_Report, "CSettlers::Report"},
     {0x0046C610, {0x51, 0x53, 0x55, 0x56, 0x57}, (void *)S4R_CFerrySearch_Find, "CFerrySearch::Find"},
