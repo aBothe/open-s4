@@ -1,0 +1,27 @@
+# Known issues: details
+
+The short list is in the README ("Known issues"). Bugs of the original game are in [BUGS.md](../BUGS.md); this file covers issues seen in the rebuilt game and their investigation.
+
+## Pink water (not fixed)
+With hardware landscape rendering (`LandscapeHardware = 1` in `Config\GameSettings.cfg`), water areas turn flat pink (RGB FF B6 FF) about 20 seconds into a mission, for example at the top of the start view of Romans mission 1. At the start of the mission the water is blue. The original code does the same (also with `S4REBUILD=0`), so the rebuild does not cause it. It was seen with the bundled DirectDraw wrapper (`ddraw.dll`, which the game needs; without it the game stops with "not able to initialize 3d rendering") on an AMD Radeon Vega 8.
+
+Findings so far:
+- With `LandscapeHardware = 0` (software landscape) the water is drawn correctly. Use this as a workaround.
+- GfxEngine.dll logs "Available vid mem for cache is -21544584": the free texture memory (about 4 GB on current drivers) minus 0x118C30 is tested as a signed number at 0x18C0E6B4, so the texture cache for the hardware landscape is not created. Making this test unsigned did not remove the pink, so it is not the (only) cause.
+- Probably the animated water texture pages are not uploaded correctly through the D3D7 emulation; not checked further.
+
+## Slow menu after a mission (not fixed, not checked against the original)
+After a mission has been left through Extras, Beenden and the end statistic, each frame of the main menu takes about 320 ms (19 frames, average 323 ms; at launch 3.3 ms per frame, 194 frames). The menu frames are drawn by the same GfxEngine call (`RenderFrame`) that draws the mission map, which takes about 410 ms per frame during a mission.
+
+Hypothesis: the map layers set in `CStateGame::SetupMapLayers` (`SetGfxLayerAccess`, `SetObjectLayerAccess`, the minimap and icon callbacks) are still active after the mission, so the menu draws the map each frame. The original code calls `SetGfxLayerAccess` only in `SetupMapLayers` and nowhere clears it.
+
+Not tested: the correct arguments to clear the layers on game end, and whether the original build is slow in the same way.
+
+## Sawmill disappears (open, not reproduced)
+After some time in a game the sawmill vanishes, leaving only the grass-less ground site. Suspects: the object-code commits 93fd5bd (per-cell object lists), 96df94a (LoadObjectByKind), 0339c15 (ReleaseObjectTasks) and 601fadd (ReleaseTaskLists). Not suspected: the hook listing (the assumed-unused flag only marks entries; the trap only logs) and the release and callback changes 30d8354, 8e2eead and aa7a806, which call the functions the hooks already jumped to. To reproduce: run a mission (romans1 or a sawmill map) with the current build, then bisect the object commits.
+
+## Save and load (open)
+`savetest.ps1 -Name rt2` on romans1 wrote a save; the script then printed "TIMEOUT waiting for 'starting the game'", a wait marker that did not appear. The save itself was made, and the wait is not yet checked against the script. `loadtest.ps1 -Save rt2` loaded it: "loading save 'S4RLoadTest'", "the state for the loaded game is pushed", normal exit, no fatal exception. The loaded game screenshot shows a correct mission. Open: the "file could not be loaded: Gfx\9.p24" line appears in the load log and is not yet compared with the original.
+
+## Fixed: crash on a random map (tile links)
+A random map (512x512, `tools\test\random-map.ps1`) crashed the game with an access violation at 0x0051EE3E, about one second after the start, and once at 0x005210B3 (the code before `CTiling::RelabelSector`). The cause was the rebuilt `game::map::TileLinks::AddWord` (0x51F100): when the list was full it allocated `count` entries and then appended one more, so the write went past the block. The original allocates `count + 1`. With the fix, 4 random maps and 1 romans1 mission ran without a fatal exception. The crash at 0x005210B3 was seen only before the fix and was not logged with its timing, so it is assumed to have the same cause.
