@@ -29,7 +29,21 @@ void *CVikingCatapult::DeletingDestructor(uint32_t flags)
     return this;
 }
 
+/* 0x4649A0 (thiscall, no arguments; ret 0): ReturnByte20HighNibble. The byte at +0x20 of the object, shifted right by four. */
+uint32_t CVikingCatapult::ReturnByte20HighNibble()
+{
+    return static_cast<uint32_t>(*(reinterpret_cast<const uint8_t *>(this) + 0x20)) >> 4;
+}
+
 } /* namespace game::simulation */
+
+uint32_t CC_THISCALL S4R_CVikingCatapult_ReturnByte20HighNibble(game::simulation::CVikingCatapult *self)
+{
+    const uint32_t result = self->ReturnByte20HighNibble();
+    /* not a tail call: a jump at the end would hide this function's ret 0 from tools/checkrets.py */
+    __asm__ __volatile__("" ::: "memory");
+    return result;
+}
 
 void *CC_THISCALL S4R_CVikingCatapult_DeletingDestructor(game::simulation::CVikingCatapult *self, uint32_t flags)
 {

@@ -23,7 +23,18 @@ void *CTrojanCatapult::DeletingDestructor(uint32_t flags)
     return this;
 }
 
+/* 0x464C10 (thiscall, no arguments; ret 0): ReturnKindWord. Returns the dword at 0x62C21C. */
+uint32_t CTrojanCatapult::ReturnKindWord()
+{
+    return *reinterpret_cast<const uint32_t *>(0x0062C21C);
+}
+
 } /* namespace game::simulation */
+
+uint32_t CC_THISCALL S4R_CTrojanCatapult_ReturnKindWord(game::simulation::CTrojanCatapult *self)
+{
+    return self->ReturnKindWord();
+}
 
 void *CC_THISCALL S4R_CTrojanCatapult_DeletingDestructor(game::simulation::CTrojanCatapult *self, uint32_t flags)
 {

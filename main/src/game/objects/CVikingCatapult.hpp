@@ -18,12 +18,15 @@ public:
     /* 0x4647A0 (thiscall, one stack argument: the flags, ret 4): the scalar deleting destructor. DtorBody runs; when bit 0 of the
        flags is set the object is released by the free helper 0x464900 (called by address, cdecl: the object). Returns the object. */
     void *DeletingDestructor(uint32_t flags);
+    /* 0x4649A0 (thiscall, no arguments; ret 0): returns the high nibble (bits 4 to 7) of the byte at +0x20 of the object, zero-extended */
+    uint32_t ReturnByte20HighNibble();
 };
 
 }
 
 uint32_t CC_THISCALL S4R_CVikingCatapult_ReturnKindWord(game::simulation::CVikingCatapult *self); /* 0x464780 (thiscall, ret 0) */
 void CC_THISCALL S4R_CVikingCatapult_DtorBody(game::simulation::CVikingCatapult *self); /* 0x4647C0 (thiscall, ret 0) */
+uint32_t CC_THISCALL S4R_CVikingCatapult_ReturnByte20HighNibble(game::simulation::CVikingCatapult *self); /* 0x4649A0 (thiscall, ret 0) */
 void *CC_THISCALL S4R_CVikingCatapult_DeletingDestructor(game::simulation::CVikingCatapult *self, uint32_t flags); /* 0x4647A0 (thiscall, ret 4) */
 
 #endif
