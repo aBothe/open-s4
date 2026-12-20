@@ -23,18 +23,19 @@ public:
        value restarts at kind. Returns the found object id, or 0 when the cursor is done. */
     uint32_t Next();
 
-    /* 0x50C330 (thiscall, no arguments; ret 0): Begin. Starts the player cursor. When the start is 0, the value and the found
+    /* 0x50C330 (thiscall, no arguments; ret 0): Begin. Returns the object it leaves in found (the same value as the original's eax:
+       the first object of the kind, or the result of Next when there is none, or 0 for a start of 0). Callers use the return value. Starts the player cursor. When the start is 0, the value and the found
        object become 0. Otherwise the value becomes the kind, and the found object is the first building of the kind of the
        current player (CBuildingLists::FirstObject on the table at 0x6E4F80). When that gives 0, the original 0x50C370 (Next,
        not rebuilt) runs on this object. */
-    void Begin();
+    uint32_t Begin();
 };
 
 }
 
 static_assert(sizeof(game::ai::CBuildingKindCursor) == 0x24, "CBuildingKindCursor is nine dwords");
 
-void CC_THISCALL S4R_CBuildingKindCursor_Begin(game::ai::CBuildingKindCursor *self); /* 0x50C330 (thiscall, ret 0) */
+uint32_t CC_THISCALL S4R_CBuildingKindCursor_Begin(game::ai::CBuildingKindCursor *self); /* 0x50C330 (thiscall, ret 0) */
 uint32_t CC_THISCALL S4R_CBuildingKindCursor_Next(game::ai::CBuildingKindCursor *self); /* 0x50C370 (thiscall, ret 0) */
 
 #endif

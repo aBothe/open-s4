@@ -11,18 +11,19 @@ namespace game::ai {
 
 /* 0x50C330 (thiscall, no arguments; ret 0): Begin. The base Start (0x50BB70) runs first; its leftover eax, which the original
    tests, is the start index, so a start of 0 leaves the value and the found object at 0. */
-void CBuildingKindCursor::Begin()
+uint32_t CBuildingKindCursor::Begin()
 {
     Start();
     if (start == 0) {
         value = 0;
         found = 0;
-        return;
+        return 0;
     }
     value = kind;
     found = static_cast<uint32_t>(reinterpret_cast<game::simulation::CBuildingLists *>(0x006E4F80)->FirstObject(index, static_cast<int>(kind)));
-    if (found == 0)
-        Next();
+    if (found != 0)
+        return found;
+    return Next();
 }
 
 /* 0x50C370 (thiscall, no arguments; ret 0): Next. The loop follows the chain of the found object while the object's flag bit
@@ -60,10 +61,11 @@ uint32_t CBuildingKindCursor::Next()
 
 } /* namespace game::ai */
 
-void CC_THISCALL S4R_CBuildingKindCursor_Begin(game::ai::CBuildingKindCursor *self)
+uint32_t CC_THISCALL S4R_CBuildingKindCursor_Begin(game::ai::CBuildingKindCursor *self)
 {
-    self->Begin();
+    const uint32_t result = self->Begin();
     S4R_NO_TAIL_JUMP();
+    return result;
 }
 
 uint32_t CC_THISCALL S4R_CBuildingKindCursor_Next(game::ai::CBuildingKindCursor *self)

@@ -40,6 +40,19 @@ public:
        packed cell position, and the scheduler key of the embedded agent kPart C14 when the timer is due). Callers: the moving
        home and suicide missions ticks and the attack agent's node lists. */
     void OrderEntryToCell(taskforce::CAITaskForce &entry);
+
+    /* 0x5108A0 (thiscall, two stack arguments: the object id and the out pointer (three dwords), ret 8): CellTally. The path cost
+       from the object's packed position (0x508AB0) to the cell of this sector (+0xFC << 16 + +0xF8) with the owner (+0xC of the
+       object at kSectorRef) as the mode. When the cost is positive, out[0] is its negation, out[1] is the negated sum of
+       RangeTally::CountLinked[3] and RangeTally::Count[5] at the object's tile with radius 0x20, and out[2] is the weight sum of
+       WeightPolynomials at the tile's block; the result is true. Otherwise the three dwords are -1 and the result is false. */
+    bool CellTally(uint32_t id, uint32_t *out);
+
+    /* 0x512530 (thiscall, no arguments; ret 0): CollectSectorObjects. For the sector number (kSectorNumber) it walks the objects of
+       a kind-12 record starting from the key at +0xD8C (when the owner's team differs from the key's owner team) or from the
+       cursor at +0xD74 (Begin), keeps up to ten objects, and for each object in this sector with the flag 25 set calls CellTally;
+       when that succeeds the three values go to the keyed lists at +0x420, +0x5AC and +0x738 (Insert). */
+    void CollectSectorObjects();
     /* 0x513CC0 (thiscall, one stack argument: the entry, ret 4): ChooseMissionTarget, the mission check of the suicide missions
        agent. Returns the target object id, or 0. */
     int32_t ChooseMissionTarget(taskforce::CAITaskForce &entry);
@@ -190,6 +203,8 @@ void CC_THISCALL S4R_CAINormalSectorAI_Slot7(game::ai::sectors::CAINormalSectorA
 game::ai::sectors::CAINormalSectorAI *CC_THISCALL S4R_CAINormalSectorAI_ScalarDtor(game::ai::sectors::CAINormalSectorAI *self, uint32_t flags); /* 0x512CD0 (slot 4, ret 4) */
 void CC_THISCALL S4R_CAINormalSectorAI_ChildArray_Destroy(game::ai::sectors::CAINormalSectorAI::ChildArray *self); /* 0x513F40 (thiscall, ret 0) */
 void CC_THISCALL S4R_CAINormalSectorAI_OrderEntryToCell(game::ai::sectors::CAINormalSectorAI *self, game::ai::taskforce::CAITaskForce *entry); /* 0x513E90 (thiscall, ret 4) */
+bool CC_THISCALL S4R_CAINormalSectorAI_CellTally(game::ai::sectors::CAINormalSectorAI *self, uint32_t id, uint32_t *out); /* 0x5108A0 (thiscall, ret 8) */
+void CC_THISCALL S4R_CAINormalSectorAI_CollectSectorObjects(game::ai::sectors::CAINormalSectorAI *self); /* 0x512530 (thiscall, ret 0) */
 int32_t CC_THISCALL S4R_CAINormalSectorAI_ChooseMissionTarget(game::ai::sectors::CAINormalSectorAI *self, game::ai::taskforce::CAITaskForce *entry); /* 0x513CC0 (thiscall, ret 4) */
 int32_t CC_THISCALL S4R_CAINormalSectorAI_FindChild(game::ai::sectors::CAINormalSectorAI *self, uint32_t key); /* 0x5139F0 (thiscall, ret 4) */
 bool CC_THISCALL S4R_CAINormalSectorAI_RemoveChild(game::ai::sectors::CAINormalSectorAI *self, uint32_t key); /* 0x513A20 (thiscall, ret 4) */
