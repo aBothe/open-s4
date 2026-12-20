@@ -267,7 +267,8 @@ void CC_CDECL S4R_ReadSettings()
     g_cfgFullscreen   = CConfigManager::Current()->GetInt("COMMANDLINE", "gfxfullscreen", g_cfgFullscreen) != 0;
     g_cfgWindowWidth  = CConfigManager::Current()->GetInt("COMMANDLINE", "gfxwidth", g_cfgWindowWidth);
     g_cfgWindowHeight = CConfigManager::Current()->GetInt("COMMANDLINE", "gfxheight", g_cfgWindowHeight);
-    g_cfgGfxMode      = CConfigManager::Current()->GetInt("COMMANDLINE", "gfxmode", g_cfgGfxMode);
+    g_cfgGfxMode      = static_cast<engine::GfxResolutionMode>(
+        CConfigManager::Current()->GetInt("COMMANDLINE", "gfxmode", g_cfgGfxMode));
     g_cfgBorderScroll = CConfigManager::Current()->GetInt("COMMANDLINE", "borderscroll", g_cfgBorderScroll);
     g_cfgScrollStep   = CConfigManager::Current()->GetInt("COMMANDLINE", "scrollstepvalue", g_cfgScrollStep);
 

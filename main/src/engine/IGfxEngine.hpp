@@ -3,6 +3,7 @@
 #define S4R_IGFXENGINE_HPP
 
 #include "msvc6.h"
+#include "GfxResolutionMode.hpp"
 
 /* SGfxRenderConfiguration of GfxEngine.dll, passed by value; the game keeps it at 0x7B9398 (CGameStateHandler_Render.cpp) */
 namespace engine {
@@ -12,7 +13,7 @@ struct SGfxRenderConfiguration {
     bool     guiMode;    /* the 800x600 menus (no game running) */
     bool     isNT4;
     uint32_t flags;      /* GFX_CFG_* */
-    int      mode;       /* resolution index into g_resolutions */
+    GfxResolutionMode mode; /* resolution index into g_resolutions */
     HWND     hwnd;
     int      width, height;
     int      x, y;       /* client origin on the screen */

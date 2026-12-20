@@ -140,10 +140,10 @@ bool CC_CDECL S4R_SetupRenderConfig(bool rebuild, bool allowGuiMode)
     g_cfgFullscreen = 1;
     S4R_SaveGameSettings();
     cfg.fullscreen = g_cfgFullscreen != 0;
-    int mode       = g_cfgGfxMode;
+    engine::GfxResolutionMode mode = g_cfgGfxMode;
     if (allowGuiMode) {
         cfg.guiMode = g_pGame == NULL;
-        cfg.mode    = cfg.guiMode ? 1 : mode;
+        cfg.mode    = cfg.guiMode ? engine::kGfxModeMenu800x600 : mode;
     } else {
         cfg.guiMode = false;
     }
@@ -200,10 +200,10 @@ bool CC_CDECL S4R_SetupRenderConfig(bool rebuild, bool allowGuiMode)
         engine::IEventEngine::Current()->SendAMessage(ev);
         S4R_Trace("CGameStateHandler.cpp: Gamesettings reduced to default. Stored gfx settings won't work !!");
         cfg.flags  = (cfg.flags & ~(GFX_CFG_FILTERING | GFX_CFG_LANDSCAPE_HW | GFX_CFG_OBJECT_HW)) | GFX_CFG_TEXTURE_HQ;
-        cfg.mode   = 1;
-        cfg.width  = g_resolutions[1].width;
-        cfg.height = g_resolutions[1].height;
-        mode       = 1;
+        cfg.mode   = engine::kGfxModeMenu800x600;
+        cfg.width  = g_resolutions[engine::kGfxModeMenu800x600].width;
+        cfg.height = g_resolutions[engine::kGfxModeMenu800x600].height;
+        mode       = engine::kGfxModeMenu800x600;
         if (!engine::IGfxEngine::Current()->RebuildRenderEnvironment(cfg)) {
             msvc6::MsvcString text;
             text.InitEmpty();
@@ -317,7 +317,7 @@ bool CC_CDECL S4R_InitGfxManager()
 bool CC_CDECL S4R_CheckGfxMode(int mode)
 {
     SGfxRenderConfiguration cfg = RenderConfig();
-    cfg.mode                    = mode;
+    cfg.mode                    = static_cast<engine::GfxResolutionMode>(mode);
     return engine::IGfxEngine::Current()->CheckRenderConfiguration(cfg);
 }
 
@@ -330,7 +330,7 @@ bool CC_CDECL S4R_SetGuiGfxMode(int mode)
     if (engine::IEventEngine::Current())
         engine::IEventEngine::Current()->InputBlocked() = 1;
     if (mode != -1)
-        RenderConfig().mode = mode;
+        RenderConfig().mode = static_cast<engine::GfxResolutionMode>(mode);
     bool ok = S4R_SetupRenderConfig(true, true);
     if (mode != -1)
         RenderConfig().mode = old.mode;

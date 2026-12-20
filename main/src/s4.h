@@ -48,6 +48,7 @@ namespace game::roles {}
 namespace engine { void S4R_GfxInstallSurfacePatch(); }
 
 #include "msvc6.h"
+#include "engine/GfxResolutionMode.hpp"
 
 namespace game::states::menus { struct SaveEntry; }
 
@@ -182,7 +183,7 @@ struct MsvcTm { int sec, min, hour, mday, mon, year, wday, yday, isdst; };
 #define g_cfgMusicVolume        GAME_VAR(int, 0x007B8E48)
 #define g_cfgSound2On           GAME_VAR(int, 0x007B8C50)
 #define g_cfgSound2Volume       GAME_VAR(int, 0x007B8CD8)
-#define g_cfgGfxMode            GAME_VAR(int, 0x007B8D88)     /* GAMESETTINGS.Screenmode: resolution index */
+#define g_cfgGfxMode            GAME_VAR(engine::GfxResolutionMode, 0x007B8D88) /* GAMESETTINGS.Screenmode */
 #define g_cfgBorderScroll       GAME_VAR(int, 0x007B8E38)
 #define g_cfgScrollStep         GAME_VAR(int, 0x007B8D78)
 

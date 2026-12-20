@@ -769,7 +769,7 @@ static bool SetGfxMode(CStateGame *self, int mode)
         return false;
     if (!S4R_CheckGfxMode(mode) || g_cfgGfxMode == mode)
         return true;
-    g_cfgGfxMode = mode;
+    g_cfgGfxMode = static_cast<engine::GfxResolutionMode>(mode);
     S4R_SaveGameSettings();
     SendHandled(0x11);
     self->FillOptions();
