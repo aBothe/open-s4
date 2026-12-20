@@ -3,7 +3,7 @@
  * @brief CAIAgentSuicideMissions
  * @details
  *   `src/game/ai/CAIAgentSuicideMissions.cpp` (with `CAIAgentSuicideMissions.hpp`)
- *   the suicide missions agent (vtable 0x5F7384), constructed inline by the owner's constructor 0x512650 (original). Rebuilt: the deleting destructor (0x512BA0), the body (0x512BC0) and the tick (slot 1, 0x5064D0: the owner's mission list, the owner-side call 0x513CC0 and the node's virtual slots 2 and 8 stay original; the owner-side 0x513E90 is OrderEntryToCell, rebuilt). Load and Save are the base's. Checked (2026-12-10, code and build only; no game run since the coordinator's stop): checkrets 0 mismatches of 1184 hooks; the Romans 1 seed trace identical with the family's 26 hooks left out (7 of 7 lines). The tick ran once in a Romans 1 start (temporary hit log, removed); which branch it took was not logged (the owner's count at +0x9C may make it the early return). Not run: the destructor (no object is deleted), the other branches.
+ *   the suicide missions agent (vtable 0x5F7384), constructed inline by the owner's constructor 0x512650 (original). Rebuilt: the deleting destructor (0x512BA0), the body (0x512BC0) and the tick (slot 1, 0x5064D0: the owner's mission list, the owner-side 0x513CC0 is ChooseMissionTarget and 0x513E90 is OrderEntryToCell, both rebuilt; the node's virtual slots 2 and 8 stay original). Load and Save are the base's. Checked (2026-12-10, code and build only; no game run since the coordinator's stop): checkrets 0 mismatches of 1184 hooks; the Romans 1 seed trace identical with the family's 26 hooks left out (7 of 7 lines). The tick ran once in a Romans 1 start (temporary hit log, removed); which branch it took was not logged (the owner's count at +0x9C may make it the early return). Not run: the destructor (no object is deleted), the other branches.
  */
 
 /*
@@ -23,8 +23,6 @@ using game::ai::agents::CAIAgentSuicideMissions;
 
 
 
-/* 0x513CC0 (ret 4, thiscall: this = the owner, one argument: the entry; returns a signed value); not rebuilt */
-#define FUN_00513CC0_MissionCheck ((int (CC_THISCALL *)(void *owner, void *node))0x00513CC0)
 
 namespace game::ai::agents {
 /* 0x512BC0 (ret 0): the body. The original jumps to the base body (0x5030F0). */
@@ -59,7 +57,7 @@ uint32_t CAIAgentSuicideMissions::Tick(uint32_t now, uint32_t arg2)
         game::ai::taskforce::CAITaskForce *next = node->listNext;
         if (node->subtype == 4) {
             if (node->childCount != 0) {
-                int check = FUN_00513CC0_MissionCheck(&owner, node);
+                int check = owner.ChooseMissionTarget(*node);
                 if (check > 0) {
                     bool skip = (node->flags & 0xFF0u) == 0x40u && node->objectId == static_cast<uint32_t>(check) &&
                                 !(node->flags & 0x4000000u) && now < node->flagsStamp + 1000u;

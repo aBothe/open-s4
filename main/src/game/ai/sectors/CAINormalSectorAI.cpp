@@ -18,6 +18,8 @@
  *   counts (0x508FA0 printf, cdecl variadic).
  *   Slot 9 (0x512CC0, thiscall, ret 0): returns true.
  *   OrderEntryToCell (0x513E90, thiscall, ret 4): orders an entry to the sector's cell (SetSubtype 3, slot 8 order, the timer key).
+ *   ChooseMissionTarget (0x513CC0), FindChild (0x5139F0) and RemoveChild (0x513A20): the mission check of the suicide missions
+ *   agent, and the child array's search and removal (the child's key at +4; the removal calls the child's slot 0).
  *   Slot 10 (0x5136E0, thiscall, ret 4): a dispatch on record[0] over eight cases (types 3, 13, 14, 16, 20, 27, 28, 31; others false),
  *   calling helpers by address and the vtable slots at +0x08, +0x14, +0x1C and +0x20.
  */
@@ -38,6 +40,8 @@
 #include "io/stream/CMemStream.hpp"
 #include "game/ai/AILog.hpp"
 #include "game/ai/AIObjectTable.hpp"
+#include "game/ai/AIMapCells.hpp"
+#include "game/ai/AIConstants.hpp"
 #include "game/ai/agents/CAIAgent.hpp"
 #include "game/ai/agents/CAIAgentAttack.hpp"
 #include "game/ai/agents/CAIScheduler.hpp"
@@ -202,7 +206,7 @@ bool CAINormalSectorAI::Slot10(const uint32_t *record)
             return true;
         }
         const uint32_t value = ((uint32_t (CC_CDECL *)(uint32_t))0x005097C0)(low);
-        ((void (CC_THISCALL *)(void *, uint32_t))0x00513A20)(this, low);
+        RemoveChild(low);
         ((void (CC_THISCALL *)(void *, uint32_t, uint32_t))0x00513B00)(this, low, value);
         return true;
     }
@@ -233,7 +237,7 @@ bool CAINormalSectorAI::Slot10(const uint32_t *record)
         if (static_cast<int32_t>(*reinterpret_cast<uint32_t *>(static_cast<char *>(obj) + 0x0C)) > 0) {
             ((void (CC_THISCALL *)(void *))0x00512530)(this);
             if (ebp == 9) {
-                const int32_t idx = ((int32_t (CC_THISCALL *)(void *, void *))0x00513CC0)(this, obj);
+                const int32_t idx = ChooseMissionTarget(*reinterpret_cast<taskforce::CAITaskForce *>(obj));
                 if (idx > 0) {
                     VtableSlot<void (CC_THISCALL *)(void *, uint32_t, uint32_t, uint32_t)>(obj, 0x20)(obj, 4u, static_cast<uint32_t>(idx), 0u);
                     /* the tail: the embedded object at kPartCB0 is read through its pointer */
@@ -410,6 +414,95 @@ void CAINormalSectorAI::OrderEntryToCell(taskforce::CAITaskForce &entry)
     }
 }
 
+/* 0x513CC0 (thiscall, one stack argument: the entry, ret 4): ChooseMissionTarget, the mission check. The entry needs members
+   (childCount at +0x0C) and a positive key from its slot 4 (argument 2); its first member position (x, y) is the origin.
+   (a) When the entry's flags have mode 0x40 and TestFlagMode(1) holds, its object (+0x3C) is the target so far; when that
+   object is of kind 0xC (ObjectKindNibbleFlagged) and its packed position is within 10 cells, the search is skipped.
+   (b) Otherwise the nearest object of kind 0xC in the player's mask (AI_SEARCH_MASK_TABLE[playerIndex]) within radius 0x20
+   (0x51DA40) replaces the target when it is nearer than the best distance less 10 (best 0x4000 without (a)).
+   (c) With no target, the sector's squad list at +0x5AC is refreshed (RefreshIfStale) and its first entry is the target when
+   that list has entries. The target is kept only when it is of kind 0xC; the result is the target when it is positive, else 0. */
+int32_t CAINormalSectorAI::ChooseMissionTarget(taskforce::CAITaskForce &entry)
+{
+    if (entry.childCount == 0)
+        return 0;
+    if (((int32_t (CC_THISCALL *)(void *, uint32_t))VFUNC(&entry, 4))(&entry, 2u) < 1)
+        return 0;
+
+    uint32_t x = 0;
+    int32_t y = 0;
+    entry.FirstMemberPosition(&x, &y);
+
+    int32_t target = 0;
+    int32_t best = 0x4000;
+    bool skipSearch = false;
+    if ((entry.flags & 0xFF0u) == 0x40u && entry.TestFlagMode(1) != 0) {
+        target = static_cast<int32_t>(entry.objectId);
+        if (game::ai::ObjectKindNibbleFlagged(entry.objectId, 0xCu)) {
+            /* the object's packed cell: the low word is x, the high word is y (signed) */
+            const uint32_t packed = S4R_AIObjectTable_Dword4C_508AB0(entry.objectId);
+            best = game::ai::MapCellDistance(static_cast<int32_t>(packed & 0xFFFFu) - static_cast<int32_t>(x),
+                                             (static_cast<int32_t>(packed) >> 16) - y);
+            skipSearch = best <= 10;
+        }
+    }
+    if (!skipSearch) {
+        /* the search's out pair: out[0] the object id, out[1] its distance */
+        int32_t found[2] = {0, 0};
+        /* the player's mask: the player object (the sector's +4) has its index at +0xC */
+        const uint8_t *player = this->player;
+        const uint32_t playerIndex = *reinterpret_cast<const uint32_t *>(player + 0x0C);
+        const uint32_t mask = AI_SEARCH_MASK_TABLE[playerIndex];
+        const bool ok = S4R_AIMapCell_NearestSameCount_51DA40(found, static_cast<int32_t>(x), y, 0x20, mask) != 0;
+        if (ok && found[1] < best - 10)
+            target = found[0];
+    }
+    if (target > 0)
+        return target;
+
+    /* no target yet: the sector's squad list at +0x5AC (squadLists[3]) */
+    agents::SAISquadList &list = SquadList(3);
+    list.RefreshIfStale();
+    if (list.count > 0)
+        target = static_cast<int32_t>(list.entry[1].id);
+    if (!game::ai::ObjectKindNibbleFlagged(static_cast<uint32_t>(target), 0xCu))
+        target = 0;
+    return target;
+}
+
+/* 0x5139F0 (thiscall, one stack argument: the key, ret 4): FindChild. The children are counted at kChildCount; the first child whose
+   key04 equals the key gives its index. Otherwise (or with no children) -1. */
+int32_t CAINormalSectorAI::FindChild(uint32_t key)
+{
+    const int32_t count = *reinterpret_cast<const int32_t *>(reinterpret_cast<const char *>(this) + kChildCount);
+    ChildRecord **children = reinterpret_cast<ChildRecord **>(reinterpret_cast<char *>(this) + kChildren);
+    for (int32_t i = 0; i < count; ++i) {
+        if (children[i]->key04 == key)
+            return i;
+    }
+    return -1;
+}
+
+/* 0x513A20 (thiscall, one stack argument: the key, ret 4): RemoveChild. The child found by FindChild gets its slot 0 (the static
+   deleting helper, called with the child as its one stack argument, stdcall). The count drops by one, the last child moves into
+   the removed index when that was not the last, and the new tail is nulled. Returns true. */
+bool CAINormalSectorAI::RemoveChild(uint32_t key)
+{
+    const int32_t index = FindChild(key);
+    if (index < 0)
+        return false;
+    char *self = reinterpret_cast<char *>(this);
+    ChildRecord **children = reinterpret_cast<ChildRecord **>(self + kChildren);
+    void *child = children[index];
+    ((void (CC_STDCALL *)(void *))VFUNC(child, 0))(child);
+    int32_t &count = *reinterpret_cast<int32_t *>(self + kChildCount);
+    --count;
+    if (index < count)
+        children[index] = children[count];
+    children[count] = nullptr;
+    return true;
+}
+
 } /* namespace game::ai::sectors */
 
 /* 0x512E80: thunk to CAINormalSectorAI::Load */
@@ -475,6 +568,24 @@ void CC_STDCALL S4R_CAINormalSectorAI_Slot1(CAINormalSectorAI *self)
 bool CC_THISCALL S4R_CAINormalSectorAI_Slot10(CAINormalSectorAI *self, const uint32_t *record)
 {
     return self->Slot10(record);
+}
+
+/* 0x5139F0: thunk to CAINormalSectorAI::FindChild (thiscall, one stack argument, ret 4) */
+int32_t CC_THISCALL S4R_CAINormalSectorAI_FindChild(CAINormalSectorAI *self, uint32_t key)
+{
+    return self->FindChild(key);
+}
+
+/* 0x513A20: thunk to CAINormalSectorAI::RemoveChild (thiscall, one stack argument, ret 4) */
+bool CC_THISCALL S4R_CAINormalSectorAI_RemoveChild(CAINormalSectorAI *self, uint32_t key)
+{
+    return self->RemoveChild(key);
+}
+
+/* 0x513CC0: thunk to CAINormalSectorAI::ChooseMissionTarget (thiscall, one stack argument, ret 4) */
+int32_t CC_THISCALL S4R_CAINormalSectorAI_ChooseMissionTarget(CAINormalSectorAI *self, game::ai::taskforce::CAITaskForce *entry)
+{
+    return self->ChooseMissionTarget(*entry);
 }
 
 /* 0x513E90: thunk to CAINormalSectorAI::OrderEntryToCell (thiscall, one stack argument, ret 4) */

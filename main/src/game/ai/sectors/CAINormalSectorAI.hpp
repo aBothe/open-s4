@@ -40,6 +40,15 @@ public:
        packed cell position, and the scheduler key of the embedded agent kPart C14 when the timer is due). Callers: the moving
        home and suicide missions ticks and the attack agent's node lists. */
     void OrderEntryToCell(taskforce::CAITaskForce &entry);
+    /* 0x513CC0 (thiscall, one stack argument: the entry, ret 4): ChooseMissionTarget, the mission check of the suicide missions
+       agent. Returns the target object id, or 0. */
+    int32_t ChooseMissionTarget(taskforce::CAITaskForce &entry);
+    /* 0x5139F0 (thiscall, one stack argument: the key, ret 4): the index of the first child whose key04 is the key, or -1 */
+    int32_t FindChild(uint32_t key);
+    /* 0x513A20 (thiscall, one stack argument: the key, ret 4): removes the child FindChild finds: its slot 0 (a static deleting
+       helper that takes the child) runs on it, the last child moves into its place and the tail is nulled. Returns false when
+       no child has the key. */
+    bool RemoveChild(uint32_t key);
 
     /* the offsets of the embedded sub-objects (each one's first dword is its vtable pointer): group 1 (Load through vtable
        slot 0, Save through slot 1) and group 2 (Load through slot 3, Save through slot 4) */
@@ -98,7 +107,8 @@ public:
     /* a child record of the kChildren array: only the fields Slot1 and Slot7 touch (the rest of the layout is not settled) */
     struct ChildRecord {
         uint32_t vptr;          /* +0x00 */
-        uint32_t pad04[4];
+        uint32_t key04;         /* +0x04: the key FindChild compares with its argument (the child's player, see CAISectorAI::player) */
+        uint32_t pad08[3];
         uint32_t field14;       /* +0x14: zeroed on the flagged path of Slot1 */
         Entries16 entries;      /* +0x18: the child's record vector (Slot1 empties it, Slot7 pushes to it) */
     };
@@ -162,6 +172,9 @@ void CC_THISCALL S4R_CAINormalSectorAI_Slot7(game::ai::sectors::CAINormalSectorA
 game::ai::sectors::CAINormalSectorAI *CC_THISCALL S4R_CAINormalSectorAI_ScalarDtor(game::ai::sectors::CAINormalSectorAI *self, uint32_t flags); /* 0x512CD0 (slot 4, ret 4) */
 void CC_THISCALL S4R_CAINormalSectorAI_ChildArray_Destroy(game::ai::sectors::CAINormalSectorAI::ChildArray *self); /* 0x513F40 (thiscall, ret 0) */
 void CC_THISCALL S4R_CAINormalSectorAI_OrderEntryToCell(game::ai::sectors::CAINormalSectorAI *self, game::ai::taskforce::CAITaskForce *entry); /* 0x513E90 (thiscall, ret 4) */
+int32_t CC_THISCALL S4R_CAINormalSectorAI_ChooseMissionTarget(game::ai::sectors::CAINormalSectorAI *self, game::ai::taskforce::CAITaskForce *entry); /* 0x513CC0 (thiscall, ret 4) */
+int32_t CC_THISCALL S4R_CAINormalSectorAI_FindChild(game::ai::sectors::CAINormalSectorAI *self, uint32_t key); /* 0x5139F0 (thiscall, ret 4) */
+bool CC_THISCALL S4R_CAINormalSectorAI_RemoveChild(game::ai::sectors::CAINormalSectorAI *self, uint32_t key); /* 0x513A20 (thiscall, ret 4) */
 bool CC_THISCALL S4R_CAINormalSectorAI_Slot10(game::ai::sectors::CAINormalSectorAI *self, const uint32_t *record);         /* 0x5136E0 (slot 10, ret 4) */
 
 #endif
