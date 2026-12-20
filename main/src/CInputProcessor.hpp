@@ -189,6 +189,16 @@ public:
     bool SendOrder138E(const uint8_t *source);
     /* 0x4AACA0: 0x4BA690 runs on 0x7949B0 (cdecl, info, 0, 1; original, boundary); CLogic's record with byte 1; true */
     bool RegisterInfo7949B0(int unused);
+    /* 0x4AAC60 (table entry, no slot name): the debug text "Handle internal error in InputProcessor" goes to OutputDebugStringA;
+       returns false (thiscall, one stack argument; ret 4) */
+    bool InternalErrorReturnFalse(const void *unused);
+    /* 0x4AB240 (table entry): the lookup 0x426090 (thiscall on 0x6E4F80, the player dword and the argument's +0xC; ret 8; original,
+       boundary) gives a node; when it exists and the event engine is set, event 0x13 goes with wParam = the node's dword +0x18 high
+       word (signed) and lParam = its low word; returns false */
+    bool SendLookupEvent13(const uint8_t *source);
+    /* 0x4AB630 (table entry): 0x4A19B0 runs on 0x7944C8 (cdecl, info, 0, the byte +0x69; original, boundary); CLogic's command
+       stored; returns false */
+    bool RegisterInfo7944C8(int unused);
     /* 0x4AC490 (type 0x138F): the packed words of SendFirstAndArgumentWords; true */
     bool SendOrder138F(const uint8_t *source);
     /* 0x4AC550 (type 0x1390): wParam = the first selected id, lParam = the argument's dword at +8; true */
@@ -279,6 +289,9 @@ bool CC_THISCALL S4R_CInputProcessor_SendOrder13A9(game::CInputProcessor *self, 
 bool CC_THISCALL S4R_CInputProcessor_SendOrder13B7(game::CInputProcessor *self, const uint8_t *source); /* 0x4ABA10 */
 bool CC_THISCALL S4R_CInputProcessor_SendOrder138E(game::CInputProcessor *self, const uint8_t *source); /* 0x4AC3D0 */
 bool CC_THISCALL S4R_CInputProcessor_RegisterInfo7949B0(game::CInputProcessor *self, int unused);      /* 0x4AACA0 */
+bool CC_THISCALL S4R_CInputProcessor_InternalErrorReturnFalse(game::CInputProcessor *self, const void *unused); /* 0x4AAC60 */
+bool CC_THISCALL S4R_CInputProcessor_SendLookupEvent13(game::CInputProcessor *self, const uint8_t *source); /* 0x4AB240 */
+bool CC_THISCALL S4R_CInputProcessor_RegisterInfo7944C8(game::CInputProcessor *self, int unused);           /* 0x4AB630 */
 bool CC_THISCALL S4R_CInputProcessor_SendOrder138F(game::CInputProcessor *self, const uint8_t *source); /* 0x4AC490 */
 bool CC_THISCALL S4R_CInputProcessor_SendOrder1390(game::CInputProcessor *self, const uint8_t *source); /* 0x4AC550 */
 

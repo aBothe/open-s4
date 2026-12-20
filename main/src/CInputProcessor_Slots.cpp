@@ -396,6 +396,42 @@ bool CInputProcessor::SendOrder1390(const uint8_t *source)
     return true;
 }
 
+/* 0x4AAC60 (thiscall, one stack argument, unused; ret 4): the error text 0x650DB4 goes to OutputDebugStringA (KERNEL32,
+   stdcall, IAT 0x5C138C) */
+bool CInputProcessor::InternalErrorReturnFalse(const void *)
+{
+    ((void (CC_STDCALL *)(const char *))IAT_PTR(0x005C138C))(reinterpret_cast<const char *>(0x00650DB4u));
+    return false;
+}
+
+/* 0x4AB240 (table entry; thiscall, one stack argument; ret 4) */
+bool CInputProcessor::SendLookupEvent13(const uint8_t *source)
+{
+    const uint32_t player = *reinterpret_cast<const uint32_t *>(0x007D2080u);
+    const uint32_t value = *reinterpret_cast<const uint32_t *>(source + 0xC);
+    /* 0x426090 (thiscall on 0x6E4F80, two stack arguments; ret 8; original, boundary) */
+    const uint8_t *node = ((const uint8_t *(CC_THISCALL *)(void *, uint32_t, uint32_t))0x00426090)(
+        reinterpret_cast<void *>(0x006E4F80u), player, value);
+    if (node != nullptr) {
+        engine::IEventEngine *events = engine::IEventEngine::Current();
+        if (events != nullptr) {
+            const uint32_t word = *reinterpret_cast<const uint32_t *>(node + 0x18);
+            engine::CEvn_Event ev(0x13, static_cast<unsigned>(static_cast<int>(word) >> 16), word & 0xFFFFu);
+            events->SendAMessage(ev);
+        }
+    }
+    return false;
+}
+
+/* 0x4AB630 (table entry; thiscall, unused; ret 4) */
+bool CInputProcessor::RegisterInfo7944C8(int)
+{
+    const uint8_t flag = *(reinterpret_cast<const uint8_t *>(this) + 0x69);
+    RunRegister(flag, reinterpret_cast<const void *>(0x004A19B0u), reinterpret_cast<const void *>(0x007944C8u));
+    SetLogicCommand(reinterpret_cast<const void *>(0x004A19B0u), reinterpret_cast<const void *>(0x007944C8u), flag);
+    return false;
+}
+
 }
 
 bool CC_THISCALL S4R_CInputProcessor_EmptySelectionReturnFalse(game::CInputProcessor *self, int unused)
@@ -688,6 +724,27 @@ bool CC_THISCALL S4R_CInputProcessor_SendOrder138F(game::CInputProcessor *self, 
 bool CC_THISCALL S4R_CInputProcessor_SendOrder1390(game::CInputProcessor *self, const uint8_t *source)
 {
     const bool r = self->SendOrder1390(source);
+    S4R_NO_TAIL_JUMP(); /* no tail jump: the thunk must end in its own ret 4 (checkrets) */
+    return r;
+}
+
+bool CC_THISCALL S4R_CInputProcessor_InternalErrorReturnFalse(game::CInputProcessor *self, const void *unused)
+{
+    const bool r = self->InternalErrorReturnFalse(unused);
+    S4R_NO_TAIL_JUMP(); /* no tail jump: the thunk must end in its own ret 4 (checkrets) */
+    return r;
+}
+
+bool CC_THISCALL S4R_CInputProcessor_SendLookupEvent13(game::CInputProcessor *self, const uint8_t *source)
+{
+    const bool r = self->SendLookupEvent13(source);
+    S4R_NO_TAIL_JUMP(); /* no tail jump: the thunk must end in its own ret 4 (checkrets) */
+    return r;
+}
+
+bool CC_THISCALL S4R_CInputProcessor_RegisterInfo7944C8(game::CInputProcessor *self, int unused)
+{
+    const bool r = self->RegisterInfo7944C8(unused);
     S4R_NO_TAIL_JUMP(); /* no tail jump: the thunk must end in its own ret 4 (checkrets) */
     return r;
 }
