@@ -14,10 +14,15 @@ public:
     /* 0x46DCD0 (thiscall, no arguments; ret 0; virtual slot 0 of CTrojanWarShip 0x5CB640): returns the dword at 0x62C51C (the
        Trojan kind's constant; the name is a guess) */
     uint32_t ReturnKindWord();
+    /* 0x46DCE0 (thiscall, one stack argument: the flags, ret 4): the scalar deleting destructor. DtorBody (0x46DD00, a jump to
+       CWarShip::DtorBody) runs; when bit 0 of the flags is set the object is released by the free helper 0x46D170 (called by
+       address, cdecl: the object). Returns the object. */
+    void *DeletingDestructor(uint32_t flags);
 };
 
 }
 
 uint32_t CC_THISCALL S4R_CTrojanWarShip_ReturnKindWord(game::simulation::CTrojanWarShip *self); /* 0x46DCD0 (thiscall, ret 0) */
+void *CC_THISCALL S4R_CTrojanWarShip_DeletingDestructor(game::simulation::CTrojanWarShip *self, uint32_t flags); /* 0x46DCE0 (thiscall, ret 4) */
 
 #endif

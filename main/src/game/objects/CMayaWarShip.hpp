@@ -14,10 +14,15 @@ public:
     /* 0x46DB70 (thiscall, no arguments; ret 0; virtual slot 0 of CMayaWarShip 0x5CB544): returns the dword at 0x62C518 (the
        Maya kind's constant; the name is a guess) */
     uint32_t ReturnKindWord();
+    /* 0x46DB90 (thiscall, one stack argument: the flags, ret 4): the scalar deleting destructor. DtorBody (0x46DBB0, a jump to
+       CWarShip::DtorBody) runs; when bit 0 of the flags is set the object is released by the free helper 0x46D170 (called by
+       address, cdecl: the object). Returns the object. */
+    void *DeletingDestructor(uint32_t flags);
 };
 
 }
 
 uint32_t CC_THISCALL S4R_CMayaWarShip_ReturnKindWord(game::simulation::CMayaWarShip *self); /* 0x46DB70 (thiscall, ret 0) */
+void *CC_THISCALL S4R_CMayaWarShip_DeletingDestructor(game::simulation::CMayaWarShip *self, uint32_t flags); /* 0x46DB90 (thiscall, ret 4) */
 
 #endif
