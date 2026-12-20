@@ -616,6 +616,29 @@ CC_THISCALL void S4R_CBuildingSiteRole_ReleaseFlaggedSector(game::roles::buildin
     S4R_NO_TAIL_JUMP();
 }
 
+/* 0x42CEA0 (thiscall, one stack argument: the sector id; ret 4; not virtual): when flag1B9 is set, it is cleared; the word at +0x18
+   of the sector record (the table at 0x7798A4, by id) gets the negated field184 (its low word) added; the byte at +0x15 is
+   decremented; and ReleaseSectorIfIdle runs on the same object. */
+void game::roles::buildings::CBuildingSiteRole::ReleaseSectorByFlag9(uint32_t sectorId)
+{
+    if (flag1B9 == 0)
+        return;
+    const uint32_t negated = 0u - static_cast<uint32_t>(field184);
+    flag1B9 = 0;
+    uint8_t *record = GAME_VAR(uint8_t *, 0x007798A4 + 4 * sectorId);
+    uint16_t *word18 = reinterpret_cast<uint16_t *>(record + 0x18);
+    *word18 = static_cast<uint16_t>(*word18 + static_cast<uint16_t>(negated));
+    record[0x15] = static_cast<uint8_t>(record[0x15] - 1);
+    ReleaseSectorIfIdle(sectorId);
+}
+
+CC_THISCALL void S4R_CBuildingSiteRole_ReleaseSectorByFlag9(game::roles::buildings::CBuildingSiteRole *self, uint32_t sectorId)
+{
+    self->ReleaseSectorByFlag9(sectorId);
+    /* not a tail call: a jump at the end would hide this slot's ret from tools/checkrets.py */
+    S4R_NO_TAIL_JUMP();
+}
+
 CC_THISCALL void S4R_CBuildingSiteRole_DecrementCountersOf(game::roles::buildings::CBuildingSiteRole *self, uint32_t id)
 {
     self->DecrementCountersOf(id);
