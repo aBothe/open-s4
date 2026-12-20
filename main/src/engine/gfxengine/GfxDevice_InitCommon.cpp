@@ -105,14 +105,14 @@ bool GfxDevice::InitCommon()
 
     /* the DirectDraw object: created once, then shared through the global 0x18C40958 */
     if (DirectDrawGlobal() == NULL) {
-        uint32_t hr = DirectDrawCreate(&this->dd);
+        uint32_t hr = DirectDrawCreate(reinterpret_cast<void **>(&this->dd));
         if (hr != 0) {
             ReportError(hr, "CreateDirectDrawObject");
             return false;
         }
         DirectDrawGlobal() = this->dd;
     } else {
-        this->dd = DirectDrawGlobal();
+        this->dd = static_cast<engine::directx::IDirectDraw7 *>(DirectDrawGlobal());
     }
 
     /* SetCooperativeLevel: exclusive fullscreen (0x11, and the flag 0x18C40954) or 8; the configuration's window */

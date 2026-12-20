@@ -15,6 +15,7 @@
 
 #include "msvc6.h"
 #include "engine/IGfxEngine.hpp"
+#include "engine/gfxengine/GfxSurface.hpp"
 
 namespace engine::gfxengine {
 
@@ -49,8 +50,8 @@ inline uint32_t DirectDrawCreate(void **dd) { return ((DirectDrawCreateFn)0x18C2
 /* original helpers of GfxEngine.dll (addresses in the comments) */
 inline void ReportError(uint32_t hr, const char *what)                                  /* 0x18C0FC80, cdecl */
 { ((void(CC_CDECL *)(uint32_t, const char *))0x18C0FC80)(hr, what); }
-inline void *NewSurface(bool videoMemory)                                              /* 0x18C04390, cdecl */
-{ return ((void *(CC_CDECL *)(unsigned char))0x18C04390)(videoMemory ? 1 : 0); }
+inline GfxSurface *NewSurface(bool videoMemory)                                            /* 0x18C04390, cdecl */
+{ return static_cast<GfxSurface *>(((void *(CC_CDECL *)(unsigned char))0x18C04390)(videoMemory ? 1 : 0)); }
 inline void *GfxNew(uint32_t size)                                                     /* 0x18C2FF00, cdecl (MSVCRT operator new) */
 { return ((void *(CC_CDECL *)(uint32_t))0x18C2FF00)(size); }
 inline void GfxDelete(void *p)                                                         /* 0x18C2FEE8, cdecl (delete) */

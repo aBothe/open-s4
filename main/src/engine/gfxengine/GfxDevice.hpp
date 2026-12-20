@@ -12,6 +12,10 @@
 #include <stddef.h>
 #include "msvc6.h"
 #include "engine/gfxengine/GfxEngineGlobals.hpp"
+#include "engine/gfxengine/GfxSurface.hpp"
+#include "engine/directx/IDirectDraw7.hpp"
+#include "engine/directx/IDirectDrawClipper.hpp"
+#include "engine/directx/IDirectDrawSurface7.hpp"
 
 namespace engine::gfxengine {
 
@@ -29,23 +33,26 @@ public:
     bool InitCommon();
 
     uint32_t reserved00;    /* +0x00 (the original's first word: not used by the rebuilt code) */
-    void *dd;               /* +0x04 IDirectDraw (the same pointer as the global 0x18C40958) */
-    void *primaryClipper;         /* +0x08 IDirectDrawClipper (CreateClipper, SetHWnd) */
-    void *clipper2;         /* +0x0C IDirectDrawClipper */
-    void *surface10;        /* +0x10 IDirectDrawSurface (released by the cleanup of CreateSoftware) */
-    void *surface14;        /* +0x14 IDirectDrawSurface (released by the cleanup) */
+    engine::directx::IDirectDraw7 *dd;   /* +0x04 IDirectDraw (the same pointer as the global 0x18C40958) */
+    engine::directx::IDirectDrawClipper *primaryClipper; /* +0x08 (CreateClipper, SetHWnd) */
+    engine::directx::IDirectDrawClipper *clipper2;       /* +0x0C */
+    engine::directx::IDirectDrawSurface7 *surface10;     /* +0x10 released by the cleanup of CreateSoftware */
+    engine::directx::IDirectDrawSurface7 *surface14;     /* +0x14 released by the cleanup */
     uint8_t reserved18[0x34 - 0x18];
-    void *surface34;        /* +0x34 IDirectDrawSurface (the surface the non-NT4 path uses; released by the cleanup) */
-    void *landscapeSurface;  /* +0x38 surface wrapper: the landscape surface of the common init ("CreateLandscapeSurface") */
-    void *finalRenderSurface; /* +0x3C surface wrapper: the final render surface; ShowFrame blits it to the primary */
-    void *testSurface;           /* +0x40 surface wrapper (test surface in CreateSoftware, released by the cleanup) */
-    void *primarySurface;           /* +0x44 primary surface wrapper */
+    /* +0x34 the surface the non-NT4 path uses, released by the cleanup. NOT typed as a surface yet: the rebuild passes it
+     * as the create target where the NT4 path passes dd, and calls slot 0x20 on it with the EnumDisplayModes arguments
+     * (RebuiltGfxEngine.cpp), so it may be the DirectDraw object of that path. Kept as void until that is settled. */
+    void *surface34;
+    GfxSurface *landscapeSurface;   /* +0x38 wrapper: the landscape surface of the common init ("CreateLandscapeSurface") */
+    GfxSurface *finalRenderSurface; /* +0x3C wrapper: the final render surface; ShowFrame blits it to the primary */
+    GfxSurface *testSurface;        /* +0x40 wrapper (test surface in CreateSoftware, released by the cleanup) */
+    GfxSurface *primarySurface;     /* +0x44 primary surface wrapper */
     uint8_t reserved48[0x108 - 0x48];
-    void *minimapSurface;          /* +0x108 minimap surface wrapper */
-    void *minimapAreaSurface;          /* +0x10C minimap area surface wrapper */
+    GfxSurface *minimapSurface;     /* +0x108 minimap surface wrapper */
+    GfxSurface *minimapAreaSurface; /* +0x10C minimap area surface wrapper */
     uint8_t reserved110[0x148 - 0x110];
-    void *moveCursorSurface;          /* +0x148 move cursor surface wrapper */
-    void *zoomCursorSurface;          /* +0x14C zoom cursor surface wrapper */
+    GfxSurface *moveCursorSurface;  /* +0x148 move cursor surface wrapper */
+    GfxSurface *zoomCursorSurface;  /* +0x14C zoom cursor surface wrapper */
     uint8_t reserved150[0x6F4 - 0x150];
     uint8_t initFlag6F4;    /* +0x6F4 the common init is done (the engine is initialized) */
     uint8_t initFlag6F5;    /* +0x6F5 the same flag, checked by IsSoftwareRenderingAvailable */

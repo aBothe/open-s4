@@ -23,7 +23,8 @@ typedef uint32_t(CC_THISCALL *WrapSizeFn)(void *self, uint32_t *w, uint32_t *h);
 typedef void(CC_THISCALL *WrapVoidFn)(void *self);
 
 inline void **VTable(void *obj) { return *(void ***)obj; }
-inline void Release(void *&p)
+template <class T>
+inline void Release(T *&p)
 {
     if (p) {
         ((DDReleaseFn)VTable(p)[2])(p); /* IUnknown::Release */
@@ -41,7 +42,7 @@ uint32_t GfxDevice::CreateSoftware(bool fullscreen, void *hwnd)
         return 3;
     }
 
-    uint32_t hr = DirectDrawCreate(&this->dd);
+    uint32_t hr = DirectDrawCreate(reinterpret_cast<void **>(&this->dd));
     if (hr != 0) {
         ReportError(hr, "CreateDirectDrawObject");
         return 3;
