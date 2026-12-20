@@ -83,6 +83,23 @@ bool CEcoSectorManager::SerialMatches(uint32_t id, uint32_t serial)
     return reinterpret_cast<const SectorSerialView *>(sector)->serial == serial;
 }
 
+/* 0x509810 (cdecl, one argument: the sector id, ret 0): the sector's Word24(1) (the word of index 1 in its table at +0x24); 0 when the
+   id is 0x4000 or more or the entry is empty. */
+uint32_t CEcoSectorManager::SectorWord24One(uint32_t id)
+{
+    if (id >= 0x4000u)
+        return 0;
+    CEcoSector *sector = g_ecoSectorObjects[id];
+    if (sector == nullptr)
+        return 0;
+    return sector->Word24(1);
+}
+
+uint32_t CC_CDECL S4R_CEcoSectorManager_SectorWord24One(uint32_t id)
+{
+    return CEcoSectorManager::SectorWord24One(id);
+}
+
 uint8_t CC_CDECL S4R_CEcoSectorManager_SectorOwner(uint32_t id)
 {
     return CEcoSectorManager::SectorOwner(id);

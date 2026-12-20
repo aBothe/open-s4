@@ -68,6 +68,18 @@ void CEcoSector::AddStock(int kind, int amount)
     }
 }
 
+/* 0x49A900 (thiscall, one argument: the index, ret 4): Word24. The word of the index in the table at +0x24, zero-extended. */
+uint32_t CEcoSector::Word24(int index)
+{
+    const uint16_t *words = reinterpret_cast<const uint16_t *>(reinterpret_cast<const uint8_t *>(this) + 0x24);
+    return words[index];
+}
+
+uint32_t CC_THISCALL S4R_CEcoSector_Word24(CEcoSector *self, int index)
+{
+    return self->Word24(index);
+}
+
 /* 0x49A910 (thiscall, two arguments: the index and the amount; ret 8): the word of the index in the table at +0x24 gets the
    amount. A sum below zero is stored as 0 (the sign of the 32-bit sum), a sum above 0xFFFF as 0xFFFF (the original's signed
    compare with 0xFFFF). The table has no named field yet; the constructor zero-fills it (CEcoSector_Ctor.cpp, a024). */
