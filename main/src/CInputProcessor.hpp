@@ -540,6 +540,7 @@ uint32_t CC_THISCALL S4R_CInputProcessor_PickObjectIdAt(game::CInputProcessor *s
 uint32_t CC_STDCALL S4R_CInputProcessor_FindCandidateAt(void *candidates, int32_t x, int32_t y); /* 0x4AEBE0 */
 int32_t CC_CDECL S4R_CInputProcessor_RestSign(int32_t value); /* 0x4AD140 */
 uint32_t CC_CDECL S4R_CInputProcessor_FirstSelectedValue(); /* 0x4B0730 */
+uint8_t *CC_THISCALL S4R_SparseMap_InsertNode(uint8_t *map, int32_t x, uint32_t row, const uint8_t *value); /* 0x4B0940 */
 bool CC_THISCALL S4R_CInputProcessor_SendOrder138F(game::CInputProcessor *self, const uint8_t *source); /* 0x4AC490 */
 bool CC_THISCALL S4R_CInputProcessor_SendOrder1390(game::CInputProcessor *self, const uint8_t *source); /* 0x4AC550 */
 

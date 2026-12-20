@@ -2015,18 +2015,10 @@ static void CommitWindowRow(uint8_t *self)
 
 /* one node of the icon sparse map (0x681CEC, bucket row, sorted by key x): the pool block (0xA34540) gets key x, value and the link
    (0x4B0023-0x4B01E8; 0x4B0138 for the zero value). The pool guard, the refill (0x5888A0) and the debug mark (0x5888E0) run as in the original. */
-static void InsertIconNode(int32_t row, int32_t x, uint8_t value)
+/* the node pool of the icon map (0xA34540): a node of 12 bytes (key x at +0, link at +4, value byte at +8). The guard (0xA340FC), the
+   refill (0x5888A0) and the debug mark (0x5888E0) run as in the original. Returns the node, or nullptr when the pool gives none. */
+static uint8_t *AllocSparseNode()
 {
-    uint8_t *map = *reinterpret_cast<uint8_t *const *>(0x00681CECu);
-    void *const *buckets = *reinterpret_cast<void *const *const *>(map + 8);
-    uint8_t *cur = reinterpret_cast<uint8_t *>(buckets[row]);
-    uint8_t *nxt = *reinterpret_cast<uint8_t *const *>(cur + 4);
-    if (*reinterpret_cast<const int32_t *>(nxt) < x) {
-        do {
-            cur = nxt;
-            nxt = *reinterpret_cast<uint8_t *const *>(nxt + 4);
-        } while (*reinterpret_cast<const int32_t *>(nxt) < x);
-    }
     const uint8_t guard = *reinterpret_cast<const uint8_t *>(0x00A340FCu);
     if ((guard & 1u) == 0) {
         *reinterpret_cast<uint8_t *>(0x00A340FCu) = static_cast<uint8_t>(guard | 1u);
@@ -2046,15 +2038,37 @@ static void InsertIconNode(int32_t row, int32_t x, uint8_t value)
         /* 0x5888E0 (boundary; thiscall on the pool, one pointer argument; ret 4; the debug mark) */
         node = ((uint32_t (CC_THISCALL *)(void *, uint32_t *))0x005888E0u)(reinterpret_cast<void *>(0x00A34540u), &slot);
     }
-    if (node == 0) {
-        return;
+    return node == 0 ? nullptr : reinterpret_cast<uint8_t *>(static_cast<uintptr_t>(node));
+}
+
+/* 0x4B0940 (icon map insert; thiscall on the map, key x, row, value; ret 0xC; returns the new node or zero): the sorted row walk
+   (unsigned keys; the first node with key >= x), a node linked after the last smaller one, the count +1. No key check: a duplicate is
+   inserted before the existing node. The cursor (+0x24), the current row (+0x14) and the default byte (+0x28) are not touched. */
+static uint8_t *InsertSparseNode(uint8_t *map, int32_t x, uint32_t row, uint8_t value)
+{
+    void *const *buckets = *reinterpret_cast<void *const *const *>(map + 8);
+    uint8_t *prev = reinterpret_cast<uint8_t *>(buckets[row]);
+    uint8_t *node = *reinterpret_cast<uint8_t *const *>(prev + 4);
+    while (*reinterpret_cast<const uint32_t *>(node) < static_cast<uint32_t>(x)) {
+        prev = node;
+        node = *reinterpret_cast<uint8_t *const *>(node + 4);
     }
-    uint8_t *block = reinterpret_cast<uint8_t *>(static_cast<uintptr_t>(node));
+    uint8_t *const block = AllocSparseNode();
+    if (block == nullptr) {
+        return nullptr;
+    }
     *reinterpret_cast<uint8_t *>(block + 8) = value;
     *reinterpret_cast<int32_t *>(block) = x;
-    *reinterpret_cast<uint8_t **>(block + 4) = *reinterpret_cast<uint8_t *const *>(cur + 4);
-    *reinterpret_cast<uint8_t **>(cur + 4) = block;
+    *reinterpret_cast<uint8_t **>(block + 4) = *reinterpret_cast<uint8_t *const *>(prev + 4);
+    *reinterpret_cast<uint8_t **>(prev + 4) = block;
     *reinterpret_cast<uint32_t *>(map + 0x20) += 1;
+    return block;
+}
+
+/* the icon map insert of the tile window (the map at 0x681CEC) */
+static void InsertIconNode(int32_t row, int32_t x, uint8_t value)
+{
+    InsertSparseNode(*reinterpret_cast<uint8_t *const *>(0x00681CECu), x, static_cast<uint32_t>(row), value);
 }
 
 /* 0x4AFE90 (thiscall, three stack arguments: player, pos, flag; ret 0xC; returns false). The base of the node values is the low byte of
@@ -2799,9 +2813,7 @@ void CInputProcessor::HoverStep()
         const uint32_t pending = *reinterpret_cast<const uint32_t *>(self + 0x1C);
         if (pending != 0) {
             uint8_t kind = static_cast<uint8_t>(pending);
-            /* 0x4B0940 (boundary; thiscall on the icon map; key x, row y, pointer to the byte; ret 0xC) */
-            ((void (CC_THISCALL *)(void *, int32_t, int32_t, uint8_t *))0x004B0940u)(
-                *reinterpret_cast<void *const *>(0x00681CECu), cachedX, cachedY, &kind);
+            InsertSparseNode(*reinterpret_cast<uint8_t *const *>(0x00681CECu), cachedX, static_cast<uint32_t>(cachedY), kind);
             *reinterpret_cast<uint32_t *>(self + 0x1C) = 0;
         }
         /* the value of the new cell: the building count (0x427610, boundary) plus the code, or zero */
@@ -2811,8 +2823,7 @@ void CInputProcessor::HoverStep()
         if (count > 0) {
             value = static_cast<uint8_t>(static_cast<uint32_t>(count) + code - 1u);
         }
-        ((void (CC_THISCALL *)(void *, int32_t, int32_t, uint8_t *))0x004B0940u)(
-            *reinterpret_cast<void *const *>(0x00681CECu), curX, curY, &value);
+        InsertSparseNode(*reinterpret_cast<uint8_t *const *>(0x00681CECu), curX, static_cast<uint32_t>(curY), value);
         /* the six neighbours (table 0x5F7F68, pairs dx, dy), those inside the map */
         const int32_t *offsets = reinterpret_cast<const int32_t *>(0x005F7F68u);
         for (int i = 0; i < 6; ++i) {
@@ -3187,4 +3198,9 @@ int32_t CC_CDECL S4R_CInputProcessor_RestSign(int32_t value)
 uint32_t CC_CDECL S4R_CInputProcessor_FirstSelectedValue()
 {
     return game::CInputProcessor::FirstSelectedValue();
+}
+
+uint8_t *CC_THISCALL S4R_SparseMap_InsertNode(uint8_t *map, int32_t x, uint32_t row, const uint8_t *value)
+{
+    return game::InsertSparseNode(map, x, row, *value);
 }

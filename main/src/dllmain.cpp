@@ -1673,6 +1673,7 @@ static const hooks::Hook kHooks[] = {
     {0x004AEBE0, {0x6A, 0xFF, 0x68, 0xD8, 0x68}, (void *)S4R_CInputProcessor_FindCandidateAt, "CInputProcessor::FindCandidateAt (0x4AEBE0; candidate builder: screen offsets of the query point and of each object; accepted ids to a local vector; largest map y wins; SEH frame not reproduced)"},
     {0x004AD140, {0x8B, 0x4C, 0x24, 0x04, 0x33}, (void *)S4R_CInputProcessor_RestSign, "CInputProcessor::RestSign (0x4AD140; sign of the rest: -1 when negative else +1)"},
     {0x004B0730, {0x8B, 0x0D, 0x0C, 0x4C, 0x79}, (void *)S4R_CInputProcessor_FirstSelectedValue, "CInputProcessor::FirstSelectedValue (0x4B0730; value of the first selected object through 0x4A9790; zero when the selection is empty)"},
+    {0x004B0940, {0x53, 0x8B, 0xD9, 0x8B, 0x4C}, (void *)S4R_SparseMap_InsertNode, "CInputProcessor::SparseMapInsert (0x4B0940; icon map insert: sorted row by key; unsigned keys; returns the node)"},
     {0x0041E3F0, {0x83, 0xEC, 0x08, 0x53, 0x55}, (void *)S4R_SUShortVector_InsertN, "util::SUShortVector::InsertN (0x41E3F0; fill insert of uint16 vectors)"},
     {0x00455660, {0x53, 0x55, 0x56, 0x57, 0x8B}, (void *)S4R_CSettlers_Report, "CSettlers::Report"},
     {0x0046C610, {0x51, 0x53, 0x55, 0x56, 0x57}, (void *)S4R_CFerrySearch_Find, "CFerrySearch::Find"},
