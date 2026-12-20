@@ -23,6 +23,7 @@
 #include "game/movement/CWalking.hpp"
 #include "game/objects/ObjectKind.hpp"
 #include "game/CEntityEvent.hpp"
+#include "game/map/CTiling.hpp"
 
 namespace game::simulation {
 
@@ -231,6 +232,21 @@ namespace game::simulation {
 
 #define BUILDING_ROLE_SLOT_STEP 3   /* the building role's slot 3: the role's step of the tick */
 
+/* 0x41F880 (thiscall, no arguments; ret 0): a kind-1 building with word +0x0C 0x2F calls the tiling object's virtual slot 5 with
+   (x - 2, y + 1); a kind-2 building with word +0x0C 0x30 calls it with (x - 2, y + 4); others do nothing. The kind is the low
+   nibble of byte +0x20. x is the low word of the position (unsigned), y its high word (signed). */
+void CBuilding::AfterLoadStep()
+{
+    const uint8_t kind = static_cast<uint8_t>(byte20 & 0x0F);
+    if (kind == 1 && word0C == 0x2F) {
+        game::map::CTiling *tiling = game::map::CTiling::Current();
+        ((void (CC_THISCALL *)(void *, int32_t, int32_t))VFUNC(tiling, 5))(tiling, static_cast<int32_t>(pos.x) - 2, pos.Y() + 1);
+    } else if (kind == 2 && word0C == 0x30) {
+        game::map::CTiling *tiling = game::map::CTiling::Current();
+        ((void (CC_THISCALL *)(void *, int32_t, int32_t))VFUNC(tiling, 5))(tiling, static_cast<int32_t>(pos.x) - 2, pos.Y() + 4);
+    }
+}
+
 /* 0x4203B0 */
 void CBuilding::LogicUpdate()
 {
@@ -238,6 +254,14 @@ void CBuilding::LogicUpdate()
         ((void (CC_THISCALL *)(void *, CBuilding *))VFUNC(role, BUILDING_ROLE_SLOT_STEP))(role, this);
 }
 
+}
+
+/* 0x41F880 */
+void CC_THISCALL S4R_CBuilding_AfterLoadStep(game::simulation::CBuilding *self)
+{
+    self->AfterLoadStep();
+    /* not a tail call: a jump at the end would hide this function's ret 0 from tools/checkrets.py */
+    S4R_NO_TAIL_JUMP();
 }
 
 void CC_THISCALL S4R_CBuilding_LogicUpdate(game::simulation::CBuilding *self)

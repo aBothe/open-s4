@@ -124,6 +124,10 @@ public:
        that is y * the map width (the dword at 0x6829A8) + x. Called by address from CBigTempleRole and others. */
     uint32_t FootprintCellIndex();
 
+    /* 0x41F880 (thiscall, no arguments; ret 0): the after-load step. Kind 1 with word +0x0C 0x2F and kind 2 with 0x30 call the tiling
+       object's virtual slot 5 (the kind is byte +0x20 & 0xF). */
+    void AfterLoadStep();
+
     void LogicUpdate();
 
     CBuilding *Construct(int x, int y, int type, int player, uint8_t roleOwned, game::roles::IBuildingRole *role, int id);
@@ -200,6 +204,7 @@ static_assert(offsetof(CBuilding, listSize) == 0x64, "listSize");
 game::simulation::CBuilding *CC_THISCALL S4R_CBuilding_Construct(game::simulation::CBuilding *self, int x, int y, int type, int player,
                                                                  uint8_t roleOwned, game::roles::IBuildingRole *role, int id);
 game::simulation::CBuilding *CC_THISCALL S4R_CBuilding_ConstructForLoad(game::simulation::CBuilding *self, void *stream);
+void CC_THISCALL S4R_CBuilding_AfterLoadStep(game::simulation::CBuilding *self); /* 0x41F880 (ret 0) */
 void CC_THISCALL S4R_CBuilding_LogicUpdate(game::simulation::CBuilding *self);
 int32_t CC_THISCALL S4R_CBuilding_ReturnGlobal628180(game::simulation::CBuilding *self);
 uint32_t CC_THISCALL S4R_CBuilding_FootprintCellIndex(game::simulation::CBuilding *self);
