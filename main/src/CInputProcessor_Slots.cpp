@@ -16,6 +16,7 @@
 #include "game/CObjectList.hpp"
 #include "util/GameHeap.hpp"
 #include "util/TSparseMapU8.hpp"
+#include "util/BlockPool.hpp"
 #include "game/map/HexDistance.hpp"
 
 namespace game {
@@ -1199,6 +1200,142 @@ bool CInputProcessor::SelectNextSettlerOrder(uint8_t *source)
     return false;
 }
 
+/* 0x4AAF40 (table entry; thiscall, one stack argument; ret 4; false) */
+bool CInputProcessor::SelectNextBuildingOrder(uint8_t *source, uint32_t lookupAddress)
+{
+    const int32_t notifyArg = static_cast<int32_t>(reinterpret_cast<intptr_t>(source));
+    uint32_t key = *reinterpret_cast<const uint32_t *>(source + 0xC);
+    if (key == 0) {
+        const uint16_t *first = selectedIds.first;
+        const uint32_t span = (first != nullptr)
+            ? static_cast<uint32_t>(reinterpret_cast<const uint8_t *>(selectedIds.last) - reinterpret_cast<const uint8_t *>(first))
+            : 0u;
+        if (first == nullptr || (span & 0xFFFFFFFEu) == 0) {
+            NotifySelectionReset(notifyArg);
+            CallForwarder59BB90(0x191, 0);
+            return false;
+        }
+        const uint8_t *firstObject = reinterpret_cast<uint8_t *const *>(0x00738A4Cu)[*first];
+        key = *reinterpret_cast<const uint16_t *>(firstObject + 0x0C);
+    }
+    ClearIds();
+    NotifySelectionReset(notifyArg);
+    const uint32_t player = *reinterpret_cast<const uint32_t *>(0x007D2080u);
+    /* the lookup: 0x426090 (CBuildingLists::NextObject) or 0x426040 (its wrapper); thiscall on 0x6E4F80, two stack arguments: player, key; ret 8 */
+    const uint8_t *node = ((const uint8_t *(CC_THISCALL *)(void *, uint32_t, uint32_t))lookupAddress)(
+        reinterpret_cast<void *>(0x006E4F80u), player, key);
+    if (node == nullptr) {
+        CallForwarder59BB90(0x191, 0);
+        return false;
+    }
+    const uint32_t id = *reinterpret_cast<const uint16_t *>(node + 8);
+    if (id == 0) {
+        return false;
+    }
+    selectedIds.PushBack(static_cast<uint16_t>(id));
+    DispatchSelectedKind();
+    uint8_t *building = reinterpret_cast<uint8_t *const *>(0x00738A4Cu)[id];
+    if (building != nullptr) {
+        *reinterpret_cast<uint32_t *>(building + 0x14) |= 0x200u;
+    }
+    if (building != nullptr && building[0x0A] == 8) {
+        /* the building's role (+0x58), its virtual slot 12 (+0x30) with no arguments (original: call [edx + 0x30]) */
+        void *role = *reinterpret_cast<void *const *>(building + 0x58);
+        void *const *vtable = *reinterpret_cast<void *const *const *>(role);
+        ((void (CC_THISCALL *)(void *))vtable[12])(role);
+        SendPosition13(*reinterpret_cast<const uint32_t *>(building + 0x18));
+    }
+    return false;
+}
+
+/* 0x420290 (thiscall on the object; ret 0): the tile index of the packed position at +0x4C (y * width + x) */
+static uint32_t ObjectTileIndex(const uint8_t *object)
+{
+    const uint32_t packed = *reinterpret_cast<const uint32_t *>(object + 0x4C);
+    const uint32_t width = *reinterpret_cast<const uint32_t *>(0x006829A8u);
+    return (static_cast<uint32_t>(static_cast<int32_t>(packed) >> 16) * width) + (packed & 0xFFFFu);
+}
+
+/* 0x426370 (stdcall, one argument; ret 4; static): the tile scan of an object's icon area (see the header) */
+void CInputProcessor::MarkObjectIconTiles(uint32_t objectId)
+{
+    const uint8_t *object = reinterpret_cast<uint8_t *const *>(0x00738A4Cu)[objectId];
+    const uint32_t width = *reinterpret_cast<const uint32_t *>(0x006829A8u);
+    const uint8_t *tiles = *reinterpret_cast<uint8_t *const *>(0x00681DFCu);
+    const uint16_t centre = reinterpret_cast<const uint16_t *>(tiles)[ObjectTileIndex(object)];
+    const uint32_t owner = *reinterpret_cast<const uint32_t *>(0x009040FCu + 20u * centre) >> 16;
+    const uint32_t nibble = object[0x20] & 0xFu;
+    const uint32_t row = 83u * nibble + *reinterpret_cast<const uint16_t *>(object + 0x0C);
+    const int32_t count = *reinterpret_cast<const int32_t *>(0x0068D19Cu + 848u * row);
+    if (count <= 0) {
+        return;
+    }
+    const uint32_t packed = *reinterpret_cast<const uint32_t *>(object + 0x50);
+    const int32_t x0 = static_cast<int32_t>(packed & 0xFFFFu);
+    const int32_t y0 = static_cast<int32_t>(packed) >> 16;
+    const int32_t steps = count > 5 ? 4 : 3;
+    const uint8_t *ring = reinterpret_cast<const uint8_t *>(count > 5 ? 0x005C4880u : 0x005C4874u);
+    int32_t prevHi = -1;
+    int32_t running = count;
+    for (int32_t j = 0; j < steps; j++) {
+        const int32_t hi = running / steps;
+        running += count;
+        if (hi > prevHi) {
+            const uint16_t first = *reinterpret_cast<const uint16_t *>(0x0066E5BCu + 4u * static_cast<uint32_t>(hi));
+            const uint16_t last = *reinterpret_cast<const uint16_t *>(0x0066E5BEu + 4u * static_cast<uint32_t>(hi));
+            const uint8_t value = ring[4 * j];
+            for (uint32_t m = first; first <= last && m <= last; m++) {
+                const int8_t *offset = reinterpret_cast<const int8_t *>(0x0066E6EDu + 4u * m);
+                const uint32_t px = static_cast<uint32_t>(x0 + offset[-1]);
+                const uint32_t py = static_cast<uint32_t>(y0 + offset[0]);
+                if (!(py < width && px < width)) {
+                    continue;
+                }
+                const uint16_t tile = reinterpret_cast<const uint16_t *>(tiles)[width * py + px];
+                if ((*reinterpret_cast<const uint32_t *>(0x009040FCu + 20u * tile) >> 16) != owner) {
+                    continue;
+                }
+                util::TSparseMapU8 *map = *reinterpret_cast<util::TSparseMapU8 *const *>(0x00681CECu);
+                util::TSparseMapU8::Node *previous = map->bucketsBegin[py];
+                util::TSparseMapU8::Node *current = previous->next;
+                while (current->key < px) {
+                    previous = current;
+                    current = current->next;
+                }
+                util::TSparseMapU8::Node *node = static_cast<util::TSparseMapU8::Node *>(GAME_VAR(util::BlockPool, 0x00A34540).AllocBlock(12));
+                if (node != nullptr) {
+                    node->value = value;
+                    node->key = px;
+                    node->next = previous->next;
+                    previous->next = node;
+                    map->field20++;
+                }
+            }
+        }
+        prevHi = hi;
+    }
+}
+
+/* 0x4AACD0 (table entry; thiscall, one stack argument; ret 4) */
+bool CInputProcessor::EnterIconModeForBuilding(uint8_t *source)
+{
+    const uint16_t *first = selectedIds.first;
+    const uint32_t span = (first != nullptr)
+        ? static_cast<uint32_t>(reinterpret_cast<const uint8_t *>(selectedIds.last) - reinterpret_cast<const uint8_t *>(first))
+        : 0u;
+    if (first == nullptr || (span & 0xFFFFFFFEu) == 0 ||
+        reinterpret_cast<uint8_t *const *>(0x00738A4Cu)[*first][0x0A] != 8) {
+        NotifySelectionReset(static_cast<int32_t>(reinterpret_cast<intptr_t>(source)));
+        CallForwarder59BB90(0x191, 0);
+        return false;
+    }
+    selectionMode = 3;
+    CInputProcessor::MarkObjectIconTiles(*first);
+    engine::IGfxEngine *gfx = engine::IGfxEngine::Current();
+    gfx->EnableIconLayer(true);
+    return true;
+}
+
 }
 
 bool CC_THISCALL S4R_CInputProcessor_EmptySelectionReturnFalse(game::CInputProcessor *self, int unused)
@@ -1700,6 +1837,32 @@ bool CC_THISCALL S4R_CInputProcessor_SendNearestSettlerOrder(game::CInputProcess
 bool CC_THISCALL S4R_CInputProcessor_SelectNextSettlerOrder(game::CInputProcessor *self, uint8_t *source)
 {
     const bool r = self->SelectNextSettlerOrder(source);
+    S4R_NO_TAIL_JUMP(); /* no tail jump: the thunk must end in its own ret 4 (checkrets) */
+    return r;
+}
+
+bool CC_THISCALL S4R_CInputProcessor_SelectNextBuildingOrder(game::CInputProcessor *self, uint8_t *source)
+{
+    const bool r = self->SelectNextBuildingOrder(source, 0x00426090u);
+    S4R_NO_TAIL_JUMP(); /* no tail jump: the thunk must end in its own ret 4 (checkrets) */
+    return r;
+}
+
+bool CC_THISCALL S4R_CInputProcessor_SelectNextBuildingOrder_B0C0(game::CInputProcessor *self, uint8_t *source)
+{
+    const bool r = self->SelectNextBuildingOrder(source, 0x00426040u);
+    S4R_NO_TAIL_JUMP(); /* no tail jump: the thunk must end in its own ret 4 (checkrets) */
+    return r;
+}
+
+void CC_STDCALL S4R_CInputProcessor_MarkObjectIconTiles(uint32_t objectId)
+{
+    game::CInputProcessor::MarkObjectIconTiles(objectId);
+}
+
+bool CC_THISCALL S4R_CInputProcessor_EnterIconModeForBuilding(game::CInputProcessor *self, uint8_t *source)
+{
+    const bool r = self->EnterIconModeForBuilding(source);
     S4R_NO_TAIL_JUMP(); /* no tail jump: the thunk must end in its own ret 4 (checkrets) */
     return r;
 }

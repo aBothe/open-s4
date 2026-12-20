@@ -298,6 +298,24 @@ public:
        selected (PushBack), DispatchSelectedKind runs, flag 0x400 (when 0x4000 was set) or 0x200 is set and event 0x13 goes at its
        position. Otherwise 0x59BB90(0x191, 0). With a nonzero +0xC: ClearIds and NotifySelectionReset only. */
     bool SelectNextSettlerOrder(uint8_t *source);
+    /* 0x4AAF40 (table entry; thiscall, one stack argument; ret 4; false; the lookup is 0x426090). With dword +0xC zero: the first selected object's word +0xC is the
+       key (nothing when the selection is empty or one id; NotifySelectionReset and 0x59BB90). ClearIds, NotifySelectionReset, then the
+       building list lookup 0x426090 (CBuildingLists::NextObject on 0x6E4F80) with the player and the key; a null node gives 0x59BB90(0x191, 0);
+       else the node's word +8 is the building: PushBack, DispatchSelectedKind, flag 0x200, the building's role slot 12 (no arguments) and
+       event 0x13 at its position. */
+    bool SelectNextBuildingOrder(uint8_t *source, uint32_t lookupAddress);
+    /* 0x426370 (stdcall, one argument: the object id; ret 4; static): the tile scan of an object's icon area. The object's packed
+       position (+0x4C) gives the centre tile (0x420290); its record's high word is the object index o. The table row k = 83 * (the
+       low nibble of +0x20) + the word +0xC gives the count n at 0x68D19C + 848 * k; steps 3 (or 4 when n > 5) rings split n: ring j
+       covers the offsets of the pairs at 0x66E5BC (start word, end word) for hi = (j + 1) * n / steps, and its value is the byte at
+       0x5C4874 (0x5C4880) + 4 * j. Each tile in the ring (offsets 0x66E6ED, the object's packed position from +0x50) inside the map whose
+       record's high word is o is inserted into the icon map's bucket of its row (sorted by x; a 12-byte pool node with the value);
+       the map's count +0x20 grows. */
+    static void MarkObjectIconTiles(uint32_t objectId);
+    /* 0x4AACD0 (table entry; thiscall, one stack argument; ret 4): when the selection holds ids and the first is a building (kind 8):
+       selectionMode 3, MarkObjectIconTiles of that id, the icon layer on; true. Else NotifySelectionReset and 0x59BB90(0x191, 0); false. */
+    bool EnterIconModeForBuilding(uint8_t *source);
+    /* 0x4AB0C0 (table entry) is the same routine with the lookup 0x426040 (a wrapper of 0x426090, thiscall on 0x6E4F80) */
     /* 0x4AC490 (type 0x138F): the packed words of SendFirstAndArgumentWords; true */
     bool SendOrder138F(const uint8_t *source);
     /* 0x4AC550 (type 0x1390): wParam = the first selected id, lParam = the argument's dword at +8; true */
@@ -418,6 +436,10 @@ bool CC_THISCALL S4R_CInputProcessor_SendSelectionBufferAll(game::CInputProcesso
 bool CC_THISCALL S4R_CInputProcessor_SendSelectionBufferNegative(game::CInputProcessor *self, uint8_t *source); /* 0x4AE230 */
 bool CC_THISCALL S4R_CInputProcessor_SendNearestSettlerOrder(game::CInputProcessor *self, uint8_t *source); /* 0x4ACB20 */
 bool CC_THISCALL S4R_CInputProcessor_SelectNextSettlerOrder(game::CInputProcessor *self, uint8_t *source); /* 0x4AAD50 */
+bool CC_THISCALL S4R_CInputProcessor_SelectNextBuildingOrder(game::CInputProcessor *self, uint8_t *source); /* 0x4AAF40 */
+bool CC_THISCALL S4R_CInputProcessor_SelectNextBuildingOrder_B0C0(game::CInputProcessor *self, uint8_t *source); /* 0x4AB0C0 */
+void CC_STDCALL S4R_CInputProcessor_MarkObjectIconTiles(uint32_t objectId);                                    /* 0x426370 */
+bool CC_THISCALL S4R_CInputProcessor_EnterIconModeForBuilding(game::CInputProcessor *self, uint8_t *source); /* 0x4AACD0 */
 bool CC_THISCALL S4R_CInputProcessor_SendOrder138F(game::CInputProcessor *self, const uint8_t *source); /* 0x4AC490 */
 bool CC_THISCALL S4R_CInputProcessor_SendOrder1390(game::CInputProcessor *self, const uint8_t *source); /* 0x4AC550 */
 
