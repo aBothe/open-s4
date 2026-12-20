@@ -3,7 +3,7 @@
  * @brief CAIAgentSuicideMissions
  * @details
  *   `src/game/ai/CAIAgentSuicideMissions.cpp` (with `CAIAgentSuicideMissions.hpp`)
- *   the suicide missions agent (vtable 0x5F7384), constructed inline by the owner's constructor 0x512650 (original). Rebuilt: the deleting destructor (0x512BA0), the body (0x512BC0) and the tick (slot 1, 0x5064D0: the owner's mission list, the owner-side calls 0x513CC0 and 0x513E90 and the node's virtual slots 2 and 8 stay original). Load and Save are the base's. Checked (2026-12-10, code and build only; no game run since the coordinator's stop): checkrets 0 mismatches of 1184 hooks; the Romans 1 seed trace identical with the family's 26 hooks left out (7 of 7 lines). The tick ran once in a Romans 1 start (temporary hit log, removed); which branch it took was not logged (the owner's count at +0x9C may make it the early return). Not run: the destructor (no object is deleted), the other branches.
+ *   the suicide missions agent (vtable 0x5F7384), constructed inline by the owner's constructor 0x512650 (original). Rebuilt: the deleting destructor (0x512BA0), the body (0x512BC0) and the tick (slot 1, 0x5064D0: the owner's mission list, the owner-side call 0x513CC0 and the node's virtual slots 2 and 8 stay original; the owner-side 0x513E90 is OrderEntryToCell, rebuilt). Load and Save are the base's. Checked (2026-12-10, code and build only; no game run since the coordinator's stop): checkrets 0 mismatches of 1184 hooks; the Romans 1 seed trace identical with the family's 26 hooks left out (7 of 7 lines). The tick ran once in a Romans 1 start (temporary hit log, removed); which branch it took was not logged (the owner's count at +0x9C may make it the early return). Not run: the destructor (no object is deleted), the other branches.
  */
 
 /*
@@ -25,8 +25,6 @@ using game::ai::agents::CAIAgentSuicideMissions;
 
 /* 0x513CC0 (ret 4, thiscall: this = the owner, one argument: the entry; returns a signed value); not rebuilt */
 #define FUN_00513CC0_MissionCheck ((int (CC_THISCALL *)(void *owner, void *node))0x00513CC0)
-/* 0x513E90 (ret 4, thiscall: this = the owner, one argument: the entry); not rebuilt */
-#define FUN_00513E90_MissionDrop  ((void (CC_THISCALL *)(void *owner, void *node))0x00513E90)
 
 namespace game::ai::agents {
 /* 0x512BC0 (ret 0): the body. The original jumps to the base body (0x5030F0). */
@@ -48,7 +46,7 @@ CAIAgentSuicideMissions *CAIAgentSuicideMissions::DeletingDtor(uint32_t flags)
    owner has no missions (its count at +0x9C is 0), the result is the agent's reserved word at +0x08 times 0xA000, with
    bit 0 set. Otherwise every entry of the owner's list whose type is 4 is handled: an entry with a count is checked
    (0x513CC0) and, when the check is positive, given the virtual call of slot 8 (4, the check result, 0) unless the
-   entry's flags and target match and its time is less than 1000 ticks old; a negative check drops the entry (0x513E90);
+   entry's flags and target match and its time is less than 1000 ticks old; a negative check orders the entry to the owner's cell (0x513E90, OrderEntryToCell);
    an entry without a count gets the virtual call of slot 2 (1). The result is 0 then. */
 uint32_t CAIAgentSuicideMissions::Tick(uint32_t now, uint32_t arg2)
 {
@@ -68,7 +66,7 @@ uint32_t CAIAgentSuicideMissions::Tick(uint32_t now, uint32_t arg2)
                     if (!skip)
                         ((void (CC_THISCALL *)(void *, uint32_t, uint32_t, uint32_t))VFUNC(node, 8))(node, 4, static_cast<uint32_t>(check), 0);
                 } else {
-                    FUN_00513E90_MissionDrop(&owner, node);
+                    owner.OrderEntryToCell(*node);
                 }
             } else {
                 ((void (CC_THISCALL *)(void *, uint32_t))VFUNC(node, 2))(node, 1);

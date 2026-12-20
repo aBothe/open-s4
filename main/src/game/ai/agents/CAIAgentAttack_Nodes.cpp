@@ -14,8 +14,8 @@
  *
  * The owner's lists: the owner (agent+0x24) has its node lists at owner+0x5C (the base of the iterators: bucket 2, the
  * list head at owner+0xCC, chained by +0x24; SAIOwnerIterator.hpp). The nodes are CAITaskForce.
- * The original functions that stay original: 0x514FC0 and 0x514FE0 (the iterator, in SAIOwnerIterator.hpp), 0x513E90
- * (remove a node from the owner's list: the owner is this, the node the argument), 0x514A30 (the packed position of a
+ * The original functions that stay original: 0x514FC0 and 0x514FE0 (the iterator, in SAIOwnerIterator.hpp),
+ * (0x513E90 is OrderEntryToCell, rebuilt: it orders the node to the owner's cell and removes nothing from the list), 0x514A30 (the packed position of a
  * node by its id word), 0x51DA40 (the search of objects near a position with a mask).
  */
 #include "s4.h"
@@ -32,7 +32,6 @@ using game::ai::SAIOwnerIterator;
 using game::ai::taskforce::CAITaskForce;
 
 /* the original's functions called here (see the header comment) */
-#define FUN_00513E90_RemoveNode  ((void (CC_THISCALL *)(void *owner, void *node))0x00513E90)
 
 /* the node kinds and flags of the lists (the original's values) */
 #define AI_NODE_MODE_MASK        0xFF0    /* the mode bits of the flags (the mode is the value >> 4) */
@@ -53,10 +52,10 @@ static void BeginOwnerList(SAIOwnerIterator &it, game::ai::sectors::CAINormalSec
     it.Begin(&owner.group, AI_OWNER_LIST_INDEX);
 }
 
-/* the node is taken out of the owner's list (0x513E90, this = the owner) */
+/* the node is ordered to the owner's cell (0x513E90, the owner's OrderEntryToCell; the older name "remove" is wrong: nothing leaves the list) */
 static void RemoveOwnerNode(game::ai::sectors::CAINormalSectorAI &owner, CAITaskForce *node)
 {
-    FUN_00513E90_RemoveNode(&owner, node);
+    owner.OrderEntryToCell(*node);
 }
 
 namespace game::ai::agents {

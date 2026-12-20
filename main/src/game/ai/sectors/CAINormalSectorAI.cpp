@@ -17,6 +17,7 @@
  *   Slot 8 (0x513DE0, thiscall, ret 0): a debug dump of the sector line, five goal sub-objects (0x50B500 stubs), and the fifteen reservoir
  *   counts (0x508FA0 printf, cdecl variadic).
  *   Slot 9 (0x512CC0, thiscall, ret 0): returns true.
+ *   OrderEntryToCell (0x513E90, thiscall, ret 4): orders an entry to the sector's cell (SetSubtype 3, slot 8 order, the timer key).
  *   Slot 10 (0x5136E0, thiscall, ret 4): a dispatch on record[0] over eight cases (types 3, 13, 14, 16, 20, 27, 28, 31; others false),
  *   calling helpers by address and the vtable slots at +0x08, +0x14, +0x1C and +0x20.
  */
@@ -245,7 +246,7 @@ bool CAINormalSectorAI::Slot10(const uint32_t *record)
                     return true;
                 }
             }
-            ((void (CC_THISCALL *)(void *, void *))0x00513E90)(this, obj);
+            OrderEntryToCell(*reinterpret_cast<taskforce::CAITaskForce *>(obj));
             return true;
         }
         if (obj != nullptr) {
@@ -389,6 +390,26 @@ void CAINormalSectorAI::Slot7(uint32_t a, uint32_t b, uint32_t c, uint32_t d)
     }
 }
 
+/* 0x513E90 (thiscall, one stack argument: the entry, ret 4): the entry's subtype becomes 3 (SetSubtype, 0x514760), its slot 8
+   gets the order (1, the packed cell (+0xFC << 16) + +0xF8, 0). Then, when the owner's timer (+0xC1C plus the game counter) is
+   below the limit at +0xC18 and the scheduler at +0xC28 exists, the scheduler's key for the agent at kPartC14 is set to the
+   timer (SetKey, 0x503370). Nothing is removed from any list. The callers (CAIAgentMovingHome.cpp: "send home";
+   CAIAgentSuicideMissions.cpp and CAIAgentAttack_Nodes.cpp: "drop" and "remove" in their older comments) all reach this body. */
+void CAINormalSectorAI::OrderEntryToCell(taskforce::CAITaskForce &entry)
+{
+    entry.SetSubtype(static_cast<int32_t>(kOrderedSubtype));
+    char *self = reinterpret_cast<char *>(this);
+    const uint32_t cell = (*reinterpret_cast<uint32_t *>(self + kBaseY) << 16) + *reinterpret_cast<uint32_t *>(self + kBaseX);
+    ((void (CC_THISCALL *)(void *, uint32_t, uint32_t, uint32_t))VFUNC(&entry, 8))(&entry, 1u, cell, 0u);
+    const uint32_t timer = *reinterpret_cast<uint32_t *>(self + kOwnerTimer) + GlobalCounter7D8950();
+    const uint32_t limit = *reinterpret_cast<uint32_t *>(self + kOwnerTimerLimit);
+    char *scheduler = *reinterpret_cast<char **>(self + kPartC14Scheduler);
+    if (timer < limit && scheduler != nullptr) {
+        S4R_CAIScheduler_SetKey(reinterpret_cast<agents::CAIScheduler *>(scheduler),
+                                reinterpret_cast<agents::CAIAgent *>(self + kPartC14), timer);
+    }
+}
+
 } /* namespace game::ai::sectors */
 
 /* 0x512E80: thunk to CAINormalSectorAI::Load */
@@ -454,4 +475,12 @@ void CC_STDCALL S4R_CAINormalSectorAI_Slot1(CAINormalSectorAI *self)
 bool CC_THISCALL S4R_CAINormalSectorAI_Slot10(CAINormalSectorAI *self, const uint32_t *record)
 {
     return self->Slot10(record);
+}
+
+/* 0x513E90: thunk to CAINormalSectorAI::OrderEntryToCell (thiscall, one stack argument, ret 4) */
+void CC_THISCALL S4R_CAINormalSectorAI_OrderEntryToCell(CAINormalSectorAI *self, game::ai::taskforce::CAITaskForce *entry)
+{
+    self->OrderEntryToCell(*entry);
+    /* not a tail call: a jump at the end would hide this function's ret 4 from tools/checkrets.py */
+    __asm__ __volatile__("" ::: "memory");
 }

@@ -36,6 +36,10 @@ public:
     CAINormalSectorAI *ScalarDtor(uint32_t flags);                                      /* 0x512CD0 (slot 4, thiscall, ret 4) */
     void DtorBody();                                                                     /* 0x512CF0: thiscall, no argument, ret 0 */
     bool Slot10(const uint32_t *record);                                                   /* 0x5136E0 (slot 10), ret 4: a record dispatch */
+    /* 0x513E90 (thiscall, one argument: the entry, ret 4): orders an entry to the sector's cell (subtype 3, slot 8 order at the
+       packed cell position, and the scheduler key of the embedded agent kPart C14 when the timer is due). Callers: the moving
+       home and suicide missions ticks and the attack agent's node lists. */
+    void OrderEntryToCell(taskforce::CAITaskForce &entry);
 
     /* the offsets of the embedded sub-objects (each one's first dword is its vtable pointer): group 1 (Load through vtable
        slot 0, Save through slot 1) and group 2 (Load through slot 3, Save through slot 4) */
@@ -66,6 +70,15 @@ public:
         kEntries10 = 0x010,     /* a vector of Entries16 (begin +4, end +8, storage end +0xC): the object's own record list (Slot7) */
         kChildCount = 0xD98,    /* a dword: the count of the child pointers at kChildren */
         kChildren = 0xD9C       /* an array of child pointers (4 bytes each) */
+    };
+
+    /* the fields used by OrderEntryToCell (0x513E90): the cell is (+0xFC << 16) + +0xF8, the timer is +0xC1C plus the game
+       counter and is set when it is below +0xC18; the scheduler is the pointer at +0x14 of the embedded agent kPart C14 */
+    enum : uint32_t {
+        kOrderedSubtype = 3,        /* the subtype an entry gets when it is ordered to the cell */
+        kOwnerTimerLimit = 0xC18,   /* a dword: the limit of the owner's timer */
+        kOwnerTimer = 0xC1C,        /* a dword: the owner's timer base, added to the game counter */
+        kPartC14Scheduler = 0xC28   /* a pointer: the scheduler of the agent at kPartC14 (the agent's +0x14) */
     };
 
     /* a 16-byte record: the four dwords Slot7 pushes */
@@ -148,6 +161,7 @@ void CC_STDCALL S4R_CAINormalSectorAI_Slot1(game::ai::sectors::CAINormalSectorAI
 void CC_THISCALL S4R_CAINormalSectorAI_Slot7(game::ai::sectors::CAINormalSectorAI *self, uint32_t a, uint32_t b, uint32_t c, uint32_t d); /* 0x5134A0 (slot 7, ret 0x10) */
 game::ai::sectors::CAINormalSectorAI *CC_THISCALL S4R_CAINormalSectorAI_ScalarDtor(game::ai::sectors::CAINormalSectorAI *self, uint32_t flags); /* 0x512CD0 (slot 4, ret 4) */
 void CC_THISCALL S4R_CAINormalSectorAI_ChildArray_Destroy(game::ai::sectors::CAINormalSectorAI::ChildArray *self); /* 0x513F40 (thiscall, ret 0) */
+void CC_THISCALL S4R_CAINormalSectorAI_OrderEntryToCell(game::ai::sectors::CAINormalSectorAI *self, game::ai::taskforce::CAITaskForce *entry); /* 0x513E90 (thiscall, ret 4) */
 bool CC_THISCALL S4R_CAINormalSectorAI_Slot10(game::ai::sectors::CAINormalSectorAI *self, const uint32_t *record);         /* 0x5136E0 (slot 10, ret 4) */
 
 #endif
