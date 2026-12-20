@@ -20,6 +20,7 @@
 #include "s4.h"
 #include "game/CObjectList.hpp"
 #include "util/CRandom.hpp"
+#include "util/ByteRanges.hpp"
 #include "game/ecosector/CGoodTransportPriority.hpp"
 #include "game/ai/CAIMain.hpp"
 #include "game/ai/CAIResourceMap.hpp"
@@ -1652,6 +1653,9 @@ static const hooks::Hook kHooks[] = {
     {0x0040E100, {0x8B, 0xD1, 0x57, 0xB9, 0x83}, (void *)S4R_CDecoObjects_ClearCells, "game::simulation::CDecoObjects::ClearCells (0x40E100)"},
     {0x0048ED40, {0x8B, 0x44, 0x24, 0x04, 0x85}, (void *)S4R_SupplyKindEntry_CopyEntry, "game::ecosector::supply::SupplyKindEntry::CopyEntry (0x48ED40)"},
     {0x004262E0, {0x8B, 0x4C, 0x24, 0x04, 0x8D}, (void *)S4R_CBuilding_StateTest, "game::simulation::CBuilding::StateTest (0x4262E0)"},
+    {0x00401C40, {0x8B, 0x44, 0x24, 0x04, 0x8B}, (void *)S4R_CPile_SetCellWord, "game::simulation::CPile::SetCellWord (0x401C40)"},
+    {0x0049E800, {0x8B, 0x4C, 0x24, 0x04, 0x8B}, (void *)S4R_ByteCopy, "util::CopyBytes (0x49E800; stdcall; ret 0xC)"},
+    {0x00402D70, {0x8B, 0x44, 0x24, 0x04, 0x8B}, (void *)S4R_CObjectList_KindOneIdOrZero, "game::simulation::CObjectList::KindOneIdOrZero (0x402D70)"},
     {0x00487DE0, {0x8B, 0x0D, 0xEC, 0x92, 0x77}, (void *)S4R_ScriptRegFunc, "game::script::ScriptRegFunc (0x487DE0, registers through the current manager)"},
     {0x00487F30, {0x80, 0x39, 0x00, 0x74, 0x05}, (void *)S4R_AlertSlots_SlotFill, "game::simulation::AlertSlots::Slot::Fill (0x487F30)"},
     {0x005180C0, {0x8B, 0x44, 0x24, 0x04, 0x56}, (void *)S4R_CAIWatchTowers_NextUsed, "CAIWatchTowers::NextUsed (0x5180C0)"},

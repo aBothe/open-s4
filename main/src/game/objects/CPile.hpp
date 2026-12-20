@@ -140,6 +140,10 @@ public:
     /* 0x402DB0 (cdecl, one argument: the object id; ret 0): the id when the object at that id is a pile (kind
        ObjectKind::Pile), else 0. The shared object table is read with the id as its index (no range check, as the original). */
     static unsigned IdIfPile(unsigned id);
+    /* 0x401C40 (cdecl, two arguments: the cell index, the object id; ret 0): SetCellWord. Writes the id (as a word) to the object
+       store (0x6829A4) at the cell. A positive id sets the cell flags 0x7 in 0x681E04 and 0x2 in 0x681CF0; otherwise the flags
+       become (flags & 0xFA) | 2 and bit 0x2 of 0x681CF0 is cleared. Static. */
+    static void SetCellWord(unsigned cell, int id);
 
     /* the fields, by the original's offsets; the names come from the code that reads or writes them */
     uint8_t  byte24;                 /* +0x24: zeroed by the constructor */
@@ -216,5 +220,6 @@ void CC_THISCALL S4R_CPile_CountAmount(game::simulation::CPile *self, int amount
 void CC_THISCALL S4R_CPile_SetWord52OrRelease(game::simulation::CPile *self, int32_t skip, int32_t value); /* 0x41A980 */
 void CC_THISCALL S4R_CPile_HandleRoleEvent(game::simulation::CPile *self, const game::simulation::CEntityEvent *entityEvent); /* 0x41A840 */
 void *CC_THISCALL S4R_CPile_FillUpdateRecord(game::simulation::CPile *self); /* 0x41A230 (slot 5) */
+void CC_CDECL S4R_CPile_SetCellWord(unsigned cell, int id); /* 0x401C40 (ret 0) */
 
 #endif
