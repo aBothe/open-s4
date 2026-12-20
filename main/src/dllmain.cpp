@@ -3665,6 +3665,9 @@ static const hooks::Hook kHooks[] = {
     {0x00512CD0, {0x56, 0x8B, 0xF1, 0xE8, 0x18}, (void *)S4R_CAINormalSectorAI_ScalarDtor, "sectors::CAINormalSectorAI::ScalarDtor (0x512CD0)"},
     {0x00513F40, {0x53, 0x8B, 0xD9, 0x57, 0x33}, (void *)S4R_CAINormalSectorAI_ChildArray_Destroy, "sectors::CAINormalSectorAI::ChildArray::Destroy (0x513F40)"},
     {0x00513E90, {0x53, 0x56, 0x57, 0x8B, 0x7C}, (void *)S4R_CAINormalSectorAI_OrderEntryToCell, "sectors::CAINormalSectorAI::OrderEntryToCell (0x513E90)"},
+    {0x00513CC0, {0x83, 0xEC, 0x0C, 0x55, 0x57}, (void *)S4R_CAINormalSectorAI_ChooseMissionTarget, "sectors::CAINormalSectorAI::ChooseMissionTarget (0x513CC0)"},
+    {0x005139F0, {0x8B, 0x91, 0x98, 0x0D, 0x00}, (void *)S4R_CAINormalSectorAI_FindChild, "sectors::CAINormalSectorAI::FindChild (0x5139F0)"},
+    {0x00513A20, {0x8B, 0x44, 0x24, 0x04, 0x56}, (void *)S4R_CAINormalSectorAI_RemoveChild, "sectors::CAINormalSectorAI::RemoveChild (0x513A20)"},
     /* CAIDarkTribeSectorAI: Load (slot 5) and Save (slot 6); the sub-objects' and the other slots' code stays original */
     {0x00511A90, {0x56, 0x8B, 0x74, 0x24, 0x08}, (void *)S4R_CAIDarkTribeSectorAI_Slot1, "sectors::CAIDarkTribeSectorAI::Slot1 (slot 1)"},
     {0x00510410, {0x8B, 0x4C, 0x24, 0x04, 0x85}, (void *)S4R_CAIDarkTribeSectorAI_Slot0, "sectors::CAIDarkTribeSectorAI::Slot0 (0x510410)"},
