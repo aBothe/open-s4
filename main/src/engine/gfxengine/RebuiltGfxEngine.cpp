@@ -539,8 +539,8 @@ bool RebuiltGfxEngine::ShowFrame()
     uint32_t h = (uint32_t)RenderConfig().height;
     if (h >= 0x1E0)
         h = 0x1E0;
-    const int32_t x0 = GAME_VAR(int32_t, 0x18C38FE0);
-    const int32_t y0 = GAME_VAR(int32_t, 0x18C38FE4);
+    const int32_t x0 = RenderConfig().x;
+    const int32_t y0 = RenderConfig().y;
     const RECT src = {0, 0, (LONG)w, (LONG)h};
     const RECT dst = {x0, y0, x0 + (LONG)w, y0 + (LONG)h};
     void **vt = *(void ***)dev->primarySurface;

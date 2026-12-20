@@ -18,8 +18,8 @@ namespace {
 
 #define G_U8(addr) GAME_VAR(uint8_t, addr)
 #define G_U32(addr) GAME_VAR(uint32_t, addr)
-#define G_FULLSCREEN G_U8(0x18C38FC9) /* the configuration's fullscreen flag (+1) */
-#define G_NT4 G_U8(0x18C38FCB)        /* the configuration's isNT4 (+3): the DirectDraw object is the target */
+#define G_FULLSCREEN ((uint8_t)RenderConfig().fullscreen) /* the configuration's fullscreen flag */
+#define G_NT4 ((uint8_t)RenderConfig().isNT4)  /* the configuration's isNT4: the DirectDraw object is the target */
 #define G_MODE G_U32(0x18C39024)      /* the colour class: 1 or 2, from the primary surface's pixel format */
 
 /* the wrapper calls (thiscall); the 10-argument create is the surface creation of the original */
@@ -69,7 +69,7 @@ bool GfxDevice::InitCommon()
     }
 
     this->flag71A = 0;
-    this->flag719 = (G_U8(0x18C38FCC) & 4) != 0 ? 1 : 0;
+    this->flag719 = (RenderConfig().flags & GFX_CFG_TEXTURE_HQ) != 0 ? 1 : 0;
 
     /* a cursor of a previous init is put back on the window class */
     uint32_t oldCursor = G_U32(0x18C665A8);
@@ -246,7 +246,7 @@ bool GfxDevice::InitCommon()
         GFX_TRACE("GFX ENGINE: Not enough memory to create surface object!");
         return false;
     }
-    uint32_t renderFlag = (G_U8(0x18C38FCC) & 1) != 0 ? 1u : 0u;
+    uint32_t renderFlag = LandscapeHwBit() != 0 ? 1u : 0u;
     hr = ((WrapCreateFn)VT(this->landscapeSurface)[0x2C / 4])(this->landscapeSurface, Target(this, this->dd), RenderConfig().width,
                                                    RenderConfig().height, 1, renderFlag, 0, ModeIsOne(), 0, 0,
                                                    G_FULLSCREEN);
