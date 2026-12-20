@@ -8,35 +8,32 @@
  * job and the second job) and sets the globals. The type data is read without a null check, as in the original.
  */
 #include "game/objects/CShip.hpp"
+#include "game/objects/DrawRecordConstants.hpp"
 #include "game/CGameClock.hpp"
+#include "game/objects/DrawRecordConstants.hpp"
 #include "resources/CGfxManager.hpp"
+#include "game/objects/DrawRecordConstants.hpp"
 #include "game/EntityLoad.hpp"
+#include "game/objects/DrawRecordConstants.hpp"
 #include "game/movement/ship/CShipSearch.hpp"
+#include "game/objects/DrawRecordConstants.hpp"
 #include "game/movement/CWalking.hpp"
+#include "game/objects/DrawRecordConstants.hpp"
 #include "game/movement/WalkRegistry.hpp"
+#include "game/objects/DrawRecordConstants.hpp"
 #include "game/CTextMsgHandler.hpp"
+#include "game/objects/DrawRecordConstants.hpp"
 
 namespace game::simulation {
 
 /* the two flags of the step (bytes): either one runs the helper 0x470E50 (their names are not known) */
-#define SHIP_FLAG_A               0x00794C02u
-#define SHIP_FLAG_B               0x00794BCCu
 /* the helpers of the step (thiscall, no arguments; not rebuilt) */
 #define SHIP_HELPER_470E50        0x00470E50u
 #define SHIP_HELPER_46A020        0x0046A020u
 /* the graphics object (the global CGfxManager) and the result buffer that the sprite is written to */
 #define SHIP_GFX_OBJECT           0x00A32A1Cu
-#define SHIP_RESULT_ADDR          0x00732C98u
 /* the globals that the step sets */
 #define SHIP_TABLE_ADDR           0x007D19C4u   /* 48-byte records; the byte at +0 by the high nibble of the byte at +0x20 */
-#define SHIP_GLOBAL_F60           0x00732F60u   /* set to 2 */
-#define SHIP_GLOBAL_F62           0x00732F62u   /* 1 when (state & 0x80100) == 0x100, else 0 */
-#define SHIP_GLOBAL_F63           0x00732F63u   /* the record byte */
-#define SHIP_GLOBAL_F64           0x00732F64u   /* the byte at +0x45 */
-#define SHIP_GLOBAL_F65           0x00732F65u   /* the byte at +0x44 */
-#define SHIP_KIND_BYTE            0x00732CAEu   /* 0x1B when state bit 9 is set, 0x59 when bit 10 is set (else unchanged) */
-#define SHIP_FRAME_BYTE           0x00732CACu   /* cleared by the step */
-#define SHIP_DWORD_F4             0x00732CF4u   /* 0xFFFE minus the product of two words, unless state bit 25 is set */
 /* the fields of the ship */
 #define SHIP_OFF_STATE            0x14u         /* state dword (bit 9 and bit 10 select the kind byte, bits 7, 8, 25 are read) */
 #define SHIP_OFF_FLAGS20          0x20u         /* byte: low nibble is the frame index, high nibble the record of the table */
@@ -91,7 +88,7 @@ void CShip::Write(msvc6::OStream &stream)
 void *CShip::Step()
 {
     /* the flags: either one runs the helper 0x470E50 */
-    if (GAME_VAR(uint8_t, SHIP_FLAG_A) != 0 || GAME_VAR(uint8_t, SHIP_FLAG_B) != 0) {
+    if (GAME_VAR(uint8_t, draw::kPickFlagA) != 0 || GAME_VAR(uint8_t, draw::kPickFlagB) != 0) {
         ((void(CC_THISCALL *)(void *))(uintptr_t)SHIP_HELPER_470E50)(this);
     }
     ((void(CC_THISCALL *)(void *))(uintptr_t)SHIP_HELPER_46A020)(this);
@@ -106,7 +103,7 @@ void *CShip::Step()
         const int32_t dir = (int8_t)GAME_VAR(uint8_t, (uintptr_t)this + SHIP_OFF_DIR44);
         const uint16_t word26 = GAME_VAR(uint16_t, (uintptr_t)this + SHIP_OFF_FLAGS26);
         resources::CGfxManager *gfx = static_cast<resources::CGfxManager *>(GAME_VAR(void *, SHIP_GFX_OBJECT));
-        uintptr_t *out = (uintptr_t *)(uintptr_t)SHIP_RESULT_ADDR;
+        uintptr_t *out = (uintptr_t *)(uintptr_t)draw::kRecordBlock;
 
         if (GAME_VAR(uint8_t, (uintptr_t)this + SHIP_OFF_FLAG64) & 8) {
             /* the second path: the job is the type's +0x1C when the word at +0x26 equals the type's +0x18 */
@@ -121,24 +118,24 @@ void *CShip::Step()
     /* the common tail: the sprite's record and the globals */
     const uint8_t high = (uint8_t)(GAME_VAR(uint8_t, (uintptr_t)this + SHIP_OFF_FLAGS20) >> 4);
     const uint8_t *record = (const uint8_t *)(uintptr_t)(SHIP_TABLE_ADDR + 48u * high);
-    GAME_VAR(uint8_t, SHIP_GLOBAL_F63) = record[0];
-    GAME_VAR(uint8_t, SHIP_GLOBAL_F65) = GAME_VAR(uint8_t, (uintptr_t)this + SHIP_OFF_DIR44);
-    GAME_VAR(uint8_t, SHIP_GLOBAL_F64) = GAME_VAR(uint8_t, (uintptr_t)this + SHIP_OFF_BYTE45);
-    GAME_VAR(uint8_t, SHIP_GLOBAL_F60) = 2;
+    GAME_VAR(uint8_t, draw::kRecordByte) = record[0];
+    GAME_VAR(uint8_t, draw::kDirection) = GAME_VAR(uint8_t, (uintptr_t)this + SHIP_OFF_DIR44);
+    GAME_VAR(uint8_t, draw::kByte45) = GAME_VAR(uint8_t, (uintptr_t)this + SHIP_OFF_BYTE45);
+    GAME_VAR(uint8_t, draw::kKind) = 2;
     const uint32_t state = GAME_VAR(uint32_t, (uintptr_t)this + SHIP_OFF_STATE);
-    GAME_VAR(uint8_t, SHIP_GLOBAL_F62) = (uint8_t)(((state & 0x00080100u) == 0x100u) ? 1 : 0);
+    GAME_VAR(uint8_t, draw::kFlag) = (uint8_t)(((state & 0x00080100u) == 0x100u) ? 1 : 0);
     if (state & 0x00000200u) {
-        GAME_VAR(uint8_t, SHIP_KIND_BYTE) = 0x1B;
+        GAME_VAR(uint8_t, draw::kStateKind) = 0x1B;
     } else if (state & 0x00000400u) {
-        GAME_VAR(uint8_t, SHIP_KIND_BYTE) = 0x59;
+        GAME_VAR(uint8_t, draw::kStateKind) = 0x59;
     }
-    GAME_VAR(uint8_t, SHIP_FRAME_BYTE) = 0;
+    GAME_VAR(uint8_t, GAME_VAR(uint8_t, draw::kFrameByte)) = 0;
     if ((state & 0x02000000u) == 0) {
         const uint32_t product = (uint32_t)GAME_VAR(uint16_t, (uintptr_t)this + SHIP_OFF_WORD7C)
                                * (uint32_t)GAME_VAR(uint16_t, (uintptr_t)this + SHIP_OFF_WORD78);
-        GAME_VAR(uint32_t, SHIP_DWORD_F4) = 0x0000FFFEu - product;
+        GAME_VAR(uint32_t, draw::kDwordF4) = 0x0000FFFEu - product;
     }
-    return (void *)(uintptr_t)SHIP_RESULT_ADDR;
+    return (void *)(uintptr_t)draw::kRecordBlock;
 }
 
 }

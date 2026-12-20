@@ -4,6 +4,7 @@
  */
 #include "game/map/Landscape.hpp"
 #include "s4.h"
+#include "game/objects/DrawRecordConstants.hpp"
 #include "game/CGameClock.hpp"
 #include "msvc6_stream.h"
 #include "game/objects/CDecoObject.hpp"
@@ -147,11 +148,11 @@ void *CDecoObject::Tick()
         }
     }
     S4R_GfxGetObjectImage(static_cast<resources::CGfxManager *>(GAME_VAR(void *, 0x00A32A1C)),
-                                     reinterpret_cast<resources::GfxImage *>(uintptr_t(0x00732C98)), word26, byte24, 1); /* 0x5864E0 */
-    GAME_VAR(uint8_t, 0x00732F60) = (word0C == 0x7B) ? 0x10 : (uint8_t)kind;
-    GAME_VAR(uint8_t, 0x00732CAE) = 0;
-    GAME_VAR(uint8_t, 0x00732F62) = ((field14 & 0x80100) == 0x100) ? 1 : 0;
-    return (void *)(uintptr_t)0x00732C98;   /* 0x40DE68: mov eax, 0x732c98 (the result of the tick) */
+                                     reinterpret_cast<resources::GfxImage *>(uintptr_t(draw::kRecordBlock)), word26, byte24, 1); /* 0x5864E0 */
+    GAME_VAR(uint8_t, draw::kKind) = (word0C == 0x7B) ? 0x10 : (uint8_t)kind;
+    GAME_VAR(uint8_t, draw::kStateKind) = 0;
+    GAME_VAR(uint8_t, draw::kFlag) = ((field14 & 0x80100) == 0x100) ? 1 : 0;
+    return (void *)(uintptr_t)draw::kRecordBlock;   /* 0x40DE68: mov eax, 0x732c98 (the result of the tick) */
 }
 
 /* 0x40DA30 (thiscall, six arguments; ret 0x18): the deco object's constructor (the vtable 0x5C25A4). The base constructor

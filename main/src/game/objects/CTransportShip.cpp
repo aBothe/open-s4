@@ -6,11 +6,17 @@
  * the step, as in the original. The frame byte goes to 0x732CAC; the returned address is 0x732C98.
  */
 #include "game/objects/CTransportShip.hpp"
+#include "game/objects/DrawRecordConstants.hpp"
 #include "game/CGameClock.hpp"
+#include "game/objects/DrawRecordConstants.hpp"
 #include "game/ObjectByteFields.hpp"
+#include "game/objects/DrawRecordConstants.hpp"
 #include "game/ObjectTaskDispatch.hpp"
+#include "game/objects/DrawRecordConstants.hpp"
 #include "engine/IEventEngine.hpp"
+#include "game/objects/DrawRecordConstants.hpp"
 #include "game/info/CVehicleLoadInfo.hpp"
+#include "game/objects/DrawRecordConstants.hpp"
 
 namespace game::simulation {
 
@@ -18,17 +24,15 @@ namespace game::simulation {
 #define TRANSPORT_STATE_OFFSET    0x14u
 #define TRANSPORT_FRAME_FLAG      0x00000400u
 /* the frame byte of the transport ship and the address of the returned result */
-#define TRANSPORT_FRAME_BYTE      ((uint8_t *)(uintptr_t)0x00732CACu)
-#define TRANSPORT_RESULT_ADDR     0x00732C98u
 
 void *CTransportShip::StepAndDraw()
 {
     Step();
     const uint32_t state = *(const uint32_t *)((const uint8_t *)this + TRANSPORT_STATE_OFFSET);
     if (state & TRANSPORT_FRAME_FLAG) {
-        *TRANSPORT_FRAME_BYTE = (uint8_t)HealthFrame();
+        GAME_VAR(uint8_t, draw::kFrameByte) = (uint8_t)HealthFrame();
     }
-    return (void *)(uintptr_t)TRANSPORT_RESULT_ADDR;
+    return (void *)(uintptr_t)draw::kRecordBlock;
 }
 
 }

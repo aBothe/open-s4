@@ -8,6 +8,7 @@
  *   with no HasWork bump.
  */
 #include "s4.h"
+#include "game/objects/DrawRecordConstants.hpp"
 #include "msvc6_stream.h"
 #include "game/objects/CWheeler.hpp"
 #include "game/EntityLoad.hpp"
@@ -27,10 +28,10 @@ void game::simulation::CWheeler::Write(msvc6::OStream &stream)
 
 void *game::simulation::CWheeler::StepAndDraw()
 {
-    const uint32_t kOutAddr = 0x00732C98u;
+    const uint32_t kOutAddr = draw::kRecordBlock;
     uint8_t *self8 = reinterpret_cast<uint8_t *>(this);
 
-    if (GAME_VAR(uint8_t, 0x00794C02u) != 0 || GAME_VAR(uint8_t, 0x00794BCCu) != 0) {
+    if (GAME_VAR(uint8_t, draw::kPickFlagA) != 0 || GAME_VAR(uint8_t, draw::kPickFlagB) != 0) {
         ((void(CC_THISCALL *)(void *))(uintptr_t)0x00470E50u)(this);
     }
     ((void(CC_THISCALL *)(void *))(uintptr_t)0x0046A020u)(this);
@@ -51,27 +52,27 @@ void *game::simulation::CWheeler::StepAndDraw()
     /* the common tail: the record of the cell's table and the globals */
     const uint8_t high = (uint8_t)(GAME_VAR(uint8_t, (uintptr_t)self8 + 0x20u) >> 4);
     const uint8_t *record = (const uint8_t *)(uintptr_t)(0x007D19C4u + 48u * high);
-    GAME_VAR(uint8_t, 0x00732F63u) = record[0];
-    GAME_VAR(uint8_t, 0x00732F65u) = GAME_VAR(uint8_t, (uintptr_t)self8 + 0x44u);
-    GAME_VAR(uint8_t, 0x00732F64u) = GAME_VAR(uint8_t, (uintptr_t)self8 + 0x45u);
-    GAME_VAR(uint8_t, 0x00732F60u) = 4;
-    GAME_VAR(uint8_t, 0x00732F62u) = ((GAME_VAR(uint32_t, (uintptr_t)self8 + 0x14u) & 0x80100u) == 0x100u) ? 1 : 0;
+    GAME_VAR(uint8_t, draw::kRecordByte) = record[0];
+    GAME_VAR(uint8_t, draw::kDirection) = GAME_VAR(uint8_t, (uintptr_t)self8 + 0x44u);
+    GAME_VAR(uint8_t, draw::kByte45) = GAME_VAR(uint8_t, (uintptr_t)self8 + 0x45u);
+    GAME_VAR(uint8_t, draw::kKind) = 4;
+    GAME_VAR(uint8_t, draw::kFlag) = ((GAME_VAR(uint32_t, (uintptr_t)self8 + 0x14u) & 0x80100u) == 0x100u) ? 1 : 0;
 
     if (GAME_VAR(uint32_t, (uintptr_t)self8 + 0x14u) & 0x1000000u) {
         const int a = GAME_VAR(uint8_t, (uintptr_t)self8 + 0x20u) & 0x0Fu;
         S4R_GfxGetImage30(gfx, out, a, 0x2Eu, 2, 0u, 0u, 0);
         const uint32_t product = (uint32_t)GAME_VAR(uint16_t, (uintptr_t)self8 + 0x7Cu) *
                                  (uint32_t)GAME_VAR(uint16_t, (uintptr_t)self8 + 0x78u);
-        GAME_VAR(uint32_t, 0x00732CF4u) = 0xFFFEu - product;
+        GAME_VAR(uint32_t, draw::kDwordF4) = 0xFFFEu - product;
     }
 
     const uint32_t state = GAME_VAR(uint32_t, (uintptr_t)self8 + 0x14u);
     if (state & 0x200u) {
-        GAME_VAR(uint8_t, 0x00732CAEu) = 0x49;
+        GAME_VAR(uint8_t, draw::kStateKind) = 0x49;
         return (void *)(uintptr_t)kOutAddr;
     }
     if (state & 0x400u) {
-        GAME_VAR(uint8_t, 0x00732CAEu) = 0x5A;
+        GAME_VAR(uint8_t, draw::kStateKind) = 0x5A;
     }
     return (void *)(uintptr_t)kOutAddr;
 }

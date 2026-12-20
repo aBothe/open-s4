@@ -11,6 +11,7 @@
  *   ship step 0x467600 (not rebuilt).
  */
 #include "s4.h"
+#include "game/objects/DrawRecordConstants.hpp"
 #include "game/objects/CVehicle.hpp"
 #include "game/CEntityTask.hpp"
 #include "game/CGameClock.hpp"
@@ -226,7 +227,7 @@ void game::simulation::CVehicle::DrawSprite()
     const uint32_t job = (word0 == 0) ? *reinterpret_cast<const uint32_t *>(type + 0x1C)
                                       : *reinterpret_cast<const uint32_t *>(type + 0x20) + word0 - 1u;
     resources::CGfxManager *gfx = static_cast<resources::CGfxManager *>(GAME_VAR(void *, 0x00A32A1C));
-    S4R_GfxGetImage30(gfx, reinterpret_cast<uintptr_t *>(uintptr_t(0x00732C98)), a, job, static_cast<int>(dir), frame, 0u, 0);
+    S4R_GfxGetImage30(gfx, reinterpret_cast<uintptr_t *>(uintptr_t(draw::kRecordBlock)), a, job, static_cast<int>(dir), frame, 0u, 0);
     GAME_VAR(uint32_t, 0x00732CA4) = 0;
 }
 

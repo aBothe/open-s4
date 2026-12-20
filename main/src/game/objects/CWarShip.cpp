@@ -7,6 +7,7 @@
 
 #include "msvc6.h"
 #include "s4.h"
+#include "game/objects/DrawRecordConstants.hpp"
 #include "game/objects/CWarShip.hpp"
 #include "util/BlockPool.hpp"
 
@@ -50,11 +51,11 @@ uint32_t game::simulation::CWarShip::StepAndDraw()
     ((void(CC_THISCALL *)(void *))0x00467600u)(this);
     if ((*reinterpret_cast<const uint32_t *>(self + 0x14) & 0x200u) != 0) {
         const uint8_t ratio = ((uint8_t(CC_THISCALL *)(void *))0x00467D30u)(this);
-        *reinterpret_cast<uint8_t *>(0x00732CACu) = ratio;
+        *reinterpret_cast<uint8_t *>(draw::kFrameByte) = ratio;
         const uint8_t level = ((uint8_t(CC_THISCALL *)(void *))0x0046D1F0u)(this);
-        *reinterpret_cast<uint8_t *>(0x00732CADu) = level;
+        *reinterpret_cast<uint8_t *>(draw::kLevelByte) = level;
     }
-    return 0x00732C98u;
+    return draw::kRecordBlock;
 }
 
 uint32_t CC_THISCALL S4R_CWarShip_StepAndDraw(game::simulation::CWarShip *self)

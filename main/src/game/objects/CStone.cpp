@@ -3,6 +3,7 @@
  * of CStone (CStone.hpp).
  */
 #include "s4.h"
+#include "game/objects/DrawRecordConstants.hpp"
 #include "game/objects/CStone.hpp"
 #include "game/CDecoObjects.hpp"
 #include "game/objects/CDecoObject.hpp"
@@ -112,12 +113,12 @@ uint32_t game::simulation::CStone::StepAndDraw()
         return 0;
     CDecoObject *deco = reinterpret_cast<CDecoObject *>(this);
     resources::CGfxManager *manager = static_cast<resources::CGfxManager *>(GAME_VAR(void *, 0x00A32A1C));
-    S4R_GfxGetObjectImage(manager, reinterpret_cast<resources::GfxImage *>(uintptr_t(0x00732C98)), deco->word26, 0, byte21);
-    GAME_VAR(uint8_t, 0x00732F60) = 0x10;
+    S4R_GfxGetObjectImage(manager, reinterpret_cast<resources::GfxImage *>(uintptr_t(draw::kRecordBlock)), deco->word26, 0, byte21);
+    GAME_VAR(uint8_t, draw::kKind) = 0x10;
     const int flags = field14 & 0x80100;
-    GAME_VAR(uint8_t, 0x00732CAE) = 0;
-    GAME_VAR(uint8_t, 0x00732F62) = (flags == 0x100) ? 1 : 0;
-    return 0x00732C98u;
+    GAME_VAR(uint8_t, draw::kStateKind) = 0;
+    GAME_VAR(uint8_t, draw::kFlag) = (flags == 0x100) ? 1 : 0;
+    return draw::kRecordBlock;
 }
 
 uint32_t CC_THISCALL S4R_CStone_StepAndDraw(game::simulation::CStone *self)

@@ -6,9 +6,13 @@
  * the step, as in the original. The frame byte goes to 0x732CAC; the returned address is 0x732C98.
  */
 #include "game/objects/CFerryShip.hpp"
+#include "game/objects/DrawRecordConstants.hpp"
 #include "game/CObjectList.hpp"
+#include "game/objects/DrawRecordConstants.hpp"
 #include "game/map/HexDistance.hpp"
+#include "game/objects/DrawRecordConstants.hpp"
 #include "game/map/Landscape.hpp"
+#include "game/objects/DrawRecordConstants.hpp"
 
 namespace game::simulation {
 
@@ -16,17 +20,15 @@ namespace game::simulation {
 #define FERRY_STATE_OFFSET        0x14u
 #define FERRY_FRAME_FLAG          0x00000200u
 /* the frame byte of the ferry ship and the address of the returned result */
-#define FERRY_FRAME_BYTE          ((uint8_t *)(uintptr_t)0x00732CACu)
-#define FERRY_RESULT_ADDR         0x00732C98u
 
 void *CFerryShip::StepAndDraw()
 {
     Step();
     const uint32_t state = *(const uint32_t *)((const uint8_t *)this + FERRY_STATE_OFFSET);
     if (state & FERRY_FRAME_FLAG) {
-        *FERRY_FRAME_BYTE = (uint8_t)HealthFrame();
+        GAME_VAR(uint8_t, draw::kFrameByte) = (uint8_t)HealthFrame();
     }
-    return (void *)(uintptr_t)FERRY_RESULT_ADDR;
+    return (void *)(uintptr_t)draw::kRecordBlock;
 }
 
 }

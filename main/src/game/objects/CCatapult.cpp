@@ -9,6 +9,7 @@
 
 #include "msvc6.h"
 #include "s4.h"
+#include "game/objects/DrawRecordConstants.hpp"
 #include "game/objects/CCatapult.hpp"
 #include "game/objects/CPile.hpp"
 #include "game/objects/ObjectBase.hpp"
@@ -335,10 +336,10 @@ uint32_t game::simulation::CCatapult::StepAndDraw()
     ((void(CC_THISCALL *)(void *))0x46E5E0u)(this);
     const uint32_t flags = *reinterpret_cast<uint32_t *>(reinterpret_cast<uint8_t *>(this) + 0x14);
     if ((flags & 0x200u) != 0) {
-        *reinterpret_cast<uint8_t *>(0x732CACu) = static_cast<uint8_t>(RatioTableEntry());
-        *reinterpret_cast<uint8_t *>(0x732CADu) = static_cast<uint8_t>(LevelTableEntry());
+        *reinterpret_cast<uint8_t *>(draw::kFrameByte) = static_cast<uint8_t>(RatioTableEntry());
+        *reinterpret_cast<uint8_t *>(draw::kLevelByte) = static_cast<uint8_t>(LevelTableEntry());
     }
-    return 0x732C98u;
+    return draw::kRecordBlock;
 }
 
 CC_THISCALL uint32_t S4R_CCatapult_StepAndDraw(game::simulation::CCatapult *self)
