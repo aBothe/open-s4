@@ -10,6 +10,7 @@
  */
 #include "s4.h"
 #include "game/objects/CCatapultMixin.hpp"
+#include "game/OwnerNotify.hpp"
 #include "game/movement/CWalking.hpp"
 #include "game/map/Landscape.hpp"
 #include "game/map/MapPosition.hpp"
@@ -146,6 +147,19 @@ void CC_THISCALL S4R_CCatapultMixin_Slot3(game::simulation::CCatapultMixin *self
 {
     self->Slot3(unusedA, id, unusedC);
     S4R_NO_TAIL_JUMP();   /* keeps the ret 0xC of this function */
+}
+
+/* 0x4639E0 (slot 10, thiscall, ret 0): NotifyOwner. The original is a jump to NotifyOwnerObject (0x46E0D0) with ecx unchanged. */
+void game::simulation::CCatapultMixin::NotifyOwner()
+{
+    S4R_NotifyOwnerObject(reinterpret_cast<game::simulation::MovingEntity *>(this));
+}
+
+void CC_THISCALL S4R_CCatapultMixin_NotifyOwner(game::simulation::CCatapultMixin *self)
+{
+    self->NotifyOwner();
+    /* not a tail call: a jump at the end would hide this slot's ret 0 from tools/checkrets.py */
+    __asm__ __volatile__("" ::: "memory");
 }
 
 void CC_THISCALL S4R_CCatapultMixin_Slot4(game::simulation::CCatapultMixin *self, uint32_t unusedA)
