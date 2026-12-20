@@ -1,0 +1,197 @@
+/**
+ * @file RangeTally.cpp
+ * @brief RangeTally (RangeTally.hpp): the object tally of a range, at 0x51D530.
+ */
+#include "s4.h"
+#include "game/astar/RangeTally.hpp"
+#include "game/astar/RangeCells.hpp"
+#include "game/astar/AStarTiling.hpp"
+
+namespace game::astar {
+
+namespace {
+
+/* the object table 0x738A4C: the object of an id */
+const uint8_t *ObjectOfId(uint32_t id)
+{
+    return *reinterpret_cast<const uint8_t *const *>(0x00738A4C + 4 * id);
+}
+
+/* the sector of a tile record (the low word of the dword at +0 of the record at 0x9040FC, 20 bytes each) */
+uint32_t SectorOfRecord(uint32_t rec)
+{
+    return *reinterpret_cast<const uint32_t *>(0x009040FC + 20 * rec) & 0xFFFFu;
+}
+
+/* frame slots of the original, by its address offset from the frame base (after the pushes; the loop body pushes one more dword,
+   so the body reads the same slots four bytes higher). Index = offset / 4. */
+constexpr uint32_t kSlotCount0 = 0x14 / 4;  /* cnt[0] at 0x14, cnt[1] at 0x18, cnt[2] at 0x1C, cnt[3] at 0x20 */
+constexpr uint32_t kSlotSum0 = 0x20 / 4;    /* sum[0] at 0x20, sum[1] at 0x24, sum[2] at 0x28, sum[3] at 0x2C (shares the team mask) */
+constexpr uint32_t kSlotMask = 0x2C / 4;    /* the team mask of the player, read on each object */
+
+} /* namespace */
+
+/* 0x51D530 (cdecl, five arguments; ret 0): Count. The frame slots of the original are kept in one array, so the sharing of the
+   count and sum slots is reproduced: cnt[3] is the sum[0] slot, and sum[3] is the team mask slot. */
+void RangeTally::Count(uint32_t *out, int32_t x, int32_t y, int32_t radius, int32_t player)
+{
+    const int32_t width = *reinterpret_cast<const int32_t *>(0x006829A8);
+    const uint16_t *cellRec = *reinterpret_cast<const uint16_t *const *>(0x00681DFC);
+    const uint16_t *tileA = *reinterpret_cast<const uint16_t *const *>(0x009A4124);
+    const uint32_t key = SectorOfRecord(cellRec[width * y + x]);
+
+    RangeCells cells;
+    cells.Fill(x, y, radius);
+
+    uint32_t slot[0x30 / 4] = {};
+    slot[kSlotMask] = reinterpret_cast<const uint32_t *>(0x00807700)[player];
+
+    const int32_t count = static_cast<int32_t>(cells.count);
+    for (int32_t i = 0; i < count; ++i) {
+        const int32_t cx = cells.cells[i].x;
+        const int32_t cy = cells.cells[i].y;
+        const uint32_t block = static_cast<uint32_t>((cy << 6) + cx);
+        uint32_t id = *reinterpret_cast<const uint16_t *>(0x009A4690 + 20 * block);
+        while (id != 0) {
+            const uint8_t *o = ObjectOfId(id);
+            const uint32_t type = *reinterpret_cast<const uint32_t *>(o + 0x14) & 0xF;
+            if (((1u << type) & 0x3Cu) != 0) {
+                const uint32_t pos = *reinterpret_cast<const uint32_t *>(o + 0x18);
+                const int32_t row = static_cast<int32_t>(pos) >> 16;
+                const int32_t col = static_cast<int32_t>(pos & 0xFFFFu);
+                if (SectorOfRecord(tileA[width * row + col]) == key) {
+                    const int32_t dist = AxisDistance(col - x, row - y);
+                    if (dist <= radius) {
+                        const uint32_t g = static_cast<uint32_t>(o[0x20]) >> 4;
+                        const int32_t bit = static_cast<int32_t>(1u << (g & 31u)) >> 1;
+                        const uint32_t notAlly = (static_cast<uint32_t>(bit) & slot[kSlotMask]) != 0 ? 0u : 1u;
+                        const uint32_t own = g == static_cast<uint32_t>(player) ? 1u : 0u;
+                        const uint32_t idx = own + 2u * notAlly;
+                        slot[kSlotCount0 + idx] += 1;
+                        const uint32_t kind = *reinterpret_cast<const uint16_t *>(o + 0x0C);
+                        int32_t w = static_cast<int32_t>(*reinterpret_cast<const uint32_t *>(0x009B8B90 + 4 * kind) << 4);
+                        if (dist > 12)
+                            w /= dist;
+                        slot[kSlotSum0 + idx] += static_cast<uint32_t>(w);
+                    }
+                }
+            }
+            id = *reinterpret_cast<const uint16_t *>(o + 0x1E);
+        }
+    }
+
+    out[0] = slot[kSlotCount0 + 1];
+    out[1] = slot[kSlotCount0 + 0];
+    out[2] = slot[kSlotCount0 + 1];
+    out[3] = slot[kSlotSum0 + 0];
+    out[4] = slot[kSlotCount0 + 2];
+    out[5] = slot[kSlotSum0 + 1];
+}
+
+/* 0x51D740 (cdecl, five arguments; ret 0): CountLinked. The original's frame is kept as one byte array, addressed by the original's
+   offsets (the frame base is the position after the three pushes; the loop body pushes one more dword, so the body's offsets are
+   the frame offsets of the original plus four, and the port uses the frame offsets). The RangeCells local sits at frame 0x68, so its
+   count is the slot at 0x68 and its cells start at 0x70, as in the original. */
+void RangeTally::CountLinked(uint32_t *out, int32_t x, int32_t y, int32_t radius, int32_t player)
+{
+    alignas(8) uint8_t frame[0x170] = {};
+    auto at = [&frame](uint32_t off) -> uint32_t & { return *reinterpret_cast<uint32_t *>(frame + off); };
+
+    const int32_t width = *reinterpret_cast<const int32_t *>(0x006829A8);
+    const uint16_t *cellRec = *reinterpret_cast<const uint16_t *const *>(0x00681DFC);
+    const uint16_t *tileA = *reinterpret_cast<const uint16_t *const *>(0x009A4124);
+    at(0x4C) = SectorOfRecord(cellRec[width * y + x]);
+
+    auto *rc = reinterpret_cast<RangeCells *>(frame + 0x68);
+    rc->Fill(x, y, radius);
+    at(0x20) = reinterpret_cast<const uint32_t *>(0x00807700)[player];
+
+    const int32_t count = static_cast<int32_t>(rc->count);
+    for (int32_t i = 0; i < count; ++i) {
+        const int32_t cx = rc->cells[i].x;
+        const int32_t cy = rc->cells[i].y;
+        uint32_t id = *reinterpret_cast<const uint16_t *>(0x009A4698 + 20 * static_cast<uint32_t>((cy << 6) + cx));
+        while (id != 0) {
+            const uint8_t *obj = ObjectOfId(id);
+            at(0x3C) = static_cast<uint32_t>(reinterpret_cast<uintptr_t>(obj));
+            const uint32_t type = *reinterpret_cast<const uint32_t *>(obj + 0x14) & 0xF;
+            if (type == 0xC) {
+                const uint32_t pos = *reinterpret_cast<const uint32_t *>(obj + 0x4C);
+                const int32_t row = static_cast<int32_t>(pos) >> 16;
+                const int32_t col = static_cast<int32_t>(pos & 0xFFFFu);
+                if (SectorOfRecord(tileA[width * row + col]) == at(0x4C)) {
+                    const int32_t dx = col - x;
+                    const int32_t dy = row - y;
+                    const int32_t dist = AxisDistance(dx, dy);
+                    if (dist <= radius) {
+                        const uint32_t g = static_cast<uint32_t>(obj[0x20]) >> 4;
+                        const int32_t bit = static_cast<int32_t>(1u << (g & 31u)) >> 1;
+                        const uint32_t notAlly = (static_cast<uint32_t>(bit) & at(0x20)) != 0 ? 0u : 1u;
+                        const uint32_t own = g == static_cast<uint32_t>(player) ? 1u : 0u;
+                        const uint32_t idx = own + 2u * notAlly;
+                        at(0x30 + 4 * idx) += 1;
+                        const uint32_t kind = *reinterpret_cast<const uint16_t *>(obj + 0x0C);
+                        uint32_t inc = 1;
+                        if (kind == 0x2F)
+                            inc = 2;
+                        else if (kind == 0x30)
+                            inc = 4;
+                        at(0x40 + 4 * idx) += inc;
+
+                        uint32_t n2 = 0, n3 = 0;
+                        int32_t weight = 0;
+                        if ((*reinterpret_cast<const uint32_t *>(obj + 0x14) & 0x2000000u) != 0) {
+                            const uint8_t *lst = *reinterpret_cast<const uint8_t *const *>(obj + 0x58) + 0x1A8;
+                            const uint32_t begin = *reinterpret_cast<const uint32_t *>(lst + 4);
+                            const uint32_t end = *reinterpret_cast<const uint32_t *>(lst + 8);
+                            const int32_t m = begin != 0 ? static_cast<int32_t>(end - begin) >> 1 : 0;
+                            for (int32_t j = 0; j < m; ++j) {
+                                const uint32_t eid = *reinterpret_cast<const uint16_t *>(static_cast<uintptr_t>(begin) + 2u * j);
+                                if (eid == 0)
+                                    continue;
+                                const uint8_t *o2 = ObjectOfId(eid);
+                                const uint32_t t2 = *reinterpret_cast<const uint32_t *>(o2 + 0x14) & 0xF;
+                                const uint32_t k2 = *reinterpret_cast<const uint16_t *>(o2 + 0x0C);
+                                int32_t w = static_cast<int32_t>(*reinterpret_cast<const uint32_t *>(0x009B8B90 + 4 * k2) << 4);
+                                if (dist > 12)
+                                    w /= dist;
+                                if (t2 == 3) {
+                                    ++n3;
+                                    weight += 2 * w;
+                                } else if (t2 == 2) {
+                                    ++n2;
+                                    weight += w;
+                                }
+                            }
+                            at(0x50 + 4 * idx) += n3;
+                            at(0x24 + 4 * idx) += n2;
+                            at(0x5C + 4 * idx) += static_cast<uint32_t>(weight);
+                        }
+                        /* the object pointer is read back from its slot, as the original does after the list */
+                        obj = reinterpret_cast<const uint8_t *>(static_cast<uintptr_t>(at(0x3C)));
+                    }
+                }
+            }
+            id = *reinterpret_cast<const uint16_t *>(obj + 0x1E);
+        }
+    }
+
+    out[0] = at(0x34);
+    out[1] = at(0x2C);
+    out[2] = at(0x58);
+    out[3] = at(0x60) + at(0x44);
+}
+
+} /* namespace game::astar */
+
+void CC_CDECL S4R_RangeTally_Count(uint32_t *out, int32_t x, int32_t y, int32_t radius, int32_t player)
+{
+    game::astar::RangeTally::Count(out, x, y, radius, player);
+    S4R_NO_TAIL_JUMP();
+}
+
+void CC_CDECL S4R_RangeTally_CountLinked(uint32_t *out, int32_t x, int32_t y, int32_t radius, int32_t player)
+{
+    game::astar::RangeTally::CountLinked(out, x, y, radius, player);
+    S4R_NO_TAIL_JUMP();
+}
