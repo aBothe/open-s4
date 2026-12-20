@@ -193,3 +193,18 @@ void CGameScriptManager::SaveChunk(void *s)
 /* hook entry points: stdcall, the object and the stream as the arguments (ret 8, the vtable calls them so) */
 void CC_STDCALL S4R_CGameScriptManager_LoadChunk(game::script::CGameScriptManager *self, void *s) { self->LoadChunk(s); }
 void CC_STDCALL S4R_CGameScriptManager_SaveChunk(game::script::CGameScriptManager *self, void *s) { self->SaveChunk(s); }
+
+/* the thunks of SScriptHandlers::Load (0x47D6C0) and Save (0x47D700): thiscall, the stream as the argument, ret 4 */
+void CC_THISCALL S4R_SScriptHandlers_Load(game::script::SScriptHandlers *self, void *s)
+{
+    self->Load(s);
+    /* not a tail call: a jump at the end would hide this slot's ret from tools/checkrets.py */
+    S4R_NO_TAIL_JUMP();
+}
+
+void CC_THISCALL S4R_SScriptHandlers_Save(game::script::SScriptHandlers *self, void *s)
+{
+    self->Save(s);
+    /* not a tail call: a jump at the end would hide this slot's ret from tools/checkrets.py */
+    S4R_NO_TAIL_JUMP();
+}
