@@ -137,6 +137,13 @@ public:
     /* 0x4AB2F0 (table offset 64): when the argument's dword +0xC is a pointer whose dword +4 is 0x1C, 0x426710 runs (esi, 0, the byte
        +0x69; cdecl, original); CLogic gets 0x426710 at +4, esi at +8 and the byte +0x69 at +0xC; returns false */
     bool SetLogicCallback(const uint8_t *source);
+    /* CLogic's command record: +4 the function, +8 the info object, +0xC the byte (the shared store of the register handlers) */
+    static void SetLogicCommand(const void *fn, const void *info, uint8_t flag);
+    /* 0x4AB460 (table offset 176), 0x4AB4A0 (offset 180), 0x4AB4E0 (offset 184): each runs its register function (cdecl: the info
+       object, 0, the byte +0x69; original, boundary) and stores the command with SetLogicCommand; returns false */
+    bool RegisterSettlerStatisticInfo(int unused);
+    bool RegisterFreeCarrierInfo(int unused);
+    bool RegisterSettlerProductionInfo(int unused);
 
     /* 0x4AA5F0 (thiscall, no stack argument; ret): stores the vtable, releases the owned blocks, then stores the final
      * vtable 0x5D7608 and frees the block at +4. */
@@ -201,5 +208,8 @@ bool CC_THISCALL S4R_CInputProcessor_BeginModeSeven(game::CInputProcessor *self,
 bool CC_THISCALL S4R_CInputProcessor_SetLogicFlagFromArgument(game::CInputProcessor *self, const uint8_t *source); /* 0x4AAC70 */
 bool CC_THISCALL S4R_CInputProcessor_CallFirstSelectedObject(game::CInputProcessor *self, int unused);            /* 0x4ABCA0 */
 bool CC_THISCALL S4R_CInputProcessor_SetLogicCallback(game::CInputProcessor *self, const uint8_t *source);        /* 0x4AB2F0 */
+bool CC_THISCALL S4R_CInputProcessor_RegisterSettlerStatisticInfo(game::CInputProcessor *self, int unused);   /* 0x4AB460 */
+bool CC_THISCALL S4R_CInputProcessor_RegisterFreeCarrierInfo(game::CInputProcessor *self, int unused);      /* 0x4AB4A0 */
+bool CC_THISCALL S4R_CInputProcessor_RegisterSettlerProductionInfo(game::CInputProcessor *self, int unused); /* 0x4AB4E0 */
 
 #endif

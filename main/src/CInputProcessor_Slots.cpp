@@ -168,11 +168,48 @@ bool CInputProcessor::SetLogicCallback(const uint8_t *source)
         /* 0x426710 (cdecl, three arguments: esi, 0, the byte +0x69; original): the boundary */
         const uint8_t flag = *(reinterpret_cast<const uint8_t *>(this) + 0x69);
         ((void (CC_CDECL *)(const void *, int, int))0x00426710)(esi, 0, flag);
-        uint8_t *logic = reinterpret_cast<uint8_t *>(simulation::CLogic::Current());
-        *reinterpret_cast<uint32_t *>(logic + 4) = 0x00426710u;
-        *reinterpret_cast<const uint8_t **>(logic + 8) = esi;
-        *(logic + 0xC) = flag;
+        SetLogicCommand(reinterpret_cast<const void *>(0x00426710u), esi, flag);
     }
+    return false;
+}
+
+/* CLogic's command record: the function at +4, the info object at +8 and the byte at +0xC */
+void CInputProcessor::SetLogicCommand(const void *fn, const void *info, uint8_t flag)
+{
+    uint8_t *logic = reinterpret_cast<uint8_t *>(simulation::CLogic::Current());
+    *reinterpret_cast<const void **>(logic + 4) = fn;
+    *reinterpret_cast<const void **>(logic + 8) = info;
+    *(logic + 0xC) = flag;
+}
+
+/* the register handlers (table offsets 176, 180 and 184): the register function runs as cdecl (info, 0, the byte +0x69) */
+static bool RunRegister(uint8_t flag69, const void *fn, const void *info)
+{
+    ((void (CC_CDECL *)(const void *, int, int))fn)(info, 0, flag69);
+    return false;
+}
+
+bool CInputProcessor::RegisterSettlerStatisticInfo(int)
+{
+    const uint8_t flag = *(reinterpret_cast<const uint8_t *>(this) + 0x69);
+    RunRegister(flag, reinterpret_cast<const void *>(0x004572E0u), reinterpret_cast<const void *>(0x00794868u));
+    SetLogicCommand(reinterpret_cast<const void *>(0x004572E0u), reinterpret_cast<const void *>(0x00794868u), flag);
+    return false;
+}
+
+bool CInputProcessor::RegisterFreeCarrierInfo(int)
+{
+    const uint8_t flag = *(reinterpret_cast<const uint8_t *>(this) + 0x69);
+    RunRegister(flag, reinterpret_cast<const void *>(0x00457800u), reinterpret_cast<const void *>(0x00793F70u));
+    SetLogicCommand(reinterpret_cast<const void *>(0x00457800u), reinterpret_cast<const void *>(0x00793F70u), flag);
+    return false;
+}
+
+bool CInputProcessor::RegisterSettlerProductionInfo(int)
+{
+    const uint8_t flag = *(reinterpret_cast<const uint8_t *>(this) + 0x69);
+    RunRegister(flag, reinterpret_cast<const void *>(0x00457620u), reinterpret_cast<const void *>(0x00794108u));
+    SetLogicCommand(reinterpret_cast<const void *>(0x00457620u), reinterpret_cast<const void *>(0x00794108u), flag);
     return false;
 }
 
@@ -300,6 +337,27 @@ bool CC_THISCALL S4R_CInputProcessor_CallFirstSelectedObject(game::CInputProcess
 bool CC_THISCALL S4R_CInputProcessor_SetLogicCallback(game::CInputProcessor *self, const uint8_t *source)
 {
     const bool r = self->SetLogicCallback(source);
+    S4R_NO_TAIL_JUMP(); /* no tail jump: the thunk must end in its own ret 4 (checkrets) */
+    return r;
+}
+
+bool CC_THISCALL S4R_CInputProcessor_RegisterSettlerStatisticInfo(game::CInputProcessor *self, int unused)
+{
+    const bool r = self->RegisterSettlerStatisticInfo(unused);
+    S4R_NO_TAIL_JUMP(); /* no tail jump: the thunk must end in its own ret 4 (checkrets) */
+    return r;
+}
+
+bool CC_THISCALL S4R_CInputProcessor_RegisterFreeCarrierInfo(game::CInputProcessor *self, int unused)
+{
+    const bool r = self->RegisterFreeCarrierInfo(unused);
+    S4R_NO_TAIL_JUMP(); /* no tail jump: the thunk must end in its own ret 4 (checkrets) */
+    return r;
+}
+
+bool CC_THISCALL S4R_CInputProcessor_RegisterSettlerProductionInfo(game::CInputProcessor *self, int unused)
+{
+    const bool r = self->RegisterSettlerProductionInfo(unused);
     S4R_NO_TAIL_JUMP(); /* no tail jump: the thunk must end in its own ret 4 (checkrets) */
     return r;
 }
