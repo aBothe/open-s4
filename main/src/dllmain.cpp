@@ -3671,6 +3671,9 @@ static const hooks::Hook kHooks[] = {
     {0x00513970, {0x8B, 0x91, 0x98, 0x0D, 0x00}, (void *)S4R_CAINormalSectorAI_HasChild, "sectors::CAINormalSectorAI::HasChild (0x513970)"},
     {0x00513A80, {0x53, 0x56, 0x8B, 0xF1, 0x33}, (void *)S4R_CAINormalSectorAI_PruneChildren, "sectors::CAINormalSectorAI::PruneChildren (0x513A80)"},
     {0x00507E10, {0x8B, 0x41, 0x08, 0x8B, 0x49}, (void *)S4R_CAINormalSectorAI_ChildRecord_PairIsValid, "sectors::CAINormalSectorAI::ChildRecord::PairIsValid (0x507E10)"},
+    {0x005097E0, {0x8B, 0x44, 0x24, 0x04, 0x3D}, (void *)S4R_CEcoSectorManager_SectorOwner, "ecosector::CEcoSectorManager::SectorOwner (0x5097E0)"},
+    {0x005097C0, {0x8B, 0x44, 0x24, 0x04, 0x3D}, (void *)S4R_CEcoSectorManager_SectorSerial, "ecosector::CEcoSectorManager::SectorSerial (0x5097C0)"},
+    {0x00509790, {0x8B, 0x44, 0x24, 0x04, 0x3D}, (void *)S4R_CEcoSectorManager_SerialMatches, "ecosector::CEcoSectorManager::SerialMatches (0x509790)"},
     /* CAIDarkTribeSectorAI: Load (slot 5) and Save (slot 6); the sub-objects' and the other slots' code stays original */
     {0x00511A90, {0x56, 0x8B, 0x74, 0x24, 0x08}, (void *)S4R_CAIDarkTribeSectorAI_Slot1, "sectors::CAIDarkTribeSectorAI::Slot1 (slot 1)"},
     {0x00510410, {0x8B, 0x4C, 0x24, 0x04, 0x85}, (void *)S4R_CAIDarkTribeSectorAI_Slot0, "sectors::CAIDarkTribeSectorAI::Slot0 (0x510410)"},

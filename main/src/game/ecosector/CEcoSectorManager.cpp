@@ -47,6 +47,57 @@ struct SectorSerialView {
 };
 static_assert(offsetof(SectorSerialView, serial) == 0xC, "sector serial at +0xC");
 
+/* 0x5097E0 (cdecl, one argument: the sector id): the owner byte (+0x12) of the sector with that id; 0 when the id is 0x4000 or
+   more or the entry is empty. */
+uint8_t CEcoSectorManager::SectorOwner(uint32_t id)
+{
+    if (id >= 0x4000u)
+        return 0;
+    const CEcoSector *sector = g_ecoSectorObjects[id];
+    if (sector == nullptr)
+        return 0;
+    return sector->owner;
+}
+
+/* 0x5097C0 (cdecl, one argument: the sector id): the serial (+0xC) of the sector with that id; 0 when the id is 0x4000 or more or
+   the entry is empty. */
+uint32_t CEcoSectorManager::SectorSerial(uint32_t id)
+{
+    if (id >= 0x4000u)
+        return 0;
+    const CEcoSector *sector = g_ecoSectorObjects[id];
+    if (sector == nullptr)
+        return 0;
+    return reinterpret_cast<const SectorSerialView *>(sector)->serial;
+}
+
+/* 0x509790 (cdecl, two arguments: the sector id, the serial): true when the sector with that id exists and its serial (+0xC) is
+   the serial given. A sector id of 0x4000 or more, or an empty entry, gives false. */
+bool CEcoSectorManager::SerialMatches(uint32_t id, uint32_t serial)
+{
+    if (id >= 0x4000u)
+        return false;
+    const CEcoSector *sector = g_ecoSectorObjects[id];
+    if (sector == nullptr)
+        return false;
+    return reinterpret_cast<const SectorSerialView *>(sector)->serial == serial;
+}
+
+uint8_t CC_CDECL S4R_CEcoSectorManager_SectorOwner(uint32_t id)
+{
+    return CEcoSectorManager::SectorOwner(id);
+}
+
+uint32_t CC_CDECL S4R_CEcoSectorManager_SectorSerial(uint32_t id)
+{
+    return CEcoSectorManager::SectorSerial(id);
+}
+
+uint8_t CC_CDECL S4R_CEcoSectorManager_SerialMatches(uint32_t id, uint32_t serial)
+{
+    return CEcoSectorManager::SerialMatches(id, serial) ? 1 : 0;
+}
+
 /* the event as the original builds it: no target handle (extra 0) */
 static void SendEvent(char *obj, unsigned lParam)
 {
