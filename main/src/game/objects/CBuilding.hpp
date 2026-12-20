@@ -6,15 +6,17 @@
    the class's own, so only CBuilding's vtable is named here.
 
    The role at +0x58 is an IBuildingRole (the building role interface, RTTI vtable 0x5C4244), not an ISettlerRole: the role factory
-   0x425A40 (building type -> role class, kept original) returns it, and the code calls only its slots 2 (scalar deleting, flag 1),
-   4 (0x41EDB0 calls slot 0x17 with this), 6 (the constructor passes this) and 0x17. The role is owned when the byte at +0x54 is set
-   (then the destructor frees it through slot 2). See BUGS.md and docs/open-points.md for the open part.
+   0x425A40 (building type -> role class, kept original) returns it, and the code calls these role slots: 2 (scalar deleting, flag 1),
+   4 (IBuildingRole::BaseStep, called by RoleBaseStep with this), 6 (the constructor passes this), 7 (Refresh), 23 (the event of
+   HandleEventInRole), 27 (ScaledCount, the damage of SubHealthByRole), 28 and 1 (the save), and 31 (RemoveIdAndNotifyRole).
+   The role is owned when the byte at +0x54 is set (then the destructor frees it through slot 2). See BUGS.md and docs/open-points.md
+   for the open part.
 
    The event vector at +0x34 is a msvc6::Vector<CEntityEvent> (its allocator object is the byte at +0x34, the three pointers at
    +0x38, +0x3C and +0x40) of 0x18-byte CEntityEvent records (vtable 0x5C2524). The allocator byte holds the byte the original's
    caller left at the id's address (the id's low byte, see CBuilding.cpp); it is not a flag.
-   The list at +0x5C is an MSVC6 std::list (its allocator object is the byte at +0x5C, the head node at +0x60, the size at +0x64);
-   its element is not known (the rebuilt code reads only the next pointers), so it stays as fields.
+   The object list at +0x5C is an ObjectIdList (game/objects/ObjectIdList.hpp, 12 bytes: the unused dword, the sentinel node at
+   +0x60, the count at +0x64), the list of the objects that are attached to this building (see NotifyEach and AppendIdAndNotify).
 
    Rebuilt here: the creation constructor 0x41EBB0, the load constructor 0x41EFF0, the destructor body 0x41EE60 and the scalar
    deleting destructor 0x41EDF0 (slot 2). Kept original: the after-load step 0x41F880, the sub-object helpers 0x4204B0, 0x420500, 0x4709C0, 0x47A340 and the
@@ -26,6 +28,7 @@
 #include "msvc6_stream.h"
 #include "msvc6_vector.h"
 #include "game/objects/ObjectBase.hpp"
+#include "game/objects/ObjectIdList.hpp"
 #include "game/CEntityEvent.hpp"
 
 namespace game {
@@ -44,7 +47,8 @@ public:
        the byte at +0x54, role the building role (+0x58), id the entity id. Returns the object. */
     /* 0x4203B0 (thiscall, no arguments; ret 0): virtual slot 25, the building's work of one tick: when no event was handled
        (ConvertEventIntoGoal), the role's slot 3 gets the building. */
-    /* 0x41EDA0 (thiscall, no arguments; ret 0; virtual slot 0): returns the global at 0x628180 (not named yet) */
+    /* 0x41EDA0 (thiscall, no arguments; ret 0; virtual slot 0): returns the global at 0x628180. The name is a guess: the global's
+       meaning is not known (no other reader of 0x628180 in the rebuild; the same shape as CPile's getter of 0x627750). */
     int32_t ReturnGlobal628180();
 
     /* 0x420400 (thiscall, one argument: the flag; ret 4; virtual slot 18): returns 0 when the flag is nonzero, else the word at +0x46 (word46), zero-extended */
@@ -62,10 +66,11 @@ public:
     /* 0x4203D0 (thiscall, two arguments: the flag, the value; ret 8; virtual slot 17): when the flag is zero, stores the low word of the value at +0x46 and sets bit 0x20 of the word at +0x14 when the value is above zero, else clears it */
     void SetWord46WhenZero(int32_t flag, int32_t value);
 
-    /* 0x420420 (thiscall, one argument: the value; ret 4; virtual slot 8): the role's slot 27 gives a count n; when n is above
-       zero the byte at +0x21 is lowered by n, or, when n reaches it, the byte is zeroed and, unless bit 0x20000000 of the dword at
-       +4 is set, the role's slot 29 gets this and 0x41FBA0 runs with 0 (that function is not rebuilt; the names are guesses) */
-    void CountDownByRole(int32_t arg);
+    /* 0x420420 (thiscall, one argument: the damage; ret 4; virtual slot 8, SubHealth): the building's override of ObjectBase::SubHealth.
+       The role's slot 27 (ScaledCount) gives the count n of the damage; when n is above zero it is taken from health (+0x21). When
+       n reaches the health, the health is zeroed and, unless bit 0x20000000 of serial (+0x04) is set, the role's slot 29 gets this
+       and 0x41FBA0 runs with 0 (that function is not rebuilt). The bit's meaning is not known. */
+    void SubHealthByRole(int32_t damage);
 
     /* 0x41F160 (thiscall, one argument: the stream; ret 4; virtual slot 1): the save of the building. The base part goes first
        (0x470B10, the shared base save), then the object list at +0x5C (WriteObjectIds), then the fields, each written as ' ' value ' ':
@@ -84,10 +89,11 @@ public:
        0x200) or 0 to 0x732CAE. The function returns 0x732C98 (eax, the pointer the role got). */
     void *StepAndDraw();
 
-    /* 0x470E50 (thiscall, no arguments; ret 0): the name is a guess. When the owner nibble (+0x20 >> 4) is the player 0x794BD0 and
-       the colour test (0x794BFC mode, 0x794BE4 saved) passes, and the IGfxEngine projection (0x5C1230) of +0x18 lies inside the
-       0x794BD4..0x794BE0 range, the 16-bit value at +0x08 is appended to the u16 vector 0x794BF0..0x794BF8 (0x794BE4 is saved
-       when 0x794BCC is 0). The vector grows by size + max(size,1) words through the game heap. */
+    /* 0x470E50 (thiscall, no arguments; ret 0): the name is a guess. This is not a building method of the original's code:
+       the function sits in the object range and tests the object's kind (8 is a building). When the owner nibble (+0x20 >> 4)
+       is the player 0x794BD0 and the colour test (0x794BFC mode, 0x794BE4 saved) passes, and the IGfxEngine projection (0x5C1230)
+       of +0x18 lies inside the 0x794BD4..0x794BE0 range, the 16-bit value at +0x08 is appended to the u16 vector
+       0x794BF0..0x794BF8 (0x794BE4 is saved when 0x794BCC is 0). The vector grows by size + max(size,1) words through the game heap. */
     void RecordOnScreenValue();
 
     /* 0x471130 (thiscall, one argument: the event; ret 4; virtual slot 20): the name is a guess. The event is traced into the
@@ -110,11 +116,13 @@ public:
     /* 0x420360 (thiscall, one argument: the value; ret 4; virtual slot 16): removes the value from the object list at +0x5C (RemoveIdAndNotify), then calls virtual slot 31 of the role at +0x58 with this and the value */
     void RemoveIdAndNotifyRole(int32_t value);
 
-    /* 0x41ED90 (thiscall, no arguments; ret 0; virtual slot 28): calls virtual slot 4 of the role at +0x58 with this and returns its result */
-    int32_t ForwardRoleSlot4();
+    /* 0x41ED90 (thiscall, no arguments; ret 0; virtual slot 28): the role's base step. Calls virtual slot 4 of the role at +0x58
+       (IBuildingRole::BaseStep, 0x429E00) with this and returns its result */
+    int32_t RoleBaseStep();
 
-    /* 0x41EDB0 (thiscall, one argument: the value; ret 4; virtual slot 27): calls virtual slot 23 of the role at +0x58 with this and the value and returns its result */
-    int32_t ForwardRoleSlot23(int32_t value);
+    /* 0x41EDB0 (thiscall, one argument: the event; ret 4; virtual slot 27, HandleEvent): calls virtual slot 23 of the role at +0x58
+       with this and the event, and returns its result. The role's slot 23 is not rebuilt, so its meaning is not known. */
+    int32_t HandleEventInRole(const game::simulation::CEntityEvent *event);
 
     /* 0x420340 (thiscall, one argument: the id; ret 4; virtual slot 29): appends the id to the list at +0x5C (AppendIdAndNotify); the
        value is the word +8 of this building, and the object of the id gets virtual slot 17 with (0, that word) */
@@ -162,41 +170,46 @@ public:
     static bool IsTypeGroupA(unsigned typeIndex);
 
     /* the fields, by the original's offsets. The names come from the code that reads or writes them. */
-    uint8_t  byte24;                 /* +0x24: zeroed by the constructor (not read elsewhere in the rebuilt code) */
-    uint8_t  byte25;                 /* +0x25: zeroed by the constructor */
-    uint16_t word26;                 /* +0x26: zeroed by the constructor */
+    uint8_t  byte24;                 /* +0x24: zeroed by the constructor (not read elsewhere in the rebuilt code); the meaning is not known */
+    uint8_t  byte25;                 /* +0x25: zeroed by the constructor; read as the data of the removal event (RemoveFromWorld); the meaning is not known */
+    uint16_t word26;                 /* +0x26: zeroed by the constructor; the meaning is not known */
     uint16_t prevInList;             /* +0x28: the previous building of the same player and type (CBuildingLists), 0 none */
     uint16_t nextInList;             /* +0x2A: the next building of the same player and type (CBuildingLists) */
-    uint32_t dword2C;                /* +0x2C: zeroed by the constructor */
+    /* +0x2C: the game tick of the last role base step. IBuildingRole::BaseStep (0x429E00) reads now - this and stores now (ticks
+       since the last step); zeroed by the constructor. MovingEntity (its last walk step) and CAnimal use the same offset for their
+       own fields, so the name is this class's. */
+    uint32_t lastStepTick;
     int      managerAnswer;          /* +0x30: the object manager's answer (ObjectBase::RegisterForLogicUpdate); -1 at construction */
     msvc6::Vector<CEntityEvent> events; /* +0x34: the CEntityEvent records; events.alloc is the allocator byte (not read) */
     uint8_t  buildingType;           /* +0x44: the building type (the byte of the type argument; the save writes it) */
-    uint8_t  byte45;                 /* +0x45: zeroed by the constructor */
+    uint8_t  byte45;                 /* +0x45: zeroed by the constructor; the meaning is not known */
     uint16_t word46;                 /* +0x46: zeroed by the constructor, read by the load */
     int      point48;                /* +0x48: the first point of the footprint (x in the low word, y in the high word) */
     int      point4C;                /* +0x4C: the second point (the same value as +0x50 at construction) */
     int      point50;                /* +0x50 */
     uint8_t  roleOwned;              /* +0x54: nonzero when the role object belongs to the building (freed with it) */
     game::roles::IBuildingRole *role; /* +0x58: the building role object (IBuildingRole, see above) */
-    uint8_t  listAllocator;               /* +0x5C: the list's allocator object (1 byte, not read by the rebuilt code) */
-    void    *listHead;               /* +0x60: the head node of the list (its next pointer is the first node) */
-    uint32_t listSize;               /* +0x64: the number of nodes */
+    ObjectIdList objects;            /* +0x5C: the list of attached object ids (12 bytes: the unused dword, the sentinel, the count) */
 };
 
 static_assert(sizeof(CBuilding) == 0x68, "CBuilding size");
+static_assert(offsetof(CBuilding, byte24) == 0x24, "byte24");
+static_assert(offsetof(CBuilding, byte25) == 0x25, "byte25");
+static_assert(offsetof(CBuilding, word26) == 0x26, "word26");
 static_assert(offsetof(CBuilding, prevInList) == 0x28, "prevInList");
 static_assert(offsetof(CBuilding, nextInList) == 0x2A, "nextInList");
+static_assert(offsetof(CBuilding, lastStepTick) == 0x2C, "lastStepTick");
 static_assert(offsetof(CBuilding, managerAnswer) == 0x30, "managerAnswer");
 static_assert(offsetof(CBuilding, events) == 0x34, "events (alloc +0x34, first +0x38, last +0x3C, end +0x40)");
 static_assert(offsetof(CBuilding, buildingType) == 0x44, "buildingType");
+static_assert(offsetof(CBuilding, byte45) == 0x45, "byte45");
 static_assert(offsetof(CBuilding, word46) == 0x46, "word46");
 static_assert(offsetof(CBuilding, point48) == 0x48, "point48");
+static_assert(offsetof(CBuilding, point4C) == 0x4C, "point4C");
 static_assert(offsetof(CBuilding, point50) == 0x50, "point50");
 static_assert(offsetof(CBuilding, roleOwned) == 0x54, "roleOwned");
 static_assert(offsetof(CBuilding, role) == 0x58, "role");
-static_assert(offsetof(CBuilding, listAllocator) == 0x5C, "listAllocator");
-static_assert(offsetof(CBuilding, listHead) == 0x60, "listHead");
-static_assert(offsetof(CBuilding, listSize) == 0x64, "listSize");
+static_assert(offsetof(CBuilding, objects) == 0x5C, "objects");
 
 }
 
@@ -212,7 +225,7 @@ int32_t CC_THISCALL S4R_CBuilding_ReturnWord46WhenZero(game::simulation::CBuildi
 int32_t CC_THISCALL S4R_CBuilding_CellOfPoint4C(game::simulation::CBuilding *self);
 uint32_t CC_THISCALL S4R_CBuilding_CellRecordHighWord(game::simulation::CBuilding *self); /* 0x4202D0 */
 void CC_THISCALL S4R_CBuilding_NotifyListWhere(game::simulation::CBuilding *self, int32_t value, void *object);
-void CC_THISCALL S4R_CBuilding_CountDownByRole(game::simulation::CBuilding *self, int32_t arg);
+void CC_THISCALL S4R_CBuilding_SubHealthByRole(game::simulation::CBuilding *self, int32_t damage); /* 0x420420 */
 bool CC_CDECL S4R_CBuilding_StateTest(unsigned typeIndex); /* 0x4262E0 */
 bool CC_CDECL S4R_CBuilding_IsTypeGroupA(unsigned typeIndex); /* 0x426310 (ret 0) */
 void CC_THISCALL S4R_CBuilding_Save(game::simulation::CBuilding *self, void *stream);
@@ -221,8 +234,8 @@ void *CC_THISCALL S4R_CBuilding_StepAndDraw(game::simulation::CBuilding *self);
 void CC_THISCALL S4R_CBuilding_SetWord46WhenZero(game::simulation::CBuilding *self, int32_t flag, int32_t value);
 void CC_THISCALL S4R_CBuilding_NotifyIds(game::simulation::CBuilding *self, int32_t value);
 void CC_THISCALL S4R_CBuilding_RemoveIdAndNotifyRole(game::simulation::CBuilding *self, int32_t value);
-int32_t CC_THISCALL S4R_CBuilding_ForwardRoleSlot4(game::simulation::CBuilding *self);
-int32_t CC_THISCALL S4R_CBuilding_ForwardRoleSlot23(game::simulation::CBuilding *self, int32_t value);
+int32_t CC_THISCALL S4R_CBuilding_RoleBaseStep(game::simulation::CBuilding *self); /* 0x41ED90 */
+int32_t CC_THISCALL S4R_CBuilding_HandleEventInRole(game::simulation::CBuilding *self, const game::simulation::CEntityEvent *event); /* 0x41EDB0 */
 void CC_THISCALL S4R_CBuilding_AppendIdNode(game::simulation::CBuilding *self, int32_t id);
 void CC_THISCALL S4R_CBuilding_Destruct(game::simulation::CBuilding *self);
 void CC_THISCALL S4R_CBuilding_ReleaseSettler(game::simulation::CBuilding *self, unsigned index);

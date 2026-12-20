@@ -180,11 +180,11 @@ int IBuildingRole::ScaledCount(int n)
 void IBuildingRole::BaseStep(game::simulation::CBuilding *building)
 {
     uint32_t now = (uint32_t)*ROLE_TICK_PTR;
-    uint16_t delta = (uint16_t)(now - building->dword2C);
+    uint16_t delta = (uint16_t)(now - building->lastStepTick);
     ticks = delta;
     if (delta == 0)
         return;
-    building->dword2C = now;
+    building->lastStepTick = now;
 
     unsigned kind = building->byte20 & 0xF;
 
