@@ -432,6 +432,71 @@ bool CInputProcessor::RegisterInfo7944C8(int)
     return false;
 }
 
+/* 0x4B0670 (table entry; thiscall, unused; ret 4) */
+bool CInputProcessor::SendOrder13A6AndEmpty(int)
+{
+    SendLogicToSession(0x13A6, static_cast<unsigned>(*selectedIds.first), 0);
+    EmptySelection();
+    return true;
+}
+
+/* 0x4AC600 (table entry; thiscall, one stack argument; ret 4) */
+bool CInputProcessor::SendOrder13BA(const uint8_t *source)
+{
+    SendFirstAndArgumentWords(0x13BA, source);
+    return true;
+}
+
+/* 0x4AE430 (table entry; thiscall, one stack argument; ret 4). The walk: for each selected id (read) the object at 0x738A4C[id];
+   a settler (kind byte +0x0A == 1) whose test (the byte +0x21 below the table byte at 0x72E14A + 4*idx, halved) matches the flag is
+   removed from the vector (the later ids shift down one element; last moves back) and its flags 0x600 are cleared. The index is
+   11 * (word +0x0C + 70 * (byte +0x20 & 0xF)). The flag is (dword +8 != 0). The argument's byte +0x1E must equal the local player
+   (the dword at 0x7D2080). */
+bool CInputProcessor::RemoveSelectedOfKind(const uint8_t *source)
+{
+    const bool wanted = *reinterpret_cast<const uint32_t *>(source + 8) != 0;
+    const uint32_t player = *reinterpret_cast<const uint32_t *>(0x007D2080u);
+    if (static_cast<uint32_t>(source[0x1E]) != player) {
+        return false;
+    }
+    uint16_t *first = selectedIds.first;
+    if (first == nullptr || selectedIds.last == nullptr) {
+        return false;
+    }
+    if (selectedIds.last - first == 0) {
+        return false;
+    }
+    uint16_t *read = first;
+    uint16_t *write = first + 1;
+    while (read != selectedIds.last) {
+        const uint16_t id = *read;
+        uint8_t *obj = reinterpret_cast<uint8_t *const *>(0x00738A4Cu)[id];
+        bool removed = false;
+        if (obj != nullptr && obj[0x0A] == 1) {
+            const uint32_t d = obj[0x20] & 0xFu;
+            const uint32_t w = *reinterpret_cast<const uint16_t *>(obj + 0x0C);
+            const uint32_t idx = 11u * (w + 70u * d);
+            const uint8_t table = *reinterpret_cast<const uint8_t *>(0x0072E14Au + idx * 4u);
+            const bool below = obj[0x21] < static_cast<uint8_t>(table >> 1);
+            if (below == wanted) {
+                *reinterpret_cast<uint32_t *>(obj + 0x14) &= ~0x600u;
+                /* the later ids move down one element (write-1 gets *write, and so on up to last) */
+                uint16_t *last = selectedIds.last;
+                for (uint16_t *p = write; p != last; p++) {
+                    *(p - 1) = *p;
+                }
+                selectedIds.last = last - 1;
+                removed = true;
+            }
+        }
+        if (!removed) {
+            read++;
+            write++;
+        }
+    }
+    return false;
+}
+
 }
 
 bool CC_THISCALL S4R_CInputProcessor_EmptySelectionReturnFalse(game::CInputProcessor *self, int unused)
@@ -745,6 +810,27 @@ bool CC_THISCALL S4R_CInputProcessor_SendLookupEvent13(game::CInputProcessor *se
 bool CC_THISCALL S4R_CInputProcessor_RegisterInfo7944C8(game::CInputProcessor *self, int unused)
 {
     const bool r = self->RegisterInfo7944C8(unused);
+    S4R_NO_TAIL_JUMP(); /* no tail jump: the thunk must end in its own ret 4 (checkrets) */
+    return r;
+}
+
+bool CC_THISCALL S4R_CInputProcessor_SendOrder13A6AndEmpty(game::CInputProcessor *self, int unused)
+{
+    const bool r = self->SendOrder13A6AndEmpty(unused);
+    S4R_NO_TAIL_JUMP(); /* no tail jump: the thunk must end in its own ret 4 (checkrets) */
+    return r;
+}
+
+bool CC_THISCALL S4R_CInputProcessor_SendOrder13BA(game::CInputProcessor *self, const uint8_t *source)
+{
+    const bool r = self->SendOrder13BA(source);
+    S4R_NO_TAIL_JUMP(); /* no tail jump: the thunk must end in its own ret 4 (checkrets) */
+    return r;
+}
+
+bool CC_THISCALL S4R_CInputProcessor_RemoveSelectedOfKind(game::CInputProcessor *self, const uint8_t *source)
+{
+    const bool r = self->RemoveSelectedOfKind(source);
     S4R_NO_TAIL_JUMP(); /* no tail jump: the thunk must end in its own ret 4 (checkrets) */
     return r;
 }
