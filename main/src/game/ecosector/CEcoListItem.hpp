@@ -41,5 +41,6 @@ static_assert(offsetof(CEcoListItem, bytes) == 0x18, "CEcoListItem::bytes");
 } /* namespace game::ecosector */
 
 void CC_CDECL S4R_CEcoListItem_CopyConstruct(game::ecosector::CEcoListItem *dst, const game::ecosector::CEcoListItem *src);
+void CC_THISCALL S4R_CEcoListItem_ReleaseVectors(game::ecosector::CEcoListItem *self); /* 0x4F7AF0 */
 
 #endif
