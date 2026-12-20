@@ -184,8 +184,39 @@ CDecoObject *CDecoObject::ConstructDeco(int a1, int a2, int a3, int a4, int a5, 
 int CDecoObject::LookupWord0C(bool first)
 {
     int key = word0C;
-    int found = first ? ((int (CC_CDECL *)(int))0x0040D540)(key) : ((int (CC_CDECL *)(int))0x0040D580)(key);
+    int found = first ? LookupTableKeyFirst(key) : LookupTableKeySecond(key);
     return found != 0 ? found : key;
+}
+
+/* 0x40D540 (cdecl, one stack argument: the key; ret 0): the table at 0x6268F0, 8-byte entries (key at +0, value at +4). A zero
+   key at the start gives 0; otherwise the scan compares each key with the argument and returns the value of the match, and a
+   zero key after an entry ends the scan with 0. */
+int CDecoObject::LookupTableKeyFirst(int key)
+{
+    uint32_t entryKey = GAME_VAR(uint32_t, 0x006268F0);
+    if (entryKey == 0)
+        return 0;
+    for (uint32_t index = 0;; ++index) {
+        if (entryKey == static_cast<uint32_t>(key))
+            return static_cast<int>(GAME_VAR(uint32_t, 0x006268F4 + 8 * index));
+        entryKey = GAME_VAR(uint32_t, 0x006268F8 + 8 * index);
+        if (entryKey == 0)
+            return 0;
+    }
+}
+
+/* 0x40D580 (cdecl, one stack argument: the value; ret 0): the same table; the scan compares each value (at +4) with the argument
+   and returns the key of the match; a zero key after an entry ends the scan with 0. */
+int CDecoObject::LookupTableKeySecond(int value)
+{
+    if (GAME_VAR(uint32_t, 0x006268F0) == 0)
+        return 0;
+    for (uint32_t index = 0;; ++index) {
+        if (GAME_VAR(uint32_t, 0x006268F4 + 8 * index) == static_cast<uint32_t>(value))
+            return static_cast<int>(GAME_VAR(uint32_t, 0x006268F0 + 8 * index));
+        if (GAME_VAR(uint32_t, 0x006268F8 + 8 * index) == 0)
+            return 0;
+    }
 }
 
 /* 0x40D770 (thiscall, four arguments: the record, the id, x, y; ret 0x10): the interface's constructor. The record's word at
@@ -304,6 +335,22 @@ game::simulation::CDecoObject *CC_THISCALL S4R_CDecoObject_InterfaceConstruct(ga
 void CC_THISCALL S4R_CDecoObject_Load(game::simulation::CDecoObject *self, void *stream) { self->Load(*(msvc6::IStream *)stream); }
 game::simulation::CDecoObject *CC_THISCALL S4R_CDecoObject_InterfaceLoad(game::simulation::CDecoObject *self, void *stream) { return self->InterfaceLoad(*(msvc6::IStream *)stream); }
 int CC_THISCALL S4R_CDecoObject_LookupWord0C(game::simulation::CDecoObject *self, int first) { return self->LookupWord0C((uint8_t)first != 0); }
+
+int CC_CDECL S4R_CDecoObject_LookupTableKeyFirst(int key)
+{
+    const int result = game::simulation::CDecoObject::LookupTableKeyFirst(key);
+    /* not a tail call: a jump at the end would hide this slot's ret from tools/checkrets.py */
+    S4R_NO_TAIL_JUMP();
+    return result;
+}
+
+int CC_CDECL S4R_CDecoObject_LookupTableKeySecond(int value)
+{
+    const int result = game::simulation::CDecoObject::LookupTableKeySecond(value);
+    /* not a tail call: a jump at the end would hide this slot's ret from tools/checkrets.py */
+    S4R_NO_TAIL_JUMP();
+    return result;
+}
 void *CC_THISCALL S4R_CDecoObject_Tick(game::simulation::CDecoObject *self) { return self->Tick(); }
 game::simulation::CDecoObject *CC_THISCALL S4R_CDecoObject_ConstructDeco(game::simulation::CDecoObject *self, int a1, int a2, int a3, int a4, int a5, int a6)
 {
