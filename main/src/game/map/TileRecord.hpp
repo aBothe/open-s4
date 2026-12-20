@@ -62,6 +62,10 @@ public:
        range check) and the record is in use (flags below 0xFFFFFFFD, unsigned), releases the record's link list with
        TileLinks::ReleaseEntries and frees the record with the original 0x51E920. Does nothing otherwise. */
     static void Release(uint32_t index);
+    /* 0x51EDF0 (cdecl, two arguments: the word-pool indices dst and src; ret 0, the length in eax): CopyWordBlock. Copies the word
+       block at src to dst in dwords, marks the source dwords 0xFF00FF00, then makes the record TileRecord::At(dst[1]) point at dst.
+       Returns the block length in words (firstByte + (firstByte & 1) + 2), which the pool compaction (0x51EE50) reads from eax. */
+    static uint32_t CopyWordBlock(uint32_t dstIndex, uint32_t srcIndex);
 
     /* 0x522F50 (stdcall, four stack arguments: x, y, a, b; ret 0x10; bool result; name is a guess): the cell (x, y) has its head
        record in the word at 0x83DC2C + 4 * ((y << 6) + x), and the chain runs through the next id (+0x0E). For each record of the
@@ -95,6 +99,7 @@ private:
 } /* namespace game::map */
 
 CC_CDECL void S4R_TileRecord_Release(uint32_t index);
+CC_CDECL uint32_t S4R_TileRecord_CopyWordBlock(uint32_t dstIndex, uint32_t srcIndex); /* 0x51EDF0 (ret 0, length in eax) */
 CC_STDCALL bool S4R_TileRecord_FindLinkedMatch(int32_t x, int32_t y, uint32_t a, uint32_t b);
 
 #endif

@@ -1646,6 +1646,7 @@ static const hooks::Hook kHooks[] = {
     {0x005089C0, {0x8B, 0x44, 0x24, 0x04, 0x8B}, (void *)S4R_AIObjectTable_BuildingCellSectorIs, "game::ai::BuildingCellSectorIs (0x5089C0)"},
     {0x00510C90, {0x8B, 0x44, 0x24, 0x04, 0x53}, (void *)S4R_CAISectorAI_NotifyChain, "sectors::CAISectorAI::NotifyChain (0x510C90)"},
     {0x00426310, {0x8B, 0x44, 0x24, 0x04, 0x83}, (void *)S4R_CBuilding_IsTypeGroupA, "game::simulation::CBuilding::IsTypeGroupA (0x426310)"},
+    {0x0051EDF0, {0x8B, 0x44, 0x24, 0x04, 0x8B}, (void *)S4R_TileRecord_CopyWordBlock, "game::map::TileRecord::CopyWordBlock (0x51EDF0; returns the length in eax)"},
     {0x0050E890, {0xA1, 0xC0, 0x5E, 0x80, 0x00}, (void *)S4R_CAIMain_StepCursor, "game::ai::CAIMain::StepCursor (0x50E890)"},
     {0x00509690, {0x8B, 0x44, 0x24, 0x04, 0x50}, (void *)S4R_CAIMain_PlayerStatValueA, "game::ai::CAIMain::PlayerStatValueA (0x509690)"},
     {0x00487DE0, {0x8B, 0x0D, 0xEC, 0x92, 0x77}, (void *)S4R_ScriptRegFunc, "game::script::ScriptRegFunc (0x487DE0, registers through the current manager)"},
