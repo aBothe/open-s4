@@ -3631,3 +3631,39 @@ void CC_THISCALL S4R_ListClear(void *list)
 {
     game::ListClear(static_cast<uint8_t *>(list));
 }
+
+/* 0x59B990 (free-slot probe of the list; thiscall on the list, tag and key; ret 8; the index or -1 when full) */
+int32_t CC_THISCALL S4R_ListFindFree(void *list, uint32_t tag, int32_t key)
+{
+    return game::ListFindFree(static_cast<uint8_t *>(list), tag, key);
+}
+
+/* 0x59BB90 (forwarder to the list append; stdcall with two arguments, ret 8, the list is the caller's ecx; the thunk takes the list as
+   its thiscall first argument, which the callee ignores for stdcall, so the calling code is the same) */
+void CC_THISCALL S4R_ListForward(void *list, uint32_t first, uint32_t second)
+{
+    game::ListAppend(static_cast<uint8_t *>(list), first, second);
+}
+
+namespace game {
+
+/* 0x4A9790 (object value; cdecl, one argument (the object), ret 0): zero for a null object; else the value of the object through 0x4A9710
+   (boundary; cdecl; kind byte at +0xA, word at +0xC, flags at +0x14 and 0xF). */
+uint32_t CInputProcessor::ObjectValue(const uint8_t *obj)
+{
+    if (obj == nullptr) {
+        return 0u;
+    }
+    const uint32_t kind = obj[0x0A];
+    const uint32_t word = *reinterpret_cast<const uint16_t *>(obj + 0x0C);
+    const uint32_t flags = *reinterpret_cast<const uint32_t *>(obj + 0x14) & 0x0Fu;
+    /* 0x4A9710 (boundary; cdecl; kind, word, flags; ret 0) */
+    return ((uint32_t (CC_CDECL *)(uint32_t, uint32_t, uint32_t))0x004A9710u)(kind, word, flags);
+}
+
+} // namespace game
+
+uint32_t CC_CDECL S4R_CInputProcessor_ObjectValue(const uint8_t *obj)
+{
+    return game::CInputProcessor::ObjectValue(obj);
+}
