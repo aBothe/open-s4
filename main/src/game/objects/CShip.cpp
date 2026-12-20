@@ -129,7 +129,7 @@ void *CShip::Step()
     } else if (state & 0x00000400u) {
         GAME_VAR(uint8_t, draw::kStateKind) = 0x59;
     }
-    GAME_VAR(uint8_t, GAME_VAR(uint8_t, draw::kFrameByte)) = 0;
+    GAME_VAR(uint8_t, draw::kFrameByte) = 0; /* mov byte [0x732cac], 0 (0x4676F0): the frame byte itself, not the byte it holds */
     if ((state & 0x02000000u) == 0) {
         const uint32_t product = (uint32_t)GAME_VAR(uint16_t, (uintptr_t)this + SHIP_OFF_WORD7C)
                                * (uint32_t)GAME_VAR(uint16_t, (uintptr_t)this + SHIP_OFF_WORD78);
