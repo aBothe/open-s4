@@ -144,6 +144,13 @@ public:
     bool RegisterSettlerStatisticInfo(int unused);
     bool RegisterFreeCarrierInfo(int unused);
     bool RegisterSettlerProductionInfo(int unused);
+    /* 0x4AB520 (table offset 116): sends event 0x278 (wParam 0, lParam 0) to the event engine when there is one; returns false */
+    bool SendEvent278(int unused);
+    /* 0x4AB5A0 (table offset 188): 0x4A1760 runs on 0x7946C0 (cdecl, the boundary); the command is stored; returns false */
+    bool RegisterInfo4A1760(int unused);
+    /* 0x4AB5E0 (table offset 192): the argument's dword +8 goes to the global 0x7943D4; 0x4A18C0 runs on 0x794398 (cdecl, the
+       boundary); the command is stored; returns false */
+    bool SetGlobal7943D4AndRegister(const uint8_t *source);
 
     /* 0x4AA5F0 (thiscall, no stack argument; ret): stores the vtable, releases the owned blocks, then stores the final
      * vtable 0x5D7608 and frees the block at +4. */
@@ -211,5 +218,8 @@ bool CC_THISCALL S4R_CInputProcessor_SetLogicCallback(game::CInputProcessor *sel
 bool CC_THISCALL S4R_CInputProcessor_RegisterSettlerStatisticInfo(game::CInputProcessor *self, int unused);   /* 0x4AB460 */
 bool CC_THISCALL S4R_CInputProcessor_RegisterFreeCarrierInfo(game::CInputProcessor *self, int unused);      /* 0x4AB4A0 */
 bool CC_THISCALL S4R_CInputProcessor_RegisterSettlerProductionInfo(game::CInputProcessor *self, int unused); /* 0x4AB4E0 */
+bool CC_THISCALL S4R_CInputProcessor_SendEvent278(game::CInputProcessor *self, int unused);                      /* 0x4AB520 */
+bool CC_THISCALL S4R_CInputProcessor_RegisterInfo4A1760(game::CInputProcessor *self, int unused);               /* 0x4AB5A0 */
+bool CC_THISCALL S4R_CInputProcessor_SetGlobal7943D4AndRegister(game::CInputProcessor *self, const uint8_t *source); /* 0x4AB5E0 */
 
 #endif

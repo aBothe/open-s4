@@ -213,6 +213,36 @@ bool CInputProcessor::RegisterSettlerProductionInfo(int)
     return false;
 }
 
+/* 0x4AB520 (table offset 116; thiscall, one stack argument, unused; ret 4) */
+bool CInputProcessor::SendEvent278(int)
+{
+    engine::IEventEngine *events = engine::IEventEngine::Current();
+    if (events != nullptr) {
+        engine::CEvn_Event ev(0x278, 0, 0);
+        events->SendAMessage(ev);
+    }
+    return false;
+}
+
+/* 0x4AB5A0 (table offset 188; thiscall, one stack argument, unused; ret 4) */
+bool CInputProcessor::RegisterInfo4A1760(int unused)
+{
+    const uint8_t flag = *(reinterpret_cast<const uint8_t *>(this) + 0x69);
+    RunRegister(flag, reinterpret_cast<const void *>(0x004A1760u), reinterpret_cast<const void *>(0x007946C0u));
+    SetLogicCommand(reinterpret_cast<const void *>(0x004A1760u), reinterpret_cast<const void *>(0x007946C0u), flag);
+    return false;
+}
+
+/* 0x4AB5E0 (table offset 192; thiscall, one stack argument; ret 4) */
+bool CInputProcessor::SetGlobal7943D4AndRegister(const uint8_t *source)
+{
+    *reinterpret_cast<uint32_t *>(0x007943D4u) = *reinterpret_cast<const uint32_t *>(source + 8);
+    const uint8_t flag = *(reinterpret_cast<const uint8_t *>(this) + 0x69);
+    RunRegister(flag, reinterpret_cast<const void *>(0x004A18C0u), reinterpret_cast<const void *>(0x00794398u));
+    SetLogicCommand(reinterpret_cast<const void *>(0x004A18C0u), reinterpret_cast<const void *>(0x00794398u), flag);
+    return false;
+}
+
 }
 
 bool CC_THISCALL S4R_CInputProcessor_EmptySelectionReturnFalse(game::CInputProcessor *self, int unused)
@@ -358,6 +388,27 @@ bool CC_THISCALL S4R_CInputProcessor_RegisterFreeCarrierInfo(game::CInputProcess
 bool CC_THISCALL S4R_CInputProcessor_RegisterSettlerProductionInfo(game::CInputProcessor *self, int unused)
 {
     const bool r = self->RegisterSettlerProductionInfo(unused);
+    S4R_NO_TAIL_JUMP(); /* no tail jump: the thunk must end in its own ret 4 (checkrets) */
+    return r;
+}
+
+bool CC_THISCALL S4R_CInputProcessor_SendEvent278(game::CInputProcessor *self, int unused)
+{
+    const bool r = self->SendEvent278(unused);
+    S4R_NO_TAIL_JUMP(); /* no tail jump: the thunk must end in its own ret 4 (checkrets) */
+    return r;
+}
+
+bool CC_THISCALL S4R_CInputProcessor_RegisterInfo4A1760(game::CInputProcessor *self, int unused)
+{
+    const bool r = self->RegisterInfo4A1760(unused);
+    S4R_NO_TAIL_JUMP(); /* no tail jump: the thunk must end in its own ret 4 (checkrets) */
+    return r;
+}
+
+bool CC_THISCALL S4R_CInputProcessor_SetGlobal7943D4AndRegister(game::CInputProcessor *self, const uint8_t *source)
+{
+    const bool r = self->SetGlobal7943D4AndRegister(source);
     S4R_NO_TAIL_JUMP(); /* no tail jump: the thunk must end in its own ret 4 (checkrets) */
     return r;
 }
