@@ -3729,3 +3729,24 @@ uint32_t CC_CDECL S4R_CInputProcessor_ForwardToObject43D5E0(uint32_t first, uint
     const uint32_t self = *reinterpret_cast<const uint32_t *>(obj + 0x58);
     return ((uint32_t (CC_THISCALL *)(uint32_t, uint32_t, uint32_t))0x0043D5E0u)(self, first, second);
 }
+
+/* 0x426970 (entity forwarder to 0x43A630; same shape as 0x4268D0; cdecl with three arguments (first, second, id), ret 0) */
+uint32_t CC_CDECL S4R_CInputProcessor_ForwardToObject43A630(uint32_t first, uint32_t second, uint32_t id)
+{
+    uint8_t *const obj = *reinterpret_cast<uint8_t *const *>(0x00738A4Cu + 4u * id);
+    const uint32_t self = *reinterpret_cast<const uint32_t *>(obj + 0x58);
+    return ((uint32_t (CC_THISCALL *)(uint32_t, uint32_t, uint32_t))0x0043A630u)(self, first, second);
+}
+
+/* 0x475090 (fixed-object forwarder to 0x4749F0; cdecl with three arguments (first, second, third), ret 0; ecx is the global 0x733B00;
+   the callee takes the three arguments on the stack and returns its value) */
+uint32_t CC_CDECL S4R_CInputProcessor_ForwardFixed4749F0(uint32_t first, uint32_t second, uint32_t third)
+{
+    return ((uint32_t (CC_THISCALL *)(uint32_t, uint32_t, uint32_t, uint32_t))0x004749F0u)(0x00733B00u, first, second, third);
+}
+
+/* 0x4750B0 (fixed-object forwarder to 0x474B50; same shape as 0x475090 with the callee at 0x474B50) */
+uint32_t CC_CDECL S4R_CInputProcessor_ForwardFixed474B50(uint32_t first, uint32_t second, uint32_t third)
+{
+    return ((uint32_t (CC_THISCALL *)(uint32_t, uint32_t, uint32_t, uint32_t))0x00474B50u)(0x00733B00u, first, second, third);
+}

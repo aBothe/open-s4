@@ -566,6 +566,9 @@ uint32_t CC_CDECL S4R_CInputProcessor_ForwardToObject436E20(uint32_t first, uint
 uint32_t CC_CDECL S4R_CInputProcessor_ForwardToObject436FF0(uint32_t first, uint32_t second, uint32_t id); /* 0x426910 */
 uint32_t CC_CDECL S4R_CInputProcessor_ForwardToObject43D720(uint32_t first, uint32_t second, uint32_t id); /* 0x426930 */
 uint32_t CC_CDECL S4R_CInputProcessor_ForwardToObject43D5E0(uint32_t first, uint32_t second, uint32_t id); /* 0x426950 */
+uint32_t CC_CDECL S4R_CInputProcessor_ForwardToObject43A630(uint32_t first, uint32_t second, uint32_t id); /* 0x426970 */
+uint32_t CC_CDECL S4R_CInputProcessor_ForwardFixed4749F0(uint32_t first, uint32_t second, uint32_t third); /* 0x475090 */
+uint32_t CC_CDECL S4R_CInputProcessor_ForwardFixed474B50(uint32_t first, uint32_t second, uint32_t third); /* 0x4750B0 */
 bool CC_THISCALL S4R_CInputProcessor_SendOrder138F(game::CInputProcessor *self, const uint8_t *source); /* 0x4AC490 */
 bool CC_THISCALL S4R_CInputProcessor_SendOrder1390(game::CInputProcessor *self, const uint8_t *source); /* 0x4AC550 */
 
