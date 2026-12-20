@@ -119,6 +119,15 @@ public:
        word0C 2 decrements counter18D; word0C 3 decrements counter191 when it is not zero. */
     void DecrementCountersOf(uint32_t id);
 
+    /* 0x42CDA0 (thiscall, one stack argument: the sector id; ret 4; not virtual): when the flags 0x1B9, 0x1BA, 0x1BB and 0x1BC are
+       all zero, the toggle flag1B8 is cleared and the counter at +0x14 of the sector record (the table at 0x7798A4, by id) is
+       decremented. Its callers (0x42CE40 and 0x42CEA0's group) read nothing from eax. */
+    void ReleaseSectorIfIdle(uint32_t sectorId);
+
+    /* 0x42CDE0 (thiscall, one stack argument: the sector id; ret 4; not virtual): when flag 0x1BB is set, it is cleared, the
+       counter at +0x1C of the sector record (the table at 0x7798A4, by id) is decremented, and ReleaseSectorIfIdle runs. */
+    void ReleaseFlaggedSector(uint32_t sectorId);
+
     /* 0x42AC60 (thiscall, no arguments; ret 0; not virtual): a helper of the site's slots. When the owner's object (ownerId)
        has the kind byte 8, the record word of the owner's cell: the cell index is y * the map width + x of the object's dword
        at +0x4C (unnamed), its id comes from table A (0x9A4124), and the record at 0x9040FC + 20 * id gives its high word;
@@ -212,7 +221,9 @@ uint8_t CC_THISCALL S4R_CBuildingSiteRole_ReturnTrueSlot19(game::roles::building
 uint16_t CC_THISCALL S4R_CBuildingSiteRole_PileIdOf(game::roles::buildings::CBuildingSiteRole *self, int kind);
 int CC_THISCALL S4R_CBuildingSiteRole_Stock(game::roles::buildings::CBuildingSiteRole *self, int kind);
 void CC_THISCALL S4R_CBuildingSiteRole_SetSiteSlotAndSize(game::roles::buildings::CBuildingSiteRole *self, int slot, int size);
-void CC_THISCALL S4R_CBuildingSiteRole_DecrementCountersOf(game::roles::buildings::CBuildingSiteRole *self, uint32_t id); /* 0x42C3B0 */
+void CC_THISCALL S4R_CBuildingSiteRole_DecrementCountersOf(game::roles::buildings::CBuildingSiteRole *self, uint32_t id);
+void CC_THISCALL S4R_CBuildingSiteRole_ReleaseSectorIfIdle(game::roles::buildings::CBuildingSiteRole *self, uint32_t sectorId); /* 0x42CDA0 */
+void CC_THISCALL S4R_CBuildingSiteRole_ReleaseFlaggedSector(game::roles::buildings::CBuildingSiteRole *self, uint32_t sectorId); /* 0x42CDE0 */
 uint32_t CC_THISCALL S4R_CBuildingSiteRole_OwnerCellRecordWord(game::roles::buildings::CBuildingSiteRole *self); /* 0x42AC60 */
 
 #endif
