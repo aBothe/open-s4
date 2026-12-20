@@ -71,6 +71,18 @@ public:
        can pass through the sends in the rebuilt path. */
     bool NotifySelectionReset(int unused);
 
+    /* 0x4AF5F0 (thiscall, no arguments; ret): ResetSelectionDisplay, NotifySelectionReset (0), then event 0x25B when there is an
+       event engine. Its EH frame is not reproduced. */
+    void ResetAndNotify();
+
+    /* 0x4B02F0 (thiscall, no arguments; ret): when the selection holds ids, ClearIds and ResetAndNotify. Called by CLogic::Update
+       for a player who has left the game. */
+    void ClearSelectionIfAny();
+
+    /* 0x4AF300 (thiscall, one stack argument, unused; ret 4; returns false): ClearIds, the CLogic words +4 and +8 cleared and the
+       byte +0xC cleared, then NotifySelectionReset with the argument. */
+    bool ClearIdsAndNotify(int unused);
+
     /* 0x4AA5F0 (thiscall, no stack argument; ret): stores the vtable, releases the owned blocks, then stores the final
      * vtable 0x5D7608 and frees the block at +4. */
     void DtorBody();
@@ -111,5 +123,8 @@ void CC_THISCALL S4R_CInputProcessor_UpdateSelectionMode(game::CInputProcessor *
 void CC_THISCALL S4R_CInputProcessor_ResetSelectionDisplay(game::CInputProcessor *self); /* 0x4AF420 */
 void CC_THISCALL S4R_CInputProcessor_EmptySelection(game::CInputProcessor *self); /* 0x4AF560 */
 bool CC_THISCALL S4R_CInputProcessor_NotifySelectionReset(game::CInputProcessor *self, int unused); /* 0x4AF340 */
+void CC_THISCALL S4R_CInputProcessor_ResetAndNotify(game::CInputProcessor *self);            /* 0x4AF5F0 */
+void CC_THISCALL S4R_CInputProcessor_ClearSelectionIfAny(game::CInputProcessor *self);     /* 0x4B02F0 */
+bool CC_THISCALL S4R_CInputProcessor_ClearIdsAndNotify(game::CInputProcessor *self, int unused); /* 0x4AF300 */
 
 #endif

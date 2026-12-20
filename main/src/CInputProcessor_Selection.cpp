@@ -233,6 +233,39 @@ bool CInputProcessor::NotifySelectionReset(int)
     return false;
 }
 
+/* 0x4AF5F0 (thiscall, no arguments; ret; see the header) */
+void CInputProcessor::ResetAndNotify()
+{
+    ResetSelectionDisplay();
+    NotifySelectionReset(0);
+    engine::CEvn_Event ev(0x25B, 0, 0);
+    if (engine::IEventEngine::Current() != nullptr) {
+        engine::IEventEngine::Current()->SendAMessage(ev);
+    }
+}
+
+/* 0x4B02F0 (thiscall, no arguments; ret; see the header). The vector is empty when first is null or first == last. */
+void CInputProcessor::ClearSelectionIfAny()
+{
+    if (selectedIds.first == nullptr || selectedIds.last == selectedIds.first) {
+        return;
+    }
+    ClearIds();
+    ResetAndNotify();
+}
+
+/* 0x4AF300 (thiscall, one stack argument, unused; ret 4; see the header) */
+bool CInputProcessor::ClearIdsAndNotify(int unused)
+{
+    ClearIds();
+    uint8_t *logic = reinterpret_cast<uint8_t *>(simulation::CLogic::Current());
+    *reinterpret_cast<int *>(logic + 4) = 0;
+    *reinterpret_cast<int *>(logic + 8) = 0;
+    *(logic + 0xC) = 0;
+    NotifySelectionReset(unused);
+    return false;
+}
+
 }
 
 CC_THISCALL void S4R_CInputProcessor_RemoveId(game::CInputProcessor *self, int id)
@@ -275,6 +308,25 @@ void CC_THISCALL S4R_CInputProcessor_EmptySelection(game::CInputProcessor *self)
 bool CC_THISCALL S4R_CInputProcessor_NotifySelectionReset(game::CInputProcessor *self, int unused)
 {
     const bool r = self->NotifySelectionReset(unused);
+    S4R_NO_TAIL_JUMP(); /* no tail jump: the thunk must end in its own ret 4 (checkrets) */
+    return r;
+}
+
+void CC_THISCALL S4R_CInputProcessor_ResetAndNotify(game::CInputProcessor *self)
+{
+    self->ResetAndNotify();
+    S4R_NO_TAIL_JUMP(); /* no tail jump: the thunk must end in its own ret (checkrets) */
+}
+
+void CC_THISCALL S4R_CInputProcessor_ClearSelectionIfAny(game::CInputProcessor *self)
+{
+    self->ClearSelectionIfAny();
+    S4R_NO_TAIL_JUMP(); /* no tail jump: the thunk must end in its own ret (checkrets) */
+}
+
+bool CC_THISCALL S4R_CInputProcessor_ClearIdsAndNotify(game::CInputProcessor *self, int unused)
+{
+    const bool r = self->ClearIdsAndNotify(unused);
     S4R_NO_TAIL_JUMP(); /* no tail jump: the thunk must end in its own ret 4 (checkrets) */
     return r;
 }
