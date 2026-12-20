@@ -234,6 +234,24 @@ public:
     /* 0x4AE370 (table entry): event 0x260 (wParam 0, lParam 0) to the event engine when there is one; 0x46C500 runs on 0x794058
        (cdecl, info, 0, the byte +0x69; original, boundary); CLogic's command stored; false */
     bool SendEvent260AndRegister(int unused);
+    /* 0x4ABBA0 (table entry): this+0x1C = 0; 0x427610 (thiscall on 0x6E4F80 with the low word and the high word of the argument's
+       dword +0xC, the local player, this+0x10 and 0; ret 0x14; original, boundary) decides; when it is positive, the type 0x13A1
+       logic goes to the session (wParam = this+0x10, lParam = the argument's dword +0xC), NotifySelectionReset runs with the
+       argument, and 0x59BB90(0x191, 0) runs; true */
+    bool SendPositionLogic(const uint8_t *source);
+    /* 0x4AD3C0 (free function, no arguments, ret; ecx unused; a static member as it has no this): the object of the local player
+       nearest the cursor. The projection 0x4CA970 (a CStateGame method, thiscall on the object at 0xA32A04, two out pointers, ret 8;
+       original, boundary) gives x and y; a table of 100 signed (dx, dy) pairs at 0x66E6ED is walked; for each in range (unsigned
+       compare against the map width at 0x6829A8), the tile word at 0x681DFC[y * width + x] selects a record of 20 bytes at 0x9040FC
+       whose high word is an object index (0 = none); the object at 0x7798A4[index] with owner byte +0x12 equal to the local player
+       ends the walk. Returns the index found (the last nonzero one when none matched). */
+    static uint32_t FindOwnedNearCursor();
+    /* 0x4AD070 (table entry): when the argument is set and FindOwnedNearCursor gives an object, type 0x13A5 goes to the session with
+       wParam = the argument's words +8 and +0xC packed, lParam = the object; false */
+    bool SendOrder13A5AtCursor(const uint8_t *source);
+    /* 0x4AD470 (table entry): the same search; when it finds an object, type 0x13A3 goes to the session with wParam = the object
+       and the argument's word +8 packed, lParam = the argument's dword +0xC; false */
+    bool SendOrder13A3AtCursor(const uint8_t *source);
     /* 0x4AC490 (type 0x138F): the packed words of SendFirstAndArgumentWords; true */
     bool SendOrder138F(const uint8_t *source);
     /* 0x4AC550 (type 0x1390): wParam = the first selected id, lParam = the argument's dword at +8; true */
@@ -339,6 +357,10 @@ bool CC_THISCALL S4R_CInputProcessor_SendOrder13B9ForEachAndEmpty(game::CInputPr
 bool CC_THISCALL S4R_CInputProcessor_SendSelectionCentroid(game::CInputProcessor *self, int unused); /* 0x4ADC30 */
 bool CC_THISCALL S4R_CInputProcessor_SendOrder138C(game::CInputProcessor *self, int unused);            /* 0x4ABE50 */
 bool CC_THISCALL S4R_CInputProcessor_SendEvent260AndRegister(game::CInputProcessor *self, int unused); /* 0x4AE370 */
+bool CC_THISCALL S4R_CInputProcessor_SendPositionLogic(game::CInputProcessor *self, const uint8_t *source); /* 0x4ABBA0 */
+uint32_t CC_CDECL S4R_CInputProcessor_FindOwnedNearCursor(void);                                         /* 0x4AD3C0 */
+bool CC_THISCALL S4R_CInputProcessor_SendOrder13A5AtCursor(game::CInputProcessor *self, const uint8_t *source); /* 0x4AD070 */
+bool CC_THISCALL S4R_CInputProcessor_SendOrder13A3AtCursor(game::CInputProcessor *self, const uint8_t *source); /* 0x4AD470 */
 bool CC_THISCALL S4R_CInputProcessor_SendOrder138F(game::CInputProcessor *self, const uint8_t *source); /* 0x4AC490 */
 bool CC_THISCALL S4R_CInputProcessor_SendOrder1390(game::CInputProcessor *self, const uint8_t *source); /* 0x4AC550 */
 

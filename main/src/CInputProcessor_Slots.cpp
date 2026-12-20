@@ -640,6 +640,84 @@ bool CInputProcessor::SendEvent260AndRegister(int)
     return false;
 }
 
+/* 0x4ABBA0 (table entry; thiscall, one stack argument; ret 4) */
+bool CInputProcessor::SendPositionLogic(const uint8_t *source)
+{
+    *reinterpret_cast<uint32_t *>(reinterpret_cast<uint8_t *>(this) + 0x1C) = 0;
+    const uint32_t position = *reinterpret_cast<const uint32_t *>(source + 0xC);
+    const uint32_t low = position & 0xFFFFu;
+    const uint32_t high = position >> 16;
+    const uint32_t player = *reinterpret_cast<const uint32_t *>(0x007D2080u);
+    /* 0x427610 (thiscall on 0x6E4F80, five stack arguments; ret 0x14; original, boundary; the decision is positive when > 0) */
+    const int decision = ((int (CC_THISCALL *)(void *, uint32_t, uint32_t, uint32_t, uint32_t, uint32_t))0x00427610)(
+        reinterpret_cast<void *>(0x006E4F80u), low, high, player, *reinterpret_cast<const uint32_t *>(
+            reinterpret_cast<const uint8_t *>(this) + 0x10), 0u);
+    if (decision > 0) {
+        SendLogicToSession(0x13A1, *reinterpret_cast<const uint32_t *>(reinterpret_cast<const uint8_t *>(this) + 0x10), position);
+        NotifySelectionReset(static_cast<int>(reinterpret_cast<intptr_t>(source)));
+        CallForwarder59BB90(0x191, 0);
+    }
+    return true;
+}
+
+/* 0x4AD3C0 (free function; see the header) */
+uint32_t CInputProcessor::FindOwnedNearCursor()
+{
+    int32_t x = 0;
+    int32_t y = 0;
+    void *stateGame = *reinterpret_cast<void *const *>(0x00A32A04u);
+    /* 0x4CA970 (thiscall on the CStateGame object, two out pointers; ret 8; original, boundary) */
+    ((void (CC_THISCALL *)(void *, int32_t *, int32_t *))0x004CA970)(stateGame, &x, &y);
+    const uint32_t width = *reinterpret_cast<const uint32_t *>(0x006829A8u);
+    const uint32_t player = *reinterpret_cast<const uint32_t *>(0x007D2080u);
+    const uintptr_t end = 0x0066E87Du;
+    uint32_t found = 0;
+    for (const int8_t *p = reinterpret_cast<const int8_t *>(0x0066E6EDu); reinterpret_cast<uintptr_t>(p) < end; p += 4) {
+        const uint32_t px = static_cast<uint32_t>(x + p[-1]);
+        const uint32_t py = static_cast<uint32_t>(y + p[0]);
+        if (px < width && py < width) {
+            const uint32_t index = width * py + px;
+            const uint16_t tile = reinterpret_cast<const uint16_t *>(*reinterpret_cast<uint8_t *const *>(0x00681DFCu))[index];
+            const uint32_t record = *reinterpret_cast<const uint32_t *>(0x009040FCu + 20u * tile);
+            found = record >> 16;
+            if (found != 0) {
+                const uint8_t *object = reinterpret_cast<uint8_t *const *>(0x007798A4u)[found];
+                if (static_cast<uint32_t>(object[0x12]) == player) {
+                    break;
+                }
+            }
+        }
+    }
+    return found;
+}
+
+/* 0x4AD070 (table entry; thiscall, one stack argument; ret 4) */
+bool CInputProcessor::SendOrder13A5AtCursor(const uint8_t *source)
+{
+    if (source == nullptr) {
+        return false;
+    }
+    const uint32_t found = FindOwnedNearCursor();
+    if (found == 0) {
+        return false;
+    }
+    const uint32_t wParam = (static_cast<uint32_t>(*reinterpret_cast<const uint16_t *>(source + 8)) << 16)
+                          | static_cast<uint32_t>(*reinterpret_cast<const uint16_t *>(source + 0xC));
+    SendLogicToSession(0x13A5, wParam, found);
+    return false;
+}
+
+/* 0x4AD470 (table entry; thiscall, one stack argument; ret 4) */
+bool CInputProcessor::SendOrder13A3AtCursor(const uint8_t *source)
+{
+    const uint32_t found = FindOwnedNearCursor();
+    if (found != 0) {
+        const uint32_t wParam = (found << 16) | static_cast<uint32_t>(*reinterpret_cast<const uint16_t *>(source + 8));
+        SendLogicToSession(0x13A3, wParam, *reinterpret_cast<const uint32_t *>(source + 0xC));
+    }
+    return false;
+}
+
 }
 
 bool CC_THISCALL S4R_CInputProcessor_EmptySelectionReturnFalse(game::CInputProcessor *self, int unused)
@@ -1037,6 +1115,34 @@ bool CC_THISCALL S4R_CInputProcessor_SendOrder138C(game::CInputProcessor *self, 
 bool CC_THISCALL S4R_CInputProcessor_SendEvent260AndRegister(game::CInputProcessor *self, int unused)
 {
     const bool r = self->SendEvent260AndRegister(unused);
+    S4R_NO_TAIL_JUMP(); /* no tail jump: the thunk must end in its own ret 4 (checkrets) */
+    return r;
+}
+
+bool CC_THISCALL S4R_CInputProcessor_SendPositionLogic(game::CInputProcessor *self, const uint8_t *source)
+{
+    const bool r = self->SendPositionLogic(source);
+    S4R_NO_TAIL_JUMP(); /* no tail jump: the thunk must end in its own ret 4 (checkrets) */
+    return r;
+}
+
+uint32_t CC_CDECL S4R_CInputProcessor_FindOwnedNearCursor(void)
+{
+    const uint32_t r = game::CInputProcessor::FindOwnedNearCursor();
+    S4R_NO_TAIL_JUMP(); /* no tail jump: the thunk must end in its own ret (checkrets) */
+    return r;
+}
+
+bool CC_THISCALL S4R_CInputProcessor_SendOrder13A5AtCursor(game::CInputProcessor *self, const uint8_t *source)
+{
+    const bool r = self->SendOrder13A5AtCursor(source);
+    S4R_NO_TAIL_JUMP(); /* no tail jump: the thunk must end in its own ret 4 (checkrets) */
+    return r;
+}
+
+bool CC_THISCALL S4R_CInputProcessor_SendOrder13A3AtCursor(game::CInputProcessor *self, const uint8_t *source)
+{
+    const bool r = self->SendOrder13A3AtCursor(source);
     S4R_NO_TAIL_JUMP(); /* no tail jump: the thunk must end in its own ret 4 (checkrets) */
     return r;
 }
