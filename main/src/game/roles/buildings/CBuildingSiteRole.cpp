@@ -579,6 +579,43 @@ void game::roles::buildings::CBuildingSiteRole::DecrementCountersOf(uint32_t id)
         --counter191;
 }
 
+/* 0x42CDA0 (thiscall, one stack argument: the sector id; ret 4; not virtual): the four flags must be zero; then flag1B8 is
+   cleared and the byte at +0x14 of the sector record (the table at 0x7798A4, by id) is decremented. */
+void game::roles::buildings::CBuildingSiteRole::ReleaseSectorIfIdle(uint32_t sectorId)
+{
+    if (flag1BB != 0 || flag1BC != 0 || flag1BA != 0 || flag1B9 != 0)
+        return;
+    flag1B8 = 0;
+    uint8_t *record = GAME_VAR(uint8_t *, 0x007798A4 + 4 * sectorId);
+    record[0x14] = static_cast<uint8_t>(record[0x14] - 1);
+}
+
+CC_THISCALL void S4R_CBuildingSiteRole_ReleaseSectorIfIdle(game::roles::buildings::CBuildingSiteRole *self, uint32_t sectorId)
+{
+    self->ReleaseSectorIfIdle(sectorId);
+    /* not a tail call: a jump at the end would hide this slot's ret from tools/checkrets.py */
+    S4R_NO_TAIL_JUMP();
+}
+
+/* 0x42CDE0 (thiscall, one stack argument: the sector id; ret 4; not virtual): when flag1BB is set, it is cleared, the byte at
+   +0x1C of the sector record (the table at 0x7798A4, by id) is decremented, and ReleaseSectorIfIdle runs on the same object. */
+void game::roles::buildings::CBuildingSiteRole::ReleaseFlaggedSector(uint32_t sectorId)
+{
+    if (flag1BB == 0)
+        return;
+    flag1BB = 0;
+    uint8_t *record = GAME_VAR(uint8_t *, 0x007798A4 + 4 * sectorId);
+    record[0x1C] = static_cast<uint8_t>(record[0x1C] - 1);
+    ReleaseSectorIfIdle(sectorId);
+}
+
+CC_THISCALL void S4R_CBuildingSiteRole_ReleaseFlaggedSector(game::roles::buildings::CBuildingSiteRole *self, uint32_t sectorId)
+{
+    self->ReleaseFlaggedSector(sectorId);
+    /* not a tail call: a jump at the end would hide this slot's ret from tools/checkrets.py */
+    S4R_NO_TAIL_JUMP();
+}
+
 CC_THISCALL void S4R_CBuildingSiteRole_DecrementCountersOf(game::roles::buildings::CBuildingSiteRole *self, uint32_t id)
 {
     self->DecrementCountersOf(id);
