@@ -14,6 +14,7 @@
 #include "game/net/CNetGame.hpp"
 #include "game/CPlayerManager.hpp"
 #include "game/CObjectList.hpp"
+#include "util/GameHeap.hpp"
 #include "util/TSparseMapU8.hpp"
 
 namespace game {
@@ -829,6 +830,191 @@ bool CInputProcessor::EnterModeFour(const uint8_t *source)
     return true;
 }
 
+/* 0x4AE260 (table entry; thiscall, one stack argument, unused; ret 4) */
+bool CInputProcessor::SendSelectionCopy139D(int)
+{
+    uint16_t *first = selectedIds.first;
+    if (first == nullptr || selectedIds.last == nullptr) {
+        return false;
+    }
+    const int32_t count = static_cast<int32_t>(selectedIds.last - first);
+    if (count <= 0) {
+        return false;
+    }
+    const uint32_t bytes = static_cast<uint32_t>(count) * 2u;
+    uint16_t *copy = util::NewBytes<uint16_t>(bytes);
+    for (int32_t i = 0; i < count; i++) {
+        copy[i] = first[i];
+    }
+    engine::CEvn_Logic ev(0x139D, 0, static_cast<uint8_t>(game::CPlayerManager::LocalPlayer()));
+    ev.logic18 = reinterpret_cast<uintptr_t>(copy);
+    ev.logic1c = static_cast<uint16_t>(bytes & 0xFFu);
+    if (game::net::CNetGame::Current() != nullptr) {
+        game::net::CNetGame::Current()->Send(&ev);
+    }
+    return true;
+}
+
+/* 0x4ABAD0 (table entry; thiscall, one stack argument; ret 4) */
+bool CInputProcessor::SendOrder13AFAtCursor(const uint8_t *source)
+{
+    const uint32_t found = FindOwnedNearCursor();
+    if (found != 0) {
+        const uint32_t wParam = (found << 16) | static_cast<uint32_t>(*reinterpret_cast<const uint16_t *>(source + 8));
+        SendLogicToSession(0x13AF, wParam, *reinterpret_cast<const uint32_t *>(source + 0xC));
+    }
+    return false;
+}
+
+/* 0x455720 (the settler table at 0x72C450; thiscall, two arguments: row a = player, column b = key; ret 8): one dword */
+static uint32_t SettlerTableLookup(uint32_t player, uint32_t key)
+{
+    return ((uint32_t (CC_THISCALL *)(void *, uint32_t, uint32_t))0x00455720u)(reinterpret_cast<void *>(0x0072C450u), player, key);
+}
+
+/* 0x4A9710 (cdecl, three arguments; boundary): the area value of the selection state */
+static uint32_t AreaValue4A9710(uint32_t one, uint32_t action, uint32_t table)
+{
+    return ((uint32_t (CC_CDECL *)(uint32_t, uint32_t, uint32_t))0x004A9710u)(one, action, table);
+}
+
+/* The keys that step the settler lookup of 0x4AD640 */
+static bool IsSettlerLookupKey(uint32_t key)
+{
+    switch (key) {
+    case 0x1D: case 0x1E: case 0x20: case 0x21: case 0x23: case 0x24: case 0x26: case 0x27: case 0x29: case 0x2A:
+        return true;
+    default:
+        return false;
+    }
+}
+
+/* The actions that start a group of three SelectKindInSector calls in 0x4AD640 (the groups are base, base+1, base+2) */
+static bool IsSelectionGroupBase(uint32_t action)
+{
+    return action == 0x1D || action == 0x20 || action == 0x23 || action == 0x26 || action == 0x29 || action == 0x3D;
+}
+
+/* Event 0x13 at a packed position (low word x, high word y): wParam = y, lParam = x, as 0x4AD640 sends it */
+static void SendPosition13(uint32_t packedPos)
+{
+    const unsigned x = packedPos & 0xFFFFu;
+    const unsigned y = static_cast<unsigned>(static_cast<int32_t>(packedPos) >> 16);
+    engine::IEventEngine *events = engine::IEventEngine::Current();
+    engine::CEvn_Event ev(0x13u, y, x);
+    if (events != nullptr) {
+        events->SendAMessage(ev);
+    }
+}
+
+/* 0x4AD640 (table entry; thiscall, one stack argument (source); ret 4; always false) */
+bool CInputProcessor::ApplySelectionAction(const uint8_t *source)
+{
+    const uint32_t player = *reinterpret_cast<const uint32_t *>(0x007D2080u);
+    if (*(reinterpret_cast<const uint8_t *>(0x007D19DCu) + 48u * player) == 0) {
+        return false;
+    }
+    const uint32_t action = *reinterpret_cast<const uint32_t *>(source + 8);
+    const uint32_t count = *reinterpret_cast<const uint32_t *>(source + 0xC);
+    const int notifyArg = static_cast<int>(reinterpret_cast<intptr_t>(source));
+    uint8_t *self = reinterpret_cast<uint8_t *>(this);
+
+    if (count == 0) {
+        int32_t settler = 0;
+        const uint16_t *first = selectedIds.first;
+        if (first != nullptr && selectedIds.last != nullptr) {
+            const uint32_t span = static_cast<uint32_t>(reinterpret_cast<const uint8_t *>(selectedIds.last) - reinterpret_cast<const uint8_t *>(first));
+            if ((span & 0xFFFFFFFEu) == 2u) {
+                const uint8_t *object = reinterpret_cast<uint8_t *const *>(0x00738A4Cu)[*first];
+                if (object != nullptr && object[0x0A] == 1 && *reinterpret_cast<const uint16_t *>(object + 0x0C) == action) {
+                    settler = *reinterpret_cast<const uint16_t *>(object + 0x2A);
+                }
+            }
+        }
+        if (settler == 0) {
+            uint32_t key = action;
+            uint32_t found = SettlerTableLookup(player, key);
+            while (found == 0 && IsSettlerLookupKey(key)) {
+                key++;
+                found = SettlerTableLookup(player, key);
+            }
+            settler = static_cast<int32_t>(found);
+        }
+        if (settler <= 0) {
+            NotifySelectionReset(notifyArg);
+            CallForwarder59BB90(0x191, 0);
+            return false;
+        }
+        ClearIds();
+        uint8_t *object = reinterpret_cast<uint8_t *>(reinterpret_cast<uint8_t *const *>(0x00738A4Cu)[settler]);
+        if (object == nullptr || object[0x0A] != 1) {
+            NotifySelectionReset(notifyArg);
+            CallForwarder59BB90(0x191, 0);
+            return false;
+        }
+        *reinterpret_cast<uint32_t *>(object + 0x14) |= 0x200u;
+        selectedIds.PushBack(static_cast<uint16_t>(settler));
+        SendPosition13(*reinterpret_cast<const uint32_t *>(object + 0x18));
+        return false;
+    }
+
+    if (count == 1) {
+        ClearIds();
+        self[0x34] = 1;
+        self[0x6A] = 1;
+        const uint32_t table = *(reinterpret_cast<const uint8_t *>(0x0072E0B4u) + action);
+        const uint32_t area = AreaValue4A9710(1u, action, table);
+        *reinterpret_cast<uint32_t *>(self + 0x4C) = area;
+        *reinterpret_cast<uint32_t *>(self + 0x64) = 2;
+        *reinterpret_cast<uint32_t *>(self + 0x38) = *reinterpret_cast<const uint32_t *>(0x007D2080u);
+        *reinterpret_cast<uint32_t *>(self + 0x3C) = 1;
+        engine::IGfxEngine *gfx = engine::IGfxEngine::Current();
+        *reinterpret_cast<int32_t *>(self + 0x44) = gfx->GetOutputWidth();
+        *reinterpret_cast<uint32_t *>(self + 0x40) = 1;
+        *reinterpret_cast<int32_t *>(self + 0x48) = gfx->GetOutputHeight();
+        return false;
+    }
+
+    if (count == 2) {
+        ClearIds();
+        void *stateGame = *reinterpret_cast<void *const *>(0x00A32A04u);
+        int32_t col = 0;
+        int32_t row = 0;
+        /* 0x4CA970 (thiscall on the CStateGame object; two out pointers; ret 8; original, boundary) */
+        ((void (CC_THISCALL *)(void *, int32_t *, int32_t *))0x004CA970u)(stateGame, &col, &row);
+        const uint32_t width = *reinterpret_cast<const uint32_t *>(0x006829A8u);
+        bool changed = false;
+        uint32_t sector = 0;
+        if (static_cast<uint32_t>(col) < width && static_cast<uint32_t>(row) < width) {
+            const uint32_t index = width * static_cast<uint32_t>(row) + static_cast<uint32_t>(col);
+            const uint16_t tile = reinterpret_cast<const uint16_t *>(*reinterpret_cast<uint8_t *const *>(0x00681DFCu))[index];
+            sector = *reinterpret_cast<const uint32_t *>(0x009040FCu + 20u * tile) & 0xFFFFu;
+        }
+        if (sector != 0) {
+            if (IsSelectionGroupBase(action)) {
+                const bool a = SelectKindInSector(static_cast<int>(action), sector);
+                const bool b = SelectKindInSector(static_cast<int>(action + 1), sector);
+                const bool c = SelectKindInSector(static_cast<int>(action + 2), sector);
+                changed = a || b || c;
+            } else {
+                changed = SelectKindInSector(static_cast<int>(action), sector);
+            }
+        }
+        if (changed) {
+            const uint16_t firstId = *selectedIds.first;
+            const uint8_t *object = reinterpret_cast<uint8_t *const *>(0x00738A4Cu)[firstId];
+            if (object != nullptr) {
+                SendPosition13(*reinterpret_cast<const uint32_t *>(object + 0x18));
+            }
+            return false;
+        }
+        NotifySelectionReset(notifyArg);
+        CallForwarder59BB90(0x191, 0);
+        return false;
+    }
+    return false;
+}
+
 }
 
 bool CC_THISCALL S4R_CInputProcessor_EmptySelectionReturnFalse(game::CInputProcessor *self, int unused)
@@ -1274,6 +1460,27 @@ bool CC_THISCALL S4R_CInputProcessor_SendOrder138AOrDispatch(game::CInputProcess
 bool CC_THISCALL S4R_CInputProcessor_EnterModeFour(game::CInputProcessor *self, const uint8_t *source)
 {
     const bool r = self->EnterModeFour(source);
+    S4R_NO_TAIL_JUMP(); /* no tail jump: the thunk must end in its own ret 4 (checkrets) */
+    return r;
+}
+
+bool CC_THISCALL S4R_CInputProcessor_SendSelectionCopy139D(game::CInputProcessor *self, int unused)
+{
+    const bool r = self->SendSelectionCopy139D(unused);
+    S4R_NO_TAIL_JUMP(); /* no tail jump: the thunk must end in its own ret 4 (checkrets) */
+    return r;
+}
+
+bool CC_THISCALL S4R_CInputProcessor_SendOrder13AFAtCursor(game::CInputProcessor *self, const uint8_t *source)
+{
+    const bool r = self->SendOrder13AFAtCursor(source);
+    S4R_NO_TAIL_JUMP(); /* no tail jump: the thunk must end in its own ret 4 (checkrets) */
+    return r;
+}
+
+bool CC_THISCALL S4R_CInputProcessor_ApplySelectionAction(game::CInputProcessor *self, const uint8_t *source)
+{
+    const bool r = self->ApplySelectionAction(source);
     S4R_NO_TAIL_JUMP(); /* no tail jump: the thunk must end in its own ret 4 (checkrets) */
     return r;
 }

@@ -266,6 +266,19 @@ public:
        and its counters +0x20 and +0x24 cleared, the selection mode (+0x50) becomes 4, this+0x10 = the argument's dword +0xC, the icon
        layer on and cursor shape 3; true. Otherwise false. */
     bool EnterModeFour(const uint8_t *source);
+    /* 0x4AE260 (table entry): when the selection holds ids, a buffer of 2 bytes per id is allocated on the game heap (operator new's
+       equivalent), the ids are copied into it, and a CEvn_Logic of type 0x139D (wParam 0, lParam 0, player = the local player) carries
+       the buffer at +0x18 and the byte (2 * count) & 0xFF at +0x1C; it goes to the session when the net game exists (the net layer takes
+       the buffer: CNetGame::Send hands the pointer on and does not free it). Returns true; false for an empty selection. */
+    bool SendSelectionCopy139D(int unused);
+    /* 0x4ABAD0 (table entry): the same search as 0x4AD470 (FindOwnedNearCursor); when it finds an object, type 0x13AF goes to the
+       session with wParam = the object and the argument's word +8 packed, lParam = the argument's dword +0xC; false */
+    bool SendOrder13AFAtCursor(const uint8_t *source);
+    /* 0x4AD640 (table entry): the selection by action. The argument: dword +8 = the action (0x1D to 0x3D are kinds in groups of three
+       SelectKindInSector calls), dword +0xC = the count (0: a single selected settler whose word +0xC is the action, else the settler
+       lookup 0x455720 with the player, stepping the key while it is a lookup key; 1: the area state (0x4A9710, the gfx sizes), 2: the
+       cursor's tile (0x4CA970 projection) and SelectKindInSector). A selection change sends event 0x13 at the object's position. Always false. */
+    bool ApplySelectionAction(const uint8_t *source);
     /* 0x4AC490 (type 0x138F): the packed words of SendFirstAndArgumentWords; true */
     bool SendOrder138F(const uint8_t *source);
     /* 0x4AC550 (type 0x1390): wParam = the first selected id, lParam = the argument's dword at +8; true */
@@ -378,6 +391,9 @@ bool CC_THISCALL S4R_CInputProcessor_SendOrder13A3AtCursor(game::CInputProcessor
 void CC_THISCALL S4R_CInputProcessor_DispatchSelectedKind(game::CInputProcessor *self); /* 0x4B0320 */
 bool CC_THISCALL S4R_CInputProcessor_SendOrder138AOrDispatch(game::CInputProcessor *self, const uint8_t *source); /* 0x4ABCC0 */
 bool CC_THISCALL S4R_CInputProcessor_EnterModeFour(game::CInputProcessor *self, const uint8_t *source);          /* 0x4AB330 */
+bool CC_THISCALL S4R_CInputProcessor_SendSelectionCopy139D(game::CInputProcessor *self, int unused); /* 0x4AE260 */
+bool CC_THISCALL S4R_CInputProcessor_SendOrder13AFAtCursor(game::CInputProcessor *self, const uint8_t *source); /* 0x4ABAD0 */
+bool CC_THISCALL S4R_CInputProcessor_ApplySelectionAction(game::CInputProcessor *self, const uint8_t *source); /* 0x4AD640 */
 bool CC_THISCALL S4R_CInputProcessor_SendOrder138F(game::CInputProcessor *self, const uint8_t *source); /* 0x4AC490 */
 bool CC_THISCALL S4R_CInputProcessor_SendOrder1390(game::CInputProcessor *self, const uint8_t *source); /* 0x4AC550 */
 
