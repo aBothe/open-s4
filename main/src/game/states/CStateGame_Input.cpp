@@ -887,7 +887,6 @@ static bool OnKeyDown(CStateGame *self, const CEvn_Event *ev)
 /* events of the game session                                                */
 /* ------------------------------------------------------------------------ */
 
-#define BBSupportTracePrintF          ((void (CC_CDECL *)(unsigned, const char *, ...))IAT_PTR(0x005C1064))
 #define BBSupportIsDevelopmentMachine ((bool (CC_STDCALL *)(void))IAT_PTR(0x005C1048))
 #define g_desyncTimeRandom            GAME_VAR(DWORD, 0x007B65E8)
 #define g_desyncTimeUpdate            GAME_VAR(DWORD, 0x007B65EC)
@@ -978,7 +977,6 @@ static void OnPlayerAddress(const CEvn_Event *ev)
 #define g_pFileNames            g_pObj_65D6D0
 #define crt_Xlen                ((void (CC_CDECL *)(void))IAT_PTR(0x005C1560))
 #define MSVCP60_StrConcat       ((MsvcString * (CC_CDECL *)(MsvcString *, const MsvcString *, const char *))IAT_PTR(0x005C14C0))
-#define MSVCP60_Grow            ((bool (CC_THISCALL *)(MsvcString *, unsigned, bool))IAT_PTR(0x005C154C))
 #define MSVCP60_Eos             ((void (CC_THISCALL *)(MsvcString *, unsigned))IAT_PTR(0x005C1548))
 #define GT_TICK()               (*GAME_VAR(int *, 0x00A326C0)) /* the current tick, first field of g_pGameType */
 

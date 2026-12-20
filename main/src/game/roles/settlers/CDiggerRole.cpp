@@ -46,11 +46,6 @@ namespace settlers {
 
 namespace {
 
-uint8_t &ByteAt(void *base, unsigned offset)
-{
-    return *reinterpret_cast<uint8_t *>(reinterpret_cast<char *>(base) + offset);
-}
-
 void *&PtrAt(void *base, unsigned offset)
 {
     return *reinterpret_cast<void **>(reinterpret_cast<char *>(base) + offset);

@@ -649,7 +649,6 @@ uint32_t CEcoManager::FillCellVector(void *object, uint32_t arg2, void *vector, 
     uint8_t *const v = static_cast<uint8_t *>(vector);
     void *const *const slots = *reinterpret_cast<void *const *const *>(object);
     typedef uint32_t(CC_STDCALL * Virtual)(void *object, uint32_t value, uint32_t x, uint32_t y);
-    typedef void(CC_THISCALL * Insert)(void *self, void *position, uint32_t count, const void *value);
     const Virtual testSlot = reinterpret_cast<Virtual>(slots[testSlotOffset / 4]);
     *reinterpret_cast<void **>(v + kVectorEndOffset) = *reinterpret_cast<void **>(v + kVectorBeginOffset);
     CEcoBlockQueue queue;

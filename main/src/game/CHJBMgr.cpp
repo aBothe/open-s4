@@ -27,7 +27,6 @@ using game::simulation::CHJBMgr;
 #define g_cheatsAllowed GAME_VAR(int, 0x00629BC0) /* 1 / -1 after Validate, 0 off */
 #define g_hjbActive    GAME_VAR(int, 0x0072C41C) /* the player the cheat is on for, 0 none */
 #define g_flagA329F5   GAME_VAR(uint8_t, 0x00A329F5)
-#define g_pFileSystem  GAME_VAR(void *, 0x0065380C)
 #define PLAYER_TYPE(p) (*(int *)(0x007D19B8 + 0x30 * (p) + 0x20))
 #define FUN_0057c880_NetGame_Send ((void (CC_THISCALL *)(void *, int, int, int, int))0x0057C880)
 

@@ -53,11 +53,6 @@ namespace {
 
 /* a byte or a pointer at a byte offset of an object whose size is larger than its named part (the settler: the queue at
    +0x58 and +0x5C, the job bytes at +0x44..+0x46; the object at +0x58: its manager) */
-uint8_t &ByteAt(void *base, unsigned offset)
-{
-    return *reinterpret_cast<uint8_t *>(reinterpret_cast<char *>(base) + offset);
-}
-
 void *&PtrAt(void *base, unsigned offset)
 {
     return *reinterpret_cast<void **>(reinterpret_cast<char *>(base) + offset);

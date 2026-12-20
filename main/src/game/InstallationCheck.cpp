@@ -23,7 +23,6 @@
 
 #define g_fileCheckResult   GAME_VAR(uint8_t, 0x007B89E6)  /* AND of all file checks (see ScriptFileChecks.cpp) */
 #define g_fileCheckMask     GAME_VAR(int, 0x007B89E8)      /* flags every check starts with */
-#define BBSupportTracePrintF ((void (CC_CDECL *)(int, const char *, ...))IAT_PTR(0x005C1064))
 #define g_configFileTable ((const SConfigFileEntry *)0x005DB980)
 #define g_gfxFileTable    ((const SGfxFileEntry *)0x005DBA40)
 

@@ -234,7 +234,7 @@ bool CTextMsgHandler::ShowMessage(int textId, int param, int force)
 }
 
 /* 0x4F5C40: textId's text is a printf format for the arguments that follow */
-bool CTextMsgHandler::ShowMessageFmt(int textId, int param, char reclassify, char force, ...)
+bool CTextMsgHandler::ShowMessageFmt(int textId, int param, char reclassify, int force, ...)
 {
     int cls = 0xA5;
     if (force && !Classify(GetKey(textId), &cls))
@@ -260,7 +260,7 @@ bool CTextMsgHandler::ShowMessageFmt(int textId, int param, char reclassify, cha
 }
 
 /* 0x4F5D40: flags bit 0x10000000: the message has no timer (stays until read) */
-bool CTextMsgHandler::ShowMessageAtFmt(int textId, unsigned flags, int x, int y, char reclassify, char force, ...)
+bool CTextMsgHandler::ShowMessageAtFmt(int textId, unsigned flags, int x, int y, char reclassify, int force, ...)
 {
     bool stays = (flags & 0x10000000) != 0;
     flags &= ~0x10000000u;

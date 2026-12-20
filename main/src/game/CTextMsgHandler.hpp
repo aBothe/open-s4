@@ -32,8 +32,8 @@ public:
     static bool ShowChat(const char *text, int player);               /* 0x4f5a80 (the second argument is the sender) */
     static bool ShowText(const char *text, int player, int x, int y, int force); /* 0x4f5b10 */
     static bool ShowMessage(int textId, int player, int force);       /* 0x4f5bb0 */
-    static bool ShowMessageFmt(int textId, int param, char reclassify, char force, ...); /* 0x4f5c40 */
-    static bool ShowMessageAtFmt(int textId, unsigned flags, int x, int y, char reclassify, char force, ...); /* 0x4f5d40 */
+    static bool ShowMessageFmt(int textId, int param, char reclassify, int force, ...); /* 0x4f5c40 */
+    static bool ShowMessageAtFmt(int textId, unsigned flags, int x, int y, char reclassify, int force, ...); /* 0x4f5d40 */
     static bool ShowMessageAt(int textId, int param, int x, int y);   /* 0x4f5e80 */
     static bool ShowPlayerMessage(int textId, int param);             /* 0x4f5f40 */
     static void Age();                                                /* 0x4f5fe0: every 20th tick */

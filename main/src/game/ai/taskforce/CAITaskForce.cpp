@@ -924,7 +924,6 @@ bool CC_THISCALL S4R_CAITaskForceDerived_ScanPath_515C60(game::ai::taskforce::CA
 int32_t CC_THISCALL S4R_CAITaskForceDerived_KindSearch_517120(game::ai::taskforce::CAITaskForceDerived *self, int32_t type, int32_t a2, int32_t a3, int32_t unused)
 {
     (void)unused;
-    using SearchFn = int32_t(CC_CDECL *)(int32_t, int32_t, int32_t, int32_t, int32_t);
     const uint32_t flags = self->flags & 0xFu;
     if (type == 4) {
         const int32_t mask = static_cast<int32_t>((1u << flags) >> 1);

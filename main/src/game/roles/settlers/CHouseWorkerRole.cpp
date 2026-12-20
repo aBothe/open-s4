@@ -334,7 +334,7 @@ void CHouseWorkerRole::WalkAdvance(game::simulation::ObjectBase *settler)
 /* the release step: virtual slot 9 (0x24) with the settler */
 void CHouseWorkerRole::ReleaseStep(game::simulation::ObjectBase *settler)
 {
-    ReleaseStep(settler);
+    PopAndUpdate(settler);   /* the slot 9 target, 0x44F6F0 */
 }
 
 /* 0x44F070 (thiscall, one argument: the settler; ret 4) */
