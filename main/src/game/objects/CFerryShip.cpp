@@ -19,7 +19,7 @@ namespace game::simulation {
 #define FERRY_FRAME_BYTE          ((uint8_t *)(uintptr_t)0x00732CACu)
 #define FERRY_RESULT_ADDR         0x00732C98u
 
-void *CFerryShip::StepAndSetFrame()
+void *CFerryShip::StepAndDraw()
 {
     Step();
     const uint32_t state = *(const uint32_t *)((const uint8_t *)this + FERRY_STATE_OFFSET);
@@ -31,9 +31,9 @@ void *CFerryShip::StepAndSetFrame()
 
 }
 
-void *CC_THISCALL S4R_CFerryShip_StepAndSetFrame(game::simulation::CFerryShip *self)
+void *CC_THISCALL S4R_CFerryShip_StepAndDraw(game::simulation::CFerryShip *self)
 {
-    void *result = self->StepAndSetFrame();
+    void *result = self->StepAndDraw();
     S4R_NO_TAIL_JUMP();
     return result;
 }

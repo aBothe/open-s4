@@ -105,7 +105,7 @@ public:
        kind (+0x44) is not zero and below 0x2B and the amount byte (+0x45) is not zero, GfxGetObjectImage3 (0x586540, the manager
        at 0xA32A1C) fills the table with job = kind, dir = amount byte, frame = the byte at +0x4A; then the byte at +0x0A goes to
        0x732F60 and (field14 & 0x80100) == 0x100 to 0x732F62. Returns the table address. The name is a guess. */
-    void *FillUpdateRecord();
+    void *StepAndDraw();
 
     /* 0x41A500 (thiscall, one argument: the count; ret 4): adds up to count items to the pile. The room is 8 - byte47 - amountByte;
        the count is cut to it (no add when the count is not positive or the room is none), amountByte grows, CountAmount(count, 0)
@@ -219,7 +219,7 @@ void CC_THISCALL S4R_CPile_TakeAmount(game::simulation::CPile *self, int count);
 void CC_THISCALL S4R_CPile_CountAmount(game::simulation::CPile *self, int amount, int sector);
 void CC_THISCALL S4R_CPile_SetWord52OrRelease(game::simulation::CPile *self, int32_t skip, int32_t value); /* 0x41A980 */
 void CC_THISCALL S4R_CPile_HandleRoleEvent(game::simulation::CPile *self, const game::simulation::CEntityEvent *entityEvent); /* 0x41A840 */
-void *CC_THISCALL S4R_CPile_FillUpdateRecord(game::simulation::CPile *self); /* 0x41A230 (slot 5) */
+void *CC_THISCALL S4R_CPile_StepAndDraw(game::simulation::CPile *self); /* 0x41A230 (slot 5) */
 void CC_CDECL S4R_CPile_SetCellWord(unsigned cell, int id); /* 0x401C40 (ret 0) */
 
 #endif

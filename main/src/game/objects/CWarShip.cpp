@@ -44,7 +44,7 @@ uint32_t CC_THISCALL S4R_CWarShip_GlobalWord62C510(game::simulation::CWarShip *s
 }
 
 /* 0x46D290 (thiscall, no arguments; ret 0): see CWarShip.hpp. */
-uint32_t game::simulation::CWarShip::Slot5()
+uint32_t game::simulation::CWarShip::StepAndDraw()
 {
     uint8_t *self = reinterpret_cast<uint8_t *>(this);
     ((void(CC_THISCALL *)(void *))0x00467600u)(this);
@@ -57,9 +57,9 @@ uint32_t game::simulation::CWarShip::Slot5()
     return 0x00732C98u;
 }
 
-uint32_t CC_THISCALL S4R_CWarShip_Slot5(game::simulation::CWarShip *self)
+uint32_t CC_THISCALL S4R_CWarShip_StepAndDraw(game::simulation::CWarShip *self)
 {
-    const uint32_t result = self->Slot5();
+    const uint32_t result = self->StepAndDraw();
     S4R_NO_TAIL_JUMP();
     return result;
 }

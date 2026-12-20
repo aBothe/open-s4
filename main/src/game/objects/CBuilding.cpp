@@ -410,10 +410,10 @@ void CC_THISCALL S4R_CBuilding_RemoveFromWorld(game::simulation::CBuilding *self
     S4R_NO_TAIL_JUMP();
 }
 
-/* 0x41F8E0 (thiscall, no arguments; ret 0; virtual slot 5): see CBuilding::FillGlobals. */
-void *CC_THISCALL S4R_CBuilding_FillGlobals(game::simulation::CBuilding *self)
+/* 0x41F8E0 (thiscall, no arguments; ret 0; virtual slot 5): see CBuilding::StepAndDraw. */
+void *CC_THISCALL S4R_CBuilding_StepAndDraw(game::simulation::CBuilding *self)
 {
-    void *const result = self->FillGlobals();
+    void *const result = self->StepAndDraw();
     S4R_NO_TAIL_JUMP();
     return result;
 }
@@ -601,7 +601,7 @@ void game::simulation::CBuilding::PostEvent(const game::simulation::CEntityEvent
 }
 
 /* 0x41F8E0 (thiscall, no arguments; ret 0; virtual slot 5): see the header. The name is a guess. */
-void *game::simulation::CBuilding::FillGlobals()
+void *game::simulation::CBuilding::StepAndDraw()
 {
     if (*reinterpret_cast<const uint8_t *>(0x00794C02) != 0 || *reinterpret_cast<const uint8_t *>(0x00794BCC) != 0)
         reinterpret_cast<void(CC_THISCALL *)(void *)>(0x00470E50)(this);

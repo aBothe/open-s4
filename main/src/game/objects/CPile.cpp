@@ -466,7 +466,7 @@ void CC_THISCALL S4R_CPile_SetWord52OrRelease(game::simulation::CPile *self, int
 
 /* 0x41A230 (virtual slot 5; thiscall, no arguments; ret 0): see CPile.hpp. The stores to 0x732F60 and 0x732F62 run only on the
    path that calls GfxGetObjectImage3; the other exits skip them. */
-void *game::simulation::CPile::FillUpdateRecord()
+void *game::simulation::CPile::StepAndDraw()
 {
     for (unsigned i = 0; i < PILE_RECORD_DWORDS; ++i)
         PILE_RECORD_TABLE[i] = 0;
@@ -494,9 +494,9 @@ void game::simulation::CPile::HandleRoleEvent(const CEntityEvent *entityEvent)
     field14 |= static_cast<int>(0x80000000u);
 }
 
-void *CC_THISCALL S4R_CPile_FillUpdateRecord(game::simulation::CPile *self)
+void *CC_THISCALL S4R_CPile_StepAndDraw(game::simulation::CPile *self)
 {
-    void *r = self->FillUpdateRecord();
+    void *r = self->StepAndDraw();
     S4R_NO_TAIL_JUMP();
     return r;
 }

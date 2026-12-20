@@ -82,7 +82,7 @@ public:
        0x470E50 runs on this (see RecordOnScreenValue). The globals 0x732CF0 and 0x732CF4 are cleared, the role's slot 5 gets this and the
        pointer 0x732C98, the byte +0x0A goes to 0x732F60, (field14 & 0x80100) == 0x100 to 0x732F62 as a byte, and 0x1C (field14 bit
        0x200) or 0 to 0x732CAE. The function returns 0x732C98 (eax, the pointer the role got). */
-    void *FillGlobals();
+    void *StepAndDraw();
 
     /* 0x470E50 (thiscall, no arguments; ret 0): the name is a guess. When the owner nibble (+0x20 >> 4) is the player 0x794BD0 and
        the colour test (0x794BFC mode, 0x794BE4 saved) passes, and the IGfxEngine projection (0x5C1230) of +0x18 lies inside the
@@ -217,7 +217,7 @@ bool CC_CDECL S4R_CBuilding_StateTest(unsigned typeIndex); /* 0x4262E0 */
 bool CC_CDECL S4R_CBuilding_IsTypeGroupA(unsigned typeIndex); /* 0x426310 (ret 0) */
 void CC_THISCALL S4R_CBuilding_Save(game::simulation::CBuilding *self, void *stream);
 void CC_THISCALL S4R_CBuilding_Refresh(game::simulation::CBuilding *self);
-void *CC_THISCALL S4R_CBuilding_FillGlobals(game::simulation::CBuilding *self);
+void *CC_THISCALL S4R_CBuilding_StepAndDraw(game::simulation::CBuilding *self);
 void CC_THISCALL S4R_CBuilding_SetWord46WhenZero(game::simulation::CBuilding *self, int32_t flag, int32_t value);
 void CC_THISCALL S4R_CBuilding_NotifyIds(game::simulation::CBuilding *self, int32_t value);
 void CC_THISCALL S4R_CBuilding_RemoveIdAndNotifyRole(game::simulation::CBuilding *self, int32_t value);

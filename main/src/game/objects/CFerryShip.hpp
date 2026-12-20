@@ -60,7 +60,7 @@ public:
     /* 0x466E00 (thiscall, no arguments; ret 0): virtual slot 5 of CFerryShip 0x5CA328. Calls the ship step 0x467600 with this,
        then, when the state word at +0x14 has mask 0x200 set, stores the low byte of HealthFrame() at 0x732CAC. Returns 0x732C98
        (the address of a result the caller reads; its name is not known). */
-    void *StepAndSetFrame();
+    void *StepAndDraw();
 
     /* 0x4659C0 (thiscall, no arguments; ret 0): ProcessEntries. Returns at once when the flag word at +0x14 has bit 0x4000000.
        Otherwise SearchNeighbourCells gives the best distance and two cells; when it is within the index at +0xA8, every live entry
@@ -75,7 +75,7 @@ public:
 }
 
 /* the hook entry (thiscall; ret 0) */
-void *CC_THISCALL S4R_CFerryShip_StepAndSetFrame(game::simulation::CFerryShip *self);
+void *CC_THISCALL S4R_CFerryShip_StepAndDraw(game::simulation::CFerryShip *self);
 uint32_t CC_THISCALL S4R_CFerryShip_TypeId(game::simulation::CFerryShip *self);
 void CC_THISCALL S4R_CFerryShip_BaseDestructor(game::simulation::CFerryShip *self);
 game::simulation::CFerryShip *CC_THISCALL S4R_CFerryShip_DeletingDestructor(game::simulation::CFerryShip *self, uint32_t flags);

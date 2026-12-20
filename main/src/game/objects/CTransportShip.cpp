@@ -21,7 +21,7 @@ namespace game::simulation {
 #define TRANSPORT_FRAME_BYTE      ((uint8_t *)(uintptr_t)0x00732CACu)
 #define TRANSPORT_RESULT_ADDR     0x00732C98u
 
-void *CTransportShip::StepAndSetFrame()
+void *CTransportShip::StepAndDraw()
 {
     Step();
     const uint32_t state = *(const uint32_t *)((const uint8_t *)this + TRANSPORT_STATE_OFFSET);
@@ -33,9 +33,9 @@ void *CTransportShip::StepAndSetFrame()
 
 }
 
-void *CC_THISCALL S4R_CTransportShip_StepAndSetFrame(game::simulation::CTransportShip *self)
+void *CC_THISCALL S4R_CTransportShip_StepAndDraw(game::simulation::CTransportShip *self)
 {
-    void *result = self->StepAndSetFrame();
+    void *result = self->StepAndDraw();
     S4R_NO_TAIL_JUMP();
     return result;
 }

@@ -105,7 +105,7 @@ void game::simulation::CStone::NoOpSlot29()
 /* 0x4129A0 (thiscall, no arguments; ret 0; virtual slot 5): the health byte (+0x21) zero returns 0. Otherwise GfxGetObjectImage on
    the manager at 0xA32A1C with the image 0x732C98, job = the word at +0x26, frame 0 and dir = the byte; then 0x732F60 = 0x10,
    0x732CAE = 0, 0x732F62 = 1 when (field14 & 0x80100) == 0x100 (else 0), and the result is 0x732C98. The name is a guess. */
-uint32_t game::simulation::CStone::RefreshImage()
+uint32_t game::simulation::CStone::StepAndDraw()
 {
     const uint8_t byte21 = health;
     if (byte21 == 0)
@@ -120,9 +120,9 @@ uint32_t game::simulation::CStone::RefreshImage()
     return 0x00732C98u;
 }
 
-uint32_t CC_THISCALL S4R_CStone_RefreshImage(game::simulation::CStone *self)
+uint32_t CC_THISCALL S4R_CStone_StepAndDraw(game::simulation::CStone *self)
 {
-    const uint32_t result = self->RefreshImage();
+    const uint32_t result = self->StepAndDraw();
     S4R_NO_TAIL_JUMP();
     return result;
 }
