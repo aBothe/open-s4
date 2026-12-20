@@ -315,6 +315,22 @@ public:
     /* 0x4AACD0 (table entry; thiscall, one stack argument; ret 4): when the selection holds ids and the first is a building (kind 8):
        selectionMode 3, MarkObjectIconTiles of that id, the icon layer on; true. Else NotifySelectionReset and 0x59BB90(0x191, 0); false. */
     bool EnterIconModeForBuilding(uint8_t *source);
+    /* 0x4265F0 (stdcall, three stack arguments: the object id, the x and y pointers (in, then out); ret 0xC; static; returns bool).
+       The search starts at the position *x, *y: the ring offsets of 0x66E6ED (dx at -1, dy at 0; the control byte at +5 keeps going
+       while below 5; the first ring of entries at 0x66E6EE) give candidates (px, py); the first candidate inside the map whose tile's record
+       has an object is taken. Then, when HexDistance(px - ox, py - oy) is below 60 (ox, oy = the object's packed position) and the
+       candidate's tile and the object's centre tile have the same owner (the high word of their records), *x = px, *y = py and true. */
+    static bool FindTileNearObject(uint32_t objectId, int32_t *x, int32_t *y);
+    /* 0x4ABF00 (table entry; thiscall, one stack argument; ret 4; true): the argument's packed position (x low, y high) and the first
+       selected id go to FindTileNearObject; when it finds the tile, a CEvn_Logic 0x1389 (wParam = the first id, lParam = the found
+       packed position, player) goes to the net game, then NotifySelectionReset and 0x59BB90(0x191, 0). */
+    bool SelectNearestTileOrder(uint8_t *source);
+    /* 0x4AC1E0 (table entry; thiscall, one stack argument; ret 4; true): the argument's packed position (x low, y high) and the ring
+       offsets of 0x66E6ED (count + 1 entries, the count is the word at 0x66E5D2): each tile inside the map whose icon-table entry (0x681E08)
+       is a building (kind 8) is tested by 0x43CB10 (boundary; its this is the role of the first selected building, the argument the
+       building's word +8); a match sends a CEvn_Logic 0x138D (wParam = the first selected id, lParam = that word, player) to the net game,
+       calls the first building's role virtual slot 12 (no arguments), NotifySelectionReset and 0x59BB90(0x191, 0). The loop goes on. */
+    bool SendBuildingPairOrder(uint8_t *source);
     /* 0x4AB0C0 (table entry) is the same routine with the lookup 0x426040 (a wrapper of 0x426090, thiscall on 0x6E4F80) */
     /* 0x4AC490 (type 0x138F): the packed words of SendFirstAndArgumentWords; true */
     bool SendOrder138F(const uint8_t *source);
@@ -440,6 +456,9 @@ bool CC_THISCALL S4R_CInputProcessor_SelectNextBuildingOrder(game::CInputProcess
 bool CC_THISCALL S4R_CInputProcessor_SelectNextBuildingOrder_B0C0(game::CInputProcessor *self, uint8_t *source); /* 0x4AB0C0 */
 void CC_STDCALL S4R_CInputProcessor_MarkObjectIconTiles(uint32_t objectId);                                    /* 0x426370 */
 bool CC_THISCALL S4R_CInputProcessor_EnterIconModeForBuilding(game::CInputProcessor *self, uint8_t *source); /* 0x4AACD0 */
+bool CC_STDCALL S4R_CInputProcessor_FindTileNearObject(uint32_t objectId, int32_t *x, int32_t *y);       /* 0x4265F0 */
+bool CC_THISCALL S4R_CInputProcessor_SelectNearestTileOrder(game::CInputProcessor *self, uint8_t *source); /* 0x4ABF00 */
+bool CC_THISCALL S4R_CInputProcessor_SendBuildingPairOrder(game::CInputProcessor *self, uint8_t *source); /* 0x4AC1E0 */
 bool CC_THISCALL S4R_CInputProcessor_SendOrder138F(game::CInputProcessor *self, const uint8_t *source); /* 0x4AC490 */
 bool CC_THISCALL S4R_CInputProcessor_SendOrder1390(game::CInputProcessor *self, const uint8_t *source); /* 0x4AC550 */
 

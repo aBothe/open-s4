@@ -1336,6 +1336,129 @@ bool CInputProcessor::EnterIconModeForBuilding(uint8_t *source)
     return true;
 }
 
+/* 0x4265F0 (stdcall, three stack arguments; ret 0xC; static; see the header) */
+bool CInputProcessor::FindTileNearObject(uint32_t objectId, int32_t *x, int32_t *y)
+{
+    const uint8_t *object = reinterpret_cast<uint8_t *const *>(0x00738A4Cu)[objectId];
+    const int32_t x0 = *x;
+    const int32_t y0 = *y;
+    const uint32_t width = *reinterpret_cast<const uint32_t *>(0x006829A8u);
+    const uint8_t *tiles = *reinterpret_cast<uint8_t *const *>(0x00681DFCu);
+    int32_t px = static_cast<int32_t>(reinterpret_cast<uintptr_t>(x));
+    int32_t py = px;
+    uint8_t control = *reinterpret_cast<const uint8_t *>(0x0066E6EEu);
+    if (control < 5) {
+        const int8_t *entry = reinterpret_cast<const int8_t *>(0x0066E6EDu);
+        for (;;) {
+            px = x0 + entry[-1];
+            py = y0 + entry[0];
+            if (static_cast<uint32_t>(py) < width && static_cast<uint32_t>(px) < width) {
+                const uint16_t tile = reinterpret_cast<const uint16_t *>(tiles)[width * static_cast<uint32_t>(py) + static_cast<uint32_t>(px)];
+                if ((*reinterpret_cast<const uint32_t *>(0x009040FCu + 20u * tile) & 0xFFFF0000u) != 0) {
+                    break;
+                }
+            }
+            control = static_cast<uint8_t>(entry[5]);
+            entry += 4;
+            if (!(control < 5)) {
+                break;
+            }
+        }
+    }
+    const uint32_t packed = *reinterpret_cast<const uint32_t *>(object + 0x18);
+    const int32_t ox = static_cast<int32_t>(packed & 0xFFFFu);
+    const int32_t oy = static_cast<int32_t>(packed) >> 16;
+    if (game::map::HexDistance(px - ox, py - oy) >= 0x3C) {
+        return false;
+    }
+    const uint32_t centre = ObjectTileIndex(object);
+    const uint16_t centreTile = reinterpret_cast<const uint16_t *>(tiles)[centre];
+    const uint16_t candidateTile = reinterpret_cast<const uint16_t *>(tiles)[width * static_cast<uint32_t>(py) + static_cast<uint32_t>(px)];
+    const uint32_t centreOwner = *reinterpret_cast<const uint32_t *>(0x009040FCu + 20u * centreTile) >> 16;
+    const uint32_t candidateOwner = *reinterpret_cast<const uint32_t *>(0x009040FCu + 20u * candidateTile) >> 16;
+    if (centreOwner != candidateOwner) {
+        return false;
+    }
+    *x = px;
+    *y = py;
+    return true;
+}
+
+/* 0x4ABF00 (table entry; thiscall, one stack argument; ret 4; true) */
+bool CInputProcessor::SelectNearestTileOrder(uint8_t *source)
+{
+    const uint32_t arg = *reinterpret_cast<const uint32_t *>(source + 0xC);
+    int32_t x = static_cast<int32_t>(arg & 0xFFFFu);
+    int32_t y = static_cast<int32_t>(arg) >> 16;
+    const uint16_t *first = selectedIds.first;
+    const uint32_t firstId = (first != nullptr) ? *first : 0u;
+    if (first == nullptr || !FindTileNearObject(firstId, &x, &y)) {
+        return true;
+    }
+    const uint8_t player = static_cast<uint8_t>(*reinterpret_cast<const uint32_t *>(0x007D2080u));
+    engine::CEvn_Logic ev(0x1389u, firstId, player);
+    ev.lParam = (static_cast<uint32_t>(y) << 16) + static_cast<uint32_t>(x);
+    game::net::CNetGame *net = game::net::CNetGame::Current();
+    if (net != nullptr) {
+        net->Send(&ev);
+    }
+    NotifySelectionReset(static_cast<int32_t>(reinterpret_cast<intptr_t>(source)));
+    CallForwarder59BB90(0x191, 0);
+    return true;
+}
+
+/* 0x4AC1E0 (table entry; thiscall, one stack argument; ret 4; true) */
+bool CInputProcessor::SendBuildingPairOrder(uint8_t *source)
+{
+    const uint32_t arg = *reinterpret_cast<const uint32_t *>(source + 0xC);
+    const int32_t x0 = static_cast<int32_t>(arg & 0xFFFFu);
+    const int32_t y0 = static_cast<int32_t>(arg) >> 16;
+    const uint32_t count = *reinterpret_cast<const uint16_t *>(0x0066E5D2u);
+    const uint32_t width = *reinterpret_cast<const uint32_t *>(0x006829A8u);
+    const int8_t *entry = reinterpret_cast<const int8_t *>(0x0066E6EDu);
+    const uint16_t *first = selectedIds.first;
+    for (uint32_t it = 0; it <= count; it++, entry += 4) {
+        const int32_t px = x0 + entry[-1];
+        const int32_t py = y0 + entry[0];
+        if (!(static_cast<uint32_t>(py) < width && static_cast<uint32_t>(px) < width)) {
+            continue;
+        }
+        const uint16_t tile = reinterpret_cast<const uint16_t *>(*reinterpret_cast<uint8_t *const *>(0x00681E08u))[width * static_cast<uint32_t>(py) + static_cast<uint32_t>(px)];
+        if (tile == 0) {
+            continue;
+        }
+        const uint8_t *building = reinterpret_cast<uint8_t *const *>(0x00738A4Cu)[tile];
+        if (building == nullptr || building[0x0A] != 8) {
+            continue;
+        }
+        const uint32_t firstId = (first != nullptr) ? *first : 0u;
+        const uint8_t *firstBuilding = reinterpret_cast<uint8_t *const *>(0x00738A4Cu)[firstId];
+        if (firstBuilding == nullptr || firstBuilding[0x0A] != 8) {
+            continue;
+        }
+        void *role = *reinterpret_cast<void *const *>(firstBuilding + 0x58);
+        const uint32_t buildingWord8 = *reinterpret_cast<const uint16_t *>(building + 0x08);
+        /* 0x43CB10 (boundary, not a CInputProcessor member; thiscall on the role, one argument: the word; ret 4) */
+        const bool paired = ((bool (CC_THISCALL *)(void *, uint32_t))0x0043CB10u)(role, buildingWord8);
+        if (!paired) {
+            continue;
+        }
+        const uint8_t player = static_cast<uint8_t>(*reinterpret_cast<const uint32_t *>(0x007D2080u));
+        engine::CEvn_Logic ev(0x138Du, firstId, player);
+        ev.lParam = buildingWord8;
+        game::net::CNetGame *net = game::net::CNetGame::Current();
+        if (net != nullptr) {
+            net->Send(&ev);
+        }
+        /* the first building's role, virtual slot 12 (+0x30), no arguments */
+        void *const *vtable = *reinterpret_cast<void *const *const *>(role);
+        ((void (CC_THISCALL *)(void *))vtable[12])(role);
+        NotifySelectionReset(static_cast<int32_t>(reinterpret_cast<intptr_t>(source)));
+        CallForwarder59BB90(0x191, 0);
+    }
+    return true;
+}
+
 }
 
 bool CC_THISCALL S4R_CInputProcessor_EmptySelectionReturnFalse(game::CInputProcessor *self, int unused)
@@ -1863,6 +1986,25 @@ void CC_STDCALL S4R_CInputProcessor_MarkObjectIconTiles(uint32_t objectId)
 bool CC_THISCALL S4R_CInputProcessor_EnterIconModeForBuilding(game::CInputProcessor *self, uint8_t *source)
 {
     const bool r = self->EnterIconModeForBuilding(source);
+    S4R_NO_TAIL_JUMP(); /* no tail jump: the thunk must end in its own ret 4 (checkrets) */
+    return r;
+}
+
+bool CC_STDCALL S4R_CInputProcessor_FindTileNearObject(uint32_t objectId, int32_t *x, int32_t *y)
+{
+    return game::CInputProcessor::FindTileNearObject(objectId, x, y);
+}
+
+bool CC_THISCALL S4R_CInputProcessor_SelectNearestTileOrder(game::CInputProcessor *self, uint8_t *source)
+{
+    const bool r = self->SelectNearestTileOrder(source);
+    S4R_NO_TAIL_JUMP(); /* no tail jump: the thunk must end in its own ret 4 (checkrets) */
+    return r;
+}
+
+bool CC_THISCALL S4R_CInputProcessor_SendBuildingPairOrder(game::CInputProcessor *self, uint8_t *source)
+{
+    const bool r = self->SendBuildingPairOrder(source);
     S4R_NO_TAIL_JUMP(); /* no tail jump: the thunk must end in its own ret 4 (checkrets) */
     return r;
 }
