@@ -187,6 +187,12 @@ public:
     bool SendOrder13A9(const uint8_t *source);
     bool SendOrder13B7(const uint8_t *source);
     bool SendOrder138E(const uint8_t *source);
+    /* 0x4AACA0: 0x4BA690 runs on 0x7949B0 (cdecl, info, 0, 1; original, boundary); CLogic's record with byte 1; true */
+    bool RegisterInfo7949B0(int unused);
+    /* 0x4AC490 (type 0x138F): the packed words of SendFirstAndArgumentWords; true */
+    bool SendOrder138F(const uint8_t *source);
+    /* 0x4AC550 (type 0x1390): wParam = the first selected id, lParam = the argument's dword at +8; true */
+    bool SendOrder1390(const uint8_t *source);
 
     /* 0x4AA5F0 (thiscall, no stack argument; ret): stores the vtable, releases the owned blocks, then stores the final
      * vtable 0x5D7608 and frees the block at +4. */
@@ -272,5 +278,8 @@ bool CC_THISCALL S4R_CInputProcessor_SendOrder13AB(game::CInputProcessor *self, 
 bool CC_THISCALL S4R_CInputProcessor_SendOrder13A9(game::CInputProcessor *self, const uint8_t *source); /* 0x4AB950 */
 bool CC_THISCALL S4R_CInputProcessor_SendOrder13B7(game::CInputProcessor *self, const uint8_t *source); /* 0x4ABA10 */
 bool CC_THISCALL S4R_CInputProcessor_SendOrder138E(game::CInputProcessor *self, const uint8_t *source); /* 0x4AC3D0 */
+bool CC_THISCALL S4R_CInputProcessor_RegisterInfo7949B0(game::CInputProcessor *self, int unused);      /* 0x4AACA0 */
+bool CC_THISCALL S4R_CInputProcessor_SendOrder138F(game::CInputProcessor *self, const uint8_t *source); /* 0x4AC490 */
+bool CC_THISCALL S4R_CInputProcessor_SendOrder1390(game::CInputProcessor *self, const uint8_t *source); /* 0x4AC550 */
 
 #endif
