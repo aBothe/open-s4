@@ -216,6 +216,13 @@ public:
     bool SendOrder1394OrEmpty(int unused);
     bool SendOrder1395OrClear(int unused);
     bool SendOrder1393AndEmpty(int unused);
+    /* the per-id send: a CEvn_Logic of the type with wParam = each selected id and lParam 0, to the session (when there is one) */
+    void SendLogicForEachSelected(unsigned type);
+    /* 0x4AE7E0 (type 0x1391) and 0x4AE900 (type 0x1392): SendLogicForEachSelected; true */
+    bool SendOrder1391ForEach(int unused);
+    bool SendOrder1392ForEach(int unused);
+    /* 0x4B0560 (type 0x13B9): SendLogicForEachSelected, then EmptySelection; true */
+    bool SendOrder13B9ForEachAndEmpty(int unused);
     /* 0x4AC490 (type 0x138F): the packed words of SendFirstAndArgumentWords; true */
     bool SendOrder138F(const uint8_t *source);
     /* 0x4AC550 (type 0x1390): wParam = the first selected id, lParam = the argument's dword at +8; true */
@@ -315,6 +322,9 @@ bool CC_THISCALL S4R_CInputProcessor_RemoveSelectedOfKind(game::CInputProcessor 
 bool CC_THISCALL S4R_CInputProcessor_SendOrder1394OrEmpty(game::CInputProcessor *self, int unused);  /* 0x4AE540 */
 bool CC_THISCALL S4R_CInputProcessor_SendOrder1395OrClear(game::CInputProcessor *self, int unused); /* 0x4AE620 */
 bool CC_THISCALL S4R_CInputProcessor_SendOrder1393AndEmpty(game::CInputProcessor *self, int unused); /* 0x4AE710 */
+bool CC_THISCALL S4R_CInputProcessor_SendOrder1391ForEach(game::CInputProcessor *self, int unused);        /* 0x4AE7E0 */
+bool CC_THISCALL S4R_CInputProcessor_SendOrder1392ForEach(game::CInputProcessor *self, int unused);        /* 0x4AE900 */
+bool CC_THISCALL S4R_CInputProcessor_SendOrder13B9ForEachAndEmpty(game::CInputProcessor *self, int unused); /* 0x4B0560 */
 bool CC_THISCALL S4R_CInputProcessor_SendOrder138F(game::CInputProcessor *self, const uint8_t *source); /* 0x4AC490 */
 bool CC_THISCALL S4R_CInputProcessor_SendOrder1390(game::CInputProcessor *self, const uint8_t *source); /* 0x4AC550 */
 

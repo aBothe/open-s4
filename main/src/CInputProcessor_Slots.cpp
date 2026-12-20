@@ -548,6 +548,41 @@ bool CInputProcessor::SendOrder1393AndEmpty(int)
     return true;
 }
 
+/* the per-id send: each selected id goes in wParam of a CEvn_Logic of the type, lParam 0 (SendLogicToSession sends it only when the
+   net game exists) */
+void CInputProcessor::SendLogicForEachSelected(unsigned type)
+{
+    uint16_t *first = selectedIds.first;
+    if (first == nullptr) {
+        return;
+    }
+    for (uint16_t *p = first; p != selectedIds.last; p++) {
+        SendLogicToSession(type, static_cast<unsigned>(*p), 0);
+    }
+}
+
+/* 0x4AE7E0 (type 0x1391; thiscall, unused; ret 4) */
+bool CInputProcessor::SendOrder1391ForEach(int)
+{
+    SendLogicForEachSelected(0x1391);
+    return true;
+}
+
+/* 0x4AE900 (type 0x1392; thiscall, unused; ret 4) */
+bool CInputProcessor::SendOrder1392ForEach(int)
+{
+    SendLogicForEachSelected(0x1392);
+    return true;
+}
+
+/* 0x4B0560 (type 0x13B9; thiscall, unused; ret 4) */
+bool CInputProcessor::SendOrder13B9ForEachAndEmpty(int)
+{
+    SendLogicForEachSelected(0x13B9);
+    EmptySelection();
+    return true;
+}
+
 }
 
 bool CC_THISCALL S4R_CInputProcessor_EmptySelectionReturnFalse(game::CInputProcessor *self, int unused)
@@ -903,6 +938,27 @@ bool CC_THISCALL S4R_CInputProcessor_SendOrder1395OrClear(game::CInputProcessor 
 bool CC_THISCALL S4R_CInputProcessor_SendOrder1393AndEmpty(game::CInputProcessor *self, int unused)
 {
     const bool r = self->SendOrder1393AndEmpty(unused);
+    S4R_NO_TAIL_JUMP(); /* no tail jump: the thunk must end in its own ret 4 (checkrets) */
+    return r;
+}
+
+bool CC_THISCALL S4R_CInputProcessor_SendOrder1391ForEach(game::CInputProcessor *self, int unused)
+{
+    const bool r = self->SendOrder1391ForEach(unused);
+    S4R_NO_TAIL_JUMP(); /* no tail jump: the thunk must end in its own ret 4 (checkrets) */
+    return r;
+}
+
+bool CC_THISCALL S4R_CInputProcessor_SendOrder1392ForEach(game::CInputProcessor *self, int unused)
+{
+    const bool r = self->SendOrder1392ForEach(unused);
+    S4R_NO_TAIL_JUMP(); /* no tail jump: the thunk must end in its own ret 4 (checkrets) */
+    return r;
+}
+
+bool CC_THISCALL S4R_CInputProcessor_SendOrder13B9ForEachAndEmpty(game::CInputProcessor *self, int unused)
+{
+    const bool r = self->SendOrder13B9ForEachAndEmpty(unused);
     S4R_NO_TAIL_JUMP(); /* no tail jump: the thunk must end in its own ret 4 (checkrets) */
     return r;
 }
