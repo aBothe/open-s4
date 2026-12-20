@@ -55,6 +55,22 @@ public:
        early runs 0x4AF740. The helpers 0x4AFB20, 0x4AFE90 and 0x4AF740 are original (the boundary). */
     void UpdateSelectionMode();
 
+    /* 0x4AF420 (thiscall, no arguments; ret): resets the selection display. selectionMode = 0. When the first selected object is
+       a building, its role's virtual slot 22 runs with (object, 0). CLogic's words +0x10, +0x14 and +0x18 are cleared. The cursor
+       shape is set to 0 (shown), the icon layer is switched off, the icon map at 0x681CEC frees its chains (TSparseMapU8), its
+       words +0x20 and +0x24 are cleared, the byte 0x794EFC is cleared and the gfx object at 0x794C20 is set. The vector of ids is
+       not changed. */
+    void ResetSelectionDisplay();
+
+    /* 0x4AF560 (thiscall, no arguments; ret): empties the selection for the game: the display is reset (ResetSelectionDisplay),
+       the ids are cleared (ClearIds), and event 0x25B goes to the event engine when there is one. Its EH frame is not reproduced. */
+    void EmptySelection();
+
+    /* 0x4AF340 (thiscall, one stack argument, unused; ret 4; returns false): ResetSelectionDisplay, the dword at +0x1C is cleared,
+       then event 0x260 and event 0x259 go to the event engine when there is one. Its EH frame is not reproduced; no exception
+       can pass through the sends in the rebuilt path. */
+    bool NotifySelectionReset(int unused);
+
     /* 0x4AA5F0 (thiscall, no stack argument; ret): stores the vtable, releases the owned blocks, then stores the final
      * vtable 0x5D7608 and frees the block at +4. */
     void DtorBody();
@@ -92,5 +108,8 @@ void CC_THISCALL S4R_CInputProcessor_RemoveId(game::CInputProcessor *self, int i
 void CC_THISCALL S4R_CInputProcessor_ClearIds(game::CInputProcessor *self);                    /* 0x4B0240 */
 bool CC_THISCALL S4R_CInputProcessor_SelectKindInSector(game::CInputProcessor *self, int kind, uint32_t sector); /* 0x4AD540 */
 void CC_THISCALL S4R_CInputProcessor_UpdateSelectionMode(game::CInputProcessor *self); /* 0x4AF680 */
+void CC_THISCALL S4R_CInputProcessor_ResetSelectionDisplay(game::CInputProcessor *self); /* 0x4AF420 */
+void CC_THISCALL S4R_CInputProcessor_EmptySelection(game::CInputProcessor *self); /* 0x4AF560 */
+bool CC_THISCALL S4R_CInputProcessor_NotifySelectionReset(game::CInputProcessor *self, int unused); /* 0x4AF340 */
 
 #endif

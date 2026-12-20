@@ -21,6 +21,10 @@
 #include "game/CObjectList.hpp"
 #include "game/objects/CBuilding.hpp"
 #include "game/roles/IBuildingRole.hpp"
+#include "engine/IGfxEngine.hpp"
+#include "util/TSparseMapU8.hpp"
+#include "engine/IEventEngine.hpp"
+#include "game/CLogic.hpp"
 #include "game/CSettlers.hpp"
 #include "game/CPlayerManager.hpp"
 #include "game/map/TileRecord.hpp"
@@ -65,8 +69,8 @@ void CInputProcessor::RemoveId(int id)
     selectedIds.last = newEnd;
     if (newEnd == first) {
         /* the vector is empty: the originals 0x4AF340 (with 0) and 0x4AF560 */
-        ((void(CC_THISCALL *)(void *, int))0x004AF340)(this, 0);
-        ((void(CC_THISCALL *)(void *))0x004AF560)(this);
+        NotifySelectionReset(0);
+        EmptySelection();
     }
 }
 
@@ -173,6 +177,62 @@ void CInputProcessor::UpdateSelectionMode()
     }
 }
 
+/* 0x4AF420 (thiscall, no arguments; ret; see the header). The icon map at 0x681CEC is a TSparseMapU8. */
+void CInputProcessor::ResetSelectionDisplay()
+{
+    selectionMode = 0;
+    if (selectedIds.first != nullptr && selectedIds.Size() != 0) {
+        simulation::ObjectBase *obj = simulation::CObjectList::Instance()[*selectedIds.first];
+        if (obj != nullptr && obj->kind == simulation::ObjectKind::Building) {
+            game::roles::IBuildingRole *role = static_cast<simulation::CBuilding *>(obj)->role;
+            ((void (CC_THISCALL *)(void *, void *, int))VFUNC(role, 22))(role, obj, 0);
+        }
+    }
+    uint8_t *logic = reinterpret_cast<uint8_t *>(simulation::CLogic::Current());
+    *reinterpret_cast<int *>(logic + 0x10) = 0;
+    *reinterpret_cast<int *>(logic + 0x14) = 0;
+    *reinterpret_cast<int *>(logic + 0x18) = 0;
+
+    engine::IGfxEngine *gfx = engine::IGfxEngine::Current();
+    gfx->SetCursorShape(true, 0);
+    gfx->EnableIconLayer(false);
+
+    util::TSparseMapU8 *icons = *reinterpret_cast<util::TSparseMapU8 *const *>(0x00681CEC);
+    icons->FreeChainsButLast();
+    icons->field20 = 0;
+    icons->field24 = 0;
+
+    *reinterpret_cast<uint8_t *>(0x00794EFC) = 0;
+    ((void (CC_STDCALL *)(engine::IGfxEngine *, void *))IAT_PTR(0x005C11A0))(gfx, reinterpret_cast<void *>(0x00794C20));
+}
+
+/* 0x4AF560 (thiscall, no arguments; ret; see the header) */
+void CInputProcessor::EmptySelection()
+{
+    ResetSelectionDisplay();
+    ClearIds();
+    engine::CEvn_Event ev(0x25B, 0, 0);
+    if (engine::IEventEngine::Current() != nullptr) {
+        engine::IEventEngine::Current()->SendAMessage(ev);
+    }
+}
+
+/* 0x4AF340 (thiscall, one stack argument, unused; ret 4; see the header) */
+bool CInputProcessor::NotifySelectionReset(int)
+{
+    ResetSelectionDisplay();
+    *reinterpret_cast<int *>(reinterpret_cast<uint8_t *>(this) + 0x1C) = 0;
+    engine::CEvn_Event first(0x260, 0, 0);
+    if (engine::IEventEngine::Current() != nullptr) {
+        engine::IEventEngine::Current()->SendAMessage(first);
+    }
+    engine::CEvn_Event second(0x259, 0, 0);
+    if (engine::IEventEngine::Current() != nullptr) {
+        engine::IEventEngine::Current()->SendAMessage(second);
+    }
+    return false;
+}
+
 }
 
 CC_THISCALL void S4R_CInputProcessor_RemoveId(game::CInputProcessor *self, int id)
@@ -198,4 +258,23 @@ void CC_THISCALL S4R_CInputProcessor_UpdateSelectionMode(game::CInputProcessor *
 {
     self->UpdateSelectionMode();
     S4R_NO_TAIL_JUMP(); /* no tail jump: the thunk must end in its own ret (checkrets) */
+}
+
+void CC_THISCALL S4R_CInputProcessor_ResetSelectionDisplay(game::CInputProcessor *self)
+{
+    self->ResetSelectionDisplay();
+    S4R_NO_TAIL_JUMP(); /* no tail jump: the thunk must end in its own ret (checkrets) */
+}
+
+void CC_THISCALL S4R_CInputProcessor_EmptySelection(game::CInputProcessor *self)
+{
+    self->EmptySelection();
+    S4R_NO_TAIL_JUMP(); /* no tail jump: the thunk must end in its own ret (checkrets) */
+}
+
+bool CC_THISCALL S4R_CInputProcessor_NotifySelectionReset(game::CInputProcessor *self, int unused)
+{
+    const bool r = self->NotifySelectionReset(unused);
+    S4R_NO_TAIL_JUMP(); /* no tail jump: the thunk must end in its own ret 4 (checkrets) */
+    return r;
 }
