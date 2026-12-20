@@ -192,6 +192,7 @@
 #include "game/ai/CAIEventQueue.hpp"
 #include "game/ai/CAIScripting.hpp"
 #include "game/ai/CAIGoalCache.hpp"
+#include "game/objects/CRomanCatapult.hpp"
 #include "game/ai/CAIAreaTable.hpp"
 #include "game/ai/CAIEvaluationTable.hpp"
 #include "game/ai/CAIPlayerSlotTable.hpp"
@@ -3674,6 +3675,9 @@ static const hooks::Hook kHooks[] = {
     {0x005097E0, {0x8B, 0x44, 0x24, 0x04, 0x3D}, (void *)S4R_CEcoSectorManager_SectorOwner, "ecosector::CEcoSectorManager::SectorOwner (0x5097E0)"},
     {0x005097C0, {0x8B, 0x44, 0x24, 0x04, 0x3D}, (void *)S4R_CEcoSectorManager_SectorSerial, "ecosector::CEcoSectorManager::SectorSerial (0x5097C0)"},
     {0x00509790, {0x8B, 0x44, 0x24, 0x04, 0x3D}, (void *)S4R_CEcoSectorManager_SerialMatches, "ecosector::CEcoSectorManager::SerialMatches (0x509790)"},
+    {0x004639E0, {0xE9, 0xEB, 0xA6, 0x00, 0x00}, (void *)S4R_CCatapultMixin_NotifyOwner, "simulation::CCatapultMixin::NotifyOwner (slot 10 0x4639E0)"},
+    {0x00463830, {0xC7, 0x01, 0x58, 0x9D, 0x5C}, (void *)S4R_CCatapult_DtorBody, "simulation::CCatapult::DtorBody (0x463830)"},
+    {0x004645B0, {0xE9, 0x7B, 0xF2, 0xFF, 0xFF}, (void *)S4R_CRomanCatapult_DtorBody, "simulation::CRomanCatapult::DtorBody (0x4645B0)"},
     /* CAIDarkTribeSectorAI: Load (slot 5) and Save (slot 6); the sub-objects' and the other slots' code stays original */
     {0x00511A90, {0x56, 0x8B, 0x74, 0x24, 0x08}, (void *)S4R_CAIDarkTribeSectorAI_Slot1, "sectors::CAIDarkTribeSectorAI::Slot1 (slot 1)"},
     {0x00510410, {0x8B, 0x4C, 0x24, 0x04, 0x85}, (void *)S4R_CAIDarkTribeSectorAI_Slot0, "sectors::CAIDarkTribeSectorAI::Slot0 (0x510410)"},

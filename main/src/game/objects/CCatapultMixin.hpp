@@ -40,6 +40,9 @@ public:
        id 1 (the carrier) gets the owner's slot 35 result for (1, the owner's word +8) as its target (CCarrierRole::SetSettlerTarget).
        Then the owner's record ring steps (CVehicle::StepRecordRing), on every path. The name is a guess. */
     void Slot4(uint32_t unusedA);
+    /* 0x4639E0 (slot 10, thiscall, no argument, ret 0): a jump to NotifyOwnerObject (0x46E0D0) with the same this (the mixin's
+       address, as the original passes it). Shared by the four other catapult kinds (their mixin vtables list it too). */
+    void NotifyOwner();
 };
 
 }
@@ -49,5 +52,6 @@ uint32_t CC_THISCALL S4R_CCatapultMixin_Slot1(game::simulation::CCatapultMixin *
 uint32_t CC_THISCALL S4R_CCatapultMixin_Slot2(game::simulation::CCatapultMixin *self, uint32_t unusedA);
 void CC_THISCALL S4R_CCatapultMixin_Slot3(game::simulation::CCatapultMixin *self, uint32_t unusedA, uint32_t id, uint32_t unusedC);
 void CC_THISCALL S4R_CCatapultMixin_Slot4(game::simulation::CCatapultMixin *self, uint32_t unusedA);
+void CC_THISCALL S4R_CCatapultMixin_NotifyOwner(game::simulation::CCatapultMixin *self); /* 0x4639E0 (slot 10, ret 0) */
 
 #endif

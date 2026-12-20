@@ -42,6 +42,9 @@ public:
        destructor. The base body (0x463830, called in the original) stores the catapult vtable 0x5C9D58 at +0x00 and the mixin
        vtable 0x5C9D40 at +0xB0, then jumps to CVehicle::DestroyBase (0x469250). Then bit 0 of the flags frees the object. */
     CCatapult *DeletingDestructor(uint32_t flags);
+    /* 0x463830 (thiscall, no arguments; ret 0): the base body of the destructor. Stores the vtable 0x5C9D58 at +0x00 and the mixin
+       vtable 0x5C9D40 at +0xB0, then CVehicle::DestroyBase (the original jumps there). */
+    void DtorBody();
 
     /* 0x463B30 (thiscall, no arguments; ret 0): takes a load from the neighbour pile found by FindOwnedNeighbour (0x4640D0).
        Does nothing when the byte at +0xC8 is zero or the byte at +0x6B is not below the dword at [+0x60]+0x54. Otherwise the
@@ -131,6 +134,7 @@ void CC_THISCALL S4R_CCatapult_ClearIndex(game::simulation::CCatapult *self, uin
 void CC_THISCALL S4R_CCatapult_ClearIndexWithArgs(game::simulation::CCatapult *self, uint32_t unusedA, uint32_t unusedB);
 int CC_THISCALL S4R_CCatapult_ConstantFour(game::simulation::CCatapult *self);
 game::simulation::CCatapult *CC_THISCALL S4R_CCatapult_DeletingDestructor(game::simulation::CCatapult *self, uint32_t flags);
+void CC_THISCALL S4R_CCatapult_DtorBody(game::simulation::CCatapult *self); /* 0x463830 (thiscall, ret 0) */
 void CC_THISCALL S4R_CCatapult_LoadFromNeighbourPile(game::simulation::CCatapult *self);
 uint32_t CC_THISCALL S4R_CCatapult_FindNeighbourCell(game::simulation::CCatapult *self, uint32_t unusedA, uint32_t unusedB);
 void CC_THISCALL S4R_CCatapult_Slot3(game::simulation::CCatapult *self);
