@@ -3076,3 +3076,115 @@ uint32_t CC_THISCALL S4R_CInputProcessor_PickObjectIdAt(game::CInputProcessor *s
 {
     return self->PickObjectIdAt(x, y);
 }
+
+
+namespace game {
+
+/* 0x4AEBE0 (candidate builder; stdcall-like, out pointer, x and y; ret 0xC; ECX ignored; static, no this).
+   The out vector (begin +4, end +8, capacity +0xC: the candidate ids of 0x4AED70) is read: the screen offsets of the query
+   point (x, y) are taken once (0x5C1230, static IAT, four stack arguments), then for each id: the object's kind, its
+   attribute and its word +0x26 (zero skips) give the image rectangle R0..R3 (0x586860, thiscall on [0xA32A1C]); the object's
+   map position (low word x, high word y) gives the screen offsets Q1, Q2 (0x5C1230). The id is accepted when
+   C1 - Q1 in [-R2, R0 - R2] and C2 - Q2 in [-R3, R1 - R3] (signed, inclusive). Accepted ids go into a local vector (0x41E3F0,
+   InsertN). The result is the accepted id with the largest map y (strict, so the first wins), or zero; the local vector is freed.
+   The original SEH try frame (handler 0x5B68D8) is not reproduced; the body does not raise. */
+uint32_t CInputProcessor::FindCandidateAt(void *candidatesPtr, int32_t x, int32_t y)
+{
+    struct Candidates {
+        uint32_t unused;
+        uint32_t begin;
+        uint32_t end;
+        uint32_t capacity;
+    };
+    Candidates *const out = static_cast<Candidates *>(candidatesPtr);
+    Candidates local = {0u, 0u, 0u, 0u};
+    int32_t c1 = 0;
+    int32_t c2 = 0;
+    /* 0x5C1230 (IGfxEngine::GetScreenOffsetsByMapIndices, static, stdcall; x, y, int*, int*) */
+    ((int32_t (CC_STDCALL *)(int32_t, int32_t, int32_t *, int32_t *))IAT_PTR(0x005C1230))(x, y, &c1, &c2);
+    uint32_t bestId = 0;
+    int32_t bestY = 0;
+    const uint32_t count = (out->end - out->begin) >> 1;
+    for (uint32_t i = 0; out->begin != 0 && i < count; ++i) {
+        const uint16_t id = reinterpret_cast<const uint16_t *>(out->begin)[i];
+        uint8_t *const obj = *reinterpret_cast<uint8_t *const *>(0x00738A4Cu + 4u * id);
+        if (*reinterpret_cast<const uint16_t *>(obj + 0x26) == 0) {
+            continue;
+        }
+        int32_t rect[4] = {0, 0, 0, 0};
+        /* 0x586860 (GfxGetImageRect; thiscall on [0xA32A1C]; out, kind, a, b; ret 0x10) */
+        ((void (CC_THISCALL *)(void *, int32_t *, uint32_t, uint32_t, uint32_t))0x00586860u)(
+            *reinterpret_cast<void *const *>(0x00A32A1Cu), rect, obj[0x0A],
+            obj[0x20] & 0x0Fu, *reinterpret_cast<const uint16_t *>(obj + 0x26));
+        const uint32_t pos = *reinterpret_cast<const uint32_t *>(obj + 0x18);
+        const int32_t mapX = static_cast<int32_t>(pos & 0xFFFFu);
+        const int32_t mapY = static_cast<int32_t>(pos) >> 16;
+        int32_t q1 = 0;
+        int32_t q2 = 0;
+        ((int32_t (CC_STDCALL *)(int32_t, int32_t, int32_t *, int32_t *))IAT_PTR(0x005C1230))(mapX, mapY, &q1, &q2);
+        const bool accepted = c1 >= q1 - rect[2] && c1 <= q1 + rect[0] - rect[2]
+            && c2 >= q2 - rect[3] && c2 <= q2 + rect[1] - rect[3];
+        if (!accepted) {
+            continue;
+        }
+        /* 0x41E3F0 (InsertN of the local vector; thiscall; end position, count 1, value pointer into out; ret 0xC) */
+        ((void (CC_THISCALL *)(void *, void *, uint32_t, const uint16_t *))0x0041E3F0u)(
+            static_cast<void *>(&local), reinterpret_cast<void *>(local.end), 1u,
+            reinterpret_cast<const uint16_t *>(out->begin) + i);
+    }
+    for (uint32_t j = 0; local.begin != 0 && j < ((local.end - local.begin) >> 1); ++j) {
+        const uint16_t id = reinterpret_cast<const uint16_t *>(local.begin)[j];
+        const int32_t mapY = static_cast<int32_t>(*reinterpret_cast<const uint32_t *>(
+            *reinterpret_cast<uint8_t *const *>(0x00738A4Cu + 4u * id) + 0x18)) >> 16;
+        if (mapY > bestY) {
+            bestY = mapY;
+            bestId = id;
+        }
+    }
+    /* 0x5AFEF6 (operator delete of the local vector begin; cdecl) */
+    ((void (CC_CDECL *)(void *))0x005AFEF6u)(reinterpret_cast<void *>(local.begin));
+    return bestId;
+}
+
+} // namespace game
+
+uint32_t CC_STDCALL S4R_CInputProcessor_FindCandidateAt(void *candidates, int32_t x, int32_t y)
+{
+    return game::CInputProcessor::FindCandidateAt(candidates, x, y);
+}
+
+
+namespace game {
+
+/* 0x4AD140 (sign of the rest; cdecl, one argument; ret 0): -1 for a negative value, else +1. Reads and writes no globals. */
+int32_t CInputProcessor::RestSign(int32_t value)
+{
+    return value < 0 ? -1 : 1;
+}
+
+/* 0x4B0730 (value of the first selected object; cdecl, no arguments; ret 0): zero when the selection vector (0x794C0C begin,
+   0x794C10 end, u16 ids) is empty; else the value of the object of the first id (0x738A4C table) through 0x4A9790 (boundary). */
+uint32_t CInputProcessor::FirstSelectedValue()
+{
+    const uint8_t *begin = *reinterpret_cast<uint8_t *const *>(0x00794C0Cu);
+    const uint32_t end = *reinterpret_cast<const uint32_t *>(0x00794C10u);
+    if (begin == nullptr || ((end - reinterpret_cast<uintptr_t>(begin)) >> 1) == 0u) {
+        return 0u;
+    }
+    const uint16_t id = *reinterpret_cast<const uint16_t *>(begin);
+    void *const obj = *reinterpret_cast<void *const *>(0x00738A4Cu + 4u * id);
+    /* 0x4A9790 (boundary; cdecl, one argument; ret 0) */
+    return ((uint32_t (CC_CDECL *)(void *))0x004A9790u)(obj);
+}
+
+} // namespace game
+
+int32_t CC_CDECL S4R_CInputProcessor_RestSign(int32_t value)
+{
+    return game::CInputProcessor::RestSign(value);
+}
+
+uint32_t CC_CDECL S4R_CInputProcessor_FirstSelectedValue()
+{
+    return game::CInputProcessor::FirstSelectedValue();
+}

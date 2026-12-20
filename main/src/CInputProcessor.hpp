@@ -388,6 +388,12 @@ public:
     void SelectSpiralObjects(int32_t x, int32_t y);
     /* 0x4AED70: the object id picked at (x, y), or zero (see CInputProcessor_Slots.cpp) */
     uint32_t PickObjectIdAt(int32_t x, int32_t y);
+    /* 0x4AEBE0: the accepted candidate of the out list with the largest map y, or zero (static; see CInputProcessor_Slots.cpp) */
+    static uint32_t FindCandidateAt(void *candidates, int32_t x, int32_t y);
+    /* 0x4AD140: -1 for a negative value, else +1 (static, cdecl; see CInputProcessor_Slots.cpp) */
+    static int32_t RestSign(int32_t value);
+    /* 0x4B0730: the value of the first selected object, or zero (static, cdecl; see CInputProcessor_Slots.cpp) */
+    static uint32_t FirstSelectedValue();
     /* 0x4AB0C0 (table entry) is the same routine with the lookup 0x426040 (a wrapper of 0x426090, thiscall on 0x6E4F80) */
     /* 0x4AC490 (type 0x138F): the packed words of SendFirstAndArgumentWords; true */
     bool SendOrder138F(const uint8_t *source);
@@ -531,6 +537,9 @@ bool CC_THISCALL S4R_CInputProcessor_InsertTileWindow(game::CInputProcessor *sel
 void CC_THISCALL S4R_CInputProcessor_HoverStep(game::CInputProcessor *self); /* 0x4AF740 */
 void CC_THISCALL S4R_CInputProcessor_SelectSpiralObjects(game::CInputProcessor *self, int32_t x, int32_t y); /* 0x4AEFD0 */
 uint32_t CC_THISCALL S4R_CInputProcessor_PickObjectIdAt(game::CInputProcessor *self, int32_t x, int32_t y); /* 0x4AED70 */
+uint32_t CC_STDCALL S4R_CInputProcessor_FindCandidateAt(void *candidates, int32_t x, int32_t y); /* 0x4AEBE0 */
+int32_t CC_CDECL S4R_CInputProcessor_RestSign(int32_t value); /* 0x4AD140 */
+uint32_t CC_CDECL S4R_CInputProcessor_FirstSelectedValue(); /* 0x4B0730 */
 bool CC_THISCALL S4R_CInputProcessor_SendOrder138F(game::CInputProcessor *self, const uint8_t *source); /* 0x4AC490 */
 bool CC_THISCALL S4R_CInputProcessor_SendOrder1390(game::CInputProcessor *self, const uint8_t *source); /* 0x4AC550 */
 
