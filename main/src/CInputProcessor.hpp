@@ -288,6 +288,16 @@ public:
     bool SendSelectionBufferAll(uint8_t *source);
     /* 0x4AE230 (table entry; thiscall, one stack argument; ret 4): dword +0xC = -1, then SendSelectionBuffer1396 (its result) */
     bool SendSelectionBufferNegative(uint8_t *source);
+    /* 0x4ACB20 (table entry; thiscall, one stack argument; ret 4; true): when dword +8 has 0x10 or this+0x14 is -1, SendSelectionBuffer1396.
+       Else the selected settlers with word +0xC 0x2D are compared by HexDistance from the argument's packed position (x low, y high);
+       the nearest one's word +8 with this+0x14 low word goes in a CEvn_Logic 0x13B8 (wParam, lParam = (y << 16) + x) to the net game. */
+    bool SendNearestSettlerOrder(uint8_t *source);
+    /* 0x4AAD50 (table entry; thiscall, one stack argument; ret 4; false). With dword +0xC zero: the first selected id must be a kind 2
+       or 4 object (else nothing); ClearIds and NotifySelectionReset; the object's word +0x2A (or the table row word 0x732058 for the
+       player when it is zero) is the next id, followed while the candidate is not the first id and has flag 0x8000; the candidate is
+       selected (PushBack), DispatchSelectedKind runs, flag 0x400 (when 0x4000 was set) or 0x200 is set and event 0x13 goes at its
+       position. Otherwise 0x59BB90(0x191, 0). With a nonzero +0xC: ClearIds and NotifySelectionReset only. */
+    bool SelectNextSettlerOrder(uint8_t *source);
     /* 0x4AC490 (type 0x138F): the packed words of SendFirstAndArgumentWords; true */
     bool SendOrder138F(const uint8_t *source);
     /* 0x4AC550 (type 0x1390): wParam = the first selected id, lParam = the argument's dword at +8; true */
@@ -406,6 +416,8 @@ bool CC_THISCALL S4R_CInputProcessor_ApplySelectionAction(game::CInputProcessor 
 bool CC_THISCALL S4R_CInputProcessor_SendSelectionBuffer1396(game::CInputProcessor *self, uint8_t *source); /* 0x4AE010 */
 bool CC_THISCALL S4R_CInputProcessor_SendSelectionBufferAll(game::CInputProcessor *self, uint8_t *source);  /* 0x4AE1F0 */
 bool CC_THISCALL S4R_CInputProcessor_SendSelectionBufferNegative(game::CInputProcessor *self, uint8_t *source); /* 0x4AE230 */
+bool CC_THISCALL S4R_CInputProcessor_SendNearestSettlerOrder(game::CInputProcessor *self, uint8_t *source); /* 0x4ACB20 */
+bool CC_THISCALL S4R_CInputProcessor_SelectNextSettlerOrder(game::CInputProcessor *self, uint8_t *source); /* 0x4AAD50 */
 bool CC_THISCALL S4R_CInputProcessor_SendOrder138F(game::CInputProcessor *self, const uint8_t *source); /* 0x4AC490 */
 bool CC_THISCALL S4R_CInputProcessor_SendOrder1390(game::CInputProcessor *self, const uint8_t *source); /* 0x4AC550 */
 

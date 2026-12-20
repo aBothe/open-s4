@@ -464,6 +464,7 @@ wchar_t *S4R_SaveLoader_CopyWide(wchar_t *dst, const wchar_t *src, unsigned n);
 #include "game/CStatisticArchive.hpp"
 #include "util/CBBObject.hpp"
 #include "util/DwordVector.hpp"
+#include "util/SUShortVector.hpp"
 #include "util/StaticRegistry.hpp"
 #include "io/stream/CMemStream.hpp"
 #include "game/savegame/SaveEntry.hpp"
@@ -1645,6 +1646,9 @@ static const hooks::Hook kHooks[] = {
     {0x004AE010, {0x6A, 0xFF, 0x68, 0xD9, 0x67}, (void *)S4R_CInputProcessor_SendSelectionBuffer1396, "CInputProcessor::SendSelectionBuffer1396 (0x4AE010; selection copy in a 0x1396 logic to the net game; EmptySelection for a building; true)"},
     {0x004AE1F0, {0x56, 0x57, 0x8B, 0x7C, 0x24}, (void *)S4R_CInputProcessor_SendSelectionBufferAll, "CInputProcessor::SendSelectionBufferAll (0x4AE1F0; flags 8 buffer send then the notify and 0x59BB90; true)"},
     {0x004AE230, {0x8B, 0x44, 0x24, 0x04, 0x50}, (void *)S4R_CInputProcessor_SendSelectionBufferNegative, "CInputProcessor::SendSelectionBufferNegative (0x4AE230; count -1 then the 0x1396 buffer send; its result)"},
+    {0x004ACB20, {0x6A, 0xFF, 0x68, 0xF9, 0x66}, (void *)S4R_CInputProcessor_SendNearestSettlerOrder, "CInputProcessor::SendNearestSettlerOrder (0x4ACB20; nearest settler by hex distance; CEvn_Logic 0x13B8 to the net game; true)"},
+    {0x004AAD50, {0x6A, 0xFF, 0x68, 0xB9, 0x63}, (void *)S4R_CInputProcessor_SelectNextSettlerOrder, "CInputProcessor::SelectNextSettlerOrder (0x4AAD50; next settler of the table row selected and sent; false)"},
+    {0x0041E3F0, {0x83, 0xEC, 0x08, 0x53, 0x55}, (void *)S4R_SUShortVector_InsertN, "util::SUShortVector::InsertN (0x41E3F0; fill insert of uint16 vectors)"},
     {0x00455660, {0x53, 0x55, 0x56, 0x57, 0x8B}, (void *)S4R_CSettlers_Report, "CSettlers::Report"},
     {0x0046C610, {0x51, 0x53, 0x55, 0x56, 0x57}, (void *)S4R_CFerrySearch_Find, "CFerrySearch::Find"},
     {0x00452E80, {0x8B, 0x44, 0x24, 0x08, 0x56}, (void *)S4R_CEventHelper_Take, "CEventHelper::Take"},

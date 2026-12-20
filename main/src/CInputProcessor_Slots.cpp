@@ -16,6 +16,7 @@
 #include "game/CObjectList.hpp"
 #include "util/GameHeap.hpp"
 #include "util/TSparseMapU8.hpp"
+#include "game/map/HexDistance.hpp"
 
 namespace game {
 
@@ -1084,6 +1085,120 @@ bool CInputProcessor::SendSelectionBufferNegative(uint8_t *source)
     return SendSelectionBuffer1396(source);
 }
 
+/* 0x4ACB20 (table entry; thiscall, one stack argument; ret 4; true) */
+bool CInputProcessor::SendNearestSettlerOrder(uint8_t *source)
+{
+    const uint32_t argPos = *reinterpret_cast<const uint32_t *>(source + 0xC);
+    const int32_t thisWord14 = *reinterpret_cast<const int32_t *>(reinterpret_cast<const uint8_t *>(this) + 0x14);
+    if ((*(source + 8) & 0x10u) != 0 || thisWord14 == -1) {
+        SendSelectionBuffer1396(source);
+        return true;
+    }
+    const int32_t x = static_cast<int32_t>(argPos & 0xFFFFu);
+    const int32_t y = static_cast<int32_t>(argPos >> 16);
+    uint32_t best = 0xFFFFFFFFu;
+    uint32_t bestWord = 0;
+    const uint16_t *first = selectedIds.first;
+    if (first != nullptr) {
+        const int32_t n = static_cast<int32_t>(reinterpret_cast<const uint8_t *>(selectedIds.last) - reinterpret_cast<const uint8_t *>(first)) >> 1;
+        for (int32_t i = 0; i < n; i++) {
+            const uint8_t *object = reinterpret_cast<uint8_t *const *>(0x00738A4Cu)[first[i]];
+            if (object[0x0A] == 1 && *reinterpret_cast<const uint16_t *>(object + 0x0C) == 0x2Du) {
+                const uint32_t pos = *reinterpret_cast<const uint32_t *>(object + 0x18);
+                const int32_t objX = static_cast<int32_t>(pos & 0xFFFFu);
+                const int32_t objY = static_cast<int32_t>(pos) >> 16;
+                const uint32_t d = static_cast<uint32_t>(game::map::HexDistance(x - objX, y - objY));
+                if (d < best) {
+                    best = d;
+                    bestWord = *reinterpret_cast<const uint16_t *>(object + 8);
+                }
+            }
+        }
+    }
+    if (bestWord == 0) {
+        return true;
+    }
+    const uint32_t wParam = ((bestWord & 0xFFFFu) << 16) | static_cast<uint32_t>(static_cast<uint16_t>(thisWord14));
+    const uint32_t lParam = (static_cast<uint32_t>(y) << 16) + static_cast<uint32_t>(x);
+    const uint8_t player = static_cast<uint8_t>(*reinterpret_cast<const uint32_t *>(0x007D2080u));
+    engine::CEvn_Logic ev(0x13B8u, wParam, player);
+    ev.lParam = lParam;
+    game::net::CNetGame *net = game::net::CNetGame::Current();
+    if (net != nullptr) {
+        net->Send(&ev);
+    }
+    return true;
+}
+
+/* 0x4AAD50 (table entry; thiscall, one stack argument; ret 4; false) */
+bool CInputProcessor::SelectNextSettlerOrder(uint8_t *source)
+{
+    if (source == nullptr) {
+        return false;
+    }
+    const int32_t notifyArg = static_cast<int32_t>(reinterpret_cast<intptr_t>(source));
+    const uint32_t arg = *reinterpret_cast<const uint32_t *>(source + 0xC);
+    const uint32_t player = *reinterpret_cast<const uint32_t *>(0x007D2080u);
+    uint8_t *obj = nullptr;
+    uint32_t word = 0;
+    uint32_t firstId = 0;
+    if (arg == 0) {
+        const uint16_t *first = selectedIds.first;
+        const uint32_t span = (first != nullptr)
+            ? static_cast<uint32_t>(reinterpret_cast<const uint8_t *>(selectedIds.last) - reinterpret_cast<const uint8_t *>(first))
+            : 0u;
+        if (first == nullptr || (span & 0xFFFFFFFEu) == 0) {
+            NotifySelectionReset(notifyArg);
+            CallForwarder59BB90(0x191, 0);
+            return false;
+        }
+        firstId = *first;
+        obj = reinterpret_cast<uint8_t *const *>(0x00738A4Cu)[firstId];
+        if (obj != nullptr && obj[0x0A] != 2 && obj[0x0A] != 4) {
+            obj = nullptr;
+        }
+        if (obj == nullptr) {
+            return false;
+        }
+        word = *reinterpret_cast<const uint16_t *>(obj + 0x0C);
+    }
+    ClearIds();
+    NotifySelectionReset(notifyArg);
+    if (obj == nullptr) {
+        return false;
+    }
+    /* the table row: word +0x2A of the object, or the 0x732058 table at (word + 6 * player) when that is zero */
+    uint32_t key = *reinterpret_cast<const uint16_t *>(obj + 0x2A);
+    if (key == 0) {
+        key = *reinterpret_cast<const uint16_t *>(0x00732058u + 2u * (word + 6u * player));
+    }
+    for (;;) {
+        uint8_t *candidate = reinterpret_cast<uint8_t *const *>(0x00738A4Cu)[key];
+        if (candidate != nullptr && candidate[0x0A] != 2 && candidate[0x0A] != 4) {
+            candidate = nullptr;
+        }
+        obj = candidate;
+        if (key == firstId || obj == nullptr || (*reinterpret_cast<const uint32_t *>(obj + 0x14) & 0x8000u) == 0) {
+            break;
+        }
+        key = *reinterpret_cast<const uint16_t *>(obj + 0x2A);
+        if (key == 0) {
+            key = *reinterpret_cast<const uint16_t *>(0x00732058u + 2u * (word + 6u * player));
+        }
+    }
+    if (key == 0 || obj == nullptr) {
+        CallForwarder59BB90(0x191, 0);
+        return false;
+    }
+    selectedIds.PushBack(static_cast<uint16_t>(key));
+    DispatchSelectedKind();
+    uint32_t flags = *reinterpret_cast<const uint32_t *>(obj + 0x14);
+    flags |= ((flags & 0x4000u) != 0) ? 0x400u : 0x200u;
+    *reinterpret_cast<uint32_t *>(obj + 0x14) = flags;
+    SendPosition13(*reinterpret_cast<const uint32_t *>(obj + 0x18));
+    return false;
+}
+
 }
 
 bool CC_THISCALL S4R_CInputProcessor_EmptySelectionReturnFalse(game::CInputProcessor *self, int unused)
@@ -1571,6 +1686,20 @@ bool CC_THISCALL S4R_CInputProcessor_SendSelectionBufferAll(game::CInputProcesso
 bool CC_THISCALL S4R_CInputProcessor_SendSelectionBufferNegative(game::CInputProcessor *self, uint8_t *source)
 {
     const bool r = self->SendSelectionBufferNegative(source);
+    S4R_NO_TAIL_JUMP(); /* no tail jump: the thunk must end in its own ret 4 (checkrets) */
+    return r;
+}
+
+bool CC_THISCALL S4R_CInputProcessor_SendNearestSettlerOrder(game::CInputProcessor *self, uint8_t *source)
+{
+    const bool r = self->SendNearestSettlerOrder(source);
+    S4R_NO_TAIL_JUMP(); /* no tail jump: the thunk must end in its own ret 4 (checkrets) */
+    return r;
+}
+
+bool CC_THISCALL S4R_CInputProcessor_SelectNextSettlerOrder(game::CInputProcessor *self, uint8_t *source)
+{
+    const bool r = self->SelectNextSettlerOrder(source);
     S4R_NO_TAIL_JUMP(); /* no tail jump: the thunk must end in its own ret 4 (checkrets) */
     return r;
 }
