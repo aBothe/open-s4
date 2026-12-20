@@ -1750,6 +1750,126 @@ bool CInputProcessor::AppendFlaggedGroup(uint8_t *source)
     return false;
 }
 
+/* 0x4AD160 (table entry; thiscall, one stack argument, unused; ret 4; returns false). The owner of the ring object (0x4AD3C0)
+   is given a record (0x49CC40, boundary) that holds the key of 0x7943D4 at +0x3C. From the table of 0x7943AC (count N at 0x7943A0):
+   array 1 = the table values G, array 2 = G minus the entry values S (record +0x14+8i). The rest of 100 minus the sum of G goes to
+   array 2, one step at a time over the entries of array 1 that are nonzero (sign steps). Then one CEvn_Logic 0x13A4 per entry goes
+   to CNetGame when it exists: wParam = key low word << 16 | table low word; lParam = object index low word << 16 | array 2 low word.
+   Deviations: the original loops forever when every entry of array 1 is zero and a rest remains; here the loop stops after one full
+   cycle. The record is sized from N (the callee writes its entries there; the original's frame size is not reproduced). */
+bool CInputProcessor::SendRingCounts(uint8_t *source)
+{
+    (void)source;
+    const uint32_t key = *reinterpret_cast<const uint32_t *>(0x007943D4u);
+    const int32_t r = FindOwnedObjectRing();
+    if (r == 0) {
+        return false;
+    }
+    const int32_t n = *reinterpret_cast<const int32_t *>(0x007943A0u);
+    const size_t recSize = 0x14 + 8 * static_cast<size_t>(n > 0 ? n : 0) + 0x40;
+    uint8_t *rec = util::NewBytes<uint8_t>(recSize);
+    for (size_t k = 0; k < recSize; k++) {
+        rec[k] = 0;
+    }
+    *reinterpret_cast<uint32_t *>(rec + 0x00) = 0x005D748Cu;
+    *reinterpret_cast<uint32_t *>(rec + 0x04) = 0;
+    rec[0x38] = 0;
+    *reinterpret_cast<uint32_t *>(rec + 0x3C) = key;
+    *reinterpret_cast<int32_t *>(rec + 0x40) = -1;
+    void *owner = reinterpret_cast<void *const *>(0x007798A4u)[r];
+    /* 0x49CC40 (boundary; thiscall on the owner, the record; ret 4) */
+    ((void (CC_THISCALL *)(void *, uint8_t *))0x0049CC40u)(owner, rec);
+    if (n <= 0) {
+        util::Free(rec);
+        return false;
+    }
+    uint32_t *a1 = util::NewArray<uint32_t>(static_cast<size_t>(n));
+    uint32_t *a2 = util::NewArray<uint32_t>(static_cast<size_t>(n));
+    int32_t sum = 0;
+    for (int32_t i = 0; i < n; i++) {
+        const uint32_t g = *reinterpret_cast<const uint32_t *>(0x007943ACu + 8u * static_cast<uint32_t>(i));
+        const uint32_t s = *reinterpret_cast<const uint32_t *>(rec + 0x14 + 8 * static_cast<size_t>(i));
+        a1[i] = g;
+        a2[i] = g - s;
+        sum += static_cast<int32_t>(g);
+    }
+    int32_t rest = 100 - sum;
+    int32_t idx = 0;
+    int32_t idle = 0;
+    while (rest != 0) {
+        if (a1[idx] != 0) {
+            const int32_t step = (rest < 0) ? -1 : 1; /* 0x4AD140: +1 for a value >= 0, else -1 */
+            a2[idx] += static_cast<uint32_t>(step);
+            rest -= step;
+            idle = 0;
+        } else if (++idle >= n) {
+            break; /* deviation: the original never leaves this loop when every entry of array 1 is zero */
+        }
+        if (++idx >= n) {
+            idx = 0;
+        }
+    }
+    const uint8_t player = *reinterpret_cast<const uint8_t *>(0x007D2080u);
+    for (int32_t i = 0; i < n; i++) {
+        const uint32_t tableDword = *reinterpret_cast<const uint32_t *>(0x007943A8u + 8u * static_cast<uint32_t>(i));
+        const uint32_t wParam = ((key & 0xFFFFu) << 16) | (tableDword & 0xFFFFu);
+        engine::CEvn_Logic ev(0x13A4u, wParam, player);
+        ev.lParam = ((static_cast<uint32_t>(r) & 0xFFFFu) << 16) | (a2[i] & 0xFFFFu);
+        game::net::CNetGame *net = game::net::CNetGame::Current();
+        if (net != nullptr) {
+            net->Send(&ev);
+        }
+    }
+    util::Free(a1);
+    util::Free(a2);
+    util::Free(rec);
+    return false;
+}
+
+/* 0x4ADB00 (table entry; thiscall, one stack argument; ret 4; returns false). With a kind n = [source+8] of 1..10 and a nonempty
+   selection: up to 100 selected ids are copied into a game-heap buffer of 2 bytes each; a CEvn_Logic 0x13B1 carries the kind as
+   wParam, the buffer as logic18 (the receiver owns it) and the byte count (2 * ids, low byte) as logic1c; it goes to CNetGame when
+   it exists. The original writes the byte count into the argument slot and reads it back: the port passes it directly. */
+bool CInputProcessor::SendSelectedIds(uint8_t *source)
+{
+    const uint32_t kind = *reinterpret_cast<const uint32_t *>(source + 8);
+    if (kind < 1 || kind > 10) {
+        return false;
+    }
+    if (selectedIds.first == nullptr) {
+        return false;
+    }
+    int32_t count = static_cast<int32_t>(selectedIds.Size());
+    if (count <= 0) {
+        return false;
+    }
+    if (count > 0x64) {
+        count = 0x64;
+    }
+    uint16_t *ids = util::NewArray<uint16_t>(static_cast<size_t>(count));
+    for (int32_t i = 0; i < count; i++) {
+        ids[i] = selectedIds.first[i];
+    }
+    const uint8_t player = *reinterpret_cast<const uint8_t *>(0x007D2080u);
+    engine::CEvn_Logic ev(0x13B1u, kind, player);
+    ev.logic18 = static_cast<unsigned>(reinterpret_cast<uintptr_t>(ids));
+    ev.logic1c = static_cast<uint16_t>(static_cast<uint8_t>(count * 2));
+    game::net::CNetGame *net = game::net::CNetGame::Current();
+    if (net != nullptr) {
+        net->Send(&ev);
+    }
+    return false;
+}
+
+/* 0x4AEA20 (thiscall, no arguments; ret 0): calls the update 0x4AEA30 (boundary, not rebuilt yet; thiscall, ret 0) and then clears
+   the byte at +0x34. */
+void CInputProcessor::CallUpdateClearFlag34()
+{
+    /* 0x4AEA30 (boundary; thiscall, no arguments; ret 0) */
+    ((void (CC_THISCALL *)(void *))0x004AEA30u)(this);
+    *(reinterpret_cast<uint8_t *>(this) + 0x34) = 0;
+}
+
 }
 
 bool CC_THISCALL S4R_CInputProcessor_EmptySelectionReturnFalse(game::CInputProcessor *self, int unused)
@@ -2340,4 +2460,24 @@ bool CC_THISCALL S4R_CInputProcessor_AppendFlaggedGroup(game::CInputProcessor *s
     const bool r = self->AppendFlaggedGroup(source);
     S4R_NO_TAIL_JUMP(); /* no tail jump: the thunk must end in its own ret 4 (checkrets) */
     return r;
+}
+
+bool CC_THISCALL S4R_CInputProcessor_SendRingCounts(game::CInputProcessor *self, uint8_t *source)
+{
+    const bool r = self->SendRingCounts(source);
+    S4R_NO_TAIL_JUMP(); /* no tail jump: the thunk must end in its own ret 4 (checkrets) */
+    return r;
+}
+
+bool CC_THISCALL S4R_CInputProcessor_SendSelectedIds(game::CInputProcessor *self, uint8_t *source)
+{
+    const bool r = self->SendSelectedIds(source);
+    S4R_NO_TAIL_JUMP(); /* no tail jump: the thunk must end in its own ret 4 (checkrets) */
+    return r;
+}
+
+void CC_THISCALL S4R_CInputProcessor_CallUpdateClearFlag34(game::CInputProcessor *self)
+{
+    self->CallUpdateClearFlag34();
+    S4R_NO_TAIL_JUMP(); /* no tail jump: the thunk must end in its own ret (checkrets) */
 }

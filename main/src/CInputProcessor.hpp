@@ -367,6 +367,15 @@ public:
        the .cpp); each id whose object has flag 0x2000 gets 0x200 and is appended, until 100 ids are selected. Then DispatchSelectedKind
        when the count is positive. The object at 0x62C8DC and the flag 0x2000 are not named in the repo. */
     bool AppendFlaggedGroup(uint8_t *source);
+    /* 0x4AD160 (table entry; thiscall, one stack argument, unused; ret 4; returns false): see the .cpp for the two arrays, the
+       remainder and the CEvn_Logic 0x13A4 events sent to CNetGame. */
+    bool SendRingCounts(uint8_t *source);
+    /* 0x4ADB00 (table entry; thiscall, one stack argument; ret 4; returns false): kind n = [source+8] (1..10) and up to 100 selected
+       ids copied to a buffer; CEvn_Logic 0x13B1 (wParam = kind, logic18 = buffer, logic1c = byte count) to CNetGame. */
+    bool SendSelectedIds(uint8_t *source);
+    /* 0x4AEA20 (thiscall, no arguments; ret 0): the update 0x4AEA30 (not rebuilt yet, called at its original address), then the byte
+       at +0x34 is cleared. */
+    void CallUpdateClearFlag34();
     /* 0x4AB0C0 (table entry) is the same routine with the lookup 0x426040 (a wrapper of 0x426090, thiscall on 0x6E4F80) */
     /* 0x4AC490 (type 0x138F): the packed words of SendFirstAndArgumentWords; true */
     bool SendOrder138F(const uint8_t *source);
@@ -501,6 +510,9 @@ bool CC_THISCALL S4R_CInputProcessor_SelectAtPosition(game::CInputProcessor *sel
 bool CC_THISCALL S4R_CInputProcessor_SelectPickedObject(game::CInputProcessor *self, uint8_t *source); /* 0x4AC6D0 */
 int32_t CC_CDECL S4R_CInputProcessor_FindOwnedObjectRing(void); /* 0x4AD3C0 */
 bool CC_THISCALL S4R_CInputProcessor_AppendFlaggedGroup(game::CInputProcessor *self, uint8_t *source); /* 0x4ADD40 */
+bool CC_THISCALL S4R_CInputProcessor_SendRingCounts(game::CInputProcessor *self, uint8_t *source); /* 0x4AD160 */
+bool CC_THISCALL S4R_CInputProcessor_SendSelectedIds(game::CInputProcessor *self, uint8_t *source); /* 0x4ADB00 */
+void CC_THISCALL S4R_CInputProcessor_CallUpdateClearFlag34(game::CInputProcessor *self); /* 0x4AEA20 */
 bool CC_THISCALL S4R_CInputProcessor_SendOrder138F(game::CInputProcessor *self, const uint8_t *source); /* 0x4AC490 */
 bool CC_THISCALL S4R_CInputProcessor_SendOrder1390(game::CInputProcessor *self, const uint8_t *source); /* 0x4AC550 */
 
