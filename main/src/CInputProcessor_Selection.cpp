@@ -266,6 +266,25 @@ bool CInputProcessor::ClearIdsAndNotify(int unused)
     return false;
 }
 
+/* 0x4262C0 (cdecl, one stack argument; ret). The records of the table at 0x68CFB0 are 848 bytes (index * 0x350; the 32-bit
+   product wraps as in the original). The byte at +0x1DD of the record is compared with 7. */
+bool CInputProcessor::RecordKindIsSeven(uint32_t index)
+{
+    const uint32_t offset = index * 0x350u;
+    return *reinterpret_cast<const uint8_t *>(0x0068CFB0u + 0x1DDu + offset) == 7;
+}
+
+/* 0x4AFE70 (cdecl, the pointer and lo and hi as stack arguments; ret): a value below lo becomes lo, a value above hi becomes hi;
+   a value inside the range is not written. */
+void CInputProcessor::ClampToRange(int *value, int lo, int hi)
+{
+    if (*value < lo) {
+        *value = lo;
+    } else if (*value > hi) {
+        *value = hi;
+    }
+}
+
 }
 
 CC_THISCALL void S4R_CInputProcessor_RemoveId(game::CInputProcessor *self, int id)
@@ -329,4 +348,17 @@ bool CC_THISCALL S4R_CInputProcessor_ClearIdsAndNotify(game::CInputProcessor *se
     const bool r = self->ClearIdsAndNotify(unused);
     S4R_NO_TAIL_JUMP(); /* no tail jump: the thunk must end in its own ret 4 (checkrets) */
     return r;
+}
+
+bool CC_CDECL S4R_CInputProcessor_RecordKindIsSeven(uint32_t index)
+{
+    const bool r = game::CInputProcessor::RecordKindIsSeven(index);
+    S4R_NO_TAIL_JUMP(); /* no tail jump: the thunk must end in its own ret (checkrets) */
+    return r;
+}
+
+void CC_CDECL S4R_CInputProcessor_ClampToRange(int *value, int lo, int hi)
+{
+    game::CInputProcessor::ClampToRange(value, lo, hi);
+    S4R_NO_TAIL_JUMP(); /* no tail jump: the thunk must end in its own ret (checkrets) */
 }

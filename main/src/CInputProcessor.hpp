@@ -83,6 +83,15 @@ public:
        byte +0xC cleared, then NotifySelectionReset with the argument. */
     bool ClearIdsAndNotify(int unused);
 
+    /* 0x4262C0 (cdecl, one stack argument: the index; ret; returns al): true when the byte at +0x1DD of the 848-byte record
+       index of the table at 0x68CFB0 equals 7. The index is the 32-bit value the callers pass (the drag anchor word at +0x10 in
+       the UpdateSelectionMode helpers); what the records and the index mean is not known yet (a guess: a kind of map record). */
+    static bool RecordKindIsSeven(uint32_t index);
+
+    /* 0x4AFE70 (cdecl, three stack arguments: the pointer to an int, lo, hi; ret): clamps the int to lo..hi (a value below lo is
+       set to lo, a value above hi to hi). Called by the drag-step helpers 0x4AFB20 and 0x4AFE90. */
+    static void ClampToRange(int *value, int lo, int hi);
+
     /* 0x4AA5F0 (thiscall, no stack argument; ret): stores the vtable, releases the owned blocks, then stores the final
      * vtable 0x5D7608 and frees the block at +4. */
     void DtorBody();
@@ -126,5 +135,7 @@ bool CC_THISCALL S4R_CInputProcessor_NotifySelectionReset(game::CInputProcessor 
 void CC_THISCALL S4R_CInputProcessor_ResetAndNotify(game::CInputProcessor *self);            /* 0x4AF5F0 */
 void CC_THISCALL S4R_CInputProcessor_ClearSelectionIfAny(game::CInputProcessor *self);     /* 0x4B02F0 */
 bool CC_THISCALL S4R_CInputProcessor_ClearIdsAndNotify(game::CInputProcessor *self, int unused); /* 0x4AF300 */
+bool CC_CDECL S4R_CInputProcessor_RecordKindIsSeven(uint32_t index); /* 0x4262C0 */
+void CC_CDECL S4R_CInputProcessor_ClampToRange(int *value, int lo, int hi); /* 0x4AFE70 */
 
 #endif

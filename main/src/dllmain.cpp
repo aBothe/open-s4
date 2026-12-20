@@ -1573,6 +1573,8 @@ static const hooks::Hook kHooks[] = {
     {0x004AF5F0, {0x64, 0xA1, 0x00, 0x00, 0x00}, (void *)S4R_CInputProcessor_ResetAndNotify, "CInputProcessor::ResetAndNotify (0x4AF5F0; reset; notify; event 0x25B)"},
     {0x004B02F0, {0xA1, 0x0C, 0x4C, 0x79, 0x00}, (void *)S4R_CInputProcessor_ClearSelectionIfAny, "CInputProcessor::ClearSelectionIfAny (0x4B02F0; the ids cleared when there are some)"},
     {0x004AF300, {0x56, 0x8B, 0xF1, 0xE8, 0x38}, (void *)S4R_CInputProcessor_ClearIdsAndNotify, "CInputProcessor::ClearIdsAndNotify (0x4AF300; ids cleared; CLogic words reset; notify; returns false)"},
+    {0x004262C0, {0x8B, 0x44, 0x24, 0x04, 0x8D}, (void *)S4R_CInputProcessor_RecordKindIsSeven, "CInputProcessor::RecordKindIsSeven (0x4262C0; cdecl; table 0x68CFB0 of 848-byte records; the byte at +0x1DD equals 7)"},
+    {0x004AFE70, {0x8B, 0x4C, 0x24, 0x04, 0x8B}, (void *)S4R_CInputProcessor_ClampToRange, "CInputProcessor::ClampToRange (0x4AFE70; cdecl; the int at the pointer clamped to lo..hi)"},
     {0x00455660, {0x53, 0x55, 0x56, 0x57, 0x8B}, (void *)S4R_CSettlers_Report, "CSettlers::Report"},
     {0x0046C610, {0x51, 0x53, 0x55, 0x56, 0x57}, (void *)S4R_CFerrySearch_Find, "CFerrySearch::Find"},
     {0x00452E80, {0x8B, 0x44, 0x24, 0x08, 0x56}, (void *)S4R_CEventHelper_Take, "CEventHelper::Take"},
