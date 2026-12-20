@@ -1459,6 +1459,138 @@ bool CInputProcessor::SendBuildingPairOrder(uint8_t *source)
     return true;
 }
 
+/* 0x4AC9C0 (table entry; thiscall, one stack argument; ret 4; true) */
+bool CInputProcessor::SetBoxFromPositions(uint8_t *source)
+{
+    ResetSelectionDisplay();
+    const uint32_t a = *reinterpret_cast<const uint32_t *>(source + 8);
+    const uint32_t b = *reinterpret_cast<const uint32_t *>(source + 0xC);
+    const bool drag = ((a >> 31) & 1u) != 0;
+    const int32_t x1 = static_cast<int32_t>(a & 0xFFFFu);
+    const int32_t y1 = static_cast<int32_t>(a & 0x7FFFFFFFu) >> 16;
+    const int32_t x2 = static_cast<int32_t>(b & 0xFFFFu);
+    const int32_t y2 = static_cast<int32_t>(b) >> 16;
+    uint8_t *self = reinterpret_cast<uint8_t *>(this);
+    *reinterpret_cast<int32_t *>(self + 0x3C) = (x2 < x1) ? x2 : x1;
+    *reinterpret_cast<int32_t *>(self + 0x40) = (y2 < y1) ? y2 : y1;
+    *reinterpret_cast<int32_t *>(self + 0x44) = (x2 < x1) ? x1 : x2;
+    *reinterpret_cast<int32_t *>(self + 0x48) = (y2 < y1) ? y1 : y2;
+    self[0x6A] = 1;
+    *reinterpret_cast<uint32_t *>(self + 0x38) = *reinterpret_cast<const uint32_t *>(0x007D2080u);
+    /* 0x4B0730 (boundary; cdecl, no arguments; ret 0): the count of the first selected object's helper */
+    const uint32_t count = ((uint32_t (CC_CDECL *)())0x004B0730u)();
+    if (drag && count != 0) {
+        *reinterpret_cast<uint32_t *>(self + 0x4C) = count;
+        *reinterpret_cast<uint32_t *>(self + 0x64) = 1;
+    } else {
+        ClearIds();
+        *reinterpret_cast<uint32_t *>(self + 0x4C) = 0;
+        *reinterpret_cast<uint32_t *>(self + 0x64) = 0;
+    }
+    engine::IEventEngine *events = engine::IEventEngine::Current();
+    if (events != nullptr) {
+        engine::CEvn_Event ev(0x259u, 0u, 0u);
+        events->SendAMessage(ev);
+    }
+    return true;
+}
+
+/* 0x4B0770 (table entry; thiscall, one stack argument; ret 4; true; see the header) */
+bool CInputProcessor::PickTileObjects(uint8_t *source)
+{
+    const uint32_t packed = *reinterpret_cast<const uint32_t *>(source + 0xC);
+    const int32_t x = static_cast<int32_t>(packed & 0xFFFFu);
+    const int32_t y = static_cast<int32_t>(packed) >> 16;
+    const uint32_t player = *reinterpret_cast<const uint32_t *>(0x007D2080u);
+    const uint32_t width = *reinterpret_cast<const uint32_t *>(0x006829A8u);
+    const uint16_t *tileTable = reinterpret_cast<const uint16_t *>(*reinterpret_cast<uint8_t *const *>(0x00681E08u));
+    msvc6::Vector<uint16_t> picked;
+    picked.alloc = 0;
+    picked.first = nullptr;
+    picked.last = nullptr;
+    picked.end = nullptr;
+    uint8_t *cur = nullptr;
+    uint8_t *lastObject = nullptr;
+    const uint32_t count = *reinterpret_cast<const uint16_t *>(0x0066E5C6u);
+    const int8_t *ring = reinterpret_cast<const int8_t *>(0x0066E6EDu);
+    for (uint32_t it = 0; it <= count; it++, ring += 4) {
+        const int32_t px = x + ring[-1];
+        const int32_t py = y + ring[0];
+        if (!(static_cast<uint32_t>(py) < width && static_cast<uint32_t>(px) < width)) {
+            continue;
+        }
+        const uint16_t tile = tileTable[width * static_cast<uint32_t>(py) + static_cast<uint32_t>(px)];
+        if (tile == 0) {
+            cur = lastObject;
+            *reinterpret_cast<int32_t *>(0x00A1826Cu) = px;
+            *reinterpret_cast<int32_t *>(0x00A18270u) = py;
+            continue;
+        }
+        uint8_t *object = reinterpret_cast<uint8_t *const *>(0x00738A4Cu)[tile];
+        lastObject = object;
+        const uint8_t kind = object[0x0A];
+        const bool accept = (kind == 0x80) ||
+            (((static_cast<uint32_t>(object[0x20]) >> 4) == player) && (kind == 1 || kind == 2 || kind == 4));
+        if (accept) {
+            picked.PushBack(tile);
+            cur = object;
+        } else {
+            cur = nullptr;
+            lastObject = nullptr;
+        }
+    }
+    /* the original compares the vector's first pointer with itself here: the size is always zero, so 0x4AEBE0 is not called */
+    if (cur != nullptr) {
+        *reinterpret_cast<uint16_t *>(0x00A18262u) = *reinterpret_cast<const uint16_t *>(cur + 8);
+        *reinterpret_cast<uint32_t *>(0x00A18264u) = *reinterpret_cast<const uint32_t *>(cur + 4);
+    } else {
+        *reinterpret_cast<uint16_t *>(0x00A18262u) = 0;
+        *reinterpret_cast<uint32_t *>(0x00A18264u) = 0;
+        *reinterpret_cast<int32_t *>(0x00A1826Cu) = x;
+        *reinterpret_cast<int32_t *>(0x00A18270u) = y;
+    }
+    *reinterpret_cast<uint32_t *>(reinterpret_cast<uint8_t *>(this) + 0x50) = 1;
+    /* deviation: the original never frees the picked buffer (its block leaks); it is freed here */
+    util::Free(picked.first);
+    return true;
+}
+
+/* 0x4AC900 (table entry; thiscall, one stack argument; ret 4; true) */
+bool CInputProcessor::SelectAtPosition(uint8_t *source)
+{
+    const uint32_t packed = *reinterpret_cast<const uint32_t *>(source + 0xC);
+    const int32_t x = static_cast<int32_t>(packed & 0xFFFFu);
+    const int32_t y = static_cast<int32_t>(packed) >> 16;
+    uint8_t *self = reinterpret_cast<uint8_t *>(this);
+    ClearIds();
+    if (*reinterpret_cast<const uint32_t *>(self + 0x0C) == 0) {
+        /* 0x4AED70 (boundary; thiscall, the x and y arguments; ret 8): a settler id at the position, 0 for none */
+        const uint32_t id = ((uint32_t (CC_THISCALL *)(void *, int32_t, int32_t))0x004AED70u)(self, x, y);
+        if (id != 0) {
+            /* 0x4A97C0 (boundary; cdecl, one argument; ret 0) */
+            const uint32_t value = ((uint32_t (CC_CDECL *)(uint32_t))0x004A97C0u)(id);
+            *reinterpret_cast<uint32_t *>(self + 0x4C) = value;
+            *reinterpret_cast<uint32_t *>(self + 0x64) = 2;
+            const uint8_t *object = reinterpret_cast<uint8_t *const *>(0x00738A4Cu)[id];
+            const uint32_t pos = *reinterpret_cast<const uint32_t *>(object + 0x18);
+            const uint32_t width = *reinterpret_cast<const uint32_t *>(0x006829A8u);
+            const uint8_t *tiles = *reinterpret_cast<uint8_t *const *>(0x00681DFCu);
+            const uint16_t tile = reinterpret_cast<const uint16_t *>(tiles)[width * (static_cast<uint32_t>(static_cast<int32_t>(pos) >> 16)) + (pos & 0xFFFFu)];
+            *reinterpret_cast<uint32_t *>(0x00794F08u) = *reinterpret_cast<const uint32_t *>(0x009040FCu + 20u * tile) & 0xFFFFu;
+            *reinterpret_cast<uint32_t *>(0x00794F04u) = *reinterpret_cast<const uint32_t *>(source + 8) & 0x10u;
+            /* 0x4AEFD0 (boundary; thiscall, the x and y arguments; ret 8) */
+            ((void (CC_THISCALL *)(void *, int32_t, int32_t))0x004AEFD0u)(self, x, y);
+        }
+    }
+    /* the CLogic command words: the record at +4 and +8, the byte at +0xC */
+    uint8_t *logic = *reinterpret_cast<uint8_t *const *>(0x00A32A28u);
+    *reinterpret_cast<uint32_t *>(logic + 4) = 0;
+    *reinterpret_cast<uint32_t *>(logic + 8) = 0;
+    logic[0x0C] = 0;
+    DispatchSelectedKind();
+    return true;
+}
+
 }
 
 bool CC_THISCALL S4R_CInputProcessor_EmptySelectionReturnFalse(game::CInputProcessor *self, int unused)
@@ -2005,6 +2137,27 @@ bool CC_THISCALL S4R_CInputProcessor_SelectNearestTileOrder(game::CInputProcesso
 bool CC_THISCALL S4R_CInputProcessor_SendBuildingPairOrder(game::CInputProcessor *self, uint8_t *source)
 {
     const bool r = self->SendBuildingPairOrder(source);
+    S4R_NO_TAIL_JUMP(); /* no tail jump: the thunk must end in its own ret 4 (checkrets) */
+    return r;
+}
+
+bool CC_THISCALL S4R_CInputProcessor_SetBoxFromPositions(game::CInputProcessor *self, uint8_t *source)
+{
+    const bool r = self->SetBoxFromPositions(source);
+    S4R_NO_TAIL_JUMP(); /* no tail jump: the thunk must end in its own ret 4 (checkrets) */
+    return r;
+}
+
+bool CC_THISCALL S4R_CInputProcessor_PickTileObjects(game::CInputProcessor *self, uint8_t *source)
+{
+    const bool r = self->PickTileObjects(source);
+    S4R_NO_TAIL_JUMP(); /* no tail jump: the thunk must end in its own ret 4 (checkrets) */
+    return r;
+}
+
+bool CC_THISCALL S4R_CInputProcessor_SelectAtPosition(game::CInputProcessor *self, uint8_t *source)
+{
+    const bool r = self->SelectAtPosition(source);
     S4R_NO_TAIL_JUMP(); /* no tail jump: the thunk must end in its own ret 4 (checkrets) */
     return r;
 }

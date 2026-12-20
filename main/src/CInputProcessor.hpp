@@ -331,6 +331,23 @@ public:
        building's word +8); a match sends a CEvn_Logic 0x138D (wParam = the first selected id, lParam = that word, player) to the net game,
        calls the first building's role virtual slot 12 (no arguments), NotifySelectionReset and 0x59BB90(0x191, 0). The loop goes on. */
     bool SendBuildingPairOrder(uint8_t *source);
+    /* 0x4AC9C0 (table entry; thiscall, one stack argument; ret 4; true): ResetSelectionDisplay; the two packed positions of the argument
+       (dword +8: its sign bit is the drag flag, x low, y high; dword +0xC: x low, y high) give the box min and max: +0x3C = min x, +0x40 = min y,
+       +0x44 = max x, +0x48 = max y; +0x6A = 1; +0x38 = the local player. The count from 0x4B0730 (boundary, cdecl, no arguments): with the drag
+       flag and a count, +0x4C = count and +0x64 = 1; else ClearIds with +0x4C and +0x64 = 0. Then CEvn_Event 0x259 (0, 0) to the engine. */
+    bool SetBoxFromPositions(uint8_t *source);
+    /* 0x4B0770 (table entry; thiscall, one stack argument; ret 4; true): the ring of 0x66E6ED (count + 1 entries, count = the word at
+       0x66E5C6) around the packed position of the argument (x low, y high). Each tile inside the map with an icon-table entry (0x681E08)
+       is an object: kind 0x80 is taken, else an object of the local player with kind 1, 2 or 4 is taken into a local vector (msvc6::Vector
+       of uint16). A tile of 0 records its position in the globals 0xA1826C/0xA18270 and keeps the last object. The search through 0x4AEBE0
+       after the loop is never reached in this binary (the size test compares the vector's first with itself). The object that ends the
+       loop sets the globals 0xA18262 (word +8) and 0xA18264 (dword +4), or both zero with 0xA1826C/0xA18270 = x, y; the mode +0x50 = 1. */
+    bool PickTileObjects(uint8_t *source);
+    /* 0x4AC900 (table entry; thiscall, one stack argument; ret 4; true): ClearIds; when this+0xC is zero, 0x4AED70 (boundary; thiscall,
+       the position x, y; ret 8) gives a settler id; with an id: +0x4C = 0x4A97C0(id) (boundary, cdecl), +0x64 = 2, the low word of the
+       record of the id's tile (the position from +0x18) to 0x794F08, dword +8 & 0x10 to 0x794F04, then 0x4AEFD0 (boundary; thiscall,
+       x, y; ret 8). Then the CLogic command words (+4, +8, byte +0xC) cleared and DispatchSelectedKind. */
+    bool SelectAtPosition(uint8_t *source);
     /* 0x4AB0C0 (table entry) is the same routine with the lookup 0x426040 (a wrapper of 0x426090, thiscall on 0x6E4F80) */
     /* 0x4AC490 (type 0x138F): the packed words of SendFirstAndArgumentWords; true */
     bool SendOrder138F(const uint8_t *source);
@@ -459,6 +476,9 @@ bool CC_THISCALL S4R_CInputProcessor_EnterIconModeForBuilding(game::CInputProces
 bool CC_STDCALL S4R_CInputProcessor_FindTileNearObject(uint32_t objectId, int32_t *x, int32_t *y);       /* 0x4265F0 */
 bool CC_THISCALL S4R_CInputProcessor_SelectNearestTileOrder(game::CInputProcessor *self, uint8_t *source); /* 0x4ABF00 */
 bool CC_THISCALL S4R_CInputProcessor_SendBuildingPairOrder(game::CInputProcessor *self, uint8_t *source); /* 0x4AC1E0 */
+bool CC_THISCALL S4R_CInputProcessor_SetBoxFromPositions(game::CInputProcessor *self, uint8_t *source); /* 0x4AC9C0 */
+bool CC_THISCALL S4R_CInputProcessor_PickTileObjects(game::CInputProcessor *self, uint8_t *source); /* 0x4B0770 */
+bool CC_THISCALL S4R_CInputProcessor_SelectAtPosition(game::CInputProcessor *self, uint8_t *source); /* 0x4AC900 */
 bool CC_THISCALL S4R_CInputProcessor_SendOrder138F(game::CInputProcessor *self, const uint8_t *source); /* 0x4AC490 */
 bool CC_THISCALL S4R_CInputProcessor_SendOrder1390(game::CInputProcessor *self, const uint8_t *source); /* 0x4AC550 */
 
