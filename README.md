@@ -3,7 +3,7 @@
 These are C++ rewrites of functions of *The Settlers IV* (S4_Main.exe V2.50.1516, timestamp 0x3F8BE5BB): startup and shutdown, the main menu, the configuration, the render setup (creating and configuring the graphics engine, switching between menus and game, the map callbacks of the renderer), the sound (sound effects, music playlists, speech, ambient sounds), the graphics and game settings files, BaseLib's file classes (CFile, CFileEx), the game tick with its camera, eco sector timer, player colours and statistics steps, writing a save game, the "Load Game" screens with the save list, and the single-player path from "Single Player" through a campaign mission (all three rows of "The Three Races" use the same code) and its statistics back to "Exit". Everything else stays original machine code. The C++ is compiled for the MSVC ABI, so the rebuilt classes use the original class names (from the RTTI) and the same layout and calling conventions as the game.
 
 ## Use
-1. Run `build.cmd`. It needs `zig` on PATH, or the Python package `ziglang`. `build.cmd test` also compiles the tests
+1. Run `build.cmd`. It needs `zig` on PATH, or the Python package `ziglang` (`pip install ziglang`). If only a Python without `ziglang` is on PATH, set the environment variable `PYTHON` to the python that has it (a virtual environment works). `build.cmd test` also compiles the tests
    in `main/test` (the test switches, `S4R_TESTS`, added per file); they run only with their environment variable set.
    Both builds share the objects of `main/src`, so switching between them recompiles only the test objects (about 10 s).
 2. Copy `build\S4Rebuild.exe` and `build\S4Rebuild.dll` next to `S4_Main.exe`.
@@ -62,6 +62,9 @@ A random map (512x512, `tools\test\random-map.ps1`) crashed the game with an acc
 
 ## Known issue: slow menu after a mission (not fixed, not yet checked against the original)
 After a mission has been left through Extras, Beenden and the end statistic, each frame of the main menu takes about 320 ms (19 frames, average 323 ms; at launch 3.3 ms per frame, 194 frames). The menu frames are drawn by the same GfxEngine call (`RenderFrame`) that draws the mission map, which takes about 410 ms per frame during a mission. Hypothesis: the map layers set in `CStateGame::SetupMapLayers` (`SetGfxLayerAccess`, `SetObjectLayerAccess`, the minimap and icon callbacks) are still active after the mission, so the menu draws the map each frame. The original code calls `SetGfxLayerAccess` only in `SetupMapLayers` and nowhere clears it. Not tested: the correct arguments to clear the layers on game end, and whether the original build is slow in the same way.
+
+## Known game bug with an open cause (not reproduced)
+After some time in a game the sawmill vanishes, leaving only the grass-less ground site. The suspects are the object-code commits 93fd5bd, 96df94a, 0339c15 and 601fadd; to reproduce, run a mission (romans1 or a sawmill map) and bisect those commits. Details in [docs/open-points.md](docs/open-points.md), section 5.3.
 
 ## Bugs and quirks of the original
 
