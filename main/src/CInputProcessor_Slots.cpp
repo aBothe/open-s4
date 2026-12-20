@@ -4279,3 +4279,41 @@ uint32_t CC_STDCALL S4R_ForwardSlotWord4B17C0(uint32_t index, uint8_t *obj, uint
     uint8_t *const container = reinterpret_cast<uint8_t *>(static_cast<uintptr_t>(table[index]));
     return S4R_SlotWord4B1BC0(container, obj, flag);
 }
+
+/* 0x4B2130 (stdcall with first and second on the stack, ret 8; returns the new block): allocates 0x168 bytes (operator new, 0x5B0242),
+   the block's first dword is first (or the block itself when first is null), its second dword is second (or the block when second is
+   null). The rest of the block is not written. */
+uint8_t *CC_STDCALL S4R_NewListNode4B2130(uint8_t *first, uint8_t *second)
+{
+    /* 0x5B0242: operator new (cdecl, one argument: the byte count) */
+    uint8_t *const node = static_cast<uint8_t *>(((void *(CC_CDECL *)(uint32_t))0x005B0242u)(0x168u));
+    *reinterpret_cast<uint8_t **>(node) = (first != nullptr) ? first : node;
+    *reinterpret_cast<uint8_t **>(node + 4) = (second != nullptr) ? second : node;
+    return node;
+}
+
+/* 0x4B20F0 (thiscall on a vector whose end is at +8, stack dest and src, ret 8; returns dest): copies the dwords from src up to the vector's
+   end to dest, and sets the vector's end to the end of the copy. (The original's store into its own argument slot is dead and not
+   reproduced.) */
+uint32_t CC_THISCALL S4R_CopyDwordsToVector4B20F0(uint8_t *vec, uint32_t *dest, const uint32_t *src)
+{
+    const uint32_t *const end = *reinterpret_cast<const uint32_t *const *>(vec + 8);
+    uint32_t *out = dest;
+    for (const uint32_t *p = src; p != end; ++p, ++out) {
+        *out = *p;
+    }
+    *reinterpret_cast<uint32_t **>(vec + 8) = out;
+    return static_cast<uint32_t>(reinterpret_cast<uintptr_t>(dest));
+}
+
+/* 0x4B25C0 (cdecl with dst and src on the stack, no return value): copies 0x58 dwords (0x160 bytes) from src to dst; nothing is copied when
+   dst is null. */
+void CC_CDECL S4R_CopyBlock4B25C0(uint32_t *dst, const uint32_t *src)
+{
+    if (dst == nullptr) {
+        return;
+    }
+    for (uint32_t i = 0; i < 0x58u; ++i) {
+        dst[i] = src[i];
+    }
+}

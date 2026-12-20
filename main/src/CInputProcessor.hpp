@@ -582,6 +582,9 @@ void CC_STDCALL S4R_RemoveFromTable4B1720(uint8_t *obj); /* 0x4B1720 */
 uint32_t CC_THISCALL S4R_SlotWord4B1BC0(uint8_t *container, uint8_t *obj, uint32_t index); /* 0x4B1BC0 */
 void CC_THISCALL S4R_SetSlotPair4B1B90(uint8_t *container, uint8_t *obj, uint32_t index, uint32_t value); /* 0x4B1B90 */
 uint32_t CC_STDCALL S4R_ForwardSlotWord4B17C0(uint32_t index, uint8_t *obj, uint32_t flag); /* 0x4B17C0 */
+uint8_t *CC_STDCALL S4R_NewListNode4B2130(uint8_t *first, uint8_t *second); /* 0x4B2130 */
+uint32_t CC_THISCALL S4R_CopyDwordsToVector4B20F0(uint8_t *vec, uint32_t *dest, const uint32_t *src); /* 0x4B20F0 */
+void CC_CDECL S4R_CopyBlock4B25C0(uint32_t *dst, const uint32_t *src); /* 0x4B25C0 */
 uint8_t *CC_THISCALL S4R_CollectByKey4B1C50(uint8_t *container, uint8_t *out, uint8_t *obj); /* 0x4B1C50 */
 uint8_t *CC_STDCALL S4R_CollectByTable4B0CB0(uint8_t *out, uint8_t *obj); /* 0x4B0CB0 */
 uint32_t CC_THISCALL S4R_ScanFlagged4B1920(uint8_t *self, uint32_t key, uint32_t flag); /* 0x4B1920 */
