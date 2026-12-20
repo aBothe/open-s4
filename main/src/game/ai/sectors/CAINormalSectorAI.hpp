@@ -45,6 +45,8 @@ public:
     int32_t ChooseMissionTarget(taskforce::CAITaskForce &entry);
     /* 0x5139F0 (thiscall, one stack argument: the key, ret 4): the index of the first child whose key04 is the key, or -1 */
     int32_t FindChild(uint32_t key);
+    /* 0x513970 (thiscall, one stack argument: the key, ret 4): true when FindChild finds the key (the same search) */
+    bool HasChild(uint32_t key);
     /* 0x513A20 (thiscall, one stack argument: the key, ret 4): removes the child FindChild finds: its slot 0 (a static deleting
        helper that takes the child) runs on it, the last child moves into its place and the tail is nulled. Returns false when
        no child has the key. */
@@ -175,6 +177,7 @@ void CC_THISCALL S4R_CAINormalSectorAI_OrderEntryToCell(game::ai::sectors::CAINo
 int32_t CC_THISCALL S4R_CAINormalSectorAI_ChooseMissionTarget(game::ai::sectors::CAINormalSectorAI *self, game::ai::taskforce::CAITaskForce *entry); /* 0x513CC0 (thiscall, ret 4) */
 int32_t CC_THISCALL S4R_CAINormalSectorAI_FindChild(game::ai::sectors::CAINormalSectorAI *self, uint32_t key); /* 0x5139F0 (thiscall, ret 4) */
 bool CC_THISCALL S4R_CAINormalSectorAI_RemoveChild(game::ai::sectors::CAINormalSectorAI *self, uint32_t key); /* 0x513A20 (thiscall, ret 4) */
+bool CC_THISCALL S4R_CAINormalSectorAI_HasChild(game::ai::sectors::CAINormalSectorAI *self, uint32_t key); /* 0x513970 (thiscall, ret 4) */
 bool CC_THISCALL S4R_CAINormalSectorAI_Slot10(game::ai::sectors::CAINormalSectorAI *self, const uint32_t *record);         /* 0x5136E0 (slot 10, ret 4) */
 
 #endif
