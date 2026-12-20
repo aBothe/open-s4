@@ -4432,6 +4432,15 @@ static LONG WINAPI CrashLogger(EXCEPTION_POINTERS *ep)
     S4R_Log("CRASH eax %08lX ebx %08lX ecx %08lX edx %08lX esi %08lX edi %08lX ebp %08lX esp %08lX eip %08lX", c->Eax, c->Ebx, c->Ecx,
             c->Edx, c->Esi, c->Edi, c->Ebp, c->Esp, c->Eip);
     {
+        /* the game tick: the dword at +0x20 of the clock object at 0xA32A04 (game::CGameClock::Tick). The memory may be bad
+           after the fault, so both reads are checked first; "?" when they cannot be read */
+        const uint8_t *clock = *reinterpret_cast<const uint8_t *const *>(0x00A32A04);
+        if (clock != NULL && !IsBadReadPtr(clock + 0x20, sizeof(int32_t)))
+            S4R_Log("CRASH tick %d", (int)*reinterpret_cast<const int32_t *>(clock + 0x20));
+        else
+            S4R_Log("CRASH tick ?");
+    }
+    {
         HMODULE mod = NULL;
         char    name[MAX_PATH] = "?";
         if (GetModuleHandleExA(GET_MODULE_HANDLE_EX_FLAG_FROM_ADDRESS | GET_MODULE_HANDLE_EX_FLAG_UNCHANGED_REFCOUNT,
