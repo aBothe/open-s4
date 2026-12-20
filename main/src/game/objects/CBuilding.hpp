@@ -83,10 +83,13 @@ public:
        bit 0x2000000, 0x42A690 runs on the role with this (not rebuilt). The name is a guess. */
     void Refresh();
 
-    /* 0x41F8E0 (thiscall, no arguments; ret 0; virtual slot 5): the name is a guess. When the byte 0x794C02 or 0x794BCC is set,
-       0x470E50 runs on this (see RecordOnScreenValue). The globals 0x732CF0 and 0x732CF4 are cleared, the role's slot 5 gets this and the
-       pointer 0x732C98, the byte +0x0A goes to 0x732F60, (field14 & 0x80100) == 0x100 to 0x732F62 as a byte, and 0x1C (field14 bit
-       0x200) or 0 to 0x732CAE. The function returns 0x732C98 (eax, the pointer the role got). */
+    /* 0x41F8E0 (thiscall, no arguments; ret 0; virtual slot 5, the draw step): the object's image record. When the pick flag
+       byte 0x794C02 (A) or 0x794BCC (B) is set, 0x470E50 runs on this (RecordOnScreenValue; the name is a guess). Then the two
+       record dwords DRAW_DWORD_F0 (0x732CF0) and DRAW_DWORD_F4 (0x732CF4) are cleared, the role's slot 5 gets this and the draw
+       block DRAW_RECORD_BLOCK (0x732C98) and fills it with the building image, DRAW_KIND (0x732F60) gets the kind byte +0x0A,
+       DRAW_FLAG (0x732F62) gets 1 when (field14 & 0x80100) == 0x100, and DRAW_STATE_KIND (0x732CAE) gets 0x1C when field14 bit
+       0x200 is set, else 0. The function returns DRAW_RECORD_BLOCK. The record's readers are not in the repo (the draw code is
+       original). */
     void *StepAndDraw();
 
     /* 0x470E50 (thiscall, no arguments; ret 0): the name is a guess. This is not a building method of the original's code:

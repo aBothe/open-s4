@@ -55,6 +55,18 @@ namespace game::simulation {
 #define FIELD14_BIT_REMOVE_CELL     0x01000000u   /* RemoveFromWorld: the cell's building word is cleared */
 #define FIELD14_BIT_NO_POST_UPDATE  0x20000000u   /* PostEvent: 0x470C70 runs unless this is set */
 
+/* The draw record that StepAndDraw fills. The object classes share these addresses (CDecoObject, CPile, CStone, CShip, CCart and
+   CWheeler write the same globals in their step); the names are the uses seen here (see CBuilding.hpp). */
+#define DRAW_RECORD_BLOCK     0x00732C98u /* the out block: the role's slot 5 writes the building image into it; StepAndDraw returns it */
+#define DRAW_DWORD_F0         0x00732CF0u /* zeroed by StepAndDraw; no other writer in the rebuilt code (the name is a guess) */
+#define DRAW_DWORD_F4         0x00732CF4u /* zeroed here; CCart's and CWheeler's second sprite (state bit 0x1000000) sets it */
+#define DRAW_STATE_KIND       0x00732CAEu /* 0x1C when field14 bit 0x200 is set, else 0 (CDecoObject and CStone write 0) */
+#define DRAW_KIND             0x00732F60u /* the object's kind byte (+0x0A here; CDecoObject writes its kind, CStone 0x10) */
+#define DRAW_FLAG             0x00732F62u /* 1 when (field14 & 0x80100) == 0x100, the same test in every writer; the meaning is a guess */
+/* The two flags that run the screen-value recording (0x470E50) before the draw: CShip and CCart name them flags A and B. */
+#define PICK_FLAG_A           0x00794C02u
+#define PICK_FLAG_B           0x00794BCCu
+
 /* 0x41EBB0 (thiscall, seven arguments; ret 0x1C): the creation constructor (see CBuilding.hpp). The original's order is kept
    except for the vtable, which is stored right after the base construct (no virtual call runs in between). The id is passed by
    address, as the original does: the allocator bytes are its low byte (the value the original passes; not a flag). */
@@ -601,18 +613,20 @@ void game::simulation::CBuilding::PostEvent(const game::simulation::CEntityEvent
 /* 0x41F8E0 (thiscall, no arguments; ret 0; virtual slot 5): see the header. The name is a guess. */
 void *game::simulation::CBuilding::StepAndDraw()
 {
-    if (*reinterpret_cast<const uint8_t *>(0x00794C02) != 0 || *reinterpret_cast<const uint8_t *>(0x00794BCC) != 0)
+    /* the screen-value recording (0x470E50, RecordOnScreenValue) runs when either pick flag is set; called by address as before */
+    if (GAME_VAR(uint8_t, PICK_FLAG_A) != 0 || GAME_VAR(uint8_t, PICK_FLAG_B) != 0)
         reinterpret_cast<void(CC_THISCALL *)(void *)>(0x00470E50)(this);
-    *reinterpret_cast<uint32_t *>(0x00732CF0) = 0;
-    *reinterpret_cast<uint32_t *>(0x00732CF4) = 0;
+    GAME_VAR(uint32_t, DRAW_DWORD_F0) = 0;
+    GAME_VAR(uint32_t, DRAW_DWORD_F4) = 0;
+    /* the role's slot 5 (IBuildingRole's image step; the building roles override it) fills the draw record with this building's image */
     void *const roleObject = role;
     void **const roleVtbl = *reinterpret_cast<void ***>(roleObject);
-    reinterpret_cast<void(CC_THISCALL *)(void *, void *, void *)>(roleVtbl[5])(roleObject, this, reinterpret_cast<void *>(0x00732C98));
-    *reinterpret_cast<uint8_t *>(0x00732F60) = static_cast<uint8_t>(kind);
+    reinterpret_cast<void(CC_THISCALL *)(void *, void *, void *)>(roleVtbl[5])(roleObject, this, reinterpret_cast<void *>(DRAW_RECORD_BLOCK));
+    GAME_VAR(uint8_t, DRAW_KIND) = static_cast<uint8_t>(kind);
     const uint32_t flags = static_cast<uint32_t>(field14);
-    *reinterpret_cast<uint8_t *>(0x00732F62) = (flags & 0x80100u) == 0x100u ? 1 : 0;
-    *reinterpret_cast<uint8_t *>(0x00732CAE) = (flags & 0x200u) ? 0x1C : 0;
-    return reinterpret_cast<void *>(0x00732C98);
+    GAME_VAR(uint8_t, DRAW_FLAG) = (flags & 0x80100u) == 0x100u ? 1 : 0;
+    GAME_VAR(uint8_t, DRAW_STATE_KIND) = (flags & 0x200u) ? 0x1C : 0;
+    return reinterpret_cast<void *>(DRAW_RECORD_BLOCK);
 }
 
 /* 0x41F160 (thiscall, one argument: the stream; ret 4; virtual slot 1): see the header. */
