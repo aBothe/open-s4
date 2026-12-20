@@ -3669,6 +3669,8 @@ static const hooks::Hook kHooks[] = {
     {0x005139F0, {0x8B, 0x91, 0x98, 0x0D, 0x00}, (void *)S4R_CAINormalSectorAI_FindChild, "sectors::CAINormalSectorAI::FindChild (0x5139F0)"},
     {0x00513A20, {0x8B, 0x44, 0x24, 0x04, 0x56}, (void *)S4R_CAINormalSectorAI_RemoveChild, "sectors::CAINormalSectorAI::RemoveChild (0x513A20)"},
     {0x00513970, {0x8B, 0x91, 0x98, 0x0D, 0x00}, (void *)S4R_CAINormalSectorAI_HasChild, "sectors::CAINormalSectorAI::HasChild (0x513970)"},
+    {0x00513A80, {0x53, 0x56, 0x8B, 0xF1, 0x33}, (void *)S4R_CAINormalSectorAI_PruneChildren, "sectors::CAINormalSectorAI::PruneChildren (0x513A80)"},
+    {0x00507E10, {0x8B, 0x41, 0x08, 0x8B, 0x49}, (void *)S4R_CAINormalSectorAI_ChildRecord_PairIsValid, "sectors::CAINormalSectorAI::ChildRecord::PairIsValid (0x507E10)"},
     /* CAIDarkTribeSectorAI: Load (slot 5) and Save (slot 6); the sub-objects' and the other slots' code stays original */
     {0x00511A90, {0x56, 0x8B, 0x74, 0x24, 0x08}, (void *)S4R_CAIDarkTribeSectorAI_Slot1, "sectors::CAIDarkTribeSectorAI::Slot1 (slot 1)"},
     {0x00510410, {0x8B, 0x4C, 0x24, 0x04, 0x85}, (void *)S4R_CAIDarkTribeSectorAI_Slot0, "sectors::CAIDarkTribeSectorAI::Slot0 (0x510410)"},

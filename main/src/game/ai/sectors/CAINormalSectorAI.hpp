@@ -43,6 +43,9 @@ public:
     /* 0x513CC0 (thiscall, one stack argument: the entry, ret 4): ChooseMissionTarget, the mission check of the suicide missions
        agent. Returns the target object id, or 0. */
     int32_t ChooseMissionTarget(taskforce::CAITaskForce &entry);
+    /* 0x513A80 (thiscall, no argument, ret 0): PruneChildren. Each child whose PairIsValid is false is destroyed (its slot 0), the
+       last child moves into its index, and the index does not advance; the others are kept. */
+    void PruneChildren();
     /* 0x5139F0 (thiscall, one stack argument: the key, ret 4): the index of the first child whose key04 is the key, or -1 */
     int32_t FindChild(uint32_t key);
     /* 0x513970 (thiscall, one stack argument: the key, ret 4): true when FindChild finds the key (the same search) */
@@ -110,9 +113,13 @@ public:
     struct ChildRecord {
         uint32_t vptr;          /* +0x00 */
         uint32_t key04;         /* +0x04: the key FindChild compares with its argument (the child's player, see CAISectorAI::player) */
-        uint32_t pad08[3];
+        uint32_t value08;       /* +0x08: the second key of PairIsValid (the value the child is checked against) */
+        uint32_t pad0C[2];
         uint32_t field14;       /* +0x14: zeroed on the flagged path of Slot1 */
         Entries16 entries;      /* +0x18: the child's record vector (Slot1 empties it, Slot7 pushes to it) */
+        /* 0x507E10 (thiscall, no argument, ret 0): the child is kept while 0x509790(key04, value08) is true (a cdecl test of the
+           two keys, not named yet) */
+        bool PairIsValid() const;
     };
     /* the count and the pointers of the kChildren array: the count at kChildCount, the first pointer at kChildren (the rest follow) */
     struct ChildArray {
@@ -158,6 +165,8 @@ static_assert(offsetof(game::ai::sectors::CAINormalSectorAI, pioneers) == 0xA54,
 static_assert(offsetof(game::ai::sectors::CAINormalSectorAI, attackAgent) == 0xAF4, "CAINormalSectorAI layout");
 static_assert(offsetof(game::ai::sectors::CAINormalSectorAI, valueB6C) == 0xB6C, "CAINormalSectorAI layout");
 static_assert(offsetof(game::ai::sectors::CAINormalSectorAI, valueCAC) == 0xCAC, "CAINormalSectorAI layout");
+static_assert(offsetof(game::ai::sectors::CAINormalSectorAI::ChildRecord, key04) == 0x04, "ChildRecord layout");
+static_assert(offsetof(game::ai::sectors::CAINormalSectorAI::ChildRecord, value08) == 0x08, "ChildRecord layout");
 static_assert(offsetof(game::ai::sectors::CAINormalSectorAI::ChildRecord, field14) == 0x14, "ChildRecord layout");
 static_assert(offsetof(game::ai::sectors::CAINormalSectorAI::ChildRecord, entries) == 0x18, "ChildRecord layout");
 static_assert(offsetof(game::ai::sectors::CAINormalSectorAI::Entries16, end) == 0x08, "Entries16 layout");
@@ -178,6 +187,8 @@ int32_t CC_THISCALL S4R_CAINormalSectorAI_ChooseMissionTarget(game::ai::sectors:
 int32_t CC_THISCALL S4R_CAINormalSectorAI_FindChild(game::ai::sectors::CAINormalSectorAI *self, uint32_t key); /* 0x5139F0 (thiscall, ret 4) */
 bool CC_THISCALL S4R_CAINormalSectorAI_RemoveChild(game::ai::sectors::CAINormalSectorAI *self, uint32_t key); /* 0x513A20 (thiscall, ret 4) */
 bool CC_THISCALL S4R_CAINormalSectorAI_HasChild(game::ai::sectors::CAINormalSectorAI *self, uint32_t key); /* 0x513970 (thiscall, ret 4) */
+void CC_THISCALL S4R_CAINormalSectorAI_PruneChildren(game::ai::sectors::CAINormalSectorAI *self); /* 0x513A80 (thiscall, ret 0) */
+bool CC_THISCALL S4R_CAINormalSectorAI_ChildRecord_PairIsValid(const game::ai::sectors::CAINormalSectorAI::ChildRecord *self); /* 0x507E10 (thiscall, ret 0) */
 bool CC_THISCALL S4R_CAINormalSectorAI_Slot10(game::ai::sectors::CAINormalSectorAI *self, const uint32_t *record);         /* 0x5136E0 (slot 10, ret 4) */
 
 #endif
