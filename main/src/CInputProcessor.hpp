@@ -396,6 +396,8 @@ public:
     static uint32_t FirstSelectedValue();
     /* 0x4AABD0: the event fetch of the CStateGame event ring into a 0x20-byte buffer (static; see CInputProcessor_Slots.cpp) */
     static void FetchEvent(void *state, uint8_t *out);
+    /* 0x4A99F0: builds the event list at +8 with the 148 handler entries (see CInputProcessor_Slots.cpp) */
+    void BuildEventList();
     /* 0x4AB0C0 (table entry) is the same routine with the lookup 0x426040 (a wrapper of 0x426090, thiscall on 0x6E4F80) */
     /* 0x4AC490 (type 0x138F): the packed words of SendFirstAndArgumentWords; true */
     bool SendOrder138F(const uint8_t *source);
@@ -548,6 +550,9 @@ void CC_THISCALL S4R_ListAppend(void *list, uint32_t type, uint32_t out); /* 0x5
 int32_t CC_THISCALL S4R_ListLookup(void *list, int32_t key); /* 0x59B9F0 */
 void CC_THISCALL S4R_ListInsert(void *list, uint32_t tag, uint32_t payload, int32_t key, uint32_t index); /* 0x59BA60 */
 uint32_t CC_THISCALL S4R_ListDispatch(void *list, uint32_t type, uint32_t out); /* 0x59BAB0 */
+void CC_THISCALL S4R_CInputProcessor_BuildEventList(game::CInputProcessor *self); /* 0x4A99F0 */
+uint8_t *CC_THISCALL S4R_ListConstruct(void *list, uint8_t *owner, uint32_t n, uint32_t tag); /* 0x59B810 */
+void CC_THISCALL S4R_ListClear(void *list); /* 0x59B8B0 */
 bool CC_THISCALL S4R_CInputProcessor_SendOrder138F(game::CInputProcessor *self, const uint8_t *source); /* 0x4AC490 */
 bool CC_THISCALL S4R_CInputProcessor_SendOrder1390(game::CInputProcessor *self, const uint8_t *source); /* 0x4AC550 */
 

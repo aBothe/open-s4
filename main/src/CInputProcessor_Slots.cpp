@@ -3390,3 +3390,244 @@ uint32_t CC_THISCALL S4R_ListDispatch(void *list, uint32_t type, uint32_t out)
 {
     return game::ListDispatch(static_cast<uint8_t *>(list), type, out);
 }
+
+
+namespace game {
+
+/* the 148 inserts of the event list builder (0x4A99F0, in call order): tag, payload, key, handler index; checked against the
+   disassembly (the four pushes before each call to 0x59BA60) */
+static const uint32_t kEventListRows[148][4] = {
+    {0, 0, 0x191, 1},
+    {0, 0, 0x1e0, 0},
+    {0, 0, 0x192, 0x11},
+    {0, 1, 0x1dd, 0x1c},
+    {0, 1, 0x1de, 0x1b},
+    {0, 1, 0x1aa, 0x1d},
+    {0, 1, 0x198, 0xc},
+    {0, 1, 0x1e6, 0xd},
+    {0, 1, 0x1ab, 0xe},
+    {0, 1, 0x1e4, 3},
+    {0, 0, 0x1e2, 0x14},
+    {0, 0, 0x1b4, 0x38},
+    {0, 0, 0x1ac, 0x10},
+    {0, 4, 0x1b5, 4},
+    {0, 0, 0x1b6, 0xf},
+    {0, 0, 0x1ad, 0x2c},
+    {0, 0, 0x1ae, 0x2d},
+    {0, 0, 0x1af, 0x2e},
+    {0, 0, 0x1e5, 0x2f},
+    {0, 1, 0x1b9, 0x30},
+    {1, 1, 0x1b9, 0x30},
+    {0, 0, 0x1ba, 0x31},
+    {0, 0, 0x1e1, 0x4b},
+    {0, 1, 0x1d8, 0x1e},
+    {0, 1, 0x1d9, 0x21},
+    {0, 0, 0x1b0, 0x32},
+    {0, 0, 0x1b1, 0x33},
+    {0, 0, 0x1b2, 0x34},
+    {0, 0, 0x1bd, 0x36},
+    {0, 0, 0x1be, 0x35},
+    {0, 0, 0x1b3, 0x37},
+    {0, 0, 0x1ca, 0x41},
+    {0, 0, 0x1b8, 0x4a},
+    {0, 0xa, 0x1e7, 0x53},
+    {1, 0, 0x191, 1},
+    {1, 1, 0x1dd, 0x1c},
+    {1, 1, 0x1de, 0x1b},
+    {1, 1, 0x1aa, 0x1d},
+    {1, 1, 0x1e1, 0x4b},
+    {1, 1, 0x1e0, 0x22},
+    {1, 1, 0x19f, 0x28},
+    {1, 1, 0x1a7, 0x29},
+    {1, 1, 0x1d6, 0x20},
+    {1, 1, 0x1d8, 0x1e},
+    {1, 1, 0x1d9, 0x21},
+    {1, 1, 0x1d7, 0x1f},
+    {1, 1, 0x19b, 0x23},
+    {1, 1, 0x19c, 0x24},
+    {1, 9, 0x19e, 0x25},
+    {9, 1, 0x191, 1},
+    {9, 1, 0x1e0, 1},
+    {9, 0, 0x192, 0x11},
+    {9, 9, 0x1dd, 0x26},
+    {1, 1, 0x1a6, 0x27},
+    {1, 1, 0x1b3, 0x37},
+    {1, 1, 0x1c0, 0x51},
+    {1, 0, 0x192, 0x11},
+    {1, 4, 0x1b5, 4},
+    {1, 3, 0x193, 6},
+    {1, 1, 0x194, 8},
+    {1, 1, 0x195, 9},
+    {1, 1, 0x196, 0xa},
+    {1, 1, 0x197, 0xb},
+    {1, 1, 0x198, 0xc},
+    {1, 1, 0x1e6, 0xd},
+    {1, 1, 0x1ab, 0xe},
+    {1, 1, 0x1cd, 0x44},
+    {1, 1, 0x1ce, 0x45},
+    {1, 1, 0x1cf, 0x46},
+    {1, 1, 0x1d0, 0x47},
+    {1, 1, 0x1d4, 0x48},
+    {1, 1, 0x1d5, 0x49},
+    {1, 1, 0x1bf, 0x52},
+    {1, 7, 0x199, 0x15},
+    {1, 1, 0x1d1, 0x17},
+    {1, 1, 0x1d2, 0x18},
+    {1, 1, 0x1d3, 0x19},
+    {1, 1, 0x1e3, 0x1a},
+    {1, 1, 0x1bb, 0x12},
+    {1, 1, 0x1bc, 0x13},
+    {1, 8, 0x1c1, 0x39},
+    {1, 1, 0x1c2, 0x3a},
+    {1, 1, 0x1c3, 0x3b},
+    {1, 1, 0x1c4, 0x3c},
+    {1, 1, 0x1c5, 0x3d},
+    {1, 1, 0x1c7, 0x3e},
+    {1, 1, 0x1c8, 0x3f},
+    {1, 1, 0x1c9, 0x40},
+    {1, 1, 0x1cb, 0x42},
+    {1, 1, 0x1cc, 0x43},
+    {1, 1, 0x1a3, 0x4c},
+    {1, 1, 0x1a5, 0x4d},
+    {1, 1, 0x1a4, 0x4e},
+    {1, 1, 0x1a1, 0x4f},
+    {1, 1, 0x1a2, 0x50},
+    {1, 0xa, 0x1e7, 0x53},
+    {4, 0, 0x191, 1},
+    {4, 0, 0x1e0, 1},
+    {4, 0, 0x192, 0x11},
+    {4, 0, 0x1ac, 0x10},
+    {4, 1, 0x1de, 0x1b},
+    {4, 4, 0x1b5, 4},
+    {4, 4, 0x1dd, 5},
+    {4, 4, 0x1b6, 0xf},
+    {4, 0, 0x1ca, 0x41},
+    {4, 0xa, 0x1e7, 0x53},
+    {3, 1, 0x191, 1},
+    {3, 1, 0x1e0, 1},
+    {3, 0, 0x192, 0x11},
+    {3, 1, 0x1de, 0x1b},
+    {3, 3, 0x1dd, 7},
+    {3, 1, 0x198, 1},
+    {3, 1, 0x194, 1},
+    {3, 1, 0x193, 1},
+    {3, 1, 0x196, 1},
+    {3, 1, 0x1c1, 1},
+    {3, 1, 0x1c2, 1},
+    {3, 1, 0x1c3, 1},
+    {3, 1, 0x1c4, 1},
+    {3, 1, 0x1c5, 1},
+    {3, 1, 0x1c7, 1},
+    {3, 1, 0x1c8, 1},
+    {3, 1, 0x1c9, 1},
+    {3, 1, 0x1cb, 1},
+    {3, 0xa, 0x1e7, 0x53},
+    {7, 1, 0x191, 1},
+    {7, 1, 0x1e0, 1},
+    {7, 0, 0x192, 0x11},
+    {7, 7, 0x1dd, 0x16},
+    {7, 0xa, 0x1e7, 0x53},
+    {1, 8, 0x1da, 0x2a},
+    {8, 8, 0x1da, 0x2a},
+    {8, 8, 0x1e0, 0x2b},
+    {8, 0, 0x192, 0x11},
+    {8, 1, 0x1dd, 0x1c},
+    {8, 0, 0x191, 1},
+    {8, 1, 0x1cc, 1},
+    {8, 1, 0x1de, 0x1b},
+    {8, 8, 0x1d6, 0x20},
+    {8, 8, 0x1d8, 0x1e},
+    {8, 8, 0x1d9, 0x21},
+    {8, 1, 0x19b, 0x23},
+    {8, 1, 0x19c, 0x24},
+    {8, 9, 0x19e, 0x25},
+    {8, 1, 0x19f, 0x28},
+    {8, 0xa, 0x1e7, 0x53},
+    {0xa, 1, 0x1dd, 0x54},
+    {0xa, 1, 0x1e0, 1},
+};
+
+/* 0x59B810 (event list constructor; thiscall on the new block (the list), stdcall-like stack arguments owner, n, tag; ret 0xC; returns the
+   list): n buckets at +0 (the low byte of n at +0xC), the table of n 16-byte entries at +4 set to all -1, the tag at +8, the sentinel at
+   +0x10 (a 12-byte node pointing to itself), the count zero, the owner at +0x18. The sentinel pointer is set before the table exists. */
+static uint8_t *ListConstruct(uint8_t *list, uint8_t *owner, uint32_t n, uint32_t tag)
+{
+    *reinterpret_cast<uint32_t *>(list + 0x00) = n;
+    *reinterpret_cast<uint8_t **>(list + 0x04) = nullptr;
+    *reinterpret_cast<uint32_t *>(list + 0x08) = tag;
+    *reinterpret_cast<uint8_t *>(list + 0x0C) = static_cast<uint8_t>(n);
+    uint8_t *const sentinel = reinterpret_cast<uint8_t *>(static_cast<uintptr_t>(
+        ((uint32_t (CC_CDECL *)(uint32_t))0x005B0242u)(0xCu)));
+    *reinterpret_cast<uint8_t **>(sentinel + 0) = sentinel;
+    *reinterpret_cast<uint8_t **>(sentinel + 4) = sentinel;
+    *reinterpret_cast<uint8_t **>(list + 0x10) = sentinel;
+    *reinterpret_cast<uint32_t *>(list + 0x14) = 0u;
+    *reinterpret_cast<uint8_t **>(list + 0x18) = owner;
+    const uint32_t bytes = n * 16u;
+    uint8_t *const table = reinterpret_cast<uint8_t *>(static_cast<uintptr_t>(
+        ((uint32_t (CC_CDECL *)(uint32_t))0x005B0242u)(bytes)));
+    *reinterpret_cast<uint8_t **>(list + 0x04) = table;
+    for (uint32_t i = 0; i < bytes; ++i) {
+        table[i] = 0xFFu;
+    }
+    return list;
+}
+
+/* 0x59B8B0 (event list clear; thiscall on the list; ret 0): the table (+4) is freed (the pointer stays); every node of the ring is
+   unlinked and freed (the records are not freed, as in the original); the sentinel is freed and its pointer and the count are zeroed. */
+static void ListClear(uint8_t *list)
+{
+    uint8_t *const table = *reinterpret_cast<uint8_t *const *>(list + 0x04);
+    if (table != nullptr) {
+        ((void (CC_CDECL *)(void *))0x005AFEF6u)(table);
+    }
+    uint8_t *const sentinel = *reinterpret_cast<uint8_t *const *>(list + 0x10);
+    uint8_t *node = *reinterpret_cast<uint8_t *const *>(sentinel + 0);
+    while (node != sentinel) {
+        uint8_t *const next = *reinterpret_cast<uint8_t *const *>(node + 0);
+        uint8_t *const prev = *reinterpret_cast<uint8_t *const *>(node + 4);
+        *reinterpret_cast<uint8_t **>(prev + 0) = next;
+        *reinterpret_cast<uint8_t **>(next + 4) = prev;
+        ((void (CC_CDECL *)(void *))0x005AFEF6u)(node);
+        *reinterpret_cast<int32_t *>(list + 0x14) -= 1;
+        node = next;
+    }
+    ((void (CC_CDECL *)(void *))0x005AFEF6u)(sentinel);
+    *reinterpret_cast<uint8_t **>(list + 0x10) = nullptr;
+    *reinterpret_cast<uint32_t *>(list + 0x14) = 0u;
+}
+
+/* 0x4A99F0 (event list builder; thiscall on the CInputProcessor, no arguments; ret 0): the list object is new(0x1C), built by 0x59B810
+   (boundary; thiscall on the new block with this, 0x5DC, 0; ret 0xC), stored at +8, then the 148 inserts (0x59BA60, here ListInsert).
+   A null allocation leaves +8 unset and builds nothing (the original would write through null). The SEH frame of the original
+   (handler 0x5B635B) is not reproduced; the body does not raise. */
+void CInputProcessor::BuildEventList()
+{
+    uint8_t *const block = reinterpret_cast<uint8_t *>(static_cast<uintptr_t>(
+        ((uint32_t (CC_CDECL *)(uint32_t))0x005B0242u)(0x1Cu)));
+    if (block == nullptr) {
+        return;
+    }
+    ListConstruct(block, reinterpret_cast<uint8_t *>(this), 0x5DCu, 0u);
+    *reinterpret_cast<uint8_t **>(reinterpret_cast<uint8_t *>(this) + 8) = block;
+    for (const auto &row : kEventListRows) {
+        ListInsert(block, row[0], row[1], static_cast<int32_t>(row[2]), row[3]);
+    }
+}
+
+} // namespace game
+
+void CC_THISCALL S4R_CInputProcessor_BuildEventList(game::CInputProcessor *self)
+{
+    self->BuildEventList();
+}
+
+uint8_t *CC_THISCALL S4R_ListConstruct(void *list, uint8_t *owner, uint32_t n, uint32_t tag)
+{
+    return game::ListConstruct(static_cast<uint8_t *>(list), owner, n, tag);
+}
+
+void CC_THISCALL S4R_ListClear(void *list)
+{
+    game::ListClear(static_cast<uint8_t *>(list));
+}
