@@ -58,6 +58,12 @@ public:
     /* 0x40DA00 (thiscall, one argument: a bool; ret 4): the word at +0x0C looked up in the table at 0x6268F0 (0x40D540 for a
        nonzero argument, else 0x40D580, both kept original); the word itself when the lookup finds nothing. */
     int LookupWord0C(bool first);
+    /* 0x40D540 (cdecl, one stack argument: the key; ret 0): the table at 0x6268F0 holds 8-byte entries (key, value); a zero key
+       ends it. The value of the first entry whose key is the argument; 0 when there is none. */
+    static int CC_CDECL LookupTableKeyFirst(int key);
+    /* 0x40D580 (cdecl, one stack argument: the value; ret 0): the same table; the key of the first entry whose value is the
+       argument; 0 when there is none. */
+    static int CC_CDECL LookupTableKeySecond(int value);
     /* 0x40DD80 (thiscall; ret 0): virtual slot 5 of CDecoObject (CDecoObject's own; the base's slot 5 is a CRT thunk). The tick
        of the object: the time difference of the word at +0x4C moves the counter at +0x24 by the period at +0x4A and the flags
        at +0x48 and +0x49, then the event 0x5864E0 and the globals 0x732F60, 0x732CAE and 0x732F62 are set. Returns 0x732C98 in
@@ -127,6 +133,8 @@ game::simulation::CDecoObject *CC_THISCALL S4R_CDecoObject_InterfaceConstruct(ga
 void CC_THISCALL S4R_CDecoObject_Load(game::simulation::CDecoObject *self, void *stream);
 game::simulation::CDecoObject *CC_THISCALL S4R_CDecoObject_InterfaceLoad(game::simulation::CDecoObject *self, void *stream);
 int CC_THISCALL S4R_CDecoObject_LookupWord0C(game::simulation::CDecoObject *self, int first);
+int CC_CDECL S4R_CDecoObject_LookupTableKeyFirst(int key);     /* 0x40D540 */
+int CC_CDECL S4R_CDecoObject_LookupTableKeySecond(int value);  /* 0x40D580 */
 void *CC_THISCALL S4R_CDecoObject_Tick(game::simulation::CDecoObject *self);
 game::simulation::CDecoObject *CC_THISCALL S4R_CDecoObject_ConstructDeco(game::simulation::CDecoObject *self, int a1, int a2, int a3, int a4, int a5, int a6);
 
