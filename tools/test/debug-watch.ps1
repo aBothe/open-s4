@@ -7,6 +7,7 @@
 param(
     [switch]$Build,
     [switch]$Stop,
+    [switch]$Watch,
     [string]$LoadSave = ""
 )
 $ErrorActionPreference = "Stop"
@@ -52,6 +53,18 @@ $lines = @(
     'bp 00515490 ".if (poi(@esp+4) > 0xffff) { .echo BADB-AI-EVENT-HANDLER; r; kb 10 }; g"',
     'g'
 )
+if ($Watch) {
+    # the list at CInputProcessor+8 (0x794BA0): every write with its caller, and each entry to the default dispatch 0x59BAB0 with the list and its sentinel (+0x10)
+    $lines = @(
+        'sxe -c ".echo FIRST-CHANCE AV; r; kb 14; gn" av',
+        'sxe -c ".echo FIRST-CHANCE CPP-EXCEPTION; gn" eh',
+        'ba w4 00794ba0 ".echo WRITE-794BA0; r; kb 8; dd 00794ba0 L1; g"',
+        'bp 0059bab0 ".echo DISPATCH-59BAB0; dd 00794ba0 L1; dd poi(00794ba0)+10 L2; r ecx; g"',
+        'bp 0059ba60 ".echo CTOR-59BA60; r; kb 4; g"',
+        'bp 0059b943 ".echo SENTINEL-READ-59B943; r; dd poi(00794ba0) L6; g"',
+        'g'
+    )
+}
 Set-Content -Path $cmdFile -Value $lines -Encoding ascii
 Get-CdbProcess | Stop-Process -Force -ErrorAction SilentlyContinue
 $cdbProc = Start-Process -FilePath $cdb -ArgumentList @("-p", "$($game.Id)", "-cf", "`"$cmdFile`"") `

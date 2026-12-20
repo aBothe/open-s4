@@ -1664,6 +1664,8 @@ static const hooks::Hook kHooks[] = {
     {0x004AD160, {0x6A, 0xFF, 0x68, 0x39, 0x67}, (void *)S4R_CInputProcessor_SendRingCounts, "CInputProcessor::SendRingCounts (0x4AD160; owner record by 0x49CC40; two arrays; remainder; CEvn_Logic 0x13A4 to CNetGame; false)"},
     {0x004ADB00, {0x64, 0xA1, 0x00, 0x00, 0x00}, (void *)S4R_CInputProcessor_SendSelectedIds, "CInputProcessor::SendSelectedIds (0x4ADB00; kind 1 to 10; up to 100 selected ids in a buffer; CEvn_Logic 0x13B1 to CNetGame; false)"},
     {0x004AEA20, {0x56, 0x8B, 0xF1, 0xE8, 0x08}, (void *)S4R_CInputProcessor_CallUpdateClearFlag34, "CInputProcessor::CallUpdateClearFlag34 (0x4AEA20; calls the update 0x4AEA30 at its address; clears the byte at +0x34)"},
+    {0x004AEA30, {0xA1, 0xC0, 0x26, 0xA3, 0x00}, (void *)S4R_CInputProcessor_UpdateKeyedSelection, "CInputProcessor::UpdateKeyedSelection (0x4AEA30; keyed ids of the group appended to the selection; dispatch; group cleared)"},
+    {0x004AFE90, {0x83, 0xEC, 0x1C, 0xA1, 0xA8}, (void *)S4R_CInputProcessor_InsertTileWindow, "CInputProcessor::InsertTileWindow (0x4AFE90; drag window of the player; clamp; commit; tile loop with sparse map nodes; base is the low byte of this)"},
     {0x0041E3F0, {0x83, 0xEC, 0x08, 0x53, 0x55}, (void *)S4R_SUShortVector_InsertN, "util::SUShortVector::InsertN (0x41E3F0; fill insert of uint16 vectors)"},
     {0x00455660, {0x53, 0x55, 0x56, 0x57, 0x8B}, (void *)S4R_CSettlers_Report, "CSettlers::Report"},
     {0x0046C610, {0x51, 0x53, 0x55, 0x56, 0x57}, (void *)S4R_CFerrySearch_Find, "CFerrySearch::Find"},

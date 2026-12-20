@@ -376,6 +376,12 @@ public:
     /* 0x4AEA20 (thiscall, no arguments; ret 0): the update 0x4AEA30 (not rebuilt yet, called at its original address), then the byte
        at +0x34 is cleared. */
     void CallUpdateClearFlag34();
+    /* 0x4AEA30 (thiscall, no arguments; ret 0): the keyed update of the group A (+0x58..+0x5C) into the selection; see the .cpp. */
+    void UpdateKeyedSelection();
+    /* 0x4AAA80 (thiscall, no arguments; ret 0): the update pump (gate calls, 0x4AF680, then the event loop of the CStateGame sub-object). */
+    void RunUpdatePump();
+    /* 0x4AFE90 (thiscall, three stack arguments: player, pos, flag; ret 0xC; returns false): the drag window of the player; see the .cpp. */
+    bool InsertTileWindow(uint32_t player, uint32_t pos, uint32_t flag);
     /* 0x4AB0C0 (table entry) is the same routine with the lookup 0x426040 (a wrapper of 0x426090, thiscall on 0x6E4F80) */
     /* 0x4AC490 (type 0x138F): the packed words of SendFirstAndArgumentWords; true */
     bool SendOrder138F(const uint8_t *source);
@@ -513,6 +519,9 @@ bool CC_THISCALL S4R_CInputProcessor_AppendFlaggedGroup(game::CInputProcessor *s
 bool CC_THISCALL S4R_CInputProcessor_SendRingCounts(game::CInputProcessor *self, uint8_t *source); /* 0x4AD160 */
 bool CC_THISCALL S4R_CInputProcessor_SendSelectedIds(game::CInputProcessor *self, uint8_t *source); /* 0x4ADB00 */
 void CC_THISCALL S4R_CInputProcessor_CallUpdateClearFlag34(game::CInputProcessor *self); /* 0x4AEA20 */
+void CC_THISCALL S4R_CInputProcessor_UpdateKeyedSelection(game::CInputProcessor *self); /* 0x4AEA30 */
+void CC_THISCALL S4R_CInputProcessor_RunUpdatePump(game::CInputProcessor *self); /* 0x4AAA80 */
+bool CC_THISCALL S4R_CInputProcessor_InsertTileWindow(game::CInputProcessor *self, uint32_t player, uint32_t pos, uint32_t flag); /* 0x4AFE90 */
 bool CC_THISCALL S4R_CInputProcessor_SendOrder138F(game::CInputProcessor *self, const uint8_t *source); /* 0x4AC490 */
 bool CC_THISCALL S4R_CInputProcessor_SendOrder1390(game::CInputProcessor *self, const uint8_t *source); /* 0x4AC550 */
 
