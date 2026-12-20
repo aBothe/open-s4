@@ -203,6 +203,8 @@
 #include "game/ai/CBitCursor.hpp"
 #include "game/ai/CBuildingKindCursor.hpp"
 #include "game/astar/WeightPolynomials.hpp"
+#include "game/astar/RangeCells.hpp"
+#include "game/astar/RangeTally.hpp"
 #include "game/ai/CAIAreaTable.hpp"
 #include "game/ai/CAIEvaluationTable.hpp"
 #include "game/ai/CAIPlayerSlotTable.hpp"
@@ -1633,6 +1635,9 @@ static const hooks::Hook kHooks[] = {
     {0x00509650, {0x8B, 0x44, 0x24, 0x04, 0x8B}, (void *)S4R_FindPathCost, "game::astar::FindPathCost (0x509650)"},
     {0x0051BCA0, {0x56, 0x57, 0x8B, 0xC1, 0x8B}, (void *)S4R_AxisDistance, "game::astar::AxisDistance (0x51BCA0)"},
     {0x0050DE60, {0x8B, 0x44, 0x24, 0x04, 0x53}, (void *)S4R_WeightPolynomials_Sum, "game::astar::WeightPolynomials::Sum (0x50DE60)"},
+    {0x0051C3E0, {0x83, 0xEC, 0x0C, 0x8B, 0x15}, (void *)S4R_RangeCells_Fill, "game::astar::RangeCells::Fill (0x51C3E0)"},
+    {0x0051D530, {0x81, 0xEC, 0x04, 0x01, 0x00}, (void *)S4R_RangeTally_Count, "game::astar::RangeTally::Count (0x51D530)"},
+    {0x0051D740, {0x81, 0xEC, 0x3C, 0x01, 0x00}, (void *)S4R_RangeTally_CountLinked, "game::astar::RangeTally::CountLinked (0x51D740)"},
     {0x00487DE0, {0x8B, 0x0D, 0xEC, 0x92, 0x77}, (void *)S4R_ScriptRegFunc, "game::script::ScriptRegFunc (0x487DE0, registers through the current manager)"},
     {0x00487F30, {0x80, 0x39, 0x00, 0x74, 0x05}, (void *)S4R_AlertSlots_SlotFill, "game::simulation::AlertSlots::Slot::Fill (0x487F30)"},
     {0x005180C0, {0x8B, 0x44, 0x24, 0x04, 0x56}, (void *)S4R_CAIWatchTowers_NextUsed, "CAIWatchTowers::NextUsed (0x5180C0)"},
