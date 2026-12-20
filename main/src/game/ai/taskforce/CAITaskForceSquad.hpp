@@ -58,6 +58,10 @@ class CAITaskForceSquad : public CAITaskForceEx {
 public:
     int32_t kindCount[AI_TF_SQUAD_KIND_COUNT]; /* +0x60..+0x6C: the members by kind 2..5 */
 
+    /* 0x516480 (thiscall, three stack arguments, ret 0xC; returns this): the Squad constructor. The base constructor (0x514690)
+       with the list index 2, then the vtable 0x5F7810 and the four counters cleared. */
+    CAITaskForceSquad *Construct(uint32_t flagsA, int32_t subtypeIn, uint32_t flagsB);
+
     /* 0x5164E0 (thiscall, one argument (the kind), ret 4): the counter of the kind, -1 when the kind is outside 2..5 */
     int32_t KindCount(int32_t kind);
 
@@ -112,6 +116,7 @@ static_assert(sizeof(CAITaskForceSquad) == 0x70, "CAITaskForceSquad size");
 } /* namespace game::ai::taskforce */
 
 /* hook entry points (CAITaskForceSquad.cpp) */
+game::ai::taskforce::CAITaskForceSquad *CC_THISCALL S4R_CAITaskForceSquad_Construct(game::ai::taskforce::CAITaskForceSquad *self, uint32_t flagsA, int32_t subtypeIn, uint32_t flagsB); /* 0x516480 (ret 0xC) */
 int32_t CC_THISCALL S4R_CAITaskForceSquad_KindCount(game::ai::taskforce::CAITaskForceSquad *self, int32_t kind);   /* 0x5164E0 (ret 4) */
 uint32_t CC_THISCALL S4R_CAITaskForceSquad_AddMember(game::ai::taskforce::CAITaskForceSquad *self, game::ai::taskforce::CAITaskForceMember *member, uint32_t mode); /* 0x516530 (ret 8) */
 uint32_t CC_THISCALL S4R_CAITaskForceSquad_RemoveMember(game::ai::taskforce::CAITaskForceSquad *self, game::ai::taskforce::CAITaskForceMember *member); /* 0x5165B0 (ret 4) */

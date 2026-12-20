@@ -121,6 +121,10 @@ public:
     uint32_t Slot8(uint32_t a, uint32_t b, uint32_t c);
     uint32_t Slot9(uint32_t a);
 
+    /* 0x514690 (thiscall, four stack arguments, ret 0x10; returns this): the base constructor (the body is in CAITaskForce.cpp).
+       The flags are flagsA | flagsB; the list index and the subtype are the two middle arguments. */
+    CAITaskForce *Construct(uint32_t flagsA, int32_t listIndexIn, int32_t subtypeIn, uint32_t flagsB);
+
     /* the global list of all task forces (globals of the binary: head 0x807078, tail 0x80707C, count 0x807070) */
     static CAITaskForce *&GlobalHead();
     static CAITaskForce *&GlobalTail();
@@ -192,6 +196,7 @@ uint8_t CC_THISCALL S4R_CAITaskForceDerived_Slot8(game::ai::taskforce::CAITaskFo
 void CC_THISCALL S4R_CAITaskForce_UnlinkPartner(game::ai::taskforce::CAITaskForce *self);                                    /* 0x5149B0 (ret 0) */
 void CC_THISCALL S4R_CAITaskForce_LinkPartner(game::ai::taskforce::CAITaskForce *self, game::ai::taskforce::CAITaskForce *other); /* 0x514970 (thiscall, one stack argument, ret 4) */
 void CC_CDECL S4R_CAITaskForce_UnlinkGlobal(game::ai::taskforce::CAITaskForce *tf);                                          /* 0x515530 (cdecl, ret 0) */
+game::ai::taskforce::CAITaskForce *CC_THISCALL S4R_CAITaskForce_Construct(game::ai::taskforce::CAITaskForce *self, uint32_t flagsA, int32_t listIndexIn, int32_t subtypeIn, uint32_t flagsB); /* 0x514690 (ret 0x10) */
 void CC_CDECL S4R_CAITaskForce_LinkGlobal(game::ai::taskforce::CAITaskForce *tf);                                            /* 0x5154F0 (cdecl, ret 0) */
 int32_t CC_CDECL S4R_CAITaskForce_TotalNumberOfTaskForces();                                                                 /* 0x5154E0 (cdecl, ret 0) */
 void CC_CDECL S4R_CAITaskForce_CheckGlobalCount();                                                                           /* 0x5155A0 (cdecl, ret 0) */

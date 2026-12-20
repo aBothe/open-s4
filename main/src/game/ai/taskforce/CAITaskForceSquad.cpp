@@ -22,6 +22,17 @@
 
 namespace game::ai::taskforce {
 
+/* 0x516480 (thiscall, three stack arguments, ret 0xC; returns this): the Squad constructor. The base constructor (0x514690)
+   gets flagsA, the list index 2, the subtype and flagsB; then the vtable 0x5F7810 is stored and the four counters are cleared. */
+CAITaskForceSquad *CAITaskForceSquad::Construct(uint32_t flagsA, int32_t subtypeIn, uint32_t flagsB)
+{
+    CAITaskForce::Construct(flagsA, 2, subtypeIn, flagsB);
+    vtable = VTBL_CAITaskForceSquad;
+    for (int32_t &count : kindCount)
+        count = 0;
+    return this;
+}
+
 /* 0x5164E0 (thiscall, one argument, ret 4): the counter of the kind (kind 2 is +0x60), -1 for another kind */
 int32_t CAITaskForceSquad::KindCount(int32_t kind)
 {
@@ -373,6 +384,14 @@ CAITaskForce *CAITaskForceSquad::ScalarDtor(uint32_t flags) {
 
 } /* namespace game::ai::taskforce */
 
+
+/* 0x516480 */
+game::ai::taskforce::CAITaskForceSquad *CC_THISCALL S4R_CAITaskForceSquad_Construct(game::ai::taskforce::CAITaskForceSquad *self, uint32_t flagsA, int32_t subtypeIn, uint32_t flagsB) {
+    game::ai::taskforce::CAITaskForceSquad *r = self->Construct(flagsA, subtypeIn, flagsB);
+    /* not a tail call: a jump at the end would hide this function's ret 0xC from tools/checkrets.py */
+    S4R_NO_TAIL_JUMP();
+    return r;
+}
 
 game::ai::taskforce::CAITaskForce *CC_THISCALL S4R_CAITaskForceSquad_ScalarDtor_5164C0(game::ai::taskforce::CAITaskForce *self, uint32_t flags) {
     game::ai::taskforce::CAITaskForceSquad *obj = static_cast<game::ai::taskforce::CAITaskForceSquad *>(self);
