@@ -31,6 +31,7 @@ void CC_CDECL S4R_CTiling_SetVtableOnly()
     S4R_NO_TAIL_JUMP();
 }
 #include "game/map/TileRecord.hpp"
+#include "game/map/Landscape.hpp"
 #include "game/map/EcoSectorCells.hpp"
 #include "game/map/EcoSectorRecordCache.hpp"
 #include "game/map/BlockIndex.hpp"
@@ -130,6 +131,45 @@ int32_t CC_THISCALL S4R_CTiling_NegativeOrZeroTable8F3E0C(game::map::CTiling *se
     const int32_t result = self->NegativeOrZeroTable8F3E0C(index);
     S4R_NO_TAIL_JUMP();
     return result;
+}
+
+/* 0x509840 (cdecl, the eco sector and the out pointers x and y, ret 0): PositionOfEcoSectorXY. The tiling object's
+   PositionOfEcoSector (slot 11, here called directly); a positive packed position gives x (low word) and y (high word, signed). */
+bool game::map::CTiling::PositionOfEcoSectorXY(int32_t ecoSector, int32_t *x, int32_t *y)
+{
+    const uint32_t packed = Current()->PositionOfEcoSector(ecoSector);
+    if (static_cast<int32_t>(packed) > 0) {
+        *x = static_cast<int32_t>(packed & 0xFFFFu);
+        *y = static_cast<int32_t>(packed) >> 16;
+        return true;
+    }
+    *x = 0;
+    *y = 0;
+    return false;
+}
+
+/* 0x509890 (cdecl, the eco sector, ret 0): SectorOfEcoSector. The tile at the position of the eco sector gives its sector (the
+   low word of its record's +4); 0 when there is no position. */
+uint32_t game::map::CTiling::SectorOfEcoSector(int32_t ecoSector)
+{
+    int32_t x = 0;
+    int32_t y = 0;
+    if (!PositionOfEcoSectorXY(ecoSector, &x, &y))
+        return 0;
+    const int32_t width = game::map::Landscape::Get().Size();
+    const uint16_t *cellWords = *reinterpret_cast<const uint16_t *const *>(0x00681DFC);
+    const uint16_t cellWord = cellWords[y * width + x];
+    return TileRecord::At(cellWord).Sector();
+}
+
+bool CC_CDECL S4R_CTiling_PositionOfEcoSectorXY(int32_t ecoSector, int32_t *x, int32_t *y)
+{
+    return game::map::CTiling::PositionOfEcoSectorXY(ecoSector, x, y);
+}
+
+uint32_t CC_CDECL S4R_CTiling_SectorOfEcoSector(int32_t ecoSector)
+{
+    return game::map::CTiling::SectorOfEcoSector(ecoSector);
 }
 
 uint32_t CC_THISCALL S4R_CTiling_PositionOfEcoSector(game::map::CTiling *self, int32_t ecoSector)
