@@ -3850,3 +3850,269 @@ void CC_THISCALL S4R_CStateGame_DividedPoint4CA970(uint8_t *self, int32_t *out1,
     *out2 = y;
     *out1 = *out1 + ((y - (y >> 31)) >> 1);
 }
+
+namespace {
+
+/* one 8-byte element (two dwords), as the msvc6 vector of 8-byte elements stores it */
+inline void CopyElement8(uint8_t *dst, const uint8_t *src)
+{
+    const uint32_t lo = *reinterpret_cast<const uint32_t *>(src);
+    const uint32_t hi = *reinterpret_cast<const uint32_t *>(src + 4);
+    *reinterpret_cast<uint32_t *>(dst) = lo;
+    *reinterpret_cast<uint32_t *>(dst + 4) = hi;
+}
+
+inline uint8_t *&VectorField(uint8_t *vec, uint32_t offset)
+{
+    return *reinterpret_cast<uint8_t **>(vec + offset);
+}
+
+} // namespace
+
+/* 0x4B2370 (msvc6-style vector insert of count copies of one 8-byte value at pos; thiscall with ecx = the vector (begin +4, end +8,
+   capacity end +0xC), stack pos, count, value pointer; ret 0xC). The value is re-read from memory on every copy, as in the original.
+   Paths: in place with free >= count; in place with tail (end - pos) >= count (the tail is moved up, then the count copies go in at pos;
+   returns pos + 8 count); in place with tail < count (the tail is copied to pos + 8 count, then the rest of the copies at end and pos);
+   otherwise reallocation: new size = size + max(size, count), copy [begin, pos), count copies, copy [pos, end), free the old begin,
+   then begin = block, end = block + 8 (size + count), capacity = block + 8 newsize; returns the new end. The allocation is not checked
+   (as in the original); a null block skips the copies. Returns eax as the original does on each path (new end, pos + 8 count, or the
+   old end for count zero). */
+uint32_t CC_THISCALL S4R_Vector8InsertN(uint8_t *vec, uint8_t *pos, uint32_t count, const uint8_t *value)
+{
+    uint8_t *&vBegin = VectorField(vec, 4);
+    uint8_t *&vEnd = VectorField(vec, 8);
+    uint8_t *&vCap = VectorField(vec, 0x0C);
+    const uint32_t n = count;
+
+    const uint32_t freeCount = static_cast<uint32_t>(static_cast<int32_t>(reinterpret_cast<uintptr_t>(vCap) - reinterpret_cast<uintptr_t>(vEnd)) >> 3);
+    if (freeCount >= n) {
+        /* in place */
+        const uint32_t tail = static_cast<uint32_t>(static_cast<int32_t>(reinterpret_cast<uintptr_t>(vEnd) - reinterpret_cast<uintptr_t>(pos)) >> 3);
+        if (tail < n) {
+            /* copy [pos, end) up by n elements, then fill n - tail at end and tail at pos */
+            uint8_t *oldEnd = vEnd;
+            uint8_t *src = pos;
+            uint8_t *dst = pos + 8u * n;
+            if (src != oldEnd) {
+                do {
+                    if (dst != nullptr) {
+                        CopyElement8(dst, src);
+                    }
+                    src += 8;
+                    dst += 8;
+                } while (src != oldEnd);
+            }
+            uint8_t *e = oldEnd;
+            for (uint32_t k = n - tail; k != 0; --k) {
+                if (e != nullptr) {
+                    CopyElement8(e, value);
+                }
+                e += 8;
+            }
+            uint8_t *p = pos;
+            while (p != oldEnd) {
+                CopyElement8(p, value);
+                p += 8;
+            }
+            vEnd = oldEnd + 8u * n;
+            return static_cast<uint32_t>(reinterpret_cast<uintptr_t>(vEnd));
+        }
+        /* tail >= n: move the last n elements up, shift [pos, end - 8n) up, then fill n copies at pos */
+        if (n == 0) {
+            return static_cast<uint32_t>(reinterpret_cast<uintptr_t>(vEnd));
+        }
+        uint8_t *oldEnd = vEnd;
+        const uint32_t bytes = 8u * n;
+        uint8_t *src = oldEnd - bytes;
+        uint8_t *dst = oldEnd;
+        do {
+            if (dst != nullptr) {
+                CopyElement8(dst, src);
+            }
+            src += 8;
+            dst += 8;
+        } while (src != oldEnd);
+        uint8_t *s = oldEnd - bytes;
+        uint8_t *d = oldEnd;
+        if (s != pos) {
+            do {
+                s -= 8;
+                d -= 8;
+                CopyElement8(d, s);
+            } while (s != pos);
+        }
+        uint8_t *e = pos;
+        const uint8_t *const fillEnd = pos + bytes;
+        while (e != fillEnd) {
+            CopyElement8(e, value);
+            e += 8;
+        }
+        vEnd = oldEnd + bytes;
+        return static_cast<uint32_t>(reinterpret_cast<uintptr_t>(fillEnd));
+    }
+
+    /* reallocation */
+    uint8_t *const oldBegin = vBegin;
+    uint8_t *const oldEnd = vEnd;
+    int32_t size = 0;
+    if (oldBegin != nullptr) {
+        size = static_cast<int32_t>(reinterpret_cast<uintptr_t>(oldEnd) - reinterpret_cast<uintptr_t>(oldBegin)) >> 3;
+    }
+    int32_t newCount = size + (static_cast<uint32_t>(size) < n ? static_cast<int32_t>(n) : size);
+    if (newCount < 0) {
+        newCount = 0;
+    }
+    /* 0x5B0242: operator new (cdecl, one argument: the byte count) */
+    uint8_t *const block = static_cast<uint8_t *>(((void *(CC_CDECL *)(uint32_t))0x005B0242u)(static_cast<uint32_t>(newCount) * 8u));
+
+    uint8_t *c = block;
+    for (uint8_t *s = oldBegin; s != pos; s += 8) {
+        if (c != nullptr) {
+            CopyElement8(c, s);
+        }
+        c += 8;
+    }
+    uint8_t *e = c;
+    for (uint32_t k = n; k != 0; --k) {
+        if (e != nullptr) {
+            CopyElement8(e, value);
+        }
+        e += 8;
+    }
+    if (pos != oldEnd) {
+        uint8_t *s = pos;
+        uint8_t *d = c + 8u * n;
+        do {
+            if (d != nullptr) {
+                CopyElement8(d, s);
+            }
+            s += 8;
+            d += 8;
+        } while (s != oldEnd);
+    }
+    /* 0x5AFEF6: operator delete (cdecl, one argument: the old begin), called even when it is null */
+    ((void (CC_CDECL *)(void *))0x005AFEF6u)(oldBegin);
+
+    vCap = block + static_cast<uint32_t>(newCount) * 8u;
+    vBegin = block;
+    vEnd = block + 8u * static_cast<uint32_t>(size + static_cast<int32_t>(n));
+    return static_cast<uint32_t>(reinterpret_cast<uintptr_t>(vEnd));
+}
+
+/* 0x4B1F20 (collects the entries of one of two lists whose node key is 4: thiscall with ecx = this (read only), stack out (the 16-byte
+   out struct: flag byte +0, begin +4, end +8, capacity +0xC), and kind (0x20 walks the list at this+4, 0x21 the list at this+0x10, any
+   other value walks nothing); ret 8; returns out). For each node, each of the 43 slots of 8 bytes at node+0x14 whose dword is 4 gives an
+   element {node+8 value, slot index}; the elements are collected in a temporary msvc6 vector (S4R_Vector8InsertN, one at the end each),
+   then copied into a new block that becomes out.begin; out.end = out.capacity = block + 8 count; the temporary vector is freed.
+   The flag byte is the low byte of kind on every path. The SEH frame of the original (handler 0x5B6AD8) is not reproduced. */
+uint8_t *CC_THISCALL S4R_CollectFlagged4B1F20(uint8_t *self, uint8_t *out, uint32_t kind)
+{
+    uint8_t temp[16] = {};
+    uint8_t *&tBegin = *reinterpret_cast<uint8_t **>(temp + 4);
+    uint8_t *&tEnd = *reinterpret_cast<uint8_t **>(temp + 8);
+
+    uint8_t *pos = nullptr;
+    uint8_t *head = nullptr;
+    if (kind == 0x20u) {
+        head = *reinterpret_cast<uint8_t *const *>(self + 4);
+    } else if (kind == 0x21u) {
+        head = *reinterpret_cast<uint8_t *const *>(self + 0x10);
+    }
+    if (head != nullptr) {
+        uint8_t *node = *reinterpret_cast<uint8_t *const *>(head);
+        while (node != head) {
+            for (uint32_t i = 0; i < 0x2Bu; ++i) {
+                if (*reinterpret_cast<const uint32_t *>(node + 0x14 + 8u * i) == 4u) {
+                    uint32_t element[2];
+                    element[0] = *reinterpret_cast<const uint32_t *>(node + 8);
+                    element[1] = i;
+                    S4R_Vector8InsertN(temp, pos, 1u, reinterpret_cast<const uint8_t *>(element));
+                    pos = tEnd;
+                }
+            }
+            node = *reinterpret_cast<uint8_t *const *>(node);
+        }
+    }
+
+    /* finish: flag, block, copy, end and capacity, free the temporary */
+    *out = static_cast<uint8_t>(kind);
+    uint8_t *const first = tBegin;
+    uint8_t *const last = tEnd;
+    int32_t count = 0;
+    if (first != nullptr) {
+        count = static_cast<int32_t>(reinterpret_cast<uintptr_t>(last) - reinterpret_cast<uintptr_t>(first)) >> 3;
+    }
+    if (count < 0) {
+        count = 0;
+    }
+    /* 0x5B0242: operator new (cdecl, one argument: the byte count) */
+    uint8_t *const block = static_cast<uint8_t *>(((void *(CC_CDECL *)(uint32_t))0x005B0242u)(static_cast<uint32_t>(count) * 8u));
+    *reinterpret_cast<uint8_t **>(out + 4) = block;
+    uint8_t *dst = block;
+    if (first != last) {
+        for (uint8_t *src = first; src != last; src += 8) {
+            if (dst != nullptr) {
+                CopyElement8(dst, src);
+            }
+            dst += 8;
+        }
+    }
+    *reinterpret_cast<uint8_t **>(out + 8) = dst;
+    *reinterpret_cast<uint8_t **>(out + 0xC) = dst;
+    /* 0x5AFEF6: operator delete (cdecl, one argument: the first element, called even when it is null) */
+    ((void (CC_CDECL *)(void *))0x005AFEF6u)(first);
+    return out;
+}
+
+/* 0x4B1C50 (collects the 8-byte slots of the node found by key obj from the container's lists: thiscall with ecx = the container (set by
+   the caller 0x4B0CB0), stack out (16-byte out struct) and obj; ret 8; returns out). out.flag = the low byte of the out pointer, as the
+   original stores it (the byte read from the first argument, on both paths; kept literally, to be checked on the first real call).
+   If the node is found (0x4B1BF0 with the container and obj: node + 8 = edi), for each of 43 slots at edi + 8 + 8 i whose second dword is 8,
+   the pair {dword at edi, dword of the slot} is inserted at the end of a temporary vector (S4R_Vector8InsertN). Then out.begin is a new
+   block of the temporary's count of 8-byte elements, copied from the temporary, out.end = out.capacity = its end; the temporary is freed
+   (operator delete, also when null). The SEH frame of the original (handler 0x5B6A98) is not reproduced. */
+uint8_t *CC_THISCALL S4R_CollectByKey4B1C50(uint8_t *container, uint8_t *out, uint8_t *obj)
+{
+    const uint8_t flag = static_cast<uint8_t>(reinterpret_cast<uintptr_t>(out));
+    uint8_t temp[16] = {};
+    uint8_t *&tBegin = *reinterpret_cast<uint8_t **>(temp + 4);
+    uint8_t *&tEnd = *reinterpret_cast<uint8_t **>(temp + 8);
+
+    const uint32_t nodeValue = S4R_NodeLookup4B1BF0(container, obj);
+    uint8_t *const edi = reinterpret_cast<uint8_t *>(static_cast<uintptr_t>(nodeValue));
+    if (edi != nullptr) {
+        for (uint32_t i = 0; i < 0x2Bu; ++i) {
+            uint8_t *const esi = edi + 8u + 8u * i;
+            if (*reinterpret_cast<const uint32_t *>(esi + 4) == 8u) {
+                uint32_t pair[2];
+                pair[0] = *reinterpret_cast<const uint32_t *>(edi);
+                pair[1] = *reinterpret_cast<const uint32_t *>(esi);
+                S4R_Vector8InsertN(temp, tEnd, 1u, reinterpret_cast<const uint8_t *>(pair));
+            }
+        }
+    }
+
+    *out = flag;
+    int32_t count = 0;
+    if (tBegin != nullptr) {
+        count = static_cast<int32_t>(reinterpret_cast<uintptr_t>(tEnd) - reinterpret_cast<uintptr_t>(tBegin)) >> 3;
+    }
+    if (count < 0) {
+        count = 0;
+    }
+    /* 0x5B0242: operator new (cdecl, one argument: the byte count) */
+    uint8_t *const block = static_cast<uint8_t *>(((void *(CC_CDECL *)(uint32_t))0x005B0242u)(static_cast<uint32_t>(count) * 8u));
+    *reinterpret_cast<uint8_t **>(out + 4) = block;
+    uint8_t *dst = block;
+    if (tBegin != tEnd) {
+        for (uint8_t *src = tBegin; src != tEnd; src += 8) {
+            CopyElement8(dst, src);
+            dst += 8;
+        }
+    }
+    *reinterpret_cast<uint8_t **>(out + 8) = dst;
+    *reinterpret_cast<uint8_t **>(out + 0xC) = dst;
+    /* 0x5AFEF6: operator delete (cdecl, one argument: the temporary's begin, called even when it is null) */
+    ((void (CC_CDECL *)(void *))0x005AFEF6u)(tBegin);
+    return out;
+}

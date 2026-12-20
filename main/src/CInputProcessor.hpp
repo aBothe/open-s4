@@ -574,6 +574,9 @@ uint32_t CC_THISCALL S4R_FlagOr1C24(uint8_t *self); /* 0x4B2080 */
 uint32_t CC_STDCALL S4R_TableFlagOr1C24(uint32_t index); /* 0x4B16D0 */
 uint32_t CC_CDECL S4R_CInputProcessor_InfoValue(uint32_t a1, uint32_t a2, uint32_t selector); /* 0x4A9710 */
 uint32_t CC_THISCALL S4R_NodeLookup4B1BF0(uint8_t *container, uint8_t *obj); /* 0x4B1BF0 */
+uint32_t CC_THISCALL S4R_Vector8InsertN(uint8_t *vec, uint8_t *pos, uint32_t count, const uint8_t *value); /* 0x4B2370 */
+uint8_t *CC_THISCALL S4R_CollectFlagged4B1F20(uint8_t *self, uint8_t *out, uint32_t kind); /* 0x4B1F20 */
+uint8_t *CC_THISCALL S4R_CollectByKey4B1C50(uint8_t *container, uint8_t *out, uint8_t *obj); /* 0x4B1C50 */
 void CC_THISCALL S4R_CStateGame_DividedPoint4CA970(uint8_t *self, int32_t *out1, int32_t *out2); /* 0x4CA970 */
 bool CC_THISCALL S4R_CInputProcessor_SendOrder138F(game::CInputProcessor *self, const uint8_t *source); /* 0x4AC490 */
 bool CC_THISCALL S4R_CInputProcessor_SendOrder1390(game::CInputProcessor *self, const uint8_t *source); /* 0x4AC550 */
