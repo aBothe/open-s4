@@ -279,6 +279,15 @@ public:
        lookup 0x455720 with the player, stepping the key while it is a lookup key; 1: the area state (0x4A9710, the gfx sizes), 2: the
        cursor's tile (0x4CA970 projection) and SelectKindInSector). A selection change sends event 0x13 at the object's position. Always false. */
     bool ApplySelectionAction(const uint8_t *source);
+    /* 0x4AE010 (table helper; thiscall, one stack argument; ret 4): dword +8 = flags (bits 3, 4, 2 become 1, 4, 2), dword +0xC = a
+       packed position (negative: flags 8; zero: nothing; outside the map: nothing). With a selection of settlers (or buildings:
+       EmptySelection and false), up to 100 ids are copied to a new buffer and a CEvn_Logic 0x1396 carries it (player, lParam = the
+       flags, logic18 = the buffer, logic1c = the byte count) to the net game; then 0x4F3640 on the object at 0xA32A20 with 0xA. True. */
+    bool SendSelectionBuffer1396(uint8_t *source);
+    /* 0x4AE1F0 (table entry; thiscall, one stack argument; ret 4; true): dword +8 = 8, SendSelectionBuffer1396, NotifySelectionReset, 0x59BB90(0x191, 0) */
+    bool SendSelectionBufferAll(uint8_t *source);
+    /* 0x4AE230 (table entry; thiscall, one stack argument; ret 4): dword +0xC = -1, then SendSelectionBuffer1396 (its result) */
+    bool SendSelectionBufferNegative(uint8_t *source);
     /* 0x4AC490 (type 0x138F): the packed words of SendFirstAndArgumentWords; true */
     bool SendOrder138F(const uint8_t *source);
     /* 0x4AC550 (type 0x1390): wParam = the first selected id, lParam = the argument's dword at +8; true */
@@ -394,6 +403,9 @@ bool CC_THISCALL S4R_CInputProcessor_EnterModeFour(game::CInputProcessor *self, 
 bool CC_THISCALL S4R_CInputProcessor_SendSelectionCopy139D(game::CInputProcessor *self, int unused); /* 0x4AE260 */
 bool CC_THISCALL S4R_CInputProcessor_SendOrder13AFAtCursor(game::CInputProcessor *self, const uint8_t *source); /* 0x4ABAD0 */
 bool CC_THISCALL S4R_CInputProcessor_ApplySelectionAction(game::CInputProcessor *self, const uint8_t *source); /* 0x4AD640 */
+bool CC_THISCALL S4R_CInputProcessor_SendSelectionBuffer1396(game::CInputProcessor *self, uint8_t *source); /* 0x4AE010 */
+bool CC_THISCALL S4R_CInputProcessor_SendSelectionBufferAll(game::CInputProcessor *self, uint8_t *source);  /* 0x4AE1F0 */
+bool CC_THISCALL S4R_CInputProcessor_SendSelectionBufferNegative(game::CInputProcessor *self, uint8_t *source); /* 0x4AE230 */
 bool CC_THISCALL S4R_CInputProcessor_SendOrder138F(game::CInputProcessor *self, const uint8_t *source); /* 0x4AC490 */
 bool CC_THISCALL S4R_CInputProcessor_SendOrder1390(game::CInputProcessor *self, const uint8_t *source); /* 0x4AC550 */
 

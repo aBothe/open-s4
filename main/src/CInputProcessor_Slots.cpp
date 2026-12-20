@@ -1015,6 +1015,75 @@ bool CInputProcessor::ApplySelectionAction(const uint8_t *source)
     return false;
 }
 
+/* 0x4AE010 (table helper; thiscall, one stack argument; ret 4; returns bool) */
+bool CInputProcessor::SendSelectionBuffer1396(uint8_t *source)
+{
+    const uint32_t flagsIn = *reinterpret_cast<const uint32_t *>(source + 8);
+    uint32_t bits = ((flagsIn & 0x8u) >> 3) | ((flagsIn & 0x10u) >> 2) | ((flagsIn & 0x4u) >> 1);
+    const uint32_t pos = *reinterpret_cast<const uint32_t *>(source + 0xC);
+    if (static_cast<int32_t>(pos) < 0) {
+        bits = 8u;
+    } else {
+        if (pos == 0) {
+            return true;
+        }
+        const uint32_t width = *reinterpret_cast<const uint32_t *>(0x006829A8u);
+        const uint32_t x = pos & 0xFFFFu;
+        const uint32_t y = pos >> 16;
+        if (!(y < width && x < width)) {
+            return true;
+        }
+    }
+    const uint16_t *first = selectedIds.first;
+    if (first == nullptr) {
+        return true;
+    }
+    const int32_t n = static_cast<int32_t>(reinterpret_cast<const uint8_t *>(selectedIds.last) - reinterpret_cast<const uint8_t *>(first)) >> 1;
+    if (n <= 0) {
+        return true;
+    }
+    const uint8_t *object = reinterpret_cast<uint8_t *const *>(0x00738A4Cu)[*first];
+    if (object[0x0A] == 8 || (*reinterpret_cast<const uint32_t *>(object + 0x14) & 0x4000u) != 0) {
+        EmptySelection();
+        return false;
+    }
+    const int32_t count = n > 0x64 ? 0x64 : n;
+    const uint32_t bytes = static_cast<uint32_t>(count) * 2u;
+    uint16_t *buffer = util::NewBytes<uint16_t>(bytes);
+    for (int32_t i = 0; i < count; i++) {
+        buffer[i] = first[i];
+    }
+    game::net::CNetGame *net = game::net::CNetGame::Current();
+    if (net != nullptr) {
+        const uint8_t player = static_cast<uint8_t>(*reinterpret_cast<const uint32_t *>(0x007D2080u));
+        engine::CEvn_Logic ev(0x1396u, pos, player);
+        ev.lParam = bits;
+        ev.logic18 = static_cast<unsigned>(reinterpret_cast<uintptr_t>(buffer));
+        ev.logic1c = static_cast<uint16_t>(bytes);
+        net->Send(&ev);
+    }
+    /* 0x4F3640 (thiscall on the object at 0xA32A20, one argument 0xA; ret 4; original, boundary) */
+    ((void (CC_THISCALL *)(void *, uint32_t))0x004F3640u)(*reinterpret_cast<void *const *>(0x00A32A20u), 0xAu);
+    return true;
+}
+
+/* 0x4AE1F0 (table entry; thiscall, one stack argument; ret 4; true) */
+bool CInputProcessor::SendSelectionBufferAll(uint8_t *source)
+{
+    *reinterpret_cast<uint32_t *>(source + 8) = 8u;
+    SendSelectionBuffer1396(source);
+    NotifySelectionReset(static_cast<int>(reinterpret_cast<intptr_t>(source)));
+    CallForwarder59BB90(0x191, 0);
+    return true;
+}
+
+/* 0x4AE230 (table entry; thiscall, one stack argument; ret 4) */
+bool CInputProcessor::SendSelectionBufferNegative(uint8_t *source)
+{
+    *reinterpret_cast<int32_t *>(source + 0xC) = -1;
+    return SendSelectionBuffer1396(source);
+}
+
 }
 
 bool CC_THISCALL S4R_CInputProcessor_EmptySelectionReturnFalse(game::CInputProcessor *self, int unused)
@@ -1481,6 +1550,27 @@ bool CC_THISCALL S4R_CInputProcessor_SendOrder13AFAtCursor(game::CInputProcessor
 bool CC_THISCALL S4R_CInputProcessor_ApplySelectionAction(game::CInputProcessor *self, const uint8_t *source)
 {
     const bool r = self->ApplySelectionAction(source);
+    S4R_NO_TAIL_JUMP(); /* no tail jump: the thunk must end in its own ret 4 (checkrets) */
+    return r;
+}
+
+bool CC_THISCALL S4R_CInputProcessor_SendSelectionBuffer1396(game::CInputProcessor *self, uint8_t *source)
+{
+    const bool r = self->SendSelectionBuffer1396(source);
+    S4R_NO_TAIL_JUMP(); /* no tail jump: the thunk must end in its own ret 4 (checkrets) */
+    return r;
+}
+
+bool CC_THISCALL S4R_CInputProcessor_SendSelectionBufferAll(game::CInputProcessor *self, uint8_t *source)
+{
+    const bool r = self->SendSelectionBufferAll(source);
+    S4R_NO_TAIL_JUMP(); /* no tail jump: the thunk must end in its own ret 4 (checkrets) */
+    return r;
+}
+
+bool CC_THISCALL S4R_CInputProcessor_SendSelectionBufferNegative(game::CInputProcessor *self, uint8_t *source)
+{
+    const bool r = self->SendSelectionBufferNegative(source);
     S4R_NO_TAIL_JUMP(); /* no tail jump: the thunk must end in its own ret 4 (checkrets) */
     return r;
 }
