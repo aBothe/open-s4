@@ -223,6 +223,17 @@ public:
     bool SendOrder1392ForEach(int unused);
     /* 0x4B0560 (type 0x13B9): SendLogicForEachSelected, then EmptySelection; true */
     bool SendOrder13B9ForEachAndEmpty(int unused);
+    /* 0x4ADC30 (table entry): the centroid of the selected objects of the local player (the high nibble of the byte +0x20 equals
+       the local player; buildings, kind 8, left out): the sum of the low word of +0x18 (x) and of the signed high word (y), each
+       divided by the count (signed idiv); event 0x13 with wParam = the average y and lParam = the average x goes to the event engine
+       when there is one; false. Nothing is sent when no object counts. */
+    bool SendSelectionCentroid(int unused);
+    /* 0x4ABE50 (table entry): SendLogicToSession with type 0x138C, wParam = the first selected id, lParam 0 (the original faults on
+       an empty selection, as SendFirstAndArgumentWords does); true */
+    bool SendOrder138C(int unused);
+    /* 0x4AE370 (table entry): event 0x260 (wParam 0, lParam 0) to the event engine when there is one; 0x46C500 runs on 0x794058
+       (cdecl, info, 0, the byte +0x69; original, boundary); CLogic's command stored; false */
+    bool SendEvent260AndRegister(int unused);
     /* 0x4AC490 (type 0x138F): the packed words of SendFirstAndArgumentWords; true */
     bool SendOrder138F(const uint8_t *source);
     /* 0x4AC550 (type 0x1390): wParam = the first selected id, lParam = the argument's dword at +8; true */
@@ -325,6 +336,9 @@ bool CC_THISCALL S4R_CInputProcessor_SendOrder1393AndEmpty(game::CInputProcessor
 bool CC_THISCALL S4R_CInputProcessor_SendOrder1391ForEach(game::CInputProcessor *self, int unused);        /* 0x4AE7E0 */
 bool CC_THISCALL S4R_CInputProcessor_SendOrder1392ForEach(game::CInputProcessor *self, int unused);        /* 0x4AE900 */
 bool CC_THISCALL S4R_CInputProcessor_SendOrder13B9ForEachAndEmpty(game::CInputProcessor *self, int unused); /* 0x4B0560 */
+bool CC_THISCALL S4R_CInputProcessor_SendSelectionCentroid(game::CInputProcessor *self, int unused); /* 0x4ADC30 */
+bool CC_THISCALL S4R_CInputProcessor_SendOrder138C(game::CInputProcessor *self, int unused);            /* 0x4ABE50 */
+bool CC_THISCALL S4R_CInputProcessor_SendEvent260AndRegister(game::CInputProcessor *self, int unused); /* 0x4AE370 */
 bool CC_THISCALL S4R_CInputProcessor_SendOrder138F(game::CInputProcessor *self, const uint8_t *source); /* 0x4AC490 */
 bool CC_THISCALL S4R_CInputProcessor_SendOrder1390(game::CInputProcessor *self, const uint8_t *source); /* 0x4AC550 */
 

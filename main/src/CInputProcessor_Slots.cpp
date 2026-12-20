@@ -583,6 +583,63 @@ bool CInputProcessor::SendOrder13B9ForEachAndEmpty(int)
     return true;
 }
 
+/* 0x4ADC30 (table entry; thiscall, unused; ret 4) */
+bool CInputProcessor::SendSelectionCentroid(int)
+{
+    uint16_t *first = selectedIds.first;
+    if (first == nullptr || selectedIds.last == nullptr) {
+        return false;
+    }
+    const int32_t count = static_cast<int32_t>(selectedIds.last - first);
+    if (count == 0) {
+        return false;
+    }
+    const uint32_t player = *reinterpret_cast<const uint32_t *>(0x007D2080u);
+    int32_t sumX = 0;
+    int32_t sumY = 0;
+    int32_t n = 0;
+    for (int32_t i = 0; i < count; i++) {
+        uint8_t *obj = reinterpret_cast<uint8_t *const *>(0x00738A4Cu)[first[i]];
+        if (obj[0x0A] != 8 && static_cast<uint32_t>(obj[0x20] >> 4) == player) {
+            const uint32_t pos = *reinterpret_cast<const uint32_t *>(obj + 0x18);
+            sumX += static_cast<int32_t>(pos & 0xFFFFu);
+            sumY += static_cast<int32_t>(static_cast<int16_t>(pos >> 16));
+            n++;
+        }
+    }
+    if (n != 0) {
+        const int32_t avgX = sumX / n;
+        const int32_t avgY = sumY / n;
+        engine::IEventEngine *events = engine::IEventEngine::Current();
+        if (events != nullptr) {
+            engine::CEvn_Event ev(0x13, static_cast<unsigned>(avgY), static_cast<unsigned>(avgX));
+            events->SendAMessage(ev);
+        }
+    }
+    return false;
+}
+
+/* 0x4ABE50 (table entry; thiscall, unused; ret 4) */
+bool CInputProcessor::SendOrder138C(int)
+{
+    SendLogicToSession(0x138C, static_cast<unsigned>(*selectedIds.first), 0);
+    return true;
+}
+
+/* 0x4AE370 (table entry; thiscall, unused; ret 4) */
+bool CInputProcessor::SendEvent260AndRegister(int)
+{
+    engine::IEventEngine *events = engine::IEventEngine::Current();
+    if (events != nullptr) {
+        engine::CEvn_Event ev(0x260, 0, 0);
+        events->SendAMessage(ev);
+    }
+    const uint8_t flag = *(reinterpret_cast<const uint8_t *>(this) + 0x69);
+    RunRegister(flag, reinterpret_cast<const void *>(0x0046C500u), reinterpret_cast<const void *>(0x00794058u));
+    SetLogicCommand(reinterpret_cast<const void *>(0x0046C500u), reinterpret_cast<const void *>(0x00794058u), flag);
+    return false;
+}
+
 }
 
 bool CC_THISCALL S4R_CInputProcessor_EmptySelectionReturnFalse(game::CInputProcessor *self, int unused)
@@ -959,6 +1016,27 @@ bool CC_THISCALL S4R_CInputProcessor_SendOrder1392ForEach(game::CInputProcessor 
 bool CC_THISCALL S4R_CInputProcessor_SendOrder13B9ForEachAndEmpty(game::CInputProcessor *self, int unused)
 {
     const bool r = self->SendOrder13B9ForEachAndEmpty(unused);
+    S4R_NO_TAIL_JUMP(); /* no tail jump: the thunk must end in its own ret 4 (checkrets) */
+    return r;
+}
+
+bool CC_THISCALL S4R_CInputProcessor_SendSelectionCentroid(game::CInputProcessor *self, int unused)
+{
+    const bool r = self->SendSelectionCentroid(unused);
+    S4R_NO_TAIL_JUMP(); /* no tail jump: the thunk must end in its own ret 4 (checkrets) */
+    return r;
+}
+
+bool CC_THISCALL S4R_CInputProcessor_SendOrder138C(game::CInputProcessor *self, int unused)
+{
+    const bool r = self->SendOrder138C(unused);
+    S4R_NO_TAIL_JUMP(); /* no tail jump: the thunk must end in its own ret 4 (checkrets) */
+    return r;
+}
+
+bool CC_THISCALL S4R_CInputProcessor_SendEvent260AndRegister(game::CInputProcessor *self, int unused)
+{
+    const bool r = self->SendEvent260AndRegister(unused);
     S4R_NO_TAIL_JUMP(); /* no tail jump: the thunk must end in its own ret 4 (checkrets) */
     return r;
 }
