@@ -202,6 +202,7 @@
 #include "game/ai/sectors/CAIKeyedRecordList.hpp"
 #include "game/ai/CBitCursor.hpp"
 #include "game/ai/CBuildingKindCursor.hpp"
+#include "game/astar/WeightPolynomials.hpp"
 #include "game/ai/CAIAreaTable.hpp"
 #include "game/ai/CAIEvaluationTable.hpp"
 #include "game/ai/CAIPlayerSlotTable.hpp"
@@ -1629,6 +1630,9 @@ static const hooks::Hook kHooks[] = {
     {0x0050C370, {0x56, 0x8B, 0xF1, 0x8B, 0x46}, (void *)S4R_CBuildingKindCursor_Next, "game::ai::CBuildingKindCursor::Next (0x50C370)"},
     {0x00426090, {0x8B, 0x44, 0x24, 0x04, 0x56}, (void *)S4R_CBuildingLists_NextObject, "game::simulation::CBuildingLists::NextObject (0x426090)"},
     {0x00426040, {0x8B, 0x44, 0x24, 0x04, 0x56}, (void *)S4R_CBuildingLists_CurrentObject, "game::simulation::CBuildingLists::CurrentObject (0x426040)"},
+    {0x00509650, {0x8B, 0x44, 0x24, 0x04, 0x8B}, (void *)S4R_FindPathCost, "game::astar::FindPathCost (0x509650)"},
+    {0x0051BCA0, {0x56, 0x57, 0x8B, 0xC1, 0x8B}, (void *)S4R_AxisDistance, "game::astar::AxisDistance (0x51BCA0)"},
+    {0x0050DE60, {0x8B, 0x44, 0x24, 0x04, 0x53}, (void *)S4R_WeightPolynomials_Sum, "game::astar::WeightPolynomials::Sum (0x50DE60)"},
     {0x00487DE0, {0x8B, 0x0D, 0xEC, 0x92, 0x77}, (void *)S4R_ScriptRegFunc, "game::script::ScriptRegFunc (0x487DE0, registers through the current manager)"},
     {0x00487F30, {0x80, 0x39, 0x00, 0x74, 0x05}, (void *)S4R_AlertSlots_SlotFill, "game::simulation::AlertSlots::Slot::Fill (0x487F30)"},
     {0x005180C0, {0x8B, 0x44, 0x24, 0x04, 0x56}, (void *)S4R_CAIWatchTowers_NextUsed, "CAIWatchTowers::NextUsed (0x5180C0)"},
