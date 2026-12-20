@@ -4469,3 +4469,78 @@ uint32_t CC_THISCALL S4R_VectorDwordInsertN(uint8_t *vec, uint8_t *pos, uint32_t
     vEnd = block + 4u * static_cast<uint32_t>(size + static_cast<int32_t>(n));
     return static_cast<uint32_t>(reinterpret_cast<uintptr_t>(vEnd));
 }
+
+/* 0x4B0AA0 (cdecl with one byte argument, no return value): stores the argument in the byte at 0x794F20 and zeroes the container table
+   pointers at 0x794F24, 0x794F28 and 0x794F2C. This is the initial state of the tables. */
+void CC_CDECL S4R_InitTables4B0AA0(uint8_t flag)
+{
+    *reinterpret_cast<uint8_t *>(0x00794F20u) = flag;
+    *reinterpret_cast<uint32_t *>(0x00794F24u) = 0u;
+    *reinterpret_cast<uint32_t *>(0x00794F28u) = 0u;
+    *reinterpret_cast<uint32_t *>(0x00794F2Cu) = 0u;
+}
+
+/* 0x4B0AD0 (cdecl, no arguments, no return value): if bit 0 of the flag byte at 0x794F18 is clear, sets it, frees the table block at 0x794F24
+   with operator delete (0x5AFEF6, called even when it is null) and zeroes the three table pointers (0x794F24, 0x794F28, 0x794F2C). */
+void CC_CDECL S4R_ReleaseTables4B0AD0(void)
+{
+    const uint8_t flags = *reinterpret_cast<const uint8_t *>(0x00794F18u);
+    if ((flags & 1u) != 0u) {
+        return;
+    }
+    *reinterpret_cast<uint8_t *>(0x00794F18u) = static_cast<uint8_t>(flags | 1u);
+    void *const block = *reinterpret_cast<void *const *>(0x00794F24u);
+    ((void (CC_CDECL *)(void *))0x005AFEF6u)(block);
+    *reinterpret_cast<uint32_t *>(0x00794F24u) = 0u;
+    *reinterpret_cast<uint32_t *>(0x00794F28u) = 0u;
+    *reinterpret_cast<uint32_t *>(0x00794F2Cu) = 0u;
+}
+
+/* 0x4B19E0 (thiscall on the container with one stack argument src, ret 4, no SEH frame; returns eax): when src is set, the byte at +0x20 of src
+   (>> 4) is stored at this+0x18, and a 0x160-byte block is built from src: dword 0 = the word at src+8, dword 1 = the kind (src's word at +0xC),
+   the rest 0. For kind 0x20 a node is linked after this+4 (S4R_NewListNode4B2130 with the list head and its next node), this+8 is counted up,
+   and the block is copied to node+8; the result is the new count. For kind 0x21 the node is allocated inline (operator new of 0x168 bytes)
+   and linked after the head at this+0x10, this+0x14 is counted up, and the block is copied to node+8; the result is the node. Other kinds
+   change nothing more; a null src changes nothing (returns 0 here, the original's eax is undefined). */
+uint32_t CC_THISCALL S4R_LinkBlockNode4B19E0(uint8_t *self, uint8_t *src)
+{
+    if (src == nullptr) {
+        return 0u;
+    }
+    *reinterpret_cast<uint32_t *>(self + 0x18) = static_cast<uint32_t>(src[0x20]) >> 4;
+    const uint32_t kind = *reinterpret_cast<const uint16_t *>(src + 0xC);
+
+    uint32_t block[0x58] = {};
+    block[0] = *reinterpret_cast<const uint16_t *>(src + 8);
+    block[1] = kind;
+
+    if (kind == 0x20u) {
+        uint8_t *const first = *reinterpret_cast<uint8_t *const *>(self + 4);
+        uint8_t *const second = *reinterpret_cast<uint8_t *const *>(first + 4);
+        uint8_t *const node = S4R_NewListNode4B2130(first, second);
+        *reinterpret_cast<uint8_t **>(first + 4) = node;
+        **reinterpret_cast<uint8_t ***>(node + 4) = node;
+        S4R_CopyBlock4B25C0(reinterpret_cast<uint32_t *>(node + 8), block);
+        *reinterpret_cast<uint32_t *>(self + 8) += 1u;
+        return *reinterpret_cast<const uint32_t *>(self + 8);
+    }
+    if (kind == 0x21u) {
+        uint8_t *const head = *reinterpret_cast<uint8_t *const *>(self + 0x10);
+        /* 0x5B0242: operator new (cdecl, one argument: the byte count) */
+        uint8_t *const node = static_cast<uint8_t *>(((void *(CC_CDECL *)(uint32_t))0x005B0242u)(0x168u));
+        *reinterpret_cast<uint8_t **>(node) = (head != nullptr) ? head : node;
+        uint8_t *second = *reinterpret_cast<uint8_t *const *>(head + 4);
+        if (second == nullptr) {
+            second = node;
+        }
+        *reinterpret_cast<uint8_t **>(node + 4) = second;
+        *reinterpret_cast<uint8_t **>(head + 4) = node;
+        **reinterpret_cast<uint8_t ***>(node + 4) = node;
+        for (uint32_t i = 0; i < 0x58u; ++i) {
+            reinterpret_cast<uint32_t *>(node + 8)[i] = block[i];
+        }
+        *reinterpret_cast<uint32_t *>(self + 0x14) += 1u;
+        return static_cast<uint32_t>(reinterpret_cast<uintptr_t>(node));
+    }
+    return kind;
+}
