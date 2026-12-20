@@ -209,6 +209,13 @@ public:
        0x72E14A + 4*idx / 2), and the object's flags 0x600 are cleared; the argument's byte +0x1E must equal the local player;
        returns false */
     bool RemoveSelectedOfKind(const uint8_t *source);
+    /* 0x4AE540 (type 0x1394), 0x4AE620 (type 0x1395), 0x4AE710 (type 0x1393): with a selection, the send to the session (wParam =
+       the first selected id, lParam 0) when the net game exists; 0x4AE540 then returns true, else EmptySelection and false;
+       0x4AE620 returns true when sent, else ClearIds and 0x59BB90(0x191, 0) (stdcall forwarder, boundary) and false; 0x4AE710 runs
+       EmptySelection after the send and returns true. An empty selection returns false (0x4AE540, 0x4AE620) or true (0x4AE710). */
+    bool SendOrder1394OrEmpty(int unused);
+    bool SendOrder1395OrClear(int unused);
+    bool SendOrder1393AndEmpty(int unused);
     /* 0x4AC490 (type 0x138F): the packed words of SendFirstAndArgumentWords; true */
     bool SendOrder138F(const uint8_t *source);
     /* 0x4AC550 (type 0x1390): wParam = the first selected id, lParam = the argument's dword at +8; true */
@@ -305,6 +312,9 @@ bool CC_THISCALL S4R_CInputProcessor_RegisterInfo7944C8(game::CInputProcessor *s
 bool CC_THISCALL S4R_CInputProcessor_SendOrder13A6AndEmpty(game::CInputProcessor *self, int unused); /* 0x4B0670 */
 bool CC_THISCALL S4R_CInputProcessor_SendOrder13BA(game::CInputProcessor *self, const uint8_t *source); /* 0x4AC600 */
 bool CC_THISCALL S4R_CInputProcessor_RemoveSelectedOfKind(game::CInputProcessor *self, const uint8_t *source); /* 0x4AE430 */
+bool CC_THISCALL S4R_CInputProcessor_SendOrder1394OrEmpty(game::CInputProcessor *self, int unused);  /* 0x4AE540 */
+bool CC_THISCALL S4R_CInputProcessor_SendOrder1395OrClear(game::CInputProcessor *self, int unused); /* 0x4AE620 */
+bool CC_THISCALL S4R_CInputProcessor_SendOrder1393AndEmpty(game::CInputProcessor *self, int unused); /* 0x4AE710 */
 bool CC_THISCALL S4R_CInputProcessor_SendOrder138F(game::CInputProcessor *self, const uint8_t *source); /* 0x4AC490 */
 bool CC_THISCALL S4R_CInputProcessor_SendOrder1390(game::CInputProcessor *self, const uint8_t *source); /* 0x4AC550 */
 

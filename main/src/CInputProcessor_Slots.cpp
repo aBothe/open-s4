@@ -497,6 +497,57 @@ bool CInputProcessor::RemoveSelectedOfKind(const uint8_t *source)
     return false;
 }
 
+/* 0x59BB90: a stdcall forwarder with two arguments (ret 8; it passes them to 0x59B920 and does not read ecx). The original
+   calls it with 0x191 and 0; called here by its address with the same order of arguments. */
+static void CallForwarder59BB90(unsigned first, unsigned second)
+{
+    ((void (CC_STDCALL *)(unsigned, unsigned))0x0059BB90u)(first, second);
+}
+
+/* 0x4AE540 (type 0x1394; thiscall, one stack argument, unused; ret 4) */
+bool CInputProcessor::SendOrder1394OrEmpty(int)
+{
+    uint16_t *first = selectedIds.first;
+    if (first == nullptr || selectedIds.last == nullptr || selectedIds.last - first == 0) {
+        return false;
+    }
+    if (game::net::CNetGame::Current() != nullptr) {
+        SendLogicToSession(0x1394, static_cast<unsigned>(*first), 0);
+        return true;
+    }
+    EmptySelection();
+    return false;
+}
+
+/* 0x4AE620 (type 0x1395; thiscall, one stack argument, unused; ret 4) */
+bool CInputProcessor::SendOrder1395OrClear(int)
+{
+    uint16_t *first = selectedIds.first;
+    if (first == nullptr || selectedIds.last == nullptr || selectedIds.last - first == 0) {
+        return false;
+    }
+    if (game::net::CNetGame::Current() != nullptr) {
+        SendLogicToSession(0x1395, static_cast<unsigned>(*first), 0);
+        return true;
+    }
+    ClearIds();
+    CallForwarder59BB90(0x191, 0);
+    return false;
+}
+
+/* 0x4AE710 (type 0x1393; thiscall, one stack argument, unused; ret 4) */
+bool CInputProcessor::SendOrder1393AndEmpty(int)
+{
+    uint16_t *first = selectedIds.first;
+    if (first != nullptr && selectedIds.last != nullptr && selectedIds.last - first != 0) {
+        if (game::net::CNetGame::Current() != nullptr) {
+            SendLogicToSession(0x1393, static_cast<unsigned>(*first), 0);
+        }
+        EmptySelection();
+    }
+    return true;
+}
+
 }
 
 bool CC_THISCALL S4R_CInputProcessor_EmptySelectionReturnFalse(game::CInputProcessor *self, int unused)
@@ -831,6 +882,27 @@ bool CC_THISCALL S4R_CInputProcessor_SendOrder13BA(game::CInputProcessor *self, 
 bool CC_THISCALL S4R_CInputProcessor_RemoveSelectedOfKind(game::CInputProcessor *self, const uint8_t *source)
 {
     const bool r = self->RemoveSelectedOfKind(source);
+    S4R_NO_TAIL_JUMP(); /* no tail jump: the thunk must end in its own ret 4 (checkrets) */
+    return r;
+}
+
+bool CC_THISCALL S4R_CInputProcessor_SendOrder1394OrEmpty(game::CInputProcessor *self, int unused)
+{
+    const bool r = self->SendOrder1394OrEmpty(unused);
+    S4R_NO_TAIL_JUMP(); /* no tail jump: the thunk must end in its own ret 4 (checkrets) */
+    return r;
+}
+
+bool CC_THISCALL S4R_CInputProcessor_SendOrder1395OrClear(game::CInputProcessor *self, int unused)
+{
+    const bool r = self->SendOrder1395OrClear(unused);
+    S4R_NO_TAIL_JUMP(); /* no tail jump: the thunk must end in its own ret 4 (checkrets) */
+    return r;
+}
+
+bool CC_THISCALL S4R_CInputProcessor_SendOrder1393AndEmpty(game::CInputProcessor *self, int unused)
+{
+    const bool r = self->SendOrder1393AndEmpty(unused);
     S4R_NO_TAIL_JUMP(); /* no tail jump: the thunk must end in its own ret 4 (checkrets) */
     return r;
 }
