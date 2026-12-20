@@ -43,9 +43,9 @@ CAIAgentMovingHome *CAIAgentMovingHome::DeletingDtor(uint32_t flags)
    entry's state to 3 (0x514760), orders its slot 8 to the owner's packed position, and sets the owner's timer. An entry whose
    members are all on the cell gets state 5 (0x514760) and its slot 8 with no position. Slot 5 of the entry is called with the
    first mismatching member. What makes a member leave the cell (the losses, as the owner sees them) is not checked yet.
-   Original, the boundary: 0x514760 (the entry's state), 0x513E90 (the owner's send-home notify) and the entry's vtable slots
-   2, 5 and 8 (the entry's class is not rebuilt). */
-#define FUN_00513E90_OwnerNotify ((void (CC_THISCALL *)(void *owner, void *entry))0x00513E90)
+   Boundary: the entry's state is CAITaskForce::SetSubtype (0x514760, rebuilt) and the send-home notify is
+   CAINormalSectorAI::OrderEntryToCell (0x513E90, rebuilt; the body orders the entry to the cell and removes nothing). The
+   entry's vtable slots 2, 5 and 8 stay original (the entry's class is not rebuilt). */
 
 #include "game/ai/sectors/CAINormalSectorAI.hpp"
 #include "game/ai/taskforce/CAITaskForce.hpp"
@@ -106,7 +106,7 @@ uint32_t CAIAgentMovingHome::Tick(uint32_t arg1, uint32_t arg2)
                     ((void (CC_THISCALL *)(void *, uint32_t, uint32_t, uint32_t))VFUNC(entry, 8))(entry, 0, 0, 0);
                 } else {
                     ((void (CC_THISCALL *)(void *, void *, uint32_t))VFUNC(entry, 5))(entry, mismatch, 2);
-                    FUN_00513E90_OwnerNotify(&owner, entry);
+                    owner.OrderEntryToCell(*entry);
                 }
             } else if (entry != nullptr) {
                 ((void (CC_THISCALL *)(void *, uint32_t))VFUNC(entry, 2))(entry, 1);

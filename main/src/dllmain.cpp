@@ -1600,6 +1600,7 @@ static const hooks::Hook kHooks[] = {
     {0x00518110, {0x8B, 0x41, 0x08, 0x40, 0x89}, (void *)S4R_CAIWatchTowers_AllocateIndex, "CAIWatchTowers::AllocateIndex (0x518110)"},
     {0x004B9610, {0x8B, 0x44, 0x24, 0x04, 0x8D}, (void *)S4R_CStatistic_PlayerWord8, "CStatistic::PlayerWord8 (0x4B9610)"},
     {0x005149F0, {0x8B, 0x44, 0x24, 0x04, 0x83}, (void *)S4R_CAITaskForce_TestFlagMode, "CAITaskForce::TestFlagMode (0x5149F0)"},
+    {0x00514760, {0x8B, 0x51, 0x08, 0x56, 0x8B}, (void *)S4R_CAITaskForce_SetSubtype, "CAITaskForce::SetSubtype (0x514760)"},
     {0x004B9220, {0x8B, 0x44, 0x24, 0x04, 0x8D}, (void *)S4R_CStatistic_PlayerWord220, "CStatistic::PlayerWord220 (0x4B9220)"},
     {0x004B94A0, {0x8B, 0x44, 0x24, 0x04, 0x8D}, (void *)S4R_CStatistic_PlayerWord760, "CStatistic::PlayerWord760 (0x4B94A0)"},
     {0x00515C40, {0x8B, 0x41, 0x58, 0x8B, 0x51}, (void *)S4R_CAITaskForceEx_PopTarget, "CAITaskForceEx::PopTarget (0x515C40)"},
@@ -2104,6 +2105,7 @@ static const hooks::Hook kHooks[] = {
     {0x00506F00, {0x8B, 0x41, 0x24, 0x8B, 0x4C}, (void *)S4R_CAIAgentSquads_LinkNodes, "agents::CAIAgentSquads::LinkNodes", true},
     {0x0050B6A0, {0x53, 0x8B, 0xD9, 0x57, 0xBF}, (void *)S4R_SAISquadList_Refresh, "agents::SAISquadList::Refresh"},
     {0x0050B560, {0x8B, 0x44, 0x24, 0x04, 0x8B}, (void *)S4R_SAISquadList_RemoveEntry, "agents::SAISquadList::RemoveEntry"},
+    {0x0050B700, {0x8B, 0x81, 0x88, 0x01, 0x00}, (void *)S4R_SAISquadList_RefreshIfStale, "agents::SAISquadList::RefreshIfStale (0x50B700)"},
     {0x0050B960, {0x8B, 0x11, 0x33, 0xC0, 0x56}, (void *)S4R_SAISquadTable_Find, "agents::SAISquadTable::Find", true},
     {0x0050B990, {0x56, 0x57, 0x8B, 0x7C, 0x24}, (void *)S4R_SAISquadTable_Add, "agents::SAISquadTable::Add", true},
     {0x0050BA20, {0x8B, 0x44, 0x24, 0x04, 0x56}, (void *)S4R_SAISquadTable_SetFlag, "agents::SAISquadTable::SetFlag", true},
@@ -3662,6 +3664,7 @@ static const hooks::Hook kHooks[] = {
     {0x005134A0, {0x83, 0xEC, 0x1C, 0x8B, 0x44}, (void *)S4R_CAINormalSectorAI_Slot7, "sectors::CAINormalSectorAI::Slot7 (0x5134A0)"},
     {0x00512CD0, {0x56, 0x8B, 0xF1, 0xE8, 0x18}, (void *)S4R_CAINormalSectorAI_ScalarDtor, "sectors::CAINormalSectorAI::ScalarDtor (0x512CD0)"},
     {0x00513F40, {0x53, 0x8B, 0xD9, 0x57, 0x33}, (void *)S4R_CAINormalSectorAI_ChildArray_Destroy, "sectors::CAINormalSectorAI::ChildArray::Destroy (0x513F40)"},
+    {0x00513E90, {0x53, 0x56, 0x57, 0x8B, 0x7C}, (void *)S4R_CAINormalSectorAI_OrderEntryToCell, "sectors::CAINormalSectorAI::OrderEntryToCell (0x513E90)"},
     /* CAIDarkTribeSectorAI: Load (slot 5) and Save (slot 6); the sub-objects' and the other slots' code stays original */
     {0x00511A90, {0x56, 0x8B, 0x74, 0x24, 0x08}, (void *)S4R_CAIDarkTribeSectorAI_Slot1, "sectors::CAIDarkTribeSectorAI::Slot1 (slot 1)"},
     {0x00510410, {0x8B, 0x4C, 0x24, 0x04, 0x85}, (void *)S4R_CAIDarkTribeSectorAI_Slot0, "sectors::CAIDarkTribeSectorAI::Slot0 (0x510410)"},

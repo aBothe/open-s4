@@ -22,6 +22,9 @@ struct SAISquadList {
     void Refresh();
     /* 0x50B560 (thiscall, one argument p = 1-based index): removes entry p by shifting the later entries down */
     void RemoveEntry(uint32_t p);
+    /* 0x50B700 (thiscall, no argument, ret 0): Refresh, unless the time already is the game tick (0x7D8950); the original
+       tail-jumps to 0x50B6A0 */
+    void RefreshIfStale();
 };
 }
 
@@ -36,5 +39,6 @@ static_assert(sizeof(game::ai::agents::SAISquadList) == 0x18C, "SAISquadList siz
 /* hook entry points (SAISquadList.cpp) */
 void CC_THISCALL S4R_SAISquadList_Refresh(game::ai::agents::SAISquadList *self);                           /* 0x50B6A0 (ret 0) */
 void CC_THISCALL S4R_SAISquadList_RemoveEntry(game::ai::agents::SAISquadList *self, uint32_t p);           /* 0x50B560 (ret 4) */
+void CC_THISCALL S4R_SAISquadList_RefreshIfStale(game::ai::agents::SAISquadList *self);                    /* 0x50B700 (ret 0) */
 
 #endif

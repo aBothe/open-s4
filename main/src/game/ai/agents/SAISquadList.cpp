@@ -7,8 +7,8 @@
  */
 
 /*
- * SAISquadList.cpp - SAISquadList (SAISquadList.hpp): Refresh (0x50B6A0) and RemoveEntry (0x50B560), the helpers of the
- * squad tick (0x506F80, CAIAgentSquads.cpp). Both are rebuilt; the object table value 0x508230 stays original.
+ * SAISquadList.cpp - SAISquadList (SAISquadList.hpp): Refresh (0x50B6A0), RemoveEntry (0x50B560) and RefreshIfStale (0x50B700), the
+ * helpers of the squad tick (0x506F80, CAIAgentSquads.cpp). All are rebuilt; the object table value 0x508230 stays original.
  */
 #include "s4.h"
 #include "game/ai/AIConstants.hpp"
@@ -49,9 +49,24 @@ void SAISquadList::RemoveEntry(uint32_t p)
     --count;
 }
 
+/* 0x50B700 (ret 0, thiscall): RefreshIfStale. When the time is the game tick already, nothing happens; otherwise Refresh runs
+   (the original jumps to 0x50B6A0 with the same object). */
+void SAISquadList::RefreshIfStale()
+{
+    if (time != AI_GAME_TICK)
+        Refresh();
+}
+
 void CC_THISCALL S4R_SAISquadList_Refresh(SAISquadList *self)
 {
     self->Refresh();
+}
+
+void CC_THISCALL S4R_SAISquadList_RefreshIfStale(SAISquadList *self)
+{
+    self->RefreshIfStale();
+    /* not a tail call: a jump at the end would hide this function's ret 0 from tools/checkrets.py */
+    __asm__ __volatile__("" ::: "memory");
 }
 
 void CC_THISCALL S4R_SAISquadList_RemoveEntry(SAISquadList *self, uint32_t p)
