@@ -44,6 +44,8 @@ bool CC_THISCALL S4R_CClientList_Remove(CClientList *self, unsigned addr) { retu
 /* 0x572E60 (thiscall, no arguments; ret 0): the destructor body. It stores the vtable 0x603C74, runs the slot 0 of each
    client from the first up to the end pointer with flag 0 (the client's destructor, which does not free it), frees the
    array (game_delete, 0x5AFEF6) and clears the three pointers. */
+static_assert(sizeof(CClient) == 0x20, "CClient is 0x20 bytes: the destructor loop steps by 0x20 as the original");
+
 void CClientList::DestructBody()
 {
     vtable = reinterpret_cast<void **>(static_cast<uintptr_t>(0x00603C74u));
