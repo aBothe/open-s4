@@ -19,7 +19,7 @@ namespace game {
 class CInputProcessor {
 public:
     /* the object's flag bits (+0x14) of a map object in the selection. 0x200: the object is in the selection; set by the add
-       (0x4AD540, which refuses past kMaxSelected), cleared by RemoveId and gated on by CCart::HandleObjectReached. 0x400: cleared
+       (0x4AD5DE in 0x4AD540, which refuses past kMaxSelected; a second `or ..., 0x200` at 0x4AD9FE is in a routine not read yet), cleared by RemoveId and gated on by CCart::HandleObjectReached. 0x400: cleared
        together with 0x200 by RemoveId and by the death path (CMapObjectMgr_Kill); no setter is in the exe (no or/bts with 0x400
        on +0x14 found). */
     static constexpr uint32_t kFieldSelected     = 0x200;
@@ -33,6 +33,10 @@ public:
        clears the bits 0x200 and 0x400 of the object's flags (+0x14); the id is then removed from the vector (the first
        match only). When the vector becomes empty, the originals 0x4AF340 (with 0) and 0x4AF560 run. */
     void RemoveId(int id);
+
+    /* 0x4B0240 (thiscall, no arguments; ret): clears the selection. Each selected object loses bits 0x200 and 0x400 of its
+       flags; a building (kind 8) also gets virtual slot 12 of its role (+0x58). The vector is then emptied (last = first). */
+    void ClearIds();
 
     /* 0x4AA5F0 (thiscall, no stack argument; ret): stores the vtable, releases the owned blocks, then stores the final
      * vtable 0x5D7608 and frees the block at +4. */
@@ -68,5 +72,6 @@ void *CC_THISCALL S4R_CInputProcessor_DeletingDestructor(game::CInputProcessor *
 void CC_THISCALL S4R_CInputProcessor_DtorBody(game::CInputProcessor *self);                       /* 0x4AA5F0 */
 void CC_THISCALL S4R_CInputProcessor_SetBlockVtables(game::CInputProcessor *self);                /* 0x4AA680 */
 void CC_THISCALL S4R_CInputProcessor_RemoveId(game::CInputProcessor *self, int id);               /* 0x4AF230 */
+void CC_THISCALL S4R_CInputProcessor_ClearIds(game::CInputProcessor *self);                    /* 0x4B0240 */
 
 #endif
