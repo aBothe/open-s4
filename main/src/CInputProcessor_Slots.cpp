@@ -11,6 +11,8 @@
 #include "CInputProcessor.hpp"
 #include "game/CLogic.hpp"
 #include "engine/IGfxEngine.hpp"
+#include "game/net/CNetGame.hpp"
+#include "game/CPlayerManager.hpp"
 
 namespace game {
 
@@ -71,6 +73,39 @@ bool CInputProcessor::SetSelectionModeNine(int)
 {
     selectionMode = 9;
     engine::IGfxEngine::Current()->EnableIconLayer(true);
+    return true;
+}
+
+/* the send-event family: a CEvn_Logic with the local player and the given words goes to the session. The original reads the
+   first selected id from the vector; with an empty vector the original faults on the null begin, and so does this code. */
+void CInputProcessor::SendLogicToSession(unsigned type, unsigned wParam, unsigned lParam)
+{
+    engine::CEvn_Logic ev(type, wParam, static_cast<uint8_t>(game::CPlayerManager::LocalPlayer()));
+    ev.lParam = lParam;
+    if (game::net::CNetGame::Current() != nullptr) {
+        game::net::CNetGame::Current()->Send(&ev);
+    }
+}
+
+/* 0x4AC030 (slot 72; thiscall, one stack argument; ret 4) */
+bool CInputProcessor::SendOrder13A7(const uint8_t *source)
+{
+    SendLogicToSession(0x13A7, static_cast<unsigned>(*selectedIds.first), *reinterpret_cast<const uint32_t *>(source + 0xC));
+    return true;
+}
+
+/* 0x4AC0E0 (slot 76; thiscall, one stack argument; ret 4) */
+bool CInputProcessor::SendOrder13A8(const uint8_t *source)
+{
+    const unsigned wParam = (static_cast<unsigned>(*selectedIds.first) << 16) | *reinterpret_cast<const uint16_t *>(source + 8);
+    SendLogicToSession(0x13A8, wParam, *reinterpret_cast<const uint32_t *>(source + 0xC));
+    return true;
+}
+
+/* 0x4ABDA0 (slot 40; thiscall, one stack argument, unused; ret 4) */
+bool CInputProcessor::SendOrder138B(int)
+{
+    SendLogicToSession(0x138B, static_cast<unsigned>(*selectedIds.first), 0);
     return true;
 }
 
@@ -135,6 +170,27 @@ bool CC_THISCALL S4R_CInputProcessor_ToggleFlag69(game::CInputProcessor *self, i
 bool CC_THISCALL S4R_CInputProcessor_SetSelectionModeNine(game::CInputProcessor *self, int unused)
 {
     const bool r = self->SetSelectionModeNine(unused);
+    S4R_NO_TAIL_JUMP(); /* no tail jump: the thunk must end in its own ret 4 (checkrets) */
+    return r;
+}
+
+bool CC_THISCALL S4R_CInputProcessor_SendOrder13A7(game::CInputProcessor *self, const uint8_t *source)
+{
+    const bool r = self->SendOrder13A7(source);
+    S4R_NO_TAIL_JUMP(); /* no tail jump: the thunk must end in its own ret 4 (checkrets) */
+    return r;
+}
+
+bool CC_THISCALL S4R_CInputProcessor_SendOrder13A8(game::CInputProcessor *self, const uint8_t *source)
+{
+    const bool r = self->SendOrder13A8(source);
+    S4R_NO_TAIL_JUMP(); /* no tail jump: the thunk must end in its own ret 4 (checkrets) */
+    return r;
+}
+
+bool CC_THISCALL S4R_CInputProcessor_SendOrder138B(game::CInputProcessor *self, int unused)
+{
+    const bool r = self->SendOrder138B(unused);
     S4R_NO_TAIL_JUMP(); /* no tail jump: the thunk must end in its own ret 4 (checkrets) */
     return r;
 }

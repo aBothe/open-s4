@@ -109,6 +109,15 @@ public:
     bool ToggleFlag69(int unused);
     /* 0x4AE1D0 (slot 148): the selection mode (+0x50) becomes 9 and the icon layer is switched on; returns true */
     bool SetSelectionModeNine(int unused);
+    /* the send-event family: a CEvn_Logic of the given type and words, sent to the session (CNetGame::Send) when there is one */
+    static void SendLogicToSession(unsigned type, unsigned wParam, unsigned lParam);
+    /* 0x4AC030 (slot 72): sends type 0x13A7, wParam = the first selected id, lParam = the argument's +0xC; returns true */
+    bool SendOrder13A7(const uint8_t *source);
+    /* 0x4AC0E0 (slot 76): sends type 0x13A8, wParam = the first selected id in the high word and the argument's +8 word in the low
+       word, lParam = the argument's +0xC; returns true */
+    bool SendOrder13A8(const uint8_t *source);
+    /* 0x4ABDA0 (slot 40): sends type 0x138B, wParam = the first selected id, lParam 0; returns true (the argument is unused) */
+    bool SendOrder138B(int unused);
 
     /* 0x4AA5F0 (thiscall, no stack argument; ret): stores the vtable, releases the owned blocks, then stores the final
      * vtable 0x5D7608 and frees the block at +4. */
@@ -164,5 +173,8 @@ bool CC_THISCALL S4R_CInputProcessor_ReturnFalse124(game::CInputProcessor *self,
 bool CC_THISCALL S4R_CInputProcessor_ClearLogicWords(game::CInputProcessor *self, int unused);       /* 0x4AD050 */
 bool CC_THISCALL S4R_CInputProcessor_ToggleFlag69(game::CInputProcessor *self, int unused);         /* 0x4AF2E0 */
 bool CC_THISCALL S4R_CInputProcessor_SetSelectionModeNine(game::CInputProcessor *self, int unused); /* 0x4AE1D0 */
+bool CC_THISCALL S4R_CInputProcessor_SendOrder13A7(game::CInputProcessor *self, const uint8_t *source); /* 0x4AC030 */
+bool CC_THISCALL S4R_CInputProcessor_SendOrder13A8(game::CInputProcessor *self, const uint8_t *source); /* 0x4AC0E0 */
+bool CC_THISCALL S4R_CInputProcessor_SendOrder138B(game::CInputProcessor *self, int unused);            /* 0x4ABDA0 */
 
 #endif
