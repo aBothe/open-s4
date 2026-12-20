@@ -1,0 +1,23 @@
+/* game/objects/CTrojanWarShip.hpp - CTrojanWarShip (RTTI name; primary vtable 0x5CB640, slot 0). The Trojan kind of the warship:
+   the object is a CWarShip, and this class holds no fields of its own that are named yet. Only the kind getter is rebuilt here:
+   ReturnKindWord (0x46DCD0) returns the dword at 0x62C51C, a constant of the Trojan kind (the name is a guess).
+   Namespace game::simulation. */
+#ifndef S4R_CTROJANWARSHIP_HPP
+#define S4R_CTROJANWARSHIP_HPP
+
+#include "msvc6.h"
+
+namespace game::simulation {
+
+class CTrojanWarShip {
+public:
+    /* 0x46DCD0 (thiscall, no arguments; ret 0; virtual slot 0 of CTrojanWarShip 0x5CB640): returns the dword at 0x62C51C (the
+       Trojan kind's constant; the name is a guess) */
+    uint32_t ReturnKindWord();
+};
+
+}
+
+uint32_t CC_THISCALL S4R_CTrojanWarShip_ReturnKindWord(game::simulation::CTrojanWarShip *self); /* 0x46DCD0 (thiscall, ret 0) */
+
+#endif
