@@ -263,6 +263,23 @@ uint32_t game::simulation::CStatistic::PlayerWord220(uint32_t player)
     return *reinterpret_cast<const uint32_t *>(reinterpret_cast<const uint8_t *>(this) + player * 0x1128u + 0x220u);
 }
 
+/* 0x4B91A0 (thiscall, two stack arguments: the player and the slot; ret 8): one count of the slot. The player's kind table
+   (dwords from +0x114, index = slot) and its total (+0x220) both go up; the block stride is 0x1128. */
+void game::simulation::CStatistic::CountPlayerSlot(uint32_t player, uint32_t slot)
+{
+    uint8_t *block = reinterpret_cast<uint8_t *>(this) + player * 0x1128u;
+    ++reinterpret_cast<uint32_t *>(block + 0x114u)[slot];
+    ++*reinterpret_cast<uint32_t *>(block + 0x220u);
+}
+
+/* 0x4B91A0 */
+void CC_THISCALL S4R_CStatistic_CountPlayerSlot(game::simulation::CStatistic *self, uint32_t player, uint32_t slot)
+{
+    self->CountPlayerSlot(player, slot);
+    /* not a tail call: keeps the ret 8 of this function visible to tools/checkrets.py */
+    S4R_NO_TAIL_JUMP();
+}
+
 /* 0x4B9220: thunk to CStatistic::PlayerWord220 (thiscall, ret 4) */
 uint32_t CC_THISCALL S4R_CStatistic_PlayerWord220(game::simulation::CStatistic *self, uint32_t player)
 {

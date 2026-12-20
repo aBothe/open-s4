@@ -57,6 +57,9 @@ struct CStatistic {
     /* 0x4B9220 (thiscall, one stack argument: the player; ret 4): the dword at +0x220 of the player's block
        (stride 0x1128). The name is a guess: the field's meaning is not known. */
     uint32_t    PlayerWord220(uint32_t player);
+    /* 0x4B91A0 (thiscall, two stack arguments: the player and the slot; ret 8): counts one event of the slot: the player's kind
+       table (dword at +0x114 + 4 * slot) and its total (+0x220) go up. */
+    void        CountPlayerSlot(uint32_t player, uint32_t slot);
 
     /* 0x4B9240 (thiscall, one stack argument: the player; ret 4): the dword at +0x224 of the player's block
        (stride 0x1128). CountEvent (0x4B9020) adds one here for a settler event of kind class 0 (the total is +0x110). */
@@ -121,6 +124,7 @@ void CC_THISCALL S4R_CStatistic_AddToRecordA04(game::simulation::CStatistic *sel
 void CC_THISCALL S4R_CStatistic_Assign(game::simulation::CStatistic *self, game::simulation::CStatistic *src);
 void CC_THISCALL S4R_CStatistic_Add(game::simulation::CStatistic *self, int player, int kind, int amount);
 void CC_THISCALL S4R_CStatistic_Subtract(game::simulation::CStatistic *self, int player, int kind, int amount);
+void CC_THISCALL S4R_CStatistic_CountPlayerSlot(game::simulation::CStatistic *self, uint32_t player, uint32_t slot); /* 0x4B91A0 (ret 8) */
 void CC_THISCALL S4R_CStatistic_CountEvent(game::simulation::CStatistic *self, int player, int kind);
 void CC_THISCALL S4R_CStatistic_CountKindTable1(game::simulation::CStatistic *self, int player, int kind);
 void CC_THISCALL S4R_CStatistic_CountKindTable2(game::simulation::CStatistic *self, int player, int kind);

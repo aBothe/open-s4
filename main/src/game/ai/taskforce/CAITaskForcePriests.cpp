@@ -32,7 +32,25 @@ CAITaskForcePriests *CAITaskForcePriests::ScalarDtor(uint32_t flags) {
     return static_cast<CAITaskForcePriests *>(S4R_CAITaskForceEx_ScalarDtor(this, flags));
 }
 
+/* 0x516A80 (thiscall, three stack arguments, ret 0xC; returns this): the priest constructor. The base constructor (0x514690)
+   gets flagsA, the list index 3, the subtype and flagsB; then the vtable 0x5F7844 is stored and nextTime60 is cleared. */
+CAITaskForcePriests *CAITaskForcePriests::Construct(uint32_t flagsA, int32_t subtypeIn, uint32_t flagsB)
+{
+    CAITaskForce::Construct(flagsA, 3, subtypeIn, flagsB);
+    vtable = VTBL_CAITaskForcePriests;
+    nextTime60 = 0;
+    return this;
+}
+
 } /* namespace game::ai::taskforce */
+
+/* 0x516A80 */
+game::ai::taskforce::CAITaskForcePriests *CC_THISCALL S4R_CAITaskForcePriests_Construct(game::ai::taskforce::CAITaskForcePriests *self, uint32_t flagsA, int32_t subtypeIn, uint32_t flagsB) {
+    game::ai::taskforce::CAITaskForcePriests *r = self->Construct(flagsA, subtypeIn, flagsB);
+    /* not a tail call: a jump at the end would hide this function's ret 0xC from tools/checkrets.py */
+    S4R_NO_TAIL_JUMP();
+    return r;
+}
 
 game::ai::taskforce::CAITaskForce *CC_THISCALL S4R_CAITaskForcePriests_ScalarDtor_516AB0(game::ai::taskforce::CAITaskForce *self, uint32_t flags) {
     game::ai::taskforce::CAITaskForcePriests *r = reinterpret_cast<game::ai::taskforce::CAITaskForcePriests *>(self)->ScalarDtor(flags);
