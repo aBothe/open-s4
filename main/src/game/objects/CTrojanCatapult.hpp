@@ -1,0 +1,22 @@
+/* game/objects/CTrojanCatapult.hpp - CTrojanCatapult (the name is a guess: the Trojan kind of the catapult, its vtable pair is not
+   matched by RTTI yet). The object is a CCatapult, and this class holds no fields of its own that are named yet. Only the
+   body is rebuilt here: DtorBody (0x464C40) is a jump to the CCatapult base body (0x463830), so it forwards the call with the
+   same object. Namespace game::simulation. */
+#ifndef S4R_CTROJANCATAPULT_HPP
+#define S4R_CTROJANCATAPULT_HPP
+
+#include "msvc6.h"
+
+namespace game::simulation {
+
+class CTrojanCatapult {
+public:
+    /* 0x464C40 (thiscall, no arguments; ret 0): the Trojan body. A jump to CCatapult::DtorBody (0x463830) with the same this. */
+    void DtorBody();
+};
+
+}
+
+void CC_THISCALL S4R_CTrojanCatapult_DtorBody(game::simulation::CTrojanCatapult *self); /* 0x464C40 (thiscall, ret 0) */
+
+#endif
