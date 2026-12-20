@@ -396,6 +396,8 @@ public:
     static uint32_t FirstSelectedValue();
     /* 0x4A9790: the value of an object through 0x4A9710 (static, cdecl; see CInputProcessor_Slots.cpp) */
     static uint32_t ObjectValue(const uint8_t *obj);
+    /* 0x4A97C0: the object value of an id (zero for an id of zero or less; static, cdecl; see CInputProcessor_Slots.cpp) */
+    static uint32_t ObjectValueOfId(int32_t id);
     /* 0x4AABD0: the event fetch of the CStateGame event ring into a 0x20-byte buffer (static; see CInputProcessor_Slots.cpp) */
     static void FetchEvent(void *state, uint8_t *out);
     /* 0x4A99F0: builds the event list at +8 with the 148 handler entries (see CInputProcessor_Slots.cpp) */
@@ -558,6 +560,9 @@ void CC_THISCALL S4R_ListClear(void *list); /* 0x59B8B0 */
 int32_t CC_THISCALL S4R_ListFindFree(void *list, uint32_t tag, int32_t key); /* 0x59B990 */
 void CC_THISCALL S4R_ListForward(void *list, uint32_t first, uint32_t second); /* 0x59BB90 */
 uint32_t CC_CDECL S4R_CInputProcessor_ObjectValue(const uint8_t *obj); /* 0x4A9790 */
+uint32_t CC_CDECL S4R_CInputProcessor_ObjectValueOfId(int32_t id); /* 0x4A97C0 */
+uint32_t CC_CDECL S4R_CInputProcessor_ForwardToObject41E0B0(uint32_t first, uint32_t second, uint32_t id); /* 0x4268D0 */
+uint32_t CC_CDECL S4R_CInputProcessor_ForwardToObject436E20(uint32_t first, uint32_t second, uint32_t id); /* 0x4268F0 */
 bool CC_THISCALL S4R_CInputProcessor_SendOrder138F(game::CInputProcessor *self, const uint8_t *source); /* 0x4AC490 */
 bool CC_THISCALL S4R_CInputProcessor_SendOrder1390(game::CInputProcessor *self, const uint8_t *source); /* 0x4AC550 */
 

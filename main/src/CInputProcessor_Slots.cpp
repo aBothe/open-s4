@@ -3667,3 +3667,41 @@ uint32_t CC_CDECL S4R_CInputProcessor_ObjectValue(const uint8_t *obj)
 {
     return game::CInputProcessor::ObjectValue(obj);
 }
+
+namespace game {
+
+/* 0x4A97C0 (object value of an id; cdecl, one argument (the id), ret 0): zero for an id of zero or less; else the value of the object of
+   the id (table 0x738A4C) through ObjectValue (0x4A9790). */
+uint32_t CInputProcessor::ObjectValueOfId(int32_t id)
+{
+    if (id <= 0) {
+        return 0u;
+    }
+    uint8_t *const obj = *reinterpret_cast<uint8_t *const *>(0x00738A4Cu + 4u * static_cast<uint32_t>(id));
+    return ObjectValue(obj);
+}
+
+} // namespace game
+
+uint32_t CC_CDECL S4R_CInputProcessor_ObjectValueOfId(int32_t id)
+{
+    return game::CInputProcessor::ObjectValueOfId(id);
+}
+
+/* 0x4268D0 (entity forwarder to 0x41E0B0; cdecl with three arguments (first, second, id), ret 0): the object of the id (table 0x738A4C)
+   is the target; ecx is its field at +0x58 and the callee takes the two arguments (first, then second) on the stack; returns the callee's
+   value. No null check (the original reads the table entry at once). */
+uint32_t CC_CDECL S4R_CInputProcessor_ForwardToObject41E0B0(uint32_t first, uint32_t second, uint32_t id)
+{
+    uint8_t *const obj = *reinterpret_cast<uint8_t *const *>(0x00738A4Cu + 4u * id);
+    const uint32_t self = *reinterpret_cast<const uint32_t *>(obj + 0x58);
+    return ((uint32_t (CC_THISCALL *)(uint32_t, uint32_t, uint32_t))0x0041E0B0u)(self, first, second);
+}
+
+/* 0x4268F0 (entity forwarder to 0x436E20; same shape as 0x4268D0 with the callee at 0x436E20) */
+uint32_t CC_CDECL S4R_CInputProcessor_ForwardToObject436E20(uint32_t first, uint32_t second, uint32_t id)
+{
+    uint8_t *const obj = *reinterpret_cast<uint8_t *const *>(0x00738A4Cu + 4u * id);
+    const uint32_t self = *reinterpret_cast<const uint32_t *>(obj + 0x58);
+    return ((uint32_t (CC_THISCALL *)(uint32_t, uint32_t, uint32_t))0x00436E20u)(self, first, second);
+}
