@@ -318,7 +318,7 @@ unsigned CSettler::AddHealthCapped(int amount)
         }
     }
     health = (uint8_t)cap;
-    return health;
+    return 0; /* 0x4547FC: the capped branch returns 0 (xor eax) after storing the cap in health */
 }
 
 }
