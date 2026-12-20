@@ -319,6 +319,7 @@
 #include "game/CSettlers.hpp"
 #include "game/CDecoObjects.hpp"
 #include "game/PlayerTable.hpp"
+#include "io/PackedEncoder.hpp"
 #include "game/CFerrySearch.hpp"
 #include "game/roles/CEventHelper.hpp"
 #include "game/CPersistenceRegistry.hpp"
@@ -1719,6 +1720,9 @@ static const hooks::Hook kHooks[] = {
     {0x00599CB0, {0x8A, 0x44, 0x24, 0x04, 0x56}, (void *)S4R_CConfigManager_ScalarDeleting, "config::CConfigManager::ScalarDeleting (0x599CB0; thiscall; ret 4)"},
     {0x00403B20, {0x56, 0x8B, 0xF1, 0xE8, 0x18}, (void *)S4R_CFile_ScalarDeleting, "io::CFile::ScalarDeleting (0x403B20; thiscall; ret 4)"},
     {0x00572CC0, {0x56, 0x8B, 0xF1, 0xE8, 0xA8}, (void *)S4R_CClient_ScalarDeleting, "game::net::CClient::ScalarDeleting (0x572CC0; thiscall; ret 4)"},
+    {0x00572E60, {0x53, 0x56, 0x57, 0x8B, 0xF9}, (void *)S4R_CClientList_DestructBody, "game::net::CClientList::DestructBody (0x572E60; thiscall; ret 0)"},
+    {0x005891F0, {0x8B, 0x44, 0x24, 0x10, 0x8B}, (void *)io::S4R_PackedBlock, "io::PackedEncoder::Block wrapper (0x5891F0; cdecl; ret 0)"},
+    {0x00418530, {0x8A, 0x0D, 0xCC, 0xCD, 0x68}, (void *)S4R_FreeAnimalBlock, "game::animals::FreeBlock (0x418530; cdecl; ret 0)"},
     {0x0044F9F0, {0x56, 0x8B, 0xF1, 0xE8, 0x38}, (void *)S4R_CHunterRole_ScalarDtor, "game::roles::settlers::CHunterRole::ScalarDtor (0x44F9F0; thiscall; ret 4)"},
     {0x004B2710, {0x56, 0x8B, 0xF1, 0xE8, 0x18}, (void *)S4R_CLogic_ScalarDtor, "game::simulation::CLogic::ScalarDtor (0x4B2710; thiscall; ret 4)"},
     {0x004039D0, {0x56, 0x8B, 0xF1, 0xE8, 0x08}, (void *)S4R_CMapFile_ScalarDtor, "io::CMapFile::ScalarDtor (0x4039D0; thiscall; ret 4)"},
