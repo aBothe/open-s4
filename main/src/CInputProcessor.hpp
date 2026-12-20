@@ -382,6 +382,12 @@ public:
     void RunUpdatePump();
     /* 0x4AFE90 (thiscall, three stack arguments: player, pos, flag; ret 0xC; returns false): the drag window of the player; see the .cpp. */
     bool InsertTileWindow(uint32_t player, uint32_t pos, uint32_t flag);
+    /* 0x4AF740: the hover cell of the cursor (see CInputProcessor_Slots.cpp) */
+    void HoverStep();
+    /* 0x4AEFD0: the spiral pick around (x, y) (see CInputProcessor_Slots.cpp) */
+    void SelectSpiralObjects(int32_t x, int32_t y);
+    /* 0x4AED70: the object id picked at (x, y), or zero (see CInputProcessor_Slots.cpp) */
+    uint32_t PickObjectIdAt(int32_t x, int32_t y);
     /* 0x4AB0C0 (table entry) is the same routine with the lookup 0x426040 (a wrapper of 0x426090, thiscall on 0x6E4F80) */
     /* 0x4AC490 (type 0x138F): the packed words of SendFirstAndArgumentWords; true */
     bool SendOrder138F(const uint8_t *source);
@@ -522,6 +528,9 @@ void CC_THISCALL S4R_CInputProcessor_CallUpdateClearFlag34(game::CInputProcessor
 void CC_THISCALL S4R_CInputProcessor_UpdateKeyedSelection(game::CInputProcessor *self); /* 0x4AEA30 */
 void CC_THISCALL S4R_CInputProcessor_RunUpdatePump(game::CInputProcessor *self); /* 0x4AAA80 */
 bool CC_THISCALL S4R_CInputProcessor_InsertTileWindow(game::CInputProcessor *self, uint32_t player, uint32_t pos, uint32_t flag); /* 0x4AFE90 */
+void CC_THISCALL S4R_CInputProcessor_HoverStep(game::CInputProcessor *self); /* 0x4AF740 */
+void CC_THISCALL S4R_CInputProcessor_SelectSpiralObjects(game::CInputProcessor *self, int32_t x, int32_t y); /* 0x4AEFD0 */
+uint32_t CC_THISCALL S4R_CInputProcessor_PickObjectIdAt(game::CInputProcessor *self, int32_t x, int32_t y); /* 0x4AED70 */
 bool CC_THISCALL S4R_CInputProcessor_SendOrder138F(game::CInputProcessor *self, const uint8_t *source); /* 0x4AC490 */
 bool CC_THISCALL S4R_CInputProcessor_SendOrder1390(game::CInputProcessor *self, const uint8_t *source); /* 0x4AC550 */
 

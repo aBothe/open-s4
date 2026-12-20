@@ -2757,3 +2757,322 @@ bool CC_THISCALL S4R_CInputProcessor_InsertTileWindow(game::CInputProcessor *sel
     S4R_NO_TAIL_JUMP(); /* no tail jump: the thunk must end in its own ret 0xC (checkrets) */
     return r;
 }
+
+
+namespace game {
+
+/* 0x4AF740 (hover step; thiscall, no arguments; ret 0): the cell under the cursor. Called by UpdateSelectionMode (0x4AF680).
+   A changed cell first records the old cell (0x4B0940, boundary) when this+0x1C is set, then inserts the value of the new cell and of
+   its six neighbours into the icon map. The tail sets the icon of the cell (10..17 or 74) and shows the gfx marker and the building image.
+   On an unchanged cell the tail still runs, as in the original (0x4AF7FB -> 0x4AF976). */
+void CInputProcessor::HoverStep()
+{
+    uint8_t *self = reinterpret_cast<uint8_t *>(this);
+    const uint32_t bound = *reinterpret_cast<const uint32_t *>(0x006829A8u);
+    /* gate: the cached cell must lie inside [0, bound) on both axes, else it is reset to (0, 0) */
+    if (*reinterpret_cast<const uint32_t *>(0x00794F0Cu) >= bound || *reinterpret_cast<const uint32_t *>(0x00794F10u) >= bound) {
+        *reinterpret_cast<uint32_t *>(0x00794F0Cu) = 0;
+        *reinterpret_cast<uint32_t *>(0x00794F10u) = 0;
+    }
+    const uint32_t type = *reinterpret_cast<const uint32_t *>(self + 0x10);
+    /* 0x4262C0 (boundary; cdecl, one argument; ret 0; the record kind is seven) */
+    uint32_t code = 0x0Au;
+    if (((uint8_t (CC_CDECL *)(uint32_t))0x004262C0u)(type) != 0) {
+        code = 0x4Au;
+    }
+    void *const state = *reinterpret_cast<void *const *>(0x00A32A04u);
+    void *const gfx = *reinterpret_cast<void *const *>(0x00A32A08u);
+    const int32_t mouseX = *reinterpret_cast<const int32_t *>(reinterpret_cast<const uint8_t *>(state) + 0x40);
+    const int32_t mouseY = *reinterpret_cast<const int32_t *>(reinterpret_cast<const uint8_t *>(state) + 0x44);
+    int32_t curX = 0;
+    int32_t curY = 0;
+    const int32_t hit = ((int32_t (CC_STDCALL *)(void *, int32_t, int32_t, int32_t *, int32_t *))IAT_PTR(0x005C1224))(
+        gfx, mouseX, mouseY, &curX, &curY);
+    if (hit < 0 || static_cast<uint32_t>(curX) >= bound || static_cast<uint32_t>(curY) >= bound) {
+        curX = 0;
+        curY = 0;
+    }
+    const uint32_t player = *reinterpret_cast<const uint32_t *>(0x007D2080u);
+    const int32_t cachedX = *reinterpret_cast<const int32_t *>(0x00794F0Cu);
+    const int32_t cachedY = *reinterpret_cast<const int32_t *>(0x00794F10u);
+    if (curX != cachedX || curY != cachedY) {
+        const uint32_t pending = *reinterpret_cast<const uint32_t *>(self + 0x1C);
+        if (pending != 0) {
+            uint8_t kind = static_cast<uint8_t>(pending);
+            /* 0x4B0940 (boundary; thiscall on the icon map; key x, row y, pointer to the byte; ret 0xC) */
+            ((void (CC_THISCALL *)(void *, int32_t, int32_t, uint8_t *))0x004B0940u)(
+                *reinterpret_cast<void *const *>(0x00681CECu), cachedX, cachedY, &kind);
+            *reinterpret_cast<uint32_t *>(self + 0x1C) = 0;
+        }
+        /* the value of the new cell: the building count (0x427610, boundary) plus the code, or zero */
+        const int32_t count = ((int32_t (CC_THISCALL *)(void *, int32_t, int32_t, uint32_t, uint32_t, uint32_t))0x00427610u)(
+            reinterpret_cast<void *>(0x006E4F80u), curX, curY, player, type, 0u);
+        uint8_t value = 0;
+        if (count > 0) {
+            value = static_cast<uint8_t>(static_cast<uint32_t>(count) + code - 1u);
+        }
+        ((void (CC_THISCALL *)(void *, int32_t, int32_t, uint8_t *))0x004B0940u)(
+            *reinterpret_cast<void *const *>(0x00681CECu), curX, curY, &value);
+        /* the six neighbours (table 0x5F7F68, pairs dx, dy), those inside the map */
+        const int32_t *offsets = reinterpret_cast<const int32_t *>(0x005F7F68u);
+        for (int i = 0; i < 6; ++i) {
+            const int32_t nx = curX + offsets[2 * i];
+            const int32_t ny = curY + offsets[2 * i + 1];
+            if (static_cast<uint32_t>(nx) >= bound || static_cast<uint32_t>(ny) >= bound) {
+                continue;
+            }
+            const int32_t n = ((int32_t (CC_THISCALL *)(void *, int32_t, int32_t, uint32_t, uint32_t, uint32_t))0x00427610u)(
+                reinterpret_cast<void *>(0x006E4F80u), nx, ny, player, type, 0u);
+            if (n > 0) {
+                InsertIconNode(ny, nx, static_cast<uint8_t>(static_cast<uint32_t>(n) + code - 1u));
+            } else {
+                InsertIconNode(ny, nx, 0);
+            }
+        }
+    }
+    /* the tail: the icon of the cell */
+    S4R_GfxIconSelect(curY);
+    const uint8_t icon = S4R_GfxIconGet(static_cast<uint32_t>(curX));
+    if (icon == 0) {
+        *reinterpret_cast<uint8_t *>(0x00794EFCu) = 0;
+        ((void (CC_STDCALL *)(void *, void *))IAT_PTR(0x005C11A0))(gfx, reinterpret_cast<void *>(0x00794C20u));
+        return;
+    }
+    if (icon >= 10 && icon <= 17) {
+        *reinterpret_cast<uint32_t *>(self + 0x1C) = icon;
+        *reinterpret_cast<int32_t *>(0x00794F0Cu) = curX;
+        *reinterpret_cast<int32_t *>(0x00794F10u) = curY;
+        InsertIconNode(curY, curX, static_cast<uint8_t>(icon - code + 0x12u));
+    } else if (icon == 0x4A) {
+        *reinterpret_cast<uint32_t *>(self + 0x1C) = icon;
+        *reinterpret_cast<int32_t *>(0x00794F0Cu) = curX;
+        *reinterpret_cast<int32_t *>(0x00794F10u) = curY;
+        InsertIconNode(curY, curX, 0x4Bu);
+    }
+    /* the common tail: the gfx marker of the cell, the building image, the marker is set */
+    *reinterpret_cast<int32_t *>(0x00794C24u) = curX;
+    *reinterpret_cast<int32_t *>(0x00794C20u) = 1;
+    *reinterpret_cast<int32_t *>(0x00794C28u) = curY;
+    *reinterpret_cast<uint8_t *>(0x00794EFCu) = 1;
+    uint32_t arg3 = type;
+    if (type == 0x1Fu || type == 0x20u) {
+        const uint32_t arg4 = (type == 0x1Fu) ? 0x3Au : 0x34u;
+        /* 0x427DD0 (boundary; thiscall on 0x6E4F80; x, row, player, kind; ret 0x10) */
+        arg3 = static_cast<uint32_t>(((int32_t (CC_THISCALL *)(void *, int32_t, int32_t, uint32_t, uint32_t))0x00427DD0u)(
+            reinterpret_cast<void *>(0x006E4F80u), curX, curY, player, arg4));
+    }
+    const uint32_t recordField = *reinterpret_cast<const uint32_t *>(0x007D19B4u + player * 0x30u);
+    /* 0x586370 (thiscall on [0xA32A1C]; buffer, record field, arg3, 1, 0; ret 0x14) */
+    ((void (CC_THISCALL *)(void *, void *, uint32_t, uint32_t, uint32_t, uint32_t))0x00586370u)(
+        *reinterpret_cast<void *const *>(0x00A32A1Cu), reinterpret_cast<void *>(0x00794C2Cu), recordField, arg3, 1u, 0u);
+    ((void (CC_STDCALL *)(void *, void *))IAT_PTR(0x005C11A0))(gfx, reinterpret_cast<void *>(0x00794C20u));
+}
+
+} // namespace game
+
+void CC_THISCALL S4R_CInputProcessor_HoverStep(game::CInputProcessor *self)
+{
+    self->HoverStep();
+}
+
+
+namespace game {
+
+/* 0x4AEFD0 (spiral pick; thiscall, two stack arguments x and y; ret 8; the result is zero and not used by the caller 0x4AC99B).
+   Walks the spiral offsets at 0x66E6ED (4 bytes each: dx at -1, dy at 0, signed) around (x, y): 3000 offsets, or 19823 when the flag at
+   0x794F04 is set. An object of the player (kind byte >> 4 equals the player at 0x7D2080; flags 0x3000000 set and either 0x2000 set or
+   kind byte 8) whose 0x4A9790 value equals this+0x4C and whose record word (0x9040FC + 20 * tile word) equals the kind word 0x794F08
+   gets flag 0x200, and its id (word +8) is appended to the selection vector 0x794C08 (InsertN). Gates: the vector holds 100 ids or more,
+   or this+0x4C is 0x10000 with ids present, or the kind word is not positive. The loop ends after 100 ids or after an object of kind 8. */
+void CInputProcessor::SelectSpiralObjects(int32_t x, int32_t y)
+{
+    uint8_t *self = reinterpret_cast<uint8_t *>(this);
+    const uint32_t player = *reinterpret_cast<const uint32_t *>(0x007D2080u);
+    const uint32_t begin = *reinterpret_cast<const uint32_t *>(0x00794C0Cu);
+    const uint32_t end = *reinterpret_cast<const uint32_t *>(0x00794C10u);
+    if (begin != 0 && ((end - begin) >> 1) >= 100u) {
+        return;
+    }
+    if (*reinterpret_cast<const uint32_t *>(self + 0x4C) == 0x10000u && begin != 0 && ((end - begin) >> 1) >= 1u) {
+        return;
+    }
+    const int32_t kind = *reinterpret_cast<const int32_t *>(0x00794F08u);
+    if (kind <= 0) {
+        return;
+    }
+    const uint32_t flag = *reinterpret_cast<const uint32_t *>(0x00794F04u);
+    const int32_t iterations = 0xBB8 + (flag != 0 ? 0x41B7 : 0);
+    const uint32_t width = *reinterpret_cast<const uint32_t *>(0x006829A8u);
+    const uint16_t *const idMap = *reinterpret_cast<const uint16_t *const *>(0x00681E08u);
+    const uint16_t *const tileWords = *reinterpret_cast<const uint16_t *const *>(0x00681DFCu);
+    const int8_t *spiral = reinterpret_cast<const int8_t *>(0x0066E6EDu);
+    for (int32_t i = 0; i < iterations; ++i, spiral += 4) {
+        const int32_t nx = x + spiral[-1];
+        const int32_t ny = y + spiral[0];
+        if (static_cast<uint32_t>(nx) >= width || static_cast<uint32_t>(ny) >= width) {
+            continue;
+        }
+        const uint16_t id = idMap[static_cast<uint32_t>(ny) * width + static_cast<uint32_t>(nx)];
+        if (id == 0) {
+            continue;
+        }
+        uint8_t *const obj = *reinterpret_cast<uint8_t *const *>(0x00738A4Cu + 4u * id);
+        if (obj == nullptr || (static_cast<uint32_t>(obj[0x20] >> 4) != player)) {
+            continue;
+        }
+        const uint32_t flags = *reinterpret_cast<const uint32_t *>(obj + 0x14);
+        if ((flags & 0x3000000u) == 0) {
+            continue;
+        }
+        if ((flags & 0x2000u) == 0 && obj[0x0A] != 8) {
+            continue;
+        }
+        /* 0x4A9790 (boundary; cdecl, one argument; ret 0) */
+        const uint32_t value = ((uint32_t (CC_CDECL *)(void *))0x004A9790u)(obj);
+        if (value != *reinterpret_cast<const uint32_t *>(self + 0x4C)) {
+            continue;
+        }
+        const uint32_t pos = *reinterpret_cast<const uint32_t *>(obj + 0x18);
+        const uint32_t tileIndex = static_cast<uint32_t>(static_cast<int32_t>(pos) >> 16) * width + (pos & 0xFFFFu);
+        const uint8_t *const record = reinterpret_cast<const uint8_t *>(0x009040FCu) + 20u * tileWords[tileIndex];
+        if ((*reinterpret_cast<const uint32_t *>(record) & 0xFFFFu) != static_cast<uint32_t>(kind)) {
+            continue;
+        }
+        /* flag 0x200 is set; the value is the id word (+8) in the low half and the high half of the flags */
+        const uint32_t flags2 = *reinterpret_cast<const uint32_t *>(obj + 0x14) | 0x200u;
+        *reinterpret_cast<uint32_t *>(obj + 0x14) = flags2;
+        uint32_t valueWord = (flags2 & 0xFFFF0000u) | *reinterpret_cast<const uint16_t *>(obj + 0x08);
+        /* 0x41E3F0 (boundary; thiscall on 0x794C08; end position, count 1, value pointer; ret 0xC; the InsertN of the vector) */
+        ((void (CC_THISCALL *)(void *, void *, uint32_t, uint32_t *))0x0041E3F0u)(
+            reinterpret_cast<void *>(0x00794C08u), *reinterpret_cast<void *const *>(0x00794C10u), 1u, &valueWord);
+        if (obj[0x0A] == 8) {
+            return;
+        }
+        const uint32_t begin2 = *reinterpret_cast<const uint32_t *>(0x00794C0Cu);
+        const uint32_t end2 = *reinterpret_cast<const uint32_t *>(0x00794C10u);
+        if (begin2 != 0 && ((end2 - begin2) >> 1) >= 100u) {
+            return;
+        }
+    }
+}
+
+} // namespace game
+
+void CC_THISCALL S4R_CInputProcessor_SelectSpiralObjects(game::CInputProcessor *self, int32_t x, int32_t y)
+{
+    self->SelectSpiralObjects(x, y);
+}
+
+
+namespace game {
+
+/* 0x4AED70 (pick; thiscall, x and y stack arguments, ret 8; returns the picked object id or 0). Callers: SelectAtPosition (0x4AC900)
+   and UpdateSelectionMode's neighbour (0x4AC6D0), through a pointer. Loop A (count = word 0x66E5C6 + 1 offsets of the spiral table
+   at 0x66E6ED) calls 0x442240 for each object of the player with flags 0x6000 inside the map. The candidate list is then built by
+   0x4AEBE0 (boundary). A found id is returned after 0x434930 (boundary; a no-op on disk) and the free of the list begin (0x5AFEF6).
+   Otherwise loop B (count = word 0x66E5D2 + 1) takes the first id of the map 0x681E08 (or 0x6829A4 when that is zero) that is an object
+   of the player with flags 0x6000 or kind 8, failing for kind 1 after index 1.
+   The original's SEH frame (scope table 0x5B68F8, try region around the body) is not reproduced: the body does not raise. */
+uint32_t CInputProcessor::PickObjectIdAt(int32_t x, int32_t y)
+{
+    /* the candidate vector of 0x4AEBE0 and 0x442240: SUShortVector layout (+4 begin, +8 end, +0xC capacity) */
+    struct Candidates {
+        uint32_t unused;
+        uint32_t begin;
+        uint32_t end;
+        uint32_t capacity;
+    };
+    Candidates cand = {0u, 0u, 0u, 0u};
+    const uint32_t width = *reinterpret_cast<const uint32_t *>(0x006829A8u);
+    const uint16_t *const idMap = *reinterpret_cast<const uint16_t *const *>(0x00681E08u);
+    const uint32_t player = *reinterpret_cast<const uint32_t *>(0x007D2080u);
+    const int8_t *spiral = reinterpret_cast<const int8_t *>(0x0066E6EDu);
+
+    const uint32_t countA = static_cast<uint32_t>(*reinterpret_cast<const uint16_t *>(0x0066E5C6u)) + 1u;
+    for (uint32_t i = 0; i < countA; ++i, spiral += 4) {
+        const int32_t nx = x + spiral[-1];
+        const int32_t ny = y + spiral[0];
+        if (static_cast<uint32_t>(nx) >= width || static_cast<uint32_t>(ny) >= width) {
+            continue;
+        }
+        const uint16_t id = idMap[static_cast<uint32_t>(ny) * width + static_cast<uint32_t>(nx)];
+        if (id == 0) {
+            continue;
+        }
+        uint8_t *const obj = *reinterpret_cast<uint8_t *const *>(0x00738A4Cu + 4u * id);
+        if (static_cast<uint32_t>(obj[0x20] >> 4) != player) {
+            continue;
+        }
+        if ((*reinterpret_cast<const uint32_t *>(obj + 0x14) & 0x6000u) == 0) {
+            continue;
+        }
+        uint32_t idValue = id;
+        /* 0x442240 (boundary; thiscall on the candidates; the end value and the id pointer; ret 8; the result is not used) */
+        ((void (CC_THISCALL *)(void *, uint32_t, uint32_t *))0x00442240u)(
+            reinterpret_cast<void *>(&cand), cand.end, &idValue);
+    }
+
+    /* 0x4AEBE0 (boundary; stdcall, the candidates out pointer, x and y; ret 0xC; the ecx argument is ignored) */
+    const uint32_t found = ((uint32_t (CC_STDCALL *)(void *, int32_t, int32_t))0x004AEBE0u)(
+        reinterpret_cast<void *>(&cand), x, y);
+    if (found != 0) {
+        /* 0x434930 (boundary; thiscall on the candidates; begin, end; ret 8; a bare ret on disk) */
+        ((void (CC_THISCALL *)(void *, uint32_t, uint32_t))0x00434930u)(reinterpret_cast<void *>(&cand), cand.begin, cand.end);
+        /* 0x5AFEF6 (boundary; cdecl operator delete of the candidates begin) */
+        ((void (CC_CDECL *)(void *))0x005AFEF6u)(reinterpret_cast<void *>(cand.begin));
+        return found;
+    }
+
+    const uint16_t *const tileIds = *reinterpret_cast<const uint16_t *const *>(0x006829A4u);
+    const uint32_t countB = static_cast<uint32_t>(*reinterpret_cast<const uint16_t *>(0x0066E5D2u)) + 1u;
+    spiral = reinterpret_cast<const int8_t *>(0x0066E6EDu);
+    uint32_t result = 0;
+    bool failed = false;
+    for (uint32_t i = 0; i < countB && !failed; ++i, spiral += 4) {
+        const int32_t nx = x + spiral[-1];
+        const int32_t ny = y + spiral[0];
+        if (static_cast<uint32_t>(nx) >= width || static_cast<uint32_t>(ny) >= width) {
+            continue;
+        }
+        const uint32_t index = static_cast<uint32_t>(ny) * width + static_cast<uint32_t>(nx);
+        const uint16_t id = idMap[index];
+        if (id != 0) {
+            uint8_t *const obj = *reinterpret_cast<uint8_t *const *>(0x00738A4Cu + 4u * id);
+            if (static_cast<uint32_t>(obj[0x20] >> 4) != player) {
+                continue;
+            }
+            if ((*reinterpret_cast<const uint32_t *>(obj + 0x14) & 0x6000u) == 0 && obj[0x0A] != 8) {
+                continue;
+            }
+            /* test C: a kind 1 object after index 1 fails the whole pick */
+            if (obj[0x0A] == 1 && i > 1) {
+                failed = true;
+                break;
+            }
+            result = id;
+            break;
+        }
+        const uint16_t tileId = tileIds[index];
+        if (tileId == 0) {
+            continue;
+        }
+        uint8_t *const obj = *reinterpret_cast<uint8_t *const *>(0x00738A4Cu + 4u * tileId);
+        if (static_cast<uint32_t>(obj[0x20] >> 4) != player) {
+            continue;
+        }
+        if (obj[0x0A] == 8) {
+            result = tileId;
+            break;
+        }
+    }
+    /* the exit: the candidates begin is freed (0x5AFEF6); the result is the found id or zero */
+    ((void (CC_CDECL *)(void *))0x005AFEF6u)(reinterpret_cast<void *>(cand.begin));
+    return failed ? 0u : result;
+}
+
+} // namespace game
+
+uint32_t CC_THISCALL S4R_CInputProcessor_PickObjectIdAt(game::CInputProcessor *self, int32_t x, int32_t y)
+{
+    return self->PickObjectIdAt(x, y);
+}
