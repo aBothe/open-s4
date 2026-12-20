@@ -58,7 +58,6 @@ using game::simulation::CObjectList;
 
 /* original functions still called (their calling convention and stack cleanup as in the disassembly) */
 #define ORIG_45E4F0      ((uint8_t (CC_THISCALL *)(void *, game::simulation::ObjectBase *))0x0045E4F0)       /* ret 4: the carry check */
-#define ORIG_45D8A0(p)   ((void (CC_THISCALL *)(void *))0x0045D8A0)(p)                                        /* ret 0: the list destructor */
 #define ORIG_452FF0(s)   ((uint32_t (CC_STDCALL *)(void *))0x00452FF0)(s)                                    /* stdcall, one argument: the random interval of the settler (not identified) */
 #define ORIG_41A8C0(obj, a) ((void (CC_THISCALL *)(void *, int))0x0041A8C0)(obj, a)                         /* thiscall (ecx = obj), one argument, ret 4: the object's release of the carry (not identified) */
 
@@ -195,10 +194,36 @@ uint32_t CThiefRole::Slot0Value() const
 /* 0x45D880 (thiscall, one argument: the flags; ret 4) */
 CThiefRole *CThiefRole::ScalarDelete(unsigned flags)
 {
-    ORIG_45D8A0(this);
+    DtorBody();
     if (flags & 1)
         CALL_OPERATOR_DELETE(this);
     return this;
+}
+
+/* 0x45D8A0 (thiscall, no arguments; ret 0): the destructor body. The vptr is 0x5C98C0 at first; the queue's nodes are unlinked
+   (next and prev pointers, next read before the free) and freed, each one lowering the count at queue+8; the sentinel is freed,
+   then the queue's sentinel and count are zeroed and ResetBaseVtable (0x452CB0) runs last. */
+void CThiefRole::DtorBody()
+{
+    typedef void (CC_CDECL *FreeFn)(void *);
+    const FreeFn freeBlock = reinterpret_cast<FreeFn>(0x005AFEF6);
+    *reinterpret_cast<void **>(this) = reinterpret_cast<void *>(0x005C98C0);
+    game::simulation::EntityTaskNode *const head = queue.sentinel;
+    game::simulation::EntityTaskNode *node = *reinterpret_cast<game::simulation::EntityTaskNode **>(head);
+    while (node != head) {
+        game::simulation::EntityTaskNode *const next = *reinterpret_cast<game::simulation::EntityTaskNode **>(node);
+        game::simulation::EntityTaskNode *const prev =
+            *reinterpret_cast<game::simulation::EntityTaskNode **>(reinterpret_cast<uint8_t *>(node) + 4);
+        *reinterpret_cast<game::simulation::EntityTaskNode **>(prev) = next;
+        *reinterpret_cast<game::simulation::EntityTaskNode **>(reinterpret_cast<uint8_t *>(next) + 4) = prev;
+        freeBlock(node);
+        --queue.size;
+        node = next;
+    }
+    freeBlock(head);
+    queue.sentinel = nullptr;
+    queue.size = 0;
+    ISelectableSettlerRole::ResetBaseVtable();
 }
 
 /* 0x45DC10 (thiscall, one argument: the settler; ret 4) */
@@ -533,6 +558,14 @@ CC_THISCALL uint32_t S4R_CThiefRole_Slot0Value(game::roles::settlers::CThiefRole
 CC_THISCALL game::roles::settlers::CThiefRole *S4R_CThiefRole_ScalarDelete(game::roles::settlers::CThiefRole *self, unsigned flags)
 {
     return self->ScalarDelete(flags);
+}
+
+/* the thunk of CThiefRole::DtorBody (0x45D8A0): the original ends in a plain ret */
+CC_THISCALL void S4R_CThiefRole_DtorBody(game::roles::settlers::CThiefRole *self)
+{
+    self->DtorBody();
+    /* not a tail call: a jump at the end would hide this slot's ret from tools/checkrets.py */
+    S4R_NO_TAIL_JUMP();
 }
 
 CC_THISCALL void *S4R_CThiefRole_CreateTask(game::roles::settlers::CThiefRole *self, game::simulation::ObjectBase *settler)

@@ -30,6 +30,15 @@ public:
     /* 0x49A900 (thiscall, one argument: the index, ret 4): the word of the index in the table at +0x24, zero-extended (the reader
        of AddToWord24; the table has no named field yet) */
     uint32_t Word24(int index);
+    /* 0x49C2C0 (thiscall, one argument: the key, ret 4): scans the constant table at 0x64FFE0 (entries of key and value dwords;
+       a zero key ends it) for the key; the value of the match is the slot index, and the result is the signed byte of the
+       sector at +0x2A9 + slot, or 0 when the value is -1 (the terminator's value). Called by CEcoManager::Slot37. */
+    int32_t KeyValueByte(uint32_t key);
+    /* 0x49BF00 (thiscall, two stack arguments: the key and the value, ret 8): scans the table at 0x64FFB0 (8-byte entries, key then
+       slot; a zero key ends it) for the key. A slot of -1 returns the last key read (the match, or 0). Otherwise the word
+       at 0x72CDD8 + 4 * (67 * owner + the key) goes with the signed byte at +0x2A4 + slot and the value into the clamp 0x49BCF0
+       (thiscall, three stack arguments, ret 0xC), whose result is stored as a byte at +0x2A4 + slot and returned. */
+    int32_t KeyedSectorByte(uint32_t key, int32_t value);
 
     /* the priorities of the sector's goods (CEcoSector_Priority.cpp); the Get functions do nothing for a null record */
     void GetSupplyPriorities(info::CGoodDistributionInfo *record);      /* 0x49cc40 (ret 4): the buildings supplied with record->good */
@@ -60,6 +69,8 @@ static_assert(offsetof(CEcoSector, v198) == 0x198, "CEcoSector::v198");
 }
 
 void CC_THISCALL S4R_CEcoSector_ReleaseV198Entries(game::ecosector::CEcoSector *self); /* 0x49E210 */
+int32_t CC_THISCALL S4R_CEcoSector_KeyValueByte(game::ecosector::CEcoSector *self, uint32_t key); /* 0x49C2C0 */
+int32_t CC_THISCALL S4R_CEcoSector_KeyedSectorByte(game::ecosector::CEcoSector *self, uint32_t key, int32_t value); /* 0x49BF00 */
 
 uint32_t CC_THISCALL S4R_CEcoSector_ClassWord(game::ecosector::CEcoSector *self);
 int  CC_THISCALL S4R_CEcoSector_FirstId(game::ecosector::CEcoSector *self, int slot);
