@@ -61,6 +61,12 @@ public:
     static void UpdateCellNeighbourhood(int cellX, int cellY);
     /* 0x50E980 (cdecl, ret 0): UpdateCellNeighbourhood(x >> 4, y >> 4), the position (x, y) of the map (whole cells) to its block. Static. */
     static void UpdateAroundPosition(int x, int y);
+    /* 0x50E890 (cdecl, no arguments, ret 0): StepCursor. When the flag at 0x805EC0 is set and the count at 0x805E28 is positive, it
+       runs UpdateCellNeighbourhood at the cursor (x at 0x805EBC, y at 0x805EB8) that many times, moving the cursor along the
+       rows of the map (limit at 0x805E3C); a wrap of the last row sets 0x805E2C to -1. */
+    static void StepCursor();
+    /* 0x509690 (cdecl, one argument (the player), ret 0): PlayerStatValueA, the statistic value A of the player (S4R_StatValueA). */
+    static int32_t PlayerStatValueA(int player);
     /* slot 13 (0x50B3F0, ret 4): the static object of a kind code: kind 0x1D gives 0x7D8FA8, 0x20 gives 0x7D8F98, 0x34 gives
      * 0x7D8968, 0x35 gives 0x7D8FC8, 0x36 gives 0x7D8FB8, every other kind gives null. Static. */
     static void *GlobalForKind(int kind);
@@ -132,6 +138,8 @@ uint32_t CC_CDECL S4R_CAIMain_PlayerKindCount(uint32_t player, uint32_t kind);  
 void CC_CDECL S4R_CAIMain_TransferCellWeight(int x, int y, int from, int to);            /* 0x50E9A0 (ret 0) */
 void CC_CDECL S4R_CAIMain_UpdateCellNeighbourhood(int cellX, int cellY);                      /* 0x50E900 (ret 0) */
 void CC_CDECL S4R_CAIMain_UpdateAroundPosition(int x, int y);                                 /* 0x50E980 (ret 0) */
+void CC_CDECL S4R_CAIMain_StepCursor(void);                                                    /* 0x50E890 (ret 0) */
+int32_t CC_CDECL S4R_CAIMain_PlayerStatValueA(int32_t player);                                 /* 0x509690 (ret 0) */
 void CC_STDCALL S4R_CAIMain_Load(game::ai::CAIMain *self, io::stream::CMemStream *stream);                  /* 0x50B240 (slot 0, ret 8; CAIMain_Save.cpp) */
 void CC_STDCALL S4R_CAIMain_Save(game::ai::CAIMain *self, io::stream::CMemStream *stream);                  /* 0x50B320 (slot 1, ret 8; CAIMain_Save.cpp) */
 
