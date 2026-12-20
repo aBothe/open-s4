@@ -16,7 +16,9 @@ public:
     char pad00[0x18];                           /* +0x00: the vtable and the object's base part, not read here */
     int pos;                                    /* +0x18: the entity's position, x in the low word and y in the high word (the same
                                                    layout as the objects' pos) */
-    char pad1C[0x34];                           /* +0x1C */
+    char pad1C[0x30];                           /* +0x1C */
+    uint16_t targetX;                           /* +0x4C: the target's x (SetTarget) */
+    uint16_t targetY;                           /* +0x4E: the target's y (SetTarget) */
     uint16_t flags;                             /* +0x50: flags word; AddPassenger clears 0x02, sets 0x04, and sets 0x08 when the
                                                    three words below are zero */
     game::map::Heading heading;                      /* +0x52: where it faces (UnloadPassengers: (heading + 3) % 6, the byte signed) */
@@ -37,8 +39,14 @@ public:
        at the position one step from the entity's position (the step is chosen by heading); the list is then empty, the flags
        word becomes (flags & 0xFFF3) | 0x02, and the words +0x78, +0x7C, +0x80 become 0x3E7, 3, 0x3E7. */
     void UnloadPassengers();
+
+    /* 0x46EC00 (thiscall, two stack arguments: x and y, the low words; ret 8): the flags word gets 1, the target words are set,
+       and the object is registered for the logic update (0x470C70 with 1). */
+    void SetTarget(uint32_t x, uint32_t y);
 };
 
+static_assert(offsetof(IFlyingEntity, targetX) == 0x4C, "IFlyingEntity::targetX");
+static_assert(offsetof(IFlyingEntity, targetY) == 0x4E, "IFlyingEntity::targetY");
 static_assert(offsetof(IFlyingEntity, pos) == 0x18, "IFlyingEntity::pos");
 static_assert(offsetof(IFlyingEntity, flags) == 0x50, "IFlyingEntity::flags");
 static_assert(offsetof(IFlyingEntity, heading) == 0x52, "IFlyingEntity::heading");
@@ -54,5 +62,8 @@ bool CC_THISCALL S4R_IFlyingEntity_AddPassenger(game::simulation::IFlyingEntity 
 
 /* the hook entry for 0x470380 (thiscall: the flying entity in ecx; no stack argument; ret 0) */
 void CC_THISCALL S4R_IFlyingEntity_UnloadPassengers(game::simulation::IFlyingEntity *self);
+
+/* the hook entry for 0x46EC00 (thiscall: the flying entity in ecx; the x and y words are the two stack arguments; ret 8) */
+void CC_THISCALL S4R_IFlyingEntity_SetTarget(game::simulation::IFlyingEntity *self, uint32_t x, uint32_t y);
 
 #endif

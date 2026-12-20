@@ -133,3 +133,21 @@ void CC_THISCALL S4R_IFlyingEntity_UnloadPassengers(game::simulation::IFlyingEnt
     self->UnloadPassengers();
     S4R_NO_TAIL_JUMP();
 }
+
+/* 0x46EC00 (thiscall, two stack arguments: x and y, the low words of the arguments; ret 8). The original's second call is
+   0x470C70 (ObjectBase::RegisterForLogicUpdate, rebuilt), called here at its address since this interface is not an
+   ObjectBase. */
+void game::simulation::IFlyingEntity::SetTarget(uint32_t x, uint32_t y)
+{
+    flags = static_cast<uint16_t>(flags | 1);
+    targetX = static_cast<uint16_t>(x);
+    targetY = static_cast<uint16_t>(y);
+    ((void (CC_THISCALL *)(void *, int))0x00470C70)(this, 1);
+}
+
+void CC_THISCALL S4R_IFlyingEntity_SetTarget(game::simulation::IFlyingEntity *self, uint32_t x, uint32_t y)
+{
+    self->SetTarget(x, y);
+    /* not a tail call: a jump at the end would hide this slot's ret from tools/checkrets.py */
+    S4R_NO_TAIL_JUMP();
+}
