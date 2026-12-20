@@ -414,7 +414,7 @@ bool CStateGame::Run()
                     net    = (char *)g_pNetGame;
                     net[6] = FUN_00579640_TickReady(*(void **)(net + 8), 1);
                     unsigned tick = static_cast<unsigned>(S4R_CGameHost_Tick2(reinterpret_cast<::game::net::CGameHost *>(*(void **)((char *)g_pNetGame + 8))));
-                    ::game::CGameClock::SetTick(tick);
+                    ::game::CGameClock::Instance().SetTickValue(tick);
                     g_currentTick = tick;
                     if (EndRequested()) {
                         OnGameEnd();
@@ -436,7 +436,7 @@ bool CStateGame::Run()
                             if (!(g_syncPlayerMask & EventTarget())) {
                                 CEvn_Logic ev(CMD_RANDOM_SEED, random.seed >> 16, (uint8_t)::game::PlayerTable::Get().LocalPlayer());
                                 FUN_0057c980_Session_Send(g_pNetGame, &ev);
-                                SeedSyncTick() = static_cast<unsigned>(::game::CGameClock::Tick());
+                                SeedSyncTick() = static_cast<unsigned>(::game::CGameClock::Instance().GetTick());
                             }
                         }
                         if (low == 0 && !(g_syncPlayerMask & EventTarget())) {

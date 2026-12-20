@@ -70,7 +70,7 @@ public:
     void UnlinkRecord(uint32_t index);
 
     /* 0x4A4A90 (vtable slot 6 of 0x5D71A0; thiscall, no stack argument, ret): the expiry sweep. It walks the bucket chain of the
-     * current clock slot (tick & 0x1F, tick = game::CGameClock::Tick()). A record expires when its object (the table 0x738A4C
+     * current clock slot (tick & 0x1F, tick = game::CGameClock::Instance().GetTick()). A record expires when its object (the table 0x738A4C
      * at objectId) has an object stamp that differs from objectStamp, or when its dueTick is not after the tick; an expired
      * record of kind below 10 first runs the handler at 0x6501BC[kind] (its name is not known). Expired records are unlinked
      * and moved behind the free sentinel. isSweeping is 1 while the sweep runs. */

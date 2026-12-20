@@ -108,7 +108,7 @@ int CVehicle::HealthFrame()
 
 void CVehicle::AdvanceMotion()
 {
-    const uint32_t clock = static_cast<uint32_t>(game::CGameClock::Tick());
+    const uint32_t clock = static_cast<uint32_t>(game::CGameClock::Instance().GetTick());
     uint8_t *raw = (uint8_t *)this;
     uint32_t delta = clock - *(uint32_t *)(raw + VEHICLE_OFF_LAST_CLOCK);
     if (delta == 0) {
@@ -561,7 +561,7 @@ void game::simulation::CVehicle::TurnTowardObject(int id)
     void **subVt = *(void ***)sub;
     ((void (CC_THISCALL *)(void *, int, unsigned, unsigned, int, unsigned))subVt[3])(sub, 6, value, (unsigned)word, id, tpos);
 
-    SetField70(static_cast<uint32_t>(game::CGameClock::Tick()));
+    SetField70(static_cast<uint32_t>(game::CGameClock::Instance().GetTick()));
 
     void **vt = *(void ***)this;
     ((void (CC_THISCALL *)(void *))vt[53])(this);

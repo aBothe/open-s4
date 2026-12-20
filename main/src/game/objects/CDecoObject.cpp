@@ -120,7 +120,7 @@ void CDecoObject::SaveInterface(msvc6::OStream &stream)
    after the event; the last write to eax before the ret), so the rebuild returns it too: a caller may use the result. */
 void *CDecoObject::Tick()
 {
-    uint32_t now = static_cast<uint32_t>(game::CGameClock::Tick());
+    uint32_t now = static_cast<uint32_t>(game::CGameClock::Instance().GetTick());
     uint32_t old = word4C;
     word4C = (uint16_t)now;
     uint32_t delta = (uint32_t)(uint16_t)now - old;
@@ -174,7 +174,7 @@ CDecoObject *CDecoObject::ConstructDeco(int a1, int a2, int a3, int a4, int a5, 
     byte4A = (uint8_t)random;
     int divisor = random & 0xFF;
     byte24 = (uint8_t)(a5 % divisor);
-    word4C = (uint16_t)game::CGameClock::Tick();
+    word4C = (uint16_t)game::CGameClock::Instance().GetTick();
     return this;
 }
 

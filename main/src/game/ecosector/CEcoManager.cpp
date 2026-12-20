@@ -1572,7 +1572,7 @@ int32_t CEcoManager::Field8Of(const CEcoEntry *entry)
 /* 0x4FAE40 (slot 73): mov eax, [0xA32A04]; mov eax, [eax + 0x20]; ret 4: the game tick, read through game::CGameClock */
 int32_t CEcoManager::Field20OfGlobalObject()
 {
-    return game::CGameClock::Tick();
+    return game::CGameClock::Instance().GetTick();
 }
 
 /* 0x4FAE50 (slot 74): the word at 0x66E5C0 + index * 4 (zero extended), minus one (dec eax); ret 4 */

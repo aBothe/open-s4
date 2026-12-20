@@ -494,7 +494,7 @@ void ISettlerRole::LookupWalkRecord(unsigned index, WalkRecord *out)
    Bugs of the original kept: the divisors (byte +7 in every case, byte +6 in B) are not checked: a zero divides by zero. */
 void ISettlerRole::WalkStep(game::simulation::ObjectBase *settler)
 {
-    uint32_t now = static_cast<uint32_t>(game::CGameClock::Tick());
+    uint32_t now = static_cast<uint32_t>(game::CGameClock::Instance().GetTick());
     uint32_t lastStep = MovingOf(settler).dword2C;   /* the settler's last walk step (not in ObjectBase) */
     word8 = (uint16_t)(now - lastStep);
     MovingOf(settler).dword2C = now;

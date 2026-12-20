@@ -226,7 +226,7 @@ void CShamanRole::GoalStep(game::simulation::ObjectBase *settler)
     if (settler->field14 & 0x8000)
         return;
     int flag = proceed ? 0x10 : 0;
-    int value = game::CGameClock::Tick();
+    int value = game::CGameClock::Instance().GetTick();
     ORIG_47B780(&secondaryVtbl, settler, value, flag);
 }
 

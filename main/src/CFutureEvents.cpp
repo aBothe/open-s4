@@ -17,7 +17,7 @@
 #define VTBL_CFutureEvents_Base ((const void *)0x005D6FE0)
 /* 0x5AFEF6 (cdecl, one argument: the block): operator delete */
 #define OPERATOR_DELETE(block) ((void (CC_CDECL *)(void *))0x005AFEF6)((block))
-/* the shared object table (a pointer per id, 0 = none); the tick is game::CGameClock::Tick(), which reads the dword at +0x20
+/* the shared object table (a pointer per id, 0 = none); the tick is game::CGameClock::Instance().GetTick(), which reads the dword at +0x20
  * of the object whose pointer is at 0xA32A04 */
 #define FUTURE_OBJECT_TABLE ((uint8_t *const *)0x00738A4C)
 /* the handler table of the expired kinds: ten thiscall functions, one per kind below 10 (the names are not known yet) */
@@ -96,7 +96,7 @@ void CFutureEvents::Sweep()
 {
     isSweeping = 1;
     usedCount = -1;
-    const uint32_t now = static_cast<uint32_t>(game::CGameClock::Tick());
+    const uint32_t now = static_cast<uint32_t>(game::CGameClock::Instance().GetTick());
     const uint32_t slot = now & 0x1F;
     uint16_t cur = BucketHead(slot);
     if (cur == 0) {
@@ -148,7 +148,7 @@ bool CFutureEvents::Schedule(FutureEventKind kind, uint32_t delay, uint32_t obje
     const uint16_t head = FreeHead();
     if (head == 0)
         return false;
-    const uint32_t dueTick = static_cast<uint32_t>(game::CGameClock::Tick()) + delay;
+    const uint32_t dueTick = static_cast<uint32_t>(game::CGameClock::Instance().GetTick()) + delay;
     UnlinkRecord(head);
     InsertAfter(FirstBucketRecord + (dueTick & 0x1Fu), head);
     Record &rec = Rec(head);

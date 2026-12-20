@@ -213,7 +213,7 @@ void CFogging::SwitchCounterStep()
     for (FogRevealNode *n = head->next; n != head; n = n->next)
         SightRing((int)n->value1, (int)n->value2, 0x23);
     FogRevealNode *first = head->next;
-    const uint32_t tick = static_cast<uint32_t>(game::CGameClock::Tick());
+    const uint32_t tick = static_cast<uint32_t>(game::CGameClock::Instance().GetTick());
     if (first->value3 > tick)
         return;
     first->prev->next = first->next;

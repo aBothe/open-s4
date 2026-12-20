@@ -79,7 +79,7 @@ int CHouseWorkerRole::TypeId()
 /* 0x44F3D0 (thiscall, one argument: the settler; ret 4) */
 void CHouseWorkerRole::LogicUpdate(game::simulation::ObjectBase *settler)
 {
-    MovingOf(settler).dword2C = static_cast<int>(game::CGameClock::Tick());
+    MovingOf(settler).dword2C = static_cast<int>(game::CGameClock::Instance().GetTick());
     game::roles::ISettlerRole::SetCursor(settler, MovingOf(settler).task->record);
 
     /* the state indexes the jump table directly (the original has no -7 here: `movsx eax, [esi+4]; cmp eax, 0x18`) */

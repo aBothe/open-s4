@@ -257,7 +257,7 @@ game::simulation::CShip *CC_THISCALL S4R_CShip_DeletingDtor(game::simulation::CS
 void game::simulation::CShip::StepTimerAndWalker()
 {
     uint8_t *self8 = reinterpret_cast<uint8_t *>(this);
-    const uint32_t clock = static_cast<uint32_t>(game::CGameClock::Tick());
+    const uint32_t clock = static_cast<uint32_t>(game::CGameClock::Instance().GetTick());
     const uint32_t timer = *reinterpret_cast<const uint32_t *>(self8 + 0xA4);
     if (timer + 0x14u < clock) {
         const uint32_t id = FindNearbyMarkedObject();

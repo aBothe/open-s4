@@ -17,7 +17,7 @@ namespace simulation {
 /* the current tick: the game clock (the dword at +0x20 of the object at 0xA32A04) */
 int AlertSlots::CurrentTick()
 {
-    return CGameClock::Tick();
+    return CGameClock::Instance().GetTick();
 }
 
 /* 0x487F00: an active slot within RANGE of (x, y) (the hex distance of the differences) */

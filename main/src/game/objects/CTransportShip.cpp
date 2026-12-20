@@ -364,7 +364,7 @@ void CC_THISCALL S4R_CTransportShip_HandleEvent(game::simulation::CTransportShip
 void game::simulation::CTransportShip::StepTimerAndWalker()
 {
     uint8_t *self8 = reinterpret_cast<uint8_t *>(this);
-    const uint32_t clock = static_cast<uint32_t>(game::CGameClock::Tick());
+    const uint32_t clock = static_cast<uint32_t>(game::CGameClock::Instance().GetTick());
     const uint32_t timer = *reinterpret_cast<const uint32_t *>(self8 + 0xA4);
     const uint32_t interval = *reinterpret_cast<const uint32_t *>(0x005CA4DCu);
     if (timer + interval < clock) {

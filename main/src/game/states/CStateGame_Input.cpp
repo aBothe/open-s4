@@ -986,7 +986,7 @@ static void OnSaveGame(CStateGame *self, const CEvn_Event *ev)
 {
     char *me = (char *)self;
     {
-        long long t = static_cast<unsigned>(::game::CGameClock::Tick());
+        long long t = static_cast<unsigned>(::game::CGameClock::Instance().GetTick());
         int       v;
         __asm__ volatile("fildll %[t]\n\t"
                          "fmuls  %[k]\n\t"

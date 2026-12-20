@@ -154,7 +154,7 @@ void CEffects::Entry::Fill(int32_t a1, int32_t a2, int32_t mapX, int32_t mapY, i
     frameCount = static_cast<uint8_t>(frames);
     frameTicks = 0;
     lifetime = static_cast<int32_t>(frames);
-    startTick = AddTicks(static_cast<int32_t>(CGameClock::Tick()), a6);
+    startTick = AddTicks(static_cast<int32_t>(CGameClock::Instance().GetTick()), a6);
     StoreScreenOffsets(mapX, mapY);
     kind = kKindAnimal;
     drawHandler = DrawHandlerOfKind(kKindAnimal);
@@ -231,7 +231,7 @@ void CEffects::Entry::FillResource(int32_t resource, uint8_t sound, int32_t mapX
     frameCount = static_cast<uint8_t>(frames);
     frameTicks = 0;
     lifetime = frameOverride > 0 ? frameOverride : static_cast<int32_t>(frames);
-    startTick = AddTicks(static_cast<int32_t>(CGameClock::Tick()), tickOffset);
+    startTick = AddTicks(static_cast<int32_t>(CGameClock::Instance().GetTick()), tickOffset);
     StoreScreenOffsets(mapX, mapY);
     if (flag != 0) {
         kind = kKindFlaggedImage;
@@ -259,7 +259,7 @@ void CEffects::Entry::FillSettler(int32_t job, uint8_t sound, int32_t mapX, int3
     frameCount = static_cast<uint8_t>(frames != 0 ? frames : 1);
     frameTicks = 0;
     lifetime = static_cast<int32_t>(frames);
-    startTick = AddTicks(static_cast<int32_t>(CGameClock::Tick()), tickOffset);
+    startTick = AddTicks(static_cast<int32_t>(CGameClock::Instance().GetTick()), tickOffset);
     StoreScreenOffsets(mapX, mapY);
     kind = kKindSettler;
     drawHandler = DrawHandlerOfKind(kKindSettler);
@@ -312,7 +312,7 @@ void CEffects::Entry::FillMove(uint32_t from, uint32_t to, int32_t tickOffset)
     directionCount = 1;
     frameCount = static_cast<uint8_t>(ResourceFrameCount(kMoveResource));
     kind = kKindMove;
-    startTick = AddTicks(static_cast<int32_t>(CGameClock::Tick()), tickOffset);
+    startTick = AddTicks(static_cast<int32_t>(CGameClock::Instance().GetTick()), tickOffset);
     drawHandler = DrawHandlerOfKind(kKindMove);
 }
 
@@ -331,7 +331,7 @@ void CEffects::Entry::FillFrame(uint32_t frame, int32_t mapX, int32_t mapY)
     spanOrLevel = 0;
     targetX = mapX;
     targetY = mapY;
-    startTick = static_cast<int32_t>(CGameClock::Tick());
+    startTick = static_cast<int32_t>(CGameClock::Instance().GetTick());
     lifetime = static_cast<int32_t>(kNoEnd);
     float offsetX = 0.0f;
     float offsetY = 0.0f;
@@ -356,7 +356,7 @@ void CEffects::Entry::FillFrame(uint32_t frame, int32_t mapX, int32_t mapY)
    lifetime 0x7FFFFFFF, kind 8 and the handler of kind 8. */
 int32_t CEffects::Entry::SetTarget(int32_t mapX, int32_t mapY, uint32_t flag)
 {
-    const int32_t now = static_cast<int32_t>(CGameClock::Tick());
+    const int32_t now = static_cast<int32_t>(CGameClock::Instance().GetTick());
 
     int32_t delta = 0;
     if (static_cast<uint32_t>(now) >= static_cast<uint32_t>(startTick)) {
@@ -707,7 +707,7 @@ uint8_t CEffects::TakePartnerFlag(uint32_t index)
 /* 0x4A3690 (see the header): the sweep of the entry table; rebuilds the free list */
 void CEffects::SweepEntries()
 {
-    const int32_t now = static_cast<int32_t>(CGameClock::Tick());
+    const int32_t now = static_cast<int32_t>(CGameClock::Instance().GetTick());
     sweepCursor = 0;
     sweepTick = now;
     FreeListHead() = 0;
@@ -799,7 +799,7 @@ int32_t CEffects::ReturnZero(int32_t arg)
 void CEffects::SampleEntry(int32_t index, uint32_t *a, uint32_t *b, uint32_t *c, uint32_t *d)
 {
     const Entry &entry = entries[static_cast<uint32_t>(index)];
-    const uint32_t now = static_cast<uint32_t>(CGameClock::Tick());
+    const uint32_t now = static_cast<uint32_t>(CGameClock::Instance().GetTick());
     const uint32_t start = static_cast<uint32_t>(entry.startTick);
     const int32_t elapsed = (now < start) ? 0 : static_cast<int32_t>(now - start);
     const int32_t span = static_cast<int32_t>(entry.spanOrLevel);
@@ -982,7 +982,7 @@ void CEffects::SetLimits(int32_t a1, int32_t a2, int32_t a3, int32_t a4, int32_t
     limits[2] = ClampLimit(a3);
     limits[3] = ClampLimit(a4);
     limits[4] = ClampLimit(a5);
-    tick = static_cast<uint32_t>(CGameClock::Tick());
+    tick = static_cast<uint32_t>(CGameClock::Instance().GetTick());
     cursorPos = -1;
     cursorRow = -1;
     ringPos = 0;

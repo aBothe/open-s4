@@ -711,7 +711,7 @@ bool CCart::ServeGarrisonPlans()
             do {
                 game::ecosector::CEcoSector *record = ECO_SECTOR_TABLE[sector];
                 FUN_0049C5D0_SectorDeliver(record, static_cast<uint32_t>(id), plan->word1);
-                plan->word4 = static_cast<uint32_t>(game::CGameClock::Tick());
+                plan->word4 = static_cast<uint32_t>(game::CGameClock::Instance().GetTick());
                 done++;
             } while (done < static_cast<int32_t>(plan->word0) - static_cast<int32_t>(plan->word3));
         }

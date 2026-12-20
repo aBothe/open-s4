@@ -164,7 +164,7 @@ void CAIMain::StartPartGlobals()
    0xA32A04 (the same read as CGameClock::Tick: the pointer is loaded, then the dword). Update calls it first. */
 void CAIMain::SetTickValue()
 {
-    AI_GAME_TICK = static_cast<uint32_t>(game::CGameClock::Tick());
+    AI_GAME_TICK = static_cast<uint32_t>(game::CGameClock::Instance().GetTick());
 }
 
 /* 0x50AF40 (ret 0): slot 5, Stop. When the manager is active: all players are removed (slot 9), the parts stop,

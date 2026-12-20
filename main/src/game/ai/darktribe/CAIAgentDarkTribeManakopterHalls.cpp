@@ -74,7 +74,7 @@ uint32_t CAIAgentDarkTribeManakopterHalls::Tick(uint32_t time, uint32_t arg2)
         return 0;
     if (AI_DT_HALLS_PLAYER_TABLE[p * 2] != 0)
         return 0;
-    uint32_t timeValue = static_cast<uint32_t>(game::CGameClock::Tick());
+    uint32_t timeValue = static_cast<uint32_t>(game::CGameClock::Instance().GetTick());
     uint32_t q = timeValue / AI_DT_HALLS_TIME_DIVISOR;
     uint8_t *record = AIPlayerRecord(p);
     int32_t diff = static_cast<int32_t>(q) - static_cast<int32_t>(this->stamp);

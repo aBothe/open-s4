@@ -425,7 +425,7 @@ void CTowerSoldier::LogicStep(game::simulation::ObjectBase *settler)
 void CTowerSoldier::Slot17(int unused)
 {
     (void)unused;
-    field30 = static_cast<uint32_t>(game::CGameClock::Tick());
+    field30 = static_cast<uint32_t>(game::CGameClock::Instance().GetTick());
 }
 
 /* 0x45EEA0 (virtual slot 9; thiscall, one argument; ret 4). The same as CSlaveRole::ReleaseStep. */
@@ -589,7 +589,7 @@ static void CaseThird(CTowerSoldier &self, game::simulation::ObjectBase *settler
         return;
     }
     const uint32_t threshold = self.field30 + 0x2D;
-    if (static_cast<uint32_t>(game::CGameClock::Tick()) < threshold) {
+    if (static_cast<uint32_t>(game::CGameClock::Instance().GetTick()) < threshold) {
         DefaultTask(self, settler);
         return;
     }
@@ -613,7 +613,7 @@ void CTowerSoldier::Slot6(game::simulation::ObjectBase *settler)
                 reinterpret_cast<game::simulation::AlertSlots *>(0x007792F8)->Add(PosX(pos), PosY(pos));
             }
             ((void(CC_THISCALL *)(void *, int, int))VFUNC(target, 7))(target, value, static_cast<int>(owner));
-            field30 = static_cast<uint32_t>(game::CGameClock::Tick());
+            field30 = static_cast<uint32_t>(game::CGameClock::Instance().GetTick());
         }
     } else if (state != 17) {
         return;
