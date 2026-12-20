@@ -289,6 +289,22 @@ CC_THISCALL void S4R_CStatistic_AddToSlot(game::simulation::CStatistic *self, ui
     S4R_NO_TAIL_JUMP();
 }
 
+/* 0x4B9780 (thiscall, three stack arguments: the player, the slot and the amount; ret 0xC): the player's third slot table (dwords
+   from +0xB84, index = slot) and the dword at +0xB9C of the player's block go up by the amount. Both names are not known (dummy). */
+void game::simulation::CStatistic::AddToSlotTable3(uint32_t player, uint32_t slot, uint32_t amount)
+{
+    uint8_t *block = reinterpret_cast<uint8_t *>(this) + player * 0x1128u;
+    reinterpret_cast<uint32_t *>(block + 0xB84u)[slot] += amount;
+    *reinterpret_cast<uint32_t *>(block + 0xB9Cu) += amount;
+}
+
+CC_THISCALL void S4R_CStatistic_AddToSlotTable3(game::simulation::CStatistic *self, uint32_t player, uint32_t slot, uint32_t amount)
+{
+    self->AddToSlotTable3(player, slot, amount);
+    /* not a tail call: a jump at the end would hide this slot's ret from tools/checkrets.py */
+    S4R_NO_TAIL_JUMP();
+}
+
 /* 0x4B91A0 */
 void CC_THISCALL S4R_CStatistic_CountPlayerSlot(game::simulation::CStatistic *self, uint32_t player, uint32_t slot)
 {
