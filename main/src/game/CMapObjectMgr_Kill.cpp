@@ -62,7 +62,7 @@ void CMapObjectMgr::Kill(uint32_t id, int attacker)
     if (o->field1C != 0xFFFF)
         S4R_CWalking_UnregisterIfListed(reinterpret_cast<game::movement::CWalking *>(o)); /* 0x526040 */
 
-    if (o->field14 & 0x600)
+    if (o->field14 & (game::CSelection::kFieldSelected | game::CSelection::kFieldSelectionAux))
         S4R_CSelection_RemoveId(reinterpret_cast<game::CSelection *>(0x00794B98), o->id);
 
     /* the object's virtual slot 21 ([edx+0x54]): when it reports true, the event manager's slot 7 ([eax+0x1c]) with id */

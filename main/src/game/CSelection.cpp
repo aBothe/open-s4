@@ -24,7 +24,7 @@ void CSelection::RemoveId(int id)
     }
     simulation::ObjectBase *obj = CObjectList::Instance()[id];
     if (obj != nullptr) {
-        obj->field14 &= ~0x600;
+        obj->field14 &= ~(CSelection::kFieldSelected | CSelection::kFieldSelectionAux);
     }
     uint16_t *first = ids.first;
     if (first == nullptr) {

@@ -11,6 +11,13 @@ namespace game {
 
 class CSelection {
 public:
+    /* the object's flag bits (+0x14) of the selection. 0x200: the object is in the selection; set by the add (0x4AD540, which
+       refuses past kMaxIds), cleared by RemoveId and gated on by CCart::HandleObjectReached. 0x400: cleared together with
+       0x200 by RemoveId and by the death path (CMapObjectMgr_Kill); no setter is in the exe (no or/bts with 0x400 on +0x14 found). */
+    static constexpr uint32_t kFieldSelected    = 0x200;
+    static constexpr uint32_t kFieldSelectionAux = 0x400;
+    static constexpr int      kMaxIds           = 0x64; /* the add (0x4AD540) returns false when the vector holds this many (cmp ecx, 0x64) */
+
     /* the object at 0x794B98 (a singleton at a fixed address, see the Globals rule) */
     static CSelection *Instance() { return reinterpret_cast<CSelection *>(0x00794B98); }
 

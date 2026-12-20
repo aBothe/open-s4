@@ -593,10 +593,10 @@ void CCart::HandleObjectReached(uint32_t objectId)
     void *const hub = *reinterpret_cast<void *const *>(0x0062C8DC);
     void *const *const hubVtable = *reinterpret_cast<void *const *const *>(hub);
     reinterpret_cast<VoidArgFn>(hubVtable[0x1C / 4])(hub, thisId);
-    if ((*reinterpret_cast<const uint32_t *>(base + 0x14) & 0x200u) != 0u) {
+    if ((*reinterpret_cast<const uint32_t *>(base + 0x14) & game::CSelection::kFieldSelected) != 0u) {
         reinterpret_cast<VoidArgFn>(static_cast<uintptr_t>(0x004AF230u))(reinterpret_cast<void *>(0x00794B98u), thisId);
     }
-    *reinterpret_cast<uint32_t *>(base + 0x14) &= ~0x2200u;
+    *reinterpret_cast<uint32_t *>(base + 0x14) &= ~(game::CSelection::kFieldSelected | 0x2000u);
     void *const table = *reinterpret_cast<void *const *>(0x0065F01Cu);
     void *const *const tableVtable = *reinterpret_cast<void *const *const *>(table);
     reinterpret_cast<Four>(tableVtable[0x2C / 4])(table, 0x12u, static_cast<uint32_t>(base[0x20] >> 4), thisId, *reinterpret_cast<const uint16_t *>(obj + 8));
