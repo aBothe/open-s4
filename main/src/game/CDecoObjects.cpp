@@ -31,7 +31,10 @@ void game::simulation::CDecoObjects::DeleteCellObject(int id)
     game::simulation::ObjectBase *obj = game::simulation::CObjectList::Instance()[id];
     if (obj == nullptr || obj->kind != game::simulation::ObjectKind::DecoObject)
         return;
-    GAME_VAR(game::simulation::CObjectList *, 0x00A32A2C)->Delete(id);
+    /* CObjectList::Delete does not read its `this` in the original (0x4763F0 uses the table at 0x738A4C); calling it on the
+       manager at 0xA32A2C made the member read the table from the manager's memory: an access violation (0xC0000005) on a
+       garbage pointer, seen with the id 0x2BC in S4Rebuild.log */
+    game::simulation::CObjectList::Instance().Delete(id);
 }
 
 void CC_STDCALL S4R_CDecoObjects_DeleteCellObject(int id)
