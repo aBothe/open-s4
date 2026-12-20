@@ -52,9 +52,9 @@ private:
     void RunBuffer();                                        /* 0x47da20: runs the text again, when there is one */
     void RegisterFunctions();                                /* 0x47da40: the global register_functions, while the registry is enabled */
     void CallNewGame();                                      /* 0x47dab0: the global new_game */
-    void ClearHandlers();                                    /* 0x47d910: every handler list empty */
     void Release();                                          /* 0x47d940: the registry, the Lua state and the text are freed */
 public:
+    void ClearHandlers();                                    /* 0x47d910: every handler list empty (public for the hook thunk) */
     void LoadChunk(void *s);                                 /* 0x47eb70 (vtable slot 0, ret 4): the script chunk, read */
     void SaveChunk(void *s);                                 /* 0x47ebe0 (vtable slot 1, ret 4): the script chunk, written */
     void LoadBody(void *s);                                  /* 0x47ea20 (ret 4): the state, read (see CGameScriptManager_SaveLoad.cpp) */
@@ -89,6 +89,7 @@ void CC_THISCALL S4R_CGameScriptManager_Load(game::script::CGameScriptManager *s
 void CC_THISCALL S4R_CGameScriptManager_LoadScript(game::script::CGameScriptManager *self, const char *text, unsigned len, const char *file, int flag);
 void CC_STDCALL S4R_CGameScriptManager_LoadChunk(game::script::CGameScriptManager *self, void *s);
 void CC_STDCALL S4R_CGameScriptManager_SaveChunk(game::script::CGameScriptManager *self, void *s);
+void CC_THISCALL S4R_CGameScriptManager_ClearHandlers(game::script::CGameScriptManager *self); /* 0x47D910 */
 void CC_THISCALL S4R_CGameScriptManager_StartResources(game::script::CGameScriptManager *self, int level, int a, int b, int c, int d);
 void CC_THISCALL S4R_CGameScriptManager_DeletingDtor(game::script::CGameScriptManager *self, int flags);
 

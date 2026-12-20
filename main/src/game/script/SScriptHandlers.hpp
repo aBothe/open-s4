@@ -22,5 +22,7 @@ struct SScriptHandlers {
 int  CC_THISCALL S4R_SScriptHandlers_Find(game::script::SScriptHandlers *self, int fn);
 void CC_THISCALL S4R_SScriptHandlers_Add(game::script::SScriptHandlers *self, int fn);
 void CC_THISCALL S4R_SScriptHandlers_Remove(game::script::SScriptHandlers *self, int fn);
+void CC_THISCALL S4R_SScriptHandlers_Load(game::script::SScriptHandlers *self, void *s);   /* 0x47d6c0 */
+void CC_THISCALL S4R_SScriptHandlers_Save(game::script::SScriptHandlers *self, void *s);   /* 0x47d700 */
 
 #endif

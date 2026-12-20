@@ -392,3 +392,11 @@ void CC_THISCALL S4R_CGameScriptManager_DeletingDtor(game::script::CGameScriptMa
     if (flags & 1)
         operator delete(self);
 }
+
+/* 0x47D910 (thiscall, no arguments; ret 0): the thunk of ClearHandlers; the body is a plain ret */
+void CC_THISCALL S4R_CGameScriptManager_ClearHandlers(game::script::CGameScriptManager *self)
+{
+    self->ClearHandlers();
+    /* not a tail call: a jump at the end would hide this slot's ret from tools/checkrets.py */
+    S4R_NO_TAIL_JUMP();
+}
