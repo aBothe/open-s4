@@ -118,6 +118,11 @@ bool CC_STDCALL HookShowFrame(IGfxEngine *self)
 {
     return RebuiltGfxEngine::From(self)->ShowFrame();
 }
+/* 0x18C2E89A: cdecl, four stack arguments (the thunk keeps the binary's convention) */
+void CC_CDECL HookLandscapeGridSet(uint32_t mode, int32_t columnsPlusOne, int32_t rowsPlusOne, uint32_t flags)
+{
+    S4R_GfxSetLandscapeGrid(mode, columnsPlusOne, rowsPlusOne, flags);
+}
 bool CC_STDCALL HookIsCursorVisible(IGfxEngine *self) { return RebuiltGfxEngine::From(self)->IsCursorVisible(); }
 bool CC_STDCALL HookIsCursorFixed(IGfxEngine *self) { return RebuiltGfxEngine::From(self)->IsCursorFixed(); }
 bool CC_STDCALL HookIsHardwareEngine(IGfxEngine *self) { return RebuiltGfxEngine::From(self)->IsHardwareEngine(); }
@@ -171,6 +176,7 @@ const GfxHook kGfxHooks[] = {
     {0x18C0F9A0, {0x56, 0x8B, 0x74, 0x24, 0x10}, (void *)HookSetCursorShape, "SetCursorShape"},
     {0x18C0FA60, {0xA1, 0xF4, 0x64, 0xC6, 0x18}, (void *)HookFixCursor, "FixCursor"},
     {0x18C0F850, {0xA1, 0xD4, 0x8F, 0xC3, 0x18}, (void *)HookShowFrame, "ShowFrame"},
+    {0x18C2E89A, {0x60, 0x8B, 0x44, 0x24, 0x24}, (void *)HookLandscapeGridSet, "LandscapeGridSet"},
     /* IsResolutionPossible (0x18C0FC90) is rebuilt in RebuiltGfxEngine but NOT hooked: with its hook the game crashed in
      * DDRAW.dll right after "gfx engine created" (access violation at 0xA). Add its entry back once that is fixed. */
 };
