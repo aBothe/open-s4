@@ -92,6 +92,14 @@ public:
        set to lo, a value above hi to hi). Called by the drag-step helpers 0x4AFB20 and 0x4AFE90. */
     static void ClampToRange(int *value, int lo, int hi);
 
+    /* the handler slots of the table at +4 (see CInputProcessor.cpp kBlockStores); each is thiscall with one stack argument, ret 4 */
+    /* 0x4AF330 (slot 8): EmptySelection, then returns false */
+    bool EmptySelectionReturnFalse(int unused);
+    /* 0x4B0760 (slot 332): the selection mode (+0x50) becomes 10 (the cursor mode of CLogic::UpdateCursor); returns true */
+    bool SetSelectionModeTen(int unused);
+    /* 0x4ACB10 (slot 168): the dword at the argument's +8 is stored at +0x14 of this (not named yet); returns true */
+    bool StoreArgumentDword(const uint8_t *source);
+
     /* 0x4AA5F0 (thiscall, no stack argument; ret): stores the vtable, releases the owned blocks, then stores the final
      * vtable 0x5D7608 and frees the block at +4. */
     void DtorBody();
@@ -137,5 +145,8 @@ void CC_THISCALL S4R_CInputProcessor_ClearSelectionIfAny(game::CInputProcessor *
 bool CC_THISCALL S4R_CInputProcessor_ClearIdsAndNotify(game::CInputProcessor *self, int unused); /* 0x4AF300 */
 bool CC_CDECL S4R_CInputProcessor_RecordKindIsSeven(uint32_t index); /* 0x4262C0 */
 void CC_CDECL S4R_CInputProcessor_ClampToRange(int *value, int lo, int hi); /* 0x4AFE70 */
+bool CC_THISCALL S4R_CInputProcessor_EmptySelectionReturnFalse(game::CInputProcessor *self, int unused); /* 0x4AF330 */
+bool CC_THISCALL S4R_CInputProcessor_SetSelectionModeTen(game::CInputProcessor *self, int unused);       /* 0x4B0760 */
+bool CC_THISCALL S4R_CInputProcessor_StoreArgumentDword(game::CInputProcessor *self, const uint8_t *source); /* 0x4ACB10 */
 
 #endif
