@@ -13,6 +13,7 @@
 #include "msvc6.h"
 #include "engine/gfxengine/GfxEngineGlobals.hpp"
 #include "engine/gfxengine/GfxSurface.hpp"
+#include "engine/gfxengine/GfxRenderTarget.hpp"
 #include "engine/directx/IDirectDraw7.hpp"
 #include "engine/directx/IDirectDrawClipper.hpp"
 #include "engine/directx/IDirectDrawSurface7.hpp"
@@ -39,10 +40,8 @@ public:
     engine::directx::IDirectDrawSurface7 *surface10;     /* +0x10 released by the cleanup of CreateSoftware */
     engine::directx::IDirectDrawSurface7 *surface14;     /* +0x14 released by the cleanup */
     uint8_t reserved18[0x34 - 0x18];
-    /* +0x34 the surface the non-NT4 path uses, released by the cleanup. NOT typed as a surface yet: the rebuild passes it
-     * as the create target where the NT4 path passes dd, and calls slot 0x20 on it with the EnumDisplayModes arguments
-     * (RebuiltGfxEngine.cpp), so it may be the DirectDraw object of that path. Kept as void until that is settled. */
-    void *surface34;
+    GfxRenderTarget *surface34;     /* +0x34 the render target of the non-NT4 path (GfxRenderTarget.hpp; the type is an invention:
+                                       its interface is not known, the calls it receives are) */
     GfxSurface *landscapeSurface;   /* +0x38 wrapper: the landscape surface of the common init ("CreateLandscapeSurface") */
     GfxSurface *finalRenderSurface; /* +0x3C wrapper: the final render surface; ShowFrame blits it to the primary */
     GfxSurface *testSurface;        /* +0x40 wrapper (test surface in CreateSoftware, released by the cleanup) */

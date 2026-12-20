@@ -608,12 +608,9 @@ bool RebuiltGfxEngine::IsResolutionPossible(int mode)
 
     /* the display modes, enumerated once; the callback fills resolutionPossible */
     if (RenderConfig().isNT4) {
-        hr = ((uint32_t(CC_STDCALL *)(void *, uint32_t, void *, void *, void *))ddVt[0x20 / 4])(
-            dev->dd, 0, NULL, NULL, (void *)(uintptr_t)0x18C10180);
+        hr = dev->dd->vtable->EnumDisplayModes(dev->dd, 0, NULL, NULL, (void *)(uintptr_t)0x18C10180);
     } else {
-        void **surfVt = *(void ***)dev->surface34;
-        hr = ((uint32_t(CC_THISCALL *)(void *, uint32_t, void *, void *, void *))surfVt[0x20 / 4])(
-            dev->surface34, 2, NULL, NULL, (void *)(uintptr_t)0x18C100A0);
+        hr = dev->surface34->vtable->EnumModes(dev->surface34, 2, NULL, NULL, (void *)(uintptr_t)0x18C100A0);
     }
     if (hr != 0) {
         ReportError(hr, "EnumeratingDisplayModes");
