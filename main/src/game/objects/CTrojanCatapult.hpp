@@ -13,10 +13,14 @@ class CTrojanCatapult {
 public:
     /* 0x464C40 (thiscall, no arguments; ret 0): the Trojan body. A jump to CCatapult::DtorBody (0x463830) with the same this. */
     void DtorBody();
+    /* 0x464C20 (thiscall, one stack argument: the flags, ret 4): the scalar deleting destructor. DtorBody runs; when bit 0 of the
+       flags is set the object is released by the free helper 0x464D80 (called by address, cdecl: the object). Returns the object. */
+    void *DeletingDestructor(uint32_t flags);
 };
 
 }
 
 void CC_THISCALL S4R_CTrojanCatapult_DtorBody(game::simulation::CTrojanCatapult *self); /* 0x464C40 (thiscall, ret 0) */
+void *CC_THISCALL S4R_CTrojanCatapult_DeletingDestructor(game::simulation::CTrojanCatapult *self, uint32_t flags); /* 0x464C20 (thiscall, ret 4) */
 
 #endif
