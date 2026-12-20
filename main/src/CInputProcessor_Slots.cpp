@@ -332,6 +332,27 @@ bool CInputProcessor::ResetIconMapAndRegister7943E0(int)
     return false;
 }
 
+/* 0x4AD000 (thiscall, unused; ret 4) */
+bool CInputProcessor::RegisterFirstSelectedInfo7945C0(int)
+{
+    RegisterFirstSelected(reinterpret_cast<const void *>(0x00426AB0u), reinterpret_cast<const void *>(0x007945C0u));
+    return false;
+}
+
+/* 0x4AB7F0 (thiscall, one stack argument; ret 4) */
+bool CInputProcessor::SendOrder13AA(const uint8_t *source)
+{
+    SendLogicToSession(0x13AA, static_cast<unsigned>(*selectedIds.first), *reinterpret_cast<const uint32_t *>(source + 8));
+    return false;
+}
+
+/* 0x4AB8A0 (thiscall, one stack argument; ret 4) */
+bool CInputProcessor::SendOrder13AB(const uint8_t *source)
+{
+    SendLogicToSession(0x13AB, static_cast<unsigned>(*selectedIds.first), *reinterpret_cast<const uint32_t *>(source + 0xC));
+    return false;
+}
+
 }
 
 bool CC_THISCALL S4R_CInputProcessor_EmptySelectionReturnFalse(game::CInputProcessor *self, int unused)
@@ -561,6 +582,27 @@ bool CC_THISCALL S4R_CInputProcessor_RegisterFirstSelectedInfo794078(game::CInpu
 bool CC_THISCALL S4R_CInputProcessor_ResetIconMapAndRegister7943E0(game::CInputProcessor *self, int unused)
 {
     const bool r = self->ResetIconMapAndRegister7943E0(unused);
+    S4R_NO_TAIL_JUMP(); /* no tail jump: the thunk must end in its own ret 4 (checkrets) */
+    return r;
+}
+
+bool CC_THISCALL S4R_CInputProcessor_RegisterFirstSelectedInfo7945C0(game::CInputProcessor *self, int unused)
+{
+    const bool r = self->RegisterFirstSelectedInfo7945C0(unused);
+    S4R_NO_TAIL_JUMP(); /* no tail jump: the thunk must end in its own ret 4 (checkrets) */
+    return r;
+}
+
+bool CC_THISCALL S4R_CInputProcessor_SendOrder13AA(game::CInputProcessor *self, const uint8_t *source)
+{
+    const bool r = self->SendOrder13AA(source);
+    S4R_NO_TAIL_JUMP(); /* no tail jump: the thunk must end in its own ret 4 (checkrets) */
+    return r;
+}
+
+bool CC_THISCALL S4R_CInputProcessor_SendOrder13AB(game::CInputProcessor *self, const uint8_t *source)
+{
+    const bool r = self->SendOrder13AB(source);
     S4R_NO_TAIL_JUMP(); /* no tail jump: the thunk must end in its own ret 4 (checkrets) */
     return r;
 }
