@@ -60,6 +60,14 @@ public:
 
     /* 0x5164E0 (thiscall, one argument (the kind), ret 4): the counter of the kind, -1 when the kind is outside 2..5 */
     int32_t KindCount(int32_t kind);
+
+    /* 0x516250 (thiscall, no arguments; ret 0): CallNotSixFlag. Calls the original 0x516150 (thiscall, one argument, ret 4) with the
+       flag that the dword at +0x04 is not 6. The +0x04 field is read as a raw dword; its name is not settled. */
+    void CallNotSixFlag();
+
+    /* 0x515DA0 (thiscall, no arguments; ret 0): PartnerTest. Compares the squad's first position (0x514A30 of the object at +0x2C)
+       and its own position with the sector of the cell at +0x50; returns al = 1 when the partner check passes (see the port). */
+    bool PartnerTest();
     /* 0x516530 (thiscall, two stack arguments (the member, the mode), ret 8): the base add (CAITaskForce::AddChild,
        0x5147B0); when it returns 3 (the member was linked), the counter of the member's kind goes up; returns the result */
     uint32_t AddMember(game::ai::taskforce::CAITaskForceMember *member, uint32_t mode);
@@ -112,6 +120,8 @@ uint8_t CC_THISCALL S4R_CAITaskForceSquad_Assign(game::ai::taskforce::CAITaskFor
 void CC_THISCALL S4R_CAITaskForceSquad_StepState(game::ai::taskforce::CAITaskForceSquad *self);                         /* 0x5167F0 (ret 0) */
 void CC_THISCALL S4R_CAITaskForceSquad_RunSubState(game::ai::taskforce::CAITaskForceSquad *self);                       /* 0x516260 (ret 0) */
 void CC_THISCALL S4R_CAITaskForceSquad_Tick_5179D0(game::ai::taskforce::CAITaskForceSquad *self);                       /* 0x5179D0 (ret 0) */
+void CC_THISCALL S4R_CAITaskForceSquad_CallNotSixFlag(game::ai::taskforce::CAITaskForceSquad *self);                   /* 0x516250 (ret 0) */
+bool CC_THISCALL S4R_CAITaskForceSquad_PartnerTest(game::ai::taskforce::CAITaskForceSquad *self);                     /* 0x515DA0 (ret 0) */
 
 game::ai::taskforce::CAITaskForce *CC_THISCALL S4R_CAITaskForceSquad_ScalarDtor_5164C0(game::ai::taskforce::CAITaskForce *self, uint32_t flags); /* 0x5164C0 (slot 2, ret 4) */
 #endif
