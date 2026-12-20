@@ -200,6 +200,8 @@
 #include "game/objects/CMayaWarShip.hpp"
 #include "game/objects/CTrojanWarShip.hpp"
 #include "game/ai/sectors/CAIKeyedRecordList.hpp"
+#include "game/ai/CBitCursor.hpp"
+#include "game/ai/CBuildingKindCursor.hpp"
 #include "game/ai/CAIAreaTable.hpp"
 #include "game/ai/CAIEvaluationTable.hpp"
 #include "game/ai/CAIPlayerSlotTable.hpp"
@@ -1621,6 +1623,9 @@ static const hooks::Hook kHooks[] = {
     {0x005194A0, {0x33, 0xC0, 0xA3, 0xE0, 0x79}, (void *)S4R_CAStar64_ResetOpen_5194A0, "CAStar64::ResetOpen (0x5194A0)"},
     {0x005085E0, {0xA1, 0x04, 0x2A, 0xA3, 0x00}, (void *)S4R_CAIMain_SetTickValue_5085E0, "CAIMain::SetTickValue (0x5085E0)"},
     {0x0050BBC0, {0x8B, 0x44, 0x24, 0x08, 0x8B}, (void *)S4R_SAIKindIterator_Init, "game::ai::darktribe::SAIKindIterator::Init (0x50BBC0)"},
+    {0x0050BB70, {0x8B, 0xD1, 0x56, 0xBE, 0x01}, (void *)S4R_CBitCursor_Start, "game::ai::CBitCursor::Start (0x50BB70)"},
+    {0x0050BB90, {0x8B, 0x41, 0x0C, 0x8B, 0x51}, (void *)S4R_CBitCursor_Advance, "game::ai::CBitCursor::Advance (0x50BB90)"},
+    {0x0050C330, {0x56, 0x8B, 0xF1, 0xE8, 0x38}, (void *)S4R_CBuildingKindCursor_Begin, "game::ai::CBuildingKindCursor::Begin (0x50C330)"},
     {0x00487DE0, {0x8B, 0x0D, 0xEC, 0x92, 0x77}, (void *)S4R_ScriptRegFunc, "game::script::ScriptRegFunc (0x487DE0, registers through the current manager)"},
     {0x00487F30, {0x80, 0x39, 0x00, 0x74, 0x05}, (void *)S4R_AlertSlots_SlotFill, "game::simulation::AlertSlots::Slot::Fill (0x487F30)"},
     {0x005180C0, {0x8B, 0x44, 0x24, 0x04, 0x56}, (void *)S4R_CAIWatchTowers_NextUsed, "CAIWatchTowers::NextUsed (0x5180C0)"},
