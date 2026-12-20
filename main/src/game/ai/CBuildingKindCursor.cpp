@@ -8,8 +8,6 @@
 
 namespace game::ai {
 
-/* the original 0x50C370 (Next of the cursor; thiscall, no arguments; ret 0), called by address */
-#define AI_BUILDING_KIND_CURSOR_NEXT ((void(CC_THISCALL *)(void *))0x0050C370)
 
 /* 0x50C330 (thiscall, no arguments; ret 0): Begin. The base Start (0x50BB70) runs first; its leftover eax, which the original
    tests, is the start index, so a start of 0 leaves the value and the found object at 0. */
@@ -24,7 +22,40 @@ void CBuildingKindCursor::Begin()
     value = kind;
     found = static_cast<uint32_t>(reinterpret_cast<game::simulation::CBuildingLists *>(0x006E4F80)->FirstObject(index, static_cast<int>(kind)));
     if (found == 0)
-        AI_BUILDING_KIND_CURSOR_NEXT(this);
+        Next();
+}
+
+/* 0x50C370 (thiscall, no arguments; ret 0): Next. The loop follows the chain of the found object while the object's flag bit
+   0x4000000 is set; when the chain has no object, the kind value rises (FirstObject per kind), and past kindLimit the player
+   cursor advances; the first object with the bit clear is returned, and 0 when the cursor is done. */
+uint32_t CBuildingKindCursor::Next()
+{
+    auto objectAt = [](uint32_t id) { return *reinterpret_cast<uint8_t *const *>(0x00738A4C + 4 * static_cast<uint32_t>(id)); };
+    auto chainNext = [&objectAt](uint32_t id) {
+        return static_cast<uint32_t>(*reinterpret_cast<const uint16_t *>(objectAt(id) + 0x2A));
+    };
+    for (;;) {
+        if (found != 0)
+            found = chainNext(found);
+        if (found == 0) {
+            for (;;) {
+                ++value;
+                if (value > kindLimit) {
+                    if (Advance() == 0)
+                        return 0;
+                    value = kind;
+                }
+                found = static_cast<uint32_t>(reinterpret_cast<game::simulation::CBuildingLists *>(0x006E4F80)
+                                                  ->FirstObject(static_cast<int>(index), static_cast<int>(value)));
+                if (found != 0)
+                    break;
+            }
+        }
+        if (found == 0)
+            return 0;
+        if ((*reinterpret_cast<const uint32_t *>(objectAt(found) + 0x14) & 0x4000000u) == 0)
+            return found;
+    }
 }
 
 } /* namespace game::ai */
@@ -33,4 +64,11 @@ void CC_THISCALL S4R_CBuildingKindCursor_Begin(game::ai::CBuildingKindCursor *se
 {
     self->Begin();
     S4R_NO_TAIL_JUMP();
+}
+
+uint32_t CC_THISCALL S4R_CBuildingKindCursor_Next(game::ai::CBuildingKindCursor *self)
+{
+    const uint32_t result = self->Next();
+    S4R_NO_TAIL_JUMP();
+    return result;
 }

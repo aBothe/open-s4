@@ -29,6 +29,55 @@ int CBuildingLists::FirstObject(int player, int kind)
     return (int)first[player][kind];
 }
 
+namespace {
+
+/* the object table 0x738A4C: the object of each id (id 0 is none) */
+uint8_t *ObjectOfId(uint32_t id)
+{
+    return *reinterpret_cast<uint8_t *const *>(0x00738A4C + 4 * id);
+}
+
+} /* namespace */
+
+/* 0x426090 (thiscall, two stack arguments: the player and the kind; ret 8): NextObject. See the header. The cursor takes the next id of
+   the object it holds when that object is a building of kind 8; otherwise, and at the end of the chain, the first object. */
+uint8_t *CBuildingLists::NextObject(int player, int kind)
+{
+    const uint32_t head = cursor[player][kind];
+    uint8_t *obj = ObjectOfId(head);
+    uint32_t next = 0;
+    if (obj != nullptr && obj[0xA] == 8)
+        next = *reinterpret_cast<const uint16_t *>(obj + 0x2A);
+    cursor[player][kind] = next;
+    if (next == 0)
+        cursor[player][kind] = first[player][kind];
+    const uint32_t current = cursor[player][kind];
+    return current != 0 ? ObjectOfId(current) : nullptr;
+}
+
+/* 0x426040 (thiscall, two stack arguments: the player and the kind; ret 8): CurrentObject. See the header. */
+uint8_t *CBuildingLists::CurrentObject(int player, int kind)
+{
+    if (cursor[player][kind] == 0)
+        NextObject(player, kind);
+    const uint32_t current = cursor[player][kind];
+    return current != 0 ? ObjectOfId(current) : nullptr;
+}
+
+uint8_t *CC_THISCALL S4R_CBuildingLists_NextObject(CBuildingLists *self, int player, int kind)
+{
+    uint8_t *result = self->NextObject(player, kind);
+    S4R_NO_TAIL_JUMP();
+    return result;
+}
+
+uint8_t *CC_THISCALL S4R_CBuildingLists_CurrentObject(CBuildingLists *self, int player, int kind)
+{
+    uint8_t *result = self->CurrentObject(player, kind);
+    S4R_NO_TAIL_JUMP();
+    return result;
+}
+
 /* 0x4261D0 (thiscall, three stack arguments; ret 0xC): the under-construction count (mode 0), the finished count (mode 1) or the sum of both
    counts (mode 2) of the player and kind; 0 for another mode. The player and kind are not checked, as in the original. */
 int32_t CBuildingLists::CountOf(int player, int kind, int mode)

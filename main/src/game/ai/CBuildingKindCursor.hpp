@@ -14,7 +14,14 @@ class CBuildingKindCursor : public CBitCursor {
 public:
     uint32_t value;     /* +0x14: the kind, set by Begin */
     uint32_t found;     /* +0x18: the first object of the kind for the current player (0 when none) */
-    uint32_t kind;      /* +0x1C: the kind to look for (input) */
+    uint32_t kind;      /* +0x1C: the kind to look for (input); Next starts the kinds again from it */
+    uint32_t kindLimit; /* +0x20: the last kind index; Next advances the player cursor past it */
+
+    /* 0x50C370 (thiscall, no arguments; ret 0): Next. Walks the building chain of the found object (the next id is the word at +0x2A
+       of the object, from the table at 0x738A4C), skipping objects whose dword at +0x14 has 0x4000000 set. When the chain is done,
+       the kind value goes up by one (FirstObject for each kind); past kindLimit the player cursor advances (Advance) and the kind
+       value restarts at kind. Returns the found object id, or 0 when the cursor is done. */
+    uint32_t Next();
 
     /* 0x50C330 (thiscall, no arguments; ret 0): Begin. Starts the player cursor. When the start is 0, the value and the found
        object become 0. Otherwise the value becomes the kind, and the found object is the first building of the kind of the
@@ -25,8 +32,9 @@ public:
 
 }
 
-static_assert(sizeof(game::ai::CBuildingKindCursor) == 0x20, "CBuildingKindCursor is eight dwords");
+static_assert(sizeof(game::ai::CBuildingKindCursor) == 0x24, "CBuildingKindCursor is nine dwords");
 
 void CC_THISCALL S4R_CBuildingKindCursor_Begin(game::ai::CBuildingKindCursor *self); /* 0x50C330 (thiscall, ret 0) */
+uint32_t CC_THISCALL S4R_CBuildingKindCursor_Next(game::ai::CBuildingKindCursor *self); /* 0x50C370 (thiscall, ret 0) */
 
 #endif
