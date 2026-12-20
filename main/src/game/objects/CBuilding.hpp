@@ -153,6 +153,9 @@ public:
        type's 0x350-byte record at 0x68CFB0 is 0x0A or 0x0F. The name is a guess from the use (IBuildingRole's level part waits while
        it is false); the original's comment said "adds 0xC to the flags", which the disassembly does not show. */
     static bool StateTest(unsigned typeIndex);
+    /* 0x426310 (cdecl, one argument (the building type); ret 0): true when the type is 0x34 to 0x39 or 0x4E to 0x4F. The meaning of
+       the group is not known. Static. */
+    static bool IsTypeGroupA(unsigned typeIndex);
 
     /* the fields, by the original's offsets. The names come from the code that reads or writes them. */
     uint8_t  byte24;                 /* +0x24: zeroed by the constructor (not read elsewhere in the rebuilt code) */
@@ -206,6 +209,7 @@ uint32_t CC_THISCALL S4R_CBuilding_CellRecordHighWord(game::simulation::CBuildin
 void CC_THISCALL S4R_CBuilding_NotifyListWhere(game::simulation::CBuilding *self, int32_t value, void *object);
 void CC_THISCALL S4R_CBuilding_CountDownByRole(game::simulation::CBuilding *self, int32_t arg);
 bool CC_CDECL S4R_CBuilding_StateTest(unsigned typeIndex); /* 0x4262E0 */
+bool CC_CDECL S4R_CBuilding_IsTypeGroupA(unsigned typeIndex); /* 0x426310 (ret 0) */
 void CC_THISCALL S4R_CBuilding_Save(game::simulation::CBuilding *self, void *stream);
 void CC_THISCALL S4R_CBuilding_Refresh(game::simulation::CBuilding *self);
 void *CC_THISCALL S4R_CBuilding_FillGlobals(game::simulation::CBuilding *self);
