@@ -579,6 +579,9 @@ uint8_t *CC_THISCALL S4R_CollectFlagged4B1F20(uint8_t *self, uint8_t *out, uint3
 uint8_t *CC_THISCALL S4R_CollectTagged4B1DC0(uint8_t *self, uint8_t *out, uint32_t kind); /* 0x4B1DC0 */
 void CC_THISCALL S4R_RemoveNodeByKey4B1AE0(uint8_t *self, uint8_t *obj); /* 0x4B1AE0 */
 void CC_STDCALL S4R_RemoveFromTable4B1720(uint8_t *obj); /* 0x4B1720 */
+uint32_t CC_THISCALL S4R_SlotWord4B1BC0(uint8_t *container, uint8_t *obj, uint32_t index); /* 0x4B1BC0 */
+void CC_THISCALL S4R_SetSlotPair4B1B90(uint8_t *container, uint8_t *obj, uint32_t index, uint32_t value); /* 0x4B1B90 */
+uint32_t CC_STDCALL S4R_ForwardSlotWord4B17C0(uint32_t index, uint8_t *obj, uint32_t flag); /* 0x4B17C0 */
 uint8_t *CC_THISCALL S4R_CollectByKey4B1C50(uint8_t *container, uint8_t *out, uint8_t *obj); /* 0x4B1C50 */
 uint8_t *CC_STDCALL S4R_CollectByTable4B0CB0(uint8_t *out, uint8_t *obj); /* 0x4B0CB0 */
 uint32_t CC_THISCALL S4R_ScanFlagged4B1920(uint8_t *self, uint32_t key, uint32_t flag); /* 0x4B1920 */

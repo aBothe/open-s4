@@ -4237,3 +4237,45 @@ void CC_STDCALL S4R_RemoveFromTable4B1720(uint8_t *obj)
         S4R_RemoveNodeByKey4B1AE0(container, obj);
     }
 }
+
+/* 0x4B1BC0 (thiscall with ecx = the container, stack obj and index, ret 8; returns the dword at node + 0x14 + 8 index, where node is the
+   node of obj in the container, or 0 when obj is null or not found). */
+uint32_t CC_THISCALL S4R_SlotWord4B1BC0(uint8_t *container, uint8_t *obj, uint32_t index)
+{
+    if (obj == nullptr) {
+        return 0u;
+    }
+    const uint32_t found = S4R_NodeLookup4B1BF0(container, obj);
+    if (found == 0u) {
+        return 0u;
+    }
+    return *reinterpret_cast<const uint32_t *>(static_cast<uintptr_t>(found) + 8u * index + 0xCu);
+}
+
+/* 0x4B1B90 (thiscall with the caller's ecx passed through as the container (the node lookup reads it), stack obj, index and value, ret 0xC):
+   if obj is found in the container, slot index of its node gets index as its first dword and value as its second. */
+void CC_THISCALL S4R_SetSlotPair4B1B90(uint8_t *container, uint8_t *obj, uint32_t index, uint32_t value)
+{
+    if (obj == nullptr) {
+        return;
+    }
+    const uint32_t found = S4R_NodeLookup4B1BF0(container, obj);
+    if (found == 0u) {
+        return;
+    }
+    uint8_t *const slot = reinterpret_cast<uint8_t *>(static_cast<uintptr_t>(found) + 8u * index);
+    *reinterpret_cast<uint32_t *>(slot + 8) = index;
+    *reinterpret_cast<uint32_t *>(slot + 0xC) = value;
+}
+
+/* 0x4B17C0 (stdcall with index, obj and flag on the stack, ret 0xC): returns 0 when obj is null; otherwise forwards obj and flag to the slot
+   word 0x4B1BC0 with the container of table 0x794F24 at index as this, and returns its result. */
+uint32_t CC_STDCALL S4R_ForwardSlotWord4B17C0(uint32_t index, uint8_t *obj, uint32_t flag)
+{
+    if (obj == nullptr) {
+        return 0u;
+    }
+    uint32_t *const table = *reinterpret_cast<uint32_t *const *>(0x00794F24u);
+    uint8_t *const container = reinterpret_cast<uint8_t *>(static_cast<uintptr_t>(table[index]));
+    return S4R_SlotWord4B1BC0(container, obj, flag);
+}
