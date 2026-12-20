@@ -33,11 +33,16 @@ public:
        before the first record, from the end, whose third field is below the argument (the list is sorted by the third field,
        largest first); the records after it move up one and the count rises by one. */
     void Insert(uint32_t key, uint32_t third);
+
+    /* 0x50B500 (thiscall, one stack argument: the label of a debug dump, ret 4): PrintStub. The original is a bare return; the sector
+       AI calls it on its goal sub-objects for the debug dump, and the dump is not written in this build. */
+    void PrintStub(const char *label);
 };
 
 }
 
 int32_t CC_THISCALL S4R_CAIKeyedRecordList_FindIndex(game::ai::sectors::CAIKeyedRecordList *self, uint32_t key); /* 0x50B530 (thiscall, ret 4) */
+void CC_THISCALL S4R_CAIKeyedRecordList_PrintStub(game::ai::sectors::CAIKeyedRecordList *self, const char *label); /* 0x50B500 (thiscall, ret 4) */
 void CC_THISCALL S4R_CAIKeyedRecordList_EraseAt(game::ai::sectors::CAIKeyedRecordList *self, int32_t index);    /* 0x50B560 (thiscall, ret 4) */
 void CC_THISCALL S4R_CAIKeyedRecordList_RemoveKey(game::ai::sectors::CAIKeyedRecordList *self, uint32_t key);   /* 0x50B5B0 (thiscall, ret 4) */
 void CC_THISCALL S4R_CAIKeyedRecordList_Insert(game::ai::sectors::CAIKeyedRecordList *self, uint32_t key, uint32_t third); /* 0x50B5D0 (thiscall, ret 8) */
