@@ -94,11 +94,42 @@ bool CInputProcessor::SendOrder13A7(const uint8_t *source)
     return true;
 }
 
+/* the words of the family (shared by 0x4AC0E0, 0x4AB670 and 0x4AB730): wParam = the first selected id in the high word and
+   the argument's word at +8 in the low word; lParam = the argument's dword at +0xC */
+void CInputProcessor::SendFirstAndArgumentWords(unsigned type, const uint8_t *source)
+{
+    const unsigned wParam = (static_cast<unsigned>(*selectedIds.first) << 16) | *reinterpret_cast<const uint16_t *>(source + 8);
+    SendLogicToSession(type, wParam, *reinterpret_cast<const uint32_t *>(source + 0xC));
+}
+
 /* 0x4AC0E0 (slot 76; thiscall, one stack argument; ret 4) */
 bool CInputProcessor::SendOrder13A8(const uint8_t *source)
 {
-    const unsigned wParam = (static_cast<unsigned>(*selectedIds.first) << 16) | *reinterpret_cast<const uint16_t *>(source + 8);
-    SendLogicToSession(0x13A8, wParam, *reinterpret_cast<const uint32_t *>(source + 0xC));
+    SendFirstAndArgumentWords(0x13A8, source);
+    return true;
+}
+
+/* 0x4AB670 (thiscall, one stack argument; ret 4) */
+bool CInputProcessor::SendOrder13B0(const uint8_t *source)
+{
+    SendFirstAndArgumentWords(0x13B0, source);
+    return false;
+}
+
+/* 0x4AB730 (thiscall, one stack argument; ret 4) */
+bool CInputProcessor::SendOrder13B4(const uint8_t *source)
+{
+    SendFirstAndArgumentWords(0x13B4, source);
+    return false;
+}
+
+/* 0x4AC1A0 (slot 84; thiscall, one stack argument; ret 4) */
+bool CInputProcessor::BeginModeSeven(const uint8_t *source)
+{
+    selectionMode = 7;
+    *reinterpret_cast<uint32_t *>(reinterpret_cast<uint8_t *>(this) + 0x10) = *reinterpret_cast<const uint32_t *>(source + 0xC);
+    engine::IGfxEngine::Current()->EnableIconLayer(true);
+    engine::IGfxEngine::Current()->SetCursorShape(true, 6);
     return true;
 }
 
@@ -191,6 +222,27 @@ bool CC_THISCALL S4R_CInputProcessor_SendOrder13A8(game::CInputProcessor *self, 
 bool CC_THISCALL S4R_CInputProcessor_SendOrder138B(game::CInputProcessor *self, int unused)
 {
     const bool r = self->SendOrder138B(unused);
+    S4R_NO_TAIL_JUMP(); /* no tail jump: the thunk must end in its own ret 4 (checkrets) */
+    return r;
+}
+
+bool CC_THISCALL S4R_CInputProcessor_SendOrder13B0(game::CInputProcessor *self, const uint8_t *source)
+{
+    const bool r = self->SendOrder13B0(source);
+    S4R_NO_TAIL_JUMP(); /* no tail jump: the thunk must end in its own ret 4 (checkrets) */
+    return r;
+}
+
+bool CC_THISCALL S4R_CInputProcessor_SendOrder13B4(game::CInputProcessor *self, const uint8_t *source)
+{
+    const bool r = self->SendOrder13B4(source);
+    S4R_NO_TAIL_JUMP(); /* no tail jump: the thunk must end in its own ret 4 (checkrets) */
+    return r;
+}
+
+bool CC_THISCALL S4R_CInputProcessor_BeginModeSeven(game::CInputProcessor *self, const uint8_t *source)
+{
+    const bool r = self->BeginModeSeven(source);
     S4R_NO_TAIL_JUMP(); /* no tail jump: the thunk must end in its own ret 4 (checkrets) */
     return r;
 }

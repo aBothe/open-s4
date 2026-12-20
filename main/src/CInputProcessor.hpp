@@ -118,6 +118,16 @@ public:
     bool SendOrder13A8(const uint8_t *source);
     /* 0x4ABDA0 (slot 40): sends type 0x138B, wParam = the first selected id, lParam 0; returns true (the argument is unused) */
     bool SendOrder138B(int unused);
+    /* the words of the family: the first selected id in the high word and the argument's +8 word in the low word, lParam the
+       argument's +0xC; the type is given */
+    void SendFirstAndArgumentWords(unsigned type, const uint8_t *source);
+    /* 0x4AB670 (table offset 292, see kBlockStores): sends type 0x13B0 with the words above; returns false */
+    bool SendOrder13B0(const uint8_t *source);
+    /* 0x4AB730 (table offset 288, see kBlockStores): sends type 0x13B4 with the words above; returns false */
+    bool SendOrder13B4(const uint8_t *source);
+    /* 0x4AC1A0 (slot 84): the selection mode (+0x50) becomes 7, this+0x10 = the argument's dword at +0xC, the icon layer on,
+       cursor shape 6; returns true */
+    bool BeginModeSeven(const uint8_t *source);
 
     /* 0x4AA5F0 (thiscall, no stack argument; ret): stores the vtable, releases the owned blocks, then stores the final
      * vtable 0x5D7608 and frees the block at +4. */
@@ -176,5 +186,8 @@ bool CC_THISCALL S4R_CInputProcessor_SetSelectionModeNine(game::CInputProcessor 
 bool CC_THISCALL S4R_CInputProcessor_SendOrder13A7(game::CInputProcessor *self, const uint8_t *source); /* 0x4AC030 */
 bool CC_THISCALL S4R_CInputProcessor_SendOrder13A8(game::CInputProcessor *self, const uint8_t *source); /* 0x4AC0E0 */
 bool CC_THISCALL S4R_CInputProcessor_SendOrder138B(game::CInputProcessor *self, int unused);            /* 0x4ABDA0 */
+bool CC_THISCALL S4R_CInputProcessor_SendOrder13B0(game::CInputProcessor *self, const uint8_t *source); /* 0x4AB670 */
+bool CC_THISCALL S4R_CInputProcessor_SendOrder13B4(game::CInputProcessor *self, const uint8_t *source); /* 0x4AB730 */
+bool CC_THISCALL S4R_CInputProcessor_BeginModeSeven(game::CInputProcessor *self, const uint8_t *source); /* 0x4AC1A0 */
 
 #endif
