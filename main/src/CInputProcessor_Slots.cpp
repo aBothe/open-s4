@@ -718,6 +718,117 @@ bool CInputProcessor::SendOrder13A3AtCursor(const uint8_t *source)
     return false;
 }
 
+/* a register with the flag of this (RunRegister, then the CLogic command) */
+static void RegisterWithFlag(uint8_t flag69, const void *fn, const void *info)
+{
+    RunRegister(flag69, fn, info);
+    CInputProcessor::SetLogicCommand(fn, info, flag69);
+}
+
+/* 0x4B0320 (thiscall, no arguments; ret 0) */
+void CInputProcessor::DispatchSelectedKind()
+{
+    uint16_t *first = selectedIds.first;
+    if (first == nullptr || selectedIds.last == nullptr || selectedIds.last - first == 0) {
+        return;
+    }
+    if (engine::IEventEngine::Current() != nullptr) {
+        engine::CEvn_Event ev(0x260, 0, 0);
+        engine::IEventEngine::Current()->SendAMessage(ev);
+    }
+    const uint8_t flag = *(reinterpret_cast<const uint8_t *>(this) + 0x69);
+    uint8_t *obj = reinterpret_cast<uint8_t *const *>(0x00738A4Cu)[*selectedIds.first];
+    const uint32_t kindIndex = static_cast<uint32_t>(obj[0x0A]) - 1u;
+    const uint16_t word = *reinterpret_cast<const uint16_t *>(obj + 0x0C);
+    /* the slot 37 of the object (0x94) with the argument 0 */
+    auto slot37 = [&]() {
+        void *o = obj;
+        ((void (CC_THISCALL *)(void *, unsigned))VFUNC(o, 37))(o, 0u);
+    };
+    if (kindIndex > 7u) {
+        return;
+    }
+    switch (kindIndex) {
+    case 0: /* settler */
+        if ((*reinterpret_cast<const uint32_t *>(obj + 0x14) & 0xFu) == 7u) {
+            RegisterWithFlag(flag, reinterpret_cast<const void *>(0x00457BC0u), reinterpret_cast<const void *>(0x00794550u));
+        } else if (word == 0x3Cu) {
+            void *role = *reinterpret_cast<void *const *>(obj + 0x64);
+            ((void (CC_THISCALL *)(void *, unsigned))VFUNC(role, 33))(role, 0u);
+        } else {
+            RegisterWithFlag(flag, reinterpret_cast<const void *>(0x00457970u), reinterpret_cast<const void *>(0x00794A20u));
+        }
+        break;
+    case 1: /* kind 2 */
+        if (word == 1) {
+            RegisterWithFlag(flag, reinterpret_cast<const void *>(0x0046C500u), reinterpret_cast<const void *>(0x00794058u));
+        } else if (word == 2) {
+            if (first != nullptr && selectedIds.last - first > 1) {
+                RegisterWithFlag(flag, reinterpret_cast<const void *>(0x0046C500u), reinterpret_cast<const void *>(0x00794058u));
+            } else {
+                slot37();
+            }
+        } else if (word == 3) {
+            slot37();
+        }
+        break;
+    case 2: /* kind 3: nothing */
+        break;
+    case 3: /* kind 4 */
+        if (word == 4) {
+            RegisterWithFlag(flag, reinterpret_cast<const void *>(0x0046C500u), reinterpret_cast<const void *>(0x00794058u));
+        } else if (word == 5) {
+            slot37();
+        }
+        break;
+    case 4:
+    case 5:
+    case 6:
+        break;
+    case 7: /* kind 8, a building */
+        if (engine::IEventEngine::Current() != nullptr) {
+            void *role = *reinterpret_cast<void *const *>(obj + 0x58);
+            ((void (CC_THISCALL *)(void *, void *, unsigned))VFUNC(role, 22))(role, obj, 0u);
+        }
+        break;
+    default:
+        break;
+    }
+}
+
+/* 0x4ABCC0 (table entry; thiscall, one stack argument; ret 4). The selection is not tested before the send (as the original). */
+bool CInputProcessor::SendOrder138AOrDispatch(const uint8_t *source)
+{
+    if (*reinterpret_cast<const uint32_t *>(source + 8) == 0) {
+        DispatchSelectedKind();
+        return true;
+    }
+    SendLogicToSession(0x138A, static_cast<unsigned>(*selectedIds.first), 0);
+    EmptySelection();
+    CallForwarder59BB90(0x191, 0);
+    return true;
+}
+
+/* 0x4AB330 (table entry; thiscall, one stack argument; ret 4) */
+bool CInputProcessor::EnterModeFour(const uint8_t *source)
+{
+    const uint32_t player = *reinterpret_cast<const uint32_t *>(0x007D2080u);
+    if (*(reinterpret_cast<const uint8_t *>(0x007D19DCu) + 48u * player) == 0) {
+        return false;
+    }
+    ClearIds();
+    util::TSparseMapU8 *icons = *reinterpret_cast<util::TSparseMapU8 *const *>(0x00681CECu);
+    icons->FreeChainsButLast();
+    icons->field20 = 0;
+    icons->field24 = 0;
+    selectionMode = 4;
+    *reinterpret_cast<uint32_t *>(reinterpret_cast<uint8_t *>(this) + 0x10) = *reinterpret_cast<const uint32_t *>(source + 0xC);
+    engine::IGfxEngine *gfx = engine::IGfxEngine::Current();
+    gfx->EnableIconLayer(true);
+    gfx->SetCursorShape(true, 3);
+    return true;
+}
+
 }
 
 bool CC_THISCALL S4R_CInputProcessor_EmptySelectionReturnFalse(game::CInputProcessor *self, int unused)
@@ -1143,6 +1254,26 @@ bool CC_THISCALL S4R_CInputProcessor_SendOrder13A5AtCursor(game::CInputProcessor
 bool CC_THISCALL S4R_CInputProcessor_SendOrder13A3AtCursor(game::CInputProcessor *self, const uint8_t *source)
 {
     const bool r = self->SendOrder13A3AtCursor(source);
+    S4R_NO_TAIL_JUMP(); /* no tail jump: the thunk must end in its own ret 4 (checkrets) */
+    return r;
+}
+
+void CC_THISCALL S4R_CInputProcessor_DispatchSelectedKind(game::CInputProcessor *self)
+{
+    self->DispatchSelectedKind();
+    S4R_NO_TAIL_JUMP(); /* no tail jump: the thunk must end in its own ret (checkrets) */
+}
+
+bool CC_THISCALL S4R_CInputProcessor_SendOrder138AOrDispatch(game::CInputProcessor *self, const uint8_t *source)
+{
+    const bool r = self->SendOrder138AOrDispatch(source);
+    S4R_NO_TAIL_JUMP(); /* no tail jump: the thunk must end in its own ret 4 (checkrets) */
+    return r;
+}
+
+bool CC_THISCALL S4R_CInputProcessor_EnterModeFour(game::CInputProcessor *self, const uint8_t *source)
+{
+    const bool r = self->EnterModeFour(source);
     S4R_NO_TAIL_JUMP(); /* no tail jump: the thunk must end in its own ret 4 (checkrets) */
     return r;
 }

@@ -252,6 +252,20 @@ public:
     /* 0x4AD470 (table entry): the same search; when it finds an object, type 0x13A3 goes to the session with wParam = the object
        and the argument's word +8 packed, lParam = the argument's dword +0xC; false */
     bool SendOrder13A3AtCursor(const uint8_t *source);
+    /* 0x4B0320 (thiscall, no arguments; ret 0): when the selection is not empty, the event 0x260 goes to the event engine when there is one;
+       then the first selected object's kind (byte +0x0A, minus 1) selects a case: settler (kind 1): with the low nibble of the field
+       +0x14 equal to 7, 0x457BC0 (info 0x794550) is registered; with the word +0x0C equal to 0x3C, slot 33 of the role at +0x64 runs with 0;
+       else 0x457970 (info 0x794A20) is registered. Kind 2: word 1 registers 0x46C500 (info 0x794058); word 2 registers it when the selection
+       holds more than one id, else slot 37 of the object runs with 0; word 3 runs slot 37. Kind 4: word 4 registers 0x46C500, word 5
+       runs slot 37. Kind 8 (a building): with the engine, slot 22 of the role at +0x58 runs with (the object, 0). Others do nothing. */
+    void DispatchSelectedKind();
+    /* 0x4ABCC0 (table entry): when the argument's dword +8 is 0, DispatchSelectedKind and true; else the type 0x138A logic goes to
+       the session (wParam = the first selected id, lParam 0), EmptySelection, 0x59BB90(0x191, 0) (boundary) and true */
+    bool SendOrder138AOrDispatch(const uint8_t *source);
+    /* 0x4AB330 (table entry): when the byte at 0x7D19DC + 48 * player is set: ClearIds, the icon map chains freed (FreeChainsButLast)
+       and its counters +0x20 and +0x24 cleared, the selection mode (+0x50) becomes 4, this+0x10 = the argument's dword +0xC, the icon
+       layer on and cursor shape 3; true. Otherwise false. */
+    bool EnterModeFour(const uint8_t *source);
     /* 0x4AC490 (type 0x138F): the packed words of SendFirstAndArgumentWords; true */
     bool SendOrder138F(const uint8_t *source);
     /* 0x4AC550 (type 0x1390): wParam = the first selected id, lParam = the argument's dword at +8; true */
@@ -361,6 +375,9 @@ bool CC_THISCALL S4R_CInputProcessor_SendPositionLogic(game::CInputProcessor *se
 uint32_t CC_CDECL S4R_CInputProcessor_FindOwnedNearCursor(void);                                         /* 0x4AD3C0 */
 bool CC_THISCALL S4R_CInputProcessor_SendOrder13A5AtCursor(game::CInputProcessor *self, const uint8_t *source); /* 0x4AD070 */
 bool CC_THISCALL S4R_CInputProcessor_SendOrder13A3AtCursor(game::CInputProcessor *self, const uint8_t *source); /* 0x4AD470 */
+void CC_THISCALL S4R_CInputProcessor_DispatchSelectedKind(game::CInputProcessor *self); /* 0x4B0320 */
+bool CC_THISCALL S4R_CInputProcessor_SendOrder138AOrDispatch(game::CInputProcessor *self, const uint8_t *source); /* 0x4ABCC0 */
+bool CC_THISCALL S4R_CInputProcessor_EnterModeFour(game::CInputProcessor *self, const uint8_t *source);          /* 0x4AB330 */
 bool CC_THISCALL S4R_CInputProcessor_SendOrder138F(game::CInputProcessor *self, const uint8_t *source); /* 0x4AC490 */
 bool CC_THISCALL S4R_CInputProcessor_SendOrder1390(game::CInputProcessor *self, const uint8_t *source); /* 0x4AC550 */
 
