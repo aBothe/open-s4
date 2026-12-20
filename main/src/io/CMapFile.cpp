@@ -54,7 +54,6 @@ using msvc6::MsvcString;
 #define Map_TreeMin(node)  ((MapNode * (CC_CDECL *)(MapNode *))0x00405F00)(node)
 #define Map_TreeClearRoot1(self, root) ((void (CC_THISCALL *)(void *, MapNode *))0x00405C50)(self, root)
 #define Map_TreeClearRoot2(self, root) ((void (CC_THISCALL *)(void *, MapNode *))0x00406360)(self, root)
-#define Map_TreeFirst1(self, out)      ((void (CC_THISCALL *)(void *, MapNode **))0x00405180)(self, out)
 #define Map_NodeFactory(nil, flag) \
     ((MapNode * (CC_THISCALL *)(void *, MapNode *, unsigned))0x00406920)(NULL, nil, flag)
 #define CFile_GetPosition(cf) (((long (CC_THISCALL *)(void *))VFUNC(cf, 4))(cf))
@@ -377,7 +376,7 @@ void CMapFile::Close()
         h->left     = h;
         h->right    = h;
         MapNode *first = NULL;
-        Map_TreeFirst1(&trees1, &first);
+        trees1.First(&first);
     }
 
     /* tree 2: the same, without the value pass */
@@ -417,6 +416,19 @@ void CMapFile::Close()
 
 /* 0x404e10 */
 unsigned CC_THISCALL S4R_CMapFile_Crc(CMapFile *self, unsigned from, unsigned to) { return self->Crc(from, to); }
+
+/* 0x405180 (thiscall, one argument: the out pointer; ret 4): MapTree::First. The out pointer gets head->left. */
+void io::MapTree::First(io::MapNode **out)
+{
+    *out = head->left;
+}
+
+void CC_THISCALL S4R_MapTree_First(io::MapTree *self, io::MapNode **out)
+{
+    self->First(out);
+    /* not a tail call: a jump at the end would hide this slot's ret from tools/checkrets.py */
+    S4R_NO_TAIL_JUMP();
+}
 
 /* The CRC-32 (table at 0xA34120) of the bytes from `from` to `to`, read through the file; the result
    is the low 16 bits with their bytes swapped. The file is put back at the tell position afterwards. */

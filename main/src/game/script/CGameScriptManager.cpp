@@ -42,7 +42,6 @@ using game::script::SScriptRefs;
 #define lua_callfunction  ((int (CC_CDECL *)(int))0x005A35C0)
 #define lua_pushnumber    ((void (CC_CDECL *)(double))0x005A3C00)
 #define lua_setglobal     ((void (CC_CDECL *)(const char *))0x005A38B0)
-#define FUN_00485460_Script_Idle ((void (CC_CDECL *)(void))0x00485460)
 #define g_pGameType       GAME_VAR(char *, 0x00A326C0)
 
 static_assert(offsetof(CGameScriptManager, state) == 0x08, "CGameScriptManager layout");
@@ -359,7 +358,7 @@ void CGameScriptManager::Update(unsigned tick)
             return;
         }
         if (handlers[3].count == 0) {
-            FUN_00485460_Script_Idle();
+            ScriptIdle();
             return;
         }
         if (handlers[3].count > 0)
@@ -395,6 +394,14 @@ void CC_THISCALL S4R_CGameScriptManager_DeletingDtor(game::script::CGameScriptMa
 
 /* 0x47DA20 (thiscall, no arguments; ret 0): the thunk of RunBuffer. The body calls lua_doBuffer directly; the original calls
    its stdcall wrapper 0x47F100, whose status result this caller discards, so the effect is the same. */
+/* 0x485460 (cdecl, no arguments; ret 0): the idle step. The original's two SEH-framed callees (0x4850B0, no arguments; 0x485230,
+   two zero words, the caller pops them) are called by address. */
+void CC_CDECL CGameScriptManager::ScriptIdle()
+{
+    ((void(CC_CDECL *)(void))0x004850B0)();
+    ((void(CC_CDECL *)(int, int))0x00485230)(0, 0);
+}
+
 void CC_THISCALL S4R_CGameScriptManager_RunBuffer(game::script::CGameScriptManager *self)
 {
     self->RunBuffer();
