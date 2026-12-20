@@ -128,6 +128,15 @@ public:
     /* 0x4AC1A0 (slot 84): the selection mode (+0x50) becomes 7, this+0x10 = the argument's dword at +0xC, the icon layer on,
        cursor shape 6; returns true */
     bool BeginModeSeven(const uint8_t *source);
+    /* 0x4AAC70 (table offset 80): CLogic's byte +0x1C = (the argument's word +8 == 1); the statistic 0x4BA360 runs on 0x795938;
+       returns false (thiscall, one stack argument; ret 4) */
+    bool SetLogicFlagFromArgument(const uint8_t *source);
+    /* 0x4ABCA0 (table offset 32): 0x41F960 runs on the first selected object (ecx = the object, no arguments; original, the
+       boundary); returns true (thiscall, one stack argument, unused; ret 4) */
+    bool CallFirstSelectedObject(int unused);
+    /* 0x4AB2F0 (table offset 64): when the argument's dword +0xC is a pointer whose dword +4 is 0x1C, 0x426710 runs (esi, 0, the byte
+       +0x69; cdecl, original); CLogic gets 0x426710 at +4, esi at +8 and the byte +0x69 at +0xC; returns false */
+    bool SetLogicCallback(const uint8_t *source);
 
     /* 0x4AA5F0 (thiscall, no stack argument; ret): stores the vtable, releases the owned blocks, then stores the final
      * vtable 0x5D7608 and frees the block at +4. */
@@ -189,5 +198,8 @@ bool CC_THISCALL S4R_CInputProcessor_SendOrder138B(game::CInputProcessor *self, 
 bool CC_THISCALL S4R_CInputProcessor_SendOrder13B0(game::CInputProcessor *self, const uint8_t *source); /* 0x4AB670 */
 bool CC_THISCALL S4R_CInputProcessor_SendOrder13B4(game::CInputProcessor *self, const uint8_t *source); /* 0x4AB730 */
 bool CC_THISCALL S4R_CInputProcessor_BeginModeSeven(game::CInputProcessor *self, const uint8_t *source); /* 0x4AC1A0 */
+bool CC_THISCALL S4R_CInputProcessor_SetLogicFlagFromArgument(game::CInputProcessor *self, const uint8_t *source); /* 0x4AAC70 */
+bool CC_THISCALL S4R_CInputProcessor_CallFirstSelectedObject(game::CInputProcessor *self, int unused);            /* 0x4ABCA0 */
+bool CC_THISCALL S4R_CInputProcessor_SetLogicCallback(game::CInputProcessor *self, const uint8_t *source);        /* 0x4AB2F0 */
 
 #endif

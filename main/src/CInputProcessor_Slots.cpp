@@ -13,6 +13,7 @@
 #include "engine/IGfxEngine.hpp"
 #include "game/net/CNetGame.hpp"
 #include "game/CPlayerManager.hpp"
+#include "game/CObjectList.hpp"
 
 namespace game {
 
@@ -140,6 +141,41 @@ bool CInputProcessor::SendOrder138B(int)
     return true;
 }
 
+/* 0x4AAC70 (table offset 80; thiscall, one stack argument; ret 4) */
+bool CInputProcessor::SetLogicFlagFromArgument(const uint8_t *source)
+{
+    uint8_t *logic = reinterpret_cast<uint8_t *>(simulation::CLogic::Current());
+    *(logic + 0x1C) = *reinterpret_cast<const int *>(source + 8) == 1 ? 1 : 0;
+    /* 0x4BA360 (thiscall, no arguments) on the statistic object at 0x795938: FUN_004ba360_Statistic in CLogic.cpp */
+    ((void (CC_THISCALL *)(void *))0x004BA360)(reinterpret_cast<void *>(0x00795938));
+    return false;
+}
+
+/* 0x4ABCA0 (table offset 32; thiscall, one stack argument, unused; ret 4) */
+bool CInputProcessor::CallFirstSelectedObject(int)
+{
+    simulation::ObjectBase *obj = simulation::CObjectList::Instance()[*selectedIds.first];
+    /* 0x41F960 (thiscall, no arguments, original): the boundary, called by its address */
+    ((void (CC_THISCALL *)(void *))0x0041F960)(obj);
+    return true;
+}
+
+/* 0x4AB2F0 (table offset 64; thiscall, one stack argument; ret 4) */
+bool CInputProcessor::SetLogicCallback(const uint8_t *source)
+{
+    const uint8_t *esi = *reinterpret_cast<const uint8_t *const *>(source + 0xC);
+    if (esi != nullptr && *reinterpret_cast<const int *>(esi + 4) == 0x1C) {
+        /* 0x426710 (cdecl, three arguments: esi, 0, the byte +0x69; original): the boundary */
+        const uint8_t flag = *(reinterpret_cast<const uint8_t *>(this) + 0x69);
+        ((void (CC_CDECL *)(const void *, int, int))0x00426710)(esi, 0, flag);
+        uint8_t *logic = reinterpret_cast<uint8_t *>(simulation::CLogic::Current());
+        *reinterpret_cast<uint32_t *>(logic + 4) = 0x00426710u;
+        *reinterpret_cast<const uint8_t **>(logic + 8) = esi;
+        *(logic + 0xC) = flag;
+    }
+    return false;
+}
+
 }
 
 bool CC_THISCALL S4R_CInputProcessor_EmptySelectionReturnFalse(game::CInputProcessor *self, int unused)
@@ -243,6 +279,27 @@ bool CC_THISCALL S4R_CInputProcessor_SendOrder13B4(game::CInputProcessor *self, 
 bool CC_THISCALL S4R_CInputProcessor_BeginModeSeven(game::CInputProcessor *self, const uint8_t *source)
 {
     const bool r = self->BeginModeSeven(source);
+    S4R_NO_TAIL_JUMP(); /* no tail jump: the thunk must end in its own ret 4 (checkrets) */
+    return r;
+}
+
+bool CC_THISCALL S4R_CInputProcessor_SetLogicFlagFromArgument(game::CInputProcessor *self, const uint8_t *source)
+{
+    const bool r = self->SetLogicFlagFromArgument(source);
+    S4R_NO_TAIL_JUMP(); /* no tail jump: the thunk must end in its own ret 4 (checkrets) */
+    return r;
+}
+
+bool CC_THISCALL S4R_CInputProcessor_CallFirstSelectedObject(game::CInputProcessor *self, int unused)
+{
+    const bool r = self->CallFirstSelectedObject(unused);
+    S4R_NO_TAIL_JUMP(); /* no tail jump: the thunk must end in its own ret 4 (checkrets) */
+    return r;
+}
+
+bool CC_THISCALL S4R_CInputProcessor_SetLogicCallback(game::CInputProcessor *self, const uint8_t *source)
+{
+    const bool r = self->SetLogicCallback(source);
     S4R_NO_TAIL_JUMP(); /* no tail jump: the thunk must end in its own ret 4 (checkrets) */
     return r;
 }
