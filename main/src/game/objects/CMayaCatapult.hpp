@@ -13,10 +13,13 @@ class CMayaCatapult {
 public:
     /* 0x464A00 (thiscall, no arguments; ret 0): returns the dword at 0x62C218 (the Maya kind's constant; the name is a guess) */
     uint32_t ReturnKindWord();
+    /* 0x464A40 (thiscall, no arguments; ret 0): the Maya body. A jump to CCatapult::DtorBody (0x463830) with the same this. */
+    void DtorBody();
 };
 
 }
 
 uint32_t CC_THISCALL S4R_CMayaCatapult_ReturnKindWord(game::simulation::CMayaCatapult *self); /* 0x464A00 (thiscall, ret 0) */
+void CC_THISCALL S4R_CMayaCatapult_DtorBody(game::simulation::CMayaCatapult *self); /* 0x464A40 (thiscall, ret 0) */
 
 #endif
