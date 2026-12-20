@@ -182,6 +182,11 @@ public:
     bool SendOrder13AA(const uint8_t *source);
     /* 0x4AB8A0 (type 0x13AB): sends with wParam = the first selected id and lParam = the argument's dword at +0xC; false */
     bool SendOrder13AB(const uint8_t *source);
+    /* 0x4AB950 (type 0x13A9), 0x4ABA10 (type 0x13B7), 0x4AC3D0 (type 0x138E): the packed words of SendFirstAndArgumentWords;
+       0x4AB950 and 0x4ABA10 return false, 0x4AC3D0 returns true */
+    bool SendOrder13A9(const uint8_t *source);
+    bool SendOrder13B7(const uint8_t *source);
+    bool SendOrder138E(const uint8_t *source);
 
     /* 0x4AA5F0 (thiscall, no stack argument; ret): stores the vtable, releases the owned blocks, then stores the final
      * vtable 0x5D7608 and frees the block at +4. */
@@ -264,5 +269,8 @@ bool CC_THISCALL S4R_CInputProcessor_ResetIconMapAndRegister7943E0(game::CInputP
 bool CC_THISCALL S4R_CInputProcessor_RegisterFirstSelectedInfo7945C0(game::CInputProcessor *self, int unused); /* 0x4AD000 */
 bool CC_THISCALL S4R_CInputProcessor_SendOrder13AA(game::CInputProcessor *self, const uint8_t *source); /* 0x4AB7F0 */
 bool CC_THISCALL S4R_CInputProcessor_SendOrder13AB(game::CInputProcessor *self, const uint8_t *source); /* 0x4AB8A0 */
+bool CC_THISCALL S4R_CInputProcessor_SendOrder13A9(game::CInputProcessor *self, const uint8_t *source); /* 0x4AB950 */
+bool CC_THISCALL S4R_CInputProcessor_SendOrder13B7(game::CInputProcessor *self, const uint8_t *source); /* 0x4ABA10 */
+bool CC_THISCALL S4R_CInputProcessor_SendOrder138E(game::CInputProcessor *self, const uint8_t *source); /* 0x4AC3D0 */
 
 #endif

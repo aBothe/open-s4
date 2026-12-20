@@ -353,6 +353,27 @@ bool CInputProcessor::SendOrder13AB(const uint8_t *source)
     return false;
 }
 
+/* 0x4AB950 (thiscall, one stack argument; ret 4) */
+bool CInputProcessor::SendOrder13A9(const uint8_t *source)
+{
+    SendFirstAndArgumentWords(0x13A9, source);
+    return false;
+}
+
+/* 0x4ABA10 (thiscall, one stack argument; ret 4) */
+bool CInputProcessor::SendOrder13B7(const uint8_t *source)
+{
+    SendFirstAndArgumentWords(0x13B7, source);
+    return false;
+}
+
+/* 0x4AC3D0 (thiscall, one stack argument; ret 4) */
+bool CInputProcessor::SendOrder138E(const uint8_t *source)
+{
+    SendFirstAndArgumentWords(0x138E, source);
+    return true;
+}
+
 }
 
 bool CC_THISCALL S4R_CInputProcessor_EmptySelectionReturnFalse(game::CInputProcessor *self, int unused)
@@ -603,6 +624,27 @@ bool CC_THISCALL S4R_CInputProcessor_SendOrder13AA(game::CInputProcessor *self, 
 bool CC_THISCALL S4R_CInputProcessor_SendOrder13AB(game::CInputProcessor *self, const uint8_t *source)
 {
     const bool r = self->SendOrder13AB(source);
+    S4R_NO_TAIL_JUMP(); /* no tail jump: the thunk must end in its own ret 4 (checkrets) */
+    return r;
+}
+
+bool CC_THISCALL S4R_CInputProcessor_SendOrder13A9(game::CInputProcessor *self, const uint8_t *source)
+{
+    const bool r = self->SendOrder13A9(source);
+    S4R_NO_TAIL_JUMP(); /* no tail jump: the thunk must end in its own ret 4 (checkrets) */
+    return r;
+}
+
+bool CC_THISCALL S4R_CInputProcessor_SendOrder13B7(game::CInputProcessor *self, const uint8_t *source)
+{
+    const bool r = self->SendOrder13B7(source);
+    S4R_NO_TAIL_JUMP(); /* no tail jump: the thunk must end in its own ret 4 (checkrets) */
+    return r;
+}
+
+bool CC_THISCALL S4R_CInputProcessor_SendOrder138E(game::CInputProcessor *self, const uint8_t *source)
+{
+    const bool r = self->SendOrder138E(source);
     S4R_NO_TAIL_JUMP(); /* no tail jump: the thunk must end in its own ret 4 (checkrets) */
     return r;
 }
