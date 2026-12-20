@@ -26,6 +26,9 @@ public:
     /* 0x49A910 (thiscall, two arguments: the index and the amount; ret 8): the word of the index in the table at +0x24 (not a named
        field yet) gets the amount, clamped to 0..0xFFFF */
     void AddToWord24(int index, int amount);
+    /* 0x49A900 (thiscall, one argument: the index, ret 4): the word of the index in the table at +0x24, zero-extended (the reader
+       of AddToWord24; the table has no named field yet) */
+    uint32_t Word24(int index);
 
     /* the priorities of the sector's goods (CEcoSector_Priority.cpp); the Get functions do nothing for a null record */
     void GetSupplyPriorities(info::CGoodDistributionInfo *record);      /* 0x49cc40 (ret 4): the buildings supplied with record->good */
@@ -55,6 +58,7 @@ void CC_THISCALL S4R_CEcoSector_Push(game::ecosector::CEcoSector *self, int slot
 void CC_THISCALL S4R_CEcoSector_Remove(game::ecosector::CEcoSector *self, unsigned id);
 void CC_THISCALL S4R_CEcoSector_AddStock(game::ecosector::CEcoSector *self, int kind, int amount);
 void CC_THISCALL S4R_CEcoSector_AddToWord24(game::ecosector::CEcoSector *self, int index, int amount); /* 0x49A910 */
+uint32_t CC_THISCALL S4R_CEcoSector_Word24(game::ecosector::CEcoSector *self, int index); /* 0x49A900 (ret 4) */
 void CC_THISCALL S4R_CEcoSector_GetSupplyPriorities(game::ecosector::CEcoSector *self, game::info::CGoodDistributionInfo *record);
 void CC_THISCALL S4R_CEcoSector_SetSupplyPriorities(game::ecosector::CEcoSector *self, const game::info::CGoodDistributionInfo *record);
 void CC_THISCALL S4R_CEcoSector_ChangeSupplyPriority(game::ecosector::CEcoSector *self, game::simulation::GoodKind good, game::simulation::BuildingKind building, int change);

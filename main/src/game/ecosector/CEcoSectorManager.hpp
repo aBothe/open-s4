@@ -38,6 +38,7 @@ public:
     static uint8_t SectorOwner(uint32_t id);                       /* 0x5097E0 (cdecl, one argument, ret 0) */
     static uint32_t SectorSerial(uint32_t id);                     /* 0x5097C0 (cdecl, one argument, ret 0) */
     static bool     SerialMatches(uint32_t id, uint32_t serial);   /* 0x509790 (cdecl, two arguments, ret 0) */
+    static uint32_t SectorWord24One(uint32_t id);                  /* 0x509810 (cdecl, one argument, ret 0): the sector's Word24(1), 0 when none */
 
     int           flag0;                 /* +0x00: set to 1 by SetFlag0 (0x4A09D0), zeroed by Reset */
     int           minCleared;            /* +0x04: lowest index cleared by ClearSlot; 1 after Reset */
@@ -66,6 +67,7 @@ static_assert(offsetof(game::ecosector::CEcoSectorManager, ids) == 0x1003C, "man
 uint8_t CC_CDECL S4R_CEcoSectorManager_SectorOwner(uint32_t id);                  /* 0x5097E0 (ret 0) */
 uint32_t CC_CDECL S4R_CEcoSectorManager_SectorSerial(uint32_t id);                /* 0x5097C0 (ret 0) */
 uint8_t CC_CDECL S4R_CEcoSectorManager_SerialMatches(uint32_t id, uint32_t serial); /* 0x509790 (ret 0) */
+uint32_t CC_CDECL S4R_CEcoSectorManager_SectorWord24One(uint32_t id);             /* 0x509810 (ret 0) */
 
 void CC_THISCALL S4R_CEcoSectorManager_Update(game::ecosector::CEcoSectorManager *self);
 void CC_THISCALL S4R_CEcoSectorManager_Step(game::ecosector::CEcoSectorManager *self);
