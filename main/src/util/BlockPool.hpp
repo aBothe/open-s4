@@ -34,12 +34,15 @@ struct BlockPool {
     /* The free of the pools (0x4536B0, 0x41A0F0, 0x41EFB0, 0x40DD40 on their own pool): with the debug flag the block is checked first
        (Unmark moves the pointer back to the header); the block goes to the head of the free list (its first dword is the link). */
     void FreeBlock(void *block);
+    /* 0x4653A0 and 0x4609F0 (cdecl, one argument, ret 0; the same code at both addresses): FreeBlock on the global pool at 0x731EF8,
+       the pool of the ship and cart blocks (CFerryShip and CCart give their blocks to it). */
+    static void FreeShipPool(void *block) __attribute__((noinline));
 
     /* 0x588910 (thiscall, one argument: the address of the block pointer; ret 4): the debug check of a block being freed. The
        pointer is moved back by 4 to the block's header; the dword at the old pointer + tailOffset must be 0x55555555 (else the
        game throws the const char * "Block tail has been overrun.", throw info 0x60C4C8) and the header dword 0xBBBBBBBB (else
        "Block header has been overrun."). The twin of Mark. */
-    void Unmark(void **local);
+    void Unmark(void **local) __attribute__((noinline));
 };
 
 static_assert(sizeof(BlockPool) == 0x18, "pool size");
@@ -52,6 +55,8 @@ static_assert(offsetof(BlockPool, debug) == 0x14, "debug");
 void CC_FASTCALL S4R_BlockPool_Refill(util::BlockPool *self);
 int CC_THISCALL S4R_BlockPool_Mark(util::BlockPool *self, void **local);
 void CC_THISCALL S4R_BlockPool_Unmark(util::BlockPool *self, void **local);
+void CC_CDECL S4R_BlockPool_FreeShipPool_4653A0(void *block); /* 0x4653A0 (cdecl, ret 0) */
+void CC_CDECL S4R_BlockPool_FreeShipPool_4609F0(void *block); /* 0x4609F0 (cdecl, ret 0) */
 void CC_THISCALL S4R_BlockPool_FreeBlock(util::BlockPool *self, void *block); /* 0x43CA40 (a pool of its own, the same code) */
 
 #endif

@@ -98,6 +98,12 @@ void BlockPool::FreeBlock(void *block)
     freeHead = local;
 }
 
+/* 0x4653A0 and 0x4609F0 (cdecl, one argument, ret 0): FreeBlock on the global pool at 0x731EF8 */
+void BlockPool::FreeShipPool(void *block)
+{
+    GAME_VAR(BlockPool, 0x00731EF8).FreeBlock(block);
+}
+
 /* 0x588910 (thiscall, one argument) */
 void BlockPool::Unmark(void **local)
 {
@@ -115,11 +121,30 @@ void BlockPool::Unmark(void **local)
 /* the hook entries */
 void CC_FASTCALL S4R_BlockPool_Refill(util::BlockPool *self) { self->Refill(); }
 int CC_THISCALL S4R_BlockPool_Mark(util::BlockPool *self, void **local) { return self->Mark(local); }
-void CC_THISCALL S4R_BlockPool_Unmark(util::BlockPool *self, void **local) { self->Unmark(local); }
+void CC_THISCALL S4R_BlockPool_Unmark(util::BlockPool *self, void **local)
+{
+    self->Unmark(local);
+    /* not a tail call: a jump at the end would hide this function's ret 4 from tools/checkrets.py */
+    S4R_NO_TAIL_JUMP();
+}
 /* 0x43CA40: the free of a pool of its own (thiscall, the block; ret 4), the same code as FreeBlock */
 void CC_THISCALL S4R_BlockPool_FreeBlock(util::BlockPool *self, void *block)
 {
     self->FreeBlock(block);
     /* not a tail call: a jump at the end would hide this slot's ret from tools/checkrets.py */
+    S4R_NO_TAIL_JUMP();
+}
+
+void CC_CDECL S4R_BlockPool_FreeShipPool_4653A0(void *block)
+{
+    util::BlockPool::FreeShipPool(block);
+    /* not a tail call: a jump at the end would hide this function's ret 0 from tools/checkrets.py */
+    S4R_NO_TAIL_JUMP();
+}
+
+void CC_CDECL S4R_BlockPool_FreeShipPool_4609F0(void *block)
+{
+    util::BlockPool::FreeShipPool(block);
+    /* not a tail call: a jump at the end would hide this function's ret 0 from tools/checkrets.py */
     S4R_NO_TAIL_JUMP();
 }
