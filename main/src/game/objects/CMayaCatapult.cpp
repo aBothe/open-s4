@@ -29,7 +29,21 @@ void *CMayaCatapult::DeletingDestructor(uint32_t flags)
     return this;
 }
 
+/* 0x464A10 (thiscall, no arguments; ret 0): ClassConstant. Returns 8. */
+uint32_t CMayaCatapult::ClassConstant()
+{
+    return 8;
+}
+
 } /* namespace game::simulation */
+
+uint32_t CC_THISCALL S4R_CMayaCatapult_ClassConstant(game::simulation::CMayaCatapult *self)
+{
+    const uint32_t result = self->ClassConstant();
+    /* not a tail call: a jump at the end would hide this function's ret 0 from tools/checkrets.py */
+    __asm__ __volatile__("" ::: "memory");
+    return result;
+}
 
 void *CC_THISCALL S4R_CMayaCatapult_DeletingDestructor(game::simulation::CMayaCatapult *self, uint32_t flags)
 {

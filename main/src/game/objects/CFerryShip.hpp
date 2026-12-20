@@ -61,6 +61,15 @@ public:
        then, when the state word at +0x14 has mask 0x200 set, stores the low byte of HealthFrame() at 0x732CAC. Returns 0x732C98
        (the address of a result the caller reads; its name is not known). */
     void *StepAndSetFrame();
+
+    /* 0x4659C0 (thiscall, no arguments; ret 0): ProcessEntries. Returns at once when the flag word at +0x14 has bit 0x4000000.
+       Otherwise SearchNeighbourCells gives the best distance and two cells; when it is within the index at +0xA8, every live entry
+       (count at +8 above zero and flag byte at +0x15 set) of the table between +0xB4 and +0xB8 is tested by 0x465E30 (kind, cells)
+       and 0x465B50 (object id, cells). An entry that passes takes its count times an amount (5 for kind 4 with subkind 4 or 5, else
+       1) off the counters at +0xC0 and +0xC4, clears its count and flag, and stores the cells as a packed (y << 16) + x. Then the
+       table is compacted (0x466C70) and the virtual slot 37 (0x466500) runs with 1. Entries are 24 bytes; the meaning of the
+       counters and of the table is not named yet. */
+    void ProcessEntries();
 };
 
 }
@@ -75,5 +84,6 @@ void CC_THISCALL S4R_CFerryShip_NotifyUnflagged(game::simulation::CFerryShip *se
 void CC_THISCALL S4R_CFerryShip_ReportFlaggedEntries(game::simulation::CFerryShip *self, void *target);
 int32_t CC_THISCALL S4R_CFerryShip_SearchNeighbourCells(game::simulation::CFerryShip *self, int32_t *outX, int32_t *outY);
 uint32_t CC_THISCALL S4R_CFerryShip_PickNearbyCell(game::simulation::CFerryShip *self, uint32_t unused, uint32_t id);
+void CC_THISCALL S4R_CFerryShip_ProcessEntries(game::simulation::CFerryShip *self); /* 0x4659C0 (thiscall, ret 0) */
 
 #endif
