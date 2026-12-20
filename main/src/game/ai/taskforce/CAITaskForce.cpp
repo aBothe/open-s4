@@ -165,6 +165,36 @@ void CAITaskForce::UnlinkGlobal(CAITaskForce *tf) {
         --GlobalCount();
 }
 
+/* 0x514690 (thiscall, four stack arguments, ret 0x10; returns this): the base constructor. It stores the vtable, the list index
+   (listIndexIn) and the subtype (subtypeIn), clears the links, the counts, the stamps and the object fields, sets the flags to
+   flagsA | flagsB, then links the task force on the global list (0x5154F0). The +0x30 field is not written. */
+CAITaskForce *CAITaskForce::Construct(uint32_t flagsA, int32_t listIndexIn, int32_t subtypeIn, uint32_t flagsB) {
+    vtable = VTBL_CAITaskForce;
+    listIndex = listIndexIn;
+    subtype = subtypeIn;
+    childCount = 0;
+    childHead = nullptr;
+    childTail = nullptr;
+    globalPrev = nullptr;
+    globalNext = nullptr;
+    listPrev = nullptr;
+    listNext = nullptr;
+    owner = nullptr;
+    partner = nullptr;
+    byte34 = 0;
+    byte35 = 0;
+    byte36 = 0;
+    state = 0;
+    flags = flagsA | flagsB;
+    objectId = 0;
+    objectDword = 0;
+    flagsStamp = 0;
+    stateStamp = 0;
+    waitTime = 0;
+    LinkGlobal(this);
+    return this;
+}
+
 /* 0x5154F0 (cdecl, one argument, ret 0): links a task force at the head of the global list. Its previous link is cleared; the
    old head (if any) gets it as its previous neighbour; an empty list also sets the tail; the count goes up. No null check,
    as in the original (a null argument faults on the first store). */
@@ -545,6 +575,14 @@ void CC_THISCALL S4R_CAITaskForce_LinkPartner(CAITaskForce *self, CAITaskForce *
 /* 0x515530 */
 void CC_CDECL S4R_CAITaskForce_UnlinkGlobal(CAITaskForce *tf) {
     CAITaskForce::UnlinkGlobal(tf);
+}
+
+/* 0x514690 */
+game::ai::taskforce::CAITaskForce *CC_THISCALL S4R_CAITaskForce_Construct(game::ai::taskforce::CAITaskForce *self, uint32_t flagsA, int32_t listIndexIn, int32_t subtypeIn, uint32_t flagsB) {
+    game::ai::taskforce::CAITaskForce *r = self->Construct(flagsA, listIndexIn, subtypeIn, flagsB);
+    /* not a tail call: a jump at the end would hide this function's ret 0x10 from tools/checkrets.py */
+    S4R_NO_TAIL_JUMP();
+    return r;
 }
 
 /* 0x5154F0 */
