@@ -128,6 +128,11 @@ public:
        counter at +0x1C of the sector record (the table at 0x7798A4, by id) is decremented, and ReleaseSectorIfIdle runs. */
     void ReleaseFlaggedSector(uint32_t sectorId);
 
+    /* 0x42CEA0 (thiscall, one stack argument: the sector id; ret 4; not virtual): when flag 0x1B9 is set, it is cleared, the word
+       at +0x18 of the sector record (table 0x7798A4, by id) gets the negated field184 added, the byte at +0x15 is decremented,
+       and ReleaseSectorIfIdle runs on the same object. */
+    void ReleaseSectorByFlag9(uint32_t sectorId);
+
     /* 0x42AC60 (thiscall, no arguments; ret 0; not virtual): a helper of the site's slots. When the owner's object (ownerId)
        has the kind byte 8, the record word of the owner's cell: the cell index is y * the map width + x of the object's dword
        at +0x4C (unnamed), its id comes from table A (0x9A4124), and the record at 0x9040FC + 20 * id gives its high word;
@@ -224,6 +229,7 @@ void CC_THISCALL S4R_CBuildingSiteRole_SetSiteSlotAndSize(game::roles::buildings
 void CC_THISCALL S4R_CBuildingSiteRole_DecrementCountersOf(game::roles::buildings::CBuildingSiteRole *self, uint32_t id);
 void CC_THISCALL S4R_CBuildingSiteRole_ReleaseSectorIfIdle(game::roles::buildings::CBuildingSiteRole *self, uint32_t sectorId); /* 0x42CDA0 */
 void CC_THISCALL S4R_CBuildingSiteRole_ReleaseFlaggedSector(game::roles::buildings::CBuildingSiteRole *self, uint32_t sectorId); /* 0x42CDE0 */
+void CC_THISCALL S4R_CBuildingSiteRole_ReleaseSectorByFlag9(game::roles::buildings::CBuildingSiteRole *self, uint32_t sectorId); /* 0x42CEA0 */
 uint32_t CC_THISCALL S4R_CBuildingSiteRole_OwnerCellRecordWord(game::roles::buildings::CBuildingSiteRole *self); /* 0x42AC60 */
 
 #endif
