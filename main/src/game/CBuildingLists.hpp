@@ -32,6 +32,10 @@ struct CBuildingLists {
     /* 0x426100 (thiscall, three stack arguments (player, kind, id), ret 0xC): puts the building id at the head of first[player][kind]
        (index player * 83 + kind). The old head gets prev = id; the new building gets prev = 0 and next = the old head. */
     void PushFront(int player, int kind, uint32_t id);
+    /* 0x426150 (thiscall, three stack arguments (player, kind, id), ret 0xC): takes the building id out of first[player][kind]. Its
+       previous building (or the list head when it has none) gets the next one; the next building gets the previous one; the
+       building's own links are cleared. */
+    void TakeOut(int player, int kind, uint32_t id);
 
     uint32_t         first[kPlayers][kBuildingTypes];         /* +0x1C: object id of the first building, 0 none */
     BuildingCount    counts[kPlayers][kBuildingTypes];        /* +0xBC8 */
@@ -101,6 +105,7 @@ bool CC_THISCALL S4R_CBuildingLists_HasManakopterHallWithin(game::simulation::CB
 void *CC_CDECL S4R_CBuildingLists_AllocBlock(int size);
 void CC_CDECL S4R_CBuildingLists_FreeBlock(void *block);
 void CC_THISCALL S4R_CBuildingLists_PushFront(game::simulation::CBuildingLists *self, int player, int kind, uint32_t id); /* 0x426100 (ret 0xC) */
+void CC_THISCALL S4R_CBuildingLists_TakeOut(game::simulation::CBuildingLists *self, int player, int kind, uint32_t id); /* 0x426150 (ret 0xC) */
 int32_t CC_THISCALL S4R_CBuildingLists_CountOf(game::simulation::CBuildingLists *self, int player, int kind, int mode); /* 0x4261D0 (ret 0xC) */
 uint32_t CC_CDECL S4R_CBuildingLists_CountFor(uint32_t player, uint32_t kind, uint32_t mode); /* 0x508AD0 (ret 0) */
 uint32_t CC_CDECL S4R_CBuildingLists_FirstFor(uint32_t player, uint32_t kind); /* 0x508AF0 (ret 0) */

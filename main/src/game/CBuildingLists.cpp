@@ -96,6 +96,26 @@ void CBuildingLists::PushFront(int player, int kind, uint32_t id)
     head = id;
 }
 
+/* 0x426150 (thiscall, three stack arguments (player, kind, id), ret 0xC): takes the building id out of first[player][kind]. The
+   previous building (or the list head when it has none) gets the next one; the next building gets the previous one; the
+   building's own links are cleared. */
+void CBuildingLists::TakeOut(int player, int kind, uint32_t id)
+{
+    game::simulation::CBuilding *building = static_cast<game::simulation::CBuilding *>(game::simulation::CObjectList::Instance()[id]);
+    const uint16_t prev = building->prevInList;
+    const uint16_t next = building->nextInList;
+    if (prev != 0) {
+        static_cast<game::simulation::CBuilding *>(game::simulation::CObjectList::Instance()[prev])->nextInList = next;
+    } else {
+        first[player][kind] = next;
+    }
+    if (next != 0) {
+        static_cast<game::simulation::CBuilding *>(game::simulation::CObjectList::Instance()[next])->prevInList = prev;
+    }
+    building->nextInList = 0;
+    building->prevInList = 0;
+}
+
 /* 0x4261D0 (thiscall, three stack arguments; ret 0xC): the under-construction count (mode 0), the finished count (mode 1) or the sum of both
    counts (mode 2) of the player and kind; 0 for another mode. The player and kind are not checked, as in the original. */
 int32_t CBuildingLists::CountOf(int player, int kind, int mode)
@@ -169,6 +189,14 @@ void CC_CDECL S4R_CBuildingLists_FreeBlock(void *block) { CBuildingLists::FreeBl
 void CC_THISCALL S4R_CBuildingLists_PushFront(CBuildingLists *self, int player, int kind, uint32_t id)
 {
     self->PushFront(player, kind, id);
+    /* not a tail call: a jump at the end would hide this function's ret 0xC from tools/checkrets.py */
+    S4R_NO_TAIL_JUMP();
+}
+
+/* 0x426150 */
+void CC_THISCALL S4R_CBuildingLists_TakeOut(CBuildingLists *self, int player, int kind, uint32_t id)
+{
+    self->TakeOut(player, kind, id);
     /* not a tail call: a jump at the end would hide this function's ret 0xC from tools/checkrets.py */
     S4R_NO_TAIL_JUMP();
 }
