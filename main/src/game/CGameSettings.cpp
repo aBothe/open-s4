@@ -30,6 +30,7 @@
 #include "addons/CMissionCD2.hpp"
 #include "addons/CMissionCD3.hpp"
 #include "io/CFile.hpp"
+#include "io/CMapFile.hpp"
 #include "game/map/MapFlag.hpp"
 using io::CFile;
 #include "game/CGameSettings.hpp"
@@ -69,7 +70,6 @@ typedef bool(CC_THISCALL *SaveFindProc)(void *, char *, msvc6::MsvcString *);
 typedef void(CC_THISCALL *SaveOpenProc)(void *, char *);
 typedef bool(CC_THISCALL *SaveOkProc)(void *);
 typedef void *(CC_THISCALL *SaveDataProc)(void *);
-#define FUN_00404750_SaveChunk  ((uint8_t * (CC_THISCALL *)(void *, int, int))0x00404750) /* the chunk of a type */
 /* the map checksum (an object of the original, slot 0) */
 #define g_pMapChecksum          GAME_VAR(void *, 0x0065D550)
 #define MapChecksum(a, b, c, d, e) \
@@ -395,7 +395,7 @@ bool CGameSettings::LoadMap(msvc6::MsvcString name, int human, int arg2c, int pr
                     name.Free();
                     return false;
                 }
-                hdr = FUN_00404750_SaveChunk(data, 0xDC, 0);
+                hdr = reinterpret_cast<io::CMapFile *>(data)->FindSaveChunk(0xDC, 0);
             }
         }
         if (!hdr) {

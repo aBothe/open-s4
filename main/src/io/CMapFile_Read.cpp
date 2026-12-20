@@ -48,3 +48,20 @@ bool CC_THISCALL S4R_CMapFile_ReadChunk(CMapFile *self, unsigned id, unsigned a,
 {
     return self->ReadChunk(id, a, dst, optional);
 }
+
+/* 0x404750 (thiscall, two stack arguments: the chunk id and a; ret 8): FindSaveChunk. The chunk finder 0x4043E0 gets the id, a,
+   the extra word (zeroed, the out pointer) and no size pointer; its result is returned as it is. */
+uint8_t *CMapFile::FindSaveChunk(unsigned id, unsigned a)
+{
+    uint32_t extra = 0;
+    return FUN_004043e0_CMapFile_FindChunk(this, id, a, &extra, NULL);
+}
+
+/* hook entry point: thiscall with the file in ECX; the pointer result is in eax, as the original returns it */
+uint8_t *CC_THISCALL S4R_CMapFile_FindSaveChunk(CMapFile *self, unsigned id, unsigned a)
+{
+    uint8_t *found = self->FindSaveChunk(id, a);
+    /* not a tail call: a jump at the end would hide this slot's ret from tools/checkrets.py */
+    S4R_NO_TAIL_JUMP();
+    return found;
+}

@@ -40,6 +40,9 @@ struct MapTree {
     io::MapNode  *head;   /* +0x04: the header node (left = first, right = last, parent = root) */
     uint32_t  extra;  /* +0x08 */
     int       size;   /* +0x0C */
+
+    /* 0x405180 (thiscall, one argument: the out pointer; ret 4): *out = the first node of the tree, head->left */
+    void First(io::MapNode **out);
 };
 }
 
@@ -88,6 +91,9 @@ public:
     /* the chunk reader (io/CMapFile_Read.cpp): the chunk (id, a) is handed to dst's vfunc 0 as a memory stream;
        without the chunk, optional == 0 throws CBBException, else false (0x404ea0) */
     bool     ReadChunk(unsigned id, unsigned a, void *dst, unsigned optional);
+    /* 0x404750 (thiscall, two stack arguments: the chunk id and a; ret 8): the chunk of a save header, found by the chunk finder
+       0x4043E0 with a zeroed extra word and no size pointer. */
+    uint8_t *FindSaveChunk(unsigned id, unsigned a);
 
     /* the chunk level of a save file (the game's save parts go through game::savegame::SaveGameWriter) */
     void WriteChunk(unsigned id, unsigned a, unsigned size, const void *data, unsigned zero); /* 0x404AF0 */
@@ -114,6 +120,7 @@ io::CMapFile *CC_THISCALL S4R_CMapFile_ScalarDtor(io::CMapFile *self, uint8_t fl
 void CC_THISCALL S4R_CMapFile_Open(io::CMapFile *self, const msvc6::MsvcString *name, unsigned mode, int check); /* 0x403f90 */
 void CC_FASTCALL S4R_CMapFile_Close(io::CMapFile *self);                           /* 0x404220 */
 unsigned CC_THISCALL S4R_CMapFile_Crc(io::CMapFile *self, unsigned from, unsigned to); /* 0x404e10 */
+void CC_THISCALL S4R_MapTree_First(io::MapTree *self, io::MapNode **out);                 /* 0x405180 */
 void CC_THISCALL S4R_MapFileSub_Init(io::MapFileSub *self, int flag);              /* 0x406c50 */
 bool CC_THISCALL S4R_MapFileSub_Close(io::MapFileSub *self);                       /* 0x407500 */
 int  CC_THISCALL S4R_MapFileSub_Read(io::MapFileSub *self, void *buf, unsigned size); /* 0x407520 */
@@ -122,6 +129,7 @@ void CC_THISCALL S4R_MapFileSub_Seek(io::MapFileSub *self, long offset, int orig
 
 /* the chunk reader (io/CMapFile_Read.cpp); the hook entry point (thiscall, the file in ECX) */
 bool CC_THISCALL S4R_CMapFile_ReadChunk(io::CMapFile *self, unsigned id, unsigned a, void *dst, unsigned optional); /* 0x404ea0 */
+uint8_t *CC_THISCALL S4R_CMapFile_FindSaveChunk(io::CMapFile *self, unsigned id, unsigned a);                  /* 0x404750 */
 /* the CBBException of the chunk errors (io/CMapFile.cpp): the object is its vtable only, thrown as the original does */
 void S4R_ThrowCBBException();
 
