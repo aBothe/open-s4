@@ -9,6 +9,8 @@
  */
 #include "s4.h"
 #include "CInputProcessor.hpp"
+#include "game/CLogic.hpp"
+#include "engine/IGfxEngine.hpp"
 
 namespace game {
 
@@ -43,6 +45,33 @@ bool CInputProcessor::ReturnTrue(int)
 bool CInputProcessor::ReturnFalse(int)
 {
     return false;
+}
+
+/* 0x4AD050 (slot 268; thiscall, one stack argument, unused; ret 4) */
+bool CInputProcessor::ClearLogicWords(int)
+{
+    uint8_t *logic = reinterpret_cast<uint8_t *>(simulation::CLogic::Current());
+    *reinterpret_cast<int *>(logic + 0x10) = 0;
+    *reinterpret_cast<int *>(logic + 0x14) = 0;
+    *reinterpret_cast<int *>(logic + 0x18) = 0;
+    return false;
+}
+
+/* 0x4AF2E0 (slot 296; thiscall, one stack argument, unused; ret 4) */
+bool CInputProcessor::ToggleFlag69(int)
+{
+    const uint8_t value = static_cast<uint8_t>(*(reinterpret_cast<uint8_t *>(this) + 0x69) == 0);
+    *(reinterpret_cast<uint8_t *>(this) + 0x69) = value;
+    *(reinterpret_cast<uint8_t *>(simulation::CLogic::Current()) + 0xC) = value;
+    return false;
+}
+
+/* 0x4AE1D0 (slot 148; thiscall, one stack argument, unused; ret 4) */
+bool CInputProcessor::SetSelectionModeNine(int)
+{
+    selectionMode = 9;
+    engine::IGfxEngine::Current()->EnableIconLayer(true);
+    return true;
 }
 
 }
@@ -85,6 +114,27 @@ bool CC_THISCALL S4R_CInputProcessor_ReturnFalse140(game::CInputProcessor *self,
 bool CC_THISCALL S4R_CInputProcessor_ReturnFalse124(game::CInputProcessor *self, int unused)
 {
     const bool r = self->ReturnFalse(unused);
+    S4R_NO_TAIL_JUMP(); /* no tail jump: the thunk must end in its own ret 4 (checkrets) */
+    return r;
+}
+
+bool CC_THISCALL S4R_CInputProcessor_ClearLogicWords(game::CInputProcessor *self, int unused)
+{
+    const bool r = self->ClearLogicWords(unused);
+    S4R_NO_TAIL_JUMP(); /* no tail jump: the thunk must end in its own ret 4 (checkrets) */
+    return r;
+}
+
+bool CC_THISCALL S4R_CInputProcessor_ToggleFlag69(game::CInputProcessor *self, int unused)
+{
+    const bool r = self->ToggleFlag69(unused);
+    S4R_NO_TAIL_JUMP(); /* no tail jump: the thunk must end in its own ret 4 (checkrets) */
+    return r;
+}
+
+bool CC_THISCALL S4R_CInputProcessor_SetSelectionModeNine(game::CInputProcessor *self, int unused)
+{
+    const bool r = self->SetSelectionModeNine(unused);
     S4R_NO_TAIL_JUMP(); /* no tail jump: the thunk must end in its own ret 4 (checkrets) */
     return r;
 }

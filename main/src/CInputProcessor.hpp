@@ -103,6 +103,12 @@ public:
     bool ReturnTrue(int unused);
     /* 0x4AE1C0 (slot 140) and 0x4AE250 (slot 124): return false, no other effect (thiscall, one stack argument, unused; ret 4) */
     bool ReturnFalse(int unused);
+    /* 0x4AD050 (slot 268): CLogic's words +0x10, +0x14 and +0x18 cleared; returns false (thiscall, one stack argument, unused; ret 4) */
+    bool ClearLogicWords(int unused);
+    /* 0x4AF2E0 (slot 296): the byte at +0x69 becomes 1 when it was 0, else 0; the same value goes to CLogic's byte +0xC; returns false */
+    bool ToggleFlag69(int unused);
+    /* 0x4AE1D0 (slot 148): the selection mode (+0x50) becomes 9 and the icon layer is switched on; returns true */
+    bool SetSelectionModeNine(int unused);
 
     /* 0x4AA5F0 (thiscall, no stack argument; ret): stores the vtable, releases the owned blocks, then stores the final
      * vtable 0x5D7608 and frees the block at +4. */
@@ -155,5 +161,8 @@ bool CC_THISCALL S4R_CInputProcessor_StoreArgumentDword(game::CInputProcessor *s
 bool CC_THISCALL S4R_CInputProcessor_ReturnTrue(game::CInputProcessor *self, int unused);  /* 0x4AAA70 */
 bool CC_THISCALL S4R_CInputProcessor_ReturnFalse140(game::CInputProcessor *self, int unused); /* 0x4AE1C0 */
 bool CC_THISCALL S4R_CInputProcessor_ReturnFalse124(game::CInputProcessor *self, int unused); /* 0x4AE250 */
+bool CC_THISCALL S4R_CInputProcessor_ClearLogicWords(game::CInputProcessor *self, int unused);       /* 0x4AD050 */
+bool CC_THISCALL S4R_CInputProcessor_ToggleFlag69(game::CInputProcessor *self, int unused);         /* 0x4AF2E0 */
+bool CC_THISCALL S4R_CInputProcessor_SetSelectionModeNine(game::CInputProcessor *self, int unused); /* 0x4AE1D0 */
 
 #endif
