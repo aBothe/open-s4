@@ -3750,3 +3750,32 @@ uint32_t CC_CDECL S4R_CInputProcessor_ForwardFixed474B50(uint32_t first, uint32_
 {
     return ((uint32_t (CC_THISCALL *)(uint32_t, uint32_t, uint32_t, uint32_t))0x00474B50u)(0x00733B00u, first, second, third);
 }
+
+/* 0x426AB0 (entity forwarder to 0x443A40; cdecl with three arguments (first, second, id), ret 0; the first argument is not used: the
+   callee's first argument is the constant 0x7945C0 and its second is the caller's second argument; ecx is the field +0x58 of the id's object) */
+uint32_t CC_CDECL S4R_CInputProcessor_ForwardConstant443A40(uint32_t first, uint32_t second, uint32_t id)
+{
+    (void)first;
+    uint8_t *const obj = *reinterpret_cast<uint8_t *const *>(0x00738A4Cu + 4u * id);
+    const uint32_t self = *reinterpret_cast<const uint32_t *>(obj + 0x58);
+    return ((uint32_t (CC_THISCALL *)(uint32_t, uint32_t, uint32_t))0x00443A40u)(self, 0x007945C0u, second);
+}
+
+/* 0x4B2080 (leaf, thiscall with ecx as the object, no stack arguments, ret 0; the owner is not named: a helper of an object of nine flag
+   bytes at +0x1C..+0x24, the result is their OR in al). The port returns the OR as a 32-bit value (the original keeps the upper bits of
+   eax; callers that read al are unaffected). */
+uint32_t CC_THISCALL S4R_FlagOr1C24(uint8_t *self)
+{
+    uint8_t result = 0u;
+    for (unsigned i = 0; i < 9u; ++i) {
+        result = static_cast<uint8_t>(result | self[0x1Cu + i]);
+    }
+    return result;
+}
+
+/* 0x4B16D0 (table forwarder to 0x4B2080; stdcall with one argument (the index), ret 4; ecx is the table 0x794F24 element of the index) */
+uint32_t CC_STDCALL S4R_TableFlagOr1C24(uint32_t index)
+{
+    uint32_t *const table = *reinterpret_cast<uint32_t *const *>(0x00794F24u);
+    return ((uint32_t (CC_THISCALL *)(uint32_t))0x004B2080u)(table[index]);
+}
