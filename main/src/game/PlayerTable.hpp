@@ -27,8 +27,20 @@ public:
     {
         return *reinterpret_cast<int *>(static_cast<uintptr_t>(0x007D19B4u + player * 0x30u + offset));
     }
+
+    /* 0x508F80 (cdecl, one argument, ret 0): the first dword of the player's record (the race or kind; the name is a guess) */
+    int Race(unsigned player) const
+    {
+        return Field(player, 0);
+    }
 };
 
 } /* namespace game */
+
+/* 0x508F80 */
+inline int32_t CC_CDECL S4R_PlayerTable_Race(uint32_t player)
+{
+    return game::PlayerTable::Get().Race(player);
+}
 
 #endif

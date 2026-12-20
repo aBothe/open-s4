@@ -21,6 +21,8 @@
 #include "s4.h"
 #include "game/CBuildingLists.hpp"
 #include "game/map/HexDistance.hpp"
+#include "game/CObjectList.hpp"
+#include "game/objects/CBuilding.hpp"
 using game::simulation::CBuildingLists;
 
 /* 0x426020 */
@@ -76,6 +78,22 @@ uint8_t *CC_THISCALL S4R_CBuildingLists_CurrentObject(CBuildingLists *self, int 
     uint8_t *result = self->CurrentObject(player, kind);
     S4R_NO_TAIL_JUMP();
     return result;
+}
+
+/* 0x426100 (thiscall, three stack arguments (player, kind, id), ret 0xC): puts the building id at the head of first[player][kind]
+   (index player * 83 + kind, the table of kBuildingTypes kinds). The old head gets prev = id; the new building gets prev = 0 and
+   next = the old head (0 when the list was empty); first[player][kind] = id. The leftover eax is not read by the two callers. */
+void CBuildingLists::PushFront(int player, int kind, uint32_t id)
+{
+    game::simulation::CBuilding *building = static_cast<game::simulation::CBuilding *>(game::simulation::CObjectList::Instance()[id]);
+    building->prevInList = 0;
+    uint32_t &head = first[player][kind];
+    if (head != 0) {
+        game::simulation::CBuilding *old = static_cast<game::simulation::CBuilding *>(game::simulation::CObjectList::Instance()[head]);
+        old->prevInList = static_cast<uint16_t>(id);
+    }
+    building->nextInList = static_cast<uint16_t>(head);
+    head = id;
 }
 
 /* 0x4261D0 (thiscall, three stack arguments; ret 0xC): the under-construction count (mode 0), the finished count (mode 1) or the sum of both
@@ -147,6 +165,14 @@ void *CC_CDECL S4R_CBuildingLists_AllocBlock(int size) { return CBuildingLists::
 void CC_CDECL S4R_CBuildingLists_FreeBlock(void *block) { CBuildingLists::FreeBlock(block); }
 
 /* 0x4261D0 */
+/* 0x426100 */
+void CC_THISCALL S4R_CBuildingLists_PushFront(CBuildingLists *self, int player, int kind, uint32_t id)
+{
+    self->PushFront(player, kind, id);
+    /* not a tail call: a jump at the end would hide this function's ret 0xC from tools/checkrets.py */
+    S4R_NO_TAIL_JUMP();
+}
+
 int32_t CC_THISCALL S4R_CBuildingLists_CountOf(CBuildingLists *self, int player, int kind, int mode) { return self->CountOf(player, kind, mode); }
 
 /* 0x508AD0 */
