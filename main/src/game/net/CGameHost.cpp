@@ -204,3 +204,17 @@ bool CC_THISCALL S4R_CGameHost_SetStacksOnce(CGameHost *self, CMessageStacks *st
     self->stacks = stacks;
     return true;
 }
+
+/* 0x4D3160 (cdecl, no arguments; ret 0): the AI level, the global at 0x7B8DF8 (g_aiLevel); the value is the eax result */
+int CGameHost::AILevel()
+{
+    return g_aiLevel;
+}
+
+int CC_CDECL S4R_CGameHost_AILevel()
+{
+    const int level = game::net::CGameHost::AILevel();
+    /* not a tail call: a jump at the end would hide this slot's ret from tools/checkrets.py */
+    S4R_NO_TAIL_JUMP();
+    return level;
+}

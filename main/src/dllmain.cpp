@@ -1730,7 +1730,7 @@ static const hooks::Hook kHooks[] = {
     {0x0047D910, {0x56, 0x57, 0x8D, 0x51, 0x1C}, (void *)S4R_CGameScriptManager_ClearHandlers, "game::script::CGameScriptManager::ClearHandlers (0x47D910; thiscall; ret 0)"},
     {0x0047D6C0, {0x56, 0x8B, 0x74, 0x24, 0x08}, (void *)S4R_SScriptHandlers_Load, "game::script::SScriptHandlers::Load (0x47D6C0; thiscall; one stack argument; ret 4)"},
     {0x0047D700, {0x56, 0x8B, 0x74, 0x24, 0x08}, (void *)S4R_SScriptHandlers_Save, "game::script::SScriptHandlers::Save (0x47D700; thiscall; one stack argument; ret 4)"},
-    {0x004D3160, {0xA1, 0xF8, 0x8D, 0x7B, 0x00}, (void *)S4R_CStateMDRandomMapParameters_AILevel, "game::states::addons::CStateMDRandomMapParameters::AILevel (0x4D3160; cdecl; no arguments; ret 0; eax result)"},
+    {0x004D3160, {0xA1, 0xF8, 0x8D, 0x7B, 0x00}, (void *)S4R_CGameHost_AILevel, "game::net::CGameHost::AILevel (0x4D3160; cdecl; no arguments; ret 0; eax result)"},
     {0x00413D40, {0x53, 0x56, 0x57, 0x8B, 0x79}, (void *)S4R_CAnimal_AppendTask, "game::animals::CAnimal::AppendTask (0x413D40; thiscall; one stack argument; ret 4)"},
     {0x0042CEA0, {0x8A, 0x81, 0xB9, 0x01, 0x00}, (void *)S4R_CBuildingSiteRole_ReleaseSectorByFlag9, "game::roles::buildings::CBuildingSiteRole::ReleaseSectorByFlag9 (0x42CEA0; thiscall; one stack argument; ret 4)"},
     {0x0042CDE0, {0x8A, 0x81, 0xBB, 0x01, 0x00}, (void *)S4R_CBuildingSiteRole_ReleaseFlaggedSector, "game::roles::buildings::CBuildingSiteRole::ReleaseFlaggedSector (0x42CDE0; thiscall; one stack argument; ret 4)"},

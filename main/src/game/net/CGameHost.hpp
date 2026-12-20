@@ -31,10 +31,14 @@ public:
     int   Tick();                                          /* 0x57a2e0 */
     bool  IsLocalAddress(unsigned addr);                   /* 0x57b360 (ret 4) */
     bool  SendGameResult(int value);                       /* 0x57bc80 (ret 4): to the game database (BBGC) */
+    /* 0x4D3160 (cdecl, no arguments; ret 0; eax result): the AI level, the global at 0x7B8DF8. The map generation reads it through
+       this getter (the meaning of the value: the level that the game setup uses, see CGameHost.cpp). */
+    static int CC_CDECL AILevel();
     msvc6::MsvcString *AddressText(msvc6::MsvcString *out, unsigned addr); /* 0x5746c0 (ret 8) */
 };
 }
 
+int  CC_CDECL S4R_CGameHost_AILevel(); /* 0x4D3160 */
 bool CC_THISCALL S4R_CGameHost_DropPlayer(game::net::CGameHost *self, unsigned addr);
 void CC_THISCALL S4R_CGameHost_SendAsyncMessage(game::net::CGameHost *self, engine::CEvn_Logic *ev, uint8_t mask);
 int  CC_THISCALL S4R_CGameHost_Tick2(game::net::CGameHost *self);
