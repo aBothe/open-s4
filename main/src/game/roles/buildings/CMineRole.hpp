@@ -31,6 +31,10 @@ public:
        body (0x434B50), then frees the object when bit 0 of the flags is set (game_delete, 0x5AFEF6). Returns the object. */
     CMineRole *ScalarDeleting(unsigned flags);
 
+    /* 0x434B50 (thiscall, no arguments; ret 0): the destructor body. The second list (+0x19C) is freed and its three words are
+       cleared, then the first list (+0x18C) likewise, then the vptr becomes 0x5C4244. The frees are the CRT's (0x5AFEF6). */
+    void DtorBody();
+
     /* 0x434B00 (thiscall, no arguments; ret 0): virtual slot 28, a constant (7). Its meaning is not known. */
     int Kind();
 
@@ -65,6 +69,11 @@ public:
     uint32_t listWord188;     /* +0x188: the first dword of the list struct (not used by the rebuilt code) */
     uint16_t *idsBegin;       /* +0x18C: the list of object ids (uint16 each), begin; freed by the destructor body */
     uint16_t *idsEnd;         /* +0x190: the list end (the count is (end - begin) / 2) */
+    uint16_t *idsStorageEnd;  /* +0x194: the storage end of the list at +0x18C */
+    char     pad198[0x19C - 0x198];   /* +0x198: not named by the rebuilt code */
+    uint16_t *ids2Begin;      /* +0x19C: the second list of object ids (uint16 each), begin; freed by the destructor body */
+    uint16_t *ids2End;        /* +0x1A0: the end of the second list */
+    uint16_t *ids2StorageEnd; /* +0x1A4: the storage end of the second list */
 };
 
 /* the field offsets (the class adds fields to IBuildingRole, so it is not standard layout; the offsets are the original's) */
@@ -76,6 +85,10 @@ static_assert(offsetof(CMineRole, word17E) == 0x17E, "word17E");
 static_assert(offsetof(CMineRole, listWord188) == 0x188, "listWord188");
 static_assert(offsetof(CMineRole, idsBegin) == 0x18C, "idsBegin");
 static_assert(offsetof(CMineRole, idsEnd) == 0x190, "idsEnd");
+static_assert(offsetof(CMineRole, idsStorageEnd) == 0x194, "idsStorageEnd");
+static_assert(offsetof(CMineRole, ids2Begin) == 0x19C, "ids2Begin");
+static_assert(offsetof(CMineRole, ids2End) == 0x1A0, "ids2End");
+static_assert(offsetof(CMineRole, ids2StorageEnd) == 0x1A4, "ids2StorageEnd");
 #pragma clang diagnostic pop
 
 }
@@ -84,6 +97,7 @@ static_assert(offsetof(CMineRole, idsEnd) == 0x190, "idsEnd");
 
 /* the hook entries (thiscall; the argument lists as the original's stack cleanup) */
 int CC_THISCALL S4R_CMineRole_TypeId(game::roles::buildings::CMineRole *self);
+void CC_THISCALL S4R_CMineRole_DtorBody(game::roles::buildings::CMineRole *self); /* 0x434B50 */
 game::roles::buildings::CMineRole *CC_THISCALL S4R_CMineRole_ScalarDeleting(game::roles::buildings::CMineRole *self, unsigned flags);
 int CC_THISCALL S4R_CMineRole_Kind(game::roles::buildings::CMineRole *self);
 void CC_THISCALL S4R_CMineRole_SetTableEntry(game::roles::buildings::CMineRole *self, game::simulation::ObjectBase *object);

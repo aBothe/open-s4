@@ -1,6 +1,6 @@
 /* CMineRole.cpp - CMineRole (CMineRole.hpp): 0x434B10 (TypeId), 0x434B30 (ScalarDeleting), 0x434B00 (Kind), 0x434F80 (SetTableEntry),
    0x434B20 and 0x435530 (ReturnTrue, ReturnTrue11), 0x434AF0 (ReturnZero), 0x435540 (EnsureOwnerTask), 0x435430 (Slot5).
-   Not rebuilt (original code): the destructor body 0x434B50 (called by ScalarDeleting), the debug dump 0x434D80, slot 3 0x4352E0,
+   The destructor body 0x434B50 is rebuilt (DtorBody). Not rebuilt (original code): the debug dump 0x434D80, slot 3 0x4352E0,
    slot 6 0x434FC0, slot 14 0x435560, slot 19 0x4351A0, slot 22 0x435CA0, slot 23 0x435880 (see the header). */
 #include "s4.h"
 #include "msvc6.h"
@@ -21,8 +21,6 @@ using game::simulation::CObjectList;
 #define MINE_GFX()            static_cast<::resources::CGfxManager *>(GAME_VAR(void *, 0x00A32A1C))  /* the graphics manager */
 #define MINE_OWNER_FLAG       0x20000000                   /* the owner's flag that skips the task (slot 17) */
 
-/* the destructor body of CMineRole (0x434B50, frees the lists): not rebuilt yet, called from ScalarDeleting */
-#define MINE_DESTROY_BODY ((void (CC_THISCALL *)(void *))0x00434B50)
 
 /* the hook thunks end in their own ret N: no tail jump (tools\checkrets.py cannot follow a jump) */
 
@@ -39,10 +37,27 @@ int CMineRole::TypeId()
 /* 0x434B30 (thiscall, one argument: the flags; ret 4) */
 CMineRole *CMineRole::ScalarDeleting(unsigned flags)
 {
-    MINE_DESTROY_BODY(this);
+    DtorBody();
     if (flags & 1)
         game_delete(this);
     return this;
+}
+
+/* 0x434B50 (thiscall, no arguments; ret 0): the destructor body. The second list (+0x19C) is freed and its three words are
+   cleared, then the first list (+0x18C) likewise, then the vptr becomes 0x5C4244. */
+void CMineRole::DtorBody()
+{
+    typedef void (CC_CDECL *FreeFn)(void *);
+    const FreeFn freeBlock = reinterpret_cast<FreeFn>(0x005AFEF6);
+    freeBlock(ids2Begin);
+    ids2Begin = nullptr;
+    ids2End = nullptr;
+    ids2StorageEnd = nullptr;
+    freeBlock(idsBegin);
+    idsBegin = nullptr;
+    idsEnd = nullptr;
+    idsStorageEnd = nullptr;
+    *reinterpret_cast<void **>(this) = reinterpret_cast<void *>(0x005C4244);
 }
 
 /* 0x434B00 (thiscall, no arguments; ret 0) */
@@ -185,5 +200,13 @@ void CC_THISCALL S4R_CMineRole_Slot5(game::roles::buildings::CMineRole *self, ga
 void CC_THISCALL S4R_CMineRole_NoOp23(game::roles::buildings::CMineRole *self, int a, int b)
 {
     self->NoOp23(a, b);
+    S4R_NO_TAIL_JUMP();
+}
+
+/* 0x434B50 (thiscall, no arguments; ret 0): the thunk of CMineRole::DtorBody */
+void CC_THISCALL S4R_CMineRole_DtorBody(game::roles::buildings::CMineRole *self)
+{
+    self->DtorBody();
+    /* not a tail call: a jump at the end would hide this slot's ret from tools/checkrets.py */
     S4R_NO_TAIL_JUMP();
 }
