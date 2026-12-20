@@ -1727,6 +1727,7 @@ static const hooks::Hook kHooks[] = {
     {0x005891F0, {0x8B, 0x44, 0x24, 0x10, 0x8B}, (void *)io::S4R_PackedBlock, "io::PackedEncoder::Block wrapper (0x5891F0; cdecl; ret 0)"},
     {0x00418530, {0x8A, 0x0D, 0xCC, 0xCD, 0x68}, (void *)S4R_FreeAnimalBlock, "game::animals::FreeBlock (0x418530; cdecl; ret 0)"},
     {0x004C1EB0, {0x8B, 0x44, 0x24, 0x04, 0x56}, (void *)S4R_SaveLoader_CopyWide, "game::savegame::CopyWide (0x4C1EB0; cdecl; three stack arguments; ret 0; returns dst)"},
+    {0x0046EC00, {0x66, 0x8B, 0x44, 0x24, 0x04}, (void *)S4R_IFlyingEntity_SetTarget, "game::simulation::IFlyingEntity::SetTarget (0x46EC00; thiscall; two stack arguments; ret 8)"},
     {0x004F7AF0, {0x51, 0x56, 0x8B, 0xF1, 0x57}, (void *)S4R_CEcoListItem_ReleaseVectors, "game::ecosector::CEcoListItem::ReleaseVectors (0x4F7AF0; thiscall; ret 0)"},
     {0x00411FF0, {0x8A, 0x44, 0x24, 0x04, 0x56}, (void *)S4R_CPlant_AdvanceFrames, "game::simulation::CPlant::AdvanceFrames (0x411FF0; thiscall; ret 4; virtual slot 9)"},
     {0x0041A980, {0x8B, 0x44, 0x24, 0x04, 0x56}, (void *)S4R_CPile_SetWord52OrRelease, "game::simulation::CPile::SetWord52OrRelease (0x41A980; thiscall; ret 8; virtual slot 17)"},
