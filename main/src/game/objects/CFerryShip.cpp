@@ -272,3 +272,69 @@ uint32_t CC_THISCALL S4R_CFerryShip_PickNearbyCell(game::simulation::CFerryShip 
     S4R_NO_TAIL_JUMP();
     return r;
 }
+
+namespace {
+
+/* the callees of ProcessEntries, all called by address with the original conventions */
+constexpr uintptr_t kFerryKindCheck = 0x00465E30;    /* thiscall: kind, &cellA, &cellB; ret 0xC; returns al */
+constexpr uintptr_t kFerryObjectCheck = 0x00465B50;  /* thiscall: object id, cellA, cellB; ret 0xC; returns al */
+constexpr uintptr_t kFerryCompact = 0x00466C70;      /* thiscall; ret 0 */
+
+/* the 24-byte entries of the ferry's table (+0xB4 .. +0xB8); the flag byte is at +0x15 */
+struct FerryEntry {
+    uint32_t kind;       /* +0x00 */
+    uint32_t subkind;    /* +0x04 */
+    int32_t count;       /* +0x08: live while above zero */
+    uint32_t objectId;   /* +0x0C */
+    uint32_t packed;     /* +0x10: (cellB << 16) + cellA */
+    uint8_t pad14;       /* +0x14 */
+    uint8_t flag;        /* +0x15 */
+    uint8_t pad16[2];    /* +0x16 */
+};
+static_assert(sizeof(FerryEntry) == 0x18, "a ferry entry is 24 bytes");
+
+} /* namespace */
+
+/* 0x4659C0 (thiscall, no arguments; ret 0): ProcessEntries (see CFerryShip.hpp). */
+void game::simulation::CFerryShip::ProcessEntries()
+{
+    char *self = reinterpret_cast<char *>(this);
+    if (*reinterpret_cast<const uint32_t *>(self + 0x14) & 0x4000000u)
+        return;
+    int32_t cellA = 0;
+    int32_t cellB = 0;
+    const int32_t best = SearchNeighbourCells(&cellA, &cellB);
+    if (best <= *reinterpret_cast<const int32_t *>(self + 0xA8)) {
+        FerryEntry *begin = *reinterpret_cast<FerryEntry *const *>(self + 0xB4);
+        if (begin != nullptr) {
+            FerryEntry *end = *reinterpret_cast<FerryEntry *const *>(self + 0xB8);
+            const int32_t n = static_cast<int32_t>(end - begin);
+            for (int32_t i = 0; i < n; ++i) {
+                FerryEntry &e = begin[i];
+                if (e.count <= 0 || e.flag == 0)
+                    continue;
+                int32_t l1 = cellA;
+                int32_t l2 = cellB;
+                if (!((uint8_t(CC_THISCALL *)(void *, uint32_t, int32_t *, int32_t *))kFerryKindCheck)(this, e.kind, &l1, &l2))
+                    continue;
+                if (!((uint8_t(CC_THISCALL *)(void *, uint32_t, int32_t, int32_t))kFerryObjectCheck)(this, e.objectId, l1, l2))
+                    continue;
+                const int32_t amount = (e.kind == 4 && (e.subkind == 4 || e.subkind == 5)) ? 5 : 1;
+                const int32_t take = e.count * amount;
+                *reinterpret_cast<int32_t *>(self + 0xC0) -= take;
+                *reinterpret_cast<int32_t *>(self + 0xC4) -= take;
+                e.count = 0;
+                e.flag = 0;
+                e.packed = static_cast<uint32_t>((l1 << 16) + l2);
+            }
+        }
+        ((void(CC_THISCALL *)(void *))kFerryCompact)(this);
+    }
+    ((void(CC_THISCALL *)(void *, uint32_t))VFUNC(this, 37))(this, 1u);
+}
+
+void CC_THISCALL S4R_CFerryShip_ProcessEntries(game::simulation::CFerryShip *self)
+{
+    self->ProcessEntries();
+    S4R_NO_TAIL_JUMP();
+}

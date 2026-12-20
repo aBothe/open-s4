@@ -20,6 +20,8 @@ public:
     void *DeletingDestructor(uint32_t flags);
     /* 0x4649A0 (thiscall, no arguments; ret 0): returns the high nibble (bits 4 to 7) of the byte at +0x20 of the object, zero-extended */
     uint32_t ReturnByte20HighNibble();
+    /* 0x464790 (thiscall, one stack argument, ret 4; virtual slot 39 of CVikingCatapult 0x5C9F60): does nothing; the argument is unused */
+    void IgnoreArgument(uint32_t argument);
 };
 
 }
@@ -27,6 +29,7 @@ public:
 uint32_t CC_THISCALL S4R_CVikingCatapult_ReturnKindWord(game::simulation::CVikingCatapult *self); /* 0x464780 (thiscall, ret 0) */
 void CC_THISCALL S4R_CVikingCatapult_DtorBody(game::simulation::CVikingCatapult *self); /* 0x4647C0 (thiscall, ret 0) */
 uint32_t CC_THISCALL S4R_CVikingCatapult_ReturnByte20HighNibble(game::simulation::CVikingCatapult *self); /* 0x4649A0 (thiscall, ret 0) */
+void CC_THISCALL S4R_CVikingCatapult_IgnoreArgument(game::simulation::CVikingCatapult *self, uint32_t argument); /* 0x464790 (thiscall, ret 4) */
 void *CC_THISCALL S4R_CVikingCatapult_DeletingDestructor(game::simulation::CVikingCatapult *self, uint32_t flags); /* 0x4647A0 (thiscall, ret 4) */
 
 #endif

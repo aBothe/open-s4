@@ -35,7 +35,20 @@ uint32_t CVikingCatapult::ReturnByte20HighNibble()
     return static_cast<uint32_t>(*(reinterpret_cast<const uint8_t *>(this) + 0x20)) >> 4;
 }
 
+/* 0x464790 (thiscall, one stack argument, ret 4): IgnoreArgument. The original is a bare ret 4: nothing happens. */
+void CVikingCatapult::IgnoreArgument(uint32_t argument)
+{
+    (void)argument;
+}
+
 } /* namespace game::simulation */
+
+void CC_THISCALL S4R_CVikingCatapult_IgnoreArgument(game::simulation::CVikingCatapult *self, uint32_t argument)
+{
+    self->IgnoreArgument(argument);
+    /* not a tail call: a jump at the end would hide this function's ret 4 from tools/checkrets.py */
+    __asm__ __volatile__("" ::: "memory");
+}
 
 uint32_t CC_THISCALL S4R_CVikingCatapult_ReturnByte20HighNibble(game::simulation::CVikingCatapult *self)
 {
