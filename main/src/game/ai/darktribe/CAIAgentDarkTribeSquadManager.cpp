@@ -144,7 +144,7 @@ void CAIAgentDarkTribeSquadManager::MarkObjects(uint32_t kind, uint32_t slot)
     uint32_t p = owner->PlayerIndex();
     SAIKindIterator it;
     it.Init(p, kind);
-    void *obj = FUN_0050BBE0_IterFirst(&it);
+    void *obj = it.First();
     uint32_t count = 0;
     while (obj != nullptr) {
         count += 1;

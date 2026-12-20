@@ -1,7 +1,8 @@
 /* game/ai/darktribe/SAIKindIterator.cpp - SAIKindIterator (SAIKindIterator.hpp), the squad manager's object iterator. Rebuilt:
-   Init (0x50BBC0) and Next (0x50BC00). The original's first function (0x50BBE0) is still original. */
+   Init (0x50BBC0), Next (0x50BC00) and First (0x50BBE0). */
 #include "s4.h"
 #include "game/ai/darktribe/SAIKindIterator.hpp"
+#include "game/CSettlers.hpp"
 
 namespace game::ai::darktribe {
 
@@ -14,6 +15,14 @@ void SAIKindIterator::Init(uint32_t p, uint32_t k)
     kind = k;
     current = 0;
     player = p;
+}
+
+/* 0x50BBE0 (thiscall, ret 0). current becomes CSettlers::Lookup(player, kind) (the settler manager at 0x72C450, its grid at
+   67 * player + kind); then the original 0x50BC30 runs on this and its result (eax) is returned. */
+void *SAIKindIterator::First()
+{
+    current = reinterpret_cast<const game::simulation::CSettlers *>(0x0072C450)->Lookup(player, kind);
+    return reinterpret_cast<void *(CC_THISCALL *)(void *)>(0x0050BC30)(this);
 }
 
 /* 0x50BC00 (thiscall, ret 0). The objects are chained by id: the next id of an object is the word at +0x2A, and an object
@@ -48,6 +57,14 @@ void CC_THISCALL S4R_SAIKindIterator_Init(game::ai::darktribe::SAIKindIterator *
 void *CC_THISCALL S4R_SAIKindIterator_Next(game::ai::darktribe::SAIKindIterator *self)
 {
     void *found = self->Next();
+    S4R_NO_TAIL_JUMP();
+    return found;
+}
+
+/* 0x50BBE0 */
+void *CC_THISCALL S4R_SAIKindIterator_First(game::ai::darktribe::SAIKindIterator *self)
+{
+    void *found = self->First();
     S4R_NO_TAIL_JUMP();
     return found;
 }
