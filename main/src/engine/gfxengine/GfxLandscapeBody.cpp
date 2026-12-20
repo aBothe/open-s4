@@ -18,6 +18,7 @@
  * Owner: none of the classes of the rebuild (a function of GfxEngine's own globals); a free function in the engine namespace.
  */
 #include "engine/gfxengine/GfxEngineGlobals.hpp"
+#include "engine/gfxengine/GfxDevice.hpp"
 #include "engine/gfxengine/LandscapeBodyRanges.hpp"
 
 namespace engine::gfxengine {
@@ -107,7 +108,7 @@ L18C23620:
         /* 0x18C23620..0x18C2366A: the Direct3D entry. BeginScene is called on the object at device +0x14 (stdcall, this
          * only); the counter at device +0x708 must be zero, otherwise it is traced and the draw fails (0x18C23670).
          * A failed BeginScene is reported once here and again at 0x18C23665 (the second report), and the draw fails. */
-        uint8_t *device = GAME_VAR(uint8_t *, 0x18C664F4);
+        uint8_t *device = reinterpret_cast<uint8_t *>(GfxDevice::Current());
         uint32_t *counter = (uint32_t *)(device + 0x708);
         if (*counter != 0) {
             ((GfxTraceFn)IAT_PTR(0x18C31000))(0, (const char *)(uintptr_t)0x18C3A568, *counter);

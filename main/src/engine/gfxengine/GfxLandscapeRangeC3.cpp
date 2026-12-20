@@ -25,6 +25,7 @@
  * Owner: none of the classes of the rebuild (a function of GfxEngine's own globals); a free function in the engine namespace.
  */
 #include "engine/gfxengine/GfxEngineGlobals.hpp"
+#include "engine/gfxengine/GfxDevice.hpp"
 #include "engine/gfxengine/LandscapeBodyRanges.hpp"
 
 namespace engine::gfxengine {
@@ -163,7 +164,7 @@ L18C24C21:
 /* 0x18C24C2B: the same block entered from C2 at 0x18C24ADB (je after the test of [0x18CA11F0]); esi and the stack copy of ecx are set by C2 */
 L18C24C2B:
     edx = 0;
-    edi = (int32_t)GAME_VAR(uint32_t, 0x18C664F4);         /* the GfxDevice object */
+    edi = (int32_t)(uint32_t)(uintptr_t)GfxDevice::Current();         /* the GfxDevice object */
     edx = TileByte(eax, 2);                                /* mov dl,[eax+2] (edx zeroed first) */
     eax = (int32_t)GAME_VAR(uint32_t, 0x18CA11CC);
     ebp = edx;
@@ -251,7 +252,7 @@ L18C24D39:
 /* 0x18C24D43: the same block entered from C2 at 0x18C24AE1 (esi and ecx are set by C2) */
 L18C24D43:
     eax = (int32_t)GAME_VAR(uint32_t, 0x18CA11D4);
-    edi = (int32_t)GAME_VAR(uint32_t, 0x18C664F4);
+    edi = (int32_t)(uint32_t)(uintptr_t)GfxDevice::Current();
     GAME_VAR(uint8_t, 0x18CA11F0) = 0;                     /* mov byte [0x18ca11f0],0 */
     ebp = Add32(eax, 5);                                   /* lea ebp,[eax+5] */
     eax = (int32_t)GAME_VAR(uint32_t, 0x18CA11CC);
@@ -681,7 +682,7 @@ L18C25300:
     if ((uint32_t)esi < GAME_VAR(uint32_t, 0x18CA11DC))    /* cmp esi,[0x18ca11dc]; jb */
         goto L18C2538F;
     al = GAME_VAR(uint8_t, 0x18C38FCC);                    /* 0x18C2530C */
-    ebx = (int32_t)GAME_VAR(uint32_t, 0x18C664F4);
+    ebx = (int32_t)(uint32_t)(uintptr_t)GfxDevice::Current();
     if (al & 1)                                            /* test al,1; jg */
         goto L18C2534B;
     edi = (int32_t)Mem32((uint32_t)ebx);                   /* 0x18C2531B mov edi,[ebx] */
@@ -810,7 +811,7 @@ L18C254BF:
 /* ---- 0x18C254D6: the final frame steps (flag at [0x18CA11FC] style loop with the surface method) ---- */
 L18C254D6:
     al = GAME_VAR(uint8_t, 0x18C38FCC);
-    ebx = (int32_t)GAME_VAR(uint32_t, 0x18C664F4);
+    ebx = (int32_t)(uint32_t)(uintptr_t)GfxDevice::Current();
     if (al & 1)                                            /* test al,1; jg */
         goto L18C25516;
     edi = (int32_t)Mem32((uint32_t)ebx);                   /* mov edi,[ebx] */
@@ -854,7 +855,7 @@ L18C25552:
     al = GAME_VAR(uint8_t, 0x18C38FCC);
     if (al & 1)                                            /* test al,1; jg */
         goto L18C2557E;
-    ecx = (int32_t)GAME_VAR(uint32_t, 0x18C664F4);
+    ecx = (int32_t)(uint32_t)(uintptr_t)GfxDevice::Current();
     ecx = (int32_t)Mem32(EA(ecx, 0x38));                   /* mov ecx,[ecx+0x38] */
     edx = (int32_t)Mem32((uint32_t)ecx);
     /* call [edx+0x20]: thiscall, ecx = the object, no arguments; the result is tested */
@@ -869,7 +870,7 @@ L18C25552:
 
 /* ---- 0x18C2557E: the trace of the count and the release of the object ---- */
 L18C2557E:
-    esi = (int32_t)GAME_VAR(uint32_t, 0x18C664F4);
+    esi = (int32_t)(uint32_t)(uintptr_t)GfxDevice::Current();
     eax = (int32_t)Mem32(EA(esi, 0x708));
     if (eax <= 1)                                          /* cmp eax,1; jle */
         goto L18C255A0;

@@ -10,6 +10,7 @@
  * Owner: none of the classes of the rebuild (a function of GfxEngine's own globals); a free function in the engine namespace.
  */
 #include "engine/gfxengine/GfxEngineGlobals.hpp"
+#include "engine/gfxengine/GfxDevice.hpp"
 #include "engine/gfxengine/LandscapeDrawFrame.hpp"
 
 namespace engine::gfxengine {
@@ -54,7 +55,7 @@ bool S4R_GfxLandscapePrologue(bool &enterBody)
     uint8_t mode = GAME_VAR(uint8_t, 0x18C38FCC);
     GAME_VAR(uint32_t, 0x18C3A514) = (mode & 4) ? 0x3B000000u : 0x3B800000u;
 
-    uint8_t *device = GAME_VAR(uint8_t *, 0x18C664F4);
+    uint8_t *device = reinterpret_cast<uint8_t *>(GfxDevice::Current());
 
     if (mode & 1) {
         /* 0x18C23177..0x18C2319F: Direct3D path */
@@ -87,7 +88,7 @@ constexpr int kLandscapeViewReturnTrue = 1;
 int S4R_GfxLandscapeView(uint32_t arg2, LandscapeDrawFrame &f)
 {
     /* 0x18C231A5..0x18C231F6: the view scale and the y/x offsets */
-    uint8_t *device = GAME_VAR(uint8_t *, 0x18C664F4);
+    uint8_t *device = reinterpret_cast<uint8_t *>(GfxDevice::Current());
     int32_t H = RenderConfig().width - Global32(0x18C39028);   /* ebp: clip height minus view y */
     int32_t W = Global32(0x18C38FF8);                          /* ebx: the viewport width */
     GAME_VAR(uint32_t, 0x18CA11D8) = *(uint32_t *)device;      /* the first dword of the device object */
@@ -210,7 +211,7 @@ int S4R_GfxLandscapeView(uint32_t arg2, LandscapeDrawFrame &f)
 
         /* 0x18C2349D..0x18C234EA: the self-blit moves the valid part of the previous frame */
         if (LayerFullRedraw() == 0) {
-            void *device2 = *(void **)(GAME_VAR(uint8_t *, 0x18C664F4) + 0x38);
+            void *device2 = *(void **)(reinterpret_cast<uint8_t *>(GfxDevice::Current()) + 0x38);
             f.dst[0] = dstLeft;
             f.dst[1] = dstTop;
             f.dst[2] = dstRight;

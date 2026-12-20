@@ -563,7 +563,7 @@ void Rasterize()
         return;                                                   /* jle 0x18c2fde9: emms; ret */
 
     const uint32_t sh = GAME_VAR(uint32_t, 0x18C3A73C) & 31u;      /* shl r,cl uses cl & 31 */
-    const uint32_t pitch = GAME_VAR(uint32_t, 0x18C3A730);
+    const uint32_t pitch = GridFlags();
 
     /* the texel increments: 0x18CB8074 = slope18 + (slope1c << s); 0x18CB8070 = that + (1 << s) */
     uint32_t tpos = (uint32_t)(int32_t)GAME_VAR(int16_t, 0x18CA1590)
@@ -572,7 +572,7 @@ void Rasterize()
     uint32_t tneg = tpos + (1u << sh);
     GAME_VAR(uint32_t, 0x18CB8070) = tneg;
 
-    uint32_t fb = GAME_VAR(uint32_t, 0x18C3A72C) + (uint32_t)minY * pitch;   /* imul ebx; add edi,eax */
+    uint32_t fb = GridMode() + (uint32_t)minY * pitch;   /* imul ebx; add edi,eax */
     uint32_t leftRow = 0x18CA159Cu + (uint32_t)minY * 4u;                    /* lea esi,[ebx*4+0x18ca159c] */
 
     for (int32_t r = 0; r < rows; ++r, leftRow += 4u, fb += pitch) {

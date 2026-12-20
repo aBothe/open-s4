@@ -34,6 +34,7 @@
 #include <string.h>
 
 #include "engine/gfxengine/GfxEngineGlobals.hpp"
+#include "engine/gfxengine/GfxDevice.hpp"
 #include "engine/gfxengine/LandscapeBodyRanges.hpp"
 
 namespace engine::gfxengine {
@@ -146,7 +147,7 @@ L18C24203:
     eax = edx;                                             /* mov eax,edx (zero-extended) */
     edx = GAME_VAR(int32_t, 0x18CA11CC);                   /* 0x18C24210 */
     eax = (int32_t)(U(eax) + U(edi));                      /* add eax,edi */
-    edi = GAME_VAR(int32_t, 0x18C664F4);                   /* 0x18C24218: the pointer value, not the value at it */
+    edi = (int32_t)(uintptr_t)GfxDevice::Current();                   /* 0x18C24218: the pointer value, not the value at it */
     S[5] = U(eax);                                         /* 0x18C24220: mov [esp+0x14],eax */
     if (eax == edx)
         goto L18C24593;                                    /* 0x18C24224 je */
@@ -236,7 +237,7 @@ L18C24337:
     /* 0x18C24337..0x18C243AC: the second copy of the block above, for the flag of the row before; the entry of
      * range B (0x18C240BB jmp) starts here with esi and ecx already set */
     edx = GAME_VAR(int32_t, 0x18CA11D4);                   /* 0x18C24337 */
-    edi = GAME_VAR(int32_t, 0x18C664F4);                   /* 0x18C2433D */
+    edi = (int32_t)(uintptr_t)GfxDevice::Current();                   /* 0x18C2433D */
     GAME_VAR(uint8_t, 0x18CA11F0) = 0;                     /* 0x18C24343 mov byte [0x18ca11f0],0 */
     eax = (int32_t)(U(edx) + 5u);                          /* lea eax,[edx+5] */
     edx = GAME_VAR(int32_t, 0x18CA11CC);                   /* 0x18C2434D */

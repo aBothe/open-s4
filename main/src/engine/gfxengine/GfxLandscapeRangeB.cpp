@@ -28,6 +28,7 @@
  * Every local is declared at the top, so no goto jumps over an initialisation.
  */
 #include "engine/gfxengine/GfxEngineGlobals.hpp"
+#include "engine/gfxengine/GfxDevice.hpp"
 #include "engine/gfxengine/LandscapeBodyRanges.hpp"
 
 namespace engine::gfxengine {
@@ -269,7 +270,7 @@ L18C23F40:
     if ((int8_t)dl < 0)
         goto L18C23FB6;                                    /* 0x18C23F9B test dl,dl; 0x18C23F9F jl */
     eax = ecx;                                             /* 0x18C23FA3 mov eax,ecx */
-    ecx = (int32_t)GAME_VAR(uint32_t, 0x18C664F4);         /* 0x18C23FA5 mov ecx,[0x18c664f4] */
+    ecx = (int32_t)(uint32_t)(uintptr_t)GfxDevice::Current();         /* 0x18C23FA5 mov ecx,[0x18c664f4] */
     S4R_GfxLandscapeTile278C0((uint8_t *)(uintptr_t)(uint32_t)ecx, eax);   /* 0x18C23FAB push eax; 0x18C23FAC call */
     EXIT_TO(0x18C24603);                                   /* 0x18C23FB1 jmp */
 
@@ -294,7 +295,7 @@ L18C23FB6:
         goto L18C2401B;                                    /* 0x18C24004 cmp ecx,3; 0x18C24007 jne */
 
     /* 0x18C24009..0x18C24016: exactly three of the flags are set; the 278C0 call with index 0x1D */
-    ecx = (int32_t)GAME_VAR(uint32_t, 0x18C664F4);         /* 0x18C24009 mov ecx,[0x18c664f4] */
+    ecx = (int32_t)(uint32_t)(uintptr_t)GfxDevice::Current();         /* 0x18C24009 mov ecx,[0x18c664f4] */
     S4R_GfxLandscapeTile278C0((uint8_t *)(uintptr_t)(uint32_t)ecx, 0x1D);   /* 0x18C2400F push 0x1d; 0x18C24011 call */
     EXIT_TO(0x18C24603);                                   /* 0x18C24016 jmp */
 

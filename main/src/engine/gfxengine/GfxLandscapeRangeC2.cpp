@@ -34,6 +34,7 @@
  * Owner: none of the classes of the rebuild (a function of GfxEngine's own globals); a free function in the engine namespace.
  */
 #include "engine/gfxengine/GfxEngineGlobals.hpp"
+#include "engine/gfxengine/GfxDevice.hpp"
 #include "engine/gfxengine/LandscapeBodyRanges.hpp"
 
 namespace engine::gfxengine {
@@ -155,7 +156,7 @@ L18C24995:
 
     /* 0x18C249DD..0x18C249EB: the tile update of index eax on the device at 0x18C664F4 (ret 4 callee, no pop) */
     eax = ecx;
-    ecx = (int32_t)GAME_VAR(uint32_t, 0x18C664F4u);
+    ecx = (int32_t)(uint32_t)(uintptr_t)GfxDevice::Current();
     S4R_GfxLandscapeTile27AE0((uint8_t *)(uintptr_t)(uint32_t)ecx, (uint32_t)eax);
     RANGE_C2_EXIT(0x18C24FEEu);
 
@@ -182,7 +183,7 @@ L18C249F0:
         goto L18C24A49;
 
     /* 0x18C24A37..0x18C24A44: the tile update of index 0x1D on the device at 0x18C664F4 */
-    ecx = (int32_t)GAME_VAR(uint32_t, 0x18C664F4u);
+    ecx = (int32_t)(uint32_t)(uintptr_t)GfxDevice::Current();
     S4R_GfxLandscapeTile27AE0((uint8_t *)(uintptr_t)(uint32_t)ecx, 0x1Du);
     RANGE_C2_EXIT(0x18C24FEAu);
 

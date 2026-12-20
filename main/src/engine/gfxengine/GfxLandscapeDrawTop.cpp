@@ -12,6 +12,7 @@
  * Owner: none of the classes of the rebuild (a function of GfxEngine's own globals); a free function in the engine namespace.
  */
 #include "engine/gfxengine/GfxEngineGlobals.hpp"
+#include "engine/gfxengine/GfxDevice.hpp"
 #include "engine/gfxengine/LandscapeDrawFrame.hpp"
 #include "engine/gfxengine/LandscapeBodyRanges.hpp"
 
@@ -76,7 +77,7 @@ bool S4R_GfxLandscapeDraw(uint32_t arg1, uint32_t arg2)
 
     /* 0x18C23529..0x18C2354B: the non-Direct3D path calls the landscape surface (slot 7, +0x1C) with the out-pointers
      * [P+0xFC] and [P+0xF0] and the flag 1. Pushes: 1, &[P+0xF0], &[P+0xFC] (the last one is the first argument). */
-    uint8_t *device = GAME_VAR(uint8_t *, 0x18C664F4);
+    uint8_t *device = reinterpret_cast<uint8_t *>(GfxDevice::Current());
     void *surface = *(void **)(device + 0x38);
     uint32_t hr = ((SurfaceCall3Fn)VTableOf(surface)[0x1C / 4])(surface, &S[0xFC / 4], &S[0xF0 / 4], 1u);
     if (hr != 0) {
