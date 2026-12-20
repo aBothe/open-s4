@@ -38,6 +38,23 @@ public:
        flags; a building (kind 8) also gets virtual slot 12 of its role (+0x58). The vector is then emptied (last = first). */
     void ClearIds();
 
+    /* 0x4AD540 (thiscall, two stack arguments: the kind and the sector key; ret 8): adds the local player's settlers of the kind
+       that stand in the sector to the selection: each gets 0x200 in its flags and its id goes to the vector. The candidates are
+       the chain of CSettlers::Lookup(player, kind) (the +0x2A links). Returns true when one was added. Returns false at once when
+       the selection already holds kMaxSelected. */
+    bool SelectKindInSector(int kind, uint32_t sector);
+
+    /* the selection modes of the state machine at +0x50 (guesses from the calls: press, hold, release) */
+    static constexpr int kModePress   = 4;
+    static constexpr int kModeHold    = 5;
+    static constexpr int kModeRelease = 6;
+
+    /* 0x4AF680 (thiscall, no arguments; ret): the selection state machine on selectionMode (+0x50). Press (4): one step with
+       flag 1 and mode 5. Hold (5): one step with flag 0; when it succeeds, mode 6 and the byte 0x794C18 = 1. Release (6): a
+       counter at 0x794B90 counts to 5, then the step 0x4AFE90 runs and the counter is cleared. Every path that does not return
+       early runs 0x4AF740. The helpers 0x4AFB20, 0x4AFE90 and 0x4AF740 are original (the boundary). */
+    void UpdateSelectionMode();
+
     /* 0x4AA5F0 (thiscall, no stack argument; ret): stores the vtable, releases the owned blocks, then stores the final
      * vtable 0x5D7608 and frees the block at +4. */
     void DtorBody();
@@ -73,5 +90,7 @@ void CC_THISCALL S4R_CInputProcessor_DtorBody(game::CInputProcessor *self);     
 void CC_THISCALL S4R_CInputProcessor_SetBlockVtables(game::CInputProcessor *self);                /* 0x4AA680 */
 void CC_THISCALL S4R_CInputProcessor_RemoveId(game::CInputProcessor *self, int id);               /* 0x4AF230 */
 void CC_THISCALL S4R_CInputProcessor_ClearIds(game::CInputProcessor *self);                    /* 0x4B0240 */
+bool CC_THISCALL S4R_CInputProcessor_SelectKindInSector(game::CInputProcessor *self, int kind, uint32_t sector); /* 0x4AD540 */
+void CC_THISCALL S4R_CInputProcessor_UpdateSelectionMode(game::CInputProcessor *self); /* 0x4AF680 */
 
 #endif

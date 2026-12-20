@@ -21,6 +21,12 @@
 #include "game/CObjectList.hpp"
 #include "game/objects/CBuilding.hpp"
 #include "game/roles/IBuildingRole.hpp"
+#include "game/CSettlers.hpp"
+#include "game/CPlayerManager.hpp"
+#include "game/map/TileRecord.hpp"
+#include "game/map/Landscape.hpp"
+#include "game/objects/MovingEntity.hpp"
+#include "game/objects/ObjectKind.hpp"
 
 using game::simulation::CObjectList;
 
@@ -90,6 +96,80 @@ void CInputProcessor::ClearIds()
     selectedIds.last = selectedIds.first;
 }
 
+/* 0x4AD540 (thiscall, the kind and the sector key; ret 8). The candidates are the chain of CSettlers::Lookup(player, kind)
+   for the local player. A candidate whose cell's sector key (the low word of its tile record, 0x9040FC) equals the sector gets
+   0x200 and its id is appended; the walk ends at kMaxSelected. Not reproduced: the original reads the +0x2A link at a bad address
+   (a fault) when the chain holds a null id or an object that is not a settler; the rebuild ends the walk there. */
+bool CInputProcessor::SelectKindInSector(int kind, uint32_t sector)
+{
+    if (selectedIds.Size() >= static_cast<unsigned>(kMaxSelected)) {
+        return false;
+    }
+    const int player = game::CPlayerManager::LocalPlayer();
+    const uint16_t *cells = *reinterpret_cast<const uint16_t *const *>(0x00681DFC);
+    bool added = false;
+    for (int32_t id = static_cast<int32_t>(simulation::CSettlers::Instance().Lookup(static_cast<uint32_t>(player), static_cast<uint32_t>(kind))); id > 0;) {
+        simulation::ObjectBase *obj = simulation::CObjectList::Instance()[static_cast<unsigned>(id)];
+        if (obj == nullptr || obj->kind != simulation::ObjectKind::Settler) {
+            break;
+        }
+        const uint16_t cellWord = cells[obj->CellIndex()];
+        if (game::map::TileRecord::At(cellWord).Sector() == sector) {
+            obj->field14 |= static_cast<int>(kFieldSelected);
+            selectedIds.PushBack(static_cast<uint16_t>(id));
+            added = true;
+            if (selectedIds.Size() >= static_cast<unsigned>(kMaxSelected)) {
+                break;
+            }
+        }
+        id = static_cast<int32_t>(static_cast<simulation::MovingEntity *>(obj)->nextSectorListId);
+    }
+    return added;
+}
+
+/* the original helpers (boundary, called by their addresses): 0x4AFB20 (player, pos, flag; ret 0xC; one selection step),
+   0x4AFE90 (player, pos, byte; ret 0xC; returns the byte stored at 0x794C18), 0x4AF740 (no arguments; ret) */
+#define FUN_004afb20_SelectionStep ((uint8_t (CC_THISCALL *)(void *, int, int, int))0x004AFB20)
+#define FUN_004afe90_SelectionEnd  ((uint8_t (CC_THISCALL *)(void *, int, int, int))0x004AFE90)
+#define FUN_004af740               ((void (CC_THISCALL *)(void *))0x004AF740)
+
+/* 0x4AF680 (thiscall, no arguments; ret): the selection state machine (see the header). The position is the packed (x, y) at
+   +0x10 (the original reads it as one dword). */
+void CInputProcessor::UpdateSelectionMode()
+{
+    const int player = game::CPlayerManager::LocalPlayer();
+    const int pos = *reinterpret_cast<const int *>(reinterpret_cast<const uint8_t *>(this) + 0x10);
+    switch (selectionMode) {
+    case kModePress:
+        FUN_004afb20_SelectionStep(this, player, pos, 1);
+        selectionMode = kModeHold;
+        return;
+    case kModeHold:
+        if (FUN_004afb20_SelectionStep(this, player, pos, 0) == 0) {
+            FUN_004af740(this);
+            return;
+        }
+        selectionMode = kModeRelease;
+        *reinterpret_cast<uint8_t *>(0x00794C18) = 1;
+        *reinterpret_cast<int *>(0x00794B90) = 0;
+        FUN_004af740(this);
+        return;
+    case kModeRelease: {
+        const int counter = *reinterpret_cast<const int *>(0x00794B90) + 1;
+        *reinterpret_cast<int *>(0x00794B90) = counter;
+        if (counter > 5) {
+            const int flag = *reinterpret_cast<const uint8_t *>(0x00794C18) & 0xFF;
+            *reinterpret_cast<uint8_t *>(0x00794C18) = FUN_004afe90_SelectionEnd(this, player, pos, flag);
+            *reinterpret_cast<int *>(0x00794B90) = 0;
+        }
+        FUN_004af740(this);
+        return;
+    }
+    default:
+        return;
+    }
+}
+
 }
 
 CC_THISCALL void S4R_CInputProcessor_RemoveId(game::CInputProcessor *self, int id)
@@ -101,5 +181,18 @@ CC_THISCALL void S4R_CInputProcessor_RemoveId(game::CInputProcessor *self, int i
 CC_THISCALL void S4R_CInputProcessor_ClearIds(game::CInputProcessor *self)
 {
     self->ClearIds();
+    S4R_NO_TAIL_JUMP(); /* no tail jump: the thunk must end in its own ret (checkrets) */
+}
+
+bool CC_THISCALL S4R_CInputProcessor_SelectKindInSector(game::CInputProcessor *self, int kind, uint32_t sector)
+{
+    const bool r = self->SelectKindInSector(kind, sector);
+    S4R_NO_TAIL_JUMP(); /* no tail jump: the thunk must end in its own ret 8 (checkrets) */
+    return r;
+}
+
+void CC_THISCALL S4R_CInputProcessor_UpdateSelectionMode(game::CInputProcessor *self)
+{
+    self->UpdateSelectionMode();
     S4R_NO_TAIL_JUMP(); /* no tail jump: the thunk must end in its own ret (checkrets) */
 }

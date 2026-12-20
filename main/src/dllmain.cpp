@@ -1565,6 +1565,8 @@ static const hooks::Hook kHooks[] = {
     {0x0045E190, {0x53, 0x8B, 0x5C, 0x24, 0x0C}, (void *)S4R_CThiefRole_HandleEvent, "CThiefRole::HandleEvent"},
     {0x004AF230, {0x53, 0x56, 0x57, 0x8B, 0x7C}, (void *)S4R_CInputProcessor_RemoveId, "CInputProcessor::RemoveId (0x4AF230; the selection part)"},
     {0x004B0240, {0x51, 0x8B, 0x15, 0x0C, 0x4C}, (void *)S4R_CInputProcessor_ClearIds, "CInputProcessor::ClearIds (0x4B0240; the selection part; the building roles told)"},
+    {0x004AD540, {0xA1, 0x0C, 0x4C, 0x79, 0x00}, (void *)S4R_CInputProcessor_SelectKindInSector, "CInputProcessor::SelectKindInSector (0x4AD540; the box select: settlers of a kind in a sector)"},
+    {0x004AF680, {0x56, 0x8B, 0xF1, 0x8B, 0x46}, (void *)S4R_CInputProcessor_UpdateSelectionMode, "CInputProcessor::UpdateSelectionMode (0x4AF680; the selection state machine on +0x50)"},
     {0x00455660, {0x53, 0x55, 0x56, 0x57, 0x8B}, (void *)S4R_CSettlers_Report, "CSettlers::Report"},
     {0x0046C610, {0x51, 0x53, 0x55, 0x56, 0x57}, (void *)S4R_CFerrySearch_Find, "CFerrySearch::Find"},
     {0x00452E80, {0x8B, 0x44, 0x24, 0x08, 0x56}, (void *)S4R_CEventHelper_Take, "CEventHelper::Take"},

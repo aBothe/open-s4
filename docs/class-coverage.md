@@ -154,7 +154,7 @@ Generated from `tools\rtti.py` (the binary's RTTI names) and the source tree: "d
 | CHunterRole | 5C79F8 | covered (declared, hooked) | game/roles/settlers/CHunterRole.hpp | 9 |
 | CInfoExchangeEx | 5D7378 | covered (declared, hooked) | game/info/CInfoExchangeEx.hpp | 2 |
 | CInfoExchangeInt | 5D7384 | covered (declared, hooked) | game/info/CInfoExchangeInt.hpp | 2 |
-| CInputProcessor | 5D75FC | covered (declared, hooked; the selection state and RemoveId 0x4AF230 in CInputProcessor_Selection.cpp) | CInputProcessor.hpp | 3 |
+| CInputProcessor | 5D75FC | covered (declared, hooked; the selection: RemoveId 0x4AF230, ClearIds 0x4B0240, SelectKindInSector 0x4AD540, UpdateSelectionMode 0x4AF680 in CInputProcessor_Selection.cpp; 0x4AF420, 0x4AF340, 0x4AF560 original) | CInputProcessor.hpp | 3 |
 | CInstallationInfo | 5DBCA0 | covered (declared, hooked) | game/info/CInstallationInfo.hpp | 4 |
 | CInternationalTrader | 5D76E8 | covered (declared, hooked) | game/trade/CInternationalTrader.hpp | 1 |
 | CLandAnimal | 5C3558 | covered (declared, hooked) | game/animals/CLandAnimal.hpp | 6 |
