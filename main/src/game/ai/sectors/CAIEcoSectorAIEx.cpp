@@ -30,7 +30,7 @@ namespace {
 /* the pool of the objects at 0x7D2938: the head of the free list (a signed index); each node is 48 bytes from the base */
 #define AI_ECO_POOL_BASE    0x007D2938u
 #define AI_ECO_POOL_NODE    48u
-#define AI_ECO_POOL_OBJECT  24
+#define AI_ECO_POOL_OBJECT  48
 
 /* the trace lines of Execute (the original's texts, in the sync ring) */
 const char *const kBeforeExecuteFormat = reinterpret_cast<const char *>(0x0065EABC);
@@ -68,7 +68,7 @@ int32_t *PoolNode(int32_t n)
 namespace game::ai::sectors {
 
 /* 0x507DA0 (ret 4): slot 0, the deleting destructor. The object's body runs, then its slot is put back on the free list:
-   the index n is (object - base - 4) / 24 (signed); the node gets prev -1 and next = the old head; the old head's +4 is n;
+   the index n is (object - base - 4) / 48 (signed; the original divides by the node size through 0x2AAAAAAB, sar 3); the node gets prev -1 and next = the old head; the old head's +4 is n;
    the head is n. A null object does nothing. */
 void CAIEcoSectorAIEx::DeletingDtor(CAIEcoSectorAIEx *self)
 {
