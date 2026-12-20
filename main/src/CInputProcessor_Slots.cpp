@@ -3204,3 +3204,189 @@ uint8_t *CC_THISCALL S4R_SparseMap_InsertNode(uint8_t *map, int32_t x, uint32_t 
 {
     return game::InsertSparseNode(map, x, row, *value);
 }
+
+
+namespace game {
+
+/* 0x4AABD0 (event fetch of the CStateGame event ring; thiscall on the CStateGame object, one stack argument: the out buffer (0x20 bytes);
+   ret 4; void). The sub-object at +0xB0 is the CRingBuffer_CEvn_Logic; its vtable slot 2 (0x4E7340, take head entry) gives the entry,
+   whose fields are copied to the out buffer at the same offsets: +4..+0x17 (dwords), out+0 = the dword at 0x5C10AC (the CEvn_Logic vtable),
+   +0x18 dword, +0x1C word, +0x1E and +0x1F bytes. The caller tests the ring (slot 3) first. A null entry is not copied here (the original
+   reads from address 0 in that case; the pump calls only after slot 3 is true). */
+void CInputProcessor::FetchEvent(void *state, uint8_t *out)
+{
+    void *const sub = *reinterpret_cast<void *const *>(reinterpret_cast<const uint8_t *>(state) + 0xB0u);
+    void *const *vt = *reinterpret_cast<void *const *const *>(sub);
+    /* 0x4E7340 (TakeHeadEntry; thiscall, no arguments; ret 0; rebuilt) */
+    const uint8_t *entry = ((const uint8_t *(CC_THISCALL *)(void *))vt[2])(sub);
+    if (entry == nullptr) {
+        return;
+    }
+    *reinterpret_cast<uint32_t *>(out + 0x04) = *reinterpret_cast<const uint32_t *>(entry + 0x04);
+    *reinterpret_cast<uint32_t *>(out + 0x08) = *reinterpret_cast<const uint32_t *>(entry + 0x08);
+    *reinterpret_cast<uint32_t *>(out + 0x0C) = *reinterpret_cast<const uint32_t *>(entry + 0x0C);
+    *reinterpret_cast<uint32_t *>(out + 0x10) = *reinterpret_cast<const uint32_t *>(entry + 0x10);
+    *reinterpret_cast<uint32_t *>(out + 0x14) = *reinterpret_cast<const uint32_t *>(entry + 0x14);
+    *reinterpret_cast<uint32_t *>(out + 0x00) = *reinterpret_cast<const uint32_t *>(0x005C10ACu);
+    *reinterpret_cast<uint32_t *>(out + 0x18) = *reinterpret_cast<const uint32_t *>(entry + 0x18);
+    *reinterpret_cast<uint16_t *>(out + 0x1C) = *reinterpret_cast<const uint16_t *>(entry + 0x1C);
+    out[0x1E] = entry[0x1E];
+    out[0x1F] = entry[0x1F];
+}
+
+} // namespace game
+
+void CC_THISCALL S4R_CStateGame_FetchEvent(void *state, uint8_t *out)
+{
+    game::CInputProcessor::FetchEvent(state, out);
+}
+
+
+/* the CInputProcessor event list (L = CInputProcessor+8, built by 0x59B810): +0 n buckets (1500), +4 table (16-byte entries: tag, payload,
+   key, handler index; empty when the index is -1), +8 tag, +0x14 count, +0x18 the owner (CInputProcessor), +0x10 the sentinel pointer
+   (a pointer to a 12-byte sentinel node set by 0x59B810 to point to itself: next +0, prev +4; the nodes are next, prev, record). A record is type and out. The handler table is a block of 84 dwords whose pointer is at the owner +4 (0x4AA680 stores into it). */
+namespace game {
+
+static int32_t ListHash(const uint8_t *list, uint32_t tag, int32_t key)
+{
+    const int32_t n = *reinterpret_cast<const int32_t *>(list);
+    const int32_t v = static_cast<int32_t>((static_cast<uint32_t>(key) << 8) + tag);
+    return v % n;
+}
+
+/* 0x59B9F0: the entry index for the key under the current tag (probes all n slots; -1 when none matches) */
+static int32_t ListLookup(uint8_t *list, int32_t key)
+{
+    const int32_t n = *reinterpret_cast<const int32_t *>(list);
+    uint8_t *const table = *reinterpret_cast<uint8_t *const *>(list + 4);
+    const uint32_t tag = *reinterpret_cast<const uint32_t *>(list + 8);
+    int32_t idx = ListHash(list, tag, key);
+    for (int32_t i = 0; i < n; ++i) {
+        const uint8_t *e = table + 16 * idx;
+        if (*reinterpret_cast<const uint32_t *>(e) == tag && *reinterpret_cast<const int32_t *>(e + 8) == key) {
+            return idx;
+        }
+        idx = idx + 1 == n ? 0 : idx + 1;
+    }
+    return -1;
+}
+
+/* 0x59B990: the first free entry (index -1) from the hash of tag and key; -1 when the table is full */
+static int32_t ListFindFree(uint8_t *list, uint32_t tag, int32_t key)
+{
+    const int32_t n = *reinterpret_cast<const int32_t *>(list);
+    uint8_t *const table = *reinterpret_cast<uint8_t *const *>(list + 4);
+    int32_t idx = ListHash(list, tag, key);
+    for (int32_t i = 0; i < n; ++i) {
+        if (*reinterpret_cast<const int32_t *>(table + 16 * idx + 0xC) == -1) {
+            return idx;
+        }
+        idx = idx + 1 == n ? 0 : idx + 1;
+    }
+    return -1;
+}
+
+/* 0x59BA60: insert (tag, payload, key, handler index) at the free entry; nothing happens when the table is full (no duplicate check) */
+static void ListInsert(uint8_t *list, uint32_t tag, uint32_t payload, int32_t key, uint32_t index)
+{
+    const int32_t slot = ListFindFree(list, tag, key);
+    if (slot < 0) {
+        return;
+    }
+    uint8_t *const e = *reinterpret_cast<uint8_t *const *>(list + 4) + 16 * slot;
+    *reinterpret_cast<uint32_t *>(e + 0) = tag;
+    *reinterpret_cast<uint32_t *>(e + 4) = payload;
+    *reinterpret_cast<int32_t *>(e + 8) = key;
+    *reinterpret_cast<uint32_t *>(e + 0xC) = index;
+}
+
+/* 0x59B920: append a record (type, out) at the tail: record = new(8), node = new(0xC) (no null check, as the original); nothing when
+   the record gives none. */
+static void ListAppend(uint8_t *list, uint32_t type, uint32_t out)
+{
+    uint8_t *const record = reinterpret_cast<uint8_t *>(static_cast<uintptr_t>(
+        ((uint32_t (CC_CDECL *)(uint32_t))0x005B0242u)(8u)));
+    if (record == nullptr) {
+        return;
+    }
+    *reinterpret_cast<uint32_t *>(record + 0) = type;
+    *reinterpret_cast<uint32_t *>(record + 4) = out;
+    uint8_t *const node = reinterpret_cast<uint8_t *>(static_cast<uintptr_t>(
+        ((uint32_t (CC_CDECL *)(uint32_t))0x005B0242u)(0xCu)));
+    uint8_t *const sentinel = *reinterpret_cast<uint8_t *const *>(list + 0x10);
+    uint8_t *const oldTail = *reinterpret_cast<uint8_t *const *>(sentinel + 4);
+    *reinterpret_cast<uint8_t **>(node + 0) = sentinel;
+    *reinterpret_cast<uint8_t **>(node + 4) = oldTail;
+    *reinterpret_cast<uint8_t **>(sentinel + 4) = node;
+    *reinterpret_cast<uint8_t **>(oldTail + 0) = node;
+    *reinterpret_cast<uint8_t **>(node + 8) = record;
+    *reinterpret_cast<int32_t *>(list + 0x14) += 1;
+}
+
+/* 0x59BAB0: append (type, out), then drain the list: each head record is dispatched through the table (found and not -1) or table
+   entry 0 (the error text); the tag becomes the payload of the entry used; the node and record are freed. Returns the low byte of
+   the last handler result, zero for an empty list. The loop stops at an empty list (the original reads the sentinel record there,
+   which only matters when the record allocation failed). */
+static uint32_t ListDispatch(uint8_t *list, uint32_t type, uint32_t out)
+{
+    ListAppend(list, type, out);
+    uint8_t *const owner = *reinterpret_cast<uint8_t *const *>(list + 0x18);
+    uint8_t *const sentinel = *reinterpret_cast<uint8_t *const *>(list + 0x10);
+    uint32_t result = 0;
+    for (;;) {
+        if (*reinterpret_cast<const int32_t *>(list + 0x14) == 0) {
+            break;
+        }
+        uint8_t *const head = *reinterpret_cast<uint8_t *const *>(sentinel + 0);
+        uint8_t *const rec = *reinterpret_cast<uint8_t *const *>(head + 8);
+        if (rec == nullptr) {
+            break;
+        }
+        const uint32_t key = *reinterpret_cast<const uint32_t *>(rec + 0);
+        const int32_t idx = ListLookup(list, static_cast<int32_t>(key));
+        uint32_t r;
+        if (idx < 0 || *reinterpret_cast<const int32_t *>(*reinterpret_cast<uint8_t *const *>(list + 4) + 16 * idx + 0xC) == -1) {
+            /* table entry 0: the error handler (0x4AAC60) */
+            void *const handler = *reinterpret_cast<void *const *>(*reinterpret_cast<uint8_t *const *>(owner + 4));
+            r = ((uint32_t (CC_THISCALL *)(void *, uint32_t))handler)(owner, key);
+        } else {
+            uint8_t *const e = *reinterpret_cast<uint8_t *const *>(list + 4) + 16 * idx;
+            const int32_t handlerIndex = *reinterpret_cast<const int32_t *>(e + 0xC);
+            void *const handler = *reinterpret_cast<void *const *>(*reinterpret_cast<uint8_t *const *>(owner + 4) + 4 * handlerIndex);
+            r = ((uint32_t (CC_THISCALL *)(void *, uint32_t))handler)(owner, *reinterpret_cast<const uint32_t *>(rec + 4));
+            *reinterpret_cast<uint32_t *>(list + 8) = *reinterpret_cast<const uint32_t *>(e + 4);
+        }
+        result = r & 0xFFu;
+        /* unlink the head node, delete it and its record */
+        uint8_t *const next = *reinterpret_cast<uint8_t *const *>(head + 0);
+        uint8_t *const prev = *reinterpret_cast<uint8_t *const *>(head + 4);
+        *reinterpret_cast<uint8_t **>(prev + 0) = next;
+        *reinterpret_cast<uint8_t **>(next + 4) = prev;
+        ((void (CC_CDECL *)(void *))0x005AFEF6u)(head);
+        *reinterpret_cast<int32_t *>(list + 0x14) -= 1;
+        ((void (CC_CDECL *)(void *))0x005AFEF6u)(rec);
+    }
+    return result;
+}
+
+} // namespace game
+
+void CC_THISCALL S4R_ListAppend(void *list, uint32_t type, uint32_t out)
+{
+    game::ListAppend(static_cast<uint8_t *>(list), type, out);
+}
+
+int32_t CC_THISCALL S4R_ListLookup(void *list, int32_t key)
+{
+    return game::ListLookup(static_cast<uint8_t *>(list), key);
+}
+
+void CC_THISCALL S4R_ListInsert(void *list, uint32_t tag, uint32_t payload, int32_t key, uint32_t index)
+{
+    game::ListInsert(static_cast<uint8_t *>(list), tag, payload, key, index);
+}
+
+uint32_t CC_THISCALL S4R_ListDispatch(void *list, uint32_t type, uint32_t out)
+{
+    return game::ListDispatch(static_cast<uint8_t *>(list), type, out);
+}
