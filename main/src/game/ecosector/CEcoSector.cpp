@@ -128,10 +128,27 @@ int32_t CC_THISCALL S4R_CEcoSector_KeyValueByte(CEcoSector *self, uint32_t key)
    KeyValueByte, and the last key read stays in eax (the match, or 0). A slot of -1 returns that key. Otherwise the clamp
    0x49BCF0 (thiscall, the word, the byte and the value; ret 0xC) gets the word at 0x72CDD8 + 4 * (67 * owner + the key) and the
    signed byte at +0x2A4 + slot; its result is stored as a byte and returned in full. */
+/* 0x49BCF0 (thiscall, three stack arguments: the word, the byte and the amount; ret 0xC; this is not used): the amount clamped
+   into the byte's range. A zero amount gives 0 and 100 gives 99; a positive one gives byte + amount below 100 (else 99); a
+   negative one gives byte + amount while word + byte + amount is not negative, else -word (the sign of the 32-bit sum). */
+int32_t CEcoSector::ClampStep(uint32_t word, int32_t byteValue, int32_t amount)
+{
+    if (amount == 0)
+        return 0;
+    if (amount == 100)
+        return 99;
+    if (amount > 0) {
+        const int32_t sum = amount + byteValue;
+        return sum < 100 ? sum : 99;
+    }
+    const int32_t total = static_cast<int32_t>(word + static_cast<uint32_t>(byteValue) + static_cast<uint32_t>(amount));
+    if (total >= 0)
+        return byteValue + amount;
+    return static_cast<int32_t>(0u - word);
+}
+
 int32_t CEcoSector::KeyedSectorByte(uint32_t key, int32_t value)
 {
-    typedef int32_t (CC_THISCALL *ClampFn)(void *self, uint32_t word, int32_t byteValue, int32_t amount);
-    const ClampFn clamp = reinterpret_cast<ClampFn>(0x0049BCF0);
     const uint32_t *const table = reinterpret_cast<const uint32_t *>(0x0064FFB0);
     uint32_t lastKey = table[0];
     uint32_t index = 0;
@@ -150,7 +167,7 @@ int32_t CEcoSector::KeyedSectorByte(uint32_t key, int32_t value)
         return static_cast<int32_t>(lastKey);
     const uint32_t word = reinterpret_cast<const uint32_t *>(0x0072CDD8)[67 * static_cast<uint32_t>(owner) + table[index * 2]];
     uint8_t *const byteSlot = reinterpret_cast<uint8_t *>(this) + 0x2A4 + slot;
-    const int32_t result = clamp(this, word, static_cast<int8_t>(*byteSlot), value);
+    const int32_t result = ClampStep(word, static_cast<int8_t>(*byteSlot), value);
     *byteSlot = static_cast<uint8_t>(result);
     return result;
 }
@@ -158,6 +175,75 @@ int32_t CEcoSector::KeyedSectorByte(uint32_t key, int32_t value)
 int32_t CC_THISCALL S4R_CEcoSector_KeyedSectorByte(CEcoSector *self, uint32_t key, int32_t value)
 {
     const int32_t result = self->KeyedSectorByte(key, value);
+    /* not a tail call: a jump at the end would hide this slot's ret from tools/checkrets.py */
+    S4R_NO_TAIL_JUMP();
+    return result;
+}
+
+/* 0x49C310 (thiscall, two stack arguments: the key and the value; ret 8): KeyValueStep. The scan of KeyValueByte on the table at
+   0x64FFE0; a slot of -1 returns the last key read (eax as the original leaves it). Otherwise the clamp gets Word24(key), the
+   signed byte at +0x2A9 + slot and the value; its result is stored as a byte at +0x2A9 + slot and returned in full. */
+int32_t CEcoSector::KeyValueStep(uint32_t key, int32_t value)
+{
+    const uint32_t *const table = reinterpret_cast<const uint32_t *>(0x0064FFE0);
+    uint32_t lastKey = table[0];
+    uint32_t index = 0;
+    if (lastKey != 0) {
+        for (;;) {
+            if (lastKey == key)
+                break;
+            ++index;
+            lastKey = table[index * 2];
+            if (lastKey == 0)
+                break;
+        }
+    }
+    const int32_t slot = static_cast<int32_t>(table[index * 2 + 1]);
+    if (slot == -1)
+        return static_cast<int32_t>(lastKey);
+    const uint32_t word = Word24(static_cast<int>(key));
+    uint8_t *const byteSlot = reinterpret_cast<uint8_t *>(this) + 0x2A9 + slot;
+    const int32_t result = ClampStep(word, static_cast<int8_t>(*byteSlot), value);
+    *byteSlot = static_cast<uint8_t>(result);
+    return result;
+}
+
+/* 0x49C370 (thiscall, two stack arguments: the mode and the value; ret 8): StepMode. The word at +0x20 (zero-extended) plus the
+   value is the next word: at most 5 gives 5, at least 0x3E7 gives 0x3E7 (both return the mode); otherwise the next word is
+   stored, or Word24(1) when it is above Word24(1), and Word24(1) is returned. Modes 2 and 3 return KeyValueStep (the mode as the
+   key); any other mode returns the mode. */
+int32_t CEcoSector::StepMode(int32_t mode, int32_t value)
+{
+    if (mode == 1) {
+        const int32_t next = static_cast<int32_t>(word20) + value;
+        if (next <= 5) {
+            word20 = 5;
+            return mode;
+        }
+        if (next >= 0x3E7) {
+            word20 = 0x3E7;
+            return mode;
+        }
+        const int32_t limit = static_cast<int32_t>(Word24(1));
+        word20 = static_cast<uint16_t>(next > limit ? limit : next);
+        return limit;
+    }
+    if (mode == 2 || mode == 3)
+        return KeyValueStep(static_cast<uint32_t>(mode), value);
+    return mode;
+}
+
+int32_t CC_THISCALL S4R_CEcoSector_StepMode(CEcoSector *self, int32_t mode, int32_t value)
+{
+    const int32_t result = self->StepMode(mode, value);
+    /* not a tail call: a jump at the end would hide this slot's ret from tools/checkrets.py */
+    S4R_NO_TAIL_JUMP();
+    return result;
+}
+
+int32_t CC_THISCALL S4R_CEcoSector_KeyValueStep(CEcoSector *self, uint32_t key, int32_t value)
+{
+    const int32_t result = self->KeyValueStep(key, value);
     /* not a tail call: a jump at the end would hide this slot's ret from tools/checkrets.py */
     S4R_NO_TAIL_JUMP();
     return result;

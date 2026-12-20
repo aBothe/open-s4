@@ -39,6 +39,19 @@ public:
        at 0x72CDD8 + 4 * (67 * owner + the key) goes with the signed byte at +0x2A4 + slot and the value into the clamp 0x49BCF0
        (thiscall, three stack arguments, ret 0xC), whose result is stored as a byte at +0x2A4 + slot and returned. */
     int32_t KeyedSectorByte(uint32_t key, int32_t value);
+    /* 0x49C310 (thiscall, two stack arguments: the key and the value, ret 8): the table at 0x64FFE0 is scanned for the key as in
+       KeyValueByte; a slot of -1 returns the last key read. Otherwise the word of Word24(key) and the signed byte at +0x2A9 + slot
+       go into the clamp 0x49BCF0 with the value; the result is stored as a byte at +0x2A9 + slot and returned. */
+    int32_t KeyValueStep(uint32_t key, int32_t value);
+    /* 0x49C370 (thiscall, two stack arguments: the mode and the value, ret 8): mode 1 moves the word at +0x20 by the value, kept
+       between 5 and 0x3E7 and at most Word24(1) (the result is that Word24(1) value, or the mode when the word is clamped at an
+       end); modes 2 and 3 return KeyValueStep(mode, value); any other mode returns the mode. */
+    int32_t StepMode(int32_t mode, int32_t value);
+    /* 0x49BCF0 (thiscall, three stack arguments: the word, the byte and the amount; ret 0xC; no use of this): the amount clamped
+       into the byte's range. A zero amount gives 0, 100 gives 99; a positive amount gives byte + amount, below 100 (else 99); a
+       negative one gives byte + amount while the word + byte + amount is not negative, else -word. Not hooked: the first five bytes
+       split the test at 0x49BCF4. */
+    static int32_t ClampStep(uint32_t word, int32_t byteValue, int32_t amount);
 
     /* the priorities of the sector's goods (CEcoSector_Priority.cpp); the Get functions do nothing for a null record */
     void GetSupplyPriorities(info::CGoodDistributionInfo *record);      /* 0x49cc40 (ret 4): the buildings supplied with record->good */
@@ -52,7 +65,10 @@ public:
 
     char     pad0[0x12];
     uint8_t  owner;                      /* +0x12: the player */
-    char     pad13[0xAA - 0x13];
+    char     pad13[0x20 - 0x13];
+    uint16_t word20;                     /* +0x20: the word the mode-1 step of StepMode keeps between 5 and 0x3E7 */
+    char     pad22[0x24 - 0x22];
+    char     pad24[0xAA - 0x24];         /* +0x24: the table of Word24 (read by Word24, AddToWord24) */
     uint16_t slotHead[1];                /* +0xAA: first id per slot (more than the slots 0 and 1 exist) */
     char     padAC[0x198 - 0xAC];
     EcoVector v198;                      /* +0x198: a list of 16-byte records; each record's pointer at +4 is freed by ReleaseV198Entries */
@@ -62,6 +78,7 @@ public:
     char     pad2A4[0x2AC - 0x2A4];
     uint16_t stock[0x2B];                /* +0x2AC: the stock word per pile kind (index 0 is never used by AddStock) */
 };
+static_assert(offsetof(CEcoSector, word20) == 0x20, "CEcoSector::word20");
 static_assert(offsetof(CEcoSector, supplyPriority) == 0x22C, "CEcoSector::supplyPriority");
 static_assert(offsetof(CEcoSector, transportPriority) == 0x240, "CEcoSector::transportPriority");
 static_assert(offsetof(CEcoSector, stock) == 0x2AC, "CEcoSector::stock");
@@ -71,6 +88,8 @@ static_assert(offsetof(CEcoSector, v198) == 0x198, "CEcoSector::v198");
 void CC_THISCALL S4R_CEcoSector_ReleaseV198Entries(game::ecosector::CEcoSector *self); /* 0x49E210 */
 int32_t CC_THISCALL S4R_CEcoSector_KeyValueByte(game::ecosector::CEcoSector *self, uint32_t key); /* 0x49C2C0 */
 int32_t CC_THISCALL S4R_CEcoSector_KeyedSectorByte(game::ecosector::CEcoSector *self, uint32_t key, int32_t value); /* 0x49BF00 */
+int32_t CC_THISCALL S4R_CEcoSector_KeyValueStep(game::ecosector::CEcoSector *self, uint32_t key, int32_t value); /* 0x49C310 */
+int32_t CC_THISCALL S4R_CEcoSector_StepMode(game::ecosector::CEcoSector *self, int32_t mode, int32_t value); /* 0x49C370 */
 
 uint32_t CC_THISCALL S4R_CEcoSector_ClassWord(game::ecosector::CEcoSector *self);
 int  CC_THISCALL S4R_CEcoSector_FirstId(game::ecosector::CEcoSector *self, int slot);
