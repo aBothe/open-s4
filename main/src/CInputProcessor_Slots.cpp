@@ -4317,3 +4317,155 @@ void CC_CDECL S4R_CopyBlock4B25C0(uint32_t *dst, const uint32_t *src)
         dst[i] = src[i];
     }
 }
+
+/* 0x4B1750 (stdcall with index, obj, second index and value on the stack, ret 0x10): when obj is set, the container of table 0x794F24 at index
+   is set on the slot pair of obj at second index with value (S4R_SetSlotPair4B1B90). */
+void CC_STDCALL S4R_SetSlotPairByTable4B1750(uint32_t index, uint8_t *obj, uint32_t slotIndex, uint32_t value)
+{
+    if (obj == nullptr) {
+        return;
+    }
+    uint32_t *const table = *reinterpret_cast<uint32_t *const *>(0x00794F24u);
+    uint8_t *const container = reinterpret_cast<uint8_t *>(static_cast<uintptr_t>(table[index]));
+    S4R_SetSlotPair4B1B90(container, obj, slotIndex, value);
+}
+
+/* 0x4B1780 (stdcall with index, obj and flag on the stack, ret 0xC): when obj is set, reads the slot word of obj in the container at index
+   (S4R_ForwardSlotWord4B17C0), takes (word + 1) modulo 3 with signed division, and stores it into the slot pair of obj (0x4B1750 with
+   flag as the second index). The caller's ecx is not used. */
+void CC_STDCALL S4R_CycleSlotPair4B1780(uint32_t index, uint8_t *obj, uint32_t flag)
+{
+    if (obj == nullptr) {
+        return;
+    }
+    const int32_t word = static_cast<int32_t>(S4R_ForwardSlotWord4B17C0(index, obj, flag));
+    const int32_t remainder = (word + 1) % 3;
+    S4R_SetSlotPairByTable4B1750(index, obj, flag, static_cast<uint32_t>(remainder));
+}
+
+/* 0x4B2160 (msvc6-style insert of count DWORD elements at pos into a vector (begin +4, end +8, capacity +0xC); thiscall with ecx = the vector,
+   stack pos, count and value pointer, ret 0xC; returns the end on the paths the original does; the 4-byte analogue of S4R_Vector8InsertN). The
+   value is read through its pointer at each copy, as in the original (a value inside the vector is therefore re-read after the shift). */
+static void CopyDword4(uint8_t *dst, const uint8_t *src)
+{
+    *reinterpret_cast<uint32_t *>(dst) = *reinterpret_cast<const uint32_t *>(src);
+}
+
+uint32_t CC_THISCALL S4R_VectorDwordInsertN(uint8_t *vec, uint8_t *pos, uint32_t count, const uint8_t *value)
+{
+    uint8_t *&vBegin = VectorField(vec, 4);
+    uint8_t *&vEnd = VectorField(vec, 8);
+    uint8_t *&vCap = VectorField(vec, 0x0C);
+    const uint32_t n = count;
+
+    const uint32_t freeCount = static_cast<uint32_t>(static_cast<int32_t>(reinterpret_cast<uintptr_t>(vCap) - reinterpret_cast<uintptr_t>(vEnd)) >> 2);
+    if (freeCount >= n) {
+        const uint32_t tail = static_cast<uint32_t>(static_cast<int32_t>(reinterpret_cast<uintptr_t>(vEnd) - reinterpret_cast<uintptr_t>(pos)) >> 2);
+        if (tail < n) {
+            uint8_t *oldEnd = vEnd;
+            uint8_t *src = pos;
+            uint8_t *dst = pos + 4u * n;
+            if (src != oldEnd) {
+                do {
+                    if (dst != nullptr) {
+                        CopyDword4(dst, src);
+                    }
+                    src += 4;
+                    dst += 4;
+                } while (src != oldEnd);
+            }
+            uint8_t *e = oldEnd;
+            for (uint32_t k = n - tail; k != 0; --k) {
+                if (e != nullptr) {
+                    CopyDword4(e, value);
+                }
+                e += 4;
+            }
+            uint8_t *p = pos;
+            while (p != oldEnd) {
+                CopyDword4(p, value);
+                p += 4;
+            }
+            vEnd = oldEnd + 4u * n;
+            return static_cast<uint32_t>(reinterpret_cast<uintptr_t>(vEnd));
+        }
+        if (n == 0) {
+            return static_cast<uint32_t>(reinterpret_cast<uintptr_t>(vEnd));
+        }
+        uint8_t *oldEnd = vEnd;
+        const uint32_t bytes = 4u * n;
+        uint8_t *src = oldEnd - bytes;
+        uint8_t *dst = oldEnd;
+        do {
+            if (dst != nullptr) {
+                CopyDword4(dst, src);
+            }
+            src += 4;
+            dst += 4;
+        } while (src != oldEnd);
+        uint8_t *s = oldEnd - bytes;
+        uint8_t *d = oldEnd;
+        if (s != pos) {
+            do {
+                s -= 4;
+                d -= 4;
+                CopyDword4(d, s);
+            } while (s != pos);
+        }
+        uint8_t *e = pos;
+        const uint8_t *const fillEnd = pos + bytes;
+        while (e != fillEnd) {
+            CopyDword4(e, value);
+            e += 4;
+        }
+        vEnd = oldEnd + bytes;
+        return static_cast<uint32_t>(reinterpret_cast<uintptr_t>(fillEnd));
+    }
+
+    /* reallocation */
+    uint8_t *const oldBegin = vBegin;
+    uint8_t *const oldEnd = vEnd;
+    int32_t size = 0;
+    if (oldBegin != nullptr) {
+        size = static_cast<int32_t>(reinterpret_cast<uintptr_t>(oldEnd) - reinterpret_cast<uintptr_t>(oldBegin)) >> 2;
+    }
+    int32_t newCount = size + (static_cast<uint32_t>(size) < n ? static_cast<int32_t>(n) : size);
+    if (newCount < 0) {
+        newCount = 0;
+    }
+    /* 0x5B0242: operator new (cdecl, one argument: the byte count) */
+    uint8_t *const block = static_cast<uint8_t *>(((void *(CC_CDECL *)(uint32_t))0x005B0242u)(static_cast<uint32_t>(newCount) * 4u));
+
+    uint8_t *c = block;
+    for (uint8_t *s = oldBegin; s != pos; s += 4) {
+        if (c != nullptr) {
+            CopyDword4(c, s);
+        }
+        c += 4;
+    }
+    uint8_t *e = c;
+    for (uint32_t k = n; k != 0; --k) {
+        if (e != nullptr) {
+            CopyDword4(e, value);
+        }
+        e += 4;
+    }
+    if (pos != oldEnd) {
+        uint8_t *s = pos;
+        uint8_t *d = c + 4u * n;
+        do {
+            if (d != nullptr) {
+                CopyDword4(d, s);
+            }
+            s += 4;
+            d += 4;
+        } while (s != oldEnd);
+    }
+    /* 0x5AFEF6: operator delete (cdecl, one argument: the old begin), called even when it is null */
+    ((void (CC_CDECL *)(void *))0x005AFEF6u)(oldBegin);
+
+    vCap = block + static_cast<uint32_t>(newCount) * 4u;
+    vBegin = block;
+    vEnd = block + 4u * static_cast<uint32_t>(size + static_cast<int32_t>(n));
+    return static_cast<uint32_t>(reinterpret_cast<uintptr_t>(vEnd));
+}
