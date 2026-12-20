@@ -120,13 +120,13 @@ L18C24967:
     ecx = (int32_t)S[0x38 / 4] >> 16;
     S[0x28 / 4] = (uint32_t)ecx;
     ecx = Sub32(ecx, (int32_t)S[0x64 / 4]);
-    if (ecx <= GAME_VAR(int32_t, 0x18C38FDCu))
+    if (ecx <= RenderConfig().height)
         goto L18C24995;
 
     /* 0x18C2497E..0x18C2498F: ecx = [esp+0x28] - [esp+0x90]; jg when ecx > [0x18C38FDC] */
     ecx = (int32_t)S[0x28 / 4];
     ecx = Sub32(ecx, (int32_t)S[0x90 / 4]);
-    if (ecx > GAME_VAR(int32_t, 0x18C38FDCu))
+    if (ecx > RenderConfig().height)
         RANGE_C2_EXIT(0x18C25300u);
 
 L18C24995:

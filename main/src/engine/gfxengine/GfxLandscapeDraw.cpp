@@ -88,7 +88,7 @@ int S4R_GfxLandscapeView(uint32_t arg2, LandscapeDrawFrame &f)
 {
     /* 0x18C231A5..0x18C231F6: the view scale and the y/x offsets */
     uint8_t *device = GAME_VAR(uint8_t *, 0x18C664F4);
-    int32_t H = Global32(0x18C38FD8) - Global32(0x18C39028);   /* ebp: clip height minus view y */
+    int32_t H = RenderConfig().width - Global32(0x18C39028);   /* ebp: clip height minus view y */
     int32_t W = Global32(0x18C38FF8);                          /* ebx: the viewport width */
     GAME_VAR(uint32_t, 0x18CA11D8) = *(uint32_t *)device;      /* the first dword of the device object */
 
@@ -100,7 +100,7 @@ int S4R_GfxLandscapeView(uint32_t arg2, LandscapeDrawFrame &f)
     f.width = W;
 
     /* 0x18C23201..0x18C2322E: the column argument and the row range */
-    int32_t quot = ((int32_t)((uint32_t)Global32(0x18C38FDC) << 16) + offX) / offX;   /* eax */
+    int32_t quot = ((int32_t)((uint32_t)RenderConfig().height << 16) + offX) / offX;   /* eax */
     int32_t arg = (int32_t)arg2;
     int32_t rowsEnd = quot + arg + 2;                          /* ecx */
     f.colStart = -((W - arg) >> 1);
@@ -154,7 +154,7 @@ int S4R_GfxLandscapeView(uint32_t arg2, LandscapeDrawFrame &f)
         int32_t absX = Abs32(ecxX);
         if (absX >= H)
             GAME_VAR(uint8_t, 0x18C3906B) = 1;
-        int32_t fullW = Global32(0x18C38FD8);
+        int32_t fullW = RenderConfig().width;
         int32_t absY = Abs32(esi);
         if (absY >= fullW)
             GAME_VAR(uint8_t, 0x18C3906B) = 1;
@@ -182,7 +182,7 @@ int S4R_GfxLandscapeView(uint32_t arg2, LandscapeDrawFrame &f)
         dstRight = dstRightX;
 
         /* 0x18C233FC..0x18C2345A: the y extent of the source and the destination */
-        int32_t screenH = Global32(0x18C38FDC);
+        int32_t screenH = RenderConfig().height;
         int32_t dstY;
         if (esi < 0) {
             f.src[1] = 0;

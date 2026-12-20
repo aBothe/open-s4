@@ -171,7 +171,7 @@ L18C24C2B:
     ebp = Add32(ebp, edx);
     if (ebp == eax)
         goto L18C24F7A;                                    /* 0x18C24C47 je */
-    if (GAME_VAR(uint8_t, 0x18C38FCC) & 1)                 /* test byte [0x18C38FCC],1; jg */
+    if (LandscapeHwBit())                 /* test byte [0x18C38FCC],1; jg */
         goto L18C24E73;
     ebx = (int32_t)Mem32((uint32_t)edi);                   /* 0x18C24C5A mov ebx,[edi] */
     if ((uint32_t)ebx >= (uint32_t)esi)                    /* 0x18C24C5E jae */
@@ -257,7 +257,7 @@ L18C24D43:
     eax = (int32_t)GAME_VAR(uint32_t, 0x18CA11CC);
     if (ebp == eax)                                        /* 0x18C24D5F je */
         goto L18C24F7A;
-    if (GAME_VAR(uint8_t, 0x18C38FCC) & 1)                 /* test; jg */
+    if (LandscapeHwBit())                 /* test; jg */
         goto L18C24DA6;
     ebx = (int32_t)Mem32((uint32_t)edi);                   /* 0x18C24D6E mov ebx,[edi] */
     if ((uint32_t)ebx >= (uint32_t)esi)                    /* 0x18C24D70 cmp; jae */

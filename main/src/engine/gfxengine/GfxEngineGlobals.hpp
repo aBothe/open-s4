@@ -23,6 +23,9 @@ constexpr uintptr_t kImageBase = 0x18C00000;
 
 /* the render configuration copy of GfxEngine (InitEngine copies its cfg here; the fields are named in IGfxEngine.hpp) */
 inline engine::SGfxRenderConfiguration &RenderConfig() { return GAME_VAR(engine::SGfxRenderConfiguration, 0x18C38FC8); }
+/* the landscape hardware bit (GFX_CFG_LANDSCAPE_HW, bit 0 of RenderConfig().flags, which the original reads as the low
+ * byte at 0x18C38FCC): nonzero when the landscape draw takes the Direct3D path */
+inline uint32_t LandscapeHwBit() { return RenderConfig().flags & GFX_CFG_LANDSCAPE_HW; }
 
 /* the IDirectDraw object of the engine (the device object keeps a copy at +0x04) */
 inline void *&DirectDrawGlobal() { return GAME_VAR(void *, 0x18C40958); }

@@ -98,8 +98,8 @@ uint32_t S4R_GfxLandscapeBodyStep(uint32_t entry, LandscapeBodyState &st)
         goto L18C23765;
 
     /* 0x18C23568..0x18C2358D: the grid setter gets (mode, clip width + 1, clip height + 1, flags) */
-    S4R_GfxSetLandscapeGrid(S[0xF0 / 4], (int32_t)GAME_VAR(int32_t, 0x18C38FD8) + 1,
-                            (int32_t)GAME_VAR(int32_t, 0x18C38FDC) + 1, S[0xFC / 4]);
+    S4R_GfxSetLandscapeGrid(S[0xF0 / 4], (int32_t)RenderConfig().width + 1,
+                            (int32_t)RenderConfig().height + 1, S[0xFC / 4]);
     goto L18C23590;
 
 L18C23620:
@@ -167,7 +167,7 @@ L18C235D7:
 L18C2368C:
     /* 0x18C2368C..0x18C236EF: the rows of the clip, the column limit and the first table lookup of ebx */
     ecx = (int32_t)S[0x60 / 4];
-    if (ecx != (int32_t)GAME_VAR(int32_t, 0x18C38FDC))
+    if (ecx != (int32_t)RenderConfig().height)
         goto L18C236F3;
     edx = (int32_t)S[0x50 / 4];
     ecx = edx + edx;
@@ -209,7 +209,7 @@ L18C236F3:
         goto L18C23760;
 
 L18C23706:
-    ecx = (int32_t)GAME_VAR(int32_t, 0x18C38FDC);
+    ecx = (int32_t)RenderConfig().height;
     if ((int32_t)S[0x60 / 4] != ecx)
         goto L18C23765;
     ecx = (int32_t)S[0x50 / 4];
@@ -304,7 +304,7 @@ L18C23781:
     /* 0x18C23811..0x18C23850: when the byte at [esp+0x13] is clear, the column offset of the view is recomputed */
     if (B[0x13] == 0) {
         ecx = (int32_t)S[0x5C / 4];
-        eax = GAME_VAR(int32_t, 0x18C38FD8);
+        eax = RenderConfig().width;
         if (ecx == eax) {
             /* 0x18C23826..0x18C2384F: edx = [0x88] + ((((view y - ecx) + edx) << 16) / W) - 1 */
             eax = GAME_VAR(int32_t, 0x18C39028);

@@ -56,7 +56,7 @@ void S4R_GfxLandscapeTile27AE0(uint8_t *device, uint32_t index)
     /* 0x18C27AFB: when ebp equals [0x18CA11CC] the body is skipped (je 0x18C27C4A, to the epilogue) */
     if (ebp != GAME_VAR(int32_t, 0x18CA11CC)) {
         /* 0x18C27B03: test byte [0x18C38FCC],1; jg 0x18C27B4B picks the Direct3D tile path (bit 0 set) */
-        if ((GAME_VAR(uint8_t, 0x18C38FCC) & 1) == 0) {
+        if ((LandscapeHwBit()) == 0) {
             /* 0x18C27B0C..0x18C27B45: the software path, a loop of helper calls over the object range
              * [device+0 .. [0x18CA11D8]) with a stride of 0x60 bytes */
             uint32_t esi = *(uint32_t *)device;
@@ -112,7 +112,7 @@ void S4R_GfxLandscapeTile27AE0(uint8_t *device, uint32_t index)
         GAME_VAR(int32_t, 0x18CA11CC) = ebp;
         GAME_VAR(uint32_t, 0x18CA11D8) = *(uint32_t *)device;
 
-        if ((GAME_VAR(uint8_t, 0x18C38FCC) & 1) == 0) {
+        if ((LandscapeHwBit()) == 0) {
             /* 0x18C27C10..0x18C27C27: the software tail: the table dword and the base for the next frame */
             int32_t ecx = GAME_VAR(int32_t, 0x18CA0804u + (uint32_t)ebp * 4);
             uint32_t eax = GAME_VAR(uint32_t, 0x18CA11EC);

@@ -27,6 +27,7 @@
  * Labels: each `L18Cxxxxx:` is the original address of the block that follows it; the gotos are the original jumps.
  * Every local is declared at the top, so no goto jumps over an initialisation.
  */
+#include "engine/gfxengine/GfxEngineGlobals.hpp"
 #include "engine/gfxengine/LandscapeBodyRanges.hpp"
 
 namespace engine::gfxengine {
@@ -239,7 +240,7 @@ L18C23F0E:
 L18C23F40:
     ecx = (int32_t)S[0x38 / 4] >> 16;                      /* 0x18C23F40 mov ecx,[esp+38]; 0x18C23F44 sar ecx,16 */
     ecx = (int32_t)((uint32_t)ecx - S[0x64 / 4]);          /* 0x18C23F47 sub ecx,[esp+64] */
-    if (ecx > (int32_t)GAME_VAR(int32_t, 0x18C38FDC))
+    if (ecx > (int32_t)RenderConfig().height)
         EXIT_TO(0x18C2494B);                               /* 0x18C23F4B cmp ecx,[0x18c38fdc]; 0x18C23F51 jg */
 
     /* 0x18C23F57..0x18C23F88: the combined flag bits (of [esp+0xC4], [esp+0x8C], [esp+0xCC]) times 22 into 0x18CA11D4 */

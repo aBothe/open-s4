@@ -73,7 +73,7 @@ void S4R_GfxLandscapeTile278C0(uint8_t *self, int32_t index)
     /* 0x18C278DB: je 0x18C27A2A when ebp == [0x18CA11CC]; the whole body below is skipped then */
     if (ebp != GAME_VAR(int32_t, 0x18CA11CC)) {
         /* 0x18C278E3..0x18C278EA: test byte [0x18C38FCC], 1; jg 0x18C2792B (bit 0 set) */
-        if (GAME_VAR(uint8_t, 0x18C38FCC) & 1) {
+        if (LandscapeHwBit()) {
             /* 0x18C2792B..0x18C2793D: span = [0x18CA11D8] - [this]; skip the float pass when (span & ~0x1F) <= 0 */
             uint32_t cursor = GAME_VAR(uint32_t, 0x18CA11D8);
             uint32_t m0 = GAME_VAR(uint32_t, self);

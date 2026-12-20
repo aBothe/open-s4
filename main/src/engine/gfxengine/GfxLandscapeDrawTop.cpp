@@ -71,7 +71,7 @@ bool S4R_GfxLandscapeDraw(uint32_t arg1, uint32_t arg2)
     B[0x2F] = f.flag2f;
 
     /* 0x18C2351B: bit 0 of the mode byte picks the Direct3D entry of the body (0x18C23620) */
-    if ((GAME_VAR(uint8_t, 0x18C38FCC) & 1) != 0)
+    if ((LandscapeHwBit()) != 0)
         return S4R_GfxLandscapeRun(0x18C23620u, st);
 
     /* 0x18C23529..0x18C2354B: the non-Direct3D path calls the landscape surface (slot 7, +0x1C) with the out-pointers

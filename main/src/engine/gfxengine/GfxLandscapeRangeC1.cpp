@@ -153,7 +153,7 @@ L18C24203:
 
     /* 0x18C2422A..0x18C2423F: the flag test; the value at [edi] is the first compare */
     eax = (int32_t)Rd32(U(edi));                           /* 0x18C24231 mov eax,[edi] */
-    if (GAME_VAR(uint8_t, 0x18C38FCC) & 1)
+    if (LandscapeHwBit())
         goto L18C244A3;                                    /* 0x18C24233 jg: the flag bit is set (ZF = 0) */
     S[7] = U(eax);                                         /* 0x18C2423B mov [esp+0x1c],eax */
     if (U(eax) >= U(esi))
@@ -244,7 +244,7 @@ L18C24337:
     if (eax == edx)
         goto L18C24593;                                    /* 0x18C24359 je */
     eax = (int32_t)Rd32(U(edi));                           /* 0x18C24366 mov eax,[edi] */
-    if (GAME_VAR(uint8_t, 0x18C38FCC) & 1)
+    if (LandscapeHwBit())
         goto L18C243B1;                                    /* 0x18C24368 jg */
     S[7] = U(eax);                                         /* 0x18C2436C mov [esp+0x1c],eax */
     if (U(eax) >= U(esi))
