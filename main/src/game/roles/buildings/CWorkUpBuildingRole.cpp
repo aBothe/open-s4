@@ -1,6 +1,6 @@
 /* CWorkUpBuildingRole.cpp - CWorkUpBuildingRole (CWorkUpBuildingRole.hpp): 0x425610 (TypeId), 0x425620 (ScalarDeleting), 0x41CF40
    (DestroyBody), 0x425600 (Kind), 0x444030 (SetTableEntry), 0x41CF20 and 0x4449D0 (ReturnTrue, ReturnTrue11), 0x444340 (NoOp),
-   0x41CF30 (NoOp23), 0x444730 and 0x4446A0 (FindIdWithValue), 0x444970 (SetFlag10ForAll), 0x444500 (Slot5).
+   0x41CF30 (NoOp23), 0x444730 and 0x4446A0 (FindIdSlot13, FindIdSlot14), 0x444970 (SetFlag10ForAll), 0x444500 (Slot5).
    Not rebuilt (original code): the debug dump 0x443F40, slot 3 0x444350, slot 6 0x444070, slot 19 0x4441F0,
    slot 22 0x444790 (see the header). */
 #include "s4.h"
@@ -146,20 +146,37 @@ void CWorkUpBuildingRole::NoOp23(int a, int b)
 {
 }
 
-/* 0x444730 and 0x4446A0 (thiscall, one argument: the value; ret 4) */
-int CWorkUpBuildingRole::FindIdWithValue(int value)
+/* the loop of 0x444730 and 0x4446A0: the objects of the list in order, the first one whose slot 15 answers the value gives its id */
+bool CWorkUpBuildingRole::FindListedId(int value, int &id)
 {
-    int i = 0;
-    while (i < ListCount()) {
+    for (int i = 0; i < ListCount(); ++i) {
         game::simulation::ObjectBase *object = CObjectList::Instance()[idsBegin[i]];
         int answer = ((int (CC_THISCALL *)(void *))VFUNC(object, WORKUP_OBJECT_VSLOT_15))(object);
-        if (answer == value)
-            break;
-        ++i;
+        if (answer == value) {
+            id = idsBegin[i];
+            return true;
+        }
     }
-    /* bug of the original kept: without a match, i is the count and the id read is past the end of the list
-       (with an empty list the read is at the null begin) */
-    return idsBegin[i];
+    return false;
+}
+
+/* 0x444730 (thiscall, one argument: the value; ret 4): slot 13. Without a match the answer is 0. */
+int CWorkUpBuildingRole::FindIdSlot13(int value)
+{
+    int id;
+    return FindListedId(value, id) ? id : 0;
+}
+
+/* 0x4446A0 (thiscall, one argument: the value; ret 4): slot 14. Without a match (0x4446F2) the object of the id in word17E
+   is asked the same way; its id is the answer when it gives the value, else 0. No null check, as the original. */
+int CWorkUpBuildingRole::FindIdSlot14(int value)
+{
+    int id;
+    if (FindListedId(value, id))
+        return id;
+    game::simulation::ObjectBase *main = CObjectList::Instance()[word17E];
+    int answer = ((int (CC_THISCALL *)(void *))VFUNC(main, WORKUP_OBJECT_VSLOT_15))(main);
+    return answer == value ? word17E : 0;
 }
 
 /* 0x444970 (thiscall, two arguments: the flag, one unused; ret 8) */
@@ -246,14 +263,14 @@ CC_THISCALL void S4R_CWorkUpBuildingRole_NoOp23(game::roles::buildings::CWorkUpB
 
 CC_THISCALL int S4R_CWorkUpBuildingRole_FindIdWithValue13(game::roles::buildings::CWorkUpBuildingRole *self, int value)
 {
-    auto result = self->FindIdWithValue(value);
+    auto result = self->FindIdSlot13(value);
     S4R_NO_TAIL_JUMP();
     return result;
 }
 
 CC_THISCALL int S4R_CWorkUpBuildingRole_FindIdWithValue14(game::roles::buildings::CWorkUpBuildingRole *self, int value)
 {
-    auto result = self->FindIdWithValue(value);
+    auto result = self->FindIdSlot14(value);
     S4R_NO_TAIL_JUMP();
     return result;
 }
