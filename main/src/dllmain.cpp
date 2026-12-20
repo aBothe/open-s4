@@ -1723,6 +1723,8 @@ static const hooks::Hook kHooks[] = {
     {0x00572E60, {0x53, 0x56, 0x57, 0x8B, 0xF9}, (void *)S4R_CClientList_DestructBody, "game::net::CClientList::DestructBody (0x572E60; thiscall; ret 0)"},
     {0x005891F0, {0x8B, 0x44, 0x24, 0x10, 0x8B}, (void *)io::S4R_PackedBlock, "io::PackedEncoder::Block wrapper (0x5891F0; cdecl; ret 0)"},
     {0x00418530, {0x8A, 0x0D, 0xCC, 0xCD, 0x68}, (void *)S4R_FreeAnimalBlock, "game::animals::FreeBlock (0x418530; cdecl; ret 0)"},
+    {0x0041A980, {0x8B, 0x44, 0x24, 0x04, 0x56}, (void *)S4R_CPile_SetWord52OrRelease, "game::simulation::CPile::SetWord52OrRelease (0x41A980; thiscall; ret 8; virtual slot 17)"},
+    {0x0041A840, {0x8B, 0x44, 0x24, 0x04, 0x56}, (void *)S4R_CPile_HandleRoleEvent, "game::simulation::CPile::HandleRoleEvent (0x41A840; thiscall; ret 4; virtual slot 27)"},
     {0x0044FFB0, {0x8A, 0x41, 0x04, 0x56, 0x3C}, (void *)S4R_CHunterRole_ReduceFrame, "game::roles::settlers::CHunterRole::ReduceFrame (0x44FFB0; thiscall; ret 4; virtual slot 8)"},
     {0x0051F230, {0x8B, 0x44, 0x24, 0x04, 0x53}, (void *)S4R_TileLinks_AddEntries, "game::map::TileLinks::AddEntries (0x51F230; cdecl; one stack argument; plain ret)"},
     {0x0053EF00, {0x8B, 0x0D, 0x3C, 0x2A, 0xA3}, (void *)S4R_InGameInfoDialog_UpdateTexts, "game::states::InGameInfoDialog::UpdateTexts (0x53EF00; cdecl; no arguments; plain ret)"},
