@@ -3693,6 +3693,9 @@ static const hooks::Hook kHooks[] = {
     {0x005139B0, {0x56, 0x57, 0x8B, 0x7C, 0x24}, (void *)S4R_CAINormalSectorAI_OwnsSectorStrongly, "ai::sectors::CAINormalSectorAI::OwnsSectorStrongly (0x5139B0)"},
     {0x00513B00, {0x8B, 0x44, 0x24, 0x08, 0x56}, (void *)S4R_CAINormalSectorAI_AddChild, "ai::sectors::CAINormalSectorAI::AddChild (0x513B00)"},
     {0x0050B530, {0x8B, 0x51, 0x04, 0xB8, 0x01}, (void *)S4R_CAIKeyedRecordList_FindIndex, "ai::sectors::CAIKeyedRecordList::FindIndex (0x50B530)"},
+    {0x0050B560, {0x8B, 0x44, 0x24, 0x04, 0x8B}, (void *)S4R_CAIKeyedRecordList_EraseAt, "ai::sectors::CAIKeyedRecordList::EraseAt (0x50B560)"},
+    {0x0050B5B0, {0x8B, 0x44, 0x24, 0x04, 0x56}, (void *)S4R_CAIKeyedRecordList_RemoveKey, "ai::sectors::CAIKeyedRecordList::RemoveKey (0x50B5B0)"},
+    {0x0050B5D0, {0x51, 0x55, 0x8B, 0x6C, 0x24}, (void *)S4R_CAIKeyedRecordList_Insert, "ai::sectors::CAIKeyedRecordList::Insert (0x50B5D0)"},
     /* CAIDarkTribeSectorAI: Load (slot 5) and Save (slot 6); the sub-objects' and the other slots' code stays original */
     {0x00511A90, {0x56, 0x8B, 0x74, 0x24, 0x08}, (void *)S4R_CAIDarkTribeSectorAI_Slot1, "sectors::CAIDarkTribeSectorAI::Slot1 (slot 1)"},
     {0x00510410, {0x8B, 0x4C, 0x24, 0x04, 0x85}, (void *)S4R_CAIDarkTribeSectorAI_Slot0, "sectors::CAIDarkTribeSectorAI::Slot0 (0x510410)"},
