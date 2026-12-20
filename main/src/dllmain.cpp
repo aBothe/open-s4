@@ -318,6 +318,7 @@
 #include "game/CSelection.hpp"
 #include "game/CSettlers.hpp"
 #include "game/CDecoObjects.hpp"
+#include "game/PlayerTable.hpp"
 #include "game/CFerrySearch.hpp"
 #include "game/roles/CEventHelper.hpp"
 #include "game/CPersistenceRegistry.hpp"
@@ -1711,6 +1712,9 @@ static const hooks::Hook kHooks[] = {
     {0x00516A80, {0x8B, 0x44, 0x24, 0x0C, 0x8B}, (void *)S4R_CAITaskForcePriests_Construct, "game::ai::taskforce::CAITaskForcePriests::Construct (0x516A80; thiscall; ret 0xC)"},
     {0x0041F880, {0x8A, 0x41, 0x20, 0x56, 0x24}, (void *)S4R_CBuilding_AfterLoadStep, "game::simulation::CBuilding::AfterLoadStep (0x41F880; thiscall; ret 0)"},
     {0x004B91A0, {0x8B, 0x44, 0x24, 0x04, 0x56}, (void *)S4R_CStatistic_CountPlayerSlot, "game::simulation::CStatistic::CountPlayerSlot (0x4B91A0; thiscall; ret 8)"},
+    {0x0040EA50, {0x8B, 0x4C, 0x24, 0x04, 0x85}, (void *)S4R_CDecoObjects_DeleteCellObject, "game::simulation::CDecoObjects::DeleteCellObject (0x40EA50; stdcall; ret 4)"},
+    {0x00508F80, {0x8B, 0x44, 0x24, 0x04, 0x8D}, (void *)S4R_PlayerTable_Race, "game::PlayerTable::Race (0x508F80; cdecl; ret 0)"},
+    {0x00426100, {0x8B, 0x54, 0x24, 0x0C, 0x56}, (void *)S4R_CBuildingLists_PushFront, "game::simulation::CBuildingLists::PushFront (0x426100; thiscall; ret 0xC)"},
     {0x005057D0, {0x8B, 0x44, 0x24, 0x04, 0x89}, (void *)S4R_CAIAgentEvalDefence_SetOwner, "game::ai::agents::CAIAgentEvalDefence::SetOwner (0x5057D0; thiscall; ret 4)"},
     {0x00506920, {0x8B, 0x44, 0x24, 0x04, 0x89}, (void *)S4R_CAIAgentGlobalSuicideMission_SetOwner, "game::ai::agents::CAIAgentGlobalSuicideMission::SetOwner (0x506920; thiscall; ret 4)"},
     {0x004F8A10, {0x8B, 0x44, 0x24, 0x08, 0x8B}, (void *)S4R_CEcoManager_Slot21, "game::ecosector::CEcoManager::Slot21 (0x4F8A10; thiscall; ret 8)"},

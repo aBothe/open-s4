@@ -15,9 +15,31 @@
  */
 
 #include "game/CDecoObjects.hpp"
+#include "game/CObjectList.hpp"
+#include "game/objects/ObjectBase.hpp"
+#include "game/objects/ObjectKind.hpp"
 
 void CC_CDECL S4R_CDecoObjects_FreeBlock(void *block) { game::simulation::CDecoObjects::FreeBlock(block); }
 void *CC_CDECL S4R_CDecoObjects_AllocBlock(int size) { return game::simulation::CDecoObjects::AllocBlock(size); }
+
+/* 0x40EA50 (stdcall, one argument, ret 4): deletes the object of the id when it is a deco object (0x20); id 0 and empty or other
+   slots are left alone. The table read is CObjectList::Instance()[id] (0x738A4C); the deletion runs on the manager at 0xA32A2C. */
+void game::simulation::CDecoObjects::DeleteCellObject(int id)
+{
+    if (id == 0)
+        return;
+    game::simulation::ObjectBase *obj = game::simulation::CObjectList::Instance()[id];
+    if (obj == nullptr || obj->kind != game::simulation::ObjectKind::DecoObject)
+        return;
+    GAME_VAR(game::simulation::CObjectList *, 0x00A32A2C)->Delete(id);
+}
+
+void CC_STDCALL S4R_CDecoObjects_DeleteCellObject(int id)
+{
+    game::simulation::CDecoObjects::DeleteCellObject(id);
+    /* not a tail call: a jump at the end would hide this function's ret 4 from tools/checkrets.py */
+    S4R_NO_TAIL_JUMP();
+}
 
 namespace {
 /* the count of dwords that 0x40E100 zeroes (rep stosd with ecx = 0x2583) */

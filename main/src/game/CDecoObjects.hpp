@@ -24,6 +24,9 @@ public:
     static void *AllocBlock(int size) { return Instance().pool.AllocBlock(size); }
     /* 0x40DD40 (cdecl, one argument: the block; ret 0): the block goes back to the pool (util::BlockPool::FreeBlock) */
     static void FreeBlock(void *block) { Instance().pool.FreeBlock(block); }
+    /* 0x40EA50 (stdcall, one argument, ret 4): deletes the object of the id when it is a deco object (kind ObjectKind::DecoObject,
+       0x20). Id 0, an empty slot and the other kinds are left alone. The deletion is CObjectList::Delete on the manager at 0xA32A2C. */
+    static void DeleteCellObject(int id);
 
     /* 0x40E100 (thiscall, no arguments; ret 0): zeroes the 0x2583 dwords from +0x20 (the cell arrays of this manager; rep stosd).
        CLogic::DtorBody calls it as the destructor body of the object at 0x682A38. */
@@ -56,5 +59,6 @@ static_assert(offsetof(CDecoObjects, flag1C) == 0x1C, "flag1C");
 void CC_CDECL S4R_CDecoObjects_FreeBlock(void *block);
 void *CC_CDECL S4R_CDecoObjects_AllocBlock(int size);
 void CC_THISCALL S4R_CDecoObjects_ClearCells(game::simulation::CDecoObjects *self); /* 0x40E100 */
+void CC_STDCALL S4R_CDecoObjects_DeleteCellObject(int id); /* 0x40EA50 (ret 4) */
 
 #endif
