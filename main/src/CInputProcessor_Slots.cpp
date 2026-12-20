@@ -3779,3 +3779,74 @@ uint32_t CC_STDCALL S4R_TableFlagOr1C24(uint32_t index)
     uint32_t *const table = *reinterpret_cast<uint32_t *const *>(0x00794F24u);
     return ((uint32_t (CC_THISCALL *)(uint32_t))0x004B2080u)(table[index]);
 }
+
+/* 0x4A9710 (value of an info triple; cdecl, three arguments (a1, a2, selector), ret 0; no globals, no calls).
+   a1 == 8 gives 0x10000. Otherwise the selector (unsigned, 0..11) selects through a jump table at 0x4A9758:
+   0 -> 0; 1..5 -> 0x30000 + selector; 6 -> 0x30000; 7 -> (a2 + 0x200) << 8; 8..9 -> 0x40000; 10..11 -> 0x50000; above 11 -> 0. */
+uint32_t CC_CDECL S4R_CInputProcessor_InfoValue(uint32_t a1, uint32_t a2, uint32_t selector)
+{
+    if (a1 == 8u) {
+        return 0x10000u;
+    }
+    if (selector > 11u) {
+        return 0u;
+    }
+    switch (selector) {
+    case 0u:
+        return 0u;
+    case 1u: case 2u: case 3u: case 4u: case 5u:
+        return 0x30000u + selector;
+    case 6u:
+        return 0x30000u;
+    case 7u:
+        return (a2 + 0x200u) << 8;
+    case 8u: case 9u:
+        return 0x40000u;
+    default: /* 10, 11 */
+        return 0x50000u;
+    }
+}
+
+/* 0x4B1BF0 (node lookup; thiscall with ecx = the container (a list head pointer block), one stack argument (obj), ret 4; no calls).
+   Zero for a null obj. The kind word at obj+0xC selects the list: 0x20 uses the head at container+4, 0x21 uses the head at container+0x10;
+   any other kind gives 0. The list is circular (next at +0 of each node, key dword at +8); the first node whose key equals the word at
+   obj+8 gives node+8; otherwise 0. */
+uint32_t CC_THISCALL S4R_NodeLookup4B1BF0(uint8_t *container, uint8_t *obj)
+{
+    if (obj == nullptr) {
+        return 0u;
+    }
+    const uint32_t kind = *reinterpret_cast<const uint16_t *>(obj + 0x0C);
+    uint8_t *head = nullptr;
+    if (kind == 0x20u) {
+        head = *reinterpret_cast<uint8_t *const *>(container + 4);
+    } else if (kind == 0x21u) {
+        head = *reinterpret_cast<uint8_t *const *>(container + 0x10);
+    } else {
+        return 0u;
+    }
+    const uint32_t key = *reinterpret_cast<const uint16_t *>(obj + 0x08);
+    uint8_t *node = *reinterpret_cast<uint8_t *const *>(head);
+    while (node != head) {
+        if (*reinterpret_cast<const uint32_t *>(node + 8) == key) {
+            return static_cast<uint32_t>(reinterpret_cast<uintptr_t>(node + 8));
+        }
+        node = *reinterpret_cast<uint8_t *const *>(node);
+    }
+    return 0u;
+}
+
+/* 0x4CA970 (thiscall: ecx = the object, two stack out-pointers, ret 8; no calls). x = field +0x34 / (field +0x3C >> 16); y = field +0x38 /
+   (field +0x3C >> 17); *out1 = x (stored first), *out2 = y, then *out1 = x + (y - sign(y)) / 2 (sign by the cdq value). Each divide is
+   signed (idiv); a zero divisor raises the same divide exception as the original. */
+void CC_THISCALL S4R_CStateGame_DividedPoint4CA970(uint8_t *self, int32_t *out1, int32_t *out2)
+{
+    const int32_t a = *reinterpret_cast<const int32_t *>(self + 0x34);
+    const int32_t b = *reinterpret_cast<const int32_t *>(self + 0x38);
+    const int32_t scale = *reinterpret_cast<const int32_t *>(self + 0x3C);
+    const int32_t x = a / (scale >> 16);
+    *out1 = x;
+    const int32_t y = b / (scale >> 17);
+    *out2 = y;
+    *out1 = *out1 + ((y - (y >> 31)) >> 1);
+}
