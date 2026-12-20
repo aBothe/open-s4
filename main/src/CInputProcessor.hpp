@@ -348,6 +348,25 @@ public:
        record of the id's tile (the position from +0x18) to 0x794F08, dword +8 & 0x10 to 0x794F04, then 0x4AEFD0 (boundary; thiscall,
        x, y; ret 8). Then the CLogic command words (+4, +8, byte +0xC) cleared and DispatchSelectedKind. */
     bool SelectAtPosition(uint8_t *source);
+    /* 0x4AC6D0 (table entry; thiscall, one stack argument; ret 4; true): the object at the packed position of the argument (0x4AED70,
+       boundary; thiscall, x and y; ret 8). Without an object: the CLogic words cleared, and when the argument's bit 3 (drag) is clear:
+       ClearIds, CallForwarder 0x191, and the CEvn_Event 0x25B (0, 0) to the engine. With an object (CLogic words cleared): when the drag bit
+       is set and the object's flag 0x4000 is clear, the first selected object and this object go through 0x4A9790 (boundary, cdecl);
+       unless they are equal (and not 0 or 0x10000) ClearIds, and when they are equal the object's flag 0x200 removes it (RemoveId) and
+       DispatchSelectedKind runs. Otherwise the object is added (PushBack, while the selection is below 100), flag 0x400 when 0x4000 was set,
+       else flag 0x200 and, for a building, its role's slot 12 on the last selected building; then DispatchSelectedKind. */
+    bool SelectPickedObject(uint8_t *source);
+    /* 0x4AD3C0 (static; cdecl, no arguments; plain ret; returns eax): the position of the CStateGame projection (0x4CA970, boundary;
+       thiscall on 0xA32A04, two out pointers x and y; ret 8). Scans the 100 ring entries of 0x66E6ED (dx at -1, dy at 0, 4-byte stride)
+       around (x, y) inside the map (width 0x6829A8): the tile word of 0x681DFC gives a record of 20 bytes (0x9040FC); its high word is
+       the object index, and the owner (0x7798A4[index]) with byte +0x12 equal to the dword at 0x7D2080 returns that index. Entries
+       outside the map do not change the index; a zero index resets it. The result is the index of the last in-map entry examined when no owner matches, which may be a nonzero index that is not owned by the player. */
+    static int32_t FindOwnedObjectRing();
+    /* 0x4ADD40 (table entry; thiscall, one stack argument; ret 4; returns false): the kind n = [source+8] (1..10) of the object at
+       0x62C8DC (slot 3: count, slot 4: id list, both thiscall with player and n). n is stored at +0x18. The selection is cleared (see
+       the .cpp); each id whose object has flag 0x2000 gets 0x200 and is appended, until 100 ids are selected. Then DispatchSelectedKind
+       when the count is positive. The object at 0x62C8DC and the flag 0x2000 are not named in the repo. */
+    bool AppendFlaggedGroup(uint8_t *source);
     /* 0x4AB0C0 (table entry) is the same routine with the lookup 0x426040 (a wrapper of 0x426090, thiscall on 0x6E4F80) */
     /* 0x4AC490 (type 0x138F): the packed words of SendFirstAndArgumentWords; true */
     bool SendOrder138F(const uint8_t *source);
@@ -479,6 +498,9 @@ bool CC_THISCALL S4R_CInputProcessor_SendBuildingPairOrder(game::CInputProcessor
 bool CC_THISCALL S4R_CInputProcessor_SetBoxFromPositions(game::CInputProcessor *self, uint8_t *source); /* 0x4AC9C0 */
 bool CC_THISCALL S4R_CInputProcessor_PickTileObjects(game::CInputProcessor *self, uint8_t *source); /* 0x4B0770 */
 bool CC_THISCALL S4R_CInputProcessor_SelectAtPosition(game::CInputProcessor *self, uint8_t *source); /* 0x4AC900 */
+bool CC_THISCALL S4R_CInputProcessor_SelectPickedObject(game::CInputProcessor *self, uint8_t *source); /* 0x4AC6D0 */
+int32_t CC_CDECL S4R_CInputProcessor_FindOwnedObjectRing(void); /* 0x4AD3C0 */
+bool CC_THISCALL S4R_CInputProcessor_AppendFlaggedGroup(game::CInputProcessor *self, uint8_t *source); /* 0x4ADD40 */
 bool CC_THISCALL S4R_CInputProcessor_SendOrder138F(game::CInputProcessor *self, const uint8_t *source); /* 0x4AC490 */
 bool CC_THISCALL S4R_CInputProcessor_SendOrder1390(game::CInputProcessor *self, const uint8_t *source); /* 0x4AC550 */
 

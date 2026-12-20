@@ -1591,6 +1591,165 @@ bool CInputProcessor::SelectAtPosition(uint8_t *source)
     return true;
 }
 
+/* 0x4AC6D0 (table entry; thiscall, one stack argument; ret 4; true; see the header) */
+bool CInputProcessor::SelectPickedObject(uint8_t *source)
+{
+    const uint32_t packed = *reinterpret_cast<const uint32_t *>(source + 0xC);
+    const int32_t x = static_cast<int32_t>(packed & 0xFFFFu);
+    const int32_t y = static_cast<int32_t>(packed) >> 16;
+    const bool drag = ((*reinterpret_cast<const uint32_t *>(source + 8) >> 3) & 1u) != 0;
+    uint8_t *self = reinterpret_cast<uint8_t *>(this);
+    /* 0x4AED70 (boundary; thiscall, the x and y arguments; ret 8): the object id at the position, 0 for none */
+    const int32_t id = static_cast<int32_t>(((uint32_t (CC_THISCALL *)(void *, int32_t, int32_t))0x004AED70u)(self, x, y));
+    uint8_t *object = (id > 0) ? reinterpret_cast<uint8_t *const *>(0x00738A4Cu)[id] : nullptr;
+    if (object == nullptr) {
+        if (drag) {
+            return true;
+        }
+        uint8_t *logic = *reinterpret_cast<uint8_t *const *>(0x00A32A28u);
+        *reinterpret_cast<uint32_t *>(logic + 4) = 0;
+        *reinterpret_cast<uint32_t *>(logic + 8) = 0;
+        logic[0x0C] = 0;
+        ClearIds();
+        CallForwarder59BB90(0x191, 0);
+        engine::IEventEngine *events = engine::IEventEngine::Current();
+        if (events != nullptr) {
+            engine::CEvn_Event ev(0x25Bu, 0u, 0u);
+            events->SendAMessage(ev);
+        }
+        return true;
+    }
+    uint8_t *logic = *reinterpret_cast<uint8_t *const *>(0x00A32A28u);
+    *reinterpret_cast<uint32_t *>(logic + 4) = 0;
+    *reinterpret_cast<uint32_t *>(logic + 8) = 0;
+    logic[0x0C] = 0;
+    const bool bit14 = ((*reinterpret_cast<const uint32_t *>(object + 0x14) >> 14) & 1u) != 0;
+    if (!(drag && !bit14)) {
+        /* 0x4AC7C8: not a drag step, or the 0x4000 flag is set: the selection is cleared before the placement */
+        ClearIds();
+    } else {
+        const uint16_t *first = selectedIds.first;
+        uint32_t firstValue = 0;
+        if (selectedIds.Size() != 0) {
+            /* 0x4A9790 (boundary; cdecl, one object argument; ret 0) */
+            firstValue = ((uint32_t (CC_CDECL *)(const uint8_t *))0x004A9790u)(reinterpret_cast<uint8_t *const *>(0x00738A4Cu)[*first]);
+        }
+        const uint32_t objectValue = ((uint32_t (CC_CDECL *)(const uint8_t *))0x004A9790u)(object);
+        const bool same = firstValue != 0 && firstValue != 0x10000u && firstValue == objectValue;
+        if (!same) {
+            ClearIds();
+        } else if ((*reinterpret_cast<const uint32_t *>(object + 0x14) & 0x200u) != 0) {
+            RemoveId(id);
+            DispatchSelectedKind();
+            return true;
+        }
+    }
+    /* placement: the object is added while the selection is below 100 ids */
+    const bool full = selectedIds.Size() >= 0x64;
+    if (full) {
+        DispatchSelectedKind();
+        return true;
+    }
+    selectedIds.PushBack(static_cast<uint16_t>(id));
+    if (bit14) {
+        *reinterpret_cast<uint32_t *>(object + 0x14) |= 0x400u;
+        DispatchSelectedKind();
+        return true;
+    }
+    *reinterpret_cast<uint32_t *>(object + 0x14) |= 0x200u;
+    if (object[0x0A] == 8) {
+        /* the last selected id; when it is a building, its role's slot 12 (no arguments) */
+        const uint16_t *now = selectedIds.first;
+        const uint32_t lastId = (now != nullptr) ? *(now + (selectedIds.last - now) - 1) : 0u;
+        const uint8_t *last = reinterpret_cast<uint8_t *const *>(0x00738A4Cu)[lastId];
+        if (last != nullptr && last[0x0A] == 8) {
+            void *role = *reinterpret_cast<void *const *>(last + 0x58);
+            void *const *vtable = *reinterpret_cast<void *const *const *>(role);
+            ((void (CC_THISCALL *)(void *))vtable[12])(role);
+        }
+    }
+    DispatchSelectedKind();
+    return true;
+}
+
+/* 0x4AD3C0 (static; cdecl, no arguments; returns the object index, see the header) */
+int32_t CInputProcessor::FindOwnedObjectRing()
+{
+    int32_t x = 0;
+    int32_t y = 0;
+    void *stateGame = *reinterpret_cast<void *const *>(0x00A32A04u);
+    /* 0x4CA970 (boundary; thiscall, two out pointers; ret 8) */
+    ((void (CC_THISCALL *)(void *, int32_t *, int32_t *))0x004CA970u)(stateGame, &x, &y);
+    const uint32_t width = *reinterpret_cast<const uint32_t *>(0x006829A8u);
+    const uint16_t *tiles = *reinterpret_cast<uint16_t *const *>(0x00681DFCu);
+    const int8_t *ring = reinterpret_cast<const int8_t *>(0x0066E6EDu);
+    const int8_t *ringEnd = reinterpret_cast<const int8_t *>(0x0066E87Du);
+    int32_t index = 0;
+    for (; ring < ringEnd; ring += 4) {
+        const int32_t px = x + ring[-1];
+        const int32_t py = y + ring[0];
+        if (static_cast<uint32_t>(py) < width && static_cast<uint32_t>(px) < width) {
+            const uint16_t tile = tiles[width * static_cast<uint32_t>(py) + static_cast<uint32_t>(px)];
+            index = static_cast<int32_t>(*reinterpret_cast<const uint32_t *>(0x009040FCu + 20u * tile) >> 16);
+            if (index != 0) {
+                const uint8_t *owner = reinterpret_cast<uint8_t *const *>(0x007798A4u)[index];
+                if (owner[0x12] == *reinterpret_cast<const uint32_t *>(0x007D2080u)) {
+                    return index;
+                }
+            }
+        }
+    }
+    return index;
+}
+
+/* 0x4ADD40 (table entry; thiscall, one stack argument; ret 4; returns false). The kind n = [source+8] must be 1..10. The
+   object at 0x62C8DC: slot 3 (vtable +0xC, thiscall, player and n) gives the count, slot 4 (+0x10) the id list. n is stored at
+   this+0x18. The selection is cleared: ClearIds when the flag [source+0xC] is 0, else ClearIds only when 0x4B0730 and 0x4A97C0 of
+   the first id differ. Then each id whose object has flag 0x2000 gets 0x200 and is appended, until 100 ids are selected. The
+   selection is dispatched when the count is positive. */
+bool CInputProcessor::AppendFlaggedGroup(uint8_t *source)
+{
+    const int32_t n = *reinterpret_cast<const int32_t *>(source + 8);
+    const uint32_t flag = *reinterpret_cast<const uint32_t *>(source + 0xC);
+    if (n < 1 || n > 10) {
+        return false;
+    }
+    uint8_t *self = reinterpret_cast<uint8_t *>(this);
+    const uint32_t player = *reinterpret_cast<const uint32_t *>(0x007D2080u);
+    void *obj = *reinterpret_cast<void *const *>(0x0062C8DCu);
+    void *const *vt = *reinterpret_cast<void *const *const *>(obj);
+    /* slot 3 (vtable +0xC): the count, thiscall with (player, n) */
+    const int32_t count = ((int32_t (CC_THISCALL *)(void *, uint32_t, int32_t))vt[3])(obj, player, n);
+    if (count <= 0) {
+        return false;
+    }
+    *reinterpret_cast<int32_t *>(self + 0x18) = n;
+    /* slot 4 (vtable +0x10): the id list, thiscall with (player, n) */
+    const uint16_t *ids = reinterpret_cast<const uint16_t *(CC_THISCALL *)(void *, uint32_t, int32_t)>(vt[4])(obj, player, n);
+    if (flag == 0) {
+        ClearIds();
+    } else {
+        const uint32_t a = ((uint32_t (CC_CDECL *)())0x004B0730u)();
+        const uint32_t b = ((uint32_t (CC_CDECL *)(uint32_t))0x004A97C0u)(ids[0]);
+        if (a != b) {
+            ClearIds();
+        }
+    }
+    for (int32_t i = 0; i < count; i++, ids++) {
+        if (selectedIds.Size() >= 0x64 && selectedIds.first != nullptr) {
+            break;
+        }
+        const uint16_t id = *ids;
+        uint8_t *object = reinterpret_cast<uint8_t *const *>(0x00738A4Cu)[id];
+        if ((*reinterpret_cast<const uint32_t *>(object + 0x14) & 0x2000u) != 0) {
+            *reinterpret_cast<uint32_t *>(object + 0x14) |= 0x200u;
+            selectedIds.PushBack(id);
+        }
+    }
+    DispatchSelectedKind();
+    return false;
+}
+
 }
 
 bool CC_THISCALL S4R_CInputProcessor_EmptySelectionReturnFalse(game::CInputProcessor *self, int unused)
@@ -2158,6 +2317,27 @@ bool CC_THISCALL S4R_CInputProcessor_PickTileObjects(game::CInputProcessor *self
 bool CC_THISCALL S4R_CInputProcessor_SelectAtPosition(game::CInputProcessor *self, uint8_t *source)
 {
     const bool r = self->SelectAtPosition(source);
+    S4R_NO_TAIL_JUMP(); /* no tail jump: the thunk must end in its own ret 4 (checkrets) */
+    return r;
+}
+
+bool CC_THISCALL S4R_CInputProcessor_SelectPickedObject(game::CInputProcessor *self, uint8_t *source)
+{
+    const bool r = self->SelectPickedObject(source);
+    S4R_NO_TAIL_JUMP(); /* no tail jump: the thunk must end in its own ret 4 (checkrets) */
+    return r;
+}
+
+int32_t CC_CDECL S4R_CInputProcessor_FindOwnedObjectRing(void)
+{
+    const int32_t r = game::CInputProcessor::FindOwnedObjectRing();
+    S4R_NO_TAIL_JUMP(); /* no tail jump: the thunk must end in its own ret (checkrets) */
+    return r;
+}
+
+bool CC_THISCALL S4R_CInputProcessor_AppendFlaggedGroup(game::CInputProcessor *self, uint8_t *source)
+{
+    const bool r = self->AppendFlaggedGroup(source);
     S4R_NO_TAIL_JUMP(); /* no tail jump: the thunk must end in its own ret 4 (checkrets) */
     return r;
 }
