@@ -243,6 +243,41 @@ bool CInputProcessor::SetGlobal7943D4AndRegister(const uint8_t *source)
     return false;
 }
 
+/* CLogic's second command record: the function at +0x10, the info at +0x14, a word at +0x18 */
+static void SetLogicRecordAt10(const void *fn, const void *info, unsigned word)
+{
+    uint8_t *logic = reinterpret_cast<uint8_t *>(simulation::CLogic::Current());
+    *reinterpret_cast<const void **>(logic + 0x10) = fn;
+    *reinterpret_cast<const void **>(logic + 0x14) = info;
+    *reinterpret_cast<unsigned *>(logic + 0x18) = word;
+}
+
+/* 0x4ACCB0 (thiscall, unused; ret 4) */
+bool CInputProcessor::RegisterInfo794B58(int)
+{
+    ((void (CC_CDECL *)(const void *, int, int))0x00475090)(reinterpret_cast<const void *>(0x00794B58u), 0, 0);
+    SetLogicRecordAt10(reinterpret_cast<const void *>(0x00475090u), reinterpret_cast<const void *>(0x00794B58u), 0);
+    return true;
+}
+
+/* 0x4ACCE0 (thiscall, unused; ret 4) */
+bool CInputProcessor::ResetAndRegister7941A8(int)
+{
+    *reinterpret_cast<int *>(reinterpret_cast<uint8_t *>(this) + 0x14) = -1;
+    ((void (CC_CDECL *)(const void *, int, int))0x004750B0)(reinterpret_cast<const void *>(0x007941A8u), 0, 0);
+    SetLogicRecordAt10(reinterpret_cast<const void *>(0x004750B0u), reinterpret_cast<const void *>(0x007941A8u), 0);
+    return true;
+}
+
+/* 0x4ACD20 (thiscall, unused; ret 4) */
+bool CInputProcessor::RegisterFirstSelectedInfo7940F0(int)
+{
+    const unsigned first = static_cast<unsigned>(*selectedIds.first);
+    ((void (CC_CDECL *)(const void *, int, int))0x004268D0)(reinterpret_cast<const void *>(0x007940F0u), 0, static_cast<int>(first));
+    SetLogicRecordAt10(reinterpret_cast<const void *>(0x004268D0u), reinterpret_cast<const void *>(0x007940F0u), first);
+    return true;
+}
+
 }
 
 bool CC_THISCALL S4R_CInputProcessor_EmptySelectionReturnFalse(game::CInputProcessor *self, int unused)
@@ -409,6 +444,27 @@ bool CC_THISCALL S4R_CInputProcessor_RegisterInfo4A1760(game::CInputProcessor *s
 bool CC_THISCALL S4R_CInputProcessor_SetGlobal7943D4AndRegister(game::CInputProcessor *self, const uint8_t *source)
 {
     const bool r = self->SetGlobal7943D4AndRegister(source);
+    S4R_NO_TAIL_JUMP(); /* no tail jump: the thunk must end in its own ret 4 (checkrets) */
+    return r;
+}
+
+bool CC_THISCALL S4R_CInputProcessor_RegisterInfo794B58(game::CInputProcessor *self, int unused)
+{
+    const bool r = self->RegisterInfo794B58(unused);
+    S4R_NO_TAIL_JUMP(); /* no tail jump: the thunk must end in its own ret 4 (checkrets) */
+    return r;
+}
+
+bool CC_THISCALL S4R_CInputProcessor_ResetAndRegister7941A8(game::CInputProcessor *self, int unused)
+{
+    const bool r = self->ResetAndRegister7941A8(unused);
+    S4R_NO_TAIL_JUMP(); /* no tail jump: the thunk must end in its own ret 4 (checkrets) */
+    return r;
+}
+
+bool CC_THISCALL S4R_CInputProcessor_RegisterFirstSelectedInfo7940F0(game::CInputProcessor *self, int unused)
+{
+    const bool r = self->RegisterFirstSelectedInfo7940F0(unused);
     S4R_NO_TAIL_JUMP(); /* no tail jump: the thunk must end in its own ret 4 (checkrets) */
     return r;
 }

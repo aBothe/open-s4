@@ -151,6 +151,15 @@ public:
     /* 0x4AB5E0 (table offset 192): the argument's dword +8 goes to the global 0x7943D4; 0x4A18C0 runs on 0x794398 (cdecl, the
        boundary); the command is stored; returns false */
     bool SetGlobal7943D4AndRegister(const uint8_t *source);
+    /* 0x4ACCB0: 0x475090 runs on 0x794B58 (cdecl, the info object, 0, 0; original, boundary); CLogic's record at +0x10 = the
+       function, +0x14 = the info, +0x18 = 0; returns true */
+    bool RegisterInfo794B58(int unused);
+    /* 0x4ACCE0: this's word +0x14 = -1; 0x4750B0 runs on 0x7941A8 (cdecl, 0, 0; original, boundary); the CLogic record as above
+       with +0x18 = 0; returns true */
+    bool ResetAndRegister7941A8(int unused);
+    /* 0x4ACD20: 0x4268D0 runs on 0x7940F0 (cdecl, the info, 0, the first selected id; original, boundary); CLogic's record at
+       +0x10 = the function, +0x14 = the info, +0x18 = the first selected id; returns true */
+    bool RegisterFirstSelectedInfo7940F0(int unused);
 
     /* 0x4AA5F0 (thiscall, no stack argument; ret): stores the vtable, releases the owned blocks, then stores the final
      * vtable 0x5D7608 and frees the block at +4. */
@@ -221,5 +230,8 @@ bool CC_THISCALL S4R_CInputProcessor_RegisterSettlerProductionInfo(game::CInputP
 bool CC_THISCALL S4R_CInputProcessor_SendEvent278(game::CInputProcessor *self, int unused);                      /* 0x4AB520 */
 bool CC_THISCALL S4R_CInputProcessor_RegisterInfo4A1760(game::CInputProcessor *self, int unused);               /* 0x4AB5A0 */
 bool CC_THISCALL S4R_CInputProcessor_SetGlobal7943D4AndRegister(game::CInputProcessor *self, const uint8_t *source); /* 0x4AB5E0 */
+bool CC_THISCALL S4R_CInputProcessor_RegisterInfo794B58(game::CInputProcessor *self, int unused);            /* 0x4ACCB0 */
+bool CC_THISCALL S4R_CInputProcessor_ResetAndRegister7941A8(game::CInputProcessor *self, int unused);       /* 0x4ACCE0 */
+bool CC_THISCALL S4R_CInputProcessor_RegisterFirstSelectedInfo7940F0(game::CInputProcessor *self, int unused); /* 0x4ACD20 */
 
 #endif
