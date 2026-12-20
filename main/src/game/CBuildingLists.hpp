@@ -42,6 +42,13 @@ struct CBuildingLists {
     int32_t          manakopterHallTime[kPlayers];            /* +0x472D0: the game's +0x20 value, set by 0x425D50 for a hall */
 
     int FirstObject(int player, int kind); /* 0x426020 (ret 8) */
+    /* 0x426090 (thiscall, two stack arguments: the player and the kind; ret 8): NextObject. The cursor of the pair, cursor[player][kind],
+       moves on: the object it holds gives its next id (the word at +0x2A) when it is a building of kind 8 (the byte at +0xA); at the
+       end the cursor is refilled from first[player][kind]. Returns the object at the cursor (null when there is none). */
+    uint8_t *NextObject(int player, int kind);
+    /* 0x426040 (thiscall, two stack arguments: the player and the kind; ret 8): CurrentObject. When the cursor is empty NextObject runs
+       first; then the object at the cursor is returned (null when there is none). */
+    uint8_t *CurrentObject(int player, int kind);
 
     /* 0x4261D0 (thiscall, three stack arguments: the player, the kind, the mode; ret 0xC): mode 0 gives the under-construction
        count of the entry, mode 1 the finished count, mode 2 the sum of its two counts;
@@ -84,6 +91,8 @@ static_assert(offsetof(CBuildingLists, manakopterHallTime) == 0x472D0, "manakopt
 static_assert(sizeof(CBuildingLists) == 0x472F4, "CBuildingLists size");
 }
 int CC_THISCALL S4R_CBuildingLists_FirstObject(game::simulation::CBuildingLists *self, int player, int kind);
+uint8_t *CC_THISCALL S4R_CBuildingLists_NextObject(game::simulation::CBuildingLists *self, int player, int kind); /* 0x426090 (ret 8) */
+uint8_t *CC_THISCALL S4R_CBuildingLists_CurrentObject(game::simulation::CBuildingLists *self, int player, int kind); /* 0x426040 (ret 8) */
 bool CC_THISCALL S4R_CBuildingLists_HasManakopterHallWithin(game::simulation::CBuildingLists *self, int packed, int player); /* 0x428BE0 (ret 8) */
 void *CC_CDECL S4R_CBuildingLists_AllocBlock(int size);
 void CC_CDECL S4R_CBuildingLists_FreeBlock(void *block);
