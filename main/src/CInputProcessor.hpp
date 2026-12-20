@@ -99,6 +99,10 @@ public:
     bool SetSelectionModeTen(int unused);
     /* 0x4ACB10 (slot 168): the dword at the argument's +8 is stored at +0x14 of this (not named yet); returns true */
     bool StoreArgumentDword(const uint8_t *source);
+    /* 0x4AAA70 (slot 12): returns true, no other effect (thiscall, one stack argument, unused; ret 4) */
+    bool ReturnTrue(int unused);
+    /* 0x4AE1C0 (slot 140) and 0x4AE250 (slot 124): return false, no other effect (thiscall, one stack argument, unused; ret 4) */
+    bool ReturnFalse(int unused);
 
     /* 0x4AA5F0 (thiscall, no stack argument; ret): stores the vtable, releases the owned blocks, then stores the final
      * vtable 0x5D7608 and frees the block at +4. */
@@ -148,5 +152,8 @@ void CC_CDECL S4R_CInputProcessor_ClampToRange(int *value, int lo, int hi); /* 0
 bool CC_THISCALL S4R_CInputProcessor_EmptySelectionReturnFalse(game::CInputProcessor *self, int unused); /* 0x4AF330 */
 bool CC_THISCALL S4R_CInputProcessor_SetSelectionModeTen(game::CInputProcessor *self, int unused);       /* 0x4B0760 */
 bool CC_THISCALL S4R_CInputProcessor_StoreArgumentDword(game::CInputProcessor *self, const uint8_t *source); /* 0x4ACB10 */
+bool CC_THISCALL S4R_CInputProcessor_ReturnTrue(game::CInputProcessor *self, int unused);  /* 0x4AAA70 */
+bool CC_THISCALL S4R_CInputProcessor_ReturnFalse140(game::CInputProcessor *self, int unused); /* 0x4AE1C0 */
+bool CC_THISCALL S4R_CInputProcessor_ReturnFalse124(game::CInputProcessor *self, int unused); /* 0x4AE250 */
 
 #endif

@@ -33,6 +33,18 @@ bool CInputProcessor::StoreArgumentDword(const uint8_t *source)
     return true;
 }
 
+/* 0x4AAA70 (slot 12; thiscall, one stack argument, unused; ret 4) */
+bool CInputProcessor::ReturnTrue(int)
+{
+    return true;
+}
+
+/* 0x4AE1C0 (slot 140) and 0x4AE250 (slot 124) (thiscall, one stack argument, unused; ret 4) */
+bool CInputProcessor::ReturnFalse(int)
+{
+    return false;
+}
+
 }
 
 bool CC_THISCALL S4R_CInputProcessor_EmptySelectionReturnFalse(game::CInputProcessor *self, int unused)
@@ -52,6 +64,27 @@ bool CC_THISCALL S4R_CInputProcessor_SetSelectionModeTen(game::CInputProcessor *
 bool CC_THISCALL S4R_CInputProcessor_StoreArgumentDword(game::CInputProcessor *self, const uint8_t *source)
 {
     const bool r = self->StoreArgumentDword(source);
+    S4R_NO_TAIL_JUMP(); /* no tail jump: the thunk must end in its own ret 4 (checkrets) */
+    return r;
+}
+
+bool CC_THISCALL S4R_CInputProcessor_ReturnTrue(game::CInputProcessor *self, int unused)
+{
+    const bool r = self->ReturnTrue(unused);
+    S4R_NO_TAIL_JUMP(); /* no tail jump: the thunk must end in its own ret 4 (checkrets) */
+    return r;
+}
+
+bool CC_THISCALL S4R_CInputProcessor_ReturnFalse140(game::CInputProcessor *self, int unused)
+{
+    const bool r = self->ReturnFalse(unused);
+    S4R_NO_TAIL_JUMP(); /* no tail jump: the thunk must end in its own ret 4 (checkrets) */
+    return r;
+}
+
+bool CC_THISCALL S4R_CInputProcessor_ReturnFalse124(game::CInputProcessor *self, int unused)
+{
+    const bool r = self->ReturnFalse(unused);
     S4R_NO_TAIL_JUMP(); /* no tail jump: the thunk must end in its own ret 4 (checkrets) */
     return r;
 }
