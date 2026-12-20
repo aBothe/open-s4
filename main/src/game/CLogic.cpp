@@ -30,6 +30,7 @@
 #include "game/objects/ObjectKind.hpp"
 #include "game/CObjectList.hpp"
 #include "game/CMapObjectMgr.hpp"
+#include "CInputProcessor.hpp"
 #include "game/CDecoObjects.hpp"
 #include "game/ecosector/SectorTables.hpp"
 
@@ -47,11 +48,10 @@ using game::simulation::CLogic;
 
 /* the selection (object at 0x794B98): +0x50 mode; the std::vector<uint16_t> of object ids is the msvc6::Vector at 0x794C08
    (allocator +0, first +4, last +8, end +0xC: the original loads 0x794C08 as the vector's this pointer) */
-#define g_selection        ((void *)0x00794B98)
-#define g_selectionMode    GAME_VAR(int, 0x00794BE8)
-#define g_selectionIds     GAME_VAR(msvc6::Vector<uint16_t>, 0x00794C08)
-#define g_selectionBegin   (g_selectionIds.first)
-#define g_selectionEnd     (g_selectionIds.last)
+#define g_selection        (&::game::CInputProcessor::Instance())
+#define g_selectionMode    (g_selection->selectionMode)
+#define g_selectionBegin   (g_selection->selectedIds.first)
+#define g_selectionEnd     (g_selection->selectedIds.last)
 
 /* the map: size x size cells */
 #define g_mapLevel         GAME_VAR(uint8_t *, 0x00681E0C) /* high nibble set: fixed; low nibble: level */

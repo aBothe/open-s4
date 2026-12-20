@@ -316,7 +316,6 @@
 #include "game/roles/settlers/CHunterRole.hpp"
 #include "game/roles/settlers/CPioneerRole.hpp"
 #include "game/roles/GoalTable.hpp"
-#include "game/CSelection.hpp"
 #include "game/CSettlers.hpp"
 #include "game/CDecoObjects.hpp"
 #include "game/PlayerTable.hpp"
@@ -1564,7 +1563,7 @@ static const hooks::Hook kHooks[] = {
     {0x00454010, {0x56, 0x8B, 0xF1, 0x33, 0xC0}, (void *)S4R_GoalTable_SendOwnGoal, "GoalTable::SendOwnGoal"},
     {0x00454040, {0x56, 0x8B, 0xF1, 0x33, 0xC9}, (void *)S4R_GoalTable_SendIndexed, "GoalTable::SendIndexed"},
     {0x0045E190, {0x53, 0x8B, 0x5C, 0x24, 0x0C}, (void *)S4R_CThiefRole_HandleEvent, "CThiefRole::HandleEvent"},
-    {0x004AF230, {0x53, 0x56, 0x57, 0x8B, 0x7C}, (void *)S4R_CSelection_RemoveId, "CSelection::RemoveId"},
+    {0x004AF230, {0x53, 0x56, 0x57, 0x8B, 0x7C}, (void *)S4R_CInputProcessor_RemoveId, "CInputProcessor::RemoveId (0x4AF230; the selection part)"},
     {0x00455660, {0x53, 0x55, 0x56, 0x57, 0x8B}, (void *)S4R_CSettlers_Report, "CSettlers::Report"},
     {0x0046C610, {0x51, 0x53, 0x55, 0x56, 0x57}, (void *)S4R_CFerrySearch_Find, "CFerrySearch::Find"},
     {0x00452E80, {0x8B, 0x44, 0x24, 0x08, 0x56}, (void *)S4R_CEventHelper_Take, "CEventHelper::Take"},

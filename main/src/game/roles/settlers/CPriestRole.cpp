@@ -24,7 +24,7 @@
 #include "game/ai/CAIMain.hpp"
 #include "game/CSettlers.hpp"
 #include "game/roles/CEventHelper.hpp"
-#include "game/CSelection.hpp"
+#include "CInputProcessor.hpp"
 #include "game/map/HexDistance.hpp"
 #include "game/CGameType.hpp"
 #include "game/objects/MovingEntity.hpp"
@@ -339,7 +339,7 @@ void CPriestRole::HandleEvent(game::simulation::ObjectBase *settler, game::roles
         SetTarget(settler, result);
         GoalTable::Send(settler, kind, GoalTable::Word(entry, 0));
         if ((int)(settler->byte20 >> 4) == ROLE_PLAYER)
-            S4R_CSelection_RemoveId(reinterpret_cast<game::CSelection *>(ROLE_TAIL_OBJECT), (int)settler->id);
+            game::CInputProcessor::Instance().RemoveId((int)settler->id);
         ((void (CC_THISCALL *)(void *, int))VFUNC(target, OBJECT_VT_GOAL))(target, (int)settler->id);
         settler->field14 &= ~(SETTLER_FLAG_BIT200 | SETTLER_FLAG_GOAL);
         NotifyManagerSlot7((int)settler->id);

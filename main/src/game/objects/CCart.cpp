@@ -75,7 +75,7 @@
 #include "game/KeyPairList.hpp"
 #include "game/ObjectTaskDispatch.hpp"
 #include "game/OwnerNotify.hpp"
-#include "game/CSelection.hpp"
+#include "CInputProcessor.hpp"
 #include "game/objects/ObjectIdList.hpp"
 #include "resources/CGfxManager.hpp"
 #include "game/roles/piles/PileConstants.hpp"
@@ -439,7 +439,7 @@ void CCart::LockGarrisonSlot(uint32_t id)
                     FUN_0049A910_Stub(eco, obj->word0C, static_cast<int32_t>(-1));
             }
             if ((obj->field14 & 0x200) != 0)
-                S4R_CSelection_RemoveId(game::CSelection::Instance(), static_cast<int>(obj->id));
+                game::CInputProcessor::Instance().RemoveId(static_cast<int>(obj->id));
             S4R_ObjectIdList_RemoveIdAndNotify(reinterpret_cast<game::simulation::ObjectIdList *>(reinterpret_cast<uint8_t *>(this) + 0x98), id);
             ((void (CC_THISCALL *)(void *, int))VFUNC(this, 37))(this, 1);
         }
@@ -593,10 +593,10 @@ void CCart::HandleObjectReached(uint32_t objectId)
     void *const hub = *reinterpret_cast<void *const *>(0x0062C8DC);
     void *const *const hubVtable = *reinterpret_cast<void *const *const *>(hub);
     reinterpret_cast<VoidArgFn>(hubVtable[0x1C / 4])(hub, thisId);
-    if ((*reinterpret_cast<const uint32_t *>(base + 0x14) & game::CSelection::kFieldSelected) != 0u) {
-        reinterpret_cast<VoidArgFn>(static_cast<uintptr_t>(0x004AF230u))(reinterpret_cast<void *>(0x00794B98u), thisId);
+    if ((*reinterpret_cast<const uint32_t *>(base + 0x14) & game::CInputProcessor::kFieldSelected) != 0u) {
+        game::CInputProcessor::Instance().RemoveId(static_cast<int>(thisId));
     }
-    *reinterpret_cast<uint32_t *>(base + 0x14) &= ~(game::CSelection::kFieldSelected | 0x2000u);
+    *reinterpret_cast<uint32_t *>(base + 0x14) &= ~(game::CInputProcessor::kFieldSelected | 0x2000u);
     void *const table = *reinterpret_cast<void *const *>(0x0065F01Cu);
     void *const *const tableVtable = *reinterpret_cast<void *const *const *>(table);
     reinterpret_cast<Four>(tableVtable[0x2C / 4])(table, 0x12u, static_cast<uint32_t>(base[0x20] >> 4), thisId, *reinterpret_cast<const uint16_t *>(obj + 8));

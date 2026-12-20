@@ -16,13 +16,11 @@
 #include "game/objects/ObjectBase.hpp"
 #include "game/objects/CBuilding.hpp"
 #include "game/CMapObjectMgr.hpp"
-#include "game/CSelection.hpp"
+#include "CInputProcessor.hpp"
 #include "game/movement/CWalking.hpp"
 #include "game/CObjectList.hpp"
 
 namespace game::simulation {
-
-#define RELEASE_SELECTION      ((void *)0x00794B98)           /* the selection object (CLogic.cpp g_selection) */
 
 /* 0x462AE0 (thiscall, one stack argument: the table index; ret 4) */
 void CBuilding::ReleaseSettler(unsigned index)
@@ -39,7 +37,7 @@ void CBuilding::ReleaseSettler(unsigned index)
     /* the settler is marked (bit 15 of its flags at +0x14); with bit 9 set it leaves the selection (0x4AF230, original) */
     settler->field14 = (int)((uint32_t)settler->field14 | 0x8000u);
     if (((uint32_t)settler->field14 & 0x200u) != 0)
-        S4R_CSelection_RemoveId(reinterpret_cast<game::CSelection *>(RELEASE_SELECTION), (int)settler->id);
+        game::CInputProcessor::Instance().RemoveId((int)settler->id);
 
     /* the call above may have changed the flags of the settler: they are read again (the original does the same) */
     settler->field14 = (int)((uint32_t)settler->field14 & 0xFFFFFEFFu);

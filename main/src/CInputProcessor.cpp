@@ -12,6 +12,8 @@
 #include "s4.h"
 #include "CInputProcessor.hpp"
 
+namespace game {
+
 /* the vtable stored first (0x5D75FC, RTTI CInputProcessor) and the final vtable stored before the block at +4 is freed */
 #define VTBL_CInputProcessor_Initial ((const void *)0x005D75FC)
 #define VTBL_CInputProcessor_Final   ((const void *)0x005D7608)
@@ -76,21 +78,6 @@ void *CInputProcessor::DeletingDestructor(uint8_t flags)
     return this;
 }
 
-void CC_THISCALL S4R_CInputProcessor_DtorBody(CInputProcessor *self)
-{
-    self->DtorBody();
-    /* not a tail call: a jump at the end would hide this slot's ret from tools/checkrets.py */
-    S4R_NO_TAIL_JUMP();
-}
-
-void *CC_THISCALL S4R_CInputProcessor_DeletingDestructor(CInputProcessor *self, uint8_t flags)
-{
-    void *r = self->DeletingDestructor(flags);
-    /* not a tail call: a jump at the end would hide this slot's ret 4 from tools/checkrets.py */
-    S4R_NO_TAIL_JUMP();
-    return r;
-}
-
 /* 0x4AA680 (see the header): (offset, value) pairs of the 84 dword stores into the block at +4 */
 static const uint32_t kBlockStores[] = {
     0, 0x004AAC60U, 4, 0x004AF340U, 68, 0x004AF300U, 12, 0x004AAA70U,
@@ -124,7 +111,24 @@ void CInputProcessor::SetBlockVtables()
     }
 }
 
-void CC_THISCALL S4R_CInputProcessor_SetBlockVtables(CInputProcessor *self)
+}
+
+void CC_THISCALL S4R_CInputProcessor_DtorBody(game::CInputProcessor *self)
+{
+    self->DtorBody();
+    /* not a tail call: a jump at the end would hide this slot's ret from tools/checkrets.py */
+    S4R_NO_TAIL_JUMP();
+}
+
+void *CC_THISCALL S4R_CInputProcessor_DeletingDestructor(game::CInputProcessor *self, uint8_t flags)
+{
+    void *r = self->DeletingDestructor(flags);
+    /* not a tail call: a jump at the end would hide this slot's ret 4 from tools/checkrets.py */
+    S4R_NO_TAIL_JUMP();
+    return r;
+}
+
+void CC_THISCALL S4R_CInputProcessor_SetBlockVtables(game::CInputProcessor *self)
 {
     self->SetBlockVtables();
     S4R_NO_TAIL_JUMP();

@@ -20,7 +20,7 @@
 #include "game/ai/CAIMain.hpp"
 #include "game/CSettlers.hpp"
 #include "game/roles/CEventHelper.hpp"
-#include "game/CSelection.hpp"
+#include "CInputProcessor.hpp"
 #include "game/EntityAction.hpp"
 #include "game/EntityTaskList.hpp"
 
@@ -259,7 +259,7 @@ void CPioneerRole::HandleEvent(game::simulation::ObjectBase *settler, RoleEvent 
             settler->field14 |= SETTLER_FLAG_TASK;
             GoalTable::Send(settler, kind, GoalTable::Word(entry, 0));
             if (((int)settler->byte20 >> 4) == ROLE_PLAYER)
-                S4R_CSelection_RemoveId(reinterpret_cast<game::CSelection *>(ROLE_TAIL_OBJECT), (int)settler->id);
+                game::CInputProcessor::Instance().RemoveId((int)settler->id);
             ((void (CC_THISCALL *)(void *, int))VFUNC(target, OBJECT_VT_GOAL))(target, (int)settler->id);
             settler->field14 &= 0xFFFFDDFF;   /* clears 0x200 and 0x2000 (the original's `and ..., 0xFFFFDDFF`) */
             ((void (CC_THISCALL *)(void *, int))VFUNC(ROLE_MANAGER_OBJ, GUI_VT_OBJECT))(ROLE_MANAGER_OBJ, (int)settler->id);

@@ -1,18 +1,39 @@
-/* CInputProcessor.hpp - part of the address map of S4_Main.exe, see s4.h
+/* CInputProcessor.hpp - game::CInputProcessor, the input processor object at 0x794B98 (RTTI vtable 0x5D75FC, final vtable
+ * 0x5D7608 after the body). Its deleting destructor is 0x4A99D0; the body (0x4AA5F0) is EH-framed in the original but does
+ * plain work: it stores the vtable, clears the list owned at +8 (see ClearQueue), frees the blocks at +0x58 and +4, and zeroes
+ * +8, +0x58, +0x5C and +0x60.
  *
- * CInputProcessor (RTTI vtable 0x5D75FC, final vtable 0x5D7608 after the body). Its deleting destructor is 0x4A99D0; the body
- * (0x4AA5F0) is EH-framed in the original but does plain work: it stores the vtable, clears the list owned at +8 (see
- * ClearQueue), frees the blocks at +0x58 and +4, and zeroes +8, +0x58, +0x5C and +0x60.
+ * The selection (the units picked with the mouse) is part of this object, not a class of its own: the mode at +0x50 (0x794BE8)
+ * and the vector of the selected object ids at +0x70 (0x794C08). See CInputProcessor_Selection.cpp for RemoveId (0x4AF230).
  *
- * Only the members the body touches are described. The rest of the layout is not needed here.
+ * Only the members the rebuilt code touches are described. The rest of the layout is not needed here.
  */
 #ifndef S4R_CINPUTPROCESSOR_HPP
 #define S4R_CINPUTPROCESSOR_HPP
 
 #include "msvc6.h"
+#include "msvc6_vector.h"
+
+namespace game {
 
 class CInputProcessor {
 public:
+    /* the object's flag bits (+0x14) of a map object in the selection. 0x200: the object is in the selection; set by the add
+       (0x4AD540, which refuses past kMaxSelected), cleared by RemoveId and gated on by CCart::HandleObjectReached. 0x400: cleared
+       together with 0x200 by RemoveId and by the death path (CMapObjectMgr_Kill); no setter is in the exe (no or/bts with 0x400
+       on +0x14 found). */
+    static constexpr uint32_t kFieldSelected     = 0x200;
+    static constexpr uint32_t kFieldSelectionAux = 0x400;
+    static constexpr int      kMaxSelected       = 0x64; /* the most units one selection holds: the add (0x4AD540) returns false at this count (cmp ecx, 0x64) */
+
+    /* the object at 0x794B98 (a singleton at a fixed address, see the Globals rule) */
+    static CInputProcessor &Instance() { return *reinterpret_cast<CInputProcessor *>(0x00794B98); }
+
+    /* 0x4AF230 (thiscall, one argument: the object id; ret 4): removes the id from the selection. An id greater than zero
+       clears the bits 0x200 and 0x400 of the object's flags (+0x14); the id is then removed from the vector (the first
+       match only). When the vector becomes empty, the originals 0x4AF340 (with 0) and 0x4AF560 run. */
+    void RemoveId(int id);
+
     /* 0x4AA5F0 (thiscall, no stack argument; ret): stores the vtable, releases the owned blocks, then stores the final
      * vtable 0x5D7608 and frees the block at +4. */
     void DtorBody();
@@ -28,10 +49,24 @@ public:
     /* 0x4AA680 (thiscall, no stack argument; ret): stores 84 dwords into the block at +4 (vtable pointers of the parts
      * of the block, each at its offset), in the order of the disassembly. */
     void SetBlockVtables();
+
+    /* +0x00 to +0x4F: the vtable, the block at +4, the list at +8 and the other parts (not named yet, see CInputProcessor.cpp) */
+    uint8_t unnamed0[0x50];
+    int32_t selectionMode;               /* +0x50: the selection mode (0x794BE8); CLogic::UpdateCursor reads it */
+    uint8_t unnamed1[0x70 - 0x54];       /* +0x54 to +0x6F: not named yet (the pick flag, the screen values of CBuilding, ...) */
+    msvc6::Vector<uint16_t> selectedIds; /* +0x70: the selected object ids (0x794C08: first at +0x74, last at +0x78) */
 };
 
-void CC_THISCALL S4R_CInputProcessor_DtorBody(CInputProcessor *self);                       /* 0x4AA5F0 */
-void *CC_THISCALL S4R_CInputProcessor_DeletingDestructor(CInputProcessor *self, uint8_t flags); /* 0x4A99D0 */
-void CC_THISCALL S4R_CInputProcessor_SetBlockVtables(CInputProcessor *self); /* 0x4AA680 */
+static_assert(offsetof(CInputProcessor, selectionMode) == 0x50, "selectionMode");
+static_assert(offsetof(CInputProcessor, selectedIds) == 0x70, "selectedIds");
+
+}
+
+/* 0x4A99D0 (vtable slot 0 of 0x5D75FC; thiscall, one stack argument; ret 4): runs DtorBody, then frees the object
+ * (operator delete at 0x5AFEF6) when bit 0 of flags is set. Returns this. */
+void *CC_THISCALL S4R_CInputProcessor_DeletingDestructor(game::CInputProcessor *self, uint8_t flags);
+void CC_THISCALL S4R_CInputProcessor_DtorBody(game::CInputProcessor *self);                       /* 0x4AA5F0 */
+void CC_THISCALL S4R_CInputProcessor_SetBlockVtables(game::CInputProcessor *self);                /* 0x4AA680 */
+void CC_THISCALL S4R_CInputProcessor_RemoveId(game::CInputProcessor *self, int id);               /* 0x4AF230 */
 
 #endif
