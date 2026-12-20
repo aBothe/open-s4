@@ -3705,3 +3705,27 @@ uint32_t CC_CDECL S4R_CInputProcessor_ForwardToObject436E20(uint32_t first, uint
     const uint32_t self = *reinterpret_cast<const uint32_t *>(obj + 0x58);
     return ((uint32_t (CC_THISCALL *)(uint32_t, uint32_t, uint32_t))0x00436E20u)(self, first, second);
 }
+
+/* 0x426910 (entity forwarder to 0x436FF0; same shape as 0x4268D0; cdecl with three arguments (first, second, id), ret 0) */
+uint32_t CC_CDECL S4R_CInputProcessor_ForwardToObject436FF0(uint32_t first, uint32_t second, uint32_t id)
+{
+    uint8_t *const obj = *reinterpret_cast<uint8_t *const *>(0x00738A4Cu + 4u * id);
+    const uint32_t self = *reinterpret_cast<const uint32_t *>(obj + 0x58);
+    return ((uint32_t (CC_THISCALL *)(uint32_t, uint32_t, uint32_t))0x00436FF0u)(self, first, second);
+}
+
+/* 0x426930 (entity forwarder to 0x43D720; same shape; cdecl with three arguments, ret 0) */
+uint32_t CC_CDECL S4R_CInputProcessor_ForwardToObject43D720(uint32_t first, uint32_t second, uint32_t id)
+{
+    uint8_t *const obj = *reinterpret_cast<uint8_t *const *>(0x00738A4Cu + 4u * id);
+    const uint32_t self = *reinterpret_cast<const uint32_t *>(obj + 0x58);
+    return ((uint32_t (CC_THISCALL *)(uint32_t, uint32_t, uint32_t))0x0043D720u)(self, first, second);
+}
+
+/* 0x426950 (entity forwarder to 0x43D5E0; same shape; cdecl with three arguments, ret 0) */
+uint32_t CC_CDECL S4R_CInputProcessor_ForwardToObject43D5E0(uint32_t first, uint32_t second, uint32_t id)
+{
+    uint8_t *const obj = *reinterpret_cast<uint8_t *const *>(0x00738A4Cu + 4u * id);
+    const uint32_t self = *reinterpret_cast<const uint32_t *>(obj + 0x58);
+    return ((uint32_t (CC_THISCALL *)(uint32_t, uint32_t, uint32_t))0x0043D5E0u)(self, first, second);
+}
