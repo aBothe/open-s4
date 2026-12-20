@@ -68,11 +68,12 @@ struct __attribute__((packed)) PackedU16 { uint16_t v; };
 #define G_SAVE_DATA               ((void *)0x007D19AC)                  /* the 0x8C bytes read from the save */
 #define G_RACE_TABLE              ((const char *)0x007D19E4)            /* 0x30 bytes per player, the race at +0 */
 
-/* 0x4c1eb0: copy n wide characters (no terminator) */
-static void CopyWide(wchar_t *dst, const wchar_t *src, unsigned n)
+/* 0x4c1eb0 (cdecl, three arguments; ret 0): copy n wide characters (no terminator); returns dst, which the original leaves in eax */
+static wchar_t *CopyWide(wchar_t *dst, const wchar_t *src, unsigned n)
 {
     for (unsigned i = 0; i < n; i++)
         dst[i] = src[i];
+    return dst;
 }
 
 /* the try block of 0x4e69f0: open the save, read its player data chunk, close it (the trace lines of the original) */
@@ -328,4 +329,13 @@ bool S4R_LoadSaveFromEnv()
     MsvcString name;
     name.Init(v);
     return S4R_LoadSave(name); /* destroys name */
+}
+
+/* the hook entry of 0x4c1eb0: CopyWide returns dst, which the original leaves in eax; the callers read nothing from it */
+wchar_t *S4R_SaveLoader_CopyWide(wchar_t *dst, const wchar_t *src, unsigned n)
+{
+    wchar_t *r = CopyWide(dst, src, n);
+    /* not a tail call: a jump at the end would hide this slot's ret from tools/checkrets.py */
+    S4R_NO_TAIL_JUMP();
+    return r;
 }

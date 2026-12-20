@@ -90,3 +90,10 @@ void CC_CDECL S4R_CEcoListItem_CopyConstruct(game::ecosector::CEcoListItem *dst,
     /* the last call is not a tail jump, so the thunk keeps its own cdecl return (see the checkrets note in SKILL.md) */
     __asm__ __volatile__("" ::: "memory");
 }
+
+void CC_THISCALL S4R_CEcoListItem_ReleaseVectors(game::ecosector::CEcoListItem *self)
+{
+    self->ReleaseVectors();
+    /* the last call is not a tail jump, so the thunk keeps its own ret (see the checkrets note in SKILL.md) */
+    __asm__ __volatile__("" ::: "memory");
+}
