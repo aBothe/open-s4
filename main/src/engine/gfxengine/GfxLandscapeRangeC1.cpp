@@ -35,6 +35,7 @@
 
 #include "engine/gfxengine/GfxEngineGlobals.hpp"
 #include "engine/gfxengine/GfxDevice.hpp"
+#include "engine/gfxengine/LandscapeTriangles.hpp"
 #include "engine/gfxengine/LandscapeBodyRanges.hpp"
 
 namespace engine::gfxengine {
@@ -79,7 +80,6 @@ static inline void RepMovsd8(uint32_t &esi, uint32_t &edi)
 /* the COM slots used by this range (see the comment at the top of the file) */
 typedef uint32_t(CC_THISCALL *ThisCallFn)(void *self);
 typedef uint32_t(CC_STDCALL *StdCall3Fn)(void *self, uint32_t a, uint32_t b);
-typedef uint32_t(CC_STDCALL *StdCall6Fn)(void *self, uint32_t a, uint32_t b, uint32_t c, uint32_t d, uint32_t e);
 
 #define U(x) ((uint32_t)(x))
 
@@ -299,8 +299,7 @@ L18C24424:
     edx = (int32_t)Rd32(U(eax));                           /* mov edx,[eax]: the vtable */
     esi = esi >> 5;                                        /* sar esi,5 */
     /* pushes 0, esi, ecx, 0x1c4, 4, eax: this = eax, then 4, 0x1c4, ecx, esi, 0; stdcall, the callee pops */
-    eax = (int32_t)((StdCall6Fn)(uintptr_t)Rd32(U(edx) + 0x64u))(
-        (void *)(uintptr_t)U(eax), 4u, 0x1c4u, U(ecx), U(esi), 0u);
+    eax = (int32_t)DrawLandscapeTriangles(U(eax), U(ecx), U(esi));
     if (eax == 0)
         goto L18C24458;                                    /* test eax,eax; je */
     ReportError(U(eax), (const char *)(uintptr_t)0x18C3A558u); /* push 0x18c3a558; push eax; call 0x18c0fc80 */
@@ -365,8 +364,7 @@ L18C24516:
     esi = (int32_t)(U(esi) - U(ecx));                      /* sub esi,ecx */
     edx = (int32_t)Rd32(U(eax));                           /* mov edx,[eax] */
     esi = esi >> 5;                                        /* sar esi,5 */
-    eax = (int32_t)((StdCall6Fn)(uintptr_t)Rd32(U(edx) + 0x64u))(
-        (void *)(uintptr_t)U(eax), 4u, 0x1c4u, U(ecx), U(esi), 0u);
+    eax = (int32_t)DrawLandscapeTriangles(U(eax), U(ecx), U(esi));
     if (eax == 0)
         goto L18C2454A;                                    /* test eax,eax; je */
     ReportError(U(eax), (const char *)(uintptr_t)0x18C3A558u);

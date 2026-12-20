@@ -14,6 +14,7 @@
  * Owner: none of the classes of the rebuild (a function of GfxEngine's own globals); a free function in the engine namespace.
  */
 #include "engine/gfxengine/GfxEngineGlobals.hpp"
+#include "engine/gfxengine/LandscapeTriangles.hpp"
 
 namespace engine::gfxengine {
 
@@ -21,10 +22,6 @@ namespace {
 
 /* cdecl, five stack arguments, the caller cleans (add esp,0x14): 0x18C2E8CB (args esi, ebx, ebx+0x20, [0x18CA11E0], 8) */
 typedef void(CC_CDECL *TileHelperFn)(uint32_t a, uint32_t b, uint32_t c, int32_t d, int32_t e);
-
-/* stdcall, six stack arguments, the callee cleans (no add esp after the call): vtable slot 0x64 of the sub-object at
- * device+0x14; `this` is the first argument; returns eax (HRESULT) */
-typedef uint32_t(CC_STDCALL *TileDeviceBltFn)(void *self, uint32_t a, uint32_t b, uint32_t c, int32_t d, uint32_t e);
 
 /* stdcall, three stack arguments, the callee cleans: vtable slot 0x8C of the sub-object at device+0x14 */
 typedef void(CC_STDCALL *TileDeviceFn3)(void *self, uint32_t a, uint32_t b);
@@ -98,7 +95,7 @@ void S4R_GfxLandscapeTile27AE0(uint8_t *device, uint32_t index)
                 void *sub = *(void **)(device + 0x14);                   /* eax = [device+0x14] */
                 int32_t count = (int32_t)(GAME_VAR(uint32_t, 0x18CA11D8) - sp) >> 5;
                 /* 0x18C27BDE: stdcall(sub, 4, 0x1C4, sp, count, 0) through the vtable slot 0x64 */
-                uint32_t hr = ((TileDeviceBltFn)VTableOf(sub)[0x64 / 4])(sub, 4, 0x1C4, sp, count, 0);
+                uint32_t hr = DrawLandscapeTriangles((uint32_t)(uintptr_t)sub, sp, (uint32_t)count);
                 /* 0x18C27BE1..0x18C27BF3: a non-zero result is reported; the flag 0x18C3A504 is cleared */
                 if (hr != 0) {
                     ReportError(hr, reinterpret_cast<const char *>(uintptr_t(0x18C3A558)));

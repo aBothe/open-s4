@@ -29,6 +29,7 @@
  * Owner: none of the classes of the rebuild (a function of GfxEngine's own globals); a free function in the engine namespace.
  */
 #include "engine/gfxengine/GfxEngineGlobals.hpp"
+#include "engine/gfxengine/LandscapeTriangles.hpp"
 
 namespace engine::gfxengine {
 
@@ -39,9 +40,6 @@ typedef void(CC_CDECL *RecordHelperFn)(uint32_t a, uint32_t b, uint32_t c, uint3
 
 /* thiscall, no stack arguments, dword result: vtable slot 0x44 of the object in ecx */
 typedef uint32_t(CC_THISCALL *ObjSlot44Fn)(void *self);
-
-/* stdcall, six stack arguments, callee pops (no esp adjustment after the call): vtable slot 0x64 */
-typedef uint32_t(CC_STDCALL *ObjSlot64Fn)(void *self, uint32_t a, uint32_t b, uint32_t c, int32_t d, uint32_t e);
 
 /* stdcall, three stack arguments, callee pops: vtable slot 0x8C */
 typedef void(CC_STDCALL *ObjSlot8CFn)(void *self, uint32_t zero, uint32_t value);
@@ -99,8 +97,8 @@ void S4R_GfxLandscapeTile278C0(uint8_t *self, int32_t index)
                 uint32_t m0b = GAME_VAR(uint32_t, self);                       /* 0x18C279A6: mov edx,[edi] */
                 uint32_t objPtr = GAME_VAR(uint32_t, self + 0x14);             /* 0x18C279A8: mov eax,[edi+0x14] */
                 int32_t count = (int32_t)(GAME_VAR(uint32_t, 0x18CA11D8) - m0b) >> 5; /* 0x18C279AB..0x18C279B1: sar ecx,5 */
-                ObjSlot64Fn slot64 = (ObjSlot64Fn)VTableSlot(objPtr, 0x64);     /* 0x18C279AF..0x18C279BE: call [esi+0x64] */
-                uint32_t r = slot64((void *)objPtr, 4, 0x1C4, m0b, count, 0);
+                /* 0x18C279AF..0x18C279BE: DrawPrimitive (slot 0x64) on the device, see LandscapeTriangles.hpp */
+                uint32_t r = DrawLandscapeTriangles(objPtr, m0b, (uint32_t)count);
                 if (r != 0) {
                     /* 0x18C279C5..0x18C279D3: ReportError(r, "what" at 0x18C3A558), then clear the byte */
                     ReportError(r, (const char *)(uintptr_t)0x18C3A558u);

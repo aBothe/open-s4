@@ -14,7 +14,7 @@
  *   - 0x18C0FC80: ReportError(hr, what), cdecl.
  *   - the surface vtable at [0x18C664F4]+0x14: slot 0x64 stdcall with the object as first argument (no add esp
  *     after the call), slot 0x8C stdcall with the object as first argument; slot 0x18 stdcall with the object as first
- *     argument (Release-like, its result is tested); see SurfaceMethod6Fn and the typedefs below.
+ *     argument (Release-like, its result is tested); the DrawPrimitive call of slot 0x64 is LandscapeTriangles.hpp (DrawLandscapeTriangles).
  *   - the object at [0x18C664F4]+0x38 and the object at [...+0x48+ebp*4]: thiscall, ecx = the object, no arguments.
  *   - the IAT slot 0x18C31000 (BBSupportTracePrintF) with level 0 (cdecl, caller cleans).
  *
@@ -27,6 +27,7 @@
 #include "engine/gfxengine/GfxEngineGlobals.hpp"
 #include "engine/gfxengine/GfxDevice.hpp"
 #include "engine/gfxengine/LandscapeBodyRanges.hpp"
+#include "engine/gfxengine/LandscapeTriangles.hpp"
 
 namespace engine::gfxengine {
 
@@ -69,7 +70,6 @@ inline float FloatFromBits(uint32_t bits)
 }
 
 /* the COM and vtable calls of this range; the object is the first argument, as the original pushes it */
-typedef uint32_t(CC_STDCALL *SurfaceMethod6Fn)(void *self, uint32_t a, uint32_t b, uint32_t c, uint32_t d, uint32_t e);
 typedef uint32_t(CC_STDCALL *Stdcall1Fn)(void *self);
 typedef void(CC_STDCALL *Stdcall3Fn)(void *self, uint32_t a, uint32_t b);
 typedef uint32_t(CC_THISCALL *Thiscall0Fn)(void *self);
@@ -308,8 +308,7 @@ L18C24E1B:
     esi = (int32_t)((int32_t)esi >> 5);                    /* sar esi,5 */
     /* push 0; push esi; push ecx; push 0x1c4; push 4; push eax; call [edx+0x64] (stdcall, six arguments) */
     fn = Mem32(EA(edx, 0x64));
-    hr = ((SurfaceMethod6Fn)(uintptr_t)fn)((void *)(uintptr_t)(uint32_t)eax, 4, 0x1c4u, (uint32_t)ecx,
-                                           (uint32_t)esi, 0);
+    hr = DrawLandscapeTriangles((uint32_t)eax, (uint32_t)ecx, (uint32_t)esi);
     eax = (int32_t)hr;
     if (eax == 0)                                          /* test eax,eax; je */
         goto L18C24E4F;
@@ -359,8 +358,7 @@ L18C24EE8:
     edx = (int32_t)Mem32((uint32_t)eax);
     esi = (int32_t)((int32_t)esi >> 5);
     fn = Mem32(EA(edx, 0x64));
-    hr = ((SurfaceMethod6Fn)(uintptr_t)fn)((void *)(uintptr_t)(uint32_t)eax, 4, 0x1c4u, (uint32_t)ecx,
-                                           (uint32_t)esi, 0);
+    hr = DrawLandscapeTriangles((uint32_t)eax, (uint32_t)ecx, (uint32_t)esi);
     eax = (int32_t)hr;
     if (eax == 0)                                          /* je 0x18C24F1C */
         goto L18C24F1C;
@@ -710,8 +708,7 @@ L18C2534B:
     esi = (int32_t)((int32_t)esi >> 5);
     edx = (int32_t)Mem32((uint32_t)eax);
     fn = Mem32(EA(edx, 0x64));
-    hr = ((SurfaceMethod6Fn)(uintptr_t)fn)((void *)(uintptr_t)(uint32_t)eax, 4, 0x1c4u, (uint32_t)ecx,
-                                           (uint32_t)esi, 0);
+    hr = DrawLandscapeTriangles((uint32_t)eax, (uint32_t)ecx, (uint32_t)esi);
     eax = (int32_t)hr;
     if (eax == 0)                                          /* je 0x18C25387 */
         goto L18C25387;
@@ -839,8 +836,7 @@ L18C25516:
     esi = (int32_t)((int32_t)esi >> 5);
     edx = (int32_t)Mem32((uint32_t)eax);
     fn = Mem32(EA(edx, 0x64));
-    hr = ((SurfaceMethod6Fn)(uintptr_t)fn)((void *)(uintptr_t)(uint32_t)eax, 4, 0x1c4u, (uint32_t)ecx,
-                                           (uint32_t)esi, 0);
+    hr = DrawLandscapeTriangles((uint32_t)eax, (uint32_t)ecx, (uint32_t)esi);
     eax = (int32_t)hr;
     if (eax == 0)                                          /* je */
         goto L18C25552;
