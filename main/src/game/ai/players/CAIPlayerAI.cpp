@@ -70,7 +70,21 @@ void *Part(CAIPlayerAI *self, uint32_t offset)
 namespace game::ai::players {
 
 /* 0x50D520 (ret 8): slot 0, Load. Tag, version (1 or 2), tag, the parts A to F (vtable +0), and, for version 2 or more,
-   the parts G (vtable +0xC) and H (vtable +0); then the end tag. */
+   the parts G (vtable +0xC) and H (vtable +0); then the end tag.
+
+   OPEN, unexplained (investigated 2026-12-20 on 2-building-test.map, loaded with S4REBUILD_MAP): the body matches the original,
+   and this function never runs at the start of a map (a log line at its entry never appeared; the direct callers are the rebuilt
+   CAIDarkTribePlayerAI::Load / CAINormalPlayerAI::Load, which are not called either). Yet leaving out its hook (S4REBUILD_SKIP
+   with the full name "players::CAIPlayerAI::Load (slot 0)", kHooks index 3150) changes the rendering:
+     - in about half of the runs with all hooks, some buildings (mines, the oil press neighbours) are not drawn; with only this
+       hook left out, all buildings were drawn in 8 of 8 automated runs (screenshot after 55 s). Leaving out the neighbouring Save
+       hook (index 3151) did not help: 3 of 8 runs lost buildings, like with all hooks (4 of 8);
+     - the output and input piles of production buildings (oil bags, sunflowers) were not drawn with all hooks and were drawn with
+       this hook left out (user's visual check, every valid run, about 10 vs 8).
+   The simulation is identical in both cases (the seed trace of 11 lines matches), the graphics files are loaded in the same
+   order (Log\Trace*.txt), and the calls of the building image lookup 0x586370 are identical. The 5 bytes patched at 0x50D520 are
+   not shared with another hook and no code jumps into them. The cause is not found; do not assume the piles or buildings
+   problem is in this function's code. See BUGS.md. */
 void CAIPlayerAI::Load(io::stream::CMemStream &stream)
 {
     stream.ReadDwordExpect(kTagBegin);
