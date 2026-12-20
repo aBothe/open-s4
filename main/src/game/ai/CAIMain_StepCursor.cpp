@@ -1,0 +1,62 @@
+/**
+ * @file CAIMain_StepCursor.cpp
+ * @brief CAIMain::StepCursor (0x50E890) and CAIMain::PlayerStatValueA (0x509690), cdecl, ret 0; namespace game::ai.
+ */
+#include "s4.h"
+#include "game/ai/CAIMain.hpp"
+#include "game/CStatistic.hpp"
+
+namespace game::ai {
+
+/* 0x50E890 (cdecl, no arguments; ret 0): StepCursor. The original's loop runs as many times as the count at 0x805E28, each time
+   calling the cell update (UpdateCellNeighbourhood, 0x50E900) at the cursor and advancing the cursor: x first, and when x reaches the
+   limit (0x805E3C) y advances and x goes back to 0; when y reaches the limit too, y goes back to 0 and 0x805E2C becomes -1. */
+void CAIMain::StepCursor()
+{
+    if (GAME_VAR(uint32_t, 0x00805EC0) == 0)
+        return;
+    int32_t count = GAME_VAR(int32_t, 0x00805E28);
+    if (count <= 0)
+        return;
+
+    int32_t x = GAME_VAR(int32_t, 0x00805EBC);
+    int32_t y = GAME_VAR(int32_t, 0x00805EB8);
+    do {
+        UpdateCellNeighbourhood(x, y);
+        const int32_t limit = GAME_VAR(int32_t, 0x00805E3C);
+        ++x;
+        if (x >= limit) {
+            ++y;
+            x = 0;
+            if (y >= limit) {
+                y = 0;
+                GAME_VAR(int32_t, 0x00805E2C) = -1;
+            }
+            GAME_VAR(int32_t, 0x00805EB8) = y;
+        }
+        GAME_VAR(int32_t, 0x00805EBC) = x;
+        --count;
+    } while (count != 0);
+}
+
+/* 0x509690 (cdecl, one argument (the player); ret 0): PlayerStatValueA. The original pushes the argument and calls the statistic
+   value A (0x4B72F0, S4R_StatValueA) and returns its result unchanged. */
+int32_t CAIMain::PlayerStatValueA(int player)
+{
+    return S4R_StatValueA(player);
+}
+
+} /* namespace game::ai */
+
+void CC_CDECL S4R_CAIMain_StepCursor(void)
+{
+    game::ai::CAIMain::StepCursor();
+    S4R_NO_TAIL_JUMP();
+}
+
+int32_t CC_CDECL S4R_CAIMain_PlayerStatValueA(int32_t player)
+{
+    const int32_t result = game::ai::CAIMain::PlayerStatValueA(player);
+    S4R_NO_TAIL_JUMP();
+    return result;
+}
