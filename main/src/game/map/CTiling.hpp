@@ -123,6 +123,13 @@ public:
        then the records from the cursor up to the count at 0x869D3C, then the records 10 to the cursor; the cursor moves to the
        record found (and to 10 when none is found). */
     uint32_t PositionOfEcoSector(int32_t ecoSector);
+    /* 0x509840 (cdecl: the eco sector, then the two out pointers x and y; ret 0): through the tiling object (the global at 0x5F916C),
+       PositionOfEcoSector gives the packed position; when it is positive, x gets its low word and y its high word (signed), and
+       the result is true. Otherwise x and y are 0 and the result is false. */
+    static bool PositionOfEcoSectorXY(int32_t ecoSector, int32_t *x, int32_t *y);
+    /* 0x509890 (cdecl: the eco sector; ret 0): the sector id (low word of the tile record's +4) of the tile at the eco sector's
+       position (x + y * width, the cell word of 0x681DFC); 0 when the eco sector has no position. */
+    static uint32_t SectorOfEcoSector(int32_t ecoSector);
 
     /* 0x522F20 (thiscall, no arguments; ret 0; virtual slot 14): returns the global at 0x009A40FC (not named yet) */
     int32_t ReturnGlobal9A40FC();
@@ -362,6 +369,8 @@ void CC_CDECL S4R_CTiling_InitRecordsDefault();
 void CC_CDECL S4R_CTiling_UpdateEdgeFlag(int32_t x, int32_t y);
 void CC_CDECL S4R_CTiling_UpdateEdgeFlagsForBlocks();
 uint32_t CC_THISCALL S4R_CTiling_PositionOfEcoSector(game::map::CTiling *self, int32_t ecoSector);
+bool CC_CDECL S4R_CTiling_PositionOfEcoSectorXY(int32_t ecoSector, int32_t *x, int32_t *y); /* 0x509840 (cdecl, ret 0) */
+uint32_t CC_CDECL S4R_CTiling_SectorOfEcoSector(int32_t ecoSector);                       /* 0x509890 (cdecl, ret 0) */
 void CC_CDECL S4R_CTiling_Setup(int32_t width, void *cells, void *flags, void *extra);
 void CC_FASTCALL S4R_CTiling_ResetBlockTable(void *block);
 uint32_t CC_THISCALL S4R_CTiling_AllocateSlot(void *block, uint8_t flag);
