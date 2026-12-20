@@ -4005,7 +4005,7 @@ uint32_t CC_THISCALL S4R_Vector8InsertN(uint8_t *vec, uint8_t *pos, uint32_t cou
    element {node+8 value, slot index}; the elements are collected in a temporary msvc6 vector (S4R_Vector8InsertN, one at the end each),
    then copied into a new block that becomes out.begin; out.end = out.capacity = block + 8 count; the temporary vector is freed.
    The flag byte is the low byte of kind on every path. The SEH frame of the original (handler 0x5B6AD8) is not reproduced. */
-uint8_t *CC_THISCALL S4R_CollectFlagged4B1F20(uint8_t *self, uint8_t *out, uint32_t kind)
+static uint8_t *CollectTaggedSlots(uint8_t *self, uint8_t *out, uint32_t kind, uint32_t tag)
 {
     uint8_t temp[16] = {};
     uint8_t *&tBegin = *reinterpret_cast<uint8_t **>(temp + 4);
@@ -4022,7 +4022,7 @@ uint8_t *CC_THISCALL S4R_CollectFlagged4B1F20(uint8_t *self, uint8_t *out, uint3
         uint8_t *node = *reinterpret_cast<uint8_t *const *>(head);
         while (node != head) {
             for (uint32_t i = 0; i < 0x2Bu; ++i) {
-                if (*reinterpret_cast<const uint32_t *>(node + 0x14 + 8u * i) == 4u) {
+                if (*reinterpret_cast<const uint32_t *>(node + 0x14 + 8u * i) == tag) {
                     uint32_t element[2];
                     element[0] = *reinterpret_cast<const uint32_t *>(node + 8);
                     element[1] = i;
@@ -4062,6 +4062,18 @@ uint8_t *CC_THISCALL S4R_CollectFlagged4B1F20(uint8_t *self, uint8_t *out, uint3
     /* 0x5AFEF6: operator delete (cdecl, one argument: the first element, called even when it is null) */
     ((void (CC_CDECL *)(void *))0x005AFEF6u)(first);
     return out;
+}
+
+uint8_t *CC_THISCALL S4R_CollectFlagged4B1F20(uint8_t *self, uint8_t *out, uint32_t kind)
+{
+    return CollectTaggedSlots(self, out, kind, 4u);
+}
+
+/* 0x4B1DC0 (the same collector as 0x4B1F20, for the slots whose tag dword is 8: thiscall, out and kind, ret 8, returns out; the
+   SEH frame of the original (handler 0x5B6AB8) is not reproduced). */
+uint8_t *CC_THISCALL S4R_CollectTagged4B1DC0(uint8_t *self, uint8_t *out, uint32_t kind)
+{
+    return CollectTaggedSlots(self, out, kind, 8u);
 }
 
 /* 0x4B1C50 (collects the 8-byte slots of the node found by key obj from the container's lists: thiscall with ecx = the container (set by
@@ -4170,4 +4182,58 @@ uint32_t CC_THISCALL S4R_ScanFlagged4B1980(uint8_t *self, uint8_t *out, uint32_t
     /* 0x5AFEF6: operator delete (cdecl, one argument: begin, called even when it is null) */
     ((void (CC_CDECL *)(void *))0x005AFEF6u)(begin);
     return found ? 1u : 0u;
+}
+
+/* 0x4B1AE0 (thiscall with one stack argument obj, ret 4): if obj is set, the list selected by obj's kind word at +0xC is searched for the node
+   whose dword at +8 equals obj's word at +8 (kind 0x20: the list at this+4, count at this+8; kind 0x21: the list at this+0x10, count at
+   this+0x14). A found node is unlinked (its neighbours re-linked), freed with operator delete, and the count is decremented. The original's
+   eax on exit is not reproduced (its only known caller, 0x4B1720, does not read it). */
+static bool UnlinkNodeByKey4B1AE0(uint8_t *head, uint32_t key)
+{
+    uint8_t *node = *reinterpret_cast<uint8_t *const *>(head);
+    while (node != head) {
+        if (*reinterpret_cast<const uint32_t *>(node + 8) == key) {
+            uint8_t *const prev = *reinterpret_cast<uint8_t *const *>(node + 4);
+            uint8_t *const next = *reinterpret_cast<uint8_t *const *>(node);
+            *reinterpret_cast<uint8_t **>(prev) = next;
+            *reinterpret_cast<uint8_t **>(next + 4) = prev;
+            /* 0x5AFEF6: operator delete (cdecl, one argument: the node) */
+            ((void (CC_CDECL *)(void *))0x005AFEF6u)(node);
+            return true;
+        }
+        node = *reinterpret_cast<uint8_t *const *>(node);
+    }
+    return false;
+}
+
+void CC_THISCALL S4R_RemoveNodeByKey4B1AE0(uint8_t *self, uint8_t *obj)
+{
+    if (obj == nullptr) {
+        return;
+    }
+    const uint32_t kind = *reinterpret_cast<const uint16_t *>(obj + 0xC);
+    const uint32_t key = *reinterpret_cast<const uint16_t *>(obj + 8);
+    if (kind == 0x20u) {
+        if (UnlinkNodeByKey4B1AE0(*reinterpret_cast<uint8_t *const *>(self + 4), key)) {
+            *reinterpret_cast<uint32_t *>(self + 8) -= 1u;
+        }
+    } else if (kind == 0x21u) {
+        if (UnlinkNodeByKey4B1AE0(*reinterpret_cast<uint8_t *const *>(self + 0x10), key)) {
+            *reinterpret_cast<uint32_t *>(self + 0x14) -= 1u;
+        }
+    }
+}
+
+/* 0x4B1720 (stdcall with one stack argument obj, ret 4): if obj is set and its container (table 0x794F24 at the high nibble of obj+0x20)
+   is set, removes obj from that container (S4R_RemoveNodeByKey4B1AE0). */
+void CC_STDCALL S4R_RemoveFromTable4B1720(uint8_t *obj)
+{
+    if (obj == nullptr) {
+        return;
+    }
+    uint32_t *const table = *reinterpret_cast<uint32_t *const *>(0x00794F24u);
+    uint8_t *const container = reinterpret_cast<uint8_t *>(static_cast<uintptr_t>(table[static_cast<uint32_t>(obj[0x20]) >> 4]));
+    if (container != nullptr) {
+        S4R_RemoveNodeByKey4B1AE0(container, obj);
+    }
 }

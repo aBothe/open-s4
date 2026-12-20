@@ -576,6 +576,9 @@ uint32_t CC_CDECL S4R_CInputProcessor_InfoValue(uint32_t a1, uint32_t a2, uint32
 uint32_t CC_THISCALL S4R_NodeLookup4B1BF0(uint8_t *container, uint8_t *obj); /* 0x4B1BF0 */
 uint32_t CC_THISCALL S4R_Vector8InsertN(uint8_t *vec, uint8_t *pos, uint32_t count, const uint8_t *value); /* 0x4B2370 */
 uint8_t *CC_THISCALL S4R_CollectFlagged4B1F20(uint8_t *self, uint8_t *out, uint32_t kind); /* 0x4B1F20 */
+uint8_t *CC_THISCALL S4R_CollectTagged4B1DC0(uint8_t *self, uint8_t *out, uint32_t kind); /* 0x4B1DC0 */
+void CC_THISCALL S4R_RemoveNodeByKey4B1AE0(uint8_t *self, uint8_t *obj); /* 0x4B1AE0 */
+void CC_STDCALL S4R_RemoveFromTable4B1720(uint8_t *obj); /* 0x4B1720 */
 uint8_t *CC_THISCALL S4R_CollectByKey4B1C50(uint8_t *container, uint8_t *out, uint8_t *obj); /* 0x4B1C50 */
 uint8_t *CC_STDCALL S4R_CollectByTable4B0CB0(uint8_t *out, uint8_t *obj); /* 0x4B0CB0 */
 uint32_t CC_THISCALL S4R_ScanFlagged4B1920(uint8_t *self, uint32_t key, uint32_t flag); /* 0x4B1920 */
