@@ -195,6 +195,7 @@
 #include "game/objects/CRomanCatapult.hpp"
 #include "game/objects/CVikingCatapult.hpp"
 #include "game/objects/CMayaCatapult.hpp"
+#include "game/ai/sectors/CAIKeyedRecordList.hpp"
 #include "game/ai/CAIAreaTable.hpp"
 #include "game/ai/CAIEvaluationTable.hpp"
 #include "game/ai/CAIPlayerSlotTable.hpp"
@@ -3689,6 +3690,9 @@ static const hooks::Hook kHooks[] = {
     {0x0049A900, {0x8B, 0x54, 0x24, 0x04, 0x33}, (void *)S4R_CEcoSector_Word24, "ecosector::CEcoSector::Word24 (0x49A900)"},
     {0x0049A910, {0x8B, 0x54, 0x24, 0x04, 0x33}, (void *)S4R_CEcoSector_AddToWord24, "ecosector::CEcoSector::AddToWord24 (0x49A910)"},
     {0x00509890, {0x83, 0xEC, 0x08, 0x8B, 0x54}, (void *)S4R_CTiling_SectorOfEcoSector, "game::map::CTiling::SectorOfEcoSector (0x509890)"},
+    {0x005139B0, {0x56, 0x57, 0x8B, 0x7C, 0x24}, (void *)S4R_CAINormalSectorAI_OwnsSectorStrongly, "ai::sectors::CAINormalSectorAI::OwnsSectorStrongly (0x5139B0)"},
+    {0x00513B00, {0x8B, 0x44, 0x24, 0x08, 0x56}, (void *)S4R_CAINormalSectorAI_AddChild, "ai::sectors::CAINormalSectorAI::AddChild (0x513B00)"},
+    {0x0050B530, {0x8B, 0x51, 0x04, 0xB8, 0x01}, (void *)S4R_CAIKeyedRecordList_FindIndex, "ai::sectors::CAIKeyedRecordList::FindIndex (0x50B530)"},
     /* CAIDarkTribeSectorAI: Load (slot 5) and Save (slot 6); the sub-objects' and the other slots' code stays original */
     {0x00511A90, {0x56, 0x8B, 0x74, 0x24, 0x08}, (void *)S4R_CAIDarkTribeSectorAI_Slot1, "sectors::CAIDarkTribeSectorAI::Slot1 (slot 1)"},
     {0x00510410, {0x8B, 0x4C, 0x24, 0x04, 0x85}, (void *)S4R_CAIDarkTribeSectorAI_Slot0, "sectors::CAIDarkTribeSectorAI::Slot0 (0x510410)"},

@@ -44,6 +44,7 @@
 #include "game/ai/AIObjectTable.hpp"
 #include "game/ai/AIMapCells.hpp"
 #include "game/ecosector/CEcoSectorManager.hpp"
+#include "game/map/CTiling.hpp"
 #include "game/ai/AIConstants.hpp"
 #include "game/ai/agents/CAIAgent.hpp"
 #include "game/ai/agents/CAIAgentAttack.hpp"
@@ -615,6 +616,59 @@ bool CC_THISCALL S4R_CAINormalSectorAI_Slot10(CAINormalSectorAI *self, const uin
 int32_t CC_THISCALL S4R_CAINormalSectorAI_FindChild(CAINormalSectorAI *self, uint32_t key)
 {
     return self->FindChild(key);
+}
+
+/* 0x5139B0 (thiscall, one stack argument: the key, ret 4): OwnsSectorStrongly. The owner of the sector of the key (SectorOwner,
+   a byte, zero-extended) must equal the player at +0xC of the object at kSectorRef; then the sector's Word24(1) must be 5 or
+   more (signed compare). */
+bool CAINormalSectorAI::OwnsSectorStrongly(uint32_t key)
+{
+    const char *self = reinterpret_cast<const char *>(this);
+    const char *owner = *reinterpret_cast<const char *const *>(self + kSectorRef);
+    const uint32_t ownerPlayer = *reinterpret_cast<const uint32_t *>(owner + 0x0C);
+    if (ownerPlayer != game::ecosector::CEcoSectorManager::SectorOwner(key))
+        return false;
+    return static_cast<int32_t>(game::ecosector::CEcoSectorManager::SectorWord24One(key)) >= 5;
+}
+
+/* 0x513B00 (thiscall, two stack arguments: the key and the value, ret 8): AddChild. The pair must pass SerialMatches; the children
+   are pruned; a key that is already a child is left alone; the sector of the key must be this object's sector number; the
+   sector must pass OwnsSectorStrongly. The child made by 0x507D00 (the original, cdecl: this, then the key) is stored at the
+   count, and the count rises by one. */
+void CAINormalSectorAI::AddChild(uint32_t key, uint32_t value)
+{
+    if (!game::ecosector::CEcoSectorManager::SerialMatches(key, value))
+        return;
+    PruneChildren();
+    if (HasChild(key))
+        return;
+    char *self = reinterpret_cast<char *>(this);
+    const uint32_t sectorNumber = *reinterpret_cast<const uint32_t *>(self + kSectorNumber);
+    if (game::map::CTiling::SectorOfEcoSector(static_cast<int32_t>(key)) != sectorNumber)
+        return;
+    if (!OwnsSectorStrongly(key))
+        return;
+    void *child = ((void *(CC_CDECL *)(CAINormalSectorAI *, uint32_t))0x00507D00)(this, key);
+    int32_t &count = *reinterpret_cast<int32_t *>(self + kChildCount);
+    reinterpret_cast<void **>(self + kChildren)[count] = child;
+    ++count;
+}
+
+/* 0x5139B0: thunk to CAINormalSectorAI::OwnsSectorStrongly (thiscall, one stack argument, ret 4) */
+bool CC_THISCALL S4R_CAINormalSectorAI_OwnsSectorStrongly(CAINormalSectorAI *self, uint32_t key)
+{
+    const bool result = self->OwnsSectorStrongly(key);
+    /* not a tail call: a jump at the end would hide this function's ret 4 from tools/checkrets.py */
+    __asm__ __volatile__("" ::: "memory");
+    return result;
+}
+
+/* 0x513B00: thunk to CAINormalSectorAI::AddChild (thiscall, two stack arguments, ret 8) */
+void CC_THISCALL S4R_CAINormalSectorAI_AddChild(CAINormalSectorAI *self, uint32_t key, uint32_t value)
+{
+    self->AddChild(key, value);
+    /* not a tail call: a jump at the end would hide this function's ret 8 from tools/checkrets.py */
+    __asm__ __volatile__("" ::: "memory");
 }
 
 /* 0x513A80: thunk to CAINormalSectorAI::PruneChildren (thiscall, no argument, ret 0) */

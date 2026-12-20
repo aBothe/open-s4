@@ -54,6 +54,13 @@ public:
        helper that takes the child) runs on it, the last child moves into its place and the tail is nulled. Returns false when
        no child has the key. */
     bool RemoveChild(uint32_t key);
+    /* 0x5139B0 (thiscall, one stack argument: the key, ret 4): OwnsSectorStrongly. True when the sector of the key has the owner
+       of the object at kSectorRef (its player at +0xC) and the Word24(1) of that sector is 5 or more. */
+    bool OwnsSectorStrongly(uint32_t key);
+    /* 0x513B00 (thiscall, two stack arguments: the key and the value, ret 8): AddChild. Nothing happens unless SerialMatches holds
+       for the pair, the key is not yet a child after PruneChildren, the sector of the key is this object's sector number
+       (kSectorNumber) and OwnsSectorStrongly holds. Then the child made by 0x507D00 (the original, cdecl: this, the key) is appended. */
+    void AddChild(uint32_t key, uint32_t value);
 
     /* the offsets of the embedded sub-objects (each one's first dword is its vtable pointer): group 1 (Load through vtable
        slot 0, Save through slot 1) and group 2 (Load through slot 3, Save through slot 4) */
@@ -186,6 +193,8 @@ void CC_THISCALL S4R_CAINormalSectorAI_OrderEntryToCell(game::ai::sectors::CAINo
 int32_t CC_THISCALL S4R_CAINormalSectorAI_ChooseMissionTarget(game::ai::sectors::CAINormalSectorAI *self, game::ai::taskforce::CAITaskForce *entry); /* 0x513CC0 (thiscall, ret 4) */
 int32_t CC_THISCALL S4R_CAINormalSectorAI_FindChild(game::ai::sectors::CAINormalSectorAI *self, uint32_t key); /* 0x5139F0 (thiscall, ret 4) */
 bool CC_THISCALL S4R_CAINormalSectorAI_RemoveChild(game::ai::sectors::CAINormalSectorAI *self, uint32_t key); /* 0x513A20 (thiscall, ret 4) */
+bool CC_THISCALL S4R_CAINormalSectorAI_OwnsSectorStrongly(game::ai::sectors::CAINormalSectorAI *self, uint32_t key); /* 0x5139B0 (thiscall, ret 4) */
+void CC_THISCALL S4R_CAINormalSectorAI_AddChild(game::ai::sectors::CAINormalSectorAI *self, uint32_t key, uint32_t value); /* 0x513B00 (thiscall, ret 8) */
 bool CC_THISCALL S4R_CAINormalSectorAI_HasChild(game::ai::sectors::CAINormalSectorAI *self, uint32_t key); /* 0x513970 (thiscall, ret 4) */
 void CC_THISCALL S4R_CAINormalSectorAI_PruneChildren(game::ai::sectors::CAINormalSectorAI *self); /* 0x513A80 (thiscall, ret 0) */
 bool CC_THISCALL S4R_CAINormalSectorAI_ChildRecord_PairIsValid(const game::ai::sectors::CAINormalSectorAI::ChildRecord *self); /* 0x507E10 (thiscall, ret 0) */
