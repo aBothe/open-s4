@@ -14,6 +14,7 @@
 #include "game/net/CNetGame.hpp"
 #include "game/CPlayerManager.hpp"
 #include "game/CObjectList.hpp"
+#include "util/TSparseMapU8.hpp"
 
 namespace game {
 
@@ -305,6 +306,32 @@ bool CInputProcessor::RegisterFirstSelectedInfo793F38(int)
     return false;
 }
 
+/* 0x4ACE60 (thiscall, unused; ret 4) */
+bool CInputProcessor::RegisterFirstSelectedInfo794B18(int)
+{
+    RegisterFirstSelected(reinterpret_cast<const void *>(0x00426950u), reinterpret_cast<const void *>(0x00794B18u));
+    return false;
+}
+
+/* 0x4ACEB0 (thiscall, unused; ret 4) */
+bool CInputProcessor::RegisterFirstSelectedInfo794078(int)
+{
+    RegisterFirstSelected(reinterpret_cast<const void *>(0x00426970u), reinterpret_cast<const void *>(0x00794078u));
+    return false;
+}
+
+/* 0x4ACF00 (thiscall, unused; ret 4): the icon map reset (the chains, then the counters), then the register with the record word 0 */
+bool CInputProcessor::ResetIconMapAndRegister7943E0(int)
+{
+    util::TSparseMapU8 *icons = *reinterpret_cast<util::TSparseMapU8 *const *>(0x00681CECu);
+    icons->FreeChainsButLast();
+    icons->field20 = 0;
+    icons->field24 = 0;
+    ((void (CC_CDECL *)(const void *, int, int))0x00426990)(reinterpret_cast<const void *>(0x007943E0u), 0, 0);
+    SetLogicRecordAt10(reinterpret_cast<const void *>(0x00426990u), reinterpret_cast<const void *>(0x007943E0u), 0);
+    return false;
+}
+
 }
 
 bool CC_THISCALL S4R_CInputProcessor_EmptySelectionReturnFalse(game::CInputProcessor *self, int unused)
@@ -513,6 +540,27 @@ bool CC_THISCALL S4R_CInputProcessor_RegisterFirstSelectedInfo794828(game::CInpu
 bool CC_THISCALL S4R_CInputProcessor_RegisterFirstSelectedInfo793F38(game::CInputProcessor *self, int unused)
 {
     const bool r = self->RegisterFirstSelectedInfo793F38(unused);
+    S4R_NO_TAIL_JUMP(); /* no tail jump: the thunk must end in its own ret 4 (checkrets) */
+    return r;
+}
+
+bool CC_THISCALL S4R_CInputProcessor_RegisterFirstSelectedInfo794B18(game::CInputProcessor *self, int unused)
+{
+    const bool r = self->RegisterFirstSelectedInfo794B18(unused);
+    S4R_NO_TAIL_JUMP(); /* no tail jump: the thunk must end in its own ret 4 (checkrets) */
+    return r;
+}
+
+bool CC_THISCALL S4R_CInputProcessor_RegisterFirstSelectedInfo794078(game::CInputProcessor *self, int unused)
+{
+    const bool r = self->RegisterFirstSelectedInfo794078(unused);
+    S4R_NO_TAIL_JUMP(); /* no tail jump: the thunk must end in its own ret 4 (checkrets) */
+    return r;
+}
+
+bool CC_THISCALL S4R_CInputProcessor_ResetIconMapAndRegister7943E0(game::CInputProcessor *self, int unused)
+{
+    const bool r = self->ResetIconMapAndRegister7943E0(unused);
     S4R_NO_TAIL_JUMP(); /* no tail jump: the thunk must end in its own ret 4 (checkrets) */
     return r;
 }

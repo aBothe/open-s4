@@ -169,6 +169,13 @@ public:
     bool RegisterFirstSelectedInfo794828(int unused);
     /* 0x4ACE10 (fn 0x426930, info 0x793F38): false */
     bool RegisterFirstSelectedInfo793F38(int unused);
+    /* 0x4ACE60 (fn 0x426950, info 0x794B18): false */
+    bool RegisterFirstSelectedInfo794B18(int unused);
+    /* 0x4ACEB0 (fn 0x426970, info 0x794078): false */
+    bool RegisterFirstSelectedInfo794078(int unused);
+    /* 0x4ACF00: the icon map's chains freed (all but the last of each, as the reset does), its counters +0x20 and +0x24 cleared;
+       0x426990 runs on 0x7943E0 (cdecl, info, 0, 0; original, boundary); CLogic's record at +0x18 = 0; false */
+    bool ResetIconMapAndRegister7943E0(int unused);
 
     /* 0x4AA5F0 (thiscall, no stack argument; ret): stores the vtable, releases the owned blocks, then stores the final
      * vtable 0x5D7608 and frees the block at +4. */
@@ -245,5 +252,8 @@ bool CC_THISCALL S4R_CInputProcessor_RegisterFirstSelectedInfo7940F0(game::CInpu
 bool CC_THISCALL S4R_CInputProcessor_RegisterFirstSelectedInfo794A10(game::CInputProcessor *self, int unused); /* 0x4ACD70 */
 bool CC_THISCALL S4R_CInputProcessor_RegisterFirstSelectedInfo794828(game::CInputProcessor *self, int unused); /* 0x4ACDC0 */
 bool CC_THISCALL S4R_CInputProcessor_RegisterFirstSelectedInfo793F38(game::CInputProcessor *self, int unused); /* 0x4ACE10 */
+bool CC_THISCALL S4R_CInputProcessor_RegisterFirstSelectedInfo794B18(game::CInputProcessor *self, int unused); /* 0x4ACE60 */
+bool CC_THISCALL S4R_CInputProcessor_RegisterFirstSelectedInfo794078(game::CInputProcessor *self, int unused); /* 0x4ACEB0 */
+bool CC_THISCALL S4R_CInputProcessor_ResetIconMapAndRegister7943E0(game::CInputProcessor *self, int unused); /* 0x4ACF00 */
 
 #endif
