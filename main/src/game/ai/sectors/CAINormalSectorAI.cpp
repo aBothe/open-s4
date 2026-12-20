@@ -43,6 +43,7 @@
 #include "game/ai/AILog.hpp"
 #include "game/ai/AIObjectTable.hpp"
 #include "game/ai/AIMapCells.hpp"
+#include "game/ecosector/CEcoSectorManager.hpp"
 #include "game/ai/AIConstants.hpp"
 #include "game/ai/agents/CAIAgent.hpp"
 #include "game/ai/agents/CAIAgentAttack.hpp"
@@ -495,7 +496,7 @@ bool CAINormalSectorAI::HasChild(uint32_t key)
    argument, pushed last) and value08; the result is the byte it returns. */
 bool CAINormalSectorAI::ChildRecord::PairIsValid() const
 {
-    return ((uint8_t (CC_CDECL *)(uint32_t, uint32_t))0x00509790)(key04, value08) != 0;
+    return game::ecosector::CEcoSectorManager::SerialMatches(key04, value08);
 }
 
 /* 0x513A80 (thiscall, no argument, ret 0): PruneChildren. The loop runs while the index is below the count. A child whose

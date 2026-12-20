@@ -33,6 +33,11 @@ public:
     void          Reset();                                 /* 0x49fe50: destroys all slots, empties ids */
     int           CountTakenIn(int sector);                /* 0x49ffa0 */
     void          RemoveId(int owner, unsigned id);        /* 0x4a16c0: swap with last, end -= 1 */
+    /* the sector table at 0x7798A4 (sectors by id, below 0x4000; an empty entry gives 0 or false). The serial is the dword at +0xC
+       of the sector (SetSlot writes it), the owner is the byte at +0x12 (CEcoSector::owner). */
+    static uint8_t SectorOwner(uint32_t id);                       /* 0x5097E0 (cdecl, one argument, ret 0) */
+    static uint32_t SectorSerial(uint32_t id);                     /* 0x5097C0 (cdecl, one argument, ret 0) */
+    static bool     SerialMatches(uint32_t id, uint32_t serial);   /* 0x509790 (cdecl, two arguments, ret 0) */
 
     int           flag0;                 /* +0x00: set to 1 by SetFlag0 (0x4A09D0), zeroed by Reset */
     int           minCleared;            /* +0x04: lowest index cleared by ClearSlot; 1 after Reset */
@@ -56,6 +61,11 @@ static_assert(offsetof(game::ecosector::CEcoSectorManager, slots) == 0x14, "mana
 static_assert(offsetof(game::ecosector::CEcoSectorManager, tickCounter) == 0x10014, "manager layout");
 static_assert(offsetof(game::ecosector::CEcoSectorManager, base) == 0x10018, "manager layout");
 static_assert(offsetof(game::ecosector::CEcoSectorManager, ids) == 0x1003C, "manager layout");
+
+/* hook entry points (CEcoSectorManager.cpp; cdecl) */
+uint8_t CC_CDECL S4R_CEcoSectorManager_SectorOwner(uint32_t id);                  /* 0x5097E0 (ret 0) */
+uint32_t CC_CDECL S4R_CEcoSectorManager_SectorSerial(uint32_t id);                /* 0x5097C0 (ret 0) */
+uint8_t CC_CDECL S4R_CEcoSectorManager_SerialMatches(uint32_t id, uint32_t serial); /* 0x509790 (ret 0) */
 
 void CC_THISCALL S4R_CEcoSectorManager_Update(game::ecosector::CEcoSectorManager *self);
 void CC_THISCALL S4R_CEcoSectorManager_Step(game::ecosector::CEcoSectorManager *self);
