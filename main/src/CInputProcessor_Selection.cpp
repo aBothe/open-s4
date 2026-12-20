@@ -99,7 +99,10 @@ void CInputProcessor::ClearIds()
 /* 0x4AD540 (thiscall, the kind and the sector key; ret 8). The candidates are the chain of CSettlers::Lookup(player, kind)
    for the local player. A candidate whose cell's sector key (the low word of its tile record, 0x9040FC) equals the sector gets
    0x200 and its id is appended; the walk ends at kMaxSelected. Not reproduced: the original reads the +0x2A link at a bad address
-   (a fault) when the chain holds a null id or an object that is not a settler; the rebuild ends the walk there. */
+   (a fault) when the chain holds a null id or an object that is not a settler; the rebuild ends the walk there.
+   Verified in romans1: a drag over the soldiers (`input.ps1 -Seq "ldrag:230,400,520,700"`) gives the same selection panel
+   ("Military Units", 7 soldiers, the bottom bar 16/50/18, the same markers) with the three selection hooks skipped and on
+   (build\test\sel-off.png and sel-on.png). */
 bool CInputProcessor::SelectKindInSector(int kind, uint32_t sector)
 {
     if (selectedIds.Size() >= static_cast<unsigned>(kMaxSelected)) {
