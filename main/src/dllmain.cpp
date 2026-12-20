@@ -1727,6 +1727,8 @@ static const hooks::Hook kHooks[] = {
     {0x005891F0, {0x8B, 0x44, 0x24, 0x10, 0x8B}, (void *)io::S4R_PackedBlock, "io::PackedEncoder::Block wrapper (0x5891F0; cdecl; ret 0)"},
     {0x00418530, {0x8A, 0x0D, 0xCC, 0xCD, 0x68}, (void *)S4R_FreeAnimalBlock, "game::animals::FreeBlock (0x418530; cdecl; ret 0)"},
     {0x004C1EB0, {0x8B, 0x44, 0x24, 0x04, 0x56}, (void *)S4R_SaveLoader_CopyWide, "game::savegame::CopyWide (0x4C1EB0; cdecl; three stack arguments; ret 0; returns dst)"},
+    {0x004D3160, {0xA1, 0xF8, 0x8D, 0x7B, 0x00}, (void *)S4R_CStateMDRandomMapParameters_AILevel, "game::states::addons::CStateMDRandomMapParameters::AILevel (0x4D3160; cdecl; no arguments; ret 0; eax result)"},
+    {0x00413D40, {0x53, 0x56, 0x57, 0x8B, 0x79}, (void *)S4R_CAnimal_AppendTask, "game::animals::CAnimal::AppendTask (0x413D40; thiscall; one stack argument; ret 4)"},
     {0x0042CEA0, {0x8A, 0x81, 0xB9, 0x01, 0x00}, (void *)S4R_CBuildingSiteRole_ReleaseSectorByFlag9, "game::roles::buildings::CBuildingSiteRole::ReleaseSectorByFlag9 (0x42CEA0; thiscall; one stack argument; ret 4)"},
     {0x0042CDE0, {0x8A, 0x81, 0xBB, 0x01, 0x00}, (void *)S4R_CBuildingSiteRole_ReleaseFlaggedSector, "game::roles::buildings::CBuildingSiteRole::ReleaseFlaggedSector (0x42CDE0; thiscall; one stack argument; ret 4)"},
     {0x0042CDA0, {0x8A, 0x81, 0xBB, 0x01, 0x00}, (void *)S4R_CBuildingSiteRole_ReleaseSectorIfIdle, "game::roles::buildings::CBuildingSiteRole::ReleaseSectorIfIdle (0x42CDA0; thiscall; one stack argument; ret 4)"},

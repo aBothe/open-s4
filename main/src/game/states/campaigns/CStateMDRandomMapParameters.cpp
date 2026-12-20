@@ -285,6 +285,20 @@ void CStateMDRandomMapParameters::RenderPreview(const uint16_t *src, uint16_t *d
     }
 }
 
+/* 0x4D3160 (cdecl, no arguments; ret 0): the AI level, the global at 0x7B8DF8; the value is the eax result */
+int CStateMDRandomMapParameters::AILevel()
+{
+    return GAME_VAR(int, 0x007B8DF8);
+}
+
+int CC_CDECL S4R_CStateMDRandomMapParameters_AILevel()
+{
+    const int level = game::states::addons::CStateMDRandomMapParameters::AILevel();
+    /* not a tail call: a jump at the end would hide this slot's ret from tools/checkrets.py */
+    S4R_NO_TAIL_JUMP();
+    return level;
+}
+
 /* 0x4DBC90: the map preview of the screen. The map image of the map file list object (vtable slot 14) is rendered into the
  * owner image of the dialog (control 0x7E6), which is locked during the render and unlocked after it. */
 void CStateMDRandomMapParameters::DrawPreview()

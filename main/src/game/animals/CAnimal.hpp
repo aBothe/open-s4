@@ -132,6 +132,7 @@ uint32_t CC_THISCALL S4R_KindTableCount(void *obj, int index);
 void CC_CDECL S4R_AddKindTasks(game::animals::CAnimal *animal, int kind);
 void CC_THISCALL S4R_CAnimal_SetKind(game::animals::CAnimal *self, game::animals::AnimalKind *kind);
 void CC_THISCALL S4R_CAnimal_SetRecord(game::animals::CAnimal *self, int flag);
+void CC_THISCALL S4R_CAnimal_AppendTask(game::animals::CAnimal *self, const game::simulation::CEntityTask *task); /* 0x413D40 */
 void CC_THISCALL S4R_CAnimal_SetPending(game::animals::CAnimal *self, int flag);
 void CC_THISCALL S4R_CAnimal_SetState2(game::animals::CAnimal *self, int flag);
 void CC_THISCALL S4R_CAnimal_SetState3(game::animals::CAnimal *self, int flag);

@@ -46,6 +46,9 @@ public:
        unlocks it; RenderPreview draws the map (w x h, the source image is 16 bit) and the players' icons into dst (pitch in
        bytes). Both are cdecl without arguments (DrawPreview) and five arguments (RenderPreview, ret 0). */
     static void CC_CDECL DrawPreview();                      /* 0x4dbc90 */
+    /* 0x4D3160 (cdecl, no arguments; ret 0; eax result): the AI level of the map generation, the global at 0x7B8DF8 (which the other
+       campaign states read too; the owner is this screen because its generation reads the level through this getter). */
+    static int CC_CDECL AILevel();
     static void CC_CDECL RenderPreview(const uint16_t *src, uint16_t *dst, unsigned pitch, int w, int h); /* 0x4dbd20 */
 
     /* the state block (see State) and the game name string of the screen (0x7B772C, a std::wstring of the Map Settings:
@@ -68,6 +71,7 @@ static_assert(sizeof(CStateMDRandomMapParameters::State) == 0xB8, "the state blo
 /* hook entry points: qualified calls with `this` in ECX (the state's own members, not virtual dispatch) */
 ::game::states::addons::CStateMDRandomMapParameters *CC_THISCALL S4R_CStateMDRandomMapParameters_ctor(
     ::game::states::addons::CStateMDRandomMapParameters *self, int flag);
+int CC_CDECL S4R_CStateMDRandomMapParameters_AILevel(); /* 0x4D3160 */
 bool CC_THISCALL S4R_CStateMDRandomMapParameters_Run(::game::states::addons::CStateMDRandomMapParameters *self);
 ::game::states::addons::CStateMDRandomMapParameters *CC_THISCALL S4R_CStateMDRandomMapParameters_DeletingDtor(
     ::game::states::addons::CStateMDRandomMapParameters *self, int flags);
