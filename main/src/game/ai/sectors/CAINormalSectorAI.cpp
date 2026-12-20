@@ -20,6 +20,8 @@
  *   OrderEntryToCell (0x513E90, thiscall, ret 4): orders an entry to the sector's cell (SetSubtype 3, slot 8 order, the timer key).
  *   ChooseMissionTarget (0x513CC0), FindChild (0x5139F0) and RemoveChild (0x513A20): the mission check of the suicide missions
  *   agent, and the child array's search and removal (the child's key at +4; the removal calls the child's slot 0).
+ *   HasChild (0x513970), PruneChildren (0x513A80) and ChildRecord::PairIsValid (0x507E10): the yes-or-no search, the prune loop
+ *   and the child's keep test (the cdecl test 0x509790 of key04 and value08, not named yet).
  *   Slot 10 (0x5136E0, thiscall, ret 4): a dispatch on record[0] over eight cases (types 3, 13, 14, 16, 20, 27, 28, 31; others false),
  *   calling helpers by address and the vtable slots at +0x08, +0x14, +0x1C and +0x20.
  */
@@ -489,6 +491,38 @@ bool CAINormalSectorAI::HasChild(uint32_t key)
     return FindChild(key) >= 0;
 }
 
+/* 0x507E10 (thiscall, no argument, ret 0): ChildRecord::PairIsValid. The cdecl test 0x509790 of the record's key04 (the first
+   argument, pushed last) and value08; the result is the byte it returns. */
+bool CAINormalSectorAI::ChildRecord::PairIsValid() const
+{
+    return ((uint8_t (CC_CDECL *)(uint32_t, uint32_t))0x00509790)(key04, value08) != 0;
+}
+
+/* 0x513A80 (thiscall, no argument, ret 0): PruneChildren. The loop runs while the index is below the count. A child whose
+   PairIsValid is true is kept and the index advances. Otherwise the child gets its slot 0 (the static deleting helper, stdcall,
+   the child as its argument), the count drops by one, the last child moves into the index when that was not the last, and the new
+   tail is nulled; the index does not advance then. */
+void CAINormalSectorAI::PruneChildren()
+{
+    char *self = reinterpret_cast<char *>(this);
+    ChildRecord **children = reinterpret_cast<ChildRecord **>(self + kChildren);
+    int32_t &count = *reinterpret_cast<int32_t *>(self + kChildCount);
+    int32_t index = 0;
+    while (index < count) {
+        ChildRecord *child = children[index];
+        if (child->PairIsValid()) {
+            ++index;
+            continue;
+        }
+        void *obj = child;
+        ((void (CC_STDCALL *)(void *))VFUNC(obj, 0))(obj);
+        --count;
+        if (index < count)
+            children[index] = children[count];
+        children[count] = nullptr;
+    }
+}
+
 /* 0x513A20 (thiscall, one stack argument: the key, ret 4): RemoveChild. The child found by FindChild gets its slot 0 (the static
    deleting helper, called with the child as its one stack argument, stdcall). The count drops by one, the last child moves into
    the removed index when that was not the last, and the new tail is nulled. Returns true. */
@@ -580,6 +614,20 @@ bool CC_THISCALL S4R_CAINormalSectorAI_Slot10(CAINormalSectorAI *self, const uin
 int32_t CC_THISCALL S4R_CAINormalSectorAI_FindChild(CAINormalSectorAI *self, uint32_t key)
 {
     return self->FindChild(key);
+}
+
+/* 0x513A80: thunk to CAINormalSectorAI::PruneChildren (thiscall, no argument, ret 0) */
+void CC_THISCALL S4R_CAINormalSectorAI_PruneChildren(CAINormalSectorAI *self)
+{
+    self->PruneChildren();
+    /* not a tail call: a jump at the end would hide this function's ret 0 from tools/checkrets.py */
+    __asm__ __volatile__("" ::: "memory");
+}
+
+/* 0x507E10: thunk to CAINormalSectorAI::ChildRecord::PairIsValid (thiscall, no argument, ret 0) */
+bool CC_THISCALL S4R_CAINormalSectorAI_ChildRecord_PairIsValid(const CAINormalSectorAI::ChildRecord *self)
+{
+    return self->PairIsValid();
 }
 
 /* 0x513970: thunk to CAINormalSectorAI::HasChild (thiscall, one stack argument, ret 4) */
