@@ -27,6 +27,14 @@ inline engine::SGfxRenderConfiguration &RenderConfig() { return GAME_VAR(engine:
  * byte at 0x18C38FCC): nonzero when the landscape draw takes the Direct3D path */
 inline uint32_t LandscapeHwBit() { return RenderConfig().flags & GFX_CFG_LANDSCAPE_HW; }
 
+/* the map layer that the game attaches with IGfxEngine::SetGfxLayerAccess (export 0x18C05020, which writes these three
+ * globals and sets the redraw flag): the map size in cells (the row stride), the game's cell array (4 bytes per cell,
+ * game::map::Landscape::Bytes()) and the full-redraw flag. The export is the evidence; the cell array's byte meanings
+ * are read by the landscape draw (GfxLandscapeBody.cpp, TileByte). */
+inline int32_t &LayerMapSize() { return GAME_VAR(int32_t, 0x18C39008); }
+inline uint32_t &LayerCells() { return GAME_VAR(uint32_t, 0x18C3900C); }
+inline uint8_t &LayerFullRedraw() { return GAME_VAR(uint8_t, 0x18C3906B); }
+
 /* the IDirectDraw object of the engine (the device object keeps a copy at +0x04) */
 inline void *&DirectDrawGlobal() { return GAME_VAR(void *, 0x18C40958); }
 

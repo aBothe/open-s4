@@ -45,9 +45,9 @@ bool S4R_GfxLandscapePrologue(bool &enterBody)
     enterBody = false;
 
     /* 0x18C230F6..0x18C23101 */
-    GAME_VAR(int32_t, 0x18CA07F8) = GAME_VAR(int32_t, 0x18C39008);
+    GAME_VAR(int32_t, 0x18CA07F8) = LayerMapSize();
     GAME_VAR(uint8_t, 0x18C3A504) = 1;
-    if (GAME_VAR(int32_t, 0x18C3900C) == 0)
+    if (LayerCells() == 0)
         return true; /* 0x18C2311B: mov al,1; ret */
 
     /* 0x18C23128..0x18C2313B: the float constant is 1/512 (bit 2 set) or 1/256 */
@@ -119,7 +119,7 @@ int S4R_GfxLandscapeView(uint32_t arg2, LandscapeDrawFrame &f)
 
     /* 0x18C2326D..0x18C23285: the rectangles start at -1; the flag 0x18C3906B selects the full redraw */
     int32_t dstLeft = -1, dstTop = -1, dstRight = -1, dstBottom = -1;
-    bool full = GAME_VAR(uint8_t, 0x18C3906B) != 0;
+    bool full = LayerFullRedraw() != 0;
     uint8_t flag2f = 0;
 
     if (full) {
@@ -153,11 +153,11 @@ int S4R_GfxLandscapeView(uint32_t arg2, LandscapeDrawFrame &f)
         /* 0x18C23388..0x18C233AA: a step of a full view size sets the full-redraw flag */
         int32_t absX = Abs32(ecxX);
         if (absX >= H)
-            GAME_VAR(uint8_t, 0x18C3906B) = 1;
+            LayerFullRedraw() = 1;
         int32_t fullW = RenderConfig().width;
         int32_t absY = Abs32(esi);
         if (absY >= fullW)
-            GAME_VAR(uint8_t, 0x18C3906B) = 1;
+            LayerFullRedraw() = 1;
 
         /* 0x18C233B1..0x18C233FC: the x extent of the source and the destination */
         int32_t srcLeft, srcRight, dstRightX;
@@ -209,7 +209,7 @@ int S4R_GfxLandscapeView(uint32_t arg2, LandscapeDrawFrame &f)
             return kLandscapeViewReturnTrue;
 
         /* 0x18C2349D..0x18C234EA: the self-blit moves the valid part of the previous frame */
-        if (GAME_VAR(uint8_t, 0x18C3906B) == 0) {
+        if (LayerFullRedraw() == 0) {
             void *device2 = *(void **)(GAME_VAR(uint8_t *, 0x18C664F4) + 0x38);
             f.dst[0] = dstLeft;
             f.dst[1] = dstTop;

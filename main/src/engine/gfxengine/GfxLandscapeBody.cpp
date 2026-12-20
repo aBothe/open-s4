@@ -180,7 +180,7 @@ L18C2368C:
         goto L18C236E7;
     if (ebx < 0)
         return HANDOFF(0x18C254D6);                 /* 0x18C236B5 jl */
-    if (ebx >= (int32_t)GAME_VAR(int32_t, 0x18C39008))
+    if (ebx >= (int32_t)LayerMapSize())
         return HANDOFF(0x18C254D6);                 /* 0x18C236C1 jge */
     {
         /* 0x18C236C7..0x18C236E1: edx = ebx + ((table byte * 0x66666667) >> 32) / 2, rounded to zero */
@@ -223,7 +223,7 @@ L18C23706:
         goto L18C2375C;
     if (ebx < 0)
         goto L18C23752;
-    if (ebx >= (int32_t)GAME_VAR(int32_t, 0x18C39008))
+    if (ebx >= (int32_t)LayerMapSize())
         goto L18C23752;
     {
         int64_t p = (int64_t)0x66666667 * (int64_t)GAME_VAR(uint8_t, 0x18C76790 + ebx);

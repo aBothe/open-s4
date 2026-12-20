@@ -56,7 +56,7 @@ bool S4R_GfxLandscapeDraw(uint32_t arg1, uint32_t arg2)
     uint8_t *B = reinterpret_cast<uint8_t *>(S);
     S[0x104 / 4] = arg1;
     S[0x108 / 4] = arg2;
-    S[0xF4 / 4] = GAME_VAR(uint32_t, 0x18C3900C);           /* 0x18C23112 */
+    S[0xF4 / 4] = LayerCells();           /* 0x18C23112 */
     S[0xE4 / 4] = (uint32_t)f.scaleX;
     S[0xA0 / 4] = (uint32_t)f.offsetX;
     S[0x38 / 4] = (uint32_t)f.offsetY;

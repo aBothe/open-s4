@@ -208,7 +208,7 @@ bool RebuiltGfxEngine::InitEngine(SGfxRenderConfiguration cfg, bool mmx, int &ou
     }
 
     /* hardware object rendering: the flag 2 of the configuration and the object's own flag (+0x24) */
-    GAME_VAR(uint8_t, 0x18C3906B) = 1;
+    LayerFullRedraw() = 1;
     if ((cfg.flags & 2) != 0 && hwObjectPossible != 0) {
         GAME_VAR(uint8_t, 0x18C3907A) = 1;
         GFX_TRACE("GFX ENGINE: Hardware object rendering enabled.");
