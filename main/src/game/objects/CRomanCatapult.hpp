@@ -13,10 +13,13 @@ class CRomanCatapult {
 public:
     /* 0x4645B0 (thiscall, no arguments; ret 0): the Roman body. A jump to CCatapult::DtorBody (0x463830) with the same this. */
     void DtorBody();
+    /* 0x464580 (thiscall, no arguments; ret 0): returns the dword at 0x62C210, a constant of the Roman kind (the name is a guess) */
+    uint32_t ReturnKindWord();
 };
 
 }
 
 void CC_THISCALL S4R_CRomanCatapult_DtorBody(game::simulation::CRomanCatapult *self); /* 0x4645B0 (thiscall, ret 0) */
+uint32_t CC_THISCALL S4R_CRomanCatapult_ReturnKindWord(game::simulation::CRomanCatapult *self); /* 0x464580 (thiscall, ret 0) */
 
 #endif

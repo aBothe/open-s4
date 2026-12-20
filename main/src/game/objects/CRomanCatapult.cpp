@@ -15,7 +15,18 @@ void CRomanCatapult::DtorBody()
     reinterpret_cast<CCatapult *>(this)->DtorBody();
 }
 
+/* 0x464580 (thiscall, no arguments; ret 0): ReturnKindWord. Returns the dword at 0x62C210 (the Roman kind's constant). */
+uint32_t CRomanCatapult::ReturnKindWord()
+{
+    return *reinterpret_cast<const uint32_t *>(0x0062C210);
+}
+
 } /* namespace game::simulation */
+
+uint32_t CC_THISCALL S4R_CRomanCatapult_ReturnKindWord(game::simulation::CRomanCatapult *self)
+{
+    return self->ReturnKindWord();
+}
 
 void CC_THISCALL S4R_CRomanCatapult_DtorBody(game::simulation::CRomanCatapult *self)
 {
