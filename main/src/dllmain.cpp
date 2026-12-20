@@ -196,6 +196,9 @@
 #include "game/objects/CVikingCatapult.hpp"
 #include "game/objects/CMayaCatapult.hpp"
 #include "game/objects/CTrojanCatapult.hpp"
+#include "game/objects/CVikingWarShip.hpp"
+#include "game/objects/CMayaWarShip.hpp"
+#include "game/objects/CTrojanWarShip.hpp"
 #include "game/ai/sectors/CAIKeyedRecordList.hpp"
 #include "game/ai/CAIAreaTable.hpp"
 #include "game/ai/CAIEvaluationTable.hpp"
@@ -3691,6 +3694,9 @@ static const hooks::Hook kHooks[] = {
     {0x004647A0, {0x56, 0x8B, 0xF1, 0xE8, 0x18}, (void *)S4R_CVikingCatapult_DeletingDestructor, "simulation::CVikingCatapult::DeletingDestructor (0x4647A0)"},
     {0x00464A20, {0x56, 0x8B, 0xF1, 0xE8, 0x18}, (void *)S4R_CMayaCatapult_DeletingDestructor, "simulation::CMayaCatapult::DeletingDestructor (0x464A20)"},
     {0x00464C20, {0x56, 0x8B, 0xF1, 0xE8, 0x18}, (void *)S4R_CTrojanCatapult_DeletingDestructor, "simulation::CTrojanCatapult::DeletingDestructor (0x464C20)"},
+    {0x0046D9A0, {0xA1, 0x14, 0xC5, 0x62, 0x00}, (void *)S4R_CVikingWarShip_ReturnKindWord, "simulation::CVikingWarShip::ReturnKindWord (0x46D9A0)"},
+    {0x0046DB70, {0xA1, 0x18, 0xC5, 0x62, 0x00}, (void *)S4R_CMayaWarShip_ReturnKindWord, "simulation::CMayaWarShip::ReturnKindWord (0x46DB70)"},
+    {0x0046DCD0, {0xA1, 0x1C, 0xC5, 0x62, 0x00}, (void *)S4R_CTrojanWarShip_ReturnKindWord, "simulation::CTrojanWarShip::ReturnKindWord (0x46DCD0)"},
     {0x00522DF0, {0x53, 0x8B, 0x5C, 0x24, 0x08}, (void *)S4R_CTiling_PositionOfEcoSector, "game::map::CTiling::PositionOfEcoSector (slot 11 0x522DF0)"},
     {0x00509840, {0x8B, 0x0D, 0x6C, 0x91, 0x5F}, (void *)S4R_CTiling_PositionOfEcoSectorXY, "game::map::CTiling::PositionOfEcoSectorXY (0x509840)"},
     {0x00509810, {0x8B, 0x44, 0x24, 0x04, 0x3D}, (void *)S4R_CEcoSectorManager_SectorWord24One, "ecosector::CEcoSectorManager::SectorWord24One (0x509810)"},
