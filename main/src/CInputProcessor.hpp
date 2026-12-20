@@ -160,6 +160,15 @@ public:
     /* 0x4ACD20: 0x4268D0 runs on 0x7940F0 (cdecl, the info, 0, the first selected id; original, boundary); CLogic's record at
        +0x10 = the function, +0x14 = the info, +0x18 = the first selected id; returns true */
     bool RegisterFirstSelectedInfo7940F0(int unused);
+    /* the shared body of the first-selected registers (0x4ACD20, 0x4ACD70, 0x4ACDC0, 0x4ACE10): fn(info, 0, the first selected id)
+       is run as cdecl, then CLogic's record at +0x10 = fn, +0x14 = info, +0x18 = the first selected id */
+    void RegisterFirstSelected(const void *fn, const void *info);
+    /* 0x4ACD70 (fn 0x4268F0, info 0x794A10): false */
+    bool RegisterFirstSelectedInfo794A10(int unused);
+    /* 0x4ACDC0 (fn 0x426910, info 0x794828): false */
+    bool RegisterFirstSelectedInfo794828(int unused);
+    /* 0x4ACE10 (fn 0x426930, info 0x793F38): false */
+    bool RegisterFirstSelectedInfo793F38(int unused);
 
     /* 0x4AA5F0 (thiscall, no stack argument; ret): stores the vtable, releases the owned blocks, then stores the final
      * vtable 0x5D7608 and frees the block at +4. */
@@ -233,5 +242,8 @@ bool CC_THISCALL S4R_CInputProcessor_SetGlobal7943D4AndRegister(game::CInputProc
 bool CC_THISCALL S4R_CInputProcessor_RegisterInfo794B58(game::CInputProcessor *self, int unused);            /* 0x4ACCB0 */
 bool CC_THISCALL S4R_CInputProcessor_ResetAndRegister7941A8(game::CInputProcessor *self, int unused);       /* 0x4ACCE0 */
 bool CC_THISCALL S4R_CInputProcessor_RegisterFirstSelectedInfo7940F0(game::CInputProcessor *self, int unused); /* 0x4ACD20 */
+bool CC_THISCALL S4R_CInputProcessor_RegisterFirstSelectedInfo794A10(game::CInputProcessor *self, int unused); /* 0x4ACD70 */
+bool CC_THISCALL S4R_CInputProcessor_RegisterFirstSelectedInfo794828(game::CInputProcessor *self, int unused); /* 0x4ACDC0 */
+bool CC_THISCALL S4R_CInputProcessor_RegisterFirstSelectedInfo793F38(game::CInputProcessor *self, int unused); /* 0x4ACE10 */
 
 #endif
