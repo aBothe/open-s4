@@ -250,69 +250,77 @@ static void OnZoom(CStateGame *self, const CEvn_Event *ev)
 #define SG_INT(off)  (*(int *)(me + (off)))
 #define SG_BYTE(off) (*(uint8_t *)(me + (off)))
 
-static void GuiInput(char *me, bool on)
+static void GuiInput(CStateGame *self, bool on)
 {
     engine::IGuiEngine::Current()->EnableEventInput(on);
-    SG_BYTE(0x1F) = on;
+    self->GuiInputEnabled() = on;
 }
+
+/* the mouse orders of the selection, sent to the GUI controller (the handlers are original). The names come from the
+   arguments: a click carries the key flags and a map point, a frame its corner and the press point. The drag order
+   0x1DF sends the frame's two corners while the left button is held (a guess from its use in OnMouseMove). */
+static constexpr unsigned kOrderSelectClick     = 0x1DD; /* a = key flags, b = map point (y << 16 | x) */
+static constexpr unsigned kOrderSelectFrame     = 0x1DE; /* a = corner (y << 16 | x), b = press point */
+static constexpr unsigned kOrderSelectFrameDrag = 0x1DF; /* a = map point of the cursor, b = map point of the press */
+static constexpr unsigned kOrderFrameCtrlFlag   = 0x80000000u; /* bit of a frame order while ctrl is held (wParam & 8) */
 
 /* 0x07: left button down; lParam = y << 16 | x */
 static void OnLeftDown(CStateGame *self, CEvn_Event *ev)
 {
     char *me = (char *)self;
-    if (SG_BYTE(0x1E))
+    if (self->NoTicks())
         return;
-    SG_BYTE(0xA8) = 1;
-    if (SG_BYTE(0xA9)) {
+    self->LeftButtonDown() = 1;
+    if (self->RightButtonDown()) {
         /* right button held too: scroll mode with a fixed cursor in the screen centre */
-        if (SG_BYTE(0xAA)) {
+        if (self->RightDragScrolling()) {
             engine::IGfxEngine::Current()->FixCursor(false, false);
-            ev->lParam = SG_INT(0x9C) << 16 | SG_INT(0x98);
-            ClientToScreen(g_hMainWnd, (POINT *)(me + 0x98));
-            SetCursorPos(SG_INT(0x98), SG_INT(0x9C));
-            SG_BYTE(0xAA) = 0;
+            ev->lParam = self->RightPressY() << 16 | self->RightPressX();
+            ClientToScreen(g_hMainWnd, (POINT *)&self->RightPressX());
+            SetCursorPos(self->RightPressX(), self->RightPressY());
+            self->RightDragScrolling() = 0;
         }
         engine::IGfxEngine::Current()->FixCursor(true, true);
-        SG_INT(0x90) = ev->lParam & 0xFFFF;
-        SG_INT(0x94) = ev->lParam >> 16;
-        SG_INT(0xA0) = engine::IGfxEngine::Current()->GetOutputWidth() / 2;
-        SG_INT(0xA4) = engine::IGfxEngine::Current()->GetOutputHeight() / 2;
-        ClientToScreen(g_hMainWnd, (POINT *)(me + 0xA0));
-        SetCursorPos(SG_INT(0xA0), SG_INT(0xA4));
-        SG_BYTE(0xAB) = 1;
+        self->LeftPressX() = ev->lParam & 0xFFFF;
+        self->LeftPressY() = ev->lParam >> 16;
+        self->ScrollCentreX() = engine::IGfxEngine::Current()->GetOutputWidth() / 2;
+        self->ScrollCentreY() = engine::IGfxEngine::Current()->GetOutputHeight() / 2;
+        ClientToScreen(g_hMainWnd, (POINT *)&self->ScrollCentreX());
+        SetCursorPos(self->ScrollCentreX(), self->ScrollCentreY());
+        self->CentreScrolling() = 1;
         return;
     }
     int pt[2] = {(int)(ev->lParam & 0xFFFF), (int)(ev->lParam >> 16)}, map[2];
     if (CStateGame::ScreenToMinimap(pt, map)) {
         /* click on the minimap: centre the view there */
-        if (SG_BYTE(0x1F))
-            GuiInput(me, false);
+        if (self->GuiInputEnabled())
+            GuiInput(self, false);
         int scale     = SG_INT(0x3C) >> 16;
-        SG_BYTE(0xAC) = 1;
+        self->MinimapDragging() = 1;
         SG_INT(0x34)  = (int)((unsigned)(scale * map[0] * SG_INT(0x28)) / 160);
         SG_INT(0x38)  = (int)((unsigned)(scale * map[1] * SG_INT(0x28)) / 160);
         SG_INT(0x34) -= SG_INT(0x38) / 2;
         SG_INT(0x38) /= 2;
         self->UpdateView();
-        SG_BYTE(0xA8) = 0;
+        self->LeftButtonDown() = 0;
         return;
     }
     /* start of a click or of a selection frame */
-    SG_INT(0x90) = pt[0];
+    self->LeftPressX() = pt[0];
     SetCapture(g_hMainWnd);
-    if (SG_BYTE(0x1F))
-        GuiInput(me, false);
-    SG_INT(0x94) = pt[1];
+    if (self->GuiInputEnabled())
+        GuiInput(self, false);
+    self->LeftPressY() = pt[1];
     engine::IGfxEngine::Current()->DrawRectangle(NULL, 0);
 }
 
 /* the end of the scroll mode with both buttons (shared by 0x08 and 0x0A) */
-static void EndCentreScroll(char *me)
+static void EndCentreScroll(CStateGame *self)
 {
-    SG_BYTE(0xAB) = 0;
+    self->CentreScrolling() = 0;
     engine::IGfxEngine::Current()->FixCursor(false, false);
-    ClientToScreen(g_hMainWnd, (POINT *)(me + 0x90));
-    SetCursorPos(SG_INT(0x90), SG_INT(0x94));
+    ClientToScreen(g_hMainWnd, (POINT *)&self->LeftPressX());
+    SetCursorPos(self->LeftPressX(), self->LeftPressY());
     ReleaseCapture();
 }
 
@@ -320,40 +328,40 @@ static void EndCentreScroll(char *me)
 static void OnLeftUp(CStateGame *self, const CEvn_Event *ev)
 {
     char *me = (char *)self;
-    if (SG_BYTE(0x1E))
+    if (self->NoTicks())
         return;
-    SG_BYTE(0xA9) = 0;
-    SG_BYTE(0xAC) = 0;
-    SG_BYTE(0xA8) = 0;
-    if (SG_BYTE(0xAB)) {
+    self->RightButtonDown() = 0;
+    self->MinimapDragging() = 0;
+    self->LeftButtonDown() = 0;
+    if (self->CentreScrolling()) {
         /* end of the scroll mode: the cursor goes back to where it was */
-        EndCentreScroll(me);
+        EndCentreScroll(self);
         return;
     }
     ReleaseCapture();
-    if (!SG_BYTE(0x1F))
-        GuiInput(me, true);
-    SG_BYTE(0xA8) = 0;
+    if (!self->GuiInputEnabled())
+        GuiInput(self, true);
+    self->LeftButtonDown() = 0;
     int x = (int)(ev->lParam & 0xFFFF), y = (int)(ev->lParam >> 16);
     if (x < SG_INT(0xBC))
         x = SG_INT(0xBC);
     int      type;
     unsigned a, b;
-    if ((unsigned)abs(x - SG_INT(0x90)) <= 4 && (unsigned)abs(y - SG_INT(0x94)) <= 4) {
+    if ((unsigned)abs(x - self->LeftPressX()) <= 4 && (unsigned)abs(y - self->LeftPressY()) <= 4) {
         /* a click: the map point under the press position */
         int mapX = y, mapY = 0;
-        engine::IGfxEngine::Current()->GetClosestMapPoint(SG_INT(0x90), SG_INT(0x94), mapX, mapY);
-        type = 0x1DD;
+        engine::IGfxEngine::Current()->GetClosestMapPoint(self->LeftPressX(), self->LeftPressY(), mapX, mapY);
+        type = kOrderSelectClick;
         a    = ev->wParam;
         b    = (mapY & 0xFFFF) << 16 | (mapX & 0xFFFF);
     } else {
         /* a selection frame from the press position to here */
         engine::IGfxEngine::Current()->DrawRectangle(NULL, 0);
-        b    = (unsigned)(uint16_t)SG_INT(0x94) << 16 | (uint16_t)SG_INT(0x90);
+        b    = (unsigned)(uint16_t)self->LeftPressY() << 16 | (uint16_t)self->LeftPressX();
         a    = (unsigned)((y < 0 ? 0 : y) & 0xFFFF) << 16 | ((x < 0 ? 0 : x) & 0xFFFF);
         if (ev->wParam & 8)
-            a |= 0x80000000;
-        type = 0x1DE;
+            a |= kOrderFrameCtrlFlag;
+        type = kOrderSelectFrame;
     }
     if (g_selRect.top + g_selRect.right + g_selRect.bottom + g_selRect.left == 0 && type == 0x1DE)
         return;
@@ -382,69 +390,69 @@ static void OnMouseMove(CStateGame *self, const CEvn_Event *ev)
         x = 0;
     SG_INT(0x40) = x;
     SG_INT(0x44) = y;
-    if (SG_BYTE(0xAC)) {
+    if (self->MinimapDragging()) {
         /* dragging on the minimap */
         int pt[2] = {x, y}, map[2];
         CStateGame::ScreenToMinimap(pt, map);
         return;
     }
-    if (SG_BYTE(0xAB)) {
+    if (self->CentreScrolling()) {
         /* both buttons: vertical movement zooms, the cursor stays in the centre */
         POINT p = {0, y};
         ClientToScreen(g_hMainWnd, &p);
-        int d = p.y - SG_INT(0xA4);
+        int d = p.y - self->ScrollCentreY();
         if (d > 0) {
             self->ZoomDown(d / 4);
-            SetCursorPos(SG_INT(0xA0), SG_INT(0xA4));
+            SetCursorPos(self->ScrollCentreX(), self->ScrollCentreY());
         }
         if (d < 0) {
             self->ZoomUp(-(d / 4));
-            SetCursorPos(SG_INT(0xA0), SG_INT(0xA4));
+            SetCursorPos(self->ScrollCentreX(), self->ScrollCentreY());
         }
         return;
     }
-    if (SG_BYTE(0xA8)) {
+    if (self->LeftButtonDown()) {
         /* left button held: the selection frame */
-        if (Within4(x, SG_INT(0x90)) && Within4(y, SG_INT(0x94)))
+        if (Within4(x, self->LeftPressX()) && Within4(y, self->LeftPressY()))
             return;
         if (x < SG_INT(0xBC))
             x = SG_INT(0xBC);
-        g_selRect.left   = SG_INT(0x90);
+        g_selRect.left   = self->LeftPressX();
         g_selRect.bottom = y;
-        g_selRect.top    = SG_INT(0x94);
+        g_selRect.top    = self->LeftPressY();
         g_selRect.right  = x;
         if (engine::IGfxEngine::Current()->GetCursorShape() != 3 && engine::IGfxEngine::Current()->GetCursorShape() != 6 &&
             engine::IGfxEngine::Current()->GetCursorShape() != 7 && engine::IGfxEngine::Current()->GetCursorShape() != 4)
             engine::IGfxEngine::Current()->DrawRectangle(&g_selRect, IGfxEngine::ConvertRgbToHicol(0xFF, 0xFF, 0xFF));
         int      mapX, mapY;
-        unsigned from = MapPointAt(SG_INT(0x90), SG_INT(0x94), mapX, mapY);
+        unsigned from = MapPointAt(self->LeftPressX(), self->LeftPressY(), mapX, mapY);
         unsigned to   = MapPointAt(x, y, mapX, mapY);
-        self->SendOrder(0x1DF, to, from, ::game::PlayerTable::Get().LocalPlayer(), 0, 0);
+        self->SendOrder(kOrderSelectFrameDrag, to, from, ::game::PlayerTable::Get().LocalPlayer(), 0, 0);
         return;
     }
-    if (SG_BYTE(0xA9)) {
+    if (self->RightButtonDown()) {
         /* right button held: drag scrolling, the cursor is kept in the centre */
         if (g_cfgBorderScroll && g_cfgFullscreen)
             return;
-        if (!SG_BYTE(0xAA)) {
-            if (Within4(x, SG_INT(0x98)) && Within4(y, SG_INT(0x9C)))
+        if (!self->RightDragScrolling()) {
+            if (Within4(x, self->RightPressX()) && Within4(y, self->RightPressY()))
                 return;
-            SG_BYTE(0xAA) = 1;
+            self->RightDragScrolling() = 1;
             engine::IGfxEngine::Current()->FixCursor(true, false);
             POINT p;
             GetCursorPos(&p);
             ScreenToClient(g_hMainWnd, &p);
-            SG_INT(0x98) = p.x;
-            SG_INT(0x9C) = p.y;
-            SG_INT(0xA0) = engine::IGfxEngine::Current()->GetOutputWidth() / 2;
-            SG_INT(0xA4) = engine::IGfxEngine::Current()->GetOutputHeight() / 2;
-            p.x          = SG_INT(0xA0);
-            p.y          = SG_INT(0xA4);
+            self->RightPressX() = p.x;
+            self->RightPressY() = p.y;
+            self->ScrollCentreX() = engine::IGfxEngine::Current()->GetOutputWidth() / 2;
+            self->ScrollCentreY() = engine::IGfxEngine::Current()->GetOutputHeight() / 2;
+            p.x          = self->ScrollCentreX();
+            p.y          = self->ScrollCentreY();
             ClientToScreen(g_hMainWnd, &p);
             SetCursorPos(p.x, p.y);
             return;
         }
-        int dx = x - SG_INT(0xA0), dy = y - SG_INT(0xA4);
+        int dx = x - self->ScrollCentreX(), dy = y - self->ScrollCentreY();
         int w = engine::IGfxEngine::Current()->GetOutputWidth(), h = engine::IGfxEngine::Current()->GetOutputHeight();
         if (x > w || y > h) {
             /* bug of the original kept: the centre is given in client coordinates without
@@ -455,8 +463,8 @@ static void OnMouseMove(CStateGame *self, const CEvn_Event *ev)
         SG_INT(0x34) += dx;
         SG_INT(0x38) += dy;
         self->UpdateView();
-        if (x != SG_INT(0xA0) || y != SG_INT(0xA4)) {
-            POINT p = {SG_INT(0xA0), SG_INT(0xA4)};
+        if (x != self->ScrollCentreX() || y != self->ScrollCentreY()) {
+            POINT p = {self->ScrollCentreX(), self->ScrollCentreY()};
             ClientToScreen(g_hMainWnd, &p);
             SetCursorPos(p.x, p.y);
         }
@@ -479,7 +487,7 @@ static void OnMouseMove(CStateGame *self, const CEvn_Event *ev)
 static bool OnRightDown(CStateGame *self, const CEvn_Event *ev)
 {
     char *me = (char *)self;
-    if (SG_BYTE(0x1E))
+    if (self->NoTicks())
         return true;
     int pt[2] = {(int)(ev->lParam & 0xFFFF), (int)(ev->lParam >> 16)}, map[2];
     if (CStateGame::ScreenToMinimap(pt, map)) {
@@ -493,33 +501,32 @@ static bool OnRightDown(CStateGame *self, const CEvn_Event *ev)
         /* bug of the original kept: handled, but reported as not handled */
         return false;
     }
-    SG_BYTE(0xA9) = 1;
-    if (SG_BYTE(0xA8)) {
+    self->RightButtonDown() = 1;
+    if (self->LeftButtonDown()) {
         /* left button held too: scroll mode with a fixed cursor in the screen centre */
         g_selRect.top = g_selRect.right = g_selRect.bottom = g_selRect.left = 0;
         engine::IGfxEngine::Current()->FixCursor(true, true);
-        SG_INT(0x90) = pt[0];
-        SG_INT(0x94) = pt[1];
-        SG_INT(0xA0) = engine::IGfxEngine::Current()->GetOutputWidth() / 2;
-        SG_INT(0xA4) = engine::IGfxEngine::Current()->GetOutputHeight() / 2;
-        ClientToScreen(g_hMainWnd, (POINT *)(me + 0xA0));
-        SetCursorPos(SG_INT(0xA0), SG_INT(0xA4));
-        SG_BYTE(0xAB) = 1;
+        self->LeftPressX() = pt[0];
+        self->LeftPressY() = pt[1];
+        self->ScrollCentreX() = engine::IGfxEngine::Current()->GetOutputWidth() / 2;
+        self->ScrollCentreY() = engine::IGfxEngine::Current()->GetOutputHeight() / 2;
+        ClientToScreen(g_hMainWnd, (POINT *)&self->ScrollCentreX());
+        SetCursorPos(self->ScrollCentreX(), self->ScrollCentreY());
+        self->CentreScrolling() = 1;
         return true;
     }
     SetCapture(g_hMainWnd);
-    if (SG_BYTE(0x1F))
-        GuiInput(me, false);
-    SG_INT(0x98) = ev->lParam & 0xFFFF;
-    SG_INT(0x9C) = ev->lParam >> 16;
+    if (self->GuiInputEnabled())
+        GuiInput(self, false);
+    self->RightPressX() = ev->lParam & 0xFFFF;
+    self->RightPressY() = ev->lParam >> 16;
     return true;
 }
 
 /* 0x0E: mouse wheel; wParam = delta << 16 | key flags. Five zoom steps per notch */
 static void OnWheel(CStateGame *self, const CEvn_Event *ev)
 {
-    char *me = (char *)self;
-    if (SG_BYTE(0x1E))
+    if (self->NoTicks())
         return;
     int16_t delta = (int16_t)(ev->wParam >> 16);
     /* bug of the original kept: the shift flag (4) is tested, but both branches do the same */
@@ -532,28 +539,27 @@ static void OnWheel(CStateGame *self, const CEvn_Event *ev)
 /* 0x0A: right button up: an order to the map point where the button was pressed */
 static void OnRightUp(CStateGame *self, const CEvn_Event *ev)
 {
-    char *me = (char *)self;
-    if (SG_BYTE(0x1E) || !SG_BYTE(0xA9))
+    if (self->NoTicks() || !self->RightButtonDown())
         return;
-    SG_BYTE(0xA9) = 0;
-    SG_BYTE(0xA8) = 0;
-    if (SG_BYTE(0xAB)) {
-        EndCentreScroll(me);
+    self->RightButtonDown() = 0;
+    self->LeftButtonDown() = 0;
+    if (self->CentreScrolling()) {
+        EndCentreScroll(self);
         return;
     }
     ReleaseCapture();
-    if (!SG_BYTE(0x1F))
-        GuiInput(me, true);
-    if (SG_BYTE(0xAA)) {
+    if (!self->GuiInputEnabled())
+        GuiInput(self, true);
+    if (self->RightDragScrolling()) {
         /* end of drag scrolling: the cursor goes back to where it was */
-        SG_BYTE(0xAA) = 0;
+        self->RightDragScrolling() = 0;
         engine::IGfxEngine::Current()->FixCursor(false, false);
-        ClientToScreen(g_hMainWnd, (POINT *)(me + 0x98));
-        SetCursorPos(SG_INT(0x98), SG_INT(0x9C));
+        ClientToScreen(g_hMainWnd, (POINT *)&self->RightPressX());
+        SetCursorPos(self->RightPressX(), self->RightPressY());
         return;
     }
     int mapX, mapY;
-    if (engine::IGfxEngine::Current()->GetClosestMapPoint(SG_INT(0x98), SG_INT(0x9C), mapX, mapY) < 0 || mapX <= 0 || mapY <= 0)
+    if (engine::IGfxEngine::Current()->GetClosestMapPoint(self->RightPressX(), self->RightPressY(), mapX, mapY) < 0 || mapX <= 0 || mapY <= 0)
         mapX = mapY = 0;
     unsigned flags = ev->wParam;
     if (flags == 0x18)
@@ -765,7 +771,7 @@ static bool TabOrUnhandled(const CEvn_Event *ev)
 static bool SetGfxMode(CStateGame *self, int mode)
 {
     char *me = (char *)self;
-    if (SG_BYTE(0xA8) || SG_BYTE(0xA9))
+    if (self->LeftButtonDown() || self->RightButtonDown())
         return false;
     if (!S4R_CheckGfxMode(mode) || g_cfgGfxMode == mode)
         return true;

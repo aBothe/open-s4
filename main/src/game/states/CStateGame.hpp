@@ -35,7 +35,7 @@ public:
     uint8_t  &CatchUp() { return *((uint8_t *)this + 0x1C); }  /* run up to 840 ticks in one frame */
     uint8_t  &Timed() { return *((uint8_t *)this + 0x1D); }    /* 0: render only, no game ticks */
     uint8_t  &NoTicks() { return *((uint8_t *)this + 0x1E); }
-    uint8_t  &ClockHeld() { return *((uint8_t *)this + 0xAA); }  /* nonzero: the game clock is held (guessed name) */  /* 1: timed rendering, but no game ticks */
+    uint8_t  &RightDragScrolling() { return *((uint8_t *)this + 0xAA); } /* 1 while the right button scrolls the view (OnMouseMove, OnRightDown, OnRightUp) */
     int      &Field70() { return *(int *)((char *)this + 0x70); }
     uint8_t  &SendSync() { return *((uint8_t *)this + 0x84); } /* send the random seed and the 0xFA6 value */
     uint8_t  &FrameDrawn() { return *((uint8_t *)this + 0x85); } /* set by DrawGame */
@@ -63,13 +63,29 @@ public:
     void    ApplyOptions();                 /* 0x4c6ce0: write the panels' values to the settings and save them */
     void    ApplySoundOptions();            /* 0x4c7230: set the sound volumes and the music from the panels' values */
     void    CheatCommand(msvc6::MsvcString text);  /* 0x4c70d0 (ret 0x10): the chat line "!win" ends the game for the team */
-    bool    ClockRunning();                 /* 0x4c73d0: neither ClockHeld nor NoTicks */
+    bool    ClockRunning();                 /* 0x4c73d0: not while the right button scrolls (RightDragScrolling) nor with NoTicks */
     bool    TicksAllowed();                 /* 0x4c7520 (this = *0xA32A04) */
     void    SendOrder(int type, unsigned a, unsigned b, int player, int c18, int c1c); /* 0x4c65c0 (ret 0x18) */
     static bool ScreenToMinimap(const int *pt, int *out); /* 0x4c6690 (ret 8) */
     void    *Session20() { return (char *)this + 0x20; }       /* object tested by 0x5839F0 */
     int     &ResultTeam() { return *(int *)((char *)this + 0x58); } /* compared with the local player's team */
     uint8_t &EndRequested() { return *((uint8_t *)this + 0xDB); } /* set by HandleEvent on event 0x17 */
+
+    /* mouse input state, written by the handlers of CStateGame_Input.cpp (OnLeftDown, OnLeftUp, OnRightDown, ...).
+       The names come from the code that sets and reads each byte (guesses where marked). */
+    uint8_t &GuiInputEnabled() { return *((uint8_t *)this + 0x1F); } /* set with IGuiEngine::EnableEventInput by GuiInput */
+    uint8_t &LeftButtonDown() { return *((uint8_t *)this + 0xA8); }  /* 1 from the left press until its release */
+    uint8_t &RightButtonDown() { return *((uint8_t *)this + 0xA9); } /* 1 from the right press until its release */
+    uint8_t &CentreScrolling() { return *((uint8_t *)this + 0xAB); } /* both buttons: the cursor is fixed in the screen centre */
+    uint8_t &MinimapDragging() { return *((uint8_t *)this + 0xAC); } /* the press was on the minimap; cleared by the release */
+    /* 0x90/0x94 and 0x98/0x9C are reused: the centre scroll (both buttons) writes the left press point into 0x90/0x94
+       and drag scrolling overwrites 0x98/0x9C with the cursor position, which OnRightUp restores. */
+    int     &LeftPressX() { return *(int *)((char *)this + 0x90); }   /* the left press point (the centre press in centre scroll) */
+    int     &LeftPressY() { return *(int *)((char *)this + 0x94); }
+    int     &RightPressX() { return *(int *)((char *)this + 0x98); }  /* the right press point; the cursor position once drag scrolling starts */
+    int     &RightPressY() { return *(int *)((char *)this + 0x9C); }
+    int     &ScrollCentreX() { return *(int *)((char *)this + 0xA0); } /* the screen centre the cursor is held at while scrolling */
+    int     &ScrollCentreY() { return *(int *)((char *)this + 0xA4); }
 };
 }
 void CC_THISCALL S4R_CStateGame_OnGameEnd(::game::states::game::CStateGame *self);
