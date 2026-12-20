@@ -4116,3 +4116,58 @@ uint8_t *CC_THISCALL S4R_CollectByKey4B1C50(uint8_t *container, uint8_t *out, ui
     ((void (CC_CDECL *)(void *))0x005AFEF6u)(tBegin);
     return out;
 }
+
+/* 0x4B0CB0 (table forwarder to 0x4B1C50; stdcall with out and obj, ret 8; returns out): the container is the entry of the table at 0x794F24
+   selected by the high nibble of the byte at obj+0x20; the collector runs with that container as ecx. */
+uint8_t *CC_STDCALL S4R_CollectByTable4B0CB0(uint8_t *out, uint8_t *obj)
+{
+    const uint32_t index = static_cast<uint32_t>(obj[0x20]) >> 4;
+    uint32_t *const table = *reinterpret_cast<uint32_t *const *>(0x00794F24u);
+    uint8_t *const container = reinterpret_cast<uint8_t *>(static_cast<uintptr_t>(table[index]));
+    S4R_CollectByKey4B1C50(container, out, obj);
+    return out;
+}
+
+/* 0x4B1920 (stdcall ret 8 with the caller's ecx passed through as this, which the collector 0x4B1F20 reads; key and flag on the stack;
+   returns 1 when a collected slot has key as its second dword, else 0). It collects into a local block, scans [begin, end) with stride 8
+   for the second dword == key, then frees begin (also when null). The original's eax after the call to free is not reproduced: the port
+   returns 0 or 1 only. */
+uint32_t CC_THISCALL S4R_ScanFlagged4B1920(uint8_t *self, uint32_t key, uint32_t flag)
+{
+    uint8_t block[16] = {};
+    S4R_CollectFlagged4B1F20(self, block, flag);
+    uint8_t *const begin = *reinterpret_cast<uint8_t *const *>(block + 4);
+    uint8_t *const end = *reinterpret_cast<uint8_t *const *>(block + 8);
+    bool found = false;
+    for (uint8_t *p = begin; p != end; p += 8) {
+        if (*reinterpret_cast<const uint32_t *>(p + 4) == key) {
+            found = true;
+            break;
+        }
+    }
+    /* 0x5AFEF6: operator delete (cdecl, one argument: begin, called even when it is null) */
+    ((void (CC_CDECL *)(void *))0x005AFEF6u)(begin);
+    return found ? 1u : 0u;
+}
+
+/* 0x4B1980 (stdcall ret 0xC with the caller's ecx passed through as this; out, key and flag on the stack; returns 1 when a collected slot
+   has key as its second dword, else 0). On a hit, *out = the first dword of that slot's element, written before begin is freed. The
+   original's eax after the call to free is not reproduced: the port returns 0 or 1 only. */
+uint32_t CC_THISCALL S4R_ScanFlagged4B1980(uint8_t *self, uint8_t *out, uint32_t key, uint32_t flag)
+{
+    uint8_t block[16] = {};
+    S4R_CollectFlagged4B1F20(self, block, flag);
+    uint8_t *const begin = *reinterpret_cast<uint8_t *const *>(block + 4);
+    uint8_t *const end = *reinterpret_cast<uint8_t *const *>(block + 8);
+    bool found = false;
+    for (uint8_t *p = begin; p != end; p += 8) {
+        if (*reinterpret_cast<const uint32_t *>(p + 4) == key) {
+            *reinterpret_cast<uint32_t *>(out) = *reinterpret_cast<const uint32_t *>(p);
+            found = true;
+            break;
+        }
+    }
+    /* 0x5AFEF6: operator delete (cdecl, one argument: begin, called even when it is null) */
+    ((void (CC_CDECL *)(void *))0x005AFEF6u)(begin);
+    return found ? 1u : 0u;
+}
