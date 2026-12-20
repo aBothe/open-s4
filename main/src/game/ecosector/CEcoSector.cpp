@@ -98,6 +98,35 @@ void CEcoSector::AddToWord24(int index, int amount)
 #define g_ecoSectorClassWord GAME_VAR(uint32_t, 0x0064FFF8)
 uint32_t CEcoSector::ClassWord() { return g_ecoSectorClassWord; }
 
+/* 0x49E210 (thiscall, no arguments; ret 0): ReleaseV198Entries. Each 16-byte record of v198 frees its pointer at +4 (the free is
+   called even for zero) and its words +4, +8 and +0xC are zeroed; then the array (begin) is freed and the three words of v198
+   are zeroed. The free is the CRT's (0x5AFEF6). */
+void CEcoSector::ReleaseV198Entries()
+{
+    typedef void (CC_CDECL *FreeFn)(void *);
+    const FreeFn freeBlock = reinterpret_cast<FreeFn>(0x005AFEF6);
+    uint8_t *record = reinterpret_cast<uint8_t *>(static_cast<uintptr_t>(v198.begin));
+    uint8_t *recordsEnd = reinterpret_cast<uint8_t *>(static_cast<uintptr_t>(v198.end));
+    for (; record != recordsEnd; record += 0x10) {
+        uint32_t *words = reinterpret_cast<uint32_t *>(record);
+        freeBlock(reinterpret_cast<void *>(static_cast<uintptr_t>(words[1])));
+        words[1] = 0;
+        words[2] = 0;
+        words[3] = 0;
+    }
+    freeBlock(reinterpret_cast<void *>(static_cast<uintptr_t>(v198.begin)));
+    v198.begin = 0;
+    v198.end = 0;
+    v198.capacity = 0;
+}
+
+void CC_THISCALL S4R_CEcoSector_ReleaseV198Entries(game::ecosector::CEcoSector *self)
+{
+    self->ReleaseV198Entries();
+    /* not a tail call: a jump at the end would hide this slot's ret from tools/checkrets.py */
+    S4R_NO_TAIL_JUMP();
+}
+
 int CC_THISCALL S4R_CEcoSector_FirstId(CEcoSector *self, int slot) { return self->FirstId(slot); }
 uint32_t CC_THISCALL S4R_CEcoSector_ClassWord(CEcoSector *self) { return self->ClassWord(); }
 void CC_THISCALL S4R_CEcoSector_Push(CEcoSector *self, int slot, unsigned id) { self->Push(slot, id); }

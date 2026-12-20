@@ -3,6 +3,7 @@
 #define S4R_CECOSECTOR_HPP
 
 #include "msvc6.h"
+#include "game/ecosector/EcoVector.hpp"
 #include "msvc6_stream.h"
 #include "game/ecosector/CGoodTransportPriority.hpp"
 #include "game/ecosector/supply/CBuildingSupplyPriority.hpp"
@@ -36,12 +37,17 @@ public:
     void ChangeSupplyPriority(game::simulation::GoodKind good, game::simulation::BuildingKind building, int8_t change); /* 0x49cc90 (ret 0xC) */
     void GetTransportPriorities(info::CTransportpriorityInfo *record);  /* 0x49ccb0 (ret 4) */
     void ChangeTransportPriority(game::simulation::GoodKind good, int change); /* 0x49cce0 (ret 8) */
+    /* 0x49E210 (thiscall, no arguments; ret 0): every 16-byte record of v198 frees the pointer at its +4 (the free is called even
+       for zero) and its words +4, +8 and +0xC are zeroed; then the array itself is freed and the three words of v198 are zeroed. */
+    void ReleaseV198Entries();
 
     char     pad0[0x12];
     uint8_t  owner;                      /* +0x12: the player */
     char     pad13[0xAA - 0x13];
     uint16_t slotHead[1];                /* +0xAA: first id per slot (more than the slots 0 and 1 exist) */
-    char     padAC[0x22C - 0xAC];
+    char     padAC[0x198 - 0xAC];
+    EcoVector v198;                      /* +0x198: a list of 16-byte records; each record's pointer at +4 is freed by ReleaseV198Entries */
+    char     pad1A8[0x22C - 0x1A8];
     supply::CBuildingSupplyPriority supplyPriority;  /* +0x22C */
     CGoodTransportPriority          transportPriority; /* +0x240 */
     char     pad2A4[0x2AC - 0x2A4];
@@ -50,7 +56,10 @@ public:
 static_assert(offsetof(CEcoSector, supplyPriority) == 0x22C, "CEcoSector::supplyPriority");
 static_assert(offsetof(CEcoSector, transportPriority) == 0x240, "CEcoSector::transportPriority");
 static_assert(offsetof(CEcoSector, stock) == 0x2AC, "CEcoSector::stock");
+static_assert(offsetof(CEcoSector, v198) == 0x198, "CEcoSector::v198");
 }
+
+void CC_THISCALL S4R_CEcoSector_ReleaseV198Entries(game::ecosector::CEcoSector *self); /* 0x49E210 */
 
 uint32_t CC_THISCALL S4R_CEcoSector_ClassWord(game::ecosector::CEcoSector *self);
 int  CC_THISCALL S4R_CEcoSector_FirstId(game::ecosector::CEcoSector *self, int slot);
