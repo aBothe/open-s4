@@ -393,6 +393,23 @@ void CC_THISCALL S4R_CGameScriptManager_DeletingDtor(game::script::CGameScriptMa
         operator delete(self);
 }
 
+/* 0x47DA20 (thiscall, no arguments; ret 0): the thunk of RunBuffer. The body calls lua_doBuffer directly; the original calls
+   its stdcall wrapper 0x47F100, whose status result this caller discards, so the effect is the same. */
+void CC_THISCALL S4R_CGameScriptManager_RunBuffer(game::script::CGameScriptManager *self)
+{
+    self->RunBuffer();
+    /* not a tail call: a jump at the end would hide this slot's ret from tools/checkrets.py */
+    S4R_NO_TAIL_JUMP();
+}
+
+/* 0x47DA40 (thiscall, no arguments; ret 0): the thunk of RegisterFunctions */
+void CC_THISCALL S4R_CGameScriptManager_RegisterFunctions(game::script::CGameScriptManager *self)
+{
+    self->RegisterFunctions();
+    /* not a tail call: a jump at the end would hide this slot's ret from tools/checkrets.py */
+    S4R_NO_TAIL_JUMP();
+}
+
 /* 0x47D910 (thiscall, no arguments; ret 0): the thunk of ClearHandlers; the body is a plain ret */
 void CC_THISCALL S4R_CGameScriptManager_ClearHandlers(game::script::CGameScriptManager *self)
 {
