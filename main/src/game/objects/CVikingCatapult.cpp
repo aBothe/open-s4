@@ -20,8 +20,24 @@ void CVikingCatapult::DtorBody()
     reinterpret_cast<CCatapult *>(this)->DtorBody();
 }
 
+/* 0x4647A0 (thiscall, one stack argument: the flags, ret 4): DeletingDestructor. */
+void *CVikingCatapult::DeletingDestructor(uint32_t flags)
+{
+    DtorBody();
+    if (flags & 1u)
+        ((void(CC_CDECL *)(void *))0x00464900)(this);
+    return this;
+}
+
 } /* namespace game::simulation */
 
+void *CC_THISCALL S4R_CVikingCatapult_DeletingDestructor(game::simulation::CVikingCatapult *self, uint32_t flags)
+{
+    void *result = self->DeletingDestructor(flags);
+    /* not a tail call: a jump at the end would hide this function's ret 4 from tools/checkrets.py */
+    __asm__ __volatile__("" ::: "memory");
+    return result;
+}
 void CC_THISCALL S4R_CVikingCatapult_DtorBody(game::simulation::CVikingCatapult *self)
 {
     self->DtorBody();

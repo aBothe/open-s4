@@ -15,11 +15,15 @@ public:
     uint32_t ReturnKindWord();
     /* 0x4647C0 (thiscall, no arguments; ret 0): the Viking body. A jump to CCatapult::DtorBody (0x463830) with the same this. */
     void DtorBody();
+    /* 0x4647A0 (thiscall, one stack argument: the flags, ret 4): the scalar deleting destructor. DtorBody runs; when bit 0 of the
+       flags is set the object is released by the free helper 0x464900 (called by address, cdecl: the object). Returns the object. */
+    void *DeletingDestructor(uint32_t flags);
 };
 
 }
 
 uint32_t CC_THISCALL S4R_CVikingCatapult_ReturnKindWord(game::simulation::CVikingCatapult *self); /* 0x464780 (thiscall, ret 0) */
 void CC_THISCALL S4R_CVikingCatapult_DtorBody(game::simulation::CVikingCatapult *self); /* 0x4647C0 (thiscall, ret 0) */
+void *CC_THISCALL S4R_CVikingCatapult_DeletingDestructor(game::simulation::CVikingCatapult *self, uint32_t flags); /* 0x4647A0 (thiscall, ret 4) */
 
 #endif
