@@ -272,6 +272,23 @@ void game::simulation::CStatistic::CountPlayerSlot(uint32_t player, uint32_t slo
     ++*reinterpret_cast<uint32_t *>(block + 0x220u);
 }
 
+/* 0x4B8F80 (thiscall, three stack arguments: the player, the slot and the amount; ret 0xC): the player's second slot table
+   (dwords from +0xAB8, index = slot) and the dword at +0xB64 of the player's block go up by the amount. The +0xB64 field's
+   name is not known (dummy). The only caller, CProductionPileRole::CountStatistics (0x41C270), is void. */
+void game::simulation::CStatistic::AddToSlot(uint32_t player, uint32_t slot, uint32_t amount)
+{
+    uint8_t *block = reinterpret_cast<uint8_t *>(this) + player * 0x1128u;
+    reinterpret_cast<uint32_t *>(block + 0xAB8u)[slot] += amount;
+    *reinterpret_cast<uint32_t *>(block + 0xB64u) += amount;
+}
+
+CC_THISCALL void S4R_CStatistic_AddToSlot(game::simulation::CStatistic *self, uint32_t player, uint32_t slot, uint32_t amount)
+{
+    self->AddToSlot(player, slot, amount);
+    /* not a tail call: a jump at the end would hide this slot's ret from tools/checkrets.py */
+    S4R_NO_TAIL_JUMP();
+}
+
 /* 0x4B91A0 */
 void CC_THISCALL S4R_CStatistic_CountPlayerSlot(game::simulation::CStatistic *self, uint32_t player, uint32_t slot)
 {

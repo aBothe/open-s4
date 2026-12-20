@@ -1727,6 +1727,7 @@ static const hooks::Hook kHooks[] = {
     {0x005891F0, {0x8B, 0x44, 0x24, 0x10, 0x8B}, (void *)io::S4R_PackedBlock, "io::PackedEncoder::Block wrapper (0x5891F0; cdecl; ret 0)"},
     {0x00418530, {0x8A, 0x0D, 0xCC, 0xCD, 0x68}, (void *)S4R_FreeAnimalBlock, "game::animals::FreeBlock (0x418530; cdecl; ret 0)"},
     {0x004C1EB0, {0x8B, 0x44, 0x24, 0x04, 0x56}, (void *)S4R_SaveLoader_CopyWide, "game::savegame::CopyWide (0x4C1EB0; cdecl; three stack arguments; ret 0; returns dst)"},
+    {0x004B8F80, {0x8B, 0x44, 0x24, 0x04, 0x56}, (void *)S4R_CStatistic_AddToSlot, "game::simulation::CStatistic::AddToSlot (0x4B8F80; thiscall; three stack arguments; ret 0xC)"},
     {0x0047DA20, {0x8B, 0x51, 0x14, 0x85, 0xD2}, (void *)S4R_CGameScriptManager_RunBuffer, "game::script::CGameScriptManager::RunBuffer (0x47DA20; thiscall; ret 0)"},
     {0x0047DA40, {0x56, 0x8B, 0x71, 0x0C, 0x57}, (void *)S4R_CGameScriptManager_RegisterFunctions, "game::script::CGameScriptManager::RegisterFunctions (0x47DA40; thiscall; ret 0)"},
     {0x0047D910, {0x56, 0x57, 0x8D, 0x51, 0x1C}, (void *)S4R_CGameScriptManager_ClearHandlers, "game::script::CGameScriptManager::ClearHandlers (0x47D910; thiscall; ret 0)"},
