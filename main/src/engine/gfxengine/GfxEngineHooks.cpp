@@ -14,6 +14,9 @@
 
 namespace engine::gfxengine {
 
+/* the rebuilt landscape draw (GfxLandscapeDrawTop.cpp), hooked at 0x18C230F0 */
+bool S4R_GfxLandscapeDraw(uint32_t arg1, uint32_t arg2);
+
 namespace {
 
 /* trampolines with the calling convention of the original entry (the rebuilt bodies are plain C++ functions) */
@@ -53,6 +56,9 @@ bool CC_THISCALL HookInitCommon(GfxDevice *self)
 /* IGfxEngine accessors: stdcall (this first), as their exports */
 bool CC_STDCALL HookIsGuiMode(IGfxEngine *self) { return RebuiltGfxEngine::From(self)->IsGuiMode(); }
 int CC_STDCALL HookGetGfxMode(IGfxEngine *self) { return RebuiltGfxEngine::From(self)->GetGfxMode(); }
+
+/* 0x18C230F0: the landscape draw, cdecl, two stack arguments (GfxLandscapeDrawTop.cpp) */
+bool CC_CDECL HookLandscapeDraw(uint32_t arg1, uint32_t arg2) { return engine::gfxengine::S4R_GfxLandscapeDraw(arg1, arg2); }
 int CC_STDCALL HookGetOutputWidth(IGfxEngine *self) { return RebuiltGfxEngine::From(self)->GetOutputWidth(); }
 int CC_STDCALL HookGetOutputHeight(IGfxEngine *self) { return RebuiltGfxEngine::From(self)->GetOutputHeight(); }
 bool CC_STDCALL HookIsGfxEngineRebuilded(IGfxEngine *self) { return RebuiltGfxEngine::From(self)->IsGfxEngineRebuilded(); }
@@ -154,6 +160,7 @@ const GfxHook kGfxHooks[] = {
     {0x18C05E10, {0xA1, 0xD8, 0x8F, 0xC3, 0x18}, (void *)HookGetOutputWidth, "GetOutputWidth"},
     {0x18C05E20, {0xA1, 0xDC, 0x8F, 0xC3, 0x18}, (void *)HookGetOutputHeight, "GetOutputHeight"},
     {0x18C06B30, {0x8B, 0x0D, 0xF4, 0x64, 0xC6}, (void *)HookIsGfxEngineRebuilded, "IsGfxEngineRebuilded"},
+    {0x18C230F0, {0x81, 0xEC, 0xF0, 0x00, 0x00}, (void *)HookLandscapeDraw, "LandscapeDraw"},
     {0x18C0FA30, {0xA1, 0xAC, 0x8F, 0xC3, 0x18}, (void *)HookGetCursorShape, "GetCursorShape"},
     {0x18C06D20, {0x8A, 0x44, 0x24, 0x08, 0xA2}, (void *)HookEnableIconLayer, "EnableIconLayer"},
     {0x18C0FA50, {0xA0, 0xA8, 0x8F, 0xC3, 0x18}, (void *)HookIsCursorVisible, "IsCursorVisible"},
