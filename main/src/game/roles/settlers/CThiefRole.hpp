@@ -52,6 +52,11 @@ public:
        0x45D8A0 (the list is freed) runs, then the object is freed when bit 1 of the flags is set. Returns this. */
     CThiefRole *ScalarDelete(unsigned flags);
 
+    /* 0x45D8A0 (thiscall, no arguments; ret 0): the destructor body. The vptr becomes 0x5C98C0, every node of the queue is
+       unlinked and freed (the count at +0x38 goes down by one per node), the sentinel is freed and the queue's sentinel and
+       count are zeroed; then the base destructor body ISelectableSettlerRole::ResetBaseVtable (0x452CB0) runs. */
+    void DtorBody();
+
     /* 0x45DB70 (slot 3, thiscall, one argument: the settler; ret 4): the queue reset. The settler's walk registration
        (0x526010), then, when the list has entries, the settler's mark word +0x48 = 0xFFFF and its queue ref +0x58 = the
        role's kind30 field; the cursor +0x5C becomes the first node, moved on by the role's byteC count; the counter and the
@@ -131,6 +136,7 @@ bool CC_STDCALL S4R_CThiefRole_CellOfOwnerTeam(game::simulation::ObjectBase *set
 int CC_THISCALL S4R_CThiefRole_RoleId(game::roles::settlers::CThiefRole *self);
 uint32_t CC_THISCALL S4R_CThiefRole_Slot0Value(game::roles::settlers::CThiefRole *self);
 game::roles::settlers::CThiefRole *CC_THISCALL S4R_CThiefRole_ScalarDelete(game::roles::settlers::CThiefRole *self, unsigned flags);
+void CC_THISCALL S4R_CThiefRole_DtorBody(game::roles::settlers::CThiefRole *self); /* 0x45D8A0 */
 void *CC_THISCALL S4R_CThiefRole_CreateTask(game::roles::settlers::CThiefRole *self, game::simulation::ObjectBase *settler);
 void CC_THISCALL S4R_CThiefRole_Assign(game::roles::settlers::CThiefRole *self, game::roles::RoleEvent *ev);
 void CC_THISCALL S4R_CThiefRole_QueueStep(game::roles::settlers::CThiefRole *self, game::simulation::ObjectBase *settler);

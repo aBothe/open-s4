@@ -94,6 +94,75 @@ void CEcoSector::AddToWord24(int index, int amount)
     words[index] = (uint16_t)sum;
 }
 
+/* 0x49C2C0 (thiscall, one argument: the key, ret 4): KeyValueByte. The table at 0x64FFE0 (8-byte entries, key then value; the
+   first zero key ends it). The index of the first entry whose key is the argument (or of the zero-key entry), its value is the
+   slot; a value of -1 gives 0, otherwise the signed byte at +0x2A9 + slot of this sector. */
+int32_t CEcoSector::KeyValueByte(uint32_t key)
+{
+    const uint32_t *const table = reinterpret_cast<const uint32_t *>(0x0064FFE0);
+    uint32_t index = 0;
+    if (table[0] != 0) {
+        for (;;) {
+            if (table[index * 2] == key)
+                break;
+            ++index;
+            if (table[index * 2] == 0)
+                break;
+        }
+    }
+    const int32_t slot = static_cast<int32_t>(table[index * 2 + 1]);
+    if (slot == -1)
+        return 0;
+    return static_cast<int8_t>(reinterpret_cast<const uint8_t *>(this)[0x2A9 + slot]);
+}
+
+int32_t CC_THISCALL S4R_CEcoSector_KeyValueByte(CEcoSector *self, uint32_t key)
+{
+    const int32_t result = self->KeyValueByte(key);
+    /* not a tail call: a jump at the end would hide this slot's ret from tools/checkrets.py */
+    S4R_NO_TAIL_JUMP();
+    return result;
+}
+
+/* 0x49BF00 (thiscall, two stack arguments: the key and the value; ret 8): KeyedSectorByte. The table at 0x64FFB0 is scanned as in
+   KeyValueByte, and the last key read stays in eax (the match, or 0). A slot of -1 returns that key. Otherwise the clamp
+   0x49BCF0 (thiscall, the word, the byte and the value; ret 0xC) gets the word at 0x72CDD8 + 4 * (67 * owner + the key) and the
+   signed byte at +0x2A4 + slot; its result is stored as a byte and returned in full. */
+int32_t CEcoSector::KeyedSectorByte(uint32_t key, int32_t value)
+{
+    typedef int32_t (CC_THISCALL *ClampFn)(void *self, uint32_t word, int32_t byteValue, int32_t amount);
+    const ClampFn clamp = reinterpret_cast<ClampFn>(0x0049BCF0);
+    const uint32_t *const table = reinterpret_cast<const uint32_t *>(0x0064FFB0);
+    uint32_t lastKey = table[0];
+    uint32_t index = 0;
+    if (lastKey != 0) {
+        for (;;) {
+            if (lastKey == key)
+                break;
+            ++index;
+            lastKey = table[index * 2];
+            if (lastKey == 0)
+                break;
+        }
+    }
+    const int32_t slot = static_cast<int32_t>(table[index * 2 + 1]);
+    if (slot == -1)
+        return static_cast<int32_t>(lastKey);
+    const uint32_t word = reinterpret_cast<const uint32_t *>(0x0072CDD8)[67 * static_cast<uint32_t>(owner) + table[index * 2]];
+    uint8_t *const byteSlot = reinterpret_cast<uint8_t *>(this) + 0x2A4 + slot;
+    const int32_t result = clamp(this, word, static_cast<int8_t>(*byteSlot), value);
+    *byteSlot = static_cast<uint8_t>(result);
+    return result;
+}
+
+int32_t CC_THISCALL S4R_CEcoSector_KeyedSectorByte(CEcoSector *self, uint32_t key, int32_t value)
+{
+    const int32_t result = self->KeyedSectorByte(key, value);
+    /* not a tail call: a jump at the end would hide this slot's ret from tools/checkrets.py */
+    S4R_NO_TAIL_JUMP();
+    return result;
+}
+
 /* 0x497D90 (ret 0): the class word of CEcoSector, the value that start-up stores in the global 0x64FFF8 */
 #define g_ecoSectorClassWord GAME_VAR(uint32_t, 0x0064FFF8)
 uint32_t CEcoSector::ClassWord() { return g_ecoSectorClassWord; }
