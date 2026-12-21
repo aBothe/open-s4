@@ -138,6 +138,8 @@ public:
     /* 0x41F880 (thiscall, no arguments; ret 0): the after-load step. Kind 1 with word +0x0C 0x2F and kind 2 with 0x30 call the tiling
        object's virtual slot 5 (the kind is byte +0x20 & 0xF). */
     void AfterLoadStep();
+    /* 0x41FBA0 (thiscall, one stack argument: the low byte of value; ret 4): the removal step of a building whose health ran out (see SubHealthByRole). Sends a removal event on the event path, else clears the cell entry of a kind-8 building and calls the tiling and role slots; then stores value in byte +0x25 and removes the map object unless the event path ran. Returns nothing the callers use. */
+    void RemoveFromMap(uint8_t value);
 
     void LogicUpdate();
 
@@ -221,6 +223,7 @@ game::simulation::CBuilding *CC_THISCALL S4R_CBuilding_Construct(game::simulatio
                                                                  uint8_t roleOwned, game::roles::IBuildingRole *role, int id);
 game::simulation::CBuilding *CC_THISCALL S4R_CBuilding_ConstructForLoad(game::simulation::CBuilding *self, void *stream);
 void CC_THISCALL S4R_CBuilding_AfterLoadStep(game::simulation::CBuilding *self); /* 0x41F880 (ret 0) */
+void CC_THISCALL S4R_CBuilding_RemoveFromMap41FBA0(game::simulation::CBuilding *self, uint32_t value); /* 0x41FBA0 (ret 4) */
 void CC_THISCALL S4R_CBuilding_LogicUpdate(game::simulation::CBuilding *self);
 int32_t CC_THISCALL S4R_CBuilding_ReturnGlobal628180(game::simulation::CBuilding *self);
 uint32_t CC_THISCALL S4R_CBuilding_FootprintCellIndex(game::simulation::CBuilding *self);

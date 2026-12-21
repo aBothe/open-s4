@@ -258,6 +258,131 @@ void CBuilding::AfterLoadStep()
     }
 }
 
+namespace {
+
+/* the CEvn_Event that the original builds on its stack for SendAMessage (0x24 bytes) */
+struct RemoveEvent41FBA0 {
+    uint32_t vtable;     /* +0x00: the CEvn_Event vtable (the global at 0x5C10A8) */
+    uint32_t type;       /* +0x04: 0x38 */
+    uint32_t hallKind;   /* +0x08: the high nibble of the building's byte +0x20 */
+    uint32_t zero;       /* +0x0C */
+    uint32_t value;      /* +0x10: the dword at the pointer stored at engine + 0x18, or 0 */
+    uint8_t  flag;       /* +0x14 */
+    uint8_t  pad[3];
+    uint32_t sehPrev;    /* +0x18: the SEH chain head at entry (the original keeps its frame record in this stack slot) */
+    uint32_t reserved1C; /* +0x1C: not written by the original's event code */
+    int32_t  pending;    /* +0x20: 0 before the send, -1 after */
+};
+static_assert(sizeof(RemoveEvent41FBA0) == 0x24, "RemoveEvent41FBA0 size");
+
+/* the function pointer at vtable slot `slot` of obj (the slots are dwords, slot n at +4n) */
+uintptr_t VSlot41FBA0(const void *obj, uint32_t slot)
+{
+    return *reinterpret_cast<const uintptr_t *>(*reinterpret_cast<const uintptr_t *>(obj) + 4u * slot);
+}
+
+uint32_t SehHead41FBA0()
+{
+    uint32_t head = 0;
+    __asm__ volatile("movl %%fs:0, %0" : "=r"(head));
+    return head;
+}
+
+} // namespace
+
+/* 0x41FBA0 (thiscall, one stack argument: the low byte of value; ret 4). The removal step; see the header. The game state
+   at 0x7B65C0 is read without a null check, as the original reads it. The original's SEH frame is not modelled. */
+void CBuilding::RemoveFromMap(uint8_t value)
+{
+    const uint32_t x = static_cast<uint32_t>(pos.x) & 0xFFFFu;
+    const int32_t  y = pos.Y();
+    const uint32_t hallX = static_cast<uint32_t>(byte20) >> 4;
+    bool eventPath = false;
+
+    const uint8_t *game = *reinterpret_cast<const uint8_t *const *>(0x007B65C0u);
+    if (word0C == 0x33 && *reinterpret_cast<const uint32_t *>(game + 0x2B8) == 0xBu) {
+        const uint32_t state = *reinterpret_cast<const uint32_t *>(game + 0x2B4);
+        eventPath = state == 0xFu || state == 4u;
+    }
+
+    if (eventPath) {
+        RemoveEvent41FBA0 ev = {};
+        ev.vtable   = *reinterpret_cast<const uint32_t *>(0x005C10A8u);
+        ev.type     = 0x38u;
+        ev.hallKind = hallX;
+        ev.zero     = 0u;
+        const uint32_t engine = *reinterpret_cast<const uint32_t *>(0x00A32A10u);
+        uint32_t value32 = 0u;
+        if (engine != 0u) {
+            const uint32_t link = *reinterpret_cast<const uint32_t *>(static_cast<uintptr_t>(engine) + 0x18u);
+            if (link != 0u) {
+                value32 = *reinterpret_cast<const uint32_t *>(static_cast<uintptr_t>(link));
+            }
+        }
+        ev.value    = value32;
+        ev.flag     = 0u;
+        ev.sehPrev  = SehHead41FBA0();
+        ev.pending  = 0;
+        /* SendAMessage: an import, stdcall with (engine, event); the callee pops its arguments */
+        ((void(CC_STDCALL *)(void *, void *))*reinterpret_cast<const uint32_t *>(0x005C10A4u))(
+            reinterpret_cast<void *>(static_cast<uintptr_t>(engine)), &ev);
+        ev.vtable  = *reinterpret_cast<const uint32_t *>(0x005C10A8u);
+        ev.pending = -1;
+        uint32_t *table = reinterpret_cast<uint32_t *>(0x007D1B60u + 0x90u * hallX + 4u);
+        const uint32_t kK = 0x536034CFu;
+        *table = ((*table - kK) | 1u) + kK;
+    } else {
+        /* the cell entry of a kind-8 building is cleared */
+        const uint32_t cell = ((uint32_t(CC_THISCALL *)(void *))0x00472930u)(this);
+        const uint16_t *grid = reinterpret_cast<const uint16_t *>(static_cast<uintptr_t>(*reinterpret_cast<const uint32_t *>(0x00681E08u)));
+        const uint32_t id = grid[cell];
+        if (static_cast<int32_t>(id) > 0 && ((uint32_t(CC_CDECL *)(uint32_t))0x00402D90u)(id) != 0u) {
+            const uint32_t again = ((uint32_t(CC_THISCALL *)(void *))0x00472930u)(this);
+            uint16_t *writable = reinterpret_cast<uint16_t *>(static_cast<uintptr_t>(*reinterpret_cast<const uint32_t *>(0x00681E08u)));
+            writable[again] = 0;
+        }
+        ((void(CC_THISCALL *)(void *))0x0041FE40u)(this);
+
+        /* the tiling object's slot 4 with the removal state: the kind selects the constants */
+        uint32_t first  = 0x4Du;
+        uint32_t second = 0x5Au;
+        if (word0C != 0x31) {
+            const uint32_t index = 83u * (byte20 & 0xFu) + word0C;
+            const uint8_t *type = reinterpret_cast<const uint8_t *>(static_cast<uintptr_t>(0x0068CFB0u + 848u * index));
+            const int32_t area = (static_cast<int8_t>(type[0x37]) - static_cast<int8_t>(type[0x36]))
+                               * (static_cast<int8_t>(type[0x35]) - static_cast<int8_t>(type[0x34]));
+            first  = area < 0x5A ? 0x3Fu : 0x3Du;
+            second = area < 0x5A ? 0x5Bu : 0x5Au;
+        }
+        const uint8_t *tiling = reinterpret_cast<const uint8_t *>(static_cast<uintptr_t>(
+            *reinterpret_cast<const uint32_t *>(0x00A32A28u)) + 0x24u);
+        ((void(CC_THISCALL *)(void *, uint32_t, uint32_t, uint32_t, uint32_t, uint32_t, uint32_t, uint32_t))VSlot41FBA0(tiling, 4))(
+            const_cast<uint8_t *>(tiling), first, second, x, static_cast<uint32_t>(y), 0u, 0u, 0u);
+    }
+
+    /* the role's slot 25 with this object, then the map cell word (kinds other than 3) */
+    ((void(CC_THISCALL *)(void *, void *))VSlot41FBA0(role, 25))(role, this);
+    if ((byte20 & 0xFu) != 3u) {
+        const uint32_t cell = ((uint32_t(CC_THISCALL *)(void *))0x00420290u)(this);
+        const uint16_t w = reinterpret_cast<const uint16_t *>(static_cast<uintptr_t>(*reinterpret_cast<const uint32_t *>(0x00681DFCu)))[cell];
+        const uint32_t h = *reinterpret_cast<const uint32_t *>(0x009040FCu + 20u * w) >> 16;
+        void *owner = reinterpret_cast<void *>(static_cast<uintptr_t>(*reinterpret_cast<const uint32_t *>(0x007798A4u + 4u * h)));
+        ((void(CC_THISCALL *)(void *, uint32_t))0x0049C8A0u)(owner, static_cast<uint32_t>(id));
+    }
+
+    /* the message for the active player's hall kind */
+    if (hallX == *reinterpret_cast<const uint32_t *>(0x007D2080u)) {
+        ((void(CC_CDECL *)(uint32_t, uint32_t, uint32_t, uint32_t))0x004F5E80u)(0x9A6u, hallX, x, static_cast<uint32_t>(y));
+    }
+
+    byte25 = value;
+    if (!eventPath) {
+        ((void(CC_THISCALL *)(void *, uint32_t, uint32_t))0x00476070u)(
+            *reinterpret_cast<void *const *>(static_cast<uintptr_t>(0x00A32A2Cu)), static_cast<uint32_t>(id), 0u);
+    }
+    ((void(CC_THISCALL *)(void *))VSlot41FBA0(role, 11))(role);
+    byte25 = 0;
+}
 /* 0x4203B0 */
 void CBuilding::LogicUpdate()
 {
@@ -782,4 +907,11 @@ bool CC_CDECL S4R_CBuilding_StateTest(unsigned typeIndex)
     const bool r = game::simulation::CBuilding::StateTest(typeIndex);
     S4R_NO_TAIL_JUMP();
     return r;
+}
+/* 0x41FBA0 (thiscall, one stack argument; ret 4) */
+void CC_THISCALL S4R_CBuilding_RemoveFromMap41FBA0(game::simulation::CBuilding *self, uint32_t value)
+{
+    self->RemoveFromMap(static_cast<uint8_t>(value));
+    /* not a tail call: a jump at the end would hide this function's ret 4 from tools/checkrets.py */
+    S4R_NO_TAIL_JUMP();
 }
