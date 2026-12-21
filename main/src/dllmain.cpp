@@ -4060,6 +4060,7 @@ static const hooks::Hook kHooks[] = {
     {0x00509840, {0x8B, 0x0D, 0x6C, 0x91, 0x5F}, (void *)S4R_CTiling_PositionOfEcoSectorXY, "game::map::CTiling::PositionOfEcoSectorXY (0x509840)"},
     {0x00509810, {0x8B, 0x44, 0x24, 0x04, 0x3D}, (void *)S4R_CEcoSectorManager_SectorWord24One, "ecosector::CEcoSectorManager::SectorWord24One (0x509810)"},
     {0x0049A900, {0x8B, 0x54, 0x24, 0x04, 0x33}, (void *)S4R_CEcoSector_Word24, "ecosector::CEcoSector::Word24 (0x49A900)"},
+    {0x0049A960, {0x8B, 0x44, 0x24, 0x04, 0x56}, (void *)S4R_EntryChainSum49A960, "entry object chain sum (0x49A960; thiscall; one stack argument; ret 4; eax result)"},
     {0x0049A910, {0x8B, 0x54, 0x24, 0x04, 0x33}, (void *)S4R_CEcoSector_AddToWord24, "ecosector::CEcoSector::AddToWord24 (0x49A910)"},
     {0x00509890, {0x83, 0xEC, 0x08, 0x8B, 0x54}, (void *)S4R_CTiling_SectorOfEcoSector, "game::map::CTiling::SectorOfEcoSector (0x509890)"},
     {0x005139B0, {0x56, 0x57, 0x8B, 0x7C, 0x24}, (void *)S4R_CAINormalSectorAI_OwnsSectorStrongly, "ai::sectors::CAINormalSectorAI::OwnsSectorStrongly (0x5139B0)"},

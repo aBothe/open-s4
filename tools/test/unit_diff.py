@@ -9,6 +9,7 @@
 #   game::objects::ObjectPairOwnerCheck 0x43CB10 (fake objects in the table at 0x738A4C, a fake global object at 0x66063C)
 #   the six forwarders 0x4268D0..0x426970 (their targets are replaced by the same recording stubs in both runs)
 #   the cursor owner search 0x458000 (ring scan over the grid and the object table)
+#   the entry object chain sum 0x49A960 (linked chain of objects, vtable slot 0x28)
 import random, struct, sys, os
 import pefile
 from unicorn import Uc, UcError, UC_ARCH_X86, UC_MODE_32
@@ -25,7 +26,7 @@ EBASE, DBASE = exe.OPTIONAL_HEADER.ImageBase, dll.OPTIONAL_HEADER.ImageBase
 
 FORWARDERS = [0x4268D0, 0x4268F0, 0x426910, 0x426930, 0x426950, 0x426970]
 TARGETS = [0x41E0B0, 0x436E20, 0x436FF0, 0x43D720, 0x43D5E0, 0x43A630]
-WANTED = {0x588820, 0x4036E0, 0x43CB10, 0x458000} | set(FORWARDERS)
+WANTED = {0x588820, 0x4036E0, 0x43CB10, 0x458000, 0x49A960} | set(FORWARDERS)
 
 
 def read_hooks():
@@ -206,6 +207,23 @@ def scenario_cursor(m, fields, width, grid_vals, recs, owner_bytes, player):
     return m.call(0x458000, 0, (), 0)
 
 
+def scenario_chain(m, self_ids, objects, index):
+    """0x49A960: self_ids are the 16-bit ids at +0x130; objects maps id -> (value of vtable slot 0x28, next id at +0x2A)"""
+    self_obj = m.alloc(0x200)
+    for i, v in enumerate(self_ids):
+        m.u.mem_write(self_obj + 0x130 + 2 * i, struct.pack('<H', v))
+    for oid, (value, nxt) in objects.items():
+        code = m.alloc(8)
+        m.u.mem_write(code, b'\xB8' + struct.pack('<I', value) + b'\xC3')   # mov eax, value; ret
+        vtbl = m.alloc(0x40)
+        m.w32(vtbl + 0x28, code)
+        obj = m.alloc(0x40)
+        m.w32(obj, vtbl)
+        m.u.mem_write(obj + 0x2A, struct.pack('<H', nxt))
+        m.w32(TABLE + 4 * oid, obj)
+    return m.call(0x49A960, self_obj, (index,), 4)
+
+
 def main():
     rnd = random.Random(1)
     allok = True
@@ -256,6 +274,21 @@ def main():
         allok &= compare('cursor owner 0x458000 trial %d' % trial, pair)
         count += 1
     print('cursor trials that returned an object: %d of 120' % cursor_hits)
+    chain_hits = 0
+    for trial in range(120):
+        r = random.Random(2000 + trial)
+        self_ids = [r.randrange(0, 9) for _ in range(4)]
+        objects = {}
+        for oid in range(1, 9):
+            nxt = r.choice([0] + list(range(oid + 1, 9)))   # strictly increasing chains: no cycles
+            objects[oid] = (r.randrange(0, 0x10000), nxt)
+        index = r.randrange(0, 4)
+        pair = [scenario_chain(Machine(x), self_ids, objects, index) for x in (False, True)]
+        if pair[0]:
+            chain_hits += 1
+        allok &= compare('chain sum 0x49A960 trial %d' % trial, pair)
+        count += 1
+    print('chain trials with a nonzero sum: %d of 120' % chain_hits)
     print('%d scenarios' % count)
     print('ALL IDENTICAL' if allok else 'FAILURES')
     return 0 if allok else 1

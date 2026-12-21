@@ -546,6 +546,23 @@ uint32_t CEcoManager::Slot38(const void *record, uint32_t argument)
     return ((uint32_t(CC_THISCALL *)(void *, uint32_t))0x0049A900)(entry, argument);
 }
 
+/* 0x49A960 (thiscall, one stack argument: the index, ret 4; returns eax): the sum of the vtable slot 0x28 results over a chain of
+   objects. The chain starts at the word of the index in the table at +0x130 (16-bit ids); each id is an index into the object table
+   0x738A4C, and the next id is the word at +0x2A of its object. The type of self is not named yet (the callers call it by address). */
+uint32_t CC_THISCALL S4R_EntryChainSum49A960(uint8_t *self, uint32_t index)
+{
+    uint32_t id = *reinterpret_cast<const uint16_t *>(self + 0x130u + 2u * index);
+    uint32_t sum = 0;
+    while (id != 0) {
+        void *const object = reinterpret_cast<void *const *>(0x00738A4Cu)[id];
+        void *const vtable = *reinterpret_cast<void *const *>(object);
+        const void *const slot = reinterpret_cast<void *const *>(vtable)[0x28u / 4u];
+        sum += ((uint32_t(CC_THISCALL *)(void *))slot)(object);
+        id = *reinterpret_cast<const uint16_t *>(static_cast<const uint8_t *>(reinterpret_cast<void *const *>(0x00738A4Cu)[id]) + 0x2Au);
+    }
+    return sum;
+}
+
 /* 0x4F91A0 (slot 36, thiscall, two stack arguments: a record whose dword at +4 is an index, and an argument; ret 8): the
    callee 0x49A960 (thiscall, one stack argument, ret 4) on the entry at that index in kEntryPointerTable, with the argument
    pushed; the callee's result is returned. Called by address: the entry's type is not named yet */
