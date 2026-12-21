@@ -591,6 +591,9 @@ uint32_t CC_THISCALL S4R_VectorDwordInsertN(uint8_t *vec, uint8_t *pos, uint32_t
 void CC_CDECL S4R_InitTables4B0AA0(uint8_t flag); /* 0x4B0AA0 */
 void CC_CDECL S4R_ReleaseTables4B0AD0(void); /* 0x4B0AD0 */
 uint32_t CC_THISCALL S4R_LinkBlockNode4B19E0(uint8_t *self, uint8_t *src); /* 0x4B19E0 */
+uint32_t CC_STDCALL S4R_CompareObjectsGrid4B17F0(uint32_t id1, uint32_t id2); /* 0x4B17F0 */
+uint32_t CC_STDCALL S4R_FindMatchedId4B0CF0(uint8_t *a1, uint8_t *a2, uint8_t *a3); /* 0x4B0CF0 */
+void CC_THISCALL S4R_ResetEventTables4AA550(uint8_t *self); /* 0x4AA550 */
 uint8_t *CC_THISCALL S4R_CollectByKey4B1C50(uint8_t *container, uint8_t *out, uint8_t *obj); /* 0x4B1C50 */
 uint8_t *CC_STDCALL S4R_CollectByTable4B0CB0(uint8_t *out, uint8_t *obj); /* 0x4B0CB0 */
 uint32_t CC_THISCALL S4R_ScanFlagged4B1920(uint8_t *self, uint32_t key, uint32_t flag); /* 0x4B1920 */

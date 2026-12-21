@@ -4544,3 +4544,140 @@ uint32_t CC_THISCALL S4R_LinkBlockNode4B19E0(uint8_t *self, uint8_t *src)
     }
     return kind;
 }
+
+/* 0x4B17F0 (stdcall with two object ids on the stack, ret 8; returns eax): both ids index the object table at 0x738A4C (no range check). An
+   object is valid when it is set and its byte at +0xA is 8. When the first is invalid, the result is 0. When the second is invalid or the
+   kinds (word at +0xC) differ, the result is the first object's pointer with its low byte cleared (the original leaves the upper bits and
+   sets al = 0; callers are assumed to test al). Otherwise the result is the grid comparison of the dwords at +0x50 (kind 0x20) or +0x4C
+   (other kinds): each dword is (y in the high word, signed; x in the low word); each cell gives a record index from the uint16 map at
+   0x681DFC (row width 0x6829A8); the 20-byte records at 0x9040FC are equal when their first words match; the result is 1 or 0. */
+static uint32_t GridCellRecord4B17F0(uint32_t position)
+{
+    const int32_t width = *reinterpret_cast<const int32_t *>(0x006829A8u);
+    const uint16_t *const map = *reinterpret_cast<const uint16_t *const *>(0x00681DFCu);
+    const int32_t y = static_cast<int32_t>(position) >> 16;
+    const uint32_t x = position & 0xFFFFu;
+    const int32_t index = y * width + static_cast<int32_t>(x);
+    return map[index];
+}
+
+uint32_t CC_STDCALL S4R_CompareObjectsGrid4B17F0(uint32_t id1, uint32_t id2)
+{
+    uint8_t *const a = *reinterpret_cast<uint8_t *const *>(0x00738A4Cu + id1 * 4u);
+    const bool aValid = a != nullptr && a[0xA] == 8;
+    uint8_t *const b = *reinterpret_cast<uint8_t *const *>(0x00738A4Cu + id2 * 4u);
+    const bool bValid = b != nullptr && b[0xA] == 8;
+    if (!aValid) {
+        return 0u;
+    }
+    const uint32_t aPointer = static_cast<uint32_t>(reinterpret_cast<uintptr_t>(a));
+    if (!bValid || *reinterpret_cast<const uint16_t *>(a + 0xC) != *reinterpret_cast<const uint16_t *>(b + 0xC)) {
+        return aPointer & ~0xFFu;
+    }
+    const uint32_t offset = (*reinterpret_cast<const uint16_t *>(a + 0xC) == 0x20u) ? 0x50u : 0x4Cu;
+    const uint32_t p = *reinterpret_cast<const uint32_t *>(a + offset);
+    const uint32_t q = *reinterpret_cast<const uint32_t *>(b + offset);
+    const uint32_t cellP = GridCellRecord4B17F0(p);
+    const uint32_t cellQ = GridCellRecord4B17F0(q);
+    const uint32_t recP = 0x009040FCu + cellP * 20u;
+    const uint32_t recQ = 0x009040FCu + cellQ * 20u;
+    const uint32_t wordP = *reinterpret_cast<const uint32_t *>(static_cast<uintptr_t>(recP));
+    const uint32_t wordQ = *reinterpret_cast<const uint32_t *>(static_cast<uintptr_t>(recQ));
+    return ((wordP ^ wordQ) & 0xFFFFu) == 0u ? 1u : 0u;
+}
+
+/* 0x4B0CF0 (stdcall with three stack arguments a1, a2, a3, ret 0xC; returns an id or 0; SEH frame with handler 0x5B6A20, dropped here:
+   the state slot is never read by the body). a1 is the container of the outer collection and the out slot of the inner scan (its first
+   dword is overwritten with -1 before each call, as the original does); a2 is the container of the scans; a3 is the object whose tag is the
+   word at +0xC. The outer collection (0x4B1C50) gives pairs {key, value}; for each pair the scan 0x4B1920 must hit, the inner collection
+   (0x4B1DC0, tag) is searched: each entry's value is scanned (0x4B1980, out a1), the grid comparison (0x4B17F0) must match the pair's key
+   against a1's id, and both objects (valid by id, type byte 8) get their +0x58 values (0x43DEE0) and counts (0x441CD0) compared; a match
+   returns the inner entry's key. The inner buffer is freed after its loop, the outer buffer on every exit. The original's own frees
+   (operator delete 0x5AFEF6) are called through their address. */
+uint32_t CC_STDCALL S4R_FindMatchedId4B0CF0(uint8_t *a1, uint8_t *a2, uint8_t *a3)
+{
+    if (a1 == nullptr || a2 == nullptr || a3 == nullptr) {
+        return 0u;
+    }
+    const uint32_t tag = *reinterpret_cast<const uint16_t *>(a3 + 0xC);
+    uint8_t outer[16] = {};
+    S4R_CollectByKey4B1C50(a1, outer, a3);
+    uint8_t *const outerBegin = *reinterpret_cast<uint8_t *const *>(outer + 4);
+    uint8_t *const outerEnd = *reinterpret_cast<uint8_t *const *>(outer + 8);
+    /* 0x5AFEF6: operator delete (cdecl, one argument: the block) */
+    const auto deleteBlock = [](void *block) { ((void (CC_CDECL *)(void *))0x005AFEF6u)(block); };
+    uint32_t result = 0u;
+    for (uint8_t *o = outerBegin; o != outerEnd; o += 8) {
+        const uint32_t oKey = *reinterpret_cast<const uint32_t *>(o);
+        const uint32_t oValue = *reinterpret_cast<const uint32_t *>(o + 4);
+        if (S4R_ScanFlagged4B1920(a2, oValue, tag) == 0u) {
+            continue;
+        }
+        uint8_t inner[16] = {};
+        S4R_CollectTagged4B1DC0(a2, inner, tag);
+        uint8_t *const innerBegin = *reinterpret_cast<uint8_t *const *>(inner + 4);
+        uint8_t *const innerEnd = *reinterpret_cast<uint8_t *const *>(inner + 8);
+        for (uint8_t *i = innerBegin; i != innerEnd; i += 8) {
+            const uint32_t iKey = *reinterpret_cast<const uint32_t *>(i);
+            const uint32_t iValue = *reinterpret_cast<const uint32_t *>(i + 4);
+            *reinterpret_cast<uint32_t *>(a1) = 0xFFFFFFFFu;
+            if (S4R_ScanFlagged4B1980(a2, a1, oValue, tag) == 0u) {
+                continue;
+            }
+            const uint32_t aId = *reinterpret_cast<const uint32_t *>(a1);
+            if (S4R_CompareObjectsGrid4B17F0(oKey, aId) == 0u) {
+                continue;
+            }
+            uint8_t *objA = *reinterpret_cast<uint8_t *const *>(0x00738A4Cu + aId * 4u);
+            if (objA != nullptr && objA[0xA] != 8) {
+                objA = nullptr;
+            }
+            uint8_t *const objB = *reinterpret_cast<uint8_t *const *>(0x00738A4Cu + oKey * 4u);
+            if (objB == nullptr || objB[0xA] != 8) {
+                continue;
+            }
+            if (objA == nullptr) {
+                continue;
+            }
+            /* 0x43DEE0: thiscall, one argument, ret 4 (int result) */
+            const int32_t r1 = ((int32_t (CC_THISCALL *)(uint8_t *, uint32_t))0x0043DEE0u)(objA + 0x58, iValue);
+            const int32_t r2 = ((int32_t (CC_THISCALL *)(uint8_t *, uint32_t))0x0043DEE0u)(objB + 0x58, oValue);
+            /* 0x441CD0: thiscall, no arguments, ret 0 (int result) */
+            const int32_t n1 = ((int32_t (CC_THISCALL *)(uint8_t *))0x00441CD0u)(objA + 0x58);
+            const int32_t n2 = ((int32_t (CC_THISCALL *)(uint8_t *))0x00441CD0u)(objB + 0x58);
+            if (r2 >= 0x10 && r1 >= r2) {
+                result = (n2 * 8 >= r2 && n1 * 8 >= r1) ? iKey : 0u;
+                deleteBlock(innerBegin);
+                deleteBlock(outerBegin);
+                return result;
+            }
+        }
+        deleteBlock(innerBegin);
+    }
+    deleteBlock(outerBegin);
+    return 0u;
+}
+
+/* 0x4AA550 (thiscall, no stack argument, ret 0; the original also overwrites its first stack slot with the old end of the table at this+0x5C,
+   which its only real caller (0x4A9961, inside a SEH function) never reads; the port does not write it): if this+8 holds a list, the list is
+   cleared (S4R_ListClear), its block freed (operator delete 0x5AFEF6) and this+8 set to 0; the event list is then rebuilt
+   (S4R_CInputProcessor_BuildEventList); the global word vector at 0x794C10 takes the end of 0x794C0C (the copy between the two ends is empty
+   in the original); this+0x5C takes this+0x58; this+0x4C, +0x64, +0x18, +0x1C are zeroed and the byte at +0x6A is cleared. */
+void CC_THISCALL S4R_ResetEventTables4AA550(uint8_t *self)
+{
+    uint8_t *const list = *reinterpret_cast<uint8_t *const *>(self + 8);
+    if (list != nullptr) {
+        S4R_ListClear(list);
+        /* 0x5AFEF6: operator delete (cdecl, one argument: the block) */
+        ((void (CC_CDECL *)(void *))0x005AFEF6u)(list);
+        *reinterpret_cast<uint32_t *>(self + 8) = 0u;
+    }
+    S4R_CInputProcessor_BuildEventList(reinterpret_cast<game::CInputProcessor *>(self));
+    *reinterpret_cast<uint32_t *>(0x00794C10u) = *reinterpret_cast<const uint32_t *>(0x00794C0Cu);
+    *reinterpret_cast<uint32_t *>(self + 0x5C) = *reinterpret_cast<const uint32_t *>(self + 0x58);
+    *reinterpret_cast<uint32_t *>(self + 0x4C) = 0u;
+    *reinterpret_cast<uint32_t *>(self + 0x64) = 0u;
+    *(self + 0x6A) = 0u;
+    *reinterpret_cast<uint32_t *>(self + 0x18) = 0u;
+    *reinterpret_cast<uint32_t *>(self + 0x1C) = 0u;
+}
