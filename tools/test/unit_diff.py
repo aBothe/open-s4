@@ -27,7 +27,7 @@ EBASE, DBASE = exe.OPTIONAL_HEADER.ImageBase, dll.OPTIONAL_HEADER.ImageBase
 
 FORWARDERS = [0x4268D0, 0x4268F0, 0x426910, 0x426930, 0x426950, 0x426970]
 TARGETS = [0x41E0B0, 0x436E20, 0x436FF0, 0x43D720, 0x43D5E0, 0x43A630]
-WANTED = {0x588820, 0x4036E0, 0x43CB10, 0x458000, 0x49A960, 0x457800, 0x457620, 0x49BEB0, 0x427610, 0x518730, 0x4AF230, 0x4B0240, 0x4B0760, 0x4AE1D0, 0x4AAA70, 0x4AE1C0, 0x4AE250, 0x4AD050, 0x4AF2E0, 0x4ACB10, 0x4AFE70, 0x4262C0, 0x4B02F0, 0x4AF300, 0x4AF5F0, 0x4AF340, 0x4AF330, 0x4AF420, 0x4AC030, 0x4AC0E0, 0x4AB670, 0x4AB730, 0x4ABDA0, 0x4AC1A0} | set(FORWARDERS)
+WANTED = {0x588820, 0x4036E0, 0x43CB10, 0x458000, 0x49A960, 0x457800, 0x457620, 0x49BEB0, 0x427610, 0x518730, 0x4AF230, 0x4B0240, 0x4B0760, 0x4AE1D0, 0x4AAA70, 0x4AE1C0, 0x4AE250, 0x4AD050, 0x4AF2E0, 0x4ACB10, 0x4AFE70, 0x4262C0, 0x4B02F0, 0x4AF300, 0x4AF5F0, 0x4AF340, 0x4AF330, 0x4AF420, 0x4AC030, 0x4AC0E0, 0x4AB670, 0x4AB730, 0x4ABDA0, 0x4AC1A0, 0x4AAC70, 0x4ABCA0, 0x4AB2F0} | set(FORWARDERS)
 
 
 def read_hooks():
@@ -987,6 +987,95 @@ def send_pair(case):
     return pair
 
 
+# --- table members that call original helpers: SetLogicFlagFromArgument 0x4AAC70, CallFirstSelectedObject 0x4ABCA0,
+#     SetLogicCallback 0x4AB2F0 ---
+STATISTIC_OBJECT = 0x00795938
+
+
+def scenario_table_member(m, addr, ids, objects, word8, ptr12_value, flag69):
+    """one thiscall with the argument source: its word at +8 and the pointer at +0xC (to a struct whose +4 is ptr12_value).
+    Returns al, the instance, the CLogic object, the source, the selected objects' bytes and the statistic object"""
+    n = len(ids)
+    buf = m.alloc(2 * max(n, 1) + 16)
+    for i, v in enumerate(ids):
+        m.u.mem_write(buf + 2 * i, struct.pack('<H', v))
+    m.w32(CIP_VECTOR + 4, buf)
+    m.w32(CIP_VECTOR + 8, buf + 2 * n)
+    m.w32(CIP_VECTOR + 0xC, buf + 2 * n)
+    m.u.mem_write(CIP_INSTANCE + 0x69, bytes([flag69]))
+    logic = m.alloc(0x40)
+    m.u.mem_write(logic, bytes([0x33] * 0x40))
+    m.w32(CLOGIC_PTR, logic)
+    stat = m.alloc(0x100)
+    m.u.mem_write(stat, bytes([0x44] * 0x100))
+    # the statistic helper 0x4BA360 starts with call [eax], eax = [0x794610]: 0x794610 holds a vtable whose slot 0 is a
+    # stub (counts, returns 0)
+    tcount = m.alloc(4)
+    tstub = m.alloc(16)
+    m.u.mem_write(tstub, b'\xFF\x05' + struct.pack('<I', tcount) + b'\x31\xC0\xC3')
+    tvt = m.alloc(16)
+    m.w32(tvt, tstub)
+    m.w32(0x00794610, tvt)
+    # CallFirstSelectedObject reads the object's role (+0x58) and calls its vtable slot 10 (returns 0): the role gets a
+    # counting stub there (the counter is in the result)
+    rcnt = m.alloc(4)
+    rstub = m.alloc(16)
+    m.u.mem_write(rstub, b'\xFF\x05' + struct.pack('<I', rcnt) + b'\x31\xC0\xC3')
+    rvt = m.alloc(0x40)
+    m.w32(rvt + 0x28, rstub)
+    role = m.alloc(0x10)
+    m.w32(role, rvt)
+    made = {}
+    for v in ids:
+        if v in objects:
+            obj = m.alloc(0x80)
+            m.u.mem_write(obj, bytes([0x66] * 0x80))
+            m.w32(obj + 0x58, role)
+            m.w32(obj + 0x14, 0x600)
+            m.u.mem_write(obj + 0x0A, struct.pack('<H', objects[v]))
+            m.w32(OBJECT_TABLE + 4 * v, obj)
+            made[v] = obj
+    # SetLogicCallback's 0x426710 divides by the high word of the struct's +0x3C: the fields are sane values
+    struct_ptr = m.alloc(0x80)
+    m.u.mem_write(struct_ptr, b'\x77' * 0x80)
+    m.w32(struct_ptr + 4, ptr12_value)
+    m.w32(struct_ptr + 0x34, 0x100)
+    m.w32(struct_ptr + 0x38, 0x40)
+    m.w32(struct_ptr + 0x3C, 0x00020000)
+    source = m.alloc(0x20)
+    m.u.mem_write(source, b'\x88' * 0x20)
+    m.w32(source + 8, word8)
+    m.w32(source + 0xC, struct_ptr)
+    try:
+        r = m.call(addr, CIP_INSTANCE, (source,), 4)
+    except AssertionError as e:
+        return ('exception', str(e)[:120])
+    objs = tuple(bytes(m.u.mem_read(made[v], 0x80)) for v in sorted(made))
+    return (r & 0xFF, bytes(m.u.mem_read(CIP_INSTANCE, CIP_SIZE)), bytes(m.u.mem_read(logic, 0x40)),
+            bytes(m.u.mem_read(stat, 0x100)), objs, m.r32(rcnt))
+
+
+def table_member_cases():
+    return [
+        (0x004AAC70, [], {}, 1, 0x1C, 0),          # SetLogicFlagFromArgument: word 1 sets the flag
+        (0x004AAC70, [], {}, 2, 0x1C, 0),          # word 2 clears it
+        (0x004ABCA0, [9], {9: 1}, 0, 0x1C, 0),     # CallFirstSelectedObject with one plain object
+        (0x004ABCA0, [9, 5], {9: 8, 5: 1}, 0, 0x1C, 0),  # with a building first
+        # SetLogicCallback with the pointer's +4 equal to 0x1C is not in the suite: 0x426710 reads the local player's record
+        # (0x7D19B4 + 0x30 * player) and divides by a field of it at 0x4CA970; the fixture does not model that table yet
+        (0x004AB2F0, [], {}, 0, 0x2A, 1),          # the pointer's +4 is another value: nothing
+    ]
+
+
+def table_member_pair(case):
+    addr, ids, objects, word8, ptr12_value, flag69 = case
+    pair = []
+    for dll in (False, True):
+        m = Machine(dll)
+        pair.append(scenario_table_member(m, addr, ids, objects, word8, ptr12_value, flag69))
+    return pair
+
+
 def main():
     rnd = random.Random(1)
     allok = True
@@ -1136,6 +1225,8 @@ def main():
         allok &= compare('reset member 0x%06X case %d ids %r' % (case[0], i, case[1]), reset_member_pair(case))
     for i, case in enumerate(send_cases()):
         allok &= compare('send member 0x%06X case %d' % (case[0], i), send_pair(case))
+    for i, case in enumerate(table_member_cases()):
+        allok &= compare('table member 0x%06X case %d' % (case[0], i), table_member_pair(case))
     budget_port = fp_port_budget_address()
     for i, row in enumerate(fp_budget_chains(budget_port, 40)):
         allok &= compare('budget callback 0x519160 chain %d' % i, row)
