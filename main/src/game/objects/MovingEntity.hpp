@@ -112,4 +112,9 @@ void CC_THISCALL S4R_MovingEntity_WriteBase(game::simulation::MovingEntity *self
 void CC_THISCALL S4R_MovingEntity_RegisterLogicUpdate(game::simulation::MovingEntity *self, unsigned arg);
 void CC_THISCALL S4R_MovingEntity_ReleaseLogicUpdate(game::simulation::MovingEntity *self);
 
+/* 0x46E230 (thiscall, one argument: the event (CEntityEvent: type +4, +8, +0xC, +0x10, +0x14); ret 4): the base event handler of the moving
+   entities (CCart and CCatapult call it by address). Types 7, 0x11 (with +8 = 0xD), 0x18 and 0x19 have their own code; the others go to 0x46A8F0.
+   The SEH frame of the original is not reproduced. */
+void CC_THISCALL S4R_MovingEntity_HandleEvent46E230(void *self, void *event);
+
 #endif

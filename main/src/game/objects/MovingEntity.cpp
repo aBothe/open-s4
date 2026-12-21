@@ -121,3 +121,105 @@ void CC_THISCALL S4R_MovingEntity_ReleaseLogicUpdate(game::simulation::MovingEnt
 
 /* the hook entry of MovingEntity::WriteBase (0x470B10, thiscall, one argument; ret 4) */
 void CC_THISCALL S4R_MovingEntity_WriteBase(game::simulation::MovingEntity *self, msvc6::OStream *stream) { self->WriteBase(*stream); S4R_NO_TAIL_JUMP(); }
+
+namespace {
+
+uint32_t CallThisThree46A520(void *self, uint32_t low, uint32_t high)
+{
+    return ((uint32_t(CC_THISCALL *)(void *, uint32_t, uint32_t, uint32_t))0x0046A520u)(self, low, high, 0u);
+}
+
+void CallVirtualSlotWithOne(void *object, uint32_t slotOffset, uint32_t argument)
+{
+    const uintptr_t fn = reinterpret_cast<uintptr_t>(reinterpret_cast<void *const *>(*reinterpret_cast<void *const *>(object))[slotOffset / 4u]);
+    ((void(CC_THISCALL *)(void *, uint32_t))fn)(object, argument);
+}
+
+} /* namespace */
+
+void CC_THISCALL S4R_MovingEntity_HandleEvent46E230(void *self, void *event)
+{
+    uint8_t *const entity = static_cast<uint8_t *>(self);
+    if (event == nullptr) {
+        S4R_NO_TAIL_JUMP();
+        return;
+    }
+    uint8_t *const ev = static_cast<uint8_t *>(event);
+    const uint32_t type = *reinterpret_cast<const uint32_t *>(ev + 0x04u);
+    const uint32_t t = type - 0x07u;
+    uint32_t caseIndex = 4; /* the default */
+    if (t <= 0x12u) {
+        caseIndex = *reinterpret_cast<const uint8_t *>(uintptr_t(0x0046E3E0u) + t);
+    }
+    switch (caseIndex) {
+    case 0: {
+        uint32_t flags = *reinterpret_cast<const uint32_t *>(entity + 0x14u);
+        flags = (flags & ~0x8000u) | 0x2000u;
+        *reinterpret_cast<uint32_t *>(entity + 0x14u) = flags;
+        const uint32_t position = *reinterpret_cast<const uint32_t *>(entity + 0x18u);
+        const uint32_t low = position & 0xFFFFu;
+        const uint32_t high = static_cast<uint32_t>(static_cast<int32_t>(position) >> 16);
+        const uint8_t result = static_cast<uint8_t>(CallThisThree46A520(entity, low, high));
+        *reinterpret_cast<uint8_t *>(uintptr_t(0x00731EF4u)) |= result;
+        *reinterpret_cast<uint32_t *>(entity + 0xA8u) = 0u;
+        *reinterpret_cast<uint32_t *>(entity + 0xA4u) = 0u;
+        break;
+    }
+    case 1: {
+        if (*reinterpret_cast<const uint32_t *>(ev + 0x08u) == 0x0Du &&
+            static_cast<int32_t>(*reinterpret_cast<const uint32_t *>(entity + 0xA8u)) <= 0) {
+            const uint32_t argument = *reinterpret_cast<const uint32_t *>(ev + 0x14u);
+            const uint32_t low = argument & 0xFFFFu;
+            const uint32_t high = static_cast<uint32_t>(static_cast<int32_t>(argument) >> 16);
+            const uint32_t object = ((uint32_t(CC_CDECL *)(uint32_t, uint32_t))0x0046C610u)(low, high);
+            if (object != 0) {
+                ((void(CC_THISCALL *)(void *, uint32_t))0x00466840u)(reinterpret_cast<void *>(uintptr_t(object)),
+                                                                   *reinterpret_cast<const uint16_t *>(entity + 0x08u));
+                break;
+            }
+        }
+        /* not returned above: the base handler runs (the A8 > 0 branch of the original is unreachable here) */
+        ((void(CC_THISCALL *)(void *, void *))0x0046A8F0u)(entity, ev);
+        break;
+    }
+    case 2: {
+        CallVirtualSlotWithOne(entity, 0xE0u, *reinterpret_cast<const uint32_t *>(ev + 0x0Cu));
+        break;
+    }
+    case 3: {
+        const uint32_t idValue = *reinterpret_cast<const uint32_t *>(ev + 0x0Cu);
+        const uint32_t low = *reinterpret_cast<const uint32_t *>(ev + 0x10u);
+        const uint32_t high = *reinterpret_cast<const uint32_t *>(ev + 0x14u);
+        const uint32_t kind = entity[0x0Au];
+        const uint8_t accepted = static_cast<uint8_t>(
+            ((uint32_t(CC_THISCALL *)(void *, uint32_t, uint32_t, uint32_t))0x0046C1F0u)(
+                reinterpret_cast<void *>(uintptr_t(0x00731EF8u)), low, high, kind));
+        if (accepted != 0) {
+            const uint32_t position = (high << 16) + low;
+            CallVirtualSlotWithOne(entity, 0xC4u, position);
+            uint32_t flags = *reinterpret_cast<const uint32_t *>(entity + 0x14u);
+            flags = (flags & ~0x8000u) | 0x2100u;
+            *reinterpret_cast<uint32_t *>(entity + 0x18u) = position;
+            *reinterpret_cast<uint32_t *>(entity + 0xA4u) = 0u;
+            *reinterpret_cast<uint32_t *>(entity + 0x14u) = flags;
+            break;
+        }
+        const uint32_t object = *reinterpret_cast<const uint32_t *>(uintptr_t(0x00738A4Cu) + 4u * idValue);
+        uint32_t target = 0;
+        if (object != 0) {
+            const uint8_t objectKind = *reinterpret_cast<const uint8_t *>(object + 0x0Au);
+            if (objectKind == 4 || objectKind == 2) {
+                target = object;
+            }
+        }
+        *reinterpret_cast<uint32_t *>(entity + 0xA4u) = 0u;
+        ((void(CC_THISCALL *)(void *, uint32_t))0x00466E30u)(reinterpret_cast<void *>(uintptr_t(target)),
+                                                           *reinterpret_cast<const uint16_t *>(entity + 0x08u));
+        break;
+    }
+    default:
+        ((void(CC_THISCALL *)(void *, void *))0x0046A8F0u)(entity, ev);
+        break;
+    }
+    S4R_NO_TAIL_JUMP();
+}
