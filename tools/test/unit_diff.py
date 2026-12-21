@@ -26,7 +26,7 @@ EBASE, DBASE = exe.OPTIONAL_HEADER.ImageBase, dll.OPTIONAL_HEADER.ImageBase
 
 FORWARDERS = [0x4268D0, 0x4268F0, 0x426910, 0x426930, 0x426950, 0x426970]
 TARGETS = [0x41E0B0, 0x436E20, 0x436FF0, 0x43D720, 0x43D5E0, 0x43A630]
-WANTED = {0x588820, 0x4036E0, 0x43CB10, 0x458000, 0x49A960} | set(FORWARDERS)
+WANTED = {0x588820, 0x4036E0, 0x43CB10, 0x458000, 0x49A960, 0x457800} | set(FORWARDERS)
 
 
 def read_hooks():
@@ -224,6 +224,73 @@ def scenario_chain(m, self_ids, objects, index):
     return m.call(0x49A960, self_obj, (index,), 4)
 
 
+def scenario_command(m, fields, width, grid_vals, recs, player, owner_seed, chain_objects, flag, engine_mode, record_seed):
+    """0x457800: the cursor (as scenario_cursor), owner objects with words and chain ids, the record, the event import at
+    0x5C10A4 (a recording stub), the vtable value at 0x5C10A8 and the event engine at 0xA32A10"""
+    rnd = random.Random(owner_seed)
+    obj = m.alloc(0x40)
+    for off, v in zip((0x34, 0x38, 0x3C), fields):
+        m.w32(obj + off, v)
+    m.w32(0xA32A04, obj)
+    m.w32(STRIDE, width)
+    grid = m.alloc(2 * width * width + 16)
+    for i in range(width * width):
+        m.u.mem_write(grid + 2 * i, struct.pack('<H', grid_vals[i % len(grid_vals)]))
+    m.w32(GRID_PTR, grid)
+    for rec in range(64):
+        m.w32(0x9040FC + 20 * rec, recs[rec] << 16)
+    # owner objects: 0x200 bytes, the owner byte at +0x12, words at +0x20..+0x12F random, chain ids at +0x130 (ids 0..8)
+    for index in range(1, 6):
+        owner = m.alloc(0x200)
+        blob = bytearray(rnd.randrange(0, 256) for _ in range(0x200))
+        blob[0x12] = rnd.randrange(0, 4)
+        for k in range(0x28):
+            blob[0x130 + 2 * k] = rnd.randrange(0, 9)
+            blob[0x131 + 2 * k] = 0
+        m.u.mem_write(owner, bytes(blob))
+        m.w32(0x7798A4 + 4 * index, owner)
+    m.w32(0x7D2080, player)
+    # the chain objects of the table 0x738A4C: slot 0x28 returns a value, the next id at +0x2A
+    for oid, (value, nxt) in chain_objects.items():
+        code = m.alloc(8)
+        m.u.mem_write(code, b'\xB8' + struct.pack('<I', value) + b'\xC3')
+        vtbl = m.alloc(0x40)
+        m.w32(vtbl + 0x28, code)
+        o = m.alloc(0x40)
+        m.w32(o, vtbl)
+        m.u.mem_write(o + 0x2A, struct.pack('<H', nxt))
+        m.w32(TABLE + 4 * oid, o)
+    # the record: a vtable whose slot 0 is a plain ret (Reset), and 0x38 bytes of its own content
+    reset = m.alloc(8)
+    m.u.mem_write(reset, b'\xC3')
+    rvt = m.alloc(0x40)
+    m.w32(rvt, reset)
+    record = m.alloc(0x40)
+    m.w32(record, rvt)
+    m.u.mem_write(record + 4, bytes(random.Random(record_seed).randrange(0, 256) for _ in range(0x34)))
+    # the event import (stdcall, two arguments): records the event pointer and the engine, returns 1
+    cell = m.alloc(16)
+    code = m.alloc(0x40)
+    stub = (b'\x8B\x44\x24\x08' + b'\xA3' + struct.pack('<I', cell)
+            + b'\x8B\x44\x24\x04' + b'\xA3' + struct.pack('<I', cell + 4)
+            + b'\xB8\x01\x00\x00\x00' + b'\xC2\x08\x00')
+    m.u.mem_write(code, stub)
+    m.w32(0x5C10A4, code)
+    fake_vtbl = m.alloc(0x40)
+    m.w32(0x5C10A8, fake_vtbl)
+    engine = 0
+    if engine_mode:
+        handle_cell = m.alloc(16)
+        m.w32(handle_cell, 0x1234 + engine_mode)
+        engine = m.alloc(0x40)
+        m.w32(engine + 0x18, 0 if engine_mode == 3 else handle_cell)
+    m.w32(0xA32A10, engine)
+    eax = m.call(0x457800, 0, (record, flag), 0)
+    ev_ptr, eng = struct.unpack('<II', bytes(m.u.mem_read(cell, 8)))
+    ev_bytes = bytes(m.u.mem_read(ev_ptr, 0x18)) if ev_ptr else b''
+    return eax, bytes(m.u.mem_read(record, 0x38)), ev_bytes, eng
+
+
 def main():
     rnd = random.Random(1)
     allok = True
@@ -289,6 +356,27 @@ def main():
         allok &= compare('chain sum 0x49A960 trial %d' % trial, pair)
         count += 1
     print('chain trials with a nonzero sum: %d of 120' % chain_hits)
+    cmd_sent = 0
+    for trial in range(120):
+        r = random.Random(3000 + trial)
+        width = r.randrange(2, 7)
+        scale = r.randrange(2, 5) << 17
+        fields = (r.randrange(-3, 12) * (scale >> 16), r.randrange(-3, 12) * (scale >> 17), scale)
+        grid_vals = [r.randrange(0, 64) for _ in range(12)]
+        recs = [r.randrange(0, 6) if r.random() < 0.8 else 0 for _ in range(64)]
+        player = r.randrange(0, 4)
+        chain = {}
+        for oid in range(1, 9):
+            chain[oid] = (r.randrange(0, 0x10000), r.choice([0] + list(range(oid + 1, 9))))
+        flag = r.choice([0, 1, 0x100])
+        engine_mode = r.choice([0, 1, 2, 3])
+        pair = [scenario_command(Machine(x), fields, width, grid_vals, recs, player, trial, chain, flag, engine_mode, trial)
+                for x in (False, True)]
+        if pair[0][2]:
+            cmd_sent += 1
+        allok &= compare('command 0x457800 trial %d' % trial, pair)
+        count += 1
+    print('command trials that sent an event: %d of 120' % cmd_sent)
     print('%d scenarios' % count)
     print('ALL IDENTICAL' if allok else 'FAILURES')
     return 0 if allok else 1

@@ -7,6 +7,7 @@
 
 /* game/info/CFreeCarrierInfo.cpp - the constructor and the slot 1 size function of CFreeCarrierInfo (RTTI); the vtable and the object are in the header. */
 #include "game/info/CFreeCarrierInfo.hpp"
+#include "engine/IEventEngine.hpp"
 
 namespace game::info {
 
@@ -14,6 +15,75 @@ namespace game::info {
 void CFreeCarrierInfo::Construct() {
     field04 = 0;  /* +0x04: mov [0x00793f74], 0 */
     vtable = reinterpret_cast<const void *>(static_cast<uintptr_t>(kVtable));
+}
+
+
+/* The field writes of the command, by offset into the record. The SEH frame of the original (a catch-all around the body) is not
+   reproduced: nothing on this path raises. */
+namespace {
+
+uint32_t &DwordAt(uint8_t *base, uint32_t offset) { return *reinterpret_cast<uint32_t *>(base + offset); }
+
+uint32_t CallObjectGetter(uintptr_t getter, void *object, uint32_t argument)
+{
+    return ((uint32_t(CC_THISCALL *)(void *, uint32_t))getter)(object, argument);
+}
+
+} /* namespace */
+
+/* 0x457800 (see the header). The object's getters are called by address, as in the rest of the rebuild: 0x49A900 (word of an index),
+   0x49C2C0 (key value), 0x49A960 (sum over the chain at +0x130). The word of the object at +0x20 is zero-extended. */
+uint32_t CFreeCarrierInfo::Command(CFreeCarrierInfo *record, uint32_t flag)
+{
+    uint8_t *const r = reinterpret_cast<uint8_t *>(record);
+    void *const vtable = *reinterpret_cast<void *const *>(r);
+    ((void (CC_THISCALL *)(void *))reinterpret_cast<void *const *>(vtable)[0])(r);
+
+    const uint32_t index = ((uint32_t(CC_CDECL *)(void))0x00458000u)();
+    bool owned = false;
+    uint8_t *object = nullptr;
+    if (index != 0) {
+        object = *reinterpret_cast<uint8_t *const *>(0x007798A4u + 4u * index);
+        owned = static_cast<uint32_t>(object[0x12]) == *reinterpret_cast<const uint32_t *>(0x007D2080u);
+    }
+
+    if (owned) {
+        const uint32_t w1 = CallObjectGetter(0x0049A900u, object, 1);
+        DwordAt(r, 0x08) = w1;
+        const uint32_t w20 = *reinterpret_cast<const uint16_t *>(object + 0x20);
+        DwordAt(r, 0x0C) = w20;
+        DwordAt(r, 0x10) = w1 - w20;
+        DwordAt(r, 0x14) = CallObjectGetter(0x0049A900u, object, 2);
+        DwordAt(r, 0x18) = CallObjectGetter(0x0049C2C0u, object, 2);
+        r[0x1C] = static_cast<int32_t>(CallObjectGetter(0x0049A960u, object, 0x1F)) > 0;
+        DwordAt(r, 0x20) = CallObjectGetter(0x0049A960u, object, 0x1F);
+        DwordAt(r, 0x24) = CallObjectGetter(0x0049A900u, object, 3);
+        DwordAt(r, 0x28) = CallObjectGetter(0x0049C2C0u, object, 3);
+        r[0x2C] = static_cast<int32_t>(CallObjectGetter(0x0049A960u, object, 0x12)) > 0;
+        DwordAt(r, 0x30) = CallObjectGetter(0x0049A960u, object, 0x12);
+        r[0x34] = 1;
+    } else {
+        DwordAt(r, 0x08) = 0;
+        DwordAt(r, 0x0C) = 0;
+        DwordAt(r, 0x10) = 0;
+        DwordAt(r, 0x14) = 0;
+        DwordAt(r, 0x18) = 0;
+        r[0x1C] = 0;
+        DwordAt(r, 0x24) = 0;
+        DwordAt(r, 0x28) = 0;
+        r[0x2C] = 0;
+        r[0x34] = 0;
+    }
+    DwordAt(r, 0x04) = 0x1F;
+
+    const unsigned type = static_cast<uint8_t>(flag) != 0 ? 0x25Cu : 0x25Au;
+    engine::IEventEngine *const events = engine::IEventEngine::Current();
+    engine::CEvn_Event ev(type, 0u, static_cast<unsigned>(reinterpret_cast<uintptr_t>(r)));
+    uint32_t result = 0;
+    if (events != nullptr) {
+        result = events->SendAMessage(ev) ? 1u : 0u;
+    }
+    return result;
 }
 
 } /* namespace game::info */
@@ -25,3 +95,10 @@ uint32_t CC_THISCALL S4R_CFreeCarrierInfo_GetSize(game::info::CFreeCarrierInfo *
 }
 
 void S4R_CFreeCarrierInfo_Construct(void) { game::info::CFreeCarrierInfo::Instance().Construct(); }
+
+uint32_t CC_CDECL S4R_CFreeCarrierInfo_Command457800(game::info::CFreeCarrierInfo *record, uint32_t flag)
+{
+    const uint32_t result = game::info::CFreeCarrierInfo::Command(record, flag);
+    S4R_NO_TAIL_JUMP();
+    return result;
+}
