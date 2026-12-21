@@ -5454,3 +5454,41 @@ void CC_CDECL S4R_CursorRecord4A19B0(void *record, uint32_t flag)
     }
     S4R_NO_TAIL_JUMP();
 }
+
+/* 0x4A18C0: the cursor object's record update (cdecl, one argument; ret 0). See the declaration in CInputProcessor.hpp. */
+void CC_CDECL S4R_CursorRecord4A18C0(void *record)
+{
+    if (record == nullptr) {
+        S4R_NO_TAIL_JUMP();
+        return;
+    }
+    uint8_t *const rec = static_cast<uint8_t *>(record);
+    const uint32_t player = *reinterpret_cast<const uint32_t *>(uintptr_t(0x007D2080u));
+    *reinterpret_cast<uint32_t *>(rec + 0x04u) = 0x22u;
+    *reinterpret_cast<uint32_t *>(rec + 0x0Cu) = *reinterpret_cast<const uint32_t *>(uintptr_t(0x007D19B4u) + 48u * player);
+    uint32_t id = 0xFFFFFFFFu;
+    void *const object = ((void *(CC_CDECL *)())0x004A1E10u)();
+    if (object != nullptr) {
+        uint8_t *const obj = static_cast<uint8_t *>(object);
+        const uint32_t current = *reinterpret_cast<const uint32_t *>(rec + 0x40u);
+        id = *reinterpret_cast<const uint16_t *>(obj + 0x10u);
+        if (id != current) {
+            if (static_cast<uint32_t>(obj[0x12]) == player) {
+                ((void(CC_THISCALL *)(void *, void *))0x0049CC40u)(object, record);
+            } else {
+                rec[0x08] = 0u;
+            }
+        }
+    } else {
+        rec[0x08] = 0u;
+    }
+    if (*reinterpret_cast<const uint32_t *>(rec + 0x40u) != id) {
+        *reinterpret_cast<uint32_t *>(rec + 0x40u) = id;
+        engine::IEventEngine *const events = engine::IEventEngine::Current();
+        if (events != nullptr) {
+            engine::CEvn_Event ev(0x25Cu, 0u, static_cast<unsigned>(reinterpret_cast<uintptr_t>(record)));
+            events->SendAMessage(ev);
+        }
+    }
+    S4R_NO_TAIL_JUMP();
+}

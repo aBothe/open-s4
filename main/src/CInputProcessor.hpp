@@ -621,6 +621,10 @@ uint32_t CC_CDECL S4R_LogicRecordCommand426990(void *record, uint32_t flag);
 /* 0x4A19B0 (cdecl, two arguments: the record, the flag; ret 0): the cursor object gets the record (0x49CCB0 when the cursor lookup 0x4A1E10 has an object,
    else the record byte +8 is 0); +4 = 0x21; event 0x25C when the flag is set, else 0x25A, with the record as lParam. The SEH frame is not reproduced. */
 void CC_CDECL S4R_CursorRecord4A19B0(void *record, uint32_t flag);
+/* 0x4A18C0 (cdecl, one argument: the record; ret 0): +4 = 0x22 and +0xC = the player race (PlayerTable 0x7D19B4). The cursor object
+   (0x4A1E10) gets the record through 0x49CC40 when its owner is the player and its id differs from +0x40; else +8 = 0. The id of
+   the cursor object (or -1) goes to +0x40, and event 0x25C goes to the engine with the record. The SEH frame is not reproduced. */
+void CC_CDECL S4R_CursorRecord4A18C0(void *record);
 bool CC_THISCALL S4R_CInputProcessor_SendOrder138F(game::CInputProcessor *self, const uint8_t *source); /* 0x4AC490 */
 bool CC_THISCALL S4R_CInputProcessor_SendOrder1390(game::CInputProcessor *self, const uint8_t *source); /* 0x4AC550 */
 
