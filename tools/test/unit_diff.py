@@ -27,7 +27,7 @@ EBASE, DBASE = exe.OPTIONAL_HEADER.ImageBase, dll.OPTIONAL_HEADER.ImageBase
 
 FORWARDERS = [0x4268D0, 0x4268F0, 0x426910, 0x426930, 0x426950, 0x426970]
 TARGETS = [0x41E0B0, 0x436E20, 0x436FF0, 0x43D720, 0x43D5E0, 0x43A630]
-WANTED = {0x588820, 0x4036E0, 0x43CB10, 0x458000, 0x49A960, 0x457800, 0x457620, 0x49BEB0, 0x427610, 0x518730, 0x4AF230} | set(FORWARDERS)
+WANTED = {0x588820, 0x4036E0, 0x43CB10, 0x458000, 0x49A960, 0x457800, 0x457620, 0x49BEB0, 0x427610, 0x518730, 0x4AF230, 0x4B0240} | set(FORWARDERS)
 
 
 def read_hooks():
@@ -610,7 +610,17 @@ def scenario_removeid(m, ids, objects_present, removed_id):
             m.w32(OBJECT_TABLE + 4 * v, obj)
             objs[v] = obj
     try:
+        # the empty selection reaches ResetSelectionDisplay, which calls GfxEngine through IAT slots the emulator does not
+        # resolve: each slot gets a stub that counts its calls, returns 0 and pops its stack arguments (ret N)
+        counts = []
+        for slot, pops in ((0x005C11A4, 12), (0x005C1234, 8), (0x005C11A0, 8)):
+            cnt = m.alloc(4)
+            stub = m.alloc(16)
+            m.u.mem_write(stub, b'\xFF\x05' + struct.pack('<I', cnt) + b'\x31\xC0\xC2' + struct.pack('<H', pops))
+            m.w32(slot, stub)
+            counts.append((slot, cnt))
         m.call(0x4AF230, CIP_INSTANCE, (removed_id,), 4)
+        gfx_calls = tuple(m.r32(cnt) for _, cnt in counts)
     except AssertionError as e:
         return ('exception', str(e)[:120])
     # eax is not compared: the original returns a leftover value that none of its 19 call sites reads (each writes eax
@@ -621,7 +631,7 @@ def scenario_removeid(m, ids, objects_present, removed_id):
     if first and last > first:
         elems = bytes(m.u.mem_read(first, last - first))
     fields = tuple(m.r32(objs[v] + 0x14) for v in sorted(objs))
-    return (None, bytes(m.u.mem_read(CIP_INSTANCE, CIP_SIZE)), elems, fields)
+    return (None, bytes(m.u.mem_read(CIP_INSTANCE, CIP_SIZE)), elems, fields, gfx_calls)
 
 
 def removeid_cases():
@@ -646,6 +656,84 @@ def removeid_pair(case):
     for dll in (False, True):
         m = Machine(dll)
         pair.append(scenario_removeid(m, ids, present, removed & 0xFFFFFFFF))
+    return pair
+
+
+# --- CInputProcessor::ClearIds 0x4B0240 (thiscall, no arguments; ret) ---
+
+def scenario_clearids(m, ids, objects, first_null=False):
+    """the selection holds ids; objects maps an id to (kind, role) where role is None for a non-building. A building's role
+    has a vtable whose slot 12 is a stub that counts its calls and records the role it was called on. Returns the instance,
+    the vector, the flags and kinds of the objects, and the role stub records."""
+    n = len(ids)
+    buf = m.alloc(2 * max(n, 1) + 16)
+    for i, v in enumerate(ids):
+        m.u.mem_write(buf + 2 * i, struct.pack('<H', v))
+    counter = m.alloc(8)
+    slot12 = m.alloc(0x40)
+    stub = m.alloc(0x40)
+    m.u.mem_write(stub, b'\xFF\x05' + struct.pack('<I', counter)      # inc dword [counter]
+                  + b'\x89\x0D' + struct.pack('<I', counter + 4)      # mov [counter+4], ecx
+                  + b'\xC3')                                          # ret
+    vtbl = m.alloc(0x40)
+    m.w32(vtbl + 48, stub)
+    m.w32(slot12, 0)
+    if first_null:
+        m.w32(CIP_VECTOR + 4, 0)
+        m.w32(CIP_VECTOR + 8, 0)
+    else:
+        m.w32(CIP_VECTOR + 4, buf)
+        m.w32(CIP_VECTOR + 8, buf + 2 * n)
+    m.w32(CIP_VECTOR + 0xC, buf + 2 * n)
+    made = {}
+    for v in ids:
+        if v not in objects:
+            continue
+        kind, role = objects[v]
+        obj = m.alloc(0x80)
+        m.w32(obj + 0x14, 0x600 | 0x10)
+        m.u.mem_write(obj + 0x0A, struct.pack('<H', kind))
+        if role:
+            role_obj = m.alloc(0x10)
+            m.w32(role_obj, vtbl)
+            m.w32(obj + 0x58, role_obj)
+        m.w32(OBJECT_TABLE + 4 * v, obj)
+        made[v] = obj
+    m.call(0x4B0240, CIP_INSTANCE, (), 0)
+    first = m.r32(CIP_VECTOR + 4)
+    last = m.r32(CIP_VECTOR + 8)
+    elems = bytes(m.u.mem_read(first, last - first)) if first and last > first else b''
+    flags = tuple(m.r32(made[v] + 0x14) for v in sorted(made))
+    kinds = tuple(bytes(m.u.mem_read(made[v] + 0x0A, 2)) for v in sorted(made))
+    calls = m.r32(counter)
+    recorded = m.r32(counter + 4)
+    return (bytes(m.u.mem_read(CIP_INSTANCE, CIP_SIZE)), elems, flags, kinds, calls, recorded)
+
+
+def clearids_cases():
+    plain = (1, None)
+    building = (8, 'role')
+    return [
+        ([5, 9, 12, 7], {5: plain, 9: plain, 12: plain, 7: plain}, False),       # plain objects
+        ([5, 9, 12, 7], {5: building, 9: building, 12: building, 7: building}, False),   # all buildings
+        ([5, 9, 12, 7], {5: plain, 9: building, 12: plain, 7: building}, False),  # mixed
+        ([5, 9, 12, 7], {5: plain, 12: building, 7: plain}, False),              # id 9 missing an object
+        ([5, 9, 12, 7], {}, False),                                              # no objects at all
+        ([42], {42: building}, False),                                           # one building
+        ([], {}, False),                                                         # empty selection (first == last)
+        ([5, 9], {5: plain, 9: plain}, True),                                    # vector with no storage (first null)
+    ]
+
+
+def clearids_pair(case):
+    ids, objs, first_null = case
+    pair = []
+    for dll in (False, True):
+        m = Machine(dll)
+        try:
+            pair.append(scenario_clearids(m, ids, objs, first_null))
+        except AssertionError as e:
+            pair.append(('exception', str(e)[:120]))
     return pair
 
 
@@ -782,6 +870,8 @@ def main():
     print('FindPath outcomes (exe run): %s' % sorted(fp_outcomes.items(), key=str))
     for i, case in enumerate(removeid_cases()):
         allok &= compare('RemoveId 0x4AF230 case %d %r' % (i, case[2]), removeid_pair(case))
+    for i, case in enumerate(clearids_cases()):
+        allok &= compare('ClearIds 0x4B0240 case %d ids %r' % (i, case[0]), clearids_pair(case))
     budget_port = fp_port_budget_address()
     for i, row in enumerate(fp_budget_chains(budget_port, 40)):
         allok &= compare('budget callback 0x519160 chain %d' % i, row)
