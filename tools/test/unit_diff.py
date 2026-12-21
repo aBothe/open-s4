@@ -8,6 +8,7 @@
 #   util::BlockPool::Init 0x588820 and its wrapper 0x4036E0 (0x18 bytes at this)
 #   game::objects::ObjectPairOwnerCheck 0x43CB10 (fake objects in the table at 0x738A4C, a fake global object at 0x66063C)
 #   the six forwarders 0x4268D0..0x426970 (their targets are replaced by the same recording stubs in both runs)
+#   the cursor owner search 0x458000 (ring scan over the grid and the object table)
 import random, struct, sys, os
 import pefile
 from unicorn import Uc, UcError, UC_ARCH_X86, UC_MODE_32
@@ -24,7 +25,7 @@ EBASE, DBASE = exe.OPTIONAL_HEADER.ImageBase, dll.OPTIONAL_HEADER.ImageBase
 
 FORWARDERS = [0x4268D0, 0x4268F0, 0x426910, 0x426930, 0x426950, 0x426970]
 TARGETS = [0x41E0B0, 0x436E20, 0x436FF0, 0x43D720, 0x43D5E0, 0x43A630]
-WANTED = {0x588820, 0x4036E0, 0x43CB10} | set(FORWARDERS)
+WANTED = {0x588820, 0x4036E0, 0x43CB10, 0x458000} | set(FORWARDERS)
 
 
 def read_hooks():
@@ -183,6 +184,28 @@ def compare(name, pair):
     return ok
 
 
+def scenario_cursor(m, fields, width, grid_vals, recs, owner_bytes, player):
+    """0x458000: the CStateGame object at 0xA32A04 (fields +0x34, +0x38, +0x3C), the map width, the grid, the record table,
+    the object table and the local player at 0x7D2080"""
+    obj = m.alloc(0x40)
+    for off, v in zip((0x34, 0x38, 0x3C), fields):
+        m.w32(obj + off, v)
+    m.w32(0xA32A04, obj)
+    m.w32(STRIDE, width)
+    grid = m.alloc(2 * width * width + 16)
+    for i in range(width * width):
+        m.u.mem_write(grid + 2 * i, struct.pack('<H', grid_vals[i % len(grid_vals)]))
+    m.w32(GRID_PTR, grid)
+    for rec in range(64):
+        m.w32(0x9040FC + 20 * rec, recs[rec] << 16)
+    for index in range(1, 6):
+        owner = m.alloc(0x20)
+        m.u.mem_write(owner + 0x12, bytes([owner_bytes[index]]))
+        m.w32(0x7798A4 + 4 * index, owner)
+    m.w32(0x7D2080, player)
+    return m.call(0x458000, 0, (), 0)
+
+
 def main():
     rnd = random.Random(1)
     allok = True
@@ -217,6 +240,22 @@ def main():
             pair = [scenario_forward(Machine(r), index, a, b, ident) for r in (False, True)]
             allok &= compare('forwarder %X trial %d' % (FORWARDERS[index], trial), [(p[0], p[1]) for p in pair])
             count += 1
+    cursor_hits = 0
+    for trial in range(120):
+        r = random.Random(1000 + trial)
+        width = r.randrange(2, 7)
+        scale = r.randrange(2, 5) << 17
+        fields = (r.randrange(-3, 12) * (scale >> 16), r.randrange(-3, 12) * (scale >> 17), scale)
+        grid_vals = [r.randrange(0, 64) for _ in range(12)]
+        recs = [r.randrange(0, 6) if r.random() < 0.8 else 0 for _ in range(64)]
+        owner_bytes = [r.randrange(0, 4) for _ in range(6)]
+        player = r.randrange(0, 4)
+        pair = [scenario_cursor(Machine(x), fields, width, grid_vals, recs, owner_bytes, player) for x in (False, True)]
+        if pair[0]:
+            cursor_hits += 1
+        allok &= compare('cursor owner 0x458000 trial %d' % trial, pair)
+        count += 1
+    print('cursor trials that returned an object: %d of 120' % cursor_hits)
     print('%d scenarios' % count)
     print('ALL IDENTICAL' if allok else 'FAILURES')
     return 0 if allok else 1

@@ -3836,6 +3836,49 @@ uint32_t CC_THISCALL S4R_NodeLookup4B1BF0(uint8_t *container, uint8_t *obj)
     return 0u;
 }
 
+/* 0x458000 (cdecl, no arguments, ret 0; returns eax): the object index of the local player at the cursor's tile. The projection
+   0x4CA970 on the object at 0xA32A04 gives x and y. For each of the 100 ring offsets at 0x66E6ED (dx at -1, dy at 0; 4-byte stride)
+   the cell (x + dx, y + dy) is tested against the map width at 0x6829A8 (unsigned, both coordinates). The tile word of the grid at
+   0x681DFC gives a record of 20 bytes at 0x9040FC; its high word is the object index (0 = none), which becomes the result so far.
+   The first index whose object (0x7798A4[index]) has owner byte +0x12 equal to the dword at 0x7D2080 is returned. Otherwise the
+   result so far is returned: it is left as it was for out-of-map cells. */
+static uint32_t FindOwnedObjectAtCursor458000(void)
+{
+    int32_t x = 0;
+    int32_t y = 0;
+    S4R_CStateGame_DividedPoint4CA970(*reinterpret_cast<uint8_t *const *>(0x00A32A04u), &x, &y);
+    const uint32_t width = *reinterpret_cast<const uint32_t *>(0x006829A8u);
+    const uint16_t *grid = *reinterpret_cast<const uint16_t *const *>(0x00681DFCu);
+    const uint32_t player = *reinterpret_cast<const uint32_t *>(0x007D2080u);
+    uint32_t index = 0;
+    for (const int8_t *offset = reinterpret_cast<const int8_t *>(0x0066E6EDu);
+         offset < reinterpret_cast<const int8_t *>(0x0066E87Du); offset += 4) {
+        const int32_t cx = x + offset[-1];
+        const int32_t cy = y + offset[0];
+        if (static_cast<uint32_t>(cx) >= width || static_cast<uint32_t>(cy) >= width) {
+            continue;
+        }
+        const uint32_t cell = width * static_cast<uint32_t>(cy) + static_cast<uint32_t>(cx);
+        const uint32_t record = grid[cell];
+        index = *reinterpret_cast<const uint32_t *>(0x009040FCu + 20u * record) >> 16;
+        if (index == 0) {
+            continue;
+        }
+        const uint8_t *owner = *reinterpret_cast<const uint8_t *const *>(0x007798A4u + 4u * index);
+        if (static_cast<uint32_t>(owner[0x12]) == player) {
+            return index;
+        }
+    }
+    return index;
+}
+
+uint32_t CC_CDECL S4R_FindOwnedObjectAtCursor458000(void)
+{
+    const uint32_t result = FindOwnedObjectAtCursor458000();
+    S4R_NO_TAIL_JUMP();
+    return result;
+}
+
 /* 0x4CA970 (thiscall: ecx = the object, two stack out-pointers, ret 8; no calls). x = field +0x34 / (field +0x3C >> 16); y = field +0x38 /
    (field +0x3C >> 17); *out1 = x (stored first), *out2 = y, then *out1 = x + (y - sign(y)) / 2 (sign by the cdq value). Each divide is
    signed (idiv); a zero divisor raises the same divide exception as the original. */
