@@ -27,7 +27,7 @@ EBASE, DBASE = exe.OPTIONAL_HEADER.ImageBase, dll.OPTIONAL_HEADER.ImageBase
 
 FORWARDERS = [0x4268D0, 0x4268F0, 0x426910, 0x426930, 0x426950, 0x426970]
 TARGETS = [0x41E0B0, 0x436E20, 0x436FF0, 0x43D720, 0x43D5E0, 0x43A630]
-WANTED = {0x588820, 0x4036E0, 0x43CB10, 0x458000, 0x49A960, 0x457800, 0x457620, 0x49BEB0, 0x427610, 0x518730, 0x4AF230, 0x4B0240, 0x4B0760, 0x4AE1D0, 0x4AAA70, 0x4AE1C0, 0x4AE250, 0x4AD050, 0x4AF2E0, 0x4ACB10, 0x4AFE70, 0x4262C0, 0x4B02F0, 0x4AF300, 0x4AF5F0, 0x4AF340, 0x4AF330, 0x4AF420, 0x4AC030, 0x4AC0E0, 0x4AB670, 0x4AB730, 0x4ABDA0, 0x4AC1A0, 0x4AAC70, 0x4ABCA0, 0x4AB2F0} | set(FORWARDERS)
+WANTED = {0x588820, 0x4036E0, 0x43CB10, 0x458000, 0x49A960, 0x457800, 0x457620, 0x49BEB0, 0x427610, 0x518730, 0x4AF230, 0x4B0240, 0x4B0760, 0x4AE1D0, 0x4AAA70, 0x4AE1C0, 0x4AE250, 0x4AD050, 0x4AF2E0, 0x4ACB10, 0x4AFE70, 0x4262C0, 0x4B02F0, 0x4AF300, 0x4AF5F0, 0x4AF340, 0x4AF330, 0x4AF420, 0x4AC030, 0x4AC0E0, 0x4AB670, 0x4AB730, 0x4ABDA0, 0x4AC1A0, 0x4AAC70, 0x4ABCA0, 0x4AB2F0, 0x4AB460, 0x4AB4A0, 0x4AB4E0} | set(FORWARDERS)
 
 
 def read_hooks():
@@ -1076,6 +1076,55 @@ def table_member_pair(case):
     return pair
 
 
+# --- Register*Info members: RegisterSettlerStatisticInfo 0x4AB460, RegisterFreeCarrierInfo 0x4AB4A0,
+#     RegisterSettlerProductionInfo 0x4AB4E0. Each calls its register function as cdecl (info, 0, flag69) and then stores
+#     the function in CLogic +4, the info in +8 and the flag in +0xC. The register functions (0x4572E0, 0x457800, 0x457620)
+#     need their own state (their records), which their own scenarios set up; here they are replaced by a recording stub
+#     in both runs, so only the member's call and its CLogic writes are compared. ---
+REGISTER_CASES = (
+    (0x004AB460, 0x004572E0, 0x00794868),
+    (0x004AB4A0, 0x00457800, 0x00793F70),
+    (0x004AB4E0, 0x00457620, 0x00794108),
+)
+
+
+def scenario_register(m, addr, callee, info, flag69):
+    m.u.mem_write(CIP_INSTANCE + 0x69, bytes([flag69]))
+    logic = m.alloc(0x40)
+    m.u.mem_write(logic, bytes([0x2B] * 0x40))
+    m.w32(CLOGIC_PTR, logic)
+    cnt = m.alloc(4)
+    rec = m.alloc(12)
+    stub = m.alloc(64)
+    m.u.mem_write(stub, b'\xFF\x05' + struct.pack('<I', cnt)               # inc dword [cnt]
+                  + b'\x8B\x44\x24\x04' + b'\xA3' + struct.pack('<I', rec)       # arg 1 -> rec
+                  + b'\x8B\x44\x24\x08' + b'\xA3' + struct.pack('<I', rec + 4)   # arg 2 -> rec+4
+                  + b'\x8B\x44\x24\x0C' + b'\xA3' + struct.pack('<I', rec + 8)   # arg 3 -> rec+8
+                  + b'\x31\xC0\xC3')                                             # xor eax, eax; ret (cdecl)
+    redirect(m, callee, stub)
+    try:
+        eax = m.call(addr, CIP_INSTANCE, (0,), 4)   # thiscall with one unused stack argument (ret 4)
+    except AssertionError as e:
+        return ('exception', str(e)[:120])
+    logic_bytes = bytearray(m.u.mem_read(logic, 0x40))
+    logic_bytes[4:8] = b'\0\0\0\0'          # the function stored there: the port's own rebuilt address in one run
+    args = tuple(m.r32(rec + 4 * i) for i in range(3))
+    return (eax & 0xFF, bytes(logic_bytes), m.r32(cnt), args)
+
+
+def register_cases():
+    return [(addr, callee, info, flag) for (addr, callee, info) in REGISTER_CASES for flag in (0, 1)]
+
+
+def register_pair(case):
+    addr, callee, info, flag69 = case
+    pair = []
+    for dll in (False, True):
+        m = Machine(dll)
+        pair.append(scenario_register(m, addr, callee, info, flag69))
+    return pair
+
+
 def main():
     rnd = random.Random(1)
     allok = True
@@ -1227,6 +1276,8 @@ def main():
         allok &= compare('send member 0x%06X case %d' % (case[0], i), send_pair(case))
     for i, case in enumerate(table_member_cases()):
         allok &= compare('table member 0x%06X case %d' % (case[0], i), table_member_pair(case))
+    for i, case in enumerate(register_cases()):
+        allok &= compare('register member 0x%06X callee 0x%06X flag69 %d' % (case[0], case[1], case[3]), register_pair(case))
     budget_port = fp_port_budget_address()
     for i, row in enumerate(fp_budget_chains(budget_port, 40)):
         allok &= compare('budget callback 0x519160 chain %d' % i, row)
