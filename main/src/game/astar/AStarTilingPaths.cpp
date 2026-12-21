@@ -166,11 +166,17 @@ int CC_FASTCALL PathBudgetConstruct(uint8_t *cand, uint8_t *out)
     unsigned start = Global(0x0081FE38);
     uint32_t counter = 0x8000;
     uint32_t budget = 0;
+    /* the distance is taken from the previous tile of the walk, the goal for the first one: the original keeps the
+       position of the tile in eax (0x519225 mov eax, ebp) and 0x5191C8 measures from it at the next step */
+    const game::map::MapPosition goalAt(static_cast<int>(goalPos));
+    int refX = goalAt.X();
+    int refY = goalAt.Y();
     while (edi != start) {
         const game::map::MapPosition pos = TilePosAt(edi);
-        const game::map::MapPosition goalAt(static_cast<int>(goalPos));
-        int dx = pos.X() - goalAt.X();
-        int dy = pos.Y() - goalAt.Y();
+        int dx = pos.X() - refX;
+        int dy = pos.Y() - refY;
+        refX = pos.X();
+        refY = pos.Y();
         budget += static_cast<uint32_t>(game::map::HexDistance(dx, dy));
         if (static_cast<int>(budget) > 0x28) {
             budget = 0;

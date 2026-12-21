@@ -27,7 +27,7 @@ EBASE, DBASE = exe.OPTIONAL_HEADER.ImageBase, dll.OPTIONAL_HEADER.ImageBase
 
 FORWARDERS = [0x4268D0, 0x4268F0, 0x426910, 0x426930, 0x426950, 0x426970]
 TARGETS = [0x41E0B0, 0x436E20, 0x436FF0, 0x43D720, 0x43D5E0, 0x43A630]
-WANTED = {0x588820, 0x4036E0, 0x43CB10, 0x458000, 0x49A960, 0x457800, 0x457620, 0x49BEB0, 0x427610} | set(FORWARDERS)
+WANTED = {0x588820, 0x4036E0, 0x43CB10, 0x458000, 0x49A960, 0x457800, 0x457620, 0x49BEB0, 0x427610, 0x518730} | set(FORWARDERS)
 
 
 def read_hooks():
@@ -448,6 +448,143 @@ def scenario_site_pair(setup):
     return [scenario_site(Machine(x), setup) for x in (False, True)]
 
 
+def call_fastcall(m, addr, ecx, edx):
+    """fastcall with ret 0: the two arguments in ecx and edx, the return address is the only stack word"""
+    u = m.u
+    esp = STACK + 0xF0000 - 4
+    u.mem_write(esp, struct.pack('<I', RET))
+    u.reg_write(X.UC_X86_REG_ECX, ecx)
+    u.reg_write(X.UC_X86_REG_EDX, edx)
+    u.reg_write(X.UC_X86_REG_ESP, esp)
+    u.emu_start(addr, RET, count=5_000_000)
+    assert u.reg_read(X.UC_X86_REG_EIP) == RET and u.reg_read(X.UC_X86_REG_ESP) == esp + 4
+    return u.reg_read(X.UC_X86_REG_EAX)
+
+
+# --- FindPath 0x518730 (AStarTiling::FindPath, cdecl, start/goal packed, result object, mode) ---
+# An open grid (or one with blocked cells): tile id = y * width + x + 1 (0 is invalid), the record of a tile is packed
+# (y << 16) | x at +8, its neighbour list at +0x10 is a count byte and the u16 ids from +4 (the 4 neighbours in the grid).
+FP_TILE_TABLE = 0x009040F8
+FP_CELLS_PTR = 0x009A4124
+FP_WIDTH = 0x006829A8
+FP_HEAP = 0x60000000
+FP_OUT_SIZE = 0x100
+FP_FN_SLOTS = (0x0081FE08, 0x0081FE18, 0x0081FE24, 0x0081FE20)   # function pointers: the rebuild stores its own addresses
+FP_GLOBALS = 0x0081FE00
+
+
+def fp_setup(m, width, blocked):
+    m.u.mem_map(FP_HEAP, 0x200000)
+    cursor = [FP_HEAP]
+
+    def take(n, data=None):
+        a = cursor[0]
+        cursor[0] += (n + 15) & ~15
+        if data is not None:
+            m.u.mem_write(a, bytes(data))
+        return a
+
+    m.w32(FP_WIDTH, width)
+    cells = b''.join(struct.pack('<H', y * width + x + 1) for y in range(width) for x in range(width))
+    cell_arr = take(len(cells), cells)
+    m.w32(FP_CELLS_PTR, cell_arr)
+    m.w32(FP_CELLS_PTR + 4, cell_arr)
+    for y in range(width):
+        for x in range(width):
+            tid = y * width + x + 1
+            nb = []
+            for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1)):
+                nx, ny = x + dx, y + dy
+                if 0 <= nx < width and 0 <= ny < width:
+                    nb.append(ny * width + nx + 1)
+            words = take(4 + 2 * len(nb), bytes([len(nb), 0, 0, 0]) + b''.join(struct.pack('<H', v) for v in nb))
+            rec = FP_TILE_TABLE + 20 * tid
+            m.w32(rec + 0, blocked.get((x, y), 0))
+            m.w32(rec + 8, ((y << 16) | x) & 0xFFFFFFFF)
+            m.w32(rec + 0x10, words)
+    return take(FP_OUT_SIZE)
+
+
+def fp_blank_fn_slots(glob):
+    g = bytearray(glob)
+    for slot in FP_FN_SLOTS:
+        off = slot - FP_GLOBALS
+        g[off:off + 4] = b'\0\0\0\0'
+    return bytes(g)
+
+
+def scenario_findpath(m, width, blocked, flags, start, goal):
+    """the eax, the result object and the globals of the search (the function pointer slots blanked: they hold each run's
+    own addresses)"""
+    out = fp_setup(m, width, blocked)
+    eax = m.call(0x518730, 0, (((start[1] << 16) | start[0]), ((goal[1] << 16) | goal[0]), out, flags), 0)
+    return (eax & 0xFFFFFFFF, bytes(m.u.mem_read(out, FP_OUT_SIZE)), fp_blank_fn_slots(bytes(m.u.mem_read(FP_GLOBALS, 0x40))))
+
+
+def fp_trial(seed):
+    r = random.Random(seed)
+    width = r.randrange(6, 41)
+    density = r.choice([0.0, 0.0, 0.05, 0.15, 0.25])
+    blocked = {}
+    for y in range(width):
+        for x in range(width):
+            if r.random() < density:
+                blocked[(x, y)] = r.choice([0x2C000000, 0x1C000000, 0x34000000, 0x04000000])
+    start = (r.randrange(width), r.randrange(width))
+    goal = start if r.random() < 0.1 else (r.randrange(width), r.randrange(width))
+    flags = r.choice([0x0, 0x0, 0x10, 0x40, 0x50, 0x80, 0x80, 0x90, 0x180, 0x200, 0x1F0])
+    pair = []
+    for dll in (False, True):
+        m = Machine(dll)
+        try:
+            pair.append(scenario_findpath(m, width, blocked, flags, start, goal))
+        except AssertionError as e:
+            pair.append(('exception', str(e)[:120]))
+    return flags, pair
+
+
+def fp_budget_chains(port_budget, count):
+    """the budget callback 0x519160 (fastcall: candidates in ecx, result object in edx) on random walks from a goal to the
+    start: the candidate chain (parent ids at +4 of each 8-byte entry), the goal and the start in the globals"""
+    W = 60
+    pairs = []
+    for t in range(count):
+        r = random.Random(1900 + t)
+        x, y = r.randrange(30, W), r.randrange(30, W)
+        chain = []
+        while True:
+            chain.append(y * W + x + 1)
+            if x == 0 and y == 0:
+                break
+            if x > 0 and (y == 0 or r.random() < 0.5):
+                x -= 1
+            else:
+                y -= 1
+        row = []
+        for dll, addr in ((False, 0x519160), (True, port_budget)):
+            m = Machine(dll)
+            cand = m.alloc(0x2000 * 4)
+            out = m.alloc(FP_OUT_SIZE)
+            for a, b in zip(chain, chain[1:]):
+                m.u.mem_write(cand + 8 * a + 4, struct.pack('<H', b))
+            for t_id in chain:
+                m.u.mem_write(FP_TILE_TABLE + 20 * t_id + 8, struct.pack('<I', (((t_id - 1) // W) << 16) | ((t_id - 1) % W)))
+            m.w32(0x0081FE10, chain[0])
+            m.w32(0x0081FE2C, ((((chain[0] - 1) // W) << 16) | ((chain[0] - 1) % W)))
+            m.w32(0x0081FE38, chain[-1])
+            m.u.mem_write(out, b'\0' * FP_OUT_SIZE)
+            eax = call_fastcall(m, addr, cand, out)
+            row.append((eax, bytes(m.u.mem_read(out, FP_OUT_SIZE))))
+        pairs.append(row)
+    return pairs
+
+
+def fp_port_budget_address():
+    m = Machine(True)
+    scenario_findpath(m, 10, {}, 0x80, (0, 0), (5, 8))
+    return struct.unpack('<I', bytes(m.u.mem_read(0x0081FE18, 4)))[0]
+
+
 def main():
     rnd = random.Random(1)
     allok = True
@@ -572,6 +709,16 @@ def main():
         allok &= compare('site search 0x427610 trial %d' % trial, pair)
         count += 1
     print('site search return values (exe run): %s' % sorted(site_results.items()))
+    fp_outcomes = {}
+    for trial in range(300):
+        flags, pair = fp_trial(7000 + trial)
+        key = pair[0][0] if pair[0][0] == 'exception' else 'return %d' % pair[0][0]
+        fp_outcomes[key] = fp_outcomes.get(key, 0) + 1
+        allok &= compare('FindPath 0x518730 trial %d flags %X' % (trial, flags), pair)
+    print('FindPath outcomes (exe run): %s' % sorted(fp_outcomes.items(), key=str))
+    budget_port = fp_port_budget_address()
+    for i, row in enumerate(fp_budget_chains(budget_port, 40)):
+        allok &= compare('budget callback 0x519160 chain %d' % i, row)
     print('%d scenarios' % count)
     print('ALL IDENTICAL' if allok else 'FAILURES')
     return 0 if allok else 1
