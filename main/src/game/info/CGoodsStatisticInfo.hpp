@@ -32,6 +32,11 @@ static_assert(offsetof(CGoodsStatisticInfo, field04) == 0x4, "CGoodsStatisticInf
 
 /* Hook entry points: the constructor (0x004a91e0) and the slot 1 size function (0x004a9200). */
 void S4R_CGoodsStatisticInfo_Construct(void);  /* no this: the original stores to absolute addresses and is called without an object */
+/* 0x4A1760 (cdecl, four arguments: the CInfoExchange source, an unused dword, the flag byte, the event flag byte; ret 0): the logic
+   command of the goods statistic record. The source is cast (__RTDynamicCast 0x5B03B0, CInfoExchange to this class); the record gets +8 = flag,
+   and its 42 table entries (key k at +0xC+8(k-1), value at +0x10+8(k-1)) are filled from 0x4B8F00 (flag 0) or from the cursor object (0x4A1E10,
+   0x49D9B0; zero when there is none). Then +4 = 0x20, and event 0x25C (event flag set) or 0x25A goes to the engine. The SEH frame is not reproduced. */
+void CC_CDECL S4R_GoodsStatisticCommand4A1760(void *source, uint32_t unused, uint32_t flag, uint32_t eventFlag);
 uint32_t CC_THISCALL S4R_CGoodsStatisticInfo_GetSize(game::info::CGoodsStatisticInfo *self);
 
 #endif
