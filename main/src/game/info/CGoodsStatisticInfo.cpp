@@ -105,3 +105,73 @@ void CC_CDECL S4R_GoodsStatisticRefresh4BA690(void)
     }
     S4R_NO_TAIL_JUMP();
 }
+
+/* 0x4BA360: the per-player statistic sums (thiscall on self; no stack arguments; ret 0). See the declaration in this header. */
+void CC_THISCALL S4R_PlayerStatSums4BA360(void *self)
+{
+    void *const vtable = *reinterpret_cast<void *const *>(uintptr_t(0x00794610u));
+    const uintptr_t slot0 = reinterpret_cast<uintptr_t>(reinterpret_cast<void *const *>(vtable)[0]);
+    ((void(CC_THISCALL *)(void *))slot0)(reinterpret_cast<void *>(uintptr_t(0x00794610u)));
+    const uint32_t player = *reinterpret_cast<const uint32_t *>(uintptr_t(0x007D2080u));
+    uint8_t *const iterator = reinterpret_cast<uint8_t *>(uintptr_t(0x007D1B60u + 144u * player));
+    uint32_t sum = 0;
+    ((void(CC_THISCALL *)(void *))0x004B8B70u)(iterator);
+    for (;;) {
+        const uint32_t id = ((uint32_t(CC_THISCALL *)(void *))0x004B8B80u)(iterator);
+        if (id == 0u) {
+            break;
+        }
+        uint8_t *const owner = *reinterpret_cast<uint8_t *const *>(uintptr_t(0x007798A4u) + 4u * id);
+        if (owner != nullptr && static_cast<uint32_t>(owner[0x12]) == player) {
+            const int32_t value = static_cast<int32_t>(((uint32_t(CC_THISCALL *)(void *, uint32_t))0x0049A900u)(owner, 1u));
+            const int32_t diff = value - static_cast<int32_t>(*reinterpret_cast<const uint16_t *>(owner + 0x20u));
+            if (diff > 0) {
+                sum += static_cast<uint32_t>(diff);
+            }
+        }
+    }
+    *reinterpret_cast<uint32_t *>(uintptr_t(0x00794618u)) = sum;
+    const uint32_t a = ((uint32_t(CC_THISCALL *)(void *, uint32_t))0x004A1620u)(reinterpret_cast<void *>(uintptr_t(0x00779890u)), player);
+    auto kindSum = [self, player](uint32_t kind) {
+        return ((uint32_t(CC_THISCALL *)(void *, uint32_t, uint32_t))0x004B8F00u)(self, player, kind);
+    };
+    *reinterpret_cast<uint32_t *>(uintptr_t(0x0079461Cu)) = a;
+    const uint32_t v07 = kindSum(7u);
+    *reinterpret_cast<uint32_t *>(uintptr_t(0x00794620u)) = v07;
+    const uint32_t v20 = kindSum(0x20u);
+    *reinterpret_cast<uint32_t *>(uintptr_t(0x00794624u)) = v20;
+    const uint32_t v0E = kindSum(0xEu);
+    *reinterpret_cast<uint32_t *>(uintptr_t(0x00794628u)) = v0E;
+    const uint32_t v26 = kindSum(0x26u);
+    const uint32_t v22 = kindSum(0x22u);
+    const uint32_t v8 = kindSum(8u);
+    const uint32_t v6 = kindSum(6u);
+    const uint32_t v5 = kindSum(5u);
+    *reinterpret_cast<uint32_t *>(uintptr_t(0x0079462Cu)) = v26 + v22 + v8 + v6 + v5;
+    const uint32_t v18 = kindSum(0x18u);
+    const uint32_t v11 = kindSum(0xBu);
+    const uint32_t v9 = kindSum(9u);
+    *reinterpret_cast<uint32_t *>(uintptr_t(0x00794630u)) = v18 + v11 + v9;
+    /* the table sums at base + 4 * 67 player */
+    const uint32_t k = player * 67u;
+    auto at = [k](uint32_t base) { return *reinterpret_cast<const uint32_t *>(uintptr_t(base) + 4u * k); };
+    const uint32_t total = at(0x0072CE88u) + at(0x0072CED4u) + at(0x0072CECCu) + at(0x0072CE6Cu) + at(0x0072CE68u) +
+                           at(0x0072CE64u) + at(0x0072CE84u) + at(0x0072CE80u) + at(0x0072CE7Cu) + at(0x0072CE78u) +
+                           at(0x0072CE74u) + at(0x0072CE70u) + at(0x0072CE60u) + at(0x0072CE5Cu) + at(0x0072CE58u) +
+                           at(0x0072CE54u) + at(0x0072CE4Cu) + at(0x0072CE50u);
+    *reinterpret_cast<uint32_t *>(uintptr_t(0x00794634u)) = total;
+    uint8_t *const row = static_cast<uint8_t *>(self) + 4392u * player;
+    const int32_t x = static_cast<int32_t>(*reinterpret_cast<const uint32_t *>(row + 0xBC4u));
+    const int32_t y = static_cast<int32_t>(*reinterpret_cast<const uint32_t *>(row + 0xBC0u));
+    *reinterpret_cast<int32_t *>(uintptr_t(0x00794638u)) = static_cast<int32_t>(static_cast<uint32_t>(x) * 100u) >> 8;
+    *reinterpret_cast<int32_t *>(uintptr_t(0x0079463Cu)) = static_cast<int32_t>(static_cast<uint32_t>(y) * 100u) >> 8;
+    const uint32_t lastValue = ((uint32_t(CC_THISCALL *)(void *, uint32_t))0x004B9B70u)(self, player);
+    *reinterpret_cast<uint32_t *>(uintptr_t(0x00794640u)) = lastValue;
+    *reinterpret_cast<uint32_t *>(uintptr_t(0x00794614u)) = 0x25u;
+    engine::IEventEngine *const events = engine::IEventEngine::Current();
+    if (events != nullptr) {
+        engine::CEvn_Event ev(0x25Cu, 0u, 0x00794610u);
+        events->SendAMessage(ev);
+    }
+    S4R_NO_TAIL_JUMP();
+}

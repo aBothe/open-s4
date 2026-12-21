@@ -42,6 +42,11 @@ void CC_CDECL S4R_GoodsStatisticCommand4A1760(void *source, uint32_t unused, uin
    over the players 1..count, added to the first sum when the player's flag at 0x8076E0 is 1, else to the second. Event 0x25A goes to
    the engine with 0x7949B0 as lParam. The SEH frame is not reproduced. */
 void CC_CDECL S4R_GoodsStatisticRefresh4BA690(void);
+/* 0x4BA360 (thiscall on self, no stack arguments; ret 0): resets the object 0x794610 (its slot 0), sums the owned objects of the player
+   (the iterator at 0x7D1B60 + 144 player, owner table 0x7798A4, 0x49A900 minus +0x20, positive parts only), stores the sums at
+   0x794618..0x79462C and 0x794630, the table sums (base + 4 * 67 player) at 0x794634, the scaled values at 0x794638 and 0x79463C, 0x4B9B70
+   at 0x794640, then 0x794614 = 0x25 and event 0x25C with 0x794610 as lParam. The self object is not named yet. SEH frame not reproduced. */
+void CC_THISCALL S4R_PlayerStatSums4BA360(void *self);
 uint32_t CC_THISCALL S4R_CGoodsStatisticInfo_GetSize(game::info::CGoodsStatisticInfo *self);
 
 #endif
