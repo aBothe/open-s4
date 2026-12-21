@@ -1305,6 +1305,14 @@ void CInputProcessor::MarkObjectIconTiles(uint32_t objectId)
                     previous = current;
                     current = current->next;
                 }
+                /* the guard of this function is byte 0xA340FE (0x42651C-0x426523 in the original; the other node users use 0xA340FC):
+                   the pool init 0x4036E0 (perChunk 0x10, debug 0) and the atexit 0x4036C0 run once before the first size check */
+                const uint8_t markGuard = *reinterpret_cast<const uint8_t *>(0x00A340FEu);
+                if ((markGuard & 1u) == 0u) {
+                    *reinterpret_cast<uint8_t *>(0x00A340FEu) = static_cast<uint8_t>(markGuard | 1u);
+                    ((void (CC_THISCALL *)(void *, uint32_t, uint32_t))0x004036E0u)(reinterpret_cast<void *>(0x00A34540u), 0x10u, 0u);
+                    ((int (CC_CDECL *)(void *))0x005B0204u)(reinterpret_cast<void *>(0x004036C0u));
+                }
                 util::TSparseMapU8::Node *node = static_cast<util::TSparseMapU8::Node *>(GAME_VAR(util::BlockPool, 0x00A34540).AllocBlock(12));
                 if (node != nullptr) {
                     node->value = value;
@@ -1675,7 +1683,7 @@ bool CInputProcessor::SelectPickedObject(uint8_t *source)
     return true;
 }
 
-/* 0x4AD3C0 (static; cdecl, no arguments; returns the object index, see the header) */
+/* address not located (the old 0x4AD3C0 label was FindOwnedNearCursor); static; cdecl, no arguments; returns the object index */
 int32_t CInputProcessor::FindOwnedObjectRing()
 {
     int32_t x = 0;

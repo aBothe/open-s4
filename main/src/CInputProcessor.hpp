@@ -271,7 +271,7 @@ public:
        the buffer at +0x18 and the byte (2 * count) & 0xFF at +0x1C; it goes to the session when the net game exists (the net layer takes
        the buffer: CNetGame::Send hands the pointer on and does not free it). Returns true; false for an empty selection. */
     bool SendSelectionCopy139D(int unused);
-    /* 0x4ABAD0 (table entry): the same search as 0x4AD470 (FindOwnedNearCursor); when it finds an object, type 0x13AF goes to the
+    /* 0x4ABAD0 (table entry): the same search as 0x4AD3C0 (FindOwnedNearCursor); when it finds an object, type 0x13AF goes to the
        session with wParam = the object and the argument's word +8 packed, lParam = the argument's dword +0xC; false */
     bool SendOrder13AFAtCursor(const uint8_t *source);
     /* 0x4AD640 (table entry): the selection by action. The argument: dword +8 = the action (0x1D to 0x3D are kinds in groups of three
@@ -535,7 +535,7 @@ bool CC_THISCALL S4R_CInputProcessor_SetBoxFromPositions(game::CInputProcessor *
 bool CC_THISCALL S4R_CInputProcessor_PickTileObjects(game::CInputProcessor *self, uint8_t *source); /* 0x4B0770 */
 bool CC_THISCALL S4R_CInputProcessor_SelectAtPosition(game::CInputProcessor *self, uint8_t *source); /* 0x4AC900 */
 bool CC_THISCALL S4R_CInputProcessor_SelectPickedObject(game::CInputProcessor *self, uint8_t *source); /* 0x4AC6D0 */
-int32_t CC_CDECL S4R_CInputProcessor_FindOwnedObjectRing(void); /* 0x4AD3C0 */
+int32_t CC_CDECL S4R_CInputProcessor_FindOwnedObjectRing(void); /* address not located; no hook (0x4AD3C0 is FindOwnedNearCursor) */
 bool CC_THISCALL S4R_CInputProcessor_AppendFlaggedGroup(game::CInputProcessor *self, uint8_t *source); /* 0x4ADD40 */
 bool CC_THISCALL S4R_CInputProcessor_SendRingCounts(game::CInputProcessor *self, uint8_t *source); /* 0x4AD160 */
 bool CC_THISCALL S4R_CInputProcessor_SendSelectedIds(game::CInputProcessor *self, uint8_t *source); /* 0x4ADB00 */
