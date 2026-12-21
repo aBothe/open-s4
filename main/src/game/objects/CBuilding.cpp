@@ -472,6 +472,167 @@ void CBuilding::MarkFootprint()
     }
     AfterLoadStep();
 }
+/* 0x41FE40 (thiscall, no arguments; ret 0). The walk block of the two walks is seven dwords with the offsets of 0x420250:
+   [0] vector pointer, [1] x base, [2] y base, [3] current element, [4] next index, [5] running column, [6] row.
+   Pass 1 (list +0x2D4): for each row (row = Yhi-Y0+i) and each set bit, col = Xlo-X0+31-bit; cell ops on A, B and D; the
+   vtable call 0x14 (col, row). Then, when byte +6 of the type is set: walk 1 (list +0x330) calls vtable 0x14 (kind above 8)
+   or 0x18 (otherwise) per cell; walk 2 (list +0x340) calls vtable 0x18 with walk 1's last (col, row) and clears B of its own
+   cell. The exit clears the flag bit 0x1000 of the cell (Yhi+s8[+0x2B], Xlo+s8[+0x2A]). The original's SEH frame is not
+   modelled. */
+void CBuilding::FootprintWalk()
+{
+    const uint8_t *s = reinterpret_cast<const uint8_t *>(static_cast<uintptr_t>(0x0068CFB0u + 848u * (83u * (byte20 & 0xFu) + buildingType)));
+    const int32_t x0 = static_cast<int8_t>(s[0]);
+    const int32_t y0 = static_cast<int8_t>(s[1]);
+    const int32_t xlo = static_cast<int32_t>(pos.x) & 0xFFFF;
+    const int32_t yhi = pos.Y();
+    const int32_t stride = static_cast<int32_t>(*reinterpret_cast<const uint32_t *>(0x006829A8u));
+    uint8_t *cellA = reinterpret_cast<uint8_t *>(static_cast<uintptr_t>(*reinterpret_cast<const uint32_t *>(0x00681E04u)));
+    uint8_t *cellB = reinterpret_cast<uint8_t *>(static_cast<uintptr_t>(*reinterpret_cast<const uint32_t *>(0x00681CF0u)));
+    const uint16_t *grid2 = reinterpret_cast<const uint16_t *>(static_cast<uintptr_t>(*reinterpret_cast<const uint32_t *>(0x006829A4u)));
+    uint16_t *flags = reinterpret_cast<uint16_t *>(static_cast<uintptr_t>(*reinterpret_cast<const uint32_t *>(0x00A094C8u)));
+    const uint8_t *cellKinds = reinterpret_cast<const uint8_t *>(static_cast<uintptr_t>(*reinterpret_cast<const uint32_t *>(0x006829A0u)));
+    /* the lookup 0x402DB0 (cdecl, one argument) and the object of the table at 0x738A4C by index */
+    const auto lookup = [](uint32_t v) { return reinterpret_cast<uint32_t(CC_CDECL *)(uint32_t)>(0x00402DB0u)(v); };
+    const auto objectOf = [](uint32_t index) {
+        return reinterpret_cast<void *>(static_cast<uintptr_t>(*reinterpret_cast<const uint32_t *>(0x00738A4Cu + 4u * index)));
+    };
+    const auto slotOf = [](const void *obj, uint32_t offset) {
+        return *reinterpret_cast<const uintptr_t *>(*reinterpret_cast<const uintptr_t *>(obj) + offset);
+    };
+    const auto globalObject = []() { return *reinterpret_cast<void *const *>(0x005F916Cu); };
+
+    /* pass 1: the list at +0x2D4, one row per element (row = Yhi-Y0 plus the element's index) */
+    const uint32_t listBegin = *reinterpret_cast<const uint32_t *>(s + 0x2D4);
+    const uint32_t listEnd = *reinterpret_cast<const uint32_t *>(s + 0x2D8);
+    if (listBegin != listEnd) {
+        int32_t row = yhi - y0 - 1;
+        for (uint32_t p = listBegin; p != listEnd; p += 4) {
+            ++row;
+            const uint32_t mask = *reinterpret_cast<const uint32_t *>(static_cast<uintptr_t>(p));
+            if (mask == 0u) continue;
+            const int32_t base = xlo - x0;
+            for (int bit = 31; bit >= 0; --bit) {
+                if (((mask >> bit) & 1u) == 0u) continue;
+                const int32_t col = base + (31 - bit);
+                const uint32_t cell = static_cast<uint32_t>(row * stride + col);
+                cellA[cell] = static_cast<uint8_t>((cellA[cell] & 7u) | 0x50u);
+                cellA[cell] = static_cast<uint8_t>((cellA[cell] & 0xFAu) | 2u);
+                cellB[cell] = static_cast<uint8_t>(cellB[cell] & 0xC5u);
+                if (grid2[cell] != 0 && lookup(grid2[cell]) != 0) {
+                    const uint32_t v2 = grid2[cell] != 0 ? lookup(grid2[cell]) : 0u;
+                    void *obj = objectOf(v2);
+                    const int32_t r = reinterpret_cast<int32_t(CC_THISCALL *)(void *)>(slotOf(obj, 0x28))(obj);
+                    if (r > 0) {
+                        cellA[cell] = static_cast<uint8_t>(cellA[cell] | 7u);
+                        cellB[cell] = static_cast<uint8_t>(cellB[cell] | 2u);
+                    }
+                }
+                void *g = globalObject();
+                reinterpret_cast<void(CC_THISCALL *)(void *, int32_t, int32_t)>(slotOf(g, 0x14))(g, col, row);
+            }
+        }
+    }
+
+    /* the walks run only when byte +6 of the type is set */
+    if (s[6] == 0) return;
+
+    /* walk 1: the list at +0x330 */
+    uint32_t b1[7] = {};
+    b1[0] = static_cast<uint32_t>(reinterpret_cast<uintptr_t>(s + 0x330));
+    b1[1] = static_cast<uint32_t>(xlo - x0 - 1);
+    b1[2] = static_cast<uint32_t>(yhi - y0);
+    S4R_FootprintBlockInit420250(b1);
+    for (;;) {
+        if (b1[3] == 0u) {
+            const uint32_t count = reinterpret_cast<uint32_t(CC_THISCALL *)(void *)>(0x00420470u)(reinterpret_cast<void *>(static_cast<uintptr_t>(b1[0])));
+            if (b1[4] >= count) break;
+            b1[6] += 1u;
+            b1[5] = b1[1];
+            const uint32_t begin = *reinterpret_cast<const uint32_t *>(static_cast<uintptr_t>(b1[0] + 4u));
+            const uint32_t elem = *reinterpret_cast<const uint32_t *>(static_cast<uintptr_t>(begin + 4u * b1[4]));
+            b1[4] += 1u;
+            b1[3] = elem;
+            if (elem == 0u) continue;
+        }
+        uint32_t elem = b1[3];
+        int32_t c = static_cast<int32_t>(b1[5]);
+        while ((elem & 0x80000000u) == 0u) {
+            elem <<= 1;
+            ++c;
+        }
+        const int32_t col = c + 1;
+        const int32_t row = static_cast<int32_t>(b1[6]);
+        elem <<= 1;
+        b1[3] = elem;
+        b1[5] = static_cast<uint32_t>(col);
+        const uint32_t cell = static_cast<uint32_t>(row * stride + col);
+        void *g = globalObject();
+        if (cellKinds[cell * 4u + 1u] > 8u) {
+            reinterpret_cast<void(CC_THISCALL *)(void *, int32_t, int32_t)>(slotOf(g, 0x14))(g, col, row);
+            if (grid2[cell] != 0 && lookup(grid2[cell]) != 0) {
+                cellA[cell] = static_cast<uint8_t>(cellA[cell] | 7u);
+                cellB[cell] = static_cast<uint8_t>((cellB[cell] & 0xC7u) | 2u);
+            } else {
+                cellA[cell] = static_cast<uint8_t>((cellA[cell] & 0xFAu) | 2u);
+                cellB[cell] = static_cast<uint8_t>(cellB[cell] & 0xC5u);
+            }
+        } else {
+            reinterpret_cast<void(CC_THISCALL *)(void *, int32_t, int32_t)>(slotOf(g, 0x18))(g, col, row);
+            flags[cell] = static_cast<uint16_t>(flags[cell] & 0xEFFFu);
+            cellB[cell] = static_cast<uint8_t>(cellB[cell] & 0xF7u);
+        }
+    }
+
+    /* walk 2: the list at +0x340; its cells are called with walk 1's last column and row */
+    b1[3] = 0u;
+    uint32_t b2[7] = {};
+    b2[0] = static_cast<uint32_t>(reinterpret_cast<uintptr_t>(s + 0x340));
+    b2[1] = static_cast<uint32_t>(xlo - x0 - 1);
+    b2[2] = static_cast<uint32_t>(yhi - y0);
+    S4R_FootprintBlockInit420250(b2);
+    for (;;) {
+        if (b2[3] == 0u) {
+            bool exhausted = false;
+            for (;;) {
+                const uint32_t begin = *reinterpret_cast<const uint32_t *>(static_cast<uintptr_t>(b2[0] + 4u));
+                if (begin == 0u) { exhausted = true; break; }
+                const uint32_t end = *reinterpret_cast<const uint32_t *>(static_cast<uintptr_t>(b2[0] + 8u));
+                const uint32_t count = static_cast<uint32_t>(static_cast<int32_t>(end - begin) >> 2);
+                if (b2[4] >= count) { exhausted = true; break; }
+                b2[6] += 1u;
+                b2[5] = b2[1];
+                const uint32_t elem = *reinterpret_cast<const uint32_t *>(static_cast<uintptr_t>(begin + 4u * b2[4]));
+                b2[4] += 1u;
+                b2[3] = elem;
+                if (elem != 0u) break;
+            }
+            if (exhausted) break;
+        }
+        uint32_t elem = b2[3];
+        int32_t c = static_cast<int32_t>(b2[5]);
+        while ((elem & 0x80000000u) == 0u) {
+            elem <<= 1;
+            ++c;
+        }
+        const int32_t col2 = c + 1;
+        const int32_t row2 = static_cast<int32_t>(b2[6]);
+        elem <<= 1;
+        b2[3] = elem;
+        b2[5] = static_cast<uint32_t>(col2);
+        const uint32_t cell2 = static_cast<uint32_t>(row2 * stride + col2);
+        void *g = globalObject();
+        reinterpret_cast<void(CC_THISCALL *)(void *, int32_t, int32_t)>(slotOf(g, 0x18))(g, static_cast<int32_t>(b1[5]), static_cast<int32_t>(b1[6]));
+        cellB[cell2] = static_cast<uint8_t>(cellB[cell2] & 0xF7u);
+    }
+
+    /* the exit: the flag bit 0x1000 of the cell at (Yhi+s8[+0x2B], Xlo+s8[+0x2A]) */
+    const int32_t finalCol = xlo + static_cast<int8_t>(s[0x2A]);
+    const int32_t finalRow = yhi + static_cast<int8_t>(s[0x2B]);
+    const uint32_t finalCell = static_cast<uint32_t>(finalRow * stride + finalCol);
+    flags[finalCell] = static_cast<uint16_t>(flags[finalCell] & 0xEFFFu);
+}
+
 /* 0x4203B0 */
 void CBuilding::LogicUpdate()
 {
@@ -1030,6 +1191,13 @@ void CC_THISCALL S4R_FootprintBlockInit420250(void *block)
         *reinterpret_cast<uint32_t *>(b + 0xC) = 0u;
         *reinterpret_cast<uint32_t *>(b + 0x10) = 1u;
     }
+    /* not a tail call: a jump at the end would hide this function's ret 0 from tools/checkrets.py */
+    S4R_NO_TAIL_JUMP();
+}
+/* 0x41FE40 (thiscall, no arguments; ret 0) */
+void CC_THISCALL S4R_CBuilding_FootprintWalk41FE40(game::simulation::CBuilding *self)
+{
+    self->FootprintWalk();
     /* not a tail call: a jump at the end would hide this function's ret 0 from tools/checkrets.py */
     S4R_NO_TAIL_JUMP();
 }
