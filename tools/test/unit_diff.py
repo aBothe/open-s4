@@ -428,7 +428,7 @@ def make_site_setup(r):
     s['rval'] = r.choice([0, 1, 2, 5, 9])
     s['v427e30'] = r.choice([0, 1, 5, 0xFFFFFFFF])
     s['placed'] = r.choice([0, SITE_PLACED_ID])
-    s['v426d90'] = r.choice([0, 1, 0x20, 0x50, 0x100, 0x200])
+    s['v426d90'] = r.choice([0, 1, 0x20, 0x30, 0x60, 0xA0, 0x100, 0x180, 0x1C0, 0x300])
     s['ok'] = r.choice([0, 1])
     recs = []
     for _ in range(SITE_RECORDS):
