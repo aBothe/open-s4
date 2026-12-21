@@ -10,6 +10,7 @@
 #   the six forwarders 0x4268D0..0x426970 (their targets are replaced by the same recording stubs in both runs)
 #   the cursor owner search 0x458000 (ring scan over the grid and the object table)
 #   the entry object chain sum 0x49A960 (linked chain of objects, vtable slot 0x28)
+#   the site search of CBuildingLists 0x427610 (random sites, records and grids; its callees are stubs in both runs)
 import random, struct, sys, os
 import pefile
 from unicorn import Uc, UcError, UC_ARCH_X86, UC_MODE_32
@@ -26,7 +27,7 @@ EBASE, DBASE = exe.OPTIONAL_HEADER.ImageBase, dll.OPTIONAL_HEADER.ImageBase
 
 FORWARDERS = [0x4268D0, 0x4268F0, 0x426910, 0x426930, 0x426950, 0x426970]
 TARGETS = [0x41E0B0, 0x436E20, 0x436FF0, 0x43D720, 0x43D5E0, 0x43A630]
-WANTED = {0x588820, 0x4036E0, 0x43CB10, 0x458000, 0x49A960, 0x457800, 0x457620, 0x49BEB0} | set(FORWARDERS)
+WANTED = {0x588820, 0x4036E0, 0x43CB10, 0x458000, 0x49A960, 0x457800, 0x457620, 0x49BEB0, 0x427610} | set(FORWARDERS)
 
 
 def read_hooks():
@@ -301,6 +302,152 @@ def scenario_lookup(m, key, blob_seed):
     return m.call(0x49BEB0, obj, (key,), 4)
 
 
+SITE_HEAP = 0x60000000        # a region of the emulator for the CBuildingLists object and its arrays
+SITE_OBJECT_SIZE = 0x472F4    # sizeof(CBuildingLists)
+SITE_PLACED_ID = 0x2B         # the building id 0x424750 (stub) returns when it places one
+SITE_RECORDS = 430            # the site records 0x68CFB0 + 848 n; n = kind + 83 race stays below this
+
+
+class Bump:
+    def __init__(self, m):
+        self.m = m
+        self.p = SITE_HEAP + 0x100000
+
+    def take(self, n, data=None):
+        a = self.p
+        self.p += (n + 15) & ~15
+        if data is not None:
+            self.m.u.mem_write(a, bytes(data))
+        return a
+
+
+def make_stub(m, bump, value, nargs, retbytes):
+    """a stub for a callee: it copies its nargs stack arguments and ecx into a record, returns value and pops retbytes"""
+    rec = bump.take(4 * (nargs + 1))
+    code = bytearray()
+    for i in range(nargs):
+        code += b'\x8B\x44\x24' + bytes([4 + 4 * i])            # mov eax, [esp+4+4i]
+        code += b'\xA3' + struct.pack('<I', rec + 4 * i)        # mov [rec+4i], eax
+    code += b'\x89\x0D' + struct.pack('<I', rec + 4 * nargs)   # mov [rec+4n], ecx
+    code += b'\xB8' + struct.pack('<I', value & 0xFFFFFFFF)     # mov eax, value
+    code += (b'\xC2' + struct.pack('<H', retbytes)) if retbytes else b'\xC3'
+    addr = bump.take(len(code), bytes(code))
+    return addr, rec, 4 * (nargs + 1)
+
+
+def redirect(m, callee, stub):
+    m.u.mem_write(callee, b'\xE9' + struct.pack('<i', stub - (callee + 5)))
+
+
+def scenario_site(m, s):
+    """0x427610 (thiscall, x, y, player, kind, mode; ret 0x14): the site search of CBuildingLists. The callees it reaches
+    through their addresses are stubs in both runs (they record their arguments); 0x4262C0 and 0x420470 run as they are."""
+    m.u.mem_map(SITE_HEAP, 0x400000)
+    b = Bump(m)
+    W = s['width']
+    this = SITE_HEAP
+    m.w32(0x6829A8, W)
+    flags = b.take(W * W, s['flags'])
+    m.w32(0x681CF0, flags)
+    m.w32(0x9A4124, b.take(2 * W * W, s['cells']))
+    m.w32(0x6829A0, b.take(4 * W * W, s['kinds']))
+    for i, arr in enumerate(s['blocks']):
+        m.w32(0x681E20 + 4 * i, (b.take(W * W, arr) - flags) & 0xFFFFFFFF)
+    for c in range(4):
+        m.w32(0x9040F8 + 20 * c, s['owners'][c])
+    for p in range(4):
+        m.w32(0x7D19B4 + 48 * p, s['race'][p])
+    for n, (dx, dy, kb, l1, l2) in enumerate(s['recs']):
+        rec = 0x68CFB0 + 848 * n
+        m.u.mem_write(rec, bytes([dx & 0xFF, dy & 0xFF]))
+        m.u.mem_write(rec + 0x1DD, bytes([kb]))
+        for base, words in ((0x2D4, l1), (0x2E4, l2)):
+            if words:
+                arr = b.take(4 * len(words), b''.join(struct.pack('<I', w) for w in words))
+                m.w32(rec + base, arr)
+                m.w32(rec + base + 4, arr + 4 * len(words))
+            else:
+                m.w32(rec + base, 0)
+                m.w32(rec + base + 4, 0)
+    # the CBuildingLists object: the scratch heights, the site flags (the grid bytes of each site are the marks)
+    m.u.mem_write(this + 0x467DB, s['heights'])
+    for p in range(4):
+        for k in range(30):
+            m.u.mem_write(this + 0x2ECD + 1025 * (k + 30 * p), bytes([s['siteflags'][p][k]]))
+    sub = b.take(0x200)
+    m.w32(sub + 0x17C, s['sub17c'])
+    obj = b.take(0x80)
+    m.w32(obj + 0x58, sub)
+    m.w32(TABLE + 4 * SITE_PLACED_ID, obj)
+    # the callees: 0x427DD0 (4 args), 0x427E30 (5), 0x424750 (5), 0x426D90 (6), 0x42B2A0 (2)
+    recs = []
+    for callee, value, nargs, ret in ((0x427DD0, s['rval'], 4, 0x10), (0x427E30, s['v427e30'], 5, 0x14),
+                                      (0x424750, s['placed'], 5, 0x14), (0x426D90, s['v426d90'], 6, 0x18),
+                                      (0x42B2A0, 0, 2, 8)):
+        stub, rec, size = make_stub(m, b, value, nargs, ret)
+        redirect(m, callee, stub)
+        recs.append((rec, size))
+    # the vtable object at 0x5F916C: its slot 0x40 (index 16) is a stub of 5 arguments
+    vt = b.take(0x80)
+    vstub, vrec, vsize = make_stub(m, b, s['ok'], 5, 0x14)
+    m.w32(vt + 0x40, vstub)
+    vobj = b.take(0x10)
+    m.w32(vobj, vt)
+    m.w32(0x5F916C, vobj)
+    recs.append((vrec, vsize))
+    eax = m.call(0x427610, this, (s['x'], s['y'], s['player'], s['kind'], s['mode']), 0x14)
+    out = [eax, bytes(m.u.mem_read(this, SITE_OBJECT_SIZE)), bytes(m.u.mem_read(flags, W * W)),
+           bytes(m.u.mem_read(sub, 0x200))]
+    out += [bytes(m.u.mem_read(rec, size)) for rec, size in recs]
+    return tuple(out)
+
+
+def make_site_setup(r):
+    W = r.choice([48, 56])
+    s = {'width': W}
+    s['x'] = r.randrange(16, W - 16)
+    s['y'] = r.randrange(16, W - 16)
+    s['kind'] = r.choice(list(range(0, 13)) + [0x1E, 0x1F, 0x20, 0x1F, 0x20])
+    s['mode'] = r.choice([0, 1, 1, 2, 3])
+    s['player'] = r.randrange(0, 4)
+    s['race'] = [r.randrange(0, 5) for _ in range(4)]
+    s['flags'] = bytes(r.choice([0] * 18 + [0x10, 0x01, 0x40, 0x20, 0x5F, 0x80]) for _ in range(W * W))
+    s['cells'] = b''.join(struct.pack('<H', r.randrange(0, 4)) for _ in range(W * W))
+    kinds = []
+    for _ in range(W * W):
+        kinds.append(r.choice([0, 1, 2, 5, 9, 0x80, 0xFF]))
+        kinds.append(r.choice([0x11, 0x31, 0x41, 0x91, 0x21, 0x11, 0x31, 0x41, 0x30, 0x20, 0x15, 0x00, 0x25, 0x50, 0x70]))
+        kinds.extend([0, 0])
+    s['kinds'] = bytes(kinds)
+    s['blocks'] = [bytes(1 if r.random() < 0.1 else 0 for _ in range(W * W)) for _ in range(6)]
+    good = s['player'] if s['mode'] < 2 else 0
+    s['owners'] = [(r.randrange(0, 1 << 32) & ~0xF) | (good if r.random() < 0.8 else r.randrange(0, 4)) for _ in range(4)]
+    s['heights'] = bytes(r.choice([0, 0, 0, 1, 2, 5, 9, 0x20]) for _ in range(1024))
+    s['siteflags'] = [[1 if r.random() < 0.5 else 0 for _ in range(30)] for _ in range(4)]
+    s['sub17c'] = r.randrange(0, 1000)
+    s['rval'] = r.choice([0, 1, 2, 5, 9])
+    s['v427e30'] = r.choice([0, 1, 5, 0xFFFFFFFF])
+    s['placed'] = r.choice([0, SITE_PLACED_ID])
+    s['v426d90'] = r.choice([0, 1, 0x20, 0x50, 0x100, 0x200])
+    s['ok'] = r.choice([0, 1])
+    recs = []
+    for _ in range(SITE_RECORDS):
+        dx = r.randrange(-2, 3)
+        dy = r.randrange(-2, 3)
+        kb = 7 if r.random() < 0.3 else r.choice([0, 1, 2, 3, 4, 5, 6, 8, 9, 10, 11, 12])
+        lists = []
+        for _ in range(2):
+            words = [r.choice([0, r.randrange(0, 1 << 32)]) for _ in range(r.randrange(0, 5))]
+            lists.append(words)
+        recs.append((dx, dy, kb, lists[0], lists[1]))
+    s['recs'] = recs
+    return s
+
+
+def scenario_site_pair(setup):
+    return [scenario_site(Machine(x), setup) for x in (False, True)]
+
+
 def main():
     rnd = random.Random(1)
     allok = True
@@ -417,6 +564,14 @@ def main():
         allok &= compare('lookup 0x49BEB0 key %X' % key, pair)
         count += 1
     print('lookup keys with a nonzero value: %d' % lookup_hits)
+    site_results = {}
+    for trial in range(400):
+        setup = make_site_setup(random.Random(5000 + trial))
+        pair = scenario_site_pair(setup)
+        site_results[pair[0][0]] = site_results.get(pair[0][0], 0) + 1
+        allok &= compare('site search 0x427610 trial %d' % trial, pair)
+        count += 1
+    print('site search return values (exe run): %s' % sorted(site_results.items()))
     print('%d scenarios' % count)
     print('ALL IDENTICAL' if allok else 'FAILURES')
     return 0 if allok else 1

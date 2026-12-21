@@ -501,6 +501,420 @@ int32_t CC_THISCALL S4R_CBuildingLists_SiteFit427E30(CBuildingLists *self, int x
     return r;
 }
 
+namespace {
+
+/* memory of the game at fixed addresses (the port reads and writes the globals and the records in place) */
+inline uint32_t Peek32(uint32_t address) { return *reinterpret_cast<const uint32_t *>(static_cast<uintptr_t>(address)); }
+inline uint16_t Peek16(uint32_t address) { return *reinterpret_cast<const uint16_t *>(static_cast<uintptr_t>(address)); }
+inline uint8_t Peek8(uint32_t address) { return *reinterpret_cast<const uint8_t *>(static_cast<uintptr_t>(address)); }
+inline void Poke8(uint32_t address, uint8_t value) { *reinterpret_cast<uint8_t *>(static_cast<uintptr_t>(address)) = value; }
+inline void Poke32(uint32_t address, uint32_t value) { *reinterpret_cast<uint32_t *>(static_cast<uintptr_t>(address)) = value; }
+
+/* the size class of a site (0x427D1A..0x427DB5): 1 for 1..0x27, 2 below 0x5A, 3 below 0x96, 4 below 0xDC, 5 below 0x12C,
+   6 below 0x186, 7 below 0x1EA, else 8 (unsigned compares; 0 is 2) */
+int32_t SiteSizeClass(uint32_t value)
+{
+    if (value >= 1u && value < 0x28u) {
+        return 1;
+    }
+    if (value < 0x5Au) {
+        return 2;
+    }
+    if (value < 0x96u) {
+        return 3;
+    }
+    if (value < 0xDCu) {
+        return 4;
+    }
+    if (value < 0x12Cu) {
+        return 5;
+    }
+    if (value < 0x186u) {
+        return 6;
+    }
+    return value < 0x1EAu ? 7 : 8;
+}
+
+} /* namespace */
+
+/* 0x427610 (thiscall, five stack arguments x, y, player, kind, mode; ret 0x14): the site search of a building. A literal
+   port of the original's control flow; the original's frame slots are kept as named locals. kind 0x1F and 0x20 are first
+   resolved by 0x427DD0 (which gives the kind of the site). The race of the player picks the record (0x68CFB0 + 848 times
+   (kind + 83 times race)); the site's first mask list (+0x2D0 ... ) and second (+0x2E4 ...) are scanned bit by bit; a cell
+   fails when its owner is not ownerCheck or its kind byte blocks it. The two scans sum the kind bytes of the second list
+   (acc) and the result is 0x426D90's height error (when the counter is positive), then 0x424750 places the building and the
+   grid of the site is filled from the scratch heights. Returns -1 when the square fails, 0 when no site or placement is
+   possible, and a size class 1..8 otherwise. Unported callees are called at their original addresses. */
+int32_t CBuildingLists::FindSite427610(int x, int y, int player, int kind, int mode)
+{
+    const uint32_t self = static_cast<uint32_t>(reinterpret_cast<uintptr_t>(this));
+    const uint32_t width = Peek32(0x006829A8u);
+
+    /* 0x427621..0x42764E: both coordinates must satisfy (c - 16) < (width - 32), unsigned */
+    if (!(static_cast<uint32_t>(x - 16) < width - 32u && static_cast<uint32_t>(y - 16) < width - 32u)) {
+        return -1;
+    }
+
+    /* 0x427651..0x42769D: the kinds 0x1F and 0x20 are resolved by 0x427DD0 (thiscall, four arguments x, y, player, the kind
+       1F gives 0x3A, the kind 20 gives 0x34); its result replaces the kind, and 0 fails */
+    bool flagged = false;
+    if (kind == 0x20 || kind == 0x1F) {
+        const uint32_t resolved = ((uint32_t(CC_THISCALL *)(void *, int32_t, int32_t, int32_t, uint32_t))0x00427DD0u)(
+            this, x, y, player, kind == 0x1F ? 0x3Au : 0x34u);
+        kind = static_cast<int32_t>(resolved);
+        if (resolved == 0u) {
+            return -1;
+        }
+        flagged = true;
+    }
+
+    /* 0x4276A2..0x4276BE: the owner that the cells must have, and the mode (two less; the owner is then 0) */
+    int32_t ownerCheck = player;
+    if (mode >= 2) {
+        ownerCheck = 0;
+        mode -= 2;
+    }
+
+    /* 0x4276BE..0x4276F9: the race of the player picks the cls (the result class) and the tag (the allowed-mask) */
+    int32_t cls = 0;
+    uint32_t tag = 0xAu;
+    const uint32_t race = Peek32(0x007D19B4u + 48u * static_cast<uint32_t>(player));
+    const uint32_t raceCase = race - 1u;
+    if (raceCase <= 3u) {
+        if (raceCase == 0u) {
+            cls = 2;
+            tag = 0x20Au;
+        } else if (raceCase == 1u) {
+            cls = 1;
+            tag = 0x1Au;
+        } else if (raceCase == 2u) {
+            /* 0x4277CE: this path returns the result of 0x427E30 (thiscall, five arguments x, y, player, kind, mode; ret 0x14) */
+            return ((int32_t(CC_THISCALL *)(void *, int32_t, int32_t, int32_t, int32_t, int32_t))0x00427E30u)(
+                this, x, y, player, kind, mode);
+        } else {
+            cls = 4;
+            tag = 0x21Au;
+        }
+    }
+
+    /* 0x4276F9..0x427713: a kind of the table 0x4262C0 (cdecl, the kind index, true for 7) gives cls 3 and tag 4 */
+    if (((uint8_t(CC_CDECL *)(uint32_t))0x004262C0u)(static_cast<uint32_t>(kind)) != 0u) {
+        cls = 3;
+        tag = 4u;
+    }
+
+    /* 0x427716..0x427745: the site record of the kind and the race, 848 bytes each, from 0x68CFB0 */
+    const uint32_t siteNumber = static_cast<uint32_t>(kind) + 83u * race;
+    const uint32_t rec = 0x0068CFB0u + 848u * siteNumber;
+    const uint32_t list = rec + 0x2D0u;  /* the first mask list: the byte at +0 is dx, the list at +4..+0xC */
+
+    int32_t acc = 0;             /* [24]: the sum of the kind bytes of the second list, then the size value */
+    uint32_t counter = 0u;       /* ebx of the scans: the number of bits taken */
+    uint32_t word = 0u;          /* edx of the bit scans */
+    const int32_t dx = static_cast<int8_t>(Peek8(rec));
+    const int32_t dy = static_cast<int8_t>(Peek8(rec + 1u));
+    const int32_t start = x - dx - 1;             /* [30]: the first column of a row */
+    int32_t bitIdx = start;                       /* esi */
+    int32_t row = y - dy;                         /* [44] */
+    bool skipAcc = false;                         /* 0x427B41: the acc value is 1 */
+
+    if (!flagged) {
+        /* 0x427745..0x42775B: the cell of the origin is free of 0x5F, and its owner is ownerCheck (0x427761..0x42780) */
+        const uint32_t cellIndex = width * static_cast<uint32_t>(y) + static_cast<uint32_t>(x);
+        if ((Peek8(Peek32(0x00681CF0u) + cellIndex) & 0x5Fu) != 0u) {
+            return -1;
+        }
+        const uint16_t cell = Peek16(Peek32(0x009A4124u) + 2u * cellIndex);
+        if ((Peek32(0x009040F8u + 20u * cell) & 0xFu) != static_cast<uint32_t>(ownerCheck)) {
+            return -1;
+        }
+
+        /* 0x427786..0x4277F2: the count of the first list (0 when it has no begin); then the virtual slot 0x40 (index 16) of the
+           object at 0x5F916C takes (x - dx, y - dy, count, begin, 0x5F); it must return nonzero */
+        const uint32_t begin = Peek32(rec + 0x2D4u);
+        int32_t count = 0;
+        if (begin != 0u) {
+            count = static_cast<int32_t>(Peek32(rec + 0x2D8u) - begin) >> 2;
+        }
+        const uint32_t object = Peek32(0x005F916Cu);
+        const uintptr_t vtable = static_cast<uintptr_t>(Peek32(object));
+        const uintptr_t fn = reinterpret_cast<uintptr_t>(reinterpret_cast<void *const *>(vtable)[16]);
+        const uint8_t ok = ((uint8_t(CC_THISCALL *)(void *, int32_t, int32_t, int32_t, uint32_t, uint32_t))fn)(
+            reinterpret_cast<void *>(static_cast<uintptr_t>(object)), x - dx, y - dy, count, begin, 0x5Fu);
+        if (ok == 0u) {
+            return -1;
+        }
+
+        /* 0x427828..0x42785B: the first word of the list (the count from 0x420470 is taken again) */
+        const int32_t count2 = ((int32_t(CC_THISCALL *)(void *))0x00420470u)(reinterpret_cast<void *>(static_cast<uintptr_t>(list)));
+        counter = 1u;
+        word = count2 != 0 ? Peek32(Peek32(list + 4u)) : 0u;
+
+        if (cls == 3) {
+            /* 0x427871..0x427949: the scan of the first list with the flag table (ebp) and the blocking tables 0x681E20 */
+            const uint32_t flagsBase = Peek32(0x00681CF0u);
+            for (;;) {
+                if (word == 0u) {
+                    /* 0x427881..0x4278B6: the next word of the list */
+                    bool exhausted = false;
+                    for (;;) {
+                        const uint32_t beginNow = Peek32(list + 4u);
+                        if (beginNow == 0u) {
+                            exhausted = true;
+                            break;
+                        }
+                        const int32_t cnt = static_cast<int32_t>(Peek32(list + 8u) - beginNow) >> 2;
+                        if (counter >= static_cast<uint32_t>(cnt)) {
+                            exhausted = true;
+                            break;
+                        }
+                        ++row;
+                        bitIdx = start;
+                        ++counter;
+                        word = Peek32(beginNow + 4u * (counter - 1u));
+                        if (word != 0u) {
+                            break;
+                        }
+                    }
+                    if (exhausted) {
+                        skipAcc = true;
+                        break;
+                    }
+                }
+                /* 0x4278B8..0x4278FA: the bit of the word, its cell, the owner and the kind byte (+1) of the cell */
+                while ((word & 0x80000000u) == 0u) {
+                    word <<= 1;
+                    ++bitIdx;
+                }
+                ++bitIdx;
+                const uint32_t cellIdx = width * static_cast<uint32_t>(row) + static_cast<uint32_t>(bitIdx);
+                word <<= 1;
+                const uint16_t cellValue = Peek16(Peek32(0x009A4124u) + 2u * cellIdx);
+                if ((Peek32(0x009040F8u + 20u * cellValue) & 0xFu) != static_cast<uint32_t>(ownerCheck)) {
+                    return -1;
+                }
+                const uint8_t kb1 = Peek8(Peek32(0x006829A0u) + 4u * cellIdx + 1u);
+                if (kb1 != 0x11u) {
+                    if ((kb1 & 0xF0u) != 0x20u) {
+                        return -1;
+                    }
+                }
+                if (kb1 == 0x20u) {
+                    continue;
+                }
+                /* 0x42792B..0x427949: the six blocking entries of 0x681E20 must not have the bit 1 of the cell */
+                for (uint32_t p = 0x00681E20u; p < 0x00681E38u; p += 4u) {
+                    if ((Peek8(Peek32(p) + flagsBase + cellIdx) & 1u) != 0u) {
+                        return -1;
+                    }
+                }
+            }
+        } else {
+            /* 0x42794E..0x427A39: the scan of the first list; the cell kinds (+1) are checked against the tag */
+            for (;;) {
+                if (word == 0u) {
+                    /* 0x427952..0x42798B: the next word of the list */
+                    bool exhausted = false;
+                    for (;;) {
+                        const uint32_t beginNow = Peek32(list + 4u);
+                        if (beginNow == 0u) {
+                            exhausted = true;
+                            break;
+                        }
+                        const int32_t cnt = static_cast<int32_t>(Peek32(list + 8u) - beginNow) >> 2;
+                        if (counter >= static_cast<uint32_t>(cnt)) {
+                            exhausted = true;
+                            break;
+                        }
+                        ++row;
+                        bitIdx = start;
+                        ++counter;
+                        word = Peek32(beginNow + 4u * (counter - 1u));
+                        if (word != 0u) {
+                            break;
+                        }
+                    }
+                    if (exhausted) {
+                        break;
+                    }
+                }
+                /* 0x42798D..0x427A2F */
+                while ((word & 0x80000000u) == 0u) {
+                    word <<= 1;
+                    ++bitIdx;
+                }
+                ++bitIdx;
+                const uint32_t cellIdx = width * static_cast<uint32_t>(row) + static_cast<uint32_t>(bitIdx);
+                word <<= 1;
+                const uint16_t cellValue = Peek16(Peek32(0x009A4124u) + 2u * cellIdx);
+                if ((Peek32(0x009040F8u + 20u * cellValue) & 0xFu) != static_cast<uint32_t>(ownerCheck)) {
+                    return -1;
+                }
+                const uint8_t kb1 = Peek8(Peek32(0x006829A0u) + 4u * cellIdx + 1u);
+                if (kb1 == 0x15u) {
+                    return -1;
+                }
+                if ((kb1 & 0xF0u) == 0x30u) {
+                    for (uint32_t p = 0x00681E20u; p < 0x00681E38u; p += 4u) {
+                        if ((Peek8(Peek32(p) + Peek32(0x00681CF0u) + cellIdx) & 0x5Fu) != 0u) {
+                            return -1;
+                        }
+                    }
+                }
+                const uint32_t bit = static_cast<uint32_t>(kb1) >> 4;
+                if ((tag & (1u << (bit & 31u))) == 0u) {
+                    return -1;
+                }
+            }
+        }
+    }
+
+    /* 0x427A3A: a class 3 result takes the value 1; the second list (+0x2E4, +0x2E8) is summed */
+    if (!skipAcc && cls == 3) {
+        skipAcc = true;
+    }
+    if (!skipAcc) {
+        /* 0x427A45..0x427B03: the bit scan of the second list; acc sums the kind bytes (+0) of the cells taken */
+        const uint32_t begin2 = Peek32(rec + 0x2E4u);
+        int32_t col = start;
+        row = y - dy;                  /* 0x427A4D: the row of the second list starts again at y - dy */
+        word = 0u;
+        if (begin2 != 0u) {
+            const int32_t cnt2 = static_cast<int32_t>(Peek32(rec + 0x2E8u) - begin2) >> 2;
+            if (cnt2 != 0) {
+                word = Peek32(begin2);
+            }
+        }
+        uint32_t wordIndex = 1u;
+        counter = 0u;
+        acc = 0;
+        for (;;) {
+            if (word == 0u) {
+                /* 0x427A90..0x427AB9: the next word of the second list */
+                if (begin2 == 0u) {
+                    break;
+                }
+                const int32_t cnt2 = static_cast<int32_t>(Peek32(rec + 0x2E8u) - begin2) >> 2;
+                if (wordIndex >= static_cast<uint32_t>(cnt2)) {
+                    break;
+                }
+                ++row;
+                col = start;
+                ++wordIndex;
+                word = Peek32(begin2 + 4u * (wordIndex - 1u));
+                continue;
+            }
+            /* 0x427ABB..0x427B03: the bit of the word and its cell, the kind byte (+0) added to acc */
+            while ((word & 0x80000000u) == 0u) {
+                word <<= 1;
+                ++col;
+            }
+            ++col;
+            word <<= 1;
+            ++counter;
+            const uint32_t cellIdx = width * static_cast<uint32_t>(row) + static_cast<uint32_t>(col);
+            acc += static_cast<int32_t>(Peek8(Peek32(0x006829A0u) + 4u * cellIdx));
+        }
+
+        /* 0x427B05..0x427B4C: the height error of the site (0x426D90, thiscall, x, y, player, ownerCheck, kind, quotient) */
+        if (static_cast<int32_t>(counter) > 0) {
+            const int32_t num = acc + (static_cast<int32_t>(counter) >> 1);
+            const int32_t quotient = num / static_cast<int32_t>(counter);
+            acc = static_cast<int32_t>(((uint32_t(CC_THISCALL *)(void *, int32_t, int32_t, int32_t, int32_t, int32_t, int32_t))0x00426D90u)(
+                this, x, y, player, ownerCheck, kind, quotient));
+        }
+    } else {
+        /* 0x427B41: the value 1 */
+        acc = 1;
+    }
+
+    /* 0x427B50..0x427B54 */
+    if (acc == 0) {
+        return 0;
+    }
+    if (mode != 1) {
+        return SiteSizeClass(static_cast<uint32_t>(acc));
+    }
+
+    /* 0x427B59..0x427BC4: the site index k: 0 for class 3, else the first free site of the player (0x427B88..0x427BB8) */
+    uint32_t k = 0u;
+    if (cls != 3) {
+        const uint32_t sitesOfPlayer = self + 0x2ECDu + 30750u * static_cast<uint32_t>(player);
+        while (k < 30u && Peek8(sitesOfPlayer + 1025u * k) != 0u) {
+            ++k;
+        }
+        if (k == 30u) {
+            return 0;
+        }
+    }
+
+    /* 0x427BCC..0x427BE7: the placement (0x424750: thiscall, x, y, player, kind, 1) */
+    const uint32_t placed = ((uint32_t(CC_THISCALL *)(void *, int32_t, int32_t, int32_t, int32_t, uint32_t))0x00424750u)(
+        this, x, y, player, kind, 1u);
+    if (placed == 0u) {
+        return 0;
+    }
+    if (cls == 3) {
+        return SiteSizeClass(static_cast<uint32_t>(acc));
+    }
+    if (acc == 1) {
+        return 1;
+    }
+
+    /* 0x427BF9..0x427C09: the new building's sub-object (+0x58) gets the call of 0x42B2A0 (thiscall, k, acc; ret 8) */
+    const uint32_t object = Peek32(0x00738A4Cu + 4u * placed);
+    const uint32_t sub = Peek32(object + 0x58u);
+    ((void(CC_THISCALL *)(void *, int32_t, int32_t))0x0042B2A0u)(
+        reinterpret_cast<void *>(static_cast<uintptr_t>(sub)), static_cast<int32_t>(k), acc);
+
+    /* 0x427C0E..0x427CFE: the site's record and its grid; the grid (31 by 31 cells from x - 15, y - 15) takes the scratch
+       heights (+0x467DB) into the kind table and the marks; the heights from the kind table give sub+0x17C */
+    const uint32_t siteRec = self + 0x2ECDu + 1025u * (k + 30u * static_cast<uint32_t>(player));
+    Poke8(siteRec, 1u);
+    const uint32_t marks0 = siteRec + 1u;
+    const uint32_t heights0 = self + 0x467DBu;
+    for (int32_t i = 0; i < 31; ++i) {
+        const int32_t rowIndex = y + i - 15;
+        int32_t colIndex = x - 15;
+        uint32_t h = heights0 + static_cast<uint32_t>(i);
+        uint32_t m = marks0 + static_cast<uint32_t>(i);
+        do {
+            const uint32_t cellIdx = Peek32(0x006829A8u) * static_cast<uint32_t>(rowIndex) + static_cast<uint32_t>(colIndex);
+            const uint8_t kb = Peek8(Peek32(0x006829A0u) + 4u * cellIdx);
+            const uint8_t hv = Peek8(h);
+            if (kb != hv) {
+                const uint32_t flags = Peek32(0x00681CF0u);
+                Poke8(flags + cellIdx, static_cast<uint8_t>(Peek8(flags + cellIdx) | 0x10u));
+                Poke8(m, hv);
+                if (hv != 0u) {
+                    const int32_t diff = static_cast<int32_t>(kb) - static_cast<int32_t>(hv);
+                    const uint32_t counter17C = sub + 0x17Cu;
+                    if (diff > 0) {
+                        Poke32(counter17C, Peek32(counter17C) + static_cast<uint32_t>(diff));
+                    } else {
+                        Poke32(counter17C, Peek32(counter17C) - static_cast<uint32_t>(diff));
+                    }
+                }
+            } else {
+                Poke8(m, 0u);
+            }
+            ++colIndex;
+            h += 32u;
+            m += 32u;
+        } while (15 - x + colIndex < 31);
+    }
+    return SiteSizeClass(static_cast<uint32_t>(acc));
+}
+
+/* 0x427610 (thiscall, five stack arguments; ret 0x14) */
+int32_t CC_THISCALL S4R_CBuildingLists_FindSite427610(CBuildingLists *self, int x, int y, int player, int kind, int mode)
+{
+    const int32_t r = self->FindSite427610(x, y, player, kind, mode);
+    /* not a tail call: a jump at the end would hide this function's ret 0x14 from tools/checkrets.py */
+    S4R_NO_TAIL_JUMP();
+    return r;
+}
+
 /* 0x424750 (thiscall, five stack arguments x, y, player, kind, flag; ret 0x14). Places one building of the given kind for the
    player. Returns 0 when the building count reached 4000, after a kind 0x50 placement that found a first object, and otherwise
    the new building's object id. The stack-frame cleanups of the original (the role's destructor and the block free, run by the

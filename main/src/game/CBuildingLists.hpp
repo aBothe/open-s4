@@ -53,6 +53,8 @@ struct CBuildingLists {
     uint32_t SiteHeightError(int x, int y, int kind, int owner, int subIndex, int wanted);
     /* 0x427E30 (thiscall, five stack arguments; ret 0x14): the site test of a building (see CBuildingLists.cpp). */
     int32_t SiteFit427E30(int x, int y, int kind, int subIndex, int commit);
+    /* 0x427610 (thiscall, five stack arguments x, y, player, kind, mode; ret 0x14): the site search of a building (see CBuildingLists.cpp). */
+    int32_t FindSite427610(int x, int y, int player, int kind, int mode);
     /* 0x424750 (thiscall, five stack arguments; ret 0x14): places one building of a kind for a player (see CBuildingLists.cpp). */
     uint32_t PlaceBuilding424750(int x, int y, int player, int kind, int flag);
     /* 0x428B90 (thiscall, two stack arguments: packed position, player; ret 8): adds a manakopter hall, 0 when the player has 20. */
@@ -123,6 +125,7 @@ uint32_t CC_CDECL S4R_CBuildingLists_CountFor(uint32_t player, uint32_t kind, ui
 uint32_t CC_CDECL S4R_CBuildingLists_FirstFor(uint32_t player, uint32_t kind); /* 0x508AF0 (ret 0) */
 uint32_t CC_THISCALL S4R_CBuildingLists_SiteHeightError426D90(game::simulation::CBuildingLists *self, int x, int y, int kind, int owner, int subIndex, int wanted); /* 0x426D90 (ret 0x18) */
 int32_t CC_THISCALL S4R_CBuildingLists_SiteFit427E30(game::simulation::CBuildingLists *self, int x, int y, int kind, int subIndex, int commit); /* 0x427E30 (ret 0x14) */
+int32_t CC_THISCALL S4R_CBuildingLists_FindSite427610(game::simulation::CBuildingLists *self, int x, int y, int player, int kind, int mode); /* 0x427610 (ret 0x14) */
 uint32_t CC_THISCALL S4R_CBuildingLists_PlaceBuilding424750(game::simulation::CBuildingLists *self, int x, int y, int player, int kind, int flag); /* 0x424750 (ret 0x14) */
 uint8_t CC_THISCALL S4R_CBuildingLists_AddManakopterHall428B90(game::simulation::CBuildingLists *self, uint32_t packed, int player); /* 0x428B90 (ret 8) */
 void CC_THISCALL S4R_CBuildingLists_AddToCounter426250(game::simulation::CBuildingLists *self, int player, int kind, uint32_t owned, int32_t delta); /* 0x426250 (ret 0x10) */

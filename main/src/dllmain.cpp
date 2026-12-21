@@ -1894,6 +1894,7 @@ static const hooks::Hook kHooks[] = {
     {0x00426100, {0x8B, 0x54, 0x24, 0x0C, 0x56}, (void *)S4R_CBuildingLists_PushFront, "game::simulation::CBuildingLists::PushFront (0x426100; thiscall; ret 0xC)"},
     {0x00426D90, {0x83, 0xEC, 0x0C, 0x8B, 0x54}, (void *)S4R_CBuildingLists_SiteHeightError426D90, "CBuildingLists::SiteHeightError (0x426D90; thiscall; six args; ret 0x18)"},
     {0x00427E30, {0x83, 0xEC, 0x24, 0x53, 0x55}, (void *)S4R_CBuildingLists_SiteFit427E30, "CBuildingLists::SiteFit (0x427E30; thiscall; five args; ret 0x14)"},
+    {0x00427610, {0x83, 0xEC, 0x38, 0xA1, 0xA8}, (void *)S4R_CBuildingLists_FindSite427610, "CBuildingLists::FindSite427610 (0x427610; thiscall; five args x y player kind mode; ret 0x14)"},
     {0x00424750, {0x64, 0xA1, 0x00, 0x00, 0x00}, (void *)S4R_CBuildingLists_PlaceBuilding424750, "CBuildingLists::PlaceBuilding (0x424750; thiscall; five args; ret 0x14; frame cleanups not modelled)"},
     {0x00428B90, {0x8B, 0x44, 0x24, 0x08, 0x8B}, (void *)S4R_CBuildingLists_AddManakopterHall428B90, "CBuildingLists::AddManakopterHall (0x428B90; thiscall; two args; ret 8)"},
     {0x00426250, {0x8B, 0x44, 0x24, 0x0C, 0x56}, (void *)S4R_CBuildingLists_AddToCounter426250, "CBuildingLists::AddToCounter (0x426250; thiscall; four args; ret 0x10)"},
