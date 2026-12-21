@@ -261,7 +261,7 @@ bool CInputProcessor::RegisterInfo794B58(int)
 {
     ((void (CC_CDECL *)(const void *, int, int))0x00475090)(reinterpret_cast<const void *>(0x00794B58u), 0, 0);
     SetLogicRecordAt10(reinterpret_cast<const void *>(0x00475090u), reinterpret_cast<const void *>(0x00794B58u), 0);
-    return true;
+    return false;
 }
 
 /* 0x4ACCE0 (thiscall, unused; ret 4) */
@@ -270,7 +270,7 @@ bool CInputProcessor::ResetAndRegister7941A8(int)
     *reinterpret_cast<int *>(reinterpret_cast<uint8_t *>(this) + 0x14) = -1;
     ((void (CC_CDECL *)(const void *, int, int))0x004750B0)(reinterpret_cast<const void *>(0x007941A8u), 0, 0);
     SetLogicRecordAt10(reinterpret_cast<const void *>(0x004750B0u), reinterpret_cast<const void *>(0x007941A8u), 0);
-    return true;
+    return false;
 }
 
 /* the shared body of the first-selected registers: fn(info, 0, the first selected id) as cdecl, then the CLogic record */
@@ -285,7 +285,7 @@ void CInputProcessor::RegisterFirstSelected(const void *fn, const void *info)
 bool CInputProcessor::RegisterFirstSelectedInfo7940F0(int)
 {
     RegisterFirstSelected(reinterpret_cast<const void *>(0x004268D0u), reinterpret_cast<const void *>(0x007940F0u));
-    return true;
+    return false;
 }
 
 /* 0x4ACD70 (thiscall, unused; ret 4) */

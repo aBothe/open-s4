@@ -27,7 +27,7 @@ EBASE, DBASE = exe.OPTIONAL_HEADER.ImageBase, dll.OPTIONAL_HEADER.ImageBase
 
 FORWARDERS = [0x4268D0, 0x4268F0, 0x426910, 0x426930, 0x426950, 0x426970]
 TARGETS = [0x41E0B0, 0x436E20, 0x436FF0, 0x43D720, 0x43D5E0, 0x43A630]
-WANTED = {0x588820, 0x4036E0, 0x43CB10, 0x458000, 0x49A960, 0x457800, 0x457620, 0x49BEB0, 0x427610, 0x518730, 0x4AF230, 0x4B0240, 0x4B0760, 0x4AE1D0, 0x4AAA70, 0x4AE1C0, 0x4AE250, 0x4AD050, 0x4AF2E0, 0x4ACB10, 0x4AFE70, 0x4262C0, 0x4B02F0, 0x4AF300, 0x4AF5F0, 0x4AF340, 0x4AF330, 0x4AF420, 0x4AC030, 0x4AC0E0, 0x4AB670, 0x4AB730, 0x4ABDA0, 0x4AC1A0, 0x4AAC70, 0x4ABCA0, 0x4AB2F0, 0x4AB460, 0x4AB4A0, 0x4AB4E0} | set(FORWARDERS)
+WANTED = {0x588820, 0x4036E0, 0x43CB10, 0x458000, 0x49A960, 0x457800, 0x457620, 0x49BEB0, 0x427610, 0x518730, 0x4AF230, 0x4B0240, 0x4B0760, 0x4AE1D0, 0x4AAA70, 0x4AE1C0, 0x4AE250, 0x4AD050, 0x4AF2E0, 0x4ACB10, 0x4AFE70, 0x4262C0, 0x4B02F0, 0x4AF300, 0x4AF5F0, 0x4AF340, 0x4AF330, 0x4AF420, 0x4AC030, 0x4AC0E0, 0x4AB670, 0x4AB730, 0x4ABDA0, 0x4AC1A0, 0x4AAC70, 0x4ABCA0, 0x4AB2F0, 0x4AB460, 0x4AB4A0, 0x4AB4E0, 0x4AB520, 0x4AB5A0, 0x4AB5E0, 0x4ACCB0, 0x4A1760, 0x4A18C0, 0x475090} | set(FORWARDERS)
 
 
 def read_hooks():
@@ -1085,6 +1085,7 @@ REGISTER_CASES = (
     (0x004AB460, 0x004572E0, 0x00794868),
     (0x004AB4A0, 0x00457800, 0x00793F70),
     (0x004AB4E0, 0x00457620, 0x00794108),
+    (0x004AB5A0, 0x004A1760, 0x007946C0),
 )
 
 
@@ -1122,6 +1123,163 @@ def register_pair(case):
     for dll in (False, True):
         m = Machine(dll)
         pair.append(scenario_register(m, addr, callee, info, flag69))
+    return pair
+
+
+# --- SetGlobal7943D4AndRegister 0x4AB5E0 (source: +8 dword to the global 0x7943D4; then the register call),
+#     RegisterInfo794B58 0x4ACCB0 (0x475090 on 0x794B58 with 0, 0; CLogic +0x10, +0x14, +0x18), SendEvent278 0x4AB520 ---
+GLOBAL_7943D4 = 0x007943D4
+EVENT_ENGINE_PTR = 0x00A32A10
+SEND_AMESSAGE_SLOT = 0x005C10A4
+
+
+def scenario_source_register(m, addr, callee, info, flag69, source_dword):
+    m.u.mem_write(CIP_INSTANCE + 0x69, bytes([flag69]))
+    logic = m.alloc(0x40)
+    m.u.mem_write(logic, bytes([0x2B] * 0x40))
+    m.w32(CLOGIC_PTR, logic)
+    source = m.alloc(0x20)
+    m.u.mem_write(source, b'\x99' * 0x20)
+    m.w32(source + 8, source_dword)
+    cnt = m.alloc(4)
+    rec = m.alloc(12)
+    stub = m.alloc(64)
+    m.u.mem_write(stub, b'\xFF\x05' + struct.pack('<I', cnt)
+                  + b'\x8B\x44\x24\x04' + b'\xA3' + struct.pack('<I', rec)
+                  + b'\x8B\x44\x24\x08' + b'\xA3' + struct.pack('<I', rec + 4)
+                  + b'\x8B\x44\x24\x0C' + b'\xA3' + struct.pack('<I', rec + 8)
+                  + b'\x31\xC0\xC3')
+    redirect(m, callee, stub)
+    m.w32(GLOBAL_7943D4, 0)
+    try:
+        eax = m.call(addr, CIP_INSTANCE, (source,), 4)
+    except AssertionError as e:
+        return ('exception', str(e)[:120])
+    logic_bytes = bytearray(m.u.mem_read(logic, 0x40))
+    logic_bytes[4:8] = b'\0\0\0\0'
+    args = tuple(m.r32(rec + 4 * i) for i in range(3))
+    return (eax & 0xFF, bytes(logic_bytes), m.r32(cnt), args, m.r32(GLOBAL_7943D4))
+
+
+def scenario_register794b58(m, addr, callee, flag69):
+    m.u.mem_write(CIP_INSTANCE + 0x69, bytes([flag69]))
+    logic = m.alloc(0x40)
+    m.u.mem_write(logic, bytes([0x2B] * 0x40))
+    m.w32(CLOGIC_PTR, logic)
+    cnt = m.alloc(4)
+    rec = m.alloc(12)
+    stub = m.alloc(64)
+    m.u.mem_write(stub, b'\xFF\x05' + struct.pack('<I', cnt)
+                  + b'\x8B\x44\x24\x04' + b'\xA3' + struct.pack('<I', rec)
+                  + b'\x8B\x44\x24\x08' + b'\xA3' + struct.pack('<I', rec + 4)
+                  + b'\x8B\x44\x24\x0C' + b'\xA3' + struct.pack('<I', rec + 8)
+                  + b'\x31\xC0\xC3')
+    redirect(m, callee, stub)
+    try:
+        eax = m.call(addr, CIP_INSTANCE, (0,), 4)
+    except AssertionError as e:
+        return ('exception', str(e)[:120])
+    logic_bytes = bytearray(m.u.mem_read(logic, 0x40))
+    logic_bytes[0x10:0x14] = b'\0\0\0\0'
+    args = tuple(m.r32(rec + 4 * i) for i in range(3))
+    return (eax & 0xFF, bytes(logic_bytes), m.r32(cnt), args)
+
+
+def scenario_send278(m, engine):
+    """SendEvent278: the event engine pointer (0 or an object); its SendAMessage is the IAT slot, a stub (ret 8) that
+    records its count, this and the event pointer"""
+    m.w32(EVENT_ENGINE_PTR, engine)
+    cnt = m.alloc(4)
+    rec = m.alloc(8)
+    stub = m.alloc(64)
+    m.u.mem_write(stub, b'\xFF\x05' + struct.pack('<I', cnt)
+                  + b'\x8B\x44\x24\x04' + b'\xA3' + struct.pack('<I', rec)     # the first argument (this)
+                  + b'\x8B\x44\x24\x08' + b'\xA3' + struct.pack('<I', rec + 4)  # the second: the event pointer
+                  + b'\x31\xC0\xC2\x08\x00')
+    m.w32(SEND_AMESSAGE_SLOT, stub)
+    try:
+        eax = m.call(0x004AB520, CIP_INSTANCE, (0,), 4)
+    except AssertionError as e:
+        return ('exception', str(e)[:120])
+    count = m.r32(cnt)
+    # CEvn_Event is 0x18 bytes (vtable, type, wParam, lParam, extra, handled); beyond it the original leaves its own
+    # exception frame on the stack, so only the event's bytes are compared
+    ev = bytes(m.u.mem_read(m.r32(rec + 4), 0x18)) if count else b''
+    return (eax & 0xFF, count, m.r32(rec) if count else 0, ev)
+
+
+def scenario_first_register(m, addr, callee, flag69, first_id):
+    """RegisterFirstSelectedInfo7940F0 0x4ACD20: the selection holds first_id; callee(info, 0, first id) is cdecl; CLogic's
+    record at +0x10, +0x14 and +0x18 is written"""
+    m.u.mem_write(CIP_INSTANCE + 0x69, bytes([flag69]))
+    buf = m.alloc(4)
+    m.u.mem_write(buf, struct.pack('<H', first_id))
+    m.w32(CIP_VECTOR + 4, buf)
+    m.w32(CIP_VECTOR + 8, buf + 2)
+    m.w32(CIP_VECTOR + 0xC, buf + 2)
+    logic = m.alloc(0x40)
+    m.u.mem_write(logic, bytes([0x2B] * 0x40))
+    m.w32(CLOGIC_PTR, logic)
+    cnt = m.alloc(4)
+    rec = m.alloc(12)
+    stub = m.alloc(64)
+    m.u.mem_write(stub, b'\xFF\x05' + struct.pack('<I', cnt)
+                  + b'\x8B\x44\x24\x04' + b'\xA3' + struct.pack('<I', rec)
+                  + b'\x8B\x44\x24\x08' + b'\xA3' + struct.pack('<I', rec + 4)
+                  + b'\x8B\x44\x24\x0C' + b'\xA3' + struct.pack('<I', rec + 8)
+                  + b'\x31\xC0\xC3')
+    redirect(m, callee, stub)
+    try:
+        eax = m.call(addr, CIP_INSTANCE, (0,), 4)
+    except AssertionError as e:
+        return ('exception', str(e)[:120])
+    logic_bytes = bytearray(m.u.mem_read(logic, 0x40))
+    logic_bytes[0x10:0x14] = b'\0\0\0\0'
+    args = tuple(m.r32(rec + 4 * i) for i in range(3))
+    return (eax & 0xFF, bytes(logic_bytes), m.r32(cnt), args)
+
+
+def first_register_pair(case):
+    addr, callee, flag69, first_id = case
+    pair = []
+    for dll in (False, True):
+        m = Machine(dll)
+        pair.append(scenario_first_register(m, addr, callee, flag69, first_id))
+    return pair
+
+
+def cluster_cases():
+    return [
+        ('source', 0x004AB5E0, 0x004A18C0, 0x00794398, 0, 0x00C0FFEE),
+        ('source', 0x004AB5E0, 0x004A18C0, 0x00794398, 1, 0x00000042),
+        ('block', 0x004ACCB0, 0x00475090, 0x00794B58, 0, 0),
+        ('block', 0x004ACCB0, 0x00475090, 0x00794B58, 1, 0),
+        ('block', 0x004ACCE0, 0x004750B0, 0x007941A8, 0, 0),
+        ('first', 0x004ACD20, 0x004268D0, 0, 0x0042),
+        ('first', 0x004ACD20, 0x004268D0, 1, 0x0007),
+        ('send', 0, 0),
+        ('send', 0x00A32B00, 1),
+    ]
+
+
+def cluster_pair(case):
+    kind = case[0]
+    pair = []
+    for dll in (False, True):
+        m = Machine(dll)
+        if kind == 'source':
+            _, addr, callee, info, flag, dword = case
+            pair.append(scenario_source_register(m, addr, callee, info, flag, dword))
+        elif kind == 'first':
+            _, addr, callee, flag, first_id = case
+            pair.append(scenario_first_register(m, addr, callee, flag, first_id))
+        elif kind == 'block':
+            _, addr, callee, info, flag, _unused = case
+            pair.append(scenario_register794b58(m, addr, callee, flag))
+        else:
+            _, engine, _unused = case
+            engine_ptr = m.alloc(0x40) if engine else 0
+            pair.append(scenario_send278(m, engine_ptr))
     return pair
 
 
@@ -1278,6 +1436,8 @@ def main():
         allok &= compare('table member 0x%06X case %d' % (case[0], i), table_member_pair(case))
     for i, case in enumerate(register_cases()):
         allok &= compare('register member 0x%06X callee 0x%06X flag69 %d' % (case[0], case[1], case[3]), register_pair(case))
+    for i, case in enumerate(cluster_cases()):
+        allok &= compare('cluster member %s case %d' % (case[0], i), cluster_pair(case))
     budget_port = fp_port_budget_address()
     for i, row in enumerate(fp_budget_chains(budget_port, 40)):
         allok &= compare('budget callback 0x519160 chain %d' % i, row)

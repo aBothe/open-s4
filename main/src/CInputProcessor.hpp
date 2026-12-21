@@ -152,13 +152,13 @@ public:
        boundary); the command is stored; returns false */
     bool SetGlobal7943D4AndRegister(const uint8_t *source);
     /* 0x4ACCB0: 0x475090 runs on 0x794B58 (cdecl, the info object, 0, 0; original, boundary); CLogic's record at +0x10 = the
-       function, +0x14 = the info, +0x18 = 0; returns true */
+       function, +0x14 = the info, +0x18 = 0; returns false */
     bool RegisterInfo794B58(int unused);
     /* 0x4ACCE0: this's word +0x14 = -1; 0x4750B0 runs on 0x7941A8 (cdecl, 0, 0; original, boundary); the CLogic record as above
-       with +0x18 = 0; returns true */
+       with +0x18 = 0; returns false */
     bool ResetAndRegister7941A8(int unused);
     /* 0x4ACD20: 0x4268D0 runs on 0x7940F0 (cdecl, the info, 0, the first selected id; original, boundary); CLogic's record at
-       +0x10 = the function, +0x14 = the info, +0x18 = the first selected id; returns true */
+       +0x10 = the function, +0x14 = the info, +0x18 = the first selected id; returns false */
     bool RegisterFirstSelectedInfo7940F0(int unused);
     /* the shared body of the first-selected registers (0x4ACD20, 0x4ACD70, 0x4ACDC0, 0x4ACE10): fn(info, 0, the first selected id)
        is run as cdecl, then CLogic's record at +0x10 = fn, +0x14 = info, +0x18 = the first selected id */
