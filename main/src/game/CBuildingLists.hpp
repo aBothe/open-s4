@@ -129,5 +129,7 @@ uint32_t CC_THISCALL S4R_Add4B92C0(void *self, int32_t player, int32_t kind, int
 /* 0x424AF0 (cdecl; three args: index, group, flag; ret 0): the building role factory. Returns the new building role object, 0, or the callee result of the armed path. */
 uint32_t CC_CDECL S4R_CreateBuildingRole424AF0(int32_t index, uint32_t group, uint32_t flag); /* the factory of 0x424AF0 */
 uint32_t CC_CDECL S4R_CBuildingLists_CreateRole424AF0(int32_t index, uint32_t group, uint32_t flag); /* 0x424AF0 (ret 0) */
+/* 0x428D10 (thiscall, no stack args; ret 0): the base constructor of the building role classes; returns the object. */
+uint32_t CC_THISCALL S4R_RoleBaseConstruct428D10(void *self); /* 0x428D10 (ret 0) */
 
 #endif

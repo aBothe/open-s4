@@ -1896,6 +1896,7 @@ static const hooks::Hook kHooks[] = {
     {0x00426250, {0x8B, 0x44, 0x24, 0x0C, 0x56}, (void *)S4R_CBuildingLists_AddToCounter426250, "CBuildingLists::AddToCounter (0x426250; thiscall; four args; ret 0x10)"},
     {0x004B92C0, {0x8B, 0x44, 0x24, 0x04, 0x53}, (void *)S4R_Add4B92C0, "Add4B92C0 (0x4B92C0; thiscall on 0x795938; three args; ret 0xC; calls 0x4B9FC0)"},
     {0x00424AF0, {0x55, 0x8B, 0xEC, 0x64, 0xA1}, (void *)S4R_CBuildingLists_CreateRole424AF0, "CBuildingLists::CreateRole (0x424AF0; cdecl; three args; ret 0; SEH frame not modelled)"},
+    {0x00428D10, {0x53, 0x56, 0x8B, 0xF1, 0x33}, (void *)S4R_RoleBaseConstruct428D10, "RoleBaseConstruct (0x428D10; thiscall; no args; ret 0; calls 0x429A30)"},
     {0x00426150, {0x8B, 0x44, 0x24, 0x0C, 0x56}, (void *)S4R_CBuildingLists_TakeOut, "game::simulation::CBuildingLists::TakeOut (0x426150; thiscall; ret 0xC)"},
     {0x00599CB0, {0x8A, 0x44, 0x24, 0x04, 0x56}, (void *)S4R_CConfigManager_ScalarDeleting, "config::CConfigManager::ScalarDeleting (0x599CB0; thiscall; ret 4)"},
     {0x00403B20, {0x56, 0x8B, 0xF1, 0xE8, 0x18}, (void *)S4R_CFile_ScalarDeleting, "io::CFile::ScalarDeleting (0x403B20; thiscall; ret 4)"},

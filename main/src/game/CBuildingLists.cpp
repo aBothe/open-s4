@@ -827,3 +827,32 @@ uint32_t CC_CDECL S4R_CBuildingLists_CreateRole424AF0(int32_t index, uint32_t gr
     S4R_NO_TAIL_JUMP();
     return r;
 }
+/* 0x428D10 (thiscall, no stack args; ret 0): the base constructor of the building role classes. Sets the vtable at +0, clears
+   the small fields at +4..+0x1D, +0x16D and +0x178, clears the ten dword pairs at +0x4C and +0x50 (stride 8), calls 0x429A30
+   on the object (the original runs it; its body is not ported), then clears +0x164 and +0x20, and returns the object. */
+uint32_t CC_THISCALL S4R_RoleBaseConstruct428D10(void *self)
+{
+    uint8_t *const obj = static_cast<uint8_t *>(self);
+    *reinterpret_cast<uint8_t *>(obj + 0x04) = 0;
+    *reinterpret_cast<uint8_t *>(obj + 0x05) = 0;
+    *reinterpret_cast<uint16_t *>(obj + 0x06) = 0;
+    *reinterpret_cast<uint16_t *>(obj + 0x08) = 0;
+    *reinterpret_cast<uint16_t *>(obj + 0x0A) = 0;
+    *reinterpret_cast<uint16_t *>(obj + 0x0C) = 0;
+    *reinterpret_cast<uint32_t *>(obj + 0x10) = 0;
+    *reinterpret_cast<uint8_t *>(obj + 0x1D) = 0;
+    *reinterpret_cast<uint8_t *>(obj + 0x16D) = 0;
+    *reinterpret_cast<uint32_t *>(obj + 0x178) = 0;
+    *reinterpret_cast<uint32_t *>(obj + 0x00) = 0x005C4244u;
+    for (uint32_t k = 0; k < 10u; ++k) {
+        *reinterpret_cast<uint32_t *>(obj + 0x4C + 8u * k) = 0;
+        *reinterpret_cast<uint32_t *>(obj + 0x50 + 8u * k) = 0;
+    }
+    /* 0x429A30: thiscall on the object, no stack arguments; the original runs */
+    ((void(CC_THISCALL *)(void *))0x00429A30u)(obj);
+    *reinterpret_cast<uint8_t *>(obj + 0x164) = 0;
+    *reinterpret_cast<uint32_t *>(obj + 0x20) = 0;
+    /* not a tail call: the object is returned in eax after the call */
+    S4R_NO_TAIL_JUMP();
+    return static_cast<uint32_t>(reinterpret_cast<uintptr_t>(obj));
+}
