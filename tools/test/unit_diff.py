@@ -27,7 +27,7 @@ EBASE, DBASE = exe.OPTIONAL_HEADER.ImageBase, dll.OPTIONAL_HEADER.ImageBase
 
 FORWARDERS = [0x4268D0, 0x4268F0, 0x426910, 0x426930, 0x426950, 0x426970]
 TARGETS = [0x41E0B0, 0x436E20, 0x436FF0, 0x43D720, 0x43D5E0, 0x43A630]
-WANTED = {0x588820, 0x4036E0, 0x43CB10, 0x458000, 0x49A960, 0x457800, 0x457620, 0x49BEB0, 0x427610, 0x518730, 0x4AF230, 0x4B0240, 0x4B0760, 0x4AE1D0, 0x4AAA70, 0x4AE1C0, 0x4AE250, 0x4AD050, 0x4AF2E0, 0x4ACB10, 0x4AFE70, 0x4262C0, 0x4B02F0, 0x4AF300, 0x4AF5F0, 0x4AF340, 0x4AF330, 0x4AF420} | set(FORWARDERS)
+WANTED = {0x588820, 0x4036E0, 0x43CB10, 0x458000, 0x49A960, 0x457800, 0x457620, 0x49BEB0, 0x427610, 0x518730, 0x4AF230, 0x4B0240, 0x4B0760, 0x4AE1D0, 0x4AAA70, 0x4AE1C0, 0x4AE250, 0x4AD050, 0x4AF2E0, 0x4ACB10, 0x4AFE70, 0x4262C0, 0x4B02F0, 0x4AF300, 0x4AF5F0, 0x4AF340, 0x4AF330, 0x4AF420, 0x4AC030, 0x4AC0E0, 0x4AB670, 0x4AB730, 0x4ABDA0, 0x4AC1A0} | set(FORWARDERS)
 
 
 def read_hooks():
@@ -915,6 +915,78 @@ def reset_member_pair(case):
     return pair
 
 
+# --- the send family of CInputProcessor: SendOrder13A7 0x4AC030, 13A8 0x4AC0E0, 138B 0x4ABDA0, 13B0 0x4AB670,
+#     13B4 0x4AB730, and BeginModeSeven 0x4AC1A0 (the mode and two engine calls) ---
+NET_GAME_PTR = 0x00A32A38
+NET_SEND = 0x0057C980
+LOCAL_PLAYER = 0x007D2080
+
+
+def scenario_send(m, addr, ids, arg_word, arg_dword, net_present):
+    """one thiscall with the argument source (the word at +8 and the dword at +0xC); the session's Send is replaced by a
+    stub that records its count, this and the event pointer; the event's first 0x20 bytes are read back after the call"""
+    n = len(ids)
+    buf = m.alloc(2 * max(n, 1) + 16)
+    for i, v in enumerate(ids):
+        m.u.mem_write(buf + 2 * i, struct.pack('<H', v))
+    m.w32(CIP_VECTOR + 4, buf)
+    m.w32(CIP_VECTOR + 8, buf + 2 * n)
+    m.w32(CIP_VECTOR + 0xC, buf + 2 * n)
+    m.w32(LOCAL_PLAYER, 2)
+    cnt = m.alloc(8)
+    rec = m.alloc(8)
+    stub = m.alloc(0x20)
+    m.u.mem_write(stub, b'\xFF\x05' + struct.pack('<I', cnt)            # inc dword [cnt]
+                  + b'\x8B\x44\x24\x04'                                 # mov eax, [esp+4] (the event pointer)
+                  + b'\xA3' + struct.pack('<I', rec)                    # mov [rec], eax
+                  + b'\x89\x0D' + struct.pack('<I', rec + 4)            # mov [rec+4], ecx (this)
+                  + b'\xC2\x04\x00')                                    # ret 4
+    redirect(m, NET_SEND, stub)
+    gfx_counts = []
+    for slot, pops in ((0x005C1234, 8), (0x005C11A4, 12)):
+        gstub = m.alloc(16)
+        gcnt = m.alloc(4)
+        m.u.mem_write(gstub, b'\xFF\x05' + struct.pack('<I', gcnt) + b'\x31\xC0\xC2' + struct.pack('<H', pops))
+        m.w32(slot, gstub)
+        gfx_counts.append(gcnt)
+    m.w32(GFX_OBJECT_PTR, m.alloc(0x40))
+    m.w32(CLOGIC_PTR, m.alloc(0x40))
+    m.w32(NET_GAME_PTR, m.alloc(0x40) if net_present else 0)
+    source = m.alloc(0x20)
+    m.u.mem_write(source, b'\x22' * 0x20)
+    m.w32(source + 8, arg_word)
+    m.w32(source + 0xC, arg_dword)
+    try:
+        r = m.call(addr, CIP_INSTANCE, (source,), 4)
+    except AssertionError as e:
+        return ('exception', str(e)[:120])
+    ev_ptr = m.r32(rec)
+    ev = bytes(m.u.mem_read(ev_ptr, 0x20)) if m.r32(cnt) else b''
+    return (r & 0xFF, bytes(m.u.mem_read(CIP_INSTANCE, CIP_SIZE)), m.r32(cnt), m.r32(rec + 4) if m.r32(cnt) else 0,
+            ev, tuple(m.r32(g) for g in gfx_counts), bytes(m.u.mem_read(CLOGIC_PTR and m.r32(CLOGIC_PTR), 0x40)))
+
+
+def send_cases():
+    return [
+        (0x004AC030, [0x1234, 0x77], 0xBEEF, 0x00ABCDEF, True),    # SendOrder13A7 with a session
+        (0x004AC030, [0x1234, 0x77], 0xBEEF, 0x00ABCDEF, False),   # SendOrder13A7 without a session
+        (0x004AC0E0, [0x0042], 0x1357, 0x0F0F0F0F, True),         # SendOrder13A8: the first id high, the word low
+        (0x004AB670, [0x0042], 0x2468, 0x55AA55AA, True),         # SendOrder13B0 (returns false)
+        (0x004AB730, [0x0042], 0x9ABC, 0x12345678, True),         # SendOrder13B4 (returns false)
+        (0x004ABDA0, [0x0009], 0, 0, True),                       # SendOrder138B: lParam 0
+        (0x004AC1A0, [], 0, 0x0000CAFE, True),                    # BeginModeSeven: mode 7 and the two engine calls
+    ]
+
+
+def send_pair(case):
+    addr, ids, arg_word, arg_dword, net = case
+    pair = []
+    for dll in (False, True):
+        m = Machine(dll)
+        pair.append(scenario_send(m, addr, ids, arg_word, arg_dword, net))
+    return pair
+
+
 def main():
     rnd = random.Random(1)
     allok = True
@@ -1062,6 +1134,8 @@ def main():
         allok &= compare('RecordKindIsSeven 0x4262C0 index %d value %d' % (index, value), pair)
     for i, case in enumerate(reset_member_cases()):
         allok &= compare('reset member 0x%06X case %d ids %r' % (case[0], i, case[1]), reset_member_pair(case))
+    for i, case in enumerate(send_cases()):
+        allok &= compare('send member 0x%06X case %d' % (case[0], i), send_pair(case))
     budget_port = fp_port_budget_address()
     for i, row in enumerate(fp_budget_chains(budget_port, 40)):
         allok &= compare('budget callback 0x519160 chain %d' % i, row)
