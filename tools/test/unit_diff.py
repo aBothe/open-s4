@@ -27,7 +27,7 @@ EBASE, DBASE = exe.OPTIONAL_HEADER.ImageBase, dll.OPTIONAL_HEADER.ImageBase
 
 FORWARDERS = [0x4268D0, 0x4268F0, 0x426910, 0x426930, 0x426950, 0x426970]
 TARGETS = [0x41E0B0, 0x436E20, 0x436FF0, 0x43D720, 0x43D5E0, 0x43A630]
-WANTED = {0x588820, 0x4036E0, 0x43CB10, 0x458000, 0x49A960, 0x457800, 0x457620, 0x49BEB0, 0x427610, 0x518730, 0x4AF230, 0x4B0240, 0x4B0760, 0x4AE1D0, 0x4AAA70, 0x4AE1C0, 0x4AE250, 0x4AD050, 0x4AF2E0, 0x4ACB10, 0x4AFE70, 0x4262C0} | set(FORWARDERS)
+WANTED = {0x588820, 0x4036E0, 0x43CB10, 0x458000, 0x49A960, 0x457800, 0x457620, 0x49BEB0, 0x427610, 0x518730, 0x4AF230, 0x4B0240, 0x4B0760, 0x4AE1D0, 0x4AAA70, 0x4AE1C0, 0x4AE250, 0x4AD050, 0x4AF2E0, 0x4ACB10, 0x4AFE70, 0x4262C0, 0x4B02F0, 0x4AF300, 0x4AF5F0, 0x4AF340, 0x4AF330, 0x4AF420} | set(FORWARDERS)
 
 
 def read_hooks():
@@ -814,6 +814,107 @@ def record_kind_cases():
     return [(0, 7), (1, 6), (2, 8), (3, 0), (5, 7), (7, 7), (9, 255)]
 
 
+# --- the selection reset members: ClearSelectionIfAny 0x4B02F0, ClearIdsAndNotify 0x4AF300, ResetAndNotify 0x4AF5F0,
+#     NotifySelectionReset 0x4AF340, EmptySelectionReturnFalse 0x4AF330 (the reset and the clear through the engine stubs) ---
+GFX_OBJECT_PTR = 0x00A32A08
+EVENT_MANAGER_PTR = 0x00A32A10
+RESET_STUBS = ((0x005C11A4, 12), (0x005C1234, 8), (0x005C11A0, 8))
+
+
+def counting_stub(m, pops):
+    """a stub that counts its calls, returns 0 and pops pops bytes (ret N); returns (address, counter address)"""
+    cnt = m.alloc(4)
+    stub = m.alloc(16)
+    m.u.mem_write(stub, b'\xFF\x05' + struct.pack('<I', cnt) + b'\x31\xC0' + (b'\xC2' + struct.pack('<H', pops) if pops else b'\xC3'))
+    return stub, cnt
+
+
+def scenario_reset_member(m, addr, kind_fn, ids, objects, mode, pops, this_arg_style):
+    """runs one of the reset members with the selection ids (objects maps an id to (kind, role_flag)); returns the result
+    byte, the instance, the vector, the flags and kinds of the objects, and the counts of the engine stubs and the role
+    slots (12 and 22). The CLogic and the gfx object exist; the event manager is absent (no event is sent)."""
+    n = len(ids)
+    buf = m.alloc(2 * max(n, 1) + 16)
+    for i, v in enumerate(ids):
+        m.u.mem_write(buf + 2 * i, struct.pack('<H', v))
+    m.w32(CIP_VECTOR + 4, buf)
+    m.w32(CIP_VECTOR + 8, buf + 2 * n)
+    m.w32(CIP_VECTOR + 0xC, buf + 2 * n)
+    m.w32(CIP_INSTANCE + 0x50, mode)
+    logic = m.alloc(0x40)
+    m.u.mem_write(logic, bytes([0x5A] * 0x40))
+    m.w32(CLOGIC_PTR, logic)
+    gfx = m.alloc(0x40)
+    m.w32(GFX_OBJECT_PTR, gfx)
+    m.w32(EVENT_MANAGER_PTR, 0)
+    counts = []
+    for slot, pops_n in RESET_STUBS:
+        stub, cnt = counting_stub(m, pops_n)
+        m.w32(slot, stub)
+        counts.append(cnt)
+    role_slot_count = m.alloc(8)
+    # slot 12 (ClearIds) is called with no arguments; slot 22 (ResetSelectionDisplay) with two, so it pops 8
+    stub12 = m.alloc(16)
+    m.u.mem_write(stub12, b'\xFF\x05' + struct.pack('<I', role_slot_count) + b'\x31\xC0\xC3')
+    stub22 = m.alloc(16)
+    m.u.mem_write(stub22, b'\xFF\x05' + struct.pack('<I', role_slot_count) + b'\x31\xC0\xC2\x08\x00')
+    slots = [stub12] * 24
+    slots[22] = stub22
+    vtbl = m.alloc(0x60)
+    m.u.mem_write(vtbl, struct.pack('<24I', *slots))
+    role_obj = m.alloc(0x10)
+    m.w32(role_obj, vtbl)
+    made = {}
+    for v in ids:
+        if v not in objects:
+            continue
+        kind, role_flag = objects[v]
+        obj = m.alloc(0x80)
+        m.w32(obj + 0x14, 0x600 | 0x10)
+        m.u.mem_write(obj + 0x0A, struct.pack('<H', kind))
+        if role_flag:
+            m.w32(obj + 0x58, role_obj)
+        m.w32(OBJECT_TABLE + 4 * v, obj)
+        made[v] = obj
+    try:
+        if this_arg_style:
+            r = m.call(addr, CIP_INSTANCE, (0,), pops)
+        else:
+            r = m.call(addr, CIP_INSTANCE, (), pops)
+    except AssertionError as e:
+        return ('exception', str(e)[:120])
+    first = m.r32(CIP_VECTOR + 4)
+    last = m.r32(CIP_VECTOR + 8)
+    elems = bytes(m.u.mem_read(first, last - first)) if first and last > first else b''
+    flags = tuple(m.r32(made[v] + 0x14) for v in sorted(made))
+    return (r & 0xFF, bytes(m.u.mem_read(CIP_INSTANCE, CIP_SIZE)), elems, flags,
+            tuple(m.r32(c) for c in counts), m.r32(role_slot_count), bytes(m.u.mem_read(logic, 0x40)))
+
+
+def reset_member_cases():
+    building = (8, True)
+    plain = (1, False)
+    return [
+        (0x004B02F0, [5, 9], {5: building, 9: plain}, 4, 0, False),   # ClearSelectionIfAny with ids: clears and resets
+        (0x004B02F0, [], {}, 4, 0, False),                            # ClearSelectionIfAny without ids: nothing
+        (0x004AF300, [5, 9, 12], {5: building, 9: plain, 12: building}, 4, 4, True),  # ClearIdsAndNotify
+        (0x004AF300, [], {}, 4, 4, True),                             # ClearIdsAndNotify with an empty selection
+        (0x004AF5F0, [7], {7: building}, 4, 0, False),                # ResetAndNotify with one building
+        (0x004AF5F0, [], {}, 4, 0, False),                            # ResetAndNotify with nothing selected
+        (0x004AF340, [5, 9], {5: plain, 9: plain}, 4, 4, True),       # NotifySelectionReset (the argument unused)
+        (0x004AF330, [5], {5: building}, 4, 4, True),                 # EmptySelectionReturnFalse (slot 8)
+    ]
+
+
+def reset_member_pair(case):
+    addr, ids, objects, mode, pops, this_arg_style = case
+    pair = []
+    for dll in (False, True):
+        m = Machine(dll)
+        pair.append(scenario_reset_member(m, addr, None, ids, objects, mode, pops, this_arg_style))
+    return pair
+
+
 def main():
     rnd = random.Random(1)
     allok = True
@@ -959,6 +1060,8 @@ def main():
     for index, value in record_kind_cases():
         pair = [scenario_record_kind(Machine(dll), index, value) for dll in (False, True)]
         allok &= compare('RecordKindIsSeven 0x4262C0 index %d value %d' % (index, value), pair)
+    for i, case in enumerate(reset_member_cases()):
+        allok &= compare('reset member 0x%06X case %d ids %r' % (case[0], i, case[1]), reset_member_pair(case))
     budget_port = fp_port_budget_address()
     for i, row in enumerate(fp_budget_chains(budget_port, 40)):
         allok &= compare('budget callback 0x519160 chain %d' % i, row)
