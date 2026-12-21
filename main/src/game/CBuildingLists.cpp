@@ -553,8 +553,7 @@ uint32_t CBuildingLists::PlaceBuilding424750(int x, int y, int player, int kind,
         /* 0x41F570: thiscall, no arguments, on the new object */
         ((void(CC_THISCALL *)(void *))0x0041F570u)(obj);
         /* 0x4B92C0: thiscall on the object at 0x795938, three arguments (player, kind word, 1) */
-        ((void(CC_THISCALL *)(void *, int32_t, int32_t, int32_t))0x004B92C0u)(reinterpret_cast<void *>(0x00795938u), player,
-                                                                              static_cast<int32_t>(kindWord), 1);
+        S4R_Add4B92C0(reinterpret_cast<void *>(0x00795938u), player, static_cast<int32_t>(kindWord), 1);
         *reinterpret_cast<uint32_t *>(reinterpret_cast<uint8_t *>(obj) + 0x14) |= 0x10000u;
     }
     PushFront(player, static_cast<int32_t>(kindWord), static_cast<uint32_t>(id));
@@ -624,4 +623,19 @@ void CC_THISCALL S4R_CBuildingLists_AddToCounter426250(game::simulation::CBuildi
     self->AddToCounter(player, kind, owned, delta);
     /* not a tail call: a jump at the end would hide this function's ret 0x10 from tools/checkrets.py */
     S4R_NO_TAIL_JUMP();
+}
+/* 0x4B92C0 (thiscall on the object at 0x795938; three stack arguments: player, kind, value; ret 0xC). Adds value to the
+   dword at +0x22C of slot kind + 1098*player and to the dword at +0x610 of slot 549*player (8-byte stride), then calls the
+   original 0x4B9FC0 (stdcall, four arguments: player, the player's word of 0x7D19B4 at 48*player, kind, value) and returns its eax. */
+uint32_t CC_THISCALL S4R_Add4B92C0(void *self, int32_t player, int32_t kind, int32_t value)
+{
+    uint8_t *const base = static_cast<uint8_t *>(self);
+    *reinterpret_cast<int32_t *>(base + 0x22C + 4u * static_cast<uint32_t>(kind + 1098 * player)) += value;
+    *reinterpret_cast<int32_t *>(base + 0x610 + 8u * static_cast<uint32_t>(549 * player)) += value;
+    const uint32_t table = *reinterpret_cast<const uint32_t *>(0x007D19B4u + static_cast<uint32_t>(player) * 0x30u);
+    /* the original leaves ecx at the object 0x795938 for this call: the thiscall pointer passes self in ecx; the four stack arguments are cleaned by the callee */
+    const uint32_t r = ((uint32_t(CC_THISCALL *)(void *, int32_t, uint32_t, int32_t, int32_t))0x004B9FC0u)(self, player, table, kind, value);
+    /* not a tail call: the original's eax is returned after the call */
+    S4R_NO_TAIL_JUMP();
+    return r;
 }

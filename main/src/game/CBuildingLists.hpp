@@ -124,5 +124,7 @@ int32_t CC_THISCALL S4R_CBuildingLists_SiteFit427E30(game::simulation::CBuilding
 uint32_t CC_THISCALL S4R_CBuildingLists_PlaceBuilding424750(game::simulation::CBuildingLists *self, int x, int y, int player, int kind, int flag); /* 0x424750 (ret 0x14) */
 uint8_t CC_THISCALL S4R_CBuildingLists_AddManakopterHall428B90(game::simulation::CBuildingLists *self, uint32_t packed, int player); /* 0x428B90 (ret 8) */
 void CC_THISCALL S4R_CBuildingLists_AddToCounter426250(game::simulation::CBuildingLists *self, int player, int kind, uint32_t owned, int32_t delta); /* 0x426250 (ret 0x10) */
+/* 0x4B92C0 (thiscall on the object at 0x795938, not a CBuildingLists; three stack args: player, kind, value; ret 0xC): adds the value to two dword counters of the player and kind. */
+uint32_t CC_THISCALL S4R_Add4B92C0(void *self, int32_t player, int32_t kind, int32_t value); /* 0x4B92C0 (ret 0xC) */
 
 #endif
