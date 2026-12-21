@@ -27,7 +27,7 @@ EBASE, DBASE = exe.OPTIONAL_HEADER.ImageBase, dll.OPTIONAL_HEADER.ImageBase
 
 FORWARDERS = [0x4268D0, 0x4268F0, 0x426910, 0x426930, 0x426950, 0x426970]
 TARGETS = [0x41E0B0, 0x436E20, 0x436FF0, 0x43D720, 0x43D5E0, 0x43A630]
-WANTED = {0x588820, 0x4036E0, 0x43CB10, 0x458000, 0x49A960, 0x457800, 0x457620, 0x49BEB0, 0x427610, 0x518730, 0x4AF230, 0x4B0240} | set(FORWARDERS)
+WANTED = {0x588820, 0x4036E0, 0x43CB10, 0x458000, 0x49A960, 0x457800, 0x457620, 0x49BEB0, 0x427610, 0x518730, 0x4AF230, 0x4B0240, 0x4B0760, 0x4AE1D0, 0x4AAA70, 0x4AE1C0, 0x4AE250, 0x4AD050, 0x4AF2E0, 0x4ACB10, 0x4AFE70, 0x4262C0} | set(FORWARDERS)
 
 
 def read_hooks():
@@ -737,6 +737,83 @@ def clearids_pair(case):
     return pair
 
 
+# --- small CInputProcessor members: the bool results (al), the instance and the CLogic words ---
+CLOGIC_PTR = 0x00A32A28
+RECORD_TABLE = 0x0068CFB0
+RECORD_SIZE = 848
+
+
+def scenario_small_member(m, addr, mode, flag69, logic_fill, source_dword):
+    """a thiscall with one stack argument (a pointer to a source whose dword at +8 is source_dword). Returns al (the bool
+    result), the instance, the CLogic object and the source."""
+    m.w32(CIP_INSTANCE + 0x50, mode)
+    m.u.mem_write(CIP_INSTANCE + 0x69, bytes([flag69]))
+    m.w32(CIP_INSTANCE + 0x14, 0x1234)
+    logic = m.alloc(0x40)
+    m.u.mem_write(logic, bytes(logic_fill))
+    m.w32(CLOGIC_PTR, logic)
+    source = m.alloc(0x20)
+    m.u.mem_write(source, b'\x11' * 0x20)
+    m.w32(source + 8, source_dword)
+    # SetSelectionModeNine calls GfxEngine::EnableIconLayer through an IAT slot the emulator does not resolve: a counting
+    # stub stands in for it in both runs (ret 8: this and the flag are its stack arguments)
+    cnt = m.alloc(4)
+    stub = m.alloc(16)
+    m.u.mem_write(stub, b'\xFF\x05' + struct.pack('<I', cnt) + b'\x31\xC0\xC2\x08\x00')
+    m.w32(0x005C1234, stub)
+    eax = m.call(addr, CIP_INSTANCE, (source,), 4)
+    return (eax & 0xFF, bytes(m.u.mem_read(CIP_INSTANCE, CIP_SIZE)), bytes(m.u.mem_read(logic, 0x40)),
+            bytes(m.u.mem_read(source, 0x20)), m.r32(cnt))
+
+
+def small_member_cases():
+    fill = [(i * 7 + 3) & 0xFF for i in range(0x40)]
+    other = [0x5A] * 0x40
+    return [
+        (0x004B0760, 4, 0, fill, 0),        # SetSelectionModeTen from press
+        (0x004AE1D0, 5, 1, other, 0),       # SetSelectionModeNine from hold
+        (0x004AAA70, 0, 0, fill, 0),        # ReturnTrue
+        (0x004AE1C0, 0, 0, fill, 0),        # ReturnFalse (slot 140)
+        (0x004AE250, 0, 0, fill, 0),        # ReturnFalse (slot 124)
+        (0x004AD050, 4, 0, fill, 0),        # ClearLogicWords: CLogic +0x10, +0x14, +0x18 cleared
+        (0x004AF2E0, 4, 0, fill, 0),        # ToggleFlag69: 0 becomes 1, copied to CLogic +0xC
+        (0x004AF2E0, 4, 1, other, 0),       # ToggleFlag69: 1 becomes 0
+        (0x004ACB10, 4, 0, fill, 0xDEAD0007),  # StoreArgumentDword: source +8 to this +0x14
+    ]
+
+
+def small_member_pair(case):
+    addr, mode, flag69, logic_fill, source_dword = case
+    pair = []
+    for dll in (False, True):
+        m = Machine(dll)
+        try:
+            pair.append(scenario_small_member(m, addr, mode, flag69, logic_fill, source_dword))
+        except AssertionError as e:
+            pair.append(('exception', str(e)[:120]))
+    return pair
+
+
+def scenario_clamp(m, value, lo, hi):
+    ptr = m.alloc(8)
+    m.w32(ptr, value)
+    m.call(0x004AFE70, 0, (ptr, lo & 0xFFFFFFFF, hi & 0xFFFFFFFF), 0)
+    return m.r32(ptr)
+
+
+def clamp_cases():
+    return [(5, 10, 20), (25, 10, 20), (15, 10, 20), (10, 10, 20), (20, 10, 20), (-3, 0, 9), (9, 0, 9)]
+
+
+def scenario_record_kind(m, index, value):
+    m.u.mem_write(RECORD_TABLE + RECORD_SIZE * index + 0x1DD, bytes([value]))
+    return m.call(0x004262C0, 0, (index,), 0) & 0xFF
+
+
+def record_kind_cases():
+    return [(0, 7), (1, 6), (2, 8), (3, 0), (5, 7), (7, 7), (9, 255)]
+
+
 def main():
     rnd = random.Random(1)
     allok = True
@@ -872,6 +949,16 @@ def main():
         allok &= compare('RemoveId 0x4AF230 case %d %r' % (i, case[2]), removeid_pair(case))
     for i, case in enumerate(clearids_cases()):
         allok &= compare('ClearIds 0x4B0240 case %d ids %r' % (i, case[0]), clearids_pair(case))
+    for case in small_member_cases():
+        allok &= compare('small member 0x%06X mode %d flag69 %d' % (case[0], case[1], case[2]), small_member_pair(case))
+    for value, lo, hi in clamp_cases():
+        pair = []
+        for dll in (False, True):
+            pair.append(scenario_clamp(Machine(dll), value, lo, hi))
+        allok &= compare('ClampToRange 0x4AFE70 value %d lo %d hi %d' % (value, lo, hi), pair)
+    for index, value in record_kind_cases():
+        pair = [scenario_record_kind(Machine(dll), index, value) for dll in (False, True)]
+        allok &= compare('RecordKindIsSeven 0x4262C0 index %d value %d' % (index, value), pair)
     budget_port = fp_port_budget_address()
     for i, row in enumerate(fp_budget_chains(budget_port, 40)):
         allok &= compare('budget callback 0x519160 chain %d' % i, row)
