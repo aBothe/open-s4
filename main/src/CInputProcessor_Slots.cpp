@@ -643,6 +643,11 @@ bool CInputProcessor::SendEvent260AndRegister(int)
         engine::CEvn_Event ev(0x260, 0, 0);
         events->SendAMessage(ev);
     }
+    /* 0x4AE3E0-0x4AE3E6: the command record is cleared before the register call */
+    uint8_t *logic = reinterpret_cast<uint8_t *>(simulation::CLogic::Current());
+    *reinterpret_cast<void **>(logic + 4) = nullptr;
+    *reinterpret_cast<void **>(logic + 8) = nullptr;
+    *(logic + 0xC) = 0;
     const uint8_t flag = *(reinterpret_cast<const uint8_t *>(this) + 0x69);
     RunRegister(flag, reinterpret_cast<const void *>(0x0046C500u), reinterpret_cast<const void *>(0x00794058u));
     SetLogicCommand(reinterpret_cast<const void *>(0x0046C500u), reinterpret_cast<const void *>(0x00794058u), flag);
@@ -745,6 +750,11 @@ void CInputProcessor::DispatchSelectedKind()
         engine::CEvn_Event ev(0x260, 0, 0);
         engine::IEventEngine::Current()->SendAMessage(ev);
     }
+    /* 0x4B03AA: the command record is cleared (function, info and flag) before the kind switch, whatever the kind */
+    uint8_t *logic = reinterpret_cast<uint8_t *>(simulation::CLogic::Current());
+    *reinterpret_cast<void **>(logic + 4) = nullptr;
+    *reinterpret_cast<void **>(logic + 8) = nullptr;
+    *(logic + 0xC) = 0;
     const uint8_t flag = *(reinterpret_cast<const uint8_t *>(this) + 0x69);
     uint8_t *obj = reinterpret_cast<uint8_t *const *>(0x00738A4Cu)[*selectedIds.first];
     const uint32_t kindIndex = static_cast<uint32_t>(obj[0x0A]) - 1u;
