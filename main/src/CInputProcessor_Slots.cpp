@@ -1574,7 +1574,7 @@ bool CInputProcessor::PickTileObjects(uint8_t *source)
         *reinterpret_cast<int32_t *>(0x00A18270u) = y;
     }
     *reinterpret_cast<uint32_t *>(reinterpret_cast<uint8_t *>(this) + 0x50) = 1;
-    /* deviation: the original never frees the picked buffer (its block leaks); it is freed here */
+    /* 0x4B0908: operator delete (0x5AFEF6) on the vector's first pointer, the same as util::Free */
     util::Free(picked.first);
     return true;
 }
@@ -1584,7 +1584,7 @@ bool CInputProcessor::SelectAtPosition(uint8_t *source)
 {
     const uint32_t packed = *reinterpret_cast<const uint32_t *>(source + 0xC);
     const int32_t x = static_cast<int32_t>(packed & 0xFFFFu);
-    const int32_t y = static_cast<int32_t>(packed) >> 16;
+    const int32_t y = static_cast<int32_t>(packed >> 16); /* 0x4AC913: a logical shift */
     uint8_t *self = reinterpret_cast<uint8_t *>(this);
     ClearIds();
     if (*reinterpret_cast<const uint32_t *>(self + 0x0C) == 0) {
