@@ -545,7 +545,7 @@ bool CInputProcessor::SendOrder1395OrClear(int)
 bool CInputProcessor::SendOrder1393AndEmpty(int)
 {
     uint16_t *first = selectedIds.first;
-    if (first != nullptr && selectedIds.last != nullptr && selectedIds.last - first != 0) {
+    if (first != nullptr && selectedIds.last - first != 0) {
         if (game::net::CNetGame::Current() != nullptr) {
             SendLogicToSession(0x1393, static_cast<unsigned>(*first), 0);
         }
@@ -593,7 +593,7 @@ bool CInputProcessor::SendOrder13B9ForEachAndEmpty(int)
 bool CInputProcessor::SendSelectionCentroid(int)
 {
     uint16_t *first = selectedIds.first;
-    if (first == nullptr || selectedIds.last == nullptr) {
+    if (first == nullptr) {
         return false;
     }
     const int32_t count = static_cast<int32_t>(selectedIds.last - first);
@@ -735,7 +735,7 @@ static void RegisterWithFlag(uint8_t flag69, const void *fn, const void *info)
 void CInputProcessor::DispatchSelectedKind()
 {
     uint16_t *first = selectedIds.first;
-    if (first == nullptr || selectedIds.last == nullptr || selectedIds.last - first == 0) {
+    if (first == nullptr || selectedIds.last - first == 0) {
         return;
     }
     if (engine::IEventEngine::Current() != nullptr) {
