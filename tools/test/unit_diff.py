@@ -1,0 +1,226 @@
+# usage: python -I tools\test\unit_diff.py [S4_Main.exe] [build\S4Rebuild.dll]
+# Differential unit test of small rebuilt functions, run in a CPU emulator (no game is started; needs pefile and unicorn).
+# Each scenario runs twice: on the untouched exe, and with the DLL's kHooks entries patched in as the launcher does.
+# Compared per call: the return value (eax), the stack pointer after the call, the callee-saved registers, and the memory
+# the scenario reads back. Exit code 0: every scenario identical in both runs.
+#
+# Scenarios:
+#   util::BlockPool::Init 0x588820 and its wrapper 0x4036E0 (0x18 bytes at this)
+#   game::objects::ObjectPairOwnerCheck 0x43CB10 (fake objects in the table at 0x738A4C, a fake global object at 0x66063C)
+#   the six forwarders 0x4268D0..0x426970 (their targets are replaced by the same recording stubs in both runs)
+import random, struct, sys, os
+import pefile
+from unicorn import Uc, UcError, UC_ARCH_X86, UC_MODE_32
+from unicorn import x86_const as X
+
+here = os.path.dirname(os.path.abspath(__file__))
+repo = os.path.dirname(os.path.dirname(here))
+EXE = sys.argv[1] if len(sys.argv) > 1 else os.path.join(repo, '..', '..', 'S4_Main.exe')
+DLL = sys.argv[2] if len(sys.argv) > 2 else os.path.join(repo, 'build', 'S4Rebuild.dll')
+
+exe, dll = pefile.PE(EXE), pefile.PE(DLL)
+eimg, dimg = bytes(exe.get_memory_mapped_image()), bytes(dll.get_memory_mapped_image())
+EBASE, DBASE = exe.OPTIONAL_HEADER.ImageBase, dll.OPTIONAL_HEADER.ImageBase
+
+FORWARDERS = [0x4268D0, 0x4268F0, 0x426910, 0x426930, 0x426950, 0x426970]
+TARGETS = [0x41E0B0, 0x436E20, 0x436FF0, 0x43D720, 0x43D5E0, 0x43A630]
+WANTED = {0x588820, 0x4036E0, 0x43CB10} | set(FORWARDERS)
+
+
+def read_hooks():
+    """original address -> rebuilt address for the wanted hooks (kHooks, located as tools/checkrets.py does)"""
+    pos = dimg.find(struct.pack('<I', 0x582800) + bytes([0x55, 0x8B, 0xEC, 0x6A, 0xFF]))
+    assert pos >= 0, 'hook table not found'
+    out = {}
+    while True:
+        orig, = struct.unpack_from('<I', dimg, pos)
+        rebuilt, = struct.unpack_from('<I', dimg, pos + 12)
+        if not 0x401000 <= orig < 0x5C0000 or not DBASE < rebuilt < DBASE + len(dimg):
+            return out
+        if orig in WANTED:
+            out[orig] = rebuilt
+        pos += 24
+
+
+HOOKS = read_hooks()
+assert set(HOOKS) == WANTED, 'missing hooks: %s' % [hex(a) for a in sorted(WANTED - set(HOOKS))]
+
+HEAP, STACK, STUB, SCRATCH = 0x20000000, 0x30000000, 0x40000000, 0x50000000
+RET = STUB + 0xF00
+TABLE = 0x738A4C
+GLOBAL_OBJ = 0x66063C
+GRID_PTR, STRIDE, OWNER_TABLE = 0x681DFC, 0x6829A8, 0x9040FC
+
+
+class Machine:
+    def __init__(self, rebuilt):
+        self.u = u = Uc(UC_ARCH_X86, UC_MODE_32)
+        page = lambda n: (n + 0xFFF) & ~0xFFF
+        u.mem_map(0, 0x1000)
+        u.mem_map(EBASE, page(len(eimg)))
+        u.mem_write(EBASE, eimg)
+        u.mem_map(DBASE, page(len(dimg)))
+        u.mem_write(DBASE, dimg)
+        for base, size in ((HEAP, 0x100000), (STACK, 0x100000), (STUB, 0x1000), (SCRATCH, 0x20000)):
+            u.mem_map(base, size)
+        self.scratch = SCRATCH
+        self.stub_code = STUB + 0x100
+        # the forwarders' targets are replaced in both runs by a recorder: it stores ecx and its two stack arguments in a
+        # record, returns 0x1235 and pops 8 bytes (ret 8)
+        self.records = {}
+        for target in TARGETS:
+            rec = self.scratch
+            self.scratch += 16
+            self.records[target] = rec
+            code = (b'\x89\x0D' + struct.pack('<I', rec)            # mov [rec], ecx
+                    + b'\x8B\x44\x24\x04'                             # mov eax, [esp+4]
+                    + b'\xA3' + struct.pack('<I', rec + 4)            # mov [rec+4], eax
+                    + b'\x8B\x44\x24\x08'                             # mov eax, [esp+8]
+                    + b'\xA3' + struct.pack('<I', rec + 8)            # mov [rec+8], eax
+                    + b'\xB8\x35\x12\x00\x00'                         # mov eax, 0x1235
+                    + b'\xC2\x08\x00')                                # ret 8
+            u.mem_write(target, code)
+        if rebuilt:
+            for orig, target in HOOKS.items():
+                u.mem_write(orig, b'\xE9' + struct.pack('<i', target - orig - 5))
+
+    def r32(self, a):
+        return struct.unpack('<I', self.u.mem_read(a, 4))[0]
+
+    def w32(self, a, v):
+        self.u.mem_write(a, struct.pack('<I', v & 0xFFFFFFFF))
+
+    def alloc(self, n):
+        a = self.scratch
+        self.scratch += (n + 15) & ~15
+        assert self.scratch < SCRATCH + 0x20000
+        return a
+
+    def call(self, addr, this, args, pops):
+        """call addr with this in ecx and the arguments on the stack; pops = bytes the callee removes with ret N (0 for cdecl)"""
+        u = self.u
+        top = STACK + 0xF0000
+        esp = top - 4 * len(args) - 4
+        u.mem_write(esp, struct.pack('<%dI' % (len(args) + 1), RET, *args))
+        saved = {X.UC_X86_REG_EBX: 0x0B0B0B0B, X.UC_X86_REG_ESI: 0x05050505,
+                 X.UC_X86_REG_EDI: 0x0D0D0D0D, X.UC_X86_REG_EBP: 0x0E0E0E0E}
+        for r, v in saved.items():
+            u.reg_write(r, v)
+        u.reg_write(X.UC_X86_REG_ESP, esp)
+        u.reg_write(X.UC_X86_REG_ECX, this)
+        try:
+            u.emu_start(addr, RET, count=5_000_000)
+        except UcError as e:
+            raise AssertionError('%X: %s at eip %08X' % (addr, e, u.reg_read(X.UC_X86_REG_EIP)))
+        assert u.reg_read(X.UC_X86_REG_EIP) == RET, '%X did not return' % addr
+        final_esp = u.reg_read(X.UC_X86_REG_ESP)
+        assert final_esp == esp + 4 + pops, '%X left esp at %X, expected %X' % (addr, final_esp, esp + 4 + pops)
+        for r, v in saved.items():
+            assert u.reg_read(r) == v, '%X clobbered a callee-saved register' % addr
+        return u.reg_read(X.UC_X86_REG_EAX)
+
+
+def scenario_blockpool(m, addr, size, per, debug):
+    this = m.alloc(0x18)
+    m.u.mem_write(this, b'\xCC' * 0x18)
+    eax = m.call(addr, this, (size, per, debug) if addr == 0x588820 else (per, debug), 12 if addr == 0x588820 else 8)
+    return eax == this, bytes(m.u.mem_read(this, 0x18))
+
+
+def scenario_pair(m, first_id, second_id, objects, slot_ret, grid_vals, owners):
+    """objects: two (kind, flags, type, pos, pos2) tuples for first_id and second_id"""
+    for oid, (kind, flag, typ, pos, pos2) in ((first_id, objects[0]), (second_id, objects[1])):
+        blob = bytearray(0x60)
+        blob[0xA] = kind
+        struct.pack_into('<I', blob, 0x14, flag)
+        struct.pack_into('<I', blob, 0x18, pos)
+        struct.pack_into('<H', blob, 0xC, typ)
+        struct.pack_into('<I', blob, 0x4C, pos2)
+        o = m.alloc(0x60)
+        m.u.mem_write(o, bytes(blob))
+        m.w32(TABLE + 4 * oid, o)
+    # the global object: its vtable slot 0x20 returns slot_ret for any position
+    code = bytes([0xB8]) + struct.pack('<I', slot_ret) + bytes([0xC2, 0x08, 0x00])
+    slot = STUB + 0x800
+    m.u.mem_write(slot, code)
+    vtbl = m.alloc(0x40)
+    m.w32(vtbl + 0x20, slot)
+    gobj = m.alloc(0x10)
+    m.w32(gobj, vtbl)
+    m.w32(GLOBAL_OBJ, gobj)
+    # the grid (u16 cells), the stride and the owner table (20-byte entries; the owner is the low word)
+    stride = 8
+    m.w32(STRIDE, stride)
+    grid = m.alloc(0x1000)
+    m.w32(GRID_PTR, grid)
+    for i in range(0x100):
+        m.u.mem_write(grid + 2 * i, struct.pack('<H', grid_vals[i % len(grid_vals)]))
+    for i, ow in enumerate(owners):
+        m.w32(OWNER_TABLE + 20 * i, ow)
+    rec = m.alloc(16)
+    m.u.mem_write(rec, b'\x00' * 16)
+    m.u.mem_write(rec + 6, struct.pack('<H', second_id))
+    eax = m.call(0x43CB10, rec, (first_id,), 4)
+    return eax & 0xFF
+
+
+def scenario_forward(m, index, a, b, ident):
+    obj = m.alloc(0x80)
+    sub = m.alloc(0x80)
+    m.w32(obj + 0x58, sub)
+    m.w32(TABLE + 4 * ident, obj)
+    eax = m.call(FORWARDERS[index], 0xDEAD0000, (a, b, ident), 0)
+    target = TARGETS[index]
+    rec = m.records[target]
+    recorded = bytes(m.u.mem_read(rec, 12))
+    return eax, recorded, sub
+
+
+def compare(name, pair):
+    ok = pair[0] == pair[1]
+    if not ok:
+        print('%-44s DIFFERENT\n    exe:   %r\n    dll:   %r' % (name, pair[0], pair[1]))
+    return ok
+
+
+def main():
+    rnd = random.Random(1)
+    allok = True
+    count = 0
+    for addr in (0x588820, 0x4036E0):
+        for size in (0, 1, 4, 12, 100):
+            for per in (0, 1, 16):
+                for debug in (0, 1, 0x100):
+                    pair = [scenario_blockpool(Machine(r), addr, size, per, debug) for r in (False, True)]
+                    allok &= compare('BlockPool %X size %d per %d debug %X' % (addr, size, per, debug), pair)
+                    count += 1
+    for trial in range(60):
+        objs = []
+        for _ in range(2):
+            kind = rnd.choice([8, 8, 2, 4, 3])
+            flag = rnd.choice([0, 0x2000000, 0x2000000 | 0x200, 0x600])
+            typ = rnd.choice([0x20, 0x21, 0x22])
+            pos = (rnd.randrange(0, 8) << 16) | rnd.randrange(0, 8)   # map coordinates inside the 8-wide grid
+            pos2 = (rnd.randrange(0, 8) << 16) | rnd.randrange(0, 8)
+            objs.append((kind, flag, typ, pos, pos2))
+        slot_ret = rnd.choice([0, 1])
+        grid_vals = [rnd.randrange(0, 4) for _ in range(8)]
+        owners = [rnd.randrange(0, 1 << 32) for _ in range(8)]
+        owners = [(o & 0xFFFF0000) | rnd.randrange(0, 4) for o in owners]
+        pair = [scenario_pair(Machine(r), 5, 9, objs, slot_ret, grid_vals, owners) for r in (False, True)]
+        allok &= compare('ObjectPairOwner trial %d' % trial, pair)
+        count += 1
+    for index in range(len(FORWARDERS)):
+        for trial in range(6):
+            a, b = rnd.randrange(0, 1 << 32), rnd.randrange(0, 1 << 32)
+            ident = rnd.choice([3, 7, 12])
+            pair = [scenario_forward(Machine(r), index, a, b, ident) for r in (False, True)]
+            allok &= compare('forwarder %X trial %d' % (FORWARDERS[index], trial), [(p[0], p[1]) for p in pair])
+            count += 1
+    print('%d scenarios' % count)
+    print('ALL IDENTICAL' if allok else 'FAILURES')
+    return 0 if allok else 1
+
+
+if __name__ == '__main__':
+    sys.exit(main())
