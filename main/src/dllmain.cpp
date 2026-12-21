@@ -1900,6 +1900,7 @@ static const hooks::Hook kHooks[] = {
     {0x00429A30, {0x33, 0xC0, 0x66, 0x89, 0x41}, (void *)S4R_RoleClearFields429A30, "RoleClearFields (0x429A30; thiscall; no args; ret 0)"},
     {0x00425D50, {0x83, 0xEC, 0x28, 0x8B, 0x44}, (void *)S4R_CBuildingLists_FindManakopterSite425D50, "CBuildingLists::FindManakopterSite (0x425D50; thiscall; three args; ret 0xC; calls 0x41FBA0)"},
     {0x0041FBA0, {0x6A, 0xFF, 0x68, 0x09, 0x23}, (void *)S4R_CBuilding_RemoveFromMap41FBA0, "game::simulation::CBuilding::RemoveFromMap (0x41FBA0; thiscall; one arg; ret 4; SEH frame not modelled)"},
+    {0x0041F570, {0x83, 0xEC, 0x28, 0x53, 0x55}, (void *)S4R_CBuilding_MarkFootprint41F570, "game::simulation::CBuilding::MarkFootprint (0x41F570; thiscall; ret 0; calls the object at 0x5F916C through slots 0x1C 0x0C 0x10)"},
     {0x00426150, {0x8B, 0x44, 0x24, 0x0C, 0x56}, (void *)S4R_CBuildingLists_TakeOut, "game::simulation::CBuildingLists::TakeOut (0x426150; thiscall; ret 0xC)"},
     {0x00599CB0, {0x8A, 0x44, 0x24, 0x04, 0x56}, (void *)S4R_CConfigManager_ScalarDeleting, "config::CConfigManager::ScalarDeleting (0x599CB0; thiscall; ret 4)"},
     {0x00403B20, {0x56, 0x8B, 0xF1, 0xE8, 0x18}, (void *)S4R_CFile_ScalarDeleting, "io::CFile::ScalarDeleting (0x403B20; thiscall; ret 4)"},

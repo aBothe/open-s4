@@ -383,6 +383,95 @@ void CBuilding::RemoveFromMap(uint8_t value)
     ((void(CC_THISCALL *)(void *))VSlot41FBA0(role, 11))(role);
     byte25 = 0;
 }
+/* 0x41F570 (thiscall, no arguments; ret 0). The footprint of the building, in the type record's lists (the record of its
+   kind and type): pass 1 (the list at +0x304) marks A |= 7 and B |= 2; pass 2 (+0x2D4) marks B |= 8, and when the building
+   state test holds for word +0x0C, B |= 0x80 and virtual slot 0x1C of the object at 0x5F916C (col, row, the high nibble of
+   byte +0x20); pass 3 (+0x2F4) calls slot 0x0C (col, row) for each cell; pass 4 (+0x334, only when byte +6 is set) calls
+   slot 0x10 (col, row) for each cell, MSB first. Row = high word of the position minus the type's Y origin, plus the
+   1-based index in the list; col = low word minus the type's X origin, plus 31 minus the bit. The cell index is
+   row * stride + col. Ends with AfterLoadStep. The original's SEH frame is not modelled. */
+void CBuilding::MarkFootprint()
+{
+    const uint32_t kindIndex = 83u * (byte20 & 0xFu) + buildingType;
+    const uint8_t *type = reinterpret_cast<const uint8_t *>(static_cast<uintptr_t>(0x0068CFB0u + 848u * kindIndex));
+    const int32_t originX = static_cast<int8_t>(type[0]);
+    const int32_t originY = static_cast<int8_t>(type[1]);
+    const int32_t posX = static_cast<int32_t>(pos.x) & 0xFFFF;
+    const int32_t posY = static_cast<int32_t>(pos.Y());
+    const uint32_t stride = *reinterpret_cast<const uint32_t *>(0x006829A8u);
+    uint8_t *cellA = reinterpret_cast<uint8_t *>(static_cast<uintptr_t>(*reinterpret_cast<const uint32_t *>(0x00681E04u)));
+    uint8_t *cellB = reinterpret_cast<uint8_t *>(static_cast<uintptr_t>(*reinterpret_cast<const uint32_t *>(0x00681CF0u)));
+
+    /* the list of masks at type + off (begin) and + off + 4 (end); row r is 1-based, zero masks count */
+    auto forEachRow = [&](uint32_t off, auto &&fn) {
+        const uint32_t begin = *reinterpret_cast<const uint32_t *>(type + off);
+        const uint32_t end   = *reinterpret_cast<const uint32_t *>(type + off + 4);
+        uint32_t r = 0;
+        for (uint32_t p = begin; p != end; p += 4) {
+            ++r;
+            const uint32_t mask = *reinterpret_cast<const uint32_t *>(static_cast<uintptr_t>(p));
+            if (mask != 0u) {
+                fn(static_cast<int32_t>(posY - originY + static_cast<int32_t>(r) - 1), mask);
+            }
+        }
+    };
+    const auto cellOf = [&](int32_t row, int32_t col) {
+        return static_cast<uint32_t>(row) * stride + static_cast<uint32_t>(col);
+    };
+    const auto colOf = [&](int c) { return posX - originX + 31 - c; };
+    const auto objectG = [&]() { return *reinterpret_cast<void *const *>(0x005F916Cu); };
+    const auto slot = [](void *obj, uint32_t offset) {
+        return *reinterpret_cast<const uintptr_t *>(*reinterpret_cast<const uintptr_t *>(obj) + offset);
+    };
+
+    /* pass 1: A |= 7, B |= 2 */
+    forEachRow(0x304u, [&](int32_t row, uint32_t mask) {
+        for (int c = 31; c >= 0; --c) {
+            if (((mask >> c) & 1u) == 0u) continue;
+            const uint32_t i = cellOf(row, colOf(c));
+            cellA[i] |= 7u;
+            cellB[i] |= 2u;
+        }
+    });
+
+    /* pass 2: B |= 8; for the state test, B |= 0x80 and slot 0x1C (col, row, nibble) */
+    forEachRow(0x2D4u, [&](int32_t row, uint32_t mask) {
+        for (int c = 31; c >= 0; --c) {
+            if (((mask >> c) & 1u) == 0u) continue;
+            const int32_t col = colOf(c);
+            const uint32_t i = cellOf(row, col);
+            cellB[i] |= 8u;
+            if (StateTest(word0C)) {
+                cellB[i] |= 0x80u;
+                void *g = objectG();
+                ((void(CC_THISCALL *)(void *, int32_t, int32_t, uint32_t))slot(g, 0x1Cu))(g, col, row, byte20 >> 4);
+            }
+        }
+    });
+
+    /* pass 3: slot 0x0C (col, row) for each cell */
+    forEachRow(0x2F4u, [&](int32_t row, uint32_t mask) {
+        for (int c = 31; c >= 0; --c) {
+            if (((mask >> c) & 1u) == 0u) continue;
+            void *g = objectG();
+            ((void(CC_THISCALL *)(void *, int32_t, int32_t))slot(g, 0x0Cu))(g, colOf(c), row);
+        }
+    });
+
+    /* pass 4 (only when byte +6 of the type is set): slot 0x10 (col, row) for each cell, most significant bit first */
+    if (type[6] != 0) {
+        forEachRow(0x334u, [&](int32_t row, uint32_t mask) {
+            while (mask != 0u) {
+                int msb = 31;
+                while (((mask >> msb) & 1u) == 0u) --msb;
+                mask &= ~(1u << msb);
+                void *g = objectG();
+                ((void(CC_THISCALL *)(void *, int32_t, int32_t))slot(g, 0x10u))(g, colOf(msb), row);
+            }
+        });
+    }
+    AfterLoadStep();
+}
 /* 0x4203B0 */
 void CBuilding::LogicUpdate()
 {
@@ -913,5 +1002,12 @@ void CC_THISCALL S4R_CBuilding_RemoveFromMap41FBA0(game::simulation::CBuilding *
 {
     self->RemoveFromMap(static_cast<uint8_t>(value));
     /* not a tail call: a jump at the end would hide this function's ret 4 from tools/checkrets.py */
+    S4R_NO_TAIL_JUMP();
+}
+/* 0x41F570 (thiscall, no arguments; ret 0) */
+void CC_THISCALL S4R_CBuilding_MarkFootprint41F570(game::simulation::CBuilding *self)
+{
+    self->MarkFootprint();
+    /* not a tail call: a jump at the end would hide this function's ret 0 from tools/checkrets.py */
     S4R_NO_TAIL_JUMP();
 }
