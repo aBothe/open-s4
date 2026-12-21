@@ -331,7 +331,10 @@ bool CInputProcessor::ResetIconMapAndRegister7943E0(int)
     icons->field20 = 0;
     icons->field24 = 0;
     ((void (CC_CDECL *)(const void *, int, int))0x00426990)(reinterpret_cast<const void *>(0x007943E0u), 0, 0);
-    SetLogicRecordAt10(reinterpret_cast<const void *>(0x00426990u), reinterpret_cast<const void *>(0x007943E0u), 0);
+    /* 0x4ACFCF-0x4ACFDE: only CLogic +0x10 (the function) and +0x14 (the info) are written; +0x18 is left as it is */
+    uint8_t *logic = reinterpret_cast<uint8_t *>(simulation::CLogic::Current());
+    *reinterpret_cast<const void **>(logic + 0x10) = reinterpret_cast<const void *>(0x00426990u);
+    *reinterpret_cast<const void **>(logic + 0x14) = reinterpret_cast<const void *>(0x007943E0u);
     return false;
 }
 
