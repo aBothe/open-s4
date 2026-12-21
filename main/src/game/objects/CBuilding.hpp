@@ -227,6 +227,7 @@ game::simulation::CBuilding *CC_THISCALL S4R_CBuilding_ConstructForLoad(game::si
 void CC_THISCALL S4R_CBuilding_AfterLoadStep(game::simulation::CBuilding *self); /* 0x41F880 (ret 0) */
 void CC_THISCALL S4R_CBuilding_RemoveFromMap41FBA0(game::simulation::CBuilding *self, uint32_t value); /* 0x41FBA0 (ret 4) */
 void CC_THISCALL S4R_CBuilding_MarkFootprint41F570(game::simulation::CBuilding *self); /* 0x41F570 (ret 0) */
+void CC_THISCALL S4R_FootprintBlockInit420250(void *block); /* 0x420250 (ret 0): initialises the footprint walk block (vector at +0, x at +4, y at +8) */
 void CC_THISCALL S4R_CBuilding_LogicUpdate(game::simulation::CBuilding *self);
 int32_t CC_THISCALL S4R_CBuilding_ReturnGlobal628180(game::simulation::CBuilding *self);
 uint32_t CC_THISCALL S4R_CBuilding_FootprintCellIndex(game::simulation::CBuilding *self);

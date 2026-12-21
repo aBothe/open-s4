@@ -1011,3 +1011,25 @@ void CC_THISCALL S4R_CBuilding_MarkFootprint41F570(game::simulation::CBuilding *
     /* not a tail call: a jump at the end would hide this function's ret 0 from tools/checkrets.py */
     S4R_NO_TAIL_JUMP();
 }
+/* 0x420250 (thiscall; ecx = the walk block; no stack arguments; ret 0). Initialises the block used by the footprint walk of
+   0x41FE40: copies the x (+4) and y (+8) values to +0x14 and +0x18, then, when the vector at +0 is not empty, stores its first
+   element at +0x0C; otherwise 0. Sets the next index at +0x10 to 1. Does not walk the list (the caller does). */
+void CC_THISCALL S4R_FootprintBlockInit420250(void *block)
+{
+    uint8_t *b = static_cast<uint8_t *>(block);
+    const uint8_t *vec = reinterpret_cast<const uint8_t *>(static_cast<uintptr_t>(*reinterpret_cast<const uint32_t *>(b)));
+    *reinterpret_cast<uint32_t *>(b + 0x14) = *reinterpret_cast<const uint32_t *>(b + 4);
+    *reinterpret_cast<uint32_t *>(b + 0x18) = *reinterpret_cast<const uint32_t *>(b + 8);
+    const uint32_t begin = *reinterpret_cast<const uint32_t *>(vec + 4);
+    const uint32_t end   = *reinterpret_cast<const uint32_t *>(vec + 8);
+    const int32_t  count = begin == 0u ? 0 : static_cast<int32_t>(end - begin) >> 2;
+    if (count != 0) {
+        *reinterpret_cast<uint32_t *>(b + 0x10) = 1u;
+        *reinterpret_cast<uint32_t *>(b + 0xC) = *reinterpret_cast<const uint32_t *>(static_cast<uintptr_t>(begin));
+    } else {
+        *reinterpret_cast<uint32_t *>(b + 0xC) = 0u;
+        *reinterpret_cast<uint32_t *>(b + 0x10) = 1u;
+    }
+    /* not a tail call: a jump at the end would hide this function's ret 0 from tools/checkrets.py */
+    S4R_NO_TAIL_JUMP();
+}
