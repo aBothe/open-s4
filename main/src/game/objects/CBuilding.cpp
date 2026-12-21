@@ -493,7 +493,7 @@ void CBuilding::FootprintWalk()
     uint16_t *flags = reinterpret_cast<uint16_t *>(static_cast<uintptr_t>(*reinterpret_cast<const uint32_t *>(0x00A094C8u)));
     const uint8_t *cellKinds = reinterpret_cast<const uint8_t *>(static_cast<uintptr_t>(*reinterpret_cast<const uint32_t *>(0x006829A0u)));
     /* the lookup 0x402DB0 (cdecl, one argument) and the object of the table at 0x738A4C by index */
-    const auto lookup = [](uint32_t v) { return reinterpret_cast<uint32_t(CC_CDECL *)(uint32_t)>(0x00402DB0u)(v); };
+    const auto lookup = [](uint32_t v) { return S4R_ObjectKind402DB0(v); };
     const auto objectOf = [](uint32_t index) {
         return reinterpret_cast<void *>(static_cast<uintptr_t>(*reinterpret_cast<const uint32_t *>(0x00738A4Cu + 4u * index)));
     };
@@ -1200,4 +1200,14 @@ void CC_THISCALL S4R_CBuilding_FootprintWalk41FE40(game::simulation::CBuilding *
     self->FootprintWalk();
     /* not a tail call: a jump at the end would hide this function's ret 0 from tools/checkrets.py */
     S4R_NO_TAIL_JUMP();
+}
+/* 0x402DB0 (cdecl, one argument; ret 0). The object of the table at 0x738A4C by index; the index when the object exists and its
+   kind byte (+0x0A) is 0x10, else 0. */
+uint32_t CC_CDECL S4R_ObjectKind402DB0(uint32_t index)
+{
+    const uint32_t obj = *reinterpret_cast<const uint32_t *>(0x00738A4Cu + 4u * index);
+    if (obj != 0u && *reinterpret_cast<const uint8_t *>(static_cast<uintptr_t>(obj) + 0xAu) == 0x10u) {
+        return index;
+    }
+    return 0u;
 }
