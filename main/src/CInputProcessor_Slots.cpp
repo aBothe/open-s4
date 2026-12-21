@@ -5492,3 +5492,36 @@ void CC_CDECL S4R_CursorRecord4A18C0(void *record)
     }
     S4R_NO_TAIL_JUMP();
 }
+
+/* 0x46C500: the selection count record command (cdecl, record and flag; ret 0). See the declaration in CInputProcessor.hpp. */
+void CC_CDECL S4R_SelectionCounts46C500(void *record, uint32_t eventFlag)
+{
+    uint8_t *const rec = static_cast<uint8_t *>(record);
+    for (uint32_t i = 0; i < 8u; ++i) {
+        reinterpret_cast<uint32_t *>(rec)[i] = 0u;
+    }
+    *reinterpret_cast<uint32_t *>(rec + 0x08u) = 4u;
+    *reinterpret_cast<uint32_t *>(rec + 0x10u) = 1u;
+    *reinterpret_cast<uint32_t *>(rec + 0x18u) = 2u;
+    const uintptr_t end = *reinterpret_cast<const uintptr_t *>(uintptr_t(0x00794C10u));
+    for (uintptr_t cursor = *reinterpret_cast<const uintptr_t *>(uintptr_t(0x00794C0Cu)); cursor != end; cursor += 2u) {
+        const uint16_t id = *reinterpret_cast<const uint16_t *>(cursor);
+        const uint8_t *const obj = *reinterpret_cast<const uint8_t *const *>(uintptr_t(0x00738A4Cu) + 4u * id);
+        const uint16_t kind = *reinterpret_cast<const uint16_t *>(obj + 0x0Cu);
+        if (kind == 1u) {
+            ++*reinterpret_cast<uint32_t *>(rec + 0x14u);
+        } else if (kind == 2u) {
+            ++*reinterpret_cast<uint32_t *>(rec + 0x1Cu);
+        } else if (kind == 4u) {
+            ++*reinterpret_cast<uint32_t *>(rec + 0x0Cu);
+        }
+    }
+    *reinterpret_cast<uint32_t *>(rec + 0x04u) = 0x14u;
+    const unsigned type = static_cast<uint8_t>(eventFlag) != 0 ? 0x25Cu : 0x25Au;
+    engine::IEventEngine *const events = engine::IEventEngine::Current();
+    if (events != nullptr) {
+        engine::CEvn_Event ev(type, 0u, static_cast<unsigned>(reinterpret_cast<uintptr_t>(record)));
+        events->SendAMessage(ev);
+    }
+    S4R_NO_TAIL_JUMP();
+}

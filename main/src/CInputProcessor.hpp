@@ -625,6 +625,10 @@ void CC_CDECL S4R_CursorRecord4A19B0(void *record, uint32_t flag);
    (0x4A1E10) gets the record through 0x49CC40 when its owner is the player and its id differs from +0x40; else +8 = 0. The id of
    the cursor object (or -1) goes to +0x40, and event 0x25C goes to the engine with the record. The SEH frame is not reproduced. */
 void CC_CDECL S4R_CursorRecord4A18C0(void *record);
+/* 0x46C500 (cdecl, two arguments: the record, the event flag; ret 0; registered with the object 0x794058): clears the record's 32 bytes,
+   sets +8 = 4, +0x10 = 1, +0x18 = 2, and counts the selected objects by their kind word (+0xC): kind 1 into +0x14, kind 2 into +0x1C,
+   kind 4 into +0xC. Then +4 = 0x14 and event 0x25C (flag set) or 0x25A goes to the engine with the record as lParam. The SEH frame is not reproduced. */
+void CC_CDECL S4R_SelectionCounts46C500(void *record, uint32_t eventFlag);
 bool CC_THISCALL S4R_CInputProcessor_SendOrder138F(game::CInputProcessor *self, const uint8_t *source); /* 0x4AC490 */
 bool CC_THISCALL S4R_CInputProcessor_SendOrder1390(game::CInputProcessor *self, const uint8_t *source); /* 0x4AC550 */
 
