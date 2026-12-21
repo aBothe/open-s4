@@ -126,5 +126,8 @@ uint8_t CC_THISCALL S4R_CBuildingLists_AddManakopterHall428B90(game::simulation:
 void CC_THISCALL S4R_CBuildingLists_AddToCounter426250(game::simulation::CBuildingLists *self, int player, int kind, uint32_t owned, int32_t delta); /* 0x426250 (ret 0x10) */
 /* 0x4B92C0 (thiscall on the object at 0x795938, not a CBuildingLists; three stack args: player, kind, value; ret 0xC): adds the value to two dword counters of the player and kind. */
 uint32_t CC_THISCALL S4R_Add4B92C0(void *self, int32_t player, int32_t kind, int32_t value); /* 0x4B92C0 (ret 0xC) */
+/* 0x424AF0 (cdecl; three args: index, group, flag; ret 0): the building role factory. Returns the new building role object, 0, or the callee result of the armed path. */
+uint32_t CC_CDECL S4R_CreateBuildingRole424AF0(int32_t index, uint32_t group, uint32_t flag); /* the factory of 0x424AF0 */
+uint32_t CC_CDECL S4R_CBuildingLists_CreateRole424AF0(int32_t index, uint32_t group, uint32_t flag); /* 0x424AF0 (ret 0) */
 
 #endif
