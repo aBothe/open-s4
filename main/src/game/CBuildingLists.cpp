@@ -829,7 +829,7 @@ uint32_t CC_CDECL S4R_CBuildingLists_CreateRole424AF0(int32_t index, uint32_t gr
 }
 /* 0x428D10 (thiscall, no stack args; ret 0): the base constructor of the building role classes. Sets the vtable at +0, clears
    the small fields at +4..+0x1D, +0x16D and +0x178, clears the ten dword pairs at +0x4C and +0x50 (stride 8), calls 0x429A30
-   on the object (the original runs it; its body is not ported), then clears +0x164 and +0x20, and returns the object. */
+   on the object (the hooked RoleClearFields port, 0x429A30), then clears +0x164 and +0x20, and returns the object. */
 uint32_t CC_THISCALL S4R_RoleBaseConstruct428D10(void *self)
 {
     uint8_t *const obj = static_cast<uint8_t *>(self);
@@ -848,7 +848,7 @@ uint32_t CC_THISCALL S4R_RoleBaseConstruct428D10(void *self)
         *reinterpret_cast<uint32_t *>(obj + 0x4C + 8u * k) = 0;
         *reinterpret_cast<uint32_t *>(obj + 0x50 + 8u * k) = 0;
     }
-    /* 0x429A30: thiscall on the object, no stack arguments; the original runs */
+    /* 0x429A30: RoleClearFields, the hooked port, reached at the same address */
     ((void(CC_THISCALL *)(void *))0x00429A30u)(obj);
     *reinterpret_cast<uint8_t *>(obj + 0x164) = 0;
     *reinterpret_cast<uint32_t *>(obj + 0x20) = 0;
@@ -866,4 +866,127 @@ void CC_THISCALL S4R_RoleClearFields429A30(void *self)
     *reinterpret_cast<uint16_t *>(obj + 0x1A) = 0;
     *reinterpret_cast<uint8_t *>(obj + 0x1C) = 0;
     S4R_NO_TAIL_JUMP();
+}
+namespace {
+
+/* the spiral of candidate cells of 0x425D50: a signed (dx, dy) byte pair at p-1 and p for every 4 bytes from p = 0x66E6ED
+   up to 0x67819D (9900 entries; the table is static data of the executable) */
+constexpr uintptr_t kHallCandidatesBegin425D50 = 0x0066E6EDu;
+constexpr uintptr_t kHallCandidatesEnd425D50   = 0x0067819Du;
+
+/* the object with this id (table at 0x738A4C, indexed by id * 4), or null */
+uint8_t *ObjectById425D50(uint32_t id)
+{
+    return reinterpret_cast<uint8_t *>(static_cast<uintptr_t>(*reinterpret_cast<const uint32_t *>(0x00738A4Cu + 4u * id)));
+}
+
+/* the vector object at vec (begin +4, end +8): true when the word of row y - row0 has the bit of column x - 1 set. The walk
+   of the original starts at column base (bit 31) and moves one column per bit, so that column is bit 31 - (x - 1 - base). */
+bool HallBitSet425D50(const uint8_t *vec, int32_t base, int32_t row0, int32_t x, int32_t y)
+{
+    const uint32_t begin = *reinterpret_cast<const uint32_t *>(vec + 4);
+    const uint32_t end   = *reinterpret_cast<const uint32_t *>(vec + 8);
+    const uint32_t count = begin == 0u ? 0u : (end - begin) >> 2;
+    const int32_t  column = x - 1 - base;
+    if (column < 0 || column > 31) {
+        return false;
+    }
+    const int64_t row = static_cast<int64_t>(y) - static_cast<int64_t>(row0);
+    if (row < 0 || row >= static_cast<int64_t>(count)) {
+        return false;
+    }
+    const uint32_t word = *reinterpret_cast<const uint32_t *>(static_cast<uintptr_t>(begin) + 4u * static_cast<uint32_t>(row));
+    return ((word >> (31 - column)) & 1u) != 0u;
+}
+
+/* the callee 0x41FBA0 (thiscall on the object, one stack argument, ret 4): not ported */
+uint32_t CallHallSite425D50(uint8_t *record, int32_t arg)
+{
+    return ((uint32_t(CC_THISCALL *)(void *, int32_t))0x0041FBA0u)(record, arg);
+}
+
+} // namespace
+
+/* 0x425D50 (thiscall on the object; three stack arguments x, y, player; ret 0xC). Searches the spiral of candidate cells
+   around (x, y). A candidate is an object of type 8 in one of the two cell maps (G1 at 0x681E08, G2 at 0x6829A4) whose
+   footprint, taken from the type record of its kind and owner, has a bit set at (x, y) in one of its two vectors. A hall
+   (word +0xC == 0x50) found this way stores the active object's +0x20 value (or 0) in manakopterHallTime for its player
+   nibble. The return value is the player for the early exits and the callee result otherwise; the loop-exhausted exit
+   returns 0 (the original leaves eax as it was, and the caller CBuildingLists.cpp ignores the value). */
+uint32_t CBuildingLists::FindManakopterSite(int x, int y, int player)
+{
+    const uint32_t width = *reinterpret_cast<const uint32_t *>(0x006829A8u);
+    const uint32_t ux = static_cast<uint32_t>(x);
+    const uint32_t uy = static_cast<uint32_t>(y);
+    if (ux >= width || uy >= width) {
+        return static_cast<uint32_t>(y);
+    }
+    const uint8_t *cells = reinterpret_cast<const uint8_t *>(static_cast<uintptr_t>(*reinterpret_cast<const uint32_t *>(0x006829A0u)));
+    const uint32_t centre = uy * width + ux;
+    if (cells[centre * 4u + 1u] <= 8u) {
+        return static_cast<uint32_t>(y);
+    }
+    const uint16_t *map1 = reinterpret_cast<const uint16_t *>(static_cast<uintptr_t>(*reinterpret_cast<const uint32_t *>(0x00681E08u)));
+    const uint16_t *map2 = reinterpret_cast<const uint16_t *>(static_cast<uintptr_t>(*reinterpret_cast<const uint32_t *>(0x006829A4u)));
+
+    for (uintptr_t p = kHallCandidatesBegin425D50; p < kHallCandidatesEnd425D50; p += 4) {
+        const int32_t dx = static_cast<int8_t>(*reinterpret_cast<const uint8_t *>(p - 1));
+        const int32_t dy = static_cast<int8_t>(*reinterpret_cast<const uint8_t *>(p));
+        const uint32_t nx = static_cast<uint32_t>(x + dx);
+        const uint32_t ny = static_cast<uint32_t>(y + dy);
+        if (nx >= width || ny >= width) {
+            continue;
+        }
+        const uint32_t cell = ny * width + nx;
+        uint8_t *rec = ObjectById425D50(map1[cell]);
+        if (rec == nullptr || rec[0xA] != 8) {
+            rec = ObjectById425D50(map2[cell]);
+            if (rec == nullptr || rec[0xA] != 8) {
+                continue;
+            }
+        }
+        if (*reinterpret_cast<const uint16_t *>(rec + 0xC) == 0x50) {
+            /* the original stores into this + 0x472D0 + 4 * (byte +0x20 >> 4) the active object's +0x20 value, or 0 */
+            const uint32_t active = *reinterpret_cast<const uint32_t *>(0x00A32A04u);
+            const uint32_t hallTime = active != 0u ? *reinterpret_cast<const uint32_t *>(static_cast<uintptr_t>(active) + 0x20u) : 0u;
+            *reinterpret_cast<uint32_t *>(reinterpret_cast<uint8_t *>(this) + 0x472D0u + 4u * (rec[0x20] >> 4)) = hallTime;
+        }
+        const uint32_t kind = rec[0x20] & 0xFu;
+        const uint32_t typeIndex = 83u * kind + rec[0x44];
+        const uint8_t *type = reinterpret_cast<const uint8_t *>(static_cast<uintptr_t>(0x0068CFB0u + 848u * typeIndex));
+        const int32_t ox = static_cast<int8_t>(type[0]);
+        const int32_t oy = static_cast<int8_t>(type[1]);
+        const uint32_t pos = *reinterpret_cast<const uint32_t *>(rec + 0x18);
+        const int32_t baseColumn = static_cast<int32_t>(pos & 0xFFFFu) - ox - 1;
+        const int32_t row0 = (static_cast<int32_t>(pos) >> 16) - oy;
+
+        bool hit = HallBitSet425D50(type + 0x2D0, baseColumn, row0, x, y);
+        if (!hit && type[6] != 0) {
+            hit = HallBitSet425D50(type + 0x310, baseColumn, row0, x, y);
+        }
+        if (!hit) {
+            continue;
+        }
+        const bool kindThree = kind == 3u;
+        if (player < -1) {
+            return static_cast<uint32_t>(player);
+        }
+        if (player == 0 && kindThree) {
+            return 0u;
+        }
+        if (player > 0 && kindThree) {
+            return static_cast<uint32_t>(player);
+        }
+        return CallHallSite425D50(rec, player > 0 ? player : 0);
+    }
+    return 0u;
+}
+
+/* 0x425D50 (thiscall; three stack arguments; ret 0xC) */
+uint32_t CC_THISCALL S4R_CBuildingLists_FindManakopterSite425D50(game::simulation::CBuildingLists *self, int x, int y, int player)
+{
+    const uint32_t r = self->FindManakopterSite(x, y, player);
+    /* not a tail call: the result is returned after this function's own ret 0xC */
+    S4R_NO_TAIL_JUMP();
+    return r;
 }
