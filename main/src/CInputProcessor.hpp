@@ -525,6 +525,7 @@ bool CC_THISCALL S4R_CInputProcessor_SendNearestSettlerOrder(game::CInputProcess
 bool CC_THISCALL S4R_CInputProcessor_SelectNextSettlerOrder(game::CInputProcessor *self, uint8_t *source); /* 0x4AAD50 */
 bool CC_THISCALL S4R_CInputProcessor_SelectNextBuildingOrder(game::CInputProcessor *self, uint8_t *source); /* 0x4AAF40 */
 bool CC_THISCALL S4R_CInputProcessor_SelectNextBuildingOrder_B0C0(game::CInputProcessor *self, uint8_t *source); /* 0x4AB0C0 */
+void CC_STDCALL S4R_CInputProcessor_RemoveAndKill46C350(uint32_t objectId);                              /* 0x46C350 (ret 4) */
 void CC_STDCALL S4R_CInputProcessor_MarkObjectIconTiles(uint32_t objectId);                                    /* 0x426370 */
 bool CC_THISCALL S4R_CInputProcessor_EnterIconModeForBuilding(game::CInputProcessor *self, uint8_t *source); /* 0x4AACD0 */
 bool CC_STDCALL S4R_CInputProcessor_FindTileNearObject(uint32_t objectId, int32_t *x, int32_t *y);       /* 0x4265F0 */

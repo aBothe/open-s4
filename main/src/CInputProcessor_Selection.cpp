@@ -362,3 +362,24 @@ void CC_CDECL S4R_CInputProcessor_ClampToRange(int *value, int lo, int hi)
     game::CInputProcessor::ClampToRange(value, lo, hi);
     S4R_NO_TAIL_JUMP(); /* no tail jump: the thunk must end in its own ret (checkrets) */
 }
+
+/* 0x46C350 (stdcall, one stack argument: the object id; ret 4). An id above zero whose object is in the table at 0x738A4C
+   with kind 2 or 4 (byte +0x0A): when its flags have 0x200 or 0x400 (dword +0x14), the id is removed from the selection
+   (RemoveId, 0x4AF230); then the object manager at 0xA32A2C kills the id (0x476070, thiscall, id and 0). */
+void CC_STDCALL S4R_CInputProcessor_RemoveAndKill46C350(uint32_t objectId)
+{
+    if (objectId == 0)
+        return;
+    const uint32_t obj = *reinterpret_cast<const uint32_t *>(0x00738A4Cu + 4u * objectId);
+    if (obj == 0)
+        return;
+    const uint8_t kind = *reinterpret_cast<const uint8_t *>(static_cast<uintptr_t>(obj) + 0xAu);
+    if (kind != 4u && kind != 2u)
+        return;
+    if ((*reinterpret_cast<const uint32_t *>(static_cast<uintptr_t>(obj) + 0x14u) & 0x600u) != 0)
+        S4R_CInputProcessor_RemoveId(&game::CInputProcessor::Instance(), static_cast<int>(objectId));
+    const uint32_t mgr = *reinterpret_cast<const uint32_t *>(0x00A32A2Cu);
+    ((void(CC_THISCALL *)(void *, uint32_t, uint32_t))0x00476070u)(reinterpret_cast<void *>(static_cast<uintptr_t>(mgr)), objectId, 0u);
+    /* not a tail call: a jump at the end would hide this function's ret 4 from tools/checkrets.py */
+    S4R_NO_TAIL_JUMP();
+}
