@@ -563,6 +563,23 @@ uint32_t CC_THISCALL S4R_EntryChainSum49A960(uint8_t *self, uint32_t index)
     return sum;
 }
 
+/* 0x49BEB0 (thiscall, one stack argument: the key, ret 4; returns eax): the table 0x64FFB0 holds (key, value) pairs of 8 bytes,
+   the keys zero-terminated. The first entry whose key is the argument (or the zero terminator) gives the value; a value of -1 returns 0,
+   otherwise the signed byte at self + value + 0x2A4. The type of self is not named yet (as 0x49A960). */
+int32_t S4R_EntryLookup49BEB0(uint8_t *self, uint32_t key)
+{
+    const uint32_t *table = reinterpret_cast<const uint32_t *>(0x0064FFB0u);
+    uint32_t k = 0;
+    while (table[2u * k] != key && table[2u * k] != 0u) {
+        ++k;
+    }
+    const uint32_t value = table[2u * k + 1u];
+    if (value == 0xFFFFFFFFu) {
+        return 0;
+    }
+    return static_cast<int32_t>(static_cast<int8_t>(self[0x2A4u + value]));
+}
+
 /* 0x4F91A0 (slot 36, thiscall, two stack arguments: a record whose dword at +4 is an index, and an argument; ret 8): the
    callee 0x49A960 (thiscall, one stack argument, ret 4) on the entry at that index in kEntryPointerTable, with the argument
    pushed; the callee's result is returned. Called by address: the entry's type is not named yet */

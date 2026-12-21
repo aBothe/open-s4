@@ -241,6 +241,7 @@ public:
 /* hook entry points (thiscall, with the stack arguments of each slot) */
 int32_t CC_THISCALL S4R_CEcoManager_Slot0(game::ecosector::CEcoManager *self, uint32_t unused);
 uint32_t CC_THISCALL S4R_EntryChainSum49A960(uint8_t *self, uint32_t index); /* 0x49A960 (entry type not named yet) */
+int32_t CC_THISCALL S4R_EntryLookup49BEB0(uint8_t *self, uint32_t key); /* 0x49BEB0 (entry type not named yet) */
 uint8_t *CC_THISCALL S4R_CEcoManager_TableEntry(game::ecosector::CEcoManager *self, uint32_t row, uint32_t column); /* 0x4F7130 (ret 8, not a vtable slot) */
 uint32_t CC_THISCALL S4R_CEcoManager_TableByteB5A(game::ecosector::CEcoManager *self, int32_t row, uint32_t column); /* 0x4F7190 (ret 8, not a vtable slot) */
 void CC_CDECL S4R_CEcoManager_ClearSingleton(); /* 0x4F70C0 (cdecl, ret 0) */

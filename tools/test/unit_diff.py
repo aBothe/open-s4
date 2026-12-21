@@ -26,7 +26,7 @@ EBASE, DBASE = exe.OPTIONAL_HEADER.ImageBase, dll.OPTIONAL_HEADER.ImageBase
 
 FORWARDERS = [0x4268D0, 0x4268F0, 0x426910, 0x426930, 0x426950, 0x426970]
 TARGETS = [0x41E0B0, 0x436E20, 0x436FF0, 0x43D720, 0x43D5E0, 0x43A630]
-WANTED = {0x588820, 0x4036E0, 0x43CB10, 0x458000, 0x49A960, 0x457800} | set(FORWARDERS)
+WANTED = {0x588820, 0x4036E0, 0x43CB10, 0x458000, 0x49A960, 0x457800, 0x457620, 0x49BEB0} | set(FORWARDERS)
 
 
 def read_hooks():
@@ -224,7 +224,8 @@ def scenario_chain(m, self_ids, objects, index):
     return m.call(0x49A960, self_obj, (index,), 4)
 
 
-def scenario_command(m, fields, width, grid_vals, recs, player, owner_seed, chain_objects, flag, engine_mode, record_seed):
+def scenario_command(m, fields, width, grid_vals, recs, player, owner_seed, chain_objects, flag, engine_mode, record_seed,
+                     target=0x457800, size=0x38, c_value=None):
     """0x457800: the cursor (as scenario_cursor), owner objects with words and chain ids, the record, the event import at
     0x5C10A4 (a recording stub), the vtable value at 0x5C10A8 and the event engine at 0xA32A10"""
     rnd = random.Random(owner_seed)
@@ -241,10 +242,10 @@ def scenario_command(m, fields, width, grid_vals, recs, player, owner_seed, chai
         m.w32(0x9040FC + 20 * rec, recs[rec] << 16)
     # owner objects: 0x200 bytes, the owner byte at +0x12, words at +0x20..+0x12F random, chain ids at +0x130 (ids 0..8)
     for index in range(1, 6):
-        owner = m.alloc(0x200)
-        blob = bytearray(rnd.randrange(0, 256) for _ in range(0x200))
+        owner = m.alloc(0x800)
+        blob = bytearray(rnd.randrange(0, 256) for _ in range(0x800))
         blob[0x12] = rnd.randrange(0, 4)
-        for k in range(0x28):
+        for k in range(0x100):
             blob[0x130 + 2 * k] = rnd.randrange(0, 9)
             blob[0x131 + 2 * k] = 0
         m.u.mem_write(owner, bytes(blob))
@@ -265,9 +266,11 @@ def scenario_command(m, fields, width, grid_vals, recs, player, owner_seed, chai
     m.u.mem_write(reset, b'\xC3')
     rvt = m.alloc(0x40)
     m.w32(rvt, reset)
-    record = m.alloc(0x40)
+    record = m.alloc(max(size, 0x40))
     m.w32(record, rvt)
-    m.u.mem_write(record + 4, bytes(random.Random(record_seed).randrange(0, 256) for _ in range(0x34)))
+    m.u.mem_write(record + 4, bytes(random.Random(record_seed).randrange(0, 256) for _ in range(size - 4)))
+    if c_value is not None:
+        m.w32(0x7D19B4 + 48 * player, c_value)
     # the event import (stdcall, two arguments): records the event pointer and the engine, returns 1
     cell = m.alloc(16)
     code = m.alloc(0x40)
@@ -285,10 +288,17 @@ def scenario_command(m, fields, width, grid_vals, recs, player, owner_seed, chai
         engine = m.alloc(0x40)
         m.w32(engine + 0x18, 0 if engine_mode == 3 else handle_cell)
     m.w32(0xA32A10, engine)
-    eax = m.call(0x457800, 0, (record, flag), 0)
+    eax = m.call(target, 0, (record, flag), 0)
     ev_ptr, eng = struct.unpack('<II', bytes(m.u.mem_read(cell, 8)))
     ev_bytes = bytes(m.u.mem_read(ev_ptr, 0x18)) if ev_ptr else b''
-    return eax, bytes(m.u.mem_read(record, 0x38)), ev_bytes, eng
+    return eax, bytes(m.u.mem_read(record, size)), ev_bytes, eng
+
+
+def scenario_lookup(m, key, blob_seed):
+    rnd = random.Random(blob_seed)
+    obj = m.alloc(0x800)
+    m.u.mem_write(obj, bytes(rnd.randrange(0, 256) for _ in range(0x800)))
+    return m.call(0x49BEB0, obj, (key,), 4)
 
 
 def main():
@@ -377,6 +387,36 @@ def main():
         allok &= compare('command 0x457800 trial %d' % trial, pair)
         count += 1
     print('command trials that sent an event: %d of 120' % cmd_sent)
+    settler_hits = 0
+    for trial in range(120):
+        r = random.Random(4000 + trial)
+        width = r.randrange(2, 7)
+        scale = r.randrange(2, 5) << 17
+        fields = (r.randrange(-3, 12) * (scale >> 16), r.randrange(-3, 12) * (scale >> 17), scale)
+        grid_vals = [r.randrange(0, 64) for _ in range(12)]
+        recs = [r.randrange(0, 6) if r.random() < 0.8 else 0 for _ in range(64)]
+        player = r.randrange(0, 4)
+        chain = {}
+        for oid in range(1, 9):
+            chain[oid] = (r.randrange(0, 0x10000), r.choice([0] + list(range(oid + 1, 9))))
+        flag = r.choice([0, 1, 0x100])
+        engine_mode = r.choice([0, 1, 2, 3])
+        c_value = r.randrange(0, 4)
+        pair = [scenario_command(Machine(x), fields, width, grid_vals, recs, player, trial, chain, flag, engine_mode, trial,
+                                 target=0x457620, size=0xA0, c_value=c_value) for x in (False, True)]
+        if pair[0][2]:
+            settler_hits += 1
+        allok &= compare('settler command 0x457620 trial %d' % trial, pair)
+        count += 1
+    print('settler command trials that sent an event: %d of 120' % settler_hits)
+    lookup_hits = 0
+    for key in list(range(0, 0x60)) + [0x30, 0x32, 0x31, 0x2E, 0x2F, 0xFFFF]:
+        pair = [scenario_lookup(Machine(x), key, key) for x in (False, True)]
+        if pair[0]:
+            lookup_hits += 1
+        allok &= compare('lookup 0x49BEB0 key %X' % key, pair)
+        count += 1
+    print('lookup keys with a nonzero value: %d' % lookup_hits)
     print('%d scenarios' % count)
     print('ALL IDENTICAL' if allok else 'FAILURES')
     return 0 if allok else 1
