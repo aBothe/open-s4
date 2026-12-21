@@ -519,7 +519,7 @@ uint32_t CBuildingLists::PlaceBuilding424750(int x, int y, int player, int kind,
         }
         const uint32_t packed = (static_cast<uint32_t>(y) << 16) + static_cast<uint32_t>(x);
         /* 0x428B90: thiscall, two stack arguments (packed position, player); returns a byte */
-        const uint8_t placed = ((uint8_t(CC_THISCALL *)(void *, uint32_t, int32_t))0x00428B90u)(this, packed, player);
+        const uint8_t placed = AddManakopterHall(packed, player);
         if (placed == 0u) {
             BBSupportTracePrintF(1, "Couldn't build ManakopterHall at pos %d,%d for player %d", x, y, player);
         }
@@ -579,6 +579,29 @@ uint32_t CC_THISCALL S4R_CBuildingLists_PlaceBuilding424750(game::simulation::CB
 {
     const uint32_t r = self->PlaceBuilding424750(x, y, player, kind, flag);
     /* not a tail call: a jump at the end would hide this function's ret 0x14 from tools/checkrets.py */
+    S4R_NO_TAIL_JUMP();
+    return r;
+}
+/* 0x428B90 (thiscall, two stack arguments: packed position, player; ret 8; returns a byte). A player holds at most 20
+   manakopter hall positions: a full list traces and returns 0; otherwise the position is stored at the end of the player's
+   block of 20 and the count is raised. The block of player p starts at manakopterHalls + 20*p elements (4 bytes each). */
+uint8_t CBuildingLists::AddManakopterHall(uint32_t packed, int player)
+{
+    const int32_t count = manakopterHallCount[player];
+    if (count == 20) {
+        BBSupportTracePrintF(2, "Too many ManakopterHallPositions. Player %d", player);
+        return 0;
+    }
+    *reinterpret_cast<uint32_t *>(reinterpret_cast<uint8_t *>(this) + 0x46FDC + 4u * static_cast<uint32_t>(player * 20 + count)) = packed;
+    manakopterHallCount[player] = count + 1;
+    return 1;
+}
+
+/* 0x428B90 (thiscall, two stack arguments; ret 8) */
+uint8_t CC_THISCALL S4R_CBuildingLists_AddManakopterHall428B90(game::simulation::CBuildingLists *self, uint32_t packed, int player)
+{
+    const uint8_t r = self->AddManakopterHall(packed, player);
+    /* not a tail call: a jump at the end would hide this function's ret 8 from tools/checkrets.py */
     S4R_NO_TAIL_JUMP();
     return r;
 }
