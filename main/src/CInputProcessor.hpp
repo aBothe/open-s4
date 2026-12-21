@@ -610,6 +610,10 @@ uint32_t CC_THISCALL S4R_ScanFlagged4B1920(uint8_t *self, uint32_t key, uint32_t
 uint32_t CC_THISCALL S4R_ScanFlagged4B1980(uint8_t *self, uint8_t *out, uint32_t key, uint32_t flag); /* 0x4B1980 */
 void CC_THISCALL S4R_CStateGame_DividedPoint4CA970(uint8_t *self, int32_t *out1, int32_t *out2); /* 0x4CA970 */
 uint32_t CC_CDECL S4R_FindOwnedObjectAtCursor458000(void); /* 0x458000 */
+/* 0x426710 (cdecl, the record, an event flag and a selection flag byte; ret 0; returns eax): the logic record command. Stores the selection flag
+   at +9 and the cursor index (0x4A1D00, or -1); fills ten 16-byte entries (kind at +0xC+16i, two dwords at +0x10 and +0x14, three bytes at
+   +0x18..+0x1A) from the player's tables; sets +4 to 0x1C and sends event 0x25A (or 0x25C with the event flag). SEH frame not reproduced. */
+uint32_t CC_CDECL S4R_LogicRecordCommand426710(void *record, uint32_t eventFlag, uint32_t selectFlag);
 bool CC_THISCALL S4R_CInputProcessor_SendOrder138F(game::CInputProcessor *self, const uint8_t *source); /* 0x4AC490 */
 bool CC_THISCALL S4R_CInputProcessor_SendOrder1390(game::CInputProcessor *self, const uint8_t *source); /* 0x4AC550 */
 

@@ -5330,3 +5330,75 @@ int32_t CC_STDCALL S4R_SiteSearch428440(int32_t x, int32_t y, int32_t player, in
     S4R_NO_TAIL_JUMP(); /* no tail jump: the thunk must end in its own ret 0x14 (checkrets) */
     return 1;
 }
+
+namespace {
+
+uint32_t CallLogicHelper4261D0(uint32_t player, uint32_t kind, uint32_t mode)
+{
+    return ((uint32_t(CC_THISCALL *)(void *, uint32_t, uint32_t, uint32_t))0x004261D0u)(
+        reinterpret_cast<void *>(uintptr_t(0x006E4F80u)), player, kind, mode);
+}
+
+uint32_t &DwordAtLogicRecord(uint8_t *base, uint32_t offset) { return *reinterpret_cast<uint32_t *>(base + offset); }
+
+} /* namespace */
+
+uint32_t CC_CDECL S4R_LogicRecordCommand426710(void *recordPtr, uint32_t eventFlag, uint32_t selectFlag)
+{
+    uint8_t *const record = static_cast<uint8_t *>(recordPtr);
+    const uint32_t player = *reinterpret_cast<const uint32_t *>(0x007D2080u);
+    const uint32_t race = *reinterpret_cast<const uint32_t *>(0x007D19B4u + 48u * player);
+    const uint8_t selectByte = static_cast<uint8_t>(selectFlag);
+    record[0x09] = selectByte;
+    int32_t index = -1;
+    if (selectByte != 0) {
+        index = static_cast<int32_t>(((uint32_t(CC_CDECL *)(void))0x004A1D00u)());
+    }
+
+    for (uint32_t i = 0; i < 10; ++i) {
+        uint8_t *const entry = record + 0x10u + 16u * i;
+        const uint32_t kind = *reinterpret_cast<const uint32_t *>(record + 0x0Cu + 16u * i);
+        uint32_t out1 = 0; /* entry +0x10 */
+        uint32_t out2 = 0; /* entry +0x14 */
+        uint8_t b0 = 0;    /* entry +0x18 */
+        uint8_t b1 = 0;    /* entry +0x19 */
+        uint8_t b2 = 0;    /* entry +0x1A */
+        if (static_cast<int32_t>(kind) > 0 && kind < 0x53u) {
+            if (index == -1) {
+                CallLogicHelper4261D0(player, kind, 0u); /* the result is not stored */
+                out1 = CallLogicHelper4261D0(player, kind, 1u);
+            } else if (index > 0) {
+                ((uint32_t(CC_THISCALL *)(void *, uint32_t, uint32_t, uint32_t, uint32_t, uint32_t))0x00428390u)(
+                    reinterpret_cast<void *>(uintptr_t(0x006E4F80u)), player, kind, static_cast<uint32_t>(index),
+                    static_cast<uint32_t>(reinterpret_cast<uintptr_t>(&out2)), static_cast<uint32_t>(reinterpret_cast<uintptr_t>(&out1)));
+            }
+            uint32_t kind2 = kind;
+            if (kind == 0x1Fu) {
+                kind2 = 0x3Au;
+            } else if (kind == 0x20u) {
+                kind2 = 0x34u;
+            }
+            /* the row of the table 0x68CFB0: 848 bytes (53 * 16) per index kind2 + 83 * race */
+            const uintptr_t cell = 0x0068CFB0u + 848u * (kind2 + 83u * race);
+            b0 = *reinterpret_cast<const uint8_t *>(cell + 3u);
+            b1 = *reinterpret_cast<const uint8_t *>(cell + 2u);
+            b2 = *reinterpret_cast<const uint8_t *>(cell + 4u);
+        }
+        DwordAtLogicRecord(entry, 0x00) = out1;
+        DwordAtLogicRecord(entry, 0x04) = out2;
+        entry[0x08] = b0;
+        entry[0x09] = b1;
+        entry[0x0A] = b2;
+    }
+
+    DwordAtLogicRecord(record, 0x04) = 0x1C;
+    const unsigned type = 0x25Au + (static_cast<uint8_t>(eventFlag) != 0 ? 2u : 0u);
+    engine::IEventEngine *const events = engine::IEventEngine::Current();
+    engine::CEvn_Event ev(type, 0u, static_cast<unsigned>(reinterpret_cast<uintptr_t>(record)));
+    uint32_t result = 0;
+    if (events != nullptr) {
+        result = events->SendAMessage(ev) ? 1u : 0u;
+    }
+    S4R_NO_TAIL_JUMP();
+    return result;
+}
