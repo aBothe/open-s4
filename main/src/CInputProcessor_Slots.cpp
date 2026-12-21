@@ -1696,36 +1696,6 @@ bool CInputProcessor::SelectPickedObject(uint8_t *source)
     return true;
 }
 
-/* address not located (the old 0x4AD3C0 label was FindOwnedNearCursor); static; cdecl, no arguments; returns the object index */
-int32_t CInputProcessor::FindOwnedObjectRing()
-{
-    int32_t x = 0;
-    int32_t y = 0;
-    void *stateGame = *reinterpret_cast<void *const *>(0x00A32A04u);
-    /* 0x4CA970 (boundary; thiscall, two out pointers; ret 8) */
-    ((void (CC_THISCALL *)(void *, int32_t *, int32_t *))0x004CA970u)(stateGame, &x, &y);
-    const uint32_t width = *reinterpret_cast<const uint32_t *>(0x006829A8u);
-    const uint16_t *tiles = *reinterpret_cast<uint16_t *const *>(0x00681DFCu);
-    const int8_t *ring = reinterpret_cast<const int8_t *>(0x0066E6EDu);
-    const int8_t *ringEnd = reinterpret_cast<const int8_t *>(0x0066E87Du);
-    int32_t index = 0;
-    for (; ring < ringEnd; ring += 4) {
-        const int32_t px = x + ring[-1];
-        const int32_t py = y + ring[0];
-        if (static_cast<uint32_t>(py) < width && static_cast<uint32_t>(px) < width) {
-            const uint16_t tile = tiles[width * static_cast<uint32_t>(py) + static_cast<uint32_t>(px)];
-            index = static_cast<int32_t>(*reinterpret_cast<const uint32_t *>(0x009040FCu + 20u * tile) >> 16);
-            if (index != 0) {
-                const uint8_t *owner = reinterpret_cast<uint8_t *const *>(0x007798A4u)[index];
-                if (owner[0x12] == *reinterpret_cast<const uint32_t *>(0x007D2080u)) {
-                    return index;
-                }
-            }
-        }
-    }
-    return index;
-}
-
 /* 0x4ADD40 (table entry; thiscall, one stack argument; ret 4; returns false). The kind n = [source+8] must be 1..10. The
    object at 0x62C8DC: slot 3 (vtable +0xC, thiscall, player and n) gives the count, slot 4 (+0x10) the id list. n is stored at
    this+0x18. The selection is cleared: ClearIds when the flag [source+0xC] is 0, else ClearIds only when 0x4B0730 and 0x4A97C0 of
@@ -1785,7 +1755,7 @@ bool CInputProcessor::SendRingCounts(uint8_t *source)
 {
     (void)source;
     const uint32_t key = *reinterpret_cast<const uint32_t *>(0x007943D4u);
-    const int32_t r = FindOwnedObjectRing();
+    const int32_t r = static_cast<int32_t>(FindOwnedNearCursor()); /* 0x4AD3C0 is the ring scan: the same body as FindOwnedNearCursor */
     if (r == 0) {
         return false;
     }
@@ -2737,13 +2707,6 @@ bool CC_THISCALL S4R_CInputProcessor_SelectPickedObject(game::CInputProcessor *s
 {
     const bool r = self->SelectPickedObject(source);
     S4R_NO_TAIL_JUMP(); /* no tail jump: the thunk must end in its own ret 4 (checkrets) */
-    return r;
-}
-
-int32_t CC_CDECL S4R_CInputProcessor_FindOwnedObjectRing(void)
-{
-    const int32_t r = game::CInputProcessor::FindOwnedObjectRing();
-    S4R_NO_TAIL_JUMP(); /* no tail jump: the thunk must end in its own ret (checkrets) */
     return r;
 }
 

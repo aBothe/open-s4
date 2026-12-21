@@ -356,12 +356,6 @@ public:
        DispatchSelectedKind runs. Otherwise the object is added (PushBack, while the selection is below 100), flag 0x400 when 0x4000 was set,
        else flag 0x200 and, for a building, its role's slot 12 on the last selected building; then DispatchSelectedKind. */
     bool SelectPickedObject(uint8_t *source);
-    /* 0x4AD3C0 (static; cdecl, no arguments; plain ret; returns eax): the position of the CStateGame projection (0x4CA970, boundary;
-       thiscall on 0xA32A04, two out pointers x and y; ret 8). Scans the 100 ring entries of 0x66E6ED (dx at -1, dy at 0, 4-byte stride)
-       around (x, y) inside the map (width 0x6829A8): the tile word of 0x681DFC gives a record of 20 bytes (0x9040FC); its high word is
-       the object index, and the owner (0x7798A4[index]) with byte +0x12 equal to the dword at 0x7D2080 returns that index. Entries
-       outside the map do not change the index; a zero index resets it. The result is the index of the last in-map entry examined when no owner matches, which may be a nonzero index that is not owned by the player. */
-    static int32_t FindOwnedObjectRing();
     /* 0x4ADD40 (table entry; thiscall, one stack argument; ret 4; returns false): the kind n = [source+8] (1..10) of the object at
        0x62C8DC (slot 3: count, slot 4: id list, both thiscall with player and n). n is stored at +0x18. The selection is cleared (see
        the .cpp); each id whose object has flag 0x2000 gets 0x200 and is appended, until 100 ids are selected. Then DispatchSelectedKind
@@ -535,7 +529,6 @@ bool CC_THISCALL S4R_CInputProcessor_SetBoxFromPositions(game::CInputProcessor *
 bool CC_THISCALL S4R_CInputProcessor_PickTileObjects(game::CInputProcessor *self, uint8_t *source); /* 0x4B0770 */
 bool CC_THISCALL S4R_CInputProcessor_SelectAtPosition(game::CInputProcessor *self, uint8_t *source); /* 0x4AC900 */
 bool CC_THISCALL S4R_CInputProcessor_SelectPickedObject(game::CInputProcessor *self, uint8_t *source); /* 0x4AC6D0 */
-int32_t CC_CDECL S4R_CInputProcessor_FindOwnedObjectRing(void); /* address not located; no hook (0x4AD3C0 is FindOwnedNearCursor) */
 bool CC_THISCALL S4R_CInputProcessor_AppendFlaggedGroup(game::CInputProcessor *self, uint8_t *source); /* 0x4ADD40 */
 bool CC_THISCALL S4R_CInputProcessor_SendRingCounts(game::CInputProcessor *self, uint8_t *source); /* 0x4AD160 */
 bool CC_THISCALL S4R_CInputProcessor_SendSelectedIds(game::CInputProcessor *self, uint8_t *source); /* 0x4ADB00 */
