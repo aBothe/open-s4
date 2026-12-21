@@ -37,6 +37,11 @@ void S4R_CGoodsStatisticInfo_Construct(void);  /* no this: the original stores t
    and its 42 table entries (key k at +0xC+8(k-1), value at +0x10+8(k-1)) are filled from 0x4B8F00 (flag 0) or from the cursor object (0x4A1E10,
    0x49D9B0; zero when there is none). Then +4 = 0x20, and event 0x25C (event flag set) or 0x25A goes to the engine. The SEH frame is not reproduced. */
 void CC_CDECL S4R_GoodsStatisticCommand4A1760(void *source, uint32_t unused, uint32_t flag, uint32_t eventFlag);
+/* 0x4BA690 (cdecl, no arguments; ret 0): resets the object 0x7949B0 (0x4A95A0, not named), sets its count +4 = 0x24, and fills its seven
+   entries (12 bytes from +8): the key is the kind byte of the table at 0xA326C0 (+0x68 + i), the two sums are 0x4B8F30 (player, kind)
+   over the players 1..count, added to the first sum when the player's flag at 0x8076E0 is 1, else to the second. Event 0x25A goes to
+   the engine with 0x7949B0 as lParam. The SEH frame is not reproduced. */
+void CC_CDECL S4R_GoodsStatisticRefresh4BA690(void);
 uint32_t CC_THISCALL S4R_CGoodsStatisticInfo_GetSize(game::info::CGoodsStatisticInfo *self);
 
 #endif

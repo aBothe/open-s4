@@ -74,3 +74,34 @@ void CC_CDECL S4R_GoodsStatisticCommand4A1760(void *source, uint32_t unused, uin
     }
     S4R_NO_TAIL_JUMP();
 }
+
+/* 0x4BA690: the refresh of the seven-entry statistic at 0x7949B0 (cdecl, no arguments; ret 0). See the declaration in this header. */
+void CC_CDECL S4R_GoodsStatisticRefresh4BA690(void)
+{
+    ((void(CC_THISCALL *)(void *))0x004A95A0u)(reinterpret_cast<void *>(uintptr_t(0x007949B0u)));
+    *reinterpret_cast<uint32_t *>(uintptr_t(0x007949B4u)) = 0x24u;
+    uint32_t *entry = reinterpret_cast<uint32_t *>(uintptr_t(0x007949BCu));
+    for (uint32_t i = 0; entry < reinterpret_cast<uint32_t *>(uintptr_t(0x00794A10u)); ++i, entry += 3) {
+        const uint8_t *const kinds = *reinterpret_cast<const uint8_t *const *>(uintptr_t(0x00A326C0u));
+        const uint32_t kind = kinds[0x68u + i];
+        entry[-1] = kind;
+        const uint32_t count = *reinterpret_cast<const uint32_t *>(uintptr_t(0x007D207Cu));
+        const uint32_t *flags = reinterpret_cast<const uint32_t *>(uintptr_t(0x008076E0u));
+        for (uint32_t player = 1; player <= count; ++player) {
+            const uint32_t value = ((uint32_t(CC_THISCALL *)(void *, uint32_t, uint32_t))0x004B8F30u)(
+                reinterpret_cast<void *>(uintptr_t(0x00795938u)), player, kind);
+            if (flags[player - 1] == 1u) {
+                entry[0] += value;
+            } else {
+                entry[1] += value;
+            }
+        }
+    }
+    const unsigned type = 0x25Au;
+    engine::IEventEngine *const events = engine::IEventEngine::Current();
+    if (events != nullptr) {
+        engine::CEvn_Event ev(type, 0u, 0x007949B0u);
+        events->SendAMessage(ev);
+    }
+    S4R_NO_TAIL_JUMP();
+}
