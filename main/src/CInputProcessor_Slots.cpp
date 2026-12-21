@@ -4969,3 +4969,76 @@ uint32_t CC_THISCALL S4R_SumMatchedSlots43DEE0(void *self, int32_t index)
     S4R_NO_TAIL_JUMP(); /* no tail jump: the thunk must end in its own ret 4 (checkrets) */
     return r;
 }
+
+/* 0x420470 (thiscall, ecx = a vector object (begin at +4, end at +8), no arguments, ret 0): the element count (end - begin) >> 2, or 0
+   when begin is null. */
+uint32_t CC_THISCALL S4R_VectorCount420470(void *self)
+{
+    uint8_t *const v = static_cast<uint8_t *>(self);
+    uint32_t r = 0u;
+    const uint32_t begin = *reinterpret_cast<const uint32_t *>(v + 4);
+    if (begin != 0u) {
+        const int32_t diff = static_cast<int32_t>(*reinterpret_cast<const uint32_t *>(v + 8) - begin);
+        r = static_cast<uint32_t>(diff >> 2);
+    }
+    S4R_NO_TAIL_JUMP(); /* no tail jump: the thunk must end in its own ret 0 (checkrets) */
+    return r;
+}
+
+/* 0x427DD0 (stdcall, four stack arguments x, row, player, kind; ecx unused; ret 0x10): clears the result word at 0x6E4F7C; kind 0x3A calls
+   0x428440 (x, row, player, 0x1F, 0), kind 0x34 calls it with 0x20 and 0 (the continuation at 0x427E10); both return the word at
+   0x6E4F7C as the callee left it. Any other kind returns 0. 0x428440 is called through its original address (stdcall, ret 0x14). */
+uint32_t CC_STDCALL S4R_CallSiteKind427DD0(int32_t x, int32_t row, int32_t player, int32_t kind)
+{
+    uint32_t r = 0u;
+    *reinterpret_cast<uint32_t *>(0x006E4F7Cu) = 0u;
+    if (kind == 0x3A) {
+        ((int32_t (CC_STDCALL *)(int32_t, int32_t, int32_t, int32_t, int32_t))0x00428440u)(x, row, player, 0x1F, 0);
+        r = *reinterpret_cast<const uint32_t *>(0x006E4F7Cu);
+    } else if (kind == 0x34) {
+        ((int32_t (CC_STDCALL *)(int32_t, int32_t, int32_t, int32_t, int32_t))0x00428440u)(x, row, player, 0x20, 0);
+        r = *reinterpret_cast<const uint32_t *>(0x006E4F7Cu);
+    }
+    S4R_NO_TAIL_JUMP(); /* no tail jump: the thunk must end in its own ret 0x10 (checkrets) */
+    return r;
+}
+
+/* 0x523020 (stdcall, five stack arguments; ret 0x14; returns al): the row-mask conflict test of the window. L = S*y + B + x with
+   S = [0x9A4134] (row stride in bytes) and B = [0x9A4140]; the arguments are x (a byte offset added directly), y (scaled), the row count,
+   a pointer to one dword of row bits per row, and a mask byte replicated into all four byte lanes (M32). For each row the word is read
+   MSB nibble first, eight nibbles at most; a nibble n hits when (T[n] & M32 & the dword at L_row + 4k) is nonzero, k the nibble index, the
+   row pointer advancing by the stride per row. A hit returns false; no hit returns true. T is the 16-entry dword table at 0x5F91CC. A
+   count of 0 runs the do-while as the original does (the counter wraps), so callers must pass at least 1. */
+bool CC_STDCALL S4R_RowMaskConflict523020(int32_t x, int32_t y, uint32_t count, const uint32_t *rows, uint32_t mask)
+{
+    const uint32_t stride = *reinterpret_cast<const uint32_t *>(0x009A4134u);
+    const uint32_t base = *reinterpret_cast<const uint32_t *>(0x009A4140u);
+    const uint32_t l = stride * static_cast<uint32_t>(y) + base + static_cast<uint32_t>(x);
+    const uint32_t m32 = static_cast<uint32_t>(static_cast<uint8_t>(mask)) * 0x01010101u;
+    const uint32_t *const table = reinterpret_cast<const uint32_t *>(0x005F91CCu);
+    uint8_t *row = reinterpret_cast<uint8_t *>(static_cast<uintptr_t>(l));
+    bool result = true;
+    uint32_t remaining = count;
+    do {
+        uint32_t w = *rows;
+        if (w != 0u) {
+            for (int k = 0; k < 8; ++k) {
+                const uint32_t n = w >> 28;
+                if ((table[n] & m32 & *reinterpret_cast<const uint32_t *>(row + 4 * k)) != 0u) {
+                    result = false;
+                    goto done;
+                }
+                w <<= 4;
+                if (w == 0u) {
+                    break;
+                }
+            }
+        }
+        ++rows;
+        row += stride;
+        --remaining;
+    } while (remaining != 0u);
+done:
+    S4R_NO_TAIL_JUMP(); /* no tail jump: the thunk must end in its own ret 0x14 (checkrets) */
+    return result;
+}
