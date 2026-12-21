@@ -602,6 +602,7 @@ uint32_t CC_THISCALL S4R_SumMatchedSlots43DEE0(void *self, int32_t index); /* 0x
 uint32_t CC_THISCALL S4R_VectorCount420470(void *self); /* 0x420470 */
 uint32_t CC_STDCALL S4R_CallSiteKind427DD0(int32_t x, int32_t row, int32_t player, int32_t kind); /* 0x427DD0 */
 bool CC_STDCALL S4R_RowMaskConflict523020(int32_t x, int32_t y, uint32_t count, const uint32_t *rows, uint32_t mask); /* 0x523020 */
+int32_t CC_STDCALL S4R_SiteSearch428440(int32_t x, int32_t y, int32_t player, int32_t kind, int32_t state); /* 0x428440 */
 uint8_t *CC_THISCALL S4R_CollectByKey4B1C50(uint8_t *container, uint8_t *out, uint8_t *obj); /* 0x4B1C50 */
 uint8_t *CC_STDCALL S4R_CollectByTable4B0CB0(uint8_t *out, uint8_t *obj); /* 0x4B0CB0 */
 uint32_t CC_THISCALL S4R_ScanFlagged4B1920(uint8_t *self, uint32_t key, uint32_t flag); /* 0x4B1920 */

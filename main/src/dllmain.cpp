@@ -1724,6 +1724,7 @@ static const hooks::Hook kHooks[] = {
     {0x00420470, {0x8B, 0x51, 0x04, 0x85, 0xD2}, (void *)S4R_VectorCount420470, "element count of a vector object (0x420470; thiscall; no arguments; ret 0)"},
     {0x00427DD0, {0x8B, 0x54, 0x24, 0x10, 0x33}, (void *)S4R_CallSiteKind427DD0, "site kind dispatch (0x427DD0; stdcall; x, row, player, kind; ret 0x10; calls 0x428440 with 0x1F or 0x20)"},
     {0x00523020, {0x55, 0x8B, 0xEC, 0x83, 0xEC}, (void *)S4R_RowMaskConflict523020, "row mask conflict test (0x523020; stdcall; x, y, row count, row words, mask; ret 0x14)"},
+    {0x00428440, {0x83, 0xEC, 0x60, 0x53, 0x55}, (void *)S4R_SiteSearch428440, "site search (0x428440; stdcall; x y player kind state; ret 0x14; recursive)"},
     {0x004B20F0, {0x8B, 0x54, 0x24, 0x08, 0x8B}, (void *)S4R_CopyDwordsToVector4B20F0, "copy of dwords to a vector end (0x4B20F0; thiscall on the vector; dest and src; ret 8; returns dest)"},
     {0x004B25C0, {0x57, 0x8B, 0x7C, 0x24, 0x08}, (void *)S4R_CopyBlock4B25C0, "copy of 0x58 dwords (0x4B25C0; cdecl; dst and src; no return value)"},
     {0x004B1B90, {0x8B, 0x44, 0x24, 0x04, 0x85}, (void *)S4R_SetSlotPair4B1B90, "set slot pair of an object in its container (0x4B1B90; thiscall on the caller ecx; obj, index, value; ret 0xC)"},

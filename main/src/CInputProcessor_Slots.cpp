@@ -5042,3 +5042,248 @@ done:
     S4R_NO_TAIL_JUMP(); /* no tail jump: the thunk must end in its own ret 0x14 (checkrets) */
     return result;
 }
+
+/* Owner low nibble of the 20-byte object record at 0x9040F8 + 20*index (index from a word map). */
+static int32_t S4R_RecordOwner428440(uint32_t index)
+{
+    return static_cast<int32_t>(*reinterpret_cast<const uint32_t *>(static_cast<uintptr_t>(0x009040F8u + index * 20u)) & 0xFu);
+}
+
+/* True when none of the six layer maps (dword offsets at 0x681E20..0x681E34 from the flags map) has flag 0x5F at the cell. */
+static bool S4R_LayersClear428440(int32_t cell)
+{
+    uint8_t *const flags = *reinterpret_cast<uint8_t *const *>(0x00681CF0u);
+    for (uintptr_t addr = 0x00681E20u; addr < 0x00681E38u; addr += 4u) {
+        const int32_t offset = *reinterpret_cast<const int32_t *>(addr);
+        if ((flags[offset + cell] & 0x5Fu) != 0u) {
+            return false;
+        }
+    }
+    return true;
+}
+
+/* 0x428440 (stdcall, five stack arguments x, y, player, kind, state; ret 0x14; returns 1 or -1): the site search of the building
+   helper, recursive. Cell = y*W + x with W = [0x6829A8]. Maps: flags [0x681CF0] (byte per cell), terrain [0x6829A0] (kind byte at
+   cell*4+1, high nibble), owner words [0x9A4124] (object index per cell), object words [0x681DFC] (same index, used by the list rows),
+   shape words [0xA094C8] (one word per cell), and six layer offsets at 0x681E20..0x681E34 (added to the flags map). Object records are
+   20 bytes at 0x9040F8 with the owner in the low nibble. Candidate record R = 0x68CFB0 + 0x350*E, E = T[j] + 83*B, T the 0x1F table at
+   0x5C48A4 or the 0x20 table at 0x5C48C4, B = [0x7D19B4 + 0x30*player]. j runs 0..7 when state < 10, otherwise only j = state-10.
+   The three masks of R (vectors at +0x310, +0x320, +0x340) and the list at +0x2D4 are scanned element by element: element e is row
+   y-b1+e, and set bit p (MSB first) is column x-b0-1+32-p. A candidate's score counts only kind-0 cells of the first mask. The best j
+   has the highest score (ties keep the lower j). A state >= 10 returns on that record; a smaller state recurses twice into the two
+   neighbours of the best j (order table 0x5C48E4, offsets from 0x5F7F68/0x5F7F6C), and a child that returns 1 makes the parent fail
+   (this is the original's jg). Successes write T[best] to 0x6E4F7C and return 1; failures write 0 and return -1; early rejects return
+   -1 without writing. The mask test goes through the virtual slot +0x40 of the object at [0x5F916C] (the same slot as 0x523020). */
+int32_t CC_STDCALL S4R_SiteSearch428440(int32_t x, int32_t y, int32_t player, int32_t kind, int32_t state)
+{
+    const int32_t width = *reinterpret_cast<const int32_t *>(0x006829A8u);
+    const int32_t last = width - 1;
+    uint8_t *const flags = *reinterpret_cast<uint8_t *const *>(0x00681CF0u);
+    uint8_t *const terrain = *reinterpret_cast<uint8_t *const *>(0x006829A0u);
+    const uint16_t *const ownerWords = *reinterpret_cast<const uint16_t *const *>(0x009A4124u);
+    const uint16_t *const shapeWords = *reinterpret_cast<const uint16_t *const *>(0x00A094C8u);
+    const int32_t cell0 = y * width + x;
+
+    if ((flags[cell0] & 0x5Fu) != 0u) {
+        return -1;
+    }
+    if (S4R_RecordOwner428440(ownerWords[cell0]) != player) {
+        return -1;
+    }
+    const uint32_t terrainKind = terrain[cell0 * 4 + 1] & 0xF0u;
+    if (terrainKind == 0x30u) {
+        if (!S4R_LayersClear428440(cell0)) {
+            return -1;
+        }
+    } else if (terrainKind != 0x10u) {
+        return -1;
+    }
+    const int32_t *table = nullptr;
+    if (kind == 0x1F) {
+        table = reinterpret_cast<const int32_t *>(0x005C48A4u);
+    } else if (kind == 0x20) {
+        table = reinterpret_cast<const int32_t *>(0x005C48C4u);
+    } else {
+        return -1;
+    }
+    const uint32_t b = *reinterpret_cast<const uint32_t *>(0x007D19B4u + static_cast<uint32_t>(player) * 0x30u);
+    const int32_t jLow = state < 10 ? 0 : state - 10;
+    const int32_t jHigh = state < 10 ? 7 : state - 10;
+    int32_t best = -1;
+    int32_t bestCount = 0;
+
+    if (jLow > jHigh) {
+        *reinterpret_cast<int32_t *>(0x006E4F7Cu) = 0;
+        return -1;
+    }
+    /* Object table entries read by the mask tests (20 bytes each): the owner low nibble. */
+    uint16_t *const objectWords = *reinterpret_cast<uint16_t *const *>(0x00681DFCu);
+
+    for (int32_t j = jLow; j <= jHigh; ++j) {
+        const uint32_t entry = static_cast<uint32_t>(table[j]) + 83u * b;
+        const int8_t *const rec = reinterpret_cast<const int8_t *>(static_cast<uintptr_t>(0x0068CFB0u + entry * 0x350u));
+        const int32_t b0 = rec[0x00];
+        const int32_t b1 = rec[0x01];
+
+        if (x + rec[0x34] <= 0 || x + rec[0x35] >= last) {
+            continue;
+        }
+        if (y + rec[0x36] <= 0 || y + rec[0x37] >= last) {
+            continue;
+        }
+        if ((shapeWords[(x + rec[0x2A]) + (y + rec[0x2B]) * width] & 0xC300u) != 0xC000u) {
+            continue;
+        }
+
+        /* Vector test through the virtual slot +0x40 of the object at [0x5F916C]. */
+        const uint32_t *const listBegin = *reinterpret_cast<const uint32_t *const *>(rec + 0x2D4);
+        const uint32_t *const listEnd = *reinterpret_cast<const uint32_t *const *>(rec + 0x2D8);
+        const int32_t listCount = listBegin != nullptr ? static_cast<int32_t>(listEnd - listBegin) : 0;
+        void *const testObject = *reinterpret_cast<void *const *>(0x005F916Cu);
+        void *const *const testVtable = *reinterpret_cast<void *const *const *>(testObject);
+        typedef uint8_t(CC_THISCALL * VectorTestFn)(void *, int32_t, int32_t, int32_t, const uint32_t *, uint32_t);
+        const VectorTestFn testFn = reinterpret_cast<VectorTestFn>(testVtable[16]);
+        if (testFn(testObject, x - b0, y - b1, listCount, listBegin, 0x5Fu) == 0u) {
+            continue;
+        }
+
+        /* Score: kind-0 cells of the first mask (vector at +0x310). Other kinds only reject. */
+        int32_t score = 0;
+        bool ok = true;
+        const uint32_t *const firstBegin = *reinterpret_cast<const uint32_t *const *>(rec + 0x314);
+        const uint32_t *const firstEnd = *reinterpret_cast<const uint32_t *const *>(rec + 0x318);
+        {
+            int32_t row = y - b1;
+            const int32_t startCol = x - b0 - 1;
+            for (const uint32_t *e = firstBegin; ok && e != firstEnd; ++e, ++row) {
+                for (int bit = 31; ok && bit >= 0; --bit) {
+                    if (((*e >> bit) & 1u) == 0u) {
+                        continue;
+                    }
+                    const int32_t cell = row * width + (startCol + 32 - bit);
+                    const uint32_t cellKind = terrain[cell * 4 + 1] & 0xF0u;
+                    if (cellKind == 0u) {
+                        if ((flags[cell] & 0x08u) != 0u || (shapeWords[cell] & 0x200u) != 0u) {
+                            ok = false;
+                        } else {
+                            ++score;
+                        }
+                    } else if (cellKind == 0x10u || cellKind == 0x30u) {
+                        if ((flags[cell] & 0x5Fu) != 0u) {
+                            ok = false;
+                        }
+                    } else {
+                        ok = false;
+                    }
+                }
+            }
+        }
+        if (!ok || score <= bestCount) {
+            continue;
+        }
+
+        /* Second mask (vector at +0x320): every set cell must be free of flag 8 and match the 0xC200 shape. */
+        {
+            const uint32_t *const begin = *reinterpret_cast<const uint32_t *const *>(rec + 0x324);
+            const uint32_t *const end = *reinterpret_cast<const uint32_t *const *>(rec + 0x328);
+            int32_t row = y - b1;
+            const int32_t startCol = x - b0 - 1;
+            for (const uint32_t *e = begin; ok && e != end; ++e, ++row) {
+                for (int bit = 31; ok && bit >= 0; --bit) {
+                    if (((*e >> bit) & 1u) == 0u) {
+                        continue;
+                    }
+                    const int32_t cell = row * width + (startCol + 32 - bit);
+                    if ((flags[cell] & 0x08u) != 0u || (shapeWords[cell] & 0xC200u) != 0xC000u) {
+                        ok = false;
+                    }
+                }
+            }
+        }
+        if (!ok) {
+            continue;
+        }
+
+        /* Third mask (vector at +0x340): every set cell must be free of flag 8 and match the 0xCB00 shape. */
+        {
+            const uint32_t *const begin = *reinterpret_cast<const uint32_t *const *>(rec + 0x344);
+            const uint32_t *const end = *reinterpret_cast<const uint32_t *const *>(rec + 0x348);
+            int32_t row = y - b1;
+            const int32_t startCol = x - b0 - 1;
+            for (const uint32_t *e = begin; ok && e != end; ++e, ++row) {
+                for (int bit = 31; ok && bit >= 0; --bit) {
+                    if (((*e >> bit) & 1u) == 0u) {
+                        continue;
+                    }
+                    const int32_t cell = row * width + (startCol + 32 - bit);
+                    if ((flags[cell] & 0x08u) != 0u || (shapeWords[cell] & 0xCB00u) != 0xC000u) {
+                        ok = false;
+                    }
+                }
+            }
+        }
+        if (!ok) {
+            continue;
+        }
+
+        /* List of dword rows (at +0x2D4): the owner of every set cell must be the player, and the kind must be 0x10, or 0x30 with
+           the layers clear. */
+        {
+            int32_t row = y - b1;
+            const int32_t startCol = x - b0 - 1;
+            for (const uint32_t *e = listBegin; ok && e != listEnd; ++e, ++row) {
+                for (int bit = 31; ok && bit >= 0; --bit) {
+                    if (((*e >> bit) & 1u) == 0u) {
+                        continue;
+                    }
+                    const int32_t cell = row * width + (startCol + 32 - bit);
+                    if (S4R_RecordOwner428440(objectWords[cell]) != player) {
+                        ok = false;
+                        continue;
+                    }
+                    const uint32_t cellKind = terrain[cell * 4 + 1] & 0xF0u;
+                    if (cellKind == 0x10u) {
+                        continue;
+                    }
+                    if (cellKind == 0x30u && S4R_LayersClear428440(cell)) {
+                        continue;
+                    }
+                    ok = false;
+                }
+            }
+        }
+        if (!ok) {
+            continue;
+        }
+
+        best = j;
+        bestCount = score;
+    }
+
+    uint32_t *const result = reinterpret_cast<uint32_t *>(0x006E4F7Cu);
+    if (best < 0) {
+        *result = 0u;
+        return -1;
+    }
+    if (state >= 10) {
+        *result = static_cast<uint32_t>(table[best]);
+        return 1;
+    }
+
+    /* Recurse into the two neighbours of the best j, in the order table direction, cycling 0..5. A child that returns 1 fails the parent
+       (the original's jg). */
+    int32_t d = *reinterpret_cast<const int32_t *>(0x005C48E4u + static_cast<uint32_t>(best) * 4u);
+    for (int child = 0; child < 2; ++child) {
+        const int32_t dx = *reinterpret_cast<const int32_t *>(0x005F7F68u + static_cast<uint32_t>(d) * 8u);
+        const int32_t dy = *reinterpret_cast<const int32_t *>(0x005F7F6Cu + static_cast<uint32_t>(d) * 8u);
+        const int32_t r = S4R_SiteSearch428440(x + dx, y + dy, player, kind, best + 10);
+        if (r > 0) {
+            *result = 0u;
+            return -1;
+        }
+        d = d < 5 ? d + 1 : 0;
+    }
+    *result = static_cast<uint32_t>(table[best]);
+    S4R_NO_TAIL_JUMP(); /* no tail jump: the thunk must end in its own ret 0x14 (checkrets) */
+    return 1;
+}
