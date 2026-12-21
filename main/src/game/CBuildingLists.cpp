@@ -560,8 +560,7 @@ uint32_t CBuildingLists::PlaceBuilding424750(int x, int y, int player, int kind,
     PushFront(player, static_cast<int32_t>(kindWord), static_cast<uint32_t>(id));
 
     /* 0x426250: thiscall, four arguments (player, kind word, owned, 1) */
-    ((void(CC_THISCALL *)(void *, int32_t, int32_t, int32_t, int32_t))0x00426250u)(this, player, static_cast<int32_t>(kindWord),
-                                                                                    owned, 1);
+    AddToCounter(player, static_cast<int32_t>(kindWord), owned, 1);
     if (okFlag) {
         const int32_t savedHallTime = manakopterHallTime[player];
         /* 0x425D50: thiscall, three arguments (x, y, player) */
@@ -604,4 +603,25 @@ uint8_t CC_THISCALL S4R_CBuildingLists_AddManakopterHall428B90(game::simulation:
     /* not a tail call: a jump at the end would hide this function's ret 8 from tools/checkrets.py */
     S4R_NO_TAIL_JUMP();
     return r;
+}
+/* 0x426250 (thiscall, four stack arguments: player, kind, owned flag, delta; ret 0x10). The counters of the slot
+   kind + 83*player (8 bytes each): the owned flag 1 adds to the owned sub-field at +0xBCC, 0 to the unowned one at +0xBC8;
+   any other flag writes nothing. */
+void CBuildingLists::AddToCounter(int player, int kind, uint32_t owned, int32_t delta)
+{
+    if (owned > 1u) {
+        return;
+    }
+    const uint32_t slot = static_cast<uint32_t>(kind + 83 * player);
+    const uint32_t field = owned == 1u ? 0xBCCu : 0xBC8u;
+    int32_t *const counter = reinterpret_cast<int32_t *>(reinterpret_cast<uint8_t *>(this) + field + slot * 8u);
+    *counter += delta;
+}
+
+/* 0x426250 (thiscall, four stack arguments; ret 0x10) */
+void CC_THISCALL S4R_CBuildingLists_AddToCounter426250(game::simulation::CBuildingLists *self, int player, int kind, uint32_t owned, int32_t delta)
+{
+    self->AddToCounter(player, kind, owned, delta);
+    /* not a tail call: a jump at the end would hide this function's ret 0x10 from tools/checkrets.py */
+    S4R_NO_TAIL_JUMP();
 }

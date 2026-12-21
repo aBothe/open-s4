@@ -57,6 +57,8 @@ struct CBuildingLists {
     uint32_t PlaceBuilding424750(int x, int y, int player, int kind, int flag);
     /* 0x428B90 (thiscall, two stack arguments: packed position, player; ret 8): adds a manakopter hall, 0 when the player has 20. */
     uint8_t AddManakopterHall(uint32_t packed, int player);
+    /* 0x426250 (thiscall, four stack arguments: player, kind, owned flag, delta; ret 0x10): adds delta to the owned (1) or unowned (0) counter of the slot kind + 83*player. */
+    void AddToCounter(int player, int kind, uint32_t owned, int32_t delta);
     int FirstObject(int player, int kind); /* 0x426020 (ret 8) */
     /* 0x426090 (thiscall, two stack arguments: the player and the kind; ret 8): NextObject. The cursor of the pair, cursor[player][kind],
        moves on: the object it holds gives its next id (the word at +0x2A) when it is a building of kind 8 (the byte at +0xA); at the
@@ -121,5 +123,6 @@ uint32_t CC_THISCALL S4R_CBuildingLists_SiteHeightError426D90(game::simulation::
 int32_t CC_THISCALL S4R_CBuildingLists_SiteFit427E30(game::simulation::CBuildingLists *self, int x, int y, int kind, int subIndex, int commit); /* 0x427E30 (ret 0x14) */
 uint32_t CC_THISCALL S4R_CBuildingLists_PlaceBuilding424750(game::simulation::CBuildingLists *self, int x, int y, int player, int kind, int flag); /* 0x424750 (ret 0x14) */
 uint8_t CC_THISCALL S4R_CBuildingLists_AddManakopterHall428B90(game::simulation::CBuildingLists *self, uint32_t packed, int player); /* 0x428B90 (ret 8) */
+void CC_THISCALL S4R_CBuildingLists_AddToCounter426250(game::simulation::CBuildingLists *self, int player, int kind, uint32_t owned, int32_t delta); /* 0x426250 (ret 0x10) */
 
 #endif
