@@ -5433,3 +5433,24 @@ uint32_t CC_CDECL S4R_LogicRecordCommand426990(void *recordPtr, uint32_t flag)
     S4R_NO_TAIL_JUMP();
     return result;
 }
+
+/* 0x4A19B0: the cursor object's record command (cdecl, record and flag; ret 0). See the declaration in CInputProcessor.hpp. */
+void CC_CDECL S4R_CursorRecord4A19B0(void *record, uint32_t flag)
+{
+    uint8_t *const rec = static_cast<uint8_t *>(record);
+    *reinterpret_cast<uint32_t *>(rec + 0x04u) = 0x21u;
+    void *const object = ((void *(CC_CDECL *)())0x004A1E10u)();
+    if (object != nullptr) {
+        ((void(CC_THISCALL *)(void *, void *))0x0049CCB0u)(object, record);
+        rec[0x08] = 1u;
+    } else {
+        rec[0x08] = 0u;
+    }
+    const unsigned type = static_cast<uint8_t>(flag) != 0 ? 0x25Cu : 0x25Au;
+    engine::IEventEngine *const events = engine::IEventEngine::Current();
+    engine::CEvn_Event ev(type, 0u, static_cast<unsigned>(reinterpret_cast<uintptr_t>(record)));
+    if (events != nullptr) {
+        events->SendAMessage(ev);
+    }
+    S4R_NO_TAIL_JUMP();
+}

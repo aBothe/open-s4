@@ -618,6 +618,9 @@ uint32_t CC_CDECL S4R_LogicRecordCommand426710(void *record, uint32_t eventFlag,
    entry-4; a zero kind leaves the entry alone; two dwords at +0 and +4 from the getters 0x4261D0; three bytes at +8..+0xA from the table 0x68CFB0),
    then +4 = 0x1B and event 0x25E (flag set) or 0x25F. SEH frame not reproduced. */
 uint32_t CC_CDECL S4R_LogicRecordCommand426990(void *record, uint32_t flag);
+/* 0x4A19B0 (cdecl, two arguments: the record, the flag; ret 0): the cursor object gets the record (0x49CCB0 when the cursor lookup 0x4A1E10 has an object,
+   else the record byte +8 is 0); +4 = 0x21; event 0x25C when the flag is set, else 0x25A, with the record as lParam. The SEH frame is not reproduced. */
+void CC_CDECL S4R_CursorRecord4A19B0(void *record, uint32_t flag);
 bool CC_THISCALL S4R_CInputProcessor_SendOrder138F(game::CInputProcessor *self, const uint8_t *source); /* 0x4AC490 */
 bool CC_THISCALL S4R_CInputProcessor_SendOrder1390(game::CInputProcessor *self, const uint8_t *source); /* 0x4AC550 */
 
