@@ -27,6 +27,12 @@ public:
        is at a fixed address. */
     void Construct();
 
+    /* 0x457BC0 (cdecl, the record and a second argument, ret 0; returns eax): the command of the selection for this record. Calls slot 0
+       (Reset), counts the selected ids (0x794C0C..0x794C10) and, for each kind-1 object whose type is 0x2E..0x32, adds its amount to one of
+       the record's 12-byte blocks at +0x20, +0x2C, +0x38, +0x14 or +8 (by the type). The original stores the count over the second
+       argument; the event tests the count's low byte (0x25C when set, else 0x25A). Sets +4 to 0x13. The SEH frame is not reproduced. */
+    static uint32_t Command(CSpecialistsInfo *record, uint32_t flag);
+
     /* +0x04: the first data dword, cleared by the constructor (named after that write; its meaning is not known). */
     uint32_t firstDword;
     /* +0x08: the rest of the record, not decoded yet. */
@@ -42,5 +48,6 @@ static_assert(offsetof(CSpecialistsInfo, reserved) == 0x08, "CSpecialistsInfo: r
 /* Hook entry points: the constructor (0x004A8FE0, no arguments) and the slot-1 size function (0x004A9000). */
 void CC_CDECL S4R_CSpecialistsInfo_Construct();
 uint32_t CC_THISCALL S4R_CSpecialistsInfo_GetSize(game::info::CSpecialistsInfo *self);
+uint32_t CC_CDECL S4R_CSpecialistsInfo_Command457BC0(game::info::CSpecialistsInfo *record, uint32_t flag); /* 0x457BC0 */
 
 #endif
