@@ -5566,3 +5566,17 @@ uint32_t CC_CDECL S4R_CursorIndex4A1D00(void)
     S4R_NO_TAIL_JUMP();
     return 0;
 }
+
+/* 0x4CA970: the view position in cells (thiscall on self, two out-pointers; ret 8). See the declaration in CInputProcessor.hpp. */
+void CC_THISCALL S4R_CursorCell4CA970(void *self, int32_t *outX, int32_t *outY)
+{
+    const uint8_t *const obj = static_cast<const uint8_t *>(self);
+    const int32_t scale = *reinterpret_cast<const int32_t *>(obj + 0x3Cu);
+    const int32_t x0 = *reinterpret_cast<const int32_t *>(obj + 0x34u) / (scale >> 16);
+    *outX = x0;
+    const int32_t y0 = *reinterpret_cast<const int32_t *>(obj + 0x38u) / (scale >> 17);
+    *outY = y0;
+    const int32_t adjusted = y0 - (y0 < 0 ? -1 : 0);
+    *outX = *outX + (adjusted >> 1);
+    S4R_NO_TAIL_JUMP();
+}

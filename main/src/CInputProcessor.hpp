@@ -629,6 +629,9 @@ void CC_CDECL S4R_CursorRecord4A18C0(void *record);
    map width (0x6829A8), the neighbours (signed bytes of 0x66E6EC + 4i, i = 0..count at 0x66E5FA) are scanned: the first whose cell
    owner (0x9040F8 + 20 * cell, low nibble) is the player and whose object (0x681DFC) has a nonzero high word at 0x9040FC + 20 * id returns that word. The SEH frame is not reproduced. */
 uint32_t CC_CDECL S4R_CursorIndex4A1D00(void);
+/* 0x4CA970 (thiscall on self, two pointer arguments (x, y); ret 8): the view position of self (+0x34 x, +0x38 y) in cells: x = (+0x34) / (+0x3C >> 16),
+   y = (+0x38) / (+0x3C >> 17); then x += (y - (y < 0 ? -1 : 0)) >> 1. The SEH frame is not reproduced; the object is not named yet. */
+void CC_THISCALL S4R_CursorCell4CA970(void *self, int32_t *outX, int32_t *outY);
 /* 0x46C500 (cdecl, two arguments: the record, the event flag; ret 0; registered with the object 0x794058): clears the record's 32 bytes,
    sets +8 = 4, +0x10 = 1, +0x18 = 2, and counts the selected objects by their kind word (+0xC): kind 1 into +0x14, kind 2 into +0x1C,
    kind 4 into +0xC. Then +4 = 0x14 and event 0x25C (flag set) or 0x25A goes to the engine with the record as lParam. The SEH frame is not reproduced. */
