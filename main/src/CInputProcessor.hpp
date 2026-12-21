@@ -596,6 +596,9 @@ uint32_t CC_STDCALL S4R_FindMatchedId4B0CF0(uint8_t *a1, uint8_t *a2, uint8_t *a
 void CC_THISCALL S4R_ResetEventTables4AA550(uint8_t *self); /* 0x4AA550 */
 void CC_CDECL S4R_InitTables4B1190(void); /* 0x4B1190 */
 bool CC_THISCALL S4R_CInputProcessor_TileWindowStep4AFB20(game::CInputProcessor *self, uint32_t player, uint32_t pos, uint32_t flag); /* 0x4AFB20 */
+uint32_t CC_THISCALL S4R_ReadSlot8_41CB60(void *self); /* 0x41CB60 */
+uint32_t CC_THISCALL S4R_CountZeroSlotEntries441CD0(void *self); /* 0x441CD0 */
+uint32_t CC_THISCALL S4R_SumMatchedSlots43DEE0(void *self, int32_t index); /* 0x43DEE0 */
 uint8_t *CC_THISCALL S4R_CollectByKey4B1C50(uint8_t *container, uint8_t *out, uint8_t *obj); /* 0x4B1C50 */
 uint8_t *CC_STDCALL S4R_CollectByTable4B0CB0(uint8_t *out, uint8_t *obj); /* 0x4B0CB0 */
 uint32_t CC_THISCALL S4R_ScanFlagged4B1920(uint8_t *self, uint32_t key, uint32_t flag); /* 0x4B1920 */

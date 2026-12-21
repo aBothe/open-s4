@@ -4889,3 +4889,83 @@ bool CC_THISCALL S4R_CInputProcessor_TileWindowStep4AFB20(game::CInputProcessor 
     S4R_NO_TAIL_JUMP(); /* no tail jump: the thunk must end in its own ret 0xC (checkrets) */
     return r;
 }
+
+/* 0x41CB60 (thiscall, no stack argument, ret 0): returns the dword at this+8 (a getter of the object at +0x58 of the table entries) */
+uint32_t CC_THISCALL S4R_ReadSlot8_41CB60(void *self)
+{
+    const uint32_t r = *reinterpret_cast<const uint32_t *>(static_cast<uint8_t *>(self) + 8);
+    S4R_NO_TAIL_JUMP(); /* no tail jump: the thunk must end in its own ret 0 (checkrets) */
+    return r;
+}
+
+/* 0x441CD0 (thiscall, no stack argument, ret 0): counts the entries of the table at this+0x264 (n = the byte at +0x39 of the object at
+   this+0x178; ids are words) whose object (the id's entry in the object table 0x738A4C, valid only when its byte +0xA is 0x10) gives a
+   zero from 0x41CB60 applied to its +0x58 pointer. A missing object reads address 0x58, as the original does. */
+static uint32_t CountZeroSlotEntries441CD0(uint8_t *self)
+{
+    uint32_t count = 0;
+    const int32_t n = static_cast<int8_t>(*(*reinterpret_cast<uint8_t *const *>(self + 0x178) + 0x39));
+    for (int32_t i = 0; i < n; ++i) {
+        uint8_t *const table = *reinterpret_cast<uint8_t *const *>(self + 0x264);
+        const uint32_t id = *reinterpret_cast<const uint16_t *>(table + 2 * i);
+        uint8_t *obj = *reinterpret_cast<uint8_t *const *>(0x00738A4Cu + 4u * id);
+        if (obj == nullptr || obj[0xA] != 0x10) {
+            obj = nullptr;
+        }
+        uint8_t *const slotObj = *reinterpret_cast<uint8_t *const *>(obj + 0x58);
+        if (*reinterpret_cast<const uint32_t *>(slotObj + 8) == 0u) {
+            ++count;
+        }
+    }
+    return count;
+}
+
+uint32_t CC_THISCALL S4R_CountZeroSlotEntries441CD0(void *self)
+{
+    const uint32_t r = CountZeroSlotEntries441CD0(static_cast<uint8_t *>(self));
+    S4R_NO_TAIL_JUMP(); /* no tail jump: the thunk must end in its own ret 0 (checkrets) */
+    return r;
+}
+
+/* 0x43DEE0 (thiscall, one stack argument (index, range 0..0x2A, else 0); ret 4): for each entry i of the table at this+0x264 (count: the
+   byte +0x39 of the object at this+0x178) whose object has byte +0xA 0x10 and whose +0x58 pointer's 0x41CB60 value is 1 or 3, calls
+   the object's virtual slot 0x3C (thiscall, no argument); when it equals the index, adds the result of virtual slot 0x28. Returns the sum.
+   A missing object reads address 0x58, as the original does. */
+static uint32_t SumMatchedSlots43DEE0(uint8_t *self, int32_t index)
+{
+    if (index < 0 || index >= 0x2B) {
+        return 0;
+    }
+    uint32_t acc = 0;
+    const int32_t n = static_cast<int8_t>(*(*reinterpret_cast<uint8_t *const *>(self + 0x178) + 0x39));
+    if (n <= 0) {
+        return acc;
+    }
+    for (int32_t i = 0; i < static_cast<int32_t>(static_cast<int8_t>(*(*reinterpret_cast<uint8_t *const *>(self + 0x178) + 0x39))); ++i) {
+        uint8_t *const table = *reinterpret_cast<uint8_t *const *>(self + 0x264);
+        const uint32_t id = *reinterpret_cast<const uint16_t *>(table + 2 * i);
+        uint8_t *obj = *reinterpret_cast<uint8_t *const *>(0x00738A4Cu + 4u * id);
+        if (obj == nullptr || obj[0xA] != 0x10) {
+            obj = nullptr;
+        }
+        uint8_t *const slotObj = *reinterpret_cast<uint8_t *const *>(obj + 0x58);
+        const uint32_t kindValue = *reinterpret_cast<const uint32_t *>(slotObj + 8);
+        if (kindValue != 1u && kindValue != 3u) {
+            continue;
+        }
+        void **const vt = *reinterpret_cast<void ***>(obj);
+        using Slot = uint32_t (CC_THISCALL *)(void *);
+        const uint32_t r = reinterpret_cast<Slot>(vt[0x3C / 4])(obj);
+        if (r == static_cast<uint32_t>(index)) {
+            acc += reinterpret_cast<Slot>(vt[0x28 / 4])(obj);
+        }
+    }
+    return acc;
+}
+
+uint32_t CC_THISCALL S4R_SumMatchedSlots43DEE0(void *self, int32_t index)
+{
+    const uint32_t r = SumMatchedSlots43DEE0(static_cast<uint8_t *>(self), index);
+    S4R_NO_TAIL_JUMP(); /* no tail jump: the thunk must end in its own ret 4 (checkrets) */
+    return r;
+}
