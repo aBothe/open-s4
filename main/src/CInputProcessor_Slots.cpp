@@ -1983,7 +1983,7 @@ void CInputProcessor::RunUpdatePump()
         } else if (type == 0x1E8u) {
             ((void (CC_THISCALL *)(void *, uint32_t, uint32_t, uint32_t, uint8_t))0x0057C880u)(
                 *reinterpret_cast<void *const *>(0x00A32A38u), 0x13BBu,
-                *reinterpret_cast<const uint32_t *>(out + 0x10), *reinterpret_cast<const uint32_t *>(out + 0x14), out[0x1E]);
+                *reinterpret_cast<const uint32_t *>(out + 8), *reinterpret_cast<const uint32_t *>(out + 0xC), out[0x1E]);
         } else {
             ((uint32_t (CC_THISCALL *)(void *, uint32_t, uint8_t *))0x0059BAB0u)(*reinterpret_cast<void *const *>(self + 8), type, out);
         }
