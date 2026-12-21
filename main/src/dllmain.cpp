@@ -23,6 +23,7 @@
 #include "util/CRandom.hpp"
 #include "util/ByteRanges.hpp"
 #include "game/ecosector/CGoodTransportPriority.hpp"
+#include "game/objects/ObjectPairOwner.hpp"
 #include "game/ai/CAIMain.hpp"
 #include "game/ai/CAIResourceMap.hpp"
 #include "game/ai/SAIOwnerIterator.hpp"
@@ -1906,6 +1907,7 @@ static const hooks::Hook kHooks[] = {
     {0x00402DB0, {0x8B, 0x44, 0x24, 0x04, 0x8B}, (void *)S4R_ObjectKind402DB0, "game::simulation::CBuilding object kind lookup (0x402DB0; cdecl; ret 0)"},
     {0x0046C350, {0x56, 0x57, 0x8B, 0x7C, 0x24}, (void *)S4R_CInputProcessor_RemoveAndKill46C350, "game::CInputProcessor remove and kill object (0x46C350; stdcall; ret 4)"},
     {0x004FD060, {0x83, 0xEC, 0x08, 0x53, 0x8B}, (void *)S4R_CEcoTripleList_Insert4FD060, "game::ecosector::CEcoTripleList::Insert duplicate (0x4FD060; thiscall; ret 0xC)"},
+    {0x0043CB10, {0x8B, 0x44, 0x24, 0x04, 0x53}, (void *)S4R_ObjectPairOwnerCheck43CB10, "game::objects object pair owner check (0x43CB10; thiscall; ret 4)"},
     {0x0049C8A0, {0x81, 0xEC, 0xA8, 0x00, 0x00}, (void *)S4R_CEcoSector_CleanUpBuildingNeed49C8A0, "game::ecosector::CEcoSector building need cleanup (0x49C8A0; thiscall; ret 4)"},
     {0x00426150, {0x8B, 0x44, 0x24, 0x0C, 0x56}, (void *)S4R_CBuildingLists_TakeOut, "game::simulation::CBuildingLists::TakeOut (0x426150; thiscall; ret 0xC)"},
     {0x00599CB0, {0x8A, 0x44, 0x24, 0x04, 0x56}, (void *)S4R_CConfigManager_ScalarDeleting, "config::CConfigManager::ScalarDeleting (0x599CB0; thiscall; ret 4)"},
