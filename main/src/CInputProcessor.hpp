@@ -614,6 +614,10 @@ uint32_t CC_CDECL S4R_FindOwnedObjectAtCursor458000(void); /* 0x458000 */
    at +9 and the cursor index (0x4A1D00, or -1); fills ten 16-byte entries (kind at +0xC+16i, two dwords at +0x10 and +0x14, three bytes at
    +0x18..+0x1A) from the player's tables; sets +4 to 0x1C and sends event 0x25A (or 0x25C with the event flag). SEH frame not reproduced. */
 uint32_t CC_CDECL S4R_LogicRecordCommand426710(void *record, uint32_t eventFlag, uint32_t selectFlag);
+/* 0x426990 (cdecl, the record and a flag byte; ret 0; returns eax): the sibling of 0x426710. Twelve 16-byte entries at record+0xC (kind at
+   entry-4; a zero kind leaves the entry alone; two dwords at +0 and +4 from the getters 0x4261D0; three bytes at +8..+0xA from the table 0x68CFB0),
+   then +4 = 0x1B and event 0x25E (flag set) or 0x25F. SEH frame not reproduced. */
+uint32_t CC_CDECL S4R_LogicRecordCommand426990(void *record, uint32_t flag);
 bool CC_THISCALL S4R_CInputProcessor_SendOrder138F(game::CInputProcessor *self, const uint8_t *source); /* 0x4AC490 */
 bool CC_THISCALL S4R_CInputProcessor_SendOrder1390(game::CInputProcessor *self, const uint8_t *source); /* 0x4AC550 */
 

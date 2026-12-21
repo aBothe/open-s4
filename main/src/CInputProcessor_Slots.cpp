@@ -5402,3 +5402,34 @@ uint32_t CC_CDECL S4R_LogicRecordCommand426710(void *recordPtr, uint32_t eventFl
     S4R_NO_TAIL_JUMP();
     return result;
 }
+
+uint32_t CC_CDECL S4R_LogicRecordCommand426990(void *recordPtr, uint32_t flag)
+{
+    uint8_t *const record = static_cast<uint8_t *>(recordPtr);
+    const uint32_t player = *reinterpret_cast<const uint32_t *>(0x007D2080u);
+    const uint32_t race = *reinterpret_cast<const uint32_t *>(0x007D19B4u + 48u * player);
+    for (uint32_t i = 0; i < 12; ++i) {
+        uint8_t *const entry = record + 0x0Cu + 16u * i;
+        const uint32_t kind = *reinterpret_cast<const uint32_t *>(entry - 4);
+        if (kind == 0) {
+            continue;
+        }
+        DwordAtLogicRecord(entry, 0x00) = CallLogicHelper4261D0(player, kind, 1u);
+        DwordAtLogicRecord(entry, 0x04) = CallLogicHelper4261D0(player, kind, 0u);
+        const uintptr_t cell = 0x0068CFB0u + 848u * (kind + 83u * race);
+        entry[0x08] = *reinterpret_cast<const uint8_t *>(cell + 3u);
+        entry[0x09] = *reinterpret_cast<const uint8_t *>(cell + 2u);
+        entry[0x0A] = *reinterpret_cast<const uint8_t *>(cell + 4u);
+    }
+
+    DwordAtLogicRecord(record, 0x04) = 0x1B;
+    const unsigned type = static_cast<uint8_t>(flag) != 0 ? 0x25Eu : 0x25Fu;
+    engine::IEventEngine *const events = engine::IEventEngine::Current();
+    engine::CEvn_Event ev(type, 0u, static_cast<unsigned>(reinterpret_cast<uintptr_t>(record)));
+    uint32_t result = 0;
+    if (events != nullptr) {
+        result = events->SendAMessage(ev) ? 1u : 0u;
+    }
+    S4R_NO_TAIL_JUMP();
+    return result;
+}

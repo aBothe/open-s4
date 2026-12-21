@@ -4068,6 +4068,7 @@ static const hooks::Hook kHooks[] = {
     {0x00457BC0, {0x64, 0xA1, 0x00, 0x00, 0x00}, (void *)S4R_CSpecialistsInfo_Command457BC0, "specialists selection command (0x457BC0; cdecl; record and a second argument that the original overwrites with the count; ret 0; SEH frame dropped)"},
     {0x004572E0, {0x64, 0xA1, 0x00, 0x00, 0x00}, (void *)S4R_CSettlerStatisticInfo_Command4572E0, "settler statistic command (0x4572E0; cdecl; source object and a flag byte; ret 0; dynamic cast and SEH frame dropped)"},
     {0x00426710, {0x64, 0xA1, 0x00, 0x00, 0x00}, (void *)S4R_LogicRecordCommand426710, "logic record command (0x426710; cdecl; record, event flag, selection flag byte; ret 0; SEH frame dropped)"},
+    {0x00426990, {0x64, 0xA1, 0x00, 0x00, 0x00}, (void *)S4R_LogicRecordCommand426990, "logic record command 2 (0x426990; cdecl; record and a flag byte; ret 0; SEH frame dropped)"},
     {0x00515060, {0x64, 0xA1, 0x00, 0x00, 0x00}, (void *)S4R_CAITaskForce_CreateForPlayer515060, "task force factory (0x515060; cdecl; player 1..8 and a kind index; ret 0; SEH frame dropped)"},
     {0x0049A910, {0x8B, 0x54, 0x24, 0x04, 0x33}, (void *)S4R_CEcoSector_AddToWord24, "ecosector::CEcoSector::AddToWord24 (0x49A910)"},
     {0x00509890, {0x83, 0xEC, 0x08, 0x8B, 0x54}, (void *)S4R_CTiling_SectorOfEcoSector, "game::map::CTiling::SectorOfEcoSector (0x509890)"},
