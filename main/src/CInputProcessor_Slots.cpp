@@ -2072,7 +2072,7 @@ static void InsertIconNode(int32_t row, int32_t x, uint8_t value)
 }
 
 /* 0x4AFE90 (thiscall, three stack arguments: player, pos, flag; ret 0xC; returns false). The base of the node values is the low byte of
-   this (or 0x4A when 0x4262C0 of the player is nonzero): this is the original's behaviour, kept literally. With the flag: +0x20 = 0,
+   this (or 0x4A when 0x4262C0 of pos is nonzero; the original reads the second stack argument, pos, not player): this is the original's behaviour, kept literally. With the flag: +0x20 = 0,
    the two GetClosestMapPoint of the gfx engine (1,1 and width-2, height-2), the four clamps to [4, [0x6829A8]-5], flag 0x794F00 = 1 and
    the commit. Without the flag: returns true when +0x20 >= 4; else the commit when 0x794F00 is set. Then two passes over the rows
    (+0x24..+0x30) with the bit of the player in the tile flags at 0x832828: the tile is built by 0x427610 (boundary; thiscall on
@@ -2081,7 +2081,7 @@ bool CInputProcessor::InsertTileWindow(uint32_t player, uint32_t pos, uint32_t f
 {
     uint8_t *self = reinterpret_cast<uint8_t *>(this);
     uint32_t base = static_cast<uint32_t>(reinterpret_cast<uintptr_t>(this));
-    if (((uint8_t (CC_CDECL *)(uint32_t))0x004262C0u)(player) != 0) {
+    if (((uint8_t (CC_CDECL *)(uint32_t))0x004262C0u)(pos) != 0) {
         base = 0x4Au;
     }
     const int32_t wLimit = static_cast<int32_t>(*reinterpret_cast<const uint32_t *>(0x006829A8u)) - 5;
@@ -4680,4 +4680,212 @@ void CC_THISCALL S4R_ResetEventTables4AA550(uint8_t *self)
     *(self + 0x6A) = 0u;
     *reinterpret_cast<uint32_t *>(self + 0x18) = 0u;
     *reinterpret_cast<uint32_t *>(self + 0x1C) = 0u;
+}
+
+/* 0x4B1190 (cdecl, no arguments, ret 0; SEH frame with handler 0x5B6A83 dropped: its state slot is never read by the body). Builds the
+   table of block pointers at 0x794F24 (the vector at 0x794F20) for indices 0..N (N at 0x7D207C) once, guarded by the byte at 0x794F30: the
+   vector is grown to N + 1 entries (S4R_VectorDwordInsertN) or trimmed (S4R_CopyDwordsToVector4B20F0), then each entry i gets a 0x28-byte
+   block (operator new 0x5B0242) with a kind byte (at +0 and +0xC), two list nodes (S4R_NewListNode4B2130) at +4 and +0x10, zeros at
+   +8, +0x14, +0x1C, +0x20 and +0x24, and the index i at +0x18. DECISION: the kind byte is the original's uninitialised stack byte at E-21,
+   which the port sets to 0 (the first option; the original's value is not derivable from the code). */
+void CC_CDECL S4R_InitTables4B1190(void)
+{
+    if (*reinterpret_cast<const uint8_t *>(0x00794F30u) != 0u) {
+        return;
+    }
+    const uint32_t n = *reinterpret_cast<const uint32_t *>(0x007D207Cu);
+    const uint32_t need = n + 1u;
+    const uint8_t kind = 0u;
+    uint32_t zero = 0u;
+    uint8_t *const vec = reinterpret_cast<uint8_t *>(0x00794F20u);
+    uint32_t size = 0u;
+    {
+        const uint32_t tb = *reinterpret_cast<const uint32_t *>(0x00794F24u);
+        const uint32_t te = *reinterpret_cast<const uint32_t *>(0x00794F28u);
+        if (tb != 0u) {
+            size = static_cast<uint32_t>(static_cast<int32_t>(te - tb) >> 2);
+        }
+    }
+    if (size < need) {
+        const uint32_t te = *reinterpret_cast<const uint32_t *>(0x00794F28u);
+        S4R_VectorDwordInsertN(vec, reinterpret_cast<uint8_t *>(static_cast<uintptr_t>(te)), need - size, reinterpret_cast<const uint8_t *>(&zero));
+    } else {
+        const uint32_t tb = *reinterpret_cast<const uint32_t *>(0x00794F24u);
+        if (tb != 0u) {
+            const uint32_t te = *reinterpret_cast<const uint32_t *>(0x00794F28u);
+            const uint32_t count = static_cast<uint32_t>(static_cast<int32_t>(te - tb) >> 2);
+            if (need < count) {
+                S4R_CopyDwordsToVector4B20F0(vec, reinterpret_cast<uint32_t *>(static_cast<uintptr_t>(tb + need * 4u)),
+                                             reinterpret_cast<const uint32_t *>(static_cast<uintptr_t>(te)));
+            }
+        }
+    }
+    if (static_cast<int32_t>(n) >= 0) {
+        for (uint32_t i = 0u; static_cast<int32_t>(i) <= static_cast<int32_t>(*reinterpret_cast<const uint32_t *>(0x007D207Cu)); ++i) {
+            /* 0x5B0242: operator new (cdecl, one argument: the byte count) */
+            uint8_t *const b = static_cast<uint8_t *>(((void *(CC_CDECL *)(uint32_t))0x005B0242u)(0x28u));
+            if (b != nullptr) {
+                b[0] = kind;
+                *reinterpret_cast<uint32_t *>(b + 4) = reinterpret_cast<uintptr_t>(S4R_NewListNode4B2130(nullptr, nullptr));
+                *reinterpret_cast<uint32_t *>(b + 8) = 0u;
+                b[0xC] = kind;
+                *reinterpret_cast<uint32_t *>(b + 0x10) = reinterpret_cast<uintptr_t>(S4R_NewListNode4B2130(nullptr, nullptr));
+                *reinterpret_cast<uint32_t *>(b + 0x14) = 0u;
+                *reinterpret_cast<int32_t *>(b + 0x18) = -1;
+                *reinterpret_cast<uint32_t *>(b + 0x1C) = 0u;
+                *reinterpret_cast<uint32_t *>(b + 0x20) = 0u;
+                b[0x24] = 0u;
+            }
+            uint32_t *const table = *reinterpret_cast<uint32_t **>(0x00794F24u);
+            table[i] = static_cast<uint32_t>(reinterpret_cast<uintptr_t>(b));
+            *reinterpret_cast<int32_t *>(static_cast<uintptr_t>(table[i]) + 0x18) = static_cast<int32_t>(i);
+        }
+    }
+    *reinterpret_cast<uint8_t *>(0x00794F30u) = 1u;
+}
+
+/* 0x4AFB20 (thiscall, three stack arguments: player, pos, flag; ret 0xC; returns al). The drag step of the tile window. The base value is
+   0x4A when 0x4262C0(pos) is nonzero, else 0x0A. With the flag (the low byte of the third argument): +0x20 = 0, the window corners from the
+   gfx engine ((1,1) and (width-2, height-2)) are clamped to [4, [0x6829A8]-5] (four clamps). Without the flag the call returns true when
+   +0x20 >= 0x14. Then the window rows are scanned: from +0x28 plus an offset with step 4 over columns +0x24..+0x2C when +0x20 < 4, else from
+   row +0x20 with step 0x10 over columns 4..limit. A tile whose bit for the player is set in the byte flags at 0x832828 gets a node of the icon
+   map (0x681CEC) unless its kind (the sparse-map cursor walk of the row's bucket; default at +0x28) is 0x0A..0x11 or 0x4A. The node value is
+   base + count - 1 (count from 0x427610: x, row, player, pos, 0). The node is inserted in key order and the map's +0x20 is incremented.
+   The exit increments this+0x20 and returns false. */
+static bool TileWindowStepBody(uint8_t *self, uint32_t player, uint32_t pos, uint32_t flag)
+{
+    uint8_t base = 0x0Au;
+    if (((uint8_t (CC_CDECL *)(uint32_t))0x004262C0u)(pos) != 0) {
+        base = 0x4Au;
+    }
+    const int32_t limit = static_cast<int32_t>(*reinterpret_cast<const uint32_t *>(0x006829A8u)) - 5;
+    if (static_cast<uint8_t>(flag) != 0) {
+        *reinterpret_cast<int32_t *>(self + 0x20) = 0;
+        void *gfx = *reinterpret_cast<void *const *>(0x00A32A08u);
+        const int32_t width = ((int32_t (CC_STDCALL *)(void *))IAT_PTR(0x005C1218))(gfx);
+        const int32_t height = ((int32_t (CC_STDCALL *)(void *))IAT_PTR(0x005C122C))(gfx);
+        ((int32_t (CC_STDCALL *)(void *, int32_t, int32_t, int32_t *, int32_t *))IAT_PTR(0x005C1224))(
+            gfx, 1, 1, reinterpret_cast<int32_t *>(self + 0x24), reinterpret_cast<int32_t *>(self + 0x28));
+        ((int32_t (CC_STDCALL *)(void *, int32_t, int32_t, int32_t *, int32_t *))IAT_PTR(0x005C1224))(
+            gfx, width - 2, height - 2, reinterpret_cast<int32_t *>(self + 0x2C), reinterpret_cast<int32_t *>(self + 0x30));
+        game::ClampLowHigh(reinterpret_cast<int32_t *>(self + 0x24), 4, limit);
+        game::ClampLowHigh(reinterpret_cast<int32_t *>(self + 0x28), 4, limit);
+        game::ClampLowHigh(reinterpret_cast<int32_t *>(self + 0x2C), 4, limit);
+        game::ClampLowHigh(reinterpret_cast<int32_t *>(self + 0x30), 4, limit);
+    } else if (*reinterpret_cast<const int32_t *>(self + 0x20) >= 0x14) {
+        return true;
+    }
+
+    const int32_t c = *reinterpret_cast<const int32_t *>(self + 0x20);
+    int32_t xStart;
+    int32_t rowStart;
+    int32_t xEnd;
+    int32_t rowEnd;
+    int32_t step;
+    if (c < 4) {
+        const int32_t offset = ((c >> 1) & 1) | ((c & 1) << 1) | (c & ~3);
+        xStart = *reinterpret_cast<const int32_t *>(self + 0x24);
+        rowStart = offset + *reinterpret_cast<const int32_t *>(self + 0x28);
+        xEnd = *reinterpret_cast<const int32_t *>(self + 0x2C);
+        rowEnd = *reinterpret_cast<const int32_t *>(self + 0x30);
+        step = 4;
+    } else {
+        xStart = 4;
+        rowStart = c;
+        xEnd = limit;
+        rowEnd = limit;
+        step = 0x10;
+    }
+
+    /* the player bit: (1 << player) >> 1 with the shift count masked to 5 bits; only its low byte is compared */
+    const uint8_t mask = static_cast<uint8_t>(static_cast<int32_t>(1u << (player & 31u)) >> 1);
+    uint8_t *const map = *reinterpret_cast<uint8_t *const *>(0x00681CECu);
+    void *const pool = reinterpret_cast<void *>(0x00A34540u);
+
+    for (int32_t row = rowStart; row <= rowEnd; row += step) {
+        const int32_t rowBase = (row >> 4) << 6;
+        for (int32_t x = xStart; x < xEnd; x++) {
+            if ((*reinterpret_cast<const uint8_t *>(0x00832828u + 2u * static_cast<uint32_t>(rowBase + (x >> 4))) & mask) == 0) {
+                x = (x + 16) & ~15;
+                continue;
+            }
+
+            /* kind: the sparse-map cursor walk of the row's bucket (the cursor is kept in the map at +0x24) */
+            uint8_t *const *const bucketArray = *reinterpret_cast<uint8_t *const *const *>(map + 8);
+            uint8_t *const sentinel = bucketArray[row];
+            uint8_t *cursor = *reinterpret_cast<uint8_t *const *>(sentinel + 4);
+            *reinterpret_cast<uint8_t **>(map + 0x24) = cursor;
+            if (*reinterpret_cast<const uint32_t *>(cursor) < static_cast<uint32_t>(x)) {
+                do {
+                    cursor = *reinterpret_cast<uint8_t *const *>(cursor + 4);
+                    *reinterpret_cast<uint8_t **>(map + 0x24) = cursor;
+                } while (*reinterpret_cast<const uint32_t *>(cursor) < static_cast<uint32_t>(x));
+            }
+            cursor = *reinterpret_cast<uint8_t *const *>(map + 0x24);
+            const uint8_t kind = (*reinterpret_cast<const uint32_t *>(cursor) == static_cast<uint32_t>(x))
+                                     ? *(cursor + 8)
+                                     : *(map + 0x28);
+            if ((kind >= 0x0Au && kind <= 0x11u) || kind == 0x4Au) {
+                continue;
+            }
+
+            /* 0x427610 (thiscall on 0x6E4F80; x, row, player, pos, 0; ret 0x14) */
+            const int32_t count = ((int32_t (CC_THISCALL *)(void *, int32_t, int32_t, uint32_t, uint32_t, uint32_t))0x00427610u)(
+                reinterpret_cast<void *>(0x006E4F80u), x, row, player, pos, 0u);
+            if (count <= 0) {
+                continue;
+            }
+            const uint8_t value = static_cast<uint8_t>(static_cast<uint8_t>(base + static_cast<uint8_t>(count)) - 1u);
+
+            /* insertion point in the key-ordered bucket: prev is the sentinel or the last node with a smaller key */
+            uint8_t *prev = sentinel;
+            uint8_t *node = *reinterpret_cast<uint8_t *const *>(prev + 4);
+            while (*reinterpret_cast<const uint32_t *>(node) < static_cast<uint32_t>(x)) {
+                prev = node;
+                node = *reinterpret_cast<uint8_t *const *>(node + 4);
+            }
+
+            /* pool setup once: flag bit 0 of 0xA340FC, the pool init 0x4036E0 (ecx = pool; perChunk 0x10, debug 0), atexit 0x4036C0 */
+            const uint8_t guard = *reinterpret_cast<const uint8_t *>(0x00A340FCu);
+            if ((guard & 1u) == 0u) {
+                *reinterpret_cast<uint8_t *>(0x00A340FCu) = static_cast<uint8_t>(guard | 1u);
+                ((void (CC_THISCALL *)(void *, uint32_t, uint32_t))0x004036E0u)(pool, 0x10u, 0u);
+                ((int (CC_CDECL *)(void *))0x005B0204u)(reinterpret_cast<void *>(0x004036C0u));
+            }
+            if (*reinterpret_cast<const uint32_t *>(0x00A34540u) < 0xCu) {
+                /* 0x5B0280: throws the "Sizes mismatch." exception (a C++ throw, ThrowInfo 0x60C4C8); it does not return */
+                const char *message = reinterpret_cast<const char *>(0x00626550u);
+                ((void (CC_CDECL *)(const char **, void *))0x005B0280u)(&message, reinterpret_cast<void *>(0x0060C4C8u));
+                continue;
+            }
+
+            /* pop the free list (refill 0x5888A0 when empty); the debug variant 0x5888E0 (ecx = pool, one argument) replaces the node */
+            uint8_t *fresh = *reinterpret_cast<uint8_t *const *>(0x00A34550u);
+            if (fresh == nullptr) {
+                ((void (CC_THISCALL *)(void *))0x005888A0u)(pool);
+                fresh = *reinterpret_cast<uint8_t *const *>(0x00A34550u);
+            }
+            *reinterpret_cast<uint8_t **>(0x00A34550u) = *reinterpret_cast<uint8_t *const *>(fresh);
+            if (*reinterpret_cast<const uint8_t *>(0x00A34554u) != 0u) {
+                fresh = ((uint8_t * (CC_THISCALL *)(void *, uint8_t **))0x005888E0u)(pool, &fresh);
+            }
+            if (fresh != nullptr) {
+                fresh[8] = value;
+                *reinterpret_cast<int32_t *>(fresh) = x;
+                *reinterpret_cast<uint8_t **>(fresh + 4) = *reinterpret_cast<uint8_t *const *>(prev + 4);
+                *reinterpret_cast<uint8_t **>(prev + 4) = fresh;
+                *reinterpret_cast<int32_t *>(map + 0x20) += 1;
+            }
+        }
+    }
+
+    *reinterpret_cast<int32_t *>(self + 0x20) += 1;
+    return false;
+}
+
+bool CC_THISCALL S4R_CInputProcessor_TileWindowStep4AFB20(game::CInputProcessor *self, uint32_t player, uint32_t pos, uint32_t flag)
+{
+    const bool r = TileWindowStepBody(reinterpret_cast<uint8_t *>(self), player, pos, flag);
+    S4R_NO_TAIL_JUMP(); /* no tail jump: the thunk must end in its own ret 0xC (checkrets) */
+    return r;
 }
