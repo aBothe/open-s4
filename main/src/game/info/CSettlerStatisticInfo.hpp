@@ -27,6 +27,13 @@ public:
        is at a fixed address. */
     void Construct();
 
+    /* 0x4572E0 (cdecl, the source object and a flag byte, ret 0; returns eax): the command that fills this record. The source is
+       cast to this class with __RTDynamicCast (CInfoExchange to CSettlerStatisticInfo); a null cast returns 0. Then the flag byte goes to +8,
+       the 36 (key, value) pairs at +0x28 are filled (keys are object types 0x1D..0x3F or others; values come from per-player tables and
+       getters), the summary fields +0x14..+0x24 are set, +4 is 0x1D, and the event 0x25C (flag set) or 0x25A goes to the event engine with
+       the record as lParam. The SEH frame of the original is not reproduced. */
+    static uint32_t Command(void *source, uint32_t flag);
+
     /* +0x04: the first data dword, cleared by the constructor (named after that write; its meaning is not known). */
     uint32_t firstDword;
     /* +0x08: the rest of the record, not decoded yet. */
@@ -42,5 +49,6 @@ static_assert(offsetof(CSettlerStatisticInfo, reserved) == 0x08, "CSettlerStatis
 /* Hook entry points: the constructor (0x004A9120, no arguments) and the slot-1 size function (0x004A9140). */
 void CC_CDECL S4R_CSettlerStatisticInfo_Construct();
 uint32_t CC_THISCALL S4R_CSettlerStatisticInfo_GetSize(game::info::CSettlerStatisticInfo *self);
+uint32_t CC_CDECL S4R_CSettlerStatisticInfo_Command4572E0(void *source, uint32_t flag); /* 0x4572E0 */
 
 #endif

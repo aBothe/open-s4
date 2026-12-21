@@ -10,6 +10,8 @@
    object 0x00794868). Both are rebuilt from the original code: the constructor 0x004A9120, the size function
    0x004A9140. */
 #include "game/info/CSettlerStatisticInfo.hpp"
+#include "game/info/CSettlerStatisticInfo.hpp"
+#include "engine/IEventEngine.hpp"
 
 namespace game::info {
 
@@ -17,6 +19,116 @@ namespace game::info {
 void CSettlerStatisticInfo::Construct() {
     firstDword = 0;
     vtable = reinterpret_cast<const void *>(static_cast<uintptr_t>(kVTable));
+}
+
+
+namespace {
+
+/* The helper object of the original's getters (0x779890) and the owner table (0x7798A4) and the player's per-type tables. */
+void *const kStatisticHelper = reinterpret_cast<void *>(uintptr_t(0x00779890u));
+
+uint32_t &DwordAtStat(uint8_t *base, uint32_t offset) { return *reinterpret_cast<uint32_t *>(base + offset); }
+
+uint32_t ReadGameDword(uintptr_t address) { return *reinterpret_cast<const uint32_t *>(address); }
+
+uint32_t CallThisWithOne(uintptr_t function, void *self, uint32_t argument)
+{
+    return ((uint32_t(CC_THISCALL *)(void *, uint32_t))function)(self, argument);
+}
+
+/* The sum of the three dwords at table + 4 * index (the three values of the original's per-player tables). */
+uint32_t SumThreeAt(uintptr_t table, uint32_t index)
+{
+    const uintptr_t at = table + 4u * index;
+    return ReadGameDword(at) + ReadGameDword(at + 4u) + ReadGameDword(at + 8u);
+}
+
+} /* namespace */
+
+/* 0x4572E0 (see the header). The case of a key (type 0x1D..0x3F) comes from the byte table 0x4575FC; cases 0..5 sum three dwords of the
+   per-player tables at 0x72CE4C, 0x72CE58, 0x72CE64, 0x72CE70, 0x72CE7C, 0x72CECC (index 67 * player); the other keys read 0x72CDD8
+   (index key + 67 * player), or with the flag set the getter 0x49A900 of the owner object (zero when there is none). */
+uint32_t CSettlerStatisticInfo::Command(void *source, uint32_t flag)
+{
+    static const uintptr_t kCaseTables[6] = {0x0072CE4Cu, 0x0072CE58u, 0x0072CE64u, 0x0072CE70u, 0x0072CE7Cu, 0x0072CECCu};
+    const uint8_t flagByte = static_cast<uint8_t>(flag);
+
+    /* __RTDynamicCast(source, 0, CInfoExchange, CSettlerStatisticInfo, 0) */
+    void *const cast = ((void *(CC_CDECL *)(void *, int32_t, const void *, const void *, int32_t))0x005B03B0u)(
+        source, 0, reinterpret_cast<const void *>(uintptr_t(0x0062BE80u)), reinterpret_cast<const void *>(uintptr_t(0x0062BEA0u)), 0);
+    if (cast == nullptr) {
+        return 0;
+    }
+    uint8_t *const r = static_cast<uint8_t *>(cast);
+    const uint32_t player = *reinterpret_cast<const uint32_t *>(0x007D2080u);
+    const uint32_t playerIndex = 67u * player;
+    r[0x08] = flagByte;
+
+    /* with the flag set: the cursor's index (0x4A1D00) and its owner object (the owner table at 0x7798A4) */
+    int32_t index = 0;
+    uint8_t *owner = nullptr;
+    if (flagByte != 0) {
+        index = static_cast<int32_t>(((uint32_t(CC_CDECL *)(void))0x004A1D00u)());
+        if (index > 0) {
+            owner = *reinterpret_cast<uint8_t *const *>(uintptr_t(0x007798A4u) + 4u * static_cast<uint32_t>(index));
+        }
+    }
+
+    for (uint32_t i = 0; i < 36; ++i) {
+        uint8_t *const entry = r + 0x28u + 8u * i;
+        const uint32_t key = DwordAtStat(entry, 0);
+        if (key == 0) {
+            continue;
+        }
+        const uint32_t typeOffset = key - 0x1Du;
+        uint32_t caseIndex = 6;
+        if (typeOffset <= 0x22u) {
+            caseIndex = *reinterpret_cast<const uint8_t *>(uintptr_t(0x004575FCu) + typeOffset);
+        }
+        uint32_t value = 0;
+        if (caseIndex < 6) {
+            value = SumThreeAt(kCaseTables[caseIndex], playerIndex);
+        } else if (flagByte != 0) {
+            if (owner != nullptr) {
+                value = CallThisWithOne(0x0049A900u, owner, key);
+            }
+        } else {
+            value = ReadGameDword(uintptr_t(0x0072CDD8u) + 4u * (key + playerIndex));
+        }
+        DwordAtStat(entry, 4) = value;
+    }
+
+    DwordAtStat(r, 0x0C) = CallThisWithOne(0x004A1620u, kStatisticHelper, player);
+    DwordAtStat(r, 0x10) = CallThisWithOne(0x004A1600u, kStatisticHelper, player);
+    DwordAtStat(r, 0x14) = DwordAtStat(r, 0x0C) - DwordAtStat(r, 0x10);
+    const uint32_t table = ReadGameDword(uintptr_t(0x0072CDDCu) + 4u * playerIndex);
+    DwordAtStat(r, 0x1C) = CallThisWithOne(0x0049FF70u, kStatisticHelper, player);
+    DwordAtStat(r, 0x18) = table - DwordAtStat(r, 0x1C);
+    if (flagByte != 0) {
+        uint32_t ownerValue = 0;
+        if (owner != nullptr) {
+            ownerValue = CallThisWithOne(0x0049A900u, owner, 1u);
+        }
+        uint32_t removed = 0;
+        if (index > 0) {
+            removed = CallThisWithOne(0x0049FFA0u, kStatisticHelper, static_cast<uint32_t>(index));
+        }
+        DwordAtStat(r, 0x24) = removed;
+        DwordAtStat(r, 0x20) = ownerValue - removed;
+    } else {
+        DwordAtStat(r, 0x24) = DwordAtStat(r, 0x1C);
+        DwordAtStat(r, 0x20) = DwordAtStat(r, 0x18);
+    }
+    DwordAtStat(r, 0x04) = 0x1D;
+
+    const unsigned type = flagByte != 0 ? 0x25Cu : 0x25Au;
+    engine::IEventEngine *const events = engine::IEventEngine::Current();
+    engine::CEvn_Event ev(type, 0u, static_cast<unsigned>(reinterpret_cast<uintptr_t>(r)));
+    uint32_t result = 0;
+    if (events != nullptr) {
+        result = events->SendAMessage(ev) ? 1u : 0u;
+    }
+    return result;
 }
 
 } /* namespace game::info */
@@ -31,4 +143,11 @@ uint32_t CC_THISCALL S4R_CSettlerStatisticInfo_GetSize(game::info::CSettlerStati
 /* Hook entry of the constructor 0x004A9120: the CRT's static initializer calls it without arguments. */
 void CC_CDECL S4R_CSettlerStatisticInfo_Construct() {
     game::info::CSettlerStatisticInfo::Instance().Construct();
+}
+
+uint32_t CC_CDECL S4R_CSettlerStatisticInfo_Command4572E0(void *source, uint32_t flag)
+{
+    const uint32_t result = game::info::CSettlerStatisticInfo::Command(source, flag);
+    S4R_NO_TAIL_JUMP();
+    return result;
 }
