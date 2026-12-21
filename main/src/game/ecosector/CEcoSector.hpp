@@ -62,6 +62,7 @@ public:
     /* 0x49E210 (thiscall, no arguments; ret 0): every 16-byte record of v198 frees the pointer at its +4 (the free is called even
        for zero) and its words +4, +8 and +0xC are zeroed; then the array itself is freed and the three words of v198 are zeroed. */
     void ReleaseV198Entries();
+    void CleanUpBuildingNeed(uint32_t id); /* 0x49C8A0 (thiscall, one stack argument; ret 4): erases the first element equal to id from each of the 43 records */
 
     char     pad0[0x12];
     uint8_t  owner;                      /* +0x12: the player */
@@ -104,4 +105,5 @@ void CC_THISCALL S4R_CEcoSector_ChangeSupplyPriority(game::ecosector::CEcoSector
 void CC_THISCALL S4R_CEcoSector_GetTransportPriorities(game::ecosector::CEcoSector *self, game::info::CTransportpriorityInfo *record);
 void CC_THISCALL S4R_CEcoSector_ChangeTransportPriority(game::ecosector::CEcoSector *self, game::simulation::GoodKind good, int change);
 void CC_THISCALL S4R_CEcoSector_Save(game::ecosector::CEcoSector *self, msvc6::OStream &stream);    /* 0x499C30 (CEcoSector_Save.cpp) */
+void CC_THISCALL S4R_CEcoSector_CleanUpBuildingNeed49C8A0(game::ecosector::CEcoSector *self, uint32_t id); /* 0x49C8A0 (ret 4; CEcoSector_BuildingNeed.cpp) */
 #endif

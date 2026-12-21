@@ -19,7 +19,7 @@ namespace game {
 class CInputProcessor {
 public:
     /* the object's flag bits (+0x14) of a map object in the selection. 0x200: the object is in the selection; set by the add
-       (0x4AD5DE in 0x4AD540, which refuses past kMaxSelected; a second `or ..., 0x200` at 0x4AD9FE is in a routine not read yet), cleared by RemoveId and gated on by CCart::HandleObjectReached. 0x400: cleared
+       (0x4AD5DE in 0x4AD540, which refuses past kMaxSelected; a second `or ..., 0x200` at 0x4AD9FE is the success path of ApplySelectionAction, 0x4AD640), cleared by RemoveId and gated on by CCart::HandleObjectReached. 0x400: cleared
        together with 0x200 by RemoveId and by the death path (CMapObjectMgr_Kill); no setter is in the exe (no or/bts with 0x400
        on +0x14 found). */
     static constexpr uint32_t kFieldSelected     = 0x200;
