@@ -27,6 +27,13 @@ public:
        is at a fixed address. */
     void Construct();
 
+    /* 0x457970 (cdecl, the record and a second argument, ret 0; returns eax): the command of the settler-kind selection for this record.
+       Calls slot 0 (Reset), then counts the selected ids (0x794C0C..0x794C10, 2 bytes each). The original stores that count over the
+       second argument's stack slot; the event tests the count's low byte (0x25C when set, else 0x25A). Each selected object of kind 1 whose
+       type is 0x1D..0x3F adds its amount to one of the record's 12-byte blocks, then the record's +0x8C, +0x90 and +0x94 are set. The SEH
+       frame of the original is not reproduced. */
+    static uint32_t Command(CSoldierInfo *record, uint32_t flag);
+
     /* +0x04: the first data dword, cleared by the constructor (named after that write; its meaning is not known). */
     uint32_t firstDword;
     /* +0x08: the rest of the record, not decoded yet. */
@@ -42,5 +49,6 @@ static_assert(offsetof(CSoldierInfo, reserved) == 0x08, "CSoldierInfo: rest of t
 /* Hook entry points: the constructor (0x004A8FA0, no arguments) and the slot-1 size function (0x004A8FC0). */
 void CC_CDECL S4R_CSoldierInfo_Construct();
 uint32_t CC_THISCALL S4R_CSoldierInfo_GetSize(game::info::CSoldierInfo *self);
+uint32_t CC_CDECL S4R_CSoldierInfo_Command457970(game::info::CSoldierInfo *record, uint32_t flag); /* 0x457970 */
 
 #endif
