@@ -856,3 +856,14 @@ uint32_t CC_THISCALL S4R_RoleBaseConstruct428D10(void *self)
     S4R_NO_TAIL_JUMP();
     return static_cast<uint32_t>(reinterpret_cast<uintptr_t>(obj));
 }
+/* 0x429A30 (thiscall, no stack args; ret 0): straight-line; clears the words at +0x14, +0x16, +0x18, +0x1A and the byte at +0x1C. */
+void CC_THISCALL S4R_RoleClearFields429A30(void *self)
+{
+    uint8_t *const obj = static_cast<uint8_t *>(self);
+    *reinterpret_cast<uint16_t *>(obj + 0x14) = 0;
+    *reinterpret_cast<uint16_t *>(obj + 0x16) = 0;
+    *reinterpret_cast<uint16_t *>(obj + 0x18) = 0;
+    *reinterpret_cast<uint16_t *>(obj + 0x1A) = 0;
+    *reinterpret_cast<uint8_t *>(obj + 0x1C) = 0;
+    S4R_NO_TAIL_JUMP();
+}

@@ -131,5 +131,7 @@ uint32_t CC_CDECL S4R_CreateBuildingRole424AF0(int32_t index, uint32_t group, ui
 uint32_t CC_CDECL S4R_CBuildingLists_CreateRole424AF0(int32_t index, uint32_t group, uint32_t flag); /* 0x424AF0 (ret 0) */
 /* 0x428D10 (thiscall, no stack args; ret 0): the base constructor of the building role classes; returns the object. */
 uint32_t CC_THISCALL S4R_RoleBaseConstruct428D10(void *self); /* 0x428D10 (ret 0) */
+/* 0x429A30 (thiscall, no stack args; ret 0): clears the two words at +0x14, +0x16, +0x18, +0x1A and the byte at +0x1C of the object. */
+void CC_THISCALL S4R_RoleClearFields429A30(void *self); /* 0x429A30 (ret 0) */
 
 #endif
