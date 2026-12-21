@@ -208,3 +208,295 @@ uint32_t CC_CDECL S4R_CBuildingLists_CountFor(uint32_t player, uint32_t kind, ui
 
 /* 0x508AF0 */
 uint32_t CC_CDECL S4R_CBuildingLists_FirstFor(uint32_t player, uint32_t kind) { return CBuildingLists::FirstFor(player, kind); }
+
+/* 0x426D90 (thiscall, six stack arguments x, y, kind, owner, subIndex, wanted; ret 0x18; returns the sum of |height - map| or 1
+   when it is zero). Works on the 32x32 scratch grids of this object: scratchHeights (H, +0x467DB) and scratchMarks (G, +0x46BDB),
+   cell (X, Y) at [X][Y]. Map: dword entries at [0x6829A0] with stride W = [0x6829A8]; byte 0 is the height, byte 1 the kind.
+   Phase 1 copies the 31x31 window around (x, y) into H and sets G to 0 or 100 (border cells, flagged neighbours, foreign objects,
+   kind 0x30 cells). Phase 2 writes the wanted height and a flag plane (bytes at +0x469CA and +0x46DCA) for the bits of the record's
+   masks; that plane overlaps H and G, so the writes are kept as raw offsets. Phase 3 relaxes the heights of the centres whose mark
+   is 1 and repeats while it changes; a neighbour mark of 1, 2 or 100 aborts with 0. Phase 4 returns the sum of |H - map| over the
+   interior, or 1 when it is zero. */
+uint32_t CBuildingLists::SiteHeightError(int x, int y, int kind, int owner, int subIndex, int wanted)
+{
+    const int32_t width = *reinterpret_cast<const int32_t *>(0x006829A8u);
+    uint8_t *const map = *reinterpret_cast<uint8_t *const *>(0x006829A0u);
+    uint8_t *const flags = *reinterpret_cast<uint8_t *const *>(0x00681CF0u);
+    const uint16_t *const objectWords = *reinterpret_cast<const uint16_t *const *>(0x00681DFCu);
+    uint8_t *const self = reinterpret_cast<uint8_t *>(this);
+
+    /* Phase 1: the window. Entries of the map are 4 bytes (height, kind, ...). */
+    for (int by = 0; by <= 30; ++by) {
+        for (int i = 0; i <= 30; ++i) {
+            const int32_t idx = (y - 15 + by) * width + (x - 15 + i);
+            scratchMarks[i][by] = 0;
+            scratchHeights[i][by] = map[idx * 4];
+            if (i == 0 || i == 30 || by == 0 || by == 30) {
+                scratchMarks[i][by] = 0x64;
+                continue;
+            }
+            const uint8_t f = flags[idx];
+            if ((f & 0x10u) != 0u) {
+                scratchMarks[i][by] = 0x64;
+                scratchMarks[i + 1][by] = 0x64;
+                scratchMarks[i - 1][by] = 0x64;
+                scratchMarks[i][by + 1] = 0x64;
+                scratchMarks[i][by - 1] = 0x64;
+                scratchMarks[i + 1][by + 1] = 0x64;
+                scratchMarks[i - 1][by - 1] = 0x64;
+                continue;
+            }
+            if ((f & 0x49u) != 0u) {
+                scratchMarks[i][by] = 0x64;
+                continue;
+            }
+            const uint32_t object = objectWords[idx];
+            if ((*reinterpret_cast<const uint32_t *>(0x009040F8u + object * 20u) & 0xFu) != static_cast<uint32_t>(owner)) {
+                scratchMarks[i][by] = 0x64;
+                continue;
+            }
+            if ((map[idx * 4 + 1] & 0xF0u) == 0x30u) {
+                scratchMarks[i][by] = 0x64;
+            }
+        }
+    }
+
+    /* Phase 2: the record of (kind, subIndex) writes the wanted height and the flag plane (raw offsets, see above). */
+    const uint32_t table = *reinterpret_cast<const uint32_t *>(0x007D19B4u + static_cast<uint32_t>(kind) * 0x30u);
+    const uint32_t recordIndex = static_cast<uint32_t>(subIndex) + 83u * table;
+    const uint8_t *const record = reinterpret_cast<const uint8_t *>(static_cast<uintptr_t>(0x0068CFB0u + recordIndex * 0x350u));
+    const int32_t shiftX = static_cast<int8_t>(record[0]);
+    const int32_t shiftY = static_cast<int8_t>(record[1]);
+    const uint32_t *const maskBegin = *reinterpret_cast<const uint32_t *const *>(record + 0x2E4);
+    const uint32_t *const maskEnd = *reinterpret_cast<const uint32_t *const *>(record + 0x2E8);
+    int32_t element = 0;
+    for (const uint32_t *m = maskBegin; m != maskEnd; ++m, ++element) {
+        const uint32_t bits = *m;
+        if (bits == 0u) {
+            continue;
+        }
+        for (int32_t s = 0; s < 32; ++s) {
+            if (((bits >> (31 - s)) & 1u) == 0u) {
+                continue;
+            }
+            const int32_t offset = 32 * (s - shiftX) + (element - shiftY);
+            self[0x469CA + offset] = static_cast<uint8_t>(wanted);
+            self[0x46DCA + offset] = 1;
+        }
+    }
+
+    /* Phase 3 and 4: relaxation, then the sum. */
+    for (;;) {
+        bool changed = false;
+        for (int Y = 1; Y <= 29; ++Y) {
+            for (int X = 1; X <= 29; ++X) {
+                if (scratchMarks[X][Y] != 1) {
+                    continue;
+                }
+                scratchMarks[X][Y] = 100;
+                const int centre = scratchHeights[X][Y];
+                /* Eight neighbour steps in the original order: (dX, dY, below, margin, delta). below: the neighbour is margin
+                   lower than the centre and takes centre - delta; otherwise it is margin higher and takes centre + delta. */
+                struct Step {
+                    int dX;
+                    int dY;
+                    bool below;
+                    int margin;
+                    int delta;
+                };
+                static const Step steps[8] = {
+                    {-1, -1, true, 6, 5}, {-1, -1, false, 8, 7}, {0, -1, true, 6, 5}, {0, -1, false, 8, 7},
+                    {1, 1, true, 8, 7},   {1, 1, false, 6, 5},   {0, 1, true, 8, 7},  {0, 1, false, 6, 5},
+                };
+                for (int step = 0; step < 8; ++step) {
+                    const Step &st = steps[step];
+                    const int nX = X + st.dX;
+                    const int nY = Y + st.dY;
+                    const int neighbour = scratchHeights[nX][nY];
+                    const bool test = st.below ? (centre - neighbour >= st.margin) : (neighbour - centre >= st.margin);
+                    if (!test) {
+                        continue;
+                    }
+                    const uint8_t mark = scratchMarks[nX][nY];
+                    if (mark > 100) {
+                        continue;
+                    }
+                    if (mark == 0) {
+                        scratchMarks[nX][nY] = 1;
+                        scratchHeights[nX][nY] = static_cast<uint8_t>(st.below ? centre - st.delta : centre + st.delta);
+                        changed = true;
+                        continue;
+                    }
+                    if (mark == 1 || mark == 2 || mark == 100) {
+                        return 0; /* 0x42725A: the whole function returns 0 and skips the clear pass */
+                    }
+                    /* marks 3..99: no change */
+                }
+            }
+        }
+        /* clear pass: the interior marks of 1 go back to 0 */
+        for (int Y = 1; Y <= 29; ++Y) {
+            for (int X = 1; X <= 29; ++X) {
+                if (scratchMarks[X][Y] == 1) {
+                    scratchMarks[X][Y] = 0;
+                }
+            }
+        }
+        if (!changed) {
+            break;
+        }
+    }
+
+    uint32_t sum = 0u;
+    for (int Y = 1; Y <= 29; ++Y) {
+        for (int X = 1; X <= 29; ++X) {
+            const int32_t idx = (y - 15 + Y) * width + (x - 15 + X);
+            const int diff = static_cast<int>(scratchHeights[X][Y]) - static_cast<int>(map[idx * 4]);
+            sum += static_cast<uint32_t>(diff < 0 ? -diff : diff);
+        }
+    }
+    return sum == 0u ? 1u : sum;
+}
+
+/* 0x426D90 (thiscall, six stack arguments; ret 0x18) */
+uint32_t CC_THISCALL S4R_CBuildingLists_SiteHeightError426D90(CBuildingLists *self, int x, int y, int kind, int owner, int subIndex, int wanted)
+{
+    const uint32_t r = self->SiteHeightError(x, y, kind, owner, subIndex, wanted);
+    /* not a tail call: a jump at the end would hide this function's ret 0x18 from tools/checkrets.py */
+    S4R_NO_TAIL_JUMP();
+    return r;
+}
+
+/* 0x427E30 (thiscall, five stack arguments x, y, kind, subIndex, commit; ret 0x14). The site test of a building: returns 0 when the
+   square is out of range or the site fails (the height step or 0x424750 fails), a value <= 0 when a cell of the first mask fails
+   (the bit index minus 31), and 1 otherwise. The record is 0x6C0880 + 0x350*subIndex: dx and dy are its signed bytes at +0 and +1,
+   the first mask list at +0x2D4 and the second at +0x2E4 (dword row masks). Cell = W*row + column, column = x - dx + (31 - bit),
+   row = y - dy + element index. The commit (commit == 1) levels the map heights of the site toward the average of the second mask
+   and then calls 0x424750; the height writes go through the GfxEngine UpdateWorldPosition import at 0x5C1228. */
+int32_t CBuildingLists::SiteFit427E30(int x, int y, int kind, int subIndex, int commit)
+{
+    const int32_t width = *reinterpret_cast<const int32_t *>(0x006829A8u);
+    if (x < 15 || x > width - 16 || y < 15 || y > width - 16) {
+        return 0;
+    }
+    uint8_t *const flags = *reinterpret_cast<uint8_t *const *>(0x00681CF0u);
+    uint8_t *const map = *reinterpret_cast<uint8_t *const *>(0x006829A0u);
+    const uint8_t *const record = reinterpret_cast<const uint8_t *>(static_cast<uintptr_t>(0x006C0880u + static_cast<uint32_t>(subIndex) * 0x350u));
+    const int32_t dx = static_cast<int8_t>(record[0]);
+    const int32_t dy = static_cast<int8_t>(record[1]);
+
+    /* First mask list (+0x2D4): each set cell must be flag-free (0x5F bits equal 4), and of an accepted kind. */
+    {
+        const uint32_t *const begin = *reinterpret_cast<const uint32_t *const *>(record + 0x2D4);
+        const uint32_t *const end = *reinterpret_cast<const uint32_t *const *>(record + 0x2D8);
+        int32_t row = y - dy;
+        for (const uint32_t *e = begin; e != end; ++e, ++row) {
+            for (int32_t bit = 31; bit >= 0; --bit) {
+                if (((*e >> bit) & 1u) == 0u) {
+                    continue;
+                }
+                const int32_t cell = width * row + (x - dx + (31 - bit));
+                if ((flags[cell] & 0x5Fu) != 4u) {
+                    return bit - 31;
+                }
+                const uint8_t kindByte = map[cell * 4 + 1];
+                if (kindByte == 0x15u) {
+                    return bit - 31;
+                }
+                const uint8_t hi = static_cast<uint8_t>(kindByte & 0xF0u);
+                if (!(hi == 0x10u || hi == 0x40u || hi == 0x90u || kindByte == 0x30u)) {
+                    return bit - 31;
+                }
+            }
+        }
+    }
+
+    /* Second mask list (+0x2E4): the average height of its cells. */
+    uint32_t sum = 0u;
+    uint32_t count = 0u;
+    {
+        const uint32_t *const begin = *reinterpret_cast<const uint32_t *const *>(record + 0x2E4);
+        const uint32_t *const end = *reinterpret_cast<const uint32_t *const *>(record + 0x2E8);
+        int32_t row = y - dy;
+        for (const uint32_t *e = begin; e != end; ++e, ++row) {
+            for (int32_t bit = 31; bit >= 0; --bit) {
+                if (((*e >> bit) & 1u) == 0u) {
+                    continue;
+                }
+                const int32_t cell = width * row + (x - dx + (31 - bit));
+                sum += map[cell * 4];
+                ++count;
+            }
+        }
+    }
+    const int32_t average = count != 0u ? static_cast<int32_t>((sum + count / 2u) / count) : 0;
+
+    if (count != 0u) {
+        /* the wanted heights of the site: the owner argument is the kind again (the original pushes it twice) */
+        if (SiteHeightError(x, y, kind, kind, subIndex, average) == 0u) {
+            return 0;
+        }
+    }
+    if (commit != 1) {
+        return 1;
+    }
+
+    /* Commit: level the heights until a pass changes nothing. */
+    void *const gfx = *reinterpret_cast<void *const *>(0x00A32A08u);
+    void *const updateWorldPosition = *reinterpret_cast<void *const *>(0x005C1228u);
+    typedef void(CC_STDCALL * UpdateWorldPositionFn)(void *, int32_t, int32_t);
+    const UpdateWorldPositionFn update = reinterpret_cast<UpdateWorldPositionFn>(updateWorldPosition);
+    for (;;) {
+        bool changed = false;
+        for (int32_t j = 0; j <= 30; ++j) {
+            for (int32_t i = 0; i <= 30; ++i) {
+                const int32_t row = y + j - 15;
+                const int32_t column = x - 15 + i;
+                const int32_t c = width * row + column;
+                const int32_t height = map[c * 4];
+                const int32_t wanted = scratchHeights[i][j];
+                if (wanted == 0 || wanted == height) {
+                    continue;
+                }
+                int32_t newHeight;
+                if (height > average) {
+                    if (map[(c - width - 1) * 4] == height + 7 || map[(c - width) * 4] == height + 7) {
+                        continue;
+                    }
+                    if (map[(c + width) * 4] == height + 5 || map[(c + width + 1) * 4] == height + 5) {
+                        continue;
+                    }
+                    newHeight = height - 1;
+                } else {
+                    if (map[(c - width - 1) * 4] == height - 5 || map[(c - width) * 4] == height - 5) {
+                        continue;
+                    }
+                    if (map[(c + width) * 4] == height - 7 || map[(c + width + 1) * 4] == height - 7) {
+                        continue;
+                    }
+                    newHeight = height + 1;
+                }
+                map[c * 4] = static_cast<uint8_t>(newHeight);
+                update(gfx, column, row);
+                changed = true;
+            }
+        }
+        if (!changed) {
+            break;
+        }
+    }
+
+    /* 0x424750 (thiscall, five stack arguments x, y, kind, subIndex, 1; not ported yet: the original runs) */
+    const uint32_t placed = ((uint32_t(CC_THISCALL *)(void *, int32_t, int32_t, int32_t, int32_t, int32_t))0x00424750u)(
+        this, x, y, kind, subIndex, 1);
+    return placed != 0u ? 1 : 0;
+}
+
+/* 0x427E30 (thiscall, five stack arguments; ret 0x14) */
+int32_t CC_THISCALL S4R_CBuildingLists_SiteFit427E30(CBuildingLists *self, int x, int y, int kind, int subIndex, int commit)
+{
+    const int32_t r = self->SiteFit427E30(x, y, kind, subIndex, commit);
+    /* not a tail call: a jump at the end would hide this function's ret 0x14 from tools/checkrets.py */
+    S4R_NO_TAIL_JUMP();
+    return r;
+}

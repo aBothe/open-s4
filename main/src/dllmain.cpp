@@ -1889,6 +1889,8 @@ static const hooks::Hook kHooks[] = {
     {0x0040EA50, {0x8B, 0x4C, 0x24, 0x04, 0x85}, (void *)S4R_CDecoObjects_DeleteCellObject, "game::simulation::CDecoObjects::DeleteCellObject (0x40EA50; stdcall; ret 4)"},
     {0x00508F80, {0x8B, 0x44, 0x24, 0x04, 0x8D}, (void *)S4R_PlayerTable_Race, "game::PlayerTable::Race (0x508F80; cdecl; ret 0)"},
     {0x00426100, {0x8B, 0x54, 0x24, 0x0C, 0x56}, (void *)S4R_CBuildingLists_PushFront, "game::simulation::CBuildingLists::PushFront (0x426100; thiscall; ret 0xC)"},
+    {0x00426D90, {0x83, 0xEC, 0x0C, 0x8B, 0x54}, (void *)S4R_CBuildingLists_SiteHeightError426D90, "CBuildingLists::SiteHeightError (0x426D90; thiscall; six args; ret 0x18)"},
+    {0x00427E30, {0x83, 0xEC, 0x24, 0x53, 0x55}, (void *)S4R_CBuildingLists_SiteFit427E30, "CBuildingLists::SiteFit (0x427E30; thiscall; five args; ret 0x14)"},
     {0x00426150, {0x8B, 0x44, 0x24, 0x0C, 0x56}, (void *)S4R_CBuildingLists_TakeOut, "game::simulation::CBuildingLists::TakeOut (0x426150; thiscall; ret 0xC)"},
     {0x00599CB0, {0x8A, 0x44, 0x24, 0x04, 0x56}, (void *)S4R_CConfigManager_ScalarDeleting, "config::CConfigManager::ScalarDeleting (0x599CB0; thiscall; ret 4)"},
     {0x00403B20, {0x56, 0x8B, 0xF1, 0xE8, 0x18}, (void *)S4R_CFile_ScalarDeleting, "io::CFile::ScalarDeleting (0x403B20; thiscall; ret 4)"},

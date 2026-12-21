@@ -49,6 +49,10 @@ struct CBuildingLists {
     int32_t          manakopterHallCount[kPlayers];           /* +0x472AC */
     int32_t          manakopterHallTime[kPlayers];            /* +0x472D0: the game's +0x20 value, set by 0x425D50 for a hall */
 
+    /* 0x426D90 (thiscall, six stack arguments; ret 0x18): the wanted-height error of a new site (see CBuildingLists.cpp). */
+    uint32_t SiteHeightError(int x, int y, int kind, int owner, int subIndex, int wanted);
+    /* 0x427E30 (thiscall, five stack arguments; ret 0x14): the site test of a building (see CBuildingLists.cpp). */
+    int32_t SiteFit427E30(int x, int y, int kind, int subIndex, int commit);
     int FirstObject(int player, int kind); /* 0x426020 (ret 8) */
     /* 0x426090 (thiscall, two stack arguments: the player and the kind; ret 8): NextObject. The cursor of the pair, cursor[player][kind],
        moves on: the object it holds gives its next id (the word at +0x2A) when it is a building of kind 8 (the byte at +0xA); at the
@@ -109,5 +113,7 @@ void CC_THISCALL S4R_CBuildingLists_TakeOut(game::simulation::CBuildingLists *se
 int32_t CC_THISCALL S4R_CBuildingLists_CountOf(game::simulation::CBuildingLists *self, int player, int kind, int mode); /* 0x4261D0 (ret 0xC) */
 uint32_t CC_CDECL S4R_CBuildingLists_CountFor(uint32_t player, uint32_t kind, uint32_t mode); /* 0x508AD0 (ret 0) */
 uint32_t CC_CDECL S4R_CBuildingLists_FirstFor(uint32_t player, uint32_t kind); /* 0x508AF0 (ret 0) */
+uint32_t CC_THISCALL S4R_CBuildingLists_SiteHeightError426D90(game::simulation::CBuildingLists *self, int x, int y, int kind, int owner, int subIndex, int wanted); /* 0x426D90 (ret 0x18) */
+int32_t CC_THISCALL S4R_CBuildingLists_SiteFit427E30(game::simulation::CBuildingLists *self, int x, int y, int kind, int subIndex, int commit); /* 0x427E30 (ret 0x14) */
 
 #endif
