@@ -27,7 +27,7 @@ EBASE, DBASE = exe.OPTIONAL_HEADER.ImageBase, dll.OPTIONAL_HEADER.ImageBase
 
 FORWARDERS = [0x4268D0, 0x4268F0, 0x426910, 0x426930, 0x426950, 0x426970]
 TARGETS = [0x41E0B0, 0x436E20, 0x436FF0, 0x43D720, 0x43D5E0, 0x43A630]
-WANTED = {0x588820, 0x4036E0, 0x43CB10, 0x458000, 0x49A960, 0x457800, 0x457620, 0x49BEB0, 0x427610, 0x518730} | set(FORWARDERS)
+WANTED = {0x588820, 0x4036E0, 0x43CB10, 0x458000, 0x49A960, 0x457800, 0x457620, 0x49BEB0, 0x427610, 0x518730, 0x4AF230} | set(FORWARDERS)
 
 
 def read_hooks():
@@ -585,6 +585,70 @@ def fp_port_budget_address():
     return struct.unpack('<I', bytes(m.u.mem_read(0x0081FE18, 4)))[0]
 
 
+# --- CInputProcessor::RemoveId 0x4AF230 (thiscall, one stack argument: the id; ret 4) ---
+CIP_INSTANCE = 0x00794B98
+CIP_SIZE = 0x100
+CIP_VECTOR = CIP_INSTANCE + 0x70          # msvc6::Vector<uint16_t>: allocator byte, first at +4, last at +8, end at +0xC
+OBJECT_TABLE = 0x00738A4C                 # CObjectList: one ObjectBase pointer per id
+
+
+def scenario_removeid(m, ids, objects_present, removed_id):
+    """the selection holds ids (the vector), each id with an object (field14 at +0x14 set to 0x600) unless missing; the id
+    removed is removed. Returns the result, the instance bytes, the vector elements and the field14 of each object."""
+    n = len(ids)
+    buf = m.alloc(2 * max(n, 1) + 16)
+    for i, v in enumerate(ids):
+        m.u.mem_write(buf + 2 * i, struct.pack('<H', v))
+    m.w32(CIP_VECTOR + 4, buf)
+    m.w32(CIP_VECTOR + 8, buf + 2 * n)
+    m.w32(CIP_VECTOR + 0xC, buf + 2 * n)
+    objs = {}
+    for v in ids:
+        if v in objects_present:
+            obj = m.alloc(0x40)
+            m.w32(obj + 0x14, 0x600 | 0x10)      # the selection bits set, plus an unrelated bit kept
+            m.w32(OBJECT_TABLE + 4 * v, obj)
+            objs[v] = obj
+    try:
+        m.call(0x4AF230, CIP_INSTANCE, (removed_id,), 4)
+    except AssertionError as e:
+        return ('exception', str(e)[:120])
+    # eax is not compared: the original returns a leftover value that none of its 19 call sites reads (each writes eax
+    # first, or tests the result of the virtual call that follows); the function is void in the port
+    first = m.r32(CIP_VECTOR + 4)
+    last = m.r32(CIP_VECTOR + 8)
+    elems = b''
+    if first and last > first:
+        elems = bytes(m.u.mem_read(first, last - first))
+    fields = tuple(m.r32(objs[v] + 0x14) for v in sorted(objs))
+    return (None, bytes(m.u.mem_read(CIP_INSTANCE, CIP_SIZE)), elems, fields)
+
+
+def removeid_cases():
+    """the cases of the RemoveId check: (ids in the selection, which of them have an object, the id removed)"""
+    return [
+        ([5, 9, 12, 7, 3], {5, 9, 12, 7, 3}, 12),     # a present id from the middle
+        ([5, 9, 12, 7, 3], {5, 9, 12, 7, 3}, 5),      # the first element
+        ([5, 9, 12, 7, 3], {5, 9, 12, 7, 3}, 3),      # the last element
+        ([5, 9, 12, 7, 3], {5, 9, 12, 7, 3}, 44),     # not in the selection
+        ([5, 9, 12, 7, 3], {9, 12, 7, 3}, 5),         # in the selection, no object behind the id
+        ([5, 9, 12, 7, 3], {5, 9, 12, 7, 3}, 0),      # zero does nothing
+        ([5, 9, 12, 7, 3], {5, 9, 12, 7, 3}, -1),     # negative does nothing
+        ([42], {42}, 42),                             # the only element: the selection is emptied (0x4AF340, 0x4AF560)
+        ([42, 43], {42, 43}, 43),                     # the last of two
+        ([], {}, 7),                                  # an empty selection
+    ]
+
+
+def removeid_pair(case):
+    ids, present, removed = case
+    pair = []
+    for dll in (False, True):
+        m = Machine(dll)
+        pair.append(scenario_removeid(m, ids, present, removed & 0xFFFFFFFF))
+    return pair
+
+
 def main():
     rnd = random.Random(1)
     allok = True
@@ -716,6 +780,8 @@ def main():
         fp_outcomes[key] = fp_outcomes.get(key, 0) + 1
         allok &= compare('FindPath 0x518730 trial %d flags %X' % (trial, flags), pair)
     print('FindPath outcomes (exe run): %s' % sorted(fp_outcomes.items(), key=str))
+    for i, case in enumerate(removeid_cases()):
+        allok &= compare('RemoveId 0x4AF230 case %d %r' % (i, case[2]), removeid_pair(case))
     budget_port = fp_port_budget_address()
     for i, row in enumerate(fp_budget_chains(budget_port, 40)):
         allok &= compare('budget callback 0x519160 chain %d' % i, row)
