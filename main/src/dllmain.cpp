@@ -4077,6 +4077,7 @@ static const hooks::Hook kHooks[] = {
     {0x0046C500, {0x64, 0xA1, 0x00, 0x00, 0x00}, (void *)S4R_SelectionCounts46C500, "selection count record command (0x46C500; cdecl; record and flag; ret 0; SEH frame dropped)"},
     {0x004BA690, {0x6A, 0xFF, 0x68, 0x89, 0x6B}, (void *)S4R_GoodsStatisticRefresh4BA690, "statistic refresh of 0x7949B0 (0x4BA690; cdecl; no arguments; ret 0; SEH frame dropped)"},
     {0x004BA360, {0x6A, 0xFF, 0x68, 0x69, 0x6B}, (void *)S4R_PlayerStatSums4BA360, "per-player statistic sums (0x4BA360; thiscall; no stack arguments; ret 0; SEH frame dropped)"},
+    {0x004A1D00, {0x83, 0xEC, 0x20, 0xA1, 0x80}, (void *)S4R_CursorIndex4A1D00, "cursor index (0x4A1D00; cdecl; no arguments; SEH-free; returns the index or 0)"},
     {0x00515060, {0x64, 0xA1, 0x00, 0x00, 0x00}, (void *)S4R_CAITaskForce_CreateForPlayer515060, "task force factory (0x515060; cdecl; player 1..8 and a kind index; ret 0; SEH frame dropped)"},
     {0x0049A910, {0x8B, 0x54, 0x24, 0x04, 0x33}, (void *)S4R_CEcoSector_AddToWord24, "ecosector::CEcoSector::AddToWord24 (0x49A910)"},
     {0x00509890, {0x83, 0xEC, 0x08, 0x8B, 0x54}, (void *)S4R_CTiling_SectorOfEcoSector, "game::map::CTiling::SectorOfEcoSector (0x509890)"},

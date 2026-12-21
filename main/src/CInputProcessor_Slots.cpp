@@ -5525,3 +5525,44 @@ void CC_CDECL S4R_SelectionCounts46C500(void *record, uint32_t eventFlag)
     }
     S4R_NO_TAIL_JUMP();
 }
+
+/* 0x4A1D00: the cursor index (cdecl, no arguments). See the declaration in CInputProcessor.hpp. */
+uint32_t CC_CDECL S4R_CursorIndex4A1D00(void)
+{
+    const uint32_t player = *reinterpret_cast<const uint32_t *>(uintptr_t(0x007D2080u));
+    uint32_t x = 0;
+    uint32_t y = 0;
+    const uintptr_t self = *reinterpret_cast<const uintptr_t *>(uintptr_t(0x00A32A04u));
+    ((void(CC_THISCALL *)(void *, uint32_t *, uint32_t *))0x004CA970u)(reinterpret_cast<void *>(self), &x, &y);
+    const uint32_t width = *reinterpret_cast<const uint32_t *>(uintptr_t(0x006829A8u));
+    if (!(x < width && y < width)) {
+        S4R_NO_TAIL_JUMP();
+        return 0;
+    }
+    const uint32_t count = *reinterpret_cast<const uint16_t *>(uintptr_t(0x0066E5FAu));
+    const uint8_t *const cells = *reinterpret_cast<const uint8_t *const *>(uintptr_t(0x009A4124u));
+    const uint8_t *const objects = *reinterpret_cast<const uint8_t *const *>(uintptr_t(0x00681DFCu));
+    for (uint32_t i = 0; i <= count; ++i) {
+        const int8_t dx = *reinterpret_cast<const int8_t *>(uintptr_t(0x0066E6ECu + 4u * i));
+        const int8_t dy = *reinterpret_cast<const int8_t *>(uintptr_t(0x0066E6EDu + 4u * i));
+        const uint32_t nx = x + static_cast<uint32_t>(static_cast<int32_t>(dx));
+        const uint32_t ny = y + static_cast<uint32_t>(static_cast<int32_t>(dy));
+        if (!(nx < width && ny < width)) {
+            continue;
+        }
+        const uint32_t idx = width * ny + nx;
+        const uint16_t cell = *reinterpret_cast<const uint16_t *>(cells + 2u * idx);
+        const uint32_t owner = *reinterpret_cast<const uint32_t *>(uintptr_t(0x009040F8u) + 20u * cell) & 0xFu;
+        if (owner != player) {
+            continue;
+        }
+        const uint16_t id = *reinterpret_cast<const uint16_t *>(objects + 2u * idx);
+        const uint32_t high = *reinterpret_cast<const uint32_t *>(uintptr_t(0x009040FCu) + 20u * id) >> 16;
+        if (high != 0u) {
+            S4R_NO_TAIL_JUMP();
+            return high;
+        }
+    }
+    S4R_NO_TAIL_JUMP();
+    return 0;
+}
