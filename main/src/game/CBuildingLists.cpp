@@ -500,3 +500,85 @@ int32_t CC_THISCALL S4R_CBuildingLists_SiteFit427E30(CBuildingLists *self, int x
     S4R_NO_TAIL_JUMP();
     return r;
 }
+
+/* 0x424750 (thiscall, five stack arguments x, y, player, kind, flag; ret 0x14). Places one building of the given kind for the
+   player. Returns 0 when the building count reached 4000, after a kind 0x50 placement that found a first object, and otherwise
+   the new building's object id. The stack-frame cleanups of the original (the role's destructor and the block free, run by the
+   handler at 0x5B2693) are not modelled: exceptions from the calls below propagate without them. The pending role move (0x428C70)
+   is written out inline: the byte moves out of the source and the pointer is copied.
+   The unported callees are called at their original addresses. */
+uint32_t CBuildingLists::PlaceBuilding424750(int x, int y, int player, int kind, int flag)
+{
+    if (buildingCount >= 0xFA0) {
+        return 0;
+    }
+    bool okFlag = false;
+    if (kind == 0x50) {
+        if (FirstObject(player, 0x50) != 0) {
+            okFlag = true;
+        }
+        const uint32_t packed = (static_cast<uint32_t>(y) << 16) + static_cast<uint32_t>(x);
+        /* 0x428B90: thiscall, two stack arguments (packed position, player); returns a byte */
+        const uint8_t placed = ((uint8_t(CC_THISCALL *)(void *, uint32_t, int32_t))0x00428B90u)(this, packed, player);
+        if (placed == 0u) {
+            BBSupportTracePrintF(1, "Couldn't build ManakopterHall at pos %d,%d for player %d", x, y, player);
+        }
+    }
+    ++buildingCount;
+
+    /* 0x424AF0: cdecl, three arguments (kind, the player's word of 0x7D19B4, flag); the result is the pending role */
+    const uint32_t roleResult = ((uint32_t(CC_CDECL *)(int32_t, uint32_t, int32_t))0x00424AF0u)(
+        kind, *reinterpret_cast<const uint32_t *>(0x007D19B4u + static_cast<uint32_t>(player) * 0x30u), flag);
+    uint8_t pendingByte = roleResult != 0u ? 1u : 0u;
+    void *pendingPtr = reinterpret_cast<void *>(roleResult);
+
+    const int id = S4R_CObjectList_AllocId();
+    void *const block = S4R_CBuildingLists_AllocBlock(0x68);
+
+    game::simulation::CBuilding *obj = nullptr;
+    if (block != nullptr) {
+        /* 0x428C70: move the pending role into the temporary: the byte is copied and the source byte cleared */
+        const uint8_t movedByte = pendingByte;
+        pendingByte = 0u;
+        void *const movedPtr = pendingPtr;
+        obj = S4R_CBuilding_Construct(static_cast<game::simulation::CBuilding *>(block), x, y, kind, player, movedByte,
+                                      static_cast<game::roles::IBuildingRole *>(movedPtr), id);
+    }
+
+    /* a null block (out of memory) faults here, as the original does */
+    const uint16_t kindWord = *reinterpret_cast<const uint16_t *>(reinterpret_cast<const uint8_t *>(obj) + 0xC);
+    int32_t owned = 0;
+    if (flag == 0) {
+        owned = 1;
+        /* 0x41F570: thiscall, no arguments, on the new object */
+        ((void(CC_THISCALL *)(void *))0x0041F570u)(obj);
+        /* 0x4B92C0: thiscall on the object at 0x795938, three arguments (player, kind word, 1) */
+        ((void(CC_THISCALL *)(void *, int32_t, int32_t, int32_t))0x004B92C0u)(reinterpret_cast<void *>(0x00795938u), player,
+                                                                              static_cast<int32_t>(kindWord), 1);
+        *reinterpret_cast<uint32_t *>(reinterpret_cast<uint8_t *>(obj) + 0x14) |= 0x10000u;
+    }
+    PushFront(player, static_cast<int32_t>(kindWord), static_cast<uint32_t>(id));
+
+    /* 0x426250: thiscall, four arguments (player, kind word, owned, 1) */
+    ((void(CC_THISCALL *)(void *, int32_t, int32_t, int32_t, int32_t))0x00426250u)(this, player, static_cast<int32_t>(kindWord),
+                                                                                    owned, 1);
+    if (okFlag) {
+        const int32_t savedHallTime = manakopterHallTime[player];
+        /* 0x425D50: thiscall, three arguments (x, y, player) */
+        ((void(CC_THISCALL *)(void *, int32_t, int32_t, int32_t))0x00425D50u)(this, x, y, player);
+        manakopterHallTime[player] = savedHallTime;
+        /* the pending role was moved above, so the original's release of it (the vtable call) does not run */
+        return 0;
+    }
+    /* the original returns ebx, which 0x424897 reloads with the object id (the caller indexes the object table with it) */
+    return static_cast<uint32_t>(id);
+}
+
+/* 0x424750 (thiscall, five stack arguments; ret 0x14) */
+uint32_t CC_THISCALL S4R_CBuildingLists_PlaceBuilding424750(game::simulation::CBuildingLists *self, int x, int y, int player, int kind, int flag)
+{
+    const uint32_t r = self->PlaceBuilding424750(x, y, player, kind, flag);
+    /* not a tail call: a jump at the end would hide this function's ret 0x14 from tools/checkrets.py */
+    S4R_NO_TAIL_JUMP();
+    return r;
+}
