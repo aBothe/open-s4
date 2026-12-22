@@ -9,6 +9,7 @@
  * so a stored value equals the original's up to the rounding of a double sum of two floats (exact in practice).
  */
 #include "engine/gfxengine/GfxEngineGlobals.hpp"
+#include "engine/gfxengine/landscape/SoftwareTriangle.hpp"
 #include "engine/gfxengine/landscape/Triangles.hpp"
 #include "engine/gfxengine/landscape/BodyMath.hpp"
 #include "engine/gfxengine/landscape/Globals.hpp"
@@ -17,9 +18,6 @@
 namespace engine::gfxengine::landscape {
 
 namespace {
-
-/* cdecl, five stack arguments, the caller cleans (add esp,0x14): 0x18C2E8CB (args esi, ebx, ebx+0x20, [0x18CA11E0], 8) */
-typedef void(CC_CDECL *TileHelperFn)(uint32_t a, uint32_t b, uint32_t c, int32_t d, int32_t e);
 
 /* stdcall, three stack arguments, the callee cleans: vtable slot 0x8C of the sub-object at device+0x14 */
 typedef void(CC_STDCALL *TileDeviceFn3)(void *self, uint32_t a, uint32_t b);
@@ -57,7 +55,7 @@ void TextureBatch::SelectSecond(uint8_t *device, uint32_t index)
                 do {
                     uint32_t ebx = esi + 0x20;                    /* lea ebx,[esi+0x20] */
                     /* 0x18C27B1F..0x18C27B2E: helper(esi, ebx, ebx+0x20, [0x18CA11E0], 8), cdecl */
-                    ((TileHelperFn)0x18C2E8CB)(esi, ebx, ebx + 0x20, GAME_VAR(int32_t, 0x18CA11E0), 8);
+                    SoftwareTriangle::Draw(esi, ebx, ebx + 0x20, GAME_VAR(int32_t, 0x18CA11E0), 8);
                     /* 0x18C27B33..0x18C27B43: esi += 0x60; loop while esi < [0x18CA11D8] (unsigned) */
                     esi += 0x60;
                 } while (esi < VertexEnd());

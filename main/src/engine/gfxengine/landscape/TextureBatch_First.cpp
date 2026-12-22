@@ -18,7 +18,7 @@
  * The float constants sit in .data beyond the raw data of the file (zero at load); they are read at run time.
  *
  * Helpers called (addresses in the original):
- *   0x18C2E8CB  cdecl, five stack arguments (caller pops 0x14)
+ *   0x18C2E8CB  SoftwareTriangle::Draw (the port)
  *   0x18C0FC80  cdecl ReportError(hr, what), in GfxEngineGlobals.hpp
  *   object at [this+0x14] (and the object at [this+0x48 + index*4]): vtable slot 0x44 (thiscall, no arguments, dword
  *   result), vtable slot 0x64 (stdcall, six arguments, callee pops), vtable slot 0x8C (stdcall, three arguments)
@@ -27,6 +27,7 @@
  * single float additions, so the C float results match the stored values.
  */
 #include "engine/gfxengine/GfxEngineGlobals.hpp"
+#include "engine/gfxengine/landscape/SoftwareTriangle.hpp"
 #include "engine/gfxengine/landscape/Triangles.hpp"
 #include "engine/gfxengine/landscape/BodyMath.hpp"
 #include "engine/gfxengine/landscape/Globals.hpp"
@@ -35,9 +36,6 @@
 namespace engine::gfxengine::landscape {
 
 namespace {
-
-/* cdecl, five stack arguments, the caller pops 0x14: 0x18C2E8CB (the record helper of the fill pass) */
-typedef void(CC_CDECL *RecordHelperFn)(uint32_t a, uint32_t b, uint32_t c, uint32_t d, uint32_t e);
 
 /* thiscall, no stack arguments, dword result: vtable slot 0x44 of the object in ecx */
 typedef uint32_t(CC_THISCALL *ObjSlot44Fn)(void *self);
@@ -113,7 +111,7 @@ void TextureBatch::SelectFirst(uint8_t *self, int32_t index)
             if (x < VertexEnd()) {                         /* 0x18C278F5: jae 0x18C279DA */
                 do {
                     /* 0x18C278FF..0x18C2790E */
-                    ((RecordHelperFn)(uintptr_t)0x18C2E8CBu)(
+                    SoftwareTriangle::Draw(
                         x, x + 0x20u, x + 0x40u, TexturePixels(), 8u);
                     /* 0x18C27913..0x18C27923 */
                     x += 0x60u;
