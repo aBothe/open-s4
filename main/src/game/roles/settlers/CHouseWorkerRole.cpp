@@ -69,7 +69,7 @@ namespace settlers {
 namespace {
 
 /* the goal of a settler: the lookup (kind, word) goes to the settler's slot 0x70 */
-void SendGoal(game::simulation::ObjectBase *settler, unsigned kind, uint16_t word)
+void SendGoal(game::simulation::ObjectBase *settler, game::RaceKind kind, uint16_t word)
 {
     GoalTable::Send(settler, kind, word);
 }
@@ -212,7 +212,7 @@ void CHouseWorkerRole::WalkTarget(game::simulation::ObjectBase *settler)
 /* 0x44F720 (thiscall, two arguments: the settler, the event; ret 8) */
 void CHouseWorkerRole::HandleEvent(game::simulation::ObjectBase *settler, RoleEvent *ev)
 {
-    unsigned kind = settler->byte20 & 0xF;
+    const game::RaceKind kind = settler->Race();
     unsigned word0C = settler->type;
 
     switch (ev->type) {
@@ -284,7 +284,7 @@ void CHouseWorkerRole::ClearWalk(game::simulation::ObjectBase *settler)
 /* 0x44F040 (thiscall, one argument: the settler; ret 4): the walker of the settler's player; the walker's slot 2 gets (-1, 0) */
 void *CHouseWorkerRole::MakeWalker(game::simulation::ObjectBase *settler)
 {
-    int player = (int)(MovingOf(settler).byte20 >> 4);
+    int player = (int)(MovingOf(settler).Player());
     void *walker = S4R_CWalking_Create(1, player);
     static_cast<game::movement::CWalking *>(walker)->SetPosition(-1, 0); /* slot 2 (0x523A20), a direct call */
     return walker;

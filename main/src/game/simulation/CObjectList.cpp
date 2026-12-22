@@ -94,13 +94,13 @@ ObjectBase *CObjectList::SettlerWithField14Bit2000000(uint32_t id)
 }
 
 /* 0x4B7A90 (cdecl, two arguments, plain ret): the building of the id when bit 0x04000000 of field14 is clear and the high
-   nibble of byte20 (+0x20) is the group; null otherwise */
+   nibble of playerAndRace (+0x20) is the group; null otherwise */
 ObjectBase *CObjectList::BuildingOfGroupWithoutField14Bit4000000(uint32_t id, uint32_t group)
 {
     ObjectBase *object = Instance()[id];
     if (object == nullptr || object->kind != ObjectKind::Building || object->HasFlag(ObjectFlags::OutOfAction))
         return nullptr;
-    if ((static_cast<uint32_t>(object->byte20) >> 4) != group)
+    if ((object->Player()) != group)
         return nullptr;
     return object;
 }

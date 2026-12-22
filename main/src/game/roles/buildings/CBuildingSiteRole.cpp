@@ -227,8 +227,8 @@ void CBuildingSiteRole::Init(int unused)
    goes to tableEntry, and its bytes +7, +3, +2 and +4 to byte190, need7, need32 and need14. Returns the record. */
 const uint8_t *CBuildingSiteRole::SelectTableEntry(game::simulation::ObjectBase *obj)
 {
-    const uint32_t kind = obj->byte20 & 0xFu;
-    const uint32_t index = kind * 83u + static_cast<game::simulation::CBuilding *>(obj)->buildingType;
+    const game::RaceKind kind = obj->Race();
+    const uint32_t index = static_cast<unsigned>(kind) * 83u + static_cast<game::simulation::CBuilding *>(obj)->buildingType;
     const uintptr_t entryAddress = 0x0068CFB0u + index * 848u;
     const uint8_t *entry = reinterpret_cast<const uint8_t *>(entryAddress);
     tableEntry = reinterpret_cast<void *>(entryAddress);
@@ -253,8 +253,8 @@ void CBuildingSiteRole::Slot6(game::simulation::ObjectBase *obj)
     delivered32 = 0;
     delivered14 = 0;
 
-    const uint32_t kind = obj->byte20 & 0xFu;
-    field1A8 = static_cast<int32_t>(((uint32_t (CC_THISCALL *)(void *, uint32_t, uint32_t, uint32_t))0x00585FA0)(resources::CGfxManager::Current(), kind, 0x35u, 2u));
+    const game::RaceKind kind = obj->Race();
+    field1A8 = static_cast<int32_t>(((uint32_t (CC_THISCALL *)(void *, uint32_t, uint32_t, uint32_t))0x00585FA0)(resources::CGfxManager::Current(), static_cast<unsigned>(kind), 0x35u, 2u));
 
     const uint32_t needSum = static_cast<uint32_t>(need7) + static_cast<uint32_t>(need32) + static_cast<uint32_t>(need14);
     const int32_t divisor = static_cast<int32_t>(needSum * 200u);
@@ -275,7 +275,7 @@ void CBuildingSiteRole::Slot6(game::simulation::ObjectBase *obj)
        Passing only the first two left the other two as stack leftovers; the AI event handler 0x515490 used that third value as an
        object id (an access violation in AttachRecord for a heap pointer). */
     ((void (CC_THISCALL *)(void *, uint32_t, uint32_t, uint32_t, uint32_t))vt[11])(
-        manager, 5u, static_cast<uint32_t>(obj->byte20 >> 4), static_cast<uint32_t>(obj->id), 0u);
+        manager, 5u, obj->Player(), static_cast<uint32_t>(obj->id), 0u);
 }
 
 /* 0x42C6D0 (thiscall, no arguments; ret 0): virtual slot 9. The helper 0x42AC60 (no arguments) gives a count n; if n is
@@ -369,7 +369,7 @@ void game::roles::buildings::CBuildingSiteRole::StepAndDraw(game::simulation::CB
     }
     const uint32_t value = 0xFFFFu - step;
     record.progress = value <= 0xFFFFu ? value : 0u;
-    GetBuildingImage(resources::CGfxManager::Current(), &record, building.RaceIndex(), building.buildingType, flags, nullptr);
+    GetBuildingImage(resources::CGfxManager::Current(), &record, building.Race(), building.buildingType, flags, nullptr);
 }
 
 void CBuildingSiteRole::NoOpSlot23(int a, int b)

@@ -58,7 +58,7 @@ public:
        +0x1D is set to 1. */
     bool SetTarget(int unused, unsigned targetId);
 
-    /* 0x42DD10 (thiscall, one argument: the object; ret 4): virtual slot 7. Reads the object's byte20 & 0xF (the kind, a) and
+    /* 0x42DD10 (thiscall, one argument: the object; ret 4): virtual slot 7. Reads the object's playerAndRace & 0xF (the kind, a) and
        word0C (w); the table entry of index 83 * a + w (848 bytes each, from 0x68CFB0) goes to +0x178 (in pad178, its name is
        not known), then +0x17C takes GfxBuildingFrames(gfx, a, the role's dword at +0xC8). The +0xC8 field is not named yet. */
     /* 0x42E120 (thiscall, two arguments: the object and the out block; ret 8): virtual slot 5. See the .cpp */

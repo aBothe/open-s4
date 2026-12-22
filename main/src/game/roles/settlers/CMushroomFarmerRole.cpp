@@ -135,7 +135,7 @@ void CMushroomFarmerRole::WorkStep(game::simulation::ObjectBase *settler)
         }
     } else {
         /* the deco pool entry of the settler's kind (+0x20 low nibble) and its word at +0x0C; the table at 0x72E154 */
-        uint32_t index = 11u * (settler->type + 70u * (settler->byte20 & 0xF));
+        uint32_t index = 11u * (settler->type + 70u * (static_cast<unsigned>(settler->Race())));
         uint8_t *entry = *reinterpret_cast<uint8_t **>(0x0072E154 + index * 4);
         int x = (static_cast<int>(settler->pos) & 0xFFFF) - static_cast<int8_t>(entry[0x0D]);
         int y = (static_cast<int>(settler->pos) >> 16) - static_cast<int8_t>(entry[0x0E]);
@@ -260,7 +260,7 @@ void CC_THISCALL S4R_CMushroomFarmerRole_ReregisterWalkerSlot11(game::roles::set
    returns the walker. The this pointer is not read. */
 void *game::roles::settlers::CMushroomFarmerRole::MakeWalker(game::simulation::ObjectBase *settler)
 {
-    unsigned player = settler->byte20 >> 4;
+    unsigned player = settler->Player();
     void *walker = S4R_CWalking_Create(MUSHROOM_WALKER_TYPE, (int)player);
     static_cast<game::movement::CWalking *>(walker)->SetPosition(-1, 0); /* slot 2 (0x523A20), a direct call */
     return walker;
@@ -368,7 +368,7 @@ static void MushroomReleaseToFinder(game::roles::settlers::CMushroomFarmerRole *
    9 entries): 1 and 2 object goals, 6 the entity goal, 9 release; 3, 4, 5, 7, 8 and the others set the EventPending flag. */
 void game::roles::settlers::CMushroomFarmerRole::HandleEvent(game::simulation::ObjectBase *settler, game::roles::RoleEvent *ev)
 {
-    const unsigned kind = settler->byte20 & 0xF;
+    const game::RaceKind kind = settler->Race();
 
     if (ev->type == 9) {
         MushroomReleaseToFinder(this, settler);

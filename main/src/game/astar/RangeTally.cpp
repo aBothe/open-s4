@@ -71,7 +71,7 @@ void RangeTally::Count(uint32_t *out, int32_t x, int32_t y, int32_t radius, int3
                 if (SectorOfRecord(tileA[width * row + col]) == key) {
                     const int32_t dist = game::map::HexDistance(col - x, row - y);
                     if (dist <= radius) {
-                        const uint32_t g = o->OwnerPlayer();
+                        const uint32_t g = o->Player();
                         const int32_t bit = static_cast<int32_t>(1u << (g & 31u)) >> 1;
                         const uint32_t notAlly = (static_cast<uint32_t>(bit) & slot[kSlotMask]) != 0 ? 0u : 1u;
                         const uint32_t own = g == static_cast<uint32_t>(player) ? 1u : 0u;
@@ -133,7 +133,7 @@ void RangeTally::CountLinked(uint32_t *out, int32_t x, int32_t y, int32_t radius
                     const int32_t dy = row - y;
                     const int32_t dist = game::map::HexDistance(dx, dy);
                     if (dist <= radius) {
-                        const uint32_t g = obj->OwnerPlayer();
+                        const uint32_t g = obj->Player();
                         const int32_t bit = static_cast<int32_t>(1u << (g & 31u)) >> 1;
                         const uint32_t notAlly = (static_cast<uint32_t>(bit) & at(0x20)) != 0 ? 0u : 1u;
                         const uint32_t own = g == static_cast<uint32_t>(player) ? 1u : 0u;

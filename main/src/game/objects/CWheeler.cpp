@@ -35,13 +35,13 @@ game::simulation::DrawRecord *game::simulation::CWheeler::StepAndDraw()
     DrawRecord &record = DrawRecord::Instance();
     resources::CGfxManager *gfx = resources::CGfxManager::Current();
     uintptr_t *out = reinterpret_cast<uintptr_t *>(&record);
-    const uint8_t race = byte20 & 0x0Fu;
+    const game::RaceKind race = Race();
 
     if (turnDistance != 0) {
         ((void(CC_THISCALL *)(void *))VFUNC(this, 46))(this);
     } else {
         const uint32_t job = gfxJob;
-        S4R_GfxGetImage30(gfx, out, race, job, static_cast<int8_t>(heading), frame, 0u, 0);
+        S4R_GfxGetImage30(gfx, out, static_cast<unsigned>(race), job, static_cast<int8_t>(heading), frame, 0u, 0);
     }
 
     StoreMoverRecord(record, 4);

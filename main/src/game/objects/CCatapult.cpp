@@ -303,14 +303,13 @@ uint32_t game::simulation::CCatapult::LevelTableEntry()
     if (rec == nullptr) {
         return 0;
     }
-    const uint32_t flags = byte20;
-    if ((flags & 0xFu) == 1u) {
+    if (Race() == game::RaceKind::Vikings) {
         uint8_t *g = *reinterpret_cast<uint8_t **>(0x5D78ACu);
         int32_t n = *reinterpret_cast<int32_t *>(g + 8);
         if (n <= 0) {
             n = 1;
         }
-        const uint32_t w = (flags & 0xFFu) >> 4;
+        const uint32_t w = Player();
         uint32_t r = ((uint32_t(CC_CDECL *)(uint32_t))0x4B72F0u)(w);
         const uint32_t cap = static_cast<uint32_t>(n) * 40u;
         if (cap == 0) {

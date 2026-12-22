@@ -4,6 +4,7 @@
 #define S4R_OBJECTBASE_HPP
 
 #include "msvc6.h"
+#include "game/RaceKind.hpp"
 #include "msvc6_stream.h"
 #include "game/simulation/ObjectProperties.hpp"
 #include "game/objects/ObjectKind.hpp"
@@ -45,7 +46,7 @@ public:
     void Save(msvc6::OStream &stream);
 
     /* 0x472610 (thiscall, one argument: the stream; ret 4): the loader constructor, the reverse of Save (ObjectBase_Load.cpp):
-       id, word0C, pos, then the bytes health, kind and byte20, field14 and serial; the object is registered in the table
+       id, word0C, pos, then the bytes health, kind and playerAndRace, field14 and serial; the object is registered in the table
        without a new serial (0x475FE0 with flag 0). Returns this. */
     ObjectBase *Load(void *stream);
 
@@ -125,9 +126,16 @@ public:
     /* the low nibble of the flags; the meaning of the values is not known */
     unsigned FlagClass() const { return Bits(flags & ObjectFlags::ClassMask); }
 
-    /* byte20 is read as two halves: the high nibble is the owning player, the low nibble the race index of the type tables */
-    unsigned OwnerPlayer() const { return byte20 >> 4; }
-    unsigned RaceIndex() const { return byte20 & 0xF; }
+    /* playerAndRace in halves: the owning player, and the race */
+    unsigned Player() const { return playerAndRace >> 4; }
+    RaceKind Race() const { return static_cast<RaceKind>(playerAndRace & 0x0F); }
+    void SetPlayer(unsigned player) { playerAndRace = static_cast<uint8_t>((player << 4) | (playerAndRace & 0x0F)); }
+    void SetRace(RaceKind race)
+    {
+        playerAndRace = static_cast<uint8_t>((playerAndRace & 0xF0) | static_cast<uint8_t>(race));
+    }
+    static constexpr uint32_t kNotListed = 0xFFFF;
+    bool IsListed() const { return cellLinks != kNotListed; }
 
     /* The fields. The registry view (hdr, ObjectProperties.hpp) and the named fields are the same bytes: the union puts
        (ObjectProperties.hpp lists which of these bytes CWalking uses for another meaning: SHARED BY TWO TYPES)
@@ -153,8 +161,15 @@ public:
             ai::taskforce::CAITaskForceMember *aiMember; /* +0x10: the object's AI record, owned (made by 0x508400); null when none */
             ObjectFlags flags;    /* +0x14 */
             map::MapPosition pos;      /* +0x18: the position in whole cells (game/map/MapPosition.hpp) */
-            uint32_t  field1C;    /* +0x1C: 0xFFFF when not listed */
-            uint8_t   byte20;     /* +0x20 */
+            /* +0x1C: the links of the object's cell list (CWalking); together 0xFFFF (kNotListed) when not listed */
+            union {
+                uint32_t cellLinks;
+                struct {
+                    uint16_t prevId;
+                    uint16_t nextId;
+                };
+            };
+            uint8_t   playerAndRace; /* +0x20: the owner player (high nibble) and the race (low nibble) */
             /* +0x21: health. A unit's current health. Settlers are capped by the per-type table at 0x72E14A (the
                "Hitpoints" value) and tower doors by the MaxTowerDoorHealth global at 0x72C3E8. Written by SubHealth
                (0x4728D0: the damage, the death handler 0x476070 at zero) and AddHealth (0x472890); read by GetHealth

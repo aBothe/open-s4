@@ -433,7 +433,7 @@ uint8_t ISettlerRole::ReleaseBase(game::simulation::ObjectBase *settler, int val
 
     /* the original calls ObjectBase::CellIndex here and discards the result (a pure computation: left out) */
     if (settler->FlagClass() == 0) {
-        if (::game::map::TileRecord::At(game::map::Landscape::Get().TileIds()[settler->CellIndex()]).OwningPlayer() != (uint32_t)(settler->byte20 >> 4)) {
+        if (::game::map::TileRecord::At(game::map::Landscape::Get().TileIds()[settler->CellIndex()]).OwningPlayer() != (uint32_t)(settler->Player())) {
             /* mismatch: the settler becomes a flee role (the role's memory is 0x2C bytes) */
             void *mem = operator new(0x2C);
             auto *flee = mem != nullptr ? S4R_CFleeRole_Construct(reinterpret_cast<game::roles::settlers::CFleeRole *>(mem)) : nullptr;
@@ -499,7 +499,7 @@ void ISettlerRole::WalkStep(game::simulation::ObjectBase *settler)
     if (word8 == 0)
         return;
 
-    uint8_t &walkByte = MovingOf(settler).frame;                   /* the settler's walk byte (ObjectBase pad22, not named) */
+    uint8_t &walkByte = MovingOf(settler).frame;                   /* the settler's animation frame (+0x24) */
     uint16_t walkIndex = MovingOf(settler).gfxJob;  /* the walk record index (the settler's word +0x26) */
 
     int index = (int)state - 1;
@@ -685,7 +685,7 @@ void ISettlerRole::StartWalkTasks(game::simulation::ObjectBase *settler, game::t
 
     /* the Gfx sequence: the first job of the settler's race and sequence word, then its frame count */
     resources::CGfxManager *gfx = resources::CGfxManager::Current();
-    int race = MovingOf(settler).byte20 & 0xF;
+    const int race = static_cast<int>(MovingOf(settler).Race());
     unsigned first = S4R_GfxSettlerFirstJob(gfx, race, MovingOf(settler).type);
     unsigned frames = S4R_GfxSettlerFrames(gfx, race, static_cast<int>(first), 2);
 

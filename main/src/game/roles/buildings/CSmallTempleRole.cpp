@@ -37,8 +37,8 @@ namespace {
 /* the building-type entry of an object: index Y = 83 * kind + word0C (kind = the byte at +0x20 and 0xF), entry = table + 848 * Y */
 uint8_t *SmallTempleEntryFor(game::simulation::ObjectBase *obj)
 {
-    unsigned kind = obj->byte20 & 0xF;
-    unsigned y = 83 * kind + obj->type;
+    const game::RaceKind kind = obj->Race();
+    unsigned y = 83 * static_cast<unsigned>(kind) + obj->type;
     return BuildingTypeEntry(y);
 }
 
@@ -150,7 +150,7 @@ uint32_t ReadDwordAt(const uint8_t *p)
 void game::roles::buildings::CSmallTempleRole::StepAndDraw(game::simulation::CBuilding &building, game::simulation::DrawRecord &record)
 {
     DrawBuilding(building, record);
-    const uint32_t player = building.OwnerPlayer();
+    const uint32_t player = building.Player();
     StorePlayerColour(record, player);
     StoreLevelImage(record);
     StoreBaseImages(record, player);

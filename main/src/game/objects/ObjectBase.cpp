@@ -32,8 +32,8 @@ ObjectBase *ObjectBase::Construct(int id)
     aiMember = nullptr;
     this->flags = ObjectFlags{};
     pos = 0;
-    field1C = 0xFFFF;
-    byte20 = 0;
+    cellLinks = kNotListed;
+    playerAndRace = 0;
     health = 0;
     vtbl = Vtable();
     CObjectList::Instance().Register(id, this, true);

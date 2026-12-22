@@ -111,7 +111,7 @@ void CBuilderRole::ReleaseWalkAndClear(game::movement::CWalking *walk)
 /* 0x444CE0 (thiscall, one argument: the settler; ret 4; returns the walk) */
 game::movement::CWalking *CBuilderRole::CreateWalk(game::simulation::ObjectBase *settler)
 {
-    int kind = (uint8_t)settler->byte20 >> 4;
+    int kind = (uint8_t)settler->Player();
     game::movement::CWalking *walk = game::movement::CWalking::Create(1, kind);
     walk->SetPosition(-1, 0); /* slot 2 (0x523A20), the same function in all five walker vtables: a direct call */
     return walk;
@@ -220,7 +220,7 @@ void CBuilderRole::HandleEvent(game::simulation::ObjectBase *settler, RoleEvent 
            (bug of the original kept: byte2C takes its low byte, the stale word of this frame) */
         ORIG_42BF30(ManagerOf(target), xy);
         game::roles::ISettlerRole::SetTargetPos(settler, xy[0], xy[1]);
-        GoalTable::Send(settler, settler->byte20 & 0xF, BUILDER_GOAL_WORD);
+        GoalTable::Send(settler, settler->Race(), BUILDER_GOAL_WORD);
         byte2C = (uint8_t)xy[2];
         return;
     }

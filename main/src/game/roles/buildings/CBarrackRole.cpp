@@ -113,9 +113,9 @@ int CBarrackRole::ReturnConstSlot28()
    +0xC of the object; the record is 848 (0x350) bytes. */
 void CBarrackRole::SelectFootprint(game::simulation::ObjectBase *obj)
 {
-    uint8_t kind = obj->byte20 & 0xF;
+    const game::RaceKind kind = obj->Race();
     uint16_t word0C = obj->type;
-    uint32_t index = BARRACK_FOOTPRINT_KIND * kind + word0C;
+    uint32_t index = BARRACK_FOOTPRINT_KIND * static_cast<unsigned>(kind) + word0C;
     footprint = BARRACK_FOOTPRINTS + BARRACK_FOOTPRINT_SIZE * index;
 }
 

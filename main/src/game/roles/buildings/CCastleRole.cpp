@@ -81,7 +81,7 @@ constexpr uint32_t CASTLE_JOB  = 0xAD;
 void game::roles::buildings::CCastleRole::StepAndDraw(game::simulation::CBuilding &building, game::simulation::DrawRecord &record)
 {
     GAME_VAR(uint32_t, CASTLE_JOBS) = CASTLE_JOB;
-    GetBuildingImage(resources::CGfxManager::Current(), &record, building.RaceIndex(), building.type, 1,
+    GetBuildingImage(resources::CGfxManager::Current(), &record, building.Race(), building.type, 1,
                      reinterpret_cast<void *>(CASTLE_JOBS));
     const uint32_t kept = record.word20;
     reinterpret_cast<CMilitaryBuildingRole *>(this)->StepAndDraw(building, record); /* 0x432CA0 */

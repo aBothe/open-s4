@@ -38,7 +38,7 @@ namespace buildings {
 void game::roles::buildings::CGatherBuildingRole::StepAndDraw(game::simulation::CBuilding &building, game::simulation::DrawRecord &record)
 {
     DrawBuilding(building, record);
-    StoreBaseImages(record, building.OwnerPlayer());
+    StoreBaseImages(record, building.Player());
     game::simulation::DrawRecord::PileImage *next = record.piles;
     AddObjectRecord(foundId, next);
 }
@@ -122,8 +122,8 @@ void CGatherBuildingRole::Slot6(game::simulation::ObjectBase *obj)
     foundId = static_cast<uint16_t>(id);
     GivePileToOwner(CObjectList::Instance()[foundId], obj->id);
 
-    uint8_t kind = obj->byte20 & 0xF;
-    int32_t index = 11 * static_cast<int8_t>(tbl[0x1DE]) + 770 * kind;
+    const game::RaceKind kind = obj->Race();
+    int32_t index = 11 * static_cast<int8_t>(tbl[0x1DE]) + 770 * static_cast<unsigned>(kind);
     uint8_t *record = reinterpret_cast<uint8_t *>(static_cast<uintptr_t>(reinterpret_cast<uint32_t *>(0x0072E154)[index]));
     field20 = *reinterpret_cast<uint32_t *>(record);
 
@@ -180,8 +180,8 @@ int CGatherBuildingRole::ReturnSixSlot28()
 /* 0x430630 (thiscall, one argument: the building object; ret 4): virtual slot 7, the type setter (see the header) */
 void CGatherBuildingRole::SetType(game::simulation::ObjectBase *building)
 {
-    uint32_t a = building->byte20 & 0xF;
-    uint32_t e = 83 * a + building->type;
+    const game::RaceKind a = building->Race();
+    uint32_t e = 83 * static_cast<unsigned>(a) + building->type;
     typeEntry = reinterpret_cast<uint8_t *>(0x0068CFB0) + 848 * e;
     int32_t kind = static_cast<int8_t>(reinterpret_cast<uint8_t *>(typeEntry)[0x1DE]);
     int32_t idx = 11 * kind + 770 * static_cast<int32_t>(a);

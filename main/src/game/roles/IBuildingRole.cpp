@@ -34,9 +34,9 @@ namespace roles {
 namespace {
 
 /* the graphics job count of a building kind (0x586140, GfxBuildingFrames) */
-unsigned JobCount(unsigned kind, unsigned job)
+unsigned JobCount(game::RaceKind kind, unsigned job)
 {
-    return S4R_GfxBuildingFrames(resources::CGfxManager::Current(), (int)kind, job);
+    return S4R_GfxBuildingFrames(resources::CGfxManager::Current(), static_cast<int>(kind), job);
 }
 
 /* the next counter of a job: (counter + 1) modulo the count (a count of zero or less counts as one) */
@@ -113,7 +113,7 @@ bool SectorUsable(uint32_t id, const game::simulation::ObjectBase *target)
     game::ecosector::CEcoSector *entry = EcoSectorEntry(id);
     if (entry == nullptr)
         return false;
-    return entry->owner == target->OwnerPlayer();
+    return entry->owner == target->Player();
 }
 
 /* 0x457F10 (thiscall on the settler manager at 0x72C450; the x and y by pointer, in and out, then the sector; ret 0xC; bool):
@@ -273,9 +273,9 @@ void IBuildingRole::ReleaseTarget(game::simulation::ObjectBase *obj)
 /* 0x429800 (thiscall, one argument: the building; ret 4): virtual slot 24, the goods deposit (see the header) */
 void IBuildingRole::DepositGoods(game::simulation::CBuilding *building)
 {
-    uint32_t kind = building->RaceIndex();
+    const game::RaceKind kind = building->Race();
     const uint8_t *record = game::roles::buildings::BuildingTypeEntry(
-        kind * game::roles::buildings::kBuildingTypeKindStep + building->buildingType);
+        static_cast<unsigned>(kind) * game::roles::buildings::kBuildingTypeKindStep + building->buildingType);
     /* the three runs: kind 7 counted by byte +3, kind 0x20 by byte +2, kind 0xE by byte +4; each count is the signed byte / 2 */
     DepositRun(building, 7, static_cast<int8_t>(record[3]) / 2);
     DepositRun(building, 0x20, static_cast<int8_t>(record[2]) / 2);
@@ -303,7 +303,7 @@ void IBuildingRole::BaseStep(game::simulation::CBuilding *building)
         return;
     building->lastStepTick = now;
 
-    unsigned kind = building->byte20 & 0xF;
+    const game::RaceKind kind = building->Race();
 
     for (int i = 0; i < 10; i++) {
         Job &job = jobs[i];
@@ -312,7 +312,7 @@ void IBuildingRole::BaseStep(game::simulation::CBuilding *building)
             continue;
 
         /* the kinds 0 and 1 play only every third step */
-        if (kind == 0 || kind == 1) {
+        if (kind == game::RaceKind::Romans || kind == game::RaceKind::Vikings) {
             uint8_t r = (uint8_t)(slot.rate + 1);
             slot.rate = r;
             if (r <= 2)
@@ -404,7 +404,7 @@ void IBuildingRole::RunBaseStep(game::simulation::CBuilding &building)
 
 void IBuildingRole::StoreBuildingImage(game::simulation::CBuilding &building, game::simulation::DrawRecord &record, uint32_t job)
 {
-    GetBuildingImage(resources::CGfxManager::Current(), &record, building.RaceIndex(), job, 1, &jobs[0]);
+    GetBuildingImage(resources::CGfxManager::Current(), &record, building.Race(), job, 1, &jobs[0]);
 }
 
 void IBuildingRole::DrawBuilding(game::simulation::CBuilding &building, game::simulation::DrawRecord &record)

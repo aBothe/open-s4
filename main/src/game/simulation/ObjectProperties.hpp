@@ -14,9 +14,9 @@
      +0x10  ObjectBase: aiMember                                     CWalking: goal (int, -1 for none)
      +0x0C  ObjectBase: type (uint16)                                CWalking: word0C / direction
      +0x14  ObjectBase: flags (ObjectFlags)                          CWalking: byte14 / goal14
-     +0x1C  ObjectBase: field1C (one dword, 0xFFFF = not listed)     CWalking: prevId, nextId (two uint16, the cell list)
-     +0x20  ObjectBase: byte20 (high nibble: player)                 CWalking: byte20 / cell20
-   The registry (WalkRegistry, CWalking.cpp) reads and links only id, pos, type, flags, byte20, flag and prevId/nextId,
+     +0x1C  ObjectBase: cellLinks (one dword, 0xFFFF = not listed)     CWalking: prevId, nextId (two uint16, the cell list)
+     +0x20  ObjectBase: playerAndRace (high nibble: player)                 CWalking: playerAndRace / cell20
+   The registry (WalkRegistry, CWalking.cpp) reads and links only id, pos, type, flags, playerAndRace, flag and prevId/nextId,
    for every entry of the table. Changing a common offset changes both classes. */
 #ifndef S4R_OBJECTPROPERTIES_HPP
 #define S4R_OBJECTPROPERTIES_HPP
@@ -39,7 +39,9 @@ struct ObjectProperties {
     map::MapPosition pos;         /* +0x18: the position in whole cells (x low word, y high word; the block in bits 4..15 of each word; game/map/MapPosition.hpp) */
     uint16_t prevId;         /* +0x1C: the previous walker of the cell list (0 = head; 0xFFFF with nextId 0 = not listed) */
     uint16_t nextId;         /* +0x1E: the next walker of the cell list (0 = none) */
-    uint8_t  byte20;         /* +0x20: its high nibble is the influence group */
+    uint8_t  playerAndRace;         /* +0x20: its high nibble is the influence group */
+
+    unsigned Player() const { return playerAndRace >> 4; }
 };
 
 static_assert(sizeof(ObjectProperties) == 0x24, "ObjectProperties size (the int at +0x18 rounds it up to 4)");
@@ -50,7 +52,7 @@ static_assert(offsetof(ObjectProperties, flags) == 0x14, "flags");
 static_assert(offsetof(ObjectProperties, pos) == 0x18, "pos");
 static_assert(offsetof(ObjectProperties, prevId) == 0x1C, "prevId");
 static_assert(offsetof(ObjectProperties, nextId) == 0x1E, "nextId");
-static_assert(offsetof(ObjectProperties, byte20) == 0x20, "byte20");
+static_assert(offsetof(ObjectProperties, playerAndRace) == 0x20, "playerAndRace");
 
 } /* namespace simulation */
 

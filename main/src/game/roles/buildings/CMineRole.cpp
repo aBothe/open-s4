@@ -86,7 +86,7 @@ void CMineRole::SetTableEntry(game::simulation::ObjectBase *object)
 {
     if (object == nullptr)
         return;
-    uint32_t kindPart = (uint32_t)(object->byte20 & 0xF);
+    uint32_t kindPart = (uint32_t)(static_cast<unsigned>(object->Race()));
     uint32_t index = kindPart * kBuildingTypeKindStep + object->type;
     tableEntry = BuildingTypeEntry(index);
 }
@@ -117,7 +117,7 @@ int CMineRole::ReturnZero(int unused)
 void game::roles::buildings::CMineRole::StepAndDraw(game::simulation::CBuilding &building, game::simulation::DrawRecord &record)
 {
     DrawBuilding(building, record);
-    const uint32_t player = building.OwnerPlayer();
+    const uint32_t player = building.Player();
     StorePlayerColour(record, player);
     StoreBaseImages(record, player);
     StoreTargetImage(record.targets[0]);
@@ -197,8 +197,8 @@ void CMineRole::StartObjectTask(game::simulation::ObjectBase *object)
     else
         counter1B8 = counter1B8 + 1;
     if (counter1B8 > 0xF) {
-        if (object->OwnerPlayer() == static_cast<unsigned>(game::CPlayerManager::LocalPlayer())) {
-            game::CTextMsgHandler::ShowMessageAt(MINE_TEXT_ID, static_cast<int>(object->OwnerPlayer()),
+        if (object->Player() == static_cast<unsigned>(game::CPlayerManager::LocalPlayer())) {
+            game::CTextMsgHandler::ShowMessageAt(MINE_TEXT_ID, static_cast<int>(object->Player()),
                                                  object->pos.x, static_cast<int16_t>(object->pos.y));
         }
         counter1B8 = 0;

@@ -81,7 +81,7 @@ bool ObjectFlag25(uint32_t id)
 /* 0x5083A0 (cdecl, one id): the high nibble of the byte at +0x20 */
 uint32_t ObjectByte20HighNibble(uint32_t id)
 {
-    return static_cast<uint32_t>(CObjectList::Instance()[id]->byte20) >> 4;
+    return CObjectList::Instance()[id]->Player();
 }
 
 /* 0x5083C0 (cdecl, two arguments): field14 |= bits */

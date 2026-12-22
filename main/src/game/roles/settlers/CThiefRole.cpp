@@ -234,7 +234,7 @@ void CThiefRole::DtorBody()
 /* 0x45DC10 (thiscall, one argument: the settler; ret 4) */
 void *CThiefRole::CreateTask(game::simulation::ObjectBase *settler)
 {
-    int kind = settler->byte20 >> 4;
+    int kind = settler->Player();
     void *task = S4R_CWalking_Create(0, kind);
     ((void (CC_THISCALL *)(void *, int, int))VFUNC(task, 2))(task, -1, 0);
     return task;
@@ -483,7 +483,7 @@ bool CThiefRole::CellOfOwnerTeam(game::simulation::ObjectBase *settler, game::ma
     int y = pos.Y();
     int cell = y * width + x;
     uint16_t record = game::map::Landscape::Get().TileIds()[cell];
-    uint32_t owner = static_cast<uint8_t>(settler->byte20) >> 4;
+    uint32_t owner = settler->Player();
     int team = game::CPlayerManager::Team(owner);
     return static_cast<int>(::game::map::TileRecord::At(record).OwningPlayer()) == team;
 }
@@ -682,12 +682,12 @@ void AIEvent(int type, unsigned owner, uint16_t id, uint32_t value)
 /* the goal of the settler of its own kind (the low nibble of byte +0x20) with the word: the tail of the cases */
 void SendGoal(game::simulation::ObjectBase *settler, unsigned word)
 {
-    game::roles::GoalTable::Send(settler, settler->byte20 & 0xF, static_cast<uint16_t>(word));
+    game::roles::GoalTable::Send(settler, settler->Race(), static_cast<uint16_t>(word));
 }
 
 unsigned OwnerOf(const game::simulation::ObjectBase *settler)
 {
-    return settler->byte20 >> 4;
+    return settler->Player();
 }
 
 /* the event type 9: the settler's task by the manager (0x470C70 with 1) */
@@ -767,7 +767,7 @@ void CThiefRole_Event7(CThiefRole *self, game::simulation::ObjectBase *settler, 
 /* 0x45E2BD (event type 24): the object of the event answers the goal of the settler; the role takes its target */
 void CThiefRole_Event24(CThiefRole *self, game::simulation::ObjectBase *settler, RoleEvent *ev)
 {
-    unsigned kind = settler->byte20 & 0xF;
+    const game::RaceKind kind = settler->Race();
     uint8_t *entry = game::roles::GoalTable::Entry(kind, settler->type);
     game::simulation::ObjectBase *obj = CObjectList::Instance()[ev->objectId];
     int result = ((int(CC_THISCALL *)(void *, int, int))VFUNC(obj, 35))(obj, static_cast<uint8_t>(settler->kind), settler->id);

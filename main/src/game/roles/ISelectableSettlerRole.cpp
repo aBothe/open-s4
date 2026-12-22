@@ -149,11 +149,11 @@ int ISelectableSettlerRole::AdjustForGoal(int value)
         int32_t scale = *reinterpret_cast<int32_t *>(scaleSource + 8);
         value = static_cast<int32_t>(static_cast<uint32_t>(scale) * static_cast<uint32_t>(value)) >> 8;
     }
-    uint32_t kind = goal->byte20 & 0xF;
-    if (kind == 3)
+    const game::RaceKind kind = goal->Race();
+    if (kind == game::RaceKind::DarkTribe)
         value -= 1;
     else if (goal->settlerKind == SettlerKind::Squadleader)
-        value -= *(reinterpret_cast<const uint8_t *>(GOAL_REDUCE_TABLE) + kind * GOAL_REDUCE_ROW);
+        value -= *(reinterpret_cast<const uint8_t *>(GOAL_REDUCE_TABLE) + static_cast<unsigned>(kind) * GOAL_REDUCE_ROW);
     return value > 0 ? value : 1;
 }
 

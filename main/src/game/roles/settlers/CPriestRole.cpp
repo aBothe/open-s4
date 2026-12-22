@@ -198,7 +198,7 @@ void CPriestRole::LogicStep(game::simulation::ObjectBase *settler)
         MovingOf(settler).action = game::EntityAction::Walk;
 
         if (target3C != -1) {
-            int threshold = ORIG_4B6D30(settler->byte20 & 0xF, target3C);
+            int threshold = ORIG_4B6D30(static_cast<unsigned>(settler->Race()), target3C);
             game::map::MapPosition here(targetPos);
             int dx = here.X() - settler->pos.X();
             int dy = here.Y() - settler->pos.Y();
@@ -233,7 +233,7 @@ void CPriestRole::LogicStep(game::simulation::ObjectBase *settler)
         /* 0x45225A: the distance check of the role's position against the table of the target; */
         bool ok = false;
         if (target3C >= 0 && target3C < 8) {
-            int kind = settler->byte20 >> 4;
+            int kind = settler->Player();
             ok = ORIG_4B6E50(kind, target3C, targetPos.X(), targetPos.Y(), 0x10000000,
                              (int)settler->id) > 0;
         }
@@ -289,7 +289,7 @@ void CPriestRole::HandleEvent(game::simulation::ObjectBase *settler, game::roles
         /* 0x452589 */
         target3C = (int)ev->subType;
         SetTarget(settler, (int)ev->flags);
-        GoalTable::Send(settler, settler->byte20 & 0xF, 0xC3);
+        GoalTable::Send(settler, settler->Race(), 0xC3);
         return;
     }
 
@@ -297,10 +297,10 @@ void CPriestRole::HandleEvent(game::simulation::ObjectBase *settler, game::roles
         /* 0x45278D */
         settler->RemoveFlag(ObjectFlags::Held);
         settler->AddFlag(ObjectFlags::SettlerGoal);
-        int kind = settler->byte20 & 0xF;
+        const game::RaceKind kind = settler->Race();
         GoalTable::Send(settler, kind, settler->type);
         state = 0x1B;
-        NotifyGui(0x15, settler->byte20 >> 4, settler->id, (int)ev->objectId);
+        NotifyGui(0x15, settler->Player(), settler->id, (int)ev->objectId);
         target3C = -1;
         return;
     }
@@ -316,14 +316,14 @@ void CPriestRole::HandleEvent(game::simulation::ObjectBase *settler, game::roles
         int x = (int)(ev->entity & 0xFFFF);
         int y = (int)ev->entity >> 16;
         game::roles::ISettlerRole::SetTargetPos(settler, x, y);
-        GoalTable::Send(settler, settler->byte20 & 0xF, 0xFC);
+        GoalTable::Send(settler, settler->Race(), 0xFC);
         target3C = -1;
         return;
     }
 
     case PRIEST_EVENT_OBJECT: {
         /* 0x4525CC: the goal of an object; when the object refuses, the settler gets the goal of its word 0C */
-        int kind = settler->byte20 & 0xF;
+        const game::RaceKind kind = settler->Race();
         uint8_t *entry = GoalTable::Entry(kind, settler->type);
         game::simulation::ObjectBase *target = CObjectList::Instance()[ev->objectId];
         int result = ((int (CC_THISCALL *)(void *, int, int))VFUNC(target, OBJECT_VT_CHECK))(target, 1, (int)settler->id);
@@ -336,12 +336,12 @@ void CPriestRole::HandleEvent(game::simulation::ObjectBase *settler, game::roles
         }
         SetTarget(settler, result);
         GoalTable::Send(settler, kind, GoalTable::Word(entry, 0));
-        if ((int)(settler->byte20 >> 4) == game::CPlayerManager::LocalPlayer())
+        if ((int)(settler->Player()) == game::CPlayerManager::LocalPlayer())
             game::CInputProcessor::Instance().RemoveId((int)settler->id);
         ((void (CC_THISCALL *)(void *, int))VFUNC(target, OBJECT_VT_GOAL))(target, (int)settler->id);
         settler->RemoveFlag(ObjectFlags::Selected | ObjectFlags::Selectable);
         NotifyManagerSlot7((int)settler->id);
-        NotifyGui(0x12, settler->byte20 >> 4, (int)settler->id, (int)word20);
+        NotifyGui(0x12, settler->Player(), (int)settler->id, (int)word20);
         target3C = -1;
         return;
     }
@@ -353,7 +353,7 @@ void CPriestRole::HandleEvent(game::simulation::ObjectBase *settler, game::roles
         settler->RemoveFlag(ObjectFlags::Held);
         settler->AddFlag(ObjectFlags::Visible | ObjectFlags::Selectable);
         state = 0x1B;
-        NotifyGui(0x15, settler->byte20 >> 4, (int)settler->id, (int)word20);
+        NotifyGui(0x15, settler->Player(), (int)settler->id, (int)word20);
         word20 = 0;
         target3C = -1;
         return;
@@ -452,7 +452,7 @@ void *CC_THISCALL S4R_CPriestRole_Load(game::roles::settlers::CPriestRole *self,
    returns the walker. The this pointer is not read. */
 void *game::roles::settlers::CPriestRole::MakeWalker(game::simulation::ObjectBase *settler)
 {
-    unsigned player = settler->byte20 >> 4;
+    unsigned player = settler->Player();
     void *walker = S4R_CWalking_Create(PRIEST_WALKER_TYPE, (int)player);
     static_cast<game::movement::CWalking *>(walker)->SetPosition(-1, 0); /* slot 2 (0x523A20), a direct call */
     return walker;
@@ -480,7 +480,7 @@ void game::roles::settlers::CPriestRole::Slot7(game::simulation::ObjectBase *set
         MovingOf(settler).stepRemaining = 0;
         BaseStep(settler);
         if (target3C != -1) {
-            int threshold = ORIG_4B6D30(settler->byte20 & 0xF, target3C);
+            int threshold = ORIG_4B6D30(static_cast<unsigned>(settler->Race()), target3C);
             game::map::MapPosition here(targetPos);
             int dx = here.X() - settler->pos.X();
             int dy = here.Y() - settler->pos.Y();
@@ -489,7 +489,7 @@ void game::roles::settlers::CPriestRole::Slot7(game::simulation::ObjectBase *set
         }
     } else if (state == 0x10) {
         int value = game::roles::GoalTable::Lookup(static_cast<game::roles::GoalTable *>(ROLE_GOAL_OBJECT),
-                                                   settler->byte20 & 0xF, settler->type);
+                                                   settler->Race(), settler->type);
         ((void (CC_THISCALL *)(void *, int, unsigned))VFUNC(settler, 28))(settler, value, settler->type);
     }
 }

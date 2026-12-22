@@ -93,7 +93,7 @@ SGfxColor *CC_FASTCALL S4R_GfxMiniMapColor(unsigned cell)
     const int localPlayer = ::game::CPlayerManager::LocalPlayer();
     unsigned id = land.CellWords()[cell];
     const ::game::simulation::ObjectBase *obj;
-    if (id != 0 && (obj = CObjectList::Instance()[id]) != NULL && (obj->byte20 & 0xF0) != 0) {
+    if (id != 0 && (obj = CObjectList::Instance()[id]) != NULL && obj->Player() != 0) {
         if (obj->HasFlag(ObjectFlags::Bit28)) {
             ::game::MiniMapCategory category = palette.CategoryOf(obj->kind);
             if (palette.LayerOn(category)) {
@@ -102,7 +102,7 @@ SGfxColor *CC_FASTCALL S4R_GfxMiniMapColor(unsigned cell)
                 return SetMiniMapColor(palette.Player(localPlayer));
             }
         } else {
-            unsigned owner = obj->byte20 >> 4;
+            unsigned owner = obj->Player();
             ObjectKind kind = obj->kind;
             if (obj->FlagClass() != 0 && kind == ObjectKind::Settler)
                 kind = ::game::kSettlerWithRoleKey;

@@ -110,7 +110,7 @@ void CDonkeyRole::Unlink(game::simulation::ObjectBase *settler)
    argument before the first use). */
 void *CDonkeyRole::MakeWalker(game::simulation::ObjectBase *settler)
 {
-    unsigned player = settler->byte20 >> 4;
+    unsigned player = settler->Player();
     void *walker = S4R_CWalking_Create(0, (int)player);
     static_cast<game::movement::CWalking *>(walker)->SetPosition(-1, 0); /* slot 2 (0x523A20), a direct call */
     return walker;
@@ -215,7 +215,7 @@ int32_t CDonkeyRole::CheckTarget(int32_t)
         target = nullptr;
     }
     /* bug of the original kept: a null target is read at +0x20 (see above) */
-    game::roles::GoalTable::Send(target, target->byte20 & 0xF, DONKEY_GOAL_WORD);
+    game::roles::GoalTable::Send(target, target->Race(), DONKEY_GOAL_WORD);
     return 0;
 }
 

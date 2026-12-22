@@ -269,9 +269,9 @@ void game::roles::buildings::CDarkMushroomFarmRole::Slot6(game::simulation::Obje
 {
     ((void (CC_THISCALL *)(void *, void *))0x0042A160)(this, obj);
     active = 1;
-    const uint32_t kind = obj->byte20 & 0xFu;
+    const game::RaceKind kind = obj->Race();
     const uint32_t job = soundSlots[2].job;
-    framesResult = static_cast<int32_t>(((uint32_t (CC_THISCALL *)(void *, uint32_t, uint32_t))0x00586140)(resources::CGfxManager::Current(), kind, job));
+    framesResult = static_cast<int32_t>(((uint32_t (CC_THISCALL *)(void *, uint32_t, uint32_t))0x00586140)(resources::CGfxManager::Current(), static_cast<unsigned>(kind), job));
     for (int i = 0; i < 7; ++i)
         words180[i] = 0;
     ((void (CC_THISCALL *)(void *, uint32_t))0x00470C70)(obj, 1u);
@@ -314,9 +314,9 @@ static void MushroomExec(void *obj, int32_t value)
 }
 
 /* 0x586140: the graphics count of a kind and a job (thiscall on the graphics manager, ret 0xC) */
-static uint32_t MushroomGfxCount(uint32_t kind, uint32_t job)
+static uint32_t MushroomGfxCount(game::RaceKind kind, uint32_t job)
 {
-    return ((uint32_t (CC_THISCALL *)(void *, uint32_t, uint32_t))0x00586140)(resources::CGfxManager::Current(), kind, job);
+    return ((uint32_t (CC_THISCALL *)(void *, uint32_t, uint32_t))0x00586140)(resources::CGfxManager::Current(), static_cast<uint32_t>(kind), job);
 }
 
 /* 0x42DE70 (thiscall, one argument: the object; ret 4): virtual slot 3. First, when the object's flag 0x200 is set, the
@@ -404,7 +404,7 @@ void game::roles::buildings::CDarkMushroomFarmRole::Slot3(game::simulation::Obje
         active = 4;
         soundSlots[0].active = 1;
         const uint32_t job = soundSlots[0].job;
-        const uint32_t kind = obj->byte20 & 0xFu;
+        const game::RaceKind kind = obj->Race();
         const uint8_t limit = static_cast<uint8_t>(MushroomGfxCount(kind, job));
         soundSlots[0].limit = limit;
         soundSlots[0].counter = 0;
@@ -419,7 +419,7 @@ void game::roles::buildings::CDarkMushroomFarmRole::Slot3(game::simulation::Obje
             MushroomHelper330(this, obj);
         const uint32_t ticks = MushroomTick();
         if (ticks < static_cast<uint32_t>(words180[6])) {
-            const uint32_t kind = obj->byte20 & 0xFu;
+            const game::RaceKind kind = obj->Race();
             const uint32_t job = soundSlots[0].job;
             MushroomExec(obj, static_cast<int32_t>(MushroomGfxCount(kind, job)));
             return;
@@ -429,7 +429,7 @@ void game::roles::buildings::CDarkMushroomFarmRole::Slot3(game::simulation::Obje
         soundSlots[0].active = 0;
         soundSlots[1].active = 1;
         active = 5;
-        const uint32_t kind = obj->byte20 & 0xFu;
+        const game::RaceKind kind = obj->Race();
         const uint8_t limit = static_cast<uint8_t>(MushroomGfxCount(kind, job));
         soundSlots[1].limit = limit;
         soundSlots[1].counter = 0;
@@ -461,8 +461,8 @@ void game::roles::buildings::CDarkMushroomFarmRole::Slot3(game::simulation::Obje
    here) is not named. The object is not null-checked, as in the original. */
 void game::roles::buildings::CDarkMushroomFarmRole::SetFrameTable(game::simulation::ObjectBase &source)
 {
-    const uint32_t kind = source.byte20 & 0xFu;
-    const uint32_t index = kind * 83u + static_cast<uint32_t>(source.type);
+    const game::RaceKind kind = source.Race();
+    const uint32_t index = static_cast<unsigned>(kind) * 83u + static_cast<uint32_t>(source.type);
     const uint32_t tableEntry = 0x0068CFB0u + index * 848u;
     this->tableEntry = reinterpret_cast<void *>(tableEntry);
     const uint32_t job = soundSlots[2].job;

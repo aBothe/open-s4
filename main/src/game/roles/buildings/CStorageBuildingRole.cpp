@@ -148,9 +148,9 @@ void game::roles::buildings::CStorageBuildingRole::StepAndDraw(game::simulation:
    sector word of the object (0x4202D0) goes to 0x43AED0, the original that fills the id vector (not rebuilt). */
 void CStorageBuildingRole::SelectFootprint(game::simulation::ObjectBase *obj)
 {
-    uint8_t kind = obj->byte20 & 0xF;
+    const game::RaceKind kind = obj->Race();
     uint16_t word0C = obj->type;
-    uint32_t index = STORAGE_FOOTPRINT_KIND * kind + word0C;
+    uint32_t index = STORAGE_FOOTPRINT_KIND * static_cast<unsigned>(kind) + word0C;
     footprint = STORAGE_FOOTPRINTS + STORAGE_FOOTPRINT_SIZE * index;
     const uint32_t sector = ((uint32_t (CC_THISCALL *)(void *))0x004202D0)(obj);
     ((void (CC_THISCALL *)(void *, int))0x0043AED0)(this, (int)sector);

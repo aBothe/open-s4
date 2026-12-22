@@ -62,7 +62,7 @@ public:
     /* 0x445510 (thiscall, one argument: the settler; ret 4; virtual slot 6): the random goal step. In state 17 the base step
        (0x458C10) runs first; then, with bit 3 of byte +5 set and the settler's gfxJob not 0x30 or 0x31, the counter word +0x34
        goes up, and at the word +0x36 limit it is cleared, word +0x36 gets 300 + a draw % 300, and the settler gets the goal
-       GoalTable::Send(settler, byte20 & 0xF, 0x9A + a draw % 3). In other states the settler-role virtual slot 7 runs with it. */
+       GoalTable::Send(settler, static_cast<unsigned>(Race()), 0x9A + a draw % 3). In other states the settler-role virtual slot 7 runs with it. */
     void RandomGoal(game::simulation::ObjectBase *settler);
 
     /* 0x445800 (thiscall, one argument: the settler; ret 4; virtual slot 8): the walk advance of the settler's byte +0x24 in

@@ -121,7 +121,7 @@ void CGeologistRole::BeginWalk(game::simulation::ObjectBase *settler)
 /* 0x44CE10 (thiscall, one argument: the settler; ret 4; returns the walk) */
 game::movement::CWalking *CGeologistRole::CreateWalk(game::simulation::ObjectBase *settler)
 {
-    int kind = (uint8_t)settler->byte20 >> 4;
+    int kind = (uint8_t)settler->Player();
     game::movement::CWalking *walk = game::movement::CWalking::Create(0, kind);
     walk->SetPosition(-1, 0); /* slot 2 (0x523A20), the same function in all five walker vtables: a direct call */
     return walk;
@@ -369,7 +369,7 @@ void CGeologistRole::LogicStep(game::simulation::ObjectBase *settler)
 void CGeologistRole::HandleEvent(game::simulation::ObjectBase *settler, game::roles::RoleEvent *ev)
 {
     field50 = GEOLOGIST_FIELD50_WALK;
-    const unsigned kind = settler->byte20 & 0xF;
+    const game::RaceKind kind = settler->Race();
 
     switch (ev->type) {
     case 7: { /* 0x44D48C: the flags, the goal of the kind and the word of the settler's type, then the AI call */
@@ -378,7 +378,7 @@ void CGeologistRole::HandleEvent(game::simulation::ObjectBase *settler, game::ro
         game::roles::GoalTable::Send(settler, kind, settler->type);
         state = 0x1B;
         void *ai = GAME_VAR(void *, 0x0065F01C);
-        ((void (CC_THISCALL *)(void *, int, unsigned, unsigned, unsigned))VFUNC(ai, 11))(ai, 0x15, settler->byte20 >> 4, settler->id, objectId);
+        ((void (CC_THISCALL *)(void *, int, unsigned, unsigned, unsigned))VFUNC(ai, 11))(ai, 0x15, settler->Player(), settler->id, objectId);
         return;
     }
 
@@ -416,14 +416,14 @@ void CGeologistRole::HandleEvent(game::simulation::ObjectBase *settler, game::ro
             SetTarget(settler, result);
             const uint16_t word = game::roles::GoalTable::Word(entry, 0);
             game::roles::GoalTable::Send(settler, kind, word);
-            if (static_cast<int>(settler->byte20 >> 4) == GAME_VAR(int, 0x007D2080))
+            if (settler->Player() == GAME_VAR(int, 0x007D2080))
                 game::CInputProcessor::Instance().RemoveId(settler->id);
             ((void (CC_THISCALL *)(void *, int))VFUNC(target, 41))(target, settler->id);
             settler->flags = settler->flags & ~(ObjectFlags::SettlerGoal | ObjectFlags::Selected);
             void *g = GAME_VAR(void *, 0x0062C8DC);
             ((void (CC_THISCALL *)(void *, int))VFUNC(g, 7))(g, settler->id);
             void *ai = GAME_VAR(void *, 0x0065F01C);
-            ((void (CC_THISCALL *)(void *, int, unsigned, unsigned, unsigned))VFUNC(ai, 11))(ai, 0x12, settler->byte20 >> 4, settler->id, word20);
+            ((void (CC_THISCALL *)(void *, int, unsigned, unsigned, unsigned))VFUNC(ai, 11))(ai, 0x12, settler->Player(), settler->id, word20);
             return;
         }
         settler->flags = settler->flags | ObjectFlags::SettlerGoal;
@@ -440,7 +440,7 @@ void CGeologistRole::HandleEvent(game::simulation::ObjectBase *settler, game::ro
         settler->flags = (settler->flags & ~ObjectFlags::Held) | ObjectFlags::SettlerGoal | ObjectFlags::Visible;
         state = 0x1B;
         void *ai = GAME_VAR(void *, 0x0065F01C);
-        ((void (CC_THISCALL *)(void *, int, unsigned, unsigned, unsigned))VFUNC(ai, 11))(ai, 0x15, settler->byte20 >> 4, settler->id, word20);
+        ((void (CC_THISCALL *)(void *, int, unsigned, unsigned, unsigned))VFUNC(ai, 11))(ai, 0x15, settler->Player(), settler->id, word20);
         word20 = 0;
         return;
     }

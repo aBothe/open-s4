@@ -161,7 +161,7 @@ public:
             int scanTargetValue; /* +0x1C: scanTarget as the packed int the scans test and write */
         };
         union {
-            uint8_t byte20;      /* +0x20: its high nibble is the group of the influence */
+            uint8_t playerAndRace;      /* +0x20: its high nibble is the group of the influence */
             int     cell20;      /* +0x20 as a dword: SetPosition stores the goal's cell index here */
         };
         };
@@ -209,7 +209,7 @@ static_assert(offsetof(CWalking, byte14) == 0x14, "byte14");
 static_assert(offsetof(CWalking, pos) == 0x18, "pos");
 static_assert(offsetof(CWalking, prevId) == 0x1C, "prevId");
 static_assert(offsetof(CWalking, nextId) == 0x1E, "nextId");
-static_assert(offsetof(CWalking, byte20) == 0x20, "byte20");
+static_assert(offsetof(CWalking, playerAndRace) == 0x20, "playerAndRace");
 static_assert(offsetof(CWalking, arg) == 0x34, "arg");
 static_assert(offsetof(CWalking, pad0B) == 0x0B, "pad0B");
 static_assert(offsetof(CWalking, goal14) == 0x14, "goal14");

@@ -42,8 +42,8 @@ namespace {
 /* the building-type entry of an object: index Y = 83 * kind + word0C (kind = the byte at +0x20 and 0xF), entry = table + 848 * Y */
 uint8_t *LookoutEntryFor(game::simulation::ObjectBase *obj)
 {
-    unsigned kind = obj->byte20 & 0xF;
-    unsigned y = 83 * kind + obj->type;
+    const game::RaceKind kind = obj->Race();
+    unsigned y = 83 * static_cast<unsigned>(kind) + obj->type;
     return BuildingTypeEntry(y);
 }
 
@@ -108,7 +108,7 @@ void CLookoutTowerRole::RunState(game::simulation::ObjectBase *obj)
         }
         int x = obj->pos.X();
         int y = obj->pos.Y();
-        int kind = obj->byte20 >> 4;
+        int kind = obj->Player();
         if (!ORIG_AREA_CHECK(x, y, 0x20, 0x3C, kind)) {
             flag17C = 0;
             obj->RegisterForLogicUpdate(LOOKOUT_TICKS_IDLE);
@@ -138,7 +138,7 @@ void CLookoutTowerRole::RunState(game::simulation::ObjectBase *obj)
 void game::roles::buildings::CLookoutTowerRole::StepAndDraw(game::simulation::CBuilding &building, game::simulation::DrawRecord &record)
 {
     DrawBuilding(building, record);
-    StoreBaseImages(record, building.OwnerPlayer());
+    StoreBaseImages(record, building.Player());
 }
 
 /* 0x430DD0 (thiscall, one argument: the object; ret 4): virtual slot 6 */

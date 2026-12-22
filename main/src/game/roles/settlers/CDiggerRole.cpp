@@ -117,7 +117,7 @@ void CDiggerRole::ReleaseWalkAndClear(game::movement::CWalking *walk)
 /* 0x447770 (thiscall, one argument: the settler; ret 4; returns the walk) */
 game::movement::CWalking *CDiggerRole::CreateWalk(game::simulation::ObjectBase *settler)
 {
-    int kind = (uint8_t)settler->byte20 >> 4;
+    int kind = (uint8_t)settler->Player();
     game::movement::CWalking *walk = game::movement::CWalking::Create(1, kind);
     walk->SetPosition(-1, 0); /* slot 2 (0x523A20), the same function in all five walker vtables: a direct call */
     return walk;
@@ -185,7 +185,7 @@ void CDiggerRole::LogicUpdate(game::simulation::ObjectBase *settler)
         int c2 = settler->CellIndex();
         int x2 = c2 % size;
         int y2 = c2 / size;
-        int kind = (uint8_t)settler->byte20 >> 4;
+        int kind = (uint8_t)settler->Player();
         /* the manager's int at +0x180 is the base of the table rows: 30 per kind; the index is 1025 per row, then
            32 per column of the walk and the two cell rows (the arithmetic of the original, kept as it is) */
         int rows = static_cast<game::roles::buildings::CBuildingSiteRole *>(manager)->gridSlot + kind * 30;
@@ -209,7 +209,7 @@ void CDiggerRole::LogicUpdate(game::simulation::ObjectBase *settler)
         MovingOf(settler).action = game::EntityAction::InPlace;
         /* the manager's slot 19 gets the target and the settler's id (the call order of the original) */
         ((void (CC_THISCALL *)(void *, void *, unsigned))VFUNC(manager, 19))(manager, target, settler->id);
-        GoalTable::Send(settler, settler->byte20 & 0xF, DIGGER_GOAL_WORD_CELL);
+        GoalTable::Send(settler, settler->Race(), DIGGER_GOAL_WORD_CELL);
         return;
     }
 
@@ -228,7 +228,7 @@ void CDiggerRole::HandleEvent(game::simulation::ObjectBase *settler, RoleEvent *
         if (target->HasNoFlag(ObjectFlags::Bit12))
             return;
         SetTarget(settler, target->pos);
-        GoalTable::Send(settler, settler->byte20 & 0xF, DIGGER_GOAL_WORD_OBJECT);
+        GoalTable::Send(settler, settler->Race(), DIGGER_GOAL_WORD_OBJECT);
         return;
     }
 

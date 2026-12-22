@@ -44,7 +44,7 @@ bool HasFlag25(uint32_t id)
 /* 0x5083A0: the owner group of the object (the high nibble of the byte at +0x20) */
 uint32_t OwnerGroupOf(uint32_t id)
 {
-    return ObjectOfId(id)->OwnerPlayer();
+    return ObjectOfId(id)->Player();
 }
 
 /* 0x512530 uses the cell of the object's packed position (+0x4C: row in the high word) and the sector of that cell's tile record */

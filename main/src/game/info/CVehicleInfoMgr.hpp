@@ -21,7 +21,7 @@ public:
     /* 0x0046CDF0 (cdecl, no arguments; ret 0): stores the vptr at the global object, and nothing else */
     static void SetVtableOnly();
     /* The record table: 0x2B2 dwords at 0x007320C8. A record is 23 dwords (92 bytes) at index d + 6*c (the same index that
-       CVehicle uses: word0C + 6 * (byte20 & 0xF)). */
+       CVehicle uses: word0C + 6 * static_cast<unsigned>(Race())). */
     static constexpr uint32_t kTableAddr = 0x007320C8;
     static constexpr uint32_t kTableDwords = 0x2B2;
     /* The record size in dwords; the copied record also gets a byte 1 at its offset 0x58. */

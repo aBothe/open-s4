@@ -83,7 +83,7 @@ void CWarriorBehavior::Init(game::simulation::ObjectBase *obj, int target, unsig
     record = reinterpret_cast<uint8_t *>(static_cast<uintptr_t>(WARRIOR_RECORD_TABLE)) + state * WARRIOR_RECORD_SIZE;
     this->target = (flags & 0x700000) ? target : -1;
 
-    uint32_t combined = (static_cast<uint32_t>(obj->byte20) >> 4) | (flags & 0xFFFFFFF0u);
+    uint32_t combined = (obj->Player()) | (flags & 0xFFFFFFF0u);
     this->flags = combined;
 
     uint32_t bits = combined & 0x700000;

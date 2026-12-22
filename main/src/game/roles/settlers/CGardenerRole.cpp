@@ -160,7 +160,7 @@ void CGardenerRole::Start(game::simulation::ObjectBase *settler)
    settler's byte +0x20 high nibble) and initialises it through its slot 2 with (-1, 0). Returns the task. */
 void *CGardenerRole::NewTask(game::simulation::ObjectBase *settler)
 {
-    int kind = static_cast<int>(static_cast<uint8_t>(settler->byte20) >> 4);
+    int kind = static_cast<int>(settler->Player());
     void *task = S4R_CWalking_Create(0, kind);
     ((void (CC_THISCALL *)(void *, int, int))VFUNC(task, 2))(task, -1, 0);
     return task;
@@ -230,7 +230,7 @@ void CGardenerRole::StateSwitch(game::simulation::ObjectBase *settler)
         ClearSettlerCellBit20(settler);
         fields.cellX = -1;
         fields.cellY = -1;
-        const int kind = static_cast<int>(static_cast<uint8_t>(settler->byte20) >> 4);
+        const int kind = static_cast<int>(settler->Player());
         void *manager = *reinterpret_cast<void **>(0x0064F0C0u);
         ((void (CC_THISCALL *)(void *, int, int, int))VFUNC(manager, 4))(
             manager, settler->pos.X(), settler->pos.Y(), kind);

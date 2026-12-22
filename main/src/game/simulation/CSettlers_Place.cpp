@@ -30,7 +30,7 @@ void CSettlers::PlaceSettler(void *settler)
     s->AddFlag(ObjectFlags::Bit30);
 
     uint16_t id = s->id;
-    int index = (int)s->type + (int)(s->OwnerPlayer() * 0x43);
+    int index = (int)s->type + (int)(s->Player() * 0x43);
 
     /* the second count of the index (+0x12F4) goes up */
     *(int *)((char *)this + 0x12F4 + index * 4) += 1;

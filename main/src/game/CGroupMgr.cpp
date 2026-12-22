@@ -101,7 +101,7 @@ bool CGroupMgr::AddWord(uint32_t group, uint32_t index, uint32_t kind)
     game::simulation::ObjectBase *table = objects[kind];
     if (table == nullptr)
         return false;
-    if (table->OwnerPlayer() != group)
+    if (table->Player() != group)
         return false;
     uint32_t bit = 1u << index;
     typedef uint32_t(CC_THISCALL * MaskFn)(void *);
@@ -152,7 +152,7 @@ bool CGroupMgr::RemoveWord(uint32_t group, uint32_t index, uint32_t kind)
     game::simulation::ObjectBase *table = objects[kind];
     if (table == nullptr)
         return false;
-    if (table->OwnerPlayer() != group)
+    if (table->Player() != group)
         return false;
     uint32_t bit = 1u << index;
     typedef uint32_t(CC_THISCALL * MaskFn)(void *);
@@ -206,7 +206,7 @@ void CGroupMgr::ProcessTable(uint32_t kind)
     game::simulation::ObjectBase *table = objects[kind];
     if (table == nullptr)
         return;
-    uint32_t group = table->OwnerPlayer();
+    uint32_t group = table->Player();
     typedef uint32_t(CC_THISCALL * MaskFn)(void *);
     uint32_t mask = reinterpret_cast<MaskFn>(VFUNC(table, 21))(table);
     typedef void(CC_THISCALL * SlotFn)(CGroupMgr *, uint32_t, uint32_t, uint32_t);

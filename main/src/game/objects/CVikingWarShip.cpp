@@ -34,10 +34,10 @@ uint32_t StatCountOrOne()
     return n > 0 ? static_cast<uint32_t>(n) : 1u;
 }
 
-/* the owner player of the object: the high nibble of the byte at +0x20 (ObjectBase::OwnerPlayer, the object is a CWarShip) */
+/* the owner player of the object: the high nibble of the byte at +0x20 (ObjectBase::Player, the object is a CWarShip) */
 uint32_t OwnerOf(const CVikingWarShip *self)
 {
-    return reinterpret_cast<const ObjectBase *>(self)->OwnerPlayer();
+    return reinterpret_cast<const ObjectBase *>(self)->Player();
 }
 
 /* 0x4B72F0 (cdecl, one argument; ret 0): the owner's stat value A, rebuilt as S4R_StatValueA (CStatistic.hpp) */

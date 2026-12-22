@@ -56,7 +56,7 @@ public:
     static ObjectBase *SettlerWithField14Bit2000000(uint32_t id);
 
     /* 0x4B7A90 (cdecl, two arguments: the id and the group; plain ret; static): the object of the id when it is a building
-       (kind byte +0x0A is 8), bit 0x04000000 of field14 (+0x14) is clear and the high nibble of byte20 (+0x20) equals
+       (kind byte +0x0A is 8), bit 0x04000000 of field14 (+0x14) is clear and the high nibble of playerAndRace (+0x20) equals
        group; null otherwise (an empty id gives null too) */
     static ObjectBase *BuildingOfGroupWithoutField14Bit4000000(uint32_t id, uint32_t group);
 

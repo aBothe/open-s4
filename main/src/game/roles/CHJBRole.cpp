@@ -36,7 +36,7 @@ void CHJBRole::Slot3(game::simulation::ObjectBase *settler)
     ((void (CC_THISCALL *)(void *, game::simulation::ObjectBase *))0x0045B710)(this, settler);
     if (settler->HasFlag(game::simulation::ObjectFlags::OutOfAction))
         return;
-    GAME_VAR(uint32_t, 0x0072C41C) = static_cast<uint32_t>(settler->byte20 >> 4);
+    GAME_VAR(uint32_t, 0x0072C41C) = settler->Player();
     GAME_VAR(uint32_t, 0x00629BC8) = static_cast<uint32_t>(settler->id);
     void *object = GAME_VAR(void *, 0x00629BCC);
     ((void (CC_THISCALL *)(void *))VFUNC(object, 0))(object);

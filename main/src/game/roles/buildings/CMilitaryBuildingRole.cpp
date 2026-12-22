@@ -255,7 +255,7 @@ bool CMilitaryBuildingRole::Slot10()
     const uint8_t answer = ((uint8_t (CC_STDCALL *)(game::simulation::ObjectBase *))0x00433290)(owner);
     if (answer == 0)
         return true;
-    const uint32_t player = owner->OwnerPlayer();
+    const uint32_t player = owner->Player();
     if (player == GAME_VAR(uint32_t, 0x007D2080)) {
         /* 0x4F5E80 (cdecl): message 0x9F7 with the player, the x (low word) and the y (high word, signed) */
         ((void (CC_CDECL *)(int32_t, int32_t, int32_t, int32_t))0x004F5E80)(0x9F7, static_cast<int32_t>(player),
@@ -357,7 +357,7 @@ void CMilitaryBuildingRole::Slot25(int32_t value)
 /* 0x433070 (thiscall, one argument: the object; ret 4; slot 29). See the header. */
 void CMilitaryBuildingRole::Slot29(game::simulation::ObjectBase *obj)
 {
-    ((void (CC_THISCALL *)(void *, uint32_t))0x004B9960)(reinterpret_cast<void *>(0x00795938), obj->OwnerPlayer());
+    ((void (CC_THISCALL *)(void *, uint32_t))0x004B9960)(reinterpret_cast<void *>(0x00795938), obj->Player());
     if (field184 != 0)
         ((void (CC_THISCALL *)(void *, int32_t))0x00432710)(this, 0);
     ((void (CC_THISCALL *)(void *, game::simulation::ObjectBase *))0x00433DA0)(this, obj);
@@ -393,8 +393,7 @@ void CMilitaryBuildingRole::Slot31(game::simulation::ObjectBase *obj, int32_t id
         if (field17F > 0)
             field17F = static_cast<uint8_t>(field17F - 1);
     }
-    const uint32_t diff = static_cast<uint32_t>(other->byte20) ^ static_cast<uint32_t>(obj->byte20);
-    if ((diff & 0xFFFFFFF0u) != 0) {
+    if (other->Player() != obj->Player()) {
         ((void (CC_THISCALL *)(void *, game::simulation::ObjectBase *))0x004347D0)(this, obj);
         ((void (CC_THISCALL *)(void *, game::simulation::ObjectBase *))0x00433E00)(this, obj);
     }
@@ -569,7 +568,7 @@ void game::roles::buildings::CMilitaryBuildingRole::StepAndDraw(game::simulation
     constexpr uint32_t  DRAW_FLAGS = 9;
     constexpr size_t    ENTRY_FLAG_X = 0x2C, ENTRY_FLAG_Y = 0x30; /* of the building type record */
 
-    const uint32_t race = building.RaceIndex();
+    const game::RaceKind race = building.Race();
 
     if (soundSlots[9].active != 0) {
         jobs[9].job = soundSlots[9].job;
@@ -578,11 +577,11 @@ void game::roles::buildings::CMilitaryBuildingRole::StepAndDraw(game::simulation
     }
     RunBaseStep(building);
     GetBuildingImage(resources::CGfxManager::Current(), &record, race, building.type, DRAW_FLAGS, &jobs[0]);
-    StorePlayerColour(record, building.OwnerPlayer());
+    StorePlayerColour(record, building.Player());
 
     if (field190 != 0) {
         const uint32_t typeIndex = building.type == TYPE_SECOND ? 1u : building.type == TYPE_THIRD ? 2u : 0u;
-        const GarrisonImage *entry = reinterpret_cast<const GarrisonImage *>(GARRISON_IMAGES) + 5 * (3 * race + typeIndex);
+        const GarrisonImage *entry = reinterpret_cast<const GarrisonImage *>(GARRISON_IMAGES) + 5 * (3 * static_cast<unsigned>(race) + typeIndex);
         for (int32_t i = 0; i < field18C && entry->id != 0; ++i, ++entry) {
             uintptr_t image[2] = {0, 0};
             S4R_GfxGetResourceImage(resources::CGfxManager::Current(), image, entry->id, 0, cycle);
@@ -593,7 +592,7 @@ void game::roles::buildings::CMilitaryBuildingRole::StepAndDraw(game::simulation
         }
     }
 
-    StorePlayerColour(record, building.OwnerPlayer()); /* a second time, as the original does */
+    StorePlayerColour(record, building.Player()); /* a second time, as the original does */
 
     game::simulation::DrawRecord::TargetImage *place = record.targets;
     for (uint32_t i = 0; idsBegin != nullptr && i < static_cast<uint32_t>(idsEnd - idsBegin); ++i, ++place) {
@@ -606,7 +605,7 @@ void game::roles::buildings::CMilitaryBuildingRole::StepAndDraw(game::simulation
         return;
 
     uint32_t image;
-    switch (building.RaceIndex()) {
+    switch (static_cast<unsigned>(building.Race())) {
     case 0: image = 0x21D; break;   /* Roman */
     case 1: image = 0x21F; break;   /* Viking */
     case 2:
@@ -622,7 +621,7 @@ void game::roles::buildings::CMilitaryBuildingRole::StepAndDraw(game::simulation
     uint32_t raceImage[2];
     S4R_GfxGetObjectImage(gfx, reinterpret_cast<resources::GfxImage *>(raceImage), image, 0, 1);
     uint32_t ownerImage[8];
-    ((void (CC_THISCALL *)(void *, void *, uint32_t, int))VFUNC(gfx, 1))(gfx, ownerImage, building.OwnerPlayer(), 0);
+    ((void (CC_THISCALL *)(void *, void *, uint32_t, int))VFUNC(gfx, 1))(gfx, ownerImage, building.Player(), 0);
     record.raceImage[0] = raceImage[0];
     record.raceImage[1] = raceImage[1];
     const uint8_t *entry = static_cast<const uint8_t *>(typeEntry);

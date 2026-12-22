@@ -153,7 +153,7 @@ void WalkRegistry::Register(simulation::ObjectProperties &w, game::map::MapPosit
     if (Any(w.flags & simulation::ObjectFlags::ClassMask)) {
         int value;
         if (InfluenceValue(w, &value))
-            CWalkingCells::Add(pos.BlockX(), pos.BlockY(), w.byte20 >> 4, value);
+            CWalkingCells::Add(pos.BlockX(), pos.BlockY(), w.Player(), value);
     }
 
     int idx = ListIndex(pos, w.flag);
@@ -180,7 +180,7 @@ void WalkRegistry::Unregister(simulation::ObjectProperties &w, game::map::MapPos
     if (Any(w.flags & simulation::ObjectFlags::ClassMask)) {
         int value;
         if (InfluenceValue(w, &value))
-            CWalkingCells::Add(pos.BlockX(), pos.BlockY(), w.byte20 >> 4, -value);
+            CWalkingCells::Add(pos.BlockX(), pos.BlockY(), w.Player(), -value);
     }
 
     int idx = ListIndex(pos, w.flag);

@@ -150,7 +150,7 @@ void CAnimalManager::PlaceNearObjects(int kind, int x, int y)
     game::simulation::ObjectBase *first = CObjectList::Instance()[id];
     if (first == 0 || first->kind != game::simulation::ObjectKind::Building)
         return;
-    uint16_t nextId = (uint16_t)(first->field1C >> 16);   /* the high half of field1C: the next object's id */
+    uint16_t nextId = first->nextId;   /* the next object of the cell list */
     if (nextId == 0) {
         const game::map::HexOffset *offsets = game::map::HexOffset::Neighbours();
         for (int p = 0; p < game::map::HexOffset::kNeighbourCount; p++) {

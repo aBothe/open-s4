@@ -76,7 +76,7 @@ void CFreeWorkerRole::Unlink(game::simulation::ObjectBase *settler)
 /* 0x44A550 (thiscall, one argument: the settler; ret 4). The this pointer is not read. */
 void *CFreeWorkerRole::MakeWalker(game::simulation::ObjectBase *settler)
 {
-    unsigned player = settler->byte20 >> 4;
+    unsigned player = settler->Player();
     void *walker = S4R_CWalking_Create(FREE_WORKER_WALKER, (int)player);
     static_cast<game::movement::CWalking *>(walker)->SetPosition(-1, 0); /* slot 2 (0x523A20), a direct call */
     return walker;
@@ -111,7 +111,7 @@ void CFreeWorkerRole::QueueStep(game::simulation::ObjectBase *settler)
    1 object goal, 5 GATHER, 6 entity goal, 9 release; 2, 3, 4, 7, 8 and the others are the default. */
 void CFreeWorkerRole::HandleEvent(game::simulation::ObjectBase *settler, game::roles::RoleEvent *ev)
 {
-    const unsigned kind = settler->byte20 & 0xF;
+    const game::RaceKind kind = settler->Race();
 
     if (ev->type == 9) {
         if (state == 0x11)
@@ -182,7 +182,7 @@ uint8_t CFreeWorkerRole::Release(game::simulation::ObjectBase *settler, int valu
     if (word2E != 0) {
         /* the goal table record of the settler (the pointer at 0x72E154 + 44 * n, n = the entry of the kind and type) holds the
            signed x and y offsets of the deco object at +0xD and +0xE */
-        const unsigned kind = settler->byte20 & 0xF;
+        const game::RaceKind kind = settler->Race();
         uint8_t *entry = game::roles::GoalTable::Entry(kind, settler->type);
         uint8_t *record = *reinterpret_cast<uint8_t **>(entry + 0xC);
         const int xOffset = static_cast<int8_t>(record[0xD]);

@@ -194,7 +194,7 @@ bool game::roles::buildings::CResidenceBuildingRole::SubtractLimitFromStatistic(
 {
     int32_t limit = EntryLimit(typeEntry);
     game::simulation::ObjectBase *owner = game::simulation::CObjectList::Instance()[ownerId];
-    int group = owner->byte20 >> 4;
+    int group = owner->Player();
     game::statistics::CStatistic::Instance().AddToRecordA04(group, -limit);
     return true;
 }
@@ -216,7 +216,7 @@ void game::roles::buildings::CResidenceBuildingRole::Start(game::simulation::Obj
     RoleBaseInit(this, obj);
     active = 3;
     int32_t limit = EntryLimit(typeEntry);
-    int group = obj->byte20 >> 4;
+    int group = obj->Player();
     count = 0;
     game::statistics::CStatistic::Instance().AddToRecordA04(group, limit);
     game::ecosector::CEcoSectorManager &eco = game::ecosector::CEcoSectorManager::Instance();
@@ -279,7 +279,7 @@ void game::roles::buildings::CResidenceBuildingRole::RunState(game::simulation::
     const int32_t y = static_cast<int32_t>(pos) >> 16;
     const int32_t width = game::map::Landscape::Get().Size();
     const uint16_t record = game::map::Landscape::Get().TileIds()[width * y + x];
-    const int32_t group = obj->byte20 >> 4;
+    const int32_t group = obj->Player();
     const uint16_t ecoSector = game::map::TileRecord::At(record).EcoSector();
 
     if (GroupSettlerTotal(group) < SettlerCap())

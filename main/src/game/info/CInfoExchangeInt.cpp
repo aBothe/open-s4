@@ -56,7 +56,7 @@ uint32_t CC_THISCALL S4R_CInfoExchangeInt_Event41F960(void *self)
     if (selectedKind && object->HasFlag(ObjectFlags::Bit25)) {
         eax = static_cast<uint32_t>(reinterpret_cast<uintptr_t>(sub));
         if (static_cast<const game::roles::IBuildingRole *>(sub)->byte1D != 0u) {
-            const uint32_t nibble = object->OwnerPlayer();
+            const uint32_t nibble = object->Player();
             eax = ((uint32_t(CC_THISCALL *)(void *, uint32_t, uint32_t))0x00428250u)(
                 &game::buildings::CBuildingLists::Instance(), nibble, 2u);
             if (static_cast<uint8_t>(eax) == 0) {

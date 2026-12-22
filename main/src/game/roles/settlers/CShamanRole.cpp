@@ -25,6 +25,8 @@
 #include "game/roles/settlers/CShamanRole.hpp"
 #include "game/simulation/ObjectIds.hpp"
 #include "game/simulation/CObjectList.hpp"
+#include "game/simulation/CLogic.hpp"
+#include "game/RaceKind.hpp"
 #include "game/roles/GoalTable.hpp"
 #include "game/roles/RoleConstants.hpp"
 #include "game/roles/SettlerRoleId.hpp"
@@ -199,7 +201,7 @@ void CShamanRole::GoalStep(game::simulation::ObjectBase *settler)
                 }
             }
             if (tag != 0) {
-                int kind = static_cast<int>(static_cast<uint8_t>(settler->byte20) >> 4);
+                int kind = static_cast<int>(settler->Player());
                 int r = ORIG_4B6E50(kind, tag, pos.X(), pos.Y(), 0x10000001, settler->id);
                 if (r > 0) {
                     if (tag == 2)
@@ -264,7 +266,7 @@ void CShamanRole::GoalEvent(void *object, int *event)
 /* 0x459ED0 (thiscall, one argument: the settler; ret 4; returns 0, 1 or 2). Checks the goal flying entity (the shaman's
    goalFlyingId and goalFlyingSerial). If the entity still exists with the same serial, returns 0. Otherwise the goal is
    cleared (id and serial 0, state -1) and the settler's kind manager (0x64F0C0, vtable slot 6 with the settler's kind
-   byte20 >> 4) gives an object: when there is none, the original 0x476070 runs with the settler's id and returns 2. When
+   Player()) gives an object: when there is none, the original 0x476070 runs with the settler's id and returns 2. When
    there is one, the cell of that object (0x420290) and the cell of the settler's position (the map width 0x6829A8 and the
    cell table at 0x681DFC) are compared by the sector of their TileRecords: equal returns 1, otherwise
    0x476070 runs and it returns 2. (The meaning of the tables and the manager is a guess.) */
@@ -279,7 +281,7 @@ int CShamanRole::CheckFlyingGoal(game::simulation::ObjectBase *settler)
 
     void *manager = *reinterpret_cast<void **>(0x0064F0C0);
     void **vtbl = *reinterpret_cast<void ***>(manager);
-    void *obj = reinterpret_cast<void *(CC_THISCALL *)(void *, int)>(vtbl[6])(manager, settler->byte20 >> 4);
+    void *obj = reinterpret_cast<void *(CC_THISCALL *)(void *, int)>(vtbl[6])(manager, settler->Player());
     if (obj == nullptr) {
         game::simulation::CMapObjectMgr::Current()->Kill(settler->id, 0);
         return 2;
@@ -334,7 +336,7 @@ game::roles::SettlerRoleId CShamanRole::Kind()
 /* 0x45CFF0 (thiscall, one argument: the settler; ret 4; returns the walk) */
 game::movement::CWalking *CShamanRole::CreateWalk(game::simulation::ObjectBase *settler)
 {
-    int kind = (uint8_t)settler->byte20 >> 4;
+    int kind = (uint8_t)settler->Player();
     return game::movement::CWalking::Create(0, kind);
 }
 
@@ -350,7 +352,7 @@ void CShamanRole::BeginWalk(game::simulation::ObjectBase *settler)
     void *second = SecondaryBase();
     ((void (CC_THISCALL *)(void *, game::simulation::ObjectBase *, int, int))VFUNC(second, 0))(second, settler, -1, 0);
     state = ROLE_STATE_1B;
-    goalEntry = GoalTable::Entry(settler->byte20 & 0xF, settler->type);
+    goalEntry = GoalTable::Entry(settler->Race(), settler->type);
 }
 
 /* 0x45D010 (thiscall, two arguments: the settler, the value; ret 8). Returns 0 (the original's xor al, al). */
@@ -458,7 +460,7 @@ void game::roles::settlers::CShamanRole::SetGoalEntry(game::simulation::ObjectBa
             reinterpret_cast<game::movement::CWalking *>(settler)->Reregister();
         }
     }
-    const unsigned kind = settler->byte20 & 0xF;
+    const game::RaceKind kind = settler->Race();
     goalEntry = game::roles::GoalTable::Entry(kind, settler->type);
     if (goalLookupFlag != 0) {
         const int result = game::roles::GoalTable::Lookup(
@@ -510,7 +512,7 @@ uint8_t game::roles::settlers::CShamanRole::StepSectorOfSettler(game::simulation
     }
 
     const uint8_t sectorByte12 = *(static_cast<uint8_t *>(sector) + 0x12);
-    if (sectorByte12 != (static_cast<uint8_t>(settler->byte20) >> 4)) {
+    if (sectorByte12 != (settler->Player())) {
         return 0;
     }
     reinterpret_cast<game::ecosector::CEcoSector *>(sector)->AddToWord24(settler->type, 1);
@@ -614,7 +616,7 @@ void game::roles::settlers::CShamanRole::TakeJob(game::simulation::ObjectBase *s
         mover->frame = 1;
         byte5 = 1;
         /* the original ends in the same way (byte5 is 1) whatever the lookup returns, so only the call is kept */
-        S4R_GfxSettlerFirstJob(resources::CGfxManager::Current(), static_cast<uint8_t>(settler->byte20) & 0xF, settler->type);
+        S4R_GfxSettlerFirstJob(resources::CGfxManager::Current(), static_cast<unsigned>(settler->Race()), settler->type);
         break;
     }
     case 16:

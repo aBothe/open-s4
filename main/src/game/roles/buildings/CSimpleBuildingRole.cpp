@@ -35,7 +35,7 @@ namespace buildings {
 void game::roles::buildings::CSimpleBuildingRole::StepAndDraw(game::simulation::CBuilding &building, game::simulation::DrawRecord &record)
 {
     DrawBuilding(building, record);
-    const uint32_t player = building.OwnerPlayer();
+    const uint32_t player = building.Player();
     StorePlayerColour(record, player);
     StoreBaseImages(record, player);
     if (building.buildingKind == BuildingKind::Healerhut)
@@ -142,8 +142,8 @@ void CSimpleBuildingRole::NoOpSlot23(int a, int b)
 /* 0x4389F0 (thiscall, one argument: the building object; ret 4): virtual slot 7, the type setter (see the header) */
 void CSimpleBuildingRole::SetType(game::simulation::ObjectBase *building)
 {
-    uint32_t a = building->byte20 & 0xF;
-    uint32_t e = 83 * a + building->type;
+    const game::RaceKind a = building->Race();
+    uint32_t e = 83 * static_cast<unsigned>(a) + building->type;
     typeEntry = reinterpret_cast<uint8_t *>(0x0068CFB0) + 848 * e;
     if (building->buildingKind == BuildingKind::Healerhut) {
         field20 = 0;

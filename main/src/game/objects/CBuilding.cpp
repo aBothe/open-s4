@@ -51,7 +51,7 @@ namespace game::simulation {
 
 #define CBUILDING_VTBL        ((void *)0x005C464C)     /* CBuilding */
 #define BUILDING_TRACE_FORMAT ((const char *)0x006281A0) /* "CBuilding::CBuilding(): entity id %u, player %u, building type %u, position (%i, %i)" */
-#define BUILDING_TABLE_BASE   0x0068CFB0               /* the footprint table: 0x350-byte records by (type, low nibble of byte20) */
+#define BUILDING_TABLE_BASE   0x0068CFB0               /* the footprint table: 0x350-byte records by (type, low nibble of playerAndRace) */
 
 /* The calls to the original helpers, each with its original address and convention (the base load is in EntityConstants.hpp). */
 /* 0x47A340 (thiscall, one argument: the stream; ret 4): the load of the list at +0x5C */
@@ -118,14 +118,11 @@ CBuilding *CBuilding::Construct(int x, int y, int type, int player, uint8_t role
 
     pos = game::map::MapPosition::Pack(x, y);
 
-    /* byte20: the high nibble is the player, and the low byte is the player's table byte (the original's OR of the two) */
-    uint8_t owner = (uint8_t)(player << 4);
-    byte20 = (uint8_t)((byte20 & 0xF) | owner);
-    owner = (uint8_t)(owner | (uint8_t)static_cast<uint32_t>(game::CPlayerManager::Info(player).race));
-    byte20 = owner;
+    SetPlayer(player);
+    SetRace(static_cast<game::RaceKind>(game::CPlayerManager::Info(player).race));
 
     /* the footprint: two points from the table record (signed bytes at +0x26..+0x29); each point is x, y packed as in pos */
-    const int8_t *record = (const int8_t *)(uintptr_t)(BUILDING_TABLE_BASE + (intptr_t)(type + (owner & 0xF) * 0x53) * 0x350);
+    const int8_t *record = (const int8_t *)(uintptr_t)(BUILDING_TABLE_BASE + (intptr_t)(type + static_cast<unsigned>(Race()) * 0x53) * 0x350);
     point48 = (int)record[0x28] + x + ((int)record[0x29] + y) * 0x10000;
     int second = x + ((int)record[0x27] + y) * 0x10000 + (int)record[0x26];
     point4C = second;
@@ -264,11 +261,11 @@ namespace game::simulation {
    nibble of byte +0x20. x is the low word of the position (unsigned), y its high word (signed). */
 void CBuilding::AfterLoadStep()
 {
-    const uint8_t kindNibble = static_cast<uint8_t>(byte20 & 0x0F);
-    if (kindNibble == 1 && this->buildingKind == BuildingKind::Guardtowerbig) {
+    const game::RaceKind kindNibble = Race();
+    if (kindNibble == game::RaceKind::Vikings && this->buildingKind == BuildingKind::Guardtowerbig) {
         game::map::CTiling *tiling = game::map::CTiling::Current();
         ((void (CC_THISCALL *)(void *, int32_t, int32_t))VFUNC(tiling, 5))(tiling, static_cast<int32_t>(pos.x) - 2, pos.Y() + 1);
-    } else if (kindNibble == 2 && this->buildingKind == BuildingKind::Castle) {
+    } else if (kindNibble == game::RaceKind::Mayans && this->buildingKind == BuildingKind::Castle) {
         game::map::CTiling *tiling = game::map::CTiling::Current();
         ((void (CC_THISCALL *)(void *, int32_t, int32_t))VFUNC(tiling, 5))(tiling, static_cast<int32_t>(pos.x) - 2, pos.Y() + 4);
     }
@@ -312,7 +309,7 @@ void CBuilding::RemoveFromMap(uint8_t value)
 {
     const uint32_t x = static_cast<uint32_t>(pos.x) & 0xFFFFu;
     const int32_t  y = pos.Y();
-    const uint32_t hallX = static_cast<uint32_t>(byte20) >> 4;
+    const uint32_t hallX = Player();
     bool eventPath = false;
 
     const uint8_t *game = reinterpret_cast<const uint8_t *>(game::CGameSettings::Current());
@@ -363,7 +360,7 @@ void CBuilding::RemoveFromMap(uint8_t value)
         uint32_t first  = 0x4Du;
         uint32_t second = 0x5Au;
         if (this->buildingKind != BuildingKind::Mushroomfarm) {
-            const uint32_t index = 83u * (byte20 & 0xFu) + this->type;
+            const uint32_t index = 83u * static_cast<unsigned>(Race()) + this->type;
             const uint8_t *type = reinterpret_cast<const uint8_t *>(static_cast<uintptr_t>(0x0068CFB0u + 848u * index));
             const int32_t area = (static_cast<int8_t>(type[0x37]) - static_cast<int8_t>(type[0x36]))
                                * (static_cast<int8_t>(type[0x35]) - static_cast<int8_t>(type[0x34]));
@@ -378,7 +375,7 @@ void CBuilding::RemoveFromMap(uint8_t value)
 
     /* the role's slot 25 with this object, then the map cell word (kinds other than 3) */
     ((void(CC_THISCALL *)(void *, void *))VSlot41FBA0(role, 25))(role, this);
-    if ((byte20 & 0xFu) != 3u) {
+    if (Race() != game::RaceKind::DarkTribe) {
         const uint32_t cell = ((uint32_t(CC_THISCALL *)(void *))0x00420290u)(this);
         const uint16_t w = game::map::Landscape::Get().TileIds()[cell];
         const uint32_t h = game::map::TileRecord::At(w).EcoSector();
@@ -408,7 +405,7 @@ void CBuilding::RemoveFromMap(uint8_t value)
    row * stride + col. Ends with AfterLoadStep. The original's SEH frame is not modelled. */
 void CBuilding::MarkFootprint()
 {
-    const uint32_t kindIndex = 83u * (byte20 & 0xFu) + buildingType;
+    const uint32_t kindIndex = 83u * static_cast<unsigned>(Race()) + buildingType;
     const uint8_t *type = reinterpret_cast<const uint8_t *>(static_cast<uintptr_t>(0x0068CFB0u + 848u * kindIndex));
     const int32_t originX = static_cast<int8_t>(type[0]);
     const int32_t originY = static_cast<int8_t>(type[1]);
@@ -460,7 +457,7 @@ void CBuilding::MarkFootprint()
             if (StateTest(this->type)) {
                 cellB[i] |= 0x80u;
                 void *g = objectG();
-                ((void(CC_THISCALL *)(void *, int32_t, int32_t, uint32_t))slot(g, 0x1Cu))(g, col, row, byte20 >> 4);
+                ((void(CC_THISCALL *)(void *, int32_t, int32_t, uint32_t))slot(g, 0x1Cu))(g, col, row, Player());
             }
         }
     });
@@ -497,7 +494,7 @@ void CBuilding::MarkFootprint()
    modelled. */
 void CBuilding::FootprintWalk()
 {
-    const uint8_t *s = reinterpret_cast<const uint8_t *>(static_cast<uintptr_t>(0x0068CFB0u + 848u * (83u * (byte20 & 0xFu) + buildingType)));
+    const uint8_t *s = reinterpret_cast<const uint8_t *>(static_cast<uintptr_t>(0x0068CFB0u + 848u * (83u * static_cast<unsigned>(Race()) + buildingType)));
     const int32_t x0 = static_cast<int8_t>(s[0]);
     const int32_t y0 = static_cast<int8_t>(s[1]);
     const int32_t xlo = static_cast<int32_t>(pos.x) & 0xFFFF;
@@ -795,11 +792,11 @@ void game::simulation::CBuilding::RemoveFromWorld()
     /* the id leaves the count of its role (0x424A40 on the table at 0x6E4F80, one argument: the id word) */
     ((void (CC_THISCALL *)(void *, int))0x00424A40)(&game::buildings::CBuildingLists::Instance(), static_cast<int>(id));
 
-    /* the AI manager (g_pAI at 0x65F01C) gets its slot 11 (the event call, CAIMain::Event): type 4, the owner (byte20 >> 4), the id word, 0 */
+    /* the AI manager (g_pAI at 0x65F01C) gets its slot 11 (the event call, CAIMain::Event): type 4, the owner (playerAndRace >> 4), the id word, 0 */
     void *const ai = game::ai::CAIMain::Current();
     void **const aiVtbl = *reinterpret_cast<void ***>(ai);
     reinterpret_cast<void(CC_THISCALL *)(void *, int, int, int, int)>(aiVtbl[0x2C / 4])(
-        ai, 4, static_cast<int>(byte20 >> 4), static_cast<int>(id), 0);
+        ai, 4, Player(), static_cast<int>(id), 0);
 }
 
 /* 0x41F2B0 (thiscall, no arguments; ret 0; virtual slot 4): see CBuilding::RemoveFromWorld. */
@@ -861,7 +858,7 @@ void game::simulation::CBuilding::Refresh()
 /* 0x470E50 (thiscall, no arguments; ret 0): see the header. The name is a guess. */
 void game::simulation::CBuilding::RecordOnScreenValue()
 {
-    if ((static_cast<uint32_t>(byte20) >> 4) != *reinterpret_cast<const uint32_t *>(0x00794BD0))
+    if ((Player()) != *reinterpret_cast<const uint32_t *>(0x00794BD0))
         return;
 
     const int32_t mode = *reinterpret_cast<const int32_t *>(0x00794BFC);

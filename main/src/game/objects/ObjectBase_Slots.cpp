@@ -52,7 +52,7 @@ ObjectBase *ObjectBase::ScalarDeleting(unsigned flags)
 void ObjectBase::Destruct()
 {
     vtbl = Vtable();
-    if (field1C != 0xFFFF)
+    if (IsListed())
         game::movement::WalkRegistry::UnregisterIfListed(hdr);
     if (aiMember != nullptr) {
         game::ai::taskforce::CAITaskForceMember *object = aiMember;

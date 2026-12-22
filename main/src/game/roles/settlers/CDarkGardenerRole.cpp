@@ -100,7 +100,7 @@ void CDarkGardenerRole::Start(game::simulation::ObjectBase *settler)
 /* 0x446C50 (thiscall, one argument: the settler; ret 4). Virtual slot 5: the same as CGardenerRole::NewTask. */
 void *CDarkGardenerRole::NewTask(game::simulation::ObjectBase *settler)
 {
-    int kind = static_cast<int>(static_cast<uint8_t>(settler->byte20) >> 4);
+    int kind = static_cast<int>(settler->Player());
     void *task = S4R_CWalking_Create(0, kind);
     ((void (CC_THISCALL *)(void *, int, int))VFUNC(task, 2))(task, -1, 0);
     return task;
@@ -310,7 +310,7 @@ void game::roles::settlers::CDarkGardenerRole::HandleEvent(game::simulation::Obj
             fields.dword48 = 0;
             word = 0xA0;
         }
-        game::roles::GoalTable::Send(settler, settler->RaceIndex(), word);   /* 0x4470EF */
+        game::roles::GoalTable::Send(settler, settler->Race(), word);   /* 0x4470EF */
         return;
     }
 

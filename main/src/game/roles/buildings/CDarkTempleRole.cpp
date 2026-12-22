@@ -89,12 +89,12 @@ void game::roles::buildings::CDarkTempleRole::StepAndDraw(game::simulation::CBui
     DrawBuilding(building, record);
 }
 
-/* 0x42EC30 (thiscall, one argument: the building; ret 4): virtual slot 7. The index t = 83 * (byte20 & 0xF) + word0C; the entry is
+/* 0x42EC30 (thiscall, one argument: the building; ret 4): virtual slot 7. The index t = 83 * (playerAndRace & 0xF) + word0C; the entry is
    0x68CFB0 + 848 * t. The key is (the high word of point48 as a signed value << 16) + the low word + 0x10001. */
 void CDarkTempleRole::SetTypeEntry(game::simulation::CBuilding *building)
 {
-    uint32_t low = building->byte20 & 0xF;
-    uint32_t index = low * 83u + building->type;
+    const game::RaceKind low = building->Race();
+    uint32_t index = static_cast<unsigned>(low) * 83u + building->type;
     typeEntry = BuildingTypeEntry(index);
 
     uint32_t point = static_cast<uint32_t>(building->point48);
@@ -257,7 +257,7 @@ void game::roles::buildings::CDarkTempleRole::Slot3(game::simulation::ObjectBase
         target->pos = game::map::MapPosition(static_cast<int>(typeKey));
         GAME_VAR(uint16_t *, 0x00681E08)[typeKey] = targetId;
         target->flags = static_cast<decltype(target->flags)>(static_cast<uint32_t>(target->flags) | 0x100u);
-        const uint32_t kind = target->byte20 & 0xFu;
+        const game::RaceKind kind = target->Race();
         const uint32_t type = target->type;
         const int result = game::roles::GoalTable::Lookup(static_cast<game::roles::GoalTable *>(ROLE_GOAL_OBJECT), kind, type);
         /* the target's slot 28 gets the answer and the type (its arguments, the answer first) */
@@ -287,7 +287,7 @@ bool game::roles::buildings::CDarkTempleRole::Slot19(game::simulation::ObjectBas
     }
     if (type == 0x35) {
         game::ai::CAIMain *ai = game::ai::CAIMain::Current();
-        ((void (CC_THISCALL *)(void *, uint32_t))VFUNC(ai, 12))(ai, obj->OwnerPlayer());
+        ((void (CC_THISCALL *)(void *, uint32_t))VFUNC(ai, 12))(ai, obj->Player());
         ((void (CC_THISCALL *)(void *, void *, uint32_t))0x0042A660)(this, obj, id);
         target->flags = static_cast<decltype(target->flags)>(static_cast<uint32_t>(target->flags) & 0xFFFFFEFFu);
         ((void (CC_THISCALL *)(void *, uint32_t, uint32_t))0x00476070)(GAME_VAR(void *, 0x00A32A2C), id, 0);

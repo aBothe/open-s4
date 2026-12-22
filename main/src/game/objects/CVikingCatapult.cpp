@@ -46,7 +46,7 @@ void *CVikingCatapult::DeletingDestructor(uint32_t flags)
 /* 0x4649A0 (thiscall, no arguments; ret 0): ReturnByte20HighNibble. The byte at +0x20 of the object, shifted right by four. */
 uint32_t CVikingCatapult::ReturnByte20HighNibble()
 {
-    return reinterpret_cast<const ObjectBase *>(this)->OwnerPlayer();
+    return reinterpret_cast<const ObjectBase *>(this)->Player();
 }
 
 /* 0x464940 (thiscall, no arguments; ret 0): CompareOwnerStat (see CVikingCatapult.hpp). The owner is the high nibble of +0x20

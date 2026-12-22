@@ -14,7 +14,7 @@ namespace game::ecosector {
 namespace {
 
 using Good = game::GoodKind;
-using Tribe = game::TribeKind;
+using Tribe = game::RaceKind;
 using Vars = TransportPriorityVars;
 
 /* the vtable of the class (RTTI CGoodTransportPriority) */
@@ -330,7 +330,7 @@ CGoodTransportPriority *CGoodTransportPriority::Read(msvc6::IStream &stream)
 }
 
 /* hook entries */
-CGoodTransportPriority *CC_THISCALL S4R_CGoodTransportPriority_Ctor(CGoodTransportPriority *self, game::TribeKind tribe)
+CGoodTransportPriority *CC_THISCALL S4R_CGoodTransportPriority_Ctor(CGoodTransportPriority *self, game::RaceKind tribe)
 {
     return self->Construct(tribe);
 }

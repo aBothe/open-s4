@@ -60,12 +60,12 @@ CEyeCatcherRole *CEyeCatcherRole::ScalarDeleting(unsigned flags)
     return self;
 }
 
-/* 0x42FA20 (thiscall, one argument: the building; ret 4): virtual slot 7. The index t = 83 * (byte20 & 0xF) + word0C; the entry is
+/* 0x42FA20 (thiscall, one argument: the building; ret 4): virtual slot 7. The index t = 83 * (playerAndRace & 0xF) + word0C; the entry is
    0x68CFB0 + 848 * t. Only the entry pointer is stored here. */
 void CEyeCatcherRole::SetTypeEntry(game::simulation::CBuilding *building)
 {
-    uint32_t low = building->byte20 & 0xF;
-    uint32_t index = low * 83u + building->type;
+    const game::RaceKind low = building->Race();
+    uint32_t index = static_cast<unsigned>(low) * 83u + building->type;
     typeEntry = BuildingTypeEntry(index);
 }
 

@@ -143,7 +143,7 @@ void CSlaveRole::CleanWalk(game::simulation::ObjectBase *settler)
 /* 0x45A470 (thiscall, one argument: the settler; ret 4; returns the walk) */
 game::movement::CWalking *CSlaveRole::CreateWalk(game::simulation::ObjectBase *settler)
 {
-    int kind = (uint8_t)settler->byte20 >> 4;
+    int kind = (uint8_t)settler->Player();
     game::movement::CWalking *walk = game::movement::CWalking::Create(0, kind);
     walk->SetPosition(-1, 0); /* slot 2 (0x523A20), the same function in all five walker vtables: a direct call */
     return walk;
@@ -522,7 +522,7 @@ static bool SameCellRecord(game::simulation::ObjectBase *settler, game::simulati
 static void FinderFallback(game::simulation::ObjectBase *settler, bool notifyOnMatch)
 {
     void *finder = *reinterpret_cast<void **>(GOAL_FINDER_PTR);
-    int kind = static_cast<uint8_t>(settler->byte20) >> 4;
+    int kind = settler->Player();
     game::simulation::ObjectBase *obj =
         ((game::simulation::ObjectBase *(CC_THISCALL *)(void *, int))VFUNC(finder, 6))(finder, kind);
     if (obj == nullptr)
@@ -606,10 +606,10 @@ bool CSlaveRole::SpiralStep(game::simulation::ObjectBase *center)
     int bX = buildingPos & 0xFFFF;
     int bY = buildingPos >> 16;
     uint8_t *site = *reinterpret_cast<uint8_t **>(reinterpret_cast<uint8_t *>(bld->role) + BUILDING_SITE_PTR);
-    int kind = building->byte20 & 0xF;
+    const game::RaceKind kind = building->Race();
     int offsetIndex = static_cast<int8_t>(site[SITE_OFFSET_INDEX]);
     int radius = *reinterpret_cast<int32_t *>(site + SITE_OFFSET_RADIUS);
-    uint32_t siteRecord = *reinterpret_cast<uint32_t *>(SPIRAL_SITE_TABLE + 44 * (offsetIndex + 70 * kind));
+    uint32_t siteRecord = *reinterpret_cast<uint32_t *>(SPIRAL_SITE_TABLE + 44 * (offsetIndex + 70 * static_cast<unsigned>(kind)));
     uint32_t callbackAddr = *reinterpret_cast<uint32_t *>(static_cast<uintptr_t>(siteRecord));
     auto callback = reinterpret_cast<int(CC_CDECL *)(int, int, int)>(static_cast<uintptr_t>(callbackAddr));
     int limit = *reinterpret_cast<uint16_t *>(SPIRAL_RING_COUNT_TABLE + 4 * radius);
@@ -691,7 +691,7 @@ void CSlaveRole::EventSwitch(game::simulation::ObjectBase *settler, game::roles:
         SetTarget(settler, static_cast<int>(event->flags));
         SetTask(static_cast<int>(event->entity));
         {
-            unsigned kind = settler->byte20 & 0xF;
+            const game::RaceKind kind = settler->Race();
             uint8_t *entry = game::roles::GoalTable::Entry(kind, settler->type);
             game::roles::GoalTable::Send(settler, kind, game::roles::GoalTable::Word(entry, 2));
         }
@@ -744,7 +744,7 @@ void CSlaveRole::EventSwitch(game::simulation::ObjectBase *settler, game::roles:
 
     case 28: /* 0x45AB91: a flying entity. A flying entity that is not kept gives the settler its position and goal. */
     {
-        unsigned kind = settler->byte20 & 0xF;
+        const game::RaceKind kind = settler->Race();
         uint8_t *entry = game::roles::GoalTable::Entry(kind, settler->type);
         game::simulation::ObjectBase *flying = game::simulation::FlyingEntityOfId(static_cast<int>(event->objectId));
         if (flying != nullptr && flying->HasNoFlag(ObjectFlags::OutOfAction)) {

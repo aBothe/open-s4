@@ -154,11 +154,11 @@ int CDoorRole::CheckTask(int value)
     return value;
 }
 
-/* 0x449AE0 (thiscall, one argument: the settler; ret 4). The goal entry is the 44-byte entry of the settler's kind (byte20 & 0xF)
+/* 0x449AE0 (thiscall, one argument: the settler; ret 4). The goal entry is the 44-byte entry of the settler's kind (playerAndRace & 0xF)
    and its word0C; the byte at its +2 is the limit of the settler's health. */
 void CDoorRole::CountGoal(game::simulation::ObjectBase *settler)
 {
-    unsigned kind = settler->byte20 & 0xF;
+    const game::RaceKind kind = settler->Race();
     uint8_t *entry = GoalTable::Entry(kind, settler->type);
 
     /* the settler's health (virtual slot 10 of ObjectBase, GetHealth) */

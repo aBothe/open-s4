@@ -38,7 +38,7 @@ namespace buildings {
 void game::roles::buildings::CProductionBuildingRole::StepAndDraw(game::simulation::CBuilding &building, game::simulation::DrawRecord &record)
 {
     DrawBuilding(building, record);
-    const uint32_t player = building.OwnerPlayer();
+    const uint32_t player = building.Player();
     StorePlayerColour(record, player);
     StoreLevelImage(record);
     StoreBaseImages(record, player);
@@ -151,7 +151,7 @@ int CProductionBuildingRole::TypeId()
 /* 0x436330 (thiscall, one argument: the building object; ret 4): virtual slot 7, the type setter */
 void CProductionBuildingRole::SetType(game::simulation::ObjectBase *building)
 {
-    unsigned index = 83u * (building->byte20 & 0xF) + building->type;
+    unsigned index = 83u * (static_cast<unsigned>(building->Race())) + building->type;
     typeEntry = BuildingTypeEntry(index);
 }
 

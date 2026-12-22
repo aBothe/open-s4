@@ -30,7 +30,7 @@ void ObjectBase::Save(msvc6::OStream &stream)
     stream << ' '; stream << pos; stream << ' ';        /* +0x18 */
     stream << ' '; stream << (int)(health); stream << ' ';     /* +0x21 */
     stream << ' '; stream << (int)((int)kind); stream << ' ';       /* +0x0A */
-    stream << ' '; stream << (int)(byte20); stream << ' ';     /* +0x20 */
+    stream << ' '; stream << (int)(playerAndRace); stream << ' ';     /* +0x20 */
     stream << ' '; stream << (int)(this->flags); stream << ' ';    /* +0x14 */
     stream << ' '; stream << (int)(serial); stream << ' ';     /* +0x04 */
 }

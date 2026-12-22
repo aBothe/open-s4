@@ -76,8 +76,8 @@ uint32_t CSoldierInfo::Command(CSoldierInfo *record, uint32_t flag)
         default: continue;
         }
         uint8_t *const block = r + offset;
-        const uint32_t edi = object->RaceIndex();
-        const uint32_t cap = *reinterpret_cast<const uint8_t *>(0x0072E14Au + 4u * (11u * (type + 70u * edi)));
+        const game::RaceKind edi = object->Race();
+        const uint32_t cap = *reinterpret_cast<const uint8_t *>(0x0072E14Au + 4u * (11u * (type + 70u * static_cast<unsigned>(edi))));
         uint32_t amount = object->health;
         if (amount > cap) {
             amount = cap;

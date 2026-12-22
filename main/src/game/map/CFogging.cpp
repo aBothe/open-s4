@@ -826,7 +826,7 @@ void CFogging::ObjectSight(game::simulation::ObjectBase *obj, uint32_t owner)
         return;
     }
 
-    const uint32_t bit = (1u << obj->OwnerPlayer()) >> 1;
+    const uint32_t bit = (1u << obj->Player()) >> 1;
     if ((owner & bit) == 0)
         return;
     if (!Any(flag14 & ObjectFlags::Bit25))

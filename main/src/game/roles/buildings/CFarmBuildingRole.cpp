@@ -37,7 +37,7 @@ namespace buildings {
 void game::roles::buildings::CFarmBuildingRole::StepAndDraw(game::simulation::CBuilding &building, game::simulation::DrawRecord &record)
 {
     DrawBuilding(building, record);
-    StoreBaseImages(record, building.OwnerPlayer());
+    StoreBaseImages(record, building.Player());
     game::simulation::DrawRecord::PileImage *next = record.piles;
     AddObjectRecord(objectId, next);
 }
@@ -76,8 +76,8 @@ void CFarmBuildingRole::Slot6(game::simulation::ObjectBase *obj)
     if (static_cast<game::simulation::CPile *>(pile)->byte49 == 1)
         pile->RemoveFlag(ObjectFlags::Visible);
 
-    uint8_t kind = obj->byte20 & 0xF;
-    int32_t index = 11 * static_cast<int8_t>(tbl[0x1DE]) + 770 * kind;
+    const game::RaceKind kind = obj->Race();
+    int32_t index = 11 * static_cast<int8_t>(tbl[0x1DE]) + 770 * static_cast<unsigned>(kind);
     uint8_t *record = reinterpret_cast<uint8_t *>(static_cast<uintptr_t>(reinterpret_cast<uint32_t *>(0x0072E154)[index]));
     field20 = *reinterpret_cast<uint32_t *>(record);
     field20 = *reinterpret_cast<uint32_t *>(record + 8);
@@ -163,9 +163,9 @@ void CFarmBuildingRole::SetObjectFlag10(int unused, uint8_t set)
    +0xC of the object; the record is 848 bytes. */
 void CFarmBuildingRole::SelectFootprint(game::simulation::ObjectBase *obj)
 {
-    uint8_t kind = obj->byte20 & 0xF;
+    const game::RaceKind kind = obj->Race();
     uint16_t word0C = obj->type;
-    uint32_t index = FARM_FOOTPRINT_KIND * kind + word0C;
+    uint32_t index = FARM_FOOTPRINT_KIND * static_cast<unsigned>(kind) + word0C;
     footprint = FARM_FOOTPRINTS + FARM_FOOTPRINT_SIZE * index;
 }
 

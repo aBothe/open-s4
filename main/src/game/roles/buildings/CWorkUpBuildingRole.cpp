@@ -97,7 +97,7 @@ void CWorkUpBuildingRole::SetTableEntry(game::simulation::ObjectBase *object)
 {
     if (object == nullptr)
         return;
-    uint32_t kindPart = (uint32_t)(object->byte20 & 0xF);
+    uint32_t kindPart = (uint32_t)(static_cast<unsigned>(object->Race()));
     uint32_t index = kindPart * kBuildingTypeKindStep + object->type;
     tableEntry = BuildingTypeEntry(index);
 }
@@ -128,7 +128,7 @@ void CWorkUpBuildingRole::NoOp(int unused)
 void game::roles::buildings::CWorkUpBuildingRole::StepAndDraw(game::simulation::CBuilding &building, game::simulation::DrawRecord &record)
 {
     DrawBuilding(building, record);
-    const uint32_t player = building.OwnerPlayer();
+    const uint32_t player = building.Player();
     StorePlayerColour(record, player);
     StoreLevelImage(record);
     StoreBaseImages(record, player);

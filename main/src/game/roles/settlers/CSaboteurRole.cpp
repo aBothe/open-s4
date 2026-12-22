@@ -97,7 +97,7 @@ game::roles::SettlerRoleId CSaboteurRole::Kind()
    class's thunk is the one hooked: S4R_CSaboteurRole_CreateWalk is not in kHooks. */
 game::movement::CWalking *CSaboteurRole::CreateWalk(game::simulation::ObjectBase *settler)
 {
-    int kind = (uint8_t)settler->byte20 >> 4;
+    int kind = (uint8_t)settler->Player();
     return game::movement::CWalking::Create(SABOTEUR_WALK_TYPE, kind);
 }
 
@@ -145,13 +145,13 @@ void CSaboteurRole::Slot6(game::simulation::ObjectBase *settler)
         if (target != nullptr && (targetFlags & 0x2000000u) != 0 && (targetFlags & 0x30000u) != 0) {
             ::util::CRandom *rng = reinterpret_cast<::util::CRandom *>(reinterpret_cast<uint8_t *>(GAME_VAR(void *, 0x00A32A04)) + 0x4C);
             if ((rng->Step() >> 16) < GAME_VAR(uint32_t, 0x0072E144)) {
-                if (target->OwnerPlayer() == static_cast<unsigned>(game::CPlayerManager::LocalPlayer())) {
+                if (target->Player() == static_cast<unsigned>(game::CPlayerManager::LocalPlayer())) {
                     const uint32_t posBits = *reinterpret_cast<const uint32_t *>(&target->pos);
-                    game::CTextMsgHandler::ShowMessageAt(0x990, static_cast<int>(target->OwnerPlayer()),
+                    game::CTextMsgHandler::ShowMessageAt(0x990, static_cast<int>(target->Player()),
                                                          static_cast<int>(posBits & 0xFFFFu), static_cast<int>(static_cast<int32_t>(posBits) >> 16));
                 }
                 const uint8_t *holder = reinterpret_cast<const uint8_t *>(static_cast<uintptr_t>(field60));
-                ((void (CC_THISCALL *)(void *, uint32_t, uint32_t))VFUNC(target, 7))(target, holder[3], settler->OwnerPlayer());
+                ((void (CC_THISCALL *)(void *, uint32_t, uint32_t))VFUNC(target, 7))(target, holder[3], settler->Player());
             }
         }
     }

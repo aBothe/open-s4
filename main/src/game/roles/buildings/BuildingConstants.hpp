@@ -4,6 +4,7 @@
 #define S4R_ROLES_BUILDINGS_BUILDINGCONSTANTS_HPP
 
 #include "msvc6.h"
+#include "game/RaceKind.hpp"
 #include "resources/CGfxManager.hpp"
 #include "s4.h"
 #include "game/roles/IBuildingRole.hpp"
@@ -14,11 +15,11 @@
 
 /* the building image of an object (the rebuilt S4R_GfxGetBuildingImage, 0x586370): the image goes to out (flags 1 the
    building, 2 its construction), and the job counters (ten {job, frame} pairs of the .dil level) to jobs. The roles pass the
-   object's tribe nibble as the kind and its word +0x0C as the job. */
-inline void GetBuildingImage(resources::CGfxManager *gfx, void *out, uint32_t kind, uint32_t job, uint32_t flags, void *jobs)
+   object's race and its word +0x0C as the job. */
+inline void GetBuildingImage(resources::CGfxManager *gfx, void *out, game::RaceKind race, uint32_t job, uint32_t flags, void *jobs)
 {
     S4R_GfxGetBuildingImage(gfx, reinterpret_cast<uintptr_t *>(out),
-                            static_cast<int>(kind), job, flags, reinterpret_cast<unsigned *>(jobs));
+                            static_cast<int>(race), job, flags, reinterpret_cast<unsigned *>(jobs));
 }
 
 /* the record (0x41A2A0, one stack argument: the record pointer) of one object, by its index in CObjectList: when the

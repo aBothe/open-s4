@@ -50,7 +50,7 @@ void game::roles::buildings::CTradingBuildingRole::StepAndDraw(game::simulation:
 {
     RunBaseStep(building);                                       /* the role's slot 4 on the building */
     StoreBuildingImage(building, record, building.buildingType);  /* 0x586370 with race, type, 1 and the jobs */
-    StoreBaseImages(record, building.OwnerPlayer());              /* 0x429930 */
+    StoreBaseImages(record, building.Player());              /* 0x429930 */
 
     /* the trade piles: unlike AddListedRecords, a missing object and a pile of another kind are skipped */
     game::simulation::DrawRecord::PileImage *next = record.piles;
@@ -67,7 +67,7 @@ void game::roles::buildings::CTradingBuildingRole::StepAndDraw(game::simulation:
    are 848 bytes (0x350). */
 void CTradingBuildingRole::Slot7(game::simulation::CBuilding *building)
 {
-    const uint32_t index = 83u * building->RaceIndex() + building->buildingType;
+    const uint32_t index = 83u * static_cast<unsigned>(building->Race()) + building->buildingType;
     footprint = reinterpret_cast<game::buildings::BuildingFootprint *>(static_cast<uintptr_t>(0x0068CFB0u + 848u * index));
     if (list2AC != nullptr)
         ((void (CC_THISCALL *)(void *, game::simulation::CBuilding *))0x004B16F0)(list2AC, building);
@@ -149,7 +149,7 @@ uint32_t CTradingBuildingRole::Slot14(int key)
 
     /* the value of the key for the owner's player: CellRecordMap::Find(key, the dword of the player's entry at 0x7D19B4) */
     game::simulation::ObjectBase *const owner = reinterpret_cast<game::simulation::ObjectBase *const *>(0x00738A4Cu)[ownerId];
-    const uint32_t playerEntry = reinterpret_cast<const uint32_t *>(0x007D19B4u)[12u * owner->OwnerPlayer()];
+    const uint32_t playerEntry = reinterpret_cast<const uint32_t *>(0x007D19B4u)[12u * owner->Player()];
     const uint32_t found = game::map::CellRecordMap::Find(static_cast<uint32_t>(key), playerEntry);
 
     for (int i = 0; i < static_cast<int8_t>(footprint->tradePileCount); ++i) {
@@ -280,7 +280,7 @@ void CTradingBuildingRole::Slot6(game::simulation::CBuilding *building)
     RoleBaseInit(this, building);
 
     for (int i = 0; i < 9; ++i) {
-        run257[i] = (building->OwnerPlayer() == 1) ? 1 : 0;
+        run257[i] = (building->Player() == 1) ? 1 : 0;
     }
 
     for (int k = 0; k < 0x2B; ++k) {

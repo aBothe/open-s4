@@ -3,7 +3,7 @@
  * @brief ObjectBase (guess, see above)
  * @details
  *   `src/game/objects/ObjectBase_Load.cpp` (with `ObjectBase.hpp`)
- *   Load (0x472610, thiscall, one stream argument; ret 4, hooked): the loader constructor, the reverse of Save. It sets the vtable and field1C = 0xFFFF, then reads the record version (must be 2, else the invalid-entity-version throw; ObjectBase_Save writes it first), then id, word0C, pos, and three bytes (health, kind, byte20) through the MSVCP60 stream imports, then field14 and serial; aiMember = null; registers the object through 0x475FE0 (original, the object table, with no new serial). The original's EH frame (fs:0) is not reproduced: a stream exception propagates without the original's frame restore. Boundary (original): 0x475FE0 and the MSVCP60 stream imports. Checked: checkrets 2149 hooks, 0 mismatches; dark-test seed with the hook skipped and on IDENTICAL (the dark test probably does not load a save, so this path is not exercised by it).
+ *   Load (0x472610, thiscall, one stream argument; ret 4, hooked): the loader constructor, the reverse of Save. It sets the vtable and cellLinks = 0xFFFF, then reads the record version (must be 2, else the invalid-entity-version throw; ObjectBase_Save writes it first), then id, word0C, pos, and three bytes (health, kind, playerAndRace) through the MSVCP60 stream imports, then field14 and serial; aiMember = null; registers the object through 0x475FE0 (original, the object table, with no new serial). The original's EH frame (fs:0) is not reproduced: a stream exception propagates without the original's frame restore. Boundary (original): 0x475FE0 and the MSVCP60 stream imports. Checked: checkrets 2149 hooks, 0 mismatches; dark-test seed with the hook skipped and on IDENTICAL (the dark test probably does not load a save, so this path is not exercised by it).
  */
 
 /*
@@ -32,13 +32,13 @@ namespace game::simulation {
 
 /* 0x472610 (thiscall, one argument: the stream; ret 4). The reads come in this order: version (must be 2, else the
    invalid-entity-version throw), id (word +0x08), word0C (word +0x0C), pos (dword +0x18), then three short reads of which
-   the low byte goes to health (+0x21), kind (+0x0A) and byte20 (+0x20), field14 (dword +0x14) and serial (dword +0x04).
-   The vtable is set first and field1C = 0xFFFF; aiMember = null before the registration. */
+   the low byte goes to health (+0x21), kind (+0x0A) and playerAndRace (+0x20), field14 (dword +0x14) and serial (dword +0x04).
+   The vtable is set first and cellLinks = kNotListed; aiMember = null before the registration. */
 ObjectBase *ObjectBase::Load(void *streamPtr)
 {
     msvc6::IStream &stream = *static_cast<msvc6::IStream *>(streamPtr);
     vtbl = Vtable();
-    field1C = 0xFFFF;
+    cellLinks = kNotListed;
     unsigned version = 0;
     stream >> &version;
     if (version != OBJECT_RECORD_VERSION)
@@ -52,7 +52,7 @@ ObjectBase *ObjectBase::Load(void *streamPtr)
     stream >> &byteValue;
     kind = static_cast<ObjectKind>(static_cast<uint8_t>(byteValue));
     stream >> &byteValue;
-    byte20 = static_cast<uint8_t>(byteValue);
+    playerAndRace = static_cast<uint8_t>(byteValue);
     stream >> reinterpret_cast<int *>(&this->flags);
     stream >> &serial;
     aiMember = nullptr;

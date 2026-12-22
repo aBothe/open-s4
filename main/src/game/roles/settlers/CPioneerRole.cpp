@@ -215,7 +215,7 @@ void CPioneerRole::LogicUpdate(game::simulation::ObjectBase *settler)
 /* 0x451650 (thiscall, two arguments: the settler, the event; ret 8) */
 void CPioneerRole::HandleEvent(game::simulation::ObjectBase *settler, RoleEvent *ev)
 {
-    unsigned kind = settler->byte20 & 0xF;
+    const game::RaceKind kind = settler->Race();
     unsigned word0C = settler->type;
 
     switch (ev->type) {
@@ -223,7 +223,7 @@ void CPioneerRole::HandleEvent(game::simulation::ObjectBase *settler, RoleEvent 
         settler->RemoveFlag(ObjectFlags::Held);
         settler->AddFlag(ObjectFlags::SettlerGoal);
         game::roles::GoalTable::SendOwnGoal(settler);
-        NotifyGui(0x15, (int)settler->byte20 >> 4, (int)settler->id, (int)ev->objectId);
+        NotifyGui(0x15, (int)settler->Player(), (int)settler->id, (int)ev->objectId);
         return;
 
     case PIONEER_EVENT_STOP:
@@ -263,12 +263,12 @@ void CPioneerRole::HandleEvent(game::simulation::ObjectBase *settler, RoleEvent 
             SetTarget(settler, r);
             settler->AddFlag(ObjectFlags::SettlerTask);
             GoalTable::Send(settler, kind, GoalTable::Word(entry, 0));
-            if (((int)settler->byte20 >> 4) == game::CPlayerManager::LocalPlayer())
+            if (((int)settler->Player()) == game::CPlayerManager::LocalPlayer())
                 game::CInputProcessor::Instance().RemoveId((int)settler->id);
             ((void (CC_THISCALL *)(void *, int))VFUNC(target, OBJECT_VT_GOAL))(target, (int)settler->id);
             settler->RemoveFlag(ObjectFlags::Selected | ObjectFlags::Selectable);   /* clears 0x200 and 0x2000 (the original's `and ..., 0xFFFFDDFF`) */
             ((void (CC_THISCALL *)(void *, int))VFUNC(ROLE_MANAGER_OBJ, GUI_VT_OBJECT))(ROLE_MANAGER_OBJ, (int)settler->id);
-            NotifyGui(0x12, (int)settler->byte20 >> 4, (int)settler->id, (int)word20);
+            NotifyGui(0x12, (int)settler->Player(), (int)settler->id, (int)word20);
             return;
         }
         /* no object: the goal is the settler's own word at +0x0C */
@@ -284,7 +284,7 @@ void CPioneerRole::HandleEvent(game::simulation::ObjectBase *settler, RoleEvent 
         settler->RemoveFlag(ObjectFlags::Held);
         settler->AddFlag(ObjectFlags::Visible | ObjectFlags::Selectable);
         game::roles::GoalTable::SendOwnGoal(settler);
-        NotifyGui(0x15, (int)settler->byte20 >> 4, (int)settler->id, (int)word20);
+        NotifyGui(0x15, (int)settler->Player(), (int)settler->id, (int)word20);
         return;
     }
 
@@ -503,7 +503,7 @@ void CC_THISCALL S4R_CPioneerRole_DispatchReleaseState(game::roles::settlers::CP
 /* 0x4512E0 (thiscall, one argument: the settler; ret 4). The this pointer is not read. */
 void *game::roles::settlers::CPioneerRole::MakeWalker(game::simulation::ObjectBase *settler)
 {
-    unsigned player = settler->byte20 >> 4;
+    unsigned player = settler->Player();
     void *walker = S4R_CWalking_Create(PIONEER_WALKER_TYPE, (int)player);
     static_cast<game::movement::CWalking *>(walker)->SetPosition(-1, 0); /* slot 2 (0x523A20), a direct call */
     return walker;

@@ -44,7 +44,7 @@ public:
     int32_t ReturnGlobal62A044();
 
     /* 0x454810 (thiscall, no arguments; ret 0; virtual slot 11): the health cap of the settler's type. The byte of the
-       table at 0x72E14A (4 bytes per entry) at index 11 * word0C + 770 * (the low nibble of byte20), the same table that
+       table at 0x72E14A (4 bytes per entry) at index 11 * word0C + 770 * (the low nibble of playerAndRace), the same table that
        CreateAndPlace reads. The name is a guess. */
     uint8_t HealthCap();
 
@@ -68,7 +68,7 @@ public:
     /* 0x453FB0 (thiscall, two stack arguments: the goal, a task list (or null), and the word for +0x48; ret 8; void; virtual
        slot 28): the goal setter. Nothing when the flag 0x4000000 (OutOfAction) is set. With a goal: +0x48 gets the word, +0x58
        the list, +0x5C the list's first task (the sentinel's next), and the role's slot 10 (LogicStep) runs. Without one: the
-       goal table (0xA32A24) is asked for (the kind = low nibble of byte20, the word = the type), and when it has an answer the
+       goal table (0xA32A24) is asked for (the kind = low nibble of playerAndRace, the word = the type), and when it has an answer the
        settler sends its own goal (GoalTable::SendOwnGoal). It is void because the OutOfAction exit leaves eax as the caller
        put it, so no value can be returned there. Callers: Create, and the goal table through slot 28. */
     void SetGoal(game::tasks::EntityTaskList *goal, unsigned word);

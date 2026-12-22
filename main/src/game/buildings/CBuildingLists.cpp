@@ -1436,10 +1436,10 @@ uint32_t CBuildingLists::FindManakopterSite(int x, int y, int player)
             /* the original stores into this + 0x472D0 + 4 * (byte +0x20 >> 4) the active object's +0x20 value, or 0 */
             const uint32_t active = reinterpret_cast<uintptr_t>(game::states::game::CStateGame::Current());
             const uint32_t hallTime = active != 0u ? *reinterpret_cast<const uint32_t *>(static_cast<uintptr_t>(active) + 0x20u) : 0u;
-            manakopterHallTime[rec->OwnerPlayer()] = static_cast<int32_t>(hallTime);
+            manakopterHallTime[rec->Player()] = static_cast<int32_t>(hallTime);
         }
-        const uint32_t kind = rec->RaceIndex();
-        const uint32_t typeIndex = 83u * kind + rec->buildingType;
+        const game::RaceKind kind = rec->Race();
+        const uint32_t typeIndex = 83u * static_cast<unsigned>(kind) + rec->buildingType;
         const BuildingFootprint *type = reinterpret_cast<const BuildingFootprint *>(static_cast<uintptr_t>(0x0068CFB0u + 848u * typeIndex));
         const int32_t ox = type->dx;
         const int32_t oy = type->dy;
@@ -1454,7 +1454,7 @@ uint32_t CBuildingLists::FindManakopterSite(int x, int y, int player)
         if (!hit) {
             continue;
         }
-        const bool kindThree = kind == 3u;
+        const bool kindThree = kind == game::RaceKind::DarkTribe;
         if (player < -1) {
             return static_cast<uint32_t>(player);
         }

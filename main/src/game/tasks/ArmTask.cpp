@@ -63,7 +63,7 @@ bool ArmTask(void *self, void *target, void *second, uint8_t flag)
         const int32_t packed = t->point4C;
         const int col = static_cast<int>(static_cast<uint32_t>(packed) & 0xFFFFu);
         const int row = packed >> 16;
-        const uint32_t nibble = t->OwnerPlayer();
+        const uint32_t nibble = t->Player();
         chosen = reinterpret_cast<CCart *>(FindNearestObject(4, 5, nibble, col, row));
     } else {
         const uint32_t id = PendingOrCellIdFour(self, target);

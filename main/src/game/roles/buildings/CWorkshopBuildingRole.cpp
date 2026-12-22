@@ -38,7 +38,7 @@ void game::roles::buildings::CWorkshopBuildingRole::StepAndDraw(game::simulation
 {
     RunBaseStep(building);
     StoreBuildingImage(building, record, building.buildingType);   /* the byte +0x44, not the word +0x0C */
-    const uint32_t player = building.OwnerPlayer();
+    const uint32_t player = building.Player();
     StorePlayerColour(record, player);
     StoreLevelImage(record);
     StoreBaseImages(record, player);
@@ -122,9 +122,9 @@ int CWorkshopBuildingRole::KindSlot28()
 /* 0x442CB0 (thiscall, one argument: the object; ret 4): virtual slot 7, the table entry setter. */
 void CWorkshopBuildingRole::SetTableEntry(game::simulation::ObjectBase *obj)
 {
-    const uint32_t kind = obj->byte20 & 0xFu;
+    const game::RaceKind kind = obj->Race();
     const uint32_t job = static_cast<game::simulation::CBuilding *>(obj)->buildingType;
-    const uint32_t index = 83u * kind + job;
+    const uint32_t index = 83u * static_cast<unsigned>(kind) + job;
     const uint8_t *entry = reinterpret_cast<const uint8_t *>(0x0068CFB0u + 848u * index);
     tableEntry = const_cast<uint8_t *>(entry);
     if (entry[6] == 0)

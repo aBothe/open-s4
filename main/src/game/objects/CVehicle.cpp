@@ -216,7 +216,7 @@ void game::simulation::CVehicle::BeginDraw()
 
 void game::simulation::CVehicle::StoreMoverRecord(DrawRecord &record, uint8_t drawKind) const
 {
-    record.ownerColour = static_cast<uint8_t>(game::CPlayerManager::Info(byte20 >> 4).colour);
+    record.ownerColour = static_cast<uint8_t>(game::CPlayerManager::Info(Player()).colour);
     record.direction = static_cast<uint8_t>(heading);
     record.stepRemaining = stepRemaining;
     record.SetKindAndVisibility(drawKind, flags);
@@ -237,7 +237,7 @@ void game::simulation::CVehicle::MarkSelection(DrawRecord &record, uint8_t selec
 
 void game::simulation::CVehicle::DrawSprite()
 {
-    const uint8_t a = static_cast<uint8_t>(byte20 & 0x0Fu);
+    const game::RaceKind a = Race();
     const VehicleTypeData *type = typeData;
     const uint8_t *entry = reinterpret_cast<const uint8_t *>(uintptr_t(0x005CA870)) + 20u * (turnState & 0x7Fu);
     const uint32_t word0 = *reinterpret_cast<const uint32_t *>(entry);
@@ -246,7 +246,7 @@ void game::simulation::CVehicle::DrawSprite()
     const uint32_t job = (word0 == 0) ? type->job1C
                                       : type->jobBase20 + word0 - 1u;
     resources::CGfxManager *gfx = resources::CGfxManager::Current();
-    S4R_GfxGetImage30(gfx, reinterpret_cast<uintptr_t *>(&DrawRecord::Instance()), a, job, static_cast<int>(dir), frame, 0u, 0);
+    S4R_GfxGetImage30(gfx, reinterpret_cast<uintptr_t *>(&DrawRecord::Instance()), static_cast<unsigned>(a), job, static_cast<int>(dir), frame, 0u, 0);
     DrawRecord::Instance().word0C = 0;
 }
 
@@ -332,8 +332,8 @@ void game::simulation::CVehicle::ResetCounters()
     word78 = 0;
     word80 = 0;
 
-    const uint32_t k = byte20 & 0xFu;
-    const uint32_t index = this->type + 6u * k;
+    const game::RaceKind k = Race();
+    const uint32_t index = this->type + 6u * static_cast<unsigned>(k);
     const VehicleTypeData *entry = reinterpret_cast<const VehicleTypeData *>(static_cast<uintptr_t>(0x007320C8u)) + index;
     const uint8_t first = entry->byte00;
     const uint8_t fourth = entry->byte04;
@@ -376,8 +376,8 @@ void game::simulation::CVehicle::SetTypeRecordAndRegister()
 {
     ObjectBase::ClearFlagBits9And10();
 
-    /* the record index: word0C + 6 * (byte20 & 0xF), 92 bytes per record in the table at 0x7320C8 */
-    const uint32_t index = static_cast<uint32_t>(this->type) + 6u * (static_cast<uint32_t>(this->byte20) & 0xFu);
+    /* the record index: word0C + 6 * (playerAndRace & 0xF), 92 bytes per record in the table at 0x7320C8 */
+    const uint32_t index = static_cast<uint32_t>(this->type) + 6u * (static_cast<unsigned>(this->Race()));
     this->typeData = reinterpret_cast<VehicleTypeData *>(0x007320C8 + 92u * index);
 
     ((void (CC_THISCALL *)(void *))VFUNC(this, 19))(this);
@@ -428,7 +428,7 @@ void game::simulation::CVehicle::LogicUpdate()
 void game::simulation::CVehicle::RelinkRoleAndNotify()
 {
     void *table = reinterpret_cast<void *>(0x00731EF8);
-    const uint32_t owner = static_cast<uint32_t>(this->byte20) >> 4;
+    const uint32_t owner = this->Player();
     const uint32_t word0C = this->type;
     const uint32_t objId = this->id;
 
@@ -460,11 +460,11 @@ void game::simulation::CVehicle::RelinkRoleAndNotify()
         return;
 
     const uint32_t kind = this->type;
-    const uint32_t nibble = static_cast<uint32_t>(this->byte20) & 0xFu;
+    const game::RaceKind nibble = this->Race();
     if (kind - 1u > 3u) {
         /* the debug report for a kind that has no message */
         ((void (CC_CDECL *)(const char *, ...))0x004F69B0)(
-            reinterpret_cast<const char *>(0x0062C348), nibble, kind);
+            reinterpret_cast<const char *>(0x0062C348), static_cast<unsigned>(nibble), kind);
         return;
     }
 
@@ -474,11 +474,11 @@ void game::simulation::CVehicle::RelinkRoleAndNotify()
     case 2: textId = 0x77C; break;
     case 3: textId = 0x785; break;
     default:
-        /* kind 4: the text depends on the low nibble of byte20 */
-        if (nibble == 0) textId = 0x777;
-        else if (nibble == 1) textId = 0x7AA;
-        else if (nibble == 2) textId = 0x784;
-        else textId = (nibble == 4) ? 0x122u : 0x777u;
+        /* kind 4: the text depends on the low nibble of playerAndRace */
+        if (nibble == game::RaceKind::Romans) textId = 0x777;
+        else if (nibble == game::RaceKind::Vikings) textId = 0x7AA;
+        else if (nibble == game::RaceKind::Mayans) textId = 0x784;
+        else textId = (nibble == game::RaceKind::Trojans) ? 0x122u : 0x777u;
         break;
     }
 
@@ -585,8 +585,8 @@ void game::simulation::CVehicle::SetGfxJob(unsigned job)
     gfxJob = (uint16_t)job;
     frame = 0;
     byte68 = 0;
-    uint8_t a = (uint8_t)(byte20 & 0xf);
-    byte69 = (uint8_t)S4R_GfxFrames30(resources::CGfxManager::Current(), (int)a, job);
+    const game::RaceKind a = Race();
+    byte69 = (uint8_t)S4R_GfxFrames30(resources::CGfxManager::Current(), (int)static_cast<unsigned>(a), job);
 }
 
 /* 0x46AA00 (see CVehicle.hpp): the kind byte is 0x11 or 0, and the state dword has bit 0x2000000 */
@@ -1133,7 +1133,7 @@ uint32_t CC_THISCALL S4R_CVehicle_FindNearbyMarkedObject(game::simulation::CVehi
    the object at that id has kind 0x10, else 0. The owner reference is the dword at +0x50 of the block at +0x60. */
 uint32_t game::simulation::CVehicle::FindOwnedNeighbour()
 {
-    if ((byte20 & 0x0F) == 1) {
+    if (Race() == game::RaceKind::Vikings) {
         return 0;
     }
     const uint32_t ownerRef = typeData->ownerRef50;

@@ -57,7 +57,7 @@ void CFleeRole::WalkRegister(void *arg)
 /* 0x449DA0 (thiscall, one argument: the settler; ret 4) */
 void *CFleeRole::CreateTask(game::simulation::ObjectBase *settler)
 {
-    int kind = settler->byte20 >> 4;
+    int kind = settler->Player();
     void *task = S4R_CWalking_Create(0, kind);
     ((void (CC_THISCALL *)(void *, int, int))VFUNC(task, 2))(task, -1, 0);
     return task;

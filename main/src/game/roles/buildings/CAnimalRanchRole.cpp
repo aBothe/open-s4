@@ -51,7 +51,7 @@ void CAnimalRanchRole::SetTableEntry(game::simulation::ObjectBase *object)
 }
 
 /* 0x41D0C0 (thiscall, one argument: the object; ret 4): virtual slot 6. The work-up slot 6 (0x444070) runs on this first; then
-   flag190 = 1, soundSlots[0] = {active 1, mode 0}, the job 0x586090(GfxManager, kind = byte20 & 0xF, id = word0C) gives the first
+   flag190 = 1, soundSlots[0] = {active 1, mode 0}, the job 0x586090(GfxManager, kind = static_cast<unsigned>(Race()), id = word0C) gives the first
    job id, stored with flag190 + 1 added; the cells of the object (0x420290) get 7 in the table at 0x681E04 and 2 in 0x681CF0. */
 void CAnimalRanchRole::Slot6(game::simulation::ObjectBase *object)
 {
@@ -59,9 +59,9 @@ void CAnimalRanchRole::Slot6(game::simulation::ObjectBase *object)
     flag190 = 1;
     soundSlots[0].active = 1;
     soundSlots[0].mode = 0;
-    const int kind = object->byte20 & 0xF;
+    const game::RaceKind kind = object->Race();
     const int id = object->type;
-    const int job = ((int (CC_THISCALL *)(void *, int, int))0x00586090)(resources::CGfxManager::Current(), kind, id);
+    const int job = ((int (CC_THISCALL *)(void *, int, int))0x00586090)(resources::CGfxManager::Current(), static_cast<unsigned>(kind), id);
     jobs[0].job = (uint32_t)(job + flag190 + 1);
     const int cellA = ((int (CC_THISCALL *)(void *))0x00420290)(object);
     game::map::Landscape::Get().StepFlags()[cellA] |= 7;

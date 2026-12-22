@@ -107,13 +107,11 @@ CSettler *CSettler::CreateAndPlace(unsigned x, unsigned y, unsigned subType, uns
 
     heading = static_cast<game::map::Heading>(game::CGameType::Current()->random.Next() % 6);
 
-    uint8_t b20 = (uint8_t)(player << 4) | (uint8_t)(byte20 & 0x0F);
-    byte20 = b20;
-    unsigned table = static_cast<unsigned>(::game::CPlayerManager::Info(player).race);
-    byte20 = (uint8_t)((byte20 & 0xF0) | (uint8_t)table);
-    unsigned nibble = byte20 & 0x0F;
+    SetPlayer(player);
+    SetRace(static_cast<game::RaceKind>(::game::CPlayerManager::Info(player).race));
+    const game::RaceKind nibble = Race();
 
-    unsigned healthIndex = 11u * subType + 770u * nibble;
+    unsigned healthIndex = 11u * subType + 770u * static_cast<unsigned>(nibble);
     health = *(uint8_t *)(0x0072E14A + healthIndex * 4);
 
     RemoveFlag(ObjectFlags::Bit11 | ObjectFlags::Selectable);
@@ -175,15 +173,12 @@ CSettler *CSettler::Create(unsigned x, unsigned y, unsigned typeIndex, uint8_t o
     int width = game::map::Landscape::Get().Size();
     ::game::map::Landscape::Get().CellWords()[width * (int)y + (int)x] = (uint16_t)id;
 
-    uint8_t al = (uint8_t)(typeIndex << 4) | (uint8_t)(byte20 & 0xF);
     kind = ObjectKind::Settler;
     this->type = 0x45;
-    byte20 = al;
-    unsigned table = static_cast<unsigned>(::game::CPlayerManager::Info(typeIndex).race);
-    al = (uint8_t)((al & 0xF0) | (uint8_t)table);
+    SetPlayer(typeIndex);
+    SetRace(static_cast<game::RaceKind>(::game::CPlayerManager::Info(typeIndex).race));
     this->RemoveFlag(ObjectFlags::Visible | ObjectFlags::Bit11 | ObjectFlags::Selectable | ObjectFlags::Bit17);
     this->AddFlag(ClassValue(0xDu) | ObjectFlags::Bit16 | ObjectFlags::Bit25);
-    byte20 = al;
     action = game::EntityAction::InPlace;
 
     Reregister();
@@ -191,7 +186,7 @@ CSettler *CSettler::Create(unsigned x, unsigned y, unsigned typeIndex, uint8_t o
     /* the role's slot 11 (Assign) with the settler as its event: the original passes esi (bug, BUGS.md row 142) */
     ((void (CC_THISCALL *)(void *, CSettler *))VFUNC(role, 11))(role, this);
 
-    unsigned goalKind = byte20 & 0xF;
+    const game::RaceKind goalKind = Race();
     int goal = game::roles::GoalTable::Lookup((game::roles::GoalTable *)ROLE_GOAL_OBJECT, goalKind, 1);
     SetGoal(reinterpret_cast<game::tasks::EntityTaskList *>(goal), 1);
     return this;
@@ -310,7 +305,7 @@ void CC_THISCALL S4R_CSettler_TakeDamage(game::simulation::CSettler *self, int a
 namespace game::simulation {
 
 /* 0x4547B0 (thiscall, one argument: the amount; ret 4; returns the health): virtual slot 6, the settler's AddHealth. See
-   CSettler.hpp. The original's cap is the table value of HealthCap (the same index: 11 * word0C + 770 * low nibble of byte20). */
+   CSettler.hpp. The original's cap is the table value of HealthCap (the same index: 11 * word0C + 770 * low nibble of playerAndRace). */
 unsigned CSettler::AddHealthCapped(int amount)
 {
     const unsigned cap = HealthCap();
@@ -417,8 +412,8 @@ int32_t CC_THISCALL S4R_CSettler_ReturnGlobal62A044(game::simulation::CSettler *
 /* 0x454810 (thiscall, no arguments; ret 0; virtual slot 11): the health cap of the settler's type (see CSettler.hpp) */
 uint8_t game::simulation::CSettler::HealthCap()
 {
-    const unsigned nibble = byte20 & 0x0Fu;
-    const unsigned entry = 11u * this->type + 770u * nibble;
+    const game::RaceKind nibble = Race();
+    const unsigned entry = 11u * this->type + 770u * static_cast<unsigned>(nibble);
     return *reinterpret_cast<const uint8_t *>(CSETTLER_HEALTH_CAP_TABLE + entry * 4u);
 }
 
@@ -472,9 +467,9 @@ void CSettler::SetGoal(game::tasks::EntityTaskList *goal, unsigned word)
         role->LogicStep(this);
         return;
     }
-    /* no goal given: the table answers for (the kind = low nibble of byte20, the word = the type); a non-zero answer sends the
+    /* no goal given: the table answers for (the kind = low nibble of playerAndRace, the word = the type); a non-zero answer sends the
        settler's own goal (0x454010, GoalTable::SendOwnGoal) */
-    const unsigned goalKind = byte20 & 0x0Fu;
+    const game::RaceKind goalKind = Race();
     const int found = game::roles::GoalTable::Lookup(reinterpret_cast<game::roles::GoalTable *>(ROLE_GOAL_OBJECT), goalKind, type);
     if (found == 0)
         return;
@@ -515,7 +510,7 @@ uint32_t CSettler::ReleaseFromWorld()
     }
 
     UnregisterUnlessHeld();
-    if (field1C != 0xFFFFu)
+    if (IsListed())
         S4R_CWalking_UnregisterIfListed(reinterpret_cast<game::movement::CWalking *>(this));
     game::simulation::CMapObjectMgr::Current()->UnregisterFromLogicUpdate(logicUpdateSlot, id);
     role->ReleaseVirtual(this, -1);
@@ -530,7 +525,7 @@ uint32_t CSettler::ReleaseFromWorld()
         /* the event manager at 0xA32A28 holds the sender at +0x24; its slot 5 gets six arguments (the callee is not named yet) */
         void *sender = *reinterpret_cast<void **>(reinterpret_cast<uint8_t *>(CLogic::Current()) + 0x24);
         ((void (CC_THISCALL *)(void *, int, int, int, int, int, int))VFUNC(sender, 5))(
-            sender, count, 0x29, pos.X(), pos.Y(), static_cast<int>(OwnerPlayer()), 0);
+            sender, count, 0x29, pos.X(), pos.Y(), static_cast<int>(Player()), 0);
     }
 
     /* the settler manager (0x72C450) releases the settler by its id (0x455570, not rebuilt: it reads the object of the id from

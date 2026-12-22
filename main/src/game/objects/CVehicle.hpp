@@ -159,7 +159,7 @@ public:
        on this; with bit 0 of the one argument the object is freed (0x5AFEF6). Returns this; ret 4. */
     game::simulation::CVehicle *DeletingDestructor(unsigned flags);
     /* 0x469980, slot 3 (the name is a guess): clears the flag bits 9 and 10 (ObjectBase::ClearFlagBits9And10), sets typeData
-       to the 92-byte record at 0x7320C8 + 92 * (word0C + 6 * (byte20 & 0xF)), calls the virtual slot 19 (RegisterIfFlag25),
+       to the 92-byte record at 0x7320C8 + 92 * (word0C + 6 * static_cast<unsigned>(Race())), calls the virtual slot 19 (RegisterIfFlag25),
        and for the kind 2 registers the packed position with CShipSearch::RegisterAndMark (0x526CF0). No arguments; ret 0. */
     void SetTypeRecordAndRegister();
     /* 0x46A1C0, slot 25 (the game's trace calls it LogicUpdate): the motion (AdvanceMotion) runs first. With bit 24 of field14,

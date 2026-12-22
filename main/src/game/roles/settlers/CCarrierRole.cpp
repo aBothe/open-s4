@@ -119,7 +119,7 @@ void CCarrierRole::Release(game::simulation::ObjectBase *settler)
 void CCarrierRole::Release16(game::simulation::ObjectBase *settler, int value)
 {
     unsigned id = settler->id;
-    unsigned player = (unsigned)(MovingOf(settler).byte20 >> 4);
+    unsigned player = (unsigned)(MovingOf(settler).Player());
     S4R_CEcoSectorManager_RemoveId(reinterpret_cast<game::ecosector::CEcoSectorManager *>(&game::ecosector::CEcoSectorManager::Instance()), player, (int)id);
 
     int group;
@@ -549,7 +549,7 @@ void CCarrierRole::Assign(game::simulation::ObjectBase *settler)
     if (eco != 0) {
         /* no null check, as in the original: an empty slot is read through */
         game::ecosector::CEcoSector *sector = game::ecosector::CEcoSectorManager::Instance().slots[eco];
-        if (sector->owner == (uint8_t)(settler->byte20 >> 4)) {
+        if (sector->owner == (uint8_t)(settler->Player())) {
             sector->Push((int)settler->type, (unsigned)settler->id);
         }
     }
@@ -579,7 +579,7 @@ void CCarrierRole::RandomGoal(game::simulation::ObjectBase *settler)
     word34 = 0;
     word36 = (uint16_t)(300 + game::CGameType::Running().random.Next() % 300);
     uint32_t goalWord = CARRIER_GOAL_WORD_BASE + game::CGameType::Running().random.Next() % 3;
-    game::roles::GoalTable::Send(settler, settler->byte20 & 0xF, (uint16_t)goalWord);
+    game::roles::GoalTable::Send(settler, settler->Race(), (uint16_t)goalWord);
 }
 
 /* 0x445800 (thiscall, one argument: the settler; ret 4; virtual slot 8). The state index is state - 20; the table of the original is
@@ -778,7 +778,7 @@ void CC_THISCALL S4R_CCarrierRole_SetSettlerTarget(game::roles::settlers::CCarri
 /* 0x4454E0 (thiscall, one argument: the settler; ret 4). The this pointer is not read. */
 void *game::roles::settlers::CCarrierRole::MakeWalker(game::simulation::ObjectBase *settler)
 {
-    unsigned player = settler->byte20 >> 4;
+    unsigned player = settler->Player();
     void *walker = S4R_CWalking_Create(CARRIER_WALKER_TYPE, (int)player);
     static_cast<game::movement::CWalking *>(walker)->SetPosition(-1, 0); /* slot 2 (0x523A20), a direct call */
     return walker;

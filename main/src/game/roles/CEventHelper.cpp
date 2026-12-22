@@ -44,7 +44,7 @@ bool CEventHelper::Take(ISettlerRole *self, game::simulation::ObjectBase *settle
     if (ferry != nullptr) {
         game::simulation::ObjectBase *ferryObj = static_cast<game::simulation::ObjectBase *>(ferry);
         /* the same owner (the high nibble of byte +0x20) */
-        if (((ferryObj->byte20 ^ settler->byte20) & 0xF0) == 0 && HELPER_CHECK_466840(ferry, settler->id) == 0) {
+        if (ferryObj->Player() == settler->Player() && HELPER_CHECK_466840(ferry, settler->id) == 0) {
             return true;
         }
     }

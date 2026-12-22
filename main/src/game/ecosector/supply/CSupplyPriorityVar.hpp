@@ -4,15 +4,15 @@
 #define S4R_CSUPPLYPRIORITYVAR_HPP
 
 #include "config/CConfigVar.hpp"
-#include "game/TribeKind.hpp"
+#include "game/RaceKind.hpp"
 
 namespace game::ecosector::supply {
 
 struct CSupplyPriorityVar : config::CConfigVar {
     int m_shared;       /* +0x08: what InitCommon reads, the same for every tribe */
-    int m_byTribe[5];   /* +0x0C: indexed by TribeKind; the DarkTribe slot (+0x18) is never read */
+    int m_byTribe[5];   /* +0x0C: indexed by RaceKind; the DarkTribe slot (+0x18) is never read */
 
-    int For(game::TribeKind tribe) const { return m_byTribe[static_cast<int>(tribe)]; }
+    int For(game::RaceKind tribe) const { return m_byTribe[static_cast<int>(tribe)]; }
 };
 
 static_assert(sizeof(CSupplyPriorityVar) == 0x20, "CSupplyPriorityVar is 0x20 bytes");

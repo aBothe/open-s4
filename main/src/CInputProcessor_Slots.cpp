@@ -519,7 +519,7 @@ bool CInputProcessor::RemoveSelectedByHealth(const engine::CEvn_Event &event)
         bool removed = false;
         if (obj != nullptr && obj->kind == simulation::ObjectKind::Settler) {
             /* the settler type table at 0x72E14A (11 dwords per type, 70 types per race): the maximal hitpoints byte */
-            const uint32_t idx = 11u * (obj->type + 70u * obj->RaceIndex());
+            const uint32_t idx = 11u * (obj->type + 70u * static_cast<unsigned>(obj->Race()));
             const uint8_t maxHealth = *reinterpret_cast<const uint8_t *>(0x0072E14Au + idx * 4u);
             const bool below = obj->health < static_cast<uint8_t>(maxHealth >> 1);
             if (below == wanted) {
@@ -641,7 +641,7 @@ bool CInputProcessor::CenterViewOnSelection(int)
     int32_t n = 0;
     for (int32_t i = 0; i < count; i++) {
         const ObjectBase *obj = CObjectList::Instance()[first[i]];
-        if (obj->kind != simulation::ObjectKind::Building && obj->OwnerPlayer() == player) {
+        if (obj->kind != simulation::ObjectKind::Building && obj->Player() == player) {
             sumX += obj->pos.X();
             sumY += obj->pos.Y();
             n++;
@@ -1250,7 +1250,7 @@ void CInputProcessor::MarkWorkingAreaCells(uint32_t objectId)
     const uint16_t *tiles = map::Landscape::Get().TileIds();
     const uint16_t centre = tiles[ObjectTileIndex(object)];
     const uint32_t ecoSector = map::TileRecord::At(centre).EcoSector();
-    const uint32_t row = 83u * object->RaceIndex() + object->type;
+    const uint32_t row = 83u * static_cast<unsigned>(object->Race()) + object->type;
     /* the building type table (848-byte records at 0x68CFB0): the dword at +0x1EC is the number of working area offsets */
     const int32_t count = *reinterpret_cast<const int32_t *>(0x0068D19Cu + 848u * row);
     if (count <= 0) {
@@ -1508,7 +1508,7 @@ bool CInputProcessor::PickTileObjects(const engine::CEvn_Event &event)
         lastObject = object;
         const simulation::ObjectKind kind = object->kind;
         const bool accept = (kind == simulation::ObjectKind::Animal) ||
-            (object->OwnerPlayer() == player && (kind == simulation::ObjectKind::Settler || IsVehicle(*object)));
+            (object->Player() == player && (kind == simulation::ObjectKind::Settler || IsVehicle(*object)));
         if (accept) {
             picked.PushBack(tile);
             cur = object;
@@ -2829,7 +2829,7 @@ void CInputProcessor::SelectSameKindAround(int32_t x, int32_t y)
             continue;
         }
         ObjectBase *const obj = CObjectList::Instance()[id];
-        if (obj == nullptr || obj->OwnerPlayer() != player) {
+        if (obj == nullptr || obj->Player() != player) {
             continue;
         }
         const ObjectFlags flags = obj->flags;
@@ -2906,7 +2906,7 @@ uint32_t CInputProcessor::PickObjectIdAt(int32_t x, int32_t y)
             continue;
         }
         const ObjectBase *const obj = CObjectList::Instance()[id];
-        if (obj->OwnerPlayer() != player) {
+        if (obj->Player() != player) {
             continue;
         }
         if (obj->HasNoFlag(ObjectFlags::Selectable | ObjectFlags::SelectableAux)) {
@@ -2945,7 +2945,7 @@ uint32_t CInputProcessor::PickObjectIdAt(int32_t x, int32_t y)
         const uint16_t id = idMap[index];
         if (id != 0) {
             const ObjectBase *const obj = CObjectList::Instance()[id];
-            if (obj->OwnerPlayer() != player) {
+            if (obj->Player() != player) {
                 continue;
             }
             if (obj->HasNoFlag(ObjectFlags::Selectable | ObjectFlags::SelectableAux) && obj->kind != simulation::ObjectKind::Building) {
@@ -2964,7 +2964,7 @@ uint32_t CInputProcessor::PickObjectIdAt(int32_t x, int32_t y)
             continue;
         }
         const ObjectBase *const obj = CObjectList::Instance()[tileId];
-        if (obj->OwnerPlayer() != player) {
+        if (obj->Player() != player) {
             continue;
         }
         if (obj->kind == simulation::ObjectKind::Building) {
@@ -3024,7 +3024,7 @@ uint32_t CInputProcessor::FindCandidateAt(void *candidatesPtr, int32_t x, int32_
         /* 0x586860 (GfxGetImageRect; thiscall on [0xA32A1C]; out, kind, a, b; ret 0x10) */
         ((void (CC_THISCALL *)(void *, int32_t *, uint32_t, uint32_t, uint32_t))0x00586860u)(
             resources::CGfxManager::Current(), rect, static_cast<uint32_t>(obj->kind),
-            obj->RaceIndex(), gfxJob);
+            static_cast<unsigned>(obj->Race()), gfxJob);
         const int32_t mapX = obj->pos.X();
         const int32_t mapY = obj->pos.Y();
         int32_t q1 = 0;
@@ -4023,7 +4023,7 @@ uint8_t *CC_THISCALL S4R_CollectByKey4B1C50(uint8_t *container, uint8_t *out, ui
    selected by the high nibble of the byte at obj+0x20; the collector runs with that container as ecx. */
 uint8_t *CC_STDCALL S4R_CollectByTable4B0CB0(uint8_t *out, uint8_t *obj)
 {
-    const uint32_t index = reinterpret_cast<const game::simulation::ObjectBase *>(obj)->OwnerPlayer();
+    const uint32_t index = reinterpret_cast<const game::simulation::ObjectBase *>(obj)->Player();
     uint32_t *const table = *reinterpret_cast<uint32_t *const *>(0x00794F24u);
     uint8_t *const container = reinterpret_cast<uint8_t *>(static_cast<uintptr_t>(table[index]));
     S4R_CollectByKey4B1C50(container, out, obj);
@@ -4123,7 +4123,7 @@ void CC_STDCALL S4R_RemoveFromTable4B1720(uint8_t *obj)
         return;
     }
     uint32_t *const table = *reinterpret_cast<uint32_t *const *>(0x00794F24u);
-    uint8_t *const container = reinterpret_cast<uint8_t *>(static_cast<uintptr_t>(table[reinterpret_cast<const game::simulation::ObjectBase *>(obj)->OwnerPlayer()]));
+    uint8_t *const container = reinterpret_cast<uint8_t *>(static_cast<uintptr_t>(table[reinterpret_cast<const game::simulation::ObjectBase *>(obj)->Player()]));
     if (container != nullptr) {
         S4R_RemoveNodeByKey4B1AE0(container, obj);
     }

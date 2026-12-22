@@ -86,7 +86,7 @@ game::simulation::DrawRecord *CShip::StepAndDraw()
     if (turnDistance != 0) {
         ((void(CC_THISCALL *)(void *))VFUNC(this, SHIP_VSLOT_SPRITE))(this);
     } else {
-        const uint8_t race = byte20 & 0x0Fu;
+        const game::RaceKind race = Race();
         const uint32_t typeJob18 = typeData->job18;
         const uint32_t typeJob1C = typeData->job1C;
         const int32_t direction = static_cast<int8_t>(heading);
@@ -96,9 +96,9 @@ game::simulation::DrawRecord *CShip::StepAndDraw()
         if (flags64 & 8) {
             /* the second path: the job is the type's +0x1C when the word at +0x26 equals the type's +0x18 */
             const uint32_t job = (gfxJob == typeJob18) ? typeJob1C : gfxJob;
-            S4R_GfxGetImage30(gfx, out, race, job, direction, 0, 0, 0);
+            S4R_GfxGetImage30(gfx, out, static_cast<unsigned>(race), job, direction, 0, 0, 0);
         } else {
-            S4R_GfxGetImage30(gfx, out, race, typeJob1C, direction, 0, typeJob18, frame);
+            S4R_GfxGetImage30(gfx, out, static_cast<unsigned>(race), typeJob1C, direction, 0, typeJob18, frame);
         }
     }
 
@@ -334,7 +334,7 @@ void game::simulation::CShip::UnregisterCellAndClearId(uint32_t pos)
     const int32_t index = y * game::map::Landscape::Get().Size() + static_cast<int32_t>(pos & 0xFFFFu);
     game::movement::ship::CShipSearch::RemoveAndRecompute(game::map::MapPosition(static_cast<int>(pos)));
     game::map::Landscape::Get().CellWords()[index] = 0;
-    const int player = static_cast<int>(byte20 >> 4);
+    const int player = Player();
     if (player == game::CPlayerManager::LocalPlayer()) {
         const int packed = static_cast<int>(this->pos);
         game::CTextMsgHandler::ShowMessageAt(SHIP_REMOVED_TEXT, player, packed & 0xFFFF, packed >> 16);

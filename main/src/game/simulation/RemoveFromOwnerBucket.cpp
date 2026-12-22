@@ -49,7 +49,7 @@ void SubtractStatTable5(void *stat, int player, uint32_t kind, int amount)
 void RemoveFromOwnerBucket(void *self, uint32_t id)
 {
     ObjectBase *obj = ObjectAt(id);
-    const uint32_t owner = obj->OwnerPlayer();
+    const uint32_t owner = obj->Player();
     const uint32_t kind = obj->type;
 
     UnlinkFromBucket(self, owner, kind, id);

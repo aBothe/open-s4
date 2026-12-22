@@ -598,7 +598,7 @@ void CCart::HandleObjectReached(uint32_t objectId)
     this->RemoveFlag(ObjectFlags::Selected | ObjectFlags::Selectable);
     void *const table = game::ai::CAIMain::Current();
     void *const *const tableVtable = *reinterpret_cast<void *const *const *>(table);
-    reinterpret_cast<Four>(tableVtable[0x2C / 4])(table, 0x12u, static_cast<uint32_t>(byte20 >> 4), thisId, *reinterpret_cast<const uint16_t *>(obj + 8));
+    reinterpret_cast<Four>(tableVtable[0x2C / 4])(table, 0x12u, Player(), thisId, *reinterpret_cast<const uint16_t *>(obj + 8));
 }
 
 /* 0x46E400 (thiscall, one argument: the flags; ret 4; CCart vtable slot 54). The low nibble of the flags is a direction index.
@@ -828,7 +828,7 @@ void CCart::Step()
     uint8_t match = 0;
     if (sector != 0) {
         const game::ecosector::CEcoSector *record = game::ecosector::CEcoSectorManager::Instance().slots[sector];
-        if (record->owner == (byte20 >> 4))
+        if (record->owner == (Player()))
             match = 1;
     }
     sectorMatchD5 = match;
@@ -888,7 +888,7 @@ void CCart::ReleaseGarrisonSlotAndNotify(uint32_t id)
 /* 0x460D70 (thiscall, no arguments; ret 0): virtual slot 46 of CCart; see CCart.hpp. */
 void CCart::DrawSprite()
 {
-    const uint8_t a = static_cast<uint8_t>(byte20 & 0x0Fu);
+    const game::RaceKind a = Race();
     const VehicleTypeData *type = typeData;
     const uint8_t *entry = reinterpret_cast<const uint8_t *>(uintptr_t(0x005CA870)) + 20u * (turnState & 0x7Fu);
     const uint32_t word0 = *reinterpret_cast<const uint32_t *>(entry);
@@ -899,7 +899,7 @@ void CCart::DrawSprite()
     if (!HasWork())
         job += (word0 == 0) ? 1u : 8u;
     resources::CGfxManager *gfx = resources::CGfxManager::Current();
-    S4R_GfxGetImage30(gfx, reinterpret_cast<uintptr_t *>(&DrawRecord::Instance()), a, job, static_cast<int>(dir), frame, 0u, 0);
+    S4R_GfxGetImage30(gfx, reinterpret_cast<uintptr_t *>(&DrawRecord::Instance()), static_cast<unsigned>(a), job, static_cast<int>(dir), frame, 0u, 0);
     DrawRecord::Instance().word0C = 0;
 }
 
@@ -1672,19 +1672,19 @@ game::simulation::DrawRecord *game::simulation::CCart::StepAndDraw()
     DrawRecord &record = DrawRecord::Instance();
     resources::CGfxManager *gfx = resources::CGfxManager::Current();
     uintptr_t *out = reinterpret_cast<uintptr_t *>(&record);
-    const uint8_t race = byte20 & 0x0Fu;
+    const game::RaceKind race = Race();
 
     if (turnDistance != 0) {
         ((void(CC_THISCALL *)(void *))VFUNC(this, 46))(this);
     } else {
         /* HasWork is read before the job word: the job is the word, plus 1 without work */
         const uint32_t job = gfxJob + (HasWork() ? 0u : 1u);
-        S4R_GfxGetImage30(gfx, out, race, job, static_cast<int8_t>(heading), frame, 0u, 0);
+        S4R_GfxGetImage30(gfx, out, static_cast<unsigned>(race), job, static_cast<int8_t>(heading), frame, 0u, 0);
     }
 
     StoreMoverRecord(record, 4);
     if (HasFlag(ObjectFlags::Bit24)) {
-        S4R_GfxGetImage30(gfx, out, race, 0x2Eu, 2, 0u, 0u, 0);
+        S4R_GfxGetImage30(gfx, out, static_cast<unsigned>(race), 0x2Eu, 2, 0u, 0u, 0);
         StoreProgress(record);
     }
     MarkSelection(record, 0x49, 0x5A);

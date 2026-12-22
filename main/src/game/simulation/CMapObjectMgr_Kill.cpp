@@ -60,7 +60,7 @@ void CMapObjectMgr::Kill(uint32_t id, int attacker)
     o->RemoveFlag(ObjectFlags::Bit24 | ObjectFlags::Bit25);
     o->AddFlag(ObjectFlags::OutOfAction);
 
-    if (o->field1C != 0xFFFF)
+    if (o->IsListed())
         S4R_CWalking_UnregisterIfListed(reinterpret_cast<game::movement::CWalking *>(o)); /* 0x526040 */
 
     if (o->HasFlag(ObjectFlags::Selected | ObjectFlags::SelectedAux))
@@ -73,7 +73,7 @@ void CMapObjectMgr::Kill(uint32_t id, int attacker)
     }
 
     if (attacker > 0) {
-        uint32_t ownerNibble = (uint32_t)(o->byte20 >> 4);
+        uint32_t ownerNibble = (uint32_t)(o->Player());
         if (kind == 1) {
             CStatistic::Instance().CountKindTable1(attacker, (int)type);
             CStatistic::Instance().CountKindTable2((int)ownerNibble, (int)type);

@@ -59,7 +59,7 @@ namespace settlers {
 /* 0x4502B0 (thiscall, two arguments: the settler, the event; ret 8) */
 void CHunterRole::HandleEvent(game::simulation::ObjectBase *settler, RoleEvent *ev)
 {
-    unsigned kind = settler->byte20 & 0xF;
+    const game::RaceKind kind = settler->Race();
     unsigned word0C = settler->type;
 
     if (ev->type == ROLE_EVENT_OBJECT) {
@@ -274,7 +274,7 @@ CC_THISCALL void S4R_CHunterRole_QueueStep(game::roles::settlers::CHunterRole *s
 /* 0x44FAA0 (thiscall, one argument: the settler; ret 4). The this pointer is not read. */
 void *game::roles::settlers::CHunterRole::MakeWalker(game::simulation::ObjectBase *settler)
 {
-    unsigned player = settler->byte20 >> 4;
+    unsigned player = settler->Player();
     void *walker = S4R_CWalking_Create(HUNTER_WALKER_TYPE, (int)player);
     static_cast<game::movement::CWalking *>(walker)->SetPosition(-1, 0); /* slot 2 (0x523A20), a direct call */
     return walker;
