@@ -9,6 +9,7 @@
 /* CThiefRole.cpp - CThiefRole (CThiefRole.hpp): 0x45D7F0 (Construct), 0x45E160 (QueueStep, slot 9), 0x45DE70 (LogicStep, slot 10),
    0x45DC40 (Release, slot 16), 0x45DBD0 (Assign, slot 11), 0x45DC10 (CreateTask, slot 5), 0x45D880 (ScalarDelete, slot 2),
    0x45D870 (Slot0Value, slot 0), 0x45D860 (RoleId, slot 18) */
+#include "game/objects/CPile.hpp"
 #include "game/map/TileRecord.hpp"
 #include "game/map/Landscape.hpp"
 #include "s4.h"
@@ -63,7 +64,6 @@ using game::simulation::CObjectList;
 /* original functions still called (their calling convention and stack cleanup as in the disassembly) */
 #define ORIG_45E4F0      ((uint8_t (CC_THISCALL *)(void *, game::simulation::ObjectBase *))0x0045E4F0)       /* ret 4: the carry check */
 #define ORIG_452FF0(s)   ((uint32_t (CC_STDCALL *)(void *))0x00452FF0)(s)                                    /* stdcall, one argument: the random interval of the settler (not identified) */
-#define ORIG_41A8C0(obj, a) ((void (CC_THISCALL *)(void *, int))0x0041A8C0)(obj, a)                         /* thiscall (ecx = obj), one argument, ret 4: the object's release of the carry (not identified) */
 
 #define TEXT_TAKEJOB_UNKNOWN ((const char *)0x0062C068)   /* "ThiefRole - TakeJob unknown task" */
 #define TEXT_LOGICUPDATE_WRONG ((const char *)0x0062C040) /* "Thief role wrong task in LogicUpdate" */
@@ -434,7 +434,7 @@ void CThiefRole::LogicUpdate(game::simulation::ObjectBase *settler)
         }
         game::simulation::ObjectBase *obj = CObjectList::Instance()[word14];
         carry40 = ((uint8_t (CC_THISCALL *)(void *))VFUNC(obj, 15))(obj);   /* slot 15 (0x3C) of the object */
-        ORIG_41A8C0(CObjectList::Instance()[word14], (int)MovingOf(settler).id);
+        static_cast<game::simulation::CPile *>(CObjectList::Instance()[word14])->QueueStep((int)MovingOf(settler).id); /* 0x41A8C0 */
         S4R_ObjectBase_RegisterForLogicUpdate(reinterpret_cast<game::simulation::ObjectBase *>(settler), half);
         entity = carry40;
         return;

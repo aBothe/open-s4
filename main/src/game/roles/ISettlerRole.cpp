@@ -21,6 +21,7 @@
  */
 
 /* ISettlerRole.cpp - ISettlerRole (ISettlerRole.hpp): 0x4586C0, 0x458FE0, 0x444AA0, 0x459750, 0x459790, 0x459470, 0x452F40, 0x4504B0 */
+#include "game/objects/CPile.hpp"
 #include "game/map/TileRecord.hpp"
 #include "StoreVtable.hpp"
 #include "game/map/Landscape.hpp"
@@ -59,8 +60,6 @@ using game::simulation::CObjectList;
 
 /* original functions called by the base release (the shared layer does not include the family headers, so they are
    spelled here; the stack cleanup as in the disassembly) */
-/* 0x41A8C0 (thiscall, the object, one argument; ret 4): the object's queue step (the queue at its +0x5C) */
-#define ORIG_41A8C0(o, w)           ((void (CC_THISCALL *)(void *, int))0x0041A8C0)(o, w)
 
 /* game globals of the base release (the same as the piles' records, see game/roles/piles/PileConstants.hpp) */
 /* the index of each map cell's TileRecord (index = cell) */
@@ -388,7 +387,7 @@ void ISettlerRole::ReleaseKind(game::simulation::ObjectBase *settler, int kind, 
     if (id != 0xFFFF) {
         game::simulation::ObjectBase *obj = CObjectList::Instance()[id];
         if (flag != 0)
-            ORIG_41A8C0(obj, settler->id);
+            static_cast<game::simulation::CPile *>(obj)->QueueStep(settler->id);
         else
             ((void (CC_THISCALL *)(void *, int))VFUNC(obj, 16))(obj, settler->id);
     }

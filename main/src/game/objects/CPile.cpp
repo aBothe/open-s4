@@ -311,6 +311,48 @@ void CC_THISCALL S4R_CPile_CountAmount(game::simulation::CPile *self, int amount
     self->CountAmount(amount, sector);
 }
 
+/* 0x41A2A0 (thiscall, one argument: the record pointer; ret 4): see CPile.hpp. The record's first two dwords are the output
+   of the image lookup 0x5865A0 (CGfxManager). */
+void game::simulation::CPile::WriteImageRecord(int32_t *record)
+{
+    if (pileKind != 0u && pileKind < 0x2Bu && amountByte != 0u) {
+        S4R_GfxGetObjectImage3b(resources::CGfxManager::Current(), reinterpret_cast<uintptr_t *>(record), pileKind,
+                                amountByte, byte4A); /* 0x5865A0 */
+    } else {
+        record[0] = 0;
+        record[1] = 0;
+    }
+    record[2] = static_cast<int32_t>(static_cast<int16_t>(word4C));
+    record[3] = static_cast<int32_t>(static_cast<int16_t>(word4E));
+}
+
+/* 0x41A8C0 (thiscall, one argument: the object id; ret 4): see CPile.hpp. */
+void game::simulation::CPile::QueueStep(int objectId)
+{
+    const int32_t value = ((int32_t(CC_THISCALL *)(void *, int32_t))0x0041BB10u)(subRecord, objectId);
+    if (value < 0) {
+        ((void(CC_THISCALL *)(void *, int32_t))0x0041A490u)(this, -value);
+    } else if (value > 0) {
+        ((void(CC_THISCALL *)(void *, int32_t))0x0041A420u)(this, 1);
+    }
+}
+
+/* 0x41A2A0 (thiscall, one argument; ret 4) */
+void CC_THISCALL S4R_CPile_WriteImageRecord(game::simulation::CPile *self, int32_t *record)
+{
+    self->WriteImageRecord(record);
+    /* not a tail call: a jump at the end would hide this function's ret 4 from tools/checkrets.py */
+    S4R_NO_TAIL_JUMP();
+}
+
+/* 0x41A8C0 (thiscall, one argument; ret 4) */
+void CC_THISCALL S4R_CPile_QueueStep(game::simulation::CPile *self, int objectId)
+{
+    self->QueueStep(objectId);
+    /* not a tail call: a jump at the end would hide this function's ret 4 from tools/checkrets.py */
+    S4R_NO_TAIL_JUMP();
+}
+
 namespace game::simulation {
 
 #define PILE_ROLE_SLOT_STEP 10   /* the pile role's slot 10: the role's step of the tick */

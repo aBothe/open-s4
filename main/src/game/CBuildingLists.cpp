@@ -54,6 +54,22 @@ int CBuildingLists::FirstObject(int player, int kind)
     return (int)first[player][kind];
 }
 
+/* 0x423EA0 (thiscall, no arguments; ret 0): the clear of the object. The original zeroes each field group with rep stosd; the
+   sizes are the members' sizes (siteGrids covers the gap up to scratchHeights, which the original clears with a final stosw). */
+void CBuildingLists::Clear()
+{
+    buildingCount = 0;
+    __builtin_memset(first, 0, sizeof(first));
+    __builtin_memset(counts, 0, sizeof(counts));
+    __builtin_memset(cursor, 0, sizeof(cursor));
+    __builtin_memset(siteGrids, 0, sizeof(siteGrids));
+    __builtin_memset(scratchHeights, 0, sizeof(scratchHeights));
+    __builtin_memset(scratchMarks, 0, sizeof(scratchMarks));
+    __builtin_memset(manakopterHalls, 0, sizeof(manakopterHalls));
+    __builtin_memset(manakopterHallCount, 0, sizeof(manakopterHallCount));
+    __builtin_memset(manakopterHallTime, 0, sizeof(manakopterHallTime));
+}
+
 namespace {
 
 /* CObjectList: the object of each id (id 0 is none) */
@@ -200,6 +216,14 @@ void CBuildingLists::FreeBlock(void *block)
 }
 
 int CC_THISCALL S4R_CBuildingLists_FirstObject(CBuildingLists *self, int player, int kind) { return self->FirstObject(player, kind); }
+
+/* 0x423EA0 (thiscall, no arguments; ret 0) */
+void CC_THISCALL S4R_CBuildingLists_Clear(CBuildingLists *self)
+{
+    self->Clear();
+    /* not a tail call: a jump at the end would hide this function's ret 0 from tools/checkrets.py */
+    S4R_NO_TAIL_JUMP();
+}
 
 bool CC_THISCALL S4R_CBuildingLists_HasManakopterHallWithin(CBuildingLists *self, int packed, int player) { return self->HasManakopterHallWithin(packed, player); }
 

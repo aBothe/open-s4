@@ -41,7 +41,7 @@ inline void AddObjectRecord(uint16_t id, uint8_t *&record)
 {
     game::simulation::ObjectBase *object = game::simulation::CObjectList::Instance()[id];
     if (static_cast<const game::simulation::CPile *>(object)->byte49 == 1) {
-        ((void (CC_STDCALL *)(void *))0x0041A2A0)(record);
+        static_cast<game::simulation::CPile *>(object)->WriteImageRecord(reinterpret_cast<int32_t *>(record)); /* 0x41A2A0: the object is this */
         record += 0x10;
     }
 }

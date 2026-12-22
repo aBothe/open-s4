@@ -315,7 +315,7 @@ void CLogic::DtorBody()
     ((void (CC_THISCALL *)(void *))0x00415870)(&game::animals::CAnimalManager::Instance());
     ((void (CC_THISCALL *)(void *))0x0040E100)(&game::simulation::CDecoObjects::Instance());
     ((void (CC_THISCALL *)(void *))0x0041B1C0)(game::simulation::CPileManager::Instance());
-    ((void (CC_THISCALL *)(void *))0x00423EA0)(&game::simulation::CBuildingLists::Instance());
+    game::simulation::CBuildingLists::Instance().Clear(); /* 0x423EA0 */
     ((void (CC_THISCALL *)(void *))0x00454AF0)(&game::simulation::CSettlers::Instance());
     ((void (CC_THISCALL *)(void *))0x0046BCD0)((void *)0x00731EF8);
     ((void (CC_THISCALL *)(void *))0x0049FE50)(&game::ecosector::CEcoSectorManager::Instance());

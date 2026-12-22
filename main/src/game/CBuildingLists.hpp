@@ -97,6 +97,10 @@ struct CBuildingLists {
     /* 0x41EFB0 (cdecl, one argument: the block; ret 0): the building pool's free. With the debug flag the block is checked first
        (0x588910, kept original); the block goes to the head of the free list. */
     static void FreeBlock(void *block);
+
+    /* 0x423EA0 (thiscall, no arguments; ret 0): clears buildingCount, first, counts, cursor, the site grids, the scratch grids
+       and the manakopter hall records. The pool and flag2ECC are not touched, as in the original. */
+    void Clear();
 };
 
 static_assert(offsetof(CBuildingLists, buildingCount) == 0x18, "buildingCount");
@@ -139,5 +143,6 @@ uint32_t CC_CDECL S4R_CBuildingLists_CreateRole424AF0(int32_t index, uint32_t gr
 uint32_t CC_THISCALL S4R_RoleBaseConstruct428D10(void *self); /* 0x428D10 (ret 0) */
 /* 0x429A30 (thiscall, no stack args; ret 0): clears the two words at +0x14, +0x16, +0x18, +0x1A and the byte at +0x1C of the object. */
 void CC_THISCALL S4R_RoleClearFields429A30(void *self); /* 0x429A30 (ret 0) */
+void CC_THISCALL S4R_CBuildingLists_Clear(game::simulation::CBuildingLists *self); /* 0x423EA0 (ret 0) */
 
 #endif
