@@ -34,6 +34,7 @@ static inline simulation::ObjectBase *ObjectAt(uint32_t id) { return simulation:
 static inline uint32_t LocalPlayerIndex() { return static_cast<uint32_t>(game::CPlayerManager::LocalPlayer()); }
 static inline uint32_t MapSize() { return static_cast<uint32_t>(map::Landscape::Get().Size()); }
 static inline map::TileRecord &TileAt(uint32_t cell) { return map::TileRecord::At(map::Landscape::Get().TileIds()[cell]); }
+static inline util::TSparseMapU8 *IconMap() { return *reinterpret_cast<util::TSparseMapU8 *const *>(0x00681CECu); }
 static inline bool IsVehicle(const simulation::ObjectBase &obj)
 {
     return obj.kind == simulation::ObjectKind::Vehicle || obj.kind == simulation::ObjectKind::VehicleAlt;
@@ -503,7 +504,7 @@ static void CallForwarder59BB90(game::CInputProcessor *self, unsigned first, uns
 {
     /* 0x59BB90 (stdcall, two arguments, ret 8) runs with ecx = the list at this+8: the original sets ecx = [this+8] before each call
        (0x4AE6EB, 0x4AC899); a call with a stale ecx appends into another object's list */
-    void *list = *reinterpret_cast<void *const *>(reinterpret_cast<uint8_t *>(self) + 8);
+    void *list = self->stateMachine;
     ((void (CC_THISCALL *)(void *, unsigned, unsigned))0x0059BB90u)(list, first, second);
 }
 
@@ -1909,31 +1910,30 @@ static uint8_t *AllocSparseNode()
 /* 0x4B0940 (icon map insert; thiscall on the map, key x, row, value; ret 0xC; returns the new node or zero): the sorted row walk
    (unsigned keys; the first node with key >= x), a node linked after the last smaller one, the count +1. No key check: a duplicate is
    inserted before the existing node. The cursor (+0x24), the current row (+0x14) and the default byte (+0x28) are not touched. */
-static uint8_t *InsertSparseNode(uint8_t *map, int32_t x, uint32_t row, uint8_t value)
+static uint8_t *InsertSparseNode(util::TSparseMapU8 *map, int32_t x, uint32_t row, uint8_t value)
 {
-    void *const *buckets = *reinterpret_cast<void *const *const *>(map + 8);
-    uint8_t *prev = reinterpret_cast<uint8_t *>(buckets[row]);
-    uint8_t *node = *reinterpret_cast<uint8_t *const *>(prev + 4);
-    while (*reinterpret_cast<const uint32_t *>(node) < static_cast<uint32_t>(x)) {
+    util::TSparseMapU8::Node *prev = map->bucketsBegin[row];
+    util::TSparseMapU8::Node *node = prev->next;
+    while (node->key < static_cast<uint32_t>(x)) {
         prev = node;
-        node = *reinterpret_cast<uint8_t *const *>(node + 4);
+        node = node->next;
     }
-    uint8_t *const block = AllocSparseNode();
+    util::TSparseMapU8::Node *const block = reinterpret_cast<util::TSparseMapU8::Node *>(AllocSparseNode());
     if (block == nullptr) {
         return nullptr;
     }
-    *reinterpret_cast<uint8_t *>(block + 8) = value;
-    *reinterpret_cast<int32_t *>(block) = x;
-    *reinterpret_cast<uint8_t **>(block + 4) = *reinterpret_cast<uint8_t *const *>(prev + 4);
-    *reinterpret_cast<uint8_t **>(prev + 4) = block;
-    *reinterpret_cast<uint32_t *>(map + 0x20) += 1;
-    return block;
+    block->value = value;
+    block->key = static_cast<uint32_t>(x);
+    block->next = prev->next;
+    prev->next = block;
+    map->field20 += 1;
+    return reinterpret_cast<uint8_t *>(block);
 }
 
 /* the icon map insert of the tile window (the map at 0x681CEC) */
 static void InsertIconNode(int32_t row, int32_t x, uint8_t value)
 {
-    InsertSparseNode(*reinterpret_cast<uint8_t *const *>(0x00681CECu), x, static_cast<uint32_t>(row), value);
+    InsertSparseNode(IconMap(), x, static_cast<uint32_t>(row), value);
 }
 
 /* 0x4AFE90 (thiscall, three stack arguments: player, pos, flag; ret 0xC; returns false). The base of the node values is the low byte of
@@ -2670,7 +2670,7 @@ void CInputProcessor::UpdateSiteCursor()
         const uint32_t pending = replacedIcon;
         if (pending != 0) {
             uint8_t kind = static_cast<uint8_t>(pending);
-            InsertSparseNode(*reinterpret_cast<uint8_t *const *>(0x00681CECu), cachedX, static_cast<uint32_t>(cachedY), kind);
+            InsertSparseNode(IconMap(), cachedX, static_cast<uint32_t>(cachedY), kind);
             replacedIcon = 0;
         }
         /* the value of the new cell: the building count (0x427610, boundary) plus the code, or zero */
@@ -2680,7 +2680,7 @@ void CInputProcessor::UpdateSiteCursor()
         if (count > 0) {
             value = static_cast<uint8_t>(static_cast<uint32_t>(count) + code - 1u);
         }
-        InsertSparseNode(*reinterpret_cast<uint8_t *const *>(0x00681CECu), curX, static_cast<uint32_t>(curY), value);
+        InsertSparseNode(IconMap(), curX, static_cast<uint32_t>(curY), value);
         /* the six neighbours (table 0x5F7F68, pairs dx, dy), those inside the map */
         const int32_t *offsets = reinterpret_cast<const int32_t *>(0x005F7F68u);
         for (int i = 0; i < 6; ++i) {
@@ -2835,16 +2835,12 @@ namespace game {
 uint32_t CInputProcessor::PickObjectIdAt(int32_t x, int32_t y)
 {
     /* the candidate vector of 0x4AEBE0 and 0x442240: SUShortVector layout (+4 begin, +8 end, +0xC capacity) */
-    struct Candidates {
-        uint32_t unused;
-        uint32_t begin;
-        uint32_t end;
-        uint32_t capacity;
-    };
-    Candidates cand = {0u, 0u, 0u, 0u};
-    const uint32_t width = *reinterpret_cast<const uint32_t *>(0x006829A8u);
-    const uint16_t *const idMap = *reinterpret_cast<const uint16_t *const *>(0x00681E08u);
-    const uint32_t player = *reinterpret_cast<const uint32_t *>(0x007D2080u);
+    msvc6::Vector<uint16_t> cand;
+    cand.alloc = 0;
+    cand.first = cand.last = cand.end = nullptr;
+    const uint32_t width = MapSize();
+    const uint16_t *const idMap = map::Landscape::Get().CellWords();
+    const uint32_t player = LocalPlayerIndex();
     const int8_t *spiral = reinterpret_cast<const int8_t *>(0x0066E6EDu);
 
     const uint32_t countA = static_cast<uint32_t>(*reinterpret_cast<const uint16_t *>(0x0066E5C6u)) + 1u;
@@ -2858,17 +2854,17 @@ uint32_t CInputProcessor::PickObjectIdAt(int32_t x, int32_t y)
         if (id == 0) {
             continue;
         }
-        uint8_t *const obj = *reinterpret_cast<uint8_t *const *>(0x00738A4Cu + 4u * id);
-        if (static_cast<uint32_t>(obj[0x20] >> 4) != player) {
+        const simulation::ObjectBase *const obj = ObjectAt(id);
+        if (obj->OwnerPlayer() != player) {
             continue;
         }
-        if ((*reinterpret_cast<const uint32_t *>(obj + 0x14) & 0x6000u) == 0) {
+        if ((obj->field14 & 0x6000) == 0) {
             continue;
         }
         uint32_t idValue = id;
         /* 0x442240 (boundary; thiscall on the candidates; the end value and the id pointer; ret 8; the result is not used) */
         ((void (CC_THISCALL *)(void *, uint32_t, uint32_t *))0x00442240u)(
-            reinterpret_cast<void *>(&cand), cand.end, &idValue);
+            reinterpret_cast<void *>(&cand), static_cast<uint32_t>(reinterpret_cast<uintptr_t>(cand.last)), &idValue);
     }
 
     /* 0x4AEBE0 (boundary; stdcall, the candidates out pointer, x and y; ret 0xC; the ecx argument is ignored) */
@@ -2876,13 +2872,14 @@ uint32_t CInputProcessor::PickObjectIdAt(int32_t x, int32_t y)
         reinterpret_cast<void *>(&cand), x, y);
     if (found != 0) {
         /* 0x434930 (boundary; thiscall on the candidates; begin, end; ret 8; a bare ret on disk) */
-        ((void (CC_THISCALL *)(void *, uint32_t, uint32_t))0x00434930u)(reinterpret_cast<void *>(&cand), cand.begin, cand.end);
+        ((void (CC_THISCALL *)(void *, uint32_t, uint32_t))0x00434930u)(reinterpret_cast<void *>(&cand),
+            static_cast<uint32_t>(reinterpret_cast<uintptr_t>(cand.first)), static_cast<uint32_t>(reinterpret_cast<uintptr_t>(cand.last)));
         /* 0x5AFEF6 (boundary; cdecl operator delete of the candidates begin) */
-        ((void (CC_CDECL *)(void *))0x005AFEF6u)(reinterpret_cast<void *>(cand.begin));
+        ((void (CC_CDECL *)(void *))0x005AFEF6u)(static_cast<void *>(cand.first));
         return found;
     }
 
-    const uint16_t *const tileIds = *reinterpret_cast<const uint16_t *const *>(0x006829A4u);
+    const uint16_t *const tileIds = map::Landscape::Get().ObjectStore();
     const uint32_t countB = static_cast<uint32_t>(*reinterpret_cast<const uint16_t *>(0x0066E5D2u)) + 1u;
     spiral = reinterpret_cast<const int8_t *>(0x0066E6EDu);
     uint32_t result = 0;
@@ -2896,15 +2893,15 @@ uint32_t CInputProcessor::PickObjectIdAt(int32_t x, int32_t y)
         const uint32_t index = static_cast<uint32_t>(ny) * width + static_cast<uint32_t>(nx);
         const uint16_t id = idMap[index];
         if (id != 0) {
-            uint8_t *const obj = *reinterpret_cast<uint8_t *const *>(0x00738A4Cu + 4u * id);
-            if (static_cast<uint32_t>(obj[0x20] >> 4) != player) {
+            const simulation::ObjectBase *const obj = ObjectAt(id);
+            if (obj->OwnerPlayer() != player) {
                 continue;
             }
-            if ((*reinterpret_cast<const uint32_t *>(obj + 0x14) & 0x6000u) == 0 && obj[0x0A] != 8) {
+            if ((obj->field14 & 0x6000) == 0 && obj->kind != simulation::ObjectKind::Building) {
                 continue;
             }
-            /* test C: a kind 1 object after index 1 fails the whole pick */
-            if (obj[0x0A] == 1 && i > 1) {
+            /* test C: a settler after index 1 fails the whole pick */
+            if (obj->kind == simulation::ObjectKind::Settler && i > 1) {
                 failed = true;
                 break;
             }
@@ -2915,17 +2912,17 @@ uint32_t CInputProcessor::PickObjectIdAt(int32_t x, int32_t y)
         if (tileId == 0) {
             continue;
         }
-        uint8_t *const obj = *reinterpret_cast<uint8_t *const *>(0x00738A4Cu + 4u * tileId);
-        if (static_cast<uint32_t>(obj[0x20] >> 4) != player) {
+        const simulation::ObjectBase *const obj = ObjectAt(tileId);
+        if (obj->OwnerPlayer() != player) {
             continue;
         }
-        if (obj[0x0A] == 8) {
+        if (obj->kind == simulation::ObjectKind::Building) {
             result = tileId;
             break;
         }
     }
     /* the exit: the candidates begin is freed (0x5AFEF6); the result is the found id or zero */
-    ((void (CC_CDECL *)(void *))0x005AFEF6u)(reinterpret_cast<void *>(cand.begin));
+    ((void (CC_CDECL *)(void *))0x005AFEF6u)(static_cast<void *>(cand.first));
     return failed ? 0u : result;
 }
 
@@ -2949,35 +2946,33 @@ namespace game {
    The original SEH try frame (handler 0x5B68D8) is not reproduced; the body does not raise. */
 uint32_t CInputProcessor::FindCandidateAt(void *candidatesPtr, int32_t x, int32_t y)
 {
-    struct Candidates {
-        uint32_t unused;
-        uint32_t begin;
-        uint32_t end;
-        uint32_t capacity;
-    };
-    Candidates *const out = static_cast<Candidates *>(candidatesPtr);
-    Candidates local = {0u, 0u, 0u, 0u};
+    typedef msvc6::Vector<uint16_t> Candidates;
+    const Candidates *const out = static_cast<const Candidates *>(candidatesPtr);
+    Candidates local;
+    local.alloc = 0;
+    local.first = local.last = local.end = nullptr;
     int32_t c1 = 0;
     int32_t c2 = 0;
     /* 0x5C1230 (IGfxEngine::GetScreenOffsetsByMapIndices, static, stdcall; x, y, int*, int*) */
     ((int32_t (CC_STDCALL *)(int32_t, int32_t, int32_t *, int32_t *))IAT_PTR(0x005C1230))(x, y, &c1, &c2);
     uint32_t bestId = 0;
     int32_t bestY = 0;
-    const uint32_t count = (out->end - out->begin) >> 1;
-    for (uint32_t i = 0; out->begin != 0 && i < count; ++i) {
-        const uint16_t id = reinterpret_cast<const uint16_t *>(out->begin)[i];
-        uint8_t *const obj = *reinterpret_cast<uint8_t *const *>(0x00738A4Cu + 4u * id);
-        if (*reinterpret_cast<const uint16_t *>(obj + 0x26) == 0) {
+    const uint32_t count = static_cast<uint32_t>(out->last - out->first);
+    for (uint32_t i = 0; out->first != nullptr && i < count; ++i) {
+        const uint16_t id = out->first[i];
+        /* the word +0x26 is the graphics job (MovingEntity::gfxJob); CBuilding has it as word26 */
+        const simulation::ObjectBase *const obj = ObjectAt(id);
+        const uint16_t gfxJob = static_cast<const simulation::MovingEntity *>(obj)->gfxJob;
+        if (gfxJob == 0) {
             continue;
         }
         int32_t rect[4] = {0, 0, 0, 0};
         /* 0x586860 (GfxGetImageRect; thiscall on [0xA32A1C]; out, kind, a, b; ret 0x10) */
         ((void (CC_THISCALL *)(void *, int32_t *, uint32_t, uint32_t, uint32_t))0x00586860u)(
-            *reinterpret_cast<void *const *>(0x00A32A1Cu), rect, obj[0x0A],
-            obj[0x20] & 0x0Fu, *reinterpret_cast<const uint16_t *>(obj + 0x26));
-        const uint32_t pos = *reinterpret_cast<const uint32_t *>(obj + 0x18);
-        const int32_t mapX = static_cast<int32_t>(pos & 0xFFFFu);
-        const int32_t mapY = static_cast<int32_t>(pos) >> 16;
+            *reinterpret_cast<void *const *>(0x00A32A1Cu), rect, static_cast<uint32_t>(obj->kind),
+            obj->RaceIndex(), gfxJob);
+        const int32_t mapX = obj->pos.X();
+        const int32_t mapY = obj->pos.Y();
         int32_t q1 = 0;
         int32_t q2 = 0;
         ((int32_t (CC_STDCALL *)(int32_t, int32_t, int32_t *, int32_t *))IAT_PTR(0x005C1230))(mapX, mapY, &q1, &q2);
@@ -2988,20 +2983,19 @@ uint32_t CInputProcessor::FindCandidateAt(void *candidatesPtr, int32_t x, int32_
         }
         /* 0x41E3F0 (InsertN of the local vector; thiscall; end position, count 1, value pointer into out; ret 0xC) */
         ((void (CC_THISCALL *)(void *, void *, uint32_t, const uint16_t *))0x0041E3F0u)(
-            static_cast<void *>(&local), reinterpret_cast<void *>(local.end), 1u,
-            reinterpret_cast<const uint16_t *>(out->begin) + i);
+            static_cast<void *>(&local), static_cast<void *>(local.last), 1u,
+            out->first + i);
     }
-    for (uint32_t j = 0; local.begin != 0 && j < ((local.end - local.begin) >> 1); ++j) {
-        const uint16_t id = reinterpret_cast<const uint16_t *>(local.begin)[j];
-        const int32_t mapY = static_cast<int32_t>(*reinterpret_cast<const uint32_t *>(
-            *reinterpret_cast<uint8_t *const *>(0x00738A4Cu + 4u * id) + 0x18)) >> 16;
+    for (uint32_t j = 0; local.first != nullptr && j < static_cast<uint32_t>(local.last - local.first); ++j) {
+        const uint16_t id = local.first[j];
+        const int32_t mapY = ObjectAt(id)->pos.Y();
         if (mapY > bestY) {
             bestY = mapY;
             bestId = id;
         }
     }
     /* 0x5AFEF6 (operator delete of the local vector begin; cdecl) */
-    ((void (CC_CDECL *)(void *))0x005AFEF6u)(reinterpret_cast<void *>(local.begin));
+    ((void (CC_CDECL *)(void *))0x005AFEF6u)(static_cast<void *>(local.first));
     return bestId;
 }
 
@@ -3047,7 +3041,7 @@ uint32_t CC_CDECL S4R_CInputProcessor_FirstSelectedValue()
 
 uint8_t *CC_THISCALL S4R_SparseMap_InsertNode(uint8_t *map, int32_t x, uint32_t row, const uint8_t *value)
 {
-    return game::InsertSparseNode(map, x, row, *value);
+    return game::InsertSparseNode(reinterpret_cast<util::TSparseMapU8 *>(map), x, row, *value);
 }
 
 
@@ -3499,9 +3493,10 @@ uint32_t CInputProcessor::ObjectValue(const uint8_t *obj)
     if (obj == nullptr) {
         return 0u;
     }
-    const uint32_t kind = obj[0x0A];
-    const uint32_t word = *reinterpret_cast<const uint16_t *>(obj + 0x0C);
-    const uint32_t flags = *reinterpret_cast<const uint32_t *>(obj + 0x14) & 0x0Fu;
+    const simulation::ObjectBase &object = *reinterpret_cast<const simulation::ObjectBase *>(obj);
+    const uint32_t kind = static_cast<uint32_t>(object.kind);
+    const uint32_t word = object.word0C;
+    const uint32_t flags = static_cast<uint32_t>(object.field14) & 0x0Fu;
     /* 0x4A9710 (boundary; cdecl; kind, word, flags; ret 0) */
     return ((uint32_t (CC_CDECL *)(uint32_t, uint32_t, uint32_t))0x004A9710u)(kind, word, flags);
 }
@@ -3522,8 +3517,7 @@ uint32_t CInputProcessor::ObjectValueOfId(int32_t id)
     if (id <= 0) {
         return 0u;
     }
-    uint8_t *const obj = *reinterpret_cast<uint8_t *const *>(0x00738A4Cu + 4u * static_cast<uint32_t>(id));
-    return ObjectValue(obj);
+    return ObjectValue(reinterpret_cast<const uint8_t *>(ObjectAt(static_cast<uint32_t>(id))));
 }
 
 } // namespace game
@@ -4690,7 +4684,7 @@ bool CInputProcessor::TileWindowStep(uint32_t player, uint32_t pos, uint32_t fla
 
     /* the player bit: (1 << player) >> 1 with the shift count masked to 5 bits; only its low byte is compared */
     const uint8_t mask = static_cast<uint8_t>(static_cast<int32_t>(1u << (player & 31u)) >> 1);
-    uint8_t *const map = *reinterpret_cast<uint8_t *const *>(0x00681CECu);
+    util::TSparseMapU8 *const map = IconMap();
     void *const pool = reinterpret_cast<void *>(0x00A34540u);
 
     for (int32_t row = rowStart; row <= rowEnd; row += step) {
@@ -4702,20 +4696,14 @@ bool CInputProcessor::TileWindowStep(uint32_t player, uint32_t pos, uint32_t fla
             }
 
             /* kind: the sparse-map cursor walk of the row's bucket (the cursor is kept in the map at +0x24) */
-            uint8_t *const *const bucketArray = *reinterpret_cast<uint8_t *const *const *>(map + 8);
-            uint8_t *const sentinel = bucketArray[row];
-            uint8_t *cursor = *reinterpret_cast<uint8_t *const *>(sentinel + 4);
-            *reinterpret_cast<uint8_t **>(map + 0x24) = cursor;
-            if (*reinterpret_cast<const uint32_t *>(cursor) < static_cast<uint32_t>(x)) {
-                do {
-                    cursor = *reinterpret_cast<uint8_t *const *>(cursor + 4);
-                    *reinterpret_cast<uint8_t **>(map + 0x24) = cursor;
-                } while (*reinterpret_cast<const uint32_t *>(cursor) < static_cast<uint32_t>(x));
+            util::TSparseMapU8::Node *const sentinel = map->bucketsBegin[row];
+            util::TSparseMapU8::Node *cursor = sentinel->next;
+            map->field24 = static_cast<uint32_t>(reinterpret_cast<uintptr_t>(cursor));
+            while (cursor->key < static_cast<uint32_t>(x)) {
+                cursor = cursor->next;
+                map->field24 = static_cast<uint32_t>(reinterpret_cast<uintptr_t>(cursor));
             }
-            cursor = *reinterpret_cast<uint8_t *const *>(map + 0x24);
-            const uint8_t kind = (*reinterpret_cast<const uint32_t *>(cursor) == static_cast<uint32_t>(x))
-                                     ? *(cursor + 8)
-                                     : *(map + 0x28);
+            const uint8_t kind = (cursor->key == static_cast<uint32_t>(x)) ? cursor->value : map->field28;
             if ((kind >= 0x0Au && kind <= 0x11u) || kind == 0x4Au) {
                 continue;
             }
@@ -4729,11 +4717,11 @@ bool CInputProcessor::TileWindowStep(uint32_t player, uint32_t pos, uint32_t fla
             const uint8_t value = static_cast<uint8_t>(static_cast<uint8_t>(base + static_cast<uint8_t>(count)) - 1u);
 
             /* insertion point in the key-ordered bucket: prev is the sentinel or the last node with a smaller key */
-            uint8_t *prev = sentinel;
-            uint8_t *node = *reinterpret_cast<uint8_t *const *>(prev + 4);
-            while (*reinterpret_cast<const uint32_t *>(node) < static_cast<uint32_t>(x)) {
+            util::TSparseMapU8::Node *prev = sentinel;
+            util::TSparseMapU8::Node *node = prev->next;
+            while (node->key < static_cast<uint32_t>(x)) {
                 prev = node;
-                node = *reinterpret_cast<uint8_t *const *>(node + 4);
+                node = node->next;
             }
 
             /* pool setup once: flag bit 0 of 0xA340FC, the pool init 0x4036E0 (ecx = pool; perChunk 0x10, debug 0), atexit 0x4036C0 */
@@ -4761,11 +4749,12 @@ bool CInputProcessor::TileWindowStep(uint32_t player, uint32_t pos, uint32_t fla
                 fresh = ((uint8_t * (CC_THISCALL *)(void *, uint8_t **))0x005888E0u)(pool, &fresh);
             }
             if (fresh != nullptr) {
-                fresh[8] = value;
-                *reinterpret_cast<int32_t *>(fresh) = x;
-                *reinterpret_cast<uint8_t **>(fresh + 4) = *reinterpret_cast<uint8_t *const *>(prev + 4);
-                *reinterpret_cast<uint8_t **>(prev + 4) = fresh;
-                *reinterpret_cast<int32_t *>(map + 0x20) += 1;
+                util::TSparseMapU8::Node *const block = reinterpret_cast<util::TSparseMapU8::Node *>(fresh);
+                block->value = value;
+                block->key = static_cast<uint32_t>(x);
+                block->next = prev->next;
+                prev->next = block;
+                map->field20 += 1;
             }
         }
     }
