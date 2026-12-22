@@ -15,12 +15,11 @@
      17 0x42C8E0 no-op                        19 0x42C3A0 returns true
      20 0x42A8E0 no-op (Init)                 23 0x42A920 no-op
      28 0x42A8F0 returns 0
-   Also rebuilt: slot 8 0x42C3F0 (start or stop the site), slot 11 0x42C560 (CrushBuilding), slot 22 0x42D4F0 (the statistics
-   writer; its event is 0x25C or 0x25A).
-   Not rebuilt (still the original code): slot 1 0x42ACB0 (dump, the float part uses the stream's state inline), slot 3
-   0x42B3C0 (the mode state machine: jump table 0x42BB30, about 400 instructions; not ported yet; its helpers 0x42BD90, 0x42BFD0,
-   0x42BE60, 0x42BC70, 0x42C200 and 0x42CA90 are not rebuilt either). Helper 0x42C3B0 and 0x42AC60 are not rebuilt as members
-   either; 0x42B2A0 is rebuilt as SetSiteSlotAndSize.
+   Also rebuilt: slot 3 0x42B3C0 (the mode state machine; jump table 0x42BB30), slot 8 0x42C3F0 (start or stop the site),
+   slot 11 0x42C560 (CrushBuilding), slot 22 0x42D4F0 (the statistics writer; its event is 0x25C or 0x25A).
+   Not rebuilt (still the original code): slot 1 0x42ACB0 (dump, the float part uses the stream's state inline). The helpers
+   of slot 3 0x42BD90, 0x42BFD0, 0x42BE60, 0x42BC70, 0x42C200 and 0x42CA90 are not rebuilt either. Helper 0x42C3B0 and
+   0x42AC60 are not rebuilt as members either; 0x42B2A0 is rebuilt as SetSiteSlotAndSize.
    The default constructor 0x42A800 and the stream constructor 0x42A960 are rebuilt (ConstructFromStream).
 
    Fields from the constructors, the stream loader, the slots above and the dump. The names come from the use; the
@@ -82,6 +81,10 @@ public:
 
     /* 0x42C3A0 (thiscall, two arguments; ret 8): virtual slot 19, returns true (the arguments are not used) */
     bool ReturnTrueSlot19(int a, int b);
+
+    /* 0x42B3C0 (thiscall, one argument: the object; ret 4): virtual slot 3, the mode state machine of the site (the mode at +0x18C
+       selects a case 2..8 through the jump table 0x42BB30). Returns void; the caller discards eax. See the .cpp */
+    void Slot3(game::simulation::ObjectBase *obj);
 
     /* 0x42B2F0 (thiscall, two arguments: the object and the out block; ret 8): virtual slot 5. See the .cpp */
     void StepAndDraw(game::simulation::CBuilding &building, game::simulation::DrawRecord &record);
@@ -256,5 +259,6 @@ void CC_THISCALL S4R_CBuildingSiteRole_ReleaseSectorIfIdle(game::roles::building
 void CC_THISCALL S4R_CBuildingSiteRole_ReleaseFlaggedSector(game::roles::buildings::CBuildingSiteRole *self, uint32_t sectorId); /* 0x42CDE0 */
 void CC_THISCALL S4R_CBuildingSiteRole_ReleaseSectorByFlag9(game::roles::buildings::CBuildingSiteRole *self, uint32_t sectorId); /* 0x42CEA0 */
 uint32_t CC_THISCALL S4R_CBuildingSiteRole_OwnerCellRecordWord(game::roles::buildings::CBuildingSiteRole *self); /* 0x42AC60 */
+void CC_THISCALL S4R_CBuildingSiteRole_Slot3(game::roles::buildings::CBuildingSiteRole *self, game::simulation::ObjectBase *obj); /* 0x42B3C0 (ret 4) */
 
 #endif

@@ -1,8 +1,9 @@
 /* game/roles/buildings/CBuildingSiteRole.cpp - the building role of a construction site (CBuildingSiteRole.hpp).
    Rebuilt: the default constructor 0x42A800, the stream constructor 0x42A960, the destructor body 0x42A950, the scalar deleting
-   destructor 0x42A930 (slot 2), and the slots 0, 5, 6, 7, 8, 10, 11, 13, 14, 17, 19, 20, 22, 23, 28 (see the header). The base constructors
+   destructor 0x42A930 (slot 2), and the slots 0, 3, 5, 6, 7, 8, 10, 11, 13, 14, 17, 19, 20, 22, 23, 28 (see the header). The base constructors
    0x428D10 (default) and 0x428D70 (stream) are IBuildingRole's and are called by their original addresses. */
 #include "s4.h"
+#include "CInputProcessor.hpp"
 #include "game/buildings/CBuildingLists.hpp"
 #include "engine/IEventEngine.hpp"
 #include "msvc6.h"
@@ -928,5 +929,400 @@ CC_THISCALL uint8_t S4R_CBuildingSiteRole_CrushBuilding(game::roles::buildings::
 CC_THISCALL void S4R_CBuildingSiteRole_Slot22(game::roles::buildings::CBuildingSiteRole *self, game::simulation::ObjectBase *obj, uint8_t flag)
 {
     self->Slot22(obj, flag);
+    S4R_NO_TAIL_JUMP();
+}
+
+/* ---------------------------------------------------------------------------------------------------------------------------
+   virtual slot 3, 0x42B3C0 (thiscall, one argument: the object; ret 4): the mode state machine of the site. The mode (the byte at
+   +0x18C) picks one of the cases 2..8 through the jump table 0x42BB30 (entries for the modes 2 to 8; any other mode leaves at
+   once). A case may store the next mode. The original has no exception frame (no fs:[0]).
+   The eax left at the ret is not reproduced: the only caller, CBuilding::LogicUpdate (CBuilding.cpp, the call through the
+   BUILDING_ROLE_SLOT_STEP virtual), discards the result, so the port returns void.
+   Helpers called by their original addresses (not rebuilt): 0x42BD90, 0x42BFD0, 0x42BE60, 0x42BC70, 0x42C200 and 0x42CA90 (the
+   role's own, thiscall, one argument), 0x402970 (cdecl, two arguments), 0x426340 (cdecl, one argument: the building type group),
+   0x41F3D0 (thiscall, none), and the global object at 0x5F916C (slot 3) and 0xA32A28 (its +0x24 object, slot 4, seven arguments).
+   Rebuilt helpers are called as C++: CBuilding::StateTest (0x4262E0), CBuilding::MarkFootprint (0x41F570), ObjectBase::CellIndex
+   (0x472930), ObjectBase::RegisterForLogicUpdate (0x470C70), S4R_VectorCount420470 (0x420470), and S4R_FootprintBlockInit420250
+   (0x420250, the walk block of 7 dwords: vector at +0, x at +4, y at +8, value at +0xC, index at +0x10, the x and y of the walk
+   at +0x14 and +0x18). Slot 22 is called as the virtual (VFUNC) on this, as in the original.
+   Stale registers (kept on purpose): in case 4 the second walk puts the map cell A (0x681E04) and the 0x402970 call on the x and
+   the row that the LAST set bit of the first loop left in edi and ebx (0 when no bit was set), not on its own values.
+   Case 6 falls through into case 7 when its walk is done, as in the original. */
+
+namespace {
+
+uint32_t Site3Addr(const void *p)
+{
+    return static_cast<uint32_t>(reinterpret_cast<uintptr_t>(p));
+}
+
+/* the dword at address + offset (the game's memory, read as an address value) */
+uint32_t Site3Peek32(uint32_t address, uint32_t offset)
+{
+    return *reinterpret_cast<const uint32_t *>(static_cast<uintptr_t>(address + offset));
+}
+
+/* the record byte at offset, signed (movsx) */
+int32_t Site3RecS8(const uint8_t *rec, uint32_t offset)
+{
+    return static_cast<int8_t>(rec[offset]);
+}
+
+/* the record dword at offset */
+uint32_t Site3RecU32(const uint8_t *rec, uint32_t offset)
+{
+    return Site3Peek32(Site3Addr(rec), offset);
+}
+
+/* 0x402970 (cdecl, two arguments; not rebuilt): the caller tests the result against zero */
+int32_t Site3Call402970(int32_t a, int32_t b)
+{
+    return ((int32_t(CC_CDECL *)(int32_t, int32_t))0x00402970)(a, b);
+}
+
+/* case 2 (mode 2): the object gets the building role's 0x42CA90 when the field188 is not above zero; else 0x42BD90 and the
+   counter18D test. The field188 is read before the call and divided after it (its local value). */
+void Site3Mode2(game::roles::buildings::CBuildingSiteRole *self, game::simulation::ObjectBase *obj)
+{
+    const int32_t f188 = self->field188;
+    if (f188 <= 0) {
+        ((void(CC_THISCALL *)(void *, int32_t))0x0042CA90)(self, static_cast<int32_t>(obj->Player()));
+        return;
+    }
+    ((void(CC_THISCALL *)(void *, void *))0x0042BD90)(self, obj);
+    const uint32_t counter = self->counter18D;
+    if (counter == 0)
+        return;
+    if (f188 / static_cast<int32_t>(counter) >= 0x19)
+        return;
+    self->mode18C = 3;
+}
+
+/* case 3 (mode 3): field188 above zero: 0x42BD90 and 0x42BFD0; else 0x42CA90 with the player */
+void Site3Mode3(game::roles::buildings::CBuildingSiteRole *self, game::simulation::ObjectBase *obj)
+{
+    if (self->field188 > 0) {
+        ((void(CC_THISCALL *)(void *, void *))0x0042BD90)(self, obj);
+        ((void(CC_THISCALL *)(void *, void *))0x0042BFD0)(self, obj);
+        return;
+    }
+    ((void(CC_THISCALL *)(void *, int32_t))0x0042CA90)(self, static_cast<int32_t>(obj->Player()));
+}
+
+/* case 5 (mode 5): 0x42BE60 and 0x42BFD0; then 0x42BC70 and 0x42C200 unless field19C is below field1A0 (signed) */
+void Site3Mode5(game::roles::buildings::CBuildingSiteRole *self, game::simulation::ObjectBase *obj)
+{
+    ((void(CC_THISCALL *)(void *, void *))0x0042BE60)(self, obj);
+    ((void(CC_THISCALL *)(void *, void *))0x0042BFD0)(self, obj);
+    if (self->field19C < self->field1A0)
+        return;
+    ((void(CC_THISCALL *)(void *, void *))0x0042BC70)(self, obj);
+    ((void(CC_THISCALL *)(void *, void *))0x0042C200)(self, obj);
+}
+
+/* case 6 (mode 6): the walk of the record's list at +0x2F4..+0x2F8 (the vector object at +0x2F0 for its count). Every set bit
+   of the words marks the cells A (0x681E04) with 7 and B (0x681CF0) with 2. The walk ends at mode 7 (set here); the caller
+   runs case 7. */
+void Site3Mode6(game::roles::buildings::CBuildingSiteRole *self, game::simulation::ObjectBase *obj)
+{
+    const uint8_t *rec = static_cast<const uint8_t *>(self->tableEntry);
+    const int32_t pos = static_cast<int32_t>(obj->pos);
+    const int32_t x0 = (pos & 0xFFFF) - Site3RecS8(rec, 0) - 1;
+    int32_t y = (pos >> 16) - Site3RecS8(rec, 1);
+    uint8_t *vec = const_cast<uint8_t *>(rec) + 0x2F0;
+    const uint32_t count = S4R_VectorCount420470(vec);
+    uint32_t value = 0;
+    if (count != 0)
+        value = Site3Peek32(Site3Peek32(Site3Addr(vec), 4), 0);
+    uint32_t index = 1;
+    int32_t x = x0;
+    for (;;) {
+        if (value == 0) {
+            for (;;) {
+                const uint32_t begin = Site3Peek32(Site3Addr(vec), 4);
+                if (begin == 0)
+                    goto done;
+                const int32_t n = static_cast<int32_t>(Site3Peek32(Site3Addr(vec), 8) - begin) >> 2;
+                if (index >= static_cast<uint32_t>(n))
+                    goto done;
+                x = x0;
+                y++;
+                index++;
+                value = Site3Peek32(begin, (index - 1) * 4);
+                if (value != 0)
+                    break;
+            }
+        }
+        while ((value & 0x80000000u) == 0) {
+            value <<= 1;
+            x++;
+        }
+        x++;
+        value <<= 1;
+        const int32_t cell = y * GAME_VAR(int32_t, 0x006829A8) + x;
+        GAME_VAR(uint8_t *, 0x00681E04)[cell] |= 7;
+        GAME_VAR(uint8_t *, 0x00681CF0)[cell] |= 2;
+    }
+done:
+    self->mode18C = 7;
+}
+
+/* case 7 (mode 7): the walk of the same list; every set bit calls 0x402970 (x, y), and a zero result leaves at once. When the
+   walk ends: the sub-object of 0xA32A28 gets slot 4 for the object of type 0x31; then MarkFootprint, the logic update
+   registration with 1, and mode 8. */
+void Site3Mode7(game::roles::buildings::CBuildingSiteRole *self, game::simulation::ObjectBase *obj)
+{
+    const uint8_t *rec = static_cast<const uint8_t *>(self->tableEntry);
+    const int32_t pos = static_cast<int32_t>(obj->pos);
+    const int32_t x0 = (pos & 0xFFFF) - Site3RecS8(rec, 0) - 1;
+    int32_t y = (pos >> 16) - Site3RecS8(rec, 1);
+    int32_t x = x0;
+    uint32_t index = 1;
+    uint32_t value = 0;
+    {
+        const uint32_t begin = Site3RecU32(rec, 0x2F4);
+        if (begin != 0 && (static_cast<int32_t>(Site3RecU32(rec, 0x2F8) - begin) >> 2) != 0)
+            value = Site3Peek32(begin, 0);
+    }
+    for (;;) {
+        if (value == 0) {
+            for (;;) {
+                const uint32_t begin = Site3RecU32(rec, 0x2F4);
+                if (begin == 0)
+                    goto done;
+                const int32_t n = static_cast<int32_t>(Site3RecU32(rec, 0x2F8) - begin) >> 2;
+                if (index >= static_cast<uint32_t>(n))
+                    goto done;
+                y++;
+                x = x0;
+                index++;
+                value = Site3Peek32(begin, (index - 1) * 4);
+                if (value != 0)
+                    break;
+            }
+        }
+        while ((value & 0x80000000u) == 0) {
+            value <<= 1;
+            x++;
+        }
+        x++;
+        value <<= 1;
+        if (Site3Call402970(x, y) == 0)
+            return;
+    }
+done:
+    if (obj->type == 0x31) {
+        void *global = GAME_VAR(void *, 0x00A32A28);
+        void *sub = *reinterpret_cast<void **>(static_cast<uint8_t *>(global) + 0x24);
+        const int32_t p = static_cast<int32_t>(obj->pos);
+        ((void(CC_THISCALL *)(void *, int32_t, int32_t, int32_t, int32_t, int32_t, int32_t, int32_t))VFUNC(sub, 4))(
+            sub, 0x3A, 0, p & 0xFFFF, p >> 16, 0, 0, 0);
+    }
+    static_cast<game::simulation::CBuilding *>(obj)->MarkFootprint();
+    obj->RegisterForLogicUpdate(1);
+    self->mode18C = 8;
+}
+
+/* case 8 (mode 8): the cell words of the object (id into 0x681E08, zero into 0x6829A4; the zero is the register bx, which the
+   dispatch set to 0 and no code before this case changes), flags: bit 24 cleared, bit 25 set; then 0x41F3D0 */
+void Site3Mode8(game::roles::buildings::CBuildingSiteRole *self, game::simulation::ObjectBase *obj)
+{
+    (void)self;
+    const uint32_t id = obj->id;
+    const uint32_t cellId = obj->CellIndex();
+    GAME_VAR(uint16_t *, 0x00681E08)[cellId] = static_cast<uint16_t>(id);
+    const uint32_t cellZero = obj->CellIndex();
+    GAME_VAR(uint16_t *, 0x006829A4)[cellZero] = 0;
+    obj->flags = static_cast<game::simulation::ObjectFlags>((static_cast<uint32_t>(obj->flags) & 0xFEFFFFFFu) | 0x02000000u);
+    ((void(CC_THISCALL *)(void *))0x0041F3D0)(obj);
+}
+
+/* case 4 (mode 4): the first loop over the list (+0x2F4..+0x2F8) with the bit tests, the walk over the block at +0x330 (only
+   when byte +6 of the record is set), the record's StateTest and the 0x402970 calls; then mode 5 with its cell words. */
+void Site3Mode4(game::roles::buildings::CBuildingSiteRole *self, game::simulation::ObjectBase *obj)
+{
+    ((void(CC_THISCALL *)(void *, void *))0x0042BFD0)(self, obj);
+    const uint8_t *rec = static_cast<const uint8_t *>(self->tableEntry);
+    const int32_t width = GAME_VAR(int32_t, 0x006829A8);
+    bool flag = false;
+    int32_t count = 0;
+    int32_t lastX = 0;   /* edi after the bit loop (the last set bit) */
+    int32_t lastRow = 0; /* ebx after the bit loop (the last set bit) */
+
+    /* first loop: each word of the list; count is the row counter, advanced for every word (zero or not) */
+    uint32_t elem = Site3RecU32(rec, 0x2F4);
+    if (elem != Site3RecU32(rec, 0x2F8)) {
+        do {
+            count++;
+            if (Site3Peek32(elem, 0) != 0) {
+                for (int bit = 31; bit >= 0; bit--) {
+                    if ((Site3Peek32(elem, 0) & (1u << bit)) == 0)
+                        continue;
+                    const int32_t cellX = static_cast<int32_t>(obj->CellIndex());
+                    const int32_t x = cellX % width - Site3RecS8(rec, 0) - bit + 31;
+                    lastX = x;
+                    const int32_t cellY = static_cast<int32_t>(obj->CellIndex());
+                    const int32_t row = cellY / width - Site3RecS8(rec, 1) + count - 1;
+                    lastRow = row;
+                    GAME_VAR(uint8_t *, 0x00681E04)[row * width + x] |= 7;
+                    GAME_VAR(uint8_t *, 0x00681CF0)[obj->CellIndex()] |= 2;
+                    if (Site3Call402970(x, row) == 0)
+                        flag = true;
+                }
+            }
+            elem += 4;
+        } while (elem != Site3RecU32(static_cast<const uint8_t *>(self->tableEntry), 0x2F8));
+    }
+
+    /* walk over the vector at +0x330, only when byte +6 of the record is set */
+    if (rec[6] != 0) {
+        const int32_t pos = static_cast<int32_t>(obj->pos);
+        uint32_t block[7] = {0, 0, 0, 0, 0, 0, 0};
+        block[0] = Site3Addr(rec + 0x330);
+        block[1] = static_cast<uint32_t>((pos & 0xFFFF) - Site3RecS8(rec, 0) - 1);
+        block[2] = static_cast<uint32_t>((pos >> 16) - Site3RecS8(rec, 1));
+        S4R_FootprintBlockInit420250(block);
+        uint32_t value = block[3];
+        uint32_t index = block[4];
+        int32_t yCur = static_cast<int32_t>(block[6]);
+        int32_t xCur = static_cast<int32_t>(block[5]);
+        for (;;) {
+            if (value == 0) {
+                for (;;) {
+                    const uint32_t begin = Site3Peek32(block[0], 4);
+                    if (begin == 0)
+                        goto walk_done;
+                    const int32_t n = static_cast<int32_t>(Site3Peek32(block[0], 8) - begin) >> 2;
+                    if (index >= static_cast<uint32_t>(n))
+                        goto walk_done;
+                    xCur = static_cast<int32_t>(block[1]);
+                    yCur++;
+                    index++;
+                    value = Site3Peek32(begin, (index - 1) * 4);
+                    if (value != 0)
+                        break;
+                }
+            }
+            while ((value & 0x80000000u) == 0) {
+                value <<= 1;
+                xCur++;
+            }
+            value <<= 1;
+            xCur++;
+            const int32_t cell = yCur * width + xCur;
+            if ((GAME_VAR(uint8_t *, 0x00681CF0)[cell] & 1) != 0) {
+                GAME_VAR(uint8_t *, 0x00A094C8)[2 * cell + 1] |= 0x10;
+                if (GAME_VAR(uint16_t *, 0x00681E08)[cell] != 0)
+                    flag = true;
+            } else {
+                /* bug of the original kept: the cell and the 0x402970 arguments are the x and row left in edi and ebx by the
+                   first loop, not the values of this walk */
+                GAME_VAR(uint8_t *, 0x00681E04)[lastRow * width + lastX] |= 7;
+                GAME_VAR(uint8_t *, 0x00681CF0)[obj->CellIndex()] |= 2;
+                if (Site3Call402970(lastX, lastRow) == 0)
+                    flag = true;
+            }
+            GAME_VAR(uint16_t *, 0x006829A4)[cell] = 0;
+            GAME_VAR(uint8_t *, 0x00681CF0)[cell] |= 8;
+        }
+    walk_done:;
+        const int32_t pos2 = static_cast<int32_t>(obj->pos);
+        const int32_t idx = ((pos2 >> 16) + Site3RecS8(rec, 0x2B)) * width + Site3RecS8(rec, 0x2A) + (pos2 & 0xFFFF);
+        if (((bool(CC_CDECL *)(unsigned))0x00426340)(static_cast<unsigned>(static_cast<game::simulation::CBuilding *>(obj)->buildingType)))
+            GAME_VAR(uint8_t *, 0x00A094C8)[2 * idx + 1] |= 0x10;
+    }
+
+    /* the state test of the object's type: the cell of the object moved by the record's bytes +0x28 and +0x29 */
+    if (game::simulation::CBuilding::StateTest(obj->type)) {
+        const int32_t cellX = static_cast<int32_t>(obj->CellIndex());
+        const int32_t x0 = cellX % width + Site3RecS8(rec, 0x28);
+        const int32_t cellY = static_cast<int32_t>(obj->CellIndex());
+        const int32_t y0 = cellY / width + Site3RecS8(rec, 0x29);
+        GAME_VAR(uint8_t *, 0x00681E04)[y0 * width + x0] |= 7;
+        GAME_VAR(uint8_t *, 0x00681CF0)[obj->CellIndex()] |= 2;
+        if (Site3Call402970(x0, y0) == 0)
+            return;
+    }
+
+    if (flag)
+        return;
+    if (game::simulation::CBuilding::StateTest(obj->type)) {
+        const int32_t cellX = static_cast<int32_t>(obj->CellIndex());
+        const int32_t x0 = cellX % width + Site3RecS8(rec, 0x28);
+        const int32_t cellY = static_cast<int32_t>(obj->CellIndex());
+        const int32_t y0 = cellY / width + Site3RecS8(rec, 0x29);
+        void *global = GAME_VAR(void *, 0x005F916C);
+        ((void(CC_THISCALL *)(void *, int32_t, int32_t))VFUNC(global, 3))(global, x0, y0);
+    }
+
+    /* mode 5, the cell words of the object, MarkFootprint, and the cell word 0x6829A4 cleared */
+    self->mode18C = 5;
+    const uint32_t id = obj->id;
+    const uint32_t cellId = obj->CellIndex();
+    GAME_VAR(uint16_t *, 0x00681E08)[cellId] = static_cast<uint16_t>(id);
+    static_cast<game::simulation::CBuilding *>(obj)->MarkFootprint();
+    const uint32_t cellZero = obj->CellIndex();
+    GAME_VAR(uint16_t *, 0x006829A4)[cellZero] = 0;
+}
+
+}
+
+void game::roles::buildings::CBuildingSiteRole::Slot3(game::simulation::ObjectBase *obj)
+{
+    /* flag 0x200 (Selected): slot 22 of this role with (obj, 1); then the logic update registration with 0xF; the flags are
+       read again after both calls */
+    if (obj->HasFlag(game::simulation::ObjectFlags::Selected))
+        reinterpret_cast<void (CC_THISCALL *)(void *, void *, int)>(VFUNC(this, 22))(this, obj, 1);
+    obj->RegisterForLogicUpdate(0xF);
+    if (!obj->HasFlag(game::simulation::ObjectFlags::Bit12))
+        return;
+
+    /* the record of the object's second point (+0x4C: x low word, y high word): the sector id in the table 0x9A4124 (row width
+       0x6829A8), then the dword of the record 0x9040FC + 20 * id; only its high word is used, and only for a zero test */
+    const int32_t width = GAME_VAR(int32_t, 0x006829A8);
+    const int32_t point = static_cast<game::simulation::CBuilding *>(obj)->point4C;
+    const uint16_t sector = GAME_VAR(uint16_t *, 0x009A4124)[(point >> 16) * width +
+                                                             static_cast<int32_t>(static_cast<uint32_t>(point) & 0xFFFFu)];
+    const uint32_t recordDword = GAME_VAR(uint32_t, 0x009040FCu + 20u * sector);
+    const uint32_t recordHigh = recordDword >> 16;
+
+    /* the object's type and the record word: nothing happens unless the type is 0x31 or 0x50, or the record word is set */
+    if (obj->type != 0x31 && obj->type != 0x50 && recordHigh == 0)
+        return;
+
+    const uint32_t mode = this->mode18C;
+    if (mode - 2u > 6u)
+        return;
+    switch (mode) {
+    case 2:
+        Site3Mode2(this, obj);
+        return;
+    case 3:
+        Site3Mode3(this, obj);
+        return;
+    case 4:
+        Site3Mode4(this, obj);
+        return;
+    case 5:
+        Site3Mode5(this, obj);
+        return;
+    case 6:
+        Site3Mode6(this, obj);
+        Site3Mode7(this, obj);
+        return;
+    case 7:
+        Site3Mode7(this, obj);
+        return;
+    case 8:
+        Site3Mode8(this, obj);
+        return;
+    default:
+        return;
+    }
+}
+
+CC_THISCALL void S4R_CBuildingSiteRole_Slot3(game::roles::buildings::CBuildingSiteRole *self, game::simulation::ObjectBase *obj)
+{
+    self->Slot3(obj);
     S4R_NO_TAIL_JUMP();
 }

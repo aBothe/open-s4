@@ -351,6 +351,14 @@ public:
        globals 0x9A4124 .. 0x9A4144 (before ResetTables clears some), calls slot 1 (ResetTables), then slot 0 (Init) with the
        saved values and the sector flag 1 */
     void ReinitFromGlobals(int32_t unused);
+
+    /* 0x522B40 (thiscall, three stack arguments (x, y, owner); ret 0xC; vtable slot 7). When the owner (low nibble) of the cell's
+       tile record already equals the argument, nothing happens. Otherwise the counters at 0x9A4100 move from the old owner to the
+       new one. An excluded cell (bit 0 of 0x9A4140) with kind above 8 gets the owner as its tile word, then UpdateEdgeFlagsAround
+       and the fog's slot 7 (CFogging::Stamp) run; an excluded cell with kind 8 or less stops there. Any other cell leaves its tile
+       (see the .cpp for the calls and the record and eco sector updates) and then runs UpdateEdgeFlagsAround, 0x5232F0 and the fog's
+       slot 7. The caller's ecx is not read: the original overwrites it before its first use. */
+    void ChangeCellOwner(int32_t x, int32_t y, uint32_t owner);
 };
 
 } /* namespace game::map */
@@ -409,5 +417,6 @@ void CC_THISCALL S4R_CTiling_SetCellBit9(game::map::CTiling *self, int32_t x, in
 void CC_THISCALL S4R_CTiling_ClearExcludedCellRing(game::map::CTiling *self, int32_t x, int32_t y);
 void CC_THISCALL S4R_CTiling_ClearCellBit9(game::map::CTiling *self, int32_t x, int32_t y);
 void CC_THISCALL S4R_CTiling_ReinitFromGlobals(game::map::CTiling *self, int32_t unused);
+void CC_THISCALL S4R_CTiling_ChangeCellOwner(game::map::CTiling *self, int32_t x, int32_t y, uint32_t owner); /* 0x522B40 (ret 0xC) */
 
 #endif

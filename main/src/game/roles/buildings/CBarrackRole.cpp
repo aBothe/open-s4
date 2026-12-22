@@ -1,7 +1,7 @@
 /* CBarrackRole.cpp - CBarrackRole (CBarrackRole.hpp): 0x41E030 (slot 5), 0x41D6E0 (slot 2, the scalar deleting destructor), 0x41D700 (its body),
    0x41D6A0 (slot 0), 0x41D6B0 (slot 10), 0x41D6C0 (slot 11), 0x41D680 (slot 17), 0x41DAF0 (slot 19), 0x41E3B0 (slot 20),
    0x41D6D0 (slot 23), 0x41D690 (slot 28), 0x41D920 (slot 7, the footprint lookup), 0x41D850 (slot 1, the dump),
-   0x41D960 (slot 6, the start with the piles), 0x41E220 (slot 22, the event). Not rebuilt: the step 0x41DB60 (slot 3), see the header. */
+   0x41D960 (slot 6, the start with the piles), 0x41E220 (slot 22, the event), 0x41DB60 (slot 3, the step). */
 #include "s4.h"
 #include "game/objects/CBuilding.hpp"
 #include "game/roles/buildings/BuildingConstants.hpp"
@@ -15,6 +15,10 @@
 #include "game/simulation/CPileManager.hpp"
 #include "game/buildings/CBuildingLists.hpp"
 #include "engine/IEventEngine.hpp"
+#include "game/CGameType.hpp"
+#include "game/CTextMsgHandler.hpp"
+#include "game/script/CGameScriptManager.hpp"
+#include "game/tasks/CEntityEvent.hpp"
 
 /* game globals and original functions */
 #define BARRACK_TYPE_ID        GAME_VAR(int, 0x00628138)                /* the role's type id (slot 0) */
@@ -340,6 +344,227 @@ uint8_t game::roles::buildings::CBarrackRole::Slot22(game::simulation::ObjectBas
     ev.tail20 = 0;
     const bool sent = events->SendAMessage(*reinterpret_cast<engine::CEvn_Event *>(&ev));
     return sent ? 1 : 0;
+}
+
+namespace game {
+namespace roles {
+namespace buildings {
+namespace {
+
+/* the calls of the step into the original (none of them is rebuilt); the calling conventions are those of the disassembly:
+   0x41D5A0 and 0x41D610 are cdecl with one argument, the others are thiscall (the object in ecx) */
+int32_t StepPriority(int32_t kind)
+{
+    return ((int32_t(CC_CDECL *)(int32_t))0x0041D5A0)(kind);
+}
+
+int32_t StepRank(int32_t kind)
+{
+    return ((int32_t(CC_CDECL *)(int32_t))0x0041D610)(kind);
+}
+
+/* 0x41A910 (thiscall, three arguments: the id, the amount, the flag; ret 0xC) on a pile */
+void StepPileCall(game::simulation::ObjectBase *pile, int32_t id, int32_t amount, int32_t flag)
+{
+    ((void(CC_THISCALL *)(void *, int32_t, int32_t, int32_t))0x0041A910)(pile, id, amount, flag);
+}
+
+/* 0x454770 and 0x454780 (thiscall, no arguments; ret 0): the settler's calls with the flag 3 and 4 */
+void StepSettlerCall(game::simulation::ObjectBase *settler, uintptr_t address)
+{
+    ((void(CC_THISCALL *)(void *))address)(settler);
+}
+
+/* the byte of the sector (game::ecosector::CEcoSector::bytes358 at +0x358, indexed by the slot; signed) */
+int8_t &StepSectorByte(void *sector, int32_t slot)
+{
+    return reinterpret_cast<int8_t *>(sector)[0x358 + slot];
+}
+
+/* the byte at +0x45 (the capacity) or +0x46 (the count) of an object of the list */
+int32_t StepFreeCount(const game::simulation::ObjectBase *object)
+{
+    const uint8_t *bytes = reinterpret_cast<const uint8_t *>(object);
+    return static_cast<int32_t>(bytes[0x45]) - static_cast<int32_t>(bytes[0x46]);
+}
+
+/* the slot-14 call of the barrack (virtual slot 14, thiscall, one argument; the result is an index) */
+int32_t StepSlot14(game::roles::buildings::CBarrackRole *self, int32_t arg)
+{
+    return ((int32_t(CC_THISCALL *)(void *, int32_t))VFUNC(self, 14))(self, arg);
+}
+
+/* the part of 0x41DB60 under the flag 0x1000, from 0x41DB98 to the tail: returns where the original goes to its tail */
+void StepUnderFlag(game::roles::buildings::CBarrackRole *self, game::simulation::ObjectBase *obj)
+{
+    /* the race (byte +0x20 & 0xF) selects a block of ten records; the cell's word gives the kind word, whose record (20 bytes at
+       0x9040FC) has the sector id in its high word (the listing: shr 16) */
+    const int32_t race = static_cast<int32_t>(obj->Race());
+    const int32_t cell = static_cast<game::simulation::CBuilding *>(obj)->CellOfPoint4C();
+    const uint16_t kindWord = GAME_VAR(uint16_t *, 0x00681DFC)[cell];
+    const uint32_t record = reinterpret_cast<const uint32_t *>(0x009040FCu)[5u * kindWord];
+    const uint32_t sectorId = record >> 16;
+    void *const sector = reinterpret_cast<void *const *>(0x007798A4u)[sectorId];
+
+    /* the pile of slot 14 with the argument 14: its free count is the limit of the third pile */
+    const int32_t pileEIndex = StepSlot14(self, 14);
+    game::simulation::ObjectBase *pileE = game::simulation::CObjectList::Instance()[pileEIndex];
+    const int32_t freeE = StepFreeCount(pileE);
+    /* the rank modulus: the barrack's mode (byte +0x17C) mod 3, plus 3 */
+    const int32_t modulus = static_cast<int32_t>(self->mode % 3) + 3;
+
+    const game::roles::buildings::CBarrackRole::StepKindSlot *pairs =
+        reinterpret_cast<const game::roles::buildings::CBarrackRole::StepKindSlot *>(0x00627FF8u);
+    game::roles::buildings::CBarrackRole::StepEntry *entries =
+        reinterpret_cast<game::roles::buildings::CBarrackRole::StepEntry *>(0x00627B48u + 240u * static_cast<uint32_t>(race));
+
+    bool none = true;                       /* [S+0x13]: no record reached the sector test */
+    int32_t bestPriority = -1;              /* [S+0x24] */
+    int32_t bestRank = -1;                  /* [S+0x28] */
+    int32_t bestIndex = -1;                 /* [S+0x2C] */
+    int32_t bestZ = -1;                     /* [S+0x34] */
+    int32_t bestSlot = -1;                  /* [S+0x38] */
+    int32_t bestKind = 0;                   /* [S+0x3C] */
+
+    /* ten records, the index from 9 down to 0 */
+    for (int i = 9; i >= 0; --i) {
+        /* the kind's pair: the first pair whose key is the kind, or the terminator (key 0) */
+        int k = 0;
+        if (pairs[0].key != 0) {
+            for (;;) {
+                if (pairs[k].key == entries[i].kind)
+                    break;
+                ++k;
+                if (pairs[k].key == 0)
+                    break;
+            }
+        }
+        const int32_t pairKey = pairs[k].key;
+        if (pairKey < 0)
+            continue;
+        const int32_t slot = pairs[k].slot;
+        if (StepSectorByte(sector, slot) <= 0)
+            continue;
+        none = false;
+
+        /* both goods go through slot 14 (the original does this before the zero tests) */
+        const int32_t goodAId = StepSlot14(self, entries[i].goodA);
+        const int32_t goodBId = StepSlot14(self, entries[i].goodB);
+        if (entries[i].goodA == 0)
+            continue;
+        if (StepFreeCount(game::simulation::CObjectList::Instance()[goodAId]) <= 0)
+            continue;
+        if (entries[i].goodB != 0 && StepFreeCount(game::simulation::CObjectList::Instance()[goodBId]) <= 0)
+            continue;
+        if (entries[i].gold != 0 && freeE < entries[i].gold)
+            continue;
+
+        const int32_t kind = entries[i].kind;
+        const int32_t priority = StepPriority(kind);
+        const int32_t z = StepRank(kind);
+        int32_t rank = -1;
+        if (z >= 0)
+            rank = (modulus - z) % 3;
+        /* the best: the higher priority, or the same priority with the higher rank */
+        if (priority > bestPriority || (priority == bestPriority && rank > bestRank)) {
+            bestPriority = priority;
+            bestIndex = i;
+            bestRank = rank;
+            bestZ = z;
+            bestSlot = slot;
+            bestKind = kind;
+        }
+    }
+
+    if (none)
+        self->mode = 2;
+    if (bestIndex < 0)
+        return;
+
+    /* the sector's flag: 0x49DA90 (thiscall, one argument 1; ret 4) */
+    const uint8_t flagged = ((uint8_t(CC_THISCALL *)(void *, int32_t))0x0049DA90)(sector, 1);
+    if (flagged == 0) {
+        /* the message when the object belongs to the local player (the high nibble of byte +0x20 is the player) */
+        const uint32_t packed = static_cast<uint32_t>(static_cast<int>(obj->pos));
+        if (static_cast<int32_t>(obj->Player()) == GAME_VAR(int32_t, 0x007D2080))
+            game::CTextMsgHandler::ShowMessageAt(0x99B, static_cast<int32_t>(obj->Player()),
+                static_cast<int32_t>(packed & 0xFFFFu), static_cast<int32_t>(packed) >> 16);
+        return;
+    }
+
+    /* the position word: x in the low half (zero-extended), y in the high half (signed) */
+    const uint32_t packedPos = static_cast<uint32_t>(static_cast<int>(obj->pos));
+    const int32_t posX = static_cast<int32_t>(packedPos & 0xFFFFu);
+    const int32_t posY = static_cast<int32_t>(packedPos) >> 16;
+
+    /* 0x49B870 (thiscall, arguments 1, x, y; ret 0xC): the id found in the sector; the tail when it is not positive */
+    const int32_t id = ((int32_t(CC_THISCALL *)(void *, int32_t, int32_t, int32_t))0x0049B870)(sector, 1, posX, posY);
+    if (id <= 0)
+        return;
+
+    if (bestZ >= 0)
+        self->mode = static_cast<uint8_t>(bestZ);
+
+    /* the sector's byte of the slot goes down by one, unless it is 100 */
+    int8_t &countByte = StepSectorByte(sector, bestSlot);
+    if (countByte != 100)
+        countByte = static_cast<int8_t>(countByte - 1);
+
+    /* the settler (the object of id) is read before the two slot-14 calls, as in the original */
+    game::simulation::ObjectBase *settler = game::simulation::CObjectList::Instance()[id];
+    const int32_t goodAId = StepSlot14(self, entries[bestIndex].goodA);
+    const int32_t goodBId = StepSlot14(self, entries[bestIndex].goodB);
+    StepPileCall(game::simulation::CObjectList::Instance()[goodAId], id, 1, 2);
+    if (entries[bestIndex].gold > 0)
+        StepPileCall(pileE, id, entries[bestIndex].gold, 3);
+    else
+        StepSettlerCall(settler, 0x00454770u);
+    if (entries[bestIndex].goodB != 0)
+        StepPileCall(game::simulation::CObjectList::Instance()[goodBId], id, 1, 4);
+    else
+        StepSettlerCall(settler, 0x00454780u);
+    ((void(CC_THISCALL *)(void *, int32_t))0x00454700u)(settler, static_cast<int32_t>(obj->id));
+    ((void(CC_THISCALL *)(void *, int32_t, int32_t))0x0049A8A0u)(sector, id, bestKind);
+
+    /* the event 0x1A (data0 the kind, data1 the first good's id, data2 the object's id) to the settler's slot 20 */
+    game::tasks::CEntityEvent event;
+    event.vtbl = reinterpret_cast<void *>(0x005C2524u);
+    event.event = 0x1A;
+    event.type = 0;
+    event.data0 = bestKind;
+    event.data1 = goodAId;
+    event.data2 = static_cast<int>(obj->id);
+    game::simulation::ObjectBase *target = game::simulation::CObjectList::Instance()[id];
+    ((void(CC_THISCALL *)(void *, void *))VFUNC(target, 20))(target, &event);
+
+    /* the script manager: event 0x12 with the kind, when its count (+0x4E4) is above zero */
+    game::script::CGameScriptManager *manager = game::script::CGameScriptManager::OfGameRun();
+    if (*reinterpret_cast<int32_t *>(reinterpret_cast<uint8_t *>(manager) + 0x4E4) > 0)
+        manager->FireEvent(0x12, bestKind);
+}
+
+}  // namespace
+}  // namespace buildings
+}  // namespace roles
+}  // namespace game
+
+/* 0x41DB60 (thiscall, one argument: the object; ret 4): virtual slot 3 (see the header). Its tail (the random choice of 13 or 15
+   for the logic update) runs on every path. The EH frame of the original is not reproduced (no catch block). */
+void game::roles::buildings::CBarrackRole::Slot3(game::simulation::ObjectBase *obj)
+{
+    if (obj->HasFlag(game::simulation::ObjectFlags::Selected))
+        ((void(CC_THISCALL *)(void *, void *, int32_t))VFUNC(this, 22))(this, obj, 1);
+    if (obj->HasFlag(game::simulation::ObjectFlags::Bit12))
+        StepUnderFlag(this, obj);
+    /* the tail: one step of the game's random generator; the object is registered with 13 or 15 */
+    const uint32_t seed = game::CGameType::Current()->NextRandom();
+    obj->RegisterForLogicUpdate(13 + static_cast<int>((seed >> 16) & 2));
+}
+
+CC_THISCALL void S4R_CBarrackRole_Slot3(game::roles::buildings::CBarrackRole *self, game::simulation::ObjectBase *obj)
+{
+    self->Slot3(obj);
+    S4R_NO_TAIL_JUMP();
 }
 
 CC_THISCALL void S4R_CBarrackRole_Slot6(game::roles::buildings::CBarrackRole *self, game::simulation::ObjectBase *obj)

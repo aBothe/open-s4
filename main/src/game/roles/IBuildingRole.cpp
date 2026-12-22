@@ -1,5 +1,5 @@
 /* IBuildingRole.cpp - IBuildingRole (IBuildingRole.hpp): 0x41CFB0 (slot 2), 0x429E00 (slot 4), 0x42A630 (slot 20),
-   0x4297D0 (slot 27) and the forwarding and empty slots 9, 12, 15, 16, 18, 19, 21, 29, 31 */
+   0x429A50 (slot 26), 0x4297D0 (slot 27) and the forwarding and empty slots 9, 12, 15, 16, 18, 19, 21, 29, 31 */
 #include "s4.h"
 #include "StoreVtable.hpp"
 #include "msvc6_stream.h"
@@ -16,6 +16,7 @@
 #include "game/CGameType.hpp"
 #include "game/roles/buildings/BuildingConstants.hpp"
 #include "game/CPlayerManager.hpp"
+#include "game/CTextMsgHandler.hpp"
 #include "game/map/Landscape.hpp"
 #include "game/map/TileRecord.hpp"
 #include "game/ecosector/CEcoSector.hpp"
@@ -323,6 +324,146 @@ void IBuildingRole::BaseSlot8()
     void *const vtable = *reinterpret_cast<void *const *>(owner);
     void *const *const slots = reinterpret_cast<void *const *>(vtable);
     reinterpret_cast<void(CC_THISCALL *)(void *, void *)>(slots[0x7C / 4])(owner, &message);
+}
+
+/* the pair n of SearchCandidate: the word at +0x14 + 4n (cursor) and at +0x16 + 4n (limit). Byte offsets from word14, so n
+   reaches the same words as the original's [this + n*4 + 0x14] for any n (the callers pass 0 and 1). */
+uint16_t &IBuildingRole::PairStart(int n)
+{
+    return *reinterpret_cast<uint16_t *>(reinterpret_cast<uint8_t *>(&word14) + 4 * n);
+}
+
+uint16_t &IBuildingRole::PairLimit(int n)
+{
+    return *reinterpret_cast<uint16_t *>(reinterpret_cast<uint8_t *>(&word16) + 4 * n);
+}
+
+/* 0x429A50 (thiscall, two arguments: the building, n; ret 8; the result is al): virtual slot 26 (see the header).
+   Name is a guess. No EH frame in the listing; the callee 0x507950 (cdecl, one argument, plain ret) is not rebuilt and is
+   called by its address; its result is not used. The callback in field20 is a function pointer, called cdecl with
+   (cx, cy, 0). */
+bool IBuildingRole::SearchCandidate(game::simulation::CBuilding *building, int n)
+{
+    ((void (CC_CDECL *)(uint32_t))0x00507950)(building->Player());
+
+    const game::map::MapPosition origin(building->point50);
+    const int32_t x = origin.X();
+    const int32_t y = origin.Y();
+
+    /* the type record: byte +0x1DE is the kind (signed), the dword at +0x1EC indexes the count table 0x66E5BE (a word per
+       four bytes). The row of the offset table is 11 * (kind + 70 * race) (a pointer per row, 0x72E154) */
+    const uint8_t *const typeRecord = static_cast<game::roles::TypedBuildingRole *>(this)->typeRecord;
+    const int32_t kind = static_cast<int8_t>(typeRecord[0x1DE]);
+    const int32_t race = static_cast<int32_t>(building->Race());
+    const uint32_t countRow = *reinterpret_cast<const uint32_t *>(typeRecord + 0x1EC);
+    const int32_t count = GAME_VAR(uint16_t, 0x0066E5BEu + 4u * countRow);
+
+    /* the entry n of the row: eight bytes, the offset of the search (ox at +5, oy at +6, both signed) */
+    const uint32_t row = static_cast<uint32_t>(11 * (kind + 70 * race));
+    const uint8_t *const entries = reinterpret_cast<const uint8_t *>(GAME_VAR(uintptr_t, 0x0072E154u + 4u * row));
+    const uint8_t *const entry = entries + 8 * n;
+    const int32_t ox = static_cast<int8_t>(entry[5]);
+    const int32_t oy = static_cast<int8_t>(entry[6]);
+
+    /* the eco sector of the building's own cell (CellOfPoint4C) */
+    const uint32_t sector = building->CellRecordHighWord();
+
+    int32_t found = -1;      /* the pass that found a candidate, or -1 */
+    int32_t foundIndex = -1; /* the offset index of the candidate */
+
+    if (field20 != 0) {
+        /* the pair's limit is raised to the cursor plus 75 when it is lower */
+        const int32_t minLimit = static_cast<int32_t>(PairStart(n)) + 0x4B;
+        if (static_cast<int32_t>(PairLimit(n)) < minLimit)
+            PairLimit(n) = static_cast<uint16_t>(minLimit);
+
+        for (int pass = 0; pass < 2; ++pass) {
+            uint16_t *const cursor = pass == 0 ? &PairStart(n) : &PairLimit(n);
+            const int32_t margin = pass == 0 ? 0x4B : 0x32; /* 75 and 50 */
+            const int32_t v = *cursor;
+            const int32_t len = (v + margin < count) ? margin : count - v;
+
+            int32_t i = 0;
+            for (; i < len; ++i) {
+                const uint32_t idx = static_cast<uint32_t>(v + i);
+                const int32_t dx = GAME_VAR(int8_t, 0x0066E6ECu + 4u * idx);
+                const int32_t dy = GAME_VAR(int8_t, 0x0066E6EDu + 4u * idx);
+                const int32_t cx = x + dx;
+                const int32_t cy = y + dy;
+
+                /* the candidate lies in the map (unsigned compares against the width) */
+                const uint32_t width = static_cast<uint32_t>(game::map::Landscape::Get().Size());
+                if (!(static_cast<uint32_t>(cx) < width && static_cast<uint32_t>(cy) < width))
+                    continue;
+                /* its cell shifted by (ox, oy) must be in the building's eco sector */
+                if (EcoSectorOfCell(cx + ox, cy + oy) != sector)
+                    continue;
+
+                const int32_t r = ((int32_t(CC_CDECL *)(int32_t, int32_t, int32_t))static_cast<uintptr_t>(field20))(cx, cy, 0);
+                if (r == 0)
+                    continue;
+                if (r > 0) {
+                    word0C = static_cast<uint16_t>(r);
+                } else {
+                    /* a negative answer: accepted when the shifted cell is still in the sector (read again) */
+                    if (EcoSectorOfCell(cx + ox, cy + oy) != sector)
+                        continue;
+                    word0C = 0;
+                }
+                field10 = static_cast<int32_t>(static_cast<int>(game::map::MapPosition::Pack(cx + ox, cy + oy)));
+                found = pass;
+                foundIndex = static_cast<int32_t>(idx);
+                break;
+            }
+            /* the cursor moves on by the steps taken (the found position, or the length) */
+            *cursor = static_cast<uint16_t>(*cursor + i);
+            if (found >= 0)
+                break;
+        }
+    }
+
+    if (found >= 0) {
+        byte1C = 0;
+        if (found == 0 || foundIndex <= 0x96 || static_cast<uint32_t>(PairStart(n)) >= 0x96)
+            PairStart(n) = 0;
+        else
+            PairLimit(n) = static_cast<uint16_t>(foundIndex);
+        if (n == 1) {
+            PairStart(0) = 0;
+            PairLimit(0) = 0;
+        }
+        return true;
+    }
+
+    /* nothing found: the wrap of pair 0's cursor is read before the resets of pair n */
+    const bool wrapped = static_cast<int32_t>(PairStart(0)) >= count;
+    if (static_cast<int32_t>(PairStart(n)) >= count) {
+        PairStart(n) = 0;
+        PairLimit(n) = 0;
+    } else if (static_cast<int32_t>(PairLimit(n)) >= count) {
+        PairLimit(n) = 0;
+    }
+    if (!wrapped)
+        return false;
+    if (byte1C == 0) {
+        byte1C = 1;
+        return false;
+    }
+    byte1C = 0;
+
+    /* the message: text 0x9FA for the building type 1, 0x9EF for type 4, to the local player only */
+    int32_t textId;
+    if (building->type == 1)
+        textId = 0x9FA;
+    else if (building->type == 4)
+        textId = 0x9EF;
+    else
+        return false;
+    const int32_t player = static_cast<int32_t>(building->Player());
+    if (player != game::CPlayerManager::LocalPlayer())
+        return false;
+    game::CTextMsgHandler::ShowMessageAt(textId, player, building->pos.X(), building->pos.Y());
+    return false;
 }
 
 /* 0x429E00 (thiscall, one argument: the building; ret 4): virtual slot 4, the base step of the building roles.
@@ -664,4 +805,11 @@ CC_THISCALL void S4R_IBuildingRole_BaseSlot8(game::roles::IBuildingRole *self)
 {
     self->BaseSlot8();
     S4R_NO_TAIL_JUMP();
+}
+
+CC_THISCALL uint8_t S4R_IBuildingRole_SearchCandidate(game::roles::IBuildingRole *self, game::simulation::CBuilding *building, int n)
+{
+    bool r = self->SearchCandidate(building, n);
+    S4R_NO_TAIL_JUMP();
+    return r ? 1 : 0;
 }

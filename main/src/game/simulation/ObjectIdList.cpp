@@ -14,6 +14,7 @@
 #include "msvc6.h"
 #include "util/GameHeap.hpp"
 #include "game/simulation/ObjectIdList.hpp"
+#include "game/objects/ObjectIdList.hpp"
 #include "game/simulation/CObjectList.hpp"
 
 namespace game::simulation {
@@ -42,13 +43,7 @@ IdList *AsList(void *list)
 /* 0x47A240 (thiscall, one argument; ret 4) */
 void NotifyObjectIdsSlot20(void *list, uint32_t arg)
 {
-    IdList *l = AsList(list);
-    IdNode *end = l->head;
-    for (IdNode *n = end->next; n != end; n = n->next) {
-        void *obj = CObjectList::Instance()[n->id];
-        void **vtbl = *reinterpret_cast<void ***>(obj);
-        ((void (CC_THISCALL *)(void *, uint32_t))vtbl[20])(obj, arg);
-    }
+    static_cast<ObjectIdList *>(list)->NotifyEach(arg); /* the hooked body (game/objects/ObjectIdList.cpp) */
 }
 
 /* 0x47A160 (thiscall, no arguments; ret 0) */

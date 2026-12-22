@@ -53,7 +53,7 @@ public:
        whose serial matches the entry is killed (CMapObjectMgr::Kill with 0) and the entry is dropped; the list is then emptied
        (its end becomes the value that 0x4708E0 returns for begin). Then the event sender (CLogic::Current()->+0x24) gets slot 9
        with eventValue48, eventValue70 and eventValue74; the sound manager stops soundHandle90 and soundHandle8C; the sender's
-       slot 4 gets (0x72, 0x65, the position's low word, its high word, 0, 0, 0) and 0x46EC80 runs on this (not rebuilt). */
+       slot 4 gets (0x72, 0x65, the position's low word, its high word, 0, 0, 0) and 0x46EC80 runs on this (IFlyingEntity::DetachAllObservers). */
     void Delete();
 
     /* 0x46FE90 (thiscall, one argument: the amount of the hit; ret 4): virtual slot 8 of CManakopter 0x5CBBE4. */

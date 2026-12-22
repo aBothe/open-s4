@@ -1,20 +1,166 @@
-/**
- * @file CTutorial.cpp
- * @brief CTutorial: the base-part vptr store of the global object (0x004BBE20, vtable 0x005D7FBC).
- */
-
-#include "s4.h"
-#include "StoreVtable.hpp"
-#include "game/CTutorial.hpp"
-
-/* 0x004BBE20 (cdecl, no arguments; ret 0): stores the vptr at the global object, and nothing else */
-void CTutorial::SetVtableOnly()
-{
-    StoreVtable<kVtable>(reinterpret_cast<void *>(kInstance));
-}
-
-void CC_CDECL S4R_CTutorial_SetVtableOnly()
-{
-    CTutorial::SetVtableOnly();
-    S4R_NO_TAIL_JUMP();
-}
+/**
+ * @file CTutorial.cpp
+ * @brief CTutorial: the base-part vptr store of the global object (0x004BBE20, vtable 0x005D7FBC) and virtual
+ *        slot 0, the event handler (0x004BC040).
+ */
+
+#include "s4.h"
+#include "StoreVtable.hpp"
+#include "game/CTutorial.hpp"
+#include "game/script/CGameScriptManager.hpp"
+
+using game::script::CGameScriptManager;
+
+/* 0x004BBE20 (cdecl, no arguments; ret 0): stores the vptr at the global object, and nothing else */
+void CTutorial::SetVtableOnly()
+{
+    StoreVtable<kVtable>(reinterpret_cast<void *>(kInstance));
+}
+
+void CC_CDECL S4R_CTutorial_SetVtableOnly()
+{
+    CTutorial::SetVtableOnly();
+    S4R_NO_TAIL_JUMP();
+}
+
+/* 0x004BC580 (cdecl, no arguments; ret 0; returns al): not rebuilt. It writes ecx before it reads it, so no object is passed.
+   It tests the selection (0x794C0C..0x794C10) for an object whose flag byte at +0x0A is 1. */
+uint8_t CTutorial::AnySelectedFlag1()
+{
+    return reinterpret_cast<uint8_t (CC_CDECL *)()>(0x004BC580u)();
+}
+
+/* 0x004BC620 (cdecl, no arguments; ret 0; returns eax): not rebuilt. Same selection walk, for the flag byte value 8:
+   the result is the word at +0x0C of the first such object, 0 when there is none. */
+int32_t CTutorial::SelectedFlag8Word()
+{
+    return reinterpret_cast<int32_t (CC_CDECL *)()>(0x004BC620u)();
+}
+
+int32_t CTutorial::ManagerInt(uint32_t offset)
+{
+    return GAME_VAR(int32_t, reinterpret_cast<uintptr_t>(CGameScriptManager::OfGameRun()) + offset);
+}
+
+/* 0x004BC040 (thiscall, two stack arguments: out, msg; ret 8; returns eax = 0): virtual slot 0.
+   The dispatch key is msg->kind (+0x04). Every kind not listed here leaves the slot at once (0x004BC408).
+   The script manager is read again at every test, as the original does (its fields are the ints of ManagerInt).
+   Each handler ends with "return 0"; there is no other exit value. The unnamed script-manager fields are
+   written by their offset in the comments. Not reproduced: nothing (no EH frame in this slot). */
+int32_t CTutorial::HandleEvent(int32_t *out, const Message *msg)
+{
+    switch (msg->kind) {
+    case 0x09: /* 0x004BC0DB: a selected object with flag 1 and the manager's int +0x280 > 0: FireEvent(9) */
+        if (AnySelectedFlag1() == 0) break;
+        if (ManagerInt(0x280) > 0) CGameScriptManager::OfGameRun()->FireEvent(0x09);
+        break;
+
+    case 0x0B: /* 0x004BC085: only for a == 0x20 and while the global byte 0x007B42A8 is 0 */
+        if (msg->a != 0x20) break;
+        if (GAME_VAR(uint8_t, 0x007B42A8) != 0) break;
+        GAME_VAR(uint8_t, 0x007B42A8) = 1; /* set before the next test, so it stays 1 when the test fails */
+        if (ManagerInt(0x1F8) > 0) CGameScriptManager::OfGameRun()->FireEvent(0x07);
+        break;
+
+    case 0x12: /* 0x004BC32B: out[1] = b; and +0x418 > 0: FireEvent(0x0F, b). Also reached by kind 0x25D */
+    case 0x25D:
+        out[1] = msg->b;
+        if (ManagerInt(0x418) > 0) CGameScriptManager::OfGameRun()->FireEvent(0x0F, msg->b);
+        break;
+
+    case 0x14: /* 0x004BC0C4: only for a == 0x20, clears the global byte 0x007B42A8 */
+        if (msg->a != 0x20) break;
+        GAME_VAR(uint8_t, 0x007B42A8) = 0;
+        break;
+
+    case 0x6A: /* 0x004BC10D: +0x45C > 0: FireEvent(0x10, a); then, again, FireEvent(0x10, 0x425) (the 0x199 case) */
+        if (ManagerInt(0x45C) > 0) CGameScriptManager::OfGameRun()->FireEvent(0x10, msg->a);
+        if (ManagerInt(0x45C) > 0) CGameScriptManager::OfGameRun()->FireEvent(0x10, 0x425);
+        break;
+
+    case 0x192: /* 0x004BC2DF: +0x45C > 0: FireEvent(0x10, 0). Also reached by kind 0x25A */
+    case 0x25A:
+        if (ManagerInt(0x45C) > 0) CGameScriptManager::OfGameRun()->FireEvent(0x10, 0);
+        break;
+
+    case 0x193: { /* 0x004BC1D0: sel = the 0x4BC620 word; +0x3D4 > 0: FireEvent(0x0E, sel) */
+        const int32_t sel = SelectedFlag8Word();
+        if (ManagerInt(0x3D4) > 0) CGameScriptManager::OfGameRun()->FireEvent(0x0E, sel);
+        break;
+    }
+
+    case 0x195: { /* 0x004BC19A: only when a != 0; sel; +0x2C4 > 0: FireEvent(0x0A, sel) */
+        if (msg->a == 0) break;
+        const int32_t sel = SelectedFlag8Word();
+        if (ManagerInt(0x2C4) > 0) CGameScriptManager::OfGameRun()->FireEvent(0x0A, sel);
+        break;
+    }
+
+    case 0x197: { /* 0x004BC16F: sel; +0x308 > 0: FireEvent(0x0B, sel) */
+        const int32_t sel = SelectedFlag8Word();
+        if (ManagerInt(0x308) > 0) CGameScriptManager::OfGameRun()->FireEvent(0x0B, sel);
+        break;
+    }
+
+    case 0x199: /* 0x004BC12C (the second half of 0x4BC10D): +0x45C > 0: FireEvent(0x10, 0x425) */
+        if (ManagerInt(0x45C) > 0) CGameScriptManager::OfGameRun()->FireEvent(0x10, 0x425);
+        break;
+
+    case 0x1A3: /* 0x004BC1FB: +0x56C > 0: FireEvent(0x14) */
+        if (ManagerInt(0x56C) > 0) CGameScriptManager::OfGameRun()->FireEvent(0x14);
+        break;
+
+    case 0x1AC: /* 0x004BC21C: SetGlobalNumber("gActiveMenu", (signed byte at 0x00793FB0) + 0xD60); no test */
+        CGameScriptManager::OfGameRun()->SetGlobalNumber("gActiveMenu", static_cast<int32_t>(GAME_VAR(int8_t, 0x00793FB0)) + 0xD60);
+        break;
+
+    /* 0x004BC297: SetGlobalNumber("gActiveMenu", kind * 8) (no test), then +0x528 > 0: FireEvent(0x13, kind * 8, a, b) */
+    case 0x1AD: case 0x1AE: case 0x1AF: case 0x1B0: case 0x1B1: case 0x1B2:
+    case 0x1C1: case 0x1C2: case 0x1C3: case 0x1C4: case 0x1C5: case 0x1C6:
+    case 0x1C7: case 0x1C8: case 0x1C9: case 0x1CA: case 0x1CB: {
+        const int32_t scaled = msg->kind * 8;
+        CGameScriptManager::OfGameRun()->SetGlobalNumber("gActiveMenu", scaled);
+        if (ManagerInt(0x528) > 0) CGameScriptManager::OfGameRun()->FireEvent(0x13, scaled, msg->a, msg->b);
+        break;
+    }
+
+    case 0x1B5: /* 0x004BC272: +0x23C > 0: FireEvent(8, b) */
+        if (ManagerInt(0x23C) > 0) CGameScriptManager::OfGameRun()->FireEvent(0x08, msg->b);
+        break;
+
+    case 0x1CE: /* 0x004BC302: +0x5B0 > 0: FireEvent(0x15, a, b) */
+        if (ManagerInt(0x5B0) > 0) CGameScriptManager::OfGameRun()->FireEvent(0x15, msg->a, msg->b);
+        break;
+
+    case 0x275: /* 0x004BC397: +0x45C > 0: FireEvent(0x10, 0x6B0) */
+        if (ManagerInt(0x45C) > 0) CGameScriptManager::OfGameRun()->FireEvent(0x10, 0x6B0);
+        break;
+
+    case 0x276: /* 0x004BC371: +0x45C > 0: FireEvent(0x10, 0x6AF) */
+        if (ManagerInt(0x45C) > 0) CGameScriptManager::OfGameRun()->FireEvent(0x10, 0x6AF);
+        break;
+
+    case 0x1389: { /* 0x004BC3B9: sel; +0x390 > 0: FireEvent(0x0D, sel) */
+        const int32_t sel = SelectedFlag8Word();
+        if (ManagerInt(0x390) > 0) CGameScriptManager::OfGameRun()->FireEvent(0x0D, sel);
+        break;
+    }
+
+    case 0x138B: { /* 0x004BC3E7: sel; +0x34C > 0: FireEvent(0x0C, sel) */
+        const int32_t sel = SelectedFlag8Word();
+        if (ManagerInt(0x34C) > 0) CGameScriptManager::OfGameRun()->FireEvent(0x0C, sel);
+        break;
+    }
+
+    default: /* 0x004BC408 */
+        break;
+    }
+    return 0;
+}
+
+int32_t CC_THISCALL S4R_CTutorial_HandleEvent(CTutorial *self, int32_t *out, const CTutorial::Message *msg)
+{
+    const int32_t result = self->HandleEvent(out, msg);
+    S4R_NO_TAIL_JUMP();
+    return result;
+}

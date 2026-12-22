@@ -7,6 +7,8 @@
  *   rebuilt (hook)
  *
  *   UnloadPassengers (0x470380, thiscall, ret 0): every passenger leaves the entity, the last one first. Each gets two tasks (types 0x19 and 0x11/0xD, vtable 0x5C2524) at the position one hex step from the entity's position (the step table 0x66E70C, indexed by (heading + 3) % 6); the list is emptied, the flags word becomes (flags & 0xFFF3) | 0x02, and the words +0x78, +0x7C, +0x80 become 0x3E7, 3, 0x3E7. The EH frame (handler 0x5B4560) has no try block and its cleanups only store the vtable 0x5C2524 (0x41A220), so the rebuild has none. The destroy 0x4705D0 is a bare ret and is not called. Checked: the disassembly and the stack check only; the 0x470380 hook has not been seen to run in a load.
+ *
+ *   DetachAllObservers (0x46EC80, thiscall, ret 0; vtable slot 4): the observers get a record {0x5C2524, 9, 0, id, byte +0x25, 0} through NotifyObjectIdsSlot20 (0x47A240), the list is cleared (NotifyObjectIdsAndClear, 0x47A160), the trace line is written (S4R_Trace, 0x4F69B0) and FlyingEntityBuckets::RemoveCounted runs on the global at 0x732BC0. The EH frame (handler 0x5B4408) has FuncInfo nTryBlocks 0 and one cleanup (0x5B4400: lea ecx; jmp 0x41A220, the record's vtable store), so the rebuild has no frame. Not run; checked by reading only.
  *   The original's EH frame (fs:[0], handler 0x5B4538) has no try block and its one cleanup (0x46FAE0) is a bare ret, so the rebuild has no frame; an exception from the insert still propagates. Checked: checkrets 2185 hooks, 0 mismatches; a direct load (10 s): 2185 of 2185 installed, normal exit. The function did not log in that load, so it is verified by reading and the stack check only.
  */
 
@@ -21,6 +23,7 @@
 #include "game/objects/IFlyingEntity.hpp"
 #include "game/objects/ObjectBase.hpp"
 #include "game/simulation/CObjectList.hpp"
+#include "game/simulation/FlyingEntityBuckets.hpp"
 #include "game/movement/CWalking.hpp"
 #include "game/objects/ObjectKind.hpp"
 
@@ -123,6 +126,22 @@ void IFlyingEntity::UnloadPassengers()
     field80 = 0x3E7;
 }
 
+/* 0x46EC80 (thiscall, no arguments; ret 0; vtable slot 4; see IFlyingEntity.hpp). The original's EH frame (handler 0x5B4408) has no
+   try block: its state 0 covers the two observer calls, and its only cleanup stores the vtable 0x5C2524 into the record (0x41A220,
+   which has no other effect), so the rebuild has no frame. The byte +0x25 and the word +8 are read before the observer calls for the
+   record; the trace and the bucket removal read the word +8 again after them, as the original does. */
+void IFlyingEntity::DetachAllObservers()
+{
+    static void *const kRecordVtable = reinterpret_cast<void *>(static_cast<uintptr_t>(0x005C2524));
+
+    DetachRecord record = {kRecordVtable, 9, 0, objectId, field25, 0};
+    NotifyObjectIdsSlot20(objectIdList54, static_cast<uint32_t>(reinterpret_cast<uintptr_t>(&record))); /* 0x47A240 */
+    NotifyObjectIdsAndClear(objectIdList54);                                                             /* 0x47A160 */
+
+    S4R_Trace("FlyingEntity: DetachAllObservers for ID %i called!", static_cast<int>(objectId));         /* 0x4F69B0 */
+    GAME_VAR(FlyingEntityBuckets, 0x00732BC0).RemoveCounted(objectId);                                   /* 0x46F540 */
+}
+
 }
 
 bool CC_THISCALL S4R_IFlyingEntity_AddPassenger(game::simulation::IFlyingEntity *self, uint32_t id)
@@ -135,6 +154,12 @@ bool CC_THISCALL S4R_IFlyingEntity_AddPassenger(game::simulation::IFlyingEntity 
 void CC_THISCALL S4R_IFlyingEntity_UnloadPassengers(game::simulation::IFlyingEntity *self)
 {
     self->UnloadPassengers();
+    S4R_NO_TAIL_JUMP();
+}
+
+void CC_THISCALL S4R_IFlyingEntity_DetachAllObservers(game::simulation::IFlyingEntity *self)
+{
+    self->DetachAllObservers();
     S4R_NO_TAIL_JUMP();
 }
 

@@ -2,9 +2,10 @@
    IBuildingRole (game/roles/IBuildingRole.hpp). The object is built by the original code (the constructor and the stream
    loader 0x41D740 are not rebuilt); its size is not confirmed (the fields below reach +0x190).
    Rebuilt here: the scalar deleting destructor (slot 2, 0x41D6E0) and its body (0x41D700), slot 0 (type id), slot 7 (the
-   footprint lookup), the dump (slot 1), the constant slots 10, 11, 17, 19, 20, 23 and 28. Still original: the step (slot 3),
-   the shared slots of the interface. Also rebuilt: slot 5 (0x41E030, the building image and the pile records), slot 6 (0x41D960,
-   the start: the piles of the footprint records) and slot 22 (0x41E220, the event to the event engine with the id list's states).
+   footprint lookup), the dump (slot 1), the constant slots 10, 11, 17, 19, 20, 23 and 28. Still original: the shared slots of
+   the interface. Also rebuilt: slot 3 (0x41DB60, the step: the race's kind table, the piles and the event), slot 5 (0x41E030,
+   the building image and the pile records), slot 6 (0x41D960, the start: the piles of the footprint records) and slot 22
+   (0x41E220, the event to the event engine with the id list's states).
 
    Fields after the interface's 0x178 bytes (the destructor 0x41D700, the footprint lookup 0x41D920, the loader 0x41D740):
      +0x178 footprint: the record of the footprint table (0x68CFB0, 0x350-byte records) chosen by slot 7
@@ -88,6 +89,31 @@ public:
        (0x5B2158) guards only the local object; it has no catch block and is not reproduced. */
     void Slot6(game::simulation::ObjectBase *obj);
 
+    /* one record of the step's table (slot 3): 10 per race, at 0x627B48 + 240 * race (the race is the low nibble of the
+       object's byte +0x20), 24 bytes each. The step reads only the first four dwords. */
+    struct StepEntry {
+        int32_t kind;        /* +0x00: the kind; the key of the pairs table (StepKindSlot) and the argument of 0x41D5A0 and 0x41D610 */
+        int32_t goodA;       /* +0x04: the first pile's index: slot 14 of the barrack gives the id of the pile (0 = none) */
+        int32_t goodB;       /* +0x08: the second pile's index, the same way; 0 = none */
+        int32_t gold;        /* +0x0C: the amount of the third pile (the free count of the slot-14 pile must not be below it) */
+        int32_t reserved10;  /* +0x10: not read by the step */
+        int32_t reserved14;  /* +0x14: not read by the step */
+    };
+
+    /* one pair of the step's key table at 0x627FF8 (8 bytes; the list ends with a zero key) */
+    struct StepKindSlot {
+        int32_t key;         /* +0x00: the kind; a negative key skips the entries of that kind */
+        int32_t slot;        /* +0x04: the index into the sector's byte table (CEcoSector::bytes358, at +0x358) */
+    };
+
+    /* 0x41DB60 (thiscall, one argument: the object; ret 4): virtual slot 3, the step of the barrack. With the flag 0x200 the
+       object gets slot 22 (1) first. With the flag 0x1000 the race's table is searched for the best kind (the highest priority
+       from 0x41D5A0, then the rank from 0x41D610), its piles get the object's settler, the event 0x1A goes to the settler's slot 20,
+       and the script manager gets the event 0x12 (when its count is above zero). Then the object is registered for the logic
+       update with 13 or 15 (a random choice). The EH frame of the original (0x5B2178) only destroys the local event on unwinding
+       and has no catch block; it is not reproduced. */
+    void Slot3(game::simulation::ObjectBase *obj);
+
     /* 0x41E220 (thiscall, two arguments: the object and the flag; ret 8): virtual slot 22. Stores the object's kind, type and owner
        data and the building counts (CBuildingLists::CountOf, modes 0 and 1) in the globals at 0x794230 to 0x794245, then for each
        id of the vector: slot 10 and slot 15 of the id's object go to the bytes at 0x794245 and 0x794244 (two bytes apart). Last, an
@@ -118,6 +144,8 @@ static_assert(offsetof(CBarrackRole, flag180) == 0x180, "flag180");
 static_assert(offsetof(CBarrackRole, ids) == 0x184, "ids");
 static_assert(offsetof(CBarrackRole, idsEnd) == 0x188, "idsEnd");
 static_assert(offsetof(CBarrackRole, idsCap) == 0x18C, "idsCap");
+static_assert(sizeof(CBarrackRole::StepEntry) == 0x18, "StepEntry");
+static_assert(sizeof(CBarrackRole::StepKindSlot) == 0x08, "StepKindSlot");
 #pragma clang diagnostic pop
 
 }
@@ -139,6 +167,7 @@ int CC_THISCALL S4R_CBarrackRole_ReturnConstSlot28(game::roles::buildings::CBarr
 void CC_THISCALL S4R_CBarrackRole_Dump(game::roles::buildings::CBarrackRole *self, void *stream);
 void CC_THISCALL S4R_CBarrackRole_SelectFootprint(game::roles::buildings::CBarrackRole *self, game::simulation::ObjectBase *obj);
 void CC_THISCALL S4R_CBarrackRole_StepAndDraw(game::roles::buildings::CBarrackRole *self, game::simulation::CBuilding *building, game::simulation::DrawRecord *record); /* 0x41E030 */
+void CC_THISCALL S4R_CBarrackRole_Slot3(game::roles::buildings::CBarrackRole *self, game::simulation::ObjectBase *obj); /* 0x41DB60 */
 void CC_THISCALL S4R_CBarrackRole_Slot6(game::roles::buildings::CBarrackRole *self, game::simulation::ObjectBase *obj); /* 0x41D960 */
 uint8_t CC_THISCALL S4R_CBarrackRole_Slot22(game::roles::buildings::CBarrackRole *self, game::simulation::ObjectBase *obj, int flag); /* 0x41E220 */
 

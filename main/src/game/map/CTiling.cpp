@@ -1415,3 +1415,112 @@ void CC_THISCALL S4R_CTiling_ReinitFromGlobals(game::map::CTiling *self, int32_t
     self->ReinitFromGlobals(unused);
     S4R_NO_TAIL_JUMP();
 }
+
+/* 0x522B40 (thiscall, three stack arguments (x, y, owner); ret 0xC; vtable slot 7). The listing is followed in order:
+ *   cell = W * y + x; tile = the tile word of the cell (0x9A4124); its record's low word of +4 is the old sector, its owner nibble the
+ *   old owner. Equal owner: return. The counters at 0x9A4100 move: old owner -1, owner +1.
+ *   Excluded cell (0x9A4140 bit 0): kind = cell byte +1; kind 8 or less: return. Otherwise the tile word = owner, UpdateEdgeFlagsAround,
+ *   the fog's slot 7 (CFogging::Stamp, thiscall, x y owner) and return.
+ *   Other cells: packed = ((((0x681CF8[kind] << 9) | (y & 0x10)) << 1 | (x & 0x10)) << 18) | (0x10 << owner) | owner;
+ *   0x521910(0, x, y); 0x5219B0(tile, old owner); the tile word = 0; the record's cell count (bits 13..21) drops by one, floored at 0
+ *   and capped at 0x100; eco sector (high word of +4) != 0: its cell count at 0x8F3E0C drops by one and 0x4A09E0 (ecx = the eco
+ *   manager; cell, eco, 0) runs; 0x904098 == 0: 0x522260 and TileRecord::Release(tile), else 0x521B60; 0x904068 >= 3 (signed):
+ *   0x522500 and, for a non-zero old owner, 0x521BA0(old owner); 0x5222C0(packed); 0x9040D4 != 0: record 0x90409C takes the old sector
+ *   as its low word of +4 and 0x5223B0(owner); else owner != 0: the eco sector of record 0x90409C gets +1 when set and 0x4A09E0 (cell,
+ *   0, eco) runs; then 0x522010.
+ *   Then UpdateEdgeFlagsAround, 0x5232F0(x, y) and the fog's slot 7 (x, y, owner).
+ * The EH frame: none. The ecx of the caller is overwritten before any use, so it is not read here. */
+void game::map::CTiling::ChangeCellOwner(int32_t x, int32_t y, uint32_t owner)
+{
+    const uint32_t cell = static_cast<uint32_t>(GAME_VAR(int32_t, kGridWidth)) * static_cast<uint32_t>(y) + static_cast<uint32_t>(x);
+    const uint16_t tile = GAME_VAR(uint16_t *, kTileIdGrids)[cell];
+    TileRecord &record = TileRecord::At(tile);
+    /* read before any call, as the original does: the low word of +4 (sector) and the owner (low nibble of the flags) */
+    const uint32_t oldSector = record.Sector();
+    const uint32_t oldOwner = record.OwningPlayer();
+    if (oldOwner == owner)
+        return;
+    GAME_VAR(uint32_t, kFlaggedTilesByOwner + 4u * static_cast<uintptr_t>(oldOwner)) -= 1;
+    GAME_VAR(uint32_t, kFlaggedTilesByOwner + 4u * static_cast<uintptr_t>(owner)) += 1;
+
+    const uint8_t kind = GAME_VAR(const uint8_t *, kCellRecords)[4 * cell + 1];
+    if ((GAME_VAR(uint8_t *, kCellFlags)[cell] & 1) != 0) {
+        if (kind <= 8)
+            return;
+        GAME_VAR(uint16_t *, kTileIdGrids)[cell] = static_cast<uint16_t>(owner);
+        UpdateEdgeFlagsAround(x, y);
+        game::map::CFogging *const fog = game::map::CFogging::Current();
+        typedef void(CC_THISCALL * StampFn)(game::map::CFogging *, int32_t, int32_t, uint32_t);
+        reinterpret_cast<StampFn>(VFUNC(fog, 7))(fog, x, y, owner);
+        return;
+    }
+
+    /* the packed flags of the new tile (the original's esi; the kind table at 0x681CF8, byte per kind) */
+    const uint32_t t = GAME_VAR(uint8_t, 0x00681CF8u + kind);
+    uint32_t packed = (((t << 9) | (static_cast<uint32_t>(y) & 0x10u)) << 1) | (static_cast<uint32_t>(x) & 0x10u);
+    packed = (packed << 18) | (0x10u << (owner & 31u)) | owner;
+
+    /* 0x521910 (cdecl, arguments 0, x, y; ret 0) and 0x5219B0 (cdecl, the tile and the old owner; ret 0): not rebuilt */
+    ((void(CC_CDECL *)(uint32_t, int32_t, int32_t))0x00521910)(0u, x, y);
+    ((void(CC_CDECL *)(uint32_t, uint32_t))0x005219B0)(tile, oldOwner);
+    GAME_VAR(uint16_t *, kTileIdGrids)[cell] = 0;
+
+    /* the record's cell count (bits 13 to 21) drops by one; read after the calls, as the original does */
+    uint32_t flags = record.Flags();
+    int32_t cellCount = static_cast<int32_t>((flags >> 13) & 0x1FFu) - 1;
+    if (cellCount < 0)
+        cellCount = 0;
+    else if (cellCount > 0x100)
+        cellCount = 0x100;
+    flags = (flags & 0xFFC01FFFu) | (static_cast<uint32_t>(cellCount) << 13);
+    record.SetFlags(flags);
+
+    /* the eco sector (high word of +4): its cell count drops and the eco manager's routine runs; 0x4A09E0 is thiscall with the
+       manager at 0x779890 (ecx), three stack arguments and ret 0xC */
+    const uint32_t eco = record.EcoSector();
+    if (eco != 0) {
+        GAME_VAR(uint32_t, game::map::EcoSectorCells::kAddress + 4u * static_cast<uintptr_t>(eco)) -= 1;
+        ((void(CC_THISCALL *)(void *, uint32_t, uint32_t, uint32_t))0x004A09E0)(&game::ecosector::CEcoSectorManager::Instance(), cell, eco, 0u);
+    }
+
+    if (GAME_VAR(uint32_t, 0x00904098) == 0) {
+        ((void(CC_CDECL *)())0x00522260)();
+        TileRecord::Release(tile); /* 0x51F270, rebuilt */
+    } else {
+        ((void(CC_CDECL *)())0x00521B60)();
+    }
+
+    if (static_cast<int32_t>(GAME_VAR(uint32_t, 0x00904068)) >= 3) {
+        ((void(CC_CDECL *)())0x00522500)();
+        if (oldOwner != 0)
+            ((void(CC_CDECL *)(uint32_t))0x00521BA0)(oldOwner);
+    }
+    ((void(CC_CDECL *)(uint32_t))0x005222C0)(packed);
+
+    if (GAME_VAR(uint32_t, 0x009040D4) != 0) {
+        const uint32_t newTile = GAME_VAR(uint32_t, 0x0090409C);
+        /* the low word of +4 of the new record (16-bit store, the eco word stays) takes the old sector */
+        GAME_VAR(uint16_t, 0x009040FCu + 20u * static_cast<uintptr_t>(newTile)) = static_cast<uint16_t>(oldSector);
+        ((void(CC_CDECL *)(uint32_t))0x005223B0)(owner);
+    } else {
+        if (owner != 0) {
+            const uint32_t newEco = TileRecord::At(GAME_VAR(uint32_t, 0x0090409C)).EcoSector();
+            if (newEco != 0)
+                GAME_VAR(uint32_t, game::map::EcoSectorCells::kAddress + 4u * static_cast<uintptr_t>(newEco)) += 1;
+            ((void(CC_THISCALL *)(void *, uint32_t, uint32_t, uint32_t))0x004A09E0)(&game::ecosector::CEcoSectorManager::Instance(), cell, 0u, newEco);
+        }
+        ((void(CC_CDECL *)())0x00522010)();
+    }
+
+    UpdateEdgeFlagsAround(x, y);
+    ((void(CC_CDECL *)(int32_t, int32_t))0x005232F0)(x, y);
+    game::map::CFogging *const fog = game::map::CFogging::Current();
+    typedef void(CC_THISCALL * StampFn)(game::map::CFogging *, int32_t, int32_t, uint32_t);
+    reinterpret_cast<StampFn>(VFUNC(fog, 7))(fog, x, y, owner);
+}
+
+void CC_THISCALL S4R_CTiling_ChangeCellOwner(game::map::CTiling *self, int32_t x, int32_t y, uint32_t owner)
+{
+    self->ChangeCellOwner(x, y, owner);
+    S4R_NO_TAIL_JUMP();
+}

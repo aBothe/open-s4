@@ -3,6 +3,7 @@
 #define S4R_CSTATELOBBYGAMESETTINGS_HPP
 
 #include "msvc6.h"
+#include "msvc6_string.h"
 #include "game/states/CGameState.hpp"
 
 /* The network game settings screen (STATE_NETGAME, factory 0x4CD040): vtable 0x5D9460 (slot 0 deleting dtor 0x4CD630,
@@ -10,31 +11,76 @@
  * (ret 4, SEH prologue) and the body 0x4CD690 (SEH prologue: sets the vtable, closes the dialog at +0x8050, the apply of
  * the settings; not decoded further) are the original code.
  *
- * Rebuilt here: the factory 0x4CD040, Run 0x4CE330 and the deleting dtor 0x4CD630. Still original: the ctor, the body,
- * HandleEvent 0x4CE550 and slots 3 and 4. The fields below are the ones Run and the dtor use. */
+ * Rebuilt here: the factory 0x4CD040, Run 0x4CE330, the deleting dtor 0x4CD630 and slot 4 0x4D0EF0 (FillRecord). Still
+ * original: the ctor, the body, HandleEvent 0x4CE550 and slot 3 0x4CDB60. The fields below are the ones Run, the dtor and
+ * FillRecord use. The eight player records at +0x004 are the array that FillRecord and the LoadMP state fill. */
 namespace game::states::lobby {
 class CStateLobbyGameSettings : public ::game::states::CGameState {
 public:
-    static constexpr int GS_DIRTY_COUNT = 8; /* the flag bytes at +0x8054..+0x805B (Run loops over them) */
+    static constexpr int GS_DIRTY_COUNT = 8;   /* the flag bytes at +0x8054..+0x805B (Run loops over them) */
+    static constexpr int GS_RECORD_COUNT = 8;  /* the player records at +0x004 (one per settings player slot) */
+
+    /* One player record (0x838 bytes). Offsets are from the start of the record. */
+    struct Record {
+        uint8_t m_flag000;                     /* +0x000: set to 1 for every record by the LoadMP fill (0x4D14C0), the selected one to 0 */
+        uint8_t m_pad001[3];
+        msvc6::MsvcWString m_name;             /* +0x004: a copy of the settings' name (CGameSettings +0x000) */
+        msvc6::MsvcString  m_text14;           /* +0x014: a copy of the string argument of FillRecord */
+        msvc6::MsvcString  m_text24;           /* +0x024: set by the LoadMP fill */
+        msvc6::MsvcString  m_text34;           /* +0x034: "Conflict Mode" */
+        Record            *m_list;             /* +0x044: the first record of the array (the GameSettings object + 4) */
+        int32_t            m_048;              /* +0x048: set to 1 by the LoadMP fill */
+        uint8_t            m_pad04C[4];
+        int32_t            m_050;              /* +0x050: a copy of CGameSettings +0x058 */
+        uint8_t            m_pad054[4];
+        uint8_t            m_058;              /* +0x058: set to 1 by the LoadMP fill */
+        uint8_t            m_059;              /* +0x059: CGameSettings +0x317 == 0 */
+        uint8_t            m_05a;              /* +0x05A: the flag at +0x41C4 of the GameSettings object */
+        uint8_t            m_05b;              /* +0x05B: CGameSettings +0x2AC == 0 */
+        uint8_t            m_05c;              /* +0x05C: CGameSettings +0x4A7 */
+        uint8_t            m_pad05D[0xA8 - 0x5D];
+        uint8_t            m_0a8;              /* +0x0A8: set to 0 by FillRecord and the LoadMP fill */
+        uint8_t            m_0a9;              /* +0x0A9: set to 1 by FillRecord */
+        uint8_t            m_pad0AA;
+        uint8_t            m_0ab;              /* +0x0AB: CGameSettings +0x294 */
+        uint8_t            m_pad0AC[0x838 - 0xAC];
+    };
 
     static ::game::states::CGameState *CC_CDECL Create(int unused); /* 0x4cd040 */
     bool Run() override;                     /* 0x4ce330 */
 
-    /* the rest of the object is not named: +0x004..+0x8053 is the original's (the settings, the fields of the body) */
-    uint8_t m_bulk[0x4];                     /* +0x004..+0x007 */
-    uint8_t m_bulk2[0x8048];                 /* +0x008..+0x804F */
+    /* 0x4d0ef0 (thiscall, two stack arguments: the record and a string; ret 8). Fills the record from the settings and the
+     * string, then calls vtable slot 3 of this object with 0; the result of that call is returned. */
+    int FillRecord(Record *rec, const msvc6::MsvcString *name);
+
+    Record  m_records[GS_RECORD_COUNT];      /* +0x004..+0x41C3 */
+    uint8_t m_41c4;                          /* +0x41C4: copied into record +0x05A by FillRecord */
+    uint8_t m_bulk2[0x8050 - 0x41C5];        /* +0x41C5..+0x804F: the settings and the fields of the body (not named) */
     int     m_dialog;                        /* +0x8050: the dialog the body closes (CloseDialog in 0x4CD690) */
     uint8_t m_dirty[GS_DIRTY_COUNT];         /* +0x8054: one flag per changed setting, cleared by Run */
 };
 static_assert(sizeof(::game::states::CGameState) == 4, "CGameState is the vtable pointer only");
+static_assert(sizeof(CStateLobbyGameSettings::Record) == 0x838, "a player record is 0x838 bytes (stride of the array)");
+static_assert(__builtin_offsetof(CStateLobbyGameSettings::Record, m_name) == 0x004, "Record::m_name");
+static_assert(__builtin_offsetof(CStateLobbyGameSettings::Record, m_text14) == 0x014, "Record::m_text14");
+static_assert(__builtin_offsetof(CStateLobbyGameSettings::Record, m_text24) == 0x024, "Record::m_text24");
+static_assert(__builtin_offsetof(CStateLobbyGameSettings::Record, m_text34) == 0x034, "Record::m_text34");
+static_assert(__builtin_offsetof(CStateLobbyGameSettings::Record, m_list) == 0x044, "Record::m_list");
+static_assert(__builtin_offsetof(CStateLobbyGameSettings::Record, m_050) == 0x050, "Record::m_050");
+static_assert(__builtin_offsetof(CStateLobbyGameSettings::Record, m_058) == 0x058, "Record::m_058");
+static_assert(__builtin_offsetof(CStateLobbyGameSettings::Record, m_05c) == 0x05C, "Record::m_05c");
+static_assert(__builtin_offsetof(CStateLobbyGameSettings::Record, m_0a8) == 0x0A8, "Record::m_0a8");
+static_assert(__builtin_offsetof(CStateLobbyGameSettings::Record, m_0ab) == 0x0AB, "Record::m_0ab");
 static_assert(sizeof(CStateLobbyGameSettings) == 0x805C, "CStateLobbyGameSettings is 0x805C bytes (factory 0x4CD040)");
 /* offsets without offsetof (the class is polymorphic): the base, then the blocks in order */
-static_assert(sizeof(::game::states::CGameState) + sizeof(CStateLobbyGameSettings::m_bulk) + sizeof(CStateLobbyGameSettings::m_bulk2) == 0x8050, "m_dialog at 0x8050");
+static_assert(sizeof(::game::states::CGameState) + sizeof(CStateLobbyGameSettings::m_records) + sizeof(CStateLobbyGameSettings::m_41c4)
+              + sizeof(CStateLobbyGameSettings::m_bulk2) == 0x8050, "m_dialog at 0x8050");
 static_assert(0x8050 + sizeof(CStateLobbyGameSettings::m_dialog) == 0x8054, "m_dirty at 0x8054");
 }
 
 /* hook entry points (original addresses in the comments); the thiscall ones take the state in ECX */
 bool CC_THISCALL S4R_CStateLobbyGameSettings_Run(::game::states::lobby::CStateLobbyGameSettings *self); /* 0x4ce330 */
 ::game::states::lobby::CStateLobbyGameSettings *CC_THISCALL S4R_CStateLobbyGameSettings_DeletingDtor(::game::states::lobby::CStateLobbyGameSettings *self, int flags); /* 0x4cd630 */
+int CC_THISCALL S4R_CStateLobbyGameSettings_FillRecord(::game::states::lobby::CStateLobbyGameSettings *self, ::game::states::lobby::CStateLobbyGameSettings::Record *rec, const msvc6::MsvcString *name); /* 0x4d0ef0 */
 
 #endif

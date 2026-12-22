@@ -10,9 +10,9 @@
     20  0x42A630  init (Init)                       21  0x41CF00  calls slot 20 with targetId
     24  0x429800  deposit goods (DepositGoods)      25  0x429670  release target (ReleaseTarget)
     27  0x4297D0  scaled count (ScaledCount)        29  0x42A680  no-op          31  0x41CF10  no-op
-    30  0x429520  acquire target (AcquireTarget)
+    30  0x429520  acquire target (AcquireTarget)      26  0x429A50  candidate search (SearchCandidate)
    Also rebuilt: the base part of slot 8 (0x4295A0, BaseSlot8; the SEH frame without a try level is not reproduced).
-   Kept original: slot 0 (ObjectBase::StampValue, 0x40C510), slot 26 0x429A50 (not ported yet); the pure stub 0x5B037A in the other slots;
+   Kept original: slot 0 (ObjectBase::StampValue, 0x40C510); the pure stub 0x5B037A in the other slots;
    the header call 0x408740 inside the dump (it runs slot 0 and writes the stream's first part).
 
    Fields, from the base step 0x429E00, the slots above and the dump 0x429070 (the dump's order gives the printed type of
@@ -109,6 +109,23 @@ public:
     /* 0x4297D0 (thiscall, one argument: n; ret 4): virtual slot 27. 0 for n <= 0, else (n - 5) / 2 when that is positive, else 1 */
     static int ScaledCount(int n);
 
+    /* 0x429A50 (thiscall, two arguments: the building, n; ret 8; the result is al): virtual slot 26, shared by the building roles.
+       Searches the ring of cells around the building's point (+0x50) for a candidate: the ring offsets come from the table at
+       0x66E6EC (dx) and 0x66E6ED (dy, 4-byte stride), the offsets of the entry n of the row picked by the type record (ox, oy).
+       Two passes over the pair n (word at +0x14 + 4n, the cursor; the limit at +0x16 + 4n): pass 0 walks 75 offsets from the
+       cursor, pass 1 50 from the limit; the cursor moves on by the steps taken. A candidate cell (cx, cy) must lie in the map
+       and have the building's eco sector at (cx + ox, cy + oy); the callback at +0x20 (cdecl, (cx, cy, 0)) then answers: a
+       positive value is stored in word0C, zero rejects the cell, a negative value is accepted when the sector still matches.
+       field10 gets the packed position (cx + ox, cy + oy). When nothing is found and both cursors of the pair 0 wrap past the
+       count of the type record (0x66E5BE), the first wrap sets byte1C and the second one shows a message to the local player.
+       The name is a guess. The EH frame is not reproduced (the listing has none). */
+    bool SearchCandidate(game::simulation::CBuilding *building, int n);
+
+    /* the pair n of the search: its cursor (the word at +0x14 + 4n) and its limit (the word at +0x16 + 4n); pair 0 is word14 and
+       word16, pair 1 is word18 and word1A */
+    uint16_t &PairStart(int n);
+    uint16_t &PairLimit(int n);
+
     /* the fields */
     void     *vtable;            /* +0x00: the vptr of IBuildingRole (0x5C4244), stored by ScalarDeleting */
     uint8_t   active;            /* +0x04: set to 1 by Init (the role runs); printed by the dump */
@@ -116,18 +133,20 @@ public:
     uint16_t  ownerId;           /* +0x06: the object id of the building the role serves (index of the object table) */
     uint16_t  targetId;          /* +0x08: the id of the object the role works on (0 = none) */
     int16_t   ticks;             /* +0x0A: the ticks since the last base step (16 bits; the dump prints it as signed) */
-    uint16_t  word0C;            /* +0x0C: printed by the dump; the building's state test reads the building's own word here */
+    uint16_t  word0C;            /* +0x0C: printed by the dump; SearchCandidate sets it to the callback's value (0 when negative) */
     char      pad0E[0x10 - 0x0E];
-    int32_t   field10;           /* +0x10: printed by the dump (not used by the rebuilt code) */
-    uint16_t  word14;            /* +0x14: printed by the dump (not used by the rebuilt code) */
-    uint16_t  word16;            /* +0x16: printed by the dump */
-    uint16_t  word18;            /* +0x18: printed by the dump */
-    uint16_t  word1A;            /* +0x1A: printed by the dump */
-    uint8_t   byte1C;            /* +0x1C: printed by the dump as a bool */
+    int32_t   field10;           /* +0x10: the packed position of the candidate found by SearchCandidate */
+    uint16_t  word14;            /* +0x14: pair 0 cursor of SearchCandidate (printed by the dump) */
+    uint16_t  word16;            /* +0x16: pair 0 limit of SearchCandidate (printed by the dump) */
+    uint16_t  word18;            /* +0x18: pair 1 cursor of SearchCandidate (printed by the dump) */
+    uint16_t  word1A;            /* +0x1A: pair 1 limit of SearchCandidate (printed by the dump) */
+    uint8_t   byte1C;            /* +0x1C: printed by the dump as a bool; SearchCandidate's wrap flag */
     uint8_t   byte1D;            /* +0x1D: cleared by Init; printed by the dump as a bool */
     char      pad1E[0x20 - 0x1E];
-    uint32_t  field20;           /* +0x20: set by the simple and gather roles' type setters from the type record's table (meaning
-                                    not known) */
+    uint32_t  field20;           /* +0x20: a FUNCTION POINTER, not a vtable slot (0 = none). SearchCandidate calls it cdecl with
+                                    (cx, cy, 0) and reads the int result. The simple and gather roles' type setters store it from
+                                    the type record's table (the callback's name is not known). Keep the uint32_t type: other
+                                    classes assign it. */
     char      pad24[0x4C - 0x24];
     Job       jobs[10];          /* +0x4C: the ten job counters */
     SoundSlot soundSlots[10];    /* +0x9C: the ten sound entries */
@@ -178,6 +197,8 @@ static_assert(offsetof(IBuildingRole, ticks) == 0x0A, "ticks");
 static_assert(offsetof(IBuildingRole, word0C) == 0x0C, "word0C");
 static_assert(offsetof(IBuildingRole, field10) == 0x10, "field10");
 static_assert(offsetof(IBuildingRole, word14) == 0x14, "word14");
+static_assert(offsetof(IBuildingRole, word16) == 0x16, "word16");
+static_assert(offsetof(IBuildingRole, word18) == 0x18, "word18");
 static_assert(offsetof(IBuildingRole, word1A) == 0x1A, "word1A");
 static_assert(offsetof(IBuildingRole, byte1C) == 0x1C, "byte1C");
 static_assert(offsetof(IBuildingRole, byte1D) == 0x1D, "byte1D");
@@ -220,5 +241,6 @@ uint8_t CC_THISCALL S4R_IBuildingRole_AcquireTarget(game::roles::IBuildingRole *
 void CC_THISCALL S4R_IBuildingRole_ReleaseTarget(game::roles::IBuildingRole *self, game::simulation::ObjectBase *obj); /* 0x429670 */
 void CC_THISCALL S4R_IBuildingRole_DepositGoods(game::roles::IBuildingRole *self, game::simulation::CBuilding *building); /* 0x429800 */
 void CC_THISCALL S4R_IBuildingRole_BaseSlot8(game::roles::IBuildingRole *self); /* 0x4295A0 (thiscall, ret 0) */
+uint8_t CC_THISCALL S4R_IBuildingRole_SearchCandidate(game::roles::IBuildingRole *self, game::simulation::CBuilding *building, int n); /* 0x429A50 (thiscall, ret 8) */
 
 #endif

@@ -3,8 +3,32 @@
 #include "game/CGroupMgr.hpp"
 #include "io/stream/CMemStream.hpp"
 #include "game/simulation/CObjectList.hpp"
+#include "game/objects/ObjectBase.hpp"
 
 using game::simulation::SettlerKind;
+
+static_assert(offsetof(CGroupMgr::DispatchRecord, flags) == 0x0C, "DispatchRecord::flags");
+static_assert(offsetof(CGroupMgr::DispatchRecord, pos) == 0x10, "DispatchRecord::pos");
+static_assert(offsetof(CGroupMgr::DispatchRecord, target) == 0x14, "DispatchRecord::target");
+static_assert(offsetof(CGroupMgr::CellList, count) == 0x00, "CellList::count");
+static_assert(offsetof(CGroupMgr::CellList, index) == 0x04, "CellList::index");
+static_assert(offsetof(CGroupMgr::CellList, cells) == 0x08, "CellList::cells");
+
+namespace {
+
+/* an object of the dispatch: it exists, its flags (+0x14) have bit 0x2000000 set (Bit25) and bit 0x8000 clear (Held) */
+bool IsUsableForDispatch(game::simulation::ObjectBase *obj)
+{
+    return obj != nullptr && (static_cast<uint32_t>(obj->flags) & 0x2008000u) == 0x2000000u;
+}
+
+/* the object's virtual slot 20 with the record (the task handler of the object) */
+void SendDispatchRecord(game::simulation::ObjectBase *obj, CGroupMgr::DispatchRecord *record)
+{
+    ((void (CC_THISCALL *)(void *, void *))VFUNC(obj, 20))(obj, record);
+}
+
+} /* namespace */
 
 /* the entries are 204 bytes (0xCC) apart from +0x68 */
 int32_t CGroupMgr::ValueAt68(uint32_t a, uint32_t b)
@@ -93,6 +117,59 @@ void CGroupMgr::Save(CGroupMgr *group, io::stream::CMemStream *ar)
         }
     }
     ar->WriteTag(0x3257F151);
+}
+
+/* 0x474C70 (vtable slot 10; see CGroupMgr.hpp). The original's EH frame (handler 0x5B47A6) has no try block; its two cleanups only
+   store the vtable 0x5C2524 into the record (0x41A220, no other effect), so the rebuild has no frame. Each record is written fresh
+   for each object, as the original rewrites its fields per object. */
+void CGroupMgr::DispatchTasks(int32_t count, const uint16_t *ids, uint32_t x, uint32_t y, uint32_t flags)
+{
+    static void *const kTaskVtable = reinterpret_cast<void *>(static_cast<uintptr_t>(0x005C2524));
+    if (count <= 0 || ids == nullptr)
+        return;
+
+    game::simulation::CObjectList &objects = game::simulation::CObjectList::Instance();
+    int32_t first = 0;
+    game::simulation::ObjectBase *firstObj = objects[ids[0]];
+    while (!IsUsableForDispatch(firstObj)) {
+        ++first;
+        if (first >= count)
+            return;
+        firstObj = objects[ids[first]];
+    }
+
+    if ((flags & 8u) != 0) {
+        /* the flags path: every usable object from the first one on gets the record with no walk */
+        for (int32_t i = first; i < count; ++i) {
+            game::simulation::ObjectBase *obj = objects[ids[i]];
+            if (!IsUsableForDispatch(obj))
+                continue;
+            CGroupMgr::DispatchRecord record = {kTaskVtable, 0x11, 0xD, flags, 0u, 0u};
+            SendDispatchRecord(obj, &record);
+        }
+        return;
+    }
+
+    /* the walk path: 0x474440 (not rebuilt) fills the cell list from (x, y); the mode is 3 for kind 4, else 1 (the byte at +0xA) */
+    const uint32_t mode = static_cast<uint8_t>(firstObj->kind) == 4 ? 3u : 1u;
+    CGroupMgr::CellList list;
+    ((void (CC_THISCALL *)(void *, int32_t, int32_t, int32_t, int32_t, int32_t))0x00474440u)(
+        &list, static_cast<int32_t>(x), static_cast<int32_t>(y), count, static_cast<int32_t>(mode), static_cast<int32_t>(firstObj->pos));
+
+    const uint32_t target = (y << 16) + x;
+    int32_t remaining = count - first;
+    const uint16_t *cell = ids + first;
+    do {
+        game::simulation::ObjectBase *obj = objects[*cell];
+        if (IsUsableForDispatch(obj)) {
+            const int32_t index = list.index;
+            const uint32_t pos = list.cells[index];
+            list.index = index < list.count ? index + 1 : 0;
+            CGroupMgr::DispatchRecord record = {kTaskVtable, 0x11, 0xD, flags, pos, target};
+            SendDispatchRecord(obj, &record);
+        }
+        ++cell;
+    } while (--remaining != 0);
 }
 
 bool CGroupMgr::AddWord(uint32_t group, uint32_t index, uint32_t kind)
@@ -280,5 +357,11 @@ void CC_STDCALL S4R_CGroupMgr_Load(CGroupMgr *group, io::stream::CMemStream *ar)
 void CC_STDCALL S4R_CGroupMgr_Save(CGroupMgr *group, io::stream::CMemStream *ar)
 {
     CGroupMgr::Save(group, ar);
+    S4R_NO_TAIL_JUMP();
+}
+
+void CC_STDCALL S4R_CGroupMgr_DispatchTasks(int32_t count, const uint16_t *ids, uint32_t x, uint32_t y, uint32_t flags)
+{
+    CGroupMgr::DispatchTasks(count, ids, x, y, flags);
     S4R_NO_TAIL_JUMP();
 }

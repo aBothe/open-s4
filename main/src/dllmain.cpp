@@ -88,6 +88,7 @@
 #include "game/states/CStateBriefing.hpp"
 #include "game/CErrorMessages.hpp"
 #include "game/CTutorial.hpp"
+#include "game/info/SBuildingMenu.hpp"
 #include "game/CDarkTribe.hpp"
 #include "game/CNetInputProcessor.hpp"
 #include "game/CMapCheck.hpp"
@@ -4687,6 +4688,16 @@ static const hooks::Hook kHooks[] = {
     {0x004653E0, {0x64, 0xA1, 0x00, 0x00, 0x00}, (void *)S4R_CFerryShip_StepWalkerAndEntries, "CFerryShip::StepWalkerAndEntries (slot 36) (0x4653E0)"},
     {0x00460280, {0x64, 0xA1, 0x00, 0x00, 0x00}, (void *)S4R_CCart_Dump, "CCart::Dump (slot 1) (0x460280)"},
     {0x0046FAF0, {0x64, 0xA1, 0x00, 0x00, 0x00}, (void *)S4R_CManakopter_Dump, "CManakopter::Dump (slot 1) (0x46FAF0)"},
+    {0x00429A50, {0x83, 0xEC, 0x40, 0x53, 0x55}, (void *)S4R_IBuildingRole_SearchCandidate, "IBuildingRole::SearchCandidate (vtable slot 26) (0x429A50)"},
+    {0x0041DB60, {0x64, 0xA1, 0x00, 0x00, 0x00}, (void *)S4R_CBarrackRole_Slot3, "CBarrackRole::Slot3 (vtable slot 3) (0x41DB60)"},
+    {0x0042B3C0, {0x83, 0xEC, 0x28, 0x53, 0x55}, (void *)S4R_CBuildingSiteRole_Slot3, "CBuildingSiteRole::Slot3 (vtable slot 3) (0x42B3C0)"},
+    {0x0050AEC0, {0x8B, 0x0D, 0x6C, 0xF3, 0x65}, (void *)S4R_CAIMain_Slot2, "CAIMain::Slot2 (vtable slot 2) (0x50AEC0)"},
+    {0x00474C70, {0x64, 0xA1, 0x00, 0x00, 0x00}, (void *)S4R_CGroupMgr_DispatchTasks, "CGroupMgr::DispatchTasks (vtable slot 10) (0x474C70)"},
+    {0x0046EC80, {0x6A, 0xFF, 0x68, 0x08, 0x44}, (void *)S4R_IFlyingEntity_DetachAllObservers, "IFlyingEntity::DetachAllObservers (vtable slot 4) (0x46EC80)"},
+    {0x004A9100, {0xB8, 0xAC, 0x00, 0x00, 0x00}, (void *)S4R_SBuildingMenu_GetSize, "SBuildingMenu::GetSize (vtable slot 1) (0x4A9100)"},
+    {0x00522B40, {0x83, 0xEC, 0x08, 0x8B, 0x54}, (void *)S4R_CTiling_ChangeCellOwner, "CTiling::ChangeCellOwner (vtable slot 7) (0x522B40)"},
+    {0x004BC040, {0x56, 0x8B, 0x74, 0x24, 0x0C}, (void *)S4R_CTutorial_HandleEvent, "CTutorial::HandleEvent (vtable slot 0) (0x4BC040)"},
+    {0x004D0EF0, {0x51, 0xA1, 0xC0, 0x65, 0x7B}, (void *)S4R_CStateLobbyGameSettings_FillRecord, "CStateLobbyGameSettings::FillRecord (vtable slot 4) (0x4D0EF0)"},
 };
 #define HOOK_COUNT (sizeof kHooks / sizeof kHooks[0])
 

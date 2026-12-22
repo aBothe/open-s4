@@ -15,10 +15,14 @@ namespace game::simulation {
 
 class IFlyingEntity {
 public:
-    char pad00[0x18];                           /* +0x00: the vtable and the object's base part, not read here */
+    char pad00[0x08];                           /* +0x00: the vtable and the object's base part, not read here */
+    uint16_t objectId;                          /* +0x08: the object's id (the word ObjectBase::id has; DetachAllObservers reads it) */
+    char pad0A[0x0E];                           /* +0x0A: the object's kind (FlyingEntity) and the rest of the base part */
     int pos;                                    /* +0x18: the entity's position, x in the low word and y in the high word (the same
                                                    layout as the objects' pos) */
-    char pad1C[0x28];                           /* +0x1C */
+    char pad1C[0x09];                           /* +0x1C */
+    uint8_t field25;                            /* +0x25: not named yet; DetachAllObservers copies it into the notification record */
+    char pad26[0x1E];                           /* +0x26 */
     uint32_t field44;                           /* +0x44: not named yet (the debug dump writes it as an unsigned) */
     uint32_t field48;                           /* +0x48: not named yet (the debug dump writes it as an unsigned) */
     uint16_t targetX;                           /* +0x4C: the target's x (SetTarget) */
@@ -56,8 +60,28 @@ public:
        address), WriteObjectIds of the list at +0x54, then ' ' 1 ' ', the heading (signed byte), the unsigned words at +0x44 and
        +0x48, the unsigned shorts at +0x4C and +0x4E and the short at +0x50, each as ' ' value ' '. */
     void Dump(msvc6::OStream &os);
+
+    /* The record that DetachAllObservers passes to the observers (0x18 bytes; the vtable is the task vtable 0x5C2524). */
+    struct DetachRecord {
+        void *vtbl;        /* +0x00: 0x005C2524 */
+        int type;          /* +0x04: 9 */
+        int sub;           /* +0x08: 0 */
+        uint32_t id;       /* +0x0C: the entity's id */
+        uint32_t field25;  /* +0x10: the entity's byte +0x25 */
+        int tail;          /* +0x14: 0 */
+    };
+
+    /* 0x46EC80 (vtable slot 4 of IFlyingEntity 0x5CB9BC; thiscall, no arguments; ret 0): the observers of the entity are told it
+       goes (0x47A240 with a DetachRecord, slot 20 of each observer), the observer list is cleared (0x47A160), the trace "FlyingEntity:
+       DetachAllObservers for ID %i called!" is written (0x4F69B0), and the count of the entity's bucket goes down (0x46F540 on the
+       global at 0x732BC0). The original's EH frame has no try block; its only cleanup stores the vtable into the record (0x41A220),
+       so the rebuild has none. */
+    void DetachAllObservers();
 };
 
+static_assert(sizeof(IFlyingEntity::DetachRecord) == 0x18, "IFlyingEntity::DetachRecord");
+static_assert(offsetof(IFlyingEntity, objectId) == 0x08, "IFlyingEntity::objectId");
+static_assert(offsetof(IFlyingEntity, field25) == 0x25, "IFlyingEntity::field25");
 static_assert(offsetof(IFlyingEntity, targetX) == 0x4C, "IFlyingEntity::targetX");
 static_assert(offsetof(IFlyingEntity, targetY) == 0x4E, "IFlyingEntity::targetY");
 static_assert(offsetof(IFlyingEntity, pos) == 0x18, "IFlyingEntity::pos");
@@ -87,5 +111,8 @@ game::simulation::IFlyingEntity *CC_THISCALL S4R_IFlyingEntity_ScalarDeleting(ga
 
 /* the hook entry for 0x46EB10 (thiscall: the flying entity in ecx; the stream is the stack argument; ret 4) */
 void CC_THISCALL S4R_IFlyingEntity_Dump(game::simulation::IFlyingEntity *self, void *stream);
+
+/* the hook entry for 0x46EC80 (thiscall: the flying entity in ecx; no stack argument; ret 0) */
+void CC_THISCALL S4R_IFlyingEntity_DetachAllObservers(game::simulation::IFlyingEntity *self);
 
 #endif

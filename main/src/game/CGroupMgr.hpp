@@ -1,5 +1,4 @@
-/* game/CGroupMgr.hpp - the group manager (RTTI CGroupMgr, vtable 0x5CC298). Only the two indexing slots are rebuilt here:
- * the table of 204-byte entries that starts at +0x68 and is indexed by 11 * a + b (a and b are the two stack arguments).
+/* game/CGroupMgr.hpp - the group manager (RTTI CGroupMgr, vtable 0x5CC298). The table of 204-byte entries that starts at +0x68 and is indexed by 11 * a + b (a and b are the two stack arguments).
  * Slot 3 (0x474650) reads the dword at the entry's +0x68; slot 4 (0x474680) returns the address of the entry's +0x6C. */
 #ifndef S4R_GAME_CGROUPMGR_HPP
 #define S4R_GAME_CGROUPMGR_HPP
@@ -34,6 +33,32 @@ public:
      * 0x3257F159, the constants 1, 10 and 100, then for each of the 99 entries the flag byte, the word count and the words, and the
      * tag 0x3257F151. */
     static void Save(CGroupMgr *group, io::stream::CMemStream *ar);
+
+    /* the task record that DispatchTasks sends to an object (0x18 bytes; the vtable is the task vtable 0x5C2524; type 0x11, sub 0xD) */
+    struct DispatchRecord {
+        void *vtbl;        /* +0x00: 0x005C2524 */
+        int32_t type;      /* +0x04: 0x11 */
+        int32_t sub;       /* +0x08: 0xD */
+        uint32_t flags;    /* +0x0C: the flags argument of DispatchTasks */
+        uint32_t pos;      /* +0x10: the cell of the walk list (zero on the flags path) */
+        uint32_t target;   /* +0x14: (y << 16) + x (zero on the flags path) */
+    };
+
+    /* the cell list that 0x474440 fills for the walk (its `this`): the last index at +0x00 (the number of cells less one), the
+     * index of the next cell at +0x04 and up to 100 cells from +0x08 (the first one is the start cell) */
+    struct CellList {
+        int32_t count;        /* +0x00 */
+        int32_t index;        /* +0x04 */
+        uint32_t cells[100];  /* +0x08 */
+    };
+
+    /* 0x474C70 (vtable slot 10; the object in ecx is not used; five stack arguments: count, ids, x, y, flags; ret 0x14; no result that
+     * the callers read). ids holds count object ids; an object is usable when it exists and (its flags & 0x2008000) == 0x2000000.
+     * The first usable object decides the path: with flags & 8 every usable object from there on gets the record {flags, 0, 0}
+     * (slot 20 of the object); otherwise 0x474440 (not rebuilt, called by address) fills a CellList of the walk from (x, y) for
+     * `count` and the mode (3 when the first object's kind is 4, else 1) at the first object's position, and each usable object gets
+     * the cell at the list's index (the index then goes on, back to 0 past count) and (y << 16) + x. */
+    static void DispatchTasks(int32_t count, const uint16_t *ids, uint32_t x, uint32_t y, uint32_t flags);
 
     /* 0x4746B0 (vtable slot 5; thiscall, three stack arguments (group, index, kind), ret 0xC; returns bool): the table object
      * CObjectList[kind] must exist, have group (byte +0x20 >> 4) equal to group, and not have bit `index` in its slot-21 mask; the entry
@@ -78,5 +103,7 @@ bool CC_THISCALL S4R_CGroupMgr_RemoveWord(CGroupMgr *self, uint32_t group, uint3
 bool CC_THISCALL S4R_CGroupMgr_AddWord(CGroupMgr *self, uint32_t group, uint32_t index, uint32_t kind);
 void CC_STDCALL S4R_CGroupMgr_Load(CGroupMgr *group, io::stream::CMemStream *ar);
 void CC_STDCALL S4R_CGroupMgr_Save(CGroupMgr *group, io::stream::CMemStream *ar);
+/* the hook entry for 0x474C70 (vtable slot 10: stdcall shape, the object in ecx is ignored; ret 0x14) */
+void CC_STDCALL S4R_CGroupMgr_DispatchTasks(int32_t count, const uint16_t *ids, uint32_t x, uint32_t y, uint32_t flags);
 
 #endif

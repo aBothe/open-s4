@@ -3,15 +3,16 @@
  * @brief CStateLobbyGameSettings (0x805C bytes, vtable 0x5D9460)
  * @details
  *   `src/game/states/lobby/CStateLobbyGameSettings.cpp` (+ `.hpp`)
- *   factory 0x4CD040, Run 0x4CE330, deleting dtor 0x4CD630 (hooked); ctor 0x4CD0A0, body 0x4CD690, HandleEvent 0x4CE550, slot 3 0x4CDB60, slot 4 0x4D0EF0 stay original
+ *   factory 0x4CD040, Run 0x4CE330, deleting dtor 0x4CD630, slot 4 FillRecord 0x4D0EF0 (hooked); ctor 0x4CD0A0, body 0x4CD690, HandleEvent 0x4CE550, slot 3 0x4CDB60 stay original
  *   The network game settings screen (STATE_NETGAME). The factory allocates 0x805C bytes and runs the original ctor. Run: a frame at most every 30 ms (the lobby's RunFrame); applies and clears the eight dirty flags at +0x8054 (with a redraw after a change); the network poll when a session exists; when the settings object exists, compares the state code (0x4CF410) with the last one and calls vtable slot 3 with 1 on a change; then 0x4CE440. The deleting dtor runs the original body and frees the object. Run always returns true.
- *   Checked against the listing: the hook bytes (read from the exe), the factory's branches and each branch of Run against the disassembly. Not run in the game: the screen needs the network session, and the changed-code branch needs a loaded settings object.
+ *   FillRecord (slot 4): fills one player record (0x838 bytes, at +0x004 of this object) from CGameSettings and the string argument, then calls vtable slot 3 with 0 and returns its result.
+ *   Checked against the listing: the hook bytes (read from the exe), the factory's branches and each branch of Run and FillRecord against the disassembly. Not run in the game: the screen needs the network session, and the changed-code branch needs a loaded settings object.
  */
 
 /*
  * CStateLobbyGameSettings.cpp - CStateLobbyGameSettings, the network game settings screen (STATE_NETGAME). Rebuilt:
- * the factory 0x4CD040, Run 0x4CE330 and the deleting dtor 0x4CD630. Still original (called through the boundary defines
- * below): the ctor 0x4CD0A0, body 0x4CD690, HandleEvent 0x4CE550, slot 3 0x4CDB60, slot 4 0x4D0EF0.
+ * the factory 0x4CD040, Run 0x4CE330, the deleting dtor 0x4CD630 and slot 4 FillRecord 0x4D0EF0. Still original (called
+ * through the boundary defines below): the ctor 0x4CD0A0, body 0x4CD690, HandleEvent 0x4CE550, slot 3 0x4CDB60.
  */
 #include "s4.h"
 #include "util/GameHeap.hpp"
@@ -95,6 +96,30 @@ bool CStateLobbyGameSettings::Run()
     return true;
 }
 
+/* 0x4D0EF0 (thiscall, two stack arguments: the record and a string; ret 8). No EH frame in this function.
+ * The record gets the settings' bits and strings in the listing's order; the string copies are the MSVC6
+ * basic_string::assign bodies of the listing, called through the MSVCP60 wrappers (the self-assign and shared-buffer
+ * branches are inside the library). "Conflict Mode" is the literal at 0x6526DC. Then vtable slot 3 of this object is
+ * called with 0, and eax is returned as the call left it (the original's return value is slot 3's). */
+int CStateLobbyGameSettings::FillRecord(Record *rec, const msvc6::MsvcString *name)
+{
+    ::game::CGameSettings *settings = ::game::CGameSettings::Current();
+    rec->m_05c = settings->m_4a7;
+    rec->m_text14.Assign(*name);
+    rec->m_05a = m_41c4;
+    rec->m_list = m_records;
+    rec->m_name.Assign(settings->m_name);
+    rec->m_text34.Assign("Conflict Mode");
+    rec->m_0a9 = 1;
+    rec->m_0a8 = 0;
+    rec->m_0ab = settings->m_294;
+    rec->m_05b = (settings->m_2ac == 0);
+    rec->m_059 = (settings->m_317 == 0);
+    rec->m_050 = settings->m_058;
+    void **vt = *(void ***)this;
+    return ((int (CC_THISCALL *)(void *, int))vt[3])(this, 0);
+}
+
 }
 
 /* 0x4CD630: the body (original, 0x4CD690), then the object is freed (game_delete, 0x5AFEF6) when flags bit 0 is set */
@@ -108,3 +133,11 @@ bool CStateLobbyGameSettings::Run()
 
 /* hook entry point: a qualified call, so the rebuilt Run is used for this class (the vtable slot still points here) */
 bool CC_THISCALL S4R_CStateLobbyGameSettings_Run(CStateLobbyGameSettings *self) { return self->CStateLobbyGameSettings::Run(); }
+
+/* hook entry point for 0x4D0EF0 (slot 4): the result of FillRecord is returned in eax */
+int CC_THISCALL S4R_CStateLobbyGameSettings_FillRecord(CStateLobbyGameSettings *self, CStateLobbyGameSettings::Record *rec, const msvc6::MsvcString *name)
+{
+    int r = self->FillRecord(rec, name);
+    S4R_NO_TAIL_JUMP();
+    return r;
+}

@@ -6,6 +6,7 @@
  *   CManakopter::TakeDamage (0x46FE90, virtual slot 8 of 0x5CBBE4). Calls ObjectBase::SubHealth (0x4728D0, rebuilt).
  */
 #include "s4.h"
+#include "game/objects/IFlyingEntity.hpp"
 #include "game/objects/CManakopter.hpp"
 #include "game/objects/IFlyingEntity.hpp"
 #include "game/objects/ObjectIdList.hpp"
@@ -230,7 +231,8 @@ void CManakopter::Delete()
     const int hi = static_cast<int16_t>(pos.y);
     reinterpret_cast<SlotFourFn>(VFUNC(sender, 4))(sender, 0x72, 0x65, lo, hi, 0, 0, 0);
 
-    ((void (CC_THISCALL *)(void *))0x0046EC80u)(this);
+    /* 0x46EC80: the flying entity's slot 4; the manakopter has the fields it reads (+0x08, +0x25, +0x54) */
+    reinterpret_cast<IFlyingEntity *>(this)->DetachAllObservers();
 }
 
 }

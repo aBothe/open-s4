@@ -18,6 +18,11 @@ HEAP, STACK, STUB, VSTUB, RET = d.HEAP, d.STACK, d.STUB, d.VSTUB, d.RET
 REGISTER, PREDICATE = STUB + 0x200, STUB + 0x210
 OBJECT_TABLE = 0x738A4C
 REGISTER_AT = 0x4767E0          # the object manager's event registration (delta, id), behind ObjectBase 0x470C70
+# the barrack step's callees: address -> number of stack arguments the stub pops (0x4F5E80 is cdecl: it pops none)
+BARRACK_CALLS = {0x49DA90: 1, 0x49B870: 3, 0x41A910: 3, 0x454770: 0, 0x454780: 0, 0x454700: 1, 0x49A8A0: 2, 0x4F5E80: 0,
+                 0x47DE90: 2}
+BARRACK_ARGS = dict(BARRACK_CALLS, **{})
+BARRACK_ARGS[0x4F5E80] = 4
 TRIALS, IDS = 400, 8
 
 FUNCTIONS = {0x41D140: 'ranch', 0x41DB60: 'barrack', 0x42FFC0: 'farm', 0x4307F0: 'gather', 0x436690: 'production', 0x438BF0: 'simple',
@@ -116,6 +121,28 @@ def run(address, seed, patched):
             o = read32(OBJECT_TABLE + 4 * ident)
             w8(o + 0x20, rng.randrange(5))
             w16(o + 0xC, rng.randrange(1, 60))
+    predicates = dict(PREDICATES)
+    if address == 0x41DB60:                              # the barrack: the cell, its sector and the script manager
+        predicates.update(BARRACK_CALLS)
+        x, y = rng.randrange(16), rng.randrange(16)
+        w32(0x6829A8, 16)
+        w32(building + 0x4C, x | y << 16)
+        cells = alloc(0x200)
+        for i in range(0x100):
+            w16(cells + 2 * i, 1 + i % 3)
+        w32(0x681DFC, cells)
+        sector = alloc(0x600)
+        for n in (1, 2, 3):
+            w32(0x9040FC + 20 * n, n << 16)
+            w32(0x7798A4 + 4 * n, sector)
+        w8(building + 0x20, rng.randrange(5) | rng.randrange(1, 3) << 4)
+        w32(0x7D2080, 1)
+        for kind in range(0x1D, 0x40):
+            w8(0x72E0B4 + kind, rng.randrange(6))
+        manager = alloc(0x600)
+        w32(manager + 0x4E4, rng.choice((0, 1)))
+        w32(0x7792A0, manager)
+        blocks.append((sector, 0x600))
     blocks += [(role, 0x300), (building, 0x100)] + [(o, 0x100) for o in names if isinstance(names[o], int)]
     answers = random.Random(seed + 1)
 
@@ -123,8 +150,17 @@ def run(address, seed, patched):
     thunk = d.HOOKS[REGISTER_AT]
     assert d.dimg[thunk - d.DBASE] == 0xE9
     member = thunk + 5 + struct.unpack_from('<i', d.dimg, thunk - d.DBASE + 1)[0]
-    stubbed = [(REGISTER_AT, REGISTER), (member, REGISTER)] + [(a, PREDICATE + i) for i, a in enumerate(PREDICATES)]
-    stubbed += [(d.HOOKS[a], PREDICATE + i) for i, a in enumerate(PREDICATES) if a in d.HOOKS]
+    stubbed = [(REGISTER_AT, REGISTER), (member, REGISTER)] + [(a, PREDICATE + i) for i, a in enumerate(predicates)]
+    for i, a in enumerate(predicates):
+        if a in d.HOOKS:                                 # the thunk and, when it is a plain jmp, the member behind it
+            stubbed.append((d.HOOKS[a], PREDICATE + i))
+            if a == 0x47DE90:                            # the thunk holds an inlined copy; stub the member's body too
+                head = bytes(d.dimg[d.HOOKS[a] - d.DBASE:d.HOOKS[a] - d.DBASE + 0x20])
+                at = d.dimg.find(head)
+                while at >= 0:
+                    if d.DBASE + at != d.HOOKS[a]:
+                        stubbed.append((d.DBASE + at, PREDICATE + i))
+                    at = d.dimg.find(head, at + 1)
     for at, stub in stubbed:
         u.mem_write(at, b'\xE9' + struct.pack('<i', stub - at - 5))
     if patched:
@@ -144,11 +180,17 @@ def run(address, seed, patched):
         if at == REGISTER:
             log.append(('register', arg(0), arg(1)))
             leave(2, seed % 1000)
-        elif PREDICATE <= at < PREDICATE + len(PREDICATES):
-            target = list(PREDICATES)[at - PREDICATE]
+        elif PREDICATE <= at < PREDICATE + len(predicates):
+            target = list(predicates)[at - PREDICATE]
             result = answers.choice((0, 1, 1))
-            log.append(('predicate', '%X' % target, who(ecx), [who(arg(i)) for i in range(PREDICATES[target])]))
-            leave(PREDICATES[target], result)
+            if target == 0x49B870:
+                result = answers.randrange(IDS + 1)
+            if address == 0x41DB60:
+                this = '-' if target in (0x4F5E80, 0x47DE90) else names.get(ecx, ecx)
+                log.append(('predicate', '%X' % target, this, [names.get(arg(i), arg(i)) for i in range(BARRACK_ARGS[target])]))
+            else:
+                log.append(('predicate', '%X' % target, who(ecx), [who(arg(i)) for i in range(predicates[target])]))
+            leave(predicates[target], result)
         elif VSTUB <= at < VSTUB + 0x80:
             slot = at - VSTUB
             count = SLOT_ARGS.get(slot)
@@ -156,6 +198,8 @@ def run(address, seed, patched):
                 raise d.Fault('virtual slot %d is not described' % slot)
             what = [who(arg(i)) if i == 0 and slot not in (14, 20, 31) else arg(i) for i in range(count)]
             result = answers.randrange(12)
+            if slot == 14 and address == 0x41DB60:
+                result = answers.randrange(1, IDS + 1)
             if slot in (20, 31):
                 what = struct.unpack('<6I', u.mem_read(arg(0), 24))
             if slot == 30:
@@ -165,7 +209,7 @@ def run(address, seed, patched):
             log.append(('slot', slot, who(ecx), what))
             leave(count, result)
 
-    u.hook_add(UC_HOOK_CODE, on_stub, begin=VSTUB, end=PREDICATE + 0x10)
+    u.hook_add(UC_HOOK_CODE, on_stub, begin=VSTUB, end=PREDICATE + 0x20)
     esp = STACK + 0xF0000 - 8
     u.mem_write(esp, struct.pack('<II', RET, building))
     u.reg_write(X.UC_X86_REG_ESP, esp)
