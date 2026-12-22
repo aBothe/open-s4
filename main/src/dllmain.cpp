@@ -2020,6 +2020,7 @@ static const hooks::Hook kHooks[] = {
     {0x00445150, {0xA1, 0xBC, 0x94, 0x62, 0x00}, (void *)S4R_CCarrierRole_ReturnGlobal, "CCarrierRole::ReturnGlobal (slot 0; 0x445150)"},
     {0x004466B0, {0x33, 0xC0, 0x8A, 0x41, 0x2D}, (void *)S4R_CCarrierRole_ReturnByte2D, "CCarrierRole::ReturnByte2D (slot 28; 0x4466B0; returns the byte at +0x2D)"},
     {0x00446730, {0x33, 0xC0, 0x66, 0x8B, 0x41}, (void *)S4R_CCarrierRole_SetSettlerTarget, "CCarrierRole::SetSettlerTarget (0x446730; thiscall; ret 4; called by catapult mixin slot 4)"},
+    {0x004466C0, {0x53, 0x56, 0x57, 0x8B, 0x7C}, (void *)S4R_CCarrierRole_CarryOrRelease, "CCarrierRole::CarryOrRelease (0x4466C0; thiscall; ret 0xC)"},
     {0x00464250, {0x56, 0x57, 0x8B, 0xF9, 0x8B}, (void *)S4R_CCatapultMixin_Slot4, "game::simulation::CCatapultMixin::Slot4 (0x464250; mixin slot 4; thiscall; ret 4)"},
     {0x004640D0, {0x8A, 0x41, 0x20, 0x83, 0xEC}, (void *)S4R_CVehicle_FindOwnedNeighbour, "game::simulation::CVehicle::FindOwnedNeighbour (0x4640D0; thiscall; ret 0; neighbour search by owner reference)"},
     {0x0046D560, {0x81, 0xC1, 0x58, 0xFF, 0xFF}, (void *)S4R_CWarShipMixin_Slot4, "game::simulation::CWarShipMixin::Slot4 (0x46D560; mixin slot 4; thiscall; ret 4; steps the owner, this-0xA8)"},

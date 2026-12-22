@@ -3,7 +3,7 @@
  * @brief CCarrierRole (RTTI)
  * @details
  *   `src/game/roles/CCarrierRole.cpp` (class CCarrierRole, vtable 0x5C6904, role id 1 = CARRIER)
- *   the carrier role, partly rebuilt. Rebuilt and hooked: QueueStep (0x445DC0, slot 9), LogicUpdate (0x445880, slot 10: states 10 to 39, with the walk, the random task, the object goals, the release and the pile search of state 39 (0x445B61)), Release16 (0x445E80, slot 16: statistics 0x4A16C0, cell marks 0x41B6F0, the eco sector via 0x49C370 / 0x49BF00, then the base release 0x459470), Construct (0x4450E0, the factory's case 1 of CSettlers::CreateRole: the base constructor, vtable 0x5C6904, cleared fields and the random word +0x36 from the generator at 0xA32A04; the bytes +0x2D and +0x2E are base padding, kept as bytes). Boundary (original): the handler (0x445FE0, slot 14: dispatch rebuilt in the notes only; cases 24, 25 and 27 not read), the destructor (0x445160), the dump (0x445320), and the vtable slots 5 (0x4454E0), 6 (0x445510), 7 (0x4455F0), 8 (0x445800), 11 (0x445450), 18 (0x445140), 20 (0x4465E0), 21 (0x446640), 28 (0x4466B0), 29 (0x4466A0). The callees 0x459020, 0x479FD0, 0x4466C0, 0x459790, 0x458FE0, 0x4742F0, 0x459470 and the statistics are the same boundaries as the other roles. Checked: 902 hooks, 0 mismatches; hunt map 60 s with the carrier hooks on and off: 361 of 361 trace lines identical, no crashes. States 6, 16, 17, 18, 19, 21 and 22 ran on that map; the other states are verified only by reading the code. The release's last assumption: the object release (vt16) uses the settler's id from a stack slot (not verified by a run).
+ *   the carrier role, partly rebuilt. Rebuilt and hooked: QueueStep (0x445DC0, slot 9), LogicUpdate (0x445880, slot 10: states 10 to 39, with the walk, the random task, the object goals, the release and the pile search of state 39 (0x445B61)), Release16 (0x445E80, slot 16: statistics 0x4A16C0, cell marks 0x41B6F0, the eco sector via 0x49C370 / 0x49BF00, then the base release 0x459470), CarryOrRelease (0x4466C0), Construct (0x4450E0, the factory's case 1 of CSettlers::CreateRole: the base constructor, vtable 0x5C6904, cleared fields and the random word +0x36 from the generator at 0xA32A04; the bytes +0x2D and +0x2E are base padding, kept as bytes). Boundary (original): the handler (0x445FE0, slot 14: dispatch rebuilt in the notes only; cases 24, 25 and 27 not read), the destructor (0x445160), the dump (0x445320), and the vtable slots 5 (0x4454E0), 6 (0x445510), 7 (0x4455F0), 8 (0x445800), 11 (0x445450), 18 (0x445140), 20 (0x4465E0), 21 (0x446640), 28 (0x4466B0), 29 (0x4466A0). The callees 0x459020, 0x479FD0, 0x459790, 0x458FE0, 0x4742F0, 0x459470 and the statistics are the same boundaries as the other roles. Checked: 902 hooks, 0 mismatches; hunt map 60 s with the carrier hooks on and off: 361 of 361 trace lines identical, no crashes. States 6, 16, 17, 18, 19, 21 and 22 ran on that map; the other states are verified only by reading the code. The release's last assumption: the object release (vt16) uses the settler's id from a stack slot (not verified by a run).
  */
 
 /* CCarrierRole.cpp - CCarrierRole (CCarrierRole.hpp): 0x445DC0 (QueueStep, slot 9), 0x445880 (LogicUpdate, slot 10) */
@@ -47,9 +47,10 @@ using game::simulation::CObjectList;
 /* settler flag bits (ObjectBase::field14) */
 
 /* original functions still called (their stack cleanup as in the disassembly) */
-#define ORIG_4466C0  ((void (CC_THISCALL *)(void *, game::simulation::ObjectBase *, int, int))0x004466C0)   /* ret 0xC: role; settler, a, b */
 #define ORIG_49C370(s, b, f) ((void (CC_THISCALL *)(void *, int, int))0x0049C370)(s, b, f)     /* ret 8: the eco sector */
 #define ORIG_49BF00(s, b, f) ((void (CC_THISCALL *)(void *, int, int))0x0049BF00)(s, b, f)     /* ret 8: the eco sector */
+#define ORIG_49A8D0(s, id) ((void (CC_THISCALL *)(void *, int))0x0049A8D0)(s, id)               /* ret 4: the eco sector, a settler id (not named) */
+#define ORIG_453C50(s, f, a, b) ((void (CC_THISCALL *)(void *, int, int, int))0x00453C50)(s, f, a, b) /* ret 0xC: the settler; flag, a, b (not named) */
 
 namespace game {
 namespace roles {
@@ -188,7 +189,7 @@ void CCarrierRole::PileSearch(game::simulation::ObjectBase *settler)
     S4R_ISettlerRole_ReleaseKind(reinterpret_cast<game::roles::ISettlerRole *>(this), settler, 2, 1);
     S4R_ISettlerRole_ReleaseKind(reinterpret_cast<game::roles::ISettlerRole *>(this), settler, 3, 1);
     S4R_ISettlerRole_ReleaseKind(reinterpret_cast<game::roles::ISettlerRole *>(this), settler, 4, 1);
-    ORIG_4466C0(this, settler, 1, 0);
+    CarryOrRelease(settler, 1, 0);
 
     /* an event is waiting (the original divides the byte span of the event vector by 24: imul 0x2AAAAAAB, sar 2) */
     if (MovingOf(settler).events.Size() != 0)
@@ -228,6 +229,24 @@ void CCarrierRole::PileSearch(game::simulation::ObjectBase *settler)
         ((void (CC_THISCALL *)(void *, void *))VFUNC(settler, 20))(settler, &task);
         return;
     }
+}
+
+/* 0x4466C0 (thiscall, three arguments: the settler, a, b; ret 0xC; no return value used by the callers). Reads the
+   byte +0x2D first. The settler's cell (x low word, y high word signed) gives its tile record (TileIds), whose eco sector
+   (the high word of the record's dword at +4) indexes the sector table 0x7798A4; that sector gets 0x49A8D0 with the
+   settler's id (no null check in the original). Then byte +0x2D is cleared and 0x453C50 runs on the settler with the
+   read flag, a and b. */
+void CCarrierRole::CarryOrRelease(game::simulation::ObjectBase *settler, int a, int b)
+{
+    uint8_t flag = byte2D;
+    int width = game::map::Landscape::Get().Size();
+    int cell = settler->pos.Y() * width + settler->pos.X();
+    uint16_t tile = game::map::Landscape::Get().TileIds()[cell];
+    uint16_t eco = game::map::TileRecord::At(tile).EcoSector();
+    void *sector = game::ecosector::CEcoSectorManager::Instance().slots[eco];
+    ORIG_49A8D0(sector, (int)settler->id);
+    byte2D = 0;
+    ORIG_453C50(settler, (int)flag, a, b);
 }
 
 /* the states of the carrier's logic step (the role's state byte); the names are from what each case does */
@@ -343,7 +362,7 @@ void CCarrierRole::LogicUpdate(game::simulation::ObjectBase *settler)
 
     case CarrierState::CarryOrRelease:                             /* 0x445A14: when byte +0x2D is set, 0x4466C0(settler, 1, 1), else the release */
         if (byte2D != 0)
-            ORIG_4466C0(this, settler, 1, 1);
+            CarryOrRelease(settler, 1, 1);
         else
             Release(settler);
         return;
@@ -353,7 +372,7 @@ void CCarrierRole::LogicUpdate(game::simulation::ObjectBase *settler)
             Release(settler);
             return;
         }
-        ORIG_4466C0(this, settler, 1, 0);
+        CarryOrRelease(settler, 1, 0);
         void *ctx = static_cast<game::simulation::CSettler *>(settler)->role;
         ((void (CC_THISCALL *)(void *, int))VFUNC(ctx, 12))(ctx, (int)word20);
         struct {
@@ -394,6 +413,12 @@ CC_THISCALL void S4R_CCarrierRole_LogicUpdate(game::roles::settlers::CCarrierRol
 CC_THISCALL void S4R_CCarrierRole_Release16(game::roles::settlers::CCarrierRole *self, game::simulation::ObjectBase *settler, int value)
 {
     self->Release16(settler, value);
+}
+
+CC_THISCALL void S4R_CCarrierRole_CarryOrRelease(game::roles::settlers::CCarrierRole *self, game::simulation::ObjectBase *settler, int a, int b)
+{
+    self->CarryOrRelease(settler, a, b);
+    S4R_NO_TAIL_JUMP();
 }
 
 game::roles::settlers::CCarrierRole *CC_THISCALL S4R_CCarrierRole_Construct(game::roles::settlers::CCarrierRole *self)

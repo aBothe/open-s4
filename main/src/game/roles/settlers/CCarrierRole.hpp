@@ -53,6 +53,11 @@ public:
        the value as its target (ISettlerRole::SetTarget), when the id names an object of kind 1 (a settler). Nothing otherwise. */
     void SetSettlerTarget(int value);
 
+    /* 0x4466C0 (thiscall, three arguments: the settler, a, b; ret 0xC): the eco sector of the settler's cell gets
+       0x49A8D0 with the settler's id, byte +0x2D is cleared, and 0x453C50 runs on the settler with the old byte +0x2D, a, b.
+       The function does not test the byte itself. The names of a and b are not known yet (callers pass 1, 1 and 1, 0). */
+    void CarryOrRelease(game::simulation::ObjectBase *settler, int a, int b);
+
     uint16_t word30;    /* +0x30: a target of the carrier (its id, tested against 0) */
     uint16_t word32;    /* +0x32: a second target of the carrier (tested against 0) */
     uint16_t word34;    /* +0x34: a third carrier word, cleared by the constructor (its use is not known yet) */
@@ -83,6 +88,7 @@ int32_t CC_THISCALL S4R_CCarrierRole_ReturnGlobal(game::roles::settlers::CCarrie
 int32_t CC_THISCALL S4R_CCarrierRole_ReturnByte2D(game::roles::settlers::CCarrierRole *self);
 int32_t CC_THISCALL S4R_CCarrierRole_SetByte2D(game::roles::settlers::CCarrierRole *self, int32_t value);
 void CC_THISCALL S4R_CCarrierRole_SetSettlerTarget(game::roles::settlers::CCarrierRole *self, int value); /* 0x446730 */
+void CC_THISCALL S4R_CCarrierRole_CarryOrRelease(game::roles::settlers::CCarrierRole *self, game::simulation::ObjectBase *settler, int a, int b); /* 0x4466C0, ret 0xC */
 void CC_THISCALL S4R_CCarrierRole_Release16(game::roles::settlers::CCarrierRole *self, game::simulation::ObjectBase *settler, int value);
 game::roles::settlers::CCarrierRole *CC_THISCALL S4R_CCarrierRole_Construct(game::roles::settlers::CCarrierRole *self);
 
