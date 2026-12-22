@@ -28,6 +28,7 @@
 #include "engine/gfxengine/GfxEngineGlobals.hpp"
 #include "engine/gfxengine/GfxDevice.hpp"
 #include "engine/gfxengine/landscape/Body.hpp"
+#include "engine/gfxengine/landscape/TextureEntry.hpp"
 #include "engine/gfxengine/landscape/BodyMath.hpp"
 #include "engine/gfxengine/landscape/Globals.hpp"
 #include "engine/gfxengine/landscape/TextureBatch.hpp"
@@ -128,48 +129,20 @@ L18C2427F:
     esi = (int32_t)S[0x30 / 4];                            /* mov esi,[esp+0x30] */
     if (ecx != esi)
         goto L18C242DA;                                    /* 0x18C24283 cmp; 0x18C24285 jne */
-    eax = 0;
-    eax = GAME_VAR(uint8_t, 0x18C33868 + U(ecx));          /* 0x18C24289 mov al,[ecx+0x18c33868] */
-    ecx = 0;                                               /* 0x18C2428F xor ecx,ecx */
-    edx = (int32_t)(U(eax) * 39u);                         /* lea edx,[eax+eax*4]; shl edx,3; sub edx,eax: 40*eax - eax */
-    eax = 0;
-    eax = GAME_VAR(uint8_t, 0x18C33868 + U(edi));          /* 0x18C2429B mov al,[edi+0x18c33868] */
-    edx = (int32_t)(U(edx) + U(eax));                      /* add edx,eax */
-    ecx = (int32_t)((U(ecx) & 0xFFFFFF00u) | GAME_VAR(uint8_t, 0x18C76C1B + U(edx) * 4u)); /* mov cl,[edx*4+0x18c76c1b] */
-    eax = (int32_t)(U(edx) * 4u + 0x18C76C18u);            /* lea eax,[edx*4+0x18c76c18] */
-    edx = ebp & 0xff;                                      /* mov edx,ebp; and edx,0xff */
-    ecx = ecx & edx;                                       /* and ecx,edx */
-    edx = 0;
-    edx = GAME_VAR(uint8_t, U(eax));                       /* mov dl,[eax] */
-    esi = (int32_t)(U(ecx) + U(edx) * 4u);                 /* lea esi,[ecx+edx*4] */
-    ecx = 0;
-    ecx = GAME_VAR(uint8_t, U(eax) + 1u);                  /* mov cl,[eax+1] */
-    esi = (int32_t)(U(esi) + U(ecx));                      /* add esi,ecx */
-    ecx = (int32_t)((U(esi) * 9u) << 4);                   /* lea ecx,[esi+esi*8]; shl ecx,4 */
-    ecx = (int32_t)(U(ecx) + 0x18CA08F8u);                 /* add ecx,0x18ca08f8 */
+    {
+        const TextureEntry t = TextureEntry::Find(ecx, edi, ebp, 0x18CA08F8u);
+        eax = (int32_t)t.address;
+        ecx = (int32_t)t.uv;
+    }
     C1_LEAVE(0x18C241F9);                                  /* 0x18C242D5 jmp 0x18c241f9: the block before this range */
 
 L18C242DA:
     /* 0x18C242DA..0x18C2432B: the same lookup with the table of esi and the second table base */
-    eax = 0;
-    eax = GAME_VAR(uint8_t, 0x18C33868 + U(esi));          /* mov al,[esi+0x18c33868] */
-    edx = (int32_t)(U(eax) * 39u);                         /* lea; shl; sub: 39*eax */
-    eax = 0;
-    eax = GAME_VAR(uint8_t, 0x18C33868 + U(ecx));          /* mov al,[ecx+0x18c33868] */
-    ecx = 0;                                               /* 0x18C242F2 xor ecx,ecx */
-    edx = (int32_t)(U(edx) + U(eax));                      /* add edx,eax */
-    ecx = (int32_t)((U(ecx) & 0xFFFFFF00u) | GAME_VAR(uint8_t, 0x18C76C1B + U(edx) * 4u)); /* mov cl,[edx*4+0x18c76c1b] */
-    eax = (int32_t)(U(edx) * 4u + 0x18C76C18u);            /* lea eax,[edx*4+0x18c76c18] */
-    edx = ebp & 0xff;                                      /* mov edx,ebp; and edx,0xff */
-    ecx = ecx & edx;                                       /* and ecx,edx */
-    edx = 0;
-    edx = GAME_VAR(uint8_t, U(eax));                       /* mov dl,[eax] */
-    esi = (int32_t)(U(ecx) + U(edx) * 4u);                 /* lea esi,[ecx+edx*4] */
-    ecx = 0;
-    ecx = GAME_VAR(uint8_t, U(eax) + 1u);                  /* mov cl,[eax+1] */
-    esi = (int32_t)(U(esi) + U(ecx));                      /* add esi,ecx */
-    ecx = (int32_t)((U(esi) * 9u) << 4);                   /* lea ecx,[esi+esi*8]; shl ecx,4 */
-    ecx = (int32_t)(U(ecx) + 0x18CA0928u);                 /* add ecx,0x18ca0928 */
+    {
+        const TextureEntry t = TextureEntry::Find(esi, ecx, ebp, 0x18CA0928u);
+        eax = (int32_t)t.address;
+        ecx = (int32_t)t.uv;
+    }
     C1_LEAVE(0x18C241F9);                                  /* 0x18C24328 jmp 0x18c241f9 (the other path) */
 
 L18C2432D:

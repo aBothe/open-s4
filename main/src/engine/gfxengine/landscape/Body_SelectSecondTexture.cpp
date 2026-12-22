@@ -34,6 +34,7 @@
 #include "engine/gfxengine/GfxEngineGlobals.hpp"
 #include "engine/gfxengine/GfxDevice.hpp"
 #include "engine/gfxengine/landscape/Body.hpp"
+#include "engine/gfxengine/landscape/TextureEntry.hpp"
 #include "engine/gfxengine/landscape/BodyMath.hpp"
 #include "engine/gfxengine/landscape/Globals.hpp"
 #include "engine/gfxengine/landscape/TextureBatch.hpp"
@@ -209,73 +210,36 @@ L18C24A7F:
         goto L18C24AE6;
 
     /* 0x18C24A83..0x18C24AC9: al = [ecx+0x18C33868], dl = [edi+0x18C33868]; ecx = 39 * al + dl; then the table entry */
-    eax = (int32_t)GAME_VAR(uint8_t, 0x18C33868u + (uint32_t)ecx);
-    edx = (int32_t)GAME_VAR(uint8_t, 0x18C33868u + (uint32_t)edi);
     ebp = (int32_t)((uint32_t)ebp & 0xFFu);
-    ecx = (int32_t)((((uint32_t)eax * 5u) << 3) - (uint32_t)eax);   /* lea x*5; shl 3; sub x: 39 * eax */
-    ecx = Add32(ecx, edx);
-    edx = (int32_t)GAME_VAR(uint8_t, 0x18C76C19u + (uint32_t)ecx * 4u);
-    eax = (int32_t)(0x18C76C18u + (uint32_t)ecx * 4u);             /* lea eax,[ecx*4+0x18c76c18] */
-    ecx = (int32_t)GAME_VAR(uint8_t, (uint32_t)eax + 3u);
-    ecx = (int32_t)((uint32_t)ecx & (uint32_t)ebp);
-    ecx = Add32(ecx, edx);
-    edx = (int32_t)GAME_VAR(uint8_t, (uint32_t)eax);
-    ecx = Add32(ecx, (int32_t)((uint32_t)edx * 4u));              /* lea ecx,[ecx+edx*4] */
-    ecx = (int32_t)((uint32_t)ecx + (uint32_t)ecx * 8u);          /* lea ecx,[ecx+ecx*8] */
-    ecx = (int32_t)((uint32_t)ecx << 4);
-    ecx = (int32_t)((uint32_t)ecx + 0x18CA0910u);
+    {
+        const TextureEntry t = TextureEntry::Find(ecx, edi, ebp, 0x18CA0910u);
+        eax = (int32_t)t.address;
+        ecx = (int32_t)t.uv;
+    }
     goto L18C24ACF;
 
 L18C24AE6:
     /* 0x18C24AE6..0x18C24B38: eax == edi (the second table path); the entry is at 0x18CA0940 */
     if (eax != edi)
         goto L18C24B3A;
-    edx = 0;
     ebp = (int32_t)((uint32_t)ebp & 0xFFu);
-    edx = (int32_t)GAME_VAR(uint8_t, 0x18C33868u + (uint32_t)eax);
-    eax = edx;
-    edx = (int32_t)((((uint32_t)eax * 5u) << 3) - (uint32_t)eax);  /* 39 * eax */
-    eax = (int32_t)GAME_VAR(uint8_t, 0x18C33868u + (uint32_t)ecx);
-    ecx = 0;
-    edx = Add32(edx, eax);
-    ecx = (int32_t)GAME_VAR(uint8_t, 0x18C76C1Bu + (uint32_t)edx * 4u);
-    eax = (int32_t)(0x18C76C18u + (uint32_t)edx * 4u);             /* lea eax,[edx*4+0x18c76c18] */
-    edx = 0;
-    ecx = (int32_t)((uint32_t)ecx & (uint32_t)ebp);
-    edx = (int32_t)GAME_VAR(uint8_t, (uint32_t)eax + 1u);
-    ecx = Add32(ecx, edx);
-    edx = (int32_t)GAME_VAR(uint8_t, (uint32_t)eax);
-    ecx = Add32(ecx, (int32_t)((uint32_t)edx * 4u));              /* lea ecx,[ecx+edx*4] */
-    ecx = (int32_t)((uint32_t)ecx + (uint32_t)ecx * 8u);
-    ecx = (int32_t)((uint32_t)ecx << 4);
-    ecx = (int32_t)((uint32_t)ecx + 0x18CA0940u);
+    {
+        const TextureEntry t = TextureEntry::Find(eax, ecx, ebp, 0x18CA0940u);
+        eax = (int32_t)t.address;
+        ecx = (int32_t)t.uv;
+    }
     goto L18C24ACF;
 
 L18C24B3A:
     /* 0x18C24B3A..0x18C24B8C: ecx == edi (the third table path); the entry is at 0x18CA08E0 */
     if (ecx != edi)
         goto L18C24B91;
-    edx = 0;
     ebp = (int32_t)((uint32_t)ebp & 0xFFu);
-    edx = (int32_t)GAME_VAR(uint8_t, 0x18C33868u + (uint32_t)ecx);
-    ecx = edx;
-    edx = (int32_t)((((uint32_t)ecx * 5u) << 3) - (uint32_t)ecx);  /* 39 * ecx */
-    ecx = 0;
-    ecx = (int32_t)GAME_VAR(uint8_t, 0x18C33868u + (uint32_t)eax);
-    edx = Add32(edx, ecx);
-    ecx = 0;
-    ecx = (int32_t)GAME_VAR(uint8_t, 0x18C76C19u + (uint32_t)edx * 4u);
-    eax = (int32_t)(0x18C76C18u + (uint32_t)edx * 4u);             /* lea eax,[edx*4+0x18c76c18] */
-    edx = 0;
-    edx = (int32_t)GAME_VAR(uint8_t, (uint32_t)eax + 3u);
-    edx = (int32_t)((uint32_t)edx & (uint32_t)ebp);
-    edx = Add32(edx, ecx);
-    ecx = 0;
-    ecx = (int32_t)GAME_VAR(uint8_t, (uint32_t)eax);
-    ecx = (int32_t)((uint32_t)edx + (uint32_t)ecx * 4u);           /* lea ecx,[edx+ecx*4] */
-    ecx = (int32_t)((uint32_t)ecx + (uint32_t)ecx * 8u);
-    ecx = (int32_t)((uint32_t)ecx << 4);
-    ecx = (int32_t)((uint32_t)ecx + 0x18CA08E0u);
+    {
+        const TextureEntry t = TextureEntry::Find(ecx, eax, ebp, 0x18CA08E0u);
+        eax = (int32_t)t.address;
+        ecx = (int32_t)t.uv;
+    }
     goto L18C24ACF;
 
 L18C24B91:
@@ -301,26 +265,12 @@ L18C24B91:
         RANGE_C2_EXIT(0x18C24C91u);
 
     /* 0x18C24BD1..0x18C24C1B: the table entry from al = [ecx+0x18C33868] and dl = [[esp+0x3C]+0x18C33868] */
-    eax = 0;
-    edx = 0;
-    eax = (int32_t)GAME_VAR(uint8_t, 0x18C33868u + (uint32_t)ecx);
     ebp = (int32_t)((uint32_t)ebp & 0xFFu);
-    ecx = (int32_t)((((uint32_t)eax * 5u) << 3) - (uint32_t)eax);  /* 39 * eax */
-    eax = (int32_t)S[0x3C / 4];
-    edx = (int32_t)GAME_VAR(uint8_t, 0x18C33868u + (uint32_t)eax);
-    ecx = Add32(ecx, edx);
-    edx = (int32_t)GAME_VAR(uint8_t, 0x18C76C19u + (uint32_t)ecx * 4u);
-    eax = (int32_t)(0x18C76C18u + (uint32_t)ecx * 4u);             /* lea eax,[ecx*4+0x18c76c18] */
-    ecx = 0;
-    ecx = (int32_t)GAME_VAR(uint8_t, (uint32_t)eax + 3u);
-    ecx = (int32_t)((uint32_t)ecx & (uint32_t)ebp);
-    ecx = Add32(ecx, edx);
-    edx = 0;
-    edx = (int32_t)GAME_VAR(uint8_t, (uint32_t)eax);
-    ecx = Add32(ecx, (int32_t)((uint32_t)edx * 4u));              /* lea ecx,[ecx+edx*4] */
-    ecx = (int32_t)((uint32_t)ecx + (uint32_t)ecx * 8u);
-    ecx = (int32_t)((uint32_t)ecx << 4);
-    ecx = (int32_t)((uint32_t)ecx + 0x18CA0910u);
+    {
+        const TextureEntry t = TextureEntry::Find(ecx, (int32_t)S[0x3C / 4], ebp, 0x18CA0910u);
+        eax = (int32_t)t.address;
+        ecx = (int32_t)t.uv;
+    }
     /* 0x18C24C21: the next block (the start of EmitSecondTriangle) */
     RANGE_C2_EXIT(0x18C24C21u);
 
