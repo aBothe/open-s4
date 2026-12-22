@@ -371,7 +371,7 @@ void game::roles::buildings::CDarkMushroomFarmRole::Slot3(game::simulation::Obje
             }
             if (send) {
                 const uint16_t tid = targetId;
-                void *table = *reinterpret_cast<void **>(0x00738A4Cu + 4u * tid);
+                void *table = CObjectList::Instance()[tid];
                 uint8_t *sub = *reinterpret_cast<uint8_t **>(reinterpret_cast<uint8_t *>(table) + 0x64);
                 void **svt = *reinterpret_cast<void ***>(sub);
                 ((void (CC_THISCALL *)(void *, void *, int))svt[16])(sub, table, -1);

@@ -80,7 +80,7 @@ public:
     uint32_t FindIdWhereValueAndByteSum(int key);
 
     /* 0x4438F0 (thiscall, two arguments: an unused int, the flag; ret 8; void): virtual slot 18. Each object id of the vector
-       (begin +0x188, end +0x18C) is looked up in the object table (0x738A4C, one pointer per id); bit 0x10 of the object's
+       (begin +0x188, end +0x18C) is looked up in CObjectList; bit 0x10 of the object's
        field14 is set when the flag is nonzero and cleared otherwise. The name is a guess. */
     void SetIdsFlag10(int unused, uint8_t set);
 

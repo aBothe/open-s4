@@ -9,7 +9,7 @@
  * CWalking.cpp - CWalking (CWalking.hpp): the factory 0x5257F0, the cell registry 0x525DA0 / 0x525ED0 with
  * 0x526040 and 0x526010, and the common constructor part (the subclasses' constructors are in their own files).
  *
- * The tables: the object table 0x738A4C (ids to walkers), the id -> position table 0x9B8CAC (ints, -1 = not
+ * The tables: the object table CObjectList (ids to walkers), the id -> position table 0x9B8CAC (ints, -1 = not
  * registered), the cell lists 0x9A4690 (per cell and group: a head id and a count, 5 groups per cell, 64 cells
  * per row), and the groups' influence through CWalkingCells (0x51BE00).
  */

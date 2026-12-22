@@ -42,7 +42,7 @@ void CProductionBuildingRole::Slot5(game::simulation::ObjectBase *obj, uintptr_t
     StoreLevelImage(PRODUCTION_GFX(), *this, out);
     ((void (CC_THISCALL *)(void *, void *, uint32_t))0x00429930)(this, out, group);
     if (byte1D == 1)
-        ((void (CC_THISCALL *)(void *, void *))0x004544B0)(reinterpret_cast<game::simulation::ObjectBase **>(0x00738A4C)[targetId], block + 0xC8);
+        ((void (CC_THISCALL *)(void *, void *))0x004544B0)(CObjectList::Instance()[targetId], block + 0xC8);
     uint8_t *record = block + 0x218;
     AddListedRecords(listA, listAEnd, record);
     AddListedRecords(listB, listBEnd, record);

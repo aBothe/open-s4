@@ -33,10 +33,10 @@ int CBuildingLists::FirstObject(int player, int kind)
 
 namespace {
 
-/* the object table 0x738A4C: the object of each id (id 0 is none) */
+/* CObjectList: the object of each id (id 0 is none) */
 uint8_t *ObjectOfId(uint32_t id)
 {
-    return *reinterpret_cast<uint8_t *const *>(0x00738A4C + 4 * id);
+    return reinterpret_cast<uint8_t *>(game::simulation::CObjectList::Instance()[id]);
 }
 
 } /* namespace */
@@ -862,7 +862,7 @@ int32_t CBuildingLists::FindSite427610(int x, int y, int player, int kind, int m
     }
 
     /* 0x427BF9..0x427C09: the new building's sub-object (+0x58) gets the call of 0x42B2A0 (thiscall, k, acc; ret 8) */
-    const uint32_t object = Peek32(0x00738A4Cu + 4u * placed);
+    const uint32_t object = static_cast<uint32_t>(reinterpret_cast<uintptr_t>(game::simulation::CObjectList::Instance()[placed]));
     const uint32_t sub = Peek32(object + 0x58u);
     ((void(CC_THISCALL *)(void *, int32_t, int32_t))0x0042B2A0u)(
         reinterpret_cast<void *>(static_cast<uintptr_t>(sub)), static_cast<int32_t>(k), acc);
@@ -1288,10 +1288,10 @@ namespace {
 constexpr uintptr_t kHallCandidatesBegin425D50 = 0x0066E6EDu;
 constexpr uintptr_t kHallCandidatesEnd425D50   = 0x0067819Du;
 
-/* the object with this id (table at 0x738A4C, indexed by id * 4), or null */
+/* the object with this id (CObjectList), or null */
 uint8_t *ObjectById425D50(uint32_t id)
 {
-    return reinterpret_cast<uint8_t *>(static_cast<uintptr_t>(*reinterpret_cast<const uint32_t *>(0x00738A4Cu + 4u * id)));
+    return reinterpret_cast<uint8_t *>(game::simulation::CObjectList::Instance()[id]);
 }
 
 /* the vector object at vec (begin +4, end +8): true when the word of row y - row0 has the bit of column x - 1 set. The walk

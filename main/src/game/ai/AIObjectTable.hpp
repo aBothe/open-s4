@@ -1,4 +1,4 @@
-/* game/ai/AIObjectTable.hpp - the AI's object table by id (0x738A4C, a pointer per id; id 0 is none). The position
+/* game/ai/AIObjectTable.hpp - the AI's lookups in CObjectList (a pointer per id; id 0 is none). The position
    of an object (MapPosition) is the dword at its +0x18 (x in the low word, y in the high word, whole cells). Original: 0x5082E0 (cdecl, one id).
    Namespace game::ai. */
 #ifndef S4R_AIOBJECTTABLE_HPP

@@ -34,6 +34,7 @@
  */
 
 /* game/ai/CAIShaman.cpp - CAIShaman: the shaman's searches (slots 0 to 3) */
+#include "game/CObjectList.hpp"
 #include "game/map/TileRecord.hpp"
 #include "s4.h"
 #include "StoreVtable.hpp"
@@ -63,11 +64,10 @@ namespace {
 /* the search (cdecl, five arguments: x, y, radius, mask, &result; returns the count, > 0 when it found something) */
 
 /* the cell word of each cell (a pointer at 0x681DFC, indexed by y * width + x), the cell records (20 bytes, the first object id
-   of the cell at +2), the node table (id to node), the object table (id to object) and the link of a node for a kind (0x49A9A0) */
+   of the cell at +2), the node table (id to node) and the link of a node for a kind (0x49A9A0) */
 #define AI_SHAMAN_CELL_WORDS   (*reinterpret_cast<const uint16_t *const *>(0x00681DFC))
 #define AI_SHAMAN_WIDTH        (*reinterpret_cast<const int32_t *>(0x006829A8))
 #define AI_SHAMAN_NODES        ((void *const *)0x007798A4)
-#define AI_SHAMAN_OBJECTS      ((uint8_t *const *)0x00738A4C)
 /* the first object of a kind of the building lists (thiscall on 0x6E4F80, two stack arguments, ret 8), the cell record low word
    of a cell index (cdecl, one argument), and the map width used for the cell index (a variable at 0x7D8948) */
 #define AI_SHAMAN_CELL_WIDTH     (*reinterpret_cast<const int32_t *>(0x007D8948))
@@ -90,6 +90,12 @@ const uint32_t SHAMAN_RANDOM_LIMIT = 0xB3330000u;
 const uint32_t SHAMAN_FIND_KIND_SUB1 = 7;
 const uint32_t SHAMAN_FIND_KIND_SUB2 = 0x14;
 const uint32_t SHAMAN_FIND_KIND_SUB3 = 0x19;
+
+/* the object of an id (CObjectList), read as bytes */
+uint8_t *ObjectBytes(uint32_t id)
+{
+    return reinterpret_cast<uint8_t *>(game::simulation::CObjectList::Instance()[id]);
+}
 
 } /* namespace */
 
@@ -123,7 +129,7 @@ int32_t ChooseSubKind(uint32_t kind)
 {
     uint32_t first = static_cast<uint32_t>(S4R_CBuildingLists_FirstObject(AI_SHAMAN_BUILDING_LISTS, static_cast<int>(kind), static_cast<int>(SHAMAN_PLAYER_KIND)));
     if (first != 0) {
-        uint8_t *obj = AI_SHAMAN_OBJECTS[first];
+        uint8_t *obj = ObjectBytes(first);
         if ((*reinterpret_cast<uint32_t *>(obj + 0x14) & SHAMAN_OBJECT_FLAG) != 0) {
             uint32_t score = S4R_CAIShaman_SubKindScore(*reinterpret_cast<void **>(obj + 0x58));
             if (score == SHAMAN_SCORE_SUB1)
@@ -180,7 +186,7 @@ uint32_t CAIShaman::NearestObject(int32_t *x0p, int32_t *y0p, uint32_t kind)
     if (!node)
         return 0;
     uint16_t candidateId = S4R_AINode_KindLink(node, kind);
-    uint8_t *cur = AI_SHAMAN_OBJECTS[candidateId];
+    uint8_t *cur = ObjectBytes(candidateId);
     if (cur && cur[0xA] != 0x10)
         cur = nullptr;
 
@@ -194,14 +200,14 @@ uint32_t CAIShaman::NearestObject(int32_t *x0p, int32_t *y0p, uint32_t kind)
             found = *reinterpret_cast<const uint16_t *>(cur + 8);
         }
         uint16_t next = *reinterpret_cast<const uint16_t *>(cur + 0x2A);
-        cur = AI_SHAMAN_OBJECTS[next];
+        cur = ObjectBytes(next);
         if (cur && cur[0xA] != 0x10)
             cur = nullptr;
     }
 
     if (found == 0)
         return 0;
-    uint8_t *obj = AI_SHAMAN_OBJECTS[found];
+    uint8_t *obj = ObjectBytes(found);
     if (!obj || obj[0xA] != 0x10)
         return 0;
     const game::map::MapPosition pos = *reinterpret_cast<const game::map::MapPosition *>(obj + 0x18);
@@ -244,7 +250,7 @@ void CAIShaman::ScanChain(uint32_t kind, uint32_t key, int32_t *xOut, int32_t *y
     if (id == 0)
         return;
 
-    uint8_t *obj = AI_SHAMAN_OBJECTS[id];
+    uint8_t *obj = ObjectBytes(id);
     for (;;) {
         const game::map::MapPosition pos = *reinterpret_cast<const game::map::MapPosition *>(obj + 0x4C);
         int32_t x = pos.X();
@@ -264,7 +270,7 @@ void CAIShaman::ScanChain(uint32_t kind, uint32_t key, int32_t *xOut, int32_t *y
         uint16_t next = *reinterpret_cast<const uint16_t *>(obj + 0x2A);
         if (next == 0)
             break;
-        obj = AI_SHAMAN_OBJECTS[next];
+        obj = ObjectBytes(next);
     }
 }
 
@@ -275,14 +281,13 @@ void CAIShaman::ScanChain(uint32_t kind, uint32_t key, int32_t *xOut, int32_t *y
  * 0x66E5BE + 4 * kind): the ring 0..count is searched. A cell is in range when both coordinates are below the map width
  * (0x6829A8, unsigned). The first matching cell is stored into *xp and *yp and its object id is kept; the id is returned
  * when another in-range cell comes after it, or when the ring is exhausted. Object ids come from the word table at
- * 0x6829A4 (indexed by y * width + x) and the object table at 0x738A4C.
+ * 0x6829A4 (indexed by y * width + x) and CObjectList.
  */
 uint32_t CAIShaman::FindNearby(int32_t *xp, int32_t *yp, uint32_t kind)
 {
     const int8_t *pairs = reinterpret_cast<const int8_t *>(0x0066E6EC);
     const uint8_t *dispatch = reinterpret_cast<const uint8_t *>(0x005145B8);
     const uint16_t *cellIds = *reinterpret_cast<const uint16_t *const *>(0x006829A4);
-    uint8_t *const *objects = reinterpret_cast<uint8_t *const *>(0x00738A4C);
 
     int32_t x0 = *xp;
     int32_t y0 = *yp;
@@ -299,7 +304,7 @@ uint32_t CAIShaman::FindNearby(int32_t *xp, int32_t *yp, uint32_t kind)
             return found;
 
         uint32_t id = cellIds[ny * width + nx];
-        uint8_t *obj = objects[id];
+        uint8_t *obj = ObjectBytes(id);
         if (obj == nullptr || obj[0xA] != 0x20)
             continue;
 

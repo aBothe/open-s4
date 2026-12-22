@@ -11,6 +11,7 @@
 #include "game/roles/IBuildingRole.hpp"
 #include "game/objects/ObjectBase.hpp"
 #include "msvc6_stream.h"
+#include "game/CObjectList.hpp"
 
 /* game globals and the vtable of the base */
 #define SIMPLE_TYPE_ID   GAME_VAR(int, 0x006293D8)   /* the role's type id (slot 0) */
@@ -35,7 +36,7 @@ void CSimpleBuildingRole::Slot5(game::simulation::ObjectBase *obj, uintptr_t *ou
     block[0x2CB] = static_cast<uint8_t>(*reinterpret_cast<const uint32_t *>(0x007D19C4u + group * 48u));
     ((void (CC_THISCALL *)(void *, void *, uint32_t))0x00429930)(this, out, group);
     if (byte1D == 1 && obj->word0C == 0x1B)
-        ((void (CC_THISCALL *)(void *, void *))0x004544B0)(reinterpret_cast<game::simulation::ObjectBase **>(0x00738A4C)[targetId], block + 0xC8);
+        ((void (CC_THISCALL *)(void *, void *))0x004544B0)(game::simulation::CObjectList::Instance()[targetId], block + 0xC8);
 }
 
 /* 0x438A70 (thiscall, one argument: the object; ret 4): virtual slot 6, the start. The base step (0x42A160) on the object;

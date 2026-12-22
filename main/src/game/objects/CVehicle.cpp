@@ -22,6 +22,7 @@
 #include "game/BucketUnlink.hpp"
 #include "game/CTextMsgHandler.hpp"
 #include "game/roles/RoleConstants.hpp"
+#include "game/CObjectList.hpp"
 
 namespace game::simulation {
 
@@ -547,7 +548,7 @@ int game::simulation::CVehicle::TurnToHeading(int dir)
 void game::simulation::CVehicle::TurnTowardObject(int id)
 {
     uint8_t *self = (uint8_t *)this;
-    uint8_t *target = GAME_VAR(uint8_t *, 0x00738A4C + 4 * id);
+    uint8_t *target = reinterpret_cast<uint8_t *>(game::simulation::CObjectList::Instance()[static_cast<unsigned>(id)]);
     uint32_t tpos = *(uint32_t *)(target + 0x18);
     uint32_t opos = *(uint32_t *)(self + 0x18);
     int dy = (int)((int32_t)tpos >> 16) - (int)((int32_t)opos >> 16);
@@ -1067,7 +1068,7 @@ uint32_t game::simulation::CVehicle::FindNearbyMarkedObject()
         if (id == 0) {
             continue;
         }
-        const uint8_t *obj = *reinterpret_cast<const uint8_t *const *>(0x00738A4C + 4 * id);
+        const uint8_t *obj = reinterpret_cast<const uint8_t *>(game::simulation::CObjectList::Instance()[id]);
         if (obj == nullptr || obj[0x0A] != 8) {
             continue;
         }
@@ -1103,7 +1104,7 @@ uint32_t game::simulation::CVehicle::FindNearbyWord0C17()
         if (id == 0) {
             continue;
         }
-        const uint8_t *obj = *reinterpret_cast<const uint8_t *const *>(0x00738A4C + 4 * id);
+        const uint8_t *obj = reinterpret_cast<const uint8_t *>(game::simulation::CObjectList::Instance()[id]);
         if (*reinterpret_cast<const uint16_t *>(obj + 0x0C) == 0x17) {
             return id;
         }
@@ -1156,7 +1157,7 @@ uint32_t game::simulation::CVehicle::FindOwnedNeighbour()
         if (id == 0) {
             continue;
         }
-        void *obj = *reinterpret_cast<void *const *>(0x00738A4C + 4 * id);
+        void *obj = game::simulation::CObjectList::Instance()[id];
         const uint32_t objRef = ((uint32_t(CC_THISCALL *)(void *))VFUNC(obj, 15))(obj);
         if (objRef != ownerRef) {
             continue;

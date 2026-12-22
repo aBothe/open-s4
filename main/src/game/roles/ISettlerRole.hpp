@@ -53,7 +53,7 @@ public:
     void SetWord22(uint16_t value);
 
     /* 0x4504B0 (thiscall, no arguments; ret 0): the position (+0x18) of the object whose id is the word at +0x22 (the
-       object table 0x738A4C at that id); 0 when the id is 0 or there is no object for it */
+       CObjectList at that id); 0 when the id is 0 or there is no object for it */
     game::map::MapPosition Word22ObjectPos() const;
 
     /* 0x459750 (thiscall, one argument: the settler; ret 4): true when the role has a target object (+0x20 non-zero);

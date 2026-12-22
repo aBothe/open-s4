@@ -2,7 +2,7 @@
  * @file AIObjectTable.cpp
  * @brief the AI's object table: the packed position of an object by id (namespace game::ai)
  * @details
- *   0x5082E0 (cdecl): the table at 0x738A4C holds a pointer per id; the packed position is the dword at +0x18 of the object.
+ *   0x5082E0 (cdecl): CObjectList holds a pointer per id; the packed position is the dword at +0x18 of the object.
  *   ObjectDword4 (0x508230, cdecl): 0 when the id is not positive or the object is missing, else the dword at +4 of the object.
  *   ObjectWordC (0x5082C0, the word at +0xC) and ObjectListKindIs11 (0x508940, the list's byte at +0xC is 0x11) serve the Geologists tick (0x505810) and the Pioneers tick (0x5061A0).
  *   ObjectFlag24Or25 (0x5082F0) and ObjectFlag25 (0x508310): bits 24 and 25 of field14 (+0x14); false for no object. ObjectFlag24Or25AndSerial (0x508330) adds a serial check (+0x04 equals the argument); it is the test of CAIAgentAttack::CheckTarget.
@@ -316,10 +316,10 @@ game::ai::taskforce::CAITaskForceMember *CC_CDECL S4R_AIObjectTable_AttachRecord
 }
 
 /* 0x508AB0 (cdecl, one argument, plain ret): the dword at +0x4C of object id when its type byte (+0xA) is 8, else -1 (also -1
- * for an empty id). Read straight from the object table at 0x738A4C. */
+ * for an empty id). Read straight from CObjectList. */
 uint32_t CC_CDECL S4R_AIObjectTable_Dword4C_508AB0(uint32_t id)
 {
-    const uint8_t *obj = *reinterpret_cast<const uint8_t *const *>(0x00738A4C + 4 * id);
+    const uint8_t *obj = reinterpret_cast<const uint8_t *>(game::simulation::CObjectList::Instance()[id]);
     if (obj == nullptr || obj[0xA] != 8)
         return 0xFFFFFFFFu;
     return *reinterpret_cast<const uint32_t *>(obj + 0x4C);

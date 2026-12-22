@@ -10,7 +10,7 @@ class MovingEntity;
 
 namespace game::simulation {
 
-/* 0x46E0D0: when the int at +0xA8 is positive and the object table (0x738A4C) has an object at that index, the object's virtual
+/* 0x46E0D0: when the int at +0xA8 is positive and the object table (CObjectList) has an object at that index, the object's virtual
    slot 31 (+0x7C) is called with this object's id word (+8, zero-extended); then 0x469C70 (ReleaseObjectTasks)
    runs with this. The name is a guess from the behaviour. */
 void NotifyOwnerObject(MovingEntity *self);

@@ -60,7 +60,7 @@ void CMushroomFarmerRole::QueueStep(game::simulation::ObjectBase *settler)
 }
 
 /* 0x450CD0 (thiscall, two arguments: the settler, the value; ret 8). Virtual slot 16. The role's target object (word20,
-   the object table at 0x738A4C) gets its slot 16 with the settler's id when the target is set; then the settler's slot 26
+   CObjectList) gets its slot 16 with the settler's id when the target is set; then the settler's slot 26
    runs with no arguments. Returns 0 (the original's `xor al, al`). */
 uint8_t CMushroomFarmerRole::Release(game::simulation::ObjectBase *settler, int value)
 {

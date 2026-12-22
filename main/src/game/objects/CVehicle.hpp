@@ -171,7 +171,7 @@ public:
        ring keeps its bit 0x80 and wraps in 16 steps. Returns the amount that is left over. The name is a guess. */
     uint32_t AdvanceTurn(uint32_t amount);
 
-    /* 0x46A280 (thiscall; ret 4): turns toward the object of the id (the table at 0x738A4C, its packed position at +0x18).
+    /* 0x46A280 (thiscall; ret 4): turns toward the object of the id (CObjectList, its packed position at +0x18).
        The direction from this vehicle's packed position to the target's is turned to (TurnToHeading), then the speed
        value of the typeData (+0x48) plus the distance goes to the virtual slot 3 of the object at 0xA32A28 + 0x20 (the
        arguments are 6, the value, this word +0x8, the id and the target position), the value at 0xA32A04 + 0x20 is

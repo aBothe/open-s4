@@ -8,12 +8,12 @@
 #include "game/roles/IBuildingRole.hpp"
 #include "game/objects/ObjectBase.hpp"
 #include "game/roles/buildings/BuildingConstants.hpp"
+#include "game/CObjectList.hpp"
 
 /* game globals and original functions */
 #define WORKSHOP_TYPE_ID       GAME_VAR(int, 0x00629474)                /* the role's type id (slot 0) */
 #define WORKSHOP_GFX()         static_cast<::resources::CGfxManager *>(GAME_VAR(void *, 0x00A32A1C))  /* the graphics manager */
 #define WORKSHOP_KIND          5                                        /* the kind number of the workshop (slot 28) */
-#define WORKSHOP_OBJECT_TABLE  ((game::simulation::ObjectBase *const *)0x00738A4C) /* the object table, one pointer per id */
 #define WORKSHOP_OBJECT_FLAG_10 0x10                                    /* bit 0x10 of the object's field14 (slot 18) */
 
 namespace game {
@@ -37,7 +37,7 @@ void CWorkshopBuildingRole::Slot5(game::simulation::ObjectBase *obj, uintptr_t *
     ((void (CC_THISCALL *)(void *, void *, uint32_t))0x00429930)(this, out, group);
     if (byte1D == 1) {
         const int offset = static_cast<int8_t>(reinterpret_cast<const uint8_t *>(tableEntry)[0x1DC]) * 16;
-        game::simulation::ObjectBase *target = reinterpret_cast<game::simulation::ObjectBase **>(0x00738A4C)[targetId];
+        game::simulation::ObjectBase *target = game::simulation::CObjectList::Instance()[targetId];
         ((void (CC_THISCALL *)(void *, void *))0x004544B0)(target, reinterpret_cast<uint8_t *>(out) + 0xC8 + offset);
     }
     uint8_t *record = reinterpret_cast<uint8_t *>(out) + 0x218;
@@ -146,7 +146,7 @@ bool CWorkshopBuildingRole::Slot11()
     if (id != 0) {
         void *logic = GAME_VAR(void *, 0x00A32A28);
         void *sub = *(void **)((uint8_t *)logic + 0x24);
-        const game::simulation::ObjectBase *target = reinterpret_cast<game::simulation::ObjectBase *const *>(0x00738A4Cu)[id];
+        const game::simulation::ObjectBase *target = game::simulation::CObjectList::Instance()[id];
         const uint32_t pos = *reinterpret_cast<const uint32_t *>(reinterpret_cast<const uint8_t *>(target) + 0x18);
         const int x = (int)(pos & 0xFFFFu);
         const int y = (int)pos >> 16;
@@ -172,7 +172,7 @@ uint32_t CWorkshopBuildingRole::FindIdWhereValue(int key)
         return 0;
     const uint32_t count = (uint32_t)(idsEnd - ids);
     for (uint32_t i = 0; i < count; ++i) {
-        game::simulation::ObjectBase *object = WORKSHOP_OBJECT_TABLE[ids[i]];
+        game::simulation::ObjectBase *object = game::simulation::CObjectList::Instance()[ids[i]];
         if (WorkshopSlot15Of(object) == key)
             return ids[i];
     }
@@ -186,7 +186,7 @@ bool CWorkshopBuildingRole::HasIdWhereValue(int key)
         return false;
     const uint32_t count = (uint32_t)(idsEnd - ids);
     for (uint32_t i = 0; i < count; ++i) {
-        game::simulation::ObjectBase *object = WORKSHOP_OBJECT_TABLE[ids[i]];
+        game::simulation::ObjectBase *object = game::simulation::CObjectList::Instance()[ids[i]];
         if (WorkshopSlot15Of(object) == key)
             return true;
     }
@@ -201,7 +201,7 @@ uint32_t CWorkshopBuildingRole::FindIdWhereValueAndByteSum(int key)
         return 0;
     const uint32_t count = (uint32_t)(idsEnd - ids);
     for (uint32_t i = 0; i < count; ++i) {
-        game::simulation::ObjectBase *object = WORKSHOP_OBJECT_TABLE[ids[i]];
+        game::simulation::ObjectBase *object = game::simulation::CObjectList::Instance()[ids[i]];
         if (WorkshopSlot15Of(object) != key)
             continue;
         const uint8_t *bytes = reinterpret_cast<const uint8_t *>(object);
@@ -222,7 +222,7 @@ void CWorkshopBuildingRole::SetIdsFlag10(int unused, uint8_t set)
     /* the original compares the index unsigned (cmp edx, ebp; jae): an end before the begin gives a huge count */
     const uint32_t count = (uint32_t)(idsEnd - ids);
     for (uint32_t i = 0; i < count; i++) {
-        game::simulation::ObjectBase *object = WORKSHOP_OBJECT_TABLE[ids[i]];
+        game::simulation::ObjectBase *object = game::simulation::CObjectList::Instance()[ids[i]];
         if (set != 0)
             object->field14 |= WORKSHOP_OBJECT_FLAG_10;
         else

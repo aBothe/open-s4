@@ -1,5 +1,5 @@
-/* game/ObjectTaskArm.cpp - the task arming functions and the kind handlers. The object is CObjectList::Instance()[id] (the table at
-   0x738A4C). Owner class not named; the owner is the object that the task dispatcher passes (dispatcher A: 0x43C630).
+/* game/ObjectTaskArm.cpp - the task arming functions and the kind handlers. The object is CObjectList::Instance()[id] (CObjectList).
+   Owner class not named; the owner is the object that the task dispatcher passes (dispatcher A: 0x43C630).
 
    ArmObjectTaskA (0x43F7C0) and ArmObjectTaskB (0x43F810), thiscall, one argument (the id; ret 4): set a flag byte and an id dword of
    the owner (+0x27C/+0x278 and +0x27D/+0x280), then write +0xB8 of the object g_objects[id] (4 or 3) through SetDwordB8 (0x468BC0,

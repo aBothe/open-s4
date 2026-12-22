@@ -9,6 +9,7 @@
 /* game/info/CSoldierInfo.cpp - the constructor and the slot-1 size function of the info record CSoldierInfo (vtable 0x005D7408,
    object 0x00794A20). Both are rebuilt from the original code: the constructor 0x004A8FA0, the size function
    0x004A8FC0. */
+#include "game/CObjectList.hpp"
 #include "game/info/CSoldierInfo.hpp"
 #include "game/info/CSoldierInfo.hpp"
 #include "engine/IEventEngine.hpp"
@@ -48,7 +49,7 @@ uint32_t CSoldierInfo::Command(CSoldierInfo *record, uint32_t flag)
     const uint16_t *ids = reinterpret_cast<const uint16_t *>(begin);
     for (uint32_t i = 0; i < selectedCount; ++i) {
         const uint32_t id = ids[i];
-        uint8_t *const object = *reinterpret_cast<uint8_t *const *>(0x00738A4Cu + 4u * id);
+        uint8_t *const object = reinterpret_cast<uint8_t *>(game::simulation::CObjectList::Instance()[id]);
         if (object == nullptr || object[0x0A] != 1) {
             continue;
         }

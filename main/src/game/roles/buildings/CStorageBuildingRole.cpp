@@ -8,6 +8,7 @@
 #include "game/roles/IBuildingRole.hpp"
 #include "game/objects/ObjectBase.hpp"
 #include "game/roles/buildings/BuildingConstants.hpp"
+#include "game/CObjectList.hpp"
 
 /* game globals and original functions */
 #define STORAGE_TYPE_ID        GAME_VAR(int, 0x006293E0)                /* the role's type id (slot 0) */
@@ -65,13 +66,13 @@ bool CStorageBuildingRole::ReturnTrueSlot10()
 }
 
 /* 0x439E40 (thiscall, no arguments; ret 0): virtual slot 11. An owner id of 0 gives true at once. Otherwise the owner object
-   (table 0x738A4C) gives its sector through 0x4202D0, the cell is the entry of 0x7798A4, and 0x49B2D0 gets (the owner id, j) for
+   (CObjectList) gives its sector through 0x4202D0, the cell is the entry of 0x7798A4, and 0x49B2D0 gets (the owner id, j) for
    j = 1 to 42; its results are not used. Returns true. */
 bool CStorageBuildingRole::Slot11()
 {
     if (ownerId == 0)
         return true;
-    void *object = reinterpret_cast<void **>(0x00738A4C)[ownerId];
+    void *object = game::simulation::CObjectList::Instance()[ownerId];
     const uint32_t sector = ((uint32_t (CC_THISCALL *)(void *))0x004202D0)(object);
     void *cell = GAME_VAR(void **, 0x007798A4)[sector];
     for (int j = 1; j < 0x2B; ++j)
@@ -127,7 +128,7 @@ int CStorageBuildingRole::KindSlot28()
 /* 0x43A400 (thiscall, two arguments: the object and the out block; ret 8): virtual slot 5. The base step (slot 4) on the
    object; the building image into the out block (0x586370: the kind is the object's low nibble at +0x20, the word at +0x0C,
    the flags 1, the role's job counters at +0x4C); then, for each id of the id vector (+0x1B0 to +0x1B4, 16-bit ids), the object
-   of the table 0x738A4C at that index, when its byte +0x49 is 1, gets its record (0x41A2A0, the record pointer, then 0x10 more
+   of CObjectList at that index, when its byte +0x49 is 1, gets its record (0x41A2A0, the record pointer, then 0x10 more
    bytes) from +0x218 of the out block onward. The byte +0x49 and the out block's layout are not named yet. */
 void CStorageBuildingRole::Slot5(game::simulation::ObjectBase *obj, uintptr_t *out)
 {

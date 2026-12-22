@@ -14,6 +14,7 @@
  */
 
 /* game/ai/CAITaskForce.cpp - CAITaskForce: destructors, the child list, the partner and the global list */
+#include "game/CObjectList.hpp"
 #include "s4.h"
 #include "game/ai/taskforce/CAITaskForce.hpp"
 #include "game/ai/taskforce/CAITaskForceEx.hpp"
@@ -951,7 +952,7 @@ int32_t CC_THISCALL S4R_CAITaskForceDerived_NearestObject_517650(game::ai::taskf
         S4R_AIMapCell_NearestSameCount_51DA40(out, a2, a3, 0x14, static_cast<uint32_t>(mask));
         if (out[0] == 0)
             return -1;
-        const uint8_t *obj = *reinterpret_cast<const uint8_t *const *>(0x00738A4C + 4 * out[0]);
+        const uint8_t *obj = reinterpret_cast<const uint8_t *>(game::simulation::CObjectList::Instance()[out[0]]);
         return *reinterpret_cast<const int32_t *>(obj + 0x18);
     }
     if (type == 6)

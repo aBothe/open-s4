@@ -28,7 +28,6 @@ namespace {
 #define HELPER_DST_TYPE      ((const void *)0x0062A028)
 /* 0x466840 (thiscall on the ferry, one argument: the settler's id; ret 4): the check that takes the event */
 #define HELPER_CHECK_466840  ((int (CC_THISCALL *)(void *, int))0x00466840)
-/* the object table: ObjectBase pointers indexed by id */
 
 }
 

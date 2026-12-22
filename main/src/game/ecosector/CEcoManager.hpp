@@ -165,7 +165,6 @@ public:
     uint32_t SetWord20OfIndexedEntry(int32_t value);     /* 0x4FBCE0 (slot 78, ret 4): kEntrySetWord20 on (value - Word20OfIndexedEntry()) with mode 1 */
     static const uint32_t kSectorChainRecords = 0x009A4690; /* 20-byte records by block sector (by * 64 + bx); the chain head word is at +8 for slot 11 */
     static const uint32_t kSectorChainHeadOffset = 8;      /* slot 11 reads the head id at +8 of the record; 0x51D1E0 reads it at +0 */
-    static const uint32_t kObjectTable = 0x00738A4C;       /* the object table by id (a pointer per id; id 0 is none) */
     static const uint32_t kVisitorSlot = 10;               /* the visitor's vtable slot called by slot 11 (+0x28) */
     static const uint32_t kMapWidth = 0x006829A8;          /* the map width in cells (the row stride of the cell grids) */
     static const uint32_t kCellEntryWords = 0x0083DC2C;   /* a word per cell (4 bytes apart, index (y << 6) + x): the record id used by Slot2 */

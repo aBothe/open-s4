@@ -25,6 +25,7 @@
 #include "game/objects/ObjectKind.hpp"
 #include "game/CEntityEvent.hpp"
 #include "game/map/CTiling.hpp"
+#include "game/CObjectList.hpp"
 
 namespace game::simulation {
 
@@ -492,10 +493,10 @@ void CBuilding::FootprintWalk()
     const uint16_t *grid2 = reinterpret_cast<const uint16_t *>(static_cast<uintptr_t>(*reinterpret_cast<const uint32_t *>(0x006829A4u)));
     uint16_t *flags = reinterpret_cast<uint16_t *>(static_cast<uintptr_t>(*reinterpret_cast<const uint32_t *>(0x00A094C8u)));
     const uint8_t *cellKinds = reinterpret_cast<const uint8_t *>(static_cast<uintptr_t>(*reinterpret_cast<const uint32_t *>(0x006829A0u)));
-    /* the lookup 0x402DB0 (cdecl, one argument) and the object of the table at 0x738A4C by index */
+    /* the lookup 0x402DB0 (cdecl, one argument) and the object of CObjectList by index */
     const auto lookup = [](uint32_t v) { return S4R_ObjectKind402DB0(v); };
     const auto objectOf = [](uint32_t index) {
-        return reinterpret_cast<void *>(static_cast<uintptr_t>(*reinterpret_cast<const uint32_t *>(0x00738A4Cu + 4u * index)));
+        return static_cast<void *>(game::simulation::CObjectList::Instance()[index]);
     };
     const auto slotOf = [](const void *obj, uint32_t offset) {
         return *reinterpret_cast<const uintptr_t *>(*reinterpret_cast<const uintptr_t *>(obj) + offset);
@@ -764,10 +765,10 @@ void game::simulation::CBuilding::RemoveFromWorld()
     objects.NotifyEach(reinterpret_cast<uint32_t>(&event));
     game::simulation::NotifyObjectIdsAndClear(&objects);
 
-    /* the object of the id at +0x46 (word46, the table at 0x738A4C) gets its virtual slot 16 with the id word */
+    /* the object of the id at +0x46 (word46, CObjectList) gets its virtual slot 16 with the id word */
     if (word46 != 0)
     {
-        void *const object = reinterpret_cast<void *const *>(0x00738A4Cu)[word46];
+        void *const object = game::simulation::CObjectList::Instance()[word46];
         void **const objectVtbl = *reinterpret_cast<void ***>(object);
         reinterpret_cast<void(CC_THISCALL *)(void *, int)>(objectVtbl[0x40 / 4])(object, static_cast<int>(id));
     }
@@ -1201,11 +1202,11 @@ void CC_THISCALL S4R_CBuilding_FootprintWalk41FE40(game::simulation::CBuilding *
     /* not a tail call: a jump at the end would hide this function's ret 0 from tools/checkrets.py */
     S4R_NO_TAIL_JUMP();
 }
-/* 0x402DB0 (cdecl, one argument; ret 0). The object of the table at 0x738A4C by index; the index when the object exists and its
+/* 0x402DB0 (cdecl, one argument; ret 0). The object of CObjectList by index; the index when the object exists and its
    kind byte (+0x0A) is 0x10, else 0. */
 uint32_t CC_CDECL S4R_ObjectKind402DB0(uint32_t index)
 {
-    const uint32_t obj = *reinterpret_cast<const uint32_t *>(0x00738A4Cu + 4u * index);
+    const uint32_t obj = static_cast<uint32_t>(reinterpret_cast<uintptr_t>(game::simulation::CObjectList::Instance()[index]));
     if (obj != 0u && *reinterpret_cast<const uint8_t *>(static_cast<uintptr_t>(obj) + 0xAu) == 0x10u) {
         return index;
     }

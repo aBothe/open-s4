@@ -1,5 +1,5 @@
 /* game/CellObjectList.hpp - the per-cell lists of objects (one per owner table, uint16 heads at table +0x130; links +0x28 prev, +0x2A next
-   in the object table 0x738A4C). An object in a list has bit 0x40 of field14 set. The cell lists of the table 0x7798A4 are
+   in the object table CObjectList). An object in a list has bit 0x40 of field14 set. The cell lists of the table 0x7798A4 are
    selected by the ecoSector of the TileRecord (by the cell word of 0x681DFC); the object's own index in its list
    comes from virtual slot 15 (+0x3C). The owner class and the names are guesses from the behaviour. Thiscall throughout. */
 #pragma once

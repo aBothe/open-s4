@@ -230,7 +230,7 @@ void CC_THISCALL S4R_CBuilding_AfterLoadStep(game::simulation::CBuilding *self);
 void CC_THISCALL S4R_CBuilding_RemoveFromMap41FBA0(game::simulation::CBuilding *self, uint32_t value); /* 0x41FBA0 (ret 4) */
 void CC_THISCALL S4R_CBuilding_MarkFootprint41F570(game::simulation::CBuilding *self); /* 0x41F570 (ret 0) */
 void CC_THISCALL S4R_CBuilding_FootprintWalk41FE40(game::simulation::CBuilding *self); /* 0x41FE40 (ret 0) */
-uint32_t CC_CDECL S4R_ObjectKind402DB0(uint32_t index); /* 0x402DB0 (cdecl, ret 0): the index when the object at 0x738A4C[index] has kind byte 0x10 (+0x0A), else 0 */
+uint32_t CC_CDECL S4R_ObjectKind402DB0(uint32_t index); /* 0x402DB0 (cdecl, ret 0): the index when the object at CObjectList[index] has kind byte 0x10 (+0x0A), else 0 */
 void CC_THISCALL S4R_FootprintBlockInit420250(void *block); /* 0x420250 (ret 0): initialises the footprint walk block (vector at +0, x at +4, y at +8) */
 void CC_THISCALL S4R_CBuilding_LogicUpdate(game::simulation::CBuilding *self);
 int32_t CC_THISCALL S4R_CBuilding_ReturnGlobal628180(game::simulation::CBuilding *self);

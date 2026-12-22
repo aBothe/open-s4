@@ -29,7 +29,7 @@ public:
     int TypeId();
 
     /* 0x4197A0 (thiscall, one argument: the pile, read from the stack; the second argument is not read; ret 8): virtual slot 2.
-       Takes the object of the table (0x738A4C) at the pile's word at +0x52, and calls its 0x420300 with the pile's
+       Takes the object of CObjectList at the pile's word at +0x52, and calls its 0x420300 with the pile's
        slot 15 (ObjectBase::ReturnZero15, 0x40D6F0) value */
     void Slot2(game::simulation::CPile *pile, void *unused);
 

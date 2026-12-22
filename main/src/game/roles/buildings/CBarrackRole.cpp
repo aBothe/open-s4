@@ -8,6 +8,7 @@
 #include "game/roles/buildings/CBarrackRole.hpp"
 #include "game/roles/IBuildingRole.hpp"
 #include "game/objects/ObjectBase.hpp"
+#include "game/CObjectList.hpp"
 
 /* game globals and original functions */
 #define BARRACK_TYPE_ID        GAME_VAR(int, 0x00628138)                /* the role's type id (slot 0) */
@@ -193,7 +194,7 @@ uint32_t game::roles::buildings::CBarrackRole::FindIdWhereValue(int key)
         return 0;
     const uint32_t count = static_cast<uint32_t>(idsEnd - ids);
     for (uint32_t i = 0; i < count; ++i) {
-        game::simulation::ObjectBase *object = reinterpret_cast<game::simulation::ObjectBase *const *>(0x00738A4C)[ids[i]];
+        game::simulation::ObjectBase *object = game::simulation::CObjectList::Instance()[ids[i]];
         void **vt = *reinterpret_cast<void ***>(object);
         if (((int32_t (CC_THISCALL *)(void *))vt[15])(object) == key)
             return ids[i];

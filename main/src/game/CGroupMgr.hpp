@@ -36,7 +36,7 @@ public:
     static void Save(CGroupMgr *group, io::stream::CMemStream *ar);
 
     /* 0x4746B0 (vtable slot 5; thiscall, three stack arguments (group, index, kind), ret 0xC; returns bool): the table object
-     * 0x738A4C[kind] must exist, have group (byte +0x20 >> 4) equal to group, and not have bit `index` in its slot-21 mask; the entry
+     * CObjectList[kind] must exist, have group (byte +0x20 >> 4) equal to group, and not have bit `index` in its slot-21 mask; the entry
      * (group, index) must hold fewer than 100 words. Otherwise, when the table's word at +0xC is 0x2C and its byte at +0xA is odd, the
      * entry's flag byte bit 0 must be clear and the mask must be zero; the table's slot 22 is called with (index << 12) | bit, slot 23 is
      * called with 0x800 on the table of each word in the entry, and bit 0 of the flag byte is set. Otherwise the table's slot 23 is called
@@ -44,14 +44,14 @@ public:
     bool AddWord(uint32_t group, uint32_t index, uint32_t kind);
 
     /* 0x4747E0 (vtable slot 6; thiscall, three stack arguments (group, index, kind), ret 0xC; returns bool): the table object
-     * 0x738A4C[kind] must exist, have group (byte +0x20 >> 4) equal to group, and have bit `index` in its slot-21 mask; else false.
+     * CObjectList[kind] must exist, have group (byte +0x20 >> 4) equal to group, and have bit `index` in its slot-21 mask; else false.
      * The word `kind` (low 16 bits) is removed from the entry (group, index) (+0x68: count, words from +4) by moving the last word into
      * its place. Then, when the table's word at +0xC is 0x2C and its byte at +0xA is odd, the table's slot 22 is called with 0 and bit 0
      * of the flag byte of the entry is cleared; the words of the entry are used as the kinds of tables that get their slot 24 called
      * with 0x800; when that condition is false, the table's slot 24 is called with 1 << index. Returns true. */
     bool RemoveWord(uint32_t group, uint32_t index, uint32_t kind);
 
-    /* 0x474900 (vtable slot 7; thiscall, one stack argument (kind), ret 4): the table object at 0x738A4C[kind] (none: nothing).
+    /* 0x474900 (vtable slot 7; thiscall, one stack argument (kind), ret 4): the table object at CObjectList[kind] (none: nothing).
      * group = its byte at +0x20 >> 4; mask = its virtual slot 21. For each bit i of the mask from 1 to 10, this object's slot 6 is called
      * with (group, i, kind); then the table's slot 22 is called with 0 */
     void ProcessTable(uint32_t kind);

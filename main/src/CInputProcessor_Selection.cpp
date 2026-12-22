@@ -357,7 +357,7 @@ void CC_CDECL S4R_CInputProcessor_ClampToRange(int *value, int lo, int hi)
     S4R_NO_TAIL_JUMP(); /* no tail jump: the thunk must end in its own ret (checkrets) */
 }
 
-/* 0x46C350 (stdcall, one stack argument: the object id; ret 4). An id above zero whose object is in the table at 0x738A4C
+/* 0x46C350 (stdcall, one stack argument: the object id; ret 4). An id above zero whose object is in CObjectList
    with kind 2 or 4 (byte +0x0A): when its flags have 0x200 or 0x400 (dword +0x14), the id is removed from the selection
    (RemoveId, 0x4AF230); then the object manager at 0xA32A2C kills the id (0x476070, thiscall, id and 0). */
 void CC_STDCALL S4R_CInputProcessor_RemoveAndKill46C350(uint32_t objectId)

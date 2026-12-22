@@ -133,7 +133,7 @@ public:
     void ReleaseGarrisonSlot(uint32_t id);
     /* 0x461DF0 (thiscall, one argument: the object id; ret 4; no virtual slot). When kDirectDamageByte is set, each garrison slot
        with the id gets flag4 = 1; counterD0 is incremented when HasGarrisonSlotKind2F(id), counterD1 when HasGarrisonSlotKind1(id).
-       The object of the id (table 0x738A4C) runs 0x526040, its cell word is cleared and its field14 gets 0x8000; for a kind 1 slot the
+       The object of the id (CObjectList) runs 0x526040, its cell word is cleared and its field14 gets 0x8000; for a kind 1 slot the
        cart's sector record gets 0x49A910 (wordC, -1), and a zero sector of the cart's cell returns without the stub. field14 bit 0x200
        calls 0x4AF230 on 0x794B98. Then 0x47A140 runs on this+0x98, slot 37 with 1. After the loop, 0x469D70 (a ret 4 stub) runs.
        The name is a guess. */
@@ -300,8 +300,8 @@ public:
     uint8_t  flag12A;        /* +0x12A: a byte set by SetFlag12A (0x461BD0) */
     uint8_t  pad12B[0x12C - 0x12B];
     int32_t  field12C;       /* +0x12C: a signed word (set to -1 by 0x460C1C, not rebuilt) */
-    int32_t  objectIdA;      /* +0x130: an object id (the table 0x738A4C); set by SetObjectIdA (0x461910), read by SetPending138 */
-    int32_t  objectIdB;      /* +0x134: an object id (the table 0x738A4C); set by SetObjectIdB (0x461A00) */
+    int32_t  objectIdA;      /* +0x130: an object id (the CObjectList); set by SetObjectIdA (0x461910), read by SetPending138 */
+    int32_t  objectIdB;      /* +0x134: an object id (the CObjectList); set by SetObjectIdB (0x461A00) */
     int32_t  pending138;     /* +0x138: a value set by SetPending138 (0x461B80) and read by GetPending138 (0x461BB0) */
     uint8_t  lastKind;       /* +0x13C: the kind kept by Step (0x460DF0) after a step; NotifyBuildings runs when it leaves 6 */
     uint8_t  flag13D;        /* +0x13D: a byte that AddGoods reads (its meaning is not known) */

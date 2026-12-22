@@ -2,6 +2,7 @@
  * @file CAINormalSectorAI_CollectSectorObjects.cpp
  * @brief CAINormalSectorAI::CollectSectorObjects (0x512530, thiscall, no arguments; namespace game::ai::sectors).
  */
+#include "game/CObjectList.hpp"
 #include "s4.h"
 #include "game/ai/sectors/CAINormalSectorAI.hpp"
 #include "game/ai/sectors/CAIKeyedRecordList.hpp"
@@ -11,10 +12,10 @@ namespace game::ai::sectors {
 
 namespace {
 
-/* the object of an id (the table 0x738A4C) */
+/* the object of an id (CObjectList) */
 const uint8_t *ObjectOfId(uint32_t id)
 {
-    return *reinterpret_cast<const uint8_t *const *>(0x00738A4C + 4 * id);
+    return reinterpret_cast<const uint8_t *>(game::simulation::CObjectList::Instance()[id]);
 }
 
 /* 0x508360 for the type 0xC: the object has type 0xC and one of the flags 0x3000000 */

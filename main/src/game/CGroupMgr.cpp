@@ -2,6 +2,7 @@
 #include "s4.h"
 #include "game/CGroupMgr.hpp"
 #include "io/stream/CMemStream.hpp"
+#include "game/CObjectList.hpp"
 
 /* the entries are 204 bytes (0xCC) apart from +0x68 */
 int32_t CGroupMgr::ValueAt68(uint32_t a, uint32_t b)
@@ -94,8 +95,8 @@ void CGroupMgr::Save(CGroupMgr *group, io::stream::CMemStream *ar)
 
 bool CGroupMgr::AddWord(uint32_t group, uint32_t index, uint32_t kind)
 {
-    void *const *tables = reinterpret_cast<void *const *>(0x00738A4C);
-    uint8_t *table = reinterpret_cast<uint8_t *>(tables[kind]);
+    game::simulation::CObjectList &objects = game::simulation::CObjectList::Instance();
+    uint8_t *table = reinterpret_cast<uint8_t *>(objects[kind]);
     if (table == nullptr)
         return false;
     if ((static_cast<uint32_t>(table[0x20]) >> 4) != group)
@@ -130,7 +131,7 @@ bool CGroupMgr::AddWord(uint32_t group, uint32_t index, uint32_t kind)
         int32_t words = *count;
         for (int32_t i = 0; i < words; ++i) {
             uint16_t word = *reinterpret_cast<uint16_t *>(entry + 4 + 2 * i);
-            void *other = tables[word];
+            void *other = objects[word];
             if (other != nullptr)
                 reinterpret_cast<VoidFn>(VFUNC(other, 23))(other, 0x800);
         }
@@ -145,8 +146,8 @@ bool CGroupMgr::AddWord(uint32_t group, uint32_t index, uint32_t kind)
 
 bool CGroupMgr::RemoveWord(uint32_t group, uint32_t index, uint32_t kind)
 {
-    void *const *tables = reinterpret_cast<void *const *>(0x00738A4C);
-    uint8_t *table = reinterpret_cast<uint8_t *>(tables[kind]);
+    game::simulation::CObjectList &objects = game::simulation::CObjectList::Instance();
+    uint8_t *table = reinterpret_cast<uint8_t *>(objects[kind]);
     if (table == nullptr)
         return false;
     if ((static_cast<uint32_t>(table[0x20]) >> 4) != group)
@@ -190,7 +191,7 @@ bool CGroupMgr::RemoveWord(uint32_t group, uint32_t index, uint32_t kind)
     int32_t n = *count;
     for (int32_t i = 0; i < n; ++i) {
         uint16_t word = *reinterpret_cast<uint16_t *>(entry + 4 + 2 * i);
-        void *other = tables[word];
+        void *other = objects[word];
         if (other != nullptr)
             reinterpret_cast<EndFn>(VFUNC(other, 24))(other, 0x800);
     }
@@ -199,8 +200,8 @@ bool CGroupMgr::RemoveWord(uint32_t group, uint32_t index, uint32_t kind)
 
 void CGroupMgr::ProcessTable(uint32_t kind)
 {
-    void *const *tables = reinterpret_cast<void *const *>(0x00738A4C);
-    uint8_t *table = reinterpret_cast<uint8_t *>(tables[kind]);
+    game::simulation::CObjectList &objects = game::simulation::CObjectList::Instance();
+    uint8_t *table = reinterpret_cast<uint8_t *>(objects[kind]);
     if (table == nullptr)
         return;
     uint32_t group = table[0x20] >> 4;

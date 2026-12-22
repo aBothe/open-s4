@@ -572,7 +572,7 @@ CC_THISCALL void S4R_CBuildingSiteRole_SetSiteSlotAndSize(game::roles::buildings
 /* 0x42C3B0 (thiscall, one argument: the object id; ret 4; not virtual): a helper of the site's slots (see the header) */
 void game::roles::buildings::CBuildingSiteRole::DecrementCountersOf(uint32_t id)
 {
-    game::simulation::ObjectBase *object = reinterpret_cast<game::simulation::ObjectBase *const *>(0x00738A4C)[id];
+    game::simulation::ObjectBase *object = CObjectList::Instance()[id];
     if (object->word0C == 2)
         --counter18D;
     else if (object->word0C == 3 && counter191 != 0)
@@ -648,7 +648,7 @@ CC_THISCALL void S4R_CBuildingSiteRole_DecrementCountersOf(game::roles::building
 /* 0x42AC60 (thiscall, no arguments; ret 0; not virtual): a helper of the site's slots (see the header) */
 uint32_t game::roles::buildings::CBuildingSiteRole::OwnerCellRecordWord()
 {
-    game::simulation::ObjectBase *owner = reinterpret_cast<game::simulation::ObjectBase *const *>(0x00738A4C)[ownerId];
+    game::simulation::ObjectBase *owner = CObjectList::Instance()[ownerId];
     if (owner == nullptr || reinterpret_cast<uint8_t *>(owner)[0x0A] != 8)
         return 0;
     const int32_t pos = *reinterpret_cast<const int32_t *>(reinterpret_cast<uint8_t *>(owner) + 0x4C);

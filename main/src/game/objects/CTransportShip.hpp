@@ -100,7 +100,7 @@ public:
        guarded task dispatches for the ship's id word at +0x08: when the byte +0xB4 is set and the table entry of the id at +0xAC is
        an object of kind 8, DispatchTaskKindA runs with that object's pointer (+0x58), the id and 1. When the byte +0xB5 is set, the
        same kind-8 test for the id at +0xA8 runs DispatchTaskKindA, and the test for the id at +0xAC runs DispatchTaskKindB. The
-       ids are looked up in the table at 0x738A4C; an id of 0 is skipped. Then, when the byte +0x124 is set, it is cleared and the
+       ids are looked up in CObjectList; an id of 0 is skipped. Then, when the byte +0x124 is set, it is cleared and the
        DrainIfAnyCount (0x468A40) runs. The name is a guess. */
     void DispatchPendingTasks();
 

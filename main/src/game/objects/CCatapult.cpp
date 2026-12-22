@@ -13,6 +13,7 @@
 #include "game/objects/CCatapult.hpp"
 #include "game/objects/CPile.hpp"
 #include "game/objects/ObjectBase.hpp"
+#include "game/CObjectList.hpp"
 
 namespace game::simulation {
 
@@ -133,7 +134,7 @@ void game::simulation::CCatapult::LoadFromNeighbourPile()
     if (id == 0) {
         return;
     }
-    void *pileObj = *reinterpret_cast<void *const *>(0x00738A4C + 4 * id);
+    void *pileObj = game::simulation::CObjectList::Instance()[id];
     uint8_t *pile = reinterpret_cast<uint8_t *>(pileObj);
     const int32_t freeCount = static_cast<int32_t>(pile[0x45]) - static_cast<int32_t>(pile[0x46]);
     const int32_t constant = ((int32_t(CC_THISCALL *)(void *))VFUNC(this, 57))(this);
@@ -177,7 +178,7 @@ uint32_t game::simulation::CCatapult::FindNeighbourCell(uint32_t unusedA, uint32
         const uint16_t cell = grid[static_cast<int32_t>(width) * ny + nx];
         bool found = true;
         if (cell != 0) {
-            const uint8_t *obj = *reinterpret_cast<uint8_t **>(0x738A4Cu + 4u * cell);
+            const uint8_t *obj = reinterpret_cast<const uint8_t *>(game::simulation::CObjectList::Instance()[cell]);
             if (obj[0xA] == 0) {
                 found = false;
             }
@@ -430,7 +431,7 @@ void game::simulation::CCatapult::ConvertEventIntoGoal(game::simulation::CEntity
         }
         const int32_t index = static_cast<int32_t>(*reinterpret_cast<const uint32_t *>(self + 0xCC));
         if (index > 0) {
-            game::simulation::ObjectBase *obj = reinterpret_cast<game::simulation::ObjectBase *const *>(0x00738A4Cu)[index];
+            game::simulation::ObjectBase *obj = game::simulation::CObjectList::Instance()[index];
             if (obj != nullptr && static_cast<uint8_t>(obj->kind) == 1) {
                 if (obj->word0C == 0x3C) {
                     void *role = *reinterpret_cast<void *const *>(reinterpret_cast<uint8_t *>(obj) + 0x64);
@@ -481,7 +482,7 @@ void game::simulation::CCatapult::Slot56(uint32_t objectId)
     if (index <= 0) {
         return;
     }
-    game::simulation::ObjectBase *obj = reinterpret_cast<game::simulation::ObjectBase *const *>(0x00738A4Cu)[index];
+    game::simulation::ObjectBase *obj = game::simulation::CObjectList::Instance()[index];
     if (obj == nullptr || static_cast<uint8_t>(obj->kind) != 1) {
         return;
     }

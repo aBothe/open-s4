@@ -548,17 +548,17 @@ uint32_t CEcoManager::Slot38(const void *record, uint32_t argument)
 
 /* 0x49A960 (thiscall, one stack argument: the index, ret 4; returns eax): the sum of the vtable slot 0x28 results over a chain of
    objects. The chain starts at the word of the index in the table at +0x130 (16-bit ids); each id is an index into the object table
-   0x738A4C, and the next id is the word at +0x2A of its object. The type of self is not named yet (the callers call it by address). */
+   (CObjectList), and the next id is the word at +0x2A of its object. The type of self is not named yet (the callers call it by address). */
 uint32_t CC_THISCALL S4R_EntryChainSum49A960(uint8_t *self, uint32_t index)
 {
     uint32_t id = *reinterpret_cast<const uint16_t *>(self + 0x130u + 2u * index);
     uint32_t sum = 0;
     while (id != 0) {
-        void *const object = reinterpret_cast<void *const *>(0x00738A4Cu)[id];
+        void *const object = game::simulation::CObjectList::Instance()[id];
         void *const vtable = *reinterpret_cast<void *const *>(object);
         const void *const slot = reinterpret_cast<void *const *>(vtable)[0x28u / 4u];
         sum += ((uint32_t(CC_THISCALL *)(void *))slot)(object);
-        id = *reinterpret_cast<const uint16_t *>(static_cast<const uint8_t *>(reinterpret_cast<void *const *>(0x00738A4Cu)[id]) + 0x2Au);
+        id = *reinterpret_cast<const uint16_t *>(reinterpret_cast<const uint8_t *>(game::simulation::CObjectList::Instance()[id]) + 0x2Au);
     }
     return sum;
 }
@@ -1018,7 +1018,7 @@ uint32_t CEcoManager::Slot15(void *object, uint32_t arg2, uint32_t selector)
 }
 
 /* 0x4F8A10 (slot 21, thiscall, two stack arguments, the first unused; ret 8): the sub-object at +0x58 of the object of the id
-   (the object table 0x738A4C, read as it is: no check for a missing object, as in the original), and its byte at +0x1D.
+   (CObjectList, read as it is: no check for a missing object, as in the original), and its byte at +0x1D.
    The original loads the id into eax, then writes the byte into al, so eax keeps the id's upper 24 bits: this does the same.
    For a building the sub-object is its IBuildingRole, and the byte is IBuildingRole::byte1D (+0x1D, named there only as
    "cleared by Init; printed by the dump"); the kind of the object is not checked here, so the raw offset is kept.
@@ -1154,7 +1154,7 @@ uint32_t CEcoManager::Slot24(uint32_t, uint32_t id)
 }
 
 /* 0x4F8E10 (slot 30, stdcall, four stack arguments, the first unused; ret 0x10). The original reads the object of the id from the
-   object table (0x738A4C, through CObjectList here) and never checks it for null. */
+   object list (CObjectList) and never checks it for null. */
 bool CEcoManager::Slot30(uint32_t, uint32_t id, uint32_t *lowWord, uint32_t *highWord)
 {
     *lowWord = 0;
@@ -1554,7 +1554,7 @@ uint32_t CEcoManager::ObjectAtCell(uint32_t unusedArg, int32_t x, int32_t y)
    the result is 1. Otherwise both outputs are 0 and the result is 0. */
 uint8_t CEcoManager::TryGetObjectPosition(uint32_t unusedArg, uint32_t id, uint32_t *x, int32_t *y)
 {
-    const uint8_t *obj = reinterpret_cast<const uint8_t *const *>(kObjectTable)[id];
+    const uint8_t *obj = reinterpret_cast<const uint8_t *>(game::simulation::CObjectList::Instance()[id]);
     if (obj != nullptr && obj[0xA] == 8 && (*reinterpret_cast<const uint32_t *>(obj + 0x14) & 0x4000000u) == 0) {
         const int32_t packed = *reinterpret_cast<const int32_t *>(obj + 0x18);
         *x = static_cast<uint32_t>(packed) & 0xFFFFu;
@@ -1577,7 +1577,7 @@ uint32_t CEcoManager::FindObjectInSector(void *visitor, int32_t arg2, int32_t po
     const uint32_t sector = static_cast<uint32_t>(position.BlockY() * 64 + position.BlockX());
     uint32_t id = *reinterpret_cast<const uint16_t *>(kSectorChainRecords + 20 * sector + kSectorChainHeadOffset);
     while (id != 0) {
-        const uint8_t *obj = reinterpret_cast<const uint8_t *const *>(kObjectTable)[id];
+        const uint8_t *obj = reinterpret_cast<const uint8_t *>(game::simulation::CObjectList::Instance()[id]);
         if (obj == nullptr || obj[0xA] != 8)
             return 0;
         void *const vtable = *reinterpret_cast<void *const *>(visitor);

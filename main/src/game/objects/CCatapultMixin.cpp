@@ -98,7 +98,7 @@ int RoleIdOf(game::roles::ISettlerRole *role)
 }
 
 /* 0x464250 (thiscall, one stack argument, not read; ret 4): virtual slot 4. The index word (+0x1C of the mixin, owner+0xCC) is
-   read signed; an index above zero takes the object of the shared list (0x738A4C). An object of kind 1 with the role id 0x14
+   read signed; an index above zero takes the object of the shared list (CObjectList). An object of kind 1 with the role id 0x14
    runs the donkey helper 0x449050 (the original, not rebuilt) with the owner's slot 35 result for (1, index). An object of kind 1
    with the role id 1 gets the owner's slot 35 result for (1, the owner's word +8) as its carrier target (the role is re-read
    after the donkey step, as the original does). Then the owner's record ring steps (0x46A420), on every path. */

@@ -11,6 +11,7 @@
 #include "s4.h"
 #include "game/objects/MovingEntity.hpp"
 #include "game/EntityAction.hpp"
+#include "game/CObjectList.hpp"
 
 namespace game::simulation {
 
@@ -204,7 +205,7 @@ void CC_THISCALL S4R_MovingEntity_HandleEvent46E230(void *self, void *event)
             *reinterpret_cast<uint32_t *>(entity + 0x14u) = flags;
             break;
         }
-        const uint32_t object = *reinterpret_cast<const uint32_t *>(uintptr_t(0x00738A4Cu) + 4u * idValue);
+        const uint32_t object = static_cast<uint32_t>(reinterpret_cast<uintptr_t>(game::simulation::CObjectList::Instance()[idValue]));
         uint32_t target = 0;
         if (object != 0) {
             const uint8_t objectKind = *reinterpret_cast<const uint8_t *>(object + 0x0Au);

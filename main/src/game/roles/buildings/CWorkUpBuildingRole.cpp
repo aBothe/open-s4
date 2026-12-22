@@ -130,11 +130,11 @@ void CWorkUpBuildingRole::Slot5(game::simulation::ObjectBase *obj, uintptr_t *ou
     StoreLevelImage(WORKUP_GFX(), *this, out);
     ((void (CC_THISCALL *)(void *, void *, uint32_t))0x00429930)(this, out, group);
     if (byte1D == 1) {
-        game::simulation::ObjectBase *target = reinterpret_cast<game::simulation::ObjectBase **>(0x00738A4C)[targetId];
+        game::simulation::ObjectBase *target = CObjectList::Instance()[targetId];
         ((void (CC_THISCALL *)(void *, void *))0x004544B0)(target, reinterpret_cast<uint8_t *>(out) + 0xC8);
     }
     uint8_t *record = reinterpret_cast<uint8_t *>(out) + 0x218;
-    game::simulation::ObjectBase *found = reinterpret_cast<game::simulation::ObjectBase **>(0x00738A4C)[word17E];
+    game::simulation::ObjectBase *found = CObjectList::Instance()[word17E];
     if (reinterpret_cast<const uint8_t *>(found)[0x49] == 1) {
         ((void (CC_STDCALL *)(void *))0x0041A2A0)(record);
         record += 0x10;

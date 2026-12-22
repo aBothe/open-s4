@@ -11,7 +11,7 @@ class ObjectBase;
 
 namespace game::map {
 
-/* the object on a cell: the cell's id in the object store (Landscape::ObjectStore) indexes the object table (0x738A4C).
+/* the object on a cell: the cell's id in the object store (Landscape::ObjectStore) indexes the object table (CObjectList).
    Returns null when the cell has no object (id 0). */
 simulation::ObjectBase *ObjectOnCell(CellIndex cell);
 

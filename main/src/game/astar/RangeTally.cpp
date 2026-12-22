@@ -2,6 +2,7 @@
  * @file RangeTally.cpp
  * @brief RangeTally (RangeTally.hpp): the object tally of a range, at 0x51D530.
  */
+#include "game/CObjectList.hpp"
 #include "s4.h"
 #include "game/astar/RangeTally.hpp"
 #include "game/astar/RangeCells.hpp"
@@ -11,10 +12,10 @@ namespace game::astar {
 
 namespace {
 
-/* the object table 0x738A4C: the object of an id */
+/* the object of an id (CObjectList) */
 const uint8_t *ObjectOfId(uint32_t id)
 {
-    return *reinterpret_cast<const uint8_t *const *>(0x00738A4C + 4 * id);
+    return reinterpret_cast<const uint8_t *>(game::simulation::CObjectList::Instance()[id]);
 }
 
 /* the sector of a tile record (the low word of the dword at +0 of the record at 0x9040FC, 20 bytes each) */

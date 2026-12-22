@@ -11,6 +11,7 @@
  * AIMapCells.cpp - the readers listed in AIMapCells.hpp. Each one reads a table of the map and returns a word, a bit or a
  * flag. The original code is a leaf with no calls (checked from the disassembly).
  */
+#include "game/CObjectList.hpp"
 #include "game/map/TileRecord.hpp"
 #include "s4.h"
 #include "game/ai/AIMapCells.hpp"
@@ -148,7 +149,7 @@ uint32_t CC_CDECL S4R_AIMapCell_IsRock(uint32_t cell)
 /* 0x51D1E0 (cdecl, ret): the candidate search around (x, y). The cell's record count n is the low word of its record
  * (cell word at 0x681DFC[y * width + x], TileRecord of that word). The blocks of the 5 x 5 window come from
  * BlockList::Collect (0x51C3E0, the same routine). For each block, the sector word at 0x9A4690 + 20 * (by * 64 + bx) starts
- * a chain of objects (the table at 0x738A4C, the next id at +0x1E); an object counts when its flags have (flags & 0xF) == 0
+ * a chain of objects (CObjectList, the next id at +0x1E); an object counts when its flags have (flags & 0xF) == 0
  * and bits 8 and 0x2000000 set, its kind bit (1 << (byte at +0x20 >> 4)) >> 1 is in the mask, and its cell's record count
  * equals n. Each such object adds one to the count (the return value), and the nearest one by HexDistance (the first on a
  * tie) is written to *best as its packed position (y << 16 | x; -1 when none). */
@@ -172,7 +173,7 @@ int32_t S4R_AIMapCell_CandidateSearch_51D1E0(int32_t x, int32_t y, int32_t radiu
             const int32_t sector = by * 64 + bx;
             uint32_t oid = *reinterpret_cast<const uint16_t *>(0x009A4690 + 20 * sector);
             while (oid != 0) {
-                const uint8_t *obj = *reinterpret_cast<const uint8_t *const *>(0x00738A4C + 4 * oid);
+                const uint8_t *obj = reinterpret_cast<const uint8_t *>(game::simulation::CObjectList::Instance()[oid]);
                 const uint32_t flags = *reinterpret_cast<const uint32_t *>(obj + 0x14);
                 if ((flags & 0xF) == 0 && (flags & 0x2000100) == 0x2000100) {
                     const int32_t shift = obj[0x20] >> 4;
@@ -204,7 +205,7 @@ int32_t S4R_AIMapCell_CandidateSearch_51D1E0(int32_t x, int32_t y, int32_t radiu
 
 /* 0x51CAE0 (cdecl, five arguments: x, y, radius, kindMask, flagMask; plain ret): the nearest candidate object near (x, y).
  * BlockList::Collect (0x51C3E0) gives the blocks of the 5 x 5 window around the position. For each block the sector word at
- * 0x9A4690 + 20 * (by * 64 + bx) starts a chain of objects (the table at 0x738A4C, the next id at +0x1E). An object is a
+ * 0x9A4690 + 20 * (by * 64 + bx) starts a chain of objects (CObjectList, the next id at +0x1E). An object is a
  * candidate when bit (dword at +0x14 & 0xF) of kindMask is set and the bit ((1 << (byte at +0x20 >> 4)) >> 1) of flagMask is
  * set. The nearest candidate by HexDistance (the first on a tie; the initial best is 0x4000) gives its packed position
  * (y << 16 | x) when its distance is at most the radius; otherwise the result is -1. */
@@ -219,7 +220,7 @@ int32_t CC_CDECL S4R_AIMapCell_Search_51CAE0(int32_t x, int32_t y, int32_t radiu
         const int32_t sector = list.cells[k].y * 64 + list.cells[k].x;
         uint32_t oid = *reinterpret_cast<const uint16_t *>(0x009A4690 + 20 * sector);
         while (oid != 0) {
-            const uint8_t *obj = *reinterpret_cast<const uint8_t *const *>(0x00738A4C + 4 * oid);
+            const uint8_t *obj = reinterpret_cast<const uint8_t *>(game::simulation::CObjectList::Instance()[oid]);
             const uint32_t kind = *reinterpret_cast<const uint32_t *>(obj + 0x14);
             if ((kindMask & (1u << (kind & 0xF))) != 0) {
                 const uint32_t bit = static_cast<uint32_t>((1 << (obj[0x20] >> 4)) >> 1);
@@ -323,7 +324,7 @@ int32_t S4R_AIMapCell_NearestSameCount_51DA40(int32_t *out, int32_t x, int32_t y
         const int32_t sector = by * 64 + bx;
         uint32_t oid = *reinterpret_cast<const uint16_t *>(0x009A4698 + 20 * sector);
         while (oid != 0) {
-            const uint8_t *obj = *reinterpret_cast<const uint8_t *const *>(0x00738A4C + 4 * oid);
+            const uint8_t *obj = reinterpret_cast<const uint8_t *>(game::simulation::CObjectList::Instance()[oid]);
             const uint32_t flags = *reinterpret_cast<const uint32_t *>(obj + 0x14);
             if ((flags & 0xF) == 0xC && (flags & 0x2000000) != 0) {
                 const int32_t shift = obj[0x20] >> 4;

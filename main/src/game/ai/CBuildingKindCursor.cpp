@@ -2,6 +2,7 @@
  * @file CBuildingKindCursor.cpp
  * @brief CBuildingKindCursor (CBuildingKindCursor.hpp): the start of the building-kind cursor.
  */
+#include "game/CObjectList.hpp"
 #include "s4.h"
 #include "game/ai/CBuildingKindCursor.hpp"
 #include "game/CBuildingLists.hpp"
@@ -31,7 +32,7 @@ uint32_t CBuildingKindCursor::Begin()
    cursor advances; the first object with the bit clear is returned, and 0 when the cursor is done. */
 uint32_t CBuildingKindCursor::Next()
 {
-    auto objectAt = [](uint32_t id) { return *reinterpret_cast<uint8_t *const *>(0x00738A4C + 4 * static_cast<uint32_t>(id)); };
+    auto objectAt = [](uint32_t id) { return reinterpret_cast<uint8_t *>(game::simulation::CObjectList::Instance()[id]); };
     auto chainNext = [&objectAt](uint32_t id) {
         return static_cast<uint32_t>(*reinterpret_cast<const uint16_t *>(objectAt(id) + 0x2A));
     };

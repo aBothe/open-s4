@@ -12,6 +12,7 @@
 #include "game/roles/buildings/CMilitaryBuildingRole.hpp"
 #include "game/roles/buildings/BuildingTypeTable.hpp"
 #include "game/objects/ObjectBase.hpp"
+#include "game/CObjectList.hpp"
 
 /* game globals and original functions */
 #define MILITARY_TYPE_ID     GAME_VAR(int, 0x006291E4)              /* the role's type id (slot 0) */
@@ -143,14 +144,14 @@ uint8_t CMilitaryBuildingRole::ReturnField180(int32_t unused)
 }
 
 /* 0x433120 (thiscall, one argument: the count; ret 4; slot 27). Returns the count clamped by 0x4297D0, or 0 when it is not positive.
-   For a positive count, the object of ownerId (the object table at 0x738A4C) is checked: when it is of kind 8 and the flag 0x4000000 of
+   For a positive count, the object of ownerId (CObjectList) is checked: when it is of kind 8 and the flag 0x4000000 of
    its field14 is clear, and the byte at +0x21 is above the count, 0x432AE0 is called with the difference and the flag 0. */
 int32_t CMilitaryBuildingRole::Slot27(int32_t size)
 {
     const int32_t count = ((int32_t (CC_STDCALL *)(int32_t))0x004297D0)(size);
     if (count <= 0)
         return 0;
-    game::simulation::ObjectBase *object = reinterpret_cast<game::simulation::ObjectBase **>(0x00738A4C)[ownerId];
+    game::simulation::ObjectBase *object = game::simulation::CObjectList::Instance()[ownerId];
     if (object != nullptr && static_cast<int>(object->kind) == 8 && (object->field14 & 0x4000000) == 0) {
         const int32_t difference = static_cast<int32_t>(reinterpret_cast<const uint8_t *>(object)[0x21]) - count;
         if (difference > 0)

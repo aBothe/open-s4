@@ -4,12 +4,13 @@
  * forwarder returns the target's eax. */
 #include "s4.h"
 #include "game/objects/ObjectSubobjectForward.hpp"
+#include "game/CObjectList.hpp"
 
 namespace {
 
 uint32_t ForwardToSubobject(uint32_t target, uint32_t a, uint32_t b, uint32_t id)
 {
-    const uint32_t object = *reinterpret_cast<const uint32_t *>(0x00738A4Cu + 4u * id);
+    const uint32_t object = static_cast<uint32_t>(reinterpret_cast<uintptr_t>(game::simulation::CObjectList::Instance()[id]));
     const uint32_t sub = *reinterpret_cast<const uint32_t *>(static_cast<uintptr_t>(object) + 0x58u);
     return ((uint32_t(CC_THISCALL *)(void *, uint32_t, uint32_t))static_cast<uintptr_t>(target))(
         reinterpret_cast<void *>(static_cast<uintptr_t>(sub)), a, b);

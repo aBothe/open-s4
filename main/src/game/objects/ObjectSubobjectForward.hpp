@@ -1,5 +1,5 @@
 /* game/objects/ObjectSubobjectForward.hpp - six cdecl forwarders at 0x4268D0..0x426970 (ObjectSubobjectForward.cpp). Each takes
- * (a, b, id): the object of table 0x738A4C at id, its sub-object at +0x58 is the this of a thiscall to its own target with
+ * (a, b, id): the object of CObjectList at id, its sub-object at +0x58 is the this of a thiscall to its own target with
  * (a, b). The result is the target's eax. */
 #ifndef S4R_OBJECTSUBOBJECTFORWARD_HPP
 #define S4R_OBJECTSUBOBJECTFORWARD_HPP

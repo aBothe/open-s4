@@ -17,6 +17,7 @@
 #include "game/objects/DrawRecordConstants.hpp"
 #include "game/info/CVehicleLoadInfo.hpp"
 #include "game/objects/DrawRecordConstants.hpp"
+#include "game/CObjectList.hpp"
 
 namespace game::simulation {
 
@@ -298,7 +299,7 @@ void game::simulation::CTransportShip::ClearSecondaryIdAndDispatch()
         return;
 
     /* the table entry is read without the zero check of TransportObjectOfId, as the original does */
-    const uint8_t *obj = *reinterpret_cast<const uint8_t *const *>(static_cast<uintptr_t>(0x00738A4Cu) + 4u * id);
+    const uint8_t *obj = reinterpret_cast<const uint8_t *>(game::simulation::CObjectList::Instance()[id]);
     if (obj != nullptr && obj[0x0A] != 8)
         obj = nullptr;
     /* with a null object this reads [0x58] as the original does (a fault on Windows) */
@@ -413,13 +414,13 @@ void CC_THISCALL S4R_CTransportShip_StepTimerAndWalker(game::simulation::CTransp
 }
 
 
-/* the object of an id: the table at 0x738A4C has one pointer per id (4 bytes each); an id of 0 gives no object */
+/* the object of an id: CObjectList has one pointer per id (4 bytes each); an id of 0 gives no object */
 static const uint8_t *TransportObjectOfId(uint32_t id)
 {
     if (id == 0) {
         return nullptr;
     }
-    return *reinterpret_cast<const uint8_t *const *>(static_cast<uintptr_t>(0x00738A4Cu) + 4u * id);
+    return reinterpret_cast<const uint8_t *>(game::simulation::CObjectList::Instance()[id]);
 }
 
 /* 0x468930 (see CTransportShip.hpp): the three task dispatches and the flag helper. The objects are the table entries of the

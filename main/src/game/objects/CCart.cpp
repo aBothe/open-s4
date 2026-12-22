@@ -22,7 +22,7 @@
  *   (0x461BD0).
  *   ReleaseGarrison (0x462140, thiscall, ret 0; a name by its behaviour, the callers are ReleaseCargo and
  *   ReleaseGarrisonAndPlans): for each garrison slot (the list is read again at every step), the entity of the slot's id
- *   (the object table 0x738A4C) gets tasks through its vtable slot 20 (0x50). A flagged slot gets two tasks (types 0x19
+ *   (CObjectList) gets tasks through its vtable slot 20 (0x50). A flagged slot gets two tasks (types 0x19
  *   and 0x11 / sub 0xD) one hex step from the cart (the step table 0x66E70C, index (heading + 3) % 6). An unflagged slot
  *   gets one task of type 9 with the cart's id; when the entity's word0C is 1 it is pushed to its eco sector (slot 1, the
  *   sector table 0x7798A4) or, when the cell's sector is 0, its id is released (CMapObjectMgr::ReleaseId 0x455550). The
@@ -96,7 +96,6 @@ namespace game::simulation {
 #define CELL_SLOT_INDEX     PILE_CELL_IDS
 #define ECO_SECTOR_TABLE    ((game::ecosector::CEcoSector **)0x007798A4) /* an inline array of pointers: the original indexes it directly */
 #define CELL_OBJECT_WORDS   GAME_VAR(uint16_t *, 0x00681E08)
-#define OBJECT_TABLE        ((game::simulation::ObjectBase **)0x00738A4C) /* an inline array of pointers, indexed directly by the original */
 
 /* the helper 0x461BE0 of Step (thiscall, no arguments; not rebuilt yet; it has an SEH frame) */
 #define FUN_00461BE0_CartHelperA ((void (CC_THISCALL *)(void *))0x00461BE0)
@@ -426,7 +425,7 @@ void CCart::LockGarrisonSlot(uint32_t id)
             if (HasGarrisonSlotKind1(id))
                 counterD1++;
 
-            game::simulation::ObjectBase *obj = OBJECT_TABLE[id];
+            game::simulation::ObjectBase *obj = game::simulation::CObjectList::Instance()[id];
             FUN_00526040_Stub(obj);
             CELL_OBJECT_WORDS[obj->CellIndex()] = 0;
             obj->field14 |= 0x8000;
@@ -510,7 +509,7 @@ uint32_t CCart::SearchFreeCell(uint32_t, uint32_t)
         const int32_t x = x0 + dx;
         const int32_t y = y0 + dy;
         const uint32_t id = CELL_OBJECT_WORDS[width * y + x];
-        if (id == 0u || reinterpret_cast<const uint8_t *>(OBJECT_TABLE[id])[0xA] != 0) {
+        if (id == 0u || reinterpret_cast<const uint8_t *>(game::simulation::CObjectList::Instance()[id])[0xA] != 0) {
             return (static_cast<uint32_t>(y) << 16) + static_cast<uint32_t>(x);
         }
         k = q + 1;
@@ -541,7 +540,7 @@ uint32_t CCart::SearchFreeCellSecondRing(uint32_t, uint32_t)
         const int32_t x = x0 + dx;
         const int32_t y = y0 + dy;
         const uint32_t id = CELL_OBJECT_WORDS[width * y + x];
-        if (id == 0u || reinterpret_cast<const uint8_t *>(OBJECT_TABLE[id])[0xA] != 0) {
+        if (id == 0u || reinterpret_cast<const uint8_t *>(game::simulation::CObjectList::Instance()[id])[0xA] != 0) {
             return (static_cast<uint32_t>(y) << 16) + static_cast<uint32_t>(x);
         }
         k = q + 1;

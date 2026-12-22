@@ -1,5 +1,5 @@
 /* game/objects/ObjectPairOwner.cpp - the object pair check of 0x43CB10 (thiscall: this is ecx, one stack argument: the first
- * object id; ret 4). The second id is the word at this+6. Both objects come from the table at 0x738A4C (object pointer by id).
+ * object id; ret 4). The second id is the word at this+6. Both objects come from CObjectList (object pointer by id).
  * Returns true when:
  *   - the first object has kind 8 (byte +0x0A) and the second has kind 8 too (else it is treated as absent);
  *   - both objects have flag 0x2000000 (dword +0x14);
@@ -11,12 +11,13 @@
  */
 #include "s4.h"
 #include "game/objects/ObjectPairOwner.hpp"
+#include "game/CObjectList.hpp"
 
 namespace {
 
 uint32_t ObjectAt(uint32_t id)
 {
-    return *reinterpret_cast<const uint32_t *>(0x00738A4Cu + 4u * id);
+    return static_cast<uint32_t>(reinterpret_cast<uintptr_t>(game::simulation::CObjectList::Instance()[id]));
 }
 
 uint32_t DwordAt(uint32_t addr)
