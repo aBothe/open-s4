@@ -10,9 +10,13 @@
 #include "s4.h"
 #include "engine/gfxengine/GfxEngineGlobals.hpp"
 #include "engine/gfxengine/GfxDevice.hpp"
+#include "engine/gfxengine/GfxDevice_InitHardware.hpp"
 #include "engine/gfxengine/RebuiltGfxEngine.hpp"
 #include "engine/gfxengine/landscape/Draw.hpp"
 #include "engine/gfxengine/landscape/Grid.hpp"
+#include "engine/gfxengine/landscape/VertexBuffer.hpp"
+#include "engine/gfxengine/landscape/VertexTemplates.hpp"
+#include "engine/gfxengine/camera/CameraDraw.hpp"
 
 namespace engine::gfxengine {
 
@@ -128,6 +132,19 @@ void CC_CDECL HookLandscapeGridSet(uint32_t mode, int32_t columnsPlusOne, int32_
 {
     landscape::Grid::Set(mode, columnsPlusOne, rowsPlusOne, flags);
 }
+/* 0x18C2C240: the camera window draw, cdecl, two stack arguments (camera/CameraDraw.cpp) */
+bool CC_CDECL HookCameraDraw(uint32_t arg1, uint32_t arg2) { return camera::CameraDraw::Run(arg1, arg2); }
+/* 0x18C27780: thiscall with an unused this and one unused stack argument (ret 4) */
+void CC_STDCALL HookVertexTemplates(uint32_t arg) { landscape::VertexTemplates::Build(arg); }
+/* 0x18C27890: no stack arguments (this is unused) */
+void CC_CDECL HookResetTextureSlot() { landscape::VertexTemplates::ResetTextureSlot(); }
+/* 0x18C2BA60: thiscall on the device object, whose first dword is the vertex buffer (ret 4) */
+bool CC_THISCALL HookVertexBuffer(uint32_t *bufferSlot, int32_t count)
+{
+    return landscape::VertexBuffer::Allocate(bufferSlot, count);
+}
+/* 0x18C0DEA0: the hardware init, thiscall on the device object */
+bool CC_THISCALL HookInitHardware(GfxDevice *self) { return InitHardware(self); }
 bool CC_STDCALL HookIsCursorVisible(IGfxEngine *self) { return RebuiltGfxEngine::From(self)->IsCursorVisible(); }
 bool CC_STDCALL HookIsCursorFixed(IGfxEngine *self) { return RebuiltGfxEngine::From(self)->IsCursorFixed(); }
 bool CC_STDCALL HookIsHardwareEngine(IGfxEngine *self) { return RebuiltGfxEngine::From(self)->IsHardwareEngine(); }
@@ -183,6 +200,11 @@ const GfxHook kGfxHooks[] = {
     {0x18C0FA60, {0xA1, 0xF4, 0x64, 0xC6, 0x18}, (void *)HookFixCursor, "FixCursor"},
     {0x18C0F850, {0xA1, 0xD4, 0x8F, 0xC3, 0x18}, (void *)HookShowFrame, "ShowFrame"},
     {0x18C2E89A, {0x60, 0x8B, 0x44, 0x24, 0x24}, (void *)HookLandscapeGridSet, "LandscapeGridSet"},
+    {0x18C2C240, {0x81, 0xEC, 0xF0, 0x00, 0x00}, (void *)HookCameraDraw, "CameraDraw"},
+    {0x18C27780, {0x83, 0xEC, 0x78, 0xA0, 0xCC}, (void *)HookVertexTemplates, "VertexTemplates"},
+    {0x18C27890, {0xA1, 0x04, 0x08, 0xCA, 0x18}, (void *)HookResetTextureSlot, "ResetTextureSlot"},
+    {0x18C2BA60, {0x53, 0x56, 0x8B, 0xF1, 0x33}, (void *)HookVertexBuffer, "VertexBuffer"},
+    {0x18C0DEA0, {0x64, 0xA1, 0x00, 0x00, 0x00}, (void *)HookInitHardware, "HardwareInit"},
     /* IsResolutionPossible (0x18C0FC90) is rebuilt in RebuiltGfxEngine but NOT hooked: with its hook the game crashed in
      * DDRAW.dll right after "gfx engine created" (access violation at 0xA). Add its entry back once that is fixed. */
 };
