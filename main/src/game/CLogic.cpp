@@ -57,9 +57,6 @@ using game::simulation::CLogic;
 
 /* the selection (object at 0x794B98): +0x50 mode; the std::vector<uint16_t> of object ids is the msvc6::Vector at 0x794C08
    (allocator +0, first +4, last +8, end +0xC: the original loads 0x794C08 as the vector's this pointer) */
-#define g_selectionMode    (game::CInputProcessor::Instance().selectionMode)
-#define g_selectionBegin   (game::CInputProcessor::Instance().selectedIds.first)
-#define g_selectionEnd     (game::CInputProcessor::Instance().selectedIds.last)
 
 /* the map: size x size cells */
 #define g_mapLevel         GAME_VAR(uint8_t *, 0x00681E0C) /* high nibble set: fixed; low nibble: level */
@@ -168,7 +165,7 @@ void CLogic::UpdateCursor()
 {
     if (!S4R_CStateGame_ClockRunning(reinterpret_cast<game::states::game::CStateGame *>(reinterpret_cast<char * &>(game::states::game::CStateGame::Current()))))
         return;
-    int mode = g_selectionMode;
+    int mode = game::CInputProcessor::Instance().selectionMode;
     if (mode == 4 || mode == 5 || mode == 6)
         return;
     if (mode == 3) {
@@ -183,8 +180,8 @@ void CLogic::UpdateCursor()
         CursorShape(0x22);
         return;
     }
-    uint16_t *first = g_selectionBegin;
-    if (!first || ((char *)g_selectionEnd - (char *)first) / 2 == 0) {
+    uint16_t *first = game::CInputProcessor::Instance().selectedIds.first;
+    if (!first || ((char *)game::CInputProcessor::Instance().selectedIds.last - (char *)first) / 2 == 0) {
         /* nothing selected: the normal cursor, unless shapes 6 or 7 are shown */
         int shape = engine::IGfxEngine::Current()->GetCursorShape();
         if (shape == 6 || shape == 7)
@@ -277,7 +274,7 @@ void CLogic::UpdateAmbientSound()
 void CLogic::Update()
 {
     /* a player who has left the game loses the selection */
-    if (!g_playerActive(::game::PlayerTable::Get().LocalPlayer()) && g_selectionBegin && (g_selectionEnd - g_selectionBegin) != 0)
+    if (!g_playerActive(::game::PlayerTable::Get().LocalPlayer()) && game::CInputProcessor::Instance().selectedIds.first && (game::CInputProcessor::Instance().selectedIds.last - game::CInputProcessor::Instance().selectedIds.first) != 0)
         FUN_004b02f0(&game::CInputProcessor::Instance());
     FUN_004aaa80_Selection_Update(&game::CInputProcessor::Instance());
     game::simulation::CMapObjectMgr::Current()->LogicUpdate();
