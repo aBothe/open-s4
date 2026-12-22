@@ -63,6 +63,8 @@ Check each point before you write code:
 - [ ] `ecx` used before it is written = thiscall (a class member). If the function overwrites `ecx` first, ignore what
       the callers put there.
 - [ ] The argument pushed **first** by the caller is the **last** parameter.
+- [ ] Each callee's `ret N` checked (`rets.py`): it moves `esp`, so later `[esp+X]` offsets depend on it.
+- [ ] The comment says only what the listing shows: no "when X is set" without a `test` or `cmp` on X.
 - [ ] `jl` / `jg` = signed compare. `jb` / `ja` = unsigned. My C++ types match.
 
 ## Step 2: write the C++
@@ -75,6 +77,10 @@ Check each point before you write code:
 - Comment each function with its original address, the calling convention and the `ret` size.
 - Rebuild the helpers it calls if they belong to the same subsystem. Otherwise call the original:
   `((void (CC_THISCALL *)(void *, int32_t))0x00432AE0)(this, value);`
+
+**Calling a rebuilt function.** First leave rebuilt callers calling the original address, run the `-Skip` comparison of
+step 4 (it only tests calls that go through the address), then replace those calls with direct C++ calls, build and test
+again. An argument or callee whose meaning you do not know keeps a plain name (`a`, `b`, the address) and a comment.
 
 A hook needs four things. Real example:
 ```cpp
