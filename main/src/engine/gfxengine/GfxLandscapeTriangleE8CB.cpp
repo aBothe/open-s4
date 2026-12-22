@@ -23,7 +23,7 @@
  * wider format can round twice (only in rare ties for divisions). The fistp instructions round to nearest-even (llrintf);
  * out of range they store the integer indefinite (0x80000000 for dword, 0x8000 for word), as the hardware does.
  *
- * Not verified by running: this file is a reading of the disassembly, checked by syntax only.
+ * Checked against the original on the hunt map (software landscape mode): the same pixels and vertices per triangle.
  *
  * Owner: none of the classes of the rebuild (a function of GfxEngine's own globals); free functions in the engine namespace.
  */
@@ -35,6 +35,30 @@
 namespace engine::gfxengine {
 
 namespace {
+
+/* "fninit; fldcw [0x18CB7D9E]" of the original: round to nearest while the routine runs. The port's float code is SSE, so
+ * MXCSR has to be set as well as the x87 control word (llrintf); both are put back on return. */
+class NearestRounding {
+public:
+    NearestRounding()
+    {
+        const uint32_t csr = 0x1F80u;                       /* all exceptions masked, round to nearest */
+        const uint16_t cw = 0x007Fu;                        /* the same for the x87, single precision */
+        __asm__ volatile("stmxcsr %0" : "=m"(savedCsr_));
+        __asm__ volatile("fnstcw %0" : "=m"(savedCw_));
+        __asm__ volatile("ldmxcsr %0" : : "m"(csr));
+        __asm__ volatile("fldcw %0" : : "m"(cw));
+    }
+    ~NearestRounding()
+    {
+        __asm__ volatile("ldmxcsr %0" : : "m"(savedCsr_));
+        __asm__ volatile("fldcw %0" : : "m"(savedCw_));
+    }
+
+private:
+    uint32_t savedCsr_;
+    uint16_t savedCw_;
+};
 
 /* one x87 result: rounded to single precision once */
 inline float RF(float v)
@@ -674,7 +698,7 @@ void Rasterize()
  */
 void S4R_GfxLandscapeTriangleE8CB(uint32_t arg1, uint32_t arg2, uint32_t arg3, uint32_t arg4, uint32_t arg5)
 {
-    /* pushal; fninit; fldcw [0x18CB7D9E]: the x87 model is in the comments above */
+    const NearestRounding rounding;                      /* fninit; fldcw [0x18CB7D9E] */
     uint32_t frame[5] = {arg1, arg2, arg3, arg4, arg5};
 
     GAME_VAR(uint32_t, 0x18CA1538) = frame[3];           /* mov ebp,[esp+0x30]; mov [0x18ca1538],ebp */
@@ -689,7 +713,7 @@ void S4R_GfxLandscapeTriangleE8CB(uint32_t arg1, uint32_t arg2, uint32_t arg3, u
 
     Rasterize();                                         /* call 0x18c2f639 */
 
-    /* fldcw [0x18CB7D9C] (the caller's control word) and popal: no state is kept here */
+    /* fldcw [0x18CB7D9C] and popal: NearestRounding restores the caller's state */
 }
 
 } // namespace engine::gfxengine

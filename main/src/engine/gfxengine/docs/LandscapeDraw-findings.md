@@ -70,15 +70,15 @@ alone; counts are from the hunt map (8975 triangles).
 | wrong u (streaks), 480 original triangles missing and 240 extra in the port (no split at the texture wrap) | x87 order at 0x18C27A30: `fld A; fld B; fadd st(1)` leaves st0 = A + B, st1 = A | `GfxLandscapeTile278C0.cpp` |
 | black spikes every 192 px: diffuse 0x000000FF | byte loads went to the separate `al`/`cl`/`dl` variables, the sums read `eax`/`ecx`/`edx` | `GfxLandscapeRangeC3.cpp` |
 | after scrolling: terrain offset from the buildings, smeared coasts | column halving at 0x18C237B7: `cdq; sub eax,edx; sar` is `ebx / 2`, the port subtracted 0x18CA11F4 | `GfxLandscapeBody.cpp` |
+| software mode: checkered grass, thin black lines (e.g. beside the hunt map's tower) | the threads run with MXCSR round toward zero; 0x18C2E8CB loads its own control word (nearest), the SSE port did not | `GfxLandscapeTriangleE8CB.cpp` (`NearestRounding`) |
 
 The black water and coast at the top of the Romans 1 start view is not from this draw: it appears at random in the
 untouched original too.
 
 ## 5. Open questions and next steps
 
-1. **Software path (`LandscapeHardware = 0`) is not equal to the original:** on the hunt map, before any scrolling, the
-   grass differs in a fine checkered pattern (16 to 20% of the map view's pixels), and thin diagonal lines appear at the
-   fog edge after scrolling. Look at `GfxLandscapeTriangleE8CB.cpp` and the software-only branches.
+1. Software path: 4000 triangles of the hunt map compared call by call (pixels and vertices) and the first frame's
+   screenshot are equal to the original. A port of a routine that loads its own FPU control word must set MXCSR too.
 2. Scrolling on the hardware path: the recorded frames that both runs share (3, of which 2 partial redraws) send the same
    triangles. Most scroll frames differ in timing between runs and were only checked by eye.
 3. Check `GfxLandscapeRangeB.cpp` for the partial-register pattern (`al = ...` followed by a use of `eax`); no compared
