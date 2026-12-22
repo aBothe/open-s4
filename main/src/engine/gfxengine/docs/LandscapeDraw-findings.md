@@ -69,17 +69,21 @@ alone; counts are from the hunt map (8975 triangles).
 | hairline cracks: 3988 to 4228 vertices 1 px to the left | `colStart` / `rowStart` were `(W - arg2) >> 1`; `cdq` overwrites edx before the `sub`, so they are `W / 2` | `GfxLandscapeDraw.cpp` |
 | wrong u (streaks), 480 original triangles missing and 240 extra in the port (no split at the texture wrap) | x87 order at 0x18C27A30: `fld A; fld B; fadd st(1)` leaves st0 = A + B, st1 = A | `GfxLandscapeTile278C0.cpp` |
 | black spikes every 192 px: diffuse 0x000000FF | byte loads went to the separate `al`/`cl`/`dl` variables, the sums read `eax`/`ecx`/`edx` | `GfxLandscapeRangeC3.cpp` |
+| after scrolling: terrain offset from the buildings, smeared coasts | column halving at 0x18C237B7: `cdq; sub eax,edx; sar` is `ebx / 2`, the port subtracted 0x18CA11F4 | `GfxLandscapeBody.cpp` |
 
 The black water and coast at the top of the Romans 1 start view is not from this draw: it appears at random in the
 untouched original too.
 
 ## 5. Open questions and next steps
 
-1. Compare frames with scrolling (partial redraw) and the software path (`LandscapeHardware = 0`); neither was checked.
-2. Check the other range files for the same partial-register pattern (`al = ...` followed by a use of `eax`), in
-   particular `GfxLandscapeRangeB.cpp`: the two compared frames do not show a fault there, but they may not reach all of
-   its branches.
-3. Name the remaining globals (0x18C3906A, the object layer, the view values) once their readers are checked.
+1. **Software path (`LandscapeHardware = 0`) is not equal to the original:** on the hunt map, before any scrolling, the
+   grass differs in a fine checkered pattern (16 to 20% of the map view's pixels), and thin diagonal lines appear at the
+   fog edge after scrolling. Look at `GfxLandscapeTriangleE8CB.cpp` and the software-only branches.
+2. Scrolling on the hardware path: the recorded frames that both runs share (3, of which 2 partial redraws) send the same
+   triangles. Most scroll frames differ in timing between runs and were only checked by eye.
+3. Check `GfxLandscapeRangeB.cpp` for the partial-register pattern (`al = ...` followed by a use of `eax`); no compared
+   frame shows a fault there, but they may not reach all of its branches.
+4. Name the remaining globals (0x18C3906A, the object layer, the view values) once their readers are checked.
 
 ## 6. Test environment notes
 

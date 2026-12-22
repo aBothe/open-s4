@@ -280,7 +280,7 @@ L18C23781:
 
     /* 0x18C237B7..0x18C237E8: the tile index of this column (uses scaleX at [esp+0xE4]) */
     edx = (int32_t)S[0x104 / 4];                           /* 0x18C237BC: arg1 */
-    eax = ebx - (int32_t)S[0x9C / 4];
+    eax = ebx - (ebx < 0 ? -1 : 0);                        /* cdq; sub eax,edx: ebx / 2 toward zero */
     ebp = eax >> 1;
     eax = (int32_t)S[0xE4 / 4];
     eax = eax + ebp;
