@@ -34,11 +34,11 @@ namespace buildings {
 /* 0x4302A0 (thiscall, two arguments: the object and the out block; ret 8): virtual slot 5. The same body as the gather role's
    slot 5 (0x430A20): the base step (slot 4), the building image (0x586370), the base's 0x429930, and one record (0x41A2A0 at
    out+0x218) when the object (objectId, +0x17C) has byte +0x49 equal to 1. The out block's layout is not named yet. */
-void game::roles::buildings::CFarmBuildingRole::StepAndDraw(game::simulation::CBuilding &building, game::roles::BuildingDrawRecord &record)
+void game::roles::buildings::CFarmBuildingRole::StepAndDraw(game::simulation::CBuilding &building, game::simulation::DrawRecord &record)
 {
     DrawBuilding(building, record);
     StoreBaseImages(record, building.OwnerPlayer());
-    game::roles::BuildingDrawRecord::PileImage *next = record.piles;
+    game::simulation::DrawRecord::PileImage *next = record.piles;
     AddObjectRecord(objectId, next);
 }
 
@@ -271,7 +271,7 @@ CC_THISCALL unsigned S4R_CFarmBuildingRole_ObjectId(game::roles::buildings::CFar
 }
 
 CC_THISCALL void S4R_CFarmBuildingRole_StepAndDraw(game::roles::buildings::CFarmBuildingRole *self, game::simulation::CBuilding *building,
-    game::roles::BuildingDrawRecord *record)
+    game::simulation::DrawRecord *record)
 {
     self->StepAndDraw(*building, *record);
     S4R_NO_TAIL_JUMP();

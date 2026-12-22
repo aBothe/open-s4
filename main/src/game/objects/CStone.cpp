@@ -3,7 +3,7 @@
  * of CStone (CStone.hpp).
  */
 #include "s4.h"
-#include "game/objects/DrawRecordConstants.hpp"
+#include "game/objects/DrawRecord.hpp"
 #include "game/objects/CStone.hpp"
 #include "game/simulation/CDecoObjects.hpp"
 #include "game/objects/CDecoObject.hpp"
@@ -108,26 +108,18 @@ void game::simulation::CStone::NoOpSlot29()
 /* 0x4129A0 (thiscall, no arguments; ret 0; virtual slot 5): the health byte (+0x21) zero returns 0. Otherwise GfxGetObjectImage on
    the manager at 0xA32A1C with the image 0x732C98, job = the word at +0x26, frame 0 and dir = the byte; then 0x732F60 = 0x10,
    0x732CAE = 0, 0x732F62 = 1 when (field14 & 0x80100) == 0x100 (else 0), and the result is 0x732C98. The name is a guess. */
-uint32_t game::simulation::CStone::StepAndDraw()
+game::simulation::DrawRecord *game::simulation::CStone::StepAndDraw()
 {
-    const uint8_t byte21 = health;
-    if (byte21 == 0)
-        return 0;
-    CDecoObject *deco = reinterpret_cast<CDecoObject *>(this);
-    resources::CGfxManager *manager = resources::CGfxManager::Current();
-    S4R_GfxGetObjectImage(manager, reinterpret_cast<resources::GfxImage *>(uintptr_t(draw::kRecordBlock)), deco->word26, 0, byte21);
-    GAME_VAR(uint8_t, draw::kKind) = 0x10;
-    const ObjectFlags flags = this->flags & (ObjectFlags::Visible | ObjectFlags::Hidden);
-    GAME_VAR(uint8_t, draw::kStateKind) = 0;
-    GAME_VAR(uint8_t, draw::kFlag) = (flags == ObjectFlags::Visible) ? 1 : 0;
-    return draw::kRecordBlock;
+    if (health == 0)
+        return nullptr;
+    return reinterpret_cast<CDecoObject *>(this)->DrawImage(0x10, 0, health);
 }
 
-uint32_t CC_THISCALL S4R_CStone_StepAndDraw(game::simulation::CStone *self)
+CC_THISCALL game::simulation::DrawRecord *S4R_CStone_StepAndDraw(game::simulation::CStone *self)
 {
-    const uint32_t result = self->StepAndDraw();
+    game::simulation::DrawRecord *record = self->StepAndDraw();
     S4R_NO_TAIL_JUMP();
-    return result;
+    return record;
 }
 
 void CC_THISCALL S4R_CStone_NoOpSlot29(game::simulation::CStone *self)

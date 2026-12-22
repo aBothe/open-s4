@@ -22,7 +22,7 @@
 
 #include "msvc6.h"
 #include "msvc6_stream.h"
-#include "game/roles/BuildingDrawRecord.hpp"
+#include "game/objects/DrawRecord.hpp"
 
 /* IBuildingRole.cpp */
 
@@ -142,14 +142,14 @@ public:
     /* the steps that the roles' virtual slot 5 (StepAndDraw: the step of the role and the drawing of the building into the
        draw record) shares. Each role runs the ones it needs, in the original's order. */
     void RunBaseStep(game::simulation::CBuilding &building);        /* virtual slot 4 on the building */
-    void StoreBuildingImage(game::simulation::CBuilding &building, BuildingDrawRecord &record, uint32_t job); /* the building
+    void StoreBuildingImage(game::simulation::CBuilding &building, game::simulation::DrawRecord &record, uint32_t job); /* the building
                                                                        image (0x586370, flags 1) with the job counters */
-    void DrawBuilding(game::simulation::CBuilding &building, BuildingDrawRecord &record); /* both, the building's word +0x0C
+    void DrawBuilding(game::simulation::CBuilding &building, game::simulation::DrawRecord &record); /* both, the building's word +0x0C
                                                                        as the job */
-    static void StorePlayerColour(BuildingDrawRecord &record, uint32_t player); /* the player's colour byte */
-    void StoreLevelImage(BuildingDrawRecord &record) const;         /* levels[0] when the level is set (0x586770) */
-    void StoreBaseImages(BuildingDrawRecord &record, uint32_t player); /* 0x429930 (thiscall, ret 8); the name is a guess */
-    void StoreTargetImage(BuildingDrawRecord::TargetImage &at);     /* when byte1D is 1: the object image (0x4544B0) of
+    static void StorePlayerColour(game::simulation::DrawRecord &record, uint32_t player); /* the player's colour byte */
+    void StoreLevelImage(game::simulation::DrawRecord &record) const;         /* levels[0] when the level is set (0x586770) */
+    void StoreBaseImages(game::simulation::DrawRecord &record, uint32_t player); /* 0x429930 (thiscall, ret 8); the name is a guess */
+    void StoreTargetImage(game::simulation::DrawRecord::TargetImage &at);     /* when byte1D is 1: the object image (0x4544B0) of
                                                                        the target object */
 
     /* the virtual slots that forward, or do nothing (their bodies are in IBuildingRole.cpp) */

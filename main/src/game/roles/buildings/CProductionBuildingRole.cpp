@@ -35,7 +35,7 @@ namespace buildings {
    the byte at out+0x2CB); the level image (StoreLevelImage); the base's 0x429930 (the out block and the group); when byte +0x1D
    is 1, the object-image record (0x4544B0) of the target object at out+0xC8; then the records of list A (+0x184) and list B
    (+0x194), from out+0x218 on (AddListedRecords). The out block's layout is not named yet. */
-void game::roles::buildings::CProductionBuildingRole::StepAndDraw(game::simulation::CBuilding &building, game::roles::BuildingDrawRecord &record)
+void game::roles::buildings::CProductionBuildingRole::StepAndDraw(game::simulation::CBuilding &building, game::simulation::DrawRecord &record)
 {
     DrawBuilding(building, record);
     const uint32_t player = building.OwnerPlayer();
@@ -43,7 +43,7 @@ void game::roles::buildings::CProductionBuildingRole::StepAndDraw(game::simulati
     StoreLevelImage(record);
     StoreBaseImages(record, player);
     StoreTargetImage(record.targets[0]);
-    game::roles::BuildingDrawRecord::PileImage *next = record.piles;
+    game::simulation::DrawRecord::PileImage *next = record.piles;
     AddListedRecords(listA, listAEnd, next);
     AddListedRecords(listB, listBEnd, next);
 }
@@ -395,7 +395,7 @@ CC_THISCALL void S4R_CProductionBuildingRole_Slot6(game::roles::buildings::CProd
 }
 
 CC_THISCALL void S4R_CProductionBuildingRole_StepAndDraw(game::roles::buildings::CProductionBuildingRole *self, game::simulation::CBuilding *building,
-    game::roles::BuildingDrawRecord *record)
+    game::simulation::DrawRecord *record)
 {
     self->StepAndDraw(*building, *record);
     S4R_NO_TAIL_JUMP();

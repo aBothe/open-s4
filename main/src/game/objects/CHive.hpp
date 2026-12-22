@@ -8,6 +8,7 @@
 #define S4R_CHIVE_HPP
 
 #include "msvc6.h"
+#include "game/objects/DrawRecord.hpp"
 #include "game/objects/ObjectBase.hpp"
 
 namespace game::simulation {
@@ -28,7 +29,7 @@ public:
     /* 0x410F40 (thiscall, no arguments; ret 0; virtual slot 5): the tick. The time dword at +0x2C takes the game tick; the
        difference moves the counter at +0x24 modulo the period at +0x4A; then the draw record. Returns the record (0x732C98).
        The name is a guess. */
-    void *Tick();
+    DrawRecord *StepAndDraw();
     /* 0x4111B0 (thiscall, one argument, unused; ret 4; virtual slot 8): one step of the sequence, driven by a roll of the game's
        random generator. Name is a guess. */
     void RollSequence(int32_t unused);
@@ -49,7 +50,7 @@ int CC_THISCALL S4R_CHive_ClassWord(game::simulation::CHive *self);
 game::simulation::CHive *CC_THISCALL S4R_CHive_ScalarDeleting(game::simulation::CHive *self, unsigned flags);
 int32_t CC_THISCALL S4R_CHive_ReturnOne(game::simulation::CHive *self, int32_t unused);
 void CC_THISCALL S4R_CHive_Destruct(game::simulation::CHive *self);
-void *CC_THISCALL S4R_CHive_Tick(game::simulation::CHive *self); /* 0x410F40 */
+game::simulation::DrawRecord *CC_THISCALL S4R_CHive_StepAndDraw(game::simulation::CHive *self); /* 0x410F40 */
 void CC_THISCALL S4R_CHive_RollSequence(game::simulation::CHive *self, int32_t unused); /* 0x4111B0 */
 void CC_THISCALL S4R_CHive_LogicUpdate(game::simulation::CHive *self); /* 0x410FC0 */
 void CC_THISCALL S4R_CHive_Dump(game::simulation::CHive *self, void *stream); /* 0x410DC0 */

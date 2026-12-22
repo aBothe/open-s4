@@ -274,6 +274,7 @@ def build_object(m, address, rng):
         m.w8(flag, rng.choice((0, 0, 1)))
     m.u.mem_write(PLAYER_COLOURS, rng.randbytes(48 * 16))
     m.w32(GFX_POINTER, m.alloc(0x100, rng))
+    m.w32(0xA32A04, m.alloc(0x40, rng))      # the game clock: the tick count at +0x20
     # the flags with each of the bits the draws test
     m.w32(obj + 0x14, rng.getrandbits(32) & rng.getrandbits(32))
     # the race nibble without the Viking's own level table (it reads the statistics)
@@ -284,7 +285,7 @@ def build_object(m, address, rng):
         data = m.alloc(0x80, rng)
         for at in (0x30, 0x54):
             m.w32(data + at, rng.randrange(1, 50))
-        m.w32(obj + 0x60, rng.choice((data, data, data, 0)) if address in (0x463B00, 0x46D290) else data)
+        m.w32(obj + 0x60, rng.choice((data, data, data, 0)) if address == 0x463B00 else data)
         for at in (0x2A, 0x2B, 0x36, 0x3E, 0x58, 0x5A, 0x5C):
             m.w8(obj + at, rng.choice((0, 0, rng.randrange(4))))
     role = m.alloc(0x40, rng)

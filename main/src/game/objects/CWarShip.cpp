@@ -8,7 +8,7 @@
 #include "msvc6_stream.h"
 #include "msvc6.h"
 #include "s4.h"
-#include "game/objects/DrawRecordConstants.hpp"
+#include "game/objects/DrawRecord.hpp"
 #include "game/objects/CShip.hpp"
 #include "game/objects/CWarShip.hpp"
 #include "util/BlockPool.hpp"
@@ -58,23 +58,22 @@ void game::simulation::CWarShip::Dump(msvc6::OStream &os)
 }
 
 /* 0x46D290 (thiscall, no arguments; ret 0): see CWarShip.hpp. */
-uint32_t game::simulation::CWarShip::StepAndDraw()
+game::simulation::DrawRecord *game::simulation::CWarShip::StepAndDraw()
 {
-    ((void(CC_THISCALL *)(void *))0x00467600u)(this);
-    if (this->HasFlag(ObjectFlags::Selected)) {
-        const uint8_t ratio = ((uint8_t(CC_THISCALL *)(void *))0x00467D30u)(this);
-        *reinterpret_cast<uint8_t *>(draw::kFrameByte) = ratio;
-        const uint8_t level = ((uint8_t(CC_THISCALL *)(void *))0x0046D1F0u)(this);
-        *reinterpret_cast<uint8_t *>(draw::kLevelByte) = level;
+    reinterpret_cast<CShip *>(this)->CShip::StepAndDraw();
+    DrawRecord &record = DrawRecord::Instance();
+    if (HasFlag(ObjectFlags::Selected)) {
+        record.frame = static_cast<uint8_t>(HealthFrame());
+        record.level = ((uint8_t(CC_THISCALL *)(void *))0x0046D1F0u)(this); /* the level's table entry */
     }
-    return draw::kRecordBlock;
+    return &record;
 }
 
-uint32_t CC_THISCALL S4R_CWarShip_StepAndDraw(game::simulation::CWarShip *self)
+CC_THISCALL game::simulation::DrawRecord *S4R_CWarShip_StepAndDraw(game::simulation::CWarShip *self)
 {
-    const uint32_t result = self->StepAndDraw();
+    game::simulation::DrawRecord *record = self->StepAndDraw();
     S4R_NO_TAIL_JUMP();
-    return result;
+    return record;
 }
 
 /* 0x46D1B0 (thiscall, one stack argument; ret 4): see CWarShip.hpp. */

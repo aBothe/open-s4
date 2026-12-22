@@ -12,6 +12,7 @@
 #define S4R_CTREE_HPP
 
 #include "msvc6.h"
+#include "game/objects/DrawRecord.hpp"
 #include "game/objects/ObjectBase.hpp"
 
 namespace game::simulation {
@@ -44,10 +45,10 @@ public:
     /* 0x413220 (thiscall, one argument, unused; ret 4; virtual slot 9): calls the object's virtual slot 8 (AdvanceStage through
        the vtable) with the argument 1. Its eax after that call is the callee's leftover (slot 8 is void); not reproduced. */
     void ForwardStep(int32_t unused);
-    /* 0x412F20 (thiscall, no arguments; ret 0; virtual slot 5): the tick. As CHive::Tick (0x410F40), but the counter at +0x24 only
+    /* 0x412F20 (thiscall, no arguments; ret 0; virtual slot 5): the step and draw. As CHive::StepAndDraw (0x410F40), but the counter at +0x24 only
        moves while flag49 is not 10. The kind byte of the draw record is the object's kind when flag49 is 3, else 0x10.
        Returns the draw record's address. The name is a guess. */
-    void *Tick();
+    DrawRecord *StepAndDraw();
     /* 0x412FB0 (thiscall, no arguments; ret 0; virtual slot 25): the logic update of a tree. The state byte at +0x49 selects the case
        (index table 0x413194, targets 0x413180): states 0 to 2 count the dword at +0x4C up to 0x28, then advance the state and set
        word26 to the sequence job plus the new state; state 3 is then the cell: the level byte of the cell gets 0x71 and the cell
@@ -71,7 +72,7 @@ int32_t CC_THISCALL S4R_CTree_ResolveWord0C(game::simulation::CTree *self, int32
 void CC_THISCALL S4R_CTree_Destruct(game::simulation::CTree *self);
 void CC_THISCALL S4R_CTree_AdvanceStage(game::simulation::CTree *self, int32_t unused); /* 0x4131A0 */
 void CC_THISCALL S4R_CTree_ForwardStep(game::simulation::CTree *self, int32_t unused); /* 0x413220 */
-void *CC_THISCALL S4R_CTree_Tick(game::simulation::CTree *self); /* 0x412F20 */
+game::simulation::DrawRecord *CC_THISCALL S4R_CTree_StepAndDraw(game::simulation::CTree *self); /* 0x412F20 */
 void CC_THISCALL S4R_CTree_LogicUpdate(game::simulation::CTree *self); /* 0x412FB0 */
 void CC_THISCALL S4R_CTree_Dump(game::simulation::CTree *self, void *stream); /* 0x412DC0 */
 

@@ -8,6 +8,7 @@
 #define S4R_CSHADOWHERB_HPP
 
 #include "msvc6.h"
+#include "game/objects/DrawRecord.hpp"
 #include "game/objects/ObjectBase.hpp"
 
 namespace game::simulation {
@@ -30,9 +31,9 @@ public:
     void NoOpSlot8(int32_t unused);
     /* 0x4121E0 (thiscall, no arguments; ret 0): sets the vtable to CShadowHerb's and runs the decorative interface's destructor */
     void Destruct();
-    /* 0x412410 (thiscall, no arguments; ret 0; virtual slot 5): the tick. As CHive::Tick (0x410F40), but the counter at +0x24 only
+    /* 0x412410 (thiscall, no arguments; ret 0; virtual slot 5): the step and draw. As CHive::StepAndDraw (0x410F40), but the counter at +0x24 only
        moves while the flag byte at +0x49 is neither 1 nor 2. The name is a guess. */
-    void *Tick();
+    DrawRecord *StepAndDraw();
     /* 0x4124A0 (thiscall, no arguments; ret 0; virtual slot 25): the logic update of a shadow herb. The state byte at +0x49 selects
        the case (jump table 0x4125C8); states above 3 do nothing. State 0 sets the state to 1, the sequence frame and the frame
        count, then registers with 1. State 1 counts the byte at +0x24 up to the frame count; then the state is 2 and the goal finder
@@ -54,7 +55,7 @@ int32_t CC_THISCALL S4R_CShadowHerb_ReturnOne(game::simulation::CShadowHerb *sel
 int32_t CC_THISCALL S4R_CShadowHerb_ReturnWord0C(game::simulation::CShadowHerb *self, int32_t unused);
 void CC_THISCALL S4R_CShadowHerb_Destruct(game::simulation::CShadowHerb *self);
 void CC_THISCALL S4R_CShadowHerb_NoOpSlot8(game::simulation::CShadowHerb *self, int32_t unused); /* 0x4125E0 */
-void *CC_THISCALL S4R_CShadowHerb_Tick(game::simulation::CShadowHerb *self); /* 0x412410 */
+game::simulation::DrawRecord *CC_THISCALL S4R_CShadowHerb_StepAndDraw(game::simulation::CShadowHerb *self); /* 0x412410 */
 void CC_THISCALL S4R_CShadowHerb_LogicUpdate(game::simulation::CShadowHerb *self); /* 0x4124A0 */
 void CC_THISCALL S4R_CShadowHerb_Dump(game::simulation::CShadowHerb *self, void *stream); /* 0x4122B0 */
 

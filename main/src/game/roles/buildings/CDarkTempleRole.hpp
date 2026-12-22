@@ -49,7 +49,7 @@ public:
     void Dump(msvc6::OStream &stream);
 
     /* 0x42F540 (thiscall, two arguments: the object and the out block; ret 8): virtual slot 5. See the .cpp */
-    void StepAndDraw(game::simulation::CBuilding &building, game::roles::BuildingDrawRecord &record);
+    void StepAndDraw(game::simulation::CBuilding &building, game::simulation::DrawRecord &record);
 
     /* 0x42ED30 (thiscall, one argument: the object; ret 4): virtual slot 3. Clears bit 0x800000 of the object's flags when it is
        set, else bit 0x200000. Runs 0x42EEE0 on the object. Then, when the item vector is not empty: the last item (an object id)
@@ -135,7 +135,7 @@ uint8_t CC_THISCALL S4R_CDarkTempleRole_ReturnFalseSlot14(game::roles::buildings
 void CC_THISCALL S4R_CDarkTempleRole_NoOpSlot17(game::roles::buildings::CDarkTempleRole *self, int unused);
 void CC_THISCALL S4R_CDarkTempleRole_NoOpSlot22(game::roles::buildings::CDarkTempleRole *self, int a, int b);
 void CC_THISCALL S4R_CDarkTempleRole_NoOpSlot23(game::roles::buildings::CDarkTempleRole *self, int a, int b);
-void CC_THISCALL S4R_CDarkTempleRole_StepAndDraw(game::roles::buildings::CDarkTempleRole *self, game::simulation::CBuilding *building, game::roles::BuildingDrawRecord *record); /* 0x42F540 */
+void CC_THISCALL S4R_CDarkTempleRole_StepAndDraw(game::roles::buildings::CDarkTempleRole *self, game::simulation::CBuilding *building, game::simulation::DrawRecord *record); /* 0x42F540 */
 void CC_THISCALL S4R_CDarkTempleRole_Slot6(game::roles::buildings::CDarkTempleRole *self, game::simulation::ObjectBase *obj); /* 0x42EC90 */
 void CC_THISCALL S4R_CDarkTempleRole_Slot3(game::roles::buildings::CDarkTempleRole *self, game::simulation::ObjectBase *obj); /* 0x42ED30 */
 uint8_t CC_THISCALL S4R_CDarkTempleRole_Slot19(game::roles::buildings::CDarkTempleRole *self, game::simulation::ObjectBase *obj, uint32_t id); /* 0x42F440 */

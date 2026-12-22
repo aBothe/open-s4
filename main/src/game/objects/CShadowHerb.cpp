@@ -6,7 +6,7 @@
 #include "game/objects/CShadowHerb.hpp"
 #include "game/simulation/CDecoObjects.hpp"
 #include "game/objects/CDecoObject.hpp"
-#include "game/objects/DrawRecordConstants.hpp"
+#include "game/objects/DrawRecord.hpp"
 #include "game/CGameClock.hpp"
 #include "resources/CGfxManager.hpp"
 
@@ -87,20 +87,11 @@ void CC_THISCALL S4R_CShadowHerb_NoOpSlot8(game::simulation::CShadowHerb *self, 
 /* 0x412410 (thiscall, no arguments; ret 0; virtual slot 5): the time dword at +0x2C takes the game tick; a nonzero difference
    moves the counter at +0x24 modulo the period at +0x4A, but not while the flag byte at +0x49 is 1 or 2. Then the draw record
    0x732C98 is filled (kind 0x10, the draw flag) and returned in eax. */
-void *game::simulation::CShadowHerb::Tick()
+game::simulation::DrawRecord *game::simulation::CShadowHerb::StepAndDraw()
 {
-    CDecoObject *deco = reinterpret_cast<CDecoObject *>(this);
-    const uint32_t now = static_cast<uint32_t>(game::CGameClock::Instance().GetTick());
-    const uint32_t delta = now - deco->dword2C;
-    deco->dword2C = now;
-    if (delta != 0 && deco->flag49 != 1 && deco->flag49 != 2)
-        deco->byte24 = (uint8_t)(((uint32_t)deco->byte24 + delta) % deco->byte4A);
-    S4R_GfxGetObjectImage(resources::CGfxManager::Current(),
-                          reinterpret_cast<resources::GfxImage *>(uintptr_t(draw::kRecordBlock)), deco->word26, deco->byte24, 1);
-    GAME_VAR(uint8_t, draw::kKind) = 0x10;
-    GAME_VAR(uint8_t, draw::kStateKind) = 0;
-    GAME_VAR(uint8_t, draw::kFlag) = ((flags & (ObjectFlags::Visible | ObjectFlags::Hidden)) == ObjectFlags::Visible) ? 1 : 0;
-    return reinterpret_cast<void *>(uintptr_t(draw::kRecordBlock));
+    CDecoObject &deco = *reinterpret_cast<CDecoObject *>(this);
+    deco.AdvanceAnimation(deco.flag49 != 1 && deco.flag49 != 2);
+    return deco.DrawImage(0x10, deco.byte24, 1);
 }
 
 namespace {
@@ -170,11 +161,11 @@ void CC_THISCALL S4R_CShadowHerb_LogicUpdate(game::simulation::CShadowHerb *self
     S4R_NO_TAIL_JUMP();
 }
 
-void *CC_THISCALL S4R_CShadowHerb_Tick(game::simulation::CShadowHerb *self)
+CC_THISCALL game::simulation::DrawRecord *S4R_CShadowHerb_StepAndDraw(game::simulation::CShadowHerb *self)
 {
-    void *result = self->Tick();
+    game::simulation::DrawRecord *record = self->StepAndDraw();
     S4R_NO_TAIL_JUMP();
-    return result;
+    return record;
 }
 
 /* 0x4122B0 (thiscall, one argument: the stream; ret 4; virtual slot 1): the debug dump (CShadowHerb.hpp). The dword at +0x4C is

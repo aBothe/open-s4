@@ -137,10 +137,10 @@ int CStorageBuildingRole::KindSlot28()
    the flags 1, the role's job counters at +0x4C); then, for each id of the id vector (+0x1B0 to +0x1B4, 16-bit ids), the object
    of CObjectList at that index, when its byte +0x49 is 1, gets its record (0x41A2A0, the record pointer, then 0x10 more
    bytes) from +0x218 of the out block onward. The byte +0x49 and the out block's layout are not named yet. */
-void game::roles::buildings::CStorageBuildingRole::StepAndDraw(game::simulation::CBuilding &building, game::roles::BuildingDrawRecord &record)
+void game::roles::buildings::CStorageBuildingRole::StepAndDraw(game::simulation::CBuilding &building, game::simulation::DrawRecord &record)
 {
     DrawBuilding(building, record);
-    game::roles::BuildingDrawRecord::PileImage *next = record.piles;
+    game::simulation::DrawRecord::PileImage *next = record.piles;
     AddListedRecords(ids, idsEnd, next);
 }
 
@@ -351,7 +351,7 @@ CC_THISCALL int S4R_CStorageBuildingRole_KindSlot28(game::roles::buildings::CSto
 }
 
 CC_THISCALL void S4R_CStorageBuildingRole_StepAndDraw(game::roles::buildings::CStorageBuildingRole *self, game::simulation::CBuilding *building,
-    game::roles::BuildingDrawRecord *record)
+    game::simulation::DrawRecord *record)
 {
     self->StepAndDraw(*building, *record);
     S4R_NO_TAIL_JUMP();

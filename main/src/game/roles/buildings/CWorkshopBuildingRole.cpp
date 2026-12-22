@@ -34,7 +34,7 @@ namespace buildings {
    zero); the base's 0x429930; when the role's byte +0x1D is 1, the record 0x4544B0 for the target (targetId) at
    out+0xC8 + 16 * (the signed byte +0x1DC of the table entry); then the listed ids (the vector begin and end), one record each
    at out+0x218. */
-void game::roles::buildings::CWorkshopBuildingRole::StepAndDraw(game::simulation::CBuilding &building, game::roles::BuildingDrawRecord &record)
+void game::roles::buildings::CWorkshopBuildingRole::StepAndDraw(game::simulation::CBuilding &building, game::simulation::DrawRecord &record)
 {
     RunBaseStep(building);
     StoreBuildingImage(building, record, building.buildingType);   /* the byte +0x44, not the word +0x0C */
@@ -44,7 +44,7 @@ void game::roles::buildings::CWorkshopBuildingRole::StepAndDraw(game::simulation
     StoreBaseImages(record, player);
     if (byte1D == 1) /* the table entry is read only then; its signed byte +0x1DC picks the place */
         StoreTargetImage(*(record.targets + static_cast<int8_t>(reinterpret_cast<const uint8_t *>(tableEntry)[0x1DC])));
-    game::roles::BuildingDrawRecord::PileImage *next = record.piles;
+    game::simulation::DrawRecord::PileImage *next = record.piles;
     AddListedRecords(ids, idsEnd, next);
 }
 
@@ -332,7 +332,7 @@ CC_THISCALL void S4R_CWorkshopBuildingRole_Slot6(game::roles::buildings::CWorksh
 }
 
 CC_THISCALL void S4R_CWorkshopBuildingRole_StepAndDraw(game::roles::buildings::CWorkshopBuildingRole *self, game::simulation::CBuilding *building,
-    game::roles::BuildingDrawRecord *record)
+    game::simulation::DrawRecord *record)
 {
     self->StepAndDraw(*building, *record);
     S4R_NO_TAIL_JUMP();

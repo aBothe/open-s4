@@ -4,6 +4,7 @@
 #define S4R_CANIMAL_HPP
 
 #include "msvc6.h"
+#include "game/objects/DrawRecord.hpp"
 #include "game/objects/MovingEntity.hpp"
 #include "game/animals/RingNode.hpp"
 
@@ -57,7 +58,7 @@ public:
     /* 0x413BB0 (thiscall, one argument, unused; ret 4): virtual slot 27. Bit 31 of the flags is set */
     void SetFlagBit31(int unused);
     /* 0x413710 (thiscall, no arguments): virtual slot 5. Runs UpdateByState, fills the record table (0x732C98), returns it */
-    uint32_t FillRecord();
+    game::simulation::DrawRecord *StepAndDraw();
     /* 0x4138E0 (thiscall, no arguments; ret 0): virtual slot 25. The counter of state 5, or the move of the walker's answer */
     void LogicUpdate();
     /* 0x413780 (thiscall, no arguments; ret 0): virtual slot 30. The sound and sub-state update (CAnimal_Update.cpp) */
@@ -154,7 +155,7 @@ uint8_t CC_THISCALL S4R_CAnimal_ReturnFalse(game::animals::CAnimal *self);
 void CC_THISCALL S4R_CAnimal_NoOpSlot8(game::animals::CAnimal *self, int unused);
 void CC_THISCALL S4R_CAnimal_NoOpSlot9(game::animals::CAnimal *self, int unused);
 void CC_THISCALL S4R_CAnimal_Dump(game::animals::CAnimal *self, void *stream); /* 0x4135C0 */
-uint32_t CC_THISCALL S4R_CAnimal_FillRecord(game::animals::CAnimal *self);
+game::simulation::DrawRecord *CC_THISCALL S4R_CAnimal_StepAndDraw(game::animals::CAnimal *self);
 void CC_THISCALL S4R_CAnimal_LogicUpdate(game::animals::CAnimal *self);
 void CC_THISCALL S4R_CAnimal_UpdateByState(game::animals::CAnimal *self);
 void CC_THISCALL S4R_CAnimal_DtorBody(game::animals::CAnimal *self);

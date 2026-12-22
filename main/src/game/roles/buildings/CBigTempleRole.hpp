@@ -47,7 +47,7 @@ public:
 
     /* 0x41E9E0 (thiscall, two arguments: the object and a value; ret 8): virtual slot 5, one animation step: the base step
        of the object (slot 4) and the job counters of the job table at +0x4C (0x586370) */
-    void StepAndDraw(game::simulation::CBuilding &building, game::roles::BuildingDrawRecord &record);
+    void StepAndDraw(game::simulation::CBuilding &building, game::simulation::DrawRecord &record);
 
     /* 0x41E870 (thiscall, one argument: the object; ret 4): virtual slot 6, the start of the role: active = 3, 0x4B7480 with the
        object's kind, slot 22 when the object has the flag 0x200, then the object's task 0x1F */
@@ -101,7 +101,7 @@ int CC_THISCALL S4R_CBigTempleRole_Kind(game::roles::buildings::CBigTempleRole *
 void CC_THISCALL S4R_CBigTempleRole_Dump(game::roles::buildings::CBigTempleRole *self, void *stream);
 game::roles::IBuildingRole *CC_THISCALL S4R_CBigTempleRole_ScalarDeleting(game::roles::buildings::CBigTempleRole *self, unsigned flags);
 void CC_THISCALL S4R_CBigTempleRole_RunState(game::roles::buildings::CBigTempleRole *self, game::simulation::ObjectBase *obj);
-void CC_THISCALL S4R_CBigTempleRole_StepAndDraw(game::roles::buildings::CBigTempleRole *self, game::simulation::CBuilding *building, game::roles::BuildingDrawRecord *record);
+void CC_THISCALL S4R_CBigTempleRole_StepAndDraw(game::roles::buildings::CBigTempleRole *self, game::simulation::CBuilding *building, game::simulation::DrawRecord *record);
 void CC_THISCALL S4R_CBigTempleRole_Start(game::roles::buildings::CBigTempleRole *self, game::simulation::ObjectBase *obj);
 void CC_THISCALL S4R_CBigTempleRole_SetEntry(game::roles::buildings::CBigTempleRole *self, game::simulation::ObjectBase *obj);
 void CC_THISCALL S4R_CBigTempleRole_StartPlacement(game::roles::buildings::CBigTempleRole *self, game::simulation::ObjectBase *obj);

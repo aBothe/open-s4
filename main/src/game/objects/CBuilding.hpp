@@ -25,6 +25,7 @@
 #define S4R_CBUILDING_HPP
 
 #include "msvc6.h"
+#include "game/objects/DrawRecord.hpp"
 #include "msvc6_stream.h"
 #include "msvc6_vector.h"
 #include "game/objects/ObjectBase.hpp"
@@ -85,12 +86,12 @@ public:
 
     /* 0x41F8E0 (thiscall, no arguments; ret 0; virtual slot 5, the draw step): the object's image record. When the pick flag
        byte 0x794C02 (A) or 0x794BCC (B) is set, 0x470E50 runs on this (RecordOnScreenValue; the name is a guess). Then the two
-       record dwords DRAW_DWORD_F0 (0x732CF0) and DRAW_DWORD_F4 (0x732CF4) are cleared, the role's slot 5 gets this and the draw
+       record dwords word58 (0x732CF0) and progress (0x732CF4) are cleared, the role's slot 5 gets this and the draw
        block DRAW_RECORD_BLOCK (0x732C98) and fills it with the building image, DRAW_KIND (0x732F60) gets the kind byte +0x0A,
        DRAW_FLAG (0x732F62) gets 1 when (field14 & 0x80100) == 0x100, and DRAW_STATE_KIND (0x732CAE) gets 0x1C when field14 bit
        0x200 is set, else 0. The function returns DRAW_RECORD_BLOCK. The record's readers are not in the repo (the draw code is
        original). */
-    void *StepAndDraw();
+    DrawRecord *StepAndDraw();
 
     /* 0x470E50 (thiscall, no arguments; ret 0): the name is a guess. This is not a building method of the original's code:
        the function sits in the object range and tests the object's kind (8 is a building). When the owner nibble (+0x20 >> 4)
@@ -243,7 +244,7 @@ bool CC_CDECL S4R_CBuilding_StateTest(unsigned typeIndex); /* 0x4262E0 */
 bool CC_CDECL S4R_CBuilding_IsTypeGroupA(unsigned typeIndex); /* 0x426310 (ret 0) */
 void CC_THISCALL S4R_CBuilding_Save(game::simulation::CBuilding *self, void *stream);
 void CC_THISCALL S4R_CBuilding_Refresh(game::simulation::CBuilding *self);
-void *CC_THISCALL S4R_CBuilding_StepAndDraw(game::simulation::CBuilding *self);
+game::simulation::DrawRecord *CC_THISCALL S4R_CBuilding_StepAndDraw(game::simulation::CBuilding *self);
 void CC_THISCALL S4R_CBuilding_SetWord46WhenZero(game::simulation::CBuilding *self, int32_t flag, int32_t value);
 void CC_THISCALL S4R_CBuilding_NotifyIds(game::simulation::CBuilding *self, int32_t value);
 void CC_THISCALL S4R_CBuilding_RemoveIdAndNotifyRole(game::simulation::CBuilding *self, int32_t value);

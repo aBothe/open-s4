@@ -8,21 +8,21 @@
  * job and the second job) and sets the globals. The type data is read without a null check, as in the original.
  */
 #include "game/objects/CShip.hpp"
-#include "game/objects/DrawRecordConstants.hpp"
+#include "game/objects/DrawRecord.hpp"
 #include "game/CGameClock.hpp"
-#include "game/objects/DrawRecordConstants.hpp"
+#include "game/objects/DrawRecord.hpp"
 #include "resources/CGfxManager.hpp"
-#include "game/objects/DrawRecordConstants.hpp"
+#include "game/objects/DrawRecord.hpp"
 #include "game/persistence/EntityLoad.hpp"
-#include "game/objects/DrawRecordConstants.hpp"
+#include "game/objects/DrawRecord.hpp"
 #include "game/movement/ship/CShipSearch.hpp"
-#include "game/objects/DrawRecordConstants.hpp"
+#include "game/objects/DrawRecord.hpp"
 #include "game/movement/CWalking.hpp"
-#include "game/objects/DrawRecordConstants.hpp"
+#include "game/objects/DrawRecord.hpp"
 #include "game/movement/WalkRegistry.hpp"
-#include "game/objects/DrawRecordConstants.hpp"
+#include "game/objects/DrawRecord.hpp"
 #include "game/CTextMsgHandler.hpp"
-#include "game/objects/DrawRecordConstants.hpp"
+#include "game/objects/DrawRecord.hpp"
 #include "game/CPlayerManager.hpp"
 #include "game/map/Landscape.hpp"
 
@@ -78,57 +78,36 @@ void CShip::Write(msvc6::OStream &stream)
     stream << ' ' << 1u << ' ' << ' ' << static_cast<int>(timerA4) << ' ';
 }
 
-void *CShip::Step()
+game::simulation::DrawRecord *CShip::StepAndDraw()
 {
-    /* the flags: either one runs the helper 0x470E50 */
-    if (GAME_VAR(uint8_t, draw::kPickFlagA) != 0 || GAME_VAR(uint8_t, draw::kPickFlagB) != 0) {
-        ((void(CC_THISCALL *)(void *))(uintptr_t)SHIP_HELPER_470E50)(this);
-    }
-    ((void(CC_THISCALL *)(void *))(uintptr_t)SHIP_HELPER_46A020)(this);
+    BeginDraw();
 
+    DrawRecord &record = DrawRecord::Instance();
     if (turnDistance != 0) {
         ((void(CC_THISCALL *)(void *))VFUNC(this, SHIP_VSLOT_SPRITE))(this);
     } else {
-        const VehicleTypeData *type = typeData;
-        const uint8_t a = (uint8_t)(byte20 & 0x0Fu);
-        const uint32_t typeJob18 = type->job18;
-        const uint32_t typeJob1C = type->job1C;
-        const int32_t dir = (int8_t)static_cast<uint8_t>(heading);
-        const uint16_t word26 = gfxJob;
+        const uint8_t race = byte20 & 0x0Fu;
+        const uint32_t typeJob18 = typeData->job18;
+        const uint32_t typeJob1C = typeData->job1C;
+        const int32_t direction = static_cast<int8_t>(heading);
         resources::CGfxManager *gfx = resources::CGfxManager::Current();
-        uintptr_t *out = (uintptr_t *)(uintptr_t)draw::kRecordBlock;
+        uintptr_t *out = reinterpret_cast<uintptr_t *>(&record);
 
         if (flags64 & 8) {
             /* the second path: the job is the type's +0x1C when the word at +0x26 equals the type's +0x18 */
-            const uint32_t job = (word26 == typeJob18) ? typeJob1C : word26;
-            S4R_GfxGetImage30(gfx, out, a, job, (unsigned)dir, 0, 0, 0);
+            const uint32_t job = (gfxJob == typeJob18) ? typeJob1C : gfxJob;
+            S4R_GfxGetImage30(gfx, out, race, job, direction, 0, 0, 0);
         } else {
-            const uint8_t frame2 = frame;
-            S4R_GfxGetImage30(gfx, out, a, typeJob1C, (unsigned)dir, 0, typeJob18, frame2);
+            S4R_GfxGetImage30(gfx, out, race, typeJob1C, direction, 0, typeJob18, frame);
         }
     }
 
-    /* the common tail: the sprite's record and the globals */
-    const uint8_t high = (uint8_t)(byte20 >> 4);
-    const uint8_t *record = reinterpret_cast<const uint8_t *>(&game::CPlayerManager::Info(high).colour);
-    GAME_VAR(uint8_t, draw::kRecordByte) = record[0];
-    GAME_VAR(uint8_t, draw::kDirection) = static_cast<uint8_t>(heading);
-    GAME_VAR(uint8_t, draw::kByte45) = stepRemaining;
-    GAME_VAR(uint8_t, draw::kKind) = 2;
-    const ObjectFlags state = this->flags;
-    GAME_VAR(uint8_t, draw::kFlag) = (uint8_t)(((state & (ObjectFlags::Visible | ObjectFlags::Hidden)) == ObjectFlags::Visible) ? 1 : 0);
-    if (Any(state & ObjectFlags::Selected)) {
-        GAME_VAR(uint8_t, draw::kStateKind) = 0x1B;
-    } else if (Any(state & ObjectFlags::SelectedAux)) {
-        GAME_VAR(uint8_t, draw::kStateKind) = 0x59;
-    }
-    GAME_VAR(uint8_t, draw::kFrameByte) = 0; /* mov byte [0x732cac], 0 (0x4676F0): the frame byte itself, not the byte it holds */
-    if (!Any(state & ObjectFlags::Bit25)) {
-        const uint32_t product = (uint32_t)word7C
-                               * (uint32_t)word78;
-        GAME_VAR(uint32_t, draw::kDwordF4) = 0x0000FFFEu - product;
-    }
-    return (void *)(uintptr_t)draw::kRecordBlock;
+    StoreMoverRecord(record, 2);
+    MarkSelection(record, 0x1B, 0x59);
+    record.frame = 0;
+    if (!HasFlag(ObjectFlags::Bit25))
+        StoreProgress(record);
+    return &record;
 }
 
 }
@@ -202,11 +181,11 @@ void CC_THISCALL S4R_CShip_ApplyCurrentRecord(game::simulation::CShip *self)
     S4R_NO_TAIL_JUMP();
 }
 
-void *CC_THISCALL S4R_CShip_Step(game::simulation::CShip *self)
+CC_THISCALL game::simulation::DrawRecord *S4R_CShip_StepAndDraw(game::simulation::CShip *self)
 {
-    void *result = self->Step();
+    game::simulation::DrawRecord *record = self->StepAndDraw();
     S4R_NO_TAIL_JUMP();
-    return result;
+    return record;
 }
 
 game::simulation::CShip *CC_THISCALL S4R_CShip_ConstructForLoad(game::simulation::CShip *self, msvc6::IStream *stream)

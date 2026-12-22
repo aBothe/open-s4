@@ -7,13 +7,13 @@
  */
 #include "msvc6_stream.h"
 #include "game/objects/CFerryShip.hpp"
-#include "game/objects/DrawRecordConstants.hpp"
+#include "game/objects/DrawRecord.hpp"
 #include "game/simulation/CObjectList.hpp"
-#include "game/objects/DrawRecordConstants.hpp"
+#include "game/objects/DrawRecord.hpp"
 #include "game/map/HexDistance.hpp"
-#include "game/objects/DrawRecordConstants.hpp"
+#include "game/objects/DrawRecord.hpp"
 #include "game/map/Landscape.hpp"
-#include "game/objects/DrawRecordConstants.hpp"
+#include "game/objects/DrawRecord.hpp"
 #include "game/map/CellKind.hpp"
 
 using game::simulation::ObjectFlags;
@@ -23,23 +23,22 @@ namespace game::simulation {
 /* the state word at +0x14 and its bit that selects the frame store (test ah, 2 = mask 0x200) */
 /* the frame byte of the ferry ship and the address of the returned result */
 
-void *CFerryShip::StepAndDraw()
+game::simulation::DrawRecord *CFerryShip::StepAndDraw()
 {
-    Step();
-    const ObjectFlags state = this->flags;
-    if (Any(state & ObjectFlags::Selected)) {
-        GAME_VAR(uint8_t, draw::kFrameByte) = (uint8_t)HealthFrame();
-    }
-    return (void *)(uintptr_t)draw::kRecordBlock;
+    CShip::StepAndDraw();
+    DrawRecord &record = DrawRecord::Instance();
+    if (HasFlag(ObjectFlags::Selected))
+        record.frame = static_cast<uint8_t>(HealthFrame());
+    return &record;
 }
 
 }
 
-void *CC_THISCALL S4R_CFerryShip_StepAndDraw(game::simulation::CFerryShip *self)
+CC_THISCALL game::simulation::DrawRecord *S4R_CFerryShip_StepAndDraw(game::simulation::CFerryShip *self)
 {
-    void *result = self->StepAndDraw();
+    game::simulation::DrawRecord *record = self->StepAndDraw();
     S4R_NO_TAIL_JUMP();
-    return result;
+    return record;
 }
 
 /* 0x464EE0 (slot 0): mov eax, [0x62C2B8]; ret. The global is the ferry's type id. */

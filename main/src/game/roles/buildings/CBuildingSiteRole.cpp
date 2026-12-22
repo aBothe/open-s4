@@ -345,7 +345,7 @@ void CBuildingSiteRole::SetFrameTable(game::simulation::ObjectBase *obj)
    it, flags 2 and the step field1A4 * progress; else flags 3 and the step field1A4 * (progress - mid + 1). The value
    0xFFFF - step goes to out+0x5C (zero when it is above 0xFFFF). Then the building image (0x586370) with the object's byte
    +0x44 as the job and no job table. */
-void game::roles::buildings::CBuildingSiteRole::StepAndDraw(game::simulation::CBuilding &building, game::roles::BuildingDrawRecord &record)
+void game::roles::buildings::CBuildingSiteRole::StepAndDraw(game::simulation::CBuilding &building, game::simulation::DrawRecord &record)
 {
     int32_t progress = field1AC;
     const int32_t window = counter191;
@@ -368,7 +368,7 @@ void game::roles::buildings::CBuildingSiteRole::StepAndDraw(game::simulation::CB
         flags = 3;
     }
     const uint32_t value = 0xFFFFu - step;
-    record.buildProgress = value <= 0xFFFFu ? value : 0u;
+    record.progress = value <= 0xFFFFu ? value : 0u;
     GetBuildingImage(resources::CGfxManager::Current(), &record, building.RaceIndex(), building.buildingType, flags, nullptr);
 }
 
@@ -503,7 +503,7 @@ CC_THISCALL void S4R_CBuildingSiteRole_Init(game::roles::buildings::CBuildingSit
 }
 
 CC_THISCALL void S4R_CBuildingSiteRole_StepAndDraw(game::roles::buildings::CBuildingSiteRole *self, game::simulation::CBuilding *building,
-    game::roles::BuildingDrawRecord *record)
+    game::simulation::DrawRecord *record)
 {
     self->StepAndDraw(*building, *record);
     S4R_NO_TAIL_JUMP();

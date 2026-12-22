@@ -116,7 +116,7 @@ void CBigTempleRole::RunState(game::simulation::ObjectBase *obj)
 }
 
 /* 0x41E9E0 (thiscall, two arguments: the object and a value; ret 8): virtual slot 5 */
-void game::roles::buildings::CBigTempleRole::StepAndDraw(game::simulation::CBuilding &building, game::roles::BuildingDrawRecord &record)
+void game::roles::buildings::CBigTempleRole::StepAndDraw(game::simulation::CBuilding &building, game::simulation::DrawRecord &record)
 {
     DrawBuilding(building, record);
 }
@@ -238,7 +238,7 @@ CC_THISCALL void S4R_CBigTempleRole_RunState(game::roles::buildings::CBigTempleR
 }
 
 CC_THISCALL void S4R_CBigTempleRole_StepAndDraw(game::roles::buildings::CBigTempleRole *self, game::simulation::CBuilding *building,
-    game::roles::BuildingDrawRecord *record)
+    game::simulation::DrawRecord *record)
 {
     self->StepAndDraw(*building, *record);
     S4R_NO_TAIL_JUMP();

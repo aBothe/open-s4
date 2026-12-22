@@ -72,7 +72,7 @@ public:
     /* 0x43A400 (thiscall, two arguments: the object and the out block; ret 8): virtual slot 5. The base step (slot 4), the
        building image (0x586370) into the out block, then the record (0x41A2A0, 0x10 bytes each, from +0x218 of the out block)
        of each listed object (the id vector at +0x1B0 to +0x1B4) whose byte +0x49 is 1 */
-    void StepAndDraw(game::simulation::CBuilding &building, game::roles::BuildingDrawRecord &record);
+    void StepAndDraw(game::simulation::CBuilding &building, game::simulation::DrawRecord &record);
 
     /* 0x43A150 (thiscall, one argument: the object; ret 4): virtual slot 6, the setup of the storage. The base init (0x42A160), the
        43 bytes at +0x180 cleared, the id vector (+0x1AC: begin +0x1B0, end +0x1B4) emptied by 0x434940 (its result is the new end),
@@ -133,7 +133,7 @@ int CC_THISCALL S4R_CStorageBuildingRole_ReturnZeroSlot13(game::roles::buildings
 void CC_THISCALL S4R_CStorageBuildingRole_NoOpSlot17(game::roles::buildings::CStorageBuildingRole *self, int unused);
 void CC_THISCALL S4R_CStorageBuildingRole_NoOpSlot23(game::roles::buildings::CStorageBuildingRole *self, int a, int b);
 int CC_THISCALL S4R_CStorageBuildingRole_KindSlot28(game::roles::buildings::CStorageBuildingRole *self);
-void CC_THISCALL S4R_CStorageBuildingRole_StepAndDraw(game::roles::buildings::CStorageBuildingRole *self, game::simulation::CBuilding *building, game::roles::BuildingDrawRecord *record);
+void CC_THISCALL S4R_CStorageBuildingRole_StepAndDraw(game::roles::buildings::CStorageBuildingRole *self, game::simulation::CBuilding *building, game::simulation::DrawRecord *record);
 void CC_THISCALL S4R_CStorageBuildingRole_SelectFootprint(game::roles::buildings::CStorageBuildingRole *self, game::simulation::ObjectBase *obj);
 void CC_THISCALL S4R_CStorageBuildingRole_Slot8(game::roles::buildings::CStorageBuildingRole *self); /* 0x43A310 */
 void CC_THISCALL S4R_CStorageBuildingRole_Slot6(game::roles::buildings::CStorageBuildingRole *self, game::simulation::ObjectBase *obj); /* 0x43A150 */

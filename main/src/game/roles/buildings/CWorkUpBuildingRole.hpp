@@ -59,7 +59,7 @@ public:
 
     /* 0x444500 (thiscall, two arguments: the object and the out block; ret 8): virtual slot 5, also the slot 5 of CAnimalRanchRole.
        See the .cpp */
-    void StepAndDraw(game::simulation::CBuilding &building, game::roles::BuildingDrawRecord &record);
+    void StepAndDraw(game::simulation::CBuilding &building, game::simulation::DrawRecord &record);
 
     /* 0x443F40 (thiscall, one argument: the stream; ret 4): virtual slot 1, the debug dump. The base dump (IBuildingRole::Dump), then
        " 2 ", the byte at +0x17C as an int, the word at +0x17E, the count of the id list and its words. */
@@ -123,7 +123,7 @@ static_assert(offsetof(CWorkUpBuildingRole, idsCap) == 0x18C, "idsCap");
 }
 
 /* the hook entries (thiscall; the argument lists as the original's stack cleanup) */
-void CC_THISCALL S4R_CWorkUpBuildingRole_StepAndDraw(game::roles::buildings::CWorkUpBuildingRole *self, game::simulation::CBuilding *building, game::roles::BuildingDrawRecord *record); /* 0x444500 */
+void CC_THISCALL S4R_CWorkUpBuildingRole_StepAndDraw(game::roles::buildings::CWorkUpBuildingRole *self, game::simulation::CBuilding *building, game::simulation::DrawRecord *record); /* 0x444500 */
 int CC_THISCALL S4R_CWorkUpBuildingRole_TypeId(game::roles::buildings::CWorkUpBuildingRole *self);
 game::roles::buildings::CWorkUpBuildingRole *CC_THISCALL S4R_CWorkUpBuildingRole_ScalarDeleting(game::roles::buildings::CWorkUpBuildingRole *self, unsigned flags);
 void CC_THISCALL S4R_CWorkUpBuildingRole_DestroyBody(game::roles::buildings::CWorkUpBuildingRole *self);

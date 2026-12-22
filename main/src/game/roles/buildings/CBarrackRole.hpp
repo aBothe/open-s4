@@ -76,7 +76,7 @@ public:
        StoreBuildingImage with the object's type as the job, then for each id of the vector (+0x184 to +0x188) whose object has
        byte +0x49 equal to 1 (no kind test, no null test), CPile::WriteImageRecord writes a 16-byte record at out + 0x218,
        the next one 16 bytes further. */
-    void StepAndDraw(game::simulation::CBuilding &building, game::roles::BuildingDrawRecord &record);
+    void StepAndDraw(game::simulation::CBuilding &building, game::simulation::DrawRecord &record);
 
     /* 0x41DB00 (thiscall, one argument: the key; ret 4): virtual slot 13. Walks the id vector (+0x184) and returns the first
        id whose object's slot 15 equals the key; 0 when there is no vector or no match. */
@@ -121,6 +121,6 @@ void CC_THISCALL S4R_CBarrackRole_NoOpSlot23(game::roles::buildings::CBarrackRol
 int CC_THISCALL S4R_CBarrackRole_ReturnConstSlot28(game::roles::buildings::CBarrackRole *self);
 void CC_THISCALL S4R_CBarrackRole_Dump(game::roles::buildings::CBarrackRole *self, void *stream);
 void CC_THISCALL S4R_CBarrackRole_SelectFootprint(game::roles::buildings::CBarrackRole *self, game::simulation::ObjectBase *obj);
-void CC_THISCALL S4R_CBarrackRole_StepAndDraw(game::roles::buildings::CBarrackRole *self, game::simulation::CBuilding *building, game::roles::BuildingDrawRecord *record); /* 0x41E030 */
+void CC_THISCALL S4R_CBarrackRole_StepAndDraw(game::roles::buildings::CBarrackRole *self, game::simulation::CBuilding *building, game::simulation::DrawRecord *record); /* 0x41E030 */
 
 #endif

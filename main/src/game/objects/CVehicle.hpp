@@ -6,6 +6,7 @@
 #define S4R_CVEHICLE_HPP
 
 #include "msvc6.h"
+#include "game/objects/DrawRecord.hpp"
 #include "msvc6_vector.h"
 #include "msvc6_stream.h"
 #include "game/objects/MovingEntity.hpp"
@@ -109,6 +110,12 @@ public:
        draws through 0x586600 (S4R_GfxGetImage30) and clears 0x732CA4. CCart::DrawSprite is the cart's own version (it also adds
        the work offset). The name is a guess. */
     void DrawSprite();
+
+    /* the steps that the StepAndDraw of the moving classes (ship, cart, wheeler) share */
+    void BeginDraw();                                        /* the screen-value recording, then AdvanceMotion */
+    void StoreMoverRecord(DrawRecord &record, uint8_t drawKind) const; /* the owner's colour, direction, step, kind, visibility */
+    void StoreProgress(DrawRecord &record) const;            /* 0xFFFE minus the product of word7C and word78 */
+    void MarkSelection(DrawRecord &record, uint8_t selected, uint8_t selectedAux) const; /* the second kind byte */
     /* 0x469E30 (thiscall, no arguments; ret 0): virtual slot 52 of CVehicle. Returns the byte at +0x6B (in the pad +0x6A..+0x6D;
        the field has no name yet). The name is a guess. */
     uint32_t ReadByte6B();

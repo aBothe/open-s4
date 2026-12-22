@@ -83,8 +83,8 @@ void CDarkTempleRole::Dump(msvc6::OStream &stream)
 
 /* 0x42F540 (thiscall, two arguments: the object and the out block; ret 8): virtual slot 5. The base step (slot 4) on the
    object, then the building image (0x586370, the job counters at +0x4C) with the object's tribe nibble (byte +0x20 & 0xF),
-   its word +0x0C and the value 1. The out block's layout is not named yet. */
-void game::roles::buildings::CDarkTempleRole::StepAndDraw(game::simulation::CBuilding &building, game::roles::BuildingDrawRecord &record)
+   its word +0x0C and the value 1. */
+void game::roles::buildings::CDarkTempleRole::StepAndDraw(game::simulation::CBuilding &building, game::simulation::DrawRecord &record)
 {
     DrawBuilding(building, record);
 }
@@ -330,7 +330,7 @@ CC_THISCALL void S4R_CDarkTempleRole_Slot6(game::roles::buildings::CDarkTempleRo
 }
 
 CC_THISCALL void S4R_CDarkTempleRole_StepAndDraw(game::roles::buildings::CDarkTempleRole *self, game::simulation::CBuilding *building,
-    game::roles::BuildingDrawRecord *record)
+    game::simulation::DrawRecord *record)
 {
     self->StepAndDraw(*building, *record);
     S4R_NO_TAIL_JUMP();

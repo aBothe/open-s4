@@ -7,7 +7,7 @@
 #include "game/simulation/CDecoObjects.hpp"
 #include "game/objects/CDecoObject.hpp"
 #include "resources/CGfxManager.hpp"
-#include "game/objects/DrawRecordConstants.hpp"
+#include "game/objects/DrawRecord.hpp"
 #include "game/CGameClock.hpp"
 
 using game::simulation::ObjectFlags;
@@ -86,21 +86,12 @@ void CC_THISCALL S4R_CMushroom_AdvanceFrames(game::simulation::CMushroom *self, 
     S4R_NO_TAIL_JUMP();
 }
 
-/* 0x411790 (thiscall, no arguments; ret 0; virtual slot 5): the same instructions as CHive::Tick (0x410F40), see CHive.cpp */
-void *game::simulation::CMushroom::Tick()
+/* 0x411790 (thiscall, no arguments; ret 0; virtual slot 5): the same instructions as CHive::StepAndDraw (0x410F40), see CHive.cpp */
+game::simulation::DrawRecord *game::simulation::CMushroom::StepAndDraw()
 {
-    CDecoObject *deco = reinterpret_cast<CDecoObject *>(this);
-    const uint32_t now = static_cast<uint32_t>(game::CGameClock::Instance().GetTick());
-    const uint32_t delta = now - deco->dword2C;
-    deco->dword2C = now;
-    if (delta != 0)
-        deco->byte24 = (uint8_t)(((uint32_t)deco->byte24 + delta) % deco->byte4A);
-    S4R_GfxGetObjectImage(resources::CGfxManager::Current(),
-                          reinterpret_cast<resources::GfxImage *>(uintptr_t(draw::kRecordBlock)), deco->word26, deco->byte24, 1);
-    GAME_VAR(uint8_t, draw::kKind) = 0x10;
-    GAME_VAR(uint8_t, draw::kStateKind) = 0;
-    GAME_VAR(uint8_t, draw::kFlag) = ((flags & (ObjectFlags::Visible | ObjectFlags::Hidden)) == ObjectFlags::Visible) ? 1 : 0;
-    return reinterpret_cast<void *>(uintptr_t(draw::kRecordBlock));
+    CDecoObject &deco = *reinterpret_cast<CDecoObject *>(this);
+    deco.AdvanceAnimation(true);
+    return deco.DrawImage(0x10, deco.byte24, 1);
 }
 
 namespace {
@@ -170,11 +161,11 @@ void CC_THISCALL S4R_CMushroom_LogicUpdate(game::simulation::CMushroom *self)
     S4R_NO_TAIL_JUMP();
 }
 
-void *CC_THISCALL S4R_CMushroom_Tick(game::simulation::CMushroom *self)
+CC_THISCALL game::simulation::DrawRecord *S4R_CMushroom_StepAndDraw(game::simulation::CMushroom *self)
 {
-    void *result = self->Tick();
+    game::simulation::DrawRecord *record = self->StepAndDraw();
     S4R_NO_TAIL_JUMP();
-    return result;
+    return record;
 }
 
 /* 0x411630 (thiscall, one argument: the stream; ret 4; virtual slot 1): the debug dump (CMushroom.hpp). The dword at +0x4C is

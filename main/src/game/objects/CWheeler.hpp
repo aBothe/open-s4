@@ -4,6 +4,7 @@
 #define S4R_CWHEELER_HPP
 
 #include "msvc6.h"
+#include "game/objects/DrawRecord.hpp"
 #include "game/objects/CVehicle.hpp"
 
 namespace game::simulation {
@@ -17,7 +18,7 @@ public:
        the frame byte +0x24. Then the globals are set from the record of the cell's table, and the state bits 0x1000000, 0x200 and 0x400
        act as in CCart::StepAndDraw. The name StepAndDraw is a guess from the behaviour. The walk-test load calls it 38 times (hit
        counts), so the slot is live; the caller of the slot is not identified. */
-    void *StepAndDraw();
+    DrawRecord *StepAndDraw();
 
     /* 0x46DF60 (thiscall, one argument, flags; ret 4). Virtual slot 2 of CWheeler 0x5CB800: the scalar deleting destructor. It runs
        the base destructor 0x45FA80 (not rebuilt; called by address) on this, and when bit 1 of flags is set it frees the object
@@ -53,7 +54,7 @@ static_assert(offsetof(CWheeler, fieldAC) == 0xAC, "fieldAC");
 } // namespace game::simulation
 
 /* the hook entries (thiscall) */
-void *CC_THISCALL S4R_CWheeler_StepAndDraw(game::simulation::CWheeler *self);
+game::simulation::DrawRecord *CC_THISCALL S4R_CWheeler_StepAndDraw(game::simulation::CWheeler *self);
 game::simulation::CWheeler *CC_THISCALL S4R_CWheeler_DeletingDestructor(game::simulation::CWheeler *self, unsigned flags);
 void CC_THISCALL S4R_CWheeler_Write(game::simulation::CWheeler *self, msvc6::OStream *stream);
 game::simulation::CWheeler *CC_THISCALL S4R_CWheeler_ConstructForLoad(game::simulation::CWheeler *self, msvc6::IStream *stream);

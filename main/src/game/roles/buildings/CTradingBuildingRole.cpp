@@ -46,14 +46,14 @@ int CTradingBuildingRole::TypeId()
 }
 
 /* 0x43CA70 (thiscall, two arguments: the building, the out block; ret 8): virtual slot 5 */
-void game::roles::buildings::CTradingBuildingRole::StepAndDraw(game::simulation::CBuilding &building, game::roles::BuildingDrawRecord &record)
+void game::roles::buildings::CTradingBuildingRole::StepAndDraw(game::simulation::CBuilding &building, game::simulation::DrawRecord &record)
 {
     RunBaseStep(building);                                       /* the role's slot 4 on the building */
     StoreBuildingImage(building, record, building.buildingType);  /* 0x586370 with race, type, 1 and the jobs */
     StoreBaseImages(record, building.OwnerPlayer());              /* 0x429930 */
 
     /* the trade piles: unlike AddListedRecords, a missing object and a pile of another kind are skipped */
-    game::roles::BuildingDrawRecord::PileImage *next = record.piles;
+    game::simulation::DrawRecord::PileImage *next = record.piles;
     for (uint32_t i = 0; pileIds != nullptr && i < static_cast<uint32_t>(pileEnd - pileIds); ++i) {
         game::simulation::CPile *pile = static_cast<game::simulation::CPile *>(game::simulation::CObjectList::Instance()[pileIds[i]]);
         if (pile != nullptr && static_cast<uint8_t>(pile->kind) == 0x10 && pile->byte49 == 1) {
@@ -413,7 +413,7 @@ CC_THISCALL int S4R_CTradingBuildingRole_TypeId(game::roles::buildings::CTrading
 }
 
 CC_THISCALL void S4R_CTradingBuildingRole_StepAndDraw(game::roles::buildings::CTradingBuildingRole *self, game::simulation::CBuilding *building,
-    game::roles::BuildingDrawRecord *record)
+    game::simulation::DrawRecord *record)
 {
     self->StepAndDraw(*building, *record);
     S4R_NO_TAIL_JUMP();

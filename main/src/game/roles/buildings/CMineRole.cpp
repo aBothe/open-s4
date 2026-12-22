@@ -114,14 +114,14 @@ int CMineRole::ReturnZero(int unused)
    group) at out+0x2CB; the base's 0x429930 (the out block and the object's group); when the target object (targetId) has byte
    +0x49 equal to 1 and the role's byte +0x1D is 1, the record 0x4544B0 at out+0xC8; then the found object (word +0x17E): one
    record (0x41A2A0) at out+0x218 when its byte +0x49 is 1; then the listed ids (+0x18C to +0x190), one record each. */
-void game::roles::buildings::CMineRole::StepAndDraw(game::simulation::CBuilding &building, game::roles::BuildingDrawRecord &record)
+void game::roles::buildings::CMineRole::StepAndDraw(game::simulation::CBuilding &building, game::simulation::DrawRecord &record)
 {
     DrawBuilding(building, record);
     const uint32_t player = building.OwnerPlayer();
     StorePlayerColour(record, player);
     StoreBaseImages(record, player);
     StoreTargetImage(record.targets[0]);
-    game::roles::BuildingDrawRecord::PileImage *next = record.piles;
+    game::simulation::DrawRecord::PileImage *next = record.piles;
     AddObjectRecord(word17E, next);
     AddListedRecords(idsBegin, idsEnd, next);
 }
@@ -356,7 +356,7 @@ CC_THISCALL void S4R_CMineRole_EnsureOwnerTask(game::roles::buildings::CMineRole
 }
 
 CC_THISCALL void S4R_CMineRole_StepAndDraw(game::roles::buildings::CMineRole *self, game::simulation::CBuilding *building,
-    game::roles::BuildingDrawRecord *record)
+    game::simulation::DrawRecord *record)
 {
     self->StepAndDraw(*building, *record);
     S4R_NO_TAIL_JUMP();

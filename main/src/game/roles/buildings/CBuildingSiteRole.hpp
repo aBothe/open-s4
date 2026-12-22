@@ -81,7 +81,7 @@ public:
     bool ReturnTrueSlot19(int a, int b);
 
     /* 0x42B2F0 (thiscall, two arguments: the object and the out block; ret 8): virtual slot 5. See the .cpp */
-    void StepAndDraw(game::simulation::CBuilding &building, game::roles::BuildingDrawRecord &record);
+    void StepAndDraw(game::simulation::CBuilding &building, game::simulation::DrawRecord &record);
 
     /* 0x42B0F0 (thiscall, one argument: the object; ret 4): virtual slot 7. See the .cpp */
     void SetFrameTable(game::simulation::ObjectBase *obj);
@@ -219,7 +219,7 @@ void CC_THISCALL S4R_CBuildingSiteRole_Destruct(game::roles::buildings::CBuildin
 game::roles::buildings::CBuildingSiteRole *CC_THISCALL S4R_CBuildingSiteRole_ScalarDeleting(game::roles::buildings::CBuildingSiteRole *self, unsigned flags);
 int CC_THISCALL S4R_CBuildingSiteRole_TypeId(game::roles::buildings::CBuildingSiteRole *self);
 uint8_t CC_THISCALL S4R_CBuildingSiteRole_ReturnTrue(game::roles::buildings::CBuildingSiteRole *self);
-void CC_THISCALL S4R_CBuildingSiteRole_StepAndDraw(game::roles::buildings::CBuildingSiteRole *self, game::simulation::CBuilding *building, game::roles::BuildingDrawRecord *record); /* 0x42B2F0 */
+void CC_THISCALL S4R_CBuildingSiteRole_StepAndDraw(game::roles::buildings::CBuildingSiteRole *self, game::simulation::CBuilding *building, game::simulation::DrawRecord *record); /* 0x42B2F0 */
 void CC_THISCALL S4R_CBuildingSiteRole_Slot6(game::roles::buildings::CBuildingSiteRole *self, game::simulation::ObjectBase *obj); /* 0x42B170 */
 void CC_THISCALL S4R_CBuildingSiteRole_SendDeliveries(game::roles::buildings::CBuildingSiteRole *self, game::simulation::ObjectBase *obj); /* 0x42C8F0 */
 void CC_THISCALL S4R_CBuildingSiteRole_Slot9(game::roles::buildings::CBuildingSiteRole *self); /* 0x42C6D0 */

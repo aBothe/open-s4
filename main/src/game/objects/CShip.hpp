@@ -8,6 +8,7 @@
 #define S4R_CSHIP_HPP
 
 #include "msvc6.h"
+#include "game/objects/DrawRecord.hpp"
 #include "msvc6_stream.h"
 #include "game/objects/CVehicle.hpp"
 #include "game/tasks/CEntityEvent.hpp"
@@ -18,7 +19,7 @@ class CShip : public CVehicle {
 public:
     /* 0x467600 (thiscall, no arguments; ret 0): the shared ship step, virtual slot of CShip 0x5CA4E4 (not known; called by the
        ship's own slot 5). Returns 0x732C98. */
-    void *Step();
+    DrawRecord *StepAndDraw();
 
     /* 0x4677B0 (thiscall, no arguments; ret 0): virtual slot 47 of CShip 0x5CA4E4 and of CFerryShip 0x5CA328 (the base
        CVehicle slot is pure). The record at the index byte +0x6C (1-based, in the 24-byte table whose first entry is at +0x8C)
@@ -90,7 +91,7 @@ static_assert(sizeof(CShip) == 0xA8, "the ship part is 0xA8 bytes");
 }
 
 /* the hook entries (thiscall) */
-void *CC_THISCALL S4R_CShip_Step(game::simulation::CShip *self);
+game::simulation::DrawRecord *CC_THISCALL S4R_CShip_StepAndDraw(game::simulation::CShip *self);
 void CC_THISCALL S4R_CShip_ApplyCurrentRecord(game::simulation::CShip *self);
 void CC_THISCALL S4R_CShip_StepTimerAndWalker(game::simulation::CShip *self);
 game::simulation::CShip *CC_THISCALL S4R_CShip_ConstructForLoad(game::simulation::CShip *self, msvc6::IStream *stream);

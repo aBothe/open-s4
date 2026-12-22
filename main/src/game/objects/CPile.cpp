@@ -14,7 +14,7 @@
 #include "game/map/TileRecord.hpp"
 #include "game/map/Landscape.hpp"
 #include "s4.h"
-#include "game/objects/DrawRecordConstants.hpp"
+#include "game/objects/DrawRecord.hpp"
 #include "game/objects/CPile.hpp"
 #include "game/simulation/CObjectList.hpp"
 #include "game/EntityConstants.hpp"
@@ -529,21 +529,16 @@ void CC_THISCALL S4R_CPile_SetWord52OrRelease(game::simulation::CPile *self, int
 
 /* 0x41A230 (virtual slot 5; thiscall, no arguments; ret 0): see CPile.hpp. The stores to 0x732F60 and 0x732F62 run only on the
    path that calls GfxGetObjectImage3; the other exits skip them. */
-void *game::simulation::CPile::StepAndDraw()
+game::simulation::DrawRecord *game::simulation::CPile::StepAndDraw()
 {
+    DrawRecord &record = DrawRecord::Instance();
     for (unsigned i = 0; i < PILE_RECORD_DWORDS; ++i)
-        reinterpret_cast<uint32_t *>(draw::kRecordBlock)[i] = 0;
-    const uint8_t pileKindByte = pileKind;
-    if (pileKindByte == 0 || pileKindByte >= 0x2B)
-        return reinterpret_cast<uint32_t *>(draw::kRecordBlock);
-    const uint8_t amount = amountByte;
-    if (amount == 0)
-        return reinterpret_cast<uint32_t *>(draw::kRecordBlock);
-    S4R_GfxGetObjectImage3(resources::CGfxManager::Current(), reinterpret_cast<uintptr_t *>(reinterpret_cast<uint32_t *>(draw::kRecordBlock)),
-                           pileKindByte, amount, byte4A);
-    GAME_VAR(uint8_t, draw::kKind) = static_cast<uint8_t>(kind);
-    GAME_VAR(uint8_t, draw::kFlag) = (this->flags & (ObjectFlags::Visible | ObjectFlags::Hidden)) == ObjectFlags::Visible ? 1 : 0;
-    return reinterpret_cast<uint32_t *>(draw::kRecordBlock);
+        reinterpret_cast<uint32_t *>(&record)[i] = 0;
+    if (pileKind == 0 || pileKind >= 0x2B || amountByte == 0)
+        return &record;
+    S4R_GfxGetObjectImage3(resources::CGfxManager::Current(), reinterpret_cast<uintptr_t *>(&record), pileKind, amountByte, byte4A);
+    record.SetKindAndVisibility(static_cast<uint8_t>(kind), flags);
+    return &record;
 }
 
 /* 0x419EF0 (virtual slot 1; thiscall, one argument: the stream; ret 4): the debug dump, see CPile.hpp. The base is 0x470B10
@@ -579,11 +574,11 @@ void game::simulation::CPile::HandleRoleEvent(const CEntityEvent *entityEvent)
     this->AddFlag(ObjectFlags::EventPending);
 }
 
-void *CC_THISCALL S4R_CPile_StepAndDraw(game::simulation::CPile *self)
+CC_THISCALL game::simulation::DrawRecord *S4R_CPile_StepAndDraw(game::simulation::CPile *self)
 {
-    void *r = self->StepAndDraw();
+    game::simulation::DrawRecord *record = self->StepAndDraw();
     S4R_NO_TAIL_JUMP();
-    return r;
+    return record;
 }
 
 void CC_THISCALL S4R_CPile_HandleRoleEvent(game::simulation::CPile *self, const game::tasks::CEntityEvent *entityEvent)

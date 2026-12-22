@@ -6,17 +6,17 @@
  * the step, as in the original. The frame byte goes to 0x732CAC; the returned address is 0x732C98.
  */
 #include "game/objects/CTransportShip.hpp"
-#include "game/objects/DrawRecordConstants.hpp"
+#include "game/objects/DrawRecord.hpp"
 #include "game/CGameClock.hpp"
-#include "game/objects/DrawRecordConstants.hpp"
+#include "game/objects/DrawRecord.hpp"
 #include "game/simulation/ObjectByteFields.hpp"
-#include "game/objects/DrawRecordConstants.hpp"
+#include "game/objects/DrawRecord.hpp"
 #include "game/tasks/ObjectTaskDispatch.hpp"
-#include "game/objects/DrawRecordConstants.hpp"
+#include "game/objects/DrawRecord.hpp"
 #include "engine/IEventEngine.hpp"
-#include "game/objects/DrawRecordConstants.hpp"
+#include "game/objects/DrawRecord.hpp"
 #include "game/info/CVehicleLoadInfo.hpp"
-#include "game/objects/DrawRecordConstants.hpp"
+#include "game/objects/DrawRecord.hpp"
 #include "game/objects/CBuilding.hpp"
 #include "game/simulation/CObjectList.hpp"
 
@@ -30,23 +30,22 @@ namespace game::simulation {
 /* the bit of the state word (field14) that selects the frame store (test ah, 4 = mask 0x400) */
 /* the frame byte of the transport ship and the address of the returned result */
 
-void *CTransportShip::StepAndDraw()
+game::simulation::DrawRecord *CTransportShip::StepAndDraw()
 {
-    Step();
-    const ObjectFlags state = this->flags;
-    if (Any(state & ObjectFlags::SelectedAux)) {
-        GAME_VAR(uint8_t, draw::kFrameByte) = (uint8_t)HealthFrame();
-    }
-    return (void *)(uintptr_t)draw::kRecordBlock;
+    CShip::StepAndDraw();
+    DrawRecord &record = DrawRecord::Instance();
+    if (HasFlag(ObjectFlags::SelectedAux))
+        record.frame = static_cast<uint8_t>(HealthFrame());
+    return &record;
 }
 
 }
 
-void *CC_THISCALL S4R_CTransportShip_StepAndDraw(game::simulation::CTransportShip *self)
+CC_THISCALL game::simulation::DrawRecord *S4R_CTransportShip_StepAndDraw(game::simulation::CTransportShip *self)
 {
-    void *result = self->StepAndDraw();
+    game::simulation::DrawRecord *record = self->StepAndDraw();
     S4R_NO_TAIL_JUMP();
-    return result;
+    return record;
 }
 
 /* 0x467ED0 (slot 0): mov eax, [0x62C30C]; ret. The argument is not used. */

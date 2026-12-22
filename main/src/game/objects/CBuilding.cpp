@@ -14,7 +14,7 @@
 #include "game/objects/CPile.hpp"
 #include "game/roles/TypedBuildingRole.hpp"
 #include "s4.h"
-#include "game/objects/DrawRecordConstants.hpp"
+#include "game/objects/DrawRecord.hpp"
 #include "game/objects/CBuilding.hpp"
 #include "game/objects/ObjectIdList.hpp"
 #include "game/simulation/ObjectIdList.hpp"
@@ -75,7 +75,6 @@ namespace game::simulation {
 
 /* The draw record that StepAndDraw fills. The object classes share these addresses (CDecoObject, CPile, CStone, CShip, CCart and
    CWheeler write the same globals in their step); the names are the uses seen here (see CBuilding.hpp). */
-#define DRAW_DWORD_F0         0x00732CF0u /* zeroed by StepAndDraw; no other writer in the rebuilt code (the name is a guess) */
 /* The two flags that run the screen-value recording (0x470E50) before the draw: CShip and CCart name them flags A and B. */
 
 /* 0x41EBB0 (thiscall, seven arguments; ret 0x1C): the creation constructor (see CBuilding.hpp). The original's order is kept
@@ -811,11 +810,11 @@ void CC_THISCALL S4R_CBuilding_RemoveFromWorld(game::simulation::CBuilding *self
 }
 
 /* 0x41F8E0 (thiscall, no arguments; ret 0; virtual slot 5): see CBuilding::StepAndDraw. */
-void *CC_THISCALL S4R_CBuilding_StepAndDraw(game::simulation::CBuilding *self)
+CC_THISCALL game::simulation::DrawRecord *S4R_CBuilding_StepAndDraw(game::simulation::CBuilding *self)
 {
-    void *const result = self->StepAndDraw();
+    game::simulation::DrawRecord *record = self->StepAndDraw();
     S4R_NO_TAIL_JUMP();
-    return result;
+    return record;
 }
 
 /* 0x420420 (thiscall, one argument: the damage; ret 4; virtual slot 8): see the header. The role's count (slot 27) of the damage
@@ -903,7 +902,7 @@ void game::simulation::CBuilding::RecordOnScreenValue()
     if (y < *reinterpret_cast<const int32_t *>(0x00794BD8) || y > *reinterpret_cast<const int32_t *>(0x00794BE0))
         return;
 
-    if (*reinterpret_cast<const uint8_t *>(draw::kPickFlagB) == 0)
+    if (*reinterpret_cast<const uint8_t *>(0x00794BCCu) /* the second pick flag */ == 0)
         *reinterpret_cast<uint32_t *>(0x00794BE4) = colour;
 
     /* u16 vector at 0x794BF0 (begin), 0x794BF4 (end), 0x794BF8 (capacity end); insertion is always at the end */
@@ -997,22 +996,18 @@ void game::simulation::CBuilding::PostEvent(const game::tasks::CEntityEvent *eve
 }
 
 /* 0x41F8E0 (thiscall, no arguments; ret 0; virtual slot 5): see the header. The name is a guess. */
-void *game::simulation::CBuilding::StepAndDraw()
+game::simulation::DrawRecord *game::simulation::CBuilding::StepAndDraw()
 {
-    /* the screen-value recording (0x470E50, RecordOnScreenValue) runs when either pick flag is set; called by address as before */
-    if (GAME_VAR(uint8_t, draw::kPickFlagA) != 0 || GAME_VAR(uint8_t, draw::kPickFlagB) != 0)
-        reinterpret_cast<void(CC_THISCALL *)(void *)>(0x00470E50)(this);
-    GAME_VAR(uint32_t, DRAW_DWORD_F0) = 0;
-    GAME_VAR(uint32_t, draw::kDwordF4) = 0;
-    /* the role's slot 5 (IBuildingRole's image step; the building roles override it) fills the draw record with this building's image */
-    void *const roleObject = role;
-    void **const roleVtbl = *reinterpret_cast<void ***>(roleObject);
-    reinterpret_cast<void(CC_THISCALL *)(void *, void *, void *)>(roleVtbl[5])(roleObject, this, reinterpret_cast<void *>(draw::kRecordBlock));
-    GAME_VAR(uint8_t, draw::kKind) = static_cast<uint8_t>(kind);
-    const ObjectFlags flags = this->flags;
-    GAME_VAR(uint8_t, draw::kFlag) = (flags & (ObjectFlags::Visible | ObjectFlags::Hidden)) == ObjectFlags::Visible ? 1 : 0;
-    GAME_VAR(uint8_t, draw::kStateKind) = Any(flags & ObjectFlags::Selected) ? 0x1C : 0;
-    return reinterpret_cast<void *>(draw::kRecordBlock);
+    DrawRecord &record = DrawRecord::Instance();
+    DrawRecord::RecordPickIfRequested(this);
+    record.word58 = 0;
+    record.progress = 0;
+    /* the role's slot 5 (the building roles' StepAndDraw) fills the record with this building's image */
+    void **const roleVtbl = *reinterpret_cast<void ***>(role);
+    reinterpret_cast<void(CC_THISCALL *)(void *, void *, void *)>(roleVtbl[5])(role, this, &record);
+    record.SetKindAndVisibility(static_cast<uint8_t>(kind), flags);
+    record.stateKind = Any(flags & ObjectFlags::Selected) ? 0x1C : 0;
+    return &record;
 }
 
 /* 0x41F160 (thiscall, one argument: the stream; ret 4; virtual slot 1): see the header. */

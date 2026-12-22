@@ -74,7 +74,7 @@ void CEyeCatcherRole::SetTypeEntry(game::simulation::CBuilding *building)
    the flags 1, the role's job counters at +0x4C); then, when the level (byte at +0x164) is set, the level's resource image
    (0x586770: the id is the level, the direction 0, the frame is the cycle at +0x167) into the out block's dwords at +0x68 and
    +0x6C, and the sign-extended words at +0x168 and +0x16A into +0x70 and +0x74. The out block has no named type yet. */
-void game::roles::buildings::CEyeCatcherRole::StepAndDraw(game::simulation::CBuilding &building, game::roles::BuildingDrawRecord &record)
+void game::roles::buildings::CEyeCatcherRole::StepAndDraw(game::simulation::CBuilding &building, game::simulation::DrawRecord &record)
 {
     DrawBuilding(building, record);
     StoreLevelImage(record);
@@ -176,7 +176,7 @@ CC_THISCALL void S4R_CEyeCatcherRole_SetTypeEntry(game::roles::buildings::CEyeCa
 }
 
 CC_THISCALL void S4R_CEyeCatcherRole_StepAndDraw(game::roles::buildings::CEyeCatcherRole *self, game::simulation::CBuilding *building,
-    game::roles::BuildingDrawRecord *record)
+    game::simulation::DrawRecord *record)
 {
     self->StepAndDraw(*building, *record);
     S4R_NO_TAIL_JUMP();

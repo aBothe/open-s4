@@ -8,6 +8,7 @@
 #define S4R_CMUSHROOM_HPP
 
 #include "msvc6.h"
+#include "game/objects/DrawRecord.hpp"
 #include "game/objects/ObjectBase.hpp"
 
 namespace game::simulation {
@@ -32,7 +33,7 @@ public:
     /* 0x411790 (thiscall, no arguments; ret 0; virtual slot 5): the tick. The time dword at +0x2C takes the game tick; a nonzero
        difference moves the counter at +0x24 modulo the period at +0x4A; then the draw record 0x732C98 is filled and returned.
        The name is a guess. */
-    void *Tick();
+    DrawRecord *StepAndDraw();
     /* 0x411810 (thiscall, no arguments; ret 0; virtual slot 25): the logic update of a mushroom. The state byte at +0x49 (above 4
        does nothing) selects the case (jump table 0x4118EC). States 0 to 2 count the dword at +0x4C up to 5, then advance the state
        and set word26 to the sequence job plus the new state; state 3 sets the cell marks (0x40FC10) and returns without the
@@ -52,7 +53,7 @@ game::simulation::CMushroom *CC_THISCALL S4R_CMushroom_ScalarDeleting(game::simu
 int32_t CC_THISCALL S4R_CMushroom_ReturnOne(game::simulation::CMushroom *self, int32_t unused);
 void CC_THISCALL S4R_CMushroom_Destruct(game::simulation::CMushroom *self);
 void CC_THISCALL S4R_CMushroom_AdvanceFrames(game::simulation::CMushroom *self, int32_t unused);
-void *CC_THISCALL S4R_CMushroom_Tick(game::simulation::CMushroom *self); /* 0x411790 */
+game::simulation::DrawRecord *CC_THISCALL S4R_CMushroom_StepAndDraw(game::simulation::CMushroom *self); /* 0x411790 */
 void CC_THISCALL S4R_CMushroom_LogicUpdate(game::simulation::CMushroom *self); /* 0x411810 */
 void CC_THISCALL S4R_CMushroom_Dump(game::simulation::CMushroom *self, void *stream); /* 0x411630 */
 

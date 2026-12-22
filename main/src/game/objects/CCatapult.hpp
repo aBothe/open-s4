@@ -6,6 +6,7 @@
 #define S4R_CCATAPULT_HPP
 
 #include "msvc6.h"
+#include "game/objects/DrawRecord.hpp"
 #include "game/tasks/CEntityEvent.hpp"
 #include "game/objects/CVehicle.hpp"
 #include "game/objects/CCatapultMixin.hpp"
@@ -90,7 +91,7 @@ public:
     /* 0x463B00 (thiscall, no arguments; ret 0). Virtual slot 5 of CCatapult 0x5C9D58. Calls CWheeler::StepAndDraw (0x46E5E0, the
        address of the rebuilt function) on this. When the bit 0x200 of the dword at +0x14 is set, stores the low byte of
        RatioTableEntry() at 0x732CAC and of LevelTableEntry() at 0x732CAD. Returns the address 0x732C98. */
-    uint32_t StepAndDraw();
+    DrawRecord *StepAndDraw();
 
     /* 0x46E780 (thiscall, one argument not read; ret 4; not a virtual slot). Calls the virtual slot 10 of this; when its result is
        below the dword at +0x30 of the record at +0x60, adds the byte at 0x732BB0 to the byte at +0x21. The name is a guess. */
@@ -157,7 +158,7 @@ void CC_THISCALL S4R_CCatapult_Slot3(game::simulation::CCatapult *self);
 void CC_THISCALL S4R_CCatapult_Slot47(game::simulation::CCatapult *self);
 uint32_t CC_THISCALL S4R_CCatapult_RatioTableEntry(game::simulation::CCatapult *self);
 uint32_t CC_THISCALL S4R_CCatapult_LevelTableEntry(game::simulation::CCatapult *self);
-uint32_t CC_THISCALL S4R_CCatapult_StepAndDraw(game::simulation::CCatapult *self);
+game::simulation::DrawRecord *CC_THISCALL S4R_CCatapult_StepAndDraw(game::simulation::CCatapult *self);
 void CC_THISCALL S4R_CCatapult_AccumulateStep(game::simulation::CCatapult *self, uint32_t unusedA);
 void CC_THISCALL S4R_CCatapult_Slot36(game::simulation::CCatapult *self);
 void CC_THISCALL S4R_CCatapult_Slot33(game::simulation::CCatapult *self, uint32_t unusedA, uint32_t factor);

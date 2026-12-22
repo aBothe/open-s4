@@ -10,6 +10,7 @@
 #define S4R_CSTONE_HPP
 
 #include "msvc6.h"
+#include "game/objects/DrawRecord.hpp"
 #include "game/objects/ObjectBase.hpp"
 
 namespace game::simulation {
@@ -26,7 +27,7 @@ public:
        stone's count) is zero it returns 0; else it calls GfxGetObjectImage on the manager 0xA32A1C (image 0x732C98, job = the word
        at +0x26, frame 0, dir = the byte), sets 0x732F60 to 0x10, 0x732CAE to 0 and 0x732F62 to 1 when (field14 & 0x80100) == 0x100,
        else 0, and returns 0x732C98. The name is a guess. */
-    uint32_t StepAndDraw();
+    DrawRecord *StepAndDraw();
 
     /* 0x412AB0 (thiscall, no arguments; ret 0; virtual slot 15): returns the constant 32 */
     int32_t ReturnThirtyTwo();
@@ -67,7 +68,7 @@ void CC_THISCALL S4R_CStone_LogicUpdate(game::simulation::CStone *self); /* 0x41
 void CC_THISCALL S4R_CStone_NoOpSlot8(game::simulation::CStone *self, int32_t unused); /* 0x412720 */
 void CC_THISCALL S4R_CStone_NoOpSlot29(game::simulation::CStone *self); /* 0x412710 */
 void CC_THISCALL S4R_CStone_CountDown(game::simulation::CStone *self, int32_t unused); /* 0x412A10 */
-uint32_t CC_THISCALL S4R_CStone_StepAndDraw(game::simulation::CStone *self); /* 0x4129A0 */
+game::simulation::DrawRecord *CC_THISCALL S4R_CStone_StepAndDraw(game::simulation::CStone *self); /* 0x4129A0 */
 void CC_THISCALL S4R_CStone_Dump(game::simulation::CStone *self, void *stream); /* 0x4128C0 */
 
 #endif

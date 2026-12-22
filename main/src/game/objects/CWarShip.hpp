@@ -5,6 +5,7 @@
 #define S4R_CWARSHIP_HPP
 
 #include "msvc6.h"
+#include "game/objects/DrawRecord.hpp"
 #include "game/objects/CVehicle.hpp"
 #include "game/objects/CWarShipMixin.hpp"
 
@@ -25,7 +26,7 @@ public:
     /* 0x46D290 (thiscall, no arguments; ret 0; virtual slot 5 of CWarShip 0x5CB250): calls 0x467600 on this; when the bit 0x200 of
        +0x14 is set, stores the byte results of 0x467D30 and 0x46D1F0 (both thiscall on this, not rebuilt) at 0x732CAC and 0x732CAD.
        Returns 0x732C98. The same shape as CCatapult::StepAndDraw. The name is a guess. */
-    uint32_t StepAndDraw();
+    DrawRecord *StepAndDraw();
 
     /* The body shared by slot 1 of the four warship kinds (0x46D920, 0x46DA80, 0x46DC50, 0x46DDA0): the warship's own writer
        Dump (0x46D060, thiscall, the stream), then ' ', 1 (the kind's record version, a guess) and ' '. */
@@ -88,7 +89,7 @@ static_assert(offsetof(CWarShip, mixin) == 0xA8, "mixin");
 
 uint32_t CC_THISCALL S4R_CWarShip_ClassConstant(game::simulation::CWarShip *self);
 uint32_t CC_THISCALL S4R_CWarShip_GlobalWord62C50C(game::simulation::CWarShip *self);
-uint32_t CC_THISCALL S4R_CWarShip_StepAndDraw(game::simulation::CWarShip *self);
+game::simulation::DrawRecord *CC_THISCALL S4R_CWarShip_StepAndDraw(game::simulation::CWarShip *self);
 void CC_THISCALL S4R_CWarShip_Slot27(game::simulation::CWarShip *self, const uint8_t *object);
 void CC_THISCALL S4R_CWarShip_Slot36(game::simulation::CWarShip *self);
 void CC_THISCALL S4R_CWarShip_Slot47(game::simulation::CWarShip *self);

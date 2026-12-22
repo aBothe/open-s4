@@ -163,7 +163,7 @@ void CResidenceBuildingRole::NoOp23(int a, int b)
    the low nibble of the building's byte +0x20, the word +0x0C of the building, 1, this + 0x4C).
    The rebuild first returned after the slot-4 call and left this call out; the missing call made the next gfx
    frame read a null entry (crash in GfxEngine.dll, found with the building test map). */
-void game::roles::buildings::CResidenceBuildingRole::StepAndDraw(game::simulation::CBuilding &building, game::roles::BuildingDrawRecord &record)
+void game::roles::buildings::CResidenceBuildingRole::StepAndDraw(game::simulation::CBuilding &building, game::simulation::DrawRecord &record)
 {
     DrawBuilding(building, record);
 }
@@ -397,7 +397,7 @@ CC_THISCALL void S4R_CResidenceBuildingRole_NoOp23(game::roles::buildings::CResi
 }
 
 CC_THISCALL void S4R_CResidenceBuildingRole_StepAndDraw(game::roles::buildings::CResidenceBuildingRole *self, game::simulation::CBuilding *building,
-    game::roles::BuildingDrawRecord *record)
+    game::simulation::DrawRecord *record)
 {
     self->StepAndDraw(*building, *record);
     S4R_NO_TAIL_JUMP();

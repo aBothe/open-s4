@@ -9,7 +9,7 @@
 
 #include "msvc6.h"
 #include "s4.h"
-#include "game/objects/DrawRecordConstants.hpp"
+#include "game/objects/DrawRecord.hpp"
 #include "game/objects/CCatapult.hpp"
 #include "game/objects/CWheeler.hpp"
 #include "msvc6_stream.h"
@@ -334,22 +334,22 @@ CC_THISCALL uint32_t S4R_CCatapult_LevelTableEntry(game::simulation::CCatapult *
 }
 
 /* 0x463B00 (thiscall, no arguments; ret 0): virtual slot 5, see CCatapult.hpp. */
-uint32_t game::simulation::CCatapult::StepAndDraw()
+game::simulation::DrawRecord *game::simulation::CCatapult::StepAndDraw()
 {
-    ((void(CC_THISCALL *)(void *))0x46E5E0u)(this);
-    const ObjectFlags flags = this->flags;
-    if (Any(flags & ObjectFlags::Selected)) {
-        *reinterpret_cast<uint8_t *>(draw::kFrameByte) = static_cast<uint8_t>(RatioTableEntry());
-        *reinterpret_cast<uint8_t *>(draw::kLevelByte) = static_cast<uint8_t>(LevelTableEntry());
+    reinterpret_cast<CWheeler *>(this)->CWheeler::StepAndDraw();
+    DrawRecord &record = DrawRecord::Instance();
+    if (HasFlag(ObjectFlags::Selected)) {
+        record.frame = static_cast<uint8_t>(RatioTableEntry());
+        record.level = static_cast<uint8_t>(LevelTableEntry());
     }
-    return draw::kRecordBlock;
+    return &record;
 }
 
-CC_THISCALL uint32_t S4R_CCatapult_StepAndDraw(game::simulation::CCatapult *self)
+CC_THISCALL game::simulation::DrawRecord *S4R_CCatapult_StepAndDraw(game::simulation::CCatapult *self)
 {
-    const uint32_t result = self->StepAndDraw();
-    S4R_NO_TAIL_JUMP();   /* keeps the ret 0 of this function */
-    return result;
+    game::simulation::DrawRecord *record = self->StepAndDraw();
+    S4R_NO_TAIL_JUMP();
+    return record;
 }
 
 /* 0x46E780 (thiscall, one argument not read; ret 4): see CCatapult.hpp. */

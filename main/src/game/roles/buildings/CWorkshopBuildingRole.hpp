@@ -58,7 +58,7 @@ public:
     void Slot6(game::simulation::ObjectBase *obj);
 
     /* 0x443630 (thiscall, two arguments: the object and the out block; ret 8): virtual slot 5. See the .cpp */
-    void StepAndDraw(game::simulation::CBuilding &building, game::roles::BuildingDrawRecord &record);
+    void StepAndDraw(game::simulation::CBuilding &building, game::simulation::DrawRecord &record);
 
     /* 0x442940 (thiscall, no arguments; ret 0): virtual slot 28, the kind number of the workshop (5) */
     int KindSlot28();
@@ -130,7 +130,7 @@ void CC_THISCALL S4R_CWorkshopBuildingRole_DestructorBody(game::roles::buildings
 int CC_THISCALL S4R_CWorkshopBuildingRole_TypeId(game::roles::buildings::CWorkshopBuildingRole *self);
 uint8_t CC_THISCALL S4R_CWorkshopBuildingRole_ReturnTrueSlot10(game::roles::buildings::CWorkshopBuildingRole *self);
 void CC_THISCALL S4R_CWorkshopBuildingRole_Slot6(game::roles::buildings::CWorkshopBuildingRole *self, game::simulation::ObjectBase *obj); /* 0x442DB0 */
-void CC_THISCALL S4R_CWorkshopBuildingRole_StepAndDraw(game::roles::buildings::CWorkshopBuildingRole *self, game::simulation::CBuilding *building, game::roles::BuildingDrawRecord *record); /* 0x443630 */
+void CC_THISCALL S4R_CWorkshopBuildingRole_StepAndDraw(game::roles::buildings::CWorkshopBuildingRole *self, game::simulation::CBuilding *building, game::simulation::DrawRecord *record); /* 0x443630 */
 void CC_THISCALL S4R_CWorkshopBuildingRole_NoOpSlot17(game::roles::buildings::CWorkshopBuildingRole *self, int unused);
 void CC_THISCALL S4R_CWorkshopBuildingRole_NoOpSlot23(game::roles::buildings::CWorkshopBuildingRole *self, int a, int b);
 int CC_THISCALL S4R_CWorkshopBuildingRole_KindSlot28(game::roles::buildings::CWorkshopBuildingRole *self);

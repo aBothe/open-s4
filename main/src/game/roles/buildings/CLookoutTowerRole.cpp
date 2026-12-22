@@ -135,7 +135,7 @@ void CLookoutTowerRole::RunState(game::simulation::ObjectBase *obj)
 }
 
 /* 0x430F30 (thiscall, two arguments: the object and a value; ret 8): virtual slot 5 */
-void game::roles::buildings::CLookoutTowerRole::StepAndDraw(game::simulation::CBuilding &building, game::roles::BuildingDrawRecord &record)
+void game::roles::buildings::CLookoutTowerRole::StepAndDraw(game::simulation::CBuilding &building, game::simulation::DrawRecord &record)
 {
     DrawBuilding(building, record);
     StoreBaseImages(record, building.OwnerPlayer());
@@ -246,7 +246,7 @@ CC_THISCALL void S4R_CLookoutTowerRole_RunState(game::roles::buildings::CLookout
 }
 
 CC_THISCALL void S4R_CLookoutTowerRole_StepAndDraw(game::roles::buildings::CLookoutTowerRole *self, game::simulation::CBuilding *building,
-    game::roles::BuildingDrawRecord *record)
+    game::simulation::DrawRecord *record)
 {
     self->StepAndDraw(*building, *record);
     S4R_NO_TAIL_JUMP();

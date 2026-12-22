@@ -72,7 +72,7 @@ public:
        to 3, runs RunBaseStep, then the job counters: when the role's state byte (+4) is 3, job 3 gets sound entry 3's job and
        the field194 value as its counter, else job 3's job, job 5's counter and job 6's counter are zero. Job 0 gets sound
        entry 0's job and the field17C value as its counter. Then StoreBuildingImage with the object's type as the job. */
-    void StepAndDraw(game::simulation::CBuilding &building, game::roles::BuildingDrawRecord &record);
+    void StepAndDraw(game::simulation::CBuilding &building, game::simulation::DrawRecord &record);
 
     /* 0x4317E0 (thiscall, two arguments, unused; ret 8): virtual slot 19, returns false (xor al, al) */
     bool ReturnFalse19(int a, int b);
@@ -125,7 +125,7 @@ void CC_THISCALL S4R_CManakopterHallRole_NoOp22(game::roles::buildings::CManakop
 uint8_t CC_THISCALL S4R_CManakopterHallRole_ReturnFalse19(game::roles::buildings::CManakopterHallRole *self, int a, int b);
 void CC_THISCALL S4R_CManakopterHallRole_OnGoodTeleported(game::roles::buildings::CManakopterHallRole *self, int good); /* 0x431AA0 */
 void CC_THISCALL S4R_CManakopterHallRole_Setup(game::roles::buildings::CManakopterHallRole *self, game::simulation::ObjectBase *object); /* 0x431780 */
-void CC_THISCALL S4R_CManakopterHallRole_StepAndDraw(game::roles::buildings::CManakopterHallRole *self, game::simulation::CBuilding *building, game::roles::BuildingDrawRecord *record); /* 0x431A10 */
+void CC_THISCALL S4R_CManakopterHallRole_StepAndDraw(game::roles::buildings::CManakopterHallRole *self, game::simulation::CBuilding *building, game::simulation::DrawRecord *record); /* 0x431A10 */
 void CC_THISCALL S4R_CManakopterHallRole_Dump(game::roles::buildings::CManakopterHallRole *self, void *stream); /* 0x431630 */
 
 #endif

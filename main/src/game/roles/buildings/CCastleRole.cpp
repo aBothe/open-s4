@@ -78,7 +78,7 @@ constexpr uint32_t CASTLE_JOB  = 0xAD;
 
 /* 0x42DA30 (thiscall, two arguments: the object and the out block; ret 8; slot 5). See the header. The job pairs are the global at
    0x72C290 (holding 0xAD), not the role's jobs. */
-void game::roles::buildings::CCastleRole::StepAndDraw(game::simulation::CBuilding &building, game::roles::BuildingDrawRecord &record)
+void game::roles::buildings::CCastleRole::StepAndDraw(game::simulation::CBuilding &building, game::simulation::DrawRecord &record)
 {
     GAME_VAR(uint32_t, CASTLE_JOBS) = CASTLE_JOB;
     GetBuildingImage(resources::CGfxManager::Current(), &record, building.RaceIndex(), building.type, 1,
@@ -160,7 +160,7 @@ CC_THISCALL void S4R_CCastleRole_SetEntry(game::roles::buildings::CCastleRole *s
 }
 
 CC_THISCALL void S4R_CCastleRole_StepAndDraw(game::roles::buildings::CCastleRole *self, game::simulation::CBuilding *building,
-    game::roles::BuildingDrawRecord *record)
+    game::simulation::DrawRecord *record)
 {
     self->StepAndDraw(*building, *record);
     S4R_NO_TAIL_JUMP();

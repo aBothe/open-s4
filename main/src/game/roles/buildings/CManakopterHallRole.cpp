@@ -202,7 +202,7 @@ CC_THISCALL void S4R_CManakopterHallRole_Setup(game::roles::buildings::CManakopt
 }
 
 /* 0x431A10 (thiscall, two arguments: the object, the out block; ret 8): virtual slot 5 (see the header) */
-void game::roles::buildings::CManakopterHallRole::StepAndDraw(game::simulation::CBuilding &building, game::roles::BuildingDrawRecord &record)
+void game::roles::buildings::CManakopterHallRole::StepAndDraw(game::simulation::CBuilding &building, game::simulation::DrawRecord &record)
 {
     soundSlots[5].rate = 3;
     soundSlots[6].rate = 3;
@@ -221,7 +221,7 @@ void game::roles::buildings::CManakopterHallRole::StepAndDraw(game::simulation::
 }
 
 CC_THISCALL void S4R_CManakopterHallRole_StepAndDraw(game::roles::buildings::CManakopterHallRole *self, game::simulation::CBuilding *building,
-    game::roles::BuildingDrawRecord *record)
+    game::simulation::DrawRecord *record)
 {
     self->StepAndDraw(*building, *record);
     S4R_NO_TAIL_JUMP();

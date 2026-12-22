@@ -10,6 +10,7 @@
 #define S4R_CPLANT_HPP
 
 #include "msvc6.h"
+#include "game/objects/DrawRecord.hpp"
 #include "game/objects/ObjectBase.hpp"
 
 namespace game::simulation {
@@ -39,9 +40,9 @@ public:
        (bit 0x1F). The name is a guess. */
     void AdvanceFrames(uint8_t step);
 
-    /* 0x411E20 (thiscall, no arguments; ret 0; virtual slot 5): the tick. As CHive::Tick (0x410F40), but the counter at +0x24 only
+    /* 0x411E20 (thiscall, no arguments; ret 0; virtual slot 5): the step and draw. As CHive::StepAndDraw (0x410F40), but the counter at +0x24 only
        moves while the flag byte at +0x49 is below 4. The name is a guess. */
-    void *Tick();
+    DrawRecord *StepAndDraw();
     /* 0x411EA0 (thiscall, no arguments; ret 0; virtual slot 25): the logic update of a plant. The state byte at +0x49 selects the
        case (jump table 0x411FD8); state 3 and states above 5 do nothing. States 0 to 2 count the dword at +0x4C up to 0x1E: then
        the state advances, word26 is the sequence job plus the new state; state 3 sets bit 0x02000000, sets the cell marks
@@ -64,7 +65,7 @@ void CC_THISCALL S4R_CPlant_NoOpSlot8(game::simulation::CPlant *self, int32_t un
 int32_t CC_THISCALL S4R_CPlant_ReturnByte4B(game::simulation::CPlant *self);
 void CC_THISCALL S4R_CPlant_Destruct(game::simulation::CPlant *self);
 void CC_THISCALL S4R_CPlant_AdvanceFrames(game::simulation::CPlant *self, uint8_t step); /* 0x411FF0 */
-void *CC_THISCALL S4R_CPlant_Tick(game::simulation::CPlant *self); /* 0x411E20 */
+game::simulation::DrawRecord *CC_THISCALL S4R_CPlant_StepAndDraw(game::simulation::CPlant *self); /* 0x411E20 */
 void CC_THISCALL S4R_CPlant_LogicUpdate(game::simulation::CPlant *self); /* 0x411EA0 */
 void CC_THISCALL S4R_CPlant_Dump(game::simulation::CPlant *self, void *stream); /* 0x411CA0 */
 

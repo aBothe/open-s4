@@ -16,7 +16,7 @@
 #include "resources/CGfxManager.hpp"
 #include "resources/CSoundManager.hpp"
 #include "game/map/Landscape.hpp"
-#include "game/objects/DrawRecordConstants.hpp"
+#include "game/objects/DrawRecord.hpp"
 #include "game/CGameClock.hpp"
 
 namespace game::simulation {
@@ -138,24 +138,11 @@ void CC_THISCALL S4R_CTree_AdvanceStage(game::simulation::CTree *self, int32_t u
    moves the counter at +0x24 modulo the period at +0x4A, but not while flag49 is 10. Then the draw record 0x732C98 is filled:
    kind = the object's kind when flag49 is 3, else 0x10; the draw flag. Returns the record's address (mov eax, 0x732C98 at
    0x412FA6). */
-void *game::simulation::CTree::Tick()
+game::simulation::DrawRecord *game::simulation::CTree::StepAndDraw()
 {
-    CDecoObject *deco = reinterpret_cast<CDecoObject *>(this);
-    const uint32_t now = static_cast<uint32_t>(game::CGameClock::Instance().GetTick());
-    const uint32_t delta = now - deco->dword2C;
-    deco->dword2C = now;
-    if (delta != 0 && deco->flag49 != 10)
-        deco->byte24 = (uint8_t)(((uint32_t)deco->byte24 + delta) % deco->byte4A);
-    S4R_GfxGetObjectImage(resources::CGfxManager::Current(),
-                          reinterpret_cast<resources::GfxImage *>(uintptr_t(draw::kRecordBlock)), deco->word26, deco->byte24, 1);
-    if (deco->flag49 == 3)
-        GAME_VAR(uint8_t, draw::kKind) = (uint8_t)kind;
-    else
-        GAME_VAR(uint8_t, draw::kKind) = 0x10;
-    GAME_VAR(uint8_t, draw::kStateKind) = 0;
-    const uint32_t drawFlag = ((flags & (ObjectFlags::Visible | ObjectFlags::Hidden)) == ObjectFlags::Visible) ? 1u : 0u;
-    GAME_VAR(uint8_t, draw::kFlag) = (uint8_t)drawFlag;
-    return reinterpret_cast<void *>(uintptr_t(draw::kRecordBlock));
+    CDecoObject &deco = *reinterpret_cast<CDecoObject *>(this);
+    deco.AdvanceAnimation(deco.flag49 != 10);
+    return deco.DrawImage(deco.flag49 == 3 ? static_cast<uint8_t>(kind) : 0x10, deco.byte24, 1);
 }
 
 namespace {
@@ -259,11 +246,11 @@ void CC_THISCALL S4R_CTree_LogicUpdate(game::simulation::CTree *self)
     S4R_NO_TAIL_JUMP();
 }
 
-void *CC_THISCALL S4R_CTree_Tick(game::simulation::CTree *self)
+CC_THISCALL game::simulation::DrawRecord *S4R_CTree_StepAndDraw(game::simulation::CTree *self)
 {
-    void *result = self->Tick();
+    game::simulation::DrawRecord *record = self->StepAndDraw();
     S4R_NO_TAIL_JUMP();
-    return result;
+    return record;
 }
 
 /* 0x413220 (thiscall, one argument, unused; ret 4; virtual slot 9): calls the virtual slot 8 of the object (VFUNC, 0x20 in the

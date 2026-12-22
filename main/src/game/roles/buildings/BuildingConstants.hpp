@@ -23,7 +23,7 @@ inline void GetBuildingImage(resources::CGfxManager *gfx, void *out, uint32_t ki
 
 /* the record (0x41A2A0, one stack argument: the record pointer) of one object, by its index in CObjectList: when the
    object's byte +0x49 is 1 it gets the next pile image of the draw record */
-inline void AddObjectRecord(uint16_t id, game::roles::BuildingDrawRecord::PileImage *&next)
+inline void AddObjectRecord(uint16_t id, game::simulation::DrawRecord::PileImage *&next)
 {
     game::simulation::ObjectBase *object = game::simulation::CObjectList::Instance()[id];
     if (static_cast<const game::simulation::CPile *>(object)->byte49 == 1) {
@@ -33,7 +33,7 @@ inline void AddObjectRecord(uint16_t id, game::roles::BuildingDrawRecord::PileIm
 }
 
 /* the records of the listed objects (ids are words) */
-inline void AddListedRecords(const uint16_t *begin, const uint16_t *end, game::roles::BuildingDrawRecord::PileImage *&next)
+inline void AddListedRecords(const uint16_t *begin, const uint16_t *end, game::simulation::DrawRecord::PileImage *&next)
 {
     if (begin == nullptr)
         return;

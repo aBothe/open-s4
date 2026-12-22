@@ -12,6 +12,7 @@
 #define S4R_CDECOOBJECT_HPP
 
 #include "msvc6.h"
+#include "game/objects/DrawRecord.hpp"
 #include "game/objects/ObjectBase.hpp"
 #include "msvc6_stream.h"
 #include "game/objects/BuildOverRule.hpp"
@@ -68,7 +69,13 @@ public:
        of the object: the time difference of the word at +0x4C moves the counter at +0x24 by the period at +0x4A and the flags
        at +0x48 and +0x49, then the event 0x5864E0 and the globals 0x732F60, 0x732CAE and 0x732F62 are set. Returns 0x732C98 in
        eax (0x40DE68), so the result is a pointer. Names are guesses. */
-    void *Tick();
+    /* 0x40DD80 (virtual slot 5): the step of the animation by the elapsed ticks, then the image */
+    DrawRecord *StepAndDraw();
+    /* the steps that the slot 5 of the other still objects (hive, mushroom, plant, shadow herb, tree, stone) shares with it:
+       the frame advances by the ticks since the last step, unless the object holds it; then the image of the job word26 goes to
+       the draw record with its kind, no selection mark and the visibility */
+    void AdvanceAnimation(bool running);
+    DrawRecord *DrawImage(uint8_t drawKind, uint32_t frame, int direction);
     /* 0x40DA30 (thiscall, six arguments; ret 0x18): the constructor of a deco object (vtable 0x5C25A4). The base constructor
        0x40D640 is called by address. The rebuild does not reproduce the original's EH unwinding frame (it would call
        DestructInterface, 0x40D800, when a call after the base constructor throws). Returns the object. */
@@ -135,7 +142,7 @@ game::simulation::CDecoObject *CC_THISCALL S4R_CDecoObject_InterfaceLoad(game::s
 int CC_THISCALL S4R_CDecoObject_LookupWord0C(game::simulation::CDecoObject *self, int first);
 int CC_CDECL S4R_CDecoObject_LookupTableKeyFirst(int key);     /* 0x40D540 */
 int CC_CDECL S4R_CDecoObject_LookupTableKeySecond(int value);  /* 0x40D580 */
-void *CC_THISCALL S4R_CDecoObject_Tick(game::simulation::CDecoObject *self);
+game::simulation::DrawRecord *CC_THISCALL S4R_CDecoObject_StepAndDraw(game::simulation::CDecoObject *self);
 game::simulation::CDecoObject *CC_THISCALL S4R_CDecoObject_ConstructDeco(game::simulation::CDecoObject *self, int a1, int a2, int a3, int a4, int a5, int a6);
 
 #endif

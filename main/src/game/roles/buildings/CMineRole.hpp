@@ -76,7 +76,7 @@ public:
     void Dump(msvc6::OStream &os);
 
     /* 0x435430 (thiscall, two arguments: the object and the out block; ret 8): virtual slot 5. See the .cpp */
-    void StepAndDraw(game::simulation::CBuilding &building, game::roles::BuildingDrawRecord &record);
+    void StepAndDraw(game::simulation::CBuilding &building, game::simulation::DrawRecord &record);
 
     /* 0x4352E0 (thiscall, one argument: the object; ret 4): virtual slot 3, the mine's task for the object. The state machine
        is the base's active (+0x04) and flag05 (+0x05). See the .cpp */
@@ -143,7 +143,7 @@ uint8_t CC_THISCALL S4R_CMineRole_ReturnTrue(game::roles::buildings::CMineRole *
 uint8_t CC_THISCALL S4R_CMineRole_ReturnTrue11(game::roles::buildings::CMineRole *self);
 int CC_THISCALL S4R_CMineRole_ReturnZero(game::roles::buildings::CMineRole *self, int unused);
 void CC_THISCALL S4R_CMineRole_EnsureOwnerTask(game::roles::buildings::CMineRole *self, int unused);
-void CC_THISCALL S4R_CMineRole_StepAndDraw(game::roles::buildings::CMineRole *self, game::simulation::CBuilding *building, game::roles::BuildingDrawRecord *record); /* 0x435430 */
+void CC_THISCALL S4R_CMineRole_StepAndDraw(game::roles::buildings::CMineRole *self, game::simulation::CBuilding *building, game::simulation::DrawRecord *record); /* 0x435430 */
 void CC_THISCALL S4R_CMineRole_StartObjectTask(game::roles::buildings::CMineRole *self, game::simulation::ObjectBase *object); /* 0x4352E0 */
 void CC_THISCALL S4R_CMineRole_Slot6(game::roles::buildings::CMineRole *self, game::simulation::ObjectBase *obj); /* 0x434FC0 */
 uint32_t CC_THISCALL S4R_CMineRole_FindIdForKey(game::roles::buildings::CMineRole *self, int32_t key); /* 0x435560 */

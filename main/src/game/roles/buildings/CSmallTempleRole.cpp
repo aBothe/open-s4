@@ -147,7 +147,7 @@ uint32_t ReadDwordAt(const uint8_t *p)
 }
 
 /* 0x439970 (thiscall, two arguments: the object and the out block; ret 8): virtual slot 5 (see the header) */
-void game::roles::buildings::CSmallTempleRole::StepAndDraw(game::simulation::CBuilding &building, game::roles::BuildingDrawRecord &record)
+void game::roles::buildings::CSmallTempleRole::StepAndDraw(game::simulation::CBuilding &building, game::simulation::DrawRecord &record)
 {
     DrawBuilding(building, record);
     const uint32_t player = building.OwnerPlayer();
@@ -155,7 +155,7 @@ void game::roles::buildings::CSmallTempleRole::StepAndDraw(game::simulation::CBu
     StoreLevelImage(record);
     StoreBaseImages(record, player);
     StoreTargetImage(record.targets[0]);
-    game::roles::BuildingDrawRecord::PileImage *next = record.piles;
+    game::simulation::DrawRecord::PileImage *next = record.piles;
     AddObjectRecord(word17C, next);
 }
 
@@ -280,7 +280,7 @@ CC_THISCALL void S4R_CSmallTempleRole_NoOp23(game::roles::buildings::CSmallTempl
 }
 
 CC_THISCALL void S4R_CSmallTempleRole_StepAndDraw(game::roles::buildings::CSmallTempleRole *self, game::simulation::CBuilding *building,
-    game::roles::BuildingDrawRecord *record)
+    game::simulation::DrawRecord *record)
 {
     self->StepAndDraw(*building, *record);
     S4R_NO_TAIL_JUMP();

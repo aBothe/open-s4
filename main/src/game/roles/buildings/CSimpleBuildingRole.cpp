@@ -32,7 +32,7 @@ namespace buildings {
    group, the byte at out+0x2CB); the base's 0x429930 (the out block and the group); then, when byte +0x1D is 1 and the
    object's word +0x0C is 0x1B, the object-image record (0x4544B0) of the target object at out+0xC8. The out block's layout
    is not named yet. */
-void game::roles::buildings::CSimpleBuildingRole::StepAndDraw(game::simulation::CBuilding &building, game::roles::BuildingDrawRecord &record)
+void game::roles::buildings::CSimpleBuildingRole::StepAndDraw(game::simulation::CBuilding &building, game::simulation::DrawRecord &record)
 {
     DrawBuilding(building, record);
     const uint32_t player = building.OwnerPlayer();
@@ -223,7 +223,7 @@ CC_THISCALL uint32_t S4R_CSimpleBuildingRole_ReturnZeroSlot14(game::roles::build
 }
 
 CC_THISCALL void S4R_CSimpleBuildingRole_StepAndDraw(game::roles::buildings::CSimpleBuildingRole *self, game::simulation::CBuilding *building,
-    game::roles::BuildingDrawRecord *record)
+    game::simulation::DrawRecord *record)
 {
     self->StepAndDraw(*building, *record);
     S4R_NO_TAIL_JUMP();

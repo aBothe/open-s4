@@ -4,7 +4,7 @@
  */
 #include "game/map/Landscape.hpp"
 #include "s4.h"
-#include "game/objects/DrawRecordConstants.hpp"
+#include "game/objects/DrawRecord.hpp"
 #include "game/CGameClock.hpp"
 #include "msvc6_stream.h"
 #include "game/objects/CDecoObject.hpp"
@@ -123,7 +123,26 @@ void CDecoObject::SaveInterface(msvc6::OStream &stream)
    first argument is 0x732C98) and the globals 0x732F60 (0x10 for the word at +0x0C 0x7B, else the kind), 0x732CAE (0) and
    0x732F62 (flag: field14 & 0x80100 == 0x100). The original returns the address 0x732C98 in eax (0x40DE68, mov eax, 0x732c98,
    after the event; the last write to eax before the ret), so the rebuild returns it too: a caller may use the result. */
-void *CDecoObject::Tick()
+void CDecoObject::AdvanceAnimation(bool running)
+{
+    const uint32_t now = static_cast<uint32_t>(game::CGameClock::Instance().GetTick());
+    const uint32_t delta = now - dword2C;
+    dword2C = now;
+    if (delta != 0 && running)
+        byte24 = static_cast<uint8_t>((static_cast<uint32_t>(byte24) + delta) % byte4A);
+}
+
+game::simulation::DrawRecord *CDecoObject::DrawImage(uint8_t drawKind, uint32_t frame, int direction)
+{
+    DrawRecord &record = DrawRecord::Instance();
+    S4R_GfxGetObjectImage(resources::CGfxManager::Current(), reinterpret_cast<resources::GfxImage *>(&record), word26, frame,
+                          direction); /* 0x5864E0 */
+    record.SetKindAndVisibility(drawKind, flags);
+    record.stateKind = 0;
+    return &record;
+}
+
+game::simulation::DrawRecord *CDecoObject::StepAndDraw()
 {
     uint32_t now = static_cast<uint32_t>(game::CGameClock::Instance().GetTick());
     uint32_t old = word4C;
@@ -151,12 +170,7 @@ void *CDecoObject::Tick()
             }
         }
     }
-    S4R_GfxGetObjectImage(resources::CGfxManager::Current(),
-                                     reinterpret_cast<resources::GfxImage *>(uintptr_t(draw::kRecordBlock)), word26, byte24, 1); /* 0x5864E0 */
-    GAME_VAR(uint8_t, draw::kKind) = (this->decoKind == DecoKind::Peg01) ? 0x10 : (uint8_t)kind;
-    GAME_VAR(uint8_t, draw::kStateKind) = 0;
-    GAME_VAR(uint8_t, draw::kFlag) = ((this->flags & (ObjectFlags::Visible | ObjectFlags::Hidden)) == ObjectFlags::Visible) ? 1 : 0;
-    return (void *)(uintptr_t)draw::kRecordBlock;   /* 0x40DE68: mov eax, 0x732c98 (the result of the tick) */
+    return DrawImage(this->decoKind == DecoKind::Peg01 ? 0x10 : static_cast<uint8_t>(kind), byte24, 1);
 }
 
 /* 0x40DA30 (thiscall, six arguments; ret 0x18): the deco object's constructor (the vtable 0x5C25A4). The base constructor
@@ -356,7 +370,12 @@ int CC_CDECL S4R_CDecoObject_LookupTableKeySecond(int value)
     S4R_NO_TAIL_JUMP();
     return result;
 }
-void *CC_THISCALL S4R_CDecoObject_Tick(game::simulation::CDecoObject *self) { return self->Tick(); }
+CC_THISCALL game::simulation::DrawRecord *S4R_CDecoObject_StepAndDraw(game::simulation::CDecoObject *self)
+{
+    game::simulation::DrawRecord *record = self->StepAndDraw();
+    S4R_NO_TAIL_JUMP();
+    return record;
+}
 game::simulation::CDecoObject *CC_THISCALL S4R_CDecoObject_ConstructDeco(game::simulation::CDecoObject *self, int a1, int a2, int a3, int a4, int a5, int a6)
 {
     return self->ConstructDeco(a1, a2, a3, a4, a5, a6);

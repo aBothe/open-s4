@@ -47,7 +47,7 @@ public:
 
     /* 0x430F30 (thiscall, two arguments: the object and a value; ret 8): virtual slot 5, one animation step: the base step
        of the object (slot 4), the job counters of the job table at +0x4C (0x586370), then 0x429930 */
-    void StepAndDraw(game::simulation::CBuilding &building, game::roles::BuildingDrawRecord &record);
+    void StepAndDraw(game::simulation::CBuilding &building, game::simulation::DrawRecord &record);
 
     /* 0x430DD0 (thiscall, one argument: the object; ret 4): virtual slot 6, the start of the role: active = 1, the object's
        task 2, the flag at +0x17C = 0, and slot 22 when the object has the flag 0x200 */
@@ -100,7 +100,7 @@ int CC_THISCALL S4R_CLookoutTowerRole_Kind(game::roles::buildings::CLookoutTower
 void CC_THISCALL S4R_CLookoutTowerRole_Dump(game::roles::buildings::CLookoutTowerRole *self, void *stream);
 game::roles::IBuildingRole *CC_THISCALL S4R_CLookoutTowerRole_ScalarDeleting(game::roles::buildings::CLookoutTowerRole *self, unsigned flags);
 void CC_THISCALL S4R_CLookoutTowerRole_RunState(game::roles::buildings::CLookoutTowerRole *self, game::simulation::ObjectBase *obj);
-void CC_THISCALL S4R_CLookoutTowerRole_StepAndDraw(game::roles::buildings::CLookoutTowerRole *self, game::simulation::CBuilding *building, game::roles::BuildingDrawRecord *record);
+void CC_THISCALL S4R_CLookoutTowerRole_StepAndDraw(game::roles::buildings::CLookoutTowerRole *self, game::simulation::CBuilding *building, game::simulation::DrawRecord *record);
 void CC_THISCALL S4R_CLookoutTowerRole_Start(game::roles::buildings::CLookoutTowerRole *self, game::simulation::ObjectBase *obj);
 void CC_THISCALL S4R_CLookoutTowerRole_SetEntry(game::roles::buildings::CLookoutTowerRole *self, game::simulation::ObjectBase *obj);
 uint8_t CC_THISCALL S4R_CLookoutTowerRole_StartTask(game::roles::buildings::CLookoutTowerRole *self, game::simulation::ObjectBase *obj, int unused);

@@ -6,7 +6,7 @@
 #include "game/objects/CHive.hpp"
 #include "game/simulation/CDecoObjects.hpp"
 #include "game/objects/CDecoObject.hpp"
-#include "game/objects/DrawRecordConstants.hpp"
+#include "game/objects/DrawRecord.hpp"
 #include "game/CGameClock.hpp"
 #include "game/CGameType.hpp"
 #include "resources/CGfxManager.hpp"
@@ -63,20 +63,11 @@ int32_t CC_THISCALL S4R_CHive_ReturnOne(game::simulation::CHive *self, int32_t u
 /* 0x410F40 (thiscall, no arguments; ret 0; virtual slot 5): the time dword at +0x2C takes the game tick (the dword at +0x20 of the
    clock); a nonzero difference moves the counter at +0x24 to (counter + delta) modulo the period at +0x4A. Then the draw record
    0x732C98 is filled (kind 0x10, the draw flag) and returned in eax. */
-void *game::simulation::CHive::Tick()
+game::simulation::DrawRecord *game::simulation::CHive::StepAndDraw()
 {
-    CDecoObject *deco = reinterpret_cast<CDecoObject *>(this);
-    const uint32_t now = static_cast<uint32_t>(game::CGameClock::Instance().GetTick());
-    const uint32_t delta = now - deco->dword2C;
-    deco->dword2C = now;
-    if (delta != 0)
-        deco->byte24 = (uint8_t)(((uint32_t)deco->byte24 + delta) % deco->byte4A);
-    S4R_GfxGetObjectImage(resources::CGfxManager::Current(),
-                          reinterpret_cast<resources::GfxImage *>(uintptr_t(draw::kRecordBlock)), deco->word26, deco->byte24, 1);
-    GAME_VAR(uint8_t, draw::kKind) = 0x10;
-    GAME_VAR(uint8_t, draw::kStateKind) = 0;
-    GAME_VAR(uint8_t, draw::kFlag) = ((flags & (ObjectFlags::Visible | ObjectFlags::Hidden)) == ObjectFlags::Visible) ? 1 : 0;
-    return reinterpret_cast<void *>(uintptr_t(draw::kRecordBlock));
+    CDecoObject &deco = *reinterpret_cast<CDecoObject *>(this);
+    deco.AdvanceAnimation(true);
+    return deco.DrawImage(0x10, deco.byte24, 1);
 }
 
 /* 0x4111B0 (thiscall, one argument, unused; ret 4; virtual slot 8): one roll of the game's random generator (CGameType at
@@ -216,11 +207,11 @@ void CC_THISCALL S4R_CHive_LogicUpdate(game::simulation::CHive *self)
     S4R_NO_TAIL_JUMP();
 }
 
-void *CC_THISCALL S4R_CHive_Tick(game::simulation::CHive *self)
+CC_THISCALL game::simulation::DrawRecord *S4R_CHive_StepAndDraw(game::simulation::CHive *self)
 {
-    void *result = self->Tick();
+    game::simulation::DrawRecord *record = self->StepAndDraw();
     S4R_NO_TAIL_JUMP();
-    return result;
+    return record;
 }
 
 /* 0x410DC0 (thiscall, one argument: the stream; ret 4; virtual slot 1): the debug dump (CHive.hpp). The callers ignore the eax

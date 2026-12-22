@@ -35,11 +35,11 @@ namespace buildings {
    the building image (0x586370, the job counters at +0x4C); the base's 0x429930 (the out block and the object's group, the
    tribe-independent high nibble of +0x20); then, when the found object (the id in foundId) has byte +0x49 equal to 1, one
    record (0x41A2A0) at out+0x218. The out block's layout is not named yet. */
-void game::roles::buildings::CGatherBuildingRole::StepAndDraw(game::simulation::CBuilding &building, game::roles::BuildingDrawRecord &record)
+void game::roles::buildings::CGatherBuildingRole::StepAndDraw(game::simulation::CBuilding &building, game::simulation::DrawRecord &record)
 {
     DrawBuilding(building, record);
     StoreBaseImages(record, building.OwnerPlayer());
-    game::roles::BuildingDrawRecord::PileImage *next = record.piles;
+    game::simulation::DrawRecord::PileImage *next = record.piles;
     AddObjectRecord(foundId, next);
 }
 
@@ -257,7 +257,7 @@ CC_THISCALL uint32_t S4R_CGatherBuildingRole_FoundIdSlot14(game::roles::building
 }
 
 CC_THISCALL void S4R_CGatherBuildingRole_StepAndDraw(game::roles::buildings::CGatherBuildingRole *self, game::simulation::CBuilding *building,
-    game::roles::BuildingDrawRecord *record)
+    game::simulation::DrawRecord *record)
 {
     self->StepAndDraw(*building, *record);
     S4R_NO_TAIL_JUMP();

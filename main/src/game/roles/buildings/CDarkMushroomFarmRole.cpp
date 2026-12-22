@@ -137,7 +137,7 @@ void game::roles::buildings::CDarkMushroomFarmRole::Dump(msvc6::OStream &stream)
 }
 
 CC_THISCALL void S4R_CDarkMushroomFarmRole_StepAndDraw(game::roles::buildings::CDarkMushroomFarmRole *self, game::simulation::CBuilding *building,
-    game::roles::BuildingDrawRecord *record)
+    game::simulation::DrawRecord *record)
 {
     self->StepAndDraw(*building, *record);
     S4R_NO_TAIL_JUMP();
@@ -245,7 +245,7 @@ CC_THISCALL int S4R_CDarkMushroomFarmRole_ReturnConstSlot28(game::roles::buildin
    get the rate 3, then the base step (slot 4, the interface base step) runs. The job counter jobs[2] takes the dword at
    +0xC8 and the frame count words180[2] - 1 (job 0 when the count is zero), then the building image (0x586370) with the object's
    tribe nibble, its word +0x0C as the job, flags 1 and the jobs table. */
-void game::roles::buildings::CDarkMushroomFarmRole::StepAndDraw(game::simulation::CBuilding &building, game::roles::BuildingDrawRecord &record)
+void game::roles::buildings::CDarkMushroomFarmRole::StepAndDraw(game::simulation::CBuilding &building, game::simulation::DrawRecord &record)
 {
     for (int k = 0; k < 3; ++k)
         soundSlots[k].rate = 3;

@@ -8,7 +8,7 @@
  *   with no HasWork bump.
  */
 #include "s4.h"
-#include "game/objects/DrawRecordConstants.hpp"
+#include "game/objects/DrawRecord.hpp"
 #include "msvc6_stream.h"
 #include "game/objects/CWheeler.hpp"
 #include "game/persistence/EntityLoad.hpp"
@@ -28,54 +28,28 @@ void game::simulation::CWheeler::Write(msvc6::OStream &stream)
            << ' ' << fieldAC << ' ';
 }
 
-void *game::simulation::CWheeler::StepAndDraw()
+game::simulation::DrawRecord *game::simulation::CWheeler::StepAndDraw()
 {
-    const uint32_t kOutAddr = draw::kRecordBlock;
+    BeginDraw();
 
-    if (GAME_VAR(uint8_t, draw::kPickFlagA) != 0 || GAME_VAR(uint8_t, draw::kPickFlagB) != 0) {
-        ((void(CC_THISCALL *)(void *))(uintptr_t)0x00470E50u)(this);
-    }
-    ((void(CC_THISCALL *)(void *))(uintptr_t)0x0046A020u)(this);
-
+    DrawRecord &record = DrawRecord::Instance();
     resources::CGfxManager *gfx = resources::CGfxManager::Current();
-    uintptr_t *out = (uintptr_t *)(uintptr_t)kOutAddr;
+    uintptr_t *out = reinterpret_cast<uintptr_t *>(&record);
+    const uint8_t race = byte20 & 0x0Fu;
 
     if (turnDistance != 0) {
         ((void(CC_THISCALL *)(void *))VFUNC(this, 46))(this);
     } else {
-        const int a = byte20 & 0x0Fu;
-        const uint32_t job = (uint32_t)gfxJob;
-        const int dir = (int8_t)static_cast<uint8_t>(heading);
-        const unsigned frame = this->frame;
-        S4R_GfxGetImage30(gfx, out, a, job, dir, frame, 0u, 0);
+        const uint32_t job = gfxJob;
+        S4R_GfxGetImage30(gfx, out, race, job, static_cast<int8_t>(heading), frame, 0u, 0);
     }
 
-    /* the common tail: the record of the cell's table and the globals */
-    const uint8_t high = (uint8_t)(byte20 >> 4);
-    const uint8_t *record = reinterpret_cast<const uint8_t *>(&game::CPlayerManager::Info(high).colour);
-    GAME_VAR(uint8_t, draw::kRecordByte) = record[0];
-    GAME_VAR(uint8_t, draw::kDirection) = static_cast<uint8_t>(heading);
-    GAME_VAR(uint8_t, draw::kByte45) = stepRemaining;
-    GAME_VAR(uint8_t, draw::kKind) = 4;
-    GAME_VAR(uint8_t, draw::kFlag) = ((this->flags & (ObjectFlags::Visible | ObjectFlags::Hidden)) == ObjectFlags::Visible) ? 1 : 0;
-
-    if (this->HasFlag(ObjectFlags::Bit24)) {
-        const int a = byte20 & 0x0Fu;
-        S4R_GfxGetImage30(gfx, out, a, 0x2Eu, 2, 0u, 0u, 0);
-        const uint32_t product = (uint32_t)word7C *
-                                 (uint32_t)word78;
-        GAME_VAR(uint32_t, draw::kDwordF4) = 0xFFFEu - product;
+    StoreMoverRecord(record, 4);
+    if (HasFlag(ObjectFlags::Bit24)) {
+        StoreProgress(record);
     }
-
-    const ObjectFlags state = this->flags;
-    if (Any(state & ObjectFlags::Selected)) {
-        GAME_VAR(uint8_t, draw::kStateKind) = 0x49;
-        return (void *)(uintptr_t)kOutAddr;
-    }
-    if (Any(state & ObjectFlags::SelectedAux)) {
-        GAME_VAR(uint8_t, draw::kStateKind) = 0x5A;
-    }
-    return (void *)(uintptr_t)kOutAddr;
+    MarkSelection(record, 0x49, 0x5A);
+    return &record;
 }
 
 /* 0x46DF60 (virtual slot 2): the scalar deleting destructor. The base destructor 0x45FA80 runs on this (a bare jump to the hooked
@@ -88,11 +62,11 @@ game::simulation::CWheeler *game::simulation::CWheeler::DeletingDestructor(unsig
     return this;
 }
 
-void *CC_THISCALL S4R_CWheeler_StepAndDraw(game::simulation::CWheeler *self)
+CC_THISCALL game::simulation::DrawRecord *S4R_CWheeler_StepAndDraw(game::simulation::CWheeler *self)
 {
-    auto r = self->StepAndDraw();
+    game::simulation::DrawRecord *record = self->StepAndDraw();
     S4R_NO_TAIL_JUMP();
-    return r;
+    return record;
 }
 
 game::simulation::CWheeler *CC_THISCALL S4R_CWheeler_DeletingDestructor(game::simulation::CWheeler *self, unsigned flags)

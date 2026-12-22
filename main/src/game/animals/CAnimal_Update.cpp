@@ -1,12 +1,13 @@
 /*
  * game/animals/CAnimal_Update.cpp - three virtual slots of the land animal (vtable 0x5C3558) that update the animal's
- * sound and its record: slot 5 (0x413710, FillRecord), slot 25 (0x4138E0, LogicUpdate) and slot 30 (0x413780,
+ * sound and its record: slot 5 (0x413710, StepAndDraw), slot 25 (0x4138E0, LogicUpdate) and slot 30 (0x413780,
  * UpdateByState, with the handlers of its jump table at 0x4138B4). Names of the handlers are guesses from what they do.
  * Not rebuilt (other subsystems): 0x470CD0 (object base check, ret 0), 0x479FF0 (move/speed of the entity, ret 4),
  * 0x4F4B00 (sound is playing, ret 4), 0x4F35F0 (play a sound, ret 0x10), 0x5866B0 (record table, ret 0x10),
  * the view object's cell test (vtable slot 8 of 0x66063C); the game tick comes from game::CGameClock (0xA32A04, +0x20).
  */
 #include "s4.h"
+#include "game/objects/DrawRecord.hpp"
 #include "game/CGameClock.hpp"
 #include "game/animals/CAnimal.hpp"
 #include "game/animals/AnimalKind.hpp"
@@ -20,11 +21,6 @@ using game::simulation::ObjectFlags;
 namespace game {
 namespace animals {
 
-#define UPD_RECORD_TABLE 0x00732C98                         /* the record table passed to 0x5866B0 */
-#define UPD_RECORD_BYTE44 GAME_VAR(uint8_t, 0x00732F65)     /* the record's copies of the animal fields */
-#define UPD_RECORD_BYTE45 GAME_VAR(uint8_t, 0x00732F64)
-#define UPD_RECORD_BYTE0A GAME_VAR(uint8_t, 0x00732F60)
-#define UPD_RECORD_FLAG   GAME_VAR(uint8_t, 0x00732F62)
 
 /* the case of UpdateByState for each sub-state byte (taskType - 6, 0..21): 0 = StepMoveByRemainder, 1 = StepSoundRoll,
    2 = frame = 0, 3 = nothing (the jump table at 0x4138B4) */
@@ -41,15 +37,15 @@ static const uint8_t kUpdateCase[22] = {0, 3, 3, 3, 3, 3, 3, 3, 3, 3, 1, 2, 3, 3
 
 /* 0x413710 (thiscall, no arguments): virtual slot 5. The state update (slot 30), the record table update (0x5866B0), the
    record's bytes copied from the animal (+0x44, +0x45, +0x0A, and the flag for +0x14 bit 8 with bit 16 clear); returns the table */
-uint32_t CAnimal::FillRecord()
+game::simulation::DrawRecord *CAnimal::StepAndDraw()
 {
-    UpdateByState(); /* virtual slot 30 (0x413780) */
-    UPD_RECORD_UPDATE(resources::CGfxManager::Current(), UPD_RECORD_TABLE, (int)gfxJob, (int)(int8_t)heading, (int)frame);
-    UPD_RECORD_BYTE44 = static_cast<uint8_t>(heading);
-    UPD_RECORD_BYTE45 = stepRemaining;
-    UPD_RECORD_BYTE0A = (uint8_t)kind;
-    UPD_RECORD_FLAG = (this->flags & (ObjectFlags::Visible | ObjectFlags::Hidden)) == ObjectFlags::Visible ? 1 : 0;
-    return UPD_RECORD_TABLE;
+    ((void(CC_THISCALL *)(void *))VFUNC(this, 30))(this); /* UpdateByState */
+    game::simulation::DrawRecord &record = game::simulation::DrawRecord::Instance();
+    UPD_RECORD_UPDATE(resources::CGfxManager::Current(), &record, static_cast<int>(gfxJob), static_cast<int8_t>(heading), static_cast<int>(frame));
+    record.direction = static_cast<uint8_t>(heading);
+    record.stepRemaining = stepRemaining;
+    record.SetKindAndVisibility(static_cast<uint8_t>(kind), flags);
+    return &record;
 }
 
 /* 0x4138E0 (thiscall, no arguments; ret 0): virtual slot 25. Unless an event was handled (ConvertEventIntoGoal, 0x470CD0): in state 5 without
@@ -163,6 +159,11 @@ void CAnimal::PlaySoundAtPosition(int sound)
 }
 
 /* the hook entries (thiscall) */
-uint32_t CC_THISCALL S4R_CAnimal_FillRecord(game::animals::CAnimal *self) { return self->FillRecord(); }
+CC_THISCALL game::simulation::DrawRecord *S4R_CAnimal_StepAndDraw(game::animals::CAnimal *self)
+{
+    game::simulation::DrawRecord *record = self->StepAndDraw();
+    S4R_NO_TAIL_JUMP();
+    return record;
+}
 void CC_THISCALL S4R_CAnimal_LogicUpdate(game::animals::CAnimal *self) { self->LogicUpdate(); }
 void CC_THISCALL S4R_CAnimal_UpdateByState(game::animals::CAnimal *self) { self->UpdateByState(); }

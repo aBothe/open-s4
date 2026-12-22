@@ -402,41 +402,41 @@ void IBuildingRole::RunBaseStep(game::simulation::CBuilding &building)
     ((void (CC_THISCALL *)(void *, void *))VFUNC(this, 4))(this, &building);
 }
 
-void IBuildingRole::StoreBuildingImage(game::simulation::CBuilding &building, BuildingDrawRecord &record, uint32_t job)
+void IBuildingRole::StoreBuildingImage(game::simulation::CBuilding &building, game::simulation::DrawRecord &record, uint32_t job)
 {
     GetBuildingImage(resources::CGfxManager::Current(), &record, building.RaceIndex(), job, 1, &jobs[0]);
 }
 
-void IBuildingRole::DrawBuilding(game::simulation::CBuilding &building, BuildingDrawRecord &record)
+void IBuildingRole::DrawBuilding(game::simulation::CBuilding &building, game::simulation::DrawRecord &record)
 {
     RunBaseStep(building);
     StoreBuildingImage(building, record, building.type);
 }
 
-void IBuildingRole::StorePlayerColour(BuildingDrawRecord &record, uint32_t player)
+void IBuildingRole::StorePlayerColour(game::simulation::DrawRecord &record, uint32_t player)
 {
     record.ownerColour = static_cast<uint8_t>(::game::CPlayerManager::Info(player).colour);
 }
 
-void IBuildingRole::StoreLevelImage(BuildingDrawRecord &record) const
+void IBuildingRole::StoreLevelImage(game::simulation::DrawRecord &record) const
 {
     if (level == 0)
         return;
     uintptr_t image[2] = {0, 0};
     S4R_GfxGetResourceImage(resources::CGfxManager::Current(), image, level, 0, cycle);
-    BuildingDrawRecord::LevelImage &out = record.levels[0];
+    game::simulation::DrawRecord::LevelImage &out = record.levels[0];
     out.image[0] = image[0];
     out.image[1] = image[1];
     out.x = static_cast<int16_t>(word168);
     out.y = static_cast<int16_t>(word16A);
 }
 
-void IBuildingRole::StoreBaseImages(BuildingDrawRecord &record, uint32_t player)
+void IBuildingRole::StoreBaseImages(game::simulation::DrawRecord &record, uint32_t player)
 {
     ((void (CC_THISCALL *)(void *, void *, uint32_t))0x00429930)(this, &record, player);
 }
 
-void IBuildingRole::StoreTargetImage(BuildingDrawRecord::TargetImage &at)
+void IBuildingRole::StoreTargetImage(game::simulation::DrawRecord::TargetImage &at)
 {
     if (byte1D == 1)
         ((void (CC_THISCALL *)(void *, void *))0x004544B0)(::game::simulation::CObjectList::Instance()[targetId], &at);

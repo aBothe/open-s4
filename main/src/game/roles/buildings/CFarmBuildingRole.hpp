@@ -45,7 +45,7 @@ public:
 
     /* 0x4256A0 (thiscall, no arguments; ret 0): virtual slot 11, returns true */
     /* 0x4302A0 (thiscall, two arguments: the object and the out block; ret 8): virtual slot 5. See the .cpp */
-    void StepAndDraw(game::simulation::CBuilding &building, game::roles::BuildingDrawRecord &record);
+    void StepAndDraw(game::simulation::CBuilding &building, game::simulation::DrawRecord &record);
     bool ReturnTrueSlot11();
 
     /* 0x42FD70 (thiscall, one argument: the stream; ret 4): virtual slot 1, the dump. The base dump (IBuildingRole::Dump, 0x429070),
@@ -102,7 +102,7 @@ game::roles::IBuildingRole *CC_THISCALL S4R_CFarmBuildingRole_ScalarDeleting(gam
 void CC_THISCALL S4R_CFarmBuildingRole_DestructorBody(game::roles::buildings::CFarmBuildingRole *self);
 int CC_THISCALL S4R_CFarmBuildingRole_TypeId(game::roles::buildings::CFarmBuildingRole *self);
 uint8_t CC_THISCALL S4R_CFarmBuildingRole_ReturnTrueSlot10(game::roles::buildings::CFarmBuildingRole *self);
-void CC_THISCALL S4R_CFarmBuildingRole_StepAndDraw(game::roles::buildings::CFarmBuildingRole *self, game::simulation::CBuilding *building, game::roles::BuildingDrawRecord *record);
+void CC_THISCALL S4R_CFarmBuildingRole_StepAndDraw(game::roles::buildings::CFarmBuildingRole *self, game::simulation::CBuilding *building, game::simulation::DrawRecord *record);
 uint8_t CC_THISCALL S4R_CFarmBuildingRole_ReturnTrueSlot11(game::roles::buildings::CFarmBuildingRole *self);
 int CC_THISCALL S4R_CFarmBuildingRole_ReturnZeroSlot13(game::roles::buildings::CFarmBuildingRole *self, int unused);
 unsigned CC_THISCALL S4R_CFarmBuildingRole_ObjectId(game::roles::buildings::CFarmBuildingRole *self, int unused);

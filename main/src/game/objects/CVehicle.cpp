@@ -11,7 +11,8 @@
  *   ship step 0x467600 (not rebuilt).
  */
 #include "s4.h"
-#include "game/objects/DrawRecordConstants.hpp"
+#include "game/objects/DrawRecord.hpp"
+#include "game/CPlayerManager.hpp"
 #include "game/objects/CVehicle.hpp"
 #include "game/tasks/CEntityTask.hpp"
 #include "game/CGameClock.hpp"
@@ -207,6 +208,33 @@ void game::simulation::CVehicle::NotifyListSlot20(uint32_t arg)
 
 /* 0x469DC0 (see CVehicle.hpp): the base draw routine. The table entry, the job and the gfx call match CCart::DrawSprite, without
    its work-state offset. */
+void game::simulation::CVehicle::BeginDraw()
+{
+    DrawRecord::RecordPickIfRequested(this);
+    reinterpret_cast<void(CC_THISCALL *)(void *)>(0x0046A020)(this); /* AdvanceMotion */
+}
+
+void game::simulation::CVehicle::StoreMoverRecord(DrawRecord &record, uint8_t drawKind) const
+{
+    record.ownerColour = static_cast<uint8_t>(game::CPlayerManager::Info(byte20 >> 4).colour);
+    record.direction = static_cast<uint8_t>(heading);
+    record.stepRemaining = stepRemaining;
+    record.SetKindAndVisibility(drawKind, flags);
+}
+
+void game::simulation::CVehicle::StoreProgress(DrawRecord &record) const
+{
+    record.progress = 0xFFFEu - static_cast<uint32_t>(word7C) * static_cast<uint32_t>(word78);
+}
+
+void game::simulation::CVehicle::MarkSelection(DrawRecord &record, uint8_t selected, uint8_t selectedAux) const
+{
+    if (Any(flags & ObjectFlags::Selected))
+        record.stateKind = selected;
+    else if (Any(flags & ObjectFlags::SelectedAux))
+        record.stateKind = selectedAux;
+}
+
 void game::simulation::CVehicle::DrawSprite()
 {
     const uint8_t a = static_cast<uint8_t>(byte20 & 0x0Fu);
@@ -218,8 +246,8 @@ void game::simulation::CVehicle::DrawSprite()
     const uint32_t job = (word0 == 0) ? type->job1C
                                       : type->jobBase20 + word0 - 1u;
     resources::CGfxManager *gfx = resources::CGfxManager::Current();
-    S4R_GfxGetImage30(gfx, reinterpret_cast<uintptr_t *>(uintptr_t(draw::kRecordBlock)), a, job, static_cast<int>(dir), frame, 0u, 0);
-    GAME_VAR(uint32_t, 0x00732CA4) = 0;
+    S4R_GfxGetImage30(gfx, reinterpret_cast<uintptr_t *>(&DrawRecord::Instance()), a, job, static_cast<int>(dir), frame, 0u, 0);
+    DrawRecord::Instance().word0C = 0;
 }
 
 /* 0x469E30 (see CVehicle.hpp): the byte at +0x6B, zero-extended */

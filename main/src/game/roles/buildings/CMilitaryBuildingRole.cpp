@@ -561,7 +561,7 @@ CC_THISCALL void S4R_CMilitaryBuildingRole_Slot6(game::roles::buildings::CMilita
 
 /* 0x432CA0: see the header */
 void game::roles::buildings::CMilitaryBuildingRole::StepAndDraw(game::simulation::CBuilding &building,
-                                                                game::roles::BuildingDrawRecord &record)
+                                                                game::simulation::DrawRecord &record)
 {
     constexpr uintptr_t GARRISON_IMAGES = 0x00628E60;  /* [race][type][5] */
     constexpr uint32_t  FLAG_NO_EXTRA_STEP = 0x10000;  /* of the object of field182; meaning not known */
@@ -595,7 +595,7 @@ void game::roles::buildings::CMilitaryBuildingRole::StepAndDraw(game::simulation
 
     StorePlayerColour(record, building.OwnerPlayer()); /* a second time, as the original does */
 
-    game::roles::BuildingDrawRecord::TargetImage *place = record.targets;
+    game::simulation::DrawRecord::TargetImage *place = record.targets;
     for (uint32_t i = 0; idsBegin != nullptr && i < static_cast<uint32_t>(idsEnd - idsBegin); ++i, ++place) {
         const uint16_t id = idsBegin[i];
         if (id != 0 && id != field184)
@@ -633,7 +633,7 @@ void game::roles::buildings::CMilitaryBuildingRole::StepAndDraw(game::simulation
 }
 
 CC_THISCALL void S4R_CMilitaryBuildingRole_StepAndDraw(game::roles::buildings::CMilitaryBuildingRole *self,
-    game::simulation::CBuilding *building, game::roles::BuildingDrawRecord *record)
+    game::simulation::CBuilding *building, game::simulation::DrawRecord *record)
 {
     self->StepAndDraw(*building, *record);
     S4R_NO_TAIL_JUMP();
