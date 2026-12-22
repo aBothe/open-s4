@@ -147,46 +147,29 @@ void S4R_GfxLandscapeTile278C0(uint8_t *self, int32_t index)
     /* 0x18C27A2A..0x18C27A30: ecx = [0x18CA11D8], the cursor; every path reaches here with ecx equal to it */
     uint32_t P = GAME_VAR(uint32_t, 0x18CA11D8);
 
-    /* 0x18C27A30..0x18C27A4C: st1 = A + B, st0 = B; compare B with C */
+    /* 0x18C27A30..0x18C27ADA: the u and v of the three vertices at P, P+0x20 and P+0x40 (+0x18 u, +0x1C v).
+     * fld A; fld B; fadd st(1) leaves st0 = A + B and st1 = A, so the first store takes the sum and later ones take A. */
     float A = GAME_VAR(float, 0x18C76788);
     float B = GAME_VAR(float, 0x18C3396C);
     float S = A + B;
     float C = GAME_VAR(float, 0x18C3397C);
-    if (!(B > C)) {
-        /* 0x18C27A71: jne taken on <= (or unordered): [P+0x18] = B */
-        GAME_VAR(float, P + 0x18u) = B;
-    } else if (GAME_VAR(uint8_t, 0x18CA11F1) == 0) {
-        /* 0x18C27A55: je 0x18C27A71: [P+0x18] = B */
-        GAME_VAR(float, P + 0x18u) = B;
-    } else {
-        /* 0x18C27A57..0x18C27A68: [P+0x18] = E + C; [0x18CA11F2] = 1 */
-        float E = GAME_VAR(float, 0x18C3A514);
-        GAME_VAR(float, P + 0x18u) = E + C;
+
+    /* 0x18C27A41..0x18C27A71: past the texture edge (S > C) with [0x18CA11F1] set, the first u is E + C and the split
+     * flag [0x18CA11F2] is set; otherwise the first u is S */
+    bool wrap = S > C && GAME_VAR(uint8_t, 0x18CA11F1) != 0;
+    GAME_VAR(float, P + 0x18u) = wrap ? GAME_VAR(float, 0x18C3A514) + C : S;
+    if (wrap)
         GAME_VAR(uint8_t, 0x18CA11F2) = 1;
-    }
 
-    /* 0x18C27A74..0x18C27A86: [P+0x1C] = D + B */
+    /* 0x18C27A74..0x18C27AD3: the other u and v values */
     float D = GAME_VAR(float, 0x18C76784);
-    float DB = D + B;
-    GAME_VAR(float, P + 0x1Cu) = DB;
-
-    /* 0x18C27A89..0x18C27A96: cursor += 0x20; [cursor+0x18] = S (fst, the value stays on the stack) */
-    GAME_VAR(uint32_t, 0x18CA11D8) = P + 0x20u;
-    GAME_VAR(float, P + 0x38u) = S;
-
-    /* 0x18C27A99..0x18C27AAA: [cursor+0x1C] = D + B again (cursor is P + 0x20) */
-    GAME_VAR(float, P + 0x3Cu) = DB;
-
-    /* 0x18C27AAD..0x18C27ABD: st0 = G; st1 = S + G (never stored: popped at 0x18C27ACB); cursor += 0x20 */
     float G = GAME_VAR(float, 0x18C33970);
-    (void)(S + G);
-    GAME_VAR(uint32_t, 0x18CA11D8) = P + 0x40u;
-
-    /* 0x18C27AC2: [cursor+0x18] = G (cursor is P + 0x40) */
-    GAME_VAR(float, P + 0x58u) = G;
-
-    /* 0x18C27AC5..0x18C27AD3: ecx = cursor (P + 0x40); [ecx+0x1C] = D */
+    GAME_VAR(float, P + 0x1Cu) = D + B;
+    GAME_VAR(float, P + 0x38u) = A;
+    GAME_VAR(float, P + 0x3Cu) = D + B;
+    GAME_VAR(float, P + 0x58u) = A + G;
     GAME_VAR(float, P + 0x5Cu) = D;
+    GAME_VAR(uint32_t, 0x18CA11D8) = P + 0x40u;
 
     /* 0x18C27AD6: cursor -= 0x40 (back to P) */
     GAME_VAR(uint32_t, 0x18CA11D8) = GAME_VAR(uint32_t, 0x18CA11D8) - 0x40u;

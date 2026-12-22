@@ -104,8 +104,8 @@ int S4R_GfxLandscapeView(uint32_t arg2, LandscapeDrawFrame &f)
     int32_t quot = ((int32_t)((uint32_t)RenderConfig().height << 16) + offX) / offX;   /* eax */
     int32_t arg = (int32_t)arg2;
     int32_t rowsEnd = quot + arg + 2;                          /* ecx */
-    f.colStart = -((W - arg) >> 1);
-    f.rowStart = (W - arg) >> 1;
+    f.colStart = -(W / 2);
+    f.rowStart = W / 2;
     int32_t stride = GAME_VAR(int32_t, 0x18CA07F8);
 
     /* 0x18C23241..0x18C23266: the row end is pulled back by one fifth of a table byte when it is inside the stride */

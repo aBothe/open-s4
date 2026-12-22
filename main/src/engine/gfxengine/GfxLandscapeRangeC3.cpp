@@ -196,15 +196,15 @@ L18C24C91:
         goto L18C24CE8;
     eax = 0;
     ebp = (int32_t)((uint32_t)ebp & 0xFFu);                /* and ebp,0xff */
-    eax = (int32_t)GAME_VAR(uint8_t, 0x18C33868u + (uint32_t)edx);   /* mov al,[edx+0x18c33868] */
+    eax = (int32_t)GAME_VAR(uint8_t, 0x18C33868u + (uint32_t)edx);/* mov al,[edx+0x18c33868] */
     edx = (int32_t)((uint32_t)eax * 5u);                   /* lea edx,[eax+eax*4] */
     edx = Shl32(edx, 3);
     edx = Sub32(edx, eax);
     eax = 0;
-    eax = (int32_t)GAME_VAR(uint8_t, 0x18C33868u + (uint32_t)ecx);   /* mov al,[ecx+0x18c33868] */
+    eax = (int32_t)GAME_VAR(uint8_t, 0x18C33868u + (uint32_t)ecx);/* mov al,[ecx+0x18c33868] */
     ecx = 0;
     edx = Add32(edx, eax);
-    ecx = (int32_t)GAME_VAR(uint8_t, 0x18C76C1Bu + (uint32_t)edx * 4u);   /* mov cl,[edx*4+0x18c76c1b] */
+    ecx = (int32_t)GAME_VAR(uint8_t, 0x18C76C1Bu + (uint32_t)edx * 4u);/* mov cl,[edx*4+0x18c76c1b] */
     eax = (int32_t)(0x18C76C18u + (uint32_t)edx * 4u);     /* lea eax,[edx*4+0x18c76c18] */
     edx = 0;
     edx = (int32_t)GAME_VAR(uint8_t, EA(eax, 1));          /* mov dl,[eax+1] */
@@ -222,15 +222,15 @@ L18C24C91:
 L18C24CE8:
     eax = 0;
     ebp = (int32_t)((uint32_t)ebp & 0xFFu);
-    eax = (int32_t)GAME_VAR(uint8_t, 0x18C33868u + (uint32_t)ecx);   /* mov al,[ecx+0x18c33868] */
+    eax = (int32_t)GAME_VAR(uint8_t, 0x18C33868u + (uint32_t)ecx);/* mov al,[ecx+0x18c33868] */
     ecx = (int32_t)((uint32_t)eax * 5u);                   /* lea ecx,[eax+eax*4] */
     ecx = Shl32(ecx, 3);
     ecx = Sub32(ecx, eax);
     eax = 0;
-    eax = (int32_t)GAME_VAR(uint8_t, 0x18C33868u + (uint32_t)edx);   /* mov al,[edx+0x18c33868] */
+    eax = (int32_t)GAME_VAR(uint8_t, 0x18C33868u + (uint32_t)edx);/* mov al,[edx+0x18c33868] */
     edx = 0;
     ecx = Add32(ecx, eax);
-    edx = (int32_t)GAME_VAR(uint8_t, 0x18C76C19u + (uint32_t)ecx * 4u);   /* mov dl,[ecx*4+0x18c76c19] */
+    edx = (int32_t)GAME_VAR(uint8_t, 0x18C76C19u + (uint32_t)ecx * 4u);/* mov dl,[ecx*4+0x18c76c19] */
     eax = (int32_t)(0x18C76C18u + (uint32_t)ecx * 4u);     /* lea eax,[ecx*4+0x18c76c18] */
     ecx = 0;
     ecx = (int32_t)GAME_VAR(uint8_t, EA(eax, 3));          /* mov cl,[eax+3] */
@@ -515,10 +515,11 @@ L18C24FEE:
         goto L18C252EF;
 
     /* 0x18C2510F..0x18C252ED: the flagged path (the byte at [0x18CA11F2] set): the tile index and the records */
+    /* The byte loads go into eax/ecx/edx, not al/cl/dl: the colour sums below read the full registers. */
     eax = 0;
     ecx = 0;
-    al = B[0x82];                                          /* mov al,[esp+0x82] */
-    cl = B[0x76];                                          /* mov cl,[esp+0x76] */
+    eax = B[0x82];                                         /* mov al,[esp+0x82] */
+    ecx = B[0x76];                                         /* mov cl,[esp+0x76] */
     eax = Add32(eax, ecx);
     ecx = (int32_t)S[0x80 / 4];
     edx = eax < 0 ? -1 : 0;                                /* cdq */
@@ -527,8 +528,8 @@ L18C24FEE:
     edx = 0;
     edi = eax;
     eax = 0;
-    al = (uint8_t)((uint32_t)ecx >> 8);                    /* mov al,ch */
-    dl = (uint8_t)((uint32_t)ebx >> 8);                    /* mov dl,bh */
+    eax = (int32_t)(((uint32_t)ecx >> 8) & 0xFFu);         /* mov al,ch */
+    edx = (int32_t)(((uint32_t)ebx >> 8) & 0xFFu);         /* mov dl,bh */
     eax = Add32(eax, edx);
     ebx = (int32_t)((uint32_t)ebx & 0xFFu);                /* and ebx,0xff */
     edx = eax < 0 ? -1 : 0;                                /* cdq */
@@ -541,7 +542,7 @@ L18C24FEE:
     eax = (int32_t)((uint32_t)ecx & 0xFFu);                /* mov eax,ecx; and eax,0xff */
     ecx = 0;
     eax = Add32(eax, ebx);
-    cl = B[0x86];                                          /* mov cl,[esp+0x86] */
+    ecx = B[0x86];                                         /* mov cl,[esp+0x86] */
     edx = eax < 0 ? -1 : 0;                                /* cdq */
     eax = Sub32(eax, edx);
     ebx = (int32_t)S[0x7C / 4];
@@ -551,7 +552,7 @@ L18C24FEE:
     GAME_VAR(uint8_t, 0x18CA11F2) = 0;                     /* mov byte [0x18ca11f2],0 */
     ebp = Add32(edi, eax);                                 /* lea ebp,[edi+eax] */
     eax = 0;
-    al = B[0x7E];                                          /* mov al,[esp+0x7e] */
+    eax = B[0x7E];                                         /* mov al,[esp+0x7e] */
     GAME_VAR(uint32_t, 0x18CA11D8) = (uint32_t)esi;
     eax = Add32(eax, ecx);
     ecx = (int32_t)S[0x84 / 4];
@@ -561,8 +562,8 @@ L18C24FEE:
     esi = eax;
     eax = 0;
     edx = 0;
-    al = (uint8_t)((uint32_t)ebx >> 8);                    /* mov al,bh */
-    dl = (uint8_t)((uint32_t)ecx >> 8);                    /* mov dl,ch */
+    eax = (int32_t)(((uint32_t)ebx >> 8) & 0xFFu);         /* mov al,bh */
+    edx = (int32_t)(((uint32_t)ecx >> 8) & 0xFFu);         /* mov dl,ch */
     ecx = (int32_t)((uint32_t)ecx & 0xFFu);                /* and ecx,0xff */
     eax = Add32(eax, edx);
     edx = eax < 0 ? -1 : 0;                                /* cdq */

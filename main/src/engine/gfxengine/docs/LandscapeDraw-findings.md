@@ -1,7 +1,8 @@
 # Landscape draw (GfxEngine.dll 0x18C230F0): findings
 
-Branch `gfxengine-landscape`. Not pushed. Status: the draw is ported and hooked; the frame is **not** pixel-equal to the
-original. Two visible defects are open: unwritten pixels (cyan streaks, dark dots) and black seams.
+Branch `gfxengine-landscape`. Status (2026-12-22): the draw is ported and hooked. The three faults behind the
+visible artifacts are fixed (section 4); the first full-redraw frame of `0-hunt-test.map` and Romans 1 sends the same
+triangles as the original (hardware path).
 
 ## 1. Port state
 
@@ -57,50 +58,28 @@ Types (applied):
   names), `8fdeb52d` (device and grid accessors), `9eac5ed5` (other files' names), `9e4e7bd5` (DirectX headers and typed
   fields), `ce508095` (GfxRenderTarget).
 
-## 4. Visual defects
+## 4. Visual defects (fixed)
 
-### 4a. Unwritten pixels (cyan streaks and dark dots), centre of the screen
+Found by recording the `DrawPrimitive` and `SetTexture` calls of the original and of the port for the same frame (a
+temporary patch of the D3D device's vtable, slots 0x64 and 0x8C) and comparing the vertices. Each fix was also tested
+alone; counts are from the hunt map (8975 triangles).
 
-- The streaks have exactly the back-buffer clear colour 90,255,255 (sky at (500,30) is the same).
-- In a 150x150 centre square, about 33% of pixels differ from the no-hook frame.
-- The gaps lie on the edge (488,314)-(500,303) of one triangle in the first draw's `DrawPrimitive` stream. The neighbouring
-  triangle puts that corner at x=487. Both are captured in `scratchpad\dbg\`.
-- Ruled out: the triangle routine `GfxLandscapeTriangleE8CB.cpp` matches the disassembly (entry, span rasteriser, edge
-  setup, constants); the x87 control word (0x0C7F, truncation) does not change the vertices; the first draw's device
-  calls and vertices are plausible.
-- The first draw does not call the software triangle routine; it uses `DrawPrimitive` (TRIANGLELIST, FVF 0x1C4, 32-byte
-  vertices, z 0.9, rhw 0.5). Six call sites: C1 (lines 302, 368), C3 (313, 365, 717, 847), Tile278C0:103, Tile27AE0:102.
-- Not yet explained. The original's stream for the same frame was never compared at this site.
+| Artifact | Cause | Fix |
+| --- | --- | --- |
+| hairline cracks: 3988 to 4228 vertices 1 px to the left | `colStart` / `rowStart` were `(W - arg2) >> 1`; `cdq` overwrites edx before the `sub`, so they are `W / 2` | `GfxLandscapeDraw.cpp` |
+| wrong u (streaks), 480 original triangles missing and 240 extra in the port (no split at the texture wrap) | x87 order at 0x18C27A30: `fld A; fld B; fadd st(1)` leaves st0 = A + B, st1 = A | `GfxLandscapeTile278C0.cpp` |
+| black spikes every 192 px: diffuse 0x000000FF | byte loads went to the separate `al`/`cl`/`dl` variables, the sums read `eax`/`ecx`/`edx` | `GfxLandscapeRangeC3.cpp` |
 
-### 4b. Black seams and dark spots
-
-- Horizontal period 192 px, confirmed by the dark-only pixels (dark in the hooked frame, not in the no-hook frame): peaks
-  at x = 308, 500, 692, 884 (8 columns x 24 px). `0x18C3A508` = 24.0 is the cell width; `0x18C3396C` = 0.125 is the
-  per-column step, applied to `|column| & 7` (`Mod8Fixup`).
-- The port's column-block code matches the original listing line for line (0x18C2389E..0x18C2392B), including the
-  `and 0x80000007` fix-up, the 0.125 step, the 0x18C33970 half-step and the `cl` branch.
-- Vertical period about 22 px: **not confirmed**. The row peaks are irregular in the measurement.
-- Height profile: **ruled out** as the cause. The vertex y values match the original at every seam (e.g. x=500: y 292,
-  303, 314, 323; x=320: y 303, 327), and the irregular y profile is the same in both streams.
-- Texture coordinates: at x=500 the port's u differs from the original's (the original 1.001953 / 0.000000 / 0.001953,
-  the port 0.125 / 0.126953 / 0.0625 at some vertices). In the affected triangles the port's (a,b,c) equals the original's
-  (a-b, a, c-b). 1665 vertices differ in u overall. At x=308 they match.
-- **Dropped vertices (the likely cause of the black seams):** in about 40 of 400 draw calls the port submits 3 or 6 fewer
-  vertices than the original (first at call 12: 90 vs 84). The missing vertices all lie on seam columns x = 308, 500, 692,
-  884, 1076, i.e. x ≡ 20 mod 24. Holes there show as black.
-- Hairline cracks: about 570 vertices at x ≡ 8 mod 24 are 1 px lower in the port (200 -> 199, 320 -> 319).
-- Texture addressing is not the cause: no code in GfxEngine.dll calls `SetRenderState` (vtable offset 0xA0), so both use
-  the default wrap mode.
+The black water and coast at the top of the Romans 1 start view is not from this draw: it appears at random in the
+untouched original too.
 
 ## 5. Open questions and next steps
 
-1. Find the record-building branch that emits the vertices for columns x ≡ 20 mod 24 (in `GfxLandscapeRangeC1.cpp` and
-   `GfxLandscapeRangeC3.cpp`), and compare it with the disassembly. This is the most likely source of both the dropped
-   triangles and the u error at x = 500.
-2. Explain the cyan streaks by comparing the original's vertex stream for the same triangle (edge 488,314-500,303). The
-   stream-diff runs so far used call-site breakpoints and did not finish the vertex-level comparison of that triangle.
-3. Confirm or drop the vertical 22 px period (use a cleaner row measurement; the first attempt failed with a script error).
-4. Name the remaining globals (0x18C3906A, the object layer, the view values) once their readers are checked.
+1. Compare frames with scrolling (partial redraw) and the software path (`LandscapeHardware = 0`); neither was checked.
+2. Check the other range files for the same partial-register pattern (`al = ...` followed by a use of `eax`), in
+   particular `GfxLandscapeRangeB.cpp`: the two compared frames do not show a fault there, but they may not reach all of
+   its branches.
+3. Name the remaining globals (0x18C3906A, the object layer, the view values) once their readers are checked.
 
 ## 6. Test environment notes
 
