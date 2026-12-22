@@ -308,8 +308,6 @@ Barrack; WorkUp), 16 (BuildingSite, Deliver), 18 (FarmBuilding, SmallTemple).
 
 - **`tools/ghidra.ps1` cannot run from this worktree.** The project path contains `.claude`, which the headless analyzer
   rejects. Function listings are made from the disassembly (capstone) only. Run Ghidra from the main checkout if needed.
-- **`tools/checkrets.py` fails as a script** because `tools/dis.py` shadows the stdlib `dis` module. It runs through runpy or
-  the venv with `-I`. Rename the tool or fix the import.
 - **Seed trace length.** The seed-trace runs play about 5 to 10 seconds; a longer run is not compared.
 - **Line endings.** `CAIAgentAttack_Search.cpp` was committed with LF where the repo uses CRLF (7452c30). Fix with a
   line-ending commit.

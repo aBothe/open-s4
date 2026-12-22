@@ -1,4 +1,4 @@
-# usage: dis.py <exe> <start> <end>   - linear disassembly with string/IAT annotations
+# usage: disasm.py <exe> <start> <end>   - linear disassembly with string/IAT annotations
 import sys, re, pefile
 from capstone import Cs, CS_ARCH_X86, CS_MODE_32
 pe = pefile.PE(sys.argv[1]); img = pe.get_memory_mapped_image(); base = pe.OPTIONAL_HEADER.ImageBase

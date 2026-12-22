@@ -22,7 +22,7 @@ no game starts) and verify its key claims in the disassembly (see "Porting metho
 - Build: `$env:PYTHON = '<scratchpad>\venv\Scripts\python.exe'; cmd /c .\build.cmd` in the repository folder.
   The venv (pefile, capstone, ziglang) lives in the session scratchpad; create it with
   `python -m venv` and `pip install pefile capstone ziglang` if it is missing.
-- Python tools: `& $env:PYTHON -I tools\dis.py ...` (the `-I` flag stays).
+- Python tools: `& $env:PYTHON -I tools\disasm.py ...` (the `-I` flag stays).
 
 ## How it works
 - `S4Rebuild.exe` starts `S4_Main.exe` suspended and injects `S4Rebuild.dll` (CreateRemoteThread + LoadLibraryA).
@@ -162,7 +162,7 @@ imports, the GUI and graphics engines), and list those as the boundary in the RE
 function calling a nested original that could be rewritten.
 
 1. **Analyse.** Tools in `Exe\decomp\rebuild\tools\` (Python needs `pefile`, `capstone`; run with `-I`):
-   - `dis.py <exe> <start> <end>` - disassembly with string and IAT annotations (start and end are separate args)
+   - `disasm.py <exe> <start> <end>` - disassembly with string and IAT annotations (start and end are separate args)
    - `rets.py <exe> <addr>...` - `ret N` of each function (stack cleanup = calling convention); `tbl:addr,n` dumps a vtable
    - `findstr.py <exe> <text>...`, `findptr.py <exe> <hexvalue>...`, `strs.py`, `funcinfo.py`, `pedis.py`
    - `ghidra.ps1 <Script.java> <log> <args>` - headless, read-only Ghidra on `Exe\decomp\S4.gpr`:
@@ -260,7 +260,7 @@ et\`.
 - **Sweep before the build**, casts and named addresses included, over the files you touched:
   `rg -n "(reinterpret_cast<[^<>]*\*>\s*\(|\(\s*(const )?[\w:]+ ?\*\s*\))\s*(0x[0-9A-Fa-f]+[uU]?|[A-Z][A-Z0-9_]{5,}|k[A-Z]\w+)\s*\)*\s*\[" main/src`
   and `rg -n "GAME_VAR\([^)]*\*\*, *0x[0-9A-Fa-f]+\)\[" main/src`. A hit is not a bug by itself (fixed arrays match
-  too): for each, find the address in the listing (`tools\findptr.py`, `tools\dis.py`) and apply the rule above.
+  too): for each, find the address in the listing (`tools\findptr.py`, `tools\disasm.py`) and apply the rule above.
 - **A passing test does not clear this.** Both bugs above passed `checkrets`, the seed traces and the route tests;
   storage slot 11 and military slot 27 had the same fault in branches no route reached. The listing is the check.
 - A port that reads a global only in one branch is checked on a route that takes that branch, or the branch is
@@ -409,7 +409,7 @@ Differences introduced by the rebuild itself go in the paragraph below that tabl
   - a field or class member of the object's type in its header (grep the class header and `static_assert`s for the offset);
   - a named global or constant in the owner's `<Scope>Constants.hpp`, or a `GAME_VAR` name in another file of the folder;
   - a function, method or thunk that already reaches the data (the getter or setter of that table, a rebuilt member);
-  - a symbol of the game or a DLL, as shown by `dis.py` annotations (`GfxEngine.dll!?Convert...`), or in `kHooks` labels.
+  - a symbol of the game or a DLL, as shown by `disasm.py` annotations (`GfxEngine.dll!?Convert...`), or in `kHooks` labels.
 - If a symbol exists, use it, and keep the address in a comment only where the symbol's comment does not already give it.
 - If no symbol exists, add one (a named member, a getter, or a constant) and say in the comment where the name comes from.
   Do not add a new raw literal to a function body when a name for the same address is already in the repo.
@@ -417,7 +417,7 @@ Differences introduced by the rebuild itself go in the paragraph below that tabl
   commit, so a second copy of a known address does not slip in.
 
 ## Finding code
-- Linear disassembly with `dis.py` stops at data inside `.text`; disassemble with capstone `skipdata = True` to cover all of it.
+- Linear disassembly with `disasm.py` stops at data inside `.text`; disassemble with capstone `skipdata = True` to cover all of it.
 - Ghidra has no functions in parts of 0x52xxxx-0x57xxxx (in-game GUI dialog procedures): find their start by the
   `mov eax, fs:[0]` prologue at a 16-byte boundary, and jump tables by reading the dwords after `jmp [eax*4 + table]`.
 - An event's type is the dword after the `CEvn_Event` vtable store; a constant stored to `[esp + big offset]` right

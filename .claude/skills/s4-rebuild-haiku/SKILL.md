@@ -44,7 +44,7 @@ Set-Location 'A:\gog-games\Settlers 4 Gold\Exe\decomp\rebuild'
 
 ## Step 1: analyse
 ```powershell
-& $env:PYTHON -I tools\dis.py ..\..\S4_Main.exe 0x42F540 0x42F5C0   # disassembly: start and end
+& $env:PYTHON -I tools\disasm.py ..\..\S4_Main.exe 0x42F540 0x42F5C0   # disassembly: start and end
 & $env:PYTHON -I tools\rets.py ..\..\S4_Main.exe 0x42F540           # ret sizes
 & $env:PYTHON -I tools\rtti.py ..\..\S4_Main.exe Temple             # class names and vtables
 & $env:PYTHON -I tools\findptr.py ..\..\S4_Main.exe 0x42F540        # where the address is stored (vtables, tables)

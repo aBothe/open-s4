@@ -28,7 +28,7 @@ test steps. This skill does not repeat them; it says how to find and apply names
 
 ## 2. Find the evidence
 Use the repository tools with `& $env:PYTHON -I tools\<tool>` in PowerShell:
-- `dis.py <exe> <start> <end>`: the code around a use, with string and IAT annotations.
+- `disasm.py <exe> <start> <end>`: the code around a use, with string and IAT annotations.
 - `findptr.py <exe> <hex>...`: where a value or address is stored (tables, vtables, Lua registration lists).
 - `findstr.py <exe> <text>...`: strings that name the thing (UI or log strings). The exe's spelling may differ from
   the UI ("Offence"/"Defence" in the exe, "Offensive"/"Defensive" on screen).

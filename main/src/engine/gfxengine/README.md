@@ -42,7 +42,7 @@ line of 0x18C0C5C0 says "Interface 3"). The hook is installed and the code is bu
 | `camera\` | the camera window draw (0x18C2C240), namespace `engine::gfxengine::camera`: `CameraDraw` and `CameraBody`, a copy of the landscape draw with its own globals and stack layout; it uses the landscape `TextureBatch`, `TileTriple` and `SoftwareTriangle` |
 | `GfxEngineHooks.cpp` | the hook table (5 bytes each, checked before patching) and the installer |
 | `docs\InitEngine-chain.md` | the call chain from `DDRAW!DirectDrawCreate` to `IGfxEngine::InitEngine`: both routes, every function on them, the stack conventions, what is verified and what is not |
-| `docs\InitEngine-chain.asm.txt` | the full annotated disassembly of those functions (`tools\dis.py`, string and IAT annotations) |
+| `docs\InitEngine-chain.asm.txt` | the full annotated disassembly of those functions (`tools\disasm.py`, string and IAT annotations) |
 | `tools\gfxchain.py` | the call-graph search: `python -I tools\gfxchain.py <GfxEngine.dll> InitEngine 0x18c2fedc --dump` |
 
 ## How the hooks work

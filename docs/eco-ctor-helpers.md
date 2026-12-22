@@ -3,7 +3,7 @@
 Binary: `S4_Main.exe` (The Settlers IV Gold, V2.50.1516), image base 0x400000.
 Constructor vtable: 0x5D6BBC (`CEcoSector`, from `tools/rtti.py`); the constructor first stores 0x5C2224 (`CPersistence`) and later 0x5D6BBC.
 
-Method: `tools/dis.py` for the bodies, `tools/rets.py` for the return forms, `tools/findptr.py` and a small capstone scan for the table xrefs. Nothing was run; no game, no test script.
+Method: `tools/disasm.py` for the bodies, `tools/rets.py` for the return forms, `tools/findptr.py` and a small capstone scan for the table xrefs. Nothing was run; no game, no test script.
 
 ## Calling convention and vector layout
 

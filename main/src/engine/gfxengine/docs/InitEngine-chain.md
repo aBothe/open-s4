@@ -2,7 +2,7 @@
 
 Subject: `Exe\GfxEngine.dll` (image base 0x18C00000). The file differs from `Exe\GfxEngine orig.dll` only in one
 resolution entry at 0x18C1068E, so the code analysed here is the same in both. Full annotated listing of every function
-below: `gfxengine\docs\InitEngine-chain.asm.txt` (made with `tools\dis.py`). Chain search: `tools\gfxchain.py`.
+below: `gfxengine\docs\InitEngine-chain.asm.txt` (made with `tools\disasm.py`). Chain search: `tools\gfxchain.py`.
 
 ## Imports involved
 
