@@ -13,6 +13,7 @@
 #include "game/roles/buildings/BuildingTypeTable.hpp"
 #include "game/roles/buildings/BuildingConstants.hpp"
 #include "game/objects/CPile.hpp"
+#include "game/simulation/CPileManager.hpp"
 #include "resources/CGfxManager.hpp"
 #include "game/CPlayerManager.hpp"
 
@@ -240,6 +241,61 @@ CC_THISCALL uint8_t S4R_CWorkUpBuildingRole_ReturnTrue11(game::roles::buildings:
 CC_THISCALL void S4R_CWorkUpBuildingRole_NoOp(game::roles::buildings::CWorkUpBuildingRole *self, int unused)
 {
     self->NoOp(unused);
+    S4R_NO_TAIL_JUMP();
+}
+
+/* 0x444070 (thiscall, one argument: the object; ret 4): virtual slot 6, the setup of the work-up building. The base init (0x42A160),
+   the flag byte and the word at +0x17C and +0x17E are cleared, and the id list is emptied (the original's copy 0x434940 of the empty
+   range gives the list's begin as its end). Then, for each item of the type entry (the count at +0x39, items of 16 bytes from +0x3C),
+   a pile is created at the object's cell plus the item's offsets (CPileManager::Create), the pile gets the object's id (0x41A400),
+   it is hidden when the item's byte +0x41 is 1, and by the item's kind: kind 0 stores the id in the word +0x17E, kind 1 adds it to the
+   id list. Then the role is active, slot 22 runs when the object is selected, and the object is registered for the logic update with 2. */
+void game::roles::buildings::CWorkUpBuildingRole::Slot6(game::simulation::ObjectBase *obj)
+{
+    RoleBaseInit(this, obj);
+    byte17C = 0;
+    word17E = 0;
+    idsEnd = idsBegin;
+
+    const uint8_t *tbl = reinterpret_cast<const uint8_t *>(tableEntry);
+    int32_t count = static_cast<int8_t>(tbl[0x39]);
+    int32_t width = GAME_VAR(int32_t, 0x006829A8);
+    for (int32_t i = 0; i < count; ++i) {
+        const uint8_t *item = tbl + 16 * i;
+        int32_t cell = static_cast<int32_t>(obj->CellIndex());
+        int32_t x = cell % width;
+        int32_t y = cell / width;
+        int id = game::simulation::CPileManager::Instance()->Create(
+            x + static_cast<int8_t>(item[0x3C]),
+            y + static_cast<int8_t>(item[0x3D]),
+            static_cast<uint8_t>(static_cast<int8_t>(item[0x3E])),
+            0,
+            static_cast<unsigned>(static_cast<int8_t>(item[0x3F])),
+            static_cast<uint8_t>(static_cast<int8_t>(item[0x40])),
+            static_cast<uint8_t>(static_cast<int8_t>(item[0x41])),
+            static_cast<uint16_t>(*reinterpret_cast<const uint32_t *>(item + 0x44)),
+            static_cast<uint16_t>(*reinterpret_cast<const uint32_t *>(item + 0x48)));
+        game::simulation::ObjectBase *pile = game::simulation::CObjectList::Instance()[id];
+        GivePileToOwner(pile, obj->id);
+        if (item[0x41] == 1)
+            pile->RemoveFlag(game::simulation::ObjectFlags::Visible);
+
+        int8_t kind = static_cast<int8_t>(item[0x3F]);
+        if (kind == 0)
+            word17E = static_cast<uint16_t>(id);
+        else if (kind == 1)
+            InsertOneWord(&listWord180, idsEnd, id);
+    }
+    active = 1;
+
+    if (obj->HasFlag(game::simulation::ObjectFlags::Selected))
+        reinterpret_cast<void (CC_THISCALL *)(void *, void *, int)>(VFUNC(this, 22))(this, obj, 0);
+    obj->RegisterForLogicUpdate(2);
+}
+
+CC_THISCALL void S4R_CWorkUpBuildingRole_Slot6(game::roles::buildings::CWorkUpBuildingRole *self, game::simulation::ObjectBase *obj)
+{
+    self->Slot6(obj);
     S4R_NO_TAIL_JUMP();
 }
 

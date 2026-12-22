@@ -3,7 +3,7 @@
  * @brief CGardenerRole (RTTI, vtable 0x5C72C8, role id 0xD = GARDENER), derived from ISelectableSettlerRole
  * @details
  *   `src/game/roles/settlers/CGardenerRole.cpp` (with `CGardenerRole.hpp`)
- *   Construct (0x44B5B0: ISelectableSettlerRole::Construct, the byte +0x30 (undefined in the original, stored as 0; BUGS.md row 138), the queue sentinel at +0x34, dword +0x38 = 0; hooked). Its stream constructor Load (0x44B730: ISelectableSettlerRole::Load 0x452CC0 first, the byte +0x30 from the stale stream slot (BUGS.md row 140), the queue sentinel, the vtable, the version 1 check (settler exception), the entries via `ReadEntityObject` and `EntityTaskList::PushBack`, byteC, and the ints +0x3C to +0x50; hooked). Not rebuilt: the EH cleanup frame of 0x44B730 (0x5B3413, it frees a partly read queue when a read throws). Original: the logic step, the goal handler, the destructor and the save (see the .cpp header). Checked: checkrets 2156 hooks, 0 mismatches; seed trace dark-test (`1-dark-test.map`) 6/6 IDENTICAL with the hook skipped and on. The loader is not run in any test (no gardener save).
+ *   Construct (0x44B5B0: ISelectableSettlerRole::Construct, the byte +0x30 (undefined in the original, stored as 0; BUGS.md row 138), the queue sentinel at +0x34, dword +0x38 = 0; hooked). Its stream constructor Load (0x44B730: ISelectableSettlerRole::Load 0x452CC0 first, the byte +0x30 from the stale stream slot (BUGS.md row 140), the queue sentinel, the vtable, the version 1 check (settler exception), the entries via `ReadEntityObject` and `EntityTaskList::PushBack`, byteC, and the ints +0x3C to +0x50; hooked). Not rebuilt: the EH cleanup frame of 0x44B730 (0x5B3413, it frees a partly read queue when a read throws). Original: the logic step, the goal handler, the destructor body 0x44B660 (called by address by the rebuilt scalar deleting destructor 0x44B640) and the save (see the .cpp header). Checked: checkrets 2156 hooks, 0 mismatches; seed trace dark-test (`1-dark-test.map`) 6/6 IDENTICAL with the hook skipped and on. The loader is not run in any test (no gardener save).
  */
 
 /* CGardenerRole.cpp - CGardenerRole (CGardenerRole.hpp): 0x44B5B0 (Construct), 0x44B730 (Load), 0x44BFF0 (QueueStep, slot 9), 0x44BA10 (ResetQueue, slot 3),
@@ -12,6 +12,7 @@
 #include "game/roles/SettlerRoleId.hpp"
 #include "game/simulation/CDecoObjects.hpp"
 #include "s4.h"
+#include "game/EntityConstants.hpp"
 #include "game/roles/settlers/CGardenerRole.hpp"
 #include "game/simulation/CObjectList.hpp"
 #include "game/roles/ISettlerRole.hpp"
@@ -247,6 +248,23 @@ int32_t game::roles::settlers::CGardenerRole::ReturnGlobal6299FC()
 int32_t CC_THISCALL S4R_CGardenerRole_ReturnGlobal6299FC(game::roles::settlers::CGardenerRole *self)
 {
     const int32_t result = self->ReturnGlobal6299FC();
+    S4R_NO_TAIL_JUMP();
+    return result;
+}
+
+/* 0x44B640 (thiscall, one argument: the flags; ret 4; returns this): virtual slot 2, the scalar deleting destructor. The body
+   0x44B660 (the original destructor, with its EH frame) is called by its address; the object is freed only with bit 0. */
+game::roles::settlers::CGardenerRole *game::roles::settlers::CGardenerRole::ScalarDeleting(unsigned flags)
+{
+    ((void (CC_THISCALL *)(void *))0x0044B660)(this);
+    if ((flags & 1) != 0)
+        CALL_OPERATOR_DELETE(this);
+    return this;
+}
+
+CC_THISCALL game::roles::settlers::CGardenerRole *S4R_CGardenerRole_ScalarDeleting(game::roles::settlers::CGardenerRole *self, unsigned flags)
+{
+    game::roles::settlers::CGardenerRole *result = self->ScalarDeleting(flags);
     S4R_NO_TAIL_JUMP();
     return result;
 }

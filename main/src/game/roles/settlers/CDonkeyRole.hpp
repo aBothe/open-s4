@@ -1,7 +1,7 @@
 /* game/roles/settlers/CDonkeyRole.hpp - the donkey settler role (RTTI CDonkeyRole, vtable 0x5C6D18, role id 0x14 = DONKEY, see
    RoleCatalog.hpp). PARTIAL: the small virtual slots are rebuilt here (0, 3, 5, 8, 11, 18, 19); the logic step (slot 10,
-   0x448850), the job step (slot 7, 0x4486A0), the event handler (slot 14, 0x449490), the step after a release (slot 9,
-   0x448A90), the check of slot 17 (0x4485E0) and slot 33 (0x4493D0) are still the original code, with their helpers
+   0x448850), the job step (slot 7, 0x4486A0), the event handler (slot 14, 0x449490) and slot 33 (0x4493D0) are still the
+   original code, with their helpers (the step after a release, slot 9, and the check of slot 17 are rebuilt: QueueStep, CheckTarget)
    (0x448AC0 to 0x4494xx, see CDonkeyRole.cpp).
    Fields: the derived fields start at 0x30 (ISettlerRole is 0x30 bytes): targetId (+0x30, the object or settler id set by
    Assign), and +0x40 (the dword tested by IsIdle). The other derived fields (+0x34..+0x78: the two table entries at +0x54,
@@ -73,6 +73,14 @@ public:
     /* 0x448EB0 (thiscall, no arguments; ret 0): returns the dword at +0x38 (field38, zeroed by Assign). The name is a guess. */
     int ReturnField38();
 
+    /* 0x448A90 (thiscall, one argument: the settler; ret 4; virtual slot 9): the step after a release. The settler's task moves to
+       the next node; when that is not the list's sentinel the logic step (this role's slot 10) runs, else 0x449370 runs on the role. */
+    void QueueStep(game::simulation::ObjectBase *settler);
+
+    /* 0x4485E0 (thiscall, one argument, not read; ret 4; virtual slot 17): always returns 0. With a table entry (HasTableEntry), a
+       target id, and a state other than the walk (0x20), the target gets the goal GoalTable::Send(target, its kind nibble, 0xA2). */
+    int32_t CheckTarget(int32_t unused);
+
     uint32_t targetId;  /* +0x30: the id set by Assign (the settler's id; the original stores a dword) */
     int      field34;   /* +0x34: zeroed by Assign (not named yet) */
     int      field38;   /* +0x38: zeroed by Assign (not named yet) */
@@ -124,5 +132,7 @@ game::roles::settlers::CDonkeyRole *CC_THISCALL S4R_CDonkeyRole_DeletingDestruct
 bool CC_THISCALL S4R_CDonkeyRole_HasTableEntry(game::roles::settlers::CDonkeyRole *self);
 int CC_THISCALL S4R_CDonkeyRole_ReturnField34(game::roles::settlers::CDonkeyRole *self); /* 0x448DD0 */
 int CC_THISCALL S4R_CDonkeyRole_ReturnField38(game::roles::settlers::CDonkeyRole *self); /* 0x448EB0 */
+void CC_THISCALL S4R_CDonkeyRole_QueueStep(game::roles::settlers::CDonkeyRole *self, game::simulation::ObjectBase *settler); /* 0x448A90, ret 4 */
+int32_t CC_THISCALL S4R_CDonkeyRole_CheckTarget(game::roles::settlers::CDonkeyRole *self, int32_t unused); /* 0x4485E0, ret 4 */
 
 #endif

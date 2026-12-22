@@ -4,7 +4,7 @@
    Only the small slots are rebuilt here: the destructor (slot 2) with its body (0x4253B0), the type and kind (slots 0 and 28) and
    the table entry setter (slot 7) and the dump (slot 1, 0x431F90). Still original: slots 5 (0x432CA0) and 6 (0x432270).
    Slot 4 (0x432F40, the base step override) is rebuilt here too, shared with CCastleRole.
-   Slots 3, 10, 11, 13, 14, 17, 19, 20, 22, 23, 25, 29 and 31 are shared with CCastleRole (not rebuilt). */
+   Also rebuilt, shared with CCastleRole: slots 3, 10, 11, 20, 23, 25, 29 and 31 (the bodies below). Slots 19 and 22 are not. */
 #ifndef S4R_CMILITARYBUILDINGROLE_HPP
 #define S4R_CMILITARYBUILDINGROLE_HPP
 
@@ -66,6 +66,50 @@ public:
     /* 0x433271 (thiscall, one argument, unused; ret 4): returns the byte at +0x180 (field180), zero-extended. The argument is not
        read. The name is a guess. */
     uint8_t ReturnField180(int32_t unused);
+
+    /* 0x432C00 (thiscall, one argument: the object; ret 4): virtual slot 3, shared with CCastleRole. Reads the object's health (slot 10);
+       when it is below the byte +0x1F4 of the type entry, and the generator at (0xA32A04) + 0x4C gives a chance below 0x547A0000
+       (upper word), the object's slot 6 gets 1 and 0x432AE0 gets the health (read again) and 10. Then 0x4332C0 and 0x4338D0 run on
+       the object, the role's slot 22 runs with (object, 1) when the object's flag 0x200 is set, and the object is registered for the
+       logic update with 0xF. The 10 is pushed before the slot 10 call (which takes no argument), so it is the second argument. */
+    void Slot3(game::simulation::ObjectBase *obj);
+
+    /* 0x432F80 (thiscall, no arguments; ret 0): virtual slot 10, shared with CCastleRole. Returns true unless 0x433290 (the object's
+       stdcall check on the object) answers nonzero; then, when the owner player (byte +0x20 >> 4) is the one at 0x7D2080, the
+       message 0x9F7 is shown at the object's position (0x4F5E80), and the result is false. */
+    bool Slot10();
+
+    /* 0x432FD0 (thiscall, no arguments; ret 0): virtual slot 11, shared with CCastleRole. Shows the position of the owner's object
+       (0x401E30, cdecl, x low word then y high word) and returns true. */
+    bool Slot11();
+
+    /* 0x433340 (thiscall, one argument: an id; ret 4): virtual slot 20, shared with CCastleRole. Returns with nothing when the id is the
+       word +0x182. Otherwise 0x434700 gives an index: when it is negative, the owner's slot 16 gets the id (after the class counter of the
+       id's object, +0x17E for class 3 or +0x17F for class 2, drops by one when above zero). Else the index's word in the id list
+       (+0x1AC) becomes 0, and the byte of the type entry (12 bytes per index, at +0xE9) picks 0x4336F0 (with the counter +0x17C dropped)
+       or 0x4337C0 (with +0x17D dropped); then 0x433E60 runs when the id is the word +0x184. */
+    void Slot20(int32_t id);
+
+    /* 0x4341C0 (thiscall, two arguments: the object and a record; ret 8): virtual slot 23, shared with CCastleRole. The record's
+       dword at +4 selects: 0x12 calls 0x433C00; 0x13 runs the flag branches (signed +0xC of the record, unsigned bytes +0x17C to
+       +0x17F). Every path sets bit 31 of the object's flags and returns the new flags in eax. */
+    uint32_t Slot23(game::simulation::ObjectBase *obj, const int32_t *rec);
+
+    /* 0x433000 (thiscall, one argument; ret 4): virtual slot 25, shared with CCastleRole. Calls 0x432710 (with 0) when the word
+       +0x184 is not zero, then 0x433DA0 with the argument; then, for each word of the id list (+0x1AC .. +0x1B0), a nonzero word
+       gets 0x4335C0 (with the argument and the index) and is cleared. */
+    void Slot25(int32_t value);
+
+    /* 0x433070 (thiscall, one argument: the object; ret 4): virtual slot 29, shared with CCastleRole. Calls 0x4B9960 on the global at
+       0x795938 with the object's owner player, then 0x432710 (with 0, when the word +0x184 is not zero) and 0x433DA0 with the object.
+       For each nonzero id of the id list, the object of the id has its virtual slot 12 run (with 0) on the object at +0x64, the
+       flag 0x100 of its flags is cleared, and 0x476070 kills it (the id and 0); the list word is then cleared. */
+    void Slot29(game::simulation::ObjectBase *obj);
+
+    /* 0x434750 (thiscall, two arguments: the object and an id; ret 8): virtual slot 31, shared with CCastleRole. For the object of the id
+       with kind 1: the class 3 counter (+0x17E) or the class 2 counter (+0x17F) drops by one when above zero. When the owner nibbles
+       (byte +0x20, the high nibble) of the two objects differ, 0x4347D0 and 0x433E00 run with the object. */
+    void Slot31(game::simulation::ObjectBase *obj, int32_t id);
 
     /* 0x433120 (thiscall, one argument: the count; ret 4): virtual slot 27. Returns the count clamped by 0x4297D0 (0 when it is not
        positive). For a positive count, when the object of ownerId is of kind 8 and the flag 0x4000000 of its field14 is clear, and
@@ -142,5 +186,13 @@ int32_t CC_THISCALL S4R_CMilitaryBuildingRole_Slot14(game::roles::buildings::CMi
 int32_t CC_THISCALL S4R_CMilitaryBuildingRole_Slot27(game::roles::buildings::CMilitaryBuildingRole *self, int32_t size); /* 0x433120 */
 void CC_THISCALL S4R_CMilitaryBuildingRole_Slot17(game::roles::buildings::CMilitaryBuildingRole *self, int32_t unused);
 int32_t CC_THISCALL S4R_CMilitaryBuildingRole_ReturnField180(game::roles::buildings::CMilitaryBuildingRole *self, int32_t unused); /* 0x433271 */
+void CC_THISCALL S4R_CMilitaryBuildingRole_Slot3(game::roles::buildings::CMilitaryBuildingRole *self, game::simulation::ObjectBase *obj); /* 0x432C00 */
+uint8_t CC_THISCALL S4R_CMilitaryBuildingRole_Slot10(game::roles::buildings::CMilitaryBuildingRole *self); /* 0x432F80 */
+uint8_t CC_THISCALL S4R_CMilitaryBuildingRole_Slot11(game::roles::buildings::CMilitaryBuildingRole *self); /* 0x432FD0 */
+void CC_THISCALL S4R_CMilitaryBuildingRole_Slot20(game::roles::buildings::CMilitaryBuildingRole *self, int32_t id); /* 0x433340 */
+uint32_t CC_THISCALL S4R_CMilitaryBuildingRole_Slot23(game::roles::buildings::CMilitaryBuildingRole *self, game::simulation::ObjectBase *obj, const int32_t *rec); /* 0x4341C0 */
+void CC_THISCALL S4R_CMilitaryBuildingRole_Slot25(game::roles::buildings::CMilitaryBuildingRole *self, int32_t value); /* 0x433000 */
+void CC_THISCALL S4R_CMilitaryBuildingRole_Slot29(game::roles::buildings::CMilitaryBuildingRole *self, game::simulation::ObjectBase *obj); /* 0x433070 */
+void CC_THISCALL S4R_CMilitaryBuildingRole_Slot31(game::roles::buildings::CMilitaryBuildingRole *self, game::simulation::ObjectBase *obj, int32_t id); /* 0x434750 */
 
 #endif

@@ -40,9 +40,6 @@ public:
        bit 0 of the flags the block goes back to the settler pool (FreeBlock). Returns the object. */
     CSettler *ScalarDeleting(unsigned flags);
 
-    /* 0x454510 (thiscall, no arguments; ret 0): virtual slot 25, the settler's work of one tick. Unless flag bit 26 (0x4000000)
-       is set: with flag bit 7 set (cleared first) the role's slot 15 gets the settler and its answer ends the tick; then, when
-       no event was handled (ConvertEventIntoGoal), the role's slot 6 gets the settler. */
     /* 0x453440 (thiscall, no arguments; ret 0; virtual slot 0): returns the global at 0x62A044 (not named yet) */
     int32_t ReturnGlobal62A044();
 
@@ -51,7 +48,49 @@ public:
        CreateAndPlace reads. The name is a guess. */
     uint8_t HealthCap();
 
+    /* 0x454510 (thiscall, no arguments; ret 0): virtual slot 25, the settler's work of one tick. Unless flag bit 26 (0x4000000)
+       is set: with flag bit 7 set (cleared first) the role's slot 15 gets the settler and its answer ends the tick; then, when
+       no event was handled (ConvertEventIntoGoal), the role's slot 6 gets the settler. */
     void LogicUpdate();
+
+    /* 0x453400 (thiscall, one argument; ret 4; virtual slot 22): the role's virtual slot 24 with the argument; returns the
+       role's answer (eax, passed through). The names of the role's slots 24, 25 and 26 are guesses (the base returns 0). */
+    uint32_t RoleSlot24(int arg);
+    /* 0x453410 (thiscall, one argument; ret 4; virtual slot 23): the role's virtual slot 25 with the argument; returns its answer */
+    uint32_t RoleSlot25(int arg);
+    /* 0x453420 (thiscall, one argument; ret 4; virtual slot 24): the role's virtual slot 26 with the argument; returns its answer */
+    uint32_t RoleSlot26(int arg);
+
+    /* 0x453450 (thiscall, one argument; ret 4; virtual slot 27): the role's virtual slot 14 with (the settler, the argument);
+       returns the role's answer. The name is a guess. */
+    uint32_t RoleSlot14ForSettler(int arg);
+
+    /* 0x453FB0 (thiscall, two stack arguments: the goal, a task list (or null), and the word for +0x48; ret 8; void; virtual
+       slot 28): the goal setter. Nothing when the flag 0x4000000 (OutOfAction) is set. With a goal: +0x48 gets the word, +0x58
+       the list, +0x5C the list's first task (the sentinel's next), and the role's slot 10 (LogicStep) runs. Without one: the
+       goal table (0xA32A24) is asked for (the kind = low nibble of byte20, the word = the type), and when it has an answer the
+       settler sends its own goal (GoalTable::SendOwnGoal). It is void because the OutOfAction exit leaves eax as the caller
+       put it, so no value can be returned there. Callers: Create, and the goal table through slot 28. */
+    void SetGoal(game::tasks::EntityTaskList *goal, unsigned word);
+
+    /* 0x454720 (thiscall, two stack arguments: the kind and the value; ret 8; virtual slot 17): the role's virtual slot 20
+       with (kind, value). Then, when kind is 0, the flag 0x20 (ObjectFlags::Bit5) is set for a value above 0 and cleared
+       otherwise. Returns the role's answer when kind is not 0, else the new flags. The name is a guess. */
+    int32_t ReleaseKindFlag(int roleKind, int value);
+
+    /* 0x454760 (thiscall, one argument; ret 4; virtual slot 18): the role's virtual slot 21 with the kind; returns its answer
+       (the object id of the kind: 0 none, 0xFFFF no object). The name is a guess. */
+    uint32_t KindObjectId(int roleKind);
+
+    /* 0x4539D0 (thiscall, no arguments; ret 0; virtual slot 4): the settler leaves the world. The flag 0x10000000 is cleared and,
+       for a type below 0x43 with a zero low nibble in the flags and bit 15 clear, set again. Then: the walk is released
+       (0x526040, when the list link is not 0xFFFF), the logic update is released (0x476940 with logicUpdateSlot and the id),
+       and the role's slot 16 gets (the settler, -1). For a type below 0x43 the event path runs when the flags allow it (a low
+       nibble of zero needs the role's slot 18 to answer 0x12; bit 8 must be set): a random count of 1, 2 or 3 goes to the
+       event manager's sender (0xA32A28, its +0x24 object, slot 5) with the cell, 0x29 and the owner. Last, the settler is released
+       from the settler manager by its id (0x455570, not rebuilt). Returns the flags with 0x10000000 cleared. The name is a
+       guess. */
+    uint32_t ReleaseFromWorld();
 
     /* 0x454790 (thiscall, one argument: the amount of the hit; ret 4): virtual slot 8, the settler's damage. The role's
        virtual slot 17 (ISelectableSettlerRole::AdjustForGoal, 0x452DF0) turns the amount into the damage, which
@@ -97,6 +136,14 @@ game::simulation::CSettler *CC_THISCALL S4R_CSettler_Create(game::simulation::CS
 game::simulation::CSettler *CC_THISCALL S4R_CSettler_CreateAndPlace(game::simulation::CSettler *self, unsigned x, unsigned y, unsigned subType, unsigned player, unsigned owned, game::roles::ISettlerRole *role, int id);
 void CC_CDECL S4R_CSettler_FreeBlock(void *block);
 void CC_THISCALL S4R_CSettler_LogicUpdate(game::simulation::CSettler *self);
+uint32_t CC_THISCALL S4R_CSettler_RoleSlot24(game::simulation::CSettler *self, int arg); /* 0x453400 */
+uint32_t CC_THISCALL S4R_CSettler_RoleSlot25(game::simulation::CSettler *self, int arg); /* 0x453410 */
+uint32_t CC_THISCALL S4R_CSettler_RoleSlot26(game::simulation::CSettler *self, int arg); /* 0x453420 */
+uint32_t CC_THISCALL S4R_CSettler_RoleSlot14ForSettler(game::simulation::CSettler *self, int arg); /* 0x453450 */
+void CC_THISCALL S4R_CSettler_SetGoal(game::simulation::CSettler *self, game::tasks::EntityTaskList *goal, unsigned word); /* 0x453FB0 */
+int32_t CC_THISCALL S4R_CSettler_ReleaseKindFlag(game::simulation::CSettler *self, int roleKind, int value); /* 0x454720 */
+uint32_t CC_THISCALL S4R_CSettler_KindObjectId(game::simulation::CSettler *self, int roleKind); /* 0x454760 */
+uint32_t CC_THISCALL S4R_CSettler_ReleaseFromWorld(game::simulation::CSettler *self); /* 0x4539D0 */
 int32_t CC_THISCALL S4R_CSettler_ReturnGlobal62A044(game::simulation::CSettler *self);
 int32_t CC_THISCALL S4R_CSettler_HealthCap(game::simulation::CSettler *self);
 void CC_THISCALL S4R_CSettler_TakeDamage(game::simulation::CSettler *self, int amount);

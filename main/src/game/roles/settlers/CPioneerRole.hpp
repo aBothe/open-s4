@@ -38,6 +38,10 @@ public:
        The EH cleanup frame of the original (0x5B35E3) is not rebuilt. */
     CPioneerRole &Load(msvc6::IStream &stream);
 
+    /* 0x450E40 (thiscall, one argument: the flags; ret 4; returns this): virtual slot 2, the scalar deleting destructor. Its body
+       0x450E60 is still the original (EH frame, called by address); the object is freed only when bit 0 of the flags is set. */
+    CPioneerRole *ScalarDeleting(unsigned flags);
+
     /* 0x4512E0 (thiscall, one argument: the settler; ret 4; virtual slot 5): creates the settler's walker (0x5257F0 with
        type 0 and the settler's player, the byte at +0x20 shifted by 4), calls its slot 2 (CWalking::SetPosition) with
        (-1, 0) and returns the walker. The this pointer is not read. */
@@ -84,5 +88,6 @@ int32_t CC_THISCALL S4R_CPioneerRole_ReturnGlobal629FC4(game::roles::settlers::C
 void CC_THISCALL S4R_CPioneerRole_PrepareWalk(game::roles::settlers::CPioneerRole *self, game::simulation::ObjectBase *settler); /* 0x4512B0 */
 void CC_THISCALL S4R_CPioneerRole_ReregisterAndPopQueue(game::roles::settlers::CPioneerRole *self, game::simulation::ObjectBase *walker); /* 0x451250 */
 void *CC_THISCALL S4R_CPioneerRole_MakeWalker(game::roles::settlers::CPioneerRole *self, game::simulation::ObjectBase *settler); /* 0x4512E0, ret 4 */
+game::roles::settlers::CPioneerRole *CC_THISCALL S4R_CPioneerRole_ScalarDeleting(game::roles::settlers::CPioneerRole *self, unsigned flags); /* 0x450E40 */
 
 #endif

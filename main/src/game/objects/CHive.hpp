@@ -2,7 +2,8 @@
    Rebuilt and hooked: the class word of slot 0 (0x410C50, ClassWord; the dword at 0x626C48), the scalar deleting destructor
    of slot 2 (0x410C60, ScalarDeleting; the pool free is CDecoObjects::FreeBlock, 0x40DD40) and the destructor
    helper 0x410CE0 (Destruct: the vtable store, then the decorative interface's destructor 0x40D800).
-   Not rebuilt (still original): the save of slot 1 (0x410DC0) and the other slots (0x410F40, 0x411260, 0x4111B0, ...). */
+   Also rebuilt and hooked: the tick of slot 5 (0x410F40, Tick) and the sequence roll of slot 8 (0x4111B0, RollSequence).
+   Not rebuilt (still original): the save of slot 1 (0x410DC0) and the remaining slots. */
 #ifndef S4R_CHIVE_HPP
 #define S4R_CHIVE_HPP
 
@@ -23,6 +24,14 @@ public:
     int32_t ReturnOne(int32_t unused);
     /* 0x410CE0 (thiscall, no arguments; ret 0): sets the vtable to CHive's and runs the decorative interface's destructor */
     void Destruct();
+
+    /* 0x410F40 (thiscall, no arguments; ret 0; virtual slot 5): the tick. The time dword at +0x2C takes the game tick; the
+       difference moves the counter at +0x24 modulo the period at +0x4A; then the draw record. Returns the record (0x732C98).
+       The name is a guess. */
+    void *Tick();
+    /* 0x4111B0 (thiscall, one argument, unused; ret 4; virtual slot 8): one step of the sequence, driven by a roll of the game's
+       random generator. Name is a guess. */
+    void RollSequence(int32_t unused);
 };
 
 }
@@ -32,5 +41,7 @@ int CC_THISCALL S4R_CHive_ClassWord(game::simulation::CHive *self);
 game::simulation::CHive *CC_THISCALL S4R_CHive_ScalarDeleting(game::simulation::CHive *self, unsigned flags);
 int32_t CC_THISCALL S4R_CHive_ReturnOne(game::simulation::CHive *self, int32_t unused);
 void CC_THISCALL S4R_CHive_Destruct(game::simulation::CHive *self);
+void *CC_THISCALL S4R_CHive_Tick(game::simulation::CHive *self); /* 0x410F40 */
+void CC_THISCALL S4R_CHive_RollSequence(game::simulation::CHive *self, int32_t unused); /* 0x4111B0 */
 
 #endif

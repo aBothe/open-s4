@@ -8,10 +8,10 @@
 
 /* CSquadLeaderRole.cpp - CSquadLeaderRole (CSquadLeaderRole.hpp): 0x45D170 (Construct), 0x44E500 (TypeId), 0x44E480 (Kind), 0x44E4F0 (Flag).
    Not rebuilt yet (original code): the constructor body 0x45D1A0 (exception frame and a stream read), the secondary-subobject functions 0x45D370, 0x45D3A0, 0x45D4C0,
-   0x45D4F0, 0x45D520, the scalar deleting destructor 0x44E510 (which calls 0x44E530 and frees the object when bit 1 of
-   its argument is set) and the overrides 0x45D250, 0x45D340, 0x45D310 (they call the soldier's 0x45B590, 0x45B8C0,
+   0x45D4F0, 0x45D520 and the overrides 0x45D250, 0x45D340, 0x45D310 (they call the soldier's 0x45B590, 0x45B8C0,
    0x45B7D0). The other slots are the soldier's functions (CSoldierRole.cpp). */
 #include "s4.h"
+#include "game/EntityConstants.hpp"
 #include "game/roles/settlers/CSquadLeaderRole.hpp"
 
 /* the squad leader's type id (slot 0, 0x44E500 reads it) */
@@ -113,4 +113,36 @@ void *CC_THISCALL S4R_CSquadLeaderRole_Load(game::roles::settlers::CSquadLeaderR
     self->Load(*(msvc6::IStream *)stream);
     S4R_NO_TAIL_JUMP();
     return self;
+}
+
+/* 0x44E510 (thiscall, one argument: the flags; ret 4; returns this): virtual slot 2, the scalar deleting destructor. The object is
+   freed only when bit 0 of the flags is set. */
+game::roles::settlers::CSquadLeaderRole *game::roles::settlers::CSquadLeaderRole::ScalarDeleting(unsigned flags)
+{
+    DestructorBody();
+    if ((flags & 1) != 0)
+        CALL_OPERATOR_DELETE(this);
+    return this;
+}
+
+/* 0x44E530 (thiscall, no arguments; ret 0): the stores of the squad leader's destructor (0x5C7730 at +0, 0x5C7718 at +0x30), then
+   the soldier's destructor body 0x45B2D0, called by address (the original's tail jump). */
+void game::roles::settlers::CSquadLeaderRole::DestructorBody()
+{
+    *reinterpret_cast<void **>(this) = reinterpret_cast<void *>(0x005C7730);
+    mixin.vtable = (void *)0x005C7718;
+    ((void (CC_THISCALL *)(void *))0x0045B2D0)(this);
+}
+
+CC_THISCALL game::roles::settlers::CSquadLeaderRole *S4R_CSquadLeaderRole_ScalarDeleting(game::roles::settlers::CSquadLeaderRole *self, unsigned flags)
+{
+    game::roles::settlers::CSquadLeaderRole *result = self->ScalarDeleting(flags);
+    S4R_NO_TAIL_JUMP();
+    return result;
+}
+
+void CC_THISCALL S4R_CSquadLeaderRole_DestructorBody(game::roles::settlers::CSquadLeaderRole *self)
+{
+    self->DestructorBody();
+    S4R_NO_TAIL_JUMP();
 }

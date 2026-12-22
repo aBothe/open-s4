@@ -3,7 +3,7 @@
    Rebuilt: the queue step (virtual slot 9, 0x44BFF0), the queue reset (slot 3, 0x44BA10), the start of a job (slot 11,
    0x44BA70), the task creation (slot 5, 0x44BAC0), the release (slot 16, 0x44BAF0) and the type id (slot 18, 0x44B620).
    The stream constructor 0x44B730 (Load) is rebuilt too (the list and the entries via the shared helpers of ISettlerRole.hpp).
-   Still the original code: the logic step (slot 10, 0x44BCD0), the goal handler (slot 14, 0x44C040), the destructor body 0x44B660, the scalar deleting destructor (slot 2, 0x44B640), the save (slot 1, 0x44B880),
+   Still the original code: the logic step (slot 10, 0x44BCD0), the goal handler (slot 14, 0x44C040), the destructor body 0x44B660 (called by address by the scalar deleting destructor, slot 2, 0x44B640, which is rebuilt), the save (slot 1, 0x44B880),
    the state switch (slot 7, 0x44BB70), the global name (slot 0, 0x44B630). */
 #ifndef S4R_CGARDENERROLE_HPP
 #define S4R_CGARDENERROLE_HPP
@@ -60,6 +60,10 @@ public:
     /* 0x44B620 (thiscall, no arguments; ret 0). Virtual slot 18: the role id of the gardener (0xD). */
     int TypeId();
 
+    /* 0x44B640 (thiscall, one argument: the flags; ret 4; returns this): virtual slot 2, the scalar deleting destructor. Its body
+       0x44B660 is still the original (EH frame, called by address); the object is freed only when bit 0 of the flags is set. */
+    CGardenerRole *ScalarDeleting(unsigned flags);
+
     /* the role's own fields, from +0x30 (the base class ends there). A nested struct keeps the class standard-layout
        for offsetof: the base already has data members. */
     struct Fields {
@@ -101,5 +105,6 @@ void *CC_THISCALL S4R_CGardenerRole_NewTask(game::roles::settlers::CGardenerRole
 void CC_THISCALL S4R_CGardenerRole_Release(game::roles::settlers::CGardenerRole *self, game::simulation::ObjectBase *settler, int value);
 int CC_THISCALL S4R_CGardenerRole_TypeId(game::roles::settlers::CGardenerRole *self);
 int32_t CC_THISCALL S4R_CGardenerRole_ReturnGlobal6299FC(game::roles::settlers::CGardenerRole *self);
+game::roles::settlers::CGardenerRole *CC_THISCALL S4R_CGardenerRole_ScalarDeleting(game::roles::settlers::CGardenerRole *self, unsigned flags); /* 0x44B640 */
 
 #endif

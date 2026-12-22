@@ -5,10 +5,10 @@
    Rebuilt here (vtable slot, address): 0 (0x434B10) type id, 2 (0x434B30) scalar deleting destructor, 7 (0x434F80) table entry,
    10 (0x434B20) and 11 (0x435530) return true, 13 (0x434AF0) returns zero, 17 (0x435540) the owner's task, 28 (0x434B00) constant.
 
-   Not rebuilt (original code): slot 1 (0x434D80, the debug dump), slot 3 (0x4352E0), slot 6 (0x434FC0, setup),
-   slot 14 (0x435560, search of the id list with a fallback), slot 19 (0x4351A0), slot 22 (0x435CA0), slot 23 (0x435880), and the
-   destructor body (0x434B50, frees the lists at +0x18C and +0x19C). Slots 4, 8, 9, 12, 15, 16, 18, 20, 21, 24-27, 29-31 are the
-   interface's (IBuildingRole). */
+   Also rebuilt: slot 3 (0x4352E0, the task of the object) and slot 14 (0x435560, the search of the id list with a fallback).
+   Not rebuilt (original code): slot 1 (0x434D80, the debug dump), slot 6 (0x434FC0, setup), slot 19 (0x4351A0, EH frame and x87),
+   slot 22 (0x435CA0), slot 23 (0x435880), and the destructor body (0x434B50, frees the lists at +0x18C and +0x19C).
+   Slots 4, 8, 9, 12, 15, 16, 18, 20, 21, 24-27, 29-31 are the interface's (IBuildingRole). */
 #ifndef S4R_CMINEROLE_HPP
 #define S4R_CMINEROLE_HPP
 
@@ -58,6 +58,14 @@ public:
     /* 0x435430 (thiscall, two arguments: the object and the out block; ret 8): virtual slot 5. See the .cpp */
     void Slot5(game::simulation::ObjectBase *obj, uintptr_t *out);
 
+    /* 0x4352E0 (thiscall, one argument: the object; ret 4): virtual slot 3, the mine's task for the object. The state machine
+       is the base's active (+0x04) and flag05 (+0x05). See the .cpp */
+    void StartObjectTask(game::simulation::ObjectBase *object);
+
+    /* 0x435560 (thiscall, one argument: the key; ret 4): virtual slot 14. Returns the id of the listed object (or the word at
+       +0x17E) whose slot 15 gives the key; 0 when none does. See the .cpp */
+    uint32_t FindIdForKey(int32_t key);
+
     /* 0x435880 (thiscall, two arguments, unused; ret 8; virtual slot 23): a no-op. The name is a guess. */
     void NoOp23(int a, int b);
 
@@ -74,6 +82,8 @@ public:
     uint16_t *ids2Begin;      /* +0x19C: the second list of object ids (uint16 each), begin; freed by the destructor body */
     uint16_t *ids2End;        /* +0x1A0: the end of the second list */
     uint16_t *ids2StorageEnd; /* +0x1A4: the storage end of the second list */
+    char     pad1A8[0x1B8 - 0x1A8];   /* +0x1A8: a 15-byte table read by 0x435EE0 (not rebuilt) */
+    int32_t  counter1B8;      /* +0x1B8: counts the steps in which the table's average is not positive (slot 3) */
 };
 
 /* the field offsets (the class adds fields to IBuildingRole, so it is not standard layout; the offsets are the original's) */
@@ -89,6 +99,7 @@ static_assert(offsetof(CMineRole, idsStorageEnd) == 0x194, "idsStorageEnd");
 static_assert(offsetof(CMineRole, ids2Begin) == 0x19C, "ids2Begin");
 static_assert(offsetof(CMineRole, ids2End) == 0x1A0, "ids2End");
 static_assert(offsetof(CMineRole, ids2StorageEnd) == 0x1A4, "ids2StorageEnd");
+static_assert(offsetof(CMineRole, counter1B8) == 0x1B8, "counter1B8");
 #pragma clang diagnostic pop
 
 }
@@ -106,6 +117,8 @@ uint8_t CC_THISCALL S4R_CMineRole_ReturnTrue11(game::roles::buildings::CMineRole
 int CC_THISCALL S4R_CMineRole_ReturnZero(game::roles::buildings::CMineRole *self, int unused);
 void CC_THISCALL S4R_CMineRole_EnsureOwnerTask(game::roles::buildings::CMineRole *self, int unused);
 void CC_THISCALL S4R_CMineRole_Slot5(game::roles::buildings::CMineRole *self, game::simulation::ObjectBase *obj, uintptr_t *out); /* 0x435430 */
+void CC_THISCALL S4R_CMineRole_StartObjectTask(game::roles::buildings::CMineRole *self, game::simulation::ObjectBase *object); /* 0x4352E0 */
+uint32_t CC_THISCALL S4R_CMineRole_FindIdForKey(game::roles::buildings::CMineRole *self, int32_t key); /* 0x435560 */
 void CC_THISCALL S4R_CMineRole_NoOp23(game::roles::buildings::CMineRole *self, int a, int b); /* 0x435880 */
 
 #endif

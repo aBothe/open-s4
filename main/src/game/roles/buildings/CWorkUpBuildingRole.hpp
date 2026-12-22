@@ -54,6 +54,9 @@ public:
        See the .cpp */
     void Slot5(game::simulation::ObjectBase *obj, uintptr_t *out);
 
+    /* 0x444070 (thiscall, one argument: the object; ret 4): virtual slot 6, the setup of the work-up building (see the .cpp) */
+    void Slot6(game::simulation::ObjectBase *obj);
+
     /* 0x41CF30 (thiscall, two arguments, unused; ret 8): virtual slot 23, no-op */
     void NoOp23(int a, int b);
 
@@ -123,5 +126,7 @@ int CC_THISCALL S4R_CWorkUpBuildingRole_FindIdWithValue13(game::roles::buildings
 int CC_THISCALL S4R_CWorkUpBuildingRole_FindIdWithValue14(game::roles::buildings::CWorkUpBuildingRole *self, int value);
 void CC_THISCALL S4R_CWorkUpBuildingRole_SetFlag10ForAll(game::roles::buildings::CWorkUpBuildingRole *self, uint8_t set, int unused);
 bool CC_THISCALL S4R_CWorkUpBuildingRole_AllIdsAmountAboveByte46(game::roles::buildings::CWorkUpBuildingRole *self, game::simulation::ObjectBase *unused); /* 0x444650 */
+
+void CC_THISCALL S4R_CWorkUpBuildingRole_Slot6(game::roles::buildings::CWorkUpBuildingRole *self, game::simulation::ObjectBase *obj); /* 0x444070 */
 
 #endif

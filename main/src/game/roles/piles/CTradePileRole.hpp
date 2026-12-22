@@ -6,9 +6,9 @@
    Rebuilt: the constructor (0x41C480), TypeId (slot 0, 0x41C4A0), slot 4 (0x41C8D0), slot 5 (0x41CC90), slot 6 (0x41CCD0),
    slot 7 (0x41CD10), slot 8 (0x41CD20), slot 9 (0x41C630, the attach, which does not call the interface attach), slot 12
    (0x41CB90), slot 13 (0x41CBE0), slot 16 (0x41C9B0), slot 17 (0x41CA00), the scalar deleting destructor (slot 19, 0x41C4B0)
-   and the three helpers.
-   Not rebuilt: the save (slot 1, 0x41C5A0), slots 2 (0x41C780), 3 (0x41C830), 10 (0x41C660), 14 (0x41CC50), 15 (0x41C950),
-   18 (0x41CA50) and the load constructor (0x41C4E0). Slot 11 is the shared base step of the piles (0x4193C0). */
+   slots 2 (0x41C780), 3 (0x41C830), 10 (0x41C660), 14 (0x41CC50), 15 (0x41C950) and 18 (0x41CA50), and the three helpers.
+   Not rebuilt: the save (slot 1, 0x41C5A0) and the load constructor (0x41C4E0). Slot 11 is the shared base step of the piles
+   (0x4193C0). */
 #ifndef S4R_CTRADEPILEROLE_HPP
 #define S4R_CTRADEPILEROLE_HPP
 
@@ -79,6 +79,40 @@ public:
        pile->0x41A6F0(GetHealth, 0) and flag50 = 0; then pile->RegisterForLogicUpdate(1) */
     void Slot17(game::simulation::CPile *pile);
 
+    /* 0x41C780 (thiscall, two arguments: the pile, the value; ret 8): virtual slot 2. In state 1 or 3 the entry of the pile's
+       word +0x52 (CObjectList) gets 0x420300 with the pile's slot 15 result. In state 2 the entry's type word is read, the
+       pile's slot 15 result is taken, and when the script manager's word +0x4A0 is positive the event 0x11 fires with
+       (type word, slot 15 result, 1); then, when GetHealth - value equals byte46 and flag50 is clear: pile->0x41A690(1, 0)
+       and flag50 = 1 */
+    void Slot2(game::simulation::CPile *pile, uint32_t value);
+
+    /* 0x41C830 (thiscall, two arguments: the pile and an argument that is not read; ret 8): virtual slot 3. In state 1 the
+       entry's object gets 0x43C490 with the slot 15 result; then, with GetHealth 0, Counter 0 and byte47 0, flag50 is cleared
+       (with pile->0x41A6F0(0, 0) when it was set), the state and the pileKind become 0. In state 4 with GetHealth not above 0,
+       field10, the state and the pileKind become 0. */
+    void Slot3(game::simulation::CPile *pile, uint32_t ignored);
+
+    /* 0x41C660 (thiscall, one argument: the pile; ret 4): virtual slot 10. In state 1 or 3 with flag50 clear, when the
+       counter is not 0 the pile's sector object gets 0x49C6E0 (index, slot 15 result) when the entry's flag word has 0x1000;
+       then the pile is registered for the logic update (0x1F). In state 2 the pile's sector object gets 0x49D980 when the
+       entry qualifies and GetHealth - byte46 is at least 1; then the registration. */
+    void Slot10(game::simulation::CPile *pile);
+
+    /* 0x41CC50 (thiscall, three arguments: the pile, cellA, cellB; ret 0xC): virtual slot 14. IPileRole::ReseatInCellList,
+       then, when the entry of the pile's word +0x52 has type 0x22, its object gets 0x43A8D0 (pile, cellA, cellB). The
+       original's eax at the return is not kept (void). */
+    void Slot14(game::simulation::CPile *pile, uint32_t cellA, uint32_t cellB);
+
+    /* 0x41C950 (thiscall, two arguments: the pile, the object id; ret 8): virtual slot 15. For a positive id whose entry has
+       type 0x22, the entry's object gets 0x43B040 with the pile's id; in flag50 1 with a positive GetHealth: pile->0x41A6F0(
+       GetHealth, 0) and flag50 = 0; then pile->0x41A320(3). */
+    void Slot15(game::simulation::CPile *pile, uint32_t id);
+
+    /* 0x41CA50 (thiscall, two arguments: the pile, the value; ret 8, returns a byte): virtual slot 18. 0x41C050 with the pile
+       and the value (the low byte of its result is returned); then the entry of the pile's word +0x52 gets 0x43AFD0 when its
+       type is 0x22, or 0x43C3E0 when it is 0x21 (the pile's id, the slot 15 result, the value). */
+    uint8_t Slot18(game::simulation::CPile *pile, uint32_t value);
+
     /* 0x41C4B0 (thiscall, one argument: the flags; ret 4): virtual slot 19, the scalar deleting destructor. The vtable becomes the
        interface's (0x41C4D0 stores 0x5C3708), then with bit 0 of the flags the block is freed through 0x5AFEF6. */
     CTradePileRole *ScalarDeleting(uint8_t flags);
@@ -129,6 +163,12 @@ void CC_THISCALL S4R_CTradePileRole_Slot12(game::roles::piles::CTradePileRole *s
 uint8_t CC_THISCALL S4R_CTradePileRole_Slot13(game::roles::piles::CTradePileRole *self, game::simulation::CPile *pile, int value);
 void CC_THISCALL S4R_CTradePileRole_Slot16(game::roles::piles::CTradePileRole *self, game::simulation::CPile *pile);
 void CC_THISCALL S4R_CTradePileRole_Slot17(game::roles::piles::CTradePileRole *self, game::simulation::CPile *pile);
+void CC_THISCALL S4R_CTradePileRole_Slot2(game::roles::piles::CTradePileRole *self, game::simulation::CPile *pile, uint32_t value); /* 0x41C780 */
+void CC_THISCALL S4R_CTradePileRole_Slot3(game::roles::piles::CTradePileRole *self, game::simulation::CPile *pile, uint32_t ignored); /* 0x41C830 */
+void CC_THISCALL S4R_CTradePileRole_Slot10(game::roles::piles::CTradePileRole *self, game::simulation::CPile *pile); /* 0x41C660 */
+void CC_THISCALL S4R_CTradePileRole_Slot14(game::roles::piles::CTradePileRole *self, game::simulation::CPile *pile, uint32_t cellA, uint32_t cellB); /* 0x41CC50 */
+void CC_THISCALL S4R_CTradePileRole_Slot15(game::roles::piles::CTradePileRole *self, game::simulation::CPile *pile, uint32_t id); /* 0x41C950 */
+uint8_t CC_THISCALL S4R_CTradePileRole_Slot18(game::roles::piles::CTradePileRole *self, game::simulation::CPile *pile, uint32_t value); /* 0x41CA50 */
 game::roles::piles::CTradePileRole *CC_THISCALL S4R_CTradePileRole_ScalarDeleting(game::roles::piles::CTradePileRole *self, uint8_t flags);
 uint32_t CC_THISCALL S4R_CTradePileRole_State(game::roles::piles::CTradePileRole *self);
 uint32_t CC_THISCALL S4R_CTradePileRole_Counter(game::roles::piles::CTradePileRole *self);

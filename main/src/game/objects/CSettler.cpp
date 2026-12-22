@@ -42,6 +42,9 @@
 #include "game/simulation/CSettlers.hpp"
 #include "game/EntityAction.hpp"
 #include "game/ecosector/CEcoSectorManager.hpp"
+#include "game/simulation/CLogic.hpp"
+#include "game/simulation/CMapObjectMgr.hpp"
+#include "game/movement/CWalking.hpp"
 
 using game::simulation::ObjectFlags;
 
@@ -190,7 +193,7 @@ CSettler *CSettler::Create(unsigned x, unsigned y, unsigned typeIndex, uint8_t o
 
     unsigned goalKind = byte20 & 0xF;
     int goal = game::roles::GoalTable::Lookup((game::roles::GoalTable *)ROLE_GOAL_OBJECT, goalKind, 1);
-    ((void (CC_THISCALL *)(void *, int, int))0x00453FB0)(this, goal, 1);
+    SetGoal(reinterpret_cast<game::tasks::EntityTaskList *>(goal), 1);
     return this;
 }
 
@@ -422,6 +425,175 @@ uint8_t game::simulation::CSettler::HealthCap()
 int32_t CC_THISCALL S4R_CSettler_HealthCap(game::simulation::CSettler *self)
 {
     const int32_t result = self->HealthCap();
+    S4R_NO_TAIL_JUMP();
+    return result;
+}
+
+namespace game::simulation {
+
+/* the settler type bound of 0x4539D0 and 0x453FB0 (`cmp word ptr [esi+0Ch], 43h`): the types below it take the event path */
+#define CSETTLER_TYPE_BOUND  0x43u
+
+/* 0x453400 (thiscall, one argument; ret 4; virtual slot 22): the role's slot 24 with the argument (the answer is eax) */
+uint32_t CSettler::RoleSlot24(int arg)
+{
+    return ((uint32_t (CC_THISCALL *)(void *, int))VFUNC(role, 24))(role, arg);
+}
+
+/* 0x453410 (thiscall, one argument; ret 4; virtual slot 23): the role's slot 25 with the argument */
+uint32_t CSettler::RoleSlot25(int arg)
+{
+    return ((uint32_t (CC_THISCALL *)(void *, int))VFUNC(role, 25))(role, arg);
+}
+
+/* 0x453420 (thiscall, one argument; ret 4; virtual slot 24): the role's slot 26 with the argument */
+uint32_t CSettler::RoleSlot26(int arg)
+{
+    return ((uint32_t (CC_THISCALL *)(void *, int))VFUNC(role, 26))(role, arg);
+}
+
+/* 0x453450 (thiscall, one argument; ret 4; virtual slot 27): the role's slot 14 with (the settler, the argument). The original
+   pushes the argument first, so the settler is the callee's first parameter. */
+uint32_t CSettler::RoleSlot14ForSettler(int arg)
+{
+    return ((uint32_t (CC_THISCALL *)(void *, CSettler *, int))VFUNC(role, 14))(role, this, arg);
+}
+
+/* 0x453FB0 (thiscall, two stack arguments: the goal and the word; ret 8; void; virtual slot 28). See CSettler.hpp. The goal is
+   the answer of GoalTable::Lookup (a task list, see GoalTable.cpp), the word goes to +0x48. */
+void CSettler::SetGoal(game::tasks::EntityTaskList *goal, unsigned word)
+{
+    if (HasFlag(ObjectFlags::OutOfAction))
+        return;
+    if (goal != nullptr) {
+        word48 = static_cast<uint16_t>(word);
+        taskList = goal;
+        task = goal->sentinel->next;  /* [goal+4] is the sentinel; its next is the first task */
+        role->LogicStep(this);
+        return;
+    }
+    /* no goal given: the table answers for (the kind = low nibble of byte20, the word = the type); a non-zero answer sends the
+       settler's own goal (0x454010, GoalTable::SendOwnGoal) */
+    const unsigned goalKind = byte20 & 0x0Fu;
+    const int found = game::roles::GoalTable::Lookup(reinterpret_cast<game::roles::GoalTable *>(ROLE_GOAL_OBJECT), goalKind, type);
+    if (found == 0)
+        return;
+    game::roles::GoalTable::SendOwnGoal(this);
+}
+
+/* 0x454720 (thiscall, two stack arguments: the kind and the value; ret 8; virtual slot 17). See CSettler.hpp. */
+int32_t CSettler::ReleaseKindFlag(int roleKind, int value)
+{
+    const uint32_t answer = ((uint32_t (CC_THISCALL *)(void *, int, int))VFUNC(role, 20))(role, roleKind, value);
+    if (roleKind != 0)
+        return static_cast<int32_t>(answer);
+    uint32_t flagBits = Bits(flags);
+    if (value > 0)
+        flagBits |= Bits(ObjectFlags::Bit5);
+    else
+        flagBits &= ~Bits(ObjectFlags::Bit5);
+    flags = static_cast<ObjectFlags>(flagBits);
+    return static_cast<int32_t>(flagBits);
+}
+
+/* 0x454760 (thiscall, one argument; ret 4; virtual slot 18): the role's slot 21 with the kind */
+uint32_t CSettler::KindObjectId(int roleKind)
+{
+    return ((uint32_t (CC_THISCALL *)(void *, int))VFUNC(role, 21))(role, roleKind);
+}
+
+/* 0x4539D0 (thiscall, no arguments; ret 0; virtual slot 4). See CSettler.hpp. Order kept: the flag, the walk, the logic
+   update, the role's release with -1, the event (random draw first), then the type's release (0x455570). The flags are read
+   again after each call, as the original does. */
+uint32_t CSettler::ReleaseFromWorld()
+{
+    uint32_t flagBits = Bits(flags) & ~Bits(ObjectFlags::Bit28);
+    flags = static_cast<ObjectFlags>(flagBits);
+    if (type < CSETTLER_TYPE_BOUND && (flagBits & 0x0Fu) == 0 && (flagBits & 0x8000u) == 0) {
+        flagBits |= Bits(ObjectFlags::Bit28);
+        flags = static_cast<ObjectFlags>(flagBits);
+    }
+
+    UnregisterUnlessHeld();
+    if (field1C != 0xFFFFu)
+        S4R_CWalking_UnregisterIfListed(reinterpret_cast<game::movement::CWalking *>(this));
+    game::simulation::CMapObjectMgr::Current()->UnregisterFromLogicUpdate(logicUpdateSlot, id);
+    role->ReleaseVirtual(this, -1);
+
+    /* the event path: a type below the bound, a low nibble of zero needs the role's slot 18 to answer 0x12, and bit 8 must be set */
+    bool sendEvent = type < CSETTLER_TYPE_BOUND;
+    if (sendEvent && (Bits(flags) & 0x0Fu) == 0)
+        sendEvent = ((uint32_t (CC_THISCALL *)(void *))VFUNC(role, 18))(role) == 0x12u;
+    if (sendEvent && (Bits(flags) & 0x100u) != 0) {
+        const unsigned r = game::CGameType::Current()->random.Next();
+        const int count = r < 0x547Au ? 1 : (r < 0xA8F5u ? 2 : 3);
+        /* the event manager at 0xA32A28 holds the sender at +0x24; its slot 5 gets six arguments (the callee is not named yet) */
+        void *sender = *reinterpret_cast<void **>(reinterpret_cast<uint8_t *>(CLogic::Current()) + 0x24);
+        ((void (CC_THISCALL *)(void *, int, int, int, int, int, int))VFUNC(sender, 5))(
+            sender, count, 0x29, pos.X(), pos.Y(), static_cast<int>(OwnerPlayer()), 0);
+    }
+
+    /* the settler manager (0x72C450) releases the settler by its id (0x455570, not rebuilt: it reads the object of the id from
+       the table at 0x738A4C, then its player and type) */
+    ((void (CC_THISCALL *)(void *, unsigned))0x00455570)(&game::simulation::CSettlers::Instance(), static_cast<unsigned>(id));
+    flagBits = Bits(flags) & ~Bits(ObjectFlags::Bit28);
+    flags = static_cast<ObjectFlags>(flagBits);
+    return flagBits;
+}
+
+}
+
+uint32_t CC_THISCALL S4R_CSettler_RoleSlot24(game::simulation::CSettler *self, int arg)
+{
+    const uint32_t result = self->RoleSlot24(arg);
+    S4R_NO_TAIL_JUMP();
+    return result;
+}
+
+uint32_t CC_THISCALL S4R_CSettler_RoleSlot25(game::simulation::CSettler *self, int arg)
+{
+    const uint32_t result = self->RoleSlot25(arg);
+    S4R_NO_TAIL_JUMP();
+    return result;
+}
+
+uint32_t CC_THISCALL S4R_CSettler_RoleSlot26(game::simulation::CSettler *self, int arg)
+{
+    const uint32_t result = self->RoleSlot26(arg);
+    S4R_NO_TAIL_JUMP();
+    return result;
+}
+
+uint32_t CC_THISCALL S4R_CSettler_RoleSlot14ForSettler(game::simulation::CSettler *self, int arg)
+{
+    const uint32_t result = self->RoleSlot14ForSettler(arg);
+    S4R_NO_TAIL_JUMP();
+    return result;
+}
+
+void CC_THISCALL S4R_CSettler_SetGoal(game::simulation::CSettler *self, game::tasks::EntityTaskList *goal, unsigned word)
+{
+    self->SetGoal(goal, word);
+    S4R_NO_TAIL_JUMP();
+}
+
+int32_t CC_THISCALL S4R_CSettler_ReleaseKindFlag(game::simulation::CSettler *self, int roleKind, int value)
+{
+    const int32_t result = self->ReleaseKindFlag(roleKind, value);
+    S4R_NO_TAIL_JUMP();
+    return result;
+}
+
+uint32_t CC_THISCALL S4R_CSettler_KindObjectId(game::simulation::CSettler *self, int roleKind)
+{
+    const uint32_t result = self->KindObjectId(roleKind);
+    S4R_NO_TAIL_JUMP();
+    return result;
+}
+
+uint32_t CC_THISCALL S4R_CSettler_ReleaseFromWorld(game::simulation::CSettler *self)
+{
+    const uint32_t result = self->ReleaseFromWorld();
     S4R_NO_TAIL_JUMP();
     return result;
 }

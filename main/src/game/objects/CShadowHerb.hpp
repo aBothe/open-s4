@@ -2,7 +2,8 @@
    Rebuilt and hooked: the class word of slot 0 (0x4121B0, ClassWord; the dword at 0x626CA0), the scalar deleting destructor
    of slot 2 (0x4121C0, ScalarDeleting; the pool free is CDecoObjects::FreeBlock, 0x40DD40) and the destructor
    helper 0x4121E0 (Destruct: the vtable store, then the decorative interface's destructor 0x40D800).
-   Not rebuilt (still original): the save of slot 1 (0x4122B0) and the other slots (0x4125E0, 0x412410, 0x4125F0, ...). */
+   Also rebuilt and hooked: the tick of slot 5 (0x412410, Tick).
+   Not rebuilt (still original): the save of slot 1 (0x4122B0) and the remaining slots (0x4125E0, 0x4125F0, ...). */
 #ifndef S4R_CSHADOWHERB_HPP
 #define S4R_CSHADOWHERB_HPP
 
@@ -29,6 +30,9 @@ public:
     void NoOpSlot8(int32_t unused);
     /* 0x4121E0 (thiscall, no arguments; ret 0): sets the vtable to CShadowHerb's and runs the decorative interface's destructor */
     void Destruct();
+    /* 0x412410 (thiscall, no arguments; ret 0; virtual slot 5): the tick. As CHive::Tick (0x410F40), but the counter at +0x24 only
+       moves while the flag byte at +0x49 is neither 1 nor 2. The name is a guess. */
+    void *Tick();
 };
 
 }
@@ -40,5 +44,6 @@ int32_t CC_THISCALL S4R_CShadowHerb_ReturnOne(game::simulation::CShadowHerb *sel
 int32_t CC_THISCALL S4R_CShadowHerb_ReturnWord0C(game::simulation::CShadowHerb *self, int32_t unused);
 void CC_THISCALL S4R_CShadowHerb_Destruct(game::simulation::CShadowHerb *self);
 void CC_THISCALL S4R_CShadowHerb_NoOpSlot8(game::simulation::CShadowHerb *self, int32_t unused); /* 0x4125E0 */
+void *CC_THISCALL S4R_CShadowHerb_Tick(game::simulation::CShadowHerb *self); /* 0x412410 */
 
 #endif

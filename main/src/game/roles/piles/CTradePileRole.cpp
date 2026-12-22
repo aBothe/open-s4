@@ -2,8 +2,8 @@
    0x41C8D0 (slot 4), 0x41CC90 (slot 5), 0x41CCD0 (slot 6), 0x41CD10 (slot 7), 0x41CD20 (slot 8), 0x41C630 (slot 9, Attach),
    0x41CB90 (slot 12), 0x41CBE0 (slot 13), 0x41C9B0 (slot 16), 0x41CA00 (slot 17), 0x41C4B0 (slot 19, the scalar deleting
    destructor), 0x41CB60 (State), 0x41CB80 (Counter), 0x41CB70 (SetCounter).
-   Not rebuilt yet (original code): the save (slot 1, 0x41C5A0), slots 2 (0x41C780), 3 (0x41C830), 10 (0x41C660), 14 (0x41CC50),
-   15 (0x41C950), 18 (0x41CA50) and the load constructor (0x41C4E0).
+   0x41C780 (slot 2), 0x41C830 (slot 3), 0x41C660 (slot 10), 0x41CC50 (slot 14), 0x41C950 (slot 15), 0x41CA50 (slot 18).
+   Not rebuilt yet (original code): the save (slot 1, 0x41C5A0) and the load constructor (0x41C4E0).
    The pile helpers 0x41A690, 0x41A6F0 and 0x41A790, the sector lookup 0x4202D0, 0x49AB10 and the object tables are the original's. */
 #include "s4.h"
 #include "game/EntityConstants.hpp"
@@ -14,6 +14,8 @@
 #include "game/objects/ObjectBase.hpp"
 #include "game/tasks/TaskEntryList.hpp"
 #include "game/map/CellObjectList.hpp"
+#include "game/ecosector/CEcoSectorManager.hpp"
+#include "game/script/CGameScriptManager.hpp"
 
 using game::simulation::CObjectList;
 
@@ -23,13 +25,27 @@ using game::simulation::CObjectList;
 
 #define ORIG_4202D0(e)        ((uint32_t (CC_THISCALL *)(void *))0x004202D0)(e)                /* ret 0; the entry is in ecx */
 #define ORIG_49AB10(s, a, b)  ((void (CC_THISCALL *)(void *, int, unsigned))0x0049AB10)(s, a, b) /* ret 8 */
+#define ORIG_49C6E0(o, a, b)  ((void (CC_THISCALL *)(void *, uint32_t, uint32_t))0x0049C6E0)(o, a, b) /* the sector object's deliver; ret 8 */
+#define ORIG_49D980(o, p)     ((void (CC_THISCALL *)(void *, void *))0x0049D980)(o, p)           /* the sector object's produce; ret 4 */
+#define ORIG_420300(o, a)     ((void (CC_THISCALL *)(void *, uint32_t))0x00420300)(o, a)         /* the building's release; ret 4 */
+#define ORIG_41A320(p, a)     ((void (CC_THISCALL *)(void *, int))0x0041A320)(p, a)              /* ret 4 */
+#define ORIG_41C050(r, p, v)  ((uint32_t (CC_THISCALL *)(void *, void *, uint32_t))0x0041C050)(r, p, v) /* ret 8; the pile is read as the first argument */
+#define ORIG_43C490(o, a)     ((void (CC_THISCALL *)(void *, uint32_t))0x0043C490)(o, a)         /* ret 4 */
+#define ORIG_43B040(o, a)     ((void (CC_THISCALL *)(void *, uint32_t))0x0043B040)(o, a)         /* ret 4 */
+#define ORIG_43AFD0(o, a, b, c) ((void (CC_THISCALL *)(void *, uint32_t, uint32_t, uint32_t))0x0043AFD0)(o, a, b, c) /* ret 0xC */
+#define ORIG_43C3E0(o, a, b, c) ((void (CC_THISCALL *)(void *, uint32_t, uint32_t, uint32_t))0x0043C3E0)(o, a, b, c) /* ret 0xC */
+#define ORIG_43A8D0(o, p, a, b) ((void (CC_THISCALL *)(void *, void *, uint32_t, uint32_t))0x0043A8D0)(o, p, a, b) /* ret 0xC */
 
 /* the pile's virtual slot 10 is ObjectBase::GetHealth (0x472A60, ret 0) */
 #define PILE_VT_GETBYTE21(p)  ((unsigned (CC_THISCALL *)(void *))VFUNC(p, 10))(p)
+/* the pile's virtual slot 15 (offset 0x3C; no arguments, ret 0) */
+#define PILE_VT_15(p)         ((uint32_t (CC_THISCALL *)(void *))VFUNC(p, 15))(p)
 
 /* the trade states compared by the functions (the value of State()) */
 #define TRADE_STATE_1  1
 #define TRADE_STATE_2  2
+#define TRADE_STATE_3  3
+#define TRADE_STATE_4  4
 #define TRADE_STATE_0  0
 
 /* the object kind word of a table entry that the slot 4 step looks for */
@@ -192,6 +208,157 @@ void CTradePileRole::Slot17(game::simulation::CPile *pile)
     pile->RegisterForLogicUpdate(1);
 }
 
+/* the object of CObjectList entry id (0x738A4C, one pointer per object id) */
+static game::simulation::ObjectBase *ListEntry(uint32_t id)
+{
+    return reinterpret_cast<game::simulation::ObjectBase *>(CObjectList::Instance()[static_cast<int>(id)]);
+}
+
+/* the word at +0x58 of an entry: the object its functions run on. A null entry reads address 0x58 and faults, as the original */
+static void *EntryObject58(game::simulation::ObjectBase *entry)
+{
+    return *reinterpret_cast<void **>(reinterpret_cast<uint8_t *>(entry) + 0x58);
+}
+
+/* the eco sector of a cell: the cell word at 0x681DFC selects a tile record of 20 bytes at 0x9040FC; the high word of the
+   record's first dword is the sector */
+static uint32_t SectorOfCell(uint32_t cell)
+{
+    uint32_t record = GAME_VAR(uint16_t *, 0x00681DFC)[cell];
+    return reinterpret_cast<uint32_t *>(0x009040FC)[record * 5] >> 16;
+}
+
+/* the dword at +0x14 of an entry (its flags); a null entry faults, as the original */
+static uint32_t EntryFlags(game::simulation::ObjectBase *entry)
+{
+    return *reinterpret_cast<uint32_t *>(reinterpret_cast<uint8_t *>(entry) + 0x14);
+}
+
+/* 0x41C780 (thiscall, two arguments: the pile, the value; ret 8): slot 2 */
+void CTradePileRole::Slot2(game::simulation::CPile *pile, uint32_t value)
+{
+    uint32_t s = State();
+    if (s == TRADE_STATE_1 || s == TRADE_STATE_3) {
+        game::simulation::ObjectBase *entry = ListEntry(pile->word52);
+        uint32_t result = PILE_VT_15(pile);
+        ORIG_420300(entry, result);
+    }
+    if (State() == TRADE_STATE_2) {
+        game::simulation::ObjectBase *entry = ListEntry(pile->word52);
+        uint32_t kindWord = entry->type;
+        uint32_t result = PILE_VT_15(pile);
+        game::script::CGameScriptManager *manager = game::script::CGameScriptManager::OfGameRun();
+        if (*reinterpret_cast<int32_t *>(reinterpret_cast<uint8_t *>(manager) + 0x4A0) > 0)   /* the script manager's count */
+            manager->FireEvent(0x11, static_cast<int32_t>(kindWord), static_cast<int32_t>(result), 1);
+        if (PILE_VT_GETBYTE21(pile) - value == static_cast<uint32_t>(pile->byte46) && pile->flag50 == 0) {
+            S4R_AddToCellList(pile, 1, 0);
+            pile->flag50 = 1;
+        }
+    }
+}
+
+/* 0x41C830 (thiscall, two arguments: the pile and an argument that is not read; ret 8): slot 3 */
+void CTradePileRole::Slot3(game::simulation::CPile *pile, uint32_t ignored)
+{
+    (void)ignored;
+    if (State() == TRADE_STATE_1) {
+        game::simulation::ObjectBase *entry = ListEntry(pile->word52);
+        if (entry == nullptr || static_cast<uint8_t>(entry->kind) != 8)
+            entry = nullptr;                       /* a building is kind 8; the original reads +0x58 of null here and faults */
+        void *object = EntryObject58(entry);
+        uint32_t result = PILE_VT_15(pile);
+        ORIG_43C490(object, result);
+        if (PILE_VT_GETBYTE21(pile) == 0 && Counter() == 0 && pile->byte47 == 0) {
+            if (pile->flag50 != 0) {
+                S4R_RemoveFromCellList(pile, 0, 0);
+                pile->flag50 = 0;
+            }
+            state = TRADE_STATE_0;
+            pile->pileKind = 0;
+        }
+    }
+    if (state == TRADE_STATE_4) {
+        if (static_cast<int32_t>(PILE_VT_GETBYTE21(pile)) <= 0) {
+            field10 = 0;
+            state = TRADE_STATE_0;
+            pile->pileKind = 0;
+        }
+    }
+}
+
+/* 0x41C660 (thiscall, one argument: the pile; ret 4): slot 10 */
+void CTradePileRole::Slot10(game::simulation::CPile *pile)
+{
+    uint32_t s = State();
+    if (s == TRADE_STATE_1 || s == TRADE_STATE_3) {
+        if (pile->flag50 == 0) {
+            if (Counter() != 0) {
+                uint32_t sector = SectorOfCell(pile->CellIndex());
+                uint16_t index = pile->word52;
+                game::simulation::ObjectBase *entry = ListEntry(index);
+                if (entry == nullptr || static_cast<uint8_t>(entry->kind) != 8)
+                    entry = nullptr;               /* the original reads +0x14 of null here and faults */
+                if ((EntryFlags(entry) & 0x1000u) != 0) {
+                    void *target = game::ecosector::CEcoSectorManager::Instance().slots[sector];
+                    uint32_t result = PILE_VT_15(pile);
+                    ORIG_49C6E0(target, index, result);
+                }
+            }
+            pile->RegisterForLogicUpdate(0x1F);
+        }
+    }
+    if (State() == TRADE_STATE_2) {
+        game::simulation::ObjectBase *entry = ListEntry(pile->word52);
+        if (entry != nullptr && static_cast<uint8_t>(entry->kind) == 8 && entry->type != 0x22
+            && (EntryFlags(entry) & 0x1000u) != 0
+            && static_cast<int32_t>(PILE_VT_GETBYTE21(pile)) - static_cast<int32_t>(pile->byte46) >= 1) {
+            void *target = game::ecosector::CEcoSectorManager::Instance().slots[SectorOfCell(pile->CellIndex())];
+            ORIG_49D980(target, pile);
+        }
+        pile->RegisterForLogicUpdate(0x1F);
+    }
+}
+
+/* 0x41CC50 (thiscall, three arguments: the pile, cellA, cellB; ret 0xC): slot 14 (the eax at the return is not kept) */
+void CTradePileRole::Slot14(game::simulation::CPile *pile, uint32_t cellA, uint32_t cellB)
+{
+    IPileRole::ReseatInCellList(pile, cellA, cellB);
+    game::simulation::ObjectBase *entry = ListEntry(pile->word52);
+    if (entry->type == 0x22)
+        ORIG_43A8D0(EntryObject58(entry), pile, cellA, cellB);
+}
+
+/* 0x41C950 (thiscall, two arguments: the pile, the object id; ret 8): slot 15 */
+void CTradePileRole::Slot15(game::simulation::CPile *pile, uint32_t id)
+{
+    if (static_cast<int32_t>(id) > 0) {
+        game::simulation::ObjectBase *entry = ListEntry(id);
+        if (entry->type == 0x22)
+            ORIG_43B040(EntryObject58(entry), pile->id);
+    }
+    if (pile->flag50 == 1) {
+        uint32_t health = PILE_VT_GETBYTE21(pile);
+        if (static_cast<int32_t>(health) > 0) {
+            S4R_RemoveFromCellList(pile, health, 0);
+            pile->flag50 = 0;
+        }
+    }
+    ORIG_41A320(pile, 3);
+}
+
+/* 0x41CA50 (thiscall, two arguments: the pile, the value; ret 8; returns the low byte of 0x41C050): slot 18 */
+uint8_t CTradePileRole::Slot18(game::simulation::CPile *pile, uint32_t value)
+{
+    uint32_t result = PILE_VT_15(pile);
+    uint8_t answer = static_cast<uint8_t>(ORIG_41C050(this, pile, value));
+    game::simulation::ObjectBase *entry = ListEntry(pile->word52);
+    if (entry->type == 0x22)
+        ORIG_43AFD0(EntryObject58(entry), pile->id, result, value);
+    else if (entry->type == 0x21)
+        ORIG_43C3E0(EntryObject58(entry), pile->id, result, value);
+    return answer;
+}
+
 /* 0x41C4B0 (thiscall, one argument: the flags; ret 4): the scalar deleting destructor (see CAnyWherePileRole.cpp) */
 CTradePileRole *CTradePileRole::ScalarDeleting(uint8_t flags)
 {
@@ -301,6 +468,43 @@ CC_THISCALL void S4R_CTradePileRole_Slot17(game::roles::piles::CTradePileRole *s
 {
     self->Slot17(pile);
     S4R_NO_TAIL_JUMP();
+}
+
+CC_THISCALL void S4R_CTradePileRole_Slot2(game::roles::piles::CTradePileRole *self, game::simulation::CPile *pile, uint32_t value)
+{
+    self->Slot2(pile, value);
+    S4R_NO_TAIL_JUMP();
+}
+
+CC_THISCALL void S4R_CTradePileRole_Slot3(game::roles::piles::CTradePileRole *self, game::simulation::CPile *pile, uint32_t ignored)
+{
+    self->Slot3(pile, ignored);
+    S4R_NO_TAIL_JUMP();
+}
+
+CC_THISCALL void S4R_CTradePileRole_Slot10(game::roles::piles::CTradePileRole *self, game::simulation::CPile *pile)
+{
+    self->Slot10(pile);
+    S4R_NO_TAIL_JUMP();
+}
+
+CC_THISCALL void S4R_CTradePileRole_Slot14(game::roles::piles::CTradePileRole *self, game::simulation::CPile *pile, uint32_t cellA, uint32_t cellB)
+{
+    self->Slot14(pile, cellA, cellB);
+    S4R_NO_TAIL_JUMP();
+}
+
+CC_THISCALL void S4R_CTradePileRole_Slot15(game::roles::piles::CTradePileRole *self, game::simulation::CPile *pile, uint32_t id)
+{
+    self->Slot15(pile, id);
+    S4R_NO_TAIL_JUMP();
+}
+
+CC_THISCALL uint8_t S4R_CTradePileRole_Slot18(game::roles::piles::CTradePileRole *self, game::simulation::CPile *pile, uint32_t value)
+{
+    auto result = self->Slot18(pile, value);
+    S4R_NO_TAIL_JUMP();
+    return result;
 }
 
 CC_THISCALL game::roles::piles::CTradePileRole *S4R_CTradePileRole_ScalarDeleting(game::roles::piles::CTradePileRole *self, uint8_t flags)

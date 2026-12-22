@@ -4,6 +4,7 @@
  */
 
 #include "s4.h"
+#include "game/EntityConstants.hpp"
 #include "game/roles/CHJBRole.hpp"
 #include "game/simulation/CObjectList.hpp"
 
@@ -59,4 +60,36 @@ int32_t CC_THISCALL S4R_CHJBRole_Slot17(CHJBRole *self, int32_t amount)
     const int32_t result = self->Slot17(amount);
     S4R_NO_TAIL_JUMP();
     return result;
+}
+
+/* 0x44E4B0 (thiscall, one argument: the flags; ret 4; returns this): virtual slot 2 of the vtable 0x5C768C (at +0), the scalar
+   deleting destructor. The object is freed only with bit 0 of the flags. */
+CHJBRole *CHJBRole::ScalarDeleting(unsigned flags)
+{
+    DestructorBody();
+    if ((flags & 1) != 0)
+        CALL_OPERATOR_DELETE(this);
+    return this;
+}
+
+/* 0x44E4D0 (thiscall, no arguments; ret 0): the stores of the original (0x5C7730 at +0, 0x5C7718 at +0x30), then the jump to the
+   soldier's destructor body 0x45B2D0, here a call by address (the original's tail jump). */
+void CHJBRole::DestructorBody()
+{
+    vtable = 0x005C7730;
+    *reinterpret_cast<uintptr_t *>(reinterpret_cast<uint8_t *>(this) + 0x30) = 0x005C7718;
+    ((void (CC_THISCALL *)(void *))0x0045B2D0)(this);
+}
+
+CHJBRole *CC_THISCALL S4R_CHJBRole_ScalarDeleting(CHJBRole *self, unsigned flags)
+{
+    CHJBRole *result = self->ScalarDeleting(flags);
+    S4R_NO_TAIL_JUMP();
+    return result;
+}
+
+void CC_THISCALL S4R_CHJBRole_DestructorBody(CHJBRole *self)
+{
+    self->DestructorBody();
+    S4R_NO_TAIL_JUMP();
 }

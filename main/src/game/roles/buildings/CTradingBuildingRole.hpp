@@ -1,14 +1,21 @@
 /* game/roles/buildings/CTradingBuildingRole.hpp - the trading building's role (RTTI CTradingBuildingRole, vtable 0x5C639C),
    derived from IBuildingRole (game/roles/IBuildingRole.hpp). The object is built by the original code; its size is not
    confirmed (the fields used by the original reach +0x2B0).
-   Rebuilt here: slot 0 (type id), slot 10, slot 13, slot 19 (SetTarget), slot 28 (kind).
-   Still original: the scalar deleting destructor (slot 2, 0x43B3D0) and its body (0x43B3F0, EH-framed, it frees the vector
-   at +0x2AC through 0x4B1180), the dump (slot 1, 0x43BB40), slots 3, 5, 6, 7, 8, 11, 12, 14, 17 and 22 (the EH-framed
-   0x43D800), 23 (the EH-framed 0x441640), and the shared slots of the interface.
+   Rebuilt here: slot 0 (type id), slot 2 (scalar deleting destructor), slot 5, slot 7 (footprint), slot 8, slot 10, slot 11,
+   slot 13, slot 14, slot 17, slot 19 (SetTarget), slot 23, slot 28 (kind).
+   Still original: the destructor body (0x43B3F0, EH-framed, it frees the vector at +0x2AC), the dump (slot 1, 0x43BB40),
+   slots 3, 6 and 12 (not analysed to the end), 22 (the EH-framed 0x43D800), and the shared slots of the interface.
 
    Fields after the interface's 0x178 bytes (only the ones used by the rebuilt slots are named):
-     +0x178 footprint: the record of the footprint table (0x68CFB0, 0x350-byte records) chosen by slot 7 (not rebuilt)
-     +0x2AC: the vector of object ids (the body of the destructor frees it; not named here) */
+     +0x178 footprint: the record of the footprint table (0x68CFB0, 0x350-byte records) chosen by slot 7
+     +0x17C word17C: the event data word of slot 23 (compared with the event's data0; cleared when it matches)
+     +0x180 table180, +0x1AB table1AB, +0x201 table201, +0x22C table22C: 43 bytes each, one per index 0..42 (slot 17 counts
+            table180 and table201 down; the offsets are the ones the original's slot 6 and slot 17 use)
+     +0x1D6 table1D6: 43 signed bytes, read by 0x4421B0 (the masked bit test of the index)
+     +0x257 run257: nine bytes, meaning not known
+     +0x264 pileIds: the ids of the trade piles, from pileIds to pileEnd
+     +0x268 pileEnd: the end of the trade pile ids
+     +0x2AC list2AC: the block that slot 7 passes to 0x4B16F0 and slot 11 to 0x4B1720 (its dword +4 gets the owner player) */
 #ifndef S4R_CTRADINGBUILDINGROLE_HPP
 #define S4R_CTRADINGBUILDINGROLE_HPP
 
@@ -19,13 +26,56 @@
 /* CTradingBuildingRole.cpp */
 
 namespace game {
+namespace simulation {
+class CBuilding;
+class ObjectBase;
+}
+namespace tasks {
+struct CEntityEvent;
+}
+}
+
+namespace game {
 namespace roles {
 namespace buildings {
 
 class CTradingBuildingRole : public IBuildingRole {
 public:
+    /* 0x43B3D0 (thiscall, one argument: the flags; ret 4): virtual slot 2, the scalar deleting destructor. The body 0x43B3F0 (not
+       rebuilt) runs first; with flag 1 the block is freed (0x5AFEF6, cdecl). Returns this. */
+    IBuildingRole *ScalarDeleting(unsigned flags);
+
     /* 0x43B3B0 (thiscall, no arguments; ret 0): virtual slot 0, the role's type id (the global at 0x6293E4) */
     int TypeId();
+
+    /* 0x43CA70 (thiscall, two arguments: the building, the out block; ret 8): virtual slot 5. RunBaseStep (the role's slot 4) on
+       the building, StoreBuildingImage with the building's type as the job, StoreBaseImages with its owner player, then for each
+       trade pile of pileIds whose object is a pile (kind 0x10) with byte +0x49 = 1, CPile::WriteImageRecord runs on the out block
+       (16 bytes further each time, from out + 0x218). */
+    void Slot5(game::simulation::CBuilding *building, void *out);
+
+    /* 0x43C0B0 (thiscall, one argument: the building; ret 4): virtual slot 7. Chooses the footprint record of the building's race
+       and type (848 * (83 * race + type) + 0x68CFB0), then 0x4B16F0 runs on list2AC with the building when list2AC is not null */
+    void Slot7(game::simulation::CBuilding *building);
+
+    /* 0x43C100 (thiscall, no arguments; ret 0): virtual slot 8. Runs the base slot 8 (0x4295A0), then, unless the owner's flag
+       0x1000 is set, 0x43EE50 and 0x43F000 run on the role; then the owner's cell cleanup (CleanUpOwnerNeed). */
+    void Slot8();
+
+    /* 0x4415A0 (thiscall, no arguments; ret 0): virtual slot 11, returns true. Runs 0x441D30, 0x43EE50, 0x43F000, 0x43F190 on the
+       role; when list2AC is not null, 0x4B1720 runs with the owner (or null); then 0x441960; then the owner's cell cleanup. */
+    bool Slot11();
+
+    /* 0x43C2B0 (thiscall, one argument: the key; ret 4): virtual slot 14. A key outside 0..42 gives 0. Otherwise the owner's player
+       gives a dword of 0x7D19B4; CellRecordMap::Find(key, dword) is the value of the trade piles. For each trade pile (footprint
+       tradePileCount of them) whose object is a pile (kind 0x10), its virtual slot 15 must equal the value and the role's Counter
+       must be nonzero: the pile id is returned. Else 0. */
+    uint32_t Slot14(int key);
+
+    /* 0x43C440 (thiscall, one argument: the index; ret 4): virtual slot 17. When 0x4421B0 with mask 2 holds and table180[index]
+       is positive and not 100, it is counted down; when 0x4421B0 with mask 8 holds, table201[index] is counted down. Returns the
+       result of the second test (0 or 1). */
+    int Slot17(int index);
 
     /* 0x43C610 (thiscall, two arguments, the first unused; ret 8): virtual slot 19. Sets the target id (+0x08) to the second
        argument and byte +0x1D to 1. */
@@ -37,20 +87,49 @@ public:
     /* 0x43B390 (thiscall, one argument; ret 4): virtual slot 13, returns 0 */
     int ReturnZeroSlot13(int unused);
 
+    /* 0x441640 (thiscall, two arguments: the object, then the event; ret 8): virtual slot 23. When the event's number is 9 and its
+       data0 equals word17C, word17C is cleared and 0x43EE50 and 0x441D30 run on the role. Then the object's logic update is
+       registered with 0x0E (ObjectBase::RegisterForLogicUpdate). */
+    void Slot23(game::simulation::ObjectBase *obj, game::tasks::CEntityEvent *ev);
+
     /* 0x43B3A0 (thiscall, no arguments; ret 0): virtual slot 28, the kind number of the trading building (0xD) */
     int KindSlot28();
 
     /* fields after the interface's 0x178 bytes; only those used by rebuilt code are named */
     game::buildings::BuildingFootprint *footprint; /* +0x178 */
-    uint8_t   pad17C[0x264 - 0x17C];
-    uint16_t *pileIds; /* +0x264: the ids of the trade piles, footprint->tradePileCount of them */
+    uint16_t  word17C;                             /* +0x17C */
+    uint8_t   pad17E[0x180 - 0x17E];
+    uint8_t   table180[0x2B];                      /* +0x180 */
+    uint8_t   table1AB[0x2B];                      /* +0x1AB */
+    int8_t    table1D6[0x2B];                      /* +0x1D6: signed, read by 0x4421B0 */
+    uint8_t   table201[0x2B];                      /* +0x201 */
+    uint8_t   table22C[0x2B];                      /* +0x22C */
+    uint8_t   run257[9];                           /* +0x257: nine bytes, meaning not known */
+    uint8_t   pad260[0x264 - 0x260];
+    uint16_t *pileIds; /* +0x264: the ids of the trade piles, from here to pileEnd */
+    uint16_t *pileEnd; /* +0x268: the end of the trade pile ids */
+    uint8_t   pad26C[0x2AC - 0x26C];
+    void     *list2AC; /* +0x2AC: passed to 0x4B16F0 by slot 7 and to 0x4B1720 by slot 11 */
+
+private:
+    /* the tail of slots 8 and 11: the owner's cell (0x420290 of the owner, when it is a building), the word of the table at 0x681DFC,
+       and the cleanup of ownerId in the sector of the record at 0x9040FC (0x49C8A0) */
+    void CleanUpOwnerNeed();
 };
 
 /* IBuildingRole has fields, so the class is not standard layout; the offsets are the original's */
 #pragma clang diagnostic push
 #pragma clang diagnostic ignored "-Winvalid-offsetof"
 static_assert(offsetof(CTradingBuildingRole, footprint) == 0x178, "footprint");
+static_assert(offsetof(CTradingBuildingRole, word17C) == 0x17C, "word17C");
+static_assert(offsetof(CTradingBuildingRole, table180) == 0x180, "table180");
+static_assert(offsetof(CTradingBuildingRole, table1AB) == 0x1AB, "table1AB");
+static_assert(offsetof(CTradingBuildingRole, table1D6) == 0x1D6, "table1D6");
+static_assert(offsetof(CTradingBuildingRole, table201) == 0x201, "table201");
+static_assert(offsetof(CTradingBuildingRole, table22C) == 0x22C, "table22C");
 static_assert(offsetof(CTradingBuildingRole, pileIds) == 0x264, "pileIds");
+static_assert(offsetof(CTradingBuildingRole, pileEnd) == 0x268, "pileEnd");
+static_assert(offsetof(CTradingBuildingRole, list2AC) == 0x2AC, "list2AC");
 #pragma clang diagnostic pop
 
 }
@@ -58,10 +137,18 @@ static_assert(offsetof(CTradingBuildingRole, pileIds) == 0x264, "pileIds");
 }
 
 /* the hook entries (thiscall; the argument lists as the original's stack cleanup) */
+game::roles::IBuildingRole *CC_THISCALL S4R_CTradingBuildingRole_ScalarDeleting(game::roles::buildings::CTradingBuildingRole *self, unsigned flags);
 int CC_THISCALL S4R_CTradingBuildingRole_TypeId(game::roles::buildings::CTradingBuildingRole *self);
+void CC_THISCALL S4R_CTradingBuildingRole_Slot5(game::roles::buildings::CTradingBuildingRole *self, game::simulation::CBuilding *building, void *out);
+void CC_THISCALL S4R_CTradingBuildingRole_Slot7(game::roles::buildings::CTradingBuildingRole *self, game::simulation::CBuilding *building);
+void CC_THISCALL S4R_CTradingBuildingRole_Slot8(game::roles::buildings::CTradingBuildingRole *self);
+uint8_t CC_THISCALL S4R_CTradingBuildingRole_Slot11(game::roles::buildings::CTradingBuildingRole *self);
+uint32_t CC_THISCALL S4R_CTradingBuildingRole_Slot14(game::roles::buildings::CTradingBuildingRole *self, int key);
+int CC_THISCALL S4R_CTradingBuildingRole_Slot17(game::roles::buildings::CTradingBuildingRole *self, int index);
 void CC_THISCALL S4R_CTradingBuildingRole_SetTarget(game::roles::buildings::CTradingBuildingRole *self, int unused, int target);
 uint8_t CC_THISCALL S4R_CTradingBuildingRole_ReturnTrueSlot10(game::roles::buildings::CTradingBuildingRole *self);
 int CC_THISCALL S4R_CTradingBuildingRole_ReturnZeroSlot13(game::roles::buildings::CTradingBuildingRole *self, int unused);
+void CC_THISCALL S4R_CTradingBuildingRole_Slot23(game::roles::buildings::CTradingBuildingRole *self, game::simulation::ObjectBase *obj, game::tasks::CEntityEvent *ev);
 int CC_THISCALL S4R_CTradingBuildingRole_KindSlot28(game::roles::buildings::CTradingBuildingRole *self);
 
 #endif

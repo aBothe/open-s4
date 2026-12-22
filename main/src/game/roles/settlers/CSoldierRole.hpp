@@ -39,6 +39,11 @@ public:
        CThiefRole::Load. See the .cpp for the two version tails. */
     CSoldierRole &Load(msvc6::IStream &stream);
 
+    /* 0x45B2B0 (thiscall, one argument: the flags; ret 4; returns this): virtual slot 2 of the primary vtable, the scalar deleting
+       destructor. Its body 0x45B2D0 (the soldier's destructor body: it frees the entity list at +0x58 and stores the vtables) is
+       still the original and is called by address; the object is freed only when bit 0 of the flags is set. */
+    CSoldierRole *ScalarDeleting(unsigned flags);
+
     /* the fields after the base (0x30 bytes); meanings past the mixin and the list are not known */
     game::roles::CWarriorBehavior mixin;        /* +0x30: the warrior behaviour mixin (its vtable is replaced by 0x5C9664) */
     uint8_t  byte48;                            /* +0x48 */
@@ -69,5 +74,6 @@ game::roles::settlers::CSoldierRole *CC_THISCALL S4R_CSoldierRole_Construct(game
 int CC_THISCALL S4R_CSoldierRole_TypeId(game::roles::settlers::CSoldierRole *self);
 int CC_THISCALL S4R_CSoldierRole_Kind(game::roles::settlers::CSoldierRole *self);
 void *CC_THISCALL S4R_CSoldierRole_Load(game::roles::settlers::CSoldierRole *self, void *stream);
+game::roles::settlers::CSoldierRole *CC_THISCALL S4R_CSoldierRole_ScalarDeleting(game::roles::settlers::CSoldierRole *self, unsigned flags); /* 0x45B2B0 */
 
 #endif

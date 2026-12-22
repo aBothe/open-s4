@@ -43,6 +43,35 @@ public:
     /* 0x445150 (thiscall, no arguments; ret 0): virtual slot 0, returns the global at 0x6294BC (not named yet) */
     int32_t ReturnGlobal();
 
+    /* 0x445160 (thiscall, one argument: the flags; ret 4; returns this; virtual slot 2): the scalar deleting destructor. It stores
+       the ISettlerRole vtable 0x5C67A8 (the base body 0x445180), then deletes the object when bit 0 of the flags is set. */
+    CCarrierRole *DeletingDestructor(uint32_t flags);
+
+    /* 0x445450 (thiscall, one argument: the settler; ret 4; virtual slot 11): the task assignment. The settler's id goes to word +0x12,
+       the bytes +0x2C and +0x2D and the words +0x2E, +0x30, +0x32, +0x20 and +0x14 are cleared, the settler is re-registered
+       (0x526010), its flags lose the mask 0xFFFCDDFF (no bit is added), and the eco sector of its cell gets the settler (0x49A730
+       with the settler's type and id) when that sector's player is the settler's player. The sector is not null-checked. */
+    void Assign(game::simulation::ObjectBase *settler);
+
+    /* 0x445510 (thiscall, one argument: the settler; ret 4; virtual slot 6): the random goal step. In state 17 the base step
+       (0x458C10) runs first; then, with bit 3 of byte +5 set and the settler's gfxJob not 0x30 or 0x31, the counter word +0x34
+       goes up, and at the word +0x36 limit it is cleared, word +0x36 gets 300 + a draw % 300, and the settler gets the goal
+       GoalTable::Send(settler, byte20 & 0xF, 0x9A + a draw % 3). In other states the settler-role virtual slot 7 runs with it. */
+    void RandomGoal(game::simulation::ObjectBase *settler);
+
+    /* 0x445800 (thiscall, one argument: the settler; ret 4; virtual slot 8): the walk advance of the settler's byte +0x24 in
+       states 20 to 23 (the other states return). State 21: the byte drops by word +8 (floor 0). States 20, 22 and 23: the byte
+       grows by word +8; at or above the role's byte +7 it becomes byte +7 minus 1 (0 when byte +7 is 0). */
+    void AdvanceFrame(game::simulation::ObjectBase *settler);
+
+    /* 0x4465E0 (thiscall, two arguments: the index, the value; ret 8; virtual slot 20): stores the low word of the value at word
+       +0x20 (index 0), +0x2E (1), +0x14 (2), +0x30 (3) or +0x32 (4). Other indexes do nothing. */
+    void SetWordByIndex(uint32_t index, uint32_t value);
+
+    /* 0x446640 (thiscall, one argument: the index; ret 4; virtual slot 21): returns the same words as SetWordByIndex, zero-extended;
+       0 for another index. */
+    int32_t GetWordByIndex(uint32_t index);
+
     /* 0x4466B0 (thiscall, no arguments; ret 0; virtual slot 28): the byte at +0x2D (the role's flag, see CBuilderRole::Byte2D), zero-extended */
     uint8_t ReturnByte2D();
 
@@ -98,5 +127,11 @@ static_assert(offsetof(game::roles::settlers::CCarrierRole, word34) == 0x34, "wo
 static_assert(offsetof(game::roles::settlers::CCarrierRole, word36) == 0x36, "word36");
 
 void CC_THISCALL S4R_CCarrierRole_ReregisterWalker(game::roles::settlers::CCarrierRole *self, void *walker); /* 0x445440 */
+game::roles::settlers::CCarrierRole *CC_THISCALL S4R_CCarrierRole_DeletingDestructor(game::roles::settlers::CCarrierRole *self, uint32_t flags); /* 0x445160 */
+void CC_THISCALL S4R_CCarrierRole_Assign(game::roles::settlers::CCarrierRole *self, game::simulation::ObjectBase *settler); /* 0x445450, ret 4 */
+void CC_THISCALL S4R_CCarrierRole_RandomGoal(game::roles::settlers::CCarrierRole *self, game::simulation::ObjectBase *settler); /* 0x445510, ret 4 */
+void CC_THISCALL S4R_CCarrierRole_AdvanceFrame(game::roles::settlers::CCarrierRole *self, game::simulation::ObjectBase *settler); /* 0x445800, ret 4 */
+void CC_THISCALL S4R_CCarrierRole_SetWordByIndex(game::roles::settlers::CCarrierRole *self, uint32_t index, uint32_t value); /* 0x4465E0, ret 8 */
+int32_t CC_THISCALL S4R_CCarrierRole_GetWordByIndex(game::roles::settlers::CCarrierRole *self, uint32_t index); /* 0x446640, ret 4 */
 
 #endif

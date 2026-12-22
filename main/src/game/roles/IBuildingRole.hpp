@@ -8,9 +8,11 @@
     15  0x41CEE0  returns false                     16  0x41CEF0  calls slot 14
     18  0x41CF80  no-op                             19  0x41CF90  calls slot 18, returns true
     20  0x42A630  init (Init)                       21  0x41CF00  calls slot 20 with targetId
+    24  0x429800  deposit goods (DepositGoods)      25  0x429670  release target (ReleaseTarget)
     27  0x4297D0  scaled count (ScaledCount)        29  0x42A680  no-op          31  0x41CF10  no-op
-   Kept original: slot 0 (ObjectBase::StampValue, 0x40C510), slot 8 0x4295A0, slot 24 0x429800, slot 25 0x429670,
-   slot 26 0x429A50, slot 30 0x429520 (not analyzed in this pass); the pure stub 0x5B037A in the other slots;
+    30  0x429520  acquire target (AcquireTarget)
+   Kept original: slot 0 (ObjectBase::StampValue, 0x40C510), slot 8 0x4295A0 (C++ EH frame, not ported), slot 26 0x429A50
+   (not ported yet); the pure stub 0x5B037A in the other slots;
    the header call 0x408740 inside the dump (it runs slot 0 and writes the stream's first part).
 
    Fields, from the base step 0x429E00, the slots above and the dump 0x429070 (the dump's order gives the printed type of
@@ -80,6 +82,23 @@ public:
     /* 0x42A630 (thiscall, one argument, unused; ret 4): virtual slot 20, the init. Sets active = 1, flag05 = 0 and targetId = 0,
        calls RegisterForLogicUpdate(1) on the object of ownerId, then byte1D = 0. */
     void Init();
+
+    /* 0x429520 (thiscall, one argument: the building; ret 4): virtual slot 30. True when targetId is set already. Otherwise the
+       cell of the building's point (CellRecordHighWord) gives an eco sector entry (0x7798A4), which 0x49B9B0 answers with the
+       target for the building's id and the signed byte +0x1DE of the type record (the view TypedBuildingRole). The answer goes to
+       targetId; with none, the building is registered for the logic update with 0x1F and the result is false. The name is a guess. */
+    bool AcquireTarget(game::simulation::CBuilding *building);
+
+    /* 0x429670 (thiscall, one argument: the object; ret 4): virtual slot 25. Does nothing when targetId is 0. When the target's
+       position equals the owner's position (ownerId), it looks for a settler cell (0x457F10 on the settler manager) near the
+       owner's point48, then near the argument's position, and sends the target the packed cell through its virtual slot 13.
+       Then the target's flags get 0x100 and lose 0x8000 and 0x80000, and targetId becomes 0. The name is a guess. */
+    void ReleaseTarget(game::simulation::ObjectBase *obj);
+
+    /* 0x429800 (thiscall, one argument: the building; ret 4): virtual slot 24. Deposits goods around the building's position with
+       the pile manager (0x41B6F0, DepositNear): three runs of the kinds 7, 0x20 and 0xE, each counted by a signed byte of the type
+       record (+3, +2, +4, divided by two) and sent in batches of eight. The name is a guess. */
+    void DepositGoods(game::simulation::CBuilding *building);
 
     /* 0x4297D0 (thiscall, one argument: n; ret 4): virtual slot 27. 0 for n <= 0, else (n - 5) / 2 when that is positive, else 1 */
     static int ScaledCount(int n);
@@ -190,5 +209,8 @@ uint8_t CC_THISCALL S4R_IBuildingRole_ForwardSlot18(game::roles::IBuildingRole *
 void CC_THISCALL S4R_IBuildingRole_ForwardSlot20(game::roles::IBuildingRole *self, int unused);
 void CC_THISCALL S4R_IBuildingRole_NoOpSlot29(game::roles::IBuildingRole *self, int unused);
 void CC_THISCALL S4R_IBuildingRole_NoOpSlot31(game::roles::IBuildingRole *self, int a, int b);
+uint8_t CC_THISCALL S4R_IBuildingRole_AcquireTarget(game::roles::IBuildingRole *self, game::simulation::CBuilding *building); /* 0x429520 */
+void CC_THISCALL S4R_IBuildingRole_ReleaseTarget(game::roles::IBuildingRole *self, game::simulation::ObjectBase *obj); /* 0x429670 */
+void CC_THISCALL S4R_IBuildingRole_DepositGoods(game::roles::IBuildingRole *self, game::simulation::CBuilding *building); /* 0x429800 */
 
 #endif

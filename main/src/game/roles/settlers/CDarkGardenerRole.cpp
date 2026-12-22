@@ -2,6 +2,7 @@
    slot 3), 0x446C00 (Start, slot 11), 0x446C50 (NewTask, slot 5), 0x446880 (TypeId, slot 18) */
 #include "game/roles/SettlerRoleId.hpp"
 #include "s4.h"
+#include "game/EntityConstants.hpp"
 #include "game/roles/settlers/CDarkGardenerRole.hpp"
 #include "game/roles/ISettlerRole.hpp"
 #include "game/roles/RoleConstants.hpp"
@@ -139,6 +140,23 @@ int32_t game::roles::settlers::CDarkGardenerRole::ReturnGlobal6294DC()
 int32_t CC_THISCALL S4R_CDarkGardenerRole_ReturnGlobal6294DC(game::roles::settlers::CDarkGardenerRole *self)
 {
     const int32_t result = self->ReturnGlobal6294DC();
+    S4R_NO_TAIL_JUMP();
+    return result;
+}
+
+/* 0x4468A0 (thiscall, one argument: the flags; ret 4; returns this): virtual slot 2, the scalar deleting destructor. The body
+   0x4467E0 (the original destructor, with its EH frame) is called by its address; the object is freed only with bit 0. */
+game::roles::settlers::CDarkGardenerRole *game::roles::settlers::CDarkGardenerRole::ScalarDeleting(unsigned flags)
+{
+    ((void (CC_THISCALL *)(void *))0x004467E0)(this);
+    if ((flags & 1) != 0)
+        CALL_OPERATOR_DELETE(this);
+    return this;
+}
+
+CC_THISCALL game::roles::settlers::CDarkGardenerRole *S4R_CDarkGardenerRole_ScalarDeleting(game::roles::settlers::CDarkGardenerRole *self, unsigned flags)
+{
+    game::roles::settlers::CDarkGardenerRole *result = self->ScalarDeleting(flags);
     S4R_NO_TAIL_JUMP();
     return result;
 }

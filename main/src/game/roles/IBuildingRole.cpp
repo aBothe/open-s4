@@ -15,6 +15,13 @@
 #include "game/CGameType.hpp"
 #include "game/roles/buildings/BuildingConstants.hpp"
 #include "game/CPlayerManager.hpp"
+#include "game/map/Landscape.hpp"
+#include "game/map/TileRecord.hpp"
+#include "game/ecosector/CEcoSector.hpp"
+#include "game/roles/buildings/BuildingTypeTable.hpp"
+#include "game/roles/TypedBuildingRole.hpp"
+#include "game/simulation/CPileManager.hpp"
+#include "game/simulation/CSettlers.hpp"
 
 using game::simulation::CObjectList;
 
@@ -77,6 +84,57 @@ void AdvanceLevel(IBuildingRole *role)
         role->levelLimit = (uint8_t)S4R_GfxResourceFrames(resources::CGfxManager::Current(), next); /* 0x586810 */
         role->levelFlags = 0;
     }
+}
+
+/* the eco sector entry of the table at 0x7798A4 (a pointer per id; the ids come from a cell record's high word) */
+game::ecosector::CEcoSector *EcoSectorEntry(uint32_t id)
+{
+    return reinterpret_cast<game::ecosector::CEcoSector *const *>(0x007798A4u)[id];
+}
+
+/* the index of the cell at (x, y): y * the map width + x (x the low word, y the high word of a position) */
+int CellOfPosition(int x, int y)
+{
+    return y * game::map::Landscape::Get().Size() + x;
+}
+
+/* the eco sector id of the cell at (x, y): the high word of the cell's tile record (0 for none) */
+uint32_t EcoSectorOfCell(int x, int y)
+{
+    uint16_t tile = game::map::Landscape::Get().TileIds()[CellOfPosition(x, y)];
+    return game::map::TileRecord::At(tile).EcoSector();
+}
+
+/* the first try of the cell search is allowed when the eco sector id is below 0x4000, its entry exists and its owner byte is the
+   target's owner player (the high nibble of the target's byte +0x20) */
+bool SectorUsable(uint32_t id, const game::simulation::ObjectBase *target)
+{
+    if (id >= 0x4000)
+        return false;
+    game::ecosector::CEcoSector *entry = EcoSectorEntry(id);
+    if (entry == nullptr)
+        return false;
+    return entry->owner == target->OwnerPlayer();
+}
+
+/* 0x457F10 (thiscall on the settler manager at 0x72C450; the x and y by pointer, in and out, then the sector; ret 0xC; bool):
+   finds a free cell near (x, y) for the sector. Not rebuilt yet. */
+bool FindSettlerCell(int *x, int *y, uint32_t sector)
+{
+    return ((bool (CC_THISCALL *)(void *, int *, int *, int))0x00457F10)(&game::simulation::CSettlers::Instance(), x, y, (int)sector);
+}
+
+/* a run of goods of one kind at the object's position: DepositNear (0x41B6F0) in batches of eight. A count of zero does nothing;
+   the rest of the count goes last, a negative count is passed on as it is */
+void DepositRun(const game::simulation::ObjectBase *obj, int value, int count)
+{
+    if (count == 0)
+        return;
+    while (count > 8) {
+        game::simulation::CPileManager::Instance()->DepositNear(obj->pos.X(), obj->pos.Y(), value, 8);
+        count -= 8;
+    }
+    game::simulation::CPileManager::Instance()->DepositNear(obj->pos.X(), obj->pos.Y(), value, count);
 }
 
 }
@@ -162,6 +220,68 @@ void IBuildingRole::Init()
     targetId = 0;
     CObjectList::Instance()[owner]->RegisterForLogicUpdate(1); /* 0x470C70 */
     byte1D = 0;
+}
+
+/* 0x429520 (thiscall, one argument: the building; ret 4): virtual slot 30, the target search (see the header) */
+bool IBuildingRole::AcquireTarget(game::simulation::CBuilding *building)
+{
+    if (targetId != 0)
+        return true;
+    uint32_t sector = building->CellRecordHighWord(); /* the high word of the cell's tile record: the eco sector id */
+    if (sector == 0)
+        return false;
+    game::ecosector::CEcoSector *entry = EcoSectorEntry(sector);
+    const uint8_t *typeRecord = static_cast<game::roles::TypedBuildingRole *>(this)->typeRecord;
+    int32_t kindByte = static_cast<int8_t>(typeRecord[0x1DE]);
+    /* 0x49B9B0 (thiscall on the eco sector entry, the id and the byte as arguments; ret 8; uint16 in ax; not rebuilt) */
+    uint16_t found = ((uint16_t (CC_THISCALL *)(void *, uint32_t, int32_t))0x0049B9B0)(entry, building->id, kindByte);
+    targetId = found;
+    if (found != 0)
+        return true;
+    building->RegisterForLogicUpdate(0x1F);
+    return false;
+}
+
+/* 0x429670 (thiscall, one argument: the object; ret 4): virtual slot 25, the release of the target (see the header) */
+void IBuildingRole::ReleaseTarget(game::simulation::ObjectBase *obj)
+{
+    if (targetId == 0)
+        return;
+    game::simulation::ObjectBase *target = CObjectList::Instance()[targetId];
+    game::simulation::CBuilding *owner = static_cast<game::simulation::CBuilding *>(CObjectList::Instance()[ownerId]);
+    if (static_cast<int>(target->pos) == static_cast<int>(owner->pos)) {
+        /* the search point is the owner's point48 (x low word, y high word) */
+        game::map::MapPosition ownerPoint(owner->point48);
+        int x = ownerPoint.X();
+        int y = ownerPoint.Y();
+        bool found = false;
+        uint32_t id = EcoSectorOfCell(x, y);
+        if (SectorUsable(id, target))
+            found = FindSettlerCell(&x, &y, id);
+        if (!found) {
+            /* the second try: the argument's own position */
+            uint32_t second = EcoSectorOfCell(obj->pos.X(), obj->pos.Y());
+            if (SectorUsable(second, target))
+                FindSettlerCell(&x, &y, second);
+        }
+        int packed = static_cast<int>(game::map::MapPosition::Pack(x, y));
+        ((void (CC_THISCALL *)(void *, int))VFUNC(target, 13))(target, packed); /* the target's virtual slot 13 */
+    }
+    /* the target's flags: bit 0x100 set, bits 0x8000 and 0x80000 cleared (the names of these bits are not known) */
+    target->flags = static_cast<decltype(target->flags)>((static_cast<uint32_t>(target->flags) & 0xFFF77FFFu) | 0x100u);
+    targetId = 0;
+}
+
+/* 0x429800 (thiscall, one argument: the building; ret 4): virtual slot 24, the goods deposit (see the header) */
+void IBuildingRole::DepositGoods(game::simulation::CBuilding *building)
+{
+    uint32_t kind = building->RaceIndex();
+    const uint8_t *record = game::roles::buildings::BuildingTypeEntry(
+        kind * game::roles::buildings::kBuildingTypeKindStep + building->buildingType);
+    /* the three runs: kind 7 counted by byte +3, kind 0x20 by byte +2, kind 0xE by byte +4; each count is the signed byte / 2 */
+    DepositRun(building, 7, static_cast<int8_t>(record[3]) / 2);
+    DepositRun(building, 0x20, static_cast<int8_t>(record[2]) / 2);
+    DepositRun(building, 0xE, static_cast<int8_t>(record[4]) / 2);
 }
 
 /* 0x4297D0 (thiscall, one argument; ret 4): virtual slot 27 */
@@ -473,5 +593,24 @@ CC_THISCALL void S4R_IBuildingRole_NoOpSlot29(game::roles::IBuildingRole *self, 
 CC_THISCALL void S4R_IBuildingRole_NoOpSlot31(game::roles::IBuildingRole *self, int a, int b)
 {
     self->NoOpSlot31(a, b);
+    S4R_NO_TAIL_JUMP();
+}
+
+CC_THISCALL uint8_t S4R_IBuildingRole_AcquireTarget(game::roles::IBuildingRole *self, game::simulation::CBuilding *building)
+{
+    bool r = self->AcquireTarget(building);
+    S4R_NO_TAIL_JUMP();
+    return r ? 1 : 0;
+}
+
+CC_THISCALL void S4R_IBuildingRole_ReleaseTarget(game::roles::IBuildingRole *self, game::simulation::ObjectBase *obj)
+{
+    self->ReleaseTarget(obj);
+    S4R_NO_TAIL_JUMP();
+}
+
+CC_THISCALL void S4R_IBuildingRole_DepositGoods(game::roles::IBuildingRole *self, game::simulation::CBuilding *building)
+{
+    self->DepositGoods(building);
     S4R_NO_TAIL_JUMP();
 }

@@ -25,6 +25,9 @@ public:
     /* 0x436B90 (thiscall, two arguments: the object and the out block; ret 8): virtual slot 5. See the .cpp */
     void Slot5(game::simulation::ObjectBase *obj, uintptr_t *out);
 
+    /* 0x436370 (thiscall, one argument: the object; ret 4): virtual slot 6, the setup of the production building (see the .cpp) */
+    void Slot6(game::simulation::ObjectBase *obj);
+
     /* 0x4252C0 (thiscall, no arguments; ret 0): the destructor body. Frees the byte list, the second word list and the first
        word list (0x5AFEF6 on each begin pointer), clears their pointers, and stores the IBuildingRole vptr (0x5C4244) */
     void Destruct();
@@ -126,6 +129,7 @@ uint32_t CC_THISCALL S4R_CProductionBuildingRole_FindInEitherList(game::roles::b
 void CC_THISCALL S4R_CProductionBuildingRole_SetListMarks(game::roles::buildings::CProductionBuildingRole *self, int unused, uint8_t set);
 uint8_t CC_THISCALL S4R_CProductionBuildingRole_ReturnTrueSlot10(game::roles::buildings::CProductionBuildingRole *self);
 uint8_t CC_THISCALL S4R_CProductionBuildingRole_ReturnTrueSlot11(game::roles::buildings::CProductionBuildingRole *self);
+void CC_THISCALL S4R_CProductionBuildingRole_Slot6(game::roles::buildings::CProductionBuildingRole *self, game::simulation::ObjectBase *obj); /* 0x436370 */
 void CC_THISCALL S4R_CProductionBuildingRole_Slot5(game::roles::buildings::CProductionBuildingRole *self, game::simulation::ObjectBase *obj, uintptr_t *out);
 void CC_THISCALL S4R_CProductionBuildingRole_NoOpSlot17(game::roles::buildings::CProductionBuildingRole *self, int unused);
 void CC_THISCALL S4R_CProductionBuildingRole_NoOpSlot23(game::roles::buildings::CProductionBuildingRole *self, int a, int b);

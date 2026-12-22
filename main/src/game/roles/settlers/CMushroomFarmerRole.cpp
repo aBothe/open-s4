@@ -3,7 +3,7 @@
  * @brief CMushroomFarmerRole (RTTI)
  * @details
  *   `src/game/roles/settlers/CMushroomFarmerRole.cpp` (class CMushroomFarmerRole, vtable 0x5C7B54, role id 0xF = MUSHROOMFARMER)
- *   the mushroom farmer role, partly rebuilt. Rebuilt and hooked: Construct (0x450550, the factory's type 0xF: the base constructor, the vtable, the dword +0x2C cleared), QueueStep (0x450A90, slot 9), Release (0x450CD0, slot 16), TypeId (0x450570, slot 18). Rebuilt, not hooked yet: MakeWalker (0x4506D0, slot 5). Original: the logic step (slot 10, 0x4508D0), the goal handler (slot 14, 0x450AC0), the slots 0 to 3, 7, 8, 11, 15, the destructor. Checked: checkrets 2126 hooks, 0 mismatches; seed traces identical with the constructor hook on and off for romans1, vikings1, mayans1 (6/6 each, fast start).
+ *   the mushroom farmer role, partly rebuilt. Rebuilt and hooked: Construct (0x450550, the factory's type 0xF: the base constructor, the vtable, the dword +0x2C cleared), QueueStep (0x450A90, slot 9), Release (0x450CD0, slot 16), TypeId (0x450570, slot 18). Rebuilt, not hooked yet: MakeWalker (0x4506D0, slot 5). Rebuilt, not hooked yet: the scalar deleting destructor (0x450590, slot 2; its body 0x4505B0 is ISettlerRole::SetVtableOnly). Original: the logic step (slot 10, 0x4508D0), the goal handler (slot 14, 0x450AC0), the slots 0, 1, 7, 8, 11, 15. Checked: checkrets 2126 hooks, 0 mismatches; seed traces identical with the constructor hook on and off for romans1, vikings1, mayans1 (6/6 each, fast start).
  */
 
 /* CMushroomFarmerRole.cpp - CMushroomFarmerRole (CMushroomFarmerRole.hpp): 0x450A90 (QueueStep, slot 9), 0x450CD0 (Release,
@@ -11,6 +11,7 @@
 #include "game/roles/SettlerRoleId.hpp"
 #include "game/simulation/CDecoObjects.hpp"
 #include "s4.h"
+#include "game/EntityConstants.hpp"
 #include "game/roles/settlers/CMushroomFarmerRole.hpp"
 #include "game/simulation/CObjectList.hpp"
 #include "game/roles/ISettlerRole.hpp"
@@ -219,6 +220,23 @@ CC_THISCALL void *S4R_CMushroomFarmerRole_MakeWalker(game::roles::settlers::CMus
 int32_t CC_THISCALL S4R_CMushroomFarmerRole_ReturnFalse(game::roles::settlers::CMushroomFarmerRole *self, int32_t unused)
 {
     const int32_t result = self->ReturnFalse(unused);
+    S4R_NO_TAIL_JUMP();
+    return result;
+}
+
+/* 0x450590 (thiscall, one argument: the flags; ret 4; returns this): virtual slot 2, the scalar deleting destructor. The body
+   0x4505B0 is ISettlerRole::SetVtableOnly (rebuilt); the object is freed only with bit 0 of the flags. */
+game::roles::settlers::CMushroomFarmerRole *game::roles::settlers::CMushroomFarmerRole::ScalarDeleting(unsigned flags)
+{
+    game::roles::ISettlerRole::SetVtableOnly();
+    if ((flags & 1) != 0)
+        CALL_OPERATOR_DELETE(this);
+    return this;
+}
+
+CC_THISCALL game::roles::settlers::CMushroomFarmerRole *S4R_CMushroomFarmerRole_ScalarDeleting(game::roles::settlers::CMushroomFarmerRole *self, unsigned flags)
+{
+    game::roles::settlers::CMushroomFarmerRole *result = self->ScalarDeleting(flags);
     S4R_NO_TAIL_JUMP();
     return result;
 }

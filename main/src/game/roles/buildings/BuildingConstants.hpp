@@ -10,6 +10,7 @@
 #include "game/objects/ObjectBase.hpp"
 #include "game/simulation/CObjectList.hpp"
 #include "game/objects/CPile.hpp"
+#include "util/SUShortVector.hpp"
 
 /* the building image of an object (the rebuilt S4R_GfxGetBuildingImage, 0x586370): the image goes to out (flags 1 the
    building, 2 its construction), and the job counters (ten {job, frame} pairs of the .dil level) to jobs. The roles pass the
@@ -54,6 +55,27 @@ inline void AddListedRecords(const uint16_t *begin, const uint16_t *end, uint8_t
     const int32_t count = static_cast<int32_t>(end - begin);
     for (int32_t i = 0; i < count; ++i)
         AddObjectRecord(begin[i], record);
+}
+
+/* the common first step of the buildings' slot 6 (0x42A160: thiscall, the role, one argument: the object; ret 4; not rebuilt) */
+inline void RoleBaseInit(void *role, game::simulation::ObjectBase *object)
+{
+    ((void (CC_THISCALL *)(void *, void *))0x0042A160)(role, object);
+}
+
+/* 0x41A400 (thiscall, the pile, one argument: an owner's id; ret 4; not rebuilt): calls virtual slot 29 of the object of that id
+   with the pile's id */
+inline void GivePileToOwner(game::simulation::ObjectBase *pile, uint32_t ownerId)
+{
+    ((void (CC_THISCALL *)(void *, uint32_t))0x0041A400)(pile, ownerId);
+}
+
+/* one id appended at `pos` of a word vector (SUShortVector::InsertN, 0x41E3F0) */
+inline void InsertOneWord(void *vec, const void *pos, int id)
+{
+    const uint16_t value = static_cast<uint16_t>(id);
+    S4R_SUShortVector_InsertN(reinterpret_cast<util::SUShortVector *>(vec),
+                              reinterpret_cast<uint16_t *>(const_cast<void *>(pos)), 1, &value);
 }
 
 #endif

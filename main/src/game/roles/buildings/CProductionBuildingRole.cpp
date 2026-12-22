@@ -12,6 +12,8 @@
 #include "game/roles/IBuildingRole.hpp"
 #include "game/roles/RoleConstants.hpp"
 #include "game/objects/ObjectBase.hpp"
+#include "game/objects/CBuilding.hpp"
+#include "game/simulation/CPileManager.hpp"
 #include "msvc6_stream.h"
 #include "resources/CGfxManager.hpp"
 #include "game/CPlayerManager.hpp"
@@ -316,6 +318,80 @@ CC_THISCALL uint8_t S4R_CProductionBuildingRole_ReturnTrueSlot11(game::roles::bu
     auto result = self->ReturnTrueSlot11();
     S4R_NO_TAIL_JUMP();
     return result;
+}
+
+namespace {
+#define SPIRAL_CURSOR_TABLE   0x0066E6ED  /* the spiral of the cell offsets: 4-byte steps, dx at -1 and dy at 0 (signed) */
+
+/* 0x423B60 (thiscall, the vector, the position, the count, the value; ret 0xC): inserts one byte element */
+void InsertOneByte(void *vec, void *pos, const void *value)
+{
+    reinterpret_cast<void (CC_THISCALL *)(void *, void *, uint32_t, const void *)>(0x00423B60u)(vec, pos, 1, value);
+}
+}
+
+/* 0x436370 (thiscall, one argument: the object; ret 4): virtual slot 6, the setup of the production building. The base init (0x42A160)
+   and active = 1. Then, for each item of the type entry (the count at +0x39, items of 16 bytes from +0x3C), by the item's kind:
+   kind 0 creates a pile at the building's point (+0x4C: the low word for x, the high word for y) plus the next cell of the spiral
+   (advancing the spiral cursor), adds its id to list A and the item's byte +0x3E to the byte list C; kind 1 creates a pile at the
+   object's position plus the item's offsets and adds its id to list B. Each pile gets the object's id (0x41A400); unlike the workshop and
+   the work-up building, no pile is hidden here. Then the flag bytes are cleared, the object is registered for the logic update with 2, and slot 22 runs
+   when the object is selected. */
+void game::roles::buildings::CProductionBuildingRole::Slot6(game::simulation::ObjectBase *obj)
+{
+    RoleBaseInit(this, obj);
+    active = 1;
+
+    const int8_t *spiral = reinterpret_cast<const int8_t *>(SPIRAL_CURSOR_TABLE);
+    const uint8_t *tbl = reinterpret_cast<const uint8_t *>(typeEntry);
+    int32_t count = static_cast<int8_t>(tbl[0x39]);
+    game::simulation::CBuilding *building = static_cast<game::simulation::CBuilding *>(obj);
+    for (int32_t i = 0; i < count; ++i) {
+        const uint8_t *item = tbl + 16 * i;
+        int8_t kind = static_cast<int8_t>(item[0x3F]);
+        int32_t x = 0;
+        int32_t y = 0;
+        if (kind == 0) {
+            int32_t point = building->point4C;
+            x = static_cast<uint16_t>(point) + spiral[-1];
+            y = (point >> 16) + spiral[0];
+        } else if (kind == 1) {
+            uint32_t rawPos = *reinterpret_cast<const uint32_t *>(&obj->pos);
+            x = static_cast<int8_t>(item[0x3C]) + static_cast<int32_t>(static_cast<uint16_t>(rawPos));
+            y = static_cast<int8_t>(item[0x3D]) + (static_cast<int32_t>(rawPos) >> 16);
+        } else {
+            continue;
+        }
+        int id = game::simulation::CPileManager::Instance()->Create(
+            x, y,
+            static_cast<uint8_t>(static_cast<int8_t>(item[0x3E])),
+            0,
+            static_cast<unsigned>(kind),
+            0, 0, 0, 0);
+        game::simulation::ObjectBase *pile = game::simulation::CObjectList::Instance()[id];
+        GivePileToOwner(pile, obj->id);
+
+        if (kind == 0) {
+            InsertOneWord(&byte180, listAEnd, id);
+            uint8_t b = item[0x3E];
+            InsertOneByte(&byte1A0, listCEnd, &b);
+            spiral += 4;
+        } else {
+            InsertOneWord(&byte190, listBEnd, id);
+        }
+    }
+
+    workA = 0;
+    workB = 0;
+    obj->RegisterForLogicUpdate(2);
+    if (obj->HasFlag(game::simulation::ObjectFlags::Selected))
+        reinterpret_cast<void (CC_THISCALL *)(void *, void *, int)>(VFUNC(this, 22))(this, obj, 0);
+}
+
+CC_THISCALL void S4R_CProductionBuildingRole_Slot6(game::roles::buildings::CProductionBuildingRole *self, game::simulation::ObjectBase *obj)
+{
+    self->Slot6(obj);
+    S4R_NO_TAIL_JUMP();
 }
 
 CC_THISCALL void S4R_CProductionBuildingRole_Slot5(game::roles::buildings::CProductionBuildingRole *self, game::simulation::ObjectBase *obj, uintptr_t *out)

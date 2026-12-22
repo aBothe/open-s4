@@ -1,12 +1,14 @@
 /* CStorageBuildingRole.cpp - CStorageBuildingRole (CStorageBuildingRole.hpp): 0x439DE0 (slot 2, the scalar deleting destructor),
    0x439E00 (its body), 0x439D90 (slot 0), 0x43A3D0 (slot 3), 0x439DC0 (slot 10), 0x439DB0 (slot 13), 0x43A790 (slot 17),
-   0x439DD0 (slot 23), 0x439DA0 (slot 28), 0x43A020 (slot 1, the dump), 0x43A400 (slot 5). Not rebuilt: see the header. */
+   0x439DD0 (slot 23), 0x439DA0 (slot 28), 0x43A020 (slot 1, the dump), 0x43A400 (slot 5), 0x43A2C0 (slot 7),
+   0x43A310 (slot 8, Slot8), 0x43A6F0 (slot 14, FindPileIdForKey). Not rebuilt: see the header. */
 #include "s4.h"
 #include "msvc6.h"
 #include "game/EntityConstants.hpp"
 #include "game/roles/buildings/CStorageBuildingRole.hpp"
 #include "game/roles/IBuildingRole.hpp"
 #include "game/objects/ObjectBase.hpp"
+#include "game/objects/CPile.hpp"
 #include "game/roles/buildings/BuildingConstants.hpp"
 #include "game/simulation/CObjectList.hpp"
 #include "resources/CGfxManager.hpp"
@@ -151,6 +153,60 @@ void CStorageBuildingRole::SelectFootprint(game::simulation::ObjectBase *obj)
     ((void (CC_THISCALL *)(void *, int))0x0043AED0)(this, (int)sector);
 }
 
+/* 0x43A310 (thiscall, no arguments; ret 0): virtual slot 8. The base step 0x4295A0 runs on the role. The owner object (the table
+   entry of ownerId, kept only when its kind is a building, else null) gives its cell through 0x420290. The sector of the cell
+   (the table at 0x681DFC), the cell list (the entry of 0x9040FC for the sector, its high word indexes 0x7798A4) gets the
+   clean-up 0x49C8A0 with ownerId. Then for each index 1 to 42 whose byte in field180 is not 0, the cell list gets 0x49B0D0 when
+   the owner has flag 0x1000 (Bit12), else 0x49B2D0, with (ownerId, index). A null owner crashes in 0x420290, as the original does. */
+void CStorageBuildingRole::Slot8()
+{
+    ((void (CC_THISCALL *)(void *))0x004295A0)(this);
+
+    game::simulation::ObjectBase *owner = game::simulation::CObjectList::Instance()[ownerId];
+    if (owner == nullptr || owner->kind != game::simulation::ObjectKind::Building)
+        owner = nullptr;
+    const int32_t cell = ((int32_t (CC_THISCALL *)(void *))0x00420290)(owner);
+
+    const uint16_t sector = GAME_VAR(uint16_t *, 0x00681DFC)[cell];
+    const uint32_t listEntry = reinterpret_cast<uint32_t *>(0x009040FC)[sector * 5];
+    void *cellList = reinterpret_cast<void **>(0x007798A4)[listEntry >> 16];
+    ((void (CC_THISCALL *)(void *, int))0x0049C8A0)(cellList, ownerId);
+
+    const bool bit12 = game::simulation::CObjectList::Instance()[ownerId]->HasFlag(ObjectFlags::Bit12);
+    for (int32_t j = 1; j < 0x2B; ++j) {
+        if (field180[j] == 0)
+            continue;
+        if (bit12)
+            ((uint8_t (CC_THISCALL *)(void *, int, int))0x0049B0D0)(cellList, ownerId, j);
+        else
+            ((uint8_t (CC_THISCALL *)(void *, int, int))0x0049B2D0)(cellList, ownerId, j);
+    }
+}
+
+/* 0x43A6F0 (thiscall, one argument: the key; ret 4): virtual slot 14. A key outside 0 to 42 gives 0. Each listed id (the vector at
+   +0x1B0) is read in order while the footprint's count (byte +0x39, signed) allows: its object must be a pile (kind 0x10; a null
+   or other object is used as null, which crashes, as the original does), its slot 15 must give the key, its slot 10 value must be
+   below 8, and the pile's byte47 must be below 8 minus that value. The first such id is the answer; 0 when none. */
+uint32_t CStorageBuildingRole::FindPileIdForKey(int32_t key)
+{
+    if (key < 0 || key >= 0x2B)
+        return 0;
+    for (int32_t i = 0; i < static_cast<int8_t>(static_cast<uint8_t *>(footprint)[0x39]); ++i) {
+        game::simulation::ObjectBase *pile = game::simulation::CObjectList::Instance()[ids[i]];
+        if (pile == nullptr || pile->kind != game::simulation::ObjectKind::Pile)
+            pile = nullptr;
+        const int32_t slot15 = static_cast<int32_t>(((uint32_t (CC_THISCALL *)(void *))VFUNC(pile, 15))(pile));
+        if (slot15 != key)
+            continue;
+        const int32_t health = static_cast<int32_t>(((uint32_t (CC_THISCALL *)(void *))VFUNC(pile, 10))(pile));
+        if (health >= 8)
+            continue;
+        if (static_cast<int32_t>(static_cast<game::simulation::CPile *>(pile)->byte47) < 8 - health)
+            return ids[i];
+    }
+    return 0;
+}
+
 }
 }
 }
@@ -238,4 +294,19 @@ CC_THISCALL void S4R_CStorageBuildingRole_SelectFootprint(game::roles::buildings
 {
     self->SelectFootprint(obj);
     S4R_NO_TAIL_JUMP();
+}
+
+/* 0x43A310 (thiscall, no arguments; ret 0): the thunk of CStorageBuildingRole::Slot8 (virtual slot 8) */
+void CC_THISCALL S4R_CStorageBuildingRole_Slot8(game::roles::buildings::CStorageBuildingRole *self)
+{
+    self->Slot8();
+    S4R_NO_TAIL_JUMP();
+}
+
+/* 0x43A6F0 (thiscall, one argument: the key; ret 4): the thunk of CStorageBuildingRole::FindPileIdForKey (virtual slot 14) */
+uint32_t CC_THISCALL S4R_CStorageBuildingRole_FindPileIdForKey(game::roles::buildings::CStorageBuildingRole *self, int32_t key)
+{
+    uint32_t r = self->FindPileIdForKey(key);
+    S4R_NO_TAIL_JUMP();
+    return r;
 }

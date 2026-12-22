@@ -1,14 +1,17 @@
 /* CCastleRole.cpp - CCastleRole (CCastleRole.hpp): 0x425870 (ScalarDeleting), 0x425890 (ReleaseBuffers), 0x425860 (TypeId),
    0x425850 (Kind), 0x42D9C0 (SetEntry), 0x42DA00 (Slot6), 0x42DA80 (Slot27), 0x42D9B0 (Dump, which calls the military dump 0x431F90).
-   Not rebuilt yet (original code): slot 5 0x42DA30 (it calls the gfx engine 0x586370 and the military
-   slot 5 0x432CA0, and writes into its argument), the factory 0x424FB9 (the allocation and the constructor's stores).
-   Original functions still called: 0x432270 (the military slot 6, by Slot6), 0x433120 (the military slot 27, by Slot27). */
+   Also here: slot 5 0x42DA30 (Slot5: the building image, then the military slot 5 0x432CA0 by address).
+   Not rebuilt yet (original code): the factory 0x424FB9 (the allocation and the constructor's stores).
+   Original functions still called: 0x432270 (the military slot 6, by Slot6), 0x433120 (the military slot 27, by Slot27),
+   0x432CA0 (the military slot 5, by Slot5). */
 #include "s4.h"
 #include "msvc6.h"
 #include "game/EntityConstants.hpp"
 #include "game/roles/buildings/CCastleRole.hpp"
 #include "game/roles/buildings/BuildingTypeTable.hpp"
+#include "game/roles/buildings/BuildingConstants.hpp"
 #include "game/objects/ObjectBase.hpp"
+#include "resources/CGfxManager.hpp"
 
 /* game globals and original functions */
 #define CASTLE_TYPE_ID       GAME_VAR(int, 0x00628A1C)              /* the role's type id (slot 0) */
@@ -66,6 +69,18 @@ int CCastleRole::Kind()
 void CCastleRole::SetEntry(game::simulation::ObjectBase *obj)
 {
     typeEntry = BuildingTypeEntryOf(obj);
+}
+
+/* 0x42DA30 (thiscall, two arguments: the object and the out block; ret 8; slot 5). See the header. The job pairs are the global at
+   0x72C290 (holding 0xAD), not the role's jobs. */
+void CCastleRole::Slot5(game::simulation::ObjectBase *obj, uintptr_t *out)
+{
+    GAME_VAR(uint32_t, 0x0072C290) = 0xADu;
+    GetBuildingImage(resources::CGfxManager::Current(), out, obj->RaceIndex(), obj->type, 1,
+                     reinterpret_cast<void *>(0x0072C290));
+    const uint32_t kept = *reinterpret_cast<uint32_t *>(reinterpret_cast<uint8_t *>(out) + 0x20);
+    ((void (CC_THISCALL *)(void *, game::simulation::ObjectBase *, uintptr_t *))0x00432CA0)(this, obj, out);
+    *reinterpret_cast<uint32_t *>(out) = kept;
 }
 
 /* 0x42DA00 (thiscall, one argument: the object; ret 4) */
@@ -136,6 +151,12 @@ CC_THISCALL int S4R_CCastleRole_Kind(game::roles::buildings::CCastleRole *self)
 CC_THISCALL void S4R_CCastleRole_SetEntry(game::roles::buildings::CCastleRole *self, game::simulation::ObjectBase *obj)
 {
     self->SetEntry(obj);
+    S4R_NO_TAIL_JUMP();
+}
+
+CC_THISCALL void S4R_CCastleRole_Slot5(game::roles::buildings::CCastleRole *self, game::simulation::ObjectBase *obj, uintptr_t *out)
+{
+    self->Slot5(obj, out);
     S4R_NO_TAIL_JUMP();
 }
 

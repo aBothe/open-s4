@@ -2,8 +2,9 @@
    Rebuilt and hooked: the class word of slot 0 (0x411AF0, ClassWord; the dword at 0x626C80), the scalar deleting destructor
    of slot 2 (0x411B00, ScalarDeleting; the pool free is CDecoObjects::FreeBlock, 0x40DD40) and the
    destructor helper 0x411BC0 (Destruct: the vtable store, then the decorative interface's destructor 0x40D800).
+   Also rebuilt and hooked: the tick of slot 5 (0x411E20, Tick).
    Not rebuilt (still original): the save of slot 1 (0x411CA0), the load 0x411BD0 (EH frame, stream operators) and the
-   other slots (0x411960, 0x472910, ...). The layout is the decorative layout of CDecoObject, so the destructor helper
+   remaining slots. The layout is the decorative layout of CDecoObject, so the destructor helper
    reuses CDecoObject's body by a cast (the same as CTree). */
 #ifndef S4R_CPLANT_HPP
 #define S4R_CPLANT_HPP
@@ -37,6 +38,10 @@ public:
        stores the byte the object-frames call returns at byte4A, zeroes the dword at +0x4C and registers for the logic update
        (bit 0x1F). The name is a guess. */
     void AdvanceFrames(uint8_t step);
+
+    /* 0x411E20 (thiscall, no arguments; ret 0; virtual slot 5): the tick. As CHive::Tick (0x410F40), but the counter at +0x24 only
+       moves while the flag byte at +0x49 is below 4. The name is a guess. */
+    void *Tick();
 };
 
 }
@@ -49,5 +54,6 @@ void CC_THISCALL S4R_CPlant_NoOpSlot8(game::simulation::CPlant *self, int32_t un
 int32_t CC_THISCALL S4R_CPlant_ReturnByte4B(game::simulation::CPlant *self);
 void CC_THISCALL S4R_CPlant_Destruct(game::simulation::CPlant *self);
 void CC_THISCALL S4R_CPlant_AdvanceFrames(game::simulation::CPlant *self, uint8_t step); /* 0x411FF0 */
+void *CC_THISCALL S4R_CPlant_Tick(game::simulation::CPlant *self); /* 0x411E20 */
 
 #endif

@@ -43,6 +43,10 @@ public:
        floats (+0x24, +0x28) and the bytes +0x2C and +0x2D are zeroed. */
     void ClearWalk(game::simulation::ObjectBase *settler);
 
+    /* 0x44A220 (thiscall, one argument: the flags; ret 4; returns this): virtual slot 2, the scalar deleting destructor. Its body
+       0x44A1C0 is ISettlerRole::SetVtableOnly; the object is freed (0x5AFEF6) only when bit 0 of the flags is set. */
+    CFreeWorkerRole *ScalarDeleting(unsigned flags);
+
     uint32_t field30;   /* +0x30: a float read by the load and the dump (not used as one by the rebuilt code) */
     uint32_t field34;   /* +0x34: the same */
 };
@@ -58,5 +62,6 @@ int CC_THISCALL S4R_CFreeWorkerRole_RoleId(game::roles::settlers::CFreeWorkerRol
 void CC_THISCALL S4R_CFreeWorkerRole_Unlink(game::roles::settlers::CFreeWorkerRole *self, game::simulation::ObjectBase *settler);
 void *CC_THISCALL S4R_CFreeWorkerRole_MakeWalker(game::roles::settlers::CFreeWorkerRole *self, game::simulation::ObjectBase *settler);
 void CC_THISCALL S4R_CFreeWorkerRole_ClearWalk(game::roles::settlers::CFreeWorkerRole *self, game::simulation::ObjectBase *settler);
+game::roles::settlers::CFreeWorkerRole *CC_THISCALL S4R_CFreeWorkerRole_ScalarDeleting(game::roles::settlers::CFreeWorkerRole *self, unsigned flags); /* 0x44A220 */
 
 #endif

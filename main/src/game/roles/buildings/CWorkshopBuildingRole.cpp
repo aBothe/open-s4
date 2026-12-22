@@ -11,6 +11,8 @@
 #include "game/roles/buildings/BuildingConstants.hpp"
 #include "game/simulation/CObjectList.hpp"
 #include "game/objects/CPile.hpp"
+#include "game/simulation/CPileManager.hpp"
+#include "game/buildings/CBuildingLists.hpp"
 #include "game/simulation/CLogic.hpp"
 #include "resources/CGfxManager.hpp"
 #include "game/map/Landscape.hpp"
@@ -264,6 +266,71 @@ CC_THISCALL uint8_t S4R_CWorkshopBuildingRole_ReturnTrueSlot10(game::roles::buil
     bool r = self->ReturnTrueSlot10();
     S4R_NO_TAIL_JUMP();
     return r ? 1 : 0;
+}
+
+/* 0x442DB0 (thiscall, one argument: the object; ret 4): virtual slot 6, the setup of the workshop. The base init (0x42A160); the
+   list of ids is cleared (the reset of 0x442D40); then, for each item of the type entry (the count at +0x39, items of 16 bytes from
+   +0x3C), a pile is created at the object's cell plus the item's offsets (CPileManager::Create), the pile gets the role's owner id
+   (0x41A400, the role's ownerId, not the object's id), it is hidden when the item's byte +0x41 is 1, and its id joins the id list.
+   Then the object is registered for the logic update with 2; when selected, slot 22 runs. Last, the object's point +0x50 is the
+   position plus the entry's offsets, the role's fields are cleared (0x429A30), and the two cell maps get their marks (|= 7, |= 2). */
+void game::roles::buildings::CWorkshopBuildingRole::Slot6(game::simulation::ObjectBase *obj)
+{
+    RoleBaseInit(this, obj);
+    field17C = 0;
+    field17D = 0;
+    field17E = 0;
+    field180 = 0;
+    idsEnd = ids;
+    for (uint8_t &b : field194)
+        b = 0;
+    active = 1;
+
+    const uint8_t *tbl = reinterpret_cast<const uint8_t *>(tableEntry);
+    int32_t count = static_cast<int8_t>(tbl[0x39]);
+    int32_t width = GAME_VAR(int32_t, 0x006829A8);
+    for (int32_t i = 0; i < count; ++i) {
+        const uint8_t *item = tbl + 16 * i;
+        int32_t cell = static_cast<int32_t>(obj->CellIndex());
+        int32_t x = cell % width;
+        int32_t y = cell / width;
+        int id = game::simulation::CPileManager::Instance()->Create(
+            x + static_cast<int8_t>(item[0x3C]),
+            y + static_cast<int8_t>(item[0x3D]),
+            static_cast<uint8_t>(static_cast<int8_t>(item[0x3E])),
+            0,
+            static_cast<unsigned>(static_cast<int8_t>(item[0x3F])),
+            static_cast<uint8_t>(static_cast<int8_t>(item[0x40])),
+            static_cast<uint8_t>(static_cast<int8_t>(item[0x41])),
+            static_cast<uint16_t>(*reinterpret_cast<const uint32_t *>(item + 0x44)),
+            static_cast<uint16_t>(*reinterpret_cast<const uint32_t *>(item + 0x48)));
+        game::simulation::ObjectBase *pile = game::simulation::CObjectList::Instance()[id];
+        GivePileToOwner(pile, ownerId);
+        if (item[0x41] == 1)
+            pile->RemoveFlag(game::simulation::ObjectFlags::Visible);
+        InsertOneWord(&pad184, idsEnd, id);
+    }
+
+    obj->RegisterForLogicUpdate(2);
+    if (obj->HasFlag(game::simulation::ObjectFlags::Selected))
+        reinterpret_cast<void (CC_THISCALL *)(void *, void *, int)>(VFUNC(this, 22))(this, obj, 0);
+
+    game::simulation::CBuilding *building = static_cast<game::simulation::CBuilding *>(obj);
+    uint32_t pos = *reinterpret_cast<const uint32_t *>(&obj->pos);
+    building->point50 = static_cast<int32_t>(pos) + static_cast<int8_t>(tbl[0x2A])
+                      + (static_cast<int32_t>(static_cast<int8_t>(tbl[0x2B])) << 16);
+    S4R_RoleClearFields429A30(building->role);
+
+    int32_t mark = building->CellOfPoint4C();
+    GAME_VAR(uint8_t *, 0x00681E04)[mark] |= 7;
+    mark = building->CellOfPoint4C();
+    GAME_VAR(uint8_t *, 0x00681CF0)[mark] |= 2;
+}
+
+CC_THISCALL void S4R_CWorkshopBuildingRole_Slot6(game::roles::buildings::CWorkshopBuildingRole *self, game::simulation::ObjectBase *obj)
+{
+    self->Slot6(obj);
+    S4R_NO_TAIL_JUMP();
 }
 
 CC_THISCALL void S4R_CWorkshopBuildingRole_Slot5(game::roles::buildings::CWorkshopBuildingRole *self, game::simulation::ObjectBase *obj, uintptr_t *out)

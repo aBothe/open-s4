@@ -1,7 +1,8 @@
 /* CMineRole.cpp - CMineRole (CMineRole.hpp): 0x434B10 (TypeId), 0x434B30 (ScalarDeleting), 0x434B00 (Kind), 0x434F80 (SetTableEntry),
-   0x434B20 and 0x435530 (ReturnTrue, ReturnTrue11), 0x434AF0 (ReturnZero), 0x435540 (EnsureOwnerTask), 0x435430 (Slot5).
-   The destructor body 0x434B50 is rebuilt (DtorBody). Not rebuilt (original code): the debug dump 0x434D80, slot 3 0x4352E0,
-   slot 6 0x434FC0, slot 14 0x435560, slot 19 0x4351A0, slot 22 0x435CA0, slot 23 0x435880 (see the header). */
+   0x434B20 and 0x435530 (ReturnTrue, ReturnTrue11), 0x434AF0 (ReturnZero), 0x435540 (EnsureOwnerTask), 0x435430 (Slot5),
+   0x4352E0 (slot 3, StartObjectTask), 0x435560 (slot 14, FindIdForKey).
+   The destructor body 0x434B50 is rebuilt (DtorBody). Not rebuilt (original code): the debug dump 0x434D80, slot 6 0x434FC0,
+   slot 19 0x4351A0, slot 22 0x435CA0, slot 23 0x435880 (see the header). */
 #include "s4.h"
 #include "msvc6.h"
 #include "game/objects/ObjectBase.hpp"
@@ -14,6 +15,7 @@
 #include "game/objects/CPile.hpp"
 #include "resources/CGfxManager.hpp"
 #include "game/CPlayerManager.hpp"
+#include "game/CTextMsgHandler.hpp"
 
 using game::simulation::ObjectFlags;
 
@@ -23,6 +25,13 @@ using game::simulation::CObjectList;
 #define MINE_TYPE_ID          GAME_VAR(int, 0x00629218)   /* the role's type id (slot 0) */
 #define MINE_KIND             7                            /* the constant of slot 28 (its meaning is not known) */
 #define MINE_TASK_10          0x10                         /* the task given to the owner (slot 17) */
+#define MINE_TEXT_ID          0x9DE                        /* the text of the message of slot 3 (its meaning is not known) */
+
+/* the virtual slot 15 of an object (ObjectBase::ReturnZero15 unless the class overrides it) */
+static uint32_t ObjectSlot15(game::simulation::ObjectBase *object)
+{
+    return reinterpret_cast<uint32_t (CC_THISCALL *)(void *)>(VFUNC(object, 15))(object);
+}
 
 
 /* the hook thunks end in their own ret N: no tail jump (tools\checkrets.py cannot follow a jump) */
@@ -126,6 +135,90 @@ void CMineRole::EnsureOwnerTask(int unused)
         owner->RegisterForLogicUpdate(MINE_TASK_10);
 }
 
+/* 0x4352E0 (thiscall, one argument: the object; ret 4): virtual slot 3. When the object has flag 0x200 (Selected), the role's slot 22
+   runs with (object, 1). Then the state (active, +0x04) decides:
+   1: the role's slot 30 (this, object) true makes the state 3 with flag05 0; false gives the object task 0x1F.
+   2: flag05 above the limit (the table entry's byte 0x1E0, at least 4) makes the state 3, flag05 0 and task 1; otherwise flag05 + 1
+      and task 0xE.
+   3: when byte1D is set, the object has flag 0x1000 and the object at +0x17E has health below 8, the table average 0x435EE0 counts
+      the steps (counter1B8: 0 after a positive average, else +1). Above 15 the message MINE_TEXT_ID is shown when the object's
+      player is the local one, and the counter restarts. Then 0x435890 runs on (this, object). Any other path gives task 0x1F.
+   Other states do nothing. */
+void CMineRole::StartObjectTask(game::simulation::ObjectBase *object)
+{
+    if (object->HasFlag(ObjectFlags::Selected))
+        ((void (CC_THISCALL *)(void *, void *, int))VFUNC(this, 22))(this, object, 1);
+
+    switch (active) {
+    case 1:
+        if (((uint8_t (CC_THISCALL *)(void *, void *))VFUNC(this, 30))(this, object)) {
+            active = 3;
+            flag05 = 0;
+        } else {
+            object->RegisterForLogicUpdate(0x1F);
+        }
+        return;
+    case 2: {
+        uint8_t limit = static_cast<uint8_t *>(tableEntry)[0x1E0];
+        if (limit < 4)
+            limit = 4;
+        if (flag05 > limit) {
+            active = 3;
+            flag05 = 0;
+            object->RegisterForLogicUpdate(1);
+        } else {
+            flag05 = static_cast<uint8_t>(flag05 + 1);
+            object->RegisterForLogicUpdate(0xE);
+        }
+        return;
+    }
+    case 3:
+        break;
+    default:
+        return;
+    }
+
+    /* state 3 */
+    if (byte1D == 0 || !object->HasFlag(ObjectFlags::Bit12)) {
+        object->RegisterForLogicUpdate(0x1F);
+        return;
+    }
+    game::simulation::ObjectBase *watched = CObjectList::Instance()[word17E];
+    if (((int32_t (CC_THISCALL *)(void *))VFUNC(watched, 10))(watched) >= 8) {
+        object->RegisterForLogicUpdate(0x1F);
+        return;
+    }
+    const int32_t average = ((int32_t (CC_THISCALL *)(void *, void *))0x00435EE0)(this, object);
+    if (average > 0)
+        counter1B8 = 0;
+    else
+        counter1B8 = counter1B8 + 1;
+    if (counter1B8 > 0xF) {
+        if (object->OwnerPlayer() == static_cast<unsigned>(game::CPlayerManager::LocalPlayer())) {
+            game::CTextMsgHandler::ShowMessageAt(MINE_TEXT_ID, static_cast<int>(object->OwnerPlayer()),
+                                                 object->pos.x, static_cast<int16_t>(object->pos.y));
+        }
+        counter1B8 = 0;
+    }
+    ((void (CC_THISCALL *)(void *, void *))0x00435890)(this, object);
+}
+
+/* 0x435560 (thiscall, one argument: the key; ret 4): virtual slot 14. The listed ids (+0x18C to +0x190, 16-bit each) are read in
+   order: the first whose object gives the key from its slot 15 is the answer. When none does, the word at +0x17E is the answer
+   if its object gives the key, else 0. */
+uint32_t CMineRole::FindIdForKey(int32_t key)
+{
+    const int32_t count = idsBegin != nullptr ? static_cast<int32_t>(idsEnd - idsBegin) : 0;
+    for (int32_t i = 0; i < count; ++i) {
+        const uint16_t id = idsBegin[i];
+        if (static_cast<int32_t>(ObjectSlot15(CObjectList::Instance()[id])) == key)
+            return id;
+    }
+    if (static_cast<int32_t>(ObjectSlot15(CObjectList::Instance()[word17E])) == key)
+        return word17E;
+    return 0;
+}
+
 }
 }
 }
@@ -203,4 +296,19 @@ void CC_THISCALL S4R_CMineRole_DtorBody(game::roles::buildings::CMineRole *self)
     self->DtorBody();
     /* not a tail call: a jump at the end would hide this slot's ret from tools/checkrets.py */
     S4R_NO_TAIL_JUMP();
+}
+
+/* 0x4352E0 (thiscall, one argument: the object; ret 4): the thunk of CMineRole::StartObjectTask (virtual slot 3) */
+void CC_THISCALL S4R_CMineRole_StartObjectTask(game::roles::buildings::CMineRole *self, game::simulation::ObjectBase *object)
+{
+    self->StartObjectTask(object);
+    S4R_NO_TAIL_JUMP();
+}
+
+/* 0x435560 (thiscall, one argument: the key; ret 4): the thunk of CMineRole::FindIdForKey (virtual slot 14) */
+uint32_t CC_THISCALL S4R_CMineRole_FindIdForKey(game::roles::buildings::CMineRole *self, int32_t key)
+{
+    uint32_t r = self->FindIdForKey(key);
+    S4R_NO_TAIL_JUMP();
+    return r;
 }

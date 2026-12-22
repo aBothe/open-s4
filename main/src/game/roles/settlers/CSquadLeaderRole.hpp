@@ -38,6 +38,14 @@ public:
        2 is accepted, else the settler exception), then the unsigned +0x64, the ints +0x68 and +0x6C, and the dword +0x70 = -1. */
     CSquadLeaderRole &Load(msvc6::IStream &stream);
 
+    /* 0x44E510 (thiscall, one argument: the flags; ret 4; returns this): virtual slot 2, the scalar deleting destructor. It calls
+       DestructorBody, then frees the object only when bit 0 of the flags is set. */
+    CSquadLeaderRole *ScalarDeleting(unsigned flags);
+
+    /* 0x44E530 (thiscall, no arguments; ret 0): the body of the scalar deleting destructor. It stores the vtables 0x5C7730 at +0 and
+       0x5C7718 at +0x30, then tail-jumps to the soldier's destructor body 0x45B2D0 (called by address). */
+    void DestructorBody();
+
     /* the squad leader's fields after the soldier's (meanings not known) */
     uint32_t field64;   /* +0x64 */
     int32_t  field68;   /* +0x68 */
@@ -55,5 +63,7 @@ int CC_THISCALL S4R_CSquadLeaderRole_TypeId(game::roles::settlers::CSquadLeaderR
 int CC_THISCALL S4R_CSquadLeaderRole_Kind(game::roles::settlers::CSquadLeaderRole *self);
 uint8_t CC_THISCALL S4R_CSquadLeaderRole_Flag(game::roles::settlers::CSquadLeaderRole *self);
 void *CC_THISCALL S4R_CSquadLeaderRole_Load(game::roles::settlers::CSquadLeaderRole *self, void *stream);
+game::roles::settlers::CSquadLeaderRole *CC_THISCALL S4R_CSquadLeaderRole_ScalarDeleting(game::roles::settlers::CSquadLeaderRole *self, unsigned flags); /* 0x44E510 */
+void CC_THISCALL S4R_CSquadLeaderRole_DestructorBody(game::roles::settlers::CSquadLeaderRole *self); /* 0x44E530 */
 
 #endif

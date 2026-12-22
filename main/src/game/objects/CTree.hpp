@@ -2,8 +2,10 @@
    Rebuilt and hooked: the class word of slot 0 (0x412C30, ClassWord), the destructor helper 0x412C60 (Destruct: the vtable
    is set, then the decorative interface's destructor 0x40D800 (CDecoObject::DestructInterface) runs) and the scalar deleting
    destructor of slot 2 (0x412C40, ScalarDeleting; the pool free is the same code as CDecoObject's, 0x412EE0 = 0x40DD40).
+   Also rebuilt and hooked: the tick of slot 5 (0x412F20, Tick), the stage step of slot 8 (0x4131A0, AdvanceStage) and the
+   forwarding slot 9 (0x413220, ForwardStep).
    Not rebuilt (still original): the constructor 0x412C70 and the load 0x412D00 (both with an EH frame and stream operators),
-   the save of slot 1 (0x412DC0, MSVCP60 stream operators), and the tick and other slots (0x412F20, 0x413230, ...). The class
+   the save of slot 1 (0x412DC0, MSVCP60 stream operators), and the other slots (0x413230, ...). The class
    has the same member layout as CDecoObject (the interface part at +0x38 to +0x4C), so Destruct reuses CDecoObject's
    destructor on this object by a cast. The class word 0x626CE0 is read from the game global. */
 #ifndef S4R_CTREE_HPP
@@ -39,6 +41,13 @@ public:
        is zeroed, word26 becomes the sequence job of word0C plus flag49, byte4A the object-frames result of that frame; at flag49 4
        the object registers for the logic update with byte4A - 1, at flag49 9 with task 0x1F. The name is a guess. */
     void AdvanceStage(int32_t unused);
+    /* 0x413220 (thiscall, one argument, unused; ret 4; virtual slot 9): calls the object's virtual slot 8 (AdvanceStage through
+       the vtable) with the argument 1. Its eax after that call is the callee's leftover (slot 8 is void); not reproduced. */
+    void ForwardStep(int32_t unused);
+    /* 0x412F20 (thiscall, no arguments; ret 0; virtual slot 5): the tick. As CHive::Tick (0x410F40), but the counter at +0x24 only
+       moves while flag49 is not 10. The kind byte of the draw record is the object's kind when flag49 is 3, else 0x10.
+       Returns the draw record's address. The name is a guess. */
+    void *Tick();
 };
 
 }
@@ -51,5 +60,7 @@ int32_t CC_THISCALL S4R_CTree_ReturnTwentyTwo(game::simulation::CTree *self);
 int32_t CC_THISCALL S4R_CTree_ResolveWord0C(game::simulation::CTree *self, int32_t flag); /* 0x413240 */
 void CC_THISCALL S4R_CTree_Destruct(game::simulation::CTree *self);
 void CC_THISCALL S4R_CTree_AdvanceStage(game::simulation::CTree *self, int32_t unused); /* 0x4131A0 */
+void CC_THISCALL S4R_CTree_ForwardStep(game::simulation::CTree *self, int32_t unused); /* 0x413220 */
+void *CC_THISCALL S4R_CTree_Tick(game::simulation::CTree *self); /* 0x412F20 */
 
 #endif

@@ -5,7 +5,7 @@
    own slots (0x432270, 0x433120), which suggests CMilitaryBuildingRole as its base (see the report).
    Only the small slots are rebuilt here: the destructor (slot 2) with its body (0x425890), the type and kind (slots 0 and 28), the
    table entry setter (slot 7), and the two overrides that forward to the military slots (6 and 27). Also rebuilt: the dump (slot 1, 0x42D9B0), which forwards to the military dump
-   (0x431F90). Still original: slot 5 (0x42DA30). Slots shared with CMilitaryBuildingRole are not rebuilt here. */
+   (0x431F90), and the drawing (slot 5, 0x42DA30). Slots shared with CMilitaryBuildingRole are rebuilt there (see its header). */
 #ifndef S4R_CCASTLEROLE_HPP
 #define S4R_CCASTLEROLE_HPP
 
@@ -42,6 +42,11 @@ public:
     /* 0x42D9C0 (thiscall, one argument: the object; ret 4): virtual slot 7, sets the table entry of the object's type
        (see TypeEntryOf in the .cpp) */
     void SetEntry(game::simulation::ObjectBase *obj);
+
+    /* 0x42DA30 (thiscall, two arguments: the object and the out block; ret 8): virtual slot 5. Writes the job 0xAD to 0x72C290,
+       draws the building image (0x586370, flags 1, the object's race nibble and its word +0x0C, the pairs at 0x72C290), then keeps
+       the out block's dword at +0x20, runs the military slot 5 (0x432CA0) with (object, out), and stores the kept dword at +0. */
+    void Slot5(game::simulation::ObjectBase *obj, uintptr_t *out);
 
     /* 0x42DA00 (thiscall, one argument: the object; ret 4): virtual slot 6. Calls the military role's slot 6 (0x432270, original)
        with the object, then sets the four percent bytes +0x1B9, +0x1BB, +0x1BD and +0x1BF to 100 */
@@ -106,6 +111,7 @@ void CC_THISCALL S4R_CCastleRole_ReleaseBuffers(game::roles::buildings::CCastleR
 int CC_THISCALL S4R_CCastleRole_TypeId(game::roles::buildings::CCastleRole *self);
 int CC_THISCALL S4R_CCastleRole_Kind(game::roles::buildings::CCastleRole *self);
 void CC_THISCALL S4R_CCastleRole_SetEntry(game::roles::buildings::CCastleRole *self, game::simulation::ObjectBase *obj);
+void CC_THISCALL S4R_CCastleRole_Slot5(game::roles::buildings::CCastleRole *self, game::simulation::ObjectBase *obj, uintptr_t *out); /* 0x42DA30 */
 void CC_THISCALL S4R_CCastleRole_Slot6(game::roles::buildings::CCastleRole *self, game::simulation::ObjectBase *obj);
 int CC_THISCALL S4R_CCastleRole_Slot27(game::roles::buildings::CCastleRole *self, int n);
 

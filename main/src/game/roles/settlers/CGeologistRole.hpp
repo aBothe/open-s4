@@ -63,6 +63,10 @@ public:
     /* the word at +0x2C (the walk's byte2C and byte2D together) */
     uint16_t &Word2C();
 
+    /* 0x44C960 (thiscall, one argument: the flags; ret 4; returns this): virtual slot 2, the scalar deleting destructor. Its body
+       0x44C980 is still the original (EH frame, called by address); the object is freed only when bit 0 of the flags is set. */
+    CGeologistRole *ScalarDeleting(unsigned flags);
+
     /* the fields after the settler role's 0x30 bytes (constructor 0x44C8D0, the save 0x44CBD0) */
     game::tasks::EntityTaskList queue; /* +0x30: the role's task list */
     int      field3C;       /* +0x3C: cleared by BeginWalk, written by the walk (original) */
@@ -101,5 +105,6 @@ uint32_t CC_THISCALL S4R_CGeologistRole_Flags(game::roles::settlers::CGeologistR
 uint32_t CC_THISCALL S4R_CGeologistRole_SetFlags(game::roles::settlers::CGeologistRole *self, uint32_t value);
 uint32_t CC_THISCALL S4R_CGeologistRole_AddFlags(game::roles::settlers::CGeologistRole *self, uint32_t bits);
 uint32_t CC_THISCALL S4R_CGeologistRole_ClearFlags(game::roles::settlers::CGeologistRole *self, uint32_t bits);
+game::roles::settlers::CGeologistRole *CC_THISCALL S4R_CGeologistRole_ScalarDeleting(game::roles::settlers::CGeologistRole *self, unsigned flags); /* 0x44C960 */
 
 #endif

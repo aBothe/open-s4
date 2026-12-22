@@ -3,8 +3,8 @@
    and the settler's id and flags through the pointer).
    Rebuilt: the queue step (virtual slot 9, 0x450A90), the release (slot 16, 0x450CD0), the type id (slot 18, 0x450570) and the walker (slot 5, 0x4506D0).
    Still the original code: the logic step (slot 10, 0x4508D0), the goal handler (slot 14, 0x450AC0), the slots 8 (0x450850),
-   7 (0x450700), 11 (0x4506C0), 15 (0x450D10) and the slots 0 to 2 (0x450580, 0x450650, 0x450590) and 3 (0x4506B0, now rebuilt),
-   the constructor and the destructor. */
+   7 (0x450700), 11 (0x4506C0), 15 (0x450D10) and the slots 0 to 1 (0x450580, 0x450650). Slot 3 (0x4506B0) and the constructor (0x450550) are rebuilt; slot 2 (0x450590, the scalar
+   deleting destructor) is rebuilt, and its body 0x4505B0 is ISettlerRole::SetVtableOnly. */
 #ifndef S4R_CMUSHROOMFARMERROLE_HPP
 #define S4R_CMUSHROOMFARMERROLE_HPP
 
@@ -56,6 +56,10 @@ public:
     /* 0x450570 (thiscall, no arguments; ret 0). Virtual slot 18: the role id of the mushroom farmer (0xF). */
     int TypeId();
 
+    /* 0x450590 (thiscall, one argument: the flags; ret 4; returns this): virtual slot 2, the scalar deleting destructor. Its body
+       0x4505B0 is ISettlerRole::SetVtableOnly; the object is freed (0x5AFEF6) only when bit 0 of the flags is set. */
+    CMushroomFarmerRole *ScalarDeleting(unsigned flags);
+
     /* 0x450700 (thiscall, one argument: the settler; ret 4). Virtual slot 7: the work step (a guess of the name from its
        use). State 6 clears the settler's byte at +0x45 and runs the base step (slot 4). States 0x10 and 0x19 take from the
        counter at +0x06 (the byte at +0x07 is the limit) and pass the amount to the settler's RegisterForLogicUpdate while the counter
@@ -80,5 +84,6 @@ int32_t CC_THISCALL S4R_CMushroomFarmerRole_ReturnFalse(game::roles::settlers::C
 void CC_THISCALL S4R_CMushroomFarmerRole_ReregisterWalker(game::roles::settlers::CMushroomFarmerRole *self, void *walker); /* 0x4506B0 */
 void CC_THISCALL S4R_CMushroomFarmerRole_ReregisterWalkerSlot11(game::roles::settlers::CMushroomFarmerRole *self, void *walker); /* 0x4506C0 */
 void *CC_THISCALL S4R_CMushroomFarmerRole_MakeWalker(game::roles::settlers::CMushroomFarmerRole *self, game::simulation::ObjectBase *settler); /* 0x4506D0, ret 4 */
+game::roles::settlers::CMushroomFarmerRole *CC_THISCALL S4R_CMushroomFarmerRole_ScalarDeleting(game::roles::settlers::CMushroomFarmerRole *self, unsigned flags); /* 0x450590 */
 
 #endif

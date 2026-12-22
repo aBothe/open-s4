@@ -3,15 +3,16 @@
  * @brief CGeologistRole (RTTI, vtable 0x5C7424, role id 0xC; the geologist), derived from ISelectableSettlerRole
  * @details
  *   `src/game/roles/settlers/CGeologistRole.cpp` (with `CGeologistRole.hpp`)
- *   Construct (0x44C8D0: ISelectableSettlerRole::Construct, the byte +0x30 (undefined in the original, stored as 0; BUGS.md row 138), the list sentinel at +0x34, the dword +0x38 = 0; hooked). Its stream constructor Load (0x44CA90: ISelectableSettlerRole::Load first, the byte +0x30 from the stale stream slot (BUGS.md row 140), the list sentinel, the vtable, the version 1 check, the entries via `ReadEntityObject` and `EntityTaskList::PushBack`, byteC and the ints +0x3C to +0x4C; hooked). Not rebuilt: the EH cleanup frame of 0x44CA90 (0x5B3493). Original: the destructor, the save, the state machines (see the .cpp header). Checked: checkrets 2157 hooks, 0 mismatches; seed trace dark-test (`1-dark-test.map`) 6/6 IDENTICAL with the hook skipped and on. The loader is not run in any test.
+ *   Construct (0x44C8D0: ISelectableSettlerRole::Construct, the byte +0x30 (undefined in the original, stored as 0; BUGS.md row 138), the list sentinel at +0x34, the dword +0x38 = 0; hooked). Its stream constructor Load (0x44CA90: ISelectableSettlerRole::Load first, the byte +0x30 from the stale stream slot (BUGS.md row 140), the list sentinel, the vtable, the version 1 check, the entries via `ReadEntityObject` and `EntityTaskList::PushBack`, byteC and the ints +0x3C to +0x4C; hooked). Not rebuilt: the EH cleanup frame of 0x44CA90 (0x5B3493). Original: the destructor body 0x44C980 (called by address by the rebuilt scalar deleting destructor 0x44C960), the save, the state machines (see the .cpp header). Checked: checkrets 2157 hooks, 0 mismatches; seed trace dark-test (`1-dark-test.map`) 6/6 IDENTICAL with the hook skipped and on. The loader is not run in any test.
  */
 
 /* CGeologistRole.cpp - CGeologistRole (CGeologistRole.hpp): 0x44C8D0 (Construct), 0x44C950 (TypeId), 0x44C940 (Kind), 0x44CDC0 (BeginWalk),
    0x44CE10 (CreateWalk), 0x452D90, 0x452DA0, 0x452DB0, 0x452DD0 (the flag word), 0x44CA90 (Load, the stream constructor).
-   Not rebuilt yet (original code, see the header): the destructor 0x44C960 with its body 0x44C980,
-   the save 0x44CBD0, slot 3 (0x44CD50), slot 7 (0x44CE40, a jump table of states),
+   Not rebuilt yet (original code, see the header): the destructor body 0x44C980 (called by address from the
+   scalar deleting destructor 0x44C960, which is rebuilt), the save 0x44CBD0, slot 3 (0x44CD50), slot 7 (0x44CE40, a jump table of states),
    slot 9 (0x44D1B0), slot 10 (0x44CF40), slot 14 (0x44D200), slot 17 (0x452DF0). */
 #include "s4.h"
+#include "game/EntityConstants.hpp"
 #include "game/roles/settlers/CGeologistRole.hpp"
 #include "game/objects/ObjectBase.hpp"
 #include "game/movement/CWalking.hpp"
@@ -216,6 +217,23 @@ CC_THISCALL uint32_t S4R_CGeologistRole_AddFlags(game::roles::settlers::CGeologi
 CC_THISCALL uint32_t S4R_CGeologistRole_ClearFlags(game::roles::settlers::CGeologistRole *self, uint32_t bits)
 {
     auto result = self->ClearFlags(bits);
+    S4R_NO_TAIL_JUMP();
+    return result;
+}
+
+/* 0x44C960 (thiscall, one argument: the flags; ret 4; returns this): virtual slot 2, the scalar deleting destructor. The body
+   0x44C980 (the original destructor, with its EH frame) is called by its address; the object is freed only with bit 0. */
+game::roles::settlers::CGeologistRole *game::roles::settlers::CGeologistRole::ScalarDeleting(unsigned flags)
+{
+    ((void (CC_THISCALL *)(void *))0x0044C980)(this);
+    if ((flags & 1) != 0)
+        CALL_OPERATOR_DELETE(this);
+    return this;
+}
+
+CC_THISCALL game::roles::settlers::CGeologistRole *S4R_CGeologistRole_ScalarDeleting(game::roles::settlers::CGeologistRole *self, unsigned flags)
+{
+    game::roles::settlers::CGeologistRole *result = self->ScalarDeleting(flags);
     S4R_NO_TAIL_JUMP();
     return result;
 }

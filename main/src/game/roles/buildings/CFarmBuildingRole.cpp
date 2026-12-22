@@ -11,6 +11,7 @@
 #include "game/simulation/CObjectList.hpp"
 #include "game/roles/buildings/BuildingConstants.hpp"
 #include "game/objects/CPile.hpp"
+#include "game/simulation/CPileManager.hpp"
 #include "resources/CGfxManager.hpp"
 
 using game::simulation::ObjectFlags;
@@ -38,6 +39,77 @@ void CFarmBuildingRole::Slot5(game::simulation::ObjectBase *obj, uintptr_t *out)
     StoreBaseImages(out, obj->byte20 >> 4);
     uint8_t *record = reinterpret_cast<uint8_t *>(out) + 0x218;
     AddObjectRecord(objectId, record);
+}
+
+/* 0x42FE10 (thiscall, one argument: the object; ret 4): virtual slot 6, the setup of the farm. The base init (0x42A160), then the
+   pile of the footprint's first item is created at the object's cell plus the item's offsets (CPileManager::Create); the pile gets the
+   object's id (0x41A400); the pile is hidden when its byte +0x49 is 1; field20 comes from the record of the kind (the dword table at
+   0x72E154); the object is registered for the logic update with 2 and, when selected, slot 22 runs. Both stores to field20 are kept:
+   the second (record + 8) is the one that stays. */
+void CFarmBuildingRole::Slot6(game::simulation::ObjectBase *obj)
+{
+    RoleBaseInit(this, obj);
+    active = 1;
+    byte1C = 0;
+    objectId = 0;
+
+    const uint8_t *tbl = footprint;
+    int32_t width = GAME_VAR(int32_t, 0x006829A8);
+    int32_t cell = static_cast<int32_t>(obj->CellIndex());
+    int32_t x = cell % width;
+    int32_t y = cell / width;
+    int id = game::simulation::CPileManager::Instance()->Create(
+        x + static_cast<int8_t>(tbl[0x3C]),
+        y + static_cast<int8_t>(tbl[0x3D]),
+        static_cast<uint8_t>(static_cast<int8_t>(tbl[0x3E])),
+        0,
+        static_cast<unsigned>(static_cast<int8_t>(tbl[0x3F])),
+        static_cast<uint8_t>(static_cast<int8_t>(tbl[0x40])),
+        static_cast<uint8_t>(static_cast<int8_t>(tbl[0x41])),
+        static_cast<uint16_t>(*reinterpret_cast<const uint32_t *>(tbl + 0x44)),
+        static_cast<uint16_t>(*reinterpret_cast<const uint32_t *>(tbl + 0x48)));
+    objectId = static_cast<uint16_t>(id);
+
+    game::simulation::ObjectBase *pile = CObjectList::Instance()[objectId];
+    GivePileToOwner(pile, obj->id);
+    if (static_cast<game::simulation::CPile *>(pile)->byte49 == 1)
+        pile->RemoveFlag(ObjectFlags::Visible);
+
+    uint8_t kind = obj->byte20 & 0xF;
+    int32_t index = 11 * static_cast<int8_t>(tbl[0x1DE]) + 770 * kind;
+    uint8_t *record = reinterpret_cast<uint8_t *>(static_cast<uintptr_t>(reinterpret_cast<uint32_t *>(0x0072E154)[index]));
+    field20 = *reinterpret_cast<uint32_t *>(record);
+    field20 = *reinterpret_cast<uint32_t *>(record + 8);
+
+    obj->RegisterForLogicUpdate(2);
+    if (obj->HasFlag(ObjectFlags::Selected))
+        reinterpret_cast<void (CC_THISCALL *)(void *, void *, int)>(VFUNC(this, 22))(this, obj, 0);
+}
+
+/* 0x42FF50 (thiscall, two arguments: the object and the object id; ret 8): virtual slot 19, the start of the farm's work on the
+   object id. The byte +0x1D becomes 1 with the target id when it was 0. The target (a pile) gets its byte +0x46 = 10 and loses the
+   visible flag. The object is registered for the logic update with 0x0E (the footprint's count at +0x1E0 is not zero; the byte +5
+   is cleared) or 0x1F. The active is 2 and slot 18 runs on the object with 0. Returns true. */
+bool CFarmBuildingRole::Slot19(game::simulation::ObjectBase *obj, int id)
+{
+    if (byte1D == 0) {
+        byte1D = 1;
+        targetId = static_cast<uint16_t>(id);
+    }
+    game::simulation::CPile *target = static_cast<game::simulation::CPile *>(CObjectList::Instance()[id]);
+    target->byte46 = 10;
+    target->RemoveFlag(ObjectFlags::Visible);
+
+    if (footprint[0x1E0] != 0) {
+        flag05 = 0;
+        obj->RegisterForLogicUpdate(0x0E);
+    } else {
+        obj->RegisterForLogicUpdate(0x1F);
+    }
+    active = 2;
+    reinterpret_cast<void (CC_THISCALL *)(void *, int, uint8_t)>(VFUNC(this, 18))(
+        this, static_cast<int>(reinterpret_cast<uintptr_t>(obj)), 0);
+    return true;
 }
 
 /* 0x4256E0 (thiscall, no arguments; ret 0): the destructor body */
@@ -232,4 +304,17 @@ CC_THISCALL void S4R_CFarmBuildingRole_SelectFootprint(game::roles::buildings::C
 {
     self->SelectFootprint(obj);
     S4R_NO_TAIL_JUMP();
+}
+
+CC_THISCALL void S4R_CFarmBuildingRole_Slot6(game::roles::buildings::CFarmBuildingRole *self, game::simulation::ObjectBase *obj)
+{
+    self->Slot6(obj);
+    S4R_NO_TAIL_JUMP();
+}
+
+CC_THISCALL uint8_t S4R_CFarmBuildingRole_Slot19(game::roles::buildings::CFarmBuildingRole *self, game::simulation::ObjectBase *obj, int id)
+{
+    bool r = self->Slot19(obj, id);
+    S4R_NO_TAIL_JUMP();
+    return r ? 1 : 0;
 }

@@ -3,8 +3,8 @@
    an EH-framed function and is not rebuilt); its size is not confirmed (the fields below reach +0x1BC).
    Rebuilt here: the scalar deleting destructor (slot 2, 0x439DE0) and its body (0x439E00), slot 0 (type id), slot 3 (the object
    task), and the constant slots 10, 13, 17, 23 and 28.
-   Also rebuilt: the dump (slot 1, 0x43A020), slot 5 (0x43A400), slot 7 (0x43A2C0) and slot 11 (0x439E40). Still original: slots 6, 8, 14 and 22 (the EH-framed 0x43A480), and the shared slots of
-   the interface.
+   Also rebuilt: the dump (slot 1, 0x43A020), slot 5 (0x43A400), slot 7 (0x43A2C0), slot 8 (0x43A310), slot 11 (0x439E40) and
+   slot 14 (0x43A6F0). Still original: slots 6 (0x43A150) and 22 (the EH-framed 0x43A480), and the shared slots of the interface.
 
    Fields after the interface's 0x178 bytes (the body 0x439E00, the slot 3 0x43A3D0, the slot 7 0x43A2C0):
      +0x178 footprint: the record of the footprint table (0x68CFB0, 0x350-byte records) chosen by slot 7 (SelectFootprint)
@@ -73,6 +73,16 @@ public:
        word of the object (0x4202D0). */
     void SelectFootprint(game::simulation::ObjectBase *obj);
 
+    /* 0x43A310 (thiscall, no arguments; ret 0): virtual slot 8. The base step (0x4295A0), then the owner object (its kind must be
+       a building, else null) gives its cell (0x420290); the sector of that cell and the cell list entry of the sector get the
+       owner's clean-up (0x49C8A0); then for each index 1 to 42 with a byte in the record at +0x180, 0x49B2D0 (flag 0x1000 of the
+       owner clear) or 0x49B0D0 (set) runs with (cell, owner id, index). See the .cpp */
+    void Slot8();
+
+    /* 0x43A6F0 (thiscall, one argument: the key, 0 to 42; ret 4): virtual slot 14. Returns the id of the first listed object (a pile)
+       whose slot 15 gives the key and whose byte47 is below 8 minus its slot 10 value; 0 when none does. See the .cpp */
+    uint32_t FindPileIdForKey(int32_t key);
+
     /* the fields after the interface's 0x178 bytes (see the header comment) */
     void     *footprint;    /* +0x178: the footprint record of the object (set by slot 7, SelectFootprint) */
     int32_t   field17C;     /* +0x17C: printed by the dump (int) */
@@ -112,5 +122,7 @@ void CC_THISCALL S4R_CStorageBuildingRole_NoOpSlot23(game::roles::buildings::CSt
 int CC_THISCALL S4R_CStorageBuildingRole_KindSlot28(game::roles::buildings::CStorageBuildingRole *self);
 void CC_THISCALL S4R_CStorageBuildingRole_Slot5(game::roles::buildings::CStorageBuildingRole *self, game::simulation::ObjectBase *obj, uintptr_t *out);
 void CC_THISCALL S4R_CStorageBuildingRole_SelectFootprint(game::roles::buildings::CStorageBuildingRole *self, game::simulation::ObjectBase *obj);
+void CC_THISCALL S4R_CStorageBuildingRole_Slot8(game::roles::buildings::CStorageBuildingRole *self); /* 0x43A310 */
+uint32_t CC_THISCALL S4R_CStorageBuildingRole_FindPileIdForKey(game::roles::buildings::CStorageBuildingRole *self, int32_t key); /* 0x43A6F0 */
 
 #endif

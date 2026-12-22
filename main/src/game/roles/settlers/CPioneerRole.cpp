@@ -8,6 +8,7 @@
 
 /* CPioneerRole.cpp - CPioneerRole (CPioneerRole.hpp): 0x450DA0 (Construct), 0x4513E0 (LogicUpdate) and 0x451650 (HandleEvent) */
 #include "s4.h"
+#include "game/EntityConstants.hpp"
 #include "game/roles/settlers/CPioneerRole.hpp"
 #include "game/roles/settlers/SettlerHelpers.hpp"
 #include "game/simulation/CObjectList.hpp"
@@ -407,4 +408,21 @@ CC_THISCALL void *S4R_CPioneerRole_MakeWalker(game::roles::settlers::CPioneerRol
     void *walker = self->MakeWalker(settler);
     S4R_NO_TAIL_JUMP();
     return walker;
+}
+
+/* 0x450E40 (thiscall, one argument: the flags; ret 4; returns this): virtual slot 2, the scalar deleting destructor. The body
+   0x450E60 (the original destructor, with its EH frame) is called by its address; the object is freed only with bit 0. */
+game::roles::settlers::CPioneerRole *game::roles::settlers::CPioneerRole::ScalarDeleting(unsigned flags)
+{
+    ((void (CC_THISCALL *)(void *))0x00450E60)(this);
+    if ((flags & 1) != 0)
+        CALL_OPERATOR_DELETE(this);
+    return this;
+}
+
+CC_THISCALL game::roles::settlers::CPioneerRole *S4R_CPioneerRole_ScalarDeleting(game::roles::settlers::CPioneerRole *self, unsigned flags)
+{
+    game::roles::settlers::CPioneerRole *result = self->ScalarDeleting(flags);
+    S4R_NO_TAIL_JUMP();
+    return result;
 }

@@ -135,3 +135,28 @@ void CC_THISCALL S4R_CStone_NoOpSlot29(game::simulation::CStone *self)
     self->NoOpSlot29();
     S4R_NO_TAIL_JUMP();
 }
+
+/* 0x412A10 (thiscall, one argument, unused; ret 4; virtual slot 9): the count (the health byte) goes down by one. Zero: 0x40EA10
+   (thiscall on the deco manager 0x682A38, the id as its argument) removes the object. Otherwise the terrain byte of the cell takes
+   the new count in its low nibble, keeping the high nibble of the old byte, and SetCellMarks(x, y, word0C, count) runs at the
+   position (x the low word, y the high word, signed). */
+void game::simulation::CStone::CountDown(int32_t unused)
+{
+    (void)unused;
+    const uint8_t terrainHigh = (uint8_t)(game::map::Landscape::Get().LevelBytes()[CellIndex()] & 0xF0);
+    const uint8_t left = (uint8_t)(health - 1);
+    health = left;
+    if (left == 0) {
+        ((void (CC_THISCALL *)(void *, int))0x0040EA10)(&CDecoObjects::Instance(), (int)id);
+        return;
+    }
+    const unsigned cell = CellIndex();
+    game::map::Landscape::Get().LevelBytes()[cell] = (uint8_t)(left | terrainHigh);
+    CDecoObjects::Instance().SetCellMarks(pos.X(), pos.Y(), (int)type, (int)left);
+}
+
+void CC_THISCALL S4R_CStone_CountDown(game::simulation::CStone *self, int32_t unused)
+{
+    self->CountDown(unused);
+    S4R_NO_TAIL_JUMP();
+}

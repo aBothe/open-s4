@@ -14,6 +14,7 @@
 #include "msvc6_stream.h"
 #include "game/roles/buildings/BuildingConstants.hpp"
 #include "game/objects/CPile.hpp"
+#include "game/simulation/CPileManager.hpp"
 #include "resources/CGfxManager.hpp"
 
 using game::simulation::ObjectFlags;
@@ -92,6 +93,42 @@ bool CGatherBuildingRole::Start(game::simulation::ObjectBase *building, int id)
         building->RegisterForLogicUpdate(0x1F);
     }
     return true;
+}
+
+/* 0x4306A0 (thiscall, one argument: the object; ret 4): virtual slot 6, the setup of the gather. The base init (0x42A160), then the
+   pile of the type entry's first item is created at the object's cell plus the item's offsets (CPileManager::Create, with zero for
+   the amount and the flags); foundId gets its id; the pile gets the object's id (0x41A400); field20 comes from the record of the kind
+   (the dword table at 0x72E154); the object is registered for the logic update with 2 and, when selected, slot 22 runs. */
+void CGatherBuildingRole::Slot6(game::simulation::ObjectBase *obj)
+{
+    RoleBaseInit(this, obj);
+    active = 1;
+    byte1C = 0;
+    foundId = 0;
+
+    const uint8_t *tbl = reinterpret_cast<const uint8_t *>(typeEntry);
+    int32_t width = GAME_VAR(int32_t, 0x006829A8);
+    int32_t cell = static_cast<int32_t>(obj->CellIndex());
+    int32_t x = cell % width;
+    int32_t y = cell / width;
+    int id = game::simulation::CPileManager::Instance()->Create(
+        x + static_cast<int8_t>(tbl[0x3C]),
+        y + static_cast<int8_t>(tbl[0x3D]),
+        static_cast<uint8_t>(static_cast<int8_t>(tbl[0x3E])),
+        0,
+        static_cast<unsigned>(static_cast<int8_t>(tbl[0x3F])),
+        0, 0, 0, 0);
+    foundId = static_cast<uint16_t>(id);
+    GivePileToOwner(CObjectList::Instance()[foundId], obj->id);
+
+    uint8_t kind = obj->byte20 & 0xF;
+    int32_t index = 11 * static_cast<int8_t>(tbl[0x1DE]) + 770 * kind;
+    uint8_t *record = reinterpret_cast<uint8_t *>(static_cast<uintptr_t>(reinterpret_cast<uint32_t *>(0x0072E154)[index]));
+    field20 = *reinterpret_cast<uint32_t *>(record);
+
+    obj->RegisterForLogicUpdate(2);
+    if (obj->HasFlag(ObjectFlags::Selected))
+        reinterpret_cast<void (CC_THISCALL *)(void *, void *, int)>(VFUNC(this, 22))(this, obj, 0);
 }
 
 /* 0x430A90 (thiscall, no arguments; ret 0): virtual slot 11 */
@@ -246,5 +283,11 @@ CC_THISCALL int S4R_CGatherBuildingRole_ReturnSixSlot28(game::roles::buildings::
 CC_THISCALL void S4R_CGatherBuildingRole_SetType(game::roles::buildings::CGatherBuildingRole *self, game::simulation::ObjectBase *building)
 {
     self->SetType(building);
+    S4R_NO_TAIL_JUMP();
+}
+
+CC_THISCALL void S4R_CGatherBuildingRole_Slot6(game::roles::buildings::CGatherBuildingRole *self, game::simulation::ObjectBase *obj)
+{
+    self->Slot6(obj);
     S4R_NO_TAIL_JUMP();
 }

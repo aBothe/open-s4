@@ -6,7 +6,8 @@
    0x446C00), the task creation (slot 5, 0x446C50) and the type id (slot 18, 0x446880). The release is the base release
    0x459470 (virtual slot 16 of this vtable, no own function).
    Still the original code: the logic step (slot 10, 0x446D80), the goal handler (slot 14, 0x447020), the state switch of
-   slot 7 (0x446C80), the slots 0 (0x446890), 1 (0x446A10) and 2 (0x4468A0), and the constructor and the destructor. */
+   slot 7 (0x446C80), the slots 0 (0x446890) and 1 (0x446A10), and the constructor and the destructor body 0x4467E0
+   (the scalar deleting destructor, slot 2, 0x4468A0, is rebuilt). */
 #ifndef S4R_CDARKGARDENERROLE_HPP
 #define S4R_CDARKGARDENERROLE_HPP
 
@@ -44,6 +45,10 @@ public:
     /* 0x446880 (thiscall, no arguments; ret 0). Virtual slot 18: the role id of the dark gardener (0xE). */
     int TypeId();
 
+    /* 0x4468A0 (thiscall, one argument: the flags; ret 4; returns this): virtual slot 2, the scalar deleting destructor. Its body
+       0x4467E0 is still the original (EH frame, called by address); the object is freed only when bit 0 of the flags is set. */
+    CDarkGardenerRole *ScalarDeleting(unsigned flags);
+
     /* the role's own fields from +0x30 (a nested struct keeps the class standard-layout for offsetof: the base already has
        data members). The queue struct the settler points to is at +0x2C (ISettlerRole::byte2C is its flag byte). */
     struct Fields {
@@ -77,5 +82,6 @@ void CC_THISCALL S4R_CDarkGardenerRole_Start(game::roles::settlers::CDarkGardene
 void *CC_THISCALL S4R_CDarkGardenerRole_NewTask(game::roles::settlers::CDarkGardenerRole *self, game::simulation::ObjectBase *settler);
 int CC_THISCALL S4R_CDarkGardenerRole_TypeId(game::roles::settlers::CDarkGardenerRole *self);
 int32_t CC_THISCALL S4R_CDarkGardenerRole_ReturnGlobal6294DC(game::roles::settlers::CDarkGardenerRole *self);
+game::roles::settlers::CDarkGardenerRole *CC_THISCALL S4R_CDarkGardenerRole_ScalarDeleting(game::roles::settlers::CDarkGardenerRole *self, unsigned flags); /* 0x4468A0 */
 
 #endif

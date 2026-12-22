@@ -45,6 +45,11 @@ public:
     /* 0x4127E0 (thiscall, no arguments; ret 0): sets the vtable to CStone's, clears the terrain byte of the cell when the stone
        cannot be built over (buildOver TooBig), and runs the decorative interface's destructor */
     void Destruct();
+    /* 0x412A10 (thiscall, one argument, unused; ret 4; virtual slot 9): the count goes down by one (the health byte, +0x21). At
+       zero the object is removed through 0x40EA10 (thiscall on the deco manager, the id as its argument). Otherwise the cell's
+       terrain byte takes the new count in its low nibble (the high nibble is kept), and the cell marks are set again at the
+       stone's position with SetCellMarks. The name is a guess. */
+    void CountDown(int32_t unused);
 };
 
 }
@@ -58,6 +63,7 @@ void CC_THISCALL S4R_CStone_Destruct(game::simulation::CStone *self);
 void CC_THISCALL S4R_CStone_LogicUpdate(game::simulation::CStone *self); /* 0x412A00 */
 void CC_THISCALL S4R_CStone_NoOpSlot8(game::simulation::CStone *self, int32_t unused); /* 0x412720 */
 void CC_THISCALL S4R_CStone_NoOpSlot29(game::simulation::CStone *self); /* 0x412710 */
+void CC_THISCALL S4R_CStone_CountDown(game::simulation::CStone *self, int32_t unused); /* 0x412A10 */
 uint32_t CC_THISCALL S4R_CStone_StepAndDraw(game::simulation::CStone *self); /* 0x4129A0 */
 
 #endif
