@@ -4,7 +4,7 @@
  * @details
  *   EmptySelectionReturnFalse (0x4AF330, slot 8): EmptySelection (0x4AF560), returns false.
  *   SetSelectionModeTen (0x4B0760, slot 332): the mode at +0x50 becomes 10, returns true.
- *   StoreArgumentDword (0x4ACB10, slot 168): this+0x14 = the dword at the argument's +8, returns true.
+ *   SetOrderArgument (0x4ACB10, slot 168): this+0x14 = the dword at the argument's +8, returns true.
  *   All are thiscall with one stack argument (ret 4).
  */
 #include "s4.h"
@@ -55,7 +55,7 @@ bool CInputProcessor::SetSelectionModeTen(int)
 }
 
 /* 0x4ACB10 (slot 168; thiscall, one stack argument; ret 4) */
-bool CInputProcessor::StoreArgumentDword(const engine::CEvn_Event &event)
+bool CInputProcessor::SetOrderArgument(const engine::CEvn_Event &event)
 {
     orderArgument = static_cast<int32_t>(event.wParam);
     return true;
@@ -74,14 +74,14 @@ bool CInputProcessor::ReturnFalse(int)
 }
 
 /* 0x4AD050 (slot 268; thiscall, one stack argument, unused; ret 4) */
-bool CInputProcessor::ClearLogicWords(int)
+bool CInputProcessor::ClearSelectionRefresh(int)
 {
     simulation::CLogic::Current()->ClearSelectionRefresh();
     return false;
 }
 
 /* 0x4AF2E0 (slot 296; thiscall, one stack argument, unused; ret 4) */
-bool CInputProcessor::ToggleFlag69(int)
+bool CInputProcessor::ToggleInfoDetail(int)
 {
     const uint8_t value = static_cast<uint8_t>(infoDetailFlag == 0);
     infoDetailFlag = value;
@@ -131,14 +131,14 @@ bool CInputProcessor::SendOrder13A8(const engine::CEvn_Event &event)
 }
 
 /* 0x4AB670 (thiscall, one stack argument; ret 4) */
-bool CInputProcessor::SendOrder13B0(const engine::CEvn_Event &event)
+bool CInputProcessor::SendWorkshopOrder(const engine::CEvn_Event &event)
 {
     SendFirstAndArgumentWords(0x13B0, event);
     return false;
 }
 
 /* 0x4AB730 (thiscall, one stack argument; ret 4) */
-bool CInputProcessor::SendOrder13B4(const engine::CEvn_Event &event)
+bool CInputProcessor::SendStorageAcceptance(const engine::CEvn_Event &event)
 {
     SendFirstAndArgumentWords(0x13B4, event);
     return false;
@@ -155,14 +155,14 @@ bool CInputProcessor::BeginModeSeven(const engine::CEvn_Event &event)
 }
 
 /* 0x4ABDA0 (slot 40; thiscall, one stack argument, unused; ret 4) */
-bool CInputProcessor::SendOrder138B(int)
+bool CInputProcessor::SendSwitchBuildingStatus(int)
 {
     SendLogicToSession(0x138B, FirstSelectedId(), 0);
     return true;
 }
 
 /* 0x4AAC70 (table offset 80; thiscall, one stack argument; ret 4) */
-bool CInputProcessor::SetLogicFlagFromArgument(const engine::CEvn_Event &event)
+bool CInputProcessor::SetRecordStatistics(const engine::CEvn_Event &event)
 {
     simulation::CLogic::Current()->recordStatistics = static_cast<int>(event.wParam) == 1 ? 1 : 0;
     /* 0x4BA360 (thiscall, no arguments) on the statistic object at 0x795938: FUN_004ba360_Statistic in CLogic.cpp */
@@ -187,13 +187,13 @@ bool CInputProcessor::SetLogicCallback(const engine::CEvn_Event &event)
     if (record != nullptr && *reinterpret_cast<const int *>(record + 4) == 0x1C) {
         /* 0x426710 (cdecl, three arguments: the record, 0, the detail flag; original): the boundary */
         ((void (CC_CDECL *)(const void *, int, int))0x00426710)(record, 0, infoDetailFlag);
-        SetLogicCommand(reinterpret_cast<const void *>(0x00426710u), record, infoDetailFlag);
+        SetPanelRefresh(reinterpret_cast<const void *>(0x00426710u), record, infoDetailFlag);
     }
     return false;
 }
 
 /* CLogic's command record: the function at +4, the info object at +8 and the byte at +0xC */
-void CInputProcessor::SetLogicCommand(const void *fn, const void *info, uint8_t flag)
+void CInputProcessor::SetPanelRefresh(const void *fn, const void *info, uint8_t flag)
 {
     simulation::CLogic::Current()->SetPanelRefresh(fn, info, flag);
 }
@@ -244,14 +244,14 @@ bool CInputProcessor::SendEvent278(int)
 }
 
 /* 0x4AB5A0 (table offset 188; thiscall, one stack argument, unused; ret 4) */
-bool CInputProcessor::RegisterInfo4A1760(int unused)
+bool CInputProcessor::RegisterGoodsStatisticInfo(int unused)
 {
     RegisterWithFlag(infoDetailFlag, reinterpret_cast<const void *>(0x004A1760u), reinterpret_cast<const void *>(0x007946C0u));
     return false;
 }
 
 /* 0x4AB5E0 (table offset 192; thiscall, one stack argument; ret 4) */
-bool CInputProcessor::SetGlobal7943D4AndRegister(const engine::CEvn_Event &event)
+bool CInputProcessor::RegisterGoodDistributionInfo(const engine::CEvn_Event &event)
 {
     *reinterpret_cast<uint32_t *>(0x007943D4u) = event.wParam;
     RegisterWithFlag(infoDetailFlag, reinterpret_cast<const void *>(0x004A18C0u), reinterpret_cast<const void *>(0x00794398u));
@@ -265,7 +265,7 @@ static void SetLogicRecordAt10(const void *fn, const void *info, unsigned word)
 }
 
 /* 0x4ACCB0 (thiscall, unused; ret 4) */
-bool CInputProcessor::RegisterInfo794B58(int)
+bool CInputProcessor::RegisterGroupInfo(int)
 {
     ((void (CC_CDECL *)(const void *, int, int))0x00475090)(reinterpret_cast<const void *>(0x00794B58u), 0, 0);
     SetLogicRecordAt10(reinterpret_cast<const void *>(0x00475090u), reinterpret_cast<const void *>(0x00794B58u), 0);
@@ -273,7 +273,7 @@ bool CInputProcessor::RegisterInfo794B58(int)
 }
 
 /* 0x4ACCE0 (thiscall, unused; ret 4) */
-bool CInputProcessor::ResetAndRegister7941A8(int)
+bool CInputProcessor::RegisterMagicSpellInfo(int)
 {
     orderArgument = -1;
     ((void (CC_CDECL *)(const void *, int, int))0x004750B0)(reinterpret_cast<const void *>(0x007941A8u), 0, 0);
@@ -290,49 +290,49 @@ void CInputProcessor::RegisterFirstSelected(const void *fn, const void *info)
 }
 
 /* 0x4ACD20 (thiscall, unused; ret 4) */
-bool CInputProcessor::RegisterFirstSelectedInfo7940F0(int)
+bool CInputProcessor::RegisterAddSoldierInfo(int)
 {
     RegisterFirstSelected(reinterpret_cast<const void *>(0x004268D0u), reinterpret_cast<const void *>(0x007940F0u));
     return false;
 }
 
 /* 0x4ACD70 (thiscall, unused; ret 4) */
-bool CInputProcessor::RegisterFirstSelectedInfo794A10(int)
+bool CInputProcessor::RegisterAddToolInfo(int)
 {
     RegisterFirstSelected(reinterpret_cast<const void *>(0x004268F0u), reinterpret_cast<const void *>(0x00794A10u));
     return false;
 }
 
 /* 0x4ACDC0 (thiscall, unused; ret 4) */
-bool CInputProcessor::RegisterFirstSelectedInfo794828(int)
+bool CInputProcessor::RegisterWeaponInfo(int)
 {
     RegisterFirstSelected(reinterpret_cast<const void *>(0x00426910u), reinterpret_cast<const void *>(0x00794828u));
     return false;
 }
 
 /* 0x4ACE10 (thiscall, unused; ret 4) */
-bool CInputProcessor::RegisterFirstSelectedInfo793F38(int)
+bool CInputProcessor::RegisterPortGoodsOutInfo(int)
 {
     RegisterFirstSelected(reinterpret_cast<const void *>(0x00426930u), reinterpret_cast<const void *>(0x00793F38u));
     return false;
 }
 
 /* 0x4ACE60 (thiscall, unused; ret 4) */
-bool CInputProcessor::RegisterFirstSelectedInfo794B18(int)
+bool CInputProcessor::RegisterPortGoodsTradeInfo(int)
 {
     RegisterFirstSelected(reinterpret_cast<const void *>(0x00426950u), reinterpret_cast<const void *>(0x00794B18u));
     return false;
 }
 
 /* 0x4ACEB0 (thiscall, unused; ret 4) */
-bool CInputProcessor::RegisterFirstSelectedInfo794078(int)
+bool CInputProcessor::RegisterStorageInfo(int)
 {
     RegisterFirstSelected(reinterpret_cast<const void *>(0x00426970u), reinterpret_cast<const void *>(0x00794078u));
     return false;
 }
 
 /* 0x4ACF00 (thiscall, unused; ret 4): the icon map reset (the chains, then the counters), then the register with the record word 0 */
-bool CInputProcessor::ResetIconMapAndRegister7943E0(int)
+bool CInputProcessor::RegisterEyeCatcherInfo(int)
 {
     ClearIconMap();
     ((void (CC_CDECL *)(const void *, int, int))0x00426990)(reinterpret_cast<const void *>(0x007943E0u), 0, 0);
@@ -344,7 +344,7 @@ bool CInputProcessor::ResetIconMapAndRegister7943E0(int)
 }
 
 /* 0x4AD000 (thiscall, unused; ret 4) */
-bool CInputProcessor::RegisterFirstSelectedInfo7945C0(int)
+bool CInputProcessor::RegisterAddVehicleInfo(int)
 {
     RegisterFirstSelected(reinterpret_cast<const void *>(0x00426AB0u), reinterpret_cast<const void *>(0x007945C0u));
     return false;
@@ -365,31 +365,31 @@ bool CInputProcessor::SendOrder13AB(const engine::CEvn_Event &event)
 }
 
 /* 0x4AB950 (thiscall, one stack argument; ret 4) */
-bool CInputProcessor::SendOrder13A9(const engine::CEvn_Event &event)
+bool CInputProcessor::SendProduceOrder(const engine::CEvn_Event &event)
 {
     SendFirstAndArgumentWords(0x13A9, event);
     return false;
 }
 
 /* 0x4ABA10 (thiscall, one stack argument; ret 4) */
-bool CInputProcessor::SendOrder13B7(const engine::CEvn_Event &event)
+bool CInputProcessor::SendRecruitSpecialist(const engine::CEvn_Event &event)
 {
     SendFirstAndArgumentWords(0x13B7, event);
     return false;
 }
 
 /* 0x4AC3D0 (thiscall, one stack argument; ret 4) */
-bool CInputProcessor::SendOrder138E(const engine::CEvn_Event &event)
+bool CInputProcessor::SendTradeAmount(const engine::CEvn_Event &event)
 {
     SendFirstAndArgumentWords(0x138E, event);
     return true;
 }
 
 /* 0x4AACA0 (thiscall, unused; ret 4) */
-bool CInputProcessor::RegisterInfo7949B0(int)
+bool CInputProcessor::RegisterEconomyGameInfo(int)
 {
     RunRegister(1, reinterpret_cast<const void *>(0x004BA690u), reinterpret_cast<const void *>(0x007949B0u));
-    SetLogicCommand(reinterpret_cast<const void *>(0x004BA690u), reinterpret_cast<const void *>(0x007949B0u), 1);
+    SetPanelRefresh(reinterpret_cast<const void *>(0x004BA690u), reinterpret_cast<const void *>(0x007949B0u), 1);
     return true;
 }
 
@@ -416,7 +416,7 @@ bool CInputProcessor::InternalErrorReturnFalse(const void *)
 }
 
 /* 0x4AB240 (table entry; thiscall, one stack argument; ret 4) */
-bool CInputProcessor::SendLookupEvent13(const engine::CEvn_Event &event)
+bool CInputProcessor::CenterViewOnBuilding(const engine::CEvn_Event &event)
 {
     /* 0x426090 (thiscall on 0x6E4F80, two stack arguments: player, lParam; ret 8; original, boundary) */
     const uint8_t *node = ((const uint8_t *(CC_THISCALL *)(void *, uint32_t, uint32_t))0x00426090)(
@@ -433,14 +433,14 @@ bool CInputProcessor::SendLookupEvent13(const engine::CEvn_Event &event)
 }
 
 /* 0x4AB630 (table entry; thiscall, unused; ret 4) */
-bool CInputProcessor::RegisterInfo7944C8(int)
+bool CInputProcessor::RegisterTransportPriorityInfo(int)
 {
     RegisterWithFlag(infoDetailFlag, reinterpret_cast<const void *>(0x004A19B0u), reinterpret_cast<const void *>(0x007944C8u));
     return false;
 }
 
 /* 0x4B0670 (table entry; thiscall, unused; ret 4) */
-bool CInputProcessor::SendOrder13A6AndEmpty(int)
+bool CInputProcessor::SendCancelWorkshopVehicle(int)
 {
     SendLogicToSession(0x13A6, FirstSelectedId(), 0);
     EmptySelection();
@@ -459,7 +459,7 @@ bool CInputProcessor::SendOrder13BA(const engine::CEvn_Event &event)
    removed from the vector (the later ids shift down one element; last moves back) and its flags 0x600 are cleared. The index is
    11 * (word +0x0C + 70 * (byte +0x20 & 0xF)). The flag is (dword +8 != 0). The argument's byte +0x1E must equal the local player
    (the dword at 0x7D2080). */
-bool CInputProcessor::RemoveSelectedOfKind(const engine::CEvn_Event &event)
+bool CInputProcessor::RemoveSelectedByHealth(const engine::CEvn_Event &event)
 {
     const bool wanted = event.wParam != 0;
     if (static_cast<uint32_t>(static_cast<const engine::CEvn_Logic &>(event).player) != LocalPlayerIndex()) {
@@ -576,7 +576,7 @@ bool CInputProcessor::SendOrder1392ForEach(int)
 }
 
 /* 0x4B0560 (type 0x13B9; thiscall, unused; ret 4) */
-bool CInputProcessor::SendOrder13B9ForEachAndEmpty(int)
+bool CInputProcessor::SendDestroyVehicles(int)
 {
     SendLogicForEachSelected(0x13B9);
     EmptySelection();
@@ -584,7 +584,7 @@ bool CInputProcessor::SendOrder13B9ForEachAndEmpty(int)
 }
 
 /* 0x4ADC30 (table entry; thiscall, unused; ret 4) */
-bool CInputProcessor::SendSelectionCentroid(int)
+bool CInputProcessor::CenterViewOnSelection(int)
 {
     if (!HasSelection()) {
         return false;
@@ -637,7 +637,7 @@ bool CInputProcessor::SendEvent260AndRegister(int)
 }
 
 /* 0x4ABBA0 (table entry; thiscall, one stack argument; ret 4) */
-bool CInputProcessor::SendPositionLogic(const engine::CEvn_Event &event)
+bool CInputProcessor::SendPlaceBuilding(const engine::CEvn_Event &event)
 {
     replacedIcon = 0;
     const uint32_t position = event.lParam;
@@ -655,7 +655,7 @@ bool CInputProcessor::SendPositionLogic(const engine::CEvn_Event &event)
 }
 
 /* 0x4AD3C0 (free function; see the header) */
-uint32_t CInputProcessor::FindOwnedNearCursor()
+uint32_t CInputProcessor::FindOwnEcoSectorAtCursor()
 {
     int32_t x = 0;
     int32_t y = 0;
@@ -683,12 +683,12 @@ uint32_t CInputProcessor::FindOwnedNearCursor()
 }
 
 /* 0x4AD070 (table entry; thiscall, one stack argument; ret 4) */
-bool CInputProcessor::SendOrder13A5AtCursor(const engine::CEvn_Event *event)
+bool CInputProcessor::SendTransportPriority(const engine::CEvn_Event *event)
 {
     if (event == nullptr) {
         return false;
     }
-    const uint32_t found = FindOwnedNearCursor();
+    const uint32_t found = FindOwnEcoSectorAtCursor();
     if (found == 0) {
         return false;
     }
@@ -701,7 +701,7 @@ bool CInputProcessor::SendOrder13A5AtCursor(const engine::CEvn_Event *event)
 /* 0x4AD470 (table entry; thiscall, one stack argument; ret 4) */
 bool CInputProcessor::SendOrder13A3AtCursor(const engine::CEvn_Event &event)
 {
-    const uint32_t found = FindOwnedNearCursor();
+    const uint32_t found = FindOwnEcoSectorAtCursor();
     if (found != 0) {
         const uint32_t wParam = (found << 16) | static_cast<uint16_t>(event.wParam);
         SendLogicToSession(0x13A3, wParam, event.lParam);
@@ -713,7 +713,7 @@ bool CInputProcessor::SendOrder13A3AtCursor(const engine::CEvn_Event &event)
 static void RegisterWithFlag(uint8_t flag69, const void *fn, const void *info)
 {
     RunRegister(flag69, fn, info);
-    CInputProcessor::SetLogicCommand(fn, info, flag69);
+    CInputProcessor::SetPanelRefresh(fn, info, flag69);
 }
 
 /* 0x4B0320 (thiscall, no arguments; ret 0) */
@@ -795,7 +795,7 @@ bool CInputProcessor::SendOrder138AOrDispatch(const engine::CEvn_Event &event)
 }
 
 /* 0x4AB330 (table entry; thiscall, one stack argument; ret 4) */
-bool CInputProcessor::EnterModeFour(const engine::CEvn_Event &event)
+bool CInputProcessor::EnterBuildingPlacement(const engine::CEvn_Event &event)
 {
     if (CPlayerManager::Info(LocalPlayerIndex()).active == 0) {
         return false;
@@ -811,7 +811,7 @@ bool CInputProcessor::EnterModeFour(const engine::CEvn_Event &event)
 }
 
 /* 0x4AE260 (table entry; thiscall, one stack argument, unused; ret 4) */
-bool CInputProcessor::SendSelectionCopy139D(int)
+bool CInputProcessor::SendDismissSpecialists(int)
 {
     if (!HasSelection()) {
         return false;
@@ -835,7 +835,7 @@ bool CInputProcessor::SendSelectionCopy139D(int)
 /* 0x4ABAD0 (table entry; thiscall, one stack argument; ret 4) */
 bool CInputProcessor::SendOrder13AFAtCursor(const engine::CEvn_Event &event)
 {
-    const uint32_t found = FindOwnedNearCursor();
+    const uint32_t found = FindOwnEcoSectorAtCursor();
     if (found != 0) {
         const uint32_t wParam = (found << 16) | static_cast<uint16_t>(event.wParam);
         SendLogicToSession(0x13AF, wParam, event.lParam);
@@ -983,7 +983,7 @@ bool CInputProcessor::ApplySelectionAction(const engine::CEvn_Event &event)
 }
 
 /* 0x4AE010 (table helper; thiscall, one stack argument; ret 4; returns bool) */
-bool CInputProcessor::SendSelectionBuffer1396(engine::CEvn_Event &event)
+bool CInputProcessor::SendMoveOrder(engine::CEvn_Event &event)
 {
     const uint32_t flagsIn = event.wParam;
     uint32_t bits = ((flagsIn & 0x8u) >> 3) | ((flagsIn & 0x10u) >> 2) | ((flagsIn & 0x4u) >> 1);
@@ -1034,28 +1034,28 @@ bool CInputProcessor::SendSelectionBuffer1396(engine::CEvn_Event &event)
 }
 
 /* 0x4AE1F0 (table entry; thiscall, one stack argument; ret 4; true) */
-bool CInputProcessor::SendSelectionBufferAll(engine::CEvn_Event &event)
+bool CInputProcessor::SendMoveOrderMode8(engine::CEvn_Event &event)
 {
     event.wParam = 8u;
-    SendSelectionBuffer1396(event);
+    SendMoveOrder(event);
     NotifySelectionReset(0);
     CallForwarder59BB90(this, 0x191, 0);
     return true;
 }
 
 /* 0x4AE230 (table entry; thiscall, one stack argument; ret 4) */
-bool CInputProcessor::SendSelectionBufferNegative(engine::CEvn_Event &event)
+bool CInputProcessor::SendMoveOrderWithoutPosition(engine::CEvn_Event &event)
 {
     event.lParam = static_cast<unsigned>(-1);
-    return SendSelectionBuffer1396(event);
+    return SendMoveOrder(event);
 }
 
 /* 0x4ACB20 (table entry; thiscall, one stack argument; ret 4; true) */
-bool CInputProcessor::SendNearestSettlerOrder(engine::CEvn_Event &event)
+bool CInputProcessor::SendCastSpell(engine::CEvn_Event &event)
 {
     const uint32_t argPos = event.lParam;
     if ((event.wParam & 0x10u) != 0 || orderArgument == -1) {
-        SendSelectionBuffer1396(event);
+        SendMoveOrder(event);
         return true;
     }
     const int32_t x = static_cast<int32_t>(argPos & 0xFFFFu);
@@ -1091,7 +1091,7 @@ bool CInputProcessor::SendNearestSettlerOrder(engine::CEvn_Event &event)
 }
 
 /* 0x4AAD50 (table entry; thiscall, one stack argument; ret 4; false) */
-bool CInputProcessor::SelectNextSettlerOrder(const engine::CEvn_Event *event)
+bool CInputProcessor::SelectNextVehicle(const engine::CEvn_Event *event)
 {
     if (event == nullptr) {
         return false;
@@ -1153,7 +1153,7 @@ bool CInputProcessor::SelectNextSettlerOrder(const engine::CEvn_Event *event)
 }
 
 /* 0x4AAF40 (table entry; thiscall, one stack argument; ret 4; false) */
-bool CInputProcessor::SelectNextBuildingOrder(const engine::CEvn_Event &event, uint32_t lookupAddress)
+bool CInputProcessor::SelectNextBuilding(const engine::CEvn_Event &event, uint32_t lookupAddress)
 {
     uint32_t key = event.lParam;
     if (key == 0) {
@@ -1200,7 +1200,7 @@ static uint32_t ObjectTileIndex(const simulation::ObjectBase *object)
 }
 
 /* 0x426370 (stdcall, one argument; ret 4; static): the tile scan of an object's icon area (see the header) */
-void CInputProcessor::MarkObjectIconTiles(uint32_t objectId)
+void CInputProcessor::MarkWorkingAreaCells(uint32_t objectId)
 {
     const simulation::ObjectBase *object = ObjectAt(objectId);
     const uint32_t width = MapSize();
@@ -1267,7 +1267,7 @@ void CInputProcessor::MarkObjectIconTiles(uint32_t objectId)
 }
 
 /* 0x4AACD0 (table entry; thiscall, one stack argument; ret 4) */
-bool CInputProcessor::EnterIconModeForBuilding(const engine::CEvn_Event &)
+bool CInputProcessor::ShowWorkingArea(const engine::CEvn_Event &)
 {
     if (!HasSelection() || ObjectAt(FirstSelectedId())->kind != simulation::ObjectKind::Building) {
         NotifySelectionReset(0);
@@ -1275,14 +1275,14 @@ bool CInputProcessor::EnterIconModeForBuilding(const engine::CEvn_Event &)
         return false;
     }
     selectionMode = 3;
-    CInputProcessor::MarkObjectIconTiles(FirstSelectedId());
+    CInputProcessor::MarkWorkingAreaCells(FirstSelectedId());
     engine::IGfxEngine *gfx = engine::IGfxEngine::Current();
     gfx->EnableIconLayer(true);
     return true;
 }
 
 /* 0x4265F0 (stdcall, three stack arguments; ret 0xC; static; see the header) */
-bool CInputProcessor::FindTileNearObject(uint32_t objectId, int32_t *x, int32_t *y)
+bool CInputProcessor::FindWorkingAreaCell(uint32_t objectId, int32_t *x, int32_t *y)
 {
     const simulation::ObjectBase *object = ObjectAt(objectId);
     const int32_t x0 = *x;
@@ -1324,14 +1324,14 @@ bool CInputProcessor::FindTileNearObject(uint32_t objectId, int32_t *x, int32_t 
 }
 
 /* 0x4ABF00 (table entry; thiscall, one stack argument; ret 4; true) */
-bool CInputProcessor::SelectNearestTileOrder(const engine::CEvn_Event &event)
+bool CInputProcessor::SendWorkingArea(const engine::CEvn_Event &event)
 {
     const map::MapPosition target(static_cast<int>(event.lParam));
     int32_t x = target.X();
     int32_t y = target.Y();
     const uint16_t *first = selectedIds.first;
     const uint32_t firstId = (first != nullptr) ? *first : 0u;
-    if (first == nullptr || !FindTileNearObject(firstId, &x, &y)) {
+    if (first == nullptr || !FindWorkingAreaCell(firstId, &x, &y)) {
         return true;
     }
     engine::CEvn_Logic ev(0x1389u, firstId, static_cast<uint8_t>(LocalPlayerIndex()));
@@ -1346,7 +1346,7 @@ bool CInputProcessor::SelectNearestTileOrder(const engine::CEvn_Event &event)
 }
 
 /* 0x4AC1E0 (table entry; thiscall, one stack argument; ret 4; true) */
-bool CInputProcessor::SendBuildingPairOrder(const engine::CEvn_Event &event)
+bool CInputProcessor::SendTradeDestination(const engine::CEvn_Event &event)
 {
     const map::MapPosition at(static_cast<int>(event.lParam));
     const int32_t x0 = at.X();
@@ -1396,7 +1396,7 @@ bool CInputProcessor::SendBuildingPairOrder(const engine::CEvn_Event &event)
 }
 
 /* 0x4AC9C0 (table entry; thiscall, one stack argument; ret 4; true) */
-bool CInputProcessor::SetBoxFromPositions(const engine::CEvn_Event &event)
+bool CInputProcessor::BeginBoxSelection(const engine::CEvn_Event &event)
 {
     ResetSelectionDisplay();
     const uint32_t a = event.wParam;
@@ -1591,7 +1591,7 @@ bool CInputProcessor::SelectPickedObject(const engine::CEvn_Event &event)
    this+0x18. The selection is cleared: ClearIds when the flag [source+0xC] is 0, else ClearIds only when 0x4B0730 and 0x4A97C0 of
    the first id differ. Then each id whose object has flag 0x2000 gets 0x200 and is appended, until 100 ids are selected. The
    selection is dispatched when the count is positive. */
-bool CInputProcessor::AppendFlaggedGroup(const engine::CEvn_Event &event)
+bool CInputProcessor::SelectGroup(const engine::CEvn_Event &event)
 {
     const int32_t n = static_cast<int32_t>(event.wParam);
     const uint32_t flag = event.lParam;
@@ -1640,10 +1640,10 @@ bool CInputProcessor::AppendFlaggedGroup(const engine::CEvn_Event &event)
    to CNetGame when it exists: wParam = key low word << 16 | table low word; lParam = object index low word << 16 | array 2 low word.
    Deviations: the original loops forever when every entry of array 1 is zero and a rest remains; here the loop stops after one full
    cycle. The record is sized from N (the callee writes its entries there; the original's frame size is not reproduced). */
-bool CInputProcessor::SendRingCounts(const engine::CEvn_Event &)
+bool CInputProcessor::SendSupplyPriorities(const engine::CEvn_Event &)
 {
     const uint32_t key = *reinterpret_cast<const uint32_t *>(0x007943D4u);
-    const int32_t r = static_cast<int32_t>(FindOwnedNearCursor()); /* 0x4AD3C0 is the ring scan: the same body as FindOwnedNearCursor */
+    const int32_t r = static_cast<int32_t>(FindOwnEcoSectorAtCursor()); /* 0x4AD3C0 is the ring scan: the same body as FindOwnEcoSectorAtCursor */
     if (r == 0) {
         return false;
     }
@@ -1712,7 +1712,7 @@ bool CInputProcessor::SendRingCounts(const engine::CEvn_Event &)
    selection: up to 100 selected ids are copied into a game-heap buffer of 2 bytes each; a CEvn_Logic 0x13B1 carries the kind as
    wParam, the buffer as logic18 (the receiver owns it) and the byte count (2 * ids, low byte) as logic1c; it goes to CNetGame when
    it exists. The original writes the byte count into the argument slot and reads it back: the port passes it directly. */
-bool CInputProcessor::SendSelectedIds(const engine::CEvn_Event &event)
+bool CInputProcessor::SendStoreGroup(const engine::CEvn_Event &event)
 {
     const uint32_t group = event.wParam;
     if (group < 1 || group > 10) {
@@ -1744,20 +1744,20 @@ bool CInputProcessor::SendSelectedIds(const engine::CEvn_Event &event)
 
 /* 0x4AEA20 (thiscall, no arguments; ret 0): calls the update 0x4AEA30 (boundary, not rebuilt yet; thiscall, ret 0) and then clears
    the byte at +0x34. */
-void CInputProcessor::CallUpdateClearFlag34()
+void CInputProcessor::FinishBoxSelection()
 {
-    /* 0x4AEA30 (UpdateKeyedSelection; thiscall, no arguments; ret 0) */
+    /* 0x4AEA30 (ApplyBoxSelection; thiscall, no arguments; ret 0) */
     ((void (CC_THISCALL *)(void *))0x004AEA30u)(this);
     boxFinishPending = 0;
 }
 
-/* 0x4AEA30 (thiscall, no arguments; ret 0; the update behind CallUpdateClearFlag34). Gate: the byte at [0xA326C0]+0x65 must be set.
+/* 0x4AEA30 (thiscall, no arguments; ret 0; the update behind FinishBoxSelection). Gate: the byte at [0xA326C0]+0x65 must be set.
    The group A (begin +0x58, end +0x5C; uint16 ids) is walked: with +0x4C zero, the largest key 0x4A97C0 of the ids is taken; with a key
    (+0x4C, masked 0xFFFF00) the ids whose key 0x4A9790 matches and whose object lacks flag 0x200 get flag 0x200 and are appended to the
    selection (until 100). With key 0x10000 the walk stops after the first append and does nothing when the selection is nonempty.
    Tail: when +0x34 is zero, EmptySelection if the selection is empty, then DispatchSelectedKind; then A is emptied (end = begin) and
    +0x34, +0x6A, +0x4C and +0x64 are cleared. Jumps to 0x4AEB6D are taken as the tail (the code at 0x4AEB6D is not separately read). */
-void CInputProcessor::UpdateKeyedSelection()
+void CInputProcessor::ApplyBoxSelection()
 {
     uint8_t *gameType = *reinterpret_cast<uint8_t *const *>(0x00A326C0u);
     if (gameType[0x65] == 0) {
@@ -1942,7 +1942,7 @@ static void InsertIconNode(int32_t row, int32_t x, uint8_t value)
    the commit. Without the flag: returns true when +0x20 >= 4; else the commit when 0x794F00 is set. Then two passes over the rows
    (+0x24..+0x30) with the bit of the player in the tile flags at 0x832828: the tile is built by 0x427610 (boundary; thiscall on
    0x6E4F80; x, row, player, pos, 0) and each set cell gets a node. */
-bool CInputProcessor::InsertTileWindow(uint32_t player, uint32_t pos, uint32_t flag)
+bool CInputProcessor::ScanBuildingSites(uint32_t player, uint32_t pos, uint32_t flag)
 {
     uint32_t base = static_cast<uint32_t>(reinterpret_cast<uintptr_t>(this));
     if (((uint8_t (CC_CDECL *)(uint32_t))0x004262C0u)(pos) != 0) {
@@ -2021,9 +2021,9 @@ bool CC_THISCALL S4R_CInputProcessor_SetSelectionModeTen(game::CInputProcessor *
     return r;
 }
 
-bool CC_THISCALL S4R_CInputProcessor_StoreArgumentDword(game::CInputProcessor *self, const engine::CEvn_Event *source)
+bool CC_THISCALL S4R_CInputProcessor_SetOrderArgument(game::CInputProcessor *self, const engine::CEvn_Event *source)
 {
-    const bool r = self->StoreArgumentDword(*source);
+    const bool r = self->SetOrderArgument(*source);
     S4R_NO_TAIL_JUMP(); /* no tail jump: the thunk must end in its own ret 4 (checkrets) */
     return r;
 }
@@ -2049,16 +2049,16 @@ bool CC_THISCALL S4R_CInputProcessor_ReturnFalse124(game::CInputProcessor *self,
     return r;
 }
 
-bool CC_THISCALL S4R_CInputProcessor_ClearLogicWords(game::CInputProcessor *self, int unused)
+bool CC_THISCALL S4R_CInputProcessor_ClearSelectionRefresh(game::CInputProcessor *self, int unused)
 {
-    const bool r = self->ClearLogicWords(unused);
+    const bool r = self->ClearSelectionRefresh(unused);
     S4R_NO_TAIL_JUMP(); /* no tail jump: the thunk must end in its own ret 4 (checkrets) */
     return r;
 }
 
-bool CC_THISCALL S4R_CInputProcessor_ToggleFlag69(game::CInputProcessor *self, int unused)
+bool CC_THISCALL S4R_CInputProcessor_ToggleInfoDetail(game::CInputProcessor *self, int unused)
 {
-    const bool r = self->ToggleFlag69(unused);
+    const bool r = self->ToggleInfoDetail(unused);
     S4R_NO_TAIL_JUMP(); /* no tail jump: the thunk must end in its own ret 4 (checkrets) */
     return r;
 }
@@ -2084,23 +2084,23 @@ bool CC_THISCALL S4R_CInputProcessor_SendOrder13A8(game::CInputProcessor *self, 
     return r;
 }
 
-bool CC_THISCALL S4R_CInputProcessor_SendOrder138B(game::CInputProcessor *self, int unused)
+bool CC_THISCALL S4R_CInputProcessor_SendSwitchBuildingStatus(game::CInputProcessor *self, int unused)
 {
-    const bool r = self->SendOrder138B(unused);
+    const bool r = self->SendSwitchBuildingStatus(unused);
     S4R_NO_TAIL_JUMP(); /* no tail jump: the thunk must end in its own ret 4 (checkrets) */
     return r;
 }
 
-bool CC_THISCALL S4R_CInputProcessor_SendOrder13B0(game::CInputProcessor *self, const engine::CEvn_Event *source)
+bool CC_THISCALL S4R_CInputProcessor_SendWorkshopOrder(game::CInputProcessor *self, const engine::CEvn_Event *source)
 {
-    const bool r = self->SendOrder13B0(*source);
+    const bool r = self->SendWorkshopOrder(*source);
     S4R_NO_TAIL_JUMP(); /* no tail jump: the thunk must end in its own ret 4 (checkrets) */
     return r;
 }
 
-bool CC_THISCALL S4R_CInputProcessor_SendOrder13B4(game::CInputProcessor *self, const engine::CEvn_Event *source)
+bool CC_THISCALL S4R_CInputProcessor_SendStorageAcceptance(game::CInputProcessor *self, const engine::CEvn_Event *source)
 {
-    const bool r = self->SendOrder13B4(*source);
+    const bool r = self->SendStorageAcceptance(*source);
     S4R_NO_TAIL_JUMP(); /* no tail jump: the thunk must end in its own ret 4 (checkrets) */
     return r;
 }
@@ -2112,9 +2112,9 @@ bool CC_THISCALL S4R_CInputProcessor_BeginModeSeven(game::CInputProcessor *self,
     return r;
 }
 
-bool CC_THISCALL S4R_CInputProcessor_SetLogicFlagFromArgument(game::CInputProcessor *self, const engine::CEvn_Event *source)
+bool CC_THISCALL S4R_CInputProcessor_SetRecordStatistics(game::CInputProcessor *self, const engine::CEvn_Event *source)
 {
-    const bool r = self->SetLogicFlagFromArgument(*source);
+    const bool r = self->SetRecordStatistics(*source);
     S4R_NO_TAIL_JUMP(); /* no tail jump: the thunk must end in its own ret 4 (checkrets) */
     return r;
 }
@@ -2161,86 +2161,86 @@ bool CC_THISCALL S4R_CInputProcessor_SendEvent278(game::CInputProcessor *self, i
     return r;
 }
 
-bool CC_THISCALL S4R_CInputProcessor_RegisterInfo4A1760(game::CInputProcessor *self, int unused)
+bool CC_THISCALL S4R_CInputProcessor_RegisterGoodsStatisticInfo(game::CInputProcessor *self, int unused)
 {
-    const bool r = self->RegisterInfo4A1760(unused);
+    const bool r = self->RegisterGoodsStatisticInfo(unused);
     S4R_NO_TAIL_JUMP(); /* no tail jump: the thunk must end in its own ret 4 (checkrets) */
     return r;
 }
 
-bool CC_THISCALL S4R_CInputProcessor_SetGlobal7943D4AndRegister(game::CInputProcessor *self, const engine::CEvn_Event *source)
+bool CC_THISCALL S4R_CInputProcessor_RegisterGoodDistributionInfo(game::CInputProcessor *self, const engine::CEvn_Event *source)
 {
-    const bool r = self->SetGlobal7943D4AndRegister(*source);
+    const bool r = self->RegisterGoodDistributionInfo(*source);
     S4R_NO_TAIL_JUMP(); /* no tail jump: the thunk must end in its own ret 4 (checkrets) */
     return r;
 }
 
-bool CC_THISCALL S4R_CInputProcessor_RegisterInfo794B58(game::CInputProcessor *self, int unused)
+bool CC_THISCALL S4R_CInputProcessor_RegisterGroupInfo(game::CInputProcessor *self, int unused)
 {
-    const bool r = self->RegisterInfo794B58(unused);
+    const bool r = self->RegisterGroupInfo(unused);
     S4R_NO_TAIL_JUMP(); /* no tail jump: the thunk must end in its own ret 4 (checkrets) */
     return r;
 }
 
-bool CC_THISCALL S4R_CInputProcessor_ResetAndRegister7941A8(game::CInputProcessor *self, int unused)
+bool CC_THISCALL S4R_CInputProcessor_RegisterMagicSpellInfo(game::CInputProcessor *self, int unused)
 {
-    const bool r = self->ResetAndRegister7941A8(unused);
+    const bool r = self->RegisterMagicSpellInfo(unused);
     S4R_NO_TAIL_JUMP(); /* no tail jump: the thunk must end in its own ret 4 (checkrets) */
     return r;
 }
 
-bool CC_THISCALL S4R_CInputProcessor_RegisterFirstSelectedInfo7940F0(game::CInputProcessor *self, int unused)
+bool CC_THISCALL S4R_CInputProcessor_RegisterAddSoldierInfo(game::CInputProcessor *self, int unused)
 {
-    const bool r = self->RegisterFirstSelectedInfo7940F0(unused);
+    const bool r = self->RegisterAddSoldierInfo(unused);
     S4R_NO_TAIL_JUMP(); /* no tail jump: the thunk must end in its own ret 4 (checkrets) */
     return r;
 }
 
-bool CC_THISCALL S4R_CInputProcessor_RegisterFirstSelectedInfo794A10(game::CInputProcessor *self, int unused)
+bool CC_THISCALL S4R_CInputProcessor_RegisterAddToolInfo(game::CInputProcessor *self, int unused)
 {
-    const bool r = self->RegisterFirstSelectedInfo794A10(unused);
+    const bool r = self->RegisterAddToolInfo(unused);
     S4R_NO_TAIL_JUMP(); /* no tail jump: the thunk must end in its own ret 4 (checkrets) */
     return r;
 }
 
-bool CC_THISCALL S4R_CInputProcessor_RegisterFirstSelectedInfo794828(game::CInputProcessor *self, int unused)
+bool CC_THISCALL S4R_CInputProcessor_RegisterWeaponInfo(game::CInputProcessor *self, int unused)
 {
-    const bool r = self->RegisterFirstSelectedInfo794828(unused);
+    const bool r = self->RegisterWeaponInfo(unused);
     S4R_NO_TAIL_JUMP(); /* no tail jump: the thunk must end in its own ret 4 (checkrets) */
     return r;
 }
 
-bool CC_THISCALL S4R_CInputProcessor_RegisterFirstSelectedInfo793F38(game::CInputProcessor *self, int unused)
+bool CC_THISCALL S4R_CInputProcessor_RegisterPortGoodsOutInfo(game::CInputProcessor *self, int unused)
 {
-    const bool r = self->RegisterFirstSelectedInfo793F38(unused);
+    const bool r = self->RegisterPortGoodsOutInfo(unused);
     S4R_NO_TAIL_JUMP(); /* no tail jump: the thunk must end in its own ret 4 (checkrets) */
     return r;
 }
 
-bool CC_THISCALL S4R_CInputProcessor_RegisterFirstSelectedInfo794B18(game::CInputProcessor *self, int unused)
+bool CC_THISCALL S4R_CInputProcessor_RegisterPortGoodsTradeInfo(game::CInputProcessor *self, int unused)
 {
-    const bool r = self->RegisterFirstSelectedInfo794B18(unused);
+    const bool r = self->RegisterPortGoodsTradeInfo(unused);
     S4R_NO_TAIL_JUMP(); /* no tail jump: the thunk must end in its own ret 4 (checkrets) */
     return r;
 }
 
-bool CC_THISCALL S4R_CInputProcessor_RegisterFirstSelectedInfo794078(game::CInputProcessor *self, int unused)
+bool CC_THISCALL S4R_CInputProcessor_RegisterStorageInfo(game::CInputProcessor *self, int unused)
 {
-    const bool r = self->RegisterFirstSelectedInfo794078(unused);
+    const bool r = self->RegisterStorageInfo(unused);
     S4R_NO_TAIL_JUMP(); /* no tail jump: the thunk must end in its own ret 4 (checkrets) */
     return r;
 }
 
-bool CC_THISCALL S4R_CInputProcessor_ResetIconMapAndRegister7943E0(game::CInputProcessor *self, int unused)
+bool CC_THISCALL S4R_CInputProcessor_RegisterEyeCatcherInfo(game::CInputProcessor *self, int unused)
 {
-    const bool r = self->ResetIconMapAndRegister7943E0(unused);
+    const bool r = self->RegisterEyeCatcherInfo(unused);
     S4R_NO_TAIL_JUMP(); /* no tail jump: the thunk must end in its own ret 4 (checkrets) */
     return r;
 }
 
-bool CC_THISCALL S4R_CInputProcessor_RegisterFirstSelectedInfo7945C0(game::CInputProcessor *self, int unused)
+bool CC_THISCALL S4R_CInputProcessor_RegisterAddVehicleInfo(game::CInputProcessor *self, int unused)
 {
-    const bool r = self->RegisterFirstSelectedInfo7945C0(unused);
+    const bool r = self->RegisterAddVehicleInfo(unused);
     S4R_NO_TAIL_JUMP(); /* no tail jump: the thunk must end in its own ret 4 (checkrets) */
     return r;
 }
@@ -2259,30 +2259,30 @@ bool CC_THISCALL S4R_CInputProcessor_SendOrder13AB(game::CInputProcessor *self, 
     return r;
 }
 
-bool CC_THISCALL S4R_CInputProcessor_SendOrder13A9(game::CInputProcessor *self, const engine::CEvn_Event *source)
+bool CC_THISCALL S4R_CInputProcessor_SendProduceOrder(game::CInputProcessor *self, const engine::CEvn_Event *source)
 {
-    const bool r = self->SendOrder13A9(*source);
+    const bool r = self->SendProduceOrder(*source);
     S4R_NO_TAIL_JUMP(); /* no tail jump: the thunk must end in its own ret 4 (checkrets) */
     return r;
 }
 
-bool CC_THISCALL S4R_CInputProcessor_SendOrder13B7(game::CInputProcessor *self, const engine::CEvn_Event *source)
+bool CC_THISCALL S4R_CInputProcessor_SendRecruitSpecialist(game::CInputProcessor *self, const engine::CEvn_Event *source)
 {
-    const bool r = self->SendOrder13B7(*source);
+    const bool r = self->SendRecruitSpecialist(*source);
     S4R_NO_TAIL_JUMP(); /* no tail jump: the thunk must end in its own ret 4 (checkrets) */
     return r;
 }
 
-bool CC_THISCALL S4R_CInputProcessor_SendOrder138E(game::CInputProcessor *self, const engine::CEvn_Event *source)
+bool CC_THISCALL S4R_CInputProcessor_SendTradeAmount(game::CInputProcessor *self, const engine::CEvn_Event *source)
 {
-    const bool r = self->SendOrder138E(*source);
+    const bool r = self->SendTradeAmount(*source);
     S4R_NO_TAIL_JUMP(); /* no tail jump: the thunk must end in its own ret 4 (checkrets) */
     return r;
 }
 
-bool CC_THISCALL S4R_CInputProcessor_RegisterInfo7949B0(game::CInputProcessor *self, int unused)
+bool CC_THISCALL S4R_CInputProcessor_RegisterEconomyGameInfo(game::CInputProcessor *self, int unused)
 {
-    const bool r = self->RegisterInfo7949B0(unused);
+    const bool r = self->RegisterEconomyGameInfo(unused);
     S4R_NO_TAIL_JUMP(); /* no tail jump: the thunk must end in its own ret 4 (checkrets) */
     return r;
 }
@@ -2308,23 +2308,23 @@ bool CC_THISCALL S4R_CInputProcessor_InternalErrorReturnFalse(game::CInputProces
     return r;
 }
 
-bool CC_THISCALL S4R_CInputProcessor_SendLookupEvent13(game::CInputProcessor *self, const engine::CEvn_Event *source)
+bool CC_THISCALL S4R_CInputProcessor_CenterViewOnBuilding(game::CInputProcessor *self, const engine::CEvn_Event *source)
 {
-    const bool r = self->SendLookupEvent13(*source);
+    const bool r = self->CenterViewOnBuilding(*source);
     S4R_NO_TAIL_JUMP(); /* no tail jump: the thunk must end in its own ret 4 (checkrets) */
     return r;
 }
 
-bool CC_THISCALL S4R_CInputProcessor_RegisterInfo7944C8(game::CInputProcessor *self, int unused)
+bool CC_THISCALL S4R_CInputProcessor_RegisterTransportPriorityInfo(game::CInputProcessor *self, int unused)
 {
-    const bool r = self->RegisterInfo7944C8(unused);
+    const bool r = self->RegisterTransportPriorityInfo(unused);
     S4R_NO_TAIL_JUMP(); /* no tail jump: the thunk must end in its own ret 4 (checkrets) */
     return r;
 }
 
-bool CC_THISCALL S4R_CInputProcessor_SendOrder13A6AndEmpty(game::CInputProcessor *self, int unused)
+bool CC_THISCALL S4R_CInputProcessor_SendCancelWorkshopVehicle(game::CInputProcessor *self, int unused)
 {
-    const bool r = self->SendOrder13A6AndEmpty(unused);
+    const bool r = self->SendCancelWorkshopVehicle(unused);
     S4R_NO_TAIL_JUMP(); /* no tail jump: the thunk must end in its own ret 4 (checkrets) */
     return r;
 }
@@ -2336,9 +2336,9 @@ bool CC_THISCALL S4R_CInputProcessor_SendOrder13BA(game::CInputProcessor *self, 
     return r;
 }
 
-bool CC_THISCALL S4R_CInputProcessor_RemoveSelectedOfKind(game::CInputProcessor *self, const engine::CEvn_Event *source)
+bool CC_THISCALL S4R_CInputProcessor_RemoveSelectedByHealth(game::CInputProcessor *self, const engine::CEvn_Event *source)
 {
-    const bool r = self->RemoveSelectedOfKind(*source);
+    const bool r = self->RemoveSelectedByHealth(*source);
     S4R_NO_TAIL_JUMP(); /* no tail jump: the thunk must end in its own ret 4 (checkrets) */
     return r;
 }
@@ -2378,16 +2378,16 @@ bool CC_THISCALL S4R_CInputProcessor_SendOrder1392ForEach(game::CInputProcessor 
     return r;
 }
 
-bool CC_THISCALL S4R_CInputProcessor_SendOrder13B9ForEachAndEmpty(game::CInputProcessor *self, int unused)
+bool CC_THISCALL S4R_CInputProcessor_SendDestroyVehicles(game::CInputProcessor *self, int unused)
 {
-    const bool r = self->SendOrder13B9ForEachAndEmpty(unused);
+    const bool r = self->SendDestroyVehicles(unused);
     S4R_NO_TAIL_JUMP(); /* no tail jump: the thunk must end in its own ret 4 (checkrets) */
     return r;
 }
 
-bool CC_THISCALL S4R_CInputProcessor_SendSelectionCentroid(game::CInputProcessor *self, int unused)
+bool CC_THISCALL S4R_CInputProcessor_CenterViewOnSelection(game::CInputProcessor *self, int unused)
 {
-    const bool r = self->SendSelectionCentroid(unused);
+    const bool r = self->CenterViewOnSelection(unused);
     S4R_NO_TAIL_JUMP(); /* no tail jump: the thunk must end in its own ret 4 (checkrets) */
     return r;
 }
@@ -2406,23 +2406,23 @@ bool CC_THISCALL S4R_CInputProcessor_SendEvent260AndRegister(game::CInputProcess
     return r;
 }
 
-bool CC_THISCALL S4R_CInputProcessor_SendPositionLogic(game::CInputProcessor *self, const engine::CEvn_Event *source)
+bool CC_THISCALL S4R_CInputProcessor_SendPlaceBuilding(game::CInputProcessor *self, const engine::CEvn_Event *source)
 {
-    const bool r = self->SendPositionLogic(*source);
+    const bool r = self->SendPlaceBuilding(*source);
     S4R_NO_TAIL_JUMP(); /* no tail jump: the thunk must end in its own ret 4 (checkrets) */
     return r;
 }
 
-uint32_t CC_CDECL S4R_CInputProcessor_FindOwnedNearCursor(void)
+uint32_t CC_CDECL S4R_CInputProcessor_FindOwnEcoSectorAtCursor(void)
 {
-    const uint32_t r = game::CInputProcessor::FindOwnedNearCursor();
+    const uint32_t r = game::CInputProcessor::FindOwnEcoSectorAtCursor();
     S4R_NO_TAIL_JUMP(); /* no tail jump: the thunk must end in its own ret (checkrets) */
     return r;
 }
 
-bool CC_THISCALL S4R_CInputProcessor_SendOrder13A5AtCursor(game::CInputProcessor *self, const engine::CEvn_Event *source)
+bool CC_THISCALL S4R_CInputProcessor_SendTransportPriority(game::CInputProcessor *self, const engine::CEvn_Event *source)
 {
-    const bool r = self->SendOrder13A5AtCursor(source);
+    const bool r = self->SendTransportPriority(source);
     S4R_NO_TAIL_JUMP(); /* no tail jump: the thunk must end in its own ret 4 (checkrets) */
     return r;
 }
@@ -2447,16 +2447,16 @@ bool CC_THISCALL S4R_CInputProcessor_SendOrder138AOrDispatch(game::CInputProcess
     return r;
 }
 
-bool CC_THISCALL S4R_CInputProcessor_EnterModeFour(game::CInputProcessor *self, const engine::CEvn_Event *source)
+bool CC_THISCALL S4R_CInputProcessor_EnterBuildingPlacement(game::CInputProcessor *self, const engine::CEvn_Event *source)
 {
-    const bool r = self->EnterModeFour(*source);
+    const bool r = self->EnterBuildingPlacement(*source);
     S4R_NO_TAIL_JUMP(); /* no tail jump: the thunk must end in its own ret 4 (checkrets) */
     return r;
 }
 
-bool CC_THISCALL S4R_CInputProcessor_SendSelectionCopy139D(game::CInputProcessor *self, int unused)
+bool CC_THISCALL S4R_CInputProcessor_SendDismissSpecialists(game::CInputProcessor *self, int unused)
 {
-    const bool r = self->SendSelectionCopy139D(unused);
+    const bool r = self->SendDismissSpecialists(unused);
     S4R_NO_TAIL_JUMP(); /* no tail jump: the thunk must end in its own ret 4 (checkrets) */
     return r;
 }
@@ -2475,89 +2475,89 @@ bool CC_THISCALL S4R_CInputProcessor_ApplySelectionAction(game::CInputProcessor 
     return r;
 }
 
-bool CC_THISCALL S4R_CInputProcessor_SendSelectionBuffer1396(game::CInputProcessor *self, engine::CEvn_Event *source)
+bool CC_THISCALL S4R_CInputProcessor_SendMoveOrder(game::CInputProcessor *self, engine::CEvn_Event *source)
 {
-    const bool r = self->SendSelectionBuffer1396(*source);
+    const bool r = self->SendMoveOrder(*source);
     S4R_NO_TAIL_JUMP(); /* no tail jump: the thunk must end in its own ret 4 (checkrets) */
     return r;
 }
 
-bool CC_THISCALL S4R_CInputProcessor_SendSelectionBufferAll(game::CInputProcessor *self, engine::CEvn_Event *source)
+bool CC_THISCALL S4R_CInputProcessor_SendMoveOrderMode8(game::CInputProcessor *self, engine::CEvn_Event *source)
 {
-    const bool r = self->SendSelectionBufferAll(*source);
+    const bool r = self->SendMoveOrderMode8(*source);
     S4R_NO_TAIL_JUMP(); /* no tail jump: the thunk must end in its own ret 4 (checkrets) */
     return r;
 }
 
-bool CC_THISCALL S4R_CInputProcessor_SendSelectionBufferNegative(game::CInputProcessor *self, engine::CEvn_Event *source)
+bool CC_THISCALL S4R_CInputProcessor_SendMoveOrderWithoutPosition(game::CInputProcessor *self, engine::CEvn_Event *source)
 {
-    const bool r = self->SendSelectionBufferNegative(*source);
+    const bool r = self->SendMoveOrderWithoutPosition(*source);
     S4R_NO_TAIL_JUMP(); /* no tail jump: the thunk must end in its own ret 4 (checkrets) */
     return r;
 }
 
-bool CC_THISCALL S4R_CInputProcessor_SendNearestSettlerOrder(game::CInputProcessor *self, engine::CEvn_Event *source)
+bool CC_THISCALL S4R_CInputProcessor_SendCastSpell(game::CInputProcessor *self, engine::CEvn_Event *source)
 {
-    const bool r = self->SendNearestSettlerOrder(*source);
+    const bool r = self->SendCastSpell(*source);
     S4R_NO_TAIL_JUMP(); /* no tail jump: the thunk must end in its own ret 4 (checkrets) */
     return r;
 }
 
-bool CC_THISCALL S4R_CInputProcessor_SelectNextSettlerOrder(game::CInputProcessor *self, const engine::CEvn_Event *source)
+bool CC_THISCALL S4R_CInputProcessor_SelectNextVehicle(game::CInputProcessor *self, const engine::CEvn_Event *source)
 {
-    const bool r = self->SelectNextSettlerOrder(source);
+    const bool r = self->SelectNextVehicle(source);
     S4R_NO_TAIL_JUMP(); /* no tail jump: the thunk must end in its own ret 4 (checkrets) */
     return r;
 }
 
-bool CC_THISCALL S4R_CInputProcessor_SelectNextBuildingOrder(game::CInputProcessor *self, const engine::CEvn_Event *source)
+bool CC_THISCALL S4R_CInputProcessor_SelectNextBuilding(game::CInputProcessor *self, const engine::CEvn_Event *source)
 {
-    const bool r = self->SelectNextBuildingOrder(*source, 0x00426090u);
+    const bool r = self->SelectNextBuilding(*source, 0x00426090u);
     S4R_NO_TAIL_JUMP(); /* no tail jump: the thunk must end in its own ret 4 (checkrets) */
     return r;
 }
 
 bool CC_THISCALL S4R_CInputProcessor_SelectNextBuildingOrder_B0C0(game::CInputProcessor *self, const engine::CEvn_Event *source)
 {
-    const bool r = self->SelectNextBuildingOrder(*source, 0x00426040u);
+    const bool r = self->SelectNextBuilding(*source, 0x00426040u);
     S4R_NO_TAIL_JUMP(); /* no tail jump: the thunk must end in its own ret 4 (checkrets) */
     return r;
 }
 
-void CC_STDCALL S4R_CInputProcessor_MarkObjectIconTiles(uint32_t objectId)
+void CC_STDCALL S4R_CInputProcessor_MarkWorkingAreaCells(uint32_t objectId)
 {
-    game::CInputProcessor::MarkObjectIconTiles(objectId);
+    game::CInputProcessor::MarkWorkingAreaCells(objectId);
 }
 
-bool CC_THISCALL S4R_CInputProcessor_EnterIconModeForBuilding(game::CInputProcessor *self, const engine::CEvn_Event *source)
+bool CC_THISCALL S4R_CInputProcessor_ShowWorkingArea(game::CInputProcessor *self, const engine::CEvn_Event *source)
 {
-    const bool r = self->EnterIconModeForBuilding(*source);
+    const bool r = self->ShowWorkingArea(*source);
     S4R_NO_TAIL_JUMP(); /* no tail jump: the thunk must end in its own ret 4 (checkrets) */
     return r;
 }
 
-bool CC_STDCALL S4R_CInputProcessor_FindTileNearObject(uint32_t objectId, int32_t *x, int32_t *y)
+bool CC_STDCALL S4R_CInputProcessor_FindWorkingAreaCell(uint32_t objectId, int32_t *x, int32_t *y)
 {
-    return game::CInputProcessor::FindTileNearObject(objectId, x, y);
+    return game::CInputProcessor::FindWorkingAreaCell(objectId, x, y);
 }
 
-bool CC_THISCALL S4R_CInputProcessor_SelectNearestTileOrder(game::CInputProcessor *self, const engine::CEvn_Event *source)
+bool CC_THISCALL S4R_CInputProcessor_SendWorkingArea(game::CInputProcessor *self, const engine::CEvn_Event *source)
 {
-    const bool r = self->SelectNearestTileOrder(*source);
+    const bool r = self->SendWorkingArea(*source);
     S4R_NO_TAIL_JUMP(); /* no tail jump: the thunk must end in its own ret 4 (checkrets) */
     return r;
 }
 
-bool CC_THISCALL S4R_CInputProcessor_SendBuildingPairOrder(game::CInputProcessor *self, const engine::CEvn_Event *source)
+bool CC_THISCALL S4R_CInputProcessor_SendTradeDestination(game::CInputProcessor *self, const engine::CEvn_Event *source)
 {
-    const bool r = self->SendBuildingPairOrder(*source);
+    const bool r = self->SendTradeDestination(*source);
     S4R_NO_TAIL_JUMP(); /* no tail jump: the thunk must end in its own ret 4 (checkrets) */
     return r;
 }
 
-bool CC_THISCALL S4R_CInputProcessor_SetBoxFromPositions(game::CInputProcessor *self, const engine::CEvn_Event *source)
+bool CC_THISCALL S4R_CInputProcessor_BeginBoxSelection(game::CInputProcessor *self, const engine::CEvn_Event *source)
 {
-    const bool r = self->SetBoxFromPositions(*source);
+    const bool r = self->BeginBoxSelection(*source);
     S4R_NO_TAIL_JUMP(); /* no tail jump: the thunk must end in its own ret 4 (checkrets) */
     return r;
 }
@@ -2583,36 +2583,36 @@ bool CC_THISCALL S4R_CInputProcessor_SelectPickedObject(game::CInputProcessor *s
     return r;
 }
 
-bool CC_THISCALL S4R_CInputProcessor_AppendFlaggedGroup(game::CInputProcessor *self, const engine::CEvn_Event *source)
+bool CC_THISCALL S4R_CInputProcessor_SelectGroup(game::CInputProcessor *self, const engine::CEvn_Event *source)
 {
-    const bool r = self->AppendFlaggedGroup(*source);
+    const bool r = self->SelectGroup(*source);
     S4R_NO_TAIL_JUMP(); /* no tail jump: the thunk must end in its own ret 4 (checkrets) */
     return r;
 }
 
-bool CC_THISCALL S4R_CInputProcessor_SendRingCounts(game::CInputProcessor *self, const engine::CEvn_Event *source)
+bool CC_THISCALL S4R_CInputProcessor_SendSupplyPriorities(game::CInputProcessor *self, const engine::CEvn_Event *source)
 {
-    const bool r = self->SendRingCounts(*source);
+    const bool r = self->SendSupplyPriorities(*source);
     S4R_NO_TAIL_JUMP(); /* no tail jump: the thunk must end in its own ret 4 (checkrets) */
     return r;
 }
 
-bool CC_THISCALL S4R_CInputProcessor_SendSelectedIds(game::CInputProcessor *self, const engine::CEvn_Event *source)
+bool CC_THISCALL S4R_CInputProcessor_SendStoreGroup(game::CInputProcessor *self, const engine::CEvn_Event *source)
 {
-    const bool r = self->SendSelectedIds(*source);
+    const bool r = self->SendStoreGroup(*source);
     S4R_NO_TAIL_JUMP(); /* no tail jump: the thunk must end in its own ret 4 (checkrets) */
     return r;
 }
 
-void CC_THISCALL S4R_CInputProcessor_CallUpdateClearFlag34(game::CInputProcessor *self)
+void CC_THISCALL S4R_CInputProcessor_FinishBoxSelection(game::CInputProcessor *self)
 {
-    self->CallUpdateClearFlag34();
+    self->FinishBoxSelection();
     S4R_NO_TAIL_JUMP(); /* no tail jump: the thunk must end in its own ret (checkrets) */
 }
 
-void CC_THISCALL S4R_CInputProcessor_UpdateKeyedSelection(game::CInputProcessor *self)
+void CC_THISCALL S4R_CInputProcessor_ApplyBoxSelection(game::CInputProcessor *self)
 {
-    self->UpdateKeyedSelection();
+    self->ApplyBoxSelection();
     S4R_NO_TAIL_JUMP(); /* no tail jump: the thunk must end in its own ret (checkrets) */
 }
 
@@ -2622,9 +2622,9 @@ void CC_THISCALL S4R_CInputProcessor_RunUpdatePump(game::CInputProcessor *self)
     S4R_NO_TAIL_JUMP(); /* no tail jump: the thunk must end in its own ret (checkrets) */
 }
 
-bool CC_THISCALL S4R_CInputProcessor_InsertTileWindow(game::CInputProcessor *self, uint32_t player, uint32_t pos, uint32_t flag)
+bool CC_THISCALL S4R_CInputProcessor_ScanBuildingSites(game::CInputProcessor *self, uint32_t player, uint32_t pos, uint32_t flag)
 {
-    const bool r = self->InsertTileWindow(player, pos, flag);
+    const bool r = self->ScanBuildingSites(player, pos, flag);
     S4R_NO_TAIL_JUMP(); /* no tail jump: the thunk must end in its own ret 0xC (checkrets) */
     return r;
 }
@@ -2632,11 +2632,11 @@ bool CC_THISCALL S4R_CInputProcessor_InsertTileWindow(game::CInputProcessor *sel
 
 namespace game {
 
-/* 0x4AF740 (hover step; thiscall, no arguments; ret 0): the cell under the cursor. Called by UpdateSelectionMode (0x4AF680).
+/* 0x4AF740 (hover step; thiscall, no arguments; ret 0): the cell under the cursor. Called by UpdateSiteScan (0x4AF680).
    A changed cell first records the old cell (0x4B0940, boundary) when this+0x1C is set, then inserts the value of the new cell and of
    its six neighbours into the icon map. The tail sets the icon of the cell (10..17 or 74) and shows the gfx marker and the building image.
    On an unchanged cell the tail still runs, as in the original (0x4AF7FB -> 0x4AF976). */
-void CInputProcessor::HoverStep()
+void CInputProcessor::UpdateSiteCursor()
 {
     const uint32_t bound = MapSize();
     /* gate: the cached cell must lie inside [0, bound) on both axes, else it is reset to (0, 0) */
@@ -2738,9 +2738,9 @@ void CInputProcessor::HoverStep()
 
 } // namespace game
 
-void CC_THISCALL S4R_CInputProcessor_HoverStep(game::CInputProcessor *self)
+void CC_THISCALL S4R_CInputProcessor_UpdateSiteCursor(game::CInputProcessor *self)
 {
-    self->HoverStep();
+    self->UpdateSiteCursor();
 }
 
 
@@ -2752,7 +2752,7 @@ namespace game {
    kind byte 8) whose 0x4A9790 value equals this+0x4C and whose record word (0x9040FC + 20 * tile word) equals the kind word 0x794F08
    gets flag 0x200, and its id (word +8) is appended to the selection vector 0x794C08 (InsertN). Gates: the vector holds 100 ids or more,
    or this+0x4C is 0x10000 with ids present, or the kind word is not positive. The loop ends after 100 ids or after an object of kind 8. */
-void CInputProcessor::SelectSpiralObjects(int32_t x, int32_t y)
+void CInputProcessor::SelectSameKindAround(int32_t x, int32_t y)
 {
     const uint32_t player = LocalPlayerIndex();
     if (selectedIds.first != nullptr && selectedIds.Size() >= static_cast<unsigned>(kMaxSelected)) {
@@ -2817,16 +2817,16 @@ void CInputProcessor::SelectSpiralObjects(int32_t x, int32_t y)
 
 } // namespace game
 
-void CC_THISCALL S4R_CInputProcessor_SelectSpiralObjects(game::CInputProcessor *self, int32_t x, int32_t y)
+void CC_THISCALL S4R_CInputProcessor_SelectSameKindAround(game::CInputProcessor *self, int32_t x, int32_t y)
 {
-    self->SelectSpiralObjects(x, y);
+    self->SelectSameKindAround(x, y);
 }
 
 
 namespace game {
 
 /* 0x4AED70 (pick; thiscall, x and y stack arguments, ret 8; returns the picked object id or 0). Callers: SelectAtPosition (0x4AC900)
-   and UpdateSelectionMode's neighbour (0x4AC6D0), through a pointer. Loop A (count = word 0x66E5C6 + 1 offsets of the spiral table
+   and UpdateSiteScan's neighbour (0x4AC6D0), through a pointer. Loop A (count = word 0x66E5C6 + 1 offsets of the spiral table
    at 0x66E6ED) calls 0x442240 for each object of the player with flags 0x6000 inside the map. The candidate list is then built by
    0x4AEBE0 (boundary). A found id is returned after 0x434930 (boundary; a no-op on disk) and the free of the list begin (0x5AFEF6).
    Otherwise loop B (count = word 0x66E5D2 + 1) takes the first id of the map 0x681E08 (or 0x6829A4 when that is zero) that is an object

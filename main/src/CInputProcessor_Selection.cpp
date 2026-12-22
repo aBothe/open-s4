@@ -142,26 +142,26 @@ bool CInputProcessor::SelectKindInSector(int kind, uint32_t sector)
 
 /* 0x4AF680 (thiscall, no arguments; ret): the selection state machine (see the header). The position is the packed (x, y) at
    +0x10 (the original reads it as one dword). */
-void CInputProcessor::UpdateSelectionMode()
+void CInputProcessor::UpdateSiteScan()
 {
     const int player = game::CPlayerManager::LocalPlayer();
     const int pos = static_cast<int>(modeArgument);
     switch (selectionMode) {
-    case kModePress:
+    case kScanStart:
         FUN_004afb20_SelectionStep(this, player, pos, 1);
-        selectionMode = kModeHold;
+        selectionMode = kScanRun;
         return;
-    case kModeHold:
+    case kScanRun:
         if (FUN_004afb20_SelectionStep(this, player, pos, 0) == 0) {
             FUN_004af740(this);
             return;
         }
-        selectionMode = kModeRelease;
+        selectionMode = kScanRepeat;
         ScanDone() = 1;
         ScanRepeatCounter() = 0;
         FUN_004af740(this);
         return;
-    case kModeRelease: {
+    case kScanRepeat: {
         const int counter = ScanRepeatCounter() + 1;
         ScanRepeatCounter() = counter;
         if (counter > 5) {
@@ -300,9 +300,9 @@ bool CC_THISCALL S4R_CInputProcessor_SelectKindInSector(game::CInputProcessor *s
     return r;
 }
 
-void CC_THISCALL S4R_CInputProcessor_UpdateSelectionMode(game::CInputProcessor *self)
+void CC_THISCALL S4R_CInputProcessor_UpdateSiteScan(game::CInputProcessor *self)
 {
-    self->UpdateSelectionMode();
+    self->UpdateSiteScan();
     S4R_NO_TAIL_JUMP(); /* no tail jump: the thunk must end in its own ret (checkrets) */
 }
 
