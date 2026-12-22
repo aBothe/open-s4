@@ -15,10 +15,12 @@
  */
 #include "s4.h"
 #include "game/objects/ObjectBase.hpp"
-#include "game/EntityLoad.hpp"
-#include "game/CObjectList.hpp"
+#include "game/persistence/EntityLoad.hpp"
+#include "game/simulation/CObjectList.hpp"
 #include "msvc6_stream.h"
 #include "game/objects/ObjectKind.hpp"
+
+using game::persistence::ThrowInvalidEntityVersion;
 
 namespace game::simulation {
 

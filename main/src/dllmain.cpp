@@ -18,7 +18,7 @@
  * MSVC-ABI C++ initializer table (.CRT$XCU) is not run by the MinGW DLL startup.
  */
 #include "s4.h"
-#include "game/CObjectList.hpp"
+#include "game/simulation/CObjectList.hpp"
 #include "game/CGameClock.hpp"
 #include "util/CRandom.hpp"
 #include "util/ByteRanges.hpp"
@@ -138,7 +138,7 @@
 #include "game/objects/CShadowHerb.hpp"
 #include "game/objects/CStone.hpp"
 #include "game/objects/CHive.hpp"
-#include "game/CNotifyExceptMushroomfarmer.hpp"
+#include "game/simulation/CNotifyExceptMushroomfarmer.hpp"
 #include "util/MinHeap.hpp"
 #include "game/map/HexDistance.hpp"
 #include "game/ai/darktribe/SAIKindIterator.hpp"
@@ -152,11 +152,11 @@
 #include "game/CGameType.hpp"
 #include "game/map/CFogging.hpp"
 #include "game/CHJBMgr.hpp"
-#include "game/CLogic.hpp"
-#include "game/CMapHeader.hpp"
-#include "game/CBuildingLists.hpp"
+#include "game/simulation/CLogic.hpp"
+#include "game/map/CMapHeader.hpp"
+#include "game/buildings/CBuildingLists.hpp"
 #include "game/CScreenManager.hpp"
-#include "game/CStatistic.hpp"
+#include "game/statistics/CStatistic.hpp"
 #include "game/CSystemEventHandler.hpp"
 #include "game/CTextScroller.hpp"
 #include "game/InstallationCheck.hpp"
@@ -174,11 +174,11 @@
 #include "game/objects/CCart.hpp"
 #include "game/objects/CWheeler.hpp"
 #include "game/map/BlockList.hpp"
-#include "game/FlyingEntityBuckets.hpp"
+#include "game/simulation/FlyingEntityBuckets.hpp"
 #include "game/AlertSlots.hpp"
 #include "game/objects/CBuilding.hpp"
 #include "game/objects/CPile.hpp"
-#include "game/CPileManager.hpp"
+#include "game/simulation/CPileManager.hpp"
 #include "game/info/CInfoRecord.hpp"
 #include "game/info/CPlayerInfo.hpp"
 #include "game/info/CInstallationInfo.hpp"
@@ -272,10 +272,10 @@
 #include "game/info/CInfoExchangeEx.hpp"
 #include "game/info/CInfoExchangeInt.hpp"
 #include "game/info/CMagicSpellSideBarInfo.hpp"
-#include "game/PileRoleOwner.hpp"
+#include "game/simulation/PileRoleOwner.hpp"
 #include "game/roles/piles/PileRoleFactory.hpp"
 #include "game/map/CellRecordMap.hpp"
-#include "game/CBuildingLists.hpp"
+#include "game/buildings/CBuildingLists.hpp"
 #include "game/objects/MovingEntity.hpp"
 #include "game/StateList.hpp"
 #include "game/animals/AnimalPool.hpp"
@@ -318,22 +318,22 @@
 #include "game/roles/settlers/CHunterRole.hpp"
 #include "game/roles/settlers/CPioneerRole.hpp"
 #include "game/roles/GoalTable.hpp"
-#include "game/CSettlers.hpp"
-#include "game/CDecoObjects.hpp"
+#include "game/simulation/CSettlers.hpp"
+#include "game/simulation/CDecoObjects.hpp"
 #include "io/PackedEncoder.hpp"
 
 /* 0x4c1eb0 (cdecl, three arguments; ret 0): the thunk of game::savegame::CopyWide (SaveLoader.cpp), which returns dst */
 wchar_t *S4R_SaveLoader_CopyWide(wchar_t *dst, const wchar_t *src, unsigned n);
 #include "game/CFerrySearch.hpp"
 #include "game/roles/CEventHelper.hpp"
-#include "game/CPersistenceRegistry.hpp"
+#include "game/persistence/CPersistenceRegistry.hpp"
 #include "game/roles/ISettlerRole.hpp"
 #include "game/jobs/CJobGate.hpp"
 #include "game/objects/CBuilding.hpp"
-#include "game/CMapObjectMgr.hpp"
+#include "game/simulation/CMapObjectMgr.hpp"
 #include "msvc6_deque.h"
 #include "msvc6_ehvec.h"
-#include "game/CSettlers.hpp"
+#include "game/simulation/CSettlers.hpp"
 #include "game/garrison/CGarrisonSlot.hpp"
 #include "game/garrison/CGarrisonPlan.hpp"
 #include "game/roles/CLookupResult.hpp"
@@ -383,29 +383,29 @@ wchar_t *S4R_SaveLoader_CopyWide(wchar_t *dst, const wchar_t *src, unsigned n);
 #include "game/roles/piles/CStoragePileRole.hpp"
 #include "game/roles/settlers/CSlaveRole.hpp"
 #include "game/roles/settlers/CTowerSoldier.hpp"
-#include "game/EntityTaskList.hpp"
-#include "game/ObjectTaskDispatch.hpp"
-#include "game/KeyPairList.hpp"
-#include "game/ObjectByteFields.hpp"
-#include "game/ObjectTaskArm.hpp"
-#include "game/TaskOwnerFields.hpp"
-#include "game/ObjectTaskNoOp.hpp"
-#include "game/ObjectTaskRelease.hpp"
-#include "game/KeyPairCount.hpp"
-#include "game/ObjectFlag13D.hpp"
+#include "game/tasks/EntityTaskList.hpp"
+#include "game/tasks/ObjectTaskDispatch.hpp"
+#include "game/tasks/KeyPairList.hpp"
+#include "game/simulation/ObjectByteFields.hpp"
+#include "game/tasks/ObjectTaskArm.hpp"
+#include "game/tasks/TaskOwnerFields.hpp"
+#include "game/tasks/ObjectTaskNoOp.hpp"
+#include "game/tasks/ObjectTaskRelease.hpp"
+#include "game/tasks/KeyPairCount.hpp"
+#include "game/simulation/ObjectFlag13D.hpp"
 #include "game/ai/taskforce/CAITaskForceMember.hpp"
 #include "game/RecordListRelease.hpp"
-#include "game/OwnerNotify.hpp"
-#include "game/NearestObject.hpp"
-#include "game/ArmTask.hpp"
-#include "game/ObjectIdList.hpp"
-#include "game/BucketUnlink.hpp"
-#include "game/RemoveFromOwnerBucket.hpp"
-#include "game/ReleaseObjectTasks.hpp"
-#include "game/KeyPairRemoveKindOne.hpp"
+#include "game/simulation/OwnerNotify.hpp"
+#include "game/simulation/NearestObject.hpp"
+#include "game/tasks/ArmTask.hpp"
+#include "game/simulation/ObjectIdList.hpp"
+#include "game/simulation/BucketUnlink.hpp"
+#include "game/simulation/RemoveFromOwnerBucket.hpp"
+#include "game/tasks/ReleaseObjectTasks.hpp"
+#include "game/tasks/KeyPairRemoveKindOne.hpp"
 #include "game/map/CellObjectList.hpp"
-#include "game/TaskEntryList.hpp"
-#include "game/LoadObjectByKind.hpp"
+#include "game/tasks/TaskEntryList.hpp"
+#include "game/persistence/LoadObjectByKind.hpp"
 #include "game/objects/IFlyingEntity.hpp"
 #include "game/roles/settlers/CShamanRole.hpp"
 #include "game/roles/settlers/CSoldierRole.hpp"
@@ -457,12 +457,12 @@ wchar_t *S4R_SaveLoader_CopyWide(wchar_t *dst, const wchar_t *src, unsigned n);
 #include "game/map/TileWalkQueue.hpp"
 #include "game/map/TileLinks.hpp"
 #include "game/map/TileRecord.hpp"
-#include "game/CEntityEvent.hpp"
+#include "game/tasks/CEntityEvent.hpp"
 #include "game/roles/CHJBRole.hpp"
 #include "util/Adler32.hpp"
 #include "game/CPlayerGameData.hpp"
 #include "game/CPlayerManager.hpp"
-#include "game/CStatisticArchive.hpp"
+#include "game/statistics/CStatisticArchive.hpp"
 #include "util/CBBObject.hpp"
 #include "util/DwordVector.hpp"
 #include "util/SUShortVector.hpp"
@@ -470,7 +470,7 @@ wchar_t *S4R_SaveLoader_CopyWide(wchar_t *dst, const wchar_t *src, unsigned n);
 #include "io/stream/CMemStream.hpp"
 #include "game/savegame/SaveEntry.hpp"
 #include "game/map/CellIndex.hpp"
-#include "game/CEntityTask.hpp"
+#include "game/tasks/CEntityTask.hpp"
 #include "game/GameState.hpp"
 
 using game::CGameStateHandler;
@@ -1808,8 +1808,8 @@ static const hooks::Hook kHooks[] = {
     {0x0050BB90, {0x8B, 0x41, 0x0C, 0x8B, 0x51}, (void *)S4R_CBitCursor_Advance, "game::ai::CBitCursor::Advance (0x50BB90)"},
     {0x0050C330, {0x56, 0x8B, 0xF1, 0xE8, 0x38}, (void *)S4R_CBuildingKindCursor_Begin, "game::ai::CBuildingKindCursor::Begin (0x50C330)"},
     {0x0050C370, {0x56, 0x8B, 0xF1, 0x8B, 0x46}, (void *)S4R_CBuildingKindCursor_Next, "game::ai::CBuildingKindCursor::Next (0x50C370)"},
-    {0x00426090, {0x8B, 0x44, 0x24, 0x04, 0x56}, (void *)S4R_CBuildingLists_NextObject, "game::simulation::CBuildingLists::NextObject (0x426090)"},
-    {0x00426040, {0x8B, 0x44, 0x24, 0x04, 0x56}, (void *)S4R_CBuildingLists_CurrentObject, "game::simulation::CBuildingLists::CurrentObject (0x426040)"},
+    {0x00426090, {0x8B, 0x44, 0x24, 0x04, 0x56}, (void *)S4R_CBuildingLists_NextObject, "game::buildings::CBuildingLists::NextObject (0x426090)"},
+    {0x00426040, {0x8B, 0x44, 0x24, 0x04, 0x56}, (void *)S4R_CBuildingLists_CurrentObject, "game::buildings::CBuildingLists::CurrentObject (0x426040)"},
     {0x00509650, {0x8B, 0x44, 0x24, 0x04, 0x8B}, (void *)S4R_FindPathCost, "game::astar::FindPathCost (0x509650)"},
     {0x0051BCA0, {0x56, 0x57, 0x8B, 0xC1, 0x8B}, (void *)S4R_AxisDistance, "game::astar::AxisDistance (0x51BCA0)"},
     {0x0050DE60, {0x8B, 0x44, 0x24, 0x04, 0x53}, (void *)S4R_WeightPolynomials_Sum, "game::astar::WeightPolynomials::Sum (0x50DE60)"},
@@ -1873,14 +1873,14 @@ static const hooks::Hook kHooks[] = {
     {0x004504B0, {0x33, 0xC0, 0x66, 0x8B, 0x41}, (void *)S4R_ISettlerRole_Word22ObjectPos, "game::roles::ISettlerRole::Word22ObjectPos (0x4504B0; thiscall; ret 0)"},
     {0x00452AC0, {0x8B, 0x44, 0x24, 0x04, 0x56}, (void *)S4R_CSaboteurRole_BeginWalk, "game::roles::settlers::CSaboteurRole::BeginWalk (0x452AC0; thiscall; ret 4)"},
     {0x00433271, {0x33, 0xC0, 0x8A, 0x81, 0x80}, (void *)S4R_CMilitaryBuildingRole_ReturnField180, "game::roles::buildings::CMilitaryBuildingRole::ReturnField180 (0x433271; thiscall; ret 4)"},
-    {0x0046B300, {0x57, 0x8B, 0x7C, 0x24, 0x0C}, (void *)S4R_CEntityTask_FillRange, "game::simulation::CEntityTask::FillRange (0x46B300; stdcall; ret 0xC)"},
+    {0x0046B300, {0x57, 0x8B, 0x7C, 0x24, 0x0C}, (void *)S4R_CEntityTask_FillRange, "game::tasks::CEntityTask::FillRange (0x46B300; stdcall; ret 0xC)"},
     {0x004B7A90, {0x8B, 0x44, 0x24, 0x04, 0x8B}, (void *)S4R_CObjectList_BuildingOfGroupWithoutField14Bit4000000, "game::simulation::CObjectList::BuildingOfGroupWithoutField14Bit4000000 (0x4B7A90; cdecl; ret 0)"},
     {0x0042B2A0, {0x8B, 0x44, 0x24, 0x08, 0x83}, (void *)S4R_CBuildingSiteRole_SetSiteSlotAndSize, "game::roles::buildings::CBuildingSiteRole::SetSiteSlotAndSize (0x42B2A0; thiscall; ret 8)"},
     {0x0041BF80, {0x8B, 0x4C, 0x24, 0x04, 0x8B}, (void *)S4R_IPileRole_RemoveWhenEmpty, "game::roles::IPileRole::RemoveWhenEmpty (0x41BF80; thiscall; ret 8)"},
     {0x0041C020, {0x56, 0x8B, 0x74, 0x24, 0x08}, (void *)S4R_IPileRole_ReseatInCellList, "game::roles::IPileRole::ReseatInCellList (0x41C020; thiscall; ret 0xC)"},
     {0x0041BF50, {0x8B, 0x4C, 0x24, 0x04, 0x8B}, (void *)S4R_IPileRole_FamilyListStep, "game::roles::IPileRole::FamilyListStep (0x41BF50; thiscall; ret 8)"},
     {0x00432F40, {0x8B, 0x44, 0x24, 0x04, 0x56}, (void *)S4R_CMilitaryBuildingRole_BaseStep, "game::roles::buildings::CMilitaryBuildingRole::BaseStep (0x432F40; thiscall; ret 4)"},
-    {0x0046B2C0, {0x53, 0x8B, 0x5C, 0x24, 0x0C}, (void *)S4R_CEntityTask_CopyRange, "game::simulation::CEntityTask::CopyRange (0x46B2C0; stdcall; ret 0xC)"},
+    {0x0046B2C0, {0x53, 0x8B, 0x5C, 0x24, 0x0C}, (void *)S4R_CEntityTask_CopyRange, "game::tasks::CEntityTask::CopyRange (0x46B2C0; stdcall; ret 0xC)"},
     {0x004F1C30, {0x8B, 0x44, 0x24, 0x04, 0x83}, (void *)S4R_CMapGeneratorHost_SetTablePair, "CMapGeneratorHost::SetTablePair (0x4F1C30; thiscall; ret 0xC)"},
     {0x00431150, {0x8B, 0x44, 0x24, 0x04, 0x56}, (void *)S4R_CAIConfigInt_Construct, "game::ai::config::CAIConfigInt::Construct (0x431150; thiscall; ret 8)"},
     {0x00572E40, {0x56, 0x8B, 0xF1, 0xE8, 0x18}, (void *)S4R_CClientList_ScalarDeleting, "CClientList::ScalarDeleting (0x572E40; thiscall; ret 4)"},
@@ -1888,10 +1888,10 @@ static const hooks::Hook kHooks[] = {
     {0x00516480, {0x8B, 0x44, 0x24, 0x0C, 0x8B}, (void *)S4R_CAITaskForceSquad_Construct, "game::ai::taskforce::CAITaskForceSquad::Construct (0x516480; thiscall; ret 0xC)"},
     {0x00516A80, {0x8B, 0x44, 0x24, 0x0C, 0x8B}, (void *)S4R_CAITaskForcePriests_Construct, "game::ai::taskforce::CAITaskForcePriests::Construct (0x516A80; thiscall; ret 0xC)"},
     {0x0041F880, {0x8A, 0x41, 0x20, 0x56, 0x24}, (void *)S4R_CBuilding_AfterLoadStep, "game::simulation::CBuilding::AfterLoadStep (0x41F880; thiscall; ret 0)"},
-    {0x004B91A0, {0x8B, 0x44, 0x24, 0x04, 0x56}, (void *)S4R_CStatistic_CountPlayerSlot, "game::simulation::CStatistic::CountPlayerSlot (0x4B91A0; thiscall; ret 8)"},
+    {0x004B91A0, {0x8B, 0x44, 0x24, 0x04, 0x56}, (void *)S4R_CStatistic_CountPlayerSlot, "game::statistics::CStatistic::CountPlayerSlot (0x4B91A0; thiscall; ret 8)"},
     {0x0040EA50, {0x8B, 0x4C, 0x24, 0x04, 0x85}, (void *)S4R_CDecoObjects_DeleteCellObject, "game::simulation::CDecoObjects::DeleteCellObject (0x40EA50; stdcall; ret 4)"},
     {0x00508F80, {0x8B, 0x44, 0x24, 0x04, 0x8D}, (void *)S4R_CPlayerManager_Race, "game::CPlayerManager::Race (0x508F80; cdecl; ret 0)"},
-    {0x00426100, {0x8B, 0x54, 0x24, 0x0C, 0x56}, (void *)S4R_CBuildingLists_PushFront, "game::simulation::CBuildingLists::PushFront (0x426100; thiscall; ret 0xC)"},
+    {0x00426100, {0x8B, 0x54, 0x24, 0x0C, 0x56}, (void *)S4R_CBuildingLists_PushFront, "game::buildings::CBuildingLists::PushFront (0x426100; thiscall; ret 0xC)"},
     {0x00426D90, {0x83, 0xEC, 0x0C, 0x8B, 0x54}, (void *)S4R_CBuildingLists_SiteHeightError426D90, "CBuildingLists::SiteHeightError (0x426D90; thiscall; six args; ret 0x18)"},
     {0x00427E30, {0x83, 0xEC, 0x24, 0x53, 0x55}, (void *)S4R_CBuildingLists_SiteFit427E30, "CBuildingLists::SiteFit (0x427E30; thiscall; five args; ret 0x14)"},
     {0x00427610, {0x83, 0xEC, 0x38, 0xA1, 0xA8}, (void *)S4R_CBuildingLists_FindSite427610, "CBuildingLists::FindSite427610 (0x427610; thiscall; five args x y player kind mode; ret 0x14)"},
@@ -1920,7 +1920,7 @@ static const hooks::Hook kHooks[] = {
     {0x00426950, {0x8B, 0x44, 0x24, 0x08, 0x8B}, (void *)(S4R_ObjectForward426950), "game::objects sub-object forward (00426950 -> 0x43D5E0; cdecl; ret 0)"},
     {0x00426970, {0x8B, 0x44, 0x24, 0x08, 0x8B}, (void *)(S4R_ObjectForward426970), "game::objects sub-object forward (00426970 -> 0x43A630; cdecl; ret 0)"},
     {0x0049C8A0, {0x81, 0xEC, 0xA8, 0x00, 0x00}, (void *)S4R_CEcoSector_CleanUpBuildingNeed49C8A0, "game::ecosector::CEcoSector building need cleanup (0x49C8A0; thiscall; ret 4)"},
-    {0x00426150, {0x8B, 0x44, 0x24, 0x0C, 0x56}, (void *)S4R_CBuildingLists_TakeOut, "game::simulation::CBuildingLists::TakeOut (0x426150; thiscall; ret 0xC)"},
+    {0x00426150, {0x8B, 0x44, 0x24, 0x0C, 0x56}, (void *)S4R_CBuildingLists_TakeOut, "game::buildings::CBuildingLists::TakeOut (0x426150; thiscall; ret 0xC)"},
     {0x00599CB0, {0x8A, 0x44, 0x24, 0x04, 0x56}, (void *)S4R_CConfigManager_ScalarDeleting, "config::CConfigManager::ScalarDeleting (0x599CB0; thiscall; ret 4)"},
     {0x00403B20, {0x56, 0x8B, 0xF1, 0xE8, 0x18}, (void *)S4R_CFile_ScalarDeleting, "io::CFile::ScalarDeleting (0x403B20; thiscall; ret 4)"},
     {0x00572CC0, {0x56, 0x8B, 0xF1, 0xE8, 0xA8}, (void *)S4R_CClient_ScalarDeleting, "game::net::CClient::ScalarDeleting (0x572CC0; thiscall; ret 4)"},
@@ -1928,8 +1928,8 @@ static const hooks::Hook kHooks[] = {
     {0x005891F0, {0x8B, 0x44, 0x24, 0x10, 0x8B}, (void *)io::S4R_PackedBlock, "io::PackedEncoder::Block wrapper (0x5891F0; cdecl; ret 0)"},
     {0x00418530, {0x8A, 0x0D, 0xCC, 0xCD, 0x68}, (void *)S4R_FreeAnimalBlock, "game::animals::FreeBlock (0x418530; cdecl; ret 0)"},
     {0x004C1EB0, {0x8B, 0x44, 0x24, 0x04, 0x56}, (void *)S4R_SaveLoader_CopyWide, "game::savegame::CopyWide (0x4C1EB0; cdecl; three stack arguments; ret 0; returns dst)"},
-    {0x004B9780, {0x8B, 0x44, 0x24, 0x04, 0x56}, (void *)S4R_CStatistic_AddToSlotTable3, "game::simulation::CStatistic::AddToSlotTable3 (0x4B9780; thiscall; three stack arguments; ret 0xC)"},
-    {0x004B8F80, {0x8B, 0x44, 0x24, 0x04, 0x56}, (void *)S4R_CStatistic_AddToSlot, "game::simulation::CStatistic::AddToSlot (0x4B8F80; thiscall; three stack arguments; ret 0xC)"},
+    {0x004B9780, {0x8B, 0x44, 0x24, 0x04, 0x56}, (void *)S4R_CStatistic_AddToSlotTable3, "game::statistics::CStatistic::AddToSlotTable3 (0x4B9780; thiscall; three stack arguments; ret 0xC)"},
+    {0x004B8F80, {0x8B, 0x44, 0x24, 0x04, 0x56}, (void *)S4R_CStatistic_AddToSlot, "game::statistics::CStatistic::AddToSlot (0x4B8F80; thiscall; three stack arguments; ret 0xC)"},
     {0x00434B50, {0x51, 0x56, 0x8B, 0xF1, 0x57}, (void *)S4R_CMineRole_DtorBody, "game::roles::buildings::CMineRole::DtorBody (0x434B50; thiscall; ret 0)"},
     {0x0049C370, {0x8B, 0x44, 0x24, 0x04, 0x56}, (void *)S4R_CEcoSector_StepMode, "game::ecosector::CEcoSector::StepMode (0x49C370; thiscall; two stack arguments; ret 8; eax result)"},
     {0x0049C310, {0xA1, 0xE0, 0xFF, 0x64, 0x00}, (void *)S4R_CEcoSector_KeyValueStep, "game::ecosector::CEcoSector::KeyValueStep (0x49C310; thiscall; two stack arguments; ret 8; eax result)"},
@@ -1968,7 +1968,7 @@ static const hooks::Hook kHooks[] = {
     {0x0050A1A0, {0x8B, 0x4C, 0x24, 0x04, 0x8B}, (void *)S4R_CAIEventQueue_CopyItems, "game::ai::CAIEventQueue::CopyItems (0x50A1A0; stdcall; ret 0xC)"},
     {0x0050A1F0, {0x8B, 0x44, 0x24, 0x08, 0x85}, (void *)S4R_CAIEventQueue_FillItems, "game::ai::CAIEventQueue::FillItems (0x50A1F0; stdcall; ret 0xC)"},
     {0x00487DE0, {0x8B, 0x0D, 0xEC, 0x92, 0x77}, (void *)S4R_ScriptRegFunc, "game::script::ScriptRegFunc (0x487DE0, registers through the current manager)"},
-    {0x00487F30, {0x80, 0x39, 0x00, 0x74, 0x05}, (void *)S4R_AlertSlots_SlotFill, "game::simulation::AlertSlots::Slot::Fill (0x487F30)"},
+    {0x00487F30, {0x80, 0x39, 0x00, 0x74, 0x05}, (void *)S4R_AlertSlots_SlotFill, "game::AlertSlots::Slot::Fill (0x487F30)"},
     {0x005180C0, {0x8B, 0x44, 0x24, 0x04, 0x56}, (void *)S4R_CAIWatchTowers_NextUsed, "CAIWatchTowers::NextUsed (0x5180C0)"},
     {0x00514FC0, {0x8B, 0x54, 0x24, 0x04, 0x8B}, (void *)S4R_SAIOwnerIterator_Begin, "game::ai::SAIOwnerIterator::Begin (0x514FC0)"},
     {0x00508EE0, {0x8B, 0x44, 0x24, 0x04, 0x8B}, (void *)S4R_CAIMain_PlayerKindCount, "CAIMain::PlayerKindCount (0x508EE0)"},
@@ -1989,14 +1989,14 @@ static const hooks::Hook kHooks[] = {
     {0x00485460, {0xE8, 0x4B, 0xFC, 0xFF, 0xFF}, (void *)CGameScriptManager::ScriptIdle, "game::script::CGameScriptManager::ScriptIdle (0x485460; cdecl; ret 0)"},
     {0x0050BBE0, {0x56, 0x8B, 0xF1, 0x8B, 0x06}, (void *)S4R_SAIKindIterator_First, "game::ai::darktribe::SAIKindIterator::First (0x50BBE0; thiscall; ret 0)"},
     {0x005155A0, {0xA1, 0x78, 0x70, 0x80, 0x00}, (void *)S4R_CAITaskForce_CheckGlobalCount, "game::ai::taskforce::CAITaskForce::CheckGlobalCount (0x5155A0)"},
-    {0x004B9240, {0x8B, 0x44, 0x24, 0x04, 0x8D}, (void *)S4R_CStatistic_SettlerEventsClass0, "game::simulation::CStatistic::PlayerSettlerEventsClass0 (0x4B9240)"},
-    {0x004B92A0, {0x8B, 0x44, 0x24, 0x04, 0x8D}, (void *)S4R_CStatistic_SettlerEventsOther, "game::simulation::CStatistic::PlayerSettlerEventsOther (0x4B92A0)"},
-    {0x004B9BB0, {0x8B, 0x44, 0x24, 0x04, 0x8D}, (void *)S4R_CStatistic_PlayerWordBC8, "game::simulation::CStatistic::PlayerWordBC8 (0x4B9BB0)"},
-    {0x004B9980, {0x8B, 0x44, 0x24, 0x04, 0x8D}, (void *)S4R_CStatistic_PlayerWordE40, "game::simulation::CStatistic::PlayerWordE40 (0x4B9980)"},
-    {0x004B9B00, {0x8B, 0x44, 0x24, 0x04, 0x8D}, (void *)S4R_CStatistic_StrengthBase, "game::simulation::CStatistic::PlayerStrengthBase (0x4B9B00)"},
-    {0x004B7760, {0x8B, 0x44, 0x24, 0x04, 0x8B}, (void *)S4R_CStatistic_AddToValueA, "game::simulation::CStatistic::AddToValueA (0x4B7760)"},
-    {0x004B77A0, {0x8B, 0x44, 0x24, 0x04, 0x8B}, (void *)S4R_CStatistic_SubtractFromValueA, "game::simulation::CStatistic::SubtractFromValueA (0x4B77A0)"},
-    {0x004B7430, {0x56, 0x8B, 0x35, 0x70, 0x57}, (void *)S4R_CStatistic_AddClampedAmount, "game::simulation::CStatistic::AddClampedAmount (0x4B7430)"},
+    {0x004B9240, {0x8B, 0x44, 0x24, 0x04, 0x8D}, (void *)S4R_CStatistic_SettlerEventsClass0, "game::statistics::CStatistic::PlayerSettlerEventsClass0 (0x4B9240)"},
+    {0x004B92A0, {0x8B, 0x44, 0x24, 0x04, 0x8D}, (void *)S4R_CStatistic_SettlerEventsOther, "game::statistics::CStatistic::PlayerSettlerEventsOther (0x4B92A0)"},
+    {0x004B9BB0, {0x8B, 0x44, 0x24, 0x04, 0x8D}, (void *)S4R_CStatistic_PlayerWordBC8, "game::statistics::CStatistic::PlayerWordBC8 (0x4B9BB0)"},
+    {0x004B9980, {0x8B, 0x44, 0x24, 0x04, 0x8D}, (void *)S4R_CStatistic_PlayerWordE40, "game::statistics::CStatistic::PlayerWordE40 (0x4B9980)"},
+    {0x004B9B00, {0x8B, 0x44, 0x24, 0x04, 0x8D}, (void *)S4R_CStatistic_StrengthBase, "game::statistics::CStatistic::PlayerStrengthBase (0x4B9B00)"},
+    {0x004B7760, {0x8B, 0x44, 0x24, 0x04, 0x8B}, (void *)S4R_CStatistic_AddToValueA, "game::statistics::CStatistic::AddToValueA (0x4B7760)"},
+    {0x004B77A0, {0x8B, 0x44, 0x24, 0x04, 0x8B}, (void *)S4R_CStatistic_SubtractFromValueA, "game::statistics::CStatistic::SubtractFromValueA (0x4B77A0)"},
+    {0x004B7430, {0x56, 0x8B, 0x35, 0x70, 0x57}, (void *)S4R_CStatistic_AddClampedAmount, "game::statistics::CStatistic::AddClampedAmount (0x4B7430)"},
     {0x00413410, {0x53, 0x56, 0x57, 0x8B, 0xF9}, (void *)S4R_CAnimal_DtorBody, "game::animals::CAnimal::DtorBody (0x413410)"},
     {0x0046F440, {0x8B, 0x44, 0x24, 0x0C, 0x56}, (void *)S4R_FlyingEntityBuckets_Remove, "game::simulation::FlyingEntityBuckets::Remove (0x46F440)"},
     {0x0046F540, {0x53, 0x56, 0x57, 0x8B, 0x7C}, (void *)S4R_FlyingEntityBuckets_RemoveCounted, "game::simulation::FlyingEntityBuckets::RemoveCounted (0x46F540)"},
@@ -2556,15 +2556,15 @@ static const hooks::Hook kHooks[] = {
     {0x00454790, {0x8B, 0x54, 0x24, 0x04, 0x56}, (void *)S4R_CSettler_TakeDamage, "game::simulation::CSettler::TakeDamage (slot 8)"},
     {0x00453AF0, {0x6A, 0xFF, 0x68, 0x40, 0x37}, (void *)S4R_CSettler_AssignFleeRole, "game::simulation::CSettler::AssignFleeRole"},
     {0x00459260, {0x83, 0xEC, 0x1C, 0x53, 0x56}, (void *)S4R_ISettlerRole_StartWalkTasks, "game::roles::ISettlerRole::StartWalkTasks"},
-    {0x0043C630, {0x8B, 0x44, 0x24, 0x08, 0x83}, (void *)S4R_DispatchTaskKindA, "game::simulation::DispatchTaskKindA (0x43C630)"},
-    {0x0043C670, {0x8B, 0x44, 0x24, 0x08, 0x83}, (void *)S4R_DispatchTaskKindB, "game::simulation::DispatchTaskKindB (0x43C670)"},
-    {0x0043CF50, {0x53, 0x55, 0x8B, 0x6C, 0x24}, (void *)S4R_KeyPairList_Contains, "game::simulation::KeyPairContains (0x43CF50)", true},
-    {0x0043D230, {0x8B, 0x44, 0x24, 0x08, 0x56}, (void *)S4R_KeyPairList_Remove, "game::simulation::KeyPairRemove (0x43D230)"},
-    {0x0043CFC0, {0x83, 0xEC, 0x0C, 0x53, 0x8B}, (void *)S4R_KeyPairList_Add, "game::simulation::KeyPairAdd (0x43CFC0)"},
-    {0x0043C6B0, {0x8B, 0x44, 0x24, 0x08, 0x83}, (void *)S4R_KeyPairList_RemoveKind, "game::simulation::RemoveKindPair (0x43C6B0)", true},
+    {0x0043C630, {0x8B, 0x44, 0x24, 0x08, 0x83}, (void *)S4R_DispatchTaskKindA, "game::tasks::DispatchTaskKindA (0x43C630)"},
+    {0x0043C670, {0x8B, 0x44, 0x24, 0x08, 0x83}, (void *)S4R_DispatchTaskKindB, "game::tasks::DispatchTaskKindB (0x43C670)"},
+    {0x0043CF50, {0x53, 0x55, 0x8B, 0x6C, 0x24}, (void *)S4R_KeyPairList_Contains, "game::tasks::KeyPairContains (0x43CF50)", true},
+    {0x0043D230, {0x8B, 0x44, 0x24, 0x08, 0x56}, (void *)S4R_KeyPairList_Remove, "game::tasks::KeyPairRemove (0x43D230)"},
+    {0x0043CFC0, {0x83, 0xEC, 0x0C, 0x53, 0x8B}, (void *)S4R_KeyPairList_Add, "game::tasks::KeyPairAdd (0x43CFC0)"},
+    {0x0043C6B0, {0x8B, 0x44, 0x24, 0x08, 0x83}, (void *)S4R_KeyPairList_RemoveKind, "game::tasks::RemoveKindPair (0x43C6B0)", true},
     {0x0046E0D0, {0x56, 0x8B, 0xF1, 0x8B, 0x86}, (void *)S4R_NotifyOwnerObject, "game::simulation::NotifyOwnerObject (0x46E0D0)"},
     {0x004BB900, {0x83, 0xEC, 0x08, 0x8B, 0x44}, (void *)S4R_FindNearestObject, "game::simulation::FindNearestObject (0x4BB900)"},
-    {0x00440920, {0x6A, 0xFF, 0x68, 0x88, 0x30}, (void *)S4R_ArmTask, "game::simulation::ArmTask (0x440920)"},
+    {0x00440920, {0x6A, 0xFF, 0x68, 0x88, 0x30}, (void *)S4R_ArmTask, "game::tasks::ArmTask (0x440920)"},
     {0x0046C480, {0x8B, 0x44, 0x24, 0x0C, 0x56}, (void *)S4R_UnlinkFromBucket, "game::simulation::UnlinkFromBucket (0x46C480)"},
     {0x0046C430, {0x8B, 0x54, 0x24, 0x0C, 0x56}, (void *)S4R_InsertIntoBucket, "game::simulation::InsertIntoBucket (0x46C430)"},
     {0x004699D0, {0xF7, 0x41, 0x14, 0x00, 0x00}, (void *)S4R_CVehicle_RegisterIfFlag25, "game::simulation::CVehicle::RegisterIfFlag25 (slot 19)"},
@@ -2573,45 +2573,45 @@ static const hooks::Hook kHooks[] = {
     {0x00469980, {0x56, 0x8B, 0xF1, 0xE8, 0xB8}, (void *)S4R_CVehicle_SetTypeRecordAndRegister, "game::simulation::CVehicle::SetTypeRecordAndRegister (slot 3)"},
     {0x0046A1C0, {0x56, 0x8B, 0xF1, 0xE8, 0x58}, (void *)S4R_CVehicle_LogicUpdate, "game::simulation::CVehicle::LogicUpdate (slot 25)"},
     {0x0041B4D0, {0x8B, 0x44, 0x24, 0x08, 0x83}, (void *)S4R_LoadObjectByKind, "game::persistence::LoadObjectByKind (0x41B4D0)", true},
-    {0x0041A790, {0x6A, 0xFF, 0x68, 0xA8, 0x1F},(void *)S4R_ReleaseTaskLists, "game::simulation::ReleaseTaskLists (0x41A790)"},
-    {0x0041BB60, {0x33, 0xC0, 0x8A, 0x41, 0x20}, (void *)S4R_VisitEntriesSlot20, "game::simulation::VisitEntriesSlot20 (0x41BB60)"},
-    {0x0041BBA0, {0x53, 0x8B, 0xD9, 0x33, 0xC0}, (void *)S4R_VisitEntriesSlot17, "game::simulation::VisitEntriesSlot17 (0x41BBA0)"},
-    {0x0041BBF0, {0x8B, 0xD1, 0x57, 0xB9, 0x08}, (void *)S4R_ClearEntries, "game::simulation::ClearEntries (0x41BBF0)"},
+    {0x0041A790, {0x6A, 0xFF, 0x68, 0xA8, 0x1F},(void *)S4R_ReleaseTaskLists, "game::tasks::ReleaseTaskLists (0x41A790)"},
+    {0x0041BB60, {0x33, 0xC0, 0x8A, 0x41, 0x20}, (void *)S4R_VisitEntriesSlot20, "game::tasks::VisitEntriesSlot20 (0x41BB60)"},
+    {0x0041BBA0, {0x53, 0x8B, 0xD9, 0x33, 0xC0}, (void *)S4R_VisitEntriesSlot17, "game::tasks::VisitEntriesSlot17 (0x41BBA0)"},
+    {0x0041BBF0, {0x8B, 0xD1, 0x57, 0xB9, 0x08}, (void *)S4R_ClearEntries, "game::tasks::ClearEntries (0x41BBF0)"},
     {0x0041A690, {0x8B, 0x44, 0x24, 0x08, 0x56},(void *)S4R_AddToCellList, "game::map::AddToCellList (0x41A690)"},
     {0x0041A6F0, {0x8B, 0x44, 0x24, 0x08, 0x56}, (void *)S4R_RemoveFromCellList, "game::map::RemoveFromCellList (0x41A6F0)"},
     {0x0041AA50, {0x8B, 0x41, 0x14, 0xC1, 0xE8}, (void *)S4R_RemoveIfListed, "game::map::RemoveIfListed (0x41AA50)"},
     {0x0049A9C0, {0x53, 0x56, 0x8B, 0x74, 0x24}, (void *)S4R_CellListInsertHead, "game::map::CellListInsertHead (0x49A9C0)"},
     {0x0049AA20, {0x8B, 0x44, 0x24, 0x08, 0x56}, (void *)S4R_CellListRemove, "game::map::CellListRemove (0x49AA20)", true},
-    {0x0043FF80, {0x8B, 0x44, 0x24, 0x04, 0x6A},(void *)S4R_KeyPairRemoveKindOne, "game::simulation::KeyPairRemoveKindOne (0x43FF80)", true},
-    {0x00469C70, {0x64, 0xA1, 0x00, 0x00, 0x00},(void *)S4R_ReleaseObjectTasks, "game::simulation::ReleaseObjectTasks (0x469C70)"},
+    {0x0043FF80, {0x8B, 0x44, 0x24, 0x04, 0x6A},(void *)S4R_KeyPairRemoveKindOne, "game::tasks::KeyPairRemoveKindOne (0x43FF80)", true},
+    {0x00469C70, {0x64, 0xA1, 0x00, 0x00, 0x00},(void *)S4R_ReleaseObjectTasks, "game::tasks::ReleaseObjectTasks (0x469C70)"},
     {0x0046C3A0, {0x8B, 0x44, 0x24, 0x04, 0x53},(void *)S4R_RemoveFromOwnerBucket, "game::simulation::RemoveFromOwnerBucket (0x46C3A0)", true},
     {0x004B96D0, {0x8B, 0x44, 0x24, 0x04, 0x56}, (void *)S4R_SubtractStatTable5, "game::simulation::SubtractStatTable5 (0x4B96D0)", true},
     {0x0047A160, {0x53, 0x8B, 0xD9, 0x56, 0x57}, (void *)S4R_NotifyObjectIdsAndClear, "game::simulation::NotifyObjectIdsAndClear (0x47A160)"},
     {0x00468BD0, {0x8B, 0x81, 0xB8, 0x00, 0x00}, (void *)S4R_ObjectByteFields_GetDwordB8, "game::simulation::GetDwordB8 (0x468BD0)"},
     {0x00468BC0, {0x8B, 0x44, 0x24, 0x04, 0x89}, (void *)S4R_ObjectByteFields_SetDwordB8, "game::simulation::SetDwordB8 (0x468BC0)"},
-    {0x0043F7C0, {0x8B, 0x44, 0x24, 0x04, 0x56}, (void *)S4R_ObjectTaskArm_A, "game::simulation::ArmObjectTaskA (0x43F7C0)", true},
-    {0x0043F810, {0x8B, 0x44, 0x24, 0x04, 0x56}, (void *)S4R_ObjectTaskArm_B, "game::simulation::ArmObjectTaskB (0x43F810)", true},
-    {0x0043FEE0, {0x55, 0x8B, 0x6C, 0x24, 0x08}, (void *)S4R_ObjectTaskHandler_KindOne, "game::simulation::HandleKindOne (0x43FEE0)", true},
-    {0x00449340, {0x8B, 0x41, 0x40, 0xC3, 0x90}, (void *)S4R_TaskOwnerFields_GetDwordAt40, "game::simulation::GetDwordAt40 (0x449340)"},
-    {0x00449350, {0x8A, 0x44, 0x24, 0x04, 0x88}, (void *)S4R_TaskOwnerFields_SetByteAt2E, "game::simulation::SetByteAt2E (0x449350)", true},
-    {0x00449360, {0x8A, 0x44, 0x24, 0x04, 0x88}, (void *)S4R_TaskOwnerFields_SetByteAt2F, "game::simulation::SetByteAt2F (0x449360)", true},
-    {0x00448DC0, {0x8B, 0x44, 0x24, 0x04, 0x89}, (void *)S4R_TaskOwnerFields_SetPtrAt34, "game::simulation::SetPtrAt34 (0x448DC0)"},
-    {0x004492D0, {0x56, 0x57, 0x8B, 0x7C, 0x24}, (void *)S4R_TaskOwnerFields_SetOwnerValue, "game::simulation::SetOwnerValue (0x4492D0)"},
-    {0x00440200, {0x8B, 0x44, 0x24, 0x04, 0xB2}, (void *)S4R_ObjectTaskArm_OwnerA, "game::simulation::ArmOwnerValueA (0x440200)", true},
-    {0x00440240, {0x8B, 0x44, 0x24, 0x04, 0xB2}, (void *)S4R_ObjectTaskArm_OwnerB, "game::simulation::ArmOwnerValueB (0x440240)", true},
-    {0x00440BC0, {0x8B, 0x44, 0x24, 0x04, 0x56}, (void *)S4R_ObjectTaskArm_PendingA, "game::simulation::ArmPendingA (0x440BC0)", true},
-    {0x00440C10, {0x8B, 0x44, 0x24, 0x04, 0x56}, (void *)S4R_ObjectTaskArm_PendingB, "game::simulation::ArmPendingB (0x440C10)", true},
-    {0x004401A0, {0x8B, 0x44, 0x24, 0x04, 0x8B}, (void *)S4R_ObjectTaskArm_CellObjectIdOf, "game::simulation::CellObjectIdOf (0x4401A0)"},
-    {0x00440850, {0x53, 0x8B, 0x5C, 0x24, 0x08}, (void *)S4R_ObjectTaskHandler_KindTwo, "game::simulation::HandleKindTwo (0x440850)", true},
-    {0x004410C0, {0x55, 0x8B, 0x6C, 0x24, 0x08}, (void *)S4R_ObjectTaskHandler_KindThree, "game::simulation::HandleKindThree (0x4410C0)", true},
-    {0x0043FF70, {0xC2, 0x04, 0x00, 0x90, 0x90}, (void *)S4R_ObjectTaskNoOp_KindOneB, "game::simulation::TaskKindOneB (0x43FF70)", true},
-    {0x004408E0, {0xC2, 0x04, 0x00, 0x90, 0x90}, (void *)S4R_ObjectTaskNoOp_KindTwoB, "game::simulation::TaskKindTwoB (0x4408E0)", true},
-    {0x00441130, {0xC2, 0x04, 0x00, 0x90, 0x90}, (void *)S4R_ObjectTaskNoOp_KindThreeB, "game::simulation::TaskKindThreeB (0x441130)", true},
-    {0x004408F0, {0x8B, 0x44, 0x24, 0x04, 0x56}, (void *)S4R_ObjectTaskRelease_ClearPairTwo, "game::simulation::ClearTaskPairTwo (0x4408F0)", true},
-    {0x00441140, {0x8B, 0x44, 0x24, 0x04, 0x6A}, (void *)S4R_ObjectTaskRelease_RemovePairThree, "game::simulation::RemoveTaskPairThree (0x441140)", true},
-    {0x00440B30, {0x8B, 0x81, 0x90, 0x02, 0x00}, (void *)S4R_ObjectTaskArm_PendingOrCellIdFour, "game::simulation::PendingOrCellIdFour (0x440B30)"},
-    {0x00440B10, {0x8B, 0x44, 0x24, 0x04, 0x50}, (void *)S4R_ObjectTaskArm_HasPendingOrCellIdFour, "game::simulation::HasPendingOrCellIdFour (0x440B10)"},
-    {0x0043D330, {0x51, 0x53, 0x8B, 0x5C, 0x24}, (void *)S4R_KeyPairCount, "game::simulation::KeyPairCount (0x43D330)"},
+    {0x0043F7C0, {0x8B, 0x44, 0x24, 0x04, 0x56}, (void *)S4R_ObjectTaskArm_A, "game::tasks::ArmObjectTaskA (0x43F7C0)", true},
+    {0x0043F810, {0x8B, 0x44, 0x24, 0x04, 0x56}, (void *)S4R_ObjectTaskArm_B, "game::tasks::ArmObjectTaskB (0x43F810)", true},
+    {0x0043FEE0, {0x55, 0x8B, 0x6C, 0x24, 0x08}, (void *)S4R_ObjectTaskHandler_KindOne, "game::tasks::HandleKindOne (0x43FEE0)", true},
+    {0x00449340, {0x8B, 0x41, 0x40, 0xC3, 0x90}, (void *)S4R_TaskOwnerFields_GetDwordAt40, "game::tasks::GetDwordAt40 (0x449340)"},
+    {0x00449350, {0x8A, 0x44, 0x24, 0x04, 0x88}, (void *)S4R_TaskOwnerFields_SetByteAt2E, "game::tasks::SetByteAt2E (0x449350)", true},
+    {0x00449360, {0x8A, 0x44, 0x24, 0x04, 0x88}, (void *)S4R_TaskOwnerFields_SetByteAt2F, "game::tasks::SetByteAt2F (0x449360)", true},
+    {0x00448DC0, {0x8B, 0x44, 0x24, 0x04, 0x89}, (void *)S4R_TaskOwnerFields_SetPtrAt34, "game::tasks::SetPtrAt34 (0x448DC0)"},
+    {0x004492D0, {0x56, 0x57, 0x8B, 0x7C, 0x24}, (void *)S4R_TaskOwnerFields_SetOwnerValue, "game::tasks::SetOwnerValue (0x4492D0)"},
+    {0x00440200, {0x8B, 0x44, 0x24, 0x04, 0xB2}, (void *)S4R_ObjectTaskArm_OwnerA, "game::tasks::ArmOwnerValueA (0x440200)", true},
+    {0x00440240, {0x8B, 0x44, 0x24, 0x04, 0xB2}, (void *)S4R_ObjectTaskArm_OwnerB, "game::tasks::ArmOwnerValueB (0x440240)", true},
+    {0x00440BC0, {0x8B, 0x44, 0x24, 0x04, 0x56}, (void *)S4R_ObjectTaskArm_PendingA, "game::tasks::ArmPendingA (0x440BC0)", true},
+    {0x00440C10, {0x8B, 0x44, 0x24, 0x04, 0x56}, (void *)S4R_ObjectTaskArm_PendingB, "game::tasks::ArmPendingB (0x440C10)", true},
+    {0x004401A0, {0x8B, 0x44, 0x24, 0x04, 0x8B}, (void *)S4R_ObjectTaskArm_CellObjectIdOf, "game::tasks::CellObjectIdOf (0x4401A0)"},
+    {0x00440850, {0x53, 0x8B, 0x5C, 0x24, 0x08}, (void *)S4R_ObjectTaskHandler_KindTwo, "game::tasks::HandleKindTwo (0x440850)", true},
+    {0x004410C0, {0x55, 0x8B, 0x6C, 0x24, 0x08}, (void *)S4R_ObjectTaskHandler_KindThree, "game::tasks::HandleKindThree (0x4410C0)", true},
+    {0x0043FF70, {0xC2, 0x04, 0x00, 0x90, 0x90}, (void *)S4R_ObjectTaskNoOp_KindOneB, "game::tasks::TaskKindOneB (0x43FF70)", true},
+    {0x004408E0, {0xC2, 0x04, 0x00, 0x90, 0x90}, (void *)S4R_ObjectTaskNoOp_KindTwoB, "game::tasks::TaskKindTwoB (0x4408E0)", true},
+    {0x00441130, {0xC2, 0x04, 0x00, 0x90, 0x90}, (void *)S4R_ObjectTaskNoOp_KindThreeB, "game::tasks::TaskKindThreeB (0x441130)", true},
+    {0x004408F0, {0x8B, 0x44, 0x24, 0x04, 0x56}, (void *)S4R_ObjectTaskRelease_ClearPairTwo, "game::tasks::ClearTaskPairTwo (0x4408F0)", true},
+    {0x00441140, {0x8B, 0x44, 0x24, 0x04, 0x6A}, (void *)S4R_ObjectTaskRelease_RemovePairThree, "game::tasks::RemoveTaskPairThree (0x441140)", true},
+    {0x00440B30, {0x8B, 0x81, 0x90, 0x02, 0x00}, (void *)S4R_ObjectTaskArm_PendingOrCellIdFour, "game::tasks::PendingOrCellIdFour (0x440B30)"},
+    {0x00440B10, {0x8B, 0x44, 0x24, 0x04, 0x50}, (void *)S4R_ObjectTaskArm_HasPendingOrCellIdFour, "game::tasks::HasPendingOrCellIdFour (0x440B10)"},
+    {0x0043D330, {0x51, 0x53, 0x8B, 0x5C, 0x24}, (void *)S4R_KeyPairCount, "game::tasks::KeyPairCount (0x43D330)"},
     {0x00462C80, {0x8A, 0x44, 0x24, 0x04, 0x88}, (void *)S4R_ObjectFlag13D_Set, "game::simulation::SetFlag13D (0x462C80)", true},
     {0x00462C90, {0xC6, 0x81, 0x3D, 0x01, 0x00}, (void *)S4R_ObjectFlag13D_Clear, "game::simulation::ClearFlag13D (0x462C90)"},
     {0x00455720, {0x8B, 0x44, 0x24, 0x04, 0x56}, (void *)S4R_CSettlers_Lookup, "CSettlers::Lookup"},
@@ -2795,8 +2795,8 @@ static const hooks::Hook kHooks[] = {
     {0x0041EFF0, {0x6A, 0xFF, 0x68, 0x96, 0x22}, (void *)S4R_CBuilding_ConstructForLoad, "game::simulation::CBuilding::ConstructForLoad"},
     {0x0041EE60, {0x6A, 0xFF, 0x68, 0x63, 0x22}, (void *)S4R_CBuilding_Destruct, "game::simulation::CBuilding::Destruct", true},
     {0x0041EDF0, {0x56, 0x8B, 0xF1, 0xE8, 0x68}, (void *)S4R_CBuilding_ScalarDeleting, "game::simulation::CBuilding::ScalarDeleting"},
-    {0x0041EF40, {0x51, 0x8B, 0x44, 0x24, 0x08}, (void *)S4R_CBuildingLists_AllocBlock, "game::simulation::CBuildingLists::AllocBlock"},
-    {0x0041EFB0, {0x8A, 0x0D, 0x94, 0x4F, 0x6E}, (void *)S4R_CBuildingLists_FreeBlock, "game::simulation::CBuildingLists::FreeBlock"},
+    {0x0041EF40, {0x51, 0x8B, 0x44, 0x24, 0x08}, (void *)S4R_CBuildingLists_AllocBlock, "game::buildings::CBuildingLists::AllocBlock"},
+    {0x0041EFB0, {0x8A, 0x0D, 0x94, 0x4F, 0x6E}, (void *)S4R_CBuildingLists_FreeBlock, "game::buildings::CBuildingLists::FreeBlock"},
     /* CInfoRecord (game/info/CInfoRecord.cpp): the shared Reset of the info records (virtual slot 0 of 32 record classes) */
     {0x004A95A0, {0x56, 0x8B, 0xF1, 0x8B, 0x06}, (void *)S4R_CInfoRecord_Reset, "game::info::CInfoRecord::Reset"},
     /* info records of the group A (game/info/C*.cpp): slot 1 size functions and constructors, see the headers */
@@ -4320,7 +4320,7 @@ static const hooks::Hook kHooks[] = {
     {0x005193C0, {0x33, 0xC0, 0xC3, 0x90, 0x90}, (void *)S4R_AStarTiling_ZeroCost, "AStarTiling::ZeroCost"},
     {0x005193D0, {0x83, 0xE9, 0x00, 0x74, 0x24}, (void *)S4R_AStarTiling_KindCost, "AStarTiling::KindCost"},
     {0x00519400, {0x83, 0xF9, 0x05, 0x77, 0x6A}, (void *)S4R_AStarTiling_DirectionCost, "AStarTiling::DirectionCost"},
-    /* notify filter (game/CNotifyExceptMushroomfarmer.cpp): slot 0 of the class */
+    /* notify filter (game/simulation/CNotifyExceptMushroomfarmer.cpp): slot 0 of the class */
     {0x0042E700, {0x8B, 0x44, 0x24, 0x04, 0x80}, (void *)S4R_CNotifyExceptMushroomfarmer_Filter, "CNotifyExceptMushroomfarmer::Filter"},
     /* remaining infrastructure (docs/open-points.md, section 3.6): CBBObject, CPlayerGameData, CStatisticArchive, CMessageStack(s) and CSystemEventHandler dtors */
     {0x004A3010, {0x8A, 0x44, 0x24, 0x04, 0x56}, (void *)S4R_CBBObject_ScalarDeleting, "CBBObject::ScalarDeleting (slot 0)"},

@@ -9,7 +9,7 @@
 #include "game/info/CGoodsStatisticInfo.hpp"
 #include "engine/IEventEngine.hpp"
 #include "game/CGameType.hpp"
-#include "game/CStatistic.hpp"
+#include "game/statistics/CStatistic.hpp"
 #include "game/ecosector/CEcoSectorManager.hpp"
 #include "game/info/CAddToolSideBarInfo.hpp"
 #include "game/info/CEconomyGameInfo.hpp"
@@ -52,7 +52,7 @@ void CC_CDECL S4R_GoodsStatisticCommand4A1760(void *source, uint32_t unused, uin
             uint8_t *const entry = rec + 0x0Cu + 8u * (k - 1u);
             *reinterpret_cast<uint32_t *>(entry) = k;
             const uint32_t value = ((uint32_t(CC_THISCALL *)(void *, uint32_t, uint32_t))0x004B8F00u)(
-                &game::simulation::CStatistic::Instance(), player, k);
+                &game::statistics::CStatistic::Instance(), player, k);
             *reinterpret_cast<uint32_t *>(entry + 4) = value;
         }
     } else {
@@ -96,7 +96,7 @@ void CC_CDECL S4R_GoodsStatisticRefresh4BA690(void)
         const uint32_t *flags = reinterpret_cast<const uint32_t *>(uintptr_t(0x008076E0u));
         for (uint32_t player = 1; player <= count; ++player) {
             const uint32_t value = ((uint32_t(CC_THISCALL *)(void *, uint32_t, uint32_t))0x004B8F30u)(
-                &game::simulation::CStatistic::Instance(), player, kind);
+                &game::statistics::CStatistic::Instance(), player, kind);
             if (flags[player - 1] == 1u) {
                 entry[0] += value;
             } else {

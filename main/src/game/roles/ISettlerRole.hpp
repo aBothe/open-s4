@@ -8,8 +8,8 @@
 #include "msvc6.h"
 #include "msvc6_stream.h"
 #include "game/objects/ObjectBase.hpp"
-#include "game/EntityTaskList.hpp"
-#include "game/CEntityTask.hpp"
+#include "game/tasks/EntityTaskList.hpp"
+#include "game/tasks/CEntityTask.hpp"
 #include "game/objects/MovingEntity.hpp"
 
 /* ISettlerRole.cpp */
@@ -33,7 +33,7 @@ public:
 
     /* 0x459020 (thiscall, two arguments: the settler, the cursor record (the settler's queue node + 8); ret 8): the base
        pre-step of the logic. Copies the record's fields into the role and the settler (see ISettlerRole.cpp). */
-    void SetCursor(game::simulation::ObjectBase *settler, const game::simulation::CEntityTask &record);
+    void SetCursor(game::simulation::ObjectBase *settler, const game::tasks::CEntityTask &record);
 
     /* 0x459000 (thiscall, four arguments: the settler, x, y and a flag the original never reads; ret 0x10): the target
        position from two values, the same as SetTarget with the value (y << 16) + x */
@@ -102,7 +102,7 @@ public:
        two walk tasks (types 7 and 0x11) in front of the list's head, sets the settler's walk chain (+0x58) to the list and
        +0x48 to 0xFFFF; with a list of exactly two tasks the cursor (+0x5C) is the first one and the role's slot 10 runs.
        The EH frame of the original is not reproduced (see ISettlerRole.cpp). */
-    void StartWalkTasks(game::simulation::ObjectBase *settler, game::simulation::EntityTaskList *walk,
+    void StartWalkTasks(game::simulation::ObjectBase *settler, game::tasks::EntityTaskList *walk,
                         unsigned wordA, unsigned wordB, unsigned flags);
 
     /* The role's virtual slots: each call dispatches through the object's vtable (the role classes have their own
@@ -256,7 +256,7 @@ uint8_t ReadByteField(msvc6::IStream &stream);
 
 /* one entry of a loaded entity list: the persistence registry reads an object of the stream (0x4088D0, cdecl) and the RTTI
    cast to CEntityTask (0x5B03B0) gives its CEntityTask (the type descriptors 0x626890 and 0x626D38). */
-game::simulation::CEntityTask *ReadEntityObject(msvc6::IStream &stream);
+game::tasks::CEntityTask *ReadEntityObject(msvc6::IStream &stream);
 
 
 }
@@ -266,7 +266,7 @@ game::simulation::CEntityTask *ReadEntityObject(msvc6::IStream &stream);
 void CC_THISCALL S4R_ISettlerRole_Construct(game::roles::ISettlerRole *self);
 void *CC_THISCALL S4R_ISettlerRole_Load(game::roles::ISettlerRole *self, void *stream);
 void CC_THISCALL S4R_ISettlerRole_SetTargetPos(game::roles::ISettlerRole *self, game::simulation::ObjectBase *settler, int x, int y, int unused);
-void CC_THISCALL S4R_ISettlerRole_SetCursor(game::roles::ISettlerRole *self, game::simulation::ObjectBase *settler, const game::simulation::CEntityTask *record);
+void CC_THISCALL S4R_ISettlerRole_SetCursor(game::roles::ISettlerRole *self, game::simulation::ObjectBase *settler, const game::tasks::CEntityTask *record);
 void CC_THISCALL S4R_ISettlerRole_SetTarget(game::roles::ISettlerRole *self, game::simulation::ObjectBase *settler, int value, int unused);
 void CC_THISCALL S4R_ISettlerRole_SetWord22(game::roles::ISettlerRole *self, int value);
 int CC_THISCALL S4R_ISettlerRole_Word22ObjectPos(game::roles::ISettlerRole *self);
@@ -277,7 +277,7 @@ uint8_t CC_THISCALL S4R_ISettlerRole_WalkCheck(game::roles::ISettlerRole *self, 
 void CC_THISCALL S4R_ISettlerRole_ReleaseKind(game::roles::ISettlerRole *self, game::simulation::ObjectBase *settler, int kind, int flag);
 uint8_t CC_THISCALL S4R_ISettlerRole_ReleaseBase(game::roles::ISettlerRole *self, game::simulation::ObjectBase *settler, int value);
 void CC_THISCALL S4R_ISettlerRole_StartWalkTasks(game::roles::ISettlerRole *self, game::simulation::ObjectBase *settler,
-                                                 game::simulation::EntityTaskList *walk, unsigned wordA, unsigned wordB, unsigned flags);
+                                                 game::tasks::EntityTaskList *walk, unsigned wordA, unsigned wordB, unsigned flags);
 void CC_THISCALL S4R_ISettlerRole_WalkStep(game::roles::ISettlerRole *self, game::simulation::ObjectBase *settler);
 void CC_CDECL S4R_ISettlerRole_LookupWalkRecord(unsigned index, game::roles::ISettlerRole::WalkRecord *out);
 int CC_THISCALL S4R_ISettlerRole_BaseReturnOne(game::roles::ISettlerRole *self, int unused);

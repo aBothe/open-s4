@@ -16,8 +16,8 @@ namespace game::ecosector::supply {
 
 namespace {
 
-using Building = game::simulation::BuildingKind;
-using Good = game::simulation::GoodKind;
+using Building = game::BuildingKind;
+using Good = game::GoodKind;
 
 template <class Node> Node *Find(const msvc6::Tree<Node> &tree, const Node *nil, int key)
 {
@@ -124,8 +124,8 @@ void CBuildingSupplyPriority::ChangePriority(Good good, Building building, int c
 
 using game::ecosector::supply::BuildingSupplyPriority;
 using game::ecosector::supply::CBuildingSupplyPriority;
-using game::simulation::BuildingKind;
-using game::simulation::GoodKind;
+using game::BuildingKind;
+using game::GoodKind;
 
 int CC_THISCALL S4R_CBuildingSupplyPriority_BuildingsSuppliedWith(CBuildingSupplyPriority *self, GoodKind good, BuildingSupplyPriority *out)
 {
@@ -144,5 +144,5 @@ void CC_THISCALL S4R_CBuildingSupplyPriority_SetPriorities(CBuildingSupplyPriori
 
 void CC_THISCALL S4R_CBuildingSupplyPriority_ChangePriority(CBuildingSupplyPriority *self, GoodKind good, int building, int change)
 {
-    self->ChangePriority(good, static_cast<game::simulation::BuildingKind>(building), change);
+    self->ChangePriority(good, static_cast<game::BuildingKind>(building), change);
 }

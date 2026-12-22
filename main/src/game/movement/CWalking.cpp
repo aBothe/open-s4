@@ -18,7 +18,7 @@
 #include "game/map/Landscape.hpp"
 #include "s4.h"
 #include "game/movement/CWalking.hpp"
-#include "game/ObjectProperties.hpp"
+#include "game/simulation/ObjectProperties.hpp"
 #include "game/map/MapPosition.hpp"
 #include "game/movement/CWalkingCells.hpp"
 #include "game/movement/CWalkingNormal.hpp"
@@ -29,7 +29,7 @@
 #include "game/map/HexDistance.hpp"
 #include "game/astar/AStarTiling.hpp"
 #include "game/movement/WalkRegistry.hpp"
-#include "game/CObjectList.hpp"
+#include "game/simulation/CObjectList.hpp"
 
 using game::simulation::CObjectList;
 

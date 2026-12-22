@@ -8,7 +8,7 @@
 #include "game/CGameClock.hpp"
 #include "msvc6_stream.h"
 #include "game/objects/CDecoObject.hpp"
-#include "game/CDecoObjects.hpp"
+#include "game/simulation/CDecoObjects.hpp"
 #include "resources/CGfxManager.hpp"
 #include "game/objects/ObjectKind.hpp"
 #include "game/objects/BuildOverRule.hpp"

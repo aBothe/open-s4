@@ -7,7 +7,7 @@
 
 namespace game::ecosector::supply {
 
-/* the shared nil node of the trees of SupplyKindTableNode. The same node as game::simulation::PersistenceMapNil: the map
+/* the shared nil node of the trees of SupplyKindTableNode. The same node as game::persistence::PersistenceMapNil: the map
    of CPersistence is a CSupplyKindTable where CBuildingSupplyPriority uses it. */
 struct SupplyKindTableNil {
     static SupplyKindTableNode *&Node() { return GAME_VAR(SupplyKindTableNode *, 0x0077985C); }

@@ -13,7 +13,7 @@
 #include "game/objects/DrawRecordConstants.hpp"
 #include "resources/CGfxManager.hpp"
 #include "game/objects/DrawRecordConstants.hpp"
-#include "game/EntityLoad.hpp"
+#include "game/persistence/EntityLoad.hpp"
 #include "game/objects/DrawRecordConstants.hpp"
 #include "game/movement/ship/CShipSearch.hpp"
 #include "game/objects/DrawRecordConstants.hpp"
@@ -27,6 +27,8 @@
 #include "game/map/Landscape.hpp"
 
 using game::simulation::ObjectFlags;
+using game::tasks::CEntityEvent;
+using game::tasks::CEntityTask;
 
 namespace game::simulation {
 
@@ -63,7 +65,7 @@ CShip *CShip::ConstructForLoad(msvc6::IStream &stream)
     unsigned version = 0;
     stream >> (&version);
     if (version != 1)
-        game::simulation::ThrowInvalidEntityVersion();
+        game::persistence::ThrowInvalidEntityVersion();
     stream >> (reinterpret_cast<int *>(&timerA4));
     return this;
 }
@@ -317,7 +319,7 @@ void game::simulation::CShip::HandleEvent(const CEntityEvent *ev)
     }
 }
 
-void CC_THISCALL S4R_CShip_HandleEvent(game::simulation::CShip *self, const game::simulation::CEntityEvent *ev)
+void CC_THISCALL S4R_CShip_HandleEvent(game::simulation::CShip *self, const game::tasks::CEntityEvent *ev)
 {
     self->HandleEvent(ev);
     S4R_NO_TAIL_JUMP();

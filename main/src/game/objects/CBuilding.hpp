@@ -29,7 +29,7 @@
 #include "msvc6_vector.h"
 #include "game/objects/ObjectBase.hpp"
 #include "game/objects/ObjectIdList.hpp"
-#include "game/CEntityEvent.hpp"
+#include "game/tasks/CEntityEvent.hpp"
 
 namespace game {
 namespace roles {
@@ -102,7 +102,7 @@ public:
     /* 0x471130 (thiscall, one argument: the event; ret 4; virtual slot 20): the name is a guess. The event is traced into the
        sync ring (format 0x62C6FC: this word +8, event, type), the building gets 0x470C70 with 1 when field14 bit 0x20000000 is clear,
        and the event is appended to the event vector (+0x34) with the copy and grow of the original (CEntityEvent records). */
-    void PostEvent(const game::simulation::CEntityEvent *event);
+    void PostEvent(const game::tasks::CEntityEvent *event);
     /* 0x41F2B0 (thiscall, no arguments; ret 0; virtual slot 4): the building leaves the map: its map cell is released, the cell's
        building word is cleared when flag bit 24 of +0x14 is set, a CEntityEvent (event 9) goes to the object list at +0x5C (each
        object's slot 20), the list is cleared, the object of the id at +0x46 gets its slot 16, the manager unregisters the logic
@@ -125,7 +125,7 @@ public:
 
     /* 0x41EDB0 (thiscall, one argument: the event; ret 4; virtual slot 27, HandleEvent): calls virtual slot 23 of the role at +0x58
        with this and the event, and returns its result. The role's slot 23 is not rebuilt, so its meaning is not known. */
-    int32_t HandleEventInRole(const game::simulation::CEntityEvent *event);
+    int32_t HandleEventInRole(const game::tasks::CEntityEvent *event);
 
     /* 0x420340 (thiscall, one argument: the id; ret 4; virtual slot 29): appends the id to the list at +0x5C (AppendIdAndNotify); the
        value is the word +8 of this building, and the object of the id gets virtual slot 17 with (0, that word) */
@@ -189,7 +189,7 @@ public:
        own fields, so the name is this class's. */
     uint32_t lastStepTick;
     int      managerAnswer;          /* +0x30: the object manager's answer (ObjectBase::RegisterForLogicUpdate); -1 at construction */
-    msvc6::Vector<CEntityEvent> events; /* +0x34: the CEntityEvent records; events.alloc is the allocator byte (not read) */
+    msvc6::Vector<tasks::CEntityEvent> events; /* +0x34: the CEntityEvent records; events.alloc is the allocator byte (not read) */
     uint8_t  buildingType;           /* +0x44: the building type (the byte of the type argument; the save writes it) */
     uint8_t  byte45;                 /* +0x45: zeroed by the constructor; the meaning is not known */
     uint16_t word46;                 /* +0x46: zeroed by the constructor, read by the load */
@@ -249,13 +249,13 @@ void CC_THISCALL S4R_CBuilding_SetWord46WhenZero(game::simulation::CBuilding *se
 void CC_THISCALL S4R_CBuilding_NotifyIds(game::simulation::CBuilding *self, int32_t value);
 void CC_THISCALL S4R_CBuilding_RemoveIdAndNotifyRole(game::simulation::CBuilding *self, int32_t value);
 int32_t CC_THISCALL S4R_CBuilding_RoleBaseStep(game::simulation::CBuilding *self); /* 0x41ED90 */
-int32_t CC_THISCALL S4R_CBuilding_HandleEventInRole(game::simulation::CBuilding *self, const game::simulation::CEntityEvent *event); /* 0x41EDB0 */
+int32_t CC_THISCALL S4R_CBuilding_HandleEventInRole(game::simulation::CBuilding *self, const game::tasks::CEntityEvent *event); /* 0x41EDB0 */
 void CC_THISCALL S4R_CBuilding_AppendIdNode(game::simulation::CBuilding *self, int32_t id);
 void CC_THISCALL S4R_CBuilding_Destruct(game::simulation::CBuilding *self);
 void CC_THISCALL S4R_CBuilding_ReleaseSettler(game::simulation::CBuilding *self, unsigned index);
 game::simulation::CBuilding *CC_THISCALL S4R_CBuilding_ScalarDeleting(game::simulation::CBuilding *self, unsigned flags);
 void CC_THISCALL S4R_CBuilding_RecordOnScreenValue(game::simulation::CBuilding *self);
-void CC_THISCALL S4R_CBuilding_PostEvent(game::simulation::CBuilding *self, const game::simulation::CEntityEvent *event);
+void CC_THISCALL S4R_CBuilding_PostEvent(game::simulation::CBuilding *self, const game::tasks::CEntityEvent *event);
 void CC_THISCALL S4R_CBuilding_RemoveFromWorld(game::simulation::CBuilding *self);
 
 #endif

@@ -5,7 +5,7 @@
 
 #include "s4.h"
 #include "game/roles/CHJBRole.hpp"
-#include "game/CObjectList.hpp"
+#include "game/simulation/CObjectList.hpp"
 
 /* 0x44E4A0 (thiscall, no arguments; ret; virtual slot 39): returns true. */
 bool CHJBRole::Slot39()

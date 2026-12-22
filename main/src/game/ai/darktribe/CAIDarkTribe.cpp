@@ -49,7 +49,7 @@
 #include "game/map/HexDistance.hpp"
 #include "engine/IEventEngine.hpp"
 #include "game/net/CNetGame.hpp"
-#include "game/CBuildingLists.hpp"
+#include "game/buildings/CBuildingLists.hpp"
 #include "game/CGameClock.hpp"
 
 /* 0x500C20 (stdcall, ret 4): the cell lookup of slot 5; the object is the only argument, the result a dword (0 when none) */
@@ -958,7 +958,7 @@ void CAIDarkTribe::RequestManakopterHall()
     const uint32_t p = *reinterpret_cast<const uint32_t *>(&player);
     if (kHallLimit[p] <= 0)
         return;
-    if (game::simulation::CBuildingLists::Instance().FirstObject(static_cast<int>(p), 0x50) != 0)
+    if (game::buildings::CBuildingLists::Instance().FirstObject(static_cast<int>(p), 0x50) != 0)
         return;
 
     const uint8_t *record = kPlayerRecords[p * 95];
@@ -972,7 +972,7 @@ void CAIDarkTribe::RequestManakopterHall()
 
     /* 0x428AE0 (thiscall on the building lists, one stack argument, ret 4): the hall site, 0 when there is none */
     using HallSiteFn = uint32_t (CC_THISCALL *)(void *lists, uint32_t player);
-    void *lists = &game::simulation::CBuildingLists::Instance();
+    void *lists = &game::buildings::CBuildingLists::Instance();
     const uint32_t site = reinterpret_cast<HallSiteFn>(0x00428AE0)(lists, p);
     if (site == 0)
         return;

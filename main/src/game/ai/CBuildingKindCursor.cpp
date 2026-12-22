@@ -3,10 +3,10 @@
  * @brief CBuildingKindCursor (CBuildingKindCursor.hpp): the start of the building-kind cursor.
  */
 #include "game/objects/CBuilding.hpp"
-#include "game/CObjectList.hpp"
+#include "game/simulation/CObjectList.hpp"
 #include "s4.h"
 #include "game/ai/CBuildingKindCursor.hpp"
-#include "game/CBuildingLists.hpp"
+#include "game/buildings/CBuildingLists.hpp"
 
 using game::simulation::ObjectFlags;
 
@@ -24,7 +24,7 @@ uint32_t CBuildingKindCursor::Begin()
         return 0;
     }
     value = kind;
-    found = static_cast<uint32_t>(game::simulation::CBuildingLists::Instance().FirstObject(index, static_cast<int>(kind)));
+    found = static_cast<uint32_t>(game::buildings::CBuildingLists::Instance().FirstObject(index, static_cast<int>(kind)));
     if (found != 0)
         return found;
     return Next();
@@ -50,7 +50,7 @@ uint32_t CBuildingKindCursor::Next()
                         return 0;
                     value = kind;
                 }
-                found = static_cast<uint32_t>(game::simulation::CBuildingLists::Instance()
+                found = static_cast<uint32_t>(game::buildings::CBuildingLists::Instance()
                                                   .FirstObject(static_cast<int>(index), static_cast<int>(value)));
                 if (found != 0)
                     break;

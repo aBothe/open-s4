@@ -22,8 +22,8 @@
 #include "s4.h"
 #include "game/CGameClock.hpp"
 #include "game/roles/settlers/CShamanRole.hpp"
-#include "game/ObjectIds.hpp"
-#include "game/CObjectList.hpp"
+#include "game/simulation/ObjectIds.hpp"
+#include "game/simulation/CObjectList.hpp"
 #include "game/roles/GoalTable.hpp"
 #include "game/roles/RoleConstants.hpp"
 #include "game/roles/SettlerRoleId.hpp"
@@ -31,14 +31,14 @@
 #include "game/objects/MovingEntity.hpp"
 #include "game/movement/CWalking.hpp"
 #include "msvc6_stream.h"
-#include "game/CMapObjectMgr.hpp"
+#include "game/simulation/CMapObjectMgr.hpp"
 #include "game/roles/settlers/CSoldierRole.hpp"
 #include "resources/CGfxManager.hpp"
 #include "game/map/HexDistance.hpp"
 #include "game/objects/IFlyingEntity.hpp"
 #include "game/CGameType.hpp"
 #include "game/EntityAction.hpp"
-#include "game/EntityTaskList.hpp"
+#include "game/tasks/EntityTaskList.hpp"
 #include "game/roles/piles/PileConstants.hpp"
 #include "game/objects/CBuilding.hpp"
 #include "game/objects/CPile.hpp"
@@ -578,7 +578,7 @@ void game::roles::settlers::CShamanRole::TakeJob(game::simulation::ObjectBase *s
     const uint8_t origByte24 = mover->frame;
     const int32_t argument = field50 != 0 ? field50 : static_cast<int32_t>(reinterpret_cast<uintptr_t>(&MovingOf(settler).task->record));
     S4R_ISettlerRole_SetCursor(static_cast<game::roles::ISettlerRole *>(this), settler,
-                               reinterpret_cast<const game::simulation::CEntityTask *>(static_cast<uintptr_t>(argument)));
+                               reinterpret_cast<const game::tasks::CEntityTask *>(static_cast<uintptr_t>(argument)));
 
     switch (state) {
     case 7:
@@ -691,7 +691,7 @@ void game::roles::settlers::CShamanRole::TakeJob(game::simulation::ObjectBase *s
 void game::roles::settlers::CShamanRole::AdvanceJob(game::simulation::ObjectBase *settler)
 {
     game::simulation::MovingEntity &mover = MovingOf(settler);
-    game::simulation::EntityTaskNode *current = mover.task;
+    game::tasks::EntityTaskNode *current = mover.task;
     if (current->record.type == SHAMAN_JOB_KIND) {
         if (field50 != 0) {
             field50 = 0;
@@ -702,12 +702,12 @@ void game::roles::settlers::CShamanRole::AdvanceJob(game::simulation::ObjectBase
     }
     const int curX = static_cast<int16_t>(current->record.x);
     const int curY = static_cast<int16_t>(current->record.y);
-    game::simulation::EntityTaskNode *next = current->next;
+    game::tasks::EntityTaskNode *next = current->next;
     mover.task = next;
-    game::simulation::EntityTaskList *head = mover.taskList;
+    game::tasks::EntityTaskList *head = mover.taskList;
     if (next->record.type == SHAMAN_JOB_KIND && (next->record.x & 1) != 0 && head->size > 2) {
         /* the first entry of the task list */
-        game::simulation::EntityTaskNode *entry = head->sentinel->next;
+        game::tasks::EntityTaskNode *entry = head->sentinel->next;
         const int dx = static_cast<int16_t>(entry->record.x) - curX;
         const int dy = static_cast<int16_t>(entry->record.y) - curY;
         if (S4R_HexDistance(dx, dy) > 3)

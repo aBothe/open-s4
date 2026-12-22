@@ -3,7 +3,7 @@
  * @brief CAINormalSectorAI::CollectSectorObjects (0x512530, thiscall, no arguments; namespace game::ai::sectors).
  */
 #include "game/objects/CBuilding.hpp"
-#include "game/CObjectList.hpp"
+#include "game/simulation/CObjectList.hpp"
 #include "s4.h"
 #include "game/ai/sectors/CAINormalSectorAI.hpp"
 #include "game/ai/sectors/CAIKeyedRecordList.hpp"

@@ -5,7 +5,7 @@
 
 #include "msvc6.h"
 
-namespace game::simulation {
+namespace game {
 
 enum class BuildingKind : uint16_t {
     No_building = 0x00,   /* BUILDING_NO_BUILDING */

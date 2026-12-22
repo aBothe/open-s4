@@ -26,10 +26,10 @@
 #include "game/CGameClock.hpp"
 #include "game/CHJBMgr.hpp"
 #include "game/net/CNetGame.hpp"
-#include "game/CBuildingLists.hpp"
+#include "game/buildings/CBuildingLists.hpp"
 #include "game/states/CStateGame.hpp"
 #include "game/states/GameEventType.hpp"
-#include "game/CStatistic.hpp"
+#include "game/statistics/CStatistic.hpp"
 #include "game/CTextMsgHandler.hpp"
 #include "util/CTraceRing.hpp"
 #include "engine/IGfxEngine.hpp"
@@ -37,8 +37,8 @@
 #include "game/CEndStatistic.hpp"
 #include "game/savegame/CStateLoadGame.hpp"
 #include "game/objects/ObjectKind.hpp"
-#include "game/CObjectList.hpp"
-#include "game/CMapObjectMgr.hpp"
+#include "game/simulation/CObjectList.hpp"
+#include "game/simulation/CMapObjectMgr.hpp"
 #include "game/map/CFogging.hpp"
 #include "game/CPlayerManager.hpp"
 
@@ -54,11 +54,11 @@ using engine::CEvn_Event;
 using engine::CEvn_Logic;
 using ::game::net::CGameHost;
 using ::game::CGameType;
-using ::game::simulation::CHJBMgr;
+using ::game::CHJBMgr;
 using ::game::net::CNetGame;
-using ::game::simulation::CBuildingLists;
+using ::game::buildings::CBuildingLists;
 using ::game::states::game::CStateGame;
-using ::game::simulation::CStatistic;
+using ::game::statistics::CStatistic;
 using ::game::CTextMsgHandler;
 using util::CTraceRing;
 using engine::IGfxEngine;
@@ -144,7 +144,7 @@ static void OnGameResult(CStateGame *self, const CEvn_Event *ev)
         }
     }
     ((CGameHost *)NetSession())->SendGameResult(value);
-    ::game::simulation::CStatistic::Instance().CopyStartValues();
+    ::game::statistics::CStatistic::Instance().CopyStartValues();
 }
 
 /* 0x38: a player has left; wParam = player */
@@ -162,7 +162,7 @@ static void OnPlayerLeft(const CEvn_Event *ev)
     int type = ::game::CPlayerManager::Info(ev->wParam).type;
     if (type == 2 || type == 3)
         ::game::ai::CAIMain::Current()->PlayerRemoved((int)ev->wParam); /* slot 8 */
-    ::game::simulation::CStatistic::Instance().CopyStartValues();
+    ::game::statistics::CStatistic::Instance().CopyStartValues();
     /* stop the settlers of kinds 1..0x52 (not 0x2e-0x30) of that player */
     for (int kind = 1; kind < 0x53; kind++) {
         if (kind == 0x2E || kind == 0x2F || kind == 0x30)
@@ -656,12 +656,12 @@ static void OnChatText(CStateGame *self, const CEvn_Event *ev)
         SendChat(str);
         return;
     }
-    if (::game::simulation::CHJBMgr::Current()->IsCommand(text)) {
+    if (::game::CHJBMgr::Current()->IsCommand(text)) {
         /* a cheat code of the table */
         bool allowed = g_cheatsAllowed >= 0 ? g_cheatsAllowed > 0
-                                            : ::game::simulation::CHJBMgr::Current()->Validate();
+                                            : ::game::CHJBMgr::Current()->Validate();
         if (allowed &&
-            ::game::simulation::CHJBMgr::Current()->IsSecretName(&::game::CGameSettings::Current()->m_playerName[::game::CPlayerManager::LocalPlayer() - 1]) &&
+            ::game::CHJBMgr::Current()->IsSecretName(&::game::CGameSettings::Current()->m_playerName[::game::CPlayerManager::LocalPlayer() - 1]) &&
             !((CGameType *)(me + 0x20))->Flag67()) {
             self->SendOrder(0x1E8, 0, 0, ::game::CPlayerManager::LocalPlayer(), 0, 0);
             return;

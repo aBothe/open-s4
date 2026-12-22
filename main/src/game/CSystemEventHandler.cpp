@@ -12,13 +12,13 @@
 #include "game/CSystemEventHandler.hpp"
 
 /* 0x4E9F00 - the constructor: vptr = 0x5DC640 (the vtable keeps its original code), returns this */
-void *CC_THISCALL S4R_CSystemEventHandler_ctor(game::simulation::CSystemEventHandler *self)
+void *CC_THISCALL S4R_CSystemEventHandler_ctor(game::CSystemEventHandler *self)
 {
     self->vptr = VTBL_CSystemEventHandler;
     return self;
 }
 
-namespace game::simulation {
+namespace game {
 
 /* 0x4EAA00 (thiscall, ret 0): the destructor body, which stores the vtable again */
 void CSystemEventHandler::DestructBody()
@@ -35,16 +35,16 @@ CSystemEventHandler *CSystemEventHandler::ScalarDeleting(uint32_t flags)
     return this;
 }
 
-} /* namespace game::simulation */
+} /* namespace game */
 
 /* 0x4E9F10 (slot 1) */
-game::simulation::CSystemEventHandler *CC_THISCALL S4R_CSystemEventHandler_ScalarDeleting(game::simulation::CSystemEventHandler *self, uint32_t flags)
+game::CSystemEventHandler *CC_THISCALL S4R_CSystemEventHandler_ScalarDeleting(game::CSystemEventHandler *self, uint32_t flags)
 {
     return self->ScalarDeleting(flags);
 }
 
 /* 0x4EAA00 */
-void CC_THISCALL S4R_CSystemEventHandler_DestructBody(game::simulation::CSystemEventHandler *self)
+void CC_THISCALL S4R_CSystemEventHandler_DestructBody(game::CSystemEventHandler *self)
 {
     self->DestructBody();
 }

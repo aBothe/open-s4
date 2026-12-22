@@ -13,34 +13,34 @@
 #include "game/map/TileRecord.hpp"
 #include "game/map/Landscape.hpp"
 #include "s4.h"
-#include "game/CPileManager.hpp"
+#include "game/simulation/CPileManager.hpp"
 #include "game/EntityConstants.hpp"
-#include "game/CPileManager.hpp"
+#include "game/simulation/CPileManager.hpp"
 #include "game/roles/settlers/CThiefRole.hpp"
-#include "game/CPersistenceRegistry.hpp"
+#include "game/persistence/CPersistenceRegistry.hpp"
 #include "game/animals/CAnimal.hpp"
 #include "game/roles/GoalTable.hpp"
 #include "CInputProcessor.hpp"
 #include "game/roles/CEventHelper.hpp"
-#include "game/CSettlers.hpp"
+#include "game/simulation/CSettlers.hpp"
 #include "game/ai/CAIMain.hpp"
-#include "game/CPileManager.hpp"
-#include "game/CPileManager.hpp"
-#include "game/CObjectList.hpp"
-#include "game/CPileManager.hpp"
+#include "game/simulation/CPileManager.hpp"
+#include "game/simulation/CPileManager.hpp"
+#include "game/simulation/CObjectList.hpp"
+#include "game/simulation/CPileManager.hpp"
 #include "game/roles/RoleConstants.hpp"
-#include "game/CPileManager.hpp"
+#include "game/simulation/CPileManager.hpp"
 #include "game/roles/RoleEvent.hpp"
-#include "game/CPileManager.hpp"
+#include "game/simulation/CPileManager.hpp"
 #include "game/objects/ObjectBase.hpp"
-#include "game/CPileManager.hpp"
+#include "game/simulation/CPileManager.hpp"
 #include "game/movement/CWalking.hpp"
-#include "game/CPileManager.hpp"
+#include "game/simulation/CPileManager.hpp"
 #include "game/map/HexDistance.hpp"
 #include "game/roles/settlers/CShamanRole.hpp"
 #include "game/objects/MovingEntity.hpp"
 #include "game/EntityAction.hpp"
-#include "game/EntityTaskList.hpp"
+#include "game/tasks/EntityTaskList.hpp"
 #include "game/roles/piles/PileConstants.hpp"
 #include "game/CGameType.hpp"
 #include "game/CPlayerManager.hpp"
@@ -102,7 +102,7 @@ CThiefRole *CThiefRole::Construct()
        undefined (BUGS.md row 138). The rebuild stores 0. */
     queue.allocator = 0;
     void *sentinel = InitListSentinel(game_new(0x20));
-    queue.sentinel = static_cast<game::simulation::EntityTaskNode *>(sentinel);
+    queue.sentinel = static_cast<game::tasks::EntityTaskNode *>(sentinel);
     queue.size = 0;
     *(void **)s = (void *)0x005C98C0;
     count3C = 0;
@@ -128,7 +128,7 @@ CThiefRole &CThiefRole::Load(msvc6::IStream &stream)
 
     /* the list: a sentinel node that points to itself */
     void *sentinel = InitListSentinel(game_new(0x20));
-    queue.sentinel = static_cast<game::simulation::EntityTaskNode *>(sentinel);
+    queue.sentinel = static_cast<game::tasks::EntityTaskNode *>(sentinel);
     queue.size = 0;
     *reinterpret_cast<void **>(this) = (void *)0x005C98C0;
 
@@ -142,7 +142,7 @@ CThiefRole &CThiefRole::Load(msvc6::IStream &stream)
     unsigned count = 0;
     stream >> &count;
     for (unsigned i = 0; i < count; ++i) {
-        game::simulation::CEntityTask *entity = game::roles::ReadEntityObject(stream);
+        game::tasks::CEntityTask *entity = game::roles::ReadEntityObject(stream);
         queue.PushBack(entity);
     }
 
@@ -212,14 +212,14 @@ void CThiefRole::DtorBody()
     typedef void (CC_CDECL *FreeFn)(void *);
     const FreeFn freeBlock = reinterpret_cast<FreeFn>(0x005AFEF6);
     *reinterpret_cast<void **>(this) = reinterpret_cast<void *>(0x005C98C0);
-    game::simulation::EntityTaskNode *const head = queue.sentinel;
-    game::simulation::EntityTaskNode *node = *reinterpret_cast<game::simulation::EntityTaskNode **>(head);
+    game::tasks::EntityTaskNode *const head = queue.sentinel;
+    game::tasks::EntityTaskNode *node = *reinterpret_cast<game::tasks::EntityTaskNode **>(head);
     while (node != head) {
-        game::simulation::EntityTaskNode *const next = *reinterpret_cast<game::simulation::EntityTaskNode **>(node);
-        game::simulation::EntityTaskNode *const prev =
-            *reinterpret_cast<game::simulation::EntityTaskNode **>(reinterpret_cast<uint8_t *>(node) + 4);
-        *reinterpret_cast<game::simulation::EntityTaskNode **>(prev) = next;
-        *reinterpret_cast<game::simulation::EntityTaskNode **>(reinterpret_cast<uint8_t *>(next) + 4) = prev;
+        game::tasks::EntityTaskNode *const next = *reinterpret_cast<game::tasks::EntityTaskNode **>(node);
+        game::tasks::EntityTaskNode *const prev =
+            *reinterpret_cast<game::tasks::EntityTaskNode **>(reinterpret_cast<uint8_t *>(node) + 4);
+        *reinterpret_cast<game::tasks::EntityTaskNode **>(prev) = next;
+        *reinterpret_cast<game::tasks::EntityTaskNode **>(reinterpret_cast<uint8_t *>(next) + 4) = prev;
         freeBlock(node);
         --queue.size;
         node = next;
@@ -255,9 +255,9 @@ void CThiefRole::Assign(game::roles::RoleEvent *ev)
 /* 0x45E160 (thiscall, one argument: the settler; ret 4): the cursor moves on; at the end of the queue the state is 0x11 */
 void CThiefRole::QueueStep(game::simulation::ObjectBase *settler)
 {
-    game::simulation::EntityTaskNode *next = MovingOf(settler).task->next;
+    game::tasks::EntityTaskNode *next = MovingOf(settler).task->next;
     MovingOf(settler).task = next;
-    game::simulation::EntityTaskNode *endNode = MovingOf(settler).taskList->sentinel;
+    game::tasks::EntityTaskNode *endNode = MovingOf(settler).taskList->sentinel;
     if (next == endNode) {
         state = THIEF_STATE_IDLE;
         return;
@@ -619,7 +619,7 @@ void ReregisterWalk(game::simulation::ObjectBase *settler)
 /* 0x455660 (thiscall on the settler manager, three arguments: the settler's id, x, y; ret 0xC): the report of the call event */
 void ReportCall(uint16_t id, int x, int y)
 {
-    game::simulation::CSettlers::Instance().Report(id, x, y); /* 0x455660, rebuilt in game/CSettlers.cpp */
+    game::simulation::CSettlers::Instance().Report(id, x, y); /* 0x455660, rebuilt in game/simulation/CSettlers.cpp */
 }
 
 /* 0x4AF230 (thiscall on the selection object, one argument: the settler's id; ret 4) */

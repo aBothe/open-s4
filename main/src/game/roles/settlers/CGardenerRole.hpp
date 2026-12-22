@@ -11,7 +11,7 @@
 #include "msvc6.h"
 #include "game/objects/ObjectBase.hpp"
 #include "game/roles/ISelectableSettlerRole.hpp"
-#include "game/EntityTaskList.hpp"
+#include "game/tasks/EntityTaskList.hpp"
 
 /* CGardenerRole.cpp */
 
@@ -65,7 +65,7 @@ public:
     struct Fields {
         /* the queue of the role: a list of the settler's walk (the settler's +0x58 points to this struct, its +0x5C is the
            current node) */
-        game::simulation::EntityTaskList queue; /* +0x30: the role's task list */
+        game::tasks::EntityTaskList queue; /* +0x30: the role's task list */
         int     targetX;    /* +0x3C: the target cell x (set by the handler, zeroed by Start) */
         int     targetY;    /* +0x40: the target cell y (set by the handler, zeroed by Start) */
         int     cellX;      /* +0x44: the cell mark x (-1 = none); the release clears its bit (ROLE_CELL_BIT_RELEASE) */

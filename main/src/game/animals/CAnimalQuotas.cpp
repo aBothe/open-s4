@@ -15,7 +15,7 @@
 #include "s4.h"
 #include "util/GameHeap.hpp"
 #include "game/animals/CAnimalQuotas.hpp"
-#include "game/CLogic.hpp"
+#include "game/simulation/CLogic.hpp"
 
 namespace game {
 namespace animals {

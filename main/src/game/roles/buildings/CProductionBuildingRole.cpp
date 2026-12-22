@@ -6,7 +6,7 @@
 #include "s4.h"
 #include "msvc6.h"
 #include "game/roles/buildings/CProductionBuildingRole.hpp"
-#include "game/CObjectList.hpp"
+#include "game/simulation/CObjectList.hpp"
 #include "game/roles/buildings/BuildingTypeTable.hpp"
 #include "game/roles/buildings/BuildingConstants.hpp"
 #include "game/roles/IBuildingRole.hpp"

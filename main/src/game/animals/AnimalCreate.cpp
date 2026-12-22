@@ -13,7 +13,7 @@
 #include "game/animals/AnimalPool.hpp"
 #include "game/animals/CLandAnimal.hpp"
 #include "game/animals/AnimalKind.hpp"
-#include "game/CObjectList.hpp"
+#include "game/simulation/CObjectList.hpp"
 
 namespace game {
 namespace animals {

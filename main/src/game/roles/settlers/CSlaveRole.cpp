@@ -21,28 +21,28 @@
 #include "s4.h"
 #include "msvc6_stream.h"
 #include "game/roles/settlers/CSlaveRole.hpp"
-#include "game/ObjectIds.hpp"
-#include "game/CObjectList.hpp"
+#include "game/simulation/ObjectIds.hpp"
+#include "game/simulation/CObjectList.hpp"
 #include "game/roles/RoleConstants.hpp"
 #include "game/roles/SettlerRoleId.hpp"
-#include "game/CEntityTask.hpp"
+#include "game/tasks/CEntityTask.hpp"
 #include "game/objects/ObjectBase.hpp"
 #include "game/movement/CWalking.hpp"
 #include "game/objects/MovingEntity.hpp"
-#include "game/CMapObjectMgr.hpp"
+#include "game/simulation/CMapObjectMgr.hpp"
 #include "game/roles/GoalTable.hpp"
 #include "game/map/HexDistance.hpp"
 #include "game/objects/CBuilding.hpp"
 #include "game/CGameType.hpp"
 #include "game/objects/IFlyingEntity.hpp"
-#include "game/CLogic.hpp"
+#include "game/simulation/CLogic.hpp"
 #include "game/roles/RoleEvent.hpp"
-#include "game/CSettlers.hpp"
+#include "game/simulation/CSettlers.hpp"
 #include "game/objects/ObjectKind.hpp"
 #include "game/EntityAction.hpp"
-#include "game/EntityTaskList.hpp"
+#include "game/tasks/EntityTaskList.hpp"
 
-using game::simulation::BuildingKind;
+using game::BuildingKind;
 
 using game::simulation::ObjectFlags;
 
@@ -289,7 +289,7 @@ void CSlaveRole::StateSwitch(game::simulation::ObjectBase *target)
     switch (state) {
     case 2: /* 0x45A513 */
         if (((uint8_t (CC_THISCALL *)(void *, void *))VFUNC(this, 33))(this, target) != 0) {
-            game::simulation::EntityTaskList *record = MovingOf(target).taskList;
+            game::tasks::EntityTaskList *record = MovingOf(target).taskList;
             if (record != nullptr) {
                 MovingOf(target).task = record->sentinel->next;
             } else {
@@ -348,8 +348,8 @@ void CSlaveRole::ReleaseStep(game::simulation::ObjectBase *settler)
 {
     game::simulation::MovingEntity &mover = MovingOf(settler);
     mover.task = mover.task->next;
-    game::simulation::EntityTaskList *record = mover.taskList;
-    game::simulation::EntityTaskNode *next = record->sentinel;
+    game::tasks::EntityTaskList *record = mover.taskList;
+    game::tasks::EntityTaskNode *next = record->sentinel;
     if (mover.task == next)
         mover.task = (record != 0) ? next->next : 0;
     ((void (CC_THISCALL *)(void *, void *))VFUNC(this, 10))(this, settler);
@@ -541,10 +541,10 @@ static void FinderFallback(game::simulation::ObjectBase *settler, bool notifyOnM
    are zero here (the two bytes at +0x16 are not written by the original, so their value there is stack garbage). */
 static void AddReleaseRecord()
 {
-    game::simulation::EntityTaskList &list = CSlaveRole::ReleaseList();
+    game::tasks::EntityTaskList &list = CSlaveRole::ReleaseList();
     if (list.size != 0)
         return;
-    game::simulation::CEntityTask record = {};
+    game::tasks::CEntityTask record = {};
     record.vtbl = reinterpret_cast<void *>(ENTITY_TASK_VTABLE);
     record.type = 0x1B;
     record.dir = 0xFF;
@@ -701,7 +701,7 @@ void CSlaveRole::EventSwitch(game::simulation::ObjectBase *settler, game::roles:
     case 5: /* 0x45AB44: the gather. A called settler (state 0x11) that slot 33 accepts takes its cursor and runs slot 10. */
         if (state == SLAVE_STATE_CALLED &&
             ((uint8_t (CC_THISCALL *)(void *, void *))VFUNC(this, 33))(this, settler) != 0) {
-            game::simulation::EntityTaskList *record = MovingOf(settler).taskList;
+            game::tasks::EntityTaskList *record = MovingOf(settler).taskList;
             if (record != nullptr) {
                 MovingOf(settler).task = record->sentinel->next;
             } else {

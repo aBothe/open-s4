@@ -13,7 +13,7 @@
 #include "game/objects/ObjectBase.hpp"
 #include "game/roles/ISelectableSettlerRole.hpp"
 #include "game/roles/RoleEvent.hpp"
-#include "game/EntityTaskList.hpp"
+#include "game/tasks/EntityTaskList.hpp"
 
 /* CPriestRole.cpp */
 
@@ -70,7 +70,7 @@ public:
     void *MakeWalker(game::simulation::ObjectBase *settler);
 
     /* the role's own fields (from +0x30; +0x18 to +0x2C are the ISettlerRole fields) */
-    game::simulation::EntityTaskList queue; /* +0x30: the role's task list */
+    game::tasks::EntityTaskList queue; /* +0x30: the role's task list */
     int      target3C;   /* +0x3C: the index of the current target; -1 = none (the constructor sets -1) */
 };
 

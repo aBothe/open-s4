@@ -14,7 +14,7 @@
  */
 
 /* game/ai/CAITaskForce.cpp - CAITaskForce: destructors, the child list, the partner and the global list */
-#include "game/CObjectList.hpp"
+#include "game/simulation/CObjectList.hpp"
 #include "s4.h"
 #include "game/ai/taskforce/CAITaskForce.hpp"
 #include "game/ai/taskforce/CAITaskForceEx.hpp"

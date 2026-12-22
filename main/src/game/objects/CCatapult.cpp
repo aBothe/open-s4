@@ -14,13 +14,14 @@
 #include "game/objects/CPile.hpp"
 #include "game/objects/ObjectBase.hpp"
 #include "game/objects/CSettler.hpp"
-#include "game/CObjectList.hpp"
+#include "game/simulation/CObjectList.hpp"
 #include "game/states/CStateGame.hpp"
 #include "game/map/Landscape.hpp"
 
 using game::simulation::SettlerKind;
 
 using game::simulation::ObjectFlags;
+using game::tasks::CEntityTask;
 
 namespace game::simulation {
 
@@ -415,7 +416,7 @@ void CC_THISCALL S4R_CCatapult_Slot33(game::simulation::CCatapult *self, uint32_
 /* 0x463E20 (thiscall, one argument: the entity event; ret 4): virtual slot 27, see CCatapult.hpp. The original's SEH frame is not
    reproduced: its only unwind action (try state 0 around the slot-20 call) is 0x41A220, which stores the vtable 0x5C2524 into the
    local event again, so nothing is left to undo. The eax at the return is not reproduced: the member returns nothing. */
-void game::simulation::CCatapult::ConvertEventIntoGoal(game::simulation::CEntityEvent *entityEvent)
+void game::simulation::CCatapult::ConvertEventIntoGoal(game::tasks::CEntityEvent *entityEvent)
 {
     if (entityEvent != nullptr && entityEvent->event == 0x11 && entityEvent->type == 0xD) {
         const uint32_t packed = static_cast<uint32_t>(entityEvent->data1);
@@ -441,23 +442,23 @@ void game::simulation::CCatapult::ConvertEventIntoGoal(game::simulation::CEntity
                     const int32_t hereX = static_cast<int32_t>(here & 0xFFFFu);
                     const uint32_t cell = cells[hereY * width + hereX];
                     const int32_t value = static_cast<int32_t>(game::map::TileRecord::At(cell).EcoSector());
-                    game::simulation::CEntityEvent local{};
+                    game::tasks::CEntityEvent local{};
                     local.vtbl = reinterpret_cast<void *>(0x005C2524u);
                     local.event = 9;
                     local.type = 0;
                     local.data0 = static_cast<int32_t>(id);
                     local.data1 = value;
                     local.data2 = 0;
-                    ((void(CC_THISCALL *)(void *, game::simulation::CEntityEvent *))VFUNC(obj, 20))(obj, &local);
+                    ((void(CC_THISCALL *)(void *, game::tasks::CEntityEvent *))VFUNC(obj, 20))(obj, &local);
                     mixin.targetId = 0;
                 }
             }
         }
     }
-    ((void(CC_THISCALL *)(void *, game::simulation::CEntityEvent *))0x0046E230u)(this, entityEvent);
+    ((void(CC_THISCALL *)(void *, game::tasks::CEntityEvent *))0x0046E230u)(this, entityEvent);
 }
 
-CC_THISCALL void S4R_CCatapult_ConvertEventIntoGoal(game::simulation::CCatapult *self, game::simulation::CEntityEvent *entityEvent)
+CC_THISCALL void S4R_CCatapult_ConvertEventIntoGoal(game::simulation::CCatapult *self, game::tasks::CEntityEvent *entityEvent)
 {
     self->ConvertEventIntoGoal(entityEvent);
     S4R_NO_TAIL_JUMP();   /* keeps the ret 4 of this function */
@@ -488,14 +489,14 @@ void game::simulation::CCatapult::Slot56(uint32_t objectId)
     const int32_t hereX = static_cast<int32_t>(here & 0xFFFFu);
     const uint32_t cell = cells[hereY * width + hereX];
     const int32_t value = static_cast<int32_t>(game::map::TileRecord::At(cell).EcoSector());
-    game::simulation::CEntityEvent local{};
+    game::tasks::CEntityEvent local{};
     local.vtbl = reinterpret_cast<void *>(0x005C2524u);
     local.event = 9;
     local.type = 0;
     local.data0 = static_cast<int32_t>(id);
     local.data1 = value;
     local.data2 = 0;
-    ((void(CC_THISCALL *)(void *, game::simulation::CEntityEvent *))VFUNC(obj, 20))(obj, &local);
+    ((void(CC_THISCALL *)(void *, game::tasks::CEntityEvent *))VFUNC(obj, 20))(obj, &local);
     mixin.targetId = 0;
 }
 

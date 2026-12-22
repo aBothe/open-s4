@@ -8,7 +8,7 @@
 #include "game/objects/ObjectBase.hpp"
 #include "game/roles/ISelectableSettlerRole.hpp"
 #include "game/roles/RoleEvent.hpp"
-#include "game/EntityTaskList.hpp"
+#include "game/tasks/EntityTaskList.hpp"
 
 /* CPioneerRole.cpp */
 
@@ -62,7 +62,7 @@ public:
     int      dword34;    /* +0x34: the y of the work place */
     int      dword38;    /* +0x38: a counter of the 0xD state (limit 0x1C) */
     int      dword3C;    /* +0x3C: the tiles walked by the counter (added 0x20 per step) */
-    game::simulation::EntityTaskList queue; /* +0x40: the role's task list */
+    game::tasks::EntityTaskList queue; /* +0x40: the role's task list */
 };
 
 static_assert(offsetof(CPioneerRole, dword30) == 0x30, "dword30");

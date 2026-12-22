@@ -44,23 +44,23 @@
 #include "s4.h"
 #include "game/CGameClock.hpp"
 #include "game/roles/settlers/CTowerSoldier.hpp"
-#include "game/CObjectList.hpp"
+#include "game/simulation/CObjectList.hpp"
 #include "game/ai/AIConstants.hpp"
 #include "game/movement/CWalkingCells.hpp"
-#include "game/FlyingEntityBuckets.hpp"
+#include "game/simulation/FlyingEntityBuckets.hpp"
 #include "game/map/HexDistance.hpp"
 #include "game/roles/GoalTable.hpp"
-#include "game/CSettlers.hpp"
+#include "game/simulation/CSettlers.hpp"
 #include "game/roles/RoleConstants.hpp"
 #include "game/AlertSlots.hpp"
 #include "game/CGameType.hpp"
 #include "game/objects/MovingEntity.hpp"
 #include "game/EntityAction.hpp"
-#include "game/EntityTaskList.hpp"
+#include "game/tasks/EntityTaskList.hpp"
 #include "game/ai/AIMapCells.hpp"
 #include "game/movement/CWalking.hpp"
 #include "game/objects/CBuilding.hpp"
-#include "game/CLogic.hpp"
+#include "game/simulation/CLogic.hpp"
 #include "game/ai/CAIMain.hpp"
 #include "game/CPlayerManager.hpp"
 
@@ -434,8 +434,8 @@ void CTowerSoldier::ReleaseStep(game::simulation::ObjectBase *settler)
 {
     game::simulation::MovingEntity &mover = MovingOf(settler);
     mover.task = mover.task->next;
-    game::simulation::EntityTaskList *record = mover.taskList;
-    game::simulation::EntityTaskNode *next = record->sentinel;
+    game::tasks::EntityTaskList *record = mover.taskList;
+    game::tasks::EntityTaskNode *next = record->sentinel;
     if (mover.task == next)
         mover.task = (record != 0) ? next->next : 0;
     ((void (CC_THISCALL *)(void *, void *))VFUNC(this, 10))(this, settler);
@@ -607,7 +607,7 @@ void CTowerSoldier::Slot6(game::simulation::ObjectBase *settler)
             const uint32_t targetOwner = target->OwnerPlayer();
             if (targetOwner == static_cast<uint32_t>(::game::CPlayerManager::LocalPlayer())) {
                 const uint32_t pos = static_cast<uint32_t>(static_cast<int>(target->pos));
-                reinterpret_cast<game::simulation::AlertSlots *>(0x007792F8)->Add(PosX(pos), PosY(pos));
+                reinterpret_cast<game::AlertSlots *>(0x007792F8)->Add(PosX(pos), PosY(pos));
             }
             ((void(CC_THISCALL *)(void *, int, int))VFUNC(target, 7))(target, value, static_cast<int>(owner));
             field30 = static_cast<uint32_t>(game::CGameClock::Instance().GetTick());

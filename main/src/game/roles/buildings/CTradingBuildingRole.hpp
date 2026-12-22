@@ -14,7 +14,7 @@
 
 #include "msvc6.h"
 #include "game/roles/IBuildingRole.hpp"
-#include "game/BuildingFootprint.hpp"
+#include "game/buildings/BuildingFootprint.hpp"
 
 /* CTradingBuildingRole.cpp */
 
@@ -41,7 +41,7 @@ public:
     int KindSlot28();
 
     /* fields after the interface's 0x178 bytes; only those used by rebuilt code are named */
-    game::simulation::BuildingFootprint *footprint; /* +0x178 */
+    game::buildings::BuildingFootprint *footprint; /* +0x178 */
     uint8_t   pad17C[0x264 - 0x17C];
     uint16_t *pileIds; /* +0x264: the ids of the trade piles, footprint->tradePileCount of them */
 };

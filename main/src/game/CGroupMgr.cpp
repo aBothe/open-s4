@@ -2,7 +2,7 @@
 #include "s4.h"
 #include "game/CGroupMgr.hpp"
 #include "io/stream/CMemStream.hpp"
-#include "game/CObjectList.hpp"
+#include "game/simulation/CObjectList.hpp"
 
 using game::simulation::SettlerKind;
 

@@ -3,7 +3,7 @@
 #ifndef S4R_GOODKIND_HPP
 #define S4R_GOODKIND_HPP
 
-namespace game::simulation {
+namespace game {
 
 enum class GoodKind : int {
     NoGood = 0x00,   /* GOOD_NO_GOOD */

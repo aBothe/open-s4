@@ -13,7 +13,7 @@
 #include "game/roles/buildings/BuildingTypeTable.hpp"
 #include "game/objects/ObjectBase.hpp"
 #include "game/roles/RoleConstants.hpp"
-#include "game/CSettlers.hpp"
+#include "game/simulation/CSettlers.hpp"
 #include "resources/CGfxManager.hpp"
 
 using game::simulation::ObjectFlags;

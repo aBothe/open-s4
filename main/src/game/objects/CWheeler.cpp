@@ -11,7 +11,7 @@
 #include "game/objects/DrawRecordConstants.hpp"
 #include "msvc6_stream.h"
 #include "game/objects/CWheeler.hpp"
-#include "game/EntityLoad.hpp"
+#include "game/persistence/EntityLoad.hpp"
 #include "resources/CGfxManager.hpp"
 #include "game/CPlayerManager.hpp"
 
@@ -118,7 +118,7 @@ game::simulation::CWheeler *game::simulation::CWheeler::ConstructForLoad(msvc6::
     unsigned version = 0;
     stream >> (&version);
     if (version != 1)
-        game::simulation::ThrowInvalidEntityVersion();
+        game::persistence::ThrowInvalidEntityVersion();
 
     stream >> (&fieldA4);
     stream >> (&fieldA8);

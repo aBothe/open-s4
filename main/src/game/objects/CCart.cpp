@@ -62,20 +62,20 @@
 #include "game/CGameClock.hpp"
 #include "game/objects/CCart.hpp"
 #include "game/EntityConstants.hpp"
-#include "game/CEntityEvent.hpp"
+#include "game/tasks/CEntityEvent.hpp"
 #include "game/objects/CBuilding.hpp"
-#include "game/CObjectList.hpp"
-#include "game/CMapObjectMgr.hpp"
+#include "game/simulation/CObjectList.hpp"
+#include "game/simulation/CMapObjectMgr.hpp"
 #include "game/ecosector/CEcoSector.hpp"
-#include "game/CPileManager.hpp"
+#include "game/simulation/CPileManager.hpp"
 #include "resources/CGfxManager.hpp"
 #include "game/map/MapPosition.hpp"
 #include "game/RecordListRelease.hpp"
 #include "game/objects/ObjectKind.hpp"
 #include "game/objects/CartGoodsSlot.hpp"
-#include "game/KeyPairList.hpp"
-#include "game/ObjectTaskDispatch.hpp"
-#include "game/OwnerNotify.hpp"
+#include "game/tasks/KeyPairList.hpp"
+#include "game/tasks/ObjectTaskDispatch.hpp"
+#include "game/simulation/OwnerNotify.hpp"
 #include "CInputProcessor.hpp"
 #include "game/objects/ObjectIdList.hpp"
 #include "resources/CGfxManager.hpp"
@@ -85,6 +85,8 @@
 #include "game/CPlayerManager.hpp"
 
 using game::simulation::ObjectFlags;
+using game::tasks::CEntityEvent;
+using game::tasks::CEntityTask;
 
 namespace game::simulation {
 
@@ -667,7 +669,7 @@ bool CCart::TestKindAndNoDirectDamage()
 
 /* 0x4611C0 (thiscall, one argument: the event; ret 4). See CCart.hpp. The name is a guess. */
 #define FUN_0046E230_BaseEvent ((void (CC_THISCALL *)(void *, void *))0x0046E230)
-void CCart::HandleEvent(game::simulation::CEntityEvent *event)
+void CCart::HandleEvent(game::tasks::CEntityEvent *event)
 {
     if (event->event == 9 || event->event == 7) {
         if (event->data0 == objectIdA)
@@ -1363,7 +1365,7 @@ CC_THISCALL void S4R_CCart_ClearCellAndNeighbours(game::simulation::CCart *self,
     S4R_NO_TAIL_JUMP();
 }
 
-CC_THISCALL void S4R_CCart_HandleEvent(game::simulation::CCart *self, game::simulation::CEntityEvent *event)
+CC_THISCALL void S4R_CCart_HandleEvent(game::simulation::CCart *self, game::tasks::CEntityEvent *event)
 {
     self->HandleEvent(event);
     S4R_NO_TAIL_JUMP();

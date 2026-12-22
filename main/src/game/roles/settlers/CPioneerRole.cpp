@@ -10,7 +10,7 @@
 #include "s4.h"
 #include "game/roles/settlers/CPioneerRole.hpp"
 #include "game/roles/settlers/SettlerHelpers.hpp"
-#include "game/CObjectList.hpp"
+#include "game/simulation/CObjectList.hpp"
 #include "game/roles/GoalTable.hpp"
 #include "game/roles/RoleConstants.hpp"
 #include "game/objects/ObjectBase.hpp"
@@ -18,11 +18,11 @@
 #include "game/roles/ISettlerRole.hpp"
 #include "game/roles/RoleEvent.hpp"
 #include "game/ai/CAIMain.hpp"
-#include "game/CSettlers.hpp"
+#include "game/simulation/CSettlers.hpp"
 #include "game/roles/CEventHelper.hpp"
 #include "CInputProcessor.hpp"
 #include "game/EntityAction.hpp"
-#include "game/EntityTaskList.hpp"
+#include "game/tasks/EntityTaskList.hpp"
 #include "game/map/Landscape.hpp"
 
 using game::simulation::ObjectFlags;
@@ -63,7 +63,7 @@ CPioneerRole *CPioneerRole::Construct()
        undefined (BUGS.md row 138). The rebuild stores 0. */
     queue.allocator = 0;
     void *sentinel = InitListSentinel(game_new(0x20));
-    queue.sentinel = static_cast<game::simulation::EntityTaskNode *>(sentinel);
+    queue.sentinel = static_cast<game::tasks::EntityTaskNode *>(sentinel);
     queue.size = 0;
     dword30 = -1;
     dword34 = -1;
@@ -82,7 +82,7 @@ CPioneerRole &CPioneerRole::Load(msvc6::IStream &stream)
     ISelectableSettlerRole::Load(stream);
     queue.allocator = (uint8_t)(uintptr_t)&stream; /* bug of the original kept (BUGS.md row 140) */
 
-    queue.sentinel = static_cast<game::simulation::EntityTaskNode *>(InitListSentinel(game_new(0x20)));
+    queue.sentinel = static_cast<game::tasks::EntityTaskNode *>(InitListSentinel(game_new(0x20)));
     queue.size = 0;
     *reinterpret_cast<void **>(this) = (void *)0x005C7CB0;
 
@@ -99,7 +99,7 @@ CPioneerRole &CPioneerRole::Load(msvc6::IStream &stream)
     unsigned count = 0;
     stream >> &count;
     for (unsigned i = 0; i < count; ++i) {
-        game::simulation::CEntityTask *entity = game::roles::ReadEntityObject(stream);
+        game::tasks::CEntityTask *entity = game::roles::ReadEntityObject(stream);
         queue.PushBack(entity);
     }
 
@@ -372,8 +372,8 @@ void game::roles::settlers::CPioneerRole::ReregisterAndPopQueue(game::simulation
         entity->word48 = 0xFFFFu;
         entity->taskList = &queue;
     }
-    game::simulation::EntityTaskList *const head = entity->taskList;
-    game::simulation::EntityTaskNode *first = nullptr;
+    game::tasks::EntityTaskList *const head = entity->taskList;
+    game::tasks::EntityTaskNode *first = nullptr;
     if (head != nullptr)
         first = head->sentinel->next;
     entity->task = first;

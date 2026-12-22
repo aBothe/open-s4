@@ -39,7 +39,7 @@
 #include "game/roles/ISettlerRole.hpp"
 #include "util/BlockPool.hpp"
 #include "game/objects/ObjectKind.hpp"
-#include "game/CSettlers.hpp"
+#include "game/simulation/CSettlers.hpp"
 #include "game/EntityAction.hpp"
 #include "game/ecosector/CEcoSectorManager.hpp"
 

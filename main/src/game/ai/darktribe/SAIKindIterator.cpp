@@ -1,10 +1,10 @@
 /* game/ai/darktribe/SAIKindIterator.cpp - SAIKindIterator (SAIKindIterator.hpp), the squad manager's object iterator. Rebuilt:
    Init (0x50BBC0), Next (0x50BC00) and First (0x50BBE0). */
 #include "game/objects/MovingEntity.hpp"
-#include "game/CObjectList.hpp"
+#include "game/simulation/CObjectList.hpp"
 #include "s4.h"
 #include "game/ai/darktribe/SAIKindIterator.hpp"
-#include "game/CSettlers.hpp"
+#include "game/simulation/CSettlers.hpp"
 
 using game::simulation::ObjectFlags;
 

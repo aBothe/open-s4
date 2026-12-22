@@ -15,13 +15,13 @@
  * (0x7792A0) gives the Lua holder (+0x0C); the Lua core (lua_*) stays original.
  */
 #include "s4.h"
-#include "game/CStatistic.hpp"
+#include "game/statistics/CStatistic.hpp"
 #include "game/script/CGameScriptManager.hpp"
 #include "game/script/ScriptHelpers.hpp"
 #include "game/script/SLuaHolder.hpp"
 #include "game/CPlayerManager.hpp"
 
-using game::simulation::CStatistic;
+using game::statistics::CStatistic;
 
 #define lua_getparam        ((int (CC_CDECL *)(int))0x005A35A0)
 #define lua_tonumber        ((double (CC_CDECL *)(int))0x005A3A50)

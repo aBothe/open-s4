@@ -8,7 +8,7 @@
 #include "s4.h"
 #include "game/roles/IBuildingRole.hpp"
 #include "game/objects/ObjectBase.hpp"
-#include "game/CObjectList.hpp"
+#include "game/simulation/CObjectList.hpp"
 #include "game/objects/CPile.hpp"
 
 /* the building image of an object (the rebuilt S4R_GfxGetBuildingImage, 0x586370): the image goes to out (flags 1 the

@@ -38,7 +38,7 @@
 #include "game/objects/ObjectKind.hpp"
 #include "game/objects/CPile.hpp"
 #include "game/objects/CBuilding.hpp"
-#include "game/CObjectList.hpp"
+#include "game/simulation/CObjectList.hpp"
 #include "game/map/TileRecord.hpp"
 #include "s4.h"
 #include "StoreVtable.hpp"
@@ -58,7 +58,7 @@ void CC_CDECL S4R_CAIShaman_SetVtableOnly()
 #include "game/map/CellIndex.hpp"
 #include "game/map/HexDistance.hpp"
 #include "util/CRandom.hpp"
-#include "game/CBuildingLists.hpp"
+#include "game/buildings/CBuildingLists.hpp"
 #include "game/ai/AIMapCells.hpp"
 #include "game/states/CStateGame.hpp"
 #include "game/ecosector/CEcoSectorManager.hpp"
@@ -127,7 +127,7 @@ namespace {
    3 when one draw of the generator at 0x7D894C has its high word below SHAMAN_RANDOM_LIMIT, otherwise the kind itself */
 int32_t ChooseSubKind(uint32_t kind)
 {
-    uint32_t first = static_cast<uint32_t>(S4R_CBuildingLists_FirstObject(&game::simulation::CBuildingLists::Instance(), static_cast<int>(kind), static_cast<int>(SHAMAN_PLAYER_KIND)));
+    uint32_t first = static_cast<uint32_t>(S4R_CBuildingLists_FirstObject(&game::buildings::CBuildingLists::Instance(), static_cast<int>(kind), static_cast<int>(SHAMAN_PLAYER_KIND)));
     if (first != 0) {
         const auto *obj = static_cast<const game::simulation::CBuilding *>(game::simulation::CObjectList::Instance()[first]);
         if (obj->HasFlag(ObjectFlags::Bit25)) {
@@ -246,7 +246,7 @@ void CAIShaman::ScanChain(uint32_t kind, uint32_t key, int32_t *xOut, int32_t *y
 {
     bool anyCellFlag = (static_cast<uint8_t>(anyCell) != 0);
 
-    uint32_t id = static_cast<uint32_t>(S4R_CBuildingLists_FirstObject(&game::simulation::CBuildingLists::Instance(), static_cast<int>(kind), static_cast<int>(key)));
+    uint32_t id = static_cast<uint32_t>(S4R_CBuildingLists_FirstObject(&game::buildings::CBuildingLists::Instance(), static_cast<int>(kind), static_cast<int>(key)));
     if (id == 0)
         return;
 

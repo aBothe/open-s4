@@ -15,10 +15,10 @@
 #include "msvc6.h"
 #include "game/objects/ObjectBase.hpp"
 #include "game/objects/CBuilding.hpp"
-#include "game/CMapObjectMgr.hpp"
+#include "game/simulation/CMapObjectMgr.hpp"
 #include "CInputProcessor.hpp"
 #include "game/movement/CWalking.hpp"
-#include "game/CObjectList.hpp"
+#include "game/simulation/CObjectList.hpp"
 
 using game::simulation::ObjectFlags;
 

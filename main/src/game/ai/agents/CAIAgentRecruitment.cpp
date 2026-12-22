@@ -11,7 +11,7 @@
  * the deleting destructor (0x5066C0) and the body (0x5066E0). The constructor and the tick are original.
  */
 #include "s4.h"
-#include "game/CBuildingLists.hpp"
+#include "game/buildings/CBuildingLists.hpp"
 #include "game/ai/agents/CAIAgent.hpp"
 #include "game/ai/agents/CAIAgentRecruitment.hpp"
 #include "game/ai/AIConstants.hpp"
@@ -69,7 +69,7 @@ uint32_t CAIAgentRecruitment::Tick(uint32_t arg1, uint32_t arg2)
     uint32_t playerKind = *reinterpret_cast<uint32_t *>(player + 0x10);
     uint32_t mode = PlayerKindTable(playerValue);
 
-    int32_t count = static_cast<int32_t>(game::simulation::CBuildingLists::FirstFor(playerValue, 0x18));
+    int32_t count = static_cast<int32_t>(game::buildings::CBuildingLists::FirstFor(playerValue, 0x18));
 
     /* bl is bit 16 of the new seed of the AI's generator */
     bool bl = (AIRandom().Next() & 1) != 0;

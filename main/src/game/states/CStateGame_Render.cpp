@@ -28,7 +28,7 @@
 #include "game/MiniMapColor.hpp"
 #include "game/MiniMapCategory.hpp"
 #include "game/objects/ObjectKind.hpp"
-#include "game/CObjectList.hpp"
+#include "game/simulation/CObjectList.hpp"
 
 using game::simulation::ObjectFlags;
 

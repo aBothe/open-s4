@@ -11,7 +11,7 @@
 #include "game/roles/SettlerRoleId.hpp"
 #include "game/roles/ISelectableSettlerRole.hpp"
 #include "game/roles/CWarriorBehavior.hpp"
-#include "game/EntityTaskList.hpp"
+#include "game/tasks/EntityTaskList.hpp"
 
 /* CSoldierRole.cpp */
 
@@ -46,7 +46,7 @@ public:
     uint8_t  pad4A[0x4C - 0x4A];
     uint32_t field4C;                           /* +0x4C */
     uint32_t field50;                           /* +0x50 */
-    game::simulation::EntityTaskList queue;     /* +0x54: the soldier's task list */
+    game::tasks::EntityTaskList queue;     /* +0x54: the soldier's task list */
     uint32_t field60;                           /* +0x60 */
 };
 

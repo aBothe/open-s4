@@ -11,7 +11,7 @@
 #include "game/ai/AIMapCells.hpp"
 #include "game/ai/AIConstants.hpp"
 #include "game/map/BlockList.hpp"
-#include "game/CObjectList.hpp"
+#include "game/simulation/CObjectList.hpp"
 #include "game/map/Landscape.hpp"
 
 namespace game::ai {

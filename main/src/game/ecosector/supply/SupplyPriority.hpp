@@ -7,7 +7,7 @@
 namespace game::ecosector::supply {
 
 struct SupplyPriority {
-    game::simulation::GoodKind good;
+    game::GoodKind good;
     int                        priority;
 };
 

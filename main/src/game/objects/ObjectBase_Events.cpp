@@ -21,6 +21,7 @@
 #include "util/CTraceRing.hpp"
 
 using game::simulation::ObjectFlags;
+using game::tasks::CEntityEvent;
 
 namespace game::simulation {
 

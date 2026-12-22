@@ -16,7 +16,7 @@
 #include "game/map/MapSector.hpp"
 #include "game/map/Landscape.hpp"
 #include "game/animals/AnimalSpots.hpp"
-#include "game/CObjectList.hpp"
+#include "game/simulation/CObjectList.hpp"
 #include "game/map/CellKind.hpp"
 
 using game::simulation::CObjectList;

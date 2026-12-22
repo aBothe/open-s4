@@ -15,7 +15,7 @@
 #include "game/net/CNetGame.hpp"
 #include "io/CMapFile.hpp"
 #include "resources/CGfxManager.hpp"
-#include "game/CMapHeader.hpp"
+#include "game/map/CMapHeader.hpp"
 #include "game/savegame/SaveHeader.hpp"
 #include "game/CPlayerManager.hpp"
 

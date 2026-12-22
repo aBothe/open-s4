@@ -10,7 +10,7 @@
 #include "game/ecosector/CEcoSector.hpp"
 #include "game/objects/CMapObject.hpp"
 #include "game/objects/MovingEntity.hpp"
-#include "game/CObjectList.hpp"
+#include "game/simulation/CObjectList.hpp"
 
 using game::simulation::ObjectFlags;
 

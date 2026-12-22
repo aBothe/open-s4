@@ -16,8 +16,8 @@
 #include "game/ecosector/CEcoSector_Dtor.hpp"
 #include "game/objects/CMapObject.hpp"
 #include "game/ai/CAIMain.hpp"
-#include "game/CBuildingLists.hpp"
-#include "game/CObjectList.hpp"
+#include "game/buildings/CBuildingLists.hpp"
+#include "game/simulation/CObjectList.hpp"
 #include "game/objects/ObjectBase.hpp"
 #include "game/roles/piles/PileConstants.hpp"
 #include "game/CPlayerManager.hpp"
@@ -134,10 +134,10 @@ int CEcoSectorManager::Value(int p)
     if (p < 1 || p > 8)
         return 0;
     unsigned rec = static_cast<unsigned>(::game::CPlayerManager::Info(p).race) * 70384u;
-    void *counts = &::game::simulation::CBuildingLists::Instance();
-    int a = S4R_CBuildingLists_CountOf(reinterpret_cast<game::simulation::CBuildingLists *>(counts), p, 0x2A, 1) * *(int *)(0x00695CC0 + rec);
-    int b = S4R_CBuildingLists_CountOf(reinterpret_cast<game::simulation::CBuildingLists *>(counts), p, 0x29, 1) * *(int *)(0x00695970 + rec);
-    int c = S4R_CBuildingLists_CountOf(reinterpret_cast<game::simulation::CBuildingLists *>(counts), p, 0x28, 1) * *(int *)(0x00695620 + rec);
+    void *counts = &::game::buildings::CBuildingLists::Instance();
+    int a = S4R_CBuildingLists_CountOf(reinterpret_cast<game::buildings::CBuildingLists *>(counts), p, 0x2A, 1) * *(int *)(0x00695CC0 + rec);
+    int b = S4R_CBuildingLists_CountOf(reinterpret_cast<game::buildings::CBuildingLists *>(counts), p, 0x29, 1) * *(int *)(0x00695970 + rec);
+    int c = S4R_CBuildingLists_CountOf(reinterpret_cast<game::buildings::CBuildingLists *>(counts), p, 0x28, 1) * *(int *)(0x00695620 + rec);
     return base[p] + a + b + c;
 }
 

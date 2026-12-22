@@ -12,7 +12,7 @@
  */
 #include "s4.h"
 #include "game/objects/CPlant.hpp"
-#include "game/CDecoObjects.hpp"
+#include "game/simulation/CDecoObjects.hpp"
 #include "game/objects/CDecoObject.hpp"
 #include "resources/CGfxManager.hpp"
 

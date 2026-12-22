@@ -12,7 +12,7 @@
 #include "game/roles/buildings/CMilitaryBuildingRole.hpp"
 #include "game/roles/buildings/BuildingTypeTable.hpp"
 #include "game/objects/ObjectBase.hpp"
-#include "game/CObjectList.hpp"
+#include "game/simulation/CObjectList.hpp"
 
 using game::simulation::ObjectFlags;
 

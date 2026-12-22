@@ -12,7 +12,7 @@
 #include "game/ai/AIObjectTable.hpp"
 #include "game/ai/taskforce/CAITaskForce.hpp"
 #include "game/astar/AStarTiling.hpp"
-#include "game/CObjectList.hpp"
+#include "game/simulation/CObjectList.hpp"
 #include <string.h>
 
 namespace game::ai {

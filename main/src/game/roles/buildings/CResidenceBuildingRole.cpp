@@ -12,11 +12,11 @@
 #include "game/roles/buildings/BuildingTypeTable.hpp"
 #include "game/objects/ObjectBase.hpp"
 #include "game/objects/CBuilding.hpp"
-#include "game/CObjectList.hpp"
-#include "game/CStatistic.hpp"
+#include "game/simulation/CObjectList.hpp"
+#include "game/statistics/CStatistic.hpp"
 #include "game/ecosector/CEcoSectorManager.hpp"
 #include "game/ai/CAIMain.hpp"
-#include "game/CSettlers.hpp"
+#include "game/simulation/CSettlers.hpp"
 #include "game/map/Landscape.hpp"
 #include "game/map/TileRecord.hpp"
 #include "game/roles/piles/PileConstants.hpp"
@@ -197,7 +197,7 @@ bool game::roles::buildings::CResidenceBuildingRole::SubtractLimitFromStatistic(
     int32_t limit = EntryLimit(typeEntry);
     game::simulation::ObjectBase *owner = game::simulation::CObjectList::Instance()[ownerId];
     int group = owner->byte20 >> 4;
-    game::simulation::CStatistic::Instance().AddToRecordA04(group, -limit);
+    game::statistics::CStatistic::Instance().AddToRecordA04(group, -limit);
     return true;
 }
 
@@ -220,7 +220,7 @@ void game::roles::buildings::CResidenceBuildingRole::Start(game::simulation::Obj
     int32_t limit = EntryLimit(typeEntry);
     int group = obj->byte20 >> 4;
     count = 0;
-    game::simulation::CStatistic::Instance().AddToRecordA04(group, limit);
+    game::statistics::CStatistic::Instance().AddToRecordA04(group, limit);
     game::ecosector::CEcoSectorManager &eco = game::ecosector::CEcoSectorManager::Instance();
     if (eco.Count(group) != 0)
     {
@@ -296,7 +296,7 @@ void game::roles::buildings::CResidenceBuildingRole::RunState(game::simulation::
                 static_cast<uint32_t>(kind), 0);
             if (static_cast<int32_t>(id) > 0)
             {
-                ORIG_STATISTIC_STEP(&game::simulation::CStatistic::Instance(), group, 1);
+                ORIG_STATISTIC_STEP(&game::statistics::CStatistic::Instance(), group, 1);
                 count = static_cast<uint8_t>(count + 1);
                 if (static_cast<int32_t>(count) >= limit)
                 {

@@ -8,7 +8,6 @@
 #include "msvc6.h"
 
 namespace game {
-namespace simulation {
 
 class AlertSlots {
 public:
@@ -43,11 +42,10 @@ private:
 };
 
 }
-}
 
 /* hook entry: thiscall, two stack arguments (ret 8) */
-void CC_THISCALL S4R_AlertSlots_Add(game::simulation::AlertSlots *self, int x, int y);
+void CC_THISCALL S4R_AlertSlots_Add(game::AlertSlots *self, int x, int y);
 /* hook entry of AlertSlots::Slot::Fill (0x487F30): thiscall on the slot, three stack arguments (ret 0xC) */
-bool CC_THISCALL S4R_AlertSlots_SlotFill(game::simulation::AlertSlots::Slot *self, int tick, int x, int y);
+bool CC_THISCALL S4R_AlertSlots_SlotFill(game::AlertSlots::Slot *self, int tick, int x, int y);
 
 #endif

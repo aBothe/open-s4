@@ -11,7 +11,7 @@
 #include "game/objects/MovingEntity.hpp"
 #include "game/objects/ObjectIdList.hpp"
 #include "game/objects/VehicleTypeData.hpp"
-#include "game/CEntityTask.hpp"
+#include "game/tasks/CEntityTask.hpp"
 
 namespace game::simulation {
 
@@ -199,7 +199,7 @@ public:
        record's byte +6 is not negative), the flag 0x100 of field14 from the record's byte +0x14, the kind byte from +4 and
        the graphics job (SetGfxJob) from the word +0xE. With null: the flag is set, the kind byte is 0x11, and the job is the
        dword at the type's +0x18. Then flags64 is 8, the turn distance and the step byte are 0. Called from ship and warship code. */
-    void ApplyRecord(const CEntityTask *rec);
+    void ApplyRecord(const tasks::CEntityTask *rec);
     /* 0x46A420 (thiscall, no arguments; ret 0): advances the record index byte +0x6C through the table (first entry at +0x8C,
        end at +0x90, 24-byte entries). While the index is below the record count it goes up by one; otherwise it takes the
        byte +0x6D, and with that 0 the table is cleared (its end is set to its first entry). Then virtual slot 47 runs
@@ -246,7 +246,7 @@ public:
     uint16_t word80;                   /* +0x80: cleared by ResetCounters (meaning not known) */
     uint8_t pad82[0x84 - 0x82];
     float progressScale;               /* +0x84: word78 + word7A, times 0.01 */
-    msvc6::Vector<CEntityTask> tasks;  /* +0x88: the record list (first +0x8C, last +0x90, end +0x94) */
+    msvc6::Vector<tasks::CEntityTask> tasks;  /* +0x88: the record list (first +0x8C, last +0x90, end +0x94) */
     ObjectIdList idList;               /* +0x98: (sentinel +0x9C, count +0xA0) */
 };
 
@@ -311,7 +311,7 @@ void CC_THISCALL S4R_CVehicle_SetGfxJob(game::simulation::CVehicle *self, unsign
 int CC_THISCALL S4R_CVehicle_TurnToHeading(game::simulation::CVehicle *self, int dir);
 uint32_t CC_THISCALL S4R_CVehicle_AdvanceTurn(game::simulation::CVehicle *self, uint32_t amount);
 void CC_THISCALL S4R_CVehicle_TurnTowardObject(game::simulation::CVehicle *self, int id);
-void CC_THISCALL S4R_CVehicle_ApplyRecord(game::simulation::CVehicle *self, const game::simulation::CEntityTask *rec);
+void CC_THISCALL S4R_CVehicle_ApplyRecord(game::simulation::CVehicle *self, const game::tasks::CEntityTask *rec);
 void CC_THISCALL S4R_CVehicle_StepRecordRing(game::simulation::CVehicle *self);
 void CC_THISCALL S4R_CVehicle_AdvanceWalkResult(game::simulation::CVehicle *self, uint32_t walkResult, uint32_t flag);
 void CC_THISCALL S4R_CVehicle_StepWalk(game::simulation::CVehicle *self);

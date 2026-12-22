@@ -18,7 +18,7 @@
  *   The Priests classes derive from this class; the Manakopters and the Shamans derive from CAITaskForce.
  *   Callees not rebuilt: 0x51D380, 0x5081A0, 0x515C60, 0x515C30 (ClearTargets) and 0x516260 (RunSubState).
  */
-#include "game/CObjectList.hpp"
+#include "game/simulation/CObjectList.hpp"
 #include "s4.h"
 #include "game/ai/AIConstants.hpp"
 #include "game/ai/AIRandomTable.hpp"

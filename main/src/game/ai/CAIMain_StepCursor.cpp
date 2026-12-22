@@ -4,7 +4,7 @@
  */
 #include "s4.h"
 #include "game/ai/CAIMain.hpp"
-#include "game/CStatistic.hpp"
+#include "game/statistics/CStatistic.hpp"
 
 namespace game::ai {
 

@@ -19,7 +19,7 @@
 #include "game/objects/ObjectBase.hpp"
 #include "game/roles/ISelectableSettlerRole.hpp"
 #include "game/roles/RoleEvent.hpp"
-#include "game/EntityTaskList.hpp"
+#include "game/tasks/EntityTaskList.hpp"
 
 /* CThiefRole.cpp */
 
@@ -107,7 +107,7 @@ public:
     void HandleEvent(game::simulation::ObjectBase *settler, game::roles::RoleEvent *ev);
 
     /* the role's own fields (from +0x30) */
-    game::simulation::EntityTaskList queue; /* +0x30: the role's task list */
+    game::tasks::EntityTaskList queue; /* +0x30: the role's task list */
     int      count3C;    /* +0x3C: a counter of the thief (0 after the constructor and the assign; the walk uses it) */
     uint8_t  carry40;    /* +0x40: the carry flag: the cell mark of the release is set while it is non-zero */
 };

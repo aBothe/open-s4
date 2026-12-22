@@ -10,7 +10,7 @@
 #include "game/objects/CPile.hpp"
 #include "game/objects/ObjectBase.hpp"
 #include "game/map/CellObjectList.hpp"
-#include "game/CPileManager.hpp"
+#include "game/simulation/CPileManager.hpp"
 
 using game::simulation::ObjectFlags;
 

@@ -7,7 +7,10 @@
  */
 #include "s4.h"
 #include "game/objects/MovingEntity.hpp"
-#include "game/EntityTaskList.hpp"
+#include "game/tasks/EntityTaskList.hpp"
+
+using game::tasks::CEntityEvent;
+using game::tasks::EntityTaskList;
 
 namespace game::simulation {
 
@@ -124,7 +127,7 @@ game::simulation::MovingEntity *CC_THISCALL S4R_MovingEntity_ScalarDeleting(game
 
 void CC_THISCALL S4R_MovingEntity_Destruct(game::simulation::MovingEntity *self) { self->Destruct(); }
 
-void CC_THISCALL S4R_MovingEntity_SetTaskList(game::simulation::MovingEntity *self, game::simulation::EntityTaskList *list, int unused)
+void CC_THISCALL S4R_MovingEntity_SetTaskList(game::simulation::MovingEntity *self, game::tasks::EntityTaskList *list, int unused)
 {
     self->SetTaskList(list, unused);
 }

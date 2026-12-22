@@ -16,21 +16,25 @@
 #include "s4.h"
 #include "game/objects/DrawRecordConstants.hpp"
 #include "game/objects/CPile.hpp"
-#include "game/CObjectList.hpp"
+#include "game/simulation/CObjectList.hpp"
 #include "game/EntityConstants.hpp"
-#include "game/EntityLoad.hpp"
+#include "game/persistence/EntityLoad.hpp"
 #include "msvc6_stream.h"
 #include "util/BlockPool.hpp"
-#include "game/CStatistic.hpp"
+#include "game/statistics/CStatistic.hpp"
 #include "game/ecosector/CEcoSector.hpp"
 #include "game/objects/ObjectKind.hpp"
-#include "game/LoadObjectByKind.hpp"
-#include "game/TaskEntryList.hpp"
+#include "game/persistence/LoadObjectByKind.hpp"
+#include "game/tasks/TaskEntryList.hpp"
 #include "resources/CGfxManager.hpp"
-#include "game/CPileManager.hpp"
+#include "game/simulation/CPileManager.hpp"
 #include "game/ecosector/CEcoSectorManager.hpp"
 
 using game::simulation::ObjectFlags;
+using game::persistence::ThrowInvalidEntityVersion;
+using game::tasks::CEntityEvent;
+using game::tasks::ReleaseTaskLists;
+using game::tasks::VisitEntriesSlot20;
 
 namespace game::simulation {
 
@@ -154,9 +158,9 @@ void CPile::CountAmount(int amount, int sector)
     ecoSector->AddStock(pileKind, amount);
     unsigned owner = ecoSector->owner;
     if (amount > 0)
-        game::simulation::CStatistic::Instance().Add((int)owner, pileKind, amount);
+        game::statistics::CStatistic::Instance().Add((int)owner, pileKind, amount);
     else
-        game::simulation::CStatistic::Instance().Subtract((int)owner, pileKind, -amount);
+        game::statistics::CStatistic::Instance().Subtract((int)owner, pileKind, -amount);
 }
 
 /* 0x419D30 (thiscall, one argument: the stream; ret 4): the load constructor (see CPile.hpp). The base load and the sub-object
@@ -541,7 +545,7 @@ void *CC_THISCALL S4R_CPile_StepAndDraw(game::simulation::CPile *self)
     return r;
 }
 
-void CC_THISCALL S4R_CPile_HandleRoleEvent(game::simulation::CPile *self, const game::simulation::CEntityEvent *entityEvent)
+void CC_THISCALL S4R_CPile_HandleRoleEvent(game::simulation::CPile *self, const game::tasks::CEntityEvent *entityEvent)
 {
     self->HandleRoleEvent(entityEvent);
     S4R_NO_TAIL_JUMP();

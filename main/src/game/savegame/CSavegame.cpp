@@ -40,13 +40,13 @@
 #include "io/CMapFile.hpp"
 #include "game/savegame/SaveGameWriter.hpp"
 #include "game/ai/CAIMain.hpp"
-#include "game/CBuildingLists.hpp"
+#include "game/buildings/CBuildingLists.hpp"
 #include "game/animals/CAnimalManager.hpp"
-#include "game/CLogic.hpp"
-#include "game/CMapObjectMgr.hpp"
-#include "game/CPileManager.hpp"
-#include "game/CStatistic.hpp"
-#include "game/CStatisticArchive.hpp"
+#include "game/simulation/CLogic.hpp"
+#include "game/simulation/CMapObjectMgr.hpp"
+#include "game/simulation/CPileManager.hpp"
+#include "game/statistics/CStatistic.hpp"
+#include "game/statistics/CStatisticArchive.hpp"
 #include "game/ecosector/CEcoSectorManager.hpp"
 #include "game/net/CNetGame.hpp"
 
@@ -105,7 +105,7 @@ static void WriteChunks(game::savegame::SaveLocals *l, const MsvcString *path)
     w.WriteSection("PILES", 0);
     w.SavePiles(game::simulation::CPileManager::Instance());
     w.WriteSection("BUILDINGS", 0);
-    w.SaveBuildings(::game::simulation::CBuildingLists::Instance());
+    w.SaveBuildings(::game::buildings::CBuildingLists::Instance());
     w.WriteSection("SETTLERS", 0);
     w.SaveSettlers(&game::simulation::CSettlers::Instance());
     w.WriteSection("VEHICLES", 0);
@@ -116,8 +116,8 @@ static void WriteChunks(game::savegame::SaveLocals *l, const MsvcString *path)
     w.SaveAnimals(&::game::animals::CAnimalManager::Instance());
     w.WriteObject(0x83, 0, game::script::CGameScriptManager::OfGameRun(), "SCRIPT", 0);
     w.WriteObject(0x8C, 0, (void *)0x007D19AC, "PLAYERS", 0);
-    w.WriteObject(0x85, 0, &game::simulation::CStatistic::Instance(), "STATISTIC1", 0);
-    w.WriteObject(0x89, 0, &game::simulation::CStatisticArchive::Instance(), "STATISTIC2", 0);
+    w.WriteObject(0x85, 0, &game::statistics::CStatistic::Instance(), "STATISTIC1", 0);
+    w.WriteObject(0x89, 0, &game::statistics::CStatisticArchive::Instance(), "STATISTIC2", 0);
     w.WriteObject(0x86, 0, g_pGroups, "GROUPS", 0);
     FUN_004b1340_Traders_ctor(l->traders);
     l->tradersAlive = true;

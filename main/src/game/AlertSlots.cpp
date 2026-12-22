@@ -1,4 +1,4 @@
-/* game/AlertSlots.cpp - game::simulation::AlertSlots (see AlertSlots.hpp): the 15 alert slots at 0x7792F8, 16 bytes each (used, x, y,
+/* game/AlertSlots.cpp - game::AlertSlots (see AlertSlots.hpp): the 15 alert slots at 0x7792F8, 16 bytes each (used, x, y,
    expiry tick). The name is a guess from the use.
    `Add` (0x487F60, thiscall, two arguments x, y; ret 8): when no active slot lies within hex distance 25, the first unused or expired
    slot takes the position for 0x1A4 ticks and the event 0x992 is sent to the local player through 0x4F5E80, which is not rebuilt and is
@@ -12,7 +12,6 @@
 #include "game/map/HexDistance.hpp"
 
 namespace game {
-namespace simulation {
 
 /* the current tick: the game clock (the dword at +0x20 of the object at 0xA32A04) */
 int AlertSlots::CurrentTick()
@@ -76,17 +75,16 @@ void AlertSlots::Add(int x, int y)
 }
 
 }
-}
 
 /* hook entry: 0x487F60 (see AlertSlots::Add) */
-void CC_THISCALL S4R_AlertSlots_Add(game::simulation::AlertSlots *self, int x, int y)
+void CC_THISCALL S4R_AlertSlots_Add(game::AlertSlots *self, int x, int y)
 {
     self->Add(x, y);
     S4R_NO_TAIL_JUMP();
 }
 
 /* hook entry: 0x487F30 (see AlertSlots::Slot::Fill) */
-bool CC_THISCALL S4R_AlertSlots_SlotFill(game::simulation::AlertSlots::Slot *self, int tick, int x, int y)
+bool CC_THISCALL S4R_AlertSlots_SlotFill(game::AlertSlots::Slot *self, int tick, int x, int y)
 {
     const bool taken = self->Fill(tick, x, y);
     S4R_NO_TAIL_JUMP();

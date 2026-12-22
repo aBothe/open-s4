@@ -26,7 +26,7 @@
 #include "io/stream/CMemStream.hpp"
 #include "game/ai/agents/CAIAgent.hpp"
 #include "game/ai/darktribe/CAIAgentDarkTribeManakopterHalls.hpp"
-#include "game/CBuildingLists.hpp"
+#include "game/buildings/CBuildingLists.hpp"
 #include "game/CGameClock.hpp"
 
 using game::simulation::ObjectFlags;
@@ -69,7 +69,7 @@ uint32_t CAIAgentDarkTribeManakopterHalls::Tick(uint32_t time, uint32_t arg2)
         return 0;
     game::ai::sectors::CAIDarkTribeSectorAI *owner = this->owner;
     uint32_t p = owner->PlayerIndex();
-    void *building = FUN_00426040_Find(&game::simulation::CBuildingLists::Instance(), p, AI_DT_HALLS_KIND);
+    void *building = FUN_00426040_Find(&game::buildings::CBuildingLists::Instance(), p, AI_DT_HALLS_KIND);
     if (building == nullptr)
         return 0;
     if (static_cast<game::simulation::ObjectBase *>(building)->HasNoFlag(ObjectFlags::Bit25))

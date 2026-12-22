@@ -9,14 +9,14 @@
 /* CMushroomFarmerRole.cpp - CMushroomFarmerRole (CMushroomFarmerRole.hpp): 0x450A90 (QueueStep, slot 9), 0x450CD0 (Release,
    slot 16), 0x450570 (TypeId, slot 18) */
 #include "game/roles/SettlerRoleId.hpp"
-#include "game/CDecoObjects.hpp"
+#include "game/simulation/CDecoObjects.hpp"
 #include "s4.h"
 #include "game/roles/settlers/CMushroomFarmerRole.hpp"
-#include "game/CObjectList.hpp"
+#include "game/simulation/CObjectList.hpp"
 #include "game/roles/ISettlerRole.hpp"
 #include "game/roles/RoleConstants.hpp"
 #include "game/objects/ObjectBase.hpp"
-#include "game/EntityTaskList.hpp"
+#include "game/tasks/EntityTaskList.hpp"
 #include "game/movement/CWalking.hpp"
 
 using game::simulation::CObjectList;
@@ -47,11 +47,11 @@ void CMushroomFarmerRole::QueueStep(game::simulation::ObjectBase *settler)
 {
 
     game::simulation::MovingEntity &mover = MovingOf(settler);
-    game::simulation::EntityTaskNode *next = mover.task->next;
+    game::tasks::EntityTaskNode *next = mover.task->next;
     mover.task = next;
 
-    game::simulation::EntityTaskList *queue = mover.taskList;
-    game::simulation::EntityTaskNode *tail = queue->sentinel; /* the list sentinel */
+    game::tasks::EntityTaskList *queue = mover.taskList;
+    game::tasks::EntityTaskNode *tail = queue->sentinel; /* the list sentinel */
     if (next == tail) {
         state = MUSHROOM_STATE_AT_END;
         return;

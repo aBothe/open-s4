@@ -36,17 +36,17 @@
 #include "game/map/TileRecord.hpp"
 #include "game/map/Landscape.hpp"
 #include "s4.h"
-#include "game/CBuildingLists.hpp"
+#include "game/buildings/CBuildingLists.hpp"
 #include "msvc6_stream.h"
 #include "util/GameHeap.hpp"
 #include "io/CMapFile.hpp"
 #include "msvc6_deque.h"
 #include "io/stream/COStrStream.hpp"
 #include "game/savegame/SaveGameWriter.hpp"
-#include "game/CObjectView.hpp"
+#include "game/simulation/CObjectView.hpp"
 #include "game/objects/ObjectKind.hpp"
-#include "game/CObjectList.hpp"
-#include "game/CMapObjectMgr.hpp"
+#include "game/simulation/CObjectList.hpp"
+#include "game/simulation/CMapObjectMgr.hpp"
 #include "game/objects/CDecoObject.hpp"
 
 namespace game {
@@ -206,9 +206,9 @@ void SaveGameWriter::SaveFlyingEntities(void *manager)
 
 /* ---------- the buildings (0x423F30, chunks 0xA2 and 0xB6) ---------- */
 
-void SaveGameWriter::SaveBuildings(const game::simulation::CBuildingLists &lists)
+void SaveGameWriter::SaveBuildings(const game::buildings::CBuildingLists &lists)
 {
-    using game::simulation::CBuildingLists;
+    using game::buildings::CBuildingLists;
     io::stream::COStrStream s;
     uint32_t oldMask = s.Construct();
     s.Stream() << (char)(' ') << (unsigned)(2) << (char)(' ');
@@ -436,7 +436,7 @@ void CC_THISCALL S4R_FlyingEntities_Save(void *self, io::CMapFile *f)
 
 void CC_THISCALL S4R_Buildings_Save(void *self, io::CMapFile *f)
 {
-    game::savegame::SaveGameWriter(f).SaveBuildings(*static_cast<const game::simulation::CBuildingLists *>(self));
+    game::savegame::SaveGameWriter(f).SaveBuildings(*static_cast<const game::buildings::CBuildingLists *>(self));
 }
 
 void CC_THISCALL S4R_MapObjects_Save(void *self, io::CMapFile *f)

@@ -29,22 +29,22 @@
 #include "game/CGameClock.hpp"
 #include "game/roles/ISettlerRole.hpp"
 #include "game/objects/ObjectBase.hpp"
-#include "game/CObjectList.hpp"
+#include "game/simulation/CObjectList.hpp"
 #include "game/objects/MovingEntity.hpp"
 #include "game/roles/GoalTable.hpp"
-#include "game/CLogic.hpp"
-#include "game/CPersistenceRegistry.hpp"
+#include "game/simulation/CLogic.hpp"
+#include "game/persistence/CPersistenceRegistry.hpp"
 #include "game/animals/CAnimal.hpp"
 #include "resources/CSoundManager.hpp"
 #include "resources/CGfxManager.hpp"
 
 #define ISETTLER_VTABLE 0x005C67A8   /* the vtable of ISettlerRole (RTTI), stored at +0x00 by the constructor */
 #include "game/ecosector/CEcoSector.hpp"
-#include "game/CEntityTask.hpp"
+#include "game/tasks/CEntityTask.hpp"
 #include "game/objects/ObjectKind.hpp"
-#include "game/EntityTaskNode.hpp"
+#include "game/tasks/EntityTaskNode.hpp"
 #include "game/EntityAction.hpp"
-#include "game/EntityTaskList.hpp"
+#include "game/tasks/EntityTaskList.hpp"
 #include "game/objects/CSettler.hpp"
 #include "game/roles/settlers/CFleeRole.hpp"
 #include "game/roles/piles/PileConstants.hpp"
@@ -120,10 +120,10 @@ uint8_t ReadByteField(msvc6::IStream &stream)
 
 /* one entry of an entity list: the persistence registry's reader (0x4088D0), then the RTTI cast of the game (0x5B03B0, cdecl,
    five arguments: the object, the offset 0, the source and destination type descriptors, the isReference flag) */
-game::simulation::CEntityTask *ReadEntityObject(msvc6::IStream &stream)
+game::tasks::CEntityTask *ReadEntityObject(msvc6::IStream &stream)
 {
     void *obj = S4R_PersistenceRegistry_ReadObject(&stream);
-    return ((game::simulation::CEntityTask *(CC_CDECL *)(void *, long, const void *, const void *, int))0x005B03B0)(
+    return ((game::tasks::CEntityTask *(CC_CDECL *)(void *, long, const void *, const void *, int))0x005B03B0)(
         obj, 0, (const void *)0x00626890 /* CPersistence type info */, (const void *)0x00626D38 /* CEntityTask type info */, 1);
 }
 
@@ -216,7 +216,7 @@ static bool CursorKindFlagged(uint8_t kind)
    record into the role (state +4, byte +5 = 0x48, byte +6 and +7 from the record's +7 and +8, the target of the walk) and
    into the settler (the 0x800 and 0x100 flags, the heading, the task step +0x24 and word +0x26). The record's
    object (its byte +9, a kind id) is passed to the original helper when that object is of kind 8. */
-void ISettlerRole::SetCursor(game::simulation::ObjectBase *settler, const game::simulation::CEntityTask &record)
+void ISettlerRole::SetCursor(game::simulation::ObjectBase *settler, const game::tasks::CEntityTask &record)
 {
     /* the 0x800 flag of the settler, by the record's kind */
     if (CursorKindFlagged(record.type))
@@ -348,7 +348,7 @@ bool ISettlerRole::CheckGoal(game::simulation::ObjectBase *settler)
    the object gets the task 1 (RegisterForLogicUpdate); otherwise the role's base step (virtual slot 4) runs. Returns true. */
 bool ISettlerRole::WalkCheck(game::simulation::ObjectBase *settler)
 {
-    const game::simulation::CEntityTask &record = MovingOf(settler).task->record;
+    const game::tasks::CEntityTask &record = MovingOf(settler).task->record;
     if (record.type != 7)
         return false;
 
@@ -598,7 +598,7 @@ CC_THISCALL void S4R_ISettlerRole_SetTargetPos(game::roles::ISettlerRole *self, 
     self->SetTargetPos(settler, x, y);
 }
 
-CC_THISCALL void S4R_ISettlerRole_SetCursor(game::roles::ISettlerRole *self, game::simulation::ObjectBase *settler, const game::simulation::CEntityTask *record)
+CC_THISCALL void S4R_ISettlerRole_SetCursor(game::roles::ISettlerRole *self, game::simulation::ObjectBase *settler, const game::tasks::CEntityTask *record)
 {
     self->SetCursor(settler, *record);
 }
@@ -664,20 +664,20 @@ namespace roles {
    Two things of the original are not reproduced: the EH frame (it guards the stack records only), and the uninitialised
    bytes 0x16 and 0x17 of the records (zeroed here). The original's `esi == 0` branch cannot run (the list was read before),
    and so it is not reproduced. */
-void ISettlerRole::StartWalkTasks(game::simulation::ObjectBase *settler, game::simulation::EntityTaskList *walk,
+void ISettlerRole::StartWalkTasks(game::simulation::ObjectBase *settler, game::tasks::EntityTaskList *walk,
                                   unsigned wordA, unsigned wordB, unsigned flags)
 {
     uint8_t *w = reinterpret_cast<uint8_t *>(walk);
 
-    auto headOf = [w]() { return *reinterpret_cast<game::simulation::EntityTaskNode **>(w + 4); };
-    auto nextOf = [](game::simulation::EntityTaskNode *n) { return *reinterpret_cast<game::simulation::EntityTaskNode **>(n); };
-    auto prevOf = [](game::simulation::EntityTaskNode *n) { return *reinterpret_cast<game::simulation::EntityTaskNode **>(reinterpret_cast<uint8_t *>(n) + 4); };
-    auto typeOf = [](game::simulation::EntityTaskNode *n) { return n->record.type; };
+    auto headOf = [w]() { return *reinterpret_cast<game::tasks::EntityTaskNode **>(w + 4); };
+    auto nextOf = [](game::tasks::EntityTaskNode *n) { return *reinterpret_cast<game::tasks::EntityTaskNode **>(n); };
+    auto prevOf = [](game::tasks::EntityTaskNode *n) { return *reinterpret_cast<game::tasks::EntityTaskNode **>(reinterpret_cast<uint8_t *>(n) + 4); };
+    auto typeOf = [](game::tasks::EntityTaskNode *n) { return n->record.type; };
 
     /* the list is not empty: the cursor is the first task, or the last one is the walk's own (type 0x11) */
     if (*reinterpret_cast<uint32_t *>(w + 8) != 0)
     {
-        game::simulation::EntityTaskNode *cursor = MovingOf(settler).task;
+        game::tasks::EntityTaskNode *cursor = MovingOf(settler).task;
         if (typeOf(cursor) == 0x11 || !(flags & 2))
             walk->EraseRange(nextOf(headOf()), headOf());
         else if (typeOf(prevOf(headOf())) == 0x11)
@@ -691,7 +691,7 @@ void ISettlerRole::StartWalkTasks(game::simulation::ObjectBase *settler, game::s
     unsigned frames = S4R_GfxSettlerFrames(gfx, race, static_cast<int>(first), 2);
 
     /* the first record (type 7), the rest of it zero */
-    game::simulation::CEntityTask rec = {};
+    game::tasks::CEntityTask rec = {};
     rec.vtbl = reinterpret_cast<void *>(0x005C3018);
     rec.type = 7;
     rec.dir = 0xFF;
@@ -726,7 +726,7 @@ void ISettlerRole::StartWalkTasks(game::simulation::ObjectBase *settler, game::s
 }
 
 CC_THISCALL void S4R_ISettlerRole_StartWalkTasks(game::roles::ISettlerRole *self, game::simulation::ObjectBase *settler,
-                                                 game::simulation::EntityTaskList *walk, unsigned wordA, unsigned wordB, unsigned flags)
+                                                 game::tasks::EntityTaskList *walk, unsigned wordA, unsigned wordB, unsigned flags)
 {
     self->StartWalkTasks(settler, walk, wordA, wordB, flags);
 }

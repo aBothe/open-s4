@@ -33,10 +33,10 @@
 using game::script::CGameScriptManager;
 using game::ecosector::CEcoSectorManager;
 #include "util/CTraceRing.hpp"
-#include "game/CLogic.hpp"
+#include "game/simulation/CLogic.hpp"
 #include "game/CGameType.hpp"
 #include "game/CGameClock.hpp"
-#include "game/CStatistic.hpp"
+#include "game/statistics/CStatistic.hpp"
 #include "game/CTextMsgHandler.hpp"
 #include "game/objects/ObjectBase.hpp"
 #include "game/animals/CAnimalManager.hpp"
@@ -44,10 +44,10 @@ using util::STraceEntry;
 using game::simulation::CLogic;
 using game::CTextMsgHandler;
 using game::CGameType;
-using game::simulation::CStatistic;
+using game::statistics::CStatistic;
 using game::simulation::ObjectBase;
 #include "util/Ftol.hpp"
-#include "game/CObjectList.hpp"
+#include "game/simulation/CObjectList.hpp"
 #include "game/objects/MovingEntity.hpp"
 #include "game/CPlayerManager.hpp"
 

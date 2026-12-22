@@ -20,7 +20,7 @@
 #include "game/ai/AIConstants.hpp"
 #include "game/ai/agents/CAIAgent.hpp"
 #include "game/ai/darktribe/CAIAgentDarkTribeRecruitment.hpp"
-#include "game/CBuildingLists.hpp"
+#include "game/buildings/CBuildingLists.hpp"
 
 using game::ai::agents::CAIAgent;
 using game::ai::darktribe::CAIAgentDarkTribeRecruitment;

@@ -13,8 +13,8 @@ namespace game::ecosector {
 
 namespace {
 
-using Good = game::simulation::GoodKind;
-using Tribe = game::simulation::TribeKind;
+using Good = game::GoodKind;
+using Tribe = game::TribeKind;
 using Vars = TransportPriorityVars;
 
 /* the vtable of the class (RTTI CGoodTransportPriority) */
@@ -211,7 +211,7 @@ int CGoodTransportPriority::GoodsByPriority(Good *out) const
     for (int place = 0; place < count; place++) {
         int found = -1;
         int lowest = 0xFFFF;
-        for (int good = 0; good < game::simulation::kGoodKindCount; good++) {
+        for (int good = 0; good < game::kGoodKindCount; good++) {
             if (priority[good] > previous && priority[good] <= lowest) {
                 lowest = priority[good];
                 found = good;
@@ -229,7 +229,7 @@ int CGoodTransportPriority::GoodsByPriority(Good *out) const
 void CGoodTransportPriority::ChangePriority(Good good, int change)
 {
     int index = static_cast<int>(good);
-    if (index <= 0 || index >= game::simulation::kGoodKindCount)
+    if (index <= 0 || index >= game::kGoodKindCount)
         return;
     uint16_t &own = priority[index];
 
@@ -246,7 +246,7 @@ void CGoodTransportPriority::ChangePriority(Good good, int change)
     } else {
         int wanted = own + change;
         int other = -1;
-        for (int i = 0; i < game::simulation::kGoodKindCount && other == -1; i++)
+        for (int i = 0; i < game::kGoodKindCount && other == -1; i++)
             if (priority[i] == wanted)
                 other = i;
         if (other <= 0)
@@ -277,7 +277,7 @@ void CGoodTransportPriority::Save(msvc6::OStream &stream)
     stream << ' ';
     stream << ' ' << static_cast<int>(count) << ' ';
     stream << ' ' << 2u << ' ';
-    stream << ' ' << static_cast<unsigned>(game::simulation::kGoodKindCount) << ' ';
+    stream << ' ' << static_cast<unsigned>(game::kGoodKindCount) << ' ';
     for (uint16_t value : priority)
         stream << ' ' << value << ' ';
 }
@@ -315,14 +315,14 @@ CGoodTransportPriority *CGoodTransportPriority::Read(msvc6::IStream &stream)
     stream >> &marker;
     uint32_t goods = 0;
     stream >> &goods;
-    if (goods <= static_cast<uint32_t>(game::simulation::kGoodKindCount)) {
+    if (goods <= static_cast<uint32_t>(game::kGoodKindCount)) {
         for (uint32_t i = 0; i < goods; ++i)
             stream >> &priority[i];
     } else {
         uint16_t *buffer = static_cast<uint16_t *>(((void *(CC_CDECL *)(uint32_t))0x005B0242)(goods * 2u));
         for (uint32_t i = 0; i < goods; ++i)
             stream >> &buffer[i];
-        for (int i = 0; i < game::simulation::kGoodKindCount; ++i)
+        for (int i = 0; i < game::kGoodKindCount; ++i)
             priority[i] = buffer[i];
         ((void (CC_CDECL *)(void *))0x005AFEF6)(buffer);
     }
@@ -330,7 +330,7 @@ CGoodTransportPriority *CGoodTransportPriority::Read(msvc6::IStream &stream)
 }
 
 /* hook entries */
-CGoodTransportPriority *CC_THISCALL S4R_CGoodTransportPriority_Ctor(CGoodTransportPriority *self, game::simulation::TribeKind tribe)
+CGoodTransportPriority *CC_THISCALL S4R_CGoodTransportPriority_Ctor(CGoodTransportPriority *self, game::TribeKind tribe)
 {
     return self->Construct(tribe);
 }
@@ -342,12 +342,12 @@ void CC_THISCALL S4R_CGoodTransportPriority_Trojans(CGoodTransportPriority *self
 
 uint32_t CC_THISCALL S4R_CGoodTransportPriority_StampValue(const CGoodTransportPriority *self) { return self->StampValue(); }
 
-int CC_THISCALL S4R_CGoodTransportPriority_GoodsByPriority(const CGoodTransportPriority *self, game::simulation::GoodKind *out)
+int CC_THISCALL S4R_CGoodTransportPriority_GoodsByPriority(const CGoodTransportPriority *self, game::GoodKind *out)
 {
     return self->GoodsByPriority(out);
 }
 
-void CC_THISCALL S4R_CGoodTransportPriority_ChangePriority(CGoodTransportPriority *self, game::simulation::GoodKind good, int change)
+void CC_THISCALL S4R_CGoodTransportPriority_ChangePriority(CGoodTransportPriority *self, game::GoodKind good, int change)
 {
     self->ChangePriority(good, change);
 }

@@ -11,11 +11,12 @@
 #include "s4.h"
 #include "game/objects/MovingEntity.hpp"
 #include "game/EntityAction.hpp"
-#include "game/CObjectList.hpp"
+#include "game/simulation/CObjectList.hpp"
 #include "game/objects/CCart.hpp"
-#include "game/CMapObjectMgr.hpp"
+#include "game/simulation/CMapObjectMgr.hpp"
 
 using game::simulation::ObjectFlags;
+using game::tasks::CEntityEvent;
 
 namespace game::simulation {
 
@@ -149,7 +150,7 @@ void CC_THISCALL S4R_MovingEntity_HandleEvent46E230(void *self, void *event)
         S4R_NO_TAIL_JUMP();
         return;
     }
-    const game::simulation::CEntityEvent *const ev = static_cast<const game::simulation::CEntityEvent *>(event);
+    const game::tasks::CEntityEvent *const ev = static_cast<const game::tasks::CEntityEvent *>(event);
     game::simulation::MovingEntity *const moving = static_cast<game::simulation::MovingEntity *>(self);
     const uint32_t type = static_cast<uint32_t>(ev->event);
     const uint32_t t = type - 0x07u;
@@ -184,7 +185,7 @@ void CC_THISCALL S4R_MovingEntity_HandleEvent46E230(void *self, void *event)
             }
         }
         /* not returned above: the base handler runs (the A8 > 0 branch of the original is unreachable here) */
-        ((void(CC_THISCALL *)(void *, void *))0x0046A8F0u)(entity, const_cast<game::simulation::CEntityEvent *>(ev));
+        ((void(CC_THISCALL *)(void *, void *))0x0046A8F0u)(entity, const_cast<game::tasks::CEntityEvent *>(ev));
         break;
     }
     case 2: {
@@ -221,7 +222,7 @@ void CC_THISCALL S4R_MovingEntity_HandleEvent46E230(void *self, void *event)
         break;
     }
     default:
-        ((void(CC_THISCALL *)(void *, void *))0x0046A8F0u)(entity, const_cast<game::simulation::CEntityEvent *>(ev));
+        ((void(CC_THISCALL *)(void *, void *))0x0046A8F0u)(entity, const_cast<game::tasks::CEntityEvent *>(ev));
         break;
     }
     S4R_NO_TAIL_JUMP();

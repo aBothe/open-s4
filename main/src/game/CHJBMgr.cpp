@@ -19,7 +19,7 @@ using msvc6::CatchAllFrame;
 #include "game/CHJBMgr.hpp"
 #include "util/Adler32.hpp"
 #include "game/CPlayerManager.hpp"
-using game::simulation::CHJBMgr;
+using game::CHJBMgr;
 
 #define g_hjbEnabled   GAME_VAR(int, 0x00629BC4) /* -1 not yet asked, else 0 / 1 */
 #define g_hjb629BC8    GAME_VAR(int, 0x00629BC8) /* -1 after Reset, 0 after Activate */

@@ -5,7 +5,7 @@
 
 #include "msvc6.h"
 #include "msvc6_stream.h"
-#include "game/ObjectProperties.hpp"
+#include "game/simulation/ObjectProperties.hpp"
 #include "game/objects/ObjectKind.hpp"
 #include "game/objects/ObjectFlags.hpp"
 #include "game/objects/SettlerKind.hpp"
@@ -14,7 +14,7 @@
 #include "game/objects/DecoKind.hpp"
 #include "game/BuildingKind.hpp"
 #include "msvc6_vector.h"
-#include "game/CEntityEvent.hpp"
+#include "game/tasks/CEntityEvent.hpp"
 
 namespace game::ai::taskforce {
 class CAITaskForceMember;

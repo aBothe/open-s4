@@ -12,7 +12,7 @@
 #include "s4.h"
 #include "game/objects/ObjectPairOwner.hpp"
 #include "game/objects/CBuilding.hpp"
-#include "game/CObjectList.hpp"
+#include "game/simulation/CObjectList.hpp"
 #include "game/map/CFogging.hpp"
 #include "game/map/Landscape.hpp"
 

@@ -12,7 +12,7 @@
  */
 #include "s4.h"
 #include "game/map/MapCells.hpp"
-#include "game/CObjectList.hpp"
+#include "game/simulation/CObjectList.hpp"
 #include "game/map/Landscape.hpp"
 #include "game/map/CellIndex.hpp"
 #include "game/objects/ObjectKind.hpp"

@@ -4,7 +4,7 @@
 #include "game/objects/CBuilding.hpp"
 #include "s4.h"
 #include "game/roles/settlers/CBuilderRole.hpp"
-#include "game/CObjectList.hpp"
+#include "game/simulation/CObjectList.hpp"
 #include "game/roles/GoalTable.hpp"
 #include "game/roles/RoleConstants.hpp"
 #include "game/roles/RoleEvent.hpp"
@@ -12,7 +12,7 @@
 #include "game/movement/CWalking.hpp"
 #include "game/objects/MovingEntity.hpp"
 #include "game/EntityAction.hpp"
-#include "game/EntityTaskList.hpp"
+#include "game/tasks/EntityTaskList.hpp"
 
 using game::simulation::ObjectFlags;
 
@@ -151,9 +151,9 @@ void CBuilderRole::QueueStep(game::simulation::ObjectBase *settler)
 {
     game::simulation::MovingEntity &mover = MovingOf(settler);
     mover.task = mover.task->next;
-    game::simulation::EntityTaskList *owner = mover.taskList;
+    game::tasks::EntityTaskList *owner = mover.taskList;
     /* bug of the original kept: the sentinel is read (owner + 4) before the test of the owner for null */
-    game::simulation::EntityTaskNode *sentinel = owner->sentinel;
+    game::tasks::EntityTaskNode *sentinel = owner->sentinel;
     if (mover.task == sentinel) {
         if (owner != 0)
             mover.task = sentinel->next;

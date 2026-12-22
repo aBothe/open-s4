@@ -9,11 +9,11 @@
  */
 #include "s4.h"
 #include "CInputProcessor.hpp"
-#include "game/CLogic.hpp"
+#include "game/simulation/CLogic.hpp"
 #include "engine/IGfxEngine.hpp"
 #include "game/net/CNetGame.hpp"
 #include "game/CPlayerManager.hpp"
-#include "game/CObjectList.hpp"
+#include "game/simulation/CObjectList.hpp"
 #include "util/GameHeap.hpp"
 #include "util/TSparseMapU8.hpp"
 #include "util/BlockPool.hpp"
@@ -29,11 +29,11 @@
 #include "game/roles/buildings/CTradingBuildingRole.hpp"
 #include "game/roles/piles/CTradePileRole.hpp"
 #include "game/ViewPosition.hpp"
-#include "game/BuildingFootprint.hpp"
-#include "game/CBuildingLists.hpp"
+#include "game/buildings/BuildingFootprint.hpp"
+#include "game/buildings/CBuildingLists.hpp"
 #include "game/CGameType.hpp"
-#include "game/CSettlers.hpp"
-#include "game/CStatistic.hpp"
+#include "game/simulation/CSettlers.hpp"
+#include "game/statistics/CStatistic.hpp"
 #include "game/info/CAddSoldierSideBarInfo.hpp"
 #include "game/info/CAddToolSideBarInfo.hpp"
 #include "game/info/CAddVehicleBarInfo.hpp"
@@ -66,7 +66,7 @@ using game::simulation::VehicleKind;
 using game::simulation::SettlerKind;
 
 using game::simulation::ObjectFlags;
-using game::simulation::BuildingKind;
+using game::BuildingKind;
 
 using game::simulation::CObjectList;
 using game::simulation::ObjectBase;
@@ -210,7 +210,7 @@ bool CInputProcessor::SetRecordStatistics(const engine::CEvn_Event &event)
 {
     simulation::CLogic::Current()->recordStatistics = static_cast<int>(event.wParam) == 1 ? 1 : 0;
     /* 0x4BA360 (thiscall, no arguments) on the statistic object at 0x795938: FUN_004ba360_Statistic in CLogic.cpp */
-    ((void (CC_THISCALL *)(void *))0x004BA360)(&game::simulation::CStatistic::Instance());
+    ((void (CC_THISCALL *)(void *))0x004BA360)(&game::statistics::CStatistic::Instance());
     return false;
 }
 
@@ -464,7 +464,7 @@ bool CInputProcessor::CenterViewOnBuilding(const engine::CEvn_Event &event)
 {
     /* 0x426090 (thiscall on 0x6E4F80, two stack arguments: player, lParam; ret 8; original, boundary) */
     const uint8_t *node = ((const uint8_t *(CC_THISCALL *)(void *, uint32_t, uint32_t))0x00426090)(
-        &game::simulation::CBuildingLists::Instance(), LocalPlayerIndex(), event.lParam);
+        &game::buildings::CBuildingLists::Instance(), LocalPlayerIndex(), event.lParam);
     if (node != nullptr) {
         engine::IEventEngine *events = engine::IEventEngine::Current();
         if (events != nullptr) {
@@ -689,7 +689,7 @@ bool CInputProcessor::SendPlaceBuilding(const engine::CEvn_Event &event)
     const uint32_t high = position >> 16; /* a logical shift */
     /* 0x427610 (thiscall on 0x6E4F80, five stack arguments; ret 0x14; original, boundary; the decision is positive when > 0) */
     const int decision = ((int (CC_THISCALL *)(void *, uint32_t, uint32_t, uint32_t, uint32_t, uint32_t))0x00427610)(
-        &game::simulation::CBuildingLists::Instance(), low, high, LocalPlayerIndex(), modeArgument, 0u);
+        &game::buildings::CBuildingLists::Instance(), low, high, LocalPlayerIndex(), modeArgument, 0u);
     if (decision > 0) {
         SendLogicToSession(0x13A1, modeArgument, position);
         NotifySelectionReset(0);
@@ -1211,7 +1211,7 @@ bool CInputProcessor::SelectNextBuilding(const engine::CEvn_Event &event, uint32
     NotifySelectionReset(0);
     /* the lookup: 0x426090 (CBuildingLists::NextObject) or 0x426040 (its wrapper); thiscall on 0x6E4F80, two stack arguments: player, key; ret 8 */
     const uint8_t *node = ((const uint8_t *(CC_THISCALL *)(void *, uint32_t, uint32_t))lookupAddress)(
-        &game::simulation::CBuildingLists::Instance(), LocalPlayerIndex(), key);
+        &game::buildings::CBuildingLists::Instance(), LocalPlayerIndex(), key);
     if (node == nullptr) {
         CallForwarder59BB90(this, 0x191, 0);
         return false;
@@ -2026,7 +2026,7 @@ bool CInputProcessor::ScanBuildingSites(uint32_t player, uint32_t pos, uint32_t 
             } else {
                 /* 0x427610 (boundary; thiscall on 0x6E4F80; x, row, player, pos, 0; ret 0x14) */
                 const int32_t count = ((int32_t (CC_THISCALL *)(void *, int32_t, int32_t, uint32_t, uint32_t, uint32_t))0x00427610u)(
-                    &game::simulation::CBuildingLists::Instance(), x, row, player, pos, 0u);
+                    &game::buildings::CBuildingLists::Instance(), x, row, player, pos, 0u);
                 if (count > 0) {
                     InsertIconNode(row, x, static_cast<uint8_t>(static_cast<uint32_t>(count) + static_cast<uint8_t>(base) - 1u));
                 } else {
@@ -2720,7 +2720,7 @@ void CInputProcessor::UpdateSiteCursor()
         }
         /* the value of the new cell: the building count (0x427610, boundary) plus the code, or zero */
         const int32_t count = ((int32_t (CC_THISCALL *)(void *, int32_t, int32_t, uint32_t, uint32_t, uint32_t))0x00427610u)(
-            &game::simulation::CBuildingLists::Instance(), curX, curY, player, type, 0u);
+            &game::buildings::CBuildingLists::Instance(), curX, curY, player, type, 0u);
         uint8_t value = 0;
         if (count > 0) {
             value = static_cast<uint8_t>(static_cast<uint32_t>(count) + code - 1u);
@@ -2735,7 +2735,7 @@ void CInputProcessor::UpdateSiteCursor()
                 continue;
             }
             const int32_t n = ((int32_t (CC_THISCALL *)(void *, int32_t, int32_t, uint32_t, uint32_t, uint32_t))0x00427610u)(
-                &game::simulation::CBuildingLists::Instance(), nx, ny, player, type, 0u);
+                &game::buildings::CBuildingLists::Instance(), nx, ny, player, type, 0u);
             if (n > 0) {
                 InsertIconNode(ny, nx, static_cast<uint8_t>(static_cast<uint32_t>(n) + code - 1u));
             } else {
@@ -2772,7 +2772,7 @@ void CInputProcessor::UpdateSiteCursor()
         const uint32_t arg4 = (type == 0x1Fu) ? 0x3Au : 0x34u;
         /* 0x427DD0 (boundary; thiscall on 0x6E4F80; x, row, player, kind; ret 0x10) */
         arg3 = static_cast<uint32_t>(((int32_t (CC_THISCALL *)(void *, int32_t, int32_t, uint32_t, uint32_t))0x00427DD0u)(
-            &game::simulation::CBuildingLists::Instance(), curX, curY, player, arg4));
+            &game::buildings::CBuildingLists::Instance(), curX, curY, player, arg4));
     }
     const uint32_t race = static_cast<uint32_t>(::game::CPlayerManager::Info(player).race);
     /* 0x586370 (thiscall on [0xA32A1C]; buffer, race, arg3, 1, 0; ret 0x14) */
@@ -4786,7 +4786,7 @@ bool CInputProcessor::TileWindowStep(uint32_t player, uint32_t pos, uint32_t fla
 
             /* 0x427610 (thiscall on 0x6E4F80; x, row, player, pos, 0; ret 0x14) */
             const int32_t count = ((int32_t (CC_THISCALL *)(void *, int32_t, int32_t, uint32_t, uint32_t, uint32_t))0x00427610u)(
-                &game::simulation::CBuildingLists::Instance(), x, row, player, pos, 0u);
+                &game::buildings::CBuildingLists::Instance(), x, row, player, pos, 0u);
             if (count <= 0) {
                 continue;
             }
@@ -5078,8 +5078,8 @@ int32_t CC_STDCALL S4R_SiteSearch428440(int32_t x, int32_t y, int32_t player, in
 
     for (int32_t j = jLow; j <= jHigh; ++j) {
         const uint32_t entry = static_cast<uint32_t>(table[j]) + 83u * b;
-        const game::simulation::BuildingFootprint *const rec =
-            reinterpret_cast<const game::simulation::BuildingFootprint *>(static_cast<uintptr_t>(0x0068CFB0u + entry * 0x350u));
+        const game::buildings::BuildingFootprint *const rec =
+            reinterpret_cast<const game::buildings::BuildingFootprint *>(static_cast<uintptr_t>(0x0068CFB0u + entry * 0x350u));
         const int32_t b0 = rec->dx;
         const int32_t b1 = rec->dy;
 
@@ -5251,7 +5251,7 @@ namespace {
 uint32_t CallLogicHelper4261D0(uint32_t player, uint32_t kind, uint32_t mode)
 {
     return ((uint32_t(CC_THISCALL *)(void *, uint32_t, uint32_t, uint32_t))0x004261D0u)(
-        &game::simulation::CBuildingLists::Instance(), player, kind, mode);
+        &game::buildings::CBuildingLists::Instance(), player, kind, mode);
 }
 
 uint32_t &DwordAtLogicRecord(uint8_t *base, uint32_t offset) { return *reinterpret_cast<uint32_t *>(base + offset); }
@@ -5284,7 +5284,7 @@ uint32_t CC_CDECL S4R_LogicRecordCommand426710(void *recordPtr, uint32_t eventFl
                 out1 = CallLogicHelper4261D0(player, kind, 1u);
             } else if (index > 0) {
                 ((uint32_t(CC_THISCALL *)(void *, uint32_t, uint32_t, uint32_t, uint32_t, uint32_t))0x00428390u)(
-                    &game::simulation::CBuildingLists::Instance(), player, kind, static_cast<uint32_t>(index),
+                    &game::buildings::CBuildingLists::Instance(), player, kind, static_cast<uint32_t>(index),
                     static_cast<uint32_t>(reinterpret_cast<uintptr_t>(&out2)), static_cast<uint32_t>(reinterpret_cast<uintptr_t>(&out1)));
             }
             uint32_t kind2 = kind;

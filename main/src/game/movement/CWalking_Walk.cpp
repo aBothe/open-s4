@@ -31,7 +31,7 @@
 #include "game/movement/WalkKinds.hpp"
 #include "game/astar/AStarTiling.hpp"
 #include "game/map/CellIndex.hpp"
-#include "game/CObjectList.hpp"
+#include "game/simulation/CObjectList.hpp"
 
 using game::simulation::CObjectList;
 

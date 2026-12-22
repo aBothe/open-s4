@@ -12,7 +12,7 @@
 #include "game/animals/CAnimalManager.hpp"
 #include "game/animals/CAnimal.hpp"
 #include "util/DwordVector.hpp"
-#include "game/CLogic.hpp"
+#include "game/simulation/CLogic.hpp"
 #include "resources/CGfxManager.hpp"
 
 namespace game {

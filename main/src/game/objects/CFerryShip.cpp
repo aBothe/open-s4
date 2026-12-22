@@ -7,7 +7,7 @@
  */
 #include "game/objects/CFerryShip.hpp"
 #include "game/objects/DrawRecordConstants.hpp"
-#include "game/CObjectList.hpp"
+#include "game/simulation/CObjectList.hpp"
 #include "game/objects/DrawRecordConstants.hpp"
 #include "game/map/HexDistance.hpp"
 #include "game/objects/DrawRecordConstants.hpp"

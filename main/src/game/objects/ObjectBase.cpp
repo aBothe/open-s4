@@ -10,10 +10,10 @@
  */
 #include "s4.h"
 #include "game/objects/ObjectBase.hpp"
-#include "game/CObjectList.hpp"
-#include "game/CMapObjectMgr.hpp"
+#include "game/simulation/CObjectList.hpp"
+#include "game/simulation/CMapObjectMgr.hpp"
 #include "game/movement/CWalking.hpp"
-#include "game/ObjectProperties.hpp"
+#include "game/simulation/ObjectProperties.hpp"
 #include "game/movement/WalkRegistry.hpp"
 #include "game/objects/ObjectKind.hpp"
 

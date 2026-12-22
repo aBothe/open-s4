@@ -19,15 +19,15 @@
  * AIObjectTable.cpp - the packed position reader of the AI's object table (AIObjectTable.hpp). A leaf: it reads the table
  * and the object, with no call and no check (the original has none either).
  */
-#include "game/EntityTaskNode.hpp"
+#include "game/tasks/EntityTaskNode.hpp"
 #include "game/objects/MovingEntity.hpp"
 #include "s4.h"
 #include "game/ai/AIObjectTable.hpp"
-#include "game/CObjectList.hpp"
+#include "game/simulation/CObjectList.hpp"
 #include "game/objects/CBuilding.hpp"
 #include "game/map/CellIndex.hpp"
 #include "game/ai/AIMapCells.hpp"
-#include "game/CEntityEvent.hpp"
+#include "game/tasks/CEntityEvent.hpp"
 #include "game/EntityConstants.hpp"
 
 using game::simulation::ObjectFlags;
@@ -185,14 +185,14 @@ void PostPlaceEvent(uint32_t id, uint32_t x, uint32_t y, uint32_t flag)
     if (entity == nullptr) {
         return;
     }
-    game::simulation::CEntityEvent ev;
+    game::tasks::CEntityEvent ev;
     ev.vtbl = ENTITY_EVENT_VTBL;
     ev.event = 0x11;
     ev.type = 0xD;
     ev.data0 = (flag & 0xFFu) != 0 ? 0 : 4;
     ev.data1 = static_cast<int>((y << 16) + x);
     ev.data2 = 0;
-    reinterpret_cast<void(CC_THISCALL *)(void *, game::simulation::CEntityEvent *)>(VFUNC(entity, PLACE_ENTITY_EVENT_SLOT))(entity, &ev);
+    reinterpret_cast<void(CC_THISCALL *)(void *, game::tasks::CEntityEvent *)>(VFUNC(entity, PLACE_ENTITY_EVENT_SLOT))(entity, &ev);
 }
 
 /* the original's operator new import (0x5B0242, cdecl, one size argument) */

@@ -23,9 +23,9 @@ namespace game::ecosector::supply {
 
 namespace {
 
-using Building = game::simulation::BuildingKind;
-using Good = game::simulation::GoodKind;
-using Tribe = game::simulation::TribeKind;
+using Building = game::BuildingKind;
+using Good = game::GoodKind;
+using Tribe = game::TribeKind;
 using Vars = SupplyPriorityVars;
 
 template <int N> CSupplyKindMap MakeRow(const SupplyPriority (&row)[N])
@@ -359,7 +359,7 @@ void CBuildingSupplyPriority::InitTrojans()
 
 /* 0x488090 (thiscall, ret 4): the base part, the vtable, the tribe's initializer. The object in eax on return
  * is kept by the hook entry below. */
-void CBuildingSupplyPriority::Construct(game::simulation::TribeKind tribe)
+void CBuildingSupplyPriority::Construct(game::TribeKind tribe)
 {
     ConstructBase(static_cast<uint8_t>(tribe), static_cast<uint8_t>(tribe));
     vtable = VTBL_CBuildingSupplyPriority;
@@ -379,7 +379,7 @@ void CBuildingSupplyPriority::Construct(game::simulation::TribeKind tribe)
 using game::ecosector::supply::CBuildingSupplyPriority;
 
 /* hook entries */
-CBuildingSupplyPriority *CC_THISCALL S4R_CBuildingSupplyPriority_Construct(CBuildingSupplyPriority *self, game::simulation::TribeKind tribe)
+CBuildingSupplyPriority *CC_THISCALL S4R_CBuildingSupplyPriority_Construct(CBuildingSupplyPriority *self, game::TribeKind tribe)
 {
     self->Construct(tribe);
     return self;

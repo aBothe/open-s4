@@ -7,7 +7,7 @@
    disassembly and the gates; the caller path may not run in romans1. */
 #include "msvc6.h"
 #include "game/RecordListRelease.hpp"
-#include "game/CMapObjectMgr.hpp"
+#include "game/simulation/CMapObjectMgr.hpp"
 
 namespace game {
 

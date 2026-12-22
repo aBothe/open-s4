@@ -19,13 +19,13 @@
 #include "game/map/FogCell.hpp"
 #include "game/map/FogRevealNode.hpp"
 #include "game/objects/CBuilding.hpp"
-#include "game/CObjectList.hpp"
+#include "game/simulation/CObjectList.hpp"
 #include "engine/IGfxEngine.hpp"
 #include "game/map/CellKind.hpp"
 
 using game::simulation::SettlerKind;
 
-using game::simulation::BuildingKind;
+using game::BuildingKind;
 
 using game::simulation::ObjectFlags;
 using game::simulation::ObjectKind;

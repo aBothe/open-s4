@@ -9,8 +9,8 @@
 #include "game/movement/CWalking.hpp"
 #include "game/map/Heading.hpp"
 #include "game/EntityAction.hpp"
-#include "game/EntityTaskList.hpp"
-#include "game/CEntityEvent.hpp"
+#include "game/tasks/EntityTaskList.hpp"
+#include "game/tasks/CEntityEvent.hpp"
 #include "msvc6_vector.h"
 
 namespace game::simulation {
@@ -23,7 +23,7 @@ public:
     /* the virtual slots and the destructor (MovingEntity_Slots.cpp); slot 1 is the object's Save, kept original */
     void Destruct();                                    /* 0x479CD0, the destructor body */
     MovingEntity *ScalarDeleting(unsigned flags);       /* 0x479CB0, slot 2 */
-    void SetTaskList(game::simulation::EntityTaskList *list, int unused); /* 0x479FB0, slot 28 */
+    void SetTaskList(game::tasks::EntityTaskList *list, int unused); /* 0x479FB0, slot 28 */
     void NoOp4d(int unused);                            /* 0x40D740, slot 27 (HandleEvent: the default takes the event and does nothing) */
     /* 0x479FD0 (thiscall, two arguments: pos, flags; ret 8): the goal of the walker at +0x54, through its virtual slot 2 */
     void WalkTo(int pos, int flags);
@@ -59,7 +59,7 @@ public:
     int       logicUpdateSlot; /* +0x30: the update list of CMapObjectMgr it is in, -1 for none */
     /* +0x34: the events waiting for the entity, a msvc6::Vector of 0x18-byte CEntityEvent records (alloc is the allocator byte:
        the constructor leaves the id's low byte there). ConvertEventIntoGoal hands them to slot 27 one by one. */
-    msvc6::Vector<CEntityEvent> events;
+    msvc6::Vector<tasks::CEntityEvent> events;
     game::map::Heading heading; /* +0x44: where the entity faces (the cart unloads by it) */
     uint8_t stepRemaining; /* +0x45: the part of the step from the previous cell still to go, 0xFF to 0 */
     game::EntityAction action; /* +0x46: what it is doing */
@@ -71,8 +71,8 @@ public:
     uint8_t   byte50;     /* +0x50 */
     uint8_t   pad51[0x54 - 0x51];
     game::movement::CWalking *walker; /* +0x54: the walker of the entity */
-    EntityTaskList *taskList; /* +0x58: the list of its tasks (a role's or, for an animal, its own) */
-    EntityTaskNode *task;     /* +0x5C: the task it is on; the record the roles and SetRecord read is task->task */
+    tasks::EntityTaskList *taskList; /* +0x58: the list of its tasks (a role's or, for an animal, its own) */
+    tasks::EntityTaskNode *task;     /* +0x5C: the task it is on; the record the roles and SetRecord read is task->task */
 
     /* 0x471340 (thiscall, no arguments; ret 0): virtual slot 26 of the vehicle vtables (CCart, CShip and the others share it). It
        empties the events vector (+0x38 begin, +0x3C end): every element gets the CEntityEvent vtable 0x5C2524 at its first dword,
@@ -105,7 +105,7 @@ static_assert(offsetof(MovingEntity, task) == 0x5C, "task");
 game::simulation::MovingEntity *CC_THISCALL S4R_MovingEntity_Construct(game::simulation::MovingEntity *self, int id);
 void CC_THISCALL S4R_MovingEntity_Destruct(game::simulation::MovingEntity *self);
 game::simulation::MovingEntity *CC_THISCALL S4R_MovingEntity_ScalarDeleting(game::simulation::MovingEntity *self, unsigned flags);
-void CC_THISCALL S4R_MovingEntity_SetTaskList(game::simulation::MovingEntity *self, game::simulation::EntityTaskList *list, int unused);
+void CC_THISCALL S4R_MovingEntity_SetTaskList(game::simulation::MovingEntity *self, game::tasks::EntityTaskList *list, int unused);
 void CC_THISCALL S4R_MovingEntity_ClearEvents(game::simulation::MovingEntity *self);
 void CC_THISCALL S4R_MovingEntity_NoOp4d(game::simulation::MovingEntity *self, int unused);
 void CC_THISCALL S4R_MovingEntity_WalkTo(game::simulation::MovingEntity *self, int pos, int flags);

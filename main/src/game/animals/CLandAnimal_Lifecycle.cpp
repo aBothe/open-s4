@@ -9,7 +9,7 @@
 #include "game/animals/CLandAnimal.hpp"
 #include "game/animals/AnimalKind.hpp"
 #include "game/animals/CAnimalManager.hpp"
-#include "game/CLogic.hpp"
+#include "game/simulation/CLogic.hpp"
 #include "game/map/Landscape.hpp"
 
 namespace game {

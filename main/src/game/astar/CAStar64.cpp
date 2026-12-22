@@ -17,7 +17,7 @@
 #include "game/map/MapPosition.hpp"
 #include "game/astar/CAStar64.hpp"
 #include "game/map/HexDistance.hpp"
-#include "game/CObjectList.hpp"
+#include "game/simulation/CObjectList.hpp"
 
 namespace game::astar {
 

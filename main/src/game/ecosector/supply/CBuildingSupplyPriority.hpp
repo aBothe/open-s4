@@ -7,7 +7,7 @@
 #define S4R_CBUILDINGSUPPLYPRIORITY_HPP
 
 #include "msvc6.h"
-#include "game/CPersistence.hpp"
+#include "game/persistence/CPersistence.hpp"
 #include "game/TribeKind.hpp"
 #include "game/BuildingKind.hpp"
 #include "game/GoodKind.hpp"
@@ -18,9 +18,9 @@ namespace game::ecosector::supply {
 
 #define VTBL_CBuildingSupplyPriority ((const void *)0x005D68D4)
 
-struct CBuildingSupplyPriority : game::simulation::CPersistence {
+struct CBuildingSupplyPriority : game::persistence::CPersistence {
     /* 0x488090 (thiscall, one argument: the tribe; ret 4): the base part, the vtable 0x5D68D4, the tribe's initializer */
-    void Construct(game::simulation::TribeKind tribe);
+    void Construct(game::TribeKind tribe);
     /* 0x4881C0 (thiscall, no arguments; ret 0; virtual slot 0): returns the global at 0x0064EDB0 (not named yet) */
     int32_t ReturnGlobal64EDB0();
     /* 0x48C350 (thiscall, no arguments; ret 0; virtual slot 7) and 0x48C360 (the same code; virtual slot 6): the address of
@@ -36,15 +36,15 @@ struct CBuildingSupplyPriority : game::simulation::CPersistence {
 
     /* 0x4887F0 (thiscall, ret 8): write the buildings that are supplied with the good, in the order of their ids, each with
        its priority; returns how many. The caller provides the room: there is no bound. */
-    int BuildingsSuppliedWith(game::simulation::GoodKind good, BuildingSupplyPriority *out);
+    int BuildingsSuppliedWith(game::GoodKind good, BuildingSupplyPriority *out);
     /* 0x4888D0 (thiscall, ret 4): how many buildings are supplied with the good. No caller found. */
-    int CountBuildingsSuppliedWith(game::simulation::GoodKind good);
+    int CountBuildingsSuppliedWith(game::GoodKind good);
     /* 0x488990 (thiscall, ret 8): set the priorities of the good from a list as BuildingsSuppliedWith writes it. The values
        are taken in order; the building ids of the list are not read. */
-    void SetPriorities(game::simulation::GoodKind good, const BuildingSupplyPriority *in);
+    void SetPriorities(game::GoodKind good, const BuildingSupplyPriority *in);
     /* 0x488A60 (thiscall, ret 0xC): add change to the priority of the good in the building, kept in 0..100. A building that
        is not in the table is left alone; a good that the building is not supplied with is added to it, starting from 0. */
-    void ChangePriority(game::simulation::GoodKind good, game::simulation::BuildingKind building, int change);
+    void ChangePriority(game::GoodKind good, game::BuildingKind building, int change);
 
     /* the map of the base (+4), as the map of maps it is in this class */
     CSupplyKindTable &Table() { return *reinterpret_cast<CSupplyKindTable *>(&map); }
@@ -58,7 +58,7 @@ void *CC_THISCALL S4R_CBuildingSupplyPriority_MapHeadAddress_48C360(game::ecosec
 
 /* 0x488090 hook entry: the constructor (thiscall, ret 4); returns this, as the original does in eax */
 game::ecosector::supply::CBuildingSupplyPriority *CC_THISCALL S4R_CBuildingSupplyPriority_Construct(game::ecosector::supply::CBuildingSupplyPriority *self,
-                                                                                game::simulation::TribeKind tribe);
+                                                                                game::TribeKind tribe);
 
 /* the tribe initializers (fastcall: the object in ECX, no other arguments; the original is thiscall with ret 0) */
 void CC_FASTCALL S4R_CBuildingSupplyPriority_InitRomans(game::ecosector::supply::CBuildingSupplyPriority *self);  /* 0x4892A0 */
@@ -71,12 +71,12 @@ void CC_FASTCALL S4R_CBuildingSupplyPriority_InitCommon(game::ecosector::supply:
 
 /* hook entries of the priority functions */
 int CC_THISCALL S4R_CBuildingSupplyPriority_BuildingsSuppliedWith(game::ecosector::supply::CBuildingSupplyPriority *self,
-    game::simulation::GoodKind good, game::ecosector::supply::BuildingSupplyPriority *out);                /* 0x4887F0 */
+    game::GoodKind good, game::ecosector::supply::BuildingSupplyPriority *out);                /* 0x4887F0 */
 int CC_THISCALL S4R_CBuildingSupplyPriority_CountBuildingsSuppliedWith(game::ecosector::supply::CBuildingSupplyPriority *self,
-    game::simulation::GoodKind good);                                                                      /* 0x4888D0 */
+    game::GoodKind good);                                                                      /* 0x4888D0 */
 void CC_THISCALL S4R_CBuildingSupplyPriority_SetPriorities(game::ecosector::supply::CBuildingSupplyPriority *self,
-    game::simulation::GoodKind good, const game::ecosector::supply::BuildingSupplyPriority *in);           /* 0x488990 */
+    game::GoodKind good, const game::ecosector::supply::BuildingSupplyPriority *in);           /* 0x488990 */
 void CC_THISCALL S4R_CBuildingSupplyPriority_ChangePriority(game::ecosector::supply::CBuildingSupplyPriority *self,
-    game::simulation::GoodKind good, int building, int change);                 /* 0x488A60 */
+    game::GoodKind good, int building, int change);                 /* 0x488A60 */
 
 #endif

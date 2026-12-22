@@ -90,7 +90,7 @@ public:
 
     /* 0x41A840 (thiscall, one argument: the event; ret 4; virtual slot 27). Event number 7 runs the role's slot 16 and event
        number 8 the role's slot 17, each with (role, this); then bit 31 of field14 is set. The name is a guess. */
-    void HandleRoleEvent(const CEntityEvent *entityEvent);
+    void HandleRoleEvent(const tasks::CEntityEvent *entityEvent);
     /* 0x41A2A0 (thiscall, one argument: the record pointer; ret 4): the pile's 16-byte record for the drawing (four dwords). When
        the kind is not 0, below 0x2B and the amount is not 0, the image helper 0x5865A0 (thiscall on the manager at 0xA32A1C; four
        arguments: the record, the kind, the amount byte, the byte +0x4A; ret 0x10) writes the first two dwords; otherwise they are 0.
@@ -104,7 +104,7 @@ public:
     void QueueStep(int objectId);
 
     /* 0x41A900 (thiscall, one argument; ret 4; virtual slot 28): the sub-record list (+0x5C) is visited with the argument
-       (game::simulation::VisitEntriesSlot20, 0x41BB60). The name is a guess. */
+       (game::tasks::VisitEntriesSlot20, 0x41BB60). The name is a guess. */
     void VisitSubRecordSlot20(uint32_t arg);
 
     /* 0x419C20 (thiscall, no arguments; ret 0): virtual slot 15, returns the pile kind (the byte at +0x44) */
@@ -230,7 +230,7 @@ int CC_THISCALL S4R_CPile_AddAmount(game::simulation::CPile *self, int count);
 void CC_THISCALL S4R_CPile_TakeAmount(game::simulation::CPile *self, int count);
 void CC_THISCALL S4R_CPile_CountAmount(game::simulation::CPile *self, int amount, int sector);
 void CC_THISCALL S4R_CPile_SetWord52OrRelease(game::simulation::CPile *self, int32_t skip, int32_t value); /* 0x41A980 */
-void CC_THISCALL S4R_CPile_HandleRoleEvent(game::simulation::CPile *self, const game::simulation::CEntityEvent *entityEvent); /* 0x41A840 */
+void CC_THISCALL S4R_CPile_HandleRoleEvent(game::simulation::CPile *self, const game::tasks::CEntityEvent *entityEvent); /* 0x41A840 */
 void *CC_THISCALL S4R_CPile_StepAndDraw(game::simulation::CPile *self); /* 0x41A230 (slot 5) */
 void CC_CDECL S4R_CPile_SetCellWord(unsigned cell, int id); /* 0x401C40 (ret 0) */
 void CC_THISCALL S4R_CPile_WriteImageRecord(game::simulation::CPile *self, int32_t *record); /* 0x41A2A0 (ret 4) */

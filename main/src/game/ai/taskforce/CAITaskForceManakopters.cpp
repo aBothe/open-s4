@@ -17,7 +17,7 @@
 #include "s4.h"
 #include "game/ai/taskforce/CAITaskForceEx.hpp"
 #include "game/ai/taskforce/CAITaskForceManakopters.hpp"
-#include "game/ObjectIds.hpp"
+#include "game/simulation/ObjectIds.hpp"
 #include "game/objects/IFlyingEntity.hpp"
 
 namespace game::ai::taskforce {

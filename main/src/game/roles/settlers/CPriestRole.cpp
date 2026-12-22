@@ -13,7 +13,7 @@
 #include "game/EntityConstants.hpp"
 #include "game/roles/settlers/CPriestRole.hpp"
 #include "game/roles/settlers/SettlerHelpers.hpp"
-#include "game/CObjectList.hpp"
+#include "game/simulation/CObjectList.hpp"
 #include "game/roles/GoalTable.hpp"
 #include "game/roles/RoleConstants.hpp"
 #include "game/roles/RoleEvent.hpp"
@@ -22,14 +22,14 @@
 #include "game/objects/ObjectBase.hpp"
 #include "game/movement/CWalking.hpp"
 #include "game/ai/CAIMain.hpp"
-#include "game/CSettlers.hpp"
+#include "game/simulation/CSettlers.hpp"
 #include "game/roles/CEventHelper.hpp"
 #include "CInputProcessor.hpp"
 #include "game/map/HexDistance.hpp"
 #include "game/CGameType.hpp"
 #include "game/objects/MovingEntity.hpp"
 #include "game/EntityAction.hpp"
-#include "game/EntityTaskList.hpp"
+#include "game/tasks/EntityTaskList.hpp"
 
 using game::simulation::ObjectFlags;
 
@@ -103,7 +103,7 @@ CPriestRole &CPriestRole::Load(msvc6::IStream &stream)
     ISelectableSettlerRole::Load(stream);
     queue.allocator = (uint8_t)(uintptr_t)&stream; /* bug of the original kept (BUGS.md row 140) */
 
-    queue.sentinel = static_cast<game::simulation::EntityTaskNode *>(InitListSentinel(game_new(0x20)));
+    queue.sentinel = static_cast<game::tasks::EntityTaskNode *>(InitListSentinel(game_new(0x20)));
     queue.size = 0;
     target3C = -1;
     *reinterpret_cast<void **>(this) = (void *)0x005C7E0C;
@@ -118,7 +118,7 @@ CPriestRole &CPriestRole::Load(msvc6::IStream &stream)
     unsigned count = 0;
     stream >> &count;
     for (unsigned i = 0; i < count; ++i) {
-        game::simulation::CEntityTask *entity = game::roles::ReadEntityObject(stream);
+        game::tasks::CEntityTask *entity = game::roles::ReadEntityObject(stream);
         queue.PushBack(entity);
     }
     return *this;
@@ -130,12 +130,12 @@ CPriestRole &CPriestRole::Load(msvc6::IStream &stream)
 void CPriestRole::QueueStep(game::simulation::ObjectBase *settler)
 {
     game::simulation::MovingEntity &mover = MovingOf(settler);
-    game::simulation::EntityTaskList *head = mover.taskList;
-    game::simulation::EntityTaskNode *endNode = head ? head->sentinel : nullptr;
-    game::simulation::EntityTaskNode *cur = mover.task;
+    game::tasks::EntityTaskList *head = mover.taskList;
+    game::tasks::EntityTaskNode *endNode = head ? head->sentinel : nullptr;
+    game::tasks::EntityTaskNode *cur = mover.task;
 
     if (cur != endNode) {
-        game::simulation::EntityTaskNode *next = cur->next;
+        game::tasks::EntityTaskNode *next = cur->next;
         mover.task = next;
         if (next != endNode) {
             LogicStep(settler);

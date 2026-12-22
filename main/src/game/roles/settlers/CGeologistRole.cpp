@@ -37,7 +37,7 @@ CGeologistRole *CGeologistRole::Construct()
        undefined (BUGS.md row 138). The rebuild stores 0. */
     queue.allocator = 0;
     void *sentinel = InitListSentinel(game_new(0x20));
-    queue.sentinel = static_cast<game::simulation::EntityTaskNode *>(sentinel);
+    queue.sentinel = static_cast<game::tasks::EntityTaskNode *>(sentinel);
     queue.size = 0;
     *(void **)s = (void *)0x005C7424;
     return this;
@@ -51,7 +51,7 @@ CGeologistRole &CGeologistRole::Load(msvc6::IStream &stream)
     ISelectableSettlerRole::Load(stream);
     queue.allocator = (uint8_t)(uintptr_t)&stream; /* bug of the original kept (BUGS.md row 140) */
 
-    queue.sentinel = static_cast<game::simulation::EntityTaskNode *>(InitListSentinel(game_new(0x20)));
+    queue.sentinel = static_cast<game::tasks::EntityTaskNode *>(InitListSentinel(game_new(0x20)));
     queue.size = 0;
     *reinterpret_cast<void **>(this) = (void *)0x005C7424;
 
@@ -63,7 +63,7 @@ CGeologistRole &CGeologistRole::Load(msvc6::IStream &stream)
     unsigned count = 0;
     stream >> &count;
     for (unsigned i = 0; i < count; ++i) {
-        game::simulation::CEntityTask *entity = game::roles::ReadEntityObject(stream);
+        game::tasks::CEntityTask *entity = game::roles::ReadEntityObject(stream);
         queue.PushBack(entity);
     }
 

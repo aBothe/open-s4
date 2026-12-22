@@ -20,12 +20,12 @@
 #include "game/objects/ObjectBase.hpp"
 #include "game/objects/MovingEntity.hpp"
 #include "resources/CGfxManager.hpp"
-#include "game/CEntityTask.hpp"
+#include "game/tasks/CEntityTask.hpp"
 #include "game/animals/RingNode.hpp"
 #include "game/objects/ObjectKind.hpp"
 #include "game/CGameType.hpp"
 #include "game/EntityAction.hpp"
-#include "game/EntityTaskList.hpp"
+#include "game/tasks/EntityTaskList.hpp"
 
 using game::simulation::ObjectFlags;
 
@@ -118,7 +118,7 @@ static uint8_t JobCount(int index)
    node itself when there is no sentinel), its prev is the old tail (the node itself when there is none), the sentinel's prev is
    the node, and the old tail's next is the node. The payload (+8) is copied by CEntityTask::Copy (0x413E30), which also sets the
    vtable; the count is then incremented. There is no null check on the new node, as in the original. */
-static void AppendTask(CAnimal *animal, const game::simulation::CEntityTask *task)
+static void AppendTask(CAnimal *animal, const game::tasks::CEntityTask *task)
 {
     uint8_t *list = (uint8_t *)animal->taskList;
     RingNode *sentinel = *(RingNode **)(list + 4);
@@ -134,9 +134,9 @@ static void AppendTask(CAnimal *animal, const game::simulation::CEntityTask *tas
 
 
 /* the task of a kind: every field at its default, then the given type, value and id */
-static game::simulation::CEntityTask MakeTask(uint8_t type, uint8_t value, uint16_t id)
+static game::tasks::CEntityTask MakeTask(uint8_t type, uint8_t value, uint16_t id)
 {
-    game::simulation::CEntityTask t;
+    game::tasks::CEntityTask t;
     t.vtbl = (void *)0x005C3018;
     t.type = type;
     t.entity = 0;
@@ -183,7 +183,7 @@ void AddKindTasks(CAnimal *animal, int kind)
         break;
     }
 
-    game::simulation::CEntityTask t = MakeTask(0x11, 1, uVar1);
+    game::tasks::CEntityTask t = MakeTask(0x11, 1, uVar1);
     AppendTask(animal, &t);
 
     uint8_t v = JobCount(p1);
@@ -247,7 +247,7 @@ game::animals::CAnimal *CC_THISCALL S4R_CAnimal_Construct(game::animals::CAnimal
 }
 
 /* 0x413410 */
-CC_THISCALL void S4R_CAnimal_AppendTask(game::animals::CAnimal *self, const game::simulation::CEntityTask *task)
+CC_THISCALL void S4R_CAnimal_AppendTask(game::animals::CAnimal *self, const game::tasks::CEntityTask *task)
 {
     game::animals::AppendTask(self, task);
     /* not a tail call: a jump at the end would hide this slot's ret from tools/checkrets.py */

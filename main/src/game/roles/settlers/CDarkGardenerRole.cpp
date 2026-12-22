@@ -7,7 +7,7 @@
 #include "game/roles/RoleConstants.hpp"
 #include "game/objects/ObjectBase.hpp"
 #include "game/movement/CWalking.hpp"
-#include "game/EntityTaskList.hpp"
+#include "game/tasks/EntityTaskList.hpp"
 
 using game::simulation::ObjectFlags;
 
@@ -26,11 +26,11 @@ void CDarkGardenerRole::QueueStep(game::simulation::ObjectBase *settler)
 {
 
     game::simulation::MovingEntity &mover = MovingOf(settler);
-    game::simulation::EntityTaskNode *next = mover.task->next;
+    game::tasks::EntityTaskNode *next = mover.task->next;
     mover.task = next;
 
-    game::simulation::EntityTaskList *queue = mover.taskList;
-    game::simulation::EntityTaskNode *tail = queue->sentinel; /* the list sentinel */
+    game::tasks::EntityTaskList *queue = mover.taskList;
+    game::tasks::EntityTaskNode *tail = queue->sentinel; /* the list sentinel */
     if (next == tail) {
         /* bug of the original kept: the queue pointer is dereferenced above (queue->sentinel), so the null test below can never
            be false: a settler without a queue crashes in the read of queue->sentinel */
@@ -50,11 +50,11 @@ void CDarkGardenerRole::ResetQueue(game::simulation::ObjectBase *settler)
 
     if (fields.queueCount != 0) {
         static_cast<game::simulation::MovingEntity *>(settler)->word48 = 0xFFFF;
-        MovingOf(settler).taskList = reinterpret_cast<game::simulation::EntityTaskList *>(
+        MovingOf(settler).taskList = reinterpret_cast<game::tasks::EntityTaskList *>(
             &byte2C);
     }
 
-    game::simulation::EntityTaskList *ref = MovingOf(settler).taskList;
+    game::tasks::EntityTaskList *ref = MovingOf(settler).taskList;
     if (ref != nullptr) {
         MovingOf(settler).task = ref->sentinel->next;
     } else {

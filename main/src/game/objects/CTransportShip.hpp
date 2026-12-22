@@ -85,7 +85,7 @@ public:
        data0 is compared with the int at +0xA8, and when equal the helper 0x4687F0 runs; then it is compared with the int at +0xAC,
        and when equal the helper 0x4688C0 runs. Then the ship's event handler (CShip::HandleEvent, 0x46A8F0) runs with the event. The
        helpers are not rebuilt; they are called at their addresses. The name is a guess. */
-    void HandleEvent(const game::simulation::CEntityEvent *ev);
+    void HandleEvent(const game::tasks::CEntityEvent *ev);
 
     /* 0x468C00 (thiscall, no arguments; ret 0; CTransportShip vtable slot 36, which overrides CShip::StepTimerAndWalker). The timer
        at +0xA4 is compared with the clock (the dword at +0x20 of the object at 0xA32A04) plus the constant at 0x5CA4DC (0x14). When it
@@ -150,7 +150,7 @@ void CC_THISCALL S4R_CTransportShip_SendCargoEvent(game::simulation::CTransportS
 void CC_THISCALL S4R_CTransportShip_RunSecondaryDispatch(game::simulation::CTransportShip *self);
 void CC_THISCALL S4R_CTransportShip_ClearSecondaryIdAndDispatch(game::simulation::CTransportShip *self);
 void CC_THISCALL S4R_CTransportShip_ApplyCurrentRecordAndCopyKind(game::simulation::CTransportShip *self);
-void CC_THISCALL S4R_CTransportShip_HandleEvent(game::simulation::CTransportShip *self, const game::simulation::CEntityEvent *ev);
+void CC_THISCALL S4R_CTransportShip_HandleEvent(game::simulation::CTransportShip *self, const game::tasks::CEntityEvent *ev);
 void CC_THISCALL S4R_CTransportShip_StepTimerAndWalker(game::simulation::CTransportShip *self);
 void CC_THISCALL S4R_CTransportShip_DispatchPendingTasks(game::simulation::CTransportShip *self);
 void CC_THISCALL S4R_CTransportShip_SetIdA8(game::simulation::CTransportShip *self, uint32_t value); /* 0x4687D0 (ret 4) */

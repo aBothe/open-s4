@@ -37,7 +37,7 @@
  * called with ecx = this-4 (a thiscall with no arguments) when no list object is loaded.
  */
 #include "s4.h"
-#include "game/CBuildingLists.hpp"
+#include "game/buildings/CBuildingLists.hpp"
 #include "game/ai/CAIMain.hpp"
 #include "game/ai/players/CAIDarkTribePlayerAI.hpp"
 #include "game/ai/players/CAIPlayerAI.hpp"
@@ -183,12 +183,12 @@ void game::ai::players::CAIDarkTribePlayerAI::Slot5()
     ((void (CC_THISCALL *)(void *))0x0050D380)(this);
 
     const uint32_t arg = value0C;
-    uint32_t result = game::simulation::CBuildingLists::FirstFor(arg, 0x32);
+    uint32_t result = game::buildings::CBuildingLists::FirstFor(arg, 0x32);
     value2AC = result;
     if (result != 0) {
         value2B0 = 0x32;
     } else {
-        result = game::simulation::CBuildingLists::FirstFor(arg, 0x33);
+        result = game::buildings::CBuildingLists::FirstFor(arg, 0x33);
         value2AC = result;
         value2B0 = (result != 0) ? 0x33 : 0;
     }

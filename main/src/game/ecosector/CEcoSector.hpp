@@ -56,9 +56,9 @@ public:
     /* the priorities of the sector's goods (CEcoSector_Priority.cpp); the Get functions do nothing for a null record */
     void GetSupplyPriorities(info::CGoodDistributionInfo *record);      /* 0x49cc40 (ret 4): the buildings supplied with record->good */
     void SetSupplyPriorities(const info::CGoodDistributionInfo *record); /* 0x49cc70 (ret 4): the way back. No caller found */
-    void ChangeSupplyPriority(game::simulation::GoodKind good, game::simulation::BuildingKind building, int8_t change); /* 0x49cc90 (ret 0xC) */
+    void ChangeSupplyPriority(game::GoodKind good, game::BuildingKind building, int8_t change); /* 0x49cc90 (ret 0xC) */
     void GetTransportPriorities(info::CTransportpriorityInfo *record);  /* 0x49ccb0 (ret 4) */
-    void ChangeTransportPriority(game::simulation::GoodKind good, int change); /* 0x49cce0 (ret 8) */
+    void ChangeTransportPriority(game::GoodKind good, int change); /* 0x49cce0 (ret 8) */
     /* 0x49E210 (thiscall, no arguments; ret 0): every 16-byte record of v198 frees the pointer at its +4 (the free is called even
        for zero) and its words +4, +8 and +0xC are zeroed; then the array itself is freed and the three words of v198 are zeroed. */
     void ReleaseV198Entries();
@@ -150,9 +150,9 @@ void CC_THISCALL S4R_CEcoSector_AddToWord24(game::ecosector::CEcoSector *self, i
 uint32_t CC_THISCALL S4R_CEcoSector_Word24(game::ecosector::CEcoSector *self, int index); /* 0x49A900 (ret 4) */
 void CC_THISCALL S4R_CEcoSector_GetSupplyPriorities(game::ecosector::CEcoSector *self, game::info::CGoodDistributionInfo *record);
 void CC_THISCALL S4R_CEcoSector_SetSupplyPriorities(game::ecosector::CEcoSector *self, const game::info::CGoodDistributionInfo *record);
-void CC_THISCALL S4R_CEcoSector_ChangeSupplyPriority(game::ecosector::CEcoSector *self, game::simulation::GoodKind good, int building, int change);
+void CC_THISCALL S4R_CEcoSector_ChangeSupplyPriority(game::ecosector::CEcoSector *self, game::GoodKind good, int building, int change);
 void CC_THISCALL S4R_CEcoSector_GetTransportPriorities(game::ecosector::CEcoSector *self, game::info::CTransportpriorityInfo *record);
-void CC_THISCALL S4R_CEcoSector_ChangeTransportPriority(game::ecosector::CEcoSector *self, game::simulation::GoodKind good, int change);
+void CC_THISCALL S4R_CEcoSector_ChangeTransportPriority(game::ecosector::CEcoSector *self, game::GoodKind good, int change);
 void CC_THISCALL S4R_CEcoSector_Save(game::ecosector::CEcoSector *self, msvc6::OStream &stream);    /* 0x499C30 (CEcoSector_Save.cpp) */
 void CC_THISCALL S4R_CEcoSector_CleanUpBuildingNeed49C8A0(game::ecosector::CEcoSector *self, uint32_t id); /* 0x49C8A0 (ret 4; CEcoSector_BuildingNeed.cpp) */
 #endif

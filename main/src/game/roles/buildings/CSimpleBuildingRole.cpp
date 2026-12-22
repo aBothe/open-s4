@@ -11,11 +11,11 @@
 #include "game/roles/IBuildingRole.hpp"
 #include "game/objects/ObjectBase.hpp"
 #include "msvc6_stream.h"
-#include "game/CObjectList.hpp"
+#include "game/simulation/CObjectList.hpp"
 #include "resources/CGfxManager.hpp"
 #include "game/CPlayerManager.hpp"
 
-using game::simulation::BuildingKind;
+using game::BuildingKind;
 
 using game::simulation::ObjectFlags;
 

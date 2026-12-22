@@ -7,11 +7,13 @@
 
 #include "msvc6.h"
 #include "io/CMapFile.hpp"
-#include "game/CObjectView.hpp"
-#include "game/CSettlers.hpp"
-#include "game/CDecoObjects.hpp"
+#include "game/simulation/CObjectView.hpp"
+#include "game/simulation/CSettlers.hpp"
+#include "game/simulation/CDecoObjects.hpp"
 
-namespace game::simulation { struct CBuildingLists; }
+namespace game::buildings {
+struct CBuildingLists;
+}
 
 namespace game {
 namespace savegame {
@@ -33,7 +35,7 @@ public:
     void SaveDecoObjects(game::simulation::CDecoObjects *manager);                          /* 0x40E120: chunk 0xA4 */
     void SaveSettlers(game::simulation::CSettlers *manager);                             /* 0x454B30: chunk 0xA1 */
     void SaveFlyingEntities(void *manager);                       /* 0x46EE00: chunk 0xA8 */
-    void SaveBuildings(const game::simulation::CBuildingLists &lists);                           /* 0x423F30: chunks 0xA2 and 0xB6 */
+    void SaveBuildings(const game::buildings::CBuildingLists &lists);                           /* 0x423F30: chunks 0xA2 and 0xB6 */
     void SaveMapObjects(void *manager);                           /* 0x475610: chunk 0xAA */
     void SaveEcoSectors(void *manager);                           /* 0x4A0140: chunk 0xB4 */
 

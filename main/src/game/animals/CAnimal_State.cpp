@@ -16,7 +16,7 @@
 #include "game/animals/CAnimal.hpp"
 #include "game/objects/ObjectBase.hpp"
 #include "game/EntityAction.hpp"
-#include "game/EntityTaskList.hpp"
+#include "game/tasks/EntityTaskList.hpp"
 
 using game::simulation::ObjectFlags;
 
@@ -37,7 +37,7 @@ static const uint8_t kSubStateCase[22] = {0, 3, 3, 3, 3, 3, 3, 3, 3, 3, 0, 1, 3,
    by a table (case 0: the byte 8; case 2: the byte 8 minus 1, or 1; cases 1 and 3, and out of the table: 1). */
 void CAnimal::SetRecord(int flag)
 {
-    const game::simulation::CEntityTask &rec = task->record;
+    const game::tasks::CEntityTask &rec = task->record;
     if ((int8_t)rec.dir >= 0)
         heading = static_cast<game::map::Heading>(rec.dir);
     if (rec.visible != 0)
@@ -80,7 +80,7 @@ void CAnimal::SetRecord(int flag)
    when the flag's low byte is set. The state (field60) becomes 0. */
 void CAnimal::SetPending(int flag)
 {
-    game::simulation::EntityTaskNode *value = taskList->sentinel->next;
+    game::tasks::EntityTaskNode *value = taskList->sentinel->next;
     if (task != value) {
         task = value;
         SetRecord(flag);
@@ -94,7 +94,7 @@ void CAnimal::SetPending(int flag)
    it differs and slot 32 gets the flag; otherwise slot 32 gets 1 when the flag's low byte is set. The state is 1. */
 void CAnimal::SetState1(int flag)
 {
-    game::simulation::EntityTaskNode *value = taskList->sentinel->next->next;
+    game::tasks::EntityTaskNode *value = taskList->sentinel->next->next;
     if (task != value) {
         task = value;
         SetRecord(flag);
@@ -108,7 +108,7 @@ void CAnimal::SetState1(int flag)
    stored when it differs; slot 32 gets the flag; the state is 2. */
 void CAnimal::SetState2(int flag)
 {
-    game::simulation::EntityTaskNode *value = taskList->sentinel->next->next->next;
+    game::tasks::EntityTaskNode *value = taskList->sentinel->next->next->next;
     if (task != value)
         task = value;
     SetRecord(flag);
@@ -119,7 +119,7 @@ void CAnimal::SetState2(int flag)
    state is 3. */
 void CAnimal::SetState3(int flag)
 {
-    game::simulation::EntityTaskNode *value = taskList->sentinel->next->next->next->next;
+    game::tasks::EntityTaskNode *value = taskList->sentinel->next->next->next->next;
     if (task != value)
         task = value;
     SetRecord(flag);

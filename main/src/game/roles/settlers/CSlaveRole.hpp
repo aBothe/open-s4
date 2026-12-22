@@ -8,7 +8,7 @@
 #define S4R_CSLAVEROLE_HPP
 
 #include "msvc6.h"
-#include "game/EntityTaskList.hpp"
+#include "game/tasks/EntityTaskList.hpp"
 #include "game/objects/ObjectBase.hpp"
 #include "game/movement/CWalking.hpp"
 #include "game/roles/ISettlerRole.hpp"
@@ -25,7 +25,7 @@ class CSlaveRole : public ISettlerRole {
 public:
     /* the static task list at 0x731DE8 that a released settler takes over (SetTaskList): it holds one record, put there
        when the list is empty (the name is a guess) */
-    static game::simulation::EntityTaskList &ReleaseList() { return *reinterpret_cast<game::simulation::EntityTaskList *>(0x00731DE8); }
+    static game::tasks::EntityTaskList &ReleaseList() { return *reinterpret_cast<game::tasks::EntityTaskList *>(0x00731DE8); }
 
     /* 0x45A270 (thiscall, no arguments; ret 0; returns this): the constructor. It calls the ISettlerRole constructor
        0x4586C0, stores the vtable and sets the two dwords (-1 at +0x2C, -1 at +0x30, 0 at +0x34) */

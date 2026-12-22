@@ -5,7 +5,7 @@
 #include "s4.h"
 #include "game/objects/DrawRecordConstants.hpp"
 #include "game/objects/CStone.hpp"
-#include "game/CDecoObjects.hpp"
+#include "game/simulation/CDecoObjects.hpp"
 #include "game/objects/CDecoObject.hpp"
 #include "game/objects/BuildOverRule.hpp"
 #include "resources/CGfxManager.hpp"

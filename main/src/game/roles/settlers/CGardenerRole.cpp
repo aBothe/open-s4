@@ -10,16 +10,16 @@
    0x44BA70 (Start, slot 11), 0x44BAC0 (NewTask, slot 5), 0x44BAF0 (Release, slot 16), 0x44B620 (TypeId, slot 18) */
 #include "game/objects/CDecoObject.hpp"
 #include "game/roles/SettlerRoleId.hpp"
-#include "game/CDecoObjects.hpp"
+#include "game/simulation/CDecoObjects.hpp"
 #include "s4.h"
 #include "game/roles/settlers/CGardenerRole.hpp"
-#include "game/CObjectList.hpp"
+#include "game/simulation/CObjectList.hpp"
 #include "game/roles/ISettlerRole.hpp"
 #include "game/roles/RoleConstants.hpp"
 #include "game/objects/ObjectBase.hpp"
 #include "game/movement/CWalking.hpp"
 #include "game/objects/ObjectKind.hpp"
-#include "game/EntityTaskList.hpp"
+#include "game/tasks/EntityTaskList.hpp"
 
 using game::simulation::ObjectFlags;
 
@@ -41,7 +41,7 @@ CGardenerRole *CGardenerRole::Construct()
     /* the original copies the byte [esp+0x07] of its own frame into +0x30; no instruction writes that slot, so the value is
        undefined (BUGS.md row 138). The rebuild stores 0. */
     fields.queue.allocator = 0;
-    fields.queue.sentinel = static_cast<game::simulation::EntityTaskNode *>(InitListSentinel(game_new(0x20)));
+    fields.queue.sentinel = static_cast<game::tasks::EntityTaskNode *>(InitListSentinel(game_new(0x20)));
     fields.queue.size = 0;
     *reinterpret_cast<void **>(this) = reinterpret_cast<void *>(0x005C72C8);
     return this;
@@ -63,7 +63,7 @@ CGardenerRole &CGardenerRole::Load(msvc6::IStream &stream)
     ISelectableSettlerRole::Load(stream);
     fields.queue.allocator = (uint8_t)(uintptr_t)&stream; /* bug of the original kept (BUGS.md row 140) */
 
-    fields.queue.sentinel = static_cast<game::simulation::EntityTaskNode *>(InitListSentinel(game_new(0x20)));
+    fields.queue.sentinel = static_cast<game::tasks::EntityTaskNode *>(InitListSentinel(game_new(0x20)));
     fields.queue.size = 0;
     *reinterpret_cast<void **>(this) = (void *)0x005C72C8;
 
@@ -75,7 +75,7 @@ CGardenerRole &CGardenerRole::Load(msvc6::IStream &stream)
     unsigned count = 0;
     stream >> &count;
     for (unsigned i = 0; i < count; ++i) {
-        game::simulation::CEntityTask *entity = game::roles::ReadEntityObject(stream);
+        game::tasks::CEntityTask *entity = game::roles::ReadEntityObject(stream);
         fields.queue.PushBack(entity);
     }
 
@@ -95,11 +95,11 @@ void CGardenerRole::QueueStep(game::simulation::ObjectBase *settler)
 {
 
     game::simulation::MovingEntity &mover = MovingOf(settler);
-    game::simulation::EntityTaskNode *next = mover.task->next;
+    game::tasks::EntityTaskNode *next = mover.task->next;
     mover.task = next;
 
-    game::simulation::EntityTaskList *queue = mover.taskList;
-    game::simulation::EntityTaskNode *tail = queue->sentinel; /* the list sentinel */
+    game::tasks::EntityTaskList *queue = mover.taskList;
+    game::tasks::EntityTaskNode *tail = queue->sentinel; /* the list sentinel */
     if (next == tail) {
         /* bug of the original kept: the queue pointer is dereferenced above (queue->sentinel), so the null test below can never
            be false: a settler without a queue crashes in the read of queue->sentinel */
@@ -122,7 +122,7 @@ void CGardenerRole::ResetQueue(game::simulation::ObjectBase *settler)
         MovingOf(settler).taskList = &fields.queue;
     }
 
-    game::simulation::EntityTaskList *ref = MovingOf(settler).taskList;
+    game::tasks::EntityTaskList *ref = MovingOf(settler).taskList;
     if (ref != nullptr) {
         MovingOf(settler).task = ref->sentinel->next;
     } else {

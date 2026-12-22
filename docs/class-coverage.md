@@ -113,8 +113,8 @@ Generated from `tools\rtti.py` (the binary's RTTI names) and the source tree: "d
 | CEcoSector | 5D6BBC | covered (declared, hooked) | game/ecosector/CEcoSector.hpp | 18 |
 | CEffects | 5D6F60 | covered (declared, hooked) | game/CEffects.hpp | 40 |
 | CEndStatistic | 5D70BC | covered (declared, hooked) | game/CEndStatistic.hpp | 11 |
-| CEntityEvent | 5C2524 | covered (declared, hooked) | game/CEntityEvent.hpp | 3 |
-| CEntityTask | 5C3018 | covered (declared, hooked) | game/CEntityTask.hpp | 5 |
+| CEntityEvent | 5C2524 | covered (declared, hooked) | game/tasks/CEntityEvent.hpp | 3 |
+| CEntityTask | 5C3018 | covered (declared, hooked) | game/tasks/CEntityTask.hpp | 5 |
 | CErrorMessages | 5DC0E8 | covered (declared, hooked) | game/CErrorMessages.hpp | 3 |
 | CEvn_Logic | 5DC46C | covered (declared, hooked) | engine/IEventEngine.hpp | 2 |
 | CExtendedMenuInfo | 5D74A4 | covered (declared, hooked) | game/info/CExtendedMenuInfo.hpp | 2 |
@@ -158,7 +158,7 @@ Generated from `tools\rtti.py` (the binary's RTTI names) and the source tree: "d
 | CInstallationInfo | 5DBCA0 | covered (declared, hooked) | game/info/CInstallationInfo.hpp | 4 |
 | CInternationalTrader | 5D76E8 | covered (declared, hooked) | game/trade/CInternationalTrader.hpp | 1 |
 | CLandAnimal | 5C3558 | covered (declared, hooked) | game/animals/CLandAnimal.hpp | 6 |
-| CLogic | 5D77C8 | covered (declared, hooked) | game/CLogic.hpp | 2 |
+| CLogic | 5D77C8 | covered (declared, hooked) | game/simulation/CLogic.hpp | 2 |
 | CLogicRingBuffer | 5DC3F0 | not declared |  | 0 |
 | CLookoutTowerRole | 5C4C20 | covered (declared, hooked) | game/roles/buildings/CLookoutTowerRole.hpp | 15 |
 | CMagicSpellSideBarInfo | 5D74B0 | covered (declared, hooked) | game/info/CMagicSpellSideBarInfo.hpp | 2 |
@@ -181,8 +181,8 @@ Generated from `tools\rtti.py` (the binary's RTTI names) and the source tree: "d
 | CMushroomFarmerRole | 5C7B54 | covered (declared, hooked) | game/roles/settlers/CMushroomFarmerRole.hpp | 10 |
 | CNet_Event | 603F70 | not declared |  | 0 |
 | CNetInputProcessor | 5D7B6C | covered (declared, hooked) | game/CNetInputProcessor.hpp | 1 |
-| CNotifyExceptMushroomfarmer | 5C5318 | covered (declared, hooked) | game/CNotifyExceptMushroomfarmer.hpp | 1 |
-| CPersistence | 5C2224 | covered (declared, hooked) | game/CPersistence.hpp | 1 |
+| CNotifyExceptMushroomfarmer | 5C5318 | covered (declared, hooked) | game/simulation/CNotifyExceptMushroomfarmer.hpp | 1 |
+| CPersistence | 5C2224 | covered (declared, hooked) | game/persistence/CPersistence.hpp | 1 |
 | CPile | 5C3A80 | covered (declared, hooked) | game/objects/CPile.hpp | 20 |
 | CPioneerRole | 5C7CB0 | covered (declared, hooked) | game/roles/settlers/CPioneerRole.hpp | 9 |
 | CPlant | 5C2A5C | covered (declared, hooked) | game/objects/CPlant.hpp | 6 |
@@ -264,8 +264,8 @@ Generated from `tools\rtti.py` (the binary's RTTI names) and the source tree: "d
 | CStateXMD3Briefing | 5DA740 | covered (declared, hooked) | game/states/campaigns/CStateXMD3Briefing.hpp | 4 |
 | CStateXMD3Campaigns | 5DA824 | covered (declared, hooked) | game/states/campaigns/CStateXMD3Campaigns.hpp | 4 |
 | CStaticConfigVarInt | 5C6E78 | covered (declared, hooked) | config/CConfigVar.hpp | 3 |
-| CStatistic | 5D7D1C | covered (declared, hooked) | game/CStatistic.hpp | 29 |
-| CStatisticArchive | 5D7E00 | covered (declared, hooked) | game/CStatisticArchive.hpp | 4 |
+| CStatistic | 5D7D1C | covered (declared, hooked) | game/statistics/CStatistic.hpp | 29 |
+| CStatisticArchive | 5D7E00 | covered (declared, hooked) | game/statistics/CStatisticArchive.hpp | 4 |
 | CStdCargoCounter | 5D6530 | covered (declared, hooked) | util/CStdCargoCounter.hpp | 2 |
 | CStdScriptFile | 5D6624 | covered (declared, hooked) | game/script/CStdScriptFile.hpp | 3 |
 | CStone | 5C2CF4 | covered (declared, hooked) | game/objects/CStone.hpp | 8 |

@@ -66,22 +66,22 @@
 #include "game/net/CNetGame.hpp"
 #include "util/CTraceRing.hpp"
 #include "game/ai/AIObjectTable.hpp"
-#include "game/CObjectList.hpp"
+#include "game/simulation/CObjectList.hpp"
 #include "game/map/Landscape.hpp"
 #include "util/DwordVector.hpp"
 #include "game/ecosector/CEcoListItemList.hpp"
-#include "game/CBuildingLists.hpp"
+#include "game/buildings/CBuildingLists.hpp"
 #include "game/ecosector/CEcoFlaggedPairList.hpp"
 #include "game/ecosector/CEcoPointerList.hpp"
 #include "game/ecosector/CEcoRecordList.hpp"
 #include "game/ecosector/CEcoTripleList.hpp"
 #include "game/ecosector/CEcoPlayerTables.hpp"
 #include "game/ecosector/CEcoSectorManager.hpp"
-#include "game/CStatistic.hpp"
+#include "game/statistics/CStatistic.hpp"
 #include "game/CPlayerManager.hpp"
 #include "game/map/CellKind.hpp"
 
-using game::simulation::BuildingKind;
+using game::BuildingKind;
 
 using game::simulation::ObjectFlags;
 
@@ -389,7 +389,7 @@ bool CEcoManager::Slot9(void *object, uint32_t player, uint32_t x, uint32_t y)
     void *const slot = *reinterpret_cast<void *const *>(static_cast<const uint8_t *>(vptr) + 0x80);
     const int32_t value = reinterpret_cast<int32_t (CC_THISCALL *)(void *, void *)>(slot)(vptr, object);
     const int32_t result = reinterpret_cast<int32_t (CC_THISCALL *)(void *, uint32_t, uint32_t, int32_t, uint32_t, uint32_t)>(0x00427610)(
-        &game::simulation::CBuildingLists::Instance(), x, y, value, player, 0);
+        &game::buildings::CBuildingLists::Instance(), x, y, value, player, 0);
     return result > 0;
 }
 
@@ -609,7 +609,7 @@ uint32_t CEcoManager::Slot39(void *object, uint32_t arg2)
     void *const *const slots = reinterpret_cast<void *const *>(vtableAddress);
     typedef uint32_t(CC_THISCALL * Virtual)(void *self, void *argument);
     const uint32_t index = reinterpret_cast<Virtual>(slots[kObjectVtableSlot80 / 4])(static_cast<void *>(this), object);
-    const uint32_t first = static_cast<uint32_t>(S4R_CBuildingLists_FirstObject(&game::simulation::CBuildingLists::Instance(), static_cast<int>(index), static_cast<int>(arg2)));
+    const uint32_t first = static_cast<uint32_t>(S4R_CBuildingLists_FirstObject(&game::buildings::CBuildingLists::Instance(), static_cast<int>(index), static_cast<int>(arg2)));
     if (first == 0)
         return 0;
     typedef uint32_t(CC_THISCALL * Test)(void *self, const void *entry);
@@ -640,7 +640,7 @@ uint32_t CEcoManager::Slot40(void *object, uint32_t arg2, void *vector)
     typedef uint32_t(CC_THISCALL * Virtual)(void *self, void *argument);
     const uint32_t index = reinterpret_cast<Virtual>(slots[kObjectVtableSlot80 / 4])(static_cast<void *>(this), object);
     *reinterpret_cast<void **>(v + kVectorEndOffset) = *reinterpret_cast<void **>(v + kVectorBeginOffset);
-    uint32_t current = static_cast<uint32_t>(S4R_CBuildingLists_FirstObject(&game::simulation::CBuildingLists::Instance(), static_cast<int>(index), static_cast<int>(arg2)));
+    uint32_t current = static_cast<uint32_t>(S4R_CBuildingLists_FirstObject(&game::buildings::CBuildingLists::Instance(), static_cast<int>(index), static_cast<int>(arg2)));
     if (current == 0)
         return 0;
     typedef uint32_t(CC_THISCALL * Test)(void *self, const void *entry);
@@ -1052,7 +1052,7 @@ uint32_t CEcoManager::Slot71(void *object)
     typedef uint32_t(CC_THISCALL * Call)(void *self, void *argument);
     const uint32_t result = reinterpret_cast<Call>(slots[kObjectVtableSlot80 / 4])(vtableAddress, object);
     typedef uint32_t(CC_THISCALL * Helper)(void *self, uint32_t value);
-    return reinterpret_cast<Helper>(kSlot71Helper)(&game::simulation::CStatistic::Instance(), result);
+    return reinterpret_cast<Helper>(kSlot71Helper)(&game::statistics::CStatistic::Instance(), result);
 }
 
 uint32_t CEcoManager::Slot72(void *object)
@@ -1062,7 +1062,7 @@ uint32_t CEcoManager::Slot72(void *object)
     typedef uint32_t(CC_THISCALL * Call)(void *self, void *argument);
     const uint32_t result = reinterpret_cast<Call>(slots[kObjectVtableSlot80 / 4])(vtableAddress, object);
     typedef uint32_t(CC_THISCALL * Helper)(void *self, uint32_t value);
-    return reinterpret_cast<Helper>(kSlot72Helper)(&game::simulation::CStatistic::Instance(), result);
+    return reinterpret_cast<Helper>(kSlot72Helper)(&game::statistics::CStatistic::Instance(), result);
 }
 
 /* 0x4F8CB0 (slot 28, thiscall, two stack arguments: the object and the id; ret 8): calls the object's vtable slot at +0x6C

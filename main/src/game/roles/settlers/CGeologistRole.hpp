@@ -12,7 +12,7 @@
 #include "game/objects/ObjectBase.hpp"
 #include "game/movement/CWalking.hpp"
 #include "game/roles/ISelectableSettlerRole.hpp"
-#include "game/EntityTaskList.hpp"
+#include "game/tasks/EntityTaskList.hpp"
 
 /* CGeologistRole.cpp */
 
@@ -64,7 +64,7 @@ public:
     uint16_t &Word2C();
 
     /* the fields after the settler role's 0x30 bytes (constructor 0x44C8D0, the save 0x44CBD0) */
-    game::simulation::EntityTaskList queue; /* +0x30: the role's task list */
+    game::tasks::EntityTaskList queue; /* +0x30: the role's task list */
     int      field3C;       /* +0x3C: cleared by BeginWalk, written by the walk (original) */
     int      field40;       /* +0x40: cleared by BeginWalk */
     int      field44;       /* +0x44: cleared by BeginWalk */

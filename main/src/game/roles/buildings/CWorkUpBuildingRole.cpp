@@ -7,7 +7,7 @@
 #include "msvc6.h"
 #include "game/objects/ObjectBase.hpp"
 #include "game/roles/IBuildingRole.hpp"
-#include "game/CObjectList.hpp"
+#include "game/simulation/CObjectList.hpp"
 #include "game/roles/RoleConstants.hpp"
 #include "game/roles/buildings/CWorkUpBuildingRole.hpp"
 #include "game/roles/buildings/BuildingTypeTable.hpp"

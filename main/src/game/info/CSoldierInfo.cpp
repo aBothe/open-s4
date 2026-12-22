@@ -10,11 +10,11 @@
    object 0x00794A20). Both are rebuilt from the original code: the constructor 0x004A8FA0, the size function
    0x004A8FC0. */
 #include "game/objects/ObjectKind.hpp"
-#include "game/CObjectList.hpp"
+#include "game/simulation/CObjectList.hpp"
 #include "game/info/CSoldierInfo.hpp"
 #include "game/info/CSoldierInfo.hpp"
 #include "engine/IEventEngine.hpp"
-#include "game/CStatistic.hpp"
+#include "game/statistics/CStatistic.hpp"
 #include "game/CPlayerManager.hpp"
 
 using game::simulation::SettlerKind;
@@ -93,7 +93,7 @@ uint32_t CSoldierInfo::Command(CSoldierInfo *record, uint32_t flag)
     const uint32_t b = *reinterpret_cast<const uint32_t *>(0x007964F8u + 8u * slot);
     DwordAtS(r, 0x8C) = static_cast<uint32_t>(static_cast<int32_t>((25u * a) << 2) >> 8);
     DwordAtS(r, 0x90) = static_cast<uint32_t>(static_cast<int32_t>((25u * b) << 2) >> 8);
-    DwordAtS(r, 0x94) = ((uint32_t(CC_THISCALL *)(void *, uint32_t))0x004B9B70u)(&game::simulation::CStatistic::Instance(), player);
+    DwordAtS(r, 0x94) = ((uint32_t(CC_THISCALL *)(void *, uint32_t))0x004B9B70u)(&game::statistics::CStatistic::Instance(), player);
     DwordAtS(r, 0x04) = 0x12;
 
     const unsigned type = static_cast<uint8_t>(selectedCount) != 0 ? 0x25Cu : 0x25Au;

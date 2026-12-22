@@ -13,23 +13,24 @@
 #include "s4.h"
 #include "game/objects/DrawRecordConstants.hpp"
 #include "game/objects/CVehicle.hpp"
-#include "game/CEntityTask.hpp"
+#include "game/tasks/CEntityTask.hpp"
 #include "game/CGameClock.hpp"
-#include "game/ObjectIdList.hpp"
+#include "game/simulation/ObjectIdList.hpp"
 #include "game/objects/ObjectIdList.hpp"
 #include "resources/CGfxManager.hpp"
 #include "game/map/HexDistance.hpp"
-#include "game/BucketUnlink.hpp"
+#include "game/simulation/BucketUnlink.hpp"
 #include "game/CTextMsgHandler.hpp"
 #include "game/roles/RoleConstants.hpp"
-#include "game/CObjectList.hpp"
-#include "game/CLogic.hpp"
-#include "game/CStatistic.hpp"
+#include "game/simulation/CObjectList.hpp"
+#include "game/simulation/CLogic.hpp"
+#include "game/statistics/CStatistic.hpp"
 #include "game/map/Landscape.hpp"
 
-using game::simulation::BuildingKind;
+using game::BuildingKind;
 
 using game::simulation::ObjectFlags;
+using game::tasks::CEntityTask;
 
 namespace game::simulation {
 
@@ -424,7 +425,7 @@ void game::simulation::CVehicle::RelinkRoleAndNotify()
     ((void (CC_THISCALL *)(void *))VFUNC(this, 47))(this);
 
     ((void (CC_THISCALL *)(void *, uint32_t, uint32_t, uint32_t))0x004B9780)(
-        &game::simulation::CStatistic::Instance(), owner, this->type, 1u);
+        &game::statistics::CStatistic::Instance(), owner, this->type, 1u);
 
     const uint32_t human = static_cast<uint32_t>(game::CPlayerManager::LocalPlayer());
     if (owner != human)
@@ -621,7 +622,7 @@ void game::simulation::CVehicle::ApplyRecord(const CEntityTask *rec)
     stepRemaining = 0;
 }
 
-void CC_THISCALL S4R_CVehicle_ApplyRecord(game::simulation::CVehicle *self, const game::simulation::CEntityTask *rec)
+void CC_THISCALL S4R_CVehicle_ApplyRecord(game::simulation::CVehicle *self, const game::tasks::CEntityTask *rec)
 {
     self->ApplyRecord(rec);
     S4R_NO_TAIL_JUMP();

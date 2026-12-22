@@ -164,7 +164,7 @@ public:
     /* 0x4611C0 (thiscall, one argument: the event; ret 4). For the events 9 and 7 with the event's data0 equal to objectIdA, Notify
        (0x461930) runs; with data0 equal to objectIdB, ReleaseObjectB (0x461A20) runs. For the event 0x11 with type 0xD, field12C
        gets the position. Last, the base handler 0x46E230 runs with the event (by address). The name is a guess. */
-    void HandleEvent(game::simulation::CEntityEvent *event);
+    void HandleEvent(game::tasks::CEntityEvent *event);
     bool ReleaseGarrisonAndPlans();
 
     /* 0x460AF0 (thiscall, no arguments; ret 0): the cargo is released. For each goods kind (0 to 42) the goods of the kind are
@@ -341,7 +341,7 @@ uint32_t CC_THISCALL S4R_CCart_SearchFreeCellSecondRing(game::simulation::CCart 
 void CC_THISCALL S4R_CCart_ApplyDirection(game::simulation::CCart *self, uint32_t flags);
 void CC_THISCALL S4R_CCart_HandleObjectReached(game::simulation::CCart *self, uint32_t objectId);
 bool CC_THISCALL S4R_CCart_TestKindAndNoDirectDamage(game::simulation::CCart *self);
-void CC_THISCALL S4R_CCart_HandleEvent(game::simulation::CCart *self, game::simulation::CEntityEvent *event);
+void CC_THISCALL S4R_CCart_HandleEvent(game::simulation::CCart *self, game::tasks::CEntityEvent *event);
 bool CC_THISCALL S4R_CCart_ReleaseGarrisonAndPlans(game::simulation::CCart *self);
 void CC_THISCALL S4R_CCart_ReleaseCargo(game::simulation::CCart *self);
 int CC_THISCALL S4R_CCart_CountGoods(game::simulation::CCart *self, int kind);

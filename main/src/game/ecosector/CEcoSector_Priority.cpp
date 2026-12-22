@@ -32,7 +32,7 @@ void CEcoSector::SetSupplyPriorities(const info::CGoodDistributionInfo *record)
 }
 
 /* 0x49CC90: the original takes only the low byte of the change, sign-extended, though the command carries a word */
-void CEcoSector::ChangeSupplyPriority(game::simulation::GoodKind good, game::simulation::BuildingKind building, int8_t change)
+void CEcoSector::ChangeSupplyPriority(game::GoodKind good, game::BuildingKind building, int8_t change)
 {
     supplyPriority.ChangePriority(good, building, change);
 }
@@ -47,7 +47,7 @@ void CEcoSector::GetTransportPriorities(info::CTransportpriorityInfo *record)
 }
 
 /* 0x49CCE0 */
-void CEcoSector::ChangeTransportPriority(game::simulation::GoodKind good, int change)
+void CEcoSector::ChangeTransportPriority(game::GoodKind good, int change)
 {
     transportPriority.ChangePriority(good, change);
     ORIG_56CBB0();
@@ -67,9 +67,9 @@ void CC_THISCALL S4R_CEcoSector_SetSupplyPriorities(CEcoSector *self, const game
     self->SetSupplyPriorities(record);
 }
 
-void CC_THISCALL S4R_CEcoSector_ChangeSupplyPriority(CEcoSector *self, game::simulation::GoodKind good, int building, int change)
+void CC_THISCALL S4R_CEcoSector_ChangeSupplyPriority(CEcoSector *self, game::GoodKind good, int building, int change)
 {
-    self->ChangeSupplyPriority(good, static_cast<game::simulation::BuildingKind>(building), static_cast<int8_t>(change));
+    self->ChangeSupplyPriority(good, static_cast<game::BuildingKind>(building), static_cast<int8_t>(change));
 }
 
 void CC_THISCALL S4R_CEcoSector_GetTransportPriorities(CEcoSector *self, game::info::CTransportpriorityInfo *record)
@@ -77,7 +77,7 @@ void CC_THISCALL S4R_CEcoSector_GetTransportPriorities(CEcoSector *self, game::i
     self->GetTransportPriorities(record);
 }
 
-void CC_THISCALL S4R_CEcoSector_ChangeTransportPriority(CEcoSector *self, game::simulation::GoodKind good, int change)
+void CC_THISCALL S4R_CEcoSector_ChangeTransportPriority(CEcoSector *self, game::GoodKind good, int change)
 {
     self->ChangeTransportPriority(good, change);
 }

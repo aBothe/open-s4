@@ -127,7 +127,7 @@ struct MsvcTm { int sec, min, hour, mday, mon, year, wday, yday, isdst; };
 #include "game/ecosector/SectorTables.hpp"
 #include "game/script/ScriptLoader.hpp"
 #include "game/animals/AnimalSpots.hpp"
-#include "game/ObjectIds.hpp"
+#include "game/simulation/ObjectIds.hpp"
 #include "game/animals/AnimalCreate.hpp"
 
 /* "scalar deleting destructor" virtual call of an object of the original code: obj->~T(); operator delete(obj) */

@@ -13,7 +13,7 @@
 #include "s4.h"
 #include "game/CGameClock.hpp"
 #include "game/roles/settlers/CHouseWorkerRole.hpp"
-#include "game/CObjectList.hpp"
+#include "game/simulation/CObjectList.hpp"
 #include "game/roles/GoalTable.hpp"
 #include "game/roles/RoleConstants.hpp"
 #include "game/objects/ObjectBase.hpp"
@@ -23,7 +23,7 @@
 #include "game/objects/ObjectKind.hpp"
 #include "game/CGameType.hpp"
 #include "game/EntityAction.hpp"
-#include "game/EntityTaskList.hpp"
+#include "game/tasks/EntityTaskList.hpp"
 #include "game/objects/CBuilding.hpp"
 
 using game::simulation::SettlerKind;

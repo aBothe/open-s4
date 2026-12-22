@@ -3,7 +3,7 @@
 #define S4R_CWALKING_HPP
 
 #include "msvc6.h"
-#include "game/ObjectProperties.hpp"
+#include "game/simulation/ObjectProperties.hpp"
 #include "game/map/MapPosition.hpp"
 #include "game/map/CellIndex.hpp"
 

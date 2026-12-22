@@ -12,7 +12,7 @@
 #include "msvc6_stream.h"
 #include "game/roles/RoleConstants.hpp"
 #include "game/map/CellObjectList.hpp"
-#include "game/CStatistic.hpp"
+#include "game/statistics/CStatistic.hpp"
 #include "game/map/Landscape.hpp"
 
 /* game globals */
@@ -56,7 +56,7 @@ void CProductionPileRole::CountStatistics(game::simulation::CPile *pile, int cou
         unsigned id = game::map::Landscape::Get().TerritoryIndex()[cell];
         unsigned owner = ::game::map::TileRecord::At(id).OwningPlayer();
         int value = ((int (CC_THISCALL *)(void *))VFUNC(pile, 15))(pile);
-        ORIG_STAT_ADD(&game::simulation::CStatistic::Instance(), owner, value, count);
+        ORIG_STAT_ADD(&game::statistics::CStatistic::Instance(), owner, value, count);
     }
 }
 

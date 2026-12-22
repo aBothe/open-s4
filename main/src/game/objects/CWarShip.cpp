@@ -13,6 +13,7 @@
 #include "game/states/CStateGame.hpp"
 
 using game::simulation::ObjectFlags;
+using game::tasks::CEntityTask;
 
 uint32_t game::simulation::CWarShip::ClassConstant()
 {

@@ -51,7 +51,7 @@ using game::ai::taskforce::CAITaskForce;
 #include "game/ai/agents/SAISquadTable.hpp"
 #include "game/ai/agents/SAISquadTableEntry.hpp"
 #include "game/ai/agents/SAISquadListEntry.hpp"
-#include "game/CObjectList.hpp"
+#include "game/simulation/CObjectList.hpp"
 #include "game/ai/taskforce/CAITaskForce.hpp"
 #include "game/ai/CAIEvaluationTable.hpp"
 #include "game/ai/CAIPlayerSlotTable.hpp"

@@ -12,7 +12,7 @@
 #include "s4.h"
 #include "CFutureEvents.hpp"
 #include "game/CGameClock.hpp"
-#include "game/CObjectList.hpp"
+#include "game/simulation/CObjectList.hpp"
 
 /* the base vtable stored by the body (the same as CLogic's base vtable) */
 #define VTBL_CFutureEvents_Base ((const void *)0x005D6FE0)

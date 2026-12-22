@@ -26,7 +26,7 @@
 #include "game/animals/AnimalSpots.hpp"
 #include "game/animals/AnimalKind.hpp"
 #include "game/objects/ObjectBase.hpp"
-#include "game/CObjectList.hpp"
+#include "game/simulation/CObjectList.hpp"
 #include "game/objects/ObjectKind.hpp"
 #include "game/CGameType.hpp"
 #include "game/map/CellKind.hpp"

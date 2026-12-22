@@ -7,7 +7,7 @@
 #include "s4.h"
 #include "game/animals/CAnimal.hpp"
 #include "game/movement/CWalking.hpp"
-#include "game/CMapObjectMgr.hpp"
+#include "game/simulation/CMapObjectMgr.hpp"
 
 using game::simulation::ObjectFlags;
 

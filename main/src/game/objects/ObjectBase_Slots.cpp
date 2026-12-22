@@ -11,7 +11,7 @@
 #include "game/objects/ObjectBase.hpp"
 #include "game/movement/WalkRegistry.hpp"
 #include "game/ai/taskforce/CAITaskForceMember.hpp"
-#include "game/CMapObjectMgr.hpp"
+#include "game/simulation/CMapObjectMgr.hpp"
 
 using game::simulation::ObjectFlags;
 

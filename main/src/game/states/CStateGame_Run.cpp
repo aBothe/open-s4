@@ -28,9 +28,9 @@
 #include "game/CGameStateHandler.hpp"
 #include "game/CGameType.hpp"
 #include "game/CGameClock.hpp"
-#include "game/CMapObjectMgr.hpp"
+#include "game/simulation/CMapObjectMgr.hpp"
 #include "game/states/CStateGame.hpp"
-#include "game/CStatistic.hpp"
+#include "game/statistics/CStatistic.hpp"
 #include "game/CTextMsgHandler.hpp"
 #include "game/states/CStateEcoStatistic.hpp"
 #include "game/states/CStateAOSplash.hpp"
@@ -44,7 +44,7 @@ using ::game::net::CGameHost;
 using ::game::CGameStateHandler;
 using ::game::CGameType;
 using ::game::states::game::CStateGame;
-using ::game::simulation::CStatistic;
+using ::game::statistics::CStatistic;
 using ::game::CTextMsgHandler;
 using msvc6::MsvcString;
 
@@ -219,9 +219,9 @@ void CStateGame::OnGameEnd()
     /* keep the statistics of this game */
     CEndStatistic::Instance().MarkGameEnd();
     {
-        ::game::simulation::CStatistic copy;
+        ::game::statistics::CStatistic copy;
         copy.vtable = (const void *)0x005D7D1C;
-        memcpy(copy.data, reinterpret_cast<const char *>(&::game::simulation::CStatistic::Instance()) + 4, sizeof copy.data + sizeof copy.tail);
+        memcpy(copy.data, reinterpret_cast<const char *>(&::game::statistics::CStatistic::Instance()) + 4, sizeof copy.data + sizeof copy.tail);
         CEndStatistic::Instance().Store(copy);
     }
     if (!CGameType::Current()->IsType4())

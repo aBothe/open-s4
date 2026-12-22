@@ -10,7 +10,7 @@
    object 0x00794550). Both are rebuilt from the original code: the constructor 0x004A8FE0, the size function
    0x004A9000. */
 #include "game/objects/ObjectKind.hpp"
-#include "game/CObjectList.hpp"
+#include "game/simulation/CObjectList.hpp"
 #include "game/info/CSpecialistsInfo.hpp"
 #include "game/info/CSpecialistsInfo.hpp"
 #include "engine/IEventEngine.hpp"

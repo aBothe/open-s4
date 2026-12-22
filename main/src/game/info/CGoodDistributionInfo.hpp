@@ -29,7 +29,7 @@ public:
     game::ecosector::supply::BuildingSupplyPriority entries[5];  /* +0x10: the buildings that take `good`, with their priority */
     uint8_t flag38;  /* +0x38: cleared by the constructor; written by no other code that was found */
     uint8_t bytes39[0x3];  /* +0x39: not named, no reader of these bytes was found */
-    game::simulation::GoodKind good;  /* +0x3c: the good the entries are for; written by the function at 0x4AB5E0 from the caller's record (+8) */
+    game::GoodKind good;  /* +0x3c: the good the entries are for; written by the function at 0x4AB5E0 from the caller's record (+8) */
     uint32_t value40;  /* +0x40: set to -1 by the constructor; the meaning is not known */
 };
 

@@ -4,7 +4,7 @@
 
 #include "msvc6.h"
 #include "game/map/MapPosition.hpp"
-#include "game/ObjectProperties.hpp"
+#include "game/simulation/ObjectProperties.hpp"
 
 namespace game::movement {
 

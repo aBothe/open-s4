@@ -13,7 +13,7 @@
 #include "game/info/CSettlerProductionInfo.hpp"
 #include "engine/IEventEngine.hpp"
 #include "game/CPlayerManager.hpp"
-#include "game/CSettlers.hpp"
+#include "game/simulation/CSettlers.hpp"
 #include "game/ecosector/CEcoSectorManager.hpp"
 
 namespace game::info {

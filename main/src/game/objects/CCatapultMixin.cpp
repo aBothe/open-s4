@@ -10,11 +10,11 @@
  */
 #include "s4.h"
 #include "game/objects/CCatapultMixin.hpp"
-#include "game/OwnerNotify.hpp"
+#include "game/simulation/OwnerNotify.hpp"
 #include "game/movement/CWalking.hpp"
 #include "game/map/Landscape.hpp"
 #include "game/map/MapPosition.hpp"
-#include "game/CObjectList.hpp"
+#include "game/simulation/CObjectList.hpp"
 #include "game/roles/ISettlerRole.hpp"
 #include "game/roles/settlers/CCarrierRole.hpp"
 #include "game/roles/settlers/CDonkeyRole.hpp"

@@ -9,10 +9,10 @@
 #include "game/EntityConstants.hpp"
 #include "game/roles/piles/CTradePileRole.hpp"
 #include "game/roles/piles/PileConstants.hpp"
-#include "game/CObjectList.hpp"
+#include "game/simulation/CObjectList.hpp"
 #include "game/objects/CPile.hpp"
 #include "game/objects/ObjectBase.hpp"
-#include "game/TaskEntryList.hpp"
+#include "game/tasks/TaskEntryList.hpp"
 #include "game/map/CellObjectList.hpp"
 
 using game::simulation::CObjectList;

@@ -24,7 +24,7 @@
 #include "game/ai/AIConstants.hpp"
 #include "game/ai/agents/CAIAgent.hpp"
 #include "game/ai/darktribe/CAIAgentDarkTribeMushroomFarms.hpp"
-#include "game/CBuildingLists.hpp"
+#include "game/buildings/CBuildingLists.hpp"
 #include "game/ai/AIObjectTable.hpp"
 
 using game::ai::agents::CAIAgent;

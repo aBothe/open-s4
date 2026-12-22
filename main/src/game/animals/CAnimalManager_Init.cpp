@@ -24,7 +24,7 @@
 #include "util/DwordVector.hpp"
 #include "game/objects/ObjectBase.hpp"
 #include "game/objects/ObjectKind.hpp"
-#include "game/CObjectList.hpp"
+#include "game/simulation/CObjectList.hpp"
 #include "config/CConfigManager.hpp"
 
 using game::simulation::ObjectFlags;

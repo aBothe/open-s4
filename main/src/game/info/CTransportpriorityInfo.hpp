@@ -37,7 +37,7 @@ public:
     /* +0x0C: the number of goods the tribe has a priority for. */
     int32_t count;
     /* +0x10: those goods, the first to be transported first. */
-    game::simulation::GoodKind goods[30];
+    game::GoodKind goods[30];
 };
 
 static_assert(sizeof(CTransportpriorityInfo) == CTransportpriorityInfo::kSize, "CTransportpriorityInfo is 0x88 bytes");

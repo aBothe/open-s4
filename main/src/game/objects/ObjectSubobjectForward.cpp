@@ -4,7 +4,7 @@
  * forwarder returns the target's eax. */
 #include "s4.h"
 #include "game/objects/ObjectSubobjectForward.hpp"
-#include "game/CObjectList.hpp"
+#include "game/simulation/CObjectList.hpp"
 
 namespace {
 

@@ -7,7 +7,7 @@
 #include "s4.h"
 #include "msvc6.h"
 #include "game/roles/buildings/CGatherBuildingRole.hpp"
-#include "game/CObjectList.hpp"
+#include "game/simulation/CObjectList.hpp"
 #include "game/roles/IBuildingRole.hpp"
 #include "game/roles/RoleConstants.hpp"
 #include "game/objects/ObjectBase.hpp"

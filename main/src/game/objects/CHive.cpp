@@ -4,7 +4,7 @@
  */
 #include "s4.h"
 #include "game/objects/CHive.hpp"
-#include "game/CDecoObjects.hpp"
+#include "game/simulation/CDecoObjects.hpp"
 #include "game/objects/CDecoObject.hpp"
 
 namespace game::simulation {

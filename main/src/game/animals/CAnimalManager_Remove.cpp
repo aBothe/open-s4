@@ -14,8 +14,8 @@
 #include "game/animals/CAnimalManager.hpp"
 #include "game/animals/AnimalKind.hpp"
 #include "game/objects/ObjectBase.hpp"
-#include "game/CObjectList.hpp"
-#include "game/CMapObjectMgr.hpp"
+#include "game/simulation/CObjectList.hpp"
+#include "game/simulation/CMapObjectMgr.hpp"
 
 using game::simulation::CObjectList;
 

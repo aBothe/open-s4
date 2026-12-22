@@ -13,7 +13,7 @@
 #include "game/jobs/CJobRecord.hpp"
 #include "game/jobs/CJobRecordList.hpp"
 #include "game/jobs/CJobGate.hpp"
-#include "game/CObjectList.hpp"
+#include "game/simulation/CObjectList.hpp"
 
 using game::simulation::ObjectFlags;
 

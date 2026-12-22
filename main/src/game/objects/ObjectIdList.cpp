@@ -5,7 +5,7 @@
 
 #include "s4.h"
 #include "game/objects/ObjectIdList.hpp"
-#include "game/CObjectList.hpp"
+#include "game/simulation/CObjectList.hpp"
 
 namespace game::simulation {
 

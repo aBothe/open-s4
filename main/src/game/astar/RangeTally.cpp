@@ -4,14 +4,14 @@
  */
 #include "game/roles/buildings/CMilitaryBuildingRole.hpp"
 #include "game/objects/CBuilding.hpp"
-#include "game/CObjectList.hpp"
+#include "game/simulation/CObjectList.hpp"
 #include "s4.h"
 #include "game/astar/RangeTally.hpp"
 #include "game/astar/RangeCells.hpp"
 #include "game/astar/AStarTiling.hpp"
 #include "game/map/Landscape.hpp"
 
-using game::simulation::BuildingKind;
+using game::BuildingKind;
 
 using game::simulation::ObjectFlags;
 

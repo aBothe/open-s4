@@ -18,10 +18,10 @@
 #include "s4.h"
 #include "game/ai/taskforce/CAITaskForceEx.hpp"
 #include "game/ai/taskforce/CAITaskForceShamans.hpp"
-#include "game/CEntityEvent.hpp"
-#include "game/CObjectList.hpp"
+#include "game/tasks/CEntityEvent.hpp"
+#include "game/simulation/CObjectList.hpp"
 #include "game/EntityConstants.hpp"
-#include "game/CObjectList.hpp"
+#include "game/simulation/CObjectList.hpp"
 #include "game/objects/CSettler.hpp"
 #include "game/objects/ObjectKind.hpp"
 #include "game/roles/settlers/CShamanRole.hpp"
@@ -66,7 +66,7 @@ void CAITaskForceShamans::SendEvent1C(uint32_t id, int32_t data0) {
     if (animated == nullptr) {
         return;
     }
-    game::simulation::CEntityEvent event{};
+    game::tasks::CEntityEvent event{};
     event.vtbl = reinterpret_cast<void *>(ENTITY_EVENT_VTBL);
     event.event = 0x1C;
     event.type = 0;
@@ -74,7 +74,7 @@ void CAITaskForceShamans::SendEvent1C(uint32_t id, int32_t data0) {
     event.data1 = 0;
     event.data2 = 0;
     void **vtbl = *reinterpret_cast<void ***>(animated);
-    ((void(CC_THISCALL *)(void *, game::simulation::CEntityEvent *))vtbl[SHAMANS_ENTITY_EVENT_SLOT])(animated, &event);
+    ((void(CC_THISCALL *)(void *, game::tasks::CEntityEvent *))vtbl[SHAMANS_ENTITY_EVENT_SLOT])(animated, &event);
 }
 
 /* 0x508800 (cdecl, (id, data0), returns a bool): the same cast as SendEvent1C; when the object is an animated entity whose
@@ -88,7 +88,7 @@ bool CAITaskForceShamans::SendEvent3IfKind36(uint32_t id, int32_t data0) {
     if (*reinterpret_cast<const uint16_t *>(static_cast<const uint8_t *>(animated) + SHAMANS_ANIMATED_KIND_OFF) != 0x36) {
         return false;
     }
-    game::simulation::CEntityEvent event{};
+    game::tasks::CEntityEvent event{};
     event.vtbl = reinterpret_cast<void *>(ENTITY_EVENT_VTBL);
     event.event = 3;
     event.type = 0;
@@ -96,7 +96,7 @@ bool CAITaskForceShamans::SendEvent3IfKind36(uint32_t id, int32_t data0) {
     event.data1 = 0;
     event.data2 = 0;
     void **vtbl = *reinterpret_cast<void ***>(animated);
-    ((void(CC_THISCALL *)(void *, game::simulation::CEntityEvent *))vtbl[SHAMANS_ENTITY_EVENT_SLOT])(animated, &event);
+    ((void(CC_THISCALL *)(void *, game::tasks::CEntityEvent *))vtbl[SHAMANS_ENTITY_EVENT_SLOT])(animated, &event);
     return true;
 }
 

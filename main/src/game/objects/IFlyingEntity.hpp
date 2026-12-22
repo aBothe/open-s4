@@ -6,7 +6,7 @@
 
 #include "msvc6.h"
 #include "game/objects/FlyingPassenger.hpp"
-#include "game/FlyingPassengerList.hpp"
+#include "game/simulation/FlyingPassengerList.hpp"
 #include "game/map/Heading.hpp"
 
 namespace game::simulation {

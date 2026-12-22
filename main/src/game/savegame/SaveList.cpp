@@ -17,7 +17,7 @@
 #include "engine/IGuiEngine.hpp"
 #include "game/savegame/CStateLoadGame.hpp"
 #include "io/CMapFile.hpp"
-#include "game/CMapHeader.hpp"
+#include "game/map/CMapHeader.hpp"
 #include "game/savegame/SaveHeader.hpp"
 #include "game/savegame/SaveEntry.hpp"
 #include "game/savegame/MsvcFindData.hpp"

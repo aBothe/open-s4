@@ -7,7 +7,7 @@
 /* CSystemEventHandler.cpp. The object made at start-up (game_new(4), g_pSystemEventHandler) and registered
  * with the event engine. Its class name is a guess: no RTTI of its own was found, the vtable 0x5DC640 is
  * not in the RTTI list. Only the vptr is stored, the object has no fields of its own. */
-namespace game::simulation {
+namespace game {
 class CSystemEventHandler {
 public:
     const void *vptr; /* +0x00: vtable 0x5DC640 */
@@ -23,9 +23,9 @@ static_assert(sizeof(CSystemEventHandler) == 4, "CSystemEventHandler is the 4-by
 #define VTBL_CSystemEventHandler ((const void *)0x005DC640)
 
 /* 0x4E9F00: stores the vtable, returns the object (THISCALL, no arguments on the stack) */
-void *CC_THISCALL S4R_CSystemEventHandler_ctor(game::simulation::CSystemEventHandler *self);
+void *CC_THISCALL S4R_CSystemEventHandler_ctor(game::CSystemEventHandler *self);
 /* 0x4E9F10 (slot 1) and 0x4EAA00 (the destructor body). Slot 0 (0x4E9F30) is an EH-framed function and stays original. */
-game::simulation::CSystemEventHandler *CC_THISCALL S4R_CSystemEventHandler_ScalarDeleting(game::simulation::CSystemEventHandler *self, uint32_t flags);
-void CC_THISCALL S4R_CSystemEventHandler_DestructBody(game::simulation::CSystemEventHandler *self);
+game::CSystemEventHandler *CC_THISCALL S4R_CSystemEventHandler_ScalarDeleting(game::CSystemEventHandler *self, uint32_t flags);
+void CC_THISCALL S4R_CSystemEventHandler_DestructBody(game::CSystemEventHandler *self);
 
 #endif

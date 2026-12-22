@@ -8,7 +8,7 @@
 #include "game/roles/buildings/CFarmBuildingRole.hpp"
 #include "game/roles/IBuildingRole.hpp"
 #include "game/objects/ObjectBase.hpp"
-#include "game/CObjectList.hpp"
+#include "game/simulation/CObjectList.hpp"
 #include "game/roles/buildings/BuildingConstants.hpp"
 #include "game/objects/CPile.hpp"
 #include "resources/CGfxManager.hpp"

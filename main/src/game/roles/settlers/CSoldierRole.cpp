@@ -16,7 +16,7 @@
 #include "s4.h"
 #include "game/roles/settlers/CSoldierRole.hpp"
 #include "game/roles/CWarriorBehavior.hpp"
-#include "game/EntityTaskList.hpp"
+#include "game/tasks/EntityTaskList.hpp"
 
 /* the soldier's type id (slot 0, 0x45B2A0 reads it) */
 #define SOLDIER_TYPE_ID  GAME_VAR(int, 0x0062BF80)
@@ -38,9 +38,9 @@ CSoldierRole *CSoldierRole::Construct()
 {
     game::roles::ISelectableSettlerRole::Construct();
     mixin.Construct();
-    game::simulation::EntityTaskList &queue = this->queue;
+    game::tasks::EntityTaskList &queue = this->queue;
     queue.allocator = 0;
-    queue.sentinel = static_cast<game::simulation::EntityTaskNode *>(InitListSentinel(game_new(0x20)));
+    queue.sentinel = static_cast<game::tasks::EntityTaskNode *>(InitListSentinel(game_new(0x20)));
     queue.size = 0;
     *reinterpret_cast<void **>(this) = reinterpret_cast<void *>(SOLDIER_VTABLE_PRIMARY);
     mixin.vtable = (void *)SOLDIER_VTABLE_SECONDARY;
@@ -68,10 +68,10 @@ CSoldierRole &CSoldierRole::Load(msvc6::IStream &stream)
 {
     game::roles::ISelectableSettlerRole::Load(stream);
     mixin.Construct();
-    game::simulation::EntityTaskList &queue = this->queue;
+    game::tasks::EntityTaskList &queue = this->queue;
     queue.allocator = (uint8_t)(uintptr_t)&stream;
 
-    queue.sentinel = static_cast<game::simulation::EntityTaskNode *>(InitListSentinel(game_new(0x20)));
+    queue.sentinel = static_cast<game::tasks::EntityTaskNode *>(InitListSentinel(game_new(0x20)));
     queue.size = 0;
     *reinterpret_cast<void **>(this) = reinterpret_cast<void *>(SOLDIER_VTABLE_PRIMARY);
     mixin.vtable = (void *)SOLDIER_VTABLE_SECONDARY;
@@ -88,7 +88,7 @@ CSoldierRole &CSoldierRole::Load(msvc6::IStream &stream)
     unsigned count = 0;
     stream >> &count;
     for (unsigned i = 0; i < count; ++i) {
-        game::simulation::CEntityTask *entity = game::roles::ReadEntityObject(stream);
+        game::tasks::CEntityTask *entity = game::roles::ReadEntityObject(stream);
         queue.PushBack(entity); /* at the end of the list */
     }
 

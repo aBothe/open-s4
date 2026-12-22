@@ -10,7 +10,7 @@
 #include "game/objects/CBuilding.hpp"
 #include "game/info/CInfoExchangeInt.hpp"
 #include "engine/IEventEngine.hpp"
-#include "game/CBuildingLists.hpp"
+#include "game/buildings/CBuildingLists.hpp"
 
 using game::simulation::SettlerKind;
 
@@ -58,7 +58,7 @@ uint32_t CC_THISCALL S4R_CInfoExchangeInt_Event41F960(void *self)
         if (static_cast<const game::roles::IBuildingRole *>(sub)->byte1D != 0u) {
             const uint32_t nibble = object->OwnerPlayer();
             eax = ((uint32_t(CC_THISCALL *)(void *, uint32_t, uint32_t))0x00428250u)(
-                &game::simulation::CBuildingLists::Instance(), nibble, 2u);
+                &game::buildings::CBuildingLists::Instance(), nibble, 2u);
             if (static_cast<uint8_t>(eax) == 0) {
                 *reinterpret_cast<uint32_t *>(uintptr_t(0x007940E8u)) = 1u;
             }

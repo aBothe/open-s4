@@ -9,18 +9,21 @@
 #include "game/objects/DrawRecordConstants.hpp"
 #include "game/CGameClock.hpp"
 #include "game/objects/DrawRecordConstants.hpp"
-#include "game/ObjectByteFields.hpp"
+#include "game/simulation/ObjectByteFields.hpp"
 #include "game/objects/DrawRecordConstants.hpp"
-#include "game/ObjectTaskDispatch.hpp"
+#include "game/tasks/ObjectTaskDispatch.hpp"
 #include "game/objects/DrawRecordConstants.hpp"
 #include "engine/IEventEngine.hpp"
 #include "game/objects/DrawRecordConstants.hpp"
 #include "game/info/CVehicleLoadInfo.hpp"
 #include "game/objects/DrawRecordConstants.hpp"
 #include "game/objects/CBuilding.hpp"
-#include "game/CObjectList.hpp"
+#include "game/simulation/CObjectList.hpp"
 
 using game::simulation::ObjectFlags;
+using game::tasks::CEntityEvent;
+using game::tasks::DispatchTaskKindA;
+using game::tasks::DispatchTaskKindB;
 
 namespace game::simulation {
 
@@ -346,7 +349,7 @@ void game::simulation::CTransportShip::HandleEvent(const CEntityEvent *ev)
     CShip::HandleEvent(ev);
 }
 
-void CC_THISCALL S4R_CTransportShip_HandleEvent(game::simulation::CTransportShip *self, const game::simulation::CEntityEvent *ev)
+void CC_THISCALL S4R_CTransportShip_HandleEvent(game::simulation::CTransportShip *self, const game::tasks::CEntityEvent *ev)
 {
     self->HandleEvent(ev);
     S4R_NO_TAIL_JUMP();

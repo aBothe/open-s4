@@ -16,31 +16,35 @@
 #include "game/objects/DrawRecordConstants.hpp"
 #include "game/objects/CBuilding.hpp"
 #include "game/objects/ObjectIdList.hpp"
-#include "game/ObjectIdList.hpp"
-#include "game/CBuildingLists.hpp"
+#include "game/simulation/ObjectIdList.hpp"
+#include "game/buildings/CBuildingLists.hpp"
 #include "msvc6_stream.h"
 #include "game/EntityConstants.hpp"
-#include "game/EntityLoad.hpp"
+#include "game/persistence/EntityLoad.hpp"
 #include "util/CTraceRing.hpp"
 #include "game/movement/CWalking.hpp"
 #include "game/objects/ObjectKind.hpp"
-#include "game/CEntityEvent.hpp"
+#include "game/tasks/CEntityEvent.hpp"
 #include "game/map/CTiling.hpp"
-#include "game/CObjectList.hpp"
-#include "game/BuildingFootprint.hpp"
+#include "game/simulation/CObjectList.hpp"
+#include "game/buildings/BuildingFootprint.hpp"
 #include "engine/IEventEngine.hpp"
 #include "game/CGameSettings.hpp"
-#include "game/CLogic.hpp"
-#include "game/CMapObjectMgr.hpp"
+#include "game/simulation/CLogic.hpp"
+#include "game/simulation/CMapObjectMgr.hpp"
 #include "game/ai/CAIMain.hpp"
 #include "game/CPlayerManager.hpp"
 #include "game/ecosector/CEcoSectorManager.hpp"
 #include "game/map/Landscape.hpp"
 #include "game/map/CellKind.hpp"
 
-using game::simulation::BuildingKind;
+using game::BuildingKind;
 
 using game::simulation::ObjectFlags;
+using game::buildings::BuildingFootprint;
+using game::buildings::CBuildingLists;
+using game::persistence::ThrowInvalidEntityVersion;
+using game::tasks::CEntityEvent;
 
 namespace game::simulation {
 
@@ -514,7 +518,7 @@ void CBuilding::FootprintWalk()
     const auto globalObject = []() { return game::map::CTiling::Current(); };
 
     /* pass 1: the list at +0x2D4, one row per element (row = Yhi-Y0 plus the element's index) */
-    const game::simulation::BuildingFootprint *const footprint = reinterpret_cast<const game::simulation::BuildingFootprint *>(s);
+    const game::buildings::BuildingFootprint *const footprint = reinterpret_cast<const game::buildings::BuildingFootprint *>(s);
     const uint32_t listBegin = footprint->siteMask.begin;
     const uint32_t listEnd = footprint->siteMask.end;
     if (listBegin != listEnd) {
@@ -742,7 +746,7 @@ void CC_THISCALL S4R_CBuilding_RecordOnScreenValue(game::simulation::CBuilding *
     S4R_NO_TAIL_JUMP();
 }
 
-void CC_THISCALL S4R_CBuilding_PostEvent(game::simulation::CBuilding *self, const game::simulation::CEntityEvent *event)
+void CC_THISCALL S4R_CBuilding_PostEvent(game::simulation::CBuilding *self, const game::tasks::CEntityEvent *event)
 {
     self->PostEvent(event);
     S4R_NO_TAIL_JUMP();
@@ -764,7 +768,7 @@ void game::simulation::CBuilding::RemoveFromWorld()
     }
 
     /* the event: event 9, type 0, the id word, the byte at +0x25 (byte25; the meaning is not known) and 0 */
-    game::simulation::CEntityEvent event;
+    game::tasks::CEntityEvent event;
     event.vtbl = reinterpret_cast<void *>(0x005C2524u);
     event.event = 9;
     event.type = 0;
@@ -789,7 +793,7 @@ void game::simulation::CBuilding::RemoveFromWorld()
     ((void (CC_THISCALL *)(void *, int, int))0x00476940)(manager, managerAnswer, static_cast<int>(id));
 
     /* the id leaves the count of its role (0x424A40 on the table at 0x6E4F80, one argument: the id word) */
-    ((void (CC_THISCALL *)(void *, int))0x00424A40)(&game::simulation::CBuildingLists::Instance(), static_cast<int>(id));
+    ((void (CC_THISCALL *)(void *, int))0x00424A40)(&game::buildings::CBuildingLists::Instance(), static_cast<int>(id));
 
     /* the AI manager (g_pAI at 0x65F01C) gets its slot 11 (the event call, CAIMain::Event): type 4, the owner (byte20 >> 4), the id word, 0 */
     void *const ai = game::ai::CAIMain::Current();
@@ -931,7 +935,7 @@ void game::simulation::CBuilding::RecordOnScreenValue()
 }
 
 /* the element copy of the original's copy-construct 0x471830 (dst, src): the vtable 0x5C2224 and the payload +4..+0x14 */
-static void CopyEventRecord(game::simulation::CEntityEvent *dst, const game::simulation::CEntityEvent *src)
+static void CopyEventRecord(game::tasks::CEntityEvent *dst, const game::tasks::CEntityEvent *src)
 {
     uint32_t *d = reinterpret_cast<uint32_t *>(dst);
     const uint32_t *s = reinterpret_cast<const uint32_t *>(src);
@@ -944,7 +948,7 @@ static void CopyEventRecord(game::simulation::CEntityEvent *dst, const game::sim
 }
 
 /* 0x471130 (thiscall, one argument: the event; ret 4; virtual slot 20): see the header. The name is a guess. */
-void game::simulation::CBuilding::PostEvent(const game::simulation::CEntityEvent *event)
+void game::simulation::CBuilding::PostEvent(const game::tasks::CEntityEvent *event)
 {
     /* the sync trace entry: the format 0x62C6FC, this word (id) at +8, the event number and the type of the event */
     util::STraceEntry *entry = util::CTraceRing::Instance().Next();
@@ -973,16 +977,16 @@ void game::simulation::CBuilding::PostEvent(const game::simulation::CEntityEvent
     const uint32_t size = (events.first != nullptr) ? static_cast<uint32_t>(events.last - events.first) : 0u;
     const uint32_t growBy = size > 1u ? size : 1u;
     const uint32_t newCount = size + growBy;
-    game::simulation::CEntityEvent *const fresh = reinterpret_cast<game::simulation::CEntityEvent *>(
+    game::tasks::CEntityEvent *const fresh = reinterpret_cast<game::tasks::CEntityEvent *>(
         ((uint8_t *(CC_CDECL *)(uint32_t))0x005B0242)(newCount * 0x18u));
 
-    game::simulation::CEntityEvent *out = fresh;
-    for (game::simulation::CEntityEvent *src = events.first; src != events.last; ++src, ++out)
+    game::tasks::CEntityEvent *out = fresh;
+    for (game::tasks::CEntityEvent *src = events.first; src != events.last; ++src, ++out)
         CopyEventRecord(out, src);
     CopyEventRecord(out, event);
     ++out;
 
-    for (game::simulation::CEntityEvent *p = events.first; p != events.last; ++p)
+    for (game::tasks::CEntityEvent *p = events.first; p != events.last; ++p)
         *reinterpret_cast<uint32_t *>(p) = 0x005C2524u;
     ((void (CC_CDECL *)(void *))0x005AFEF6)(events.first);
 
@@ -1113,7 +1117,7 @@ int32_t CC_THISCALL S4R_CBuilding_RoleBaseStep(game::simulation::CBuilding *self
 }
 
 /* 0x41EDB0 (thiscall, one argument: the event; ret 4; virtual slot 27, HandleEvent): virtual slot 23 of the role at +0x58 with (this, event); its result is returned */
-int32_t game::simulation::CBuilding::HandleEventInRole(const game::simulation::CEntityEvent *event)
+int32_t game::simulation::CBuilding::HandleEventInRole(const game::tasks::CEntityEvent *event)
 {
     void *const roleObject = role;
     void **const vtbl = *reinterpret_cast<void ***>(roleObject);
@@ -1121,7 +1125,7 @@ int32_t game::simulation::CBuilding::HandleEventInRole(const game::simulation::C
     return reinterpret_cast<Slot23Fn>(reinterpret_cast<uintptr_t>(vtbl[23]))(roleObject, this, event);
 }
 
-int32_t CC_THISCALL S4R_CBuilding_HandleEventInRole(game::simulation::CBuilding *self, const game::simulation::CEntityEvent *event)
+int32_t CC_THISCALL S4R_CBuilding_HandleEventInRole(game::simulation::CBuilding *self, const game::tasks::CEntityEvent *event)
 {
     const int32_t result = self->HandleEventInRole(event);
     S4R_NO_TAIL_JUMP();
