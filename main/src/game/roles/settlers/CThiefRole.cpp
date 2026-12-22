@@ -480,7 +480,7 @@ bool CThiefRole::CellOfOwnerTeam(game::simulation::ObjectBase *settler, game::ma
     int x = pos.X();
     int y = pos.Y();
     int cell = y * width + x;
-    uint16_t record = PILE_CELL_IDS[cell];
+    uint16_t record = game::map::Landscape::Get().TileIds()[cell];
     uint32_t owner = static_cast<uint8_t>(settler->byte20) >> 4;
     int team = GAME_VAR(const int *, 0x008076DC)[owner];
     return static_cast<int>(::game::map::TileRecord::At(record).OwningPlayer()) == team;

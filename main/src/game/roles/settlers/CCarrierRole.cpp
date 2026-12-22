@@ -36,8 +36,6 @@ using game::simulation::ObjectFlags;
 
 using game::simulation::CObjectList;
 
-#define CARRIER_CELL_OBJECTS PILE_CELL_IDS    /* cell -> object id (neighbours of the search) */
-#define CARRIER_START_CELLS  GAME_VAR(uint16_t *, 0x009A4124)    /* cell -> object id (the settler's cell) */
 #define CARRIER_SEARCH_COUNT GAME_VAR(uint16_t, 0x0066E5FA)      /* the number of search offsets minus one */
 #define CARRIER_SEARCH_TABLE 0x0066E6ED                          /* (dx, dy) pairs, 4 bytes per step */
 
@@ -118,7 +116,7 @@ void CCarrierRole::Release16(game::simulation::ObjectBase *settler, int value)
         group = value;
     } else {
         unsigned cell = S4R_ObjectBase_CellIndex(reinterpret_cast<game::simulation::ObjectBase *>(settler));
-        unsigned oid = CARRIER_CELL_OBJECTS[cell];
+        unsigned oid = game::map::Landscape::Get().TileIds()[cell];
         group = ::game::map::TileRecord::At(oid).EcoSector();
     }
 
@@ -199,7 +197,7 @@ void CCarrierRole::PileSearch(game::simulation::ObjectBase *settler)
     /* the start kind: the object on the settler's cell (table at 0x9A4124, kind of the record) */
     unsigned cell = (unsigned)settler->pos;
     unsigned startCell = ((unsigned)(cell >> 16) * (unsigned)game::map::Landscape::Get().Size()) + (cell & 0xFFFF);
-    unsigned startId = CARRIER_START_CELLS[startCell];
+    unsigned startId = game::map::Landscape::Get().TerritoryIndex()[startCell];
     unsigned startSector = ::game::map::TileRecord::At(startId).Sector();
 
     int x0 = (int)((uint32_t)static_cast<game::simulation::CBuilding *>(obj)->point50 & 0xFFFF);
@@ -213,7 +211,7 @@ void CCarrierRole::PileSearch(game::simulation::ObjectBase *settler)
         int cy = y0 + dy;
         if ((unsigned)cx >= (unsigned)size || (unsigned)cy >= (unsigned)size)
             continue;
-        unsigned id = CARRIER_CELL_OBJECTS[(unsigned)cy * (unsigned)size + (unsigned)cx];
+        unsigned id = game::map::Landscape::Get().TileIds()[(unsigned)cy * (unsigned)size + (unsigned)cx];
         unsigned sector = ::game::map::TileRecord::At(id).Sector();
         if (sector != startSector)
             continue;

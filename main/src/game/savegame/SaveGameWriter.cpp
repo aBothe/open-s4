@@ -76,7 +76,7 @@ bool SaveGameWriter::SaveWorld()
     unsigned char *flags = util::NewBytes<unsigned char>(cells);
     memset(flags, 0, cells);
     int count = GAME_VAR(int, 0x006829AC);
-    const unsigned short *list = GAME_VAR(const unsigned short *, 0x00681DFC);
+    const unsigned short *list = game::map::Landscape::Get().TileIds();
     for (int i = 0; i < count; i++)
         flags[i] = ::game::map::TileRecord::At(list[i]).OwningPlayer();
     if (flags)
@@ -87,15 +87,15 @@ bool SaveGameWriter::SaveWorld()
     void *arr;
     if ((arr = game::map::Landscape::Get().Bytes()) != 0)
         file_->WriteChunk(0xC8, 0, cells * 4, arr, 0);
-    if ((arr = GAME_VAR(void *, 0x00681CF0)) != 0)
+    if ((arr = game::map::Landscape::Get().CellFlags()) != 0)
         file_->WriteChunk(0xCD, 0, cells, arr, 0);
     if ((arr = ::game::map::Landscape::Get().CellWords()) != 0)
         file_->WriteChunk(0xCA, 0, cells * 2, arr, 0);
     if ((arr = ::game::map::Landscape::Get().ObjectStore()) != 0)
         file_->WriteChunk(0xC9, 0, cells * 2, arr, 0);
-    if ((arr = GAME_VAR(void *, 0x00681E0C)) != 0)
+    if ((arr = game::map::Landscape::Get().LevelBytes()) != 0)
         file_->WriteChunk(0xCF, 0, cells, arr, 0);
-    if ((arr = GAME_VAR(void *, 0x00681E04)) != 0)
+    if ((arr = game::map::Landscape::Get().StepFlags()) != 0)
         file_->WriteChunk(0xD1, 0, cells, arr, 0);
 
     void *obj = GAME_VAR(void *, 0x00681CEC);

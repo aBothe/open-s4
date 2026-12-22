@@ -4,19 +4,20 @@
 #include "game/map/TileRecord.hpp"
 #include "s4.h"
 #include "game/movement/CAStar64Worker.hpp"
+#include "game/map/Landscape.hpp"
 
 namespace game::movement {
 
 /* the class word of each cell of the window (0x681DFC, one word per window cell) */
 static uint16_t *WorkerCellClass()
 {
-    return *reinterpret_cast<uint16_t **>(0x00681DFC);
+    return game::map::Landscape::Get().TileIds();
 }
 
 /* the class word of each cell of the map (0x9A4124, one word per cell) */
 static uint16_t *MapCellClass()
 {
-    return *reinterpret_cast<uint16_t **>(0x009A4124);
+    return game::map::Landscape::Get().TerritoryIndex();
 }
 
 /* 0x5186E0 (cdecl, no arguments): the object at 0x81FDF0 gets this class's vtable */

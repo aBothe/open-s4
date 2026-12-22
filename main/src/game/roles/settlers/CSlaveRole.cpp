@@ -485,7 +485,6 @@ void CSlaveRole::FinishWalk(game::simulation::ObjectBase *settler)
 
 /* the globals of the event switch (addresses from the disassembly; the names are guesses, see the comments) */
 #define GOAL_FINDER_PTR        0x0064F0C0  /* the goal finder (a pointer; no RTTI class): slot 6 gives the object of a kind, slot 2 a goal */
-#define CELL_FLAG_BASE_PTR     0x00681CF0  /* a pointer to the cell flag bytes (0x45B090 reads it as a pointer) */
 #define CELL_RECORD_TABLE      0x00681DFC  /* uint16 per cell: the record index (DEP_CELL_REC) */
 #define RELEASE_MANAGER        0x0062C8DC  /* the object release manager (OBJECT_RELEASE_MANAGER): slot 7 takes an object id */
 #define ENTITY_TASK_VTABLE     0x005C3018  /* the vtable stored at +0x00 of the release record (CEntityTask) */
@@ -567,7 +566,7 @@ void CSlaveRole::ReleaseCellFlag()
     if (x < 0)
         return;
     int32_t y = field30;
-    uint8_t *cells = *reinterpret_cast<uint8_t **>(CELL_FLAG_BASE_PTR);
+    uint8_t *cells = game::map::Landscape::Get().CellFlags();
     uint8_t *cell = cells + game::map::Landscape::Get().Size() * y + x;
     *cell &= CELL_FLAG_CLEAR_20;
     Dword2C() = -1;
@@ -580,7 +579,7 @@ void CSlaveRole::ReserveCell(int x, int y)
 {
     Dword2C() = x;
     field30 = y;
-    uint8_t *cells = *reinterpret_cast<uint8_t **>(CELL_FLAG_BASE_PTR);
+    uint8_t *cells = game::map::Landscape::Get().CellFlags();
     cells[game::map::Landscape::Get().Size() * y + x] |= 0x20;
 }
 
@@ -639,7 +638,7 @@ bool CSlaveRole::SpiralStep(game::simulation::ObjectBase *center)
         if (ok)
             ok = game::map::HexDistance(x - bX, y - bY) <= radius;
         if (ok) {
-            uint8_t *cells = *reinterpret_cast<uint8_t **>(CELL_FLAG_BASE_PTR);
+            uint8_t *cells = game::map::Landscape::Get().CellFlags();
             ok = (cells[static_cast<int>(w) * (y + 1) + x] & 0x20) == 0;
         }
         if (ok)

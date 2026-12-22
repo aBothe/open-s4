@@ -16,7 +16,6 @@ namespace piles {
 /* game globals */
 /* the table of the eco sectors that the records point to (CEcoSectorManager's g_ecoSectorObjects, 0x7798A4) */
 /* the object id of each map cell (index = cell) */
-#define PILE_CELL_IDS      GAME_VAR(uint16_t *, 0x00681DFC)
 
 /* the index of the target of a tile record: its ecoSector */
 inline unsigned PileTargetIndex(unsigned id)

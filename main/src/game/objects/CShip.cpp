@@ -24,6 +24,7 @@
 #include "game/CTextMsgHandler.hpp"
 #include "game/objects/DrawRecordConstants.hpp"
 #include "game/CPlayerManager.hpp"
+#include "game/map/Landscape.hpp"
 
 using game::simulation::ObjectFlags;
 
@@ -324,8 +325,6 @@ void CC_THISCALL S4R_CShip_HandleEvent(game::simulation::CShip *self, const game
 }
 
 /* the map width in cells (the row stride of the cell index) and the cell's id table (one word per cell, indexed y * width + x) */
-#define SHIP_MAP_WIDTH GAME_VAR(int32_t, 0x006829A8)
-#define SHIP_CELL_IDS  GAME_VAR(uint16_t *, 0x00681E08)
 /* the six packed steps (y << 16 | x) of the directions, read by MoveToNeighbour */
 #define SHIP_STEP_TABLE ((int32_t *)0x005F7FC8)
 
@@ -334,9 +333,9 @@ void game::simulation::CShip::RegisterCellAndSetId(uint32_t pos)
 {
     const uint16_t objectId = id;
     const int32_t y = static_cast<int32_t>(pos) >> 16;
-    const int32_t index = y * SHIP_MAP_WIDTH + static_cast<int32_t>(pos & 0xFFFFu);
+    const int32_t index = y * game::map::Landscape::Get().Size() + static_cast<int32_t>(pos & 0xFFFFu);
     game::movement::ship::CShipSearch::RegisterAndMark(game::map::MapPosition(static_cast<int>(pos)));
-    SHIP_CELL_IDS[index] = objectId;
+    game::map::Landscape::Get().CellWords()[index] = objectId;
 }
 
 void CC_THISCALL S4R_CShip_RegisterCellAndSetId(game::simulation::CShip *self, uint32_t pos)
@@ -352,9 +351,9 @@ void CC_THISCALL S4R_CShip_RegisterCellAndSetId(game::simulation::CShip *self, u
 void game::simulation::CShip::UnregisterCellAndClearId(uint32_t pos)
 {
     const int32_t y = static_cast<int32_t>(pos) >> 16;
-    const int32_t index = y * SHIP_MAP_WIDTH + static_cast<int32_t>(pos & 0xFFFFu);
+    const int32_t index = y * game::map::Landscape::Get().Size() + static_cast<int32_t>(pos & 0xFFFFu);
     game::movement::ship::CShipSearch::RemoveAndRecompute(game::map::MapPosition(static_cast<int>(pos)));
-    SHIP_CELL_IDS[index] = 0;
+    game::map::Landscape::Get().CellWords()[index] = 0;
     const int player = static_cast<int>(byte20 >> 4);
     if (player == game::CPlayerManager::LocalPlayer()) {
         const int packed = static_cast<int>(this->pos);
@@ -375,7 +374,7 @@ void game::simulation::CShip::MoveToNeighbour(uint32_t arg)
     const game::map::MapPosition oldPos = pos;
     const unsigned oldCell = this->CellIndex();
     const int32_t target = SHIP_STEP_TABLE[dir] + static_cast<int32_t>(static_cast<int>(oldPos));
-    const unsigned newCell = static_cast<unsigned>(((target >> 16) * SHIP_MAP_WIDTH) + (target & 0xFFFF));
+    const unsigned newCell = static_cast<unsigned>(((target >> 16) * game::map::Landscape::Get().Size()) + (target & 0xFFFF));
 
     game::movement::CWalking *w = walker;
     if (!((uint8_t(CC_THISCALL *)(void *, int))VFUNC(w, 5))(w, static_cast<int>(newCell))) {
@@ -390,8 +389,8 @@ void game::simulation::CShip::MoveToNeighbour(uint32_t arg)
         flags64 = static_cast<uint8_t>((arg | 0x88u) & 0xFFu);
         return;
     }
-    SHIP_CELL_IDS[oldCell] = 0;
-    SHIP_CELL_IDS[newCell] = id;
+    game::map::Landscape::Get().CellWords()[oldCell] = 0;
+    game::map::Landscape::Get().CellWords()[newCell] = id;
     if (dir != static_cast<int8_t>(heading))
         TurnToHeading(dir);
     pos = game::map::MapPosition(target);

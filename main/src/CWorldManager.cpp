@@ -11,6 +11,7 @@
  */
 #include "s4.h"
 #include "CWorldManager.hpp"
+#include "game/map/Landscape.hpp"
 
 /* the game's vtable of CWorldManager (its slot 0 is the deleting destructor) */
 #define VTBL_CWorldManager ((const void *)0x005C1A54)
@@ -29,7 +30,7 @@
 void CWorldManager::ReleaseGlobals()
 {
     /* the first step zeroes two globals before it frees */
-    void *p = GAME_VAR(void *, 0x00681DFC);
+    void *p = game::map::Landscape::Get().TileIds();
     GAME_VAR(void *, 0x006829A8) = NULL;
     GAME_VAR(void *, 0x006829AC) = NULL;
     if (p)

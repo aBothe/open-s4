@@ -8,6 +8,7 @@
 #include "game/ai/sectors/CAINormalSectorAI.hpp"
 #include "game/ai/sectors/CAIKeyedRecordList.hpp"
 #include "game/ai/CBuildingKindCursor.hpp"
+#include "game/map/Landscape.hpp"
 
 using game::simulation::ObjectFlags;
 using game::simulation::ClassValue;
@@ -51,9 +52,9 @@ uint32_t SectorOfObjectCell(uint32_t id)
     const uint32_t pos = static_cast<uint32_t>(static_cast<const game::simulation::CBuilding *>(ObjectOfId(id))->point4C);
     const int32_t row = static_cast<int32_t>(pos) >> 16;
     const int32_t col = static_cast<int32_t>(pos & 0xFFFFu);
-    const int32_t width = *reinterpret_cast<const int32_t *>(0x006829A8);
+    const int32_t width = game::map::Landscape::Get().Size();
     const uint32_t cell = static_cast<uint32_t>(row * width + col);
-    const uint16_t *tileA = *reinterpret_cast<const uint16_t *const *>(0x009A4124);
+    const uint16_t *tileA = game::map::Landscape::Get().TerritoryIndex();
     const uint32_t rec = tileA[cell];
     return *reinterpret_cast<const uint32_t *>(0x009040FC + 20 * rec) & 0xFFFFu;
 }

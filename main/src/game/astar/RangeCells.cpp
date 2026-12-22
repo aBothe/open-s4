@@ -5,6 +5,7 @@
 #include "s4.h"
 #include "game/astar/RangeCells.hpp"
 #include "game/astar/AStarTiling.hpp"
+#include "game/map/Landscape.hpp"
 
 namespace game::astar {
 
@@ -13,7 +14,7 @@ namespace game::astar {
    global width (in tiles, shifted right by 4) is read at 0x6829A8. */
 RangeCells *RangeCells::Fill(int32_t x, int32_t y, int32_t radius)
 {
-    const int32_t width = *reinterpret_cast<const int32_t *>(0x006829A8) >> 4;
+    const int32_t width = game::map::Landscape::Get().Size() >> 4;
     const int32_t xc = x >> 4;
     const int32_t yc = y >> 4;
 

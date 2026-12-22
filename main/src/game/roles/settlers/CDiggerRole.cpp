@@ -13,6 +13,7 @@
 #include "game/movement/CWalking.hpp"
 #include "game/EntityAction.hpp"
 #include "game/EntityTaskList.hpp"
+#include "game/map/Landscape.hpp"
 
 using game::simulation::ObjectFlags;
 
@@ -167,7 +168,7 @@ void CDiggerRole::LogicUpdate(game::simulation::ObjectBase *settler)
         game::simulation::ObjectBase *target = CObjectList::Instance()[word20];
         void *manager = ManagerOf(target);
         int c1 = target->CellIndex();
-        int size = ROLE_MAP_SIZE;
+        int size = (game::map::Landscape::Get().Size());
         int x1 = c1 % size;
         int y1 = c1 / size;
         int c2 = settler->CellIndex();

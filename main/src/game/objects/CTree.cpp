@@ -14,6 +14,7 @@
 #include "game/CDecoObjects.hpp"
 #include "game/objects/CDecoObject.hpp"
 #include "resources/CGfxManager.hpp"
+#include "game/map/Landscape.hpp"
 
 namespace game::simulation {
 
@@ -100,7 +101,6 @@ int32_t CC_THISCALL S4R_CTree_ReturnOne(game::simulation::CTree *self, int32_t u
 }
 
 /* the terrain byte per cell: the map's level bytes (TERRAIN_VAR in CAnimalManager_View.cpp) */
-#define TREE_TERRAIN_VAR GAME_VAR(uint8_t *, 0x00681E0C)
 /* the graphics manager (the global object at 0xA32A1C, as in CPlant.cpp) */
 
 /* 0x4131A0 (thiscall, one argument, not read; ret 4): virtual slot 8. See CTree.hpp. Field names as in CDecoObject. */
@@ -110,7 +110,7 @@ void game::simulation::CTree::AdvanceStage(int32_t unused)
     CDecoObject *deco = reinterpret_cast<CDecoObject *>(this);
     if (deco->flag49 == 3) {
         const unsigned cell = CellIndex();
-        TREE_TERRAIN_VAR[cell] = 0;
+        game::map::Landscape::Get().LevelBytes()[cell] = 0;
     }
     const uint32_t sequence = this->type;
     deco->flag49 = (uint8_t)(deco->flag49 + 1);

@@ -38,7 +38,6 @@ namespace movement {
 
 #define SCAN_NEAR         ((const int *)0x00681E20)     /* the six offsets of the neighbours of a cell */
 #define SCAN_RING2        ((const int *)0x00681E58)     /* the offsets of the second ring: dwords at byte offsets 0x1C to 0x48 */
-#define SCAN_BLOCK_FLAGS  (*(uint8_t **)0x00681E04)     /* the flag byte of each cell; its low 3 bits: 7 = blocked for a walker */
 #define SCAN_CELL_LIMIT   (*(int *)0x006829AC)          /* the count of cells: a second-ring cell at or above it is not checked */
 #define SCAN_SPIRAL_BEGIN 0x005F8131u                   /* the spiral: 466 entries of 4 bytes, dx at -1 and dy at +0 (signed) */
 #define SCAN_SPIRAL_END   0x005F8C75u
@@ -64,7 +63,7 @@ static int SlotRecord(CWalking *w, int cell)
 /* the low 3 bits of a cell's flag byte */
 static int BlockBits(int cell)
 {
-    return SCAN_BLOCK_FLAGS[cell] & 7;
+    return (game::map::Landscape::Get().StepFlags())[cell] & 7;
 }
 
 /* one draw of the running game's generator; returns the whole new seed */

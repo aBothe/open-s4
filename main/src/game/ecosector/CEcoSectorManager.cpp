@@ -22,6 +22,7 @@
 #include "game/objects/ObjectBase.hpp"
 #include "game/roles/piles/PileConstants.hpp"
 #include "game/CPlayerManager.hpp"
+#include "game/map/Landscape.hpp"
 using engine::CEvn_Event;
 using game::ecosector::CEcoSector;
 using game::ecosector::CEcoSectorIterator;
@@ -29,7 +30,6 @@ using game::ecosector::CEcoSectorManager;
 using util::SUShortVector;
 
 #define g_ecoIterators     ((CEcoSectorIterator *)0x007D1BF0) /* per player, from player 1 */
-#define g_slotIndexTable   PILE_CELL_IDS
 
 /* original helpers called through their addresses (boundary of the rebuilt manager code) */
 #define FUN_0049DAE0_SlotEach       ((void (CC_THISCALL *)(void *))0x0049DAE0)  /* called on each slot sector, ret 0 */
@@ -168,7 +168,7 @@ void CEcoSectorManager::Step()
                     if (obj) {
                         SendEvent(obj, 0);
                         unsigned cell   = ((game::simulation::ObjectBase *)obj)->CellIndex();
-                        CEcoSector *sec = game::ecosector::CEcoSectorManager::Instance().slots[::game::map::TileRecord::At(g_slotIndexTable[cell]).EcoSector()];
+                        CEcoSector *sec = game::ecosector::CEcoSectorManager::Instance().slots[::game::map::TileRecord::At(game::map::Landscape::Get().TileIds()[cell]).EcoSector()];
                         if (sec)
                             sec->Push(1, id);
                         vec->last--; /* the original also runs trivial copy / destroy helpers on ushorts */
@@ -390,7 +390,7 @@ int CEcoSectorManager::CountTakenIn(int sector)
             if (obj && obj->kind != game::simulation::ObjectKind::Settler)
                 obj = nullptr;
             unsigned cell = S4R_ObjectBase_CellIndex(reinterpret_cast<game::simulation::ObjectBase *>(obj));
-            if ((int)::game::map::TileRecord::At(g_slotIndexTable[cell]).EcoSector() == sector)
+            if ((int)::game::map::TileRecord::At(game::map::Landscape::Get().TileIds()[cell]).EcoSector() == sector)
                 n++;
         }
     }

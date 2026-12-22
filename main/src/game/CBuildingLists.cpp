@@ -37,6 +37,7 @@
 #include "game/CStatistic.hpp"
 #include "game/states/CStateGame.hpp"
 #include "game/map/CTiling.hpp"
+#include "game/map/Landscape.hpp"
 
 using game::simulation::BuildingKind;
 
@@ -240,10 +241,10 @@ uint32_t CC_CDECL S4R_CBuildingLists_FirstFor(uint32_t player, uint32_t kind) { 
    interior, or 1 when it is zero. */
 uint32_t CBuildingLists::SiteHeightError(int x, int y, int kind, int owner, int subIndex, int wanted)
 {
-    const int32_t width = *reinterpret_cast<const int32_t *>(0x006829A8u);
-    uint8_t *const map = *reinterpret_cast<uint8_t *const *>(0x006829A0u);
-    uint8_t *const flags = *reinterpret_cast<uint8_t *const *>(0x00681CF0u);
-    const uint16_t *const objectWords = *reinterpret_cast<const uint16_t *const *>(0x00681DFCu);
+    const int32_t width = game::map::Landscape::Get().Size();
+    uint8_t *const map = game::map::Landscape::Get().Bytes();
+    uint8_t *const flags = game::map::Landscape::Get().CellFlags();
+    const uint16_t *const objectWords = game::map::Landscape::Get().TileIds();
 
     /* Phase 1: the window. Entries of the map are 4 bytes (height, kind, ...). */
     for (int by = 0; by <= 30; ++by) {
@@ -395,12 +396,12 @@ uint32_t CC_THISCALL S4R_CBuildingLists_SiteHeightError426D90(CBuildingLists *se
    and then calls 0x424750; the height writes go through the GfxEngine UpdateWorldPosition import at 0x5C1228. */
 int32_t CBuildingLists::SiteFit427E30(int x, int y, int kind, int subIndex, int commit)
 {
-    const int32_t width = *reinterpret_cast<const int32_t *>(0x006829A8u);
+    const int32_t width = game::map::Landscape::Get().Size();
     if (x < 15 || x > width - 16 || y < 15 || y > width - 16) {
         return 0;
     }
-    uint8_t *const flags = *reinterpret_cast<uint8_t *const *>(0x00681CF0u);
-    uint8_t *const map = *reinterpret_cast<uint8_t *const *>(0x006829A0u);
+    uint8_t *const flags = game::map::Landscape::Get().CellFlags();
+    uint8_t *const map = game::map::Landscape::Get().Bytes();
     const BuildingFootprint *const record = reinterpret_cast<const BuildingFootprint *>(static_cast<uintptr_t>(0x006C0880u + static_cast<uint32_t>(subIndex) * 0x350u));
     const int32_t dx = record->dx;
     const int32_t dy = record->dy;
@@ -525,7 +526,6 @@ namespace {
 
 /* memory of the game at fixed addresses (the port reads and writes the globals and the records in place) */
 inline uint32_t Peek32(uint32_t address) { return *reinterpret_cast<const uint32_t *>(static_cast<uintptr_t>(address)); }
-inline uint16_t Peek16(uint32_t address) { return *reinterpret_cast<const uint16_t *>(static_cast<uintptr_t>(address)); }
 inline uint8_t Peek8(uint32_t address) { return *reinterpret_cast<const uint8_t *>(static_cast<uintptr_t>(address)); }
 inline void Poke8(uint32_t address, uint8_t value) { *reinterpret_cast<uint8_t *>(static_cast<uintptr_t>(address)) = value; }
 inline void Poke32(uint32_t address, uint32_t value) { *reinterpret_cast<uint32_t *>(static_cast<uintptr_t>(address)) = value; }
@@ -567,7 +567,7 @@ int32_t SiteSizeClass(uint32_t value)
    possible, and a size class 1..8 otherwise. Unported callees are called at their original addresses. */
 int32_t CBuildingLists::FindSite427610(int x, int y, int player, int kind, int mode)
 {
-    const uint32_t width = Peek32(0x006829A8u);
+    const uint32_t width = static_cast<uint32_t>(game::map::Landscape::Get().Size());
 
     /* 0x427621..0x42764E: both coordinates must satisfy (c - 16) < (width - 32), unsigned */
     if (!(static_cast<uint32_t>(x - 16) < width - 32u && static_cast<uint32_t>(y - 16) < width - 32u)) {
@@ -640,10 +640,10 @@ int32_t CBuildingLists::FindSite427610(int x, int y, int player, int kind, int m
     if (!flagged) {
         /* 0x427745..0x42775B: the cell of the origin is free of 0x5F, and its owner is ownerCheck (0x427761..0x42780) */
         const uint32_t cellIndex = width * static_cast<uint32_t>(y) + static_cast<uint32_t>(x);
-        if ((Peek8(Peek32(0x00681CF0u) + cellIndex) & 0x5Fu) != 0u) {
+        if ((game::map::Landscape::Get().CellFlags()[cellIndex] & 0x5Fu) != 0u) {
             return -1;
         }
-        const uint16_t cell = Peek16(Peek32(0x009A4124u) + 2u * cellIndex);
+        const uint16_t cell = game::map::Landscape::Get().TerritoryIndex()[cellIndex];
         if ((Peek32(0x009040F8u + 20u * cell) & 0xFu) != static_cast<uint32_t>(ownerCheck)) {
             return -1;
         }
@@ -671,7 +671,7 @@ int32_t CBuildingLists::FindSite427610(int x, int y, int player, int kind, int m
 
         if (cls == 3) {
             /* 0x427871..0x427949: the scan of the first list with the flag table (ebp) and the blocking tables 0x681E20 */
-            const uint32_t flagsBase = Peek32(0x00681CF0u);
+            const uint32_t flagsBase = static_cast<uint32_t>(reinterpret_cast<uintptr_t>(game::map::Landscape::Get().CellFlags()));
             for (;;) {
                 if (word == 0u) {
                     /* 0x427881..0x4278B6: the next word of the list */
@@ -708,11 +708,11 @@ int32_t CBuildingLists::FindSite427610(int x, int y, int player, int kind, int m
                 ++bitIdx;
                 const uint32_t cellIdx = width * static_cast<uint32_t>(row) + static_cast<uint32_t>(bitIdx);
                 word <<= 1;
-                const uint16_t cellValue = Peek16(Peek32(0x009A4124u) + 2u * cellIdx);
+                const uint16_t cellValue = game::map::Landscape::Get().TerritoryIndex()[cellIdx];
                 if ((Peek32(0x009040F8u + 20u * cellValue) & 0xFu) != static_cast<uint32_t>(ownerCheck)) {
                     return -1;
                 }
-                const uint8_t kb1 = Peek8(Peek32(0x006829A0u) + 4u * cellIdx + 1u);
+                const uint8_t kb1 = game::map::Landscape::Get().Bytes()[4u * cellIdx + 1u];
                 if (kb1 != 0x11u) {
                     if ((kb1 & 0xF0u) != 0x20u) {
                         return -1;
@@ -765,17 +765,17 @@ int32_t CBuildingLists::FindSite427610(int x, int y, int player, int kind, int m
                 ++bitIdx;
                 const uint32_t cellIdx = width * static_cast<uint32_t>(row) + static_cast<uint32_t>(bitIdx);
                 word <<= 1;
-                const uint16_t cellValue = Peek16(Peek32(0x009A4124u) + 2u * cellIdx);
+                const uint16_t cellValue = game::map::Landscape::Get().TerritoryIndex()[cellIdx];
                 if ((Peek32(0x009040F8u + 20u * cellValue) & 0xFu) != static_cast<uint32_t>(ownerCheck)) {
                     return -1;
                 }
-                const uint8_t kb1 = Peek8(Peek32(0x006829A0u) + 4u * cellIdx + 1u);
+                const uint8_t kb1 = game::map::Landscape::Get().Bytes()[4u * cellIdx + 1u];
                 if (kb1 == 0x15u) {
                     return -1;
                 }
                 if ((kb1 & 0xF0u) == 0x30u) {
                     for (uint32_t p = 0x00681E20u; p < 0x00681E38u; p += 4u) {
-                        if ((Peek8(Peek32(p) + Peek32(0x00681CF0u) + cellIdx) & 0x5Fu) != 0u) {
+                        if ((Peek8(Peek32(p) + static_cast<uint32_t>(reinterpret_cast<uintptr_t>(game::map::Landscape::Get().CellFlags())) + cellIdx) & 0x5Fu) != 0u) {
                             return -1;
                         }
                     }
@@ -832,7 +832,7 @@ int32_t CBuildingLists::FindSite427610(int x, int y, int player, int kind, int m
             word <<= 1;
             ++counter;
             const uint32_t cellIdx = width * static_cast<uint32_t>(row) + static_cast<uint32_t>(col);
-            acc += static_cast<int32_t>(Peek8(Peek32(0x006829A0u) + 4u * cellIdx));
+            acc += static_cast<int32_t>(game::map::Landscape::Get().Bytes()[4u * cellIdx]);
         }
 
         /* 0x427B05..0x427B4C: the height error of the site (0x426D90, thiscall, x, y, player, ownerCheck, kind, quotient) */
@@ -896,11 +896,11 @@ int32_t CBuildingLists::FindSite427610(int x, int y, int player, int kind, int m
         const uint8_t *h = heights0 + i;
         uint8_t *m = marks0 + i;
         do {
-            const uint32_t cellIdx = Peek32(0x006829A8u) * static_cast<uint32_t>(rowIndex) + static_cast<uint32_t>(colIndex);
-            const uint8_t kb = Peek8(Peek32(0x006829A0u) + 4u * cellIdx);
+            const uint32_t cellIdx = static_cast<uint32_t>(game::map::Landscape::Get().Size()) * static_cast<uint32_t>(rowIndex) + static_cast<uint32_t>(colIndex);
+            const uint8_t kb = game::map::Landscape::Get().Bytes()[4u * cellIdx];
             const uint8_t hv = *h;
             if (kb != hv) {
-                const uint32_t flags = Peek32(0x00681CF0u);
+                const uint32_t flags = static_cast<uint32_t>(reinterpret_cast<uintptr_t>(game::map::Landscape::Get().CellFlags()));
                 Poke8(flags + cellIdx, static_cast<uint8_t>(Peek8(flags + cellIdx) | 0x10u));
                 *m = hv;
                 if (hv != 0u) {
@@ -1378,19 +1378,19 @@ uint32_t CallHallSite425D50(game::simulation::CBuilding *record, int32_t arg)
    returns 0 (the original leaves eax as it was, and the caller CBuildingLists.cpp ignores the value). */
 uint32_t CBuildingLists::FindManakopterSite(int x, int y, int player)
 {
-    const uint32_t width = *reinterpret_cast<const uint32_t *>(0x006829A8u);
+    const uint32_t width = static_cast<uint32_t>(game::map::Landscape::Get().Size());
     const uint32_t ux = static_cast<uint32_t>(x);
     const uint32_t uy = static_cast<uint32_t>(y);
     if (ux >= width || uy >= width) {
         return static_cast<uint32_t>(y);
     }
-    const uint8_t *cells = reinterpret_cast<const uint8_t *>(static_cast<uintptr_t>(*reinterpret_cast<const uint32_t *>(0x006829A0u)));
+    const uint8_t *cells = game::map::Landscape::Get().Bytes();
     const uint32_t centre = uy * width + ux;
     if (cells[centre * 4u + 1u] <= 8u) {
         return static_cast<uint32_t>(y);
     }
-    const uint16_t *map1 = reinterpret_cast<const uint16_t *>(static_cast<uintptr_t>(*reinterpret_cast<const uint32_t *>(0x00681E08u)));
-    const uint16_t *map2 = reinterpret_cast<const uint16_t *>(static_cast<uintptr_t>(*reinterpret_cast<const uint32_t *>(0x006829A4u)));
+    const uint16_t *map1 = game::map::Landscape::Get().CellWords();
+    const uint16_t *map2 = game::map::Landscape::Get().ObjectStore();
 
     for (uintptr_t p = kHallCandidatesBegin425D50; p < kHallCandidatesEnd425D50; p += 4) {
         const int32_t dx = static_cast<int8_t>(*reinterpret_cast<const uint8_t *>(p - 1));

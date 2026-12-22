@@ -77,7 +77,7 @@ uint32_t Dword(const uint8_t *base, uint32_t offset)
    that record */
 uint32_t CellRecordLow(game::map::CellIndex cell)
 {
-    const uint16_t *recordIds = PILE_CELL_IDS;
+    const uint16_t *recordIds = game::map::Landscape::Get().TileIds();
     const uint32_t record = recordIds[cell];
     return ::game::map::TileRecord::At(record).Sector();
 }

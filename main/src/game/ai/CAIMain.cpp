@@ -72,6 +72,7 @@
 #include "game/ai/agents/CAIScheduler.hpp"
 #include "game/states/CStateGame.hpp"
 #include "game/CPlayerManager.hpp"
+#include "game/map/Landscape.hpp"
 using game::ai::agents::CAIAgent;
 using game::ai::CAIMain;
 
@@ -154,7 +155,7 @@ void CAIMain::StopPartGlobals()
 void CAIMain::StartPartGlobals()
 {
     uint8_t *object = reinterpret_cast<uint8_t *>(game::states::game::CStateGame::Current());
-    GAME_VAR(int32_t, 0x007D8948) = GAME_VAR(int32_t, 0x006829A8);
+    GAME_VAR(int32_t, 0x007D8948) = game::map::Landscape::Get().Size();
     GAME_VAR(uint8_t *, 0x007D894C) = object + 0x4C;
     AI_GAME_TICK = 0;
     GAME_VAR(uint32_t, 0x007D8940) = 0;

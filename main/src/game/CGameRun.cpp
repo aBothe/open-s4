@@ -349,7 +349,7 @@ static void TraceSeed()
     if (every <= 0 || tick % (unsigned)every != 0)
         return;
     unsigned size = (unsigned)game::map::Landscape::Get().Size(), cells = size * size;
-    const uint8_t  *level = GAME_VAR(const uint8_t *, 0x00681E0C);
+    const uint8_t  *level = game::map::Landscape::Get().LevelBytes();
     const uint16_t *word  = ::game::map::Landscape::Get().ObjectStore();
     unsigned        sumLevel = 0, sumWord = 0;
     for (unsigned i = 0; i < cells; i++) {

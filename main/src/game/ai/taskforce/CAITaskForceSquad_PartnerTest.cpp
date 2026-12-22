@@ -6,6 +6,7 @@
 #include "game/ai/taskforce/CAITaskForceSquad.hpp"
 #include "game/astar/AStarTiling.hpp"
 #include "game/map/TileRecord.hpp"
+#include "game/map/Landscape.hpp"
 
 namespace game::ai::taskforce {
 
@@ -29,7 +30,7 @@ void CallSlot11Of(void *self, uint32_t value)
 /* the sector of the tile at a cell index: the tile word table at 0x9A4124, then the record's sector (the low word of the dword at +0) */
 uint32_t SectorOfCell(uint32_t cell)
 {
-    const uint16_t *tileA = *reinterpret_cast<const uint16_t *const *>(0x009A4124);
+    const uint16_t *tileA = game::map::Landscape::Get().TerritoryIndex();
     const uint32_t rec = tileA[cell];
     return *reinterpret_cast<const uint32_t *>(0x009040FC + 20 * rec) & 0xFFFFu;
 }

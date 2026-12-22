@@ -13,6 +13,7 @@
 #include "game/objects/CPile.hpp"
 #include "game/CLogic.hpp"
 #include "resources/CGfxManager.hpp"
+#include "game/map/Landscape.hpp"
 
 using game::simulation::ObjectFlags;
 
@@ -132,7 +133,7 @@ void CWorkshopBuildingRole::SetTableEntry(game::simulation::ObjectBase *obj)
     const uint32_t pos = *reinterpret_cast<const uint32_t *>(&obj->pos);
     const int32_t x = (int32_t)(pos & 0xFFFFu);
     const int32_t y = (int32_t)pos >> 16;
-    const int32_t cell = (y + (int8_t)entry[0x2B]) * GAME_VAR(int32_t, 0x006829A8) + (int8_t)entry[0x2A] + x;
+    const int32_t cell = (y + (int8_t)entry[0x2B]) * game::map::Landscape::Get().Size() + (int8_t)entry[0x2A] + x;
     uint16_t *cells = GAME_VAR(uint16_t *, 0x00A094C8);
     if (cells[cell] < 0xC000)
         return;

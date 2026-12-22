@@ -285,7 +285,7 @@ void game::roles::buildings::CResidenceBuildingRole::RunState(game::simulation::
     const int32_t x = static_cast<int32_t>(pos & 0xFFFF);
     const int32_t y = static_cast<int32_t>(pos) >> 16;
     const int32_t width = game::map::Landscape::Get().Size();
-    const uint16_t record = PILE_CELL_IDS[width * y + x];
+    const uint16_t record = game::map::Landscape::Get().TileIds()[width * y + x];
     const int32_t group = obj->byte20 >> 4;
     const uint16_t ecoSector = game::map::TileRecord::At(record).EcoSector();
 

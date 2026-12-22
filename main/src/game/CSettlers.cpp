@@ -39,14 +39,13 @@ namespace {
 #define CELL_OFFSET_TABLE_END   ((const int8_t *)0x0066F68D)
 /* a word per cell: the object id that occupies it (0x681E08) */
 /* a word per cell: the record index of the cell (0x681DFC) */
-#define CELL_RECORD_IDS         PILE_CELL_IDS
 
 }
 
 /* 0x455660 (thiscall, three arguments; ret 0xC) */
 bool CSettlers::Report(int id, int x, int y)
 {
-    const int width = ROLE_MAP_SIZE;
+    const int width = (game::map::Landscape::Get().Size());
     for (const int8_t *p = CELL_OFFSET_TABLE_BEGIN; p < CELL_OFFSET_TABLE_END; p += 4) {
         /* the original's pairing: the second argument (x) with the byte at ebx-1, the third (y) with the byte at ebx */
         const int nx = y + p[0];  /* the y argument, the byte at ebx */
@@ -59,7 +58,7 @@ bool CSettlers::Report(int id, int x, int y)
         if (::game::map::Landscape::Get().CellWords()[cell] != 0) {
             continue;
         }
-        const uint32_t record = CELL_RECORD_IDS[cell];
+        const uint32_t record = game::map::Landscape::Get().TileIds()[cell];
         if (::game::map::TileRecord::At(record).Sector() == 0) {
             continue;
         }

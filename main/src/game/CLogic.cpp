@@ -59,8 +59,6 @@ using game::simulation::CLogic;
    (allocator +0, first +4, last +8, end +0xC: the original loads 0x794C08 as the vector's this pointer) */
 
 /* the map: size x size cells */
-#define g_mapLevel         GAME_VAR(uint8_t *, 0x00681E0C) /* high nibble set: fixed; low nibble: level */
-#define g_mapFlags         GAME_VAR(uint8_t *, 0x00681CF0) /* bit 2: music playlist 3 (DARK; presumably dark land) */
 
 #define g_noAmbientSound   GAME_VAR(int, 0x007B8BA0)
 
@@ -129,7 +127,7 @@ void CLogic::SpreadLevels()
         }
         int cell = LG_INT(0x2C) * game::map::Landscape::Get().Size() + LG_INT(0x28);
         FUN_00401ad0(cell);
-        uint8_t level = g_mapLevel[cell];
+        uint8_t level = game::map::Landscape::Get().LevelBytes()[cell];
         if (!(level & 0xF0) && (level & 0x0F) > 0) {
             int dir = S4R_RandomDirection();
             int nx  = S4R_NeighbourX(LG_INT(0x28), dir);
@@ -137,11 +135,11 @@ void CLogic::SpreadLevels()
             int w   = game::map::Landscape::Get().Size();
             int nb  = ny * w + nx;
             if ((unsigned)ny < (unsigned)w && (unsigned)nx < (unsigned)w && game::map::Landscape::Get().Bytes()[nb * 4 + 1] <= 8) {
-                uint8_t other = g_mapLevel[nb];
+                uint8_t other = game::map::Landscape::Get().LevelBytes()[nb];
                 if (!(other & 0xF0) && (other & 0x0F) > 0) {
-                    g_mapLevel[nb]   = (uint8_t)((other & 0x0F) + 1);
-                    uint8_t own      = g_mapLevel[cell];
-                    g_mapLevel[cell] = (uint8_t)(((own & 0xF0) ? 0 : (own & 0x0F)) - 1);
+                    game::map::Landscape::Get().LevelBytes()[nb]   = (uint8_t)((other & 0x0F) + 1);
+                    uint8_t own      = game::map::Landscape::Get().LevelBytes()[cell];
+                    game::map::Landscape::Get().LevelBytes()[cell] = (uint8_t)(((own & 0xF0) ? 0 : (own & 0x0F)) - 1);
                 }
             }
         }
@@ -264,7 +262,7 @@ void CLogic::UpdateAmbientSound()
     unsigned size = (unsigned)game::map::Landscape::Get().Size();
     if (!((unsigned)x < size && (unsigned)y < size))
         return;
-    int sound = (g_mapFlags[size * y + x] & 4) ? 3 : 0;
+    int sound = (game::map::Landscape::Get().CellFlags()[size * y + x] & 4) ? 3 : 0;
     if (LG_INT(0x38) == sound)
         return;
     LG_INT(0x38) = sound;

@@ -184,9 +184,9 @@ int FindNeighbourBuilding(int player, uint32_t pos)
     const int x = static_cast<int>(pos & 0xFFFF);
     const int y = static_cast<int>(static_cast<int16_t>(pos >> 16));
     const uint32_t playerTeam = AI_PLAYER_TEAM_TABLE[player];
-    const uint8_t *flags = GAME_VAR(uint8_t *, 0x00681CF0);
+    const uint8_t *flags = game::map::Landscape::Get().CellFlags();
     const uint16_t *cellIds = ::game::map::Landscape::Get().CellWords();
-    const uint16_t *cellTiles = GAME_VAR(uint16_t *, 0x009A4124);
+    const uint16_t *cellTiles = game::map::Landscape::Get().TerritoryIndex();
     const int width = game::map::Landscape::Get().Size();
 
     for (int i = 0; i < 6; ++i) {
@@ -266,9 +266,9 @@ int FindRivalTarget(int group, map::MapPosition pos)
     if (first > last)
         return 0;
     const int width = game::map::Landscape::Get().Size();
-    const uint8_t *flags = GAME_VAR(uint8_t *, 0x00681CF0);
+    const uint8_t *flags = game::map::Landscape::Get().CellFlags();
     const uint16_t *cellIds = ::game::map::Landscape::Get().CellWords();
-    const uint16_t *cellTiles = GAME_VAR(uint16_t *, 0x009A4124);
+    const uint16_t *cellTiles = game::map::Landscape::Get().TerritoryIndex();
     for (uint32_t n = first; n <= last; ++n) {
         const int dx = *reinterpret_cast<const int8_t *>(0x0066E6EC + 4 * n);
         const int dy = *reinterpret_cast<const int8_t *>(0x0066E6ED + 4 * n);

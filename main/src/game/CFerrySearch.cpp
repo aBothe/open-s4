@@ -35,7 +35,7 @@ namespace {
 /* 0x46C610 (cdecl, two arguments; ret 0) */
 void *CFerrySearch::Find(int x, int y)
 {
-    const int width = ROLE_MAP_SIZE;
+    const int width = (game::map::Landscape::Get().Size());
     const int8_t *p = FERRY_OFFSET_TABLE;
     for (unsigned i = 0; i <= FERRY_OFFSET_COUNT; ++i, p += 4) {
         const int nx = x + p[-1];

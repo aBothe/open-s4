@@ -4,6 +4,7 @@
 #include "game/map/CTiling.hpp"
 #include "game/map/MapPosition.hpp"
 #include "game/map/TileRecord.hpp"
+#include "game/map/Landscape.hpp"
 
 namespace game::map {
 
@@ -18,7 +19,7 @@ void CTilingBlock::Build(int32_t a0, int32_t a1)
     words[5] = 0;
 
     const uint32_t width = GAME_VAR(uint32_t, 0x009A4134);
-    const uint16_t *const ids = GAME_VAR(const uint16_t *, 0x009A4124);
+    const uint16_t *const ids = game::map::Landscape::Get().TerritoryIndex();
     const uint32_t *const kinds = GAME_VAR(const uint32_t *, 0x009A413C);
     const uint8_t *const flagsOfTile = GAME_VAR(const uint8_t *, 0x009A4140);
     const uint16_t *const bits = GAME_VAR(const uint16_t *, 0x00A094C8);

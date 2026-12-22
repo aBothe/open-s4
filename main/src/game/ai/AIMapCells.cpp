@@ -32,7 +32,7 @@ namespace {
 /* table A: a word per cell at the pointer 0x9A4124 */
 inline uint32_t TableAWord(game::map::CellIndex cell)
 {
-    const uint16_t *table = *reinterpret_cast<const uint16_t *const *>(0x009A4124);
+    const uint16_t *table = game::map::Landscape::Get().TerritoryIndex();
     return table[cell];
 }
 
@@ -51,7 +51,7 @@ constexpr uint32_t kRingOffsetTable = 0x0066E6EC;
 /* the map width in cells, read at 0x6829A8 */
 inline uint32_t MapWidthCells()
 {
-    return static_cast<uint32_t>(*reinterpret_cast<const int32_t *>(0x006829A8));
+    return static_cast<uint32_t>(game::map::Landscape::Get().Size());
 }
 
 } /* namespace */
@@ -81,7 +81,7 @@ uint32_t MapCellRecordLowFromB(game::map::CellIndex cell)
 /* 0x508160 (cdecl): bit 0 of the cell's flag byte at the pointer 0x681CF0 */
 uint32_t MapCellFlagBit0(game::map::CellIndex cell)
 {
-    const uint8_t *flags = *reinterpret_cast<const uint8_t *const *>(0x00681CF0);
+    const uint8_t *flags = game::map::Landscape::Get().CellFlags();
     return flags[cell] & 1;
 }
 
@@ -160,7 +160,7 @@ uint32_t CC_CDECL S4R_AIMapCell_IsRock(uint32_t cell)
 int32_t S4R_AIMapCell_CandidateSearch_51D1E0(int32_t x, int32_t y, int32_t radius, uint32_t mask, uint32_t *best)
 {
     const int32_t width = game::map::Landscape::Get().Size();
-    const uint16_t *cellWords = *reinterpret_cast<const uint16_t *const *>(0x00681DFC);
+    const uint16_t *cellWords = game::map::Landscape::Get().TileIds();
     const uint32_t cellWord = cellWords[y * width + x];
     const int32_t n = ::game::map::TileRecord::At(cellWord).Sector();
 
@@ -252,8 +252,8 @@ int32_t CC_CDECL S4R_AIMapCell_Search_51CAE0(int32_t x, int32_t y, int32_t radiu
  * qualifies, -1 is returned and the arguments are not changed. */
 int32_t S4R_AIMapCell_FindUnflaggedOffset_509370(int32_t *x, int32_t *y)
 {
-    const uint32_t w = static_cast<uint32_t>(*reinterpret_cast<const int32_t *>(0x006829A8));
-    const uint8_t *flags = *reinterpret_cast<const uint8_t *const *>(0x00681CF0);
+    const uint32_t w = static_cast<uint32_t>(game::map::Landscape::Get().Size());
+    const uint8_t *flags = game::map::Landscape::Get().CellFlags();
     const int32_t cx = *x;
     const int32_t cy = *y;
     for (uintptr_t a = 0x0066E6ED; a < 0x00681CB1; a += 4) {
@@ -313,7 +313,7 @@ int32_t CC_CDECL S4R_AIMapCell_SearchTable807700_51D1B0(int32_t a1, int32_t a2, 
 int32_t S4R_AIMapCell_NearestSameCount_51DA40(int32_t *out, int32_t x, int32_t y, int32_t radius, uint32_t mask)
 {
     const int32_t width = game::map::Landscape::Get().Size();
-    const uint16_t *cellWords = *reinterpret_cast<const uint16_t *const *>(0x00681DFC);
+    const uint16_t *cellWords = game::map::Landscape::Get().TileIds();
     const uint32_t cellWord = cellWords[y * width + x];
     const int32_t n = ::game::map::TileRecord::At(cellWord).Sector();
 

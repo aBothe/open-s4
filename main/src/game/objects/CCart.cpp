@@ -94,8 +94,6 @@ namespace game::simulation {
 /* the map width in cells (a dword in the original; the cell index is width * y + x) */
 
 /* the cell's record index (the eco sector's slot index table, 0x681DFC, one word per cell) and the tile records (their ecoSector) and the sector table (0x7798A4) */
-#define CELL_SLOT_INDEX     PILE_CELL_IDS
-#define CELL_OBJECT_WORDS   GAME_VAR(uint16_t *, 0x00681E08)
 
 /* the helper 0x461BE0 of Step (thiscall, no arguments; not rebuilt yet; it has an SEH frame) */
 #define FUN_00461BE0_CartHelperA ((void (CC_THISCALL *)(void *))0x00461BE0)
@@ -427,10 +425,10 @@ void CCart::LockGarrisonSlot(uint32_t id)
 
             game::simulation::ObjectBase *obj = game::simulation::CObjectList::Instance()[id];
             FUN_00526040_Stub(obj);
-            CELL_OBJECT_WORDS[obj->CellIndex()] = 0;
+            game::map::Landscape::Get().CellWords()[obj->CellIndex()] = 0;
             obj->AddFlag(ObjectFlags::Held);
             if (HasGarrisonSlotKind1(obj->id)) {
-                const uint16_t sector = ::game::map::TileRecord::At(CELL_SLOT_INDEX[CellIndex()]).EcoSector();
+                const uint16_t sector = ::game::map::TileRecord::At(game::map::Landscape::Get().TileIds()[CellIndex()]).EcoSector();
                 if (sector == 0)
                     return; /* the original jumps past the stub here */
                 game::ecosector::CEcoSector *eco = game::ecosector::CEcoSectorManager::Instance().slots[sector];
@@ -461,26 +459,26 @@ void CCart::MoveTo(uint32_t packed)
 #define CART_NEAR_OFFSETS ((const int32_t *)0x00681E20) /* the six neighbour offsets of a cell */
 void CCart::MarkCellAndNeighbours(uint32_t packed)
 {
-    const int32_t width = *reinterpret_cast<const int32_t *>(0x006829A8);
+    const int32_t width = game::map::Landscape::Get().Size();
     const int32_t x = static_cast<int32_t>(packed & 0xFFFFu);
     const int32_t y = static_cast<int32_t>(packed) >> 16;
     const int32_t index = y * width + x;
-    CELL_OBJECT_WORDS[index] = static_cast<uint16_t>(id);
+    game::map::Landscape::Get().CellWords()[index] = static_cast<uint16_t>(id);
     for (int32_t k = 0; k < 6; ++k)
-        CELL_OBJECT_WORDS[index + CART_NEAR_OFFSETS[k]] = static_cast<uint16_t>(k + 1);
+        game::map::Landscape::Get().CellWords()[index + CART_NEAR_OFFSETS[k]] = static_cast<uint16_t>(k + 1);
 }
 
 /* 0x46E590 (thiscall, one argument: the packed position; ret 4; CCart vtable slot 50). Clears the cell id word at y * width + x and
    then the six neighbour cells (the offsets at 0x681E20). The name is a guess. */
 void CCart::ClearCellAndNeighbours(uint32_t packed)
 {
-    const int32_t width = *reinterpret_cast<const int32_t *>(0x006829A8);
+    const int32_t width = game::map::Landscape::Get().Size();
     const int32_t x = static_cast<int32_t>(packed & 0xFFFFu);
     const int32_t y = static_cast<int32_t>(packed) >> 16;
     const int32_t index = y * width + x;
-    CELL_OBJECT_WORDS[index] = 0;
+    game::map::Landscape::Get().CellWords()[index] = 0;
     for (int32_t k = 0; k < 6; ++k)
-        CELL_OBJECT_WORDS[index + CART_NEAR_OFFSETS[k]] = 0;
+        game::map::Landscape::Get().CellWords()[index + CART_NEAR_OFFSETS[k]] = 0;
 }
 
 /* 0x45FBD0 (thiscall, two stack arguments, neither read; ret 8; CCart vtable slot 35). Returns the packed position (y << 16) + x of
@@ -499,7 +497,7 @@ uint32_t CCart::SearchFreeCell(uint32_t, uint32_t)
     const uint32_t pos = static_cast<uint32_t>(static_cast<int>(this->pos));
     const int32_t x0 = static_cast<int32_t>(pos & 0xFFFFu);
     const int32_t y0 = static_cast<int32_t>(pos) >> 16;
-    const int32_t width = *reinterpret_cast<const int32_t *>(0x006829A8);
+    const int32_t width = game::map::Landscape::Get().Size();
     int32_t k = start;
     for (;;) {
         const int32_t q = k % 6;
@@ -508,7 +506,7 @@ uint32_t CCart::SearchFreeCell(uint32_t, uint32_t)
         const int32_t dy = static_cast<int8_t>(*reinterpret_cast<const uint8_t *>(0x0066E6EDu + 4u * static_cast<uint32_t>(idx)));
         const int32_t x = x0 + dx;
         const int32_t y = y0 + dy;
-        const uint32_t id = CELL_OBJECT_WORDS[width * y + x];
+        const uint32_t id = game::map::Landscape::Get().CellWords()[width * y + x];
         if (id == 0u || game::simulation::CObjectList::Instance()[id]->kind != ObjectKind::None) {
             return (static_cast<uint32_t>(y) << 16) + static_cast<uint32_t>(x);
         }
@@ -529,7 +527,7 @@ uint32_t CCart::SearchFreeCellSecondRing(uint32_t, uint32_t)
     const uint32_t pos = static_cast<uint32_t>(static_cast<int>(this->pos));
     const int32_t x0 = static_cast<int32_t>(pos & 0xFFFFu);
     const int32_t y0 = static_cast<int32_t>(pos) >> 16;
-    const int32_t width = *reinterpret_cast<const int32_t *>(0x006829A8);
+    const int32_t width = game::map::Landscape::Get().Size();
     int32_t k = start;
     for (;;) {
         const int32_t q = k % 6;
@@ -538,7 +536,7 @@ uint32_t CCart::SearchFreeCellSecondRing(uint32_t, uint32_t)
         const int32_t dy = static_cast<int8_t>(*reinterpret_cast<const uint8_t *>(0x0066E6EDu + 4u * static_cast<uint32_t>(idx)));
         const int32_t x = x0 + dx;
         const int32_t y = y0 + dy;
-        const uint32_t id = CELL_OBJECT_WORDS[width * y + x];
+        const uint32_t id = game::map::Landscape::Get().CellWords()[width * y + x];
         if (id == 0u || game::simulation::CObjectList::Instance()[id]->kind != ObjectKind::None) {
             return (static_cast<uint32_t>(y) << 16) + static_cast<uint32_t>(x);
         }
@@ -575,7 +573,7 @@ void CCart::HandleObjectReached(uint32_t objectId)
     if (packed == 0u) {
         return;
     }
-    const int32_t width = *reinterpret_cast<const int32_t *>(0x006829A8);
+    const int32_t width = game::map::Landscape::Get().Size();
     const uint32_t cell = static_cast<uint32_t>(static_cast<int32_t>(packed) >> 16) * static_cast<uint32_t>(width) + (packed & 0xFFFFu);
     void *const picker = static_cast<void *>(walker);
     void *const *const pickerVtable = *reinterpret_cast<void *const *const *>(picker);
@@ -621,7 +619,7 @@ void CCart::ApplyDirection(uint32_t flags)
     if (kind < 6u) {
         const uint32_t oldPos = static_cast<uint32_t>(static_cast<int>(pos));
         const uint32_t newPos = *reinterpret_cast<const uint32_t *>(0x005F7FC8u + 4u * kind) + oldPos;
-        const int32_t width = *reinterpret_cast<const int32_t *>(0x006829A8);
+        const int32_t width = game::map::Landscape::Get().Size();
         const uint32_t cell = static_cast<uint32_t>(static_cast<int32_t>(newPos) >> 16) * static_cast<uint32_t>(width)
                               + (newPos & 0xFFFFu);
         reinterpret_cast<VoidArgFn>(vtable[0xC8 / 4])(this, oldPos);
@@ -692,7 +690,7 @@ void CCart::HandleEvent(game::simulation::CEntityEvent *event)
    empty list gives true. The name is a guess: the meanings of word0 to word4 are not decoded. Called by Step. */
 bool CCart::ServeGarrisonPlans()
 {
-    const uint16_t slot = CELL_SLOT_INDEX[CellIndex()];
+    const uint16_t slot = game::map::Landscape::Get().TileIds()[CellIndex()];
     const uint16_t sector = game::map::TileRecord::At(slot).EcoSector();
     if (sector == 0)
         return false;
@@ -822,7 +820,7 @@ void CCart::ReleaseIfWork()
    sector record whose owner is compared with the high nibble of byte +0x20. */
 void CCart::Step()
 {
-    const uint16_t slot = CELL_SLOT_INDEX[CellIndex()];
+    const uint16_t slot = game::map::Landscape::Get().TileIds()[CellIndex()];
     const uint16_t sector = game::map::TileRecord::At(slot).EcoSector();
     uint8_t match = 0;
     if (sector != 0) {
@@ -986,9 +984,9 @@ void CCart::RefreshSectorLink()
         y = pos.Y();
     }
     const int32_t index = game::map::Landscape::Get().Size() * y + x;
-    const uint16_t slotAtXY = CELL_SLOT_INDEX[index];
+    const uint16_t slotAtXY = game::map::Landscape::Get().TileIds()[index];
     const unsigned cell = CellIndex();
-    const uint16_t slotHere = CELL_SLOT_INDEX[cell];
+    const uint16_t slotHere = game::map::Landscape::Get().TileIds()[cell];
     if (::game::map::TileRecord::At(slotHere).EcoSector() == ::game::map::TileRecord::At(slotAtXY).EcoSector()) {
         ReleaseIfWork();
         PostPositionEvent(x, y);
@@ -1116,7 +1114,7 @@ static int HexStepPosition(int pos, game::map::Heading heading)
 static void PushOrReleaseEntity(CCart *cart, ObjectBase *entity)
 {
     const unsigned cell = cart->CellIndex();
-    const unsigned sector = ::game::map::TileRecord::At(CELL_SLOT_INDEX[cell]).EcoSector();
+    const unsigned sector = ::game::map::TileRecord::At(game::map::Landscape::Get().TileIds()[cell]).EcoSector();
     if (sector == 0) {
         CMapObjectMgr::ReleaseId(entity->id); /* 0x455550 */
         return;

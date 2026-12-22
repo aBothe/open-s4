@@ -66,7 +66,6 @@ using game::simulation::CObjectList;
 
 #define SHAMAN_GOAL_STEP_A     GAME_VAR(int, 0x00731DA8)  /* subtracted from the goal state for the tag 2 (meaning not known) */
 #define SHAMAN_GOAL_STEP_B     GAME_VAR(int, 0x00731DB8)  /* subtracted from the goal state for the tag 7 (meaning not known) */
-#define SHAMAN_CELL_FLAGS      GAME_VAR(uint8_t *, 0x00681CF0) /* one flag byte per cell (bit 4 resets the goal state) */
 #define SHAMAN_MANAGER         GAME_VAR(void *, 0x0065FE28)   /* the manager of the goal positions (vtable slot 3) */
 
 #define SHAMAN_VTABLE          0x005C93A8   /* the primary vtable (+0x00) */
@@ -225,7 +224,7 @@ void CShamanRole::GoalStep(game::simulation::ObjectBase *settler)
     /* the tail (0x459E74): the settler's cell flag 4 resets the goal state */
     const game::map::MapPosition spos(settler->pos);
     int cellIndex = game::map::Landscape::Get().Index(spos);
-    if (SHAMAN_CELL_FLAGS[cellIndex] & 4)
+    if (game::map::Landscape::Get().CellFlags()[cellIndex] & 4)
         goalState = SHAMAN_INIT_6C;
     if (settler->HasFlag(ObjectFlags::Held))
         return;
@@ -290,7 +289,7 @@ int CShamanRole::CheckFlyingGoal(game::simulation::ObjectBase *settler)
     }
 
     int cellOfObject = ORIG_420290(obj);
-    const uint16_t *cells = *reinterpret_cast<const uint16_t **>(0x00681DFC);
+    const uint16_t *cells = game::map::Landscape::Get().TileIds();
     uint16_t objectRegion = cells[cellOfObject];
 
     int width = game::map::Landscape::Get().Size();
@@ -507,7 +506,7 @@ uint8_t game::roles::settlers::CShamanRole::StepSectorOfSettler(game::simulation
     }
 
     const int32_t cell = game::map::Landscape::Get().Index(settler->pos);
-    const uint16_t record = PILE_CELL_IDS[cell];
+    const uint16_t record = game::map::Landscape::Get().TileIds()[cell];
     void *sector = game::ecosector::CEcoSectorManager::Instance().slots[::game::map::TileRecord::At(record).EcoSector()];
     if (sector == nullptr) {
         return 0;

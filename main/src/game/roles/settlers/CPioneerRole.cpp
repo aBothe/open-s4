@@ -23,6 +23,7 @@
 #include "CInputProcessor.hpp"
 #include "game/EntityAction.hpp"
 #include "game/EntityTaskList.hpp"
+#include "game/map/Landscape.hpp"
 
 using game::simulation::ObjectFlags;
 
@@ -115,7 +116,7 @@ void ReleaseRolePos(CPioneerRole *self)
         game::map::MapPosition at(self->targetPos);
         unsigned x = at.X();
         int y = at.Y();
-        uint8_t *cell = ROLE_MAP_FLAGS + (unsigned)(ROLE_MAP_SIZE * y) + x;
+        uint8_t *cell = game::map::Landscape::Get().CellFlags() + (unsigned)((game::map::Landscape::Get().Size()) * y) + x;
         *cell &= ROLE_CELL_BIT_RELEASE;
         self->targetPos = 0;
     }

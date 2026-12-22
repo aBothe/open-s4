@@ -10,11 +10,11 @@
 #include "game/animals/AnimalKind.hpp"
 #include "game/animals/CAnimalManager.hpp"
 #include "game/CLogic.hpp"
+#include "game/map/Landscape.hpp"
 
 namespace game {
 namespace animals {
 
-#define LIFE_CELL_FLAGS  GAME_VAR(uint8_t *, 0x00681CF0)   /* the cell flags: bit 0x04 = marked */
 
 /* the lifecycle's random roll: the lower bound of the move-by-state branch (0x4CCC of 0x10000) and the upper one (0xB333) */
 #define LIFE_ROLL_LOW    0x4CCC
@@ -42,7 +42,7 @@ void CLandAnimal::Lifecycle()
     }
 
     unsigned cell = EncodedToCell(pos);
-    bool marked = (LIFE_CELL_FLAGS[cell] & 4) != 0;
+    bool marked = (game::map::Landscape::Get().CellFlags()[cell] & 4) != 0;
     uint16_t kindWord = this->type;
     bool typeB = (kindWord == 2 || kindWord == 3);
 

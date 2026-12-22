@@ -28,8 +28,6 @@ const uintptr_t kSpiralEnd   = 0x00678261;
 const uintptr_t kSecondPartStart = 0x0066E6ED;
 
 /* the map width (cells per row; the map is square) and the per-cell tables (pointer variables, one word or byte per cell) */
-#define DEP_CELL_REC    PILE_CELL_IDS  /* the record index of each cell (SETTLER_CELL_IDS) */
-#define DEP_CELL_FLAGS  GAME_VAR(uint8_t *, 0x00681CF0)   /* the flag byte of each cell; 0x39 is the blocking mask */
 /* 48-byte entries by kind: +0 the dword the kind maps to (CellRecordMap's index) */
 #define DEP_KIND_TABLE  0x007D19B4
 
@@ -68,7 +66,7 @@ void CPileManager::DepositNear(int x, int y, int value, int count)
             uint16_t objWord = ::game::map::Landscape::Get().ObjectStore()[cell];
             unsigned pileId = objWord != 0 ? CPile::IdIfPile(objWord) : 0;
             if (pileId != 0) {
-                uint32_t v = MappedValue((uint32_t)value, ::game::map::TileRecord::At(DEP_CELL_REC[cell]).OwningPlayer());
+                uint32_t v = MappedValue((uint32_t)value, ::game::map::TileRecord::At(game::map::Landscape::Get().TileIds()[cell]).OwningPlayer());
                 ObjectBase *obj = CObjectList::Instance()[pileId];
                 CPile *pile = static_cast<CPile *>(obj);
                 if (((uint32_t (CC_THISCALL *)(void *))VFUNC(obj, 15))(obj) == v && pile->roleType == 3) {
@@ -90,8 +88,8 @@ void CPileManager::DepositNear(int x, int y, int value, int count)
             int tx2 = x + SpiralByte(cursor - 1);
             if ((unsigned)ty2 < (unsigned)width && (unsigned)tx2 < (unsigned)width) {
                 int cell = ty2 * width + tx2;
-                if ((DEP_CELL_FLAGS[cell] & 0x39) == 0 && ::game::map::Landscape::Get().ObjectStore()[cell] == 0 && ::game::map::Landscape::Get().CellWords()[cell] == 0) {
-                    const ::game::map::TileRecord &record = ::game::map::TileRecord::At(DEP_CELL_REC[cell]);
+                if ((game::map::Landscape::Get().CellFlags()[cell] & 0x39) == 0 && ::game::map::Landscape::Get().ObjectStore()[cell] == 0 && ::game::map::Landscape::Get().CellWords()[cell] == 0) {
+                    const ::game::map::TileRecord &record = ::game::map::TileRecord::At(game::map::Landscape::Get().TileIds()[cell]);
                     if (record.Sector() != 0) {
                         uint32_t v = MappedValue((uint32_t)value, record.OwningPlayer());
                         Create(tx2, ty2, (uint8_t)v, remaining, 3, 0, 0, 0, 0);

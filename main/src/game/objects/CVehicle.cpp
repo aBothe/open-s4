@@ -25,6 +25,7 @@
 #include "game/CObjectList.hpp"
 #include "game/CLogic.hpp"
 #include "game/CStatistic.hpp"
+#include "game/map/Landscape.hpp"
 
 using game::simulation::BuildingKind;
 
@@ -1026,7 +1027,7 @@ uint32_t game::simulation::CVehicle::FindNearbyMarkedObject()
     const uint32_t packed = static_cast<uint32_t>(static_cast<int>(pos));
     const int32_t x = static_cast<int32_t>(packed & 0xFFFFu);
     const int32_t y = static_cast<int32_t>(packed) >> 16;
-    const uint32_t width = *reinterpret_cast<const uint32_t *>(0x006829A8);
+    const uint32_t width = static_cast<uint32_t>(game::map::Landscape::Get().Size());
     const int8_t *table = reinterpret_cast<const int8_t *>(0x005F8130);
     for (uint32_t k = 0; k < 593; ++k) {
         const int32_t dx = table[4 * k];
@@ -1036,7 +1037,7 @@ uint32_t game::simulation::CVehicle::FindNearbyMarkedObject()
         if (nx >= width || ny >= width) {
             continue;
         }
-        const uint16_t *grid = *reinterpret_cast<const uint16_t *const *>(0x00681E08);
+        const uint16_t *grid = game::map::Landscape::Get().CellWords();
         const uint32_t id = grid[width * ny + nx];
         if (id == 0) {
             continue;
@@ -1058,7 +1059,7 @@ uint32_t game::simulation::CVehicle::FindNearbyWord0C17()
     const uint32_t packed = static_cast<uint32_t>(static_cast<int>(pos));
     const int32_t x = static_cast<int32_t>(packed & 0xFFFFu);
     const int32_t y = static_cast<int32_t>(packed) >> 16;
-    const uint32_t width = *reinterpret_cast<const uint32_t *>(0x006829A8);
+    const uint32_t width = static_cast<uint32_t>(game::map::Landscape::Get().Size());
     const int8_t *table = reinterpret_cast<const int8_t *>(0x005F8130);
     for (uint32_t k = 0; k < 465; ++k) {
         const int32_t dx = table[4 * k];
@@ -1068,7 +1069,7 @@ uint32_t game::simulation::CVehicle::FindNearbyWord0C17()
         if (nx >= width || ny >= width) {
             continue;
         }
-        const uint16_t *grid = *reinterpret_cast<const uint16_t *const *>(0x00681E08);
+        const uint16_t *grid = game::map::Landscape::Get().CellWords();
         const uint32_t cell = grid[width * ny + nx];
         if (cell == 0) {
             continue;
@@ -1110,7 +1111,7 @@ uint32_t game::simulation::CVehicle::FindOwnedNeighbour()
     const uint32_t packed = static_cast<uint32_t>(static_cast<int>(pos));
     const int32_t x = static_cast<int32_t>(packed & 0xFFFFu);
     const int32_t y = static_cast<int32_t>(packed) >> 16;
-    const uint32_t width = *reinterpret_cast<const uint32_t *>(0x006829A8);
+    const uint32_t width = static_cast<uint32_t>(game::map::Landscape::Get().Size());
     const int8_t *table = reinterpret_cast<const int8_t *>(0x005F8130);
     for (uint32_t k = 0; k < 91; ++k) {
         const int32_t dx = table[4 * k];
@@ -1120,7 +1121,7 @@ uint32_t game::simulation::CVehicle::FindOwnedNeighbour()
         if (nx >= width || ny >= width) {
             continue;
         }
-        const uint16_t *grid = *reinterpret_cast<const uint16_t *const *>(0x006829A4);
+        const uint16_t *grid = game::map::Landscape::Get().ObjectStore();
         const uint32_t cell = grid[width * ny + nx];
         if (cell == 0) {
             continue;

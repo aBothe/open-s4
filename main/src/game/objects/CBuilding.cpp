@@ -35,6 +35,7 @@
 #include "game/ai/CAIMain.hpp"
 #include "game/CPlayerManager.hpp"
 #include "game/ecosector/CEcoSectorManager.hpp"
+#include "game/map/Landscape.hpp"
 
 using game::simulation::BuildingKind;
 
@@ -345,11 +346,11 @@ void CBuilding::RemoveFromMap(uint8_t value)
     } else {
         /* the cell entry of a kind-8 building is cleared */
         const uint32_t cell = ((uint32_t(CC_THISCALL *)(void *))0x00472930u)(this);
-        const uint16_t *grid = reinterpret_cast<const uint16_t *>(static_cast<uintptr_t>(*reinterpret_cast<const uint32_t *>(0x00681E08u)));
+        const uint16_t *grid = game::map::Landscape::Get().CellWords();
         const uint32_t id = grid[cell];
         if (static_cast<int32_t>(id) > 0 && ((uint32_t(CC_CDECL *)(uint32_t))0x00402D90u)(id) != 0u) {
             const uint32_t again = ((uint32_t(CC_THISCALL *)(void *))0x00472930u)(this);
-            uint16_t *writable = reinterpret_cast<uint16_t *>(static_cast<uintptr_t>(*reinterpret_cast<const uint32_t *>(0x00681E08u)));
+            uint16_t *writable = game::map::Landscape::Get().CellWords();
             writable[again] = 0;
         }
         ((void(CC_THISCALL *)(void *))0x0041FE40u)(this);
@@ -375,7 +376,7 @@ void CBuilding::RemoveFromMap(uint8_t value)
     ((void(CC_THISCALL *)(void *, void *))VSlot41FBA0(role, 25))(role, this);
     if ((byte20 & 0xFu) != 3u) {
         const uint32_t cell = ((uint32_t(CC_THISCALL *)(void *))0x00420290u)(this);
-        const uint16_t w = reinterpret_cast<const uint16_t *>(static_cast<uintptr_t>(*reinterpret_cast<const uint32_t *>(0x00681DFCu)))[cell];
+        const uint16_t w = game::map::Landscape::Get().TileIds()[cell];
         const uint32_t h = *reinterpret_cast<const uint32_t *>(0x009040FCu + 20u * w) >> 16;
         void *owner = game::ecosector::CEcoSectorManager::Instance().slots[h];
         ((void(CC_THISCALL *)(void *, uint32_t))0x0049C8A0u)(owner, static_cast<uint32_t>(id));
@@ -409,9 +410,9 @@ void CBuilding::MarkFootprint()
     const int32_t originY = static_cast<int8_t>(type[1]);
     const int32_t posX = static_cast<int32_t>(pos.x) & 0xFFFF;
     const int32_t posY = static_cast<int32_t>(pos.Y());
-    const uint32_t stride = *reinterpret_cast<const uint32_t *>(0x006829A8u);
-    uint8_t *cellA = reinterpret_cast<uint8_t *>(static_cast<uintptr_t>(*reinterpret_cast<const uint32_t *>(0x00681E04u)));
-    uint8_t *cellB = reinterpret_cast<uint8_t *>(static_cast<uintptr_t>(*reinterpret_cast<const uint32_t *>(0x00681CF0u)));
+    const uint32_t stride = static_cast<uint32_t>(game::map::Landscape::Get().Size());
+    uint8_t *cellA = game::map::Landscape::Get().StepFlags();
+    uint8_t *cellB = game::map::Landscape::Get().CellFlags();
 
     /* the list of masks at type + off (begin) and + off + 4 (end); row r is 1-based, zero masks count */
     auto forEachRow = [&](uint32_t off, auto &&fn) {
@@ -497,12 +498,12 @@ void CBuilding::FootprintWalk()
     const int32_t y0 = static_cast<int8_t>(s[1]);
     const int32_t xlo = static_cast<int32_t>(pos.x) & 0xFFFF;
     const int32_t yhi = pos.Y();
-    const int32_t stride = static_cast<int32_t>(*reinterpret_cast<const uint32_t *>(0x006829A8u));
-    uint8_t *cellA = reinterpret_cast<uint8_t *>(static_cast<uintptr_t>(*reinterpret_cast<const uint32_t *>(0x00681E04u)));
-    uint8_t *cellB = reinterpret_cast<uint8_t *>(static_cast<uintptr_t>(*reinterpret_cast<const uint32_t *>(0x00681CF0u)));
-    const uint16_t *grid2 = reinterpret_cast<const uint16_t *>(static_cast<uintptr_t>(*reinterpret_cast<const uint32_t *>(0x006829A4u)));
+    const int32_t stride = static_cast<int32_t>(static_cast<uint32_t>(game::map::Landscape::Get().Size()));
+    uint8_t *cellA = game::map::Landscape::Get().StepFlags();
+    uint8_t *cellB = game::map::Landscape::Get().CellFlags();
+    const uint16_t *grid2 = game::map::Landscape::Get().ObjectStore();
     uint16_t *flags = reinterpret_cast<uint16_t *>(static_cast<uintptr_t>(*reinterpret_cast<const uint32_t *>(0x00A094C8u)));
-    const uint8_t *cellKinds = reinterpret_cast<const uint8_t *>(static_cast<uintptr_t>(*reinterpret_cast<const uint32_t *>(0x006829A0u)));
+    const uint8_t *cellKinds = game::map::Landscape::Get().Bytes();
     /* the lookup 0x402DB0 (cdecl, one argument) and the object of CObjectList by index */
     const auto lookup = [](uint32_t v) { return S4R_ObjectKind402DB0(v); };
     const auto objectOf = [](uint32_t index) {
@@ -759,7 +760,7 @@ void game::simulation::CBuilding::RemoveFromWorld()
     if (this->HasFlag(ObjectFlags::Bit24))
     {
         const uint32_t cell = CellIndex();                       /* ObjectBase::CellIndex (0x472930, ret 0) */
-        uint16_t *const cellWords = *reinterpret_cast<uint16_t **>(0x006829A4u);
+        uint16_t *const cellWords = game::map::Landscape::Get().ObjectStore();
         cellWords[cell] = 0;
     }
 
@@ -1035,7 +1036,7 @@ int32_t game::simulation::CBuilding::CellOfPoint4C() const
     const uint32_t point = static_cast<uint32_t>(point4C);
     const int32_t row = static_cast<int32_t>(point) >> 16;
     const uint32_t column = point & 0xFFFFu;
-    const uint32_t width = *reinterpret_cast<const uint32_t *>(0x006829A8);
+    const uint32_t width = static_cast<uint32_t>(game::map::Landscape::Get().Size());
     return static_cast<int32_t>(static_cast<uint32_t>(row) * width + column);
 }
 
@@ -1044,7 +1045,7 @@ int32_t game::simulation::CBuilding::CellOfPoint4C() const
 uint32_t game::simulation::CBuilding::CellRecordHighWord() const
 {
     const int32_t cell = CellOfPoint4C();
-    const uint16_t *const cellWords = GAME_VAR(const uint16_t *, 0x00681DFC);
+    const uint16_t *const cellWords = game::map::Landscape::Get().TileIds();
     const uint32_t index = cellWords[cell];
     const uint32_t dword = GAME_VAR(uint32_t, 0x009040FCu + 20u * index);
     return dword >> 16;
@@ -1145,7 +1146,7 @@ void CC_THISCALL S4R_CBuilding_AppendIdNode(game::simulation::CBuilding *self, i
 uint32_t game::simulation::CBuilding::FootprintCellIndex()
 {
     const int32_t point = point48;
-    const int32_t width = *reinterpret_cast<const int32_t *>(static_cast<uintptr_t>(0x006829A8u));
+    const int32_t width = game::map::Landscape::Get().Size();
     return static_cast<uint32_t>((point >> 16) * width + static_cast<int32_t>(point & 0xFFFF));
 }
 

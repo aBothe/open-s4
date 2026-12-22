@@ -381,7 +381,7 @@ int32_t CEcoManager::Lookup48(const void *object)
    and a zero word, which the original pushes this way. The slot returns whether that helper's result is above zero (setg). */
 bool CEcoManager::Slot9(void *object, uint32_t player, uint32_t x, uint32_t y)
 {
-    const uint32_t width = *reinterpret_cast<const uint32_t *>(kMapWidth);
+    const uint32_t width = static_cast<uint32_t>(game::map::Landscape::Get().Size());
     if (x >= width || y >= width)
         return false;
     void *vptr = *reinterpret_cast<void *const *>(object);
@@ -400,7 +400,7 @@ bool CEcoManager::Slot9(void *object, uint32_t player, uint32_t x, uint32_t y)
 bool CEcoManager::Slot29(void *object, uint32_t first, uint32_t x, uint32_t y)
 {
     TraceCommand(reinterpret_cast<const char *>(0x0065E030), object, first, x, y);
-    const uint32_t width = *reinterpret_cast<const uint32_t *>(kMapWidth);
+    const uint32_t width = static_cast<uint32_t>(game::map::Landscape::Get().Size());
     if (x >= width || y >= width)
         return false;
     void *const vtable = *static_cast<void *const *>(object);
@@ -901,14 +901,14 @@ uint32_t CEcoManager::Slot70(SectorStatusRequest *request, uint32_t messageId, u
 }
 
 /* 0x4F93F0 (slot 43, stdcall, six stack arguments: the object, the kind, the cell x and y, and two output pointers; ret 0x18). The
-   cell values are scaled by 16, and both scaled values must be below the map width (kMapWidth, unsigned); otherwise it returns 0.
+   cell values are scaled by 16, and both scaled values must be below the map width (unsigned); otherwise it returns 0.
    Then a 16 x 16 block from there is walked. For each block cell, with d = 1 for kind 0x70, 2 for kind 0x60 and 0 otherwise, the
    coordinates (x + d, y + d) are tested by the object's vtable slot at +0xC4 and then by its slot at +0xEC, and both must accept. The
    block loop stops inside a row when the block x passes the map width, and altogether when the block y does. The accepted sums give
    the outputs as means (sum / count) when count is not zero, and the result is true then, false otherwise */
 uint8_t CEcoManager::Slot43(void *object, uint32_t kind, uint32_t cellX, uint32_t cellY, int32_t *outX, int32_t *outY)
 {
-    const uint32_t widthBits = *reinterpret_cast<const uint32_t *>(kMapWidth);
+    const uint32_t widthBits = static_cast<uint32_t>(game::map::Landscape::Get().Size());
     const uint32_t baseX = cellX << 4;
     const uint32_t baseY = cellY << 4;
     if (!(baseY < widthBits && baseX < widthBits))
@@ -1330,7 +1330,7 @@ uint32_t CEcoManager::Slot59(const void *, int32_t value, uint32_t x, uint32_t y
     const uint32_t width = static_cast<uint32_t>(game::map::Landscape::Get().Size());
     if (x >= width || y >= width)
         return 0;
-    const uint8_t *terrain = *reinterpret_cast<const uint8_t *const *>(0x00681E0C);  /* the pointer to the terrain bytes */
+    const uint8_t *terrain = game::map::Landscape::Get().LevelBytes();  /* the pointer to the terrain bytes */
     const uint32_t byte = terrain[y * width + x];
     if ((byte & 0xF0) != static_cast<uint32_t>(value))
         return 0;
@@ -1358,7 +1358,7 @@ bool CEcoManager::Slot49(const void *object, uint32_t x, uint32_t y)
     const uint32_t width = static_cast<uint32_t>(game::map::Landscape::Get().Size());
     if (x >= width || y >= width)
         return false;
-    const uint16_t *words = *reinterpret_cast<const uint16_t *const *>(0x00681DFC);  /* the pointer to the cell words */
+    const uint16_t *words = game::map::Landscape::Get().TileIds();  /* the pointer to the cell words */
     const uint16_t word = words[y * width + x];
     const uint32_t high = ::game::map::TileRecord::At(word).EcoSector();
     return *reinterpret_cast<const uint32_t *>(static_cast<const uint8_t *>(object) + 4) == high;
@@ -1538,7 +1538,7 @@ uint32_t CEcoManager::SetWord20OfIndexedEntry(int32_t value)
    a nonzero id there returns the result of the cdecl helper 0x402D90 (that id when its object is of kind 8, else 0), and a zero id returns 0. */
 uint32_t CEcoManager::ObjectAtCell(uint32_t unusedArg, int32_t x, int32_t y)
 {
-    const uint32_t index = *reinterpret_cast<const uint32_t *>(kMapWidth) * static_cast<uint32_t>(y) + static_cast<uint32_t>(x);
+    const uint32_t index = static_cast<uint32_t>(game::map::Landscape::Get().Size()) * static_cast<uint32_t>(y) + static_cast<uint32_t>(x);
     const uint16_t *grid = ::game::map::Landscape::Get().CellWords();
     const uint32_t id = grid[index];
     if (id == 0)

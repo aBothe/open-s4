@@ -16,6 +16,7 @@
 #include "game/objects/CSettler.hpp"
 #include "game/CObjectList.hpp"
 #include "game/states/CStateGame.hpp"
+#include "game/map/Landscape.hpp"
 
 using game::simulation::SettlerKind;
 
@@ -175,8 +176,8 @@ uint32_t game::simulation::CCatapult::FindNeighbourCell(uint32_t unusedA, uint32
         const int32_t dy = ring[idx * 4 + 1];
         const int32_t nx = x + dx;
         const int32_t ny = y + dy;
-        const uint32_t width = *reinterpret_cast<uint32_t *>(0x6829A8u);
-        const uint16_t *grid = *reinterpret_cast<uint16_t **>(0x681E08u);
+        const uint32_t width = static_cast<uint32_t>(game::map::Landscape::Get().Size());
+        const uint16_t *grid = game::map::Landscape::Get().CellWords();
         const uint16_t cell = grid[static_cast<int32_t>(width) * ny + nx];
         bool found = true;
         if (cell != 0) {
@@ -433,8 +434,8 @@ void game::simulation::CCatapult::ConvertEventIntoGoal(game::simulation::CEntity
                 }
                 if (obj->settlerKind == SettlerKind::Carrier) {
                     /* the tile record of the cell at this object's position (+0x18 of this): the cell word table 0x681DFC */
-                    const uint16_t *cells = *reinterpret_cast<const uint16_t *const *>(0x00681DFCu);
-                    const int32_t width = *reinterpret_cast<const int32_t *>(0x006829A8u);
+                    const uint16_t *cells = game::map::Landscape::Get().TileIds();
+                    const int32_t width = game::map::Landscape::Get().Size();
                     const uint32_t here = static_cast<uint32_t>(static_cast<int>(pos));
                     const int32_t hereY = static_cast<int32_t>(here) >> 16;
                     const int32_t hereX = static_cast<int32_t>(here & 0xFFFFu);
@@ -480,8 +481,8 @@ void game::simulation::CCatapult::Slot56(uint32_t objectId)
         return;
     }
     /* the cell of the position at +0x18 (x low word, y high word) in the cell table 0x681DFC */
-    const uint16_t *cells = *reinterpret_cast<const uint16_t *const *>(0x00681DFCu);
-    const int32_t width = *reinterpret_cast<const int32_t *>(0x006829A8u);
+    const uint16_t *cells = game::map::Landscape::Get().TileIds();
+    const int32_t width = game::map::Landscape::Get().Size();
     const uint32_t here = static_cast<uint32_t>(static_cast<int>(pos));
     const int32_t hereY = static_cast<int32_t>(here) >> 16;
     const int32_t hereX = static_cast<int32_t>(here & 0xFFFFu);

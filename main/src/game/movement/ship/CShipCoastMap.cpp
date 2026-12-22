@@ -81,7 +81,7 @@ void CShipCoastMap::Build()
         buf[R + s - 1] = 0x81;
     }
 
-    uint8_t *flags = *(uint8_t **)0x00681CF0;
+    uint8_t *flags = game::map::Landscape::Get().CellFlags();
     const game::map::Landscape land = game::map::Landscape::Get();     /* the cell records: the kind is the byte at +1 (MapCell::kind) */
 
     /* 2. the interior: kind and flags of each cell */

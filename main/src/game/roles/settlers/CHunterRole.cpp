@@ -25,6 +25,7 @@
 #include "game/roles/RoleEvent.hpp"
 #include "game/CPileManager.hpp"
 #include "game/objects/CBuilding.hpp"
+#include "game/map/Landscape.hpp"
 
 using game::simulation::ObjectFlags;
 
@@ -72,7 +73,7 @@ void CHunterRole::HandleEvent(game::simulation::ObjectBase *settler, RoleEvent *
         game::map::MapPosition at(targetPos);
         unsigned x = at.X();
         int y = at.Y();
-        uint8_t *cell = ROLE_MAP_FLAGS + (unsigned)(ROLE_MAP_SIZE * y) + x;
+        uint8_t *cell = game::map::Landscape::Get().CellFlags() + (unsigned)((game::map::Landscape::Get().Size()) * y) + x;
         *cell &= ROLE_CELL_BIT_RELEASE;
 
         if (!CheckGoal(settler))

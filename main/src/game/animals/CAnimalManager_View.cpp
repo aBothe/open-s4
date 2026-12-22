@@ -33,8 +33,6 @@ namespace animals {
 /* the map */
 #define MAP_LEVEL           ((uint8_t *)0x0086ADBC)        /* a byte per cell: above MAP_LEVEL_LIMIT takes a view spawn */
 #define BLOCK_WORDS         GAME_VAR(uint16_t *, 0x00A094C8) /* a word per cell */
-#define CELL_FLAGS_VAR      GAME_VAR(uint8_t *, 0x00681CF0)  /* the cell flag bytes */
-#define TERRAIN_VAR         GAME_VAR(uint8_t *, 0x00681E0C)  /* the terrain byte per cell */
 #define CELL_RECORD_WORD0(idx) (game::map::MapSector::Table()[(idx)].word0)
 
 /* the effects object (CEffects, the object at +0x24 of the logic object) */
@@ -84,9 +82,9 @@ void CAnimalManager::ViewSpawnBlock()
         for (int j = 0; j < 16; j++) {
             int idx = base + k * W + j;
             int r6 = (int)(viewRandom.Next() % 6);
-            uint8_t al = TERRAIN_VAR[idx];
+            uint8_t al = game::map::Landscape::Get().LevelBytes()[idx];
             int t = (al & 0xF0) ? 0 : (al & 0xF);
-            if (t > fishMin && (CELL_FLAGS_VAR[idx] & CELL_FLAG_BLOCKED) == 0) {
+            if (t > fishMin && (game::map::Landscape::Get().CellFlags()[idx] & CELL_FLAG_BLOCKED) == 0) {
                 PlaceKind(bx * 16 + j, by * 16 + k, r6, BLOCK_KIND);
                 return;
             }

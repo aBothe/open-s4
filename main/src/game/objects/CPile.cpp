@@ -38,12 +38,9 @@ namespace game::simulation {
 #define PILE_RECORD_DWORDS    0xB4u
 
 #define CPILE_VTBL            ((void *)0x005C3A80)   /* CPile */
-#define CELL_OBJECT_IDS       GAME_VAR(uint16_t *, 0x009A4124)   /* the object id of each cell (a pointer at 0x9A4124) */
 #define PILE_CAPACITY         8                                  /* the most items a pile holds */
 /* the cell arrays the constructor marks (the original's 0x681E04 and 0x681CF0 are byte arrays by the cell index; their names
    are not known) and the cells per row (0x6829A8) */
-#define CELL_FLAGS_681E04     GAME_VAR(uint8_t *, 0x00681E04)
-#define CELL_FLAGS_681CF0     GAME_VAR(uint8_t *, 0x00681CF0)
 
 /* The calls to the original helpers, each with its original address and convention. */
 /* 0x41BBF0 (thiscall, no arguments; ret 0): the sub-object at +0x5C (0x21 bytes zeroed) */
@@ -95,8 +92,8 @@ CPile *CPile::Construct(int x, int y, uint8_t pileKindArg, int amount, uint8_t r
     pos = game::map::MapPosition::Pack(x, y);
     unsigned cell = CellIndex();
     CALL_SET_CELL_WORD(cell, id);
-    CELL_FLAGS_681E04[cellIndex] = (uint8_t)(CELL_FLAGS_681E04[cellIndex] | 7);
-    CELL_FLAGS_681CF0[cellIndex] = (uint8_t)(CELL_FLAGS_681CF0[cellIndex] | 2);
+    game::map::Landscape::Get().StepFlags()[cellIndex] = (uint8_t)(game::map::Landscape::Get().StepFlags()[cellIndex] | 7);
+    game::map::Landscape::Get().CellFlags()[cellIndex] = (uint8_t)(game::map::Landscape::Get().CellFlags()[cellIndex] | 2);
     CountAmount(amount, 0);
     /* the role's slot 9 with this (no null check, as the original: the creator always passes a role) */
     ((void (CC_THISCALL *)(void *, CPile *))VFUNC(role, 9))(role, this);
@@ -148,7 +145,7 @@ void CPile::CountAmount(int amount, int sector)
         return;
     if (sector <= 0) {
         unsigned cell = CellIndex();
-        unsigned id = CELL_OBJECT_IDS[cell];
+        unsigned id = game::map::Landscape::Get().TerritoryIndex()[cell];
         sector = ::game::map::TileRecord::At(id).EcoSector();
         if (sector <= 0)
             return;

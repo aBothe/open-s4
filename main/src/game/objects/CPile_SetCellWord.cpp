@@ -4,6 +4,7 @@
  */
 #include "s4.h"
 #include "game/objects/CPile.hpp"
+#include "game/map/Landscape.hpp"
 
 namespace game::simulation {
 
@@ -12,11 +13,11 @@ namespace game::simulation {
    (flags & 0xFA) | 2 and bit 0x2 of 0x681CF0 is cleared. */
 void CPile::SetCellWord(unsigned cell, int id)
 {
-    uint16_t *const store = GAME_VAR(uint16_t *, 0x006829A4);
+    uint16_t *const store = game::map::Landscape::Get().ObjectStore();
     store[cell] = static_cast<uint16_t>(id);
 
-    uint8_t *const flags = GAME_VAR(uint8_t *, 0x00681E04);
-    uint8_t *const bits2 = GAME_VAR(uint8_t *, 0x00681CF0);
+    uint8_t *const flags = game::map::Landscape::Get().StepFlags();
+    uint8_t *const bits2 = game::map::Landscape::Get().CellFlags();
     if (id > 0) {
         flags[cell] = static_cast<uint8_t>(flags[cell] | 0x07);
         bits2[cell] = static_cast<uint8_t>(bits2[cell] | 0x02);

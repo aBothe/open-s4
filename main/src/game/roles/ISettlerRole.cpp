@@ -64,9 +64,7 @@ using game::simulation::CObjectList;
 
 /* game globals of the base release (the same as the piles' records, see game/roles/piles/PileConstants.hpp) */
 /* the index of each map cell's TileRecord (index = cell) */
-#define SETTLER_CELL_IDS         PILE_CELL_IDS
 /* the eco sectors by index (CEcoSectorManager's g_ecoSectorObjects) */
-#define SETTLER_CELL_FLAGS       GAME_VAR(uint8_t *, 0x00681CF0)   /* one flag byte per cell; 0x20 = marked */
 
 namespace game {
 namespace roles {
@@ -324,9 +322,9 @@ bool ISettlerRole::FindCellNear(const game::simulation::ObjectBase *from, int in
 
         const int startCell = startY * width + startX;
         const int cell = ny * width + nx;
-        if (::game::map::TileRecord::At(SETTLER_CELL_IDS[startCell]).EcoSector() != ::game::map::TileRecord::At(SETTLER_CELL_IDS[cell]).EcoSector())
+        if (::game::map::TileRecord::At(game::map::Landscape::Get().TileIds()[startCell]).EcoSector() != ::game::map::TileRecord::At(game::map::Landscape::Get().TileIds()[cell]).EcoSector())
             continue;
-        if (SETTLER_CELL_FLAGS[cell] & 0x77)
+        if (game::map::Landscape::Get().CellFlags()[cell] & 0x77)
             continue;
 
         prevPos = (ny << 16) + nx;
@@ -431,19 +429,19 @@ uint8_t ISettlerRole::ReleaseBase(game::simulation::ObjectBase *settler, int val
         /* the cell index: the signed y times the map width, plus x (the low word) */
         game::map::MapPosition at(targetPos);
         int cell = game::map::Landscape::Get().Index(at);
-        SETTLER_CELL_FLAGS[cell] &= 0xDF;
+        game::map::Landscape::Get().CellFlags()[cell] &= 0xDF;
     }
 
     /* the original calls ObjectBase::CellIndex here and discards the result (a pure computation: left out) */
     if (settler->FlagClass() == 0) {
-        if (::game::map::TileRecord::At(SETTLER_CELL_IDS[settler->CellIndex()]).OwningPlayer() != (uint32_t)(settler->byte20 >> 4)) {
+        if (::game::map::TileRecord::At(game::map::Landscape::Get().TileIds()[settler->CellIndex()]).OwningPlayer() != (uint32_t)(settler->byte20 >> 4)) {
             /* mismatch: the settler becomes a flee role (the role's memory is 0x2C bytes) */
             void *mem = operator new(0x2C);
             auto *flee = mem != nullptr ? S4R_CFleeRole_Construct(reinterpret_cast<game::roles::settlers::CFleeRole *>(mem)) : nullptr;
             S4R_CSettler_AssignFleeRole(reinterpret_cast<game::simulation::CSettler *>(settler), flee != nullptr ? 1 : 0, flee);
             return 1;
         }
-        uint16_t cellId = SETTLER_CELL_IDS[settler->CellIndex()];
+        uint16_t cellId = game::map::Landscape::Get().TileIds()[settler->CellIndex()];
         if (settler->HasNoFlag(ObjectFlags::InCellList)) {
             game::ecosector::CEcoSector *sector = game::ecosector::CEcoSectorManager::Instance().slots[::game::map::TileRecord::At(cellId).EcoSector()];
             sector->Push(settler->type, settler->id);
@@ -858,7 +856,6 @@ ISettlerRole *ISettlerRole::ScalarDeleting(unsigned flags)
    are the step flags, its low nibble a direction (0 to 5) */
 #define ORIG_454550(s)          ((uint8_t (CC_THISCALL *)(void *))0x00454550)(s)
 /* the cell flag bytes of the walk jobs (one per cell; the low 3 bits are tested) */
-#define SETTLER_STEP_CELLS      GAME_VAR(uint8_t *, 0x00681E04)
 #define STEP_FLAG_RELEASE_STEP  0x20   /* slot 9 */
 #define STEP_FLAG_RELEASE       0x40   /* slot 16 with -1 */
 
@@ -883,7 +880,7 @@ void ISettlerRole::BaseStepBody(game::simulation::ObjectBase *settler)
     if (settler->settlerKind == SettlerKind::Carrier || settler->settlerKind == SettlerKind::Donkey) {
         const game::map::MapPosition at(settler->pos);
         const int cell = at.Y() * game::map::Landscape::Get().Size() + (uint16_t)at.X();
-        const unsigned kind = SETTLER_STEP_CELLS[cell] & 7;
+        const unsigned kind = game::map::Landscape::Get().StepFlags()[cell] & 7;
         if (kind == 1) {
             duration = 8;
             settler->RegisterForLogicUpdate(8);

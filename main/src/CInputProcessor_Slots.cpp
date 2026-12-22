@@ -3759,8 +3759,8 @@ static uint32_t FindOwnedObjectAtCursor458000(void)
     int32_t x = 0;
     int32_t y = 0;
     S4R_CStateGame_DividedPoint4CA970(reinterpret_cast<uint8_t *>(game::states::game::CStateGame::Current()), &x, &y);
-    const uint32_t width = *reinterpret_cast<const uint32_t *>(0x006829A8u);
-    const uint16_t *grid = *reinterpret_cast<const uint16_t *const *>(0x00681DFCu);
+    const uint32_t width = static_cast<uint32_t>(game::map::Landscape::Get().Size());
+    const uint16_t *grid = game::map::Landscape::Get().TileIds();
     const uint32_t player = game::CPlayerManager::LocalPlayer();
     uint32_t index = 0;
     for (const int8_t *offset = reinterpret_cast<const int8_t *>(0x0066E6EDu);
@@ -4510,8 +4510,8 @@ uint32_t CC_THISCALL S4R_LinkBlockNode4B19E0(uint8_t *self, uint8_t *src)
    0x681DFC (row width 0x6829A8); the 20-byte records at 0x9040FC are equal when their first words match; the result is 1 or 0. */
 static uint32_t GridCellRecord4B17F0(uint32_t position)
 {
-    const int32_t width = *reinterpret_cast<const int32_t *>(0x006829A8u);
-    const uint16_t *const map = *reinterpret_cast<const uint16_t *const *>(0x00681DFCu);
+    const int32_t width = game::map::Landscape::Get().Size();
+    const uint16_t *const map = game::map::Landscape::Get().TileIds();
     const int32_t y = static_cast<int32_t>(position) >> 16;
     const uint32_t x = position & 0xFFFFu;
     const int32_t index = y * width + static_cast<int32_t>(x);
@@ -5014,7 +5014,7 @@ static int32_t S4R_RecordOwner428440(uint32_t index)
 /* True when none of the six layer maps (dword offsets at 0x681E20..0x681E34 from the flags map) has flag 0x5F at the cell. */
 static bool S4R_LayersClear428440(int32_t cell)
 {
-    uint8_t *const flags = *reinterpret_cast<uint8_t *const *>(0x00681CF0u);
+    uint8_t *const flags = game::map::Landscape::Get().CellFlags();
     for (uintptr_t addr = 0x00681E20u; addr < 0x00681E38u; addr += 4u) {
         const int32_t offset = *reinterpret_cast<const int32_t *>(addr);
         if ((flags[offset + cell] & 0x5Fu) != 0u) {
@@ -5038,11 +5038,11 @@ static bool S4R_LayersClear428440(int32_t cell)
    -1 without writing. The mask test goes through the virtual slot +0x40 of the object at [0x5F916C] (the same slot as 0x523020). */
 int32_t CC_STDCALL S4R_SiteSearch428440(int32_t x, int32_t y, int32_t player, int32_t kind, int32_t state)
 {
-    const int32_t width = *reinterpret_cast<const int32_t *>(0x006829A8u);
+    const int32_t width = game::map::Landscape::Get().Size();
     const int32_t last = width - 1;
-    uint8_t *const flags = *reinterpret_cast<uint8_t *const *>(0x00681CF0u);
-    uint8_t *const terrain = *reinterpret_cast<uint8_t *const *>(0x006829A0u);
-    const uint16_t *const ownerWords = *reinterpret_cast<const uint16_t *const *>(0x009A4124u);
+    uint8_t *const flags = game::map::Landscape::Get().CellFlags();
+    uint8_t *const terrain = game::map::Landscape::Get().Bytes();
+    const uint16_t *const ownerWords = game::map::Landscape::Get().TerritoryIndex();
     const uint16_t *const shapeWords = *reinterpret_cast<const uint16_t *const *>(0x00A094C8u);
     const int32_t cell0 = y * width + x;
 
@@ -5079,7 +5079,7 @@ int32_t CC_STDCALL S4R_SiteSearch428440(int32_t x, int32_t y, int32_t player, in
         return -1;
     }
     /* Object table entries read by the mask tests (20 bytes each): the owner low nibble. */
-    uint16_t *const objectWords = *reinterpret_cast<uint16_t *const *>(0x00681DFCu);
+    uint16_t *const objectWords = game::map::Landscape::Get().TileIds();
 
     for (int32_t j = jLow; j <= jHigh; ++j) {
         const uint32_t entry = static_cast<uint32_t>(table[j]) + 83u * b;
@@ -5454,14 +5454,14 @@ uint32_t CC_CDECL S4R_CursorIndex4A1D00(void)
     uint32_t y = 0;
     const uintptr_t self = reinterpret_cast<uintptr_t>(game::states::game::CStateGame::Current());
     ((void(CC_THISCALL *)(void *, uint32_t *, uint32_t *))0x004CA970u)(reinterpret_cast<void *>(self), &x, &y);
-    const uint32_t width = *reinterpret_cast<const uint32_t *>(uintptr_t(0x006829A8u));
+    const uint32_t width = static_cast<uint32_t>(game::map::Landscape::Get().Size());
     if (!(x < width && y < width)) {
         S4R_NO_TAIL_JUMP();
         return 0;
     }
     const uint32_t count = *reinterpret_cast<const uint16_t *>(uintptr_t(0x0066E5FAu));
-    const uint8_t *const cells = *reinterpret_cast<const uint8_t *const *>(uintptr_t(0x009A4124u));
-    const uint8_t *const objects = *reinterpret_cast<const uint8_t *const *>(uintptr_t(0x00681DFCu));
+    const uint8_t *const cells = reinterpret_cast<const uint8_t *>(game::map::Landscape::Get().TerritoryIndex());
+    const uint8_t *const objects = reinterpret_cast<const uint8_t *>(game::map::Landscape::Get().TileIds());
     for (uint32_t i = 0; i <= count; ++i) {
         const int8_t dx = *reinterpret_cast<const int8_t *>(uintptr_t(0x0066E6ECu + 4u * i));
         const int8_t dy = *reinterpret_cast<const int8_t *>(uintptr_t(0x0066E6EDu + 4u * i));

@@ -14,6 +14,7 @@
 #include "game/objects/ObjectKind.hpp"
 #include "game/TaskEntryList.hpp"
 #include "game/map/CellObjectList.hpp"
+#include "game/map/Landscape.hpp"
 
 using game::simulation::CObjectList;
 
@@ -78,7 +79,7 @@ void CDeliverPileRole::DeliverStep(game::simulation::CPile *pile)
         return;
     if (pile->byte47 + pile->amountByte < 8) {
         unsigned cell = S4R_ObjectBase_CellIndex(reinterpret_cast<game::simulation::ObjectBase *>(pile));
-        unsigned id = PILE_CELL_IDS[cell];
+        unsigned id = game::map::Landscape::Get().TileIds()[cell];
         unsigned index = PileTargetIndex(id);
         if (index == 0)
             return;

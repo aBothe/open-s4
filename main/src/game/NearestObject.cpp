@@ -50,7 +50,7 @@ bool Predicate(ObjectBase *obj)
 ObjectBase *FindNearestObject(int mode, uint32_t arg2, uint32_t arg3, int col, int row)
 {
     const int32_t width = game::map::Landscape::Get().Size();
-    const uint16_t *cells = *reinterpret_cast<uint16_t *const *>(0x00681DFC);
+    const uint16_t *cells = game::map::Landscape::Get().TileIds();
 
     /* the query cell's key: the sector of the TileRecord of its cell word */
     const uint16_t queryWord = cells[static_cast<uint32_t>(row * width + col)];

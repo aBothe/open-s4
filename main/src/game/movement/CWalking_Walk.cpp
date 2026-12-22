@@ -39,8 +39,6 @@ namespace game {
 namespace movement {
 
 /* the tables of the cells and of the objects (the same addresses as in CWalking.cpp) */
-#define WALK_CELL_FLAGS_TABLE (*(uint8_t **)0x00681CF0)
-#define WALK_CELL_RECORD_TABLE (*(uint16_t **)0x00681DFC)
 #define WALK_CELL_WORD    (*(uint16_t **)0x00A094C8)   /* a word per cell (the ship word of game::movement::CAStar64Ship) */
 #define WALK_GOAL_STEPS   ((int *)0x005F7FC8)          /* the six packed steps (y << 16 | x) of a direction */
 
@@ -91,7 +89,7 @@ static bool WaypointNear(CWalking *w, game::map::MapPosition arg)
     if (d != 1)
         return false;
     const game::map::CellIndex cell = CWalking::CellOf(w->waypoint);
-    if ((WALK_CELL_FLAGS_TABLE[cell] & 1) != 0)
+    if (((game::map::Landscape::Get().CellFlags())[cell] & 1) != 0)
         return false;
     int cost = ::game::map::Landscape::Get().CellWords()[cell];
     if (cost == 0)

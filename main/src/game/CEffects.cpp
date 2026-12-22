@@ -20,7 +20,6 @@ namespace {
 
 /* the game's global values used by the effects (addresses of the S4_Main.exe image) */
 const uint32_t kDrawHandlerTableAddr = 0x00650070u;      /* the draw handler of kind k: the dword at this + 4 * k */
-const uint32_t kResourceBoundAddr = 0x006829A8u;         /* the exclusive bound of the map positions of PlaceResourceEntry */
 const uint32_t kSettlerRecordsAddr = 0x007D19B4u;        /* the settler records: 48 bytes each; race at +0, flag at +0x10 */
 const uint32_t kSettlerRecordSize = 48u;
 const uint32_t kSettlerFlagOffset = 0x10u;
@@ -927,7 +926,7 @@ uint32_t CEffects::AddEntry(uint32_t frame, int32_t x, int32_t y)
 /* 0x4A3750 (see the header): a resource effect when the position is inside the bound and the free list is not empty */
 int32_t CEffects::PlaceResourceEntry(int32_t resource, int32_t a2, int32_t x, int32_t y, int32_t tickOffset, int32_t frameOverride, int32_t flag)
 {
-    const uint32_t bound = GAME_VAR(uint32_t, kResourceBoundAddr);
+    const uint32_t bound = static_cast<uint32_t>(game::map::Landscape::Get().Size());
     if (static_cast<uint32_t>(x) < bound && static_cast<uint32_t>(y) < bound) {
         const uint32_t index = FreeListHead();
         if (index != 0) {

@@ -15,6 +15,7 @@
 #include "game/ai/CAIMain.hpp"
 #include "resources/CGfxManager.hpp"
 #include "game/ecosector/CEcoSectorManager.hpp"
+#include "game/map/Landscape.hpp"
 
 using game::simulation::SettlerKind;
 
@@ -663,8 +664,8 @@ uint32_t game::roles::buildings::CBuildingSiteRole::OwnerCellRecordWord()
     const int32_t pos = static_cast<game::simulation::CBuilding *>(owner)->point4C;
     const int32_t x = pos & 0xFFFF;
     const int32_t y = pos >> 16;
-    const int32_t cell = y * GAME_VAR(int32_t, 0x006829A8) + x;
-    const uint16_t id = (*reinterpret_cast<const uint16_t *const *>(0x009A4124))[cell];
+    const int32_t cell = y * game::map::Landscape::Get().Size() + x;
+    const uint16_t id = (game::map::Landscape::Get().TerritoryIndex())[cell];
     return *reinterpret_cast<const uint32_t *>(0x009040FC + 20u * id) >> 16;
 }
 

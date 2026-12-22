@@ -5,6 +5,7 @@
 #include "game/map/TileRecord.hpp"
 #include "game/ecosector/CEcoBlockQueue.hpp"
 #include "game/ecosector/CEcoSectorManager.hpp"
+#include "game/map/Landscape.hpp"
 
 namespace game::ecosector {
 
@@ -18,7 +19,6 @@ constexpr uint32_t kPassableBits = 0x00832828u;
 /* the cell entry words at 0x83DC2C + 4 * ((y << 6) + x) */
 constexpr uint32_t kCellEntries = 0x0083DC2Cu;
 /* the map size global both block counts are read from */
-constexpr uint32_t kMapSizeGlobal = 0x006829A8u;
 
 /* the passability bit of an owner: (1 << s) >> 1 for the shift s at +0x12 of the owner's table entry (the low byte of the result,
    as the tests use it). False when the owner has no entry (the original returns early there). */
@@ -54,7 +54,7 @@ bool CEcoBlockQueue::IsEmpty() const
 void CEcoBlockQueue::Init(uint32_t ownerValue)
 {
     owner = ownerValue;
-    const int32_t size = *reinterpret_cast<const int32_t *>(kMapSizeGlobal);
+    const int32_t size = game::map::Landscape::Get().Size();
     blocksX = static_cast<uint8_t>(size / 16);
     blocksY = static_cast<uint8_t>(size / 16);
     FindStart();

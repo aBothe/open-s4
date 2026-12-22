@@ -119,7 +119,7 @@ CSettler *CSettler::CreateAndPlace(unsigned x, unsigned y, unsigned subType, uns
 
     if (FlagClass() == 0) {
         unsigned cell = CellIndex();
-        uint16_t cellWord = ((uint16_t *)*(void **)0x00681DFC)[cell];
+        uint16_t cellWord = ((uint16_t *)game::map::Landscape::Get().TileIds())[cell];
         unsigned sectorId = ::game::map::TileRecord::At(cellWord).EcoSector();
         if (sectorId != 0) {
             game::ecosector::CEcoSector *sector = game::ecosector::CEcoSectorManager::Instance().slots[sectorId];

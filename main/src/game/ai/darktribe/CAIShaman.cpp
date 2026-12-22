@@ -62,6 +62,7 @@ void CC_CDECL S4R_CAIShaman_SetVtableOnly()
 #include "game/ai/AIMapCells.hpp"
 #include "game/states/CStateGame.hpp"
 #include "game/ecosector/CEcoSectorManager.hpp"
+#include "game/map/Landscape.hpp"
 
 using game::simulation::DecoKind;
 
@@ -75,8 +76,6 @@ namespace {
 
 /* the cell word of each cell (a pointer at 0x681DFC, indexed by y * width + x), the cell records (20 bytes, the first object id
    of the cell at +2), the node table (id to node) and the link of a node for a kind (0x49A9A0) */
-#define AI_SHAMAN_CELL_WORDS   (*reinterpret_cast<const uint16_t *const *>(0x00681DFC))
-#define AI_SHAMAN_WIDTH        (*reinterpret_cast<const int32_t *>(0x006829A8))
 /* the first object of a kind of the building lists (thiscall on 0x6E4F80, two stack arguments, ret 8), the cell record low word
    of a cell index (cdecl, one argument), and the map width used for the cell index (a variable at 0x7D8948) */
 #define AI_SHAMAN_CELL_WIDTH     (*reinterpret_cast<const int32_t *>(0x007D8948))
@@ -179,7 +178,7 @@ uint32_t CAIShaman::NearestObject(int32_t *x0p, int32_t *y0p, uint32_t kind)
     uint32_t found = 0;
     int32_t bestDistance = 0xFFFFFF;
 
-    uint16_t cell = AI_SHAMAN_CELL_WORDS[y0 * AI_SHAMAN_WIDTH + x0];
+    uint16_t cell = (game::map::Landscape::Get().TileIds())[y0 * (game::map::Landscape::Get().Size()) + x0];
     uint16_t firstId = ::game::map::TileRecord::At(cell).EcoSector();
     if (firstId == 0)
         return 0;
@@ -288,12 +287,12 @@ uint32_t CAIShaman::FindNearby(int32_t *xp, int32_t *yp, uint32_t kind)
 {
     const int8_t *pairs = reinterpret_cast<const int8_t *>(0x0066E6EC);
     const uint8_t *dispatch = reinterpret_cast<const uint8_t *>(0x005145B8);
-    const uint16_t *cellIds = *reinterpret_cast<const uint16_t *const *>(0x006829A4);
+    const uint16_t *cellIds = game::map::Landscape::Get().ObjectStore();
 
     int32_t x0 = *xp;
     int32_t y0 = *yp;
     uint32_t count = *reinterpret_cast<const uint16_t *>(0x0066E5BE + 4 * kind);
-    uint32_t width = *reinterpret_cast<const uint32_t *>(0x006829A8);
+    uint32_t width = static_cast<uint32_t>(game::map::Landscape::Get().Size());
     uint32_t found = 0;
 
     for (uint32_t k = 0; k <= count; ++k) {

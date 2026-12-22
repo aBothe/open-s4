@@ -9,6 +9,7 @@
 #include "game/objects/CDecoObject.hpp"
 #include "game/objects/BuildOverRule.hpp"
 #include "resources/CGfxManager.hpp"
+#include "game/map/Landscape.hpp"
 
 using game::simulation::ObjectFlags;
 
@@ -16,7 +17,6 @@ namespace game::simulation {
 
 #define STONE_VTBL        ((void *)0x005C2CF4)                 /* CStone */
 #define STONE_CLASS_WORD  GAME_VAR(int, 0x00626CC4)            /* the dword returned by slot 0 */
-#define STONE_TERRAIN     GAME_VAR(uint8_t *, 0x00681E0C)      /* the terrain byte per cell (a pointer variable, see CLogic g_mapLevel) */
 
 /* 0x412730 (thiscall, no arguments; ret 0): virtual slot 0 */
 int CStone::ClassWord()
@@ -32,7 +32,7 @@ void CStone::Destruct()
     CDecoObject *deco = reinterpret_cast<CDecoObject *>(this);
     if (deco->buildOver == BuildOverRule::TooBig) {
         unsigned cell = CellIndex();
-        STONE_TERRAIN[cell] = 0;
+        game::map::Landscape::Get().LevelBytes()[cell] = 0;
     }
     deco->DestructInterface();
 }

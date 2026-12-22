@@ -9,6 +9,7 @@
 #include "game/astar/RangeTally.hpp"
 #include "game/astar/RangeCells.hpp"
 #include "game/astar/AStarTiling.hpp"
+#include "game/map/Landscape.hpp"
 
 using game::simulation::BuildingKind;
 
@@ -42,9 +43,9 @@ constexpr uint32_t kSlotMask = 0x2C / 4;    /* the team mask of the player, read
    count and sum slots is reproduced: cnt[3] is the sum[0] slot, and sum[3] is the team mask slot. */
 void RangeTally::Count(uint32_t *out, int32_t x, int32_t y, int32_t radius, int32_t player)
 {
-    const int32_t width = *reinterpret_cast<const int32_t *>(0x006829A8);
-    const uint16_t *cellRec = *reinterpret_cast<const uint16_t *const *>(0x00681DFC);
-    const uint16_t *tileA = *reinterpret_cast<const uint16_t *const *>(0x009A4124);
+    const int32_t width = game::map::Landscape::Get().Size();
+    const uint16_t *cellRec = game::map::Landscape::Get().TileIds();
+    const uint16_t *tileA = game::map::Landscape::Get().TerritoryIndex();
     const uint32_t key = SectorOfRecord(cellRec[width * y + x]);
 
     RangeCells cells;
@@ -104,9 +105,9 @@ void RangeTally::CountLinked(uint32_t *out, int32_t x, int32_t y, int32_t radius
     alignas(8) uint8_t frame[0x170] = {};
     auto at = [&frame](uint32_t off) -> uint32_t & { return *reinterpret_cast<uint32_t *>(frame + off); };
 
-    const int32_t width = *reinterpret_cast<const int32_t *>(0x006829A8);
-    const uint16_t *cellRec = *reinterpret_cast<const uint16_t *const *>(0x00681DFC);
-    const uint16_t *tileA = *reinterpret_cast<const uint16_t *const *>(0x009A4124);
+    const int32_t width = game::map::Landscape::Get().Size();
+    const uint16_t *cellRec = game::map::Landscape::Get().TileIds();
+    const uint16_t *tileA = game::map::Landscape::Get().TerritoryIndex();
     at(0x4C) = SectorOfRecord(cellRec[width * y + x]);
 
     auto *rc = reinterpret_cast<RangeCells *>(frame + 0x68);

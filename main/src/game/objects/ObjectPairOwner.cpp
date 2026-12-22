@@ -14,6 +14,7 @@
 #include "game/objects/CBuilding.hpp"
 #include "game/CObjectList.hpp"
 #include "game/map/CFogging.hpp"
+#include "game/map/Landscape.hpp"
 
 using game::simulation::ObjectFlags;
 
@@ -86,8 +87,8 @@ bool game::objects::ObjectPairOwnerCheck(void *self, uint32_t firstId)
         return false;
     }
 
-    const int32_t stride = static_cast<int32_t>(DwordAt(0x006829A8u));
-    const uint16_t *grid = reinterpret_cast<const uint16_t *>(static_cast<uintptr_t>(DwordAt(0x00681DFCu)));
+    const int32_t stride = game::map::Landscape::Get().Size();
+    const uint16_t *grid = game::map::Landscape::Get().TileIds();
     const uint32_t cellFirst = grid[CellOf(static_cast<uint32_t>(first->point4C), stride)];
     const uint32_t cellSecond = grid[CellOf(static_cast<uint32_t>(second->point4C), stride)];
     const uint32_t ownerFirst = DwordAt(0x009040FCu + 20u * cellFirst);

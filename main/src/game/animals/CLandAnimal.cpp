@@ -70,7 +70,6 @@ void CLandAnimal::RemoveFromManager(int unused)
 }
 
 #define ANIMAL_PLAYER_RECORDS  ((uint8_t *)0x007D19B4)   /* the player records, 0x30 bytes each, index 1..count */
-#define ANIMAL_CELL_FLAGS      GAME_VAR(uint8_t *, 0x00681CF0)    /* one byte per cell; bit 2 and bit 4 are used */
 
 /* 0x418F90 (thiscall, no arguments; ret 0) */
 bool CLandAnimal::ScanPlayers()
@@ -104,13 +103,13 @@ bool CLandAnimal::StateLookup(unsigned cell)
         return typeNibble;
     switch (type) {
     case 0: case 1: case 2: case 3:      /* 0x41912A: the type nibble and the cell flag 4 clear */
-        return typeNibble && ((ANIMAL_CELL_FLAGS[cell] & 4) == 0);
+        return typeNibble && ((game::map::Landscape::Get().CellFlags()[cell] & 4) == 0);
     case 4: case 5: case 6:              /* 0x419186: the type nibble only */
         return typeNibble;
     case 7:                              /* 0x419159: the cell flag bit 2 */
-        return ((ANIMAL_CELL_FLAGS[cell] >> 2) & 1) != 0;
+        return ((game::map::Landscape::Get().CellFlags()[cell] >> 2) & 1) != 0;
     case 8:                              /* 0x41916F: the inverted cell flag bit 2 */
-        return (((~ANIMAL_CELL_FLAGS[cell]) >> 2) & 1) != 0;
+        return (((~game::map::Landscape::Get().CellFlags()[cell]) >> 2) & 1) != 0;
     default:
         return typeNibble;
     }

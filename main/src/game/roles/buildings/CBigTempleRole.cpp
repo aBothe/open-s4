@@ -21,7 +21,6 @@ using game::simulation::ObjectFlags;
 /* game globals and the original functions still called (their stack cleanup as in the disassembly) */
 #define BIGTEMPLE_TYPE_ID      GAME_VAR(int, 0x0062815C)   /* the role's type id (slot 0) */
 #define BIGTEMPLE_KIND         0x11                         /* the big temple's kind number (slot 28) */
-#define BIGTEMPLE_CELL_FLAGS   GAME_VAR(uint8_t *, 0x00681CF0)    /* the table of the cell flags (a pointer, bit 1 = blocked) */
 
 #define BIGTEMPLE_TICKS_IDLE    0x1F                        /* the task number of the idle path (RegisterForLogicUpdate) */
 #define BIGTEMPLE_TICKS_NEXT    0x0E                        /* the task number when an order is set */
@@ -151,7 +150,7 @@ void CBigTempleRole::SetEntry(game::simulation::ObjectBase *obj)
 void CBigTempleRole::StartPlacement(game::simulation::ObjectBase *obj)
 {
     unsigned index = ORIG_MAP_INDEX(obj);
-    if ((BIGTEMPLE_CELL_FLAGS[index] & 1) != 0)
+    if ((game::map::Landscape::Get().CellFlags()[index] & 1) != 0)
         return;
     if (::game::map::Landscape::Get().CellWords()[index] != 0)
         return;

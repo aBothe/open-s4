@@ -34,7 +34,6 @@ using game::simulation::CObjectList;
 
 namespace game {
 namespace animals {
-#define CELL_FLAGS(i)      (GAME_VAR(uint8_t *, 0x00681CF0)[i])   /* 0x681CF0 and 0x681E08 are pointer variables */
 }
 }
 
@@ -86,7 +85,7 @@ void CAnimalManager::PlaceInBlock(int kind, int blockX, int blockY)
     for (int row = 1; row <= 14; row++) {
         for (int col = 1; col <= 14; col++) {
             int idx = base + (row - 1) * W + (col - 1);
-            if ((CELL_FLAGS(idx) & 4) != 0 && CellIsFree(idx) && (CELL_FLAGS(idx) & 1) == 0 && ::game::map::Landscape::Get().CellWords()[idx] == 0) {
+            if ((game::map::Landscape::Get().CellFlags()[idx] & 4) != 0 && CellIsFree(idx) && (game::map::Landscape::Get().CellFlags()[idx] & 1) == 0 && ::game::map::Landscape::Get().CellWords()[idx] == 0) {
                 PlaceAnimal(blockX * 0x10 + col, blockY * 0x10 + row, kind);
                 return;
             }
@@ -105,7 +104,7 @@ void CAnimalManager::PlaceRandomInBlock(int kind, int blockX, int blockY)
     int uc = (int)(game::CGameType::Running().random.Next() & 0xF);
     int ur = (int)(game::CGameType::Running().random.Next() & 0xF);
 
-    uint8_t *terrain = GAME_VAR(uint8_t *, 0x00681E0C); /* a pointer variable (the map's level bytes, see CLogic g_mapLevel) */
+    uint8_t *terrain = game::map::Landscape::Get().LevelBytes(); /* a pointer variable (the map's level bytes, see CLogic g_mapLevel) */
     for (int r = 0; r < 14; r++) {
         if (ur < 16) {
             if (ur < 2)
@@ -126,7 +125,7 @@ void CAnimalManager::PlaceRandomInBlock(int kind, int blockX, int blockY)
                 int cx = blockX * 0x10 - 1 + uc;
                 int cy = blockY * 0x10 - 2 + ur;
                 int cell = cy * W + cx;
-                if ((CELL_FLAGS(cell) & 1) == 0 && ::game::map::Landscape::Get().CellWords()[cell] == 0) {
+                if ((game::map::Landscape::Get().CellFlags()[cell] & 1) == 0 && ::game::map::Landscape::Get().CellWords()[cell] == 0) {
                     PlaceAnimal(cx, cy, kind);
                     return;
                 }
@@ -174,7 +173,7 @@ void CAnimalManager::PlaceNearObjects(int kind, int x, int y)
     int my = y1 + (y2 - y1) / 2;
     int cell = W * my + mx;
     uint8_t *terrain = game::map::Landscape::Get().Bytes(); /* the map's cells */
-    if (CellIsFree(cell) && (terrain[cell * 4 + 1] & 0xF0) == 0x10 && (CELL_FLAGS(cell) & 5) == 0 &&
+    if (CellIsFree(cell) && (terrain[cell * 4 + 1] & 0xF0) == 0x10 && (game::map::Landscape::Get().CellFlags()[cell] & 5) == 0 &&
         ::game::map::Landscape::Get().CellWords()[cell] == 0)
         PlaceAnimal(mx, my, kind);
 }

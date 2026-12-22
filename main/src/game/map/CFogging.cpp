@@ -34,7 +34,6 @@ using game::map::CFogging;
 using game::map::FogCell;
 using game::map::FogRule;
 
-#define MAP_WIDTH (::game::map::Landscape::Get().Size()) /* the map width in cells (the map is square) */
 
 /* the game's free (cdecl, one argument), see CAIAgent.cpp */
 static void GameFree(void *p)
@@ -69,7 +68,7 @@ void CFogging::Reset()
    FogRuleNone with a grid, see every cell. No grid: nothing is visible. */
 bool CFogging::IsCellVisible(int x, int y)
 {
-    const int W = MAP_WIDTH;
+    const int W = (::game::map::Landscape::Get().Size());
     if ((unsigned)x >= (unsigned)W || (unsigned)y >= (unsigned)W)
         return false;
     if (cells == NULL)
@@ -116,7 +115,7 @@ void CFogging::AttachGrid(FogCell *grid, uint8_t *levels)
 static bool HeapBlockKeyOk(const void *block)
 {
     const uint32_t *d = static_cast<const uint32_t *>(block);
-    const uint32_t W        = (uint32_t)MAP_WIDTH;
+    const uint32_t W        = (uint32_t)(::game::map::Landscape::Get().Size());
     const uint32_t base     = GAME_VAR(uint32_t, 0x008076C8);
     const uint32_t expected = ((((W << 4) + base) << 4)) + 0x9745935u;
     return (d[0] ^ 0x90909090u) == expected;
@@ -126,7 +125,7 @@ static bool HeapBlockKeyOk(const void *block)
    width when the slice would go past it. */
 static void SliceRows(int index, int count, int *start, int *end)
 {
-    const int W    = MAP_WIDTH;
+    const int W    = (::game::map::Landscape::Get().Size());
     const int size = (int)((unsigned)W / (unsigned)count);
     const int s    = size * index;
     const int e    = s + size;
@@ -162,7 +161,7 @@ void CFogging::SwitchRowStep()
         unknownFlag4C = unknownFlag4D;
         unknownFlag4E = 0;
         ClearSectorLevels();
-        CopyLevelRows(0, MAP_WIDTH);
+        CopyLevelRows(0, (::game::map::Landscape::Get().Size()));
     }
     SweepSectors();
     const int fade = reinterpret_cast<int>(engine::IGfxEngine::Current());
@@ -237,7 +236,7 @@ void CFogging::SweepSectors()
 {
     if (byte34 == 0)
         return;
-    const int B = MAP_WIDTH >> 4;
+    const int B = (::game::map::Landscape::Get().Size()) >> 4;
     while (sectorRow3C < B) {
         if (!ScanSector((int)sectorCol38, sectorRow3C))
             return;
@@ -252,7 +251,7 @@ void CFogging::SweepSectors()
 /* 0x51a4c0 (ret 8) */
 bool CFogging::ScanSector(int col, int row)
 {
-    const int W = MAP_WIDTH;
+    const int W = (::game::map::Landscape::Get().Size());
     const int B = W >> 4;
     const int dA = (col + 1 < B - col) ? col + 1 : B - col;
     const int dB = (row + 1 < B - row) ? row + 1 : B - row;
@@ -263,7 +262,7 @@ bool CFogging::ScanSector(int col, int row)
     const int limit = T > 0x50 ? 0x50 : T;
 
     const uint8_t *landscape = game::map::Landscape::Get().Bytes(); /* 4 bytes per cell, byte 1 = ground type */
-    const uint8_t *flags     = GAME_VAR(uint8_t *, 0x00681CF0); /* bit 0 of a cell's flag byte */
+    const uint8_t *flags     = game::map::Landscape::Get().CellFlags(); /* bit 0 of a cell's flag byte */
     int count = 0;
     for (int y = row * 16; y < row * 16 + 16; y++) {
         for (int x = col * 16; x < col * 16 + 16; x++) {
@@ -283,7 +282,7 @@ bool CFogging::ScanSector(int col, int row)
 /* 0x51a7a0 (ret 8) */
 void CFogging::ClearSecondaryRows(int startRow, int endRow)
 {
-    const int W = MAP_WIDTH;
+    const int W = (::game::map::Landscape::Get().Size());
     for (int i = startRow * W; i < endRow * W; i++)
         cellLevels[i] &= 0xC7;
 }
@@ -291,7 +290,7 @@ void CFogging::ClearSecondaryRows(int startRow, int endRow)
 /* 0x51ab30 (ret 8). The original is MMX code on eight-byte groups; this is the same per-byte logic. */
 void CFogging::RefreshRows(int startRow, int endRow)
 {
-    const int W = MAP_WIDTH;
+    const int W = (::game::map::Landscape::Get().Size());
     const int groups = W >> 3;
     int minRow  = firstChangedRow;
     int lastRow = switchRow;
@@ -347,7 +346,7 @@ void CFogging::RefreshRows(int startRow, int endRow)
 /* 0x51a650 (ret 4): the level of every cell: 7 for a zero argument, else 0; the state's bits 6-7 are kept */
 void CFogging::FillLevels(int arg)
 {
-    const int n = MAP_WIDTH * MAP_WIDTH;
+    const int n = (::game::map::Landscape::Get().Size()) * (::game::map::Landscape::Get().Size());
     if (cells == NULL)
         return;
     const uint8_t level = arg ? 0 : 7;
@@ -398,7 +397,7 @@ void CFogging::StoreHeapBlock28Key(uint32_t seed)
 {
     if (heapBlock28 == NULL)
         return;
-    const uint32_t width = (uint32_t)MAP_WIDTH;
+    const uint32_t width = (uint32_t)(::game::map::Landscape::Get().Size());
     const uint32_t base  = GAME_VAR(uint32_t, 0x008076C8);
     uint32_t first = ((width << 4) + base) << 4;
     first += (seed & 0xFFu) * 0x9745935u;
@@ -437,7 +436,7 @@ void CFogging::SetByte34(uint32_t value)
 /* 0x51a450 (ret 0): signed compare of the sector row with the width / 16 */
 bool CFogging::SectorRowsDone()
 {
-    const int rows = MAP_WIDTH >> 4;
+    const int rows = (::game::map::Landscape::Get().Size()) >> 4;
     return sectorRow3C >= rows;
 }
 
@@ -510,7 +509,7 @@ void CC_THISCALL S4R_CFogging_AddRevealRecord(CFogging *self, uint32_t value1, u
    and the end dword 0x6eabcbff for tag 7. */
 void CFogging::ReadState(void *stream)
 {
-    const uint32_t n = (uint32_t)(MAP_WIDTH * MAP_WIDTH);
+    const uint32_t n = (uint32_t)((::game::map::Landscape::Get().Size()) * (::game::map::Landscape::Get().Size()));
     uint8_t *buf = util::NewBytes<uint8_t>(n);
     STREAM_READ(stream, buf, n);
     for (uint32_t i = 0; i < n; i++)
@@ -579,7 +578,7 @@ void CFogging::ReadState(void *stream)
    then the level as one byte; the other three bytes of that dword were the stack's (unset) bytes, and are written as 0. */
 void CFogging::WriteState(void *stream)
 {
-    const uint32_t n = (uint32_t)(MAP_WIDTH * MAP_WIDTH);
+    const uint32_t n = (uint32_t)((::game::map::Landscape::Get().Size()) * (::game::map::Landscape::Get().Size()));
     uint8_t *buf = util::NewBytes<uint8_t>(n);
     for (uint32_t i = 0; i < n; i++)
         buf[i] = (uint8_t)(cells[i].state & 0x3F);
@@ -671,7 +670,7 @@ void CC_THISCALL S4R_CFogging_Destruct(CFogging *self) { self->Destruct(); }
 void CFogging::Spread(int x, int y)
 {
     const int count = GAME_VAR(uint16_t, 0x0066E5D6);
-    const int W = MAP_WIDTH;
+    const int W = (::game::map::Landscape::Get().Size());
     for (int k = 0; k < count; k++) {
         const uint32_t entry = 0x0066E6F0u + 4u * (uint32_t)k;
         const int dx = GAME_VAR(int8_t, entry);
@@ -688,7 +687,7 @@ void CFogging::Spread(int x, int y)
    (dx at byte 0, dy at byte 1, level at byte 2 of each entry). */
 void CFogging::Stamp(int x, int y, uint32_t level)
 {
-    const int W = MAP_WIDTH;
+    const int W = (::game::map::Landscape::Get().Size());
     const int local = ::game::PlayerTable::Get().LocalPlayer();
     const uint32_t owner = unknownFlag4C != 0
         ? ((1u << (local & 31)) >> 1)
@@ -738,7 +737,7 @@ void CFogging::Stamp(int x, int y, uint32_t level)
 /* 0x51a7d0 (ret 0xC). Table reads as in the disassembly: the entries (dx, dy) are bytes, the counts are words. */
 void CFogging::SightRing(int x, int y, uint32_t ring)
 {
-    const int W = MAP_WIDTH;
+    const int W = (::game::map::Landscape::Get().Size());
     const uint32_t count = GAME_VAR(uint16_t, 0x0066E5BE + 4u * ring);
 
     /* the clearing pass: count + 1 entries from 0x66E6EC (dx at +0, dy at +1) */
@@ -876,7 +875,7 @@ void CFogging::ObjectSight(game::simulation::ObjectBase *obj, uint32_t owner)
    selecting the owner bit (the same owner as ObjectSightPass). */
 void CFogging::ClearSectorLevels()
 {
-    const int W = MAP_WIDTH;
+    const int W = (::game::map::Landscape::Get().Size());
     uint8_t *levels = cellLevels;
     for (int i = 0; i < W * W; i++)
         levels[i] = 7;
@@ -886,7 +885,7 @@ void CFogging::ClearSectorLevels()
         ? ((1u << (local & 31)) >> 1)
         : GAME_VAR(uint32_t, 0x00807700 + 4u * (uint32_t)local);
     const int B = W >> 4;
-    const uint16_t *objectIds = (const uint16_t *)GAME_VAR(uint32_t, 0x009A4124);
+    const uint16_t *objectIds = game::map::Landscape::Get().TerritoryIndex();
 
     /* phase 1: the cells of the owner's blocks, whose tile record bit the owner has, lose their level */
     for (int r = 0; r < B; r++) {
@@ -950,7 +949,7 @@ void CFogging::ClearSectorLevels()
 /* 0x51a760 (ret 8) */
 void CFogging::CopyLevelRows(int start, int end)
 {
-    const int W = MAP_WIDTH;
+    const int W = (::game::map::Landscape::Get().Size());
     for (int i = start * W; i < end * W; i++) {
         const uint8_t level = cellLevels[i];
         cellLevels[i] = (uint8_t)((level & 7) | ((level << 3) & 0xFF));
@@ -960,7 +959,7 @@ void CFogging::CopyLevelRows(int start, int end)
 /* 0x51acd0 (ret 0) */
 void CFogging::CopyLevelsToGrid()
 {
-    const int W = MAP_WIDTH;
+    const int W = (::game::map::Landscape::Get().Size());
     const int n = W * W;
     for (int i = 0; i < n; i++) {
         const uint8_t orig = cellLevels[i];
@@ -974,7 +973,7 @@ void CFogging::CopyLevelsToGrid()
 /* 0x51b080 (vfunc 0x10, ret 0) */
 void CFogging::Update()
 {
-    const int W = MAP_WIDTH;
+    const int W = (::game::map::Landscape::Get().Size());
     ClearSectorLevels();
     CopyLevelRows(0, W);
     for (int k = 0; k < 32; k++)

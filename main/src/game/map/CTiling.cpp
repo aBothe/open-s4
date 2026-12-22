@@ -158,7 +158,7 @@ uint32_t game::map::CTiling::SectorOfEcoSector(int32_t ecoSector)
     if (!PositionOfEcoSectorXY(ecoSector, &x, &y))
         return 0;
     const int32_t width = game::map::Landscape::Get().Size();
-    const uint16_t *cellWords = *reinterpret_cast<const uint16_t *const *>(0x00681DFC);
+    const uint16_t *cellWords = game::map::Landscape::Get().TileIds();
     const uint16_t cellWord = cellWords[y * width + x];
     return TileRecord::At(cellWord).Sector();
 }
@@ -966,7 +966,7 @@ uint32_t CC_CDECL S4R_CTiling_BlockOwners(int32_t x, int32_t y)
    (0x832829), which read the owner bytes of the neighbours. The count of blocks per side is the map size shifted by 4. */
 void game::map::CTiling::RebuildBlockTables()
 {
-    const int32_t blocks = GAME_VAR(int32_t, 0x006829A8u) >> 4;
+    const int32_t blocks = game::map::Landscape::Get().Size() >> 4;
     for (uint32_t i = 0; i < 0x840u; ++i) {
         GAME_VAR(uint32_t, 0x008327A8u + 4u * i) = 0;
     }

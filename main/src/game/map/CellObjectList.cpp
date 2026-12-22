@@ -14,6 +14,7 @@
 #include "game/CObjectList.hpp"
 #include "game/objects/ObjectBase.hpp"
 #include "game/ecosector/CEcoSectorManager.hpp"
+#include "game/map/Landscape.hpp"
 
 using game::simulation::ObjectFlags;
 
@@ -46,7 +47,7 @@ uint32_t CallSlot15(void *self, uint32_t id)
 /* the list table for a cell: the record of the cell word's 20 bytes; a zero count means no list (returns null) */
 void *ListForCell(uint32_t cell, uint32_t &count)
 {
-    const uint16_t *cells = *reinterpret_cast<uint16_t *const *>(0x00681DFC);
+    const uint16_t *cells = game::map::Landscape::Get().TileIds();
     const uint16_t word = cells[cell];
     count = ::game::map::TileRecord::At(word).EcoSector();
     if (count == 0)
