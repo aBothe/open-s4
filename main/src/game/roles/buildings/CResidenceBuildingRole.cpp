@@ -167,12 +167,7 @@ void CResidenceBuildingRole::NoOp23(int a, int b)
    frame read a null entry (crash in GfxEngine.dll, found with the building test map). */
 void CResidenceBuildingRole::BaseStepThrough(game::simulation::CBuilding *building, int arg2)
 {
-    ((void (CC_THISCALL *)(void *, game::simulation::CBuilding *))VFUNC(this, 4))(this, building);
-    int      kind = building->RaceIndex();
-    uint16_t word = building->type;
-    resources::CGfxManager *gfx = resources::CGfxManager::Current();
-    void    *sub = jobs;
-    GetBuildingImage(gfx, reinterpret_cast<void *>(static_cast<uintptr_t>(arg2)), kind, (int)word, 1, sub);
+    DrawBuilding(building, reinterpret_cast<void *>(static_cast<uintptr_t>(arg2)));
 }
 
 /* 0x4374E0 (thiscall, one argument: the stream; ret 4): virtual slot 1, the dump. The base dump is IBuildingRole::Dump (0x429070);
