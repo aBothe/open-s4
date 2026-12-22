@@ -13,15 +13,7 @@
  * there, which is S[(N - pushed) / 4]. The places are noted where they occur: after 0x18C2425A the original reads
  * [esp+0x30] before its `add esp,0x14`, which is S[0x1C / 4].
  *
- * Calls:
- *   0x18C2E8CB  SoftwareTriangle::Draw: cdecl, five stack arguments, the caller pops (add esp,0x14 after each call);
- *               the convention is from its own prologue and its ret (see SoftwareTriangle.cpp).
- *   [obj+0x64]  (object at [edi+0x14], and the object at [edi+eax*4+0x48] for the tail block): a COM method called with
- *               this and five more dwords pushed, no add esp after the call: stdcall (inferred from the call sites only).
- *   [obj+0x44]  a COM method called with this in ecx and no stack arguments: thiscall (inferred from the call site only).
- *   [obj+0x8C]  a COM method called with this, 0 and eax pushed, no add esp after the call: stdcall (inferred from the call
- *               site only).
- *   0x18C0FC80  ReportError(hr, what), cdecl (GfxEngineGlobals.hpp).
+ * Calls: TextureBatch::Switch for the steps that draw the batch and change the texture.
  *
  * Floating point. The fild/fadd/fstp/fld/fst/fxch sequences are emulated with float values in a small local stack fp[]
  * (the x87 stack of this range). The original's precision control is set once by the body; every operation stores into a
@@ -35,11 +27,10 @@
 
 #include "engine/gfxengine/GfxEngineGlobals.hpp"
 #include "engine/gfxengine/GfxDevice.hpp"
-#include "engine/gfxengine/landscape/Triangles.hpp"
 #include "engine/gfxengine/landscape/Body.hpp"
 #include "engine/gfxengine/landscape/BodyMath.hpp"
 #include "engine/gfxengine/landscape/Globals.hpp"
-#include "engine/gfxengine/landscape/SoftwareTriangle.hpp"
+#include "engine/gfxengine/landscape/TextureBatch.hpp"
 
 namespace engine::gfxengine::landscape {
 
@@ -48,7 +39,6 @@ namespace {
 /* memory at a 32-bit address held in a register (the original's [reg+N]) */
 static inline uint32_t Rd32(uint32_t a) { return *(const uint32_t *)(uintptr_t)a; }
 static inline void Wr32(uint32_t a, uint32_t v) { *(uint32_t *)(uintptr_t)a = v; }
-static inline float RdF(uint32_t a) { return *(const float *)(uintptr_t)a; }
 static inline void WrF(uint32_t a, float v) { *(float *)(uintptr_t)a = v; }
 
 /* a dword of the stack as a float (fld/fst dword) and back */
@@ -71,10 +61,6 @@ static inline void RepMovsd8(uint32_t &esi, uint32_t &edi)
     edi += 0x20;
 }
 
-/* the COM slots used by this range (see the comment at the top of the file) */
-typedef uint32_t(CC_THISCALL *ThisCallFn)(void *self);
-typedef uint32_t(CC_STDCALL *StdCall3Fn)(void *self, uint32_t a, uint32_t b);
-
 #define U(x) ((uint32_t)(x))
 
 } // namespace
@@ -89,7 +75,6 @@ uint32_t Body::EmitFirstTriangle(uint32_t addr)
     float fp[8];                                           /* the x87 stack of this range */
     int fn = 0;
     float fa = 0.0f;                                       /* scratch for the x87 sums */
-    uint8_t fl = 0;                                        /* the flag byte of the tests (0x18C38FCC) */
 
 /* the registers back into st, before a return to the dispatcher */
 #define C1_SAVE()                                                                  \
@@ -106,25 +91,10 @@ uint32_t Body::EmitFirstTriangle(uint32_t addr)
 
     switch (addr) {
     case 0x18C24203u: goto L18C24203;
-    case 0x18C24248u: goto L18C24248;
     case 0x18C2427Fu: goto L18C2427F;
     case 0x18C242DAu: goto L18C242DA;
     case 0x18C2432Du: goto L18C2432D;
     case 0x18C24337u: goto L18C24337;
-    case 0x18C24379u: goto L18C24379;
-    case 0x18C243B1u: goto L18C243B1;
-    case 0x18C243CFu: goto L18C243CF;
-    case 0x18C24424u: goto L18C24424;
-    case 0x18C24458u: goto L18C24458;
-    case 0x18C2445Cu: goto L18C2445C;
-    case 0x18C24478u: goto L18C24478;
-    case 0x18C2449Au: goto L18C2449A;
-    case 0x18C244A3u: goto L18C244A3;
-    case 0x18C244C1u: goto L18C244C1;
-    case 0x18C24516u: goto L18C24516;
-    case 0x18C2454Au: goto L18C2454A;
-    case 0x18C2454Eu: goto L18C2454E;
-    case 0x18C2456Eu: goto L18C2456E;
     case 0x18C24593u: goto L18C24593;
     case 0x18C24603u: goto L18C24603;
     case 0x18C24643u: goto L18C24643;
@@ -147,32 +117,11 @@ L18C24203:
     if (eax == edx)
         goto L18C24593;                                    /* 0x18C24224 je */
 
-    /* 0x18C2422A..0x18C2423F: the flag test; the value at [edi] is the first compare */
-    eax = (int32_t)Rd32(U(edi));                           /* 0x18C24231 mov eax,[edi] */
-    if (LandscapeHwBit())
-        goto L18C244A3;                                    /* 0x18C24233 jg: the flag bit is set (ZF = 0) */
-    S[7] = U(eax);                                         /* 0x18C2423B mov [esp+0x1c],eax */
-    if (U(eax) >= U(esi))
-        goto L18C2454E;                                    /* 0x18C2423F jae */
-
-    /* 0x18C24245: esi is the first vertex address of the block */
-    esi = (int32_t)(U(eax) + 0x20u);                       /* lea esi,[eax+0x20] */
-
-L18C24248:
-    /* 0x18C24248..0x18C2427A: the loop over the row, one call of the triangle routine per 0x60 bytes */
-    eax = GAME_VAR(int32_t, 0x18CA11E0);                   /* 0x18C24248 */
-    edx = (int32_t)S[7];                                   /* mov edx,[esp+0x1c] */
-    ecx = (int32_t)(U(esi) + 0x20u);                       /* lea ecx,[esi+0x20] */
-    /* pushes 8, eax, ecx, esi, edx: arg1 = edx, arg2 = esi, arg3 = ecx, arg4 = eax, arg5 = 8 */
-    SoftwareTriangle::Draw(U(edx), U(esi), U(ecx), U(eax), 8u);
-    /* 0x18C2425F: mov eax,[esp+0x30] is read before add esp,0x14, so it is S[0x1C / 4] */
-    eax = (int32_t)(S[7] + 0x60u);                         /* add eax,0x60 */
-    ecx = VertexEndSigned();                   /* 0x18C24263 */
-    esi = (int32_t)(U(esi) + 0x60u);                       /* add esi,0x60 */
-    S[7] = U(eax);                                         /* 0x18C24274 mov [esp+0x1c],eax */
-    if (U(eax) < U(ecx))
-        goto L18C24248;                                    /* 0x18C24278 jb */
-    goto L18C2454A;                                        /* 0x18C2427A jmp */
+    /* 0x18C2422A..0x18C2456D: draw the batch and switch the texture */
+    TextureBatch::Switch(GfxDevice::Current(), eax);
+    esi = VertexEndSigned();
+    ecx = (int32_t)S[8];                                   /* [esp+0x20] */
+    goto L18C24593;
 
 L18C2427F:
     /* 0x18C2427F..0x18C242D5: ecx against the saved value; the table lookups for the tile of ecx and edi */
@@ -239,159 +188,9 @@ L18C24337:
     S[5] = U(eax);                                         /* 0x18C24355 */
     if (eax == edx)
         goto L18C24593;                                    /* 0x18C24359 je */
-    eax = (int32_t)Rd32(U(edi));                           /* 0x18C24366 mov eax,[edi] */
-    if (LandscapeHwBit())
-        goto L18C243B1;                                    /* 0x18C24368 jg */
-    S[7] = U(eax);                                         /* 0x18C2436C mov [esp+0x1c],eax */
-    if (U(eax) >= U(esi))
-        goto L18C2445C;                                    /* 0x18C24370 jae */
-    esi = (int32_t)(U(eax) + 0x20u);                       /* 0x18C24376 lea esi,[eax+0x20] */
-
-L18C24379:
-    /* 0x18C24379..0x18C243AC: the loop of the triangle routine over the row (as at 0x18C24248) */
-    ecx = GAME_VAR(int32_t, 0x18CA11E0);                   /* 0x18C24379 */
-    eax = (int32_t)S[7];                                   /* 0x18C2437F mov eax,[esp+0x1c] */
-    edx = (int32_t)(U(esi) + 0x20u);                       /* lea edx,[esi+0x20] */
-    /* pushes 8, ecx, edx, esi, eax: arg1 = eax, arg2 = esi, arg3 = edx, arg4 = ecx, arg5 = 8 */
-    SoftwareTriangle::Draw(U(eax), U(esi), U(edx), U(ecx), 8u);
-    eax = (int32_t)(S[7] + 0x60u);                         /* 0x18C24391: mov eax,[esp+0x30], before add esp: S[7] */
-    ecx = VertexEndSigned();                   /* 0x18C24395 */
-    esi = (int32_t)(U(esi) + 0x60u);                       /* 0x18C241A1 add esi,0x60 */
-    S[7] = U(eax);                                         /* 0x18C243A6 */
-    if (U(eax) < U(ecx))
-        goto L18C24379;                                    /* 0x18C243AA jb */
-    goto L18C24458;                                        /* 0x18C243AC jmp */
-
-L18C243B1:
-    /* 0x18C243B1..0x18C243CD: the flag is set: the row of the tile is written with adds of 0x60 bytes */
-    edx = (int32_t)(U(esi) - U(eax));                      /* mov edx,esi; sub edx,eax */
-    if ((int32_t)(edx & (int32_t)0xffffffe0) <= 0)
-        goto L18C2445C;                                    /* test edx,0xffffffe0; jle (SF = 1 or ZF = 1) */
-    ecx = (int32_t)((U(ecx) & 0xFFFFFF00u) | VerticesNeedOrigin()); /* mov cl,[0x18ca11fc] */
-    if ((ecx & 0xff) == 0)
-        goto L18C24424;                                    /* test cl,cl; je */
-    if (U(eax) >= U(esi))
-        goto L18C24424;                                    /* cmp eax,esi; jae */
-
-L18C243CF:
-    /* 0x18C243CF..0x18C2441C: six float sums of the int globals 0x18C38FF0 and 0x18C38FF4 into the row */
-    eax = (int32_t)(U(eax) + 0x60u);                       /* add eax,0x60 */
-    WrF(U(eax) - 0x60u, (float)ViewOriginX() + RdF(U(eax) - 0x60u));
-    WrF(U(eax) - 0x5Cu, (float)ViewOriginY() + RdF(U(eax) - 0x5Cu));
-    WrF(U(eax) - 0x40u, (float)ViewOriginX() + RdF(U(eax) - 0x40u));
-    WrF(U(eax) - 0x3Cu, (float)ViewOriginY() + RdF(U(eax) - 0x3Cu));
-    WrF(U(eax) - 0x20u, (float)ViewOriginX() + RdF(U(eax) - 0x20u));
-    WrF(U(eax) - 0x1Cu, (float)ViewOriginY() + RdF(U(eax) - 0x1Cu));
-    esi = VertexEndSigned();                   /* 0x18C2441A mov esi,[0x18ca11d8] */
-    if (U(eax) < U(esi))
-        goto L18C243CF;                                    /* cmp eax,esi; jb */
-
-L18C24424:
-    /* 0x18C24424..0x18C24457: the Lock-like COM call on the object at [edi+0x14], and its error report */
-    ecx = (int32_t)Rd32(U(edi));                           /* mov ecx,[edi] */
-    eax = (int32_t)Rd32(U(edi) + 0x14u);                   /* mov eax,[edi+0x14] */
-    esi = (int32_t)(U(esi) - U(ecx));                      /* sub esi,ecx */
-    edx = (int32_t)Rd32(U(eax));                           /* mov edx,[eax]: the vtable */
-    esi = esi >> 5;                                        /* sar esi,5 */
-    /* pushes 0, esi, ecx, 0x1c4, 4, eax: this = eax, then 4, 0x1c4, ecx, esi, 0; stdcall, the callee pops */
-    eax = (int32_t)DrawTriangles(U(eax), U(ecx), U(esi));
-    if (eax == 0)
-        goto L18C24458;                                    /* test eax,eax; je */
-    ReportError(U(eax), (const char *)(uintptr_t)0x18C3A558u); /* push 0x18c3a558; push eax; call 0x18c0fc80 */
-    DrawOk() = 0;                     /* mov byte [0x18c3a504],0 */
-
-L18C24458:
-    ecx = (int32_t)S[8];                                   /* 0x18C24458 mov ecx,[esp+0x20] */
-
-L18C2445C:
-    /* 0x18C2445C..0x18C2449A: stores the viewport values, then the flag test */
-    fl = GAME_VAR(uint8_t, 0x18C38FCC);                    /* mov dl,[0x18c38fcc] */
-    edx = (int32_t)((U(edx) & 0xFFFFFF00u) | fl);
-    esi = (int32_t)Rd32(U(edi));                           /* mov esi,[edi] */
-    eax = (int32_t)S[5];                                   /* mov eax,[esp+0x14] */
-    VertexEndSigned() = esi;                   /* mov [0x18ca11d8],esi */
-    TextureSlot() = eax;                   /* mov [0x18ca11cc],eax */
-    if (fl & 1)
-        goto L18C2449A;                                    /* test dl,1; jg */
-
-L18C24478:
-    /* 0x18C24478..0x18C24495: the table entry of the row (eax) into 0x18CA11E0 and 0x18CA155C */
-    edx = GAME_VAR(int32_t, 0x18CA0804 + U(eax) * 4u);     /* mov edx,[eax*4+0x18ca0804] */
-    GAME_VAR(int32_t, 0x18CA11E0) = edx;                   /* mov [0x18ca11e0],edx */
-    edx = GAME_VAR(int32_t, 0x18CA11EC);                   /* mov edx,[0x18ca11ec] */
-    eax = (int32_t)((U(eax) << 11) + U(edx));              /* shl eax,0xb; add eax,edx */
-    GAME_VAR(int32_t, 0x18CA155C) = eax;                   /* mov [0x18ca155c],eax */
-    goto L18C24593;                                        /* jmp 0x18c24593 */
-
-L18C2449A:
-    /* 0x18C2449A: eax = the row value, into the tail block that calls the COM object */
-    eax = (int32_t)S[5];                                   /* mov eax,[esp+0x14] */
-    goto L18C2456E;                                        /* jmp 0x18c2456e */
-
-L18C244A3:
-    /* 0x18C244A3..0x18C24515: the flag-set path, the same six float sums as at 0x18C243CF */
-    edx = (int32_t)(U(esi) - U(eax));                      /* mov edx,esi; sub edx,eax */
-    if ((int32_t)(edx & (int32_t)0xffffffe0) <= 0)
-        goto L18C2454E;                                    /* test edx,0xffffffe0; jle */
-    ecx = (int32_t)((U(ecx) & 0xFFFFFF00u) | VerticesNeedOrigin()); /* mov cl,[0x18ca11fc] */
-    if ((ecx & 0xff) == 0)
-        goto L18C24516;                                    /* test cl,cl; je */
-    if (U(eax) >= U(esi))
-        goto L18C24516;                                    /* cmp eax,esi; jae */
-
-L18C244C1:
-    /* 0x18C244C1..0x18C24514: six float sums, as at 0x18C243CF */
-    eax = (int32_t)(U(eax) + 0x60u);                       /* add eax,0x60 */
-    WrF(U(eax) - 0x60u, (float)ViewOriginX() + RdF(U(eax) - 0x60u));
-    WrF(U(eax) - 0x5Cu, (float)ViewOriginY() + RdF(U(eax) - 0x5Cu));
-    WrF(U(eax) - 0x40u, (float)ViewOriginX() + RdF(U(eax) - 0x40u));
-    WrF(U(eax) - 0x3Cu, (float)ViewOriginY() + RdF(U(eax) - 0x3Cu));
-    WrF(U(eax) - 0x20u, (float)ViewOriginX() + RdF(U(eax) - 0x20u));
-    WrF(U(eax) - 0x1Cu, (float)ViewOriginY() + RdF(U(eax) - 0x1Cu));
-    esi = VertexEndSigned();                   /* mov esi,[0x18ca11d8] */
-    if (U(eax) < U(esi))
-        goto L18C244C1;                                    /* cmp eax,esi; jb */
-
-L18C24516:
-    /* 0x18C24516..0x18C2454A: the same COM call as at 0x18C24424, with the other fall-through */
-    ecx = (int32_t)Rd32(U(edi));                           /* mov ecx,[edi] */
-    eax = (int32_t)Rd32(U(edi) + 0x14u);                   /* mov eax,[edi+0x14] */
-    esi = (int32_t)(U(esi) - U(ecx));                      /* sub esi,ecx */
-    edx = (int32_t)Rd32(U(eax));                           /* mov edx,[eax] */
-    esi = esi >> 5;                                        /* sar esi,5 */
-    eax = (int32_t)DrawTriangles(U(eax), U(ecx), U(esi));
-    if (eax == 0)
-        goto L18C2454A;                                    /* test eax,eax; je */
-    ReportError(U(eax), (const char *)(uintptr_t)0x18C3A558u);
-    DrawOk() = 0;
-
-L18C2454A:
-    ecx = (int32_t)S[8];                                   /* mov ecx,[esp+0x20] */
-
-L18C2454E:
-    /* 0x18C2454E..0x18C2456D: the flag test of the tail, with the table lookup of the row */
-    fl = GAME_VAR(uint8_t, 0x18C38FCC);                    /* mov dl,[0x18c38fcc] */
-    edx = (int32_t)((U(edx) & 0xFFFFFF00u) | fl);
-    esi = (int32_t)Rd32(U(edi));                           /* mov esi,[edi] */
-    eax = (int32_t)S[5];                                   /* mov eax,[esp+0x14] */
-    VertexEndSigned() = esi;                   /* mov [0x18ca11d8],esi */
-    TextureSlot() = eax;                   /* mov [0x18ca11cc],eax */
-    if (!(fl & 1))
-        goto L18C24478;                                    /* test dl,1; jle 0x18c24478 */
-
-L18C2456E:
-    /* 0x18C2456E..0x18C24592: two COM calls on the objects of the table at [edi+0x48] and [edi+0x14] */
-    ecx = (int32_t)Rd32(U(edi) + U(eax) * 4u + 0x48u);     /* mov ecx,[edi+eax*4+0x48] */
-    edx = (int32_t)Rd32(U(edi) + 0x14u);                   /* mov edx,[edi+0x14] */
-    eax = (int32_t)Rd32(U(ecx));                           /* mov eax,[ecx]: the vtable of ecx's object */
-    esi = (int32_t)Rd32(U(edx));                           /* mov esi,[edx]: the vtable of edx's object */
-    /* call [eax+0x44] with this = ecx and no stack arguments: thiscall, the result in eax */
-    eax = (int32_t)((ThisCallFn)(uintptr_t)Rd32(U(eax) + 0x44u))((void *)(uintptr_t)U(ecx));
-    ecx = (int32_t)Rd32(U(edi) + 0x14u);                   /* mov ecx,[edi+0x14] */
-    /* pushes eax, 0, ecx: this = ecx, then 0 and the result; call [esi+0x8c]: stdcall, the callee pops */
-    ((StdCall3Fn)(uintptr_t)Rd32(U(esi) + 0x8Cu))((void *)(uintptr_t)U(ecx), 0u, U(eax));
-    esi = VertexEndSigned();                   /* mov esi,[0x18ca11d8] */
-    ecx = (int32_t)S[8];                                   /* mov ecx,[esp+0x20] */
+    TextureBatch::Switch(GfxDevice::Current(), eax);
+    esi = VertexEndSigned();
+    ecx = (int32_t)S[8];                                   /* [esp+0x20] */
 
 L18C24593:
     /* 0x18C24593..0x18C24642: the stores of the frame's rows into the table at [0x18ca11d8] */

@@ -33,7 +33,7 @@ public:
     /* 0x18C0C5C0: the common init (the cursors, the DirectDraw objects, the surfaces of the render engine). */
     bool InitCommon();
 
-    uint32_t reserved00;    /* +0x00 (the original's first word: not used by the rebuilt code) */
+    uint32_t vertices;      /* +0x00 the address of the landscape vertex buffer (landscape::TextureBatch) */
     engine::directx::IDirectDraw7 *dd;   /* +0x04 IDirectDraw (the same pointer as the global 0x18C40958) */
     engine::directx::IDirectDrawClipper *primaryClipper; /* +0x08 (CreateClipper, SetHWnd) */
     engine::directx::IDirectDrawClipper *clipper2;       /* +0x0C */

@@ -243,7 +243,7 @@ L18C23F40:
         goto L18C23FB6;                                    /* 0x18C23F9B test dl,dl; 0x18C23F9F jl */
     eax = ecx;                                             /* 0x18C23FA3 mov eax,ecx */
     ecx = (int32_t)(uint32_t)(uintptr_t)GfxDevice::Current();         /* 0x18C23FA5 mov ecx,[0x18c664f4] */
-    TextureBatch::SelectFirst((uint8_t *)(uintptr_t)(uint32_t)ecx, eax);   /* 0x18C23FAB push eax; 0x18C23FAC call */
+    TextureBatch::SelectFirst(reinterpret_cast<GfxDevice *>(static_cast<uintptr_t>(ecx)), eax);   /* 0x18C23FAB push eax; 0x18C23FAC call */
     EXIT_TO(0x18C24603);                                   /* 0x18C23FB1 jmp */
 
     /* 0x18C23FB6..0x18C24004: the number of the cells in the 3-set of the tile kind 0x1C/0x1D around this cell */
@@ -268,7 +268,7 @@ L18C23FB6:
 
     /* 0x18C24009..0x18C24016: exactly three of the flags are set; the 278C0 call with index 0x1D */
     ecx = (int32_t)(uint32_t)(uintptr_t)GfxDevice::Current();         /* 0x18C24009 mov ecx,[0x18c664f4] */
-    TextureBatch::SelectFirst((uint8_t *)(uintptr_t)(uint32_t)ecx, 0x1D);   /* 0x18C2400F push 0x1d; 0x18C24011 call */
+    TextureBatch::SelectFirst(reinterpret_cast<GfxDevice *>(static_cast<uintptr_t>(ecx)), 0x1D);   /* 0x18C2400F push 0x1d; 0x18C24011 call */
     EXIT_TO(0x18C24603);                                   /* 0x18C24016 jmp */
 
     /* 0x18C2401B..0x18C2405D: the 0x1C tiles of the row and the column are replaced by 0x1D where the count allows */

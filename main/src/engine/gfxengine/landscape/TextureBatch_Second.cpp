@@ -9,8 +9,7 @@
  * so a stored value equals the original's up to the rounding of a double sum of two floats (exact in practice).
  */
 #include "engine/gfxengine/GfxEngineGlobals.hpp"
-#include "engine/gfxengine/landscape/SoftwareTriangle.hpp"
-#include "engine/gfxengine/landscape/Triangles.hpp"
+#include "engine/gfxengine/GfxDevice.hpp"
 #include "engine/gfxengine/landscape/BodyMath.hpp"
 #include "engine/gfxengine/landscape/Globals.hpp"
 #include "engine/gfxengine/landscape/TextureBatch.hpp"
@@ -19,107 +18,20 @@ namespace engine::gfxengine::landscape {
 
 namespace {
 
-/* stdcall, three stack arguments, the callee cleans: vtable slot 0x8C of the sub-object at device+0x14 */
-typedef void(CC_STDCALL *TileDeviceFn3)(void *self, uint32_t a, uint32_t b);
-
-/* thiscall, no stack arguments, returns eax: vtable slot 0x44 of the object at device+ebp*4+0x48 */
-typedef uint32_t(CC_THISCALL *TileGetFn)(void *self);
-
 inline float &FloatAt(uint32_t addr) { return GAME_VAR(float, addr); }
-
-/* a float at addr += an int32 (the original's fild + fadd + fstp) */
-inline void AddIntToFloat(uint32_t addr, int32_t d)
-{
-    float &f = FloatAt(addr);
-    f = (float)((double)f + (double)d);
-}
 
 } // namespace
 
 /*
  * 0x18C27AE0 (rebuilt): thiscall (device in the first argument here), one stack argument (index), ret 4.
  */
-void TextureBatch::SelectSecond(uint8_t *device, uint32_t index)
+void TextureBatch::SelectSecond(GfxDevice *device, uint32_t index)
 {
     /* 0x18C27AE7..0x18C27AF5: ebp = (int8)[index + 0x18C3398C] + [0x18CA11D4] */
     int32_t ebp = (int32_t)GAME_VAR(int8_t, 0x18C3398Cu + index) + TextureSlotBias();
 
-    /* 0x18C27AFB: when ebp equals [0x18CA11CC] the body is skipped (je 0x18C27C4A, to the epilogue) */
-    if (ebp != TextureSlot()) {
-        /* 0x18C27B03: test byte [0x18C38FCC],1; jg 0x18C27B4B picks the Direct3D tile path (bit 0 set) */
-        if ((LandscapeHwBit()) == 0) {
-            /* 0x18C27B0C..0x18C27B45: the software path, a loop of helper calls over the object range
-             * [device+0 .. [0x18CA11D8]) with a stride of 0x60 bytes */
-            uint32_t esi = *(uint32_t *)device;
-            if (esi < VertexEnd()) {          /* jae 0x18C27BFA (unsigned) */
-                do {
-                    uint32_t ebx = esi + 0x20;                    /* lea ebx,[esi+0x20] */
-                    /* 0x18C27B1F..0x18C27B2E: helper(esi, ebx, ebx+0x20, [0x18CA11E0], 8), cdecl */
-                    SoftwareTriangle::Draw(esi, ebx, ebx + 0x20, GAME_VAR(int32_t, 0x18CA11E0), 8);
-                    /* 0x18C27B33..0x18C27B43: esi += 0x60; loop while esi < [0x18CA11D8] (unsigned) */
-                    esi += 0x60;
-                } while (esi < VertexEnd());
-            }
-            /* 0x18C27B46: jmp 0x18C27BFA */
-        } else {
-            /* 0x18C27B4B..0x18C27BC4: the Direct3D path. The span is [0x18CA11D8] - [device]; it must be a whole
-             * number of 0x20-byte units above zero: test edx,0xFFFFFFE0; jle 0x18C27BFA */
-            uint32_t start = *(uint32_t *)device;
-            uint32_t end = VertexEnd();
-            int32_t span = (int32_t)(end - start);
-            if ((int32_t)((uint32_t)span & 0xFFFFFFE0u) > 0) {
-                /* 0x18C27B63..0x18C27B6D: when [0x18CA11FC] is non-zero and start < end, the loop moves the
-                 * six float pairs of each 0x60-byte entry by the int constants at 0x18C38FF0 (x) and 0x18C38FF4 (y) */
-                if (VerticesNeedOrigin() != 0) {
-                    int32_t dx = ViewOriginX();
-                    int32_t dy = ViewOriginY();
-                    for (uint32_t base = start; base < end; base += 0x60) {
-                        /* 0x18C27B71..0x18C27BB9: the loop body; the entry is at base */
-                        AddIntToFloat(base + 0x00, dx);
-                        AddIntToFloat(base + 0x04, dy);
-                        AddIntToFloat(base + 0x20, dx);
-                        AddIntToFloat(base + 0x24, dy);
-                        AddIntToFloat(base + 0x40, dx);
-                        AddIntToFloat(base + 0x44, dy);
-                    }
-                }
-
-                /* 0x18C27BC6..0x18C27BCD: count = (end - start) >> 5 (sar, signed); the device vtable slot 0x64 */
-                uint32_t sp = *(uint32_t *)device;                       /* edx = [device] (after the loop) */
-                void *sub = *(void **)(device + 0x14);                   /* eax = [device+0x14] */
-                int32_t count = (int32_t)(VertexEnd() - sp) >> 5;
-                /* 0x18C27BDE: stdcall(sub, 4, 0x1C4, sp, count, 0) through the vtable slot 0x64 */
-                uint32_t hr = DrawTriangles((uint32_t)(uintptr_t)sub, sp, (uint32_t)count);
-                /* 0x18C27BE1..0x18C27BF3: a non-zero result is reported; the flag 0x18C3A504 is cleared */
-                if (hr != 0) {
-                    ReportError(hr, reinterpret_cast<const char *>(uintptr_t(0x18C3A558)));
-                    DrawOk() = 0;
-                }
-            }
-            /* 0x18C27BFA: falls through to the common tail below */
-        }
-
-        /* 0x18C27BFA..0x18C27C02: the saved index and the current pointer are reset */
-        TextureSlot() = ebp;
-        VertexEnd() = *(uint32_t *)device;
-
-        if ((LandscapeHwBit()) == 0) {
-            /* 0x18C27C10..0x18C27C27: the software tail: the table dword and the base for the next frame */
-            int32_t ecx = GAME_VAR(int32_t, 0x18CA0804u + (uint32_t)ebp * 4);
-            uint32_t eax = GAME_VAR(uint32_t, 0x18CA11EC);
-            uint32_t ebpOut = ((uint32_t)ebp << 11) + eax;
-            GAME_VAR(int32_t, 0x18CA11E0) = ecx;
-            GAME_VAR(uint32_t, 0x18CA155C) = ebpOut;
-        } else {
-            /* 0x18C27C2F..0x18C27C44: the Direct3D tail. The object at device+ebp*4+0x48 is asked for a value through
-             * the vtable slot 0x44 (thiscall, no arguments), then the sub-object's slot 0x8C is called with
-             * (sub, 0, value) (stdcall) */
-            void *obj = *(void **)(device + (uint32_t)ebp * 4 + 0x48);
-            void *sub = *(void **)(device + 0x14);
-            uint32_t value = ((TileGetFn)VTableOf(obj)[0x44 / 4])(obj);
-            ((TileDeviceFn3)VTableOf(sub)[0x8C / 4])(sub, 0, value);
-        }
-    }
+    /* 0x18C27AFB..0x18C27C47: draw the batch and switch the texture when the slot changes */
+    Switch(device, ebp);
 
     /* 0x18C27C4A..0x18C27C5E: the float constants. V = [0x18C76788]; Q = V + [0x18C3396C] + [0x18C33970].
      * The stack argument slot (esp+4 after the pops) receives V here; later code reads and writes it again (argF). */
