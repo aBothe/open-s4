@@ -14,12 +14,12 @@
 #include "s4.h"
 #include "game/movement/CWalkingCells.hpp"
 #include "game/map/BlockList.hpp"
+#include "game/CPlayerManager.hpp"
 
 namespace game {
 namespace movement {
 
 #define WALK_CELL_SHORTS ((int16_t *)0x00820324) /* nine shorts per cell */
-#define WALK_GROUP_VALUE ((const int *)0x008076DC) /* the table by group (the value of the group) */
 
 /* one cell: entry 0 and the entry of the group */
 static void AddToCell(int cell, int group, int value)
@@ -31,7 +31,7 @@ static void AddToCell(int cell, int group, int value)
 /* 0x51BE00 */
 void CWalkingCells::Add(int x, int y, int group, int delta)
 {
-    int g = WALK_GROUP_VALUE[group];
+    int g = game::CPlayerManager::Team(group);
     int absDelta = delta < 0 ? -delta : delta;
     int centre = absDelta < 2 ? delta : delta * 8;
     int base = x + y * 0x40;
@@ -56,7 +56,7 @@ void CWalkingCells::Add(int x, int y, int group, int delta)
    is the index of the second entry of each block (nine shorts per block, the block index is x + 64 * y). */
 bool CWalkingCells::HasOtherGroupNear(int x, int y, int radius, int group)
 {
-    const int value = WALK_GROUP_VALUE[group];
+    const int value = game::CPlayerManager::Team(group);
     game::map::BlockList blocks;
     blocks.Collect(x, y, radius);
     for (uint32_t i = 0; i < blocks.count; ++i) {

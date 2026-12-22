@@ -25,6 +25,7 @@
 #include "game/roles/CLookupResult.hpp"
 #include "game/roles/ISettlerRole.hpp"
 #include "game/roles/settlers/CFleeRole.hpp"
+#include "game/CPlayerManager.hpp"
 
 namespace game::simulation {
 
@@ -32,7 +33,6 @@ namespace {
 
 /* the pointer at 0x681DFC to the cell word table (one uint16 per cell, row-major with the map width): the tile record index of the cell */
 /* the player records (48 bytes each, indexed by the player): their first dword is the first argument of CreateRole */
-constexpr uintptr_t PLAYER_RECORDS = 0x007D19B4;
 constexpr uintptr_t PLAYER_RECORD_SIZE = 48;
 /* the flags byte of each kind (the table CSettler::CreateAndPlace reads at 0x72E0B4) */
 constexpr uintptr_t KIND_FLAGS_TABLE = 0x0072E0B4;
@@ -61,7 +61,7 @@ uint32_t CellOwner(unsigned x, unsigned y)
 /* the first dword of the player's record (the first argument of CreateRole in the original) */
 uint32_t PlayerRecordDword(unsigned player)
 {
-    return GAME_VAR(uint32_t, PLAYER_RECORDS + PLAYER_RECORD_SIZE * player);
+    return static_cast<uint32_t>(game::CPlayerManager::Info(player).race);
 }
 
 }

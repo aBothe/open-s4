@@ -9,6 +9,7 @@
 #include "game/ai/sectors/CAIKeyedRecordList.hpp"
 #include "game/ai/CBuildingKindCursor.hpp"
 #include "game/map/Landscape.hpp"
+#include "game/CPlayerManager.hpp"
 
 using game::simulation::ObjectFlags;
 using game::simulation::ClassValue;
@@ -56,7 +57,7 @@ uint32_t SectorOfObjectCell(uint32_t id)
     const uint32_t cell = static_cast<uint32_t>(row * width + col);
     const uint16_t *tileA = game::map::Landscape::Get().TerritoryIndex();
     const uint32_t rec = tileA[cell];
-    return *reinterpret_cast<const uint32_t *>(0x009040FC + 20 * rec) & 0xFFFFu;
+    return game::map::TileRecord::At(rec).Sector();
 }
 
 } /* namespace */
@@ -74,7 +75,7 @@ void CAINormalSectorAI::CollectSectorObjects()
     auto *list420 = reinterpret_cast<CAIKeyedRecordList *>(const_cast<uint8_t *>(self) + kPart420);
     auto *list5AC = reinterpret_cast<CAIKeyedRecordList *>(const_cast<uint8_t *>(self) + kPart5AC);
     auto *list738 = reinterpret_cast<CAIKeyedRecordList *>(const_cast<uint8_t *>(self) + kPart738);
-    const uint32_t *teams = reinterpret_cast<const uint32_t *>(0x008076DC);
+    const uint32_t *teams = reinterpret_cast<const uint32_t *>(&game::CPlayerManager::Team(0));
 
     uint32_t cur = 0;
     const uint32_t key = *reinterpret_cast<const uint32_t *>(self + 0xD8C);

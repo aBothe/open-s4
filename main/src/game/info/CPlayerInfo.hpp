@@ -24,7 +24,8 @@ struct CPlayerInfo {
     int32_t                race;        /* +0x04: the race; saved by Load and Save (the other code's "+0 race") */
     uint32_t               field08;     /* +0x08: cleared by the constructor's reset (0x4F10A0); not saved; use not known */
     uint32_t               field0C;     /* +0x0C: cleared by the reset; not saved; use not known */
-    uint32_t               field10;     /* +0x10: cleared by the reset; not saved; use not known */
+    uint32_t               netAddress;  /* +0x10: cleared by the reset; not saved; the network address CGameHost sends to and compares
+                                           a sender with */
     uint32_t               colour;      /* +0x14: saved; the player's colour (the game's PlayerInfo calls it the message colour,
                                            the render code the owner id) */
     msvc6::MsvcWString     name;        /* +0x18: the player's name (std::wstring: allocator byte +0x18, ptr +0x1C, len +0x20,

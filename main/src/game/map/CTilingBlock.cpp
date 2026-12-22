@@ -27,7 +27,7 @@ void CTilingBlock::Build(int32_t a0, int32_t a1)
     for (uint32_t row = 0; row < 16; ++row) {
         for (uint32_t column = 0; column < 16; ++column) {
             const uint32_t tile = ((uint32_t)a1 + row) * width + (uint32_t)a0 + column;
-            const uint32_t owner = GAME_VAR(uint32_t, 0x009040F8u + 20u * (uint32_t)ids[tile]) & 0xFu;
+            const uint32_t owner = game::map::TileRecord::At(ids[tile]).OwningPlayer();
             const uint8_t kind = reinterpret_cast<const uint8_t *>(kinds)[4u * tile + 1u];
             const uint32_t kindBits = (uint32_t)GAME_VAR(uint8_t, 0x00681CF8u + (uint32_t)kind) << 28;
             uint32_t cell = kindBits | (0x10u << owner) | owner | argFlags;

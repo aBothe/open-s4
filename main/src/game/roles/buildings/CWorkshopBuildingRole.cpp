@@ -14,6 +14,7 @@
 #include "game/CLogic.hpp"
 #include "resources/CGfxManager.hpp"
 #include "game/map/Landscape.hpp"
+#include "game/CPlayerManager.hpp"
 
 using game::simulation::ObjectFlags;
 
@@ -37,7 +38,7 @@ void CWorkshopBuildingRole::Slot5(game::simulation::ObjectBase *obj, uintptr_t *
     ((void (CC_THISCALL *)(void *, void *))vt[4])(this, obj);
     GetBuildingImage(resources::CGfxManager::Current(), out, obj->byte20 & 0xF, static_cast<game::simulation::CBuilding *>(obj)->buildingType, 1, &jobs[0]);
     const uint32_t group = obj->byte20 >> 4;
-    reinterpret_cast<uint8_t *>(out)[0x2CB] = static_cast<uint8_t>(*reinterpret_cast<const uint32_t *>(0x007D19C4u + group * 48u));
+    reinterpret_cast<uint8_t *>(out)[0x2CB] = static_cast<uint8_t>(game::CPlayerManager::Info(group).colour);
     StoreLevelImage(resources::CGfxManager::Current(), *this, out);
     ((void (CC_THISCALL *)(void *, void *, uint32_t))0x00429930)(this, out, group);
     if (byte1D == 1) {

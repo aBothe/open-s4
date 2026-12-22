@@ -63,6 +63,7 @@ void CC_CDECL S4R_CAIShaman_SetVtableOnly()
 #include "game/states/CStateGame.hpp"
 #include "game/ecosector/CEcoSectorManager.hpp"
 #include "game/map/Landscape.hpp"
+#include "game/CPlayerManager.hpp"
 
 using game::simulation::DecoKind;
 
@@ -81,7 +82,6 @@ namespace {
 #define AI_SHAMAN_CELL_WIDTH     (*reinterpret_cast<const int32_t *>(0x007D8948))
 /* the team table (a dword per kind), the key table (dword, index = rem + 4 * kind), the count table (dword per kind), the limit
    of the loop (a dword) and the object's score helper (thiscall on the object at +0x58, returns 7, 0x14 or other) */
-#define AI_SHAMAN_TEAM_TABLE   ((const uint32_t *)0x008076DC)
 #define AI_SHAMAN_KEY_TABLE    ((const uint32_t *)0x0065FDD8)
 #define AI_SHAMAN_COUNT_TABLE  ((const uint32_t *)0x0065FE18)
 #define AI_SHAMAN_LIMIT        (*reinterpret_cast<const int32_t *>(0x008076D0))
@@ -374,7 +374,7 @@ bool CAIShaman::Search(uint32_t kind, uint32_t flags, int32_t *xp, int32_t *yp, 
 {
     CAIShaman *s = this;
     s->kind = static_cast<int32_t>(kind);
-    s->team = AI_SHAMAN_TEAM_TABLE[kind];
+    s->team = static_cast<uint32_t>(game::CPlayerManager::Team(kind));
     s->mask = AI_SHAMAN_MASK_TABLE[kind];
     s->startX = *xp;
     s->startY = *yp;

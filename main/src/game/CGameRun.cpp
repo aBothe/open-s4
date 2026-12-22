@@ -315,11 +315,10 @@ bool CC_CDECL S4R_CheckPlayTimeReminder()
 #define g_ownColors       ((int *)0x007D1470)
 #define g_allyColors      ((int *)0x007D147C)
 #define g_enemyColors     ((int *)0x007D1488)
-#define g_playerTeam(p)   GAME_VAR(int, 0x008076DC + 4 * (p))
 
 void CC_CDECL S4R_UpdatePlayerColors()
 {
-    int team = g_playerTeam(::game::PlayerTable::Get().LocalPlayer());
+    int team = game::CPlayerManager::Team(::game::PlayerTable::Get().LocalPlayer());
     int n    = game::CPlayerManager::NumPlayers();
     if (n < 1)
         return;
@@ -328,7 +327,7 @@ void CC_CDECL S4R_UpdatePlayerColors()
         int *c = g_playerColors(p);
         if (p == ::game::PlayerTable::Get().LocalPlayer()) {
             c[0] = g_ownColors[0], c[1] = g_ownColors[1], c[2] = g_ownColors[2];
-        } else if (g_playerTeam(p) == team) {
+        } else if (game::CPlayerManager::Team(p) == team) {
             c[0] = g_allyColors[0], c[1] = g_allyColors[1], c[2] = g_allyColors[2];
         } else {
             c[0] = g_enemyColors[0], c[1] = g_enemyColors[1], c[2] = enemy2;

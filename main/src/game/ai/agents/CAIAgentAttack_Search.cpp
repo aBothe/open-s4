@@ -27,6 +27,7 @@
 #include "game/ai/agents/CAIScheduler.hpp"
 #include "game/ai/sectors/CAINormalSectorAI.hpp"
 #include "util/CTraceRing.hpp"
+#include "game/CPlayerManager.hpp"
 
 using game::ai::agents::CAIAgentAttack;
 
@@ -82,8 +83,8 @@ uint8_t CAIAgentAttack::StartAttack(uint32_t kind, uint32_t arg)
 {
     bool gate = (kind == 0);
     if (!gate && kind - 1 < 8) {
-        int32_t kindTeam = static_cast<int32_t>(AI_PLAYER_TEAM_TABLE[kind]);
-        if (kindTeam > 0 && static_cast<uint32_t>(kindTeam) != AI_PLAYER_TEAM_TABLE[this->owner->PlayerIndex()])
+        int32_t kindTeam = static_cast<int32_t>(static_cast<uint32_t>(game::CPlayerManager::Team(kind)));
+        if (kindTeam > 0 && static_cast<uint32_t>(kindTeam) != static_cast<uint32_t>(game::CPlayerManager::Team(this->owner->PlayerIndex())))
             gate = true;
     }
     if (gate && this->state == 0) {
@@ -219,7 +220,7 @@ uint8_t CAIAgentAttack::CheckTarget(uint8_t flag)
     if (game::ai::ObjectFlag24Or25AndSerial(this->targetPlayer, this->targetB)) {
         uint32_t p = this->owner->PlayerIndex();
         uint8_t kind = static_cast<uint8_t>(S4R_AIObjectTable_ByteNibble20(static_cast<int32_t>(this->targetPlayer)));
-        if (AI_PLAYER_TEAM_TABLE[p] != AI_PLAYER_TEAM_TABLE[kind])
+        if (static_cast<uint32_t>(game::CPlayerManager::Team(p)) != static_cast<uint32_t>(game::CPlayerManager::Team(kind)))
             return 1;
     }
     if (flag == 0) {

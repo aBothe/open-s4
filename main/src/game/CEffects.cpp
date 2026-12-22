@@ -13,6 +13,7 @@
 #include "engine/IGfxEngine.hpp"
 #include "resources/CGfxManager.hpp"
 #include "resources/CSoundManager.hpp"
+#include "game/CPlayerManager.hpp"
 
 namespace game {
 
@@ -20,9 +21,6 @@ namespace {
 
 /* the game's global values used by the effects (addresses of the S4_Main.exe image) */
 const uint32_t kDrawHandlerTableAddr = 0x00650070u;      /* the draw handler of kind k: the dword at this + 4 * k */
-const uint32_t kSettlerRecordsAddr = 0x007D19B4u;        /* the settler records: 48 bytes each; race at +0, flag at +0x10 */
-const uint32_t kSettlerRecordSize = 48u;
-const uint32_t kSettlerFlagOffset = 0x10u;
 const uint32_t kJobIdTableAddr = 0x005D6E04u;            /* the resource id of each job: a dword per job */
 const uint32_t kDirectionK1Addr = 0x005D6F54u;           /* float constants of DirectionCode */
 const uint32_t kDirectionK2Addr = 0x005D6F50u;           /*   K2 = -K1 */
@@ -243,14 +241,13 @@ void CEffects::Entry::FillResource(int32_t resource, uint8_t sound, int32_t mapX
    flag (direction). The frame count and the lifetime are GfxSettlerFrames of the race and the job's resource id. */
 void CEffects::Entry::FillSettler(int32_t job, uint8_t sound, int32_t mapX, int32_t mapY, int32_t record, int32_t tickOffset)
 {
-    const uint32_t row = static_cast<uint32_t>(record) * kSettlerRecordSize;
     soundId = sound;
     x = mapX;
     y = mapY;
     id = static_cast<uint8_t>(job);
-    const uint32_t race = GAME_VAR(uint32_t, kSettlerRecordsAddr + row);
+    const uint32_t race = static_cast<uint32_t>(game::CPlayerManager::Info(record).race);
     directionCount = static_cast<uint8_t>(race);
-    direction = static_cast<uint8_t>(GAME_VAR(uint32_t, kSettlerRecordsAddr + row + kSettlerFlagOffset));
+    direction = static_cast<uint8_t>(game::CPlayerManager::Info(record).colour);
     const uint32_t jobId = GAME_VAR(uint32_t, kJobIdTableAddr + 4u * static_cast<uint32_t>(job));
     const uint32_t frames = S4R_GfxSettlerFrames(GraphicsManager(), static_cast<int>(race), jobId, kSettlerFramesLayer);
     frameCount = static_cast<uint8_t>(frames != 0 ? frames : 1);

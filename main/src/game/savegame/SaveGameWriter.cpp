@@ -165,15 +165,13 @@ void SaveGameWriter::SaveGeneral()
     }
     int32_t n = game::CPlayerManager::NumPlayers();
     if (1 < n) {
-        const char *p = (const char *)0x007D19E4; /* records of 0x30 bytes (add ecx, 0x30), the first dword a kind */
         int i = 1;
         do {
-            if (*(const uint32_t *)p == 4) {
+            if (game::CPlayerManager::Info(i).race == 4) {
                 flags |= 0x40000;
                 break;
             }
             i++;
-            p += 0x30;
         } while (i < n);
     }
     if (GF(uint8_t, 0x4AF))

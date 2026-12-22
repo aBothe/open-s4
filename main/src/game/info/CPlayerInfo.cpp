@@ -34,7 +34,7 @@ void CPlayerInfo::Reset() {
     race = 0;
     field08 = 0;
     field0C = 0;
-    field10 = 0;
+    netAddress = 0;
     colour = 0;
     MSVCP60_WAssign(&name, L"", 0);
 }

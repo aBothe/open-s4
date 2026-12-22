@@ -28,7 +28,6 @@ using game::CGameType;
 using game::simulation::CBuildingLists;
 using game::simulation::CStatistic;
 
-#define g_playerTeam(p) GAME_VAR(int, 0x008076DC + 4 * (p))
 
 static_assert(sizeof(CStatistic) == 0x9A70, "CStatistic layout");
 
@@ -518,7 +517,7 @@ void CC_THISCALL S4R_PlayerStat_Update(char *rec, int player)
         v = 0x100;
     } else {
         int  s1   = STAT_I(rec, 0xBA8) + STAT_I(rec, 0xBAC) * 2 + STAT_I(rec, 0xBA4);
-        int  kind = *(int *)(0x007D19D8 + 0x30 * player);
+        int  kind = game::CPlayerManager::Info(player).type;
         bool isAi = CGameSettings::Current() && (kind == 2 || kind == 3) &&
                     game::ai::CAIMain::Current()->IsActive() && FUN_00507950_AiPlayerValue(player) >= 2;
         int c = isAi ? s1 : (STAT_I(rec, 0xBB4) + STAT_I(rec, 0xBB8) * 2 + STAT_I(rec, 0xBB0)) * 2;

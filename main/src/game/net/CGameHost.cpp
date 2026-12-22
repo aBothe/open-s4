@@ -30,8 +30,6 @@ using msvc6::MsvcString;
 #define g_pBBGC       GAME_VAR(void *, 0x00A31AF0) /* the game database connection, or NULL */
 #define g_aiLevel     GAME_VAR(int, 0x007B8DF8)
 /* the players of the running game (CStateGame_Input.cpp: PlayerInfo, 0x30 bytes from 0x7D19B8) */
-#define PLAYER_ADDR(p) (*(unsigned *)(0x007D19B8 + 0x30 * (p) + 0x08))
-#define PLAYER_TYPE(p) (*(int *)(0x007D19B8 + 0x30 * (p) + 0x20))
 #define snprintf_      ((int (CC_CDECL *)(char *, const char *, ...))IAT_PTR(0x005C1780)) /* sprintf */
 
 static_assert(offsetof(CGameHost, clients) == 0x10, "CGameHost layout");
@@ -100,10 +98,10 @@ void CGameHost::SendAsyncMessage(CEvn_Logic *ev, uint8_t mask_)
     unsigned mask = mask_;
     S4R_Trace("GameHost.cpp: Sending Async Msg to those Players: %x", mask);
     if (deliverAsync) {
-        int senderType = PLAYER_TYPE(ev->player);
+        int senderType = game::CPlayerManager::Info(ev->player).type;
         if (senderType != 2 && senderType != 3) {
             for (int p = 1; p <= game::CPlayerManager::NumPlayers(); p++) {
-                int type = PLAYER_TYPE(p);
+                int type = game::CPlayerManager::Info(p).type;
                 if (type == 2 || type == 3 || p == ::game::PlayerTable::Get().LocalPlayer() || !(mask & (1u << (p - 1))))
                     continue;
                 char     buf[0x400];
@@ -111,7 +109,7 @@ void CGameHost::SendAsyncMessage(CEvn_Logic *ev, uint8_t mask_)
                 *(uint16_t *)buf = 0x40F;
                 __builtin_memcpy(buf + 2, ev, 0x20);
                 __builtin_memcpy(buf + 0x22, (const void *)(uintptr_t)ev->logic18, len);
-                NET_SEND(engine, PLAYER_ADDR(p), 0xC21, buf, (int)(len + 0x22));
+                NET_SEND(engine, game::CPlayerManager::Info(p).netAddress, 0xC21, buf, (int)(len + 0x22));
                 S4R_Trace("GameHost.cpp: Delivering Async Msg to Owner %d!", p);
             }
         }
@@ -175,7 +173,7 @@ bool CGameHost::DropPlayer(unsigned addr)
     NET_FORGET(engine, (unsigned)game::CGameSettings::Current()->m_address[i]);
     int p = 1;
     for (; p <= game::CPlayerManager::NumPlayers(); p++)
-        if (PLAYER_ADDR(p) == addr)
+        if (game::CPlayerManager::Info(p).netAddress == addr)
             break;
     S4R_Trace("GameHost.cpp: Dropping player index#%d", p - 1);
     CEvn_Event ev(0x39, (unsigned)p, 0);

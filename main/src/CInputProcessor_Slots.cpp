@@ -3772,7 +3772,7 @@ static uint32_t FindOwnedObjectAtCursor458000(void)
         }
         const uint32_t cell = width * static_cast<uint32_t>(cy) + static_cast<uint32_t>(cx);
         const uint32_t record = grid[cell];
-        index = *reinterpret_cast<const uint32_t *>(0x009040FCu + 20u * record) >> 16;
+        index = game::map::TileRecord::At(record).EcoSector();
         if (index == 0) {
             continue;
         }
@@ -4536,11 +4536,7 @@ uint32_t CC_STDCALL S4R_CompareObjectsGrid4B17F0(uint32_t id1, uint32_t id2)
     const uint32_t q = static_cast<uint32_t>(second ? b->point50 : b->point4C);
     const uint32_t cellP = GridCellRecord4B17F0(p);
     const uint32_t cellQ = GridCellRecord4B17F0(q);
-    const uint32_t recP = 0x009040FCu + cellP * 20u;
-    const uint32_t recQ = 0x009040FCu + cellQ * 20u;
-    const uint32_t wordP = *reinterpret_cast<const uint32_t *>(static_cast<uintptr_t>(recP));
-    const uint32_t wordQ = *reinterpret_cast<const uint32_t *>(static_cast<uintptr_t>(recQ));
-    return ((wordP ^ wordQ) & 0xFFFFu) == 0u ? 1u : 0u;
+    return game::map::TileRecord::At(cellP).Sector() == game::map::TileRecord::At(cellQ).Sector() ? 1u : 0u;
 }
 
 /* 0x4B0CF0 (stdcall with three stack arguments a1, a2, a3, ret 0xC; returns an id or 0; SEH frame with handler 0x5B6A20, dropped here:
@@ -5008,7 +5004,7 @@ done:
 /* Owner low nibble of the 20-byte object record at 0x9040F8 + 20*index (index from a word map). */
 static int32_t S4R_RecordOwner428440(uint32_t index)
 {
-    return static_cast<int32_t>(*reinterpret_cast<const uint32_t *>(static_cast<uintptr_t>(0x009040F8u + index * 20u)) & 0xFu);
+    return static_cast<int32_t>(game::map::TileRecord::At(index).OwningPlayer());
 }
 
 /* True when none of the six layer maps (dword offsets at 0x681E20..0x681E34 from the flags map) has flag 0x5F at the cell. */
@@ -5068,7 +5064,7 @@ int32_t CC_STDCALL S4R_SiteSearch428440(int32_t x, int32_t y, int32_t player, in
     } else {
         return -1;
     }
-    const uint32_t b = *reinterpret_cast<const uint32_t *>(0x007D19B4u + static_cast<uint32_t>(player) * 0x30u);
+    const uint32_t b = static_cast<uint32_t>(game::CPlayerManager::Info(player).race);
     const int32_t jLow = state < 10 ? 0 : state - 10;
     const int32_t jHigh = state < 10 ? 7 : state - 10;
     int32_t best = -1;
@@ -5267,7 +5263,7 @@ uint32_t CC_CDECL S4R_LogicRecordCommand426710(void *recordPtr, uint32_t eventFl
 {
     uint8_t *const record = static_cast<uint8_t *>(recordPtr);
     const uint32_t player = game::CPlayerManager::LocalPlayer();
-    const uint32_t race = *reinterpret_cast<const uint32_t *>(0x007D19B4u + 48u * player);
+    const uint32_t race = static_cast<uint32_t>(game::CPlayerManager::Info(player).race);
     const uint8_t selectByte = static_cast<uint8_t>(selectFlag);
     record[0x09] = selectByte;
     int32_t index = -1;
@@ -5327,7 +5323,7 @@ uint32_t CC_CDECL S4R_LogicRecordCommand426990(void *recordPtr, uint32_t flag)
 {
     uint8_t *const record = static_cast<uint8_t *>(recordPtr);
     const uint32_t player = game::CPlayerManager::LocalPlayer();
-    const uint32_t race = *reinterpret_cast<const uint32_t *>(0x007D19B4u + 48u * player);
+    const uint32_t race = static_cast<uint32_t>(game::CPlayerManager::Info(player).race);
     for (uint32_t i = 0; i < 12; ++i) {
         uint8_t *const entry = record + 0x0Cu + 16u * i;
         const uint32_t kind = *reinterpret_cast<const uint32_t *>(entry - 4);
@@ -5472,12 +5468,12 @@ uint32_t CC_CDECL S4R_CursorIndex4A1D00(void)
         }
         const uint32_t idx = width * ny + nx;
         const uint16_t cell = *reinterpret_cast<const uint16_t *>(cells + 2u * idx);
-        const uint32_t owner = *reinterpret_cast<const uint32_t *>(uintptr_t(0x009040F8u) + 20u * cell) & 0xFu;
+        const uint32_t owner = game::map::TileRecord::At(cell).OwningPlayer();
         if (owner != player) {
             continue;
         }
         const uint16_t id = *reinterpret_cast<const uint16_t *>(objects + 2u * idx);
-        const uint32_t high = *reinterpret_cast<const uint32_t *>(uintptr_t(0x009040FCu) + 20u * id) >> 16;
+        const uint32_t high = game::map::TileRecord::At(id).EcoSector();
         if (high != 0u) {
             S4R_NO_TAIL_JUMP();
             return high;

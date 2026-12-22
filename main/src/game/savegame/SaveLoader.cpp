@@ -17,6 +17,7 @@
 #include "resources/CGfxManager.hpp"
 #include "game/CMapHeader.hpp"
 #include "game/savegame/SaveHeader.hpp"
+#include "game/CPlayerManager.hpp"
 
 using game::CGameSettings;
 using game::CGameStateHandler;
@@ -66,7 +67,6 @@ struct __attribute__((packed)) PackedU16 { uint16_t v; };
 #define FUN_004f13f0_Query        ((bool (CC_CDECL *)(void))0x004F13F0) /* original: its result is not used here */
 #define FUN_004f1420_ResetFlags   ((void (CC_CDECL *)(void))0x004F1420) /* original: clears two flags */
 #define G_SAVE_DATA               ((void *)0x007D19AC)                  /* the 0x8C bytes read from the save */
-#define G_RACE_TABLE              ((const char *)0x007D19E4)            /* 0x30 bytes per player, the race at +0 */
 
 /* 0x4c1eb0 (cdecl, three arguments; ret 0): copy n wide characters (no terminator); returns dst, which the original leaves in eax */
 static wchar_t *CopyWide(wchar_t *dst, const wchar_t *src, unsigned n)
@@ -203,7 +203,7 @@ void CC_CDECL S4R_ReadSaveSettings(MsvcString *path, CGameSettings *gs, void *hd
     if (ok) {
         /* the race of each player from the save's data (only when the read worked) */
         for (int i = 0; i < gs->m_058; i++)
-            gs->m_race[i] = *(const int *)(G_RACE_TABLE + 0x30 * i);
+            gs->m_race[i] = game::CPlayerManager::Info(i + 1).race;
     }
     FUN_004f1420_ResetFlags();
 }

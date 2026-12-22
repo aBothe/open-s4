@@ -59,7 +59,7 @@ uint32_t CSettlerProductionInfo::Command(CSettlerProductionInfo *record, uint32_
         DwordAt(r, 0x98) = diff > 0 ? static_cast<uint32_t>(diff) : 0u;
 
         const uint32_t a = 67u * player + 0x262u;
-        const uint32_t c = *reinterpret_cast<const uint32_t *>(0x007D19B4u + 48u * player);
+        const uint32_t c = static_cast<uint32_t>(game::CPlayerManager::Info(player).race);
         for (uint32_t i = 0; i < 5; ++i) {
             uint8_t *const block = r + 8u + 0x18u * i;
             const uint32_t key = kKeys[i];

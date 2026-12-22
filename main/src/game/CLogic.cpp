@@ -39,6 +39,7 @@
 #include "game/CStatisticArchive.hpp"
 #include "game/animals/CAnimalManager.hpp"
 #include "game/ecosector/CEcoSectorManager.hpp"
+#include "game/CPlayerManager.hpp"
 
 using game::simulation::SettlerKind;
 
@@ -53,7 +54,6 @@ using game::simulation::CLogic;
 /* game data                                                                 */
 /* ------------------------------------------------------------------------ */
 
-#define g_playerActive(n)  GAME_VAR(uint8_t, 0x007D19DC + 0x30 * (n))
 
 /* the selection (object at 0x794B98): +0x50 mode; the std::vector<uint16_t> of object ids is the msvc6::Vector at 0x794C08
    (allocator +0, first +4, last +8, end +0xC: the original loads 0x794C08 as the vector's this pointer) */
@@ -273,7 +273,7 @@ void CLogic::UpdateAmbientSound()
 void CLogic::Update()
 {
     /* a player who has left the game loses the selection */
-    if (!g_playerActive(::game::PlayerTable::Get().LocalPlayer()) && game::CInputProcessor::Instance().selectedIds.first && (game::CInputProcessor::Instance().selectedIds.last - game::CInputProcessor::Instance().selectedIds.first) != 0)
+    if (!game::CPlayerManager::Info(::game::PlayerTable::Get().LocalPlayer()).active && game::CInputProcessor::Instance().selectedIds.first && (game::CInputProcessor::Instance().selectedIds.last - game::CInputProcessor::Instance().selectedIds.first) != 0)
         FUN_004b02f0(&game::CInputProcessor::Instance());
     FUN_004aaa80_Selection_Update(&game::CInputProcessor::Instance());
     game::simulation::CMapObjectMgr::Current()->LogicUpdate();

@@ -36,6 +36,7 @@
 #include "game/states/CStateEcoStatistic.hpp"
 #include "game/states/CStateAOSplash.hpp"
 #include "game/states/CStateVictoryScreen.hpp"
+#include "game/CPlayerManager.hpp"
 
 using ::game::CEndStatistic;
 using engine::CEvn_Event;
@@ -72,7 +73,6 @@ using msvc6::MsvcString;
 #define g_extrasEconomyGame     GAME_VAR(uint8_t, 0x00A30E38) /* set when dialog 8 opens */
 #define g_briefingSubtitleStr   ((const MsvcString *)0x007B43FC) /* see CStateLocalType.cpp */
 
-#define g_playerTeam(n)         GAME_VAR(int, 0x008076DC + 4 * (n))
 
 #define STATE_ECO_STATISTIC     (&::game::states::menus::CStateEcoStatistic::Create) /* CStateEcoStatistic (0x4C3780) */
 #define STATE_0x4C06A0          (&::game::states::addons::CStateAOSplash::Create) /* 0x4C06A0: param = mission; after campaigns 12 and 15 */
@@ -236,7 +236,7 @@ void CStateGame::OnGameEnd()
     FUN_00579de0(*(void **)(net + 8));
     net[6] = 0;
 
-    bool won = ResultTeam() == g_playerTeam(::game::PlayerTable::Get().LocalPlayer());
+    bool won = ResultTeam() == ::game::CPlayerManager::Team(::game::PlayerTable::Get().LocalPlayer());
     int  menu;
     if (((CGameType *)Session20())->IsType4()) {
         menu = 3;

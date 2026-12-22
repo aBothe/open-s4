@@ -19,10 +19,10 @@
 #include "game/script/CGameScriptManager.hpp"
 #include "game/script/ScriptHelpers.hpp"
 #include "game/script/SLuaHolder.hpp"
+#include "game/CPlayerManager.hpp"
 
 using game::simulation::CStatistic;
 
-#define g_playerTeam(p)     GAME_VAR(int, 0x008076DC + 4 * (p))            /* the team of a player (0 when not active) */
 #define lua_getparam        ((int (CC_CDECL *)(int))0x005A35A0)
 #define lua_tonumber        ((double (CC_CDECL *)(int))0x005A3A50)
 #define lua_pushnumber      ((void (CC_CDECL *)(double))0x005A3C00)
@@ -45,7 +45,7 @@ int CC_CDECL S4R_LuaGetOffenceFightingStrength(void)
     int player = (int)lua_tonumber(lua_getparam(1));
 
     int out = 0;
-    if ((unsigned)(player - 1) <= 7 && g_playerTeam(player) > 0) {
+    if ((unsigned)(player - 1) <= 7 && game::CPlayerManager::Team(player) > 0) {
         int value = CStatistic::Instance().PlayerFightingStrength(player);
         out       = (int)((uint32_t)value * 100u) >> 8;
     }
@@ -67,7 +67,7 @@ void CC_CDECL S4R_LuaSetFightingStrength(void)
     S4R_LuaCheckArg(holder, 2);
     int value = (int)lua_tonumber(lua_getparam(2));
 
-    if ((unsigned)(player - 1) <= 7 && g_playerTeam(player) > 0 && value != 0)
+    if ((unsigned)(player - 1) <= 7 && game::CPlayerManager::Team(player) > 0 && value != 0)
         CStatistic::Instance().SetFightingStrength(player, value);
 }
 

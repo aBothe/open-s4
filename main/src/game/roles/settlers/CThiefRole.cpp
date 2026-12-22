@@ -42,6 +42,7 @@
 #include "game/EntityTaskList.hpp"
 #include "game/roles/piles/PileConstants.hpp"
 #include "game/CGameType.hpp"
+#include "game/CPlayerManager.hpp"
 
 using game::simulation::ObjectFlags;
 
@@ -482,7 +483,7 @@ bool CThiefRole::CellOfOwnerTeam(game::simulation::ObjectBase *settler, game::ma
     int cell = y * width + x;
     uint16_t record = game::map::Landscape::Get().TileIds()[cell];
     uint32_t owner = static_cast<uint8_t>(settler->byte20) >> 4;
-    int team = GAME_VAR(const int *, 0x008076DC)[owner];
+    int team = game::CPlayerManager::Team(owner);
     return static_cast<int>(::game::map::TileRecord::At(record).OwningPlayer()) == team;
 }
 

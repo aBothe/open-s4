@@ -69,7 +69,6 @@ void CLandAnimal::RemoveFromManager(int unused)
     CAnimalManager::Instance().Remove(id);
 }
 
-#define ANIMAL_PLAYER_RECORDS  ((uint8_t *)0x007D19B4)   /* the player records, 0x30 bytes each, index 1..count */
 
 /* 0x418F90 (thiscall, no arguments; ret 0) */
 bool CLandAnimal::ScanPlayers()
@@ -82,7 +81,7 @@ bool CLandAnimal::ScanPlayers()
     } else {
         int count = game::CPlayerManager::NumPlayers();
         for (int k = count; k >= 1; --k) {
-            int playerRace = *(int *)(ANIMAL_PLAYER_RECORDS + 0x30 * k);
+            int playerRace = game::CPlayerManager::Info(k).race;
             mask = (mask << 1) | (playerRace != race ? 1u : 0u);
         }
     }

@@ -41,6 +41,10 @@ public:
         return *reinterpret_cast<info::CPlayerInfo *>(0x007D19B0 + 0x30 * player);
     }
 
+    /* the team of player i, the global table at 0x8076DC (0 when the player is not active); players with the same team
+       are allied */
+    static int &Team(int player) { return reinterpret_cast<int *>(0x008076DC)[player]; }
+
     /* the saved game data of player i: CPlayerGameData at 0x7D1B60 + 0x90 * i (the size of the record is not known, so
        the stride is kept as bytes) */
     static CPlayerGameData &GameData(int player)

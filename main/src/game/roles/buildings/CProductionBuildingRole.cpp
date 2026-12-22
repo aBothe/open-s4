@@ -14,6 +14,7 @@
 #include "game/objects/ObjectBase.hpp"
 #include "msvc6_stream.h"
 #include "resources/CGfxManager.hpp"
+#include "game/CPlayerManager.hpp"
 
 using game::simulation::ObjectFlags;
 
@@ -39,7 +40,7 @@ void CProductionBuildingRole::Slot5(game::simulation::ObjectBase *obj, uintptr_t
     ((void (CC_THISCALL *)(void *, void *))vt[4])(this, obj);
     GetBuildingImage(resources::CGfxManager::Current(), out, obj->byte20 & 0xF, obj->type, 1, &jobs[0]);
     const uint32_t group = obj->byte20 >> 4;
-    block[0x2CB] = static_cast<uint8_t>(*reinterpret_cast<const uint32_t *>(0x007D19C4u + group * 48u));
+    block[0x2CB] = static_cast<uint8_t>(game::CPlayerManager::Info(group).colour);
     StoreLevelImage(resources::CGfxManager::Current(), *this, out);
     ((void (CC_THISCALL *)(void *, void *, uint32_t))0x00429930)(this, out, group);
     if (byte1D == 1)

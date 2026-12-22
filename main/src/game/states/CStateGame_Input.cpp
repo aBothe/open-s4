@@ -72,21 +72,6 @@ using ::game::simulation::ObjectKind;
 /* game data used here                                                       */
 /* ------------------------------------------------------------------------ */
 
-/* the players of the running game, 0x30 bytes each, index = player number */
-namespace game::states::game {
-struct PlayerInfo {
-    int         f00, f04, f08;
-    unsigned    color;  /* +0x0c: message colour */
-    MsvcWString name;   /* +0x10 */
-    int         type;   /* +0x20: 2, 3 = computer */
-    uint8_t     active; /* +0x24 */
-    uint8_t     pad[0x0B];
-};
-}
-using ::game::states::game::PlayerInfo;
-static_assert(sizeof(PlayerInfo) == 0x30, "PlayerInfo");
-#define g_players          ((PlayerInfo *)0x007D19B8)
-#define g_playerTeam(n)    GAME_VAR(int, 0x008076DC + 4 * (n))
 
 /* imports of the C runtime and of BB_Support, through the game's IAT */
 #define crt_wcslen         ((size_t (CC_CDECL *)(const wchar_t *))IAT_PTR(0x005C1794))
@@ -138,8 +123,8 @@ static void OnGameResult(CStateGame *self, const CEvn_Event *ev)
         return;
     engine::IGuiEngine::Current()->SelectControl(0, 0x263, true);
     engine::IGuiEngine::Current()->SelectControl(8, 0x3A2, true);
-    unsigned color = g_players[::game::PlayerTable::Get().LocalPlayer()].color;
-    if ((unsigned)g_playerTeam(::game::PlayerTable::Get().LocalPlayer()) == ev->wParam) {
+    unsigned color = ::game::CPlayerManager::Info(::game::PlayerTable::Get().LocalPlayer()).colour;
+    if ((unsigned)::game::CPlayerManager::Team(::game::PlayerTable::Get().LocalPlayer()) == ev->wParam) {
         ((void (CC_THISCALL *)(void *, int))VFUNC(::game::map::CFogging::Current(), 10))(::game::map::CFogging::Current(), 1);
         S4R_SendCommand(0x261, 1);
         unsigned text = ev->lParam;
@@ -168,14 +153,14 @@ static void OnPlayerLeft(const CEvn_Event *ev)
 {
     int p = (int)ev->wParam;
     if (p == ::game::PlayerTable::Get().LocalPlayer()) {
-        CTextMsgHandler::ShowMessage(0x8CE, g_players[p].color, 1);
+        CTextMsgHandler::ShowMessage(0x8CE, ::game::CPlayerManager::Info(p).colour, 1);
     } else {
         char name[0x10]; /* the original's buffer: 16 bytes */
         PlayerNameAnsi(name, p);
-        CTextMsgHandler::ShowMessageFmt(0x8D1, g_players[ev->wParam].color, 0, 1, name);
+        CTextMsgHandler::ShowMessageFmt(0x8D1, ::game::CPlayerManager::Info(ev->wParam).colour, 0, 1, name);
     }
-    g_players[ev->wParam].active = 0;
-    int type = g_players[ev->wParam].type;
+    ::game::CPlayerManager::Info(ev->wParam).active = 0;
+    int type = ::game::CPlayerManager::Info(ev->wParam).type;
     if (type == 2 || type == 3)
         ::game::ai::CAIMain::Current()->PlayerRemoved((int)ev->wParam); /* slot 8 */
     ::game::simulation::CStatistic::Instance().CopyStartValues();
@@ -198,16 +183,16 @@ static void OnAITakesOver(CStateGame *self, const CEvn_Event *ev)
 {
     char name[0x24];
     PlayerNameAnsi(name, (int)ev->wParam);
-    PlayerInfo &pl = g_players[ev->wParam];
+    ::game::info::CPlayerInfo &pl = ::game::CPlayerManager::Info(ev->wParam);
     pl.type = 2;
     MsvcWString prefixed;
     MSVCP60_WConcat(&prefixed, (const wchar_t *)0x006523A0 /* L"(AI) " */, &pl.name);
     pl.name.Assign(prefixed);
     prefixed.Free();
-    CTextMsgHandler::ShowMessageFmt(0x8D2, g_players[ev->wParam].color, 0, 1, name);
+    CTextMsgHandler::ShowMessageFmt(0x8D2, ::game::CPlayerManager::Info(ev->wParam).colour, 0, 1, name);
     self->FillOptions();
     int p = (int)ev->wParam;
-    if (g_players[p].active)
+    if (::game::CPlayerManager::Info(p).active)
         ::game::ai::CAIMain::Current()->PlayerAdded(p); /* slot 7 */
 }
 
@@ -625,14 +610,14 @@ static void OnChatRecipients(CStateGame *self, const CEvn_Event *ev)
 {
     char *me     = (char *)self;
     int   mask   = 0;
-    int   myTeam = g_playerTeam(::game::PlayerTable::Get().LocalPlayer());
+    int   myTeam = ::game::CPlayerManager::Team(::game::PlayerTable::Get().LocalPlayer());
     for (int p = 1; p <= ::game::CPlayerManager::NumPlayers(); p++) {
-        if (::game::PlayerTable::Get().LocalPlayer() == p || g_players[p].type == 2 || g_players[p].type == 3)
+        if (::game::PlayerTable::Get().LocalPlayer() == p || ::game::CPlayerManager::Info(p).type == 2 || ::game::CPlayerManager::Info(p).type == 3)
             continue;
         bool to;
         switch (ev->wParam) {
-        case 1: to = g_playerTeam(p) == myTeam; break;
-        case 2: to = g_playerTeam(p) != myTeam; break;
+        case 1: to = ::game::CPlayerManager::Team(p) == myTeam; break;
+        case 2: to = ::game::CPlayerManager::Team(p) != myTeam; break;
         default: to = true; break;
         }
         mask |= to ? 1 << (p - 1) : 0;
@@ -737,7 +722,7 @@ static void SendLogic(unsigned type, unsigned wParam, unsigned lParam = 0)
 }
 
 /* the start position of the local player */
-static void SendGoHome() { S4R_SendCommand(0x13, (unsigned)g_players[::game::PlayerTable::Get().LocalPlayer()].f04, (unsigned)g_players[::game::PlayerTable::Get().LocalPlayer()].f00); }
+static void SendGoHome() { S4R_SendCommand(0x13, (unsigned)::game::CPlayerManager::Info(::game::PlayerTable::Get().LocalPlayer()).field0C, (unsigned)::game::CPlayerManager::Info(::game::PlayerTable::Get().LocalPlayer()).field08); }
 
 #define g_gameSpeed              GAME_VAR(int, 0x00652250)
 
@@ -902,7 +887,7 @@ static bool OnKeyDown(CStateGame *self, const CEvn_Event *ev)
 /* both sides still in the game? (the sender of the event and the local player) */
 static bool BothActive(const CEvn_Event *ev)
 {
-    return g_players[((const CEvn_Logic *)ev)->player].active && g_players[::game::PlayerTable::Get().LocalPlayer()].active;
+    return ::game::CPlayerManager::Info(((const CEvn_Logic *)ev)->player).active && ::game::CPlayerManager::Info(::game::PlayerTable::Get().LocalPlayer()).active;
 }
 
 /* 0xFA3 / 0xFA6: a checksum of another player; the first one seen is kept, a different one later
@@ -935,7 +920,7 @@ static void OnChatReceived(const CEvn_Event *ev)
        of the text depended on stack contents; the buffer is zeroed here, giving the intended limit */
     char buf[0x284] = {0};
     buf[0] = '[';
-    buf[1] = (char)('0' + g_playerTeam(lev->player));
+    buf[1] = (char)('0' + ::game::CPlayerManager::Team(lev->player));
     buf[2] = ']';
     buf[3] = ' ';
     MsvcWString name;
@@ -943,7 +928,7 @@ static void OnChatReceived(const CEvn_Event *ev)
     size_t n = crt_wcstombs(buf + 4, name.CStr(), 0xA0) + 4;
     name.Free();
     if (n == (size_t)-1) /* bug of the original kept: checked after adding 4, so it never matches */
-        CTextMsgHandler::ShowText((const char *)(uintptr_t)lev->logic18, g_players[lev->player].color, 0, 0, 0);
+        CTextMsgHandler::ShowText((const char *)(uintptr_t)lev->logic18, ::game::CPlayerManager::Info(lev->player).colour, 0, 0, 0);
     buf[n++] = ':';
     buf[n++] = ' ';
     char  *text  = (char *)(uintptr_t)lev->logic18;
@@ -951,7 +936,7 @@ static void OnChatReceived(const CEvn_Event *ev)
     if (strlen(text) > limit)
         text[limit] = 0;
     strcpy(buf + n, text);
-    CTextMsgHandler::ShowChat(buf, g_players[lev->player].color);
+    CTextMsgHandler::ShowChat(buf, ::game::CPlayerManager::Info(lev->player).colour);
 }
 
 /* 0xFA9: the address of a player (wParam) is lParam; on a change every remote human player whose
@@ -1171,7 +1156,7 @@ bool CStateGame::HandleEvent(const CEvn_Event *cev)
             CTextMsgHandler::ShowMessageFmt(0x8CC, 0, 1, 1);
         return true;
     case GameEventType::SessionDropPlayer:
-        ((CGameHost *)NetSession())->DropPlayer(g_players[((CEvn_Logic *)ev)->player].f08);
+        ((CGameHost *)NetSession())->DropPlayer(::game::CPlayerManager::Info(((CEvn_Logic *)ev)->player).netAddress);
         return true;
     case GameEventType::SessionRandomSync:
         if (BothActive(ev))

@@ -55,6 +55,7 @@ using game::ai::taskforce::CAITaskForce;
 #include "game/ai/taskforce/CAITaskForce.hpp"
 #include "game/ai/CAIEvaluationTable.hpp"
 #include "game/ai/CAIPlayerSlotTable.hpp"
+#include "game/CPlayerManager.hpp"
 
 using game::ai::agents::CAIAgent;
 using game::ai::agents::CAIAgentAttack;
@@ -574,7 +575,7 @@ uint32_t CAIAgentSquads::Tick(uint32_t arg1, uint32_t arg2)
                 reset = true;
             } else {
                 /* the team's members (zero-terminated), the sum of the member records' two fields, times q18 / 100 */
-                uint32_t team = AI_PLAYER_TEAM_TABLE[p];
+                uint32_t team = static_cast<uint32_t>(game::CPlayerManager::Team(p));
                 const uint32_t *members = reinterpret_cast<const uint32_t *>(AI_SQUADS_TEAM_MEMBERS + 0x20 * team);
                 uint32_t acc = 0;
                 for (uint32_t k = 0; members[k] != 0; ++k) {

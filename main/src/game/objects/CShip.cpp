@@ -37,7 +37,6 @@ namespace game::simulation {
 /* the graphics object (the global CGfxManager) and the result buffer that the sprite is written to */
 #define SHIP_GFX_OBJECT           0x00A32A1Cu
 /* the globals that the step sets */
-#define SHIP_TABLE_ADDR           0x007D19C4u   /* 48-byte records; the byte at +0 by the high nibble of the byte at +0x20 */
 /* the fields of the ship */
 #define SHIP_VSLOT_SPRITE         46            /* virtual slot of the speed branch (vtable +0xB8) */
 
@@ -109,7 +108,7 @@ void *CShip::Step()
 
     /* the common tail: the sprite's record and the globals */
     const uint8_t high = (uint8_t)(byte20 >> 4);
-    const uint8_t *record = (const uint8_t *)(uintptr_t)(SHIP_TABLE_ADDR + 48u * high);
+    const uint8_t *record = reinterpret_cast<const uint8_t *>(&game::CPlayerManager::Info(high).colour);
     GAME_VAR(uint8_t, draw::kRecordByte) = record[0];
     GAME_VAR(uint8_t, draw::kDirection) = static_cast<uint8_t>(heading);
     GAME_VAR(uint8_t, draw::kByte45) = stepRemaining;

@@ -183,7 +183,7 @@ int FindNeighbourBuilding(int player, uint32_t pos)
 {
     const int x = static_cast<int>(pos & 0xFFFF);
     const int y = static_cast<int>(static_cast<int16_t>(pos >> 16));
-    const uint32_t playerTeam = AI_PLAYER_TEAM_TABLE[player];
+    const uint32_t playerTeam = static_cast<uint32_t>(game::CPlayerManager::Team(player));
     const uint8_t *flags = game::map::Landscape::Get().CellFlags();
     const uint16_t *cellIds = ::game::map::Landscape::Get().CellWords();
     const uint16_t *cellTiles = game::map::Landscape::Get().TerritoryIndex();
@@ -203,13 +203,13 @@ int FindNeighbourBuilding(int player, uint32_t pos)
         if (!Any(state & ObjectFlags::ClassMask))
             continue;
         const uint32_t owner = object->OwnerPlayer();
-        if (AI_PLAYER_TEAM_TABLE[owner] == playerTeam)
+        if (static_cast<uint32_t>(game::CPlayerManager::Team(owner)) == playerTeam)
             continue;
         if ((state & (ObjectFlags::Bit17 | ObjectFlags::Bit24 | ObjectFlags::Bit25)) != (ObjectFlags::Bit17 | ObjectFlags::Bit25))
             continue;
         const uint32_t tile = cellTiles[cell];
         const uint32_t recordOwner = ::game::map::TileRecord::At(tile).OwningPlayer();
-        const uint32_t recordTeam = AI_PLAYER_TEAM_TABLE[recordOwner];
+        const uint32_t recordTeam = static_cast<uint32_t>(game::CPlayerManager::Team(recordOwner));
         if (recordTeam == playerTeam || recordTeam == 0)
             return id;
     }
@@ -233,15 +233,15 @@ int FindRivalTarget(int group, map::MapPosition pos)
     if (!game::movement::CWalkingCells::HasOtherGroupNear(x, y, 20, group))
         return 0;
 
-    const uint32_t value = AI_PLAYER_TEAM_TABLE[group];
+    const uint32_t value = static_cast<uint32_t>(game::CPlayerManager::Team(group));
     const int count = game::CPlayerManager::NumPlayers();
     int bestId = -1;
     int bestDistance = 20;
     for (int player = 1; player <= count; ++player) {
-        const int kind = *reinterpret_cast<const int *>(0x007D19E4 + 0x30 * (player - 1));
+        const int kind = game::CPlayerManager::Info(player).race;
         if (kind != 3)
             continue;
-        if (AI_PLAYER_TEAM_TABLE[player] == value)
+        if (static_cast<uint32_t>(game::CPlayerManager::Team(player)) == value)
             continue;
         const int id = reinterpret_cast<game::simulation::FlyingEntityBuckets *>(0x00732BC0)->FindNearest(player, 1, x, y, 0);
         if (id == 0)
@@ -285,7 +285,7 @@ int FindRivalTarget(int group, map::MapPosition pos)
         if (!Any(state & ObjectFlags::ClassMask))
             continue;
         const uint32_t owner = object->OwnerPlayer();
-        if (AI_PLAYER_TEAM_TABLE[owner] == value)
+        if (static_cast<uint32_t>(game::CPlayerManager::Team(owner)) == value)
             continue;
         if ((state & (ObjectFlags::Bit17 | ObjectFlags::Bit24 | ObjectFlags::Bit25)) != (ObjectFlags::Bit17 | ObjectFlags::Bit25))
             continue;
@@ -293,7 +293,7 @@ int FindRivalTarget(int group, map::MapPosition pos)
             continue;
         const uint32_t tile = cellTiles[cell];
         const uint32_t recordOwner = ::game::map::TileRecord::At(tile).OwningPlayer();
-        const uint32_t recordTeam = AI_PLAYER_TEAM_TABLE[recordOwner];
+        const uint32_t recordTeam = static_cast<uint32_t>(game::CPlayerManager::Team(recordOwner));
         if (recordTeam == value || recordTeam == 0)
             return id;
     }

@@ -38,6 +38,7 @@
 #include "game/states/CStateGame.hpp"
 #include "game/map/CTiling.hpp"
 #include "game/map/Landscape.hpp"
+#include "game/CPlayerManager.hpp"
 
 using game::simulation::BuildingKind;
 
@@ -272,7 +273,7 @@ uint32_t CBuildingLists::SiteHeightError(int x, int y, int kind, int owner, int 
                 continue;
             }
             const uint32_t object = objectWords[idx];
-            if ((*reinterpret_cast<const uint32_t *>(0x009040F8u + object * 20u) & 0xFu) != static_cast<uint32_t>(owner)) {
+            if ((game::map::TileRecord::At(object).OwningPlayer()) != static_cast<uint32_t>(owner)) {
                 scratchMarks[i][by] = 0x64;
                 continue;
             }
@@ -283,7 +284,7 @@ uint32_t CBuildingLists::SiteHeightError(int x, int y, int kind, int owner, int 
     }
 
     /* Phase 2: the record of (kind, subIndex) writes the wanted height and the flag plane (raw offsets, see above). */
-    const uint32_t table = *reinterpret_cast<const uint32_t *>(0x007D19B4u + static_cast<uint32_t>(kind) * 0x30u);
+    const uint32_t table = static_cast<uint32_t>(game::CPlayerManager::Info(kind).race);
     const uint32_t recordIndex = static_cast<uint32_t>(subIndex) + 83u * table;
     const BuildingFootprint *const record = reinterpret_cast<const BuildingFootprint *>(static_cast<uintptr_t>(0x0068CFB0u + recordIndex * 0x350u));
     const int32_t shiftX = record->dx;
@@ -597,7 +598,7 @@ int32_t CBuildingLists::FindSite427610(int x, int y, int player, int kind, int m
     /* 0x4276BE..0x4276F9: the race of the player picks the cls (the result class) and the tag (the allowed-mask) */
     int32_t cls = 0;
     uint32_t tag = 0xAu;
-    const uint32_t race = Peek32(0x007D19B4u + 48u * static_cast<uint32_t>(player));
+    const uint32_t race = static_cast<uint32_t>(game::CPlayerManager::Info(player).race);
     const uint32_t raceCase = race - 1u;
     if (raceCase <= 3u) {
         if (raceCase == 0u) {
@@ -644,7 +645,7 @@ int32_t CBuildingLists::FindSite427610(int x, int y, int player, int kind, int m
             return -1;
         }
         const uint16_t cell = game::map::Landscape::Get().TerritoryIndex()[cellIndex];
-        if ((Peek32(0x009040F8u + 20u * cell) & 0xFu) != static_cast<uint32_t>(ownerCheck)) {
+        if ((game::map::TileRecord::At(cell).OwningPlayer()) != static_cast<uint32_t>(ownerCheck)) {
             return -1;
         }
 
@@ -709,7 +710,7 @@ int32_t CBuildingLists::FindSite427610(int x, int y, int player, int kind, int m
                 const uint32_t cellIdx = width * static_cast<uint32_t>(row) + static_cast<uint32_t>(bitIdx);
                 word <<= 1;
                 const uint16_t cellValue = game::map::Landscape::Get().TerritoryIndex()[cellIdx];
-                if ((Peek32(0x009040F8u + 20u * cellValue) & 0xFu) != static_cast<uint32_t>(ownerCheck)) {
+                if ((game::map::TileRecord::At(cellValue).OwningPlayer()) != static_cast<uint32_t>(ownerCheck)) {
                     return -1;
                 }
                 const uint8_t kb1 = game::map::Landscape::Get().Bytes()[4u * cellIdx + 1u];
@@ -766,7 +767,7 @@ int32_t CBuildingLists::FindSite427610(int x, int y, int player, int kind, int m
                 const uint32_t cellIdx = width * static_cast<uint32_t>(row) + static_cast<uint32_t>(bitIdx);
                 word <<= 1;
                 const uint16_t cellValue = game::map::Landscape::Get().TerritoryIndex()[cellIdx];
-                if ((Peek32(0x009040F8u + 20u * cellValue) & 0xFu) != static_cast<uint32_t>(ownerCheck)) {
+                if ((game::map::TileRecord::At(cellValue).OwningPlayer()) != static_cast<uint32_t>(ownerCheck)) {
                     return -1;
                 }
                 const uint8_t kb1 = game::map::Landscape::Get().Bytes()[4u * cellIdx + 1u];
@@ -959,7 +960,7 @@ uint32_t CBuildingLists::PlaceBuilding424750(int x, int y, int player, int kind,
 
     /* 0x424AF0: cdecl, three arguments (kind, the player's word of 0x7D19B4, flag); the result is the pending role */
     const uint32_t roleResult = S4R_CreateBuildingRole424AF0(
-        kind, *reinterpret_cast<const uint32_t *>(0x007D19B4u + static_cast<uint32_t>(player) * 0x30u), flag);
+        kind, static_cast<uint32_t>(game::CPlayerManager::Info(player).race), flag);
     uint8_t pendingByte = roleResult != 0u ? 1u : 0u;
     void *pendingPtr = reinterpret_cast<void *>(roleResult);
 
@@ -1063,7 +1064,7 @@ uint32_t CC_THISCALL S4R_Add4B92C0(void *self, int32_t player, int32_t kind, int
     game::simulation::StatisticKindBlock *const blocks = static_cast<game::simulation::StatisticKindBlock *>(self);
     blocks[player].byKind[kind] += value;
     blocks[player].total610 += value;
-    const uint32_t table = *reinterpret_cast<const uint32_t *>(0x007D19B4u + static_cast<uint32_t>(player) * 0x30u);
+    const uint32_t table = static_cast<uint32_t>(game::CPlayerManager::Info(player).race);
     /* the original leaves ecx at the object 0x795938 for this call: the thiscall pointer passes self in ecx; the four stack arguments are cleaned by the callee */
     const uint32_t r = ((uint32_t(CC_THISCALL *)(void *, int32_t, uint32_t, int32_t, int32_t))0x004B9FC0u)(self, player, table, kind, value);
     /* not a tail call: the original's eax is returned after the call */

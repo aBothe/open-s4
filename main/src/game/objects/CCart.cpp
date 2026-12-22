@@ -82,6 +82,7 @@
 #include "game/roles/piles/PileConstants.hpp"
 #include "game/ai/CAIMain.hpp"
 #include "game/ecosector/CEcoSectorManager.hpp"
+#include "game/CPlayerManager.hpp"
 
 using game::simulation::ObjectFlags;
 
@@ -1688,7 +1689,7 @@ void *game::simulation::CCart::StepAndDraw()
 
     /* the common tail: the record of the cell's table and the globals */
     const uint8_t high = (uint8_t)(byte20 >> 4);
-    const uint8_t *record = (const uint8_t *)(uintptr_t)(0x007D19C4u + 48u * high);
+    const uint8_t *record = reinterpret_cast<const uint8_t *>(&game::CPlayerManager::Info(high).colour);
     GAME_VAR(uint8_t, draw::kRecordByte) = record[0];
     GAME_VAR(uint8_t, draw::kDirection) = static_cast<uint8_t>(heading);
     GAME_VAR(uint8_t, draw::kByte45) = stepRemaining;

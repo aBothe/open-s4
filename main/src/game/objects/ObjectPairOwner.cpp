@@ -91,8 +91,8 @@ bool game::objects::ObjectPairOwnerCheck(void *self, uint32_t firstId)
     const uint16_t *grid = game::map::Landscape::Get().TileIds();
     const uint32_t cellFirst = grid[CellOf(static_cast<uint32_t>(first->point4C), stride)];
     const uint32_t cellSecond = grid[CellOf(static_cast<uint32_t>(second->point4C), stride)];
-    const uint32_t ownerFirst = DwordAt(0x009040FCu + 20u * cellFirst);
-    const uint32_t ownerSecond = DwordAt(0x009040FCu + 20u * cellSecond);
+    const uint32_t ownerFirst = game::map::TileRecord::At(cellFirst).Sector();
+    const uint32_t ownerSecond = game::map::TileRecord::At(cellSecond).Sector();
     return ((ownerFirst ^ ownerSecond) & 0xFFFFu) == 0;
 }
 

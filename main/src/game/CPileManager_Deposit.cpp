@@ -15,6 +15,7 @@
 #include "game/map/CellRecordMap.hpp"
 #include "game/CObjectList.hpp"
 #include "game/roles/piles/PileConstants.hpp"
+#include "game/CPlayerManager.hpp"
 
 namespace game::simulation {
 
@@ -29,7 +30,6 @@ const uintptr_t kSecondPartStart = 0x0066E6ED;
 
 /* the map width (cells per row; the map is square) and the per-cell tables (pointer variables, one word or byte per cell) */
 /* 48-byte entries by kind: +0 the dword the kind maps to (CellRecordMap's index) */
-#define DEP_KIND_TABLE  0x007D19B4
 
 /* a signed byte of the spiral table */
 int8_t SpiralByte(uintptr_t address)
@@ -42,7 +42,7 @@ uint32_t MappedValue(uint32_t value, uint32_t kind)
 {
     if (kind == 0)
         return value;
-    uint32_t index = *reinterpret_cast<const uint32_t *>(DEP_KIND_TABLE + kind * 48);
+    uint32_t index = static_cast<uint32_t>(game::CPlayerManager::Info(kind).race);
     return map::CellRecordMap::Find(value, index);
 }
 

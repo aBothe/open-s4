@@ -28,7 +28,7 @@ const game::simulation::ObjectBase *ObjectOfId(uint32_t id)
 /* the sector of a tile record (the low word of the dword at +0 of the record at 0x9040FC, 20 bytes each) */
 uint32_t SectorOfRecord(uint32_t rec)
 {
-    return *reinterpret_cast<const uint32_t *>(0x009040FC + 20 * rec) & 0xFFFFu;
+    return game::map::TileRecord::At(rec).Sector();
 }
 
 /* frame slots of the original, by its address offset from the frame base (after the pushes; the loop body pushes one more dword,

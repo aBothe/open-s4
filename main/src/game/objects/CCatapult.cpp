@@ -440,7 +440,7 @@ void game::simulation::CCatapult::ConvertEventIntoGoal(game::simulation::CEntity
                     const int32_t hereY = static_cast<int32_t>(here) >> 16;
                     const int32_t hereX = static_cast<int32_t>(here & 0xFFFFu);
                     const uint32_t cell = cells[hereY * width + hereX];
-                    const int32_t value = static_cast<int32_t>(*reinterpret_cast<const uint32_t *>(0x009040FCu + 20u * cell) >> 16);
+                    const int32_t value = static_cast<int32_t>(game::map::TileRecord::At(cell).EcoSector());
                     game::simulation::CEntityEvent local{};
                     local.vtbl = reinterpret_cast<void *>(0x005C2524u);
                     local.event = 9;
@@ -487,7 +487,7 @@ void game::simulation::CCatapult::Slot56(uint32_t objectId)
     const int32_t hereY = static_cast<int32_t>(here) >> 16;
     const int32_t hereX = static_cast<int32_t>(here & 0xFFFFu);
     const uint32_t cell = cells[hereY * width + hereX];
-    const int32_t value = static_cast<int32_t>(*reinterpret_cast<const uint32_t *>(0x009040FCu + 20u * cell) >> 16);
+    const int32_t value = static_cast<int32_t>(game::map::TileRecord::At(cell).EcoSector());
     game::simulation::CEntityEvent local{};
     local.vtbl = reinterpret_cast<void *>(0x005C2524u);
     local.event = 9;

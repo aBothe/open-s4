@@ -46,7 +46,6 @@ namespace game::simulation {
 #define CBUILDING_VTBL        ((void *)0x005C464C)     /* CBuilding */
 #define BUILDING_TRACE_FORMAT ((const char *)0x006281A0) /* "CBuilding::CBuilding(): entity id %u, player %u, building type %u, position (%i, %i)" */
 #define BUILDING_TABLE_BASE   0x0068CFB0               /* the footprint table: 0x350-byte records by (type, low nibble of byte20) */
-#define BUILDING_PLAYER_TABLE 0x007D19B4               /* a dword per player (stride 0x30): its low byte goes into byte20 */
 
 /* The calls to the original helpers, each with its original address and convention (the base load is in EntityConstants.hpp). */
 /* 0x47A340 (thiscall, one argument: the stream; ret 4): the load of the list at +0x5C */
@@ -117,7 +116,7 @@ CBuilding *CBuilding::Construct(int x, int y, int type, int player, uint8_t role
     /* byte20: the high nibble is the player, and the low byte is the player's table byte (the original's OR of the two) */
     uint8_t owner = (uint8_t)(player << 4);
     byte20 = (uint8_t)((byte20 & 0xF) | owner);
-    owner = (uint8_t)(owner | (uint8_t)GAME_VAR(uint32_t, BUILDING_PLAYER_TABLE + player * 0x30));
+    owner = (uint8_t)(owner | (uint8_t)static_cast<uint32_t>(game::CPlayerManager::Info(player).race));
     byte20 = owner;
 
     /* the footprint: two points from the table record (signed bytes at +0x26..+0x29); each point is x, y packed as in pos */
@@ -377,7 +376,7 @@ void CBuilding::RemoveFromMap(uint8_t value)
     if ((byte20 & 0xFu) != 3u) {
         const uint32_t cell = ((uint32_t(CC_THISCALL *)(void *))0x00420290u)(this);
         const uint16_t w = game::map::Landscape::Get().TileIds()[cell];
-        const uint32_t h = *reinterpret_cast<const uint32_t *>(0x009040FCu + 20u * w) >> 16;
+        const uint32_t h = game::map::TileRecord::At(w).EcoSector();
         void *owner = game::ecosector::CEcoSectorManager::Instance().slots[h];
         ((void(CC_THISCALL *)(void *, uint32_t))0x0049C8A0u)(owner, static_cast<uint32_t>(id));
     }

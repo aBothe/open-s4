@@ -78,6 +78,7 @@
 #include "game/ecosector/CEcoPlayerTables.hpp"
 #include "game/ecosector/CEcoSectorManager.hpp"
 #include "game/CStatistic.hpp"
+#include "game/CPlayerManager.hpp"
 
 using game::simulation::BuildingKind;
 
@@ -91,7 +92,6 @@ namespace {
 const uint32_t kWordTable = 0x0066E5C0;
 const uint32_t kByteTable = 0x0066E6EC;
 /* the dword table of slot 34 (stride 48) */
-const uint32_t kLookupTable48 = 0x007D19B4;
 /* the dword tables of slots 31 and 35 (stride 848) */
 const uint32_t kLookupTable848Slot31 = 0x0068D19C;
 const uint32_t kLookupTable848Slot35 = 0x0068D194;
@@ -371,7 +371,7 @@ int32_t CEcoManager::Lookup48(const void *object)
     void *const slot = *reinterpret_cast<void *const *>(static_cast<const uint8_t *>(vptr) + 0x80);
     const uint32_t index = static_cast<uint32_t>(
         reinterpret_cast<int32_t (CC_THISCALL *)(void *, const void *)>(slot)(vptr, object));
-    return *reinterpret_cast<const int32_t *>(kLookupTable48 + index * 48u);
+    return game::CPlayerManager::Info(index).race;
 }
 
 /* 0x4F85F0 (slot 9, ret 0x10): when x and y are both below the map width (unsigned), the object's vtable slot 0x80 is called

@@ -666,7 +666,7 @@ uint32_t game::roles::buildings::CBuildingSiteRole::OwnerCellRecordWord()
     const int32_t y = pos >> 16;
     const int32_t cell = y * game::map::Landscape::Get().Size() + x;
     const uint16_t id = (game::map::Landscape::Get().TerritoryIndex())[cell];
-    return *reinterpret_cast<const uint32_t *>(0x009040FC + 20u * id) >> 16;
+    return game::map::TileRecord::At(id).EcoSector();
 }
 
 CC_THISCALL uint32_t S4R_CBuildingSiteRole_OwnerCellRecordWord(game::roles::buildings::CBuildingSiteRole *self)
