@@ -33,15 +33,12 @@ namespace buildings {
    is not named yet. */
 void CSimpleBuildingRole::Slot5(game::simulation::ObjectBase *obj, uintptr_t *out)
 {
-    uint8_t *block = reinterpret_cast<uint8_t *>(out);
-    void **vt = *reinterpret_cast<void ***>(this);
-    ((void (CC_THISCALL *)(void *, void *))vt[4])(this, obj);
-    GetBuildingImage(resources::CGfxManager::Current(), out, obj->byte20 & 0xF, obj->type, 1, &jobs[0]);
-    const uint32_t group = obj->byte20 >> 4;
-    block[0x2CB] = static_cast<uint8_t>(game::CPlayerManager::Info(group).colour);
-    ((void (CC_THISCALL *)(void *, void *, uint32_t))0x00429930)(this, out, group);
-    if (byte1D == 1 && obj->buildingKind == BuildingKind::Healerhut)
-        ((void (CC_THISCALL *)(void *, void *))0x004544B0)(game::simulation::CObjectList::Instance()[targetId], block + 0xC8);
+    DrawBuilding(obj, out);
+    const uint32_t player = obj->byte20 >> 4;
+    StorePlayerColour(out, player);
+    StoreBaseImages(out, player);
+    if (obj->buildingKind == BuildingKind::Healerhut)
+        StoreTargetImage(reinterpret_cast<uint8_t *>(out) + 0xC8);
 }
 
 /* 0x438A70 (thiscall, one argument: the object; ret 4): virtual slot 6, the start. The base step (0x42A160) on the object;

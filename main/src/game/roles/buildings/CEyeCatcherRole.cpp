@@ -76,9 +76,7 @@ void CEyeCatcherRole::SetTypeEntry(game::simulation::CBuilding *building)
    +0x6C, and the sign-extended words at +0x168 and +0x16A into +0x70 and +0x74. The out block has no named type yet. */
 void CEyeCatcherRole::Slot5(game::simulation::ObjectBase *object, uintptr_t *out)
 {
-    void **vt = *reinterpret_cast<void ***>(this);
-    ((void (CC_THISCALL *)(void *, void *))vt[4])(this, object);
-    GetBuildingImage(resources::CGfxManager::Current(), out, object->byte20 & 0xF, object->type, 1, &jobs[0]);
+    DrawBuilding(object, out);
     StoreLevelImage(resources::CGfxManager::Current(), *this, out);
 }
 

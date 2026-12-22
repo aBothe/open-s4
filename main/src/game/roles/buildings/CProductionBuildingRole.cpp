@@ -35,17 +35,13 @@ namespace buildings {
    (+0x194), from out+0x218 on (AddListedRecords). The out block's layout is not named yet. */
 void CProductionBuildingRole::Slot5(game::simulation::ObjectBase *obj, uintptr_t *out)
 {
-    uint8_t *block = reinterpret_cast<uint8_t *>(out);
-    void **vt = *reinterpret_cast<void ***>(this);
-    ((void (CC_THISCALL *)(void *, void *))vt[4])(this, obj);
-    GetBuildingImage(resources::CGfxManager::Current(), out, obj->byte20 & 0xF, obj->type, 1, &jobs[0]);
-    const uint32_t group = obj->byte20 >> 4;
-    block[0x2CB] = static_cast<uint8_t>(game::CPlayerManager::Info(group).colour);
+    DrawBuilding(obj, out);
+    const uint32_t player = obj->byte20 >> 4;
+    StorePlayerColour(out, player);
     StoreLevelImage(resources::CGfxManager::Current(), *this, out);
-    ((void (CC_THISCALL *)(void *, void *, uint32_t))0x00429930)(this, out, group);
-    if (byte1D == 1)
-        ((void (CC_THISCALL *)(void *, void *))0x004544B0)(CObjectList::Instance()[targetId], block + 0xC8);
-    uint8_t *record = block + 0x218;
+    StoreBaseImages(out, player);
+    StoreTargetImage(reinterpret_cast<uint8_t *>(out) + 0xC8);
+    uint8_t *record = reinterpret_cast<uint8_t *>(out) + 0x218;
     AddListedRecords(listA, listAEnd, record);
     AddListedRecords(listB, listBEnd, record);
 }

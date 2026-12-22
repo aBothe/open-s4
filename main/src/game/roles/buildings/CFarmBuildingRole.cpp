@@ -34,13 +34,10 @@ namespace buildings {
    out+0x218) when the object (objectId, +0x17C) has byte +0x49 equal to 1. The out block's layout is not named yet. */
 void CFarmBuildingRole::Slot5(game::simulation::ObjectBase *obj, uintptr_t *out)
 {
-    void **vt = *reinterpret_cast<void ***>(this);
-    ((void (CC_THISCALL *)(void *, void *))vt[4])(this, obj);
-    GetBuildingImage(resources::CGfxManager::Current(), out, obj->byte20 & 0xF, obj->type, 1, &jobs[0]);
-    ((void (CC_THISCALL *)(void *, void *, uint32_t))0x00429930)(this, out, obj->byte20 >> 4);
-    game::simulation::ObjectBase *listed = CObjectList::Instance()[objectId];
-    if (static_cast<const game::simulation::CPile *>(listed)->byte49 == 1)
-        ((void (CC_STDCALL *)(void *))0x0041A2A0)(reinterpret_cast<uint8_t *>(out) + 0x218);
+    DrawBuilding(obj, out);
+    StoreBaseImages(out, obj->byte20 >> 4);
+    uint8_t *record = reinterpret_cast<uint8_t *>(out) + 0x218;
+    AddObjectRecord(objectId, record);
 }
 
 /* 0x4256E0 (thiscall, no arguments; ret 0): the destructor body */

@@ -35,13 +35,10 @@ namespace buildings {
    record (0x41A2A0) at out+0x218. The out block's layout is not named yet. */
 void CGatherBuildingRole::Slot5(game::simulation::ObjectBase *obj, uintptr_t *out)
 {
-    void **vt = *reinterpret_cast<void ***>(this);
-    ((void (CC_THISCALL *)(void *, void *))vt[4])(this, obj);
-    GetBuildingImage(resources::CGfxManager::Current(), out, obj->byte20 & 0xF, obj->type, 1, &jobs[0]);
-    ((void (CC_THISCALL *)(void *, void *, uint32_t))0x00429930)(this, out, obj->byte20 >> 4);
-    game::simulation::ObjectBase *found = CObjectList::Instance()[foundId];
-    if (static_cast<const game::simulation::CPile *>(found)->byte49 == 1)
-        ((void (CC_STDCALL *)(void *))0x0041A2A0)(reinterpret_cast<uint8_t *>(out) + 0x218);
+    DrawBuilding(obj, out);
+    StoreBaseImages(out, obj->byte20 >> 4);
+    uint8_t *record = reinterpret_cast<uint8_t *>(out) + 0x218;
+    AddObjectRecord(foundId, record);
 }
 
 /* 0x4254A0 (thiscall, no arguments; ret 0): the destructor body, stores the IBuildingRole vptr */

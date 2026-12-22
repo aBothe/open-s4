@@ -13,6 +13,8 @@
 #include "resources/CGfxManager.hpp"
 #include "resources/CSoundManager.hpp"
 #include "game/CGameType.hpp"
+#include "game/roles/buildings/BuildingConstants.hpp"
+#include "game/CPlayerManager.hpp"
 
 using game::simulation::CObjectList;
 
@@ -275,6 +277,38 @@ void IBuildingRole::BaseStep(game::simulation::CBuilding *building)
     if (!ChanceHit(extraChance))
         return;
     PlaySoundAt(extraSoundId, building->pos);
+}
+
+void IBuildingRole::RunBaseStep(game::simulation::ObjectBase *obj)
+{
+    ((void (CC_THISCALL *)(void *, void *))VFUNC(this, 4))(this, obj);
+}
+
+void IBuildingRole::StoreBuildingImage(game::simulation::ObjectBase *obj, void *out, uint32_t job)
+{
+    GetBuildingImage(resources::CGfxManager::Current(), out, obj->byte20 & 0xF, job, 1, &jobs[0]);
+}
+
+void IBuildingRole::DrawBuilding(game::simulation::ObjectBase *obj, void *out)
+{
+    RunBaseStep(obj);
+    StoreBuildingImage(obj, out, obj->type);
+}
+
+void IBuildingRole::StorePlayerColour(void *out, uint32_t player)
+{
+    static_cast<uint8_t *>(out)[0x2CB] = static_cast<uint8_t>(::game::CPlayerManager::Info(player).colour);
+}
+
+void IBuildingRole::StoreBaseImages(void *out, uint32_t player)
+{
+    ((void (CC_THISCALL *)(void *, void *, uint32_t))0x00429930)(this, out, player);
+}
+
+void IBuildingRole::StoreTargetImage(void *at)
+{
+    if (byte1D == 1)
+        ((void (CC_THISCALL *)(void *, void *))0x004544B0)(::game::simulation::CObjectList::Instance()[targetId], at);
 }
 
 /* 0x41CEC0 (thiscall; ret 0): virtual slot 9, empty */

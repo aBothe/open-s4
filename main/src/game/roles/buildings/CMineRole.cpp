@@ -104,22 +104,13 @@ int CMineRole::ReturnZero(int unused)
    record (0x41A2A0) at out+0x218 when its byte +0x49 is 1; then the listed ids (+0x18C to +0x190), one record each. */
 void CMineRole::Slot5(game::simulation::ObjectBase *obj, uintptr_t *out)
 {
-    void **vt = *reinterpret_cast<void ***>(this);
-    ((void (CC_THISCALL *)(void *, void *))vt[4])(this, obj);
-    GetBuildingImage(resources::CGfxManager::Current(), out, obj->byte20 & 0xF, obj->type, 1, &jobs[0]);
-    const uint32_t group = obj->byte20 >> 4;
-    reinterpret_cast<uint8_t *>(out)[0x2CB] = static_cast<uint8_t>(game::CPlayerManager::Info(group).colour);
-    ((void (CC_THISCALL *)(void *, void *, uint32_t))0x00429930)(this, out, group);
-    if (byte1D == 1) {
-        game::simulation::ObjectBase *target = CObjectList::Instance()[targetId];
-        ((void (CC_THISCALL *)(void *, void *))0x004544B0)(target, reinterpret_cast<uint8_t *>(out) + 0xC8);
-    }
+    DrawBuilding(obj, out);
+    const uint32_t player = obj->byte20 >> 4;
+    StorePlayerColour(out, player);
+    StoreBaseImages(out, player);
+    StoreTargetImage(reinterpret_cast<uint8_t *>(out) + 0xC8);
     uint8_t *record = reinterpret_cast<uint8_t *>(out) + 0x218;
-    game::simulation::ObjectBase *found = CObjectList::Instance()[word17E];
-    if (static_cast<const game::simulation::CPile *>(found)->byte49 == 1) {
-        ((void (CC_STDCALL *)(void *))0x0041A2A0)(record);
-        record += 0x10;
-    }
+    AddObjectRecord(word17E, record);
     AddListedRecords(idsBegin, idsEnd, record);
 }
 

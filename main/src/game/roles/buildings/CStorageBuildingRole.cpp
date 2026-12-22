@@ -134,9 +134,7 @@ int CStorageBuildingRole::KindSlot28()
    bytes) from +0x218 of the out block onward. The byte +0x49 and the out block's layout are not named yet. */
 void CStorageBuildingRole::Slot5(game::simulation::ObjectBase *obj, uintptr_t *out)
 {
-    void **vt = *reinterpret_cast<void ***>(this);
-    ((void (CC_THISCALL *)(void *, void *))vt[4])(this, obj);
-    GetBuildingImage(resources::CGfxManager::Current(), out, obj->byte20 & 0xF, obj->type, 1, &jobs[0]);
+    DrawBuilding(obj, out);
     uint8_t *record = reinterpret_cast<uint8_t *>(out) + STORAGE_RECORDS;
     AddListedRecords(ids, idsEnd, record);
 }

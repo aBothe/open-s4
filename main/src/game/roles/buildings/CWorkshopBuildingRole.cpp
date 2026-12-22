@@ -34,17 +34,15 @@ namespace buildings {
    at out+0x218. */
 void CWorkshopBuildingRole::Slot5(game::simulation::ObjectBase *obj, uintptr_t *out)
 {
-    void **vt = *reinterpret_cast<void ***>(this);
-    ((void (CC_THISCALL *)(void *, void *))vt[4])(this, obj);
-    GetBuildingImage(resources::CGfxManager::Current(), out, obj->byte20 & 0xF, static_cast<game::simulation::CBuilding *>(obj)->buildingType, 1, &jobs[0]);
-    const uint32_t group = obj->byte20 >> 4;
-    reinterpret_cast<uint8_t *>(out)[0x2CB] = static_cast<uint8_t>(game::CPlayerManager::Info(group).colour);
+    RunBaseStep(obj);
+    StoreBuildingImage(obj, out, static_cast<game::simulation::CBuilding *>(obj)->buildingType);
+    const uint32_t player = obj->byte20 >> 4;
+    StorePlayerColour(out, player);
     StoreLevelImage(resources::CGfxManager::Current(), *this, out);
-    ((void (CC_THISCALL *)(void *, void *, uint32_t))0x00429930)(this, out, group);
-    if (byte1D == 1) {
+    StoreBaseImages(out, player);
+    if (byte1D == 1) { /* the table entry is read only then; its signed byte +0x1DC picks the 16-byte place */
         const int offset = static_cast<int8_t>(reinterpret_cast<const uint8_t *>(tableEntry)[0x1DC]) * 16;
-        game::simulation::ObjectBase *target = game::simulation::CObjectList::Instance()[targetId];
-        ((void (CC_THISCALL *)(void *, void *))0x004544B0)(target, reinterpret_cast<uint8_t *>(out) + 0xC8 + offset);
+        StoreTargetImage(reinterpret_cast<uint8_t *>(out) + 0xC8 + offset);
     }
     uint8_t *record = reinterpret_cast<uint8_t *>(out) + 0x218;
     AddListedRecords(ids, idsEnd, record);

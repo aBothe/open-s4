@@ -31,7 +31,6 @@ using game::simulation::CObjectList;
 #define ORIG_ROLE_BASE_INIT  ((void (CC_THISCALL *)(void *, void *))0x0042A160)              /* thiscall(role, object), ret 4 */
 #define ORIG_OWNER_CALL      ((void (CC_THISCALL *)(void *, int))0x0042A3C0)                  /* thiscall(manager, 0x10), ret 4 */
 #define ORIG_AREA_CHECK      ((bool (CC_CDECL *)(int, int, int, int, int))0x0051CDB0)         /* cdecl(x, y, 0x20, 0x3C, kind) */
-#define ORIG_ANIMATE_BASE    ((void (CC_THISCALL *)(void *, int, int))0x00429930)            /* thiscall(role, value, kind), ret 8 */
 
 /* the dump (the MSVC6 operator<< overloads, the IAT addresses as in IBuildingRole.cpp) */
 
@@ -139,11 +138,9 @@ void CLookoutTowerRole::RunState(game::simulation::ObjectBase *obj)
 /* 0x430F30 (thiscall, two arguments: the object and a value; ret 8): virtual slot 5 */
 void CLookoutTowerRole::Animate(game::simulation::ObjectBase *obj, int value)
 {
-    ((void (CC_THISCALL *)(void *, void *))VFUNC(this, 4))(this, obj);     /* the base step of the object (slot 4) */
-    unsigned kind = obj->byte20 & 0xF;
-    unsigned word = obj->type;
-    GetBuildingImage(resources::CGfxManager::Current(), reinterpret_cast<void *>(static_cast<uintptr_t>(value)), kind, word, 1, &jobs[0]);        /* 0x586370: the job counters */
-    ORIG_ANIMATE_BASE(this, value, obj->byte20 >> 4);                     /* 0x429930 */
+    void *out = reinterpret_cast<void *>(static_cast<uintptr_t>(value));
+    DrawBuilding(obj, out);
+    StoreBaseImages(out, obj->byte20 >> 4);
 }
 
 /* 0x430DD0 (thiscall, one argument: the object; ret 4): virtual slot 6 */

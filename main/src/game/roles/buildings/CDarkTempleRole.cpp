@@ -79,9 +79,7 @@ void CDarkTempleRole::Dump(msvc6::OStream &stream)
    its word +0x0C and the value 1. The out block's layout is not named yet. */
 void CDarkTempleRole::Slot5(game::simulation::ObjectBase *obj, uintptr_t *out)
 {
-    void **vt = *reinterpret_cast<void ***>(this);
-    ((void (CC_THISCALL *)(void *, void *))vt[4])(this, obj);
-    GetBuildingImage(resources::CGfxManager::Current(), out, obj->byte20 & 0xF, obj->type, 1, &jobs[0]);
+    DrawBuilding(obj, out);
 }
 
 /* 0x42EC30 (thiscall, one argument: the building; ret 4): virtual slot 7. The index t = 83 * (byte20 & 0xF) + word0C; the entry is

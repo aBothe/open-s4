@@ -119,6 +119,18 @@ public:
     uint8_t   extraChance;       /* +0x174: percent chance of the cycle's sound (100 = always) */
     uint8_t   extraTrigger;      /* +0x175: the cycle value that plays the sound */
 
+    /* the parts that the roles' virtual slot 5 (the drawing of the building into the out block) shares. The roles differ
+       in which extras they add, and in their order, so each slot 5 lists its own. The out block's layout is not named. */
+    void RunBaseStep(game::simulation::ObjectBase *obj);             /* virtual slot 4 on the object */
+    void StoreBuildingImage(game::simulation::ObjectBase *obj, void *out, uint32_t job); /* the building image (0x586370,
+                                                                        flags 1) with the job counters */
+    void DrawBuilding(game::simulation::ObjectBase *obj, void *out); /* both, the object's word +0x0C as the job (the
+                                                                        workshop passes its byte +0x44 instead) */
+    static void StorePlayerColour(void *out, uint32_t player);      /* the player's colour byte at out+0x2CB */
+    void StoreBaseImages(void *out, uint32_t player);                /* 0x429930 (thiscall, ret 8); the name is a guess */
+    void StoreTargetImage(void *at);                                 /* when byte1D is 1: the object image (0x4544B0) of
+                                                                        the target object, at the given place */
+
     /* the virtual slots that forward, or do nothing (their bodies are in IBuildingRole.cpp) */
     void NoOpSlot9();                                   /* slot 9 (0x41CEC0), no arguments */
     void NoOpSlot12();                                  /* slot 12 (0x41CED0), no arguments */

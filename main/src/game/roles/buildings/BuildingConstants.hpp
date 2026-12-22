@@ -35,20 +35,25 @@ inline void StoreLevelImage(resources::CGfxManager *gfx, const game::roles::IBui
     *reinterpret_cast<int32_t *>(block + 0x74) = static_cast<int32_t>(static_cast<int16_t>(role.word16A));
 }
 
-/* the records (0x41A2A0, one stack argument: the record pointer) of the listed objects: the ids are words indexing
-   CObjectList; each object whose byte +0x49 is 1 gets a record at the pointer, which then moves 0x10 bytes on */
+/* the record (0x41A2A0, one stack argument: the record pointer) of one object, by its index in CObjectList: when the
+   object's byte +0x49 is 1 it gets a record at the pointer, which then moves 0x10 bytes on */
+inline void AddObjectRecord(uint16_t id, uint8_t *&record)
+{
+    game::simulation::ObjectBase *object = game::simulation::CObjectList::Instance()[id];
+    if (static_cast<const game::simulation::CPile *>(object)->byte49 == 1) {
+        ((void (CC_STDCALL *)(void *))0x0041A2A0)(record);
+        record += 0x10;
+    }
+}
+
+/* the records of the listed objects (ids are words) */
 inline void AddListedRecords(const uint16_t *begin, const uint16_t *end, uint8_t *&record)
 {
     if (begin == nullptr)
         return;
     const int32_t count = static_cast<int32_t>(end - begin);
-    for (int32_t i = 0; i < count; ++i) {
-        game::simulation::ObjectBase *listed = game::simulation::CObjectList::Instance()[begin[i]];
-        if (static_cast<const game::simulation::CPile *>(listed)->byte49 == 1) {
-            ((void (CC_STDCALL *)(void *))0x0041A2A0)(record);
-            record += 0x10;
-        }
-    }
+    for (int32_t i = 0; i < count; ++i)
+        AddObjectRecord(begin[i], record);
 }
 
 #endif
