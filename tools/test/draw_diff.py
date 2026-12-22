@@ -288,6 +288,12 @@ def build_object(m, address, rng):
         m.w32(obj + 0x60, rng.choice((data, data, data, 0)) if address == 0x463B00 else data)
         for at in (0x2A, 0x2B, 0x36, 0x3E, 0x58, 0x5A, 0x5C):
             m.w8(obj + at, rng.choice((0, 0, rng.randrange(4))))
+        m.w8(obj + 0x65, rng.choice((0, 1 + rng.randrange(255))))   # turnDistance: 0 takes the draw's own image
+
+        if rng.choice((False, True)):              # the job word equal to the type's +0x18 (the ship's second path)
+            job = rng.randrange(0x10000)
+            m.w32(data + 0x18, job)
+            m.u.mem_write(obj + 0x26, struct.pack('<H', job))
     role = m.alloc(0x40, rng)
     m.w32(role, vtable)
     if address == 0x41F8E0:
