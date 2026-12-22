@@ -1,9 +1,11 @@
 /* game/CCDDrive.hpp - the CD drive check of S4_Main.exe (RTTI CCDDrive, vtable 0x5DA930; the instance's +4 is a cache of the drive
- * type). Rebuilt here: DriveType (0x4DFE10), ProbeDrive (vtable slot 0, 0x4DFE50) and the file test FileExists (0x4DFDC0). */
+ * type). Rebuilt here: DriveType (0x4DFE10), ProbeDrive (vtable slot 0, 0x4DFE50), FindOnDrive (vtable slot 2, 0x4E0050) and the
+ * file test FileExists (0x4DFDC0). */
 #ifndef S4R_CCDDRIVE_HPP
 #define S4R_CCDDRIVE_HPP
 
 #include "msvc6.h"
+#include "msvc6_string.h"
 
 class CCDDrive {
 public:
@@ -26,6 +28,14 @@ public:
      * index, else the entry becomes '.'; the stored letter is returned; an index outside 1..8 returns 0 and changes nothing */
     char SetDriveLetter(int32_t index);
 
+    /* 0x4E0050 (vtable slot 2, thiscall, three stack arguments: out (std::string *), name (const char *, null = ""), flags;
+     * ret 0xC; returns bool). Bit 0x1 of flags with FileExists(name) stores ".\<name>" (".\" with bit 0x20000) and returns true.
+     * Bit 0x400000 searches the drive letters 1..8 through SetDriveLetter (vtable slot 1) and tests "<letter>\<dir>\<name>"
+     * with FileExists. Otherwise bit 0x2 selects drive 1, or the bits 1<<index (index 2..8) select the letters. A found letter other than
+     * '@' stores its path (format with the letter; "<letter>\<dir>\" with bit 0x20000); no letter with bit 0x10000 stores
+     * ".\<name>"; no letter otherwise stores the empty default name and returns false. Each store copies through the string. */
+    bool FindOnDrive(msvc6::MsvcString *out, const char *name, uint32_t flags);
+
     /* 0x4DFDC0 (cdecl, one argument): true when FindFirstFileA finds the path; a null or empty path finds nothing */
     static bool CC_CDECL FileExists(const char *path);
 };
@@ -34,5 +44,6 @@ public:
 uint32_t CC_THISCALL S4R_CCDDrive_DriveType(CCDDrive *self, char letter);
 int CC_THISCALL S4R_CCDDrive_ProbeDrive(CCDDrive *self, char letter);
 char CC_THISCALL S4R_CCDDrive_SetDriveLetter(CCDDrive *self, int32_t index);
+bool CC_THISCALL S4R_CCDDrive_FindOnDrive(CCDDrive *self, msvc6::MsvcString *out, const char *name, uint32_t flags); /* 0x4E0050 */
 
 #endif

@@ -83,6 +83,8 @@
 #include "game/ai/CAIMain.hpp"
 #include "game/ecosector/CEcoSectorManager.hpp"
 #include "game/CPlayerManager.hpp"
+#include "game/CTextMsgHandler.hpp"
+#include "game/simulation/NearestObject.hpp"
 
 using game::simulation::ObjectFlags;
 using game::tasks::CEntityEvent;
@@ -1696,4 +1698,60 @@ CC_THISCALL game::simulation::DrawRecord *S4R_CCart_StepAndDraw(game::simulation
     game::simulation::DrawRecord *record = self->StepAndDraw();
     S4R_NO_TAIL_JUMP();
     return record;
+}
+
+/* the RTTI cast of the original (__RTDynamicCast, 0x5B03B0, cdecl): the object, the offset 0, the source and the target type
+   descriptors, 0 (the same import as CGameRun.cpp's RTDynamicCast) */
+#define CART_RTDYNAMICCAST ((void *(CC_CDECL *)(void *, long, const void *, const void *, int))0x005B03B0)
+#define CART_TD_NEAREST    ((const void *)0x00626D00)   /* the source type of the nearest object (TD_IMovingEntity) */
+#define CART_TD_NEAREST_TO ((const void *)0x0062A048)   /* the target type of the first cast (not named yet) */
+#define CART_TD_INNER      ((const void *)0x00629480)   /* the source type of the second cast (not named yet) */
+#define CART_TD_INNER_TO   ((const void *)0x00629660)   /* the target type of the second cast (not named yet) */
+
+/* 0x4629D0 (thiscall, no arguments; ret 0; CCart vtable slot 40): see the header. The name is a guess. */
+void game::simulation::CCart::Slot40()
+{
+    const unsigned owner = Player();
+    const int lo = static_cast<int>(pos.x);
+    const int hi = static_cast<int16_t>(pos.y);
+    ObjectBase *nearest = FindNearestObject(1, 0x3Cu, owner, lo, hi);
+
+    bool linked = false;
+    if (nearest != nullptr) {
+        void *first = CART_RTDYNAMICCAST(nearest, 0, CART_TD_NEAREST, CART_TD_NEAREST_TO, 0);
+        if (first != nullptr) {
+            void *inner = *reinterpret_cast<void **>(reinterpret_cast<uint8_t *>(first) + 0x64);
+            void *second = CART_RTDYNAMICCAST(inner, 0, CART_TD_INNER, CART_TD_INNER_TO, 0);
+            if (second != nullptr) {
+                const uint32_t firstId = *reinterpret_cast<uint16_t *>(reinterpret_cast<uint8_t *>(first) + 8);
+                /* slot 57 (SearchFreeCellSecondRing, ret 8) takes two arguments: 1 and the first object's id. The original pushes
+                   this cart's id as a third one, which the callee leaves on the stack; the next call (0x4490A0, ret 8) takes it
+                   as its second argument, so it is passed there. */
+                const uint32_t packed = reinterpret_cast<uint32_t (CC_THISCALL *)(void *, uint32_t, uint32_t)>(VFUNC(this, 57))(
+                    this, 1u, firstId);
+                ((void (CC_THISCALL *)(void *, uint32_t, uint32_t))0x004490A0)(second, packed, static_cast<uint32_t>(id));
+                linked = true;
+            }
+        }
+    }
+
+    if (linked) {
+        /* the owner is the local player: the message 0x776 with the player and the position (its flags argument is the player) */
+        const int player = game::CPlayerManager::LocalPlayer();
+        if (static_cast<int>(owner) == player)
+            game::CTextMsgHandler::ShowMessageAtFmt(0x776, static_cast<unsigned>(player), lo, hi, 0, 0);
+        return;
+    }
+
+    /* not linked: the owner is the local player: message 0x9E0, then the logic update with 0x10 */
+    const int player = game::CPlayerManager::LocalPlayer();
+    if (static_cast<int>(owner) == player)
+        game::CTextMsgHandler::ShowMessageAt(0x9E0, player, lo, hi);
+    RegisterForLogicUpdate(0x10u);
+}
+
+CC_THISCALL void S4R_CCart_Slot40(game::simulation::CCart *self)
+{
+    self->Slot40();
+    S4R_NO_TAIL_JUMP();
 }

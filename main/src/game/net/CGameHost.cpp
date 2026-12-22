@@ -33,6 +33,7 @@ using msvc6::MsvcString;
 
 static_assert(offsetof(CGameHost, clients) == 0x10, "CGameHost layout");
 static_assert(offsetof(CGameHost, engine) == 0xC4, "CGameHost layout");
+static_assert(offsetof(CGameHost, handlerTable) == 4, "CGameHost layout");
 
 /* the network engine's functions through its vtable (INetworkEngine; the slot numbers are the original's) */
 #define NET_SEND(eng, addr, id, buf, size)                                                                         \
@@ -212,4 +213,57 @@ int CC_CDECL S4R_CGameHost_AILevel()
     /* not a tail call: a jump at the end would hide this slot's ret from tools/checkrets.py */
     S4R_NO_TAIL_JUMP();
     return level;
+}
+
+/* the operator delete of the original (cdecl, one argument) */
+#define OPERATOR_DELETE(block) ((void (CC_CDECL *)(void *))0x005AFEF6)((block))
+/* the destructor body of CGameHost (thiscall, no arguments). It has an SEH frame, so it is not rebuilt: called by its address */
+#define CGAMEHOST_DESTRUCT_BODY ((void (CC_THISCALL *)(void *))0x00574510)
+
+/* 0x574270 (vtable slot 0; thiscall, one stack argument; ret 4; returns this): the deleting destructor */
+CGameHost *CGameHost::DeletingDestructor(uint8_t flags)
+{
+    CGAMEHOST_DESTRUCT_BODY(this);
+    if (flags & 1)
+        OPERATOR_DELETE(this);
+    return this;
+}
+
+/* 0x574290 (vtable slot 1): the (offset, address) pairs stored into the table at this+4, in the original's order */
+static const uint32_t kHandlerTableEntries[][2] = {
+    {0x88, 0x00579610}, {0x04, 0x00575440}, {0x08, 0x00577060}, {0x0C, 0x00575430}, {0x10, 0x005770A0}, {0x40, 0x0057A310},
+    {0x48, 0x0057A5C0}, {0x4C, 0x0057A710}, {0x5C, 0x0057A7A0}, {0x60, 0x0057A960}, {0x68, 0x0057A970}, {0x70, 0x0057AA90},
+    {0x74, 0x0057AAB0}, {0x7C, 0x0057AB40}, {0x80, 0x0057ACD0}, {0x84, 0x0057ADC0}, {0x00, 0x0057B080}, {0x90, 0x00574500},
+    {0x8C, 0x00577120}, {0x98, 0x00577260}, {0xA0, 0x00577540}, {0x9C, 0x00577AD0}, {0xA8, 0x00578220}, {0xAC, 0x00578D10},
+    {0xA4, 0x00577DB0}, {0x18, 0x00577E50}, {0xB0, 0x00577E60}, {0x1C, 0x005793B0}, {0x20, 0x00579260}, {0x24, 0x00579350},
+    {0xB4, 0x00578F10}, {0xB8, 0x005778A0}, {0xBC, 0x0057AF90}, {0xC0, 0x00579D60}, {0xC4, 0x00579DA0}, {0xC8, 0x00577040},
+    {0xCC, 0x00577080}, {0xD0, 0x005783F0}, {0xD4, 0x00578840}, {0xE0, 0x00577D50}, {0xE4, 0x00577970}, {0xE8, 0x00577A20},
+    {0xEC, 0x00577950}, {0xF4, 0x00578D70}, {0xF0, 0x005747F0}, {0xF8, 0x0057B870}, {0xFC, 0x0057B380}, {0x100, 0x0057B400},
+    {0x104, 0x0057AE70}, {0x108, 0x0057AD40}, {0x10C, 0x0057B4B0},
+};
+
+/* 0x574290 (vtable slot 1; thiscall, no stack argument; plain ret; eax = the table pointer). The table pointer is read
+   again for every store, as the original does. The name is a guess. */
+void *CGameHost::InstallHandlerTable()
+{
+    const unsigned count = sizeof(kHandlerTableEntries) / sizeof(kHandlerTableEntries[0]);
+    for (unsigned i = 0; i < count; ++i) {
+        uint8_t *const table = *reinterpret_cast<uint8_t **>(reinterpret_cast<uint8_t *>(this) + 4);
+        *reinterpret_cast<uint32_t *>(table + kHandlerTableEntries[i][0]) = kHandlerTableEntries[i][1];
+    }
+    return *reinterpret_cast<void **>(reinterpret_cast<uint8_t *>(this) + 4);
+}
+
+CGameHost *CC_THISCALL S4R_CGameHost_DeletingDestructor(CGameHost *self, uint8_t flags)
+{
+    CGameHost *const result = self->DeletingDestructor(flags);
+    S4R_NO_TAIL_JUMP();
+    return result;
+}
+
+void *CC_THISCALL S4R_CGameHost_InstallHandlerTable(CGameHost *self)
+{
+    void *const result = self->InstallHandlerTable();
+    S4R_NO_TAIL_JUMP();
+    return result;
 }

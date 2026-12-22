@@ -174,6 +174,16 @@ public:
      * socket, opens a new UDP socket with SO_BROADCAST and SO_REUSEADDR, and sends the record through slot 19. Each failure is
      * formatted with WSAGetLastError and passed to slot 21. */
     bool SendBroadcastOverNodes(const uint8_t *record);
+
+    /* Vtable slot 24 at 0x57F520 (thiscall, no stack argument; plain ret; returns bool; the name is a guess): creates a
+     * temporary socket, reads the host name and its addresses (gethostname, gethostbyname), and appends a node per address
+     * to the list at +8 (count at +0xC), at most 0x20 of them. See CSimpleNet.cpp. */
+    bool CollectLocalAddresses();
+
+    /* Vtable slot 25 at 0x57F760 (thiscall, no stack argument; plain ret; returns bool; the name is a guess): opens a
+     * receiver socket bound to each listed address, then the sender socket (+0x164) with SO_BROADCAST and SO_REUSEADDR,
+     * and reads its address back. See CSimpleNet.cpp. */
+    bool OpenSockets();
 };
 }
 
@@ -202,6 +212,8 @@ void CC_THISCALL S4R_CSimpleNet_ClearResendList(game::net::CSimpleNet *self); /*
 bool CC_THISCALL S4R_CSimpleNet_IsListedOrCurrent(game::net::CSimpleNet *self, uint32_t key); /* 0x5805B0 */
 bool CC_THISCALL S4R_CSimpleNet_SendRecordTo(game::net::CSimpleNet *self, const uint8_t *record); /* 0x5804C0 */
 bool CC_THISCALL S4R_CSimpleNet_SendBroadcastOverNodes(game::net::CSimpleNet *self, const uint8_t *record); /* 0x580210 */
+bool CC_THISCALL S4R_CSimpleNet_CollectLocalAddresses(game::net::CSimpleNet *self); /* 0x57F520 */
+bool CC_THISCALL S4R_CSimpleNet_OpenSockets(game::net::CSimpleNet *self); /* 0x57F760 */
 
 static_assert(sizeof(game::net::CSimpleNet::SendBlock) == 0x812, "CSimpleNet::SendBlock is 0x812 bytes");
 

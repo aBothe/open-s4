@@ -101,3 +101,146 @@ int CC_THISCALL S4R_CCDDrive_ProbeDrive(CCDDrive *self, char letter)
     S4R_NO_TAIL_JUMP();
     return index;
 }
+
+/* MSVCP60 std::string _Copy(n) (thiscall, one argument; import 0x5C155C), not in msvc6_string.h */
+#define MSVCP60_StrCopy ((void (CC_THISCALL *)(msvc6::MsvcString *, unsigned))IAT_PTR(0x005C155C))
+/* the two empty strings of the original: the default name (0x6829C4) and the directory between drive and name (0x5DA928) */
+#define S4R_CCDDRIVE_DEFAULT_NAME ((const char *)0x006829C4)
+#define S4R_CCDDRIVE_SUBDIR       ((const char *)0x005DA928)
+
+/* SetDriveLetter through the vtable (slot 1), as the listing calls it: the object's dword at +0 is the vtable */
+static char CallSetDriveLetter(CCDDrive *self, int32_t index)
+{
+    void **vt = *(void ***)self;
+    return ((char (CC_THISCALL *)(CCDDrive *, int32_t))vt[1])(self, index);
+}
+
+/* The store at the end of FindOnDrive (0x4E01B3..0x4E0257 and 0x4E0320..0x4E03C6, the same code twice): copies the n bytes at
+ * src into the string, reusing its buffer when the reference count byte in front of it allows it. Returns nothing; the caller
+ * returns its own al. */
+static void StoreFoundPath(msvc6::MsvcString *out, const char *src, unsigned n)
+{
+    bool copyNow = false;
+    if (out->ptr != nullptr) {
+        uint8_t *count = (uint8_t *)out->ptr - 1;
+        if (*count != 0 && *count != 0xFF) {
+            if (n == 0) {
+                /* the buffer is shared: give up one reference and reset the string without freeing */
+                --*count;
+                MSVCP60_Tidy(out, false);
+                return;
+            }
+            /* a shared buffer with bytes to store: _Copy(n) at once, without the size check */
+            copyNow = true;
+        }
+    }
+    if (copyNow) {
+        MSVCP60_StrCopy(out, n);
+    } else {
+        if (n == 0) {
+            MSVCP60_Tidy(out, true);
+            return;
+        }
+        if (out->res > 0x1F || out->res < n) {
+            MSVCP60_Tidy(out, true);
+            MSVCP60_StrCopy(out, n);
+        }
+    }
+    __builtin_memcpy(out->ptr, src, n);
+    out->len = n;
+    out->ptr[n] = '\0';
+}
+
+/* 0x4E0050 (vtable slot 2; thiscall, three stack arguments: out, name, flags; ret 0xC; returns bool). The listing's labels are
+ * kept as gotos: the paths join in the same order. The name is the empty default when null. Every path that stores a text
+ * returns true, the default store of the empty name returns false. The argument at +4 is out (the first pushed last). */
+bool CCDDrive::FindOnDrive(msvc6::MsvcString *out, const char *name, uint32_t flags)
+{
+    char letter = 0;          /* bl */
+    char text[0x100];         /* the output text (the listing's buffer at esp+0x110) */
+    uint8_t searched[0x100];  /* the drive letters already tested (esp+0x10), indexed by the letter */
+    char path[0x400];         /* the search path (esp+0x510) */
+
+    if (name == nullptr)
+        name = S4R_CCDDRIVE_DEFAULT_NAME;
+    if ((flags & 1) != 0 && FileExists(name))
+        goto dotPath;
+
+    if ((flags & 0x400000) != 0) {
+        __builtin_memset(searched, 0, sizeof(searched));
+        __builtin_memset(path, 0, sizeof(path));
+        for (int32_t index = 1; index < 9; ++index) {
+            letter = CallSetDriveLetter(this, index);
+            if (letter == 0)
+                continue;
+            if (searched[(uint8_t)letter] != 0)
+                continue;
+            searched[(uint8_t)letter] = 1;
+            wsprintfA(path, "%c\\%s\\%s", (int)letter, S4R_CCDDRIVE_SUBDIR, name);
+            BBSupportTracePrint(1, path);
+            if (FileExists(path))
+                goto foundLetter;
+        }
+        /* no drive: the loop left letter at 0 */
+        goto noLetterCheck;
+    }
+
+    if ((flags & 2) != 0) {
+        letter = CallSetDriveLetter(this, 1);
+        goto foundLetter;
+    }
+    for (int32_t index = 1; index < 9; ++index) {
+        if ((flags & (1u << index)) != 0) {
+            letter = CallSetDriveLetter(this, index);
+            if (letter != 0)
+                goto tailCheck;
+        }
+    }
+    goto foundLetter;
+
+foundLetter:
+    if (letter != 0)
+        goto tailCheck;
+
+noLetterCheck:
+    if ((flags & 0x10000) != 0)
+        goto dotPath;
+    /* no letter and no bit 0x10000: the default (empty) text is stored, the result is false */
+    {
+        unsigned n = (unsigned)strlen(S4R_CCDDRIVE_DEFAULT_NAME);
+        StoreFoundPath(out, S4R_CCDDRIVE_DEFAULT_NAME, n);
+    }
+    return false;
+
+tailCheck:
+    if (letter != '@')
+        goto letterText;
+
+dotPath:
+    if ((flags & 0x20000) != 0)
+        wsprintfA(text, ".\\");
+    else
+        wsprintfA(text, ".\\%s", name);
+    goto storeText;
+
+letterText:
+    if ((flags & 0x20000) == 0)
+        wsprintfA(text, "%c\\%s\\%s", (int)letter, S4R_CCDDRIVE_SUBDIR, name);
+    else
+        wsprintfA(text, "%c\\%s\\", (int)letter, S4R_CCDDRIVE_SUBDIR);
+
+storeText:
+    BBSupportTracePrint(1, text);
+    {
+        unsigned n = (unsigned)strlen(text);
+        StoreFoundPath(out, text, n);
+    }
+    return true;
+}
+
+bool CC_THISCALL S4R_CCDDrive_FindOnDrive(CCDDrive *self, msvc6::MsvcString *out, const char *name, uint32_t flags)
+{
+    bool result = self->FindOnDrive(out, name, flags);
+    S4R_NO_TAIL_JUMP();
+    return result;
+}

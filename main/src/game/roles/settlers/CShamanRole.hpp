@@ -4,7 +4,7 @@
    CSoldierRole and are not rebuilt here. The fields of the second base (+0x34..+0x4F) are not known.
    Rebuilt: the constructor 0x459AF0, the stream constructor 0x459B80, the body of the destructor 0x459B60, the scalar
    deleting destructor 0x459B40 and the slots 0 and 18 (TypeId, Kind), 1 (Dump), 5 (CreateWalk), 11 (BeginWalk), 16 (Release) and
-   22 (SecondaryBase), the goal check 0x459ED0 (CheckFlyingGoal, the nested helper of slot 7), 6 (StepTarget, 0x458C10), 15 (StepSectorOfSettler, 0x4597F0), 10 (TakeJob, 0x45C1E0), 9 (AdvanceJob, 0x45C550), 3 (SetGoalEntry, 0x45B710) and 8 (UpdateJob, 0x45BE40) and 27 (GoalWordCode, 0x45D060). The other own slots are still the original code (see CShamanRole.cpp). */
+   22 (SecondaryBase), the second base's slot 3 (0x45A050, SecondarySlot3), the goal check 0x459ED0 (CheckFlyingGoal, the nested helper of slot 7), 6 (StepTarget, 0x458C10), 15 (StepSectorOfSettler, 0x4597F0), 10 (TakeJob, 0x45C1E0), 9 (AdvanceJob, 0x45C550), 3 (SetGoalEntry, 0x45B710) and 8 (UpdateJob, 0x45BE40) and 27 (GoalWordCode, 0x45D060). The other own slots are still the original code (see CShamanRole.cpp). */
 #ifndef S4R_CSHAMANROLE_HPP
 #define S4R_CSHAMANROLE_HPP
 
@@ -94,6 +94,15 @@ public:
     /* 0x45D050 (slot 22, thiscall; ret 0): the second base sub-object (this + 0x30), or 0 when this is 0 */
     void *SecondaryBase();
 
+    /* the primary object of a second-base sub-object (sub - 0x30) */
+    static CShamanRole *PrimaryOfSecondary(void *sub) { return reinterpret_cast<CShamanRole *>(static_cast<uint8_t *>(sub) - 0x30); }
+
+    /* 0x45A050 (slot 3 of the second base's vtable 0x5C9390; on the sub-object this + 0x30; three arguments: the settler, the target
+       id, one unused; ret 0xC; returns eax). Runs on the primary object here (the thunk passes it). The sub-object's fields are
+       the primary's: its goalState (+0x6C, the sub's +0x3C), field50 (+0x50), goalEntry (+0x60), goalFlyingId (+0x64). See the .cpp
+       for the steps and the value returned. */
+    uint32_t SecondarySlot3(game::simulation::ObjectBase *settler, uint32_t targetId);
+
     /* the second base's vtable pointer (0x5C9390 when constructed) */
     void    *secondaryVtbl;   /* +0x30 */
     uint8_t  pad34[0x3C - 0x34];   /* +0x34..+0x3B: the second base's fields (not known) */
@@ -144,5 +153,6 @@ uint8_t CC_THISCALL S4R_CShamanRole_StepSectorOfSettler(game::roles::settlers::C
 void CC_THISCALL S4R_CShamanRole_StepTarget(game::roles::settlers::CShamanRole *self, game::simulation::ObjectBase *settler);
 void CC_THISCALL S4R_CShamanRole_TakeJob(game::roles::settlers::CShamanRole *self, game::simulation::ObjectBase *settler);
 void CC_THISCALL S4R_CShamanRole_AdvanceJob(game::roles::settlers::CShamanRole *self, game::simulation::ObjectBase *settler);
+uint32_t CC_THISCALL S4R_CShamanRole_SecondarySlot3(void *sub, game::simulation::ObjectBase *settler, uint32_t targetId, uint32_t unused); /* 0x45A050 (sub = this + 0x30) */
 
 #endif

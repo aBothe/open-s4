@@ -1,18 +1,60 @@
 /* CRandomMaps.hpp - part of the address map of S4_Main.exe, see s4.h
  *
  * CRandomMaps (RTTI CRandomMaps, vtable 0x5E8EF8). Rebuilt here: the vtable slots 1 (0x4F1DC0, cleanup), 2 (0x4F1EE0,
- * run the generator), 3 (0x4F1DA0), 4 (0x4F2220), 8 (0x4F26B0), 14 (0x4F2F30), 15 (0x4F2F40) and 16 (0x4F1D80, scalar
- * deleting destructor). Slots 6 (0x4F2370) and 7 (0x4F2240) are not rebuilt. The fields are named after their use; their
- * meaning is not fully known yet (the names are guesses).
+ * run the generator), 3 (0x4F1DA0), 4 (0x4F2220), 5 (0x4F1F10, parse a settings code), 6 (0x4F2370, format the settings
+ * as a code), 7 (0x4F2240, encode the settings), 8 (0x4F26B0), 9 (0x4F2450, parse a name in angle brackets), 14 (0x4F2F30),
+ * 15 (0x4F2F40) and 16 (0x4F1D80, scalar deleting destructor). The fields are named after their use; their meaning is not
+ * fully known yet (the names are guesses).
  */
 #ifndef S4R_CRANDOMMAPS_HPP
 #define S4R_CRANDOMMAPS_HPP
 
 #include <stddef.h>
 #include "msvc6.h"
+#include "msvc6_string.h"
 
 class CRandomMaps {
 public:
+    /* The settings block of the random map (0xB8 bytes, filled by ParseSettings and read by EncodeSettings). The first
+     * dword is the size (0xB8). Nine 16-byte entries start at +0x28; each one starts with the dword 0x10 and is otherwise
+     * not written by the rebuilt code. */
+    struct Settings {
+        struct Entry {
+            uint32_t head;      /* 0x10 */
+            uint8_t  body[12];  /* not written by the rebuilt code */
+        };
+        uint32_t size;          /* +0x00: 0xB8 */
+        uint32_t dword04;       /* +0x04: 0..999999 (a 20-bit field of the code) */
+        uint32_t dword08;       /* +0x08: 256..1024 in steps of 64 */
+        uint32_t dword0C;       /* +0x0C: 10..90 in steps of 10 */
+        uint32_t dword10;       /* +0x10: 5, 10 or 15 */
+        uint32_t dword14;       /* +0x14: 0..3 */
+        uint32_t reserved18[2]; /* +0x18, +0x1C: not written by ParseSettings */
+        uint32_t dword20;       /* +0x20: 1..8 */
+        uint32_t reserved24;    /* +0x24: not written by ParseSettings */
+        Entry    entries[9];    /* +0x28 */
+    };
+
+    /* Vtable slot 5 at 0x4F1F10 (stdcall, two arguments: out, name; ret 8; the this pointer is not read): decodes the
+     * 8-character code in name (case-insensitive, base 32: '0'-'9' then 'A'-'V', the eighth character must be '0') into
+     * out. Returns false, with out all zero, when the code is not valid. Returns true otherwise. */
+    static bool ParseSettings(Settings *out, const char *name);
+
+    /* Vtable slot 6 at 0x4F2370 (thiscall, two arguments: s, out; ret 8): calls vtable slot 7 of this for s into a 0x400
+     * byte buffer and assigns the 8 characters to the std::string out (the copy-on-write and capacity logic of MSVCP60
+     * is the one of the original). */
+    void FormatSettings(const Settings *s, msvc6::MsvcString *out);
+
+    /* Vtable slot 7 at 0x4F2240 (stdcall, two arguments: s, out; ret 8; the this pointer is not read): writes the 8-character
+     * code of s to out (and a NUL at out[8]). A null s gives an empty out, a null out is left alone. Returns out in every
+     * case (the original leaves it in eax). */
+    static char *EncodeSettings(const Settings *s, char *out);
+
+    /* Vtable slot 9 at 0x4F2450 (stdcall, two arguments: s, out; ret 8; the this pointer is not read): when s is at least
+     * two characters long and is wrapped in '<' and '>', out takes the text between them and the result is true.
+     * Otherwise out is assigned "random map" and the result is false. out may be null; then only the result is returned. */
+    static bool ParseMapName(const char *s, msvc6::MsvcString *out);
+
     /* Vtable slot 16 at 0x4F1D80 (thiscall, one argument: the flags; ret 4): the scalar deleting destructor. Runs
      * ReleaseOwned(), then deletes the object (operator delete at 0x5AFEF6) when bit 0 of flags is set. Returns this. */
     CRandomMaps *ScalarDeletingDtor(uint32_t flags);
@@ -62,7 +104,21 @@ static_assert(offsetof(CRandomMaps, dword08) == 0x08, "dword08");
 static_assert(offsetof(CRandomMaps, dword0C) == 0x0C, "dword0C");
 static_assert(offsetof(CRandomMaps, dword10) == 0x10, "dword10");
 
-/* the hook entries (thiscall) */
+static_assert(sizeof(CRandomMaps::Settings) == 0xB8, "Settings is 0xB8 bytes");
+static_assert(offsetof(CRandomMaps::Settings, size) == 0x00, "Settings::size");
+static_assert(offsetof(CRandomMaps::Settings, dword04) == 0x04, "Settings::dword04");
+static_assert(offsetof(CRandomMaps::Settings, dword08) == 0x08, "Settings::dword08");
+static_assert(offsetof(CRandomMaps::Settings, dword0C) == 0x0C, "Settings::dword0C");
+static_assert(offsetof(CRandomMaps::Settings, dword10) == 0x10, "Settings::dword10");
+static_assert(offsetof(CRandomMaps::Settings, dword14) == 0x14, "Settings::dword14");
+static_assert(offsetof(CRandomMaps::Settings, dword20) == 0x20, "Settings::dword20");
+static_assert(offsetof(CRandomMaps::Settings, entries) == 0x28, "Settings::entries");
+
+/* the hook entries (thiscall, except the stdcall ones of the static members, which have no this pointer) */
+bool CC_STDCALL S4R_CRandomMaps_ParseSettings(CRandomMaps::Settings *out, const char *name); /* 0x4F1F10 (ret 8) */
+char *CC_STDCALL S4R_CRandomMaps_EncodeSettings(const CRandomMaps::Settings *s, char *out); /* 0x4F2240 (ret 8) */
+void CC_THISCALL S4R_CRandomMaps_FormatSettings(CRandomMaps *self, const CRandomMaps::Settings *s, msvc6::MsvcString *out); /* 0x4F2370 (ret 8) */
+bool CC_STDCALL S4R_CRandomMaps_ParseMapName(const char *s, msvc6::MsvcString *out); /* 0x4F2450 (ret 8) */
 CRandomMaps *CC_THISCALL S4R_CRandomMaps_ScalarDeletingDtor(CRandomMaps *self, uint32_t flags); /* 0x4F1D80 */
 void CC_THISCALL S4R_CRandomMaps_ReleaseOwned(CRandomMaps *self); /* 0x4F1DC0 */
 bool CC_THISCALL S4R_CRandomMaps_RunGenerator(CRandomMaps *self); /* 0x4F1EE0 */

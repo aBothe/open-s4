@@ -1,8 +1,8 @@
 /* CManakopterHallRole.cpp - CManakopterHallRole (CManakopterHallRole.hpp): 0x4314A0 (TypeId), 0x431510 (ScalarDeleting), 0x431620
    (DestroyBody), 0x4314D0 (Kind), 0x431740 (SetTableEntry), 0x4314E0 and 0x4314F0 (ReturnTrue, ReturnTrue11), 0x4314B0 and 0x4314C0
    (ReturnZero, slots 13 and 14), 0x431500 (NoOp23).
-   Also rebuilt: slot 1 0x431630 (Dump), slot 5 0x431A10. Not rebuilt (original code): slot 3 0x4317F0, slot 6 0x431780, slot 17 0x431AA0,
-   slot 19 0x4317E0, slot 22 0x431A90 (see the header). */
+   Also rebuilt: slot 1 0x431630 (Dump), slot 3 0x4317F0 (Step), slot 5 0x431A10. Not rebuilt (original code): slot 6 0x431780 (rebuilt,
+   see below), slot 17 0x431AA0, slot 19 0x4317E0, slot 22 0x431A90 (see the header). */
 #include "s4.h"
 #include "game/objects/CBuilding.hpp"
 #include "msvc6.h"
@@ -10,6 +10,7 @@
 #include "game/roles/IBuildingRole.hpp"
 #include "game/roles/buildings/CManakopterHallRole.hpp"
 #include "game/roles/buildings/BuildingTypeTable.hpp"
+#include "resources/CGfxManager.hpp"
 
 /* game globals and constants */
 #define MANA_TYPE_ID          GAME_VAR(int, 0x00628AB8)   /* the role's type id (slot 0) */
@@ -198,6 +199,102 @@ void game::roles::buildings::CManakopterHallRole::Setup(game::simulation::Object
 CC_THISCALL void S4R_CManakopterHallRole_Setup(game::roles::buildings::CManakopterHallRole *self, game::simulation::ObjectBase *object)
 {
     self->Setup(object);
+    S4R_NO_TAIL_JUMP();
+}
+
+/* 0x4317F0 (thiscall, one argument: the building; ret 4): virtual slot 3 (see the header). The name is a guess.
+   State 2: field17C goes up by one when it is below counter180, counter184 and the global 0x72C388 (signed compares); then
+   RegisterForLogicUpdate(0x1F). State 3: the three counts left are 0x72C388 - field188 (index 0), 0x72C378 - field190 (index 2)
+   and 0x72C368 - field18C (index 1); the largest wins, tested in the order 0, 2, 1, and a later one wins a tie. When it is
+   above zero, the count at +0x188 + 4*index goes up and the one at +0x17C + 4*index goes down (field17C/counter180/counter184),
+   sound entries 5 and 6 get their graphics counts (0x586140 with the building's race index and the job of the entry), entry 3's
+   limit is the count with its job, field194 = (field188 + field18C + field190) * (count3 - 2) / (0x72C388 + 0x72C368 + 0x72C378),
+   and RegisterForLogicUpdate(3 * entry 5's limit - 1). Otherwise: 0x46F280 (thiscall on the global at 0x732BC0, five arguments:
+   1, the point4C low word, its high word, the owner nibble, 1; ret 0x14; not rebuilt, its meaning is not known), then field188,
+   field18C, field190, field194 and the entries' active and counter bytes are zeroed, state = 2, RegisterForLogicUpdate(0x1F). */
+void game::roles::buildings::CManakopterHallRole::Step(game::simulation::CBuilding *building)
+{
+    if (active == 2)
+    {
+        const int32_t limitA = static_cast<int32_t>(GAME_VAR(uint32_t, 0x0072C388));
+        const int32_t cur = static_cast<int32_t>(field17C);
+        if (cur < static_cast<int32_t>(counter180) && cur < static_cast<int32_t>(counter184) && cur < limitA)
+            ++field17C;
+        building->RegisterForLogicUpdate(0x1F);
+        return;
+    }
+    if (active != 3)
+        return;
+
+    int32_t remaining = static_cast<int32_t>(GAME_VAR(uint32_t, 0x0072C388) - field188);
+    unsigned index = 0;
+    const int32_t remaining2 = static_cast<int32_t>(GAME_VAR(uint32_t, 0x0072C378) - field190);
+    if (remaining2 >= remaining)
+    {
+        remaining = remaining2;
+        index = 2;
+    }
+    const int32_t remaining1 = static_cast<int32_t>(GAME_VAR(uint32_t, 0x0072C368) - field18C);
+    if (remaining1 >= remaining)
+    {
+        remaining = remaining1;
+        index = 1;
+    }
+
+    if (remaining <= 0)
+    {
+        const int lo = static_cast<int>(static_cast<uint32_t>(building->point4C) & 0xFFFFu);
+        const int hi = building->point4C >> 16;
+        ((void (CC_THISCALL *)(void *, int, int, int, int, int))0x0046F280)(reinterpret_cast<void *>(0x00732BC0), 1, lo, hi,
+            static_cast<int>(building->Player()), 1);
+        field188 = 0;
+        field18C = 0;
+        field190 = 0;
+        field194 = 0;
+        soundSlots[5].active = 0;
+        soundSlots[5].counter = 0;
+        soundSlots[6].active = 0;
+        soundSlots[6].counter = 0;
+        active = 2;
+        building->RegisterForLogicUpdate(0x1F);
+        return;
+    }
+
+    /* the count of the index goes up, the left count of the index goes down */
+    uint32_t *count = (index == 0) ? &field188 : ((index == 1) ? &field18C : &field190);
+    uint32_t *left = (index == 0) ? &field17C : ((index == 1) ? &counter180 : &counter184);
+    ++*count;
+    --*left;
+
+    soundSlots[5].active = 1;
+    jobs[5].job = soundSlots[5].job;
+    const game::RaceKind kind = building->Race();
+    resources::CGfxManager *gfx = resources::CGfxManager::Current();
+    soundSlots[5].limit = static_cast<uint8_t>(S4R_GfxBuildingFrames(gfx, static_cast<unsigned>(kind), soundSlots[5].job));
+    soundSlots[5].counter = 0;
+    soundSlots[5].base = 0;
+    soundSlots[5].rate = 0;
+    soundSlots[6].active = 1;
+    jobs[6].job = soundSlots[6].job;
+    soundSlots[6].limit = static_cast<uint8_t>(S4R_GfxBuildingFrames(gfx, static_cast<unsigned>(kind), soundSlots[6].job));
+    soundSlots[6].counter = 0;
+    soundSlots[6].base = 0;
+    soundSlots[6].rate = 0;
+    soundSlots[3].limit = static_cast<uint8_t>(S4R_GfxBuildingFrames(gfx, static_cast<unsigned>(kind), soundSlots[3].job));
+
+    const uint32_t sum = field18C + field190 + field188;
+    const int32_t factor = static_cast<int32_t>(soundSlots[3].limit) - 2;
+    const int32_t product = static_cast<int32_t>(sum * static_cast<uint32_t>(factor));
+    const int32_t total = static_cast<int32_t>(GAME_VAR(uint32_t, 0x0072C378) + GAME_VAR(uint32_t, 0x0072C368)
+        + GAME_VAR(uint32_t, 0x0072C388));
+    field194 = static_cast<uint32_t>(product / total);
+
+    building->RegisterForLogicUpdate(3 * static_cast<int>(soundSlots[5].limit) - 1);
+}
+
+CC_THISCALL void S4R_CManakopterHallRole_Step(game::roles::buildings::CManakopterHallRole *self, game::simulation::CBuilding *building)
+{
+    self->Step(building);
     S4R_NO_TAIL_JUMP();
 }
 

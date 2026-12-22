@@ -11,8 +11,9 @@
  *   AssignFleeRole (0x453AF0, void, two stack arguments: the owned flag and the role as an auto_ptr by value; ret 8).
  *   Its SEH frame (handler 0x5B3740) guards only temporaries whose owned flags are cleared on every path, so no cleanup
  *   is reproduced.
+ *   Write (slot 1, 0x4538D0, a debug dump) is rebuilt.
  *   Still original: the creation constructor 0x453180 (trace and SEH frame; calls 0x4533C0, 0x454010, 0x472930, 0x49A910,
- *   0x49A730), the Save (slot 1, 0x4538D0, a debug dump), and the getter (slot 0, 0x453440, which returns the global
+ *   0x49A730), and the getter (slot 0, 0x453440, which returns the global
  *   0x62A044, not identified).
  *   Verification: build; checkrets 0 mismatches; Romans 1 seed trace identical with the hooks left out (7 of 7 lines).
  *   The destructors and the pool free ran 161 times in a Romans 1 run, at the end of the mission (teardown), 155 of them
@@ -23,8 +24,8 @@
 
 /*
  * CSettler.cpp - CSettler (CSettler.hpp): the load constructor 0x453490, the destructor body 0x4535E0, the scalar deleting
- * destructor 0x453470 (slot 2) and the settler pool's free 0x4536B0. The creation constructor 0x453180, the Save (slot 1,
- * 0x4538D0) and the getter (slot 0, 0x453440) stay original.
+ * destructor 0x453470 (slot 2) and the settler pool's free 0x4536B0. The debug dump Write (slot 1, 0x4538D0) is at the end.
+ * The creation constructor 0x453180 and the getter (slot 0, 0x453440) stay original.
  */
 #include "game/map/TileRecord.hpp"
 #include "game/CPlayerManager.hpp"
@@ -591,4 +592,47 @@ uint32_t CC_THISCALL S4R_CSettler_ReleaseFromWorld(game::simulation::CSettler *s
     const uint32_t result = self->ReleaseFromWorld();
     S4R_NO_TAIL_JUMP();
     return result;
+}
+
+namespace game::simulation {
+
+/* 0x4538D0 (thiscall, one argument: the stream; ret 4; virtual slot 1): the debug dump of a settler. The moving record first
+   (MovingEntity::Write, 0x479EC0, called directly as the original does). Then ' ' 1 ' ', then ' ' word48 ' ' (the word +0x48 as a
+   short; the original loads it with mov ax). When word48 is not 0xFFFF: ' ' index ' ' with the index of the task +0x5C in the
+   list +0x58 (the nodes from the sentinel's first one are counted, as a byte, until the task is met; the list's size when it is
+   not met). Then ' ' kind ' ', the role's slot 18 (a byte; 0x17 becomes 0x18 when the role's slot 33 answers nonzero), and
+   finally the role's slot 1 with the stream. The eax at the exit is the one that call left (the original's epilogue does not
+   set it), so the port returns void like MovingEntity::Write. */
+void CSettler::Write(msvc6::OStream &stream)
+{
+    MovingEntity::Write(stream);
+    stream << ' ' << 1u << ' ';
+    stream << ' ' << static_cast<short>(word48) << ' ';
+    if (word48 != 0xFFFFu) {
+        const game::tasks::EntityTaskList *list = taskList;
+        const game::tasks::EntityTaskNode *const sentinel = list->sentinel;
+        uint8_t index = 0;
+        const game::tasks::EntityTaskNode *node = sentinel->next;
+        while (node != sentinel) {
+            if (node == task)
+                break;
+            node = node->next;
+            ++index;
+        }
+        stream << ' ' << static_cast<int>(index) << ' ';
+    }
+    uint8_t kind18 = ((uint8_t(CC_THISCALL *)(void *))VFUNC(role, 18))(role);
+    if (kind18 == 0x17 && ((uint8_t(CC_THISCALL *)(void *))VFUNC(role, 33))(role) != 0)
+        kind18 = 0x18;
+    stream << ' ' << static_cast<int>(kind18) << ' ';
+    ((void(CC_THISCALL *)(void *, msvc6::OStream *))VFUNC(role, 1))(role, &stream);
+}
+
+} /* namespace game::simulation */
+
+/* the hook entry of CSettler::Write (0x4538D0, thiscall, one argument; ret 4) */
+void CC_THISCALL S4R_CSettler_Write(game::simulation::CSettler *self, msvc6::OStream *stream)
+{
+    self->Write(*stream);
+    S4R_NO_TAIL_JUMP();
 }

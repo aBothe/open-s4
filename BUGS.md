@@ -172,5 +172,8 @@ Found while rebuilding. Unless noted, the rebuilt code **keeps** the behaviour s
 | 167 | `CFerryShip` slot 1, the dump (0x465110; `game/objects/CFerryShip.cpp`) | The number of entries is written and looped over as its low byte only (0x4651E5-0x4651EF), so 256 entries or more are dumped modulo 256. | kept |
 | 168 | `CGeologistRole` slot 10, state 13 (0x44D0C8; `game/roles/settlers/CGeologistRole.cpp`) | A settler without a task list gets a null cursor, which is then read through. | kept |
 | 169 | Settler role dumps with a task queue (for example 0x45B590, loop at 0x45B640-0x45B665; `game/roles/settlers/`) | The object of word +0x12 is read without a null check, and the index of the cursor is counted in a byte, which wraps after 255 nodes. | kept |
+| 170 | `CSoldierRole` secondary slot 3 (0x45CD90; `game/roles/settlers/CSoldierRole.cpp`) | With mode 1 the target object is read at +0x20 without a null check. | kept |
+| 171 | `CSimpleNet` slot 24 (0x57F520; `game/net/CSimpleNet.cpp`) | The temporary socket is not closed on the two error returns after it was created (`gethostname` or `gethostbyname` failing). | kept |
+| 172 | `CInternationalTrader` load (0x4B1360; `game/trade/CInternationalTrader.cpp`) | The entry count of the save is not checked against the size of the table at 0x794F24, and the two lists of an entry are appended to without being cleared first. | kept |
 
 Where the rebuild itself differs from the original (not bugs of the game): [docs/rebuild-differences.md](docs/rebuild-differences.md).

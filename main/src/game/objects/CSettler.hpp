@@ -1,7 +1,8 @@
 /* game/objects/CSettler.hpp - the settler object (RTTI CSettler, vtable 0x5C8238), a MovingEntity with the settler's role object.
    The role (an ISettlerRole subclass, see game/roles/) is owned when the byte at +0x60 is set: the destructor then deletes
    it through its virtual slot 2. The walker of the settler is the MovingEntity's walker (+0x54), whose owner flag is the
-   byte at +0x50. The creation constructor 0x453180 (with a trace and an SEH frame) and the save of the object stay original. */
+   byte at +0x50. The creation constructor 0x453180 (with a trace and an SEH frame) stays original; the debug dump (slot 1,
+   Write, 0x4538D0) is rebuilt. */
 #ifndef S4R_CSETTLER_HPP
 #define S4R_CSETTLER_HPP
 
@@ -111,6 +112,14 @@ public:
        cleared on every path, so no cleanup runs and it is not reproduced. */
     void AssignFleeRole(unsigned ownsArg, game::roles::ISettlerRole *roleArg);
 
+    /* 0x4538D0 (thiscall, one argument: the stream; ret 4; virtual slot 1, the object's Save): a debug dump. MovingEntity::Write
+       first, then ' ' 1 ' ', then ' ' word48 ' ' (the word +0x48 as a signed short). When word48 is not 0xFFFF: ' ' index ' ', the
+       index being the position of the task +0x5C in the task list +0x58 (the nodes counted as a byte before the task; the list's
+       size when the task is not in it). Then ' ' kind ' ' with the role's slot 18 (a byte; 0x17 becomes 0x18 when the role's
+       slot 33 answers nonzero), and last the role's slot 1 with the stream. The eax left at the exit is the one of that slot 1
+       call, as in the original. The name is a guess. */
+    void Write(msvc6::OStream &stream);
+
     /* 0x4536B0 (cdecl, one argument: the block; ret 0): the settler pool's free. The pool at 0x72C450 has the BlockPool
        layout; with its debug flag the block is checked first (0x588910, kept original), then it goes to the free head. */
     static void FreeBlock(void *block);
@@ -147,6 +156,7 @@ uint32_t CC_THISCALL S4R_CSettler_ReleaseFromWorld(game::simulation::CSettler *s
 int32_t CC_THISCALL S4R_CSettler_ReturnGlobal62A044(game::simulation::CSettler *self);
 int32_t CC_THISCALL S4R_CSettler_HealthCap(game::simulation::CSettler *self);
 void CC_THISCALL S4R_CSettler_TakeDamage(game::simulation::CSettler *self, int amount);
+void CC_THISCALL S4R_CSettler_Write(game::simulation::CSettler *self, msvc6::OStream *stream); /* 0x4538D0 */
 unsigned CC_THISCALL S4R_CSettler_AddHealthCapped(game::simulation::CSettler *self, int amount); /* 0x4547B0 */
 void CC_THISCALL S4R_CSettler_AssignFleeRole(game::simulation::CSettler *self, unsigned ownsArg, game::roles::ISettlerRole *roleArg);
 void *CC_CDECL S4R_CSettler_AllocBlock(int size);

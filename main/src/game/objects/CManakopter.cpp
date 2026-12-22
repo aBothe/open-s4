@@ -8,6 +8,10 @@
 #include "s4.h"
 #include "game/objects/CManakopter.hpp"
 #include "game/objects/ObjectIdList.hpp"
+#include "game/simulation/CLogic.hpp"
+#include "game/simulation/CMapObjectMgr.hpp"
+#include "game/simulation/CObjectList.hpp"
+#include "resources/CSoundManager.hpp"
 
 namespace game::simulation {
 
@@ -158,5 +162,79 @@ CC_THISCALL uint32_t S4R_CManakopter_TypeId(game::simulation::CManakopter *self)
 void CC_THISCALL S4R_CManakopter_TakeDamage(game::simulation::CManakopter *self, int amount)
 {
     self->TakeDamage(amount);
+    S4R_NO_TAIL_JUMP();
+}
+
+namespace game::simulation {
+
+/* the event sender: the object at +0x24 of the CLogic at 0xA32A28 (the event manager; CVehicle.cpp uses the same offset) */
+static void *EventSender()
+{
+    return *reinterpret_cast<void **>(reinterpret_cast<uint8_t *>(CLogic::Current()) + 0x24);
+}
+
+/* 0x46FD40 (thiscall, no arguments; ret 0): virtual slot 4 of CManakopter (see the header; the name is a guess). The trace
+   0x62C69C, then the settler list is walked from its last entry (0x4708E0 and 0x4705D0 are called by address; 0x4705D0 is a
+   bare ret 8). The end is re-read after each kill, as the original does. */
+void CManakopter::Delete()
+{
+    using SlotNineFn = void(CC_THISCALL *)(void *, uint32_t);
+    using SlotFourFn = void(CC_THISCALL *)(void *, int, int, int, int, int, int, int);
+
+    S4R_Trace(reinterpret_cast<const char *>(0x0062C69Cu), static_cast<int>(id));
+    while (listBegin != nullptr && listEnd - listBegin != 0)
+    {
+        SettlerEntry *last = listEnd - 1;
+        const uint32_t serial = last->serial;
+        const uint32_t settlerId = last->id;
+        ObjectBase *settler = CObjectList::Instance()[settlerId];
+        if (settler != nullptr && settler->kind == ObjectKind::Settler && static_cast<uint32_t>(settler->serial) == serial)
+            CMapObjectMgr::Current()->Kill(settlerId, 0);
+
+        SettlerEntry *end = listEnd;
+        last = end - 1;
+        ((uintptr_t (CC_CDECL *)(uintptr_t, uintptr_t, uintptr_t))0x004708E0u)(
+            reinterpret_cast<uintptr_t>(end), reinterpret_cast<uintptr_t>(end), reinterpret_cast<uintptr_t>(last));
+        ((void (CC_THISCALL *)(void *, uintptr_t, uintptr_t))0x004705D0u)(
+            &listHeader, reinterpret_cast<uintptr_t>(last), reinterpret_cast<uintptr_t>(end));
+        listEnd = last;
+    }
+
+    /* the list is emptied: 0x4708E0 (end, end, begin) gives the new end (begin, as first == last), 0x4705D0 does nothing */
+    const uintptr_t begin = reinterpret_cast<uintptr_t>(listBegin);
+    const uintptr_t end = reinterpret_cast<uintptr_t>(listEnd);
+    const uintptr_t kept = ((uintptr_t (CC_CDECL *)(uintptr_t, uintptr_t, uintptr_t))0x004708E0u)(end, end, begin);
+    ((void (CC_THISCALL *)(void *, uintptr_t, uintptr_t))0x004705D0u)(&listHeader, kept, end);
+    listEnd = reinterpret_cast<SettlerEntry *>(kept);
+
+    /* the event sender gets slot 9 three times: eventValue48, eventValue70, eventValue74 */
+    void *sender = EventSender();
+    reinterpret_cast<SlotNineFn>(VFUNC(sender, 9))(sender, eventValue48);
+    sender = EventSender();
+    reinterpret_cast<SlotNineFn>(VFUNC(sender, 9))(sender, eventValue70);
+    sender = EventSender();
+    reinterpret_cast<SlotNineFn>(VFUNC(sender, 9))(sender, eventValue74);
+
+    /* the sound manager stops the two sounds, each time reading the global (null: nothing) */
+    if (resources::CSoundManager::Current() != nullptr)
+    {
+        resources::CSoundManager::Current()->StopSample(soundHandle90);
+        resources::CSoundManager::Current()->StopSample(soundHandle8C);
+    }
+
+    /* the sender's slot 4 with seven arguments (the callee takes them off the stack, as the original's caller does not) */
+    sender = EventSender();
+    const int lo = static_cast<int>(pos.x);
+    const int hi = static_cast<int16_t>(pos.y);
+    reinterpret_cast<SlotFourFn>(VFUNC(sender, 4))(sender, 0x72, 0x65, lo, hi, 0, 0, 0);
+
+    ((void (CC_THISCALL *)(void *))0x0046EC80u)(this);
+}
+
+}
+
+CC_THISCALL void S4R_CManakopter_Delete(game::simulation::CManakopter *self)
+{
+    self->Delete();
     S4R_NO_TAIL_JUMP();
 }

@@ -1,19 +1,42 @@
 /**
  * @file CRandomMaps.cpp
- * @brief CRandomMaps: vtable slots 1, 2, 3, 4, 8, 14, 15 and 16 (0x4F1DC0, 0x4F1EE0, 0x4F1DA0, 0x4F2220, 0x4F26B0,
- *        0x4F2F30, 0x4F2F40, 0x4F1D80).
+ * @brief CRandomMaps: vtable slots 1 to 9, 14, 15 and 16 (0x4F1DC0, 0x4F1EE0, 0x4F1DA0, 0x4F2220, 0x4F1F10, 0x4F2370,
+ *        0x4F2240, 0x4F26B0, 0x4F2450, 0x4F2F30, 0x4F2F40, 0x4F1D80).
  */
 
 /*
- * CRandomMaps.cpp - the vtable slots of CRandomMaps (vtable 0x5E8EF8). The field names are guesses. Slot 6 (0x4F2370) and
- * slot 7 (0x4F2240) are not rebuilt.
+ * CRandomMaps.cpp - the vtable slots of CRandomMaps (vtable 0x5E8EF8). The field names are guesses.
  */
 #include "s4.h"
 #include "CRandomMaps.hpp"
 
 #define OPERATOR_DELETE(block) ((void (CC_CDECL *)(void *))0x005AFEF6)((block))
 
+/* MSVCP60 and MSVCRT imports used by the string slots (msvc6_string.h has the rest) */
+#define S4R_MSVCP60_Copy    ((void (CC_THISCALL *)(msvc6::MsvcString *, unsigned))IAT_PTR(0x005C155C))  /* _Copy(n) */
+#define S4R_MSVCP60_Eos     ((void (CC_THISCALL *)(msvc6::MsvcString *, unsigned))IAT_PTR(0x005C1548))  /* _Eos(n) */
+#define S4R_MSVCP60_Xlen    ((void (CC_CDECL *)(void))IAT_PTR(0x005C1560))                              /* std::_Xlen() */
+#define S4R_MSVCP60_MaxSize ((unsigned (CC_THISCALL *)(const msvc6::MsvcString *))IAT_PTR(0x005C1564))  /* max_size() */
+#define S4R_MSVCRT_strncpy  ((char *(CC_CDECL *)(char *, const char *, size_t))IAT_PTR(0x005C1744))
+#define S4R_MSVCRT_strupr   ((char *(CC_CDECL *)(char *))IAT_PTR(0x005C1738))
+#define S4R_MSVCRT_memmove  ((void *(CC_CDECL *)(void *, const void *, size_t))IAT_PTR(0x005C1718))
+
 namespace {
+
+/* strlen of a NUL-terminated string (the original uses repne scasb) */
+uint32_t StrLen(const char *s)
+{
+    uint32_t n = 0;
+    while (s[n] != 0)
+        ++n;
+    return n;
+}
+
+/* the 32-bit value sign-extended to 64 bits (cdq after a 32-bit result) */
+int64_t SignExtend32(uint32_t x)
+{
+    return static_cast<int64_t>(static_cast<int32_t>(x));
+}
 
 /* The vtable slot `slot` of the object at `obj`, as a code address (the object's first dword is its vtable). */
 void *VirtualSlot(const void *obj, uint32_t slot)
@@ -122,6 +145,238 @@ uint32_t CRandomMaps::ReturnDword10()
     return dword10;
 }
 
+/* 0x4F1F10 (stdcall, two arguments: out, name; ret 8; vtable slot 5). The name is copied (at most 0x3FF characters) and
+ * upper-cased. The eight characters are base-32 digits, the first one least significant: a character below 'A' (signed
+ * compare) is taken as c - 0x30, any other as c - 0x37 (so 'A' is 10). The 40-bit value V is then split into the fields:
+ *   +0x20 = (V & 7) + 1                  1..8
+ *   +0x10 = (((V >> 3) & 3) + 1) * 5     5, 10 or 15 valid
+ *   +0x08 = (((V >> 5) & 0xF) + 4) << 6  256..1024 valid
+ *   +0x0C = (((V >> 11) & 0xF) + 1) * 10 10..90 valid (multiple of 10)
+ *   +0x14 = (V >> 9) & 3
+ *   +0x04 = (V >> 15) & 0xFFFFF          0..999999 valid
+ * and the eighth character must be '0'. Returns false (out all zero) when a field is out of range. */
+bool CRandomMaps::ParseSettings(Settings *out, const char *name)
+{
+    if (out == nullptr)
+        return false;
+    __builtin_memset(out, 0, sizeof(Settings));
+
+    char buf[0x400];
+    S4R_MSVCRT_strncpy(buf, name, 0x3FF);
+    buf[0x3FF] = 0;
+    S4R_MSVCRT_strupr(buf);
+
+    uint64_t v = 0;
+    for (uint32_t i = 0; i < 8; ++i) {
+        const int8_t c = static_cast<int8_t>(buf[i]);
+        const uint8_t digit = static_cast<uint8_t>(c < 0x41 ? static_cast<uint8_t>(c) + 0xD0u : static_cast<uint8_t>(c) + 0xC9u);
+        v += static_cast<uint64_t>(static_cast<int64_t>(static_cast<int8_t>(digit))) << (5 * i);
+    }
+
+    const uint32_t f20 = static_cast<uint32_t>(v & 7u) + 1u;
+    const uint32_t f10 = ((static_cast<uint32_t>(v >> 3) & 3u) + 1u) * 5u;
+    const uint32_t f08 = ((static_cast<uint32_t>(v >> 5) & 0xFu) + 4u) << 6;
+    const uint32_t f0C = ((static_cast<uint32_t>(v >> 11) & 0xFu) + 1u) * 10u;
+    const uint32_t f14 = static_cast<uint32_t>(v >> 9) & 3u;
+    const uint32_t f04 = static_cast<uint32_t>(v >> 15) & 0xFFFFFu;
+
+    /* the range checks of the original (f20 and f14 can not leave their range) */
+    bool valid = true;
+    if (f10 < 1u || f10 > 15u)
+        valid = false;
+    if ((f08 & 0x8000003Fu) != 0u || static_cast<int32_t>(f08) > 0x400 || static_cast<int32_t>(f08) < 0x100)
+        valid = false;
+    if (static_cast<int32_t>(f0C) % 10 != 0 || static_cast<int32_t>(f0C) > 0x5A || static_cast<int32_t>(f0C) < 10)
+        valid = false;
+    if (static_cast<int32_t>(f04) < 0 || static_cast<int32_t>(f04) > 0xF423F)
+        valid = false;
+    if (buf[7] != '0')
+        valid = false;
+    if (!valid)
+        return false;
+
+    /* the original calls _strupr once more here (a no-op on the upper-cased text), then fills out */
+    S4R_MSVCRT_strupr(buf);
+    out->size = 0xB8;
+    out->dword04 = f04;
+    out->dword08 = f08;
+    out->dword0C = f0C;
+    out->dword10 = f10;
+    out->dword14 = f14;
+    out->dword20 = f20;
+    for (uint32_t i = 0; i < 9; ++i)
+        out->entries[i].head = 0x10;
+    return true;
+}
+
+/* 0x4F2370 (thiscall, two arguments: s, out; ret 8; vtable slot 6). The code of s comes from vtable slot 7 of this into a
+ * 0x400 byte buffer (the 8 characters and a NUL). Then the std::string out gets those characters: the same branches as the
+ * inlined assign of MSVCP60 in the original (a shared buffer is copied, an empty string is tidied, a buffer whose reserve
+ * is 0x1F or less and below the length is replaced). */
+void CRandomMaps::FormatSettings(const Settings *s, msvc6::MsvcString *out)
+{
+    char buf[0x400];
+    ((void (CC_THISCALL *)(void *, const void *, char *))VirtualSlot(this, 7))(this, s, buf);
+    buf[0x3FF] = 0;
+    const uint32_t n = StrLen(buf);
+    if (n > 0xFFFFFFFDu)
+        S4R_MSVCP60_Xlen();
+
+    msvc6::MsvcString *const o = out;
+    bool shared = false;
+    if (o->ptr != nullptr) {
+        const uint8_t cnt = *(reinterpret_cast<uint8_t *>(o->ptr) - 1);
+        shared = cnt != 0 && cnt != 0xFF;
+    }
+    if (shared) {
+        if (n == 0) {
+            o->ReleaseShared();
+            return;
+        }
+        S4R_MSVCP60_Copy(o, n);
+    } else {
+        if (n == 0) {
+            MSVCP60_Tidy(o, true);
+            return;
+        }
+        if (!(o->res <= 0x1Fu && o->res >= n)) {
+            MSVCP60_Tidy(o, true);
+            S4R_MSVCP60_Copy(o, n);
+        }
+    }
+    __builtin_memcpy(o->ptr, buf, n);
+    o->len = n;
+    o->ptr[n] = 0;
+}
+
+/* 0x4F2240 (stdcall, two arguments: s, out; ret 8; vtable slot 7). The 64-bit value V is the sum of
+ *   ((a / 10) << 11) - 0x800,  ((b / 64) - 4) << 5,  ((c / 5) * 8) - 8,  (d & 3) << 9,  (g - 1),  h * 0x8000
+ * (a = +0x0C, b = +0x08, c = +0x10, d = +0x14, g = +0x20, h = +0x04; the 32-bit parts wrap and are sign-extended). The
+ * eight characters are the base-32 digits of V, least significant first: '0'-'9' for 0 to 9, 'A' for 10 up to 'V' for 31. */
+char *CRandomMaps::EncodeSettings(const Settings *s, char *out)
+{
+    if (out == nullptr)
+        return out;
+    if (s == nullptr) {
+        out[0] = 0;
+        return out;
+    }
+
+    const int32_t a = static_cast<int32_t>(s->dword0C);
+    const int32_t b = static_cast<int32_t>(s->dword08);
+    const int32_t c = static_cast<int32_t>(s->dword10);
+    const uint32_t d = s->dword14;
+    const uint32_t g = s->dword20;
+    const int32_t h = static_cast<int32_t>(s->dword04);
+
+    const uint64_t t1 = static_cast<uint64_t>(SignExtend32((static_cast<uint32_t>(a / 10) << 11) - 0x800u));
+    const uint64_t t2 = static_cast<uint64_t>(SignExtend32(static_cast<uint32_t>(b / 64 - 4) << 5));
+    const uint64_t t3 = static_cast<uint64_t>(SignExtend32(static_cast<uint32_t>(c / 5) * 8u - 8u));
+    const uint64_t t4 = static_cast<uint64_t>(SignExtend32((d & 3u) << 9));
+    const uint64_t t5 = static_cast<uint64_t>(SignExtend32(g - 1u));
+    const uint64_t t6 = static_cast<uint64_t>(static_cast<int64_t>(h) * 0x8000);
+    const uint64_t v = t1 + t2 + t3 + t4 + t5 + t6;
+
+    for (uint32_t i = 0; i < 8; ++i) {
+        const uint32_t digit = static_cast<uint32_t>((v >> (5 * i)) & 0x1Fu);
+        out[i] = static_cast<char>(digit < 10u ? '0' + digit : 'A' + (digit - 10u));
+    }
+    out[8] = 0;
+    return out;
+}
+
+/* 0x4F2450 (stdcall, two arguments: s, out; ret 8; vtable slot 9). A string of two or more characters that starts with '<'
+ * and ends with '>' gives out the text between them: the text is copied, the '>' is erased (its position is the last one).
+ * Any other s gives out "random map". The result is the test on s. */
+bool CRandomMaps::ParseMapName(const char *s, msvc6::MsvcString *out)
+{
+    bool ok = false;
+    if (s != nullptr) {
+        const uint32_t len = StrLen(s);
+        ok = len >= 2 && s[0] == '<' && s[len - 1] == '>';
+    }
+
+    msvc6::MsvcString *const o = out;
+    if (o == nullptr)
+        return ok;
+
+    if (!ok) {
+        const char *const text = "random map";
+        const uint32_t n = StrLen(text);
+        if (S4R_MSVCP60_MaxSize(o) < n)
+            S4R_MSVCP60_Xlen();
+        if (o->ptr != nullptr) {
+            uint8_t *const count = reinterpret_cast<uint8_t *>(o->ptr) - 1;
+            if (*count != 0 && *count != 0xFF) {
+                if (n == 0) {
+                    *count = static_cast<uint8_t>(*count - 1);
+                    MSVCP60_Tidy(o, false);
+                    return ok;
+                }
+                S4R_MSVCP60_Copy(o, n);
+                __builtin_memcpy(o->ptr, text, n);
+                o->len = n;
+                o->ptr[n] = 0;
+                return ok;
+            }
+        }
+        if (n == 0) {
+            MSVCP60_Tidy(o, true);
+            return ok;
+        }
+        if (!(o->res <= 0x1Fu && o->res >= n)) {
+            MSVCP60_Tidy(o, true);
+            S4R_MSVCP60_Copy(o, n);
+        }
+        __builtin_memcpy(o->ptr, text, n);
+        o->len = n;
+        o->ptr[n] = 0;
+        return ok;
+    }
+
+    /* the text between the brackets, copied into out */
+    const char *const p = s + 1;
+    const uint32_t n = StrLen(p);
+    if (MSVCP60_Grow(o, n, true)) {
+        __builtin_memcpy(o->ptr, p, n);
+        o->len = n;
+        o->ptr[n] = 0;
+    }
+
+    const uint32_t size = o->len;
+    if (size == 0) {
+        /* the original calls _Xlen here; it throws, so the rest is not reached (an empty out after a failed grow) */
+        S4R_MSVCP60_Xlen();
+        return ok;
+    }
+    const uint32_t pos = size - 1;  /* the last character, the '>' */
+
+    /* a shared buffer is detached: Tidy, then assign the old text again */
+    if (o->ptr != nullptr) {
+        const uint8_t count = *(reinterpret_cast<uint8_t *>(o->ptr) - 1);
+        if (count != 0 && count != 0xFF) {
+            char *const old = o->ptr;
+            MSVCP60_Tidy(o, true);
+            MSVCP60_Assign(o, old, StrLen(old));
+        }
+    }
+
+    /* erase(pos, min(size - pos, npos)): the count is 1 */
+    const uint32_t npos = MSVCP60_npos;
+    const uint32_t count = o->len - pos;
+    const uint32_t erase = count < npos ? count : npos;
+    if (erase == 0)
+        return ok;
+    char *const base = o->ptr;
+    const uint32_t tail = o->len - erase - pos;
+    S4R_MSVCRT_memmove(base + pos, base + pos + erase, tail);
+    const uint32_t newLen = o->len - erase;
+    if (!MSVCP60_Grow(o, newLen, false))
+        return ok;
+    S4R_MSVCP60_Eos(o, newLen);
+    return ok;
+}
+
 uint32_t CC_THISCALL S4R_CRandomMaps_ReturnDword10(CRandomMaps *self)
 {
     const uint32_t result = self->ReturnDword10();
@@ -173,6 +428,33 @@ uint32_t CC_THISCALL S4R_CRandomMaps_ForwardToSlot5(CRandomMaps *self, void *a, 
 uint32_t CC_THISCALL S4R_CRandomMaps_Slot8(CRandomMaps *self, const void *s, uint32_t b)
 {
     const uint32_t result = self->Slot8(s, b);
+    S4R_NO_TAIL_JUMP();
+    return result;
+}
+
+bool CC_STDCALL S4R_CRandomMaps_ParseSettings(CRandomMaps::Settings *out, const char *name)
+{
+    const bool result = CRandomMaps::ParseSettings(out, name);
+    S4R_NO_TAIL_JUMP();
+    return result;
+}
+
+char *CC_STDCALL S4R_CRandomMaps_EncodeSettings(const CRandomMaps::Settings *s, char *out)
+{
+    char *const result = CRandomMaps::EncodeSettings(s, out);
+    S4R_NO_TAIL_JUMP();
+    return result;
+}
+
+void CC_THISCALL S4R_CRandomMaps_FormatSettings(CRandomMaps *self, const CRandomMaps::Settings *s, msvc6::MsvcString *out)
+{
+    self->FormatSettings(s, out);
+    S4R_NO_TAIL_JUMP();
+}
+
+bool CC_STDCALL S4R_CRandomMaps_ParseMapName(const char *s, msvc6::MsvcString *out)
+{
+    const bool result = CRandomMaps::ParseMapName(s, out);
     S4R_NO_TAIL_JUMP();
     return result;
 }

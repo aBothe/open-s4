@@ -9,6 +9,7 @@
 #include "s4.h"
 #include "game/CEffects.hpp"
 #include "game/CGameClock.hpp"
+#include "io/stream/CMemStream.hpp"
 #include "game/map/Landscape.hpp"
 #include "engine/IGfxEngine.hpp"
 #include "resources/CGfxManager.hpp"
@@ -1033,6 +1034,58 @@ int32_t CEffects::PlaceEntry(int32_t a1, int32_t a2, int32_t a3, int32_t a4, int
     return AddTicks(entry.lifetime, a6);
 }
 
+/* 0x4A33B0 (see the header): the load. The stream reads are the CMemStream slots: 3 (tag), 1 (ranges), 2 (a dword), 0 (bytes). */
+void CEffects::Load(io::stream::CMemStream &stream)
+{
+    /* zeroed from limits (+0x0C) up to the cell heads (+0x20B0): 0x20A4 bytes, as the original's 0x829 dwords */
+    __builtin_memset(reinterpret_cast<uint8_t *>(this) + offsetof(CEffects, limits), 0,
+                     offsetof(CEffects, cellHead) - offsetof(CEffects, limits));
+    cursorPos = -1;
+    cursorRow = -1;
+    stream.ReadDwordExpect(0x93465693u);
+    stream.ReadIndex(1, 1);
+    stream.ReadIndex(kEntryCount, kEntryCount);
+    stream.ReadIndex(static_cast<uint32_t>(sizeof(Entry)), static_cast<uint32_t>(sizeof(Entry)));
+    (void)stream.ReadDword(); /* the byte size of the entries: read and not kept */
+    stream.Read(cellHead, 0x2100u);
+    stream.Read(entries, kEntryCount * static_cast<uint32_t>(sizeof(Entry)));
+    sweepCursor = 0;
+    sweepTick = 0;
+    __builtin_memset(frameCounts, 0, sizeof(frameCounts));
+    __builtin_memset(reinterpret_cast<void *>(static_cast<uintptr_t>(kRecordOutputAddr)), 0, 0xB4u * 4u);
+    /* the entries from index 2 on (index 0 and 1 are not in the loop) */
+    for (uint32_t index = 2; index < kEntryCount; ++index) {
+        Entry &entry = entries[index];
+        uint32_t kind = entry.kind;
+        if (kind > 0xBu) {
+            kind = 1;
+        }
+        entry.kind = static_cast<uint8_t>(kind);
+        entry.drawHandler = DrawHandlerOfKind(kind);
+        if (kind == kKindFrame && entry.id < kFrameCounterCount) {
+            ++frameCounts[entry.id];
+        }
+    }
+    stream.ReadDwordExpect(0x56939346u);
+}
+
+/* 0x4A34A0 (see the header): the save. */
+void CEffects::Save(io::stream::CMemStream &stream)
+{
+    const uint32_t now = static_cast<uint32_t>(CGameClock::Instance().GetTick());
+    if (static_cast<uint32_t>(sweepTick) < now) {
+        SweepEntries();
+    }
+    stream.WriteTag(0x93465693u);
+    stream.WriteDword(1);
+    stream.WriteDword(kEntryCount);
+    stream.WriteDword(static_cast<uint32_t>(sizeof(Entry)));
+    stream.WriteDword(kEntryCount * static_cast<uint32_t>(sizeof(Entry)));
+    stream.WriteBytes(cellHead, 0x2100u);
+    stream.WriteBytes(entries, kEntryCount * static_cast<uint32_t>(sizeof(Entry)));
+    stream.WriteTag(0x56939346u);
+}
+
 } /* namespace game */
 
 /* ---- the hook thunks: each calls the member of the same name; the global scope keeps the names kHooks[] uses ---- */
@@ -1319,4 +1372,22 @@ void *CC_THISCALL S4R_CEffects_SecondaryScalarDeleting(void *self, uint32_t flag
     /* not a tail call: a jump at the end would hide this function's ret 4 from tools/checkrets.py */
     S4R_NO_TAIL_JUMP();
     return object;
+}
+
+/* 0x4A33B0 (stdcall, the secondary base at object + 4 and the stream; ret 8): the listing's this is object + 4 */
+void CC_STDCALL S4R_CEffects_SecondaryLoad(void *self, io::stream::CMemStream *stream)
+{
+    game::CEffects *object = reinterpret_cast<game::CEffects *>(static_cast<uint8_t *>(self) - 4);
+    object->Load(*stream);
+    /* not a tail call: a jump at the end would hide this slot's ret 8 from tools/checkrets.py */
+    S4R_NO_TAIL_JUMP();
+}
+
+/* 0x4A34A0 (stdcall, the secondary base at object + 4 and the stream; ret 8) */
+void CC_STDCALL S4R_CEffects_SecondarySave(void *self, io::stream::CMemStream *stream)
+{
+    game::CEffects *object = reinterpret_cast<game::CEffects *>(static_cast<uint8_t *>(self) - 4);
+    object->Save(*stream);
+    /* not a tail call: a jump at the end would hide this slot's ret 8 from tools/checkrets.py */
+    S4R_NO_TAIL_JUMP();
 }

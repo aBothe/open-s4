@@ -842,6 +842,72 @@ CC_THISCALL void S4R_CShamanRole_AdvanceJob(game::roles::settlers::CShamanRole *
     S4R_NO_TAIL_JUMP();
 }
 
+/* 0x45A050 (slot 3 of the second base's vtable 0x5C9390; three arguments: the settler, the target id (a), one unused; ret 0xC;
+   returns eax). It runs on the primary object (this): the sub-object's fields are this's fields at +0x30 (its [sub+0x3C] is
+   goalState, [sub+0x20] field50, [sub+0x30] goalEntry, [sub+0x34] goalFlyingId). Steps, as the original:
+   1. goalState -= the global at 0x731DC8.
+   2. The goal lookup (the settler's race index, the goal entry's word at byte 2) gives r; field50 = the dword that r + 4 points to,
+      plus 8; the word at field50 + 0x10 is set to the target id.
+   3. The primary's virtual slot 10 runs on the settler (by the vtable), then the word at field50 + 0x10 is cleared.
+   4. The target's serial is read (0 when there is no target). When goalFlyingId is not 0, CheckFlyingGoal runs; a nonzero result
+      is returned as it is.
+   5. A null target, or one with the flag 0x4000000, returns eax as the original leaves it: 0 when CheckFlyingGoal ran, else the
+      target's pointer.
+   6. The logic object at CLogic +0x20 gets its slot 3 with (8, 5, the settler's id, (goalFlyingId << 16) | a, the serial).
+   7. The logic sender at CLogic +0x24 gets its slot 4 with (0x4C, 0x54, x, y, 5, 0, 1), x the low word and y the high word
+      (signed) of the target's position. Its eax is returned.
+   Bug of the original kept: the target is used without a null check after step 5 (the sends read its position). */
+uint32_t game::roles::settlers::CShamanRole::SecondarySlot3(game::simulation::ObjectBase *settler, uint32_t targetId)
+{
+    goalState -= GAME_VAR(int32_t, 0x00731DC8);
+
+    const uint16_t word = game::roles::GoalTable::Word(goalEntry, 2);
+    const int32_t lookup = game::roles::GoalTable::Lookup(static_cast<game::roles::GoalTable *>(ROLE_GOAL_OBJECT),
+                                                          settler->Race(), word);
+    const uint8_t *lookupEntry = reinterpret_cast<const uint8_t *>(static_cast<uintptr_t>(static_cast<uint32_t>(lookup)));
+    const uint32_t lookupTarget = *reinterpret_cast<const uint32_t *>(lookupEntry + 4);
+    field50 = static_cast<int32_t>(*reinterpret_cast<const uint32_t *>(static_cast<uintptr_t>(lookupTarget)) + 8u);
+    *reinterpret_cast<uint16_t *>(static_cast<uintptr_t>(static_cast<uint32_t>(field50)) + 0x10) = static_cast<uint16_t>(targetId);
+
+    ((void (CC_THISCALL *)(void *, game::simulation::ObjectBase *))VFUNC(this, 10))(this, settler);
+    *reinterpret_cast<uint16_t *>(static_cast<uintptr_t>(static_cast<uint32_t>(field50)) + 0x10) = 0;
+
+    const game::simulation::ObjectBase *target = CObjectList::Instance()[targetId];
+    const uint32_t targetSerial = target != nullptr ? static_cast<uint32_t>(target->serial) : 0u;
+
+    const bool checked = goalFlyingId != 0;
+    if (checked) {
+        const int32_t check = CheckFlyingGoal(settler);
+        if (check != 0)
+            return static_cast<uint32_t>(check);
+    }
+    const uint32_t eaxAfterGoal = checked ? 0u : static_cast<uint32_t>(reinterpret_cast<uintptr_t>(target));
+
+    game::simulation::ObjectBase *object = CObjectList::Instance()[targetId];
+    if (object == nullptr || (game::simulation::Bits(object->flags) & 0x04000000u) != 0)
+        return eaxAfterGoal;
+
+    void *logic = *reinterpret_cast<void **>(reinterpret_cast<uint8_t *>(game::simulation::CLogic::Current()) + 0x20);
+    const uint32_t packed = (static_cast<uint32_t>(goalFlyingId) << 16) | targetId;
+    ((void (CC_THISCALL *)(void *, uint32_t, uint32_t, uint32_t, uint32_t, uint32_t))VFUNC(logic, 3))(
+        logic, 8u, 5u, static_cast<uint32_t>(settler->id), packed, targetSerial);
+
+    const uint32_t pos = *reinterpret_cast<const uint32_t *>(&object->pos);
+    const uint32_t x = pos & 0xFFFFu;
+    const int32_t y = static_cast<int32_t>(pos) >> 16;
+    void *sender = *reinterpret_cast<void **>(reinterpret_cast<uint8_t *>(game::simulation::CLogic::Current()) + 0x24);
+    return ((uint32_t (CC_THISCALL *)(void *, uint32_t, uint32_t, uint32_t, int32_t, uint32_t, uint32_t, uint32_t))VFUNC(sender, 4))(
+        sender, 0x4Cu, 0x54u, x, y, 5u, 0u, 1u);
+}
+
+CC_THISCALL uint32_t S4R_CShamanRole_SecondarySlot3(void *sub, game::simulation::ObjectBase *settler, uint32_t targetId, uint32_t unused)
+{
+    (void)unused;
+    uint32_t result = game::roles::settlers::CShamanRole::PrimaryOfSecondary(sub)->SecondarySlot3(settler, targetId);
+    S4R_NO_TAIL_JUMP();
+    return result;
+}
+
 CC_THISCALL int S4R_CShamanRole_CheckFlyingGoal(game::roles::settlers::CShamanRole *self, game::simulation::ObjectBase *settler)
 {
     auto result = self->CheckFlyingGoal(settler);

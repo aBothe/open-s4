@@ -1,6 +1,7 @@
 /**
  * @file CInternationalTrader.cpp
- * @brief CInternationalTrader (namespace game::trade): the base-part vptr store (0x4B1180, vtable 0x5D76E8).
+ * @brief CInternationalTrader (namespace game::trade): the base-part vptr store (0x4B1180, vtable 0x5D76E8), and the virtual
+ *        slots 0 (Load, 0x4B1360) and 1 (Save, 0x4B1560), which walk the table at 0x794F24.
  */
 
 #include "s4.h"
@@ -18,5 +19,141 @@ void CInternationalTrader::SetVtableOnly()
 void CC_THISCALL S4R_CInternationalTrader_SetVtableOnly(CInternationalTrader *self)
 {
     self->SetVtableOnly();
+    S4R_NO_TAIL_JUMP();
+}
+
+namespace {
+
+/* the table at 0x794F24 (begin) and 0x794F28 (end) of the entries */
+CInternationalTrader::Entry **TableBegin()
+{
+    return GAME_VAR(CInternationalTrader::Entry **, 0x00794F24u);
+}
+
+CInternationalTrader::Entry **TableEnd()
+{
+    return GAME_VAR(CInternationalTrader::Entry **, 0x00794F28u);
+}
+
+/* stream slot 0: read(stream, buffer, count) */
+void StreamRead(void *stream, void *buffer, uint32_t count)
+{
+    ((void(CC_STDCALL *)(void *, void *, uint32_t))VFUNC(stream, 0))(stream, buffer, count);
+}
+
+/* stream slot 4: write(stream, buffer, count) */
+void StreamWrite(void *stream, const void *buffer, uint32_t count)
+{
+    ((void(CC_STDCALL *)(void *, const void *, uint32_t))VFUNC(stream, 4))(stream, buffer, count);
+}
+
+/* the tail insert of the original (before the sentinel, the same links as msvc6 list::insert): a node from game_new(0x168),
+   linked as the original links it, then the record copied to its value. The list's size is left to the caller, as the
+   original leaves it (it adds one after each record). */
+void InsertRecordLast(msvc6::List<CInternationalTrader::Record> &list, const CInternationalTrader::Record &value)
+{
+    msvc6::ListNode<CInternationalTrader::Record> *const head = list.head;
+    msvc6::ListNode<CInternationalTrader::Record> *last = head->prev;
+    msvc6::ListNode<CInternationalTrader::Record> *const node = util::Alloc<msvc6::ListNode<CInternationalTrader::Record>>();
+    node->next = head;
+    if (last == nullptr)
+        last = node;
+    node->prev = last;
+    head->prev = node;
+    last->next = node;
+    node->value = value;
+}
+
+} /* namespace */
+
+/* 0x4B1360 (stdcall: the object (not read), the stream; ret 8; virtual slot 0). Listing: the tag 0x2D6EBB9B (stream slot 3); the
+   version dword, which must be 1 (else the function returns); the count n (signed); then for i in 0..n-1 (the table is read
+   again at each i, with no check of the table's size): 9 bytes into the entry's +0x1C; the count of list A is zeroed and read
+   (4 bytes), then that many records, each read into a buffer whose first dword is -1 and second dword 0 (the rest zero, then the
+   read fills the 0x160 bytes), appended to list A with its size counted up; the count of list B is read into the same variable
+   (no zeroing), then its records likewise. At the end the byte 0x794F30 is set to 1. */
+void CInternationalTrader::Load(void *object, void *stream)
+{
+    (void)object;
+    ((void(CC_STDCALL *)(void *, uint32_t))VFUNC(stream, 3))(stream, 0x2D6EBB9Bu);
+    uint32_t version = 0;
+    StreamRead(stream, &version, 4);
+    if (version == 1) {
+        int32_t n = 0;
+        StreamRead(stream, &n, 4);
+        for (int32_t i = 0; i < n; ++i) {
+            Entry *const entry = TableBegin()[i];
+            StreamRead(stream, entry->field1C, 9);
+
+            int32_t count = 0;
+            StreamRead(stream, &count, 4);
+            for (int32_t j = 0; j < count; ++j) {
+                Record buffer;
+                __builtin_memset(buffer.bytes, 0, sizeof(buffer.bytes));
+                *reinterpret_cast<int32_t *>(buffer.bytes) = -1;
+                *reinterpret_cast<int32_t *>(buffer.bytes + 4) = 0;
+                StreamRead(stream, buffer.bytes, 0x160);
+                InsertRecordLast(entry->first, buffer);
+                entry->first.size += 1;
+            }
+
+            StreamRead(stream, &count, 4);
+            for (int32_t j = 0; j < count; ++j) {
+                Record buffer;
+                __builtin_memset(buffer.bytes, 0, sizeof(buffer.bytes));
+                *reinterpret_cast<int32_t *>(buffer.bytes) = -1;
+                *reinterpret_cast<int32_t *>(buffer.bytes + 4) = 0;
+                StreamRead(stream, buffer.bytes, 0x160);
+                InsertRecordLast(entry->second, buffer);
+                entry->second.size += 1;
+            }
+        }
+        GAME_VAR(uint8_t, 0x00794F30u) = 1;
+    }
+}
+
+/* 0x4B1560 (stdcall: the object, the stream; ret 8; virtual slot 1). Listing: the tag 0x2D6EBB9B (stream slot 6); the dword at +8
+   of the object (its first stack argument; the type is not decoded) is written as the version (slot 4); the count, which is
+   (end - begin) >> 2 of the table at 0x794F24 / 0x794F28 (0 when begin is null), is written as a dword; then for each i below the
+   count (the table is read again at each i): the 9 bytes at +0x1C, the size of list A (+8) as a dword, the records of list A
+   (0x160 bytes each, from each node's value), the size of list B (+0x14) as a dword, and the records of list B. */
+void CInternationalTrader::Save(void *object, void *stream)
+{
+    const uint32_t version = *reinterpret_cast<const uint32_t *>(static_cast<const uint8_t *>(object) + 8);
+    ((void(CC_STDCALL *)(void *, uint32_t))VFUNC(stream, 6))(stream, 0x2D6EBB9Bu);
+    StreamWrite(stream, &version, 4);
+
+    Entry **const begin = TableBegin();
+    int32_t count = 0;
+    if (begin != nullptr)
+        count = static_cast<int32_t>(reinterpret_cast<uintptr_t>(TableEnd()) - reinterpret_cast<uintptr_t>(begin)) >> 2;
+    StreamWrite(stream, &count, 4);
+
+    for (int32_t i = 0; i < count; ++i) {
+        Entry *const entry = TableBegin()[i];
+        StreamWrite(stream, entry->field1C, 9);
+
+        uint32_t sizeA = entry->first.size;
+        StreamWrite(stream, &sizeA, 4);
+        for (msvc6::ListNode<Record> *node = entry->first.head->next; node != entry->first.head; node = node->next)
+            StreamWrite(stream, node->value.bytes, 0x160);
+
+        uint32_t sizeB = entry->second.size;
+        StreamWrite(stream, &sizeB, 4);
+        for (msvc6::ListNode<Record> *node = entry->second.head->next; node != entry->second.head; node = node->next)
+            StreamWrite(stream, node->value.bytes, 0x160);
+    }
+}
+
+/* the hook thunks (stdcall, two stack arguments, ret 8) */
+void CC_STDCALL S4R_CInternationalTrader_Load(void *object, void *stream)
+{
+    CInternationalTrader::Load(object, stream);
+    S4R_NO_TAIL_JUMP();
+}
+
+void CC_STDCALL S4R_CInternationalTrader_Save(void *object, void *stream)
+{
+    CInternationalTrader::Save(object, stream);
     S4R_NO_TAIL_JUMP();
 }

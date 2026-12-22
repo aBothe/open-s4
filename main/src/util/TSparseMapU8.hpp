@@ -1,14 +1,21 @@
 /* util/TSparseMapU8.hpp - the sparse map of the icon layer at 0x681CEC: RTTI TSparseMap<unsigned char> (vtable 0x5C1A5C,
  * object size 0x2C, made by the world-buffer allocator; see the helper's report in docs/class-coverage.md). Only the members the
  * rebuilt code touches are named. The layout comes from the constructor 0x403060 and the reset 0x4AF420:
- *   +0x00 vtable, +0x04 a byte (0 from the creator), +0x08/+0x0C/+0x10 the vector of bucket pointers (begin, end, end of storage),
- *   +0x18 a constructor argument (not named), +0x1C the bucket count, +0x20 and +0x24 (cleared by the reset), +0x28 a byte.
+ *   +0x00 vtable, +0x04 a byte (0 from the creator), +0x08/+0x0C/+0x10 the vector of bucket pointers (begin, end, end of storage;
+ *   the vector object starts at +0x04: the original's capacity 0x403700 and size 0x403720 are called with this + 4),
+ *   +0x18 the key of the sentinel nodes (the constructor argument: the largest key, so the list walks always stop), +0x1C the
+ *   bucket count, +0x20 the node count (LoadChunk counts the inserted nodes; the icon code increments it too), +0x24 a dword the
+ *   reset clears and the icon code stores a node address in, +0x28 a byte.
  * Each bucket is a sentinel node; its +4 is the first real node. A node is 12 bytes (the util::BlockPool at 0xA34540): key at +0
- * (sorted ascending), next at +4, the value byte at +8 (not named yet). */
+ * (sorted ascending), next at +4, the value byte at +8 (the first byte of a chunk entry). */
 #ifndef S4R_UTIL_TSPARSEMAPU8_HPP
 #define S4R_UTIL_TSPARSEMAPU8_HPP
 
 #include "msvc6.h"
+
+namespace io {
+class CMapFile;
+}
 
 namespace util {
 
@@ -17,12 +24,24 @@ public:
     struct Node {
         uint32_t key;      /* +0 */
         Node    *next;     /* +4 */
-        uint8_t  value;    /* +8: not named yet */
+        uint8_t  value;    /* +8 */
     };
 
     /* 0x4AF420 (the chain part): for each bucket, every node except the last of the chain is unlinked and freed to the pool at
      * 0xA34540 (BlockPool::FreeBlock). The bucket count is read again for each bucket, as the original does. */
     void FreeChainsButLast();
+
+    /* 0x403270 (thiscall, two stack arguments: the chunk file and the chunk id; ret 8; returns true; vtable slot 0): rebuilds the
+     * map from a chunk. Every node of every bucket (each head first) goes to the pool. The bucket vector is reset (+0x20 and +0x24
+     * cleared) and grown to bucketCount when its capacity is smaller. Each bucket gets a head (key = the sentinel key) and a last
+     * node (key = the sentinel key, value 0) after it. Then the 12-byte entries of the chunk are inserted: the value is the entry's
+     * first byte, the key its dword at +4, the bucket its dword at +8; the list ends at the first zero byte. The chunk is found by
+     * the CMapFile chunk finder 0x4043E0; the closing call is 0x404780 (not rebuilt, called by address). */
+    uint8_t LoadChunk(io::CMapFile *file, uint32_t id);
+
+    /* 0x4035F0 (thiscall, no arguments, ret 0; the body of the destructor): the vtable becomes 0x5C1A5C, the bucket vector's begin is
+     * freed (operator delete 0x5AFEF6) and its three pointers are zeroed. The copy loop in front of it runs zero times. */
+    void ReleaseBuckets();
 
     uint8_t *vtbl;             /* +0x00 */
     uint8_t  pad04;            /* +0x04 */
@@ -30,9 +49,9 @@ public:
     Node   **bucketsEnd;       /* +0x0C */
     Node   **bucketsCapacity;  /* +0x10 */
     uint32_t pad14;            /* +0x14 */
-    uint32_t pad18;            /* +0x18 */
+    uint32_t pad18;            /* +0x18: the sentinel key (set by the constructor) */
     uint32_t bucketCount;      /* +0x1C */
-    uint32_t field20;          /* +0x20 */
+    uint32_t field20;          /* +0x20: the node count */
     uint32_t field24;          /* +0x24 */
     uint8_t  field28;          /* +0x28 */
 };
@@ -43,5 +62,10 @@ static_assert(offsetof(TSparseMapU8, field20) == 0x20, "field20");
 static_assert(offsetof(TSparseMapU8, field24) == 0x24, "field24");
 
 }
+
+/* the hook entries (thunks in TSparseMapU8.cpp) */
+uint8_t CC_THISCALL S4R_TSparseMapU8_LoadChunk(util::TSparseMapU8 *self, io::CMapFile *file, uint32_t id); /* 0x403270 (ret 8) */
+void CC_THISCALL S4R_TSparseMapU8_ReleaseBuckets(util::TSparseMapU8 *self);                                  /* 0x4035F0 (ret 0) */
+void *CC_THISCALL S4R_TSparseMapU8_ScalarDeleting(util::TSparseMapU8 *self, uint32_t flags);                /* 0x4035D0 (ret 4) */
 
 #endif

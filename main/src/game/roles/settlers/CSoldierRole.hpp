@@ -2,7 +2,7 @@
    ISettlerRole vtable 0x5C9664 at +0x30; the five own slots of 0x5C9664 are 0x47B350, 0x45CD60, 0x45CFB0, 0x45CD90,
    0x45CF80). See CSoldierRole.cpp for the rebuilt functions and for what is still the original code.
    The base is ISelectableSettlerRole: the constructor 0x45B200 calls its constructor 0x452C70 first.
-   Also rebuilt: the dump (slot 1, 0x45B590).
+   Also rebuilt: the dump (slot 1, 0x45B590), and the mixin's slot 3 (0x45CD90, SecondarySlot3).
    The fields after the base have neutral names where their meaning is not known; the object size is
    not yet read from the factory call. */
 #ifndef S4R_CSOLDIERROLE_HPP
@@ -68,6 +68,11 @@ public:
        on the settler with that value, then 0x45CC70 on the primary object; returns the 0x454590 result. */
     static uint32_t SecondarySlot2(game::roles::CWarriorBehavior *sub, game::simulation::ObjectBase *settler);
 
+    /* 0x45CD90 (on the mixin, three arguments: the settler, the target id, the mode; ret 0xC; returns eax): slot 3 of the secondary
+       vtable 0x5C9664. Its steps and the value it returns are in the .cpp. */
+    static uint32_t SecondarySlot3(game::roles::CWarriorBehavior *sub, game::simulation::ObjectBase *settler, uint32_t targetId,
+                                   uint32_t mode);
+
     /* the primary object (this - 0x30) of a secondary sub-object (the mixin at +0x30) */
     static CSoldierRole *PrimaryOfSecondary(game::roles::CWarriorBehavior *sub);
 
@@ -105,6 +110,7 @@ game::roles::settlers::CSoldierRole *CC_THISCALL S4R_CSoldierRole_ScalarDeleting
 void CC_THISCALL S4R_CSoldierRole_SecondarySlot4(game::roles::CWarriorBehavior *self, game::simulation::ObjectBase *settler); /* 0x45CF80 */
 uint32_t CC_THISCALL S4R_CSoldierRole_SecondarySlot1(game::roles::CWarriorBehavior *self, game::simulation::ObjectBase *settler); /* 0x45CD60 */
 uint32_t CC_THISCALL S4R_CSoldierRole_SecondarySlot2(game::roles::CWarriorBehavior *self, game::simulation::ObjectBase *settler); /* 0x45CFB0 */
+uint32_t CC_THISCALL S4R_CSoldierRole_SecondarySlot3(game::roles::CWarriorBehavior *self, game::simulation::ObjectBase *settler, uint32_t targetId, uint32_t mode); /* 0x45CD90 */
 void CC_THISCALL S4R_CSoldierRole_Dump(game::roles::settlers::CSoldierRole *self, void *stream); /* 0x45B590 */
 
 #endif

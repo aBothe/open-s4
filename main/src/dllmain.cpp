@@ -17,6 +17,9 @@
  * kHooks is constant data: it must not need a dynamic initializer, since the
  * MSVC-ABI C++ initializer table (.CRT$XCU) is not run by the MinGW DLL startup.
  */
+#include "util/TSparseMapU8.hpp"
+#include "CGuiEventHandler.hpp"
+#include "game/net/CNet_Event.hpp"
 #include "io/IFSNode.hpp"
 #include "config/TStaticConfigIntArray.hpp"
 #include "game/objects/IAnimatedEntity.hpp"
@@ -4595,6 +4598,35 @@ static const hooks::Hook kHooks[] = {
     {0x0044FB30, {0x83, 0xEC, 0x0C, 0x53, 0x55}, (void *)S4R_CHunterRole_WorkStep, "CHunterRole::WorkStep (vtable slot 7; 0x44FB30)"},
     {0x00450000, {0x56, 0x57, 0x8B, 0x7C, 0x24}, (void *)S4R_CHunterRole_LogicStep, "CHunterRole::LogicStep (vtable slot 10; 0x450000)"},
     {0x00432CA0, {0x81, 0xEC, 0xA4, 0x05, 0x00}, (void *)S4R_CMilitaryBuildingRole_StepAndDraw, "CMilitaryBuildingRole::StepAndDraw (slot 5; 0x432CA0)"},
+    {0x004538D0, {0x53, 0x8B, 0x5C, 0x24, 0x08}, (void *)S4R_CSettler_Write, "CSettler::Write (vtable slot 1; 0x4538D0; debug dump)"},
+    {0x004B1360, {0x81, 0xEC, 0xD4, 0x02, 0x00}, (void *)S4R_CInternationalTrader_Load, "CInternationalTrader::Load (vtable slot 0; 0x4B1360; stdcall; ret 8)"},
+    {0x004B1560, {0x51, 0x8B, 0x44, 0x24, 0x08}, (void *)S4R_CInternationalTrader_Save, "CInternationalTrader::Save (vtable slot 1; 0x4B1560; stdcall; ret 8)"},
+    {0x0048F840, {0xA1, 0xA8, 0x29, 0x68, 0x00}, (void *)S4R_CDarkTribe_Slot5, "CDarkTribe::Slot5 (vtable slot 5; 0x48F840)"},
+    {0x0048F9A0, {0x83, 0xEC, 0x0C, 0x8A, 0x4C}, (void *)S4R_CDarkTribe_Slot7, "CDarkTribe::Slot7 (vtable slot 7; 0x48F9A0)"},
+    {0x00488630, {0x51, 0x55, 0x56, 0x57, 0x8B}, (void *)S4R_CBuildingSupplyPriority_Dump, "CBuildingSupplyPriority::Dump (vtable slot 1; 0x488630)"},
+    {0x004F1F10, {0x81, 0xEC, 0xC4, 0x04, 0x00}, (void *)S4R_CRandomMaps_ParseSettings, "CRandomMaps::ParseSettings (vtable slot 5; 0x4F1F10; stdcall ret 8)"},
+    {0x004F2240, {0x8B, 0x44, 0x24, 0x08, 0x83}, (void *)S4R_CRandomMaps_EncodeSettings, "CRandomMaps::EncodeSettings (vtable slot 7; 0x4F2240; stdcall ret 8)"},
+    {0x004F2370, {0x81, 0xEC, 0x00, 0x04, 0x00}, (void *)S4R_CRandomMaps_FormatSettings, "CRandomMaps::FormatSettings (vtable slot 6; 0x4F2370; thiscall ret 8)"},
+    {0x004F2450, {0x51, 0x8B, 0x54, 0x24, 0x08}, (void *)S4R_CRandomMaps_ParseMapName, "CRandomMaps::ParseMapName (vtable slot 9; 0x4F2450; stdcall ret 8)"},
+    {0x00574270, {0x56, 0x8B, 0xF1, 0xE8, 0x98}, (void *)S4R_CGameHost_DeletingDestructor, "CGameHost::DeletingDestructor (vtable slot 0; 0x574270)"},
+    {0x00574290, {0x8B, 0x41, 0x04, 0xC7, 0x80}, (void *)S4R_CGameHost_InstallHandlerTable, "CGameHost::InstallHandlerTable (vtable slot 1; 0x574290)"},
+    {0x00574F00, {0x56, 0x8B, 0xF1, 0xE8, 0xE8}, (void *)S4R_CNet_Event_DeletingDestructor, "CNet_Event::DeletingDestructor (vtable slot 2; 0x574F00)"},
+    {0x0057F520, {0x81, 0xEC, 0xB0, 0x01, 0x00}, (void *)S4R_CSimpleNet_CollectLocalAddresses, "CSimpleNet::CollectLocalAddresses (vtable slot 24; 0x57F520)"},
+    {0x0057F760, {0x83, 0xEC, 0x1C, 0x55, 0x56}, (void *)S4R_CSimpleNet_OpenSockets, "CSimpleNet::OpenSockets (vtable slot 25; 0x57F760)"},
+    {0x004E0050, {0x81, 0xEC, 0x00, 0x09, 0x00}, (void *)S4R_CCDDrive_FindOnDrive, "CCDDrive::FindOnDrive (vtable slot 2; 0x4E0050)"},
+    {0x0055F7F0, {0x56, 0x8B, 0xF1, 0xE8, 0x18}, (void *)S4R_CGuiEventHandler_DeletingDestructor, "CGuiEventHandler deleting destructor (vtable slot 1; 0x55F7F0)"},
+    {0x00560930, {0x33, 0xC0, 0xC3, 0x90, 0x90}, (void *)S4R_CGuiEventHandler_Slot2, "CGuiEventHandler::Slot2 (vtable slot 2; 0x560930; returns 0)"},
+    {0x004317F0, {0x53, 0x56, 0x8B, 0xF1, 0x33}, (void *)S4R_CManakopterHallRole_Step, "CManakopterHallRole::Step (vtable slot 3; 0x4317F0)"},
+    {0x0046FD40, {0x53, 0x56, 0x57, 0x8B, 0xF9}, (void *)S4R_CManakopter_Delete, "CManakopter::Delete (vtable slot 4; 0x46FD40)"},
+    {0x004629D0, {0x53, 0x56, 0x8B, 0xF1, 0x33}, (void *)S4R_CCart_Slot40, "CCart::Slot40 (vtable slot 40; 0x4629D0)"},
+    {0x00403270, {0x83, 0xEC, 0x08, 0x53, 0x55}, (void *)S4R_TSparseMapU8_LoadChunk, "util::TSparseMapU8::LoadChunk (vtable slot 0; 0x403270; thiscall; ret 8)"},
+    {0x004035D0, {0x56, 0x8B, 0xF1, 0xE8, 0x18}, (void *)S4R_TSparseMapU8_ScalarDeleting, "util::TSparseMapU8 scalar deleting dtor (vtable slot 2; 0x4035D0)"},
+    {0x004035F0, {0x51, 0x56, 0x8B, 0xF1, 0xC7}, (void *)S4R_TSparseMapU8_ReleaseBuckets, "util::TSparseMapU8::ReleaseBuckets (0x4035F0; thiscall; ret 0)"},
+    {0x004A33B0, {0x53, 0x8B, 0x5C, 0x24, 0x08}, (void *)S4R_CEffects_SecondaryLoad, "CEffects::Load (0x4A33B0; secondary base slot; stdcall; ret 8)"},
+    {0x004A34A0, {0x8B, 0x0D, 0x04, 0x2A, 0xA3}, (void *)S4R_CEffects_SecondarySave, "CEffects::Save (0x4A34A0; secondary base slot; stdcall; ret 8)"},
+    {0x0044E6D0, {0x53, 0x55, 0x56, 0x8B, 0x74}, (void *)S4R_CHJBRole_Slot7, "CHJBRole::Slot7 (0x44E6D0)"},
+    {0x0045A050, {0xA1, 0xC8, 0x1D, 0x73, 0x00}, (void *)S4R_CShamanRole_SecondarySlot3, "CShamanRole::SecondarySlot3 (0x45A050)"},
+    {0x0045CD90, {0x53, 0x56, 0x8B, 0x74, 0x24}, (void *)S4R_CSoldierRole_SecondarySlot3, "CSoldierRole::SecondarySlot3 (0x45CD90)"},
 };
 #define HOOK_COUNT (sizeof kHooks / sizeof kHooks[0])
 

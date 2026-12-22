@@ -7,7 +7,9 @@
 #include "s4.h"
 #include "StoreVtable.hpp"
 #include "game/CDarkTribe.hpp"
+#include "game/CPlayerManager.hpp"
 #include "game/buildings/CBuildingLists.hpp"
+#include "game/map/HexDistance.hpp"
 #include "game/simulation/CObjectList.hpp"
 #include "util/CRandom.hpp"
 
@@ -128,6 +130,127 @@ ObjectBase *CDarkTribe::Slot6(uint32_t id)
     return nullptr;
 }
 
+/* one search of Slot5 (0x0048F840), for the player and the kind: the chain of the building lists from FirstObject (0x426020),
+   each link being the word at +0x2A of the building. The chain stops at 0 (the end), and the search also ends (true, as the
+   original falls through to its next search) when an entry is null or not a building (kind 8). A building with bit 0x03000000
+   (Bit24 or Bit25) that lies nearer than radius to (x, y) (HexDistance of the offset of its cell) makes it false. */
+static bool BuildingNearerThan(int player, int kind, uint32_t x, uint32_t y, int radius)
+{
+    uint32_t id = static_cast<uint32_t>(game::buildings::CBuildingLists::Instance().FirstObject(player, kind));
+    while (id != 0) {
+        ObjectBase *obj = CObjectList::Instance()[id];
+        if (obj == nullptr || obj->kind != ObjectKind::Building) {
+            return true;
+        }
+        if (obj->HasFlag(ObjectFlags::Bit24 | ObjectFlags::Bit25)) {
+            const int dx = static_cast<int>(x - static_cast<uint32_t>(obj->pos.X()));
+            const int dy = static_cast<int>(y - static_cast<uint32_t>(obj->pos.Y()));
+            if (game::map::HexDistance(dx, dy) < radius) {
+                return false;
+            }
+        }
+        /* the next id of the chain: the word at +0x2A of the building (no name in ObjectBase yet) */
+        id = *reinterpret_cast<const uint16_t *>(reinterpret_cast<const uint8_t *>(obj) + 0x2A);
+    }
+    return true;
+}
+
+/* 0x0048F840 (thiscall, three arguments: the player, x, y; ret 0xC; vtable slot 5). See CDarkTribe.hpp. The map width W at
+   0x6829A8 bounds x and y: both must lie in 0x10 <= v < W - 0x10 (unsigned compares). Then for each player i from 1 to the
+   count (0x7D207C) whose race (CPlayerInfo +4) is 3, the radius is 0x28 when i is the player and 0x3C otherwise, and the two
+   searches (kind 0x32, then kind 0x33) run; a false from either returns false. Returns al: the original's eax is not kept. */
+bool CDarkTribe::Slot5(uint32_t player, uint32_t x, uint32_t y)
+{
+    const uint32_t span = static_cast<uint32_t>(GAME_VAR(int32_t, 0x006829A8) - 0x20);
+    if ((x - 0x10) >= span || (y - 0x10) >= span) {
+        return false;
+    }
+    const int count = game::CPlayerManager::NumPlayers();
+    for (int i = 1; i <= count; ++i) {
+        if (game::CPlayerManager::Info(i).race != 3) {
+            continue;
+        }
+        const int radius = (static_cast<uint32_t>(i) != player) ? 0x3C : 0x28;
+        if (!BuildingNearerThan(i, 0x32, x, y, radius)) {
+            return false;
+        }
+        if (!BuildingNearerThan(i, 0x33, x, y, radius)) {
+            return false;
+        }
+    }
+    return true;
+}
+
+/* 0x0048F9A0 (thiscall, two arguments: the cell and the flag byte; ret 8; vtable slot 7). See CDarkTribe.hpp. The mask is
+   0x40 for a nonzero flag and 0x48 for zero; wantBit2 is 4 or 0 the same way. The six neighbours are cell + the table at
+   0x681E20 (in the order of the table). A first pass counts the neighbours whose flag bit 0 is set (occupied) and keeps the
+   last direction whose cell has a kind above 8 (when the centre's bit 0x40 is set, or the neighbour has bit 8). Then, if fewer
+   than six are occupied and a direction was kept, a walk of at most 0x4000 steps goes round the ring starting after that
+   direction: an occupied neighbour (bit 0 set) must pass the mask, and count goes up; an empty one must match the bit 4 rule
+   and the mask, and count goes down; the walk ends false when a check fails, and true when it comes back to the cell with
+   count below zero. Returns al = (count < 0) at that point; every other exit is 0. */
+bool CDarkTribe::Slot7(uint32_t cell, uint8_t flag)
+{
+    const uint8_t *flags = GAME_VAR(uint8_t *, 0x00681CF0);
+    const uint8_t *cells = GAME_VAR(uint8_t *, 0x006829A0);
+    const int32_t *ring = reinterpret_cast<const int32_t *>(0x00681E20u);
+    const uint32_t mask = (flag != 0) ? 0x40u : 0x48u;
+    const uint32_t bit2 = (flag != 0) ? 4u : 0u;
+
+    const uint8_t centre = flags[cell];
+    if ((mask & centre) == 0) {
+        return false;
+    }
+    const bool centreBit6Clear = (centre & 0x40) == 0;
+
+    int32_t lastDir = -1;
+    int32_t occupied = 0;
+    for (int k = 0; k < 6; ++k) {
+        const uint32_t n = cell + static_cast<uint32_t>(ring[k]);
+        const uint8_t f = flags[n];
+        if ((f & 1) == 0) {
+            continue;
+        }
+        ++occupied;
+        if (cells[n * 4 + 1] <= 8) {
+            continue;
+        }
+        if (!centreBit6Clear || (f & 8) != 0) {
+            lastDir = k;
+        }
+    }
+    if (!(occupied < 6 && lastDir >= 0)) {
+        return false;
+    }
+
+    int32_t count = 1;
+    int32_t dir = (lastDir == 5) ? 0 : lastDir + 1;
+    for (int32_t j = 0; j < 0x4000; ++j) {
+        const uint32_t n = cell + static_cast<uint32_t>(ring[dir]);
+        const uint8_t f = flags[n];
+        if ((f & 1) != 0) {
+            if ((mask & f) == 0) {
+                return false;
+            }
+            ++count;
+            dir = (dir == 5) ? 0 : dir + 1;
+            continue;
+        }
+        if ((f & 4) != bit2) {
+            return false;
+        }
+        if ((mask & f) == 0) {
+            return false;
+        }
+        --count;
+        dir = (dir == 0) ? 5 : dir - 1;
+        if (n == cell) {
+            return count < 0;
+        }
+    }
+    return false;
+}
+
 uint32_t CC_THISCALL S4R_CDarkTribe_Slot2(CDarkTribe *self, uint32_t id)
 {
     uint32_t result = self->Slot2(id);
@@ -145,6 +268,22 @@ uint32_t CC_THISCALL S4R_CDarkTribe_Slot3(CDarkTribe *self, uint32_t a, uint32_t
 uint32_t CC_THISCALL S4R_CDarkTribe_Slot4(CDarkTribe *self, uint32_t a, uint32_t b, uint32_t c)
 {
     uint32_t result = self->Slot4(a, b, c);
+    S4R_NO_TAIL_JUMP();
+    return result;
+}
+
+bool CC_THISCALL S4R_CDarkTribe_Slot5(CDarkTribe *self, uint32_t player, uint32_t x, uint32_t y)
+{
+    bool result = self->Slot5(player, x, y);
+    S4R_NO_TAIL_JUMP();
+    return result;
+}
+
+bool CC_THISCALL S4R_CDarkTribe_Slot7(CDarkTribe *self, uint32_t cell, uint8_t flag)
+{
+    /* static member: the object is not read */
+    (void)self;
+    bool result = CDarkTribe::Slot7(cell, flag);
     S4R_NO_TAIL_JUMP();
     return result;
 }

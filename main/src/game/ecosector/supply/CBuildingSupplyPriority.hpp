@@ -7,6 +7,7 @@
 #define S4R_CBUILDINGSUPPLYPRIORITY_HPP
 
 #include "msvc6.h"
+#include "msvc6_stream.h"
 #include "game/persistence/CPersistence.hpp"
 #include "game/RaceKind.hpp"
 #include "game/BuildingKind.hpp"
@@ -46,6 +47,10 @@ struct CBuildingSupplyPriority : game::persistence::CPersistence {
        is not in the table is left alone; a good that the building is not supplied with is added to it, starting from 0. */
     void ChangePriority(game::GoodKind good, game::BuildingKind building, int change);
 
+    /* 0x488630 (thiscall, one argument: the stream; ret 4; virtual slot 1): the debug dump of the table, one line of numbers.
+       See CBuildingSupplyPriority_Dump.cpp. */
+    void Dump(msvc6::OStream &os);
+
     /* the map of the base (+4), as the map of maps it is in this class */
     CSupplyKindTable &Table() { return *reinterpret_cast<CSupplyKindTable *>(&map); }
 };
@@ -78,5 +83,6 @@ void CC_THISCALL S4R_CBuildingSupplyPriority_SetPriorities(game::ecosector::supp
     game::GoodKind good, const game::ecosector::supply::BuildingSupplyPriority *in);           /* 0x488990 */
 void CC_THISCALL S4R_CBuildingSupplyPriority_ChangePriority(game::ecosector::supply::CBuildingSupplyPriority *self,
     game::GoodKind good, int building, int change);                 /* 0x488A60 */
+void CC_THISCALL S4R_CBuildingSupplyPriority_Dump(game::ecosector::supply::CBuildingSupplyPriority *self, void *stream); /* 0x488630 */
 
 #endif

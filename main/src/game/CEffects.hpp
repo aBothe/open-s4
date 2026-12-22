@@ -8,6 +8,12 @@
 
 #include <stddef.h>
 
+namespace io {
+namespace stream {
+class CMemStream;
+}
+}
+
 namespace game {
 
 class CEffects {
@@ -195,6 +201,19 @@ public:
        end as (y << 16) + x. */
     void SweepCellsFromCursor();
 
+    /* 0x4A33B0 (the load; stdcall on the secondary base, see the thunk; ret 8; vtable 0x5D6F60 slot 2): zeroes the table from
+       limits to the end of the cell heads, sets cursorPos and cursorRow to -1, then reads from the stream: the tag 0x93465693,
+       the version 1, the entry count 0x1000, the entry size 0x3C, a dword that is not kept, the 0x2100 bytes of cellHead (with
+       the 0x100 bytes after it) and the 0x3C000 bytes of the entries; the tag 0x56939346 ends it. Then sweepCursor and sweepTick
+       are cleared, the frame counters and the draw record 0x789968 are cleared, and every entry from index 2 on takes its draw
+       handler (a kind above 0xB becomes 1 first) and counts its frame. */
+    void Load(io::stream::CMemStream &stream);
+
+    /* 0x4A34A0 (the save; stdcall on the secondary base, see the thunk; ret 8; vtable 0x5D6F60 slot 3): when sweepTick is below
+       the clock's tick, SweepEntries runs first. Then the stream gets the tag 0x93465693, the values 1, 0x1000, 0x3C and 0x3C000,
+       the 0x2100 bytes of cellHead and the 0x3C000 bytes of the entries, and the tag 0x56939346. */
+    void Save(io::stream::CMemStream &stream);
+
     /* 0x4A3690 (thiscall, no arguments, ret): the sweep of the entry table. sweepCursor becomes 0, sweepTick the tick, and the
        free-list head 0. Then indices 2..0xFFF: an entry of a non-zero kind whose age is below its lifetime is kept; the
        others are unlinked. Every entry is cleared and chained after the previous one (prev, next), which rebuilds the free
@@ -292,7 +311,7 @@ public:
     Entry entries[kEntryCount];                 /* +0x41B0 .. +0x401AF; entry 1 is the sentinel of the free list (its next is the head) */
     int32_t entryValues[kEntryCount];           /* +0x401B0 .. +0x441AF one int32 per entry index (ReadEntryValue, WriteEntryValue) */
     int32_t sweepCursor;                        /* +0x441B0 the cell cursor of SweepCellsFromCursor: x in the low word, y in the high word */
-    int32_t sweepTick;                          /* +0x441B4 the tick stored by SweepEntries (not read back) */
+    int32_t sweepTick;                          /* +0x441B4 the tick stored by SweepEntries; Save runs the sweep again when it is below the clock */
     int32_t frameCounts[kFrameCounterCount];    /* +0x441B8 .. +0x44387 the live kind-8 entries of each frame id */
 
     /* the free list's head: the next link of the sentinel entry 1 (the word at +0x4226) */
@@ -376,5 +395,9 @@ uint32_t CC_THISCALL S4R_CEffects_AddEntry(game::CEffects *self, uint32_t frame,
 /* 0x4A3030 (thiscall, one stack argument: the flags; ret 4): the scalar deleting destructor of the CEffects secondary base
    (its vtable is 0x5D6F60; the this the caller passes is the object + 8). Returns the object (this - 8). */
 void *CC_THISCALL S4R_CEffects_SecondaryScalarDeleting(void *self, uint32_t flags);
+/* 0x4A33B0 and 0x4A34A0 (stdcall, the secondary base as the first argument, the stream as the second, ret 8): the base is at
+   object + 4 in their listings (the sweep is called with object = self - 4), so the thunks pass self - 4 to Load and Save. */
+void CC_STDCALL S4R_CEffects_SecondaryLoad(void *self, io::stream::CMemStream *stream);
+void CC_STDCALL S4R_CEffects_SecondarySave(void *self, io::stream::CMemStream *stream);
 
 #endif

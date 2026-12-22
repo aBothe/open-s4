@@ -12,10 +12,37 @@ namespace game::simulation {
 
 class CManakopter : public ObjectBase {
 public:
-    uint8_t      pad24[0x50 - 0x24];
+    /* one entry of the settler list at +0x64: 12 bytes (the stride of the delete step's loop). The serial and the id are read
+       by Delete; the field at +8 is not read there. */
+    struct SettlerEntry {
+        uint32_t serial;   /* +0: compared with the settler's serial (ObjectBase::serial) */
+        uint32_t id;       /* +4: the settler's id, the index of CObjectList */
+        uint32_t field08;  /* +8: not read by Delete (meaning not known) */
+    };
+
+    uint8_t      pad24[0x48 - 0x24];
+    uint32_t     eventValue48;  /* +0x48: the argument of the event sender's slot 9 in Delete (meaning not known) */
+    uint8_t      pad4C[0x50 - 0x4C];
     uint16_t     flags50;   /* +0x50: Slot28 clears bit 1 and sets bit 2 (meaning not known) */
     uint8_t      pad52[2];
-    ObjectIdList walkers;   /* +0x54: the walker list */
+    ObjectIdList walkers;   /* +0x54: the walker list (12 bytes) */
+    uint32_t     listHeader;    /* +0x60: the first field of the settler list; Delete does not read it */
+    SettlerEntry *listBegin;    /* +0x64: the settler list's first entry (null when none) */
+    SettlerEntry *listEnd;      /* +0x68: the settler list's end (one past the last entry) */
+    uint8_t      pad6C[0x70 - 0x6C];
+    uint32_t     eventValue70;  /* +0x70: the argument of the event sender's slot 9 in Delete (meaning not known) */
+    uint32_t     eventValue74;  /* +0x74: the argument of the event sender's slot 9 in Delete (meaning not known) */
+    uint8_t      pad78[0x8C - 0x78];
+    uint32_t     soundHandle8C; /* +0x8C: the sound that Delete stops second (CSoundManager::StopSample) */
+    uint32_t     soundHandle90; /* +0x90: the sound that Delete stops first (CSoundManager::StopSample) */
+
+    /* 0x46FD40 (thiscall, no arguments; ret 0): virtual slot 4 of CManakopter 0x5CBBE4, the delete step (the name is a guess).
+       Traces "Manakopter: Delete for %i called!" with the id, then walks the settler list from its last entry: a settler (kind 1)
+       whose serial matches the entry is killed (CMapObjectMgr::Kill with 0) and the entry is dropped; the list is then emptied
+       (its end becomes the value that 0x4708E0 returns for begin). Then the event sender (CLogic::Current()->+0x24) gets slot 9
+       with eventValue48, eventValue70 and eventValue74; the sound manager stops soundHandle90 and soundHandle8C; the sender's
+       slot 4 gets (0x72, 0x65, the position's low word, its high word, 0, 0, 0) and 0x46EC80 runs on this (not rebuilt). */
+    void Delete();
 
     /* 0x46FE90 (thiscall, one argument: the amount of the hit; ret 4): virtual slot 8 of CManakopter 0x5CBBE4. */
     void TakeDamage(int amount);
@@ -57,13 +84,24 @@ public:
 /* ObjectBase has a union, so the class is not standard layout; the offsets are the original's */
 #pragma clang diagnostic push
 #pragma clang diagnostic ignored "-Winvalid-offsetof"
+static_assert(offsetof(CManakopter, eventValue48) == 0x48, "eventValue48");
 static_assert(offsetof(CManakopter, flags50) == 0x50, "flags50");
 static_assert(offsetof(CManakopter, walkers) == 0x54, "walkers");
+static_assert(offsetof(CManakopter, listHeader) == 0x60, "listHeader");
+static_assert(offsetof(CManakopter, listBegin) == 0x64, "listBegin");
+static_assert(offsetof(CManakopter, listEnd) == 0x68, "listEnd");
+static_assert(offsetof(CManakopter, eventValue70) == 0x70, "eventValue70");
+static_assert(offsetof(CManakopter, eventValue74) == 0x74, "eventValue74");
+static_assert(offsetof(CManakopter, soundHandle8C) == 0x8C, "soundHandle8C");
+static_assert(offsetof(CManakopter, soundHandle90) == 0x90, "soundHandle90");
 #pragma clang diagnostic pop
+static_assert(sizeof(ObjectIdList) == 0x0C, "the walker list is 12 bytes");
+static_assert(sizeof(CManakopter::SettlerEntry) == 0x0C, "a settler entry is 12 bytes");
 
 }
 
 /* the hook entries (thiscall; ret 0 and ret 4) */
+CC_THISCALL void S4R_CManakopter_Delete(game::simulation::CManakopter *self); /* 0x46FD40, ret 0 */
 CC_THISCALL uint32_t S4R_CManakopter_TypeId(game::simulation::CManakopter *self);
 CC_THISCALL int S4R_CManakopter_ReturnZero(game::simulation::CManakopter *self);
 void CC_THISCALL S4R_CManakopter_Slot16(game::simulation::CManakopter *self, uint32_t arg);

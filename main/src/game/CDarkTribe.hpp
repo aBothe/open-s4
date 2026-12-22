@@ -1,5 +1,6 @@
 /* game/CDarkTribe.hpp - the dark tribe object (RTTI ".?AVCDarkTribe@@", vtable 0x005D69E0). It is the fixed global object at 0x0077986C;
- * only its base-part vptr store is rebuilt here, and the vtable slots 2, 3, 4 and 6 (0x48F2D0, 0x48F330, 0x48F640, 0x48EE30). */
+ * only its base-part vptr store is rebuilt here, and the vtable slots 2, 3, 4, 5, 6 and 7 (0x48F2D0, 0x48F330, 0x48F640,
+ * 0x48F840, 0x48EE30, 0x48F9A0). */
 #ifndef S4R_CDARKTRIBE_HPP
 #define S4R_CDARKTRIBE_HPP
 
@@ -33,13 +34,25 @@ public:
     /* 0x0048EE30 (thiscall, one argument: the id; ret 4; vtable slot 6): the building of the cell lookup when its field14
        has bit 0x02000000, else null */
     game::simulation::ObjectBase *Slot6(uint32_t id);
+
+    /* 0x0048F840 (thiscall, three arguments: the player, x and y; ret 0xC; vtable slot 5): false when (x, y) is within 0x10
+       cells of the map edge (the bounds use the map width for both), or when a building of a race-3 player (CPlayerInfo
+       race) with bit 0x03000000 lies nearer than 0x28 cells (the player itself) or 0x3C cells (the others) in the building
+       lists of kind 0x32 or 0x33; true otherwise. See CDarkTribe.cpp. */
+    bool Slot5(uint32_t player, uint32_t x, uint32_t y);
+
+    /* 0x0048F9A0 (thiscall, two arguments: the cell and a flag byte; ret 8; vtable slot 7). The original never reads ecx, so
+       it is static: the thunk passes the object and this does not use it. Walks the six neighbour cells of the cell. */
+    static bool Slot7(uint32_t cell, uint8_t flag);
 };
 
-/* hook thunks: CDarkTribe::SetVtableOnly (0x0048FB20), and the vtable slots 2, 4 and 6 */
+/* hook thunks: CDarkTribe::SetVtableOnly (0x0048FB20), and the vtable slots 2, 3, 4, 5, 6 and 7 */
 void CC_CDECL S4R_CDarkTribe_SetVtableOnly();
 uint32_t CC_THISCALL S4R_CDarkTribe_Slot2(CDarkTribe *self, uint32_t id); /* 0x0048F2D0 */
 uint32_t CC_THISCALL S4R_CDarkTribe_Slot3(CDarkTribe *self, uint32_t a, uint32_t b, uint32_t flag); /* 0x0048F330 */
 uint32_t CC_THISCALL S4R_CDarkTribe_Slot4(CDarkTribe *self, uint32_t a, uint32_t b, uint32_t c); /* 0x0048F640 */
+bool CC_THISCALL S4R_CDarkTribe_Slot5(CDarkTribe *self, uint32_t player, uint32_t x, uint32_t y); /* 0x0048F840 */
 game::simulation::ObjectBase *CC_THISCALL S4R_CDarkTribe_Slot6(CDarkTribe *self, uint32_t id); /* 0x0048EE30 */
+bool CC_THISCALL S4R_CDarkTribe_Slot7(CDarkTribe *self, uint32_t cell, uint8_t flag); /* 0x0048F9A0 */
 
 #endif

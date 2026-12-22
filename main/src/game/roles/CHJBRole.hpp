@@ -17,9 +17,15 @@ class CHJBRole {
 public:
     /* +0: the vtable pointer (0x5C768C, RTTI offset 0) */
     uintptr_t vtable;
-    uint8_t  pad04[0x12 - 0x04];
+    uint8_t  state;     /* +4: the job state; 0x1B is checked by slot 7 (meaning not known) */
+    uint8_t  pad05[0x12 - 0x05];
     uint16_t word12;    /* +0x12: the id of the object whose health Slot17 reads (ISettlerRole's word12 is at the same offset) */
-    uint8_t  pad14[0x74 - 0x14];
+    uint8_t  pad14[0x38 - 0x14];
+    uint8_t  mode38;    /* +0x38: the mode byte of the second base at +0x30 (its +0x08); slot 7 tests it for 0 */
+    uint8_t  pad39[0x50 - 0x39];
+    uint32_t field50;   /* +0x50: a pending job pointer; slot 7 clears it and runs slot 10 when it is set */
+    uint8_t  pad54[0x70 - 0x54];
+    uint32_t field70;   /* +0x70: the last settler position returned by slot 7 (meaning not known) */
     uint32_t field74;   /* +0x74: printed by the dump (meaning not known) */
     uint32_t field78;   /* +0x78: printed by the dump (meaning not known) */
     uint32_t field7C;   /* +0x7C: printed by the dump (meaning not known) */
@@ -35,6 +41,10 @@ public:
        0x72C41C gets the settler's owner nibble (byte +0x20 >> 4), the global 0x629BC8 gets its id (word +0x08), and the virtual
        slot 0 of the object at the global pointer 0x629BCC runs with no argument. The name is a guess. */
     void Slot3(game::simulation::ObjectBase *settler);
+
+    /* 0x44E6D0 (thiscall, one argument: the settler; ret 4; virtual slot 7 of the vtable 0x5C768C): the HJB's job step. Returns eax:
+       the value of the sub-object's call, of 0x44EBD0, or the settler's position (as the original). The steps are in the .cpp. */
+    uint32_t Slot7(game::simulation::ObjectBase *settler);
 
     /* 0x44E4A0 (thiscall, no arguments, ret; virtual slot 39): returns true. The name is a guess from the slot. */
     bool Slot39();
@@ -60,6 +70,9 @@ public:
 };
 
 static_assert(offsetof(CHJBRole, word12) == 0x12, "word12");
+static_assert(offsetof(CHJBRole, mode38) == 0x38, "mode38");
+static_assert(offsetof(CHJBRole, field50) == 0x50, "field50");
+static_assert(offsetof(CHJBRole, field70) == 0x70, "field70");
 static_assert(offsetof(CHJBRole, field74) == 0x74, "field74");
 static_assert(offsetof(CHJBRole, field78) == 0x78, "field78");
 static_assert(offsetof(CHJBRole, field7C) == 0x7C, "field7C");
@@ -67,6 +80,7 @@ static_assert(offsetof(CHJBRole, field7C) == 0x7C, "field7C");
 /* the hook entries (thiscall) */
 void CC_THISCALL S4R_CHJBRole_Dump(CHJBRole *self, void *stream); /* 0x44E600 */
 void CC_THISCALL S4R_CHJBRole_Slot3(CHJBRole *self, game::simulation::ObjectBase *settler); /* 0x44E690 */
+uint32_t CC_THISCALL S4R_CHJBRole_Slot7(CHJBRole *self, game::simulation::ObjectBase *settler); /* 0x44E6D0 */
 bool CC_THISCALL S4R_CHJBRole_Slot39(CHJBRole *self);
 int32_t CC_THISCALL S4R_CHJBRole_Slot6(CHJBRole *self);
 int32_t CC_THISCALL S4R_CHJBRole_Slot17(CHJBRole *self, int32_t amount);

@@ -1,22 +1,56 @@
-/* game/trade/CInternationalTrader.hpp - the international trader (RTTI ".?AVCInternationalTrader@@", vtable 0x5D76E8). Only its
-   base-part vptr store is rebuilt here. The object's layout is not decoded: the trading building role frees a vector of these
-   objects in its destructor (CTradingBuildingRole.hpp, field +0x2AC). */
+/* game/trade/CInternationalTrader.hpp - the international trader (RTTI ".?AVCInternationalTrader@@", vtable 0x5D76E8). The
+   base-part vptr store (0x4B1180) and the two virtual slots 0 (Load, 0x4B1360) and 1 (Save, 0x4B1560) are rebuilt here. The
+   object itself (the first stack argument of Save) is not decoded: Save reads only its dword at +8. The table of entries the
+   slots walk is the global at 0x794F24 (begin) and 0x794F28 (end); the element type is decoded from the two slots only. The
+   trading building role frees a vector of these objects in its destructor (CTradingBuildingRole.hpp, field +0x2AC). */
 #ifndef S4R_CINTERNATIONALTRADER_HPP
 #define S4R_CINTERNATIONALTRADER_HPP
 
 #include "msvc6.h"
+#include "msvc6_list.h"
 
 namespace game::trade {
 class CInternationalTrader {
 public:
     static const uint32_t kVtable = 0x005D76E8; /* CInternationalTrader's vtable, stored at +0x00 */
 
+    /* one 0x160-byte element of the two lists (a node of msvc6::List is that plus the two links) */
+    struct Record {
+        uint8_t bytes[0x160];
+    };
+    static_assert(sizeof(Record) == 0x160, "CInternationalTrader::Record is 0x160 bytes");
+
+    /* an element of the table at 0x794F24: list A (a msvc6 list object: head at +4, size at +8), 9 bytes at +0x1C, and
+       list B (the same layout at +0x0C: head at +0x10, size at +0x14). The layout of the rest is not decoded. */
+    struct Entry {
+        msvc6::List<Record> first;   /* +0x00 */
+        msvc6::List<Record> second;  /* +0x0C */
+        uint8_t pad18[4];            /* +0x18 */
+        uint8_t field1C[9];          /* +0x1C */
+    };
+    static_assert(offsetof(Entry, second) == 0x0C, "CInternationalTrader::Entry::second");
+    static_assert(offsetof(Entry, field1C) == 0x1C, "CInternationalTrader::Entry::field1C");
+
     /* 0x4B1180 (thiscall, no arguments; ret 0): the base-part store of the vptr, and nothing else */
     void SetVtableOnly();
+
+    /* 0x4B1360 (stdcall: the object, the stream; ret 8; virtual slot 0, the load): the object is not used. The tag 0x2D6EBB9B
+       (stream slot 3), then the version as a dword, which must be 1 (else nothing more). Then the count n, then for each of
+       the n table entries (no check against the table's size): 9 bytes to +0x1C, the count of list A and its records (0x160
+       bytes each, appended at the end of list A, whose size is counted up), the count of list B and its records likewise.
+       Last the byte 0x794F30 is set to 1 (also when n is not positive). */
+    static void Load(void *object, void *stream);
+
+    /* 0x4B1560 (stdcall: the object, the stream; ret 8; virtual slot 1, the save): the tag 0x2D6EBB9B (stream slot 6), the
+       dword at +8 of the object as the version, the count (the table's (end - begin) / 4, 0 when the begin is null), then per
+       entry the layout Load reads (the counts are the lists' sizes). The name is a guess. */
+    static void Save(void *object, void *stream);
 };
 }
 
-/* hook thunk of CInternationalTrader::SetVtableOnly (0x4B1180) */
+/* hook thunks of CInternationalTrader (stdcall, as the virtual slots are called) */
 void CC_THISCALL S4R_CInternationalTrader_SetVtableOnly(game::trade::CInternationalTrader *self);
+void CC_STDCALL S4R_CInternationalTrader_Load(void *object, void *stream); /* 0x4B1360 */
+void CC_STDCALL S4R_CInternationalTrader_Save(void *object, void *stream); /* 0x4B1560 */
 
 #endif

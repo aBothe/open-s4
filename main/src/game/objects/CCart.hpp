@@ -153,6 +153,11 @@ public:
        (0x45FBD0) without its gate on the bit 0x2000000 of field14, and with the offsets at index 2 * ((q + 3) % 6) + 0x11 of the table
        at 0x66E6EC (SearchFreeCell reads index + 8). Returns the packed position of the first free cell, or 0. The name is a guess. */
     uint32_t SearchFreeCellSecondRing(uint32_t, uint32_t);
+    /* 0x4629D0 (thiscall, no arguments; ret 0; CCart vtable slot 40). Finds the nearest object to the cart's point (0x4BB900, the
+       owner nibble of byte +0x20, 0x3C), casts it (__RTDynamicCast) and casts its +0x64 pointer again; with both, the vtable slot 57
+       (SearchFreeCellSecondRing) gives a packed cell, and 0x4490A0 gets it with this cart's id. Then the local player's owner gets
+       a message (0x776 with the position, or 0x9E0 when neither cast held); otherwise RegisterForLogicUpdate(0x10). The name is a guess. */
+    void Slot40();
     /* 0x46E400 (thiscall, one argument: the flags; ret 4; CCart vtable slot 54). Moves the cart by the direction given by the low nibble
        of the flags (see CCart.cpp) and updates the flags byte at +0x64. The name is a guess. */
     void ApplyDirection(uint32_t flags);
@@ -339,6 +344,7 @@ void CC_THISCALL S4R_CCart_MarkCellAndNeighbours(game::simulation::CCart *self, 
 void CC_THISCALL S4R_CCart_ClearCellAndNeighbours(game::simulation::CCart *self, uint32_t pos);
 uint32_t CC_THISCALL S4R_CCart_SearchFreeCell(game::simulation::CCart *self, uint32_t, uint32_t);
 uint32_t CC_THISCALL S4R_CCart_SearchFreeCellSecondRing(game::simulation::CCart *self, uint32_t, uint32_t);
+void CC_THISCALL S4R_CCart_Slot40(game::simulation::CCart *self); /* 0x4629D0 */
 void CC_THISCALL S4R_CCart_ApplyDirection(game::simulation::CCart *self, uint32_t flags);
 void CC_THISCALL S4R_CCart_HandleObjectReached(game::simulation::CCart *self, uint32_t objectId);
 bool CC_THISCALL S4R_CCart_TestKindAndNoDirectDamage(game::simulation::CCart *self);

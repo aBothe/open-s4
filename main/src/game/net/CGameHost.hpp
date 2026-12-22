@@ -13,7 +13,8 @@
 namespace game::net {
 class CGameHost {
 public:
-    char            pad0[8];
+    char            pad0[4];
+    void           *handlerTable; /* +4: a pointer to a table of function pointers, filled by InstallHandlerTable */
     uint8_t         isHost;        /* +0x08: this machine is the host */
     uint8_t         b09;           /* +0x09 */
     uint8_t         deliverAsync;  /* +0x0A: send asynchronous messages to the other players */
@@ -35,10 +36,19 @@ public:
        this getter (the meaning of the value: the level that the game setup uses, see CGameHost.cpp). */
     static int CC_CDECL AILevel();
     msvc6::MsvcString *AddressText(msvc6::MsvcString *out, unsigned addr); /* 0x5746c0 (ret 8) */
+    /* 0x574270 (vtable slot 0; thiscall, one stack argument; ret 4; returns this): the deleting destructor. It calls the
+       destructor body at 0x574510 (it has an SEH frame, so it is not rebuilt: called by its address), then deletes the
+       object (operator delete at 0x5AFEF6) when bit 0 of flags is set. */
+    CGameHost *DeletingDestructor(uint8_t flags);
+    /* 0x574290 (vtable slot 1; thiscall, no stack argument; plain ret; returns the table pointer in eax): stores 51
+       function addresses into the table at this+4 (see CGameHost.cpp). The name is a guess. */
+    void *InstallHandlerTable();
 };
 }
 
 int  CC_CDECL S4R_CGameHost_AILevel(); /* 0x4D3160 */
+game::net::CGameHost *CC_THISCALL S4R_CGameHost_DeletingDestructor(game::net::CGameHost *self, uint8_t flags); /* 0x574270 */
+void *CC_THISCALL S4R_CGameHost_InstallHandlerTable(game::net::CGameHost *self); /* 0x574290 */
 bool CC_THISCALL S4R_CGameHost_DropPlayer(game::net::CGameHost *self, unsigned addr);
 void CC_THISCALL S4R_CGameHost_SendAsyncMessage(game::net::CGameHost *self, engine::CEvn_Logic *ev, uint8_t mask);
 int  CC_THISCALL S4R_CGameHost_Tick2(game::net::CGameHost *self);
