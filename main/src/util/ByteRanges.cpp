@@ -1,8 +1,9 @@
 /**
  * @file ByteRanges.cpp
- * @brief util::CopyBytes and util::FillBytes (ByteRanges.hpp)
+ * @brief util::CopyBytes, util::FillBytes and util::CopyWords (ByteRanges.hpp)
  * @details
  *   0x49E800 (stdcall, ret 0xC) and 0x49E830 (stdcall, ret 0xC): byte copy and byte copy/fill, verified in the disassembly.
+ *   0x442720 (stdcall, ret 0xC): word copy, verified in the disassembly.
  *   Both are free functions (no class owns them); see ByteRanges.hpp.
  */
 
@@ -20,6 +21,18 @@ uint32_t CopyBytes(uint32_t first, uint32_t last, uint32_t dst)
         if (out != 0)
             *reinterpret_cast<uint8_t *>(static_cast<uintptr_t>(out)) = *reinterpret_cast<const uint8_t *>(static_cast<uintptr_t>(src));
         ++out;
+    }
+    return out;
+}
+
+uint32_t CopyWords(uint32_t first, uint32_t last, uint32_t dst)
+{
+    /* 0x442720: 16-bit steps; the loop stops at last (equality), an empty range returns dst unchanged */
+    uint32_t out = dst;
+    for (uint32_t src = first; src != last; src += 2) {
+        if (out != 0)
+            *reinterpret_cast<uint16_t *>(static_cast<uintptr_t>(out)) = *reinterpret_cast<const uint16_t *>(static_cast<uintptr_t>(src));
+        out += 2;
     }
     return out;
 }
@@ -43,6 +56,13 @@ uint32_t FillBytes(uint32_t dst, uint32_t count, uint32_t src)
 uint32_t CC_STDCALL S4R_ByteCopy(uint32_t first, uint32_t last, uint32_t dst)
 {
     uint32_t r = util::CopyBytes(first, last, dst);
+    S4R_NO_TAIL_JUMP();   /* keeps the ret 0xC here (no tail jump to the namespace function) */
+    return r;
+}
+
+uint32_t CC_STDCALL S4R_WordCopy(uint32_t first, uint32_t last, uint32_t dst)
+{
+    uint32_t r = util::CopyWords(first, last, dst);
     S4R_NO_TAIL_JUMP();   /* keeps the ret 0xC here (no tail jump to the namespace function) */
     return r;
 }

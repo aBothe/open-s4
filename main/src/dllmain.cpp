@@ -1832,6 +1832,7 @@ static const hooks::Hook kHooks[] = {
     {0x004262E0, {0x8B, 0x4C, 0x24, 0x04, 0x8D}, (void *)S4R_CBuilding_StateTest, "game::simulation::CBuilding::StateTest (0x4262E0)"},
     {0x00401C40, {0x8B, 0x44, 0x24, 0x04, 0x8B}, (void *)S4R_CPile_SetCellWord, "game::simulation::CPile::SetCellWord (0x401C40)"},
     {0x0049E800, {0x8B, 0x4C, 0x24, 0x04, 0x8B}, (void *)S4R_ByteCopy, "util::CopyBytes (0x49E800; stdcall; ret 0xC)"},
+    {0x00442720, {0x8B, 0x4C, 0x24, 0x04, 0x8B}, (void *)S4R_WordCopy, "util::CopyWords (0x442720; stdcall; ret 0xC)"},
     {0x00402D70, {0x8B, 0x44, 0x24, 0x04, 0x8B}, (void *)S4R_CObjectList_KindOneIdOrZero, "game::simulation::CObjectList::KindOneIdOrZero (0x402D70)"},
     {0x0041A5C0, {0x8A, 0x41, 0x45, 0x8A, 0x51}, (void *)S4R_CPile_HasAvailable, "game::simulation::CPile::HasAvailable (0x41A5C0; thiscall; ret 8)"},
     {0x004687D0, {0x8B, 0x44, 0x24, 0x04, 0x89}, (void *)S4R_CTransportShip_SetIdA8, "game::simulation::CTransportShip::SetIdA8 (0x4687D0; thiscall; ret 4)"},
