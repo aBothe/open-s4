@@ -231,13 +231,29 @@ et\`.
 - A subagent's mapping of callees is a read-only report: verify its key claims (the `ret` size, the arithmetic) in
   the disassembly before relying on them.
 - Each hook's 5 expected bytes come from the exe with pefile. Labels in `kHooks` contain no commas.
-- Read the addressing mode of every global before writing its access. `GAME_VAR(T, addr)` expands to `*(T *)addr`, so
-  `GAME_VAR(T *, addr)[i]` reads element 0 and then indexes that value. For an array at a fixed address write
-  `reinterpret_cast<T *>(addr)[i]`. Check the disassembly: `mov reg, [addr]` then `[reg + idx*4]` means the original
-  dereferences a pointer (then `GAME_VAR(T *, addr)` is right); `[idx*4 + addr]` means `addr` is the array base.
-  Sweep a file for the pattern `GAME_VAR\([^)]*\*\*, *0x[0-9A-Fa-f]+\)\[` before the build. Not reached by a test
-  route is not checked: storage slot 11 and military slot 27 carried this bug and passed because their branches were
-  not on the test routes.
+- **Pointer global or array: decide from the listing before writing the access.** An address holds either the data
+  itself or a pointer to the data, and the two ports compile equally well:
+  - `mov reg, [addr]`, then `[reg + idx*4]`: `addr` holds a **pointer**. Read it, then index the value.
+  - `[idx*4 + addr]` or `[reg + addr]`: `addr` is the **array base**. Index the address.
+
+  | Spelling | What it reads |
+  |---|---|
+  | `GAME_VAR(T *, addr)[i]`, `(*reinterpret_cast<T **>(addr))[i]` | through the pointer stored at `addr` |
+  | `reinterpret_cast<T *>(addr)[i]`, `((T *)addr)[i]` | the array at `addr` |
+
+  Using the second row for a pointer global reads whatever globals lie behind `addr`. `CLandAnimal::TargetSearch`
+  (`0x681E04`) and the slave role's `SameCellRecord` (`0x681DFC`) did this, the second behind a
+  `#define CELL_RECORD_TABLE` that hid the address.
+- **Use the owner's accessor, not the address.** For the map grids that is `game::map::Landscape::Get()` (`CellFlags()`,
+  `StepFlags()`, `TileIds()`, `CellWords()`, `TerritoryIndex()`, ...). An accessor fixes the number of dereferences in one
+  place. A new pointer global gets an accessor that returns the pointer's value; do not alias its address with a
+  `#define` or `constexpr` (`..._TABLE`, `..._PTR`).
+- **Sweep before the build**, casts and named addresses included, over the files you touched:
+  `rg -n "(reinterpret_cast<[^<>]*\*>\s*\(|\(\s*(const )?[\w:]+ ?\*\s*\))\s*(0x[0-9A-Fa-f]+[uU]?|[A-Z][A-Z0-9_]{5,}|k[A-Z]\w+)\s*\)*\s*\[" main/src`
+  and `rg -n "GAME_VAR\([^)]*\*\*, *0x[0-9A-Fa-f]+\)\[" main/src`. A hit is not a bug by itself (fixed arrays match
+  too): for each, find the address in the listing (`tools\findptr.py`, `tools\dis.py`) and apply the rule above.
+- **A passing test does not clear this.** Both bugs above passed `checkrets`, the seed traces and the route tests;
+  storage slot 11 and military slot 27 had the same fault in branches no route reached. The listing is the check.
 - A port that reads a global only in one branch is checked on a route that takes that branch, or the branch is
   named as unverified in the commit message.
 
