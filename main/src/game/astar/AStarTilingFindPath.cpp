@@ -19,6 +19,7 @@
  * the cost dword, the parent word at +4, the closed byte at +6, the cost byte at +7), 0x50 the popped tile, A1..A4 the
  * arguments. The original's push instructions shift its esp-relative operands by 4; the offsets here are the frame's own.
  */
+#include "game/CPlayerManager.hpp"
 #include "game/map/TileRecord.hpp"
 #include "game/map/Landscape.hpp"
 #include "s4.h"
@@ -93,7 +94,7 @@ static TileModeRegs SelectTileMode(uint32_t eax, uint32_t ecx, uint32_t edx, uin
     if ((eax & 0x20) != 0) {
         edx = eax & 0xF;
         ecx = CostFnAddress(S4R_AStarTiling_DistanceScaled);
-        G32(0x0081FE0C) = G32(0x008076DC + edx * 4);
+        G32(0x0081FE0C) = static_cast<uint32_t>(::game::CPlayerManager::Team(static_cast<int>(edx)));
     }
     G32(0x0081FE24) = ecx;
     ecx = static_cast<uint32_t>(static_cast<int32_t>(eax) >> 8) & 7;

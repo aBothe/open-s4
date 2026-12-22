@@ -15,7 +15,6 @@
  * original. Everything here is part of the synchronised simulation, so the random numbers are drawn
  * exactly as the original draws them.
  */
-#include "game/PlayerTable.hpp"
 #include "s4.h"
 #include "game/map/Landscape.hpp"
 #include "msvc6_vector.h"
@@ -273,7 +272,7 @@ void CLogic::UpdateAmbientSound()
 void CLogic::Update()
 {
     /* a player who has left the game loses the selection */
-    if (!game::CPlayerManager::Info(::game::PlayerTable::Get().LocalPlayer()).active && game::CInputProcessor::Instance().selectedIds.first && (game::CInputProcessor::Instance().selectedIds.last - game::CInputProcessor::Instance().selectedIds.first) != 0)
+    if (!game::CPlayerManager::Info(::game::CPlayerManager::LocalPlayer()).active && game::CInputProcessor::Instance().selectedIds.first && (game::CInputProcessor::Instance().selectedIds.last - game::CInputProcessor::Instance().selectedIds.first) != 0)
         FUN_004b02f0(&game::CInputProcessor::Instance());
     FUN_004aaa80_Selection_Update(&game::CInputProcessor::Instance());
     game::simulation::CMapObjectMgr::Current()->LogicUpdate();

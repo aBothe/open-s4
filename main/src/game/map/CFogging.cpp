@@ -10,7 +10,7 @@
 #include "game/roles/IBuildingRole.hpp"
 #include "game/map/TileRecord.hpp"
 #include "game/CGameClock.hpp"
-#include "game/PlayerTable.hpp"
+#include "game/CPlayerManager.hpp"
 #include "s4.h"
 #include "game/map/Landscape.hpp"
 #include "game/map/CFogging.hpp"
@@ -458,7 +458,7 @@ bool CC_THISCALL S4R_CFogging_SectorRowsDone(CFogging *self) { return self->Sect
      and revealCount grows in both cases where the node was allocated. */
 void CFogging::AddRevealRecord(uint32_t value1, uint32_t value2, uint32_t value3, uint32_t level)
 {
-    const int local = ::game::PlayerTable::Get().LocalPlayer();
+    const int local = ::game::CPlayerManager::LocalPlayer();
     const uint32_t owners = GAME_VAR(uint32_t, 0x00807700 + 4 * (uint32_t)local);
     const uint32_t bit = (1u << (level & 31u)) >> 1;
     if ((bit & owners) == 0)
@@ -688,7 +688,7 @@ void CFogging::Spread(int x, int y)
 void CFogging::Stamp(int x, int y, uint32_t level)
 {
     const int W = (::game::map::Landscape::Get().Size());
-    const int local = ::game::PlayerTable::Get().LocalPlayer();
+    const int local = ::game::CPlayerManager::LocalPlayer();
     const uint32_t owner = unknownFlag4C != 0
         ? ((1u << (local & 31)) >> 1)
         : GAME_VAR(uint32_t, 0x00807700 + 4u * (uint32_t)local);
@@ -779,7 +779,7 @@ void CFogging::ObjectSightPass(int arg)
     if (arg <= 0)
         objectCursor = 0;
 
-    const int local = ::game::PlayerTable::Get().LocalPlayer();
+    const int local = ::game::CPlayerManager::LocalPlayer();
     const uint32_t owner = unknownFlag4C != 0
         ? ((1u << (local & 31)) >> 1)
         : GAME_VAR(uint32_t, 0x00807700 + 4u * (uint32_t)local);
@@ -880,7 +880,7 @@ void CFogging::ClearSectorLevels()
     for (int i = 0; i < W * W; i++)
         levels[i] = 7;
 
-    const int local = ::game::PlayerTable::Get().LocalPlayer();
+    const int local = ::game::CPlayerManager::LocalPlayer();
     const uint32_t owner = unknownFlag4C != 0
         ? ((1u << (local & 31)) >> 1)
         : GAME_VAR(uint32_t, 0x00807700 + 4u * (uint32_t)local);

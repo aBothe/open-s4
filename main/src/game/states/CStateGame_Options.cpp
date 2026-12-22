@@ -14,7 +14,6 @@
  * players into the options panels' data (CStateGame + 0xE4); ApplyOptions writes the panels' values back
  * and saves the file after nearly every one; ApplySoundOptions puts the sound settings into effect.
  */
-#include "game/PlayerTable.hpp"
 #include "s4.h"
 #include "engine/IGuiEngine.hpp"
 #include "resources/CSoundManager.hpp"
@@ -146,10 +145,10 @@ void CStateGame::FillOptions()
     o->popupAllMsgs      = cfg_PopupAllMsgs != 0;
     o->f148              = 4;
     o->f150              = ::game::CGameSettings::Current()->m_058;
-    o->localPlayer0      = ::game::PlayerTable::Get().LocalPlayer() - 1;
+    o->localPlayer0      = ::game::CPlayerManager::LocalPlayer() - 1;
 
     unsigned filter = (unsigned)cfg_ChatMessageFilter;
-    int      myTeam = ::game::CPlayerManager::Team(::game::PlayerTable::Get().LocalPlayer());
+    int      myTeam = ::game::CPlayerManager::Team(::game::CPlayerManager::LocalPlayer());
     unsigned bits   = 0;
     for (int p = 1; p <= ::game::CPlayerManager::NumPlayers(); p++) {
         SPlayerOption &e = o->players[p - 1];
@@ -255,7 +254,7 @@ void CStateGame::ApplySoundOptions()
         resources::CSoundManager::Current()->PlayMusicDir("Snd\\User");
         return;
     }
-    int        race = ::game::PlayerTable::Get().Field(::game::PlayerTable::Get().LocalPlayer(), 0);
+    int        race = ::game::CPlayerManager::Info(::game::CPlayerManager::LocalPlayer()).race;
     MsvcString found;
     found.allocator = 0;
     found.ptr       = NULL;
@@ -272,7 +271,7 @@ void CStateGame::CheatCommand(MsvcString text)
 {
     bool win = MSVCP60_EqCStr(&text, "!win");
     if (win) {
-        CEvn_Event ev(EVENT_GAME_RESULT, (unsigned)::game::CPlayerManager::Team(::game::PlayerTable::Get().LocalPlayer()), 0);
+        CEvn_Event ev(EVENT_GAME_RESULT, (unsigned)::game::CPlayerManager::Team(::game::CPlayerManager::LocalPlayer()), 0);
         engine::IEventEngine::Current()->SendAMessage(ev);
     }
     text.Free();

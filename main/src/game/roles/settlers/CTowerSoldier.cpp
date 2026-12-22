@@ -40,7 +40,6 @@
 */
 
 #include "game/map/TileRecord.hpp"
-#include "game/PlayerTable.hpp"
 #include "game/map/Landscape.hpp"
 #include "s4.h"
 #include "game/CGameClock.hpp"
@@ -606,7 +605,7 @@ void CTowerSoldier::Slot6(game::simulation::ObjectBase *settler)
             const uint32_t tableValue = *reinterpret_cast<const uint32_t *>(static_cast<uintptr_t>(0x007964F8u + 4392u * owner));
             const int value = static_cast<int>(tableValue * byte2F + 0x7F) >> 8;
             const uint32_t targetOwner = target->OwnerPlayer();
-            if (targetOwner == static_cast<uint32_t>(::game::PlayerTable::Get().LocalPlayer())) {
+            if (targetOwner == static_cast<uint32_t>(::game::CPlayerManager::LocalPlayer())) {
                 const uint32_t pos = static_cast<uint32_t>(static_cast<int>(target->pos));
                 reinterpret_cast<game::simulation::AlertSlots *>(0x007792F8)->Add(PosX(pos), PosY(pos));
             }

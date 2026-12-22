@@ -40,7 +40,7 @@ using resources::CGfxManager;
 using engine::IGfxEngine;
 #include "engine/IGfxEngine.hpp"
 #include "engine/IEventEngine.hpp"
-#include "game/PlayerTable.hpp"
+#include "game/CPlayerManager.hpp"
 using engine::SGfxRenderConfiguration;
 using engine::CEvn_Event;
 
@@ -370,7 +370,7 @@ bool CC_CDECL S4R_SetGuiGfxMode(int mode)
             GfxUnloadIfLoaded(set);
         GfxLoadIfNotLoaded(0, 9);
     } else {
-        int race = ::game::PlayerTable::Get().Field(::game::PlayerTable::Get().LocalPlayer(), 0);
+        int race = ::game::CPlayerManager::Info(::game::CPlayerManager::LocalPlayer()).race;
         if (race == 1) { /* Vikings */
             static const int unload[] = {0x1C, 0x12, 0, 9, 0x1D, 0x27, 0x28};
             for (int set : unload)

@@ -18,7 +18,6 @@
  * (this+0xDB) on event 0x17, and its Run (0x4C54A0) calls the end function in the next game tick.
  * The "Extras" button of the in-game toolbar (0x563F2D, inside a larger original function) opens 0x56F1D0.
  */
-#include "game/PlayerTable.hpp"
 #include "s4.h"
 #include "engine/IGuiEngine.hpp"
 #include "resources/CTextManager.hpp"
@@ -229,14 +228,14 @@ void CStateGame::OnGameEnd()
         CGameStateHandler::PushState(*(int *)(reinterpret_cast<char *>(::game::CGameType::Current()) + 0x50) == 3 ? STATE_ECO_STATISTIC : STATE_END_STATISTIC, 0);
 
     CEvn_Logic ended(0);
-    CEvn_Logic::FromImport(&ended, CMD_GAME_ENDED, 0, (uint8_t)::game::PlayerTable::Get().LocalPlayer());
+    CEvn_Logic::FromImport(&ended, CMD_GAME_ENDED, 0, (uint8_t)::game::CPlayerManager::LocalPlayer());
     FUN_0057c980_Session_Send(::game::net::CNetGame::Current(), &ended);
     EndRequested() = 0;
     char *net = (char *)::game::net::CNetGame::Current();
     FUN_00579de0(*(void **)(net + 8));
     net[6] = 0;
 
-    bool won = ResultTeam() == ::game::CPlayerManager::Team(::game::PlayerTable::Get().LocalPlayer());
+    bool won = ResultTeam() == ::game::CPlayerManager::Team(::game::CPlayerManager::LocalPlayer());
     int  menu;
     if (((CGameType *)Session20())->IsType4()) {
         menu = 3;
@@ -419,7 +418,7 @@ bool CStateGame::Run()
                     }
                     if (SendFA8()) {
                         CEvn_Logic ev(0);
-                        CEvn_Logic::FromImport(&ev, CMD_FA8, 1, (uint8_t)::game::PlayerTable::Get().LocalPlayer());
+                        CEvn_Logic::FromImport(&ev, CMD_FA8, 1, (uint8_t)::game::CPlayerManager::LocalPlayer());
                         FUN_0057c980_Session_Send(::game::net::CNetGame::Current(), &ev);
                         Tick0xDC() = tick;
                         SendFA8()  = 0;
@@ -431,13 +430,13 @@ bool CStateGame::Run()
                             util::CRandom &random = ::game::CGameType::Current()->random;
                             random.Step();
                             if (!(g_syncPlayerMask & EventTarget())) {
-                                CEvn_Logic ev(CMD_RANDOM_SEED, random.seed >> 16, (uint8_t)::game::PlayerTable::Get().LocalPlayer());
+                                CEvn_Logic ev(CMD_RANDOM_SEED, random.seed >> 16, (uint8_t)::game::CPlayerManager::LocalPlayer());
                                 FUN_0057c980_Session_Send(::game::net::CNetGame::Current(), &ev);
                                 SeedSyncTick() = static_cast<unsigned>(::game::CGameClock::Instance().GetTick());
                             }
                         }
                         if (low == 0 && !(g_syncPlayerMask & EventTarget())) {
-                            CEvn_Logic ev(CMD_SYNC_FA6, ::game::simulation::CMapObjectMgr::LogicCrc(), (uint8_t)::game::PlayerTable::Get().LocalPlayer());
+                            CEvn_Logic ev(CMD_SYNC_FA6, ::game::simulation::CMapObjectMgr::LogicCrc(), (uint8_t)::game::CPlayerManager::LocalPlayer());
                             FUN_0057c980_Session_Send(::game::net::CNetGame::Current(), &ev);
                         }
                     }

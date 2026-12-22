@@ -21,7 +21,6 @@
 #include "game/map/Landscape.hpp"
 #include "game/map/TileRecord.hpp"
 #include "game/map/MapPosition.hpp"
-#include "game/PlayerTable.hpp"
 #include "game/objects/MovingEntity.hpp"
 #include "game/objects/CBuilding.hpp"
 #include "game/objects/CPile.hpp"
@@ -2774,7 +2773,7 @@ void CInputProcessor::UpdateSiteCursor()
         arg3 = static_cast<uint32_t>(((int32_t (CC_THISCALL *)(void *, int32_t, int32_t, uint32_t, uint32_t))0x00427DD0u)(
             &game::simulation::CBuildingLists::Instance(), curX, curY, player, arg4));
     }
-    const uint32_t race = static_cast<uint32_t>(PlayerTable::Get().Race(player));
+    const uint32_t race = static_cast<uint32_t>(::game::CPlayerManager::Info(player).race);
     /* 0x586370 (thiscall on [0xA32A1C]; buffer, race, arg3, 1, 0; ret 0x14) */
     ((void (CC_THISCALL *)(void *, void *, uint32_t, uint32_t, uint32_t, uint32_t))0x00586370u)(
         resources::CGfxManager::Current(), reinterpret_cast<void *>(0x00794C2Cu), race, arg3, 1u, 0u);

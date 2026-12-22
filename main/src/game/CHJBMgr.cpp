@@ -9,7 +9,6 @@
 /*
  * CHJBMgr.cpp - CHJBMgr (0x72C408): the "!hjb" cheat of a game and the check of its data file
  */
-#include "game/PlayerTable.hpp"
 #include "s4.h"
 #include "resources/CGfxManager.hpp"
 #include "io/CFile.hpp"
@@ -87,7 +86,7 @@ void CHJBMgr::Ask(int player)
         return;
     __builtin_memset(votes, 0, sizeof votes);
     asker           = player;
-    int local       = ::game::PlayerTable::Get().LocalPlayer();
+    int local       = ::game::CPlayerManager::LocalPlayer();
     bool enabled    = Enabled();
     FUN_0057c880_NetGame_Send(game::net::CNetGame::Current(), 0x13BC, enabled ? 1 : 0, 0, local);
 }

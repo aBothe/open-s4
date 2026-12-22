@@ -27,7 +27,7 @@
  * 0x4538D0) and the getter (slot 0, 0x453440) stay original.
  */
 #include "game/map/TileRecord.hpp"
-#include "game/PlayerTable.hpp"
+#include "game/CPlayerManager.hpp"
 #include "game/map/Landscape.hpp"
 #include "s4.h"
 #include "game/objects/CSettler.hpp"
@@ -106,7 +106,7 @@ CSettler *CSettler::CreateAndPlace(unsigned x, unsigned y, unsigned subType, uns
 
     uint8_t b20 = (uint8_t)(player << 4) | (uint8_t)(byte20 & 0x0F);
     byte20 = b20;
-    unsigned table = static_cast<unsigned>(::game::PlayerTable::Get().Field(player, 0));
+    unsigned table = static_cast<unsigned>(::game::CPlayerManager::Info(player).race);
     byte20 = (uint8_t)((byte20 & 0xF0) | (uint8_t)table);
     unsigned nibble = byte20 & 0x0F;
 
@@ -176,7 +176,7 @@ CSettler *CSettler::Create(unsigned x, unsigned y, unsigned typeIndex, uint8_t o
     kind = ObjectKind::Settler;
     this->type = 0x45;
     byte20 = al;
-    unsigned table = static_cast<unsigned>(::game::PlayerTable::Get().Field(typeIndex, 0));
+    unsigned table = static_cast<unsigned>(::game::CPlayerManager::Info(typeIndex).race);
     al = (uint8_t)((al & 0xF0) | (uint8_t)table);
     this->RemoveFlag(ObjectFlags::Visible | ObjectFlags::Bit11 | ObjectFlags::Selectable | ObjectFlags::Bit17);
     this->AddFlag(ClassValue(0xDu) | ObjectFlags::Bit16 | ObjectFlags::Bit25);

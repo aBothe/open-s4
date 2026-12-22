@@ -45,6 +45,9 @@ public:
     uint16_t PrevId() const { return prevId_; }
     /* the index of the next record of the chain; 0 ends it */
     uint16_t NextId() const { return nextId_; }
+    /* the chain links, written when a tile is linked into or out of its block's chain (0x51E5A0, 0x51E650) */
+    void SetPrevId(uint16_t id) { prevId_ = id; }
+    void SetNextId(uint16_t id) { nextId_ = id; }
     /* the links of the tile: a count byte, and from +4 the indices of the linked tiles */
     uint16_t *Words() const { return words_; }
 

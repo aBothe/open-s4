@@ -15,7 +15,6 @@
  * table at 0x7D19B4 (count at 0x7D207C, entries of 0x30 bytes, 1-based). Its LAND_TYPE selects the list the index
  * is appended to (table A for kinds, table B for effects), and the land type gives the range fields.
  */
-#include "game/PlayerTable.hpp"
 #include "s4.h"
 #include "game/map/CTiling.hpp"
 #include "util/GameHeap.hpp"
@@ -49,7 +48,7 @@ static bool ConfigSectionExists(const char *section)
 /* the key of race rule i (1-based, 0x30 bytes each) */
 static int RaceRuleKey(int i)
 {
-    return ::game::PlayerTable::Get().Field(i, 0);
+    return ::game::CPlayerManager::Info(i).race;
 }
 
 /* a new list: an object of 0x10 bytes with empty first, last and end (NULL when the allocation fails); the first

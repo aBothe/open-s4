@@ -20,7 +20,6 @@
  * loops). The logic is in CLogic.cpp, the sound in CSoundManager.cpp; AI, tiling, script and animals are
  * still original; the eco sectors are in CEcoSectorManager.cpp.
  */
-#include "game/PlayerTable.hpp"
 #include "game/map/MapVisibility.hpp"
 #include "s4.h"
 #include "game/map/CTiling.hpp"
@@ -300,7 +299,7 @@ bool CC_CDECL S4R_CheckPlayTimeReminder()
                      : "edx", "ecx", "st", "memory");
     if (g_lastReminder + 1800 < sec) {
         g_lastReminder = sec;
-        CTextMsgHandler::ShowPlayerMessage(0x1BD, ::game::PlayerTable::Get().LocalPlayer());
+        CTextMsgHandler::ShowPlayerMessage(0x1BD, ::game::CPlayerManager::LocalPlayer());
     }
     return true;
 }
@@ -318,14 +317,14 @@ bool CC_CDECL S4R_CheckPlayTimeReminder()
 
 void CC_CDECL S4R_UpdatePlayerColors()
 {
-    int team = game::CPlayerManager::Team(::game::PlayerTable::Get().LocalPlayer());
+    int team = game::CPlayerManager::Team(::game::CPlayerManager::LocalPlayer());
     int n    = game::CPlayerManager::NumPlayers();
     if (n < 1)
         return;
     int enemy2 = g_enemyColors[2]; /* read once, before the loop */
     for (int p = 1; p <= n; p++) {
         int *c = g_playerColors(p);
-        if (p == ::game::PlayerTable::Get().LocalPlayer()) {
+        if (p == ::game::CPlayerManager::LocalPlayer()) {
             c[0] = g_ownColors[0], c[1] = g_ownColors[1], c[2] = g_ownColors[2];
         } else if (game::CPlayerManager::Team(p) == team) {
             c[0] = g_allyColors[0], c[1] = g_allyColors[1], c[2] = g_allyColors[2];
