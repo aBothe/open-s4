@@ -15,6 +15,8 @@
 #include "game/roles/buildings/BuildingConstants.hpp"
 #include "game/objects/CPile.hpp"
 
+using game::simulation::ObjectFlags;
+
 #define GATHER_GFX()     static_cast<::resources::CGfxManager *>(GAME_VAR(void *, 0x00A32A1C))  /* the graphics manager */
 
 using game::simulation::CObjectList;
@@ -35,7 +37,7 @@ void CGatherBuildingRole::Slot5(game::simulation::ObjectBase *obj, uintptr_t *ou
 {
     void **vt = *reinterpret_cast<void ***>(this);
     ((void (CC_THISCALL *)(void *, void *))vt[4])(this, obj);
-    GetBuildingImage(GATHER_GFX(), out, obj->byte20 & 0xF, obj->word0C, 1, &jobs[0]);
+    GetBuildingImage(GATHER_GFX(), out, obj->byte20 & 0xF, obj->type, 1, &jobs[0]);
     ((void (CC_THISCALL *)(void *, void *, uint32_t))0x00429930)(this, out, obj->byte20 >> 4);
     game::simulation::ObjectBase *found = CObjectList::Instance()[foundId];
     if (static_cast<const game::simulation::CPile *>(found)->byte49 == 1)
@@ -83,7 +85,7 @@ bool CGatherBuildingRole::Start(game::simulation::ObjectBase *building, int id)
     byte1D = 1;
     targetId = (uint16_t)id;
     game::simulation::ObjectBase *target = CObjectList::Instance()[id];
-    target->field14 &= ~0x100;
+    target->RemoveFlag(ObjectFlags::Visible);
     uint8_t kindCount = *(reinterpret_cast<uint8_t *>(typeEntry) + GATHER_TYPE_COUNT_OFFSET);
     if (kindCount != 0) {
         flag05 = 0;
@@ -144,7 +146,7 @@ int CGatherBuildingRole::ReturnSixSlot28()
 void CGatherBuildingRole::SetType(game::simulation::ObjectBase *building)
 {
     uint32_t a = building->byte20 & 0xF;
-    uint32_t e = 83 * a + building->word0C;
+    uint32_t e = 83 * a + building->type;
     typeEntry = reinterpret_cast<uint8_t *>(0x0068CFB0) + 848 * e;
     int32_t kind = static_cast<int8_t>(reinterpret_cast<uint8_t *>(typeEntry)[0x1DE]);
     int32_t idx = 11 * kind + 770 * static_cast<int32_t>(a);

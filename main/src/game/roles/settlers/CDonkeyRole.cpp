@@ -19,6 +19,8 @@
 #include "game/objects/MovingEntity.hpp"
 #include "game/CObjectList.hpp"
 
+using game::simulation::ObjectFlags;
+
 /* the role id of the donkey (the value of slot 18) */
 
 /* the state of a donkey that walks (the state byte at +0x04 that WalkAdvance tests) */
@@ -117,7 +119,8 @@ void CDonkeyRole::Assign(game::simulation::ObjectBase *settler)
 {
     targetId = settler->id;
     settler->Reregister();
-    settler->field14 = (int)(((unsigned)settler->field14 & 0xFFFCDDFFu) | 0x4000u);
+    settler->RemoveFlag(ObjectFlags::Selected | ObjectFlags::Selectable | ObjectFlags::Bit16 | ObjectFlags::Bit17);
+    settler->AddFlag(ObjectFlags::SelectableAux);
     field34 = 0;
     field38 = 0;
     field40 = 0;

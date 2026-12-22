@@ -17,6 +17,8 @@
 #include "game/movement/WalkRegistry.hpp"
 #include "game/objects/ObjectKind.hpp"
 
+using game::simulation::ObjectFlags;
+
 namespace game::simulation {
 
 
@@ -26,9 +28,9 @@ ObjectBase *ObjectBase::Construct(int id)
     serial = -1;
     this->id = (uint16_t)id;
     kind = ObjectKind::None;
-    word0C = 0;
+    this->type = 0;
     aiMember = nullptr;
-    field14 = 0;
+    this->flags = ObjectFlags{};
     pos = 0;
     field1C = 0xFFFF;
     byte20 = 0;
@@ -57,7 +59,7 @@ void ObjectBase::UnregisterFromLogicUpdate()
    vtable (a subclass may have its own slot 14), unless the flag 0x8000 of the dword at +0x14 is set */
 void ObjectBase::UnregisterUnlessHeld()
 {
-    if ((field14 & 0x8000) == 0)
+    if (this->HasNoFlag(ObjectFlags::Held))
         ((void (CC_THISCALL *)(void *))VFUNC(this, 14))(this);   /* a tail call: the callee decides the cleanup */
 }
 

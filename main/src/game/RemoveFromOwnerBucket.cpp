@@ -19,6 +19,8 @@
 #include "game/objects/ObjectBase.hpp"
 #include "game/CObjectList.hpp"
 
+using game::simulation::ObjectFlags;
+
 namespace game::simulation {
 
 namespace {
@@ -47,15 +49,15 @@ void RemoveFromOwnerBucket(void *self, uint32_t id)
 {
     ObjectBase *obj = ObjectAt(id);
     const uint32_t owner = obj->OwnerPlayer();
-    const uint32_t kind = obj->word0C;
+    const uint32_t kind = obj->type;
 
     UnlinkFromBucket(self, owner, kind, id);
 
-    const uint32_t field14 = static_cast<uint32_t>(obj->field14);
+    const ObjectFlags field14 = obj->flags;
     uint32_t weight = 2;
-    if ((field14 & 0x1000000u) != 0)
+    if (Any(field14 & ObjectFlags::Bit24))
         weight = 1;
-    else if ((field14 & 0x2000000u) == 0 && (field14 & 0x100000u) != 0)
+    else if (!Any(field14 & ObjectFlags::Bit25) && Any(field14 & ObjectFlags::Bit20))
         weight = 1;
 
     const uint32_t index = 3 * (kind + 6 * owner) + weight;

@@ -24,6 +24,10 @@
 #include "game/roles/RoleConstants.hpp"
 #include "game/CObjectList.hpp"
 
+using game::simulation::BuildingKind;
+
+using game::simulation::ObjectFlags;
+
 namespace game::simulation {
 
 /* the event manager (the global at 0xA32A28 holds its pointer; its +0x24 object is the sender, whose slot 4 sends) */
@@ -89,7 +93,6 @@ int CVehicle::HealthFrame()
 }
 
 /* 0x46A020: the motion of the vehicle by the clock. See CVehicle.hpp for the fields. */
-#define VEHICLE_STATE_FLAG_40000 0x00040000u
 /* the helpers (thiscall; not rebuilt): 0x46A160 gets the time and returns the part of it that moves (eax); 0x479FF0
    gets the distance of the step */
 #define VEHICLE_HELPER_46A160 0x0046A160u
@@ -123,7 +126,7 @@ void CVehicle::AdvanceMotion()
         return;
     }
     uint32_t remainder;
-    if ((static_cast<uint32_t>(field14) & VEHICLE_STATE_FLAG_40000) == 0) {
+    if (this->HasNoFlag(ObjectFlags::Bit18)) {
         remainder = (frame + delta) % byte69;
     } else {
         /* the second counter at +0x68 with the modulus of twice the one at +0x69; the step's half is kept at +0x24 */
@@ -175,13 +178,13 @@ unsigned game::simulation::CVehicle::GetFlags6E()
 /* 0x4637C0 (see CVehicle.hpp): bit 0x2000 of field14 (+0x14) is set */
 void game::simulation::CVehicle::SetField14Bit2000()
 {
-    field14 |= 0x2000;
+    this->AddFlag(ObjectFlags::Selectable);
 }
 
 /* 0x4637D0 (see CVehicle.hpp): bit 0x2000 of field14 (+0x14) is cleared */
 void game::simulation::CVehicle::ClearField14Bit2000()
 {
-    field14 &= ~0x2000;
+    this->RemoveFlag(ObjectFlags::Selectable);
 }
 
 /* 0x46AA20 (see CVehicle.hpp): the list at +0x98 gets a node with the object's id and the argument.
@@ -293,12 +296,13 @@ void game::simulation::CVehicle::DecrementCounter(uint32_t kind)
 /* 0x4699F0 (see CVehicle.hpp): clears the flags and the counters, then reads the counters from the type table at 0x7320C8 */
 void game::simulation::CVehicle::ResetCounters()
 {
-    field14 = static_cast<int>((static_cast<uint32_t>(field14) & 0xFDFFFFFFu) | 0x01000100u);
+    this->RemoveFlag(ObjectFlags::Bit25);
+    this->AddFlag(ObjectFlags::Visible | ObjectFlags::Bit24);
     word78 = 0;
     word80 = 0;
 
     const uint32_t k = byte20 & 0xFu;
-    const uint32_t index = word0C + 6u * k;
+    const uint32_t index = this->type + 6u * k;
     const VehicleTypeData *entry = reinterpret_cast<const VehicleTypeData *>(static_cast<uintptr_t>(0x007320C8u)) + index;
     const uint8_t first = entry->byte00;
     const uint8_t fourth = entry->byte04;
@@ -342,7 +346,7 @@ void game::simulation::CVehicle::SetTypeRecordAndRegister()
     ObjectBase::ClearFlagBits9And10();
 
     /* the record index: word0C + 6 * (byte20 & 0xF), 92 bytes per record in the table at 0x7320C8 */
-    const uint32_t index = static_cast<uint32_t>(this->word0C) + 6u * (static_cast<uint32_t>(this->byte20) & 0xFu);
+    const uint32_t index = static_cast<uint32_t>(this->type) + 6u * (static_cast<uint32_t>(this->byte20) & 0xFu);
     this->typeData = reinterpret_cast<VehicleTypeData *>(0x007320C8 + 92u * index);
 
     ((void (CC_THISCALL *)(void *))VFUNC(this, 19))(this);
@@ -359,7 +363,7 @@ void game::simulation::CVehicle::LogicUpdate()
 {
     AdvanceMotion();
 
-    if ((static_cast<uint32_t>(field14) & 0x1000000u) == 0) {
+    if (this->HasNoFlag(ObjectFlags::Bit24)) {
         flags64 = 8;
         turnDistance = 0;
         stepRemaining = 0;
@@ -394,12 +398,12 @@ void game::simulation::CVehicle::RelinkRoleAndNotify()
 {
     void *table = reinterpret_cast<void *>(0x00731EF8);
     const uint32_t owner = static_cast<uint32_t>(this->byte20) >> 4;
-    const uint32_t word0C = this->word0C;
+    const uint32_t word0C = this->type;
     const uint32_t objId = this->id;
 
     game::simulation::UnlinkFromBucket(table, owner, word0C, objId);
 
-    this->field14 = static_cast<int>(static_cast<uint32_t>(this->field14) & 0xFEFFFFFFu);
+    this->RemoveFlag(ObjectFlags::Bit24);
 
     /* the 6-byte record of the bucket (arg2 + 6 * owner): counter A drops to zero, counter B rises */
     uint16_t *counters = reinterpret_cast<uint16_t *>(0x00731F16);
@@ -409,22 +413,22 @@ void game::simulation::CVehicle::RelinkRoleAndNotify()
     countA[1] = static_cast<uint16_t>(countA[1] + 1);
 
     const uint32_t typeFlags = this->typeData->flags28;
-    this->field14 = static_cast<int>(static_cast<uint32_t>(this->field14) | (typeFlags | 0x02030100u));
+    AddFlag(static_cast<ObjectFlags>(typeFlags) | ObjectFlags::Visible | ObjectFlags::Bit16 | ObjectFlags::Bit17 | ObjectFlags::Bit25);
 
-    game::simulation::InsertIntoBucket(table, owner, this->word0C, this->id);
+    game::simulation::InsertIntoBucket(table, owner, this->type, this->id);
 
     ObjectBase::Reregister();
 
     ((void (CC_THISCALL *)(void *))VFUNC(this, 47))(this);
 
     ((void (CC_THISCALL *)(void *, uint32_t, uint32_t, uint32_t))0x004B9780)(
-        reinterpret_cast<void *>(0x00795938), owner, this->word0C, 1u);
+        reinterpret_cast<void *>(0x00795938), owner, this->type, 1u);
 
     const uint32_t human = static_cast<uint32_t>(ROLE_PLAYER);
     if (owner != human)
         return;
 
-    const uint32_t kind = this->word0C;
+    const uint32_t kind = this->type;
     const uint32_t nibble = static_cast<uint32_t>(this->byte20) & 0xFu;
     if (kind - 1u > 3u) {
         /* the debug report for a kind that has no message */
@@ -559,7 +563,7 @@ bool game::simulation::CVehicle::TestKindAndFlag2000000()
 {
     uint8_t kind = kindByte;
     bool kindOk = (kind == 0x11) || (kind == 0);
-    return kindOk && (static_cast<uint32_t>(field14) & 0x2000000u) != 0;
+    return kindOk && this->HasFlag(ObjectFlags::Bit25);
 }
 
 /* 0x46A160 (see CVehicle.hpp). The original keeps the argument in its stack slot as a temporary for the bit 0x80; a local holds it here. */
@@ -599,14 +603,14 @@ void game::simulation::CVehicle::ApplyRecord(const CEntityTask *rec)
             heading = static_cast<game::map::Heading>(rec->dir);
         }
         if (rec->visible != 0) {
-            field14 |= 0x100;
+            this->AddFlag(ObjectFlags::Visible);
         } else {
-            field14 &= ~0x100;
+            this->RemoveFlag(ObjectFlags::Visible);
         }
         kindByte = rec->type;
         SetGfxJob(rec->gfxJob);
     } else {
-        field14 |= 0x100;
+        this->AddFlag(ObjectFlags::Visible);
         kindByte = 0x11;
         SetGfxJob(typeData->job18);
     }
@@ -1040,7 +1044,7 @@ uint32_t game::simulation::CVehicle::FindNearbyMarkedObject()
         if (obj == nullptr || obj->kind != game::simulation::ObjectKind::Building) {
             continue;
         }
-        if (obj->word0C == 0x1F) {
+        if (obj->buildingKind == BuildingKind::Shipyard) {
             return id;
         }
     }
@@ -1073,7 +1077,7 @@ uint32_t game::simulation::CVehicle::FindNearbyWord0C17()
             continue;
         }
         const game::simulation::ObjectBase *obj = game::simulation::CObjectList::Instance()[id];
-        if (obj->word0C == 0x17) {
+        if (obj->type == 0x17) {
             return id;
         }
     }

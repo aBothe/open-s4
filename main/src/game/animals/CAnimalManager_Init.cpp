@@ -26,6 +26,8 @@
 #include "game/objects/ObjectKind.hpp"
 #include "game/CObjectList.hpp"
 
+using game::simulation::ObjectFlags;
+
 using game::simulation::CObjectList;
 
 namespace game {
@@ -95,7 +97,7 @@ void CAnimalManager::Initialise()
                         game::simulation::ObjectBase *obj = CObjectList::Instance()[id];
                         if (obj == 0)
                             continue;
-                        uint16_t type = obj->word0C;
+                        uint16_t type = obj->type;
                         if (!IsAnimalTypeId(type))
                             continue;
                         if (!HasNeighbourCell10(cx, cy))
@@ -131,10 +133,10 @@ void CAnimalManager::Initialise()
             continue;
         if (obj->kind != game::simulation::ObjectKind::Animal)
             continue;
-        if (((uint32_t)obj->field14 & 0x4000000u) != 0)
+        if ((uint32_t)obj->HasFlag(ObjectFlags::OutOfAction))
             continue;
         animalCount++;
-        uint16_t type = obj->word0C;
+        uint16_t type = obj->type;
         if (!KindFlag(type))
             nonHuntCount++;
     }

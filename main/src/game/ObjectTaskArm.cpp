@@ -39,6 +39,10 @@ using game::simulation::CTransportShip;
 #include "game/CObjectList.hpp"
 #include "game/objects/CBuilding.hpp"
 
+using game::simulation::VehicleKind;
+
+using game::simulation::SettlerKind;
+
 using game::simulation::CObjectList;
 using game::simulation::ObjectBase;
 using game::simulation::ObjectKind;
@@ -169,7 +173,7 @@ uint32_t CellObjectIdOf(void *object)
     if (id == 0)
         return 0;
     const ObjectBase *found = CObjectList::Instance()[id];
-    if (found->kind != ObjectKind::Settler || found->word0C != 0x3C)
+    if (found->kind != ObjectKind::Settler || found->settlerKind != SettlerKind::Donkey)
         return 0;
     return id;
 }
@@ -208,7 +212,7 @@ uint32_t PendingOrCellIdFour(void *self, void *object)
     if (id == 0)
         return 0;
     const ObjectBase *found = CObjectList::Instance()[id];
-    if (found->kind != ObjectKind::VehicleAlt || found->word0C != 5)
+    if (found->kind != ObjectKind::VehicleAlt || found->vehicleKind != VehicleKind::Cart)
         return 0;
     return id;
 }

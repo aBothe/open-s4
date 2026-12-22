@@ -17,6 +17,8 @@
 #include "game/map/CellIndex.hpp"
 #include "game/objects/ObjectKind.hpp"
 
+using game::simulation::DecoKind;
+
 namespace game::map {
 
 simulation::ObjectBase *ObjectOnCell(CellIndex cell)
@@ -35,7 +37,7 @@ bool CC_STDCALL S4R_CellObjectInRange(int cell)
         return false;
     if (obj->kind != simulation::ObjectKind::DecoObject)
         return false;
-    return obj->word0C >= 0xC1 && obj->word0C <= 0xD0;
+    return obj->decoKind >= DecoKind::Shield_empty && obj->decoKind <= DecoKind::Shield_sulfur3;
 }
 
 }

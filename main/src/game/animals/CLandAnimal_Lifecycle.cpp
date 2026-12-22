@@ -43,7 +43,7 @@ void CLandAnimal::Lifecycle()
 
     unsigned cell = EncodedToCell(pos);
     bool marked = (LIFE_CELL_FLAGS[cell] & 4) != 0;
-    uint16_t kindWord = word0C;
+    uint16_t kindWord = this->type;
     bool typeB = (kindWord == 2 || kindWord == 3);
 
     /* the counter of the time (+0x94): the marked cell resets it for the type-A animals, the unmarked for the type B */

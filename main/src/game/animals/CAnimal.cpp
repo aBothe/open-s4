@@ -27,6 +27,8 @@
 #include "game/EntityAction.hpp"
 #include "game/EntityTaskList.hpp"
 
+using game::simulation::ObjectFlags;
+
 namespace game {
 namespace animals {
 
@@ -56,7 +58,7 @@ CAnimal *CAnimal::Construct(int x, int y, int kind, int id)
     vtbl = ANIMAL_VTBL;
     pos = y * 0x10000 + x; /* overwrites the byte stored above (kept as in the original) */
     this->game::simulation::ObjectBase::kind = game::simulation::ObjectKind::Animal;   /* the parameter `kind` is the animal's kind index, not this byte */
-    word0C = (uint16_t)kind;
+    this->type = (uint16_t)kind;
     field60 = 0;
     stepRemaining = 0;
     byte75 = 10;
@@ -70,9 +72,8 @@ CAnimal *CAnimal::Construct(int x, int y, int kind, int id)
 void CAnimal::SetKind(AnimalKind *kind)
 {
     kindEntry = kind;
-    uint32_t f = (uint32_t)field14;
-    f |= kind->huntable == 0 ? 0x2000100u : 0x2020100u;
-    field14 = (int)f;
+    AddFlag(kind->huntable == 0 ? ObjectFlags::Visible | ObjectFlags::Bit25
+                                : ObjectFlags::Visible | ObjectFlags::Bit17 | ObjectFlags::Bit25);
     action = game::EntityAction::None;
 
     /* the walker: a new CWalkingNormal (kind 0); the one held before is deleted when it is not the same */

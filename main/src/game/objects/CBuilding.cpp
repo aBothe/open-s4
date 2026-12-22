@@ -29,6 +29,10 @@
 #include "game/CObjectList.hpp"
 #include "game/BuildingFootprint.hpp"
 
+using game::simulation::BuildingKind;
+
+using game::simulation::ObjectFlags;
+
 namespace game::simulation {
 
 #define CBUILDING_VTBL        ((void *)0x005C464C)     /* CBuilding */
@@ -55,9 +59,6 @@ namespace game::simulation {
 #define CALL_ROLE_FACTORY(stream, type)   ((game::roles::IBuildingRole *(CC_CDECL *)(void *, unsigned))0x00425A40)((stream), (type))
 
 /* The flag bits of the field14 word (+0x14) that the building code tests or sets (the original's numbers). */
-#define FIELD14_BIT_STATE_20        0x00000020u   /* SetWord46WhenZero: set when the value is above zero */
-#define FIELD14_BIT_REMOVE_CELL     0x01000000u   /* RemoveFromWorld: the cell's building word is cleared */
-#define FIELD14_BIT_NO_POST_UPDATE  0x20000000u   /* PostEvent: 0x470C70 runs unless this is set */
 
 /* The draw record that StepAndDraw fills. The object classes share these addresses (CDecoObject, CPile, CStone, CShip, CCart and
    CWheeler write the same globals in their step); the names are the uses seen here (see CBuilding.hpp). */
@@ -124,11 +125,11 @@ CBuilding *CBuilding::Construct(int x, int y, int type, int player, uint8_t role
         state = 0x20;
     else if (CALL_TYPE_TEST_B(type))
         state = 0x1F;
-    word0C = (uint16_t)state;
+    this->type = (uint16_t)state;
     kind = ObjectKind::Building;
-    field14 |= 0x1100;
+    this->AddFlag(ObjectFlags::Visible | ObjectFlags::Bit12);
     if (CALL_STATE_TEST(state))
-        field14 |= 0xC;
+        this->AddFlag(ClassValue(0xCu));
 
     reinterpret_cast<game::movement::CWalking *>(this)->Reregister();
     /* the role's slot 6 with this (no null check, as the original: the caller always passes a role) */
@@ -252,10 +253,10 @@ namespace game::simulation {
 void CBuilding::AfterLoadStep()
 {
     const uint8_t kindNibble = static_cast<uint8_t>(byte20 & 0x0F);
-    if (kindNibble == 1 && word0C == 0x2F) {
+    if (kindNibble == 1 && this->buildingKind == BuildingKind::Guardtowerbig) {
         game::map::CTiling *tiling = game::map::CTiling::Current();
         ((void (CC_THISCALL *)(void *, int32_t, int32_t))VFUNC(tiling, 5))(tiling, static_cast<int32_t>(pos.x) - 2, pos.Y() + 1);
-    } else if (kindNibble == 2 && word0C == 0x30) {
+    } else if (kindNibble == 2 && this->buildingKind == BuildingKind::Castle) {
         game::map::CTiling *tiling = game::map::CTiling::Current();
         ((void (CC_THISCALL *)(void *, int32_t, int32_t))VFUNC(tiling, 5))(tiling, static_cast<int32_t>(pos.x) - 2, pos.Y() + 4);
     }
@@ -303,7 +304,7 @@ void CBuilding::RemoveFromMap(uint8_t value)
     bool eventPath = false;
 
     const uint8_t *game = *reinterpret_cast<const uint8_t *const *>(0x007B65C0u);
-    if (word0C == 0x33 && *reinterpret_cast<const uint32_t *>(game + 0x2B8) == 0xBu) {
+    if (this->buildingKind == BuildingKind::Fortress && *reinterpret_cast<const uint32_t *>(game + 0x2B8) == 0xBu) {
         const uint32_t state = *reinterpret_cast<const uint32_t *>(game + 0x2B4);
         eventPath = state == 0xFu || state == 4u;
     }
@@ -349,8 +350,8 @@ void CBuilding::RemoveFromMap(uint8_t value)
         /* the tiling object's slot 4 with the removal state: the kind selects the constants */
         uint32_t first  = 0x4Du;
         uint32_t second = 0x5Au;
-        if (word0C != 0x31) {
-            const uint32_t index = 83u * (byte20 & 0xFu) + word0C;
+        if (this->buildingKind != BuildingKind::Mushroomfarm) {
+            const uint32_t index = 83u * (byte20 & 0xFu) + this->type;
             const uint8_t *type = reinterpret_cast<const uint8_t *>(static_cast<uintptr_t>(0x0068CFB0u + 848u * index));
             const int32_t area = (static_cast<int8_t>(type[0x37]) - static_cast<int8_t>(type[0x36]))
                                * (static_cast<int8_t>(type[0x35]) - static_cast<int8_t>(type[0x34]));
@@ -444,7 +445,7 @@ void CBuilding::MarkFootprint()
             const int32_t col = colOf(c);
             const uint32_t i = cellOf(row, col);
             cellB[i] |= 8u;
-            if (StateTest(word0C)) {
+            if (StateTest(this->type)) {
                 cellB[i] |= 0x80u;
                 void *g = objectG();
                 ((void(CC_THISCALL *)(void *, int32_t, int32_t, uint32_t))slot(g, 0x1Cu))(g, col, row, byte20 >> 4);
@@ -748,7 +749,7 @@ void game::simulation::CBuilding::RemoveFromWorld()
     ((void (CC_CDECL *)(void *))0x00526040)(this);
 
     /* the cell's building word is cleared when bit 24 of the flags (field14) is set */
-    if ((static_cast<uint32_t>(field14) & FIELD14_BIT_REMOVE_CELL) != 0)
+    if (this->HasFlag(ObjectFlags::Bit24))
     {
         const uint32_t cell = CellIndex();                       /* ObjectBase::CellIndex (0x472930, ret 0) */
         uint16_t *const cellWords = *reinterpret_cast<uint16_t **>(0x006829A4u);
@@ -841,7 +842,7 @@ void game::simulation::CBuilding::Refresh()
     void **const roleVtbl = *reinterpret_cast<void ***>(roleObject);
     reinterpret_cast<void(CC_THISCALL *)(void *, void *)>(roleVtbl[7])(roleObject, this);
     const uint8_t *object = static_cast<const game::roles::TypedBuildingRole *>(role)->typeRecord;
-    if (object == nullptr || object[6] == 0 || (field14 & 0x2000000) == 0)
+    if (object == nullptr || object[6] == 0 || this->HasNoFlag(ObjectFlags::Bit25))
         return;
     reinterpret_cast<void(CC_THISCALL *)(void *, void *)>(0x0042A690)(role, this);
 }
@@ -861,8 +862,8 @@ void game::simulation::CBuilding::RecordOnScreenValue()
 
     const uint32_t colour = ((uint32_t(CC_CDECL *)(void *))0x004A9790)((void *)this);
     const uint32_t saved = *reinterpret_cast<const uint32_t *>(0x00794BE4);
-    const uint32_t flags14 = static_cast<uint32_t>(field14);
-    if ((flags14 & 0x2000u) == 0 && kind != ObjectKind::Building)
+    const ObjectFlags flags14 = this->flags;
+    if (!Any(flags14 & ObjectFlags::Selectable) && kind != ObjectKind::Building)
         return;
 
     if (mode == 0)
@@ -948,7 +949,7 @@ void game::simulation::CBuilding::PostEvent(const game::simulation::CEntityEvent
         entry->c = static_cast<unsigned>(event->type);
     }
 
-    if ((static_cast<uint32_t>(field14) & FIELD14_BIT_NO_POST_UPDATE) == 0)
+    if (this->HasNoFlag(ObjectFlags::OnUpdateList))
         ((void (CC_THISCALL *)(void *, int))0x00470C70)(this, 1);
 
     /* push_back at the end: the insertion point is always the end, so the shift and tail copies of the original are empty */
@@ -996,9 +997,9 @@ void *game::simulation::CBuilding::StepAndDraw()
     void **const roleVtbl = *reinterpret_cast<void ***>(roleObject);
     reinterpret_cast<void(CC_THISCALL *)(void *, void *, void *)>(roleVtbl[5])(roleObject, this, reinterpret_cast<void *>(draw::kRecordBlock));
     GAME_VAR(uint8_t, draw::kKind) = static_cast<uint8_t>(kind);
-    const uint32_t flags = static_cast<uint32_t>(field14);
-    GAME_VAR(uint8_t, draw::kFlag) = (flags & 0x80100u) == 0x100u ? 1 : 0;
-    GAME_VAR(uint8_t, draw::kStateKind) = (flags & 0x200u) ? 0x1C : 0;
+    const ObjectFlags flags = this->flags;
+    GAME_VAR(uint8_t, draw::kFlag) = (flags & (ObjectFlags::Visible | ObjectFlags::Hidden)) == ObjectFlags::Visible ? 1 : 0;
+    GAME_VAR(uint8_t, draw::kStateKind) = Any(flags & ObjectFlags::Selected) ? 0x1C : 0;
     return reinterpret_cast<void *>(draw::kRecordBlock);
 }
 
@@ -1049,9 +1050,9 @@ void game::simulation::CBuilding::SetWord46WhenZero(int32_t flag, int32_t value)
         return;
     word46 = static_cast<uint16_t>(value);
     if (value > 0)
-        field14 |= static_cast<int32_t>(FIELD14_BIT_STATE_20);
+        this->AddFlag(ObjectFlags::Bit5);
     else
-        field14 &= ~static_cast<int32_t>(FIELD14_BIT_STATE_20);
+        this->RemoveFlag(ObjectFlags::Bit5);
 }
 
 void CC_THISCALL S4R_CBuilding_SetWord46WhenZero(game::simulation::CBuilding *self, int32_t flag, int32_t value)

@@ -17,10 +17,11 @@
 #include "game/movement/CWalking.hpp"
 #include "game/roles/ISettlerRole.hpp"
 
+using game::simulation::ObjectFlags;
+
 /* original functions still called (their stack cleanup as in the disassembly) */
 #define GEOLOGIST_TYPE_ID  GAME_VAR(int, 0x00629B9C)   /* the role's type id (slot 0) */
 
-#define GEOLOGIST_WALK_FLAGS   0x32000   /* set on the settler by the start of a walk (BeginWalk) */
 #define GEOLOGIST_FIELD50_WALK 0xC1      /* +0x50 after BeginWalk; its meaning is not known */
 
 namespace game {
@@ -92,7 +93,7 @@ void CGeologistRole::BeginWalk(game::simulation::ObjectBase *settler)
 {
     word12 = settler->id;
     targetPos = 0;
-    settler->field14 |= GEOLOGIST_WALK_FLAGS;
+    settler->AddFlag(ObjectFlags::SettlerGoal | ObjectFlags::Bit16 | ObjectFlags::Bit17);
     /* the walk's cleanup on the settler (0x526010, the walker's Reregister; the original passes the settler here too) */
     reinterpret_cast<game::movement::CWalking *>(settler)->Reregister();
     field3C = 0;

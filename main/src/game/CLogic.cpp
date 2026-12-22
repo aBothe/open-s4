@@ -34,6 +34,10 @@
 #include "game/CDecoObjects.hpp"
 #include "game/ecosector/SectorTables.hpp"
 
+using game::simulation::SettlerKind;
+
+using game::simulation::ObjectFlags;
+
 using game::simulation::CObjectList;
 using game::CGameType;
 using game::simulation::CStatistic;
@@ -196,15 +200,15 @@ void CLogic::UpdateCursor()
     int     shape = 0;
     if (obj->kind == ObjectKind::Settler) {
         /* a settler: the cursor of its job; with flag 0x10 always shape 10 */
-        switch (obj->word0C) {
-        case 0x2F: shape = alt ? 10 : 0x15; break;
-        case 0x31: shape = alt ? 10 : 0x0D; break;
-        case 0x30: shape = alt ? 10 : 0x1B; break;
-        case 0x2D: shape = alt ? 10 : 0x0F; break;
-        case 0x2E: shape = alt ? 10 : 0x18; break;
-        case 0x32: shape = alt ? 10 : 0x0B; break;
-        case 0x3C:
-        case 0x01: shape = 0; break;
+        switch (obj->settlerKind) {
+        case SettlerKind::Pioneer: shape = alt ? 10 : 0x15; break;
+        case SettlerKind::Geologist: shape = alt ? 10 : 0x0D; break;
+        case SettlerKind::Thief: shape = alt ? 10 : 0x1B; break;
+        case SettlerKind::Priest: shape = alt ? 10 : 0x0F; break;
+        case SettlerKind::Saboteur: shape = alt ? 10 : 0x18; break;
+        case SettlerKind::Gardener: shape = alt ? 10 : 0x0B; break;
+        case SettlerKind::Donkey:
+        case SettlerKind::Carrier: shape = 0; break;
         default:
             if (alt)
                 shape = 10;
@@ -220,11 +224,10 @@ void CLogic::UpdateCursor()
     /* another object: the cursor of the object it refers to (+8) if that is of kind 2 or 4 */
     if (ObjectBase *target = CObjectList::Instance()[obj->id]) {
         if (target->kind == ObjectKind::VehicleAlt || target->kind == ObjectKind::Vehicle) {
-            unsigned flags = (unsigned)target->field14;
-            if (flags & 0x4000)
+            if (target->HasFlag(ObjectFlags::SelectableAux))
                 return;
-            flags &= 0x0F;
-            if (flags == 8 || flags == 10 || flags == 11)
+            const unsigned flagClass = target->FlagClass();
+            if (flagClass == 8 || flagClass == 10 || flagClass == 11)
                 shape = alt ? 10 : 0x11;
             else
                 shape = alt ? 10 : 0x20;

@@ -13,6 +13,10 @@
 #include "game/objects/ObjectKind.hpp"
 #include "game/objects/BuildOverRule.hpp"
 
+using game::simulation::DecoKind;
+
+using game::simulation::ObjectFlags;
+
 namespace game::simulation {
 
 #define DECO_CLASS_WORD GAME_VAR(int, 0x00626AD0)   /* the dword returned by slot 0 (its meaning is not known) */
@@ -149,9 +153,9 @@ void *CDecoObject::Tick()
     }
     S4R_GfxGetObjectImage(static_cast<resources::CGfxManager *>(GAME_VAR(void *, 0x00A32A1C)),
                                      reinterpret_cast<resources::GfxImage *>(uintptr_t(draw::kRecordBlock)), word26, byte24, 1); /* 0x5864E0 */
-    GAME_VAR(uint8_t, draw::kKind) = (word0C == 0x7B) ? 0x10 : (uint8_t)kind;
+    GAME_VAR(uint8_t, draw::kKind) = (this->decoKind == DecoKind::Peg01) ? 0x10 : (uint8_t)kind;
     GAME_VAR(uint8_t, draw::kStateKind) = 0;
-    GAME_VAR(uint8_t, draw::kFlag) = ((field14 & 0x80100) == 0x100) ? 1 : 0;
+    GAME_VAR(uint8_t, draw::kFlag) = ((this->flags & (ObjectFlags::Visible | ObjectFlags::Hidden)) == ObjectFlags::Visible) ? 1 : 0;
     return (void *)(uintptr_t)draw::kRecordBlock;   /* 0x40DE68: mov eax, 0x732c98 (the result of the tick) */
 }
 
@@ -184,7 +188,7 @@ CDecoObject *CDecoObject::ConstructDeco(int a1, int a2, int a3, int a4, int a5, 
    the word itself is the result. */
 int CDecoObject::LookupWord0C(bool first)
 {
-    int key = word0C;
+    int key = this->type;
     int found = first ? LookupTableKeyFirst(key) : LookupTableKeySecond(key);
     return found != 0 ? found : key;
 }
@@ -240,8 +244,8 @@ CDecoObject *CDecoObject::InterfaceConstruct(const uint8_t *record, int id, int 
     buildOver = BuildOverRule::TooBig;
     vtbl = DECO_INTERFACE_VTBL;
     kind = ObjectKind::DecoObject;
-    word0C = *(const uint16_t *)(record + 0x0C);
-    field14 |= 0x100;
+    this->type = *(const uint16_t *)(record + 0x0C);
+    this->AddFlag(ObjectFlags::Visible);
     pos = game::map::MapPosition::Pack(x, y);
     ::game::map::Landscape::Get().ObjectStore()[x + y * game::map::Landscape::Get().Size()] = (uint16_t)id; /* the cells per row (x + y * width) */
     return this;

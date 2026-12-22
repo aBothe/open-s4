@@ -11,6 +11,8 @@
 #include "game/objects/CWarShip.hpp"
 #include "util/BlockPool.hpp"
 
+using game::simulation::ObjectFlags;
+
 uint32_t game::simulation::CWarShip::ClassConstant()
 {
     return 4;
@@ -48,7 +50,7 @@ uint32_t CC_THISCALL S4R_CWarShip_GlobalWord62C510(game::simulation::CWarShip *s
 uint32_t game::simulation::CWarShip::StepAndDraw()
 {
     ((void(CC_THISCALL *)(void *))0x00467600u)(this);
-    if ((static_cast<uint32_t>(field14) & 0x200u) != 0) {
+    if (this->HasFlag(ObjectFlags::Selected)) {
         const uint8_t ratio = ((uint8_t(CC_THISCALL *)(void *))0x00467D30u)(this);
         *reinterpret_cast<uint8_t *>(draw::kFrameByte) = ratio;
         const uint8_t level = ((uint8_t(CC_THISCALL *)(void *))0x0046D1F0u)(this);
@@ -159,7 +161,7 @@ void game::simulation::CWarShip::Slot47()
         }
         case 36: {
             /* 0x46D43E: clears the flag 0x100 of +0x14, then 0x46C350 on the table at 0x731EF8 with the word +8; no slot 36 */
-            field14 &= ~0x100;
+            this->RemoveFlag(ObjectFlags::Visible);
             const uint32_t ownId = id;
             ((void(CC_THISCALL *)(void *, uint32_t))0x0046C350u)(reinterpret_cast<void *>(0x00731EF8u), ownId);
             return;

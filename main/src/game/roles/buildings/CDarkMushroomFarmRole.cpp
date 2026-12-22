@@ -14,13 +14,14 @@
 #include "game/objects/CBuilding.hpp"
 #include "game/objects/CSettler.hpp"
 
+using game::simulation::ObjectFlags;
+
 using game::simulation::CObjectList;
 
 /* game globals and original functions */
 #define DARK_MUSHROOM_GFX()       static_cast<::resources::CGfxManager *>(GAME_VAR(void *, 0x00A32A1C))  /* the graphics manager */
 #define DARK_MUSHROOM_TYPE_ID     GAME_VAR(int, 0x00628A20)                /* the role's type id (slot 0) */
 #define DARK_MUSHROOM_SLOT28_VALUE 0x14                                    /* the value of slot 28 */
-#define DARK_MUSHROOM_FLAG_BIT    0x100u                                   /* bit of the object's flags cleared by slot 19 */
 #define DARK_MUSHROOM_RECORD_TABLE       0x007D1BD8u                       /* the records counted by slot 11 (table name not known) */
 #define DARK_MUSHROOM_RECORD_STRIDE      0x90                              /* the size of one record of that table */
 
@@ -80,7 +81,7 @@ bool CDarkMushroomFarmRole::SetTarget(int unused, unsigned id)
 {
     (void)unused;
     targetId = (uint16_t)id;
-    CObjectList::Instance()[id]->field14 &= ~(int)DARK_MUSHROOM_FLAG_BIT;
+    CObjectList::Instance()[id]->RemoveFlag(ObjectFlags::Visible);
     byte1D = 1;
     return false;
 }
@@ -256,7 +257,7 @@ void game::roles::buildings::CDarkMushroomFarmRole::Slot5(game::simulation::Obje
     } else {
         jobs[2].job = 0;
     }
-    GetBuildingImage(DARK_MUSHROOM_GFX(), out, obj->byte20 & 0xF, obj->word0C, 1, &jobs[0]);
+    GetBuildingImage(DARK_MUSHROOM_GFX(), out, obj->byte20 & 0xF, obj->type, 1, &jobs[0]);
 }
 
 /* 0x42DD70 (thiscall, one argument: the object; ret 4): virtual slot 6. The base helper 0x42A160 runs on the role with
@@ -335,7 +336,7 @@ static uint32_t MushroomGfxCount(uint32_t kind, uint32_t job)
    Any other state logs the unknown update (0x4F69B0). The helpers are not rebuilt; they are called by address. */
 void game::roles::buildings::CDarkMushroomFarmRole::Slot3(game::simulation::ObjectBase *obj)
 {
-    if (obj->field14 & 0x200) {
+    if (obj->HasFlag(ObjectFlags::Selected)) {
         void **vt = *reinterpret_cast<void ***>(this);
         ((void (CC_THISCALL *)(void *, void *, int))vt[22])(this, obj, 1);
     }
@@ -460,7 +461,7 @@ void game::roles::buildings::CDarkMushroomFarmRole::Slot3(game::simulation::Obje
 void game::roles::buildings::CDarkMushroomFarmRole::SetFrameTable(game::simulation::ObjectBase &source)
 {
     const uint32_t kind = source.byte20 & 0xFu;
-    const uint32_t index = kind * 83u + static_cast<uint32_t>(source.word0C);
+    const uint32_t index = kind * 83u + static_cast<uint32_t>(source.type);
     const uint32_t tableEntry = 0x0068CFB0u + index * 848u;
     this->tableEntry = reinterpret_cast<void *>(tableEntry);
     const uint32_t job = soundSlots[2].job;

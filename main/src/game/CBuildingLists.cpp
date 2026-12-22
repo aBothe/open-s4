@@ -33,6 +33,10 @@
 #include "game/roles/buildings/CBigTempleRole.hpp"
 #include "game/roles/TypedBuildingRole.hpp"
 #include "game/StatisticKindBlock.hpp"
+
+using game::simulation::BuildingKind;
+
+using game::simulation::ObjectFlags;
 using game::simulation::BuildingMaskList;
 using game::simulation::BuildingFootprint;
 using game::simulation::BuildingSiteGrid;
@@ -569,7 +573,7 @@ int32_t CBuildingLists::FindSite427610(int x, int y, int player, int kind, int m
     /* 0x427651..0x42769D: the kinds 0x1F and 0x20 are resolved by 0x427DD0 (thiscall, four arguments x, y, player, the kind
        1F gives 0x3A, the kind 20 gives 0x34); its result replaces the kind, and 0 fails */
     bool flagged = false;
-    if (kind == 0x20 || kind == 0x1F) {
+    if (kind == static_cast<int>(BuildingKind::Port) || kind == static_cast<int>(BuildingKind::Shipyard)) {
         const uint32_t resolved = ((uint32_t(CC_THISCALL *)(void *, int32_t, int32_t, int32_t, uint32_t))0x00427DD0u)(
             this, x, y, player, kind == 0x1F ? 0x3Au : 0x34u);
         kind = static_cast<int32_t>(resolved);
@@ -969,7 +973,7 @@ uint32_t CBuildingLists::PlaceBuilding424750(int x, int y, int player, int kind,
     }
 
     /* a null block (out of memory) faults here, as the original does */
-    const uint16_t kindWord = obj->word0C;
+    const uint16_t kindWord = obj->type;
     int32_t owned = 0;
     if (flag == 0) {
         owned = 1;
@@ -977,7 +981,7 @@ uint32_t CBuildingLists::PlaceBuilding424750(int x, int y, int player, int kind,
         ((void(CC_THISCALL *)(void *))0x0041F570u)(obj);
         /* 0x4B92C0: thiscall on the object at 0x795938, three arguments (player, kind word, 1) */
         S4R_Add4B92C0(reinterpret_cast<void *>(0x00795938u), player, static_cast<int32_t>(kindWord), 1);
-        obj->field14 |= 0x10000;
+        obj->AddFlag(ObjectFlags::Bit16);
     }
     PushFront(player, static_cast<int32_t>(kindWord), static_cast<uint32_t>(id));
 
@@ -1400,7 +1404,7 @@ uint32_t CBuildingLists::FindManakopterSite(int x, int y, int player)
                 continue;
             }
         }
-        if (rec->word0C == 0x50) {
+        if (rec->buildingKind == BuildingKind::Manacopterhall) {
             /* the original stores into this + 0x472D0 + 4 * (byte +0x20 >> 4) the active object's +0x20 value, or 0 */
             const uint32_t active = *reinterpret_cast<const uint32_t *>(0x00A32A04u);
             const uint32_t hallTime = active != 0u ? *reinterpret_cast<const uint32_t *>(static_cast<uintptr_t>(active) + 0x20u) : 0u;

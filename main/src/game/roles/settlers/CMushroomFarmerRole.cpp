@@ -112,7 +112,7 @@ void CMushroomFarmerRole::WorkStep(game::simulation::ObjectBase *settler)
         }
     } else {
         /* the deco pool entry of the settler's kind (+0x20 low nibble) and its word at +0x0C; the table at 0x72E154 */
-        uint32_t index = 11u * (settler->word0C + 70u * (settler->byte20 & 0xF));
+        uint32_t index = 11u * (settler->type + 70u * (settler->byte20 & 0xF));
         uint8_t *entry = *reinterpret_cast<uint8_t **>(0x0072E154 + index * 4);
         int x = (static_cast<int>(settler->pos) & 0xFFFF) - static_cast<int8_t>(entry[0x0D]);
         int y = (static_cast<int>(settler->pos) >> 16) - static_cast<int8_t>(entry[0x0E]);

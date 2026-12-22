@@ -101,7 +101,7 @@ bool MatchesCell(int test, int x, int y)
                 int mapIdx = (row + y * 0x10) * game::map::Landscape::Get().Size() + col + x * 0x10;
                 unsigned id = ::game::map::Landscape::Get().ObjectStore()[mapIdx];
                 if (id != 0 && CObjectList::Instance()[id] != 0) {
-                    uint16_t type = CObjectList::Instance()[id]->word0C;
+                    uint16_t type = CObjectList::Instance()[id]->type;
                     if (IsAnimalTypeId(type))
                         return true;
                 }

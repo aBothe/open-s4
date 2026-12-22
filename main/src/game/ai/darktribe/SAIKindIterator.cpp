@@ -6,6 +6,8 @@
 #include "game/ai/darktribe/SAIKindIterator.hpp"
 #include "game/CSettlers.hpp"
 
+using game::simulation::ObjectFlags;
+
 namespace game::ai::darktribe {
 
 /* 0x50BBC0 (thiscall, two stack arguments: the player, then the kind; ret 8). See the header. */
@@ -36,7 +38,7 @@ void *SAIKindIterator::Next()
         if (id == 0)
             break;
         const game::simulation::ObjectBase *candidate = game::simulation::CObjectList::Instance()[id];
-        if ((static_cast<uint32_t>(candidate->field14) & 0x3000000u) != 0)
+        if (candidate->HasFlag(ObjectFlags::Bit24 | ObjectFlags::Bit25))
             break;
     }
     current = id;

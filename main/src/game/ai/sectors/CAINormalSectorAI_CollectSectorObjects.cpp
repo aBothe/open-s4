@@ -9,6 +9,9 @@
 #include "game/ai/sectors/CAIKeyedRecordList.hpp"
 #include "game/ai/CBuildingKindCursor.hpp"
 
+using game::simulation::ObjectFlags;
+using game::simulation::ClassValue;
+
 namespace game::ai::sectors {
 
 namespace {
@@ -25,15 +28,15 @@ bool IsKindTwelveFlagged(uint32_t id)
     const game::simulation::ObjectBase *obj = ObjectOfId(id);
     if (obj == nullptr)
         return false;
-    const uint32_t flags = static_cast<uint32_t>(obj->field14);
-    return (flags & 0xFu) == 0xCu && (flags & 0x3000000u) != 0;
+    const ObjectFlags flags = obj->flags;
+    return (flags & ObjectFlags::ClassMask) == ClassValue(0xCu) && Any(flags & (ObjectFlags::Bit24 | ObjectFlags::Bit25));
 }
 
 /* 0x508310: the flag 0x2000000 of the object (bit 25) */
 bool HasFlag25(uint32_t id)
 {
     const game::simulation::ObjectBase *obj = ObjectOfId(id);
-    return obj != nullptr && ((static_cast<uint32_t>(obj->field14) >> 0x19) & 1u) != 0;
+    return obj != nullptr && obj->HasFlag(ObjectFlags::Bit25);
 }
 
 /* 0x5083A0: the owner group of the object (the high nibble of the byte at +0x20) */

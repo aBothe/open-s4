@@ -16,6 +16,8 @@
 #include "game/CObjectList.hpp"
 #include "game/objects/CSettler.hpp"
 
+using game::simulation::ObjectFlags;
+
 namespace game::simulation {
 
 /* 0x455740 (thiscall, the settler as the stack argument; ret 4) */
@@ -24,10 +26,11 @@ void CSettlers::PlaceSettler(void *settler)
     CSettler *s = static_cast<CSettler *>(settler);
 
     /* the settler's flags: bit 30 set, bit 6 cleared (the dword at +0x14) */
-    s->field14 = static_cast<int>((static_cast<uint32_t>(s->field14) & 0xFFFFFFBFu) | 0x40000000u);
+    s->RemoveFlag(ObjectFlags::InCellList);
+    s->AddFlag(ObjectFlags::Bit30);
 
     uint16_t id = s->id;
-    int index = (int)s->word0C + (int)(s->OwnerPlayer() * 0x43);
+    int index = (int)s->type + (int)(s->OwnerPlayer() * 0x43);
 
     /* the second count of the index (+0x12F4) goes up */
     *(int *)((char *)this + 0x12F4 + index * 4) += 1;

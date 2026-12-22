@@ -26,6 +26,8 @@
 #include "game/CPileManager.hpp"
 #include "game/objects/CBuilding.hpp"
 
+using game::simulation::ObjectFlags;
+
 using game::simulation::CObjectList;
 
 
@@ -34,7 +36,6 @@ using game::simulation::CObjectList;
 #define ROLE_EVENT_GATHER   5   /* GATHER: the hunter gathers for the entity at +0x10 */
 #define ROLE_EVENT_RELEASE  9   /* release: sets bit 0x100 of the settler's flags */
 
-#define SETTLER_FLAG_RELEASE 0x100        /* set by the release event */
 
 /* original functions still called (their stack cleanup as in the disassembly) */
 
@@ -50,7 +51,7 @@ namespace settlers {
 void CHunterRole::HandleEvent(game::simulation::ObjectBase *settler, RoleEvent *ev)
 {
     unsigned kind = settler->byte20 & 0xF;
-    unsigned word0C = settler->word0C;
+    unsigned word0C = settler->type;
 
     if (ev->type == ROLE_EVENT_OBJECT) {
         uint8_t *entry = GoalTable::Entry(kind, word0C);
@@ -83,7 +84,7 @@ void CHunterRole::HandleEvent(game::simulation::ObjectBase *settler, RoleEvent *
     }
 
     if (ev->type == ROLE_EVENT_RELEASE) {
-        settler->field14 |= SETTLER_FLAG_RELEASE;
+        settler->AddFlag(ObjectFlags::Visible);
         Release(settler, -1);
         return;
     }
@@ -91,7 +92,7 @@ void CHunterRole::HandleEvent(game::simulation::ObjectBase *settler, RoleEvent *
     /* other events: the settler is passed on unless it was already converted into a goal */
     if (!CheckGoal(settler))
         return;
-    if ((settler->field14 & SETTLER_FLAG_HANDLED) == 0) {
+    if (settler->HasNoFlag(ObjectFlags::EventHandled)) {
         S4R_Trace(TEXT_UNKNOWN_EVENT, ev->type);
         settler->RegisterForLogicUpdate(1);
     }

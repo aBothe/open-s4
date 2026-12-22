@@ -24,6 +24,8 @@
 #include "CInputProcessor.hpp"
 #include "game/objects/ObjectBase.hpp"
 
+using game::simulation::ObjectFlags;
+
 
 namespace game::simulation {
 
@@ -34,7 +36,7 @@ void CMapObjectMgr::Kill(uint32_t id, int attacker)
 {
     ObjectBase *o = CObjectList::Instance()[id];
     uint32_t kind = static_cast<uint8_t>(o->kind);
-    uint32_t type = o->word0C;
+    uint32_t type = o->type;
 
     /* the trace entry (the sync trace ring): id, kind, type word, attacker */
     util::STraceEntry *e = util::CTraceRing::Instance().Next();
@@ -50,19 +52,17 @@ void CMapObjectMgr::Kill(uint32_t id, int attacker)
         return;
     o->serial |= 0x20000000;
 
-    uint32_t v = static_cast<uint32_t>(o->field14);
-    if (v & 0x1000000)
-        v |= 0x100000;
+    if (o->HasFlag(ObjectFlags::Bit24))
+        o->AddFlag(ObjectFlags::SettlerTask);
     else
-        v &= 0xFFEFFFFF;
-    o->field14 = static_cast<int>(v);
-    v = (v & 0xFCFFFFFF) | 0x4000000;
-    o->field14 = static_cast<int>(v);
+        o->RemoveFlag(ObjectFlags::SettlerTask);
+    o->RemoveFlag(ObjectFlags::Bit24 | ObjectFlags::Bit25);
+    o->AddFlag(ObjectFlags::OutOfAction);
 
     if (o->field1C != 0xFFFF)
         S4R_CWalking_UnregisterIfListed(reinterpret_cast<game::movement::CWalking *>(o)); /* 0x526040 */
 
-    if (o->field14 & (game::CInputProcessor::kFieldSelected | game::CInputProcessor::kFieldSelectionAux))
+    if (o->HasFlag(ObjectFlags::Selected | ObjectFlags::SelectedAux))
         game::CInputProcessor::Instance().RemoveId(o->id);
 
     /* the object's virtual slot 21 ([edx+0x54]): when it reports true, the event manager's slot 7 ([eax+0x1c]) with id */

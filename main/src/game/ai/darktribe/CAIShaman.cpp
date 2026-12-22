@@ -61,6 +61,10 @@ void CC_CDECL S4R_CAIShaman_SetVtableOnly()
 #include "game/CBuildingLists.hpp"
 #include "game/ai/AIMapCells.hpp"
 
+using game::simulation::DecoKind;
+
+using game::simulation::ObjectFlags;
+
 namespace {
 
 /* the search mask of each kind (a dword table, index = kind) */
@@ -87,7 +91,6 @@ namespace {
 /* the constants of slot 0: the player's building list kind of FirstObject, the object flag and the scores that pick a sub-kind,
    the generator threshold for sub-kind 3, and the kinds of the vtable searches (slot 2 for 7 and 0x14, slot 3 for 0x19) */
 const uint32_t SHAMAN_PLAYER_KIND = 0x50;
-const uint32_t SHAMAN_OBJECT_FLAG = 0x2000000u;
 const uint32_t SHAMAN_SCORE_SUB1 = 7;
 const uint32_t SHAMAN_SCORE_SUB2 = 0x14;
 const uint32_t SHAMAN_RANDOM_LIMIT = 0xB3330000u;
@@ -128,7 +131,7 @@ int32_t ChooseSubKind(uint32_t kind)
     uint32_t first = static_cast<uint32_t>(S4R_CBuildingLists_FirstObject(AI_SHAMAN_BUILDING_LISTS, static_cast<int>(kind), static_cast<int>(SHAMAN_PLAYER_KIND)));
     if (first != 0) {
         const auto *obj = static_cast<const game::simulation::CBuilding *>(game::simulation::CObjectList::Instance()[first]);
-        if ((static_cast<uint32_t>(obj->field14) & SHAMAN_OBJECT_FLAG) != 0) {
+        if (obj->HasFlag(ObjectFlags::Bit25)) {
             uint32_t score = S4R_CAIShaman_SubKindScore(obj->role);
             if (score == SHAMAN_SCORE_SUB1)
                 return 1;
@@ -306,7 +309,7 @@ uint32_t CAIShaman::FindNearby(int32_t *xp, int32_t *yp, uint32_t kind)
         if (obj == nullptr || obj->kind != game::simulation::ObjectKind::DecoObject)
             continue;
 
-        uint32_t t = static_cast<uint32_t>(obj->word0C) - 0xD1;
+        uint32_t t = static_cast<uint32_t>(obj->decoKind) - static_cast<uint32_t>(DecoKind::Wheat1);
         if (t > 0x2E || dispatch[t] != 0)
             continue;
 

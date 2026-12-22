@@ -81,6 +81,8 @@
 #include "resources/CGfxManager.hpp"
 #include "game/roles/piles/PileConstants.hpp"
 
+using game::simulation::ObjectFlags;
+
 namespace game::simulation {
 
 /* the original functions outside the cart that the state helpers call (not rebuilt): the role of a building (its pointer at +0x58) gets
@@ -88,10 +90,6 @@ namespace game::simulation {
    the cart's own PostPositionEvent (0x46AB60) is rebuilt in this file. */
 
 /* the map width in cells (a dword in the original; the cell index is width * y + x) */
-
-/* the flag bits of the cleared pair at the cart's +0x14 (field14) */
-#define CART_FLAG_CLEAR_MASK 0xFFFCFFFFu
-#define CART_FLAG_GOODS      0x00030000u
 
 /* the cell's record index (the eco sector's slot index table, 0x681DFC, one word per cell) and the tile records (their ecoSector) and the sector table (0x7798A4) */
 #define CELL_SLOT_INDEX     PILE_CELL_IDS
@@ -110,10 +108,10 @@ void CCart::TakeDamage(int amount)
     }
     if (HasWork()) {
         ReleaseCargo();
-        field14 = static_cast<int>(static_cast<uint32_t>(field14) & CART_FLAG_CLEAR_MASK);
+        this->RemoveFlag(ObjectFlags::Bit16 | ObjectFlags::Bit17);
         Notify();
     } else {
-        field14 = static_cast<int>(static_cast<uint32_t>(field14) & CART_FLAG_CLEAR_MASK);
+        this->RemoveFlag(ObjectFlags::Bit16 | ObjectFlags::Bit17);
     }
 }
 
@@ -153,16 +151,16 @@ int CCart::AddGoods(int kind, int amount)
             slot.count += take;
             slot.kind = kind;
             if (slot.count > 0)
-                field14 = static_cast<int>(static_cast<uint32_t>(field14) | CART_FLAG_GOODS);
+                this->AddFlag(ObjectFlags::Bit16 | ObjectFlags::Bit17);
             amount -= take;
         }
     }
-    if (static_cast<uint32_t>(field14) & 0x600u) /* test ah, 6 */
+    if (this->HasFlag(ObjectFlags::Selected | ObjectFlags::SelectedAux)) /* test ah, 6 */
         ((void(CC_THISCALL *)(void *, int))VFUNC(this, 37))(this, 1);
     if (HasWork() && flag13D == 0) {
-        field14 = static_cast<int>(static_cast<uint32_t>(field14) | CART_FLAG_GOODS);
+        this->AddFlag(ObjectFlags::Bit16 | ObjectFlags::Bit17);
     } else {
-        field14 = static_cast<int>(static_cast<uint32_t>(field14) & CART_FLAG_CLEAR_MASK);
+        this->RemoveFlag(ObjectFlags::Bit16 | ObjectFlags::Bit17);
     }
     return amount;
 }
@@ -181,10 +179,10 @@ int CCart::RemoveGoods(int kind, int amount)
             slot.kind = 0;
         amount -= take;
     }
-    if (static_cast<uint32_t>(field14) & 0x200u) /* test ah, 2 */
+    if (this->HasFlag(ObjectFlags::Selected)) /* test ah, 2 */
         ((void(CC_THISCALL *)(void *, int))VFUNC(this, 37))(this, 1);
     if (!HasWork())
-        field14 = static_cast<int>(static_cast<uint32_t>(field14) & CART_FLAG_CLEAR_MASK);
+        this->RemoveFlag(ObjectFlags::Bit16 | ObjectFlags::Bit17);
     return amount;
 }
 
@@ -429,16 +427,16 @@ void CCart::LockGarrisonSlot(uint32_t id)
             game::simulation::ObjectBase *obj = game::simulation::CObjectList::Instance()[id];
             FUN_00526040_Stub(obj);
             CELL_OBJECT_WORDS[obj->CellIndex()] = 0;
-            obj->field14 |= 0x8000;
+            obj->AddFlag(ObjectFlags::Held);
             if (HasGarrisonSlotKind1(obj->id)) {
                 const uint16_t sector = ::game::map::TileRecord::At(CELL_SLOT_INDEX[CellIndex()]).EcoSector();
                 if (sector == 0)
                     return; /* the original jumps past the stub here */
                 game::ecosector::CEcoSector *eco = ECO_SECTOR_TABLE[sector];
                 if (eco != nullptr)
-                    FUN_0049A910_Stub(eco, obj->word0C, static_cast<int32_t>(-1));
+                    FUN_0049A910_Stub(eco, obj->type, static_cast<int32_t>(-1));
             }
-            if ((obj->field14 & 0x200) != 0)
+            if (obj->HasFlag(ObjectFlags::Selected))
                 game::CInputProcessor::Instance().RemoveId(static_cast<int>(obj->id));
             S4R_ObjectIdList_RemoveIdAndNotify(&idList, id);
             ((void (CC_THISCALL *)(void *, int))VFUNC(this, 37))(this, 1);
@@ -454,7 +452,8 @@ void CCart::MoveTo(uint32_t packed)
     pos = game::map::MapPosition(static_cast<int>(packed));
     ((void (CC_THISCALL *)(void *, uint32_t))VFUNC(this, 49))(this, packed);
     FUN_00526010_Stub(this); /* 0x526010 stays original: CWalking::Reregister, but this is a CCart, not a CWalking */
-    field14 = (field14 & ~0x8000) | 0x2100;
+    this->RemoveFlag(ObjectFlags::Held);
+    this->AddFlag(ObjectFlags::Visible | ObjectFlags::Selectable);
 }
 
 /* 0x46E530 (thiscall, one argument: the packed position; ret 4). See CCart.hpp. The name is a guess. */
@@ -491,7 +490,7 @@ void CCart::ClearCellAndNeighbours(uint32_t packed)
    counter never reaches the limit (the original does not terminate there), which is kept. The name is a guess. */
 uint32_t CCart::SearchFreeCell(uint32_t, uint32_t)
 {
-    if ((static_cast<uint32_t>(field14) & 0x2000000u) == 0u) {
+    if (this->HasNoFlag(ObjectFlags::Bit25)) {
         return 0;
     }
     const int32_t start = static_cast<int8_t>(heading);
@@ -591,10 +590,10 @@ void CCart::HandleObjectReached(uint32_t objectId)
     void *const hub = *reinterpret_cast<void *const *>(0x0062C8DC);
     void *const *const hubVtable = *reinterpret_cast<void *const *const *>(hub);
     reinterpret_cast<VoidArgFn>(hubVtable[0x1C / 4])(hub, thisId);
-    if ((static_cast<uint32_t>(field14) & game::CInputProcessor::kFieldSelected) != 0u) {
+    if (this->HasFlag(ObjectFlags::Selected)) {
         game::CInputProcessor::Instance().RemoveId(static_cast<int>(thisId));
     }
-    field14 &= ~(game::CInputProcessor::kFieldSelected | 0x2000u);
+    this->RemoveFlag(ObjectFlags::Selected | ObjectFlags::Selectable);
     void *const table = *reinterpret_cast<void *const *>(0x0065F01Cu);
     void *const *const tableVtable = *reinterpret_cast<void *const *const *>(table);
     reinterpret_cast<Four>(tableVtable[0x2C / 4])(table, 0x12u, static_cast<uint32_t>(byte20 >> 4), thisId, *reinterpret_cast<const uint16_t *>(obj + 8));
@@ -734,7 +733,7 @@ void CCart::ReleaseCargo()
     }
     DepositGarrisonPlans();
     ReleaseGarrison();
-    field14 = static_cast<int>(static_cast<uint32_t>(field14) & CART_FLAG_CLEAR_MASK);
+    this->RemoveFlag(ObjectFlags::Bit16 | ObjectFlags::Bit17);
 }
 
 /* 0x461600 (thiscall, no arguments; ret 0; returns true): see CCart.hpp. */
@@ -833,7 +832,7 @@ void CCart::Step()
     sectorMatchD5 = match;
 
     ((void (CC_THISCALL *)(void *))VFUNC(this, 43))(this);
-    if ((static_cast<uint32_t>(field14) & 0x600u) != 0)
+    if (this->HasFlag(ObjectFlags::Selected | ObjectFlags::SelectedAux))
         ((void (CC_THISCALL *)(void *, uint32_t))VFUNC(this, 37))(this, 1u);
 
     const uint8_t kind = kindByte;
@@ -860,7 +859,7 @@ void CCart::Step()
         return;
     }
 
-    if ((static_cast<uint32_t>(field14) & 0x2000000u) != 0)
+    if (this->HasFlag(ObjectFlags::Bit25))
         StepWalk();
     const uint8_t previous = lastKind;
     if (kindByte != previous && previous == 6)
@@ -871,12 +870,10 @@ void CCart::Step()
 /* 0x462C00 (thiscall, no arguments; ret 0): see CCart.hpp. Only the bits 0x400, 0x2000 and 0x4000 of field14 change. */
 void CCart::ClearStateFlags()
 {
-    uint32_t state = static_cast<uint32_t>(field14);
-    if ((state & 0x400u) != 0)
-        state &= ~0x4400u;
+    if (HasFlag(ObjectFlags::SelectedAux))
+        RemoveFlag(ObjectFlags::SelectedAux | ObjectFlags::SelectableAux);
     else
-        state &= ~0x2000u;
-    field14 = static_cast<int>(state);
+        RemoveFlag(ObjectFlags::Selectable);
 }
 
 /* 0x461FF0 (thiscall, one argument: the object id; ret 4): see CCart.hpp. */
@@ -956,24 +953,22 @@ void CCart::ApplyCurrentRecord()
 /* 0x462B60 (thiscall, no arguments; ret 0): see CCart.hpp. */
 void CCart::UpdateStateFlags()
 {
-    const uint32_t before = static_cast<uint32_t>(field14);
-    const bool wasBit400 = (before & 0x400u) != 0;
+    const ObjectFlags before = this->flags;
+    const bool wasBit400 = Any(before & ObjectFlags::SelectedAux);
     const bool anyFlag = flag128 != 0 || pad129 != 0 || flag12A != 0;
-    if ((before & 0x1000000u) != 0)
+    if (Any(before & ObjectFlags::Bit24))
         return;
     ((void (CC_THISCALL *)(void *))VFUNC(this, 44))(this);
     if (directDamageD4 != 0 && CountersWithinLimits() && !anyFlag
         && objectIdA8 == 0) {
-        field14 = static_cast<int>(static_cast<uint32_t>(field14) | 0x2000u);
+        this->AddFlag(ObjectFlags::Selectable);
         return;
     }
-    uint32_t state = static_cast<uint32_t>(field14);
-    if ((state & 0x1000000u) != 0)
+    if (HasFlag(ObjectFlags::Bit24))
         return;
-    state |= 0x4000u;
+    AddFlag(ObjectFlags::SelectableAux);
     if (wasBit400)
-        state |= 0x400u;
-    field14 = static_cast<int>(state);
+        AddFlag(ObjectFlags::SelectedAux);
 }
 
 /* 0x460B60 (ret 0): see CCart.hpp. The cell of (x, y) gives its slot index; the cart's own cell gives another; the sector records of
@@ -1155,7 +1150,7 @@ bool CCart::DepositGarrisonPlans()
     }
     /* the list is emptied: the copy of an empty range, then last = first */
     garrisonPlans.last = garrisonPlans.first;
-    field14 = static_cast<int>(static_cast<uint32_t>(field14) & CART_FLAG_CLEAR_MASK);
+    this->RemoveFlag(ObjectFlags::Bit16 | ObjectFlags::Bit17);
     return true;
 }
 
@@ -1180,7 +1175,7 @@ void CCart::ReleaseGarrison()
             /* one task of type 9 with the cart's id (the word at +8) */
             CEntityEvent release = {ENTITY_EVENT_VTBL, 9, 0, id, 0, 0};
             PostTask(entity, &release);
-            if (entity->word0C == 1)
+            if (entity->type == 1)
                 PushOrReleaseEntity(this, entity);
         }
     }
@@ -1418,12 +1413,10 @@ void game::simulation::CCart::SetValueA8(uint32_t gate, int32_t value)
     if (gate != 0)
         return;
     objectIdA8 = value;
-    uint32_t state = static_cast<uint32_t>(field14);
     if (value > 0)
-        state |= 0x20u;
+        AddFlag(ObjectFlags::Bit5);
     else
-        state &= ~0x20u;
-    field14 = static_cast<int>(state);
+        RemoveFlag(ObjectFlags::Bit5);
 }
 
 CC_THISCALL void S4R_CCart_SetValueA8(game::simulation::CCart *self, uint32_t gate, int32_t value)
@@ -1569,7 +1562,7 @@ void game::simulation::CCart::ReleaseAndNotifyBuilding()
         }
     }
 
-    if ((static_cast<uint32_t>(field14) & 0x8000u) != 0)
+    if (this->HasFlag(ObjectFlags::Held))
         game::ReleaseFlaggedRecords(this);
     else
         ReleaseCargo();
@@ -1701,9 +1694,9 @@ void *game::simulation::CCart::StepAndDraw()
     GAME_VAR(uint8_t, draw::kDirection) = static_cast<uint8_t>(heading);
     GAME_VAR(uint8_t, draw::kByte45) = stepRemaining;
     GAME_VAR(uint8_t, draw::kKind) = 4;
-    GAME_VAR(uint8_t, draw::kFlag) = ((static_cast<uint32_t>(field14) & 0x80100u) == 0x100u) ? 1 : 0;
+    GAME_VAR(uint8_t, draw::kFlag) = ((this->flags & (ObjectFlags::Visible | ObjectFlags::Hidden)) == ObjectFlags::Visible) ? 1 : 0;
 
-    if (static_cast<uint32_t>(field14) & 0x1000000u) {
+    if (this->HasFlag(ObjectFlags::Bit24)) {
         const int a = byte20 & 0x0Fu;
         S4R_GfxGetImage30(gfx, out, a, 0x2Eu, 2, 0u, 0u, 0);
         const uint32_t product = (uint32_t)word7C *
@@ -1711,12 +1704,12 @@ void *game::simulation::CCart::StepAndDraw()
         GAME_VAR(uint32_t, draw::kDwordF4) = 0xFFFEu - product;
     }
 
-    const uint32_t state = static_cast<uint32_t>(field14);
-    if (state & 0x200u) {
+    const ObjectFlags state = this->flags;
+    if (Any(state & ObjectFlags::Selected)) {
         GAME_VAR(uint8_t, draw::kStateKind) = 0x49;
         return (void *)(uintptr_t)kOutAddr;
     }
-    if (state & 0x400u) {
+    if (Any(state & ObjectFlags::SelectedAux)) {
         GAME_VAR(uint8_t, draw::kStateKind) = 0x5A;
     }
     return (void *)(uintptr_t)kOutAddr;

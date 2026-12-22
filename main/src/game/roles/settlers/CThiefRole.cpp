@@ -42,6 +42,8 @@
 #include "game/EntityTaskList.hpp"
 #include "game/roles/piles/PileConstants.hpp"
 
+using game::simulation::ObjectFlags;
+
 using game::simulation::CObjectList;
 
 /* states of the thief's logic step (the role's byte +4); the numbers are the case labels of the original */
@@ -295,7 +297,7 @@ void CThiefRole::LogicStep(game::simulation::ObjectBase *settler)
     case THIEF_STATE_WALK: {
         /* 0x45DF7D: a settler with the flag 0x20 walks to the target like the priest's state 7; otherwise the
            carry walk runs while 0x45E4F0 allows it, else the state goes to 0x11 */
-        if ((settler->field14 & 0x20) != 0) {
+        if (settler->HasFlag(ObjectFlags::Bit5)) {
             MovingOf(settler).frame = 1;
             if (stepX > 0 || stepY > 0)
                 game::roles::ISettlerRole::SetTargetPos(settler, stepX, stepY);
@@ -652,7 +654,7 @@ void CaseType9(game::simulation::ObjectBase *settler)
 /* any other event (the default of the jump table, 0x45E48F): logged unless the settler's flag 0x20000000 is set */
 void UnknownEvent(game::simulation::ObjectBase *settler, uint32_t type)
 {
-    if ((settler->field14 & 0x20000000) != 0) {
+    if (settler->HasFlag(ObjectFlags::OnUpdateList)) {
         return;
     }
     S4R_Trace("ConvertEventIntoGoal ThiefRole - unknown event %u", type);
@@ -702,7 +704,8 @@ void CThiefRole_Event25(CThiefRole *self, game::simulation::ObjectBase *settler,
 {
     ReportCall(settler->id, static_cast<int>(ev->entity & 0xFFFF), static_cast<int>(ev->entity) >> 16);
     ReregisterWalk(settler);
-    settler->field14 = (settler->field14 & ~0x8000) | 0x2100;
+    settler->RemoveFlag(ObjectFlags::Held);
+    settler->AddFlag(ObjectFlags::Visible | ObjectFlags::Selectable);
     game::roles::GoalTable::SendOwnGoal(settler);
     AIEvent(0x15, OwnerOf(settler), settler->id, self->word20);
 }
@@ -710,7 +713,8 @@ void CThiefRole_Event25(CThiefRole *self, game::simulation::ObjectBase *settler,
 /* 0x45E450 (event type 7): the settler's own goal, then the AI event with the event's object */
 void CThiefRole_Event7(CThiefRole *self, game::simulation::ObjectBase *settler, RoleEvent *ev)
 {
-    settler->field14 = (settler->field14 & ~0x8000) | 0x2000;
+    settler->RemoveFlag(ObjectFlags::Held);
+    settler->AddFlag(ObjectFlags::Selectable);
     game::roles::GoalTable::SendOwnGoal(settler);
     AIEvent(0x15, OwnerOf(settler), settler->id, ev->objectId);
 }
@@ -719,17 +723,17 @@ void CThiefRole_Event7(CThiefRole *self, game::simulation::ObjectBase *settler, 
 void CThiefRole_Event24(CThiefRole *self, game::simulation::ObjectBase *settler, RoleEvent *ev)
 {
     unsigned kind = settler->byte20 & 0xF;
-    uint8_t *entry = game::roles::GoalTable::Entry(kind, settler->word0C);
+    uint8_t *entry = game::roles::GoalTable::Entry(kind, settler->type);
     game::simulation::ObjectBase *obj = CObjectList::Instance()[ev->objectId];
     int result = ((int(CC_THISCALL *)(void *, int, int))VFUNC(obj, 35))(obj, static_cast<uint8_t>(settler->kind), settler->id);
-    if (result == 0 || (settler->field14 & 0x3000000) == 0) {
-        settler->field14 |= 0x2000;
-        SendGoal(settler, settler->word0C);
+    if (result == 0 || settler->HasNoFlag(ObjectFlags::Bit24 | ObjectFlags::Bit25)) {
+        settler->AddFlag(ObjectFlags::Selectable);
+        SendGoal(settler, settler->type);
         return;
     }
     self->SetTarget(settler, result);
     ((void(CC_THISCALL *)(void *, int))VFUNC(obj, 41))(obj, settler->id);
-    settler->field14 &= ~0x2200;
+    settler->RemoveFlag(ObjectFlags::Selected | ObjectFlags::Selectable);
     void *mgr = ROLE_MANAGER_OBJ;
     ((void(CC_THISCALL *)(void *, int))VFUNC(mgr, 7))(mgr, settler->id);
     uint16_t goalWord = game::roles::GoalTable::Word(entry, 0);

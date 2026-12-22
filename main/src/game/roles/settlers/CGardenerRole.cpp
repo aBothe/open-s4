@@ -21,9 +21,10 @@
 #include "game/objects/ObjectKind.hpp"
 #include "game/EntityTaskList.hpp"
 
+using game::simulation::ObjectFlags;
+
 using game::simulation::CObjectList;
 
-#define GARDENER_START_FLAGS   0x32000    /* the settler flags Start sets (the original's `or edx, 0x32000`) */
 
 /* the settler's fields the gardener's functions use (the settler object is larger than ObjectBase) */
 
@@ -140,7 +141,7 @@ void CGardenerRole::ResetQueue(game::simulation::ObjectBase *settler)
 void CGardenerRole::Start(game::simulation::ObjectBase *settler)
 {
     word12 = settler->id;                                    /* ISettlerRole::word12: the settler's id (carrier field, same use) */
-    settler->field14 |= GARDENER_START_FLAGS;
+    settler->AddFlag(ObjectFlags::SettlerGoal | ObjectFlags::Bit16 | ObjectFlags::Bit17);
     settler->Reregister();
 
     fields.cellX = -1;
@@ -174,7 +175,7 @@ void CGardenerRole::Release(game::simulation::ObjectBase *settler, int value)
             int x = obj->pos.X();
             int y = obj->pos.Y();
             int result = ((int (CC_THISCALL *)(void *))VFUNC(obj, 10))(obj);
-            game::simulation::CDecoObjects::Instance().SetCellMarks(x, y, obj->word0C, result);
+            game::simulation::CDecoObjects::Instance().SetCellMarks(x, y, obj->type, result);
         }
         word22 = 0;
     }

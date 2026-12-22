@@ -69,7 +69,7 @@ void FlyingEntityBuckets::RemoveCounted(uint32_t id)
 {
     const ObjectBase *object = CObjectList::Instance()[id];
     const int owner = object->OwnerPlayer();
-    const int sub = object->word0C;
+    const int sub = object->type;
     counts[sub + 2 * owner] -= 1;
     Remove(owner, sub, id);
 }

@@ -113,7 +113,7 @@ void game::simulation::CTree::AdvanceStage(int32_t unused)
         const unsigned cell = CellIndex();
         TREE_TERRAIN_VAR[cell] = 0;
     }
-    const uint32_t sequence = word0C;
+    const uint32_t sequence = this->type;
     deco->flag49 = (uint8_t)(deco->flag49 + 1);
     deco->byte24 = 0;
     const uint32_t job = S4R_GfxSeqJob5(TREE_GFX_VAR, (int)sequence);

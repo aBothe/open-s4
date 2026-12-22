@@ -21,6 +21,8 @@
 #include "game/EntityTaskList.hpp"
 #include "game/ai/AIMapCells.hpp"
 
+using game::simulation::ObjectFlags;
+
 namespace game {
 namespace animals {
 
@@ -165,7 +167,7 @@ void CLandAnimal::ResetFlagsToState4(int unused)
 {
     (void)unused;
     if (field60 != 5) {
-        field14 = (int)((uint32_t)field14 & 0xFCFFFFFFu);
+        this->RemoveFlag(ObjectFlags::Bit24 | ObjectFlags::Bit25);
         SetState4();
     }
 }

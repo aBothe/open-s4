@@ -62,6 +62,9 @@
 #include "game/movement/CWalking.hpp"
 #include "game/objects/CBuilding.hpp"
 
+using game::simulation::ObjectFlags;
+using game::simulation::ClassValue;
+
 using game::simulation::CObjectList;
 
 /* the vtable the stream constructor stores after the base load */
@@ -193,13 +196,13 @@ int FindNeighbourBuilding(int player, uint32_t pos)
         if (id == 0)
             continue;
         const game::simulation::ObjectBase *object = CObjectList::Instance()[id];
-        const uint32_t state = static_cast<uint32_t>(object->field14);
-        if ((state & 0xF) == 0)
+        const ObjectFlags state = object->flags;
+        if (!Any(state & ObjectFlags::ClassMask))
             continue;
         const uint32_t owner = object->OwnerPlayer();
         if (AI_PLAYER_TEAM_TABLE[owner] == playerTeam)
             continue;
-        if ((state & 0x3020000) != 0x2020000)
+        if ((state & (ObjectFlags::Bit17 | ObjectFlags::Bit24 | ObjectFlags::Bit25)) != (ObjectFlags::Bit17 | ObjectFlags::Bit25))
             continue;
         const uint32_t tile = cellTiles[cell];
         const uint32_t recordOwner = ::game::map::TileRecord::At(tile).OwningPlayer();
@@ -241,7 +244,7 @@ int FindRivalTarget(int group, map::MapPosition pos)
         if (id == 0)
             continue;
         const game::simulation::ObjectBase *object = CObjectList::Instance()[id];
-        if ((static_cast<uint32_t>(object->field14) & 0x2000000) == 0)
+        if (object->HasNoFlag(ObjectFlags::Bit25))
             continue;
         const map::MapPosition objPos = object->pos;
         const int objX = objPos.X();
@@ -275,15 +278,15 @@ int FindRivalTarget(int group, map::MapPosition pos)
         if (id == 0)
             continue;
         const game::simulation::ObjectBase *object = CObjectList::Instance()[id];
-        const uint32_t state = static_cast<uint32_t>(object->field14);
-        if ((state & 0xF) == 0)
+        const ObjectFlags state = object->flags;
+        if (!Any(state & ObjectFlags::ClassMask))
             continue;
         const uint32_t owner = object->OwnerPlayer();
         if (AI_PLAYER_TEAM_TABLE[owner] == value)
             continue;
-        if ((state & 0x3020000) != 0x2020000)
+        if ((state & (ObjectFlags::Bit17 | ObjectFlags::Bit24 | ObjectFlags::Bit25)) != (ObjectFlags::Bit17 | ObjectFlags::Bit25))
             continue;
-        if (state & 0x8000000)
+        if (Any(state & ObjectFlags::Bit27))
             continue;
         const uint32_t tile = cellTiles[cell];
         const uint32_t recordOwner = ::game::map::TileRecord::At(tile).OwningPlayer();
@@ -346,10 +349,9 @@ void CTowerSoldier::ConvertEventIntoGoal(game::simulation::ObjectBase *settler, 
         /* events 7 and 9: the role must have a target (word +0x20 non-zero) */
         if (word20 == 0)
             return;
-        uint32_t state = static_cast<uint32_t>(MovingOf(settler).field14);
-        state = (state & ~0x8000u) | 0x2000u;
-        MovingOf(settler).field14 = state;
-        const uint16_t wordC = MovingOf(settler).word0C;
+        MovingOf(settler).RemoveFlag(ObjectFlags::Held);
+        MovingOf(settler).AddFlag(ObjectFlags::SettlerGoal);
+        const uint16_t wordC = MovingOf(settler).type;
         SendGoalToSettler(settler, MovingOf(settler).byte20 & 0xF, wordC);
     } else if (kind == 1) {
         /* event 15: a walker cell for the event's position; the settler walks there */
@@ -358,12 +360,11 @@ void CTowerSoldier::ConvertEventIntoGoal(game::simulation::ObjectBase *settler, 
             return;
         game::simulation::CSettlers::Instance().Report(settler->id, pos.X(), pos.Y());
         S4R_CWalking_Reregister(reinterpret_cast<game::movement::CWalking *>(settler));
-        uint32_t state = static_cast<uint32_t>(MovingOf(settler).field14);
-        state = (state & 0xFFFF7FFDu) | 0x1010Du;
-        MovingOf(settler).field14 = state;
+        MovingOf(settler).RemoveFlag(ClassValue(0x2u) | ObjectFlags::Held);
+        MovingOf(settler).AddFlag(ClassValue(0xDu) | ObjectFlags::Visible | ObjectFlags::Bit16);
 
         const int owner = MovingOf(settler).byte20 & 0xF;
-        const uint32_t k = MovingOf(settler).word0C + 70u * static_cast<uint32_t>(owner);
+        const uint32_t k = MovingOf(settler).type + 70u * static_cast<uint32_t>(owner);
         const uint8_t *entry = reinterpret_cast<const uint8_t *>(0x0072E148 + 44 * k);
         const uint8_t *table = *reinterpret_cast<const uint8_t *const *>(entry + 0x1C);
         const uint16_t p = *reinterpret_cast<const uint16_t *>(table + 2);
@@ -379,14 +380,13 @@ void CTowerSoldier::ConvertEventIntoGoal(game::simulation::ObjectBase *settler, 
         const game::map::MapPosition pos(*reinterpret_cast<const int *>(event + 0x10));
         game::simulation::CSettlers::Instance().Report(settler->id, pos.X(), pos.Y());
         S4R_CWalking_Reregister(reinterpret_cast<game::movement::CWalking *>(settler));
-        uint32_t state = static_cast<uint32_t>(MovingOf(settler).field14);
-        state = (state & ~0x8000u) | 0x2100u;
-        MovingOf(settler).field14 = state;
+        MovingOf(settler).RemoveFlag(ObjectFlags::Held);
+        MovingOf(settler).AddFlag(ObjectFlags::Visible | ObjectFlags::SettlerGoal);
         this->state = 0x1B;
     } else {
         /* other events: nothing when the settler's state bit 29 is set; otherwise the log and the settler's task 1 */
-        const uint32_t state = static_cast<uint32_t>(MovingOf(settler).field14);
-        if ((state & 0x20000000u) != 0)
+        const ObjectFlags state = MovingOf(settler).flags;
+        if (Any(state & ObjectFlags::EventHandled))
             return;
         S4R_Trace(reinterpret_cast<const char *>(0x0062C004), static_cast<int>(id));
         settler->RegisterForLogicUpdate(1);
@@ -475,7 +475,7 @@ static int PosY(uint32_t pos) { return static_cast<int16_t>(pos >> 16); }
 /* the goal index of a settler: k = wordC + 70 * the low nibble of its +0x20; the goal byte is at 0x72E14B + 44 k */
 static uint32_t SettlerGoalIndex(const game::simulation::ObjectBase *s)
 {
-    return s->word0C + 70u * s->RaceIndex();
+    return s->type + 70u * s->RaceIndex();
 }
 
 static uint8_t SettlerGoalByte(const game::simulation::ObjectBase *s)
@@ -488,7 +488,7 @@ static uint8_t SettlerGoalByte(const game::simulation::ObjectBase *s)
 static void SendToSender(CTowerSoldier &self, game::simulation::ObjectBase *settler, game::simulation::ObjectBase *object, int kind)
 {
     const uint32_t n = ISettlerRole::MovingOf(settler).byte20 & 0xF;
-    const uint32_t c = object->word0C + 83u * n;
+    const uint32_t c = object->type + 83u * n;
     const uint32_t m = self.byte2C;
     /* the building-type table: 0x350-byte records, the index c */
     const uint8_t *p = reinterpret_cast<const uint8_t *>(static_cast<uintptr_t>(0x0068CFB0u + 848u * c));
@@ -512,7 +512,7 @@ static void CaseNeighbour(CTowerSoldier &self, game::simulation::ObjectBase *set
     self.byte2F = static_cast<uint8_t>(*reinterpret_cast<const uint32_t *>(0x00731E30) + cl);
     ISettlerRole::MovingOf(settler).heading = static_cast<game::map::Heading>(self.byte2E);
     game::roles::GoalTable::SendIndexed(settler, 2);
-    if ((static_cast<uint32_t>(ISettlerRole::MovingOf(settler).field14) & 0xF) == 3)
+    if (ISettlerRole::MovingOf(settler).FlagClass() == 3)
         SendToSender(self, settler, object, 5);
     (void)object;
 }
@@ -567,7 +567,7 @@ static void AttachFound(CTowerSoldier &self, game::simulation::ObjectBase *settl
         return;
     }
     game::roles::GoalTable::SendIndexed(settler, 1);
-    if ((static_cast<uint32_t>(ISettlerRole::MovingOf(settler).field14) & 0xF) == 3)
+    if (ISettlerRole::MovingOf(settler).FlagClass() == 3)
         SendToSender(self, settler, object, 0);
     (void)object;
 }
@@ -578,7 +578,7 @@ static void AttachFound(CTowerSoldier &self, game::simulation::ObjectBase *settl
 static void CaseThird(CTowerSoldier &self, game::simulation::ObjectBase *settler, game::simulation::ObjectBase *object)
 {
     const int nb = FindNeighbourBuilding(ISettlerRole::MovingOf(settler).byte20 >> 4, static_cast<uint32_t>(static_cast<int>(ISettlerRole::MovingOf(settler).pos)));
-    const uint16_t wordC = ISettlerRole::MovingOf(settler).word0C;
+    const uint16_t wordC = ISettlerRole::MovingOf(settler).type;
     const bool flag = *reinterpret_cast<const uint8_t *>(static_cast<uintptr_t>(0x0072E0B4u + wordC)) == 3;
     if (nb > 0) {
         AttachFound(self, settler, object, nb, 0x00731E50u, flag);
@@ -598,7 +598,7 @@ void CTowerSoldier::Slot6(game::simulation::ObjectBase *settler)
     if (state == 16) {
         /* state 16 with a target: the target's value and, for the local player's target, an alert; then the tick */
         game::simulation::ObjectBase *target = CObjectList::Instance()[word22];
-        if (target != nullptr && (static_cast<uint32_t>(target->field14) & 0x2000000) != 0) {
+        if (target != nullptr && target->HasFlag(ObjectFlags::Bit25)) {
             const uint32_t owner = MovingOf(settler).byte20 >> 4;
             const uint32_t tableValue = *reinterpret_cast<const uint32_t *>(static_cast<uintptr_t>(0x007964F8u + 4392u * owner));
             const int value = static_cast<int>(tableValue * byte2F + 0x7F) >> 8;

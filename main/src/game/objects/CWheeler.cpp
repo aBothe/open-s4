@@ -14,6 +14,8 @@
 #include "game/EntityLoad.hpp"
 #include "resources/CGfxManager.hpp"
 
+using game::simulation::ObjectFlags;
+
 /* 0x46E030 (virtual slot 1): the save side. The base writer 0x469610 (CVehicle::Write, a CVehicle function kept at its original
    address) runs first; then the fields as in the original: ' ' 1u ' ', then ' ' value ' ' for each int at +0xA4, +0xA8, +0xAC. */
 void game::simulation::CWheeler::Write(msvc6::OStream &stream)
@@ -54,9 +56,9 @@ void *game::simulation::CWheeler::StepAndDraw()
     GAME_VAR(uint8_t, draw::kDirection) = static_cast<uint8_t>(heading);
     GAME_VAR(uint8_t, draw::kByte45) = stepRemaining;
     GAME_VAR(uint8_t, draw::kKind) = 4;
-    GAME_VAR(uint8_t, draw::kFlag) = ((static_cast<uint32_t>(field14) & 0x80100u) == 0x100u) ? 1 : 0;
+    GAME_VAR(uint8_t, draw::kFlag) = ((this->flags & (ObjectFlags::Visible | ObjectFlags::Hidden)) == ObjectFlags::Visible) ? 1 : 0;
 
-    if (static_cast<uint32_t>(field14) & 0x1000000u) {
+    if (this->HasFlag(ObjectFlags::Bit24)) {
         const int a = byte20 & 0x0Fu;
         S4R_GfxGetImage30(gfx, out, a, 0x2Eu, 2, 0u, 0u, 0);
         const uint32_t product = (uint32_t)word7C *
@@ -64,12 +66,12 @@ void *game::simulation::CWheeler::StepAndDraw()
         GAME_VAR(uint32_t, draw::kDwordF4) = 0xFFFEu - product;
     }
 
-    const uint32_t state = static_cast<uint32_t>(field14);
-    if (state & 0x200u) {
+    const ObjectFlags state = this->flags;
+    if (Any(state & ObjectFlags::Selected)) {
         GAME_VAR(uint8_t, draw::kStateKind) = 0x49;
         return (void *)(uintptr_t)kOutAddr;
     }
-    if (state & 0x400u) {
+    if (Any(state & ObjectFlags::SelectedAux)) {
         GAME_VAR(uint8_t, draw::kStateKind) = 0x5A;
     }
     return (void *)(uintptr_t)kOutAddr;

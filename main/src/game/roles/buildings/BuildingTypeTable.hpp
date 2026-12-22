@@ -28,7 +28,7 @@ inline uint8_t *BuildingTypeEntry(unsigned index)
 inline uint8_t *BuildingTypeEntryOf(game::simulation::ObjectBase *obj)
 {
     uint32_t kind = obj->byte20 & 0xF;
-    return BuildingTypeEntry(kind * kBuildingTypeKindStep + obj->word0C);
+    return BuildingTypeEntry(kind * kBuildingTypeKindStep + obj->type);
 }
 
 }

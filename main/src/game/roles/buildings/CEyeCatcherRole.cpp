@@ -12,6 +12,8 @@
 #include "game/objects/CBuilding.hpp"
 #include "game/objects/ObjectBase.hpp"
 
+using game::simulation::ObjectFlags;
+
 /* game globals and original functions */
 #define EYE_TYPE_ID          GAME_VAR(int, 0x00628AA8)  /* the role's type id (slot 0) */
 #define EYE_KIND             0x13                       /* the kind number (slot 28), a guess */
@@ -63,7 +65,7 @@ CEyeCatcherRole *CEyeCatcherRole::ScalarDeleting(unsigned flags)
 void CEyeCatcherRole::SetTypeEntry(game::simulation::CBuilding *building)
 {
     uint32_t low = building->byte20 & 0xF;
-    uint32_t index = low * 83u + building->word0C;
+    uint32_t index = low * 83u + building->type;
     typeEntry = BuildingTypeEntry(index);
 }
 
@@ -76,7 +78,7 @@ void CEyeCatcherRole::Slot5(game::simulation::ObjectBase *object, uintptr_t *out
 {
     void **vt = *reinterpret_cast<void ***>(this);
     ((void (CC_THISCALL *)(void *, void *))vt[4])(this, object);
-    GetBuildingImage(EYE_GFX(), out, object->byte20 & 0xF, object->word0C, 1, &jobs[0]);
+    GetBuildingImage(EYE_GFX(), out, object->byte20 & 0xF, object->type, 1, &jobs[0]);
     StoreLevelImage(EYE_GFX(), *this, out);
 }
 
@@ -85,7 +87,7 @@ void CEyeCatcherRole::Slot5(game::simulation::ObjectBase *object, uintptr_t *out
 void CEyeCatcherRole::Slot6(game::simulation::ObjectBase *object)
 {
     ((void (CC_THISCALL *)(void *, void *))0x0042A160)(this, object);
-    if ((object->field14 & 0x200) != 0) {
+    if (object->HasFlag(ObjectFlags::Selected)) {
         void **vt = *reinterpret_cast<void ***>(this);
         ((void (CC_THISCALL *)(void *, void *, int))vt[22])(this, object, 0);
     }

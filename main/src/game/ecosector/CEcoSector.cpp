@@ -12,6 +12,8 @@
 #include "game/objects/MovingEntity.hpp"
 #include "game/CObjectList.hpp"
 
+using game::simulation::ObjectFlags;
+
 using game::simulation::CObjectList;
 using game::ecosector::CEcoSector;
 using game::simulation::CMapObject;
@@ -38,7 +40,7 @@ void CEcoSector::Push(int slot, unsigned id)
         ((game::simulation::MovingEntity *)CObjectList::Instance()[head])->previousListId = (uint16_t)id;
     obj->nextListId = (uint16_t)head;
     slotHead[slot] = (uint16_t)id;
-    obj->field14 = (int)((uint32_t)obj->field14 | 0x40u);
+    obj->AddFlag(ObjectFlags::InCellList);
 }
 
 /* 0x49A7E0 (ret 4) */
@@ -49,12 +51,12 @@ void CEcoSector::Remove(unsigned id)
     if (prev)
         ((game::simulation::MovingEntity *)CObjectList::Instance()[prev])->nextListId = next;
     else
-        slotHead[obj->word0C] = next;
+        slotHead[obj->type] = next;
     if (next)
         ((game::simulation::MovingEntity *)CObjectList::Instance()[next])->previousListId = prev;
     obj->nextListId = 0;
     obj->previousListId = 0;
-    obj->field14 = (int)((uint32_t)obj->field14 & ~0x40u);
+    obj->RemoveFlag(ObjectFlags::InCellList);
 }
 
 /* 0x49DA10 (ret 8): the stock word of the kind gets the amount; a sum below zero is stored as 0 (the sign of the 32-bit sum).

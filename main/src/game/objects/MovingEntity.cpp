@@ -14,6 +14,8 @@
 #include "game/CObjectList.hpp"
 #include "game/objects/CCart.hpp"
 
+using game::simulation::ObjectFlags;
+
 namespace game::simulation {
 
 #define MOVING_ENTITY_VTBL ((void *)0x005CC494)
@@ -156,9 +158,8 @@ void CC_THISCALL S4R_MovingEntity_HandleEvent46E230(void *self, void *event)
     }
     switch (caseIndex) {
     case 0: {
-        uint32_t flags = static_cast<uint32_t>(moving->field14);
-        flags = (flags & ~0x8000u) | 0x2000u;
-        moving->field14 = static_cast<int>(flags);
+        moving->RemoveFlag(ObjectFlags::Held);
+        moving->AddFlag(ObjectFlags::Selectable);
         const uint32_t position = static_cast<uint32_t>(static_cast<int>(moving->pos));
         const uint32_t low = position & 0xFFFFu;
         const uint32_t high = static_cast<uint32_t>(static_cast<int32_t>(position) >> 16);
@@ -200,11 +201,10 @@ void CC_THISCALL S4R_MovingEntity_HandleEvent46E230(void *self, void *event)
         if (accepted != 0) {
             const uint32_t position = (high << 16) + low;
             CallVirtualSlotWithOne(entity, 0xC4u, position);
-            uint32_t flags = static_cast<uint32_t>(moving->field14);
-            flags = (flags & ~0x8000u) | 0x2100u;
             moving->pos = static_cast<int>(position);
             reinterpret_cast<game::simulation::CCart *>(entity)->packedA4 = 0u;
-            moving->field14 = static_cast<int>(flags);
+            moving->RemoveFlag(ObjectFlags::Held);
+            moving->AddFlag(ObjectFlags::Visible | ObjectFlags::Selectable);
             break;
         }
         game::simulation::ObjectBase *const object = game::simulation::CObjectList::Instance()[idValue];

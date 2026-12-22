@@ -10,10 +10,11 @@
 #include "game/roles/buildings/BuildingConstants.hpp"
 #include "game/CObjectList.hpp"
 
+using game::simulation::ObjectFlags;
+
 /* game globals and original functions */
 #define STORAGE_TYPE_ID        GAME_VAR(int, 0x006293E0)                /* the role's type id (slot 0) */
 #define STORAGE_KIND           0xC                                      /* the kind number of the storage (slot 28) */
-#define STORAGE_TASK_FLAG      0x200                                    /* bit of the object's flag word (+0x14) that runs slot 22 */
 #define STORAGE_TASK_SLOT22    22                                       /* the role's virtual slot called by slot 3 */
 #define STORAGE_OBJECT_TASK    14                                       /* the task the object gets from slot 3 */
 #define STORAGE_FOOTPRINTS     ((uint8_t *)0x0068CFB0)                  /* the footprint table, 0x350-byte records */
@@ -54,7 +55,7 @@ int CStorageBuildingRole::TypeId()
 /* 0x43A3D0 (thiscall, one argument: the object; ret 4): virtual slot 3 */
 void CStorageBuildingRole::StartObjectTask(game::simulation::ObjectBase *object)
 {
-    if ((object->field14 & STORAGE_TASK_FLAG) != 0)
+    if (object->HasFlag(ObjectFlags::Selected))
         ((void (CC_THISCALL *)(void *, void *, int))VFUNC(this, STORAGE_TASK_SLOT22))(this, object, 1);
     object->RegisterForLogicUpdate(STORAGE_OBJECT_TASK); /* 0x470C70 */
 }
@@ -134,7 +135,7 @@ void CStorageBuildingRole::Slot5(game::simulation::ObjectBase *obj, uintptr_t *o
 {
     void **vt = *reinterpret_cast<void ***>(this);
     ((void (CC_THISCALL *)(void *, void *))vt[4])(this, obj);
-    GetBuildingImage(STORAGE_GFX(), out, obj->byte20 & 0xF, obj->word0C, 1, &jobs[0]);
+    GetBuildingImage(STORAGE_GFX(), out, obj->byte20 & 0xF, obj->type, 1, &jobs[0]);
     uint8_t *record = reinterpret_cast<uint8_t *>(out) + STORAGE_RECORDS;
     AddListedRecords(ids, idsEnd, record);
 }
@@ -144,7 +145,7 @@ void CStorageBuildingRole::Slot5(game::simulation::ObjectBase *obj, uintptr_t *o
 void CStorageBuildingRole::SelectFootprint(game::simulation::ObjectBase *obj)
 {
     uint8_t kind = obj->byte20 & 0xF;
-    uint16_t word0C = obj->word0C;
+    uint16_t word0C = obj->type;
     uint32_t index = STORAGE_FOOTPRINT_KIND * kind + word0C;
     footprint = STORAGE_FOOTPRINTS + STORAGE_FOOTPRINT_SIZE * index;
     const uint32_t sector = ((uint32_t (CC_THISCALL *)(void *))0x004202D0)(obj);

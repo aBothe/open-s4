@@ -11,6 +11,8 @@
 #include "game/objects/ObjectBase.hpp"
 #include "game/map/CellObjectList.hpp"
 
+using game::simulation::ObjectFlags;
+
 /* the game's values and original functions still called (their stack cleanup as in the disassembly) */
 #define ANYWHERE_TYPE_ID     GAME_VAR(int, 0x006276C4)   /* the role's type id (slot 0) */
 #define ANYWHERE_POOL        ((void *)0x0068CF60)        /* the pile pool (the object of 0x41B5E0, see CPile.hpp) */
@@ -48,7 +50,7 @@ void CAnyWherePileRole::Attach(game::simulation::CPile *pile)
 {
     IPileRole::Attach(pile);                /* 0x41BFB0, the interface attach */
     PILE_VT_SLOT26(pile);                   /* the pile's slot 26; the result is not used */
-    pile->field14 |= 0x100;                 /* or dh, 1: bit 8 of the pile's dword at +0x14 */
+    pile->AddFlag(ObjectFlags::Visible);                 /* or dh, 1: bit 8 of the pile's dword at +0x14 */
     pile->roleType = 3;                     /* +0x48 of the pile: the role type of an any-where pile */
     pile->flag50 = 1;
     if (PILE_VT_GETBYTE21(pile) != 0) {

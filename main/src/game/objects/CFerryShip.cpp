@@ -14,17 +14,18 @@
 #include "game/map/Landscape.hpp"
 #include "game/objects/DrawRecordConstants.hpp"
 
+using game::simulation::ObjectFlags;
+
 namespace game::simulation {
 
 /* the state word at +0x14 and its bit that selects the frame store (test ah, 2 = mask 0x200) */
-#define FERRY_FRAME_FLAG          0x00000200u
 /* the frame byte of the ferry ship and the address of the returned result */
 
 void *CFerryShip::StepAndDraw()
 {
     Step();
-    const uint32_t state = static_cast<uint32_t>(field14);
-    if (state & FERRY_FRAME_FLAG) {
+    const ObjectFlags state = this->flags;
+    if (Any(state & ObjectFlags::Selected)) {
         GAME_VAR(uint8_t, draw::kFrameByte) = (uint8_t)HealthFrame();
     }
     return (void *)(uintptr_t)draw::kRecordBlock;
@@ -137,7 +138,7 @@ void CFerryShip::NotifyUnflagged(uint32_t id)
     if (obj == nullptr) {
         return;
     }
-    if (static_cast<uint32_t>(obj->field14) & 0x3000000u) {
+    if (obj->HasFlag(ObjectFlags::Bit24 | ObjectFlags::Bit25)) {
         return;
     }
     void *const *const vtable = *reinterpret_cast<void *const *const *>(this);
@@ -163,11 +164,11 @@ void CFerryShip::ReportFlaggedEntries(void *target)
         if (obj == nullptr) {
             continue;
         }
-        if ((static_cast<uint32_t>(obj->field14) & 0x3000000u) == 0u) {
+        if (obj->HasNoFlag(ObjectFlags::Bit24 | ObjectFlags::Bit25)) {
             continue;
         }
         void *const *const vtable = *reinterpret_cast<void *const *const *>(target);
-        reinterpret_cast<EntryFn>(vtable[0])(target, static_cast<uint32_t>(obj->kind), obj->word0C);
+        reinterpret_cast<EntryFn>(vtable[0])(target, static_cast<uint32_t>(obj->kind), obj->type);
     }
 }
 
@@ -282,7 +283,7 @@ constexpr uintptr_t kFerryCompact = 0x00466C70;      /* thiscall; ret 0 */
 void game::simulation::CFerryShip::ProcessEntries()
 {
     char *self = reinterpret_cast<char *>(this);
-    if (static_cast<uint32_t>(field14) & 0x4000000u)
+    if (this->HasFlag(ObjectFlags::OutOfAction))
         return;
     int32_t cellA = 0;
     int32_t cellB = 0;

@@ -10,6 +10,8 @@
 #include "game/objects/BuildOverRule.hpp"
 #include "resources/CGfxManager.hpp"
 
+using game::simulation::ObjectFlags;
+
 namespace game::simulation {
 
 #define STONE_VTBL        ((void *)0x005C2CF4)                 /* CStone */
@@ -115,9 +117,9 @@ uint32_t game::simulation::CStone::StepAndDraw()
     resources::CGfxManager *manager = static_cast<resources::CGfxManager *>(GAME_VAR(void *, 0x00A32A1C));
     S4R_GfxGetObjectImage(manager, reinterpret_cast<resources::GfxImage *>(uintptr_t(draw::kRecordBlock)), deco->word26, 0, byte21);
     GAME_VAR(uint8_t, draw::kKind) = 0x10;
-    const int flags = field14 & 0x80100;
+    const ObjectFlags flags = this->flags & (ObjectFlags::Visible | ObjectFlags::Hidden);
     GAME_VAR(uint8_t, draw::kStateKind) = 0;
-    GAME_VAR(uint8_t, draw::kFlag) = (flags == 0x100) ? 1 : 0;
+    GAME_VAR(uint8_t, draw::kFlag) = (flags == ObjectFlags::Visible) ? 1 : 0;
     return draw::kRecordBlock;
 }
 

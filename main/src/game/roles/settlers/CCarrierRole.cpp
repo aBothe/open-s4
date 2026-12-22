@@ -32,6 +32,8 @@
 #include "game/roles/piles/PileConstants.hpp"
 #include "game/objects/CBuilding.hpp"
 
+using game::simulation::ObjectFlags;
+
 using game::simulation::CObjectList;
 
 #define CARRIER_CELL_OBJECTS PILE_CELL_IDS    /* cell -> object id (neighbours of the search) */
@@ -45,7 +47,6 @@ using game::simulation::CObjectList;
 #define CARRIER_TASK_SUB     0xD
 
 /* settler flag bits (ObjectBase::field14) */
-#define CARRIER_SETTLER_FLAG_TASK 0x100000
 
 /* original functions still called (their stack cleanup as in the disassembly) */
 #define ORIG_4466C0  ((void (CC_THISCALL *)(void *, game::simulation::ObjectBase *, int, int))0x004466C0)   /* ret 0xC: role; settler, a, b */
@@ -131,11 +132,11 @@ void CCarrierRole::Release16(game::simulation::ObjectBase *settler, int value)
     byte2C = 0;
 
     if (byte2D != 0) {
-        if (settler->field14 & 0x20) {
+        if (settler->HasFlag(ObjectFlags::Bit5)) {
             game::simulation::ObjectBase *obj = CObjectList::Instance()[word20];
             void *mgr = static_cast<game::simulation::CBuilding *>(obj)->role;
             ((void (CC_THISCALL *)(void *, int))VFUNC(mgr, 20))(mgr, (int)id);
-            if (settler->field14 & 0x20)
+            if (settler->HasFlag(ObjectFlags::Bit5))
                 ((void (CC_THISCALL *)(void *, int))VFUNC(obj, 16))(obj, (int)id);
             word20 = 0;
         }
@@ -253,7 +254,7 @@ enum class CarrierState : int {
 /* 0x445880 (thiscall, one argument: the settler; ret 4) */
 void CCarrierRole::LogicUpdate(game::simulation::ObjectBase *settler)
 {
-    MovingOf(settler).field14 &= 0xFFEFFFFFu;   /* clears the 0x100000 flag */
+    MovingOf(settler).RemoveFlag(ObjectFlags::Bit20);   /* clears the 0x100000 flag */
     game::roles::ISettlerRole::SetCursor(settler, MovingOf(settler).task->record);
 
     int st = (int8_t)state;
@@ -330,7 +331,7 @@ void CCarrierRole::LogicUpdate(game::simulation::ObjectBase *settler)
     case CarrierState::CarryToObject: {                           /* 0x445AFE: the object of the role's word +0x20 gets the settler (kinds 8 and 4) */
         if (word20 == 0)
             return;
-        MovingOf(settler).field14 &= ~0x100u;
+        MovingOf(settler).RemoveFlag(ObjectFlags::Visible);
         MovingOf(settler).action = game::EntityAction::InPlace;
         game::simulation::ObjectBase *obj = CObjectList::Instance()[word20];
         if (obj == NULL)

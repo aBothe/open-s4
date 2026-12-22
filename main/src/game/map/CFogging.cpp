@@ -21,6 +21,13 @@
 #include "game/objects/CBuilding.hpp"
 #include "game/CObjectList.hpp"
 
+using game::simulation::SettlerKind;
+
+using game::simulation::BuildingKind;
+
+using game::simulation::ObjectFlags;
+using game::simulation::ObjectKind;
+
 using game::simulation::CObjectList;
 using game::map::CFogging;
 using game::map::FogCell;
@@ -803,16 +810,17 @@ void CFogging::ObjectSightPass(int arg)
    object at +0x58 is set). Types 3, 5, 6 and 7 do nothing. The stamp needs the position x >= 2 and y >= 2. */
 void CFogging::ObjectSight(game::simulation::ObjectBase *obj, uint32_t owner)
 {
-    const uint8_t type = static_cast<uint8_t>(obj->kind);
-    const uint16_t word = obj->word0C;
-    const uint32_t flag14 = static_cast<uint32_t>(obj->field14);
+    const ObjectKind type = obj->kind;
+    const uint16_t word = obj->type;
+    const ObjectFlags flag14 = obj->flags;
     const uint32_t pos = static_cast<uint32_t>(static_cast<int>(obj->pos));
     const game::map::MapPosition at((int)pos);
     const int posX = at.X();
     const int posY = at.Y();
 
-    if (type == 8 && (word == 0x32 || word == 0x33)) {
-        if ((flag14 & 0x200000u) == 0)
+    if (type == ObjectKind::Building && (word == static_cast<uint16_t>(BuildingKind::Darktemple) ||
+                                         word == static_cast<uint16_t>(BuildingKind::Fortress))) {
+        if (!Any(flag14 & ObjectFlags::Bit21))
             return;
         SightRing(posX, posY, 0x19);
         return;
@@ -821,24 +829,24 @@ void CFogging::ObjectSight(game::simulation::ObjectBase *obj, uint32_t owner)
     const uint32_t bit = (1u << obj->OwnerPlayer()) >> 1;
     if ((owner & bit) == 0)
         return;
-    if ((flag14 & 0x2000000u) == 0)
+    if (!Any(flag14 & ObjectFlags::Bit25))
         return;
 
     uint32_t level;
     switch (type) {
-    case 1:
-        if ((flag14 & 0x0Fu) == 0 || (flag14 & 0x8000u) != 0)
+    case ObjectKind::Settler:
+        if (!Any(flag14 & ObjectFlags::ClassMask) || Any(flag14 & ObjectFlags::Held))
             return;
-        level = (word == 0x30) ? 0x19u : 0x0Fu;
+        level = (word == static_cast<uint16_t>(SettlerKind::Thief)) ? 0x19u : 0x0Fu;
         break;
-    case 2:
+    case ObjectKind::Vehicle:
         level = 0x19;
         break;
-    case 4:
+    case ObjectKind::VehicleAlt:
         level = 0x14;
         break;
-    case 8: {
-        const uint32_t index = (uint32_t)word - 0x1Fu;
+    case ObjectKind::Building: {
+        const uint32_t index = (uint32_t)word - static_cast<uint32_t>(BuildingKind::Shipyard);
         if (index > 0x11)
             return;
         const uint8_t kind = GAME_VAR(uint8_t, 0x0051AB14 + index);

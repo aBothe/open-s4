@@ -16,6 +16,8 @@
 #include "game/CSettlers.hpp"
 #include "resources/CGfxManager.hpp"
 
+using game::simulation::ObjectFlags;
+
 /* game globals and the original functions still called (their stack cleanup as in the disassembly) */
 #define BIGTEMPLE_TYPE_ID      GAME_VAR(int, 0x0062815C)   /* the role's type id (slot 0) */
 #define BIGTEMPLE_KIND         0x11                         /* the big temple's kind number (slot 28) */
@@ -41,7 +43,7 @@ namespace {
 uint8_t *BigTempleEntryFor(game::simulation::ObjectBase *obj)
 {
     unsigned kind = obj->byte20 & 0xF;
-    unsigned y = 83 * kind + obj->word0C;
+    unsigned y = 83 * kind + obj->type;
     return BuildingTypeEntry(y);
 }
 
@@ -85,7 +87,7 @@ IBuildingRole *CBigTempleRole::ScalarDeleting(unsigned flags)
 void CBigTempleRole::RunState(game::simulation::ObjectBase *obj)
 {
     /* the object's flag 0x200 makes the role call its slot 22 (the original SEH frame at 0x41EA20) with (obj, 1) first */
-    if ((obj->field14 & 0x200) != 0)
+    if (obj->HasFlag(ObjectFlags::Selected))
         ((void (CC_THISCALL *)(void *, void *, int))VFUNC(this, 22))(this, obj, 1);
 
     unsigned state = active;
@@ -104,7 +106,7 @@ void CBigTempleRole::RunState(game::simulation::ObjectBase *obj)
     if (state != 3)
         return;
 
-    if ((obj->field14 & 0x1000) != 0)
+    if (obj->HasFlag(ObjectFlags::Bit12))
         StartPlacement(obj);
     if (orders17C >= 10)
         return;
@@ -122,7 +124,7 @@ void CBigTempleRole::Animate(game::simulation::ObjectBase *obj, int value)
 {
     ((void (CC_THISCALL *)(void *, void *))VFUNC(this, 4))(this, obj);     /* the base step of the object (slot 4) */
     unsigned kind = obj->byte20 & 0xF;
-    unsigned word = obj->word0C;
+    unsigned word = obj->type;
     GetBuildingImage(BIGTEMPLE_GFX(), reinterpret_cast<void *>(static_cast<uintptr_t>(value)), kind, word, 1, &jobs[0]);     /* 0x586370: the job counters */
 }
 
@@ -132,7 +134,7 @@ void CBigTempleRole::Start(game::simulation::ObjectBase *obj)
     ORIG_ROLE_BASE_INIT(this, obj);                                       /* 0x42A160 */
     active = 3;
     ORIG_KIND_CALL(obj->byte20 >> 4);                                     /* 0x4B7480 */
-    if ((obj->field14 & 0x200) != 0)
+    if (obj->HasFlag(ObjectFlags::Selected))
         ((void (CC_THISCALL *)(void *, void *, int))VFUNC(this, 22))(this, obj, 0);
     obj->RegisterForLogicUpdate(BIGTEMPLE_TICKS_IDLE);
 }

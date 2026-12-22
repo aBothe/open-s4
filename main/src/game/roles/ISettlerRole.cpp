@@ -49,6 +49,10 @@
 #include "game/roles/piles/PileConstants.hpp"
 #include "game/objects/CBuilding.hpp"
 
+using game::simulation::SettlerKind;
+
+using game::simulation::ObjectFlags;
+
 using game::simulation::CObjectList;
 
 /* original functions called by the base release (the shared layer does not include the family headers, so they are
@@ -198,8 +202,6 @@ ISettlerRole &ISettlerRole::Load(msvc6::IStream &stream)
 
 /* settler flag bits used by the cursor copy: 0x800 is set for the record kinds listed in CursorKindFlagged (its meaning is
    not known), 0x100 when the record's byte +0x14 is non-zero (its meaning is not known either) */
-#define SETTLER_FLAG_0800        0x800
-#define SETTLER_FLAG_0100        0x100
 
 /* the cursor record's kinds (byte +4) that set the 0x800 flag of the settler */
 static bool CursorKindFlagged(uint8_t kind)
@@ -220,9 +222,9 @@ void ISettlerRole::SetCursor(game::simulation::ObjectBase *settler, const game::
 {
     /* the 0x800 flag of the settler, by the record's kind */
     if (CursorKindFlagged(record.type))
-        settler->field14 |= SETTLER_FLAG_0800;
+        settler->AddFlag(ObjectFlags::Bit11);
     else
-        settler->field14 &= ~SETTLER_FLAG_0800;
+        settler->RemoveFlag(ObjectFlags::Bit11);
     MovingOf(settler).stepRemaining = 0;
     stepX = (int16_t)record.x;
     stepY = (int16_t)record.y;
@@ -233,9 +235,9 @@ void ISettlerRole::SetCursor(game::simulation::ObjectBase *settler, const game::
 
     /* the 0x100 flag of the settler, by the record's byte +0x14 */
     if (record.visible != 0)
-        settler->field14 |= SETTLER_FLAG_0100;
+        settler->AddFlag(ObjectFlags::Visible);
     else
-        settler->field14 &= ~SETTLER_FLAG_0100;
+        settler->RemoveFlag(ObjectFlags::Visible);
 
     /* the object of the role's target (word +0x20): when the record has an object of its own and the object is of kind 8 */
     uint8_t kindObj = record.trigger;
@@ -432,7 +434,7 @@ uint8_t ISettlerRole::ReleaseBase(game::simulation::ObjectBase *settler, int val
     }
 
     /* the original calls ObjectBase::CellIndex here and discards the result (a pure computation: left out) */
-    if ((settler->field14 & 0xF) == 0) {
+    if (settler->FlagClass() == 0) {
         if (::game::map::TileRecord::At(SETTLER_CELL_IDS[settler->CellIndex()]).OwningPlayer() != (uint32_t)(settler->byte20 >> 4)) {
             /* mismatch: the settler becomes a flee role (the role's memory is 0x2C bytes) */
             void *mem = operator new(0x2C);
@@ -441,9 +443,9 @@ uint8_t ISettlerRole::ReleaseBase(game::simulation::ObjectBase *settler, int val
             return 1;
         }
         uint16_t cellId = SETTLER_CELL_IDS[settler->CellIndex()];
-        if ((settler->field14 & 0x40) == 0) {
+        if (settler->HasNoFlag(ObjectFlags::InCellList)) {
             game::ecosector::CEcoSector *sector = SETTLER_SECTORS[::game::map::TileRecord::At(cellId).EcoSector()];
-            sector->Push(settler->word0C, settler->id);
+            sector->Push(settler->type, settler->id);
         }
     }
 
@@ -571,7 +573,7 @@ void ISettlerRole::WalkStep(game::simulation::ObjectBase *settler)
     }
 
     /* 0x458EAD: the flag nibble of the settler selects the logic flag (CLogic +0x34) */
-    if ((1u << (settler->field14 & 0xF)) & 0x3C) {
+    if ((1u << settler->FlagClass()) & 0x3C) {
         game::simulation::CLogic *logic = game::simulation::CLogic::Current();
         *(int *)((uint8_t *)logic + 0x34) = 1;
     }
@@ -689,7 +691,7 @@ void ISettlerRole::StartWalkTasks(game::simulation::ObjectBase *settler, game::s
     /* the Gfx sequence: the first job of the settler's race and sequence word, then its frame count */
     resources::CGfxManager *gfx = reinterpret_cast<resources::CGfxManager *>(GAME_VAR(void *, 0x00A32A1C));
     int race = MovingOf(settler).byte20 & 0xF;
-    unsigned first = S4R_GfxSettlerFirstJob(gfx, race, MovingOf(settler).word0C);
+    unsigned first = S4R_GfxSettlerFirstJob(gfx, race, MovingOf(settler).type);
     unsigned frames = S4R_GfxSettlerFrames(gfx, race, static_cast<int>(first), 2);
 
     /* the first record (type 7), the rest of it zero */
@@ -860,8 +862,6 @@ ISettlerRole *ISettlerRole::ScalarDeleting(unsigned flags)
 #define SETTLER_STEP_CELLS      GAME_VAR(uint8_t *, 0x00681E04)
 #define STEP_FLAG_RELEASE_STEP  0x20   /* slot 9 */
 #define STEP_FLAG_RELEASE       0x40   /* slot 16 with -1 */
-#define STEP_JOB_WALK_A         1      /* the settler jobs (word +0x0C) whose duration depends on the cell */
-#define STEP_JOB_WALK_B         0x3C
 
 void ISettlerRole::BaseStepBody(game::simulation::ObjectBase *settler)
 {
@@ -881,7 +881,7 @@ void ISettlerRole::BaseStepBody(game::simulation::ObjectBase *settler)
     }
     MovingOf(settler).stepRemaining = 0xFF;
     duration = 9;
-    if (settler->word0C == STEP_JOB_WALK_A || settler->word0C == STEP_JOB_WALK_B) {
+    if (settler->settlerKind == SettlerKind::Carrier || settler->settlerKind == SettlerKind::Donkey) {
         const game::map::MapPosition at(settler->pos);
         const int cell = at.Y() * game::map::Landscape::Get().Size() + (uint16_t)at.X();
         const unsigned kind = SETTLER_STEP_CELLS[cell] & 7;

@@ -20,17 +20,18 @@
 #include "game/objects/CBuilding.hpp"
 #include "game/CObjectList.hpp"
 
+using game::simulation::ObjectFlags;
+
 namespace game::simulation {
 
 /* the bit of the state word (field14) that selects the frame store (test ah, 4 = mask 0x400) */
-#define TRANSPORT_FRAME_FLAG      0x00000400u
 /* the frame byte of the transport ship and the address of the returned result */
 
 void *CTransportShip::StepAndDraw()
 {
     Step();
-    const uint32_t state = static_cast<uint32_t>(field14);
-    if (state & TRANSPORT_FRAME_FLAG) {
+    const ObjectFlags state = this->flags;
+    if (Any(state & ObjectFlags::SelectedAux)) {
         GAME_VAR(uint8_t, draw::kFrameByte) = (uint8_t)HealthFrame();
     }
     return (void *)(uintptr_t)draw::kRecordBlock;
@@ -146,7 +147,7 @@ uint32_t game::simulation::CTransportShip::ConsumeCountForKey(uint32_t key, uint
             slot.key = 0;
         remaining -= taken;
     }
-    if ((static_cast<uint32_t>(field14) & 0x400u) != 0)
+    if (this->HasFlag(ObjectFlags::SelectedAux))
         ((void (CC_THISCALL *)(void *, int))VFUNC(this, 37))(this, 1);
     return static_cast<uint32_t>(remaining);
 }
@@ -185,7 +186,7 @@ void game::simulation::CTransportShip::DrainAllKeys()
         if (total != 0)
             ConsumeCountForKey(key, total);
     }
-    field14 = static_cast<int>(static_cast<uint32_t>(field14) & 0xFFFCFFFFu);
+    this->RemoveFlag(ObjectFlags::Bit16 | ObjectFlags::Bit17);
 }
 
 /* 0x468A40 (thiscall, no arguments; ret 0). See CTransportShip.hpp. The name is a guess. */
@@ -369,7 +370,7 @@ void game::simulation::CTransportShip::StepTimerAndWalker()
         timerA4 = clock;
     }
 
-    if (static_cast<uint32_t>(field14) & 0x400u) {
+    if (this->HasFlag(ObjectFlags::SelectedAux)) {
         ((void(CC_THISCALL *)(void *, uint32_t))VFUNC(this, 37))(this, 1u);
     }
 

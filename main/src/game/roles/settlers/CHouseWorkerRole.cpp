@@ -26,6 +26,10 @@
 #include "game/EntityTaskList.hpp"
 #include "game/objects/CBuilding.hpp"
 
+using game::simulation::SettlerKind;
+
+using game::simulation::ObjectFlags;
+
 using game::simulation::CObjectList;
 
 /* states of the role (its byte at +0x04): the case labels of the original; the names are guesses */
@@ -143,7 +147,7 @@ void CHouseWorkerRole::LogicUpdate(game::simulation::ObjectBase *settler)
     case HOUSE_STATE_OBJECT: {
         if (!CheckGoal(settler))
             return;
-        MovingOf(settler).field14 &= ~0x100u;   /* and bh, 0xfe: bit 0x100 of the settler's flags */
+        MovingOf(settler).RemoveFlag(ObjectFlags::Visible);   /* and bh, 0xfe: bit 0x100 of the settler's flags */
         MovingOf(settler).action = game::EntityAction::InPlace;
         walkX = 0.0f;
         walkY = 0.0f;
@@ -210,7 +214,7 @@ void CHouseWorkerRole::WalkTarget(game::simulation::ObjectBase *settler)
 void CHouseWorkerRole::HandleEvent(game::simulation::ObjectBase *settler, RoleEvent *ev)
 {
     unsigned kind = settler->byte20 & 0xF;
-    unsigned word0C = settler->word0C;
+    unsigned word0C = settler->type;
 
     switch (ev->type) {
     case HOUSE_EVENT_OBJECT: {
@@ -244,7 +248,7 @@ void CHouseWorkerRole::HandleEvent(game::simulation::ObjectBase *settler, RoleEv
 
     default:
         /* other events: the settler is passed on unless it was already converted into a goal */
-        if ((settler->field14 & SETTLER_FLAG_HANDLED) == 0) {
+        if (settler->HasNoFlag(ObjectFlags::EventHandled)) {
             S4R_Trace(TEXT_UNKNOWN_EVENT, ev->type);
             settler->RegisterForLogicUpdate(1);
         }
@@ -377,7 +381,7 @@ void CHouseWorkerRole::TickStep(game::simulation::ObjectBase *settler)
             return;
         }
         if (st == 1) {
-            if (settler->word0C == 0x14) {
+            if (settler->settlerKind == SettlerKind::Healer) {
                 game::simulation::ObjectBase *obj = CObjectList::Instance()[word22];
                 if (obj != NULL && obj->kind == game::simulation::ObjectKind::Settler)
                     ((void (CC_THISCALL *)(void *, int))VFUNC(obj, 6))(obj, -1);
@@ -422,7 +426,7 @@ void CHouseWorkerRole::TickStep(game::simulation::ObjectBase *settler)
             ReleaseStep(settler);
             return;
         }
-        if (st == 4 && settler->word0C == 0xF) {
+        if (st == 4 && settler->settlerKind == SettlerKind::Smith) {
             game::simulation::ObjectBase *obj = CObjectList::Instance()[word20];
             void *mgr = static_cast<game::simulation::CBuilding *>(obj)->role;
             entity = static_cast<game::roles::TypedBuildingRole *>(mgr)->byte17C;

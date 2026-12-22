@@ -40,6 +40,8 @@
 #include "game/objects/ObjectKind.hpp"
 #include "game/CObjectList.hpp"
 
+using game::simulation::ObjectFlags;
+
 static_assert(EVENT_GAME_RESULT == (unsigned)::game::states::game::GameEventType::GameResult,
               "EVENT_GAME_RESULT (CStateGame.hpp) and GameEventType::GameResult must match");
 
@@ -183,7 +185,7 @@ static void OnPlayerLeft(const CEvn_Event *ev)
             continue;
         for (::game::simulation::CBuilding *o = ObjectIfBuilding(CBuildingLists::Instance().FirstObject((int)ev->wParam, kind)); o;
              o = ObjectIfBuilding(o->nextInList)) {
-            if (o->field14 & 0x1000) {
+            if (o->HasFlag(ObjectFlags::Bit12)) {
                 ::game::roles::IBuildingRole *role = o->role;
                 ((void (CC_THISCALL *)(void *))VFUNC(role, 8))(role);
             }

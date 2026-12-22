@@ -32,6 +32,8 @@
 #include "game/objects/MovingEntity.hpp"
 #include "game/objects/ObjectKind.hpp"
 
+using game::simulation::ObjectFlags;
+
 using game::simulation::CObjectList;
 
 namespace game {
@@ -44,7 +46,7 @@ void CInputProcessor::RemoveId(int id)
     }
     simulation::ObjectBase *obj = CObjectList::Instance()[id];
     if (obj != nullptr) {
-        obj->field14 &= ~(CInputProcessor::kFieldSelected | CInputProcessor::kFieldSelectionAux);
+        obj->RemoveFlag(ObjectFlags::Selected | ObjectFlags::SelectedAux);
     }
     uint16_t *first = selectedIds.first;
     if (first == nullptr) {
@@ -91,7 +93,7 @@ void CInputProcessor::ClearIds()
         if (obj == nullptr) {
             continue;
         }
-        obj->field14 &= ~(CInputProcessor::kFieldSelected | CInputProcessor::kFieldSelectionAux);
+        obj->RemoveFlag(ObjectFlags::Selected | ObjectFlags::SelectedAux);
         if (obj->kind == simulation::ObjectKind::Building) {
             game::roles::IBuildingRole *role = static_cast<simulation::CBuilding *>(obj)->role;
             ((void (CC_THISCALL *)(void *))VFUNC(role, 12))(role); /* slot 12: NoOpSlot12 in the base role */
@@ -122,7 +124,7 @@ bool CInputProcessor::SelectKindInSector(int kind, uint32_t sector)
         }
         const uint16_t cellWord = cells[obj->CellIndex()];
         if (game::map::TileRecord::At(cellWord).Sector() == sector) {
-            obj->field14 |= static_cast<int>(kFieldSelected);
+            obj->AddFlag(ObjectFlags::Selected);
             selectedIds.PushBack(static_cast<uint16_t>(id));
             added = true;
             if (selectedIds.Size() >= static_cast<unsigned>(kMaxSelected)) {
@@ -370,7 +372,7 @@ void CC_STDCALL S4R_CInputProcessor_RemoveAndKill46C350(uint32_t objectId)
     const game::simulation::ObjectKind kind = obj->kind;
     if (kind != game::simulation::ObjectKind::VehicleAlt && kind != game::simulation::ObjectKind::Vehicle)
         return;
-    if ((static_cast<uint32_t>(obj->field14) & (game::CInputProcessor::kFieldSelected | game::CInputProcessor::kFieldSelectionAux)) != 0)
+    if (obj->HasFlag(ObjectFlags::Selected | ObjectFlags::SelectedAux))
         S4R_CInputProcessor_RemoveId(&game::CInputProcessor::Instance(), static_cast<int>(objectId));
     const uint32_t mgr = *reinterpret_cast<const uint32_t *>(0x00A32A2Cu);
     ((void(CC_THISCALL *)(void *, uint32_t, uint32_t))0x00476070u)(reinterpret_cast<void *>(static_cast<uintptr_t>(mgr)), objectId, 0u);

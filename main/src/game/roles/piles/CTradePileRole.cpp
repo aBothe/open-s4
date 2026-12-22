@@ -74,7 +74,7 @@ void CTradePileRole::Slot4(game::simulation::CPile *pile)
     if (index <= 0)
         return;
     game::simulation::ObjectBase *entry = reinterpret_cast<game::simulation::ObjectBase *>(CObjectList::Instance()[index]);
-    if (entry->word0C != TRADE_ENTRY_KIND_WORD)
+    if (entry->type != TRADE_ENTRY_KIND_WORD)
         return;
     uint32_t sectorIndex = ORIG_4202D0(entry);
     ORIG_49AB10(PILE_TARGET_TABLE[sectorIndex], index, pile->id);

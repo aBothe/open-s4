@@ -42,6 +42,8 @@
 #include "game/CSettlers.hpp"
 #include "game/EntityAction.hpp"
 
+using game::simulation::ObjectFlags;
+
 namespace game::simulation {
 
 #define CSETTLER_VTBL     ((void *)0x005C8238)   /* CSettler */
@@ -55,8 +57,8 @@ CSettler *CSettler::ConstructForLoad(uint16_t word0C, int id)
     role = 0;
     stepRemaining = 0;
     kind = ObjectKind::None;
-    field14 &= 0xFFFCD6FF;
-    this->word0C = word0C;
+    this->RemoveFlag(ObjectFlags::Visible | ObjectFlags::Bit11 | ObjectFlags::Selectable | ObjectFlags::Bit16 | ObjectFlags::Bit17);
+    this->type = word0C;
     action = game::EntityAction::Walk;
     vtbl = CSETTLER_VTBL;
     return this;
@@ -97,7 +99,7 @@ CSettler *CSettler::CreateAndPlace(unsigned x, unsigned y, unsigned subType, uns
     stepRemaining = 0;
     pos = game::map::MapPosition::Pack(x, y);
     kind = ObjectKind::Settler;
-    word0C = (uint16_t)subType;
+    this->type = (uint16_t)subType;
 
     heading = static_cast<game::map::Heading>(game::CGameType::Current()->random.Next() % 6);
 
@@ -110,12 +112,11 @@ CSettler *CSettler::CreateAndPlace(unsigned x, unsigned y, unsigned subType, uns
     unsigned healthIndex = 11u * subType + 770u * nibble;
     health = *(uint8_t *)(0x0072E14A + healthIndex * 4);
 
-    uint32_t flags = ((uint32_t)field14 & 0xFFFFD7FFu) | 0x02001100u;
-    field14 = (int)flags;
-    flags |= *(uint8_t *)(0x0072E0B4 + subType);
-    field14 = (int)flags;
+    RemoveFlag(ObjectFlags::Bit11 | ObjectFlags::Selectable);
+    AddFlag(ObjectFlags::Visible | ObjectFlags::Bit12 | ObjectFlags::Bit25);
+    AddFlag(static_cast<ObjectFlags>(*(uint8_t *)(0x0072E0B4 + subType)));
 
-    if ((flags & 0x0F) == 0) {
+    if (FlagClass() == 0) {
         unsigned cell = CellIndex();
         uint16_t cellWord = ((uint16_t *)*(void **)0x00681DFC)[cell];
         unsigned sectorId = ::game::map::TileRecord::At(cellWord).EcoSector();
@@ -172,11 +173,12 @@ CSettler *CSettler::Create(unsigned x, unsigned y, unsigned typeIndex, uint8_t o
 
     uint8_t al = (uint8_t)(typeIndex << 4) | (uint8_t)(byte20 & 0xF);
     kind = ObjectKind::Settler;
-    word0C = 0x45;
+    this->type = 0x45;
     byte20 = al;
     unsigned table = static_cast<unsigned>(::game::PlayerTable::Get().Field(typeIndex, 0));
     al = (uint8_t)((al & 0xF0) | (uint8_t)table);
-    field14 = (int)(((unsigned)field14 & 0xFFFDD6FF) | 0x201000D);
+    this->RemoveFlag(ObjectFlags::Visible | ObjectFlags::Bit11 | ObjectFlags::Selectable | ObjectFlags::Bit17);
+    this->AddFlag(ClassValue(0xDu) | ObjectFlags::Bit16 | ObjectFlags::Bit25);
     byte20 = al;
     action = game::EntityAction::InPlace;
 
@@ -262,19 +264,17 @@ void *CC_CDECL S4R_CSettler_AllocBlock(int size) { return game::simulation::CSet
 
 namespace game::simulation {
 
-#define SETTLER_FLAG_SKIP_LOGIC  0x4000000u  /* field14 bit 26: no logic work this tick */
-#define SETTLER_FLAG_ROLE_FIRST  0x80u       /* field14 bit 7: the role's slot 15 runs first, once */
 #define SETTLER_ROLE_SLOT_FIRST  15          /* the role's slot 15: takes the settler; a nonzero answer ends the tick */
 #define SETTLER_ROLE_SLOT_STEP   6           /* the role's slot 6: the role's step of the tick */
 
 /* 0x454510 */
 void CSettler::LogicUpdate()
 {
-    uint32_t flags = static_cast<uint32_t>(field14);
-    if ((flags & SETTLER_FLAG_SKIP_LOGIC) != 0)
+    const ObjectFlags flags = this->flags;
+    if (Any(flags & ObjectFlags::OutOfAction))
         return;
-    if ((flags & SETTLER_FLAG_ROLE_FIRST) != 0) {
-        field14 = static_cast<int>(flags & ~SETTLER_FLAG_ROLE_FIRST);
+    if (Any(flags & ObjectFlags::RoleFirst)) {
+        RemoveFlag(ObjectFlags::RoleFirst);
         if (((uint8_t (CC_THISCALL *)(void *, CSettler *))VFUNC(role, SETTLER_ROLE_SLOT_FIRST))(role, this) != 0)
             return;
     }
@@ -338,7 +338,7 @@ namespace game::simulation {
 void CSettler::AssignFleeRole(unsigned ownsArg, game::roles::ISettlerRole *roleArg)
 {
     /* the early-out: the settler's flag 0x4000000 (word +0x14) makes the change only release the new role */
-    if (static_cast<uint32_t>(field14) & 0x4000000)
+    if (this->HasFlag(ObjectFlags::OutOfAction))
     {
         if ((ownsArg & 0xFF) && roleArg)
             ((void (CC_THISCALL *)(void *, int))VFUNC(roleArg, 2))(roleArg, 1);
@@ -414,7 +414,7 @@ int32_t CC_THISCALL S4R_CSettler_ReturnGlobal62A044(game::simulation::CSettler *
 uint8_t game::simulation::CSettler::HealthCap()
 {
     const unsigned nibble = byte20 & 0x0Fu;
-    const unsigned entry = 11u * word0C + 770u * nibble;
+    const unsigned entry = 11u * this->type + 770u * nibble;
     return *reinterpret_cast<const uint8_t *>(CSETTLER_HEALTH_CAP_TABLE + entry * 4u);
 }
 

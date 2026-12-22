@@ -14,6 +14,8 @@
 #include "game/objects/ObjectBase.hpp"
 #include "game/CObjectList.hpp"
 
+using game::simulation::ObjectFlags;
+
 /* game globals and original functions */
 #define MILITARY_TYPE_ID     GAME_VAR(int, 0x006291E4)              /* the role's type id (slot 0) */
 #define MILITARY_KIND        0xA                                     /* the military building's kind number (slot 28) */
@@ -152,7 +154,7 @@ int32_t CMilitaryBuildingRole::Slot27(int32_t size)
     if (count <= 0)
         return 0;
     game::simulation::ObjectBase *object = game::simulation::CObjectList::Instance()[ownerId];
-    if (object != nullptr && static_cast<int>(object->kind) == 8 && (object->field14 & 0x4000000) == 0) {
+    if (object != nullptr && static_cast<int>(object->kind) == 8 && object->HasNoFlag(ObjectFlags::OutOfAction)) {
         const int32_t difference = static_cast<int32_t>(object->health) - count;
         if (difference > 0)
             ((void (CC_THISCALL *)(void *, int32_t, int32_t))0x00432AE0)(this, difference, 0);

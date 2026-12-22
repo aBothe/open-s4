@@ -15,6 +15,8 @@
 #include "game/info/CSoldierInfo.hpp"
 #include "engine/IEventEngine.hpp"
 
+using game::simulation::SettlerKind;
+
 namespace game::info {
 
 /* 0x004A8FA0 (no arguments; ret): the constructor. Original order: clear +0x04, then the vtable store at +0x00. */
@@ -54,8 +56,8 @@ uint32_t CSoldierInfo::Command(CSoldierInfo *record, uint32_t flag)
         if (object == nullptr || object->kind != game::simulation::ObjectKind::Settler) {
             continue;
         }
-        const uint32_t type = object->word0C;
-        const uint32_t cls = type - 0x1Du;
+        const uint32_t type = object->type;
+        const uint32_t cls = type - static_cast<uint32_t>(SettlerKind::Swordsman_01);
         if (cls > 0x22u) {
             continue;
         }

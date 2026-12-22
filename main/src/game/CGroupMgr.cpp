@@ -4,6 +4,8 @@
 #include "io/stream/CMemStream.hpp"
 #include "game/CObjectList.hpp"
 
+using game::simulation::SettlerKind;
+
 /* the entries are 204 bytes (0xCC) apart from +0x68 */
 int32_t CGroupMgr::ValueAt68(uint32_t a, uint32_t b)
 {
@@ -116,7 +118,7 @@ bool CGroupMgr::AddWord(uint32_t group, uint32_t index, uint32_t kind)
     if (*count >= 0x64)
         return false;
 
-    bool special = table->word0C == 0x2C && (static_cast<uint8_t>(table->kind) & 1) != 0;
+    bool special = table->settlerKind == SettlerKind::Squadleader && (static_cast<uint8_t>(table->kind) & 1) != 0;
     if (!special) {
         uint32_t result = reinterpret_cast<ResultFn>(VFUNC(table, 23))(table, bit);
         if ((bit & result) == 0)
@@ -179,7 +181,7 @@ bool CGroupMgr::RemoveWord(uint32_t group, uint32_t index, uint32_t kind)
         }
     }
 
-    bool special = table->word0C == 0x2C && (static_cast<uint8_t>(table->kind) & 1) != 0;
+    bool special = table->settlerKind == SettlerKind::Squadleader && (static_cast<uint8_t>(table->kind) & 1) != 0;
     if (!special) {
         typedef void(CC_THISCALL * SlotFn)(void *, uint32_t);
         reinterpret_cast<SlotFn>(VFUNC(table, 24))(table, bit);

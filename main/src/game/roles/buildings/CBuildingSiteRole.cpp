@@ -12,6 +12,10 @@
 #include "game/roles/buildings/BuildingConstants.hpp"
 #include "game/objects/CBuilding.hpp"
 
+using game::simulation::SettlerKind;
+
+using game::simulation::ObjectFlags;
+
 using game::simulation::CObjectList;
 
 /* game globals and originals */
@@ -254,7 +258,8 @@ void CBuildingSiteRole::Slot6(game::simulation::ObjectBase *obj)
     field1A0 = divisor;
     field1A4 = 0x1FFFE / divisor;
 
-    obj->field14 = (obj->field14 & 0xFDFFFFFFu) | 0x1001000u;
+    obj->RemoveFlag(ObjectFlags::Bit25);
+    obj->AddFlag(ObjectFlags::Bit12 | ObjectFlags::Bit24);
     targetId = 0;
     ownerId = obj->id;
 
@@ -574,9 +579,9 @@ CC_THISCALL void S4R_CBuildingSiteRole_SetSiteSlotAndSize(game::roles::buildings
 void game::roles::buildings::CBuildingSiteRole::DecrementCountersOf(uint32_t id)
 {
     game::simulation::ObjectBase *object = CObjectList::Instance()[id];
-    if (object->word0C == 2)
+    if (object->settlerKind == SettlerKind::Digger)
         --counter18D;
-    else if (object->word0C == 3 && counter191 != 0)
+    else if (object->settlerKind == SettlerKind::Builder && counter191 != 0)
         --counter191;
 }
 

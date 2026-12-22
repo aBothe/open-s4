@@ -24,6 +24,8 @@
 #include "game/CTextMsgHandler.hpp"
 #include "game/objects/DrawRecordConstants.hpp"
 
+using game::simulation::ObjectFlags;
+
 namespace game::simulation {
 
 /* the two flags of the step (bytes): either one runs the helper 0x470E50 (their names are not known) */
@@ -110,15 +112,15 @@ void *CShip::Step()
     GAME_VAR(uint8_t, draw::kDirection) = static_cast<uint8_t>(heading);
     GAME_VAR(uint8_t, draw::kByte45) = stepRemaining;
     GAME_VAR(uint8_t, draw::kKind) = 2;
-    const uint32_t state = static_cast<uint32_t>(field14);
-    GAME_VAR(uint8_t, draw::kFlag) = (uint8_t)(((state & 0x00080100u) == 0x100u) ? 1 : 0);
-    if (state & 0x00000200u) {
+    const ObjectFlags state = this->flags;
+    GAME_VAR(uint8_t, draw::kFlag) = (uint8_t)(((state & (ObjectFlags::Visible | ObjectFlags::Hidden)) == ObjectFlags::Visible) ? 1 : 0);
+    if (Any(state & ObjectFlags::Selected)) {
         GAME_VAR(uint8_t, draw::kStateKind) = 0x1B;
-    } else if (state & 0x00000400u) {
+    } else if (Any(state & ObjectFlags::SelectedAux)) {
         GAME_VAR(uint8_t, draw::kStateKind) = 0x59;
     }
     GAME_VAR(uint8_t, draw::kFrameByte) = 0; /* mov byte [0x732cac], 0 (0x4676F0): the frame byte itself, not the byte it holds */
-    if ((state & 0x02000000u) == 0) {
+    if (!Any(state & ObjectFlags::Bit25)) {
         const uint32_t product = (uint32_t)word7C
                                * (uint32_t)word78;
         GAME_VAR(uint32_t, draw::kDwordF4) = 0x0000FFFEu - product;
@@ -179,7 +181,7 @@ void game::simulation::CShip::ApplyCurrentRecord()
         return;
     case 3: {
         /* 0x467857 (kind 36): clears the flag 0x100 of field14, then 0x46C350 with the id, its object at 0x731EF8 (the address) */
-        field14 &= ~0x100;
+        this->RemoveFlag(ObjectFlags::Visible);
         ((void (CC_THISCALL *)(void *, unsigned))0x0046C350)(reinterpret_cast<void *>(0x00731EF8), static_cast<unsigned>(id));
         return;
     }

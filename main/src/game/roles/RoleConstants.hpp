@@ -39,9 +39,6 @@
 #define OBJECT_VT_GOAL           41   /* 0xA4: one argument (the settler's id) */
 
 /* settler flag bits (ObjectBase::field14) */
-#define SETTLER_FLAG_GOAL        0x2000       /* set by the goal events and the logic step */
-#define SETTLER_FLAG_TASK        0x100000     /* set for a goal of an object (cleared by the logic step) */
-#define SETTLER_FLAG_HANDLED     0x20000000   /* the event was converted into a goal (checked by the default case) */
 
 /* the cell byte bit cleared when a role releases its position: its meaning is not known (the original's `and cl, 0xDF`) */
 #define ROLE_CELL_BIT_RELEASE    0xDF

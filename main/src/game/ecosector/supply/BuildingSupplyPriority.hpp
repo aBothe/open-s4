@@ -9,6 +9,7 @@ namespace game::ecosector::supply {
 
 struct BuildingSupplyPriority {
     game::simulation::BuildingKind building;
+    uint16_t                       pad02;    /* the original stores the building as a dword */
     int                            priority;
 };
 

@@ -16,6 +16,10 @@
 #include "game/objects/ObjectBase.hpp"
 #include "game/CObjectList.hpp"
 
+using game::simulation::SettlerKind;
+
+using game::simulation::ObjectFlags;
+
 using game::simulation::CObjectList;
 
 /* the global pointer that the goal check reads (0x452DF0; not identified, no class yet): its dword at +8 is the
@@ -137,7 +141,7 @@ int ISelectableSettlerRole::AdjustForGoal(int value)
         return value;
     if (static_cast<uint32_t>(goal->serial) & 0x20000000u)
         return 0;
-    if (goal->field14 & 0x200000) {
+    if (goal->HasFlag(ObjectFlags::Bit21)) {
         uint8_t *scaleSource = *reinterpret_cast<uint8_t **>(ADJUST_SCALE_SOURCE);
         int32_t scale = *reinterpret_cast<int32_t *>(scaleSource + 8);
         value = static_cast<int32_t>(static_cast<uint32_t>(scale) * static_cast<uint32_t>(value)) >> 8;
@@ -145,7 +149,7 @@ int ISelectableSettlerRole::AdjustForGoal(int value)
     uint32_t kind = goal->byte20 & 0xF;
     if (kind == 3)
         value -= 1;
-    else if (goal->word0C == 0x2C)
+    else if (goal->settlerKind == SettlerKind::Squadleader)
         value -= *(reinterpret_cast<const uint8_t *>(GOAL_REDUCE_TABLE) + kind * GOAL_REDUCE_ROW);
     return value > 0 ? value : 1;
 }

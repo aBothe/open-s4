@@ -18,6 +18,8 @@
 #include "game/ai/sectors/CAINormalSectorAI.hpp"
 #include "game/ai/taskforce/CAITaskForce.hpp"
 
+using game::simulation::ObjectFlags;
+
 using game::ai::agents::CAIAgentSuicideMissions;
 
 

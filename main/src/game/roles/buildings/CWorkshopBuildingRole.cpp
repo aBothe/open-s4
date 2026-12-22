@@ -12,11 +12,12 @@
 #include "game/CObjectList.hpp"
 #include "game/objects/CPile.hpp"
 
+using game::simulation::ObjectFlags;
+
 /* game globals and original functions */
 #define WORKSHOP_TYPE_ID       GAME_VAR(int, 0x00629474)                /* the role's type id (slot 0) */
 #define WORKSHOP_GFX()         static_cast<::resources::CGfxManager *>(GAME_VAR(void *, 0x00A32A1C))  /* the graphics manager */
 #define WORKSHOP_KIND          5                                        /* the kind number of the workshop (slot 28) */
-#define WORKSHOP_OBJECT_FLAG_10 0x10                                    /* bit 0x10 of the object's field14 (slot 18) */
 
 namespace game {
 namespace roles {
@@ -226,9 +227,9 @@ void CWorkshopBuildingRole::SetIdsFlag10(int unused, uint8_t set)
     for (uint32_t i = 0; i < count; i++) {
         game::simulation::ObjectBase *object = game::simulation::CObjectList::Instance()[ids[i]];
         if (set != 0)
-            object->field14 |= WORKSHOP_OBJECT_FLAG_10;
+            object->AddFlag(ObjectFlags::Marked);
         else
-            object->field14 &= ~WORKSHOP_OBJECT_FLAG_10;
+            object->RemoveFlag(ObjectFlags::Marked);
     }
 }
 

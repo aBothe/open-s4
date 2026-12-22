@@ -58,7 +58,7 @@ void CAnimalRanchRole::Slot6(game::simulation::ObjectBase *object)
     soundSlots[0].active = 1;
     soundSlots[0].mode = 0;
     const int kind = object->byte20 & 0xF;
-    const int id = object->word0C;
+    const int id = object->type;
     const int job = ((int (CC_THISCALL *)(void *, int, int))0x00586090)(GAME_VAR(void *, 0x00A32A1C), kind, id);
     jobs[0].job = (uint32_t)(job + flag190 + 1);
     const int cellA = ((int (CC_THISCALL *)(void *))0x00420290)(object);

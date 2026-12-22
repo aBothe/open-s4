@@ -10,6 +10,10 @@
 #include "game/astar/RangeCells.hpp"
 #include "game/astar/AStarTiling.hpp"
 
+using game::simulation::BuildingKind;
+
+using game::simulation::ObjectFlags;
+
 namespace game::astar {
 
 namespace {
@@ -57,7 +61,7 @@ void RangeTally::Count(uint32_t *out, int32_t x, int32_t y, int32_t radius, int3
         uint32_t id = *reinterpret_cast<const uint16_t *>(0x009A4690 + 20 * block);
         while (id != 0) {
             const game::simulation::ObjectBase *o = ObjectOfId(id);
-            const uint32_t type = static_cast<uint32_t>(o->field14) & 0xF;
+            const uint32_t type = o->FlagClass();
             if (((1u << type) & 0x3Cu) != 0) {
                 const uint32_t pos = static_cast<uint32_t>(static_cast<int>(o->pos));
                 const int32_t row = static_cast<int32_t>(pos) >> 16;
@@ -71,7 +75,7 @@ void RangeTally::Count(uint32_t *out, int32_t x, int32_t y, int32_t radius, int3
                         const uint32_t own = g == static_cast<uint32_t>(player) ? 1u : 0u;
                         const uint32_t idx = own + 2u * notAlly;
                         slot[kSlotCount0 + idx] += 1;
-                        const uint32_t kind = o->word0C;
+                        const uint32_t kind = o->type;
                         int32_t w = static_cast<int32_t>(*reinterpret_cast<const uint32_t *>(0x009B8B90 + 4 * kind) << 4);
                         if (dist > 12)
                             w /= dist;
@@ -117,7 +121,7 @@ void RangeTally::CountLinked(uint32_t *out, int32_t x, int32_t y, int32_t radius
         while (id != 0) {
             const game::simulation::ObjectBase *obj = ObjectOfId(id);
             at(0x3C) = static_cast<uint32_t>(reinterpret_cast<uintptr_t>(obj));
-            const uint32_t type = static_cast<uint32_t>(obj->field14) & 0xF;
+            const uint32_t type = obj->FlagClass();
             if (type == 0xC) {
                 const uint32_t pos = static_cast<uint32_t>(static_cast<const game::simulation::CBuilding *>(obj)->point4C);
                 const int32_t row = static_cast<int32_t>(pos) >> 16;
@@ -133,17 +137,17 @@ void RangeTally::CountLinked(uint32_t *out, int32_t x, int32_t y, int32_t radius
                         const uint32_t own = g == static_cast<uint32_t>(player) ? 1u : 0u;
                         const uint32_t idx = own + 2u * notAlly;
                         at(0x30 + 4 * idx) += 1;
-                        const uint32_t kind = obj->word0C;
+                        const uint32_t kind = obj->type;
                         uint32_t inc = 1;
-                        if (kind == 0x2F)
+                        if (kind == static_cast<uint32_t>(BuildingKind::Guardtowerbig))
                             inc = 2;
-                        else if (kind == 0x30)
+                        else if (kind == static_cast<uint32_t>(BuildingKind::Castle))
                             inc = 4;
                         at(0x40 + 4 * idx) += inc;
 
                         uint32_t n2 = 0, n3 = 0;
                         int32_t weight = 0;
-                        if ((static_cast<uint32_t>(obj->field14) & 0x2000000u) != 0) {
+                        if (obj->HasFlag(ObjectFlags::Bit25)) {
                             const auto *garrison = static_cast<const game::roles::buildings::CMilitaryBuildingRole *>(static_cast<const game::simulation::CBuilding *>(obj)->role);
                             const uint32_t begin = static_cast<uint32_t>(reinterpret_cast<uintptr_t>(garrison->idsBegin));
                             const uint32_t end = static_cast<uint32_t>(reinterpret_cast<uintptr_t>(garrison->idsEnd));
@@ -153,8 +157,8 @@ void RangeTally::CountLinked(uint32_t *out, int32_t x, int32_t y, int32_t radius
                                 if (eid == 0)
                                     continue;
                                 const game::simulation::ObjectBase *o2 = ObjectOfId(eid);
-                                const uint32_t t2 = static_cast<uint32_t>(o2->field14) & 0xF;
-                                const uint32_t k2 = o2->word0C;
+                                const uint32_t t2 = o2->FlagClass();
+                                const uint32_t k2 = o2->type;
                                 int32_t w = static_cast<int32_t>(*reinterpret_cast<const uint32_t *>(0x009B8B90 + 4 * k2) << 4);
                                 if (dist > 12)
                                     w /= dist;

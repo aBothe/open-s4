@@ -20,6 +20,8 @@
 #include "game/movement/CWalking.hpp"
 #include "game/objects/CBuilding.hpp"
 
+using game::simulation::ObjectFlags;
+
 using game::simulation::CObjectList;
 
 /* the role id of the door (the value of slot 18) */
@@ -124,7 +126,7 @@ int CDoorRole::CheckTask(int value)
 {
     if (value > 0) {
         game::simulation::ObjectBase *target = CObjectList::Instance()[word12];
-        if ((target->field14 & SETTLER_FLAG_HANDLED) == 0)
+        if (target->HasNoFlag(ObjectFlags::EventHandled))
             target->RegisterForLogicUpdate(DOOR_TICKS_MANAGER);
     }
     return value;
@@ -135,7 +137,7 @@ int CDoorRole::CheckTask(int value)
 void CDoorRole::CountGoal(game::simulation::ObjectBase *settler)
 {
     unsigned kind = settler->byte20 & 0xF;
-    uint8_t *entry = GoalTable::Entry(kind, settler->word0C);
+    uint8_t *entry = GoalTable::Entry(kind, settler->type);
 
     /* the settler's health (virtual slot 10 of ObjectBase, GetHealth) */
     unsigned count = ((unsigned (CC_THISCALL *)(void *))VFUNC(settler, 10))(settler);

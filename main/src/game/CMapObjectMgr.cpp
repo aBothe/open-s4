@@ -14,6 +14,8 @@
 #include "game/CObjectList.hpp"
 #include "util/CTraceRing.hpp"
 
+using game::simulation::ObjectFlags;
+
 namespace game::simulation {
 
 /* 0x4767E0 (thiscall, delta and id; ret 8). The trace texts are the game's (they name the two functions). */
@@ -28,7 +30,7 @@ int CMapObjectMgr::RegisterForLogicUpdate(int delta, int id)
     util::CTraceRing &ring = util::CTraceRing::Instance();
     ObjectBase *object = CObjectList::Instance()[id];
     const unsigned kind = static_cast<uint8_t>(object->kind);
-    const unsigned word = object->word0C;
+    const unsigned word = object->type;
 
     /* when the last trace line is the logic update of this id, it is replaced by one that says both */
     const char *format = reinterpret_cast<const char *>(0x0062CA7C); /* "RegisterForLogicUpdate(): id %u, type %u / %u, delta ticks %u" */
@@ -55,7 +57,7 @@ int CMapObjectMgr::RegisterForLogicUpdate(int delta, int id)
         UnregisterFromLogicUpdate(old, id);
 
     updateLists[slot].PushFront(static_cast<uint16_t>(id));
-    object->field14 |= 0x20000000;
+    object->AddFlag(ObjectFlags::OnUpdateList);
     return slot;
 }
 
@@ -80,7 +82,7 @@ void CMapObjectMgr::UnregisterFromLogicUpdate(int slot, int id)
             last.Add(1);
             msvc6::DequeIterator<uint16_t> removed;
             list->Erase(&removed, it, last);
-            CObjectList::Instance()[id]->field14 &= ~0x20000000;
+            CObjectList::Instance()[id]->RemoveFlag(ObjectFlags::OnUpdateList);
             return;
         }
         it.Increment();

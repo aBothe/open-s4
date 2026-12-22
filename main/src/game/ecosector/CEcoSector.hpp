@@ -150,7 +150,7 @@ void CC_THISCALL S4R_CEcoSector_AddToWord24(game::ecosector::CEcoSector *self, i
 uint32_t CC_THISCALL S4R_CEcoSector_Word24(game::ecosector::CEcoSector *self, int index); /* 0x49A900 (ret 4) */
 void CC_THISCALL S4R_CEcoSector_GetSupplyPriorities(game::ecosector::CEcoSector *self, game::info::CGoodDistributionInfo *record);
 void CC_THISCALL S4R_CEcoSector_SetSupplyPriorities(game::ecosector::CEcoSector *self, const game::info::CGoodDistributionInfo *record);
-void CC_THISCALL S4R_CEcoSector_ChangeSupplyPriority(game::ecosector::CEcoSector *self, game::simulation::GoodKind good, game::simulation::BuildingKind building, int change);
+void CC_THISCALL S4R_CEcoSector_ChangeSupplyPriority(game::ecosector::CEcoSector *self, game::simulation::GoodKind good, int building, int change);
 void CC_THISCALL S4R_CEcoSector_GetTransportPriorities(game::ecosector::CEcoSector *self, game::info::CTransportpriorityInfo *record);
 void CC_THISCALL S4R_CEcoSector_ChangeTransportPriority(game::ecosector::CEcoSector *self, game::simulation::GoodKind good, int change);
 void CC_THISCALL S4R_CEcoSector_Save(game::ecosector::CEcoSector *self, msvc6::OStream &stream);    /* 0x499C30 (CEcoSector_Save.cpp) */

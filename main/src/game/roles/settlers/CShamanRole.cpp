@@ -43,6 +43,8 @@
 #include "game/objects/CBuilding.hpp"
 #include "game/objects/CPile.hpp"
 
+using game::simulation::ObjectFlags;
+
 using game::simulation::CObjectList;
 
 /* original functions still called (their stack cleanup as in the disassembly) */
@@ -71,7 +73,6 @@ using game::simulation::CObjectList;
 #define SHAMAN_TYPE_ID         GAME_VAR(int, 0x0062BEC4)  /* the role's type id (slot 0) */
 #define SHAMAN_INIT_6C         GAME_VAR(int, 0x00731DD8)  /* copied to +0x6C by the constructor; meaning not known */
 #define SHAMAN_SETTLER_FLAGS   ((const uint8_t *)0x0072E0B4)  /* one byte per settler type, or'ed into the settler's flags */
-#define SHAMAN_WALK_FLAGS      0x32000   /* set on the settler by the start of a walk (BeginWalk), as the geologist's */
 
 /* the state 0x1B of the role (+0x04); its meaning is not known. CSlaveRole.cpp uses the same value. */
 #define JOB_STATE_MODULO_LOW   0x10   /* state 16: UpdateJob's modulo case */
@@ -156,7 +157,7 @@ void CShamanRole::GoalStep(game::simulation::ObjectBase *settler)
         field50 = 0;
         void **vtbl = *reinterpret_cast<void ***>(this);
         reinterpret_cast<void (CC_THISCALL *)(void *, void *)>(vtbl[10])(this, settler);
-        if ((settler->field14 & 0x20000000) == 0)
+        if (settler->HasNoFlag(ObjectFlags::OnUpdateList))
             S4R_ObjectBase_RegisterForLogicUpdate(reinterpret_cast<game::simulation::ObjectBase *>(settler), 1);
         return;
     }
@@ -225,7 +226,7 @@ void CShamanRole::GoalStep(game::simulation::ObjectBase *settler)
     int cellIndex = game::map::Landscape::Get().Index(spos);
     if (SHAMAN_CELL_FLAGS[cellIndex] & 4)
         goalState = SHAMAN_INIT_6C;
-    if (settler->field14 & 0x8000)
+    if (settler->HasFlag(ObjectFlags::Held))
         return;
     int flag = proceed ? 0x10 : 0;
     int value = game::CGameClock::Instance().GetTick();
@@ -251,7 +252,7 @@ void CShamanRole::GoalEvent(void *object, int *event)
         int id = event[3];
         goalFlyingId = id;
         game::simulation::ObjectBase *obj = CObjectList::Instance()[id];
-        if (obj != nullptr && (obj->field14 & 0x4000000) == 0) {
+        if (obj != nullptr && obj->HasNoFlag(ObjectFlags::OutOfAction)) {
             goalFlyingSerial = obj->serial;
             pos = 0;
         } else {
@@ -345,14 +346,14 @@ void CShamanRole::BeginWalk(game::simulation::ObjectBase *settler)
 {
     word12 = settler->id;
     field50 = 0;
-    settler->field14 |= SHAMAN_WALK_FLAGS | SHAMAN_SETTLER_FLAGS[settler->word0C];
+    settler->AddFlag(ObjectFlags::SettlerGoal | ObjectFlags::Bit16 | ObjectFlags::Bit17 | static_cast<ObjectFlags>(SHAMAN_SETTLER_FLAGS[settler->type]));
     /* the walk's cleanup on the settler (0x526010, as CGeologistRole::BeginWalk; the original passes the settler here too) */
     reinterpret_cast<game::movement::CWalking *>(settler)->Reregister();
     /* the second base's slot 0 with (settler, -1, 0); the callee pops its three arguments (ret 0xC) */
     void *second = SecondaryBase();
     ((void (CC_THISCALL *)(void *, game::simulation::ObjectBase *, int, int))VFUNC(second, 0))(second, settler, -1, 0);
     state = ROLE_STATE_1B;
-    goalEntry = GoalTable::Entry(settler->byte20 & 0xF, settler->word0C);
+    goalEntry = GoalTable::Entry(settler->byte20 & 0xF, settler->type);
 }
 
 /* 0x45D010 (thiscall, two arguments: the settler, the value; ret 8). Returns 0 (the original's xor al, al). */
@@ -390,7 +391,7 @@ static const uint8_t GOAL_WORD_CASE_TABLE[0x22] = {
    30 to 63 give 1. The meaning of the codes is not known (named after the value only). */
 int game::roles::settlers::CShamanRole::GoalWordCode(game::simulation::ObjectBase *settler)
 {
-    const unsigned index = static_cast<unsigned>(settler->word0C) - 0x1E;
+    const unsigned index = static_cast<unsigned>(settler->type) - 0x1E;
     if (index > 0x21) {
         return 1;
     }
@@ -456,12 +457,12 @@ void game::roles::settlers::CShamanRole::SetGoalEntry(game::simulation::ObjectBa
         const game::map::MapPosition at(pos);
         const unsigned x = static_cast<unsigned>(at.X());
         const unsigned y = static_cast<unsigned>(at.Y());
-        if (x < width && y < width && (settler->field14 & 0x8000) == 0) {
+        if (x < width && y < width && settler->HasNoFlag(ObjectFlags::Held)) {
             reinterpret_cast<game::movement::CWalking *>(settler)->Reregister();
         }
     }
     const unsigned kind = settler->byte20 & 0xF;
-    goalEntry = game::roles::GoalTable::Entry(kind, settler->word0C);
+    goalEntry = game::roles::GoalTable::Entry(kind, settler->type);
     if (goalLookupFlag != 0) {
         const int result = game::roles::GoalTable::Lookup(
             static_cast<game::roles::GoalTable *>(ROLE_GOAL_OBJECT), kind, game::roles::GoalTable::Word(goalEntry, 2));
@@ -515,7 +516,7 @@ uint8_t game::roles::settlers::CShamanRole::StepSectorOfSettler(game::simulation
     if (sectorByte12 != (static_cast<uint8_t>(settler->byte20) >> 4)) {
         return 0;
     }
-    ORIG_49A910(sector, settler->word0C, 1);
+    ORIG_49A910(sector, settler->type, 1);
     return 0;
 }
 
@@ -616,7 +617,7 @@ void game::roles::settlers::CShamanRole::TakeJob(game::simulation::ObjectBase *s
         mover->frame = 1;
         byte5 = 1;
         /* the original ends in the same way (byte5 is 1) whatever the lookup returns, so only the call is kept */
-        S4R_GfxSettlerFirstJob(reinterpret_cast<resources::CGfxManager *>(GAME_VAR(void *, 0x00A32A1C)), static_cast<uint8_t>(settler->byte20) & 0xF, settler->word0C);
+        S4R_GfxSettlerFirstJob(reinterpret_cast<resources::CGfxManager *>(GAME_VAR(void *, 0x00A32A1C)), static_cast<uint8_t>(settler->byte20) & 0xF, settler->type);
         break;
     }
     case 16:
@@ -646,7 +647,7 @@ void game::roles::settlers::CShamanRole::TakeJob(game::simulation::ObjectBase *s
         S4R_CWalking_UnregisterIfListed(reinterpret_cast<game::movement::CWalking *>(settler));
         const uint32_t cell = settler->CellIndex();
         ::game::map::Landscape::Get().CellWords()[cell] = 0;
-        settler->field14 |= 0x8000;
+        settler->AddFlag(ObjectFlags::Held);
         game::simulation::ObjectBase *object = CObjectList::Instance()[static_cast<uint16_t>(word20)];
         if (object == nullptr) {
             void **roleVtbl = *reinterpret_cast<void ***>(this);

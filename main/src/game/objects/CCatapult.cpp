@@ -16,6 +16,10 @@
 #include "game/objects/CSettler.hpp"
 #include "game/CObjectList.hpp"
 
+using game::simulation::SettlerKind;
+
+using game::simulation::ObjectFlags;
+
 namespace game::simulation {
 
 /* 0x463DD0 (thiscall, one argument, not read; ret 4): virtual slot 31 */
@@ -328,8 +332,8 @@ CC_THISCALL uint32_t S4R_CCatapult_LevelTableEntry(game::simulation::CCatapult *
 uint32_t game::simulation::CCatapult::StepAndDraw()
 {
     ((void(CC_THISCALL *)(void *))0x46E5E0u)(this);
-    const uint32_t flags = static_cast<uint32_t>(field14);
-    if ((flags & 0x200u) != 0) {
+    const ObjectFlags flags = this->flags;
+    if (Any(flags & ObjectFlags::Selected)) {
         *reinterpret_cast<uint8_t *>(draw::kFrameByte) = static_cast<uint8_t>(RatioTableEntry());
         *reinterpret_cast<uint8_t *>(draw::kLevelByte) = static_cast<uint8_t>(LevelTableEntry());
     }
@@ -379,7 +383,7 @@ void game::simulation::CCatapult::Slot36()
     const bool reached = edi >= dword70;
     const uint8_t slotResult = ((uint8_t(CC_THISCALL *)(void *))VFUNC(this, 51))(this);
     uint32_t flags = (slotResult != 0 ? 0u : 2u) | (reached ? 0u : 1u);
-    if ((static_cast<uint32_t>(field14) & 0x8000u) == 0) {
+    if (this->HasNoFlag(ObjectFlags::Held)) {
         ((void(CC_THISCALL *)(void *, void *, uint32_t, uint32_t))0x0047BC10u)(&mixin, this, edi, flags);
     }
 }
@@ -421,12 +425,12 @@ void game::simulation::CCatapult::ConvertEventIntoGoal(game::simulation::CEntity
         const int32_t index = mixin.targetId;
         if (index > 0) {
             game::simulation::ObjectBase *obj = game::simulation::CObjectList::Instance()[index];
-            if (obj != nullptr && static_cast<uint8_t>(obj->kind) == 1) {
-                if (obj->word0C == 0x3C) {
+            if (obj != nullptr && obj->kind == game::simulation::ObjectKind::Settler) {
+                if (obj->settlerKind == SettlerKind::Donkey) {
                     void *role = static_cast<game::simulation::CSettler *>(obj)->role;
                     ((void(CC_THISCALL *)(void *, uint32_t))0x00449050u)(role, packed);
                 }
-                if (obj->word0C == 1) {
+                if (obj->settlerKind == SettlerKind::Carrier) {
                     /* the tile record of the cell at this object's position (+0x18 of this): the cell word table 0x681DFC */
                     const uint16_t *cells = *reinterpret_cast<const uint16_t *const *>(0x00681DFCu);
                     const int32_t width = *reinterpret_cast<const int32_t *>(0x006829A8u);

@@ -18,9 +18,10 @@
 #include "util/Adler32.hpp"
 #include "util/CTraceRing.hpp"
 
+using game::simulation::ObjectFlags;
+
 namespace game::simulation {
 
-#define LOGIC_UPDATE_FLAG        0x20000000u  /* ObjectBase::field14: the object is on an update list */
 #define LOGIC_CRC_CHUNK_ELEMS    0x400u       /* the ids go into the checksum 0x400 at a time (0x800 bytes) */
 #define LOGIC_LIST_COUNT         0x20         /* the lists of the ring */
 
@@ -90,12 +91,12 @@ void CMapObjectMgr::LogicUpdate()
         ObjectBase *object = CObjectList::Instance()[id];
         if (object == nullptr)
             continue;
-        object->field14 &= ~LOGIC_UPDATE_FLAG;
+        object->RemoveFlag(ObjectFlags::OnUpdateList);
         if (util::STraceEntry *entry = util::CTraceRing::Instance().Next()) {
             entry->format = reinterpret_cast<const char *>(0x005CC398); /* "LogicUpdate(): id %u, type %u / %u" */
             entry->a = id;
             entry->b = static_cast<uint8_t>(object->kind);
-            entry->c = object->word0C;
+            entry->c = object->type;
         }
         object->RunLogicUpdate();
     }

@@ -16,6 +16,8 @@
 #include "game/objects/CDecoObject.hpp"
 #include "resources/CGfxManager.hpp"
 
+using game::simulation::ObjectFlags;
+
 namespace game::simulation {
 
 #define PLANT_VTBL        ((void *)0x005C2A5C)                 /* CPlant */
@@ -49,10 +51,10 @@ void CPlant::AdvanceFrames(uint8_t step)
 {
     CDecoObject *deco = reinterpret_cast<CDecoObject *>(this);
     deco->flag49 = (uint8_t)(deco->flag49 + step);
-    field14 &= (int32_t)0xFDFFFFFF;
+    this->RemoveFlag(ObjectFlags::Bit25);
     deco->byte24 = 0;
     resources::CGfxManager *gfx = GAME_VAR(resources::CGfxManager *, 0x00A32A1C);
-    const uint32_t job = S4R_GfxSeqJob5(gfx, word0C);
+    const uint32_t job = S4R_GfxSeqJob5(gfx, this->type);
     const uint16_t frame = (uint16_t)(job + deco->flag49);
     deco->word26 = frame;
     gfx = GAME_VAR(resources::CGfxManager *, 0x00A32A1C);

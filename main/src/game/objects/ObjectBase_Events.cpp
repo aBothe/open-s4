@@ -20,11 +20,12 @@
 #include "game/objects/ObjectBase.hpp"
 #include "util/CTraceRing.hpp"
 
+using game::simulation::ObjectFlags;
+
 namespace game::simulation {
 
 #define EVENT_VECTOR_OFFSET    0x34                  /* the vector of MovingEntity, CBuilding and CPile (not part of ObjectBase) */
 #define EVENT_VTBL             ((void *)0x005C2524)  /* CEntityEvent */
-#define ENTITY_EVENT_PENDING   0x80000000u           /* ObjectBase::field14: set by an event's handler while the object keeps working on it */
 #define ENTITY_SLOT_HANDLE_EVENT 27                  /* the virtual slot that takes an event (the entity's default is a no-op, 0x40D740) */
 
 /* 0x470CD0: while an event is waiting, the first one is copied and taken off (the others move up), bit 31 of field14 is
@@ -55,7 +56,7 @@ bool ObjectBase::ConvertEventIntoGoal()
         events.last[-1].vtbl = EVENT_VTBL;
         events.last -= 1;
 
-        entity->field14 &= ~ENTITY_EVENT_PENDING;
+        entity->RemoveFlag(ObjectFlags::EventPending);
         if (util::STraceEntry *entry = util::CTraceRing::Instance().Next()) {
             entry->format = reinterpret_cast<const char *>(0x0062C6C0); /* "ConvertEventIntoGoal(): event %u, type %u, data %u, %u, %u" */
             entry->a = static_cast<unsigned>(event.event);
@@ -65,7 +66,7 @@ bool ObjectBase::ConvertEventIntoGoal()
             entry->e = static_cast<unsigned>(event.data2);
         }
         reinterpret_cast<void (CC_THISCALL *)(ObjectBase *, CEntityEvent *)>(VFUNC(entity, ENTITY_SLOT_HANDLE_EVENT))(entity, &event);
-        done = (static_cast<uint32_t>(entity->field14) & ENTITY_EVENT_PENDING) == 0;
+        done = entity->HasNoFlag(ObjectFlags::EventPending);
     }
     return done;
 }

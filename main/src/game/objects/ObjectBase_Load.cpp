@@ -42,7 +42,7 @@ ObjectBase *ObjectBase::Load(void *streamPtr)
     if (version != OBJECT_RECORD_VERSION)
         ThrowInvalidEntityVersion();
     stream >> &id;
-    stream >> &word0C;
+    stream >> &this->type;
     stream >> &pos; /* the packed int, read by msvc6's MapPosition overload */
     short byteValue = 0;
     stream >> &byteValue;
@@ -51,7 +51,7 @@ ObjectBase *ObjectBase::Load(void *streamPtr)
     kind = static_cast<ObjectKind>(static_cast<uint8_t>(byteValue));
     stream >> &byteValue;
     byte20 = static_cast<uint8_t>(byteValue);
-    stream >> &field14;
+    stream >> reinterpret_cast<int *>(&this->flags);
     stream >> &serial;
     aiMember = nullptr;
     CObjectList::Instance().Register(static_cast<int>(id), this, false);

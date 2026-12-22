@@ -55,7 +55,7 @@ void CManakopterHallRole::SetTableEntry(game::simulation::ObjectBase *object)
     if (object == nullptr)
         return;
     uint32_t kindPart = (uint32_t)(object->byte20 & 0xF);
-    uint32_t index = kindPart * kBuildingTypeKindStep + object->word0C;
+    uint32_t index = kindPart * kBuildingTypeKindStep + object->type;
     tableEntry = BuildingTypeEntry(index);
 }
 

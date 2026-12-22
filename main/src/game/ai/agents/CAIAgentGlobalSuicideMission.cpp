@@ -31,6 +31,8 @@
 #include "game/ai/taskforce/CAITaskForce.hpp"
 #include "game/ai/players/CAIPlayerAI.hpp"
 
+using game::simulation::ObjectFlags;
+
 using game::ai::agents::CAIAgent;
 using game::ai::agents::CAIAgentGlobalSuicideMission;
 
@@ -119,7 +121,7 @@ uint32_t CC_CDECL S4R_CAIAgentGlobalSuicideMission_FindTarget(uint32_t flag, uin
         int32_t x2 = packed.X();
         int32_t y2 = packed.Y();
         uint32_t cell = game::ai::MapCellRecordLow(game::map::PositionIndex(packed));
-        if ((static_cast<uint32_t>(obj->field14) & 0x2000000) && cell == reference) {
+        if (obj->HasFlag(ObjectFlags::Bit25) && cell == reference) {
             int32_t dist = S4R_AIMapCell_Distance_5080A0(x2 - x, y2 - y);
             if (dist < bestDist) {
                 bestDist = dist;

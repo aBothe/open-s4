@@ -23,6 +23,8 @@
 #include "game/NearestObject.hpp"
 #include "game/CObjectList.hpp"
 
+using game::simulation::ObjectFlags;
+
 namespace game::simulation {
 
 namespace {
@@ -80,7 +82,7 @@ ObjectBase *FindNearestObject(int mode, uint32_t arg2, uint32_t arg3, int col, i
         if (::game::map::TileRecord::At(objWord).Sector() == querySector && Predicate(cur)) {
             bool accept = true;
             if (mode == 1) {
-                accept = ((static_cast<uint32_t>(cur->field14) >> 12) & 1u) != 0 && Predicate(cur);
+                accept = cur->HasFlag(ObjectFlags::Bit12) && Predicate(cur);
             }
             if (accept) {
                 const int32_t x = static_cast<int32_t>(cur->pos.x);

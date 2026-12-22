@@ -51,6 +51,8 @@ using game::simulation::ObjectBase;
 #include "game/CObjectList.hpp"
 #include "game/objects/MovingEntity.hpp"
 
+using game::simulation::ObjectFlags;
+
 using game::map::Heading;
 
 using game::simulation::CObjectList;
@@ -233,7 +235,7 @@ void CC_CDECL S4R_UpdateCamera()
         return;
     }
     game::map::MapPosition pos = obj->pos; /* x in the low word, y in the high word */
-    if (((unsigned)obj->field14 & 0x8000) || !pos) {
+    if ((unsigned)obj->HasFlag(ObjectFlags::Held) || !pos) {
         ViewOnStoredCell();
         return;
     }

@@ -42,6 +42,10 @@
 #include "game/EntityAction.hpp"
 #include "game/EntityTaskList.hpp"
 
+using game::simulation::BuildingKind;
+
+using game::simulation::ObjectFlags;
+
 using game::simulation::CObjectList;
 
 /* original functions still called (their stack cleanup as in the disassembly) */
@@ -366,7 +370,6 @@ void CSlaveRole::ReleaseStep(game::simulation::ObjectBase *settler)
 #define SLAVE_VT_RECORD_CLEAN   19    /* slot 19 of the record at a building target's +0x58: two arguments (target, settler id) */
 #define SLAVE_TEXT_TASK_UNKNOWN ((const char *)0x0062BF18)  /* "SlaveRole - TakeJob unknown task" */
 #define SLAVE_NEAR_DISTANCE     4     /* a flying entity at this hex distance or more is not taken */
-#define SLAVE_FLAG_NOT_TAKEN    0x4000000  /* the flying entity's flag (+0x14) that keeps it */
 
 /* 0x45A600 (thiscall, one argument: the settler; ret 4): slot 10, the logic step of the slave. The settler's cursor (the
    dword at +0x5C, plus 8) goes to SetCursor first. Then the role's state (+0x04) selects the step: 7 and 33 walk, 14 walks
@@ -461,7 +464,7 @@ void CSlaveRole::ReleaseTarget(game::simulation::ObjectBase *settler)
         int32_t settlerPos = settler->pos;
         int dx = (flying->pos & 0xFFFF) - (settlerPos & 0xFFFF);
         int dy = (flying->pos >> 16) - (settlerPos >> 16);
-        if (game::map::HexDistance(dx, dy) >= SLAVE_NEAR_DISTANCE || (flying->field14 & SLAVE_FLAG_NOT_TAKEN) != 0) {
+        if (game::map::HexDistance(dx, dy) >= SLAVE_NEAR_DISTANCE || flying->HasFlag(ObjectFlags::OutOfAction)) {
             game::simulation::ReleaseObjectInCell(settler);
             return;
         }
@@ -489,17 +492,12 @@ void CSlaveRole::FinishWalk(game::simulation::ObjectBase *settler)
 #define SLAVE_TEXT_DIES        "SlaveRole: Target %i dies for %i"  /* the trace text of event type 9 (the same text as the game's) */
 
 #define SLAVE_STATE_CALLED     0x11        /* the role's state of a called settler: type 5 needs it, type 25 sets it */
-#define SLAVE_FLAG_WALK_STOP   0x8000      /* the settler's flag cleared by type 25 (the flags 0x2100 are set then) */
-#define SLAVE_FLAGS_CALL       0x2100      /* the settler's flags set by type 25 */
-#define SLAVE_FLAGS_REACHED    0x2200      /* the settler's flags 0x2000 and 0x200 cleared by type 28 */
-#define SLAVE_FLAG_UNHANDLED   0x80000000  /* the settler's flag the default case of the event switch sets */
 #define CELL_FLAG_CLEAR_20     0xDF        /* the cell flag bit 0x20 that 0x45B090 clears */
 #define SPIRAL_STEPS           0x23        /* slot 33 tries 0x23 spiral cells per call (the cursor +0x34 moves by one per cell) */
 #define SPIRAL_DX_DY_TABLE     0x0066E6EC  /* signed bytes dx, dy at stride 4: the spiral offsets from the centre (guess) */
 #define SPIRAL_RING_COUNT_TABLE 0x0066E5BE /* uint16 at stride 4, indexed by the site's radius: the spiral's step count (guess) */
 #define SPIRAL_SITE_TABLE      0x0072E154  /* 44-byte entries, each a pointer to a record whose first dword is the callback;
                                                the entry is 44 * (site offset + 70 * the building's kind nibble) (guess) */
-#define BUILDING_TYPE_SPIRAL   0x31        /* the building's word +0x0C that slot 33 needs (the type is not named yet) */
 #define BUILDING_SITE_PTR      0x178       /* the building role's pointer to its site record (past the end of IBuildingRole; guess) */
 #define SITE_OFFSET_INDEX      0x1DE       /* the site's signed byte: the offset index of the spiral table (guess) */
 #define SITE_OFFSET_RADIUS     0x1EC       /* the site's dword: the radius of the spiral */
@@ -604,7 +602,7 @@ bool CSlaveRole::SpiralStep(game::simulation::ObjectBase *center)
     if (targetId == 0)
         return false;
     game::simulation::ObjectBase *building = CObjectList::Instance()[targetId];
-    if (building == nullptr || building->kind != game::simulation::ObjectKind::Building || building->word0C != BUILDING_TYPE_SPIRAL)
+    if (building == nullptr || building->kind != game::simulation::ObjectKind::Building || building->buildingKind != BuildingKind::Mushroomfarm)
         return false;
     game::simulation::CBuilding *bld = static_cast<game::simulation::CBuilding *>(building);
     int32_t buildingPos = bld->point50;
@@ -697,7 +695,7 @@ void CSlaveRole::EventSwitch(game::simulation::ObjectBase *settler, game::roles:
         SetTask(static_cast<int>(event->entity));
         {
             unsigned kind = settler->byte20 & 0xF;
-            uint8_t *entry = game::roles::GoalTable::Entry(kind, settler->word0C);
+            uint8_t *entry = game::roles::GoalTable::Entry(kind, settler->type);
             game::roles::GoalTable::Send(settler, kind, game::roles::GoalTable::Word(entry, 2));
         }
         break;
@@ -738,7 +736,8 @@ void CSlaveRole::EventSwitch(game::simulation::ObjectBase *settler, game::roles:
         uint32_t count = event->entity;
         game::simulation::CSettlers::Instance().Report(settler->id, static_cast<int>(count & 0xFFFF), static_cast<int>(count >> 16));
         reinterpret_cast<game::movement::CWalking *>(settler)->Reregister();
-        settler->field14 = (settler->field14 & ~SLAVE_FLAG_WALK_STOP) | SLAVE_FLAGS_CALL;
+        settler->RemoveFlag(ObjectFlags::Held);
+        settler->AddFlag(ObjectFlags::Visible | ObjectFlags::SettlerGoal);
         ReleaseVirtual(settler, -1);
         state = SLAVE_STATE_CALLED;
         void *finder = *reinterpret_cast<void **>(GOAL_FINDER_PTR);
@@ -749,15 +748,15 @@ void CSlaveRole::EventSwitch(game::simulation::ObjectBase *settler, game::roles:
     case 28: /* 0x45AB91: a flying entity. A flying entity that is not kept gives the settler its position and goal. */
     {
         unsigned kind = settler->byte20 & 0xF;
-        uint8_t *entry = game::roles::GoalTable::Entry(kind, settler->word0C);
+        uint8_t *entry = game::roles::GoalTable::Entry(kind, settler->type);
         game::simulation::ObjectBase *flying = game::simulation::FlyingEntityOfId(static_cast<int>(event->objectId));
-        if (flying != nullptr && (flying->field14 & SLAVE_FLAG_NOT_TAKEN) == 0) {
+        if (flying != nullptr && flying->HasNoFlag(ObjectFlags::OutOfAction)) {
             int32_t p = flying->pos;
             if (p == 0)
                 break;
             SetTargetPos(settler, p & 0xFFFF, p >> 16);
             game::roles::GoalTable::Send(settler, kind, game::roles::GoalTable::Word(entry, 0));
-            settler->field14 &= ~SLAVE_FLAGS_REACHED;
+            settler->RemoveFlag(ObjectFlags::Selected | ObjectFlags::Selectable);
             void *manager = *reinterpret_cast<void **>(RELEASE_MANAGER);
             ((void (CC_THISCALL *)(void *, int))VFUNC(manager, 7))(manager, settler->id);
         } else {
@@ -767,7 +766,7 @@ void CSlaveRole::EventSwitch(game::simulation::ObjectBase *settler, game::roles:
         break;
 
     default: /* 0x45AD30: any other type */
-        settler->field14 = static_cast<int>(static_cast<uint32_t>(settler->field14) | SLAVE_FLAG_UNHANDLED);
+        settler->AddFlag(ObjectFlags::EventPending);
         break;
     }
 }

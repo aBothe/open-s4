@@ -30,6 +30,8 @@
 #include "game/objects/ObjectKind.hpp"
 #include "game/CObjectList.hpp"
 
+using game::simulation::ObjectFlags;
+
 using game::simulation::CObjectList;
 
 using ::game::states::game::CStateGame;
@@ -92,8 +94,7 @@ SGfxColor *CC_FASTCALL S4R_GfxMiniMapColor(unsigned cell)
     unsigned id = land.CellWords()[cell];
     const ::game::simulation::ObjectBase *obj;
     if (id != 0 && (obj = CObjectList::Instance()[id]) != NULL && (obj->byte20 & 0xF0) != 0) {
-        uint32_t flags = (uint32_t)obj->field14;
-        if (flags & 0x10000000) {
+        if (obj->HasFlag(ObjectFlags::Bit28)) {
             ::game::MiniMapCategory category = palette.CategoryOf(obj->kind);
             if (palette.LayerOn(category)) {
                 if (category != ::game::MiniMapCategory::PlayerColour)
@@ -103,7 +104,7 @@ SGfxColor *CC_FASTCALL S4R_GfxMiniMapColor(unsigned cell)
         } else {
             unsigned owner = obj->byte20 >> 4;
             ObjectKind kind = obj->kind;
-            if ((flags & 0xF) != 0 && kind == ObjectKind::Settler)
+            if (obj->FlagClass() != 0 && kind == ObjectKind::Settler)
                 kind = ::game::kSettlerWithRoleKey;
             ::game::MiniMapCategory category = palette.CategoryOf(kind);
             if (palette.LayerOn(category)) {

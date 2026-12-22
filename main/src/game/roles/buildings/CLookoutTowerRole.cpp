@@ -16,6 +16,8 @@
 #include "resources/CGfxManager.hpp"
 #include "game/objects/CBuilding.hpp"
 
+using game::simulation::ObjectFlags;
+
 using game::simulation::CObjectList;
 
 /* game globals and the original functions still called (their stack cleanup as in the disassembly) */
@@ -44,7 +46,7 @@ namespace {
 uint8_t *LookoutEntryFor(game::simulation::ObjectBase *obj)
 {
     unsigned kind = obj->byte20 & 0xF;
-    unsigned y = 83 * kind + obj->word0C;
+    unsigned y = 83 * kind + obj->type;
     return BuildingTypeEntry(y);
 }
 
@@ -88,7 +90,7 @@ IBuildingRole *CLookoutTowerRole::ScalarDeleting(unsigned flags)
 void CLookoutTowerRole::RunState(game::simulation::ObjectBase *obj)
 {
     /* the object's flag 0x200 makes the role call its slot 22 (the original SEH frame at 0x430F80) with (obj, 1) first */
-    if ((obj->field14 & 0x200) != 0)
+    if (obj->HasFlag(ObjectFlags::Selected))
         ((void (CC_THISCALL *)(void *, void *, int))VFUNC(this, 22))(this, obj, 1);
 
     unsigned state = active;
@@ -140,7 +142,7 @@ void CLookoutTowerRole::Animate(game::simulation::ObjectBase *obj, int value)
 {
     ((void (CC_THISCALL *)(void *, void *))VFUNC(this, 4))(this, obj);     /* the base step of the object (slot 4) */
     unsigned kind = obj->byte20 & 0xF;
-    unsigned word = obj->word0C;
+    unsigned word = obj->type;
     GetBuildingImage(LOOKOUT_GFX(), reinterpret_cast<void *>(static_cast<uintptr_t>(value)), kind, word, 1, &jobs[0]);        /* 0x586370: the job counters */
     ORIG_ANIMATE_BASE(this, value, obj->byte20 >> 4);                     /* 0x429930 */
 }
@@ -152,7 +154,7 @@ void CLookoutTowerRole::Start(game::simulation::ObjectBase *obj)
     active = 1;
     obj->RegisterForLogicUpdate(2);
     flag17C = 0;
-    if ((obj->field14 & 0x200) != 0)
+    if (obj->HasFlag(ObjectFlags::Selected))
         ((void (CC_THISCALL *)(void *, void *, int))VFUNC(this, 22))(this, obj, 0);
 }
 

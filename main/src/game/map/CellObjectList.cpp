@@ -14,6 +14,8 @@
 #include "game/CObjectList.hpp"
 #include "game/objects/ObjectBase.hpp"
 
+using game::simulation::ObjectFlags;
+
 namespace game::map {
 
 namespace {
@@ -88,8 +90,8 @@ void RemoveFromCellList(game::simulation::ObjectBase *self, uint32_t ignored, ui
 /* 0x41AA50 (thiscall; ret 4) */
 void RemoveIfListed(game::simulation::ObjectBase *self, uint32_t cell)
 {
-    const uint32_t field14 = static_cast<uint32_t>(self->field14);
-    if ((field14 & 0x40u) != 0)
+    const ObjectFlags field14 = self->flags;
+    if (Any(field14 & ObjectFlags::InCellList))
         RemoveFromCellList(self, 0xFFFFFFFFu, cell);
 }
 
@@ -107,7 +109,7 @@ void CellListInsertHead(void *table, uint32_t index, uint32_t id)
     obj->nextListId = oldHead;
     *head = static_cast<uint16_t>(id);
 
-    obj->field14 |= 0x40;
+    obj->AddFlag(ObjectFlags::InCellList);
 }
 
 /* 0x49AA20 (thiscall on the table; ret 8) */
@@ -130,7 +132,7 @@ void CellListRemove(void *table, uint32_t index, uint32_t id)
     if (next != 0)
         ObjectAt(next)->previousListId = prev;
 
-    obj->field14 &= ~0x40;
+    obj->RemoveFlag(ObjectFlags::InCellList);
     obj->nextListId = 0;
     obj->previousListId = 0;
 }

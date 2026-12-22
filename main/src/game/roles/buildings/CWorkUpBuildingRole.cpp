@@ -14,13 +14,14 @@
 #include "game/roles/buildings/BuildingConstants.hpp"
 #include "game/objects/CPile.hpp"
 
+using game::simulation::ObjectFlags;
+
 using game::simulation::CObjectList;
 
 /* game globals and constants */
 #define WORKUP_TYPE_ID        GAME_VAR(int, 0x00629478)   /* the role's type id (slot 0) */
 #define WORKUP_GFX()          static_cast<::resources::CGfxManager *>(GAME_VAR(void *, 0x00A32A1C))  /* the graphics manager */
 #define WORKUP_KIND           2                            /* the constant of slot 28 (its meaning is not known) */
-#define WORKUP_FLAG_10        0x10                         /* the flag bit set on the objects of the list (slot 18) */
 
 /* the object's flags (+0x14) and the test of the value (slot 15 of the object) */
 #define WORKUP_OBJECT_VSLOT_15 15
@@ -94,7 +95,7 @@ void CWorkUpBuildingRole::SetTableEntry(game::simulation::ObjectBase *object)
     if (object == nullptr)
         return;
     uint32_t kindPart = (uint32_t)(object->byte20 & 0xF);
-    uint32_t index = kindPart * kBuildingTypeKindStep + object->word0C;
+    uint32_t index = kindPart * kBuildingTypeKindStep + object->type;
     tableEntry = BuildingTypeEntry(index);
 }
 
@@ -125,7 +126,7 @@ void CWorkUpBuildingRole::Slot5(game::simulation::ObjectBase *obj, uintptr_t *ou
 {
     void **vt = *reinterpret_cast<void ***>(this);
     ((void (CC_THISCALL *)(void *, void *))vt[4])(this, obj);
-    GetBuildingImage(WORKUP_GFX(), out, obj->byte20 & 0xF, obj->word0C, 1, &jobs[0]);
+    GetBuildingImage(WORKUP_GFX(), out, obj->byte20 & 0xF, obj->type, 1, &jobs[0]);
     const uint32_t group = obj->byte20 >> 4;
     reinterpret_cast<uint8_t *>(out)[0x2CB] = static_cast<uint8_t>(*reinterpret_cast<const uint32_t *>(0x007D19C4u + group * 48u));
     StoreLevelImage(WORKUP_GFX(), *this, out);
@@ -186,9 +187,9 @@ void CWorkUpBuildingRole::SetFlag10ForAll(uint8_t set, int unused)
     for (int i = 0; i < ListCount(); ++i) {
         game::simulation::ObjectBase *object = CObjectList::Instance()[idsBegin[i]];
         if (set)
-            object->field14 |= WORKUP_FLAG_10;
+            object->AddFlag(ObjectFlags::Marked);
         else
-            object->field14 &= ~WORKUP_FLAG_10;
+            object->RemoveFlag(ObjectFlags::Marked);
     }
 }
 

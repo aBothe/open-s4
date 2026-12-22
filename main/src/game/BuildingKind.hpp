@@ -1,11 +1,13 @@
-/* game/BuildingKind.hpp - BuildingKind: the building ids of the game. Ids 0x00 to 0x51 of the table (the sunflower farmer hut is not listed). The numbers and names are those of
+/* game/BuildingKind.hpp - BuildingKind: the building ids of the game. Ids 0x00 to 0x52 of the table. The numbers and names are those of
    the {id, name} tables the exe keeps for its script engine. */
 #ifndef S4R_BUILDINGKIND_HPP
 #define S4R_BUILDINGKIND_HPP
 
+#include "msvc6.h"
+
 namespace game::simulation {
 
-enum class BuildingKind : int {
+enum class BuildingKind : uint16_t {
     No_building = 0x00,   /* BUILDING_NO_BUILDING */
     Woodcutterhut = 0x01,   /* BUILDING_WOODCUTTERHUT */
     Foresterhut = 0x02,   /* BUILDING_FORESTERHUT */
@@ -88,6 +90,7 @@ enum class BuildingKind : int {
     Porth = 0x4F,   /* BUILDING_PORTH */
     Manacopterhall = 0x50,   /* BUILDING_MANACOPTERHALL */
     Sunfloweroilmakerhut = 0x51,   /* BUILDING_SUNFLOWEROILMAKERHUT */
+    Sunflowerfarmerhut = 0x52,   /* BUILDING_SUNFLOWERFARMERHUT */
 };
 
 }

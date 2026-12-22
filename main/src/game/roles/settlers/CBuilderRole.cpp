@@ -14,6 +14,8 @@
 #include "game/EntityAction.hpp"
 #include "game/EntityTaskList.hpp"
 
+using game::simulation::ObjectFlags;
+
 using game::simulation::CObjectList;
 
 /* role states (the state byte +0x04 of the role) */
@@ -28,8 +30,6 @@ using game::simulation::CObjectList;
 #define BUILDER_EVENT_CLEAR_B     9     /* release with the event's value (+0x14) */
 
 #define BUILDER_GOAL_WORD         0x95  /* the word of the goal lookup of an object goal (HandleEvent) */
-#define BUILDER_OBJECT_FLAG_1000  0x1000 /* a flag of the target object (its field at +0x14, high byte): the object goal */
-#define BUILDER_SETTLER_FLAG_GOAL 0x2000 /* SETTLER_FLAG_GOAL in RoleConstants.hpp (the walk of the release) */
 
 /* the type info of the dynamic_cast of the release: the source and the target type of the manager (RTTI names not known) */
 #define BUILDER_TI_MANAGER_SRC    ((const void *)0x00627AE0)
@@ -208,7 +208,7 @@ void CBuilderRole::HandleEvent(game::simulation::ObjectBase *settler, RoleEvent 
     case BUILDER_EVENT_OBJECT: {
         Byte2D() = 0;
         game::simulation::ObjectBase *target = CObjectList::Instance()[ev->objectId];
-        if ((target->field14 & BUILDER_OBJECT_FLAG_1000) == 0 || word20 == 0) {
+        if (target->HasNoFlag(ObjectFlags::Bit12) || word20 == 0) {
             ReleaseVirtual(settler, -1);
             return;
         }
@@ -229,7 +229,7 @@ void CBuilderRole::HandleEvent(game::simulation::ObjectBase *settler, RoleEvent 
         return;
 
     default:
-        if (settler->field14 & 0x20000000)
+        if (settler->HasFlag(ObjectFlags::OnUpdateList))
             return;
         settler->RegisterForLogicUpdate(1);
         return;
@@ -253,7 +253,7 @@ uint8_t CBuilderRole::Release(game::simulation::ObjectBase *settler, int value)
 
     if (wasOne && ((uint8_t (CC_THISCALL *)(void *, game::simulation::ObjectBase *, int))VFUNC(this, 30))(this, settler, 3)) {
         MovingOf(settler).frame = 1;
-        game::roles::ISettlerRole::WalkSettler(settler, prevPos, BUILDER_SETTLER_FLAG_GOAL);
+        game::roles::ISettlerRole::WalkSettler(settler, prevPos, static_cast<int>(Bits(ObjectFlags::SettlerGoal)));
         state = BUILDER_STATE_GOAL_WALK;
         MovingOf(settler).action = game::EntityAction::Walk;
         return 0;

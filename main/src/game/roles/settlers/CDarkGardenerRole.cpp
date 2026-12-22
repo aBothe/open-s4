@@ -9,7 +9,8 @@
 #include "game/movement/CWalking.hpp"
 #include "game/EntityTaskList.hpp"
 
-#define DARK_GARDENER_START_FLAGS 0x32000  /* the settler flags Start sets (the original's `or eax, 0x32000`) */
+using game::simulation::ObjectFlags;
+
 
 /* the settler's fields the functions use (the settler object is larger than ObjectBase) */
 
@@ -72,7 +73,7 @@ void CDarkGardenerRole::ResetQueue(game::simulation::ObjectBase *settler)
 void CDarkGardenerRole::Start(game::simulation::ObjectBase *settler)
 {
     settler->Reregister();
-    settler->field14 |= DARK_GARDENER_START_FLAGS;
+    settler->AddFlag(ObjectFlags::SettlerGoal | ObjectFlags::Bit16 | ObjectFlags::Bit17);
 
     fields.dword40 = -1;
     fields.dword44 = -1;

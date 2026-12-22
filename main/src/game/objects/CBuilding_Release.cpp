@@ -20,6 +20,8 @@
 #include "game/movement/CWalking.hpp"
 #include "game/CObjectList.hpp"
 
+using game::simulation::ObjectFlags;
+
 namespace game::simulation {
 
 /* 0x462AE0 (thiscall, one stack argument: the table index; ret 4) */
@@ -35,19 +37,19 @@ void CBuilding::ReleaseSettler(unsigned index)
     ::game::map::Landscape::Get().CellWords()[cell] = 0;
 
     /* the settler is marked (bit 15 of its flags at +0x14); with bit 9 set it leaves the selection (0x4AF230, original) */
-    settler->field14 = (int)((uint32_t)settler->field14 | 0x8000u);
-    if (((uint32_t)settler->field14 & 0x200u) != 0)
+    settler->AddFlag(ObjectFlags::Held);
+    if ((uint32_t)settler->HasFlag(ObjectFlags::Selected))
         game::CInputProcessor::Instance().RemoveId((int)settler->id);
 
     /* the call above may have changed the flags of the settler: they are read again (the original does the same) */
-    settler->field14 = (int)((uint32_t)settler->field14 & 0xFFFFFEFFu);
+    settler->RemoveFlag(ObjectFlags::Visible);
     settler->UnregisterFromLogicUpdate();
 
     /* the settler leaves the settler pool: the object manager's update of the index with 0 */
     CMapObjectMgr::ReleaseId((int)index);
 
     /* this building: bits 16 and 17 of its flags are cleared, then its update runs (0x469AF0, fastcall, original) */
-    field14 = (int)((uint32_t)field14 & 0xFFFCFFFFu);
+    this->RemoveFlag(ObjectFlags::Bit16 | ObjectFlags::Bit17);
     ((void (CC_FASTCALL *)(void *))0x00469AF0)(this);
 }
 

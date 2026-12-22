@@ -14,6 +14,8 @@
 #include "resources/CGfxManager.hpp"
 #include "resources/CSoundManager.hpp"
 
+using game::simulation::ObjectFlags;
+
 namespace game {
 namespace animals {
 
@@ -48,7 +50,7 @@ uint32_t CAnimal::FillRecord()
     UPD_RECORD_BYTE44 = static_cast<uint8_t>(heading);
     UPD_RECORD_BYTE45 = stepRemaining;
     UPD_RECORD_BYTE0A = (uint8_t)kind;
-    UPD_RECORD_FLAG = ((uint32_t)field14 & 0x80100u) == 0x100u ? 1 : 0;
+    UPD_RECORD_FLAG = (this->flags & (ObjectFlags::Visible | ObjectFlags::Hidden)) == ObjectFlags::Visible ? 1 : 0;
     return UPD_RECORD_TABLE;
 }
 
@@ -61,7 +63,7 @@ void CAnimal::LogicUpdate()
     if (ConvertEventIntoGoal())
         return;
     if (field60 == 5) {
-        if ((uint32_t)field14 & 0x4000000u)
+        if ((uint32_t)this->HasFlag(ObjectFlags::OutOfAction))
             return;
         field7C += 0xF;
         if (field7C >= 0x1C2) {

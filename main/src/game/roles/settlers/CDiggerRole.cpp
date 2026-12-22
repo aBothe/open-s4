@@ -14,6 +14,8 @@
 #include "game/EntityAction.hpp"
 #include "game/EntityTaskList.hpp"
 
+using game::simulation::ObjectFlags;
+
 using game::simulation::CObjectList;
 
 /* role states (the state byte +0x04 of the role; LogicUpdate's jump table: 7, 10, 16, 17, 24 run, the others return) */
@@ -31,7 +33,6 @@ using game::simulation::CObjectList;
 
 #define DIGGER_GOAL_WORD_OBJECT   0x44  /* the word of the goal lookup of an object goal (HandleEvent) */
 #define DIGGER_GOAL_WORD_CELL     0xA1  /* the word of the goal lookup of the cell goal (LogicUpdate state 24) */
-#define DIGGER_OBJECT_FLAG_1000   0x1000 /* a flag of the target object (its field at +0x14, the high byte): the object goal */
 
 #define DIGGER_TYPE_ID   GAME_VAR(int, 0x0062963C)      /* the role's type id (slot 0) */
 #define DIGGER_CELL_TABLE ((uint8_t *)0x006E803D)       /* the cell table of the search: index = the step of the walk */
@@ -212,7 +213,7 @@ void CDiggerRole::HandleEvent(game::simulation::ObjectBase *settler, RoleEvent *
     case DIGGER_EVENT_OBJECT: {
         Byte2E() = 0;
         game::simulation::ObjectBase *target = CObjectList::Instance()[ev->objectId];
-        if ((target->field14 & DIGGER_OBJECT_FLAG_1000) == 0)
+        if (target->HasNoFlag(ObjectFlags::Bit12))
             return;
         SetTarget(settler, target->pos);
         GoalTable::Send(settler, settler->byte20 & 0xF, DIGGER_GOAL_WORD_OBJECT);
@@ -225,7 +226,7 @@ void CDiggerRole::HandleEvent(game::simulation::ObjectBase *settler, RoleEvent *
         return;
 
     default:
-        if (settler->field14 & 0x20000000)
+        if (settler->HasFlag(ObjectFlags::OnUpdateList))
             return;
         settler->RegisterForLogicUpdate(1);
         return;

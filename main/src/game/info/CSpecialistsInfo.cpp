@@ -15,6 +15,8 @@
 #include "game/info/CSpecialistsInfo.hpp"
 #include "engine/IEventEngine.hpp"
 
+using game::simulation::SettlerKind;
+
 namespace game::info {
 
 /* 0x004A8FE0 (no arguments; ret): the constructor. Original order: clear +0x04, then the vtable store at +0x00. */
@@ -54,14 +56,14 @@ uint32_t CSpecialistsInfo::Command(CSpecialistsInfo *record, uint32_t flag)
         if (object == nullptr || object->kind != game::simulation::ObjectKind::Settler) {
             continue;
         }
-        const uint32_t type = object->word0C;
+        const uint32_t type = object->type;
         uint32_t offset = 0;
-        switch (type) {
-        case 0x2E: offset = 0x20u; break;
-        case 0x2F: offset = 0x2Cu; break;
-        case 0x30: offset = 0x38u; break;
-        case 0x31: offset = 0x14u; break;
-        case 0x32: offset = 0x08u; break;
+        switch (object->settlerKind) {
+        case SettlerKind::Saboteur: offset = 0x20u; break;
+        case SettlerKind::Pioneer: offset = 0x2Cu; break;
+        case SettlerKind::Thief: offset = 0x38u; break;
+        case SettlerKind::Geologist: offset = 0x14u; break;
+        case SettlerKind::Gardener: offset = 0x08u; break;
         default: continue;
         }
         uint8_t *const block = r + offset;

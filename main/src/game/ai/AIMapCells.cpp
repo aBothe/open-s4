@@ -22,6 +22,9 @@
 #include "game/map/MapCell.hpp"
 #include "game/map/CellKind.hpp"
 
+using game::simulation::ObjectFlags;
+using game::simulation::ClassValue;
+
 namespace game::ai {
 
 namespace {
@@ -175,8 +178,8 @@ int32_t S4R_AIMapCell_CandidateSearch_51D1E0(int32_t x, int32_t y, int32_t radiu
             uint32_t oid = *reinterpret_cast<const uint16_t *>(0x009A4690 + 20 * sector);
             while (oid != 0) {
                 const game::simulation::ObjectBase *obj = game::simulation::CObjectList::Instance()[oid];
-                const uint32_t flags = static_cast<uint32_t>(obj->field14);
-                if ((flags & 0xF) == 0 && (flags & 0x2000100) == 0x2000100) {
+                const ObjectFlags flags = obj->flags;
+                if (!Any(flags & ObjectFlags::ClassMask) && (flags & (ObjectFlags::Visible | ObjectFlags::Bit25)) == (ObjectFlags::Visible | ObjectFlags::Bit25)) {
                     const int32_t shift = obj->byte20 >> 4;
                     const int32_t bit = (1 << shift) >> 1;
                     if ((static_cast<uint32_t>(bit) & mask) != 0) {
@@ -222,8 +225,8 @@ int32_t CC_CDECL S4R_AIMapCell_Search_51CAE0(int32_t x, int32_t y, int32_t radiu
         uint32_t oid = *reinterpret_cast<const uint16_t *>(0x009A4690 + 20 * sector);
         while (oid != 0) {
             const game::simulation::ObjectBase *obj = game::simulation::CObjectList::Instance()[oid];
-            const uint32_t kind = static_cast<uint32_t>(obj->field14);
-            if ((kindMask & (1u << (kind & 0xF))) != 0) {
+            const ObjectFlags kind = obj->flags;
+            if ((kindMask & (1u << (Bits(kind & ObjectFlags::ClassMask)))) != 0) {
                 const uint32_t bit = static_cast<uint32_t>((1 << (obj->byte20 >> 4)) >> 1);
                 if ((flagMask & bit) != 0) {
                     const game::map::MapPosition pos = obj->pos;
@@ -326,8 +329,8 @@ int32_t S4R_AIMapCell_NearestSameCount_51DA40(int32_t *out, int32_t x, int32_t y
         uint32_t oid = *reinterpret_cast<const uint16_t *>(0x009A4698 + 20 * sector);
         while (oid != 0) {
             const game::simulation::ObjectBase *obj = game::simulation::CObjectList::Instance()[oid];
-            const uint32_t flags = static_cast<uint32_t>(obj->field14);
-            if ((flags & 0xF) == 0xC && (flags & 0x2000000) != 0) {
+            const ObjectFlags flags = obj->flags;
+            if ((flags & ObjectFlags::ClassMask) == ClassValue(0xCu) && Any(flags & ObjectFlags::Bit25)) {
                 const int32_t shift = obj->byte20 >> 4;
                 const int32_t bit = (1 << shift) >> 1;
                 if ((static_cast<uint32_t>(bit) & mask) != 0) {

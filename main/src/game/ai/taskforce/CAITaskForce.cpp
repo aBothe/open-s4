@@ -28,6 +28,8 @@
 #include "game/astar/AStarTiling.hpp"
 #include "io/stream/CMemStream.hpp"
 
+using game::simulation::ObjectFlags;
+
 namespace game::ai::taskforce {
 
 /* the flag bits of the task force */

@@ -107,14 +107,14 @@ static bool InfluenceValue(const simulation::ObjectProperties &w, int *value)
 {
     if ((w.flag & 1) == 0) {
         if ((w.flag & 6) != 0) {
-            *value = WALK_TABLE_A[w.word0C];
+            *value = WALK_TABLE_A[w.type];
         } else if ((w.flag & 0x40) == 0) {
             return false;
         } else {
             *value = 1;
         }
     } else {
-        *value = WALK_TABLE_B[w.word0C];
+        *value = WALK_TABLE_B[w.type];
     }
     return *value != 0;
 }
@@ -151,7 +151,7 @@ void WalkRegistry::Register(simulation::ObjectProperties &w, game::map::MapPosit
         UnregisterIfListed(w); /* 0x526040 */
     WALK_ID_POS[w.id] = pos;
 
-    if ((w.byte14 & 0xF) != 0) {
+    if (Any(w.flags & simulation::ObjectFlags::ClassMask)) {
         int value;
         if (InfluenceValue(w, &value))
             CWalkingCells::Add(pos.BlockX(), pos.BlockY(), w.byte20 >> 4, value);
@@ -178,7 +178,7 @@ void WalkRegistry::Unregister(simulation::ObjectProperties &w, game::map::MapPos
         return;
     pos = stored;
     WALK_ID_POS[w.id] = game::map::MapPosition::None();
-    if ((w.byte14 & 0xF) != 0) {
+    if (Any(w.flags & simulation::ObjectFlags::ClassMask)) {
         int value;
         if (InfluenceValue(w, &value))
             CWalkingCells::Add(pos.BlockX(), pos.BlockY(), w.byte20 >> 4, -value);

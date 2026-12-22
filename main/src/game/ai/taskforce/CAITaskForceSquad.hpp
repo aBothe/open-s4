@@ -48,7 +48,6 @@ namespace game::ai::taskforce {
 #define AI_TF_FLAG_10000        0x00010000u
 #define AI_TF_TAIL_THRESHOLD_NO_FLAG 3
 #define AI_TF_TAIL_THRESHOLD_FLAG    0x80
-#define AI_TF_FIELD14_2000000   0x02000000u
 /* the state value that Tick (0x5179D0) sets when it runs the route and the sub-step (the meaning is not known) and the
    byte34 value it writes after that */
 #define AI_TF_STATE_SIX         0x06

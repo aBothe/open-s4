@@ -8,6 +8,8 @@
 #include "game/CObjectList.hpp"
 #include "util/CTraceRing.hpp"
 
+using game::simulation::ObjectFlags;
+
 namespace game::simulation {
 
 /* 0x475FE0 (cdecl, three arguments) */
@@ -86,7 +88,7 @@ uint32_t CObjectList::KindOneIdOrZero(uint32_t id)
 ObjectBase *CObjectList::SettlerWithField14Bit2000000(uint32_t id)
 {
     ObjectBase *object = Instance()[id];
-    if (object == nullptr || object->kind != ObjectKind::Settler || (object->field14 & 0x02000000) == 0)
+    if (object == nullptr || object->kind != ObjectKind::Settler || object->HasNoFlag(ObjectFlags::Bit25))
         return nullptr;
     return object;
 }
@@ -96,7 +98,7 @@ ObjectBase *CObjectList::SettlerWithField14Bit2000000(uint32_t id)
 ObjectBase *CObjectList::BuildingOfGroupWithoutField14Bit4000000(uint32_t id, uint32_t group)
 {
     ObjectBase *object = Instance()[id];
-    if (object == nullptr || object->kind != ObjectKind::Building || (object->field14 & 0x04000000) != 0)
+    if (object == nullptr || object->kind != ObjectKind::Building || object->HasFlag(ObjectFlags::OutOfAction))
         return nullptr;
     if ((static_cast<uint32_t>(object->byte20) >> 4) != group)
         return nullptr;

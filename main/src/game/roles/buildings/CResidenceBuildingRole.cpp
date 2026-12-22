@@ -21,6 +21,8 @@
 #include "game/map/TileRecord.hpp"
 #include "game/roles/piles/PileConstants.hpp"
 
+using game::simulation::ObjectFlags;
+
 /* game globals and original functions */
 #define RESIDENCE_TYPE_ID    GAME_VAR(int, 0x00629220)              /* the role's type id (slot 0) */
 #define RESIDENCE_KIND       0xE
@@ -165,7 +167,7 @@ void CResidenceBuildingRole::BaseStepThrough(game::simulation::CBuilding *buildi
 {
     ((void (CC_THISCALL *)(void *, game::simulation::CBuilding *))VFUNC(this, 4))(this, building);
     int      kind = building->RaceIndex();
-    uint16_t word = building->word0C;
+    uint16_t word = building->type;
     void    *gfx = GAME_VAR(void *, 0x00A32A1C);
     void    *sub = jobs;
     GetBuildingImage(gfx, reinterpret_cast<void *>(static_cast<uintptr_t>(arg2)), kind, (int)word, 1, sub);
@@ -237,7 +239,7 @@ void game::roles::buildings::CResidenceBuildingRole::Start(game::simulation::Obj
         }
     }
     eco.Step();
-    if ((obj->field14 & 0x200) != 0)
+    if (obj->HasFlag(ObjectFlags::Selected))
         ((void (CC_THISCALL *)(void *, void *, int))VFUNC(this, 22))(this, obj, 0);
     if (static_cast<int32_t>(count) < limit)
         obj->RegisterForLogicUpdate(0x1F);
@@ -252,7 +254,7 @@ void game::roles::buildings::CResidenceBuildingRole::Start(game::simulation::Obj
    is set, else 0x1F. */
 void game::roles::buildings::CResidenceBuildingRole::RunState(game::simulation::ObjectBase *obj)
 {
-    if ((obj->field14 & 0x200) != 0)
+    if (obj->HasFlag(ObjectFlags::Selected))
         CallSlot22(this, obj, 1);
     if (active == 2)
     {
@@ -302,11 +304,11 @@ void game::roles::buildings::CResidenceBuildingRole::RunState(game::simulation::
                 if (static_cast<int32_t>(count) >= limit)
                 {
                     NoticeLimitReached(obj, group);
-                    if (((obj->field14 & 0x200) != 0) && group == LocalPlayerNumber())
+                    if ((obj->HasFlag(ObjectFlags::Selected)) && group == LocalPlayerNumber())
                         CallSlot22(this, obj, 1);
                     return;
                 }
-                if (((obj->field14 & 0x200) != 0) && group == LocalPlayerNumber())
+                if ((obj->HasFlag(ObjectFlags::Selected)) && group == LocalPlayerNumber())
                     CallSlot22(this, obj, 1);
             }
         }

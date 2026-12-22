@@ -11,6 +11,10 @@
 #include "game/info/CInfoExchangeInt.hpp"
 #include "engine/IEventEngine.hpp"
 
+using game::simulation::SettlerKind;
+
+using game::simulation::ObjectFlags;
+
 namespace game::info {
 
 /* 0x004a8ce0 (constructor, thiscall, ret 0): clears the first data dword at +4 and stores the vtable 0x005d7384 at +0. */
@@ -44,10 +48,11 @@ uint32_t CC_THISCALL S4R_CInfoExchangeInt_Event41F960(void *self)
 
     *reinterpret_cast<uint32_t *>(uintptr_t(0x007940E4u)) = 10u;
     *reinterpret_cast<uint32_t *>(uintptr_t(0x007940E8u)) = 0u;
-    const uint32_t type = object->word0C;
+    const uint32_t type = object->type;
     eax = type;
-    const bool selectedKind = type == 0x2Eu || type == 0x2Fu || type == 0x30u || type == 0x32u || type == 0x33u;
-    if (selectedKind && (static_cast<uint32_t>(object->field14) & 0x2000000u) != 0u) {
+    const bool selectedKind = object->settlerKind == SettlerKind::Saboteur || object->settlerKind == SettlerKind::Pioneer ||
+        object->settlerKind == SettlerKind::Thief || object->settlerKind == SettlerKind::Gardener || object->settlerKind == SettlerKind::Landscaper;
+    if (selectedKind && object->HasFlag(ObjectFlags::Bit25)) {
         eax = static_cast<uint32_t>(reinterpret_cast<uintptr_t>(sub));
         if (static_cast<const game::roles::IBuildingRole *>(sub)->byte1D != 0u) {
             const uint32_t nibble = object->OwnerPlayer();

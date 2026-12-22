@@ -8,6 +8,8 @@
 #include "game/ai/CBuildingKindCursor.hpp"
 #include "game/CBuildingLists.hpp"
 
+using game::simulation::ObjectFlags;
+
 namespace game::ai {
 
 
@@ -56,7 +58,7 @@ uint32_t CBuildingKindCursor::Next()
         }
         if (found == 0)
             return 0;
-        if ((static_cast<uint32_t>(objectAt(found)->field14) & 0x4000000u) == 0)
+        if (objectAt(found)->HasNoFlag(ObjectFlags::OutOfAction))
             return found;
     }
 }

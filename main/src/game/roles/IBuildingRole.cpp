@@ -257,7 +257,7 @@ void IBuildingRole::BaseStep(game::simulation::CBuilding *building)
     }
 
     /* the level part: only with a level, and while the building's state test (0x4262E0) is false */
-    if (level == 0 || ORIG_STATE_TEST(building->word0C))
+    if (level == 0 || ORIG_STATE_TEST(building->type))
         return;
 
     uint8_t counted = (uint8_t)(levelCounter + 1);

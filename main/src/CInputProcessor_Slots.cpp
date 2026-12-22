@@ -32,6 +32,13 @@
 #include "game/ViewPosition.hpp"
 #include "game/BuildingFootprint.hpp"
 
+using game::simulation::VehicleKind;
+
+using game::simulation::SettlerKind;
+
+using game::simulation::ObjectFlags;
+using game::simulation::BuildingKind;
+
 using game::simulation::CObjectList;
 using game::simulation::ObjectBase;
 
@@ -483,11 +490,11 @@ bool CInputProcessor::RemoveSelectedByHealth(const engine::CEvn_Event &event)
         bool removed = false;
         if (obj != nullptr && obj->kind == simulation::ObjectKind::Settler) {
             /* the settler type table at 0x72E14A (11 dwords per type, 70 types per race): the maximal hitpoints byte */
-            const uint32_t idx = 11u * (obj->word0C + 70u * obj->RaceIndex());
+            const uint32_t idx = 11u * (obj->type + 70u * obj->RaceIndex());
             const uint8_t maxHealth = *reinterpret_cast<const uint8_t *>(0x0072E14Au + idx * 4u);
             const bool below = obj->health < static_cast<uint8_t>(maxHealth >> 1);
             if (below == wanted) {
-                obj->field14 &= ~static_cast<int>(kFieldSelected | kFieldSelectionAux);
+                obj->RemoveFlag(ObjectFlags::Selected | ObjectFlags::SelectedAux);
                 /* the later ids move down one element (write-1 gets *write, and so on up to last) */
                 uint16_t *last = selectedIds.last;
                 for (uint16_t *p = write; p != last; p++) {
@@ -738,7 +745,7 @@ void CInputProcessor::DispatchSelectedKind()
     simulation::CLogic::Current()->ClearPanelRefresh();
     const uint8_t flag = infoDetailFlag;
     ObjectBase *obj = CObjectList::Instance()[FirstSelectedId()];
-    const uint16_t type = obj->word0C;
+    const uint16_t type = obj->type;
     /* the slot 37 of the object (0x94) with the argument 0 */
     auto slot37 = [&]() {
         void *o = obj;
@@ -749,9 +756,9 @@ void CInputProcessor::DispatchSelectedKind()
     };
     switch (obj->kind) {
     case simulation::ObjectKind::Settler:
-        if ((obj->field14 & 0xF) == 7) {
+        if (obj->FlagClass() == 7) {
             RegisterWithFlag(flag, reinterpret_cast<const void *>(0x00457BC0u), reinterpret_cast<const void *>(0x00794550u));
-        } else if (type == 0x3Cu) {
+        } else if (type == static_cast<uint16_t>(SettlerKind::Donkey)) {
             void *role = static_cast<simulation::CSettler *>(obj)->role;
             ((void (CC_THISCALL *)(void *, unsigned))VFUNC(role, 33))(role, 0u);
         } else {
@@ -759,22 +766,22 @@ void CInputProcessor::DispatchSelectedKind()
         }
         break;
     case simulation::ObjectKind::Vehicle:
-        if (type == 1) {
+        if (type == static_cast<uint16_t>(VehicleKind::Warship)) {
             registerSelectionCounts();
-        } else if (type == 2) {
+        } else if (type == static_cast<uint16_t>(VehicleKind::Ferry)) {
             if (selectedIds.Size() > 1) {
                 registerSelectionCounts();
             } else {
                 slot37();
             }
-        } else if (type == 3) {
+        } else if (type == static_cast<uint16_t>(VehicleKind::Transportship)) {
             slot37();
         }
         break;
     case simulation::ObjectKind::VehicleAlt:
-        if (type == 4) {
+        if (type == static_cast<uint16_t>(VehicleKind::Warmachine)) {
             registerSelectionCounts();
-        } else if (type == 5) {
+        } else if (type == static_cast<uint16_t>(VehicleKind::Cart)) {
             slot37();
         }
         break;
@@ -906,7 +913,7 @@ bool CInputProcessor::ApplySelectionAction(const engine::CEvn_Event &event)
         int32_t settler = 0;
         if (selectedIds.Size() == 1) {
             const ObjectBase *object = CObjectList::Instance()[FirstSelectedId()];
-            if (object != nullptr && object->kind == simulation::ObjectKind::Settler && object->word0C == action) {
+            if (object != nullptr && object->kind == simulation::ObjectKind::Settler && object->type == action) {
                 settler = static_cast<const simulation::MovingEntity *>(object)->nextListId;
             }
         }
@@ -931,7 +938,7 @@ bool CInputProcessor::ApplySelectionAction(const engine::CEvn_Event &event)
             CallForwarder59BB90(this, 0x191, 0);
             return false;
         }
-        object->field14 |= static_cast<int>(kFieldSelected);
+        object->AddFlag(ObjectFlags::Selected);
         selectedIds.PushBack(static_cast<uint16_t>(settler));
         SendPosition13(object->pos);
         return false;
@@ -1018,7 +1025,7 @@ bool CInputProcessor::SendMoveOrder(engine::CEvn_Event &event)
         return true;
     }
     const ObjectBase *object = CObjectList::Instance()[*first];
-    if (object->kind == simulation::ObjectKind::Building || (object->field14 & 0x4000) != 0) {
+    if (object->kind == simulation::ObjectKind::Building || object->HasFlag(ObjectFlags::SelectableAux)) {
         EmptySelection();
         return false;
     }
@@ -1075,7 +1082,7 @@ bool CInputProcessor::SendCastSpell(engine::CEvn_Event &event)
         const int32_t n = static_cast<int32_t>(selectedIds.last - first);
         for (int32_t i = 0; i < n; i++) {
             const ObjectBase *object = CObjectList::Instance()[first[i]];
-            if (object->kind == simulation::ObjectKind::Settler && object->word0C == 0x2Du) {
+            if (object->kind == simulation::ObjectKind::Settler && object->settlerKind == SettlerKind::Priest) {
                 const uint32_t d = static_cast<uint32_t>(game::map::HexDistance(x - object->pos.X(), y - object->pos.Y()));
                 if (d < best) {
                     best = d;
@@ -1121,7 +1128,7 @@ bool CInputProcessor::SelectNextVehicle(const engine::CEvn_Event *event)
         if (obj == nullptr) {
             return false;
         }
-        word = obj->word0C;
+        word = obj->type;
     }
     ClearIds();
     NotifySelectionReset(0);
@@ -1140,7 +1147,7 @@ bool CInputProcessor::SelectNextVehicle(const engine::CEvn_Event *event)
             candidate = nullptr;
         }
         obj = candidate;
-        if (key == firstId || obj == nullptr || (obj->field14 & 0x8000) == 0) {
+        if (key == firstId || obj == nullptr || obj->HasNoFlag(ObjectFlags::Held)) {
             break;
         }
         key = static_cast<simulation::MovingEntity *>(obj)->nextListId;
@@ -1154,8 +1161,7 @@ bool CInputProcessor::SelectNextVehicle(const engine::CEvn_Event *event)
     }
     selectedIds.PushBack(static_cast<uint16_t>(key));
     DispatchSelectedKind();
-    const int flags = obj->field14;
-    obj->field14 = flags | static_cast<int>((flags & 0x4000) != 0 ? kFieldSelectionAux : kFieldSelected);
+    obj->AddFlag(obj->HasFlag(ObjectFlags::SelectableAux) ? ObjectFlags::SelectedAux : ObjectFlags::Selected);
     SendPosition13(obj->pos);
     return false;
 }
@@ -1170,7 +1176,7 @@ bool CInputProcessor::SelectNextBuilding(const engine::CEvn_Event &event, uint32
             CallForwarder59BB90(this, 0x191, 0);
             return false;
         }
-        key = CObjectList::Instance()[FirstSelectedId()]->word0C;
+        key = CObjectList::Instance()[FirstSelectedId()]->type;
     }
     ClearIds();
     NotifySelectionReset(0);
@@ -1189,7 +1195,7 @@ bool CInputProcessor::SelectNextBuilding(const engine::CEvn_Event &event, uint32
     DispatchSelectedKind();
     ObjectBase *building = CObjectList::Instance()[id];
     if (building != nullptr) {
-        building->field14 |= static_cast<int>(kFieldSelected);
+        building->AddFlag(ObjectFlags::Selected);
     }
     if (building != nullptr && building->kind == simulation::ObjectKind::Building) {
         /* the building role's virtual slot 12 (+0x30) with no arguments (original: call [edx + 0x30]) */
@@ -1215,7 +1221,7 @@ void CInputProcessor::MarkWorkingAreaCells(uint32_t objectId)
     const uint16_t *tiles = map::Landscape::Get().TileIds();
     const uint16_t centre = tiles[ObjectTileIndex(object)];
     const uint32_t ecoSector = map::TileRecord::At(centre).EcoSector();
-    const uint32_t row = 83u * object->RaceIndex() + object->word0C;
+    const uint32_t row = 83u * object->RaceIndex() + object->type;
     /* the building type table (848-byte records at 0x68CFB0): the dword at +0x1EC is the number of working area offsets */
     const int32_t count = *reinterpret_cast<const int32_t *>(0x0068D19Cu + 848u * row);
     if (count <= 0) {
@@ -1549,7 +1555,7 @@ bool CInputProcessor::SelectPickedObject(const engine::CEvn_Event &event)
         return true;
     }
     simulation::CLogic::Current()->ClearPanelRefresh();
-    const bool bit14 = (object->field14 & 0x4000) != 0;
+    const bool bit14 = object->HasFlag(ObjectFlags::SelectableAux);
     if (!(drag && !bit14)) {
         /* 0x4AC7C8: not a drag step, or the 0x4000 flag is set: the selection is cleared before the placement */
         ClearIds();
@@ -1563,7 +1569,7 @@ bool CInputProcessor::SelectPickedObject(const engine::CEvn_Event &event)
         const bool same = firstValue != 0 && firstValue != 0x10000u && firstValue == objectValue;
         if (!same) {
             ClearIds();
-        } else if ((object->field14 & static_cast<int>(kFieldSelected)) != 0) {
+        } else if (object->HasFlag(ObjectFlags::Selected)) {
             RemoveId(id);
             DispatchSelectedKind();
             return true;
@@ -1576,11 +1582,11 @@ bool CInputProcessor::SelectPickedObject(const engine::CEvn_Event &event)
     }
     selectedIds.PushBack(static_cast<uint16_t>(id));
     if (bit14) {
-        object->field14 |= static_cast<int>(kFieldSelectionAux);
+        object->AddFlag(ObjectFlags::SelectedAux);
         DispatchSelectedKind();
         return true;
     }
-    object->field14 |= static_cast<int>(kFieldSelected);
+    object->AddFlag(ObjectFlags::Selected);
     if (object->kind == simulation::ObjectKind::Building) {
         /* the last selected id; when it is a building, its role's slot 12 (no arguments) */
         const uint32_t lastId = (selectedIds.first != nullptr) ? *(selectedIds.last - 1) : 0u;
@@ -1632,8 +1638,8 @@ bool CInputProcessor::SelectGroup(const engine::CEvn_Event &event)
         }
         const uint16_t id = *ids;
         ObjectBase *object = CObjectList::Instance()[id];
-        if ((object->field14 & 0x2000) != 0) {
-            object->field14 |= static_cast<int>(kFieldSelected);
+        if (object->HasFlag(ObjectFlags::Selectable)) {
+            object->AddFlag(ObjectFlags::Selected);
             selectedIds.PushBack(id);
         }
     }
@@ -1796,10 +1802,10 @@ void CInputProcessor::ApplyBoxSelection()
             if ((objKey & 0xFFFF00u) != (boxObjectKey & 0xFFFF00u)) {
                 continue;
             }
-            if ((object->field14 & static_cast<int>(kFieldSelected)) != 0) {
+            if (object->HasFlag(ObjectFlags::Selected)) {
                 continue;
             }
-            object->field14 |= static_cast<int>(kFieldSelected);
+            object->AddFlag(ObjectFlags::Selected);
             selectedIds.PushBack(object->id);
             if (boxObjectKey == 0x10000u) {
                 break;
@@ -2797,11 +2803,11 @@ void CInputProcessor::SelectSameKindAround(int32_t x, int32_t y)
         if (obj == nullptr || obj->OwnerPlayer() != player) {
             continue;
         }
-        const uint32_t flags = static_cast<uint32_t>(obj->field14);
-        if ((flags & 0x3000000u) == 0) {
+        const ObjectFlags flags = obj->flags;
+        if (!Any(flags & (ObjectFlags::Bit24 | ObjectFlags::Bit25))) {
             continue;
         }
-        if ((flags & 0x2000u) == 0 && obj->kind != simulation::ObjectKind::Building) {
+        if (!Any(flags & ObjectFlags::Selectable) && obj->kind != simulation::ObjectKind::Building) {
             continue;
         }
         /* 0x4A9790 (boundary; cdecl, one argument; ret 0) */
@@ -2814,9 +2820,9 @@ void CInputProcessor::SelectSameKindAround(int32_t x, int32_t y)
             continue;
         }
         /* flag 0x200 is set; the value is the id word (+8) in the low half and the high half of the flags */
-        const uint32_t flags2 = static_cast<uint32_t>(obj->field14) | kFieldSelected;
-        obj->field14 = static_cast<int>(flags2);
-        uint32_t valueWord = (flags2 & 0xFFFF0000u) | obj->id;
+        obj->AddFlag(ObjectFlags::Selected);
+        const ObjectFlags flags2 = obj->flags;
+        uint32_t valueWord = (Bits(flags2) & 0xFFFF0000u) | obj->id;
         /* 0x41E3F0 (boundary; thiscall on selectedIds; end position, count 1, value pointer; ret 0xC; the InsertN of the vector) */
         ((void (CC_THISCALL *)(void *, void *, uint32_t, uint32_t *))0x0041E3F0u)(&selectedIds, selectedIds.last, 1u, &valueWord);
         if (obj->kind == simulation::ObjectKind::Building) {
@@ -2874,7 +2880,7 @@ uint32_t CInputProcessor::PickObjectIdAt(int32_t x, int32_t y)
         if (obj->OwnerPlayer() != player) {
             continue;
         }
-        if ((obj->field14 & 0x6000) == 0) {
+        if (obj->HasNoFlag(ObjectFlags::Selectable | ObjectFlags::SelectableAux)) {
             continue;
         }
         uint32_t idValue = id;
@@ -2913,7 +2919,7 @@ uint32_t CInputProcessor::PickObjectIdAt(int32_t x, int32_t y)
             if (obj->OwnerPlayer() != player) {
                 continue;
             }
-            if ((obj->field14 & 0x6000) == 0 && obj->kind != simulation::ObjectKind::Building) {
+            if (obj->HasNoFlag(ObjectFlags::Selectable | ObjectFlags::SelectableAux) && obj->kind != simulation::ObjectKind::Building) {
                 continue;
             }
             /* test C: a settler after index 1 fails the whole pick */
@@ -3529,8 +3535,8 @@ uint32_t CInputProcessor::ObjectValue(const uint8_t *obj)
     }
     const ObjectBase &object = *reinterpret_cast<const ObjectBase *>(obj);
     const uint32_t kind = static_cast<uint32_t>(object.kind);
-    const uint32_t word = object.word0C;
-    const uint32_t flags = static_cast<uint32_t>(object.field14) & 0x0Fu;
+    const uint32_t word = object.type;
+    const uint32_t flags = object.FlagClass();
     /* 0x4A9710 (boundary; cdecl; kind, word, flags; ret 0) */
     return ((uint32_t (CC_CDECL *)(uint32_t, uint32_t, uint32_t))0x004A9710u)(kind, word, flags);
 }
@@ -3693,11 +3699,11 @@ uint32_t CC_THISCALL S4R_NodeLookup4B1BF0(uint8_t *container, uint8_t *obj)
         return 0u;
     }
     const ObjectBase *const object = reinterpret_cast<const ObjectBase *>(obj);
-    const uint32_t kind = object->word0C;
+    const uint32_t kind = object->type;
     uint8_t *head = nullptr;
-    if (kind == 0x20u) {
+    if (kind == static_cast<uint32_t>(BuildingKind::Port)) {
         head = *reinterpret_cast<uint8_t *const *>(container + 4);
-    } else if (kind == 0x21u) {
+    } else if (kind == static_cast<uint32_t>(BuildingKind::Marketplace)) {
         head = *reinterpret_cast<uint8_t *const *>(container + 0x10);
     } else {
         return 0u;
@@ -3934,9 +3940,9 @@ static uint8_t *CollectTaggedSlots(uint8_t *self, uint8_t *out, uint32_t kind, u
 
     uint8_t *pos = nullptr;
     uint8_t *head = nullptr;
-    if (kind == 0x20u) {
+    if (kind == static_cast<uint32_t>(BuildingKind::Port)) {
         head = *reinterpret_cast<uint8_t *const *>(self + 4);
-    } else if (kind == 0x21u) {
+    } else if (kind == static_cast<uint32_t>(BuildingKind::Marketplace)) {
         head = *reinterpret_cast<uint8_t *const *>(self + 0x10);
     }
     if (head != nullptr) {
@@ -4133,13 +4139,13 @@ void CC_THISCALL S4R_RemoveNodeByKey4B1AE0(uint8_t *self, uint8_t *obj)
         return;
     }
     const game::simulation::ObjectBase *const object = reinterpret_cast<const game::simulation::ObjectBase *>(obj);
-    const uint32_t kind = object->word0C;
+    const uint32_t kind = object->type;
     const uint32_t key = object->id;
-    if (kind == 0x20u) {
+    if (kind == static_cast<uint32_t>(BuildingKind::Port)) {
         if (UnlinkNodeByKey4B1AE0(*reinterpret_cast<uint8_t *const *>(self + 4), key)) {
             *reinterpret_cast<uint32_t *>(self + 8) -= 1u;
         }
-    } else if (kind == 0x21u) {
+    } else if (kind == static_cast<uint32_t>(BuildingKind::Marketplace)) {
         if (UnlinkNodeByKey4B1AE0(*reinterpret_cast<uint8_t *const *>(self + 0x10), key)) {
             *reinterpret_cast<uint32_t *>(self + 0x14) -= 1u;
         }
@@ -4436,7 +4442,7 @@ uint32_t CC_THISCALL S4R_LinkBlockNode4B19E0(uint8_t *self, uint8_t *src)
     block[0] = *reinterpret_cast<const uint16_t *>(src + 8);
     block[1] = kind;
 
-    if (kind == 0x20u) {
+    if (kind == static_cast<uint32_t>(BuildingKind::Port)) {
         uint8_t *const first = *reinterpret_cast<uint8_t *const *>(self + 4);
         uint8_t *const second = *reinterpret_cast<uint8_t *const *>(first + 4);
         uint8_t *const node = S4R_NewListNode4B2130(first, second);
@@ -4446,7 +4452,7 @@ uint32_t CC_THISCALL S4R_LinkBlockNode4B19E0(uint8_t *self, uint8_t *src)
         *reinterpret_cast<uint32_t *>(self + 8) += 1u;
         return *reinterpret_cast<const uint32_t *>(self + 8);
     }
-    if (kind == 0x21u) {
+    if (kind == static_cast<uint32_t>(BuildingKind::Marketplace)) {
         uint8_t *const head = *reinterpret_cast<uint8_t *const *>(self + 0x10);
         /* 0x5B0242: operator new (cdecl, one argument: the byte count) */
         uint8_t *const node = static_cast<uint8_t *>(((void *(CC_CDECL *)(uint32_t))0x005B0242u)(0x168u));
@@ -4493,10 +4499,10 @@ uint32_t CC_STDCALL S4R_CompareObjectsGrid4B17F0(uint32_t id1, uint32_t id2)
         return 0u;
     }
     const uint32_t aPointer = static_cast<uint32_t>(reinterpret_cast<uintptr_t>(a));
-    if (!bValid || a->word0C != b->word0C) {
+    if (!bValid || a->type != b->type) {
         return aPointer & ~0xFFu;
     }
-    const bool second = a->word0C == 0x20u;
+    const bool second = a->buildingKind == BuildingKind::Port;
     const uint32_t p = static_cast<uint32_t>(second ? a->point50 : a->point4C);
     const uint32_t q = static_cast<uint32_t>(second ? b->point50 : b->point4C);
     const uint32_t cellP = GridCellRecord4B17F0(p);
@@ -4521,7 +4527,7 @@ uint32_t CC_STDCALL S4R_FindMatchedId4B0CF0(uint8_t *a1, uint8_t *a2, uint8_t *a
     if (a1 == nullptr || a2 == nullptr || a3 == nullptr) {
         return 0u;
     }
-    const uint32_t tag = reinterpret_cast<const game::simulation::ObjectBase *>(a3)->word0C;
+    const uint32_t tag = reinterpret_cast<const game::simulation::ObjectBase *>(a3)->type;
     uint8_t outer[16] = {};
     S4R_CollectByKey4B1C50(a1, outer, a3);
     uint8_t *const outerBegin = *reinterpret_cast<uint8_t *const *>(outer + 4);
@@ -5258,10 +5264,10 @@ uint32_t CC_CDECL S4R_LogicRecordCommand426710(void *recordPtr, uint32_t eventFl
                     static_cast<uint32_t>(reinterpret_cast<uintptr_t>(&out2)), static_cast<uint32_t>(reinterpret_cast<uintptr_t>(&out1)));
             }
             uint32_t kind2 = kind;
-            if (kind == 0x1Fu) {
-                kind2 = 0x3Au;
-            } else if (kind == 0x20u) {
-                kind2 = 0x34u;
+            if (kind == static_cast<uint32_t>(BuildingKind::Shipyard)) {
+                kind2 = static_cast<uint32_t>(BuildingKind::Shipyarda);
+            } else if (kind == static_cast<uint32_t>(BuildingKind::Port)) {
+                kind2 = static_cast<uint32_t>(BuildingKind::Porta);
             }
             /* the row of the table 0x68CFB0: 848 bytes (53 * 16) per index kind2 + 83 * race */
             const uintptr_t cell = 0x0068CFB0u + 848u * (kind2 + 83u * race);
@@ -5392,12 +5398,12 @@ void CC_CDECL S4R_SelectionCounts46C500(void *record, uint32_t eventFlag)
     for (uintptr_t cursor = *reinterpret_cast<const uintptr_t *>(uintptr_t(0x00794C0Cu)); cursor != end; cursor += 2u) {
         const uint16_t id = *reinterpret_cast<const uint16_t *>(cursor);
         const ObjectBase *const obj = CObjectList::Instance()[id];
-        const uint16_t kind = obj->word0C;
-        if (kind == 1u) {
+        const uint16_t kind = obj->type;
+        if (kind == static_cast<uint16_t>(VehicleKind::Warship)) {
             ++*reinterpret_cast<uint32_t *>(rec + 0x14u);
-        } else if (kind == 2u) {
+        } else if (kind == static_cast<uint16_t>(VehicleKind::Ferry)) {
             ++*reinterpret_cast<uint32_t *>(rec + 0x1Cu);
-        } else if (kind == 4u) {
+        } else if (kind == static_cast<uint16_t>(VehicleKind::Warmachine)) {
             ++*reinterpret_cast<uint32_t *>(rec + 0x0Cu);
         }
     }

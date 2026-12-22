@@ -12,6 +12,8 @@
 #include "game/CMapObjectMgr.hpp"
 #include "game/objects/ObjectKind.hpp"
 
+using game::simulation::ObjectFlags;
+
 namespace game::simulation {
 
 /* 0x46F3D0 (one argument: the id; ret 4). The object of the table at the id, when its kind byte (+0x0A) is FlyingEntity */
@@ -26,10 +28,10 @@ ObjectBase *FlyingEntityOfId(int id)
 /* 0x45B000 (stdcall, one argument; ret 4). The cell word of the object's cell is GAME_VAR at 0x681E08 (one word per cell) */
 void ReleaseObjectInCell(ObjectBase *obj)
 {
-    if ((obj->field14 & 0x8000) == 0) {
+    if (obj->HasNoFlag(ObjectFlags::Held)) {
         unsigned cell = obj->CellIndex();
         if (::game::map::Landscape::Get().CellWords()[cell] == obj->id)
-            obj->field14 |= 0x100;
+            obj->AddFlag(ObjectFlags::Visible);
     }
     game::simulation::CMapObjectMgr::Current()->Kill(obj->id, 0);
 }

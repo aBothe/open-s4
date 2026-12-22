@@ -14,6 +14,8 @@
 #include "game/objects/CBuilding.hpp"
 #include "game/CObjectList.hpp"
 
+using game::simulation::ObjectFlags;
+
 namespace {
 
 game::simulation::CBuilding *ObjectAt(uint32_t id)
@@ -62,9 +64,9 @@ bool game::objects::ObjectPairOwnerCheck(void *self, uint32_t firstId)
     if (second != nullptr && second->kind != game::simulation::ObjectKind::Building)
         second = nullptr;
 
-    if ((static_cast<uint32_t>(first->field14) & 0x2000000u) == 0)
+    if (first->HasNoFlag(ObjectFlags::Bit25))
         return false;
-    if (second == nullptr || (static_cast<uint32_t>(second->field14) & 0x2000000u) == 0)
+    if (second == nullptr || second->HasNoFlag(ObjectFlags::Bit25))
         return false;
 
     const uint32_t global = DwordAt(0x0066063Cu);
@@ -75,9 +77,9 @@ bool game::objects::ObjectPairOwnerCheck(void *self, uint32_t firstId)
     if (!CallSlot20(global, firstPos >> 16, firstPos & 0xFFFFu))
         return false;
 
-    const uint16_t type = first->word0C;
+    const uint16_t type = first->type;
     if (type == 0x20u) {
-        if (second->word0C == type)
+        if (second->type == type)
             return true;
     } else if (type != 0x21u) {
         return false;

@@ -13,6 +13,8 @@
 #include "game/ai/taskforce/CAITaskForceMember.hpp"
 #include "game/CMapObjectMgr.hpp"
 
+using game::simulation::ObjectFlags;
+
 namespace game::simulation {
 
 /* the cell of an encoded position (x in the low word, y in the high word) */
@@ -59,13 +61,13 @@ void ObjectBase::Destruct()
         aiMember = nullptr;
     }
     serial = (int)((uint32_t)serial | 0x40000000u);
-    field14 = 0;
+    this->flags = ObjectFlags{};
 }
 
 /* 0x472840 (thiscall, no arguments; ret 0): virtual slot 3. Bits 9 and 10 of the flags (+0x14) are cleared */
 void ObjectBase::ClearFlagBits9And10()
 {
-    field14 = (int)((uint32_t)field14 & 0xFFFFF9FFu);
+    this->RemoveFlag(ObjectFlags::Selected | ObjectFlags::SelectedAux);
 }
 
 /* 0x40D6D0 (thiscall, no arguments; ret 0): virtual slot 4. Nothing (a stub shared with other vtables) */
@@ -142,7 +144,7 @@ void ObjectBase::NoOp8(int a, int b)
    follows. */
 void ObjectBase::SetPosAndRegister(int p)
 {
-    field14 = (int)((uint32_t)field14 & 0xFFFF7FFFu);
+    this->RemoveFlag(ObjectFlags::Held);
     if (p >= 0)
         pos = p;
     game::map::Landscape::Get().CellWords()[ObjCellOf(pos)] = id;
@@ -153,7 +155,7 @@ void ObjectBase::SetPosAndRegister(int p)
    no object id; the table unregistration (0x526040) follows. */
 void ObjectBase::UnregisterAndHold()
 {
-    field14 = (int)((uint32_t)field14 | 0x8000u);
+    this->AddFlag(ObjectFlags::Held);
     game::map::Landscape::Get().CellWords()[ObjCellOf(pos)] = 0;
     game::movement::WalkRegistry::UnregisterIfListed(hdr);
 }
@@ -188,7 +190,7 @@ unsigned ObjectBase::ReturnZero4(int unused)
    follows */
 void ObjectBase::RegisterIfFlag25()
 {
-    if ((uint32_t)field14 & 0x2000000u)
+    if ((uint32_t)this->HasFlag(ObjectFlags::Bit25))
         Reregister();
 }
 

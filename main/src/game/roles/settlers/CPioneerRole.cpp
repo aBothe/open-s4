@@ -24,6 +24,8 @@
 #include "game/EntityAction.hpp"
 #include "game/EntityTaskList.hpp"
 
+using game::simulation::ObjectFlags;
+
 using game::simulation::CObjectList;
 
 /* states of the role (its byte at +0x04). The numbers are the case labels of the original; the names are guesses. */
@@ -124,9 +126,8 @@ void ReleaseRolePos(CPioneerRole *self)
 /* 0x4513E0 (thiscall, one argument: the settler; ret 4) */
 void CPioneerRole::LogicUpdate(game::simulation::ObjectBase *settler)
 {
-    uint32_t flags = (uint32_t)settler->field14;
-    bool bl = ((flags >> 0x14) & 1) != 0;   /* bit 0x100000: a goal of the event 0x18 */
-    settler->field14 = (int)(flags & 0xFFEFFFFF);
+    bool bl = settler->HasFlag(ObjectFlags::SettlerTask);   /* a goal of the event 0x18 */
+    settler->RemoveFlag(ObjectFlags::SettlerTask);
 
     if (WalkCheck(settler))
         return;
@@ -151,7 +152,7 @@ void CPioneerRole::LogicUpdate(game::simulation::ObjectBase *settler)
     case PIONEER_STATE_MOVE2:
         MovingOf(settler).frame = 1;
         bl = bl || (st == PIONEER_STATE_MOVE2);
-        game::roles::ISettlerRole::WalkSettler(settler, targetPos, bl ? SETTLER_FLAG_GOAL : 0);
+        game::roles::ISettlerRole::WalkSettler(settler, targetPos, bl ? static_cast<int>(Bits(ObjectFlags::SettlerGoal)) : 0);
         state = 6;
         MovingOf(settler).action = game::EntityAction::Walk;
         BaseStep(settler);
@@ -211,17 +212,18 @@ void CPioneerRole::LogicUpdate(game::simulation::ObjectBase *settler)
 void CPioneerRole::HandleEvent(game::simulation::ObjectBase *settler, RoleEvent *ev)
 {
     unsigned kind = settler->byte20 & 0xF;
-    unsigned word0C = settler->word0C;
+    unsigned word0C = settler->type;
 
     switch (ev->type) {
     case PIONEER_EVENT_TARGET:
-        settler->field14 = (settler->field14 & ~0x8000) | SETTLER_FLAG_GOAL;
+        settler->RemoveFlag(ObjectFlags::Held);
+        settler->AddFlag(ObjectFlags::SettlerGoal);
         game::roles::GoalTable::SendOwnGoal(settler);
         NotifyGui(0x15, (int)settler->byte20 >> 4, (int)settler->id, (int)ev->objectId);
         return;
 
     case PIONEER_EVENT_STOP:
-        settler->field14 |= SETTLER_FLAG_GOAL;
+        settler->AddFlag(ObjectFlags::SettlerGoal);
         ReleaseVirtual(settler, (int)ev->entity);
         return;
 
@@ -253,20 +255,20 @@ void CPioneerRole::HandleEvent(game::simulation::ObjectBase *settler, RoleEvent 
         game::simulation::ObjectBase *target = CObjectList::Instance()[ev->objectId];
         uint8_t *entry = GoalTable::Entry(kind, word0C);
         int r = ((int (CC_THISCALL *)(void *, int, int))VFUNC(target, OBJECT_VT_CHECK))(target, (int)settler->kind, (int)settler->id);
-        if (r != 0 && (target->field14 & 0x3000000)) {
+        if (r != 0 && target->HasFlag(ObjectFlags::Bit24 | ObjectFlags::Bit25)) {
             SetTarget(settler, r);
-            settler->field14 |= SETTLER_FLAG_TASK;
+            settler->AddFlag(ObjectFlags::SettlerTask);
             GoalTable::Send(settler, kind, GoalTable::Word(entry, 0));
             if (((int)settler->byte20 >> 4) == ROLE_PLAYER)
                 game::CInputProcessor::Instance().RemoveId((int)settler->id);
             ((void (CC_THISCALL *)(void *, int))VFUNC(target, OBJECT_VT_GOAL))(target, (int)settler->id);
-            settler->field14 &= 0xFFFFDDFF;   /* clears 0x200 and 0x2000 (the original's `and ..., 0xFFFFDDFF`) */
+            settler->RemoveFlag(ObjectFlags::Selected | ObjectFlags::Selectable);   /* clears 0x200 and 0x2000 (the original's `and ..., 0xFFFFDDFF`) */
             ((void (CC_THISCALL *)(void *, int))VFUNC(ROLE_MANAGER_OBJ, GUI_VT_OBJECT))(ROLE_MANAGER_OBJ, (int)settler->id);
             NotifyGui(0x12, (int)settler->byte20 >> 4, (int)settler->id, (int)word20);
             return;
         }
         /* no object: the goal is the settler's own word at +0x0C */
-        settler->field14 |= SETTLER_FLAG_GOAL;
+        settler->AddFlag(ObjectFlags::SettlerGoal);
         GoalTable::Send(settler, kind, (uint16_t)word0C);
         return;
     }
@@ -275,14 +277,15 @@ void CPioneerRole::HandleEvent(game::simulation::ObjectBase *settler, RoleEvent 
         unsigned value = ev->entity;
         game::simulation::CSettlers::Instance().Report((int)settler->id, (int)(value & 0xFFFF), (int)value >> 16);
         settler->Reregister();
-        settler->field14 = (settler->field14 & ~0x8000) | 0x2100;
+        settler->RemoveFlag(ObjectFlags::Held);
+        settler->AddFlag(ObjectFlags::Visible | ObjectFlags::Selectable);
         game::roles::GoalTable::SendOwnGoal(settler);
         NotifyGui(0x15, (int)settler->byte20 >> 4, (int)settler->id, (int)word20);
         return;
     }
 
     default:
-        if ((settler->field14 & SETTLER_FLAG_HANDLED) == 0)
+        if (settler->HasNoFlag(ObjectFlags::EventHandled))
             settler->RegisterForLogicUpdate(1);
         return;
     }
@@ -344,7 +347,7 @@ int32_t CC_THISCALL S4R_CPioneerRole_ReturnGlobal629FC4(game::roles::settlers::C
 void game::roles::settlers::CPioneerRole::PrepareWalk(game::simulation::ObjectBase *settler)
 {
     word12 = settler->id;
-    static_cast<game::simulation::MovingEntity *>(settler)->field14 |= 0x32000u;
+    static_cast<game::simulation::MovingEntity *>(settler)->AddFlag(ObjectFlags::Selectable | ObjectFlags::Bit16 | ObjectFlags::Bit17);
     ((void(CC_CDECL *)(void *))(uintptr_t)0x00526010)(settler);
 }
 

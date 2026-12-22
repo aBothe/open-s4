@@ -28,6 +28,8 @@
 #include "game/TaskEntryList.hpp"
 #include "resources/CGfxManager.hpp"
 
+using game::simulation::ObjectFlags;
+
 namespace game::simulation {
 
 /* the record table of GfxGetObjectImage3 (0xB4 dwords), and the two bytes the record copies to (+0x0A and a flag) */
@@ -85,7 +87,8 @@ CPile *CPile::Construct(int x, int y, uint8_t pileKindArg, int amount, uint8_t r
     word4C = word4CArg;
     word4E = word4EArg;
     word52 = 0;
-    field14 = (field14 & 0xDFFFFFFF) | 0x1100;
+    this->RemoveFlag(ObjectFlags::OnUpdateList);
+    this->AddFlag(ObjectFlags::Visible | ObjectFlags::Bit12);
 
     /* the position: x in the low word, y in the high word; the cell index is x + y * width */
     unsigned cellIndex = (unsigned)(game::map::Landscape::Get().Size() * y + x);
@@ -444,10 +447,10 @@ void game::simulation::CPile::SetWord52OrRelease(int32_t skip, int32_t value)
         return;
     if (value > 0) {
         word52 = static_cast<uint16_t>(value);
-        field14 |= 0x20;
+        this->AddFlag(ObjectFlags::Bit5);
         return;
     }
-    field14 &= ~0x20;
+    this->RemoveFlag(ObjectFlags::Bit5);
     if (word52 == 0)
         return;
     ReleaseTaskLists(this);
@@ -477,7 +480,7 @@ void *game::simulation::CPile::StepAndDraw()
     S4R_GfxGetObjectImage3(resources::CGfxManager::Current(), reinterpret_cast<uintptr_t *>(reinterpret_cast<uint32_t *>(draw::kRecordBlock)),
                            pileKindByte, amount, byte4A);
     GAME_VAR(uint8_t, draw::kKind) = static_cast<uint8_t>(kind);
-    GAME_VAR(uint8_t, draw::kFlag) = (static_cast<uint32_t>(field14) & 0x80100u) == 0x100u ? 1 : 0;
+    GAME_VAR(uint8_t, draw::kFlag) = (this->flags & (ObjectFlags::Visible | ObjectFlags::Hidden)) == ObjectFlags::Visible ? 1 : 0;
     return reinterpret_cast<uint32_t *>(draw::kRecordBlock);
 }
 
@@ -489,7 +492,7 @@ void game::simulation::CPile::HandleRoleEvent(const CEntityEvent *entityEvent)
         ((void (CC_THISCALL *)(void *, CPile *))VFUNC(role, 16))(role, this);
     else if (number == 8)
         ((void (CC_THISCALL *)(void *, CPile *))VFUNC(role, 17))(role, this);
-    field14 |= static_cast<int>(0x80000000u);
+    this->AddFlag(ObjectFlags::EventPending);
 }
 
 void *CC_THISCALL S4R_CPile_StepAndDraw(game::simulation::CPile *self)

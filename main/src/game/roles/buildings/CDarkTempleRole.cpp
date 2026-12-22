@@ -81,7 +81,7 @@ void CDarkTempleRole::Slot5(game::simulation::ObjectBase *obj, uintptr_t *out)
 {
     void **vt = *reinterpret_cast<void ***>(this);
     ((void (CC_THISCALL *)(void *, void *))vt[4])(this, obj);
-    GetBuildingImage(DARK_GFX(), out, obj->byte20 & 0xF, obj->word0C, 1, &jobs[0]);
+    GetBuildingImage(DARK_GFX(), out, obj->byte20 & 0xF, obj->type, 1, &jobs[0]);
 }
 
 /* 0x42EC30 (thiscall, one argument: the building; ret 4): virtual slot 7. The index t = 83 * (byte20 & 0xF) + word0C; the entry is
@@ -89,7 +89,7 @@ void CDarkTempleRole::Slot5(game::simulation::ObjectBase *obj, uintptr_t *out)
 void CDarkTempleRole::SetTypeEntry(game::simulation::CBuilding *building)
 {
     uint32_t low = building->byte20 & 0xF;
-    uint32_t index = low * 83u + building->word0C;
+    uint32_t index = low * 83u + building->type;
     typeEntry = BuildingTypeEntry(index);
 
     uint32_t point = static_cast<uint32_t>(building->point48);

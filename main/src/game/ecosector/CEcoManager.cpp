@@ -77,6 +77,10 @@
 #include "game/ecosector/CEcoTripleList.hpp"
 #include "game/ecosector/CEcoPlayerTables.hpp"
 
+using game::simulation::BuildingKind;
+
+using game::simulation::ObjectFlags;
+
 using game::ecosector::CEcoManager;
 
 namespace {
@@ -93,11 +97,9 @@ const uint32_t kLookupTable848Slot35 = 0x0068D194;
 const uint32_t kObjectProbeSlot = 61;
 /* slot 23: the object's sub-object at +0x58 (its type is not named yet), passed as ecx to the function at 0x437670 */
 /* slot 24: the object's kind byte (+0xA, 8 for a building-like object), its field14 (+0x14) with the flag 0x04000000 */
-const uint32_t kObjectField14FlagDisabled = 0x04000000;
 /* slot 36: the index (dword at +4) of the record that selects the entry in kEntryPointerTable */
 const uint32_t kRecordIndexOffset = 0x00000004;
 /* slot 17: the field14 flag (bit 24 of the dword at +0x14) that selects the sub-object call, and the result when it is clear */
-const uint32_t kField14HighFlagBit = 0x01000000;
 const uint32_t kSlot17ClearResult = 0x64;
 /* slot 14: the kind byte of the first object (8) and of the object at the id that the sub-object's call returns (0x10); the vtable
    offsets of the sub-object's call (+0x38, one stack argument) and of the second object's call (+0x28, none) */
@@ -157,7 +159,6 @@ const int32_t kSlot7RecordSize = 76;
    the kind and the block cell as stack arguments) */
 const uint32_t kObjectVtableSlotC4 = 0x000000C4;
 const uint32_t kObjectVtableSlotEC = 0x000000EC;
-const uint32_t kObjectField14FlagMask = 0x03000000;
 const uint32_t kSlot28VtableOffset = 0x0000006C;
 
 }
@@ -422,15 +423,15 @@ uint32_t CEcoManager::Slot18(const void *, uint32_t id)
    the object argument is not read, and the object pointer is not checked, as in the original */
 uint32_t CEcoManager::Slot20(const void *, uint32_t id)
 {
-    return (game::ai::ObjectField14(id) >> 12) & 1;
+    return Any(game::ai::ObjectField14(id) & ObjectFlags::Bit12) ? 1 : 0;
 }
 
 /* 0x4F89A0 (slot 19, thiscall, two stack arguments, ret 8): 1 when bit 24 of field14 (+0x14) of the object with the given id
    is clear and bit 12 is set, else 0; the object argument is not read and the object pointer is not checked, as in the original */
 uint32_t CEcoManager::Slot19(const void *, uint32_t id)
 {
-    const uint32_t field14 = game::ai::ObjectField14(id);
-    return ((field14 & 0x01000000) == 0 && (field14 & 0x1000) != 0) ? 1 : 0;
+    const ObjectFlags field14 = game::ai::ObjectField14(id);
+    return (!Any(field14 & ObjectFlags::Bit24) && Any(field14 & ObjectFlags::Bit12)) ? 1 : 0;
 }
 
 /* 0x4F9330 (slot 41, thiscall, four stack arguments, ret 0x10): the word of the dark tribe cell record table at 0x7DB3A8 for
@@ -645,7 +646,7 @@ uint32_t CEcoManager::Slot40(void *object, uint32_t arg2, void *vector)
     uint32_t count = 0;
     for (;;) {
         const game::simulation::CBuilding *entry = KindEightObject(current);
-        if ((static_cast<uint32_t>(entry->field14) & kObjectField14FlagMask) != 0) {
+        if (entry->HasFlag(ObjectFlags::Bit24 | ObjectFlags::Bit25)) {
             const uint32_t result = reinterpret_cast<Test>(kSlot39Test)(object, entry);
             if (result == *reinterpret_cast<const uint32_t *>(static_cast<const uint8_t *>(object) + kSlot39CompareOffset)) {
                 S4R_DwordVector_InsertN_42F6E0(static_cast<util::DwordVector *>(vector), *reinterpret_cast<uint32_t **>(v + kVectorEndOffset), 1, &current);
@@ -864,7 +865,7 @@ uint8_t CEcoManager::Slot76(SectorTarget *target, uint32_t id)
     if (id == 0 || id >= 0xFFFF)
         return 0;
     const game::simulation::CBuilding *object = KindEightObject(id);
-    if (object == 0 || (static_cast<uint32_t>(object->field14) & 0x04000000) != 0)
+    if (object == 0 || object->HasFlag(ObjectFlags::OutOfAction))
         return 0;
     const uint32_t sector = reinterpret_cast<uint32_t(CC_THISCALL *)(const void *)>(kObjectSectorHelper)(object);
     return sector == target->sector ? 1 : 0;
@@ -1070,7 +1071,7 @@ uint32_t CEcoManager::Slot28(void *object, uint32_t id)
 {
     void *const *const vtable = *reinterpret_cast<void *const *const *>(object);
     const game::simulation::ObjectBase *entry = game::simulation::CObjectList::Instance()[id];
-    const uint32_t wordC = entry->word0C;
+    const uint32_t wordC = entry->type;
     const uint32_t field50 = static_cast<uint32_t>(static_cast<const game::simulation::CBuilding *>(entry)->point50);
     const uint32_t low = field50 & 0xFFFF;
     const int32_t high = static_cast<int32_t>(field50) >> 16;
@@ -1128,8 +1129,7 @@ uint32_t CEcoManager::Slot14(uint32_t, uint32_t id, uint32_t value)
 uint32_t CEcoManager::Slot17(uint32_t, uint32_t id)
 {
     const game::simulation::ObjectBase *object = game::simulation::CObjectList::Instance()[id];
-    const uint32_t field14 = static_cast<uint32_t>(object->field14);
-    if ((field14 & kField14HighFlagBit) == 0)
+    if (object->HasNoFlag(ObjectFlags::Bit24))
         return kSlot17ClearResult;
     void *const subObject = static_cast<const game::simulation::CBuilding *>(object)->role;
     return ((uint32_t(CC_THISCALL *)(void *))0x0042D460)(subObject);
@@ -1145,7 +1145,7 @@ uint32_t CEcoManager::Slot24(uint32_t, uint32_t id)
         return 0;
     if (object->kind != game::simulation::ObjectKind::Building)
         return 0;
-    if ((static_cast<uint32_t>(object->field14) & kObjectField14FlagDisabled) != 0)
+    if (object->HasFlag(ObjectFlags::OutOfAction))
         return 0;
     return ((uint32_t(CC_THISCALL *)(void *))0x004202D0)(const_cast<game::simulation::ObjectBase *>(object));
 }
@@ -1169,7 +1169,8 @@ bool CEcoManager::Slot30(uint32_t, uint32_t id, uint32_t *lowWord, uint32_t *hig
 uint32_t CEcoManager::Slot23(uint32_t, uint32_t id)
 {
     const uint32_t kind = game::ai::ObjectWordC(id);
-    if (kind != 0x28 && kind != 0x29 && kind != 0x2A)
+    if (kind != static_cast<int>(BuildingKind::Residencesmall) && kind != static_cast<int>(BuildingKind::Residencemedium) &&
+        kind != static_cast<int>(BuildingKind::Residencebig))
         return 0;
     const game::simulation::ObjectBase *object = game::simulation::CObjectList::Instance()[id];
     void *const subObject = static_cast<const game::simulation::CBuilding *>(object)->role;
@@ -1551,7 +1552,7 @@ uint32_t CEcoManager::ObjectAtCell(uint32_t unusedArg, int32_t x, int32_t y)
 uint8_t CEcoManager::TryGetObjectPosition(uint32_t unusedArg, uint32_t id, uint32_t *x, int32_t *y)
 {
     const game::simulation::ObjectBase *obj = game::simulation::CObjectList::Instance()[id];
-    if (obj != nullptr && obj->kind == game::simulation::ObjectKind::Building && (static_cast<uint32_t>(obj->field14) & 0x4000000u) == 0) {
+    if (obj != nullptr && obj->kind == game::simulation::ObjectKind::Building && obj->HasNoFlag(ObjectFlags::OutOfAction)) {
         const int32_t packed = static_cast<int>(obj->pos);
         *x = static_cast<uint32_t>(packed) & 0xFFFFu;
         *y = packed >> 16;
@@ -1579,7 +1580,7 @@ uint32_t CEcoManager::FindObjectInSector(void *visitor, int32_t arg2, int32_t po
         void *const vtable = *reinterpret_cast<void *const *>(visitor);
         const uint8_t found = reinterpret_cast<uint8_t (CC_THISCALL *)(void *, void *, int32_t, int32_t, uint32_t, uint32_t)>(
             reinterpret_cast<void *const *>(vtable)[kVisitorSlot])(
-            vtable, visitor, arg2, pos, obj->word0C, static_cast<uint32_t>(static_cast<const game::simulation::CBuilding *>(obj)->point4C));
+            vtable, visitor, arg2, pos, obj->type, static_cast<uint32_t>(static_cast<const game::simulation::CBuilding *>(obj)->point4C));
         if (found != 0)
             return id;
         id = obj->hdr.nextId;
