@@ -17,6 +17,7 @@
 #include "engine/gfxengine/landscape/VertexBuffer.hpp"
 #include "engine/gfxengine/landscape/VertexTemplates.hpp"
 #include "engine/gfxengine/camera/CameraDraw.hpp"
+#include "engine/gfxengine/delta/DeltaBody.hpp"
 
 namespace engine::gfxengine {
 
@@ -60,6 +61,8 @@ bool CC_THISCALL HookInitCommon(GfxDevice *self)
 bool CC_STDCALL HookIsGuiMode(IGfxEngine *self) { return RebuiltGfxEngine::From(self)->IsGuiMode(); }
 int CC_STDCALL HookGetGfxMode(IGfxEngine *self) { return RebuiltGfxEngine::From(self)->GetGfxMode(); }
 
+/* 0x18C25610: the landscape delta draw, cdecl, two stack arguments (delta/) */
+bool CC_CDECL HookDeltaDraw(uint32_t arg1, uint32_t arg2) { return delta::DeltaBody::Draw(arg1, arg2); }
 /* 0x18C230F0: the landscape draw, cdecl, two stack arguments (landscape/Draw.cpp) */
 bool CC_CDECL HookLandscapeDraw(uint32_t arg1, uint32_t arg2) { return landscape::Draw::Run(arg1, arg2); }
 int CC_STDCALL HookGetOutputWidth(IGfxEngine *self) { return RebuiltGfxEngine::From(self)->GetOutputWidth(); }
@@ -205,6 +208,7 @@ const GfxHook kGfxHooks[] = {
     {0x18C27890, {0xA1, 0x04, 0x08, 0xCA, 0x18}, (void *)HookResetTextureSlot, "ResetTextureSlot"},
     {0x18C2BA60, {0x53, 0x56, 0x8B, 0xF1, 0x33}, (void *)HookVertexBuffer, "VertexBuffer"},
     {0x18C0DEA0, {0x64, 0xA1, 0x00, 0x00, 0x00}, (void *)HookInitHardware, "HardwareInit"},
+    {0x18C25610, {0xA1, 0x80, 0x90, 0xC3, 0x18}, (void *)HookDeltaDraw, "DeltaDraw"},
     /* IsResolutionPossible (0x18C0FC90) is rebuilt in RebuiltGfxEngine but NOT hooked: with its hook the game crashed in
      * DDRAW.dll right after "gfx engine created" (access violation at 0xA). Add its entry back once that is fixed. */
 };

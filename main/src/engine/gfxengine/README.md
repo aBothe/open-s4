@@ -38,6 +38,7 @@ line of 0x18C0C5C0 says "Interface 3"). The hook is installed and the code is bu
 | `landscape\` | the landscape draw (0x18C230F0) and grid setter (0x18C2E89A), namespace `engine::gfxengine::landscape`: `Draw` (entry, view setup), `Body` (the blocks, `Body_*.cpp`), `TextureBatch`, `TileTriple`, `SoftwareTriangle`, `Grid`; `Globals.hpp`, `BodyMath.hpp`, `Triangles.hpp`. Findings: `docs\LandscapeDraw-findings.md` |
 | `GfxDevice_InitHardware.cpp` | 0x18C0DEA0, the Direct3D init ("GFX ENGINE: Begin hardware init."): texture surfaces, the two Direct3D devices and their render states, the object cache |
 | `landscape\VertexBuffer.cpp`, `landscape\VertexTemplates.cpp` | the vertex buffer 0x18C2BA60, the texture coordinate templates 0x18C27780 and the slot reset 0x18C27890 |
+| `delta\` | the landscape delta draw (0x18C25610), namespace `engine::gfxengine::delta`: `DeltaBody`, one file per address range; it redraws the cells with bit 0x40 of byte 3 set, in the row range [0x18C39080, 0x18C39084] |
 | `camera\` | the camera window draw (0x18C2C240), namespace `engine::gfxengine::camera`: `CameraDraw` and `CameraBody`, a copy of the landscape draw with its own globals and stack layout; it uses the landscape `TextureBatch`, `TileTriple` and `SoftwareTriangle` |
 | `GfxEngineHooks.cpp` | the hook table (5 bytes each, checked before patching) and the installer |
 | `docs\InitEngine-chain.md` | the call chain from `DDRAW!DirectDrawCreate` to `IGfxEngine::InitEngine`: both routes, every function on them, the stack conventions, what is verified and what is not |
@@ -64,8 +65,8 @@ Verification plan:
 
 - Still original, called by the new ports: 0x18C2BB80 (by `VertexTemplates`) and 0x18C27D30 (by `InitHardware`).
 
-- Not rebuilt: the landscape delta draw 0x18C25610 ("RenderLandscapeDelta", run by `RenderFrame` 0x18C055C0 after
-  `UpdateWorldPosition` marks cells), and `RenderFrame` itself.
+- Not rebuilt: `RenderFrame` 0x18C055C0, the caller of the three landscape draws.
+- The delta draw calls the rebuilt software rasteriser directly; 0x18C2E8CB itself is not hooked.
 - The hardware object branches of `InitHardware` have not run (`ObjectHardware = 0` in every test).
 
 - The routes in the chain doc are named by what the code does: route 1 (`IsSoftwareRenderingAvailable`) is a capability
