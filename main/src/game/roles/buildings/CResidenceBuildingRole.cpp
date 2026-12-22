@@ -3,7 +3,8 @@
    0x425510 (NoOp23), 0x4378F0 (StepAndDraw), 0x437630 (SetEntry).
    0x4374E0 (Dump, slot 1), 0x437930 (SubtractLimitFromStatistic, slot 11), 0x437540 (Start, slot 6), 0x437690 (RunState, slot 3).
    Not rebuilt yet (original code):
-   0x437970 (slot 22), and the factory 0x424F76 (the object's allocation and the call of the constructor 0x428D10). */
+   the factory 0x424F76 (the object's allocation and the call of the constructor 0x428D10). Slot 22 (0x437970) is rebuilt below;
+   its helper 0x437670 is not. */
 #include "s4.h"
 #include "msvc6.h"
 #include "game/EntityConstants.hpp"
@@ -19,6 +20,9 @@
 #include "game/simulation/CSettlers.hpp"
 #include "game/map/Landscape.hpp"
 #include "game/map/TileRecord.hpp"
+#include "engine/IEventEngine.hpp"
+#include "game/buildings/CBuildingLists.hpp"
+#include "game/info/CBuildingInfoEx.hpp"
 #include "game/roles/piles/PileConstants.hpp"
 #include "resources/CGfxManager.hpp"
 #include "game/CPlayerManager.hpp"
@@ -156,6 +160,37 @@ void CResidenceBuildingRole::NoOp17(int unused)
 /* 0x425510 (thiscall, two arguments; ret 8) */
 void CResidenceBuildingRole::NoOp23(int a, int b)
 {
+}
+
+/* 0x437970 (thiscall, two arguments: the object and the flag (only its low byte is read); ret 8): virtual slot 22. The original's
+   EH frame (fs:[0]) is not reproduced: its FuncInfo (0x60F070) has no try block, so the frame only unwinds. The state goes to the
+   info record CBuildingInfoEx (0x794648): +0x04 = 0 (field04); the other bytes are not named yet, so they are written as globals.
+   Then the event 0x25C (flag not zero) or 0x25A is sent with the record as lParam. The helper 0x437670 (not rebuilt; thiscall, no
+   arguments) gives the residence's free count: max(0, the entry's limit at +0x1F0 minus the count byte at +0x17C). The original
+   also stores 0 at esp+0x20 before the call: the EH state write, not reproduced. */
+void CResidenceBuildingRole::Slot22(game::simulation::ObjectBase *obj, uint8_t flag)
+{
+    using game::buildings::CBuildingLists;
+    using game::info::CBuildingInfoEx;
+
+    CBuildingInfoEx::Instance().field04 = 0;                                        /* 0x79464C */
+    GAME_VAR(uint8_t, 0x00794651) = static_cast<uint8_t>(obj->Race());             /* the low nibble of the object's byte +0x20 */
+    GAME_VAR(uint8_t, 0x00794650) = static_cast<uint8_t>(obj->type);               /* the low byte of the object's word +0xC */
+    GAME_VAR(uint8_t, 0x00794653) = 0;
+    GAME_VAR(uint8_t, 0x00794AFC) = obj->HasFlag(ObjectFlags::Bit12) ? 1 : 0;      /* bit 12 of the object's flags (+0x14) */
+    GAME_VAR(uint8_t, 0x00794655) = 0;
+    GAME_VAR(uint8_t, 0x00794652) = 0;
+    GAME_VAR(uint8_t, 0x00794656) = 0xFF;
+    GAME_VAR(uint8_t, 0x0079465B) = static_cast<uint8_t>(((uint32_t (CC_THISCALL *)(void *))0x00437670)(this));
+
+    /* the building counts of the object's player and kind: mode 0 (under construction), then mode 1 (finished) */
+    const int32_t player = static_cast<int32_t>(obj->Player());
+    const int32_t kind = static_cast<int32_t>(obj->type);
+    GAME_VAR(uint8_t, 0x00794657) = static_cast<uint8_t>(CBuildingLists::Instance().CountOf(player, kind, 0));
+    GAME_VAR(uint8_t, 0x00794658) = static_cast<uint8_t>(CBuildingLists::Instance().CountOf(player, kind, 1));
+
+    engine::CEvn_Event ev(flag != 0 ? 0x25Cu : 0x25Au, 0u, static_cast<unsigned>(reinterpret_cast<uintptr_t>(&CBuildingInfoEx::Instance())));
+    engine::IEventEngine::Current()->SendAMessage(ev);
 }
 
 /* 0x4378F0 (thiscall, two arguments: the building, the second argument; ret 8): the base step through the virtual
@@ -331,6 +366,12 @@ CC_THISCALL void S4R_CResidenceBuildingRole_Start(game::roles::buildings::CResid
 CC_THISCALL void S4R_CResidenceBuildingRole_RunState(game::roles::buildings::CResidenceBuildingRole *self, game::simulation::ObjectBase *obj)
 {
     self->RunState(obj);
+    S4R_NO_TAIL_JUMP();
+}
+
+CC_THISCALL void S4R_CResidenceBuildingRole_Slot22(game::roles::buildings::CResidenceBuildingRole *self, game::simulation::ObjectBase *obj, uint8_t flag)
+{
+    self->Slot22(obj, flag);
     S4R_NO_TAIL_JUMP();
 }
 

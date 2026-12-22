@@ -1,5 +1,5 @@
 /* game/ecosector/CEcoManager.hpp - CEcoManager (vtable 0x5F5264; RTTI ".?AVCEcoManager@@"; the interface IAIEcoManager has the
-   vtable 0x5F53BC). Seventy vtable slots are rebuilt so far (0, 1, 2, 3, 4, 5, 8, 9, 10, 11, 12, 13, 18, 19, 20, 29, 30, 41, 42, 49, 50, 53, 54, 55, 56, 57, 58, 59, 60, 61, 65, 52, 14, 16, 7, 15, 17, 22, 23, 24, 28, 36, 37, 38, 39, 40, 43, 31, 32, 33, 34, 35, 62, 64, 67, 68, 71, 72, 73, 74, 75, 77, 78, 79, 80, 82, 83, 84, 27, 47; slot 1 is the deleting destructor), and the destructor body (DtorBody, 0x4F76C0), and only slots 39 and 40 use `this` (their vtable call passes ecx): they are members, and the others are static
+   vtable 0x5F53BC). Seventy-two vtable slots are rebuilt so far (0, 1, 2, 3, 4, 5, 8, 9, 10, 11, 12, 13, 18, 19, 20, 29, 30, 41, 42, 49, 50, 53, 54, 55, 56, 57, 58, 59, 60, 61, 65, 52, 14, 16, 7, 15, 17, 22, 23, 24, 28, 36, 37, 38, 39, 40, 43, 31, 32, 33, 34, 35, 62, 64, 67, 68, 71, 72, 73, 74, 75, 77, 78, 79, 80, 82, 83, 84, 27, 47, 25, 26; slot 1 is the deleting destructor), and the destructor body (DtorBody, 0x4F76C0), and only slots 39 and 40 use `this` (their vtable call passes ecx): they are members, and the others are static
    members, and the thiscall hook thunks call them. Slot 3 takes the object as its first stack argument and works on its per-player
    fields (the constants below; the layout of the object is not decoded beyond these). Slot 0 returns 2; slot 34 is a virtual call on its argument and a table lookup (the callee is not decoded); slots 32 and 33 read a field of their argument, a CEcoEntry (CEcoEntry.hpp: field8 at +0x08 and field4 at +0x04; the type's name and the rest of its layout are provisional). Slot 73 (0x4FAE40) returns a dword at +0x20 of the object that the global pointer 0xA32A04
    holds. Slot 74 (0x4FAE50) returns the word at 0x66E5C0 + index * 4, minus one. Slot 75 (0x4FAE70) stores two signed bytes of
@@ -173,6 +173,10 @@ public:
     static const uint32_t kSwitchBuildingEventId = 0x138B;      /* the event id slot 69 posts */
     static const uint32_t kNodeLinkOffset = 0x18;               /* the offset of the sender link in the node */
     static const uint32_t kRequestVtableSlot = 0x80;            /* the request's vtable slot slot 69 calls with the request as its only argument */
+    static const uint32_t kConstructBuildingText = 0x0065DF84; /* "CEcoManager::ConstructBuilding(): player %i, eco-sector %i, building type %i, position (%i, %i)" */
+    static const uint32_t kDestroyBuildingText = 0x0065DFE4;    /* "CEcoManager::DestroyBuilding(): player %i, eco-sector %i, building id %i" */
+    static const uint32_t kConstructBuildingEventId = 0x13A1;   /* the event id slot 25 posts */
+    static const uint32_t kDestroyBuildingEventId = 0x138A;     /* the event id slot 26 posts */
 
     /* one message of the debug log ring: the text address and three dwords (the first is the player, the second the sector, the third the building id) */
     struct DebugLogEntry {
@@ -212,6 +216,11 @@ public:
     static uint8_t Slot76(SectorTarget *target, uint32_t id); /* 0x4FBC70 (slot 76, thiscall, ret 4) */
     static const uint32_t kChainFlagMask = 0x08000000;
     static uint32_t Slot70(SectorStatusRequest *request, uint32_t messageId, uint32_t arg3, uint32_t arg4, uint32_t arg5, uint32_t arg6); /* 0x4FACA0 (slot 70, stdcall, ret 0x18) */
+    /* 0x4F8AD0 (slot 25, stdcall, four stack arguments: the request, the building type, x and y; ret 0x10): ConstructBuilding. The
+       ecx the original loads for its vtable call is not reproduced (a stdcall callee does not read it). Returns 0. */
+    static uint32_t Slot25(SectorStatusRequest *request, uint32_t buildingType, uint32_t x, uint32_t y);
+    /* 0x4F8BD0 (slot 26, stdcall, two stack arguments: the request and the building id; ret 8): DestroyBuilding. Same shape as slot 25. */
+    static uint32_t Slot26(SectorStatusRequest *request, uint32_t buildingId);
     static int32_t Field20OfGlobalObject();                                       /* 0x4FAE40 (slot 73, ret 4) */
     static int32_t WordTableMinusOne(uint32_t index);                             /* 0x4FAE50 (slot 74, ret 4) */
     static void    ByteTablePair(uint32_t index, int32_t *first, int32_t *second); /* 0x4FAE70 (slot 75, ret 0xC) */
@@ -271,6 +280,8 @@ uint32_t CC_THISCALL S4R_CEcoManager_Slot39(game::ecosector::CEcoManager *self, 
 uint8_t CC_THISCALL S4R_CEcoManager_Slot76(void *target, uint32_t id); /* 0x4FBC70 (slot 76, thiscall, ret 4) */
 uint32_t CC_STDCALL S4R_CEcoManager_Slot70(void *request, uint32_t messageId, uint32_t arg3, uint32_t arg4, uint32_t arg5, uint32_t arg6); /* 0x4FACA0 (slot 70, stdcall, ret 0x18) */
 uint32_t CC_STDCALL S4R_CEcoManager_Slot69(void *request, uint32_t buildingId); /* 0x4FABC0 (slot 69, stdcall, ret 8) */
+uint32_t CC_STDCALL S4R_CEcoManager_Slot25(void *request, uint32_t buildingType, uint32_t x, uint32_t y); /* 0x4F8AD0 (slot 25, stdcall, ret 0x10) */
+uint32_t CC_STDCALL S4R_CEcoManager_Slot26(void *request, uint32_t buildingId); /* 0x4F8BD0 (slot 26, stdcall, ret 8) */
 uint8_t CC_STDCALL S4R_CEcoManager_Slot43(void *object, uint32_t kind, uint32_t cellX, uint32_t cellY, int32_t *outX, int32_t *outY); /* 0x4F93F0 (slot 43, stdcall, ret 0x18) */
 uint32_t CC_STDCALL S4R_CEcoManager_Slot46(void *object, uint32_t arg2, void *vector); /* 0x4F97F0 (slot 46, stdcall, ret 0xC) */
 uint32_t CC_STDCALL S4R_CEcoManager_Slot44(void *object, uint32_t arg2, uint32_t x, uint32_t y); /* 0x4F9570 (slot 44, stdcall, ret 0x10) */

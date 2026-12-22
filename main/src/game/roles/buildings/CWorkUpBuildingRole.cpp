@@ -1,8 +1,8 @@
 /* CWorkUpBuildingRole.cpp - CWorkUpBuildingRole (CWorkUpBuildingRole.hpp): 0x425610 (TypeId), 0x425620 (ScalarDeleting), 0x41CF40
    (DestroyBody), 0x425600 (Kind), 0x444030 (SetTableEntry), 0x41CF20 and 0x4449D0 (ReturnTrue, ReturnTrue11), 0x444340 (NoOp),
    0x41CF30 (NoOp23), 0x444730 and 0x4446A0 (FindIdSlot13, FindIdSlot14), 0x444970 (SetFlag10ForAll), 0x444500 (StepAndDraw).
-   The debug dump 0x443F40 (Dump) is rebuilt too. Not rebuilt (original code): slot 3 0x444350, slot 6 0x444070, slot 19 0x4441F0,
-   slot 22 0x444790 (see the header). */
+   The debug dump 0x443F40 (Dump) is rebuilt too, and so are slot 3 (0x444350), slot 22 (0x444790) and the slot 6 setup (0x444070).
+   Not rebuilt (original code): slot 19 0x4441F0 (see the header). */
 #include "s4.h"
 #include "game/objects/CBuilding.hpp"
 #include "msvc6.h"
@@ -17,6 +17,10 @@
 #include "game/simulation/CPileManager.hpp"
 #include "resources/CGfxManager.hpp"
 #include "game/CPlayerManager.hpp"
+#include "game/buildings/CBuildingLists.hpp"
+#include "game/info/CResourceUpgradeInfo.hpp"
+#include "engine/IEventEngine.hpp"
+#include "game/tasks/CEntityEvent.hpp"
 
 using game::simulation::ObjectFlags;
 
@@ -176,7 +180,7 @@ int CWorkUpBuildingRole::FindIdSlot14(int value)
 }
 
 /* 0x444970 (thiscall, two arguments: the flag, one unused; ret 8) */
-void CWorkUpBuildingRole::SetFlag10ForAll(uint8_t set, int unused)
+void CWorkUpBuildingRole::SetFlag10ForAll(int unused, uint8_t set)
 {
     for (int i = 0; i < ListCount(); ++i) {
         game::simulation::ObjectBase *object = CObjectList::Instance()[idsBegin[i]];
@@ -185,6 +189,164 @@ void CWorkUpBuildingRole::SetFlag10ForAll(uint8_t set, int unused)
         else
             object->RemoveFlag(ObjectFlags::Marked);
     }
+}
+
+/* one answer pair of slot 22: the slot 15 value, then the slot 10 value (the list's pairs at the record's +0x14, the
+   answer of the word +0x17E object at +0x1E) */
+struct WorkUpAnswer {
+    uint8_t slot15;
+    uint8_t slot10;
+};
+
+/* the info record CResourceUpgradeInfo (0x794AB8, 0x34 bytes) as slot 22 fills it; the global is read through Instance() */
+struct WorkUpProductionRecord {
+    const void *vtable;                    /* +0x00: the record's vtable (set by the game, not written here) */
+    uint32_t    mode;                      /* +0x04: 3 */
+    uint8_t     objectType;                /* +0x08: the low byte of the object's type (word +0x0C) */
+    uint8_t     race;                      /* +0x09: the object's race (ObjectBase::Race) */
+    uint8_t     roleFlag;                  /* +0x0A: the role's byte +0x1D */
+    uint8_t     one;                       /* +0x0B: 1 */
+    uint8_t     selected;                  /* +0x0C: 1 when the object's flag 0x1000 is set */
+    uint8_t     zero;                      /* +0x0D: 0 */
+    uint8_t     ffByte;                    /* +0x0E: 0xFF */
+    uint8_t     countUnderConstruction;    /* +0x0F: CountOf(player, type, mode 0) */
+    uint8_t     countFinished;             /* +0x10: CountOf(player, type, mode 1) */
+    uint8_t     tableByte;                 /* +0x11: the table entry's byte +0x1DE, when the role's byte +0x1D is not 0 */
+    uint8_t     pad12[0x14 - 0x12];
+    uint8_t     answerBytes[0x1E - 0x14];  /* +0x14: the WorkUpAnswer pairs, one per listed id */
+    WorkUpAnswer target;                   /* +0x1E: the answer of the object of word +0x17E (no range check, as the original) */
+    uint8_t     rest[0x34 - 0x20];         /* +0x20: not used by this code */
+};
+static_assert(sizeof(WorkUpProductionRecord) == 0x34, "CResourceUpgradeInfo is 0x34 bytes");
+static_assert(offsetof(WorkUpProductionRecord, target) == 0x1E, "target");
+
+/* the virtual slot 15 and slot 10 of an object, as the bytes the original stores (al) */
+static uint8_t WorkUpSlot15Of(game::simulation::ObjectBase *obj)
+{
+    void **vt = *reinterpret_cast<void ***>(obj);
+    return static_cast<uint8_t>(((int32_t (CC_THISCALL *)(void *))vt[15])(obj));
+}
+
+static uint8_t WorkUpSlot10Of(game::simulation::ObjectBase *obj)
+{
+    void **vt = *reinterpret_cast<void ***>(obj);
+    return ((uint8_t (CC_THISCALL *)(void *))vt[10])(obj);
+}
+
+/* 0x444790 (thiscall, two arguments: the object and the flag; ret 8): virtual slot 22, the work-up production event. The EH frame is
+   not reproduced: its only unwind action destroys the local CEvn_Event, which the normal path never destroys (the event is a plain value
+   here). The record CResourceUpgradeInfo (0x794AB8) is reset and filled as in the workshop (the object's type, race, the role's byte +0x1D,
+   the flag 0x1000, the counts of 0x4261D0 with mode 0 and mode 1, the table byte when +0x1D is set, and 0xFF). Each listed id gets its answer
+   pair (slot 15, then slot 10) from +0x14; the object of word +0x17E gets its pair at +0x1E. The event 0x25C (flag not 0) or 0x25A (flag 0)
+   with the record's address as lParam goes to the event engine. */
+void game::roles::buildings::CWorkUpBuildingRole::Slot22(game::simulation::ObjectBase *obj, uint8_t flag)
+{
+    game::info::CResourceUpgradeInfo &record = game::info::CResourceUpgradeInfo::Instance();
+    record.Reset();
+    WorkUpProductionRecord &info = *reinterpret_cast<WorkUpProductionRecord *>(&record);
+    info.mode = 3;
+    info.objectType = static_cast<uint8_t>(obj->type);
+    info.race = static_cast<uint8_t>(obj->Race());
+    info.roleFlag = byte1D;
+    info.one = 1;
+    info.selected = obj->HasFlag(ObjectFlags::Bit12) ? 1 : 0;
+    info.zero = 0;
+    info.ffByte = 0xFF;
+    game::buildings::CBuildingLists &lists = game::buildings::CBuildingLists::Instance();
+    const int player = static_cast<int>(obj->Player());
+    info.countUnderConstruction = static_cast<uint8_t>(lists.CountOf(player, obj->type, 0));
+    info.countFinished = static_cast<uint8_t>(lists.CountOf(player, obj->type, 1));
+    if (byte1D != 0)
+        info.tableByte = reinterpret_cast<const uint8_t *>(tableEntry)[0x1DE];
+
+    WorkUpAnswer *answers = reinterpret_cast<WorkUpAnswer *>(info.answerBytes);
+    for (uint32_t i = 0; i < static_cast<uint32_t>(ListCount()); ++i) {
+        /* the list and the object are read again for each call, as the original does */
+        answers[i].slot10 = WorkUpSlot10Of(CObjectList::Instance()[idsBegin[i]]);
+        answers[i].slot15 = WorkUpSlot15Of(CObjectList::Instance()[idsBegin[i]]);
+    }
+
+    if (word17E != 0) {
+        game::simulation::ObjectBase *found = CObjectList::Instance()[word17E];
+        info.target.slot10 = WorkUpSlot10Of(found);
+        info.target.slot15 = WorkUpSlot15Of(CObjectList::Instance()[word17E]);
+    }
+
+    engine::CEvn_Event ev(flag != 0 ? 0x25Cu : 0x25Au, 0u, static_cast<unsigned>(reinterpret_cast<uintptr_t>(&record)));
+    engine::IEventEngine::Current()->SendAMessage(ev);
+}
+
+/* 0x444350 (thiscall, one argument: the object; ret 4): virtual slot 3, the logic step of the work-up building. The original's EH frame
+   is not reproduced: its only unwind action destroys the local CEntityEvent, which the normal path never destroys.
+   The object's flag 0x200 (selected) runs slot 22 with 1 first. Then by the role's state byte (+4, active):
+   1: when slot 30 (the acquire of the target) is false, the object is registered for the logic update with 0x1F; else active = 3.
+   2: when flag05 (+5) is above the table byte +0x1E0, flag05 = 0, active = 3 and the registration with 1; else flag05 + 1 and the
+      registration with 0xE.
+   3: without byte +0x1D, or without the flag 0x1000, or when the target's slot 10 answer (the word +0x17E object) is 8 or more, or when
+      AllIdsAmountAboveByte46 is false: the registration with 0x1F. Else the target (targetId) gets the event of type 3 with the byte of the
+      table at +0x2C4 (index 1 when the target's type is 0x15 and the byte +0x17C was below 5, which then counts up; index 0 otherwise, and
+      the byte is cleared to 0 at 5 or more), by its slot 20; then slot 18 runs with 1. */
+void game::roles::buildings::CWorkUpBuildingRole::Slot3(game::simulation::ObjectBase *obj)
+{
+    if (obj->HasFlag(ObjectFlags::Selected))
+        reinterpret_cast<void (CC_THISCALL *)(void *, void *, int)>(VFUNC(this, 22))(this, obj, 1);
+
+    if (active == 1) {
+        const uint8_t acquired = reinterpret_cast<uint8_t (CC_THISCALL *)(void *, void *)>(VFUNC(this, 30))(this, obj);
+        if (acquired == 0) {
+            obj->RegisterForLogicUpdate(0x1F);
+            return;
+        }
+        active = 3;
+        return;
+    }
+    if (active == 2) {
+        if (flag05 > reinterpret_cast<const uint8_t *>(tableEntry)[0x1E0]) {
+            flag05 = 0;
+            active = 3;
+            obj->RegisterForLogicUpdate(1);
+        } else {
+            flag05 = static_cast<uint8_t>(flag05 + 1);
+            obj->RegisterForLogicUpdate(0xE);
+        }
+        return;
+    }
+    if (active != 3)
+        return;
+
+    if (byte1D == 0 || !obj->HasFlag(ObjectFlags::Bit12)) {
+        obj->RegisterForLogicUpdate(0x1F);
+        return;
+    }
+    game::simulation::ObjectBase *waiting = CObjectList::Instance()[word17E];
+    const int32_t answer = reinterpret_cast<int32_t (CC_THISCALL *)(void *)>(VFUNC(waiting, 10))(waiting); /* a full eax: cmp with 8, signed */
+    if (answer >= 8 || !AllIdsAmountAboveByte46(obj)) {
+        obj->RegisterForLogicUpdate(0x1F);
+        return;
+    }
+
+    game::simulation::ObjectBase *target = CObjectList::Instance()[targetId];
+    unsigned index = 0;
+    if (target->type == 0x15) {
+        if (byte17C >= 5) {
+            byte17C = 0;
+        } else {
+            byte17C = static_cast<uint8_t>(byte17C + 1);
+            index = 1;
+        }
+    }
+    const uint8_t *table = *reinterpret_cast<const uint8_t *const *>(static_cast<const uint8_t *>(tableEntry) + 0x2C4);
+
+    game::tasks::CEntityEvent ev;
+    ev.vtbl = reinterpret_cast<void *>(0x005C2524u);
+    ev.event = 3;
+    ev.type = 0;
+    ev.data0 = 0;
+    ev.data1 = table[index];
+    ev.data2 = 0;
+    reinterpret_cast<void (CC_THISCALL *)(void *, void *)>(VFUNC(target, 20))(target, &ev);
+    ev.vtbl = reinterpret_cast<void *>(0x005C2524u); /* the original stores the vtable again before the next call */
+    reinterpret_cast<void (CC_THISCALL *)(void *, void *, int)>(VFUNC(this, 18))(this, obj, 1);
 }
 
 }
@@ -327,9 +489,9 @@ CC_THISCALL int S4R_CWorkUpBuildingRole_FindIdWithValue14(game::roles::buildings
     return result;
 }
 
-CC_THISCALL void S4R_CWorkUpBuildingRole_SetFlag10ForAll(game::roles::buildings::CWorkUpBuildingRole *self, uint8_t set, int unused)
+CC_THISCALL void S4R_CWorkUpBuildingRole_SetFlag10ForAll(game::roles::buildings::CWorkUpBuildingRole *self, int unused, uint8_t set)
 {
-    self->SetFlag10ForAll(set, unused);
+    self->SetFlag10ForAll(unused, set);
     S4R_NO_TAIL_JUMP();
 }
 
@@ -366,5 +528,17 @@ void game::roles::buildings::CWorkUpBuildingRole::Dump(msvc6::OStream &os)
 void CC_THISCALL S4R_CWorkUpBuildingRole_Dump(game::roles::buildings::CWorkUpBuildingRole *self, void *stream)
 {
     self->Dump(*(msvc6::OStream *)stream);
+    S4R_NO_TAIL_JUMP();
+}
+
+CC_THISCALL void S4R_CWorkUpBuildingRole_Slot22(game::roles::buildings::CWorkUpBuildingRole *self, game::simulation::ObjectBase *obj, uint8_t flag)
+{
+    self->Slot22(obj, flag);
+    S4R_NO_TAIL_JUMP();
+}
+
+CC_THISCALL void S4R_CWorkUpBuildingRole_Slot3(game::roles::buildings::CWorkUpBuildingRole *self, game::simulation::ObjectBase *obj)
+{
+    self->Slot3(obj);
     S4R_NO_TAIL_JUMP();
 }

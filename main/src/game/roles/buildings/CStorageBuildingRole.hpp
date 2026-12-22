@@ -4,7 +4,8 @@
    Rebuilt here: the scalar deleting destructor (slot 2, 0x439DE0) and its body (0x439E00), slot 0 (type id), slot 3 (the object
    task), and the constant slots 10, 13, 17, 23 and 28.
    Also rebuilt: the dump (slot 1, 0x43A020), slot 5 (0x43A400), slot 7 (0x43A2C0), slot 8 (0x43A310), slot 11 (0x439E40) and
-   slot 14 (0x43A6F0), slot 6 (0x43A150). Still original: slot 22 (the EH-framed 0x43A480), and the shared slots of the interface.
+   slot 14 (0x43A6F0), slot 6 (0x43A150), slot 22 (0x43A480; its EH frame is not reproduced). Still original: the shared slots
+   of the interface.
 
    Fields after the interface's 0x178 bytes (the body 0x439E00, the slot 3 0x43A3D0, the slot 7 0x43A2C0):
      +0x178 footprint: the record of the footprint table (0x68CFB0, 0x350-byte records) chosen by slot 7 (SelectFootprint)
@@ -96,6 +97,11 @@ public:
        whose slot 15 gives the key and whose byte47 is below 8 minus its slot 10 value; 0 when none does. See the .cpp */
     uint32_t FindPileIdForKey(int32_t key);
 
+    /* 0x43A480 (thiscall, two arguments: the object and the flag, of which only the low byte counts; ret 8): virtual slot 22.
+       Sets the globals 0x7945A0 to 0x7945A9 and the pairs at 0x7945AC from the listed objects, then sends the event 0x25C (flag)
+       or 0x25A. See the .cpp */
+    void Slot22(game::simulation::ObjectBase *object, uint8_t flag);
+
     /* the fields after the interface's 0x178 bytes (see the header comment) */
     void     *footprint;    /* +0x178: the footprint record of the object (set by slot 7, SelectFootprint) */
     int32_t   field17C;     /* +0x17C: printed by the dump (int) */
@@ -138,5 +144,6 @@ void CC_THISCALL S4R_CStorageBuildingRole_SelectFootprint(game::roles::buildings
 void CC_THISCALL S4R_CStorageBuildingRole_Slot8(game::roles::buildings::CStorageBuildingRole *self); /* 0x43A310 */
 void CC_THISCALL S4R_CStorageBuildingRole_Slot6(game::roles::buildings::CStorageBuildingRole *self, game::simulation::ObjectBase *obj); /* 0x43A150 */
 uint32_t CC_THISCALL S4R_CStorageBuildingRole_FindPileIdForKey(game::roles::buildings::CStorageBuildingRole *self, int32_t key); /* 0x43A6F0 */
+void CC_THISCALL S4R_CStorageBuildingRole_Slot22(game::roles::buildings::CStorageBuildingRole *self, game::simulation::ObjectBase *object, int32_t flag); /* 0x43A480 */
 
 #endif

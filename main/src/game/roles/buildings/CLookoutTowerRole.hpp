@@ -3,8 +3,8 @@
    IBuildingRole, then the two fields below.
    Rebuilt here: the vtable slots of the class's own (0x425720 to 0x425770, 0x4256F0, 0x425700, 0x425710, 0x425740,
    0x425750, 0x425760, 0x430D30, 0x430D90, 0x430DD0, 0x430E10, 0x430E30, 0x430F30).
-   Not rebuilt: slot 22 (0x430F80, an SEH frame with the game's exception throw), the stream constructor (0x430CA0)
-   and the factory (0x424E0F, the caller's allocation). */
+   Also rebuilt: slot 22 (0x430F80, the event of the kind and counts; its EH frame has no catch block and is not reproduced).
+   Not rebuilt: the stream constructor (0x430CA0) and the factory (0x424E0F, the caller's allocation). */
 #ifndef S4R_CLOOKOUTTOWERROLE_HPP
 #define S4R_CLOOKOUTTOWERROLE_HPP
 
@@ -77,6 +77,12 @@ public:
     /* 0x425760 (thiscall, two arguments; ret 8): virtual slot 23, empty */
     void NoOp23(int a, int b);
 
+    /* 0x430F80 (thiscall, two arguments: the object and the flag; ret 8; returns the event engine's answer in al): virtual slot 22.
+       Stores the object's kind, type and owner data, the building counts (CBuildingLists::CountOf, modes 0 and 1), byte +0x1D and,
+       when byte +0x1D is set, the entry's byte +0x1DE in the globals at 0x794648 to 0x794659; then an event (type 0x25C when the flag
+       is set, else 0x25A; lParam 0x794648) goes to the event engine. The EH frame (0x5B2A69, no catch block) is not reproduced. */
+    uint8_t Slot22(game::simulation::ObjectBase *obj, int flag);
+
     /* the fields after the building role's 0x178 bytes */
     uint8_t  *entry;      /* +0x178: the building-type entry of the object, set by SetEntry (table 0x68CFB0, 0x350 bytes each) */
     uint8_t   flag17C;    /* +0x17C: the state flag (0 or 1): cleared by Start and Init, set by RunState */
@@ -110,5 +116,6 @@ int CC_THISCALL S4R_CLookoutTowerRole_ReturnZero13(game::roles::buildings::CLook
 int CC_THISCALL S4R_CLookoutTowerRole_ReturnZero14(game::roles::buildings::CLookoutTowerRole *self, int unused);
 void CC_THISCALL S4R_CLookoutTowerRole_NoOp17(game::roles::buildings::CLookoutTowerRole *self, int unused);
 void CC_THISCALL S4R_CLookoutTowerRole_NoOp23(game::roles::buildings::CLookoutTowerRole *self, int a, int b);
+uint8_t CC_THISCALL S4R_CLookoutTowerRole_Slot22(game::roles::buildings::CLookoutTowerRole *self, game::simulation::ObjectBase *obj, int flag); /* 0x430F80 */
 
 #endif

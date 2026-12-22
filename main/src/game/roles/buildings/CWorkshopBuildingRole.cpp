@@ -13,6 +13,9 @@
 #include "game/objects/CPile.hpp"
 #include "game/simulation/CPileManager.hpp"
 #include "game/buildings/CBuildingLists.hpp"
+#include "game/info/CVehicleProductionInfo.hpp"
+#include "game/objects/CVehicle.hpp"
+#include "engine/IEventEngine.hpp"
 #include "game/simulation/CLogic.hpp"
 #include "resources/CGfxManager.hpp"
 #include "game/map/Landscape.hpp"
@@ -234,6 +237,92 @@ void CWorkshopBuildingRole::SetIdsFlag10(int unused, uint8_t set)
     }
 }
 
+/* the answers of slot 22 for each listed object, two bytes each from the record's +0x14: the slot 15 value, then the slot 10 value */
+struct WorkshopAnswer {
+    uint8_t slot15;
+    uint8_t slot10;
+};
+
+/* the info record CVehicleProductionInfo (0x794698, 0x28 bytes) as slot 22 fills it; the global is read through Instance() */
+struct WorkshopProductionRecord {
+    const void *vtable;                   /* +0x00: the record's vtable (set by the game, not written here) */
+    uint32_t    mode;                     /* +0x04: 9 */
+    uint8_t     objectType;               /* +0x08: the low byte of the object's type (word +0x0C) */
+    uint8_t     race;                     /* +0x09: the object's race (ObjectBase::Race) */
+    uint8_t     roleFlag;                 /* +0x0A: the role's byte +0x1D */
+    uint8_t     one;                      /* +0x0B: 1 */
+    uint8_t     selected;                 /* +0x0C: 1 when the object's flag 0x1000 is set */
+    uint8_t     zero;                     /* +0x0D: 0 */
+    uint8_t     unwritten;                /* +0x0E: not written by this code (cleared by the record's Reset) */
+    uint8_t     countUnderConstruction;   /* +0x0F: CountOf(player, type, mode 0) */
+    uint8_t     countFinished;            /* +0x10: CountOf(player, type, mode 1) */
+    uint8_t     tableByte;                /* +0x11: the table entry's byte +0x1DE, when the role's byte +0x1D is not 0 */
+    uint8_t     pad12[0x14 - 0x12];
+    uint8_t     answerBytes[0x20 - 0x14]; /* +0x14: the WorkshopAnswer pairs, one per listed id */
+    uint32_t    progress;                 /* +0x20: CVehicle::UpdateProgress of the object of word +0x17E */
+    uint32_t    roleByte17C;              /* +0x24: the role's byte +0x17C, when the object of +0x17E was found */
+};
+static_assert(sizeof(WorkshopProductionRecord) == 0x28, "CVehicleProductionInfo is 0x28 bytes");
+static_assert(offsetof(WorkshopProductionRecord, progress) == 0x20, "progress");
+
+/* the virtual slot 10 of an object, as the byte the original stores (al) */
+static uint8_t WorkshopSlot10Of(game::simulation::ObjectBase *obj)
+{
+    void **vt = *reinterpret_cast<void ***>(obj);
+    return ((uint8_t (CC_THISCALL *)(void *))vt[10])(obj);
+}
+
+/* the number of entries of an id vector: (end - begin) / 2 as a signed shift, compared unsigned by the callers */
+static uint32_t WorkshopIdCount(const uint16_t *begin, const uint16_t *end)
+{
+    const int32_t bytes = static_cast<int32_t>(reinterpret_cast<uintptr_t>(end) - reinterpret_cast<uintptr_t>(begin));
+    return static_cast<uint32_t>(bytes >> 1);
+}
+
+/* 0x443BA0 (thiscall, two arguments: the object and the flag; ret 8): virtual slot 22. The original's EH frame is not reproduced: its
+   only unwind action destroys the local CEvn_Event, which the normal path never destroys (the event is a plain value here). The
+   record CVehicleProductionInfo (0x794698) is reset (CInfoRecord::Reset) and filled: the object's type, race, the role's byte +0x1D,
+   the flag 0x1000 of the object, the building counts of 0x4261D0 (player, type; mode 0 and mode 1), and the table byte when +0x1D is set.
+   Then each listed id gets its answers (slot 15, then slot 10). When the id of word +0x17E is not above the peak id, the object of it
+   gives the walk progress (CVehicle::UpdateProgress, 0x46A990) and the role's byte +0x17C is stored. The event 0x25C (flag not 0) or
+   0x25A (flag 0) with the record's address as lParam goes to the event engine. */
+void game::roles::buildings::CWorkshopBuildingRole::Slot22(game::simulation::ObjectBase *obj, uint8_t flag)
+{
+    game::info::CVehicleProductionInfo &record = game::info::CVehicleProductionInfo::Instance();
+    record.Reset();
+    WorkshopProductionRecord &info = *reinterpret_cast<WorkshopProductionRecord *>(&record);
+    info.mode = 9;
+    info.objectType = static_cast<uint8_t>(obj->type);
+    info.race = static_cast<uint8_t>(obj->Race());
+    info.roleFlag = byte1D;
+    info.one = 1;
+    info.selected = obj->HasFlag(ObjectFlags::Bit12) ? 1 : 0;
+    info.zero = 0;
+    game::buildings::CBuildingLists &lists = game::buildings::CBuildingLists::Instance();
+    const int player = static_cast<int>(obj->Player());
+    info.countUnderConstruction = static_cast<uint8_t>(lists.CountOf(player, obj->type, 0));
+    info.countFinished = static_cast<uint8_t>(lists.CountOf(player, obj->type, 1));
+    if (byte1D != 0)
+        info.tableByte = reinterpret_cast<const uint8_t *>(tableEntry)[0x1DE];
+
+    WorkshopAnswer *answers = reinterpret_cast<WorkshopAnswer *>(info.answerBytes);
+    for (uint32_t i = 0; ids != nullptr && i < WorkshopIdCount(ids, idsEnd); ++i) {
+        /* the original looks the object up again for the second call; the list is read again each time as well */
+        answers[i].slot10 = WorkshopSlot10Of(game::simulation::CObjectList::Instance()[ids[i]]);
+        answers[i].slot15 = static_cast<uint8_t>(WorkshopSlot15Of(game::simulation::CObjectList::Instance()[ids[i]]));
+    }
+
+    const uint16_t id = field17E;
+    if (id != 0 && static_cast<uint32_t>(id) <= static_cast<uint32_t>(game::simulation::CObjectList::PeakId())) {
+        game::simulation::ObjectBase *target = game::simulation::CObjectList::Instance()[id];
+        info.progress = static_cast<uint32_t>(static_cast<game::simulation::CVehicle *>(target)->UpdateProgress());
+        info.roleByte17C = field17C;
+    }
+
+    engine::CEvn_Event ev(flag != 0 ? 0x25Cu : 0x25Au, 0u, static_cast<unsigned>(reinterpret_cast<uintptr_t>(&record)));
+    engine::IEventEngine::Current()->SendAMessage(ev);
+}
+
 }
 }
 }
@@ -400,5 +489,11 @@ CC_THISCALL uint32_t S4R_CWorkshopBuildingRole_FindIdWhereValueAndByteSum(game::
 CC_THISCALL void S4R_CWorkshopBuildingRole_SetIdsFlag10(game::roles::buildings::CWorkshopBuildingRole *self, int unused, uint8_t set)
 {
     self->SetIdsFlag10(unused, set);
+    S4R_NO_TAIL_JUMP();
+}
+
+CC_THISCALL void S4R_CWorkshopBuildingRole_Slot22(game::roles::buildings::CWorkshopBuildingRole *self, game::simulation::ObjectBase *obj, uint8_t flag)
+{
+    self->Slot22(obj, flag);
     S4R_NO_TAIL_JUMP();
 }

@@ -21,6 +21,7 @@
 #include "util/TSparseMapU8.hpp"
 #include "game/map/CellRecordMap.hpp"
 #include "game/tasks/CEntityEvent.hpp"
+#include "engine/IEventEngine.hpp"
 
 /* game globals and constants */
 #define TRADING_TYPE_ID        GAME_VAR(int, 0x006293E4)                /* the role's type id (slot 0) */
@@ -512,6 +513,60 @@ static uint32_t TradingListCount(const uint16_t *begin, const uint16_t *end)
     return static_cast<uint32_t>(bytes >> 1);
 }
 
+/* 0x4261D0 (thiscall on the table at 0x6E4F80; three stack arguments: the player, the word, the mode; ret 0xC): a value of the
+   building table. Slot 22 stores its low byte. The mode is the last argument, as the original pushes it first. */
+static uint32_t BuildingTableValue(uint32_t player, uint32_t word, uint32_t mode)
+{
+    return ((uint32_t (CC_THISCALL *)(void *, uint32_t, uint32_t, uint32_t))0x004261D0)(reinterpret_cast<void *>(0x006E4F80), player, word, mode);
+}
+
+/* 0x43D800 (thiscall, two arguments: the object and the flag, of which only the low byte counts; ret 8): virtual slot 22. The
+   original's EH frame (fs:[0], the unwind of a local CEvn_Event) is NOT reproduced: its FuncInfo (0x60F440) has no try blocks,
+   and the normal path calls no destructor. The struct at 0x794660 is cleared by 0x4A95A0 first (its size is read from its vtable).
+   The table values come from 0x4261D0 with the type as the word. For the type 0x20 the byte1D and, when it is set, the
+   footprint's byte 0x1DE are kept; for the type 0x21 the footprint byte is cleared. The pairs at 0x794674 (byte +0 = slot 15,
+   byte +1 = slot 10) are the trade piles' values, the pairs untouched for a pile whose slot 10 is zero. The event is 0x25C
+   (flag set) or 0x25A, with the lParam 0x794660. */
+void game::roles::buildings::CTradingBuildingRole::Slot22(game::simulation::ObjectBase *object, uint8_t flag)
+{
+    ((void (CC_THISCALL *)(void *))0x004A95A0)(reinterpret_cast<void *>(0x00794660));
+    GAME_VAR(uint32_t, 0x00794664) = 5;
+    GAME_VAR(uint8_t, 0x00794669) = static_cast<uint8_t>(object->Race());
+
+    const uint16_t type = object->type;
+    const uint32_t player = static_cast<uint32_t>(object->Player());
+    if (type == 0x20 || type == 0x21) {
+        GAME_VAR(uint8_t, 0x00794668) = static_cast<uint8_t>(type);
+        GAME_VAR(uint8_t, 0x0079466B) = 1;
+        GAME_VAR(uint8_t, 0x0079466D) = 0;
+        GAME_VAR(uint8_t, 0x0079466C) = object->HasFlag(game::simulation::ObjectFlags::Bit12) ? 1 : 0;
+        GAME_VAR(uint8_t, 0x0079466F) = static_cast<uint8_t>(BuildingTableValue(player, type, 0));
+        GAME_VAR(uint8_t, 0x00794670) = static_cast<uint8_t>(BuildingTableValue(player, type, 1));
+    }
+    if (type == 0x20) {
+        GAME_VAR(uint8_t, 0x0079466A) = byte1D;
+        if (byte1D != 0)
+            GAME_VAR(uint8_t, 0x00794671) = footprint->pad1DE[0];
+    } else if (type == 0x21) {
+        GAME_VAR(uint8_t, 0x00794671) = 0;
+    }
+
+    /* the trade piles (the ids at +0x264 to +0x268): slot 10 of a pile is the test; both values are kept in the pairs */
+    uint8_t *const pairs = reinterpret_cast<uint8_t *>(0x00794674);
+    for (uint32_t i = 0; pileIds != nullptr && i < TradingListCount(pileIds, pileEnd); ++i) {
+        game::simulation::ObjectBase *pile = game::simulation::CObjectList::Instance()[pileIds[i]];
+        if (((uint32_t (CC_THISCALL *)(void *))VFUNC(pile, 10))(pile) == 0)
+            continue;
+        pairs[2 * i + 1] = static_cast<uint8_t>(((uint32_t (CC_THISCALL *)(void *))VFUNC(pile, 10))(pile));
+        pairs[2 * i] = static_cast<uint8_t>(((uint32_t (CC_THISCALL *)(void *))VFUNC(pile, 15))(pile));
+    }
+
+    /* the event: 0x25C with the flag (its low byte), else 0x25A; the lParam is the address 0x794660; wParam 0 */
+    const unsigned eventType = (flag != 0) ? 0x25Cu : 0x25Au;
+    engine::CEvn_Event event(eventType, 0, 0x00794660u);
+    engine::IEventEngine::Current()->SendAMessage(event);
+}
+
 /* 0x43BB40 (thiscall, one argument: the stream; ret 4): virtual slot 1, the debug dump (see the header). The tables are
    43 signed bytes each (movsx in the original), the run at +0x257 is 8 bytes written as bools. */
 void game::roles::buildings::CTradingBuildingRole::Dump(msvc6::OStream &os)
@@ -582,5 +637,12 @@ void game::roles::buildings::CTradingBuildingRole::Dump(msvc6::OStream &os)
 void CC_THISCALL S4R_CTradingBuildingRole_Dump(game::roles::buildings::CTradingBuildingRole *self, void *stream)
 {
     self->Dump(*(msvc6::OStream *)stream);
+    S4R_NO_TAIL_JUMP();
+}
+
+/* 0x43D800 (thiscall, two arguments: the object and the flag; ret 8): the thunk of CTradingBuildingRole::Slot22 (virtual slot 22) */
+void CC_THISCALL S4R_CTradingBuildingRole_Slot22(game::roles::buildings::CTradingBuildingRole *self, game::simulation::ObjectBase *object, int32_t flag)
+{
+    self->Slot22(object, static_cast<uint8_t>(flag));
     S4R_NO_TAIL_JUMP();
 }

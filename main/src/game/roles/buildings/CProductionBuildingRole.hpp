@@ -5,7 +5,8 @@
    Rebuilt here: the scalar deleting destructor (slot 2) and its body (the frees of the lists), the dump (slot 1), the type id
    (slot 0), the type setter (slot 7), the list searches (slots 13 and 14), the flag marking of the list objects (slot 18),
    and the slots that return or do nothing (10, 11, 17, 23, 28).
-   Also rebuilt: slot 5 (0x436B90). Still original: slots 3, 6, 19 and 22, the stream constructor and the factory's inline constructor. */
+   Also rebuilt: slots 3 (0x436690), 5 (0x436B90), 6 (0x436370) and 22 (0x437120). Still original: slot 19, the stream constructor and
+   the factory's inline constructor. */
 #ifndef S4R_CPRODUCTIONBUILDINGROLE_HPP
 #define S4R_CPRODUCTIONBUILDINGROLE_HPP
 
@@ -33,6 +34,12 @@ public:
 
     /* 0x436370 (thiscall, one argument: the object; ret 4): virtual slot 6, the setup of the production building (see the .cpp) */
     void Slot6(game::simulation::ObjectBase *obj);
+
+    /* 0x436690 (thiscall, one argument: the object; ret 4): virtual slot 3, the logic step (see the .cpp) */
+    void Slot3(game::simulation::ObjectBase *obj);
+
+    /* 0x437120 (thiscall, two arguments: the object and a flag byte; ret 8): virtual slot 22, the selection message (see the .cpp) */
+    void Slot22(game::simulation::ObjectBase *obj, uint8_t flag);
 
     /* 0x4252C0 (thiscall, no arguments; ret 0): the destructor body. Frees the byte list, the second word list and the first
        word list (0x5AFEF6 on each begin pointer), clears their pointers, and stores the IBuildingRole vptr (0x5C4244) */
@@ -136,6 +143,8 @@ void CC_THISCALL S4R_CProductionBuildingRole_SetListMarks(game::roles::buildings
 uint8_t CC_THISCALL S4R_CProductionBuildingRole_ReturnTrueSlot10(game::roles::buildings::CProductionBuildingRole *self);
 uint8_t CC_THISCALL S4R_CProductionBuildingRole_ReturnTrueSlot11(game::roles::buildings::CProductionBuildingRole *self);
 void CC_THISCALL S4R_CProductionBuildingRole_Slot6(game::roles::buildings::CProductionBuildingRole *self, game::simulation::ObjectBase *obj); /* 0x436370 */
+void CC_THISCALL S4R_CProductionBuildingRole_Slot3(game::roles::buildings::CProductionBuildingRole *self, game::simulation::ObjectBase *obj); /* 0x436690 */
+void CC_THISCALL S4R_CProductionBuildingRole_Slot22(game::roles::buildings::CProductionBuildingRole *self, game::simulation::ObjectBase *obj, uint8_t flag); /* 0x437120 */
 void CC_THISCALL S4R_CProductionBuildingRole_StepAndDraw(game::roles::buildings::CProductionBuildingRole *self, game::simulation::CBuilding *building, game::simulation::DrawRecord *record);
 void CC_THISCALL S4R_CProductionBuildingRole_NoOpSlot17(game::roles::buildings::CProductionBuildingRole *self, int unused);
 void CC_THISCALL S4R_CProductionBuildingRole_NoOpSlot23(game::roles::buildings::CProductionBuildingRole *self, int a, int b);

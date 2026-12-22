@@ -4,8 +4,8 @@
    Rebuilt here: slot 0 (type id), slot 2 (scalar deleting destructor), slot 5, slot 7 (footprint), slot 8, slot 10, slot 11,
    slot 13, slot 14, slot 17, slot 19 (SetTarget), slot 23, slot 28 (kind).
    Also rebuilt: the dump (slot 1, 0x43BB40).
-   Still original: the destructor body (0x43B3F0, EH-framed, it frees the vector at +0x2AC),
-   slots 3, 6 and 12 (not analysed to the end), 22 (the EH-framed 0x43D800), and the shared slots of the interface.
+   Also rebuilt: slot 22 (0x43D800; its EH frame is not reproduced).
+   Still original: the destructor body (0x43B3F0, EH-framed, it frees the vector at +0x2AC), and the shared slots of the interface.
 
    Fields after the interface's 0x178 bytes (only the ones used by the rebuilt slots are named):
      +0x178 footprint: the record of the footprint table (0x68CFB0, 0x350-byte records) chosen by slot 7
@@ -115,6 +115,11 @@ public:
     /* 0x43C8C0 (thiscall, one argument: the building; ret 4): virtual slot 3 */
     void Slot3(game::simulation::CBuilding *building);
 
+    /* 0x43D800 (thiscall, two arguments: the object and the flag, of which only the low byte counts; ret 8): virtual slot 22.
+       Sets the struct at 0x794660 (cleared by 0x4A95A0 first) and the pairs at 0x794674 from the trade piles, then sends the
+       event 0x25C (flag) or 0x25A. See the .cpp */
+    void Slot22(game::simulation::ObjectBase *object, uint8_t flag);
+
     /* 0x43BB40 (thiscall, one argument: the stream; ret 4): virtual slot 1, the debug dump. The base dump (IBuildingRole::Dump), then
        the fields in the order of the original's dump (see the .cpp): the word at +0x17C, the tables at +0x180, +0x1AB, +0x1D6,
        +0x201 and +0x22C (43 signed bytes each), the run at +0x257, the pile ids, the ints and bools up to +0x298, the 12-byte
@@ -220,5 +225,6 @@ void CC_THISCALL S4R_CTradingBuildingRole_Slot12(game::roles::buildings::CTradin
 void CC_THISCALL S4R_CTradingBuildingRole_Slot6(game::roles::buildings::CTradingBuildingRole *self, game::simulation::CBuilding *building); /* 0x43C6F0 */
 void CC_THISCALL S4R_CTradingBuildingRole_Slot3(game::roles::buildings::CTradingBuildingRole *self, game::simulation::CBuilding *building); /* 0x43C8C0 */
 void CC_THISCALL S4R_CTradingBuildingRole_Dump(game::roles::buildings::CTradingBuildingRole *self, void *stream); /* 0x43BB40 */
+void CC_THISCALL S4R_CTradingBuildingRole_Slot22(game::roles::buildings::CTradingBuildingRole *self, game::simulation::ObjectBase *object, int32_t flag); /* 0x43D800 */
 
 #endif

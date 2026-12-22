@@ -19,6 +19,7 @@
 #include "resources/CGfxManager.hpp"
 #include "game/CPlayerManager.hpp"
 #include "game/CTextMsgHandler.hpp"
+#include "engine/IEventEngine.hpp"
 
 using game::simulation::ObjectFlags;
 
@@ -368,6 +369,13 @@ void CC_THISCALL S4R_CMineRole_Slot6(game::roles::buildings::CMineRole *self, ga
     S4R_NO_TAIL_JUMP();
 }
 
+/* 0x435CA0 (thiscall, two arguments: the object and the flag; ret 8): the thunk of CMineRole::Slot22 (virtual slot 22) */
+void CC_THISCALL S4R_CMineRole_Slot22(game::roles::buildings::CMineRole *self, game::simulation::ObjectBase *object, int32_t flag)
+{
+    self->Slot22(object, static_cast<uint8_t>(flag));
+    S4R_NO_TAIL_JUMP();
+}
+
 void CC_THISCALL S4R_CMineRole_NoOp23(game::roles::buildings::CMineRole *self, int a, int b)
 {
     self->NoOp23(a, b);
@@ -381,6 +389,60 @@ static uint32_t MineListCount(const uint16_t *begin, const uint16_t *end)
         return 0;
     const int32_t bytes = static_cast<int32_t>(reinterpret_cast<uintptr_t>(end) - reinterpret_cast<uintptr_t>(begin));
     return static_cast<uint32_t>(bytes >> 1);
+}
+
+/* 0x435CA0 (thiscall, two arguments: the object and the flag, of which only the low byte counts; ret 8): virtual slot 22. The
+   original's EH frame (fs:[0], the unwind of a local CEvn_Event) is NOT reproduced: its FuncInfo (0x60EF18) has no try blocks,
+   and the normal path calls no destructor. The globals 0x794AB8 (the lParam of the event) to 0x794AE6 are the object's fields,
+   the table values of 0x4261D0 (the building table, read with the object's player, its type and the mode 0 and 1 of the
+   original), the byte1D and the footprint's byte 0x1DE (kept when byte1D is zero), and the value of 0x435EE0. The pairs at 0x794ACC
+   (byte +0 = slot 15, byte +1 = slot 10) are the listed objects' values; the word 0x17E object gives 0x794AD7 and 0x794AD6. The
+   event is 0x25C when the flag is set, else 0x25A, with the lParam 0x794AB8, sent to the event engine. */
+void game::roles::buildings::CMineRole::Slot22(game::simulation::ObjectBase *object, uint8_t flag)
+{
+    GAME_VAR(uint32_t, 0x00794ABC) = 3;
+    GAME_VAR(uint32_t, 0x00794ACC) = 0;
+    GAME_VAR(uint32_t, 0x00794AD6) = 0;
+    GAME_VAR(uint32_t, 0x00794ADA) = 0;
+    GAME_VAR(uint32_t, 0x00794AD0) = 0;
+    GAME_VAR(uint32_t, 0x00794ADE) = 0;
+    GAME_VAR(uint16_t, 0x00794AD4) = 0;
+    GAME_VAR(uint32_t, 0x00794AE2) = 0;
+    GAME_VAR(uint32_t, 0x00794AE6) = 0;
+
+    GAME_VAR(uint8_t, 0x00794AC1) = static_cast<uint8_t>(object->Race());
+    GAME_VAR(uint8_t, 0x00794AC0) = static_cast<uint8_t>(object->type);
+    GAME_VAR(uint8_t, 0x00794AC3) = 1;
+    GAME_VAR(uint8_t, 0x00794AC5) = 0;
+    GAME_VAR(uint8_t, 0x00794AC4) = object->HasFlag(game::simulation::ObjectFlags::Bit12) ? 1 : 0;
+    /* 0x4261D0 with the player (the byte +0x20 >> 4), the type and the mode 0, then 1 */
+    const uint32_t player = static_cast<uint32_t>(object->Player());
+    GAME_VAR(uint8_t, 0x00794AC7) = static_cast<uint8_t>(((uint32_t (CC_THISCALL *)(void *, uint32_t, uint32_t, uint32_t))0x004261D0)(
+        reinterpret_cast<void *>(0x006E4F80), player, object->type, 0));
+    GAME_VAR(uint8_t, 0x00794AC8) = static_cast<uint8_t>(((uint32_t (CC_THISCALL *)(void *, uint32_t, uint32_t, uint32_t))0x004261D0)(
+        reinterpret_cast<void *>(0x006E4F80), player, object->type, 1));
+    GAME_VAR(uint8_t, 0x00794AC2) = byte1D;
+    if (byte1D != 0)
+        GAME_VAR(uint8_t, 0x00794AC9) = static_cast<const game::buildings::BuildingFootprint *>(tableEntry)->pad1DE[0];
+    GAME_VAR(uint8_t, 0x00794AC6) = static_cast<uint8_t>(((uint32_t (CC_THISCALL *)(void *, game::simulation::ObjectBase *))0x00435EE0)(this, object));
+
+    /* the id list (+0x18C to +0x190): both values of each listed object, no test (the pairs are written in full) */
+    uint8_t *const pairs = reinterpret_cast<uint8_t *>(0x00794ACC);
+    for (uint32_t i = 0; idsBegin != nullptr && i < MineListCount(idsBegin, idsEnd); ++i) {
+        game::simulation::ObjectBase *listed = game::simulation::CObjectList::Instance()[idsBegin[i]];
+        pairs[2 * i + 1] = static_cast<uint8_t>(((uint32_t (CC_THISCALL *)(void *))VFUNC(listed, 10))(listed));
+        pairs[2 * i] = static_cast<uint8_t>(((uint32_t (CC_THISCALL *)(void *))VFUNC(listed, 15))(listed));
+    }
+
+    /* the object of word +0x17E: its slot 10 and slot 15 */
+    game::simulation::ObjectBase *watched = game::simulation::CObjectList::Instance()[word17E];
+    GAME_VAR(uint8_t, 0x00794AD7) = static_cast<uint8_t>(((uint32_t (CC_THISCALL *)(void *))VFUNC(watched, 10))(watched));
+    GAME_VAR(uint8_t, 0x00794AD6) = static_cast<uint8_t>(((uint32_t (CC_THISCALL *)(void *))VFUNC(watched, 15))(watched));
+
+    /* the event: 0x25C with the flag (its low byte), else 0x25A; the lParam is the address 0x794AB8; wParam 0 */
+    const unsigned eventType = (flag != 0) ? 0x25Cu : 0x25Au;
+    engine::CEvn_Event event(eventType, 0, 0x00794AB8u);
+    engine::IEventEngine::Current()->SendAMessage(event);
 }
 
 /* 0x434D80 (thiscall, one argument: the stream; ret 4): virtual slot 1, the debug dump (see the header) */

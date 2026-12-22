@@ -55,6 +55,9 @@ tests do not reach these functions. A new dump needs an entry in `FIXTURES` that
 
 ## StepAndDraw (emulator)
 
+`python -I tools\test\panel_diff.py` does the same for slot 22 of the building roles: it compares the virtual calls, the sent
+event and the selection panel's records.
+
 `python -I tools\test\draw_diff.py` runs the StepAndDraw methods (virtual slot 5) on fake objects, original against rebuilt,
 and compares the callee calls, the objects and the draw record afterwards. Run it after changing one of them; the seed traces
 do not see the drawing.

@@ -1,7 +1,10 @@
 /* CBigTempleRole.cpp - CBigTempleRole (CBigTempleRole.hpp): 0x41E760 (TypeId), 0x41E750 (Kind), 0x41E7D0 (Dump),
    0x41E7A0 (ScalarDeleting), 0x41E8C0 (RunState), 0x41E9E0 (StepAndDraw), 0x41E870 (Start), 0x41E830 (SetEntry),
    0x41E970 (StartPlacement), 0x41E770, 0x41E780, 0x41E720, 0x41E730, 0x41E740, 0x41E790 (the constant and empty slots).
-   Not rebuilt: 0x41EA20 (slot 22, an SEH frame), the stream constructor 0x41E690, the factory 0x425075. */
+   0x41EA20 (slot 22, the event of the building's kind and counts; its EH frame is not reproduced).
+   Not rebuilt: the stream constructor 0x41E690, the factory 0x425075. */
+#include "game/buildings/CBuildingLists.hpp"
+#include "engine/IEventEngine.hpp"
 #include "game/objects/CBuilding.hpp"
 #include "game/map/Landscape.hpp"
 #include "s4.h"
@@ -300,4 +303,51 @@ CC_THISCALL void S4R_CBigTempleRole_NoOp23(game::roles::buildings::CBigTempleRol
 {
     self->NoOp23(a, b);
     S4R_NO_TAIL_JUMP();
+}
+
+/* 0x41EA20 (thiscall, two arguments: the object and the flag; ret 8; returns the event engine's answer in al): virtual slot 22
+   (see the header). The original's EH frame (0x5B21F9) has no catch block and no unwind action on the normal path; it is not
+   reproduced. */
+uint8_t game::roles::buildings::CBigTempleRole::Slot22(game::simulation::ObjectBase *obj, int flag)
+{
+    GAME_VAR(uint32_t, 0x0079464C) = 0;
+    GAME_VAR(uint8_t, 0x00794651) = static_cast<uint8_t>(obj->Race());
+    GAME_VAR(uint8_t, 0x00794650) = static_cast<uint8_t>(obj->type);
+    GAME_VAR(uint8_t, 0x00794654) = 1;
+    GAME_VAR(uint8_t, 0x00794653) = 0;
+    GAME_VAR(uint8_t, 0x00794655) = 0;
+    const int player = static_cast<int>(obj->Player());
+    GAME_VAR(uint8_t, 0x00794657) = static_cast<uint8_t>(game::buildings::CBuildingLists::Instance().CountOf(player, obj->type, 0));
+    GAME_VAR(uint8_t, 0x00794658) = static_cast<uint8_t>(game::buildings::CBuildingLists::Instance().CountOf(player, obj->type, 1));
+    GAME_VAR(uint8_t, 0x00794652) = byte1D;
+    /* the event: a CEvn_Event of the original's stack layout (0x24 bytes: the 0x18 of CEvn_Event, then the dword at +0x20) */
+    struct {
+        void    *vtable;
+        uint32_t type;
+        uint32_t wParam;
+        uint32_t lParam;
+        uint32_t extra;
+        uint8_t  handled;
+        uint8_t  pad15[0x0B];
+        uint32_t tail20;
+    } ev;
+    engine::IEventEngine *events = engine::IEventEngine::Current();
+    ev.vtable = CEvn_Event_vftable;
+    ev.type = (static_cast<uint8_t>(flag) != 0) ? 0x25C : 0x25A;
+    ev.wParam = 0;
+    ev.lParam = 0x00794648;
+    /* extra: the first word of the event engine's current handle, 0 when there is none (the same as the inline constructor) */
+    void **target = events != nullptr ? events->CurrentHandle() : nullptr;
+    ev.extra = target != nullptr ? static_cast<uint32_t>(reinterpret_cast<uintptr_t>(*target)) : 0;
+    ev.handled = 0;
+    ev.tail20 = 0;
+    const bool sent = events->SendAMessage(*reinterpret_cast<engine::CEvn_Event *>(&ev));
+    return sent ? 1 : 0;
+}
+
+CC_THISCALL uint8_t S4R_CBigTempleRole_Slot22(game::roles::buildings::CBigTempleRole *self, game::simulation::ObjectBase *obj, int flag)
+{
+    uint8_t result = self->Slot22(obj, flag);
+    S4R_NO_TAIL_JUMP();
+    return result;
 }

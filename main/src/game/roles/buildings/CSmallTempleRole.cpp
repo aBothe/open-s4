@@ -1,7 +1,8 @@
 /* CSmallTempleRole.cpp - CSmallTempleRole (CSmallTempleRole.hpp): 0x4257E0 (TypeId), 0x4257D0 (Kind), 0x4394D0 (Dump),
    0x425820 (ScalarDeleting), 0x439550 (SetEntry), 0x439C40 (SetFlag10), 0x4257F0, 0x425800, 0x4257A0, 0x4257B0,
    0x4257C0, 0x425810 (the constant, the field and the empty slots), 0x439970 (StepAndDraw) and 0x439590 (Slot6).
-   Not rebuilt: 0x439810, 0x4396B0, 0x439AB0 (see the header), the stream constructor 0x439440. */
+   0x439810 (slot 3) and 0x439AB0 (slot 22).
+   Not rebuilt: 0x4396B0 (see the header), the stream constructor 0x439440. */
 #include "s4.h"
 #include "game/objects/CBuilding.hpp"
 #include "msvc6_stream.h"
@@ -9,6 +10,9 @@
 #include "game/EntityConstants.hpp"
 #include "game/roles/buildings/CSmallTempleRole.hpp"
 #include "game/simulation/CObjectList.hpp"
+#include "game/buildings/CBuildingLists.hpp"
+#include "game/statistics/CStatistic.hpp"
+#include "engine/IEventEngine.hpp"
 #include "game/roles/buildings/BuildingTypeTable.hpp"
 #include "game/objects/ObjectBase.hpp"
 #include "game/roles/RoleConstants.hpp"
@@ -289,5 +293,142 @@ CC_THISCALL void S4R_CSmallTempleRole_StepAndDraw(game::roles::buildings::CSmall
 CC_THISCALL void S4R_CSmallTempleRole_Slot6(game::roles::buildings::CSmallTempleRole *self, game::simulation::ObjectBase *obj)
 {
     self->Slot6(obj);
+    S4R_NO_TAIL_JUMP();
+}
+
+namespace {
+
+/* the message record of slot 22 at 0x7944A8 (kind 8). Field names are guesses from the use. */
+struct TempleMessageRecord {
+    const void *vtbl;       /* +0x00: not written here */
+    uint32_t    kind;       /* +0x04: 8 */
+    uint8_t     type;       /* +0x08: the low byte of the object's type word */
+    uint8_t     race;       /* +0x09: the low nibble of the object's playerAndRace */
+    uint8_t     active;     /* +0x0A: the role's byte +0x1D */
+    uint8_t     one;        /* +0x0B: 1 */
+    uint8_t     flagBit;    /* +0x0C: bit 0x1000 of the object's flags, as 0 or 1 */
+    uint8_t     flagD;      /* +0x0D: 1 when the type entry's signed dword +0x1EC is above 0, else 0 */
+    uint8_t     pad0E;      /* +0x0E: not written here */
+    uint8_t     countNone;  /* +0x0F: CountOf(player, type, 0) */
+    uint8_t     countBuilt; /* +0x10: CountOf(player, type, 1) */
+    uint8_t     entryByte;  /* +0x11: the type entry's byte +0x1DE, written when the role's byte +0x1D is set */
+    uint8_t     pad12;      /* +0x12 */
+    uint8_t     pad13;      /* +0x13 */
+    uint8_t     slot15Value; /* +0x14: the slot 15 value of the object of word +0x17C */
+    uint8_t     slot10Value; /* +0x15: the slot 10 value of the object of word +0x17C */
+    uint8_t     pad16;      /* +0x16 */
+    uint8_t     pad17;      /* +0x17 */
+    uint32_t    statValue;  /* +0x18: S4R_StatValueA of the object's player */
+};
+static_assert(offsetof(TempleMessageRecord, entryByte) == 0x11, "entryByte");
+static_assert(offsetof(TempleMessageRecord, slot15Value) == 0x14, "slot15Value");
+static_assert(offsetof(TempleMessageRecord, statValue) == 0x18, "statValue");
+
+}
+
+/* 0x439AB0 (thiscall, two arguments: the object and the flag byte; ret 8): virtual slot 22. Fills the record at 0x7944A8 (kind 8):
+   the object's type, race, role byte +0x1D, flags, the counts, the type entry's bytes, the slot 10 and slot 15 values of the object
+   at the role's word +0x17C, and the statistic value A of the object's player (0x4B72F0). Then it sends a CEvn_Event of type 0x25C
+   (flag not 0) or 0x25A (flag 0) whose data is that record. The original's EH frame only runs the event's destructor while
+   unwinding (no catch block), and it is not reproduced here. The engine is not checked for null before the send, as in the original. */
+void game::roles::buildings::CSmallTempleRole::Slot22(game::simulation::ObjectBase *obj, uint8_t flag)
+{
+    TempleMessageRecord &rec = *reinterpret_cast<TempleMessageRecord *>(0x007944A8u);
+    rec.kind = 8;
+    rec.type = static_cast<uint8_t>(obj->type);
+    rec.race = static_cast<uint8_t>(obj->Race());
+    rec.active = byte1D;
+    rec.one = 1;
+    rec.flagBit = (static_cast<uint32_t>(obj->flags) & 0x1000u) != 0 ? 1 : 0;
+    rec.flagD = 0;
+    if (*reinterpret_cast<const int32_t *>(entry + 0x1EC) > 0)
+        rec.flagD = 1;
+    const int player = static_cast<int>(obj->Player());
+    rec.countNone = static_cast<uint8_t>(game::buildings::CBuildingLists::Instance().CountOf(player, obj->type, 0));
+    rec.countBuilt = static_cast<uint8_t>(game::buildings::CBuildingLists::Instance().CountOf(player, obj->type, 1));
+    if (byte1D != 0)
+        rec.entryByte = entry[0x1DE];
+
+    game::simulation::ObjectBase *target = game::simulation::CObjectList::Instance()[word17C];
+    rec.slot10Value = ((uint8_t (CC_THISCALL *)(void *))VFUNC(target, 10))(target);
+    rec.slot15Value = ((uint8_t (CC_THISCALL *)(void *))VFUNC(target, 15))(target);
+    rec.statValue = static_cast<uint32_t>(S4R_StatValueA(player));
+
+    const unsigned type = flag != 0 ? 0x25Cu : 0x25Au;
+    engine::CEvn_Event ev(type, 0, 0x007944A8u);
+    engine::IEventEngine::Current()->SendAMessage(ev);
+}
+
+CC_THISCALL void S4R_CSmallTempleRole_Slot22(game::roles::buildings::CSmallTempleRole *self, game::simulation::ObjectBase *obj, uint8_t flag)
+{
+    self->Slot22(obj, flag);
+    S4R_NO_TAIL_JUMP();
+}
+
+namespace {
+
+/* the record that the logic step gives to the target's slot 20 (vtable 0x5C2524, a local in the original) */
+struct TempleStepRecord {
+    const void *vtbl;   /* +0x00: 0x5C2524 */
+    uint32_t    type;   /* +0x04: 3 */
+    uint32_t    zeroA;  /* +0x08 */
+    uint32_t    zeroB;  /* +0x0C */
+    uint32_t    value;  /* +0x10: the byte at the type entry's pointer +0x2C4 */
+    uint32_t    zeroC;  /* +0x14 */
+};
+static_assert(sizeof(TempleStepRecord) == 0x18, "TempleStepRecord is 0x18 bytes");
+
+}
+
+/* 0x439810 (thiscall, one argument: the object; ret 4): virtual slot 3, the logic step of the small temple. Nearly the same as the
+   production building's slot 3 (CProductionBuildingRole::Slot3): when the object's flag 0x200 is set, slot 22 runs with (the object, 1).
+   The state byte (+0x04) decides: 1: slot 30 (AcquireTarget) on the object, state 3 when it is true, else the object is registered
+   with 0x1F; 2: the counter byte +0x05 above the type entry's byte +0x1E0 clears it, sets state 3 and registers the object with 1,
+   otherwise the counter goes up and the object is registered with 0xE; 3: when the byte +0x1D is set, the flag 0x1000 is set and
+   0x439A80 (the object of the role's word +0x17C has a slot 10 value that is not 0) holds, the target's slot 20 gets a record of
+   vtable 0x5C2524 (type 3, the byte at the entry's pointer +0x2C4), then the role's slot 18 runs with (the object, 1); otherwise the
+   object is registered with 0x1F. The original's EH frame only cleans up (no catch block) and is not reproduced here. */
+void game::roles::buildings::CSmallTempleRole::Slot3(game::simulation::ObjectBase *obj)
+{
+    const uint32_t objFlags = static_cast<uint32_t>(obj->flags);
+    if ((objFlags & 0x200u) != 0)
+        ((void (CC_THISCALL *)(void *, void *, int))VFUNC(this, 22))(this, obj, 1);
+
+    if (active == 1) {
+        if (((bool (CC_THISCALL *)(void *, void *))VFUNC(this, 30))(this, obj))
+            active = 3;
+        else
+            obj->RegisterForLogicUpdate(0x1F);
+    } else if (active == 2) {
+        const uint8_t limit = entry[0x1E0];
+        if (flag05 > limit) {
+            flag05 = 0;
+            active = 3;
+            obj->RegisterForLogicUpdate(1);
+        } else {
+            flag05 = static_cast<uint8_t>(flag05 + 1);
+            obj->RegisterForLogicUpdate(0x0E);
+        }
+    } else if (active == 3) {
+        const bool ready = byte1D != 0 && (static_cast<uint32_t>(obj->flags) & 0x1000u) != 0 /* read again: slot 22 ran above */
+            && ((bool (CC_THISCALL *)(void *, void *))0x00439A80)(this, obj);
+        if (ready) {
+            const uint8_t *valueSource = *reinterpret_cast<const uint8_t *const *>(entry + 0x2C4);
+            TempleStepRecord rec{};
+            rec.vtbl = reinterpret_cast<const void *>(0x005C2524u);
+            rec.type = 3;
+            rec.value = *valueSource;
+            game::simulation::ObjectBase *target = game::simulation::CObjectList::Instance()[targetId];
+            ((void (CC_THISCALL *)(void *, void *))VFUNC(target, 20))(target, &rec);
+            ((void (CC_THISCALL *)(void *, void *, int))VFUNC(this, 18))(this, obj, 1);
+        } else {
+            obj->RegisterForLogicUpdate(0x1F);
+        }
+    }
+}
+
+CC_THISCALL void S4R_CSmallTempleRole_Slot3(game::roles::buildings::CSmallTempleRole *self, game::simulation::ObjectBase *obj)
+{
+    self->Slot3(obj);
     S4R_NO_TAIL_JUMP();
 }

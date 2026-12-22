@@ -75,6 +75,25 @@ public:
        table is compacted (0x466C70) and the virtual slot 37 (0x466500) runs with 1. Entries are 24 bytes; the meaning of the
        counters and of the table is not named yet. */
     void ProcessEntries();
+    /* 0x465680 (thiscall, no arguments; ret 0; virtual slot 4): ApplyEntries (the name is a guess). Walks the entries while the
+       count (recomputed each step) allows. A live entry (count above zero) whose kind is not 1 goes to 0x46C350 with its key. A kind 1
+       entry with its flag set goes to CMapObjectMgr::ReleaseId. A kind 1 entry with the flag clear has its object looked up in the
+       table at 0x738A4C (by key), cast to IMovingEntity (RTTI 0x5B03B0); that object gets a CEntityEvent (event 7, data0 = this's id)
+       through its slot 20, then this's slot 16 gets the object's word +8. At the end the entries are emptied (last = first) and
+       ReleaseObjectTasks (0x469C70) runs. The SEH frame of the original (no catch block) is not reproduced. */
+    void ApplyEntries();
+    /* 0x465820 (thiscall, one argument: the key; ret 4; virtual slot 31): EraseEntry (the name is a guess). The last entry whose key
+       equals the argument is found. Then the dword at +0xCC is cleared, a CEntityEvent (event 0x11, type 0xD, data1 = pos) goes to
+       this's slot 20, the counter at +0xC4 is lowered by the entry's count times 5 (kind 4 with subkind 4 or 5) or 1, and the first
+       entry (up to and including the last one) with that key is removed by shifting the later entries down. The original's search
+       reads the entry at the end pointer too (kept). */
+    void EraseEntry(uint32_t key);
+    /* 0x466500 (thiscall, one stack argument: the flag; ret 4; virtual slot 37): ReportSubkindCounts (the name is a guess). Clears
+       twelve counters and sets 0x7945DC to 0x17. For each entry (index from 0, the count re-read each step) whose flag byte is set,
+       the subkind minus 4 selects a counter (a table of 60 entries, subkinds 4 to 63; other subkinds select none) that gets the
+       entry's count added. Then a CEvn_Event (0x25C when the flag's low byte is set, else 0x25A; wParam 0, lParam 0x7945D8) is sent
+       through the event engine. The SEH frame of the original (no catch block) is not reproduced. */
+    void ReportSubkindCounts(uint32_t flag);
     /* 0x465110 (thiscall, one argument: the stream; ret 4; virtual slot 1): the debug dump. CShip::Write (0x4675A0) on this, then
        ' ' 1 ' ', the ints at +0xC0, +0xC4, +0xCC and +0xD0, the count byte (the entries between +0xB4 and +0xB8 divided by 24, 0 when
        the first is null) and, for each of count entries, the ints subkind, count, object id and packed, the bool marked, the int
@@ -108,6 +127,9 @@ void CC_THISCALL S4R_CFerryShip_ReportFlaggedEntries(game::simulation::CFerryShi
 int32_t CC_THISCALL S4R_CFerryShip_SearchNeighbourCells(game::simulation::CFerryShip *self, int32_t *outX, int32_t *outY);
 uint32_t CC_THISCALL S4R_CFerryShip_PickNearbyCell(game::simulation::CFerryShip *self, uint32_t unused, uint32_t id);
 void CC_THISCALL S4R_CFerryShip_ProcessEntries(game::simulation::CFerryShip *self); /* 0x4659C0 (thiscall, ret 0) */
+void CC_THISCALL S4R_CFerryShip_ApplyEntries(game::simulation::CFerryShip *self); /* 0x465680 (thiscall, ret 0; slot 4) */
+void CC_THISCALL S4R_CFerryShip_EraseEntry(game::simulation::CFerryShip *self, uint32_t key); /* 0x465820 (thiscall, ret 4; slot 31) */
+void CC_THISCALL S4R_CFerryShip_ReportSubkindCounts(game::simulation::CFerryShip *self, uint32_t flag); /* 0x466500 (thiscall, ret 4; slot 37) */
 
 void CC_THISCALL S4R_CFerryShip_Dump(game::simulation::CFerryShip *self, void *stream); /* 0x465110 (thiscall, ret 4) */
 

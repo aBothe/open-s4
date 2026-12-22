@@ -14,6 +14,9 @@
 #include "game/objects/CPile.hpp"
 #include "game/simulation/CPileManager.hpp"
 #include "resources/CGfxManager.hpp"
+#include "engine/IEventEngine.hpp"
+#include "game/buildings/CBuildingLists.hpp"
+#include "game/info/CResourceCollectorInfo.hpp"
 
 using game::simulation::ObjectFlags;
 
@@ -111,6 +114,45 @@ bool CFarmBuildingRole::Slot19(game::simulation::ObjectBase *obj, int id)
     reinterpret_cast<void (CC_THISCALL *)(void *, int, uint8_t)>(VFUNC(this, 18))(
         this, static_cast<int>(reinterpret_cast<uintptr_t>(obj)), 0);
     return true;
+}
+
+/* 0x430310 (thiscall, two arguments: the object and the flag; ret 8): virtual slot 22. The original's EH frame (fs:[0]) is not
+   reproduced: its FuncInfo (0x60EC60) has no try block, so the frame only unwinds, and no local object needs a destructor here.
+   The original stores the state of the farm in the info record CResourceCollectorInfo (0x793F20): +0x04 = 2 (firstDword); the
+   bytes after it are not named yet, so they are written as globals. Then the event 0x25C (flag not zero) or 0x25A is sent with the
+   record as lParam. The original's store of 0 at esp+0x20 before the call is the EH state write (the frame's state slot), not
+   reproduced. */
+void CFarmBuildingRole::Slot22(game::simulation::ObjectBase *obj, uint8_t flag)
+{
+    using game::buildings::CBuildingLists;
+    using game::info::CResourceCollectorInfo;
+
+    CResourceCollectorInfo::Instance().firstDword = 2;                              /* 0x793F24 */
+    GAME_VAR(uint8_t, 0x00793F29) = static_cast<uint8_t>(obj->Race());             /* the low nibble of the object's byte +0x20 */
+    GAME_VAR(uint8_t, 0x00793F28) = static_cast<uint8_t>(obj->type);               /* the low byte of the object's word +0xC */
+    GAME_VAR(uint8_t, 0x00793F2B) = 1;
+    GAME_VAR(uint8_t, 0x00793F2D) = 1;
+    GAME_VAR(uint8_t, 0x00793F2C) = obj->HasFlag(ObjectFlags::Bit12) ? 1 : 0;      /* bit 12 of the object's flags (+0x14) */
+
+    /* the building counts of the object's player and kind: mode 0 (under construction), then mode 1 (finished) */
+    const int32_t player = static_cast<int32_t>(obj->Player());
+    const int32_t kind = static_cast<int32_t>(obj->type);
+    GAME_VAR(uint8_t, 0x00793F2F) = static_cast<uint8_t>(CBuildingLists::Instance().CountOf(player, kind, 0));
+    GAME_VAR(uint8_t, 0x00793F30) = static_cast<uint8_t>(CBuildingLists::Instance().CountOf(player, kind, 1));
+
+    GAME_VAR(uint8_t, 0x00793F2A) = byte1D;
+    if (byte1D != 0)
+        GAME_VAR(uint8_t, 0x00793F31) = footprint[0x1DE];
+
+    /* the object of the farm's objectId: its virtual slot 10, then slot 15 (both return a byte; the object is looked up again) */
+    using ByteGetter = uint8_t (CC_THISCALL *)(void *);
+    game::simulation::ObjectBase *target = CObjectList::Instance()[objectId];
+    GAME_VAR(uint8_t, 0x00793F35) = reinterpret_cast<ByteGetter>(VFUNC(target, 10))(target);
+    target = CObjectList::Instance()[objectId];
+    GAME_VAR(uint8_t, 0x00793F34) = reinterpret_cast<ByteGetter>(VFUNC(target, 15))(target);
+
+    engine::CEvn_Event ev(flag != 0 ? 0x25Cu : 0x25Au, 0u, static_cast<unsigned>(reinterpret_cast<uintptr_t>(&CResourceCollectorInfo::Instance())));
+    engine::IEventEngine::Current()->SendAMessage(ev);
 }
 
 /* 0x4256E0 (thiscall, no arguments; ret 0): the destructor body */
@@ -319,4 +361,10 @@ CC_THISCALL uint8_t S4R_CFarmBuildingRole_Slot19(game::roles::buildings::CFarmBu
     bool r = self->Slot19(obj, id);
     S4R_NO_TAIL_JUMP();
     return r ? 1 : 0;
+}
+
+CC_THISCALL void S4R_CFarmBuildingRole_Slot22(game::roles::buildings::CFarmBuildingRole *self, game::simulation::ObjectBase *obj, uint8_t flag)
+{
+    self->Slot22(obj, flag);
+    S4R_NO_TAIL_JUMP();
 }

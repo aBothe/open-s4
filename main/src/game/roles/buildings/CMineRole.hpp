@@ -8,8 +8,8 @@
    Also rebuilt: slot 3 (0x4352E0, the task of the object) and slot 14 (0x435560, the search of the id list with a fallback).
    Also rebuilt: slot 6 (0x434FC0, the setup).
    Also rebuilt: slot 1 (0x434D80, the debug dump).
-   Not rebuilt (original code): slot 19 (0x4351A0, EH frame and x87),
-   slot 22 (0x435CA0), slot 23 (0x435880), and the destructor body (0x434B50, frees the lists at +0x18C and +0x19C).
+   Also rebuilt: slot 22 (0x435CA0; its EH frame is not reproduced).
+   Not rebuilt (original code): slot 19 (0x4351A0, EH frame and x87), slot 23 (0x435880).
    Slots 4, 8, 9, 12, 15, 16, 18, 20, 21, 24-27, 29-31 are the interface's (IBuildingRole). */
 #ifndef S4R_CMINEROLE_HPP
 #define S4R_CMINEROLE_HPP
@@ -69,6 +69,11 @@ public:
        +0x19C emptied, the byte +0x17C zeroed, 0x4355F0 runs with the object, slot 22 with (object, 0) when the flag 0x200 is set,
        and the counter +0x1B8 is zeroed. See the .cpp */
     void Slot6(game::simulation::ObjectBase *obj);
+
+    /* 0x435CA0 (thiscall, two arguments: the object and the flag, of which only the low byte counts; ret 8): virtual slot 22.
+       Sets the globals 0x794AB8 to 0x794AE6 (the record of the object, the table values and the value of 0x435EE0), the pairs at
+       0x794ACC from the listed ids and the word +0x17E object, then sends the event 0x25C (flag) or 0x25A. See the .cpp */
+    void Slot22(game::simulation::ObjectBase *object, uint8_t flag);
 
     /* 0x434D80 (thiscall, one argument: the stream; ret 4): virtual slot 1, the debug dump. The base dump (IBuildingRole::Dump), then
        " 1 ", the bytes at +0x17C and +0x17D as ints, the words at +0x17E, +0x180, +0x182 and +0x184, the count and the words of the
@@ -146,6 +151,7 @@ void CC_THISCALL S4R_CMineRole_EnsureOwnerTask(game::roles::buildings::CMineRole
 void CC_THISCALL S4R_CMineRole_StepAndDraw(game::roles::buildings::CMineRole *self, game::simulation::CBuilding *building, game::simulation::DrawRecord *record); /* 0x435430 */
 void CC_THISCALL S4R_CMineRole_StartObjectTask(game::roles::buildings::CMineRole *self, game::simulation::ObjectBase *object); /* 0x4352E0 */
 void CC_THISCALL S4R_CMineRole_Slot6(game::roles::buildings::CMineRole *self, game::simulation::ObjectBase *obj); /* 0x434FC0 */
+void CC_THISCALL S4R_CMineRole_Slot22(game::roles::buildings::CMineRole *self, game::simulation::ObjectBase *object, int32_t flag); /* 0x435CA0 */
 uint32_t CC_THISCALL S4R_CMineRole_FindIdForKey(game::roles::buildings::CMineRole *self, int32_t key); /* 0x435560 */
 void CC_THISCALL S4R_CMineRole_NoOp23(game::roles::buildings::CMineRole *self, int a, int b); /* 0x435880 */
 void CC_THISCALL S4R_CMineRole_Dump(game::roles::buildings::CMineRole *self, void *stream); /* 0x434D80 */

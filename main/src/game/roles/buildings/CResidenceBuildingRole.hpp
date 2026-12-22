@@ -3,7 +3,7 @@
    The base part ends at 0x178, so the fields below start there.
    Only the small slots are rebuilt here: the destructor (slot 2), the type and kind (slots 0 and 28), the constant slots (10, 13,
    14, 17, 23), the base step forward (slot 5), the table entry setter (slot 7) and the dump (slot 1, 0x4374E0), slot 3 (0x437690), slot 11 (0x437930) and slot 6 (0x437540). Still original:
-   slot 22 (0x437970). */
+   slot 22 (0x437970) is rebuilt too (see the .cpp). Still original: the helper 0x437670 (called by slot 22). */
 #ifndef S4R_CRESIDENCEBUILDINGROLE_HPP
 #define S4R_CRESIDENCEBUILDINGROLE_HPP
 
@@ -78,6 +78,11 @@ public:
        to the entry's byte at +0x1E0; state 3 places the settlers while the counter is below the limit). */
     void RunState(game::simulation::ObjectBase *obj);
 
+    /* 0x437970 (thiscall, two arguments: the object and the flag (only its low byte is read); ret 8): virtual slot 22. Writes the
+       residence's state to the info record CBuildingInfoEx (0x794648) and sends the event 0x25C (flag not zero) or 0x25A with that
+       record as lParam (see the .cpp) */
+    void Slot22(game::simulation::ObjectBase *obj, uint8_t flag);
+
     /* the fields after the IBuildingRole part (its size is 0x178) */
     void    *typeEntry;     /* +0x178: the building type table entry of the object (set by SetEntry; 0x350 bytes each) */
     uint8_t  count;         /* +0x17C: the residence's counter (compared with the entry's limit at +0x1F0 by the original code) */
@@ -106,6 +111,7 @@ int CC_THISCALL S4R_CResidenceBuildingRole_Zero13(game::roles::buildings::CResid
 int CC_THISCALL S4R_CResidenceBuildingRole_Zero14(game::roles::buildings::CResidenceBuildingRole *self, int unused);
 void CC_THISCALL S4R_CResidenceBuildingRole_NoOp17(game::roles::buildings::CResidenceBuildingRole *self, int unused);
 void CC_THISCALL S4R_CResidenceBuildingRole_NoOp23(game::roles::buildings::CResidenceBuildingRole *self, int a, int b);
+void CC_THISCALL S4R_CResidenceBuildingRole_Slot22(game::roles::buildings::CResidenceBuildingRole *self, game::simulation::ObjectBase *obj, uint8_t flag); /* 0x437970 */
 void CC_THISCALL S4R_CResidenceBuildingRole_StepAndDraw(game::roles::buildings::CResidenceBuildingRole *self, game::simulation::CBuilding *building, game::simulation::DrawRecord *record);
 void CC_THISCALL S4R_CResidenceBuildingRole_Dump(game::roles::buildings::CResidenceBuildingRole *self, void *stream);
 void CC_THISCALL S4R_CResidenceBuildingRole_SetEntry(game::roles::buildings::CResidenceBuildingRole *self, game::simulation::ObjectBase *obj);

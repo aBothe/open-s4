@@ -16,6 +16,7 @@
 #include "game/objects/CBuilding.hpp"
 #include "resources/CGfxManager.hpp"
 #include "game/ecosector/CEcoSectorManager.hpp"
+#include "engine/IEventEngine.hpp"
 
 using game::simulation::ObjectFlags;
 
@@ -267,6 +268,62 @@ void CStorageBuildingRole::Slot6(game::simulation::ObjectBase *obj)
     obj->RegisterForLogicUpdate(0x0E);
 }
 
+namespace {
+
+/* 0x4261D0 (thiscall on the table at 0x6E4F80; three stack arguments: the player, the word, the mode; ret 0xC): a value of the
+   building table. Slot 22 stores its low byte. The mode is the last argument, as the original pushes it first. */
+uint32_t BuildingTableValue(uint32_t player, uint32_t word, uint32_t mode)
+{
+    return ((uint32_t (CC_THISCALL *)(void *, uint32_t, uint32_t, uint32_t))0x004261D0)(reinterpret_cast<void *>(0x006E4F80), player, word, mode);
+}
+
+/* the count of a 16-bit id vector: (end - begin) shifted right by one (signed), as the original computes it */
+uint32_t StorageListCount(const uint16_t *begin, const uint16_t *end)
+{
+    const int32_t bytes = static_cast<int32_t>(reinterpret_cast<uintptr_t>(end) - reinterpret_cast<uintptr_t>(begin));
+    return static_cast<uint32_t>(bytes >> 1);
+}
+
+}
+
+/* 0x43A480 (thiscall, two arguments: the object and the flag, of which only the low byte counts; ret 8): virtual slot 22. The
+   original's EH frame (fs:[0], the unwind of a local CEvn_Event) is NOT reproduced: its FuncInfo (0x60F2E8) has no try blocks, and
+   the normal path calls no destructor. The globals 0x7945A0 to 0x7945A9 are the object's fields and two table values. The pairs at
+   0x7945AC (byte +0 = slot 15 of the listed object, byte +1 = slot 10) are zero for an object whose slot 10 is zero. The event is
+   0x25C when the flag is set, else 0x25A, with the lParam 0x794598, sent to the event engine. */
+void CStorageBuildingRole::Slot22(game::simulation::ObjectBase *object, uint8_t flag)
+{
+    GAME_VAR(uint32_t, 0x0079459C) = 6;
+    GAME_VAR(uint8_t, 0x007945A1) = static_cast<uint8_t>(object->Race());
+    GAME_VAR(uint8_t, 0x007945A0) = static_cast<uint8_t>(object->type);
+    GAME_VAR(uint8_t, 0x007945A3) = 1;
+    GAME_VAR(uint8_t, 0x007945A5) = 0;
+    GAME_VAR(uint8_t, 0x007945A4) = object->HasFlag(game::simulation::ObjectFlags::Bit12) ? 1 : 0;
+    const uint32_t player = static_cast<uint32_t>(object->Player());
+    GAME_VAR(uint8_t, 0x007945A7) = static_cast<uint8_t>(BuildingTableValue(player, object->type, 0));
+    GAME_VAR(uint8_t, 0x007945A8) = static_cast<uint8_t>(BuildingTableValue(player, object->type, 1));
+    GAME_VAR(uint8_t, 0x007945A2) = 0;
+    GAME_VAR(uint8_t, 0x007945A9) = 0;
+
+    /* the listed objects (the id vector +0x1B0 to +0x1B4): both bytes of a pair are cleared when slot 10 gives zero */
+    uint8_t *const pairs = reinterpret_cast<uint8_t *>(0x007945AC);
+    for (uint32_t i = 0; ids != nullptr && i < StorageListCount(ids, idsEnd); ++i) {
+        game::simulation::ObjectBase *listed = game::simulation::CObjectList::Instance()[ids[i]];
+        if (((uint32_t (CC_THISCALL *)(void *))VFUNC(listed, 10))(listed) == 0) {
+            pairs[2 * i] = 0;
+            pairs[2 * i + 1] = 0;
+            continue;
+        }
+        pairs[2 * i + 1] = static_cast<uint8_t>(((uint32_t (CC_THISCALL *)(void *))VFUNC(listed, 10))(listed));
+        pairs[2 * i] = static_cast<uint8_t>(((uint32_t (CC_THISCALL *)(void *))VFUNC(listed, 15))(listed));
+    }
+
+    /* the event: 0x25C with the flag (its low byte), else 0x25A; the lParam is the address 0x794598; wParam 0 */
+    const unsigned eventType = (flag != 0) ? 0x25Cu : 0x25Au;
+    engine::CEvn_Event event(eventType, 0, 0x00794598u);
+    engine::IEventEngine::Current()->SendAMessage(event);
+}
+
 }
 }
 }
@@ -376,4 +433,11 @@ uint32_t CC_THISCALL S4R_CStorageBuildingRole_FindPileIdForKey(game::roles::buil
     uint32_t r = self->FindPileIdForKey(key);
     S4R_NO_TAIL_JUMP();
     return r;
+}
+
+/* 0x43A480 (thiscall, two arguments: the object and the flag; ret 8): the thunk of CStorageBuildingRole::Slot22 (virtual slot 22) */
+void CC_THISCALL S4R_CStorageBuildingRole_Slot22(game::roles::buildings::CStorageBuildingRole *self, game::simulation::ObjectBase *object, int32_t flag)
+{
+    self->Slot22(object, static_cast<uint8_t>(flag));
+    S4R_NO_TAIL_JUMP();
 }

@@ -3,7 +3,7 @@
  * @brief CDonkeyRole (RTTI)
  * @details
  *   `src/game/roles/settlers/CDonkeyRole.cpp` (class CDonkeyRole, vtable 0x5C6D18, role id 0x14 = DONKEY)
- *   the donkey role, partly rebuilt. Rebuilt and hooked: Construct (0x448050, the factory's type 0x14: the base constructor, the vtable, the fields zeroed; the bytes past the struct written as raw offsets), GlobalValue (0x4480D0, slot 0), RoleId (0x4480B0, slot 18), IsIdle (0x4480C0), and 0x448580, 0x448670, 0x448820, 0x448590, and the target setter 0x449050 (SetTargetPos, not in a vtable; the catapult mixin's slot 4 calls it for role id 0x14). Original: the dump (0x4482F0, slot 1), the deleting destructor (0x4480E0, slot 2), the load constructor (0x448110), the step after a release (0x448A90, slot 9), the logic step (0x448850, slot 10), the job step (0x4486A0, slot 7), the handler (0x449490, slot 14), the check of slot 17 (0x4485E0), slot 33 (0x4493D0). Checked: checkrets 2127 hooks, 0 mismatches; seed traces identical with the constructor hook on and off for romans1, vikings1, mayans1 (6/6 each, fast start).
+ *   the donkey role, partly rebuilt. Rebuilt and hooked: Construct (0x448050, the factory's type 0x14: the base constructor, the vtable, the fields zeroed; the bytes past the struct written as raw offsets), GlobalValue (0x4480D0, slot 0), RoleId (0x4480B0, slot 18), IsIdle (0x4480C0), and 0x448580, 0x448670, 0x448820, 0x448590, and the target setter 0x449050 (SetTargetPos, not in a vtable; the catapult mixin's slot 4 calls it for role id 0x14). Original: the dump (0x4482F0, slot 1), the deleting destructor (0x4480E0, slot 2), the load constructor (0x448110), the step after a release (0x448A90, slot 9), the logic step (0x448850, slot 10), the job step (0x4486A0, slot 7), the handler (0x449490, slot 14), the check of slot 17 (0x4485E0). Slot 33 (0x4493D0, Slot33) is rebuilt. Checked: checkrets 2127 hooks, 0 mismatches; seed traces identical with the constructor hook on and off for romans1, vikings1, mayans1 (6/6 each, fast start).
  */
 
 /* CDonkeyRole.cpp - CDonkeyRole (CDonkeyRole.hpp), partial: 0x448050, 0x4480D0, 0x4480B0, 0x4480C0, 0x448580, 0x448670, 0x448820,
@@ -24,6 +24,8 @@
 #include "game/map/MapPosition.hpp"
 #include "game/tasks/TaskOwnerFields.hpp"
 #include "msvc6_stream.h"
+#include "engine/IEventEngine.hpp"
+#include "game/info/CVehicleLoadInfo.hpp"
 
 using game::simulation::ObjectFlags;
 
@@ -392,6 +394,24 @@ CDonkeyRole *CDonkeyRole::DeletingDestructor(uint32_t flags)
     return this;
 }
 
+/* 0x4493D0 (thiscall, one argument: the flag, its low byte; ret 4; returns bool; virtual slot 33). The original's EH frame
+   (FuncInfo 0x60F828, no try blocks) is not reproduced: it only destroys the local CEvn_Event while unwinding, and the normal
+   path calls no destructor (the event has none). The record is the CVehicleLoadInfo at 0x794290: its bytes +0x08, +0x0C, +0x14
+   and +0x18 are not decoded yet, so they are written as raw addresses. */
+bool CDonkeyRole::Slot33(bool flag)
+{
+    game::info::CVehicleLoadInfo &info = game::info::CVehicleLoadInfo::Instance();
+    ((void (CC_THISCALL *)(void *))0x004A95A0)(&info);             /* CInfoRecord::Reset: the size (slot 1), then the zeroing */
+    GAME_VAR(uint32_t, 0x00794298) = field50;                      /* +0x08 <- this +0x50 */
+    GAME_VAR(uint32_t, 0x0079429C) = entries[0].first;             /* +0x0C <- this +0x54 */
+    GAME_VAR(uint32_t, 0x007942A4) = entries[0].field08;           /* +0x14 <- this +0x5C */
+    GAME_VAR(uint32_t, 0x007942A8) = entries[1].first;             /* +0x18 <- this +0x60 */
+    GAME_VAR(uint32_t, 0x00794294) = 0x18;                         /* +0x04 */
+    const unsigned type = flag ? 0x25Cu : 0x25Au;
+    engine::CEvn_Event ev(type, 0u, reinterpret_cast<uintptr_t>(&info));
+    return engine::IEventEngine::Current()->SendAMessage(ev);
+}
+
 }
 }
 }
@@ -489,6 +509,13 @@ void CC_THISCALL S4R_CDonkeyRole_QueueStep(game::roles::settlers::CDonkeyRole *s
 int32_t CC_THISCALL S4R_CDonkeyRole_CheckTarget(game::roles::settlers::CDonkeyRole *self, int32_t unused)
 {
     const int32_t result = self->CheckTarget(unused);
+    S4R_NO_TAIL_JUMP();
+    return result;
+}
+
+bool CC_THISCALL S4R_CDonkeyRole_Slot33(game::roles::settlers::CDonkeyRole *self, bool flag)
+{
+    const bool result = self->Slot33(flag);
     S4R_NO_TAIL_JUMP();
     return result;
 }

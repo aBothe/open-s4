@@ -1,7 +1,7 @@
 /* CBarrackRole.cpp - CBarrackRole (CBarrackRole.hpp): 0x41E030 (slot 5), 0x41D6E0 (slot 2, the scalar deleting destructor), 0x41D700 (its body),
    0x41D6A0 (slot 0), 0x41D6B0 (slot 10), 0x41D6C0 (slot 11), 0x41D680 (slot 17), 0x41DAF0 (slot 19), 0x41E3B0 (slot 20),
-   0x41D6D0 (slot 23), 0x41D690 (slot 28), 0x41D920 (slot 7, the footprint lookup), 0x41D850 (slot 1, the dump).
-   Not rebuilt: see the header. */
+   0x41D6D0 (slot 23), 0x41D690 (slot 28), 0x41D920 (slot 7, the footprint lookup), 0x41D850 (slot 1, the dump),
+   0x41D960 (slot 6, the start with the piles), 0x41E220 (slot 22, the event). Not rebuilt: the step 0x41DB60 (slot 3), see the header. */
 #include "s4.h"
 #include "game/objects/CBuilding.hpp"
 #include "game/roles/buildings/BuildingConstants.hpp"
@@ -12,6 +12,9 @@
 #include "game/objects/ObjectBase.hpp"
 #include "game/simulation/CObjectList.hpp"
 #include "game/objects/CPile.hpp"
+#include "game/simulation/CPileManager.hpp"
+#include "game/buildings/CBuildingLists.hpp"
+#include "engine/IEventEngine.hpp"
 
 /* game globals and original functions */
 #define BARRACK_TYPE_ID        GAME_VAR(int, 0x00628138)                /* the role's type id (slot 0) */
@@ -238,4 +241,116 @@ CC_THISCALL void S4R_CBarrackRole_StepAndDraw(game::roles::buildings::CBarrackRo
 {
     self->StepAndDraw(*building, *record);
     S4R_NO_TAIL_JUMP();
+}
+
+/* 0x41D960 (thiscall, one argument: the object; ret 4): virtual slot 6 (see the header). The original's EH frame (0x5B2158)
+   only guards the local object of the flag 0x1000 branch; it has no catch block, so it is not reproduced. */
+void game::roles::buildings::CBarrackRole::Slot6(game::simulation::ObjectBase *obj)
+{
+    RoleBaseInit(this, obj);                                                      /* 0x42A160 */
+    mode = 2;
+    for (int i = 0; i < static_cast<int8_t>(footprint[0x39]); ++i) {
+        const int recX = static_cast<int8_t>(footprint[0x3C + 0x10 * i]);
+        const int recY = static_cast<int8_t>(footprint[0x3D + 0x10 * i]);
+        const int recKind = static_cast<int8_t>(footprint[0x3E + 0x10 * i]);
+        const int recRole = static_cast<int8_t>(footprint[0x3F + 0x10 * i]);
+        const int x = recX + obj->pos.X();
+        const int y = recY + obj->pos.Y();
+        const uint32_t pile = static_cast<uint32_t>(game::simulation::CPileManager::Instance()->Create(
+            x, y, static_cast<uint8_t>(recKind), 0, static_cast<unsigned>(recRole), 0, 0, 0, 0));
+        GivePileToOwner(game::simulation::CObjectList::Instance()[pile], obj->id);   /* 0x41A400 */
+        /* the cell word of the pile's cell (the table at 0x6829A4, the row stride at 0x6829A8) goes to 0x402DB0 when nonzero */
+        const int32_t width = GAME_VAR(int32_t, 0x006829A8);
+        const uint16_t cellWord = GAME_VAR(uint16_t *, 0x006829A4)[y * width + x];
+        if (cellWord != 0)
+            ((uint32_t(CC_CDECL *)(uint32_t))0x00402DB0)(cellWord);                /* the result is not used */
+        InsertOneWord(reinterpret_cast<uint8_t *>(this) + 0x180, idsEnd, static_cast<int>(pile));
+    }
+    if (obj->HasFlag(game::simulation::ObjectFlags::Selected))
+        ((void (CC_THISCALL *)(void *, void *, int))VFUNC(this, 22))(this, obj, 0);
+    if (obj->HasFlag(game::simulation::ObjectFlags::Bit12)) {
+        /* the local object of the original: vptr 0x5C2524, 8, 0, the owner id, 0, 0 (its type is not known) */
+        struct {
+            void    *vtable;
+            uint32_t cap;
+            uint32_t zero08;
+            uint32_t ownerId;
+            uint32_t zero10;
+            uint32_t zero14;
+        } local;
+        local.vtable = reinterpret_cast<void *>(0x005C2524);
+        local.cap = 8;
+        local.zero08 = 0;
+        local.ownerId = ownerId;
+        local.zero10 = 0;
+        local.zero14 = 0;
+        ((void (CC_THISCALL *)(void *, void *))VFUNC(obj, 31))(obj, &local);
+    }
+    obj->RegisterForLogicUpdate(0x1F);
+}
+
+/* 0x41E220 (thiscall, two arguments: the object and the flag; ret 8; returns the event engine's answer in al): virtual slot 22
+   (see the header). The original's EH frame (0x5B21B9) has no catch block and no unwind action on the normal path; it is not
+   reproduced. */
+uint8_t game::roles::buildings::CBarrackRole::Slot22(game::simulation::ObjectBase *obj, int flag)
+{
+    GAME_VAR(uint32_t, 0x00794234) = 7;
+    GAME_VAR(uint8_t, 0x00794239) = static_cast<uint8_t>(obj->Race());
+    GAME_VAR(uint8_t, 0x00794238) = static_cast<uint8_t>(obj->type);
+    GAME_VAR(uint8_t, 0x0079423B) = 1;
+    GAME_VAR(uint8_t, 0x0079423C) = obj->HasFlag(game::simulation::ObjectFlags::Bit12) ? 1 : 0;
+    GAME_VAR(uint8_t, 0x0079423D) = 0;
+    const int player = static_cast<int>(obj->Player());
+    GAME_VAR(uint8_t, 0x0079423F) = static_cast<uint8_t>(game::buildings::CBuildingLists::Instance().CountOf(player, obj->type, 0));
+    GAME_VAR(uint8_t, 0x00794240) = static_cast<uint8_t>(game::buildings::CBuildingLists::Instance().CountOf(player, obj->type, 1));
+    GAME_VAR(uint8_t, 0x0079423A) = byte1D;
+    if (byte1D != 0)
+        GAME_VAR(uint8_t, 0x00794241) = footprint[0x1DE];
+    /* the ids: slot 10 and slot 15 of each id's object (the bytes go two apart, the first at 0x794245, the second at 0x794244) */
+    for (uint32_t i = 0; ids != nullptr; ++i) {
+        if (i >= static_cast<uint32_t>(idsEnd - ids))
+            break;
+        game::simulation::ObjectBase *first = game::simulation::CObjectList::Instance()[ids[i]];
+        reinterpret_cast<uint8_t *>(0x00794245)[2 * i] =
+            static_cast<uint8_t>(((uint8_t(CC_THISCALL *)(void *))VFUNC(first, 10))(first));
+        game::simulation::ObjectBase *second = game::simulation::CObjectList::Instance()[ids[i]];
+        reinterpret_cast<uint8_t *>(0x00794244)[2 * i] =
+            static_cast<uint8_t>(((uint8_t(CC_THISCALL *)(void *))VFUNC(second, 15))(second));
+    }
+    /* the event: a CEvn_Event of the original's stack layout (0x24 bytes: the 0x18 of CEvn_Event, then the dword at +0x20) */
+    struct {
+        void    *vtable;
+        uint32_t type;
+        uint32_t wParam;
+        uint32_t lParam;
+        uint32_t extra;
+        uint8_t  handled;
+        uint8_t  pad15[0x0B];
+        uint32_t tail20;
+    } ev;
+    engine::IEventEngine *events = engine::IEventEngine::Current();
+    ev.vtable = CEvn_Event_vftable;
+    ev.type = (static_cast<uint8_t>(flag) != 0) ? 0x25C : 0x25A;
+    ev.wParam = 0;
+    ev.lParam = 0x00794230;
+    /* extra: the first word of the event engine's current handle, 0 when there is none (the same as the inline constructor) */
+    void **target = events != nullptr ? events->CurrentHandle() : nullptr;
+    ev.extra = target != nullptr ? static_cast<uint32_t>(reinterpret_cast<uintptr_t>(*target)) : 0;
+    ev.handled = 0;
+    ev.tail20 = 0;
+    const bool sent = events->SendAMessage(*reinterpret_cast<engine::CEvn_Event *>(&ev));
+    return sent ? 1 : 0;
+}
+
+CC_THISCALL void S4R_CBarrackRole_Slot6(game::roles::buildings::CBarrackRole *self, game::simulation::ObjectBase *obj)
+{
+    self->Slot6(obj);
+    S4R_NO_TAIL_JUMP();
+}
+
+CC_THISCALL uint8_t S4R_CBarrackRole_Slot22(game::roles::buildings::CBarrackRole *self, game::simulation::ObjectBase *obj, int flag)
+{
+    uint8_t result = self->Slot22(obj, flag);
+    S4R_NO_TAIL_JUMP();
+    return result;
 }

@@ -20,6 +20,7 @@
 #include "game/map/CTiling.hpp"
 #include "util/CRandom.hpp"
 #include "util/SUShortVector.hpp"
+#include "engine/IEventEngine.hpp"
 
 using game::simulation::ObjectFlags;
 using game::simulation::CObjectList;
@@ -555,6 +556,96 @@ CC_THISCALL void S4R_CMilitaryBuildingRole_Slot31(game::roles::buildings::CMilit
 CC_THISCALL void S4R_CMilitaryBuildingRole_Slot6(game::roles::buildings::CMilitaryBuildingRole *self, game::simulation::ObjectBase *obj)
 {
     self->Slot6(obj);
+    S4R_NO_TAIL_JUMP();
+}
+
+/* 0x4261D0 (thiscall on the table at 0x6E4F80; three stack arguments: the player, the word, the mode; ret 0xC): a table value of
+   the building type. Slot 22 stores its low byte. The mode is the last argument, as the original pushes it first. */
+static uint32_t MilitaryTableValue(uint32_t player, uint32_t word, uint32_t mode)
+{
+    return ((uint32_t (CC_THISCALL *)(void *, uint32_t, uint32_t, uint32_t))0x004261D0)(reinterpret_cast<void *>(0x006E4F80), player, word, mode);
+}
+
+/* the pair k of a list: the type byte at base[2k - 1] and the value at base[2k] (the list's first pair starts one byte before its base) */
+static void MilitarySetPair(uint8_t *base, int32_t k, uint8_t type, uint8_t value)
+{
+    base[2 * k - 1] = type;
+    base[2 * k] = value;
+}
+
+/* 0x434300 (thiscall, two arguments: the object and the flag, of which only the low byte counts; ret 8): virtual slot 22. The
+   original's EH frame (fs:[0], FuncInfo 0x60EE40, no try block) is NOT reproduced: it only unwinds. The record at 0x794250 (cleared
+   by 0x4A95A0 first) and the two lists at 0x794265 (flagged ids) and 0x794279 (the others) are written from the id list at +0x1AC,
+   the per-index flag at +0xE9 of the 12-byte entries of typeEntry, and the health percent of each object. Then the event 0x25C
+   (flag) or 0x25A goes to the event engine with the lParam 0x794250. */
+void game::roles::buildings::CMilitaryBuildingRole::Slot22(game::simulation::ObjectBase *object, uint8_t flag)
+{
+    ((void (CC_THISCALL *)(void *))0x004A95A0)(reinterpret_cast<void *>(0x00794250));
+    GAME_VAR(uint32_t, 0x00794254) = 4;
+
+    const uint32_t player = object->Player();
+    const uint32_t type = object->type;
+    const uint32_t race = static_cast<uint32_t>(object->Race());
+    GAME_VAR(uint8_t, 0x00794259) = static_cast<uint8_t>(race);
+    GAME_VAR(uint8_t, 0x00794258) = static_cast<uint8_t>(type);
+    GAME_VAR(uint8_t, 0x0079425B) = 0;
+    GAME_VAR(uint8_t, 0x0079425D) = 0;
+    GAME_VAR(uint8_t, 0x0079425C) = object->HasFlag(game::simulation::ObjectFlags::Bit12) ? 1 : 0;
+    GAME_VAR(uint8_t, 0x0079425F) = static_cast<uint8_t>(MilitaryTableValue(player, type, 0));
+    GAME_VAR(uint8_t, 0x00794260) = static_cast<uint8_t>(MilitaryTableValue(player, type, 1));
+    GAME_VAR(uint8_t, 0x0079425A) = byte1D;
+
+    uint8_t *const listA = reinterpret_cast<uint8_t *>(0x00794279);
+    uint8_t *const listB = reinterpret_cast<uint8_t *>(0x00794265);
+    /* the lists start with field181 and field180 entries of type 0xFE and value 0 */
+    for (int32_t k = 0; k < static_cast<int32_t>(field181); ++k)
+        MilitarySetPair(listA, k, 0xFE, 0);
+    for (int32_t k = 0; k < static_cast<int32_t>(field180); ++k)
+        MilitarySetPair(listB, k, 0xFE, 0);
+
+    int32_t countA = 0;
+    int32_t countB = 0;
+    for (int32_t i = 0; idsBegin != nullptr && i < static_cast<int32_t>(idsEnd - idsBegin); ++i) {
+        const uint32_t word = idsBegin[i];
+        if (word == 0)
+            continue;
+        game::simulation::ObjectBase *listed = game::simulation::CObjectList::Instance()[word];
+        const uint32_t listedRace = static_cast<uint32_t>(listed->Race());
+        const uint32_t index = listed->type + 70u * listedRace;
+        const int32_t maxHealth = *reinterpret_cast<const uint8_t *>(0x0072E14Au + 4u * (11u * index));
+        int32_t percent = 100;
+        if (maxHealth > 0) {
+            const int32_t current = static_cast<int32_t>(((uint32_t (CC_THISCALL *)(void *))VFUNC(listed, 10))(listed));
+            if (current < maxHealth)
+                percent = current * 100 / maxHealth;
+        }
+        const uint8_t listedType = static_cast<uint8_t>(listed->type);
+        const uint8_t recordFlag = static_cast<uint8_t *>(typeEntry)[0xE9 + 12 * i];
+        if (recordFlag != 0) {
+            MilitarySetPair(listB, countB, listedType, static_cast<uint8_t>(percent));
+            ++countB;
+        } else {
+            MilitarySetPair(listA, countA, listedType, static_cast<uint8_t>(percent));
+            ++countA;
+        }
+    }
+
+    /* the tails: list A runs to field17F + field17D, list B to field17E + count, with type 0xFF and value 0 */
+    for (int32_t k = countA; k < static_cast<int32_t>(field17F) + static_cast<int32_t>(field17D); ++k)
+        MilitarySetPair(listA, k, 0xFF, 0);
+    for (int32_t k = countB; k < static_cast<int32_t>(field17E) + static_cast<int32_t>(count); ++k)
+        MilitarySetPair(listB, k, 0xFF, 0);
+
+    /* the event: 0x25C when the flag's low byte is set, else 0x25A; wParam 0; lParam the record at 0x794250 */
+    const unsigned eventType = (flag != 0) ? 0x25Cu : 0x25Au;
+    engine::CEvn_Event event(eventType, 0, 0x00794250u);
+    engine::IEventEngine::Current()->SendAMessage(event);
+}
+
+/* 0x434300 (thiscall, two arguments: the object and the flag; ret 8): the thunk of CMilitaryBuildingRole::Slot22 (virtual slot 22) */
+void CC_THISCALL S4R_CMilitaryBuildingRole_Slot22(game::roles::buildings::CMilitaryBuildingRole *self, game::simulation::ObjectBase *object, int32_t flag)
+{
+    self->Slot22(object, static_cast<uint8_t>(flag));
     S4R_NO_TAIL_JUMP();
 }
 

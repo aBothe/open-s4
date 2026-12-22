@@ -1004,7 +1004,8 @@ uint32_t CEcoManager::Slot69(SectorStatusRequest *request, uint32_t buildingId)
     const uint8_t accepted = reinterpret_cast<Accept>(slots[kRequestVtableSlot / 4])(request);
     uint32_t event[11] = {};
     event[0] = *reinterpret_cast<const uint32_t *>(kEventLogicVtableGlobal);
-    event[2] = kSwitchBuildingEventId;
+    event[1] = kSwitchBuildingEventId;
+    event[2] = buildingId;
     event[4] = NodeLinkValue();
     event[7] = static_cast<uint32_t>(accepted) << 16; /* the word at +0x1C is 0 and the byte at +0x1E is the accepted flag */
     PostLogicEvent(event);
@@ -1050,6 +1051,62 @@ uint32_t CEcoManager::Slot70(SectorStatusRequest *request, uint32_t messageId, u
     event[4] = NodeLinkValue();
     event[7] = (arg5 & 0xFF) << 16; /* the word at +0x1C is 0 and the byte at +0x1E is the low byte of the fifth argument */
     event[10] = messageId == kNetMessageId ? 0 : 1;
+    PostLogicEvent(event);
+    return 0;
+}
+
+/* 0x4F8AD0 (slot 25, stdcall, four stack arguments: the request, the building type, x and y; ret 0x10): ConstructBuilding. When the
+   debug log ring's index is not negative, one entry is written: the text, the player and the sector of the request, the building type,
+   x and y. Then the request's vtable slot 0x80 is called with the request, and an event block is posted: the id 0x13A1, the building
+   type, the position packed as (y << 16) + x, the node link value, and the accepted flag in the byte at +0x1E. Returns 0. The original's
+   own SEH frame has no try level (trylevel -1 throughout), so it is not reproduced. The bytes the original leaves unset are zeroed. */
+uint32_t CEcoManager::Slot25(SectorStatusRequest *request, uint32_t buildingType, uint32_t x, uint32_t y)
+{
+    if (DebugLogEntry *entry = NextDebugLogEntry()) {
+        entry->textAddress = kConstructBuildingText;
+        entry->first = request->player;
+        entry->second = request->sector;
+        entry->third = buildingType;
+        entry->unused[0] = x;
+        entry->unused[1] = y;
+    }
+    typedef uint8_t(CC_STDCALL * Accept)(SectorStatusRequest *request);
+    void *const *const slots = reinterpret_cast<void *const *>(request->vtable);
+    const uint8_t accepted = reinterpret_cast<Accept>(slots[kRequestVtableSlot / 4])(request);
+    uint32_t event[11] = {};
+    event[0] = *reinterpret_cast<const uint32_t *>(kEventLogicVtableGlobal);
+    event[1] = kConstructBuildingEventId;
+    event[2] = buildingType;
+    event[3] = (y << 16) + x; /* the original: shl ecx, 0x10 on y, then add x */
+    event[4] = NodeLinkValue();
+    event[7] = static_cast<uint32_t>(accepted) << 16; /* the word at +0x1C is 0 and the byte at +0x1E is the accepted flag */
+    event[10] = 0;
+    PostLogicEvent(event);
+    return 0;
+}
+
+/* 0x4F8BD0 (slot 26, stdcall, two stack arguments: the request and the building id; ret 8): DestroyBuilding. The same steps as slot 25:
+   the debug log entry (the building id is its third word), the request's vtable slot 0x80, then the event block with the id 0x138A,
+   the building id as its third dword, a zero fourth dword, the node link value, and the accepted flag at +0x1E. Returns 0. */
+uint32_t CEcoManager::Slot26(SectorStatusRequest *request, uint32_t buildingId)
+{
+    if (DebugLogEntry *entry = NextDebugLogEntry()) {
+        entry->textAddress = kDestroyBuildingText;
+        entry->first = request->player;
+        entry->second = request->sector;
+        entry->third = buildingId;
+    }
+    typedef uint8_t(CC_STDCALL * Accept)(SectorStatusRequest *request);
+    void *const *const slots = reinterpret_cast<void *const *>(request->vtable);
+    const uint8_t accepted = reinterpret_cast<Accept>(slots[kRequestVtableSlot / 4])(request);
+    uint32_t event[11] = {};
+    event[0] = *reinterpret_cast<const uint32_t *>(kEventLogicVtableGlobal);
+    event[1] = kDestroyBuildingEventId;
+    event[2] = buildingId;
+    event[3] = 0;
+    event[4] = NodeLinkValue();
+    event[7] = static_cast<uint32_t>(accepted) << 16; /* the word at +0x1C is 0 and the byte at +0x1E is the accepted flag */
+    event[10] = 0;
     PostLogicEvent(event);
     return 0;
 }
@@ -1998,6 +2055,16 @@ uint32_t CC_STDCALL S4R_CEcoManager_Slot70(void *request, uint32_t messageId, ui
 uint32_t CC_STDCALL S4R_CEcoManager_Slot69(void *request, uint32_t buildingId)
 {
     return CEcoManager::Slot69(reinterpret_cast<CEcoManager::SectorStatusRequest *>(request), buildingId);
+}
+
+uint32_t CC_STDCALL S4R_CEcoManager_Slot25(void *request, uint32_t buildingType, uint32_t x, uint32_t y)
+{
+    return CEcoManager::Slot25(reinterpret_cast<CEcoManager::SectorStatusRequest *>(request), buildingType, x, y);
+}
+
+uint32_t CC_STDCALL S4R_CEcoManager_Slot26(void *request, uint32_t buildingId)
+{
+    return CEcoManager::Slot26(reinterpret_cast<CEcoManager::SectorStatusRequest *>(request), buildingId);
 }
 
 uint32_t CC_STDCALL S4R_CEcoManager_Slot7(void *manager, uint32_t index, const void *centre, void *vector, uint32_t radius)

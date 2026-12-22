@@ -5,6 +5,7 @@
 #include "msvc6_stream.h"
 #include "msvc6.h"
 #include "game/EntityConstants.hpp"
+#include "game/tasks/CEntityEvent.hpp"
 #include "game/roles/IBuildingRole.hpp"
 #include "game/simulation/CObjectList.hpp"
 #include "game/objects/CBuilding.hpp"
@@ -289,6 +290,39 @@ int IBuildingRole::ScaledCount(int n)
         return 0;
     int v = (n - 5) / 2;
     return v > 0 ? v : 1;
+}
+
+/* 0x4295A0 (thiscall, no arguments; ret 0): the base part of virtual slot 8 (the derived slot 8 of CTradingBuildingRole and
+   CStorageBuildingRole call it by its address). The original's SEH frame (handler 0x5B27F0) has no try level: trylevel stays -1,
+   and the local message has no destructor call, so the frame is not reproduced.
+   The owner object (the table entry of ownerId) has its flag bit 12 (0x1000) toggled. When the bit was set it is cleared, and the
+   message is event 7 with the flag 0; otherwise the bit is set and the message is event 8 with the flag 1. The message is a
+   CEntityEvent (0x18 bytes; data0 is the owner id, the other data words are 0) followed by two words the original never writes
+   (zeroed here) and the flag at +0x20. The owner's vtable slot 0x7C (index 31) is then called thiscall on the owner, with the
+   message's address as its one argument. The owner is not checked for null, as in the original. */
+void IBuildingRole::BaseSlot8()
+{
+    game::simulation::ObjectBase *owner = CObjectList::Instance()[ownerId];
+    struct OwnerMessage {
+        game::tasks::CEntityEvent event;
+        uint32_t unset18;
+        uint32_t unset1C;
+        uint32_t flag;
+    } message = {};
+    message.event.vtbl = ENTITY_EVENT_VTBL;
+    message.event.data0 = ownerId;
+    if (owner->HasFlag(game::simulation::ObjectFlags::Bit12)) {
+        owner->RemoveFlag(game::simulation::ObjectFlags::Bit12);
+        message.event.event = 7;
+        message.flag = 0;
+    } else {
+        owner->AddFlag(game::simulation::ObjectFlags::Bit12);
+        message.event.event = 8;
+        message.flag = 1;
+    }
+    void *const vtable = *reinterpret_cast<void *const *>(owner);
+    void *const *const slots = reinterpret_cast<void *const *>(vtable);
+    reinterpret_cast<void(CC_THISCALL *)(void *, void *)>(slots[0x7C / 4])(owner, &message);
 }
 
 /* 0x429E00 (thiscall, one argument: the building; ret 4): virtual slot 4, the base step of the building roles.
@@ -623,5 +657,11 @@ CC_THISCALL void S4R_IBuildingRole_ReleaseTarget(game::roles::IBuildingRole *sel
 CC_THISCALL void S4R_IBuildingRole_DepositGoods(game::roles::IBuildingRole *self, game::simulation::CBuilding *building)
 {
     self->DepositGoods(building);
+    S4R_NO_TAIL_JUMP();
+}
+
+CC_THISCALL void S4R_IBuildingRole_BaseSlot8(game::roles::IBuildingRole *self)
+{
+    self->BaseSlot8();
     S4R_NO_TAIL_JUMP();
 }

@@ -1,10 +1,10 @@
 /* game/roles/buildings/CBigTempleRole.hpp - the big temple's building role (RTTI CBigTempleRole, vtable 0x5C44F4), derived
    from IBuildingRole. The object is 0x180 bytes (the factory at 0x425075 pushes 0x180): the 0x178 bytes of IBuildingRole,
    then the two fields below.
-   Rebuilt here: slots 0, 1, 2, 3, 5, 6, 7, 10, 11, 13, 14, 17, 23 and 28 (0x41E760, 0x41E7D0, 0x41E7A0, 0x41E8C0,
-   0x41E9E0, 0x41E870, 0x41E830, 0x41E770, 0x41E780, 0x41E720, 0x41E730, 0x41E740, 0x41E790, 0x41E750), and the helper
+   Rebuilt here: slots 0, 1, 2, 3, 5, 6, 7, 10, 11, 13, 14, 17, 22, 23 and 28 (0x41E760, 0x41E7D0, 0x41E7A0, 0x41E8C0,
+   0x41E9E0, 0x41E870, 0x41E830, 0x41E770, 0x41E780, 0x41E720, 0x41E730, 0x41E740, 0x41EA20, 0x41E790, 0x41E750), and the helper
    0x41E970 (StartPlacement, called by RunState).
-   Not rebuilt: slot 22 (0x41EA20, an SEH frame), the stream constructor (0x41E690) and the factory (0x425075). */
+   Not rebuilt: the stream constructor (0x41E690) and the factory (0x425075). */
 #ifndef S4R_CBIGTEMPLEROLE_HPP
 #define S4R_CBIGTEMPLEROLE_HPP
 
@@ -78,6 +78,12 @@ public:
     /* 0x41E790 (thiscall, two arguments; ret 8): virtual slot 23, empty */
     void NoOp23(int a, int b);
 
+    /* 0x41EA20 (thiscall, two arguments: the object and the flag; ret 8; returns the event engine's answer in al): virtual slot 22.
+       Stores the object's kind, type and owner data, the building counts (CBuildingLists::CountOf, modes 0 and 1) and byte +0x1D
+       in the globals at 0x794648 to 0x794658, then an event (type 0x25C when the flag is set, else 0x25A; lParam 0x794648) goes to
+       the event engine. The EH frame (0x5B21F9, no catch block) is not reproduced. */
+    uint8_t Slot22(game::simulation::ObjectBase *obj, int flag);
+
     /* the fields after the building role's 0x178 bytes */
     uint8_t  *entry;      /* +0x178: the building-type entry of the object, set by SetEntry (table 0x68CFB0, 0x350 bytes each) */
     uint8_t   orders17C;  /* +0x17C: the count of the orders placed (0 to 9); RunState places none from 10 on (name not known) */
@@ -111,5 +117,6 @@ int CC_THISCALL S4R_CBigTempleRole_ReturnZero13(game::roles::buildings::CBigTemp
 int CC_THISCALL S4R_CBigTempleRole_ReturnZero14(game::roles::buildings::CBigTempleRole *self, int unused);
 void CC_THISCALL S4R_CBigTempleRole_NoOp17(game::roles::buildings::CBigTempleRole *self, int unused);
 void CC_THISCALL S4R_CBigTempleRole_NoOp23(game::roles::buildings::CBigTempleRole *self, int a, int b);
+uint8_t CC_THISCALL S4R_CBigTempleRole_Slot22(game::roles::buildings::CBigTempleRole *self, game::simulation::ObjectBase *obj, int flag); /* 0x41EA20 */
 
 #endif

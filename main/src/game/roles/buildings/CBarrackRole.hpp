@@ -3,7 +3,8 @@
    loader 0x41D740 are not rebuilt); its size is not confirmed (the fields below reach +0x190).
    Rebuilt here: the scalar deleting destructor (slot 2, 0x41D6E0) and its body (0x41D700), slot 0 (type id), slot 7 (the
    footprint lookup), the dump (slot 1), the constant slots 10, 11, 17, 19, 20, 23 and 28. Still original: the step (slot 3),
-   slots 6, 13, 14, 22 and the shared slots of the interface. Also rebuilt: slot 5 (0x41E030, the building image and the pile records).
+   the shared slots of the interface. Also rebuilt: slot 5 (0x41E030, the building image and the pile records), slot 6 (0x41D960,
+   the start: the piles of the footprint records) and slot 22 (0x41E220, the event to the event engine with the id list's states).
 
    Fields after the interface's 0x178 bytes (the destructor 0x41D700, the footprint lookup 0x41D920, the loader 0x41D740):
      +0x178 footprint: the record of the footprint table (0x68CFB0, 0x350-byte records) chosen by slot 7
@@ -78,6 +79,22 @@ public:
        the next one 16 bytes further. */
     void StepAndDraw(game::simulation::CBuilding &building, game::simulation::DrawRecord &record);
 
+    /* 0x41D960 (thiscall, one argument: the object; ret 4): virtual slot 6, the start of the role. RoleBaseInit (0x42A160), mode = 2,
+       then for each record of the footprint (the count is the signed byte at +0x39; the records are 16 bytes from +0x3C): a pile is
+       created by CPileManager::Create at the object's cell plus the record's offsets (kind byte +0x3E, role byte +0x3F), the pile
+       gets the object's id (0x41A400), the cell word of the pile's cell goes to 0x402DB0 when nonzero, and the pile's id is appended
+       to the id vector. Then slot 22 with (object, 0) when the object has flag 0x200, a local object (vptr 0x5C2524) that holds the
+       owner id goes to the object's slot 31 when flag 0x1000 is set, and the object's task is 0x1F. The EH frame of the original
+       (0x5B2158) guards only the local object; it has no catch block and is not reproduced. */
+    void Slot6(game::simulation::ObjectBase *obj);
+
+    /* 0x41E220 (thiscall, two arguments: the object and the flag; ret 8): virtual slot 22. Stores the object's kind, type and owner
+       data and the building counts (CBuildingLists::CountOf, modes 0 and 1) in the globals at 0x794230 to 0x794245, then for each
+       id of the vector: slot 10 and slot 15 of the id's object go to the bytes at 0x794245 and 0x794244 (two bytes apart). Last, an
+       event (type 0x25C when the flag is set, else 0x25A; lParam 0x794230) goes to the event engine. Returns the event engine's
+       answer (bool, in al; the upper bytes of eax are not kept). The EH frame (0x5B21B9, no catch block) is not reproduced. */
+    uint8_t Slot22(game::simulation::ObjectBase *obj, int flag);
+
     /* 0x41DB00 (thiscall, one argument: the key; ret 4): virtual slot 13. Walks the id vector (+0x184) and returns the first
        id whose object's slot 15 equals the key; 0 when there is no vector or no match. */
     uint32_t FindIdWhereValue(int key);
@@ -122,5 +139,7 @@ int CC_THISCALL S4R_CBarrackRole_ReturnConstSlot28(game::roles::buildings::CBarr
 void CC_THISCALL S4R_CBarrackRole_Dump(game::roles::buildings::CBarrackRole *self, void *stream);
 void CC_THISCALL S4R_CBarrackRole_SelectFootprint(game::roles::buildings::CBarrackRole *self, game::simulation::ObjectBase *obj);
 void CC_THISCALL S4R_CBarrackRole_StepAndDraw(game::roles::buildings::CBarrackRole *self, game::simulation::CBuilding *building, game::simulation::DrawRecord *record); /* 0x41E030 */
+void CC_THISCALL S4R_CBarrackRole_Slot6(game::roles::buildings::CBarrackRole *self, game::simulation::ObjectBase *obj); /* 0x41D960 */
+uint8_t CC_THISCALL S4R_CBarrackRole_Slot22(game::roles::buildings::CBarrackRole *self, game::simulation::ObjectBase *obj, int flag); /* 0x41E220 */
 
 #endif

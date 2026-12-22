@@ -1,12 +1,16 @@
 /* CProductionBuildingRole.cpp - CProductionBuildingRole (CProductionBuildingRole.hpp): 0x4252C0 (Destruct), 0x4252A0 (slot 2),
    0x436160 (slot 1), 0x425260 (slot 0), 0x436330 (slot 7), 0x436D10 (slot 14), 0x436DC0 (slot 13), 0x437310 (slot 18),
    0x425270 (slot 10), 0x425280 (slot 11), 0x436680 (slot 17), 0x425290 (slot 23), 0x425250 (slot 28).
-   Not rebuilt yet (original code): slot 3 (0x436690), slot 5 (0x436B90), slot 6 (0x436370), slot 19 (0x436520),
-   slot 22 (0x437120), the stream constructor (around 0x436000) and the factory's inline constructor (0x424CE0). */
+   0x436690 (slot 3), 0x437120 (slot 22).
+   Not rebuilt yet (original code): slot 19 (0x436520), the stream constructor (around 0x436000) and the factory's inline
+   constructor (0x424CE0). */
 #include "s4.h"
 #include "msvc6.h"
 #include "game/roles/buildings/CProductionBuildingRole.hpp"
 #include "game/simulation/CObjectList.hpp"
+#include "game/buildings/CBuildingLists.hpp"
+#include "game/info/CInfoRecord.hpp"
+#include "engine/IEventEngine.hpp"
 #include "game/roles/buildings/BuildingTypeTable.hpp"
 #include "game/roles/buildings/BuildingConstants.hpp"
 #include "game/roles/IBuildingRole.hpp"
@@ -386,6 +390,156 @@ void game::roles::buildings::CProductionBuildingRole::Slot6(game::simulation::Ob
     obj->RegisterForLogicUpdate(2);
     if (obj->HasFlag(game::simulation::ObjectFlags::Selected))
         reinterpret_cast<void (CC_THISCALL *)(void *, void *, int)>(VFUNC(this, 22))(this, obj, 0);
+}
+
+namespace {
+
+/* the message record that slot 22 fills at 0x794AB8 (the info record that 0x4A95A0 resets; the fields after its vtable).
+   The names are guesses from the use. */
+struct ProductionMessageRecord {
+    const void *vtbl;       /* +0x00: the record's vtable, not written here */
+    uint32_t    kind;       /* +0x04: 3 */
+    uint8_t     type;       /* +0x08: the low byte of the object's type word */
+    uint8_t     race;       /* +0x09: the low nibble of the object's playerAndRace */
+    uint8_t     active;     /* +0x0A: the role's byte +0x1D */
+    uint8_t     one;        /* +0x0B: 1 */
+    uint8_t     flagBit;    /* +0x0C: bit 0x1000 of the object's flags, as 0 or 1 */
+    uint8_t     zero;       /* +0x0D: 0 */
+    uint8_t     pad0E;      /* +0x0E: not written by slot 22 */
+    uint8_t     countNone;  /* +0x0F: CountOf(player, type, 0) */
+    uint8_t     countBuilt; /* +0x10: CountOf(player, type, 1) */
+    uint8_t     entryByte;  /* +0x11: the type entry's byte +0x1DE, written when the role's byte +0x1D is set */
+};
+static_assert(offsetof(ProductionMessageRecord, entryByte) == 0x11, "entryByte");
+
+/* one listed object's pair of bytes: the slot 15 value, then the slot 10 value */
+struct ItemPair {
+    uint8_t slot15;
+    uint8_t slot10;
+};
+static_assert(sizeof(ItemPair) == 2, "ItemPair is two bytes");
+
+/* the pairs of list B start at 0x794ACC and the pairs of list A at 0x794AD6 (fixed bases, as the original writes them) */
+constexpr uint32_t kPairsListB = 0x00794ACCu;
+constexpr uint32_t kPairsListA = 0x00794AD6u;
+
+/* the virtual slots 10 and 15 of each listed object, stored as pairs from the base (slot 10 first, as the original calls) */
+void StoreItemPairs(const uint16_t *begin, const uint16_t *end, ItemPair *pairs)
+{
+    /* the original leaves the loop out when the begin pointer is null */
+    if (begin == nullptr)
+        return;
+    const unsigned count = game::roles::buildings::WordCount(begin, end);
+    for (unsigned i = 0; i < count; i++) {
+        game::simulation::ObjectBase *obj = game::simulation::CObjectList::Instance()[begin[i]];
+        pairs[i].slot10 = static_cast<uint8_t>(((uint32_t (CC_THISCALL *)(void *))VFUNC(obj, 10))(obj));
+        pairs[i].slot15 = static_cast<uint8_t>(((uint32_t (CC_THISCALL *)(void *))VFUNC(obj, 15))(obj));
+    }
+}
+
+/* the record that the logic step gives to the target's slot 20 (vtable 0x5C2524, a local in the original) */
+struct StepRecord {
+    const void *vtbl;   /* +0x00: 0x5C2524 */
+    uint32_t    type;   /* +0x04: 3 */
+    uint32_t    zeroA;  /* +0x08 */
+    uint32_t    zeroB;  /* +0x0C */
+    uint32_t    value;  /* +0x10: the byte at the type entry's pointer +0x2C4 */
+    uint32_t    zeroC;  /* +0x14 */
+};
+static_assert(sizeof(StepRecord) == 0x18, "StepRecord is 0x18 bytes");
+
+}
+
+/* 0x437120 (thiscall, two arguments: the object and the flag byte; ret 8): virtual slot 22. Resets the message record at 0x794AB8
+   (0x4A95A0) and fills it from the object and the role, stores the pairs of list B and list A, then sends the CEvn_Event 0x25C (flag
+   not 0) or 0x25A (flag 0) whose data is that record. The original's EH frame only runs the event object's destructor while
+   unwinding (no catch block), and it is not reproduced. The engine is not checked for null before the send, as in the original. */
+void game::roles::buildings::CProductionBuildingRole::Slot22(game::simulation::ObjectBase *obj, uint8_t flag)
+{
+    game::info::CInfoRecord *info = reinterpret_cast<game::info::CInfoRecord *>(0x00794AB8u);
+    info->Reset();
+    ProductionMessageRecord &rec = *reinterpret_cast<ProductionMessageRecord *>(info);
+    rec.kind = 3;
+    rec.race = static_cast<uint8_t>(obj->Race());
+    rec.type = static_cast<uint8_t>(obj->type);
+    rec.one = 1;
+    rec.flagBit = (static_cast<uint32_t>(obj->flags) & 0x1000u) != 0 ? 1 : 0;
+    rec.zero = 0;
+    const int player = static_cast<int>(obj->Player());
+    rec.countNone = static_cast<uint8_t>(game::buildings::CBuildingLists::Instance().CountOf(player, obj->type, 0));
+    rec.countBuilt = static_cast<uint8_t>(game::buildings::CBuildingLists::Instance().CountOf(player, obj->type, 1));
+    rec.active = byte1D;
+    if (byte1D != 0)
+        rec.entryByte = static_cast<const uint8_t *>(typeEntry)[0x1DE];
+
+    StoreItemPairs(listB, listBEnd, reinterpret_cast<ItemPair *>(kPairsListB));
+    StoreItemPairs(listA, listAEnd, reinterpret_cast<ItemPair *>(kPairsListA));
+
+    const unsigned type = flag != 0 ? 0x25Cu : 0x25Au;
+    engine::CEvn_Event ev(type, 0, 0x00794AB8u);
+    engine::IEventEngine::Current()->SendAMessage(ev);
+}
+
+/* 0x436690 (thiscall, one argument: the object; ret 4): virtual slot 3, the logic step of the production building. When the object's
+   flag 0x200 is set, slot 22 runs with (the object, 1). Then the state byte (+0x04) decides:
+   1: slot 30 (AcquireTarget) gives state 3; otherwise the object is registered for the logic update with 0x1F;
+   2: the counter byte +0x05 above the type entry's byte +0x1E0 clears it, sets state 3 and registers the object with 1; otherwise the
+      counter goes up and the object is registered with 0xE;
+   3: when the byte +0x1D is set, the flag 0x1000 is set and the predicates 0x436810, 0x436B40 and 0x436860 hold, the target's slot 20
+      gets a record of vtable 0x5C2524 (type 3, the byte at the type entry's pointer +0x2C4), then the role's slot 18 runs with
+      (the object, 1); otherwise the object is registered with 0x1F.
+   The original's EH frame only cleans up (no catch block) and is not reproduced. */
+void game::roles::buildings::CProductionBuildingRole::Slot3(game::simulation::ObjectBase *obj)
+{
+    const uint32_t objFlags = static_cast<uint32_t>(obj->flags);
+    if ((objFlags & 0x200u) != 0)
+        ((void (CC_THISCALL *)(void *, void *, int))VFUNC(this, 22))(this, obj, 1);
+
+    if (active == 1) {
+        if (((bool (CC_THISCALL *)(void *, void *))VFUNC(this, 30))(this, obj))
+            active = 3;
+        else
+            obj->RegisterForLogicUpdate(0x1F);
+    } else if (active == 2) {
+        const uint8_t limit = static_cast<const uint8_t *>(typeEntry)[0x1E0];
+        if (flag05 > limit) {
+            flag05 = 0;
+            active = 3;
+            obj->RegisterForLogicUpdate(1);
+        } else {
+            flag05 = static_cast<uint8_t>(flag05 + 1);
+            obj->RegisterForLogicUpdate(0x0E);
+        }
+    } else if (active == 3) {
+        const bool ready = byte1D != 0 && (static_cast<uint32_t>(obj->flags) & 0x1000u) != 0 /* read again: slot 22 ran above */
+            && ((bool (CC_THISCALL *)(void *, void *))0x00436810)(this, obj)
+            && ((bool (CC_THISCALL *)(void *, void *))0x00436B40)(this, obj)
+            && ((bool (CC_THISCALL *)(void *))0x00436860)(this);
+        if (ready) {
+            const uint8_t *valueSource = *reinterpret_cast<const uint8_t *const *>(static_cast<const uint8_t *>(typeEntry) + 0x2C4);
+            StepRecord rec{};
+            rec.vtbl = reinterpret_cast<const void *>(0x005C2524u);
+            rec.type = 3;
+            rec.value = *valueSource;
+            game::simulation::ObjectBase *target = game::simulation::CObjectList::Instance()[targetId];
+            ((void (CC_THISCALL *)(void *, void *))VFUNC(target, 20))(target, &rec);
+            ((void (CC_THISCALL *)(void *, void *, int))VFUNC(this, 18))(this, obj, 1);
+        } else {
+            obj->RegisterForLogicUpdate(0x1F);
+        }
+    }
+}
+
+CC_THISCALL void S4R_CProductionBuildingRole_Slot3(game::roles::buildings::CProductionBuildingRole *self, game::simulation::ObjectBase *obj)
+{
+    self->Slot3(obj);
+    S4R_NO_TAIL_JUMP();
+}
+
+CC_THISCALL void S4R_CProductionBuildingRole_Slot22(game::roles::buildings::CProductionBuildingRole *self, game::simulation::ObjectBase *obj, uint8_t flag)
+{
+    self->Slot22(obj, flag);
+    S4R_NO_TAIL_JUMP();
 }
 
 CC_THISCALL void S4R_CProductionBuildingRole_Slot6(game::roles::buildings::CProductionBuildingRole *self, game::simulation::ObjectBase *obj)

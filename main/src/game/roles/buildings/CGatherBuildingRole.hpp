@@ -3,7 +3,7 @@
    Rebuilt here: the scalar deleting destructor (slot 2) and its body, the dump (slot 1), the type id (slot 0), the
    start of a gather (slot 19), and the slots that return or do nothing (10, 11, 13, 14, 17, 23, 28).
    Rebuilt here also: the type setter (slot 7).
-   Also rebuilt: slots 5 (0x430A20) and 6 (0x4306A0). Still original: the state machine (slot 3, 0x4307F0), slot 22, and the stream
+   Also rebuilt: slots 5 (0x430A20), 6 (0x4306A0) and 22 (0x430AA0). Still original: the state machine (slot 3, 0x4307F0), and the stream
    constructor (0x430540). */
 #ifndef S4R_CGATHERBUILDINGROLE_HPP
 #define S4R_CGATHERBUILDINGROLE_HPP
@@ -78,6 +78,11 @@ public:
        the table at 0x72E154 (dword pointers) holds at idx. The +0x20 field is in IBuildingRole's padding, written by offset. */
     void SetType(game::simulation::ObjectBase *building);
 
+    /* 0x430AA0 (thiscall, two arguments: the object and the flag (only its low byte is read); ret 8): virtual slot 22. Writes the
+       gather's state to the info record CResourceCollectorInfo (0x793F20) and sends the event 0x25C (flag not zero) or 0x25A with
+       that record as lParam (see the .cpp) */
+    void Slot22(game::simulation::ObjectBase *obj, uint8_t flag);
+
     /* the fields after the base (0x178 bytes) */
     void    *typeEntry;     /* +0x178: the building type's entry of the table at 0x68CFB0 (848 bytes), set by the type setter (slot 7) */
     uint16_t foundId;       /* +0x17C: the id of the object the gather found (slot 6 stores it, slot 14 returns it, the dump writes it) */
@@ -105,6 +110,7 @@ void CC_THISCALL S4R_CGatherBuildingRole_SetType(game::roles::buildings::CGather
 int CC_THISCALL S4R_CGatherBuildingRole_TypeId(game::roles::buildings::CGatherBuildingRole *self);
 uint8_t CC_THISCALL S4R_CGatherBuildingRole_Start(game::roles::buildings::CGatherBuildingRole *self, game::simulation::ObjectBase *building, int id);
 void CC_THISCALL S4R_CGatherBuildingRole_StepAndDraw(game::roles::buildings::CGatherBuildingRole *self, game::simulation::CBuilding *building, game::simulation::DrawRecord *record);
+void CC_THISCALL S4R_CGatherBuildingRole_Slot22(game::roles::buildings::CGatherBuildingRole *self, game::simulation::ObjectBase *obj, uint8_t flag); /* 0x430AA0 */
 uint8_t CC_THISCALL S4R_CGatherBuildingRole_ReturnTrueSlot11(game::roles::buildings::CGatherBuildingRole *self);
 uint8_t CC_THISCALL S4R_CGatherBuildingRole_ReturnTrueSlot10(game::roles::buildings::CGatherBuildingRole *self);
 uint32_t CC_THISCALL S4R_CGatherBuildingRole_ReturnZeroSlot13(game::roles::buildings::CGatherBuildingRole *self, int unused);

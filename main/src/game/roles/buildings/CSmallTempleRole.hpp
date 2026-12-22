@@ -3,8 +3,9 @@
    IBuildingRole, then the three fields below.
    Rebuilt here: slots 0, 1, 2, 5, 6, 7, 10, 11, 13, 14, 17, 18, 23 and 28 (0x4257E0, 0x4394D0, 0x425820, 0x439970,
    0x439590, 0x439550, 0x4257F0, 0x425800, 0x4257A0, 0x4257B0, 0x4257C0, 0x439C40, 0x425810, 0x4257D0).
-   Not rebuilt: slot 3 (0x439810, an SEH frame with the game's string code), slot 19 (0x4396B0, an SEH frame), slot 22
-   (0x439AB0, an SEH frame), the stream constructor (0x439440) and the factory (0x42502x, the allocation). */
+   Also rebuilt: slots 3 (0x439810) and 22 (0x439AB0); their SEH frames only clean up, see the .cpp.
+   Not rebuilt: slot 19 (0x4396B0, an SEH frame),
+   the stream constructor (0x439440) and the factory (0x42502x, the allocation). */
 #ifndef S4R_CSMALLTEMPLEROLE_HPP
 #define S4R_CSMALLTEMPLEROLE_HPP
 
@@ -43,6 +44,12 @@ public:
        +0x17C gets the pile when byte +0x3F is 1. Then slot 30 on this (the object), and slot 22 (the object, 0) when bit 0x200
        is set in the object's flags. */
     void Slot6(game::simulation::ObjectBase *obj);
+
+    /* 0x439AB0 (thiscall, two arguments: the object and a flag byte; ret 8): virtual slot 22, the selection message (see the .cpp) */
+    void Slot22(game::simulation::ObjectBase *obj, uint8_t flag);
+
+    /* 0x439810 (thiscall, one argument: the object; ret 4): virtual slot 3, the logic step of the temple (see the .cpp) */
+    void Slot3(game::simulation::ObjectBase *obj);
 
     /* 0x4257D0 (thiscall, no arguments; ret 0): virtual slot 28, the small temple's kind number (0x10) */
     int Kind();
@@ -114,5 +121,7 @@ void CC_THISCALL S4R_CSmallTempleRole_NoOp17(game::roles::buildings::CSmallTempl
 void CC_THISCALL S4R_CSmallTempleRole_NoOp23(game::roles::buildings::CSmallTempleRole *self, int a, int b);
 void CC_THISCALL S4R_CSmallTempleRole_StepAndDraw(game::roles::buildings::CSmallTempleRole *self, game::simulation::CBuilding *building, game::simulation::DrawRecord *record); /* 0x439970 */
 void CC_THISCALL S4R_CSmallTempleRole_Slot6(game::roles::buildings::CSmallTempleRole *self, game::simulation::ObjectBase *obj); /* 0x439590 */
+void CC_THISCALL S4R_CSmallTempleRole_Slot22(game::roles::buildings::CSmallTempleRole *self, game::simulation::ObjectBase *obj, uint8_t flag); /* 0x439AB0 */
+void CC_THISCALL S4R_CSmallTempleRole_Slot3(game::roles::buildings::CSmallTempleRole *self, game::simulation::ObjectBase *obj); /* 0x439810 */
 
 #endif

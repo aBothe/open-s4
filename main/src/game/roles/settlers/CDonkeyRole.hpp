@@ -1,7 +1,7 @@
 /* game/roles/settlers/CDonkeyRole.hpp - the donkey settler role (RTTI CDonkeyRole, vtable 0x5C6D18, role id 0x14 = DONKEY, see
    RoleCatalog.hpp). PARTIAL: the small virtual slots are rebuilt here (0, 3, 5, 8, 11, 18, 19); the logic step (slot 10,
-   0x448850), the job step (slot 7, 0x4486A0), the event handler (slot 14, 0x449490) and slot 33 (0x4493D0) are still the
-   original code, with their helpers (the step after a release, slot 9, and the check of slot 17 are rebuilt: QueueStep, CheckTarget)
+   0x448850), the job step (slot 7, 0x4486A0) and the event handler (slot 14, 0x449490) are still the original code, slot 33
+   (0x4493D0) is rebuilt (Slot33), with their helpers (the step after a release, slot 9, and the check of slot 17 are rebuilt: QueueStep, CheckTarget)
    (0x448AC0 to 0x4494xx, see CDonkeyRole.cpp).
    Fields: the derived fields start at 0x30 (ISettlerRole is 0x30 bytes): targetId (+0x30, the object or settler id set by
    Assign), and +0x40 (the dword tested by IsIdle). The other derived fields (+0x34..+0x78: the two table entries at +0x54,
@@ -71,6 +71,12 @@ public:
        +0x04 and the dword 8 bytes before that (+0x50 for the first, the first entry's +0x08 for the second), then the byte +0x68
        (bool), the dwords +0x6C and +0x74 (int) and the byte +0x78 (bool). */
     void Dump(msvc6::OStream &stream);
+
+    /* 0x4493D0 (thiscall, one argument: the flag (its low byte); ret 4; returns bool; virtual slot 33): resets the info record
+       CVehicleLoadInfo (0x4A95A0), copies the table and field50 into it, sets its +0x04 to 0x18, and sends event 0x25C (flag set)
+       or 0x25A with the record as lParam to the event engine. Returns SendAMessage's answer. The EH frame of the original is not
+       reproduced: its FuncInfo has no try block, and it only destroys the local event while unwinding. */
+    bool Slot33(bool flag);
 
     /* 0x448D00 (thiscall, no arguments; ret 0; returns a bool): true when the first dword of one of the two 12-byte entries
        of the table at +0x54 is not zero (the entries at +0x54 and +0x60). Called by the check of slot 17 (0x4485E0). */
@@ -153,5 +159,6 @@ void CC_THISCALL S4R_CDonkeyRole_JobStep(game::roles::settlers::CDonkeyRole *sel
 void CC_THISCALL S4R_CDonkeyRole_LogicUpdate(game::roles::settlers::CDonkeyRole *self, game::simulation::ObjectBase *settler); /* 0x448850, ret 4 */
 int32_t CC_THISCALL S4R_CDonkeyRole_CheckTarget(game::roles::settlers::CDonkeyRole *self, int32_t unused); /* 0x4485E0, ret 4 */
 void CC_THISCALL S4R_CDonkeyRole_Dump(game::roles::settlers::CDonkeyRole *self, void *stream); /* 0x4482F0, ret 4 */
+bool CC_THISCALL S4R_CDonkeyRole_Slot33(game::roles::settlers::CDonkeyRole *self, bool flag); /* 0x4493D0, ret 4 */
 
 #endif

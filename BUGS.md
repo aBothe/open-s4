@@ -175,5 +175,6 @@ Found while rebuilding. Unless noted, the rebuilt code **keeps** the behaviour s
 | 170 | `CSoldierRole` secondary slot 3 (0x45CD90; `game/roles/settlers/CSoldierRole.cpp`) | With mode 1 the target object is read at +0x20 without a null check. | kept |
 | 171 | `CSimpleNet` slot 24 (0x57F520; `game/net/CSimpleNet.cpp`) | The temporary socket is not closed on the two error returns after it was created (`gethostname` or `gethostbyname` failing). | kept |
 | 172 | `CInternationalTrader` load (0x4B1360; `game/trade/CInternationalTrader.cpp`) | The entry count of the save is not checked against the size of the table at 0x794F24, and the two lists of an entry are appended to without being cleared first. | kept |
+| 173 | `CFerryShip` slot 31, erase of an entry (0x465820; `game/objects/CFerryShip.cpp`) | The second search compares with `jbe`, so it also reads the entry at the end of the list, one past the last. | kept |
 
 Where the rebuild itself differs from the original (not bugs of the game): [docs/rebuild-differences.md](docs/rebuild-differences.md).

@@ -15,6 +15,12 @@
 #include "game/map/Landscape.hpp"
 #include "game/objects/DrawRecord.hpp"
 #include "game/map/CellKind.hpp"
+#include "CInputProcessor.hpp"
+#include "game/EntityConstants.hpp"
+#include "game/simulation/CMapObjectMgr.hpp"
+#include "game/tasks/CEntityEvent.hpp"
+#include "game/tasks/ReleaseObjectTasks.hpp"
+#include "engine/IEventEngine.hpp"
 
 using game::simulation::ObjectFlags;
 
@@ -350,5 +356,196 @@ void game::simulation::CFerryShip::Dump(msvc6::OStream &os)
 void CC_THISCALL S4R_CFerryShip_Dump(game::simulation::CFerryShip *self, void *stream)
 {
     self->Dump(*(msvc6::OStream *)stream);
+    S4R_NO_TAIL_JUMP();
+}
+
+namespace {
+
+/* the original's RTTI cast (__RTDynamicCast, cdecl, 0x5B03B0): the object, the offset 0, the source type (IEntity, 0x626AD8),
+   the target type (IMovingEntity, 0x626D00) and isReference 0 */
+using RtDynamicCastFn = void *(CC_CDECL *)(void *, long, const void *, const void *, int);
+constexpr uintptr_t kRtDynamicCast = 0x005B03B0;
+constexpr uintptr_t kTypeIEntity = 0x00626AD8;
+constexpr uintptr_t kTypeIMovingEntity = 0x00626D00;
+/* the dword per object key (indexed by the key itself, 4 bytes each) that ApplyEntries reads */
+constexpr uintptr_t kHandleByKey = 0x00738A4C;
+/* ReportSubkindCounts: the counter that gets the count of an entry, by subkind - 4 (subkinds 4 to 63); 0 = none. The table is
+   the original's: the byte index table at 0x466770 and the jump table at 0x46673C, both mapped case by case. */
+constexpr uintptr_t kCounterOfSubkind[0x3C] = {
+    0x00794608, 0x0079460C, 0, 0, 0, 0,
+    0, 0, 0, 0, 0, 0,
+    0, 0, 0, 0, 0, 0,
+    0, 0, 0, 0, 0, 0,
+    0, 0x007945F4, 0x007945F4, 0x007945F4, 0x007945F8, 0x007945F8,
+    0x007945F8, 0x007945FC, 0x007945FC, 0x007945FC, 0x007945FC, 0x007945FC,
+    0x007945FC, 0x007945FC, 0x007945FC, 0x007945FC, 0x00794600, 0x00794604,
+    0x007945F0, 0x007945EC, 0x007945E8, 0x007945E4, 0x007945E0, 0,
+    0, 0, 0, 0, 0, 0,
+    0, 0, 0, 0x007945FC, 0x007945FC, 0x007945FC,
+};
+
+} /* namespace */
+
+/* 0x465680 (thiscall, no arguments; ret 0; virtual slot 4): ApplyEntries, see CFerryShip.hpp. The SEH frame of the original is not
+   reproduced: it has no catch block, and the normal path destroys nothing (the CEntityEvent temporary has no destructor call). The
+   event is built field by field, as the original stores it. */
+void game::simulation::CFerryShip::ApplyEntries()
+{
+    using Slot16Fn = void(CC_THISCALL *)(void *, uint32_t);
+    using Slot20Fn = void(CC_THISCALL *)(void *, void *);
+    for (uint32_t i = 0;; ++i) {
+        FerryEntry *const first = entries.first;
+        if (first == nullptr)
+            break;
+        const int32_t count = static_cast<int32_t>(reinterpret_cast<uint8_t *>(entries.last) - reinterpret_cast<uint8_t *>(first)) / 24;
+        if (i >= static_cast<uint32_t>(count))
+            break;
+        FerryEntry *const entry = first + i;
+        if (entry->count <= 0)
+            continue;
+        if (entry->kind != 1) {
+            S4R_CInputProcessor_RemoveAndKill46C350(entry->objectId);
+            continue;
+        }
+        if (entry->flag != 0) {
+            game::simulation::CMapObjectMgr::ReleaseId(static_cast<int>(entry->objectId));
+            continue;
+        }
+        const uint32_t handle = reinterpret_cast<const uint32_t *>(kHandleByKey)[entry->objectId];
+        if (handle == 0)
+            continue;
+        void *const object = reinterpret_cast<RtDynamicCastFn>(kRtDynamicCast)(
+            reinterpret_cast<void *>(static_cast<uintptr_t>(handle)), 0, reinterpret_cast<const void *>(kTypeIEntity),
+            reinterpret_cast<const void *>(kTypeIMovingEntity), 0);
+        if (object == nullptr)
+            continue;
+
+        game::tasks::CEntityEvent ev;
+        ev.vtbl = ENTITY_EVENT_VTBL;
+        ev.event = 7;
+        ev.type = 0;
+        ev.data0 = static_cast<int>(this->id);
+        ev.data1 = 0;
+        ev.data2 = 0;
+        reinterpret_cast<Slot20Fn>(VFUNC(object, 20))(object, &ev);
+        /* the original stores the event vtable value at +4 again after the call (kept) */
+        const uint32_t objectWord = *reinterpret_cast<const uint16_t *>(static_cast<const uint8_t *>(object) + 8);
+        reinterpret_cast<Slot16Fn>(VFUNC(this, 16))(this, objectWord);
+    }
+    /* the original's copy loop never runs (its compare is always equal), so the table is only emptied */
+    entries.last = entries.first;
+    game::tasks::ReleaseObjectTasks(this);
+}
+
+void CC_THISCALL S4R_CFerryShip_ApplyEntries(game::simulation::CFerryShip *self)
+{
+    self->ApplyEntries();
+    S4R_NO_TAIL_JUMP();
+}
+
+/* 0x465820 (thiscall, one argument: the key; ret 4; virtual slot 31): EraseEntry, see CFerryShip.hpp. The SEH frame is not
+   reproduced (no catch block in the original). The CEntityEvent frame is 0x24 bytes: the event (0x18) and the word the original
+   writes at +0x20 (kept). The other words of the frame are not written by the original, and they are zero here. */
+void game::simulation::CFerryShip::EraseEntry(uint32_t key)
+{
+    using Slot20Fn = void(CC_THISCALL *)(void *, void *);
+    FerryEntry *found = nullptr;
+    if (entries.first != nullptr) {
+        const int32_t count = static_cast<int32_t>(reinterpret_cast<uint8_t *>(entries.last) - reinterpret_cast<uint8_t *>(entries.first)) / 24;
+        for (uint32_t i = 0; i < static_cast<uint32_t>(count); ++i) {
+            FerryEntry *const entry = entries.first + i;
+            if (entry->objectId == key)
+                found = entry;
+        }
+    }
+    if (found == nullptr)
+        return;
+    dwordCC = 0;
+
+    struct {
+        game::tasks::CEntityEvent event;
+        uint32_t beyondEvent[3];
+    } frame{};
+    frame.event.vtbl = ENTITY_EVENT_VTBL;
+    frame.event.event = 0x11;
+    frame.event.type = 0xD;
+    frame.event.data0 = 0;
+    frame.event.data1 = static_cast<int>(pos);
+    frame.event.data2 = 0;
+    frame.beyondEvent[2] = 0;
+    reinterpret_cast<Slot20Fn>(VFUNC(this, 20))(this, &frame.event);
+
+    const int32_t amount = (found->kind == 4 && (found->subkind == 4 || found->subkind == 5)) ? 5 : 1;
+    dwordC4 -= static_cast<uint32_t>(found->count) * static_cast<uint32_t>(amount);
+
+    if (reinterpret_cast<uintptr_t>(entries.first) > reinterpret_cast<uintptr_t>(entries.last))
+        return;
+    const uint32_t wanted = found->objectId;
+    FerryEntry *const end = entries.last;
+    FerryEntry *match = nullptr;
+    for (FerryEntry *p = entries.first; reinterpret_cast<uintptr_t>(p) <= reinterpret_cast<uintptr_t>(end); ++p) {
+        if (p->objectId == wanted) {
+            match = p;
+            break;
+        }
+    }
+    if (match == nullptr)
+        return;
+    /* the original's shift: when the match is the last entry, the loop runs on past the table (kept; a bug of the original) */
+    for (FerryEntry *q = match + 1; q != end; ++q)
+        q[-1] = *q;
+    entries.last = reinterpret_cast<FerryEntry *>(reinterpret_cast<uint8_t *>(end) - 24);
+}
+
+void CC_THISCALL S4R_CFerryShip_EraseEntry(game::simulation::CFerryShip *self, uint32_t key)
+{
+    self->EraseEntry(key);
+    S4R_NO_TAIL_JUMP();
+}
+
+/* 0x466500 (thiscall, one stack argument: the flag; ret 4; virtual slot 37): ReportSubkindCounts, see CFerryShip.hpp. The SEH frame
+   is not reproduced (no catch block in the original). The event is built the way the constructor of CEvn_Event expands. */
+void game::simulation::CFerryShip::ReportSubkindCounts(uint32_t flag)
+{
+    GAME_VAR(uint32_t, 0x007945DC) = 0x17;
+    GAME_VAR(uint32_t, 0x00794608) = 0;
+    GAME_VAR(uint32_t, 0x0079460C) = 0;
+    GAME_VAR(uint32_t, 0x007945E0) = 0;
+    GAME_VAR(uint32_t, 0x007945E4) = 0;
+    GAME_VAR(uint32_t, 0x007945E8) = 0;
+    GAME_VAR(uint32_t, 0x007945EC) = 0;
+    GAME_VAR(uint32_t, 0x007945F0) = 0;
+    GAME_VAR(uint32_t, 0x007945F4) = 0;
+    GAME_VAR(uint32_t, 0x007945F8) = 0;
+    GAME_VAR(uint32_t, 0x007945FC) = 0;
+    GAME_VAR(uint32_t, 0x00794600) = 0;
+    GAME_VAR(uint32_t, 0x00794604) = 0;
+
+    for (uint32_t i = 0;; ++i) {
+        FerryEntry *const first = entries.first;
+        if (first == nullptr)
+            break;
+        const int32_t count = static_cast<int32_t>(reinterpret_cast<uint8_t *>(entries.last) - reinterpret_cast<uint8_t *>(first)) / 24;
+        if (i >= static_cast<uint32_t>(count))
+            break;
+        const FerryEntry *const entry = first + i;
+        if (entry->flag == 0)
+            continue;
+        const uint32_t sub = entry->subkind - 4u;
+        if (sub >= 0x3Cu)
+            continue;
+        const uintptr_t counter = kCounterOfSubkind[sub];
+        if (counter != 0)
+            GAME_VAR(uint32_t, counter) += static_cast<uint32_t>(entry->count);
+    }
+
+    const unsigned eventType = static_cast<uint8_t>(flag) != 0 ? 0x25Cu : 0x25Au;
+    engine::CEvn_Event ev(eventType, 0, 0x007945D8u);
+    engine::IEventEngine::Current()->SendAMessage(ev);
+}
+
+void CC_THISCALL S4R_CFerryShip_ReportSubkindCounts(game::simulation::CFerryShip *self, uint32_t flag)
+{
+    self->ReportSubkindCounts(flag);
     S4R_NO_TAIL_JUMP();
 }

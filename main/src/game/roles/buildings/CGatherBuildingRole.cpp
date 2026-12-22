@@ -17,6 +17,9 @@
 #include "game/objects/CPile.hpp"
 #include "game/simulation/CPileManager.hpp"
 #include "resources/CGfxManager.hpp"
+#include "engine/IEventEngine.hpp"
+#include "game/buildings/CBuildingLists.hpp"
+#include "game/info/CResourceCollectorInfo.hpp"
 
 using game::simulation::ObjectFlags;
 
@@ -94,6 +97,45 @@ bool CGatherBuildingRole::Start(game::simulation::ObjectBase *building, int id)
         building->RegisterForLogicUpdate(0x1F);
     }
     return true;
+}
+
+/* 0x430AA0 (thiscall, two arguments: the object and the flag; ret 8): virtual slot 22. The original's EH frame (fs:[0]) is not
+   reproduced: its FuncInfo (0x60ECE0) has no try block, so the frame only unwinds, and no local object needs a destructor here.
+   The same code as the farm's slot 22 (0x430310) except one store: the byte 0x793F2E = 0xFF, made here before the byte +0x1D is
+   read. The state goes to the info record CResourceCollectorInfo (0x793F20); the objects are looked up by foundId (+0x17C).
+   The store of 0 at esp+0x20 before the call is the EH state write, not reproduced (as in the farm). */
+void CGatherBuildingRole::Slot22(game::simulation::ObjectBase *obj, uint8_t flag)
+{
+    using game::buildings::CBuildingLists;
+    using game::info::CResourceCollectorInfo;
+
+    CResourceCollectorInfo::Instance().firstDword = 2;                              /* 0x793F24 */
+    GAME_VAR(uint8_t, 0x00793F29) = static_cast<uint8_t>(obj->Race());             /* the low nibble of the object's byte +0x20 */
+    GAME_VAR(uint8_t, 0x00793F28) = static_cast<uint8_t>(obj->type);               /* the low byte of the object's word +0xC */
+    GAME_VAR(uint8_t, 0x00793F2B) = 1;
+    GAME_VAR(uint8_t, 0x00793F2D) = 1;
+    GAME_VAR(uint8_t, 0x00793F2C) = obj->HasFlag(ObjectFlags::Bit12) ? 1 : 0;      /* bit 12 of the object's flags (+0x14) */
+
+    /* the building counts of the object's player and kind: mode 0 (under construction), then mode 1 (finished) */
+    const int32_t player = static_cast<int32_t>(obj->Player());
+    const int32_t kind = static_cast<int32_t>(obj->type);
+    GAME_VAR(uint8_t, 0x00793F2F) = static_cast<uint8_t>(CBuildingLists::Instance().CountOf(player, kind, 0));
+    GAME_VAR(uint8_t, 0x00793F30) = static_cast<uint8_t>(CBuildingLists::Instance().CountOf(player, kind, 1));
+    GAME_VAR(uint8_t, 0x00793F2E) = 0xFF;
+
+    GAME_VAR(uint8_t, 0x00793F2A) = byte1D;
+    if (byte1D != 0)
+        GAME_VAR(uint8_t, 0x00793F31) = reinterpret_cast<const uint8_t *>(typeEntry)[0x1DE];
+
+    /* the object of foundId: its virtual slot 10, then slot 15 (both return a byte; the object is looked up again) */
+    using ByteGetter = uint8_t (CC_THISCALL *)(void *);
+    game::simulation::ObjectBase *target = CObjectList::Instance()[foundId];
+    GAME_VAR(uint8_t, 0x00793F35) = reinterpret_cast<ByteGetter>(VFUNC(target, 10))(target);
+    target = CObjectList::Instance()[foundId];
+    GAME_VAR(uint8_t, 0x00793F34) = reinterpret_cast<ByteGetter>(VFUNC(target, 15))(target);
+
+    engine::CEvn_Event ev(flag != 0 ? 0x25Cu : 0x25Au, 0u, static_cast<unsigned>(reinterpret_cast<uintptr_t>(&CResourceCollectorInfo::Instance())));
+    engine::IEventEngine::Current()->SendAMessage(ev);
 }
 
 /* 0x4306A0 (thiscall, one argument: the object; ret 4): virtual slot 6, the setup of the gather. The base init (0x42A160), then the
@@ -291,5 +333,11 @@ CC_THISCALL void S4R_CGatherBuildingRole_SetType(game::roles::buildings::CGather
 CC_THISCALL void S4R_CGatherBuildingRole_Slot6(game::roles::buildings::CGatherBuildingRole *self, game::simulation::ObjectBase *obj)
 {
     self->Slot6(obj);
+    S4R_NO_TAIL_JUMP();
+}
+
+CC_THISCALL void S4R_CGatherBuildingRole_Slot22(game::roles::buildings::CGatherBuildingRole *self, game::simulation::ObjectBase *obj, uint8_t flag)
+{
+    self->Slot22(obj, flag);
     S4R_NO_TAIL_JUMP();
 }

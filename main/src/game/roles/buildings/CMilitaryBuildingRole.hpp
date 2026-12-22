@@ -4,7 +4,7 @@
    Rebuilt here: slot 5 (StepAndDraw) and the small slots: the destructor (slot 2) with its body (0x4253B0), the type and kind (slots 0 and 28) and
    the table entry setter (slot 7) and the dump (slot 1, 0x431F90). Still original: slot 6 (0x432270).
    Slot 4 (0x432F40, the base step override) is rebuilt here too, shared with CCastleRole.
-   Also rebuilt, shared with CCastleRole: slots 3, 10, 11, 20, 23, 25, 29 and 31 (the bodies below). Slots 19 and 22 are not. */
+   Also rebuilt, shared with CCastleRole: slots 3, 10, 11, 20, 23, 25, 29 and 31 (the bodies below). Slot 22 is rebuilt too (0x434300; its EH frame is not reproduced). Slot 19 is not. */
 #ifndef S4R_CMILITARYBUILDINGROLE_HPP
 #define S4R_CMILITARYBUILDINGROLE_HPP
 
@@ -118,6 +118,11 @@ public:
        or 0x4337C0 (with +0x17D dropped); then 0x433E60 runs when the id is the word +0x184. */
     void Slot20(int32_t id);
 
+    /* 0x434300 (thiscall, two arguments: the object and the flag, of which only the low byte counts; ret 8): virtual slot 22.
+       Sets the record at 0x794250 and the lists at 0x794265 and 0x794279 from the id list (+0x1AC) and the per-index flags of
+       typeEntry, then sends the event 0x25C (flag) or 0x25A. The EH frame is not reproduced. See the .cpp */
+    void Slot22(game::simulation::ObjectBase *object, uint8_t flag);
+
     /* 0x4341C0 (thiscall, two arguments: the object and a record; ret 8): virtual slot 23, shared with CCastleRole. The record's
        dword at +4 selects: 0x12 calls 0x433C00; 0x13 runs the flag branches (signed +0xC of the record, unsigned bytes +0x17C to
        +0x17F). Every path sets bit 31 of the object's flags and returns the new flags in eax. */
@@ -212,6 +217,7 @@ void CC_THISCALL S4R_CMilitaryBuildingRole_BaseStep(game::roles::buildings::CMil
 int32_t CC_THISCALL S4R_CMilitaryBuildingRole_Slot13(game::roles::buildings::CMilitaryBuildingRole *self, int32_t unused);
 int32_t CC_THISCALL S4R_CMilitaryBuildingRole_Slot14(game::roles::buildings::CMilitaryBuildingRole *self, int32_t unused);
 int32_t CC_THISCALL S4R_CMilitaryBuildingRole_Slot27(game::roles::buildings::CMilitaryBuildingRole *self, int32_t size); /* 0x433120 */
+void CC_THISCALL S4R_CMilitaryBuildingRole_Slot22(game::roles::buildings::CMilitaryBuildingRole *self, game::simulation::ObjectBase *object, int32_t flag); /* 0x434300 */
 void CC_THISCALL S4R_CMilitaryBuildingRole_Slot17(game::roles::buildings::CMilitaryBuildingRole *self, int32_t unused);
 int32_t CC_THISCALL S4R_CMilitaryBuildingRole_ReturnField180(game::roles::buildings::CMilitaryBuildingRole *self, int32_t unused); /* 0x433271 */
 void CC_THISCALL S4R_CMilitaryBuildingRole_Slot3(game::roles::buildings::CMilitaryBuildingRole *self, game::simulation::ObjectBase *obj); /* 0x432C00 */

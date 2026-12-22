@@ -11,8 +11,8 @@
     24  0x429800  deposit goods (DepositGoods)      25  0x429670  release target (ReleaseTarget)
     27  0x4297D0  scaled count (ScaledCount)        29  0x42A680  no-op          31  0x41CF10  no-op
     30  0x429520  acquire target (AcquireTarget)
-   Kept original: slot 0 (ObjectBase::StampValue, 0x40C510), slot 8 0x4295A0 (C++ EH frame, not ported), slot 26 0x429A50
-   (not ported yet); the pure stub 0x5B037A in the other slots;
+   Also rebuilt: the base part of slot 8 (0x4295A0, BaseSlot8; the SEH frame without a try level is not reproduced).
+   Kept original: slot 0 (ObjectBase::StampValue, 0x40C510), slot 26 0x429A50 (not ported yet); the pure stub 0x5B037A in the other slots;
    the header call 0x408740 inside the dump (it runs slot 0 and writes the stream's first part).
 
    Fields, from the base step 0x429E00, the slots above and the dump 0x429070 (the dump's order gives the printed type of
@@ -100,6 +100,11 @@ public:
        the pile manager (0x41B6F0, DepositNear): three runs of the kinds 7, 0x20 and 0xE, each counted by a signed byte of the type
        record (+3, +2, +4, divided by two) and sent in batches of eight. The name is a guess. */
     void DepositGoods(game::simulation::CBuilding *building);
+
+    /* 0x4295A0 (thiscall, no arguments; ret 0): the base part of virtual slot 8 (CTradingBuildingRole::Slot8 and
+       CStorageBuildingRole::Slot8 run it by address first). Toggles bit 0x1000 of the owner's flags and sends the owner the
+       CEntityEvent 7 or 8 through its vtable slot 31 (0x7C). The name is a guess from the use. */
+    void BaseSlot8();
 
     /* 0x4297D0 (thiscall, one argument: n; ret 4): virtual slot 27. 0 for n <= 0, else (n - 5) / 2 when that is positive, else 1 */
     static int ScaledCount(int n);
@@ -214,5 +219,6 @@ void CC_THISCALL S4R_IBuildingRole_NoOpSlot31(game::roles::IBuildingRole *self, 
 uint8_t CC_THISCALL S4R_IBuildingRole_AcquireTarget(game::roles::IBuildingRole *self, game::simulation::CBuilding *building); /* 0x429520 */
 void CC_THISCALL S4R_IBuildingRole_ReleaseTarget(game::roles::IBuildingRole *self, game::simulation::ObjectBase *obj); /* 0x429670 */
 void CC_THISCALL S4R_IBuildingRole_DepositGoods(game::roles::IBuildingRole *self, game::simulation::CBuilding *building); /* 0x429800 */
+void CC_THISCALL S4R_IBuildingRole_BaseSlot8(game::roles::IBuildingRole *self); /* 0x4295A0 (thiscall, ret 0) */
 
 #endif
