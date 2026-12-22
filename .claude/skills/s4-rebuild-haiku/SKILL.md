@@ -77,6 +77,9 @@ Check each point before you write code:
 - Comment each function with its original address, the calling convention and the `ret` size.
 - Rebuild the helpers it calls if they belong to the same subsystem. Otherwise call the original:
   `((void (CC_THISCALL *)(void *, int32_t))0x00432AE0)(this, value);`
+  **First check the callee in the disassembly**: if it reads `ecx` before writing it, it is `CC_THISCALL` and you must pass
+  the object. A call that leaves the object out compiles, passes checkrets and reads garbage. Check the existing casts to
+  an address you rebuild, too (Grep the address).
 
 **Calling a rebuilt function.** First leave rebuilt callers calling the original address, run the `-Skip` comparison of
 step 4 (it only tests calls that go through the address), then replace those calls with direct C++ calls, build and test
@@ -136,6 +139,7 @@ Select-String -Path <scratch>\build.log -Pattern 'error:'
 & $env:PYTHON -I tools\checkrets.py ..\..\S4_Main.exe build\S4Rebuild.dll
 ```
 - [ ] No `error:` lines. Warnings about redefined macros are old.
+- [ ] No standard headers (`<cstring>` is not found): use `__builtin_memset` / `__builtin_memcpy`.
 - [ ] checkrets says **0 mismatches**. A mismatch means your calling convention or argument count is wrong.
 "undeclared identifier" or "reference is ambiguous" usually means a namespace or include is missing.
 
@@ -164,6 +168,10 @@ To check that your hooks do not change the simulation (use the **full** hook lab
 ```powershell
 powershell -NoProfile -ExecutionPolicy Bypass -File tools\test\seedrun.ps1 -Mission romans1 -Skip "CDarkTempleRole::Slot5 (vtable slot 5; 0x42F540)"
 ```
+This one command does **two** runs (hooks on, then skipped). Their logs are kept as
+`build\test\seed-<mission>-fast-all.log` and `-fast-skip.log`; `S4Rebuild.log` only holds the last one, so look for hit
+lines in the `-all` log.
+
 Expected: `IDENTICAL`. Also check the log says how many hooks were left out, and that the number is not 0.
 "10 / 11 trace lines" means one run printed one line more; only the lines both printed are compared.
 
