@@ -53,6 +53,11 @@ public:
     /* 0x450E30 (thiscall, no arguments; ret 0; virtual slot 0): returns the global at 0x629FC4 (not named yet) */
     int32_t ReturnGlobal629FC4();
 
+    /* 0x451600 (virtual slot 9; thiscall, one argument: the settler; ret 4): the step after a release. The settler's cursor
+       (+0x5C) moves to the next node; at the sentinel it goes to the first node when the queue ref (+0x58) is set, else 0.
+       Then the logic step (virtual slot 10, LogicUpdate) runs with the settler. */
+    void ReleaseStep(game::simulation::ObjectBase *settler);
+
     /* 0x4513E0 (thiscall, one argument: the settler; ret 4): the logic step of the settler (the state switch on the
        role's state byte at +0x04). Virtual slot 10. */
     void LogicUpdate(game::simulation::ObjectBase *settler);
@@ -84,6 +89,7 @@ void CC_THISCALL S4R_CPioneerRole_LogicUpdate(game::roles::settlers::CPioneerRol
 void CC_THISCALL S4R_CPioneerRole_HandleEvent(game::roles::settlers::CPioneerRole *self, game::simulation::ObjectBase *settler, game::roles::RoleEvent *ev);
 int32_t CC_THISCALL S4R_CPioneerRole_ReturnEleven(game::roles::settlers::CPioneerRole *self);
 int32_t CC_THISCALL S4R_CPioneerRole_ReturnGlobal629FC4(game::roles::settlers::CPioneerRole *self);
+void CC_THISCALL S4R_CPioneerRole_ReleaseStep(game::roles::settlers::CPioneerRole *self, game::simulation::ObjectBase *settler); /* 0x451600, ret 4 */
 
 void CC_THISCALL S4R_CPioneerRole_PrepareWalk(game::roles::settlers::CPioneerRole *self, game::simulation::ObjectBase *settler); /* 0x4512B0 */
 void CC_THISCALL S4R_CPioneerRole_ReregisterAndPopQueue(game::roles::settlers::CPioneerRole *self, game::simulation::ObjectBase *walker); /* 0x451250 */

@@ -111,6 +111,111 @@ void CC_THISCALL S4R_CHive_RollSequence(game::simulation::CHive *self, int32_t u
     S4R_NO_TAIL_JUMP();
 }
 
+namespace {
+
+/* the dword at +0x4C (the header has a word there; the original reads and writes a dword) */
+int32_t &Counter4C(void *obj)
+{
+    return *reinterpret_cast<int32_t *>(reinterpret_cast<uint8_t *>(obj) + 0x4C);
+}
+
+/* the dword at +0x50 (past the decorative layout; state 3 counts it down) */
+int32_t &Field50(void *obj)
+{
+    return *reinterpret_cast<int32_t *>(reinterpret_cast<uint8_t *>(obj) + 0x50);
+}
+
+/* adds to the counter at +0x4C (unsigned add, as the original) and returns the new value for the signed compares */
+int32_t AddCounter4C(void *obj, uint32_t add)
+{
+    int32_t &counter = Counter4C(obj);
+    counter = static_cast<int32_t>(static_cast<uint32_t>(counter) + add);
+    return counter;
+}
+
+} /* namespace */
+
+/* 0x410FC0 (thiscall, no arguments; ret 0; virtual slot 25): see CHive.hpp. The end of each case is the registration with 0x1F
+   (0x470C70); the default and the delete path return before it. The eax left at the ret is the last callee's, not a value. */
+void game::simulation::CHive::LogicUpdate()
+{
+    CDecoObject *deco = reinterpret_cast<CDecoObject *>(this);
+    const int32_t step = ((bool (CC_THISCALL *)(void *))0x00411270)(this) ? 3 : 1;
+    const uint8_t state = deco->flag49;
+    switch (state) {
+    case 0:
+        if (AddCounter4C(this, static_cast<uint32_t>(step)) >= 0x14) {
+            Counter4C(this) = 0;
+            deco->flag49 = static_cast<uint8_t>(state + 1);
+            const uint32_t job = S4R_GfxSeqJob5(resources::CGfxManager::Current(), (int)type);
+            deco->word26 = (uint16_t)job;
+            deco->byte4A = (uint8_t)S4R_GfxObjectFrames(resources::CGfxManager::Current(), (uint16_t)job);
+        }
+        break;
+    case 1:
+        if (AddCounter4C(this, static_cast<uint32_t>(step)) >= 0x14) {
+            Counter4C(this) = 0;
+            deco->flag49 = static_cast<uint8_t>(state + 1);
+        }
+        break;
+    case 2:
+        if (AddCounter4C(this, static_cast<uint32_t>(step)) >= 0x14) {
+            Counter4C(this) = 0;
+            deco->byte24 = 0;
+            deco->flag49 = static_cast<uint8_t>(state + 1);
+            const uint32_t job = S4R_GfxSeqJob5(resources::CGfxManager::Current(), (int)type);
+            deco->word26 = (uint16_t)(job + 1);
+            deco->byte4A = (uint8_t)S4R_GfxObjectFrames(resources::CGfxManager::Current(), (uint16_t)(job + 1));
+            AddFlag(ObjectFlags::Bit25);
+        }
+        break;
+    case 3: {
+        const int32_t remaining = static_cast<int32_t>(static_cast<uint32_t>(Field50(this)) - 1u);
+        Field50(this) = remaining;
+        if (remaining <= 0) {
+            RemoveFlag(ObjectFlags::Bit25);
+            deco->flag49 = static_cast<uint8_t>(state + 1);
+            deco->byte24 = 0;
+            const uint32_t job = S4R_GfxSeqJob5(resources::CGfxManager::Current(), (int)type);
+            deco->word26 = (uint16_t)(job + 2);
+            deco->byte4A = (uint8_t)S4R_GfxObjectFrames(resources::CGfxManager::Current(), (uint16_t)(job + 2));
+        }
+        break;
+    }
+    case 4:
+        if (AddCounter4C(this, 1u) >= 0x14) {
+            Counter4C(this) = 0;
+            deco->byte24 = 0;
+            deco->flag49 = static_cast<uint8_t>(state + 1);
+            const uint32_t job = S4R_GfxSeqJob5(resources::CGfxManager::Current(), (int)type);
+            deco->word26 = (uint16_t)(job + 3);
+            deco->byte4A = (uint8_t)S4R_GfxObjectFrames(resources::CGfxManager::Current(), (uint16_t)(job + 3));
+        }
+        break;
+    case 5:
+        if (AddCounter4C(this, 1u) >= 0x14) {
+            deco->byte24 = static_cast<uint8_t>(deco->byte24 + 1);
+            Counter4C(this) = 0;
+            const uint32_t frames = S4R_GfxObjectFrames(resources::CGfxManager::Current(), deco->word26);
+            if (static_cast<uint32_t>(deco->byte24) >= frames) {
+                /* the object is removed: the deco manager's removal (0x40EA10, thiscall, the id) */
+                ((void (CC_THISCALL *)(void *, int))0x0040EA10)(&CDecoObjects::Instance(), (int)id);
+                return;
+            }
+        }
+        break;
+    default:
+        return;
+    }
+    RegisterForLogicUpdate(0x1F);
+}
+
+void CC_THISCALL S4R_CHive_LogicUpdate(game::simulation::CHive *self)
+{
+    self->LogicUpdate();
+    S4R_NO_TAIL_JUMP();
+}
+
 void *CC_THISCALL S4R_CHive_Tick(game::simulation::CHive *self)
 {
     void *result = self->Tick();

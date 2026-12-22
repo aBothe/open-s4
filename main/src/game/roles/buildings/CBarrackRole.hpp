@@ -3,7 +3,7 @@
    loader 0x41D740 are not rebuilt); its size is not confirmed (the fields below reach +0x190).
    Rebuilt here: the scalar deleting destructor (slot 2, 0x41D6E0) and its body (0x41D700), slot 0 (type id), slot 7 (the
    footprint lookup), the dump (slot 1), the constant slots 10, 11, 17, 19, 20, 23 and 28. Still original: the step (slot 3),
-   slots 5, 6, 13, 14, 22 and the shared slots of the interface.
+   slots 6, 13, 14, 22 and the shared slots of the interface. Also rebuilt: slot 5 (0x41E030, the building image and the pile records).
 
    Fields after the interface's 0x178 bytes (the destructor 0x41D700, the footprint lookup 0x41D920, the loader 0x41D740):
      +0x178 footprint: the record of the footprint table (0x68CFB0, 0x350-byte records) chosen by slot 7
@@ -66,6 +66,12 @@ public:
        of the table at 0x68CFB0 at index 83 * (byte +0x20 & 0xF) + word +0xC (the record is 0x350 bytes), stored at +0x178 */
     void SelectFootprint(game::simulation::ObjectBase *obj);
 
+    /* 0x41E030 (thiscall, two arguments: the object, the out block; ret 8): virtual slot 5. RunBaseStep on the object, then
+       StoreBuildingImage with the object's type as the job, then for each id of the vector (+0x184 to +0x188) whose object has
+       byte +0x49 equal to 1 (no kind test, no null test), CPile::WriteImageRecord writes a 16-byte record at out + 0x218,
+       the next one 16 bytes further. */
+    void Slot5(game::simulation::ObjectBase *obj, void *out);
+
     /* 0x41DB00 (thiscall, one argument: the key; ret 4): virtual slot 13. Walks the id vector (+0x184) and returns the first
        id whose object's slot 15 equals the key; 0 when there is no vector or no match. */
     uint32_t FindIdWhereValue(int key);
@@ -109,5 +115,6 @@ void CC_THISCALL S4R_CBarrackRole_NoOpSlot23(game::roles::buildings::CBarrackRol
 int CC_THISCALL S4R_CBarrackRole_ReturnConstSlot28(game::roles::buildings::CBarrackRole *self);
 void CC_THISCALL S4R_CBarrackRole_Dump(game::roles::buildings::CBarrackRole *self, void *stream);
 void CC_THISCALL S4R_CBarrackRole_SelectFootprint(game::roles::buildings::CBarrackRole *self, game::simulation::ObjectBase *obj);
+void CC_THISCALL S4R_CBarrackRole_Slot5(game::roles::buildings::CBarrackRole *self, game::simulation::ObjectBase *obj, void *out); /* 0x41E030 */
 
 #endif

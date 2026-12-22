@@ -6,9 +6,9 @@
  *   the door's load 0x449940 (thiscall, the stream; ret 4, hooked): the base load (ISettlerRole::Load 0x458710), then the vtable, then the dword version, which must be 1 (else the invalid-map error, as the original). Rebuilt with the virtual slots 0, 3, 5 to 11, 14, 16, 17 and 18. Not rebuilt: the dump (0x449A60, slot 1) and the deleting destructor (0x449A30, slot 2). Checked: `checkrets.py` 2160 hooks, 0 mismatches; a 10 s direct load of the save `5-load-settlers` reaches the main loop and exits normally.
  */
 
-/* CDoorRole.cpp - CDoorRole (CDoorRole.hpp): 0x449940 (Load), 0x449A00, 0x4499F0, 0x449AC0, 0x4499C0, 0x4499D0, 0x444A80,
-   0x449A10, 0x449A20, 0x449A90, 0x4499E0, 0x449B70, 0x449B40, 0x449AE0. Not rebuilt: the dump (0x449A60, slot 1) and the
-   deleting destructor (0x449A30, slot 2). */
+/* CDoorRole.cpp - CDoorRole (CDoorRole.hpp): 0x449940 (Load), 0x449A30 (ScalarDeleting, slot 2), 0x449A00, 0x4499F0, 0x449AC0,
+   0x4499C0, 0x4499D0, 0x444A80, 0x449A10, 0x449A20, 0x449A90, 0x4499E0, 0x449B70, 0x449B40, 0x449AE0. Not rebuilt: the dump
+   (0x449A60, slot 1); the destructor body 0x449A50 is called by its address. */
 #include "game/roles/SettlerRoleId.hpp"
 #include "s4.h"
 #include "game/roles/settlers/CDoorRole.hpp"
@@ -40,6 +40,17 @@ using game::simulation::CObjectList;
 namespace game {
 namespace roles {
 namespace settlers {
+
+/* 0x449A30 (thiscall, one argument: the flags; ret 4; returns this): virtual slot 2, the scalar deleting destructor. The body
+   0x449A50 is called by its address (it stores the vptr 0x5C67A8 at +0 and returns), then the object is freed with bit 0 of
+   the flags (operator delete 0x5AFEF6, cdecl). */
+CDoorRole *CDoorRole::ScalarDeleting(unsigned flags)
+{
+    ((void (CC_THISCALL *)(void *))0x00449A50)(this);
+    if ((flags & 1) != 0)
+        ((void (CC_CDECL *)(void *))0x005AFEF6)(this);
+    return this;
+}
 
 /* 0x449A00 (thiscall, no arguments; ret 0) */
 int CDoorRole::GlobalValue()
@@ -237,4 +248,11 @@ CC_THISCALL int S4R_CDoorRole_CheckTask(game::roles::settlers::CDoorRole *self, 
 CC_THISCALL void S4R_CDoorRole_CountGoal(game::roles::settlers::CDoorRole *self, game::simulation::ObjectBase *settler)
 {
     self->CountGoal(settler);
+}
+
+CC_THISCALL game::roles::settlers::CDoorRole *S4R_CDoorRole_ScalarDeleting(game::roles::settlers::CDoorRole *self, unsigned flags)
+{
+    auto result = self->ScalarDeleting(flags);
+    S4R_NO_TAIL_JUMP();
+    return result;
 }

@@ -1,10 +1,10 @@
 /* game/roles/settlers/CGardenerRole.hpp - the gardener settler role (RTTI CGardenerRole, vtable 0x5C72C8, role id 0xD = GARDENER).
    Object size 0x54 (the factory at 0x40AE80 allocates 0x54 bytes and calls the constructor 0x44B5B0; 0x44B730 is the stream constructor).
    Rebuilt: the queue step (virtual slot 9, 0x44BFF0), the queue reset (slot 3, 0x44BA10), the start of a job (slot 11,
-   0x44BA70), the task creation (slot 5, 0x44BAC0), the release (slot 16, 0x44BAF0) and the type id (slot 18, 0x44B620).
+   0x44BA70), the state switch (slot 7, 0x44BB70), the task creation (slot 5, 0x44BAC0), the release (slot 16, 0x44BAF0) and the type id (slot 18, 0x44B620).
    The stream constructor 0x44B730 (Load) is rebuilt too (the list and the entries via the shared helpers of ISettlerRole.hpp).
    Still the original code: the logic step (slot 10, 0x44BCD0), the goal handler (slot 14, 0x44C040), the destructor body 0x44B660 (called by address by the scalar deleting destructor, slot 2, 0x44B640, which is rebuilt), the save (slot 1, 0x44B880),
-   the state switch (slot 7, 0x44BB70), the global name (slot 0, 0x44B630). */
+   the global name (slot 0, 0x44B630). */
 #ifndef S4R_CGARDENERROLE_HPP
 #define S4R_CGARDENERROLE_HPP
 
@@ -60,6 +60,13 @@ public:
     /* 0x44B620 (thiscall, no arguments; ret 0). Virtual slot 18: the role id of the gardener (0xD). */
     int TypeId();
 
+    /* 0x44BB70 (thiscall, one argument: the settler; ret 4). Virtual slot 7: the state switch of the logic. State 6: the
+       settler's step byte (+0x45) is cleared and BaseStep runs. State 0x0D: when word22 is set, its object gets slot 8 with 1
+       (when the object exists), the cell marks (cellX, cellY) become -1 and the settler's cell loses bit 0x20; word22 is
+       zeroed; then ReleaseStep. State 0x10: the settler's cell loses bit 0x20, the cell marks become -1, the manager at
+       0x64F0C0 gets slot 4 with (x, y, kind) and then ReleaseStep. State 0x1F: ReleaseStep. Other states log (0x4F69B0). */
+    void StateSwitch(game::simulation::ObjectBase *settler);
+
     /* 0x44B640 (thiscall, one argument: the flags; ret 4; returns this): virtual slot 2, the scalar deleting destructor. Its body
        0x44B660 is still the original (EH frame, called by address); the object is freed only when bit 0 of the flags is set. */
     CGardenerRole *ScalarDeleting(unsigned flags);
@@ -104,6 +111,7 @@ void CC_THISCALL S4R_CGardenerRole_Start(game::roles::settlers::CGardenerRole *s
 void *CC_THISCALL S4R_CGardenerRole_NewTask(game::roles::settlers::CGardenerRole *self, game::simulation::ObjectBase *settler);
 void CC_THISCALL S4R_CGardenerRole_Release(game::roles::settlers::CGardenerRole *self, game::simulation::ObjectBase *settler, int value);
 int CC_THISCALL S4R_CGardenerRole_TypeId(game::roles::settlers::CGardenerRole *self);
+void CC_THISCALL S4R_CGardenerRole_StateSwitch(game::roles::settlers::CGardenerRole *self, game::simulation::ObjectBase *settler); /* 0x44BB70 */
 int32_t CC_THISCALL S4R_CGardenerRole_ReturnGlobal6299FC(game::roles::settlers::CGardenerRole *self);
 game::roles::settlers::CGardenerRole *CC_THISCALL S4R_CGardenerRole_ScalarDeleting(game::roles::settlers::CGardenerRole *self, unsigned flags); /* 0x44B640 */
 

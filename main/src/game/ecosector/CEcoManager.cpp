@@ -31,6 +31,7 @@
  *   - Slot 5 (0x4F7C80, added): a player's dword of the table at +0x10 is zero (true) or is the this of the helper 0x4FE360.
  *   - Slot 3 (0x4F77B0, added): the object is the first stack argument; it calls the object's slot 4 and the helpers 0x4FAEF0 and
  *     0x4FE450 by address. The per-player fields are named constants of the class; the object's layout is not decoded.
+ *   - Slot 81 (0x4FAEA0, added, stdcall): the role (+0x58) of the building object of an id, passed as ecx to 0x43AE10 with arg2.
  *   Static members with thiscall thunks for the slots that do not use the object:
  *   - Slot 0 (0x4F7790): returns 2.
  *   - Slots 32 (0x4FBB60) and 33 (0x4F77A0): a dword at +8 and +4 of the stack argument.
@@ -2304,4 +2305,28 @@ int32_t CEcoManager::ObjectKindIsNotThree() const
 int32_t CC_THISCALL S4R_CEcoManager_ObjectKindIsNotThree(game::ecosector::CEcoManager *self)
 {
     return self->ObjectKindIsNotThree();
+}
+
+/* 0x4FAEA0 (slot 81, stdcall, two stack arguments: id, arg2; ret 8; ecx is written before it is read, so no this). The object of
+   the id from CObjectList counts only when its kind byte (+0x0A) is 8 (Building); its role at +0x58 is passed as ecx to 0x43AE10
+   (thiscall, one stack argument arg2, ret 4), and that call's eax is returned. The original does not check for a missing object:
+   the role is then read from address 0x58, which faults, and this port reads the same address. 0x43AE10 is not rebuilt, so it is
+   called by its address. */
+uint32_t CEcoManager::Slot81(uint32_t id, uint32_t arg2)
+{
+    game::simulation::ObjectBase *object = game::simulation::CObjectList::Instance()[id];
+    if (object == nullptr || object->kind != game::simulation::ObjectKind::Building) {
+        object = nullptr;
+    }
+    void *role = object != nullptr
+        ? static_cast<void *>(static_cast<game::simulation::CBuilding *>(object)->role)
+        : *reinterpret_cast<void *const *>(static_cast<uintptr_t>(0x58u));
+    return ((uint32_t(CC_THISCALL *)(void *, uint32_t))0x0043AE10)(role, arg2);
+}
+
+uint32_t CC_STDCALL S4R_CEcoManager_Slot81(uint32_t id, uint32_t arg2)
+{
+    const uint32_t result = CEcoManager::Slot81(id, arg2);
+    S4R_NO_TAIL_JUMP();
+    return result;
 }

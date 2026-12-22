@@ -38,6 +38,25 @@ public:
        2 is accepted, else the settler exception), then the unsigned +0x64, the ints +0x68 and +0x6C, and the dword +0x70 = -1. */
     CSquadLeaderRole &Load(msvc6::IStream &stream);
 
+    /* 0x45D310 (thiscall, one argument: the settler; ret 4): virtual slot 11 of the primary vtable 0x5C7730 (by the window of
+       findptr). Calls the walk start 0x45B7D0 (the soldier code, hooked as CShamanRole::BeginWalk; called by its
+       address, as CSaboteurRole does), then +0x70 = -1 and +0x64, +0x68, +0x6C = 0. The name BeginWalk is a guess from the callee. */
+    void BeginWalk(game::simulation::ObjectBase *settler);
+
+    /* 0x45D340 (thiscall, one argument: the settler; ret 4): virtual slot 7 of the primary vtable. Calls the shared 0x45B8C0 by its
+       address with the settler, then, unless the mixin's byte +0x38 (its mode) is 0 while +0x70 is above 0, +0x70 takes the
+       settler's position dword (+0x18). The name is a guess. */
+    void UpdateField70(game::simulation::ObjectBase *settler);
+
+    /* 0x45D370 (on the mixin, three arguments: the object, the target, the flags; ret 0xC): slot 0 of the secondary vtable
+       0x5C7718 (this is the mixin at +0x30). Calls the mixin's Init (0x47B350, rebuilt as CWarriorBehavior::Init) with the
+       three arguments, then the squad leader's +0x64, +0x68, +0x6C = 0 and +0x70 = the object's position dword. */
+    static void MixinInit(game::roles::CWarriorBehavior *sub, game::simulation::ObjectBase *obj, int target, unsigned flags);
+
+    /* 0x45D520 (on the mixin, one argument: the settler; ret 4): slot 4 of the secondary vtable 0x5C7718. Calls the soldier's
+       secondary slot 4 (0x45CF80) with the same mixin and the settler. */
+    static void MixinSlot4(game::roles::CWarriorBehavior *sub, game::simulation::ObjectBase *settler);
+
     /* 0x44E510 (thiscall, one argument: the flags; ret 4; returns this): virtual slot 2, the scalar deleting destructor. It calls
        DestructorBody, then frees the object only when bit 0 of the flags is set. */
     CSquadLeaderRole *ScalarDeleting(unsigned flags);
@@ -65,5 +84,9 @@ uint8_t CC_THISCALL S4R_CSquadLeaderRole_Flag(game::roles::settlers::CSquadLeade
 void *CC_THISCALL S4R_CSquadLeaderRole_Load(game::roles::settlers::CSquadLeaderRole *self, void *stream);
 game::roles::settlers::CSquadLeaderRole *CC_THISCALL S4R_CSquadLeaderRole_ScalarDeleting(game::roles::settlers::CSquadLeaderRole *self, unsigned flags); /* 0x44E510 */
 void CC_THISCALL S4R_CSquadLeaderRole_DestructorBody(game::roles::settlers::CSquadLeaderRole *self); /* 0x44E530 */
+void CC_THISCALL S4R_CSquadLeaderRole_BeginWalk(game::roles::settlers::CSquadLeaderRole *self, game::simulation::ObjectBase *settler); /* 0x45D310 */
+void CC_THISCALL S4R_CSquadLeaderRole_UpdateField70(game::roles::settlers::CSquadLeaderRole *self, game::simulation::ObjectBase *settler); /* 0x45D340 */
+void CC_THISCALL S4R_CSquadLeaderRole_MixinInit(game::roles::CWarriorBehavior *self, game::simulation::ObjectBase *obj, int target, unsigned flags); /* 0x45D370 */
+void CC_THISCALL S4R_CSquadLeaderRole_MixinSlot4(game::roles::CWarriorBehavior *self, game::simulation::ObjectBase *settler); /* 0x45D520 */
 
 #endif

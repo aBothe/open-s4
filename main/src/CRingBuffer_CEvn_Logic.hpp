@@ -5,7 +5,7 @@
  *   +0x00 the vtable (stored by the deleting destructor 0x4E73B0)
  *   +0x04 the capacity (the divisor of the index arithmetic in 0x4E7340 and 0x4E72A0; the name is a guess)
  *   +0x08 the head: the index of the entry that 0x4E7340 takes next
- *   +0x0C the tail: the index that 0x4E72A0 (slot 1, not rebuilt) uses for its entry; the name is a guess
+ *   +0x0C the tail: the index that 0x4E72A0 (slot 1) uses for its entry; the name is a guess
  *   +0x14 the pointer the deleting destructor releases (see the note on owned14 below)
  * The entries are 0x20 bytes each (0x4E7340 computes head * 0x20 + the pointer at +0x14).
  */
@@ -36,10 +36,19 @@ public:
     /* 0x4E7380 (vtable slot 5; thiscall, no arguments; ret 0): true when savedHead differs from tail. */
     bool SavedHeadIsNotTail() const;
 
+    /* 0x4E72A0 (vtable slot 1 of 0x5DC41C and of 0x5DC3FC; thiscall, one stack argument (the source entry); ret 4): when the tail
+     * moved on by one is not the head, copies bytes 4 to 0x1F of the source into the entry at the tail (bytes 0 to 3 of the entry
+     * are not written) and moves the tail on; returns true. When the buffer is full it returns false and changes nothing. */
+    bool PutTailEntry(const void *source);
+
+    /* 0x4E7390 (vtable slot 6; thiscall, no arguments; ret 0): returns the entry at savedHead and moves savedHead on, modulo the
+     * capacity (the same as TakeHeadEntry, with savedHead). */
+    void *TakeSavedEntry();
+
     void    *vtable;     /* +0x00: the vtable (0x5DC41C; stored by the deleting destructor) */
     uint32_t capacity;   /* +0x04: the number of entries; the divisor of the head's wrap (0x4E7340) */
     uint32_t head;       /* +0x08: the index of the next entry to take (0x4E7340 writes it) */
-    uint32_t tail;       /* +0x0C: the index used by 0x4E72A0 (not rebuilt); a guess from its use */
+    uint32_t tail;       /* +0x0C: the index used by 0x4E72A0 for its entry (PutTailEntry); a guess from its use */
     uint32_t savedHead;  /* +0x10: a copy of head, written by SaveHead (0x4E7370) and read by SavedHeadIsNotTail (0x4E7380);
                           * the name is a guess */
     /* +0x14: read by 0x4E7340 as the base of the 0x20-byte entries (TakeHeadEntry) and released by the destructor through
@@ -60,5 +69,7 @@ void *CC_THISCALL S4R_CRingBuffer_CEvn_Logic_TakeHeadEntry(CRingBuffer_CEvn_Logi
 bool CC_THISCALL S4R_CRingBuffer_CEvn_Logic_HeadIsNotTail(const CRingBuffer_CEvn_Logic *self); /* 0x4E7360 */
 void CC_THISCALL S4R_CRingBuffer_CEvn_Logic_SaveHead(CRingBuffer_CEvn_Logic *self); /* 0x4E7370 */
 bool CC_THISCALL S4R_CRingBuffer_CEvn_Logic_SavedHeadIsNotTail(const CRingBuffer_CEvn_Logic *self); /* 0x4E7380 */
+bool CC_THISCALL S4R_CRingBuffer_CEvn_Logic_PutTailEntry(CRingBuffer_CEvn_Logic *self, const void *source); /* 0x4E72A0 */
+void *CC_THISCALL S4R_CRingBuffer_CEvn_Logic_TakeSavedEntry(CRingBuffer_CEvn_Logic *self); /* 0x4E7390 */
 
 #endif

@@ -33,6 +33,13 @@ public:
     /* 0x412410 (thiscall, no arguments; ret 0; virtual slot 5): the tick. As CHive::Tick (0x410F40), but the counter at +0x24 only
        moves while the flag byte at +0x49 is neither 1 nor 2. The name is a guess. */
     void *Tick();
+    /* 0x4124A0 (thiscall, no arguments; ret 0; virtual slot 25): the logic update of a shadow herb. The state byte at +0x49 selects
+       the case (jump table 0x4125C8); states above 3 do nothing. State 0 sets the state to 1, the sequence frame and the frame
+       count, then registers with 1. State 1 counts the byte at +0x24 up to the frame count; then the state is 2 and the goal finder
+       (the global at 0x64F0C0, virtual slot 3) gets (x, y, 1); the counter goes back by one and the registration is 0x1F. State 2
+       sets the frame and the frame count, calls the finder the same way and registers with the frame count. State 3 removes the
+       object (0x40EA10). Name is a guess. */
+    void LogicUpdate();
 };
 
 }
@@ -45,5 +52,6 @@ int32_t CC_THISCALL S4R_CShadowHerb_ReturnWord0C(game::simulation::CShadowHerb *
 void CC_THISCALL S4R_CShadowHerb_Destruct(game::simulation::CShadowHerb *self);
 void CC_THISCALL S4R_CShadowHerb_NoOpSlot8(game::simulation::CShadowHerb *self, int32_t unused); /* 0x4125E0 */
 void *CC_THISCALL S4R_CShadowHerb_Tick(game::simulation::CShadowHerb *self); /* 0x412410 */
+void CC_THISCALL S4R_CShadowHerb_LogicUpdate(game::simulation::CShadowHerb *self); /* 0x4124A0 */
 
 #endif

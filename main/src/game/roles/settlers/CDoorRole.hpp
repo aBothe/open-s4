@@ -4,7 +4,8 @@
    (the settler id given by Assign), word20 (the target object id), the settler's bytes.
    Rebuilt: the load (0x449940) and the virtual slots 0, 3, 5 to 11, 14, 16, 17 and 18 (the goal counter, the release,
    the assignment).
-   Still the original code: the dump (slot 1), the deleting destructor (slot 2) and the constructors (see CDoorRole.cpp). */
+   Also rebuilt: the deleting destructor (slot 2, 0x449A30; its body 0x449A50 is still called by address).
+   Still the original code: the dump (slot 1) and the constructors (see CDoorRole.cpp). */
 #ifndef S4R_CDOORROLE_HPP
 #define S4R_CDOORROLE_HPP
 
@@ -21,6 +22,11 @@ namespace settlers {
 
 class CDoorRole : public ISettlerRole {
 public:
+    /* 0x449A30 (thiscall, one argument: the flags; ret 4; returns this): virtual slot 2, the scalar deleting destructor. Calls
+       the destructor body 0x449A50 (not rebuilt: it stores the vptr 0x5C67A8), then frees the object when bit 0 of the flags is
+       set (operator delete 0x5AFEF6, cdecl). */
+    CDoorRole *ScalarDeleting(unsigned flags);
+
     /* 0x449A00 (thiscall, no arguments; ret 0): virtual slot 0, the global at 0x6296F8 (-1 until the game sets it; its
        owner is not known, so the name is a guess) */
     int GlobalValue();
@@ -91,5 +97,6 @@ void CC_THISCALL S4R_CDoorRole_HandleEvent(game::roles::settlers::CDoorRole *sel
 uint8_t CC_THISCALL S4R_CDoorRole_Release(game::roles::settlers::CDoorRole *self, game::simulation::ObjectBase *settler, int value);
 int CC_THISCALL S4R_CDoorRole_CheckTask(game::roles::settlers::CDoorRole *self, int value);
 void CC_THISCALL S4R_CDoorRole_CountGoal(game::roles::settlers::CDoorRole *self, game::simulation::ObjectBase *settler);
+game::roles::settlers::CDoorRole *CC_THISCALL S4R_CDoorRole_ScalarDeleting(game::roles::settlers::CDoorRole *self, unsigned flags); /* 0x449A30 */
 
 #endif

@@ -8,9 +8,10 @@
 
 /* CGeologistRole.cpp - CGeologistRole (CGeologistRole.hpp): 0x44C8D0 (Construct), 0x44C950 (TypeId), 0x44C940 (Kind), 0x44CDC0 (BeginWalk),
    0x44CE10 (CreateWalk), 0x452D90, 0x452DA0, 0x452DB0, 0x452DD0 (the flag word), 0x44CA90 (Load, the stream constructor).
+   Rebuilt also: slot 3 ResetQueue (0x44CD50) and slot 9 ReleaseStep (0x44D1B0).
    Not rebuilt yet (original code, see the header): the destructor body 0x44C980 (called by address from the
-   scalar deleting destructor 0x44C960, which is rebuilt), the save 0x44CBD0, slot 3 (0x44CD50), slot 7 (0x44CE40, a jump table of states),
-   slot 9 (0x44D1B0), slot 10 (0x44CF40), slot 14 (0x44D200), slot 17 (0x452DF0). */
+   scalar deleting destructor 0x44C960, which is rebuilt), the save 0x44CBD0, slot 7 (0x44CE40, a jump table of states),
+   slot 10 (0x44CF40, a jump table of states), slot 14 (0x44D200), slot 17 (0x452DF0). */
 #include "s4.h"
 #include "game/EntityConstants.hpp"
 #include "game/roles/settlers/CGeologistRole.hpp"
@@ -113,6 +114,38 @@ game::movement::CWalking *CGeologistRole::CreateWalk(game::simulation::ObjectBas
     game::movement::CWalking *walk = game::movement::CWalking::Create(0, kind);
     walk->SetPosition(-1, 0); /* slot 2 (0x523A20), the same function in all five walker vtables: a direct call */
     return walk;
+}
+
+/* 0x44CD50 (virtual slot 3; thiscall, one argument: the settler; ret 4): the queue reset (see the header) */
+void CGeologistRole::ResetQueue(game::simulation::ObjectBase *settler)
+{
+    ((void (CC_CDECL *)(void *))(uintptr_t)0x00526010)(settler);
+    game::simulation::MovingEntity &mover = MovingOf(settler);
+    if (queue.size != 0) {
+        mover.word48 = 0xFFFF;
+        mover.taskList = &queue;
+    }
+    mover.task = (mover.taskList != nullptr) ? mover.taskList->sentinel->next : nullptr;
+    if (byteC != 0) {
+        do {
+            mover.task = mover.task->next;
+            byteC--;
+        } while (byteC != 0);
+    }
+    field50 = GEOLOGIST_FIELD50_WALK;
+}
+
+/* 0x44D1B0 (virtual slot 9; thiscall, one argument: the settler; ret 4): the step after a release (see the header) */
+void CGeologistRole::ReleaseStep(game::simulation::ObjectBase *settler)
+{
+    game::simulation::MovingEntity &mover = MovingOf(settler);
+    mover.task = mover.task->next;
+    game::tasks::EntityTaskList *record = mover.taskList;
+    /* bug of the original kept: the sentinel is read before the queue ref is tested, so a 0 ref crashes here */
+    game::tasks::EntityTaskNode *sentinel = record->sentinel;
+    if (mover.task == sentinel)
+        mover.task = (record != nullptr) ? sentinel->next : nullptr;
+    LogicStep(settler);
 }
 
 /* 0x452D90 (thiscall, no arguments; ret 0) */
@@ -219,6 +252,18 @@ CC_THISCALL uint32_t S4R_CGeologistRole_ClearFlags(game::roles::settlers::CGeolo
     auto result = self->ClearFlags(bits);
     S4R_NO_TAIL_JUMP();
     return result;
+}
+
+CC_THISCALL void S4R_CGeologistRole_ResetQueue(game::roles::settlers::CGeologistRole *self, game::simulation::ObjectBase *settler)
+{
+    self->ResetQueue(settler);
+    S4R_NO_TAIL_JUMP();
+}
+
+CC_THISCALL void S4R_CGeologistRole_ReleaseStep(game::roles::settlers::CGeologistRole *self, game::simulation::ObjectBase *settler)
+{
+    self->ReleaseStep(settler);
+    S4R_NO_TAIL_JUMP();
 }
 
 /* 0x44C960 (thiscall, one argument: the flags; ret 4; returns this): virtual slot 2, the scalar deleting destructor. The body

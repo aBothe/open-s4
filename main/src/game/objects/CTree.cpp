@@ -14,6 +14,7 @@
 #include "game/simulation/CDecoObjects.hpp"
 #include "game/objects/CDecoObject.hpp"
 #include "resources/CGfxManager.hpp"
+#include "resources/CSoundManager.hpp"
 #include "game/map/Landscape.hpp"
 #include "game/objects/DrawRecordConstants.hpp"
 #include "game/CGameClock.hpp"
@@ -155,6 +156,107 @@ void *game::simulation::CTree::Tick()
     const uint32_t drawFlag = ((flags & (ObjectFlags::Visible | ObjectFlags::Hidden)) == ObjectFlags::Visible) ? 1u : 0u;
     GAME_VAR(uint8_t, draw::kFlag) = (uint8_t)drawFlag;
     return reinterpret_cast<void *>(uintptr_t(draw::kRecordBlock));
+}
+
+namespace {
+
+/* the dword at +0x4C (the header has a word there; the original reads and writes a dword) */
+int32_t &Counter4C(void *obj)
+{
+    return *reinterpret_cast<int32_t *>(reinterpret_cast<uint8_t *>(obj) + 0x4C);
+}
+
+/* adds to the counter at +0x4C (unsigned add, as the original) and returns the new value for the signed compares */
+int32_t AddCounter4C(void *obj, uint32_t add)
+{
+    int32_t &counter = Counter4C(obj);
+    counter = static_cast<int32_t>(static_cast<uint32_t>(counter) + add);
+    return counter;
+}
+
+/* the view object at 0x66063C (CFogging): its virtual slot 8 (+0x20) with (x, y); the bool is in al (callee cleans) */
+bool FogCellTest(int32_t x, int32_t y)
+{
+    void *fog = GAME_VAR(void *, 0x0066063C);
+    void **vtbl = *reinterpret_cast<void ***>(fog);
+    return ((bool (CC_THISCALL *)(void *, int32_t, int32_t))(uintptr_t)vtbl[8])(fog, x, y);
+}
+
+} /* namespace */
+
+/* 0x412FB0 (thiscall, no arguments; ret 0; virtual slot 25): see CTree.hpp. The state index table and the case targets are the
+   original's. Only the state-3 path of states 0 to 2 and the removal path of state 10 return before the registration with 0x1F;
+   state 4 returns after the sound. */
+void game::simulation::CTree::LogicUpdate()
+{
+    CDecoObject *deco = reinterpret_cast<CDecoObject *>(this);
+    const uint8_t state = deco->flag49;
+    switch (state) {
+    case 0:
+    case 1:
+    case 2:
+        if (AddCounter4C(this, 1u) >= 0x28) {
+            Counter4C(this) = 0;
+            const uint8_t next = static_cast<uint8_t>(state + 1);
+            deco->flag49 = next;
+            const uint32_t job = S4R_GfxSeqJob5(resources::CGfxManager::Current(), (int)type);
+            deco->word26 = (uint16_t)(job + next);
+            if (next == 3) {
+                /* the cell's level byte becomes 0x71 (x plus y times the map size), then the cell marks */
+                const game::map::Landscape land = game::map::Landscape::Get();
+                land.LevelBytes()[pos.X() + pos.Y() * land.Size()] = 0x71;
+                CDecoObjects::Instance().SetCellMarks(pos.X(), pos.Y(), (int)type, 0);
+                return;
+            }
+        }
+        break;
+    case 4: {
+        const uint8_t next = static_cast<uint8_t>(state + 1);
+        deco->flag49 = next;
+        Counter4C(this) = 0;
+        deco->byte24 = 0;
+        const uint32_t job = S4R_GfxSeqJob5(resources::CGfxManager::Current(), (int)type);
+        deco->word26 = (uint16_t)(job + next);
+        deco->byte4A = (uint8_t)S4R_GfxObjectFrames(resources::CGfxManager::Current(), deco->word26);
+        if (FogCellTest(pos.X(), pos.Y()))
+            S4R_CSoundManager_PlaySoundFXAt(GAME_VAR(resources::CSoundManager *, 0x00A32A20), 0x60, pos.X(), pos.Y(), 0);
+        return;
+    }
+    case 9:
+        if (AddCounter4C(this, 1u) >= 2) {
+            const uint8_t next = static_cast<uint8_t>(state + 1);
+            Counter4C(this) = 0;
+            deco->byte24 = 0;
+            deco->flag49 = next;
+            const uint32_t job = S4R_GfxSeqJob5(resources::CGfxManager::Current(), (int)type);
+            deco->byte4A = 1;
+            deco->word26 = (uint16_t)(job + next);
+        }
+        break;
+    case 10:
+        if (AddCounter4C(this, 1u) >= 2) {
+            deco->byte24 = static_cast<uint8_t>(deco->byte24 + 1);
+            Counter4C(this) = 0;
+            const uint32_t frames = S4R_GfxObjectFrames(resources::CGfxManager::Current(), deco->word26);
+            const int32_t limit = static_cast<int32_t>(frames) - 1;
+            if (static_cast<int32_t>(deco->byte24) > limit) {
+                /* the object is removed: the deco manager's removal (0x40EA10, thiscall, the id) */
+                ((void (CC_THISCALL *)(void *, int))0x0040EA10)(&CDecoObjects::Instance(), (int)id);
+                return;
+            }
+        }
+        break;
+    default:
+        /* states 3, 5 to 8 and above 10 do nothing */
+        return;
+    }
+    RegisterForLogicUpdate(0x1F);
+}
+
+void CC_THISCALL S4R_CTree_LogicUpdate(game::simulation::CTree *self)
+{
+    self->LogicUpdate();
+    S4R_NO_TAIL_JUMP();
 }
 
 void *CC_THISCALL S4R_CTree_Tick(game::simulation::CTree *self)

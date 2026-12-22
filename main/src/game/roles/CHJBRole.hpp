@@ -5,12 +5,23 @@
 
 #include "msvc6.h"
 
+namespace game::simulation {
+class ObjectBase;
+}
+
 class CHJBRole {
 public:
     /* +0: the vtable pointer (0x5C768C, RTTI offset 0) */
     uintptr_t vtable;
     uint8_t  pad04[0x12 - 0x04];
     uint16_t word12;    /* +0x12: the id of the object whose health Slot17 reads (ISettlerRole's word12 is at the same offset) */
+
+    /* 0x44E690 (thiscall, one argument: the settler; ret 4): the entry of the vtable 0x5C768C at slot 3 (by the vtable window of
+       findptr; the header's older slot numbers are not checked). When the settler is not null, 0x45B710 runs on this with the
+       settler (its shared goal setter, by address). Then, unless the settler's flag 0x04000000 (OutOfAction) is set, the global
+       0x72C41C gets the settler's owner nibble (byte +0x20 >> 4), the global 0x629BC8 gets its id (word +0x08), and the virtual
+       slot 0 of the object at the global pointer 0x629BCC runs with no argument. The name is a guess. */
+    void Slot3(game::simulation::ObjectBase *settler);
 
     /* 0x44E4A0 (thiscall, no arguments, ret; virtual slot 39): returns true. The name is a guess from the slot. */
     bool Slot39();
@@ -36,6 +47,7 @@ public:
 };
 
 /* the hook entries (thiscall) */
+void CC_THISCALL S4R_CHJBRole_Slot3(CHJBRole *self, game::simulation::ObjectBase *settler); /* 0x44E690 */
 bool CC_THISCALL S4R_CHJBRole_Slot39(CHJBRole *self);
 int32_t CC_THISCALL S4R_CHJBRole_Slot6(CHJBRole *self);
 int32_t CC_THISCALL S4R_CHJBRole_Slot17(CHJBRole *self, int32_t amount);

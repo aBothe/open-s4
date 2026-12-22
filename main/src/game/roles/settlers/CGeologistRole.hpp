@@ -2,7 +2,8 @@
    The object is 0x54 bytes (the factory at 0x456081 pushes 0x54): the 0x30 bytes of ISettlerRole, then the fields below.
    The flag word at +0x2C (not named by ISettlerRole) is read and set by the flag functions (slots 23 to 26).
    Only part of the role is rebuilt: the list at +0x34 (the constructor and the stream constructor Load are rebuilt; the
-   destructor body 0x44C980 and the save 0x44CBD0 are original) and the state machines (slots 3, 7, 9, 10, 14, 17) are still the original code.
+   destructor body 0x44C980 and the save 0x44CBD0 are original), the queue reset (slot 3) and the release step (slot 9) are rebuilt,
+   and the state machines (slots 7, 10, 14, 17) are still the original code.
    The layout of the list and the counters is from the constructor and the save: see the notes in the .cpp. */
 #ifndef S4R_CGEOLOGISTROLE_HPP
 #define S4R_CGEOLOGISTROLE_HPP
@@ -47,6 +48,17 @@ public:
     /* 0x44CE10 (thiscall, one argument: the settler; ret 4; returns the walk): virtual slot 5, a walk of type 0 for the
        settler's kind (byte +0x20 >> 4), started with (-1, 0) through the walk's virtual slot 2 */
     game::movement::CWalking *CreateWalk(game::simulation::ObjectBase *settler);
+
+    /* 0x44CD50 (virtual slot 3; thiscall, one argument: the settler; ret 4): the queue reset. The settler's walk registration
+       (0x526010, cdecl), then, when this role's queue has entries, the settler's mark word +0x48 = 0xFFFF and its queue ref +0x58
+       = &queue; the settler's cursor +0x5C becomes the first node (or 0 when the queue ref is 0), moved on by byteC nodes, and
+       byteC ends at 0. Field +0x50 becomes 0xC1. */
+    void ResetQueue(game::simulation::ObjectBase *settler);
+
+    /* 0x44D1B0 (virtual slot 9; thiscall, one argument: the settler; ret 4): the step after a release. The settler's cursor (+0x5C)
+       moves to the next node; at the sentinel it goes to the first node when the queue ref (+0x58) is set, else 0. Then the
+       logic step (virtual slot 10, 0x44CF40, not rebuilt) runs with the settler. */
+    void ReleaseStep(game::simulation::ObjectBase *settler);
 
     /* 0x452D90 (thiscall, no arguments; ret 0): virtual slot 23, the flag word at +0x2C */
     uint32_t Flags();
@@ -106,5 +118,7 @@ uint32_t CC_THISCALL S4R_CGeologistRole_SetFlags(game::roles::settlers::CGeologi
 uint32_t CC_THISCALL S4R_CGeologistRole_AddFlags(game::roles::settlers::CGeologistRole *self, uint32_t bits);
 uint32_t CC_THISCALL S4R_CGeologistRole_ClearFlags(game::roles::settlers::CGeologistRole *self, uint32_t bits);
 game::roles::settlers::CGeologistRole *CC_THISCALL S4R_CGeologistRole_ScalarDeleting(game::roles::settlers::CGeologistRole *self, unsigned flags); /* 0x44C960 */
+void CC_THISCALL S4R_CGeologistRole_ResetQueue(game::roles::settlers::CGeologistRole *self, game::simulation::ObjectBase *settler); /* 0x44CD50, ret 4 */
+void CC_THISCALL S4R_CGeologistRole_ReleaseStep(game::roles::settlers::CGeologistRole *self, game::simulation::ObjectBase *settler); /* 0x44D1B0, ret 4 */
 
 #endif

@@ -38,3 +38,14 @@ uint32_t CC_THISCALL S4R_CTrojanWarShip_ReturnKindWord(game::simulation::CTrojan
 {
     return self->ReturnKindWord();
 }
+
+void game::simulation::CTrojanWarShip::Save(msvc6::OStream &stream)
+{
+    reinterpret_cast<game::simulation::CWarShip *>(this)->SaveKindRecord(stream);
+}
+
+void CC_THISCALL S4R_CTrojanWarShip_Save(game::simulation::CTrojanWarShip *self, msvc6::OStream *stream)
+{
+    self->Save(*stream);
+    S4R_NO_TAIL_JUMP();
+}

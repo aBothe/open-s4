@@ -134,6 +134,86 @@ void *game::simulation::CPlant::Tick()
     return reinterpret_cast<void *>(uintptr_t(draw::kRecordBlock));
 }
 
+namespace {
+
+/* the dword at +0x4C (the header has a word there; the original reads and writes a dword) */
+int32_t &Counter4C(void *obj)
+{
+    return *reinterpret_cast<int32_t *>(reinterpret_cast<uint8_t *>(obj) + 0x4C);
+}
+
+/* adds to the counter at +0x4C (unsigned add, as the original) and returns the new value for the signed compares */
+int32_t AddCounter4C(void *obj, uint32_t add)
+{
+    int32_t &counter = Counter4C(obj);
+    counter = static_cast<int32_t>(static_cast<uint32_t>(counter) + add);
+    return counter;
+}
+
+} /* namespace */
+
+/* 0x411EA0 (thiscall, no arguments; ret 0; virtual slot 25): see CPlant.hpp. */
+void game::simulation::CPlant::LogicUpdate()
+{
+    CDecoObject *deco = reinterpret_cast<CDecoObject *>(this);
+    const uint8_t state = deco->flag49;
+    switch (state) {
+    case 0:
+    case 1:
+    case 2:
+        if (AddCounter4C(this, 1u) >= 0x1E) {
+            Counter4C(this) = 0;
+            const uint8_t next = static_cast<uint8_t>(state + 1);
+            deco->flag49 = next;
+            const uint32_t job = S4R_GfxSeqJob5(resources::CGfxManager::Current(), (int)type);
+            deco->word26 = (uint16_t)(job + next);
+            if (next == 3) {
+                AddFlag(ObjectFlags::Bit25);
+                CDecoObjects::Instance().SetCellMarks(pos.X(), pos.Y(), (int)type, 0);
+                return;
+            }
+        }
+        /* 0x411F2E: with bit 0x00100000 the registration takes a delay from the anchor word at 0x5D78A8 + 8 */
+        if (HasFlag(ObjectFlags::Bit20)) {
+            const int32_t anchor = *reinterpret_cast<int32_t *>(GAME_VAR(uint8_t *, 0x005D78A8) + 8);
+            const int32_t delay = static_cast<int32_t>(static_cast<uint32_t>(anchor) * 31u + 0x7Fu) >> 8;
+            RegisterForLogicUpdate(delay);
+            return;
+        }
+        RegisterForLogicUpdate(0x1F);
+        return;
+    case 4:
+    case 5:
+        if (AddCounter4C(this, 1u) < 0x1E)
+            break;
+        if (type == 0xD1 || type == 0xD2) {
+            /* 0x411FB8: the object is removed (0x40EA10) */
+            ((void (CC_THISCALL *)(void *, int))0x0040EA10)(&CDecoObjects::Instance(), (int)id);
+            return;
+        }
+        deco->byte24 = static_cast<uint8_t>(deco->byte24 + 1);
+        Counter4C(this) = 0;
+        {
+            const uint32_t frames = S4R_GfxObjectFrames(resources::CGfxManager::Current(), deco->word26);
+            if (static_cast<uint32_t>(deco->byte24) >= frames) {
+                ((void (CC_THISCALL *)(void *, int))0x0040EA10)(&CDecoObjects::Instance(), (int)id);
+                return;
+            }
+        }
+        break;
+    default:
+        /* state 3 and the states above 5 do nothing */
+        return;
+    }
+    RegisterForLogicUpdate(0x1F);
+}
+
+void CC_THISCALL S4R_CPlant_LogicUpdate(game::simulation::CPlant *self)
+{
+    self->LogicUpdate();
+    S4R_NO_TAIL_JUMP();
+}
+
 void *CC_THISCALL S4R_CPlant_Tick(game::simulation::CPlant *self)
 {
     void *result = self->Tick();

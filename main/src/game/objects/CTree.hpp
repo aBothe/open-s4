@@ -48,6 +48,13 @@ public:
        moves while flag49 is not 10. The kind byte of the draw record is the object's kind when flag49 is 3, else 0x10.
        Returns the draw record's address. The name is a guess. */
     void *Tick();
+    /* 0x412FB0 (thiscall, no arguments; ret 0; virtual slot 25): the logic update of a tree. The state byte at +0x49 selects the case
+       (index table 0x413194, targets 0x413180): states 0 to 2 count the dword at +0x4C up to 0x28, then advance the state and set
+       word26 to the sequence job plus the new state; state 3 is then the cell: the level byte of the cell gets 0x71 and the cell
+       marks are set (0x40FC10), no registration. State 4 advances, and when the fog test (the object at 0x66063C, virtual slot 8,
+       with x and y) holds, plays the sound 0x60 at the position (0x4F35F0). States 9 and 10 count up to 2 (state 10 removes the
+       object (0x40EA10) when the byte at +0x24 exceeds the frame count less one). Other states do nothing. Name is a guess. */
+    void LogicUpdate();
 };
 
 }
@@ -62,5 +69,6 @@ void CC_THISCALL S4R_CTree_Destruct(game::simulation::CTree *self);
 void CC_THISCALL S4R_CTree_AdvanceStage(game::simulation::CTree *self, int32_t unused); /* 0x4131A0 */
 void CC_THISCALL S4R_CTree_ForwardStep(game::simulation::CTree *self, int32_t unused); /* 0x413220 */
 void *CC_THISCALL S4R_CTree_Tick(game::simulation::CTree *self); /* 0x412F20 */
+void CC_THISCALL S4R_CTree_LogicUpdate(game::simulation::CTree *self); /* 0x412FB0 */
 
 #endif

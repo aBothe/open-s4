@@ -33,6 +33,12 @@ public:
        difference moves the counter at +0x24 modulo the period at +0x4A; then the draw record 0x732C98 is filled and returned.
        The name is a guess. */
     void *Tick();
+    /* 0x411810 (thiscall, no arguments; ret 0; virtual slot 25): the logic update of a mushroom. The state byte at +0x49 (above 4
+       does nothing) selects the case (jump table 0x4118EC). States 0 to 2 count the dword at +0x4C up to 5, then advance the state
+       and set word26 to the sequence job plus the new state; state 3 sets the cell marks (0x40FC10) and returns without the
+       registration; state 3 reached by the counter zeroes +0x4C; state 4 counts the byte at +0x24 and removes the object (0x40EA10)
+       at the frame count. Name is a guess. */
+    void LogicUpdate();
 };
 
 }
@@ -44,5 +50,6 @@ int32_t CC_THISCALL S4R_CMushroom_ReturnOne(game::simulation::CMushroom *self, i
 void CC_THISCALL S4R_CMushroom_Destruct(game::simulation::CMushroom *self);
 void CC_THISCALL S4R_CMushroom_AdvanceFrames(game::simulation::CMushroom *self, int32_t unused);
 void *CC_THISCALL S4R_CMushroom_Tick(game::simulation::CMushroom *self); /* 0x411790 */
+void CC_THISCALL S4R_CMushroom_LogicUpdate(game::simulation::CMushroom *self); /* 0x411810 */
 
 #endif

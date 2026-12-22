@@ -341,6 +341,25 @@ void game::simulation::CPile::QueueStep(int objectId)
     }
 }
 
+/* 0x41A890 (thiscall, one argument: the object id; ret 4; virtual slot 16): see CPile.hpp. The original takes the argument from
+   [esp+4], passes the sub-record (this + 0x5C) to 0x41BB10 and branches on the signed result: below 0 gives 0x41A620 with the
+   negated value, above 0 gives 0x41A670 (no argument), 0 does nothing. */
+void game::simulation::CPile::QueueStepSlot16(int32_t objectId)
+{
+    const int32_t value = ((int32_t(CC_THISCALL *)(void *, int32_t))0x0041BB10u)(subRecord, objectId);
+    if (value < 0) {
+        ((void(CC_THISCALL *)(void *, int32_t))0x0041A620u)(this, static_cast<int32_t>(0u - static_cast<uint32_t>(value)));
+    } else if (value > 0) {
+        ((void(CC_THISCALL *)(void *))0x0041A670u)(this);
+    }
+}
+
+void CC_THISCALL S4R_CPile_QueueStepSlot16(game::simulation::CPile *self, int32_t objectId)
+{
+    self->QueueStepSlot16(objectId);
+    S4R_NO_TAIL_JUMP();
+}
+
 /* 0x41A2A0 (thiscall, one argument; ret 4) */
 void CC_THISCALL S4R_CPile_WriteImageRecord(game::simulation::CPile *self, int32_t *record)
 {

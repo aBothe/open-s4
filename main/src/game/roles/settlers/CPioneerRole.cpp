@@ -391,6 +391,26 @@ void CC_THISCALL S4R_CPioneerRole_ReregisterAndPopQueue(game::roles::settlers::C
     S4R_NO_TAIL_JUMP();
 }
 
+/* 0x451600 (virtual slot 9; thiscall, one argument: the settler; ret 4): the step after a release (see the header). Its listing
+   is the same as the geologist's 0x44D1B0 (CGeologistRole::ReleaseStep); the sentinel is read before the queue ref is tested. */
+void game::roles::settlers::CPioneerRole::ReleaseStep(game::simulation::ObjectBase *settler)
+{
+    game::simulation::MovingEntity &mover = MovingOf(settler);
+    mover.task = mover.task->next;
+    game::tasks::EntityTaskList *record = mover.taskList;
+    game::tasks::EntityTaskNode *sentinel = record->sentinel;
+    if (mover.task == sentinel)
+        mover.task = (record != nullptr) ? sentinel->next : nullptr;
+    LogicStep(settler);
+}
+
+/* 0x451600: thunk to CPioneerRole::ReleaseStep (thiscall, ret 4) */
+void CC_THISCALL S4R_CPioneerRole_ReleaseStep(game::roles::settlers::CPioneerRole *self, game::simulation::ObjectBase *settler)
+{
+    self->ReleaseStep(settler);
+    S4R_NO_TAIL_JUMP();
+}
+
 /* walker type of the pioneer (the first argument of 0x5257F0) */
 #define PIONEER_WALKER_TYPE 0
 

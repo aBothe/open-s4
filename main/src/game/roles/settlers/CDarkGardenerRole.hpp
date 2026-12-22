@@ -3,10 +3,9 @@
    at +0x34. The role is constructed inline by the role factory at 0x456250 (the sentinel node, 0x20 bytes, is allocated
    there; the object size is not found yet).
    Rebuilt: the queue step (virtual slot 9, 0x446FD0), the queue reset (slot 3, 0x446BA0), the start of a job (slot 11,
-   0x446C00), the task creation (slot 5, 0x446C50) and the type id (slot 18, 0x446880). The release is the base release
+   0x446C00), the task creation (slot 5, 0x446C50), the state switch (slot 7, 0x446C80) and the type id (slot 18, 0x446880). The release is the base release
    0x459470 (virtual slot 16 of this vtable, no own function).
-   Still the original code: the logic step (slot 10, 0x446D80), the goal handler (slot 14, 0x447020), the state switch of
-   slot 7 (0x446C80), the slots 0 (0x446890) and 1 (0x446A10), and the constructor and the destructor body 0x4467E0
+   Still the original code: the logic step (slot 10, 0x446D80), the goal handler (slot 14, 0x447020), the slots 0 (0x446890) and 1 (0x446A10), and the constructor and the destructor body 0x4467E0
    (the scalar deleting destructor, slot 2, 0x4468A0, is rebuilt). */
 #ifndef S4R_CDARKGARDENERROLE_HPP
 #define S4R_CDARKGARDENERROLE_HPP
@@ -49,6 +48,12 @@ public:
        0x4467E0 is still the original (EH frame, called by address); the object is freed only when bit 0 of the flags is set. */
     CDarkGardenerRole *ScalarDeleting(unsigned flags);
 
+    /* 0x446C80 (thiscall, one argument: the settler; ret 4). Virtual slot 7: the state switch of the logic. State 6: the
+       settler's step byte (+0x45) is cleared and BaseStep runs. State 0x1F: ReleaseStep. State 0x10: when the target (dword40,
+       dword44) is set and the cell test 0x40E730 is true, 0x40E8D0 runs with it and the target is cleared after the walker call;
+       then the manager at 0x64F0C0 (slot 3) gets the settler's position, then ReleaseStep. Other states log (0x4F69B0). */
+    void StateSwitch(game::simulation::ObjectBase *settler);
+
     /* the role's own fields from +0x30 (a nested struct keeps the class standard-layout for offsetof: the base already has
        data members). The queue struct the settler points to is at +0x2C (ISettlerRole::byte2C is its flag byte). */
     struct Fields {
@@ -82,6 +87,7 @@ void CC_THISCALL S4R_CDarkGardenerRole_Start(game::roles::settlers::CDarkGardene
 void *CC_THISCALL S4R_CDarkGardenerRole_NewTask(game::roles::settlers::CDarkGardenerRole *self, game::simulation::ObjectBase *settler);
 int CC_THISCALL S4R_CDarkGardenerRole_TypeId(game::roles::settlers::CDarkGardenerRole *self);
 int32_t CC_THISCALL S4R_CDarkGardenerRole_ReturnGlobal6294DC(game::roles::settlers::CDarkGardenerRole *self);
+void CC_THISCALL S4R_CDarkGardenerRole_StateSwitch(game::roles::settlers::CDarkGardenerRole *self, game::simulation::ObjectBase *settler); /* 0x446C80 */
 game::roles::settlers::CDarkGardenerRole *CC_THISCALL S4R_CDarkGardenerRole_ScalarDeleting(game::roles::settlers::CDarkGardenerRole *self, unsigned flags); /* 0x4468A0 */
 
 #endif

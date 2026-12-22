@@ -1,4 +1,4 @@
-/* CBarrackRole.cpp - CBarrackRole (CBarrackRole.hpp): 0x41D6E0 (slot 2, the scalar deleting destructor), 0x41D700 (its body),
+/* CBarrackRole.cpp - CBarrackRole (CBarrackRole.hpp): 0x41E030 (slot 5), 0x41D6E0 (slot 2, the scalar deleting destructor), 0x41D700 (its body),
    0x41D6A0 (slot 0), 0x41D6B0 (slot 10), 0x41D6C0 (slot 11), 0x41D680 (slot 17), 0x41DAF0 (slot 19), 0x41E3B0 (slot 20),
    0x41D6D0 (slot 23), 0x41D690 (slot 28), 0x41D920 (slot 7, the footprint lookup), 0x41D850 (slot 1, the dump).
    Not rebuilt: see the header. */
@@ -9,6 +9,7 @@
 #include "game/roles/IBuildingRole.hpp"
 #include "game/objects/ObjectBase.hpp"
 #include "game/simulation/CObjectList.hpp"
+#include "game/objects/CPile.hpp"
 
 /* game globals and original functions */
 #define BARRACK_TYPE_ID        GAME_VAR(int, 0x00628138)                /* the role's type id (slot 0) */
@@ -219,5 +220,28 @@ CC_THISCALL int S4R_CBarrackRole_ReturnConstSlot28(game::roles::buildings::CBarr
 CC_THISCALL void S4R_CBarrackRole_SelectFootprint(game::roles::buildings::CBarrackRole *self, game::simulation::ObjectBase *obj)
 {
     self->SelectFootprint(obj);
+    S4R_NO_TAIL_JUMP();
+}
+
+/* 0x41E030 (thiscall, two arguments: the object, the out block; ret 8): virtual slot 5 (see the header) */
+void game::roles::buildings::CBarrackRole::Slot5(game::simulation::ObjectBase *obj, void *out)
+{
+    RunBaseStep(obj);
+    StoreBuildingImage(obj, out, obj->type);
+
+    /* the pile records: the ids of the vector, the cursor starts at out + 0x218 and moves 16 bytes per written record */
+    uint8_t *cursor = static_cast<uint8_t *>(out) + 0x218;
+    for (uint32_t i = 0; ids != nullptr && i < static_cast<uint32_t>(idsEnd - ids); ++i) {
+        game::simulation::CPile *pile = reinterpret_cast<game::simulation::CPile *>(game::simulation::CObjectList::Instance()[ids[i]]);
+        if (pile->byte49 == 1) {
+            pile->WriteImageRecord(reinterpret_cast<int32_t *>(cursor));
+            cursor += 0x10;
+        }
+    }
+}
+
+CC_THISCALL void S4R_CBarrackRole_Slot5(game::roles::buildings::CBarrackRole *self, game::simulation::ObjectBase *obj, void *out)
+{
+    self->Slot5(obj, out);
     S4R_NO_TAIL_JUMP();
 }

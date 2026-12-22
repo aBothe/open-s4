@@ -67,6 +67,13 @@ public:
        the deco pool (0x40E9A0, boundary, not rebuilt) with the position and clears the dword at +0x2C; then the queue step
        (slot 9) runs with the settler. Calls the object's SubHealth through its slot 8. */
     void WorkStep(game::simulation::ObjectBase *settler);
+
+    /* 0x450850 (thiscall, one argument: the settler; ret 4). Virtual slot 8: the update of the settler's frame byte (+0x24)
+       (the name is from the trace text "MushroomfarmerRole - Update unknown task"). State 0x0D: frame = (word8 + frame) % the
+       byte at +0x07 (a division by zero when that byte is 0, as in the original). State 0x15: frame -= the byte at +0x08.
+       State 0x16: frame += the byte at +0x08; when the sum is not below the byte at +0x07, frame becomes 0. Other states:
+       the trace and nothing else. */
+    void Update(game::simulation::ObjectBase *settler);
 };
 
 }
@@ -79,6 +86,7 @@ void CC_THISCALL S4R_CMushroomFarmerRole_QueueStep(game::roles::settlers::CMushr
 uint8_t CC_THISCALL S4R_CMushroomFarmerRole_Release(game::roles::settlers::CMushroomFarmerRole *self, game::simulation::ObjectBase *settler, int value);
 int CC_THISCALL S4R_CMushroomFarmerRole_TypeId(game::roles::settlers::CMushroomFarmerRole *self);
 void CC_THISCALL S4R_CMushroomFarmerRole_WorkStep(game::roles::settlers::CMushroomFarmerRole *self, game::simulation::ObjectBase *settler);
+void CC_THISCALL S4R_CMushroomFarmerRole_Update(game::roles::settlers::CMushroomFarmerRole *self, game::simulation::ObjectBase *settler); /* 0x450850 */
 int32_t CC_THISCALL S4R_CMushroomFarmerRole_ReturnGlobal629F40(game::roles::settlers::CMushroomFarmerRole *self);
 int32_t CC_THISCALL S4R_CMushroomFarmerRole_ReturnFalse(game::roles::settlers::CMushroomFarmerRole *self, int32_t unused);
 void CC_THISCALL S4R_CMushroomFarmerRole_ReregisterWalker(game::roles::settlers::CMushroomFarmerRole *self, void *walker); /* 0x4506B0 */

@@ -1,7 +1,7 @@
 /* CManakopterHallRole.cpp - CManakopterHallRole (CManakopterHallRole.hpp): 0x4314A0 (TypeId), 0x431510 (ScalarDeleting), 0x431620
    (DestroyBody), 0x4314D0 (Kind), 0x431740 (SetTableEntry), 0x4314E0 and 0x4314F0 (ReturnTrue, ReturnTrue11), 0x4314B0 and 0x4314C0
    (ReturnZero, slots 13 and 14), 0x431500 (NoOp23).
-   Not rebuilt (original code): the debug dump 0x431630, slot 3 0x4317F0, slot 5 0x431A10, slot 6 0x431780, slot 17 0x431AA0,
+   Also rebuilt: slot 5 0x431A10. Not rebuilt (original code): the debug dump 0x431630, slot 3 0x4317F0, slot 6 0x431780, slot 17 0x431AA0,
    slot 19 0x4317E0, slot 22 0x431A90 (see the header). */
 #include "s4.h"
 #include "msvc6.h"
@@ -197,6 +197,31 @@ void game::roles::buildings::CManakopterHallRole::Setup(game::simulation::Object
 CC_THISCALL void S4R_CManakopterHallRole_Setup(game::roles::buildings::CManakopterHallRole *self, game::simulation::ObjectBase *object)
 {
     self->Setup(object);
+    S4R_NO_TAIL_JUMP();
+}
+
+/* 0x431A10 (thiscall, two arguments: the object, the out block; ret 8): virtual slot 5 (see the header) */
+void game::roles::buildings::CManakopterHallRole::Slot5(game::simulation::ObjectBase *obj, void *out)
+{
+    soundSlots[5].rate = 3;
+    soundSlots[6].rate = 3;
+    RunBaseStep(obj);
+    if (active == 3) {
+        jobs[3].job = soundSlots[3].job;
+        jobs[3].counter = field194;
+    } else {
+        jobs[3].job = 0;
+        jobs[5].counter = 0;
+        jobs[6].counter = 0;
+    }
+    jobs[0].job = soundSlots[0].job;
+    jobs[0].counter = field17C;
+    StoreBuildingImage(obj, out, obj->type);
+}
+
+CC_THISCALL void S4R_CManakopterHallRole_Slot5(game::roles::buildings::CManakopterHallRole *self, game::simulation::ObjectBase *obj, void *out)
+{
+    self->Slot5(obj, out);
     S4R_NO_TAIL_JUMP();
 }
 

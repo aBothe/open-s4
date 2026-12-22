@@ -42,6 +42,13 @@ public:
     /* 0x411E20 (thiscall, no arguments; ret 0; virtual slot 5): the tick. As CHive::Tick (0x410F40), but the counter at +0x24 only
        moves while the flag byte at +0x49 is below 4. The name is a guess. */
     void *Tick();
+    /* 0x411EA0 (thiscall, no arguments; ret 0; virtual slot 25): the logic update of a plant. The state byte at +0x49 selects the
+       case (jump table 0x411FD8); state 3 and states above 5 do nothing. States 0 to 2 count the dword at +0x4C up to 0x1E: then
+       the state advances, word26 is the sequence job plus the new state; state 3 sets bit 0x02000000, sets the cell marks
+       (0x40FC10) and returns. Otherwise, with bit 0x00100000 of the flags, the registration takes the delay (the anchor word of
+       0x5D78A8 times 31, plus 127, shifted by 8); without it the registration is 0x1F. States 4 and 5 count up to 0x1E, then remove
+       the object (0x40EA10) for the types 0xD1 and 0xD2 and when the byte at +0x24 reaches the frame count. Name is a guess. */
+    void LogicUpdate();
 };
 
 }
@@ -55,5 +62,6 @@ int32_t CC_THISCALL S4R_CPlant_ReturnByte4B(game::simulation::CPlant *self);
 void CC_THISCALL S4R_CPlant_Destruct(game::simulation::CPlant *self);
 void CC_THISCALL S4R_CPlant_AdvanceFrames(game::simulation::CPlant *self, uint8_t step); /* 0x411FF0 */
 void *CC_THISCALL S4R_CPlant_Tick(game::simulation::CPlant *self); /* 0x411E20 */
+void CC_THISCALL S4R_CPlant_LogicUpdate(game::simulation::CPlant *self); /* 0x411EA0 */
 
 #endif

@@ -9,7 +9,7 @@
 /* CSaboteurRole.cpp - CSaboteurRole (CSaboteurRole.hpp): 0x452940 (Construct), 0x452970 (TypeId), 0x452960 (Kind), 0x45CFF0 (CreateWalk),
    0x452980 (ScalarDeleting), 0x4529A0 (ResetVtable).
    0x452AC0 (BeginWalk, slot 11) is rebuilt too.
-   Not rebuilt (original code): the vtable 0x5C7F68 slots 0 to 5 (0x47B350, 0x45CD60, 0x45CFB0, 0x452BB0, 0x45CF80, 0x606C40),
+   Not rebuilt (original code): the vtable 0x5C7F68 slots 0 to 5 (0x47B350, 0x45CD60, 0x45CFB0, 0x452BB0, 0x606C40; 0x45CF80 is rebuilt as CSoldierRole::SecondarySlot4),
    the state functions (0x45B710, 0x45B8C0, 0x45BE40, 0x45C550, 0x45C1E0, 0x45C600, 0x45D010, 0x45D050,
    0x45D060), 0x452A60, 0x452AE0 and the walk / save functions of slots 6 to 38. */
 #include "s4.h"

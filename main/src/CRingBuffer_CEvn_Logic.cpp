@@ -55,6 +55,30 @@ bool CRingBuffer_CEvn_Logic::SavedHeadIsNotTail() const
     return savedHead != tail;
 }
 
+/* 0x4E72A0 (vtable slot 1; thiscall, one stack argument (the source entry); ret 4). The original computes the tail's entry
+ * address first, then tests (tail + 1) % capacity against the head; the copy reads source bytes 4 to 0x1F (the source must be
+ * readable: a null source faults on the first read, as in the original), and the tail is then set to (tail + 1) % capacity. */
+bool CRingBuffer_CEvn_Logic::PutTailEntry(const void *source)
+{
+    if ((tail + 1) % capacity == head)
+        return false;
+    uint8_t *const entry = reinterpret_cast<uint8_t *>(owned14) + tail * 0x20;
+    const uint8_t *const from = static_cast<const uint8_t *>(source);
+    for (uint32_t i = 4; i < 0x20; ++i)
+        entry[i] = from[i];
+    tail = (tail + 1) % capacity;
+    return true;
+}
+
+/* 0x4E7390 (vtable slot 6; thiscall, no arguments; ret 0): the entry at savedHead, then savedHead moves on modulo capacity. */
+void *CRingBuffer_CEvn_Logic::TakeSavedEntry()
+{
+    const uint32_t oldSaved = savedHead;
+    uint8_t *const entry = reinterpret_cast<uint8_t *>(owned14) + oldSaved * 0x20;
+    savedHead = (oldSaved + 1) % capacity;
+    return entry;
+}
+
 void *CC_THISCALL S4R_CRingBuffer_CEvn_Logic_DeletingDestructor(CRingBuffer_CEvn_Logic *self, uint8_t flags)
 {
     void *r = self->DeletingDestructor(flags);
@@ -86,6 +110,20 @@ void CC_THISCALL S4R_CRingBuffer_CEvn_Logic_SaveHead(CRingBuffer_CEvn_Logic *sel
 bool CC_THISCALL S4R_CRingBuffer_CEvn_Logic_SavedHeadIsNotTail(const CRingBuffer_CEvn_Logic *self)
 {
     const bool r = self->SavedHeadIsNotTail();
+    S4R_NO_TAIL_JUMP();
+    return r;
+}
+
+bool CC_THISCALL S4R_CRingBuffer_CEvn_Logic_PutTailEntry(CRingBuffer_CEvn_Logic *self, const void *source)
+{
+    const bool r = self->PutTailEntry(source);
+    S4R_NO_TAIL_JUMP();
+    return r;
+}
+
+void *CC_THISCALL S4R_CRingBuffer_CEvn_Logic_TakeSavedEntry(CRingBuffer_CEvn_Logic *self)
+{
+    void *r = self->TakeSavedEntry();
     S4R_NO_TAIL_JUMP();
     return r;
 }

@@ -131,6 +131,7 @@ public:
        word of the object's dword at +0x50 in *lowWord and its high word, signed, in *highWord; returns true. The original does not
        check for a missing object (the table entry is read as it is). */
     static bool Slot30(uint32_t unused, uint32_t id, uint32_t *lowWord, uint32_t *highWord);
+    static uint32_t Slot81(uint32_t id, uint32_t arg2);                                           /* 0x4FAEA0 (slot 81, stdcall, ret 8): the role of a building object, through 0x43AE10 */
     static bool Slot52(const void *object, int32_t value, uint32_t x, uint32_t y, uint32_t radius);  /* 0x4F9F20 (slot 52, ret 0x14) */
     static void *Slot82(uint32_t argument);                                                       /* 0x4FBF20 (slot 82, ret 4): GetConfig */
     static bool Slot49(const void *object, uint32_t x, uint32_t y);                                /* 0x4F9CD0 (slot 49, ret 0xC) */
@@ -276,6 +277,7 @@ uint32_t CC_THISCALL S4R_CEcoManager_Slot14(game::ecosector::CEcoManager *self, 
 uint32_t CC_THISCALL S4R_CEcoManager_Slot17(game::ecosector::CEcoManager *self, uint32_t unused, uint32_t id); /* 0x4F8970 (slot 17, ret 8) */
 uint32_t CC_THISCALL S4R_CEcoManager_Slot23(game::ecosector::CEcoManager *self, uint32_t unused, uint32_t id); /* 0x4F8A70 (slot 23, ret 8) */
 bool CC_STDCALL S4R_CEcoManager_Slot30(uint32_t unused, uint32_t id, uint32_t *lowWord, uint32_t *highWord); /* 0x4F8E10 (slot 30, ret 0x10) */
+uint32_t CC_STDCALL S4R_CEcoManager_Slot81(uint32_t id, uint32_t arg2); /* 0x4FAEA0 (slot 81, stdcall, ret 8) */
 bool CC_THISCALL S4R_CEcoManager_Slot52(game::ecosector::CEcoManager *self, const void *object, int32_t value, uint32_t x, uint32_t y, uint32_t radius); /* 0x4F9F20 (slot 52, ret 0x14) */
 bool CC_THISCALL S4R_CEcoManager_Slot49(game::ecosector::CEcoManager *self, const void *object, uint32_t x, uint32_t y); /* 0x4F9CD0 (slot 49, ret 0xC) */
 bool CC_THISCALL S4R_CEcoManager_Slot50(game::ecosector::CEcoManager *self, const void *object, uint32_t x, uint32_t y); /* 0x4F9D30 (slot 50, ret 0xC) */

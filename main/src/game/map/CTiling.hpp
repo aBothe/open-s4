@@ -322,6 +322,35 @@ public:
     /* 0x51F5C0 (cdecl, two arguments (x, y), ret 0): UpdateEdgeFlag at (x, y), then at (x + dx, y + dy) for the six pairs
        of dwords at 0x5F7F68 (stride 8) */
     static void UpdateEdgeFlagsAround(int32_t x, int32_t y);
+
+    /* 0x520620 (thiscall, one unused stack argument, ret 4; vtable slot 20): reads only. Its loops write nothing but stack slots
+       (a value kept in the frame at esp+0x24 is never read), so the function has no effect; eax at every exit is the width minus 2
+       (the loop bound it leaves in eax), which the function returns. */
+    int32_t ProbeEdgeCells(int32_t unused);
+
+    /* 0x5226C0 (thiscall, two stack arguments (x, y), ret 8; vtable slot 3): when (x, y) is inside the grid border and the cell's
+       flag bit 0 is clear, sets it, calls 0x5227C0 (stdcall; pass 0) for the cell and (pass 1) for each of the 19 neighbours of
+       the table at 0x66E6EC, then UpdateEdgeFlagsAround (0x51F5C0) */
+    void ExcludeCellRing(int32_t x, int32_t y);
+
+    /* 0x522750 (thiscall, two stack arguments (x, y), ret 8; vtable slot 4): when (x, y) is inside and the cell's word at the
+       ship word table 0xA094C8 has (word & 0xC300) == 0xC000, sets bit 9 of the word and calls 0x5227C0 (pass 0) */
+    void SetCellBit9(int32_t x, int32_t y);
+
+    /* 0x5228D0 (thiscall, two stack arguments (x, y), ret 8; vtable slot 5): when (x, y) is inside, the cell's kind (byte +1 of its
+       record) is above 8 and its flag bit 0 is set, clears the bit and calls 0x522A40 (stdcall; pass 0) for the cell; then for each
+       of the 19 neighbours (x + dx, y + dy) (table 0x66E6EC) it calls 0x522A40 (pass 1) unless one of the 19 cells around that
+       neighbour, (x + dx + dx', y + dy + dy') with the same table, has bit 0 of the flag grid set; then UpdateEdgeFlagsAround */
+    void ClearExcludedCellRing(int32_t x, int32_t y);
+
+    /* 0x5229C0 (thiscall, two stack arguments (x, y), ret 8; vtable slot 6): when (x, y) is inside and the cell's word at 0xA094C8
+       is at least 0xC000 with bit 9 set, clears bit 9, and when the stored word & 0xCB00 is 0xC000 calls 0x522A40 (pass 0) */
+    void ClearCellBit9(int32_t x, int32_t y);
+
+    /* 0x523180 (thiscall, one unused stack argument, ret 4; vtable slot 19): calls 0x51FD20 (cdecl, no arguments), reads the
+       globals 0x9A4124 .. 0x9A4144 (before ResetTables clears some), calls slot 1 (ResetTables), then slot 0 (Init) with the
+       saved values and the sector flag 1 */
+    void ReinitFromGlobals(int32_t unused);
 };
 
 } /* namespace game::map */
@@ -374,5 +403,11 @@ uint32_t CC_CDECL S4R_CTiling_SectorOfEcoSector(int32_t ecoSector);             
 void CC_CDECL S4R_CTiling_Setup(int32_t width, void *cells, void *flags, void *extra);
 void CC_FASTCALL S4R_CTiling_ResetBlockTable(void *block);
 uint32_t CC_THISCALL S4R_CTiling_AllocateSlot(void *block, uint8_t flag);
+int32_t CC_THISCALL S4R_CTiling_ProbeEdgeCells(game::map::CTiling *self, int32_t unused);
+void CC_THISCALL S4R_CTiling_ExcludeCellRing(game::map::CTiling *self, int32_t x, int32_t y);
+void CC_THISCALL S4R_CTiling_SetCellBit9(game::map::CTiling *self, int32_t x, int32_t y);
+void CC_THISCALL S4R_CTiling_ClearExcludedCellRing(game::map::CTiling *self, int32_t x, int32_t y);
+void CC_THISCALL S4R_CTiling_ClearCellBit9(game::map::CTiling *self, int32_t x, int32_t y);
+void CC_THISCALL S4R_CTiling_ReinitFromGlobals(game::map::CTiling *self, int32_t unused);
 
 #endif

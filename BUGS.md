@@ -163,5 +163,7 @@ Found while rebuilding. Unless noted, the rebuilt code **keeps** the behaviour s
 | 158 | `CDonkeyRole` slot 17 (0x4485E0; `game/roles/settlers/CDonkeyRole.cpp`) | When the target id names an object that is not a settler, the pointer is set to null (0x44860A) and its byte +0x20 is then read (0x44860C): an access violation. | kept |
 | 159 | `CTradingBuildingRole` slots 8 and 11 (0x43C100, 0x4415A0; `game/roles/buildings/CTradingBuildingRole.cpp`) | The owner is set to null when it is not a building and is passed to `CBuilding::CellOfPoint4C` (0x420290) anyway. | kept |
 | 160 | `CFarmBuildingRole` slot 6 (0x42FE10; `game/roles/buildings/CFarmBuildingRole.cpp`) | The field +0x20 is stored twice in a row (from the record and from record + 8, 0x42FEFF and 0x42FF2E); the first store is dead. | kept |
+| 161 | `CMushroomFarmerRole` slot 8 (0x450850; `game/roles/settlers/CMushroomFarmerRole.cpp`) | The animation frame is taken modulo the byte at +0x07 of a record with `idiv` and no zero check (0x4508B3..0x4508B7): a zero byte faults with a division by zero. | kept |
+| 162 | `CEcoManager` slot 81 (0x4FAEA0; `game/ecosector/CEcoManager.cpp`) | A missing building, or one whose byte +0x0A is not 8, gives a null pointer whose +0x58 is then read (0x4FAEB5..0x4FAEBB). | kept |
 
 Where the rebuild itself differs from the original (not bugs of the game): [docs/rebuild-differences.md](docs/rebuild-differences.md).

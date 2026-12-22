@@ -103,6 +103,73 @@ void *game::simulation::CShadowHerb::Tick()
     return reinterpret_cast<void *>(uintptr_t(draw::kRecordBlock));
 }
 
+namespace {
+
+/* the goal finder (the global at 0x64F0C0, no RTTI class): its virtual slot 3 (+0x0C) with (x, y, 1). The callee cleans its
+   three arguments (the original pushes them and does not pop). */
+void CallFinderSlot3(int32_t x, int32_t y)
+{
+    void *finder = GAME_VAR(void *, 0x0064F0C0);
+    void **vtbl = *reinterpret_cast<void ***>(finder);
+    ((void (CC_THISCALL *)(void *, int32_t, int32_t, int32_t))(uintptr_t)vtbl[3])(finder, x, y, 1);
+}
+
+} /* namespace */
+
+/* 0x4124A0 (thiscall, no arguments; ret 0; virtual slot 25): see CShadowHerb.hpp. States 0 and 2 end with their own
+   registration (1, and the frame count); state 1 registers with 1 or with 0x1F; state 3 returns after the removal. */
+void game::simulation::CShadowHerb::LogicUpdate()
+{
+    CDecoObject *deco = reinterpret_cast<CDecoObject *>(this);
+    const uint8_t state = deco->flag49;
+    switch (state) {
+    case 0: {
+        deco->byte24 = 0;
+        const uint8_t next = static_cast<uint8_t>(state + 1);
+        deco->flag49 = next;
+        const uint32_t job = S4R_GfxSeqJob5(resources::CGfxManager::Current(), (int)type);
+        deco->word26 = (uint16_t)(job + next);
+        deco->byte4A = (uint8_t)S4R_GfxObjectFrames(resources::CGfxManager::Current(), deco->word26);
+        RegisterForLogicUpdate(1);
+        return;
+    }
+    case 1:
+        deco->byte24 = static_cast<uint8_t>(deco->byte24 + 1);
+        if (deco->byte24 < deco->byte4A) {
+            RegisterForLogicUpdate(1);
+            return;
+        }
+        deco->flag49 = static_cast<uint8_t>(state + 1);
+        CallFinderSlot3(pos.X(), pos.Y());
+        deco->byte24 = static_cast<uint8_t>(deco->byte24 - 1);
+        RegisterForLogicUpdate(0x1F);
+        return;
+    case 2: {
+        deco->byte24 = 0;
+        const uint8_t next = static_cast<uint8_t>(state + 1);
+        deco->flag49 = next;
+        const uint32_t job = S4R_GfxSeqJob5(resources::CGfxManager::Current(), (int)type);
+        deco->word26 = (uint16_t)(job + next - 1);
+        deco->byte4A = (uint8_t)S4R_GfxObjectFrames(resources::CGfxManager::Current(), deco->word26);
+        CallFinderSlot3(pos.X(), pos.Y());
+        RegisterForLogicUpdate(deco->byte4A);
+        return;
+    }
+    case 3:
+        /* the object is removed: the deco manager's removal (0x40EA10, thiscall, the id) */
+        ((void (CC_THISCALL *)(void *, int))0x0040EA10)(&CDecoObjects::Instance(), (int)id);
+        return;
+    default:
+        return;
+    }
+}
+
+void CC_THISCALL S4R_CShadowHerb_LogicUpdate(game::simulation::CShadowHerb *self)
+{
+    self->LogicUpdate();
+    S4R_NO_TAIL_JUMP();
+}
+
 void *CC_THISCALL S4R_CShadowHerb_Tick(game::simulation::CShadowHerb *self)
 {
     void *result = self->Tick();

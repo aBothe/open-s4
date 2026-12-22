@@ -7,6 +7,24 @@
 #include "game/EntityConstants.hpp"
 #include "game/roles/CHJBRole.hpp"
 #include "game/simulation/CObjectList.hpp"
+#include "game/objects/ObjectBase.hpp"
+#include "game/objects/ObjectFlags.hpp"
+
+/* 0x44E690 (thiscall, one argument: the settler; ret 4): see the header. The original's steps: a null settler returns at once;
+   0x45B710 (thiscall, one argument, ret 4; the shared goal setter, by address) runs first; then, unless the flag 0x04000000
+   is set, the three stores and the call of slot 0 of the object at 0x629BCC. */
+void CHJBRole::Slot3(game::simulation::ObjectBase *settler)
+{
+    if (settler == nullptr)
+        return;
+    ((void (CC_THISCALL *)(void *, game::simulation::ObjectBase *))0x0045B710)(this, settler);
+    if (settler->HasFlag(game::simulation::ObjectFlags::OutOfAction))
+        return;
+    GAME_VAR(uint32_t, 0x0072C41C) = static_cast<uint32_t>(settler->byte20 >> 4);
+    GAME_VAR(uint32_t, 0x00629BC8) = static_cast<uint32_t>(settler->id);
+    void *object = GAME_VAR(void *, 0x00629BCC);
+    ((void (CC_THISCALL *)(void *))VFUNC(object, 0))(object);
+}
 
 /* 0x44E4A0 (thiscall, no arguments; ret; virtual slot 39): returns true. */
 bool CHJBRole::Slot39()
@@ -39,6 +57,12 @@ int32_t CHJBRole::Slot17(int32_t amount)
         return 0;
     }
     return step < static_cast<int32_t>(health) ? step : static_cast<int32_t>(health) - 1;
+}
+
+void CC_THISCALL S4R_CHJBRole_Slot3(CHJBRole *self, game::simulation::ObjectBase *settler)
+{
+    self->Slot3(settler);
+    S4R_NO_TAIL_JUMP();
 }
 
 bool CC_THISCALL S4R_CHJBRole_Slot39(CHJBRole *self)

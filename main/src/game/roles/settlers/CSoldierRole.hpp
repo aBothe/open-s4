@@ -44,6 +44,15 @@ public:
        still the original and is called by address; the object is freed only when bit 0 of the flags is set. */
     CSoldierRole *ScalarDeleting(unsigned flags);
 
+    /* 0x45CF80 (thiscall on the mixin, one argument: the settler; ret 4): slot 4 of the secondary vtable 0x5C9664 (this is the
+       mixin at +0x30, so the primary object is this - 0x30). Calls the settler's RegisterForLogicUpdate(1) (0x470C70, hooked),
+       sets the settler's byte +0x46 to 0, then calls the primary object's virtual slot 9 with the settler. Static: it takes the
+       mixin, not the role. Also the slot 4 of the squad leader's and the saboteur's secondary vtables (through 0x45D520). */
+    static void SecondarySlot4(game::roles::CWarriorBehavior *sub, game::simulation::ObjectBase *settler);
+
+    /* the primary object (this - 0x30) of a secondary sub-object (the mixin at +0x30) */
+    static CSoldierRole *PrimaryOfSecondary(game::roles::CWarriorBehavior *sub);
+
     /* the fields after the base (0x30 bytes); meanings past the mixin and the list are not known */
     game::roles::CWarriorBehavior mixin;        /* +0x30: the warrior behaviour mixin (its vtable is replaced by 0x5C9664) */
     uint8_t  byte48;                            /* +0x48 */
@@ -75,5 +84,6 @@ int CC_THISCALL S4R_CSoldierRole_TypeId(game::roles::settlers::CSoldierRole *sel
 int CC_THISCALL S4R_CSoldierRole_Kind(game::roles::settlers::CSoldierRole *self);
 void *CC_THISCALL S4R_CSoldierRole_Load(game::roles::settlers::CSoldierRole *self, void *stream);
 game::roles::settlers::CSoldierRole *CC_THISCALL S4R_CSoldierRole_ScalarDeleting(game::roles::settlers::CSoldierRole *self, unsigned flags); /* 0x45B2B0 */
+void CC_THISCALL S4R_CSoldierRole_SecondarySlot4(game::roles::CWarriorBehavior *self, game::simulation::ObjectBase *settler); /* 0x45CF80 */
 
 #endif

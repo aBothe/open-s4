@@ -101,6 +101,46 @@ int CDarkGardenerRole::TypeId()
     return static_cast<int>(game::roles::SettlerRoleId::DARK_GARDENER);
 }
 
+/* 0x446C80 (thiscall, one argument: the settler; ret 4). Virtual slot 7: the state switch. The manager at 0x64F0C0 gets
+   slot 3 with (x, y, 0) of the settler's position in every path that reaches it; 0x40E730 and 0x40E8D0 are the cell calls
+   of the deco manager 0x682A38 (both ret 0x14, five arguments; the sixth push of the original is the saved ebp). */
+void CDarkGardenerRole::StateSwitch(game::simulation::ObjectBase *settler)
+{
+    if (state == 6) {
+        MovingOf(settler).stepRemaining = 0;
+        BaseStep(settler);
+        return;
+    }
+    if (state == 0x1F) {
+        ReleaseStep(settler);
+        return;
+    }
+    if (state != 0x10) {
+        /* the log line of the unknown state (cdecl: the format, then the state) */
+        ((void (CC_CDECL *)(const char *, ...))0x004F69B0)(reinterpret_cast<const char *>(0x00629500u), static_cast<int>(state));
+        return;
+    }
+
+    bool hit = false;
+    if (fields.dword40 != -1) {
+        hit = ((uint8_t (CC_THISCALL *)(void *, int, int, int, int, int))0x0040E730)(
+                  reinterpret_cast<void *>(0x00682A38), fields.dword40, fields.dword44, 0xD8, 0, 0) != 0;
+        if (hit) {
+            ((void (CC_THISCALL *)(void *, int, int, int, int, int))0x0040E8D0)(
+                reinterpret_cast<void *>(0x00682A38), fields.dword40, fields.dword44, 0xD8, 1, 1);
+        }
+    }
+
+    void *manager = *reinterpret_cast<void **>(0x0064F0C0u);
+    ((void (CC_THISCALL *)(void *, int, int, int))VFUNC(manager, 3))(
+        manager, settler->pos.X(), settler->pos.Y(), 0);
+    if (hit) {
+        fields.dword40 = -1;
+        fields.dword44 = -1;
+    }
+    ReleaseStep(settler);
+}
+
 }
 }
 }
@@ -129,6 +169,12 @@ CC_THISCALL void *S4R_CDarkGardenerRole_NewTask(game::roles::settlers::CDarkGard
 CC_THISCALL int S4R_CDarkGardenerRole_TypeId(game::roles::settlers::CDarkGardenerRole *self)
 {
     return self->TypeId();
+}
+
+CC_THISCALL void S4R_CDarkGardenerRole_StateSwitch(game::roles::settlers::CDarkGardenerRole *self, game::simulation::ObjectBase *settler)
+{
+    self->StateSwitch(settler);
+    S4R_NO_TAIL_JUMP();
 }
 
 /* 0x446890 (thiscall, no arguments; ret 0; virtual slot 0): the global at 0x006294DC */

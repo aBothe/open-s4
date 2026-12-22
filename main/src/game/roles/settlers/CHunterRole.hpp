@@ -51,6 +51,11 @@ public:
        (-1, 0) and returns the walker. The this pointer is not read. */
     void *MakeWalker(game::simulation::ObjectBase *settler);
 
+    /* 0x450280 (thiscall, one argument: the settler; ret 4). Virtual slot 9: the queue step (the same code as the mushroom
+       farmer's QueueStep). The current node moves to its next node; at the end of the list the role's state becomes 0x11,
+       otherwise the logic step (slot 10) runs with the settler. */
+    void QueueStep(game::simulation::ObjectBase *settler);
+
     /* 0x44F930 (thiscall, no arguments; ret 0): the destructor body. Stores the vtable 0x5C67A8 (ISettlerRole) at +0 and nothing else. */
     void DtorBody();
 
@@ -72,6 +77,7 @@ void CC_THISCALL S4R_CHunterRole_ReregisterWalker(game::roles::settlers::CHunter
 void CC_THISCALL S4R_CHunterRole_ReregisterWalkerClearMark(game::roles::settlers::CHunterRole *self, void *walker); /* 0x44FA80 */
 void CC_THISCALL S4R_CHunterRole_ReduceFrame(game::roles::settlers::CHunterRole *self, game::simulation::MovingEntity *settler); /* 0x44FFB0, ret 4 */
 void *CC_THISCALL S4R_CHunterRole_MakeWalker(game::roles::settlers::CHunterRole *self, game::simulation::ObjectBase *settler); /* 0x44FAA0, ret 4 */
+void CC_THISCALL S4R_CHunterRole_QueueStep(game::roles::settlers::CHunterRole *self, game::simulation::ObjectBase *settler); /* 0x450280, ret 4 */
 void CC_THISCALL S4R_CHunterRole_DtorBody(game::roles::settlers::CHunterRole *self); /* 0x44F930 (thiscall, ret 0) */
 game::roles::settlers::CHunterRole *CC_THISCALL S4R_CHunterRole_ScalarDtor(game::roles::settlers::CHunterRole *self, uint32_t flags); /* 0x44F9F0 (thiscall, ret 4) */
 

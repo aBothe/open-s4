@@ -1,5 +1,5 @@
 /* game/objects/CVikingWarShip.hpp - CVikingWarShip (RTTI name; primary vtable 0x5CB448, slot 0). The Viking kind of the warship:
-   the object is a CWarShip, and this class holds no fields of its own that are named yet. Only the kind getter is rebuilt here:
+   the object is a CWarShip, and this class holds no fields of its own that are named yet. The kind getter, the destructor and the save writer are rebuilt:
    ReturnKindWord (0x46D9A0) returns the dword at 0x62C514, a constant of the Viking kind (the name is a guess).
    Namespace game::simulation. */
 #ifndef S4R_CVIKINGWARSHIP_HPP
@@ -7,10 +7,14 @@
 
 #include "msvc6.h"
 
+namespace msvc6 { class OStream; }
+
 namespace game::simulation {
 
 class CVikingWarShip {
 public:
+    /* 0x46DA80 (thiscall, one stack argument: the stream; ret 4; virtual slot 1): CWarShip::SaveKindRecord. */
+    void Save(msvc6::OStream &stream);
     /* 0x46D9A0 (thiscall, no arguments; ret 0; virtual slot 0 of CVikingWarShip 0x5CB448): returns the dword at 0x62C514 (the
        Viking kind's constant; the name is a guess) */
     uint32_t ReturnKindWord();
@@ -18,11 +22,27 @@ public:
        CWarShip::DtorBody) runs; when bit 0 of the flags is set the object is released by the free helper 0x46D170 (called by
        address, cdecl: the object). Returns the object. */
     void *DeletingDestructor(uint32_t flags);
+    /* 0x46D9B0 (thiscall, one argument, unused; ret 4; a vtable slot of CVikingWarShip, 0x5CB4E4): nothing. The original's body is a
+       plain ret 4, so the eax it leaves is the caller's; a void port (the same as the other no-op slots). The name is a guess. */
+    void NoOpArg(int32_t unused);
+    /* 0x46DAB0 (thiscall, no arguments; ret 0; a vtable slot, 0x5CB514): with n = the dword at 0x5D78AC + 8 (1 when not positive) and
+       r = 0x4B72F0 (cdecl, the owner's stat value A, called by address), returns the bool r >= n in al. The rest of eax is r's. */
+    uint32_t CompareOwnerStat();
+    /* 0x46DAE0 (thiscall, no arguments; ret 0; a vtable slot, 0x5CB518): r / n, with r and n as above (unsigned division). */
+    uint32_t OwnerStatShare();
+    /* 0x46DB10 (thiscall, no arguments; ret 0; a vtable slot, 0x5CB51C): returns the result of 0x4B7500 (cdecl, one argument: the owner
+       player) for the owner player. The name is a guess. */
+    uint32_t OwnerStatValue();
 };
 
 }
 
 uint32_t CC_THISCALL S4R_CVikingWarShip_ReturnKindWord(game::simulation::CVikingWarShip *self); /* 0x46D9A0 (thiscall, ret 0) */
 void *CC_THISCALL S4R_CVikingWarShip_DeletingDestructor(game::simulation::CVikingWarShip *self, uint32_t flags); /* 0x46D9C0 (thiscall, ret 4) */
+void CC_THISCALL S4R_CVikingWarShip_NoOpArg(game::simulation::CVikingWarShip *self, int32_t unused); /* 0x46D9B0 (thiscall, ret 4) */
+uint32_t CC_THISCALL S4R_CVikingWarShip_CompareOwnerStat(game::simulation::CVikingWarShip *self); /* 0x46DAB0 (thiscall, ret 0) */
+uint32_t CC_THISCALL S4R_CVikingWarShip_OwnerStatShare(game::simulation::CVikingWarShip *self); /* 0x46DAE0 (thiscall, ret 0) */
+uint32_t CC_THISCALL S4R_CVikingWarShip_OwnerStatValue(game::simulation::CVikingWarShip *self); /* 0x46DB10 (thiscall, ret 0) */
+void CC_THISCALL S4R_CVikingWarShip_Save(game::simulation::CVikingWarShip *self, msvc6::OStream *stream); /* 0x46DA80 (thiscall, ret 4) */
 
 #endif

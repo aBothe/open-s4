@@ -227,6 +227,30 @@ game::roles::settlers::CHunterRole *CC_THISCALL S4R_CHunterRole_ScalarDtor(game:
     return r;
 }
 
+/* 0x450280 (thiscall, one argument: the settler; ret 4). Virtual slot 9. See the header. */
+#define HUNTER_STATE_AT_END 0x11   /* the role state set when the list has no next entry */
+
+void game::roles::settlers::CHunterRole::QueueStep(game::simulation::ObjectBase *settler)
+{
+    game::simulation::MovingEntity &mover = MovingOf(settler);
+    game::tasks::EntityTaskNode *next = mover.task->next;
+    mover.task = next;
+
+    game::tasks::EntityTaskList *queue = mover.taskList;
+    game::tasks::EntityTaskNode *tail = queue->sentinel;
+    if (next == tail) {
+        state = HUNTER_STATE_AT_END;
+        return;
+    }
+    LogicStep(settler);
+}
+
+CC_THISCALL void S4R_CHunterRole_QueueStep(game::roles::settlers::CHunterRole *self, game::simulation::ObjectBase *settler)
+{
+    self->QueueStep(settler);
+    S4R_NO_TAIL_JUMP();
+}
+
 /* walker type of the hunter (the first argument of 0x5257F0) */
 #define HUNTER_WALKER_TYPE 1
 

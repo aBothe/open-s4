@@ -103,6 +103,73 @@ void *game::simulation::CMushroom::Tick()
     return reinterpret_cast<void *>(uintptr_t(draw::kRecordBlock));
 }
 
+namespace {
+
+/* the dword at +0x4C (the header has a word there; the original reads and writes a dword) */
+int32_t &Counter4C(void *obj)
+{
+    return *reinterpret_cast<int32_t *>(reinterpret_cast<uint8_t *>(obj) + 0x4C);
+}
+
+/* adds to the counter at +0x4C (unsigned add, as the original) and returns the new value for the signed compares */
+int32_t AddCounter4C(void *obj, uint32_t add)
+{
+    int32_t &counter = Counter4C(obj);
+    counter = static_cast<int32_t>(static_cast<uint32_t>(counter) + add);
+    return counter;
+}
+
+} /* namespace */
+
+/* 0x411810 (thiscall, no arguments; ret 0; virtual slot 25): see CMushroom.hpp. Only the state-3 path returns before the
+   registration with 0x1F (after the cell marks); the removal path returns too. */
+void game::simulation::CMushroom::LogicUpdate()
+{
+    CDecoObject *deco = reinterpret_cast<CDecoObject *>(this);
+    const uint8_t state = deco->flag49;
+    switch (state) {
+    case 0:
+    case 1:
+    case 2:
+        if (AddCounter4C(this, 1u) >= 5) {
+            Counter4C(this) = 0;
+            const uint8_t next = static_cast<uint8_t>(state + 1);
+            deco->flag49 = next;
+            const uint32_t job = S4R_GfxSeqJob5(resources::CGfxManager::Current(), (int)type);
+            deco->word26 = (uint16_t)(job + next);
+            if (next == 3) {
+                CDecoObjects::Instance().SetCellMarks(pos.X(), pos.Y(), (int)type, 0);
+                return;
+            }
+        }
+        break;
+    case 3:
+        Counter4C(this) = 0;
+        break;
+    case 4:
+        if (AddCounter4C(this, 1u) >= 5) {
+            deco->byte24 = static_cast<uint8_t>(deco->byte24 + 1);
+            Counter4C(this) = 0;
+            const uint32_t frames = S4R_GfxObjectFrames(resources::CGfxManager::Current(), deco->word26);
+            if (static_cast<uint32_t>(deco->byte24) >= frames) {
+                /* the object is removed: the deco manager's removal (0x40EA10, thiscall, the id) */
+                ((void (CC_THISCALL *)(void *, int))0x0040EA10)(&CDecoObjects::Instance(), (int)id);
+                return;
+            }
+        }
+        break;
+    default:
+        return;
+    }
+    RegisterForLogicUpdate(0x1F);
+}
+
+void CC_THISCALL S4R_CMushroom_LogicUpdate(game::simulation::CMushroom *self)
+{
+    self->LogicUpdate();
+    S4R_NO_TAIL_JUMP();
+}
+
 void *CC_THISCALL S4R_CMushroom_Tick(game::simulation::CMushroom *self)
 {
     void *result = self->Tick();

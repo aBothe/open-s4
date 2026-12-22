@@ -1259,3 +1259,159 @@ void CC_CDECL S4R_CTiling_InitRecordsDefault()
     game::map::CTiling::InitRecordsDefault();
     S4R_NO_TAIL_JUMP();
 }
+
+/* 0x520620 (thiscall, one unused argument, ret 4; vtable slot 20). The original's loops read the cells and the flag grid and
+   write only stack slots: the value stored at esp+0x24 is never read, and no call or global store is made. Its eax at every
+   exit is the width minus 2 (lea eax,[esi-2] at entry, reloaded before each loop test), so that is returned. */
+int32_t game::map::CTiling::ProbeEdgeCells(int32_t unused)
+{
+    (void)unused;
+    return GAME_VAR(int32_t, kGridWidth) - 2;
+}
+
+int32_t CC_THISCALL S4R_CTiling_ProbeEdgeCells(game::map::CTiling *self, int32_t unused)
+{
+    const int32_t result = self->ProbeEdgeCells(unused);
+    S4R_NO_TAIL_JUMP();
+    return result;
+}
+
+/* 0x5226C0 (thiscall, two arguments (x, y), ret 8; vtable slot 3). The helper 0x5227C0 is stdcall with three arguments
+   (pass, x, y), ret 0xC, and is not rebuilt, so it is called by its address. */
+void game::map::CTiling::ExcludeCellRing(int32_t x, int32_t y)
+{
+    const int32_t width = GAME_VAR(int32_t, kGridWidth);
+    const uint32_t span = static_cast<uint32_t>(width - 4);
+    if (!(static_cast<uint32_t>(x - 2) < span && static_cast<uint32_t>(y - 2) < span))
+        return;
+    uint8_t *const flags = GAME_VAR(uint8_t *, kCellFlags);
+    const int32_t index = width * y + x;
+    if (flags[index] & 1)
+        return;
+    flags[index] |= 1;
+    ((void (CC_STDCALL *)(uint32_t, int32_t, int32_t))0x005227C0)(0u, x, y);
+    for (uint32_t k = 0; k < 19; ++k) {
+        const int32_t dx = GAME_VAR(int8_t, 0x0066E6EC + 4 * k);
+        const int32_t dy = GAME_VAR(int8_t, 0x0066E6ED + 4 * k);
+        ((void (CC_STDCALL *)(uint32_t, int32_t, int32_t))0x005227C0)(1u, x + dx, y + dy);
+    }
+    UpdateEdgeFlagsAround(x, y);
+}
+
+void CC_THISCALL S4R_CTiling_ExcludeCellRing(game::map::CTiling *self, int32_t x, int32_t y)
+{
+    self->ExcludeCellRing(x, y);
+    S4R_NO_TAIL_JUMP();
+}
+
+/* 0x522750 (thiscall, two arguments (x, y), ret 8; vtable slot 4). The ship word table 0xA094C8 is a pointer to uint16 words. */
+void game::map::CTiling::SetCellBit9(int32_t x, int32_t y)
+{
+    const int32_t width = GAME_VAR(int32_t, kGridWidth);
+    const uint32_t span = static_cast<uint32_t>(width - 4);
+    if (!(static_cast<uint32_t>(x - 2) < span && static_cast<uint32_t>(y - 2) < span))
+        return;
+    uint16_t *const words = GAME_VAR(uint16_t *, 0x00A094C8);
+    const int32_t index = width * y + x;
+    uint16_t word = words[index];
+    if ((word & 0xC300u) != 0xC000u)
+        return;
+    word = static_cast<uint16_t>(word | 0x0200u);
+    words[index] = word;
+    ((void (CC_STDCALL *)(uint32_t, int32_t, int32_t))0x005227C0)(0u, x, y);
+}
+
+void CC_THISCALL S4R_CTiling_SetCellBit9(game::map::CTiling *self, int32_t x, int32_t y)
+{
+    self->SetCellBit9(x, y);
+    S4R_NO_TAIL_JUMP();
+}
+
+/* 0x5228D0 (thiscall, two arguments (x, y), ret 8; vtable slot 5). The helper 0x522A40 is stdcall, three arguments, ret 0xC. */
+void game::map::CTiling::ClearExcludedCellRing(int32_t x, int32_t y)
+{
+    const int32_t width = GAME_VAR(int32_t, kGridWidth);
+    const uint32_t span = static_cast<uint32_t>(width - 4);
+    if (!(static_cast<uint32_t>(x - 2) < span && static_cast<uint32_t>(y - 2) < span))
+        return;
+    const int32_t index = width * y + x;
+    const uint8_t *const cells = GAME_VAR(const uint8_t *, kCellRecords);
+    if (cells[4 * index + 1] <= 8)
+        return;
+    uint8_t *const flags = GAME_VAR(uint8_t *, kCellFlags);
+    if (!(flags[index] & 1))
+        return;
+    flags[index] = static_cast<uint8_t>(flags[index] & 0xFE);
+    ((void (CC_STDCALL *)(uint32_t, int32_t, int32_t))0x00522A40)(0u, x, y);
+    for (uint32_t k = 0; k < 19; ++k) {
+        const int32_t dx = GAME_VAR(int8_t, 0x0066E6EC + 4 * k);
+        const int32_t dy = GAME_VAR(int8_t, 0x0066E6ED + 4 * k);
+        bool blocked = false;
+        for (uint32_t m = 0; m < 19 && !blocked; ++m) {
+            const int32_t dxm = GAME_VAR(int8_t, 0x0066E6EC + 4 * m);
+            const int32_t dym = GAME_VAR(int8_t, 0x0066E6ED + 4 * m);
+            const uint8_t *const grid = GAME_VAR(const uint8_t *, kCellFlags);
+            if (grid[width * (y + dy + dym) + (x + dx) + dxm] & 1)
+                blocked = true;
+        }
+        if (!blocked)
+            ((void (CC_STDCALL *)(uint32_t, int32_t, int32_t))0x00522A40)(1u, x + dx, y + dy);
+    }
+    UpdateEdgeFlagsAround(x, y);
+}
+
+void CC_THISCALL S4R_CTiling_ClearExcludedCellRing(game::map::CTiling *self, int32_t x, int32_t y)
+{
+    self->ClearExcludedCellRing(x, y);
+    S4R_NO_TAIL_JUMP();
+}
+
+/* 0x5229C0 (thiscall, two arguments (x, y), ret 8; vtable slot 6). */
+void game::map::CTiling::ClearCellBit9(int32_t x, int32_t y)
+{
+    const int32_t width = GAME_VAR(int32_t, kGridWidth);
+    const uint32_t span = static_cast<uint32_t>(width - 4);
+    if (!(static_cast<uint32_t>(x - 2) < span && static_cast<uint32_t>(y - 2) < span))
+        return;
+    uint16_t *const words = GAME_VAR(uint16_t *, 0x00A094C8);
+    const int32_t index = width * y + x;
+    uint16_t word = words[index];
+    if (word < 0xC000u)
+        return;
+    if (!(word & 0x0200u))
+        return;
+    word = static_cast<uint16_t>(word & 0xFDFFu);
+    words[index] = word;
+    if ((words[index] & 0xCB00u) == 0xC000u)
+        ((void (CC_STDCALL *)(uint32_t, int32_t, int32_t))0x00522A40)(0u, x, y);
+}
+
+void CC_THISCALL S4R_CTiling_ClearCellBit9(game::map::CTiling *self, int32_t x, int32_t y)
+{
+    self->ClearCellBit9(x, y);
+    S4R_NO_TAIL_JUMP();
+}
+
+/* 0x523180 (thiscall, one unused argument, ret 4; vtable slot 19). The globals are read before the ResetTables call, as the
+   original does; Init (slot 0) gets them back with the sector flag 1 and is called through the vtable. */
+void game::map::CTiling::ReinitFromGlobals(int32_t unused)
+{
+    (void)unused;
+    ((void (CC_CDECL *)())0x0051FD20)();
+    void *const extra = GAME_VAR(void *, kCellExtra);
+    void *const table124 = GAME_VAR(void *, kTileIdGrids);
+    void *const table128 = GAME_VAR(void *, kTileIdGrids + 4);
+    const int32_t width = GAME_VAR(int32_t, kGridWidth);
+    void *const cells = GAME_VAR(void *, kCellRecords);
+    void *const flags = GAME_VAR(void *, kCellFlags);
+    typedef void(CC_THISCALL * ResetFn)(game::map::CTiling *);
+    reinterpret_cast<ResetFn>(VFUNC(this, 1))(this);
+    typedef void(CC_THISCALL * InitFn)(game::map::CTiling *, int32_t, void *, void *, void *, void *, void *, uint32_t);
+    reinterpret_cast<InitFn>(VFUNC(this, 0))(this, width, cells, flags, table124, table128, extra, 1u);
+}
+
+void CC_THISCALL S4R_CTiling_ReinitFromGlobals(game::map::CTiling *self, int32_t unused)
+{
+    self->ReinitFromGlobals(unused);
+    S4R_NO_TAIL_JUMP();
+}

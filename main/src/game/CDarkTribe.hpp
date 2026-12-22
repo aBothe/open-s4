@@ -1,20 +1,36 @@
-/* game/CDarkTribe.hpp - the dark tribe object (RTTI ".?AVCDarkTribe@@", vtable 0x005D69E0). It is the fixed global object at 0x0077986C;
- * only its base-part vptr store is rebuilt here. */
-#ifndef S4R_CDARKTRIBE_HPP
-#define S4R_CDARKTRIBE_HPP
-
-#include "msvc6.h"
-
-class CDarkTribe {
-public:
-    static const uint32_t kVtable = 0x005D69E0; /* stored at +0x00 of the object */
-    static const uint32_t kInstance = 0x0077986C; /* the global object */
-
-    /* 0x0048FB20 (cdecl, no arguments; ret 0): stores the vptr at the global object, and nothing else */
-    static void SetVtableOnly();
-};
-
-/* hook thunk of CDarkTribe::SetVtableOnly (0x0048FB20) */
-void CC_CDECL S4R_CDarkTribe_SetVtableOnly();
-
-#endif
+/* game/CDarkTribe.hpp - the dark tribe object (RTTI ".?AVCDarkTribe@@", vtable 0x005D69E0). It is the fixed global object at 0x0077986C;
+ * only its base-part vptr store is rebuilt here, and the vtable slots 2, 4 and 6 (0x48F2D0, 0x48F640, 0x48EE30). */
+#ifndef S4R_CDARKTRIBE_HPP
+#define S4R_CDARKTRIBE_HPP
+
+#include "msvc6.h"
+#include "game/objects/ObjectBase.hpp"
+
+class CDarkTribe {
+public:
+    static const uint32_t kVtable = 0x005D69E0; /* stored at +0x00 of the object */
+    static const uint32_t kInstance = 0x0077986C; /* the global object */
+
+    /* 0x0048FB20 (cdecl, no arguments; ret 0): stores the vptr at the global object, and nothing else */
+    static void SetVtableOnly();
+
+    /* 0x0048F2D0 (thiscall, one argument: the id; ret 4; vtable slot 2): the slaved-settler branch of the id; returns eax as
+       the original leaves it on each path (see CDarkTribe.cpp) */
+    uint32_t Slot2(uint32_t id);
+
+    /* 0x0048F640 (thiscall, three arguments; ret 0xC; vtable slot 4): 0x48F500 then 0x48F410 with the arguments; returns the
+       eax of 0x48F410 */
+    uint32_t Slot4(uint32_t a, uint32_t b, uint32_t c);
+
+    /* 0x0048EE30 (thiscall, one argument: the id; ret 4; vtable slot 6): the building of the cell lookup when its field14
+       has bit 0x02000000, else null */
+    game::simulation::ObjectBase *Slot6(uint32_t id);
+};
+
+/* hook thunks: CDarkTribe::SetVtableOnly (0x0048FB20), and the vtable slots 2, 4 and 6 */
+void CC_CDECL S4R_CDarkTribe_SetVtableOnly();
+uint32_t CC_THISCALL S4R_CDarkTribe_Slot2(CDarkTribe *self, uint32_t id); /* 0x0048F2D0 */
+uint32_t CC_THISCALL S4R_CDarkTribe_Slot4(CDarkTribe *self, uint32_t a, uint32_t b, uint32_t c); /* 0x0048F640 */
+game::simulation::ObjectBase *CC_THISCALL S4R_CDarkTribe_Slot6(CDarkTribe *self, uint32_t id); /* 0x0048EE30 */
+
+#endif

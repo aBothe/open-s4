@@ -5,6 +5,7 @@
  *   Partial: the members of CWarShip.hpp (slots 0, 2, 5, 27, 36, 47, 55, 63 and the dtor body). The constructor is not rebuilt yet.
  */
 
+#include "msvc6_stream.h"
 #include "msvc6.h"
 #include "s4.h"
 #include "game/objects/DrawRecordConstants.hpp"
@@ -35,17 +36,10 @@ uint32_t CC_THISCALL S4R_CWarShip_GlobalWord62C50C(game::simulation::CWarShip *s
     return self->GlobalWord62C50C();
 }
 
-/* 0x46D850 (thiscall, no arguments; ret 0): see CWarShip.hpp. */
-uint32_t game::simulation::CWarShip::GlobalWord62C510()
+void game::simulation::CWarShip::SaveKindRecord(msvc6::OStream &stream)
 {
-    return *reinterpret_cast<const uint32_t *>(0x0062C510u);
-}
-
-uint32_t CC_THISCALL S4R_CWarShip_GlobalWord62C510(game::simulation::CWarShip *self)
-{
-    const uint32_t result = self->GlobalWord62C510();
-    S4R_NO_TAIL_JUMP();
-    return result;
+    ((void (CC_THISCALL *)(void *, msvc6::OStream *))0x0046D060u)(this, &stream);
+    stream << ' ' << 1u << ' ';
 }
 
 /* 0x46D290 (thiscall, no arguments; ret 0): see CWarShip.hpp. */

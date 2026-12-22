@@ -8,7 +8,8 @@
    constant. Plus the destructor body (0x431620, not a slot: it stores the IBuildingRole vptr).
 
    Rebuilt and hooked: slot 6 (0x431780, Setup), slot 17 (0x431AA0, OnGoodTeleported), slot 19 (0x4317E0, ReturnFalse19).
-   Not rebuilt (original code): slot 1 (0x431630, the debug dump), slot 3 (0x4317F0), slot 5 (0x431A10), slot 22 (0x431A90). Slots 4, 8, 9, 12, 15, 16, 18, 20, 21, 24-27, 29-31 are the interface's (IBuildingRole). */
+   Also rebuilt: slot 5 (0x431A10, the job counters and the building image).
+   Not rebuilt (original code): slot 1 (0x431630, the debug dump), slot 3 (0x4317F0), slot 22 (0x431A90). Slots 4, 8, 9, 12, 15, 16, 18, 20, 21, 24-27, 29-31 are the interface's (IBuildingRole). */
 #ifndef S4R_CMANAKOPTERHALLROLE_HPP
 #define S4R_CMANAKOPTERHALLROLE_HPP
 
@@ -55,6 +56,12 @@ public:
 
     /* 0x431A90 (thiscall, two arguments, unused; ret 8; virtual slot 22): a no-op. The name is a guess. */
     void NoOp22(int a, int b);
+
+    /* 0x431A10 (thiscall, two arguments: the object, the out block; ret 8): virtual slot 5. Sets the rate of sound entries 5 and 6
+       to 3, runs RunBaseStep, then the job counters: when the role's state byte (+4) is 3, job 3 gets sound entry 3's job and
+       the field194 value as its counter, else job 3's job, job 5's counter and job 6's counter are zero. Job 0 gets sound
+       entry 0's job and the field17C value as its counter. Then StoreBuildingImage with the object's type as the job. */
+    void Slot5(game::simulation::ObjectBase *obj, void *out);
 
     /* 0x4317E0 (thiscall, two arguments, unused; ret 8): virtual slot 19, returns false (xor al, al) */
     bool ReturnFalse19(int a, int b);
@@ -107,5 +114,6 @@ void CC_THISCALL S4R_CManakopterHallRole_NoOp22(game::roles::buildings::CManakop
 uint8_t CC_THISCALL S4R_CManakopterHallRole_ReturnFalse19(game::roles::buildings::CManakopterHallRole *self, int a, int b);
 void CC_THISCALL S4R_CManakopterHallRole_OnGoodTeleported(game::roles::buildings::CManakopterHallRole *self, int good); /* 0x431AA0 */
 void CC_THISCALL S4R_CManakopterHallRole_Setup(game::roles::buildings::CManakopterHallRole *self, game::simulation::ObjectBase *object); /* 0x431780 */
+void CC_THISCALL S4R_CManakopterHallRole_Slot5(game::roles::buildings::CManakopterHallRole *self, game::simulation::ObjectBase *obj, void *out); /* 0x431A10 */
 
 #endif

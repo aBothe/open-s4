@@ -8,6 +8,8 @@
 #include "game/objects/CVehicle.hpp"
 #include "game/objects/CWarShipMixin.hpp"
 
+namespace msvc6 { class OStream; }
+
 namespace game::simulation {
 
 class CWarShip : public CVehicle {
@@ -20,14 +22,14 @@ public:
        Nothing else in the rebuild reads that global yet. The name is a guess. */
     uint32_t GlobalWord62C50C();
 
-    /* 0x46D850 (thiscall, no arguments; ret 0; virtual slot 63 of CWarShip 0x5CB250): returns the dword at the global 0x62C510.
-       The name is a guess. */
-    uint32_t GlobalWord62C510();
-
     /* 0x46D290 (thiscall, no arguments; ret 0; virtual slot 5 of CWarShip 0x5CB250): calls 0x467600 on this; when the bit 0x200 of
        +0x14 is set, stores the byte results of 0x467D30 and 0x46D1F0 (both thiscall on this, not rebuilt) at 0x732CAC and 0x732CAD.
        Returns 0x732C98. The same shape as CCatapult::StepAndDraw. The name is a guess. */
     uint32_t StepAndDraw();
+
+    /* The body shared by slot 1 of the four warship kinds (0x46D920, 0x46DA80, 0x46DC50, 0x46DDA0): the warship's own writer
+       0x46D060 (thiscall, the stream; not rebuilt), then ' ', 1 (the kind's record version, a guess) and ' '. */
+    void SaveKindRecord(msvc6::OStream &stream);
 
     /* 0x46D1B0 (thiscall, one stack argument, the object pointer; ret 4; virtual slot 27 of CWarShip 0x5CB250). When the object
        has the dword +4 equal to 0x11 and +8 equal to 0xD, it calls 0x46D570 (thiscall, the low word and the signed high word of
@@ -82,7 +84,6 @@ static_assert(offsetof(CWarShip, mixin) == 0xA8, "mixin");
 
 uint32_t CC_THISCALL S4R_CWarShip_ClassConstant(game::simulation::CWarShip *self);
 uint32_t CC_THISCALL S4R_CWarShip_GlobalWord62C50C(game::simulation::CWarShip *self);
-uint32_t CC_THISCALL S4R_CWarShip_GlobalWord62C510(game::simulation::CWarShip *self);
 uint32_t CC_THISCALL S4R_CWarShip_StepAndDraw(game::simulation::CWarShip *self);
 void CC_THISCALL S4R_CWarShip_Slot27(game::simulation::CWarShip *self, const uint8_t *object);
 void CC_THISCALL S4R_CWarShip_Slot36(game::simulation::CWarShip *self);

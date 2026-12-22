@@ -20,6 +20,7 @@
 #include "game/objects/ObjectBase.hpp"
 #include "game/movement/CWalking.hpp"
 #include "game/objects/ObjectKind.hpp"
+#include "game/map/Landscape.hpp"
 #include "game/tasks/EntityTaskList.hpp"
 
 using game::simulation::ObjectFlags;
@@ -190,6 +191,55 @@ int CGardenerRole::TypeId()
     return static_cast<int>(game::roles::SettlerRoleId::GARDENER);
 }
 
+/* the settler's cell (its position) loses the flag bit 0x20 (the byte of the cell flags at y * width + x) */
+static void ClearSettlerCellBit20(const game::simulation::ObjectBase *settler)
+{
+    const game::map::Landscape land = game::map::Landscape::Get();
+    land.CellFlags()[settler->pos.Y() * land.Size() + settler->pos.X()] &= 0xDF;
+}
+
+/* 0x44BB70 (thiscall, one argument: the settler; ret 4). Virtual slot 7: the state switch of the logic step. The jump table
+   of the original maps the states 6, 0x0D, 0x10 and 0x1F; every other state logs 0x4F69B0 and returns. */
+void CGardenerRole::StateSwitch(game::simulation::ObjectBase *settler)
+{
+    if (state == 6) {
+        MovingOf(settler).stepRemaining = 0;
+        BaseStep(settler);
+        return;
+    }
+    if (state == 0x1F) {
+        ReleaseStep(settler);
+        return;
+    }
+    if (state == 0x0D) {
+        if (word22 != 0) {
+            game::simulation::ObjectBase *obj = game::simulation::CObjectList::Instance()[word22];
+            if (obj != nullptr) {
+                ((void (CC_THISCALL *)(void *, int))VFUNC(obj, 8))(obj, 1);
+                fields.cellX = -1;
+                fields.cellY = -1;
+                ClearSettlerCellBit20(settler);
+            }
+            word22 = 0;
+        }
+        ReleaseStep(settler);
+        return;
+    }
+    if (state == 0x10) {
+        ClearSettlerCellBit20(settler);
+        fields.cellX = -1;
+        fields.cellY = -1;
+        const int kind = static_cast<int>(static_cast<uint8_t>(settler->byte20) >> 4);
+        void *manager = *reinterpret_cast<void **>(0x0064F0C0u);
+        ((void (CC_THISCALL *)(void *, int, int, int))VFUNC(manager, 4))(
+            manager, settler->pos.X(), settler->pos.Y(), kind);
+        ReleaseStep(settler);
+        return;
+    }
+    /* the log line of the unknown task (cdecl: the format only) */
+    ((void (CC_CDECL *)(const char *))0x004F69B0)(reinterpret_cast<const char *>(0x00629A44u));
+}
+
 }
 }
 }
@@ -237,6 +287,12 @@ void *CC_THISCALL S4R_CGardenerRole_Load(game::roles::settlers::CGardenerRole *s
 CC_THISCALL int S4R_CGardenerRole_TypeId(game::roles::settlers::CGardenerRole *self)
 {
     return self->TypeId();
+}
+
+CC_THISCALL void S4R_CGardenerRole_StateSwitch(game::roles::settlers::CGardenerRole *self, game::simulation::ObjectBase *settler)
+{
+    self->StateSwitch(settler);
+    S4R_NO_TAIL_JUMP();
 }
 
 /* 0x44B630 (thiscall, no arguments; ret 0; virtual slot 0): the global at 0x006299FC */

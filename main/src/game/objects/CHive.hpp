@@ -32,6 +32,11 @@ public:
     /* 0x4111B0 (thiscall, one argument, unused; ret 4; virtual slot 8): one step of the sequence, driven by a roll of the game's
        random generator. Name is a guess. */
     void RollSequence(int32_t unused);
+    /* 0x410FC0 (thiscall, no arguments; ret 0; virtual slot 25): the logic update of a hive. The predicate 0x411270 (original) runs
+       first: true makes the step 3, false 1. The state byte at +0x49 selects the case (jump table 0x411190); above 5 nothing
+       happens. The counter dword at +0x4C grows by the step (states 0 to 2) or by 1 (states 4 and 5); state 3 counts the dword at
+       +0x50 down. Every case that does not return ends in the registration with 0x1F. Name is a guess. */
+    void LogicUpdate();
 };
 
 }
@@ -43,5 +48,6 @@ int32_t CC_THISCALL S4R_CHive_ReturnOne(game::simulation::CHive *self, int32_t u
 void CC_THISCALL S4R_CHive_Destruct(game::simulation::CHive *self);
 void *CC_THISCALL S4R_CHive_Tick(game::simulation::CHive *self); /* 0x410F40 */
 void CC_THISCALL S4R_CHive_RollSequence(game::simulation::CHive *self, int32_t unused); /* 0x4111B0 */
+void CC_THISCALL S4R_CHive_LogicUpdate(game::simulation::CHive *self); /* 0x410FC0 */
 
 #endif

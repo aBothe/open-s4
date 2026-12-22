@@ -164,6 +164,7 @@
 #include "game/objects/CVehicle.hpp"
 #include "game/objects/CCatapult.hpp"
 #include "game/objects/CWarShip.hpp"
+#include "game/objects/CRomanWarShip.hpp"
 #include "game/objects/CCatapultMixin.hpp"
 #include "game/objects/CWarShipMixin.hpp"
 #include "game/objects/CTransportShip.hpp"
@@ -420,6 +421,7 @@ wchar_t *S4R_SaveLoader_CopyWide(wchar_t *dst, const wchar_t *src, unsigned n);
 #include "CS4ErrorException.hpp"
 #include "CGame_InitNetwork.hpp"
 #include "CRingBuffer_CEvn_Logic.hpp"
+#include "CLogicRingBuffer.hpp"
 #include "CFutureEvents.hpp"
 #include "CWorldManager.hpp"
 #include "CInputProcessor.hpp"
@@ -2033,7 +2035,7 @@ static const hooks::Hook kHooks[] = {
     {0x00463B30, {0x51, 0x56, 0x8B, 0xF1, 0x8A}, (void *)S4R_CCatapult_LoadFromNeighbourPile, "game::simulation::CCatapult::LoadFromNeighbourPile (0x463B30; thiscall; ret 0; takes a load from the owner's pile)"},
     {0x00463E20, {0x64, 0xA1, 0x00, 0x00, 0x00}, (void *)S4R_CCatapult_ConvertEventIntoGoal, "game::simulation::CCatapult::ConvertEventIntoGoal (slot 27; 0x463E20; thiscall; one argument; ret 4; base 0x46E230 unless the position test is true)"},
     {0x00464460, {0x64, 0xA1, 0x00, 0x00, 0x00}, (void *)S4R_CCatapult_Slot56, "game::simulation::CCatapult::Slot56 (slot 56; 0x464460; thiscall; one argument; ret 4; calls CCart::HandleObjectReached 0x46E100)"},
-    {0x0046D850, {0xA1, 0x10, 0xC5, 0x62, 0x00}, (void *)S4R_CWarShip_GlobalWord62C510, "game::simulation::CWarShip::GlobalWord62C510 (slot 63; 0x46D850; thiscall; no arguments; ret 0; returns the dword at 0x62C510)"},
+    {0x0046D850, {0xA1, 0x10, 0xC5, 0x62, 0x00}, (void *)S4R_CRomanWarShip_ReturnKindWord, "simulation::CRomanWarShip::ReturnKindWord (0x46D850)"},
     {0x0046D2C0, {0xA1, 0x04, 0x2A, 0xA3, 0x00}, (void *)S4R_CWarShip_Slot36, "game::simulation::CWarShip::Slot36 (slot 36; 0x46D2C0; thiscall; no arguments; ret 0; per-tick routine with 0x46D630, 0x467C70, 0x467D00 and 0x47BC10)"},
     {0x0046D1B0, {0x56, 0x8B, 0x74, 0x24, 0x08}, (void *)S4R_CWarShip_Slot27, "game::simulation::CWarShip::Slot27 (slot 27; 0x46D1B0; thiscall; ret 4; object check, then 0x46D570 and 0x46A8F0)"},
     {0x0046D290, {0x56, 0x8B, 0xF1, 0xE8, 0x68}, (void *)S4R_CWarShip_StepAndDraw, "game::simulation::CWarShip::StepAndDraw (slot 5; 0x46D290; thiscall; ret 0; calls 0x467600, then two table bytes when bit 0x200 of +0x14 is set)"},
@@ -4417,6 +4419,61 @@ static const hooks::Hook kHooks[] = {
     {0x00442DB0, {0x51, 0x53, 0x8B, 0x5C, 0x24}, (void *)S4R_CWorkshopBuildingRole_Slot6, "CWorkshopBuildingRole::Slot6 (vtable slot 6; 0x442DB0)"},
     {0x00444070, {0x51, 0x53, 0x8B, 0x5C, 0x24}, (void *)S4R_CWorkUpBuildingRole_Slot6, "CWorkUpBuildingRole::Slot6 (vtable slot 6; 0x444070)"},
     {0x00436370, {0x83, 0xEC, 0x10, 0x55, 0x8B}, (void *)S4R_CProductionBuildingRole_Slot6, "CProductionBuildingRole::Slot6 (vtable slot 6; 0x436370)"},
+    {0x00450850, {0x0F, 0xBE, 0x41, 0x04, 0x83}, (void *)S4R_CMushroomFarmerRole_Update, "CMushroomFarmerRole::Update (vtable slot 8; 0x450850)"},
+    {0x00450280, {0x8B, 0x44, 0x24, 0x04, 0x56}, (void *)S4R_CHunterRole_QueueStep, "CHunterRole::QueueStep (vtable slot 9; 0x450280)"},
+    {0x0048EE30, {0x8B, 0x44, 0x24, 0x04, 0x50}, (void *)S4R_CDarkTribe_Slot6, "CDarkTribe::Slot6 (vtable slot 6; 0x48EE30)"},
+    {0x0048F2D0, {0x56, 0x57, 0x8B, 0x7C, 0x24}, (void *)S4R_CDarkTribe_Slot2, "CDarkTribe::Slot2 (vtable slot 2; 0x48F2D0)"},
+    {0x0048F640, {0x53, 0x8B, 0x5C, 0x24, 0x0C}, (void *)S4R_CDarkTribe_Slot4, "CDarkTribe::Slot4 (vtable slot 4; 0x48F640)"},
+    {0x0044CD50, {0x56, 0x8B, 0x74, 0x24, 0x08}, (void *)S4R_CGeologistRole_ResetQueue, "CGeologistRole::ResetQueue (vtable slot 3; 0x44CD50)"},
+    {0x0044D1B0, {0x8B, 0x44, 0x24, 0x04, 0x56}, (void *)S4R_CGeologistRole_ReleaseStep, "CGeologistRole::ReleaseStep (vtable slot 9; 0x44D1B0)"},
+    {0x00451600, {0x8B, 0x44, 0x24, 0x04, 0x56}, (void *)S4R_CPioneerRole_ReleaseStep, "CPioneerRole::ReleaseStep (vtable slot 9; 0x451600)"},
+    {0x004FAEA0, {0x8B, 0x44, 0x24, 0x04, 0x8B}, (void *)S4R_CEcoManager_Slot81, "game::ecosector::CEcoManager (slot 81)"},
+    {0x004F8E10, {0x8B, 0x4C, 0x24, 0x0C, 0x8B}, (void *)S4R_CEcoManager_Slot30, "game::ecosector::CEcoManager (slot 30)"},
+    {0x00449A30, {0x56, 0x8B, 0xF1, 0xE8, 0x18}, (void *)S4R_CDoorRole_ScalarDeleting, "CDoorRole::ScalarDeleting (vtable slot 2; 0x449A30)"},
+    {0x0041E030, {0x55, 0x56, 0x8B, 0xF1, 0x57}, (void *)S4R_CBarrackRole_Slot5, "CBarrackRole::Slot5 (vtable slot 5; 0x41E030)"},
+    {0x00431A10, {0x56, 0x8B, 0xF1, 0x57, 0x8B}, (void *)S4R_CManakopterHallRole_Slot5, "CManakopterHallRole::Slot5 (vtable slot 5; 0x431A10)"},
+    {0x0044B0B0, {0x8B, 0x44, 0x24, 0x04, 0x56}, (void *)S4R_CFreeWorkerRole_QueueStep, "CFreeWorkerRole::QueueStep (vtable slot 9; 0x44B0B0)"},
+    {0x00446C80, {0x56, 0x8B, 0xF1, 0x8A, 0x46}, (void *)S4R_CDarkGardenerRole_StateSwitch, "CDarkGardenerRole::StateSwitch (vtable slot 7; 0x446C80)"},
+    {0x0044BB70, {0x53, 0x56, 0x8B, 0xF1, 0x57}, (void *)S4R_CGardenerRole_StateSwitch, "CGardenerRole::StateSwitch (vtable slot 7; 0x44BB70)"},
+    {0x004F1D80, {0x56, 0x8B, 0xF1, 0xE8, 0x28}, (void *)S4R_CRandomMaps_ScalarDeletingDtor, "CRandomMaps::ScalarDeletingDtor (vtable slot 16; 0x4F1D80)"},
+    {0x004F1DC0, {0x53, 0x56, 0x8B, 0xF1, 0x33}, (void *)S4R_CRandomMaps_ReleaseOwned, "CRandomMaps::ReleaseOwned (vtable slot 1; 0x4F1DC0)"},
+    {0x004F1EE0, {0x56, 0x8B, 0xF1, 0x8A, 0x46}, (void *)S4R_CRandomMaps_RunGenerator, "CRandomMaps::RunGenerator (vtable slot 2; 0x4F1EE0)"},
+    {0x004F2220, {0x8B, 0x44, 0x24, 0x08, 0x8B}, (void *)S4R_CRandomMaps_ForwardToSlot5, "CRandomMaps::ForwardToSlot5 (vtable slot 4; 0x4F2220)"},
+    {0x004F26B0, {0x8B, 0x44, 0x24, 0x04, 0x8B}, (void *)S4R_CRandomMaps_Slot8, "CRandomMaps::Slot8 (vtable slot 8; 0x4F26B0)"},
+    {0x004F1730, {0x56, 0x8B, 0xF1, 0xE8, 0x18}, (void *)S4R_CMapGeneratorHost_ScalarDeletingDtor, "CMapGeneratorHost::ScalarDeletingDtor (vtable slot 9; 0x4F1730)"},
+    {0x004F1860, {0x56, 0x57, 0x8B, 0xF1, 0xE8}, (void *)S4R_CMapGeneratorHost_Init, "CMapGeneratorHost::Init (vtable slot 1; 0x4F1860)"},
+    {0x004F1930, {0x56, 0x8B, 0xF1, 0x57, 0x8A}, (void *)S4R_CMapGeneratorHost_MarkCellsByKindTable, "CMapGeneratorHost::MarkCellsByKindTable (vtable slot 2; 0x4F1930)"},
+    {0x0044E690, {0x56, 0x8B, 0x74, 0x24, 0x08}, (void *)S4R_CHJBRole_Slot3, "CHJBRole::Slot3 (vtable slot 3; 0x44E690)"},
+    {0x0045D310, {0x8B, 0x44, 0x24, 0x04, 0x56}, (void *)S4R_CSquadLeaderRole_BeginWalk, "CSquadLeaderRole::BeginWalk (vtable slot 11; 0x45D310)"},
+    {0x0045D340, {0x56, 0x57, 0x8B, 0x7C, 0x24}, (void *)S4R_CSquadLeaderRole_UpdateField70, "CSquadLeaderRole::UpdateField70 (vtable slot 7; 0x45D340)"},
+    {0x0045D370, {0x8B, 0x44, 0x24, 0x0C, 0x56}, (void *)S4R_CSquadLeaderRole_MixinInit, "CSquadLeaderRole::MixinInit (secondary slot 0; 0x45D370)"},
+    {0x0045CF80, {0x56, 0x8B, 0x74, 0x24, 0x08}, (void *)S4R_CSoldierRole_SecondarySlot4, "CSoldierRole::SecondarySlot4 (secondary slot 4; 0x45CF80)"},
+    {0x0045D520, {0x8B, 0x44, 0x24, 0x04, 0x50}, (void *)S4R_CSquadLeaderRole_MixinSlot4, "CSquadLeaderRole::MixinSlot4 (secondary slot 4; 0x45D520)"},
+    {0x00520620, {0x83, 0xEC, 0x18, 0x56, 0x8B}, (void *)S4R_CTiling_ProbeEdgeCells, "CTiling::ProbeEdgeCells (vtable slot 20; 0x520620)"},
+    {0x005226C0, {0x53, 0x8B, 0x5C, 0x24, 0x0C}, (void *)S4R_CTiling_ExcludeCellRing, "CTiling::ExcludeCellRing (vtable slot 3; 0x5226C0)"},
+    {0x00522750, {0xA1, 0x34, 0x41, 0x9A, 0x00}, (void *)S4R_CTiling_SetCellBit9, "CTiling::SetCellBit9 (vtable slot 4; 0x522750)"},
+    {0x005228D0, {0x51, 0xA1, 0x34, 0x41, 0x9A}, (void *)S4R_CTiling_ClearExcludedCellRing, "CTiling::ClearExcludedCellRing (vtable slot 5; 0x5228D0)"},
+    {0x005229C0, {0xA1, 0x34, 0x41, 0x9A, 0x00}, (void *)S4R_CTiling_ClearCellBit9, "CTiling::ClearCellBit9 (vtable slot 6; 0x5229C0)"},
+    {0x00523180, {0x83, 0xEC, 0x0C, 0x53, 0x55}, (void *)S4R_CTiling_ReinitFromGlobals, "CTiling::ReinitFromGlobals (vtable slot 19; 0x523180)"},
+    {0x004E4B20, {0x8B, 0x44, 0x24, 0x04, 0x53}, (void *)S4R_CLogicRingBuffer_DrainSaved, "CLogicRingBuffer::DrainSaved (vtable slot 1; 0x4E4B20)"},
+    {0x004E4B90, {0x56, 0x8B, 0xF1, 0xE8, 0x18}, (void *)S4R_CLogicRingBuffer_DeletingDestructor, "CLogicRingBuffer::DeletingDestructor (vtable slot 0; 0x4E4B90)"},
+    {0x004E72A0, {0x56, 0x57, 0x8B, 0xF9, 0x33}, (void *)S4R_CRingBuffer_CEvn_Logic_PutTailEntry, "CRingBuffer<CEvn_Logic>::PutTailEntry (vtable slot 1; 0x4E72A0)"},
+    {0x004E7390, {0x8B, 0x41, 0x10, 0x8B, 0x51}, (void *)S4R_CRingBuffer_CEvn_Logic_TakeSavedEntry, "CRingBuffer<CEvn_Logic>::TakeSavedEntry (vtable slot 6; 0x4E7390)"},
+    {0x00410FC0, {0x56, 0x57, 0x8B, 0xF1, 0xBF}, (void *)S4R_CHive_LogicUpdate, "CHive::LogicUpdate (vtable slot 25; 0x410FC0)"},
+    {0x00411810, {0x56, 0x8B, 0xF1, 0x8A, 0x46}, (void *)S4R_CMushroom_LogicUpdate, "CMushroom::LogicUpdate (vtable slot 25; 0x411810)"},
+    {0x00411EA0, {0x53, 0x56, 0x8B, 0xF1, 0x8A}, (void *)S4R_CPlant_LogicUpdate, "CPlant::LogicUpdate (vtable slot 25; 0x411EA0)"},
+    {0x004124A0, {0x56, 0x8B, 0xF1, 0x57, 0x8A}, (void *)S4R_CShadowHerb_LogicUpdate, "CShadowHerb::LogicUpdate (vtable slot 25; 0x4124A0)"},
+    {0x00412FB0, {0x53, 0x56, 0x8B, 0xF1, 0x8A}, (void *)S4R_CTree_LogicUpdate, "CTree::LogicUpdate (vtable slot 25; 0x412FB0)"},
+    {0x0041A890, {0x8B, 0x44, 0x24, 0x04, 0x56}, (void *)S4R_CPile_QueueStepSlot16, "CPile::QueueStepSlot16 (vtable slot 16; 0x41A890)"},
+    {0x0046D9B0, {0xC2, 0x04, 0x00, 0x90, 0x90}, (void *)S4R_CVikingWarShip_NoOpArg, "CVikingWarShip::NoOpArg (vtable slot 39; 0x46D9B0)"},
+    {0x0046DAB0, {0xA1, 0xAC, 0x78, 0x5D, 0x00}, (void *)S4R_CVikingWarShip_CompareOwnerStat, "CVikingWarShip::CompareOwnerStat (vtable slot 51; 0x46DAB0)"},
+    {0x0046DAE0, {0xA1, 0xAC, 0x78, 0x5D, 0x00}, (void *)S4R_CVikingWarShip_OwnerStatShare, "CVikingWarShip::OwnerStatShare (vtable slot 52; 0x46DAE0)"},
+    {0x0046DB10, {0x33, 0xC0, 0x8A, 0x41, 0x20}, (void *)S4R_CVikingWarShip_OwnerStatValue, "CVikingWarShip::OwnerStatValue (vtable slot 53; 0x46DB10)"},
+    {0x0046DA80, {0x56, 0x8B, 0x74, 0x24, 0x08}, (void *)S4R_CVikingWarShip_Save, "CVikingWarShip::Save (vtable slot 1; 0x46DA80)"},
+    {0x0046DC50, {0x56, 0x8B, 0x74, 0x24, 0x08}, (void *)S4R_CMayaWarShip_Save, "CMayaWarShip::Save (vtable slot 1; 0x46DC50)"},
+    {0x0046DDA0, {0x56, 0x8B, 0x74, 0x24, 0x08}, (void *)S4R_CTrojanWarShip_Save, "CTrojanWarShip::Save (vtable slot 1; 0x46DDA0)"},
+    {0x0046D920, {0x56, 0x8B, 0x74, 0x24, 0x08}, (void *)S4R_CRomanWarShip_Save, "CRomanWarShip::Save (vtable slot 1; 0x46D920)"},
+    {0x0046D860, {0x56, 0x8B, 0xF1, 0xE8, 0x18}, (void *)S4R_CRomanWarShip_DeletingDestructor, "CRomanWarShip::DeletingDestructor (vtable slot 2; 0x46D860)"},
 };
 #define HOOK_COUNT (sizeof kHooks / sizeof kHooks[0])
 

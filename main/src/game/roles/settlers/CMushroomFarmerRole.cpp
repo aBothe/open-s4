@@ -29,6 +29,9 @@ using game::simulation::CObjectList;
 /* the settler's virtual slot 26 (0x68): called without arguments by the release */
 #define SETTLER_VT_RELEASE_CALLBACK 26
 
+/* the trace of the update's default branch (0x629F6C) */
+#define TEXT_MUSHROOM_UPDATE_UNKNOWN ((const char *)0x00629F6C)
+
 namespace game {
 namespace roles {
 namespace settlers {
@@ -124,6 +127,34 @@ void CMushroomFarmerRole::WorkStep(game::simulation::ObjectBase *settler)
     ((void (CC_THISCALL *)(void *, game::simulation::ObjectBase *))VFUNC(this, 9))(this, settler);
 }
 
+/* 0x450850 (thiscall, one argument: the settler; ret 4). Virtual slot 8. See the header. */
+void CMushroomFarmerRole::Update(game::simulation::ObjectBase *settler)
+{
+    game::simulation::MovingEntity &mover = MovingOf(settler);
+    switch (state) {
+    case 0x0D: {
+        int value = static_cast<int>(word8) + static_cast<int>(mover.frame);
+        int divisor = static_cast<int>(static_cast<uint8_t>(frames));
+        mover.frame = static_cast<uint8_t>(value % divisor); /* idiv: the remainder; divisor 0 faults as in the original */
+        return;
+    }
+    case 0x15:
+        mover.frame = static_cast<uint8_t>(mover.frame - static_cast<uint8_t>(word8));
+        return;
+    case 0x16: {
+        uint8_t sum = static_cast<uint8_t>(mover.frame + static_cast<uint8_t>(word8));
+        mover.frame = sum;
+        if (sum < static_cast<uint8_t>(frames))
+            return;
+        mover.frame = 0;
+        return;
+    }
+    default:
+        S4R_Trace(TEXT_MUSHROOM_UPDATE_UNKNOWN);
+        return;
+    }
+}
+
 }
 }
 }
@@ -151,6 +182,12 @@ CC_THISCALL int S4R_CMushroomFarmerRole_TypeId(game::roles::settlers::CMushroomF
 CC_THISCALL void S4R_CMushroomFarmerRole_WorkStep(game::roles::settlers::CMushroomFarmerRole *self, game::simulation::ObjectBase *settler)
 {
     self->WorkStep(settler);
+}
+
+CC_THISCALL void S4R_CMushroomFarmerRole_Update(game::roles::settlers::CMushroomFarmerRole *self, game::simulation::ObjectBase *settler)
+{
+    self->Update(settler);
+    S4R_NO_TAIL_JUMP();
 }
 
 /* 0x450580 (thiscall, no arguments; ret 0; virtual slot 0): the global at 0x629F40 */
