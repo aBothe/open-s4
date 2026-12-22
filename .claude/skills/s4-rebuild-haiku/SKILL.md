@@ -50,20 +50,26 @@ Set-Location 'A:\gog-games\Settlers 4 Gold\Exe\decomp\rebuild'
 & $env:PYTHON -I tools\findptr.py ..\..\S4_Main.exe 0x42F540        # where the address is stored (vtables, tables)
 & $env:PYTHON -I tools\findstr.py ..\..\S4_Main.exe "some text"     # strings
 ```
+Find who calls it (direct `call` and `jmp`; `findptr.py` only finds stored pointers):
 ```powershell
-rg -n -i "0x0*42F540" main\src     # already rebuilt, or already named?
+& $env:PYTHON -I -c "import pefile,sys,struct; pe=pefile.PE(sys.argv[1],fast_load=True); t=int(sys.argv[2],16); x=pe.sections[0]; c=x.get_data(); b=pe.OPTIONAL_HEADER.ImageBase+x.VirtualAddress; print([hex(b+i) for i in range(len(c)-4) if c[i] in (0xE8,0xE9) and b+i+5+struct.unpack_from('<i',c,i+1)[0]==t])" ..\..\S4_Main.exe 0x42F540
 ```
+Already rebuilt, or already named? Search `main\src` for `0x0*42F540` with the **Grep** tool (`-i`). `rg` is not installed
+for PowerShell.
 Check each point before you write code:
 - [ ] The start address is a real function start.
 - [ ] I read to the **last** `ret`, not only the first lines.
 - [ ] `ret N`: N / 4 = number of stack arguments (thiscall and stdcall). Plain `ret` with arguments = cdecl.
-- [ ] `ecx` used before it is written = thiscall (a class member).
+- [ ] `ecx` used before it is written = thiscall (a class member). If the function overwrites `ecx` first, ignore what
+      the callers put there.
 - [ ] The argument pushed **first** by the caller is the **last** parameter.
 - [ ] `jl` / `jg` = signed compare. `jb` / `ja` = unsigned. My C++ types match.
 
 ## Step 2: write the C++
 - A function with `this` is a **member of its class**. Find the class with `rtti.py` and in `main\src`.
 - A function without `this` that belongs to a class is a `static` member.
+- A helper that no class owns (copy, fill, search in memory) is a free function in namespace `util`, in `main\src\util\`,
+  next to the most similar one.
 - One class per `.hpp` and `.cpp`, named after the class. Every class is inside a namespace named after its folder.
 - No `using namespace` in headers. Include what you use. `build.cmd` finds new `.cpp` files by itself.
 - Comment each function with its original address, the calling convention and the `ret` size.
@@ -119,7 +125,8 @@ Write what you found in your reply and go to the next function.
 
 ## Step 3: build and check
 ```powershell
-cmd /c .\build.cmd
+cmd /c .\build.cmd *> <scratch>\build.log; "build exit $LASTEXITCODE"
+Select-String -Path <scratch>\build.log -Pattern 'error:'
 & $env:PYTHON -I tools\checkrets.py ..\..\S4_Main.exe build\S4Rebuild.dll
 ```
 - [ ] No `error:` lines. Warnings about redefined macros are old.
@@ -128,6 +135,7 @@ cmd /c .\build.cmd
 
 ## Step 4: test
 First: `Get-Process S4_Main -ErrorAction SilentlyContinue`. If it runs, the user is playing: **do not test**.
+If your task names which tests to run, run only those.
 
 After a batch of 3 new functions (or before a commit), run in this order, one at a time:
 ```powershell
@@ -151,6 +159,15 @@ To check that your hooks do not change the simulation (use the **full** hook lab
 powershell -NoProfile -ExecutionPolicy Bypass -File tools\test\seedrun.ps1 -Mission romans1 -Skip "CDarkTempleRole::Slot5 (vtable slot 5; 0x42F540)"
 ```
 Expected: `IDENTICAL`. Also check the log says how many hooks were left out, and that the number is not 0.
+"10 / 11 trace lines" means one run printed one line more; only the lines both printed are compared.
+
+**Did your function run at all?** With `S4REBUILD_COUNT=1` the log gets a line `hits <n> <label>` for each hook that
+was called:
+```powershell
+Select-String -Path ..\..\S4Rebuild.log -Pattern 'hits .*<your label or name>'
+```
+No line means it was never called: `IDENTICAL` and "no crash" then say **nothing** about your code. Try another mission or
+script; if none calls it, write "not exercised by any test" in the commit and the reply.
 
 Never touch `Exe\ddraw.dll` or game files. The test scripts back up and restore `Config\*.cfg`; do not edit it yourself.
 
