@@ -33,6 +33,7 @@
 #include "game/objects/CCart.hpp"
 #include "game/objects/CSettler.hpp"
 #include "game/CObjectList.hpp"
+#include "game/objects/CBuilding.hpp"
 
 using game::simulation::CObjectList;
 using game::simulation::ObjectBase;
@@ -155,7 +156,7 @@ void ArmPendingB(void *self, unsigned id)
 /* 0x4401A0 (thiscall, one argument; ret 4) */
 uint32_t CellObjectIdOf(void *object)
 {
-    const uint32_t position = *reinterpret_cast<uint32_t *>(static_cast<uint8_t *>(object) + 0x4C);
+    const uint32_t position = static_cast<uint32_t>(static_cast<const game::simulation::CBuilding *>(object)->point4C);
     const int32_t width = game::map::Landscape::Get().Size();
     const uint16_t *cells = ::game::map::Landscape::Get().CellWords();
     const int32_t row = static_cast<int32_t>(position) >> 16;
@@ -194,7 +195,7 @@ uint32_t PendingOrCellIdFour(void *self, void *object)
     const uint32_t pending = *reinterpret_cast<uint32_t *>(static_cast<uint8_t *>(self) + 0x290);
     if (pending != 0)
         return pending;
-    const uint32_t position = *reinterpret_cast<uint32_t *>(static_cast<uint8_t *>(object) + 0x4C);
+    const uint32_t position = static_cast<uint32_t>(static_cast<const game::simulation::CBuilding *>(object)->point4C);
     const int32_t width = game::map::Landscape::Get().Size();
     const uint16_t *cells = ::game::map::Landscape::Get().CellWords();
     const int32_t row = static_cast<int32_t>(position) >> 16;

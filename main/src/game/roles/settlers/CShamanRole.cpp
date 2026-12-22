@@ -535,11 +535,11 @@ void game::roles::settlers::CShamanRole::StepTarget(game::simulation::ObjectBase
 
     MovingOf(settler).stepRemaining = 0;
     frames = 1;
-    void *walker = TakeJobField<void *>(settler, 0x54);
+    void *walker = MovingOf(settler).walker;
     void **walkerVtbl = *reinterpret_cast<void ***>(walker);
     reinterpret_cast<void (CC_THISCALL *)(void *, int, int)>(walkerVtbl[2])(walker, -1, 0);
 
-    walker = TakeJobField<void *>(settler, 0x54);
+    walker = MovingOf(settler).walker;
     walkerVtbl = *reinterpret_cast<void ***>(walker);
     const int pos = static_cast<int>(MovingOf(settler).pos);
     const int result = reinterpret_cast<int (CC_THISCALL *)(void *, int)>(walkerVtbl[3])(walker, pos);

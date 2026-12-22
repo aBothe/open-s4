@@ -164,9 +164,8 @@ void CResidenceBuildingRole::NoOp23(int a, int b)
 void CResidenceBuildingRole::BaseStepThrough(game::simulation::CBuilding *building, int arg2)
 {
     ((void (CC_THISCALL *)(void *, game::simulation::CBuilding *))VFUNC(this, 4))(this, building);
-    uint8_t *raw = reinterpret_cast<uint8_t *>(building);
-    int      kind = raw[0x20] & 0xF;
-    uint16_t word = *reinterpret_cast<uint16_t *>(raw + 0x0C);
+    int      kind = building->RaceIndex();
+    uint16_t word = building->word0C;
     void    *gfx = GAME_VAR(void *, 0x00A32A1C);
     void    *sub = reinterpret_cast<uint8_t *>(this) + 0x4C;
     GetBuildingImage(gfx, reinterpret_cast<void *>(static_cast<uintptr_t>(arg2)), kind, (int)word, 1, sub);

@@ -810,7 +810,7 @@ static ObjectBase *BuildingOf(int32_t id)
 /* the role of a building (the pointer at +0x58). The original reads it without a check: a null object crashes here too. */
 static void *RoleOf(ObjectBase *obj)
 {
-    return *reinterpret_cast<void *const *>(reinterpret_cast<const uint8_t *>(obj) + 0x58);
+    return static_cast<CBuilding *>(obj)->role;
 }
 
 /* 0x460AD0 (ret 0): ReleaseCargo when HasWork. */
@@ -1051,7 +1051,7 @@ void CCart::ApplyObjectA()
     if (objectIdA == 0)
         return;
     ObjectBase *building = BuildingOf(objectIdA);
-    const uint32_t value = *reinterpret_cast<const uint32_t *>(reinterpret_cast<const uint8_t *>(building) + 0x4C);
+    const uint32_t value = static_cast<uint32_t>(static_cast<const CBuilding *>(building)->point4C);
     SetFlag128(0);
     SetFlag12A(1);
     PostPositionEvent(static_cast<int32_t>(value & 0xFFFFu), static_cast<int32_t>(value) >> 16);

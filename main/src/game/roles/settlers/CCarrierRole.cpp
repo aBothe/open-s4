@@ -7,6 +7,7 @@
  */
 
 /* CCarrierRole.cpp - CCarrierRole (CCarrierRole.hpp): 0x445DC0 (QueueStep, slot 9), 0x445880 (LogicUpdate, slot 10) */
+#include "game/objects/CSettler.hpp"
 #include "game/map/TileRecord.hpp"
 #include "game/map/Landscape.hpp"
 #include "s4.h"
@@ -130,11 +131,11 @@ void CCarrierRole::Release16(game::simulation::ObjectBase *settler, int value)
     byte2C = 0;
 
     if (*((uint8_t *)this + 0x2D) != 0) {
-        if (*((uint8_t *)settler + 0x14) & 0x20) {
+        if (settler->field14 & 0x20) {
             game::simulation::ObjectBase *obj = CObjectList::Instance()[word20];
             void *mgr = static_cast<game::simulation::CBuilding *>(obj)->role;
             ((void (CC_THISCALL *)(void *, int))VFUNC(mgr, 20))(mgr, (int)id);
-            if (*((uint8_t *)settler + 0x14) & 0x20)
+            if (settler->field14 & 0x20)
                 ((void (CC_THISCALL *)(void *, int))VFUNC(obj, 16))(obj, (int)id);
             word20 = 0;
         }
@@ -356,7 +357,7 @@ void CCarrierRole::LogicUpdate(game::simulation::ObjectBase *settler)
             return;
         }
         ORIG_4466C0(this, settler, 1, 0);
-        void *ctx = *(void **)((char *)settler + 0x64);
+        void *ctx = static_cast<game::simulation::CSettler *>(settler)->role;
         ((void (CC_THISCALL *)(void *, int))VFUNC(ctx, 12))(ctx, (int)word20);
         struct {
             void *vtbl;

@@ -2,6 +2,7 @@
    0x41E7A0 (ScalarDeleting), 0x41E8C0 (RunState), 0x41E9E0 (Animate), 0x41E870 (Start), 0x41E830 (SetEntry),
    0x41E970 (StartPlacement), 0x41E770, 0x41E780, 0x41E720, 0x41E730, 0x41E740, 0x41E790 (the constant and empty slots).
    Not rebuilt: 0x41EA20 (slot 22, an SEH frame), the stream constructor 0x41E690, the factory 0x425075. */
+#include "game/objects/CBuilding.hpp"
 #include "game/map/Landscape.hpp"
 #include "s4.h"
 #include "msvc6_stream.h"
@@ -154,8 +155,8 @@ void CBigTempleRole::StartPlacement(game::simulation::ObjectBase *obj)
     if (::game::map::Landscape::Get().CellWords()[index] != 0)
         return;
 
-    /* the target position at +0x48 of the object (not named in ObjectBase): low word x, high word y (signed) */
-    uint32_t target = *reinterpret_cast<uint32_t *>(reinterpret_cast<uint8_t *>(obj) + 0x48);
+    /* the target position: the building's point48: low word x, high word y (signed) */
+    uint32_t target = static_cast<uint32_t>(static_cast<game::simulation::CBuilding *>(obj)->point48);
     int x = (int)(target & 0xFFFF);
     int y = (int)((int32_t)target >> 16);
     int kind = obj->byte20 >> 4;

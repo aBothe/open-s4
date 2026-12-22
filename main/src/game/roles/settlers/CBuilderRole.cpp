@@ -1,6 +1,7 @@
 /* CBuilderRole.cpp - CBuilderRole (CBuilderRole.hpp): 0x444A60, 0x444B30, 0x444B40, 0x444B20, 0x444CB0, 0x444CC0,
    0x444CE0, 0x444D10, 0x444E60, 0x444DB0, 0x444F70, 0x444EB0. Not rebuilt: the save (0x444C40), the stream constructor
    (0x444B90) and the base functions (ISettlerRole.hpp, base release 0x459470, base step 0x458F20). */
+#include "game/objects/CBuilding.hpp"
 #include "s4.h"
 #include "game/roles/settlers/CBuilderRole.hpp"
 #include "game/CObjectList.hpp"
@@ -53,15 +54,10 @@ namespace {
 
 /* a byte or a pointer at a byte offset of an object whose size is larger than its named part (the settler: the queue at
    +0x58 and +0x5C, the job bytes at +0x44..+0x46; the object at +0x58: its manager) */
-void *&PtrAt(void *base, unsigned offset)
-{
-    return *reinterpret_cast<void **>(reinterpret_cast<char *>(base) + offset);
-}
-
 /* the manager of a shared object: its pointer at +0x58 */
 void *ManagerOf(game::simulation::ObjectBase *object)
 {
-    return PtrAt(object, 0x58);
+    return static_cast<game::simulation::CBuilding *>(object)->role;
 }
 
 }

@@ -1,6 +1,7 @@
 /* CDiggerRole.cpp - CDiggerRole (CDiggerRole.hpp): 0x4475C0, 0x4475F0, 0x447600, 0x4475E0, 0x447740, 0x447750, 0x447770,
    0x4477A0, 0x4477F0, 0x447A10, 0x447980, 0x447A60. Not rebuilt: the save (0x4476D0), the stream constructor (0x447630),
    the cell check 0x447D70 (boundary: the digger's search of a free cell) and the base functions. */
+#include "game/objects/CBuilding.hpp"
 #include "s4.h"
 #include "game/roles/settlers/CDiggerRole.hpp"
 #include "game/CObjectList.hpp"
@@ -46,15 +47,10 @@ namespace settlers {
 
 namespace {
 
-void *&PtrAt(void *base, unsigned offset)
-{
-    return *reinterpret_cast<void **>(reinterpret_cast<char *>(base) + offset);
-}
-
 /* the manager of a shared object: its pointer at +0x58 */
 void *ManagerOf(game::simulation::ObjectBase *object)
 {
-    return PtrAt(object, 0x58);
+    return static_cast<game::simulation::CBuilding *>(object)->role;
 }
 
 }

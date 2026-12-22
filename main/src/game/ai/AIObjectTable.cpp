@@ -120,7 +120,7 @@ void ObjectTypePosition(uint32_t id, uint32_t *type, int32_t *x, int32_t *y)
 {
     auto object = CObjectList::Instance()[id];
     *type = static_cast<uint32_t>(object->field14) & 0xFu;
-    const uint32_t dword18 = *reinterpret_cast<const uint32_t *>(reinterpret_cast<const uint8_t *>(object) + 0x18);
+    const uint32_t dword18 = static_cast<uint32_t>(static_cast<int>(object->pos));
     *x = static_cast<int32_t>(dword18 & 0xFFFFu);
     *y = static_cast<int32_t>(dword18) >> 16;
 }
@@ -131,7 +131,7 @@ uint32_t BuildingWord2AOrZero(uint32_t id)
     const game::simulation::ObjectBase *object = CObjectList::Instance()[id];
     if (!object || object->kind != game::simulation::ObjectKind::Building)
         return 0;
-    return *reinterpret_cast<const uint16_t *>(reinterpret_cast<const uint8_t *>(object) + 0x2A);
+    return static_cast<const game::simulation::CBuilding *>(object)->nextInList;
 }
 
 /* 0x5089C0 (cdecl, two arguments: the id and the sector, plain ret): a building (kind 8) with bit 25 of field14 set, whose cell's

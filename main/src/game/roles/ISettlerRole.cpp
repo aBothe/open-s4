@@ -669,7 +669,6 @@ namespace roles {
 void ISettlerRole::StartWalkTasks(game::simulation::ObjectBase *settler, game::simulation::EntityTaskList *walk,
                                   unsigned wordA, unsigned wordB, unsigned flags)
 {
-    uint8_t *s = reinterpret_cast<uint8_t *>(settler);
     uint8_t *w = reinterpret_cast<uint8_t *>(walk);
 
     auto headOf = [w]() { return *reinterpret_cast<game::simulation::EntityTaskNode **>(w + 4); };
@@ -715,7 +714,7 @@ void ISettlerRole::StartWalkTasks(game::simulation::ObjectBase *settler, game::s
 
     /* the settler's task list and its word */
     MovingOf(settler).taskList = walk;
-    *reinterpret_cast<uint16_t *>(s + 0x48) = 0xFFFF;
+    *reinterpret_cast<uint16_t *>(reinterpret_cast<uint8_t *>(settler) + 0x48) = 0xFFFF;
 
     /* a list of exactly two tasks: the cursor is its first task and the role's slot 10 runs with the settler */
     if (*reinterpret_cast<uint32_t *>(w + 8) == 2)

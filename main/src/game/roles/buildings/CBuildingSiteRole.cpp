@@ -221,7 +221,7 @@ void CBuildingSiteRole::Init(int unused)
 const uint8_t *CBuildingSiteRole::SelectTableEntry(game::simulation::ObjectBase *obj)
 {
     const uint32_t kind = obj->byte20 & 0xFu;
-    const uint32_t index = kind * 83u + reinterpret_cast<const uint8_t *>(obj)[0x44];
+    const uint32_t index = kind * 83u + static_cast<game::simulation::CBuilding *>(obj)->buildingType;
     const uintptr_t entryAddress = 0x0068CFB0u + index * 848u;
     const uint8_t *entry = reinterpret_cast<const uint8_t *>(entryAddress);
     tableEntry = reinterpret_cast<void *>(entryAddress);
@@ -299,7 +299,7 @@ void CBuildingSiteRole::Slot9()
    amount: the kind 7, 0x20 and 0xE with delivered7, delivered32 and delivered14. */
 void CBuildingSiteRole::SendDeliveries(game::simulation::ObjectBase *obj)
 {
-    const uint32_t pos = *reinterpret_cast<const uint32_t *>(reinterpret_cast<const uint8_t *>(obj) + 0x18);
+    const uint32_t pos = static_cast<uint32_t>(static_cast<int>(obj->pos));
     const uint32_t x = pos & 0xFFFFu;
     const int32_t y = static_cast<int32_t>(pos) >> 16;
     if (pile7 != 0) SendBatches(x, y, 7u, delivered7);
@@ -361,7 +361,7 @@ void CBuildingSiteRole::Slot5(game::simulation::ObjectBase *obj, uintptr_t *out)
     }
     const uint32_t value = 0xFFFFu - step;
     *reinterpret_cast<uint32_t *>(reinterpret_cast<uint8_t *>(out) + 0x5C) = value <= 0xFFFFu ? value : 0u;
-    GetBuildingImage(SITE_GFX(), out, obj->byte20 & 0xF, reinterpret_cast<const uint8_t *>(obj)[0x44], flags, nullptr);
+    GetBuildingImage(SITE_GFX(), out, obj->byte20 & 0xF, static_cast<game::simulation::CBuilding *>(obj)->buildingType, flags, nullptr);
 }
 
 void CBuildingSiteRole::NoOpSlot23(int a, int b)

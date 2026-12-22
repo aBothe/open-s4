@@ -1,6 +1,7 @@
 /* CWorkshopBuildingRole.cpp - CWorkshopBuildingRole (CWorkshopBuildingRole.hpp): 0x442980 (slot 2, the scalar deleting
    destructor), 0x4429A0 (its body), 0x442950 (slot 0), 0x442960 (slot 10), 0x443100 (slot 17), 0x442970 (slot 23),
    0x442940 (slot 28), 0x442B40 (slot 1, the dump), 0x443630 (slot 5). Not rebuilt: see the header. */
+#include "game/objects/CBuilding.hpp"
 #include "s4.h"
 #include "msvc6.h"
 #include "game/EntityConstants.hpp"
@@ -31,7 +32,7 @@ void CWorkshopBuildingRole::Slot5(game::simulation::ObjectBase *obj, uintptr_t *
 {
     void **vt = *reinterpret_cast<void ***>(this);
     ((void (CC_THISCALL *)(void *, void *))vt[4])(this, obj);
-    GetBuildingImage(WORKSHOP_GFX(), out, obj->byte20 & 0xF, reinterpret_cast<const uint8_t *>(obj)[0x44], 1, &jobs[0]);
+    GetBuildingImage(WORKSHOP_GFX(), out, obj->byte20 & 0xF, static_cast<game::simulation::CBuilding *>(obj)->buildingType, 1, &jobs[0]);
     const uint32_t group = obj->byte20 >> 4;
     reinterpret_cast<uint8_t *>(out)[0x2CB] = static_cast<uint8_t>(*reinterpret_cast<const uint32_t *>(0x007D19C4u + group * 48u));
     StoreLevelImage(WORKSHOP_GFX(), *this, out);
@@ -120,7 +121,7 @@ int CWorkshopBuildingRole::KindSlot28()
 void CWorkshopBuildingRole::SetTableEntry(game::simulation::ObjectBase *obj)
 {
     const uint32_t kind = obj->byte20 & 0xFu;
-    const uint32_t job = reinterpret_cast<const uint8_t *>(obj)[0x44];
+    const uint32_t job = static_cast<game::simulation::CBuilding *>(obj)->buildingType;
     const uint32_t index = 83u * kind + job;
     const uint8_t *entry = reinterpret_cast<const uint8_t *>(0x0068CFB0u + 848u * index);
     tableEntry = const_cast<uint8_t *>(entry);

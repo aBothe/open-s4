@@ -18,6 +18,7 @@
 #include "game/roles/ISettlerRole.hpp"
 #include "game/roles/settlers/CCarrierRole.hpp"
 #include "game/roles/settlers/CDonkeyRole.hpp"
+#include "game/objects/CSettler.hpp"
 
 namespace game::simulation {
 
@@ -87,7 +88,7 @@ namespace {
 /* the role of a settler object (the role pointer at +0x64) and its role id (the role's virtual slot 18, offset 0x48) */
 game::roles::ISettlerRole *RoleOf(const game::simulation::ObjectBase *settler)
 {
-    return *reinterpret_cast<game::roles::ISettlerRole *const *>(reinterpret_cast<const uint8_t *>(settler) + 0x64);
+    return static_cast<const game::simulation::CSettler *>(settler)->role;
 }
 
 int RoleIdOf(game::roles::ISettlerRole *role)

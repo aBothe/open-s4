@@ -239,7 +239,7 @@ void game::roles::buildings::CDarkTempleRole::Slot6(game::simulation::ObjectBase
 {
     ((void (CC_THISCALL *)(void *, void *))0x0042A160)(this, obj);
     byte1D = 1;
-    const uint32_t first = *reinterpret_cast<const uint32_t *>(reinterpret_cast<const uint8_t *>(obj) + 0x48);
+    const uint32_t first = static_cast<uint32_t>(static_cast<game::simulation::CBuilding *>(obj)->point48);
     typeKey = first + 0x10001u;
     for (int i = 0; i < 6; ++i)
         counters[i] = 0;

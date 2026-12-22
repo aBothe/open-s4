@@ -47,6 +47,7 @@
 #include "game/objects/ObjectKind.hpp"
 #include "game/CObjectList.hpp"
 #include "game/CMapObjectMgr.hpp"
+#include "game/objects/CDecoObject.hpp"
 
 namespace game {
 namespace savegame {
@@ -130,7 +131,7 @@ static void SaveDecoCallback(void *object, void *ctx)
 {
     io::stream::COStrStream &s = *(io::stream::COStrStream *)ctx;
     s.Stream() << (char)(' ');
-    s.Stream().OutBoolByte(*(uint8_t *)((char *)object + 0x44));
+    s.Stream().OutBoolByte(static_cast<uint8_t>(static_cast<game::simulation::CDecoObject *>(object)->buildOver));
     s.Stream() << (char)(' ');
     ((void (CC_THISCALL *)(void *, void *))VFUNC(object, 1))(object, &s.Stream());
 }

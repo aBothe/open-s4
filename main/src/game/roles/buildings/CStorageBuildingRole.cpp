@@ -144,7 +144,7 @@ void CStorageBuildingRole::Slot5(game::simulation::ObjectBase *obj, uintptr_t *o
 void CStorageBuildingRole::SelectFootprint(game::simulation::ObjectBase *obj)
 {
     uint8_t kind = obj->byte20 & 0xF;
-    uint16_t word0C = *reinterpret_cast<uint16_t *>(reinterpret_cast<uint8_t *>(obj) + 0x0C);
+    uint16_t word0C = obj->word0C;
     uint32_t index = STORAGE_FOOTPRINT_KIND * kind + word0C;
     footprint = STORAGE_FOOTPRINTS + STORAGE_FOOTPRINT_SIZE * index;
     const uint32_t sector = ((uint32_t (CC_THISCALL *)(void *))0x004202D0)(obj);

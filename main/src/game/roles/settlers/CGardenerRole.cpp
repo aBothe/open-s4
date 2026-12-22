@@ -8,6 +8,7 @@
 
 /* CGardenerRole.cpp - CGardenerRole (CGardenerRole.hpp): 0x44B5B0 (Construct), 0x44B730 (Load), 0x44BFF0 (QueueStep, slot 9), 0x44BA10 (ResetQueue, slot 3),
    0x44BA70 (Start, slot 11), 0x44BAC0 (NewTask, slot 5), 0x44BAF0 (Release, slot 16), 0x44B620 (TypeId, slot 18) */
+#include "game/objects/CDecoObject.hpp"
 #include "game/roles/SettlerRoleId.hpp"
 #include "game/CDecoObjects.hpp"
 #include "s4.h"
@@ -166,14 +167,14 @@ void *CGardenerRole::NewTask(game::simulation::ObjectBase *settler)
 }
 
 /* 0x44BAF0 (thiscall, two arguments: the settler, the value; ret 8). Virtual slot 16, the release. When the role's target
-   object (word22) is a deco object (kind 0x20) whose byte +0x44 is clear, the object's slot 10 gives a value and the cell
+   object (word22) is a deco object (kind 0x20) whose buildOver (+0x44) is 0, the object's slot 10 gives a value and the cell
    marks (0x40FC10) are set for its position; then the target word is cleared and the base release runs. */
 void CGardenerRole::Release(game::simulation::ObjectBase *settler, int value)
 {
     if (word22 != 0) {
         game::simulation::ObjectBase *obj = CObjectList::Instance()[word22];
         if (obj != nullptr && obj->kind == game::simulation::ObjectKind::DecoObject &&
-            *(reinterpret_cast<uint8_t *>(obj) + 0x44) == 0) {
+            static_cast<game::simulation::CDecoObject *>(obj)->buildOver == static_cast<game::simulation::BuildOverRule>(0)) {
             int x = obj->pos.X();
             int y = obj->pos.Y();
             int result = ((int (CC_THISCALL *)(void *))VFUNC(obj, 10))(obj);

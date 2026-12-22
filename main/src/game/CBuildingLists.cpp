@@ -958,7 +958,7 @@ uint32_t CBuildingLists::PlaceBuilding424750(int x, int y, int player, int kind,
     }
 
     /* a null block (out of memory) faults here, as the original does */
-    const uint16_t kindWord = *reinterpret_cast<const uint16_t *>(reinterpret_cast<const uint8_t *>(obj) + 0xC);
+    const uint16_t kindWord = obj->word0C;
     int32_t owned = 0;
     if (flag == 0) {
         owned = 1;
@@ -966,7 +966,7 @@ uint32_t CBuildingLists::PlaceBuilding424750(int x, int y, int player, int kind,
         ((void(CC_THISCALL *)(void *))0x0041F570u)(obj);
         /* 0x4B92C0: thiscall on the object at 0x795938, three arguments (player, kind word, 1) */
         S4R_Add4B92C0(reinterpret_cast<void *>(0x00795938u), player, static_cast<int32_t>(kindWord), 1);
-        *reinterpret_cast<uint32_t *>(reinterpret_cast<uint8_t *>(obj) + 0x14) |= 0x10000u;
+        obj->field14 |= 0x10000;
     }
     PushFront(player, static_cast<int32_t>(kindWord), static_cast<uint32_t>(id));
 
@@ -1312,7 +1312,7 @@ bool HallBitSet425D50(const uint8_t *vec, int32_t base, int32_t row0, int32_t x,
 }
 
 /* the callee 0x41FBA0 (thiscall on the object, one stack argument, ret 4): not ported */
-uint32_t CallHallSite425D50(uint8_t *record, int32_t arg)
+uint32_t CallHallSite425D50(game::simulation::CBuilding *record, int32_t arg)
 {
     return ((uint32_t(CC_THISCALL *)(void *, int32_t))0x0041FBA0u)(record, arg);
 }
@@ -1389,7 +1389,7 @@ uint32_t CBuildingLists::FindManakopterSite(int x, int y, int player)
         if (player > 0 && kindThree) {
             return static_cast<uint32_t>(player);
         }
-        return CallHallSite425D50(reinterpret_cast<uint8_t *>(rec), player > 0 ? player : 0);
+        return CallHallSite425D50(rec, player > 0 ? player : 0);
     }
     return 0u;
 }

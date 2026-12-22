@@ -18,6 +18,7 @@
  * (+0x28) by more than the record's P+0x50; then the building's role (+0x58) is checked (0x431B90; when it fails, 0x431C00 runs
  * and the tick returns 0). On success the stamp is q and the tick returns 7 * P+0x50 << 13.
  */
+#include "game/objects/CBuilding.hpp"
 #include "s4.h"
 #include "game/objects/ObjectBase.hpp"
 #include "game/ai/sectors/CAIDarkTribeSectorAI.hpp"
@@ -80,7 +81,7 @@ uint32_t CAIAgentDarkTribeManakopterHalls::Tick(uint32_t time, uint32_t arg2)
     int32_t diff = static_cast<int32_t>(q) - static_cast<int32_t>(this->stamp);
     if (diff <= *reinterpret_cast<int32_t *>(record + 0x50))
         return 0;
-    void *role = *reinterpret_cast<void **>(static_cast<uint8_t *>(building) + 0x58);
+    void *role = static_cast<game::simulation::CBuilding *>(building)->role;
     if (!FUN_00431B90_Check(role, building)) {
         FUN_00431C00_Other(role, building);
         return 0;

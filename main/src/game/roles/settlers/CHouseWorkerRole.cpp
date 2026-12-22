@@ -8,6 +8,7 @@
 
 /* CHouseWorkerRole.cpp - CHouseWorkerRole (CHouseWorkerRole.hpp): 0x44F3D0 (LogicUpdate), 0x44F720 (HandleEvent),
    0x44F6F0 (PopAndUpdate), and the walk of the state 7 (WalkTarget, 0x44F449) */
+#include "game/objects/MovingEntity.hpp"
 #include "s4.h"
 #include "game/CGameClock.hpp"
 #include "game/roles/settlers/CHouseWorkerRole.hpp"
@@ -289,7 +290,7 @@ void *CHouseWorkerRole::MakeWalker(game::simulation::ObjectBase *settler)
 void CHouseWorkerRole::WalkAdvance(game::simulation::ObjectBase *settler)
 {
     int st = (int8_t)state;
-    uint8_t *s24 = (uint8_t *)settler + 0x24;
+    uint8_t *s24 = &static_cast<game::simulation::MovingEntity *>(settler)->frame;
     unsigned count = word8;
 
     if (st == 0) {
