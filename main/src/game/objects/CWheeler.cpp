@@ -36,7 +36,7 @@ void *game::simulation::CWheeler::StepAndDraw()
     }
     ((void(CC_THISCALL *)(void *))(uintptr_t)0x0046A020u)(this);
 
-    resources::CGfxManager *gfx = static_cast<resources::CGfxManager *>(GAME_VAR(void *, 0x00A32A1Cu));
+    resources::CGfxManager *gfx = resources::CGfxManager::Current();
     uintptr_t *out = (uintptr_t *)(uintptr_t)kOutAddr;
 
     if (turnDistance != 0) {

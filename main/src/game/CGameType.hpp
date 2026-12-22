@@ -4,6 +4,7 @@
 
 #include "msvc6.h"
 #include "util/CRandom.hpp"
+#include "game/states/CStateGame.hpp"
 
 /* CGameType.cpp */
 
@@ -14,7 +15,7 @@ struct CGameType {
     static CGameType *&Current() { return GAME_VAR(CGameType *, 0x00A326C0); } /* the pointer at 0xA326C0 */
     /* the copy that the running game embeds at +0x20 (CStateGame at *0xA32A04; that pointer is NULL in the menus): the
        simulation draws from its generator */
-    static CGameType &Running() { return *reinterpret_cast<CGameType *>(GAME_VAR(uint8_t *, 0x00A32A04) + 0x20); }
+    static CGameType &Running() { return *reinterpret_cast<CGameType *>(reinterpret_cast<uint8_t *>(game::states::game::CStateGame::Current()) + 0x20); }
     int     tick;            /* +0x00: the current tick */
     char    pad4[0x2C - 4];
     util::CRandom random;    /* +0x2C: the game's random generator (seed, then the number of draws) */

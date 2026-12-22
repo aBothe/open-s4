@@ -10,12 +10,12 @@
 #include "game/objects/CPile.hpp"
 #include "game/objects/ObjectBase.hpp"
 #include "game/map/CellObjectList.hpp"
+#include "game/CPileManager.hpp"
 
 using game::simulation::ObjectFlags;
 
 /* the game's values and original functions still called (their stack cleanup as in the disassembly) */
 #define ANYWHERE_TYPE_ID     GAME_VAR(int, 0x006276C4)   /* the role's type id (slot 0) */
-#define ANYWHERE_POOL        ((void *)0x0068CF60)        /* the pile pool (the object of 0x41B5E0, see CPile.hpp) */
 #define PILEROLE_DELETE_FLAG 0x01                        /* bit 0 of the scalar deleting destructor: free the block */
 #define PILE_TICKS_ANYWHERE   0x1F                        /* the RegisterForLogicUpdate argument of the any-where role */
 
@@ -42,7 +42,7 @@ int CAnyWherePileRole::TypeId()
 /* 0x419550 (thiscall, one argument: the object, read from the stack; ret 4): the pool lookup of the object's id (+0x08) */
 uint32_t CAnyWherePileRole::Slot4Lookup(game::simulation::ObjectBase *obj)
 {
-    return ORIG_41B5E0(ANYWHERE_POOL, obj->id);
+    return ORIG_41B5E0(game::simulation::CPileManager::Instance(), obj->id);
 }
 
 /* 0x4194D0 (thiscall, one argument: the pile; ret 4): the attach of an any-where role (slot 9) */
@@ -58,7 +58,7 @@ void CAnyWherePileRole::Attach(game::simulation::CPile *pile)
         pile->RegisterForLogicUpdate(PILE_TICKS_ANYWHERE);
     } else {
         /* the pool lookup of this role's word at +0x04 (the result is not used) */
-        ORIG_41B5E0(ANYWHERE_POOL, savedWord);
+        ORIG_41B5E0(game::simulation::CPileManager::Instance(), savedWord);
     }
 }
 

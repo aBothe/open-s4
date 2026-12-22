@@ -13,11 +13,11 @@
 #include "game/roles/buildings/BuildingConstants.hpp"
 #include "game/objects/ObjectBase.hpp"
 #include "game/objects/CBuilding.hpp"
+#include "resources/CGfxManager.hpp"
 
 /* game globals and original functions */
 #define DARK_TYPE_ID        GAME_VAR(int, 0x00628AA4)   /* the role's type id (slot 0) */
 #define DARK_KIND           0x12                        /* the kind number (slot 28), a guess */
-#define DARK_GFX()          static_cast<::resources::CGfxManager *>(GAME_VAR(void *, 0x00A32A1C))  /* the graphics manager */
 
 namespace game {
 namespace roles {
@@ -81,7 +81,7 @@ void CDarkTempleRole::Slot5(game::simulation::ObjectBase *obj, uintptr_t *out)
 {
     void **vt = *reinterpret_cast<void ***>(this);
     ((void (CC_THISCALL *)(void *, void *))vt[4])(this, obj);
-    GetBuildingImage(DARK_GFX(), out, obj->byte20 & 0xF, obj->type, 1, &jobs[0]);
+    GetBuildingImage(resources::CGfxManager::Current(), out, obj->byte20 & 0xF, obj->type, 1, &jobs[0]);
 }
 
 /* 0x42EC30 (thiscall, one argument: the building; ret 4): virtual slot 7. The index t = 83 * (byte20 & 0xF) + word0C; the entry is

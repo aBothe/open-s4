@@ -19,8 +19,6 @@ namespace game {
 namespace {
 
 /* the game's global values used by the effects (addresses of the S4_Main.exe image) */
-const uint32_t kGraphicsManagerAddr = 0x00A32A1Cu;       /* the graphics resource manager (GfxResourceFrames, GfxGetResourceImage) */
-const uint32_t kSoundManagerAddr = 0x00A32A20u;          /* the sound manager (PlaySoundFXAt) */
 const uint32_t kDrawHandlerTableAddr = 0x00650070u;      /* the draw handler of kind k: the dword at this + 4 * k */
 const uint32_t kResourceBoundAddr = 0x006829A8u;         /* the exclusive bound of the map positions of PlaceResourceEntry */
 const uint32_t kSettlerRecordsAddr = 0x007D19B4u;        /* the settler records: 48 bytes each; race at +0, flag at +0x10 */
@@ -63,7 +61,7 @@ typedef void(CC_FASTCALL *DrawFn)(void *, void *, int32_t);
 /* the graphics manager object */
 resources::CGfxManager *GraphicsManager()
 {
-    return static_cast<resources::CGfxManager *>(GAME_VAR(void *, kGraphicsManagerAddr));
+    return resources::CGfxManager::Current();
 }
 
 /* the frame count of a resource: GfxResourceFrames & 0xFF, at least 1 (used by every fill) */
@@ -860,7 +858,7 @@ void CEffects::UpdateCells(int32_t pos)
                                 const uint8_t flag = entry.soundId;
                                 entry.soundId = 0;
                                 if (diff == 0) {
-                                    resources::CSoundManager *const sound = GAME_VAR(resources::CSoundManager *, kSoundManagerAddr);
+                                    resources::CSoundManager *const sound = resources::CSoundManager::Current();
                                     sound->PlaySoundFXAt(flag, entry.x, entry.y, 0);
                                 }
                             }

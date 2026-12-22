@@ -80,6 +80,8 @@
 #include "game/objects/ObjectIdList.hpp"
 #include "resources/CGfxManager.hpp"
 #include "game/roles/piles/PileConstants.hpp"
+#include "game/ai/CAIMain.hpp"
+#include "game/ecosector/CEcoSectorManager.hpp"
 
 using game::simulation::ObjectFlags;
 
@@ -93,7 +95,6 @@ namespace game::simulation {
 
 /* the cell's record index (the eco sector's slot index table, 0x681DFC, one word per cell) and the tile records (their ecoSector) and the sector table (0x7798A4) */
 #define CELL_SLOT_INDEX     PILE_CELL_IDS
-#define ECO_SECTOR_TABLE    ((game::ecosector::CEcoSector **)0x007798A4) /* an inline array of pointers: the original indexes it directly */
 #define CELL_OBJECT_WORDS   GAME_VAR(uint16_t *, 0x00681E08)
 
 /* the helper 0x461BE0 of Step (thiscall, no arguments; not rebuilt yet; it has an SEH frame) */
@@ -432,7 +433,7 @@ void CCart::LockGarrisonSlot(uint32_t id)
                 const uint16_t sector = ::game::map::TileRecord::At(CELL_SLOT_INDEX[CellIndex()]).EcoSector();
                 if (sector == 0)
                     return; /* the original jumps past the stub here */
-                game::ecosector::CEcoSector *eco = ECO_SECTOR_TABLE[sector];
+                game::ecosector::CEcoSector *eco = game::ecosector::CEcoSectorManager::Instance().slots[sector];
                 if (eco != nullptr)
                     FUN_0049A910_Stub(eco, obj->type, static_cast<int32_t>(-1));
             }
@@ -594,7 +595,7 @@ void CCart::HandleObjectReached(uint32_t objectId)
         game::CInputProcessor::Instance().RemoveId(static_cast<int>(thisId));
     }
     this->RemoveFlag(ObjectFlags::Selected | ObjectFlags::Selectable);
-    void *const table = *reinterpret_cast<void *const *>(0x0065F01Cu);
+    void *const table = game::ai::CAIMain::Current();
     void *const *const tableVtable = *reinterpret_cast<void *const *const *>(table);
     reinterpret_cast<Four>(tableVtable[0x2C / 4])(table, 0x12u, static_cast<uint32_t>(byte20 >> 4), thisId, *reinterpret_cast<const uint16_t *>(obj + 8));
 }
@@ -707,7 +708,7 @@ bool CCart::ServeGarrisonPlans()
         if (static_cast<int32_t>(plan->word0) > static_cast<int32_t>(plan->word3)) {
             int32_t done = 0;
             do {
-                game::ecosector::CEcoSector *record = ECO_SECTOR_TABLE[sector];
+                game::ecosector::CEcoSector *record = game::ecosector::CEcoSectorManager::Instance().slots[sector];
                 FUN_0049C5D0_SectorDeliver(record, static_cast<uint32_t>(id), plan->word1);
                 plan->word4 = static_cast<uint32_t>(game::CGameClock::Instance().GetTick());
                 done++;
@@ -825,7 +826,7 @@ void CCart::Step()
     const uint16_t sector = game::map::TileRecord::At(slot).EcoSector();
     uint8_t match = 0;
     if (sector != 0) {
-        const game::ecosector::CEcoSector *record = ECO_SECTOR_TABLE[sector];
+        const game::ecosector::CEcoSector *record = game::ecosector::CEcoSectorManager::Instance().slots[sector];
         if (record->owner == (byte20 >> 4))
             match = 1;
     }
@@ -896,7 +897,7 @@ void CCart::DrawSprite()
                                 : type->jobBase20 + word0 - 1u;
     if (!HasWork())
         job += (word0 == 0) ? 1u : 8u;
-    resources::CGfxManager *gfx = static_cast<resources::CGfxManager *>(GAME_VAR(void *, 0x00A32A1C));
+    resources::CGfxManager *gfx = resources::CGfxManager::Current();
     S4R_GfxGetImage30(gfx, reinterpret_cast<uintptr_t *>(uintptr_t(draw::kRecordBlock)), a, job, static_cast<int>(dir), frame, 0u, 0);
     GAME_VAR(uint32_t, 0x00732CA4) = 0;
 }
@@ -1120,7 +1121,7 @@ static void PushOrReleaseEntity(CCart *cart, ObjectBase *entity)
         CMapObjectMgr::ReleaseId(entity->id); /* 0x455550 */
         return;
     }
-    game::ecosector::CEcoSector *ecoSector = ECO_SECTOR_TABLE[sector];
+    game::ecosector::CEcoSector *ecoSector = game::ecosector::CEcoSectorManager::Instance().slots[sector];
     if (ecoSector != nullptr)
         ecoSector->Push(1, entity->id); /* 0x49A730 */
 }
@@ -1672,7 +1673,7 @@ void *game::simulation::CCart::StepAndDraw()
     }
     ((void(CC_THISCALL *)(void *))(uintptr_t)0x0046A020u)(this);
 
-    resources::CGfxManager *gfx = static_cast<resources::CGfxManager *>(GAME_VAR(void *, 0x00A32A1Cu));
+    resources::CGfxManager *gfx = resources::CGfxManager::Current();
     uintptr_t *out = (uintptr_t *)(uintptr_t)kOutAddr;
 
     if (turnDistance != 0) {

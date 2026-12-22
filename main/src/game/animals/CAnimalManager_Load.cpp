@@ -22,12 +22,12 @@
 #include "game/animals/CAnimalManager.hpp"
 #include "game/animals/AnimalKind.hpp"
 #include "util/DwordVector.hpp"
+#include "config/CConfigManager.hpp"
+#include "game/CPlayerManager.hpp"
 
 namespace game {
 namespace animals {
 
-#define CONFIG_OBJECT    (*(void **)0x00A32A34)
-#define RACE_RULE_COUNT  (*(int *)0x007D207C)
 #define EFFECT_NAMES     ((const char **)0x005C322C)  /* name pointers, eight bytes apart */
 #define ANIMAL_KINDS_TAB ((AnimalKind *)0x0068C9A0)
 #define ANIMAL_EFFECTS   ((AnimalKind *)0x0068CC78)
@@ -36,13 +36,13 @@ namespace animals {
 /* the config object: GetInt(section, key, default) and SectionExists(section, 0) */
 static int ConfigInt(const char *section, const char *key, int def)
 {
-    void *cfg = CONFIG_OBJECT;
+    void *cfg = config::CConfigManager::Current();
     return ((int (CC_THISCALL *)(void *, const char *, const char *, int))VFUNC(cfg, 13))(cfg, section, key, def);
 }
 
 static bool ConfigSectionExists(const char *section)
 {
-    void *cfg = CONFIG_OBJECT;
+    void *cfg = config::CConfigManager::Current();
     return ((char (CC_THISCALL *)(void *, const char *, int))VFUNC(cfg, 11))(cfg, section, 0) != 0;
 }
 
@@ -71,7 +71,7 @@ static bool RaceAccepted(int race)
 {
     if (race <= -1)
         return true;
-    for (int i = RACE_RULE_COUNT; i >= 1; i--) {
+    for (int i = game::CPlayerManager::NumPlayers(); i >= 1; i--) {
         if (RaceRuleKey(i) == race)
             return true;
     }

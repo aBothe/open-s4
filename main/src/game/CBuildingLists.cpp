@@ -33,6 +33,10 @@
 #include "game/roles/buildings/CBigTempleRole.hpp"
 #include "game/roles/TypedBuildingRole.hpp"
 #include "game/StatisticKindBlock.hpp"
+#include "engine/IGfxEngine.hpp"
+#include "game/CStatistic.hpp"
+#include "game/states/CStateGame.hpp"
+#include "game/map/CTiling.hpp"
 
 using game::simulation::BuildingKind;
 
@@ -458,7 +462,7 @@ int32_t CBuildingLists::SiteFit427E30(int x, int y, int kind, int subIndex, int 
     }
 
     /* Commit: level the heights until a pass changes nothing. */
-    void *const gfx = *reinterpret_cast<void *const *>(0x00A32A08u);
+    void *const gfx = engine::IGfxEngine::Current();
     void *const updateWorldPosition = *reinterpret_cast<void *const *>(0x005C1228u);
     typedef void(CC_STDCALL * UpdateWorldPositionFn)(void *, int32_t, int32_t);
     const UpdateWorldPositionFn update = reinterpret_cast<UpdateWorldPositionFn>(updateWorldPosition);
@@ -651,7 +655,7 @@ int32_t CBuildingLists::FindSite427610(int x, int y, int player, int kind, int m
         if (begin != 0u) {
             count = static_cast<int32_t>(list->end - begin) >> 2;
         }
-        const uint32_t object = Peek32(0x005F916Cu);
+        const uint32_t object = reinterpret_cast<uintptr_t>(game::map::CTiling::Current());
         const uintptr_t vtable = static_cast<uintptr_t>(Peek32(object));
         const uintptr_t fn = reinterpret_cast<uintptr_t>(reinterpret_cast<void *const *>(vtable)[16]);
         const uint8_t ok = ((uint8_t(CC_THISCALL *)(void *, int32_t, int32_t, int32_t, uint32_t, uint32_t))fn)(
@@ -980,7 +984,7 @@ uint32_t CBuildingLists::PlaceBuilding424750(int x, int y, int player, int kind,
         /* 0x41F570: thiscall, no arguments, on the new object */
         ((void(CC_THISCALL *)(void *))0x0041F570u)(obj);
         /* 0x4B92C0: thiscall on the object at 0x795938, three arguments (player, kind word, 1) */
-        S4R_Add4B92C0(reinterpret_cast<void *>(0x00795938u), player, static_cast<int32_t>(kindWord), 1);
+        S4R_Add4B92C0(&game::simulation::CStatistic::Instance(), player, static_cast<int32_t>(kindWord), 1);
         obj->AddFlag(ObjectFlags::Bit16);
     }
     PushFront(player, static_cast<int32_t>(kindWord), static_cast<uint32_t>(id));
@@ -1406,7 +1410,7 @@ uint32_t CBuildingLists::FindManakopterSite(int x, int y, int player)
         }
         if (rec->buildingKind == BuildingKind::Manacopterhall) {
             /* the original stores into this + 0x472D0 + 4 * (byte +0x20 >> 4) the active object's +0x20 value, or 0 */
-            const uint32_t active = *reinterpret_cast<const uint32_t *>(0x00A32A04u);
+            const uint32_t active = reinterpret_cast<uintptr_t>(game::states::game::CStateGame::Current());
             const uint32_t hallTime = active != 0u ? *reinterpret_cast<const uint32_t *>(static_cast<uintptr_t>(active) + 0x20u) : 0u;
             manakopterHallTime[rec->OwnerPlayer()] = static_cast<int32_t>(hallTime);
         }

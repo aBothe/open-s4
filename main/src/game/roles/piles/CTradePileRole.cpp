@@ -77,7 +77,7 @@ void CTradePileRole::Slot4(game::simulation::CPile *pile)
     if (entry->type != TRADE_ENTRY_KIND_WORD)
         return;
     uint32_t sectorIndex = ORIG_4202D0(entry);
-    ORIG_49AB10(PILE_TARGET_TABLE[sectorIndex], index, pile->id);
+    ORIG_49AB10(reinterpret_cast<void **>(game::ecosector::CEcoSectorManager::Instance().slots)[sectorIndex], index, pile->id);
 }
 
 /* 0x41CC90 (thiscall, one argument: the pile; ret 4): slot 5 */

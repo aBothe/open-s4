@@ -39,6 +39,9 @@
 #include "game/savegame/CStateLoadGame.hpp"
 #include "game/objects/ObjectKind.hpp"
 #include "game/CObjectList.hpp"
+#include "game/CMapObjectMgr.hpp"
+#include "game/map/CFogging.hpp"
+#include "game/CPlayerManager.hpp"
 
 using game::simulation::ObjectFlags;
 
@@ -83,9 +86,7 @@ struct PlayerInfo {
 using ::game::states::game::PlayerInfo;
 static_assert(sizeof(PlayerInfo) == 0x30, "PlayerInfo");
 #define g_players          ((PlayerInfo *)0x007D19B8)
-#define g_playerCount      GAME_VAR(int, 0x007D207C)
 #define g_playerTeam(n)    GAME_VAR(int, 0x008076DC + 4 * (n))
-#define g_pResultSound     GAME_VAR(void *, 0x0066063C)
 
 /* imports of the C runtime and of BB_Support, through the game's IAT */
 #define crt_wcslen         ((size_t (CC_CDECL *)(const wchar_t *))IAT_PTR(0x005C1794))
@@ -96,9 +97,8 @@ static_assert(sizeof(PlayerInfo) == 0x30, "PlayerInfo");
 
 /* original functions still called */
 
-#define g_statistic ((void *)0x00795938)
 
-static void *NetSession() { return *(void **)((char *)g_pNetGame + 8); }
+static void *NetSession() { return *(void **)((char *)::game::net::CNetGame::Current() + 8); }
 
 /* the ANSI form of a player's name, converted as the original does it: the length is taken from
    one copy of the name and the characters from a second one */
@@ -140,22 +140,22 @@ static void OnGameResult(CStateGame *self, const CEvn_Event *ev)
     engine::IGuiEngine::Current()->SelectControl(8, 0x3A2, true);
     unsigned color = g_players[::game::PlayerTable::Get().LocalPlayer()].color;
     if ((unsigned)g_playerTeam(::game::PlayerTable::Get().LocalPlayer()) == ev->wParam) {
-        ((void (CC_THISCALL *)(void *, int))VFUNC(g_pResultSound, 10))(g_pResultSound, 1);
+        ((void (CC_THISCALL *)(void *, int))VFUNC(::game::map::CFogging::Current(), 10))(::game::map::CFogging::Current(), 1);
         S4R_SendCommand(0x261, 1);
         unsigned text = ev->lParam;
         CTextMsgHandler::ShowMessage(text ? (int)(text & 0xFFFF) : 0x8CF, color, 1);
     } else {
         if (me[0x84])
-            ((void (CC_THISCALL *)(void *, int))VFUNC(g_pResultSound, 10))(g_pResultSound, 1);
+            ((void (CC_THISCALL *)(void *, int))VFUNC(::game::map::CFogging::Current(), 10))(::game::map::CFogging::Current(), 1);
         S4R_SendCommand(0x261, 0);
         unsigned text = ev->lParam;
         CTextMsgHandler::ShowMessage(text ? (int)(text >> 16) : 0x78E, color, 1);
     }
     /* the session value of the first player in the winning team */
     int value = 0, team = *(int *)(me + 0x58) - 1;
-    for (int i = 0; i < g_playerCount; i++) {
-        if (GS_INT(0x80 + 4 * i) == team) {
-            value = GS_INT(0xC8 + 4 * i);
+    for (int i = 0; i < ::game::CPlayerManager::NumPlayers(); i++) {
+        if (::game::CGameSettings::Current()->m_team[i] == team) {
+            value = ::game::CGameSettings::Current()->m_0c8[i];
             break;
         }
     }
@@ -177,7 +177,7 @@ static void OnPlayerLeft(const CEvn_Event *ev)
     g_players[ev->wParam].active = 0;
     int type = g_players[ev->wParam].type;
     if (type == 2 || type == 3)
-        game::ai::CAIMain::Current()->PlayerRemoved((int)ev->wParam); /* slot 8 */
+        ::game::ai::CAIMain::Current()->PlayerRemoved((int)ev->wParam); /* slot 8 */
     ::game::simulation::CStatistic::Instance().CopyStartValues();
     /* stop the settlers of kinds 1..0x52 (not 0x2e-0x30) of that player */
     for (int kind = 1; kind < 0x53; kind++) {
@@ -208,7 +208,7 @@ static void OnAITakesOver(CStateGame *self, const CEvn_Event *ev)
     self->FillOptions();
     int p = (int)ev->wParam;
     if (g_players[p].active)
-        game::ai::CAIMain::Current()->PlayerAdded(p); /* slot 7 */
+        ::game::ai::CAIMain::Current()->PlayerAdded(p); /* slot 7 */
 }
 
 /* 0x12: zoom; lParam = new zoom step. The view position is scaled with the zoom. Written with the
@@ -574,7 +574,7 @@ static void OnSave()
 {
     int shape = engine::IGfxEngine::Current()->GetCursorShape();
     engine::IGfxEngine::Current()->SetCursorShape(true, 4);
-    S4R_BuildSaveList(GS_INT(0x290), GS_INT(0x2B4), 0);
+    S4R_BuildSaveList(::game::CGameSettings::Current()->m_gameMode, ::game::CGameSettings::Current()->m_campaign, 0);
     engine::IGfxEngine::Current()->SetCursorShape(true, shape);
     S4R_SendCommand(0x26C, 0, 0x007B65F0);
 }
@@ -626,7 +626,7 @@ static void OnChatRecipients(CStateGame *self, const CEvn_Event *ev)
     char *me     = (char *)self;
     int   mask   = 0;
     int   myTeam = g_playerTeam(::game::PlayerTable::Get().LocalPlayer());
-    for (int p = 1; p <= g_playerCount; p++) {
+    for (int p = 1; p <= ::game::CPlayerManager::NumPlayers(); p++) {
         if (::game::PlayerTable::Get().LocalPlayer() == p || g_players[p].type == 2 || g_players[p].type == 3)
             continue;
         bool to;
@@ -677,7 +677,7 @@ static void OnChatText(CStateGame *self, const CEvn_Event *ev)
         bool allowed = g_cheatsAllowed >= 0 ? g_cheatsAllowed > 0
                                             : ::game::simulation::CHJBMgr::Current()->Validate();
         if (allowed &&
-            ::game::simulation::CHJBMgr::Current()->IsSecretName((const MsvcWString *)(g_gameSettings + (::game::PlayerTable::Get().LocalPlayer() + 0x37) * 16)) &&
+            ::game::simulation::CHJBMgr::Current()->IsSecretName(&::game::CGameSettings::Current()->m_playerName[::game::PlayerTable::Get().LocalPlayer() - 1]) &&
             !((CGameType *)(me + 0x20))->Flag67()) {
             self->SendOrder(0x1E8, 0, 0, ::game::PlayerTable::Get().LocalPlayer(), 0, 0);
             return;
@@ -833,7 +833,7 @@ static bool OnKeyDown(CStateGame *self, const CEvn_Event *ev)
     case VK_NUMPAD5:
     case VK_NUMPAD6:
         /* game speed; above 3 only with cheats, never in game type 2 */
-        if (g_gameSettings && GS_INT(0x290) != 2 && (SG_BYTE(CSTATEGAME_CHEATS_ACTIVE_OFFSET) || key <= VK_NUMPAD3))
+        if (::game::CGameSettings::Current() && ::game::CGameSettings::Current()->m_gameMode != 2 && (SG_BYTE(CSTATEGAME_CHEATS_ACTIVE_OFFSET) || key <= VK_NUMPAD3))
             g_gameSpeed = (int)key - 0x60;
         return TabOrUnhandled(ev);
     case VK_HOME:
@@ -924,7 +924,7 @@ static void CheckSync(unsigned *kept, const CEvn_Event *ev, DWORD *time, const c
     }
     CTraceRing::Instance().Stop();
     CTraceRing::Evaluation().Stop();
-    S4R_Stub_00476CF0(GAME_VAR(void *, 0x00A32A2C), 0x80000003);
+    S4R_Stub_00476CF0(::game::simulation::CMapObjectMgr::Current(), 0x80000003);
 }
 
 /* 0xFA5: a chat line of another player: "[team] name: text" */
@@ -958,7 +958,7 @@ static void OnChatReceived(const CEvn_Event *ev)
    address is not local is dropped */
 static void OnPlayerAddress(const CEvn_Event *ev)
 {
-    int *known = (int *)(g_gameSettings + 0x1F4) + ev->wParam;
+    int *known = ::game::CGameSettings::Current()->m_1f4 + ev->wParam;
     if (*known == -1) {
         *known = (int)ev->lParam;
         return;
@@ -966,18 +966,18 @@ static void OnPlayerAddress(const CEvn_Event *ev)
     if ((unsigned)*known == ev->lParam)
         return;
     for (int i = 0; i < 8; i++) {
-        if (GS_INT(0x5C + 4 * i) != 1)
+        if (::game::CGameSettings::Current()->m_playerType[i] != 1)
             continue;
-        unsigned ip  = (unsigned)GS_INT(0xA4 + 4 * i);
-        char    *net = (char *)g_pNetGame;
+        unsigned ip  = (unsigned)::game::CGameSettings::Current()->m_address[i];
+        char    *net = (char *)::game::net::CNetGame::Current();
         bool     local = net[0x0C] ? ((CGameHost *)*(void **)(net + 8))->IsLocalAddress(ip) != 0 : ip == 0x0100007F;
         if (local)
             continue;
         MsvcString text;
-        ((CNetGame *)g_pNetGame)->AddressText(&text, (unsigned)GS_INT(0xA4 + 4 * i));
+        (::game::net::CNetGame::Current())->AddressText(&text, (unsigned)::game::CGameSettings::Current()->m_address[i]);
         S4R_Trace((const char *)0x0065229C /* "Connectionloss: Removing Player index%i, with ip %s" */, i, text.CStr());
         text.Free();
-        ((CGameHost *)NetSession())->DropPlayer(GS_INT(0xA4 + 4 * i));
+        ((CGameHost *)NetSession())->DropPlayer(::game::CGameSettings::Current()->m_address[i]);
     }
 }
 
@@ -986,7 +986,6 @@ static void OnPlayerAddress(const CEvn_Event *ev)
 #define crt_Xlen                ((void (CC_CDECL *)(void))IAT_PTR(0x005C1560))
 #define MSVCP60_StrConcat       ((MsvcString * (CC_CDECL *)(MsvcString *, const MsvcString *, const char *))IAT_PTR(0x005C14C0))
 #define MSVCP60_Eos             ((void (CC_THISCALL *)(MsvcString *, unsigned))IAT_PTR(0x005C1548))
-#define GT_TICK()               (*GAME_VAR(int *, 0x00A326C0)) /* the current tick, first field of g_pGameType */
 
 /* 0x29 / 0xFA8: save the game; wParam 1 = quick save. Multiplayer quick saves are named after the
    map, single player ones "QuickSave.exe"; other saves use the name in 0x7b65fc */
@@ -1011,7 +1010,7 @@ static void OnSaveGame(CStateGame *self, const CEvn_Event *ev)
     if (ev->wParam == 1) {
         if (SG_BYTE(0x84)) {
             char buf[0x400];
-            strcpy(buf, ((const MsvcString *)(g_gameSettings + 0x10))->CStr());
+            strcpy(buf, ::game::CGameSettings::Current()->m_mapFile.CStr());
             /* bug of the original kept: for a map name shorter than ".MAP" this points before buf */
             crt_mbsupr((unsigned char *)buf + strlen(buf) - strlen(".MAP"));
             if (unsigned char *ext = crt_mbsstr((unsigned char *)buf, (const unsigned char *)0x00652828 /* ".MAP" */))
@@ -1065,10 +1064,10 @@ static void OnSaveGame(CStateGame *self, const CEvn_Event *ev)
     if (!S4R_WriteSave(&name)) {
         CTextMsgHandler::ShowMessage(0x9E4, 0, 1);
     } else {
-        SG_INT(0xDC) = GT_TICK();
+        SG_INT(0xDC) = ::game::CGameType::Current()->tick;
         CTextMsgHandler::ShowMessage(0x7A5, 0, 1);
     }
-    S4R_BuildSaveList(GS_INT(0x290), GS_INT(0x2B4), 0);
+    S4R_BuildSaveList(::game::CGameSettings::Current()->m_gameMode, ::game::CGameSettings::Current()->m_campaign, 0);
     S4R_SendCommand(0x26B, 0, 0x007B65F0);
     engine::IGfxEngine::Current()->SetCursorShape(true, shape);
     SG_INT(0x04) = (int)timeGetTime() + 0x47;

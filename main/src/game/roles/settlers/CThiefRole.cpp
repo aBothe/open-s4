@@ -41,6 +41,7 @@
 #include "game/EntityAction.hpp"
 #include "game/EntityTaskList.hpp"
 #include "game/roles/piles/PileConstants.hpp"
+#include "game/CGameType.hpp"
 
 using game::simulation::ObjectFlags;
 
@@ -181,7 +182,7 @@ void CThiefRole::ResetQueue(game::simulation::ObjectBase *settler)
    settler-role base step 0x458C10 runs. */
 void CThiefRole::RandomWalk(game::simulation::ObjectBase *settler)
 {
-    uint32_t tick = static_cast<uint32_t>(*GAME_VAR(int *, 0x00A326C0));
+    uint32_t tick = static_cast<uint32_t>(*reinterpret_cast<int *>(game::CGameType::Current()));
     if (tick >= static_cast<uint32_t>(count3C))
         count3C = static_cast<int>(ORIG_452FF0(settler) + tick);
     S4R_CShamanRole_StepTarget(reinterpret_cast<game::roles::settlers::CShamanRole *>(this), settler); /* 0x458C10: the settler-role step (slot 6) */
@@ -739,7 +740,7 @@ void CThiefRole_Event24(CThiefRole *self, game::simulation::ObjectBase *settler,
     uint16_t goalWord = game::roles::GoalTable::Word(entry, 0);
     game::roles::GoalTable::Send(settler, kind, goalWord);
     unsigned owner = OwnerOf(settler);
-    if (static_cast<int>(owner) == ROLE_PLAYER) {
+    if (static_cast<int>(owner) == game::CPlayerManager::LocalPlayer()) {
         TailCall(settler->id);
     }
     AIEvent(0x12, owner, settler->id, self->word20);

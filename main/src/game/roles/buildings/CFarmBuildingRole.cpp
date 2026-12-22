@@ -11,10 +11,10 @@
 #include "game/CObjectList.hpp"
 #include "game/roles/buildings/BuildingConstants.hpp"
 #include "game/objects/CPile.hpp"
+#include "resources/CGfxManager.hpp"
 
 using game::simulation::ObjectFlags;
 
-#define FARM_GFX()               static_cast<::resources::CGfxManager *>(GAME_VAR(void *, 0x00A32A1C))  /* the graphics manager */
 
 using game::simulation::CObjectList;
 
@@ -36,7 +36,7 @@ void CFarmBuildingRole::Slot5(game::simulation::ObjectBase *obj, uintptr_t *out)
 {
     void **vt = *reinterpret_cast<void ***>(this);
     ((void (CC_THISCALL *)(void *, void *))vt[4])(this, obj);
-    GetBuildingImage(FARM_GFX(), out, obj->byte20 & 0xF, obj->type, 1, &jobs[0]);
+    GetBuildingImage(resources::CGfxManager::Current(), out, obj->byte20 & 0xF, obj->type, 1, &jobs[0]);
     ((void (CC_THISCALL *)(void *, void *, uint32_t))0x00429930)(this, out, obj->byte20 >> 4);
     game::simulation::ObjectBase *listed = CObjectList::Instance()[objectId];
     if (static_cast<const game::simulation::CPile *>(listed)->byte49 == 1)

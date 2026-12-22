@@ -27,6 +27,8 @@
 #include "game/LoadObjectByKind.hpp"
 #include "game/TaskEntryList.hpp"
 #include "resources/CGfxManager.hpp"
+#include "game/CPileManager.hpp"
+#include "game/ecosector/CEcoSectorManager.hpp"
 
 using game::simulation::ObjectFlags;
 
@@ -36,10 +38,8 @@ namespace game::simulation {
 #define PILE_RECORD_DWORDS    0xB4u
 
 #define CPILE_VTBL            ((void *)0x005C3A80)   /* CPile */
-#define ECO_SECTOR_TABLE      ((game::ecosector::CEcoSector **)0x007798A4)   /* the eco sectors by index (0x7798A4) */
 #define CELL_OBJECT_IDS       GAME_VAR(uint16_t *, 0x009A4124)   /* the object id of each cell (a pointer at 0x9A4124) */
 #define PILE_CAPACITY         8                                  /* the most items a pile holds */
-#define PILE_POOL             ((util::BlockPool *)(uintptr_t)0x0068CF60)   /* the pile block pool (util::BlockPool) */
 /* the cell arrays the constructor marks (the original's 0x681E04 and 0x681CF0 are byte arrays by the cell index; their names
    are not known) and the cells per row (0x6829A8) */
 #define CELL_FLAGS_681E04     GAME_VAR(uint8_t *, 0x00681E04)
@@ -153,7 +153,7 @@ void CPile::CountAmount(int amount, int sector)
         if (sector <= 0)
             return;
     }
-    game::ecosector::CEcoSector *ecoSector = ECO_SECTOR_TABLE[sector];
+    game::ecosector::CEcoSector *ecoSector = game::ecosector::CEcoSectorManager::Instance().slots[sector];
     ecoSector->AddStock(pileKind, amount);
     unsigned owner = ecoSector->owner;
     if (amount > 0)
@@ -253,7 +253,7 @@ CPile *CPile::ScalarDeleting(unsigned flags)
    flag is set, then the block is put at the head of the free list (its first dword is the link to the next free block). */
 void CPile::FreeBlock(void *block)
 {
-    PILE_POOL->FreeBlock(block);
+    reinterpret_cast<util::BlockPool *>(game::simulation::CPileManager::Instance())->FreeBlock(block);
 }
 
 /* 0x41A080 (cdecl, one argument: the size; ret 0): the pile pool's alloc. A nonzero size larger than the block size throws
@@ -262,7 +262,7 @@ void CPile::FreeBlock(void *block)
    unwinding around the throw is not reproduced. */
 void *CPile::AllocBlock(int size)
 {
-    return PILE_POOL->AllocBlock(size);
+    return reinterpret_cast<util::BlockPool *>(game::simulation::CPileManager::Instance())->AllocBlock(size);
 }
 
 /* 0x402DB0 (cdecl, one argument; ret 0): the id if the object at the id is a pile, else 0 */

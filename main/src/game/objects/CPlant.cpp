@@ -53,11 +53,11 @@ void CPlant::AdvanceFrames(uint8_t step)
     deco->flag49 = (uint8_t)(deco->flag49 + step);
     this->RemoveFlag(ObjectFlags::Bit25);
     deco->byte24 = 0;
-    resources::CGfxManager *gfx = GAME_VAR(resources::CGfxManager *, 0x00A32A1C);
+    resources::CGfxManager *gfx = resources::CGfxManager::Current();
     const uint32_t job = S4R_GfxSeqJob5(gfx, this->type);
     const uint16_t frame = (uint16_t)(job + deco->flag49);
     deco->word26 = frame;
-    gfx = GAME_VAR(resources::CGfxManager *, 0x00A32A1C);
+    gfx = resources::CGfxManager::Current();
     deco->byte4A = (uint8_t)S4R_GfxObjectFrames(gfx, frame);
     *reinterpret_cast<uint32_t *>(reinterpret_cast<uint8_t *>(this) + 0x4C) = 0;
     RegisterForLogicUpdate(0x1F);

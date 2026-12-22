@@ -21,7 +21,6 @@ using game::simulation::ObjectFlags;
 /* game globals and the original functions still called (their stack cleanup as in the disassembly) */
 #define BIGTEMPLE_TYPE_ID      GAME_VAR(int, 0x0062815C)   /* the role's type id (slot 0) */
 #define BIGTEMPLE_KIND         0x11                         /* the big temple's kind number (slot 28) */
-#define BIGTEMPLE_GFX()        static_cast<::resources::CGfxManager *>(GAME_VAR(void *, 0x00A32A1C))   /* the graphics manager */
 #define BIGTEMPLE_CELL_FLAGS   GAME_VAR(uint8_t *, 0x00681CF0)    /* the table of the cell flags (a pointer, bit 1 = blocked) */
 
 #define BIGTEMPLE_TICKS_IDLE    0x1F                        /* the task number of the idle path (RegisterForLogicUpdate) */
@@ -125,7 +124,7 @@ void CBigTempleRole::Animate(game::simulation::ObjectBase *obj, int value)
     ((void (CC_THISCALL *)(void *, void *))VFUNC(this, 4))(this, obj);     /* the base step of the object (slot 4) */
     unsigned kind = obj->byte20 & 0xF;
     unsigned word = obj->type;
-    GetBuildingImage(BIGTEMPLE_GFX(), reinterpret_cast<void *>(static_cast<uintptr_t>(value)), kind, word, 1, &jobs[0]);     /* 0x586370: the job counters */
+    GetBuildingImage(resources::CGfxManager::Current(), reinterpret_cast<void *>(static_cast<uintptr_t>(value)), kind, word, 1, &jobs[0]);     /* 0x586370: the job counters */
 }
 
 /* 0x41E870 (thiscall, one argument: the object; ret 4): virtual slot 6 */

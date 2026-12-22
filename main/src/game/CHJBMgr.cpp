@@ -19,9 +19,9 @@ using io::CFile;
 using msvc6::CatchAllFrame;
 #include "game/CHJBMgr.hpp"
 #include "util/Adler32.hpp"
+#include "game/CPlayerManager.hpp"
 using game::simulation::CHJBMgr;
 
-#define g_numPlayers   GAME_VAR(int, 0x007D207C)
 #define g_hjbEnabled   GAME_VAR(int, 0x00629BC4) /* -1 not yet asked, else 0 / 1 */
 #define g_hjb629BC8    GAME_VAR(int, 0x00629BC8) /* -1 after Reset, 0 after Activate */
 #define g_cheatsAllowed GAME_VAR(int, 0x00629BC0) /* 1 / -1 after Validate, 0 off */
@@ -90,7 +90,7 @@ void CHJBMgr::Ask(int player)
     asker           = player;
     int local       = ::game::PlayerTable::Get().LocalPlayer();
     bool enabled    = Enabled();
-    FUN_0057c880_NetGame_Send(g_pNetGame, 0x13BC, enabled ? 1 : 0, 0, local);
+    FUN_0057c880_NetGame_Send(game::net::CNetGame::Current(), 0x13BC, enabled ? 1 : 0, 0, local);
 }
 
 /* 0x44E130 (ret 4) */
@@ -110,7 +110,7 @@ void CHJBMgr::Answer(int player, bool yes)
         return;
     if (yes) {
         votes[player] = 1;
-        for (int p = 1; p <= g_numPlayers; p++) {
+        for (int p = 1; p <= game::CPlayerManager::NumPlayers(); p++) {
             if (!votes[p] && PLAYER_TYPE(p) != 2 && PLAYER_TYPE(p) != 3)
                 return;
         }

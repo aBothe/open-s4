@@ -14,9 +14,9 @@
 /* the building image of an object (the rebuilt S4R_GfxGetBuildingImage, 0x586370): the image goes to out (flags 1 the
    building, 2 its construction), and the job counters (ten {job, frame} pairs of the .dil level) to jobs. The roles pass the
    object's tribe nibble as the kind and its word +0x0C as the job. */
-inline void GetBuildingImage(void *gfx, void *out, uint32_t kind, uint32_t job, uint32_t flags, void *jobs)
+inline void GetBuildingImage(resources::CGfxManager *gfx, void *out, uint32_t kind, uint32_t job, uint32_t flags, void *jobs)
 {
-    S4R_GfxGetBuildingImage(reinterpret_cast<resources::CGfxManager *>(gfx), reinterpret_cast<uintptr_t *>(out),
+    S4R_GfxGetBuildingImage(gfx, reinterpret_cast<uintptr_t *>(out),
                             static_cast<int>(kind), job, flags, reinterpret_cast<unsigned *>(jobs));
 }
 

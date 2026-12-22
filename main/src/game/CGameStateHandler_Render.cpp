@@ -56,7 +56,6 @@ using game::Resolution;
 #define g_resolutions    ((const Resolution *)0x00665B40) /* by mode; 1 = 800x600, the menus */
 #define g_hwObjectsOff   GAME_VAR(int, 0x007B8E70)        /* GfxEngine reported hardware objects as not usable */
 #define g_hwOff          GAME_VAR(int, 0x007B8E6C)        /* ... hardware rendering as not usable at all */
-#define g_pGame          GAME_VAR(void *, 0x00A32A04)     /* the running game (NULL in the menus) */
 
 /* std::string::append(const char *, size_t) of MSVCP60 */
 #define MSVCP60_AppendN  ((msvc6::MsvcString * (CC_THISCALL *)(msvc6::MsvcString *, const char *, unsigned))IAT_PTR(0x005C13BC))
@@ -142,7 +141,7 @@ bool CC_CDECL S4R_SetupRenderConfig(bool rebuild, bool allowGuiMode)
     cfg.fullscreen = g_cfgFullscreen != 0;
     engine::GfxResolutionMode mode = g_cfgGfxMode;
     if (allowGuiMode) {
-        cfg.guiMode = g_pGame == NULL;
+        cfg.guiMode = game::states::game::CStateGame::Current() == NULL;
         cfg.mode    = cfg.guiMode ? engine::kGfxModeMenu800x600 : mode;
     } else {
         cfg.guiMode = false;
@@ -302,7 +301,7 @@ bool CC_CDECL S4R_InitGfxManager()
         resources::CGfxManager::Current() = NULL;
         return false;
     }
-    if (g_pGame == NULL) {
+    if (game::states::game::CStateGame::Current() == NULL) {
         resources::CGfxManager::Current()->EnableGfxFile(0, 9, true, -1); /* the menus */
     } else {
         resources::CGfxManager::Current()->EnableGfxFile(1, 8, true, -1); /* the game: common set, Roman set */
@@ -325,7 +324,7 @@ bool CC_CDECL S4R_CheckGfxMode(int mode)
    rebuild the render environment, the window and the GUI graphics sets */
 bool CC_CDECL S4R_SetGuiGfxMode(int mode)
 {
-    bool                    noGame = g_pGame == NULL;
+    bool                    noGame = game::states::game::CStateGame::Current() == NULL;
     SGfxRenderConfiguration old    = RenderConfig();
     if (engine::IEventEngine::Current())
         engine::IEventEngine::Current()->InputBlocked() = 1;
@@ -405,7 +404,7 @@ bool CC_CDECL S4R_SetGuiGfxMode(int mode)
             engine::IEventEngine::Current()->SendAMessage(ev);
         }
     }
-    if (g_pGame) {
+    if (game::states::game::CStateGame::Current()) {
         game::states::game::CStateGame::Current()->UpdateView(); /* 0x4CA8C0 */
         game::states::game::CStateGame::Current()->ResetViewRect(); /* 0x4CA9F0 */
     }

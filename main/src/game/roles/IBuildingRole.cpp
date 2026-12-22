@@ -12,13 +12,11 @@
 #include "game/roles/RoleConstants.hpp"
 #include "resources/CGfxManager.hpp"
 #include "resources/CSoundManager.hpp"
+#include "game/CGameType.hpp"
 
 using game::simulation::CObjectList;
 
 /* game globals */
-#define ROLE_TICK_PTR     GAME_VAR(int *, 0x00A326C0)     /* the game type object: its first field is the tick */
-#define ROLE_GFX()        static_cast<::resources::CGfxManager *>(GAME_VAR(void *, 0x00A32A1C))   /* the graphics manager */
-#define ROLE_SOUND()      static_cast<::resources::CSoundManager *>(GAME_VAR(void *, 0x00A32A20)) /* the sound manager */
 
 #define ORIG_STATE_TEST   ((bool (CC_CDECL *)(unsigned))0x004262E0) /* CALL_STATE_TEST: the state of the building's word at +0x0C */
 
@@ -30,7 +28,7 @@ namespace {
 /* the graphics job count of a building kind (0x586140, GfxBuildingFrames) */
 unsigned JobCount(unsigned kind, unsigned job)
 {
-    return S4R_GfxBuildingFrames(ROLE_GFX(), (int)kind, job);
+    return S4R_GfxBuildingFrames(resources::CGfxManager::Current(), (int)kind, job);
 }
 
 /* the next counter of a job: (counter + 1) modulo the count (a count of zero or less counts as one) */
@@ -55,7 +53,7 @@ void PlaySoundAt(uint32_t id, int pos)
     game::map::MapPosition at(pos);
     int x = at.X();
     int y = at.Y();
-    S4R_CSoundManager_PlaySoundFXAt(ROLE_SOUND(), id, x, y, 0); /* 0x4F35F0, loop 0 */
+    S4R_CSoundManager_PlaySoundFXAt(resources::CSoundManager::Current(), id, x, y, 0); /* 0x4F35F0, loop 0 */
 }
 
 /* the level part: the level advances when its count of steps is reached (0x42A0DF) */
@@ -74,7 +72,7 @@ void AdvanceLevel(IBuildingRole *role)
         role->levelLimit = role->nextLimit;
         role->levelFlags = (uint8_t)(flags | 0x40);
     } else {
-        role->levelLimit = (uint8_t)S4R_GfxResourceFrames(ROLE_GFX(), next); /* 0x586810 */
+        role->levelLimit = (uint8_t)S4R_GfxResourceFrames(resources::CGfxManager::Current(), next); /* 0x586810 */
         role->levelFlags = 0;
     }
 }
@@ -178,7 +176,7 @@ int IBuildingRole::ScaledCount(int n)
    are the originals' helpers 0x4F35F0, 0x586140, 0x586810, 0x4262E0). */
 void IBuildingRole::BaseStep(game::simulation::CBuilding *building)
 {
-    uint32_t now = (uint32_t)*ROLE_TICK_PTR;
+    uint32_t now = (uint32_t)game::CGameType::Current()->tick;
     uint16_t delta = (uint16_t)(now - building->lastStepTick);
     ticks = delta;
     if (delta == 0)
@@ -267,7 +265,7 @@ void IBuildingRole::BaseStep(game::simulation::CBuilding *building)
         return;
     }
 
-    int frames = (int)S4R_GfxResourceFrames(ROLE_GFX(), level); /* 0x586810 */
+    int frames = (int)S4R_GfxResourceFrames(resources::CGfxManager::Current(), level); /* 0x586810 */
     cycle = (uint8_t)(((int)cycle + 1) % frames);
 
     if ((int32_t)extraSoundId <= 0)

@@ -25,6 +25,7 @@
 #include "game/objects/ObjectBase.hpp"
 #include "game/objects/ObjectKind.hpp"
 #include "game/CObjectList.hpp"
+#include "config/CConfigManager.hpp"
 
 using game::simulation::ObjectFlags;
 
@@ -35,11 +36,10 @@ namespace animals {
 
 
 
-#define CONFIG_OBJECT_I  (*(void **)0x00A32A34)
 
 static int InitConfigInt(const char *key, int def)
 {
-    void *cfg = CONFIG_OBJECT_I;
+    void *cfg = config::CConfigManager::Current();
     return ((int (CC_THISCALL *)(void *, const char *, const char *, int))VFUNC(cfg, 13))(cfg, "ANIMAL_DATA", key, def);
 }
 

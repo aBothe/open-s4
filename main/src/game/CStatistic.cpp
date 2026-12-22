@@ -21,14 +21,14 @@
 #include "game/CGameSettings.hpp"
 #include "game/CGameType.hpp"
 #include "game/CBuildingLists.hpp"
+#include "game/ecosector/CEcoSectorManager.hpp"
+#include "game/CPlayerManager.hpp"
 using game::CGameSettings;
 using game::CGameType;
 using game::simulation::CBuildingLists;
 using game::simulation::CStatistic;
 
-#define g_numPlayers  GAME_VAR(int, 0x007D207C)
 #define g_playerTeam(p) GAME_VAR(int, 0x008076DC + 4 * (p))
-#define g_ecoSectors  ((void *)0x00779890) /* CEcoSectorManager */
 
 static_assert(sizeof(CStatistic) == 0x9A70, "CStatistic layout");
 
@@ -130,7 +130,7 @@ void CC_THISCALL S4R_CStatistic_Assign(CStatistic *self, CStatistic *src) { self
 /* 0x4BA0B0: land share in percent (the tiling's area of the player * 100 / all land), and its maximum */
 void CC_THISCALL S4R_Statistic_UpdateLand(char *self)
 {
-    int n = g_numPlayers;
+    int n = game::CPlayerManager::NumPlayers();
     for (int p = 1; p <= n; p++) {
         int *share = (int *)((char *)self + 0x1CC8 + 0x1128 * (p - 1));
         int *best  = (int *)((char *)self + 0x2198 + 0x1128 * (p - 1));
@@ -153,7 +153,7 @@ int CC_CDECL S4R_StatValueA(int player)
    XOR 0x17A65B3C */
 int CC_CDECL S4R_StatValueB(int player)
 {
-    if ((unsigned)(player - 1) >= (unsigned)g_numPlayers)
+    if ((unsigned)(player - 1) >= (unsigned)game::CPlayerManager::NumPlayers())
         return 0;
     return (int)(*(const uint32_t *)((uintptr_t)0x007D1B70 + 0x90u * (unsigned)player) ^ 0x17A65B3Cu);
 }
@@ -163,7 +163,7 @@ int CC_CDECL S4R_StatValueB(int player)
    Players outside 1..count do nothing (the unsigned test as the original). */
 void game::simulation::CStatistic::AddToValueA(uint32_t player, uint32_t amount)
 {
-    if (player - 1u >= (uint32_t)g_numPlayers)
+    if (player - 1u >= (uint32_t)game::CPlayerManager::NumPlayers())
         return;
     uint32_t *rec = (uint32_t *)((uintptr_t)0x007D1B68u + 0x90u * player);
     rec[0] |= 1u;
@@ -182,7 +182,7 @@ void CC_CDECL S4R_CStatistic_AddToValueA(uint32_t player, uint32_t amount)
    (unsigned compare, as the original); it is coded again. Players outside 1..count do nothing (the unsigned test). */
 void game::simulation::CStatistic::SubtractFromValueA(uint32_t player, uint32_t amount)
 {
-    if (player - 1u >= (uint32_t)g_numPlayers)
+    if (player - 1u >= (uint32_t)game::CPlayerManager::NumPlayers())
         return;
     uint32_t *rec = (uint32_t *)((uintptr_t)0x007D1B68u + 0x90u * player);
     uint32_t value = rec[1] ^ 0x27356334u;
@@ -492,7 +492,7 @@ uint32_t CC_THISCALL S4R_CStatistic_PlayerWord1068(game::simulation::CStatistic 
 /* 0x4BA070: two values per player from S4R_StatValueA / S4R_StatValueB */
 void CC_THISCALL S4R_Statistic_UpdateValues(char *self)
 {
-    int n = g_numPlayers;
+    int n = game::CPlayerManager::NumPlayers();
     for (int p = 1; p <= n; p++) {
         int *v = (int *)((char *)self + 0x218C + 0x1128 * (p - 1));
         v[0]   = S4R_StatValueA(p);
@@ -562,7 +562,7 @@ void CC_THISCALL S4R_PlayerStat_Update(char *rec, int player)
 /* 0x4BA040: the per-player statistics */
 void CC_THISCALL S4R_Statistic_UpdatePlayers(char *self)
 {
-    int n = g_numPlayers;
+    int n = game::CPlayerManager::NumPlayers();
     for (int p = 1; p <= n; p++)
         S4R_PlayerStat_Update((char *)self + 0x112C + 0x1128 * (p - 1), p);
 }

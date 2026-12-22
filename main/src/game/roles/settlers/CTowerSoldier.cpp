@@ -61,6 +61,9 @@
 #include "game/ai/AIMapCells.hpp"
 #include "game/movement/CWalking.hpp"
 #include "game/objects/CBuilding.hpp"
+#include "game/CLogic.hpp"
+#include "game/ai/CAIMain.hpp"
+#include "game/CPlayerManager.hpp"
 
 using game::simulation::ObjectFlags;
 using game::simulation::ClassValue;
@@ -231,7 +234,7 @@ int FindRivalTarget(int group, map::MapPosition pos)
         return 0;
 
     const uint32_t value = AI_PLAYER_TEAM_TABLE[group];
-    const int count = GAME_VAR(int, 0x007D207C);
+    const int count = game::CPlayerManager::NumPlayers();
     int bestId = -1;
     int bestDistance = 20;
     for (int player = 1; player <= count; ++player) {
@@ -395,7 +398,7 @@ void CTowerSoldier::ConvertEventIntoGoal(game::simulation::ObjectBase *settler, 
 
     /* the common tail (0x45F0D3): the dispatcher's virtual slot 11 with the event 0x15, the owner, the settler's word +8
        and the role's word +0x20; then the role's word +0x20 is cleared */
-    void *dispatcher = GAME_VAR(void *, 0x0065F01C);
+    void *dispatcher = game::ai::CAIMain::Current();
     ((void(CC_THISCALL *)(void *, int, int, int, int))VFUNC(dispatcher, 11))(dispatcher, 0x15, MovingOf(settler).byte20 >> 4,
                                                                              settler->id, word20);
     word20 = 0;
@@ -495,7 +498,7 @@ static void SendToSender(CTowerSoldier &self, game::simulation::ObjectBase *sett
     const uint32_t valueA = *reinterpret_cast<const uint32_t *>(p + 4 * (3 * m + 57));
     const uint32_t valueB = *reinterpret_cast<const uint32_t *>(p + 4 * (3 * m) + 0xE0);
 
-    void *logic = GAME_VAR(void *, 0x00A32A28);
+    void *logic = game::simulation::CLogic::Current();
     void *sender = *reinterpret_cast<void **>(static_cast<uint8_t *>(logic) + 0x24);
     const uint32_t settlerPos = static_cast<uint32_t>(static_cast<int>(ISettlerRole::MovingOf(settler).pos));
     const uint32_t targetPos = static_cast<uint32_t>(static_cast<int>(CObjectList::Instance()[self.word22]->pos));

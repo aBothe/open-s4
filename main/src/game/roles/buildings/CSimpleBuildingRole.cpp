@@ -12,6 +12,7 @@
 #include "game/objects/ObjectBase.hpp"
 #include "msvc6_stream.h"
 #include "game/CObjectList.hpp"
+#include "resources/CGfxManager.hpp"
 
 using game::simulation::BuildingKind;
 
@@ -19,7 +20,6 @@ using game::simulation::ObjectFlags;
 
 /* game globals and the vtable of the base */
 #define SIMPLE_TYPE_ID   GAME_VAR(int, 0x006293D8)   /* the role's type id (slot 0) */
-#define SIMPLE_GFX()     static_cast<::resources::CGfxManager *>(GAME_VAR(void *, 0x00A32A1C))  /* the graphics manager */
 
 namespace game {
 namespace roles {
@@ -35,7 +35,7 @@ void CSimpleBuildingRole::Slot5(game::simulation::ObjectBase *obj, uintptr_t *ou
     uint8_t *block = reinterpret_cast<uint8_t *>(out);
     void **vt = *reinterpret_cast<void ***>(this);
     ((void (CC_THISCALL *)(void *, void *))vt[4])(this, obj);
-    GetBuildingImage(SIMPLE_GFX(), out, obj->byte20 & 0xF, obj->type, 1, &jobs[0]);
+    GetBuildingImage(resources::CGfxManager::Current(), out, obj->byte20 & 0xF, obj->type, 1, &jobs[0]);
     const uint32_t group = obj->byte20 >> 4;
     block[0x2CB] = static_cast<uint8_t>(*reinterpret_cast<const uint32_t *>(0x007D19C4u + group * 48u));
     ((void (CC_THISCALL *)(void *, void *, uint32_t))0x00429930)(this, out, group);

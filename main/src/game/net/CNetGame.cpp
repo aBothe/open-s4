@@ -80,7 +80,7 @@ bool CC_THISCALL S4R_CNetGame_Start(CNetGame *self, bool localCreator, int a2, i
 
     if (iniName) {
         CGameHost_LoadIni_Original(host, iniName);
-        self->flag04 = *(uint8_t *)(g_gameSettings + 0x4A6); /* the settings' flag, set by the INI reader */
+        self->flag04 = game::CGameSettings::Current()->m_4a6; /* the settings' flag, set by the INI reader */
         return true;
     }
     if (!self->flag0C && a3) {
@@ -88,7 +88,7 @@ bool CC_THISCALL S4R_CNetGame_Start(CNetGame *self, bool localCreator, int a2, i
         void *obj = game_new(0x65C);
         void *made = NULL;
         if (obj)
-            made = NetSession_57DCF0_Original(obj, a3, 0, GS_INT(0x298));
+            made = NetSession_57DCF0_Original(obj, a3, 0, game::CGameSettings::Current()->m_298);
         S4R_CGameHost_SetStacksOnce(host, (CMessageStacks *)made);
         return true;
     }

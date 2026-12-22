@@ -9,6 +9,8 @@
 #include "game/objects/ObjectBase.hpp"
 #include "game/roles/buildings/BuildingConstants.hpp"
 #include "game/CObjectList.hpp"
+#include "resources/CGfxManager.hpp"
+#include "game/ecosector/CEcoSectorManager.hpp"
 
 using game::simulation::ObjectFlags;
 
@@ -19,7 +21,6 @@ using game::simulation::ObjectFlags;
 #define STORAGE_OBJECT_TASK    14                                       /* the task the object gets from slot 3 */
 #define STORAGE_FOOTPRINTS     ((uint8_t *)0x0068CFB0)                  /* the footprint table, 0x350-byte records */
 #define STORAGE_FOOTPRINT_SIZE 0x350u                                   /* the size of a footprint record */
-#define STORAGE_GFX()          static_cast<::resources::CGfxManager *>(GAME_VAR(void *, 0x00A32A1C))  /* the graphics manager */
 #define STORAGE_RECORDS        0x218u                                   /* the out block's offset of the records of slot 5 */
 #define STORAGE_FOOTPRINT_KIND 83u                                      /* the index step of the object's kind (byte +0x20 & 0xF) */
 
@@ -75,7 +76,7 @@ bool CStorageBuildingRole::Slot11()
         return true;
     void *object = game::simulation::CObjectList::Instance()[ownerId];
     const uint32_t sector = ((uint32_t (CC_THISCALL *)(void *))0x004202D0)(object);
-    void *cell = GAME_VAR(void **, 0x007798A4)[sector];
+    void *cell = game::ecosector::CEcoSectorManager::Instance().slots[sector];
     for (int j = 1; j < 0x2B; ++j)
         ((uint8_t (CC_THISCALL *)(void *, int, int))0x0049B2D0)(cell, ownerId, j);
     return true;
@@ -135,7 +136,7 @@ void CStorageBuildingRole::Slot5(game::simulation::ObjectBase *obj, uintptr_t *o
 {
     void **vt = *reinterpret_cast<void ***>(this);
     ((void (CC_THISCALL *)(void *, void *))vt[4])(this, obj);
-    GetBuildingImage(STORAGE_GFX(), out, obj->byte20 & 0xF, obj->type, 1, &jobs[0]);
+    GetBuildingImage(resources::CGfxManager::Current(), out, obj->byte20 & 0xF, obj->type, 1, &jobs[0]);
     uint8_t *record = reinterpret_cast<uint8_t *>(out) + STORAGE_RECORDS;
     AddListedRecords(ids, idsEnd, record);
 }

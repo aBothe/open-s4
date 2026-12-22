@@ -2,6 +2,7 @@
    destructor), 0x425A30 (its body), 0x4259E0 (slot 0), 0x4259F0 (slot 10), 0x4259A0 (slot 13), 0x4259B0 (slot 14),
    0x4259C0 (slot 17), 0x42DDE0 (slot 19), 0x42E720 (slot 11), 0x42E190 (slot 22), 0x425A00 (slot 23), 0x4259D0 (slot 28), 0x42DC00 (slot 1, the dump), 0x42DD10 (slot 7, SetFrameTable), 0x42E120 (slot 5), 0x42DD70 (slot 6).
    Not rebuilt: see the header. */
+#include "game/CGameClock.hpp"
 #include "s4.h"
 #include "msvc6.h"
 #include "game/EntityConstants.hpp"
@@ -13,13 +14,13 @@
 #include "resources/CGfxManager.hpp"
 #include "game/objects/CBuilding.hpp"
 #include "game/objects/CSettler.hpp"
+#include "game/states/CStateGame.hpp"
 
 using game::simulation::ObjectFlags;
 
 using game::simulation::CObjectList;
 
 /* game globals and original functions */
-#define DARK_MUSHROOM_GFX()       static_cast<::resources::CGfxManager *>(GAME_VAR(void *, 0x00A32A1C))  /* the graphics manager */
 #define DARK_MUSHROOM_TYPE_ID     GAME_VAR(int, 0x00628A20)                /* the role's type id (slot 0) */
 #define DARK_MUSHROOM_SLOT28_VALUE 0x14                                    /* the value of slot 28 */
 #define DARK_MUSHROOM_RECORD_TABLE       0x007D1BD8u                       /* the records counted by slot 11 (table name not known) */
@@ -257,7 +258,7 @@ void game::roles::buildings::CDarkMushroomFarmRole::Slot5(game::simulation::Obje
     } else {
         jobs[2].job = 0;
     }
-    GetBuildingImage(DARK_MUSHROOM_GFX(), out, obj->byte20 & 0xF, obj->type, 1, &jobs[0]);
+    GetBuildingImage(resources::CGfxManager::Current(), out, obj->byte20 & 0xF, obj->type, 1, &jobs[0]);
 }
 
 /* 0x42DD70 (thiscall, one argument: the object; ret 4): virtual slot 6. The base helper 0x42A160 runs on the role with
@@ -270,7 +271,7 @@ void game::roles::buildings::CDarkMushroomFarmRole::Slot6(game::simulation::Obje
     active = 1;
     const uint32_t kind = obj->byte20 & 0xFu;
     const uint32_t job = soundSlots[2].job;
-    framesResult = static_cast<int32_t>(((uint32_t (CC_THISCALL *)(void *, uint32_t, uint32_t))0x00586140)(DARK_MUSHROOM_GFX(), kind, job));
+    framesResult = static_cast<int32_t>(((uint32_t (CC_THISCALL *)(void *, uint32_t, uint32_t))0x00586140)(resources::CGfxManager::Current(), kind, job));
     for (int i = 0; i < 7; ++i)
         words180[i] = 0;
     ((void (CC_THISCALL *)(void *, uint32_t))0x00470C70)(obj, 1u);
@@ -303,7 +304,7 @@ static uint8_t MushroomHelperE1A0(void *self, void *obj)  /* 0x42E1A0, one argum
 /* the frame clock: the dword at +0x20 of the object at the global 0xA32A04 */
 static uint32_t MushroomTick()
 {
-    return *reinterpret_cast<uint32_t *>(*reinterpret_cast<uint8_t **>(0x00A32A04u) + 0x20);
+    return static_cast<uint32_t>(game::CGameClock::Instance().GetTick());
 }
 
 /* 0x470C70: the object's update with one value (thiscall on the object, ret 4) */
@@ -315,7 +316,7 @@ static void MushroomExec(void *obj, int32_t value)
 /* 0x586140: the graphics count of a kind and a job (thiscall on the graphics manager, ret 0xC) */
 static uint32_t MushroomGfxCount(uint32_t kind, uint32_t job)
 {
-    return ((uint32_t (CC_THISCALL *)(void *, uint32_t, uint32_t))0x00586140)(DARK_MUSHROOM_GFX(), kind, job);
+    return ((uint32_t (CC_THISCALL *)(void *, uint32_t, uint32_t))0x00586140)(resources::CGfxManager::Current(), kind, job);
 }
 
 /* 0x42DE70 (thiscall, one argument: the object; ret 4): virtual slot 3. First, when the object's flag 0x200 is set, the
@@ -465,7 +466,7 @@ void game::roles::buildings::CDarkMushroomFarmRole::SetFrameTable(game::simulati
     const uint32_t tableEntry = 0x0068CFB0u + index * 848u;
     this->tableEntry = reinterpret_cast<void *>(tableEntry);
     const uint32_t job = soundSlots[2].job;
-    resources::CGfxManager *gfx = GAME_VAR(resources::CGfxManager *, 0x00A32A1C);
+    resources::CGfxManager *gfx = resources::CGfxManager::Current();
     const unsigned frames = S4R_GfxBuildingFrames(gfx, static_cast<int>(kind), job);
     framesResult = static_cast<int32_t>(frames);
 }

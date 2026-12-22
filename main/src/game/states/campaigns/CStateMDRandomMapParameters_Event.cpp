@@ -80,7 +80,7 @@ using msvc6::MsvcWString;
 /* the typed cast helpers */
 #define ORIG_ADDR(type, addr)    ((type)(uintptr_t)(addr))
 
-static game::CGameSettings *Settings() { return game::CGameSettings::Current(); }
+static game::CGameSettings *Settings() { return ::game::CGameSettings::Current(); }
 static CStateMDRandomMapParameters::State &Block() { return CStateMDRandomMapParameters::Block(); }
 static StateNode *&StateHead() { return g_stateListHead; }
 
@@ -293,16 +293,16 @@ static bool StartGame(CStateMDRandomMapParameters *self, uint8_t netByte);
 static bool HandleStart(CStateMDRandomMapParameters *self)
 {
     engine::IGfxEngine::Current()->SetCursorShape(true, 4);   /* 0x4DB3D2 */
-    game::net::CNetGame *old = game::net::CNetGame::Current();
+    game::net::CNetGame *old = ::game::net::CNetGame::Current();
     if (old != nullptr) {                          /* 0x4DB3E2 */
         CppDeleteObject(old, 0);                   /* vtable slot 0 with flag 1 */
-        game::net::CNetGame::Current() = nullptr;
+        ::game::net::CNetGame::Current() = nullptr;
     }
     void *mem = game_new(0x18);                    /* 0x4DB3FA: the net game object (0x18 bytes) */
     game::net::CNetGame *net = nullptr;
     if (mem != nullptr)                            /* 0x4DB404 */
         net = static_cast<game::net::CNetGame *>(S4R_CNetGame_ctor(reinterpret_cast<game::net::CNetGame *>(mem), self->m_flag != 0));
-    game::net::CNetGame::Current() = net;          /* 0x4DB438 */
+    ::game::net::CNetGame::Current() = net;          /* 0x4DB438 */
     uint8_t netByte = (uint8_t)(uintptr_t)mem;     /* the byte the original stores at [esp+0x84] (the pointer's low byte) */
     bool ok = S4R_CNetGame_Start(net, true, 0, 0, nullptr);
     if (ok)                                        /* 0x4DB442 */
@@ -333,7 +333,7 @@ static bool StartGame(CStateMDRandomMapParameters *self, uint8_t netByte)
     /* g_pObj_65D6D0 slot 10 (0x4DB520): the name and the block */
     ((void (CC_THISCALL *)(void *, MsvcString *, void *))VFUNC(g_pObj_65D6D0, 10))(g_pObj_65D6D0, &name, &CStateMDRandomMapParameters::Block());
     int aiLevel = ((int (CC_CDECL *)(void))ADDR_MAP_GEN_AI)();   /* 0x4DB53A */
-    int address = ((int (CC_THISCALL *)(void *))ADDR_MAP_GEN_ADDRESS)(game::net::CNetGame::Current());   /* 0x4DB549 */
+    int address = ((int (CC_THISCALL *)(void *))ADDR_MAP_GEN_ADDRESS)(::game::net::CNetGame::Current());   /* 0x4DB549 */
     int human = (self->m_flag == 0) ? 1 : 0;       /* 0x4DB54E: sete on the flag */
     MsvcString copy;
     MSVCP60_CopyCtor(&copy, &name);                /* 0x4DB56B: the name is copied by value for LoadMap */
@@ -519,7 +519,7 @@ static bool HandleGenerate(CStateMDRandomMapParameters *self)
     if (mem != nullptr) {
         temp = new (mem) game::CGameSettings;      /* 0x4DBA4D: the constructor 0x4ED920 */
     }
-    game::CGameSettings::Current() = temp;         /* 0x4DBA56 */
+    ::game::CGameSettings::Current() = temp;         /* 0x4DBA56 */
 
     int players = *(int *)(info + 0x10);           /* the map's player count (record +0x10) */
     for (int i = 0; i < players; i++) {            /* 0x4DBA84 */
@@ -540,7 +540,7 @@ static bool HandleGenerate(CStateMDRandomMapParameters *self)
         tmp->~CGameSettings();
         game_delete(tmp);
     }
-    game::CGameSettings::Current() = old;          /* 0x4DBB09: the old pointer is put back */
+    ::game::CGameSettings::Current() = old;          /* 0x4DBB09: the old pointer is put back */
     engine::IGuiEngine::Current()->SetImages(g_currentDialog, GUI_CTRL_PREVIEW_SET, 0x1E, 0x1E);   /* 0x4DBB0E */
     return true;
 }

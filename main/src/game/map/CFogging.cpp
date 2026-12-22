@@ -20,6 +20,7 @@
 #include "game/map/FogRevealNode.hpp"
 #include "game/objects/CBuilding.hpp"
 #include "game/CObjectList.hpp"
+#include "engine/IGfxEngine.hpp"
 
 using game::simulation::SettlerKind;
 
@@ -150,7 +151,7 @@ void CFogging::SwitchRowStep()
         int start = 0, end = 0;
         SliceRows(sliceStep, 8, &start, &end);
         RefreshRows(start, end);
-        const int fade = GAME_VAR(int, 0x00A32A08);
+        const int fade = reinterpret_cast<int>(engine::IGfxEngine::Current());
         if (fade != 0)
             ((void(CC_STDCALL *)(int, int))GAME_VAR(uint32_t, 0x005C11BC))(fade, end);
     }
@@ -164,7 +165,7 @@ void CFogging::SwitchRowStep()
         CopyLevelRows(0, MAP_WIDTH);
     }
     SweepSectors();
-    const int fade = GAME_VAR(int, 0x00A32A08);
+    const int fade = reinterpret_cast<int>(engine::IGfxEngine::Current());
     if (fade != 0) {
         if (switchRow < 0)
             ((void(CC_STDCALL *)(int, int, int))GAME_VAR(uint32_t, 0x005C11C0))(fade, 0, -1);
@@ -194,7 +195,7 @@ void CFogging::SwitchCounterStep()
     const bool counts = !(heapOk && heapCheckRuns != 1 && heapCheckRuns != 2);
     if (counts && switchCounter < 15) {
         switchCounter++;
-        const int fade = GAME_VAR(int, 0x00A32A08);
+        const int fade = reinterpret_cast<int>(engine::IGfxEngine::Current());
         if (fade != 0)
             ((void(CC_STDCALL *)(int, int))GAME_VAR(uint32_t, 0x005C11C4))(fade, switchCounter);
     }
@@ -983,7 +984,7 @@ void CFogging::Update()
         unknownFlag04 = 0;
     }
 
-    const int fade = GAME_VAR(int, 0x00A32A08);
+    const int fade = reinterpret_cast<int>(engine::IGfxEngine::Current());
     if (fade != 0)
         ((void(CC_STDCALL *)(int, int))GAME_VAR(uint32_t, 0x005C11C4))(fade, 0);
 

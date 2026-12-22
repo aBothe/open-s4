@@ -7,6 +7,7 @@
 #include "game/map/TileRecord.hpp"
 #include "msvc6.h"
 #include "game/objects/ObjectBase.hpp"
+#include "game/ecosector/CEcoSectorManager.hpp"
 
 namespace game {
 namespace roles {
@@ -14,7 +15,6 @@ namespace piles {
 
 /* game globals */
 /* the table of the eco sectors that the records point to (CEcoSectorManager's g_ecoSectorObjects, 0x7798A4) */
-#define PILE_TARGET_TABLE  ((void **)0x007798A4)
 /* the object id of each map cell (index = cell) */
 #define PILE_CELL_IDS      GAME_VAR(uint16_t *, 0x00681DFC)
 
@@ -27,7 +27,7 @@ inline unsigned PileTargetIndex(unsigned id)
 /* the object of a target index */
 inline void *PileTargetOf(unsigned index)
 {
-    return PILE_TARGET_TABLE[index];
+    return reinterpret_cast<void **>(game::ecosector::CEcoSectorManager::Instance().slots)[index];
 }
 
 }

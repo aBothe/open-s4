@@ -445,7 +445,7 @@ void CSlaveRole::ReleaseTarget(game::simulation::ObjectBase *settler)
     walkY = 0.0f; /* +0x28: the same */
     MovingOf(settler).action = game::EntityAction::InPlace;
     int32_t task = MovingOf(settler).logicUpdateSlot; /* +0x30: the settler's task dword (not named in MovingEntity) */
-    static_cast<game::simulation::CMapObjectMgr *>(game::simulation::CMapObjectMgr::Current())
+    game::simulation::CMapObjectMgr::Current()
         ->UnregisterFromLogicUpdate(task, settler->id);
 
     game::simulation::ObjectBase *target = CObjectList::Instance()[word20];

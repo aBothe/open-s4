@@ -11,12 +11,13 @@
 #include "game/roles/buildings/BuildingConstants.hpp"
 #include "game/CObjectList.hpp"
 #include "game/objects/CPile.hpp"
+#include "game/CLogic.hpp"
+#include "resources/CGfxManager.hpp"
 
 using game::simulation::ObjectFlags;
 
 /* game globals and original functions */
 #define WORKSHOP_TYPE_ID       GAME_VAR(int, 0x00629474)                /* the role's type id (slot 0) */
-#define WORKSHOP_GFX()         static_cast<::resources::CGfxManager *>(GAME_VAR(void *, 0x00A32A1C))  /* the graphics manager */
 #define WORKSHOP_KIND          5                                        /* the kind number of the workshop (slot 28) */
 
 namespace game {
@@ -33,10 +34,10 @@ void CWorkshopBuildingRole::Slot5(game::simulation::ObjectBase *obj, uintptr_t *
 {
     void **vt = *reinterpret_cast<void ***>(this);
     ((void (CC_THISCALL *)(void *, void *))vt[4])(this, obj);
-    GetBuildingImage(WORKSHOP_GFX(), out, obj->byte20 & 0xF, static_cast<game::simulation::CBuilding *>(obj)->buildingType, 1, &jobs[0]);
+    GetBuildingImage(resources::CGfxManager::Current(), out, obj->byte20 & 0xF, static_cast<game::simulation::CBuilding *>(obj)->buildingType, 1, &jobs[0]);
     const uint32_t group = obj->byte20 >> 4;
     reinterpret_cast<uint8_t *>(out)[0x2CB] = static_cast<uint8_t>(*reinterpret_cast<const uint32_t *>(0x007D19C4u + group * 48u));
-    StoreLevelImage(WORKSHOP_GFX(), *this, out);
+    StoreLevelImage(resources::CGfxManager::Current(), *this, out);
     ((void (CC_THISCALL *)(void *, void *, uint32_t))0x00429930)(this, out, group);
     if (byte1D == 1) {
         const int offset = static_cast<int8_t>(reinterpret_cast<const uint8_t *>(tableEntry)[0x1DC]) * 16;
@@ -147,7 +148,7 @@ bool CWorkshopBuildingRole::Slot11()
 {
     const uint16_t id = field17E;
     if (id != 0) {
-        void *logic = GAME_VAR(void *, 0x00A32A28);
+        void *logic = game::simulation::CLogic::Current();
         void *sub = *(void **)((uint8_t *)logic + 0x24);
         const game::simulation::ObjectBase *target = game::simulation::CObjectList::Instance()[id];
         const uint32_t pos = static_cast<uint32_t>(static_cast<int>(target->pos));

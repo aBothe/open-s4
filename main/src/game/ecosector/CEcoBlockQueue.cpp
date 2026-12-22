@@ -4,6 +4,7 @@
    neighbours), with their thunks. FindStart and OwnsEntryChain are reached only through Init. */
 #include "game/map/TileRecord.hpp"
 #include "game/ecosector/CEcoBlockQueue.hpp"
+#include "game/ecosector/CEcoSectorManager.hpp"
 
 namespace game::ecosector {
 
@@ -11,8 +12,7 @@ namespace {
 
 constexpr uint32_t kEntryFlagLinked = 0x08000000u;
 
-/* the per-owner table at 0x7798A4 (a pointer per owner; the pointed record's byte at +0x12 is the bit shift) */
-constexpr uint32_t kOwnerTable = 0x007798A4u;
+/* the per-owner table, CEcoSectorManager::slots (a pointer per owner; the pointed record's byte at +0x12 is the bit shift) */
 /* the passability bits: one byte per two cells at 0x832828 + 2 * ((y << 6) + x) */
 constexpr uint32_t kPassableBits = 0x00832828u;
 /* the cell entry words at 0x83DC2C + 4 * ((y << 6) + x) */
@@ -24,7 +24,7 @@ constexpr uint32_t kMapSizeGlobal = 0x006829A8u;
    as the tests use it). False when the owner has no entry (the original returns early there). */
 inline bool OwnerPassableBit(uint32_t owner, uint8_t &bit)
 {
-    const uint8_t *entry = reinterpret_cast<const uint8_t *const *>(kOwnerTable)[owner];
+    const uint8_t *entry = reinterpret_cast<const uint8_t *>(game::ecosector::CEcoSectorManager::Instance().slots[owner]);
     if (entry == nullptr)
         return false;
     const uint8_t shift = entry[0x12];

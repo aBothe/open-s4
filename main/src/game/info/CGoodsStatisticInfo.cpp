@@ -8,6 +8,13 @@
 /* game/info/CGoodsStatisticInfo.cpp - the constructor and the slot 1 size function of CGoodsStatisticInfo (RTTI); the vtable and the object are in the header. */
 #include "game/info/CGoodsStatisticInfo.hpp"
 #include "engine/IEventEngine.hpp"
+#include "game/CGameType.hpp"
+#include "game/CStatistic.hpp"
+#include "game/ecosector/CEcoSectorManager.hpp"
+#include "game/info/CAddToolSideBarInfo.hpp"
+#include "game/info/CEconomyGameInfo.hpp"
+#include "game/info/CExtendedMenuInfo.hpp"
+#include "game/CPlayerManager.hpp"
 
 namespace game::info {
 
@@ -40,12 +47,12 @@ void CC_CDECL S4R_GoodsStatisticCommand4A1760(void *source, uint32_t unused, uin
     }
     rec[0x08] = static_cast<uint8_t>(flag);
     if (static_cast<uint8_t>(flag) == 0) {
-        const uint32_t player = *reinterpret_cast<const uint32_t *>(uintptr_t(0x007D2080u));
+        const uint32_t player = game::CPlayerManager::LocalPlayer();
         for (uint32_t k = 1; k < 0x2Bu; ++k) {
             uint8_t *const entry = rec + 0x0Cu + 8u * (k - 1u);
             *reinterpret_cast<uint32_t *>(entry) = k;
             const uint32_t value = ((uint32_t(CC_THISCALL *)(void *, uint32_t, uint32_t))0x004B8F00u)(
-                reinterpret_cast<void *>(uintptr_t(0x00795938u)), player, k);
+                &game::simulation::CStatistic::Instance(), player, k);
             *reinterpret_cast<uint32_t *>(entry + 4) = value;
         }
     } else {
@@ -78,18 +85,18 @@ void CC_CDECL S4R_GoodsStatisticCommand4A1760(void *source, uint32_t unused, uin
 /* 0x4BA690: the refresh of the seven-entry statistic at 0x7949B0 (cdecl, no arguments; ret 0). See the declaration in this header. */
 void CC_CDECL S4R_GoodsStatisticRefresh4BA690(void)
 {
-    ((void(CC_THISCALL *)(void *))0x004A95A0u)(reinterpret_cast<void *>(uintptr_t(0x007949B0u)));
+    ((void(CC_THISCALL *)(void *))0x004A95A0u)(&game::info::CEconomyGameInfo::Instance());
     *reinterpret_cast<uint32_t *>(uintptr_t(0x007949B4u)) = 0x24u;
     uint32_t *entry = reinterpret_cast<uint32_t *>(uintptr_t(0x007949BCu));
     for (uint32_t i = 0; entry < reinterpret_cast<uint32_t *>(uintptr_t(0x00794A10u)); ++i, entry += 3) {
-        const uint8_t *const kinds = *reinterpret_cast<const uint8_t *const *>(uintptr_t(0x00A326C0u));
+        const uint8_t *const kinds = reinterpret_cast<const uint8_t *>(game::CGameType::Current());
         const uint32_t kind = kinds[0x68u + i];
         entry[-1] = kind;
-        const uint32_t count = *reinterpret_cast<const uint32_t *>(uintptr_t(0x007D207Cu));
+        const uint32_t count = game::CPlayerManager::NumPlayers();
         const uint32_t *flags = reinterpret_cast<const uint32_t *>(uintptr_t(0x008076E0u));
         for (uint32_t player = 1; player <= count; ++player) {
             const uint32_t value = ((uint32_t(CC_THISCALL *)(void *, uint32_t, uint32_t))0x004B8F30u)(
-                reinterpret_cast<void *>(uintptr_t(0x00795938u)), player, kind);
+                &game::simulation::CStatistic::Instance(), player, kind);
             if (flags[player - 1] == 1u) {
                 entry[0] += value;
             } else {
@@ -100,7 +107,7 @@ void CC_CDECL S4R_GoodsStatisticRefresh4BA690(void)
     const unsigned type = 0x25Au;
     engine::IEventEngine *const events = engine::IEventEngine::Current();
     if (events != nullptr) {
-        engine::CEvn_Event ev(type, 0u, 0x007949B0u);
+        engine::CEvn_Event ev(type, 0u, reinterpret_cast<uintptr_t>(&game::info::CEconomyGameInfo::Instance()));
         events->SendAMessage(ev);
     }
     S4R_NO_TAIL_JUMP();
@@ -109,10 +116,10 @@ void CC_CDECL S4R_GoodsStatisticRefresh4BA690(void)
 /* 0x4BA360: the per-player statistic sums (thiscall on self; no stack arguments; ret 0). See the declaration in this header. */
 void CC_THISCALL S4R_PlayerStatSums4BA360(void *self)
 {
-    void *const vtable = *reinterpret_cast<void *const *>(uintptr_t(0x00794610u));
+    void *const vtable = *reinterpret_cast<void *const *>(&game::info::CExtendedMenuInfo::Instance());
     const uintptr_t slot0 = reinterpret_cast<uintptr_t>(reinterpret_cast<void *const *>(vtable)[0]);
-    ((void(CC_THISCALL *)(void *))slot0)(reinterpret_cast<void *>(uintptr_t(0x00794610u)));
-    const uint32_t player = *reinterpret_cast<const uint32_t *>(uintptr_t(0x007D2080u));
+    ((void(CC_THISCALL *)(void *))slot0)(&game::info::CExtendedMenuInfo::Instance());
+    const uint32_t player = game::CPlayerManager::LocalPlayer();
     uint8_t *const iterator = reinterpret_cast<uint8_t *>(uintptr_t(0x007D1B60u + 144u * player));
     uint32_t sum = 0;
     ((void(CC_THISCALL *)(void *))0x004B8B70u)(iterator);
@@ -121,7 +128,7 @@ void CC_THISCALL S4R_PlayerStatSums4BA360(void *self)
         if (id == 0u) {
             break;
         }
-        uint8_t *const owner = *reinterpret_cast<uint8_t *const *>(uintptr_t(0x007798A4u) + 4u * id);
+        uint8_t *const owner = reinterpret_cast<uint8_t *>(game::ecosector::CEcoSectorManager::Instance().slots[id]);
         if (owner != nullptr && static_cast<uint32_t>(owner[0x12]) == player) {
             const int32_t value = static_cast<int32_t>(((uint32_t(CC_THISCALL *)(void *, uint32_t))0x0049A900u)(owner, 1u));
             const int32_t diff = value - static_cast<int32_t>(*reinterpret_cast<const uint16_t *>(owner + 0x20u));
@@ -131,7 +138,7 @@ void CC_THISCALL S4R_PlayerStatSums4BA360(void *self)
         }
     }
     *reinterpret_cast<uint32_t *>(uintptr_t(0x00794618u)) = sum;
-    const uint32_t a = ((uint32_t(CC_THISCALL *)(void *, uint32_t))0x004A1620u)(reinterpret_cast<void *>(uintptr_t(0x00779890u)), player);
+    const uint32_t a = ((uint32_t(CC_THISCALL *)(void *, uint32_t))0x004A1620u)(&game::ecosector::CEcoSectorManager::Instance(), player);
     auto kindSum = [self, player](uint32_t kind) {
         return ((uint32_t(CC_THISCALL *)(void *, uint32_t, uint32_t))0x004B8F00u)(self, player, kind);
     };
@@ -170,7 +177,7 @@ void CC_THISCALL S4R_PlayerStatSums4BA360(void *self)
     *reinterpret_cast<uint32_t *>(uintptr_t(0x00794614u)) = 0x25u;
     engine::IEventEngine *const events = engine::IEventEngine::Current();
     if (events != nullptr) {
-        engine::CEvn_Event ev(0x25Cu, 0u, 0x00794610u);
+        engine::CEvn_Event ev(0x25Cu, 0u, reinterpret_cast<uintptr_t>(&game::info::CExtendedMenuInfo::Instance()));
         events->SendAMessage(ev);
     }
     S4R_NO_TAIL_JUMP();

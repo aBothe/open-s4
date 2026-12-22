@@ -153,7 +153,6 @@ struct MsvcTm { int sec, min, hour, mday, mon, year, wday, yday, isdst; };
 #define g_fileVersionLS         GAME_VAR(DWORD, 0x00A326B4)
 #define g_hInstanceMutex        GAME_VAR(HANDLE, 0x00A326B8)
 
-#define g_pNetGame              GAME_VAR(void *, 0x00A32A38)  /* network / local game session object */
 /* the Winsock library (WS2_32.DLL, or wsock32.DLL): loaded by HasWinsock2 (0x57E5D0, original), freed by S4R_UnloadWinsock */
 #define g_hWinsock              GAME_VAR(HMODULE, 0x00A32598)
 
@@ -213,8 +212,6 @@ struct MsvcTm { int sec, min, hour, mday, mon, year, wday, yday, isdst; };
 #define g_pStartScreensGuiSet   GAME_VAR(void *, 0x007B875C)  /* "Menu\\GUISetStartscreens.dat" */
 
 /* The settings of the game to be started (CGameSettings? object of 0x4C4 bytes) */
-#define g_gameSettings          GAME_VAR(char *, 0x007B65C0)
-#define GS_INT(off)             (*(int *)(g_gameSettings + (off)))
 
 /* State factories of states that are still original (the state list stores these functions) */
 #define STATE_MAIN_MENU         ((GameStateFactory)0x004D4A40) /* CStateMainMenu (rebuilt, the address is hooked) */
@@ -359,6 +356,8 @@ void  CC_CDECL    S4R_SetPlayerName(msvc6::MsvcWString name);                   
 void  CC_CDECL    S4R_LoadAINames();                                                          /* 0x4e9220 */
 #define CONFIG_VAR(n, thunk, bytes, var, section, key, def, guard, bit) void CC_CDECL S4R_ConfigVarInit_##n();
 #include "config/configvars.inc"
+#include "game/CGameSettings.hpp"
+#include "game/net/CNetGame.hpp"
 #undef CONFIG_VAR
 
 /* CStateMainMenu.cpp */

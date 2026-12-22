@@ -28,6 +28,13 @@
 #include "game/map/CTiling.hpp"
 #include "game/CObjectList.hpp"
 #include "game/BuildingFootprint.hpp"
+#include "engine/IEventEngine.hpp"
+#include "game/CGameSettings.hpp"
+#include "game/CLogic.hpp"
+#include "game/CMapObjectMgr.hpp"
+#include "game/ai/CAIMain.hpp"
+#include "game/CPlayerManager.hpp"
+#include "game/ecosector/CEcoSectorManager.hpp"
 
 using game::simulation::BuildingKind;
 
@@ -303,7 +310,7 @@ void CBuilding::RemoveFromMap(uint8_t value)
     const uint32_t hallX = static_cast<uint32_t>(byte20) >> 4;
     bool eventPath = false;
 
-    const uint8_t *game = *reinterpret_cast<const uint8_t *const *>(0x007B65C0u);
+    const uint8_t *game = reinterpret_cast<const uint8_t *>(game::CGameSettings::Current());
     if (this->buildingKind == BuildingKind::Fortress && *reinterpret_cast<const uint32_t *>(game + 0x2B8) == 0xBu) {
         const uint32_t state = *reinterpret_cast<const uint32_t *>(game + 0x2B4);
         eventPath = state == 0xFu || state == 4u;
@@ -315,7 +322,7 @@ void CBuilding::RemoveFromMap(uint8_t value)
         ev.type     = 0x38u;
         ev.hallKind = hallX;
         ev.zero     = 0u;
-        const uint32_t engine = *reinterpret_cast<const uint32_t *>(0x00A32A10u);
+        const uint32_t engine = reinterpret_cast<uintptr_t>(engine::IEventEngine::Current());
         uint32_t value32 = 0u;
         if (engine != 0u) {
             const uint32_t link = *reinterpret_cast<const uint32_t *>(static_cast<uintptr_t>(engine) + 0x18u);
@@ -359,7 +366,7 @@ void CBuilding::RemoveFromMap(uint8_t value)
             second = area < 0x5A ? 0x5Bu : 0x5Au;
         }
         const uint8_t *tiling = reinterpret_cast<const uint8_t *>(static_cast<uintptr_t>(
-            *reinterpret_cast<const uint32_t *>(0x00A32A28u)) + 0x24u);
+            reinterpret_cast<uintptr_t>(game::simulation::CLogic::Current())) + 0x24u);
         ((void(CC_THISCALL *)(void *, uint32_t, uint32_t, uint32_t, uint32_t, uint32_t, uint32_t, uint32_t))VSlot41FBA0(tiling, 4))(
             const_cast<uint8_t *>(tiling), first, second, x, static_cast<uint32_t>(y), 0u, 0u, 0u);
     }
@@ -370,19 +377,19 @@ void CBuilding::RemoveFromMap(uint8_t value)
         const uint32_t cell = ((uint32_t(CC_THISCALL *)(void *))0x00420290u)(this);
         const uint16_t w = reinterpret_cast<const uint16_t *>(static_cast<uintptr_t>(*reinterpret_cast<const uint32_t *>(0x00681DFCu)))[cell];
         const uint32_t h = *reinterpret_cast<const uint32_t *>(0x009040FCu + 20u * w) >> 16;
-        void *owner = reinterpret_cast<void *>(static_cast<uintptr_t>(*reinterpret_cast<const uint32_t *>(0x007798A4u + 4u * h)));
+        void *owner = game::ecosector::CEcoSectorManager::Instance().slots[h];
         ((void(CC_THISCALL *)(void *, uint32_t))0x0049C8A0u)(owner, static_cast<uint32_t>(id));
     }
 
     /* the message for the active player's hall kind */
-    if (hallX == *reinterpret_cast<const uint32_t *>(0x007D2080u)) {
+    if (hallX == game::CPlayerManager::LocalPlayer()) {
         ((void(CC_CDECL *)(uint32_t, uint32_t, uint32_t, uint32_t))0x004F5E80u)(0x9A6u, hallX, x, static_cast<uint32_t>(y));
     }
 
     byte25 = value;
     if (!eventPath) {
         ((void(CC_THISCALL *)(void *, uint32_t, uint32_t))0x00476070u)(
-            *reinterpret_cast<void *const *>(static_cast<uintptr_t>(0x00A32A2Cu)), static_cast<uint32_t>(id), 0u);
+            game::simulation::CMapObjectMgr::Current(), static_cast<uint32_t>(id), 0u);
     }
     ((void(CC_THISCALL *)(void *))VSlot41FBA0(role, 11))(role);
     byte25 = 0;
@@ -423,7 +430,7 @@ void CBuilding::MarkFootprint()
         return static_cast<uint32_t>(row) * stride + static_cast<uint32_t>(col);
     };
     const auto colOf = [&](int c) { return posX - originX + 31 - c; };
-    const auto objectG = [&]() { return *reinterpret_cast<void *const *>(0x005F916Cu); };
+    const auto objectG = [&]() { return game::map::CTiling::Current(); };
     const auto slot = [](void *obj, uint32_t offset) {
         return *reinterpret_cast<const uintptr_t *>(*reinterpret_cast<const uintptr_t *>(obj) + offset);
     };
@@ -504,7 +511,7 @@ void CBuilding::FootprintWalk()
     const auto slotOf = [](const void *obj, uint32_t offset) {
         return *reinterpret_cast<const uintptr_t *>(*reinterpret_cast<const uintptr_t *>(obj) + offset);
     };
-    const auto globalObject = []() { return *reinterpret_cast<void *const *>(0x005F916Cu); };
+    const auto globalObject = []() { return game::map::CTiling::Current(); };
 
     /* pass 1: the list at +0x2D4, one row per element (row = Yhi-Y0 plus the element's index) */
     const game::simulation::BuildingFootprint *const footprint = reinterpret_cast<const game::simulation::BuildingFootprint *>(s);
@@ -778,14 +785,14 @@ void game::simulation::CBuilding::RemoveFromWorld()
     }
 
     /* the object manager (0xA32A2C) unregisters the logic update: the slot is the manager's answer (managerAnswer), the id the word +8 */
-    void *const manager = *reinterpret_cast<void **>(0x00A32A2Cu);
+    void *const manager = game::simulation::CMapObjectMgr::Current();
     ((void (CC_THISCALL *)(void *, int, int))0x00476940)(manager, managerAnswer, static_cast<int>(id));
 
     /* the id leaves the count of its role (0x424A40 on the table at 0x6E4F80, one argument: the id word) */
-    ((void (CC_THISCALL *)(void *, int))0x00424A40)(reinterpret_cast<void *>(0x006E4F80u), static_cast<int>(id));
+    ((void (CC_THISCALL *)(void *, int))0x00424A40)(&game::simulation::CBuildingLists::Instance(), static_cast<int>(id));
 
     /* the AI manager (g_pAI at 0x65F01C) gets its slot 11 (the event call, CAIMain::Event): type 4, the owner (byte20 >> 4), the id word, 0 */
-    void *const ai = *reinterpret_cast<void **>(0x0065F01Cu);
+    void *const ai = game::ai::CAIMain::Current();
     void **const aiVtbl = *reinterpret_cast<void ***>(ai);
     reinterpret_cast<void(CC_THISCALL *)(void *, int, int, int, int)>(aiVtbl[0x2C / 4])(
         ai, 4, static_cast<int>(byte20 >> 4), static_cast<int>(id), 0);

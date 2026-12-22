@@ -7,6 +7,7 @@
 #include "s4.h"
 #include "game/animals/CAnimal.hpp"
 #include "game/movement/CWalking.hpp"
+#include "game/CMapObjectMgr.hpp"
 
 using game::simulation::ObjectFlags;
 
@@ -15,7 +16,6 @@ namespace animals {
 
 /* the object system's cdecl (one argument: the animal; not rebuilt) */
 #define SLOT_OBJECT_UPDATE(self) S4R_CWalking_UnregisterIfListed(reinterpret_cast<game::movement::CWalking *>(self)) /* 0x526040 */
-#define SLOT4_MANAGER            GAME_VAR(void *, 0x00A32A2C)                           /* the object manager */
 
 /* 0x413D90 (thiscall, no arguments; ret 0): virtual slot 4. The object system's update of the animal, then the flags (+0x14) */
 uint32_t CAnimal::CallObjectUpdateAndGetFlags()
@@ -28,7 +28,7 @@ uint32_t CAnimal::CallObjectUpdateAndGetFlags()
         ::game::map::Landscape::Get().CellWords()[eax] = 0;                              /* the cell's object id word (0x681E08) is cleared */
     }
     if (this->HasFlag(ObjectFlags::OnUpdateList)) {               /* test [esi+0x14],0x20000000 */
-        void *mgr = SLOT4_MANAGER;                              /* 0xA32A2C */
+        void *mgr = game::simulation::CMapObjectMgr::Current();                              /* 0xA32A2C */
         eax = ((uint32_t (CC_THISCALL *)(void *, int, int))0x00476940)(mgr, logicUpdateSlot, (int)id);   /* ret 8 */
     }
     return eax;

@@ -335,7 +335,7 @@ void CPriestRole::HandleEvent(game::simulation::ObjectBase *settler, game::roles
         }
         SetTarget(settler, result);
         GoalTable::Send(settler, kind, GoalTable::Word(entry, 0));
-        if ((int)(settler->byte20 >> 4) == ROLE_PLAYER)
+        if ((int)(settler->byte20 >> 4) == game::CPlayerManager::LocalPlayer())
             game::CInputProcessor::Instance().RemoveId((int)settler->id);
         ((void (CC_THISCALL *)(void *, int))VFUNC(target, OBJECT_VT_GOAL))(target, (int)settler->id);
         settler->RemoveFlag(ObjectFlags::Selected | ObjectFlags::Selectable);

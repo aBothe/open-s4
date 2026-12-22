@@ -13,13 +13,13 @@
 #include "game/roles/RoleConstants.hpp"
 #include "game/objects/ObjectBase.hpp"
 #include "msvc6_stream.h"
+#include "resources/CGfxManager.hpp"
 
 using game::simulation::ObjectFlags;
 
 using game::simulation::CObjectList;
 
 /* game globals and the constants of the type table */
-#define PRODUCTION_GFX()      static_cast<::resources::CGfxManager *>(GAME_VAR(void *, 0x00A32A1C))  /* the graphics manager */
 #define PRODUCTION_TYPE_ID    GAME_VAR(int, 0x0062921C)   /* the role's type id (slot 0) */
 #define PRODUCTION_VCALL_KIND_SLOT  15                    /* the object's virtual slot that the list searches compare with */
 
@@ -37,10 +37,10 @@ void CProductionBuildingRole::Slot5(game::simulation::ObjectBase *obj, uintptr_t
     uint8_t *block = reinterpret_cast<uint8_t *>(out);
     void **vt = *reinterpret_cast<void ***>(this);
     ((void (CC_THISCALL *)(void *, void *))vt[4])(this, obj);
-    GetBuildingImage(PRODUCTION_GFX(), out, obj->byte20 & 0xF, obj->type, 1, &jobs[0]);
+    GetBuildingImage(resources::CGfxManager::Current(), out, obj->byte20 & 0xF, obj->type, 1, &jobs[0]);
     const uint32_t group = obj->byte20 >> 4;
     block[0x2CB] = static_cast<uint8_t>(*reinterpret_cast<const uint32_t *>(0x007D19C4u + group * 48u));
-    StoreLevelImage(PRODUCTION_GFX(), *this, out);
+    StoreLevelImage(resources::CGfxManager::Current(), *this, out);
     ((void (CC_THISCALL *)(void *, void *, uint32_t))0x00429930)(this, out, group);
     if (byte1D == 1)
         ((void (CC_THISCALL *)(void *, void *))0x004544B0)(CObjectList::Instance()[targetId], block + 0xC8);

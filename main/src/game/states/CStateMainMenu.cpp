@@ -180,7 +180,7 @@ CGameState *CC_CDECL CStateMainMenu::Create(int param) { return new CStateMainMe
 static bool StartNetGame(void)
 {
     void *settings = game_new(0x4C4);
-    g_gameSettings = settings ? (char *)new (settings) CGameSettings : NULL;
+    ::game::CGameSettings::Current() = settings ? new (settings) CGameSettings : NULL;
     int localPlayerCreator = 0;
 
     /* CFile f; (inlined constructor) */
@@ -208,7 +208,7 @@ static bool StartNetGame(void)
 
     void *net = game_new(0x18);
     net        = net ? S4R_CNetGame_ctor((::game::net::CNetGame *)net, true) : NULL;
-    g_pNetGame = net;
+    ::game::net::CNetGame::Current() = static_cast<::game::net::CNetGame *>(net);
     bool started = S4R_CNetGame_Start((::game::net::CNetGame *)net, localPlayerCreator, 0, 0, "netgame.ini");
     S4R_Log("netgame.ini: local player creator %d, network start %s", localPlayerCreator, started ? "ok" : "FAILED");
 
@@ -220,7 +220,7 @@ static bool StartNetGame(void)
         g_stateListChanged = 1;
     } else {
         uint8_t isHost = *((uint8_t *)net + 4);
-        if (g_gameSettings[0x294]) {
+        if (::game::CGameSettings::Current()->m_294) {
             ((void (CC_THISCALL *)(void *))VFUNC(g_pObj_65D6D0, 1))(g_pObj_65D6D0);
             CGameStateHandler::PushState(STATE_NETGAME_LOBBY, isHost);
         } else {
@@ -228,7 +228,7 @@ static bool StartNetGame(void)
                 S4R_PlayGuiSound(0x41B, 1);
             else
                 engine::IGfxEngine::Current()->SetCursorShape(true, 4);
-            CGameStateHandler::PushState(STATE_NETGAME, *((uint8_t *)g_pNetGame + 4));
+            CGameStateHandler::PushState(STATE_NETGAME, *((uint8_t *)::game::net::CNetGame::Current() + 4));
         }
         g_stateListChanged = 1;
     }

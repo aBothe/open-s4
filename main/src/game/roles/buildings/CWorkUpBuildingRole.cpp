@@ -13,6 +13,7 @@
 #include "game/roles/buildings/BuildingTypeTable.hpp"
 #include "game/roles/buildings/BuildingConstants.hpp"
 #include "game/objects/CPile.hpp"
+#include "resources/CGfxManager.hpp"
 
 using game::simulation::ObjectFlags;
 
@@ -20,7 +21,6 @@ using game::simulation::CObjectList;
 
 /* game globals and constants */
 #define WORKUP_TYPE_ID        GAME_VAR(int, 0x00629478)   /* the role's type id (slot 0) */
-#define WORKUP_GFX()          static_cast<::resources::CGfxManager *>(GAME_VAR(void *, 0x00A32A1C))  /* the graphics manager */
 #define WORKUP_KIND           2                            /* the constant of slot 28 (its meaning is not known) */
 
 /* the object's flags (+0x14) and the test of the value (slot 15 of the object) */
@@ -126,10 +126,10 @@ void CWorkUpBuildingRole::Slot5(game::simulation::ObjectBase *obj, uintptr_t *ou
 {
     void **vt = *reinterpret_cast<void ***>(this);
     ((void (CC_THISCALL *)(void *, void *))vt[4])(this, obj);
-    GetBuildingImage(WORKUP_GFX(), out, obj->byte20 & 0xF, obj->type, 1, &jobs[0]);
+    GetBuildingImage(resources::CGfxManager::Current(), out, obj->byte20 & 0xF, obj->type, 1, &jobs[0]);
     const uint32_t group = obj->byte20 >> 4;
     reinterpret_cast<uint8_t *>(out)[0x2CB] = static_cast<uint8_t>(*reinterpret_cast<const uint32_t *>(0x007D19C4u + group * 48u));
-    StoreLevelImage(WORKUP_GFX(), *this, out);
+    StoreLevelImage(resources::CGfxManager::Current(), *this, out);
     ((void (CC_THISCALL *)(void *, void *, uint32_t))0x00429930)(this, out, group);
     if (byte1D == 1) {
         game::simulation::ObjectBase *target = CObjectList::Instance()[targetId];

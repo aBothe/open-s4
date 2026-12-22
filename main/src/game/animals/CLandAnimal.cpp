@@ -20,6 +20,7 @@
 #include "game/animals/RingNode.hpp"
 #include "game/EntityTaskList.hpp"
 #include "game/ai/AIMapCells.hpp"
+#include "game/CPlayerManager.hpp"
 
 using game::simulation::ObjectFlags;
 
@@ -69,7 +70,6 @@ void CLandAnimal::RemoveFromManager(int unused)
 }
 
 #define ANIMAL_PLAYER_RECORDS  ((uint8_t *)0x007D19B4)   /* the player records, 0x30 bytes each, index 1..count */
-#define ANIMAL_PLAYER_COUNT    GAME_VAR(int, 0x007D207C)
 #define ANIMAL_CELL_FLAGS      GAME_VAR(uint8_t *, 0x00681CF0)    /* one byte per cell; bit 2 and bit 4 are used */
 
 /* 0x418F90 (thiscall, no arguments; ret 0) */
@@ -81,7 +81,7 @@ bool CLandAnimal::ScanPlayers()
     if (race < 0) {
         mask = 0xFF;
     } else {
-        int count = ANIMAL_PLAYER_COUNT;
+        int count = game::CPlayerManager::NumPlayers();
         for (int k = count; k >= 1; --k) {
             int playerRace = *(int *)(ANIMAL_PLAYER_RECORDS + 0x30 * k);
             mask = (mask << 1) | (playerRace != race ? 1u : 0u);

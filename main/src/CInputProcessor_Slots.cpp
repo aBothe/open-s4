@@ -31,6 +31,35 @@
 #include "game/roles/piles/CTradePileRole.hpp"
 #include "game/ViewPosition.hpp"
 #include "game/BuildingFootprint.hpp"
+#include "game/CBuildingLists.hpp"
+#include "game/CGameType.hpp"
+#include "game/CSettlers.hpp"
+#include "game/CStatistic.hpp"
+#include "game/info/CAddSoldierSideBarInfo.hpp"
+#include "game/info/CAddToolSideBarInfo.hpp"
+#include "game/info/CAddVehicleBarInfo.hpp"
+#include "game/info/CEconomyGameInfo.hpp"
+#include "game/info/CEyeCatcherBarInfo.hpp"
+#include "game/info/CFreeCarrierInfo.hpp"
+#include "game/info/CGoodDistributionInfo.hpp"
+#include "game/info/CGoodsStatisticInfo.hpp"
+#include "game/info/CGroupSideBarInfo.hpp"
+#include "game/info/CMagicSpellSideBarInfo.hpp"
+#include "game/info/CPortGoodsOutBarInfo.hpp"
+#include "game/info/CPortGoodsTradeBarInfo.hpp"
+#include "game/info/CSettlerProductionInfo.hpp"
+#include "game/info/CSettlerStatisticInfo.hpp"
+#include "game/info/CSoldierInfo.hpp"
+#include "game/info/CSpecialistsInfo.hpp"
+#include "game/info/CStorageSideBarInfo.hpp"
+#include "game/info/CTransportpriorityInfo.hpp"
+#include "game/info/CVehicleInfo.hpp"
+#include "game/info/CWeaponSideBarInfo.hpp"
+#include "game/map/CTiling.hpp"
+#include "game/states/CStateGame.hpp"
+#include "resources/CGfxManager.hpp"
+#include "resources/CSoundManager.hpp"
+#include "game/ecosector/CEcoSectorManager.hpp"
 
 using game::simulation::VehicleKind;
 
@@ -181,7 +210,7 @@ bool CInputProcessor::SetRecordStatistics(const engine::CEvn_Event &event)
 {
     simulation::CLogic::Current()->recordStatistics = static_cast<int>(event.wParam) == 1 ? 1 : 0;
     /* 0x4BA360 (thiscall, no arguments) on the statistic object at 0x795938: FUN_004ba360_Statistic in CLogic.cpp */
-    ((void (CC_THISCALL *)(void *))0x004BA360)(reinterpret_cast<void *>(0x00795938));
+    ((void (CC_THISCALL *)(void *))0x004BA360)(&game::simulation::CStatistic::Instance());
     return false;
 }
 
@@ -231,19 +260,19 @@ static bool RunRegister(uint8_t flag69, const void *fn, const void *info)
 
 bool CInputProcessor::RegisterSettlerStatisticInfo(int)
 {
-    RegisterWithFlag(infoDetailFlag, reinterpret_cast<const void *>(0x004572E0u), reinterpret_cast<const void *>(0x00794868u));
+    RegisterWithFlag(infoDetailFlag, reinterpret_cast<const void *>(0x004572E0u), &game::info::CSettlerStatisticInfo::Instance());
     return false;
 }
 
 bool CInputProcessor::RegisterFreeCarrierInfo(int)
 {
-    RegisterWithFlag(infoDetailFlag, reinterpret_cast<const void *>(0x00457800u), reinterpret_cast<const void *>(0x00793F70u));
+    RegisterWithFlag(infoDetailFlag, reinterpret_cast<const void *>(0x00457800u), &game::info::CFreeCarrierInfo::Instance());
     return false;
 }
 
 bool CInputProcessor::RegisterSettlerProductionInfo(int)
 {
-    RegisterWithFlag(infoDetailFlag, reinterpret_cast<const void *>(0x00457620u), reinterpret_cast<const void *>(0x00794108u));
+    RegisterWithFlag(infoDetailFlag, reinterpret_cast<const void *>(0x00457620u), &game::info::CSettlerProductionInfo::Instance());
     return false;
 }
 
@@ -261,7 +290,7 @@ bool CInputProcessor::SendEvent278(int)
 /* 0x4AB5A0 (table offset 188; thiscall, one stack argument, unused; ret 4) */
 bool CInputProcessor::RegisterGoodsStatisticInfo(int unused)
 {
-    RegisterWithFlag(infoDetailFlag, reinterpret_cast<const void *>(0x004A1760u), reinterpret_cast<const void *>(0x007946C0u));
+    RegisterWithFlag(infoDetailFlag, reinterpret_cast<const void *>(0x004A1760u), &game::info::CGoodsStatisticInfo::Instance());
     return false;
 }
 
@@ -269,7 +298,7 @@ bool CInputProcessor::RegisterGoodsStatisticInfo(int unused)
 bool CInputProcessor::RegisterGoodDistributionInfo(const engine::CEvn_Event &event)
 {
     *reinterpret_cast<uint32_t *>(0x007943D4u) = event.wParam;
-    RegisterWithFlag(infoDetailFlag, reinterpret_cast<const void *>(0x004A18C0u), reinterpret_cast<const void *>(0x00794398u));
+    RegisterWithFlag(infoDetailFlag, reinterpret_cast<const void *>(0x004A18C0u), &game::info::CGoodDistributionInfo::Instance());
     return false;
 }
 
@@ -282,8 +311,8 @@ static void SetLogicRecordAt10(const void *fn, const void *info, unsigned word)
 /* 0x4ACCB0 (thiscall, unused; ret 4) */
 bool CInputProcessor::RegisterGroupInfo(int)
 {
-    ((void (CC_CDECL *)(const void *, int, int))0x00475090)(reinterpret_cast<const void *>(0x00794B58u), 0, 0);
-    SetLogicRecordAt10(reinterpret_cast<const void *>(0x00475090u), reinterpret_cast<const void *>(0x00794B58u), 0);
+    ((void (CC_CDECL *)(const void *, int, int))0x00475090)(&game::info::CGroupSideBarInfo::Instance(), 0, 0);
+    SetLogicRecordAt10(reinterpret_cast<const void *>(0x00475090u), &game::info::CGroupSideBarInfo::Instance(), 0);
     return false;
 }
 
@@ -291,8 +320,8 @@ bool CInputProcessor::RegisterGroupInfo(int)
 bool CInputProcessor::RegisterMagicSpellInfo(int)
 {
     orderArgument = -1;
-    ((void (CC_CDECL *)(const void *, int, int))0x004750B0)(reinterpret_cast<const void *>(0x007941A8u), 0, 0);
-    SetLogicRecordAt10(reinterpret_cast<const void *>(0x004750B0u), reinterpret_cast<const void *>(0x007941A8u), 0);
+    ((void (CC_CDECL *)(const void *, int, int))0x004750B0)(&game::info::CMagicSpellSideBarInfo::Instance(), 0, 0);
+    SetLogicRecordAt10(reinterpret_cast<const void *>(0x004750B0u), &game::info::CMagicSpellSideBarInfo::Instance(), 0);
     return false;
 }
 
@@ -307,42 +336,42 @@ void CInputProcessor::RegisterFirstSelected(const void *fn, const void *info)
 /* 0x4ACD20 (thiscall, unused; ret 4) */
 bool CInputProcessor::RegisterAddSoldierInfo(int)
 {
-    RegisterFirstSelected(reinterpret_cast<const void *>(0x004268D0u), reinterpret_cast<const void *>(0x007940F0u));
+    RegisterFirstSelected(reinterpret_cast<const void *>(0x004268D0u), &game::info::CAddSoldierSideBarInfo::Instance());
     return false;
 }
 
 /* 0x4ACD70 (thiscall, unused; ret 4) */
 bool CInputProcessor::RegisterAddToolInfo(int)
 {
-    RegisterFirstSelected(reinterpret_cast<const void *>(0x004268F0u), reinterpret_cast<const void *>(0x00794A10u));
+    RegisterFirstSelected(reinterpret_cast<const void *>(0x004268F0u), &game::info::CAddToolSideBarInfo::Instance());
     return false;
 }
 
 /* 0x4ACDC0 (thiscall, unused; ret 4) */
 bool CInputProcessor::RegisterWeaponInfo(int)
 {
-    RegisterFirstSelected(reinterpret_cast<const void *>(0x00426910u), reinterpret_cast<const void *>(0x00794828u));
+    RegisterFirstSelected(reinterpret_cast<const void *>(0x00426910u), &game::info::CWeaponSideBarInfo::Instance());
     return false;
 }
 
 /* 0x4ACE10 (thiscall, unused; ret 4) */
 bool CInputProcessor::RegisterPortGoodsOutInfo(int)
 {
-    RegisterFirstSelected(reinterpret_cast<const void *>(0x00426930u), reinterpret_cast<const void *>(0x00793F38u));
+    RegisterFirstSelected(reinterpret_cast<const void *>(0x00426930u), &game::info::CPortGoodsOutBarInfo::Instance());
     return false;
 }
 
 /* 0x4ACE60 (thiscall, unused; ret 4) */
 bool CInputProcessor::RegisterPortGoodsTradeInfo(int)
 {
-    RegisterFirstSelected(reinterpret_cast<const void *>(0x00426950u), reinterpret_cast<const void *>(0x00794B18u));
+    RegisterFirstSelected(reinterpret_cast<const void *>(0x00426950u), &game::info::CPortGoodsTradeBarInfo::Instance());
     return false;
 }
 
 /* 0x4ACEB0 (thiscall, unused; ret 4) */
 bool CInputProcessor::RegisterStorageInfo(int)
 {
-    RegisterFirstSelected(reinterpret_cast<const void *>(0x00426970u), reinterpret_cast<const void *>(0x00794078u));
+    RegisterFirstSelected(reinterpret_cast<const void *>(0x00426970u), &game::info::CStorageSideBarInfo::Instance());
     return false;
 }
 
@@ -350,18 +379,18 @@ bool CInputProcessor::RegisterStorageInfo(int)
 bool CInputProcessor::RegisterEyeCatcherInfo(int)
 {
     ClearIconMap();
-    ((void (CC_CDECL *)(const void *, int, int))0x00426990)(reinterpret_cast<const void *>(0x007943E0u), 0, 0);
+    ((void (CC_CDECL *)(const void *, int, int))0x00426990)(&game::info::CEyeCatcherBarInfo::Instance(), 0, 0);
     /* 0x4ACFCF-0x4ACFDE: only the function and the record are written; the id is left as it is */
     simulation::CLogic *logic = simulation::CLogic::Current();
     logic->selectionRefreshFn = reinterpret_cast<const void *>(0x00426990u);
-    logic->selectionRefreshRecord = reinterpret_cast<const void *>(0x007943E0u);
+    logic->selectionRefreshRecord = &game::info::CEyeCatcherBarInfo::Instance();
     return false;
 }
 
 /* 0x4AD000 (thiscall, unused; ret 4) */
 bool CInputProcessor::RegisterAddVehicleInfo(int)
 {
-    RegisterFirstSelected(reinterpret_cast<const void *>(0x00426AB0u), reinterpret_cast<const void *>(0x007945C0u));
+    RegisterFirstSelected(reinterpret_cast<const void *>(0x00426AB0u), &game::info::CAddVehicleBarInfo::Instance());
     return false;
 }
 
@@ -403,8 +432,8 @@ bool CInputProcessor::SendTradeAmount(const engine::CEvn_Event &event)
 /* 0x4AACA0 (thiscall, unused; ret 4) */
 bool CInputProcessor::RegisterEconomyGameInfo(int)
 {
-    RunRegister(1, reinterpret_cast<const void *>(0x004BA690u), reinterpret_cast<const void *>(0x007949B0u));
-    SetPanelRefresh(reinterpret_cast<const void *>(0x004BA690u), reinterpret_cast<const void *>(0x007949B0u), 1);
+    RunRegister(1, reinterpret_cast<const void *>(0x004BA690u), &game::info::CEconomyGameInfo::Instance());
+    SetPanelRefresh(reinterpret_cast<const void *>(0x004BA690u), &game::info::CEconomyGameInfo::Instance(), 1);
     return true;
 }
 
@@ -435,7 +464,7 @@ bool CInputProcessor::CenterViewOnBuilding(const engine::CEvn_Event &event)
 {
     /* 0x426090 (thiscall on 0x6E4F80, two stack arguments: player, lParam; ret 8; original, boundary) */
     const uint8_t *node = ((const uint8_t *(CC_THISCALL *)(void *, uint32_t, uint32_t))0x00426090)(
-        reinterpret_cast<void *>(0x006E4F80u), LocalPlayerIndex(), event.lParam);
+        &game::simulation::CBuildingLists::Instance(), LocalPlayerIndex(), event.lParam);
     if (node != nullptr) {
         engine::IEventEngine *events = engine::IEventEngine::Current();
         if (events != nullptr) {
@@ -450,7 +479,7 @@ bool CInputProcessor::CenterViewOnBuilding(const engine::CEvn_Event &event)
 /* 0x4AB630 (table entry; thiscall, unused; ret 4) */
 bool CInputProcessor::RegisterTransportPriorityInfo(int)
 {
-    RegisterWithFlag(infoDetailFlag, reinterpret_cast<const void *>(0x004A19B0u), reinterpret_cast<const void *>(0x007944C8u));
+    RegisterWithFlag(infoDetailFlag, reinterpret_cast<const void *>(0x004A19B0u), &game::info::CTransportpriorityInfo::Instance());
     return false;
 }
 
@@ -647,7 +676,7 @@ bool CInputProcessor::SendEvent260AndRegister(int)
     }
     /* 0x4AE3E0-0x4AE3E6: the command record is cleared before the register call */
     simulation::CLogic::Current()->ClearPanelRefresh();
-    RegisterWithFlag(infoDetailFlag, reinterpret_cast<const void *>(0x0046C500u), reinterpret_cast<const void *>(0x00794058u));
+    RegisterWithFlag(infoDetailFlag, reinterpret_cast<const void *>(0x0046C500u), &game::info::CVehicleInfo::Instance());
     return false;
 }
 
@@ -660,7 +689,7 @@ bool CInputProcessor::SendPlaceBuilding(const engine::CEvn_Event &event)
     const uint32_t high = position >> 16; /* a logical shift */
     /* 0x427610 (thiscall on 0x6E4F80, five stack arguments; ret 0x14; original, boundary; the decision is positive when > 0) */
     const int decision = ((int (CC_THISCALL *)(void *, uint32_t, uint32_t, uint32_t, uint32_t, uint32_t))0x00427610)(
-        reinterpret_cast<void *>(0x006E4F80u), low, high, LocalPlayerIndex(), modeArgument, 0u);
+        &game::simulation::CBuildingLists::Instance(), low, high, LocalPlayerIndex(), modeArgument, 0u);
     if (decision > 0) {
         SendLogicToSession(0x13A1, modeArgument, position);
         NotifySelectionReset(0);
@@ -674,7 +703,7 @@ uint32_t CInputProcessor::FindOwnEcoSectorAtCursor()
 {
     int32_t x = 0;
     int32_t y = 0;
-    void *stateGame = *reinterpret_cast<void *const *>(0x00A32A04u);
+    void *stateGame = game::states::game::CStateGame::Current();
     /* 0x4CA970 (thiscall on the CStateGame object, two out pointers; ret 8; original, boundary) */
     ((void (CC_THISCALL *)(void *, int32_t *, int32_t *))0x004CA970)(stateGame, &x, &y);
     const uint32_t width = MapSize();
@@ -687,7 +716,7 @@ uint32_t CInputProcessor::FindOwnEcoSectorAtCursor()
         if (px < width && py < width) {
             found = TileAt(width * py + px).EcoSector();
             if (found != 0) {
-                const ecosector::CEcoSector *sector = reinterpret_cast<ecosector::CEcoSector *const *>(0x007798A4u)[found];
+                const ecosector::CEcoSector *sector = game::ecosector::CEcoSectorManager::Instance().slots[found];
                 if (static_cast<uint32_t>(sector->owner) == player) {
                     break;
                 }
@@ -752,17 +781,17 @@ void CInputProcessor::DispatchSelectedKind()
         ((void (CC_THISCALL *)(void *, unsigned))VFUNC(o, 37))(o, 0u);
     };
     const auto registerSelectionCounts = [&]() {
-        RegisterWithFlag(flag, reinterpret_cast<const void *>(0x0046C500u), reinterpret_cast<const void *>(0x00794058u));
+        RegisterWithFlag(flag, reinterpret_cast<const void *>(0x0046C500u), &game::info::CVehicleInfo::Instance());
     };
     switch (obj->kind) {
     case simulation::ObjectKind::Settler:
         if (obj->FlagClass() == 7) {
-            RegisterWithFlag(flag, reinterpret_cast<const void *>(0x00457BC0u), reinterpret_cast<const void *>(0x00794550u));
+            RegisterWithFlag(flag, reinterpret_cast<const void *>(0x00457BC0u), &game::info::CSpecialistsInfo::Instance());
         } else if (type == static_cast<uint16_t>(SettlerKind::Donkey)) {
             void *role = static_cast<simulation::CSettler *>(obj)->role;
             ((void (CC_THISCALL *)(void *, unsigned))VFUNC(role, 33))(role, 0u);
         } else {
-            RegisterWithFlag(flag, reinterpret_cast<const void *>(0x00457970u), reinterpret_cast<const void *>(0x00794A20u));
+            RegisterWithFlag(flag, reinterpret_cast<const void *>(0x00457970u), &game::info::CSoldierInfo::Instance());
         }
         break;
     case simulation::ObjectKind::Vehicle:
@@ -861,7 +890,7 @@ bool CInputProcessor::SendOrder13AFAtCursor(const engine::CEvn_Event &event)
 /* 0x455720 (the settler table at 0x72C450; thiscall, two arguments: row a = player, column b = key; ret 8): one dword */
 static uint32_t SettlerTableLookup(uint32_t player, uint32_t key)
 {
-    return ((uint32_t (CC_THISCALL *)(void *, uint32_t, uint32_t))0x00455720u)(reinterpret_cast<void *>(0x0072C450u), player, key);
+    return ((uint32_t (CC_THISCALL *)(void *, uint32_t, uint32_t))0x00455720u)(&game::simulation::CSettlers::Instance(), player, key);
 }
 
 /* 0x4A9710 (cdecl, three arguments; boundary): the area value of the selection state */
@@ -962,7 +991,7 @@ bool CInputProcessor::ApplySelectionAction(const engine::CEvn_Event &event)
 
     if (count == 2) {
         ClearIds();
-        void *stateGame = *reinterpret_cast<void *const *>(0x00A32A04u);
+        void *stateGame = game::states::game::CStateGame::Current();
         int32_t col = 0;
         int32_t row = 0;
         /* 0x4CA970 (thiscall on the CStateGame object; two out pointers; ret 8; original, boundary) */
@@ -1044,7 +1073,7 @@ bool CInputProcessor::SendMoveOrder(engine::CEvn_Event &event)
         net->Send(&ev);
     }
     /* 0x4F3640 (thiscall on the object at 0xA32A20, one argument 0xA; ret 4; original, boundary) */
-    ((void (CC_THISCALL *)(void *, uint32_t))0x004F3640u)(*reinterpret_cast<void *const *>(0x00A32A20u), 0xAu);
+    ((void (CC_THISCALL *)(void *, uint32_t))0x004F3640u)(resources::CSoundManager::Current(), 0xAu);
     return true;
 }
 
@@ -1182,7 +1211,7 @@ bool CInputProcessor::SelectNextBuilding(const engine::CEvn_Event &event, uint32
     NotifySelectionReset(0);
     /* the lookup: 0x426090 (CBuildingLists::NextObject) or 0x426040 (its wrapper); thiscall on 0x6E4F80, two stack arguments: player, key; ret 8 */
     const uint8_t *node = ((const uint8_t *(CC_THISCALL *)(void *, uint32_t, uint32_t))lookupAddress)(
-        reinterpret_cast<void *>(0x006E4F80u), LocalPlayerIndex(), key);
+        &game::simulation::CBuildingLists::Instance(), LocalPlayerIndex(), key);
     if (node == nullptr) {
         CallForwarder59BB90(this, 0x191, 0);
         return false;
@@ -1672,7 +1701,7 @@ bool CInputProcessor::SendSupplyPriorities(const engine::CEvn_Event &)
     rec[0x38] = 0;
     *reinterpret_cast<uint32_t *>(rec + 0x3C) = key;
     *reinterpret_cast<int32_t *>(rec + 0x40) = -1;
-    void *owner = reinterpret_cast<void *const *>(0x007798A4u)[r];
+    void *owner = game::ecosector::CEcoSectorManager::Instance().slots[r];
     /* 0x49CC40 (boundary; thiscall on the owner, the record; ret 4) */
     ((void (CC_THISCALL *)(void *, uint8_t *))0x0049CC40u)(owner, rec);
     if (n <= 0) {
@@ -1773,7 +1802,7 @@ void CInputProcessor::FinishBoxSelection()
    +0x34, +0x6A, +0x4C and +0x64 are cleared. Jumps to 0x4AEB6D are taken as the tail (the code at 0x4AEB6D is not separately read). */
 void CInputProcessor::ApplyBoxSelection()
 {
-    uint8_t *gameType = *reinterpret_cast<uint8_t *const *>(0x00A326C0u);
+    uint8_t *gameType = reinterpret_cast<uint8_t *>(game::CGameType::Current());
     if (gameType[0x65] == 0) {
         return;
     }
@@ -1847,13 +1876,13 @@ void CInputProcessor::RunUpdatePump()
         ((void (CC_THISCALL *)(void *))0x004AEA30u)(this);
     }
     ((void (CC_THISCALL *)(void *))0x004AF680u)(this);
-    void *state = *reinterpret_cast<void *const *>(0x00A32A04u);
+    void *state = game::states::game::CStateGame::Current();
     if (StateSub3(state) == 0) {
         return;
     }
     do {
         uint8_t out[0x20];
-        state = *reinterpret_cast<void *const *>(0x00A32A04u);
+        state = game::states::game::CStateGame::Current();
         /* 0x4AABD0 (boundary; thiscall on the CStateGame object, one out pointer; ret 4) */
         ((void (CC_THISCALL *)(void *, uint8_t *))0x004AABD0u)(state, out);
         engine::CEvn_Logic &event = *reinterpret_cast<engine::CEvn_Logic *>(out);
@@ -1872,12 +1901,12 @@ void CInputProcessor::RunUpdatePump()
             /* no call: only the vtable reset below */
         } else if (type == 0x1E8u) {
             ((void (CC_THISCALL *)(void *, uint32_t, uint32_t, uint32_t, uint8_t))0x0057C880u)(
-                *reinterpret_cast<void *const *>(0x00A32A38u), 0x13BBu, event.wParam, event.lParam, event.player);
+                game::net::CNetGame::Current(), 0x13BBu, event.wParam, event.lParam, event.player);
         } else {
             ((uint32_t (CC_THISCALL *)(void *, uint32_t, uint8_t *))0x0059BAB0u)(stateMachine, type, out);
         }
         *reinterpret_cast<uint32_t *>(out) = *reinterpret_cast<const uint32_t *>(0x005C10A8u);
-    } while (StateSub3(*reinterpret_cast<void *const *>(0x00A32A04u)) != 0);
+    } while (StateSub3(game::states::game::CStateGame::Current()) != 0);
 }
 
 /* the commit of the window row (0x4AFF92): the packed value of +0x20 and +0x28 goes to 0x794B8C, the flag 0x794F00 is cleared */
@@ -1964,7 +1993,7 @@ bool CInputProcessor::ScanBuildingSites(uint32_t player, uint32_t pos, uint32_t 
     const int32_t wLimit = static_cast<int32_t>(MapSize()) - 5;
     if (flag != 0) {
         scanPass = 0;
-        void *gfx = *reinterpret_cast<void *const *>(0x00A32A08u);
+        void *gfx = engine::IGfxEngine::Current();
         const int32_t width = ((int32_t (CC_STDCALL *)(void *))IAT_PTR(0x005C1218))(gfx);
         const int32_t height = ((int32_t (CC_STDCALL *)(void *))IAT_PTR(0x005C122C))(gfx);
         ((int32_t (CC_STDCALL *)(void *, int32_t, int32_t, int32_t *, int32_t *))IAT_PTR(0x005C1224))(
@@ -1997,7 +2026,7 @@ bool CInputProcessor::ScanBuildingSites(uint32_t player, uint32_t pos, uint32_t 
             } else {
                 /* 0x427610 (boundary; thiscall on 0x6E4F80; x, row, player, pos, 0; ret 0x14) */
                 const int32_t count = ((int32_t (CC_THISCALL *)(void *, int32_t, int32_t, uint32_t, uint32_t, uint32_t))0x00427610u)(
-                    reinterpret_cast<void *>(0x006E4F80u), x, row, player, pos, 0u);
+                    &game::simulation::CBuildingLists::Instance(), x, row, player, pos, 0u);
                 if (count > 0) {
                     InsertIconNode(row, x, static_cast<uint8_t>(static_cast<uint32_t>(count) + static_cast<uint8_t>(base) - 1u));
                 } else {
@@ -2666,8 +2695,8 @@ void CInputProcessor::UpdateSiteCursor()
     if (((uint8_t (CC_CDECL *)(uint32_t))0x004262C0u)(type) != 0) {
         code = 0x4Au;
     }
-    void *const state = *reinterpret_cast<void *const *>(0x00A32A04u);
-    void *const gfx = *reinterpret_cast<void *const *>(0x00A32A08u);
+    void *const state = game::states::game::CStateGame::Current();
+    void *const gfx = engine::IGfxEngine::Current();
     /* the mouse position of the CStateGame object */
     const int32_t mouseX = *reinterpret_cast<const int32_t *>(reinterpret_cast<const uint8_t *>(state) + 0x40);
     const int32_t mouseY = *reinterpret_cast<const int32_t *>(reinterpret_cast<const uint8_t *>(state) + 0x44);
@@ -2691,7 +2720,7 @@ void CInputProcessor::UpdateSiteCursor()
         }
         /* the value of the new cell: the building count (0x427610, boundary) plus the code, or zero */
         const int32_t count = ((int32_t (CC_THISCALL *)(void *, int32_t, int32_t, uint32_t, uint32_t, uint32_t))0x00427610u)(
-            reinterpret_cast<void *>(0x006E4F80u), curX, curY, player, type, 0u);
+            &game::simulation::CBuildingLists::Instance(), curX, curY, player, type, 0u);
         uint8_t value = 0;
         if (count > 0) {
             value = static_cast<uint8_t>(static_cast<uint32_t>(count) + code - 1u);
@@ -2706,7 +2735,7 @@ void CInputProcessor::UpdateSiteCursor()
                 continue;
             }
             const int32_t n = ((int32_t (CC_THISCALL *)(void *, int32_t, int32_t, uint32_t, uint32_t, uint32_t))0x00427610u)(
-                reinterpret_cast<void *>(0x006E4F80u), nx, ny, player, type, 0u);
+                &game::simulation::CBuildingLists::Instance(), nx, ny, player, type, 0u);
             if (n > 0) {
                 InsertIconNode(ny, nx, static_cast<uint8_t>(static_cast<uint32_t>(n) + code - 1u));
             } else {
@@ -2743,12 +2772,12 @@ void CInputProcessor::UpdateSiteCursor()
         const uint32_t arg4 = (type == 0x1Fu) ? 0x3Au : 0x34u;
         /* 0x427DD0 (boundary; thiscall on 0x6E4F80; x, row, player, kind; ret 0x10) */
         arg3 = static_cast<uint32_t>(((int32_t (CC_THISCALL *)(void *, int32_t, int32_t, uint32_t, uint32_t))0x00427DD0u)(
-            reinterpret_cast<void *>(0x006E4F80u), curX, curY, player, arg4));
+            &game::simulation::CBuildingLists::Instance(), curX, curY, player, arg4));
     }
     const uint32_t race = static_cast<uint32_t>(PlayerTable::Get().Race(player));
     /* 0x586370 (thiscall on [0xA32A1C]; buffer, race, arg3, 1, 0; ret 0x14) */
     ((void (CC_THISCALL *)(void *, void *, uint32_t, uint32_t, uint32_t, uint32_t))0x00586370u)(
-        *reinterpret_cast<void *const *>(0x00A32A1Cu), reinterpret_cast<void *>(0x00794C2Cu), race, arg3, 1u, 0u);
+        resources::CGfxManager::Current(), reinterpret_cast<void *>(0x00794C2Cu), race, arg3, 1u, 0u);
     ((void (CC_STDCALL *)(void *, void *))IAT_PTR(0x005C11A0))(gfx, CursorMarker());
 }
 
@@ -2994,7 +3023,7 @@ uint32_t CInputProcessor::FindCandidateAt(void *candidatesPtr, int32_t x, int32_
         int32_t rect[4] = {0, 0, 0, 0};
         /* 0x586860 (GfxGetImageRect; thiscall on [0xA32A1C]; out, kind, a, b; ret 0x10) */
         ((void (CC_THISCALL *)(void *, int32_t *, uint32_t, uint32_t, uint32_t))0x00586860u)(
-            *reinterpret_cast<void *const *>(0x00A32A1Cu), rect, static_cast<uint32_t>(obj->kind),
+            resources::CGfxManager::Current(), rect, static_cast<uint32_t>(obj->kind),
             obj->RaceIndex(), gfxJob);
         const int32_t mapX = obj->pos.X();
         const int32_t mapY = obj->pos.Y();
@@ -3640,7 +3669,7 @@ uint32_t CC_CDECL S4R_CInputProcessor_ForwardConstant443A40(uint32_t first, uint
     (void)first;
     const auto *const building = static_cast<const game::simulation::CBuilding *>(CObjectList::Instance()[id]);
     const uint32_t self = static_cast<uint32_t>(reinterpret_cast<uintptr_t>(building->role));
-    return ((uint32_t (CC_THISCALL *)(uint32_t, uint32_t, uint32_t))0x00443A40u)(self, 0x007945C0u, second);
+    return ((uint32_t (CC_THISCALL *)(uint32_t, uint32_t, uint32_t))0x00443A40u)(self, reinterpret_cast<uintptr_t>(&game::info::CAddVehicleBarInfo::Instance()), second);
 }
 
 /* 0x4B2080 (leaf, thiscall with ecx as the object, no stack arguments, ret 0; the owner is not named: a helper of an object of nine flag
@@ -3729,10 +3758,10 @@ static uint32_t FindOwnedObjectAtCursor458000(void)
 {
     int32_t x = 0;
     int32_t y = 0;
-    S4R_CStateGame_DividedPoint4CA970(*reinterpret_cast<uint8_t *const *>(0x00A32A04u), &x, &y);
+    S4R_CStateGame_DividedPoint4CA970(reinterpret_cast<uint8_t *>(game::states::game::CStateGame::Current()), &x, &y);
     const uint32_t width = *reinterpret_cast<const uint32_t *>(0x006829A8u);
     const uint16_t *grid = *reinterpret_cast<const uint16_t *const *>(0x00681DFCu);
-    const uint32_t player = *reinterpret_cast<const uint32_t *>(0x007D2080u);
+    const uint32_t player = game::CPlayerManager::LocalPlayer();
     uint32_t index = 0;
     for (const int8_t *offset = reinterpret_cast<const int8_t *>(0x0066E6EDu);
          offset < reinterpret_cast<const int8_t *>(0x0066E87Du); offset += 4) {
@@ -3747,7 +3776,7 @@ static uint32_t FindOwnedObjectAtCursor458000(void)
         if (index == 0) {
             continue;
         }
-        const uint8_t *owner = *reinterpret_cast<const uint8_t *const *>(0x007798A4u + 4u * index);
+        const uint8_t *owner = reinterpret_cast<uint8_t *>(game::ecosector::CEcoSectorManager::Instance().slots[index]);
         if (static_cast<uint32_t>(owner[0x12]) == player) {
             return index;
         }
@@ -4624,7 +4653,7 @@ void CC_CDECL S4R_InitTables4B1190(void)
     if (*reinterpret_cast<const uint8_t *>(0x00794F30u) != 0u) {
         return;
     }
-    const uint32_t n = *reinterpret_cast<const uint32_t *>(0x007D207Cu);
+    const uint32_t n = game::CPlayerManager::NumPlayers();
     const uint32_t need = n + 1u;
     const uint8_t kind = 0u;
     uint32_t zero = 0u;
@@ -4652,7 +4681,7 @@ void CC_CDECL S4R_InitTables4B1190(void)
         }
     }
     if (static_cast<int32_t>(n) >= 0) {
-        for (uint32_t i = 0u; static_cast<int32_t>(i) <= static_cast<int32_t>(*reinterpret_cast<const uint32_t *>(0x007D207Cu)); ++i) {
+        for (uint32_t i = 0u; static_cast<int32_t>(i) <= static_cast<int32_t>(game::CPlayerManager::NumPlayers()); ++i) {
             /* 0x5B0242: operator new (cdecl, one argument: the byte count) */
             uint8_t *const b = static_cast<uint8_t *>(((void *(CC_CDECL *)(uint32_t))0x005B0242u)(0x28u));
             if (b != nullptr) {
@@ -4697,7 +4726,7 @@ bool CInputProcessor::TileWindowStep(uint32_t player, uint32_t pos, uint32_t fla
     const int32_t limit = static_cast<int32_t>(MapSize()) - 5;
     if (static_cast<uint8_t>(flag) != 0) {
         scanPass = 0;
-        void *gfx = *reinterpret_cast<void *const *>(0x00A32A08u);
+        void *gfx = engine::IGfxEngine::Current();
         const int32_t width = ((int32_t (CC_STDCALL *)(void *))IAT_PTR(0x005C1218))(gfx);
         const int32_t height = ((int32_t (CC_STDCALL *)(void *))IAT_PTR(0x005C122C))(gfx);
         ((int32_t (CC_STDCALL *)(void *, int32_t, int32_t, int32_t *, int32_t *))IAT_PTR(0x005C1224))(
@@ -4761,7 +4790,7 @@ bool CInputProcessor::TileWindowStep(uint32_t player, uint32_t pos, uint32_t fla
 
             /* 0x427610 (thiscall on 0x6E4F80; x, row, player, pos, 0; ret 0x14) */
             const int32_t count = ((int32_t (CC_THISCALL *)(void *, int32_t, int32_t, uint32_t, uint32_t, uint32_t))0x00427610u)(
-                reinterpret_cast<void *>(0x006E4F80u), x, row, player, pos, 0u);
+                &game::simulation::CBuildingLists::Instance(), x, row, player, pos, 0u);
             if (count <= 0) {
                 continue;
             }
@@ -5073,7 +5102,7 @@ int32_t CC_STDCALL S4R_SiteSearch428440(int32_t x, int32_t y, int32_t player, in
         const uint32_t *const listBegin = reinterpret_cast<const uint32_t *>(rec->siteMask.begin);
         const uint32_t *const listEnd = reinterpret_cast<const uint32_t *>(rec->siteMask.end);
         const int32_t listCount = listBegin != nullptr ? static_cast<int32_t>(listEnd - listBegin) : 0;
-        void *const testObject = *reinterpret_cast<void *const *>(0x005F916Cu);
+        void *const testObject = game::map::CTiling::Current();
         void *const *const testVtable = *reinterpret_cast<void *const *const *>(testObject);
         typedef uint8_t(CC_THISCALL * VectorTestFn)(void *, int32_t, int32_t, int32_t, const uint32_t *, uint32_t);
         const VectorTestFn testFn = reinterpret_cast<VectorTestFn>(testVtable[16]);
@@ -5227,7 +5256,7 @@ namespace {
 uint32_t CallLogicHelper4261D0(uint32_t player, uint32_t kind, uint32_t mode)
 {
     return ((uint32_t(CC_THISCALL *)(void *, uint32_t, uint32_t, uint32_t))0x004261D0u)(
-        reinterpret_cast<void *>(uintptr_t(0x006E4F80u)), player, kind, mode);
+        &game::simulation::CBuildingLists::Instance(), player, kind, mode);
 }
 
 uint32_t &DwordAtLogicRecord(uint8_t *base, uint32_t offset) { return *reinterpret_cast<uint32_t *>(base + offset); }
@@ -5237,7 +5266,7 @@ uint32_t &DwordAtLogicRecord(uint8_t *base, uint32_t offset) { return *reinterpr
 uint32_t CC_CDECL S4R_LogicRecordCommand426710(void *recordPtr, uint32_t eventFlag, uint32_t selectFlag)
 {
     uint8_t *const record = static_cast<uint8_t *>(recordPtr);
-    const uint32_t player = *reinterpret_cast<const uint32_t *>(0x007D2080u);
+    const uint32_t player = game::CPlayerManager::LocalPlayer();
     const uint32_t race = *reinterpret_cast<const uint32_t *>(0x007D19B4u + 48u * player);
     const uint8_t selectByte = static_cast<uint8_t>(selectFlag);
     record[0x09] = selectByte;
@@ -5260,7 +5289,7 @@ uint32_t CC_CDECL S4R_LogicRecordCommand426710(void *recordPtr, uint32_t eventFl
                 out1 = CallLogicHelper4261D0(player, kind, 1u);
             } else if (index > 0) {
                 ((uint32_t(CC_THISCALL *)(void *, uint32_t, uint32_t, uint32_t, uint32_t, uint32_t))0x00428390u)(
-                    reinterpret_cast<void *>(uintptr_t(0x006E4F80u)), player, kind, static_cast<uint32_t>(index),
+                    &game::simulation::CBuildingLists::Instance(), player, kind, static_cast<uint32_t>(index),
                     static_cast<uint32_t>(reinterpret_cast<uintptr_t>(&out2)), static_cast<uint32_t>(reinterpret_cast<uintptr_t>(&out1)));
             }
             uint32_t kind2 = kind;
@@ -5297,7 +5326,7 @@ uint32_t CC_CDECL S4R_LogicRecordCommand426710(void *recordPtr, uint32_t eventFl
 uint32_t CC_CDECL S4R_LogicRecordCommand426990(void *recordPtr, uint32_t flag)
 {
     uint8_t *const record = static_cast<uint8_t *>(recordPtr);
-    const uint32_t player = *reinterpret_cast<const uint32_t *>(0x007D2080u);
+    const uint32_t player = game::CPlayerManager::LocalPlayer();
     const uint32_t race = *reinterpret_cast<const uint32_t *>(0x007D19B4u + 48u * player);
     for (uint32_t i = 0; i < 12; ++i) {
         uint8_t *const entry = record + 0x0Cu + 16u * i;
@@ -5354,7 +5383,7 @@ void CC_CDECL S4R_CursorRecord4A18C0(void *record)
         return;
     }
     uint8_t *const rec = static_cast<uint8_t *>(record);
-    const uint32_t player = *reinterpret_cast<const uint32_t *>(uintptr_t(0x007D2080u));
+    const uint32_t player = game::CPlayerManager::LocalPlayer();
     *reinterpret_cast<uint32_t *>(rec + 0x04u) = 0x22u;
     *reinterpret_cast<uint32_t *>(rec + 0x0Cu) = *reinterpret_cast<const uint32_t *>(uintptr_t(0x007D19B4u) + 48u * player);
     uint32_t id = 0xFFFFFFFFu;
@@ -5420,10 +5449,10 @@ void CC_CDECL S4R_SelectionCounts46C500(void *record, uint32_t eventFlag)
 /* 0x4A1D00: the cursor index (cdecl, no arguments). See the declaration in CInputProcessor.hpp. */
 uint32_t CC_CDECL S4R_CursorIndex4A1D00(void)
 {
-    const uint32_t player = *reinterpret_cast<const uint32_t *>(uintptr_t(0x007D2080u));
+    const uint32_t player = game::CPlayerManager::LocalPlayer();
     uint32_t x = 0;
     uint32_t y = 0;
-    const uintptr_t self = *reinterpret_cast<const uintptr_t *>(uintptr_t(0x00A32A04u));
+    const uintptr_t self = reinterpret_cast<uintptr_t>(game::states::game::CStateGame::Current());
     ((void(CC_THISCALL *)(void *, uint32_t *, uint32_t *))0x004CA970u)(reinterpret_cast<void *>(self), &x, &y);
     const uint32_t width = *reinterpret_cast<const uint32_t *>(uintptr_t(0x006829A8u));
     if (!(x < width && y < width)) {

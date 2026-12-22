@@ -20,6 +20,8 @@
 #include "game/map/Landscape.hpp"
 #include "game/map/TileRecord.hpp"
 #include "game/roles/piles/PileConstants.hpp"
+#include "resources/CGfxManager.hpp"
+#include "game/CPlayerManager.hpp"
 
 using game::simulation::ObjectFlags;
 
@@ -67,13 +69,13 @@ int8_t EntryS8(void *entry, uint32_t offset)
 /* the local player's number (the global at 0x7D2080) */
 int32_t LocalPlayerNumber()
 {
-    return *reinterpret_cast<const int32_t *>(0x007D2080);
+    return game::CPlayerManager::LocalPlayer();
 }
 
 /* the settler cap: 10000 / the player count when there are more than 4 players, else 2500 (the player count at 0x7D207C, signed) */
 int32_t SettlerCap()
 {
-    const int32_t players = *reinterpret_cast<const int32_t *>(0x007D207C);
+    const int32_t players = game::CPlayerManager::NumPlayers();
     return players > 4 ? 10000 / players : 2500;
 }
 
@@ -168,7 +170,7 @@ void CResidenceBuildingRole::BaseStepThrough(game::simulation::CBuilding *buildi
     ((void (CC_THISCALL *)(void *, game::simulation::CBuilding *))VFUNC(this, 4))(this, building);
     int      kind = building->RaceIndex();
     uint16_t word = building->type;
-    void    *gfx = GAME_VAR(void *, 0x00A32A1C);
+    resources::CGfxManager *gfx = resources::CGfxManager::Current();
     void    *sub = jobs;
     GetBuildingImage(gfx, reinterpret_cast<void *>(static_cast<uintptr_t>(arg2)), kind, (int)word, 1, sub);
 }
@@ -200,7 +202,7 @@ bool game::roles::buildings::CResidenceBuildingRole::SubtractLimitFromStatistic(
     int32_t limit = EntryLimit(typeEntry);
     game::simulation::ObjectBase *owner = game::simulation::CObjectList::Instance()[ownerId];
     int group = owner->byte20 >> 4;
-    reinterpret_cast<game::simulation::CStatistic *>(0x00795938)->AddToRecordA04(group, -limit);
+    game::simulation::CStatistic::Instance().AddToRecordA04(group, -limit);
     return true;
 }
 
@@ -223,7 +225,7 @@ void game::roles::buildings::CResidenceBuildingRole::Start(game::simulation::Obj
     int32_t limit = EntryLimit(typeEntry);
     int group = obj->byte20 >> 4;
     count = 0;
-    reinterpret_cast<game::simulation::CStatistic *>(0x00795938)->AddToRecordA04(group, limit);
+    game::simulation::CStatistic::Instance().AddToRecordA04(group, limit);
     game::ecosector::CEcoSectorManager &eco = game::ecosector::CEcoSectorManager::Instance();
     if (eco.Count(group) != 0)
     {
@@ -299,7 +301,7 @@ void game::roles::buildings::CResidenceBuildingRole::RunState(game::simulation::
                 static_cast<uint32_t>(kind), 0);
             if (static_cast<int32_t>(id) > 0)
             {
-                ORIG_STATISTIC_STEP(reinterpret_cast<void *>(0x00795938), group, 1);
+                ORIG_STATISTIC_STEP(&game::simulation::CStatistic::Instance(), group, 1);
                 count = static_cast<uint8_t>(count + 1);
                 if (static_cast<int32_t>(count) >= limit)
                 {

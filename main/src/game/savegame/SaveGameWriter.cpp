@@ -13,6 +13,9 @@
 #include "game/savegame/CGameChunkGeneral.hpp"
 #include "io/CMapFile.hpp"
 #include "game/savegame/GeneralEntry.hpp"
+#include "game/CGameType.hpp"
+#include "game/net/CNetGame.hpp"
+#include "game/CPlayerManager.hpp"
 
 using msvc6::MsvcString;
 
@@ -101,7 +104,6 @@ bool SaveGameWriter::SaveWorld()
 }
 
 
-#define GAME_SETTINGS  g_gameSettings     /* g_pGameSettingsObj (the settings object) */
 #define GF(T, off) (*(T *)(G + (off)))
 
 static void CopyNarrow(char *dst, unsigned cap, const char *src)
@@ -137,8 +139,8 @@ void SaveGameWriter::SaveGeneral()
     CGameChunkGeneral obj;
     memset(&obj, 0, sizeof obj);
     obj.vptr = (const void *)0x005D91B0;
-    char *G = GAME_SETTINGS;
-    const char *A = GAME_VAR(const char *, 0x00A326C0);
+    char *G = reinterpret_cast<char *>(game::CGameSettings::Current());
+    const char *A = reinterpret_cast<const char *>(game::CGameType::Current());
 
     /* the date, taken into the object's date field (26 bytes) */
     MsvcString date;
@@ -161,7 +163,7 @@ void SaveGameWriter::SaveGeneral()
                 flags = 0x800008;
         }
     }
-    int32_t n = GAME_VAR(int32_t, 0x007D207C);
+    int32_t n = game::CPlayerManager::NumPlayers();
     if (1 < n) {
         const char *p = (const char *)0x007D19E4; /* records of 0x30 bytes (add ecx, 0x30), the first dword a kind */
         int i = 1;
@@ -209,7 +211,7 @@ void SaveGameWriter::SaveGeneral()
     obj.f84c = GF(uint32_t, 0x27C);
     /* 0x4E6FD8-0x4E6FF9: the getter 0x57A2E0 (mov eax,[ecx+0x14]; mov eax,[eax+0x654]) is called with ECX =
      * [g_pNetGame+8] (the CGameHost), not with the game type object */
-    const char *netGame = GAME_VAR(const char *, 0x00A32A38);
+    const char *netGame = reinterpret_cast<const char *>(game::net::CNetGame::Current());
     const char *host = *(const char *const *)(netGame + 8);
     obj.f848 = *(const uint32_t *)(*(const char *const *)(host + 0x14) + 0x654);
     obj.f838 = A[0x34] == 0 ? 0xFFFFFFFFu : *(const uint32_t *)(A + 0x38);

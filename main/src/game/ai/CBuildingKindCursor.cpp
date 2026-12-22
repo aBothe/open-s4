@@ -24,7 +24,7 @@ uint32_t CBuildingKindCursor::Begin()
         return 0;
     }
     value = kind;
-    found = static_cast<uint32_t>(reinterpret_cast<game::simulation::CBuildingLists *>(0x006E4F80)->FirstObject(index, static_cast<int>(kind)));
+    found = static_cast<uint32_t>(game::simulation::CBuildingLists::Instance().FirstObject(index, static_cast<int>(kind)));
     if (found != 0)
         return found;
     return Next();
@@ -50,8 +50,8 @@ uint32_t CBuildingKindCursor::Next()
                         return 0;
                     value = kind;
                 }
-                found = static_cast<uint32_t>(reinterpret_cast<game::simulation::CBuildingLists *>(0x006E4F80)
-                                                  ->FirstObject(static_cast<int>(index), static_cast<int>(value)));
+                found = static_cast<uint32_t>(game::simulation::CBuildingLists::Instance()
+                                                  .FirstObject(static_cast<int>(index), static_cast<int>(value)));
                 if (found != 0)
                     break;
             }

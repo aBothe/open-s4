@@ -23,6 +23,7 @@
 #include "game/script/SLuaHolder.hpp"
 #include "game/script/SScriptRefs.hpp"
 #include "game/script/SScriptHandlers.hpp"
+#include "game/CGameType.hpp"
 
 using game::script::CGameScriptManager;
 using game::script::SScriptHandlers;
@@ -42,7 +43,6 @@ using game::script::SScriptRefs;
 #define lua_callfunction  ((int (CC_CDECL *)(int))0x005A35C0)
 #define lua_pushnumber    ((void (CC_CDECL *)(double))0x005A3C00)
 #define lua_setglobal     ((void (CC_CDECL *)(const char *))0x005A38B0)
-#define g_pGameType       GAME_VAR(char *, 0x00A326C0)
 
 static_assert(offsetof(CGameScriptManager, state) == 0x08, "CGameScriptManager layout");
 static_assert(offsetof(CGameScriptManager, handlers) == 0x1C, "CGameScriptManager layout");
@@ -352,7 +352,7 @@ void CGameScriptManager::Update(unsigned tick)
         FireEvent(4);
     if (tick % 5 == 0 && handlers[5].count > 0)
         FireEvent(5);
-    if ((tick & 7) == 0 && 0x8C < tick && !g_pGameType[0x34]) {
+    if ((tick & 7) == 0 && 0x8C < tick && !reinterpret_cast<char *>(game::CGameType::Current())[0x34]) {
         if (callback) {
             callback();
             return;

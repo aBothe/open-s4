@@ -52,8 +52,6 @@ using game::simulation::CObjectList;
 #define ORIG_4466C0  ((void (CC_THISCALL *)(void *, game::simulation::ObjectBase *, int, int))0x004466C0)   /* ret 0xC: role; settler, a, b */
 #define ORIG_49C370(s, b, f) ((void (CC_THISCALL *)(void *, int, int))0x0049C370)(s, b, f)     /* ret 8: the eco sector */
 #define ORIG_49BF00(s, b, f) ((void (CC_THISCALL *)(void *, int, int))0x0049BF00)(s, b, f)     /* ret 8: the eco sector */
-#define STAT_OBJECT          ((void *)0x00779890)
-#define CARRIER_SECTORS      ((void **)0x007798A4)    /* the eco sectors by group */
 
 namespace game {
 namespace roles {
@@ -113,7 +111,7 @@ void CCarrierRole::Release16(game::simulation::ObjectBase *settler, int value)
 {
     unsigned id = settler->id;
     unsigned player = (unsigned)(MovingOf(settler).byte20 >> 4);
-    S4R_CEcoSectorManager_RemoveId(reinterpret_cast<game::ecosector::CEcoSectorManager *>(STAT_OBJECT), player, (int)id);
+    S4R_CEcoSectorManager_RemoveId(reinterpret_cast<game::ecosector::CEcoSectorManager *>(&game::ecosector::CEcoSectorManager::Instance()), player, (int)id);
 
     int group;
     if (value > 0) {
@@ -140,7 +138,7 @@ void CCarrierRole::Release16(game::simulation::ObjectBase *settler, int value)
                 ((void (CC_THISCALL *)(void *, int))VFUNC(obj, 16))(obj, (int)id);
             word20 = 0;
         }
-        void *sector = CARRIER_SECTORS[group];
+        void *sector = reinterpret_cast<void **>(game::ecosector::CEcoSectorManager::Instance().slots)[group];
         if (sector != NULL) {
             uint8_t b = byte2D;
             if (b == 2 || b == 3)

@@ -8,6 +8,8 @@
 /* game/info/CFreeCarrierInfo.cpp - the constructor and the slot 1 size function of CFreeCarrierInfo (RTTI); the vtable and the object are in the header. */
 #include "game/info/CFreeCarrierInfo.hpp"
 #include "engine/IEventEngine.hpp"
+#include "game/CPlayerManager.hpp"
+#include "game/ecosector/CEcoSectorManager.hpp"
 
 namespace game::info {
 
@@ -43,8 +45,8 @@ uint32_t CFreeCarrierInfo::Command(CFreeCarrierInfo *record, uint32_t flag)
     bool owned = false;
     uint8_t *object = nullptr;
     if (index != 0) {
-        object = *reinterpret_cast<uint8_t *const *>(0x007798A4u + 4u * index);
-        owned = static_cast<uint32_t>(object[0x12]) == *reinterpret_cast<const uint32_t *>(0x007D2080u);
+        object = reinterpret_cast<uint8_t *>(game::ecosector::CEcoSectorManager::Instance().slots[index]);
+        owned = static_cast<uint32_t>(object[0x12]) == game::CPlayerManager::LocalPlayer();
     }
 
     if (owned) {

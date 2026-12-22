@@ -12,6 +12,8 @@
 #include "game/info/CSettlerStatisticInfo.hpp"
 #include "game/info/CSettlerStatisticInfo.hpp"
 #include "engine/IEventEngine.hpp"
+#include "game/ecosector/CEcoSectorManager.hpp"
+#include "game/CPlayerManager.hpp"
 
 namespace game::info {
 
@@ -25,7 +27,7 @@ void CSettlerStatisticInfo::Construct() {
 namespace {
 
 /* The helper object of the original's getters (0x779890) and the owner table (0x7798A4) and the player's per-type tables. */
-void *const kStatisticHelper = reinterpret_cast<void *>(uintptr_t(0x00779890u));
+void *const kStatisticHelper = &game::ecosector::CEcoSectorManager::Instance();
 
 uint32_t &DwordAtStat(uint8_t *base, uint32_t offset) { return *reinterpret_cast<uint32_t *>(base + offset); }
 
@@ -60,7 +62,7 @@ uint32_t CSettlerStatisticInfo::Command(void *source, uint32_t flag)
         return 0;
     }
     uint8_t *const r = static_cast<uint8_t *>(cast);
-    const uint32_t player = *reinterpret_cast<const uint32_t *>(0x007D2080u);
+    const uint32_t player = game::CPlayerManager::LocalPlayer();
     const uint32_t playerIndex = 67u * player;
     r[0x08] = flagByte;
 
@@ -70,7 +72,7 @@ uint32_t CSettlerStatisticInfo::Command(void *source, uint32_t flag)
     if (flagByte != 0) {
         index = static_cast<int32_t>(((uint32_t(CC_CDECL *)(void))0x004A1D00u)());
         if (index > 0) {
-            owner = *reinterpret_cast<uint8_t *const *>(uintptr_t(0x007798A4u) + 4u * static_cast<uint32_t>(index));
+            owner = reinterpret_cast<uint8_t *>(game::ecosector::CEcoSectorManager::Instance().slots[static_cast<uint32_t>(index)]);
         }
     }
 

@@ -21,14 +21,13 @@
 #include "game/CObjectList.hpp"
 #include "game/objects/ObjectBase.hpp"
 #include "game/roles/piles/PileConstants.hpp"
+#include "game/CPlayerManager.hpp"
 using engine::CEvn_Event;
 using game::ecosector::CEcoSector;
 using game::ecosector::CEcoSectorIterator;
 using game::ecosector::CEcoSectorManager;
 using util::SUShortVector;
 
-#define g_numPlayers  GAME_VAR(int, 0x007D207C)
-#define g_ecoSectorObjects ((CEcoSector **)0x007798A4) /* sectors by id */
 #define g_ecoIterators     ((CEcoSectorIterator *)0x007D1BF0) /* per player, from player 1 */
 #define g_slotIndexTable   PILE_CELL_IDS
 
@@ -53,7 +52,7 @@ uint8_t CEcoSectorManager::SectorOwner(uint32_t id)
 {
     if (id >= 0x4000u)
         return 0;
-    const CEcoSector *sector = g_ecoSectorObjects[id];
+    const CEcoSector *sector = game::ecosector::CEcoSectorManager::Instance().slots[id];
     if (sector == nullptr)
         return 0;
     return sector->owner;
@@ -65,7 +64,7 @@ uint32_t CEcoSectorManager::SectorSerial(uint32_t id)
 {
     if (id >= 0x4000u)
         return 0;
-    const CEcoSector *sector = g_ecoSectorObjects[id];
+    const CEcoSector *sector = game::ecosector::CEcoSectorManager::Instance().slots[id];
     if (sector == nullptr)
         return 0;
     return reinterpret_cast<const SectorSerialView *>(sector)->serial;
@@ -77,7 +76,7 @@ bool CEcoSectorManager::SerialMatches(uint32_t id, uint32_t serial)
 {
     if (id >= 0x4000u)
         return false;
-    const CEcoSector *sector = g_ecoSectorObjects[id];
+    const CEcoSector *sector = game::ecosector::CEcoSectorManager::Instance().slots[id];
     if (sector == nullptr)
         return false;
     return reinterpret_cast<const SectorSerialView *>(sector)->serial == serial;
@@ -89,7 +88,7 @@ uint32_t CEcoSectorManager::SectorWord24One(uint32_t id)
 {
     if (id >= 0x4000u)
         return 0;
-    CEcoSector *sector = g_ecoSectorObjects[id];
+    CEcoSector *sector = game::ecosector::CEcoSectorManager::Instance().slots[id];
     if (sector == nullptr)
         return 0;
     return sector->Word24(1);
@@ -149,7 +148,7 @@ int CEcoSectorManager::Value(int p)
    lParam 1 and is appended. */
 void CEcoSectorManager::Step()
 {
-    for (int p = 1; p <= g_numPlayers; p++) {
+    for (int p = 1; p <= game::CPlayerManager::NumPlayers(); p++) {
         SUShortVector      *vec    = &ids[p];
         CEcoSectorIterator *iter   = &g_ecoIterators[p - 1];
         int                 target = *(int *)(0x0072CEE8 + 0x10C * (p - 1));
@@ -169,7 +168,7 @@ void CEcoSectorManager::Step()
                     if (obj) {
                         SendEvent(obj, 0);
                         unsigned cell   = ((game::simulation::ObjectBase *)obj)->CellIndex();
-                        CEcoSector *sec = g_ecoSectorObjects[::game::map::TileRecord::At(g_slotIndexTable[cell]).EcoSector()];
+                        CEcoSector *sec = game::ecosector::CEcoSectorManager::Instance().slots[::game::map::TileRecord::At(g_slotIndexTable[cell]).EcoSector()];
                         if (sec)
                             sec->Push(1, id);
                         vec->last--; /* the original also runs trivial copy / destroy helpers on ushorts */
@@ -188,7 +187,7 @@ void CEcoSectorManager::Step()
                 for (;;) {
                     if (diff == 0)
                         break;
-                    CEcoSector *sec = g_ecoSectorObjects[it];
+                    CEcoSector *sec = game::ecosector::CEcoSectorManager::Instance().slots[it];
                     if (sec && sec->owner == (unsigned)p) {
                         int id = sec->FirstId(1);
                         if (id) {
@@ -250,7 +249,7 @@ int CEcoSectorManager::Base(int p)
    of q. For x >= 0 this is 10 * (x / 10 + 1). The multiply-by-reciprocal is written out as the original does it. */
 void CEcoSectorManager::UpdateBases()
 {
-    for (int p = 1; p <= g_numPlayers; p++) {
+    for (int p = 1; p <= game::CPlayerManager::NumPlayers(); p++) {
         int      x = *(int *)(0x0072CEE8 + 0x10C * (p - 1)) + 9;
         int64_t  m = (int64_t)x * 0x66666667;
         int      q = (int)(m >> 32) >> 2;

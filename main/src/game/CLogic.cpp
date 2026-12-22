@@ -33,6 +33,12 @@
 #include "CInputProcessor.hpp"
 #include "game/CDecoObjects.hpp"
 #include "game/ecosector/SectorTables.hpp"
+#include "game/CBuildingLists.hpp"
+#include "game/CPileManager.hpp"
+#include "game/CSettlers.hpp"
+#include "game/CStatisticArchive.hpp"
+#include "game/animals/CAnimalManager.hpp"
+#include "game/ecosector/CEcoSectorManager.hpp"
 
 using game::simulation::SettlerKind;
 
@@ -48,14 +54,12 @@ using game::simulation::CLogic;
 /* ------------------------------------------------------------------------ */
 
 #define g_playerActive(n)  GAME_VAR(uint8_t, 0x007D19DC + 0x30 * (n))
-#define g_pGameClock       GAME_VAR(char *, 0x00A32A04) /* +0x20: current tick */
 
 /* the selection (object at 0x794B98): +0x50 mode; the std::vector<uint16_t> of object ids is the msvc6::Vector at 0x794C08
    (allocator +0, first +4, last +8, end +0xC: the original loads 0x794C08 as the vector's this pointer) */
-#define g_selection        (&::game::CInputProcessor::Instance())
-#define g_selectionMode    (g_selection->selectionMode)
-#define g_selectionBegin   (g_selection->selectedIds.first)
-#define g_selectionEnd     (g_selection->selectedIds.last)
+#define g_selectionMode    (game::CInputProcessor::Instance().selectionMode)
+#define g_selectionBegin   (game::CInputProcessor::Instance().selectedIds.first)
+#define g_selectionEnd     (game::CInputProcessor::Instance().selectedIds.last)
 
 /* the map: size x size cells */
 #define g_mapLevel         GAME_VAR(uint8_t *, 0x00681E0C) /* high nibble set: fixed; low nibble: level */
@@ -162,7 +166,7 @@ static void CursorShape(int shape)
 /* 0x4B2A20: the cursor shape for the selection mode and the first selected object */
 void CLogic::UpdateCursor()
 {
-    if (!S4R_CStateGame_ClockRunning(reinterpret_cast<game::states::game::CStateGame *>(g_pGameClock)))
+    if (!S4R_CStateGame_ClockRunning(reinterpret_cast<game::states::game::CStateGame *>(reinterpret_cast<char * &>(game::states::game::CStateGame::Current()))))
         return;
     int mode = g_selectionMode;
     if (mode == 4 || mode == 5 || mode == 6)
@@ -195,7 +199,7 @@ void CLogic::UpdateCursor()
             engine::IGfxEngine::Current()->SetCursorShape(true, 0);
         return;
     }
-    uint8_t keys  = FUN_004c73f0_KeyFlags(g_pGameClock);
+    uint8_t keys  = FUN_004c73f0_KeyFlags(reinterpret_cast<char * &>(game::states::game::CStateGame::Current()));
     bool    alt   = (keys & 0x10) != 0;
     int     shape = 0;
     if (obj->kind == ObjectKind::Settler) {
@@ -258,7 +262,7 @@ void CLogic::UpdateAmbientSound()
         return;
     }
     int x, y;
-    FUN_004ca970_ViewCentre(g_pGameClock, &x, &y);
+    FUN_004ca970_ViewCentre(reinterpret_cast<char * &>(game::states::game::CStateGame::Current()), &x, &y);
     unsigned size = (unsigned)game::map::Landscape::Get().Size();
     if (!((unsigned)x < size && (unsigned)y < size))
         return;
@@ -274,8 +278,8 @@ void CLogic::Update()
 {
     /* a player who has left the game loses the selection */
     if (!g_playerActive(::game::PlayerTable::Get().LocalPlayer()) && g_selectionBegin && (g_selectionEnd - g_selectionBegin) != 0)
-        FUN_004b02f0(g_selection);
-    FUN_004aaa80_Selection_Update(g_selection);
+        FUN_004b02f0(&game::CInputProcessor::Instance());
+    FUN_004aaa80_Selection_Update(&game::CInputProcessor::Instance());
     game::simulation::CMapObjectMgr::Current()->LogicUpdate();
 
     /* two callbacks and the statistics every 16 ticks (phase 14), the eco sectors in phase 15 */
@@ -290,13 +294,13 @@ void CLogic::Update()
         if (recordStatistics == 1)
             FUN_004ba360_Statistic(&CStatistic::Instance());
     } else if (phase == 0x0F) {
-        game::ecosector::S4R_SectorTable_0x4a0920((void *)0x00779890);
-        game::ecosector::S4R_SectorTable_0x4a0940((void *)0x00779890);
-        game::ecosector::S4R_SectorTable_0x4a0960((void *)0x00779890);
+        game::ecosector::S4R_SectorTable_0x4a0920(&game::ecosector::CEcoSectorManager::Instance());
+        game::ecosector::S4R_SectorTable_0x4a0940(&game::ecosector::CEcoSectorManager::Instance());
+        game::ecosector::S4R_SectorTable_0x4a0960(&game::ecosector::CEcoSectorManager::Instance());
     }
     unsigned tick = static_cast<unsigned>(::game::CGameClock::Instance().GetTick());
     if (tick % 0x348 == 0 || tick == 1) /* at the start and every 840 ticks */
-        FUN_004babc0((void *)0x0079F3C8);
+        FUN_004babc0(&game::simulation::CStatisticArchive::Instance());
 
     SpreadLevels();
     void *a = *(void **)((char *)this + 0x20), *b = *(void **)((char *)this + 0x24);
@@ -312,14 +316,14 @@ void CLogic::Update()
 void CLogic::DtorBody()
 {
     *reinterpret_cast<const void **>(this) = (const void *)0x005D77C8;
-    ((void (CC_THISCALL *)(void *))0x00415870)((void *)0x0068CDB8);
-    ((void (CC_THISCALL *)(void *))0x0040E100)((void *)0x00682A38);
-    ((void (CC_THISCALL *)(void *))0x0041B1C0)((void *)0x0068CF60);
-    ((void (CC_THISCALL *)(void *))0x00423EA0)((void *)0x006E4F80);
-    ((void (CC_THISCALL *)(void *))0x00454AF0)((void *)0x0072C450);
+    ((void (CC_THISCALL *)(void *))0x00415870)(&game::animals::CAnimalManager::Instance());
+    ((void (CC_THISCALL *)(void *))0x0040E100)(&game::simulation::CDecoObjects::Instance());
+    ((void (CC_THISCALL *)(void *))0x0041B1C0)(game::simulation::CPileManager::Instance());
+    ((void (CC_THISCALL *)(void *))0x00423EA0)(&game::simulation::CBuildingLists::Instance());
+    ((void (CC_THISCALL *)(void *))0x00454AF0)(&game::simulation::CSettlers::Instance());
     ((void (CC_THISCALL *)(void *))0x0046BCD0)((void *)0x00731EF8);
-    ((void (CC_THISCALL *)(void *))0x0049FE50)((void *)0x00779890);
-    ((void (CC_THISCALL *)(void *))0x004B8D20)((void *)0x00795938);
+    ((void (CC_THISCALL *)(void *))0x0049FE50)(&game::ecosector::CEcoSectorManager::Instance());
+    ((void (CC_THISCALL *)(void *))0x004B8D20)(&game::simulation::CStatistic::Instance());
     ((void (CC_THISCALL *)(void *))0x0046EDE0)((void *)0x00732BC0);
     void *a = *(void **)((char *)this + 0x20);
     if (a) {

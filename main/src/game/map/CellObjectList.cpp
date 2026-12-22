@@ -13,6 +13,7 @@
 #include "game/objects/MovingEntity.hpp"
 #include "game/CObjectList.hpp"
 #include "game/objects/ObjectBase.hpp"
+#include "game/ecosector/CEcoSectorManager.hpp"
 
 using game::simulation::ObjectFlags;
 
@@ -50,7 +51,7 @@ void *ListForCell(uint32_t cell, uint32_t &count)
     count = ::game::map::TileRecord::At(word).EcoSector();
     if (count == 0)
         return nullptr;
-    return *reinterpret_cast<void *const *>(0x007798A4 + 4 * count);
+    return game::ecosector::CEcoSectorManager::Instance().slots[count];
 }
 
 }

@@ -285,29 +285,29 @@ bool CC_CDECL S4R_LoadSave(MsvcString name)
     void *gs = game_new(0x4C4);
     if (gs)
         gs = new (gs) CGameSettings;
-    g_gameSettings = (char *)gs;
+    game::CGameSettings::Current() = reinterpret_cast<game::CGameSettings *>(gs);
     S4R_ReadSaveSettings(&name, (CGameSettings *)gs, &l.header);
-    *(uint8_t *)(g_gameSettings + 0x294) = 1;
+    game::CGameSettings::Current()->m_294 = 1;
 
     g_briefingSubtitle.Assign(l.header.subtitle);
 
-    if (g_pNetGame) {
-        CppDeleteObject(g_pNetGame, 0);
-        g_pNetGame = NULL;
+    if (game::net::CNetGame::Current()) {
+        CppDeleteObject(game::net::CNetGame::Current(), 0);
+        game::net::CNetGame::Current() = NULL;
     }
     void *net = game_new(0x18);
     if (net)
-        net = S4R_CNetGame_ctor((game::net::CNetGame *)net, GS_INT(0x290) == 2);
-    g_pNetGame = net;
+        net = S4R_CNetGame_ctor((game::net::CNetGame *)net, game::CGameSettings::Current()->m_gameMode == 2);
+    game::net::CNetGame::Current() = static_cast<::game::net::CNetGame *>(net);
 
-    if (GS_INT(0x290) == 2) {
+    if (game::CGameSettings::Current()->m_gameMode == 2) {
         S4R_CNetGame_Start((game::net::CNetGame *)net, 1, 0, 0, NULL);
-        *(uint8_t *)(g_gameSettings + 0x4A6) = 1;
+        game::CGameSettings::Current()->m_4a6 = 1;
         CGameStateHandler::PushStateInlined(STATE_NETGAME_LOBBY, 1);
         g_stateListChanged = 1;
         S4R_PlayGuiSound(0x41B, 0);
     } else {
-        S4R_CNetGame_Start((game::net::CNetGame *)net, 1, 1, GS_INT(0x58), NULL);
+        S4R_CNetGame_Start((game::net::CNetGame *)net, 1, 1, game::CGameSettings::Current()->m_058, NULL);
         CGameStateHandler::PushStateInlined(STATE_GAME, 0);
         g_stateListChanged = 1;
     }

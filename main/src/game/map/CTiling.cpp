@@ -38,6 +38,7 @@ void CC_CDECL S4R_CTiling_SetVtableOnly()
 #include "game/map/CFogging.hpp"
 #include "game/map/CTilingBlock.hpp"
 #include "game/movement/ship/CShipRegistry.hpp"
+#include "game/ecosector/CEcoSectorManager.hpp"
 
 namespace game::map {
 
@@ -642,7 +643,7 @@ void game::map::CTiling::RebuildSectors(uint8_t useManager)
         if (ecoSector == 0 && owner != 0) {
             uint32_t id = 0;
             if (useManager != 0) {
-                id = static_cast<uint32_t>(((int (CC_THISCALL *)(void *, int))0x004A09C0)(reinterpret_cast<void *>(0x00779890), static_cast<int>(owner)));
+                id = static_cast<uint32_t>(((int (CC_THISCALL *)(void *, int))0x004A09C0)(&game::ecosector::CEcoSectorManager::Instance(), static_cast<int>(owner)));
             } else {
                 GAME_VAR(uint32_t, kNextEcoSectorId) += 1;
                 id = GAME_VAR(uint32_t, kNextEcoSectorId);
@@ -678,7 +679,7 @@ void game::map::CTiling::CountSectors(uint8_t withEcoSectors)
         }
         EcoSectorCells::At(ecoSector).AddCell();
         if (withEcoSectors != 0) {
-            ((void (CC_THISCALL *)(void *, int, int, int))0x004A09E0)(reinterpret_cast<void *>(0x00779890), static_cast<int>(i), 0, static_cast<int>(ecoSector));
+            ((void (CC_THISCALL *)(void *, int, int, int))0x004A09E0)(&game::ecosector::CEcoSectorManager::Instance(), static_cast<int>(i), 0, static_cast<int>(ecoSector));
         }
     }
 }

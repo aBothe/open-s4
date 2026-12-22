@@ -26,6 +26,7 @@
 #include "game/CEndStatistic.hpp"
 #include "game/states/SPlayerOption.hpp"
 #include "game/states/SGameOptions.hpp"
+#include "game/CPlayerManager.hpp"
 
 using engine::CEvn_Event;
 using ::game::CGameType;
@@ -35,9 +36,7 @@ using msvc6::MsvcWString;
 using ::game::states::game::SGameOptions;
 using ::game::states::game::SPlayerOption;
 
-#define g_numPlayers  GAME_VAR(int, 0x007D207C)
 #define g_playerTeam(p) GAME_VAR(int, 0x008076DC + 4 * (p))
-#define g_pGameType   GAME_VAR(char *, 0x00A326C0)
 #define g_guiController GAME_VAR(void *, 0x00A32A30)
 #define FUN_00561430_GuiController_Refresh ((void (CC_THISCALL *)(void *, bool))0x00561430)
 
@@ -149,13 +148,13 @@ void CStateGame::FillOptions()
     o->scrollStep        = cfg_ScrollStepValue;
     o->popupAllMsgs      = cfg_PopupAllMsgs != 0;
     o->f148              = 4;
-    o->f150              = *(int *)(g_gameSettings + 0x58);
+    o->f150              = ::game::CGameSettings::Current()->m_058;
     o->localPlayer0      = ::game::PlayerTable::Get().LocalPlayer() - 1;
 
     unsigned filter = (unsigned)cfg_ChatMessageFilter;
     int      myTeam = g_playerTeam(::game::PlayerTable::Get().LocalPlayer());
     unsigned bits   = 0;
-    for (int p = 1; p <= g_numPlayers; p++) {
+    for (int p = 1; p <= ::game::CPlayerManager::NumPlayers(); p++) {
         SPlayerOption &e = o->players[p - 1];
         int type         = PLAYER_TYPE(p);
         if (type == 2 || type == 3) {
@@ -232,7 +231,7 @@ void CStateGame::ApplyOptions()
     engine::IGuiEngine::Current()->EnableTooltipsExt(o->extendedTooltip != 0);
     FUN_00561430_GuiController_Refresh(g_guiController, false);
     unsigned bits = 0;
-    for (int p = 1; p <= g_numPlayers; p++) {
+    for (int p = 1; p <= ::game::CPlayerManager::NumPlayers(); p++) {
         SPlayerOption &e = o->players[p - 1];
         int type         = PLAYER_TYPE(p);
         if (type == 2 || type == 3)

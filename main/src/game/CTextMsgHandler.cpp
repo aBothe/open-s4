@@ -47,7 +47,6 @@ using game::SGameMessage;
 #define g_msgBigFlag   GAME_VAR(int, 0x007B8DE8)
 #define g_classMask    GAME_VAR(unsigned, 0x007B8C90)
 #define g_msgArray     ((int *)0x007D20E8)        /* {text pointer, classification} per visible message */
-#define g_pEngine      ::engine::IEventEngine::Current()
 #define g_cfgSection   ((const char *)0x0065DE70) /* "WARNINGMSG_CLASSIFICATION" */
 #define g_keyTable     ((const char *const *)0x005EABD4) /* {key name, ?} per text id */
 
@@ -397,7 +396,7 @@ void CTextMsgHandler::Activate(int index)
             continue;
         if (m->hasPos) {
             CEvn_Event ev(0x13, (unsigned)m->posY, (unsigned)m->posX);
-            g_pEngine->SendAMessage(ev);
+            engine::IEventEngine::Current()->SendAMessage(ev);
         }
         if (m->timer != -1) {
             m->hidden = 1;
@@ -476,7 +475,7 @@ void CTextMsgHandler::Refresh(int force, int byte2)
             type = 0x27A;
     }
     CEvn_Event ev(type, 0x007D20E8, (((unsigned)byte2 & 0xFF) << 16) | (unsigned)count);
-    g_pEngine->SendAMessage(ev);
+    engine::IEventEngine::Current()->SendAMessage(ev);
 }
 
 /* 0x4F61C0 */

@@ -13,6 +13,7 @@
 #include "game/EntityAction.hpp"
 #include "game/CObjectList.hpp"
 #include "game/objects/CCart.hpp"
+#include "game/CMapObjectMgr.hpp"
 
 using game::simulation::ObjectFlags;
 
@@ -95,13 +96,13 @@ void MovingEntity::Write(msvc6::OStream &stream)
 /* 0x470C70 (see MovingEntity.hpp): the object manager's answer for the argument and the id goes to logicUpdateSlot */
 void MovingEntity::RegisterLogicUpdate(unsigned arg)
 {
-    logicUpdateSlot = ((int (CC_THISCALL *)(void *, unsigned, unsigned))0x004767E0)(GAME_VAR(void *, 0x00A32A2C), arg, (unsigned)id);
+    logicUpdateSlot = ((int (CC_THISCALL *)(void *, unsigned, unsigned))0x004767E0)(game::simulation::CMapObjectMgr::Current(), arg, (unsigned)id);
 }
 
 /* 0x470CA0 (see MovingEntity.hpp): the slot goes back to the object manager, and logicUpdateSlot becomes -1 */
 void MovingEntity::ReleaseLogicUpdate()
 {
-    ((void (CC_THISCALL *)(void *, int, unsigned))0x00476940)(GAME_VAR(void *, 0x00A32A2C), logicUpdateSlot, (unsigned)id);
+    ((void (CC_THISCALL *)(void *, int, unsigned))0x00476940)(game::simulation::CMapObjectMgr::Current(), logicUpdateSlot, (unsigned)id);
     logicUpdateSlot = -1;
 }
 

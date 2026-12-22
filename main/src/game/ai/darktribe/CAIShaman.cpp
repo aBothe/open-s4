@@ -60,6 +60,8 @@ void CC_CDECL S4R_CAIShaman_SetVtableOnly()
 #include "util/CRandom.hpp"
 #include "game/CBuildingLists.hpp"
 #include "game/ai/AIMapCells.hpp"
+#include "game/states/CStateGame.hpp"
+#include "game/ecosector/CEcoSectorManager.hpp"
 
 using game::simulation::DecoKind;
 
@@ -75,11 +77,9 @@ namespace {
    of the cell at +2), the node table (id to node) and the link of a node for a kind (0x49A9A0) */
 #define AI_SHAMAN_CELL_WORDS   (*reinterpret_cast<const uint16_t *const *>(0x00681DFC))
 #define AI_SHAMAN_WIDTH        (*reinterpret_cast<const int32_t *>(0x006829A8))
-#define AI_SHAMAN_NODES        ((void *const *)0x007798A4)
 /* the first object of a kind of the building lists (thiscall on 0x6E4F80, two stack arguments, ret 8), the cell record low word
    of a cell index (cdecl, one argument), and the map width used for the cell index (a variable at 0x7D8948) */
 #define AI_SHAMAN_CELL_WIDTH     (*reinterpret_cast<const int32_t *>(0x007D8948))
-#define AI_SHAMAN_BUILDING_LISTS ((game::simulation::CBuildingLists *)0x006E4F80)
 /* the team table (a dword per kind), the key table (dword, index = rem + 4 * kind), the count table (dword per kind), the limit
    of the loop (a dword) and the object's score helper (thiscall on the object at +0x58, returns 7, 0x14 or other) */
 #define AI_SHAMAN_TEAM_TABLE   ((const uint32_t *)0x008076DC)
@@ -128,7 +128,7 @@ namespace {
    3 when one draw of the generator at 0x7D894C has its high word below SHAMAN_RANDOM_LIMIT, otherwise the kind itself */
 int32_t ChooseSubKind(uint32_t kind)
 {
-    uint32_t first = static_cast<uint32_t>(S4R_CBuildingLists_FirstObject(AI_SHAMAN_BUILDING_LISTS, static_cast<int>(kind), static_cast<int>(SHAMAN_PLAYER_KIND)));
+    uint32_t first = static_cast<uint32_t>(S4R_CBuildingLists_FirstObject(&game::simulation::CBuildingLists::Instance(), static_cast<int>(kind), static_cast<int>(SHAMAN_PLAYER_KIND)));
     if (first != 0) {
         const auto *obj = static_cast<const game::simulation::CBuilding *>(game::simulation::CObjectList::Instance()[first]);
         if (obj->HasFlag(ObjectFlags::Bit25)) {
@@ -183,7 +183,7 @@ uint32_t CAIShaman::NearestObject(int32_t *x0p, int32_t *y0p, uint32_t kind)
     uint16_t firstId = ::game::map::TileRecord::At(cell).EcoSector();
     if (firstId == 0)
         return 0;
-    void *node = AI_SHAMAN_NODES[firstId];
+    void *node = reinterpret_cast<void *const *>(game::ecosector::CEcoSectorManager::Instance().slots)[firstId];
     if (!node)
         return 0;
     uint16_t candidateId = S4R_AINode_KindLink(node, kind);
@@ -247,7 +247,7 @@ void CAIShaman::ScanChain(uint32_t kind, uint32_t key, int32_t *xOut, int32_t *y
 {
     bool anyCellFlag = (static_cast<uint8_t>(anyCell) != 0);
 
-    uint32_t id = static_cast<uint32_t>(S4R_CBuildingLists_FirstObject(AI_SHAMAN_BUILDING_LISTS, static_cast<int>(kind), static_cast<int>(key)));
+    uint32_t id = static_cast<uint32_t>(S4R_CBuildingLists_FirstObject(&game::simulation::CBuildingLists::Instance(), static_cast<int>(kind), static_cast<int>(key)));
     if (id == 0)
         return;
 
@@ -327,7 +327,7 @@ bool CAIShaman::SearchSteps(int32_t sel, uint32_t flags, uint32_t anyCell, int32
 {
     uint32_t count = AI_SHAMAN_COUNT_TABLE[sel];
     util::CRandom *stateRng = reinterpret_cast<util::CRandom *>(
-        reinterpret_cast<uint8_t *>(*reinterpret_cast<void **>(0x00A32A04)) + 0x4C);
+        reinterpret_cast<uint8_t *>(game::states::game::CStateGame::Current()) + 0x4C);
     int32_t cnt = static_cast<int32_t>(count);
     int32_t r = static_cast<int32_t>((stateRng->Step() >> 16) % count);
     int32_t limit = AI_SHAMAN_LIMIT;

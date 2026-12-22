@@ -139,17 +139,17 @@ CStateLobbyConnect::CStateLobbyConnect(int)
         InitSession(&sessions[i]);
     *(void **)this = (void *)CONNECT_VTABLE;
 
-    if (g_pNetGame != nullptr) {
-        void **vt = *(void ***)g_pNetGame;
-        ((void (CC_THISCALL *)(void *, int))vt[0])(g_pNetGame, 1);
-        g_pNetGame = nullptr;
+    if (::game::net::CNetGame::Current() != nullptr) {
+        void **vt = *(void ***)::game::net::CNetGame::Current();
+        ((void (CC_THISCALL *)(void *, int))vt[0])(::game::net::CNetGame::Current(), 1);
+        ::game::net::CNetGame::Current() = nullptr;
     }
     g_connectErrorShown = 0;
     g_connectErrorCode = 0;
 
-    if (game::CGameSettings::Current() == nullptr) {
+    if (::game::CGameSettings::Current() == nullptr) {
         void *mem = game_new(CONNECT_SETTINGS_SIZE);
-        game::CGameSettings::Current() = (mem != nullptr) ? new (mem) game::CGameSettings() : nullptr;
+        ::game::CGameSettings::Current() = (mem != nullptr) ? new (mem) game::CGameSettings() : nullptr;
     }
 
     g_lobbySessions = (char **)((char *)this + 4 + SESSION_COUNT * sizeof(CLobbySession));
@@ -199,17 +199,17 @@ bool CStateLobbyConnect::Run()
     DWORD now = timeGetTime();
     if (g_connectNetTime + CONNECT_SEARCH_MS < now) {
         g_connectNetTime = timeGetTime();
-        if (g_pNetGame == nullptr) {
+        if (::game::net::CNetGame::Current() == nullptr) {
             void *mem = game_new(CONNECT_NET_SIZE);
             void *net = (mem != nullptr) ? CONNECT_NET_CTOR(mem, 1) : nullptr;
-            g_pNetGame = net;
+            ::game::net::CNetGame::Current() = static_cast<::game::net::CNetGame *>(net);
             if (!CONNECT_NET_START(net, 0, 0, 0, 0)) {
                 /* fatal: the network object is dropped, the failure is traced, the message and the multiplayer type menu
                  * are pushed; the frame returns without a render */
-                if (g_pNetGame != nullptr) {
-                    void **vt = *(void ***)g_pNetGame;
-                    ((void (CC_THISCALL *)(void *, int))vt[0])(g_pNetGame, 1);
-                    g_pNetGame = nullptr;
+                if (::game::net::CNetGame::Current() != nullptr) {
+                    void **vt = *(void ***)::game::net::CNetGame::Current();
+                    ((void (CC_THISCALL *)(void *, int))vt[0])(::game::net::CNetGame::Current(), 1);
+                    ::game::net::CNetGame::Current() = nullptr;
                 }
                 g_connectErrorShown = 1;
                 S4R_Trace(CONNECT_TEXT_TRACE_SEARCH);
@@ -229,8 +229,8 @@ bool CStateLobbyConnect::Run()
         engine::IGfxEngine::Current()->RenderFrame(false, false);
         engine::IGfxEngine::Current()->ShowFrame();
     }
-    if (g_pNetGame != nullptr)
-        CONNECT_NET_TICK(g_pNetGame);
+    if (::game::net::CNetGame::Current() != nullptr)
+        CONNECT_NET_TICK(::game::net::CNetGame::Current());
     return true;
 }
 

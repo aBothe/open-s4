@@ -23,6 +23,7 @@
 #include "game/objects/DrawRecordConstants.hpp"
 #include "game/CTextMsgHandler.hpp"
 #include "game/objects/DrawRecordConstants.hpp"
+#include "game/CPlayerManager.hpp"
 
 using game::simulation::ObjectFlags;
 
@@ -92,7 +93,7 @@ void *CShip::Step()
         const uint32_t typeJob1C = type->job1C;
         const int32_t dir = (int8_t)static_cast<uint8_t>(heading);
         const uint16_t word26 = gfxJob;
-        resources::CGfxManager *gfx = static_cast<resources::CGfxManager *>(GAME_VAR(void *, SHIP_GFX_OBJECT));
+        resources::CGfxManager *gfx = resources::CGfxManager::Current();
         uintptr_t *out = (uintptr_t *)(uintptr_t)draw::kRecordBlock;
 
         if (flags64 & 8) {
@@ -345,7 +346,6 @@ void CC_THISCALL S4R_CShip_RegisterCellAndSetId(game::simulation::CShip *self, u
 }
 
 /* the local player's number (the global at 0x7D2080, the same as ROLE_PLAYER) and the text message shown when the object is removed */
-#define SHIP_LOCAL_PLAYER GAME_VAR(int, 0x007D2080)
 #define SHIP_REMOVED_TEXT 0x9A7
 
 /* 0x467C00 (slot 50): see CShip.hpp. The index is taken before the removal; the message uses the object's own position (+0x18). */
@@ -356,7 +356,7 @@ void game::simulation::CShip::UnregisterCellAndClearId(uint32_t pos)
     game::movement::ship::CShipSearch::RemoveAndRecompute(game::map::MapPosition(static_cast<int>(pos)));
     SHIP_CELL_IDS[index] = 0;
     const int player = static_cast<int>(byte20 >> 4);
-    if (player == SHIP_LOCAL_PLAYER) {
+    if (player == game::CPlayerManager::LocalPlayer()) {
         const int packed = static_cast<int>(this->pos);
         game::CTextMsgHandler::ShowMessageAt(SHIP_REMOVED_TEXT, player, packed & 0xFFFF, packed >> 16);
     }

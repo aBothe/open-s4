@@ -9,7 +9,7 @@ namespace game::movement {
 /* 0x5186C0 (cdecl, no arguments; ret 0): the object at 0x81FE00 gets this class's vtable */
 void CAStar64Normal::Construct()
 {
-    new (reinterpret_cast<void *>(0x0081FE00)) CAStar64Normal();
+    new (&game::movement::CAStar64Normal::Instance()) CAStar64Normal();
 }
 
 /* 0x519C80 (thiscall, no arguments; ret 0): the callbacks of Normal; returns true */

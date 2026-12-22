@@ -79,8 +79,8 @@ bool CStateLobbyGameSettings::Run()
         engine::IGfxEngine::Current()->ShowFrame();
     }
 
-    if (g_pNetGame != nullptr)
-        NET_GAME_TICK(g_pNetGame);
+    if (::game::net::CNetGame::Current() != nullptr)
+        NET_GAME_TICK(::game::net::CNetGame::Current());
 
     if (::game::CGameSettings::Current() != nullptr) {
         uint8_t code = GS_CODE(this);

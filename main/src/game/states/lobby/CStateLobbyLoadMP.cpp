@@ -54,8 +54,8 @@ CGameState *CC_CDECL CStateLobbyLoadMP::Create(int unused)
 bool CStateLobbyLoadMP::Run()
 {
     RunFrame(g_lmFrameInit, g_lmLastRender);
-    if (g_pNetGame != nullptr)
-        NET_GAME_TICK(g_pNetGame);
+    if (::game::net::CNetGame::Current() != nullptr)
+        NET_GAME_TICK(::game::net::CNetGame::Current());
     return true;
 }
 

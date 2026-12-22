@@ -48,6 +48,8 @@
 #include "game/roles/settlers/CFleeRole.hpp"
 #include "game/roles/piles/PileConstants.hpp"
 #include "game/objects/CBuilding.hpp"
+#include "game/map/CFogging.hpp"
+#include "game/ecosector/CEcoSectorManager.hpp"
 
 using game::simulation::SettlerKind;
 
@@ -64,7 +66,6 @@ using game::simulation::CObjectList;
 /* the index of each map cell's TileRecord (index = cell) */
 #define SETTLER_CELL_IDS         PILE_CELL_IDS
 /* the eco sectors by index (CEcoSectorManager's g_ecoSectorObjects) */
-#define SETTLER_SECTORS          ((game::ecosector::CEcoSector **)0x007798A4)
 #define SETTLER_CELL_FLAGS       GAME_VAR(uint8_t *, 0x00681CF0)   /* one flag byte per cell; 0x20 = marked */
 
 namespace game {
@@ -444,7 +445,7 @@ uint8_t ISettlerRole::ReleaseBase(game::simulation::ObjectBase *settler, int val
         }
         uint16_t cellId = SETTLER_CELL_IDS[settler->CellIndex()];
         if (settler->HasNoFlag(ObjectFlags::InCellList)) {
-            game::ecosector::CEcoSector *sector = SETTLER_SECTORS[::game::map::TileRecord::At(cellId).EcoSector()];
+            game::ecosector::CEcoSector *sector = game::ecosector::CEcoSectorManager::Instance().slots[::game::map::TileRecord::At(cellId).EcoSector()];
             sector->Push(settler->type, settler->id);
         }
     }
@@ -454,9 +455,7 @@ uint8_t ISettlerRole::ReleaseBase(game::simulation::ObjectBase *settler, int val
 }
 
 /* the map visibility object at 0x66063C: its slot 8 tests a cell (x low word, y high word); not rebuilt */
-#define ROLE_VIEW_OBJ        GAME_VAR(void *, 0x0066063C)
 /* the sound manager (0xA32A20), the same object as IBuildingRole's sound */
-#define ROLE_SOUND()         static_cast<::resources::CSoundManager *>(GAME_VAR(void *, 0x00A32A20))
 /* the walk table: 8-byte records at 0x732F80 (see ISettlerRole::WalkRecord) */
 #define ROLE_WALK_TABLE      ((game::roles::ISettlerRole::WalkRecord *)(uintptr_t)0x00732F80)
 /* 0x479FF0 (thiscall, the entity, one argument; ret 4): the entity's move/speed (MovingEntity, not rebuilt) */
@@ -566,9 +565,9 @@ void ISettlerRole::WalkStep(game::simulation::ObjectBase *settler)
             game::map::MapPosition at(settler->pos);
             int x = at.X();
             int y = at.Y();
-            void *view = ROLE_VIEW_OBJ;
+            void *view = game::map::CFogging::Current();
             if (((uint8_t (CC_THISCALL *)(void *, int, int))VFUNC(view, 8))(view, x, y))
-                S4R_CSoundManager_PlaySoundFXAt(ROLE_SOUND(), (unsigned)rec.value, x, y, 0); /* 0x4F35F0 */
+                S4R_CSoundManager_PlaySoundFXAt(resources::CSoundManager::Current(), (unsigned)rec.value, x, y, 0); /* 0x4F35F0 */
         }
     }
 
@@ -689,7 +688,7 @@ void ISettlerRole::StartWalkTasks(game::simulation::ObjectBase *settler, game::s
     }
 
     /* the Gfx sequence: the first job of the settler's race and sequence word, then its frame count */
-    resources::CGfxManager *gfx = reinterpret_cast<resources::CGfxManager *>(GAME_VAR(void *, 0x00A32A1C));
+    resources::CGfxManager *gfx = resources::CGfxManager::Current();
     int race = MovingOf(settler).byte20 & 0xF;
     unsigned first = S4R_GfxSettlerFirstJob(gfx, race, MovingOf(settler).type);
     unsigned frames = S4R_GfxSettlerFrames(gfx, race, static_cast<int>(first), 2);

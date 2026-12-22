@@ -15,6 +15,7 @@
 #include "game/objects/ObjectBase.hpp"
 #include "game/objects/CSettler.hpp"
 #include "game/CObjectList.hpp"
+#include "game/states/CStateGame.hpp"
 
 using game::simulation::SettlerKind;
 
@@ -369,7 +370,7 @@ void CC_THISCALL S4R_CCatapult_AccumulateStep(game::simulation::CCatapult *self,
    function with three stack arguments that it cleans up (ret 0xC). */
 void game::simulation::CCatapult::Slot36()
 {
-    const uint8_t *counter = *reinterpret_cast<uint8_t *const *>(0x00A32A04u);
+    const uint8_t *counter = reinterpret_cast<uint8_t *>(game::states::game::CStateGame::Current());
     const uint32_t base = *reinterpret_cast<const uint32_t *>(0x005CB7F8u);
     const uint32_t edi = *reinterpret_cast<const uint32_t *>(counter + 0x20);
     if (lastTickD0 + base < edi) {

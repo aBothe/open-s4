@@ -23,6 +23,8 @@
 #include "game/CTextMsgHandler.hpp"
 #include "game/roles/RoleConstants.hpp"
 #include "game/CObjectList.hpp"
+#include "game/CLogic.hpp"
+#include "game/CStatistic.hpp"
 
 using game::simulation::BuildingKind;
 
@@ -31,7 +33,6 @@ using game::simulation::ObjectFlags;
 namespace game::simulation {
 
 /* the event manager (the global at 0xA32A28 holds its pointer; its +0x24 object is the sender, whose slot 4 sends) */
-#define VEHICLE_EVENT_MANAGER_GLOBAL ((void **)(uintptr_t)0x00A32A28)
 #define VEHICLE_EVENT_SENDER_OFFSET 0x24
 /* the event sent when a vehicle's health reaches zero (its meaning is not named yet) */
 #define VEHICLE_ZERO_HEALTH_EVENT 0x5B
@@ -68,7 +69,7 @@ void CVehicle::TakeDamage(int amount)
         return;
     }
     /* the original passes (pos >> 16) and (pos & 0xFFFF) as the third and fourth arguments */
-    void *manager = *VEHICLE_EVENT_MANAGER_GLOBAL;
+    void *manager = game::simulation::CLogic::Current();
     void *sender = *(void **)((uint8_t *)manager + VEHICLE_EVENT_SENDER_OFFSET);
     /* seven arguments: the original pushes 0, 0, 0 and then the position words, the event and its first argument */
     ((void (CC_THISCALL *)(void *, int, int, int, int, int, int, int))VFUNC(sender, VEHICLE_EVENT_SEND_SLOT))(
@@ -214,7 +215,7 @@ void game::simulation::CVehicle::DrawSprite()
     const uint32_t frame = *reinterpret_cast<const uint32_t *>(entry + 8);
     const uint32_t job = (word0 == 0) ? type->job1C
                                       : type->jobBase20 + word0 - 1u;
-    resources::CGfxManager *gfx = static_cast<resources::CGfxManager *>(GAME_VAR(void *, 0x00A32A1C));
+    resources::CGfxManager *gfx = resources::CGfxManager::Current();
     S4R_GfxGetImage30(gfx, reinterpret_cast<uintptr_t *>(uintptr_t(draw::kRecordBlock)), a, job, static_cast<int>(dir), frame, 0u, 0);
     GAME_VAR(uint32_t, 0x00732CA4) = 0;
 }
@@ -422,9 +423,9 @@ void game::simulation::CVehicle::RelinkRoleAndNotify()
     ((void (CC_THISCALL *)(void *))VFUNC(this, 47))(this);
 
     ((void (CC_THISCALL *)(void *, uint32_t, uint32_t, uint32_t))0x004B9780)(
-        reinterpret_cast<void *>(0x00795938), owner, this->type, 1u);
+        &game::simulation::CStatistic::Instance(), owner, this->type, 1u);
 
-    const uint32_t human = static_cast<uint32_t>(ROLE_PLAYER);
+    const uint32_t human = static_cast<uint32_t>(game::CPlayerManager::LocalPlayer());
     if (owner != human)
         return;
 
@@ -534,7 +535,7 @@ void game::simulation::CVehicle::TurnTowardObject(int id)
     int dir = S4R_HexDirection(dx, dy);
     int dist = TurnToHeading(dir);
 
-    uintptr_t gfx = (uintptr_t)GAME_VAR(void *, 0x00A32A28);
+    uintptr_t gfx = (uintptr_t)game::simulation::CLogic::Current();
     void *sub = *(void **)(gfx + 0x20);
     uint16_t word = id;
     uint32_t value = typeData->value48 + (uint32_t)dist;
@@ -555,7 +556,7 @@ void game::simulation::CVehicle::SetGfxJob(unsigned job)
     frame = 0;
     byte68 = 0;
     uint8_t a = (uint8_t)(byte20 & 0xf);
-    byte69 = (uint8_t)S4R_GfxFrames30(static_cast<resources::CGfxManager *>(GAME_VAR(void *, 0x00A32A1C)), (int)a, job);
+    byte69 = (uint8_t)S4R_GfxFrames30(resources::CGfxManager::Current(), (int)a, job);
 }
 
 /* 0x46AA00 (see CVehicle.hpp): the kind byte is 0x11 or 0, and the state dword has bit 0x2000000 */

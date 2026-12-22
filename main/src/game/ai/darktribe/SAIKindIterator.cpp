@@ -22,7 +22,7 @@ void SAIKindIterator::Init(uint32_t p, uint32_t k)
    67 * player + kind); then the original 0x50BC30 runs on this and its result (eax) is returned. */
 void *SAIKindIterator::First()
 {
-    current = reinterpret_cast<const game::simulation::CSettlers *>(0x0072C450)->Lookup(player, kind);
+    current = game::simulation::CSettlers::Instance().Lookup(player, kind);
     return reinterpret_cast<void *(CC_THISCALL *)(void *)>(0x0050BC30)(this);
 }
 

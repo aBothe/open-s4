@@ -15,7 +15,7 @@ static const uint8_t *ShipCellBytes()
 /* 0x518720 (cdecl, no arguments): the object at 0x8079D8 gets this class's vtable */
 void CAStar64Ship::Construct()
 {
-    new (reinterpret_cast<void *>(0x008079D8)) CAStar64Ship();
+    new (&game::movement::CAStar64Ship::Instance()) CAStar64Ship();
 }
 
 /* 0x519F20 (thiscall, no arguments; ret 0): the callbacks of Ship; returns true */

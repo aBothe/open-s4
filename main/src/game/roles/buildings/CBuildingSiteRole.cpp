@@ -11,6 +11,10 @@
 #include "game/roles/RoleConstants.hpp"
 #include "game/roles/buildings/BuildingConstants.hpp"
 #include "game/objects/CBuilding.hpp"
+#include "game/CPileManager.hpp"
+#include "game/ai/CAIMain.hpp"
+#include "resources/CGfxManager.hpp"
+#include "game/ecosector/CEcoSectorManager.hpp"
 
 using game::simulation::SettlerKind;
 
@@ -19,7 +23,6 @@ using game::simulation::ObjectFlags;
 using game::simulation::CObjectList;
 
 /* game globals and originals */
-#define SITE_GFX()             static_cast<::resources::CGfxManager *>(GAME_VAR(void *, 0x00A32A1C))  /* the graphics manager */
 #define SITE_VTABLE            ((void *)0x005C50E0)            /* the vptr of CBuildingSiteRole */
 #define SITE_TYPE_ID           GAME_VAR(int, 0x00628974)       /* the role type id returned by slot 0 */
 #define ORIG_BASE_DEFAULT_CTOR ((void (CC_THISCALL *)(void *))0x00428D10)        /* IBuildingRole default ctor, no arguments */
@@ -251,7 +254,7 @@ void CBuildingSiteRole::Slot6(game::simulation::ObjectBase *obj)
     delivered14 = 0;
 
     const uint32_t kind = obj->byte20 & 0xFu;
-    field1A8 = static_cast<int32_t>(((uint32_t (CC_THISCALL *)(void *, uint32_t, uint32_t, uint32_t))0x00585FA0)(SITE_GFX(), kind, 0x35u, 2u));
+    field1A8 = static_cast<int32_t>(((uint32_t (CC_THISCALL *)(void *, uint32_t, uint32_t, uint32_t))0x00585FA0)(resources::CGfxManager::Current(), kind, 0x35u, 2u));
 
     const uint32_t needSum = static_cast<uint32_t>(need7) + static_cast<uint32_t>(need32) + static_cast<uint32_t>(need14);
     const int32_t divisor = static_cast<int32_t>(needSum * 200u);
@@ -266,7 +269,7 @@ void CBuildingSiteRole::Slot6(game::simulation::ObjectBase *obj)
     ((void (CC_THISCALL *)(void *, void *))0x0042CEE0)(this, obj);
     ((void (CC_THISCALL *)(void *, uint32_t))0x00470C70)(obj, 0x10u);
 
-    void *manager = GAME_VAR(void *, 0x0065F01C);
+    void *manager = game::ai::CAIMain::Current();
     void **vt = *reinterpret_cast<void ***>(manager);
     /* Event takes four arguments (ret 0x10): the type 5, the group, the object's 16-bit id (zero-extended) and 0 (the original's ebx).
        Passing only the first two left the other two as stack leftovers; the AI event handler 0x515490 used that third value as an
@@ -317,7 +320,7 @@ void CBuildingSiteRole::SendDeliveries(game::simulation::ObjectBase *obj)
 void CBuildingSiteRole::SendBatches(uint32_t x, int32_t y, uint32_t kind, uint32_t delivered)
 {
     uint32_t count = delivered >> 1;
-    void *sink = reinterpret_cast<void *>(0x0068CF60u);
+    void *sink = game::simulation::CPileManager::Instance();
     while (count > 0) {
         const uint32_t batch = count > 8 ? 8u : count;
         ((void (CC_THISCALL *)(void *, uint32_t, int32_t, uint32_t, uint32_t))0x0041B6F0)(sink, x, y, kind, batch);
@@ -366,7 +369,7 @@ void CBuildingSiteRole::Slot5(game::simulation::ObjectBase *obj, uintptr_t *out)
     }
     const uint32_t value = 0xFFFFu - step;
     *reinterpret_cast<uint32_t *>(reinterpret_cast<uint8_t *>(out) + 0x5C) = value <= 0xFFFFu ? value : 0u;
-    GetBuildingImage(SITE_GFX(), out, obj->byte20 & 0xF, static_cast<game::simulation::CBuilding *>(obj)->buildingType, flags, nullptr);
+    GetBuildingImage(resources::CGfxManager::Current(), out, obj->byte20 & 0xF, static_cast<game::simulation::CBuilding *>(obj)->buildingType, flags, nullptr);
 }
 
 void CBuildingSiteRole::NoOpSlot23(int a, int b)
@@ -592,7 +595,7 @@ void game::roles::buildings::CBuildingSiteRole::ReleaseSectorIfIdle(uint32_t sec
     if (flag1BB != 0 || flag1BC != 0 || flag1BA != 0 || flag1B9 != 0)
         return;
     flag1B8 = 0;
-    uint8_t *record = GAME_VAR(uint8_t *, 0x007798A4 + 4 * sectorId);
+    uint8_t *record = reinterpret_cast<uint8_t *>(game::ecosector::CEcoSectorManager::Instance().slots[sectorId]);
     record[0x14] = static_cast<uint8_t>(record[0x14] - 1);
 }
 
@@ -610,7 +613,7 @@ void game::roles::buildings::CBuildingSiteRole::ReleaseFlaggedSector(uint32_t se
     if (flag1BB == 0)
         return;
     flag1BB = 0;
-    uint8_t *record = GAME_VAR(uint8_t *, 0x007798A4 + 4 * sectorId);
+    uint8_t *record = reinterpret_cast<uint8_t *>(game::ecosector::CEcoSectorManager::Instance().slots[sectorId]);
     record[0x1C] = static_cast<uint8_t>(record[0x1C] - 1);
     ReleaseSectorIfIdle(sectorId);
 }
@@ -631,7 +634,7 @@ void game::roles::buildings::CBuildingSiteRole::ReleaseSectorByFlag9(uint32_t se
         return;
     const uint32_t negated = 0u - static_cast<uint32_t>(field184);
     flag1B9 = 0;
-    uint8_t *record = GAME_VAR(uint8_t *, 0x007798A4 + 4 * sectorId);
+    uint8_t *record = reinterpret_cast<uint8_t *>(game::ecosector::CEcoSectorManager::Instance().slots[sectorId]);
     uint16_t *word18 = reinterpret_cast<uint16_t *>(record + 0x18);
     *word18 = static_cast<uint16_t>(*word18 + static_cast<uint16_t>(negated));
     record[0x15] = static_cast<uint8_t>(record[0x15] - 1);

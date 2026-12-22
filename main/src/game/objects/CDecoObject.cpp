@@ -151,7 +151,7 @@ void *CDecoObject::Tick()
             }
         }
     }
-    S4R_GfxGetObjectImage(static_cast<resources::CGfxManager *>(GAME_VAR(void *, 0x00A32A1C)),
+    S4R_GfxGetObjectImage(resources::CGfxManager::Current(),
                                      reinterpret_cast<resources::GfxImage *>(uintptr_t(draw::kRecordBlock)), word26, byte24, 1); /* 0x5864E0 */
     GAME_VAR(uint8_t, draw::kKind) = (this->decoKind == DecoKind::Peg01) ? 0x10 : (uint8_t)kind;
     GAME_VAR(uint8_t, draw::kStateKind) = 0;
@@ -171,11 +171,11 @@ CDecoObject *CDecoObject::ConstructDeco(int a1, int a2, int a3, int a4, int a5, 
     ((void (CC_THISCALL *)(void *, int, int, int, int, int))0x0040D640)(this, a1, a2, a3, a4, 1);
     vtbl = DECO_VTBL;
 
-    int word = (int)S4R_GfxSeqJob5(static_cast<resources::CGfxManager *>(GAME_VAR(void *, 0x00A32A1C)), a3); /* 0x586030 */
+    int word = (int)S4R_GfxSeqJob5(resources::CGfxManager::Current(), a3); /* 0x586030 */
     word26 = (uint16_t)word;
     flag48 = 1;
     flag49 = (a6 == 0) ? 1 : 0;
-    int random = (int)S4R_GfxObjectFrames(static_cast<resources::CGfxManager *>(GAME_VAR(void *, 0x00A32A1C)), (unsigned)(uint16_t)word); /* 0x5860C0 */
+    int random = (int)S4R_GfxObjectFrames(resources::CGfxManager::Current(), (unsigned)(uint16_t)word); /* 0x5860C0 */
     byte4A = (uint8_t)random;
     int divisor = random & 0xFF;
     byte24 = (uint8_t)(a5 % divisor);

@@ -33,7 +33,6 @@ namespace game {
 namespace animals {
 
 #define ANIMAL_VTBL   ((void *)0x005C2F90)
-#define GAME_OBJECT   (*(void **)0x00A32A1C)
 
 /* 0x586050 (thiscall, one argument): (the entry at index of the table at +0x77C, minus 0x14) / 4 */
 uint32_t KindTableCount(void *obj, int index)
@@ -64,7 +63,7 @@ CAnimal *CAnimal::Construct(int x, int y, int kind, int id)
     byte75 = 10;
     field7C = 0;
     field80 = -1;
-    gfxJob = (uint16_t)KindTableCount(GAME_OBJECT, kind);
+    gfxJob = (uint16_t)KindTableCount(resources::CGfxManager::Current(), kind);
     return this;
 }
 
@@ -111,7 +110,7 @@ void CAnimal::SetKind(AnimalKind *kind)
 /* the job count of an id (the graphics system, 0x586120: S4R_GfxAnimalFrames of the game-data object) */
 static uint8_t JobCount(int index)
 {
-    return (uint8_t)S4R_GfxAnimalFrames(static_cast<resources::CGfxManager *>(GAME_OBJECT), index);
+    return (uint8_t)S4R_GfxAnimalFrames(resources::CGfxManager::Current(), index);
 }
 
 /* 0x413D40 (thiscall, one stack argument: the task; ret 4): a new node is linked at the tail of the ring (the list object at

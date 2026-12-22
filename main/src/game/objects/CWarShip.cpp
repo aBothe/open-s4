@@ -10,6 +10,7 @@
 #include "game/objects/DrawRecordConstants.hpp"
 #include "game/objects/CWarShip.hpp"
 #include "util/BlockPool.hpp"
+#include "game/states/CStateGame.hpp"
 
 using game::simulation::ObjectFlags;
 
@@ -92,7 +93,7 @@ void CC_THISCALL S4R_CWarShip_Slot27(game::simulation::CWarShip *self, const uin
 /* 0x46D2C0 (thiscall, no arguments; ret 0): see CWarShip.hpp. */
 void game::simulation::CWarShip::Slot36()
 {
-    uint8_t *counter = *reinterpret_cast<uint8_t *const *>(0x00A32A04u);
+    uint8_t *counter = reinterpret_cast<uint8_t *>(game::states::game::CStateGame::Current());
     const uint32_t clock = *reinterpret_cast<const uint32_t *>(counter + 0x20);
     const bool reached = clock >= dword70;
     const uint8_t slotResult = ((uint8_t(CC_THISCALL *)(void *))VFUNC(this, 51))(this);

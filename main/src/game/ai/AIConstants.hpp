@@ -14,6 +14,7 @@
 #include "msvc6.h"
 #include "util/CRandom.hpp"
 #include "game/map/CellCoord.hpp"
+#include "game/ai/CAIPlayerSlotTable.hpp"
 
 /* the AI's random generator: a pointer to it at 0x7D894C */
 static inline util::CRandom &AIRandom() { return *GAME_VAR(util::CRandom *, 0x007D894C); }
@@ -80,15 +81,14 @@ static inline util::CRandom &AIRandom() { return *GAME_VAR(util::CRandom *, 0x00
 /* the player's slot record (0x805F48 + p * 0x17C): dword +0 the count (read by 0x509690 in the Dark Tribe code), +4 the flags
    (bit 26: a node's wait is cleared, bit 28 and 29: the recruitment's two counts are skipped, bit 30: the squad manager does
    nothing), +8 a pointer to the player record P (0x805F50 + p * 0x17C, read at P+0x14, P+0x30, P+0x34, P+0x50) */
-#define AI_PLAYER_SLOT_TABLE    0x00805F48
 #define AI_PLAYER_SLOT_STRIDE   0x17C
 static inline uint32_t AIPlayerSlotFlags(uint32_t p)
 {
-    return *reinterpret_cast<uint32_t *>(static_cast<uintptr_t>(AI_PLAYER_SLOT_TABLE + 4 + p * AI_PLAYER_SLOT_STRIDE));
+    return *reinterpret_cast<uint32_t *>(static_cast<uintptr_t>(reinterpret_cast<uintptr_t>(&game::ai::CAIPlayerSlotTable::Instance()) + 4 + p * AI_PLAYER_SLOT_STRIDE));
 }
 static inline uint8_t *AIPlayerRecord(uint32_t p)
 {
-    return *reinterpret_cast<uint8_t **>(static_cast<uintptr_t>(AI_PLAYER_SLOT_TABLE + 8 + p * AI_PLAYER_SLOT_STRIDE));
+    return *reinterpret_cast<uint8_t **>(static_cast<uintptr_t>(reinterpret_cast<uintptr_t>(&game::ai::CAIPlayerSlotTable::Instance()) + 8 + p * AI_PLAYER_SLOT_STRIDE));
 }
 
 /* the AI generator's draw of the Dark Tribe ticks: the upper half of the new seed under the mask */

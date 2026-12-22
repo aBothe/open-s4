@@ -19,6 +19,7 @@
 #include "game/net/CClientList.hpp"
 #include "game/net/CMessageStacks.hpp"
 #include "game/CGameSettings.hpp"
+#include "game/CPlayerManager.hpp"
 using engine::CEvn_Event;
 using engine::CEvn_Logic;
 using game::net::CClientList;
@@ -26,14 +27,11 @@ using game::net::CGameHost;
 using game::net::CMessageStacks;
 using msvc6::MsvcString;
 
-#define g_numPlayers  GAME_VAR(int, 0x007D207C)
-#define g_pSettings   ((char *)game::CGameSettings::Current()) /* the CGameSettings of the game (byte offsets, see GS_I) */
 #define g_pBBGC       GAME_VAR(void *, 0x00A31AF0) /* the game database connection, or NULL */
 #define g_aiLevel     GAME_VAR(int, 0x007B8DF8)
 /* the players of the running game (CStateGame_Input.cpp: PlayerInfo, 0x30 bytes from 0x7D19B8) */
 #define PLAYER_ADDR(p) (*(unsigned *)(0x007D19B8 + 0x30 * (p) + 0x08))
 #define PLAYER_TYPE(p) (*(int *)(0x007D19B8 + 0x30 * (p) + 0x20))
-#define GS_I(off)      (*(int *)(g_pSettings + (off)))
 #define snprintf_      ((int (CC_CDECL *)(char *, const char *, ...))IAT_PTR(0x005C1780)) /* sprintf */
 
 static_assert(offsetof(CGameHost, clients) == 0x10, "CGameHost layout");
@@ -74,12 +72,12 @@ MsvcString *CGameHost::AddressText(MsvcString *out, unsigned addr)
 /* 0x57BC80 (ret 4): report the result of the game to the game database (BBGC), then forget the connection */
 bool CGameHost::SendGameResult(int value)
 {
-    if (!GS_I(0x4A0) || !g_pBBGC)
+    if (!game::CGameSettings::Current()->m_4a0 || !g_pBBGC)
         return true;
     BBSupportTracePrint(1, "BBGC: Sending game result to database!");
-    int  team = GS_I(0xC8 + 4 * (signed char)g_pSettings[0x4A5]);
+    int  team = game::CGameSettings::Current()->m_0c8[(signed char)game::CGameSettings::Current()->m_4a5];
     char sql[0x400];
-    snprintf_(sql, "{ ? = CALL proc_add_game_result( %d, %d, %d, %d, '' ) }", GS_I(0x4A0), team, team, value);
+    snprintf_(sql, "{ ? = CALL proc_add_game_result( %d, %d, %d, %d, '' ) }", game::CGameSettings::Current()->m_4a0, team, team, value);
     S4R_Trace(sql); /* bug of the original kept: the statement is the trace's format */
     int  result;
     bool ok = ((bool (CC_STDCALL *)(void *, const char *, int *))VFUNC(g_pBBGC, 3))(g_pBBGC, sql, &result);
@@ -104,7 +102,7 @@ void CGameHost::SendAsyncMessage(CEvn_Logic *ev, uint8_t mask_)
     if (deliverAsync) {
         int senderType = PLAYER_TYPE(ev->player);
         if (senderType != 2 && senderType != 3) {
-            for (int p = 1; p <= g_numPlayers; p++) {
+            for (int p = 1; p <= game::CPlayerManager::NumPlayers(); p++) {
                 int type = PLAYER_TYPE(p);
                 if (type == 2 || type == 3 || p == ::game::PlayerTable::Get().LocalPlayer() || !(mask & (1u << (p - 1))))
                     continue;
@@ -135,26 +133,26 @@ bool CGameHost::DropPlayer(unsigned addr)
 {
     if (NET_IS_LOCAL(engine, addr))
         return false;
-    unsigned count = (unsigned)GS_I(0x58);
+    unsigned count = (unsigned)game::CGameSettings::Current()->m_058;
     unsigned i     = 0;
     for (; i < count; i++)
-        if ((unsigned)GS_I(0xA4 + 4 * i) == addr)
+        if ((unsigned)game::CGameSettings::Current()->m_address[i] == addr)
             break;
     if (i >= count)
         return false;
     stacks->ResetPlayer((int)i);
     stacks->SetPlayerFlag((int)i, 1);
-    GS_I(0x5C + 4 * i)  = (g_aiLevel != 0) + 2;
-    GS_I(0x1F4 + 4 * i) = Tick2();
-    if (GS_I(0xA4 + 4 * i) == GS_I(0x2C)) {
+    game::CGameSettings::Current()->m_playerType[i]  = (g_aiLevel != 0) + 2;
+    game::CGameSettings::Current()->m_1f4[i] = Tick2();
+    if (game::CGameSettings::Current()->m_address[i] == game::CGameSettings::Current()->m_arg2c) {
         S4R_Trace("Gamehost.cpp: Host lost -> replaced!");
-        unsigned n = (unsigned)GS_I(0x58);
+        unsigned n = (unsigned)game::CGameSettings::Current()->m_058;
         for (unsigned j = 0; j < n; j++) {
-            if (GS_I(0x5C + 4 * j) != 1)
+            if (game::CGameSettings::Current()->m_playerType[j] != 1)
                 continue;
-            GS_I(0x2C) = GS_I(0xA4 + 4 * j);
-            S4R_Trace("GameHost.cpp: Host lost! New Host is %s", NET_ADDRESS_NAME(engine, (unsigned)GS_I(0x2C)));
-            if (NET_IS_LOCAL(engine, (unsigned)GS_I(0x2C))) {
+            game::CGameSettings::Current()->m_arg2c = game::CGameSettings::Current()->m_address[j];
+            S4R_Trace("GameHost.cpp: Host lost! New Host is %s", NET_ADDRESS_NAME(engine, (unsigned)game::CGameSettings::Current()->m_arg2c));
+            if (NET_IS_LOCAL(engine, (unsigned)game::CGameSettings::Current()->m_arg2c)) {
                 isHost = 1;
                 b09    = 0;
                 S4R_Trace("GameHost.cpp: We are new Host!!!");
@@ -164,7 +162,7 @@ bool CGameHost::DropPlayer(unsigned addr)
     }
     if (g_pBBGC) {
         char sql[0x400];
-        snprintf_(sql, "{ ? = CALL proc_delgame_player( %d, %d, -1, '' ) }", GS_I(0x4A0), GS_I(0xC8 + 4 * i));
+        snprintf_(sql, "{ ? = CALL proc_delgame_player( %d, %d, -1, '' ) }", game::CGameSettings::Current()->m_4a0, game::CGameSettings::Current()->m_0c8[i]);
         int  result;
         if (!((bool (CC_STDCALL *)(void *, const char *, int *))VFUNC(g_pBBGC, 3))(g_pBBGC, sql, &result))
             BBSupportTracePrintF(1, "BBGC: Error executing of proc_delgame_player!");
@@ -172,11 +170,11 @@ bool CGameHost::DropPlayer(unsigned addr)
             BBSupportTracePrintF(1, "BBGC: Error occured during proc_delgame_player for host: %d!", result);
     }
     S4R_Trace("GameHost.cpp: Message stack index#%d set to AI in Tick %d!", (int)i, Tick2());
-    if (!clients->Remove((unsigned)GS_I(0xA4 + 4 * i)))
+    if (!clients->Remove((unsigned)game::CGameSettings::Current()->m_address[i]))
         S4R_Trace("GameHost.cpp: Player index#%d could not be removed from client list!", (int)i);
-    NET_FORGET(engine, (unsigned)GS_I(0xA4 + 4 * i));
+    NET_FORGET(engine, (unsigned)game::CGameSettings::Current()->m_address[i]);
     int p = 1;
-    for (; p <= g_numPlayers; p++)
+    for (; p <= game::CPlayerManager::NumPlayers(); p++)
         if (PLAYER_ADDR(p) == addr)
             break;
     S4R_Trace("GameHost.cpp: Dropping player index#%d", p - 1);

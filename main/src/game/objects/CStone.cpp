@@ -114,7 +114,7 @@ uint32_t game::simulation::CStone::StepAndDraw()
     if (byte21 == 0)
         return 0;
     CDecoObject *deco = reinterpret_cast<CDecoObject *>(this);
-    resources::CGfxManager *manager = static_cast<resources::CGfxManager *>(GAME_VAR(void *, 0x00A32A1C));
+    resources::CGfxManager *manager = resources::CGfxManager::Current();
     S4R_GfxGetObjectImage(manager, reinterpret_cast<resources::GfxImage *>(uintptr_t(draw::kRecordBlock)), deco->word26, 0, byte21);
     GAME_VAR(uint8_t, draw::kKind) = 0x10;
     const ObjectFlags flags = this->flags & (ObjectFlags::Visible | ObjectFlags::Hidden);

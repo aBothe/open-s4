@@ -140,8 +140,7 @@ public:
     static int32_t Field8Of(const CEcoEntry *entry);                                /* 0x4FBB60 (slot 32, ret 4) */
     static int32_t Field3FE58Of(const void *object);                                /* 0x4FBF30 (slot 83, ret 4) */
     static int32_t Field3FE5COf(const void *object);                                /* 0x4FBF40 (slot 84, ret 4) */
-    static const uint32_t kIndexField = 0x4;             /* dword at +4 of the object: an index into the table below (slots 77 and 79; not named further) */
-    static const uint32_t kEntryPointerTable = 0x7798A4; /* global table of entry pointers, indexed by kIndexField's value (4 bytes each) */
+    static const uint32_t kIndexField = 0x4;             /* dword at +4 of the object: an index into CEcoSectorManager::slots (slots 77 and 79; not named further) */
     const CEcoSector *IndexedEntry() const;                 /* the entry that kIndexField selects (shared by slots 77 and 79) */
     uint32_t Word20OfIndexedEntry() const;               /* 0x4FBCC0 (slot 77, ret 0) */
     uint32_t Byte1EOfIndexedEntry() const;               /* 0x4FBD10 (slot 79, ret 0) */
@@ -158,10 +157,7 @@ public:
     static uint32_t FindObjectInSector(void *visitor, int32_t arg2, int32_t pos); /* 0x4F8720 (slot 11, ret 0xC, static: ecx is not read) */
     static uint8_t TryGetObjectPosition(uint32_t unusedArg, uint32_t id, uint32_t *x, int32_t *y); /* 0x4F87E0 (slot 13, ret 0x10, static; the first stack argument is not read) */
     static uint32_t ObjectAtCell(uint32_t unusedArg, int32_t x, int32_t y); /* 0x4F87A0 (slot 12, ret 0xC, static; the first stack argument is not read) */
-    static const uint32_t kDebugLogRingPointer = 0x0065D588;    /* a pointer to the debug log ring (DebugLogRing) */
     static const uint32_t kSwitchBuildingStatusText = 0x0065E158; /* the message text "CEcoManager::SwitchBuildingStatus(): player %i, eco-sector %i, building id %i" */
-    static const uint32_t kEventSenderNode = 0x00A32A10;        /* a pointer to a node whose +0x18 links to the sender record, whose first dword is the value posted */
-    static const uint32_t kEventEngineObject = 0x00A32A38;      /* the global event engine object the event is posted to */
     static const uint32_t kEventLogicVtableGlobal = 0x005C10AC; /* the vtable address of CEvn_Logic, stored as the event's first dword */
     static const uint32_t kPostEvent = 0x0057C980;              /* thiscall (engine, event block): posts the event block (ret 4) */
     static const uint32_t kSwitchBuildingEventId = 0x138B;      /* the event id slot 69 posts */

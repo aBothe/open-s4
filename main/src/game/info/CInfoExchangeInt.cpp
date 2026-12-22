@@ -10,6 +10,7 @@
 #include "game/objects/CBuilding.hpp"
 #include "game/info/CInfoExchangeInt.hpp"
 #include "engine/IEventEngine.hpp"
+#include "game/CBuildingLists.hpp"
 
 using game::simulation::SettlerKind;
 
@@ -57,7 +58,7 @@ uint32_t CC_THISCALL S4R_CInfoExchangeInt_Event41F960(void *self)
         if (static_cast<const game::roles::IBuildingRole *>(sub)->byte1D != 0u) {
             const uint32_t nibble = object->OwnerPlayer();
             eax = ((uint32_t(CC_THISCALL *)(void *, uint32_t, uint32_t))0x00428250u)(
-                reinterpret_cast<void *>(uintptr_t(0x006E4F80u)), nibble, 2u);
+                &game::simulation::CBuildingLists::Instance(), nibble, 2u);
             if (static_cast<uint8_t>(eax) == 0) {
                 *reinterpret_cast<uint32_t *>(uintptr_t(0x007940E8u)) = 1u;
             }
@@ -67,7 +68,7 @@ uint32_t CC_THISCALL S4R_CInfoExchangeInt_Event41F960(void *self)
     engine::IEventEngine *const events = engine::IEventEngine::Current();
     uint32_t result = eax;
     if (events != nullptr) {
-        engine::CEvn_Event ev(0x25Au, 0u, 0x007940E0u);
+        engine::CEvn_Event ev(0x25Au, 0u, reinterpret_cast<uintptr_t>(&game::info::CInfoExchangeInt::Instance()));
         result = events->SendAMessage(ev) ? 1u : 0u;
     }
     S4R_NO_TAIL_JUMP();

@@ -12,6 +12,9 @@
 #include "game/info/CSettlerProductionInfo.hpp"
 #include "game/info/CSettlerProductionInfo.hpp"
 #include "engine/IEventEngine.hpp"
+#include "game/CPlayerManager.hpp"
+#include "game/CSettlers.hpp"
+#include "game/ecosector/CEcoSectorManager.hpp"
 
 namespace game::info {
 
@@ -45,12 +48,12 @@ uint32_t CSettlerProductionInfo::Command(CSettlerProductionInfo *record, uint32_
     bool owned = false;
     uint8_t *object = nullptr;
     if (index != 0) {
-        object = *reinterpret_cast<uint8_t *const *>(0x007798A4u + 4u * index);
-        owned = static_cast<uint32_t>(object[0x12]) == *reinterpret_cast<const uint32_t *>(0x007D2080u);
+        object = reinterpret_cast<uint8_t *>(game::ecosector::CEcoSectorManager::Instance().slots[index]);
+        owned = static_cast<uint32_t>(object[0x12]) == game::CPlayerManager::LocalPlayer();
     }
 
     if (owned) {
-        const uint32_t player = *reinterpret_cast<const uint32_t *>(0x007D2080u);
+        const uint32_t player = game::CPlayerManager::LocalPlayer();
         const uint32_t word20 = *reinterpret_cast<const uint16_t *>(object + 0x20);
         const int32_t diff = static_cast<int32_t>(CallObjectGetter(0x0049A900u, object, 1) - word20);
         DwordAt(r, 0x98) = diff > 0 ? static_cast<uint32_t>(diff) : 0u;
@@ -61,7 +64,7 @@ uint32_t CSettlerProductionInfo::Command(CSettlerProductionInfo *record, uint32_
             uint8_t *const block = r + 8u + 0x18u * i;
             const uint32_t key = kKeys[i];
             DwordAt(block, 0x00) = key;
-            DwordAt(block, 0x04) = *reinterpret_cast<const uint32_t *>(0x0072C450u + 4u * (a + key));
+            DwordAt(block, 0x04) = *reinterpret_cast<const uint32_t *>(reinterpret_cast<uintptr_t>(&game::simulation::CSettlers::Instance()) + 4u * (a + key));
             DwordAt(block, 0x08) = static_cast<uint32_t>(CallObjectGetter(0x0049BEB0u, object, key));
             const uint32_t kindIndex = 11u * (key + 70u * c);
             const uint32_t kind = *reinterpret_cast<const uint8_t *>(0x0072E14Du + 4u * kindIndex);

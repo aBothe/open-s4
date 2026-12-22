@@ -42,6 +42,7 @@
 #include "game/roles/piles/PileConstants.hpp"
 #include "game/objects/CBuilding.hpp"
 #include "game/objects/CPile.hpp"
+#include "game/ecosector/CEcoSectorManager.hpp"
 
 using game::simulation::ObjectFlags;
 
@@ -507,7 +508,7 @@ uint8_t game::roles::settlers::CShamanRole::StepSectorOfSettler(game::simulation
 
     const int32_t cell = game::map::Landscape::Get().Index(settler->pos);
     const uint16_t record = PILE_CELL_IDS[cell];
-    void *sector = reinterpret_cast<void **>(0x007798A4)[::game::map::TileRecord::At(record).EcoSector()];
+    void *sector = game::ecosector::CEcoSectorManager::Instance().slots[::game::map::TileRecord::At(record).EcoSector()];
     if (sector == nullptr) {
         return 0;
     }
@@ -617,7 +618,7 @@ void game::roles::settlers::CShamanRole::TakeJob(game::simulation::ObjectBase *s
         mover->frame = 1;
         byte5 = 1;
         /* the original ends in the same way (byte5 is 1) whatever the lookup returns, so only the call is kept */
-        S4R_GfxSettlerFirstJob(reinterpret_cast<resources::CGfxManager *>(GAME_VAR(void *, 0x00A32A1C)), static_cast<uint8_t>(settler->byte20) & 0xF, settler->type);
+        S4R_GfxSettlerFirstJob(resources::CGfxManager::Current(), static_cast<uint8_t>(settler->byte20) & 0xF, settler->type);
         break;
     }
     case 16:
@@ -643,7 +644,7 @@ void game::roles::settlers::CShamanRole::TakeJob(game::simulation::ObjectBase *s
     }
     case 24: {
         MovingOf(settler).action = game::EntityAction::InPlace;
-        S4R_CMapObjectMgr_UnregisterFromLogicUpdate(reinterpret_cast<game::simulation::CMapObjectMgr *>(GAME_VAR(void *, 0x00A32A2C)), MovingOf(settler).logicUpdateSlot, settler->id);
+        S4R_CMapObjectMgr_UnregisterFromLogicUpdate(game::simulation::CMapObjectMgr::Current(), MovingOf(settler).logicUpdateSlot, settler->id);
         S4R_CWalking_UnregisterIfListed(reinterpret_cast<game::movement::CWalking *>(settler));
         const uint32_t cell = settler->CellIndex();
         ::game::map::Landscape::Get().CellWords()[cell] = 0;

@@ -31,6 +31,7 @@
 #include "game/map/Landscape.hpp"
 #include "game/objects/MovingEntity.hpp"
 #include "game/objects/ObjectKind.hpp"
+#include "game/CMapObjectMgr.hpp"
 
 using game::simulation::ObjectFlags;
 
@@ -374,7 +375,7 @@ void CC_STDCALL S4R_CInputProcessor_RemoveAndKill46C350(uint32_t objectId)
         return;
     if (obj->HasFlag(ObjectFlags::Selected | ObjectFlags::SelectedAux))
         S4R_CInputProcessor_RemoveId(&game::CInputProcessor::Instance(), static_cast<int>(objectId));
-    const uint32_t mgr = *reinterpret_cast<const uint32_t *>(0x00A32A2Cu);
+    const uint32_t mgr = reinterpret_cast<uintptr_t>(game::simulation::CMapObjectMgr::Current());
     ((void(CC_THISCALL *)(void *, uint32_t, uint32_t))0x00476070u)(reinterpret_cast<void *>(static_cast<uintptr_t>(mgr)), objectId, 0u);
     /* not a tail call: a jump at the end would hide this function's ret 4 from tools/checkrets.py */
     S4R_NO_TAIL_JUMP();

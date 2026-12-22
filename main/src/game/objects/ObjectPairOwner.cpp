@@ -13,6 +13,7 @@
 #include "game/objects/ObjectPairOwner.hpp"
 #include "game/objects/CBuilding.hpp"
 #include "game/CObjectList.hpp"
+#include "game/map/CFogging.hpp"
 
 using game::simulation::ObjectFlags;
 
@@ -69,7 +70,7 @@ bool game::objects::ObjectPairOwnerCheck(void *self, uint32_t firstId)
     if (second == nullptr || second->HasNoFlag(ObjectFlags::Bit25))
         return false;
 
-    const uint32_t global = DwordAt(0x0066063Cu);
+    const uint32_t global = reinterpret_cast<uintptr_t>(game::map::CFogging::Current());
     const uint32_t secondPos = static_cast<uint32_t>(static_cast<int>(second->pos));
     if (!CallSlot20(global, secondPos >> 16, secondPos & 0xFFFFu))
         return false;

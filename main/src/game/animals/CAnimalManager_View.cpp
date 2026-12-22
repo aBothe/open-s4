@@ -12,6 +12,8 @@
 #include "game/animals/CAnimalManager.hpp"
 #include "game/animals/CAnimal.hpp"
 #include "util/DwordVector.hpp"
+#include "game/CLogic.hpp"
+#include "resources/CGfxManager.hpp"
 
 namespace game {
 namespace animals {
@@ -36,8 +38,6 @@ namespace animals {
 #define CELL_RECORD_WORD0(idx) (game::map::MapSector::Table()[(idx)].word0)
 
 /* the effects object (CEffects, the object at +0x24 of the logic object) */
-#define LOGIC_VAR           GAME_VAR(void *, 0x00A32A28)
-#define OBJECT_MANAGER_VAR  GAME_VAR(void *, 0x00A32A1C)     /* the object KindTableCount reads */
 
 /* 0x4172D0 (thiscall, no arguments): the cell at the screen's middle (x, y in blocks of 16 around the closest map
    point, each offset by a draw of 0..7) gets SpawnKindAt when its map level is above MAP_LEVEL_LIMIT. The counter
@@ -149,8 +149,8 @@ int CAnimalManager::PlaceKind(int x, int y, int n, int kind)
     int W = game::map::Landscape::Get().Size();
     if (!((unsigned)x < (unsigned)W && (unsigned)y < (unsigned)W))
         return 0;
-    uint32_t count = KindTableCount(OBJECT_MANAGER_VAR, kind);
-    void *logic = LOGIC_VAR;
+    uint32_t count = KindTableCount(resources::CGfxManager::Current(), kind);
+    void *logic = game::simulation::CLogic::Current();
     void *obj = *(void **)((char *)logic + 0x24);
     return ((int (CC_THISCALL *)(void *, int, int, int, int, int, int))VFUNC(obj, EFFECTS_SLOT))(obj, (int)count, 0, x, y, n, 0);
 }

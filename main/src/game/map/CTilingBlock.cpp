@@ -121,7 +121,7 @@ void CTilingBlock::ClearLists()
 
 int32_t &CTilingBlock::Word(uint32_t offset)
 {
-    return GAME_VAR(int32_t, 0x008348C0u + offset);
+    return GAME_VAR(int32_t, reinterpret_cast<uintptr_t>(CTilingBlock::Instance()) + offset);
 }
 
 /* a new entry (the counter at +0x10) with the value and an unset node */

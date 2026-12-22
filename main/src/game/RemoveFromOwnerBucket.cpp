@@ -18,6 +18,7 @@
 #include "game/RemoveFromOwnerBucket.hpp"
 #include "game/objects/ObjectBase.hpp"
 #include "game/CObjectList.hpp"
+#include "game/CStatistic.hpp"
 
 using game::simulation::ObjectFlags;
 
@@ -65,7 +66,7 @@ void RemoveFromOwnerBucket(void *self, uint32_t id)
     if (*counter != 0)
         *counter -= 1;
 
-    SubtractStatTable5(reinterpret_cast<void *>(0x00795938), static_cast<int>(owner), kind, 1);
+    SubtractStatTable5(&game::simulation::CStatistic::Instance(), static_cast<int>(owner), kind, 1);
 }
 
 }

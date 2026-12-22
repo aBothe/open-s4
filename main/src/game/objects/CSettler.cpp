@@ -41,6 +41,7 @@
 #include "game/objects/ObjectKind.hpp"
 #include "game/CSettlers.hpp"
 #include "game/EntityAction.hpp"
+#include "game/ecosector/CEcoSectorManager.hpp"
 
 using game::simulation::ObjectFlags;
 
@@ -121,7 +122,7 @@ CSettler *CSettler::CreateAndPlace(unsigned x, unsigned y, unsigned subType, uns
         uint16_t cellWord = ((uint16_t *)*(void **)0x00681DFC)[cell];
         unsigned sectorId = ::game::map::TileRecord::At(cellWord).EcoSector();
         if (sectorId != 0) {
-            game::ecosector::CEcoSector *sector = ((game::ecosector::CEcoSector **)0x007798A4)[sectorId];
+            game::ecosector::CEcoSector *sector = game::ecosector::CEcoSectorManager::Instance().slots[sectorId];
             if (sector->owner == player) {
                 CSETTLER_SECTOR_SETUP(sector, (uint16_t)subType);
                 if ((uint16_t)subType != 1)

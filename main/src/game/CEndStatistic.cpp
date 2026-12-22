@@ -25,12 +25,12 @@
 #include "game/CStatistic.hpp"
 #include "game/CGameSettings.hpp"
 #include "game/CGameType.hpp"
+#include "game/CPlayerManager.hpp"
 using game::CEndStatistic;
 using game::simulation::CStatistic;
 using game::CGameSettings;
 using game::CGameType;
 
-#define g_numPlayers GAME_VAR(int, 0x007D207C)
 #define g_playerTeam(p) GAME_VAR(int, 0x008076DC + 4 * (p))
 #define g_playerRecord(p) ((char *)(0x007D19B4 + 0x30 * (p))) /* +0: race, +0x10: colour, +0x14: name (wstring) */
 
@@ -128,13 +128,13 @@ void CEndStatistic::Clear()
 }
 
 /* 0x4A4290 */
-void CEndStatistic::MarkGameEnd() { numPlayers = g_numPlayers; }
+void CEndStatistic::MarkGameEnd() { numPlayers = game::CPlayerManager::NumPlayers(); }
 
 /* 0x4A42A0 */
 void CEndStatistic::Store(game::simulation::CStatistic stats)
 {
     game::simulation::CStatistic::Assign(&stats);
-    numPlayers = g_numPlayers;
+    numPlayers = game::CPlayerManager::NumPlayers();
     char *gameType = (char *)CGameType::Current();
     gameTime = *(int *)gameType;
     MSVCP60_AssignStr(&mapName, &CGameSettings::Current()->m_mapFile, 0, MSVCP60_npos);

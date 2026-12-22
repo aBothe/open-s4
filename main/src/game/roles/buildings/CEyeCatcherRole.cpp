@@ -11,13 +11,13 @@
 #include "game/roles/buildings/BuildingConstants.hpp"
 #include "game/objects/CBuilding.hpp"
 #include "game/objects/ObjectBase.hpp"
+#include "resources/CGfxManager.hpp"
 
 using game::simulation::ObjectFlags;
 
 /* game globals and original functions */
 #define EYE_TYPE_ID          GAME_VAR(int, 0x00628AA8)  /* the role's type id (slot 0) */
 #define EYE_KIND             0x13                       /* the kind number (slot 28), a guess */
-#define EYE_GFX()            static_cast<::resources::CGfxManager *>(GAME_VAR(void *, 0x00A32A1C))  /* the graphics manager */
 
 namespace game {
 namespace roles {
@@ -78,8 +78,8 @@ void CEyeCatcherRole::Slot5(game::simulation::ObjectBase *object, uintptr_t *out
 {
     void **vt = *reinterpret_cast<void ***>(this);
     ((void (CC_THISCALL *)(void *, void *))vt[4])(this, object);
-    GetBuildingImage(EYE_GFX(), out, object->byte20 & 0xF, object->type, 1, &jobs[0]);
-    StoreLevelImage(EYE_GFX(), *this, out);
+    GetBuildingImage(resources::CGfxManager::Current(), out, object->byte20 & 0xF, object->type, 1, &jobs[0]);
+    StoreLevelImage(resources::CGfxManager::Current(), *this, out);
 }
 
 /* 0x42FA60 (thiscall, one argument: the object; ret 4): virtual slot 6. The original 0x42A160 takes the object (one stack

@@ -14,6 +14,8 @@
 #include "game/info/CSoldierInfo.hpp"
 #include "game/info/CSoldierInfo.hpp"
 #include "engine/IEventEngine.hpp"
+#include "game/CStatistic.hpp"
+#include "game/CPlayerManager.hpp"
 
 using game::simulation::SettlerKind;
 
@@ -85,13 +87,13 @@ uint32_t CSoldierInfo::Command(CSoldierInfo *record, uint32_t flag)
         DwordAtS(block, 0x08) += 1u;
     }
 
-    const uint32_t player = *reinterpret_cast<const uint32_t *>(0x007D2080u);
+    const uint32_t player = game::CPlayerManager::LocalPlayer();
     const uint32_t slot = 549u * player;
     const uint32_t a = *reinterpret_cast<const uint32_t *>(0x007964FCu + 8u * slot);
     const uint32_t b = *reinterpret_cast<const uint32_t *>(0x007964F8u + 8u * slot);
     DwordAtS(r, 0x8C) = static_cast<uint32_t>(static_cast<int32_t>((25u * a) << 2) >> 8);
     DwordAtS(r, 0x90) = static_cast<uint32_t>(static_cast<int32_t>((25u * b) << 2) >> 8);
-    DwordAtS(r, 0x94) = ((uint32_t(CC_THISCALL *)(void *, uint32_t))0x004B9B70u)(reinterpret_cast<void *>(uintptr_t(0x00795938u)), player);
+    DwordAtS(r, 0x94) = ((uint32_t(CC_THISCALL *)(void *, uint32_t))0x004B9B70u)(&game::simulation::CStatistic::Instance(), player);
     DwordAtS(r, 0x04) = 0x12;
 
     const unsigned type = static_cast<uint8_t>(selectedCount) != 0 ? 0x25Cu : 0x25Au;
