@@ -205,7 +205,7 @@ int CLandAnimal::TargetSearch()
         else if (::game::map::Landscape::Get().CellWords()[c] != 0)
             states[k] = 2;
         else
-            states[k] = ((((uint8_t *)0x00681E04)[c] & 7) >= 7) ? 1 : 0;
+            states[k] = ((game::map::Landscape::Get().StepFlags()[c] & 7) >= 7) ? 1 : 0;
     }
 
     int dir = -1;

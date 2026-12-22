@@ -485,7 +485,6 @@ void CSlaveRole::FinishWalk(game::simulation::ObjectBase *settler)
 
 /* the globals of the event switch (addresses from the disassembly; the names are guesses, see the comments) */
 #define GOAL_FINDER_PTR        0x0064F0C0  /* the goal finder (a pointer; no RTTI class): slot 6 gives the object of a kind, slot 2 a goal */
-#define CELL_RECORD_TABLE      0x00681DFC  /* uint16 per cell: the record index (DEP_CELL_REC) */
 #define RELEASE_MANAGER        0x0062C8DC  /* the object release manager (OBJECT_RELEASE_MANAGER): slot 7 takes an object id */
 #define ENTITY_TASK_VTABLE     0x005C3018  /* the vtable stored at +0x00 of the release record (CEntityTask) */
 #define SLAVE_TEXT_DIES        "SlaveRole: Target %i dies for %i"  /* the trace text of event type 9 (the same text as the game's) */
@@ -513,8 +512,8 @@ static int CellOfPos(int32_t pos)
 static bool SameCellRecord(game::simulation::ObjectBase *settler, game::simulation::ObjectBase *obj)
 {
     int32_t objPos = static_cast<game::simulation::CBuilding *>(obj)->point4C;   /* a building (inferred) */
-    uint16_t recA = reinterpret_cast<uint16_t *>(CELL_RECORD_TABLE)[CellOfPos(objPos)];
-    uint16_t recB = reinterpret_cast<uint16_t *>(CELL_RECORD_TABLE)[CellOfPos(settler->pos)];
+    uint16_t recA = game::map::Landscape::Get().TileIds()[CellOfPos(objPos)];
+    uint16_t recB = game::map::Landscape::Get().TileIds()[CellOfPos(settler->pos)];
     return ::game::map::TileRecord::At(recA).Sector() == ::game::map::TileRecord::At(recB).Sector();
 }
 
