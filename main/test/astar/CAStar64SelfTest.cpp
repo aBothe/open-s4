@@ -66,7 +66,7 @@ SavedState Save()
 {
     SavedState s;
     s.blocked = CAStar64::BlockedBytes();
-    s.costWords = CAStar64::CostWords();
+    s.costWords = game::map::Landscape::Get().CellWords();
     s.levels = CAStar64::LevelBytes();
     s.width = CAStar64::MapWidth();
     s.heapCount = CAStar64::Open().count;

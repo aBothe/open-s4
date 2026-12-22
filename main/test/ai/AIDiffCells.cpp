@@ -12,6 +12,7 @@
 #include "game/map/Landscape.hpp"
 #include "game/ai/AIConstants.hpp"
 #include "game/ai/taskforce/CAITaskForce.hpp"
+#include "game/ai/taskforce/CAINearbyCounts.hpp"
 #include "game/ai/darktribe/CAIDarkTribe.hpp"
 #include "util/CRandom.hpp"
 #include <string.h>
@@ -58,7 +59,7 @@ struct DerivedCase {
     const char *name;
     uintptr_t   addr;
     const uint8_t *bytes;
-    int32_t (CC_THISCALL *rebuilt)(void *, int32_t, int32_t, int32_t, int32_t);
+    int32_t (CC_THISCALL *rebuilt)(taskforce::CAITaskForceDerived *, int32_t, int32_t, int32_t, int32_t);
     bool        usesRandom;
 };
 
@@ -79,7 +80,7 @@ static int TestDerived(const DerivedCase &c, int32_t width)
         util::CRandom *rng = c.usesRandom ? &AIRandom() : nullptr;
         const uint32_t seed0 = rng ? rng->seed : 0;
         const uint32_t count0 = rng ? rng->counter : 0;
-        const int32_t r = c.rebuilt(self, type, a2, a3, 0);
+        const int32_t r = c.rebuilt(reinterpret_cast<taskforce::CAITaskForceDerived *>(self), type, a2, a3, 0);
         const uint32_t seedR = rng ? rng->seed : 0;
         const uint32_t countR = rng ? rng->counter : 0;
         if (rng) {
@@ -187,7 +188,7 @@ static int TestPick5171B0()
         memcpy(selfCopy, self, sizeof self);
         const uint32_t seed0 = rng.seed;
         const uint32_t count0 = rng.counter;
-        const int32_t r = S4R_CAITaskForceDerived_Pick_5171B0(self, flags);
+        const int32_t r = S4R_CAITaskForceDerived_Pick_5171B0(*reinterpret_cast<const taskforce::CAINearbyCounts *>(self), flags);
         const uint32_t seedR = rng.seed, countR = rng.counter;
         rng.seed = seed0;
         rng.counter = count0;
@@ -223,7 +224,7 @@ static int TestPick516F40()
         memcpy(selfCopy, self, sizeof self);
         const uint32_t seed0 = rng.seed;
         const uint32_t count0 = rng.counter;
-        const int32_t r = S4R_CAITaskForceDerived_Pick_516F40(self, flags);
+        const int32_t r = S4R_CAITaskForceDerived_Pick_516F40(*reinterpret_cast<const taskforce::CAINearbyCounts *>(self), flags);
         const uint32_t seedR = rng.seed, countR = rng.counter;
         rng.seed = seed0;
         rng.counter = count0;
@@ -260,7 +261,7 @@ static int TestPick517380()
         memcpy(selfCopy, self, sizeof self);
         const uint32_t seed0 = rng.seed;
         const uint32_t count0 = rng.counter;
-        const int32_t r = S4R_CAITaskForceDerived_Pick_517380(self, flags);
+        const int32_t r = S4R_CAITaskForceDerived_Pick_517380(*reinterpret_cast<const taskforce::CAINearbyCounts *>(self), flags);
         const uint32_t seedR = rng.seed, countR = rng.counter;
         rng.seed = seed0;
         rng.counter = count0;
@@ -297,7 +298,7 @@ static int TestPick517580()
         memcpy(selfCopy, self, sizeof self);
         const uint32_t seed0 = rng.seed;
         const uint32_t count0 = rng.counter;
-        const int32_t r = S4R_CAITaskForceDerived_Pick_517580(self, flags);
+        const int32_t r = S4R_CAITaskForceDerived_Pick_517580(*reinterpret_cast<const taskforce::CAINearbyCounts *>(self), flags);
         const uint32_t seedR = rng.seed, countR = rng.counter;
         rng.seed = seed0;
         rng.counter = count0;

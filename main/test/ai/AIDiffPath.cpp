@@ -11,6 +11,7 @@
 #include "game/ai/AIMapCells.hpp"
 #include "game/ai/AIObjectTable.hpp"
 #include "game/ai/taskforce/CAITaskForce.hpp"
+#include "game/ai/taskforce/CAITaskForceEx.hpp"
 #include "game/astar/AStarTiling.hpp"
 #include "game/simulation/CObjectList.hpp"
 #include <string.h>
@@ -117,7 +118,7 @@ int AIDiffPath515C60()
 
         g_slot11Calls = 0;
         g_slot11Args[0] = g_slot11Args[1] = 0;
-        const bool r = S4R_CAITaskForceDerived_ScanPath_515C60(self0);
+        const bool r = S4R_CAITaskForceDerived_ScanPath_515C60(reinterpret_cast<taskforce::CAITaskForceEx *>(self0));
         const int callsR = g_slot11Calls;
         const int32_t argsR[2] = {g_slot11Args[0], g_slot11Args[1]};
 
