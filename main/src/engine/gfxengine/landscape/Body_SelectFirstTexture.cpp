@@ -17,10 +17,6 @@
  *     BE80 eax is the callee's return value with its low byte replaced by the flag byte, as the original leaves it,
  *     and ecx and edx keep their values from before the call (the path reloads ecx before any use).
  *
- * x87: the float chain at 0x18C23DF9..0x18C23E13 (byte * 0x3A508 * 0x33974 * 0x3345C, then fistp) is computed in float,
- * like the same chain in Body_BeginColumn.cpp. The original multiplies in 80-bit extended precision, so the product can
- * differ in the last bit; that can change a fistp result only where the exact product lies on a .5 boundary.
- *
  * Byte registers: al, cl and dl are mirrored into the low byte of eax, ecx and edx (SetLow8), so the state the
  * dispatcher receives is the original's register state.
  *
@@ -30,6 +26,7 @@
 #include "engine/gfxengine/GfxEngineGlobals.hpp"
 #include "engine/gfxengine/GfxDevice.hpp"
 #include "engine/gfxengine/landscape/Body.hpp"
+#include "engine/gfxengine/landscape/CornerSample.hpp"
 #include "engine/gfxengine/landscape/BodyMath.hpp"
 #include "engine/gfxengine/landscape/Globals.hpp"
 #include "engine/gfxengine/landscape/TextureBatch.hpp"
@@ -48,9 +45,7 @@ uint32_t Body::SelectFirstTexture(uint32_t addr)
     uint8_t *B = reinterpret_cast<uint8_t *>(st.S);        /* byte view: B[N] is [esp+N] */
 
     /* temporaries, declared up front for the gotos */
-    int64_t q = 0;                                         /* the fistp result (qword) */
     uint32_t a = 0;                                        /* a table address */
-    float fb = 0.0f;                                       /* the x87 chain of 0x18C23DF9 */
     int32_t e0 = 0;                                        /* [esp+0xE0] at 0x18C23F0E */
     uint32_t ret = 0;                                      /* the return of TileTriple::Resolve */
 
@@ -65,7 +60,6 @@ uint32_t Body::SelectFirstTexture(uint32_t addr)
     /* the block starts of this range; the entry is 0x18C23DB9, the others are the targets of the jumps inside it */
     switch (addr) {
     case 0x18C23DB9: goto L18C23DB9;
-    case 0x18C23E9F: goto L18C23E9F;
     case 0x18C23EDB: goto L18C23EDB;
     case 0x18C23F0E: goto L18C23F0E;
     case 0x18C23F40: goto L18C23F40;
@@ -103,97 +97,30 @@ L18C23DB9:
     if (al == 0)
         goto L18C23EDB;                                    /* 0x18C23DE7 test al,al; 0x18C23DE9 je */
 
-    /* 0x18C23DEF..0x18C23E13: the first tile byte, times three float constants, stored as an integer (fistp) */
-    edx = 0;                                               /* 0x18C23DEF xor edx,edx */
-    ecx = 0;                                               /* 0x18C23DF1 xor ecx,ecx */
-    dl = TileByte(ebp, 0);                                 /* 0x18C23DF3 mov dl,[ebp] */
-    edx = SetLow8(edx, dl);
-    cl = TileByte(ebp, 2);                                 /* 0x18C23DF6 mov cl,[ebp+2] */
-    ecx = SetLow8(ecx, cl);
-    S[0x14 / 4] = (uint32_t)edx;                           /* 0x18C23DF9 mov [esp+14],edx */
-    fb = (float)edx;                                       /* 0x18C23DFD fild dword [esp+14] */
-    fb = fb * GAME_VAR(float, 0x18C3A508);                 /* 0x18C23E01 fmul [0x18c3a508] */
-    fb = fb * GAME_VAR(float, 0x18C33974);                 /* 0x18C23E07 fmul [0x18c33974] */
-    fb = fb * GAME_VAR(float, 0x18C3345C);                 /* 0x18C23E0D fmul [0x18c3345c] */
-    q = RoundHalfEven(fb);                                 /* 0x18C23E13 fistp qword [esp+e8] */
-    S[0xE8 / 4] = (uint32_t)q;
-    S[0xEC / 4] = (uint32_t)((uint64_t)q >> 32);
-    eax = (int32_t)S[0xE8 / 4];                            /* 0x18C23E1A mov eax,[esp+e8] */
-    S[0x90 / 4] = (uint32_t)eax;                           /* 0x18C23E21 mov [esp+90],eax */
+    /* 0x18C23DEF..0x18C23ED9: the fourth corner; its texture class stays in eax */
+    {
+        const CornerSample c = CornerSample::At<float>(ebp, (int32_t)S[0x9C / 4]);
+        S[0x90 / 4] = (uint32_t)c.lift;
+        S[0x80 / 4] = c.diffuse;
+        S[0x7C / 4] = c.specular;
+        S[0x6C / 4] = (uint32_t)c.textureClass;
+        B[0xC8] = c.flagged;
+        eax = c.textureClass;
+    }
+    goto L18C23F0E;
 
-    /* 0x18C23E28..0x18C23E5A: the table index from the three tile bytes (byte 2 selects, byte 3 gives the low bits) */
-    eax = ecx;                                             /* 0x18C23E28 mov eax,ecx */
-    eax = (int32_t)(((uint32_t)eax >> 7) - 1u);            /* 0x18C23E2A shr eax,7; 0x18C23E2D dec eax */
-    eax &= ecx;                                            /* 0x18C23E2E and eax,ecx */
-    ecx = 0;                                               /* 0x18C23E30 xor ecx,ecx */
-    cl = TileByte(ebp, 3);                                 /* 0x18C23E32 mov cl,[ebp+3] */
-    ecx = SetLow8(ecx, cl);
-    eax &= 0xF;                                            /* 0x18C23E35 and eax,0xf */
-    edx = ecx;                                             /* 0x18C23E38 mov edx,ecx */
-    ecx &= 7;                                              /* 0x18C23E3A and ecx,7 */
-    S[0x14 / 4] = (uint32_t)ecx;                           /* 0x18C23E3D mov [esp+14],ecx */
-    ecx = (int32_t)S[0x9C / 4];                            /* 0x18C23E41 mov ecx,[esp+9c] */
-    ecx = (int32_t)((uint32_t)ecx << 4);                   /* 0x18C23E48 shl ecx,4 */
-    ecx = (int32_t)((uint32_t)ecx + (uint32_t)eax);        /* 0x18C23E4B add ecx,eax */
-    eax = (int32_t)S[0x14 / 4];                            /* 0x18C23E4D mov eax,[esp+14] */
-    edx = (int32_t)((uint32_t)edx >> 3);                   /* 0x18C23E51 shr edx,3 */
-    edx &= 7;                                              /* 0x18C23E54 and edx,7 */
-    ecx = (int32_t)((uint32_t)eax + (uint32_t)ecx * 8u);   /* 0x18C23E57 lea ecx,[eax+ecx*8] */
-    edx = (int32_t)((uint32_t)edx + (uint32_t)ecx * 8u);   /* 0x18C23E5A lea edx,[edx+ecx*8] */
-
-    /* 0x18C23E5D..0x18C23E9D: two entries of 0x18C783DC/E0 by the index; the byte table 0x18C33A8C by byte 1 */
-    eax = (int32_t)GAME_VAR(uint32_t, 0x18C783DC + (uint32_t)edx * 8u);   /* 0x18C23E5D mov eax,[edx*8+0x18c783dc] */
-    ecx = (int32_t)GAME_VAR(uint32_t, 0x18C783E0 + (uint32_t)edx * 8u);   /* 0x18C23E64 mov ecx,[edx*8+0x18c783e0] */
-    edx = 0;                                               /* 0x18C23E6B xor edx,edx */
-    S[0x80 / 4] = (uint32_t)eax;                           /* 0x18C23E6D mov [esp+80],eax */
-    dl = TileByte(ebp, 1);                                 /* 0x18C23E74 mov dl,[ebp+1] */
-    edx = SetLow8(edx, dl);
-    eax = 0;                                               /* 0x18C23E77 xor eax,eax */
-    S[0x7C / 4] = (uint32_t)ecx;                           /* 0x18C23E79 mov [esp+7c],ecx */
-    al = GAME_VAR(uint8_t, 0x18C33A8C + (uint32_t)edx);    /* 0x18C23E7D mov al,[edx+0x18c33a8c] */
-    eax = SetLow8(eax, al);
-    S[0x6C / 4] = (uint32_t)eax;                           /* 0x18C23E83 mov [esp+6c],eax */
-    dl = TileByte(ebp, 2);                                 /* 0x18C23E87 mov dl,[ebp+2] */
-    edx = SetLow8(edx, dl);
-    B[0xC8] = (dl & 0x40) != 0 ? 1 : 0;                    /* 0x18C23E8A test dl,0x40; 0x18C23E8D seta [esp+c8] */
-    if (eax == 0x1C)
-        goto L18C23E9F;                                    /* 0x18C23E95 cmp eax,0x1c; 0x18C23E98 je */
-    if (eax != 0x1D)
-        goto L18C23F0E;                                    /* 0x18C23E9A cmp eax,0x1d; 0x18C23E9D jne */
-
-    /* 0x18C23E9F..0x18C23ED9: the entry of 0x18C793DC for byte 3 (below 0x3C it is the constant 0x10) */
-L18C23E9F:
-    ecx = 0;                                               /* 0x18C23E9F xor ecx,ecx */
-    cl = TileByte(ebp, 3);                                 /* 0x18C23EA1 mov cl,[ebp+3] */
-    ecx = SetLow8(ecx, cl);
-    ebp = (int32_t)S[0x9C / 4];                            /* 0x18C23EA4 mov ebp,[esp+9c] */
-    edx = ecx;                                             /* 0x18C23EAB mov edx,ecx */
-    edx &= 7;                                              /* 0x18C23EAD and edx,7 */
-    ebp = (int32_t)((uint32_t)ebp << 7);                   /* 0x18C23EB0 shl ebp,7 */
-    ecx = (int32_t)((uint32_t)ecx >> 3);                   /* 0x18C23EB3 shr ecx,3 */
-    edx = (int32_t)((uint32_t)edx + (uint32_t)ebp);        /* 0x18C23EB6 add edx,ebp */
-    ecx &= 7;                                              /* 0x18C23EB8 and ecx,7 */
-    ecx = (int32_t)((uint32_t)ecx + (uint32_t)edx * 8u);   /* 0x18C23EBB lea ecx,[ecx+edx*8] */
-    edx = (int32_t)GAME_VAR(uint32_t, 0x18C793DC + (uint32_t)ecx * 8u);   /* 0x18C23EBE mov edx,[ecx*8+0x18c793dc] */
-    edx &= 0xFF;                                           /* 0x18C23EC5 and edx,0xff */
-    if (edx > 0x3B)
-        goto L18C23F0E;                                    /* 0x18C23ECB cmp edx,0x3b; 0x18C23ECE jg */
-    eax = 0x10;                                            /* 0x18C23ED0 mov eax,0x10 */
-    S[0x6C / 4] = (uint32_t)eax;                           /* 0x18C23ED5 mov [esp+6c],eax */
-    goto L18C23F0E;                                        /* 0x18C23ED9 jmp */
-
-    /* 0x18C23EDB..0x18C23F06: the fallback values when the tile is outside the clip */
 L18C23EDB:
-    ecx = (int32_t)GAME_VAR(uint32_t, 0x18C76B9C);         /* 0x18C23EDB mov ecx,[0x18c76b9c] */
-    edx = (int32_t)GAME_VAR(uint32_t, 0x18C76BDC);         /* 0x18C23EE1 mov edx,[0x18c76bdc] */
-    eax = 7;                                               /* 0x18C23EE7 mov eax,7 */
-    S[0x90 / 4] = 0;                                       /* 0x18C23EEC mov [esp+90],0 */
-    S[0x6C / 4] = (uint32_t)eax;                           /* 0x18C23EF7 mov [esp+6c],eax */
-    S[0x80 / 4] = (uint32_t)ecx;                           /* 0x18C23EFB mov [esp+80],ecx */
-    S[0x7C / 4] = (uint32_t)edx;                           /* 0x18C23F02 mov [esp+7c],edx */
-    B[0xC8] = 0;                                           /* 0x18C23F06 mov byte [esp+c8],0 */
+    /* 0x18C23EDB..0x18C23F06: the corner outside the map */
+    {
+        const CornerSample c = CornerSample::Outside();
+        S[0x90 / 4] = (uint32_t)c.lift;
+        S[0x80 / 4] = c.diffuse;
+        S[0x7C / 4] = c.specular;
+        S[0x6C / 4] = (uint32_t)c.textureClass;
+        B[0xC8] = c.flagged;
+        eax = c.textureClass;
+    }
 
-    /* 0x18C23F0E..0x18C23F30: the row of the second test (ecx against [esp+0xE0]); the value of eax goes to [esp+0xE8] */
 L18C23F0E:
     ecx = (int32_t)S[0x48 / 4];                            /* 0x18C23F0E mov ecx,[esp+48] */
     e0 = (int32_t)S[0xE0 / 4];                             /* 0x18C23F12 mov edx,[esp+e0] (compared below) */

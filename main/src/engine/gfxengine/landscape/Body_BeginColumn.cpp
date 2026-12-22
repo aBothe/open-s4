@@ -17,6 +17,7 @@
 #include "engine/gfxengine/GfxEngineGlobals.hpp"
 #include "engine/gfxengine/GfxDevice.hpp"
 #include "engine/gfxengine/landscape/Body.hpp"
+#include "engine/gfxengine/landscape/CornerSample.hpp"
 #include "engine/gfxengine/landscape/BodyMath.hpp"
 #include "engine/gfxengine/landscape/Globals.hpp"
 #include "engine/gfxengine/landscape/Grid.hpp"
@@ -356,69 +357,29 @@ L18C23781:
     if (dl == 0 || al == 0)
         goto L18C23A72;                                    /* 0x18C23990 / 0x18C23996 */
 
-    /* 0x18C2399E..0x18C239C1: v = llrint(byte[edi] * 0x3A508 * 0x33974 * 0x3345C), low dword kept at [esp+0x64] */
+    /* 0x18C2399E..0x18C23A70: the corner; its diffuse colour stays in ebx until the vertex writes */
     {
-        float fb = (float)(uint32_t)TileByte(edi, 0);
-        fb = fb * GAME_VAR(float, 0x18C3A508);
-        fb = fb * GAME_VAR(float, 0x18C33974);
-        fb = fb * GAME_VAR(float, 0x18C3345C);
-        int64_t v = RoundHalfEven(fb);
-        S[0x64 / 4] = (uint32_t)v;
+        const CornerSample c = CornerSample::At<float>(edi, ebp);
+        S[0x64 / 4] = (uint32_t)c.lift;
+        S[0x74 / 4] = c.diffuse;
+        S[0x84 / 4] = c.specular;
+        S[0x30 / 4] = (uint32_t)c.textureClass;
+        B[0xC4] = c.flagged;
+        ebx = (int32_t)c.diffuse;
     }
-    ecx = ebp << 4;                                        /* 0x18C239AC shl ecx,4 */
-
-    /* 0x18C239D3..0x18C23A0E: the table index from the three cell bytes, two 8-byte entries of 0x18C783DC/E0 */
-    {
-        uint32_t t;
-        t = (uint32_t)TileByte(edi, 2);                    /* dl = [edi+2] */
-        eax = (int32_t)((t >> 7) - 1u) & (int32_t)t;       /* shr eax,7; dec eax; and eax,edx */
-        t = (uint32_t)TileByte(edi, 3);                    /* dl = [edi+3] */
-        eax = eax & 0xF;
-        ebx = (int32_t)t;
-        edx = (int32_t)(t & 7u);
-        ecx = ecx + eax;
-        ebx = (int32_t)(((uint32_t)ebx >> 3) & 7u);
-        edx = edx + ecx * 8;                               /* lea edx,[edx+ecx*8] */
-        ecx = (int32_t)TileByte(edi, 1);                   /* xor ecx; mov cl,[edi+1] */
-        eax = ebx + edx * 8;                               /* lea eax,[ebx+edx*8] */
-        ebx = (int32_t)GAME_VAR(uint32_t, 0x18C783DC + (uint32_t)eax * 8);
-        eax = (int32_t)GAME_VAR(uint32_t, 0x18C783E0 + (uint32_t)eax * 8);
-        S[0x84 / 4] = (uint32_t)eax;
-        eax = (int32_t)GAME_VAR(uint8_t, 0x18C33A8C + ecx); /* xor eax; mov al,[ecx+0x18C33A8C] */
-        S[0x74 / 4] = (uint32_t)ebx;
-        S[0x30 / 4] = (uint32_t)eax;
-        dl = (TileByte(edi, 2) & 0x40) != 0 ? 1 : 0;       /* test dl,0x40; seta dl */
-        B[0xC4] = dl;
-    }
-    if (eax == 0x1C)
-        goto L18C23A3F;
-    if (eax != 0x1D)
-        goto L18C23AA1;
-
-L18C23A3F:
-    /* 0x18C23A3F..0x18C23A70: the entry of 0x18C793DC for the byte-3 index; below 0x3C it is the constant 0x10 */
-    eax = (int32_t)TileByte(edi, 3);
-    ecx = eax & 7;
-    ebp = (int32_t)((uint32_t)ebp << 7);
-    eax = (int32_t)((uint32_t)eax >> 3);
-    ecx = ecx + ebp;
-    eax = eax & 7;
-    edx = eax + ecx * 8;
-    eax = (int32_t)GAME_VAR(uint32_t, 0x18C793DC + (uint32_t)edx * 8) & 0xFF;
-    if (eax > 0x3B)
-        goto L18C23AA1;
-    S[0x30 / 4] = 0x10;
     goto L18C23AA1;
 
 L18C23A72:
-    /* 0x18C23A72..0x18C23A99: the fallback values when the tile is outside the clip */
-    ebx = (int32_t)GAME_VAR(uint32_t, 0x18C76B9C);
-    ecx = (int32_t)GAME_VAR(uint32_t, 0x18C76BDC);
-    S[0x64 / 4] = 0;
-    S[0x30 / 4] = 7;
-    S[0x74 / 4] = (uint32_t)ebx;
-    S[0x84 / 4] = (uint32_t)ecx;
-    B[0xC4] = 0;
+    /* 0x18C23A72..0x18C23A99: the corner outside the map */
+    {
+        const CornerSample c = CornerSample::Outside();
+        S[0x64 / 4] = (uint32_t)c.lift;
+        S[0x74 / 4] = c.diffuse;
+        S[0x84 / 4] = c.specular;
+        S[0x30 / 4] = (uint32_t)c.textureClass;
+        B[0xC4] = c.flagged;
+        ebx = (int32_t)c.diffuse;
+    }
 
 L18C23AA1:
     /* 0x18C23AA1..0x18C23ABD: the last column sets the flag 0x18CA11F8 to 15 */
