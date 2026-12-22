@@ -6,6 +6,7 @@
  * the step, as in the original. The frame byte goes to 0x732CAC; the returned address is 0x732C98.
  */
 #include "msvc6_stream.h"
+#include "game/CGameClock.hpp"
 #include "game/objects/CFerryShip.hpp"
 #include "game/objects/DrawRecord.hpp"
 #include "game/simulation/CObjectList.hpp"
@@ -547,5 +548,110 @@ void game::simulation::CFerryShip::ReportSubkindCounts(uint32_t flag)
 void CC_THISCALL S4R_CFerryShip_ReportSubkindCounts(game::simulation::CFerryShip *self, uint32_t flag)
 {
     self->ReportSubkindCounts(flag);
+    S4R_NO_TAIL_JUMP();
+}
+
+/* 0x4653E0 (thiscall, no arguments; ret 0; CFerryShip vtable slot 36): StepWalkerAndEntries (the name is a guess). The head is
+   CShip's timer step (0x467730): when the timer plus 20 is below the clock, FindNearbyMarkedObject runs, a found id goes to
+   AddHealthStep, and the timer becomes the clock. When the flag SelectedAux (0x400) is set, virtual slot 37 runs with 1. The kind
+   byte then picks the walker work: 6 calls the walker's slot 3 with the position and AdvanceWalkResult(result, 1); 0x11 and 0x1B
+   (0x1B first runs StepRecordRing) call the walker's slot 4 with the position and 0, then AdvanceWalkResult(result, 0). The
+   original pushes one more value for these walker calls: slot 3 pops only its position, slot 4 pops two of its three values, so
+   the extra value stays on the stack and is the flag that AdvanceWalkResult reads. It is passed here as that flag.
+   Then, when OutOfAction (0x4000000) is clear, the kind byte is compared with the dword at +0xD0: equal stores it; with +0xD0 = 6
+   0x466100 (thiscall, not rebuilt) runs; a kind other than 6 then stores the kind. Kind 6 walks the entries (24 bytes each, the
+   count re-read each step): a live entry (count above zero, flag clear) gets its handle from the table at 0x738A4C (by its object
+   id) and its object by RTTI (IMovingEntity). Without an object the entry's id goes to virtual slot 16 and the entry is spent and
+   the function ends without the store. With an object, a CEntityEvent (event 7, data0 = this's word at +8) goes to its slot 20
+   and this's slot 16 gets the object's word at +8; the entry is then spent (count and the marked byte cleared) and the counter
+   at +0xC4 goes down by its count times 5 (kind 4 with subkind 4 or 5) or 1. The end runs 0x466C70 (the compact) and stores the
+   kind into +0xD0. The SEH frame of the original (no catch block) is not reproduced. */
+void game::simulation::CFerryShip::StepWalkerAndEntries()
+{
+    const uint32_t clock = static_cast<uint32_t>(game::CGameClock::Instance().GetTick());
+    const uint32_t timer = timerA4;
+    if (timer + 0x14u < clock) {
+        const uint32_t id = FindNearbyMarkedObject();
+        if (id != 0)
+            AddHealthStep(id);
+        timerA4 = clock;
+    }
+    if (HasFlag(ObjectFlags::SelectedAux))
+        ((void(CC_THISCALL *)(void *, uint32_t))VFUNC(this, 37))(this, 1u);
+
+    const uint8_t kind = kindByte;
+    if (kind == 6) {
+        const uint32_t pos = static_cast<uint32_t>(static_cast<int>(this->pos));
+        const uint32_t result = ((uint32_t(CC_THISCALL *)(void *, uint32_t))VFUNC(walker, 3))(walker, pos);
+        AdvanceWalkResult(result, 1u);
+    } else if (kind == 0x11 || kind == 0x1B) {
+        if (kind == 0x1B)
+            StepRecordRing();
+        const uint32_t pos = static_cast<uint32_t>(static_cast<int>(this->pos));
+        const uint32_t result = ((uint32_t(CC_THISCALL *)(void *, uint32_t, uint32_t))VFUNC(walker, 4))(walker, pos, 0u);
+        AdvanceWalkResult(result, 0u);
+    }
+
+    if (HasFlag(ObjectFlags::OutOfAction))
+        return;
+    const uint32_t previous = dwordD0;
+    if (static_cast<uint32_t>(kindByte) == previous) {
+        dwordD0 = kindByte;
+        return;
+    }
+    if (previous == 6)
+        ((void(CC_THISCALL *)(void *))0x00466100u)(this);
+    if (kindByte != 6) {
+        dwordD0 = kindByte;
+        return;
+    }
+
+    using Slot16Fn = void(CC_THISCALL *)(void *, uint32_t);
+    using Slot20Fn = void(CC_THISCALL *)(void *, void *);
+    for (uint32_t i = 0;; ++i) {
+        FerryEntry *const first = entries.first;
+        if (first == nullptr)
+            break;
+        const int32_t count = static_cast<int32_t>(reinterpret_cast<uint8_t *>(entries.last) - reinterpret_cast<uint8_t *>(first)) / 24;
+        if (i >= static_cast<uint32_t>(count))
+            break;
+        FerryEntry *const entry = first + i;
+        if (entry->count <= 0 || entry->flag != 0)
+            continue;
+        const uint32_t handle = reinterpret_cast<const uint32_t *>(kHandleByKey)[entry->objectId];
+        if (handle == 0)
+            return;
+        void *const object = reinterpret_cast<RtDynamicCastFn>(kRtDynamicCast)(
+            reinterpret_cast<void *>(static_cast<uintptr_t>(handle)), 0, reinterpret_cast<const void *>(kTypeIEntity),
+            reinterpret_cast<const void *>(kTypeIMovingEntity), 0);
+        if (object == nullptr) {
+            reinterpret_cast<Slot16Fn>(VFUNC(this, 16))(this, entry->objectId);
+        } else {
+            game::tasks::CEntityEvent ev;
+            ev.vtbl = ENTITY_EVENT_VTBL;
+            ev.event = 7;
+            ev.type = 0;
+            ev.data0 = *reinterpret_cast<const uint16_t *>(reinterpret_cast<const uint8_t *>(this) + 8);
+            ev.data1 = 0;
+            ev.data2 = 0;
+            reinterpret_cast<Slot20Fn>(VFUNC(object, 20))(object, &ev);
+            const uint32_t objectWord = *reinterpret_cast<const uint16_t *>(static_cast<const uint8_t *>(object) + 8);
+            reinterpret_cast<Slot16Fn>(VFUNC(this, 16))(this, objectWord);
+        }
+        /* the entry is spent: its counter goes down (kind 4 with subkind 4 or 5 counts five times) */
+        const uint32_t factor = (entry->kind == 4 && (entry->subkind == 4 || entry->subkind == 5)) ? 5u : 1u;
+        dwordC4 -= static_cast<uint32_t>(entry->count) * factor;
+        entry->count = 0;
+        entry->marked = 0;
+        if (object == nullptr)
+            return;
+    }
+    ((void(CC_THISCALL *)(void *))kFerryCompact)(this);
+    dwordD0 = kindByte;
+}
+
+void CC_THISCALL S4R_CFerryShip_StepWalkerAndEntries(game::simulation::CFerryShip *self)
+{
+    self->StepWalkerAndEntries();
     S4R_NO_TAIL_JUMP();
 }

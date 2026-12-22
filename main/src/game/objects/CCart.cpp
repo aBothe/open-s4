@@ -61,6 +61,8 @@
 #include "game/objects/DrawRecord.hpp"
 #include "game/CGameClock.hpp"
 #include "game/objects/CCart.hpp"
+#include "game/objects/CWheeler.hpp"
+#include "msvc6_stream.h"
 #include "game/EntityConstants.hpp"
 #include "game/tasks/CEntityEvent.hpp"
 #include "game/objects/CBuilding.hpp"
@@ -1806,5 +1808,109 @@ CC_THISCALL void S4R_CCart_Slot37(game::simulation::CCart *self, uint8_t flag)
 CC_THISCALL void S4R_CCart_Slot40(game::simulation::CCart *self)
 {
     self->Slot40();
+    S4R_NO_TAIL_JUMP();
+}
+
+namespace game::simulation {
+
+namespace {
+
+/* the items of the dump: each is written as ' ' value ' ' (the original's chain of operator<< calls). The value is passed in
+   the type of the import the original calls: int (the H import), unsigned short (G), unsigned (I) or bool (OutBoolByte, the
+   dword pushed as it is, its low byte the bool). */
+void DumpInt(msvc6::OStream &os, int value)
+{
+    os << ' ' << value << ' ';
+}
+
+void DumpUnsigned(msvc6::OStream &os, unsigned value)
+{
+    os << ' ' << value << ' ';
+}
+
+void DumpWord(msvc6::OStream &os, uint16_t value)
+{
+    os << ' ' << value << ' ';
+}
+
+void DumpBool(msvc6::OStream &os, uint32_t value)
+{
+    os << ' ';
+    os.OutBoolByte(value) << ' ';
+}
+
+} /* namespace */
+
+/* 0x460280 (thiscall, one argument: the stream; ret 4; virtual slot 1): the debug dump of a cart (the layout is in CCart.hpp).
+   The original's EH frame is not reproduced: no try block, and its one unwind action (0x460270) is a bare ret. */
+void CCart::Dump(msvc6::OStream &os)
+{
+    reinterpret_cast<CWheeler *>(this)->Write(os);
+    DumpUnsigned(os, 2u);
+    DumpInt(os, counterD0);
+    DumpInt(os, counterD1);
+    DumpInt(os, counterD2);
+    DumpInt(os, counterD3);
+    DumpBool(os, directDamageD4);
+    DumpBool(os, sectorMatchD5);
+    DumpInt(os, planByteD6);
+    DumpInt(os, padD7[0]);                      /* +0xD7 */
+    /* +0xDC: a dword across the pad bytes D7..DF (read as the original's dword load) */
+    DumpInt(os, *reinterpret_cast<const int32_t *>(&padD7[0xDC - 0xD7]));
+    DumpInt(os, byte74);
+    DumpInt(os, count75);
+    DumpInt(os, byte76);
+    DumpInt(os, count77);
+    DumpWord(os, word78);
+    DumpWord(os, word7A);
+    DumpWord(os, word7C);
+    DumpWord(os, word7E);
+    DumpWord(os, word80);
+    /* the float writes its own separators (' ' float ' '); its bits are the float's, not its value */
+    os.OutFloatBits(*reinterpret_cast<const uint32_t *>(&progressScale));
+    DumpBool(os, flag128);
+    DumpBool(os, pad129);
+    DumpBool(os, flag12A);
+    DumpInt(os, field12C);
+    DumpInt(os, objectIdA);
+    DumpInt(os, objectIdB);
+    DumpInt(os, pending138);
+    DumpInt(os, lastKind);
+    /* the garrison slots: the count (the byte of (last - first) / 0x10), then word0, flag4 (bool), word8, wordC */
+    const uint8_t slotCount = static_cast<uint8_t>(garrisonSlots.Size());
+    DumpInt(os, slotCount);
+    for (unsigned i = 0; i < slotCount; ++i) {
+        const game::garrison::CGarrisonSlot &slot = garrisonSlots.first[i];
+        DumpInt(os, static_cast<int>(slot.word0));
+        DumpBool(os, slot.flag4);
+        DumpInt(os, static_cast<int>(slot.word8));
+        DumpInt(os, static_cast<int>(slot.wordC));
+    }
+    /* the garrison plans: the count (the byte of (last - first) / 0x14), then word0 to word3, all ints */
+    const uint8_t planCount = static_cast<uint8_t>(garrisonPlans.Size());
+    DumpInt(os, planCount);
+    for (unsigned i = 0; i < planCount; ++i) {
+        const game::garrison::CGarrisonPlan &plan = garrisonPlans.first[i];
+        DumpInt(os, static_cast<int>(plan.word0));
+        DumpInt(os, static_cast<int>(plan.word1));
+        DumpInt(os, static_cast<int>(plan.word2));
+        DumpInt(os, static_cast<int>(plan.word3));
+    }
+    DumpUnsigned(os, 12u);
+    DumpUnsigned(os, 6u);
+    for (unsigned i = 0; i < kGoodsSlotCount; ++i) {
+        DumpInt(os, goods[i].kind);
+        DumpInt(os, goods[i].count);
+        DumpInt(os, goods[i].spare);
+    }
+    DumpBool(os, flag13D);
+}
+
+} /* namespace game::simulation */
+
+/* the hook entry of CCart::Dump (0x460280, thiscall, one argument; ret 4; virtual slot 1) */
+CC_THISCALL void S4R_CCart_Dump(game::simulation::CCart *self, msvc6::OStream *stream)
+{
+    self->Dump(*stream);
     S4R_NO_TAIL_JUMP();
 }

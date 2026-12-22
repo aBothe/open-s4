@@ -66,6 +66,16 @@ public:
        returns the role's answer. The name is a guess. */
     uint32_t RoleSlot14ForSettler(int arg);
 
+    /* the three tail-jump thunks below (0x4533E0, 0x4533F0, 0x453430; thiscall, no arguments; ret 0). Each loads the role
+       (+0x64) into ecx and jumps to the role's virtual slot, so the callee's ret and eax are the thunk's. The callees are
+       the same in the five role classes (see CSettler.cpp), all of them ret 0. */
+    /* 0x4533E0 (virtual slot 29): the role's virtual slot 19 (0x444AC0 in the base, which sets only al) */
+    uint32_t RoleSlot19();
+    /* 0x453430 (virtual slot 30): the role's virtual slot 22 (0x444AD0 in the base: xor eax, eax) */
+    uint32_t RoleSlot22();
+    /* 0x4533F0 (virtual slot 21): the role's virtual slot 23 (0x444AE0 in the base; 0x452D90 in CPioneerRole, mov ax, [ecx+2Ch]) */
+    uint32_t RoleSlot23();
+
     /* 0x453FB0 (thiscall, two stack arguments: the goal, a task list (or null), and the word for +0x48; ret 8; void; virtual
        slot 28): the goal setter. Nothing when the flag 0x4000000 (OutOfAction) is set. With a goal: +0x48 gets the word, +0x58
        the list, +0x5C the list's first task (the sentinel's next), and the role's slot 10 (LogicStep) runs. Without one: the
@@ -149,6 +159,9 @@ uint32_t CC_THISCALL S4R_CSettler_RoleSlot24(game::simulation::CSettler *self, i
 uint32_t CC_THISCALL S4R_CSettler_RoleSlot25(game::simulation::CSettler *self, int arg); /* 0x453410 */
 uint32_t CC_THISCALL S4R_CSettler_RoleSlot26(game::simulation::CSettler *self, int arg); /* 0x453420 */
 uint32_t CC_THISCALL S4R_CSettler_RoleSlot14ForSettler(game::simulation::CSettler *self, int arg); /* 0x453450 */
+uint32_t CC_THISCALL S4R_CSettler_RoleSlot19(game::simulation::CSettler *self); /* 0x4533E0 (slot 29) */
+uint32_t CC_THISCALL S4R_CSettler_RoleSlot22(game::simulation::CSettler *self); /* 0x453430 (slot 30) */
+uint32_t CC_THISCALL S4R_CSettler_RoleSlot23(game::simulation::CSettler *self); /* 0x4533F0 (slot 21) */
 void CC_THISCALL S4R_CSettler_SetGoal(game::simulation::CSettler *self, game::tasks::EntityTaskList *goal, unsigned word); /* 0x453FB0 */
 int32_t CC_THISCALL S4R_CSettler_ReleaseKindFlag(game::simulation::CSettler *self, int roleKind, int value); /* 0x454720 */
 uint32_t CC_THISCALL S4R_CSettler_KindObjectId(game::simulation::CSettler *self, int roleKind); /* 0x454760 */

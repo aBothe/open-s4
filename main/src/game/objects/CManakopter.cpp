@@ -7,7 +7,9 @@
  */
 #include "s4.h"
 #include "game/objects/CManakopter.hpp"
+#include "game/objects/IFlyingEntity.hpp"
 #include "game/objects/ObjectIdList.hpp"
+#include "msvc6_stream.h"
 #include "game/simulation/CLogic.hpp"
 #include "game/simulation/CMapObjectMgr.hpp"
 #include "game/simulation/CObjectList.hpp"
@@ -236,5 +238,44 @@ void CManakopter::Delete()
 CC_THISCALL void S4R_CManakopter_Delete(game::simulation::CManakopter *self)
 {
     self->Delete();
+    S4R_NO_TAIL_JUMP();
+}
+
+namespace game::simulation {
+
+static_assert(sizeof(CManakopter::SettlerEntry) == 12, "the settler list entries are 12 bytes");
+
+/* 0x46FAF0 (thiscall, one argument: the stream; ret 4; virtual slot 1): the debug dump (see CManakopter.hpp). The writes are
+   the original's operator<< calls, each item as ' ' value ' '. The count is the number of settler entries (signed division of
+   the list's byte span by 12) and is written unsigned; the entries are written as int. */
+void CManakopter::Dump(msvc6::OStream &os)
+{
+    reinterpret_cast<IFlyingEntity *>(this)->Dump(os);
+    os << ' ' << 2u << ' ';
+    const int entryCount = listBegin ? static_cast<int>(listEnd - listBegin) : 0;
+    os << ' ' << static_cast<unsigned>(entryCount) << ' ';
+    for (int i = 0; i < entryCount; ++i) {
+        const SettlerEntry &entry = listBegin[i];
+        os << ' ' << static_cast<int>(entry.serial) << ' ';
+        os << ' ' << static_cast<int>(entry.id) << ' ';
+        os << ' ' << static_cast<int>(entry.field08) << ' ';
+    }
+    os << ' ' << eventValue70 << ' ';
+    os << ' ' << eventValue74 << ' ';
+    os << ' ' << static_cast<int>(field78) << ' ';
+    os << ' ' << static_cast<int>(field7C) << ' ';
+    os << ' ' << static_cast<int>(field80) << ' ';
+    os << ' ' << static_cast<int>(field84) << ' ';
+    os << ' ' << static_cast<int>(field88) << ' ';
+    os << ' ' << static_cast<int>(soundHandle8C) << ' ';
+    os << ' ' << static_cast<int>(soundHandle90) << ' ';
+}
+
+} /* namespace game::simulation */
+
+/* the hook entry of CManakopter::Dump (0x46FAF0, thiscall, one argument; ret 4; virtual slot 1) */
+void CC_THISCALL S4R_CManakopter_Dump(game::simulation::CManakopter *self, msvc6::OStream *stream)
+{
+    self->Dump(*stream);
     S4R_NO_TAIL_JUMP();
 }

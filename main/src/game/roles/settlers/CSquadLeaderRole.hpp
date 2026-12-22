@@ -43,8 +43,8 @@ public:
        address, as CSaboteurRole does), then +0x70 = -1 and +0x64, +0x68, +0x6C = 0. The name BeginWalk is a guess from the callee. */
     void BeginWalk(game::simulation::ObjectBase *settler);
 
-    /* 0x45D340 (thiscall, one argument: the settler; ret 4): virtual slot 7 of the primary vtable. Calls the shared 0x45B8C0 by its
-       address with the settler, then, unless the mixin's byte +0x38 (its mode) is 0 while +0x70 is above 0, +0x70 takes the
+    /* 0x45D340 (thiscall, one argument: the settler; ret 4): virtual slot 7 of the primary vtable. Calls CSoldierRole::Slot7 (0x45B8C0)
+       with the settler, then, unless the mixin's byte +0x38 (its mode) is 0 while +0x70 is above 0, +0x70 takes the
        settler's position dword (+0x18). The name is a guess. */
     void UpdateField70(game::simulation::ObjectBase *settler);
 

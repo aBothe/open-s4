@@ -8,6 +8,8 @@
 #include "game/objects/ObjectBase.hpp"
 #include "game/objects/ObjectIdList.hpp"
 
+namespace msvc6 { class OStream; }
+
 namespace game::simulation {
 
 class CManakopter : public ObjectBase {
@@ -32,9 +34,19 @@ public:
     uint8_t      pad6C[0x70 - 0x6C];
     uint32_t     eventValue70;  /* +0x70: the argument of the event sender's slot 9 in Delete (meaning not known) */
     uint32_t     eventValue74;  /* +0x74: the argument of the event sender's slot 9 in Delete (meaning not known) */
-    uint8_t      pad78[0x8C - 0x78];
+    uint32_t     field78;       /* +0x78: not named yet (the debug dump writes it as an int) */
+    uint32_t     field7C;       /* +0x7C: not named yet (the debug dump writes it as an int) */
+    uint32_t     field80;       /* +0x80: not named yet (the debug dump writes it as an int) */
+    uint32_t     field84;       /* +0x84: not named yet (the debug dump writes it as an int) */
+    uint32_t     field88;       /* +0x88: not named yet (the debug dump writes it as an int) */
     uint32_t     soundHandle8C; /* +0x8C: the sound that Delete stops second (CSoundManager::StopSample) */
     uint32_t     soundHandle90; /* +0x90: the sound that Delete stops first (CSoundManager::StopSample) */
+
+    /* 0x46FAF0 (thiscall, one argument: the stream; ret 4; virtual slot 1): the debug dump. IFlyingEntity::Dump (0x46EB10, called on
+       this) first, then ' ' 2u ' ', the count of the settler list (unsigned; 12-byte entries from +0x64 to +0x68), each entry
+       (serial, id, field08 as int), then +0x70 and +0x74 (unsigned) and the dwords +0x78, +0x7C, +0x80, +0x84, +0x88, +0x8C and
+       +0x90 (int). Each item is written as ' ' value ' '. */
+    void Dump(msvc6::OStream &stream);
 
     /* 0x46FD40 (thiscall, no arguments; ret 0): virtual slot 4 of CManakopter 0x5CBBE4, the delete step (the name is a guess).
        Traces "Manakopter: Delete for %i called!" with the id, then walks the settler list from its last entry: a settler (kind 1)
@@ -102,6 +114,7 @@ static_assert(sizeof(CManakopter::SettlerEntry) == 0x0C, "a settler entry is 12 
 
 /* the hook entries (thiscall; ret 0 and ret 4) */
 CC_THISCALL void S4R_CManakopter_Delete(game::simulation::CManakopter *self); /* 0x46FD40, ret 0 */
+void CC_THISCALL S4R_CManakopter_Dump(game::simulation::CManakopter *self, msvc6::OStream *stream); /* 0x46FAF0 (slot 1), ret 4 */
 CC_THISCALL uint32_t S4R_CManakopter_TypeId(game::simulation::CManakopter *self);
 CC_THISCALL int S4R_CManakopter_ReturnZero(game::simulation::CManakopter *self);
 void CC_THISCALL S4R_CManakopter_Slot16(game::simulation::CManakopter *self, uint32_t arg);

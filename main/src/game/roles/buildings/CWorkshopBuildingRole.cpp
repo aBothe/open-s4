@@ -31,6 +31,103 @@ namespace game {
 namespace roles {
 namespace buildings {
 
+/* 0x443110 (thiscall, one argument: the object; ret 4): virtual slot 3, the state machine. The EH frame of the original (fs:[0],
+   handler 0x5B3148, no catch block) is not reproduced: it only unwinds plain locals. Selected objects get slot 22 with the flag 1
+   first. The states (the byte +0x04 of the role):
+   1: slot 30 (obj): true makes the state 3, false registers the object with 0x1F.
+   2: byte +0x05 is compared (unsigned) with the entry's byte +0x1E0: above it, +0x05 = 0, the state 3 and RegisterForLogicUpdate(1);
+      else +0x05 is incremented and RegisterForLogicUpdate(0x0E).
+   3: needs byte +0x1D and the object's Bit12, else 0x1F. Then:
+      field17E == 0 (no producer yet): 0x443400 (the role's check) and 0x443460 (obj, field17C) must pass, else 0x1F. The out pair
+         (0x4434B0 on obj) and the kind of the object (0x4434F0, stdcall) go to 0x46BD00 (ecx 0x731EF8; the pair, the player, field17C,
+         the kind and 1) which gives a 16-bit id into field17E. When it is zero, 0x1F. Else 0x443370 (field17C, -1), then 0x1F.
+      field17E != 0: for each of the entry's count (signed byte +0x39) kinds (signed byte at +0x3E + 16 * i): the holder (field17E)
+         must have IsCounterPending(kind); the id of the kind (slot 14) gives a building whose byte +0x45 is above its byte +0x46 (unsigned):
+         then the target gets slot 20 {4, 0, 0, the byte at +0x2C4 + i, field17E} and slot 18 (obj, 1) runs, and the step ends.
+         After the loop: when the holder has no bit 0x1000000, field17E = 0; then 0x1F.
+   Other values of the switch do nothing. */
+void game::roles::buildings::CWorkshopBuildingRole::Step(game::simulation::ObjectBase *obj)
+{
+    if (obj->HasFlag(ObjectFlags::Selected))
+        reinterpret_cast<void (CC_THISCALL *)(void *, void *, int)>(VFUNC(this, 22))(this, obj, 1);
+
+    switch (active) {
+    case 1:
+        if (reinterpret_cast<bool (CC_THISCALL *)(void *, void *)>(VFUNC(this, 30))(this, obj))
+            active = 3;
+        else
+            obj->RegisterForLogicUpdate(0x1F);
+        return;
+    case 2: {
+        const uint8_t limit = reinterpret_cast<const uint8_t *>(tableEntry)[0x1E0];
+        if (flag05 > limit) {
+            flag05 = 0;
+            active = 3;
+            obj->RegisterForLogicUpdate(1);
+        } else {
+            flag05 = static_cast<uint8_t>(flag05 + 1);
+            obj->RegisterForLogicUpdate(0x0E);
+        }
+        return;
+    }
+    case 3:
+        break;
+    default:
+        return;
+    }
+
+    if (byte1D == 0 || !obj->HasFlag(ObjectFlags::Bit12)) {
+        obj->RegisterForLogicUpdate(0x1F);
+        return;
+    }
+
+    if (field17E == 0) {
+        if (!reinterpret_cast<bool (CC_THISCALL *)(void *)>(0x00443400)(this)) {
+            obj->RegisterForLogicUpdate(0x1F);
+            return;
+        }
+        if (!reinterpret_cast<bool (CC_THISCALL *)(void *, void *, uint8_t)>(0x00443460)(this, obj, field17C)) {
+            obj->RegisterForLogicUpdate(0x1F);
+            return;
+        }
+        int32_t a = 0;
+        int32_t b = 0;
+        reinterpret_cast<void (CC_THISCALL *)(void *, void *, int32_t *, int32_t *)>(0x004434B0)(this, obj, &a, &b);
+        const uint32_t kind = reinterpret_cast<uint32_t (CC_STDCALL *)(void *)>(0x004434F0)(obj);
+        const uint32_t player = obj->Player();
+        const uint16_t result = reinterpret_cast<uint16_t (CC_THISCALL *)(void *, int32_t, int32_t, uint32_t, uint32_t, uint32_t, uint32_t)>(
+            0x0046BD00)(reinterpret_cast<void *>(0x00731EF8u), a, b, player, field17C, kind, 1u);
+        field17E = result;
+        if (result != 0)
+            reinterpret_cast<void (CC_THISCALL *)(void *, uint32_t, int32_t)>(0x00443370)(this, field17C, -1);
+        obj->RegisterForLogicUpdate(0x1F);
+        return;
+    }
+
+    const uint8_t *entry = reinterpret_cast<const uint8_t *>(tableEntry);
+    const int32_t count = static_cast<int8_t>(entry[0x39]);
+    for (int32_t i = 0; i < count; ++i) {
+        const uint32_t kind = static_cast<uint32_t>(static_cast<int8_t>(entry[0x3E + 16 * i]));
+        game::simulation::ObjectBase *holder = game::simulation::CObjectList::Instance()[field17E];
+        if (!static_cast<game::simulation::CVehicle *>(holder)->IsCounterPending(kind))
+            continue;
+        const uint32_t id = reinterpret_cast<uint32_t (CC_THISCALL *)(void *, uint32_t)>(VFUNC(this, 14))(this, kind);
+        auto *building = static_cast<game::simulation::CBuilding *>(game::simulation::CObjectList::Instance()[id]);
+        if (static_cast<uint8_t>(building->byte45) > static_cast<uint8_t>(building->word46)) {
+            const uint8_t dataByte = (*reinterpret_cast<const uint8_t *const *>(entry + 0x2C4))[i];   /* +0x2C4: a pointer to the values */
+            game::tasks::CEntityEvent event = {ENTITY_EVENT_VTBL, 4, 0, 0, dataByte, field17E};
+            game::simulation::ObjectBase *target = game::simulation::CObjectList::Instance()[targetId];
+            reinterpret_cast<void (CC_THISCALL *)(void *, void *)>(VFUNC(target, 20))(target, &event);
+            reinterpret_cast<void (CC_THISCALL *)(void *, void *, int)>(VFUNC(this, 18))(this, obj, 1);
+            return;
+        }
+    }
+
+    if (!game::simulation::CObjectList::Instance()[field17E]->HasFlag(ObjectFlags::Bit24))
+        field17E = 0;
+    obj->RegisterForLogicUpdate(0x1F);
+}
+
 /* 0x443630 (thiscall, two arguments: the object and the out block; ret 8): virtual slot 5. The base step (slot 4) on the
    object; the building image (0x586370, the job counters at +0x4C; the job is the object's byte +0x44, whose meaning is not
    known); the group record's byte (the table 0x7D19C4) at out+0x2CB; the level image (StoreLevelImage, when the level is not
@@ -417,6 +514,12 @@ void game::roles::buildings::CWorkshopBuildingRole::Slot6(game::simulation::Obje
 CC_THISCALL void S4R_CWorkshopBuildingRole_Slot6(game::roles::buildings::CWorkshopBuildingRole *self, game::simulation::ObjectBase *obj)
 {
     self->Slot6(obj);
+    S4R_NO_TAIL_JUMP();
+}
+
+CC_THISCALL void S4R_CWorkshopBuildingRole_Step(game::roles::buildings::CWorkshopBuildingRole *self, game::simulation::ObjectBase *obj)
+{
+    self->Step(obj);
     S4R_NO_TAIL_JUMP();
 }
 

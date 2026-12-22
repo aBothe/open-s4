@@ -4,8 +4,9 @@
    0x44BA70), the state switch (slot 7, 0x44BB70), the task creation (slot 5, 0x44BAC0), the release (slot 16, 0x44BAF0) and the type id (slot 18, 0x44B620).
    The stream constructor 0x44B730 (Load) is rebuilt too (the list and the entries via the shared helpers of ISettlerRole.hpp).
    Also rebuilt: the debug dump (slot 1, 0x44B880).
-   Also rebuilt: the goal handler (slot 14, 0x44C040; the EH frame is not reproduced: none in that function).
-   Still the original code: the logic step (slot 10, 0x44BCD0), the destructor body 0x44B660 (called by address by the scalar deleting destructor, slot 2, 0x44B640, which is rebuilt),
+   Also rebuilt: the goal handler (slot 14, 0x44C040; the EH frame is not reproduced: none in that function) and the logic step
+   (slot 10, 0x44BCD0; the EH frame of the original is not reproduced: it only guards the job object's allocation).
+   Still the original code: the destructor body 0x44B660 (called by address by the scalar deleting destructor, slot 2, 0x44B640, which is rebuilt),
    the global name (slot 0, 0x44B630). */
 #ifndef S4R_CGARDENERROLE_HPP
 #define S4R_CGARDENERROLE_HPP
@@ -75,6 +76,11 @@ public:
        selects the case (7, 13, 17, 24, 25; the others are the default, traced and registered for one logic step). */
     void HandleEvent(game::simulation::ObjectBase *settler, game::roles::RoleEvent *ev);
 
+    /* 0x44BCD0 (thiscall, one argument: the settler; ret 4; virtual slot 10): the logic step. WalkCheck (0x452F40) first, then
+       SetCursor (0x459020); the state (+4, minus 7) selects the case: 7 and 10 walk to the next position, 13 the funghi, 16 the
+       wait, 17 a random goal, 24 the object's slot 32, 31 the step count; the others trace "TakeJob unknown task". */
+    void LogicUpdate(game::simulation::ObjectBase *settler);
+
     /* 0x44B640 (thiscall, one argument: the flags; ret 4; returns this): virtual slot 2, the scalar deleting destructor. Its body
        0x44B660 is still the original (EH frame, called by address); the object is freed only when bit 0 of the flags is set. */
     CGardenerRole *ScalarDeleting(unsigned flags);
@@ -130,5 +136,6 @@ void CC_THISCALL S4R_CGardenerRole_HandleEvent(game::roles::settlers::CGardenerR
 int32_t CC_THISCALL S4R_CGardenerRole_ReturnGlobal6299FC(game::roles::settlers::CGardenerRole *self);
 game::roles::settlers::CGardenerRole *CC_THISCALL S4R_CGardenerRole_ScalarDeleting(game::roles::settlers::CGardenerRole *self, unsigned flags); /* 0x44B640 */
 void CC_THISCALL S4R_CGardenerRole_Dump(game::roles::settlers::CGardenerRole *self, void *stream); /* 0x44B880, ret 4 */
+void CC_THISCALL S4R_CGardenerRole_LogicUpdate(game::roles::settlers::CGardenerRole *self, game::simulation::ObjectBase *settler); /* 0x44BCD0, ret 4 */
 
 #endif

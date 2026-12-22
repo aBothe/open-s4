@@ -82,6 +82,10 @@ public:
        through its slot 20, then this's slot 16 gets the object's word +8. At the end the entries are emptied (last = first) and
        ReleaseObjectTasks (0x469C70) runs. The SEH frame of the original (no catch block) is not reproduced. */
     void ApplyEntries();
+    /* 0x4653E0 (thiscall, no arguments; ret 0; virtual slot 36): StepWalkerAndEntries (the name is a guess). The timer step of
+       CShip (0x467730), then ReportSubkindCounts(1) when SelectedAux is set, the walker step by the kind byte (6, 0x11, 0x1B), and,
+       for kind 6 and a clear OutOfAction flag, the entries walk (see the .cpp). The SEH frame (no catch) is not reproduced. */
+    void StepWalkerAndEntries();
     /* 0x465820 (thiscall, one argument: the key; ret 4; virtual slot 31): EraseEntry (the name is a guess). The last entry whose key
        equals the argument is found. Then the dword at +0xCC is cleared, a CEntityEvent (event 0x11, type 0xD, data1 = pos) goes to
        this's slot 20, the counter at +0xC4 is lowered by the entry's count times 5 (kind 4 with subkind 4 or 5) or 1, and the first
@@ -128,6 +132,7 @@ int32_t CC_THISCALL S4R_CFerryShip_SearchNeighbourCells(game::simulation::CFerry
 uint32_t CC_THISCALL S4R_CFerryShip_PickNearbyCell(game::simulation::CFerryShip *self, uint32_t unused, uint32_t id);
 void CC_THISCALL S4R_CFerryShip_ProcessEntries(game::simulation::CFerryShip *self); /* 0x4659C0 (thiscall, ret 0) */
 void CC_THISCALL S4R_CFerryShip_ApplyEntries(game::simulation::CFerryShip *self); /* 0x465680 (thiscall, ret 0; slot 4) */
+void CC_THISCALL S4R_CFerryShip_StepWalkerAndEntries(game::simulation::CFerryShip *self); /* 0x4653E0 (thiscall, ret 0; slot 36) */
 void CC_THISCALL S4R_CFerryShip_EraseEntry(game::simulation::CFerryShip *self, uint32_t key); /* 0x465820 (thiscall, ret 4; slot 31) */
 void CC_THISCALL S4R_CFerryShip_ReportSubkindCounts(game::simulation::CFerryShip *self, uint32_t flag); /* 0x466500 (thiscall, ret 4; slot 37) */
 

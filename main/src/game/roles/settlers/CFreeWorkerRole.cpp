@@ -6,9 +6,9 @@
  *   the free worker role, partly rebuilt. Rebuilt and hooked: Construct (0x44A1D0, the factory's case 5: the base constructor, the vtable, the bytes +0x2C and +0x2D, the word +0x2E and the dwords +0x30 and +0x34 cleared, the last two not named yet), GlobalValue (0x44A210, slot 0), RoleId (0x44A200, slot 18), Unlink (0x44A510, slot 3), MakeWalker (0x44A550, slot 5), ClearWalk (0x44A520, slot 11), the scalar deleting destructor (0x44A220, slot 2). Also rebuilt and hooked: HandleEvent (0x44B0E0, slot 14) and Release (0x44B330, slot 16). Original: the dump (slot 1, 0x44A3A0), the load constructor (0x44A240), the logic step (0x44A580, slot 7), slots 8 (0x44AA70) and 10 (0x44AB80). Checked: checkrets 2124 hooks, 0 mismatches; seed traces identical with the constructor hook on and off for romans1, vikings1 and mayans1 (7/7 each in the menu route; the fast route 6/6 each).
  */
 
-/* CFreeWorkerRole.cpp - CFreeWorkerRole (CFreeWorkerRole.hpp), partial: 0x44A210, 0x44A200, 0x44A510, 0x44A550, 0x44A520, 0x44B0B0.
+/* CFreeWorkerRole.cpp - CFreeWorkerRole (CFreeWorkerRole.hpp), partial: 0x44A210, 0x44A200, 0x44A510, 0x44A550, 0x44A520, 0x44B0B0, 0x44A580 (StateSwitch, slot 7).
    Not rebuilt yet: the dump (0x44A3A0, slot 1), the load constructor (0x44A240),
-   the logic step (0x44A580, slot 7), 0x44AA70 (slot 8), 0x44AB80 (slot 10). HandleEvent (0x44B0E0) and Release (0x44B330)
+   0x44AA70 (slot 8), 0x44AB80 (slot 10). HandleEvent (0x44B0E0) and Release (0x44B330)
    are rebuilt below. */
 #include "game/roles/SettlerRoleId.hpp"
 #include "s4.h"
@@ -23,6 +23,7 @@
 #include "game/simulation/CPileManager.hpp"
 #include "game/objects/CBuilding.hpp"
 #include "game/objects/CDecoObject.hpp"
+#include "game/objects/CPile.hpp"
 #include "game/objects/BuildOverRule.hpp"
 
 /* the role id of the free worker (the value of slot 18) */
@@ -203,6 +204,207 @@ uint8_t CFreeWorkerRole::Release(game::simulation::ObjectBase *settler, int valu
     return ReleaseBase(settler, value);
 }
 
+namespace {
+
+/* 0x44A190 (cdecl, the text and the settler; ret 0): the log line of a logic step of a settler that is not registered. The
+   line is "%s %u" with the text and the settler's id (word +8), unless the settler's flag 0x20000000 is set. */
+void LogNotRegistered(const char *text, game::simulation::ObjectBase *settler)
+{
+    if ((static_cast<uint32_t>(settler->flags) & 0x20000000u) == 0)
+        S4R_Trace("%s %u", text, static_cast<unsigned>(settler->id));
+}
+
+/* the step amount of the countdown states: the frames when the duration (signed) is above them, else the duration's byte */
+uint8_t StepAmount(int8_t duration, uint8_t frames)
+{
+    if (static_cast<int>(duration) > static_cast<int>(frames))
+        return frames;
+    return static_cast<uint8_t>(duration);
+}
+
+/* the cell flag byte (0x681CF0 + y * width + x) of a packed position (x the low word, y the high word, signed) loses bit 0x20 */
+void ClearCellBit20(int packed)
+{
+    const int32_t width = GAME_VAR(int32_t, 0x006829A8);
+    uint8_t *flags = GAME_VAR(uint8_t *, 0x00681CF0);
+    const int x = packed & 0xFFFF;
+    const int y = packed >> 16;
+    flags[y * width + x] = static_cast<uint8_t>(flags[y * width + x] & 0xDF);
+}
+
+}
+
+/* 0x44A580 (thiscall, one argument: the settler; ret 4; virtual slot 7). The check (slot 31, 0x459750 = CheckGoal) runs first and
+   ends the step when it is false; then WalkStep (0x458CE0). The state (+4, signed) selects the case of the original's jump table
+   (9 entries): 0 GoVirtual (0x44A9E6), 1 and 16 the countdown with the cell release (0x44A8D6), 2 the release step (0x44A935),
+   4 and 21 PutGood (0x44A5CF), 5 and 22 GetGood (0x44A63F), 6 the base step (0x44A5BC), 13 and 30 ResourceGather (0x44A6C0),
+   25 Plant (0x44A80D), 28 and 29 Work (0x44A944); the other states and the states outside 0..30 do nothing (the default). The
+   EH frame: none in this function. */
+void CFreeWorkerRole::StateSwitch(game::simulation::ObjectBase *settler)
+{
+    if (!CheckGoal(settler))
+        return;
+    WalkStep(settler);
+
+    const int st = static_cast<int>(static_cast<int8_t>(state));
+    if (static_cast<unsigned>(st) > 0x1E)
+        return;
+
+    switch (st) {
+    case 0: {                               /* 0x44A9E6: GoVirtual */
+        duration = static_cast<int8_t>(static_cast<uint8_t>(duration) + 0xF7);
+        if (duration > 0)
+            settler->RegisterForLogicUpdate(9);
+        else
+            ReleaseStep(settler);
+        LogNotRegistered("LogicUpdateJob - GoVirtual - not registered settler", settler);
+        return;
+    }
+
+    case 1:
+    case 16: {                              /* 0x44A8D6: the countdown; the cell mark of the target is released when it runs out */
+        const uint8_t amount = StepAmount(duration, static_cast<uint8_t>(frames));
+        duration = static_cast<int8_t>(static_cast<uint8_t>(duration) - amount);
+        if (duration > 0) {
+            settler->RegisterForLogicUpdate(static_cast<int>(amount));
+            return;
+        }
+        const int pos = static_cast<int>(targetPos);
+        if (pos != 0)
+            ClearCellBit20(pos);
+        ReleaseStep(settler);
+        return;
+    }
+
+    case 2:                                 /* 0x44A935: the release step */
+        ReleaseStep(settler);
+        return;
+
+    case 4:
+    case 21: {                              /* 0x44A5CF: PutGood */
+        const int half = static_cast<int>(static_cast<uint8_t>(frames) >> 1);
+        duration = static_cast<int8_t>(static_cast<uint8_t>(duration) - static_cast<uint8_t>(half));
+        if (static_cast<int>(duration) < half) {
+            ReleaseStep(settler);
+            return;
+        }
+        game::simulation::ObjectBase *source = game::simulation::CObjectList::Instance()[word20];
+        void *role = static_cast<game::simulation::CBuilding *>(source)->role;
+        const uint32_t pileId = ((uint32_t (CC_THISCALL *)(void *, unsigned))VFUNC(role, 14))(role, static_cast<unsigned>(byte2C));
+        static_cast<game::simulation::CPile *>(game::simulation::CObjectList::Instance()[pileId])->AddAmount(1);
+        byte2C = 0;
+        settler->RegisterForLogicUpdate(half - 1);
+        LogNotRegistered("LogicUpdateJob - PutGood - not registered settler ", settler);
+        return;
+    }
+
+    case 5:
+    case 22: {                              /* 0x44A63F: GetGood */
+        const int half = static_cast<int>(static_cast<uint8_t>(frames) >> 1);
+        duration = static_cast<int8_t>(static_cast<uint8_t>(duration) - static_cast<uint8_t>(half));
+        if (static_cast<int>(duration) < half) {
+            ReleaseStep(settler);
+            LogNotRegistered("LogicUpdateJob - GetGood ready - not registered settler", settler);
+            return;
+        }
+        game::simulation::ObjectBase *obj = game::simulation::CObjectList::Instance()[word22];
+        const uint8_t got = ((uint8_t (CC_THISCALL *)(void *))VFUNC(obj, 15))(obj);
+        byte2C = got;
+        if (got >= 0x2B)
+            byte2C = 0;
+        if (byte2C != 0)
+            ((void (CC_THISCALL *)(void *, int))VFUNC(obj, 8))(obj, 1);
+        settler->RegisterForLogicUpdate(half);
+        LogNotRegistered("LogicUpdateJob - GetGood - not registered settler", settler);
+        return;
+    }
+
+    case 6:                                 /* 0x44A5BC: the base step */
+        MovingOf(settler).stepRemaining = 0;
+        BaseStep(settler);
+        return;
+
+    case 13:
+    case 30: {                              /* 0x44A6C0: ResourceGather */
+        const uint8_t amount = StepAmount(duration, static_cast<uint8_t>(frames));
+        duration = static_cast<int8_t>(static_cast<uint8_t>(duration) - amount);
+        if (duration > 0) {
+            settler->RegisterForLogicUpdate(static_cast<int>(amount));
+            LogNotRegistered("LogicUpdateJob - ResourceGather - not registered settler", settler);
+            return;
+        }
+        game::simulation::ObjectBase *obj = game::simulation::CObjectList::Instance()[word22];
+        uint8_t got = 0;
+        if (obj != nullptr) {
+            got = ((uint8_t (CC_THISCALL *)(void *))VFUNC(obj, 15))(obj);
+            if (got >= 0x2B)
+                got = 0;
+        }
+        byte2C = got;
+        const int pos = static_cast<int>(targetPos);
+        word22 = 0;
+        byte2D = 0;
+        if (pos >= 0)
+            ClearCellBit20(pos);
+        if (byte2C != 0) {
+            ((void (CC_THISCALL *)(void *, int))VFUNC(obj, 9))(obj, 1);
+            ReleaseStep(settler);
+            LogNotRegistered("LogicUpdateJob - ResourceGather - not registered settler", settler);
+            return;
+        }
+        S4R_Trace("FreeworkerRole: Could not get good! Race %d, Type %d",
+                  static_cast<int>(settler->Race()), static_cast<int>(settler->type));
+        targetPos = prevPos;
+        game::roles::GoalTable::Send(settler, settler->Race(),
+                                     game::roles::GoalTable::Word(game::roles::GoalTable::Entry(settler->Race(), settler->type), 0));
+        LogNotRegistered("LogicUpdateJob - ResourceGather - not registered settler", settler);
+        return;
+    }
+
+    case 25: {                              /* 0x44A80D: Plant */
+        const uint8_t amount = StepAmount(duration, static_cast<uint8_t>(frames));
+        duration = static_cast<int8_t>(static_cast<uint8_t>(duration) - amount);
+        if (duration > 0) {
+            settler->RegisterForLogicUpdate(static_cast<int>(amount));
+            LogNotRegistered("LogicUpdateJob - Plant - not registered settler ", settler);
+            return;
+        }
+        uint8_t *entry = game::roles::GoalTable::Entry(settler->Race(), settler->type);
+        uint8_t *record = *reinterpret_cast<uint8_t **>(entry + 0xC);
+        const int x = settler->pos.X() - static_cast<int8_t>(record[0xD]);
+        const int y = settler->pos.Y() - static_cast<int8_t>(record[0xE]);
+        game::simulation::CDecoObjects::Instance().RemoveAt(x, y, static_cast<uint32_t>(word2E), 0, 0);
+        word2E = 0;
+        ReleaseStep(settler);
+        LogNotRegistered("LogicUpdateJob - Plant - not registered settler ", settler);
+        return;
+    }
+
+    case 28:
+    case 29: {                              /* 0x44A944: Work */
+        const uint8_t amount = StepAmount(duration, static_cast<uint8_t>(frames));
+        duration = static_cast<int8_t>(static_cast<uint8_t>(duration) - amount);
+        if (duration > 0) {
+            settler->RegisterForLogicUpdate(static_cast<int>(amount));
+            LogNotRegistered("LogicUpdateJob - Work - not registered settler", settler);
+            return;
+        }
+        game::simulation::ObjectBase *obj = game::simulation::CObjectList::Instance()[word22];
+        if (obj != nullptr)
+            ((void (CC_THISCALL *)(void *, int))VFUNC(obj, 8))(obj, 1);
+        const int pos = static_cast<int>(targetPos);
+        if (pos != 0)
+            ClearCellBit20(pos);
+        ReleaseStep(settler);
+        LogNotRegistered("LogicUpdateJob - Work - not registered settler", settler);
+        return;
+    }
+
+    default:
+        return;
+    }
+}
+
 }
 }
 }
@@ -219,6 +421,12 @@ CC_THISCALL uint8_t S4R_CFreeWorkerRole_Release(game::roles::settlers::CFreeWork
     uint8_t result = self->Release(settler, value);
     S4R_NO_TAIL_JUMP();
     return result;
+}
+
+CC_THISCALL void S4R_CFreeWorkerRole_StateSwitch(game::roles::settlers::CFreeWorkerRole *self, game::simulation::ObjectBase *settler)
+{
+    self->StateSwitch(settler);
+    S4R_NO_TAIL_JUMP();
 }
 
 CC_THISCALL game::roles::settlers::CFreeWorkerRole *S4R_CFreeWorkerRole_Construct(game::roles::settlers::CFreeWorkerRole *self)

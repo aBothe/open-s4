@@ -80,7 +80,7 @@ class Machine:
         u.mem_write(EBASE, eimg)
         u.mem_map(DBASE, page(len(dimg)))
         u.mem_write(DBASE, dimg)
-        for base, size in ((HEAP, 0x100000), (STACK, 0x100000), (STUB, 0x1000)):
+        for base, size in ((HEAP, 0x100000), (STACK, 0x100000), (STUB, 0x1000), (0, 0x1000)):    # page 0: fs:[0]
             u.mem_map(base, size)
         self.next = HEAP + 0x100
         self.w32(FPCLASS_IAT, CSTUB)
@@ -257,6 +257,16 @@ def pile(m, o, rng):
     events(m, o, rng)
 
 
+def cart(m, o, rng):
+    vehicle(m, o, rng)
+    vectors((0xB4, 0x10), (0xC4, 0x14))(m, o, rng)
+
+
+def manakopter(m, o, rng):
+    flying(m, o, rng)
+    vectors((0x64, 12))(m, o, rng)
+
+
 FIXTURES = {
     0x410DC0: events, 0x411630: events, 0x411CA0: events, 0x4122B0: events, 0x4128C0: events, 0x412DC0: events,
     0x4135C0: events, 0x418230: land_animal,
@@ -270,6 +280,7 @@ FIXTURES = {
     0x43BB40: vectors((0x264, 2), (0x2A0, 12)), 0x443F40: vectors((0x184, 2)),
     0x463940: vehicle, 0x464650: vehicle, 0x464860: vehicle, 0x464AE0: vehicle, 0x464CE0: vehicle,
     0x465110: ferry, 0x46D060: vehicle, 0x46EB10: flying, 0x472B90: plain,
+    0x460280: cart, 0x469610: vehicle, 0x46FAF0: manakopter,
 }
 
 

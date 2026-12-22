@@ -56,7 +56,7 @@ using game::simulation::CObjectList;
 #define ORIG_4B6E50  ((int (CC_CDECL *)(int, int, int, int, int, int))0x004B6E50) /* ret 0, cdecl: six values (kind, tag, x, y, flags, id); not rebuilt */
 #define ORIG_47B780  ((void (CC_THISCALL *)(void *, void *, int, int))0x0047B780) /* ret 0xC: a step of the second base (not rebuilt) */
 
-#define ORIG_45C600  ((void (CC_THISCALL *)(void *, void *, void *))0x0045C600) /* ret 8: the generic goal event (not rebuilt) */
+#define ORIG_45C600  ((void (CC_THISCALL *)(void *, void *, void *))0x0045C600) /* ret 8: CSoldierRole::ConvertEventIntoGoal; by address, the shaman is not a CSoldierRole */
 #define ORIG_45BF10  ((void (CC_THISCALL *)(void *, void *, int, int, int))0x0045BF10) /* ret 0x10: a goal step with a position (not rebuilt) */
 #define ORIG_474440  ((void (CC_THISCALL *)(void *, int, int, int, int, int))0x00474440) /* ret 0x14: fills a cell list of the walk (not rebuilt) */
 

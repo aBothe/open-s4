@@ -178,5 +178,6 @@ Found while rebuilding. Unless noted, the rebuilt code **keeps** the behaviour s
 | 173 | `CFerryShip` slot 31, erase of an entry (0x465820; `game/objects/CFerryShip.cpp`) | The second search compares with `jbe`, so it also reads the entry at the end of the list, one past the last. | kept |
 | 174 | `CCart` slot 37, the statistics writer (0x460EE0; `game/objects/CCart.cpp`) | The loop over the garrison plans runs to the size of the plan vector, but the table it fills (0x794298 to 0x7942E0) has six entries. More than six plans would write past it; whether a cart can hold that many was not checked | kept |
 | 175 | `CBuildingSiteRole` slot 22, the statistics writer (0x42D4F0; `game/roles/buildings/CBuildingSiteRole.cpp`) | The eco sector is the one of the owner's cell, while the type entry is the one of the object passed in | kept |
+| 176 | `CCarrierRole` slot 14, the goal handler (0x445FE0; `game/roles/settlers/CCarrierRole.cpp`) | Event types 1, 11, 24 and 26 read the object of an id from the object list and use it without a null check (its field +0x48 or a virtual slot), so an id whose object is gone is a null dereference. Not seen in a run. | kept |
 
 Where the rebuild itself differs from the original (not bugs of the game): [docs/rebuild-differences.md](docs/rebuild-differences.md).

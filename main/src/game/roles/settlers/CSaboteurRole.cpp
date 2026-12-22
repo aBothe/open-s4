@@ -12,7 +12,7 @@
    (MixinSlot3, slot 3 of the 0x5C7F68 part), and 0x452A60 (Dump, slot 1).
    Not rebuilt (original code): the vtable 0x5C7F68 slots 0 to 5 (0x47B350, 0x606C40; 0x45CF80 is rebuilt as CSoldierRole::SecondarySlot4,
    0x45CD60 and 0x45CFB0 as CSoldierRole::SecondarySlot1 and SecondarySlot2),
-   the state functions (0x45B710, 0x45B8C0, 0x45BE40, 0x45C550, 0x45C1E0, 0x45C600, 0x45D010, 0x45D050,
+   the state functions (0x45B710, 0x45BE40, 0x45C550, 0x45C1E0, 0x45D010, 0x45D050,
    0x45D060) and the walk / save functions of slots 6 to 38. */
 #include "s4.h"
 #include "game/roles/settlers/CSaboteurRole.hpp"

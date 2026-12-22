@@ -11,8 +11,8 @@
    Not rebuilt yet (original code): the destructor body 0x45B2D0 (called by address from the scalar deleting
    destructor 0x45B2B0, which is rebuilt), and the secondary-subobject function 0x47B350 (they
    run with this = object + 0x30; 0x45CF80 is rebuilt as SecondarySlot4, 0x45CD60 as SecondarySlot1, 0x45CFB0 as
-   SecondarySlot2 and 0x45CD90 as SecondarySlot3); the shared functions 0x45B7D0, 0x45B8C0, 0x45B710, 0x45CFF0, 0x45BE40,
-   0x45C550, 0x45C1E0, 0x45C600, 0x45D010, 0x45D050, 0x45D060 and the interface slots 0x458F20, 0x458C10, 0x444A90,
+   SecondarySlot2 and 0x45CD90 as SecondarySlot3); 0x45B8C0 (Slot7) and 0x45C600 (ConvertEventIntoGoal) are rebuilt; the shared functions 0x45B7D0, 0x45B710, 0x45CFF0, 0x45BE40,
+   0x45C550, 0x45C1E0, 0x45D010, 0x45D050, 0x45D060 and the interface slots 0x458F20, 0x458C10, 0x444A90,
    0x444AA0, 0x4597F0, 0x452DF0, 0x444AC0, 0x459410, 0x459440, 0x459870, 0x459860, 0x459750, 0x459260,
    0x452D90-0x452DD0 (see the notes at the end of CSquadLeaderRole.cpp). */
 #include "s4.h"
@@ -29,6 +29,14 @@
 #include "game/roles/GoalTable.hpp"
 #include "game/roles/RoleConstants.hpp"
 #include "game/RaceKind.hpp"
+#include "game/roles/CEventHelper.hpp"
+#include "game/roles/RoleEvent.hpp"
+#include "game/simulation/ObjectIds.hpp"
+#include "game/simulation/CSettlers.hpp"
+#include "game/ai/CAIMain.hpp"
+#include "game/AlertSlots.hpp"
+#include "game/map/HexDistance.hpp"
+#include "CInputProcessor.hpp"
 #include "msvc6_stream.h"
 
 /* the soldier's type id (slot 0, 0x45B2A0 reads it) */
@@ -381,4 +389,560 @@ CC_THISCALL void S4R_CSoldierRole_Dump(game::roles::settlers::CSoldierRole *self
 {
     self->Dump(*(msvc6::OStream *)stream);
     S4R_NO_TAIL_JUMP();
+}
+
+/* ===== 0x45C600: ConvertEventIntoGoal (slot 14 of the secondary vtable 0x5C9664) ===== */
+
+/* the case of each event type - 1 (0..27; the byte table at 0x45CC4C). The case numbers index the dword table at 0x45CC30:
+   0 = type 1 (0x45C99F), 1 = types 7 and 9 (0x45C62F), 2 = type 17 (0x45C73C), 3 = type 24 (0x45C9DD), 4 = type 25 (0x45C687),
+   5 = type 28 (0x45CB2C), 6 = the default (0x45CC01): every other type, and the types above 28. */
+static const uint8_t kConvertCaseOfType[28] = {0, 6, 6, 6, 6, 6, 1, 6, 1, 6, 6, 6, 6, 6, 6, 6, 2, 6, 6, 6, 6, 6, 6, 3, 4, 6, 6, 5};
+
+/* the ObjectFlags bits as a word (the settler's flags at +0x14) */
+static inline uint32_t FlagsOf(const game::simulation::ObjectBase *o)
+{
+    return game::simulation::Bits(o->flags);
+}
+
+static inline void SetFlags(game::simulation::ObjectBase *o, uint32_t value)
+{
+    o->flags = static_cast<game::simulation::ObjectFlags>(value);
+}
+
+/* the role type table entry (44 bytes each, at 0x72E148) of the settler's type and race: the index is type + 70 * race */
+static uint8_t *RoleTypeEntry(const game::simulation::ObjectBase *settler)
+{
+    const uint32_t index = settler->type + 70u * (settler->playerAndRace & 0x0Fu);
+    return reinterpret_cast<uint8_t *>(static_cast<uintptr_t>(0x0072E148u)) + 44u * index;
+}
+
+/* the word that the entry's pointer at +0x1C points to (read by 0x45C9DD and 0x45CB2C) */
+static uint16_t EntryGoalWord(const uint8_t *entry)
+{
+    const uint32_t pointer = *reinterpret_cast<const uint32_t *>(entry + 0x1C);
+    return *reinterpret_cast<const uint16_t *>(static_cast<uintptr_t>(pointer));
+}
+
+/* the mixin's virtual slot 0 (CWarriorBehavior::Init, 0x47B350; thiscall, three arguments: the settler, the target, the flags) */
+static void InitMixin(game::roles::CWarriorBehavior *mixin, game::simulation::ObjectBase *settler, int target, uint32_t flags)
+{
+    ((void (CC_THISCALL *)(void *, game::simulation::ObjectBase *, int, uint32_t))VFUNC(mixin, 0))(mixin, settler, target, flags);
+}
+
+/* the AI's event (virtual slot 11 of CAIMain, 0x50B0F0; thiscall, four arguments: the type, the player, the id, the data) */
+static void SendAiEvent(int type, uint32_t player, uint32_t id, uint32_t data)
+{
+    void *ai = game::ai::CAIMain::Current();
+    ((void (CC_THISCALL *)(void *, int, uint32_t, uint32_t, uint32_t))VFUNC(ai, 11))(ai, type, player, id, data);
+}
+
+/* 0x45BF10 (thiscall on the role, four arguments: the settler, x, y, mode; ret 0x10; not rebuilt) */
+static void CallGoalStep(void *role, game::simulation::ObjectBase *settler, uint32_t x, uint32_t y, uint32_t mode)
+{
+    ((void (CC_THISCALL *)(void *, game::simulation::ObjectBase *, uint32_t, uint32_t, uint32_t))0x0045BF10)(role, settler, x, y, mode);
+}
+
+/* 0x45CCD0 (thiscall on the role, two arguments: the settler, the id; ret 8; not rebuilt) */
+static void CallGoalById(void *role, game::simulation::ObjectBase *settler, uint32_t id)
+{
+    ((void (CC_THISCALL *)(void *, game::simulation::ObjectBase *, uint32_t))0x0045CCD0)(role, settler, id);
+}
+
+/* 0x454700 (thiscall on the settler, one argument: the id; ret 4; not rebuilt) */
+static void CallSettlerId(game::simulation::ObjectBase *settler, uint32_t id)
+{
+    ((void (CC_THISCALL *)(void *, uint32_t))0x00454700)(settler, id);
+}
+
+/* 0x526010 (cdecl, one argument: the object; the CWalking registration; not rebuilt) */
+static void CallReregister(game::simulation::ObjectBase *object)
+{
+    ((void (CC_CDECL *)(void *))0x00526010)(object);
+}
+
+/* 0x45C600 (thiscall, two arguments: the settler, the event; ret 8). Steps, as the original:
+   1. The event type - 1 (unsigned) selects the case of kConvertCaseOfType; above 27 it is the default.
+   2. Case 0 (type 1, 0x45C99F): the role's word +0x20 (the target id): when not 0, 0x45CCD0 (settler, word20); else the role's
+      virtual slot 16 with (settler, -1).
+   3. Cases 1 (types 7 and 9, 0x45C62F): when the settler's flag 0x2000 is clear: set it, 0x454010 (GoalTable::SendOwnGoal), the
+      mixin's Init (settler, -1, 0), state = 0x1B, the AI event (0x15, the settler's player, the settler's id, the event's
+      objectId). With the flag set: returns at once.
+   4. Case 2 (type 17, 0x45C73C): when the settler's flag 0x2000 is clear: set 0x80000000 and return. Else, when the event's
+      subType is not 13 return; when CEventHelper::Take takes the event, return. Otherwise the search of the cell of the event's
+      flag word (x low word, y high word; only when it is positive as a signed dword, the role's word +0x20 is 0, the settler's
+      flag 0x2000 is set and the cell flag 1 is set): the spiral offsets (count = the word at 0x66E5D2, offsets at 0x66E6EC, 4
+      bytes each: dx, dy; from index 0 to count inclusive) inside the map, the object at the cell (kind 8, class nibble 0xC, the
+      same owner nibble as the settler), its position word (+0x4C) and the settler's position: the tile word of the position's
+      record (the dword at 0x9040FC + 20 * tile) must be equal in the low word. For the first such object: when 0x433C20 (on the
+      object's +0x58, the settler's type class byte) allows it, 0x454700 (settler, id) and 0x45CCD0 (settler, id) run and the
+      function returns (the flag 0x80000000 is not set). Otherwise the tail: 0x45BF10 (settler, x, y, the event's objectId) with
+      x and y from the event's entity dword, then the flag 0x80000000.
+   5. Case 3 (type 24, 0x45C9DD): the object of the event's objectId: its virtual slot 35 (1, the settler's id); when it returns a
+      position that is not 0 and the object's flag 0x3000000 is set: 0x45BF10 (settler, x, y, 0), then the goal lookup (the
+      type table's word and race) and the settler's virtual slot 28 with
+      (lookup, word). Then, when the settler's owner is the local player, 0x4AF230 (CInputProcessor::RemoveId, the id). The object's
+      virtual slot 41 with the id. The flags &= ~0x2200. The manager's virtual slot 7 with the id. The AI event (0x12, the owner,
+      the id, word20). Otherwise (fail path): the flag 0x2000 set, the goal lookup (the race and the settler's type word) and the
+      settler's virtual slot 28 with (lookup, type).
+   6. Case 4 (type 25, 0x45C687): 0x455660 (CSettlers::Report: the settler's id, x, y of the event's entity), 0x526010 (the
+      settler), the flags = (flags & ~0x8000) | 0x2100, the mixin's Init (settler, -1, 0), state = 0x1B; when the race nibble is
+      not 3, the AI event (0x15, the player, the id, word20). Then, when the flag byte bit 0x20 is set: the flying entity of word20
+      (0x46F3D0), its virtual slot 16 with the settler's id.
+   7. Case 5 (type 28, 0x45CB2C): the flying entity of the event's objectId; null or flag 0x4000000 set: flag 0x80000000 and return.
+      Its position (+0x18): 0 returns. Else 0x45BF10 (settler, x, y, 0), the mixin's Init (settler, position, 0x200000), the goal
+      lookup (the race and the word of the type table entry's pointer) and the settler's virtual slot 28 with (lookup, word); the
+      flags &= ~0x2200; the object's virtual slot 28 with the settler's id.
+   8. The default (0x45CC01): when the settler's flag 0x20000000 is clear, the trace (0x62C004, the event's type) and the
+      settler's RegisterForLogicUpdate(1).
+   The original's eax at the exits is the value of the last callee (or the flags of the settler in some early returns); it is not
+   reproduced: the result is void. The EH frame of the original is not used (none in this function). */
+void game::roles::settlers::CSoldierRole::ConvertEventIntoGoal(game::simulation::ObjectBase *settler, game::roles::RoleEvent *event)
+{
+    const uint32_t type = event->type;
+    const uint32_t index = type - 1u;
+    const uint8_t caseIndex = index > 0x1Bu ? 6 : kConvertCaseOfType[index];
+
+    switch (caseIndex) {
+    case 0: /* type 1 */
+        if (word20 != 0)
+            CallGoalById(this, settler, word20);
+        else
+            ((void (CC_THISCALL *)(void *, game::simulation::ObjectBase *, int))VFUNC(this, 16))(this, settler, -1);
+        return;
+
+    case 1: /* types 7 and 9 */
+    {
+        const uint32_t flags = FlagsOf(settler);
+        if ((flags & 0x2000u) != 0)
+            return;
+        ::SetFlags(settler, flags | 0x2000u);
+        game::roles::GoalTable::SendOwnGoal(settler);
+        InitMixin(&mixin, settler, -1, 0u);
+        state = 0x1B;
+        SendAiEvent(0x15, settler->Player(), settler->id, event->objectId);
+        return;
+    }
+
+    case 2: /* type 17 */
+    {
+        const uint32_t flags = FlagsOf(settler);
+        if ((flags & 0x2000u) == 0) {
+            ::SetFlags(settler, flags | 0x80000000u);
+            return;
+        }
+        if (event->subType != 13u)
+            return;
+        if (game::roles::CEventHelper::Take(this, settler, event))
+            return;
+
+        const uint32_t objectId = event->objectId;
+        const uint32_t entity = event->entity;
+        const uint32_t pos = event->flags;
+        const int32_t x = static_cast<int32_t>(pos & 0xFFFFu);
+        const int32_t y = static_cast<int32_t>(pos) >> 16;
+
+        if (static_cast<int32_t>(pos) > 0 && word20 == 0 && (FlagsOf(settler) & 0x2000u) != 0) {
+            const int32_t width = GAME_VAR(int32_t, 0x006829A8);
+            const uint8_t *flagGrid = GAME_VAR(uint8_t *, 0x00681CF0);
+            const int32_t cell = width * y + x;
+            if ((flagGrid[cell] & 1u) != 0) {
+                const uint16_t *tiles = GAME_VAR(uint16_t *, 0x00681DFC);
+                const uint16_t tile = tiles[cell];
+                const uint32_t rec0 = *reinterpret_cast<const uint32_t *>(static_cast<uintptr_t>(0x009040F8u + 20u * tile));
+                const uint32_t settlerPlayer = settler->Player();
+                if ((rec0 & 0x0Fu) == settlerPlayer) {
+                    const uint32_t settlerByte = settler->playerAndRace;
+                    const uint16_t *objectIds = GAME_VAR(uint16_t *, 0x00681E08);
+                    const int32_t count = GAME_VAR(uint16_t, 0x0066E5D2);
+                    const int8_t *offsets = reinterpret_cast<const int8_t *>(static_cast<uintptr_t>(0x0066E6ECu));
+                    const uint16_t *posGrid = GAME_VAR(uint16_t *, 0x009A4124);
+                    const uint32_t settlerPos = *reinterpret_cast<const uint32_t *>(&settler->pos);
+                    uint32_t foundId = 0;
+                    bool found = false;
+
+                    for (int32_t i = 0; i <= count; ++i) {
+                        const int32_t dx = offsets[4 * i];
+                        const int32_t dy = offsets[4 * i + 1];
+                        const uint32_t x2 = static_cast<uint32_t>(dx + x);
+                        const uint32_t y2 = static_cast<uint32_t>(dy + y);
+                        if (x2 >= static_cast<uint32_t>(width) || y2 >= static_cast<uint32_t>(width))
+                            continue;
+                        const uint32_t cell2 = y2 * static_cast<uint32_t>(width) + x2;
+                        const uint16_t id = objectIds[cell2];
+                        if (id == 0)
+                            continue;
+                        const game::simulation::ObjectBase *obj = game::simulation::CObjectList::Instance()[id];
+                        if (obj == nullptr || static_cast<uint8_t>(obj->kind) != 8u)
+                            continue;
+                        if ((FlagsOf(obj) & 0x0Fu) != 0x0Cu)
+                            continue;
+                        if (((obj->playerAndRace ^ settlerByte) & 0xF0u) != 0)
+                            continue;
+
+                        const uint32_t objPos = *reinterpret_cast<const uint32_t *>(reinterpret_cast<const uint8_t *>(obj) + 0x4C);
+                        const int32_t objCell = (static_cast<int32_t>(objPos) >> 16) * width + static_cast<int32_t>(objPos & 0xFFFFu);
+                        const int32_t settlerCell = (static_cast<int32_t>(settlerPos) >> 16) * width
+                                                    + static_cast<int32_t>(settlerPos & 0xFFFFu);
+                        const uint16_t t1 = posGrid[objCell];
+                        const uint16_t t2 = posGrid[settlerCell];
+                        const uint32_t d1 = *reinterpret_cast<const uint32_t *>(static_cast<uintptr_t>(0x009040FCu + 20u * t1));
+                        const uint32_t d2 = *reinterpret_cast<const uint32_t *>(static_cast<uintptr_t>(0x009040FCu + 20u * t2));
+                        if (((d1 ^ d2) & 0xFFFFu) == 0) {
+                            found = true;
+                            foundId = id;
+                            break;
+                        }
+                    }
+
+                    if (found) {
+                        const game::simulation::ObjectBase *obj = game::simulation::CObjectList::Instance()[foundId];
+                        const uint8_t classByte = reinterpret_cast<const uint8_t *>(static_cast<uintptr_t>(0x0072E0B4u))[settler->type];
+                        const uint32_t objOwner = *reinterpret_cast<const uint32_t *>(reinterpret_cast<const uint8_t *>(obj) + 0x58);
+                        const uint8_t allowed = ((uint8_t(CC_THISCALL *)(void *, uint32_t))0x00433C20)(
+                            reinterpret_cast<void *>(static_cast<uintptr_t>(objOwner)), classByte);
+                        if (allowed != 0) {
+                            CallSettlerId(settler, foundId);
+                            CallGoalById(this, settler, foundId);
+                            return;
+                        }
+                    }
+                }
+            }
+        }
+
+        /* the tail (0x45C928) */
+        CallGoalStep(this, settler, entity & 0xFFFFu, static_cast<uint32_t>(static_cast<int32_t>(entity) >> 16), objectId);
+        ::SetFlags(settler, FlagsOf(settler) | 0x80000000u);
+        return;
+    }
+
+    case 3: /* type 24 */
+    {
+        uint8_t *entry = RoleTypeEntry(settler);
+        game::simulation::ObjectBase *obj = game::simulation::CObjectList::Instance()[event->objectId];
+        const uint32_t settlerId = settler->id;
+        const uint32_t p = ((uint32_t (CC_THISCALL *)(void *, int, uint32_t))VFUNC(obj, 35))(obj, 1, settlerId);
+        if (p != 0 && (FlagsOf(obj) & 0x3000000u) != 0) {
+            CallGoalStep(this, settler, p & 0xFFFFu, static_cast<uint32_t>(static_cast<int32_t>(p) >> 16), 0u);
+            const uint16_t word = EntryGoalWord(entry);
+            const int lookup = game::roles::GoalTable::Lookup(static_cast<game::roles::GoalTable *>(ROLE_GOAL_OBJECT),
+                                                              settler->Race(), word);
+            ((void (CC_THISCALL *)(void *, int, uint32_t))VFUNC(settler, 28))(settler, lookup, word);
+            if (static_cast<int32_t>(settler->Player()) == GAME_VAR(int32_t, 0x007D2080))
+                reinterpret_cast<game::CInputProcessor *>(static_cast<uintptr_t>(0x00794B98u))->RemoveId(static_cast<int>(settlerId));
+            ((void (CC_THISCALL *)(void *, uint32_t))VFUNC(obj, 41))(obj, settlerId);
+            ::SetFlags(settler, FlagsOf(settler) & ~0x2200u);
+            ((void (CC_THISCALL *)(void *, uint32_t))VFUNC(ROLE_MANAGER_OBJ, 7))(ROLE_MANAGER_OBJ, settlerId);
+            SendAiEvent(0x12, settler->Player(), settlerId, word20);
+            return;
+        }
+        /* the fail path (0x45CAF7) */
+        ::SetFlags(settler, FlagsOf(settler) | 0x2000u);
+        const uint16_t typeWord = settler->type;
+        const int lookup = game::roles::GoalTable::Lookup(static_cast<game::roles::GoalTable *>(ROLE_GOAL_OBJECT),
+                                                          settler->Race(), typeWord);
+        ((void (CC_THISCALL *)(void *, int, uint32_t))VFUNC(settler, 28))(settler, lookup, typeWord);
+        return;
+    }
+
+    case 4: /* type 25 */
+    {
+        const uint32_t entity = event->entity;
+        const uint32_t settlerId = settler->id;
+        reinterpret_cast<game::simulation::CSettlers *>(static_cast<uintptr_t>(0x0072C450u))
+            ->Report(static_cast<int>(settlerId), static_cast<int>(entity & 0xFFFFu), static_cast<int>(static_cast<int32_t>(entity) >> 16));
+        CallReregister(settler);
+        ::SetFlags(settler, (FlagsOf(settler) & ~0x8000u) | 0x2100u);
+        InitMixin(&mixin, settler, -1, 0u);
+        state = 0x1B;
+        if ((settler->playerAndRace & 0x0Fu) != 3u)
+            SendAiEvent(0x15, settler->Player(), settler->id, word20);
+        if ((FlagsOf(settler) & 0x20u) == 0)
+            return;
+        game::simulation::ObjectBase *flyer = game::simulation::FlyingEntityOfId(word20);
+        if (flyer != nullptr)
+            ((void (CC_THISCALL *)(void *, uint32_t))VFUNC(flyer, 16))(flyer, settlerId);
+        return;
+    }
+
+    case 5: /* type 28 */
+    {
+        uint8_t *entry = RoleTypeEntry(settler);
+        game::simulation::ObjectBase *obj = game::simulation::FlyingEntityOfId(static_cast<int>(event->objectId));
+        if (obj == nullptr || (FlagsOf(obj) & 0x4000000u) != 0) {
+            ::SetFlags(settler, FlagsOf(settler) | 0x80000000u);
+            return;
+        }
+        const uint32_t pos = *reinterpret_cast<const uint32_t *>(&obj->pos);
+        if (pos == 0)
+            return;
+        CallGoalStep(this, settler, pos & 0xFFFFu, static_cast<uint32_t>(static_cast<int32_t>(pos) >> 16), 0u);
+        InitMixin(&mixin, settler, static_cast<int>(pos), 0x200000u);
+        const uint16_t word = EntryGoalWord(entry);
+        const int lookup = game::roles::GoalTable::Lookup(static_cast<game::roles::GoalTable *>(ROLE_GOAL_OBJECT),
+                                                          settler->Race(), word);
+        ((void (CC_THISCALL *)(void *, int, uint32_t))VFUNC(settler, 28))(settler, lookup, word);
+        ::SetFlags(settler, FlagsOf(settler) & ~0x2200u);
+        ((void (CC_THISCALL *)(void *, uint32_t))VFUNC(obj, 28))(obj, settler->id);
+        return;
+    }
+
+    default:
+        break;
+    }
+
+    /* the default (0x45CC01) */
+    if ((FlagsOf(settler) & 0x20000000u) == 0) {
+        ((void (CC_CDECL *)(const char *, uint32_t))0x004F69B0)(
+            reinterpret_cast<const char *>(static_cast<uintptr_t>(0x0062C004u)), type);
+        settler->RegisterForLogicUpdate(1);
+    }
+}
+
+CC_THISCALL void S4R_CSoldierRole_ConvertEventIntoGoal(game::roles::settlers::CSoldierRole *self, game::simulation::ObjectBase *settler,
+                                                       game::roles::RoleEvent *event)
+{
+    self->ConvertEventIntoGoal(settler, event);
+    S4R_NO_TAIL_JUMP();
+}
+
+
+/* ===== 0x45B8C0: the soldier's slot 7 (the settler's attack step; the primary vtable 0x5C967C at +0x1C, shared with CSaboteurRole) ===== */
+
+/* the neighbour walk 0x434140 (thiscall on the state, two arguments: the x and y outputs; ret 8; not rebuilt). Its state: the next
+   index (+0, stored back), the base x (+4), the base y (+8) and the end index (+0xC, the word at 0x66E5CE for this walk). */
+struct SoldierWalkState {
+    int32_t index;
+    int32_t baseX;
+    int32_t baseY;
+    int32_t end;
+};
+
+static bool SoldierWalkStep(SoldierWalkState *state, int32_t *x, int32_t *y)
+{
+    return ((bool (CC_THISCALL *)(void *, int32_t *, int32_t *))0x00434140)(state, x, y);
+}
+
+/* the mixin's secondary virtual slot 0 is not used here: 0x47D3B0 (thiscall on the mixin, two arguments: the settler and the
+   object; ret 8; returns al; not rebuilt) */
+static bool SoldierCanHit(game::roles::CWarriorBehavior *mixin, game::simulation::ObjectBase *settler, game::simulation::ObjectBase *obj)
+{
+    return ((uint8_t (CC_THISCALL *)(void *, game::simulation::ObjectBase *, game::simulation::ObjectBase *))0x0047D3B0)(
+               mixin, settler, obj) != 0;
+}
+
+/* 0x47B780 (thiscall on the mixin, three arguments: the settler, the tick, 0; ret 0xC; returns eax; not rebuilt) */
+static uint32_t SoldierMixinStep(game::roles::CWarriorBehavior *mixin, game::simulation::ObjectBase *settler, uint32_t tick)
+{
+    return ((uint32_t (CC_THISCALL *)(void *, game::simulation::ObjectBase *, uint32_t, uint32_t))0x0047B780)(mixin, settler, tick, 0u);
+}
+
+/* 0x45B860 (thiscall on the role, one argument: the settler; ret 4; returns eax; not rebuilt) */
+static uint32_t SoldierRoleStep(void *role, game::simulation::ObjectBase *settler)
+{
+    return ((uint32_t (CC_THISCALL *)(void *, game::simulation::ObjectBase *))0x0045B860)(role, settler);
+}
+
+/* the game clock's random step (the clock object at the pointer 0xA32A04: the seed at +0x4C, the counter at +0x50): the counter
+   goes up by one, then the seed becomes seed * 0x6C078965 + 1; returns the new seed */
+static uint32_t ClockRandomStep()
+{
+    uint8_t *clock = GAME_VAR(uint8_t *, 0x00A32A04);
+    uint32_t *seed = reinterpret_cast<uint32_t *>(clock + 0x4C);
+    uint32_t *counter = reinterpret_cast<uint32_t *>(clock + 0x50);
+    *counter = *counter + 1u;
+    *seed = *seed * 0x6C078965u + 1u;
+    return *seed;
+}
+
+/* the settler's cell in the map (the position: x low word, y high word; the width at 0x6829A8) */
+static int32_t SoldierCellOf(uint32_t pos)
+{
+    const int32_t width = GAME_VAR(int32_t, 0x006829A8);
+    return (static_cast<int32_t>(pos) >> 16) * width + static_cast<int32_t>(pos & 0xFFFFu);
+}
+
+/* the damage scale of an attack: the team table (0x8076DC by player) decides whether the base is the table at 0x7964F8 (same team)
+   or at 0x7964FC (other teams); each player's record is 0x1128 bytes. The cell's race is the low nibble of the dword 0 of the
+   record of the cell's tile word (the record table at 0x9040F8, 20 bytes each). Returns the base value. */
+static int32_t SoldierBaseDamage(const game::simulation::ObjectBase *settler)
+{
+    const uint16_t *posGrid = GAME_VAR(uint16_t *, 0x009A4124);
+    const uint16_t tile = posGrid[SoldierCellOf(*reinterpret_cast<const uint32_t *>(&settler->pos))];
+    const uint32_t cellRace = *reinterpret_cast<const uint32_t *>(static_cast<uintptr_t>(0x009040F8u + 20u * tile)) & 0x0Fu;
+    const uint32_t player = settler->Player();
+    const int32_t *teams = reinterpret_cast<const int32_t *>(static_cast<uintptr_t>(0x008076DCu));
+    const uint32_t offset = 0x1128u * player;
+    if (teams[player] == teams[cellRace])
+        return *reinterpret_cast<const int32_t *>(static_cast<uintptr_t>(0x007964F8u + offset));
+    return *reinterpret_cast<const int32_t *>(static_cast<uintptr_t>(0x007964FCu + offset));
+}
+
+/* 0x45B8C0 (slot 7, thiscall, one argument: the settler; ret 4; returns eax). Steps, as the original (the state of the role is
+   the byte +4 read at the start):
+   A. State 0x10 (the target): the target is the object of the word +0x22 (CObjectList); it must exist and have the flags
+      0x2000000 and 0x30000. Then the damage: the base (SoldierBaseDamage) times the byte 3 of the role's field60 (the original
+      does not check field60 for null), rounded: (v + 127) >> 8, and +1 when that is 0. When the settler's flag 0x100000 is set,
+      the config dword at +8 of the object at 0x5D78A4 scales it again ((c * v + 127) >> 8, added). When the role's byte 0x2D has
+      bit 8, one random step: the table at 0x731D7C (by the settler's race) times v, plus 0x100 when the new seed's byte 2 is
+      below the product's low byte, then >> 8 added to v.
+      Then: when the target's player is the local player (0x7D2080), the alert slots (0x7792F8) get the target's position. The
+      target's virtual slot 7 (NotifyWithValue) gets (v, the settler's player). The settler's type (word +0xC) decides:
+      - types 0x3D..0x3F: the spiral walk (SoldierWalkStep, end = the word at 0x66E5CE, base = the target's position, index 0).
+        Values: v100 = (table 0x629FC0 by type * v) / 100 and v200 = (...) / 200. For each cell the object id is the word
+        at 0x681E08; when the id is above 0 and CObjectList::KindOneIdOrZero(id) gives a non-zero object id k: when k is not
+        the target's id, the object k must pass 0x47D3B0 (settler, object) and its distance (HexDistance of its position minus
+        the target's) decides the value: 1 when (distance - 1) >= 2, else 0; the object's virtual slot 7 gets (value, the
+        settler's player). Then the walk goes on.
+      - types 0x29..0x2B: when the target's flag 0x800000 is clear and the target's class (flags & 0xF) is in the mask (0xC for
+        race 3, else 0x3C), one random step: when the new seed's high word is below the table 0x731CCC by type, a second step
+        and the manager's virtual slot 3 (of the object at +0x20 of the global at 0xA32A28) gets (1, 0x14 + (rnd & 0xF), the
+        target's id, 0, 0x800000); when that returns true the target gets the flag 0x800000.
+   B. State 0x22: the object of word +0x22 must exist with flag 0x2000000. The type table value (byte 7 of the entry at 0x72E148
+      by race * 70 + type, 44 bytes each) times the cell's base damage, rounded as in A; the object's virtual slot 6 (AddHealth)
+      gets it. Then the role's byte +0x49 goes down by one when it is not 0.
+   C. The tail (0x45BC5E): when the role's field50 is not 0: it is cleared, the virtual slot 10 runs with the settler, and when the
+      state is not 0x1B that result is returned. Then the tick block: for types 0x23..0x25, when the game tick (the dword at the
+      CGameType at 0xA326C0) is not below field4C + the delay dword at 0x731E08: field4C = tick, and the byte +0x49 goes up by one
+      while it is below the dword at 0x731E18. Then: when the settler's flags have 0xC00000, 0x45B860 (the role, settler) returns;
+      else 0x47B780 (the mixin, settler, tick, 0) returns.
+   The value returned is eax of the last call (the tail's). The EH frame of the original is not used (none in this function). */
+uint32_t game::roles::settlers::CSoldierRole::Slot7(game::simulation::ObjectBase *settler)
+{
+    const uint8_t stateByte = static_cast<uint8_t>(state);
+
+    if (stateByte == 0x10) {
+        game::simulation::ObjectBase *target = game::simulation::CObjectList::Instance()[word22];
+        if (target != nullptr && (FlagsOf(target) & 0x2000000u) != 0 && (FlagsOf(target) & 0x30000u) != 0) {
+            const uint8_t *field60Bytes = reinterpret_cast<const uint8_t *>(static_cast<uintptr_t>(field60));
+            const uint32_t b3 = field60Bytes[3];
+            const uint32_t settlerPlayer = settler->Player();
+
+            /* the damage (the base times b3, rounded, +1 when zero) */
+            int32_t dmg = SoldierBaseDamage(settler) * static_cast<int32_t>(b3);
+            dmg = (dmg + 0x7F) >> 8;
+            if (dmg == 0)
+                dmg += 1;
+            if ((FlagsOf(settler) & 0x100000u) != 0) {
+                const uint8_t *config = GAME_VAR(uint8_t *, 0x005D78A4);
+                const int32_t factor = static_cast<int32_t>(*reinterpret_cast<const uint32_t *>(config + 8));
+                dmg += (factor * dmg + 0x7F) >> 8;
+            }
+            if ((reinterpret_cast<const uint8_t *>(this)[0x2D] & 0x08) != 0) {
+                const uint32_t race = static_cast<uint32_t>(settler->Race());
+                int32_t prod = static_cast<int32_t>(GAME_VAR(uint32_t, 0x00731D7C + 4u * race)) * dmg;
+                const uint32_t seed = ClockRandomStep();
+                const uint32_t byte2 = (seed >> 16) & 0xFFu;
+                if (byte2 < (static_cast<uint32_t>(prod) & 0xFFu))
+                    prod += 0x100;
+                dmg += prod >> 8;
+            }
+
+            /* the alert of the local player's target, the target's notify */
+            if (static_cast<uint32_t>(target->Player()) == static_cast<uint32_t>(GAME_VAR(int32_t, 0x007D2080))) {
+                const uint32_t targetPos = *reinterpret_cast<const uint32_t *>(&target->pos);
+                reinterpret_cast<game::AlertSlots *>(static_cast<uintptr_t>(0x007792F8u))
+                    ->Add(static_cast<int32_t>(targetPos & 0xFFFFu), static_cast<int32_t>(targetPos) >> 16);
+            }
+            ((void (CC_THISCALL *)(void *, int32_t, uint32_t))VFUNC(target, 7))(target, dmg, settlerPlayer);
+
+            const uint32_t targetPos = *reinterpret_cast<const uint32_t *>(&target->pos);
+            const int32_t targetX = static_cast<int32_t>(targetPos & 0xFFFFu);
+            const int32_t targetY = static_cast<int32_t>(targetPos) >> 16;
+            const uint32_t targetId = target->id;
+            const uint32_t type = settler->type;
+
+            if (type - 0x3Du <= 2u) {
+                /* types 0x3D..0x3F: the spiral walk over the target's neighbours */
+                const int32_t table = static_cast<int32_t>(GAME_VAR(uint32_t, 0x00629FC0 + 4u * type));
+                const int32_t product = table * dmg;
+                const int32_t values[2] = {product / 100, product / 200};
+                const int32_t width = GAME_VAR(int32_t, 0x006829A8);
+                const uint16_t *objectIds = GAME_VAR(uint16_t *, 0x00681E08);
+                SoldierWalkState walk = {0, targetX, targetY, static_cast<int32_t>(GAME_VAR(uint16_t, 0x0066E5CE))};
+                int32_t x2 = 0;
+                int32_t y2 = 0;
+                while (SoldierWalkStep(&walk, &x2, &y2)) {
+                    const uint16_t id = objectIds[y2 * width + x2];
+                    if (id == 0)
+                        continue;
+                    const uint32_t k = game::simulation::CObjectList::KindOneIdOrZero(id);
+                    if (k == 0 || k == targetId)
+                        continue;
+                    game::simulation::ObjectBase *obj = game::simulation::CObjectList::Instance()[k];
+                    if (!SoldierCanHit(&mixin, settler, obj))
+                        continue;
+                    const uint32_t objPos = *reinterpret_cast<const uint32_t *>(&obj->pos);
+                    const int32_t dy = (static_cast<int32_t>(objPos) >> 16) - targetY;
+                    const int32_t dx = static_cast<int32_t>(objPos & 0xFFFFu) - targetX;
+                    const int32_t distance = game::map::HexDistance(dx, dy);
+                    const uint32_t index = (distance - 1 >= 2) ? 1u : 0u;
+                    ((void (CC_THISCALL *)(void *, int32_t, uint32_t))VFUNC(obj, 7))(obj, values[index], settlerPlayer);
+                }
+            } else if (type - 0x29u <= 2u) {
+                /* types 0x29..0x2B: the flag 0x800000 and the random chance */
+                const uint32_t targetFlags = FlagsOf(target);
+                if ((targetFlags & 0x800000u) == 0) {
+                    const uint32_t targetRace = target->playerAndRace & 0x0Fu;
+                    const uint32_t mask = (targetRace == 3u) ? 0x0Cu : 0x3Cu;
+                    if ((mask & (1u << (targetFlags & 0x0Fu))) != 0) {
+                        const uint32_t seed1 = ClockRandomStep();
+                        if ((seed1 >> 16) < GAME_VAR(uint32_t, 0x00731CCC + 4u * type)) {
+                            const uint32_t seed2 = ClockRandomStep();
+                            const uint32_t value = 0x14u + ((seed2 >> 16) & 0x0Fu);
+                            uint8_t *manager = reinterpret_cast<uint8_t *>(GAME_VAR(void *, 0x00A32A28)) ;
+                            void *object = *reinterpret_cast<void **>(manager + 0x20);
+                            const uint8_t hit = ((uint8_t (CC_THISCALL *)(void *, uint32_t, uint32_t, uint32_t, uint32_t, uint32_t))
+                                                     VFUNC(object, 3))(object, 1u, value, targetId, 0u, 0x800000u);
+                            if (hit != 0)
+                                ::SetFlags(target, FlagsOf(target) | 0x800000u);
+                        }
+                    }
+                }
+            }
+        }
+    } else if (stateByte == 0x22) {
+        game::simulation::ObjectBase *obj = game::simulation::CObjectList::Instance()[word22];
+        if (obj != nullptr && (FlagsOf(obj) & 0x2000000u) != 0) {
+            const uint32_t race = static_cast<uint32_t>(settler->Race());
+            const uint32_t type = settler->type;
+            const uint32_t index = race * 70u + type;
+            const uint8_t entryByte = reinterpret_cast<const uint8_t *>(static_cast<uintptr_t>(0x0072E14Fu))[44u * index];
+            int32_t dmg = SoldierBaseDamage(settler) * static_cast<int32_t>(entryByte);
+            dmg = (dmg + 0x7F) >> 8;
+            if (dmg == 0)
+                dmg += 1;
+            ((void (CC_THISCALL *)(void *, int32_t))VFUNC(obj, 6))(obj, dmg);
+            if (byte49 != 0)
+                byte49 = static_cast<uint8_t>(byte49 - 1);
+        }
+    }
+
+    /* the tail (0x45BC5E) */
+    if (field50 != 0) {
+        field50 = 0;
+        const uint32_t result = ((uint32_t (CC_THISCALL *)(void *, game::simulation::ObjectBase *))VFUNC(this, 10))(this, settler);
+        if (static_cast<uint8_t>(state) != 0x1B)
+            return result;
+    }
+
+    const uint32_t tick = *reinterpret_cast<const uint32_t *>(GAME_VAR(const uint8_t *, 0x00A326C0));
+    const uint32_t type = settler->type;
+    if (type >= 0x23u && type <= 0x25u) {
+        if (tick >= field4C + GAME_VAR(uint32_t, 0x00731E08)) {
+            field4C = tick;
+            if (static_cast<int32_t>(byte49) < static_cast<int32_t>(GAME_VAR(uint32_t, 0x00731E18)))
+                byte49 = static_cast<uint8_t>(byte49 + 1);
+        }
+    }
+    if ((FlagsOf(settler) & 0xC00000u) != 0)
+        return SoldierRoleStep(this, settler);
+    return SoldierMixinStep(&mixin, settler, *reinterpret_cast<const uint32_t *>(GAME_VAR(const uint8_t *, 0x00A326C0)));
+}
+
+CC_THISCALL uint32_t S4R_CSoldierRole_Slot7(game::roles::settlers::CSoldierRole *self, game::simulation::ObjectBase *settler)
+{
+    uint32_t result = self->Slot7(settler);
+    S4R_NO_TAIL_JUMP();
+    return result;
 }

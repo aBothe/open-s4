@@ -77,9 +77,6 @@ CSquadLeaderRole &CSquadLeaderRole::Load(msvc6::IStream &stream)
 }
 
 /* the walk start of the soldier code (hooked as CShamanRole::BeginWalk), called by its address with this as the role */
-/* the soldier's shared function that 0x45D340 calls first (thiscall, one argument, ret 4; called by address) */
-#define ORIG_45B8C0 ((void (CC_THISCALL *)(void *, game::simulation::ObjectBase *))0x0045B8C0)
-
 /* 0x45D310 (thiscall, one argument: the settler; ret 4). Steps, as the original: the walk start 0x45B7D0 with the settler (ecx is
    still this), then +0x70 = -1 and +0x64, +0x68, +0x6C = 0. */
 void CSquadLeaderRole::BeginWalk(game::simulation::ObjectBase *settler)
@@ -92,12 +89,12 @@ void CSquadLeaderRole::BeginWalk(game::simulation::ObjectBase *settler)
 }
 
 /* 0x45D340 (thiscall, one argument: the settler; ret 4). Steps, as the original:
-   1. 0x45B8C0 with the settler (by address, ecx is still this).
+   1. CSoldierRole::Slot7 (0x45B8C0) with the settler (ecx is still this).
    2. Unless the mixin's byte +0x38 (its mode, the byte at +0x08 of the mixin) is 0 while +0x70 is above 0, +0x70 gets the settler's
       position dword (+0x18, x low word, y high word). */
 void CSquadLeaderRole::UpdateField70(game::simulation::ObjectBase *settler)
 {
-    ORIG_45B8C0(this, settler);
+    CSoldierRole::Slot7(settler);
     if (mixin.mode == 0 && field70 > 0)
         return;
     field70 = static_cast<int32_t>(*reinterpret_cast<const uint32_t *>(&settler->pos));

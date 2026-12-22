@@ -2,7 +2,8 @@
    Carriers take the piles between places. Rebuilt: the queue step (virtual slot 9, 0x445DC0) and the logic step
    (virtual slot 10, 0x445880: the states 10 to 39, the walk, the object goals, the release and the pile search) and
    the state switch (virtual slot 7, 0x4455F0: states 6, 16 and 20 to 23).
-   Still the original code: the handler (slot 14), the other slots (see carrier_notes.md). */
+   Also rebuilt: the goal handler (virtual slot 14, 0x445FE0: the events of types 1 to 27, see HandleEvent).
+   Still the original code: the other slots (see carrier_notes.md). */
 #ifndef S4R_CCARRIERROLE_HPP
 #define S4R_CCARRIERROLE_HPP
 
@@ -10,6 +11,7 @@
 #include "msvc6_stream.h"
 #include "game/objects/ObjectBase.hpp"
 #include "game/roles/ISettlerRole.hpp"
+#include "game/roles/RoleEvent.hpp"
 
 /* CCarrierRole.cpp */
 
@@ -38,6 +40,11 @@ public:
     /* 0x445880 (thiscall, one argument: the settler; ret 4): the logic step, the switch on the role's state byte +4
        (states 10 to 39; the others return). Virtual slot 10. */
     void LogicUpdate(game::simulation::ObjectBase *settler);
+
+    /* 0x445FE0 (thiscall, two arguments: the settler, the event; ret 8; virtual slot 14): the goal handler. The event's type
+       (1 to 27) selects the case through the original's jump tables; the others take the default (the logic step, unless the
+       settler's flags have 0x20000000). Cases: 1 (0x4462A2), 7 and 9 (0x446020), 10 (0x44604C), 11 (0x446095), 20 to 27. */
+    void HandleEvent(game::simulation::ObjectBase *settler, game::roles::RoleEvent *ev);
 
     /* 0x4454E0 (thiscall, one argument: the settler; ret 4; virtual slot 5): creates the settler's walker (0x5257F0 with
        type 1 and the settler's player, the byte at +0x20 shifted by 4), calls its slot 2 (CWalking::SetPosition) with
@@ -124,6 +131,7 @@ private:
 /* QueueStep and LogicUpdate: */
 void CC_THISCALL S4R_CCarrierRole_QueueStep(game::roles::settlers::CCarrierRole *self, game::simulation::ObjectBase *settler);
 void CC_THISCALL S4R_CCarrierRole_LogicUpdate(game::roles::settlers::CCarrierRole *self, game::simulation::ObjectBase *settler);
+void CC_THISCALL S4R_CCarrierRole_HandleEvent(game::roles::settlers::CCarrierRole *self, game::simulation::ObjectBase *settler, game::roles::RoleEvent *ev); /* 0x445FE0, ret 8 */
 void CC_THISCALL S4R_CCarrierRole_StateSwitch(game::roles::settlers::CCarrierRole *self, game::simulation::ObjectBase *settler); /* 0x4455F0, ret 4 */
 void *CC_THISCALL S4R_CCarrierRole_MakeWalker(game::roles::settlers::CCarrierRole *self, game::simulation::ObjectBase *settler); /* 0x4454E0, ret 4 */
 int32_t CC_THISCALL S4R_CCarrierRole_ReturnOne(game::roles::settlers::CCarrierRole *self);

@@ -3,7 +3,7 @@
    confirmed (the fields used by the original reach +0x194).
    Rebuilt here: the scalar deleting destructor (slot 2, 0x442980) and its body (0x4429A0), slot 0 (type id), slot 10,
    slot 17, slot 23 and slot 28 (kind).
-   Also rebuilt: the dump (slot 1, 0x442B40), slot 5 (0x443630), slot 7 (0x442CB0, SetTableEntry), slots 13 to 16 (the id walks), slot 11 (0x443950, the id release), and slot 18 (0x4438F0). Also rebuilt: slot 22 (0x443BA0, the production event; its EH frame is not reproduced). Still original: slots 3, 8
+   Also rebuilt: the dump (slot 1, 0x442B40), slot 5 (0x443630), slot 7 (0x442CB0, SetTableEntry), slots 13 to 16 (the id walks), slot 11 (0x443950, the id release), and slot 18 (0x4438F0). Also rebuilt: slot 22 (0x443BA0, the production event; its EH frame is not reproduced). Also rebuilt: slot 3 (0x443110, the state machine, see Step). Still original: slot 8
    and 19 (the EH-framed 0x442F40), and the shared slots of the interface.
 
    Fields after the interface's 0x178 bytes (only the ones used by the rebuilt code are named):
@@ -56,6 +56,9 @@ public:
 
     /* 0x442DB0 (thiscall, one argument: the object; ret 4): virtual slot 6, the setup of the workshop (see the .cpp) */
     void Slot6(game::simulation::ObjectBase *obj);
+
+    /* 0x443110 (thiscall, one argument: the object; ret 4): virtual slot 3, the state machine of the workshop (see the .cpp) */
+    void Step(game::simulation::ObjectBase *obj);
 
     /* 0x443630 (thiscall, two arguments: the object and the out block; ret 8): virtual slot 5. See the .cpp */
     void StepAndDraw(game::simulation::CBuilding &building, game::simulation::DrawRecord &record);
@@ -134,6 +137,7 @@ void CC_THISCALL S4R_CWorkshopBuildingRole_DestructorBody(game::roles::buildings
 int CC_THISCALL S4R_CWorkshopBuildingRole_TypeId(game::roles::buildings::CWorkshopBuildingRole *self);
 uint8_t CC_THISCALL S4R_CWorkshopBuildingRole_ReturnTrueSlot10(game::roles::buildings::CWorkshopBuildingRole *self);
 void CC_THISCALL S4R_CWorkshopBuildingRole_Slot6(game::roles::buildings::CWorkshopBuildingRole *self, game::simulation::ObjectBase *obj); /* 0x442DB0 */
+void CC_THISCALL S4R_CWorkshopBuildingRole_Step(game::roles::buildings::CWorkshopBuildingRole *self, game::simulation::ObjectBase *obj); /* 0x443110 */
 void CC_THISCALL S4R_CWorkshopBuildingRole_StepAndDraw(game::roles::buildings::CWorkshopBuildingRole *self, game::simulation::CBuilding *building, game::simulation::DrawRecord *record); /* 0x443630 */
 void CC_THISCALL S4R_CWorkshopBuildingRole_NoOpSlot17(game::roles::buildings::CWorkshopBuildingRole *self, int unused);
 void CC_THISCALL S4R_CWorkshopBuildingRole_NoOpSlot23(game::roles::buildings::CWorkshopBuildingRole *self, int a, int b);

@@ -2,7 +2,8 @@
  *
  * CRandomMaps (RTTI CRandomMaps, vtable 0x5E8EF8). Rebuilt here: the vtable slots 1 (0x4F1DC0, cleanup), 2 (0x4F1EE0,
  * run the generator), 3 (0x4F1DA0), 4 (0x4F2220), 5 (0x4F1F10, parse a settings code), 6 (0x4F2370, format the settings
- * as a code), 7 (0x4F2240, encode the settings), 8 (0x4F26B0), 9 (0x4F2450, parse a name in angle brackets), 14 (0x4F2F30),
+ * as a code), 7 (0x4F2240, encode the settings), 8 (0x4F26B0), 9 (0x4F2450, parse a name in angle brackets),
+ * 10 (0x4F2B60, format a settings name), 11 (0x4F2970), 12 (0x4F26F0), 13 (0x4F2C20, resolve a map name), 14 (0x4F2F30),
  * 15 (0x4F2F40) and 16 (0x4F1D80, scalar deleting destructor). The fields are named after their use; their meaning is not
  * fully known yet (the names are guesses).
  */
@@ -98,6 +99,26 @@ public:
      * `mov eax, [ecx+0x10]; ret`. */
     uint32_t ReturnDword10();
 
+    /* Vtable slot 10 at 0x4F2B60 (thiscall, two arguments: out, s; ret 8): copies the Settings at s, formats them as the
+     * 8-character code with vtable slot 6 into a temporary string, then calls vtable slot 11 with (out, the code). The
+     * temporary is released after that call. The EH frame of the original is not reproduced (no catch block). */
+    void FormatSettingsName(msvc6::MsvcString *out, const Settings *s);
+
+    /* Vtable slot 11 at 0x4F2970 (stdcall, two arguments: out, name; ret 8; the this pointer is not read): out = "<" + name
+     * + ">". The temporaries are released in the order d, c, b, a. The EH frame of the original is not reproduced. */
+    static void WrapInBrackets(msvc6::MsvcString *out, const msvc6::MsvcString *name);
+
+    /* Vtable slot 12 at 0x4F26F0 (stdcall, two arguments: out, name; ret 8; the this pointer is not read): out = "<" + name
+     * + ">", where a null or empty name becomes "random map". The last temporary is released with Tidy(true) (the others
+     * inline). The EH frame of the original is not reproduced. */
+    static void WrapNameInBrackets(msvc6::MsvcString *out, const char *name);
+
+    /* Vtable slot 13 at 0x4F2C20 (thiscall, one argument: s, a string-like object; ret 4): the copy t1 of s is taken. When s
+     * is longer than 4 characters and its last 4 characters are ".exe", t1 becomes s without those 4 characters and the
+     * suffix t2 becomes ".exe" (otherwise t2 is ""). Vtable slot 8 then parses t1 into a temporary t6; when that returns
+     * true, s is assigned t6 + t2. s is changed in place (the this pointer is only used for the vtable call). */
+    void ResolveMapName(msvc6::MsvcString *s);
+
     void    *vtable;     /* +0x00: the vtable (0x5E8EF8) */
     uint8_t  flag04;     /* +0x04: a flag (name a guess from the getters at slots 14 and 15) */
     uint32_t dword08;    /* +0x08: a CMapGeneratorHost pointer (0 = none), read by slots 1, 2, 15 and 16 */
@@ -135,5 +156,9 @@ uint32_t CC_THISCALL S4R_CRandomMaps_Slot8(CRandomMaps *self, const void *s, uin
 uint32_t CC_THISCALL S4R_CRandomMaps_ReturnDword10(CRandomMaps *self); /* 0x4F1DA0 */
 uint32_t CC_THISCALL S4R_CRandomMaps_ReturnDword0CIfFlag04(CRandomMaps *self); /* 0x4F2F30 */
 uint32_t CC_THISCALL S4R_CRandomMaps_ReturnDword08Plus0xC4IfFlag04(CRandomMaps *self); /* 0x4F2F40 */
+void CC_THISCALL S4R_CRandomMaps_FormatSettingsName(CRandomMaps *self, msvc6::MsvcString *out, const CRandomMaps::Settings *s); /* 0x4F2B60 (ret 8) */
+void CC_STDCALL S4R_CRandomMaps_WrapInBrackets(msvc6::MsvcString *out, const msvc6::MsvcString *name); /* 0x4F2970 (ret 8) */
+void CC_STDCALL S4R_CRandomMaps_WrapNameInBrackets(msvc6::MsvcString *out, const char *name); /* 0x4F26F0 (ret 8) */
+void CC_THISCALL S4R_CRandomMaps_ResolveMapName(CRandomMaps *self, msvc6::MsvcString *s); /* 0x4F2C20 (ret 4) */
 
 #endif

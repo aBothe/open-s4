@@ -18,6 +18,12 @@
 
 namespace game {
 namespace roles {
+struct RoleEvent;
+}
+}
+
+namespace game {
+namespace roles {
 namespace settlers {
 
 class CSoldierRole : public ISelectableSettlerRole {
@@ -76,6 +82,17 @@ public:
     /* the primary object (this - 0x30) of a secondary sub-object (the mixin at +0x30) */
     static CSoldierRole *PrimaryOfSecondary(game::roles::CWarriorBehavior *sub);
 
+    /* 0x45C600 (thiscall, two arguments: the settler, the event; ret 8; no result): slot 14 of the secondary vtable 0x5C9664, the
+       goal event conversion (ConvertEventIntoGoal, its trace text at 0x62C004). Shared by the soldier roles (CSaboteurRole and
+       CSquadLeaderRole derive from this class) and by CHJBRole, which is not derived: its second base at +0x30 has the same layout
+       and it reaches this code through the same address. The original's eax at the exits is not reproduced (see the .cpp). */
+    void ConvertEventIntoGoal(game::simulation::ObjectBase *settler, game::roles::RoleEvent *event);
+
+    /* 0x45B8C0 (slot 7 of the primary vtable 0x5C967C, thiscall, one argument: the settler; ret 4; returns eax): the settler's
+       attack step by the role's state (0x10: the target object of the word +0x22; 0x22: the damage of the target; then the tail
+       with the tick). Shared by CSaboteurRole and CSoldierRole (CSaboteurRole derives from this class); the steps are in the .cpp. */
+    uint32_t Slot7(game::simulation::ObjectBase *settler);
+
     /* the fields after the base (0x30 bytes); meanings past the mixin and the list are not known */
     game::roles::CWarriorBehavior mixin;        /* +0x30: the warrior behaviour mixin (its vtable is replaced by 0x5C9664) */
     uint8_t  byte48;                            /* +0x48 */
@@ -112,5 +129,8 @@ uint32_t CC_THISCALL S4R_CSoldierRole_SecondarySlot1(game::roles::CWarriorBehavi
 uint32_t CC_THISCALL S4R_CSoldierRole_SecondarySlot2(game::roles::CWarriorBehavior *self, game::simulation::ObjectBase *settler); /* 0x45CFB0 */
 uint32_t CC_THISCALL S4R_CSoldierRole_SecondarySlot3(game::roles::CWarriorBehavior *self, game::simulation::ObjectBase *settler, uint32_t targetId, uint32_t mode); /* 0x45CD90 */
 void CC_THISCALL S4R_CSoldierRole_Dump(game::roles::settlers::CSoldierRole *self, void *stream); /* 0x45B590 */
+void CC_THISCALL S4R_CSoldierRole_ConvertEventIntoGoal(game::roles::settlers::CSoldierRole *self, game::simulation::ObjectBase *settler,
+                                                       game::roles::RoleEvent *event); /* 0x45C600 (slot 14) */
+uint32_t CC_THISCALL S4R_CSoldierRole_Slot7(game::roles::settlers::CSoldierRole *self, game::simulation::ObjectBase *settler); /* 0x45B8C0 (slot 7) */
 
 #endif

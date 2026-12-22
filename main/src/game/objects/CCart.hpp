@@ -16,6 +16,8 @@
 #include "game/garrison/CGarrisonPlan.hpp"
 #include "game/objects/CartGoodsSlot.hpp"
 
+namespace msvc6 { class OStream; }
+
 namespace game::simulation {
 
 class CCart : public CVehicle {
@@ -292,6 +294,16 @@ public:
        ReleaseIfWork; then SetPending138(0) and RefreshSectorLink. */
     void Notify();
 
+    /* 0x460280 (thiscall, one argument: the stream; ret 4; virtual slot 1): the debug dump of a cart. CWheeler::Write (0x46E030,
+       called on this) runs first. Then ' ' 2u ' ' and the fields, each as ' ' value ' ' (see CCart.cpp for the imports): the
+       counters +0xD0..+0xD3 (int), the bools +0xD4 and +0xD5, +0xD6 and +0xD7 (int), the dword at +0xDC (int), the CVehicle bytes
+       +0x74..+0x77 (int), the words +0x78..+0x80 (unsigned short), the float bits of +0x84 (OutFloatBits), the flags +0x128,
+       +0x129 and +0x12A (bool), the ids and value +0x12C..+0x138 and the kind +0x13C (int). Then the garrison slots (count, then
+       word0, flag4 as bool, word8, wordC), the plans (count, then word0 to word3 as ints), 12u, 6u, the six goods
+       slots (kind, count, spare) and the bool +0x13D. The EH frame (handler 0x5B3CE8) is not reproduced: no try block, and its
+       only unwind action (0x460270) is a bare ret. */
+    void Dump(msvc6::OStream &stream);
+
     /* the fields, by the original's offsets; the CVehicle part is inherited (size 0xA4, with heading at +0x44 and the flags word at +0x6E) */
     uint32_t packedA4;       /* +0xA4: the packed position of the object HandleObjectReached went to */
     uint32_t objectIdA8;     /* +0xA8: an object id, set by SetValueA8 (slot 17), cleared once it is served */
@@ -400,5 +412,6 @@ void CC_THISCALL S4R_CCart_ApplyCurrentRecord(game::simulation::CCart *self);
 void CC_THISCALL S4R_CCart_NotifyObjectReleased(game::simulation::CCart *self, uint32_t id);
 void CC_THISCALL S4R_CCart_RemoveIdFromList(game::simulation::CCart *self, uint32_t id);
 void CC_THISCALL S4R_CCart_DrawSprite(game::simulation::CCart *self);
+void CC_THISCALL S4R_CCart_Dump(game::simulation::CCart *self, msvc6::OStream *stream); /* 0x460280 (slot 1) */
 
 #endif

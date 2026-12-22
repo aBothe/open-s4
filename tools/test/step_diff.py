@@ -20,10 +20,10 @@ OBJECT_TABLE = 0x738A4C
 REGISTER_AT = 0x4767E0          # the object manager's event registration (delta, id), behind ObjectBase 0x470C70
 TRIALS, IDS = 400, 8
 
-FUNCTIONS = {0x41DB60: 'barrack', 0x42FFC0: 'farm', 0x4307F0: 'gather', 0x436690: 'production', 0x438BF0: 'simple',
+FUNCTIONS = {0x41D140: 'ranch', 0x41DB60: 'barrack', 0x42FFC0: 'farm', 0x4307F0: 'gather', 0x436690: 'production', 0x438BF0: 'simple',
              0x439810: 'small temple', 0x443110: 'workshop', 0x444350: 'workup'}
 # virtual slot -> number of stack arguments
-SLOT_ARGS = {10: 0, 15: 0, 18: 2, 20: 1, 22: 2, 26: 2, 30: 1, 31: 1}
+SLOT_ARGS = {10: 0, 14: 1, 15: 0, 18: 2, 20: 1, 22: 2, 26: 2, 30: 1, 31: 1}
 # unrebuilt predicates: address -> number of stack arguments
 PREDICATES = {0x436810: 1, 0x436B40: 1, 0x436860: 0, 0x439A80: 1, 0x40EE20: 3, 0x40EB20: 4}
 
@@ -91,7 +91,7 @@ def run(address, seed, patched):
         w16(role + at, rng.randrange(1, IDS + 1))
     w8(role + 0x17C, rng.randrange(1, IDS + 1) if address != 0x444350 else rng.randrange(8))
     for offset in (0x180, 0x184, 0x188):
-        if (address, offset) in ((0x444350, 0x184),):
+        if (address, offset) in ((0x444350, 0x184), (0x41D140, 0x184)):
             ids = [rng.randrange(1, IDS + 1) for _ in range(rng.randrange(4))]
             data = alloc(2 * len(ids) + 2)
             for i, ident in enumerate(ids):
@@ -154,7 +154,7 @@ def run(address, seed, patched):
             count = SLOT_ARGS.get(slot)
             if count is None:
                 raise d.Fault('virtual slot %d is not described' % slot)
-            what = [who(arg(i)) if i == 0 and slot != 20 and slot != 31 else arg(i) for i in range(count)]
+            what = [who(arg(i)) if i == 0 and slot not in (14, 20, 31) else arg(i) for i in range(count)]
             result = answers.randrange(12)
             if slot in (20, 31):
                 what = struct.unpack('<6I', u.mem_read(arg(0), 24))

@@ -987,7 +987,7 @@ void game::simulation::CVehicle::Write(msvc6::OStream &stream)
         VehiclePutField(stream, *p);
 
     /* the float writes its own separators (' ' float ' ', msvc6::OStream::OutFloatBits) */
-    stream.OutFloatBits(progressScale);
+    stream.OutFloatBits(__builtin_bit_cast(uint32_t, progressScale));
     VehiclePutField(stream, (int)stepRemaining);
 
     /* the CEntityTask list: the count (signed (end - begin) / 0x18, zero without a begin), then each element through its

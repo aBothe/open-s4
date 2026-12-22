@@ -455,6 +455,29 @@ uint32_t CSettler::RoleSlot14ForSettler(int arg)
     return ((uint32_t (CC_THISCALL *)(void *, CSettler *, int))VFUNC(role, 14))(role, this, arg);
 }
 
+/* 0x4533E0 (thiscall, no arguments; ret 0; virtual slot 29): `mov ecx,[ecx+64h]; mov eax,[ecx]; jmp [eax+4Ch]`, the role's
+   slot 19 with no argument. The answer is the callee's eax, passed through unchanged: the base 0x444AC0 sets only al, so the
+   upper bits stay as the callee left them. The five role classes all have 0x444AC0 here. */
+uint32_t CSettler::RoleSlot19()
+{
+    return ((uint32_t (CC_THISCALL *)(void *))VFUNC(role, 19))(role);
+}
+
+/* 0x453430 (thiscall, no arguments; ret 0; virtual slot 30): `jmp [eax+58h]`, the role's slot 22 (0x444AD0 in the base:
+   xor eax, eax; ret). The five role classes all have 0x444AD0 here. */
+uint32_t CSettler::RoleSlot22()
+{
+    return ((uint32_t (CC_THISCALL *)(void *))VFUNC(role, 22))(role);
+}
+
+/* 0x4533F0 (thiscall, no arguments; ret 0; virtual slot 21): `jmp [eax+5Ch]`, the role's slot 23. The base (0x444AE0) and
+   CCarrierRole, CHouseWorkerRole and CHunterRole share it; CPioneerRole has 0x452D90 (xor eax, eax; mov ax, [ecx+2Ch]; ret),
+   which is ret 0 too, so the thunk's ret 0 is right for all five. */
+uint32_t CSettler::RoleSlot23()
+{
+    return ((uint32_t (CC_THISCALL *)(void *))VFUNC(role, 23))(role);
+}
+
 /* 0x453FB0 (thiscall, two stack arguments: the goal and the word; ret 8; void; virtual slot 28). See CSettler.hpp. The goal is
    the answer of GoalTable::Lookup (a task list, see GoalTable.cpp), the word goes to +0x48. */
 void CSettler::SetGoal(game::tasks::EntityTaskList *goal, unsigned word)
@@ -565,6 +588,25 @@ uint32_t CC_THISCALL S4R_CSettler_RoleSlot14ForSettler(game::simulation::CSettle
     const uint32_t result = self->RoleSlot14ForSettler(arg);
     S4R_NO_TAIL_JUMP();
     return result;
+}
+
+/* the tail-jump thunks (0x4533E0 slot 29, 0x453430 slot 30, 0x4533F0 slot 21): ret 0, the answer of the role's callee in eax */
+/* the original ends in a tail jump into the role's slot, so the callee's ret decides the stack cleanup; kept as it is */
+__attribute__((naked)) uint32_t CC_THISCALL S4R_CSettler_RoleSlot19(game::simulation::CSettler *)
+{
+    __asm__("movl 0x64(%ecx), %ecx\n\tmovl (%ecx), %eax\n\tjmpl *0x4C(%eax)");
+}
+
+/* the original ends in a tail jump into the role's slot, so the callee's ret decides the stack cleanup; kept as it is */
+__attribute__((naked)) uint32_t CC_THISCALL S4R_CSettler_RoleSlot22(game::simulation::CSettler *)
+{
+    __asm__("movl 0x64(%ecx), %ecx\n\tmovl (%ecx), %eax\n\tjmpl *0x58(%eax)");
+}
+
+/* the original ends in a tail jump into the role's slot, so the callee's ret decides the stack cleanup; kept as it is */
+__attribute__((naked)) uint32_t CC_THISCALL S4R_CSettler_RoleSlot23(game::simulation::CSettler *)
+{
+    __asm__("movl 0x64(%ecx), %ecx\n\tmovl (%ecx), %eax\n\tjmpl *0x5C(%eax)");
 }
 
 void CC_THISCALL S4R_CSettler_SetGoal(game::simulation::CSettler *self, game::tasks::EntityTaskList *goal, unsigned word)

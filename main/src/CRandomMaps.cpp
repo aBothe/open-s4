@@ -1,7 +1,7 @@
 /**
  * @file CRandomMaps.cpp
- * @brief CRandomMaps: vtable slots 1 to 9, 14, 15 and 16 (0x4F1DC0, 0x4F1EE0, 0x4F1DA0, 0x4F2220, 0x4F1F10, 0x4F2370,
- *        0x4F2240, 0x4F26B0, 0x4F2450, 0x4F2F30, 0x4F2F40, 0x4F1D80).
+ * @brief CRandomMaps: vtable slots 1 to 16 except 0 (0x4F1DC0, 0x4F1EE0, 0x4F1DA0, 0x4F2220, 0x4F1F10, 0x4F2370,
+ *        0x4F2240, 0x4F26B0, 0x4F2450, 0x4F2B60, 0x4F2970, 0x4F26F0, 0x4F2C20, 0x4F2F30, 0x4F2F40, 0x4F1D80).
  */
 
 /*
@@ -21,6 +21,10 @@
 #define S4R_MSVCRT_strncpy  ((char *(CC_CDECL *)(char *, const char *, size_t))IAT_PTR(0x005C1744))
 #define S4R_MSVCRT_strupr   ((char *(CC_CDECL *)(char *))IAT_PTR(0x005C1738))
 #define S4R_MSVCRT_memmove  ((void *(CC_CDECL *)(void *, const void *, size_t))IAT_PTR(0x005C1718))
+/* substr(off, count) of MSVCP60: the result goes to the first stack argument (the hidden return buffer), thiscall */
+#define S4R_MSVCP60_Substr  ((msvc6::MsvcString * (CC_THISCALL *)(const msvc6::MsvcString *, msvc6::MsvcString *, unsigned, unsigned))IAT_PTR(0x005C1498))
+/* std::operator+(const std::string &, const std::string &) at 0x5B00C4 (a jump to MSVCP60): cdecl, the return buffer first */
+#define S4R_OperatorPlus    ((msvc6::MsvcString * (CC_CDECL *)(msvc6::MsvcString *, const msvc6::MsvcString *, const msvc6::MsvcString *))0x005B00C4)
 
 namespace {
 
@@ -31,6 +35,17 @@ uint32_t StrLen(const char *s)
     while (s[n] != 0)
         ++n;
     return n;
+}
+
+/* a std::string set to text the way the original's temporaries are: _Tidy(false), _Grow(n, true), the copy, _Eos(n) */
+void InitFromText(msvc6::MsvcString *s, const char *text)
+{
+    s->InitEmpty();
+    const uint32_t n = StrLen(text);
+    if (MSVCP60_Grow(s, n, true)) {
+        __builtin_memcpy(s->ptr, text, n);
+        S4R_MSVCP60_Eos(s, n);
+    }
 }
 
 /* the 32-bit value sign-extended to 64 bits (cdq after a 32-bit result) */
@@ -414,6 +429,124 @@ bool CRandomMaps::ParseMapName(const char *s, msvc6::MsvcString *out)
     return ok;
 }
 
+/* 0x4F2B60 (thiscall, two arguments: out, s; ret 8; vtable slot 10). The EH frame of the original only destroys the temporary
+ * while unwinding (no catch block), so it is not reproduced; the temporary is released on the normal path, after slot 11.
+ * The Settings are copied first, as the original does (0xB8 bytes). */
+void CRandomMaps::FormatSettingsName(msvc6::MsvcString *out, const Settings *s)
+{
+    Settings copy;
+    __builtin_memcpy(&copy, s, sizeof(Settings));
+
+    msvc6::MsvcString code;
+    code.allocator = 0;
+    code.ptr = nullptr;
+    code.len = 0;
+    code.res = 0;
+    /* vtable slot 6 (FormatSettings) of this, then vtable slot 11 with (out, code) */
+    ((void (CC_THISCALL *)(void *, const Settings *, msvc6::MsvcString *))VirtualSlot(this, 6))(this, &copy, &code);
+    ((void (CC_THISCALL *)(void *, msvc6::MsvcString *, const msvc6::MsvcString *))VirtualSlot(this, 11))(this, out, &code);
+    code.ReleaseShared();
+}
+
+/* 0x4F2970 (stdcall, two arguments: out, name; ret 8; vtable slot 11; the this pointer is not read). Builds a = ">",
+ * b = "<", c = b + *name, d = c + a and assigns d to out. The temporaries are released in the order d, c, b, a, with the
+ * inline release of the original (ReleaseShared). The EH frame is not reproduced (no catch block). */
+void CRandomMaps::WrapInBrackets(msvc6::MsvcString *out, const msvc6::MsvcString *name)
+{
+    msvc6::MsvcString a;
+    InitFromText(&a, ">");
+    msvc6::MsvcString b;
+    InitFromText(&b, "<");
+    msvc6::MsvcString c;
+    S4R_OperatorPlus(&c, &b, name);
+    msvc6::MsvcString d;
+    S4R_OperatorPlus(&d, &c, &a);
+    MSVCP60_AssignStr(out, &d, 0, MSVCP60_npos);
+    d.ReleaseShared();
+    c.ReleaseShared();
+    b.ReleaseShared();
+    a.ReleaseShared();
+}
+
+/* 0x4F26F0 (stdcall, two arguments: out, name; ret 8; vtable slot 12; the this pointer is not read). A null or empty name
+ * becomes "random map". Then x1 = ">", x2 = name, x3 = "<", y1 = x3 + x2, y2 = y1 + x1 and out is assigned y2. y2 is
+ * released with _Tidy(true) (the MSVCP60 destructor), the others with the inline release, in the order y1, x3, x2, x1.
+ * The EH frame is not reproduced (no catch block). */
+void CRandomMaps::WrapNameInBrackets(msvc6::MsvcString *out, const char *name)
+{
+    const char *text = name;
+    if (text == nullptr || *text == 0)
+        text = "random map";
+    msvc6::MsvcString x1;
+    InitFromText(&x1, ">");
+    msvc6::MsvcString x2;
+    InitFromText(&x2, text);
+    msvc6::MsvcString x3;
+    InitFromText(&x3, "<");
+    msvc6::MsvcString y1;
+    S4R_OperatorPlus(&y1, &x3, &x2);
+    msvc6::MsvcString y2;
+    S4R_OperatorPlus(&y2, &y1, &x1);
+    MSVCP60_AssignStr(out, &y2, 0, MSVCP60_npos);
+    y2.Free();
+    y1.ReleaseShared();
+    x3.ReleaseShared();
+    x2.ReleaseShared();
+    x1.ReleaseShared();
+}
+
+/* 0x4F2C20 (thiscall, one argument: s; ret 4; vtable slot 13). See the header for the logic. The temporaries of the original
+ * are released in the order t6, t2, t1 with the inline release (ReleaseShared); the ones that are released with _Tidy(true)
+ * (t4, t3, t5, ext, y) are released where the original does it. The EH frame is not reproduced (no catch block). The result
+ * is void: the original leaves whatever the last release put in eax, and no caller in the rebuilt code reads it. */
+void CRandomMaps::ResolveMapName(msvc6::MsvcString *s)
+{
+    msvc6::MsvcString t1;
+    t1.InitEmpty();
+    MSVCP60_AssignStr(&t1, s, 0, MSVCP60_npos);
+
+    msvc6::MsvcString t2;
+    t2.InitEmpty();
+    t2.Assign("");
+
+    if (s->len > 4) {
+        const uint32_t tail = s->len - 4;
+        msvc6::MsvcString t3;
+        t3.InitEmpty();
+        t3.Assign(".exe");
+        msvc6::MsvcString t4;
+        S4R_MSVCP60_Substr(s, &t4, tail, 4);
+        const bool isExe = MSVCP60_EqStr(&t4, &t3);
+        t4.Free();
+        t3.Free();
+        if (isExe) {
+            msvc6::MsvcString t5;
+            S4R_MSVCP60_Substr(s, &t5, 0, tail);
+            MSVCP60_AssignStr(&t1, &t5, 0, MSVCP60_npos);
+            t5.Free();
+            msvc6::MsvcString ext;
+            InitFromText(&ext, ".exe");
+            MSVCP60_AssignStr(&t2, &ext, 0, MSVCP60_npos);
+            ext.Free();
+        }
+    }
+
+    msvc6::MsvcString t6;
+    t6.InitEmpty();
+    /* vtable slot 8 of this with (t1, t6); the original tests only al */
+    const uint32_t r = ((uint32_t (CC_THISCALL *)(void *, const void *, uint32_t))VirtualSlot(this, 8))(
+        this, &t1, static_cast<uint32_t>(reinterpret_cast<uintptr_t>(&t6)));
+    if ((r & 0xFF) != 0) {
+        msvc6::MsvcString y;
+        S4R_OperatorPlus(&y, &t6, &t2);
+        MSVCP60_AssignStr(s, &y, 0, MSVCP60_npos);
+        y.Free();
+    }
+    t6.ReleaseShared();
+    t2.ReleaseShared();
+    t1.ReleaseShared();
+}
+
 uint32_t CC_THISCALL S4R_CRandomMaps_ReturnDword10(CRandomMaps *self)
 {
     const uint32_t result = self->ReturnDword10();
@@ -500,4 +633,28 @@ bool CC_STDCALL S4R_CRandomMaps_ParseMapName(const char *s, msvc6::MsvcString *o
     const bool result = CRandomMaps::ParseMapName(s, out);
     S4R_NO_TAIL_JUMP();
     return result;
+}
+
+void CC_THISCALL S4R_CRandomMaps_FormatSettingsName(CRandomMaps *self, msvc6::MsvcString *out, const CRandomMaps::Settings *s)
+{
+    self->FormatSettingsName(out, s);
+    S4R_NO_TAIL_JUMP();
+}
+
+void CC_STDCALL S4R_CRandomMaps_WrapInBrackets(msvc6::MsvcString *out, const msvc6::MsvcString *name)
+{
+    CRandomMaps::WrapInBrackets(out, name);
+    S4R_NO_TAIL_JUMP();
+}
+
+void CC_STDCALL S4R_CRandomMaps_WrapNameInBrackets(msvc6::MsvcString *out, const char *name)
+{
+    CRandomMaps::WrapNameInBrackets(out, name);
+    S4R_NO_TAIL_JUMP();
+}
+
+void CC_THISCALL S4R_CRandomMaps_ResolveMapName(CRandomMaps *self, msvc6::MsvcString *s)
+{
+    self->ResolveMapName(s);
+    S4R_NO_TAIL_JUMP();
 }

@@ -3,7 +3,8 @@
    0x425570 (slot 17), 0x4255C0 (slot 23).
    0x4389F0 (slot 7, the type setter with the 0x72E154 kind table).
    0x439140 (slot 22).
-   Not rebuilt yet (original code): slot 3 (0x438BF0), slot 19 (0x438B00), the stream constructor (0x438920). */
+   0x438BF0 (slot 3, Step).
+   Not rebuilt yet (original code): slot 19 (0x438B00), the stream constructor (0x438920). */
 #include "s4.h"
 #include "game/objects/CBuilding.hpp"
 #include "msvc6.h"
@@ -17,6 +18,11 @@
 #include "engine/IEventEngine.hpp"
 #include "resources/CGfxManager.hpp"
 #include "game/CPlayerManager.hpp"
+#include "game/EntityConstants.hpp"
+#include "game/map/MapPosition.hpp"
+#include "game/tasks/CEntityEvent.hpp"
+#include "game/objects/CSettler.hpp"
+#include "game/roles/ISettlerRole.hpp"
 
 using game::BuildingKind;
 
@@ -60,6 +66,208 @@ void CSimpleBuildingRole::Slot6(game::simulation::ObjectBase *obj)
         void **vt = *reinterpret_cast<void ***>(this);
         ((void (CC_THISCALL *)(void *, void *, int))vt[22])(this, obj, 0);
     }
+}
+
+namespace {
+
+/* the record tables of the building types, indexed by (type, race) as 11 * (type + 70 * race): the table at 0x72E154 holds dword
+   pointers to the records (their bytes +0x0D and +0x0E are the cell offsets of the record); the 4-byte entries at 0x72E148 + 4 * index
+   (the byte +2 is a threshold, the byte +6 the first argument of 0x40EE20). The team of a player is the dword at 0x8076DC + 4 * player. */
+inline uint32_t SimpleRecordIndex(uint32_t type, uint32_t race)
+{
+    return 11u * (type + 70u * race);
+}
+
+inline const uint8_t *SimpleRecordOf(uint32_t index)
+{
+    return reinterpret_cast<const uint8_t *>(static_cast<uintptr_t>(reinterpret_cast<const uint32_t *>(0x0072E154)[index]));
+}
+
+inline const uint8_t *SimpleEntryOf(uint32_t index)
+{
+    return reinterpret_cast<const uint8_t *>(static_cast<uintptr_t>(0x0072E148u + 4u * index));
+}
+
+inline uint32_t SimpleTeamOf(uint32_t player)
+{
+    return reinterpret_cast<const uint32_t *>(0x008076DC)[player];
+}
+
+}
+
+/* 0x438BF0 (thiscall, one argument: the object; ret 4): virtual slot 3, the state machine. The original's EH frame (fs:[0], scope
+   table 0x5B2E18, no catch block) only unwinds: its state writes are not reproduced, and the locals it covers are plain structs.
+   Selected objects get slot 22 with the flag 1 first. The states (the role's byte +0x04):
+   1: slot 30 (AcquireTarget); true makes the state 3, false registers the object with 0x1F.
+   2: byte +0x05 is compared (unsigned) with the entry's byte +0x1E0: above it, +0x05 = 0, the state 3 and RegisterForLogicUpdate(1);
+      else +0x05 is incremented and RegisterForLogicUpdate(0x0E).
+   3: needs byte +0x1D and the object's Bit12, else 0x1F. Then by the object's type:
+      2: slot 26 (obj, 1) (false gives 0x1F). The pile of targetId (+0x08) gets its position = the building's point48, the id of
+         the pile goes to the id table (0x681E08) at the footprint cell of the building (CBuilding::FootprintCellIndex), the pile
+         loses Visible and Held, and its slot 20 gets {6, 0, 0, the 0x40EE20 result, field10}. The 0x40EE20 / 0x40EB20 helpers
+         (on 0x682A38) give the result from the pile's record: 0 gives 0x0E; else 0x40EB20 is called with (cellX, cellY, result, 0).
+      0x1B: the id table at the building's CellOfPoint4C gives an id; when it is nonzero and KindOneIdOrZero gives a settler, the
+         settler gets its slot 20 event {3, 0, the byte at the entry's pointer +0x2C4, the settler's id}, with the team and flag
+         checks, when its slot 10 is below the entry's byte +2, and +0x17C = 0. Otherwise (and when the settler has no match):
+         +0x17C is decremented when nonzero (then 0x1F); else the 30 neighbour cells starting at word +0x14 are searched (see the
+         code). A found settler gets {0x11, 0x0D, 0, the building's point4C, 0} on its slot 20, +0x17C = 10 and 0x0E.
+      any other type: 0x1F. */
+void game::roles::buildings::CSimpleBuildingRole::Step(game::simulation::ObjectBase *obj)
+{
+    if (obj->HasFlag(ObjectFlags::Selected))
+        reinterpret_cast<void (CC_THISCALL *)(void *, void *, int)>(VFUNC(this, 22))(this, obj, 1);
+
+    switch (active) {
+    case 1:
+        if (reinterpret_cast<bool (CC_THISCALL *)(void *, void *)>(VFUNC(this, 30))(this, obj))
+            active = 3;
+        else
+            obj->RegisterForLogicUpdate(0x1F);
+        return;
+    case 2: {
+        const uint8_t limit = reinterpret_cast<const uint8_t *>(typeEntry)[0x1E0];
+        if (flag05 > limit) {
+            flag05 = 0;
+            active = 3;
+            obj->RegisterForLogicUpdate(1);
+        } else {
+            flag05 = static_cast<uint8_t>(flag05 + 1);
+            obj->RegisterForLogicUpdate(0x0E);
+        }
+        return;
+    }
+    case 3:
+        break;
+    default:
+        return;
+    }
+
+    if (byte1D == 0 || !obj->HasFlag(ObjectFlags::Bit12)) {
+        obj->RegisterForLogicUpdate(0x1F);
+        return;
+    }
+
+    if (obj->type == 2) {
+        if (!reinterpret_cast<bool (CC_THISCALL *)(void *, void *, int)>(VFUNC(this, 26))(this, obj, 1)) {
+            obj->RegisterForLogicUpdate(0x1F);
+            return;
+        }
+        game::simulation::ObjectBase *pile = game::simulation::CObjectList::Instance()[targetId];
+        const uint32_t race = static_cast<uint32_t>(pile->Race());
+        const uint32_t pileIndex = SimpleRecordIndex(pile->type, race);
+        const uint8_t *record = SimpleRecordOf(pileIndex);
+        const int32_t offX = static_cast<int8_t>(record[0x0D]);
+        const int32_t offY = static_cast<int8_t>(record[0x0E]);
+        const uint32_t slotByte6 = SimpleEntryOf(pileIndex)[6];
+        const int32_t cellY = (field10 >> 16) - offY;
+        const int32_t cellX = static_cast<int32_t>(field10 & 0xFFFF) - offX;
+        const int32_t cellWidth = GAME_VAR(int32_t, 0x006829A8);
+        const uint8_t *cells = GAME_VAR(uint8_t *, 0x006829A0);
+        const uint8_t cellByte = cells[(cellWidth * cellY + cellX) * 4 + 1];
+        const uint32_t helper = ((uint32_t (CC_THISCALL *)(void *, uint32_t, uint32_t, uint32_t))0x0040EE20)(
+            reinterpret_cast<void *>(0x00682A38u), slotByte6, race, cellByte);
+        if (helper == 0) {
+            obj->RegisterForLogicUpdate(0x0E);
+            return;
+        }
+        ((void (CC_THISCALL *)(void *, int32_t, int32_t, uint32_t, uint32_t))0x0040EB20)(
+            reinterpret_cast<void *>(0x00682A38u), cellX, cellY, helper, 0u);
+
+        auto *building = static_cast<game::simulation::CBuilding *>(obj);
+        pile->pos = game::map::MapPosition(building->point48);
+        const uint32_t footprintCell = building->FootprintCellIndex();
+        GAME_VAR(uint16_t *, 0x00681E08)[footprintCell] = targetId;
+        pile->RemoveFlag(ObjectFlags::Visible | ObjectFlags::Held);
+        game::tasks::CEntityEvent event = {ENTITY_EVENT_VTBL, 6, 0, 0, static_cast<int>(helper), field10};
+        game::simulation::ObjectBase *target = game::simulation::CObjectList::Instance()[targetId];
+        reinterpret_cast<void (CC_THISCALL *)(void *, void *)>(VFUNC(target, 20))(target, &event);
+        return;
+    }
+
+    if (obj->type != 0x1B) {
+        obj->RegisterForLogicUpdate(0x1F);
+        return;
+    }
+
+    /* the building's cell (CellOfPoint4C) gives an id; the settler of that id, when its team, flags, slot 10 and the entry pass */
+    auto *building = static_cast<game::simulation::CBuilding *>(obj);
+    const uint32_t cellId = GAME_VAR(uint16_t *, 0x00681E08)[building->CellOfPoint4C()];
+    const uint32_t candidateId = cellId != 0 ? game::simulation::CObjectList::KindOneIdOrZero(cellId) : 0u;
+    if (candidateId != 0) {
+        game::simulation::ObjectBase *candidate = game::simulation::CObjectList::Instance()[candidateId];
+        const uint8_t *candidateEntry = SimpleEntryOf(SimpleRecordIndex(candidate->type, static_cast<uint32_t>(candidate->Race())));
+        if (SimpleTeamOf(candidate->Player()) == SimpleTeamOf(obj->Player()) && candidate->FlagClass() != 0) {
+            const int32_t slot10 = reinterpret_cast<int32_t (CC_THISCALL *)(void *)>(VFUNC(candidate, 10))(candidate);
+            if (slot10 < static_cast<int32_t>(candidateEntry[2])) {
+                const uint8_t *table2c4 = *reinterpret_cast<const uint8_t *const *>(static_cast<const uint8_t *>(typeEntry) + 0x2C4);
+                byte17C = 0;
+                game::tasks::CEntityEvent event = {ENTITY_EVENT_VTBL, 3, 0, 0, *table2c4, static_cast<int>(candidateId)};
+                game::simulation::ObjectBase *target = game::simulation::CObjectList::Instance()[targetId];
+                reinterpret_cast<void (CC_THISCALL *)(void *, void *)>(VFUNC(target, 20))(target, &event);
+                return;
+            }
+        }
+    }
+
+    if (byte17C != 0) {
+        byte17C = static_cast<uint8_t>(byte17C - 1);
+        obj->RegisterForLogicUpdate(0x1F);
+        return;
+    }
+
+    /* the search of the 30 neighbour cells (the offsets are the byte pairs at 0x66E6EC, from the word +0x14) around the building's
+       point50 (x low word, y high word, signed) */
+    const int32_t x0 = static_cast<int32_t>(static_cast<uint32_t>(building->point50) & 0xFFFFu);
+    const int32_t y0 = building->point50 >> 16;
+    const int32_t width = GAME_VAR(int32_t, 0x006829A8);
+    const int8_t *offsets = reinterpret_cast<const int8_t *>(0x0066E6EC);
+    int32_t steps = 30;
+    bool found = false;
+    for (int32_t i = 0; i < 30; ++i) {
+        const uint32_t k = static_cast<uint32_t>(word14) + static_cast<uint32_t>(i);
+        const int32_t x = x0 + offsets[4 * k];
+        const int32_t y = y0 + offsets[4 * k + 1];
+        if (static_cast<uint32_t>(x) >= static_cast<uint32_t>(width) || static_cast<uint32_t>(y) >= static_cast<uint32_t>(width))
+            continue;
+        const uint32_t id = GAME_VAR(uint16_t *, 0x00681E08)[width * y + x];
+        if (id == 0)
+            continue;
+        const uint32_t settlerId = game::simulation::CObjectList::KindOneIdOrZero(id);
+        if (settlerId == 0)
+            continue;
+        game::simulation::ObjectBase *settler = game::simulation::CObjectList::Instance()[settlerId];
+        const uint8_t *settlerEntry = SimpleEntryOf(SimpleRecordIndex(settler->type, static_cast<uint32_t>(settler->Race())));
+        if (settler->FlagClass() == 0)
+            continue;
+        if (SimpleTeamOf(settler->Player()) != SimpleTeamOf(obj->Player()))
+            continue;
+        const int32_t slot10 = reinterpret_cast<int32_t (CC_THISCALL *)(void *)>(VFUNC(settler, 10))(settler);
+        if (slot10 >= static_cast<int32_t>(settlerEntry[2]))
+            continue;
+        /* the settler's role (the settler's pointer at +0x64) and its state byte (+0x04) */
+        const uint8_t roleState = static_cast<uint8_t>(static_cast<game::simulation::CSettler *>(settler)->role->state);
+        if (roleState != 0x1B && roleState != 0x11)
+            continue;
+        game::tasks::CEntityEvent event = {ENTITY_EVENT_VTBL, 0x11, 0x0D, 0, building->point4C, 0};
+        reinterpret_cast<void (CC_THISCALL *)(void *, void *)>(VFUNC(settler, 20))(settler, &event);
+        steps = i + 1;
+        found = true;
+        break;
+    }
+
+    /* the word +0x14 moves on by the steps; at or above the entry's limit (the word table at 0x66E5BE, by the count at +0x1EC) it wraps */
+    word14 = static_cast<uint16_t>(word14 + steps);
+    const uint32_t count = *reinterpret_cast<const uint32_t *>(static_cast<const uint8_t *>(typeEntry) + 0x1EC);
+    const uint16_t limit = *reinterpret_cast<const uint16_t *>(static_cast<uintptr_t>(0x0066E5BEu + 4u * count));
+    if (word14 >= limit)
+        word14 = 0;
+
+    if (found) {
+        byte17C = 10;
+        obj->RegisterForLogicUpdate(0x0E);
+        return;
+    }
+    obj->RegisterForLogicUpdate(0x1F);
 }
 
 /* 0x4255F0 (thiscall, no arguments; ret 0): the destructor body, stores the IBuildingRole vptr */
@@ -234,6 +442,12 @@ CC_THISCALL void S4R_CSimpleBuildingRole_StepAndDraw(game::roles::buildings::CSi
 CC_THISCALL void S4R_CSimpleBuildingRole_Slot6(game::roles::buildings::CSimpleBuildingRole *self, game::simulation::ObjectBase *obj)
 {
     self->Slot6(obj);
+    S4R_NO_TAIL_JUMP();
+}
+
+CC_THISCALL void S4R_CSimpleBuildingRole_Step(game::roles::buildings::CSimpleBuildingRole *self, game::simulation::ObjectBase *obj)
+{
+    self->Step(obj);
     S4R_NO_TAIL_JUMP();
 }
 

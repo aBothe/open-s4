@@ -26,6 +26,8 @@
 #include "game/roles/GoalTable.hpp"
 #include "game/roles/RoleEvent.hpp"
 #include "game/objects/BuildOverRule.hpp"
+#include "game/EntityAction.hpp"
+#include "util/CRandom.hpp"
 #include "game/simulation/CSettlers.hpp"
 #include "CInputProcessor.hpp"
 #include "msvc6_stream.h"
@@ -388,6 +390,131 @@ void CGardenerRole::HandleEvent(game::simulation::ObjectBase *settler, game::rol
     }
 }
 
+/* the shared tail of the funghi state (0x44BE5A, also reached from the other paths of 0x44BD96): when the role's cell mark (cellX) is
+   set, the settler's own cell loses bit 0x20, the marks become -1 and the trace "Funghi disappeared" is written; then the release step */
+static void FunghiTail(CGardenerRole *self, game::simulation::ObjectBase *settler)
+{
+    if (self->fields.cellX != -1) {
+        ClearSettlerCellBit20(settler);
+        self->fields.cellX = -1;
+        self->fields.cellY = -1;
+        S4R_Trace("GardenerRole: Funghi disappeared! This should not happen!");
+    }
+    self->ReleaseStep(settler);
+}
+
+/* 0x44BCD0 (thiscall, one argument: the settler; ret 4; virtual slot 10): the logic step of the gardener. The role's
+   WalkCheck (0x452F40) ends the step when it is true; then SetCursor (0x459020) with the settler's current queue node (+8).
+   The state (+4, signed) minus 7 selects the case of the original's jump table (25 entries): 7 and 10 walk to the next step
+   (the state becomes 6), 13 looks for a funghi on the cell before the settler and makes the job object, 16 waits in place,
+   17 draws a random goal, 24 sends the settler's job to the object of word +0x20 (slot 32), 31 counts the steps of the
+   job; every other state (and the states outside 7..31) writes "GardenerRole - TakeJob unknown task".
+   The EH frame of the original (0x5B342B) is not reproduced: it only frees the block of the job object when its constructor
+   throws, and the block is a raw pointer here. The original's callees 0x44C470, 0x44C5A0, 0x44C440, 0x4114D0 (the job
+   object's constructor), 0x4116E0 (the allocation of 0x50 bytes) are called by their addresses. */
+void CGardenerRole::LogicUpdate(game::simulation::ObjectBase *settler)
+{
+    if (WalkCheck(settler))
+        return;
+    SetCursor(settler, MovingOf(settler).task->record);
+
+    switch (static_cast<int>(static_cast<int8_t>(state))) {
+    case 7:
+    case 10: {                              /* 0x44BEA6 and 0x44BEBC (the same code) */
+        MovingOf(settler).frame = 1;
+        if (stepX > 0 || stepY > 0)
+            SetTargetPos(settler, stepX, stepY);
+        /* 0x44BEE3: the next position of the walk (the step added to the target position) */
+        const int p = static_cast<int>(targetPos);
+        const int newp = (p & 0xFFFF) + ((((p >> 16) + stepY) << 16) + stepX);
+        targetPos = newp;
+        WalkSettler(settler, newp, 0);
+        state = 6;
+        MovingOf(settler).action = game::EntityAction::Walk;
+        BaseStep(settler);
+        return;
+    }
+
+    case 13: {                              /* 0x44BD96: a funghi on the cell in front of the settler (y - 1) */
+        const int x = settler->pos.X();
+        const int y = settler->pos.Y();
+        if (!((uint8_t (CC_THISCALL *)(void *, int, int, int, int))0x0044C470)(this, x, y, 0, 1)) {
+            /* 0x44BE55: the shared tail */
+            FunghiTail(this, settler);
+            return;
+        }
+        MovingOf(settler).action = game::EntityAction::InPlace;
+        settler->RegisterForLogicUpdate(static_cast<int8_t>(duration));
+
+        /* the object id of the cell (y - 1, x) in the object store (one word a cell; the word at index + 1 as the original reads it) */
+        const int width = game::map::Landscape::Get().Size();
+        const int index = (y - 1) * width + x;
+        const unsigned objectId = game::map::Landscape::Get().ObjectStore()[index + 1];
+        game::simulation::ObjectBase *obj = nullptr;
+        if (objectId != 0)
+            obj = game::simulation::CObjectList::Instance()[objectId];
+        if (obj == nullptr || reinterpret_cast<const uint8_t *>(obj)[0x44] == 0) {
+            FunghiTail(this, settler);
+            return;
+        }
+
+        const int id = game::simulation::CObjectList::Instance().AllocId();
+        void *block = ((void *(CC_CDECL *)(size_t))0x004116E0)(0x50);
+        if (block != nullptr) {
+            ((void (CC_THISCALL *)(void *, game::simulation::ObjectBase *, int, int, int))0x004114D0)(
+                block, obj, id, x + 1, y - 1);
+        }
+        SetTask(id);
+        return;
+    }
+
+    case 16: {                              /* 0x44BD5F: the settler waits in place when the cell in front of it is free */
+        if (!((uint8_t (CC_THISCALL *)(void *, int, int, int, int))0x0044C470)(this, settler->pos.X(), settler->pos.Y(), 1, 1)) {
+            ReleaseStep(settler);
+            return;
+        }
+        MovingOf(settler).action = game::EntityAction::InPlace;
+        settler->RegisterForLogicUpdate(static_cast<int8_t>(duration));
+        return;
+    }
+
+    case 17: {                              /* 0x44BD2B: a random goal of the gardener, one to sixteen logic steps */
+        MovingOf(settler).action = game::EntityAction::None;
+        util::CRandom &generator = *reinterpret_cast<util::CRandom *>(GAME_VAR(uint8_t *, 0x00A32A04) + 0x4C);
+        const uint32_t seed = generator.Step();
+        settler->RegisterForLogicUpdate(static_cast<int>(((seed >> 16) & 0xF) + 1));
+        return;
+    }
+
+    case 24: {                              /* 0x44BF6C: the object of word +0x20 gets the settler's id (its slot 32) */
+        game::simulation::ObjectBase *obj = game::simulation::CObjectList::Instance()[word20];
+        ((void (CC_THISCALL *)(void *, unsigned))VFUNC(obj, 32))(obj, static_cast<unsigned>(settler->id));
+        return;
+    }
+
+    case 31: {                              /* 0x44BF20: the job's steps are counted; the last one goes on, the others wait */
+        if (((uint8_t (CC_THISCALL *)(void *, game::simulation::ObjectBase *, int))0x0044C5A0)(this, settler, 0))
+            return;
+        if (((uint8_t (CC_THISCALL *)(void *, game::simulation::ObjectBase *, int))0x0044C5A0)(this, settler, 1))
+            return;
+        fields.dword50 += 0x30;
+        const int count = fields.dword4C + 1;
+        fields.dword4C = count;
+        if (count <= 0x38) {
+            MovingOf(settler).frame = 0;
+            settler->RegisterForLogicUpdate(1);
+            return;
+        }
+        ((void (CC_THISCALL *)(void *, game::simulation::ObjectBase *))0x0044C440)(this, settler);
+        return;
+    }
+
+    default:                                /* 0x44BF8A: the trace of the unknown task */
+        S4R_Trace("GardenerRole - TakeJob unknown task");
+        return;
+    }
+}
+
 }
 }
 }
@@ -428,6 +555,12 @@ CC_THISCALL void S4R_CGardenerRole_Release(game::roles::settlers::CGardenerRole 
 CC_THISCALL game::roles::settlers::CGardenerRole *S4R_CGardenerRole_Construct(game::roles::settlers::CGardenerRole *self)
 {
     return self->Construct();
+}
+
+CC_THISCALL void S4R_CGardenerRole_LogicUpdate(game::roles::settlers::CGardenerRole *self, game::simulation::ObjectBase *settler)
+{
+    self->LogicUpdate(settler);
+    S4R_NO_TAIL_JUMP();
 }
 
 /* hook entry: 0x44B730 (thiscall, one argument: the stream; ret 4); returns the role */
