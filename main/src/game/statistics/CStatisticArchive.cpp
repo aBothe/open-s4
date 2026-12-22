@@ -1,6 +1,6 @@
 /**
  * @file CStatisticArchive.cpp
- * @brief CStatisticArchive (namespace game::simulation)
+ * @brief CStatisticArchive (namespace game::statistics)
  * @details
  *   CStatisticArchive (global at 0x79F3C8, `Instance()`): constructor 0x4BA960, vtable-only constructor 0x4BAA10, Load 0x4BAA20, Save 0x4BAAE0. The atexit stub 0x4BA950 stays original and reaches 0x4BAA10. Read in full.
  */
