@@ -4,6 +4,7 @@
  */
 #include "s4.h"
 #include "game/objects/CVikingCatapult.hpp"
+#include "game/objects/ObjectBase.hpp"
 #include "game/objects/CCatapult.hpp"
 
 namespace game::simulation {
@@ -32,7 +33,7 @@ void *CVikingCatapult::DeletingDestructor(uint32_t flags)
 /* 0x4649A0 (thiscall, no arguments; ret 0): ReturnByte20HighNibble. The byte at +0x20 of the object, shifted right by four. */
 uint32_t CVikingCatapult::ReturnByte20HighNibble()
 {
-    return static_cast<uint32_t>(*(reinterpret_cast<const uint8_t *>(this) + 0x20)) >> 4;
+    return reinterpret_cast<const ObjectBase *>(this)->OwnerPlayer();
 }
 
 /* 0x464790 (thiscall, one stack argument, ret 4): IgnoreArgument. The original is a bare ret 4: nothing happens. */

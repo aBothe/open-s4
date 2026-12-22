@@ -4,14 +4,15 @@
    0x448A90), the check of slot 17 (0x4485E0) and slot 33 (0x4493D0) are still the original code, with their helpers
    (0x448AC0 to 0x4494xx, see CDonkeyRole.cpp).
    Fields: the derived fields start at 0x30 (ISettlerRole is 0x30 bytes): targetId (+0x30, the object or settler id set by
-   Assign), and +0x40 (the dword tested by IsIdle). The other derived fields (+0x34..+0x78: the job tables at +0x50..+0x5C,
-   the manager pointer at +0x58) are not named yet. */
+   Assign), and +0x40 (the dword tested by IsIdle). The other derived fields (+0x34..+0x78: the two table entries at +0x54,
+   the manager pointer at +0x58) have neutral names, their meaning is not known. */
 #ifndef S4R_CDONKEYROLE_HPP
 #define S4R_CDONKEYROLE_HPP
 
 #include "msvc6.h"
 #include "game/objects/ObjectBase.hpp"
 #include "game/roles/ISettlerRole.hpp"
+#include "game/roles/settlers/DonkeyTableEntry.hpp"
 
 /* CDonkeyRole.cpp */
 
@@ -22,9 +23,7 @@ namespace settlers {
 class CDonkeyRole : public ISettlerRole {
 public:
     /* 0x448050 (thiscall, no arguments; ret 0; returns this): the factory's constructor. The ISettlerRole constructor
-       0x4586C0, then the vtable 0x5C6D18 and the fields zeroed. The object is larger than the 0x44 bytes of the struct
-       below: the bytes +0x68 to +0x78 and the dwords +0x44, +0x50, +0x54, +0x5C, +0x60, +0x6C, +0x70, +0x74 are written
-       as raw offsets (not named yet). */
+       0x4586C0, then the vtable 0x5C6D18 and the fields zeroed. */
     CDonkeyRole *Construct();
 
     /* 0x4480D0 (thiscall, no arguments; ret 0): virtual slot 0, the global at 0x62965C (its owner is not known) */
@@ -79,12 +78,33 @@ public:
     int      field38;   /* +0x38: zeroed by Assign (not named yet) */
     int      field3C;   /* +0x3C: not named yet */
     int      field40;   /* +0x40: tested by IsIdle, zeroed by Assign */
+    uint32_t field44;   /* +0x44: zeroed by the constructor (meaning not known) */
+    uint8_t  pad48[0x4A - 0x48];
+    uint16_t word4A;    /* +0x4A: zeroed by the constructor (meaning not known) */
+    uint16_t word4C;    /* +0x4C: SetTargetPos does nothing while it is zero (meaning not known) */
+    uint8_t  pad4E[0x50 - 0x4E];
+    uint32_t field50;   /* +0x50: zeroed by the constructor (meaning not known) */
+    DonkeyTableEntry entries[2]; /* +0x54 and +0x60 */
+    uint32_t field6C;   /* +0x6C: zeroed by the constructor (meaning not known) */
+    uint32_t field70;   /* +0x70: the same */
+    uint32_t field74;   /* +0x74: the same */
+    uint8_t  byte78;    /* +0x78: the same */
 };
 
-/* offsetof is not usable here: ISettlerRole and CDonkeyRole both have data members, so the class is not standard-layout.
-   The four dwords follow the 0x30-byte base with no padding: the size pins them (targetId 0x30, field34 0x34, field38 0x38,
-   field3C 0x3C, field40 0x40). */
-static_assert(sizeof(CDonkeyRole) == 0x44, "the base 0x30 bytes, then five dwords");
+/* offsetof is not used here: ISettlerRole and CDonkeyRole both have data members, so the class is not standard-layout */
+#pragma clang diagnostic push
+#pragma clang diagnostic ignored "-Winvalid-offsetof"
+static_assert(offsetof(CDonkeyRole, targetId) == 0x30, "targetId");
+static_assert(offsetof(CDonkeyRole, field40) == 0x40, "field40");
+static_assert(offsetof(CDonkeyRole, field44) == 0x44, "field44");
+static_assert(offsetof(CDonkeyRole, word4A) == 0x4A, "word4A");
+static_assert(offsetof(CDonkeyRole, word4C) == 0x4C, "word4C");
+static_assert(offsetof(CDonkeyRole, field50) == 0x50, "field50");
+static_assert(offsetof(CDonkeyRole, entries) == 0x54, "entries");
+static_assert(offsetof(CDonkeyRole, field6C) == 0x6C, "field6C");
+static_assert(offsetof(CDonkeyRole, byte78) == 0x78, "byte78");
+#pragma clang diagnostic pop
+static_assert(sizeof(CDonkeyRole) == 0x7C, "the donkey role up to its last known byte");
 
 }
 }

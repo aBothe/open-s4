@@ -130,7 +130,7 @@ helper structs in a `.cpp` file.
   changes what `+ N` means.
 - When a type is introduced or extended, sweep its folder and the callers for raw offsets on pointers of that type,
   and convert the ones the type covers. Leave the rest as bytes and list them in the commit message.
-- When the meaning of a field is not known, name it after its use (`job`, `walker`, `previousSectorListId`) and
+- When the meaning of a field is not known, name it after its use (`job`, `walker`, `previousListId`) and
   say in the comment where the name comes from; rename it when the meaning is known.
 - Verify each conversion with the build (no new errors), `checkrets.py`, and a short seed-trace comparison of the
   hunt map with the affected hooks skipped and on.

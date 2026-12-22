@@ -9,6 +9,8 @@ class CHJBRole {
 public:
     /* +0: the primary vtable pointer (0x5C7674) */
     uintptr_t vtable;
+    uint8_t  pad04[0x12 - 0x04];
+    uint16_t word12;    /* +0x12: the id of the object whose health Slot17 reads (ISettlerRole's word12 is at the same offset) */
 
     /* 0x44E4A0 (thiscall, no arguments, ret; virtual slot 39): returns true. The name is a guess from the slot. */
     bool Slot39();

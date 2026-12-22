@@ -9,6 +9,7 @@
 #include "s4.h"
 #include "game/FlyingEntityBuckets.hpp"
 #include "game/objects/MovingEntity.hpp"
+#include "game/objects/IFlyingEntity.hpp"
 #include "game/CObjectList.hpp"
 #include "game/map/HexDistance.hpp"
 #include "game/objects/ObjectBase.hpp"
@@ -31,13 +32,13 @@ int FlyingEntityBuckets::FindNearest(int owner, int sub, int x, int y, unsigned 
         const int objY = static_cast<int>(static_cast<int16_t>(pos >> 16));
         const unsigned distance = static_cast<unsigned>(game::map::HexDistance(x - objX, y - objY));
         if (distance < bestDistance) {
-            const int flags = *reinterpret_cast<const int16_t *>(reinterpret_cast<const uint8_t *>(object) + 0x50);
+            const int flags = static_cast<int16_t>(reinterpret_cast<const IFlyingEntity *>(object)->flags);
             if (mask == 0 || (static_cast<int>(mask) & flags) != 0) {
                 bestDistance = distance;
                 result = id;
             }
         }
-        id = object->nextSectorListId;
+        id = object->nextListId;
     } while (id != 0);
     return result;
 }
@@ -46,21 +47,21 @@ int FlyingEntityBuckets::FindNearest(int owner, int sub, int x, int y, unsigned 
 void FlyingEntityBuckets::Remove(int owner, int sub, uint32_t id)
 {
     MovingEntity *object = static_cast<MovingEntity *>(CObjectList::Instance()[id]);
-    const uint16_t prev = object->previousSectorListId;
-    const uint16_t next = object->nextSectorListId;
+    const uint16_t prev = object->previousListId;
+    const uint16_t next = object->nextListId;
 
     if (prev != 0) {
-        static_cast<MovingEntity *>(CObjectList::Instance()[prev])->nextSectorListId = next;
+        static_cast<MovingEntity *>(CObjectList::Instance()[prev])->nextListId = next;
     } else {
         heads[sub + 2 * owner] = next;
     }
 
     if (next != 0) {
-        static_cast<MovingEntity *>(CObjectList::Instance()[next])->previousSectorListId = prev;
+        static_cast<MovingEntity *>(CObjectList::Instance()[next])->previousListId = prev;
     }
 
-    object->nextSectorListId = 0;
-    object->previousSectorListId = 0;
+    object->nextListId = 0;
+    object->previousListId = 0;
 }
 
 /* 0x46F540 (thiscall, one stack argument: the id; ret 4). See the header. */

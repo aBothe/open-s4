@@ -20,9 +20,22 @@
    The pool is the block pool at 0x6E4F80 (the same code as the deco pool, util::BlockPool, with another pool). */
 #include "s4.h"
 #include "game/CBuildingLists.hpp"
+#include "game/BuildingFootprint.hpp"
+#include "game/roles/IBuildingRole.hpp"
 #include "game/map/HexDistance.hpp"
 #include "game/CObjectList.hpp"
 #include "game/objects/CBuilding.hpp"
+#include "game/roles/buildings/CWorkUpBuildingRole.hpp"
+#include "game/roles/buildings/CAnimalRanchRole.hpp"
+#include "game/roles/buildings/CProductionBuildingRole.hpp"
+#include "game/roles/buildings/CMilitaryBuildingRole.hpp"
+#include "game/roles/buildings/CCastleRole.hpp"
+#include "game/roles/buildings/CBigTempleRole.hpp"
+#include "game/roles/TypedBuildingRole.hpp"
+#include "game/StatisticKindBlock.hpp"
+using game::simulation::BuildingMaskList;
+using game::simulation::BuildingFootprint;
+using game::simulation::BuildingSiteGrid;
 using game::simulation::CBuildingLists;
 
 /* 0x426020 */
@@ -223,7 +236,6 @@ uint32_t CBuildingLists::SiteHeightError(int x, int y, int kind, int owner, int 
     uint8_t *const map = *reinterpret_cast<uint8_t *const *>(0x006829A0u);
     uint8_t *const flags = *reinterpret_cast<uint8_t *const *>(0x00681CF0u);
     const uint16_t *const objectWords = *reinterpret_cast<const uint16_t *const *>(0x00681DFCu);
-    uint8_t *const self = reinterpret_cast<uint8_t *>(this);
 
     /* Phase 1: the window. Entries of the map are 4 bytes (height, kind, ...). */
     for (int by = 0; by <= 30; ++by) {
@@ -264,11 +276,11 @@ uint32_t CBuildingLists::SiteHeightError(int x, int y, int kind, int owner, int 
     /* Phase 2: the record of (kind, subIndex) writes the wanted height and the flag plane (raw offsets, see above). */
     const uint32_t table = *reinterpret_cast<const uint32_t *>(0x007D19B4u + static_cast<uint32_t>(kind) * 0x30u);
     const uint32_t recordIndex = static_cast<uint32_t>(subIndex) + 83u * table;
-    const uint8_t *const record = reinterpret_cast<const uint8_t *>(static_cast<uintptr_t>(0x0068CFB0u + recordIndex * 0x350u));
-    const int32_t shiftX = static_cast<int8_t>(record[0]);
-    const int32_t shiftY = static_cast<int8_t>(record[1]);
-    const uint32_t *const maskBegin = *reinterpret_cast<const uint32_t *const *>(record + 0x2E4);
-    const uint32_t *const maskEnd = *reinterpret_cast<const uint32_t *const *>(record + 0x2E8);
+    const BuildingFootprint *const record = reinterpret_cast<const BuildingFootprint *>(static_cast<uintptr_t>(0x0068CFB0u + recordIndex * 0x350u));
+    const int32_t shiftX = record->dx;
+    const int32_t shiftY = record->dy;
+    const uint32_t *const maskBegin = reinterpret_cast<const uint32_t *>(static_cast<uintptr_t>(record->heightMask.begin));
+    const uint32_t *const maskEnd = reinterpret_cast<const uint32_t *>(static_cast<uintptr_t>(record->heightMask.end));
     int32_t element = 0;
     for (const uint32_t *m = maskBegin; m != maskEnd; ++m, ++element) {
         const uint32_t bits = *m;
@@ -280,8 +292,8 @@ uint32_t CBuildingLists::SiteHeightError(int x, int y, int kind, int owner, int 
                 continue;
             }
             const int32_t offset = 32 * (s - shiftX) + (element - shiftY);
-            self[0x469CA + offset] = static_cast<uint8_t>(wanted);
-            self[0x46DCA + offset] = 1;
+            (&scratchHeights[15][15])[offset] = static_cast<uint8_t>(wanted);
+            (&scratchMarks[15][15])[offset] = 1;
         }
     }
 
@@ -381,14 +393,14 @@ int32_t CBuildingLists::SiteFit427E30(int x, int y, int kind, int subIndex, int 
     }
     uint8_t *const flags = *reinterpret_cast<uint8_t *const *>(0x00681CF0u);
     uint8_t *const map = *reinterpret_cast<uint8_t *const *>(0x006829A0u);
-    const uint8_t *const record = reinterpret_cast<const uint8_t *>(static_cast<uintptr_t>(0x006C0880u + static_cast<uint32_t>(subIndex) * 0x350u));
-    const int32_t dx = static_cast<int8_t>(record[0]);
-    const int32_t dy = static_cast<int8_t>(record[1]);
+    const BuildingFootprint *const record = reinterpret_cast<const BuildingFootprint *>(static_cast<uintptr_t>(0x006C0880u + static_cast<uint32_t>(subIndex) * 0x350u));
+    const int32_t dx = record->dx;
+    const int32_t dy = record->dy;
 
     /* First mask list (+0x2D4): each set cell must be flag-free (0x5F bits equal 4), and of an accepted kind. */
     {
-        const uint32_t *const begin = *reinterpret_cast<const uint32_t *const *>(record + 0x2D4);
-        const uint32_t *const end = *reinterpret_cast<const uint32_t *const *>(record + 0x2D8);
+        const uint32_t *const begin = reinterpret_cast<const uint32_t *>(static_cast<uintptr_t>(record->siteMask.begin));
+        const uint32_t *const end = reinterpret_cast<const uint32_t *>(static_cast<uintptr_t>(record->siteMask.end));
         int32_t row = y - dy;
         for (const uint32_t *e = begin; e != end; ++e, ++row) {
             for (int32_t bit = 31; bit >= 0; --bit) {
@@ -415,8 +427,8 @@ int32_t CBuildingLists::SiteFit427E30(int x, int y, int kind, int subIndex, int 
     uint32_t sum = 0u;
     uint32_t count = 0u;
     {
-        const uint32_t *const begin = *reinterpret_cast<const uint32_t *const *>(record + 0x2E4);
-        const uint32_t *const end = *reinterpret_cast<const uint32_t *const *>(record + 0x2E8);
+        const uint32_t *const begin = reinterpret_cast<const uint32_t *>(static_cast<uintptr_t>(record->heightMask.begin));
+        const uint32_t *const end = reinterpret_cast<const uint32_t *>(static_cast<uintptr_t>(record->heightMask.end));
         int32_t row = y - dy;
         for (const uint32_t *e = begin; e != end; ++e, ++row) {
             for (int32_t bit = 31; bit >= 0; --bit) {
@@ -547,7 +559,6 @@ int32_t SiteSizeClass(uint32_t value)
    possible, and a size class 1..8 otherwise. Unported callees are called at their original addresses. */
 int32_t CBuildingLists::FindSite427610(int x, int y, int player, int kind, int mode)
 {
-    const uint32_t self = static_cast<uint32_t>(reinterpret_cast<uintptr_t>(this));
     const uint32_t width = Peek32(0x006829A8u);
 
     /* 0x427621..0x42764E: both coordinates must satisfy (c - 16) < (width - 32), unsigned */
@@ -605,14 +616,14 @@ int32_t CBuildingLists::FindSite427610(int x, int y, int player, int kind, int m
 
     /* 0x427716..0x427745: the site record of the kind and the race, 848 bytes each, from 0x68CFB0 */
     const uint32_t siteNumber = static_cast<uint32_t>(kind) + 83u * race;
-    const uint32_t rec = 0x0068CFB0u + 848u * siteNumber;
-    const uint32_t list = rec + 0x2D0u;  /* the first mask list: the byte at +0 is dx, the list at +4..+0xC */
+    const BuildingFootprint *const footprint = reinterpret_cast<const BuildingFootprint *>(static_cast<uintptr_t>(0x0068CFB0u + 848u * siteNumber));
+    const BuildingMaskList *const list = &footprint->siteMask;  /* the first mask list */
 
     int32_t acc = 0;             /* [24]: the sum of the kind bytes of the second list, then the size value */
     uint32_t counter = 0u;       /* ebx of the scans: the number of bits taken */
     uint32_t word = 0u;          /* edx of the bit scans */
-    const int32_t dx = static_cast<int8_t>(Peek8(rec));
-    const int32_t dy = static_cast<int8_t>(Peek8(rec + 1u));
+    const int32_t dx = footprint->dx;
+    const int32_t dy = footprint->dy;
     const int32_t start = x - dx - 1;             /* [30]: the first column of a row */
     int32_t bitIdx = start;                       /* esi */
     int32_t row = y - dy;                         /* [44] */
@@ -631,10 +642,10 @@ int32_t CBuildingLists::FindSite427610(int x, int y, int player, int kind, int m
 
         /* 0x427786..0x4277F2: the count of the first list (0 when it has no begin); then the virtual slot 0x40 (index 16) of the
            object at 0x5F916C takes (x - dx, y - dy, count, begin, 0x5F); it must return nonzero */
-        const uint32_t begin = Peek32(rec + 0x2D4u);
+        const uint32_t begin = list->begin;
         int32_t count = 0;
         if (begin != 0u) {
-            count = static_cast<int32_t>(Peek32(rec + 0x2D8u) - begin) >> 2;
+            count = static_cast<int32_t>(list->end - begin) >> 2;
         }
         const uint32_t object = Peek32(0x005F916Cu);
         const uintptr_t vtable = static_cast<uintptr_t>(Peek32(object));
@@ -646,9 +657,9 @@ int32_t CBuildingLists::FindSite427610(int x, int y, int player, int kind, int m
         }
 
         /* 0x427828..0x42785B: the first word of the list (the count from 0x420470 is taken again) */
-        const int32_t count2 = ((int32_t(CC_THISCALL *)(void *))0x00420470u)(reinterpret_cast<void *>(static_cast<uintptr_t>(list)));
+        const int32_t count2 = ((int32_t(CC_THISCALL *)(void *))0x00420470u)(const_cast<BuildingMaskList *>(list));
         counter = 1u;
-        word = count2 != 0 ? Peek32(Peek32(list + 4u)) : 0u;
+        word = count2 != 0 ? Peek32(list->begin) : 0u;
 
         if (cls == 3) {
             /* 0x427871..0x427949: the scan of the first list with the flag table (ebp) and the blocking tables 0x681E20 */
@@ -658,12 +669,12 @@ int32_t CBuildingLists::FindSite427610(int x, int y, int player, int kind, int m
                     /* 0x427881..0x4278B6: the next word of the list */
                     bool exhausted = false;
                     for (;;) {
-                        const uint32_t beginNow = Peek32(list + 4u);
+                        const uint32_t beginNow = list->begin;
                         if (beginNow == 0u) {
                             exhausted = true;
                             break;
                         }
-                        const int32_t cnt = static_cast<int32_t>(Peek32(list + 8u) - beginNow) >> 2;
+                        const int32_t cnt = static_cast<int32_t>(list->end - beginNow) >> 2;
                         if (counter >= static_cast<uint32_t>(cnt)) {
                             exhausted = true;
                             break;
@@ -716,12 +727,12 @@ int32_t CBuildingLists::FindSite427610(int x, int y, int player, int kind, int m
                     /* 0x427952..0x42798B: the next word of the list */
                     bool exhausted = false;
                     for (;;) {
-                        const uint32_t beginNow = Peek32(list + 4u);
+                        const uint32_t beginNow = list->begin;
                         if (beginNow == 0u) {
                             exhausted = true;
                             break;
                         }
-                        const int32_t cnt = static_cast<int32_t>(Peek32(list + 8u) - beginNow) >> 2;
+                        const int32_t cnt = static_cast<int32_t>(list->end - beginNow) >> 2;
                         if (counter >= static_cast<uint32_t>(cnt)) {
                             exhausted = true;
                             break;
@@ -775,12 +786,12 @@ int32_t CBuildingLists::FindSite427610(int x, int y, int player, int kind, int m
     }
     if (!skipAcc) {
         /* 0x427A45..0x427B03: the bit scan of the second list; acc sums the kind bytes (+0) of the cells taken */
-        const uint32_t begin2 = Peek32(rec + 0x2E4u);
+        const uint32_t begin2 = footprint->heightMask.begin;
         int32_t col = start;
         row = y - dy;                  /* 0x427A4D: the row of the second list starts again at y - dy */
         word = 0u;
         if (begin2 != 0u) {
-            const int32_t cnt2 = static_cast<int32_t>(Peek32(rec + 0x2E8u) - begin2) >> 2;
+            const int32_t cnt2 = static_cast<int32_t>(footprint->heightMask.end - begin2) >> 2;
             if (cnt2 != 0) {
                 word = Peek32(begin2);
             }
@@ -794,7 +805,7 @@ int32_t CBuildingLists::FindSite427610(int x, int y, int player, int kind, int m
                 if (begin2 == 0u) {
                     break;
                 }
-                const int32_t cnt2 = static_cast<int32_t>(Peek32(rec + 0x2E8u) - begin2) >> 2;
+                const int32_t cnt2 = static_cast<int32_t>(footprint->heightMask.end - begin2) >> 2;
                 if (wordIndex >= static_cast<uint32_t>(cnt2)) {
                     break;
                 }
@@ -839,8 +850,8 @@ int32_t CBuildingLists::FindSite427610(int x, int y, int player, int kind, int m
     /* 0x427B59..0x427BC4: the site index k: 0 for class 3, else the first free site of the player (0x427B88..0x427BB8) */
     uint32_t k = 0u;
     if (cls != 3) {
-        const uint32_t sitesOfPlayer = self + 0x2ECDu + 30750u * static_cast<uint32_t>(player);
-        while (k < 30u && Peek8(sitesOfPlayer + 1025u * k) != 0u) {
+        const BuildingSiteGrid *const sitesOfPlayer = siteGrids[player];
+        while (k < 30u && sitesOfPlayer[k].used != 0u) {
             ++k;
         }
         if (k == 30u) {
@@ -867,23 +878,23 @@ int32_t CBuildingLists::FindSite427610(int x, int y, int player, int kind, int m
 
     /* 0x427C0E..0x427CFE: the site's record and its grid; the grid (31 by 31 cells from x - 15, y - 15) takes the scratch
        heights (+0x467DB) into the kind table and the marks; the heights from the kind table give sub+0x17C */
-    const uint32_t siteRec = self + 0x2ECDu + 1025u * (k + 30u * static_cast<uint32_t>(player));
-    Poke8(siteRec, 1u);
-    const uint32_t marks0 = siteRec + 1u;
-    const uint32_t heights0 = self + 0x467DBu;
+    BuildingSiteGrid &site = siteGrids[player][k];
+    site.used = 1u;
+    uint8_t *const marks0 = &site.targetHeight[0][0];
+    const uint8_t *const heights0 = &scratchHeights[0][0];
     for (int32_t i = 0; i < 31; ++i) {
         const int32_t rowIndex = y + i - 15;
         int32_t colIndex = x - 15;
-        uint32_t h = heights0 + static_cast<uint32_t>(i);
-        uint32_t m = marks0 + static_cast<uint32_t>(i);
+        const uint8_t *h = heights0 + i;
+        uint8_t *m = marks0 + i;
         do {
             const uint32_t cellIdx = Peek32(0x006829A8u) * static_cast<uint32_t>(rowIndex) + static_cast<uint32_t>(colIndex);
             const uint8_t kb = Peek8(Peek32(0x006829A0u) + 4u * cellIdx);
-            const uint8_t hv = Peek8(h);
+            const uint8_t hv = *h;
             if (kb != hv) {
                 const uint32_t flags = Peek32(0x00681CF0u);
                 Poke8(flags + cellIdx, static_cast<uint8_t>(Peek8(flags + cellIdx) | 0x10u));
-                Poke8(m, hv);
+                *m = hv;
                 if (hv != 0u) {
                     const int32_t diff = static_cast<int32_t>(kb) - static_cast<int32_t>(hv);
                     const uint32_t counter17C = static_cast<uint32_t>(reinterpret_cast<uintptr_t>(sub)) + 0x17Cu;
@@ -894,7 +905,7 @@ int32_t CBuildingLists::FindSite427610(int x, int y, int player, int kind, int m
                     }
                 }
             } else {
-                Poke8(m, 0u);
+                *m = 0u;
             }
             ++colIndex;
             h += 32u;
@@ -1002,7 +1013,7 @@ uint8_t CBuildingLists::AddManakopterHall(uint32_t packed, int player)
         BBSupportTracePrintF(2, "Too many ManakopterHallPositions. Player %d", player);
         return 0;
     }
-    *reinterpret_cast<uint32_t *>(reinterpret_cast<uint8_t *>(this) + 0x46FDC + 4u * static_cast<uint32_t>(player * 20 + count)) = packed;
+    *reinterpret_cast<uint32_t *>(&manakopterHalls[player][count]) = packed;
     manakopterHallCount[player] = count + 1;
     return 1;
 }
@@ -1016,7 +1027,7 @@ uint8_t CC_THISCALL S4R_CBuildingLists_AddManakopterHall428B90(game::simulation:
     return r;
 }
 /* 0x426250 (thiscall, four stack arguments: player, kind, owned flag, delta; ret 0x10). The counters of the slot
-   kind + 83*player (8 bytes each): the owned flag 1 adds to the owned sub-field at +0xBCC, 0 to the unowned one at +0xBC8;
+   kind + 83*player (8 bytes each): the owned flag 1 adds to BuildingCount::finished, 0 to underConstruction;
    any other flag writes nothing. */
 void CBuildingLists::AddToCounter(int player, int kind, uint32_t owned, int32_t delta)
 {
@@ -1024,9 +1035,9 @@ void CBuildingLists::AddToCounter(int player, int kind, uint32_t owned, int32_t 
         return;
     }
     const uint32_t slot = static_cast<uint32_t>(kind + 83 * player);
-    const uint32_t field = owned == 1u ? 0xBCCu : 0xBC8u;
-    int32_t *const counter = reinterpret_cast<int32_t *>(reinterpret_cast<uint8_t *>(this) + field + slot * 8u);
-    *counter += delta;
+    BuildingCount &entry = (&counts[0][0])[slot];
+    int32_t &counter = owned == 1u ? entry.finished : entry.underConstruction;
+    counter += delta;
 }
 
 /* 0x426250 (thiscall, four stack arguments; ret 0x10) */
@@ -1041,9 +1052,9 @@ void CC_THISCALL S4R_CBuildingLists_AddToCounter426250(game::simulation::CBuildi
    original 0x4B9FC0 (stdcall, four arguments: player, the player's word of 0x7D19B4 at 48*player, kind, value) and returns its eax. */
 uint32_t CC_THISCALL S4R_Add4B92C0(void *self, int32_t player, int32_t kind, int32_t value)
 {
-    uint8_t *const base = static_cast<uint8_t *>(self);
-    *reinterpret_cast<int32_t *>(base + 0x22C + 4u * static_cast<uint32_t>(kind + 1098 * player)) += value;
-    *reinterpret_cast<int32_t *>(base + 0x610 + 8u * static_cast<uint32_t>(549 * player)) += value;
+    game::simulation::StatisticKindBlock *const blocks = static_cast<game::simulation::StatisticKindBlock *>(self);
+    blocks[player].byKind[kind] += value;
+    blocks[player].total610 += value;
     const uint32_t table = *reinterpret_cast<const uint32_t *>(0x007D19B4u + static_cast<uint32_t>(player) * 0x30u);
     /* the original leaves ecx at the object 0x795938 for this call: the thiscall pointer passes self in ecx; the four stack arguments are cleaned by the callee */
     const uint32_t r = ((uint32_t(CC_THISCALL *)(void *, int32_t, uint32_t, int32_t, int32_t))0x004B9FC0u)(self, player, table, kind, value);
@@ -1114,8 +1125,8 @@ uint32_t CC_CDECL S4R_CreateBuildingRole424AF0(int32_t index, uint32_t group, ui
         }
         return CtorReturn424AF0(site, 0x0042A800u);
     }
-    const uint8_t *const record = reinterpret_cast<const uint8_t *>(0x0068CFB0u + 848u * (static_cast<uint32_t>(index) + 83u * group));
-    const uint32_t k = static_cast<uint32_t>(static_cast<int32_t>(static_cast<int8_t>(record[0x1DD]))) - 1u;
+    const BuildingFootprint *const record = reinterpret_cast<const BuildingFootprint *>(0x0068CFB0u + 848u * (static_cast<uint32_t>(index) + 83u * group));
+    const uint32_t k = static_cast<uint32_t>(static_cast<int32_t>(static_cast<int8_t>(record->byte1DD))) - 1u;
     if (k > 20u) {
         /* the original reports the role with BBSupportDbgReportF and traps with int3 when the report returns 0 */
         const char *name = reinterpret_cast<const char *>(((uint32_t(CC_CDECL *)(int32_t))0x004F3120u)(index));
@@ -1136,28 +1147,44 @@ uint32_t CC_CDECL S4R_CreateBuildingRole424AF0(int32_t index, uint32_t group, ui
     case 0: // 0x180, 428D10, vtable 5C4EB4
         obj = Case424AF0(0x180, 0x00428D10u, 0x005C4EB4u, 0, obj);
         return obj == nullptr ? 0u : reinterpret_cast<uintptr_t>(obj);
-    case 1: // 0x190
+    case 1: { // 0x190
         obj = Case424AF0(0x190, 0x00428D10u, 0x005C4E30u, 1, obj);
         if (obj == nullptr) return 0;
-        PutByte424AF0(obj, 0x180, HighByte424AF0(obj));
-        PutDword424AF0(obj, 0x184, 0); PutDword424AF0(obj, 0x188, 0); PutDword424AF0(obj, 0x18C, 0);
+        game::roles::buildings::CWorkUpBuildingRole *const role1 = reinterpret_cast<game::roles::buildings::CWorkUpBuildingRole *>(obj);
+        *reinterpret_cast<uint8_t *>(&role1->listWord180) = HighByte424AF0(obj);
+        role1->idsBegin = nullptr;
+        role1->idsEnd = nullptr;
+        role1->idsCap = 0;
         return reinterpret_cast<uintptr_t>(obj);
-    case 2: // 0x194
+    }
+    case 2: { // 0x194
         obj = Case424AF0(0x194, 0x00428D10u, 0x005C41C0u, 2, obj);
         if (obj == nullptr) return 0;
-        PutByte424AF0(obj, 0x180, HighByte424AF0(obj));
-        PutDword424AF0(obj, 0x184, 0); PutDword424AF0(obj, 0x188, 0); PutDword424AF0(obj, 0x18C, 0);
+        game::roles::buildings::CAnimalRanchRole *const role2 = reinterpret_cast<game::roles::buildings::CAnimalRanchRole *>(obj);
+        role2->mode = HighByte424AF0(obj);
+        role2->buffer = nullptr;
+        role2->field188 = 0;
+        role2->field18C = 0;
         return reinterpret_cast<uintptr_t>(obj);
-    case 3: // 0x1B0
+    }
+    case 3: { // 0x1B0
         obj = Case424AF0(0x1B0, 0x00428D10u, 0x005C4DACu, 3, obj);
         if (obj == nullptr) return 0;
-        PutByte424AF0(obj, 0x180, HighByte424AF0(obj));
-        PutDword424AF0(obj, 0x184, 0); PutDword424AF0(obj, 0x188, 0); PutDword424AF0(obj, 0x18C, 0);
-        PutByte424AF0(obj, 0x190, HighByte424AF0(obj));
-        PutDword424AF0(obj, 0x194, 0); PutDword424AF0(obj, 0x198, 0); PutDword424AF0(obj, 0x19C, 0);
-        PutByte424AF0(obj, 0x1A0, HighByte424AF0(obj));
-        PutDword424AF0(obj, 0x1A4, 0); PutDword424AF0(obj, 0x1A8, 0); PutDword424AF0(obj, 0x1AC, 0);
+        game::roles::buildings::CProductionBuildingRole *const role3 = reinterpret_cast<game::roles::buildings::CProductionBuildingRole *>(obj);
+        role3->byte180 = HighByte424AF0(obj);
+        role3->listA = nullptr;
+        role3->listAEnd = nullptr;
+        role3->listACap = nullptr;
+        role3->byte190 = HighByte424AF0(obj);
+        role3->listB = nullptr;
+        role3->listBEnd = nullptr;
+        role3->listBCap = nullptr;
+        role3->byte1A0 = HighByte424AF0(obj);
+        role3->listC = nullptr;
+        role3->listCEnd = nullptr;
+        role3->listCCap = nullptr;
         return reinterpret_cast<uintptr_t>(obj);
+    }
     case 4: // 0x19C; 4428D0 writes its own vtable and returns the object in eax
         obj = NewRoleObject424AF0(0x19C);
         if (obj == nullptr) return 0;
@@ -1175,14 +1202,20 @@ uint32_t CC_CDECL S4R_CreateBuildingRole424AF0(int32_t index, uint32_t group, ui
     case 8: // 0x180, vtable 5C4C20
         obj = Case424AF0(0x180, 0x00428D10u, 0x005C4C20u, 8, obj);
         return obj == nullptr ? 0u : reinterpret_cast<uintptr_t>(obj);
-    case 9: // 0x1B8
+    case 9: { // 0x1B8
         obj = Case424AF0(0x1B8, 0x00428D10u, 0x005C4B9Cu, 9, obj);
         if (obj == nullptr) return 0;
-        PutByte424AF0(obj, 0x198, HighByte424AF0(obj));
-        PutDword424AF0(obj, 0x19C, 0); PutDword424AF0(obj, 0x1A0, 0); PutDword424AF0(obj, 0x1A4, 0);
-        PutByte424AF0(obj, 0x1A8, HighByte424AF0(obj));
-        PutDword424AF0(obj, 0x1AC, 0); PutDword424AF0(obj, 0x1B0, 0); PutDword424AF0(obj, 0x1B4, 0);
+        game::roles::buildings::CMilitaryBuildingRole *const role9 = reinterpret_cast<game::roles::buildings::CMilitaryBuildingRole *>(obj);
+        role9->ctorFlag = HighByte424AF0(obj);
+        role9->buffer19C = nullptr;
+        role9->field1A0 = 0;
+        role9->field1A4 = 0;
+        role9->ctorFlag2 = HighByte424AF0(obj);
+        role9->idsBegin = nullptr;
+        role9->idsEnd = nullptr;
+        role9->idsCap = nullptr;
         return reinterpret_cast<uintptr_t>(obj);
+    }
     case 10: // 0x190; 41D640 returns the object
         obj = NewRoleObject424AF0(0x190);
         if (obj == nullptr) return 0;
@@ -1198,22 +1231,30 @@ uint32_t CC_CDECL S4R_CreateBuildingRole424AF0(int32_t index, uint32_t group, ui
     case 13: // 0x180, vtable 5C4B18
         obj = Case424AF0(0x180, 0x00428D10u, 0x005C4B18u, 13, obj);
         return obj == nullptr ? 0u : reinterpret_cast<uintptr_t>(obj);
-    case 14: // 0x1C0
+    case 14: { // 0x1C0
         obj = Case424AF0(0x1C0, 0x00428D10u, 0x005C4A94u, 14, obj);
         if (obj == nullptr) return 0;
-        PutByte424AF0(obj, 0x198, HighByte424AF0(obj));
-        PutDword424AF0(obj, 0x19C, 0); PutDword424AF0(obj, 0x1A0, 0); PutDword424AF0(obj, 0x1A4, 0);
-        PutByte424AF0(obj, 0x1A8, HighByte424AF0(obj));
-        PutDword424AF0(obj, 0x1AC, 0); PutDword424AF0(obj, 0x1B0, 0); PutDword424AF0(obj, 0x1B4, 0);
+        game::roles::buildings::CCastleRole *const role14 = reinterpret_cast<game::roles::buildings::CCastleRole *>(obj);
+        role14->ctorFlag = HighByte424AF0(obj);
+        role14->buffer19C = nullptr;
+        role14->field1A0 = 0;
+        role14->field1A4 = 0;
+        role14->ctorFlag2 = HighByte424AF0(obj);
+        role14->idsBegin = nullptr;
+        role14->idsEnd = nullptr;
+        role14->idsCap = nullptr;
         return reinterpret_cast<uintptr_t>(obj);
+    }
     case 15: // 0x184, vtable 5C4A10
         obj = Case424AF0(0x184, 0x00428D10u, 0x005C4A10u, 15, obj);
         return obj == nullptr ? 0u : reinterpret_cast<uintptr_t>(obj);
-    case 16: // 0x180, vtable 5C44F4; the byte at +0x17C is cleared
+    case 16: { // 0x180, vtable 5C44F4; the byte at +0x17C is cleared
         obj = Case424AF0(0x180, 0x00428D10u, 0x005C44F4u, 16, obj);
         if (obj == nullptr) return 0;
-        PutByte424AF0(obj, 0x17C, 0);
+        game::roles::buildings::CBigTempleRole *const role16 = reinterpret_cast<game::roles::buildings::CBigTempleRole *>(obj);
+        role16->orders17C = 0;
         return reinterpret_cast<uintptr_t>(obj);
+    }
     case 17: // 0x1B4; 42E7D0 returns the object
         obj = NewRoleObject424AF0(0x1B4);
         if (obj == nullptr) return 0;
@@ -1245,25 +1286,26 @@ uint32_t CC_CDECL S4R_CBuildingLists_CreateRole424AF0(int32_t index, uint32_t gr
 uint32_t CC_THISCALL S4R_RoleBaseConstruct428D10(void *self)
 {
     uint8_t *const obj = static_cast<uint8_t *>(self);
-    *reinterpret_cast<uint8_t *>(obj + 0x04) = 0;
-    *reinterpret_cast<uint8_t *>(obj + 0x05) = 0;
-    *reinterpret_cast<uint16_t *>(obj + 0x06) = 0;
-    *reinterpret_cast<uint16_t *>(obj + 0x08) = 0;
-    *reinterpret_cast<uint16_t *>(obj + 0x0A) = 0;
-    *reinterpret_cast<uint16_t *>(obj + 0x0C) = 0;
-    *reinterpret_cast<uint32_t *>(obj + 0x10) = 0;
-    *reinterpret_cast<uint8_t *>(obj + 0x1D) = 0;
-    *reinterpret_cast<uint8_t *>(obj + 0x16D) = 0;
-    *reinterpret_cast<uint32_t *>(obj + 0x178) = 0;
-    *reinterpret_cast<uint32_t *>(obj + 0x00) = 0x005C4244u;
+    game::roles::IBuildingRole *const role = static_cast<game::roles::IBuildingRole *>(self);
+    role->active = 0;
+    role->flag05 = 0;
+    role->ownerId = 0;
+    role->targetId = 0;
+    role->ticks = 0;
+    role->word0C = 0;
+    role->field10 = 0;
+    role->byte1D = 0;
+    role->nextLimit = 0;
+    static_cast<game::roles::TypedBuildingRole *>(role)->typeRecord = nullptr;
+    role->vtable = reinterpret_cast<void *>(0x005C4244u);
     for (uint32_t k = 0; k < 10u; ++k) {
-        *reinterpret_cast<uint32_t *>(obj + 0x4C + 8u * k) = 0;
-        *reinterpret_cast<uint32_t *>(obj + 0x50 + 8u * k) = 0;
+        role->jobs[k].job = 0;
+        role->jobs[k].counter = 0;
     }
     /* 0x429A30: RoleClearFields, the hooked port, reached at the same address */
     ((void(CC_THISCALL *)(void *))0x00429A30u)(obj);
-    *reinterpret_cast<uint8_t *>(obj + 0x164) = 0;
-    *reinterpret_cast<uint32_t *>(obj + 0x20) = 0;
+    role->level = 0;
+    role->field20 = 0;
     /* not a tail call: the object is returned in eax after the call */
     S4R_NO_TAIL_JUMP();
     return static_cast<uint32_t>(reinterpret_cast<uintptr_t>(obj));
@@ -1272,11 +1314,12 @@ uint32_t CC_THISCALL S4R_RoleBaseConstruct428D10(void *self)
 void CC_THISCALL S4R_RoleClearFields429A30(void *self)
 {
     uint8_t *const obj = static_cast<uint8_t *>(self);
-    *reinterpret_cast<uint16_t *>(obj + 0x14) = 0;
-    *reinterpret_cast<uint16_t *>(obj + 0x16) = 0;
-    *reinterpret_cast<uint16_t *>(obj + 0x18) = 0;
-    *reinterpret_cast<uint16_t *>(obj + 0x1A) = 0;
-    *reinterpret_cast<uint8_t *>(obj + 0x1C) = 0;
+    game::roles::IBuildingRole *const role = static_cast<game::roles::IBuildingRole *>(self);
+    role->word14 = 0;
+    role->word16 = 0;
+    role->word18 = 0;
+    role->word1A = 0;
+    role->byte1C = 0;
     S4R_NO_TAIL_JUMP();
 }
 namespace {
@@ -1361,20 +1404,20 @@ uint32_t CBuildingLists::FindManakopterSite(int x, int y, int player)
             /* the original stores into this + 0x472D0 + 4 * (byte +0x20 >> 4) the active object's +0x20 value, or 0 */
             const uint32_t active = *reinterpret_cast<const uint32_t *>(0x00A32A04u);
             const uint32_t hallTime = active != 0u ? *reinterpret_cast<const uint32_t *>(static_cast<uintptr_t>(active) + 0x20u) : 0u;
-            *reinterpret_cast<uint32_t *>(reinterpret_cast<uint8_t *>(this) + 0x472D0u + 4u * rec->OwnerPlayer()) = hallTime;
+            manakopterHallTime[rec->OwnerPlayer()] = static_cast<int32_t>(hallTime);
         }
         const uint32_t kind = rec->RaceIndex();
         const uint32_t typeIndex = 83u * kind + rec->buildingType;
-        const uint8_t *type = reinterpret_cast<const uint8_t *>(static_cast<uintptr_t>(0x0068CFB0u + 848u * typeIndex));
-        const int32_t ox = static_cast<int8_t>(type[0]);
-        const int32_t oy = static_cast<int8_t>(type[1]);
+        const BuildingFootprint *type = reinterpret_cast<const BuildingFootprint *>(static_cast<uintptr_t>(0x0068CFB0u + 848u * typeIndex));
+        const int32_t ox = type->dx;
+        const int32_t oy = type->dy;
         const uint32_t pos = static_cast<uint32_t>(static_cast<int>(rec->pos));
         const int32_t baseColumn = static_cast<int32_t>(pos & 0xFFFFu) - ox - 1;
         const int32_t row0 = (static_cast<int32_t>(pos) >> 16) - oy;
 
-        bool hit = HallBitSet425D50(type + 0x2D0, baseColumn, row0, x, y);
-        if (!hit && type[6] != 0) {
-            hit = HallBitSet425D50(type + 0x310, baseColumn, row0, x, y);
+        bool hit = HallBitSet425D50(reinterpret_cast<const uint8_t *>(&type->siteMask), baseColumn, row0, x, y);
+        if (!hit && type->byte06 != 0) {
+            hit = HallBitSet425D50(reinterpret_cast<const uint8_t *>(&type->mask310), baseColumn, row0, x, y);
         }
         if (!hit) {
             continue;

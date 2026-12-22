@@ -427,7 +427,7 @@ uint16_t game::simulation::CPile::ReturnWord52WhenZero(int32_t arg)
 {
     if (arg != 0)
         return 0;
-    return *reinterpret_cast<const uint16_t *>(reinterpret_cast<const uint8_t *>(this) + 0x52);
+    return word52;
 }
 
 int32_t CC_THISCALL S4R_CPile_ReturnWord52WhenZero(game::simulation::CPile *self, int32_t arg)

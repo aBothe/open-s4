@@ -149,7 +149,7 @@ void CGatherBuildingRole::SetType(game::simulation::ObjectBase *building)
     int32_t kind = static_cast<int8_t>(reinterpret_cast<uint8_t *>(typeEntry)[0x1DE]);
     int32_t idx = 11 * kind + 770 * static_cast<int32_t>(a);
     uint32_t record = reinterpret_cast<uint32_t *>(0x0072E154)[idx];
-    *reinterpret_cast<uint32_t *>(reinterpret_cast<uint8_t *>(this) + 0x20) = *reinterpret_cast<uint32_t *>(record);
+    field20 = *reinterpret_cast<uint32_t *>(record);
 }
 
 }

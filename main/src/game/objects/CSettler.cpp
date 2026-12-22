@@ -337,10 +337,8 @@ namespace game::simulation {
    The original's `this == &rhs` tests are not reproduced: the argument lives on the stack, never in the settler. */
 void CSettler::AssignFleeRole(unsigned ownsArg, game::roles::ISettlerRole *roleArg)
 {
-    uint8_t *base = reinterpret_cast<uint8_t *>(this);
-
     /* the early-out: the settler's flag 0x4000000 (word +0x14) makes the change only release the new role */
-    if (*reinterpret_cast<uint32_t *>(base + 0x14) & 0x4000000)
+    if (static_cast<uint32_t>(field14) & 0x4000000)
     {
         if ((ownsArg & 0xFF) && roleArg)
             ((void (CC_THISCALL *)(void *, int))VFUNC(roleArg, 2))(roleArg, 1);
@@ -369,9 +367,9 @@ void CSettler::AssignFleeRole(unsigned ownsArg, game::roles::ISettlerRole *roleA
     ((void (CC_THISCALL *)(void *, CSettler *))VFUNC(role, 11))(role, this);
     void *task = ((void *(CC_THISCALL *)(void *, CSettler *))VFUNC(role, 5))(role, this);
 
-    /* +0x50 = auto_ptr{ task != 0, task } (the owned flag at +0x50, the pointer at +0x54) */
-    uint8_t *taskOwns = base + 0x50;
-    void **taskPtr = reinterpret_cast<void **>(base + 0x54);
+    /* auto_ptr{ task != 0, task } into byte50 (the owned flag) and walker */
+    uint8_t *taskOwns = &byte50;
+    void **taskPtr = reinterpret_cast<void **>(&walker);
     uint8_t tempOwns = task != nullptr ? 1 : 0;
     if (*taskPtr == task)
     {

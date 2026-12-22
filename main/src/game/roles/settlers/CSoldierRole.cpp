@@ -24,11 +24,8 @@
 /* the byte copied into +0x49 by the constructor (the owner is not known) */
 #define SOLDIER_FLAG_49  GAME_VAR(uint8_t, 0x00731E18)
 /* the vtables of the soldier: the primary one at +0, the ISettlerRole part at +0x30 (RTTI offset 48) */
-#define SOLDIER_LIST_OFFSET 0x54 /* the soldier's task list (EntityTaskList) */
 #define SOLDIER_VTABLE_PRIMARY    0x005C967C
 #define SOLDIER_VTABLE_SECONDARY  0x005C9664
-/* the offset of the warrior behaviour mixin in the soldier */
-#define SOLDIER_MIXIN_OFFSET      0x30
 
 namespace game {
 namespace roles {
@@ -40,19 +37,18 @@ namespace settlers {
 CSoldierRole *CSoldierRole::Construct()
 {
     game::roles::ISelectableSettlerRole::Construct();
-    char *s = reinterpret_cast<char *>(this);
-    reinterpret_cast<game::roles::CWarriorBehavior *>(s + SOLDIER_MIXIN_OFFSET)->Construct();
-    game::simulation::EntityTaskList &queue = *reinterpret_cast<game::simulation::EntityTaskList *>(s + SOLDIER_LIST_OFFSET);
+    mixin.Construct();
+    game::simulation::EntityTaskList &queue = this->queue;
     queue.allocator = 0;
     queue.sentinel = static_cast<game::simulation::EntityTaskNode *>(InitListSentinel(game_new(0x20)));
     queue.size = 0;
-    *(void **)s = (void *)SOLDIER_VTABLE_PRIMARY;
-    *(void **)(s + SOLDIER_MIXIN_OFFSET) = (void *)SOLDIER_VTABLE_SECONDARY;
-    *(uint8_t *)(s + 0x48) = 0;
-    *(uint8_t *)(s + 0x49) = SOLDIER_FLAG_49;
-    *(uint32_t *)(s + 0x4C) = 0;
-    *(uint32_t *)(s + 0x50) = 0;
-    *(uint32_t *)(s + 0x60) = 0;
+    *reinterpret_cast<void **>(this) = reinterpret_cast<void *>(SOLDIER_VTABLE_PRIMARY);
+    mixin.vtable = (void *)SOLDIER_VTABLE_SECONDARY;
+    byte48 = 0;
+    byte49 = SOLDIER_FLAG_49;
+    field4C = 0;
+    field50 = 0;
+    field60 = 0;
     return this;
 }
 
@@ -70,25 +66,24 @@ CSoldierRole *CSoldierRole::Construct()
       the unsigned +0x4C. */
 CSoldierRole &CSoldierRole::Load(msvc6::IStream &stream)
 {
-    char *s = reinterpret_cast<char *>(this);
     game::roles::ISelectableSettlerRole::Load(stream);
-    reinterpret_cast<game::roles::CWarriorBehavior *>(s + SOLDIER_MIXIN_OFFSET)->Construct();
-    game::simulation::EntityTaskList &queue = *reinterpret_cast<game::simulation::EntityTaskList *>(s + SOLDIER_LIST_OFFSET);
+    mixin.Construct();
+    game::simulation::EntityTaskList &queue = this->queue;
     queue.allocator = (uint8_t)(uintptr_t)&stream;
 
     queue.sentinel = static_cast<game::simulation::EntityTaskNode *>(InitListSentinel(game_new(0x20)));
     queue.size = 0;
-    *(void **)s = (void *)SOLDIER_VTABLE_PRIMARY;
-    *(void **)(s + SOLDIER_MIXIN_OFFSET) = (void *)SOLDIER_VTABLE_SECONDARY;
-    *(uint32_t *)(s + 0x50) = 0;
+    *reinterpret_cast<void **>(this) = reinterpret_cast<void *>(SOLDIER_VTABLE_PRIMARY);
+    mixin.vtable = (void *)SOLDIER_VTABLE_SECONDARY;
+    field50 = 0;
 
     unsigned version = 0;
     stream >> &version;
     if (version != 1 && version != 2)
         game::roles::ThrowSettlerLoadError();
 
-    stream >> reinterpret_cast<int *>(s + 0x3C);
-    stream >> reinterpret_cast<unsigned *>(s + 0x40);
+    stream >> &mixin.target;
+    stream >> reinterpret_cast<unsigned *>(&mixin.flags);
 
     unsigned count = 0;
     stream >> &count;
@@ -97,14 +92,14 @@ CSoldierRole &CSoldierRole::Load(msvc6::IStream &stream)
         queue.PushBack(entity); /* at the end of the list */
     }
 
-    *(uint8_t *)(s + 0x0C) = game::roles::ReadByteField(stream);
-    *(uint8_t *)(s + 0x48) = game::roles::ReadByteField(stream);
+    byteC = game::roles::ReadByteField(stream);
+    byte48 = game::roles::ReadByteField(stream);
     if (version == 1) {
-        *(uint8_t *)(s + 0x49) = SOLDIER_FLAG_49;
-        *(uint32_t *)(s + 0x4C) = 0;
+        byte49 = SOLDIER_FLAG_49;
+        field4C = 0;
     } else {
-        *(uint8_t *)(s + 0x49) = game::roles::ReadByteField(stream);
-        stream >> reinterpret_cast<unsigned *>(s + 0x4C);
+        byte49 = game::roles::ReadByteField(stream);
+        stream >> reinterpret_cast<unsigned *>(&field4C);
     }
     return *this;
 }

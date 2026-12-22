@@ -26,8 +26,6 @@ using game::simulation::CObjectList;
 #define GARDENER_START_FLAGS   0x32000    /* the settler flags Start sets (the original's `or edx, 0x32000`) */
 
 /* the settler's fields the gardener's functions use (the settler object is larger than ObjectBase) */
-#define SETTLER_MARK_WORD      0x48       /* settler +0x48: a word set to 0xFFFF by ResetQueue (not named further) */
-#define ROLE_BYTE_SKIP         0x0C       /* role +0x0C (ISettlerRole byteC): the number of queue entries ResetQueue skips */
 
 /* original functions still called (their stack cleanup as in the disassembly) */
 
@@ -39,13 +37,12 @@ namespace settlers {
 CGardenerRole *CGardenerRole::Construct()
 {
     ISelectableSettlerRole::Construct();
-    char *s = reinterpret_cast<char *>(this);
     /* the original copies the byte [esp+0x07] of its own frame into +0x30; no instruction writes that slot, so the value is
        undefined (BUGS.md row 138). The rebuild stores 0. */
     fields.queue.allocator = 0;
     fields.queue.sentinel = static_cast<game::simulation::EntityTaskNode *>(InitListSentinel(game_new(0x20)));
     fields.queue.size = 0;
-    *(void **)s = (void *)0x005C72C8;
+    *reinterpret_cast<void **>(this) = reinterpret_cast<void *>(0x005C72C8);
     return this;
 }
 
@@ -117,11 +114,10 @@ void CGardenerRole::QueueStep(game::simulation::ObjectBase *settler)
    entries counted by the role's byte +0x0C. */
 void CGardenerRole::ResetQueue(game::simulation::ObjectBase *settler)
 {
-    char *s = reinterpret_cast<char *>(settler);
     settler->Reregister();
 
     if (fields.queue.size != 0) {
-        *reinterpret_cast<uint16_t *>(s + SETTLER_MARK_WORD) = 0xFFFF;
+        static_cast<game::simulation::MovingEntity *>(settler)->word48 = 0xFFFF;
         MovingOf(settler).taskList = &fields.queue;
     }
 
@@ -132,7 +128,7 @@ void CGardenerRole::ResetQueue(game::simulation::ObjectBase *settler)
         MovingOf(settler).task = nullptr;
     }
 
-    uint8_t *skip = reinterpret_cast<uint8_t *>(this) + ROLE_BYTE_SKIP;
+    uint8_t *skip = &byteC;
     while (*skip != 0) {
         MovingOf(settler).task = MovingOf(settler).task->next;
         *skip = static_cast<uint8_t>(*skip - 1);

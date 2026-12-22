@@ -36,15 +36,15 @@ void CSettlers::PlaceSettler(void *settler)
     int old = *(int *)((char *)this + 0x1C + index * 4);
     *(uint32_t *)((char *)this + 0x1C + index * 4) = (uint32_t)id;
 
-    s->previousSectorListId = 0;
-    s->nextSectorListId = static_cast<uint16_t>(old);
+    s->previousListId = 0;
+    s->nextListId = static_cast<uint16_t>(old);
 
     if (old != 0) {
         ObjectBase *o = CObjectList::Instance()[old];
         if (o == nullptr || (uint8_t)o->kind != 1)
             o = nullptr;
         /* bug of the original kept: with o null the write below goes to address 0x28 */
-        static_cast<MovingEntity *>(o)->previousSectorListId = id;
+        static_cast<MovingEntity *>(o)->previousListId = id;
     }
 }
 

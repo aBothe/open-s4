@@ -2,6 +2,7 @@
  * @file RangeTally.cpp
  * @brief RangeTally (RangeTally.hpp): the object tally of a range, at 0x51D530.
  */
+#include "game/roles/buildings/CMilitaryBuildingRole.hpp"
 #include "game/objects/CBuilding.hpp"
 #include "game/CObjectList.hpp"
 #include "s4.h"
@@ -143,9 +144,9 @@ void RangeTally::CountLinked(uint32_t *out, int32_t x, int32_t y, int32_t radius
                         uint32_t n2 = 0, n3 = 0;
                         int32_t weight = 0;
                         if ((static_cast<uint32_t>(obj->field14) & 0x2000000u) != 0) {
-                            const uint8_t *lst = reinterpret_cast<const uint8_t *>(static_cast<const game::simulation::CBuilding *>(obj)->role) + 0x1A8;
-                            const uint32_t begin = *reinterpret_cast<const uint32_t *>(lst + 4);
-                            const uint32_t end = *reinterpret_cast<const uint32_t *>(lst + 8);
+                            const auto *garrison = static_cast<const game::roles::buildings::CMilitaryBuildingRole *>(static_cast<const game::simulation::CBuilding *>(obj)->role);
+                            const uint32_t begin = static_cast<uint32_t>(reinterpret_cast<uintptr_t>(garrison->idsBegin));
+                            const uint32_t end = static_cast<uint32_t>(reinterpret_cast<uintptr_t>(garrison->idsEnd));
                             const int32_t m = begin != 0 ? static_cast<int32_t>(end - begin) >> 1 : 0;
                             for (int32_t j = 0; j < m; ++j) {
                                 const uint32_t eid = *reinterpret_cast<const uint16_t *>(static_cast<uintptr_t>(begin) + 2u * j);

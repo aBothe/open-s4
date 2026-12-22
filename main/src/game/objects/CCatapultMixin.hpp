@@ -18,7 +18,7 @@ class CCatapultMixin {
 public:
     /* 0x4641E0 (thiscall, one stack argument, not read; ret 4): virtual slot 1 of the mixin. Asks the owner's walker
        (CVehicle::walker, +0x54) for the state of its position (walker slot 3, one argument: the packed position of the
-       owner, +0x18). The result goes to AdvanceWalkResult with the flag 0. Returns the owner's byte +0x64 (pad64).
+       owner, +0x18). The result goes to AdvanceWalkResult with the flag 0. Returns the owner's byte +0x64 (flags64).
        The name is a guess: the slot has no meaning yet beyond "walk the position and advance". */
     uint32_t Slot1(uint32_t unusedA);
 
@@ -43,7 +43,19 @@ public:
     /* 0x4639E0 (slot 10, thiscall, no argument, ret 0): a jump to NotifyOwnerObject (0x46E0D0) with the same this (the mixin's
        address, as the original passes it). Shared by the four other catapult kinds (their mixin vtables list it too). */
     void NotifyOwner();
+
+    void    *vtbl;       /* +0x00 (owner +0xB0) */
+    uint8_t  pad04[0x0C - 0x04];
+    uint32_t dword0C;    /* +0x0C (owner +0xBC): second argument of the mixin's slot 0 (meaning not known) */
+    uint32_t dword10;    /* +0x10 (owner +0xC0): third argument of slot 0 */
+    uint8_t  pad14[0x18 - 0x14];
+    uint8_t  byte18;     /* +0x18 (owner +0xC8): LoadFromNeighbourPile runs while it is set */
+    uint8_t  pad19[0x1C - 0x19];
+    int32_t  targetId;   /* +0x1C (owner +0xCC): the object id of the target */
 };
+static_assert(offsetof(CCatapultMixin, dword0C) == 0x0C, "dword0C");
+static_assert(offsetof(CCatapultMixin, byte18) == 0x18, "byte18");
+static_assert(sizeof(CCatapultMixin) == 0x20, "the mixin is 0x20 bytes");
 
 }
 

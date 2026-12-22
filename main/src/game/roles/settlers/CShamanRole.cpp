@@ -370,7 +370,7 @@ uint8_t CShamanRole::Release(game::simulation::ObjectBase *settler, int value)
 /* 0x45D050 (thiscall; ret 0). The null check of the original is in the hook thunk (this is never null in C++). */
 void *CShamanRole::SecondaryBase()
 {
-    return reinterpret_cast<char *>(this) + 0x30;
+    return &secondaryVtbl;
 }
 
 }

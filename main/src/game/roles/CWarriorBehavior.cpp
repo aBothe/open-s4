@@ -41,13 +41,14 @@ const uint32_t kCaseState[6] = { 0xF, 0x10, 0x11, 0x13, 0x12, 0x14 };
 /* 0x47B320 (thiscall, no arguments; ret 0; returns this) */
 CWarriorBehavior *CWarriorBehavior::Construct()
 {
-    char *s = reinterpret_cast<char *>(this);
-    *(uint32_t *)(s + 0x08) = 0;
-    *(uint32_t *)(s + 0x0C) = 0;
-    *(uint32_t *)(s + 0x10) = 0;
-    *(uint32_t *)(s + 0x14) = 0;
-    *(void **)(s + 0x04) = (void *)WARRIOR_RECORD_TABLE;
-    *(void **)s = (void *)WARRIOR_BEHAVIOR_VTABLE;
+    mode = 0;
+    pad09 = 0;
+    word0A = 0;
+    target = 0;
+    flags = 0;
+    field14 = 0;
+    record = reinterpret_cast<uint8_t *>(WARRIOR_RECORD_TABLE);
+    vtable = reinterpret_cast<void *>(WARRIOR_BEHAVIOR_VTABLE);
     return this;
 }
 

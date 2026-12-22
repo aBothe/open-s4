@@ -34,6 +34,7 @@
  */
 
 /* game/ai/CAIShaman.cpp - CAIShaman: the shaman's searches (slots 0 to 3) */
+#include "game/roles/buildings/CManakopterHallRole.hpp"
 #include "game/objects/ObjectKind.hpp"
 #include "game/objects/CPile.hpp"
 #include "game/objects/CBuilding.hpp"
@@ -109,9 +110,9 @@ uint16_t CC_THISCALL S4R_AINode_KindLink(void *node, uint32_t kind)
  */
 uint32_t CC_THISCALL S4R_CAIShaman_SubKindScore(void *obj)
 {
-    uint8_t *o = static_cast<uint8_t *>(obj);
-    int32_t a = AI_SHAMAN_GAME_A - *reinterpret_cast<const int32_t *>(o + 0x180);
-    int32_t b = AI_SHAMAN_GAME_B - *reinterpret_cast<const int32_t *>(o + 0x184);
+    const auto *role = static_cast<const game::roles::buildings::CManakopterHallRole *>(obj);
+    int32_t a = AI_SHAMAN_GAME_A - static_cast<int32_t>(role->counter180);
+    int32_t b = AI_SHAMAN_GAME_B - static_cast<int32_t>(role->counter184);
     bool aNotAbove = (a <= b);
     int32_t best = aNotAbove ? b : a;
     uint32_t kind = aNotAbove ? 0x14u : 7u;

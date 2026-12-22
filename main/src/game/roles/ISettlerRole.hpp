@@ -166,6 +166,18 @@ public:
     union {
         uint8_t byte2C; /* +0x2C: the mark passed to the cell release (0x41B6F0) when non-zero */
         float   walkStepX; /* +0x2C: the house worker's walk step, x (CHouseWorkerRole); the same bytes as byte2C */
+        int32_t  dword2C;  /* +0x2C: the same four bytes as a dword (slave, mushroom farmer) */
+        uint16_t word2C;   /* +0x2C: the same as a word (the digger's cell word, the flag word of the selectable roles) */
+        struct {
+            uint8_t pad2C;
+            uint8_t byte2D; /* +0x2D: a flag byte of the builder, carrier, free worker and tower soldier */
+            uint8_t byte2E; /* +0x2E: the digger's, donkey's and tower soldier's byte */
+            uint8_t byte2F; /* +0x2F: the donkey's and tower soldier's byte */
+        };
+        struct {
+            uint16_t pad2Cw;
+            uint16_t word2E; /* +0x2E: the carrier's and free worker's word */
+        };
     };
 
 public:
@@ -211,6 +223,11 @@ public:
 };
 
 static_assert(offsetof(ISettlerRole, vtable) == 0x00, "vtable");
+static_assert(offsetof(ISettlerRole, byte2C) == 0x2C, "byte2C");
+static_assert(offsetof(ISettlerRole, byte2D) == 0x2D, "byte2D");
+static_assert(offsetof(ISettlerRole, byte2E) == 0x2E, "byte2E");
+static_assert(offsetof(ISettlerRole, byte2F) == 0x2F, "byte2F");
+static_assert(offsetof(ISettlerRole, word2E) == 0x2E, "word2E");
 static_assert(offsetof(ISettlerRole, state) == 0x04, "state");
 static_assert(offsetof(ISettlerRole, duration) == 0x06, "duration");
 static_assert(offsetof(ISettlerRole, stepX) == 0x0E, "stepX");

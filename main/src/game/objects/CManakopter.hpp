@@ -6,11 +6,17 @@
 
 #include "msvc6.h"
 #include "game/objects/ObjectBase.hpp"
+#include "game/objects/ObjectIdList.hpp"
 
 namespace game::simulation {
 
 class CManakopter : public ObjectBase {
 public:
+    uint8_t      pad24[0x50 - 0x24];
+    uint16_t     flags50;   /* +0x50: Slot28 clears bit 1 and sets bit 2 (meaning not known) */
+    uint8_t      pad52[2];
+    ObjectIdList walkers;   /* +0x54: the walker list */
+
     /* 0x46FE90 (thiscall, one argument: the amount of the hit; ret 4): virtual slot 8 of CManakopter 0x5CBBE4. */
     void TakeDamage(int amount);
 
@@ -47,6 +53,13 @@ public:
     /* 0x46E960 (thiscall, one argument; ret 4): virtual slot 30 of CManakopter. The body is empty; the argument is ignored. */
     void Slot30(uint32_t arg);
 };
+
+/* ObjectBase has a union, so the class is not standard layout; the offsets are the original's */
+#pragma clang diagnostic push
+#pragma clang diagnostic ignored "-Winvalid-offsetof"
+static_assert(offsetof(CManakopter, flags50) == 0x50, "flags50");
+static_assert(offsetof(CManakopter, walkers) == 0x54, "walkers");
+#pragma clang diagnostic pop
 
 }
 

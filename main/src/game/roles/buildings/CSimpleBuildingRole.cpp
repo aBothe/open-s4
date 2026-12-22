@@ -143,13 +143,13 @@ void CSimpleBuildingRole::SetType(game::simulation::ObjectBase *building)
     uint32_t e = 83 * a + building->word0C;
     typeEntry = reinterpret_cast<uint8_t *>(0x0068CFB0) + 848 * e;
     if (building->word0C == 0x1B) {
-        *reinterpret_cast<uint32_t *>(reinterpret_cast<uint8_t *>(this) + 0x20) = 0;
+        field20 = 0;
         return;
     }
     int32_t kind = static_cast<int8_t>(reinterpret_cast<uint8_t *>(typeEntry)[0x1DE]);
     int32_t idx = 11 * kind + 770 * static_cast<int32_t>(a);
     uint32_t record = reinterpret_cast<uint32_t *>(0x0072E154)[idx];
-    *reinterpret_cast<uint32_t *>(reinterpret_cast<uint8_t *>(this) + 0x20) = reinterpret_cast<uint32_t *>(record)[2];
+    field20 = reinterpret_cast<uint32_t *>(record)[2];
 }
 
 }

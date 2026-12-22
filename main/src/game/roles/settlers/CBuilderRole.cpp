@@ -266,7 +266,7 @@ uint8_t CBuilderRole::Release(game::simulation::ObjectBase *settler, int value)
 /* the byte at +0x2D of the object (see the header) */
 uint8_t &CBuilderRole::Byte2D()
 {
-    return *reinterpret_cast<uint8_t *>(reinterpret_cast<char *>(this) + 0x2D);
+    return byte2D;
 }
 
 }

@@ -12,6 +12,7 @@
 #include "game/objects/MovingEntity.hpp"
 #include "game/EntityAction.hpp"
 #include "game/CObjectList.hpp"
+#include "game/objects/CCart.hpp"
 
 namespace game::simulation {
 
@@ -24,8 +25,8 @@ MovingEntity *MovingEntity::Construct(int id)
     frame = 0;
     byte25 = 0;
     gfxJob = 0;
-    previousSectorListId = 0;
-    nextSectorListId = 0;
+    previousListId = 0;
+    nextListId = 0;
     dword2C = 0;
     logicUpdateSlot = -1;
     events.alloc = (uint8_t)id;
@@ -60,8 +61,8 @@ void MovingEntity::WriteBase(msvc6::OStream &stream)
     stream << ' ' << static_cast<int>(frame) << ' ';
     stream << ' ' << static_cast<int>(byte25) << ' ';
     stream << ' ' << static_cast<uint16_t>(gfxJob) << ' ';
-    stream << ' ' << static_cast<uint16_t>(previousSectorListId) << ' ';
-    stream << ' ' << static_cast<uint16_t>(nextSectorListId) << ' ';
+    stream << ' ' << static_cast<uint16_t>(previousListId) << ' ';
+    stream << ' ' << static_cast<uint16_t>(nextListId) << ' ';
     stream << ' ' << dword2C << ' ';
     stream << ' ' << logicUpdateSlot << ' ';
     stream << ' ' << events.Size() << ' ';
@@ -145,8 +146,9 @@ void CC_THISCALL S4R_MovingEntity_HandleEvent46E230(void *self, void *event)
         S4R_NO_TAIL_JUMP();
         return;
     }
-    uint8_t *const ev = static_cast<uint8_t *>(event);
-    const uint32_t type = *reinterpret_cast<const uint32_t *>(ev + 0x04u);
+    const game::simulation::CEntityEvent *const ev = static_cast<const game::simulation::CEntityEvent *>(event);
+    game::simulation::MovingEntity *const moving = static_cast<game::simulation::MovingEntity *>(self);
+    const uint32_t type = static_cast<uint32_t>(ev->event);
     const uint32_t t = type - 0x07u;
     uint32_t caseIndex = 4; /* the default */
     if (t <= 0x12u) {
@@ -154,55 +156,55 @@ void CC_THISCALL S4R_MovingEntity_HandleEvent46E230(void *self, void *event)
     }
     switch (caseIndex) {
     case 0: {
-        uint32_t flags = *reinterpret_cast<const uint32_t *>(entity + 0x14u);
+        uint32_t flags = static_cast<uint32_t>(moving->field14);
         flags = (flags & ~0x8000u) | 0x2000u;
-        *reinterpret_cast<uint32_t *>(entity + 0x14u) = flags;
-        const uint32_t position = *reinterpret_cast<const uint32_t *>(entity + 0x18u);
+        moving->field14 = static_cast<int>(flags);
+        const uint32_t position = static_cast<uint32_t>(static_cast<int>(moving->pos));
         const uint32_t low = position & 0xFFFFu;
         const uint32_t high = static_cast<uint32_t>(static_cast<int32_t>(position) >> 16);
         const uint8_t result = static_cast<uint8_t>(CallThisThree46A520(entity, low, high));
         *reinterpret_cast<uint8_t *>(uintptr_t(0x00731EF4u)) |= result;
-        *reinterpret_cast<uint32_t *>(entity + 0xA8u) = 0u;
-        *reinterpret_cast<uint32_t *>(entity + 0xA4u) = 0u;
+        reinterpret_cast<game::simulation::CCart *>(entity)->objectIdA8 = 0u;
+        reinterpret_cast<game::simulation::CCart *>(entity)->packedA4 = 0u;
         break;
     }
     case 1: {
-        if (*reinterpret_cast<const uint32_t *>(ev + 0x08u) == 0x0Du &&
-            static_cast<int32_t>(*reinterpret_cast<const uint32_t *>(entity + 0xA8u)) <= 0) {
-            const uint32_t argument = *reinterpret_cast<const uint32_t *>(ev + 0x14u);
+        if (static_cast<uint32_t>(ev->type) == 0x0Du &&
+            static_cast<int32_t>(reinterpret_cast<const game::simulation::CCart *>(entity)->objectIdA8) <= 0) {
+            const uint32_t argument = static_cast<uint32_t>(ev->data2);
             const uint32_t low = argument & 0xFFFFu;
             const uint32_t high = static_cast<uint32_t>(static_cast<int32_t>(argument) >> 16);
             const uint32_t object = ((uint32_t(CC_CDECL *)(uint32_t, uint32_t))0x0046C610u)(low, high);
             if (object != 0) {
                 ((void(CC_THISCALL *)(void *, uint32_t))0x00466840u)(reinterpret_cast<void *>(uintptr_t(object)),
-                                                                   *reinterpret_cast<const uint16_t *>(entity + 0x08u));
+                                                                   moving->id);
                 break;
             }
         }
         /* not returned above: the base handler runs (the A8 > 0 branch of the original is unreachable here) */
-        ((void(CC_THISCALL *)(void *, void *))0x0046A8F0u)(entity, ev);
+        ((void(CC_THISCALL *)(void *, void *))0x0046A8F0u)(entity, const_cast<game::simulation::CEntityEvent *>(ev));
         break;
     }
     case 2: {
-        CallVirtualSlotWithOne(entity, 0xE0u, *reinterpret_cast<const uint32_t *>(ev + 0x0Cu));
+        CallVirtualSlotWithOne(entity, 0xE0u, static_cast<uint32_t>(ev->data0));
         break;
     }
     case 3: {
-        const uint32_t idValue = *reinterpret_cast<const uint32_t *>(ev + 0x0Cu);
-        const uint32_t low = *reinterpret_cast<const uint32_t *>(ev + 0x10u);
-        const uint32_t high = *reinterpret_cast<const uint32_t *>(ev + 0x14u);
-        const uint32_t kind = entity[0x0Au];
+        const uint32_t idValue = static_cast<uint32_t>(ev->data0);
+        const uint32_t low = static_cast<uint32_t>(ev->data1);
+        const uint32_t high = static_cast<uint32_t>(ev->data2);
+        const uint32_t kind = static_cast<uint32_t>(moving->kind);
         const uint8_t accepted = static_cast<uint8_t>(
             ((uint32_t(CC_THISCALL *)(void *, uint32_t, uint32_t, uint32_t))0x0046C1F0u)(
                 reinterpret_cast<void *>(uintptr_t(0x00731EF8u)), low, high, kind));
         if (accepted != 0) {
             const uint32_t position = (high << 16) + low;
             CallVirtualSlotWithOne(entity, 0xC4u, position);
-            uint32_t flags = *reinterpret_cast<const uint32_t *>(entity + 0x14u);
+            uint32_t flags = static_cast<uint32_t>(moving->field14);
             flags = (flags & ~0x8000u) | 0x2100u;
-            *reinterpret_cast<uint32_t *>(entity + 0x18u) = position;
-            *reinterpret_cast<uint32_t *>(entity + 0xA4u) = 0u;
-            *reinterpret_cast<uint32_t *>(entity + 0x14u) = flags;
+            moving->pos = static_cast<int>(position);
+            reinterpret_cast<game::simulation::CCart *>(entity)->packedA4 = 0u;
+            moving->field14 = static_cast<int>(flags);
             break;
         }
         game::simulation::ObjectBase *const object = game::simulation::CObjectList::Instance()[idValue];
@@ -212,13 +214,13 @@ void CC_THISCALL S4R_MovingEntity_HandleEvent46E230(void *self, void *event)
                 target = object;
             }
         }
-        *reinterpret_cast<uint32_t *>(entity + 0xA4u) = 0u;
+        reinterpret_cast<game::simulation::CCart *>(entity)->packedA4 = 0u;
         ((void(CC_THISCALL *)(void *, uint32_t))0x00466E30u)(target,
-                                                           *reinterpret_cast<const uint16_t *>(entity + 0x08u));
+                                                           moving->id);
         break;
     }
     default:
-        ((void(CC_THISCALL *)(void *, void *))0x0046A8F0u)(entity, ev);
+        ((void(CC_THISCALL *)(void *, void *))0x0046A8F0u)(entity, const_cast<game::simulation::CEntityEvent *>(ev));
         break;
     }
     S4R_NO_TAIL_JUMP();

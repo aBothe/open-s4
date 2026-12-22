@@ -76,8 +76,8 @@ CCarrierRole *CCarrierRole::Construct()
     ISettlerRole::Construct();
     vtable = (void *)0x005C6904;
     byte2C = 0;
-    reinterpret_cast<uint8_t *>(this)[0x2D] = 0;     /* +0x2D: the base's padding byte, not named yet */
-    *reinterpret_cast<uint16_t *>(reinterpret_cast<uint8_t *>(this) + 0x2E) = 0;   /* +0x2E: the base's padding word, not named yet */
+    byte2D = 0;
+    word2E = 0;
     word30 = 0;
     word32 = 0;
     word34 = 0;
@@ -130,7 +130,7 @@ void CCarrierRole::Release16(game::simulation::ObjectBase *settler, int value)
     }
     byte2C = 0;
 
-    if (*((uint8_t *)this + 0x2D) != 0) {
+    if (byte2D != 0) {
         if (settler->field14 & 0x20) {
             game::simulation::ObjectBase *obj = CObjectList::Instance()[word20];
             void *mgr = static_cast<game::simulation::CBuilding *>(obj)->role;
@@ -141,7 +141,7 @@ void CCarrierRole::Release16(game::simulation::ObjectBase *settler, int value)
         }
         void *sector = CARRIER_SECTORS[group];
         if (sector != NULL) {
-            uint8_t b = *((uint8_t *)this + 0x2D);
+            uint8_t b = byte2D;
             if (b == 2 || b == 3)
                 ORIG_49C370(sector, (int)b, 1);
             else if (b == 0x32 || b == 0x2F || b == 0x31)
@@ -149,7 +149,7 @@ void CCarrierRole::Release16(game::simulation::ObjectBase *settler, int value)
         }
     }
 
-    *((uint8_t *)this + 0x2D) = 0;
+    byte2D = 0;
     if (word20 != 0) {
         game::simulation::ObjectBase *obj = CObjectList::Instance()[word20];
         ((void (CC_THISCALL *)(void *, int))VFUNC(obj, 16))(obj, (int)id);
@@ -180,7 +180,7 @@ void CCarrierRole::WalkStep(game::simulation::ObjectBase *settler)
    the settler's slot 20. */
 void CCarrierRole::PileSearch(game::simulation::ObjectBase *settler)
 {
-    if (*((uint8_t *)this + 0x2D) == 0 || word20 == 0 || word14 == 0 ||
+    if (byte2D == 0 || word20 == 0 || word14 == 0 ||
         word30 == 0 || word32 == 0) {
         Release(settler);
         return;
@@ -285,7 +285,7 @@ void CCarrierRole::LogicUpdate(game::simulation::ObjectBase *settler)
             return;
         }
         game::simulation::ObjectBase *target = CObjectList::Instance()[w14];
-        *(int *)((char *)this + 0x1C) = settler->pos;
+        prevPos = settler->pos;
         game::roles::ISettlerRole::WalkSettler(settler, target->pos, 0x1000);
         state = 6;
         MovingOf(settler).action = game::EntityAction::Walk;
@@ -294,7 +294,7 @@ void CCarrierRole::LogicUpdate(game::simulation::ObjectBase *settler)
     }
 
     case CarrierState::WalkToWord2E: {                           /* 0x4459C0: walk to the object of the role's word +0x2E, the counter +0x2C is added */
-        uint16_t w2e = *(uint16_t *)((char *)this + 0x2E);
+        uint16_t w2e = word2E;
         if (w2e == 0 || CObjectList::Instance()[w2e] == NULL) {
             Release(settler);
             return;
@@ -345,14 +345,14 @@ void CCarrierRole::LogicUpdate(game::simulation::ObjectBase *settler)
     }
 
     case CarrierState::CarryOrRelease:                             /* 0x445A14: when byte +0x2D is set, 0x4466C0(settler, 1, 1), else the release */
-        if (*((uint8_t *)this + 0x2D) != 0)
+        if (byte2D != 0)
             ORIG_4466C0(this, settler, 1, 1);
         else
             Release(settler);
         return;
 
     case CarrierState::CarryTaskSubType0: {                           /* 0x445A30: the object's carry task (sub-type 0), by the manager of the settler */
-        if (*((uint8_t *)this + 0x2D) == 0 || word20 == 0) {
+        if (byte2D == 0 || word20 == 0) {
             Release(settler);
             return;
         }
@@ -433,7 +433,7 @@ int32_t CC_THISCALL S4R_CCarrierRole_ReturnGlobal(game::roles::settlers::CCarrie
 /* 0x4466B0 (thiscall, no arguments; ret 0; virtual slot 28): the byte at +0x2D, the role's flag */
 uint8_t game::roles::settlers::CCarrierRole::ReturnByte2D()
 {
-    return *reinterpret_cast<const uint8_t *>(reinterpret_cast<const uint8_t *>(this) + 0x2D);
+    return byte2D;
 }
 
 int32_t CC_THISCALL S4R_CCarrierRole_ReturnByte2D(game::roles::settlers::CCarrierRole *self)
@@ -446,7 +446,7 @@ int32_t CC_THISCALL S4R_CCarrierRole_ReturnByte2D(game::roles::settlers::CCarrie
 /* 0x4466A0 (thiscall, one argument: the value; ret 4; virtual slot 29): stores the low byte at +0x2D, returns true */
 uint8_t game::roles::settlers::CCarrierRole::SetByte2D(uint8_t value)
 {
-    *reinterpret_cast<uint8_t *>(reinterpret_cast<uint8_t *>(this) + 0x2D) = value;
+    byte2D = value;
     return 1;
 }
 

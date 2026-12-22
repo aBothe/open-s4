@@ -143,7 +143,7 @@ uint32_t CGeologistRole::ClearFlags(uint32_t bits)
 /* the word at +0x2C (see the header) */
 uint16_t &CGeologistRole::Word2C()
 {
-    return *reinterpret_cast<uint16_t *>(reinterpret_cast<char *>(this) + 0x2C);
+    return word2C;
 }
 
 }

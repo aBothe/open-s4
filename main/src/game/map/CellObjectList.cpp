@@ -98,13 +98,13 @@ void CellListInsertHead(void *table, uint32_t index, uint32_t id)
 {
     uint8_t *tbl = static_cast<uint8_t *>(table);
     simulation::MovingEntity *obj = ObjectAt(id);
-    obj->previousSectorListId = 0;
+    obj->previousListId = 0;
 
     uint16_t *head = reinterpret_cast<uint16_t *>(tbl + 0x130) + index;
     const uint16_t oldHead = *head;
     if (oldHead != 0)
-        ObjectAt(oldHead)->previousSectorListId = static_cast<uint16_t>(id);
-    obj->nextSectorListId = oldHead;
+        ObjectAt(oldHead)->previousListId = static_cast<uint16_t>(id);
+    obj->nextListId = oldHead;
     *head = static_cast<uint16_t>(id);
 
     obj->field14 |= 0x40;
@@ -116,11 +116,11 @@ void CellListRemove(void *table, uint32_t index, uint32_t id)
     (void)index;
     uint8_t *tbl = static_cast<uint8_t *>(table);
     simulation::MovingEntity *obj = ObjectAt(id);
-    const uint16_t prev = obj->previousSectorListId;
-    const uint16_t next = obj->nextSectorListId;
+    const uint16_t prev = obj->previousListId;
+    const uint16_t next = obj->nextListId;
 
     if (prev != 0) {
-        ObjectAt(prev)->nextSectorListId = next;
+        ObjectAt(prev)->nextListId = next;
     } else {
         void **vtbl = static_cast<void **>(obj->vtbl);
         const uint32_t slot = ((uint32_t (CC_THISCALL *)(void *))vtbl[15])(obj);
@@ -128,11 +128,11 @@ void CellListRemove(void *table, uint32_t index, uint32_t id)
     }
 
     if (next != 0)
-        ObjectAt(next)->previousSectorListId = prev;
+        ObjectAt(next)->previousListId = prev;
 
     obj->field14 &= ~0x40;
-    obj->nextSectorListId = 0;
-    obj->previousSectorListId = 0;
+    obj->nextListId = 0;
+    obj->previousListId = 0;
 }
 
 }

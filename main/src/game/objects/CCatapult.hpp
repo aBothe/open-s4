@@ -8,6 +8,7 @@
 #include "msvc6.h"
 #include "game/CEntityEvent.hpp"
 #include "game/objects/CVehicle.hpp"
+#include "game/objects/CCatapultMixin.hpp"
 
 namespace game::simulation {
 
@@ -124,7 +125,16 @@ public:
        event 9, type 0, data0 = the word at +8 of this, data1, data2 = 0}, which goes to the object's virtual slot 20. Last, the
        target index at +0xCC is cleared. The name is a guess. The meaning of the dword at +0xA8 is not known. */
     void Slot56(uint32_t objectId);
+
+    uint32_t packedA4;         /* +0xA4: as CCart::packedA4 (the shared slot 56 writes it) */
+    uint32_t objectIdA8;       /* +0xA8: as CCart::objectIdA8 */
+    uint8_t  padAC[0xB0 - 0xAC];
+    CCatapultMixin mixin;      /* +0xB0 */
+    uint32_t lastTickD0;       /* +0xD0: the tick Slot36 last loaded at */
 };
+static_assert(offsetof(CCatapult, objectIdA8) == 0xA8, "objectIdA8");
+static_assert(offsetof(CCatapult, mixin) == 0xB0, "mixin");
+static_assert(offsetof(CCatapult, lastTickD0) == 0xD0, "lastTickD0");
 
 }
 

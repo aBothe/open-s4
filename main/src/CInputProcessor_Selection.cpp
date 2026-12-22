@@ -129,7 +129,7 @@ bool CInputProcessor::SelectKindInSector(int kind, uint32_t sector)
                 break;
             }
         }
-        id = static_cast<int32_t>(static_cast<simulation::MovingEntity *>(obj)->nextSectorListId);
+        id = static_cast<int32_t>(static_cast<simulation::MovingEntity *>(obj)->nextListId);
     }
     return added;
 }

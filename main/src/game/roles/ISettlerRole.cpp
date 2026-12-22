@@ -714,7 +714,7 @@ void ISettlerRole::StartWalkTasks(game::simulation::ObjectBase *settler, game::s
 
     /* the settler's task list and its word */
     MovingOf(settler).taskList = walk;
-    *reinterpret_cast<uint16_t *>(reinterpret_cast<uint8_t *>(settler) + 0x48) = 0xFFFF;
+    MovingOf(settler).word48 = 0xFFFF;
 
     /* a list of exactly two tasks: the cursor is its first task and the role's slot 10 runs with the settler */
     if (*reinterpret_cast<uint32_t *>(w + 8) == 2)

@@ -1,6 +1,7 @@
 /* CDiggerRole.cpp - CDiggerRole (CDiggerRole.hpp): 0x4475C0, 0x4475F0, 0x447600, 0x4475E0, 0x447740, 0x447750, 0x447770,
    0x4477A0, 0x4477F0, 0x447A10, 0x447980, 0x447A60. Not rebuilt: the save (0x4476D0), the stream constructor (0x447630),
    the cell check 0x447D70 (boundary: the digger's search of a free cell) and the base functions. */
+#include "game/roles/buildings/CBuildingSiteRole.hpp"
 #include "game/objects/CBuilding.hpp"
 #include "s4.h"
 #include "game/roles/settlers/CDiggerRole.hpp"
@@ -174,7 +175,7 @@ void CDiggerRole::LogicUpdate(game::simulation::ObjectBase *settler)
         int kind = (uint8_t)settler->byte20 >> 4;
         /* the manager's int at +0x180 is the base of the table rows: 30 per kind; the index is 1025 per row, then
            32 per column of the walk and the two cell rows (the arithmetic of the original, kept as it is) */
-        int rows = *(int *)((char *)manager + 0x180) + kind * 30;
+        int rows = static_cast<game::roles::buildings::CBuildingSiteRole *>(manager)->gridSlot + kind * 30;
         int index = rows * 1025 + (x2 - x1) * 32 + y2 - y1;
         Word2C() = DIGGER_CELL_TABLE[index];
         if (ORIG_447D70(this, settler)) {
@@ -247,12 +248,12 @@ uint8_t CDiggerRole::Release(game::simulation::ObjectBase *settler, int value)
 /* the word at +0x2C and the byte at +0x2E of the object (see the header) */
 uint16_t &CDiggerRole::Word2C()
 {
-    return *reinterpret_cast<uint16_t *>(reinterpret_cast<char *>(this) + 0x2C);
+    return word2C;
 }
 
 uint8_t &CDiggerRole::Byte2E()
 {
-    return *reinterpret_cast<uint8_t *>(reinterpret_cast<char *>(this) + 0x2E);
+    return byte2E;
 }
 
 }

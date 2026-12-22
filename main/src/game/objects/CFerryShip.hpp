@@ -6,7 +6,9 @@
 #define S4R_CFERRYSHIP_HPP
 
 #include "msvc6.h"
+#include "msvc6_vector.h"
 #include "game/objects/CShip.hpp"
+#include "game/objects/FerryEntry.hpp"
 
 namespace game::simulation {
 
@@ -70,7 +72,18 @@ public:
        table is compacted (0x466C70) and the virtual slot 37 (0x466500) runs with 1. Entries are 24 bytes; the meaning of the
        counters and of the table is not named yet. */
     void ProcessEntries();
+
+    int32_t searchIndexA8;              /* +0xA8: the search radius index, also the distance limit of the cell search */
+    int32_t limitAC;                    /* +0xAC: the hex distance within which an object is picked up */
+    msvc6::Vector<FerryEntry> entries;  /* +0xB0: (first +0xB4, last +0xB8, end +0xBC) */
+    uint32_t dwordC0;                   /* +0xC0: a counter that taken entries lower (meaning not known) */
+    uint32_t dwordC4;                   /* +0xC4: a second counter (meaning not known) */
+    uint8_t padC8[0xCC - 0xC8];
+    uint32_t dwordCC;                   /* +0xCC: a pending state: 0 or 2 lets MarkEntry act (meaning not known) */
 };
+static_assert(offsetof(CFerryShip, searchIndexA8) == 0xA8, "searchIndexA8");
+static_assert(offsetof(CFerryShip, entries) == 0xB0, "entries");
+static_assert(offsetof(CFerryShip, dwordCC) == 0xCC, "dwordCC");
 
 }
 

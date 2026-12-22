@@ -44,18 +44,6 @@ namespace movement {
 #define SCAN_SPIRAL_END   0x005F8C75u
 #define SCAN_FLAG_KEEP    0x20000                       /* +0x30: the target is kept (set by a choice, cleared by a miss) */
 
-/* the walker's target dword at +0x1C (a packed position or -1) */
-static int &ScanTarget(CWalking *w)
-{
-    return *(int *)((uint8_t *)w + 0x1C);
-}
-
-/* the walker's direction dword at +0x0C (set by the choice of DEFAULT) */
-static int &ScanDirection(CWalking *w)
-{
-    return *(int *)((uint8_t *)w + 0x0C);
-}
-
 /* the virtual slots of the walker (the subclasses override them): 5 CellFlagClear, 6 CellClosed, 7 RecordValue. Slots 5 and 6 return
    a bool in al; the originals leave other bits in the rest of eax */
 static int SlotFlagClear(CWalking *w, int cell)
@@ -90,11 +78,11 @@ static uint32_t ScanDraw()
    nB: the count of neighbours that failed slot 6 (the listing's [esp+0x14]); cell0: the position's cell. */
 static int ScanDefault(CWalking *w, int *cls, int nC4, int nC1, int nB, int b, int cell0)
 {
-    ScanTarget(w) = -1;                                   /* 0x5249EA */
+    w->scanTargetValue = -1;                                   /* 0x5249EA */
     int flags = w->stateFlags;
 
     if ((flags & SCAN_FLAG_KEEP) != 0) {                  /* 0x5249F1: the previous direction stays when its class pair is 2 */
-        int dir = ScanDirection(w);
+        int dir = w->direction;
         if (dir >= 0 && dir <= 5) {
             int first = dir == 0 ? 6 : dir;               /* the ring index before dir, 0 meaning 5 */
             if (cls[first - 1] == 2 && cls[dir] == 2 && cls[dir + 1] == 2) {
@@ -161,7 +149,7 @@ static int ScanDefault(CWalking *w, int *cls, int nC4, int nC1, int nB, int b, i
     for (int k = 0; k < 6; k++) {                         /* 0x524B7E */
         if ((int)pick < cls[k]) {                         /* 0x524BA7 */
             w->stateFlags = flags | SCAN_FLAG_KEEP;
-            ScanDirection(w) = k;
+            w->direction = k;
             return k;
         }
     }
@@ -214,11 +202,11 @@ int CWalking::Scan(game::map::MapPosition pos, int b)
     int curRec = SlotRecord(this, cell0);
     int flags = stateFlags;
     if ((flags & SCAN_FLAG_KEEP) == 0)                    /* 0x52482F */
-        ScanTarget(this) = -1;
+        this->scanTargetValue = -1;
     stateFlags = flags & ~SCAN_FLAG_KEEP;
 
     /* 0x524842: the target is kept when it is a valid cell with the walker's record value and its flags are not 7 */
-    int cand = ScanTarget(this);
+    int cand = this->scanTargetValue;
     int cy = cand >> 16;
     int cx = cand & 0xFFFF;
     bool keep = false;
@@ -228,10 +216,10 @@ int CWalking::Scan(game::map::MapPosition pos, int b)
         keep = BlockBits(c) != 7 && rec > 0 && rec == curRec;
     }
     if (!keep)
-        ScanTarget(this) = -1;                            /* 0x524894 */
+        this->scanTargetValue = -1;                            /* 0x524894 */
 
     /* 0x524897: no target yet: search the spiral for a cell with the same record value and flags below 7 */
-    if (ScanTarget(this) < 0) {
+    if (this->scanTargetValue < 0) {
         bool found = false;
         for (uint32_t a = SCAN_SPIRAL_BEGIN; a < SCAN_SPIRAL_END; a += 4) {   /* 0x5248B3 */
             const int8_t *p = (const int8_t *)(uintptr_t)a;
@@ -246,7 +234,7 @@ int CWalking::Scan(game::map::MapPosition pos, int b)
                 continue;
             if (BlockBits(c) >= 7)
                 continue;
-            ScanTarget(this) = (ny << 16) + nx;           /* 0x524938 */
+            this->scanTargetValue = (ny << 16) + nx;           /* 0x524938 */
             found = true;
             break;
         }
@@ -255,7 +243,7 @@ int CWalking::Scan(game::map::MapPosition pos, int b)
     }
 
     /* 0x524943: the direction of the target from the position and the choice among the classes */
-    int tgt = ScanTarget(this);
+    int tgt = this->scanTargetValue;
     int tx = tgt & 0xFFFF;
     int ty = tgt >> 16;
     int dir = static_cast<int>(game::map::HexDirection(tx - x0, ty - y0));
@@ -269,7 +257,7 @@ int CWalking::Scan(game::map::MapPosition pos, int b)
     }
     if (cls[idx] > 0)                                     /* 0x5249BD */
         return idx;
-    ScanTarget(this) = -1;                                /* 0x5249C0 */
+    this->scanTargetValue = -1;                                /* 0x5249C0 */
     return 8;
 }
 

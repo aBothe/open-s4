@@ -107,6 +107,10 @@ public:
        function reads it by that offset, as the original does for all three. ObjectBase_Events.cpp */
     bool ConvertEventIntoGoal();
 
+    /* +0x30: the update list of CMapObjectMgr the object is in, -1 for none. Past ObjectBase: MovingEntity (logicUpdateSlot),
+       CBuilding and CPile (managerAnswer) and CDecoObject hold it at the same offset, and the shared functions read it here. */
+    int &LogicUpdateSlot() { return *reinterpret_cast<int *>(reinterpret_cast<uint8_t *>(this) + 0x30); }
+
     /* byte20 is read as two halves: the high nibble is the owning player, the low nibble the race index of the type tables */
     unsigned OwnerPlayer() const { return byte20 >> 4; }
     unsigned RaceIndex() const { return byte20 & 0xF; }

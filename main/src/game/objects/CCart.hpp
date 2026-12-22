@@ -25,16 +25,12 @@ public:
     /* the goods kinds that ReleaseCargo deposits: kinds 0 to 42 */
     static constexpr int kCargoKindCount = 0x2B;
 
-    /* the byte of the cart that selects the damage path (+0xD4; not a named field yet) */
-    static constexpr unsigned kDirectDamageByte = 0xD4;
 
-    /* the byte of the cart set by Step (+0xD5): 1 when the cell's eco sector has the owner that the high nibble of byte +0x20 gives */
-    static constexpr unsigned kSectorMatchByte = 0xD5;
 
-    /* 0x460DF0 (thiscall, no arguments; ret 0). Virtual slot 36 of CCart: the object step of the cart. It sets kSectorMatchByte, calls
+    /* 0x460DF0 (thiscall, no arguments; ret 0). Virtual slot 36 of CCart: the object step of the cart. It sets sectorMatchD5, calls
        slot 43 and, when field14 has 0x600, slot 37 with 1. The kind (kindByte) then selects the arm: 0x11 steps the walker (slot 4 with
-       the position and 0, then AdvanceWalkResult with 0) when kDirectDamageByte is 0, otherwise the helpers 0x461BE0 and 0x4623A0 run
-       and RegisterLogicUpdate(0x10); 0x1B runs the helpers only when kDirectDamageByte is set; any other kind calls StepWalk when field14
+       the position and 0, then AdvanceWalkResult with 0) when directDamageD4 is 0, otherwise the helpers 0x461BE0 and 0x4623A0 run
+       and RegisterLogicUpdate(0x10); 0x1B runs the helpers only when directDamageD4 is set; any other kind calls StepWalk when field14
        has 0x2000000, then NotifyBuildings when the kind leaves 6, and keeps the kind in lastKind. The arms 0x11 and 0x1B return without
        updating lastKind. */
     void Step();
@@ -53,12 +49,12 @@ public:
     void ClearStateFlags();
 
     /* 0x462B60 (thiscall, no arguments; ret 0). Virtual slot 43 of CCart. Calls virtual slot 44 (ClearStateFlags) first. Then, unless
-       field14 has 0x1000000, the bit 0x4000 is set; the bit 0x2000 is set instead and the function returns when kDirectDamageByte is set,
+       field14 has 0x1000000, the bit 0x4000 is set; the bit 0x2000 is set instead and the function returns when directDamageD4 is set,
        CountersWithinLimits holds, the bytes 0x128, 0x129 and 0x12A are all zero and the dword at +0xA8 is zero. The bit 0x400 is set
        again when field14 had it before the call. The name is a guess. */
     void UpdateStateFlags();
 
-    /* 0x4615C0 (thiscall, no arguments; returns bool). True when kDirectDamageByte is zero. Otherwise true when the byte counterD0
+    /* 0x4615C0 (thiscall, no arguments; returns bool). True when directDamageD4 is zero. Otherwise true when the byte counterD0
        (+0xD0) is at least the dword at 0x731E98 and planByteD6 (+0xD6) is at least the byte at +0xD7. The name is a guess. */
     bool CountersWithinLimits();
 
@@ -131,7 +127,7 @@ public:
        kind 0x2F slot in counterD2 and the kind 1 slot in counterD3, removes the first garrison slot with the id, and then calls
        0x469D90 (a ret 4 stub, not rebuilt). Otherwise only 0x469D90 is called. The name is a guess. */
     void ReleaseGarrisonSlot(uint32_t id);
-    /* 0x461DF0 (thiscall, one argument: the object id; ret 4; no virtual slot). When kDirectDamageByte is set, each garrison slot
+    /* 0x461DF0 (thiscall, one argument: the object id; ret 4; no virtual slot). When directDamageD4 is set, each garrison slot
        with the id gets flag4 = 1; counterD0 is incremented when HasGarrisonSlotKind2F(id), counterD1 when HasGarrisonSlotKind1(id).
        The object of the id (CObjectList) runs 0x526040, its cell word is cleared and its field14 gets 0x8000; for a kind 1 slot the
        cart's sector record gets 0x49A910 (wordC, -1), and a zero sector of the cart's cell returns without the stub. field14 bit 0x200
@@ -162,7 +158,7 @@ public:
     /* 0x46E100 (thiscall, one argument: the object id; ret 4; CCart vtable slot 56). Connects the cart with an object of kind 2 or 4
        that it reaches (see CCart.cpp). The name is a guess. */
     void HandleObjectReached(uint32_t objectId);
-    /* 0x462C50 (thiscall, no arguments; returns bool). True when 0x46AA00 (CVehicle's kind and flag test, hooked) holds and kDirectDamageByte
+    /* 0x462C50 (thiscall, no arguments; returns bool). True when 0x46AA00 (CVehicle's kind and flag test, hooked) holds and directDamageD4
        is zero. The name is a guess. */
     bool TestKindAndNoDirectDamage();
     /* 0x4611C0 (thiscall, one argument: the event; ret 4). For the events 9 and 7 with the event's data0 equal to objectIdA, Notify
@@ -283,15 +279,18 @@ public:
        ReleaseIfWork; then SetPending138(0) and RefreshSectorLink. */
     void Notify();
 
-    /* the fields, by the original's offsets; the CVehicle part is inherited (size 0x70, with heading at +0x44 and the flags word at +0x6E) */
-    uint8_t  pad70[0xB0 - 0x70];
+    /* the fields, by the original's offsets; the CVehicle part is inherited (size 0xA4, with heading at +0x44 and the flags word at +0x6E) */
+    uint32_t packedA4;       /* +0xA4: the packed position of the object HandleObjectReached went to */
+    uint32_t objectIdA8;     /* +0xA8: an object id, set by SetValueA8 (slot 17), cleared once it is served */
+    uint8_t  padAC[0xB0 - 0xAC];
     game::garrison::CGarrisonSlotList garrisonSlots; /* +0xB0: the slots (alloc byte, first +0xB4, last +0xB8, end +0xBC) */
     game::garrison::CGarrisonPlanList garrisonPlans; /* +0xC0: the plans (first +0xC4, last +0xC8, end +0xCC) */
     uint8_t  counterD0;      /* +0xD0: incremented by 0x461DF0 when HasGarrisonSlotKind2F holds (a guess) */
     uint8_t  counterD1;      /* +0xD1: incremented by 0x461DF0 when HasGarrisonSlotKind1 holds (a guess) */
     uint8_t  counterD2;      /* +0xD2: incremented by ReleaseGarrisonSlot when HasGarrisonSlotKind2F holds (a guess) */
     uint8_t  counterD3;      /* +0xD3: incremented by ReleaseGarrisonSlot when HasGarrisonSlotKind1 holds (a guess) */
-    uint8_t  padD4[2];       /* +0xD4 and +0xD5 (kDirectDamageByte, kSectorMatchByte above) */
+    uint8_t  directDamageD4; /* +0xD4: selects the damage path (a guess) */
+    uint8_t  sectorMatchD5;  /* +0xD5: set by the step from the sector comparison (a guess) */
     uint8_t  planByteD6;     /* +0xD6: a count that the plan amounts change (CreditGarrisonPlan adds, TakeGarrisonPlanAmount subtracts); the name is a guess */
     uint8_t  padD7[0xE0 - 0xD7];
     CartGoodsSlot goods[kGoodsSlotCount]; /* +0xE0: the six goods slots (0x48 bytes, to +0x128) */
@@ -313,6 +312,7 @@ static_assert(offsetof(CCart, garrisonSlots) == 0xB0, "garrisonSlots");
 static_assert(offsetof(CCart, garrisonPlans) == 0xC0, "garrisonPlans");
 static_assert(offsetof(CCart, counterD2) == 0xD2, "counterD2");
 static_assert(offsetof(CCart, counterD3) == 0xD3, "counterD3");
+static_assert(offsetof(CCart, directDamageD4) == 0xD4, "directDamageD4");
 static_assert(offsetof(CCart, planByteD6) == 0xD6, "planByteD6");
 static_assert(offsetof(CCart, goods) == 0xE0, "goods");
 static_assert(offsetof(CCart, lastKind) == 0x13C, "lastKind");

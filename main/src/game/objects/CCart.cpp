@@ -104,7 +104,7 @@ namespace game::simulation {
 /* 0x461220 (thiscall, one argument: the amount; ret 4). Virtual slot 8. */
 void CCart::TakeDamage(int amount)
 {
-    if (reinterpret_cast<uint8_t *>(this)[kDirectDamageByte]) {
+    if (directDamageD4) {
         ObjectBase::SubHealth(amount);
         return;
     }
@@ -415,7 +415,7 @@ void CCart::ReleaseGarrisonSlot(uint32_t id)
 #define FUN_0049A910_Stub  ((void (CC_THISCALL *)(void *, uint32_t, int32_t))0x0049A910)
 void CCart::LockGarrisonSlot(uint32_t id)
 {
-    if (kDirectDamageByte != 0) {
+    if (directDamageD4 != 0) {
         for (unsigned i = 0; garrisonSlots.first != nullptr && i < garrisonSlots.Size(); ++i) {
             game::garrison::CGarrisonSlot &slot = garrisonSlots.first[i];
             if (slot.word8 == 0 || slot.word8 != id)
@@ -440,7 +440,7 @@ void CCart::LockGarrisonSlot(uint32_t id)
             }
             if ((obj->field14 & 0x200) != 0)
                 game::CInputProcessor::Instance().RemoveId(static_cast<int>(obj->id));
-            S4R_ObjectIdList_RemoveIdAndNotify(reinterpret_cast<game::simulation::ObjectIdList *>(reinterpret_cast<uint8_t *>(this) + 0x98), id);
+            S4R_ObjectIdList_RemoveIdAndNotify(&idList, id);
             ((void (CC_THISCALL *)(void *, int))VFUNC(this, 37))(this, 1);
         }
     }
@@ -491,13 +491,12 @@ void CCart::ClearCellAndNeighbours(uint32_t packed)
    counter never reaches the limit (the original does not terminate there), which is kept. The name is a guess. */
 uint32_t CCart::SearchFreeCell(uint32_t, uint32_t)
 {
-    const uint8_t *const base = reinterpret_cast<const uint8_t *>(this);
-    if ((*reinterpret_cast<const uint32_t *>(base + 0x14) & 0x2000000u) == 0u) {
+    if ((static_cast<uint32_t>(field14) & 0x2000000u) == 0u) {
         return 0;
     }
-    const int32_t start = static_cast<int8_t>(base[0x44]);
+    const int32_t start = static_cast<int8_t>(heading);
     const int32_t limit = start + 6;
-    const uint32_t pos = *reinterpret_cast<const uint32_t *>(base + 0x18);
+    const uint32_t pos = static_cast<uint32_t>(static_cast<int>(this->pos));
     const int32_t x0 = static_cast<int32_t>(pos & 0xFFFFu);
     const int32_t y0 = static_cast<int32_t>(pos) >> 16;
     const int32_t width = *reinterpret_cast<const int32_t *>(0x006829A8);
@@ -525,10 +524,9 @@ uint32_t CCart::SearchFreeCell(uint32_t, uint32_t)
    SearchFreeCell without the flag gate, with the offset index 2 * ((q + 3) % 6) + 0x11. The name is a guess. */
 uint32_t CCart::SearchFreeCellSecondRing(uint32_t, uint32_t)
 {
-    const uint8_t *const base = reinterpret_cast<const uint8_t *>(this);
-    const int32_t start = static_cast<int8_t>(base[0x44]);
+    const int32_t start = static_cast<int8_t>(heading);
     const int32_t limit = start + 6;
-    const uint32_t pos = *reinterpret_cast<const uint32_t *>(base + 0x18);
+    const uint32_t pos = static_cast<uint32_t>(static_cast<int>(this->pos));
     const int32_t x0 = static_cast<int32_t>(pos & 0xFFFFu);
     const int32_t y0 = static_cast<int32_t>(pos) >> 16;
     const int32_t width = *reinterpret_cast<const int32_t *>(0x006829A8);
@@ -572,14 +570,14 @@ void CCart::HandleObjectReached(uint32_t objectId)
     }
     void *const *const objVtable = static_cast<void *const *>(obj->vtbl);
     const uint32_t thisId = *reinterpret_cast<const uint16_t *>(base + 8);
-    const uint32_t packed = reinterpret_cast<ByteWordFn>(objVtable[0x8C / 4])(obj, base[0xA], thisId);
-    *reinterpret_cast<uint32_t *>(base + 0xA4) = packed;
+    const uint32_t packed = reinterpret_cast<ByteWordFn>(objVtable[0x8C / 4])(obj, static_cast<uint8_t>(kind), thisId);
+    packedA4 = packed;
     if (packed == 0u) {
         return;
     }
     const int32_t width = *reinterpret_cast<const int32_t *>(0x006829A8);
     const uint32_t cell = static_cast<uint32_t>(static_cast<int32_t>(packed) >> 16) * static_cast<uint32_t>(width) + (packed & 0xFFFFu);
-    void *const picker = *reinterpret_cast<void *const *>(base + 0x54);
+    void *const picker = static_cast<void *>(walker);
     void *const *const pickerVtable = *reinterpret_cast<void *const *const *>(picker);
     if (reinterpret_cast<BoolFn>(pickerVtable[0x14 / 4])(picker, cell) == 0) {
         return;
@@ -593,13 +591,13 @@ void CCart::HandleObjectReached(uint32_t objectId)
     void *const hub = *reinterpret_cast<void *const *>(0x0062C8DC);
     void *const *const hubVtable = *reinterpret_cast<void *const *const *>(hub);
     reinterpret_cast<VoidArgFn>(hubVtable[0x1C / 4])(hub, thisId);
-    if ((*reinterpret_cast<const uint32_t *>(base + 0x14) & game::CInputProcessor::kFieldSelected) != 0u) {
+    if ((static_cast<uint32_t>(field14) & game::CInputProcessor::kFieldSelected) != 0u) {
         game::CInputProcessor::Instance().RemoveId(static_cast<int>(thisId));
     }
-    *reinterpret_cast<uint32_t *>(base + 0x14) &= ~(game::CInputProcessor::kFieldSelected | 0x2000u);
+    field14 &= ~(game::CInputProcessor::kFieldSelected | 0x2000u);
     void *const table = *reinterpret_cast<void *const *>(0x0065F01Cu);
     void *const *const tableVtable = *reinterpret_cast<void *const *const *>(table);
-    reinterpret_cast<Four>(tableVtable[0x2C / 4])(table, 0x12u, static_cast<uint32_t>(base[0x20] >> 4), thisId, *reinterpret_cast<const uint16_t *>(obj + 8));
+    reinterpret_cast<Four>(tableVtable[0x2C / 4])(table, 0x12u, static_cast<uint32_t>(byte20 >> 4), thisId, *reinterpret_cast<const uint16_t *>(obj + 8));
 }
 
 /* 0x46E400 (thiscall, one argument: the flags; ret 4; CCart vtable slot 54). The low nibble of the flags is a direction index.
@@ -621,13 +619,13 @@ void CCart::ApplyDirection(uint32_t flags)
     uint32_t bits = flags;
     const uint32_t kind = bits & 0xFu;
     if (kind < 6u) {
-        const uint32_t oldPos = *reinterpret_cast<const uint32_t *>(base + 0x18);
+        const uint32_t oldPos = static_cast<uint32_t>(static_cast<int>(pos));
         const uint32_t newPos = *reinterpret_cast<const uint32_t *>(0x005F7FC8u + 4u * kind) + oldPos;
         const int32_t width = *reinterpret_cast<const int32_t *>(0x006829A8);
         const uint32_t cell = static_cast<uint32_t>(static_cast<int32_t>(newPos) >> 16) * static_cast<uint32_t>(width)
                               + (newPos & 0xFFFFu);
         reinterpret_cast<VoidArgFn>(vtable[0xC8 / 4])(this, oldPos);
-        void *const object = *reinterpret_cast<void *const *>(base + 0x54);
+        void *const object = static_cast<void *>(walker);
         void *const *const objectVtable = *reinterpret_cast<void *const *const *>(object);
         bool ok = reinterpret_cast<BoolArgFn>(objectVtable[0x14 / 4])(object, cell) != 0;
         if (ok) {
@@ -635,10 +633,10 @@ void CCart::ApplyDirection(uint32_t flags)
         }
         if (ok) {
             reinterpret_cast<VoidArgFn>(vtable[0xC4 / 4])(this, newPos);
-            if (static_cast<int32_t>(kind) != static_cast<int8_t>(base[0x44])) {
+            if (static_cast<int32_t>(kind) != static_cast<int8_t>(heading)) {
                 reinterpret_cast<VoidArgFn>(static_cast<uintptr_t>(0x0046A0E0u))(this, kind);
             }
-            *reinterpret_cast<uint32_t *>(base + 0x18) = newPos;
+            pos = static_cast<game::map::MapPosition>(newPos);
             reinterpret_cast<VoidNoArgFn>(static_cast<uintptr_t>(0x0047A030u))(this);
             reinterpret_cast<CdeclFn>(static_cast<uintptr_t>(0x00526060u))(this, oldPos);
         } else {
@@ -647,17 +645,17 @@ void CCart::ApplyDirection(uint32_t flags)
         }
     }
     if ((bits & 0x20u) != 0u) {
-        const uint32_t index = *reinterpret_cast<const uint32_t *>(base + 0xA8);
-        if (index != 0u && *reinterpret_cast<const uint32_t *>(base + 0x18) == *reinterpret_cast<const uint32_t *>(base + 0xA4)) {
+        const uint32_t index = objectIdA8;
+        if (index != 0u && static_cast<uint32_t>(static_cast<int>(pos)) == packedA4) {
             ObjectBase *const obj = CObjectList::Instance()[index];
             if (obj != nullptr && (obj->kind == ObjectKind::VehicleAlt || obj->kind == ObjectKind::Vehicle)) {
                 void *const *const objVtable = static_cast<void *const *>(obj->vtbl);
                 reinterpret_cast<VoidArgFn>(objVtable[0x80 / 4])(obj, static_cast<uint32_t>(*reinterpret_cast<const uint16_t *>(base + 8)));
-                *reinterpret_cast<uint32_t *>(base + 0xA8) = 0u;
+                objectIdA8 = 0u;
             }
         }
     }
-    base[0x64] = static_cast<uint8_t>(bits);
+    flags64 = static_cast<uint8_t>(bits);
 }
 
 /* 0x462C50 (thiscall, no arguments; returns bool). See CCart.hpp. The name is a guess. */
@@ -665,7 +663,7 @@ bool CCart::TestKindAndNoDirectDamage()
 {
     if (!S4R_CVehicle_TestKindAndFlag2000000(this))
         return false;
-    return kDirectDamageByte == 0;
+    return directDamageD4 == 0;
 }
 
 /* 0x4611C0 (thiscall, one argument: the event; ret 4). See CCart.hpp. The name is a guess. */
@@ -832,7 +830,7 @@ void CCart::Step()
         if (record->owner == (byte20 >> 4))
             match = 1;
     }
-    reinterpret_cast<uint8_t *>(this)[kSectorMatchByte] = match;
+    sectorMatchD5 = match;
 
     ((void (CC_THISCALL *)(void *))VFUNC(this, 43))(this);
     if ((static_cast<uint32_t>(field14) & 0x600u) != 0)
@@ -840,7 +838,7 @@ void CCart::Step()
 
     const uint8_t kind = kindByte;
     if (kind == 0x11) {
-        if (reinterpret_cast<uint8_t *>(this)[kDirectDamageByte] != 0) {
+        if (directDamageD4 != 0) {
             FUN_00461BE0_CartHelperA(this);
             ServeGarrisonPlans();
             RegisterLogicUpdate(0x10u);
@@ -848,13 +846,13 @@ void CCart::Step()
         }
         // the walker step of kind 0x11 (slot 4 with the position and 0), then the walk result with flag 0
         game::movement::CWalking *w = walker;
-        const uint32_t pos = *reinterpret_cast<const uint32_t *>(reinterpret_cast<const uint8_t *>(this) + 0x18);
+        const uint32_t pos = static_cast<uint32_t>(static_cast<int>(this->pos));
         const uint32_t result = ((uint32_t(CC_THISCALL *)(void *, uint32_t, uint32_t))VFUNC(w, 4))(w, pos, 0u);
         AdvanceWalkResult(result, 0u);
         return;
     }
     if (kind == 0x1B) {
-        if (reinterpret_cast<uint8_t *>(this)[kDirectDamageByte] != 0) {
+        if (directDamageD4 != 0) {
             FUN_00461BE0_CartHelperA(this);
             ServeGarrisonPlans();
             RegisterLogicUpdate(0x10u);
@@ -891,15 +889,14 @@ void CCart::ReleaseGarrisonSlotAndNotify(uint32_t id)
 /* 0x460D70 (thiscall, no arguments; ret 0): virtual slot 46 of CCart; see CCart.hpp. */
 void CCart::DrawSprite()
 {
-    const uint8_t *self = reinterpret_cast<const uint8_t *>(this);
-    const uint8_t a = static_cast<uint8_t>(self[0x20] & 0x0Fu);
-    const uint8_t *type = static_cast<const uint8_t *>(typeData);
-    const uint8_t *entry = reinterpret_cast<const uint8_t *>(uintptr_t(0x005CA870)) + 20u * (self[0x66] & 0x7Fu);
+    const uint8_t a = static_cast<uint8_t>(byte20 & 0x0Fu);
+    const VehicleTypeData *type = typeData;
+    const uint8_t *entry = reinterpret_cast<const uint8_t *>(uintptr_t(0x005CA870)) + 20u * (turnState & 0x7Fu);
     const uint32_t word0 = *reinterpret_cast<const uint32_t *>(entry);
     const uint32_t dir = *reinterpret_cast<const uint32_t *>(entry + 4);
     const uint32_t frame = *reinterpret_cast<const uint32_t *>(entry + 8);
-    uint32_t job = (word0 == 0) ? *reinterpret_cast<const uint32_t *>(type + 0x1C)
-                                : *reinterpret_cast<const uint32_t *>(type + 0x20) + word0 - 1u;
+    uint32_t job = (word0 == 0) ? type->job1C
+                                : type->jobBase20 + word0 - 1u;
     if (!HasWork())
         job += (word0 == 0) ? 1u : 8u;
     resources::CGfxManager *gfx = static_cast<resources::CGfxManager *>(GAME_VAR(void *, 0x00A32A1C));
@@ -910,7 +907,7 @@ void CCart::DrawSprite()
 /* 0x46AB40 (thiscall, one argument: the object id; ret 4): the id leaves the list at +0x98 with its notify (0x47A140). */
 void CCart::RemoveIdFromList(uint32_t id)
 {
-    reinterpret_cast<game::simulation::ObjectIdList *>(reinterpret_cast<uint8_t *>(this) + 0x98)->RemoveIdAndNotify(id);
+    idList.RemoveIdAndNotify(id);
 }
 
 /* 0x46AA40 (thiscall, one argument: the object id; ret 4): see CCart.hpp. */
@@ -923,7 +920,7 @@ void CCart::NotifyObjectReleased(uint32_t id)
 /* 0x4615C0 (thiscall, no arguments; returns bool): see CCart.hpp. */
 bool CCart::CountersWithinLimits()
 {
-    if (reinterpret_cast<uint8_t *>(this)[kDirectDamageByte] == 0)
+    if (directDamageD4 == 0)
         return true;
     const int32_t limit = GAME_VAR(int32_t, 0x00731E98);
     if (static_cast<int32_t>(counterD0) < limit)
@@ -935,20 +932,19 @@ bool CCart::CountersWithinLimits()
    as in the original: index 0 gives a null record there. */
 void CCart::ApplyCurrentRecord()
 {
-    uint8_t *self = reinterpret_cast<uint8_t *>(this);
-    const uint8_t index = self[0x6C];
-    const uint8_t *rec = nullptr;
+    const uint8_t index = taskCursor;
+    const CEntityTask *rec = nullptr;
     if (index != 0)
-        rec = *reinterpret_cast<uint8_t *const *>(self + 0x8C) + 24u * index - 24u;
+        rec = tasks.first + index - 1;
     ApplyRecord(rec);
     if (kindByte == 7) {
-        const uint32_t y = static_cast<uint32_t>(static_cast<int32_t>(*reinterpret_cast<const int16_t *>(rec + 0xC)));
-        const uint32_t x = static_cast<uint32_t>(static_cast<int32_t>(*reinterpret_cast<const int16_t *>(rec + 0xA)));
+        const uint32_t y = static_cast<uint32_t>(static_cast<int32_t>(static_cast<int16_t>(rec->y)));
+        const uint32_t x = static_cast<uint32_t>(static_cast<int32_t>(static_cast<int16_t>(rec->x)));
         const int32_t pos = static_cast<int32_t>((y << 16) + x);
         if (!CountersWithinLimits()) {
             kindByte = 0x11;
         } else {
-            kindByte = static_cast<const uint8_t *>(typeData)[0x24];
+            kindByte = typeData->byte24;
             ((void (CC_THISCALL *)(void *, int32_t, uint32_t))VFUNC(walker, 2))(walker, pos, 0u);
         }
     } else if (kindByte != 0x11) {
@@ -966,8 +962,8 @@ void CCart::UpdateStateFlags()
     if ((before & 0x1000000u) != 0)
         return;
     ((void (CC_THISCALL *)(void *))VFUNC(this, 44))(this);
-    if (reinterpret_cast<uint8_t *>(this)[kDirectDamageByte] != 0 && CountersWithinLimits() && !anyFlag
-        && *reinterpret_cast<const uint32_t *>(reinterpret_cast<const uint8_t *>(this) + 0xA8) == 0) {
+    if (directDamageD4 != 0 && CountersWithinLimits() && !anyFlag
+        && objectIdA8 == 0) {
         field14 = static_cast<int>(static_cast<uint32_t>(field14) | 0x2000u);
         return;
     }
@@ -1421,14 +1417,13 @@ void game::simulation::CCart::SetValueA8(uint32_t gate, int32_t value)
 {
     if (gate != 0)
         return;
-    uint8_t *self8 = reinterpret_cast<uint8_t *>(this);
-    *reinterpret_cast<int32_t *>(self8 + 0xA8u) = value;
-    uint32_t state = GAME_VAR(uint32_t, (uintptr_t)self8 + 0x14u);
+    objectIdA8 = value;
+    uint32_t state = static_cast<uint32_t>(field14);
     if (value > 0)
         state |= 0x20u;
     else
         state &= ~0x20u;
-    GAME_VAR(uint32_t, (uintptr_t)self8 + 0x14u) = state;
+    field14 = static_cast<int>(state);
 }
 
 CC_THISCALL void S4R_CCart_SetValueA8(game::simulation::CCart *self, uint32_t gate, int32_t value)
@@ -1506,8 +1501,7 @@ int32_t game::simulation::CCart::GetValueA8(uint32_t gate) const
 {
     if (gate != 0)
         return 0;
-    const uint8_t *self8 = reinterpret_cast<const uint8_t *>(this);
-    return *reinterpret_cast<const int32_t *>(self8 + 0xA8u);
+    return static_cast<int32_t>(objectIdA8);
 }
 
 CC_THISCALL int32_t S4R_CCart_GetValueA8(game::simulation::CCart *self, uint32_t gate)
@@ -1679,7 +1673,6 @@ CC_THISCALL void S4R_CCart_DrawSprite(game::simulation::CCart *self)
 void *game::simulation::CCart::StepAndDraw()
 {
     const uint32_t kOutAddr = draw::kRecordBlock;
-    uint8_t *self8 = reinterpret_cast<uint8_t *>(this);
 
     if (GAME_VAR(uint8_t, draw::kPickFlagA) != 0 || GAME_VAR(uint8_t, draw::kPickFlagB) != 0) {
         ((void(CC_THISCALL *)(void *))(uintptr_t)0x00470E50u)(this);
@@ -1689,36 +1682,36 @@ void *game::simulation::CCart::StepAndDraw()
     resources::CGfxManager *gfx = static_cast<resources::CGfxManager *>(GAME_VAR(void *, 0x00A32A1Cu));
     uintptr_t *out = (uintptr_t *)(uintptr_t)kOutAddr;
 
-    if (GAME_VAR(uint8_t, (uintptr_t)self8 + 0x65u) != 0) {
+    if (turnDistance != 0) {
         ((void(CC_THISCALL *)(void *))VFUNC(this, 46))(this);
     } else {
         /* HasWork is read before the word +0x26: the job is the word plus 1 when HasWork is false */
         const uint32_t jobAdd = HasWork() ? 0u : 1u;
-        const int a = GAME_VAR(uint8_t, (uintptr_t)self8 + 0x20u) & 0x0Fu;
-        const uint32_t job = (uint32_t)GAME_VAR(uint16_t, (uintptr_t)self8 + 0x26u) + jobAdd;
-        const int dir = (int8_t)GAME_VAR(uint8_t, (uintptr_t)self8 + 0x44u);
-        const unsigned frame2 = GAME_VAR(uint8_t, (uintptr_t)self8 + 0x24u);
+        const int a = byte20 & 0x0Fu;
+        const uint32_t job = (uint32_t)gfxJob + jobAdd;
+        const int dir = (int8_t)static_cast<uint8_t>(heading);
+        const unsigned frame2 = frame;
         S4R_GfxGetImage30(gfx, out, a, job, dir, frame2, 0u, 0);
     }
 
     /* the common tail: the record of the cell's table and the globals */
-    const uint8_t high = (uint8_t)(GAME_VAR(uint8_t, (uintptr_t)self8 + 0x20u) >> 4);
+    const uint8_t high = (uint8_t)(byte20 >> 4);
     const uint8_t *record = (const uint8_t *)(uintptr_t)(0x007D19C4u + 48u * high);
     GAME_VAR(uint8_t, draw::kRecordByte) = record[0];
-    GAME_VAR(uint8_t, draw::kDirection) = GAME_VAR(uint8_t, (uintptr_t)self8 + 0x44u);
-    GAME_VAR(uint8_t, draw::kByte45) = GAME_VAR(uint8_t, (uintptr_t)self8 + 0x45u);
+    GAME_VAR(uint8_t, draw::kDirection) = static_cast<uint8_t>(heading);
+    GAME_VAR(uint8_t, draw::kByte45) = stepRemaining;
     GAME_VAR(uint8_t, draw::kKind) = 4;
-    GAME_VAR(uint8_t, draw::kFlag) = ((GAME_VAR(uint32_t, (uintptr_t)self8 + 0x14u) & 0x80100u) == 0x100u) ? 1 : 0;
+    GAME_VAR(uint8_t, draw::kFlag) = ((static_cast<uint32_t>(field14) & 0x80100u) == 0x100u) ? 1 : 0;
 
-    if (GAME_VAR(uint32_t, (uintptr_t)self8 + 0x14u) & 0x1000000u) {
-        const int a = GAME_VAR(uint8_t, (uintptr_t)self8 + 0x20u) & 0x0Fu;
+    if (static_cast<uint32_t>(field14) & 0x1000000u) {
+        const int a = byte20 & 0x0Fu;
         S4R_GfxGetImage30(gfx, out, a, 0x2Eu, 2, 0u, 0u, 0);
-        const uint32_t product = (uint32_t)GAME_VAR(uint16_t, (uintptr_t)self8 + 0x7Cu) *
-                                 (uint32_t)GAME_VAR(uint16_t, (uintptr_t)self8 + 0x78u);
+        const uint32_t product = (uint32_t)word7C *
+                                 (uint32_t)word78;
         GAME_VAR(uint32_t, draw::kDwordF4) = 0xFFFEu - product;
     }
 
-    const uint32_t state = GAME_VAR(uint32_t, (uintptr_t)self8 + 0x14u);
+    const uint32_t state = static_cast<uint32_t>(field14);
     if (state & 0x200u) {
         GAME_VAR(uint8_t, draw::kStateKind) = 0x49;
         return (void *)(uintptr_t)kOutAddr;

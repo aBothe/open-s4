@@ -44,26 +44,25 @@ CDonkeyRole *CDonkeyRole::Construct()
 {
     game::roles::ISettlerRole::Construct();
     *(void **)this = (void *)0x005C6D18;
-    char *s = reinterpret_cast<char *>(this);
     field3C = 0;
-    *(uint32_t *)(s + 0x44) = 0;
-    *(uint8_t *)(s + 0x68) = 0;
-    *(uint32_t *)(s + 0x6C) = 0;
-    *(uint32_t *)(s + 0x70) = 0;
-    *(uint32_t *)(s + 0x74) = 0;
-    *(uint8_t *)(s + 0x78) = 0;
+    field44 = 0;
+    entries[1].byte08 = 0;
+    field6C = 0;
+    field70 = 0;
+    field74 = 0;
+    byte78 = 0;
     byte2C = 0;
-    *(uint32_t *)(s + 0x50) = 0;
-    *(uint32_t *)(s + 0x54) = 0;
-    *(uint32_t *)(s + 0x5C) = 0;
-    *(uint32_t *)(s + 0x60) = 0;
+    field50 = 0;
+    entries[0].first = 0;
+    entries[0].field08 = 0;
+    entries[1].first = 0;
     field38 = 0;
     field34 = 0;
-    *(uint16_t *)(s + 0x4C) = 0;
-    *(uint16_t *)(s + 0x4A) = 0;
+    word4C = 0;
+    word4A = 0;
     field40 = 0;
-    *(uint8_t *)(s + 0x2E) = 0;
-    *(uint8_t *)(s + 0x2F) = 0;
+    byte2E = 0;
+    byte2F = 0;
     return this;
 }
 
@@ -130,16 +129,15 @@ void CDonkeyRole::Assign(game::simulation::ObjectBase *settler)
    byte set is a null walk, as in the original. */
 void CDonkeyRole::SetTargetPos(uint32_t pos)
 {
-    char *s = reinterpret_cast<char *>(this);
-    if (*(uint16_t *)(s + 0x4C) == 0) {
+    if (word4C == 0) {
         return;
     }
     game::simulation::ObjectBase *target = game::simulation::CObjectList::Instance()[targetId];
     if (target != nullptr && target->kind != game::simulation::ObjectKind::Settler) {
         target = nullptr;
     }
-    *(uint32_t *)(s + 0x18) = pos;
-    if (*(uint8_t *)(s + 0x2F) != 0) {
+    targetPos = game::map::MapPosition(static_cast<int>(pos));
+    if (byte2F != 0) {
         reinterpret_cast<game::simulation::MovingEntity *>(target)->WalkTo(static_cast<int>(pos), 0);
         BaseStepBody(target);
     }
@@ -149,9 +147,8 @@ void CDonkeyRole::SetTargetPos(uint32_t pos)
    the table at +0x54 is not zero. */
 bool CDonkeyRole::HasTableEntry()
 {
-    const char *s = reinterpret_cast<const char *>(this);
     for (int i = 0; i < 2; ++i) {
-        if (*(const uint32_t *)(s + 0x54 + i * 0xC) != 0) {
+        if (entries[i].first != 0) {
             return true;
         }
     }

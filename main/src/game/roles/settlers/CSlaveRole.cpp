@@ -189,7 +189,7 @@ uint8_t CSlaveRole::Release(game::simulation::ObjectBase *settler, int value)
 /* the two dwords and the +0x2C word of the role (see the header) */
 int32_t &CSlaveRole::Dword2C()
 {
-    return *reinterpret_cast<int32_t *>(reinterpret_cast<char *>(this) + 0x2C);
+    return dword2C;
 }
 
 }
@@ -282,7 +282,6 @@ namespace settlers {
    dword) and +0x5C (a dword, also used as a pointer in state 16). Slot 33 decides in states 2 and 16. */
 void CSlaveRole::StateSwitch(game::simulation::ObjectBase *target)
 {
-    uint8_t *t = reinterpret_cast<uint8_t *>(target);
     switch (state) {
     case 2: /* 0x45A513 */
         if (((uint8_t (CC_THISCALL *)(void *, void *))VFUNC(this, 33))(this, target) != 0) {
@@ -298,7 +297,7 @@ void CSlaveRole::StateSwitch(game::simulation::ObjectBase *target)
         }
         return;
     case 6: /* 0x45A4FE */
-        t[0x45] = 0;
+        MovingOf(target).stepRemaining = 0;
         ((void (CC_THISCALL *)(void *, void *))VFUNC(this, 4))(this, target);
         return;
     case 16: /* 0x45A4BB */
@@ -513,10 +512,10 @@ static int CellOfPos(int32_t pos)
 }
 
 /* true when the object and the settler have the same cell record (the sectors of their two tile records match).
-   The object's position is the dword at its +0x4C (not named in ObjectBase). */
+   The object's position is its point4C. */
 static bool SameCellRecord(game::simulation::ObjectBase *settler, game::simulation::ObjectBase *obj)
 {
-    int32_t objPos = *reinterpret_cast<int32_t *>(reinterpret_cast<uint8_t *>(obj) + 0x4C);
+    int32_t objPos = static_cast<game::simulation::CBuilding *>(obj)->point4C;   /* a building (inferred) */
     uint16_t recA = reinterpret_cast<uint16_t *>(CELL_RECORD_TABLE)[CellOfPos(objPos)];
     uint16_t recB = reinterpret_cast<uint16_t *>(CELL_RECORD_TABLE)[CellOfPos(settler->pos)];
     return ::game::map::TileRecord::At(recA).Sector() == ::game::map::TileRecord::At(recB).Sector();

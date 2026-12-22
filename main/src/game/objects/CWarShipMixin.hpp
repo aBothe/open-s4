@@ -16,7 +16,7 @@ class CWarShipMixin {
 public:
     /* 0x46D4F0 (thiscall, one stack argument, not read; ret 4): virtual slot 1 of the mixin. Asks the owner's walker
        (CVehicle::walker, +0x54) for the state of its position (walker slot 3, one argument: the packed position, +0x18).
-       The result goes to AdvanceWalkResult with the flag 0. Returns the owner's byte +0x64 (pad64).
+       The result goes to AdvanceWalkResult with the flag 0. Returns the owner's byte +0x64 (flags64).
        The name is a guess, as for CCatapultMixin::Slot1. */
     uint32_t Slot1(uint32_t unusedA);
 
@@ -35,6 +35,8 @@ public:
        `add ecx, 0xFFFFFF58` (-0xA8, the owner offset) and then calls CVehicle::StepRecordRing (0x46A420), so the object it
        steps is the owner. */
     void Slot4(uint32_t unusedA);
+
+    void *vtbl;   /* +0x00 (owner +0xA8) */
 };
 
 }

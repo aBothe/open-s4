@@ -8,6 +8,7 @@
 
 /* CHouseWorkerRole.cpp - CHouseWorkerRole (CHouseWorkerRole.hpp): 0x44F3D0 (LogicUpdate), 0x44F720 (HandleEvent),
    0x44F6F0 (PopAndUpdate), and the walk of the state 7 (WalkTarget, 0x44F449) */
+#include "game/roles/TypedBuildingRole.hpp"
 #include "game/objects/MovingEntity.hpp"
 #include "s4.h"
 #include "game/CGameClock.hpp"
@@ -424,7 +425,7 @@ void CHouseWorkerRole::TickStep(game::simulation::ObjectBase *settler)
         if (st == 4 && settler->word0C == 0xF) {
             game::simulation::ObjectBase *obj = CObjectList::Instance()[word20];
             void *mgr = static_cast<game::simulation::CBuilding *>(obj)->role;
-            entity = *((uint8_t *)mgr + 0x17C);
+            entity = static_cast<game::roles::TypedBuildingRole *>(mgr)->byte17C;
         }
         game::simulation::ObjectBase *obj = CObjectList::Instance()[word20];
         void *mgr = static_cast<game::simulation::CBuilding *>(obj)->role;

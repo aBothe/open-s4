@@ -14,14 +14,15 @@
 #include "game/CObjectList.hpp"
 #include "game/ReleaseObjectTasks.hpp"
 #include "game/objects/MovingEntity.hpp"
+#include "game/objects/CCart.hpp"
 
 namespace game::simulation {
 
 /* 0x46E0D0 (thiscall, no arguments; ret 0) */
 void NotifyOwnerObject(MovingEntity *self)
 {
-    const uint8_t *o = reinterpret_cast<const uint8_t *>(self);
-    const int32_t index = *reinterpret_cast<const int32_t *>(o + 0xA8);   /* +0xA8: the owner's id (past MovingEntity) */
+    /* objectIdA8 of the cart layout (CCatapult shares it) */
+    const int32_t index = static_cast<int32_t>(static_cast<const CCart *>(self)->objectIdA8);
     if (index > 0) {
         void *obj = CObjectList::Instance()[static_cast<uint32_t>(index)];
         if (obj != nullptr) {

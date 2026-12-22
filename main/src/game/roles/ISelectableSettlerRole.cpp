@@ -78,7 +78,7 @@ int ISelectableSettlerRole::ReturnZero()
 /* the flag word at +0x2C (see the header) */
 uint16_t &ISelectableSettlerRole::Word2C()
 {
-    return *reinterpret_cast<uint16_t *>(reinterpret_cast<char *>(this) + 0x2C);
+    return word2C;
 }
 
 /* 0x452D90 (thiscall, no arguments; ret 0) */

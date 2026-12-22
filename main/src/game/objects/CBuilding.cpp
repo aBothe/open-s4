@@ -11,6 +11,7 @@
  * 0x41EE60 and the scalar deleting destructor 0x41EDF0 (slot 2). The slot 4 and the
  * after-load step 0x41F880 stay original, as do the helpers that the bodies call by address (see the macros below).
  */
+#include "game/roles/TypedBuildingRole.hpp"
 #include "s4.h"
 #include "game/objects/DrawRecordConstants.hpp"
 #include "game/objects/CBuilding.hpp"
@@ -26,6 +27,7 @@
 #include "game/CEntityEvent.hpp"
 #include "game/map/CTiling.hpp"
 #include "game/CObjectList.hpp"
+#include "game/BuildingFootprint.hpp"
 
 namespace game::simulation {
 
@@ -504,8 +506,9 @@ void CBuilding::FootprintWalk()
     const auto globalObject = []() { return *reinterpret_cast<void *const *>(0x005F916Cu); };
 
     /* pass 1: the list at +0x2D4, one row per element (row = Yhi-Y0 plus the element's index) */
-    const uint32_t listBegin = *reinterpret_cast<const uint32_t *>(s + 0x2D4);
-    const uint32_t listEnd = *reinterpret_cast<const uint32_t *>(s + 0x2D8);
+    const game::simulation::BuildingFootprint *const footprint = reinterpret_cast<const game::simulation::BuildingFootprint *>(s);
+    const uint32_t listBegin = footprint->siteMask.begin;
+    const uint32_t listEnd = footprint->siteMask.end;
     if (listBegin != listEnd) {
         int32_t row = yhi - y0 - 1;
         for (uint32_t p = listBegin; p != listEnd; p += 4) {
@@ -536,11 +539,11 @@ void CBuilding::FootprintWalk()
     }
 
     /* the walks run only when byte +6 of the type is set */
-    if (s[6] == 0) return;
+    if (footprint->byte06 == 0) return;
 
     /* walk 1: the list at +0x330 */
     uint32_t b1[7] = {};
-    b1[0] = static_cast<uint32_t>(reinterpret_cast<uintptr_t>(s + 0x330));
+    b1[0] = static_cast<uint32_t>(reinterpret_cast<uintptr_t>(&footprint->mask330));
     b1[1] = static_cast<uint32_t>(xlo - x0 - 1);
     b1[2] = static_cast<uint32_t>(yhi - y0);
     S4R_FootprintBlockInit420250(b1);
@@ -588,7 +591,7 @@ void CBuilding::FootprintWalk()
     /* walk 2: the list at +0x340; its cells are called with walk 1's last column and row */
     b1[3] = 0u;
     uint32_t b2[7] = {};
-    b2[0] = static_cast<uint32_t>(reinterpret_cast<uintptr_t>(s + 0x340));
+    b2[0] = static_cast<uint32_t>(reinterpret_cast<uintptr_t>(&footprint->mask340));
     b2[1] = static_cast<uint32_t>(xlo - x0 - 1);
     b2[2] = static_cast<uint32_t>(yhi - y0);
     S4R_FootprintBlockInit420250(b2);
@@ -628,8 +631,8 @@ void CBuilding::FootprintWalk()
     }
 
     /* the exit: the flag bit 0x1000 of the cell at (Yhi+s8[+0x2B], Xlo+s8[+0x2A]) */
-    const int32_t finalCol = xlo + static_cast<int8_t>(s[0x2A]);
-    const int32_t finalRow = yhi + static_cast<int8_t>(s[0x2B]);
+    const int32_t finalCol = xlo + footprint->testDx;
+    const int32_t finalRow = yhi + footprint->testDy;
     const uint32_t finalCell = static_cast<uint32_t>(finalRow * stride + finalCol);
     flags[finalCell] = static_cast<uint16_t>(flags[finalCell] & 0xEFFFu);
 }
@@ -837,7 +840,7 @@ void game::simulation::CBuilding::Refresh()
     void *const roleObject = role;
     void **const roleVtbl = *reinterpret_cast<void ***>(roleObject);
     reinterpret_cast<void(CC_THISCALL *)(void *, void *)>(roleVtbl[7])(roleObject, this);
-    const uint8_t *object = *reinterpret_cast<const uint8_t **>(reinterpret_cast<uint8_t *>(role) + 0x178);
+    const uint8_t *object = static_cast<const game::roles::TypedBuildingRole *>(role)->typeRecord;
     if (object == nullptr || object[6] == 0 || (field14 & 0x2000000) == 0)
         return;
     reinterpret_cast<void(CC_THISCALL *)(void *, void *)>(0x0042A690)(role, this);
@@ -1148,8 +1151,8 @@ uint32_t CC_THISCALL S4R_CBuilding_FootprintCellIndex(game::simulation::CBuildin
 /* 0x4262E0 (cdecl, one argument: the type index; ret 0): the record at 0x68CFB0 + index * 0x350; its byte +0x1DD is 0x0A or 0x0F */
 bool game::simulation::CBuilding::StateTest(unsigned typeIndex)
 {
-    const uint8_t *entry = reinterpret_cast<const uint8_t *>(static_cast<uintptr_t>(BUILDING_TABLE_BASE)) + typeIndex * 0x350u;
-    const uint8_t kindByte = entry[0x1DD];
+    const BuildingFootprint *const table = reinterpret_cast<const BuildingFootprint *>(static_cast<uintptr_t>(BUILDING_TABLE_BASE));
+    const uint8_t kindByte = table[typeIndex].byte1DD;
     return kindByte == 0x0A || kindByte == 0x0F;
 }
 

@@ -6,8 +6,12 @@
 #define S4R_CVEHICLE_HPP
 
 #include "msvc6.h"
+#include "msvc6_vector.h"
 #include "msvc6_stream.h"
 #include "game/objects/MovingEntity.hpp"
+#include "game/objects/ObjectIdList.hpp"
+#include "game/objects/VehicleTypeData.hpp"
+#include "game/CEntityTask.hpp"
 
 namespace game::simulation {
 
@@ -194,8 +198,8 @@ public:
     /* 0x46A3B0 (thiscall, one argument: the record, or null for the type's default; ret 4): sets the heading (when the
        record's byte +6 is not negative), the flag 0x100 of field14 from the record's byte +0x14, the kind byte from +4 and
        the graphics job (SetGfxJob) from the word +0xE. With null: the flag is set, the kind byte is 0x11, and the job is the
-       dword at the type's +0x18. Then pad64 is 8, the turn distance and the step byte are 0. Called from ship and warship code. */
-    void ApplyRecord(const uint8_t *rec);
+       dword at the type's +0x18. Then flags64 is 8, the turn distance and the step byte are 0. Called from ship and warship code. */
+    void ApplyRecord(const CEntityTask *rec);
     /* 0x46A420 (thiscall, no arguments; ret 0): advances the record index byte +0x6C through the table (first entry at +0x8C,
        end at +0x90, 24-byte entries). While the index is below the record count it goes up by one; otherwise it takes the
        byte +0x6D, and with that 0 the table is cleared (its end is set to its first entry). Then virtual slot 47 runs
@@ -218,15 +222,32 @@ public:
        clamped to 0..100. */
     int UpdateProgress();
 
-    void *typeData;                 /* +0x60: the vehicle type's data; its int at +0x34 is the damage cap (the type struct is not named) */
-    uint8_t pad64[0x65 - 0x64];        /* +0x64 */
+    VehicleTypeData *typeData;         /* +0x60: the vehicle type's data */
+    uint8_t flags64;                   /* +0x64: low nibble the direction of the last step, 0x08 / 0x40 / 0x70 state bits */
     uint8_t turnDistance;              /* +0x65: the ring distance of the last TurnToHeading (0..8) */
     uint8_t turnState;                 /* +0x66: the turn's new heading in the 16-step ring; bit 0x80 when it turns clockwise */
     uint8_t kindByte;                  /* +0x67: the vehicle's state byte (0x11 and 0 are read by 0x46AA00) */
     uint8_t byte68;                    /* +0x68: cleared by SetGfxJob */
     uint8_t byte69;                    /* +0x69: the frame count of the graphics job, set by SetGfxJob */
-    uint8_t pad6A[0x6E - 0x6A];        /* +0x6A..+0x6D */
+    uint8_t stepDivisor6A;             /* +0x6A: divides the elapsed time into the walked distance (guess) */
+    uint8_t ammoCount;                 /* +0x6B: taken from a pile up to typeData->ammoCapacity54 (guess) */
+    uint8_t taskCursor;                /* +0x6C: 1-based index of the current record of `tasks` (0: none) */
+    uint8_t taskLoopStart;             /* +0x6D: where taskCursor restarts after the last record */
     uint16_t flags6E;                  /* +0x6E: the flags word, read by GetFlags6E and written by Write */
+    uint32_t dword70;                  /* +0x70: a tick: typeData->delay4C after SetField70 */
+    uint8_t byte74;                    /* +0x74: the start value of count75 (from the type table 0x7320C8) */
+    uint8_t count75;                   /* +0x75: counter of kind 7 */
+    uint8_t byte76;                    /* +0x76: the start value of count77 */
+    uint8_t count77;                   /* +0x77: counter of kind 0x14 */
+    uint16_t word78;                   /* +0x78: goes up with each counted delivery; complete at word7A */
+    uint16_t word7A;                   /* +0x7A: byte74 + byte76 */
+    uint16_t word7C;                   /* +0x7C: 0xFFFE / word7A */
+    uint16_t word7E;                   /* +0x7E: 1 after ResetCounters (meaning not known) */
+    uint16_t word80;                   /* +0x80: cleared by ResetCounters (meaning not known) */
+    uint8_t pad82[0x84 - 0x82];
+    float progressScale;               /* +0x84: word78 + word7A, times 0.01 */
+    msvc6::Vector<CEntityTask> tasks;  /* +0x88: the record list (first +0x8C, last +0x90, end +0x94) */
+    ObjectIdList idList;               /* +0x98: (sentinel +0x9C, count +0xA0) */
 };
 
 static_assert(offsetof(CVehicle, typeData) == 0x60, "typeData");
@@ -236,6 +257,14 @@ static_assert(offsetof(CVehicle, turnState) == 0x66, "turnState");
 static_assert(offsetof(CVehicle, byte68) == 0x68, "byte68");
 static_assert(offsetof(CVehicle, byte69) == 0x69, "byte69");
 static_assert(offsetof(CVehicle, flags6E) == 0x6E, "flags6E");
+static_assert(offsetof(CVehicle, flags64) == 0x64, "flags64");
+static_assert(offsetof(CVehicle, ammoCount) == 0x6B, "ammoCount");
+static_assert(offsetof(CVehicle, dword70) == 0x70, "dword70");
+static_assert(offsetof(CVehicle, word78) == 0x78, "word78");
+static_assert(offsetof(CVehicle, progressScale) == 0x84, "progressScale");
+static_assert(offsetof(CVehicle, tasks) == 0x88, "tasks");
+static_assert(offsetof(CVehicle, idList) == 0x98, "idList");
+static_assert(sizeof(CVehicle) == 0xA4, "the vehicle part is 0xA4 bytes");
 
 }
 
@@ -282,7 +311,7 @@ void CC_THISCALL S4R_CVehicle_SetGfxJob(game::simulation::CVehicle *self, unsign
 int CC_THISCALL S4R_CVehicle_TurnToHeading(game::simulation::CVehicle *self, int dir);
 uint32_t CC_THISCALL S4R_CVehicle_AdvanceTurn(game::simulation::CVehicle *self, uint32_t amount);
 void CC_THISCALL S4R_CVehicle_TurnTowardObject(game::simulation::CVehicle *self, int id);
-void CC_THISCALL S4R_CVehicle_ApplyRecord(game::simulation::CVehicle *self, const uint8_t *rec);
+void CC_THISCALL S4R_CVehicle_ApplyRecord(game::simulation::CVehicle *self, const game::simulation::CEntityTask *rec);
 void CC_THISCALL S4R_CVehicle_StepRecordRing(game::simulation::CVehicle *self);
 void CC_THISCALL S4R_CVehicle_AdvanceWalkResult(game::simulation::CVehicle *self, uint32_t walkResult, uint32_t flag);
 void CC_THISCALL S4R_CVehicle_StepWalk(game::simulation::CVehicle *self);

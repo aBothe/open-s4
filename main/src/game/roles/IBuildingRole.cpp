@@ -123,34 +123,33 @@ void IBuildingRole::Dump(msvc6::OStream &stream)
     s << (char)(' ') << (int)(cycle) << (char)(' ');
     s << (char)(' ') << (short)(word168) << (char)(' ');
     s << (char)(' ') << (short)(word16A) << (char)(' ');
-    /* the rest of the original writer's list (0x4292D9..0x429510), read by raw offset as the original does */
-    const uint8_t *raw = reinterpret_cast<const uint8_t *>(this);
-    s << (char)(' ') << (int)(raw[0x16C]) << (char)(' ');
-    s << (char)(' ') << (int)(raw[0x16D]) << (char)(' ');
-    s << (char)(' ') << (int)(*reinterpret_cast<const uint32_t *>(raw + 0x170)) << (char)(' ');
-    s << (char)(' ') << (int)(raw[0x174]) << (char)(' ');
-    s << (char)(' ') << (int)(raw[0x175]) << (char)(' ');
+    /* the rest of the original writer's list (0x4292D9..0x429510) */
+    s << (char)(' ') << (int)(levelFlags) << (char)(' ');
+    s << (char)(' ') << (int)(nextLimit) << (char)(' ');
+    s << (char)(' ') << (int)(extraSoundId) << (char)(' ');
+    s << (char)(' ') << (int)(extraChance) << (char)(' ');
+    s << (char)(' ') << (int)(extraTrigger) << (char)(' ');
     /* ten job pairs from +0x4C: each is two uints (the job, then the counter) */
     for (int k = 0; k < 10; ++k) {
-        const uint8_t *job = raw + 0x4C + 8 * k;
-        s << (char)(' ') << (unsigned)(*reinterpret_cast<const uint32_t *>(job)) << (char)(' ');
-        s << (char)(' ') << (unsigned)(*reinterpret_cast<const uint32_t *>(job + 4)) << (char)(' ');
+        const Job &entry = jobs[k];
+        s << (char)(' ') << (unsigned)(entry.job) << (char)(' ');
+        s << (char)(' ') << (unsigned)(entry.counter) << (char)(' ');
     }
     /* ten sound slots of 0x14 bytes from +0x9C. Each is written from its offsets T+1, T+2, T+3, T+4 (uint), T+8, T+9,
        T+0, T+12 (int), T+16, T+17 (the original's read order: T+4 is printed as uint, the others as int, the reader 0x428D70
        reads T+12 as int, so a value above 2^31 would fail the load) */
     for (int k = 0; k < 10; ++k) {
-        const uint8_t *t = raw + 0x9C + 0x14 * k;
-        s << (char)(' ') << (int)(t[1]) << (char)(' ');
-        s << (char)(' ') << (int)(t[2]) << (char)(' ');
-        s << (char)(' ') << (int)(t[3]) << (char)(' ');
-        s << (char)(' ') << (unsigned)(*reinterpret_cast<const uint32_t *>(t + 4)) << (char)(' ');
-        s << (char)(' ') << (int)(t[8]) << (char)(' ');
-        s << (char)(' ') << (int)(t[9]) << (char)(' ');
-        s << (char)(' ') << (int)(t[0]) << (char)(' ');
-        s << (char)(' ') << (int)(*reinterpret_cast<const int32_t *>(t + 12)) << (char)(' ');
-        s << (char)(' ') << (int)(t[16]) << (char)(' ');
-        s << (char)(' ') << (int)(t[17]) << (char)(' ');
+        const SoundSlot &slot = soundSlots[k];
+        s << (char)(' ') << (int)(slot.counter) << (char)(' ');
+        s << (char)(' ') << (int)(slot.mode) << (char)(' ');
+        s << (char)(' ') << (int)(slot.base) << (char)(' ');
+        s << (char)(' ') << (unsigned)(slot.job) << (char)(' ');
+        s << (char)(' ') << (int)(slot.limit) << (char)(' ');
+        s << (char)(' ') << (int)(slot.rate) << (char)(' ');
+        s << (char)(' ') << (int)(slot.active) << (char)(' ');
+        s << (char)(' ') << (int)(slot.soundId) << (char)(' ');
+        s << (char)(' ') << (int)(slot.chance) << (char)(' ');
+        s << (char)(' ') << (int)(slot.trigger) << (char)(' ');
     }
 }
 

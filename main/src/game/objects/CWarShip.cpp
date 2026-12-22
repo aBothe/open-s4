@@ -47,9 +47,8 @@ uint32_t CC_THISCALL S4R_CWarShip_GlobalWord62C510(game::simulation::CWarShip *s
 /* 0x46D290 (thiscall, no arguments; ret 0): see CWarShip.hpp. */
 uint32_t game::simulation::CWarShip::StepAndDraw()
 {
-    uint8_t *self = reinterpret_cast<uint8_t *>(this);
     ((void(CC_THISCALL *)(void *))0x00467600u)(this);
-    if ((*reinterpret_cast<const uint32_t *>(self + 0x14) & 0x200u) != 0) {
+    if ((static_cast<uint32_t>(field14) & 0x200u) != 0) {
         const uint8_t ratio = ((uint8_t(CC_THISCALL *)(void *))0x00467D30u)(this);
         *reinterpret_cast<uint8_t *>(draw::kFrameByte) = ratio;
         const uint8_t level = ((uint8_t(CC_THISCALL *)(void *))0x0046D1F0u)(this);
@@ -91,13 +90,12 @@ void CC_THISCALL S4R_CWarShip_Slot27(game::simulation::CWarShip *self, const uin
 /* 0x46D2C0 (thiscall, no arguments; ret 0): see CWarShip.hpp. */
 void game::simulation::CWarShip::Slot36()
 {
-    uint8_t *self = reinterpret_cast<uint8_t *>(this);
     uint8_t *counter = *reinterpret_cast<uint8_t *const *>(0x00A32A04u);
     const uint32_t clock = *reinterpret_cast<const uint32_t *>(counter + 0x20);
-    const bool reached = clock >= *reinterpret_cast<const uint32_t *>(self + 0x70);
+    const bool reached = clock >= dword70;
     const uint8_t slotResult = ((uint8_t(CC_THISCALL *)(void *))VFUNC(this, 51))(this);
     const uint32_t flags = (slotResult != 0 ? 0u : 2u) | (reached ? 0u : 1u);
-    const uint32_t threshold = *reinterpret_cast<const uint32_t *>(self + 0xA4)
+    const uint32_t threshold = timerA4
         + *reinterpret_cast<const uint32_t *>(0x005CA4DCu);
     if (threshold < clock) {
         ((void(CC_THISCALL *)(void *))0x0046D630u)(this);
@@ -105,9 +103,9 @@ void game::simulation::CWarShip::Slot36()
         if (object != 0) {
             ((void(CC_THISCALL *)(void *, uint32_t))0x00467D00u)(this, object);
         }
-        *reinterpret_cast<uint32_t *>(self + 0xA4) = clock;
+        timerA4 = clock;
     }
-    ((void(CC_THISCALL *)(void *, void *, uint32_t, uint32_t))0x0047BC10u)(self + 0xA8, this, clock, flags);
+    ((void(CC_THISCALL *)(void *, void *, uint32_t, uint32_t))0x0047BC10u)(&mixin, this, clock, flags);
 }
 
 void CC_THISCALL S4R_CWarShip_Slot36(game::simulation::CWarShip *self)
@@ -119,56 +117,55 @@ void CC_THISCALL S4R_CWarShip_Slot36(game::simulation::CWarShip *self)
 /* 0x46D340 (thiscall, no arguments; ret 0): see CWarShip.hpp. */
 void game::simulation::CWarShip::Slot47()
 {
-    uint8_t *self = reinterpret_cast<uint8_t *>(this);
     ApplyRecord(nullptr);
-    void *mixin = self + 0xA8;
-    const uint8_t count = self[0x6C];
-    uint8_t *entry = nullptr;
+    CWarShipMixin *const mixinPtr = &mixin;
+    const uint8_t count = taskCursor;
+    CEntityTask *entry = nullptr;
     if (count != 0) {
-        entry = *reinterpret_cast<uint8_t **>(self + 0x8C) + 24 * count - 24;
+        entry = tasks.first + count - 1;
     }
     if (entry == nullptr) {
-        ((void(CC_THISCALL *)(void *, void *, uint32_t, uint32_t))VFUNC(mixin, 0))(mixin, this, 0xFFFFFFFFu, 0u);
+        ((void(CC_THISCALL *)(void *, void *, uint32_t, uint32_t))VFUNC(mixinPtr, 0))(mixinPtr, this, 0xFFFFFFFFu, 0u);
     } else {
-        const uint8_t kind = entry[4];
+        const uint8_t kind = entry->type;
         switch (kind) {
         case 6: {
             /* 0x46D3B8: the position of the words +0xA and +0xC, flag 0x200000 */
-            const int16_t wa = *reinterpret_cast<const int16_t *>(entry + 0xA);
-            const int16_t wc = *reinterpret_cast<const int16_t *>(entry + 0xC);
+            const int16_t wa = static_cast<int16_t>(entry->x);
+            const int16_t wc = static_cast<int16_t>(entry->y);
             const uint32_t pos = static_cast<uint32_t>((static_cast<int32_t>(wc) << 16) + static_cast<int32_t>(wa));
-            ((void(CC_THISCALL *)(void *, void *, uint32_t, uint32_t))VFUNC(mixin, 0))(mixin, this, pos, 0x200000u);
+            ((void(CC_THISCALL *)(void *, void *, uint32_t, uint32_t))VFUNC(mixinPtr, 0))(mixinPtr, this, pos, 0x200000u);
             break;
         }
         case 7:
         case 8: {
             /* 0x46D40F (7) and 0x46D3E7 (8, the words are first taken from the dword +0x18 of this when one is negative) */
-            int16_t *wa = reinterpret_cast<int16_t *>(entry + 0xA);
-            int16_t *wc = reinterpret_cast<int16_t *>(entry + 0xC);
+            int16_t *wa = reinterpret_cast<int16_t *>(&entry->x);
+            int16_t *wc = reinterpret_cast<int16_t *>(&entry->y);
             if (kind == 8 && (*wc < 0 || *wa < 0)) {
-                const uint32_t packed = *reinterpret_cast<uint32_t *>(self + 0x18);
+                const uint32_t packed = static_cast<uint32_t>(static_cast<int>(pos));
                 *wa = static_cast<int16_t>(packed & 0xFFFFu);
                 *wc = static_cast<int16_t>(static_cast<int32_t>(packed) >> 16);
             }
             const uint32_t pos = static_cast<uint32_t>((static_cast<int32_t>(*wc) << 16) + static_cast<int32_t>(*wa));
-            ((void(CC_THISCALL *)(void *, void *, uint32_t, uint32_t))VFUNC(mixin, 0))(mixin, this, pos, 0x100000u);
+            ((void(CC_THISCALL *)(void *, void *, uint32_t, uint32_t))VFUNC(mixinPtr, 0))(mixinPtr, this, pos, 0x100000u);
             break;
         }
         case 10: {
             /* 0x46D390: the zero-extended word +0x10, flag 0x600000 */
-            const uint32_t pos = *reinterpret_cast<const uint16_t *>(entry + 0x10);
-            ((void(CC_THISCALL *)(void *, void *, uint32_t, uint32_t))VFUNC(mixin, 0))(mixin, this, pos, 0x600000u);
+            const uint32_t pos = entry->word10;
+            ((void(CC_THISCALL *)(void *, void *, uint32_t, uint32_t))VFUNC(mixinPtr, 0))(mixinPtr, this, pos, 0x600000u);
             break;
         }
         case 36: {
             /* 0x46D43E: clears the flag 0x100 of +0x14, then 0x46C350 on the table at 0x731EF8 with the word +8; no slot 36 */
-            *reinterpret_cast<uint32_t *>(self + 0x14) &= ~0x100u;
-            const uint32_t id = *reinterpret_cast<const uint16_t *>(self + 8);
-            ((void(CC_THISCALL *)(void *, uint32_t))0x0046C350u)(reinterpret_cast<void *>(0x00731EF8u), id);
+            field14 &= ~0x100;
+            const uint32_t ownId = id;
+            ((void(CC_THISCALL *)(void *, uint32_t))0x0046C350u)(reinterpret_cast<void *>(0x00731EF8u), ownId);
             return;
         }
         default:
-            ((void(CC_THISCALL *)(void *, void *, uint32_t, uint32_t))VFUNC(mixin, 0))(mixin, this, 0xFFFFFFFFu, 0u);
+            ((void(CC_THISCALL *)(void *, void *, uint32_t, uint32_t))VFUNC(mixinPtr, 0))(mixinPtr, this, 0xFFFFFFFFu, 0u);
             break;
         }
     }
@@ -185,7 +182,7 @@ void CC_THISCALL S4R_CWarShip_Slot47(game::simulation::CWarShip *self)
 void game::simulation::CWarShip::DtorBody()
 {
     *reinterpret_cast<void **>(this) = reinterpret_cast<void *>(0x005CB250);
-    *reinterpret_cast<void **>(reinterpret_cast<uint8_t *>(this) + 0xA8) = reinterpret_cast<void *>(0x005CB238);
+    mixin.vtbl = reinterpret_cast<void *>(0x005CB238);
     ((void(CC_THISCALL *)(void *))0x00467500u)(this);
 }
 

@@ -22,15 +22,14 @@
 
 namespace game::simulation {
 
-/* the state word at +0x14 and its bit that selects the frame store (test ah, 4 = mask 0x400) */
-#define TRANSPORT_STATE_OFFSET    0x14u
+/* the bit of the state word (field14) that selects the frame store (test ah, 4 = mask 0x400) */
 #define TRANSPORT_FRAME_FLAG      0x00000400u
 /* the frame byte of the transport ship and the address of the returned result */
 
 void *CTransportShip::StepAndDraw()
 {
     Step();
-    const uint32_t state = *(const uint32_t *)((const uint8_t *)this + TRANSPORT_STATE_OFFSET);
+    const uint32_t state = static_cast<uint32_t>(field14);
     if (state & TRANSPORT_FRAME_FLAG) {
         GAME_VAR(uint8_t, draw::kFrameByte) = (uint8_t)HealthFrame();
     }
@@ -84,46 +83,42 @@ void game::simulation::CTransportShip::Write(msvc6::OStream &stream)
 {
     CShip::Write(stream);
 
-    auto field = [this](uintptr_t off) { return *reinterpret_cast<int32_t *>(reinterpret_cast<uint8_t *>(this) + off); };
-    auto byteField = [this](uintptr_t off) { return *(reinterpret_cast<uint8_t *>(this) + off); };
-
     stream << ' ' << 4u << ' ';
-    stream << ' ' << field(0xA8) << ' ';
-    stream << ' ' << field(0xAC) << ' ';
-    stream << ' ' << field(0xB0) << ' ';
+    stream << ' ' << static_cast<int32_t>(objectIdA8) << ' ';
+    stream << ' ' << static_cast<int32_t>(objectIdAC) << ' ';
+    stream << ' ' << static_cast<int32_t>(dwordB0) << ' ';
     stream << ' ';
-    stream.OutBoolByte(byteField(0xB4));
+    stream.OutBoolByte(flagB4);
     stream << ' ';
     stream << ' ';
-    stream.OutBoolByte(byteField(0xB5));
+    stream.OutBoolByte(flagB5);
     stream << ' ';
-    stream << ' ' << field(0xB8) << ' ';
-    stream << ' ' << static_cast<int>(byteField(0xBC)) << ' ';
+    stream << ' ' << static_cast<int32_t>(dwordB8) << ' ';
+    stream << ' ' << static_cast<int>(kindByteBC) << ' ';
 
-    for (uintptr_t base = 0xC0; base < 0xC0 + 8 * 0xC; base += 0xC) {
-        stream << ' ' << field(base + 4) << ' ';
-        stream << ' ' << field(base + 8) << ' ';
-        stream << ' ' << field(base + 0) << ' ';
+    for (const TransportCargo &slot : cargo) {
+        stream << ' ' << static_cast<int32_t>(slot.count) << ' ';
+        stream << ' ' << static_cast<int32_t>(slot.word8) << ' ';
+        stream << ' ' << static_cast<int32_t>(slot.key) << ' ';
     }
 
     stream << ' ';
-    stream.OutBoolByte(byteField(0xBD));
+    stream.OutBoolByte(byteBD);
     stream << ' ';
-    stream << ' ' << field(0x120) << ' ';
+    stream << ' ' << static_cast<int32_t>(dword120) << ' ';
     stream << ' ';
-    stream.OutBoolByte(byteField(0x124));
+    stream.OutBoolByte(byte124);
     stream << ' ';
 }
 
 /* 0x468550 (thiscall, one argument; ret 4). See CTransportShip.hpp. The name is a guess. */
 uint32_t game::simulation::CTransportShip::SumCountsForKey(uint32_t key)
 {
-    const uint8_t *bytes = reinterpret_cast<const uint8_t *>(this);
     uint32_t sum = 0;
-    for (uintptr_t base = 0xC0; base < 0xC0 + 8 * 0xC; base += 0xC)
+    for (const TransportCargo &slot : cargo)
     {
-        if (*reinterpret_cast<const uint32_t *>(bytes + base) == key)
-            sum += *reinterpret_cast<const uint32_t *>(bytes + base + 4);
+        if (slot.key == key)
+            sum += slot.count;
     }
     return sum;
 }
@@ -138,21 +133,20 @@ uint32_t CC_THISCALL S4R_CTransportShip_SumCountsForKey(game::simulation::CTrans
 /* 0x468610 (thiscall, two arguments; ret 8). See CTransportShip.hpp. The name is a guess. */
 uint32_t game::simulation::CTransportShip::ConsumeCountForKey(uint32_t key, uint32_t amount)
 {
-    uint8_t *bytes = reinterpret_cast<uint8_t *>(this);
     int32_t remaining = static_cast<int32_t>(amount);
-    for (uintptr_t base = 0xC0; base < 0xC0 + 8 * 0xC; base += 0xC)
+    for (TransportCargo &slot : cargo)
     {
-        if (*reinterpret_cast<uint32_t *>(bytes + base) != key)
+        if (slot.key != key)
             continue;
-        int32_t count = static_cast<int32_t>(*reinterpret_cast<uint32_t *>(bytes + base + 4));
+        int32_t count = static_cast<int32_t>(slot.count);
         const int32_t taken = count < remaining ? count : remaining;
         count -= taken;
-        *reinterpret_cast<uint32_t *>(bytes + base + 4) = static_cast<uint32_t>(count);
+        slot.count = static_cast<uint32_t>(count);
         if (count == 0)
-            *reinterpret_cast<uint32_t *>(bytes + base) = 0;
+            slot.key = 0;
         remaining -= taken;
     }
-    if ((*reinterpret_cast<uint32_t *>(bytes + 0x14) & 0x400u) != 0)
+    if ((static_cast<uint32_t>(field14) & 0x400u) != 0)
         ((void (CC_THISCALL *)(void *, int))VFUNC(this, 37))(this, 1);
     return static_cast<uint32_t>(remaining);
 }
@@ -160,10 +154,9 @@ uint32_t game::simulation::CTransportShip::ConsumeCountForKey(uint32_t key, uint
 /* 0x468780 (thiscall, no arguments; returns bool). See CTransportShip.hpp. The name is a guess. */
 bool game::simulation::CTransportShip::HasAnyCount()
 {
-    const uint8_t *bytes = reinterpret_cast<const uint8_t *>(this);
-    for (uintptr_t base = 0xC4; base < 0xC4 + 8 * 0xC; base += 0xC)
+    for (const TransportCargo &slot : cargo)
     {
-        if (*reinterpret_cast<const uint32_t *>(bytes + base) != 0)
+        if (slot.count != 0)
             return true;
     }
     return false;
@@ -192,8 +185,7 @@ void game::simulation::CTransportShip::DrainAllKeys()
         if (total != 0)
             ConsumeCountForKey(key, total);
     }
-    uint8_t *bytes = reinterpret_cast<uint8_t *>(this);
-    *reinterpret_cast<uint32_t *>(bytes + 0x14) &= 0xFFFCFFFFu;
+    field14 = static_cast<int>(static_cast<uint32_t>(field14) & 0xFFFCFFFFu);
 }
 
 /* 0x468A40 (thiscall, no arguments; ret 0). See CTransportShip.hpp. The name is a guess. */
@@ -223,11 +215,10 @@ void game::simulation::CTransportShip::SendCargoEvent(bool alt)
     /* 0x794389: the byte at record +0xF9, cleared first (its name is not known) */
     record[0xF9] = 0;
     info.firstDword = 0x16;
-    const uint8_t *self8 = reinterpret_cast<const uint8_t *>(this);
     for (uint32_t k = 0; k < 8; ++k)
     {
-        *reinterpret_cast<uint32_t *>(record + 0x08 + 12 * k) = *reinterpret_cast<const uint32_t *>(self8 + 0xC0 + 12 * k);
-        *reinterpret_cast<uint32_t *>(record + 0x0C + 12 * k) = *reinterpret_cast<const uint32_t *>(self8 + 0xC4 + 12 * k);
+        *reinterpret_cast<uint32_t *>(record + 0x08 + 12 * k) = cargo[k].key;
+        *reinterpret_cast<uint32_t *>(record + 0x0C + 12 * k) = cargo[k].count;
     }
     engine::IEventEngine *events = engine::IEventEngine::Current();
     engine::CEvn_Event ev(alt ? 0x25Cu : 0x25Au, 0u, static_cast<unsigned>(reinterpret_cast<uintptr_t>(&info)));
@@ -250,11 +241,10 @@ void game::simulation::CTransportShip::RunSecondaryDispatch()
     typedef void(CC_THISCALL *Fn2)(void *, uint32_t, uint32_t);
     typedef void(CC_THISCALL *Fn3)(void *, uint32_t, uint32_t, uint32_t);
 
-    uint8_t *self8 = reinterpret_cast<uint8_t *>(this);
-    const uint32_t id = *reinterpret_cast<uint16_t *>(self8 + 0x08);
+    const uint32_t id = this->id;
 
-    if (*reinterpret_cast<uint32_t *>(self8 + 0xA8) != 0) {
-        game::simulation::ObjectBase *obj = TransportObjectOfId(*reinterpret_cast<uint32_t *>(self8 + 0xA8));
+    if (objectIdA8 != 0) {
+        game::simulation::ObjectBase *obj = TransportObjectOfId(objectIdA8);
         if (obj != nullptr && obj->kind != game::simulation::ObjectKind::Building)
             obj = nullptr;
         /* with a null object this reads the role (+0x58) as the original does (a fault on Windows) */
@@ -263,14 +253,14 @@ void game::simulation::CTransportShip::RunSecondaryDispatch()
     }
     reinterpret_cast<Fn1>(static_cast<uintptr_t>(0x004687D0u))(this, 0u);
 
-    const uint32_t idB = *reinterpret_cast<uint32_t *>(self8 + 0xAC);
+    const uint32_t idB = objectIdAC;
     if (idB != 0) {
         game::simulation::ObjectBase *objB = TransportObjectOfId(idB);
         if (objB != nullptr && objB->kind == game::simulation::ObjectKind::Building) {
             reinterpret_cast<Fn1>(static_cast<uintptr_t>(0x004688A0u))(this, 0u);
             reinterpret_cast<Fn1>(static_cast<uintptr_t>(0x004687D0u))(this, idB);
             void *target = static_cast<game::simulation::CBuilding *>(objB)->role;
-            reinterpret_cast<Fn3>(static_cast<uintptr_t>(0x0043CFC0u))(target, id, 1u, static_cast<uint32_t>(self8[0xBD]));
+            reinterpret_cast<Fn3>(static_cast<uintptr_t>(0x0043CFC0u))(target, id, 1u, static_cast<uint32_t>(byteBD));
             reinterpret_cast<Fn0>(static_cast<uintptr_t>(0x004689F0u))(this);
             return;
         }
@@ -293,10 +283,9 @@ void game::simulation::CTransportShip::ClearSecondaryIdAndDispatch()
     typedef void(CC_THISCALL *Fn1)(void *, uint32_t);
     typedef void(CC_THISCALL *Fn2)(void *, uint32_t, uint32_t);
 
-    uint8_t *self8 = reinterpret_cast<uint8_t *>(this);
-    const uint32_t id = *reinterpret_cast<uint32_t *>(self8 + 0xAC);
+    const uint32_t id = objectIdAC;
     reinterpret_cast<Fn1>(static_cast<uintptr_t>(0x004688A0u))(this, 0u);
-    if (self8[0xB4] == 0)
+    if (flagB4 == 0)
         return;
 
     /* the table entry is read without the zero check of TransportObjectOfId, as the original does */
@@ -305,7 +294,7 @@ void game::simulation::CTransportShip::ClearSecondaryIdAndDispatch()
         obj = nullptr;
     /* with a null object this reads the role (+0x58) as the original does (a fault on Windows) */
     void *target = static_cast<game::simulation::CBuilding *>(obj)->role;
-    const uint32_t idWord = *reinterpret_cast<uint16_t *>(self8 + 0x08);
+    const uint32_t idWord = id;
     reinterpret_cast<Fn2>(static_cast<uintptr_t>(0x0043D230u))(target, idWord, 1u);
     reinterpret_cast<Fn1>(static_cast<uintptr_t>(0x00468BC0u))(this, 0u);
     reinterpret_cast<Fn0>(static_cast<uintptr_t>(0x00468AC0u))(this);
@@ -327,7 +316,7 @@ void CC_THISCALL S4R_CTransportShip_Write(game::simulation::CTransportShip *self
 void game::simulation::CTransportShip::ApplyCurrentRecordAndCopyKind()
 {
     CShip::ApplyCurrentRecord();
-    *(reinterpret_cast<uint8_t *>(this) + 0xBC) = *(reinterpret_cast<uint8_t *>(this) + 0x67);
+    kindByteBC = kindByte;
 }
 
 void CC_THISCALL S4R_CTransportShip_ApplyCurrentRecordAndCopyKind(game::simulation::CTransportShip *self)
@@ -344,11 +333,11 @@ void CC_THISCALL S4R_CTransportShip_ApplyCurrentRecordAndCopyKind(game::simulati
 void game::simulation::CTransportShip::HandleEvent(const CEntityEvent *ev)
 {
     if (ev->event == 9 || ev->event == 7) {
-        const int32_t a = *reinterpret_cast<const int32_t *>(reinterpret_cast<const uint8_t *>(this) + 0xA8);
+        const int32_t a = static_cast<int32_t>(objectIdA8);
         if (ev->data0 == a) {
             TRANSPORT_EVENT_HELPER_A(this);
         }
-        const int32_t b = *reinterpret_cast<const int32_t *>(reinterpret_cast<const uint8_t *>(this) + 0xAC);
+        const int32_t b = static_cast<int32_t>(objectIdAC);
         if (ev->data0 == b) {
             TRANSPORT_EVENT_HELPER_B(this);
         }
@@ -369,25 +358,24 @@ void CC_THISCALL S4R_CTransportShip_HandleEvent(game::simulation::CTransportShip
    read again after the walk, because the walk can change it (AdvanceWalkResult). */
 void game::simulation::CTransportShip::StepTimerAndWalker()
 {
-    uint8_t *self8 = reinterpret_cast<uint8_t *>(this);
     const uint32_t clock = static_cast<uint32_t>(game::CGameClock::Instance().GetTick());
-    const uint32_t timer = *reinterpret_cast<const uint32_t *>(self8 + 0xA4);
+    const uint32_t timer = timerA4;
     const uint32_t interval = *reinterpret_cast<const uint32_t *>(0x005CA4DCu);
     if (timer + interval < clock) {
         const uint32_t id = FindNearbyMarkedObject();
         if (id != 0) {
             AddHealthStep(id);
         }
-        *reinterpret_cast<uint32_t *>(self8 + 0xA4) = clock;
+        timerA4 = clock;
     }
 
-    if (*reinterpret_cast<const uint32_t *>(self8 + 0x14) & 0x400u) {
+    if (static_cast<uint32_t>(field14) & 0x400u) {
         ((void(CC_THISCALL *)(void *, uint32_t))VFUNC(this, 37))(this, 1u);
     }
 
     const uint8_t kind = kindByte;
     if (kind == 6) {
-        self8[0xBC] = 6;
+        kindByteBC = 6;
         StepWalk();
     } else if (kind == 0x11) {
         const uint32_t acc = game::simulation::GetDwordB8(this);
@@ -398,14 +386,14 @@ void game::simulation::CTransportShip::StepTimerAndWalker()
         StepRecordRing();
     }
 
-    const uint8_t bc = self8[0xBC];
+    const uint8_t bc = kindByteBC;
     if (kindByte != bc && bc == 6) {
         TRANSPORT_KIND_HELPER_468930(this);
     }
-    if (self8[0x64] & 0x40) {
+    if (flags64 & 0x40) {
         TRANSPORT_EVENT_HELPER_A(this);
     }
-    self8[0xBC] = kindByte;
+    kindByteBC = kindByte;
 }
 
 void CC_THISCALL S4R_CTransportShip_StepTimerAndWalker(game::simulation::CTransportShip *self)
@@ -428,27 +416,26 @@ static game::simulation::ObjectBase *TransportObjectOfId(uint32_t id)
    three ids; the dispatch takes the object's pointer at +0x58 and the id word at +0x08. */
 void game::simulation::CTransportShip::DispatchPendingTasks()
 {
-    uint8_t *self8 = reinterpret_cast<uint8_t *>(this);
-    const uint32_t id = *reinterpret_cast<const uint16_t *>(self8 + 0x08);
+    const uint32_t id = this->id;
 
-    if (self8[0xB4] != 0) {
-        game::simulation::ObjectBase *obj = TransportObjectOfId(*reinterpret_cast<const uint32_t *>(self8 + 0xAC));
+    if (flagB4 != 0) {
+        game::simulation::ObjectBase *obj = TransportObjectOfId(objectIdAC);
         if (obj != nullptr && obj->kind == game::simulation::ObjectKind::Building) {
             DispatchTaskKindA(static_cast<game::simulation::CBuilding *>(obj)->role, id, 1u);
         }
     }
-    if (self8[0xB5] != 0) {
-        game::simulation::ObjectBase *objA = TransportObjectOfId(*reinterpret_cast<const uint32_t *>(self8 + 0xA8));
+    if (flagB5 != 0) {
+        game::simulation::ObjectBase *objA = TransportObjectOfId(objectIdA8);
         if (objA != nullptr && objA->kind == game::simulation::ObjectKind::Building) {
             DispatchTaskKindA(static_cast<game::simulation::CBuilding *>(objA)->role, id, 1u);
         }
-        game::simulation::ObjectBase *objB = TransportObjectOfId(*reinterpret_cast<const uint32_t *>(self8 + 0xAC));
+        game::simulation::ObjectBase *objB = TransportObjectOfId(objectIdAC);
         if (objB != nullptr && objB->kind == game::simulation::ObjectKind::Building) {
             DispatchTaskKindB(static_cast<game::simulation::CBuilding *>(objB)->role, id, 1u);
         }
     }
-    if (self8[0x124] != 0) {
-        self8[0x124] = 0;
+    if (byte124 != 0) {
+        byte124 = 0;
         DrainIfAnyCount();
     }
 }
@@ -462,7 +449,7 @@ void CC_THISCALL S4R_CTransportShip_DispatchPendingTasks(game::simulation::CTran
 /* 0x4687D0 (direct call; thiscall, one argument; ret 4): mov eax, [esp+4]; mov [ecx+0xA8], eax. The id is stored as it is. */
 void game::simulation::CTransportShip::SetIdA8(uint32_t value)
 {
-    *reinterpret_cast<uint32_t *>(reinterpret_cast<uint8_t *>(this) + 0xA8u) = value;
+    objectIdA8 = value;
 }
 
 void CC_THISCALL S4R_CTransportShip_SetIdA8(game::simulation::CTransportShip *self, uint32_t value)
@@ -474,7 +461,7 @@ void CC_THISCALL S4R_CTransportShip_SetIdA8(game::simulation::CTransportShip *se
 /* 0x4688A0 (direct call; thiscall, one argument; ret 4): mov eax, [esp+4]; mov [ecx+0xAC], eax. The id is stored as it is. */
 void game::simulation::CTransportShip::SetIdAC(uint32_t value)
 {
-    *reinterpret_cast<uint32_t *>(reinterpret_cast<uint8_t *>(this) + 0xACu) = value;
+    objectIdAC = value;
 }
 
 void CC_THISCALL S4R_CTransportShip_SetIdAC(game::simulation::CTransportShip *self, uint32_t value)

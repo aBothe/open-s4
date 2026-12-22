@@ -14,6 +14,7 @@
 
 #include "msvc6.h"
 #include "game/roles/IBuildingRole.hpp"
+#include "game/BuildingFootprint.hpp"
 
 /* CTradingBuildingRole.cpp */
 
@@ -38,7 +39,19 @@ public:
 
     /* 0x43B3A0 (thiscall, no arguments; ret 0): virtual slot 28, the kind number of the trading building (0xD) */
     int KindSlot28();
+
+    /* fields after the interface's 0x178 bytes; only those used by rebuilt code are named */
+    game::simulation::BuildingFootprint *footprint; /* +0x178 */
+    uint8_t   pad17C[0x264 - 0x17C];
+    uint16_t *pileIds; /* +0x264: the ids of the trade piles, footprint->tradePileCount of them */
 };
+
+/* IBuildingRole has fields, so the class is not standard layout; the offsets are the original's */
+#pragma clang diagnostic push
+#pragma clang diagnostic ignored "-Winvalid-offsetof"
+static_assert(offsetof(CTradingBuildingRole, footprint) == 0x178, "footprint");
+static_assert(offsetof(CTradingBuildingRole, pileIds) == 0x264, "pileIds");
+#pragma clang diagnostic pop
 
 }
 }

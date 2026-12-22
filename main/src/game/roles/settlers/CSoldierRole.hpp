@@ -2,14 +2,16 @@
    ISettlerRole vtable 0x5C9664 at +0x30; the five own slots of 0x5C9664 are 0x47B350, 0x45CD60, 0x45CFB0, 0x45CD90,
    0x45CF80). See CSoldierRole.cpp for the rebuilt functions and for what is still the original code.
    The base is ISelectableSettlerRole: the constructor 0x45B200 calls its constructor 0x452C70 first.
-   Only the methods are declared here: the fields after the base (the constructor 0x45B200 sets them, the object size is
-   not yet read from the factory call), so they are not named yet. */
+   The fields after the base have neutral names where their meaning is not known; the object size is
+   not yet read from the factory call. */
 #ifndef S4R_CSOLDIERROLE_HPP
 #define S4R_CSOLDIERROLE_HPP
 
 #include "msvc6.h"
 #include "game/roles/SettlerRoleId.hpp"
 #include "game/roles/ISelectableSettlerRole.hpp"
+#include "game/roles/CWarriorBehavior.hpp"
+#include "game/EntityTaskList.hpp"
 
 /* CSoldierRole.cpp */
 
@@ -36,7 +38,27 @@ public:
        (a version of 0 or 3 or more throws, ThrowSettlerLoadError). The entity list at +0x58 (count +0x5C) is filled as in
        CThiefRole::Load. See the .cpp for the two version tails. */
     CSoldierRole &Load(msvc6::IStream &stream);
+
+    /* the fields after the base (0x30 bytes); meanings past the mixin and the list are not known */
+    game::roles::CWarriorBehavior mixin;        /* +0x30: the warrior behaviour mixin (its vtable is replaced by 0x5C9664) */
+    uint8_t  byte48;                            /* +0x48 */
+    uint8_t  byte49;                            /* +0x49 */
+    uint8_t  pad4A[0x4C - 0x4A];
+    uint32_t field4C;                           /* +0x4C */
+    uint32_t field50;                           /* +0x50 */
+    game::simulation::EntityTaskList queue;     /* +0x54: the soldier's task list */
+    uint32_t field60;                           /* +0x60 */
 };
+
+#pragma clang diagnostic push
+#pragma clang diagnostic ignored "-Winvalid-offsetof"
+static_assert(offsetof(CSoldierRole, mixin) == 0x30, "mixin");
+static_assert(offsetof(CSoldierRole, byte48) == 0x48, "byte48");
+static_assert(offsetof(CSoldierRole, field4C) == 0x4C, "field4C");
+static_assert(offsetof(CSoldierRole, queue) == 0x54, "queue");
+static_assert(offsetof(CSoldierRole, field60) == 0x60, "field60");
+#pragma clang diagnostic pop
+static_assert(sizeof(CSoldierRole) == 0x64, "the derived soldier roles start at 0x64");
 
 }
 }

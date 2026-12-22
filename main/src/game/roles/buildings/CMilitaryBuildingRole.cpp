@@ -40,10 +40,10 @@ CMilitaryBuildingRole *CMilitaryBuildingRole::ScalarDeleting(unsigned flags)
 /* 0x4253B0 (thiscall, no arguments; ret 0) */
 void CMilitaryBuildingRole::ReleaseBuffers()
 {
-    CALL_OPERATOR_DELETE(buffer1AC);
-    buffer1AC = nullptr;
-    field1B0 = 0;
-    field1B4 = 0;
+    CALL_OPERATOR_DELETE(idsBegin);
+    idsBegin = nullptr;
+    idsEnd = nullptr;
+    idsCap = nullptr;
     CALL_OPERATOR_DELETE(buffer19C);
     buffer19C = nullptr;
     field1A0 = 0;
@@ -91,10 +91,10 @@ void CMilitaryBuildingRole::Dump(msvc6::OStream &stream)
             s << (char)(' ') << (unsigned short)((uint16_t *)buffer19C)[i] << (char)(' ');
     }
     {
-        int32_t n = buffer1AC ? ((field1B0 - (int32_t)(uintptr_t)buffer1AC) >> 1) : 0;
+        int32_t n = idsBegin ? (((int32_t)(uintptr_t)idsEnd - (int32_t)(uintptr_t)idsBegin) >> 1) : 0;
         s << (char)(' ') << (unsigned)n << (char)(' ');
         for (int32_t i = 0; i < n; i++)
-            s << (char)(' ') << (unsigned short)((uint16_t *)buffer1AC)[i] << (char)(' ');
+            s << (char)(' ') << (unsigned short)idsBegin[i] << (char)(' ');
     }
 }
 

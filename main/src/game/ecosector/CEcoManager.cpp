@@ -55,6 +55,8 @@
 #include "s4.h"
 #include "msvc6_ehvec.h"
 #include "game/ecosector/CEcoManager.hpp"
+#include "game/ecosector/CEcoSector.hpp"
+#include "game/ecosector/EcoMapArea.hpp"
 #include "game/map/HexDistance.hpp"
 #include "game/ecosector/CEcoTreeNode.hpp"
 #include "game/CGameClock.hpp"
@@ -73,6 +75,7 @@
 #include "game/ecosector/CEcoPointerList.hpp"
 #include "game/ecosector/CEcoRecordList.hpp"
 #include "game/ecosector/CEcoTripleList.hpp"
+#include "game/ecosector/CEcoPlayerTables.hpp"
 
 using game::ecosector::CEcoManager;
 
@@ -86,9 +89,6 @@ const uint32_t kLookupTable48 = 0x007D19B4;
 /* the dword tables of slots 31 and 35 (stride 848) */
 const uint32_t kLookupTable848Slot31 = 0x0068D19C;
 const uint32_t kLookupTable848Slot35 = 0x0068D194;
-/* slot 52: the object's map bounds, bytes at +0x3FE54 (largest x) and +0x3FE55 (largest y); the object type is not named yet */
-const uint32_t kObjectMaxXOffset = 0x0003FE54;
-const uint32_t kObjectMaxYOffset = 0x0003FE55;
 /* slot 52: the object's vtable slot 61 (+0xF4); the original passes the neighbour's x in ecx, so the probe is a thiscall with that x as its first argument */
 const uint32_t kObjectProbeSlot = 61;
 /* slot 23: the object's sub-object at +0x58 (its type is not named yet), passed as ecx to the function at 0x437670 */
@@ -167,7 +167,7 @@ const uint32_t kSlot28VtableOffset = 0x0000006C;
    player's flag is clear, the state is set up as in Slot3 (the object's slot 4 is called, the flag, two bytes and a dword
    are cleared), except that the byte at +0x1AF is set to 1. Then each cell (xx, yy) of the 3 by 3 block around (x, y) is
    tried: xx and yy must not be negative, (xx >> 3) + yy * 8 must be below 0x200, and the cell's bit in the player's 64 by 64
-   bitmap (kPlayerBlock, 8 bytes per row) must be clear. The cell's record id is the word at kCellEntryWords + 4 * (yy * 64 + xx).
+   bitmap (sectorBits, 8 bytes per row) must be clear. The cell's record id is the word at kCellEntryWords + 4 * (yy * 64 + xx).
    When RecordChainHasOwner(id) on the object is true and 0x4FB6A0 (thiscall on the object: the player, xx, yy and the player's
    dword at +0x10) is non-zero, the word (yy << 8) + xx is passed to 0x4FC4A0 (thiscall on the player's entry header, with the
    header's dword at +8, the count 1 and the word's address; its return value is not used) and the cell's bit is set. The
@@ -177,16 +177,16 @@ uint32_t CEcoManager::Slot2(void *object, uint32_t player, uint32_t x, uint32_t 
 {
     if (x >= 0x40u || y >= 0x40u)
         return 2;
-    uint8_t *const base = static_cast<uint8_t *>(object);
-    if (base[kActiveFlag + player] == 0) {
+    game::ecosector::CEcoPlayerTables *const tables = static_cast<game::ecosector::CEcoPlayerTables *>(object);
+    if (tables->active[player] == 0) {
         void *const vptr = *reinterpret_cast<void *const *>(object);
         void *const slot4 = *reinterpret_cast<void *const *>(static_cast<const uint8_t *>(vptr) + 0x10);
         reinterpret_cast<void (CC_STDCALL *)(void *, uint32_t)>(slot4)(object, player);
-        base[kActiveFlag + player] = 1;
-        base[kClearedByte2A8 + player] = 0;
-        base[kClearedByte202 + player] = 0;
-        base[kClearedByte1AF + player] = 1;
-        *reinterpret_cast<uint32_t *>(base + kClearedDword3F68C + player * 4u) = 0;
+        tables->active[player] = 1;
+        tables->cleared2A8[player] = 0;
+        tables->cleared202[player] = 0;
+        tables->cleared1AF[player] = 1;
+        tables->cleared3F68C[player] = 0;
     }
     const int32_t px = static_cast<int32_t>(x);
     const int32_t py = static_cast<int32_t>(y);
@@ -198,8 +198,7 @@ uint32_t CEcoManager::Slot2(void *object, uint32_t player, uint32_t x, uint32_t 
             const uint32_t rowIndex = col + static_cast<uint32_t>(yy) * 8u;
             if (rowIndex >= 0x200u)
                 continue;
-            const uint32_t byteIndex = player * kPlayerBlockStride + static_cast<uint32_t>(yy) * 8u + col;
-            uint8_t *const plane = base + kPlayerBlock + byteIndex;
+            uint8_t *const plane = &tables->sectorBits[player][rowIndex];
             const uint32_t bit = static_cast<uint32_t>(xx) & 7u;
             if ((*plane & (1u << bit)) != 0)
                 continue;
@@ -207,11 +206,11 @@ uint32_t CEcoManager::Slot2(void *object, uint32_t player, uint32_t x, uint32_t 
             const uint32_t record = *reinterpret_cast<const uint16_t *>(static_cast<uintptr_t>(kCellEntryWords + cell * 4u));
             if (!reinterpret_cast<const CEcoManager *>(object)->RecordChainHasOwner(record))
                 continue;
-            const uint32_t value = *reinterpret_cast<const uint32_t *>(base + kDwordTable10 + player * 4u);
+            const uint32_t value = tables->playerDword[player];
             if (!reinterpret_cast<uint8_t (CC_THISCALL *)(void *, uint32_t, uint32_t, uint32_t, uint32_t)>(0x004FB6A0)(
                     object, player, static_cast<uint32_t>(xx), static_cast<uint32_t>(yy), value))
                 continue;
-            uint8_t *const header = base + kEntryVectorHeader + player * 0x10u;
+            uint8_t *const header = tables->entryVector[player];
             uint16_t pos = static_cast<uint16_t>((static_cast<uint32_t>(yy) << 8) + static_cast<uint32_t>(xx));
             /* 0x4FC4A0 inserts 36-byte CEcoListItem elements. The original passed the address of the word pos as the value,
                so the element copy read 34 bytes past it; here the value is a zeroed element whose key is pos. */
@@ -233,21 +232,21 @@ uint32_t CEcoManager::Slot2(void *object, uint32_t player, uint32_t x, uint32_t 
    player's dword, argument 0x40) decides: non-zero clears the flag and returns 0, zero calls the slot 4 and returns 1. */
 uint32_t CEcoManager::Slot3(void *object, uint32_t player)
 {
-    uint8_t *const base = static_cast<uint8_t *>(object);
+    game::ecosector::CEcoPlayerTables *const tables = static_cast<game::ecosector::CEcoPlayerTables *>(object);
     void *const vptr = *reinterpret_cast<void *const *>(object);
     void *const slot4 = *reinterpret_cast<void *const *>(static_cast<const uint8_t *>(vptr) + 0x10);
     const auto callSlot4 = [&]() {
         reinterpret_cast<void (CC_STDCALL *)(void *, uint32_t)>(slot4)(object, player);
     };
-    if (base[kActiveFlag + player] == 0) {
+    if (tables->active[player] == 0) {
         callSlot4();
-        base[kActiveFlag + player] = 1;
-        base[kClearedByte2A8 + player] = 0;
-        base[kClearedByte202 + player] = 0;
-        base[kClearedByte1AF + player] = 0;
-        *reinterpret_cast<uint32_t *>(base + kClearedDword3F68C + player * 4u) = 0;
+        tables->active[player] = 1;
+        tables->cleared2A8[player] = 0;
+        tables->cleared202[player] = 0;
+        tables->cleared1AF[player] = 0;
+        tables->cleared3F68C[player] = 0;
     }
-    uint32_t *const playerDword = reinterpret_cast<uint32_t *>(base + kDwordTable10 + player * 4u);
+    uint32_t *const playerDword = &tables->playerDword[player];
     const uint32_t r = reinterpret_cast<uint32_t (CC_THISCALL *)(void *, uint32_t, uint32_t *)>(0x004FAEF0)(object, player, playerDword);
     if (r == 2)
         return 2;
@@ -258,7 +257,7 @@ uint32_t CEcoManager::Slot3(void *object, uint32_t player)
     const uint32_t check = reinterpret_cast<uint32_t (CC_THISCALL *)(void *, uint32_t)>(0x004FE450)(
         reinterpret_cast<void *>(static_cast<uintptr_t>(*playerDword)), 0x40u);
     if (check != 0) {
-        base[kActiveFlag + player] = 0;
+        tables->active[player] = 0;
         return 0;
     }
     callSlot4();
@@ -273,27 +272,30 @@ uint32_t CEcoManager::Slot3(void *object, uint32_t player)
    helper 0x4FE0F0 (thiscall) and freed with the game's cdecl delete, and the result is true; without an object, false. */
 bool CEcoManager::ClearPlayer(void *object, uint32_t player)
 {
-    uint8_t *const base = static_cast<uint8_t *>(object);
-    uint32_t *const block = reinterpret_cast<uint32_t *>(base + kPlayerBlock + player * kPlayerBlockStride);
+    game::ecosector::CEcoPlayerTables *const tables = static_cast<game::ecosector::CEcoPlayerTables *>(object);
+    uint32_t *const block = reinterpret_cast<uint32_t *>(tables->sectorBits[player]);
     for (uint32_t i = 0; i < 0x80; ++i)
         block[i] = 0;
-    base[kActiveFlag + player] = 0;
-    base[kClearedByte1AF + player] = 0;
-    base[kClearedByte202 + player] = 0;
-    base[kClearedByte255 + player] = 0;
-    base[kClearedByte2A8 + player] = 0;
-    const uint32_t dwordTables[] = {kClearedDword3F68C, kDwordTable3F7D8, kDwordTable3F924, kDwordTable3FA70, kDwordTable3FBBC, kDwordTable3FD08};
-    for (uint32_t i = 0; i < sizeof(dwordTables) / sizeof(dwordTables[0]); ++i)
-        *reinterpret_cast<uint32_t *>(base + dwordTables[i] + player * 4u) = 0;
+    tables->active[player] = 0;
+    tables->cleared1AF[player] = 0;
+    tables->cleared202[player] = 0;
+    tables->cleared255[player] = 0;
+    tables->cleared2A8[player] = 0;
+    tables->cleared3F68C[player] = 0;
+    tables->cleared3F7D8[player] = 0;
+    tables->cleared3F924[player] = 0;
+    tables->cleared3FA70[player] = 0;
+    tables->cleared3FBBC[player] = 0;
+    tables->cleared3FD08[player] = 0;
 
-    uint8_t *const header = base + kEntryVectorHeader + player * kEntryVectorHeaderStride;
+    uint8_t *const header = tables->entryVector[player];
     const uint32_t begin = *reinterpret_cast<const uint32_t *>(header + 4);
     const uint32_t end = *reinterpret_cast<const uint32_t *>(header + 8);
     for (uint32_t entry = begin; entry != end; entry += kEntry24Size)
         reinterpret_cast<void (CC_THISCALL *)(void *)>(0x004F7AF0)(reinterpret_cast<void *>(static_cast<uintptr_t>(entry)));
     *reinterpret_cast<uint32_t *>(header + 8) = begin;
 
-    uint32_t *const playerObject = reinterpret_cast<uint32_t *>(base + kDwordTable10 + player * 4u);
+    uint32_t *const playerObject = &tables->playerDword[player];
     if (*playerObject == 0)
         return false;
     reinterpret_cast<void (CC_THISCALL *)(void *)>(0x004FE0F0)(reinterpret_cast<void *>(static_cast<uintptr_t>(*playerObject)));
@@ -310,8 +312,8 @@ bool CEcoManager::ClearPlayer(void *object, uint32_t player)
    vtable. The original's SEH frame is not rebuilt. */
 void CEcoManager::DtorBody()
 {
-    uint8_t *const base = reinterpret_cast<uint8_t *>(this);
-    *reinterpret_cast<uint32_t *>(base) = kVtable;
+    game::ecosector::CEcoPlayerTables *const tables = reinterpret_cast<game::ecosector::CEcoPlayerTables *>(this);
+    *reinterpret_cast<uint32_t *>(tables) = kVtable;
     for (uint32_t player = 0; player < kPlayerCount; ++player)
         ClearPlayer(this, player);
     const uint32_t remaining = reinterpret_cast<uint32_t (CC_CDECL *)()>(0x004FAEE0)();
@@ -323,12 +325,12 @@ void CEcoManager::DtorBody()
         }
     }
     S4R_EhVectorDestructorIterator(
-        base + kSubArrayA, 0x10, kPlayerCount, reinterpret_cast<void (CC_THISCALL *)(void *)>(&S4R_CEcoFlaggedPairList_ClearItems));
+        tables->pairLists, 0x10, kPlayerCount, reinterpret_cast<void (CC_THISCALL *)(void *)>(&S4R_CEcoFlaggedPairList_ClearItems));
     S4R_EhVectorDestructorIterator(
-        base + kEntryVectorHeader, kEntryVectorHeaderStride, kPlayerCount, reinterpret_cast<void (CC_THISCALL *)(void *)>(0x004FC1B0));
+        tables->entryVector, kEntryVectorHeaderStride, kPlayerCount, reinterpret_cast<void (CC_THISCALL *)(void *)>(0x004FC1B0));
     S4R_EhVectorDestructorIterator(
-        base + kSubArrayC, kSubArrayC_Size, kPlayerCount, reinterpret_cast<void (CC_THISCALL *)(void *)>(0x004F6BF0));
-    *reinterpret_cast<uint32_t *>(base) = kBaseVtable;
+        tables->elements2FC, kSubArrayC_Size, kPlayerCount, reinterpret_cast<void (CC_THISCALL *)(void *)>(0x004F6BF0));
+    *reinterpret_cast<uint32_t *>(tables) = kBaseVtable;
 }
 
 /* 0x4F75D0 (slot 1, ret 4): the deleting destructor. The object's destructor body (DtorBody, 0x4F76C0) runs first. If the
@@ -346,7 +348,7 @@ void *CEcoManager::DeletingDtor(void *object, uint32_t flags)
    (thiscall, the argument), whose bool is the result. */
 bool CEcoManager::Slot5(void *object, uint32_t player, uint32_t arg)
 {
-    const uint32_t value = *reinterpret_cast<const uint32_t *>(static_cast<const uint8_t *>(object) + kDwordTable10 + player * 4u);
+    const uint32_t value = static_cast<const game::ecosector::CEcoPlayerTables *>(object)->playerDword[player];
     if (value == 0)
         return true;
     return reinterpret_cast<bool (CC_THISCALL *)(void *, uint32_t)>(0x004FE360)(
@@ -543,10 +545,10 @@ uint32_t CEcoManager::Slot38(const void *record, uint32_t argument)
 
 /* 0x49A960 (thiscall, one stack argument: the index, ret 4; returns eax): the sum of the vtable slot 0x28 results over a chain of
    objects. The chain starts at the word of the index in the table at +0x130 (16-bit ids); each id is an index into the object table
-   (CObjectList), and the next id is the word at +0x2A of its object. The type of self is not named yet (the callers call it by address). */
+   (CObjectList), and the next id is the word at +0x2A of its object. self is taken as the CEcoSector whose words130 it reads (the callers call it by address). */
 uint32_t CC_THISCALL S4R_EntryChainSum49A960(uint8_t *self, uint32_t index)
 {
-    uint32_t id = *reinterpret_cast<const uint16_t *>(self + 0x130u + 2u * index);
+    uint32_t id = reinterpret_cast<const game::ecosector::CEcoSector *>(self)->words130[index];
     uint32_t sum = 0;
     while (id != 0) {
         void *const object = game::simulation::CObjectList::Instance()[id];
@@ -560,7 +562,7 @@ uint32_t CC_THISCALL S4R_EntryChainSum49A960(uint8_t *self, uint32_t index)
 
 /* 0x49BEB0 (thiscall, one stack argument: the key, ret 4; returns eax): the table 0x64FFB0 holds (key, value) pairs of 8 bytes,
    the keys zero-terminated. The first entry whose key is the argument (or the zero terminator) gives the value; a value of -1 returns 0,
-   otherwise the signed byte at self + value + 0x2A4. The type of self is not named yet (as 0x49A960). */
+   otherwise the signed byte at self + value + 0x2A4. self is taken as a CEcoSector (bytes2A4), as 0x49A960. */
 int32_t S4R_EntryLookup49BEB0(uint8_t *self, uint32_t key)
 {
     const uint32_t *table = reinterpret_cast<const uint32_t *>(0x0064FFB0u);
@@ -572,7 +574,7 @@ int32_t S4R_EntryLookup49BEB0(uint8_t *self, uint32_t key)
     if (value == 0xFFFFFFFFu) {
         return 0;
     }
-    return static_cast<int32_t>(static_cast<int8_t>(self[0x2A4u + value]));
+    return static_cast<int32_t>(reinterpret_cast<const game::ecosector::CEcoSector *>(self)->bytes2A4[value]);
 }
 
 /* 0x4F91A0 (slot 36, thiscall, two stack arguments: a record whose dword at +4 is an index, and an argument; ret 8): the
@@ -742,7 +744,7 @@ uint32_t CEcoManager::Slot63(void *object, uint32_t arg2, void *vector)
 }
 
 /* the grid scan shared by slots 48 and 63. The mask is (1 << r) >> 1 with r the object's vtable slot 32 result (Field8Of, which
-   ignores its this). For each x below the byte at kObjectMaxXOffset and each y below the byte at kObjectMaxYOffset, the cell word at
+   ignores its this). For each x below EcoMapArea::maxX and each y below EcoMapArea::maxY, the cell word at
    kCellEntryWords and the visited word at kCellVisitedWords are read. A cell is skipped when the low byte of its visited word has
    mask bits set, when RecordChainHasOwner of its word is true, or when the test at testSlotOffset is zero. Otherwise the test is
    called again and a CellRecord {arg2, low word of that result, x, y, flag 0} is inserted at the end of the vector through
@@ -759,8 +761,8 @@ uint32_t CEcoManager::ScanCellGrid(void *object, uint32_t arg2, void *vector, ui
     /* the original pushes the object as the one stack argument; its ecx is not used by Field8Of, so this passes the object as self too */
     const int32_t r = reinterpret_cast<Field>(slots[kObjectVtableSlot80 / 4])(object, object);
     const uint8_t mask = static_cast<uint8_t>((1u << (static_cast<uint32_t>(r) & 0x1F)) >> 1);
-    const uint32_t maxX = static_cast<const uint8_t *>(object)[kObjectMaxXOffset];
-    const uint32_t maxY = static_cast<const uint8_t *>(object)[kObjectMaxYOffset];
+    const uint32_t maxX = static_cast<const EcoMapArea *>(object)->maxX;
+    const uint32_t maxY = static_cast<const EcoMapArea *>(object)->maxY;
     const Virtual test = reinterpret_cast<Virtual>(slots[testSlotOffset / 4]);
     for (uint32_t x = 0; x < maxX; ++x) {
         for (uint32_t y = 0; y < maxY; ++y) {
@@ -968,8 +970,8 @@ uint32_t CEcoManager::Slot7(void *manager, uint32_t index, const void *centre, v
     const int32_t centreY = *reinterpret_cast<const int32_t *>(c + 4);
     const uint32_t skipCentre = *reinterpret_cast<const uint32_t *>(c + 8);
     const uint32_t mode = *reinterpret_cast<const uint32_t *>(c + 0xC);
-    const int32_t maxX = m[kObjectMaxXOffset];
-    const int32_t maxY = m[kObjectMaxYOffset];
+    const int32_t maxX = reinterpret_cast<const EcoMapArea *>(m)->maxX;
+    const int32_t maxY = reinterpret_cast<const EcoMapArea *>(m)->maxY;
     const int32_t r = static_cast<int32_t>(radius);
     for (int32_t dx = -r; dx <= r; ++dx) {
         for (int32_t dy = -r; dy <= r; ++dy) {
@@ -1186,9 +1188,8 @@ bool CEcoManager::Slot52(const void *object, int32_t value, uint32_t x, uint32_t
         return false;
     if (Slot61(object, value, x, y) != 0)
         return true;
-    const uint8_t *const bytes = static_cast<const uint8_t *>(object);
-    const int32_t maxX = bytes[kObjectMaxXOffset];
-    const int32_t maxY = bytes[kObjectMaxYOffset];
+    const int32_t maxX = static_cast<const EcoMapArea *>(object)->maxX;
+    const int32_t maxY = static_cast<const EcoMapArea *>(object)->maxY;
     void *const *const vtable = *reinterpret_cast<void *const *const *>(object);
     typedef uint32_t(CC_THISCALL * Probe)(uint32_t self, const void *object, int32_t value, uint32_t x, uint32_t y);
     const Probe probe = reinterpret_cast<Probe>(vtable[kObjectProbeSlot]);
@@ -1481,35 +1482,35 @@ int32_t CEcoManager::Lookup83(const void *object, uint32_t offset, uint32_t tabl
 }
 
 /* 0x4F77A0 (slot 33): mov eax, [esp + 4]; mov eax, [eax + 4]; ret 4 (the entry's dword at +4; romans1 logs show +4 = 2). The entry is a CEcoManager object, see slot 32. */
-/* 0x4FBF30 (slot 83): mov eax, [esp + 4]; mov eax, [eax + 0x3FE58]; ret 4 (the dword at kField3FE58 of the argument). */
+/* 0x4FBF30 (slot 83): mov eax, [esp + 4]; mov eax, [eax + 0x3FE58]; ret 4 (EcoMapArea::field3FE58 of the argument). */
 int32_t CEcoManager::Field3FE58Of(const void *object)
 {
-    return *reinterpret_cast<const int32_t *>(static_cast<const uint8_t *>(object) + kField3FE58);
+    return static_cast<const EcoMapArea *>(object)->field3FE58;
 }
 
-/* 0x4FBF40 (slot 84): mov eax, [esp + 4]; mov eax, [eax + 0x3FE5C]; ret 4 (the dword at kField3FE5C of the argument). */
+/* 0x4FBF40 (slot 84): mov eax, [esp + 4]; mov eax, [eax + 0x3FE5C]; ret 4 (EcoMapArea::field3FE5C of the argument). */
 int32_t CEcoManager::Field3FE5COf(const void *object)
 {
-    return *reinterpret_cast<const int32_t *>(static_cast<const uint8_t *>(object) + kField3FE5C);
+    return static_cast<const EcoMapArea *>(object)->field3FE5C;
 }
 
 /* Shared by slots 77 and 79: the entry at index [this + kIndexField] in the global pointer table kEntryPointerTable. */
-const uint8_t *CEcoManager::IndexedEntry() const
+const game::ecosector::CEcoSector *CEcoManager::IndexedEntry() const
 {
     const uint32_t index = *reinterpret_cast<const uint32_t *>(reinterpret_cast<const uint8_t *>(this) + kIndexField);
-    return reinterpret_cast<const uint8_t *const *>(kEntryPointerTable)[index];
+    return reinterpret_cast<const CEcoSector *const *>(kEntryPointerTable)[index];
 }
 
 /* 0x4FBCC0 (slot 77, ret 0): mov eax, [ecx + 4]; mov ecx, [table + eax*4]; xor eax, eax; mov ax, [ecx + 0x20]; ret (the word, zero-extended). */
 uint32_t CEcoManager::Word20OfIndexedEntry() const
 {
-    return *reinterpret_cast<const uint16_t *>(IndexedEntry() + kEntryWord20);
+    return IndexedEntry()->word20;
 }
 
 /* 0x4FBD10 (slot 79, ret 0): mov eax, [ecx + 4]; mov ecx, [table + eax*4]; xor eax, eax; mov al, [ecx + 0x1E]; ret (the byte, zero-extended). */
 uint32_t CEcoManager::Byte1EOfIndexedEntry() const
 {
-    return *(IndexedEntry() + kEntryByte1E);
+    return IndexedEntry()->byte1E;
 }
 
 /* 0x4FBD20 (slot 80, ret 4): mov eax, [ecx + 4]; xor edx, edx; mov ecx, [table + eax*4]; mov eax, [esp + 4]; mov dl, [ecx + 0x1E];
@@ -1519,7 +1520,7 @@ uint32_t CEcoManager::SetByte1EOfIndexedEntry(int32_t value)
 {
     const uint32_t current = Byte1EOfIndexedEntry();
     return reinterpret_cast<uint32_t (CC_THISCALL *)(void *, int32_t)>(kEntrySetByte1E)(
-        const_cast<uint8_t *>(IndexedEntry()), value - static_cast<int32_t>(current));
+        const_cast<CEcoSector *>(IndexedEntry()), value - static_cast<int32_t>(current));
 }
 
 /* 0x4FBCE0 (slot 78, ret 4): mov eax, [ecx + 4]; xor edx, edx; mov ecx, [table + eax*4]; mov eax, [esp + 4]; mov dx, [ecx + 0x20];
@@ -1529,7 +1530,7 @@ uint32_t CEcoManager::SetWord20OfIndexedEntry(int32_t value)
 {
     const uint32_t current = Word20OfIndexedEntry();
     return reinterpret_cast<uint32_t (CC_THISCALL *)(void *, int32_t, int32_t)>(kEntrySetWord20)(
-        const_cast<uint8_t *>(IndexedEntry()), 1, value - static_cast<int32_t>(current));
+        const_cast<CEcoSector *>(IndexedEntry()), 1, value - static_cast<int32_t>(current));
 }
 
 /* 0x4F87A0 (slot 12, ret 0xC): the cell at (x, y) is index width * y + x (unsigned) of the word grid whose pointer is at 0x681E08;
@@ -1619,11 +1620,11 @@ void CEcoManager::ByteTablePair(uint32_t index, int32_t *first, int32_t *second)
     *second = static_cast<int32_t>(entry[1]);
 }
 
-/* the per-player list of slot 8: the dword at kDwordTable10 + player * 4 of the manager, a game::ecosector::CEcoPointerList pointer (0 when none) */
+/* the per-player list of slot 8: the manager's playerDword[player], a game::ecosector::CEcoPointerList pointer (0 when none) */
 game::ecosector::CEcoPointerList *CEcoManager::PointerListOf(const CEcoManager *manager, uint32_t player)
 {
-    const uint8_t *base = reinterpret_cast<const uint8_t *>(manager);
-    return *reinterpret_cast<game::ecosector::CEcoPointerList *const *>(base + kDwordTable10 + player * 4);
+    return reinterpret_cast<game::ecosector::CEcoPointerList *>(static_cast<uintptr_t>(
+        reinterpret_cast<const game::ecosector::CEcoPlayerTables *>(manager)->playerDword[player]));
 }
 
 /* 0x4F7CB0 (slot 8, four stack arguments, ret 0x10; the ecx of the call is overwritten and not read). Player 0 and a player

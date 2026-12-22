@@ -56,19 +56,18 @@ namespace settlers {
 CPioneerRole *CPioneerRole::Construct()
 {
     ISelectableSettlerRole::Construct();
-    char *s = reinterpret_cast<char *>(this);
     /* the original copies the byte [esp+0x0B] of its frame into +0x40; no instruction writes that slot, so the value is
        undefined (BUGS.md row 138). The rebuild stores 0. */
     queue.allocator = 0;
     void *sentinel = InitListSentinel(game_new(0x20));
     queue.sentinel = static_cast<game::simulation::EntityTaskNode *>(sentinel);
     queue.size = 0;
-    *(int32_t *)(s + 0x30) = -1;
-    *(int32_t *)(s + 0x34) = -1;
-    *(uint32_t *)(s + 0x38) = 0;
-    *(uint32_t *)(s + 0x3C) = 0;
-    *(uint32_t *)(s + 0x18) = 0;
-    *(void **)s = (void *)0x005C7CB0;
+    dword30 = -1;
+    dword34 = -1;
+    dword38 = 0;
+    dword3C = 0;
+    targetPos = game::map::MapPosition(0);
+    *reinterpret_cast<void **>(this) = reinterpret_cast<void *>(0x005C7CB0);
     return this;
 }
 
@@ -344,9 +343,8 @@ int32_t CC_THISCALL S4R_CPioneerRole_ReturnGlobal629FC4(game::roles::settlers::C
 /* 0x4512B0 (virtual slot 11; thiscall, one argument; ret 4): the settler's id to word12, the flags 0x32000 into its field14, then the registration */
 void game::roles::settlers::CPioneerRole::PrepareWalk(game::simulation::ObjectBase *settler)
 {
-    uint8_t *raw = reinterpret_cast<uint8_t *>(settler);
-    word12 = *reinterpret_cast<uint16_t *>(raw + 8);
-    *reinterpret_cast<uint32_t *>(raw + 0x14) |= 0x32000u;
+    word12 = settler->id;
+    static_cast<game::simulation::MovingEntity *>(settler)->field14 |= 0x32000u;
     ((void(CC_CDECL *)(void *))(uintptr_t)0x00526010)(settler);
 }
 
@@ -364,25 +362,20 @@ void CC_THISCALL S4R_CPioneerRole_PrepareWalk(game::roles::settlers::CPioneerRol
    known. */
 void game::roles::settlers::CPioneerRole::ReregisterAndPopQueue(game::simulation::ObjectBase *walker)
 {
-    uint8_t *const self8 = reinterpret_cast<uint8_t *>(this);
-    uint8_t *const raw = reinterpret_cast<uint8_t *>(walker);
+    game::simulation::MovingEntity *const entity = static_cast<game::simulation::MovingEntity *>(walker);
     ((void(CC_CDECL *)(void *))(uintptr_t)0x00526010)(walker);
-    if (*reinterpret_cast<uint32_t *>(self8 + 0x48) != 0) {
-        *reinterpret_cast<uint16_t *>(raw + 0x48) = 0xFFFFu;
-        *reinterpret_cast<uint32_t *>(raw + 0x58) = static_cast<uint32_t>(reinterpret_cast<uintptr_t>(self8 + 0x40));
+    if (queue.size != 0) {
+        entity->word48 = 0xFFFFu;
+        entity->taskList = &queue;
     }
-    const uint32_t head = *reinterpret_cast<uint32_t *>(raw + 0x58);
-    uint32_t first = 0;
-    if (head != 0) {
-        const uint32_t inner = *reinterpret_cast<uint32_t *>(head + 4u);
-        first = *reinterpret_cast<uint32_t *>(inner);
-    }
-    *reinterpret_cast<uint32_t *>(raw + 0x5C) = first;
-    uint8_t *const count = self8 + 0xC;
-    while (*count != 0) {
-        const uint32_t cur = *reinterpret_cast<uint32_t *>(raw + 0x5C);
-        *reinterpret_cast<uint32_t *>(raw + 0x5C) = *reinterpret_cast<uint32_t *>(cur);
-        *count = static_cast<uint8_t>(*count - 1u);
+    game::simulation::EntityTaskList *const head = entity->taskList;
+    game::simulation::EntityTaskNode *first = nullptr;
+    if (head != nullptr)
+        first = head->sentinel->next;
+    entity->task = first;
+    while (byteC != 0) {
+        entity->task = entity->task->next;
+        byteC = static_cast<uint8_t>(byteC - 1u);
     }
 }
 

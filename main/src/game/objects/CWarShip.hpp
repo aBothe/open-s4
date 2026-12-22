@@ -6,6 +6,7 @@
 
 #include "msvc6.h"
 #include "game/objects/CVehicle.hpp"
+#include "game/objects/CWarShipMixin.hpp"
 
 namespace game::simulation {
 
@@ -70,7 +71,12 @@ public:
        on that pool (the debug unmark when the flag at 0x731F0C is set, then the push onto the free list at 0x731F08). Static;
        the owning class is a guess (only the warship destructor calls it). */
     static void FreeBlock(void *block);
+
+    uint32_t timerA4;      /* +0xA4: the tick of the last search for a marked object */
+    CWarShipMixin mixin;   /* +0xA8 */
 };
+static_assert(offsetof(CWarShip, timerA4) == 0xA4, "timerA4");
+static_assert(offsetof(CWarShip, mixin) == 0xA8, "mixin");
 
 }
 

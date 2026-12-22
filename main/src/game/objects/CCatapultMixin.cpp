@@ -46,7 +46,7 @@ uint32_t CCatapultMixin::Slot1(uint32_t unusedA)
     game::movement::CWalking *w = owner->walker;
     const int walkResult = ((int (CC_THISCALL *)(void *, int))VFUNC(w, 3))(w, static_cast<int>(owner->pos));
     owner->AdvanceWalkResult(static_cast<uint32_t>(walkResult), 0);
-    return owner->pad64[0];
+    return owner->flags64;
 }
 
 /* 0x464190 (thiscall, one stack argument, not read; ret 4): virtual slot 2. Inside the map (the owner's y word, read as signed,
@@ -64,7 +64,7 @@ uint32_t CCatapultMixin::Slot2(uint32_t unusedA)
         const int walkResult = ((int (CC_THISCALL *)(void *, int, int))VFUNC(w, 4))(w, pos, 0);
         owner->AdvanceWalkResult(static_cast<uint32_t>(walkResult), 0);
     }
-    return owner->pad64[0];
+    return owner->flags64;
 }
 
 /* 0x464210 (thiscall, three stack arguments; ret 0xC): virtual slot 3. The second argument is an object id. The owner turns
@@ -107,7 +107,7 @@ void CCatapultMixin::Slot4(uint32_t unusedA)
 {
     (void)unusedA;
     CVehicle *owner = OwnerOf(this);
-    const int32_t index = *reinterpret_cast<const int32_t *>(reinterpret_cast<const uint8_t *>(this) + 0x1C);
+    const int32_t index = targetId;
     if (index > 0) {
         game::simulation::ObjectBase *obj = game::simulation::CObjectList::Instance()[static_cast<unsigned>(index)];
         if (obj != nullptr && obj->kind == game::simulation::ObjectKind::Settler) {

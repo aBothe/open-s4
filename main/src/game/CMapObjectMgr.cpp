@@ -49,8 +49,8 @@ int CMapObjectMgr::RegisterForLogicUpdate(int delta, int id)
         entry->d = static_cast<unsigned>(delta);
     }
 
-    /* +0x30: the slot the object is in, -1 for none (MovingEntity::logicUpdateSlot; buildings have it at the same place) */
-    const int old = *reinterpret_cast<const int32_t *>(reinterpret_cast<const uint8_t *>(object) + 0x30);
+    /* the slot the object is in, -1 for none */
+    const int old = object->LogicUpdateSlot();
     if (old != -1 && old != currentSlot)
         UnregisterFromLogicUpdate(old, id);
 

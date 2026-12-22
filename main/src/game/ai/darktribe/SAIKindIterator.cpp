@@ -32,7 +32,7 @@ void *SAIKindIterator::Next()
     uint32_t id = current;
     for (;;) {
         const auto *obj = static_cast<const game::simulation::MovingEntity *>(game::simulation::CObjectList::Instance()[id]);
-        id = obj->nextSectorListId;
+        id = obj->nextListId;
         if (id == 0)
             break;
         const game::simulation::ObjectBase *candidate = game::simulation::CObjectList::Instance()[id];

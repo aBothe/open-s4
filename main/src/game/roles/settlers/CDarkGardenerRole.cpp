@@ -12,9 +12,6 @@
 #define DARK_GARDENER_START_FLAGS 0x32000  /* the settler flags Start sets (the original's `or eax, 0x32000`) */
 
 /* the settler's fields the functions use (the settler object is larger than ObjectBase) */
-#define SETTLER_MARK_WORD      0x48        /* settler +0x48: a word set to 0xFFFF by ResetQueue (not named further) */
-#define ROLE_BYTE_SKIP         0x0C        /* role +0x0C (ISettlerRole byteC): the number of queue entries ResetQueue skips */
-#define ROLE_QUEUE_STRUCT      0x2C        /* role +0x2C: the queue struct (its flag byte is ISettlerRole::byte2C) */
 
 /* original functions still called (their stack cleanup as in the disassembly) */
 
@@ -48,13 +45,12 @@ void CDarkGardenerRole::QueueStep(game::simulation::ObjectBase *settler)
    entries counted by the role's byte +0x0C. */
 void CDarkGardenerRole::ResetQueue(game::simulation::ObjectBase *settler)
 {
-    char *s = reinterpret_cast<char *>(settler);
     settler->Reregister();
 
     if (fields.queueCount != 0) {
-        *reinterpret_cast<uint16_t *>(s + SETTLER_MARK_WORD) = 0xFFFF;
+        static_cast<game::simulation::MovingEntity *>(settler)->word48 = 0xFFFF;
         MovingOf(settler).taskList = reinterpret_cast<game::simulation::EntityTaskList *>(
-            reinterpret_cast<uint8_t *>(this) + ROLE_QUEUE_STRUCT);
+            &byte2C);
     }
 
     game::simulation::EntityTaskList *ref = MovingOf(settler).taskList;
@@ -64,7 +60,7 @@ void CDarkGardenerRole::ResetQueue(game::simulation::ObjectBase *settler)
         MovingOf(settler).task = nullptr;
     }
 
-    uint8_t *skip = reinterpret_cast<uint8_t *>(this) + ROLE_BYTE_SKIP;
+    uint8_t *skip = &byteC;
     while (*skip != 0) {
         MovingOf(settler).task = MovingOf(settler).task->next;
         *skip = static_cast<uint8_t>(*skip - 1);

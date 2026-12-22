@@ -27,6 +27,10 @@
 #include "game/objects/CPile.hpp"
 #include "game/objects/CSettler.hpp"
 #include "game/ecosector/CEcoSector.hpp"
+#include "game/roles/buildings/CTradingBuildingRole.hpp"
+#include "game/roles/piles/CTradePileRole.hpp"
+#include "game/ViewPosition.hpp"
+#include "game/BuildingFootprint.hpp"
 
 using game::simulation::CObjectList;
 using game::simulation::ObjectBase;
@@ -903,7 +907,7 @@ bool CInputProcessor::ApplySelectionAction(const engine::CEvn_Event &event)
         if (selectedIds.Size() == 1) {
             const ObjectBase *object = CObjectList::Instance()[FirstSelectedId()];
             if (object != nullptr && object->kind == simulation::ObjectKind::Settler && object->word0C == action) {
-                settler = static_cast<const simulation::MovingEntity *>(object)->nextSectorListId;
+                settler = static_cast<const simulation::MovingEntity *>(object)->nextListId;
             }
         }
         if (settler == 0) {
@@ -1126,7 +1130,7 @@ bool CInputProcessor::SelectNextVehicle(const engine::CEvn_Event *event)
     }
     /* the next id: the vehicle's own list link, or the list head of the type and player at 0x732058 when that is zero */
     const uint32_t player = LocalPlayerIndex();
-    uint32_t key = static_cast<simulation::MovingEntity *>(obj)->nextSectorListId;
+    uint32_t key = static_cast<simulation::MovingEntity *>(obj)->nextListId;
     if (key == 0) {
         key = *reinterpret_cast<const uint16_t *>(0x00732058u + 2u * (word + 6u * player));
     }
@@ -1139,7 +1143,7 @@ bool CInputProcessor::SelectNextVehicle(const engine::CEvn_Event *event)
         if (key == firstId || obj == nullptr || (obj->field14 & 0x8000) == 0) {
             break;
         }
-        key = static_cast<simulation::MovingEntity *>(obj)->nextSectorListId;
+        key = static_cast<simulation::MovingEntity *>(obj)->nextListId;
         if (key == 0) {
             key = *reinterpret_cast<const uint16_t *>(0x00732058u + 2u * (word + 6u * player));
         }
@@ -3757,9 +3761,10 @@ uint32_t CC_CDECL S4R_FindOwnedObjectAtCursor458000(void)
    signed (idiv); a zero divisor raises the same divide exception as the original. */
 void CC_THISCALL S4R_CStateGame_DividedPoint4CA970(uint8_t *self, int32_t *out1, int32_t *out2)
 {
-    const int32_t a = *reinterpret_cast<const int32_t *>(self + 0x34);
-    const int32_t b = *reinterpret_cast<const int32_t *>(self + 0x38);
-    const int32_t scale = *reinterpret_cast<const int32_t *>(self + 0x3C);
+    const game::ViewPosition *const view = reinterpret_cast<const game::ViewPosition *>(self);
+    const int32_t a = view->x;
+    const int32_t b = view->y;
+    const int32_t scale = view->scale;
     const int32_t x = a / (scale >> 16);
     *out1 = x;
     const int32_t y = b / (scale >> 17);
@@ -4826,17 +4831,16 @@ uint32_t CC_THISCALL S4R_ReadSlot8_41CB60(void *self)
 static uint32_t CountZeroSlotEntries441CD0(uint8_t *self)
 {
     uint32_t count = 0;
-    const int32_t n = static_cast<int8_t>(*(*reinterpret_cast<uint8_t *const *>(self + 0x178) + 0x39));
+    auto *const trade = reinterpret_cast<game::roles::buildings::CTradingBuildingRole *>(self);
+    const int32_t n = trade->footprint->tradePileCount;
     for (int32_t i = 0; i < n; ++i) {
-        uint8_t *const table = *reinterpret_cast<uint8_t *const *>(self + 0x264);
-        const uint32_t id = *reinterpret_cast<const uint16_t *>(table + 2 * i);
-        uint8_t *obj = reinterpret_cast<uint8_t *>(CObjectList::Instance()[id]);
-        if (obj == nullptr || reinterpret_cast<const game::simulation::ObjectBase *>(obj)->kind != game::simulation::ObjectKind::Pile) {
+        const uint32_t id = trade->pileIds[i];
+        game::simulation::CPile *obj = static_cast<game::simulation::CPile *>(CObjectList::Instance()[id]);
+        if (obj == nullptr || obj->kind != game::simulation::ObjectKind::Pile) {
             obj = nullptr;
         }
-        /* by offset: obj can be null here, the original then faults reading this address */
-        uint8_t *const slotObj = *reinterpret_cast<uint8_t *const *>(obj + offsetof(game::simulation::CPile, role));
-        if (*reinterpret_cast<const uint32_t *>(slotObj + 8) == 0u) {
+        /* obj can be null here, the original then faults reading the role */
+        if (static_cast<game::roles::piles::CTradePileRole *>(obj->role)->state == 0u) {
             ++count;
         }
     }
@@ -4860,20 +4864,19 @@ static uint32_t SumMatchedSlots43DEE0(uint8_t *self, int32_t index)
         return 0;
     }
     uint32_t acc = 0;
-    const int32_t n = static_cast<int8_t>(*(*reinterpret_cast<uint8_t *const *>(self + 0x178) + 0x39));
+    auto *const trade = reinterpret_cast<game::roles::buildings::CTradingBuildingRole *>(self);
+    const int32_t n = trade->footprint->tradePileCount;
     if (n <= 0) {
         return acc;
     }
-    for (int32_t i = 0; i < static_cast<int32_t>(static_cast<int8_t>(*(*reinterpret_cast<uint8_t *const *>(self + 0x178) + 0x39))); ++i) {
-        uint8_t *const table = *reinterpret_cast<uint8_t *const *>(self + 0x264);
-        const uint32_t id = *reinterpret_cast<const uint16_t *>(table + 2 * i);
-        uint8_t *obj = reinterpret_cast<uint8_t *>(CObjectList::Instance()[id]);
-        if (obj == nullptr || reinterpret_cast<const game::simulation::ObjectBase *>(obj)->kind != game::simulation::ObjectKind::Pile) {
+    for (int32_t i = 0; i < trade->footprint->tradePileCount; ++i) {
+        const uint32_t id = trade->pileIds[i];
+        game::simulation::CPile *obj = static_cast<game::simulation::CPile *>(CObjectList::Instance()[id]);
+        if (obj == nullptr || obj->kind != game::simulation::ObjectKind::Pile) {
             obj = nullptr;
         }
-        /* by offset: obj can be null here, the original then faults reading this address */
-        uint8_t *const slotObj = *reinterpret_cast<uint8_t *const *>(obj + offsetof(game::simulation::CPile, role));
-        const uint32_t kindValue = *reinterpret_cast<const uint32_t *>(slotObj + 8);
+        /* obj can be null here, the original then faults reading the role */
+        const uint32_t kindValue = static_cast<game::roles::piles::CTradePileRole *>(obj->role)->state;
         if (kindValue != 1u && kindValue != 3u) {
             continue;
         }
@@ -5045,23 +5048,24 @@ int32_t CC_STDCALL S4R_SiteSearch428440(int32_t x, int32_t y, int32_t player, in
 
     for (int32_t j = jLow; j <= jHigh; ++j) {
         const uint32_t entry = static_cast<uint32_t>(table[j]) + 83u * b;
-        const int8_t *const rec = reinterpret_cast<const int8_t *>(static_cast<uintptr_t>(0x0068CFB0u + entry * 0x350u));
-        const int32_t b0 = rec[0x00];
-        const int32_t b1 = rec[0x01];
+        const game::simulation::BuildingFootprint *const rec =
+            reinterpret_cast<const game::simulation::BuildingFootprint *>(static_cast<uintptr_t>(0x0068CFB0u + entry * 0x350u));
+        const int32_t b0 = rec->dx;
+        const int32_t b1 = rec->dy;
 
-        if (x + rec[0x34] <= 0 || x + rec[0x35] >= last) {
+        if (x + rec->minDx <= 0 || x + rec->maxDx >= last) {
             continue;
         }
-        if (y + rec[0x36] <= 0 || y + rec[0x37] >= last) {
+        if (y + rec->minDy <= 0 || y + rec->maxDy >= last) {
             continue;
         }
-        if ((shapeWords[(x + rec[0x2A]) + (y + rec[0x2B]) * width] & 0xC300u) != 0xC000u) {
+        if ((shapeWords[(x + rec->testDx) + (y + rec->testDy) * width] & 0xC300u) != 0xC000u) {
             continue;
         }
 
         /* Vector test through the virtual slot +0x40 of the object at [0x5F916C]. */
-        const uint32_t *const listBegin = *reinterpret_cast<const uint32_t *const *>(rec + 0x2D4);
-        const uint32_t *const listEnd = *reinterpret_cast<const uint32_t *const *>(rec + 0x2D8);
+        const uint32_t *const listBegin = reinterpret_cast<const uint32_t *>(rec->siteMask.begin);
+        const uint32_t *const listEnd = reinterpret_cast<const uint32_t *>(rec->siteMask.end);
         const int32_t listCount = listBegin != nullptr ? static_cast<int32_t>(listEnd - listBegin) : 0;
         void *const testObject = *reinterpret_cast<void *const *>(0x005F916Cu);
         void *const *const testVtable = *reinterpret_cast<void *const *const *>(testObject);
@@ -5074,8 +5078,8 @@ int32_t CC_STDCALL S4R_SiteSearch428440(int32_t x, int32_t y, int32_t player, in
         /* Score: kind-0 cells of the first mask (vector at +0x310). Other kinds only reject. */
         int32_t score = 0;
         bool ok = true;
-        const uint32_t *const firstBegin = *reinterpret_cast<const uint32_t *const *>(rec + 0x314);
-        const uint32_t *const firstEnd = *reinterpret_cast<const uint32_t *const *>(rec + 0x318);
+        const uint32_t *const firstBegin = reinterpret_cast<const uint32_t *>(rec->mask310.begin);
+        const uint32_t *const firstEnd = reinterpret_cast<const uint32_t *>(rec->mask310.end);
         {
             int32_t row = y - b1;
             const int32_t startCol = x - b0 - 1;
@@ -5108,8 +5112,8 @@ int32_t CC_STDCALL S4R_SiteSearch428440(int32_t x, int32_t y, int32_t player, in
 
         /* Second mask (vector at +0x320): every set cell must be free of flag 8 and match the 0xC200 shape. */
         {
-            const uint32_t *const begin = *reinterpret_cast<const uint32_t *const *>(rec + 0x324);
-            const uint32_t *const end = *reinterpret_cast<const uint32_t *const *>(rec + 0x328);
+            const uint32_t *const begin = reinterpret_cast<const uint32_t *>(rec->mask320.begin);
+            const uint32_t *const end = reinterpret_cast<const uint32_t *>(rec->mask320.end);
             int32_t row = y - b1;
             const int32_t startCol = x - b0 - 1;
             for (const uint32_t *e = begin; ok && e != end; ++e, ++row) {
@@ -5130,8 +5134,8 @@ int32_t CC_STDCALL S4R_SiteSearch428440(int32_t x, int32_t y, int32_t player, in
 
         /* Third mask (vector at +0x340): every set cell must be free of flag 8 and match the 0xCB00 shape. */
         {
-            const uint32_t *const begin = *reinterpret_cast<const uint32_t *const *>(rec + 0x344);
-            const uint32_t *const end = *reinterpret_cast<const uint32_t *const *>(rec + 0x348);
+            const uint32_t *const begin = reinterpret_cast<const uint32_t *>(rec->mask340.begin);
+            const uint32_t *const end = reinterpret_cast<const uint32_t *>(rec->mask340.end);
             int32_t row = y - b1;
             const int32_t startCol = x - b0 - 1;
             for (const uint32_t *e = begin; ok && e != end; ++e, ++row) {
@@ -5451,11 +5455,11 @@ uint32_t CC_CDECL S4R_CursorIndex4A1D00(void)
 /* 0x4CA970: the view position in cells (thiscall on self, two out-pointers; ret 8). See the declaration in CInputProcessor.hpp. */
 void CC_THISCALL S4R_CursorCell4CA970(void *self, int32_t *outX, int32_t *outY)
 {
-    const uint8_t *const obj = static_cast<const uint8_t *>(self);
-    const int32_t scale = *reinterpret_cast<const int32_t *>(obj + 0x3Cu);
-    const int32_t x0 = *reinterpret_cast<const int32_t *>(obj + 0x34u) / (scale >> 16);
+    const game::ViewPosition *const view = static_cast<const game::ViewPosition *>(self);
+    const int32_t scale = view->scale;
+    const int32_t x0 = view->x / (scale >> 16);
     *outX = x0;
-    const int32_t y0 = *reinterpret_cast<const int32_t *>(obj + 0x38u) / (scale >> 17);
+    const int32_t y0 = view->y / (scale >> 17);
     *outY = y0;
     const int32_t adjusted = y0 - (y0 < 0 ? -1 : 0);
     *outX = *outX + (adjusted >> 1);

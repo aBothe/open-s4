@@ -5,31 +5,35 @@
    identical; random-map runs through. */
 #include "s4.h"
 #include "game/ObjectByteFields.hpp"
+#include "game/objects/CTransportShip.hpp"
+using game::simulation::CTransportShip;
+#include "game/objects/CTransportShip.hpp"
+using game::simulation::CTransportShip;
 
 namespace game::simulation {
 
 /* 0x468BD0 (thiscall, no arguments; ret 0) */
 uint32_t GetDwordB8(void *self)
 {
-    return *reinterpret_cast<uint32_t *>(static_cast<uint8_t *>(self) + 0xB8);
+    return static_cast<CTransportShip *>(self)->dwordB8;
 }
 
 /* 0x468BC0 (thiscall, one argument; ret 4) */
 void SetDwordB8(void *self, uint32_t value)
 {
-    *reinterpret_cast<uint32_t *>(static_cast<uint8_t *>(self) + 0xB8) = value;
+    static_cast<CTransportShip *>(self)->dwordB8 = value;
 }
 
 /* 0x468BE0 (thiscall, one argument; ret 4) */
 void SetByteB4(void *self, uint8_t value)
 {
-    *(static_cast<uint8_t *>(self) + 0xB4) = value;
+    static_cast<CTransportShip *>(self)->flagB4 = value;
 }
 
 /* 0x468BF0 (thiscall, one argument; ret 4) */
 void SetByteB5(void *self, uint8_t value)
 {
-    *(static_cast<uint8_t *>(self) + 0xB5) = value;
+    static_cast<CTransportShip *>(self)->flagB5 = value;
 }
 
 }

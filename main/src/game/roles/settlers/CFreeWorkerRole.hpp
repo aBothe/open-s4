@@ -4,7 +4,7 @@
    their helpers are still the original code (see CFreeWorkerRole.cpp).
    The constructor (0x44A240) reads the role from the save stream and the dump (slot 1, 0x44A3A0) prints it: both stay original.
    The derived fields start at 0x30 (ISettlerRole is 0x30 bytes); the float at +0x30 and +0x34 are read by the load and the dump
-   (not named yet). The byte at +0x2D is inside the base interface's union with walkStepX (+0x2C) and is addressed as a byte. */
+   (field30, field34). The byte at +0x2D is inside the base interface's union with walkStepX (+0x2C) and is addressed as a byte. */
 #ifndef S4R_CFREEWORKERROLE_HPP
 #define S4R_CFREEWORKERROLE_HPP
 
@@ -22,7 +22,7 @@ class CFreeWorkerRole : public ISettlerRole {
 public:
     /* 0x44A1D0 (thiscall, no arguments; ret 0; returns this): the factory's constructor (type 5). The ISettlerRole
        constructor 0x4586C0, then the vtable 0x5C715C, the bytes +0x2C and +0x2D, the word +0x2E and the dwords +0x30
-       and +0x34 cleared (the last two are the floats that the load and the dump read, not named yet) */
+       and +0x34 cleared (the last two are the floats that the load and the dump read, field30 and field34) */
     CFreeWorkerRole *Construct();
 
     /* 0x44A210 (thiscall, no arguments; ret 0): virtual slot 0, the global at 0x629750 (its owner is not known) */
@@ -42,6 +42,9 @@ public:
     /* 0x44A520 (thiscall, one argument: the settler; ret 4): virtual slot 11. Unlinks the settler (0x526010), then the walk
        floats (+0x24, +0x28) and the bytes +0x2C and +0x2D are zeroed. */
     void ClearWalk(game::simulation::ObjectBase *settler);
+
+    uint32_t field30;   /* +0x30: a float read by the load and the dump (not used as one by the rebuilt code) */
+    uint32_t field34;   /* +0x34: the same */
 };
 
 }

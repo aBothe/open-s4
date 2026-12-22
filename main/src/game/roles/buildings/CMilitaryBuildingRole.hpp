@@ -95,9 +95,10 @@ public:
     int32_t  field1A4;       /* +0x1A4: cleared by ReleaseBuffers */
     uint8_t  ctorFlag2;      /* +0x1A8: the constructor's argument again (the same byte as +0x198) */
     char     pad1A9[0x1AC - 0x1A9];
-    void    *buffer1AC;      /* +0x1AC: a buffer of the building, freed first by ReleaseBuffers */
-    int32_t  field1B0;       /* +0x1B0: cleared by ReleaseBuffers */
-    int32_t  field1B4;       /* +0x1B4: cleared by ReleaseBuffers */
+    uint16_t *idsBegin;      /* +0x1AC: the vector of object ids (the garrison, by RangeTally's use), begin; freed first by
+                                ReleaseBuffers */
+    uint16_t *idsEnd;        /* +0x1B0: end */
+    uint16_t *idsCap;        /* +0x1B4: capacity */
 };
 
 /* the class adds fields to IBuildingRole, so it is not standard layout; the offsets are the original's */
@@ -118,9 +119,9 @@ static_assert(offsetof(CMilitaryBuildingRole, buffer19C) == 0x19C, "buffer19C");
 static_assert(offsetof(CMilitaryBuildingRole, field1A0) == 0x1A0, "field1A0");
 static_assert(offsetof(CMilitaryBuildingRole, field1A4) == 0x1A4, "field1A4");
 static_assert(offsetof(CMilitaryBuildingRole, ctorFlag2) == 0x1A8, "ctorFlag2");
-static_assert(offsetof(CMilitaryBuildingRole, buffer1AC) == 0x1AC, "buffer1AC");
-static_assert(offsetof(CMilitaryBuildingRole, field1B0) == 0x1B0, "field1B0");
-static_assert(offsetof(CMilitaryBuildingRole, field1B4) == 0x1B4, "field1B4");
+static_assert(offsetof(CMilitaryBuildingRole, idsBegin) == 0x1AC, "idsBegin");
+static_assert(offsetof(CMilitaryBuildingRole, idsEnd) == 0x1B0, "idsEnd");
+static_assert(offsetof(CMilitaryBuildingRole, idsCap) == 0x1B4, "idsCap");
 #pragma clang diagnostic pop
 static_assert(sizeof(CMilitaryBuildingRole) == 0x1B8, "the military object is 0x1B8 bytes");
 

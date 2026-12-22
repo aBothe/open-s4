@@ -28,7 +28,7 @@ namespace game::simulation {
 namespace {
 
 /* the kinds the chain may hold: settlers in mode 1, vehicles otherwise. Both are moving entities (RTTI: CSettler and
-   CVehicle derive from IMovingEntity), so their chain link is MovingEntity::nextSectorListId. */
+   CVehicle derive from IMovingEntity), so their chain link is MovingEntity::nextListId. */
 bool WantedKind(int mode, const ObjectBase *obj)
 {
     if (mode == 1)
@@ -94,7 +94,7 @@ ObjectBase *FindNearestObject(int mode, uint32_t arg2, uint32_t arg3, int col, i
         }
 
         /* the next object of the chain */
-        const uint16_t next = static_cast<const MovingEntity *>(cur)->nextSectorListId;
+        const uint16_t next = static_cast<const MovingEntity *>(cur)->nextListId;
         if (next == 0)
             break;
         cur = CObjectList::Instance()[next];

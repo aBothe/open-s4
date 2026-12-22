@@ -167,7 +167,7 @@ void CResidenceBuildingRole::BaseStepThrough(game::simulation::CBuilding *buildi
     int      kind = building->RaceIndex();
     uint16_t word = building->word0C;
     void    *gfx = GAME_VAR(void *, 0x00A32A1C);
-    void    *sub = reinterpret_cast<uint8_t *>(this) + 0x4C;
+    void    *sub = jobs;
     GetBuildingImage(gfx, reinterpret_cast<void *>(static_cast<uintptr_t>(arg2)), kind, (int)word, 1, sub);
 }
 

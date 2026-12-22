@@ -183,7 +183,7 @@ uint8_t CC_THISCALL S4R_CManakopterHallRole_ReturnFalse19(game::roles::buildings
 void game::roles::buildings::CManakopterHallRole::Setup(game::simulation::ObjectBase *object)
 {
     ((void (CC_THISCALL *)(void *, void *))0x0042A160)(this, object);
-    reinterpret_cast<uint8_t *>(this)[0x04] = 2;
+    active = 2;
     field17C = GAME_VAR(uint32_t, 0x0072C388);
     counter180 = GAME_VAR(uint32_t, 0x0072C368);
     counter184 = GAME_VAR(uint32_t, 0x0072C378);

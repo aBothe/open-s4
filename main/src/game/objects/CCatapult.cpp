@@ -22,7 +22,7 @@ namespace game::simulation {
 void CCatapult::ClearIndex(uint32_t unusedA)
 {
     (void)unusedA;
-    *reinterpret_cast<uint32_t *>(reinterpret_cast<uint8_t *>(this) + 0xCC) = 0;
+    mixin.targetId = 0;
 }
 
 /* 0x463DE0 (thiscall, two arguments, not read; ret 8): virtual slot 34 */
@@ -30,7 +30,7 @@ void CCatapult::ClearIndexWithArgs(uint32_t unusedA, uint32_t unusedB)
 {
     (void)unusedA;
     (void)unusedB;
-    *reinterpret_cast<uint32_t *>(reinterpret_cast<uint8_t *>(this) + 0xCC) = 0;
+    mixin.targetId = 0;
 }
 
 /* 0x463800 (thiscall, no arguments; ret 0; returns 4): virtual slot 57 */
@@ -47,7 +47,7 @@ int CCatapult::ConstantFour()
 void CCatapult::DtorBody()
 {
     *reinterpret_cast<void **>(this) = reinterpret_cast<void *>(0x005C9D58);
-    *reinterpret_cast<void **>(reinterpret_cast<uint8_t *>(this) + 0xB0) = reinterpret_cast<void *>(0x005C9D40);
+    mixin.vtbl = reinterpret_cast<void *>(0x005C9D40);
     DestroyBase();
 }
 
@@ -70,20 +70,19 @@ CCatapult *CCatapult::Construct(int32_t id, uint32_t arg2, uint32_t arg3, uint32
     ((void(CC_THISCALL *)(void *, int32_t, uint32_t, uint32_t, uint32_t, uint32_t, uint32_t, uint32_t))0x0046DEA0)(
         this, id, arg2, arg3, arg4, arg5, arg6, runSlot47Flag);
 
-    uint8_t *self = reinterpret_cast<uint8_t *>(this);
-    uint8_t *mixin = self + 0xB0;   /* the CCatapultMixin sub-object (lea edi, [esi+0xB0]) */
+    CCatapultMixin *const mixinPtr = &mixin;   /* lea edi, [esi+0xB0] */
 
     /* mixin constructor 0x47B320 (CWarriorBehavior::Construct, hooked; thiscall, no arguments; ret 0) */
-    ((void *(CC_THISCALL *)(void *))0x0047B320)(mixin);
+    ((void *(CC_THISCALL *)(void *))0x0047B320)(mixinPtr);
 
-    *(self + 0xC8) = 1;                                              /* the byte at +0xC8 (not named yet) */
-    *reinterpret_cast<uint32_t *>(self + 0xCC) = 0;                  /* the target index */
-    *reinterpret_cast<uint32_t *>(self + 0xD0) = 0;                  /* the counter Slot36 compares with the clock */
+    mixin.byte18 = 1;
+    mixin.targetId = 0;
+    lastTickD0 = 0;                                                  /* Slot36 compares it with the clock */
     *reinterpret_cast<void **>(this) = reinterpret_cast<void *>(0x005C9D58);
-    *reinterpret_cast<void **>(mixin) = reinterpret_cast<void *>(0x005C9D40);
+    mixinPtr->vtbl = reinterpret_cast<void *>(0x005C9D40);
 
     /* mixin init 0x47B350 (CWarriorBehavior::Init, hooked; thiscall, three arguments: the object, -1, 0; ret 0xC) */
-    ((void(CC_THISCALL *)(void *, void *, int32_t, uint32_t))0x0047B350)(mixin, this, -1, 0u);
+    ((void(CC_THISCALL *)(void *, void *, int32_t, uint32_t))0x0047B350)(mixinPtr, this, -1, 0u);
 
     /* the low byte of the seventh argument (test bl, bl in the original) */
     if ((runSlot47Flag & 0xFFu) == 0) {
@@ -122,13 +121,11 @@ game::simulation::CCatapult *CC_THISCALL S4R_CCatapult_Construct(game::simulatio
 /* 0x463B30 (thiscall, no arguments; ret 0): see CCatapult.hpp. */
 void game::simulation::CCatapult::LoadFromNeighbourPile()
 {
-    uint8_t *self = reinterpret_cast<uint8_t *>(this);
-    if (self[0xC8] == 0) {
+    if (mixin.byte18 == 0) {
         return;
     }
-    uint8_t *block = *reinterpret_cast<uint8_t *const *>(self + 0x60);
-    const uint32_t capacity = *reinterpret_cast<const uint32_t *>(block + 0x54);
-    if (static_cast<uint32_t>(self[0x6B]) >= capacity) {
+    const uint32_t capacity = typeData->ammoCapacity54;
+    if (static_cast<uint32_t>(ammoCount) >= capacity) {
         return;
     }
     const uint32_t id = FindOwnedNeighbour();
@@ -140,7 +137,7 @@ void game::simulation::CCatapult::LoadFromNeighbourPile()
     const int32_t freeCount = static_cast<int32_t>(pile->amountByte) - static_cast<int32_t>(pile->byte46);
     const int32_t constant = ((int32_t(CC_THISCALL *)(void *))VFUNC(this, 57))(this);
     int32_t take = constant * freeCount;
-    const int32_t room = static_cast<int32_t>(capacity) - static_cast<int32_t>(self[0x6B]);
+    const int32_t room = static_cast<int32_t>(capacity) - static_cast<int32_t>(ammoCount);
     const int32_t divisor = ((int32_t(CC_THISCALL *)(void *))VFUNC(this, 57))(this);
     int32_t count = take / divisor;
     if (take > room) {
@@ -149,7 +146,7 @@ void game::simulation::CCatapult::LoadFromNeighbourPile()
     }
     pile->TakeAmount(count);
     const int32_t scale = ((int32_t(CC_THISCALL *)(void *))VFUNC(this, 57))(this);
-    self[0x6B] = static_cast<uint8_t>(self[0x6B] + static_cast<uint8_t>(scale * count));
+    ammoCount = static_cast<uint8_t>(ammoCount + static_cast<uint8_t>(scale * count));
 }
 
 /* 0x4643B0 (thiscall, two arguments, not read; ret 8): virtual slot 35, see CCatapult.hpp. The loop variable of the original
@@ -158,10 +155,9 @@ uint32_t game::simulation::CCatapult::FindNeighbourCell(uint32_t unusedA, uint32
 {
     (void)unusedA;
     (void)unusedB;
-    uint8_t *self = reinterpret_cast<uint8_t *>(this);
-    const int32_t start = static_cast<int8_t>(self[0x44]);
+    const int32_t start = static_cast<int8_t>(heading);
     const int32_t bound = start + 6;
-    const uint32_t packed = *reinterpret_cast<uint32_t *>(self + 0x18);
+    const uint32_t packed = static_cast<uint32_t>(static_cast<int>(pos));
     const int32_t x = static_cast<int32_t>(packed & 0xFFFFu);
     const int32_t y = static_cast<int32_t>(packed) >> 16;
     const int8_t *ring = reinterpret_cast<const int8_t *>(0x66E6ECu);
@@ -209,11 +205,10 @@ CC_THISCALL uint32_t S4R_CCatapult_FindNeighbourCell(game::simulation::CCatapult
    stack arguments (this, the dword at +0xBC, the dword at +0xC0); the callee pops them (ret 12). */
 void game::simulation::CCatapult::Slot3()
 {
-    uint8_t *self = reinterpret_cast<uint8_t *>(this);
-    void *mixin = self + 0xB0;
-    const uint32_t arg2 = *reinterpret_cast<uint32_t *>(self + 0xBC);
-    const uint32_t arg3 = *reinterpret_cast<uint32_t *>(self + 0xC0);
-    ((void(CC_THISCALL *)(void *, void *, uint32_t, uint32_t))VFUNC(mixin, 0))(mixin, this, arg2, arg3);
+    CCatapultMixin *const mixinPtr = &mixin;
+    const uint32_t arg2 = mixin.dword0C;
+    const uint32_t arg3 = mixin.dword10;
+    ((void(CC_THISCALL *)(void *, void *, uint32_t, uint32_t))VFUNC(mixinPtr, 0))(mixinPtr, this, arg2, arg3);
     SetTypeRecordAndRegister();
 }
 
@@ -226,31 +221,30 @@ void CC_THISCALL S4R_CCatapult_Slot3(game::simulation::CCatapult *self)
 /* 0x463FE0 (thiscall, no arguments; ret 0): virtual slot 47, see CCatapult.hpp. */
 void game::simulation::CCatapult::Slot47()
 {
-    uint8_t *self = reinterpret_cast<uint8_t *>(this);
     ApplyRecord(nullptr);
-    void *mixin = self + 0xB0;
-    const uint8_t count = self[0x6C];
-    uint8_t *entry = nullptr;
+    CCatapultMixin *const mixinPtr = &mixin;
+    const uint8_t count = taskCursor;
+    CEntityTask *entry = nullptr;
     if (count != 0) {
-        entry = *reinterpret_cast<uint8_t **>(self + 0x8C) + 24 * count - 24;
+        entry = tasks.first + count - 1;
     }
     if (entry == nullptr) {
-        ((void(CC_THISCALL *)(void *, void *, uint32_t, uint32_t))VFUNC(mixin, 0))(mixin, this, 0xFFFFFFFFu, 0u);
+        ((void(CC_THISCALL *)(void *, void *, uint32_t, uint32_t))VFUNC(mixinPtr, 0))(mixinPtr, this, 0xFFFFFFFFu, 0u);
     } else {
-        const uint8_t kind = entry[4];
+        const uint8_t kind = entry->type;
         if (kind == 6 || kind == 7 || kind == 8) {
-            int16_t *wa = reinterpret_cast<int16_t *>(entry + 0xA);
-            int16_t *wc = reinterpret_cast<int16_t *>(entry + 0xC);
+            int16_t *wa = reinterpret_cast<int16_t *>(&entry->x);
+            int16_t *wc = reinterpret_cast<int16_t *>(&entry->y);
             if (kind == 8 && (*wc < 0 || *wa < 0)) {
-                const uint32_t packed = *reinterpret_cast<uint32_t *>(self + 0x18);
+                const uint32_t packed = static_cast<uint32_t>(static_cast<int>(pos));
                 *wa = static_cast<int16_t>(packed & 0xFFFFu);
                 *wc = static_cast<int16_t>(static_cast<int32_t>(packed) >> 16);
             }
             const uint32_t pos = static_cast<uint32_t>((static_cast<int32_t>(*wc) << 16) + static_cast<int32_t>(*wa));
             const uint32_t flag = (kind == 6) ? 0x200000u : 0x100000u;
-            ((void(CC_THISCALL *)(void *, void *, uint32_t, uint32_t))VFUNC(mixin, 0))(mixin, this, pos, flag);
+            ((void(CC_THISCALL *)(void *, void *, uint32_t, uint32_t))VFUNC(mixinPtr, 0))(mixinPtr, this, pos, flag);
         } else {
-            ((void(CC_THISCALL *)(void *, void *, uint32_t, uint32_t))VFUNC(mixin, 0))(mixin, this, 0xFFFFFFFFu, 0u);
+            ((void(CC_THISCALL *)(void *, void *, uint32_t, uint32_t))VFUNC(mixinPtr, 0))(mixinPtr, this, 0xFFFFFFFFu, 0u);
         }
     }
     ((void(CC_THISCALL *)(void *))VFUNC(this, 36))(this);
@@ -265,12 +259,11 @@ void CC_THISCALL S4R_CCatapult_Slot47(game::simulation::CCatapult *self)
 /* 0x463AA0 (thiscall, no arguments; ret 0): see CCatapult.hpp. */
 uint32_t game::simulation::CCatapult::RatioTableEntry()
 {
-    uint8_t *self = reinterpret_cast<uint8_t *>(this);
-    uint8_t *rec = *reinterpret_cast<uint8_t **>(self + 0x60);
+    const VehicleTypeData *rec = typeData;
     if (rec == nullptr) {
         return 0;
     }
-    const uint32_t divisor = *reinterpret_cast<uint32_t *>(rec + 0x30);
+    const uint32_t divisor = rec->maxHealth30;
     if (divisor == 0) {
         return 0;
     }
@@ -297,12 +290,11 @@ static uint32_t LevelTablePick(uint32_t base, uint32_t q)
 /* 0x4639F0 (thiscall, no arguments; ret 0): see CCatapult.hpp. */
 uint32_t game::simulation::CCatapult::LevelTableEntry()
 {
-    uint8_t *self = reinterpret_cast<uint8_t *>(this);
-    uint8_t *rec = *reinterpret_cast<uint8_t **>(self + 0x60);
+    const VehicleTypeData *rec = typeData;
     if (rec == nullptr) {
         return 0;
     }
-    const uint32_t flags = self[0x20];
+    const uint32_t flags = byte20;
     if ((flags & 0xFu) == 1u) {
         uint8_t *g = *reinterpret_cast<uint8_t **>(0x5D78ACu);
         int32_t n = *reinterpret_cast<int32_t *>(g + 8);
@@ -320,8 +312,8 @@ uint32_t game::simulation::CCatapult::LevelTableEntry()
         }
         return LevelTablePick(0x62C1DCu, (r * 4u) / cap);
     }
-    const uint32_t b = self[0x6B];
-    const uint32_t d = *reinterpret_cast<uint32_t *>(rec + 0x54);
+    const uint32_t b = ammoCount;
+    const uint32_t d = rec->ammoCapacity54;
     return LevelTablePick(0x62C1DCu, (b * 4u) / d);
 }
 
@@ -336,7 +328,7 @@ CC_THISCALL uint32_t S4R_CCatapult_LevelTableEntry(game::simulation::CCatapult *
 uint32_t game::simulation::CCatapult::StepAndDraw()
 {
     ((void(CC_THISCALL *)(void *))0x46E5E0u)(this);
-    const uint32_t flags = *reinterpret_cast<uint32_t *>(reinterpret_cast<uint8_t *>(this) + 0x14);
+    const uint32_t flags = static_cast<uint32_t>(field14);
     if ((flags & 0x200u) != 0) {
         *reinterpret_cast<uint8_t *>(draw::kFrameByte) = static_cast<uint8_t>(RatioTableEntry());
         *reinterpret_cast<uint8_t *>(draw::kLevelByte) = static_cast<uint8_t>(LevelTableEntry());
@@ -355,12 +347,11 @@ CC_THISCALL uint32_t S4R_CCatapult_StepAndDraw(game::simulation::CCatapult *self
 void game::simulation::CCatapult::AccumulateStep(uint32_t unusedA)
 {
     (void)unusedA;
-    uint8_t *self = reinterpret_cast<uint8_t *>(this);
     const uint32_t value = ((uint32_t(CC_THISCALL *)(void *))VFUNC(this, 10))(this);
-    const uint8_t *rec = *reinterpret_cast<uint8_t *const *>(self + 0x60);
-    if (value < *reinterpret_cast<const uint32_t *>(rec + 0x30)) {
+    const VehicleTypeData *rec = typeData;
+    if (value < rec->maxHealth30) {
         const uint8_t step = *reinterpret_cast<const uint8_t *>(0x732BB0u);
-        self[0x21] = static_cast<uint8_t>(self[0x21] + step);
+        health = static_cast<uint8_t>(health + step);
     }
 }
 
@@ -374,23 +365,22 @@ void CC_THISCALL S4R_CCatapult_AccumulateStep(game::simulation::CCatapult *self,
    function with three stack arguments that it cleans up (ret 0xC). */
 void game::simulation::CCatapult::Slot36()
 {
-    uint8_t *self = reinterpret_cast<uint8_t *>(this);
     const uint8_t *counter = *reinterpret_cast<uint8_t *const *>(0x00A32A04u);
     const uint32_t base = *reinterpret_cast<const uint32_t *>(0x005CB7F8u);
     const uint32_t edi = *reinterpret_cast<const uint32_t *>(counter + 0x20);
-    if (*reinterpret_cast<const uint32_t *>(self + 0xD0) + base < edi) {
+    if (lastTickD0 + base < edi) {
         LoadFromNeighbourPile();
         const uint32_t id = FindNearbyWord0C17();
         if (id != 0) {
             AccumulateStep(id);
         }
-        *reinterpret_cast<uint32_t *>(self + 0xD0) = edi;
+        lastTickD0 = edi;
     }
-    const bool reached = edi >= *reinterpret_cast<const uint32_t *>(self + 0x70);
+    const bool reached = edi >= dword70;
     const uint8_t slotResult = ((uint8_t(CC_THISCALL *)(void *))VFUNC(this, 51))(this);
     uint32_t flags = (slotResult != 0 ? 0u : 2u) | (reached ? 0u : 1u);
-    if ((*reinterpret_cast<const uint32_t *>(self + 0x14) & 0x8000u) == 0) {
-        ((void(CC_THISCALL *)(void *, void *, uint32_t, uint32_t))0x0047BC10u)(self + 0xB0, this, edi, flags);
+    if ((static_cast<uint32_t>(field14) & 0x8000u) == 0) {
+        ((void(CC_THISCALL *)(void *, void *, uint32_t, uint32_t))0x0047BC10u)(&mixin, this, edi, flags);
     }
 }
 
@@ -404,11 +394,10 @@ void CC_THISCALL S4R_CCatapult_Slot36(game::simulation::CCatapult *self)
 void game::simulation::CCatapult::Slot33(uint32_t unusedA, uint32_t factor)
 {
     (void)unusedA;
-    uint8_t *self = reinterpret_cast<uint8_t *>(this);
     const uint32_t constant = ((uint32_t(CC_THISCALL *)(void *))VFUNC(this, 57))(this);
     const uint8_t product = static_cast<uint8_t>(static_cast<uint8_t>(constant) * static_cast<uint8_t>(factor));
-    *reinterpret_cast<uint32_t *>(self + 0xCC) = 0;
-    self[0x6B] = static_cast<uint8_t>(self[0x6B] + product);
+    mixin.targetId = 0;
+    ammoCount = static_cast<uint8_t>(ammoCount + product);
 }
 
 void CC_THISCALL S4R_CCatapult_Slot33(game::simulation::CCatapult *self, uint32_t unusedA, uint32_t factor)
@@ -422,7 +411,6 @@ void CC_THISCALL S4R_CCatapult_Slot33(game::simulation::CCatapult *self, uint32_
    local event again, so nothing is left to undo. The eax at the return is not reproduced: the member returns nothing. */
 void game::simulation::CCatapult::ConvertEventIntoGoal(game::simulation::CEntityEvent *entityEvent)
 {
-    uint8_t *self = reinterpret_cast<uint8_t *>(this);
     if (entityEvent != nullptr && entityEvent->event == 0x11 && entityEvent->type == 0xD) {
         const uint32_t packed = static_cast<uint32_t>(entityEvent->data1);
         const int32_t x = static_cast<int32_t>(packed & 0xFFFFu);
@@ -430,7 +418,7 @@ void game::simulation::CCatapult::ConvertEventIntoGoal(game::simulation::CEntity
         if (((uint8_t(CC_THISCALL *)(void *, int32_t, int32_t))0x004642F0u)(this, x, y) != 0) {
             return;
         }
-        const int32_t index = static_cast<int32_t>(*reinterpret_cast<const uint32_t *>(self + 0xCC));
+        const int32_t index = mixin.targetId;
         if (index > 0) {
             game::simulation::ObjectBase *obj = game::simulation::CObjectList::Instance()[index];
             if (obj != nullptr && static_cast<uint8_t>(obj->kind) == 1) {
@@ -442,7 +430,7 @@ void game::simulation::CCatapult::ConvertEventIntoGoal(game::simulation::CEntity
                     /* the tile record of the cell at this object's position (+0x18 of this): the cell word table 0x681DFC */
                     const uint16_t *cells = *reinterpret_cast<const uint16_t *const *>(0x00681DFCu);
                     const int32_t width = *reinterpret_cast<const int32_t *>(0x006829A8u);
-                    const uint32_t here = *reinterpret_cast<const uint32_t *>(self + 0x18);
+                    const uint32_t here = static_cast<uint32_t>(static_cast<int>(pos));
                     const int32_t hereY = static_cast<int32_t>(here) >> 16;
                     const int32_t hereX = static_cast<int32_t>(here & 0xFFFFu);
                     const uint32_t cell = cells[hereY * width + hereX];
@@ -451,11 +439,11 @@ void game::simulation::CCatapult::ConvertEventIntoGoal(game::simulation::CEntity
                     local.vtbl = reinterpret_cast<void *>(0x005C2524u);
                     local.event = 9;
                     local.type = 0;
-                    local.data0 = static_cast<int32_t>(*reinterpret_cast<const uint16_t *>(self + 0x08));
+                    local.data0 = static_cast<int32_t>(id);
                     local.data1 = value;
                     local.data2 = 0;
                     ((void(CC_THISCALL *)(void *, game::simulation::CEntityEvent *))VFUNC(obj, 20))(obj, &local);
-                    *reinterpret_cast<uint32_t *>(self + 0xCC) = 0;
+                    mixin.targetId = 0;
                 }
             }
         }
@@ -473,13 +461,12 @@ CC_THISCALL void S4R_CCatapult_ConvertEventIntoGoal(game::simulation::CCatapult 
    (handler 0x5B3E48, try state 0 around the slot-20 call) is not reproduced; its unwind map was not read. */
 void game::simulation::CCatapult::Slot56(uint32_t objectId)
 {
-    uint8_t *self = reinterpret_cast<uint8_t *>(this);
     ((void(CC_THISCALL *)(void *, uint32_t))0x0046E100u)(this, objectId);   /* CCart::HandleObjectReached */
-    const int32_t a8 = *reinterpret_cast<const int32_t *>(self + 0xA8);
+    const int32_t a8 = objectIdA8;
     if (a8 <= 0) {
         return;
     }
-    const int32_t index = *reinterpret_cast<const int32_t *>(self + 0xCC);
+    const int32_t index = static_cast<uint32_t>(mixin.targetId);
     if (index <= 0) {
         return;
     }
@@ -490,7 +477,7 @@ void game::simulation::CCatapult::Slot56(uint32_t objectId)
     /* the cell of the position at +0x18 (x low word, y high word) in the cell table 0x681DFC */
     const uint16_t *cells = *reinterpret_cast<const uint16_t *const *>(0x00681DFCu);
     const int32_t width = *reinterpret_cast<const int32_t *>(0x006829A8u);
-    const uint32_t here = *reinterpret_cast<const uint32_t *>(self + 0x18);
+    const uint32_t here = static_cast<uint32_t>(static_cast<int>(pos));
     const int32_t hereY = static_cast<int32_t>(here) >> 16;
     const int32_t hereX = static_cast<int32_t>(here & 0xFFFFu);
     const uint32_t cell = cells[hereY * width + hereX];
@@ -499,11 +486,11 @@ void game::simulation::CCatapult::Slot56(uint32_t objectId)
     local.vtbl = reinterpret_cast<void *>(0x005C2524u);
     local.event = 9;
     local.type = 0;
-    local.data0 = static_cast<int32_t>(*reinterpret_cast<const uint16_t *>(self + 0x08));
+    local.data0 = static_cast<int32_t>(id);
     local.data1 = value;
     local.data2 = 0;
     ((void(CC_THISCALL *)(void *, game::simulation::CEntityEvent *))VFUNC(obj, 20))(obj, &local);
-    *reinterpret_cast<uint32_t *>(self + 0xCC) = 0;
+    mixin.targetId = 0;
 }
 
 CC_THISCALL void S4R_CCatapult_Slot56(game::simulation::CCatapult *self, uint32_t objectId)

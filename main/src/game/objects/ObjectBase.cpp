@@ -42,15 +42,15 @@ ObjectBase *ObjectBase::Construct(int id)
    the dword at +0x30 (MovingEntity's logicUpdateSlot) */
 void ObjectBase::RegisterForLogicUpdate(int arg)
 {
-    *(int *)((char *)this + 0x30) = CMapObjectMgr::Current()->RegisterForLogicUpdate(arg, (int)id);
+    LogicUpdateSlot() = CMapObjectMgr::Current()->RegisterForLogicUpdate(arg, (int)id);
 }
 
 /* 0x470CA0 (thiscall, no arguments; ret 0): the object manager's 0x476940 gets the task at +0x30 and the id; then +0x30 = -1.
    Name a guess from the call (the release partner of RegisterForLogicUpdate). */
 void ObjectBase::UnregisterFromLogicUpdate()
 {
-    S4R_CMapObjectMgr_UnregisterFromLogicUpdate(CMapObjectMgr::Current(), *(int *)((char *)this + 0x30), (int)id);
-    *(int *)((char *)this + 0x30) = -1;
+    S4R_CMapObjectMgr_UnregisterFromLogicUpdate(CMapObjectMgr::Current(), LogicUpdateSlot(), (int)id);
+    LogicUpdateSlot() = -1;
 }
 
 /* 0x4729F0 (fastcall, the object in ecx; ret 0): the slot 14 (UnregisterAndHold) of the object, called through its

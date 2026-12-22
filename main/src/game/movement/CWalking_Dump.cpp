@@ -36,8 +36,7 @@ void CWalking::Dump(msvc6::OStream &os)
     /* the dword at +0x08: id (low word), flag (third byte), pad0B (fourth byte) */
     uint32_t stateDword = (uint32_t)id | ((uint32_t)flag << 16) | ((uint32_t)pad0B << 24);
     /* the dword at +0x0C: word0C and the two bytes of pad0E */
-    uint8_t *p0E = (uint8_t *)this + 0x0E;
-    uint32_t word0CDword = (uint32_t)word0C | ((uint32_t)p0E[0] << 16) | ((uint32_t)p0E[1] << 24);
+    uint32_t word0CDword = (uint32_t)word0C | ((uint32_t)pad0E[0] << 16) | ((uint32_t)pad0E[1] << 24);
     /* the dword at +0x1C: prevId (low word), nextId (high word) */
     uint32_t linksDword = (uint32_t)prevId | ((uint32_t)nextId << 16);
 

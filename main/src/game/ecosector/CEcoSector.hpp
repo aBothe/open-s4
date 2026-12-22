@@ -64,26 +64,75 @@ public:
     void ReleaseV198Entries();
     void CleanUpBuildingNeed(uint32_t id); /* 0x49C8A0 (thiscall, one stack argument; ret 4): erases the first element equal to id from each of the 43 records */
 
-    char     pad0[0x12];
+    /* Fields named after their offset have no known meaning; the constructor (CEcoSector_Ctor.cpp) and Save (0x499C30) give the
+       widths and the array lengths. */
+    void    *vtbl;                       /* +0x00 */
+    uint32_t field04;                    /* +0x04: saved; meaning not known */
+    int32_t  field08;                    /* +0x08: -1 after construction and after Save */
+    int32_t  field0C;                    /* +0x0C: saved; the destructor sets -1 first */
+    uint16_t word10;                     /* +0x10: the word argument of the constructor */
     uint8_t  owner;                      /* +0x12: the player */
-    char     pad13[0x20 - 0x13];
+    uint8_t  byte13;                     /* +0x13 */
+    uint8_t  byte14;                     /* +0x14 */
+    int8_t   byte15;                     /* +0x15 */
+    int8_t   byte16;                     /* +0x16 */
+    uint8_t  pad17;
+    int16_t  word18;                     /* +0x18 */
+    int16_t  word1A;                     /* +0x1A */
+    uint8_t  byte1C;                     /* +0x1C */
+    uint8_t  byte1D;                     /* +0x1D */
+    uint8_t  byte1E;                     /* +0x1E: read by CEcoManager slots 79 and 80 (0 to 99) */
+    uint8_t  pad1F;
     uint16_t word20;                     /* +0x20: the word the mode-1 step of StepMode keeps between 5 and 0x3E7 */
-    char     pad22[0x24 - 0x22];
-    char     pad24[0xAA - 0x24];         /* +0x24: the table of Word24 (read by Word24, AddToWord24) */
-    uint16_t slotHead[1];                /* +0xAA: first id per slot (more than the slots 0 and 1 exist) */
-    char     padAC[0x198 - 0xAC];
+    uint16_t word22;                     /* +0x22 */
+    uint16_t words24[0x43];              /* +0x24: the table of Word24 (read by Word24, AddToWord24) */
+    uint16_t slotHead[0x43];             /* +0xAA: first id per slot */
+    uint16_t words130[0x2B];             /* +0x130: a first id per index; 0x49A960 walks the chain from it */
+    uint8_t  pad186[2];
+    EcoVector v188;                      /* +0x188: 43 records of 0x30 bytes (EcoSectorQueue) */
     EcoVector v198;                      /* +0x198: a list of 16-byte records; each record's pointer at +4 is freed by ReleaseV198Entries */
-    char     pad1A8[0x22C - 0x1A8];
+    EcoVector v1A8;                      /* +0x1A8 */
+    EcoVector v1B8;                      /* +0x1B8 */
+    EcoVector v1C8;                      /* +0x1C8 */
+    uint16_t words1D8[0x2A];             /* +0x1D8 */
     supply::CBuildingSupplyPriority supplyPriority;  /* +0x22C */
     CGoodTransportPriority          transportPriority; /* +0x240 */
-    char     pad2A4[0x2AC - 0x2A4];
+    int8_t   bytes2A4[5];                /* +0x2A4: one byte per slot of the table at 0x64FFB0 (KeyedSectorByte) */
+    int8_t   bytes2A9[3];                /* +0x2A9: one byte per slot of the table at 0x64FFE0 (KeyValueByte) */
     uint16_t stock[0x2B];                /* +0x2AC: the stock word per pile kind (index 0 is never used by AddStock) */
+    uint16_t words302[0x2B];             /* +0x302 */
+    int8_t   bytes358[10];               /* +0x358 */
+    uint8_t  pad362[2];
+    EcoVector v364;                      /* +0x364: a byte vector */
+    EcoVector v374;                      /* +0x374: a byte vector */
+    uint8_t  byte384;                    /* +0x384: 0x64 after construction */
+    uint8_t  pad385[3];
+    EcoVector v388;                      /* +0x388: a byte vector */
+    EcoVector v398;                      /* +0x398: a byte vector */
+    EcoVector v3A8;                      /* +0x3A8: a byte vector */
+    uint32_t dwords3B8[4];               /* +0x3B8: zeroed by the constructor, saved last */
 };
+static_assert(offsetof(CEcoSector, field0C) == 0x0C, "CEcoSector::field0C");
+static_assert(offsetof(CEcoSector, owner) == 0x12, "CEcoSector::owner");
+static_assert(offsetof(CEcoSector, word18) == 0x18, "CEcoSector::word18");
+static_assert(offsetof(CEcoSector, byte1E) == 0x1E, "CEcoSector::byte1E");
 static_assert(offsetof(CEcoSector, word20) == 0x20, "CEcoSector::word20");
+static_assert(offsetof(CEcoSector, words24) == 0x24, "CEcoSector::words24");
+static_assert(offsetof(CEcoSector, slotHead) == 0xAA, "CEcoSector::slotHead");
+static_assert(offsetof(CEcoSector, words130) == 0x130, "CEcoSector::words130");
+static_assert(offsetof(CEcoSector, v188) == 0x188, "CEcoSector::v188");
+static_assert(offsetof(CEcoSector, v198) == 0x198, "CEcoSector::v198");
+static_assert(offsetof(CEcoSector, words1D8) == 0x1D8, "CEcoSector::words1D8");
 static_assert(offsetof(CEcoSector, supplyPriority) == 0x22C, "CEcoSector::supplyPriority");
 static_assert(offsetof(CEcoSector, transportPriority) == 0x240, "CEcoSector::transportPriority");
+static_assert(offsetof(CEcoSector, bytes2A4) == 0x2A4, "CEcoSector::bytes2A4");
 static_assert(offsetof(CEcoSector, stock) == 0x2AC, "CEcoSector::stock");
-static_assert(offsetof(CEcoSector, v198) == 0x198, "CEcoSector::v198");
+static_assert(offsetof(CEcoSector, words302) == 0x302, "CEcoSector::words302");
+static_assert(offsetof(CEcoSector, bytes358) == 0x358, "CEcoSector::bytes358");
+static_assert(offsetof(CEcoSector, v364) == 0x364, "CEcoSector::v364");
+static_assert(offsetof(CEcoSector, byte384) == 0x384, "CEcoSector::byte384");
+static_assert(offsetof(CEcoSector, v388) == 0x388, "CEcoSector::v388");
+static_assert(sizeof(CEcoSector) == 0x3C8, "CEcoSector size");
 }
 
 void CC_THISCALL S4R_CEcoSector_ReleaseV198Entries(game::ecosector::CEcoSector *self); /* 0x49E210 */
