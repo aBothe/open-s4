@@ -232,7 +232,8 @@ et\`.
   write the conflict in the class header comment, and port the next one. Do not guess a layout to get the port done.
 - A cast to an original address states the callee's convention, and nothing checks it: read the callee's first
   instructions (`ecx` used before written = `CC_THISCALL`, pass the object). `AddObjectRecord` called the thiscall
-  `0x41A2A0` without its pile for months.
+  `0x41A2A0` without its pile for months. `& $env:PYTHON -I tools\checkcalls.py ..\..\S4_Main.exe` checks every
+  such cast; run it after adding one (its header lists the known harmless hits).
 - An unmapped callee is called through its original address with an ORIG cast, named by its address and what is known
   about it (`((void (CC_THISCALL *)(void *, int32_t, int32_t))0x00432AE0)(this, difference, 0);`). Do not port a
   callee only to port its caller.

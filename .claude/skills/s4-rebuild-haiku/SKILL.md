@@ -137,6 +137,7 @@ Write what you found in your reply and go to the next function.
 cmd /c .\build.cmd *> <scratch>\build.log; "build exit $LASTEXITCODE"
 Select-String -Path <scratch>\build.log -Pattern 'error:'
 & $env:PYTHON -I tools\checkrets.py ..\..\S4_Main.exe build\S4Rebuild.dll
+& $env:PYTHON -I tools\checkcalls.py ..\..\S4_Main.exe     # casts to original addresses; 4 known hits, no new ones
 ```
 - [ ] No `error:` lines. Warnings about redefined macros are old.
 - [ ] No standard headers (`<cstring>` is not found): use `__builtin_memset` / `__builtin_memcpy`.
