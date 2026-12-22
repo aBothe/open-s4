@@ -3,7 +3,7 @@
    0x452510), the event assign (slot 11, 0x4520D0), the walker (slot 5, 0x452100), the small slots 0, 2, 3, 18 and 27.
    The stream loader constructor (0x451EC0, CPriestRole::Load, not a vtable slot) is rebuilt; the EH cleanup frame of the
    original (0x5B3634) is not. Also rebuilt: the dump (slot 1, 0x452030).
-   Still the original code: slot 7 (0x452130). Slots 17 and 23 to 26 are the functions of ISelectableSettlerRole (0x5C80DC),
+   Also rebuilt: slot 7 (0x452130, Slot7). Slots 17 and 23 to 26 are the functions of ISelectableSettlerRole (0x5C80DC),
    inherited unchanged; the base functions are those of ISettlerRole. */
 #ifndef S4R_CPRIESTROLE_HPP
 #define S4R_CPRIESTROLE_HPP
@@ -74,6 +74,13 @@ public:
        The this pointer is not read. */
     void *MakeWalker(game::simulation::ObjectBase *settler);
 
+    /* 0x452130 (slot 7, thiscall, one argument: the settler; ret 4). The role's state byte (+4) selects the case: state 6
+       clears the settler's step remaining (+0x45), runs the base step (slot 4) and, when the target (+0x3C) is set and the
+       distance from the target position (+0x18) to the settler is greater than the threshold 0x4B6D30(kind, target), runs the
+       queue step (slot 9). State 0x10 looks the goal up (GoalTable::Lookup with the settler's kind and type word) and calls the
+       settler's slot 28 with (the value, the type word). Other states do nothing. See CPriestRole.cpp */
+    void Slot7(game::simulation::ObjectBase *settler);
+
     /* the role's own fields (from +0x30; +0x18 to +0x2C are the ISettlerRole fields) */
     game::tasks::EntityTaskList queue; /* +0x30: the role's task list */
     int      target3C;   /* +0x3C: the index of the current target; -1 = none (the constructor sets -1) */
@@ -104,5 +111,6 @@ int CC_THISCALL S4R_CPriestRole_Slot27Value(game::roles::settlers::CPriestRole *
 void *CC_THISCALL S4R_CPriestRole_Load(game::roles::settlers::CPriestRole *self, void *stream);
 void *CC_THISCALL S4R_CPriestRole_MakeWalker(game::roles::settlers::CPriestRole *self, game::simulation::ObjectBase *settler); /* 0x452100, ret 4 */
 void CC_THISCALL S4R_CPriestRole_Dump(game::roles::settlers::CPriestRole *self, void *stream); /* 0x452030, ret 4 */
+void CC_THISCALL S4R_CPriestRole_Slot7(game::roles::settlers::CPriestRole *self, game::simulation::ObjectBase *settler); /* 0x452130, ret 4 */
 
 #endif

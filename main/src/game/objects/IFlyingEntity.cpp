@@ -16,6 +16,8 @@
 #include "game/map/Landscape.hpp"
 #include "s4.h"
 #include "msvc6.h"
+#include "msvc6_stream.h"
+#include "game/simulation/ObjectIdList.hpp"
 #include "game/objects/IFlyingEntity.hpp"
 #include "game/objects/ObjectBase.hpp"
 #include "game/simulation/CObjectList.hpp"
@@ -170,4 +172,20 @@ game::simulation::IFlyingEntity *CC_THISCALL S4R_IFlyingEntity_ScalarDeleting(ga
     /* not a tail call: a jump at the end would hide this function's ret 4 from tools/checkrets.py */
     S4R_NO_TAIL_JUMP();
     return result;
+}
+
+/* 0x46EB10 (thiscall, one argument: the stream; ret 4; virtual slot 1): the debug dump (see IFlyingEntity.hpp). */
+void game::simulation::IFlyingEntity::Dump(msvc6::OStream &os)
+{
+    ((void (CC_THISCALL *)(void *, msvc6::OStream *))0x00470B10u)(this, &os);
+    WriteObjectIds(objectIdList54, os);
+    os << ' ' << 1u << ' ' << ' ' << static_cast<int>(static_cast<int8_t>(heading)) << ' ' << ' ' << static_cast<unsigned>(field44)
+       << ' ' << ' ' << static_cast<unsigned>(field48) << ' ' << ' ' << static_cast<uint16_t>(targetX) << ' ' << ' '
+       << static_cast<uint16_t>(targetY) << ' ' << ' ' << static_cast<short>(flags) << ' ';
+}
+
+void CC_THISCALL S4R_IFlyingEntity_Dump(game::simulation::IFlyingEntity *self, void *stream)
+{
+    self->Dump(*(msvc6::OStream *)stream);
+    S4R_NO_TAIL_JUMP();
 }

@@ -72,6 +72,11 @@ public:
        0x18, 0x19; other events are passed on through the settler's flags 0x20000000 and 0x470C70). Virtual slot 14. */
     void HandleEvent(game::simulation::ObjectBase *settler, RoleEvent *ev);
 
+    /* 0x4510F0 (thiscall, one argument: the stream; ret 4): virtual slot 1, the debug dump. The base dump 0x452D30
+       (ISelectableSettlerRole::Dump, called directly), then the ints +0x30 to +0x3C, the queue's size, each queue entry's
+       dump and the index of the owner's cursor (see the .cpp) */
+    void Dump(msvc6::OStream &stream);
+
     /* the base class ends at 0x30 (its size is padded to the int alignment) */
     int      dword30;    /* +0x30: the x of the work place (0x11 event) */
     int      dword34;    /* +0x34: the y of the work place */
@@ -97,6 +102,7 @@ int32_t CC_THISCALL S4R_CPioneerRole_ReturnEleven(game::roles::settlers::CPionee
 int32_t CC_THISCALL S4R_CPioneerRole_ReturnGlobal629FC4(game::roles::settlers::CPioneerRole *self);
 void CC_THISCALL S4R_CPioneerRole_ReleaseStep(game::roles::settlers::CPioneerRole *self, game::simulation::ObjectBase *settler); /* 0x451600, ret 4 */
 void CC_THISCALL S4R_CPioneerRole_DispatchReleaseState(game::roles::settlers::CPioneerRole *self, game::simulation::ObjectBase *settler); /* 0x451310, ret 4 */
+void CC_THISCALL S4R_CPioneerRole_Dump(game::roles::settlers::CPioneerRole *self, void *stream); /* 0x4510F0, ret 4 */
 
 void CC_THISCALL S4R_CPioneerRole_PrepareWalk(game::roles::settlers::CPioneerRole *self, game::simulation::ObjectBase *settler); /* 0x4512B0 */
 void CC_THISCALL S4R_CPioneerRole_ReregisterAndPopQueue(game::roles::settlers::CPioneerRole *self, game::simulation::ObjectBase *walker); /* 0x451250 */

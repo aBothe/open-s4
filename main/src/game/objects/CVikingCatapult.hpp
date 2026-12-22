@@ -7,6 +7,8 @@
 
 #include "msvc6.h"
 
+namespace msvc6 { class OStream; }
+
 namespace game::simulation {
 
 class CVikingCatapult {
@@ -28,7 +30,11 @@ public:
     uint32_t CompareOwnerStat();
     /* 0x464970 (thiscall, no arguments; ret 0; virtual slot 52 of CVikingCatapult): r / n with r and n as above (unsigned div). */
     uint32_t OwnerStatShare();
+    /* 0x464860 (thiscall, one argument: the stream; ret 4; virtual slot 1): the debug dump. CCatapult::Dump (0x463940)
+       runs on this, then ' ' 1 ' '. */
+    void Dump(msvc6::OStream &os);
 };
+
 
 }
 
@@ -39,5 +45,7 @@ void CC_THISCALL S4R_CVikingCatapult_IgnoreArgument(game::simulation::CVikingCat
 void *CC_THISCALL S4R_CVikingCatapult_DeletingDestructor(game::simulation::CVikingCatapult *self, uint32_t flags); /* 0x4647A0 (thiscall, ret 4) */
 uint32_t CC_THISCALL S4R_CVikingCatapult_CompareOwnerStat(game::simulation::CVikingCatapult *self); /* 0x464940 (thiscall, ret 0) */
 uint32_t CC_THISCALL S4R_CVikingCatapult_OwnerStatShare(game::simulation::CVikingCatapult *self); /* 0x464970 (thiscall, ret 0) */
+
+void CC_THISCALL S4R_CVikingCatapult_Dump(game::simulation::CVikingCatapult *self, void *stream); /* 0x464860 (thiscall, ret 4) */
 
 #endif

@@ -17,6 +17,8 @@
 #include "game/CGameType.hpp"
 #include "game/EntityAction.hpp"
 #include "game/objects/ObjectFlags.hpp"
+#include "game/simulation/CObjectList.hpp"
+#include "msvc6_stream.h"
 
 using game::simulation::ObjectFlags;
 
@@ -24,6 +26,7 @@ using game::simulation::ObjectFlags;
 /* the settler's fields the functions use (the settler object is larger than ObjectBase) */
 
 /* original functions still called (their stack cleanup as in the disassembly) */
+#define ORIG_458920(s, st) ((void (CC_THISCALL *)(void *, void *))0x00458920)(s, st) /* ret 4: ISettlerRole's dump (not rebuilt) */
 
 namespace game {
 namespace roles {
@@ -376,4 +379,63 @@ CC_THISCALL game::roles::settlers::CDarkGardenerRole *S4R_CDarkGardenerRole_Scal
     game::roles::settlers::CDarkGardenerRole *result = self->ScalarDeleting(flags);
     S4R_NO_TAIL_JUMP();
     return result;
+}
+
+namespace {
+
+/* the tasks of a queue, as the dump walks them (0x446A10, 0x44B880): each node's record gets its slot 1 (the dump) with the
+   stream, in list order; the head is the list's sentinel */
+void DumpQueueTasks(game::tasks::EntityTaskNode *head, msvc6::OStream &stream)
+{
+    for (game::tasks::EntityTaskNode *node = head->next; node != head; node = node->next) {
+        void *record = &node->record;
+        ((void (CC_THISCALL *)(void *, void *))VFUNC(record, 1))(record, &stream);
+    }
+}
+
+/* the dump's index value: the number of nodes before the task of the object with the id (its +0x5C, read once, and only when the
+   queue has entries and the count is not 0) as a byte; it is written when it is below the count, else 0 */
+int DumpTaskIndex(game::tasks::EntityTaskNode *head, unsigned count, uint16_t objectId)
+{
+    uint8_t index = 0;
+    if (count != 0 && head->next != head) {
+        game::simulation::ObjectBase *object = game::simulation::CObjectList::Instance()[objectId];
+        game::tasks::EntityTaskNode *want = game::roles::ISettlerRole::MovingOf(object).task;
+        game::tasks::EntityTaskNode *node = head->next;
+        while (node != want) {
+            node = node->next;
+            index = static_cast<uint8_t>(index + 1);
+            if (node == head)
+                break;
+        }
+    }
+    return static_cast<unsigned>(index) < count ? static_cast<int>(index) : 0;
+}
+
+}
+
+/* 0x446A10 (thiscall, one argument: the stream; ret 4; virtual slot 1). The base dump runs first; then the fields, each as
+   ' ' value ' ': 1 (unsigned), the queue count (+0x34, unsigned), the queue's tasks, the index (int), and the dwords +0x38,
+   +0x3C, +0x40, +0x44, +0x48 and +0x4C (int). */
+void game::roles::settlers::CDarkGardenerRole::Dump(msvc6::OStream &stream)
+{
+    ORIG_458920(this, &stream);
+    stream << ' ' << 1u << ' ';
+    const unsigned count = static_cast<unsigned>(fields.queueCount);
+    stream << ' ' << count << ' ';
+    game::tasks::EntityTaskNode *head = static_cast<game::tasks::EntityTaskNode *>(fields.queueList);
+    DumpQueueTasks(head, stream);
+    stream << ' ' << DumpTaskIndex(head, count, word12) << ' ';
+    stream << ' ' << fields.dword38 << ' ';
+    stream << ' ' << fields.dword3C << ' ';
+    stream << ' ' << fields.dword40 << ' ';
+    stream << ' ' << fields.dword44 << ' ';
+    stream << ' ' << fields.dword48 << ' ';
+    stream << ' ' << fields.dword4C << ' ';
+}
+
+void CC_THISCALL S4R_CDarkGardenerRole_Dump(game::roles::settlers::CDarkGardenerRole *self, void *stream)
+{
+    self->Dump(*(msvc6::OStream *)stream);
+    S4R_NO_TAIL_JUMP();
 }

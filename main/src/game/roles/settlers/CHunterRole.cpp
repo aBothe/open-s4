@@ -26,6 +26,9 @@
 #include "game/simulation/CPileManager.hpp"
 #include "game/objects/CBuilding.hpp"
 #include "game/map/Landscape.hpp"
+#include "game/map/HexDistance.hpp"
+#include "game/objects/CPile.hpp"
+#include "msvc6_stream.h"
 
 using game::simulation::ObjectFlags;
 
@@ -43,6 +46,11 @@ using game::simulation::CObjectList;
 #define TEXT_UNKNOWN_EVENT   ((const char *)0x00629F0C)  /* "ConvertEventIntoGoal HunterRole - unknown event %u" */
 #define TEXT_GATHER_SENT     ((const char *)0x00629ED4)  /* "HunterRole: GATHER was sent to Hunter %d for Entity %d" */
 #define TEXT_UPDATE_UNKNOWN_TASK ((const char *)0x00629E90)  /* "HunterJob - Update unknown task" (ReduceFrame) */
+#define TEXT_TAKEJOB_UNKNOWN_TASK ((const char *)0x00629EB0)  /* "HunterJob - TakeJob unknown task" (LogicStep) */
+#define TEXT_OUT_OF_SECTOR   ((const char *)0x00629E50)  /* "HunterRole: Animal went out of our economy sector. Going home!" */
+#define TEXT_TOOK_ANIMAL     ((const char *)0x00629E24)  /* "HunterRole: Hunter %d took animal entity %d" */
+#define TEXT_MISSED_ANIMAL   ((const char *)0x00629DF0)  /* "HunterRole: Hunter %d missed animal %d. Going home!" */
+#define TEXT_KILLED_ANIMAL   ((const char *)0x00629DB8)  /* "HunterRole: Hunter %d killed animal %d. Harvesting..." */
 
 namespace game {
 namespace roles {
@@ -111,6 +119,15 @@ __attribute__((always_inline)) void CHunterRole::Release(game::simulation::Objec
     ReleaseBase(settler, value);
     /* no tail jump: the hook thunk keeps its own ret 8 (checkrets cannot follow a jump through eax) */
     S4R_NO_TAIL_JUMP();
+}
+
+/* 0x44FA10 (thiscall, one argument: the stream; ret 4). The base dump 0x458920 (ISettlerRole, not rebuilt) runs first, with
+   this (ecx is still the object). Then ' ' 1 ' ', ' ' the byte +0x2C (as int) ' '. */
+void CHunterRole::Dump(msvc6::OStream &stream)
+{
+    ((void (CC_THISCALL *)(void *, void *))0x00458920)(this, &stream);
+    stream << ' ' << 1u << ' ';
+    stream << ' ' << static_cast<int>(byte2C) << ' ';
 }
 
 }
@@ -242,7 +259,7 @@ void game::roles::settlers::CHunterRole::QueueStep(game::simulation::ObjectBase 
         state = HUNTER_STATE_AT_END;
         return;
     }
-    LogicStep(settler);
+    game::roles::ISettlerRole::LogicStep(settler);
 }
 
 CC_THISCALL void S4R_CHunterRole_QueueStep(game::roles::settlers::CHunterRole *self, game::simulation::ObjectBase *settler)
@@ -268,4 +285,236 @@ CC_THISCALL void *S4R_CHunterRole_MakeWalker(game::roles::settlers::CHunterRole 
     void *walker = self->MakeWalker(settler);
     S4R_NO_TAIL_JUMP();
     return walker;
+}
+
+CC_THISCALL void S4R_CHunterRole_Dump(game::roles::settlers::CHunterRole *self, void *stream)
+{
+    self->Dump(*(msvc6::OStream *)stream);
+    S4R_NO_TAIL_JUMP();
+}
+
+/* the economy sector test of the work step (the cells of the settler and of the target): the tile word of each cell (the
+   tile array at 0x681DFC, the width at 0x6829A8) selects a record of 20 bytes at 0x9040FC; the high words of the two records
+   must be equal. Returns true when they are. */
+static bool SameSector(int settlerPos, int targetPos)
+{
+    const int width = GAME_VAR(int, 0x006829A8);
+    const uint16_t *tiles = GAME_VAR(const uint16_t *, 0x00681DFC);
+    const uint32_t *records = reinterpret_cast<const uint32_t *>(static_cast<uintptr_t>(0x009040FCu));
+    const uint16_t targetTile = tiles[(targetPos >> 16) * width + (targetPos & 0xFFFF)];
+    const uint16_t settlerTile = tiles[(settlerPos >> 16) * width + (settlerPos & 0xFFFF)];
+    return ((records[5 * targetTile] ^ records[5 * settlerTile]) & 0xFFFF0000u) == 0;
+}
+
+/* 0x44FB30 (thiscall, one argument: the settler; ret 4). Virtual slot 7: the work step. The walk check (virtual slot 31)
+   guards the state switch; the other states do nothing. Unrebuilt callees by address: 0x44FAD0 (bool, ret 4: the job check),
+   0x44FF50 (void, ret 4: the release of the job's target) and 0x44FE80 (void, ret 4: the harvest). */
+void game::roles::settlers::CHunterRole::WorkStep(game::simulation::ObjectBase *settler)
+{
+    if (!((bool (CC_THISCALL *)(void *, game::simulation::ObjectBase *))VFUNC(this, 31))(this, settler))
+        return;
+    switch (static_cast<int>(state)) {
+    case 6: { /* 0x44FB6A: walk to the target of the word at +0x22 */
+        if (((bool (CC_THISCALL *)(void *, game::simulation::ObjectBase *))0x0044FAD0)(this, settler)) {
+            const int target = static_cast<int>(Word22ObjectPos());
+            if (target == 0) {
+                ((void (CC_THISCALL *)(void *, game::simulation::ObjectBase *))0x0044FF50)(this, settler);
+                return;
+            }
+            const int settlerPos = static_cast<int>(settler->pos);
+            if (!SameSector(settlerPos, target)) {
+                S4R_Trace(TEXT_OUT_OF_SECTOR);
+                ((void (CC_THISCALL *)(void *, game::simulation::ObjectBase *))0x0044FF50)(this, settler);
+                return;
+            }
+            const int distance = game::map::HexDistance((settlerPos & 0xFFFF) - (target & 0xFFFF), (settlerPos >> 16) - (target >> 16));
+            if (distance < 12) {
+                ((void (CC_THISCALL *)(void *, game::simulation::ObjectBase *))VFUNC(this, 9))(this, settler);
+                return;
+            }
+            if (static_cast<int>(targetPos) != target) {
+                SetTarget(settler, target);
+                WalkSettler(settler, target, 0);
+            }
+        }
+        MovingOf(settler).stepRemaining = 0;
+        ((void (CC_THISCALL *)(void *, game::simulation::ObjectBase *))VFUNC(this, 4))(this, settler);
+        return;
+    }
+    case 13: { /* 0x44FCDF: the heading to the target and the target object's test (slot 15); a hit takes the animal */
+        const int target = static_cast<int>(Word22ObjectPos());
+        if (target == 0) {
+            ((void (CC_THISCALL *)(void *, game::simulation::ObjectBase *))0x0044FF50)(this, settler);
+            return;
+        }
+        const int settlerPos = static_cast<int>(settler->pos);
+        MovingOf(settler).heading = game::map::HexDirection((target & 0xFFFF) - (settlerPos & 0xFFFF), (target >> 16) - (settlerPos >> 16));
+        game::simulation::ObjectBase *obj = CObjectList::Instance()[word22];
+        byte2C = ((uint8_t (CC_THISCALL *)(void *))VFUNC(obj, 15))(obj);
+        if (byte2C == 0) {
+            ((void (CC_THISCALL *)(void *, game::simulation::ObjectBase *))0x0044FF50)(this, settler);
+            return;
+        }
+        ((void (CC_THISCALL *)(void *, int))VFUNC(obj, 9))(obj, 1);
+        obj = CObjectList::Instance()[word22];
+        obj->flags = obj->flags & ~ObjectFlags::Visible;
+        S4R_Trace(TEXT_TOOK_ANIMAL, (int)settler->id, (int)word22);
+        word22 = 0;
+        ((void (CC_THISCALL *)(void *, game::simulation::ObjectBase *))VFUNC(this, 9))(this, settler);
+        return;
+    }
+    case 21: { /* 0x44FC89: the frame count of the job runs down; at the half the target's role gives the pile and it takes one */
+        const int half = static_cast<uint8_t>(frames) >> 1;
+        duration = static_cast<int8_t>(static_cast<uint8_t>(static_cast<uint8_t>(duration) - half));
+        if (static_cast<int>(duration) < half) {
+            ((void (CC_THISCALL *)(void *, game::simulation::ObjectBase *))VFUNC(this, 9))(this, settler);
+            return;
+        }
+        game::simulation::ObjectBase *target = CObjectList::Instance()[word20];
+        void *role = *reinterpret_cast<void **>(reinterpret_cast<char *>(target) + 0x58); /* the object's role (+0x58), not named */
+        const int pileIndex = ((int (CC_THISCALL *)(void *, int))VFUNC(role, 14))(role, byte2C);
+        game::simulation::ObjectBase *pile = CObjectList::Instance()[static_cast<unsigned>(pileIndex)];
+        static_cast<game::simulation::CPile *>(pile)->AddAmount(1);
+        settler->RegisterForLogicUpdate(half - 1);
+        return;
+    }
+    case 28: { /* 0x44FD9F: the target object is hit (slot 8) and then killed or missed */
+        const uint16_t objectId = word22;
+        if (objectId == 0)
+            return;
+        game::simulation::ObjectBase *obj = CObjectList::Instance()[objectId];
+        if (obj == nullptr) {
+            ((void (CC_THISCALL *)(void *, int))VFUNC(this, 13))(this, 0);
+            ((void (CC_THISCALL *)(void *, game::simulation::ObjectBase *))0x0044FF50)(this, settler);
+            return;
+        }
+        ((void (CC_THISCALL *)(void *, int))VFUNC(obj, 8))(obj, 1); /* SubHealth(1) */
+        if ((game::simulation::Bits(obj->flags) & 0x03000000u) == 0) {
+            S4R_Trace(TEXT_KILLED_ANIMAL, (int)settler->id, (int)obj->id);
+            ((void (CC_THISCALL *)(void *, game::simulation::ObjectBase *))0x0044FE80)(this, settler);
+            return;
+        }
+        S4R_Trace(TEXT_MISSED_ANIMAL, (int)settler->id, (int)obj->id);
+        ((void (CC_THISCALL *)(void *, int))VFUNC(this, 13))(this, 0);
+        ((void (CC_THISCALL *)(void *, game::simulation::ObjectBase *))0x0044FF50)(this, settler);
+        return;
+    }
+    default:
+        return;
+    }
+}
+
+/* 0x450000 (thiscall, one argument: the settler; ret 4). Virtual slot 10: the logic step. The cursor is set from the task
+   (0x459020); the state switch (states 4 to 28, the table at 0x450260, the targets at 0x450234) runs the job; an unknown
+   state writes the trace line (0x629EB0). */
+void game::roles::settlers::CHunterRole::LogicStep(game::simulation::ObjectBase *settler)
+{
+    game::simulation::MovingEntity &mover = MovingOf(settler);
+    SetCursor(settler, mover.task->record);
+    switch (static_cast<int>(state)) {
+    case 4:
+    case 21: { /* 0x450046: the frame and the half of the duration */
+        if (!((bool (CC_THISCALL *)(void *, game::simulation::ObjectBase *))VFUNC(this, 31))(this, settler))
+            return;
+        mover.action = game::EntityAction::InPlace;
+        mover.frame = static_cast<uint8_t>(static_cast<uint8_t>(frames) - 1);
+        const int d = static_cast<int>(duration);
+        settler->RegisterForLogicUpdate((d - (d < 0 ? -1 : 0)) >> 1);
+        return;
+    }
+    case 7: /* 0x450136: walk to the target with flags 0 */
+        mover.frame = 1;
+        WalkSettler(settler, static_cast<int>(targetPos), 0);
+        state = 6;
+        mover.action = game::EntityAction::Walk;
+        ((void (CC_THISCALL *)(void *, game::simulation::ObjectBase *))VFUNC(this, 4))(this, settler);
+        return;
+    case 10: /* 0x450128: walk to the target with flags 0x1000 */
+        mover.frame = 1;
+        WalkSettler(settler, static_cast<int>(targetPos), 0x1000);
+        state = 6;
+        mover.action = game::EntityAction::Walk;
+        ((void (CC_THISCALL *)(void *, game::simulation::ObjectBase *))VFUNC(this, 4))(this, settler);
+        return;
+    case 13: /* 0x450078: in place for the duration */
+        if (!((bool (CC_THISCALL *)(void *, game::simulation::ObjectBase *))VFUNC(this, 31))(this, settler))
+            return;
+        mover.action = game::EntityAction::InPlace;
+        settler->RegisterForLogicUpdate(static_cast<int>(duration));
+        return;
+    case 14: { /* 0x450141: walk to the position at +0x48 of the target object (not named) */
+        if (!((bool (CC_THISCALL *)(void *, game::simulation::ObjectBase *))VFUNC(this, 31))(this, settler))
+            return;
+        mover.frame = 0;
+        game::simulation::ObjectBase *target = CObjectList::Instance()[word20];
+        const int pos = *reinterpret_cast<int *>(reinterpret_cast<char *>(target) + 0x48);
+        WalkSettler(settler, pos, 0);
+        state = 6;
+        mover.action = game::EntityAction::Walk;
+        ((void (CC_THISCALL *)(void *, game::simulation::ObjectBase *))VFUNC(this, 4))(this, settler);
+        return;
+    }
+    case 16: /* 0x45022F: nothing */
+        return;
+    case 17: /* 0x450034: no action, the logic step again after one tick */
+        mover.action = game::EntityAction::None;
+        settler->RegisterForLogicUpdate(1);
+        return;
+    case 19: { /* 0x450184: walk to the position of the object the role's slot 14 gives for the byte at +0x2C */
+        if (!((bool (CC_THISCALL *)(void *, game::simulation::ObjectBase *))VFUNC(this, 31))(this, settler))
+            return;
+        game::simulation::ObjectBase *target = CObjectList::Instance()[word20];
+        void *role = *reinterpret_cast<void **>(reinterpret_cast<char *>(target) + 0x58); /* the object's role (+0x58), not named */
+        const int index = ((int (CC_THISCALL *)(void *, int))VFUNC(role, 14))(role, byte2C);
+        game::simulation::ObjectBase *other = CObjectList::Instance()[static_cast<unsigned>(index)];
+        WalkSettler(settler, static_cast<int>(other->pos), 0x1000);
+        state = 6;
+        mover.action = game::EntityAction::Walk;
+        ((void (CC_THISCALL *)(void *, game::simulation::ObjectBase *))VFUNC(this, 4))(this, settler);
+        return;
+    }
+    case 24: { /* 0x4501DB: the target is cleared and the target object's role (slot 19) gets the settler's id */
+        if (!((bool (CC_THISCALL *)(void *, game::simulation::ObjectBase *))VFUNC(this, 31))(this, settler))
+            return;
+        walkX = 0.0f;
+        walkY = 0.0f;
+        targetPos = game::map::MapPosition(0);
+        mover.action = game::EntityAction::InPlace;
+        game::simulation::ObjectBase *target = CObjectList::Instance()[word20];
+        void *role = *reinterpret_cast<void **>(reinterpret_cast<char *>(target) + 0x58); /* the object's role (+0x58), not named */
+        ((void (CC_THISCALL *)(void *, game::simulation::ObjectBase *, int))VFUNC(role, 19))(role, target, (int)settler->id);
+        return;
+    }
+    case 28: { /* 0x45009D: the heading to the target, the duration, then the global's slot 6 with the two positions */
+        mover.action = game::EntityAction::InPlace;
+        const int target = static_cast<int>(Word22ObjectPos());
+        if (target == 0) {
+            ((void (CC_THISCALL *)(void *, game::simulation::ObjectBase *))0x0044FF50)(this, settler);
+            return;
+        }
+        const int settlerPos = static_cast<int>(settler->pos);
+        mover.heading = game::map::HexDirection((target & 0xFFFF) - (settlerPos & 0xFFFF), (target >> 16) - (settlerPos >> 16));
+        settler->RegisterForLogicUpdate(static_cast<int>(duration));
+        void *ai = GAME_VAR(void *, 0x00A32A28);
+        void *callee = *reinterpret_cast<void **>(reinterpret_cast<char *>(ai) + 0x24);
+        ((void (CC_THISCALL *)(void *, int, int, int, int, int, int))VFUNC(callee, 6))(
+            callee, 0, settlerPos, static_cast<int>(Word22ObjectPos()), static_cast<int>(duration) - 3, 0, 0);
+        return;
+    }
+    default: /* the other states, and the states outside the table (0x450222) */
+        S4R_Trace(TEXT_TAKEJOB_UNKNOWN_TASK);
+        return;
+    }
+}
+
+CC_THISCALL void S4R_CHunterRole_WorkStep(game::roles::settlers::CHunterRole *self, game::simulation::ObjectBase *settler)
+{
+    self->WorkStep(settler);
+    S4R_NO_TAIL_JUMP();
+}
+
+CC_THISCALL void S4R_CHunterRole_LogicStep(game::roles::settlers::CHunterRole *self, game::simulation::ObjectBase *settler)
+{
+    self->LogicStep(settler);
+    S4R_NO_TAIL_JUMP();
 }

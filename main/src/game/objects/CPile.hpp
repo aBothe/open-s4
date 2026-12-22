@@ -15,7 +15,7 @@
 
    Rebuilt here: the creation constructor 0x419AD0, the load constructor 0x419D30, the destructor body 0x419C70, the scalar
    deleting destructor 0x419C50 (slot 2), the pile pool's alloc 0x41A080 (AllocBlock) and free 0x41A0F0 (the pool at 0x68CF60, a util::BlockPool).
-   Kept original: the save (slot 1, 0x419EF0, a text dump), the getter (slot 0, 0x419C40), slots 3 to 24 (their own
+   Also rebuilt: the debug dump (slot 1, 0x419EF0, Dump). Kept original: the getter (slot 0, 0x419C40), slots 3 to 24 (their own
    addresses in the vtable), the sub-object helpers 0x41BBF0, 0x41BC40, 0x41BCF0, the role factory 0x41B4D0, the cell
    helper 0x401C40 (the cell word), and the cell index 0x472930. The amount helpers 0x41A500 (AddAmount) and 0x41AAE0
    (CountAmount) are rebuilt here, with their nested helpers 0x49DA10 (CEcoSector::AddStock) and 0x4B8E30 and 0x4B8EA0
@@ -64,6 +64,12 @@ public:
     /* 0x419C50 (thiscall, one argument: the flags; ret 4): virtual slot 2, the scalar deleting destructor. Destruct; with bit 0
        of the flags the block goes back to the pile pool (FreeBlock). Returns the object. */
     CPile *ScalarDeleting(unsigned flags);
+
+    /* 0x419EF0 (thiscall, one argument: the stream; ret 4; virtual slot 1): the debug dump. The base (0x470B10, the shared base
+       save), the sub-object at +0x5C (0x41BCF0, original), then ' ' 1 ' ', the bytes +0x44 to +0x4A as int, the words +0x4C and
+       +0x4E as short, the word +0x52 as unsigned short, the bool +0x50 (after +0x52), and the role's slot 1 (the role's dump,
+       no NULL check, as the original). The stream is left in eax by the original; not kept. */
+    void Dump(msvc6::OStream &os);
 
     /* 0x419C40 (thiscall, no arguments; ret 0; virtual slot 0): returns the global at 0x627750 (not named yet) */
     int32_t ReturnGlobal627750();
@@ -242,5 +248,6 @@ void *CC_THISCALL S4R_CPile_StepAndDraw(game::simulation::CPile *self); /* 0x41A
 void CC_CDECL S4R_CPile_SetCellWord(unsigned cell, int id); /* 0x401C40 (ret 0) */
 void CC_THISCALL S4R_CPile_WriteImageRecord(game::simulation::CPile *self, int32_t *record); /* 0x41A2A0 (ret 4) */
 void CC_THISCALL S4R_CPile_QueueStep(game::simulation::CPile *self, int objectId); /* 0x41A8C0 (ret 4) */
+void CC_THISCALL S4R_CPile_Dump(game::simulation::CPile *self, void *stream); /* 0x419EF0 (ret 4) */
 
 #endif

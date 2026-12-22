@@ -9,6 +9,7 @@
 #include "msvc6.h"
 #include "s4.h"
 #include "game/objects/DrawRecordConstants.hpp"
+#include "game/objects/CShip.hpp"
 #include "game/objects/CWarShip.hpp"
 #include "util/BlockPool.hpp"
 #include "game/states/CStateGame.hpp"
@@ -38,8 +39,22 @@ uint32_t CC_THISCALL S4R_CWarShip_GlobalWord62C50C(game::simulation::CWarShip *s
 
 void game::simulation::CWarShip::SaveKindRecord(msvc6::OStream &stream)
 {
-    ((void (CC_THISCALL *)(void *, msvc6::OStream *))0x0046D060u)(this, &stream);
+    Dump(stream);
     stream << ' ' << 1u << ' ';
+}
+
+/* 0x46D060 (thiscall, one argument: the stream; ret 4; virtual slot 1 of the warship kinds' writers): the debug dump. CShip::Write
+   (0x4675A0) runs on this, then ' ' 1 ' ', then ' ' bool ' ' (the byte at +0xC0), ' ' int ' ' (the dword at +0xB4) and ' ' unsigned
+   ' ' (the dword at +0xB8). */
+void game::simulation::CWarShip::Dump(msvc6::OStream &os)
+{
+    reinterpret_cast<game::simulation::CShip *>(this)->Write(os);
+    os << ' ' << 1u << ' ' << ' ';
+    const uint8_t *base = reinterpret_cast<const uint8_t *>(this);
+    const uint8_t byteC0 = base[0xC0];
+    const int32_t dwordB4 = *reinterpret_cast<const int32_t *>(base + 0xB4);
+    const uint32_t dwordB8 = *reinterpret_cast<const uint32_t *>(base + 0xB8);
+    os.OutBoolByte(byteC0) << ' ' << ' ' << dwordB4 << ' ' << ' ' << dwordB8 << ' ';
 }
 
 /* 0x46D290 (thiscall, no arguments; ret 0): see CWarShip.hpp. */
@@ -218,4 +233,10 @@ void CC_CDECL S4R_CWarShip_FreeBlock_46D170(void *block)
 {
     game::simulation::CWarShip::FreeBlock(block);
     S4R_NO_TAIL_JUMP();   /* keeps the ret 0 here (no tail jump) */
+}
+
+void CC_THISCALL S4R_CWarShip_Dump(game::simulation::CWarShip *self, void *stream)
+{
+    self->Dump(*(msvc6::OStream *)stream);
+    S4R_NO_TAIL_JUMP();
 }

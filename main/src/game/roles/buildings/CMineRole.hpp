@@ -7,7 +7,8 @@
 
    Also rebuilt: slot 3 (0x4352E0, the task of the object) and slot 14 (0x435560, the search of the id list with a fallback).
    Also rebuilt: slot 6 (0x434FC0, the setup).
-   Not rebuilt (original code): slot 1 (0x434D80, the debug dump), slot 19 (0x4351A0, EH frame and x87),
+   Also rebuilt: slot 1 (0x434D80, the debug dump).
+   Not rebuilt (original code): slot 19 (0x4351A0, EH frame and x87),
    slot 22 (0x435CA0), slot 23 (0x435880), and the destructor body (0x434B50, frees the lists at +0x18C and +0x19C).
    Slots 4, 8, 9, 12, 15, 16, 18, 20, 21, 24-27, 29-31 are the interface's (IBuildingRole). */
 #ifndef S4R_CMINEROLE_HPP
@@ -63,6 +64,11 @@ public:
        and the counter +0x1B8 is zeroed. See the .cpp */
     void Slot6(game::simulation::ObjectBase *obj);
 
+    /* 0x434D80 (thiscall, one argument: the stream; ret 4): virtual slot 1, the debug dump. The base dump (IBuildingRole::Dump), then
+       " 1 ", the bytes at +0x17C and +0x17D as ints, the words at +0x17E, +0x180, +0x182 and +0x184, the count and the words of the
+       list at +0x18C, the count and the words of the list at +0x19C, then the 15 bytes of the table at +0x1A8 through 0x40BAA0. */
+    void Dump(msvc6::OStream &os);
+
     /* 0x435430 (thiscall, two arguments: the object and the out block; ret 8): virtual slot 5. See the .cpp */
     void Slot5(game::simulation::ObjectBase *obj, uintptr_t *out);
 
@@ -82,7 +88,10 @@ public:
     uint8_t  byte17C;         /* +0x17C: zeroed by slot 6 */
     uint8_t  byte17D;         /* +0x17D: set to 10 by slot 6 */
     uint16_t word17E;        /* +0x17E: the id of a second object (its search is not rebuilt) */
-    char     pad180[0x188 - 0x180];   /* +0x180: not named by the rebuilt code */
+    uint16_t word180;         /* +0x180: printed by the debug dump */
+    uint16_t word182;         /* +0x182: printed by the debug dump */
+    uint16_t word184;         /* +0x184: printed by the debug dump */
+    char     pad186[0x188 - 0x186];   /* +0x186: not named */
     uint32_t listWord188;     /* +0x188: the first dword of the list struct (not used by the rebuilt code) */
     uint16_t *idsBegin;       /* +0x18C: the list of object ids (uint16 each), begin; freed by the destructor body */
     uint16_t *idsEnd;         /* +0x190: the list end (the count is (end - begin) / 2) */
@@ -101,6 +110,9 @@ public:
 static_assert(offsetof(CMineRole, tableEntry) == 0x178, "tableEntry");
 static_assert(offsetof(CMineRole, byte17C) == 0x17C, "byte17C");
 static_assert(offsetof(CMineRole, word17E) == 0x17E, "word17E");
+static_assert(offsetof(CMineRole, word180) == 0x180, "word180");
+static_assert(offsetof(CMineRole, word182) == 0x182, "word182");
+static_assert(offsetof(CMineRole, word184) == 0x184, "word184");
 static_assert(offsetof(CMineRole, listWord188) == 0x188, "listWord188");
 static_assert(offsetof(CMineRole, idsBegin) == 0x18C, "idsBegin");
 static_assert(offsetof(CMineRole, idsEnd) == 0x190, "idsEnd");
@@ -130,5 +142,6 @@ void CC_THISCALL S4R_CMineRole_StartObjectTask(game::roles::buildings::CMineRole
 void CC_THISCALL S4R_CMineRole_Slot6(game::roles::buildings::CMineRole *self, game::simulation::ObjectBase *obj); /* 0x434FC0 */
 uint32_t CC_THISCALL S4R_CMineRole_FindIdForKey(game::roles::buildings::CMineRole *self, int32_t key); /* 0x435560 */
 void CC_THISCALL S4R_CMineRole_NoOp23(game::roles::buildings::CMineRole *self, int a, int b); /* 0x435880 */
+void CC_THISCALL S4R_CMineRole_Dump(game::roles::buildings::CMineRole *self, void *stream); /* 0x434D80 */
 
 #endif

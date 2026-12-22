@@ -28,8 +28,12 @@ public:
     uint32_t StepAndDraw();
 
     /* The body shared by slot 1 of the four warship kinds (0x46D920, 0x46DA80, 0x46DC50, 0x46DDA0): the warship's own writer
-       0x46D060 (thiscall, the stream; not rebuilt), then ' ', 1 (the kind's record version, a guess) and ' '. */
+       Dump (0x46D060, thiscall, the stream), then ' ', 1 (the kind's record version, a guess) and ' '. */
     void SaveKindRecord(msvc6::OStream &stream);
+    /* 0x46D060 (thiscall, one argument: the stream; ret 4; virtual slot 1 of the warship kinds' writers): the debug dump. CShip::Write
+       (0x4675A0) on this, then ' ' 1 ' ', then ' ' bool ' ' (the byte at +0xC0), ' ' int ' ' (the dword at +0xB4) and ' ' unsigned ' '
+       (the dword at +0xB8). Those three fields are not named in this header yet, so they are read at their offsets. */
+    void Dump(msvc6::OStream &stream);
 
     /* 0x46D1B0 (thiscall, one stack argument, the object pointer; ret 4; virtual slot 27 of CWarShip 0x5CB250). When the object
        has the dword +4 equal to 0x11 and +8 equal to 0xD, it calls 0x46D570 (thiscall, the low word and the signed high word of
@@ -91,5 +95,7 @@ void CC_THISCALL S4R_CWarShip_Slot47(game::simulation::CWarShip *self);
 void CC_THISCALL S4R_CWarShip_DtorBody(game::simulation::CWarShip *self);
 game::simulation::CWarShip *CC_THISCALL S4R_CWarShip_DeletingDestructor(game::simulation::CWarShip *self, uint32_t flags);
 void CC_CDECL S4R_CWarShip_FreeBlock_46D170(void *block);   /* 0x46D170 (cdecl, one argument, ret 0) */
+
+void CC_THISCALL S4R_CWarShip_Dump(game::simulation::CWarShip *self, void *stream); /* 0x46D060 (thiscall, ret 4) */
 
 #endif

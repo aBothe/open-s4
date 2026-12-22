@@ -27,7 +27,6 @@ using game::simulation::CObjectList;
 
 /* game globals */
 
-#define ORIG_STATE_TEST   ((bool (CC_CDECL *)(unsigned))0x004262E0) /* CALL_STATE_TEST: the state of the building's word at +0x0C */
 
 namespace game {
 namespace roles {
@@ -150,7 +149,6 @@ IBuildingRole *IBuildingRole::ScalarDeleting(unsigned flags)
 }
 
 /* the ostream writes of the dump (the MSVC6 operator<< overloads; the IAT addresses as in CEcoSector_Save.cpp) */
-#define ORIG_DUMP_HEADER   ((void (CC_THISCALL *)(void *, void *))0x00408740) /* ret 4: runs slot 0 and writes the first part */
 
 /* 0x429070 (thiscall, one argument: the stream; ret 4): virtual slot 1. Each field is written as " value " (a space, the
    value, a space) in this order: the constant 4, active, flag05, ownerId, targetId, ticks, word0C, field10, word14,
@@ -159,7 +157,7 @@ IBuildingRole *IBuildingRole::ScalarDeleting(unsigned flags)
    of the list; the reader 0x428D70 fails on a save that stops here). */
 void IBuildingRole::Dump(msvc6::OStream &stream)
 {
-    ORIG_DUMP_HEADER(this, &stream);
+    reinterpret_cast<game::simulation::ObjectBase *>(this)->WriteStamp(stream);
     msvc6::OStream &s = stream;
     s << (char)(' ') << (unsigned)(4) << (char)(' ');
     s << (char)(' ') << (int)(active) << (char)(' ');
@@ -377,7 +375,7 @@ void IBuildingRole::BaseStep(game::simulation::CBuilding *building)
     }
 
     /* the level part: only with a level, and while the building's state test (0x4262E0) is false */
-    if (level == 0 || ORIG_STATE_TEST(building->type))
+    if (level == 0 || game::simulation::CBuilding::StateTest(building->type))
         return;
 
     uint8_t counted = (uint8_t)(levelCounter + 1);

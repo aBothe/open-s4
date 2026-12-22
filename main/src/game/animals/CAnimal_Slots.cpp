@@ -95,16 +95,16 @@ void CC_THISCALL S4R_CAnimal_NoOpSlot9(game::animals::CAnimal *self, int unused)
 void game::animals::CAnimal::Dump(msvc6::OStream &os)
 {
     game::simulation::MovingEntity::Write(os);
-    os.OutSpace(); os << 2u; os.OutSpace();
-    os.OutSpace(); os << static_cast<int>(byte74); os.OutSpace();
-    os.OutSpace(); os << static_cast<int>(byte75); os.OutSpace();
-    os.OutSpace(); os << static_cast<int>(taskType); os.OutSpace();
-    os.OutSpace(); os << static_cast<int>(duration); os.OutSpace();
-    os.OutSpace(); os << static_cast<int>(frames); os.OutSpace();
-    os.OutSpace(); os << static_cast<int>(byte79); os.OutSpace();
-    os.OutSpace(); os << field84; os.OutSpace();
-    os.OutSpace(); os << field7C; os.OutSpace();
-    os.OutSpace(); os << static_cast<short>(field60); os.OutSpace();
+    os << ' '; os << 2u; os << ' ';
+    os << ' '; os << static_cast<int>(byte74); os << ' ';
+    os << ' '; os << static_cast<int>(byte75); os << ' ';
+    os << ' '; os << static_cast<int>(taskType); os << ' ';
+    os << ' '; os << static_cast<int>(duration); os << ' ';
+    os << ' '; os << static_cast<int>(frames); os << ' ';
+    os << ' '; os << static_cast<int>(byte79); os << ' ';
+    os << ' '; os << field84; os << ' ';
+    os << ' '; os << field7C; os << ' ';
+    os << ' '; os << static_cast<short>(field60); os << ' ';
 }
 
 void CC_THISCALL S4R_CAnimal_Dump(game::animals::CAnimal *self, void *stream)

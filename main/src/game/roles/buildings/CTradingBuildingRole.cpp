@@ -501,3 +501,85 @@ CC_THISCALL int S4R_CTradingBuildingRole_KindSlot28(game::roles::buildings::CTra
     S4R_NO_TAIL_JUMP();
     return r;
 }
+
+/* the count of a uint16 list as the original computes it: 0 for a null begin, else (end - begin) shifted right by one (signed) */
+static uint32_t TradingListCount(const uint16_t *begin, const uint16_t *end)
+{
+    if (begin == nullptr)
+        return 0;
+    const int32_t bytes = static_cast<int32_t>(reinterpret_cast<uintptr_t>(end) - reinterpret_cast<uintptr_t>(begin));
+    return static_cast<uint32_t>(bytes >> 1);
+}
+
+/* 0x43BB40 (thiscall, one argument: the stream; ret 4): virtual slot 1, the debug dump (see the header). The tables are
+   43 signed bytes each (movsx in the original), the run at +0x257 is 8 bytes written as bools. */
+void game::roles::buildings::CTradingBuildingRole::Dump(msvc6::OStream &os)
+{
+    game::roles::IBuildingRole::Dump(os);
+    os << ' '; os << 4u; os << ' ';
+    os << ' '; os << word17C; os << ' ';
+    os << ' '; os << 1u; os << ' ';
+    os << ' '; os << 0x2Bu; os << ' ';
+    for (int i = 0; i < 0x2B; ++i) {
+        os << ' '; os << static_cast<int>(static_cast<int8_t>(table180[i])); os << ' ';
+    }
+    os << ' '; os << 1u; os << ' ';
+    os << ' '; os << 0x2Bu; os << ' ';
+    for (int i = 0; i < 0x2B; ++i) {
+        os << ' '; os << static_cast<int>(static_cast<int8_t>(table1AB[i])); os << ' ';
+    }
+    for (int k = 0; k < 8; ++k) {
+        os << ' '; os.OutBoolByte(run257[k]); os << ' ';
+    }
+    os << ' '; os << 1u; os << ' ';
+    os << ' '; os << 0x2Bu; os << ' ';
+    for (int i = 0; i < 0x2B; ++i) {
+        os << ' '; os << static_cast<int>(static_cast<int8_t>(table1D6[i])); os << ' ';
+    }
+    const uint32_t pileCount = TradingListCount(pileIds, pileEnd);
+    os << ' '; os << static_cast<unsigned>(pileCount); os << ' ';
+    for (uint32_t i = 0; i < pileCount; ++i) {
+        os << ' '; os << pileIds[i]; os << ' ';
+    }
+    os << ' '; os << static_cast<int>(field274); os << ' ';
+    os << ' '; os << static_cast<int>(field278); os << ' ';
+    os << ' '; os.OutBoolByte(flag27C); os << ' ';
+    os << ' '; os.OutBoolByte(flag27D); os << ' ';
+    os << ' '; os << static_cast<int>(field280); os << ' ';
+    os << ' '; os << static_cast<int>(field284); os << ' ';
+    os << ' '; os.OutBoolByte(flag288); os << ' ';
+    os << ' '; os.OutBoolByte(flag289); os << ' ';
+    os << ' '; os << static_cast<int>(field28C); os << ' ';
+    os << ' '; os << static_cast<int>(field290); os << ' ';
+    os << ' '; os.OutBoolByte(flag294); os << ' ';
+    os << ' '; os.OutBoolByte(flag295); os << ' ';
+    os << ' '; os << static_cast<int>(field298); os << ' ';
+    /* the 12-byte entries: the count is the signed difference divided by 12, 0 for a null begin */
+    uint32_t entryCount = 0;
+    if (entries2A0 != nullptr)
+        entryCount = static_cast<uint32_t>(static_cast<int32_t>(reinterpret_cast<uintptr_t>(entries2A4) - reinterpret_cast<uintptr_t>(entries2A0)) / 12);
+    os << ' '; os << static_cast<unsigned>(entryCount); os << ' ';
+    for (uint32_t i = 0; i < entryCount; ++i) {
+        os << ' '; os << static_cast<int>(entries2A0[i].dword0); os << ' ';
+        os << ' '; os << static_cast<int>(entries2A0[i].dword4); os << ' ';
+        os << ' '; os.OutBoolByte(entries2A0[i].flag8); os << ' ';
+    }
+    os << ' '; os << word17E; os << ' ';
+    os << ' '; os << 1u; os << ' ';
+    os << ' '; os << 0x2Bu; os << ' ';
+    for (int i = 0; i < 0x2B; ++i) {
+        os << ' '; os << static_cast<int>(static_cast<int8_t>(table201[i])); os << ' ';
+    }
+    os << ' '; os << 1u; os << ' ';
+    os << ' '; os << 0x2Bu; os << ' ';
+    for (int i = 0; i < 0x2B; ++i) {
+        os << ' '; os << static_cast<int>(static_cast<int8_t>(table22C[i])); os << ' ';
+    }
+    os << ' '; os << static_cast<int>(field2B0); os << ' ';
+}
+
+void CC_THISCALL S4R_CTradingBuildingRole_Dump(game::roles::buildings::CTradingBuildingRole *self, void *stream)
+{
+    self->Dump(*(msvc6::OStream *)stream);
+    S4R_NO_TAIL_JUMP();
+}

@@ -28,7 +28,6 @@ typedef SupplyKindNode Node;
 #define ORIG_48E710_InsertAt    ((Node **(CC_THISCALL *)(CSupplyKindMap *, Node **, Node *, Node *, const SupplyKindEntry *))0x0048E710)
 #define ORIG_48EA90_NewNode     ((Node *(CC_THISCALL *)(CSupplyKindMap *, Node *, int))0x0048EA90)
 #define ORIG_48EAC0_Decrement   ((void (CC_THISCALL *)(Node **))0x0048EAC0)
-#define ORIG_48ED40_CopyEntry   ((void (CC_CDECL *)(SupplyKindEntry *, const SupplyKindEntry *))0x0048ED40)
 
 /* erase every element and leave the header empty: the inlined clear of 0x48C6F0 and 0x48CC80 */
 void Clear(CSupplyKindMap &self)
@@ -107,7 +106,7 @@ void CSupplyKindMap::CopyElements(const CSupplyKindMap &source)
         if (root == from)
             root = copy;
         copy->right = ORIG_48E680_CopySubtree(this, from->right, copy);
-        ORIG_48ED40_CopyEntry(&copy->value, &from->value);
+        SupplyKindEntry::CopyEntry(&copy->value, &from->value);
         tail->left = copy;
         tail = copy;
     }

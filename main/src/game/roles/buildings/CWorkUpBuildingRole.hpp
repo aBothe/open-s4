@@ -6,7 +6,8 @@
    10 (0x41CF20) and 11 (0x4449D0) return true, 13 (0x444730) and 14 (0x4446A0) id search, 17 (0x444340) no-op, 18 (0x444970) flag
    0x10 over the id list, 23 (0x41CF30) no-op, 28 (0x425600) constant. Slot 5 (0x444500) is also the slot 5 of CAnimalRanchRole. Plus the destructor body (0x41CF40, not a slot).
 
-   Not rebuilt (original code): slot 1 (0x443F40, the debug dump), slot 3 (0x444350, SEH frame), slot 6 (0x444070, setup of the entry and the list), slot 19 (0x4441F0, SEH frame, event),
+   Also rebuilt: slot 1 (0x443F40, the debug dump).
+   Not rebuilt (original code): slot 3 (0x444350, SEH frame), slot 6 (0x444070, setup of the entry and the list), slot 19 (0x4441F0, SEH frame, event),
    slot 22 (0x444790, SEH frame). Slots 4, 8, 9, 12, 15, 16, 18-21, 24-27, 29-31 are the interface's (IBuildingRole). */
 #ifndef S4R_CWORKUPBUILDINGROLE_HPP
 #define S4R_CWORKUPBUILDINGROLE_HPP
@@ -53,6 +54,10 @@ public:
     /* 0x444500 (thiscall, two arguments: the object and the out block; ret 8): virtual slot 5, also the slot 5 of CAnimalRanchRole.
        See the .cpp */
     void Slot5(game::simulation::ObjectBase *obj, uintptr_t *out);
+
+    /* 0x443F40 (thiscall, one argument: the stream; ret 4): virtual slot 1, the debug dump. The base dump (IBuildingRole::Dump), then
+       " 2 ", the byte at +0x17C as an int, the word at +0x17E, the count of the id list and its words. */
+    void Dump(msvc6::OStream &os);
 
     /* 0x444070 (thiscall, one argument: the object; ret 4): virtual slot 6, the setup of the work-up building (see the .cpp) */
     void Slot6(game::simulation::ObjectBase *obj);
@@ -128,5 +133,6 @@ void CC_THISCALL S4R_CWorkUpBuildingRole_SetFlag10ForAll(game::roles::buildings:
 bool CC_THISCALL S4R_CWorkUpBuildingRole_AllIdsAmountAboveByte46(game::roles::buildings::CWorkUpBuildingRole *self, game::simulation::ObjectBase *unused); /* 0x444650 */
 
 void CC_THISCALL S4R_CWorkUpBuildingRole_Slot6(game::roles::buildings::CWorkUpBuildingRole *self, game::simulation::ObjectBase *obj); /* 0x444070 */
+void CC_THISCALL S4R_CWorkUpBuildingRole_Dump(game::roles::buildings::CWorkUpBuildingRole *self, void *stream); /* 0x443F40 */
 
 #endif

@@ -112,13 +112,12 @@ CSaboteurRole *CSaboteurRole::ScalarDeleting(unsigned flags)
 
 /* the walk start of the soldier code, shared with CShamanRole::BeginWalk (0x45B7D0, thiscall, one argument; ret 4). Called by
    address with this as the role, as the original calls it: the hook thunk of that address runs the shared code. */
-#define ORIG_45B7D0 ((void (CC_THISCALL *)(void *, game::simulation::ObjectBase *))0x0045B7D0)
 
 /* 0x452AC0 (thiscall, one argument: the settler; ret 4): virtual slot 11. Calls the walk start 0x45B7D0 with the settler (ecx is
    still the role), then zeroes the dword +0x64 */
 void CSaboteurRole::BeginWalk(game::simulation::ObjectBase *settler)
 {
-    ORIG_45B7D0(this, settler);
+    reinterpret_cast<CShamanRole *>(this)->BeginWalk(settler);    /* 0x45B7D0, shared code */
     field64 = 0;
 }
 

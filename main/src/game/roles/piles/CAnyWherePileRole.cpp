@@ -1,9 +1,11 @@
 /* game/roles/piles/CAnyWherePileRole.cpp - CAnyWherePileRole (CAnyWherePileRole.hpp): 0x419460 (TypeId), 0x419550 (slot 4),
    0x4194D0 (slot 9, Attach), 0x419530 (slot 10), 0x419570 (slot 12), 0x419590 (slot 13), 0x419430 / 0x419440 / 0x419450
    (slots 15 to 17), 0x4195B0 (slot 18), 0x419470 (slot 19, the scalar deleting destructor).
-   Not rebuilt yet (original code): the save (slot 1, 0x4194A0) and the load constructor (0x419320).
+   0x4194A0 (slot 1, Dump: IPileRole::Dump, then ' ' 1 ' ').
+   Not rebuilt yet (original code): the load constructor (0x419320).
    The pool lookup 0x41B5E0 and the pile helpers 0x41A690, 0x41AA00, 0x41AA50 and the trade role's 0x41C050 are the original's. */
 #include "s4.h"
+#include "msvc6_stream.h"
 #include "game/EntityConstants.hpp"
 #include "game/roles/piles/CAnyWherePileRole.hpp"
 #include "game/roles/piles/PileConstants.hpp"
@@ -129,6 +131,13 @@ CAnyWherePileRole *CAnyWherePileRole::ScalarDeleting(uint8_t flags)
     return this;
 }
 
+/* 0x4194A0 (thiscall, one argument: the stream; ret 4; virtual slot 1): the debug dump. The base's dump, then ' ' 1 ' ' */
+void CAnyWherePileRole::Dump(msvc6::OStream &os)
+{
+    IPileRole::Dump(os);
+    os << ' '; os << 1u; os << ' ';
+}
+
 }
 }
 }
@@ -214,4 +223,10 @@ CC_THISCALL game::roles::piles::CAnyWherePileRole *S4R_CAnyWherePileRole_ScalarD
     auto result = self->ScalarDeleting(flags);
     S4R_NO_TAIL_JUMP();
     return result;
+}
+
+CC_THISCALL void S4R_CAnyWherePileRole_Dump(game::roles::piles::CAnyWherePileRole *self, void *stream)
+{
+    self->Dump(*(msvc6::OStream *)stream);
+    S4R_NO_TAIL_JUMP();
 }

@@ -6,12 +6,14 @@
    0x446C00), the task creation (slot 5, 0x446C50), the state switch (slot 7, 0x446C80) and the type id (slot 18, 0x446880). The release is the base release
    0x459470 (virtual slot 16 of this vtable, no own function).
    Also rebuilt: the logic step (slot 10, 0x446D80) and the goal handler (slot 14, 0x447020, HandleEvent).
-   Still the original code: the slots 0 (0x446890) and 1 (0x446A10), and the constructor and the destructor body 0x4467E0
+   Also rebuilt: the debug dump (slot 1, 0x446A10).
+   Still the original code: the slot 0 (0x446890), and the constructor and the destructor body 0x4467E0
    (the scalar deleting destructor, slot 2, 0x4468A0, is rebuilt). */
 #ifndef S4R_CDARKGARDENERROLE_HPP
 #define S4R_CDARKGARDENERROLE_HPP
 
 #include "msvc6.h"
+#include "msvc6_stream.h"
 #include "game/objects/ObjectBase.hpp"
 #include "game/roles/ISettlerRole.hpp"
 #include "game/tasks/CEntityEvent.hpp"
@@ -49,6 +51,12 @@ public:
     /* 0x4468A0 (thiscall, one argument: the flags; ret 4; returns this): virtual slot 2, the scalar deleting destructor. Its body
        0x4467E0 is still the original (EH frame, called by address); the object is freed only when bit 0 of the flags is set. */
     CDarkGardenerRole *ScalarDeleting(unsigned flags);
+
+    /* 0x446A10 (thiscall, one argument: the stream; ret 4; virtual slot 1): the debug dump. The base dump 0x458920 (ISettlerRole,
+       not rebuilt, called by address) runs first; then ' ' 1 ' ', ' ' the queue count (+0x34, unsigned) ' ', the queue's tasks
+       (each record's slot 1 with the stream, in list order), ' ' the index of the target's task in the queue (below the count,
+       else 0) ' ', and ' ' the dwords +0x38, +0x3C, +0x40, +0x44, +0x48 and +0x4C (int) ' ' each. */
+    void Dump(msvc6::OStream &stream);
 
     /* 0x446C80 (thiscall, one argument: the settler; ret 4). Virtual slot 7: the state switch of the logic. State 6: the
        settler's step byte (+0x45) is cleared and BaseStep runs. State 0x1F: ReleaseStep. State 0x10: when the target (dword40,
@@ -107,5 +115,6 @@ void CC_THISCALL S4R_CDarkGardenerRole_StateSwitch(game::roles::settlers::CDarkG
 void CC_THISCALL S4R_CDarkGardenerRole_LogicUpdate(game::roles::settlers::CDarkGardenerRole *self, game::simulation::ObjectBase *settler); /* 0x446D80, ret 4 */
 void CC_THISCALL S4R_CDarkGardenerRole_HandleEvent(game::roles::settlers::CDarkGardenerRole *self, game::simulation::ObjectBase *settler, game::tasks::CEntityEvent *ev); /* 0x447020, ret 8 */
 game::roles::settlers::CDarkGardenerRole *CC_THISCALL S4R_CDarkGardenerRole_ScalarDeleting(game::roles::settlers::CDarkGardenerRole *self, unsigned flags); /* 0x4468A0 */
+void CC_THISCALL S4R_CDarkGardenerRole_Dump(game::roles::settlers::CDarkGardenerRole *self, void *stream); /* 0x446A10, ret 4 */
 
 #endif

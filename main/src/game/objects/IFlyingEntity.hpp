@@ -9,6 +9,8 @@
 #include "game/simulation/FlyingPassengerList.hpp"
 #include "game/map/Heading.hpp"
 
+namespace msvc6 { class OStream; }
+
 namespace game::simulation {
 
 class IFlyingEntity {
@@ -16,13 +18,16 @@ public:
     char pad00[0x18];                           /* +0x00: the vtable and the object's base part, not read here */
     int pos;                                    /* +0x18: the entity's position, x in the low word and y in the high word (the same
                                                    layout as the objects' pos) */
-    char pad1C[0x30];                           /* +0x1C */
+    char pad1C[0x28];                           /* +0x1C */
+    uint32_t field44;                           /* +0x44: not named yet (the debug dump writes it as an unsigned) */
+    uint32_t field48;                           /* +0x48: not named yet (the debug dump writes it as an unsigned) */
     uint16_t targetX;                           /* +0x4C: the target's x (SetTarget) */
     uint16_t targetY;                           /* +0x4E: the target's y (SetTarget) */
     uint16_t flags;                             /* +0x50: flags word; AddPassenger clears 0x02, sets 0x04, and sets 0x08 when the
                                                    three words below are zero */
     game::map::Heading heading;                      /* +0x52: where it faces (UnloadPassengers: (heading + 3) % 6, the byte signed) */
-    char pad53[0x0D];                           /* +0x53 */
+    char pad53[0x01];                           /* +0x53 */
+    char objectIdList54[0x0C];                  /* +0x54: the object id list (WriteObjectIds, 0x47A480) */
     FlyingPassengerList passengers;             /* +0x60: the passenger list (the allocator byte at +0x60, _First at +0x64) */
     char pad70[0x08];                           /* +0x70 */
     uint32_t field78;                           /* +0x78: tested for zero by AddPassenger (named after the test) */
@@ -47,6 +52,10 @@ public:
        destructor. The destructor body 0x46E990 (thiscall, no arguments, ret 0; the original's EH frame, not rebuilt) runs; with bit 0
        of the flags the object is freed through 0x5AFEF6. Returns this. */
     IFlyingEntity *ScalarDeleting(uint32_t flags);
+    /* 0x46EB10 (thiscall, one argument: the stream; ret 4; virtual slot 1): the debug dump. The base record (0x470B10, called by
+       address), WriteObjectIds of the list at +0x54, then ' ' 1 ' ', the heading (signed byte), the unsigned words at +0x44 and
+       +0x48, the unsigned shorts at +0x4C and +0x4E and the short at +0x50, each as ' ' value ' '. */
+    void Dump(msvc6::OStream &os);
 };
 
 static_assert(offsetof(IFlyingEntity, targetX) == 0x4C, "IFlyingEntity::targetX");
@@ -58,6 +67,9 @@ static_assert(offsetof(IFlyingEntity, passengers) == 0x60, "IFlyingEntity::passe
 static_assert(offsetof(IFlyingEntity, field78) == 0x78, "IFlyingEntity::field78");
 static_assert(offsetof(IFlyingEntity, field7C) == 0x7C, "IFlyingEntity::field7C");
 static_assert(offsetof(IFlyingEntity, field80) == 0x80, "IFlyingEntity::field80");
+static_assert(offsetof(IFlyingEntity, field44) == 0x44, "IFlyingEntity::field44");
+static_assert(offsetof(IFlyingEntity, field48) == 0x48, "IFlyingEntity::field48");
+static_assert(offsetof(IFlyingEntity, objectIdList54) == 0x54, "IFlyingEntity::objectIdList54");
 
 }
 
@@ -72,5 +84,8 @@ void CC_THISCALL S4R_IFlyingEntity_SetTarget(game::simulation::IFlyingEntity *se
 
 /* the hook entry for 0x46E970 (thiscall: the flying entity in ecx; the flags are the stack argument; ret 4) */
 game::simulation::IFlyingEntity *CC_THISCALL S4R_IFlyingEntity_ScalarDeleting(game::simulation::IFlyingEntity *self, uint32_t flags);
+
+/* the hook entry for 0x46EB10 (thiscall: the flying entity in ecx; the stream is the stack argument; ret 4) */
+void CC_THISCALL S4R_IFlyingEntity_Dump(game::simulation::IFlyingEntity *self, void *stream);
 
 #endif

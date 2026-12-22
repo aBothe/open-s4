@@ -44,6 +44,7 @@
 #include "game/roles/piles/PileConstants.hpp"
 #include "game/CGameType.hpp"
 #include "game/CPlayerManager.hpp"
+#include "msvc6_stream.h"
 
 using game::simulation::ObjectFlags;
 
@@ -502,8 +503,50 @@ bool CThiefRole::Release(game::simulation::ObjectBase *settler, int value)
     return false;
 }
 
+/* 0x45DA60 (thiscall, one argument: the stream; ret 4). Steps as the original: 1. the base dump 0x452D30
+   (ISelectableSettlerRole::Dump, called directly); 2. ' ' 1 ' '; 3. ' ' the carry (byte +0x40, as int) ' '; 4. ' ' the queue's
+   size (unsigned) ' '; 5. each queue entry gets its virtual slot 1 with the stream; 6. ' ' the index of the owner's cursor
+   (a byte, as int) ' '. Step 6 is the search of the owner's cursor (MovingEntity task, +0x5C; the owner is CObjectList[word12])
+   in the queue, as in CGeologistRole::Dump: 0 when the list or the size at the start is empty, and 0 when it is not below the
+   size. */
+void CThiefRole::Dump(msvc6::OStream &stream)
+{
+    ISelectableSettlerRole::Dump(stream);
+    stream << ' ' << 1u << ' ';
+    stream << ' ' << static_cast<int>(carry40) << ' ';
+    const uint32_t startSize = queue.size;
+    stream << ' ' << startSize << ' ';
+    game::tasks::EntityTaskNode *sentinel = queue.sentinel;
+    for (game::tasks::EntityTaskNode *node = sentinel->next; node != sentinel; node = node->next) {
+        game::tasks::CEntityTask *task = &node->record;
+        ((void (CC_THISCALL *)(void *, void *))VFUNC(task, 1))(task, &stream);
+    }
+
+    uint8_t index = 0; /* the byte of the original (inc cl wraps at 256) */
+    if (startSize != 0 && sentinel->next != sentinel) {
+        game::simulation::ObjectBase *owner = CObjectList::Instance()[word12];
+        game::tasks::EntityTaskNode *cursor = MovingOf(owner).task;
+        game::tasks::EntityTaskNode *node = sentinel->next;
+        do {
+            if (node == cursor)
+                break;
+            node = node->next;
+            ++index;
+        } while (node != sentinel);
+    }
+    if (static_cast<uint32_t>(index) >= queue.size)
+        index = 0;
+    stream << ' ' << static_cast<int>(index) << ' ';
+}
+
 }
 }
+}
+
+CC_THISCALL void S4R_CThiefRole_Dump(game::roles::settlers::CThiefRole *self, void *stream)
+{
+    self->Dump(*(msvc6::OStream *)stream);
+    S4R_NO_TAIL_JUMP();
 }
 
 CC_THISCALL game::roles::settlers::CThiefRole *S4R_CThiefRole_Construct(game::roles::settlers::CThiefRole *self)

@@ -4,6 +4,7 @@
  */
 #include "s4.h"
 #include "game/objects/CTrojanCatapult.hpp"
+#include "msvc6_stream.h"
 #include "game/objects/CCatapult.hpp"
 
 namespace game::simulation {
@@ -29,7 +30,21 @@ uint32_t CTrojanCatapult::ReturnKindWord()
     return *reinterpret_cast<const uint32_t *>(0x0062C21C);
 }
 
+/* 0x464CE0 (thiscall, one argument: the stream; ret 4; virtual slot 1): the debug dump. CCatapult::Dump (0x463940)
+   runs on this, then ' ' 1 ' '. */
+void CTrojanCatapult::Dump(msvc6::OStream &os)
+{
+    reinterpret_cast<CCatapult *>(this)->Dump(os);
+    os << ' ' << 1u << ' ';
+}
+
 } /* namespace game::simulation */
+
+void CC_THISCALL S4R_CTrojanCatapult_Dump(game::simulation::CTrojanCatapult *self, void *stream)
+{
+    self->Dump(*(msvc6::OStream *)stream);
+    S4R_NO_TAIL_JUMP();   /* keeps the ret 4 of this function */
+}
 
 uint32_t CC_THISCALL S4R_CTrojanCatapult_ReturnKindWord(game::simulation::CTrojanCatapult *self)
 {

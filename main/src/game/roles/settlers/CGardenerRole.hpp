@@ -3,12 +3,14 @@
    Rebuilt: the queue step (virtual slot 9, 0x44BFF0), the queue reset (slot 3, 0x44BA10), the start of a job (slot 11,
    0x44BA70), the state switch (slot 7, 0x44BB70), the task creation (slot 5, 0x44BAC0), the release (slot 16, 0x44BAF0) and the type id (slot 18, 0x44B620).
    The stream constructor 0x44B730 (Load) is rebuilt too (the list and the entries via the shared helpers of ISettlerRole.hpp).
-   Still the original code: the logic step (slot 10, 0x44BCD0), the goal handler (slot 14, 0x44C040), the destructor body 0x44B660 (called by address by the scalar deleting destructor, slot 2, 0x44B640, which is rebuilt), the save (slot 1, 0x44B880),
+   Also rebuilt: the debug dump (slot 1, 0x44B880).
+   Still the original code: the logic step (slot 10, 0x44BCD0), the goal handler (slot 14, 0x44C040), the destructor body 0x44B660 (called by address by the scalar deleting destructor, slot 2, 0x44B640, which is rebuilt),
    the global name (slot 0, 0x44B630). */
 #ifndef S4R_CGARDENERROLE_HPP
 #define S4R_CGARDENERROLE_HPP
 
 #include "msvc6.h"
+#include "msvc6_stream.h"
 #include "game/objects/ObjectBase.hpp"
 #include "game/roles/ISelectableSettlerRole.hpp"
 #include "game/tasks/EntityTaskList.hpp"
@@ -71,6 +73,12 @@ public:
        0x44B660 is still the original (EH frame, called by address); the object is freed only when bit 0 of the flags is set. */
     CGardenerRole *ScalarDeleting(unsigned flags);
 
+    /* 0x44B880 (thiscall, one argument: the stream; ret 4; virtual slot 1): the debug dump. ISelectableSettlerRole::Dump (0x452D30,
+       rebuilt) runs first; then ' ' 1 ' ', ' ' the queue count (+0x38, unsigned) ' ', the queue's tasks (each record's slot 1 with
+       the stream, in list order), ' ' the index of the target's task in the queue (below the count, else 0) ' ', and ' ' the ints
+       +0x3C, +0x40, +0x44, +0x48, +0x4C and +0x50 ' ' each. */
+    void Dump(msvc6::OStream &stream);
+
     /* the role's own fields, from +0x30 (the base class ends there). A nested struct keeps the class standard-layout
        for offsetof: the base already has data members. */
     struct Fields {
@@ -114,5 +122,6 @@ int CC_THISCALL S4R_CGardenerRole_TypeId(game::roles::settlers::CGardenerRole *s
 void CC_THISCALL S4R_CGardenerRole_StateSwitch(game::roles::settlers::CGardenerRole *self, game::simulation::ObjectBase *settler); /* 0x44BB70 */
 int32_t CC_THISCALL S4R_CGardenerRole_ReturnGlobal6299FC(game::roles::settlers::CGardenerRole *self);
 game::roles::settlers::CGardenerRole *CC_THISCALL S4R_CGardenerRole_ScalarDeleting(game::roles::settlers::CGardenerRole *self, unsigned flags); /* 0x44B640 */
+void CC_THISCALL S4R_CGardenerRole_Dump(game::roles::settlers::CGardenerRole *self, void *stream); /* 0x44B880, ret 4 */
 
 #endif

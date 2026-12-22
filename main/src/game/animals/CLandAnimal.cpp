@@ -217,14 +217,14 @@ void CC_THISCALL S4R_CLandAnimal_ResetFlagsToState4(game::animals::CLandAnimal *
 void game::animals::CLandAnimal::Dump(msvc6::OStream &os)
 {
     CAnimal::Dump(os);
-    os.OutSpace(); os << 3u; os.OutSpace();
-    os.OutSpace(); os << field88; os.OutSpace();
-    os.OutSpace(); os << field8C; os.OutSpace();
-    os.OutSpace(); os << field90; os.OutSpace();
-    os.OutSpace(); os << field9C; os.OutSpace();
-    os.OutSpace(); os << posCopy; os.OutSpace();
-    os.OutSpace(); os << fieldA4; os.OutSpace();
-    os.OutSpace(); os << fieldA8; os.OutSpace();
+    os << ' '; os << 3u; os << ' ';
+    os << ' '; os << field88; os << ' ';
+    os << ' '; os << field8C; os << ' ';
+    os << ' '; os << field90; os << ' ';
+    os << ' '; os << field9C; os << ' ';
+    os << ' '; os << posCopy; os << ' ';
+    os << ' '; os << fieldA4; os << ' ';
+    os << ' '; os << fieldA8; os << ' ';
 
     uint8_t count = 0;
     const RingNode *const sentinel = ring;
@@ -240,10 +240,10 @@ void game::animals::CLandAnimal::Dump(msvc6::OStream &os)
                 break;
         }
     }
-    os.OutSpace(); os << static_cast<int>(count); os.OutSpace();
+    os << ' '; os << static_cast<int>(count); os << ' ';
 
-    os.OutSpace(); os << field98; os.OutSpace();
-    os.OutSpace(); os << field94; os.OutSpace();
+    os << ' '; os << field98; os << ' ';
+    os << ' '; os << field94; os << ' ';
 }
 
 void CC_THISCALL S4R_CLandAnimal_Dump(game::animals::CLandAnimal *self, void *stream)

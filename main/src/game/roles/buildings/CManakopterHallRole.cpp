@@ -1,7 +1,7 @@
 /* CManakopterHallRole.cpp - CManakopterHallRole (CManakopterHallRole.hpp): 0x4314A0 (TypeId), 0x431510 (ScalarDeleting), 0x431620
    (DestroyBody), 0x4314D0 (Kind), 0x431740 (SetTableEntry), 0x4314E0 and 0x4314F0 (ReturnTrue, ReturnTrue11), 0x4314B0 and 0x4314C0
    (ReturnZero, slots 13 and 14), 0x431500 (NoOp23).
-   Also rebuilt: slot 5 0x431A10. Not rebuilt (original code): the debug dump 0x431630, slot 3 0x4317F0, slot 6 0x431780, slot 17 0x431AA0,
+   Also rebuilt: slot 1 0x431630 (Dump), slot 5 0x431A10. Not rebuilt (original code): slot 3 0x4317F0, slot 6 0x431780, slot 17 0x431AA0,
    slot 19 0x4317E0, slot 22 0x431A90 (see the header). */
 #include "s4.h"
 #include "msvc6.h"
@@ -246,5 +246,25 @@ void game::roles::buildings::CManakopterHallRole::OnGoodTeleported(int good)
 void CC_THISCALL S4R_CManakopterHallRole_OnGoodTeleported(game::roles::buildings::CManakopterHallRole *self, int good)
 {
     self->OnGoodTeleported(good);
+    S4R_NO_TAIL_JUMP();
+}
+
+/* 0x431630 (thiscall, one argument: the stream; ret 4): virtual slot 1, the debug dump (see the header) */
+void game::roles::buildings::CManakopterHallRole::Dump(msvc6::OStream &os)
+{
+    game::roles::IBuildingRole::Dump(os);
+    os << ' '; os << 3u; os << ' ';
+    os << ' '; os << static_cast<int>(field188); os << ' ';
+    os << ' '; os << static_cast<int>(field18C); os << ' ';
+    os << ' '; os << static_cast<int>(field190); os << ' ';
+    os << ' '; os << static_cast<int>(field194); os << ' ';
+    os << ' '; os << static_cast<int>(field17C); os << ' ';
+    os << ' '; os << static_cast<int>(counter180); os << ' ';
+    os << ' '; os << static_cast<int>(counter184); os << ' ';
+}
+
+void CC_THISCALL S4R_CManakopterHallRole_Dump(game::roles::buildings::CManakopterHallRole *self, void *stream)
+{
+    self->Dump(*(msvc6::OStream *)stream);
     S4R_NO_TAIL_JUMP();
 }

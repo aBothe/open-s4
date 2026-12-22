@@ -13,6 +13,7 @@
    Not rebuilt yet (original code): the constructor body 0x45D1A0 (exception frame and a stream read), 0x45D530 (called by address),
    and the other secondary slots. The other slots are the soldier's functions (CSoldierRole.cpp). */
 #include "s4.h"
+#include "game/roles/settlers/CShamanRole.hpp"
 #include "game/EntityConstants.hpp"
 #include "game/roles/settlers/CSquadLeaderRole.hpp"
 #include "game/objects/MovingEntity.hpp"
@@ -76,7 +77,6 @@ CSquadLeaderRole &CSquadLeaderRole::Load(msvc6::IStream &stream)
 }
 
 /* the walk start of the soldier code (hooked as CShamanRole::BeginWalk), called by its address with this as the role */
-#define ORIG_45B7D0 ((void (CC_THISCALL *)(void *, game::simulation::ObjectBase *))0x0045B7D0)
 /* the soldier's shared function that 0x45D340 calls first (thiscall, one argument, ret 4; called by address) */
 #define ORIG_45B8C0 ((void (CC_THISCALL *)(void *, game::simulation::ObjectBase *))0x0045B8C0)
 
@@ -84,7 +84,7 @@ CSquadLeaderRole &CSquadLeaderRole::Load(msvc6::IStream &stream)
    still this), then +0x70 = -1 and +0x64, +0x68, +0x6C = 0. */
 void CSquadLeaderRole::BeginWalk(game::simulation::ObjectBase *settler)
 {
-    ORIG_45B7D0(this, settler);
+    reinterpret_cast<CShamanRole *>(this)->BeginWalk(settler);    /* 0x45B7D0, shared code */
     field70 = -1;
     field64 = 0;
     field68 = 0;

@@ -7,7 +7,7 @@
    slot 7 (0x41CD10), slot 8 (0x41CD20), slot 9 (0x41C630, the attach, which does not call the interface attach), slot 12
    (0x41CB90), slot 13 (0x41CBE0), slot 16 (0x41C9B0), slot 17 (0x41CA00), the scalar deleting destructor (slot 19, 0x41C4B0)
    slots 2 (0x41C780), 3 (0x41C830), 10 (0x41C660), 14 (0x41CC50), 15 (0x41C950) and 18 (0x41CA50), and the three helpers.
-   Not rebuilt: the save (slot 1, 0x41C5A0) and the load constructor (0x41C4E0). Slot 11 is the shared base step of the piles
+   Also rebuilt: the debug dump (slot 1, 0x41C5A0, Dump). Not rebuilt: the load constructor (0x41C4E0). Slot 11 is the shared base step of the piles
    (0x4193C0). */
 #ifndef S4R_CTRADEPILEROLE_HPP
 #define S4R_CTRADEPILEROLE_HPP
@@ -129,6 +129,10 @@ public:
     /* 0x41CDA0 (thiscall, no arguments; ret 0): the field at +0x10 (field10, cleared by the constructor) */
     uint32_t Field10();
 
+    /* 0x41C5A0 (thiscall, one argument: the stream; ret 4; virtual slot 1): the debug dump. IPileRole::Dump, then ' ' 2 ' ', then
+       state, counter and field10 as int, each between spaces */
+    void Dump(msvc6::OStream &os);
+
     /* the bytes after the IPileRole part (its 6 bytes) */
     char     pad6[2];
     uint32_t state;      /* +0x08: the trade state (State); 0 after the constructor and the attach, 1 to 4 in use */
@@ -174,5 +178,6 @@ uint32_t CC_THISCALL S4R_CTradePileRole_State(game::roles::piles::CTradePileRole
 uint32_t CC_THISCALL S4R_CTradePileRole_Counter(game::roles::piles::CTradePileRole *self);
 void CC_THISCALL S4R_CTradePileRole_SetCounter(game::roles::piles::CTradePileRole *self, uint32_t value);
 uint32_t CC_THISCALL S4R_CTradePileRole_Field10(game::roles::piles::CTradePileRole *self); /* 0x41CDA0 */
+void CC_THISCALL S4R_CTradePileRole_Dump(game::roles::piles::CTradePileRole *self, void *stream); /* 0x41C5A0 */
 
 #endif

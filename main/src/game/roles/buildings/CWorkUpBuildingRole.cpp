@@ -1,7 +1,7 @@
 /* CWorkUpBuildingRole.cpp - CWorkUpBuildingRole (CWorkUpBuildingRole.hpp): 0x425610 (TypeId), 0x425620 (ScalarDeleting), 0x41CF40
    (DestroyBody), 0x425600 (Kind), 0x444030 (SetTableEntry), 0x41CF20 and 0x4449D0 (ReturnTrue, ReturnTrue11), 0x444340 (NoOp),
    0x41CF30 (NoOp23), 0x444730 and 0x4446A0 (FindIdSlot13, FindIdSlot14), 0x444970 (SetFlag10ForAll), 0x444500 (Slot5).
-   Not rebuilt (original code): the debug dump 0x443F40, slot 3 0x444350, slot 6 0x444070, slot 19 0x4441F0,
+   The debug dump 0x443F40 (Dump) is rebuilt too. Not rebuilt (original code): slot 3 0x444350, slot 6 0x444070, slot 19 0x4441F0,
    slot 22 0x444790 (see the header). */
 #include "s4.h"
 #include "msvc6.h"
@@ -336,4 +336,33 @@ CC_THISCALL bool S4R_CWorkUpBuildingRole_AllIdsAmountAboveByte46(game::roles::bu
     const bool result = self->AllIdsAmountAboveByte46(unused);
     S4R_NO_TAIL_JUMP();
     return result;
+}
+
+/* the count of a uint16 list as the original computes it: 0 for a null begin, else (end - begin) shifted right by one (signed) */
+static uint32_t WorkUpListCount(const uint16_t *begin, const uint16_t *end)
+{
+    if (begin == nullptr)
+        return 0;
+    const int32_t bytes = static_cast<int32_t>(reinterpret_cast<uintptr_t>(end) - reinterpret_cast<uintptr_t>(begin));
+    return static_cast<uint32_t>(bytes >> 1);
+}
+
+/* 0x443F40 (thiscall, one argument: the stream; ret 4): virtual slot 1, the debug dump (see the header) */
+void game::roles::buildings::CWorkUpBuildingRole::Dump(msvc6::OStream &os)
+{
+    game::roles::IBuildingRole::Dump(os);
+    os << ' '; os << 2u; os << ' ';
+    os << ' '; os << static_cast<int>(byte17C); os << ' ';
+    os << ' '; os << word17E; os << ' ';
+    const uint32_t count = WorkUpListCount(idsBegin, idsEnd);
+    os << ' '; os << static_cast<unsigned>(count); os << ' ';
+    for (uint32_t i = 0; i < count; ++i) {
+        os << ' '; os << idsBegin[i]; os << ' ';
+    }
+}
+
+void CC_THISCALL S4R_CWorkUpBuildingRole_Dump(game::roles::buildings::CWorkUpBuildingRole *self, void *stream)
+{
+    self->Dump(*(msvc6::OStream *)stream);
+    S4R_NO_TAIL_JUMP();
 }

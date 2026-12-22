@@ -1,6 +1,6 @@
 /* game/objects/CCatapult.hpp - the catapult base (RTTI CCatapult, primary vtable 0x5C9D58, derived from CVehicle; the mixin
    sub-object at +0xB0 is CCatapultMixin, vtable 0x5C9D40). The target index is the dword at +0xCC (the mixin reads it as
-   mixin+0x1C). PARTIAL: the virtual slots 2, 3, 5, 27, 31, 33, 34, 35, 36, 47, 56 and 57 are rebuilt here; slot 1 (a debug print) and the
+   mixin+0x1C). PARTIAL: the virtual slots 2, 3, 5, 27, 31, 33, 34, 35, 36, 47, 56 and 57 are rebuilt here; slot 1 (the debug dump, 0x463940) and the
    rest of the class are not. */
 #ifndef S4R_CCATAPULT_HPP
 #define S4R_CCATAPULT_HPP
@@ -9,6 +9,8 @@
 #include "game/tasks/CEntityEvent.hpp"
 #include "game/objects/CVehicle.hpp"
 #include "game/objects/CCatapultMixin.hpp"
+
+namespace msvc6 { class OStream; }
 
 namespace game::simulation {
 
@@ -125,6 +127,10 @@ public:
        event 9, type 0, data0 = the word at +8 of this, data1, data2 = 0}, which goes to the object's virtual slot 20. Last, the
        target index at +0xCC is cleared. The name is a guess. The meaning of the dword at +0xA8 is not known. */
     void Slot56(uint32_t objectId);
+    /* 0x463940 (thiscall, one argument: the stream; ret 4; virtual slot 1): the debug dump. The wheeler record (CWheeler::Write,
+       0x46E030, called on this), then ' ' 1 ' ', then the mixin's byte at +0xC8 (bool), the target index at +0xCC and the dword
+       at +0xD0 (ints), each as ' ' value ' '. */
+    void Dump(msvc6::OStream &os);
 
     uint32_t packedA4;         /* +0xA4: as CCart::packedA4 (the shared slot 56 writes it) */
     uint32_t objectIdA8;       /* +0xA8: as CCart::objectIdA8 */
@@ -157,5 +163,7 @@ void CC_THISCALL S4R_CCatapult_Slot36(game::simulation::CCatapult *self);
 void CC_THISCALL S4R_CCatapult_Slot33(game::simulation::CCatapult *self, uint32_t unusedA, uint32_t factor);
 void CC_THISCALL S4R_CCatapult_ConvertEventIntoGoal(game::simulation::CCatapult *self, game::tasks::CEntityEvent *entityEvent);
 void CC_THISCALL S4R_CCatapult_Slot56(game::simulation::CCatapult *self, uint32_t objectId);
+
+void CC_THISCALL S4R_CCatapult_Dump(game::simulation::CCatapult *self, void *stream); /* 0x463940 (thiscall, ret 4) */
 
 #endif

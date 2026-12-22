@@ -286,11 +286,11 @@ void game::simulation::CTree::Dump(msvc6::OStream &os)
 {
     CDecoObject *deco = reinterpret_cast<CDecoObject *>(this);
     deco->SaveInterface(os);
-    os.OutSpace(); os << 1u; os.OutSpace();
-    os.OutSpace(); os.OutBoolByte(deco->flag48); os.OutSpace();
-    os.OutSpace(); os << static_cast<int>(deco->flag49); os.OutSpace();
-    os.OutSpace(); os << static_cast<int>(deco->byte4A); os.OutSpace();
-    os.OutSpace(); os << *reinterpret_cast<int32_t *>(&deco->word4C); os.OutSpace();
+    os << ' '; os << 1u; os << ' ';
+    os << ' '; os.OutBoolByte(deco->flag48); os << ' ';
+    os << ' '; os << static_cast<int>(deco->flag49); os << ' ';
+    os << ' '; os << static_cast<int>(deco->byte4A); os << ' ';
+    os << ' '; os << *reinterpret_cast<int32_t *>(&deco->word4C); os << ' ';
 }
 
 void CC_THISCALL S4R_CTree_Dump(game::simulation::CTree *self, void *stream)

@@ -7,13 +7,17 @@
    Rebuilt here: slot 2 (0x41BF50, the family base, FamilyListStep), slot 4 (0x4193E0, the base step of the four normal pile
    classes), slot 5 (0x41BEF0, UnlistWhenEmpty), slot 6 (0x41BF20, ListWhenFlagged), slot 9 (0x41BFB0, the attach),
    slot 3 (0x41BF80, RemoveWhenEmpty), slot 14 (0x41C020, ReseatInCellList), slot 18 (0x419400) and slot 19 (0x419410,
-   the scalar deleting destructor). The rest: see IPileRole.cpp. */
+   the scalar deleting destructor), and slot 1 (0x41BE90, Dump, the debug dump). The rest: see IPileRole.cpp. */
 #ifndef S4R_IPILEROLE_HPP
 #define S4R_IPILEROLE_HPP
 
 #include "msvc6.h"
 
 /* IPileRole.cpp */
+
+namespace msvc6 {
+class OStream;
+}
 
 namespace game {
 namespace simulation {
@@ -79,6 +83,11 @@ public:
        Each stores the vptr only; the four pile constructors (base parts of the derived pile roles) call them. */
     void SetVtableOnly();
 
+    /* 0x41BE90 (thiscall, one argument: the stream; ret 4; virtual slot 1): the debug dump. The stamp (0x408740: ' ', the
+       slot 0 value, ' '), then ' ' 1 ' ', then ' ' and the word at +0x04 as an unsigned short and ' '. The derived pile roles
+       call it first. The original leaves the stream in eax; no caller reads it. */
+    void Dump(msvc6::OStream &os);
+
     /* +0x00: the vtable (kVtable); not a C++ member here, the layout of the original is kept */
     char     pad0[4];
     /* +0x04: a word of the role that the save (slot 1, 0x41BE90) writes as text and the load (0x41BE40) reads back;
@@ -97,6 +106,7 @@ void CC_THISCALL S4R_IPileRole_Attach(game::roles::IPileRole *self, game::simula
 uint8_t CC_THISCALL S4R_IPileRole_Slot18Query(game::roles::IPileRole *self, void *a, void *b);
 game::roles::IPileRole *CC_THISCALL S4R_IPileRole_ScalarDeleting(game::roles::IPileRole *self, uint8_t flags);
 void CC_THISCALL S4R_IPileRole_SetVtableOnly(game::roles::IPileRole *self);
+void CC_THISCALL S4R_IPileRole_Dump(game::roles::IPileRole *self, void *stream); /* 0x41BE90 */
 
 void CC_THISCALL S4R_IPileRole_NoOpSlot7(game::roles::IPileRole *self, int32_t unused); /* 0x4193A0 */
 void CC_THISCALL S4R_IPileRole_NoOpSlot10(game::roles::IPileRole *self, int32_t unused); /* 0x4193F0 */

@@ -9,6 +9,8 @@
  * CMemStream.cpp - the buffered memory stream of the save files; see CMemStream.hpp.
  */
 #include "s4.h"
+#include "io/FileCommon.hpp"
+#include "CS4InvalidMapException.hpp"
 #include "io/stream/CMemStream.hpp"
 #include "util/Adler32.hpp"
 
@@ -20,8 +22,6 @@ namespace stream {
 #define STREAM_VTABLE ((void *)0x005C1E90)
 #define STREAM_DEFAULT_BYTES ((void *)0x00408400)
 #define STREAM_DEFAULT_DWORD ((void *)0x00408450)
-#define ORIG_STREAM_GROW   ((void (CC_THISCALL *)(void *))0x00404200)
-#define ORIG_STREAM_THROW  ((void (CC_CDECL *)(void *, const void *))0x005B0280)
 #define STREAM_EXC_INFO    ((const void *)0x0060C650)
 #define LIB_FREE           ((void (CC_CDECL *)(void *))0x005AFEF6)
 #define LIB_NEW            ((void *(CC_CDECL *)(size_t))0x005B0242)
@@ -30,8 +30,8 @@ namespace stream {
 static __attribute__((noinline)) void Overflow()
 {
     unsigned char ex[0x100];
-    ORIG_STREAM_GROW(ex);
-    ORIG_STREAM_THROW(ex, STREAM_EXC_INFO);
+    reinterpret_cast<CS4InvalidMapException *>(ex)->SetVtableOnlyReturnThis();
+    game_CxxThrowException(ex, STREAM_EXC_INFO);
 }
 
 /* 0x408100 */

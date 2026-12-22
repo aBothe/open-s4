@@ -20,8 +20,6 @@
 #define PRODUCTION_VERSION     1                                          /* the version value of the save text (and of the stream constructor) */
 
 /* original functions still called (their stack cleanup as in the disassembly) */
-#define ORIG_FAMILY_STEP       ((void (CC_THISCALL *)(void *, void *, int))0x0041BF50)    /* IPileRole's slot 2, the family base (ret 8) */
-#define ORIG_STAT_ADD          ((void (CC_THISCALL *)(void *, unsigned, int, int))0x004B8F80) /* the statistics add (thiscall, three args; ret 0xC) */
 #define ORIG_PRODUCE_TARGET    ((void (CC_THISCALL *)(void *, void *))0x0049D980)         /* the target object's produce (thiscall; ret 4) */
 
 namespace game {
@@ -50,13 +48,13 @@ void CProductionPileRole::Save(msvc6::OStream &stream)
    statistics of the pile's cell are added: the kind of the cell's object (record low nibble), the pile's slot 15 value and the count. */
 void CProductionPileRole::CountStatistics(game::simulation::CPile *pile, int count)
 {
-    ORIG_FAMILY_STEP(this, pile, count);
+    game::roles::IPileRole::FamilyListStep(pile, count);
     if (count > 0) {
         unsigned cell = S4R_ObjectBase_CellIndex(reinterpret_cast<game::simulation::ObjectBase *>(pile));
         unsigned id = game::map::Landscape::Get().TerritoryIndex()[cell];
         unsigned owner = ::game::map::TileRecord::At(id).OwningPlayer();
         int value = ((int (CC_THISCALL *)(void *))VFUNC(pile, 15))(pile);
-        ORIG_STAT_ADD(&game::statistics::CStatistic::Instance(), owner, value, count);
+        game::statistics::CStatistic::Instance().AddToSlot(owner, value, count);
     }
 }
 

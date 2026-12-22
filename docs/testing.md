@@ -46,3 +46,9 @@ Speed: with `S4REBUILD_TICKMS=10`, a test mission runs about 58 ticks per second
 The entries of `kHooks` with `assumedUnused` set (`true` as last field, 607 of them) are original functions that the static analysis of the callers found unused (no call, vtable or data reference in the original code). Each has a trampoline that logs `ASSUMED UNUSED HOOK CALLED` at its first call and counts the calls. The counts are logged at detach as `assumed unused hook called N times` and in the summary `assumed unused hooks: N in the table, M called in this run`. The rebuilt function still runs, and nothing is shown on screen.
 
 Each run is a statistic of its own path: a function not called in one run is not proven unused, and a called one is a hook that the analysis missed (its callers must be found, or the hook kept). A menu-start run called 3 of the 607 (the three `CAStar64` constructors).
+
+## Debug dumps (emulator)
+
+`python -I tools\test\dump_diff.py` runs every rebuilt debug dump (vtable slot 1) on a fake object, once as the original
+and once rebuilt, and compares what reaches the stream operators. It needs `pefile` and `unicorn`; no game is started. The game
+tests do not reach these functions. A new dump needs an entry in `FIXTURES` that builds what it dereferences.

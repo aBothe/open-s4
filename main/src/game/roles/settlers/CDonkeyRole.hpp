@@ -10,6 +10,7 @@
 #define S4R_CDONKEYROLE_HPP
 
 #include "msvc6.h"
+#include "msvc6_stream.h"
 #include "game/objects/ObjectBase.hpp"
 #include "game/roles/ISettlerRole.hpp"
 #include "game/roles/settlers/DonkeyTableEntry.hpp"
@@ -62,6 +63,14 @@ public:
        the ISettlerRole vtable 0x5C67A8 at +0x00 (the base destructor body 0x448100), then deletes the object when bit 0 of
        the flags is set. */
     CDonkeyRole *DeletingDestructor(uint32_t flags);
+
+    /* 0x4482F0 (thiscall, one argument: the stream; ret 4; virtual slot 1): the debug dump. The base dump 0x458920 (ISettlerRole,
+       not rebuilt, called by address) runs first; then ' ' 5 ' ', ' ' the byte +0x2C (int) ' ', the bytes +0x2D, +0x2E and +0x2F
+       (bool, as the byte's low bit set) ' ' each, the dwords +0x30, +0x34, +0x38, +0x3C, +0x40 and +0x44 (int), the byte +0x48
+       (int), the words +0x4A and +0x4C (16 bits), then for the two table entries (+0x54, +0x60) their first dword, the dword
+       +0x04 and the dword 8 bytes before that (+0x50 for the first, the first entry's +0x08 for the second), then the byte +0x68
+       (bool), the dwords +0x6C and +0x74 (int) and the byte +0x78 (bool). */
+    void Dump(msvc6::OStream &stream);
 
     /* 0x448D00 (thiscall, no arguments; ret 0; returns a bool): true when the first dword of one of the two 12-byte entries
        of the table at +0x54 is not zero (the entries at +0x54 and +0x60). Called by the check of slot 17 (0x4485E0). */
@@ -143,5 +152,6 @@ void CC_THISCALL S4R_CDonkeyRole_QueueStep(game::roles::settlers::CDonkeyRole *s
 void CC_THISCALL S4R_CDonkeyRole_JobStep(game::roles::settlers::CDonkeyRole *self, game::simulation::ObjectBase *settler); /* 0x4486A0, ret 4 */
 void CC_THISCALL S4R_CDonkeyRole_LogicUpdate(game::roles::settlers::CDonkeyRole *self, game::simulation::ObjectBase *settler); /* 0x448850, ret 4 */
 int32_t CC_THISCALL S4R_CDonkeyRole_CheckTarget(game::roles::settlers::CDonkeyRole *self, int32_t unused); /* 0x4485E0, ret 4 */
+void CC_THISCALL S4R_CDonkeyRole_Dump(game::roles::settlers::CDonkeyRole *self, void *stream); /* 0x4482F0, ret 4 */
 
 #endif

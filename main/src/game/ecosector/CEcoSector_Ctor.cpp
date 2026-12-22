@@ -20,6 +20,7 @@
  *    calls 0x49E120 with this+0x230, which is the sub-object's own member +4 (see CEcoSector_Dtor.cpp).
  */
 #include "game/CPlayerManager.hpp"
+#include "util/ByteRanges.hpp"
 #include "s4.h"
 #include "game/ecosector/CEcoSector_Ctor.hpp"
 #include "game/ecosector/CEcoSectorManager.hpp"
@@ -165,8 +166,6 @@ static_assert(offsetof(S4R_EcoSectorCtorLayout, zero3B8) == 0x3B8, "CEcoSector l
 #define ORIG_4775A0_VecErase   ((void (CC_THISCALL *)(void *, uint32_t, uint32_t))0x004775A0)
 #define ORIG_423B60_ByteInsert ((uint32_t (CC_THISCALL *)(void *, uint32_t, uint32_t, const void *))0x00423B60)
 #define ORIG_423B50_RangeDestroy ((void (CC_THISCALL *)(void *, uint32_t, uint32_t))0x00423B50)
-#define ORIG_49E800_ByteCopy   ((uint32_t (CC_STDCALL *)(uint32_t, uint32_t, uint32_t))0x0049E800)
-#define ORIG_49E830_ByteFill   ((uint32_t (CC_STDCALL *)(uint32_t, uint32_t, uint32_t))0x0049E830)
 
 /* the registry object (ecx of 0x4A0080) and the global byte table at 0x79483C (stride 12) */
 #define S4R_ECO_GLOBAL_TBL 0x0079483Cu
@@ -200,8 +199,8 @@ void ByteAppend1(S4R_EcoCtorVector *v, uint8_t value)
     uint8_t tmp = value;                                          /* 0x497A89 / 0x497BF3: the value byte */
     const uint32_t pos = v->end;
     if (v->capacity - v->end >= 1) {                              /* 0x497A94 / 0x497BE5 side: room left */
-        ORIG_49E800_ByteCopy(pos, pos, pos + 1);                  /* 0x497B6A: empty range (no bytes) */
-        ORIG_49E830_ByteFill(pos, 1, (uint32_t)(uintptr_t)&tmp);  /* 0x497B77 */
+        util::CopyBytes(pos, pos, pos + 1);                  /* 0x497B6A: empty range (no bytes) */
+        util::FillBytes(pos, 1, (uint32_t)(uintptr_t)&tmp);  /* 0x497B77 */
         v->end = pos + 1;                                         /* 0x497BE5 (inc [end]) */
         return;
     }
@@ -214,9 +213,9 @@ void ByteAppend1(S4R_EcoCtorVector *v, uint8_t value)
     if (newCount < 0)
         newCount = 0;
     const uint32_t newBuf = (uint32_t)(uintptr_t)game_new((size_t)newCount);  /* 0x497AC6: operator new */
-    const uint32_t p = ORIG_49E800_ByteCopy(oldBegin, oldEnd, newBuf);       /* copy the old bytes */
-    ORIG_49E830_ByteFill(p, 1, (uint32_t)(uintptr_t)&tmp);                   /* the new byte at p */
-    ORIG_49E800_ByteCopy(oldEnd, v->end, p + 1);                             /* the suffix (empty) */
+    const uint32_t p = util::CopyBytes(oldBegin, oldEnd, newBuf);       /* copy the old bytes */
+    util::FillBytes(p, 1, (uint32_t)(uintptr_t)&tmp);                   /* the new byte at p */
+    util::CopyBytes(oldEnd, v->end, p + 1);                             /* the suffix (empty) */
     ORIG_423B50_RangeDestroy(v, oldBegin, v->end);                           /* 0x497B16: no-op */
     game_delete((void *)(uintptr_t)oldBegin);                               /* 0x497B1F */
     v->capacity = newBuf + (uint32_t)newCount;

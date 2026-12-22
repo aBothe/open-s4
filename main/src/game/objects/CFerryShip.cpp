@@ -5,6 +5,7 @@
  * The ship step 0x467600 is called at its original address (not rebuilt yet). The state word at +0x14 is read after
  * the step, as in the original. The frame byte goes to 0x732CAC; the returned address is 0x732C98.
  */
+#include "msvc6_stream.h"
 #include "game/objects/CFerryShip.hpp"
 #include "game/objects/DrawRecordConstants.hpp"
 #include "game/simulation/CObjectList.hpp"
@@ -320,5 +321,35 @@ void game::simulation::CFerryShip::ProcessEntries()
 void CC_THISCALL S4R_CFerryShip_ProcessEntries(game::simulation::CFerryShip *self)
 {
     self->ProcessEntries();
+    S4R_NO_TAIL_JUMP();
+}
+
+/* 0x465110 (thiscall, one argument: the stream; ret 4; virtual slot 1): the debug dump (see CFerryShip.hpp). The count is the
+   low byte of (last - first) / 24 in the original, so a vector of 256 or more entries writes only the low byte; that is kept. */
+void game::simulation::CFerryShip::Dump(msvc6::OStream &os)
+{
+    CShip::Write(os);
+    os << ' ' << 1u << ' ' << ' ' << static_cast<int>(dwordC0) << ' ' << ' ' << static_cast<int>(dwordC4) << ' '
+       << ' ' << static_cast<int>(dwordCC) << ' ' << ' ' << static_cast<int>(dwordD0) << ' ';
+
+    const int32_t span = static_cast<int32_t>(reinterpret_cast<uintptr_t>(entries.last) - reinterpret_cast<uintptr_t>(entries.first));
+    const uint8_t count = entries.first ? static_cast<uint8_t>(span / 24) : 0;
+    os << ' ' << static_cast<int>(count) << ' ';
+
+    for (uint32_t i = 0; i < count; ++i) {
+        const FerryEntry &e = entries.first[i];
+        os << ' ' << static_cast<int>(e.subkind) << ' ' << ' ' << e.count << ' ' << ' ' << static_cast<int>(e.objectId) << ' '
+           << ' ' << static_cast<int>(e.packed) << ' ';
+        os << ' ';
+        os.OutBoolByte(e.marked) << ' ';
+        os << ' ' << static_cast<int>(e.kind) << ' ';
+        os << ' ';
+        os.OutBoolByte(e.flag) << ' ';
+    }
+}
+
+void CC_THISCALL S4R_CFerryShip_Dump(game::simulation::CFerryShip *self, void *stream)
+{
+    self->Dump(*(msvc6::OStream *)stream);
     S4R_NO_TAIL_JUMP();
 }

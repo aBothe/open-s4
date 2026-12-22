@@ -166,7 +166,7 @@ void game::simulation::CStone::Dump(msvc6::OStream &os)
 {
     CDecoObject *deco = reinterpret_cast<CDecoObject *>(this);
     deco->SaveInterface(os);
-    os.OutSpace(); os << 1u; os.OutSpace();
+    os << ' '; os << 1u; os << ' ';
 }
 
 void CC_THISCALL S4R_CStone_Dump(game::simulation::CStone *self, void *stream)

@@ -28,17 +28,15 @@ using game::simulation::ObjectFlags;
 /* game globals and original functions */
 #define RESIDENCE_TYPE_ID    GAME_VAR(int, 0x00629220)              /* the role's type id (slot 0) */
 #define RESIDENCE_KIND       0xE
-#define ORIG_ROLE_BASE_INIT  ((void (CC_THISCALL *)(void *, void *))0x0042A160)              /* thiscall(role, object), ret 4 */                                     /* the residence's kind number (slot 28) */
 
 /* 0x457F10 (thiscall on the settler manager; the x and y arguments by pointer, in and out, then the sector; ret 0xC; bool): finds
    a free cell near (x, y) for the sector. Not rebuilt yet. */
-#define ORIG_SETTLER_FIND_CELL ((bool (CC_THISCALL *)(void *, int *, int *, int))0x00457F10)
 /* 0x4B91A0 (thiscall on the statistics object at 0x795938; arguments (group, 1); ret 8): one step of the group's statistic.
    Not rebuilt yet. */
-#define ORIG_STATISTIC_STEP ((void (CC_THISCALL *)(void *, int, int))0x004B91A0)
 
 /* the building type table: 0x350-byte entries; the index is 83 * (the low nibble of +0x20) + the word at +0x0C */
 
+#define ORIG_SETTLER_FIND_CELL ((bool (CC_THISCALL *)(void *, int *, int *, int))0x00457F10)
 namespace game {
 namespace roles {
 namespace buildings {
@@ -215,7 +213,7 @@ CC_THISCALL uint8_t S4R_CResidenceBuildingRole_SubtractLimitFromStatistic(game::
    bit 0x200 is set; the object registers for a logic update (0x1F) while the counter is below the limit. */
 void game::roles::buildings::CResidenceBuildingRole::Start(game::simulation::ObjectBase *obj)
 {
-    ORIG_ROLE_BASE_INIT(this, obj);
+    RoleBaseInit(this, obj);
     active = 3;
     int32_t limit = EntryLimit(typeEntry);
     int group = obj->byte20 >> 4;
@@ -296,7 +294,7 @@ void game::roles::buildings::CResidenceBuildingRole::RunState(game::simulation::
                 static_cast<uint32_t>(kind), 0);
             if (static_cast<int32_t>(id) > 0)
             {
-                ORIG_STATISTIC_STEP(&game::statistics::CStatistic::Instance(), group, 1);
+                game::statistics::CStatistic::Instance().CountPlayerSlot(group, 1);
                 count = static_cast<uint8_t>(count + 1);
                 if (static_cast<int32_t>(count) >= limit)
                 {

@@ -2,6 +2,7 @@
    0x41BFB0 (slot 9), 0x419400 (slot 18), 0x419410 (slot 19) */
 #include "s4.h"
 #include "StoreVtable.hpp"
+#include "msvc6_stream.h"
 #include "game/EntityConstants.hpp"
 #include "game/roles/IPileRole.hpp"
 #include "game/objects/CPile.hpp"
@@ -243,6 +244,23 @@ void game::roles::IPileRole::NoOpSlot11(int32_t first, int32_t second)
 void CC_THISCALL S4R_IPileRole_NoOpSlot11(game::roles::IPileRole *self, int32_t first, int32_t second)
 {
     self->NoOpSlot11(first, second);
+    S4R_NO_TAIL_JUMP();
+}
+
+/* 0x41BE90 (thiscall, one argument: the stream; ret 4; virtual slot 1): the debug dump. The stamp is the shared 0x408740
+   (ObjectBase::WriteStamp's code: ' ', the value of this's slot 0, ' '); it is called by address, as this object is not an
+   ObjectBase. Then ' ' 1 ' ', then ' ' and the word at +0x04 as an unsigned short, then ' '. The original leaves the stream in
+   eax; the callers do not read it, so the hook is void. */
+void game::roles::IPileRole::Dump(msvc6::OStream &os)
+{
+    ((void (CC_THISCALL *)(void *, void *))0x00408740)(this, &os);
+    os << ' '; os << 1u; os << ' ';
+    os << ' '; os << savedWord; os << ' ';
+}
+
+void CC_THISCALL S4R_IPileRole_Dump(game::roles::IPileRole *self, void *stream)
+{
+    self->Dump(*(msvc6::OStream *)stream);
     S4R_NO_TAIL_JUMP();
 }
 

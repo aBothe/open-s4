@@ -3,13 +3,13 @@
  * @brief CPile (namespace game::simulation, a subtype of ObjectBase through the IAnimatedEntity part 0x5C2530; vtable 0x5C3A80; kind 0x10)
  * @details
  *   `src/game/objects/CPile.cpp` (with `CPile.hpp`, `EntityConstants.hpp`, `EntityLoad.hpp`)
- *   the creation constructor 0x419AD0 (eleven arguments, ret 0x2C; base construct, the record fields, the sub-object 0x41BBF0, the cell words, the statistics 0x41AAE0, the role's slot 9), the load constructor 0x419D30 (base load, the sub-object load 0x41BC40, the version 1 check, eleven values read as shorts and a bool, the role from the factory 0x41B4D0 by the byte at +0x48), the destructor body 0x419C70 (the owned role's slot 19 with 1, the CEntityEvent records, ObjectBase::Destruct), the scalar deleting destructor 0x419C50 (slot 2) and the pile pool's free 0x41A0F0 (pool 0x68CF60, util::BlockPool), the amount helpers AddAmount 0x41A500 (the house worker's call) and CountAmount 0x41AAE0, with their nested CEcoSector::AddStock 0x49DA10 (CEcoSector.cpp) and CStatistic::Add 0x4B8E30 and Subtract 0x4B8EA0 (CStatistic.cpp). The version error is the invalid-map exception (vtable 0x5C1B88, info 0x60C650) through `EntityLoad.hpp`, shared with CBuilding. Still original: the Save (slot 1, 0x419EF0, a debug dump), the getter (slot 0, 0x419C40, returns the global 0x627750), the sub-object at +0x5C (0x41BBF0, 0x41BC40, 0x41BCF0; class not known), the role factory 0x41B4D0 (the roles family), the cell helper 0x401C40 and the cell index 0x472930 (map), the zeroing 0x588910 (the pool's debug check), and the other vtable slots (3 to 24). Checked: build, checkrets (1159 hooks, 0 mismatches), Romans 1 seed trace identical with the five hooks left out (7 of 7 lines), a mutant (position + 1 in the constructor) differs in all 7 lines, a temporary hit log in Romans 1 (70 piles constructed, 70 destructor bodies and 70 pool frees at the end of the mission, amounts 0 to 8), a save of Romans 1 (`savetest.ps1 -Name saveP`) loaded back (`loadtest.ps1 -Save saveP`): the load constructor ran 70 times with no exception line; the random map (`random-map.ps1`) starts and renders (the screenshot shows terrain, settlers and buildings). Not checked: whether the owned role's slot 19 ran (no log line in the role path), the version error path (no bad save made), and the pile role's own slots (the roles family).
+ *   the creation constructor 0x419AD0 (eleven arguments, ret 0x2C; base construct, the record fields, the sub-object 0x41BBF0, the cell words, the statistics 0x41AAE0, the role's slot 9), the load constructor 0x419D30 (base load, the sub-object load 0x41BC40, the version 1 check, eleven values read as shorts and a bool, the role from the factory 0x41B4D0 by the byte at +0x48), the destructor body 0x419C70 (the owned role's slot 19 with 1, the CEntityEvent records, ObjectBase::Destruct), the scalar deleting destructor 0x419C50 (slot 2) and the pile pool's free 0x41A0F0 (pool 0x68CF60, util::BlockPool), the amount helpers AddAmount 0x41A500 (the house worker's call) and CountAmount 0x41AAE0, with their nested CEcoSector::AddStock 0x49DA10 (CEcoSector.cpp) and CStatistic::Add 0x4B8E30 and Subtract 0x4B8EA0 (CStatistic.cpp). The version error is the invalid-map exception (vtable 0x5C1B88, info 0x60C650) through `EntityLoad.hpp`, shared with CBuilding. Still original: the getter (slot 0, 0x419C40, returns the global 0x627750), the sub-object at +0x5C (0x41BBF0, 0x41BC40, 0x41BCF0; class not known), the role factory 0x41B4D0 (the roles family), the cell helper 0x401C40 and the cell index 0x472930 (map), the zeroing 0x588910 (the pool's debug check), and the other vtable slots (3 to 24). Checked: build, checkrets (1159 hooks, 0 mismatches), Romans 1 seed trace identical with the five hooks left out (7 of 7 lines), a mutant (position + 1 in the constructor) differs in all 7 lines, a temporary hit log in Romans 1 (70 piles constructed, 70 destructor bodies and 70 pool frees at the end of the mission, amounts 0 to 8), a save of Romans 1 (`savetest.ps1 -Name saveP`) loaded back (`loadtest.ps1 -Save saveP`): the load constructor ran 70 times with no exception line; the random map (`random-map.ps1`) starts and renders (the screenshot shows terrain, settlers and buildings). Not checked: whether the owned role's slot 19 ran (no log line in the role path), the version error path (no bad save made), and the pile role's own slots (the roles family).
  */
 
 /*
  * CPile.cpp - CPile (CPile.hpp): the creation constructor 0x419AD0, the load constructor 0x419D30, the destructor body
- * 0x419C70, the scalar deleting destructor 0x419C50 (slot 2) and the pile pool's free 0x41A0F0. The save (slot 1, 0x419EF0),
- * the getter (slot 0, 0x419C40) and the helpers that the bodies call by address (see the macros below) stay original.
+ * 0x419C70, the scalar deleting destructor 0x419C50 (slot 2) and the pile pool's free 0x41A0F0. The debug dump (slot 1, 0x419EF0)
+ * is rebuilt too (Dump), the getter (slot 0, 0x419C40) and the helpers that the bodies call by address (see the macros below) stay original.
  */
 #include "game/map/TileRecord.hpp"
 #include "game/map/Landscape.hpp"
@@ -546,6 +546,28 @@ void *game::simulation::CPile::StepAndDraw()
     return reinterpret_cast<uint32_t *>(draw::kRecordBlock);
 }
 
+/* 0x419EF0 (virtual slot 1; thiscall, one argument: the stream; ret 4): the debug dump, see CPile.hpp. The base is 0x470B10
+   (the shared base save, MovingEntity::WriteBase, called by address as CBuilding does), the sub-object is 0x41BCF0 (original,
+   ecx = this + 0x5C). The role's slot 1 comes last. */
+void game::simulation::CPile::Dump(msvc6::OStream &os)
+{
+    ((void (CC_THISCALL *)(void *, void *))0x00470B10)(this, &os);
+    ((void (CC_THISCALL *)(void *, void *))0x0041BCF0)(subRecord, &os);
+    os << ' '; os << 1u; os << ' ';
+    os << ' '; os << static_cast<int>(pileKind); os << ' ';
+    os << ' '; os << static_cast<int>(amountByte); os << ' ';
+    os << ' '; os << static_cast<int>(byte46); os << ' ';
+    os << ' '; os << static_cast<int>(byte47); os << ' ';
+    os << ' '; os << static_cast<int>(roleType); os << ' ';
+    os << ' '; os << static_cast<int>(byte49); os << ' ';
+    os << ' '; os << static_cast<int>(byte4A); os << ' ';
+    os << ' '; os << static_cast<short>(word4C); os << ' ';
+    os << ' '; os << static_cast<short>(word4E); os << ' ';
+    os << ' '; os << word52; os << ' ';
+    os << ' '; os.OutBoolByte(flag50); os << ' ';
+    ((void (CC_THISCALL *)(void *, void *))VFUNC(role, 1))(role, &os);
+}
+
 /* 0x41A840 (virtual slot 27; thiscall, one argument: the event; ret 4): see CPile.hpp */
 void game::simulation::CPile::HandleRoleEvent(const CEntityEvent *entityEvent)
 {
@@ -567,5 +589,11 @@ void *CC_THISCALL S4R_CPile_StepAndDraw(game::simulation::CPile *self)
 void CC_THISCALL S4R_CPile_HandleRoleEvent(game::simulation::CPile *self, const game::tasks::CEntityEvent *entityEvent)
 {
     self->HandleRoleEvent(entityEvent);
+    S4R_NO_TAIL_JUMP();
+}
+
+void CC_THISCALL S4R_CPile_Dump(game::simulation::CPile *self, void *stream)
+{
+    self->Dump(*(msvc6::OStream *)stream);
     S4R_NO_TAIL_JUMP();
 }

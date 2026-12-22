@@ -14,9 +14,9 @@ namespace game::simulation {
 void ObjectBase::WriteStamp(msvc6::OStream &stream)
 {
     int value = ((int (CC_THISCALL *)(void *))VFUNC(this, 0))(this);
-    stream.OutSpace();
+    stream << ' ';
     stream << (unsigned)value;   /* the import at 0x5C14E4 is operator<<(unsigned int), not the int overload */
-    stream.OutSpace();
+    stream << ' ';
 }
 
 /* 0x472720 (thiscall, one argument: the stream; ret 4): virtual slot 1 */
@@ -24,15 +24,15 @@ void ObjectBase::Save(msvc6::OStream &stream)
 {
     WriteStamp(stream);
 
-    stream.OutSpace(); stream << (unsigned)(2); stream.OutSpace();         /* the record's version (2) */
-    stream.OutSpace(); stream << (uint16_t)(id); stream.OutSpace();      /* +0x08 */
-    stream.OutSpace(); stream << (uint16_t)(this->type); stream.OutSpace();  /* +0x0C */
-    stream.OutSpace(); stream << pos; stream.OutSpace();        /* +0x18 */
-    stream.OutSpace(); stream << (int)(health); stream.OutSpace();     /* +0x21 */
-    stream.OutSpace(); stream << (int)((int)kind); stream.OutSpace();       /* +0x0A */
-    stream.OutSpace(); stream << (int)(byte20); stream.OutSpace();     /* +0x20 */
-    stream.OutSpace(); stream << (int)(this->flags); stream.OutSpace();    /* +0x14 */
-    stream.OutSpace(); stream << (int)(serial); stream.OutSpace();     /* +0x04 */
+    stream << ' '; stream << (unsigned)(2); stream << ' ';         /* the record's version (2) */
+    stream << ' '; stream << (uint16_t)(id); stream << ' ';      /* +0x08 */
+    stream << ' '; stream << (uint16_t)(this->type); stream << ' ';  /* +0x0C */
+    stream << ' '; stream << pos; stream << ' ';        /* +0x18 */
+    stream << ' '; stream << (int)(health); stream << ' ';     /* +0x21 */
+    stream << ' '; stream << (int)((int)kind); stream << ' ';       /* +0x0A */
+    stream << ' '; stream << (int)(byte20); stream << ' ';     /* +0x20 */
+    stream << ' '; stream << (int)(this->flags); stream << ' ';    /* +0x14 */
+    stream << ' '; stream << (int)(serial); stream << ' ';     /* +0x04 */
 }
 
 }

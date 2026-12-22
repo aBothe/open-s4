@@ -3,9 +3,12 @@
    0x41CB90 (slot 12), 0x41CBE0 (slot 13), 0x41C9B0 (slot 16), 0x41CA00 (slot 17), 0x41C4B0 (slot 19, the scalar deleting
    destructor), 0x41CB60 (State), 0x41CB80 (Counter), 0x41CB70 (SetCounter).
    0x41C780 (slot 2), 0x41C830 (slot 3), 0x41C660 (slot 10), 0x41CC50 (slot 14), 0x41C950 (slot 15), 0x41CA50 (slot 18).
-   Not rebuilt yet (original code): the save (slot 1, 0x41C5A0) and the load constructor (0x41C4E0).
+   0x41C5A0 (slot 1, Dump: IPileRole::Dump, then ' ' 2 ' ', state, counter and field10 as int).
+   Not rebuilt yet (original code): the load constructor (0x41C4E0).
    The pile helpers 0x41A690, 0x41A6F0 and 0x41A790, the sector lookup 0x4202D0, 0x49AB10 and the object tables are the original's. */
 #include "s4.h"
+#include "game/objects/CBuilding.hpp"
+#include "msvc6_stream.h"
 #include "game/EntityConstants.hpp"
 #include "game/roles/piles/CTradePileRole.hpp"
 #include "game/roles/piles/PileConstants.hpp"
@@ -23,7 +26,6 @@ using game::simulation::CObjectList;
 #define TRADE_TYPE_ID        GAME_VAR(int, 0x00627AD8)   /* the role's type id (slot 0) */
 #define PILEROLE_DELETE_FLAG 0x01                        /* bit 0 of the scalar deleting destructor: free the block */
 
-#define ORIG_4202D0(e)        ((uint32_t (CC_THISCALL *)(void *))0x004202D0)(e)                /* ret 0; the entry is in ecx */
 #define ORIG_49AB10(s, a, b)  ((void (CC_THISCALL *)(void *, int, unsigned))0x0049AB10)(s, a, b) /* ret 8 */
 #define ORIG_49C6E0(o, a, b)  ((void (CC_THISCALL *)(void *, uint32_t, uint32_t))0x0049C6E0)(o, a, b) /* the sector object's deliver; ret 8 */
 #define ORIG_49D980(o, p)     ((void (CC_THISCALL *)(void *, void *))0x0049D980)(o, p)           /* the sector object's produce; ret 4 */
@@ -92,7 +94,7 @@ void CTradePileRole::Slot4(game::simulation::CPile *pile)
     game::simulation::ObjectBase *entry = reinterpret_cast<game::simulation::ObjectBase *>(CObjectList::Instance()[index]);
     if (entry->type != TRADE_ENTRY_KIND_WORD)
         return;
-    uint32_t sectorIndex = ORIG_4202D0(entry);
+    uint32_t sectorIndex = reinterpret_cast<game::simulation::CBuilding *>(entry)->CellRecordHighWord();
     ORIG_49AB10(reinterpret_cast<void **>(game::ecosector::CEcoSectorManager::Instance().slots)[sectorIndex], index, pile->id);
 }
 
@@ -392,6 +394,17 @@ uint32_t CTradePileRole::Field10()
     return field10;
 }
 
+/* 0x41C5A0 (thiscall, one argument: the stream; ret 4; virtual slot 1): the debug dump. The base's dump, then ' ' 2 ' ', then
+   each of the dwords state (+0x08), counter (+0x0C) and field10 (+0x10) as a signed int, each with a space before and after */
+void CTradePileRole::Dump(msvc6::OStream &os)
+{
+    IPileRole::Dump(os);
+    os << ' '; os << 2u; os << ' ';
+    os << ' '; os << static_cast<int>(state); os << ' ';
+    os << ' '; os << static_cast<int>(counter); os << ' ';
+    os << ' '; os << static_cast<int>(field10); os << ' ';
+}
+
 }
 }
 }
@@ -539,4 +552,10 @@ CC_THISCALL uint32_t S4R_CTradePileRole_Field10(game::roles::piles::CTradePileRo
     auto result = self->Field10();
     S4R_NO_TAIL_JUMP();
     return result;
+}
+
+CC_THISCALL void S4R_CTradePileRole_Dump(game::roles::piles::CTradePileRole *self, void *stream)
+{
+    self->Dump(*(msvc6::OStream *)stream);
+    S4R_NO_TAIL_JUMP();
 }

@@ -3,7 +3,7 @@
    the word at +0x04) and two padding bytes. The role has no field of its own.
    Rebuilt: TypeId (slot 0, 0x4196D0), slot 2 (0x4197A0, the table entry of the pile's word at +0x52), slot 9 (0x419740,
    the attach), slot 16 (0x419760), slot 17 (0x419780) and the scalar deleting destructor (slot 19, 0x4196E0).
-   Not rebuilt: the save (slot 1, 0x419710, stream output). Slot 4 is the shared base step (0x4193E0), not this class's. */
+   Also rebuilt: the debug dump (slot 1, 0x419710, Dump). Slot 4 is the shared base step (0x4193E0), not this class's. */
 #ifndef S4R_CBUILDINGSITEPILEROLE_HPP
 #define S4R_CBUILDINGSITEPILEROLE_HPP
 
@@ -47,6 +47,9 @@ public:
        the interface's (0x419700 stores 0x5C3708), then with bit 0 of the flags the block is freed through 0x5AFEF6. */
     CBuildingSitePileRole *ScalarDeleting(uint8_t flags);
 
+    /* 0x419710 (thiscall, one argument: the stream; ret 4; virtual slot 1): the debug dump. IPileRole::Dump, then ' ' 1 ' ' */
+    void Dump(msvc6::OStream &os);
+
     /* the 2 bytes after the IPileRole part (the IPileRole part is 6 bytes; the object is 8 bytes) */
     char pad6[2];
 };
@@ -69,5 +72,6 @@ void CC_THISCALL S4R_CBuildingSitePileRole_Attach(game::roles::piles::CBuildingS
 void CC_THISCALL S4R_CBuildingSitePileRole_Slot16(game::roles::piles::CBuildingSitePileRole *self, game::simulation::CPile *pile);
 void CC_THISCALL S4R_CBuildingSitePileRole_Slot17(game::roles::piles::CBuildingSitePileRole *self, game::simulation::CPile *pile);
 game::roles::piles::CBuildingSitePileRole *CC_THISCALL S4R_CBuildingSitePileRole_ScalarDeleting(game::roles::piles::CBuildingSitePileRole *self, uint8_t flags);
+void CC_THISCALL S4R_CBuildingSitePileRole_Dump(game::roles::piles::CBuildingSitePileRole *self, void *stream); /* 0x419710 */
 
 #endif

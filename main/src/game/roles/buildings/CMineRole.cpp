@@ -1,7 +1,7 @@
 /* CMineRole.cpp - CMineRole (CMineRole.hpp): 0x434B10 (TypeId), 0x434B30 (ScalarDeleting), 0x434B00 (Kind), 0x434F80 (SetTableEntry),
    0x434B20 and 0x435530 (ReturnTrue, ReturnTrue11), 0x434AF0 (ReturnZero), 0x435540 (EnsureOwnerTask), 0x435430 (Slot5),
    0x4352E0 (slot 3, StartObjectTask), 0x435560 (slot 14, FindIdForKey), 0x434FC0 (slot 6, Slot6).
-   The destructor body 0x434B50 is rebuilt (DtorBody); slot 6 0x434FC0 (Slot6, the setup) too. Not rebuilt (original code): the debug dump 0x434D80,
+   The destructor body 0x434B50 is rebuilt (DtorBody); slot 6 0x434FC0 (Slot6, the setup) too. The debug dump 0x434D80 (Dump) too. Not rebuilt (original code):
    slot 19 0x4351A0, slot 22 0x435CA0, slot 23 0x435880 (see the header). */
 #include "s4.h"
 #include "msvc6.h"
@@ -369,6 +369,47 @@ void CC_THISCALL S4R_CMineRole_Slot6(game::roles::buildings::CMineRole *self, ga
 void CC_THISCALL S4R_CMineRole_NoOp23(game::roles::buildings::CMineRole *self, int a, int b)
 {
     self->NoOp23(a, b);
+    S4R_NO_TAIL_JUMP();
+}
+
+/* the count of a uint16 list as the original computes it: 0 for a null begin, else (end - begin) shifted right by one (signed) */
+static uint32_t MineListCount(const uint16_t *begin, const uint16_t *end)
+{
+    if (begin == nullptr)
+        return 0;
+    const int32_t bytes = static_cast<int32_t>(reinterpret_cast<uintptr_t>(end) - reinterpret_cast<uintptr_t>(begin));
+    return static_cast<uint32_t>(bytes >> 1);
+}
+
+/* 0x434D80 (thiscall, one argument: the stream; ret 4): virtual slot 1, the debug dump (see the header) */
+void game::roles::buildings::CMineRole::Dump(msvc6::OStream &os)
+{
+    game::roles::IBuildingRole::Dump(os);
+    os << ' '; os << 1u; os << ' ';
+    os << ' '; os << static_cast<int>(byte17C); os << ' ';
+    os << ' '; os << static_cast<int>(byte17D); os << ' ';
+    os << ' '; os << word17E; os << ' ';
+    os << ' '; os << word180; os << ' ';
+    os << ' '; os << word182; os << ' ';
+    os << ' '; os << word184; os << ' ';
+    const uint32_t count1 = MineListCount(idsBegin, idsEnd);
+    os << ' '; os << static_cast<unsigned>(count1); os << ' ';
+    for (uint32_t i = 0; i < count1; ++i) {
+        os << ' '; os << idsBegin[i]; os << ' ';
+    }
+    const uint32_t count2 = MineListCount(ids2Begin, ids2End);
+    os << ' '; os << static_cast<unsigned>(count2); os << ' ';
+    for (uint32_t j = 0; j < count2; ++j) {
+        os << ' '; os << ids2Begin[j]; os << ' ';
+    }
+    /* the 15 bytes of table1A8 go through the original's char writer (cdecl: the stream, the byte, the separator ' ') */
+    for (int k = 0; k < 15; ++k)
+        ((void (CC_CDECL *)(void *, int, int))(uintptr_t)0x0040BAA0)(&os, static_cast<int>(table1A8[k]), 0x20);
+}
+
+void CC_THISCALL S4R_CMineRole_Dump(game::roles::buildings::CMineRole *self, void *stream)
+{
+    self->Dump(*(msvc6::OStream *)stream);
     S4R_NO_TAIL_JUMP();
 }
 

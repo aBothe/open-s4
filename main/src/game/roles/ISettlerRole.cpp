@@ -456,7 +456,6 @@ uint8_t ISettlerRole::ReleaseBase(game::simulation::ObjectBase *settler, int val
 /* the walk table: 8-byte records at 0x732F80 (see ISettlerRole::WalkRecord) */
 #define ROLE_WALK_TABLE      ((game::roles::ISettlerRole::WalkRecord *)(uintptr_t)0x00732F80)
 /* 0x479FF0 (thiscall, the entity, one argument; ret 4): the entity's move/speed (MovingEntity, not rebuilt) */
-#define ORIG_479FF0(s, v)    ((void (CC_THISCALL *)(void *, int))0x00479FF0)((s), (v))
 
 /* the case of each state (state - 1) of WalkStep: the byte table at 0x458EF4 */
 #define WALK_CASE_A        0   /* the walk byte advance (A) and the record tail */
@@ -531,7 +530,7 @@ void ISettlerRole::WalkStep(game::simulation::ObjectBase *settler)
         if (rem == 0)
             walkByte = 1;
         int speed = (int)((uint32_t)word8 << 8) / (int)duration;
-        ORIG_479FF0(settler, speed);
+        MovingOf(settler).ReduceStepRemaining(speed);
         return;
     }
     case WALK_CASE_C: {
@@ -545,7 +544,7 @@ void ISettlerRole::WalkStep(game::simulation::ObjectBase *settler)
             walkByte = 1;
         int divisor = (uint8_t)frames > 1 ? (int)(uint8_t)frames - 1 : 1;
         int speed = (int)((uint32_t)word8 << 8) / divisor;
-        ORIG_479FF0(settler, speed);
+        MovingOf(settler).ReduceStepRemaining(speed);
         return;
     }
     default:

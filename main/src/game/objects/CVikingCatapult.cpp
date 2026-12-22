@@ -5,6 +5,7 @@
 #include "s4.h"
 #include "game/objects/CVikingCatapult.hpp"
 #include "game/objects/ObjectBase.hpp"
+#include "msvc6_stream.h"
 #include "game/objects/CCatapult.hpp"
 #include "game/statistics/CStatistic.hpp"
 
@@ -73,7 +74,21 @@ void CVikingCatapult::IgnoreArgument(uint32_t argument)
     (void)argument;
 }
 
+/* 0x464860 (thiscall, one argument: the stream; ret 4; virtual slot 1): the debug dump. CCatapult::Dump (0x463940)
+   runs on this, then ' ' 1 ' '. */
+void CVikingCatapult::Dump(msvc6::OStream &os)
+{
+    reinterpret_cast<CCatapult *>(this)->Dump(os);
+    os << ' ' << 1u << ' ';
+}
+
 } /* namespace game::simulation */
+
+void CC_THISCALL S4R_CVikingCatapult_Dump(game::simulation::CVikingCatapult *self, void *stream)
+{
+    self->Dump(*(msvc6::OStream *)stream);
+    S4R_NO_TAIL_JUMP();   /* keeps the ret 4 of this function */
+}
 
 void CC_THISCALL S4R_CVikingCatapult_IgnoreArgument(game::simulation::CVikingCatapult *self, uint32_t argument)
 {

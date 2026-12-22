@@ -87,6 +87,10 @@ public:
        State 0x16: frame += the byte at +0x08; when the sum is not below the byte at +0x07, frame becomes 0. Other states:
        the trace and nothing else. */
     void Update(game::simulation::ObjectBase *settler);
+
+    /* 0x450650 (thiscall, one argument: the stream; ret 4): virtual slot 1, the debug dump. The base dump 0x458920
+       (ISettlerRole, called by address), then ' ' 2 ' ' and ' ' the dword +0x2C (unsigned) ' ' */
+    void Dump(msvc6::OStream &stream);
 };
 
 }
@@ -102,6 +106,7 @@ uint8_t CC_THISCALL S4R_CMushroomFarmerRole_Release(game::roles::settlers::CMush
 int CC_THISCALL S4R_CMushroomFarmerRole_TypeId(game::roles::settlers::CMushroomFarmerRole *self);
 void CC_THISCALL S4R_CMushroomFarmerRole_WorkStep(game::roles::settlers::CMushroomFarmerRole *self, game::simulation::ObjectBase *settler);
 void CC_THISCALL S4R_CMushroomFarmerRole_Update(game::roles::settlers::CMushroomFarmerRole *self, game::simulation::ObjectBase *settler); /* 0x450850 */
+void CC_THISCALL S4R_CMushroomFarmerRole_Dump(game::roles::settlers::CMushroomFarmerRole *self, void *stream); /* 0x450650, ret 4 */
 int32_t CC_THISCALL S4R_CMushroomFarmerRole_ReturnGlobal629F40(game::roles::settlers::CMushroomFarmerRole *self);
 int32_t CC_THISCALL S4R_CMushroomFarmerRole_ReturnFalse(game::roles::settlers::CMushroomFarmerRole *self, int32_t unused);
 void CC_THISCALL S4R_CMushroomFarmerRole_ReregisterWalker(game::roles::settlers::CMushroomFarmerRole *self, void *walker); /* 0x4506B0 */

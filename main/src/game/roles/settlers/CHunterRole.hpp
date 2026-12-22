@@ -55,6 +55,13 @@ public:
        farmer's QueueStep). The current node moves to its next node; at the end of the list the role's state becomes 0x11,
        otherwise the logic step (slot 10) runs with the settler. */
     void QueueStep(game::simulation::ObjectBase *settler);
+    /* 0x44FB30 (thiscall, one argument: the settler; ret 4). Virtual slot 7: the hunter's work step. Guarded by the walk check
+       (virtual slot 31); the state switch (states 6, 13, 21 and 28) walks to the target object, kills or misses the animal,
+       or releases the settler. See CHunterRole.cpp. */
+    void WorkStep(game::simulation::ObjectBase *settler);
+    /* 0x450000 (thiscall, one argument: the settler; ret 4). Virtual slot 10: the logic step (the states 4 to 28, see
+       CHunterRole.cpp). The cursor of the settler's task is set first (0x459020). */
+    void LogicStep(game::simulation::ObjectBase *settler);
 
     /* 0x44F930 (thiscall, no arguments; ret 0): the destructor body. Stores the vtable 0x5C67A8 (ISettlerRole) at +0 and nothing else. */
     void DtorBody();
@@ -62,6 +69,10 @@ public:
     /* 0x44F9F0 (thiscall, one argument: the flags; ret 4; virtual slot 2): the scalar deleting destructor. Runs DtorBody, frees
        the object when bit 0 of the flags is set (game_delete, 0x5AFEF6) and returns this. */
     CHunterRole *ScalarDtor(uint32_t flags);
+
+    /* 0x44FA10 (thiscall, one argument: the stream; ret 4): virtual slot 1, the debug dump. The base dump 0x458920
+       (ISettlerRole, called by address), then ' ' 1 ' ' and ' ' the byte +0x2C (as int) ' ' */
+    void Dump(msvc6::OStream &stream);
 };
 
 }
@@ -80,5 +91,8 @@ void *CC_THISCALL S4R_CHunterRole_MakeWalker(game::roles::settlers::CHunterRole 
 void CC_THISCALL S4R_CHunterRole_QueueStep(game::roles::settlers::CHunterRole *self, game::simulation::ObjectBase *settler); /* 0x450280, ret 4 */
 void CC_THISCALL S4R_CHunterRole_DtorBody(game::roles::settlers::CHunterRole *self); /* 0x44F930 (thiscall, ret 0) */
 game::roles::settlers::CHunterRole *CC_THISCALL S4R_CHunterRole_ScalarDtor(game::roles::settlers::CHunterRole *self, uint32_t flags); /* 0x44F9F0 (thiscall, ret 4) */
+void CC_THISCALL S4R_CHunterRole_Dump(game::roles::settlers::CHunterRole *self, void *stream); /* 0x44FA10 (thiscall, ret 4) */
+void CC_THISCALL S4R_CHunterRole_WorkStep(game::roles::settlers::CHunterRole *self, game::simulation::ObjectBase *settler); /* 0x44FB30, ret 4 */
+void CC_THISCALL S4R_CHunterRole_LogicStep(game::roles::settlers::CHunterRole *self, game::simulation::ObjectBase *settler); /* 0x450000, ret 4 */
 
 #endif

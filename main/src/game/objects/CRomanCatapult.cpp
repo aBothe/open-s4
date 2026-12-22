@@ -3,6 +3,7 @@
  * @brief CRomanCatapult (CRomanCatapult.hpp): the Roman kind's body, forwarded to the CCatapult base body.
  */
 #include "s4.h"
+#include "msvc6_stream.h"
 #include "game/objects/CCatapult.hpp"
 #include "game/objects/CRomanCatapult.hpp"
 
@@ -31,7 +32,21 @@ void *CRomanCatapult::DeletingDestructor(uint32_t flags)
     return this;
 }
 
+/* 0x464650 (thiscall, one argument: the stream; ret 4; virtual slot 1): the debug dump. CCatapult::Dump (0x463940)
+   runs on this, then ' ' 1 ' '. */
+void CRomanCatapult::Dump(msvc6::OStream &os)
+{
+    reinterpret_cast<CCatapult *>(this)->Dump(os);
+    os << ' ' << 1u << ' ';
+}
+
 } /* namespace game::simulation */
+
+void CC_THISCALL S4R_CRomanCatapult_Dump(game::simulation::CRomanCatapult *self, void *stream)
+{
+    self->Dump(*(msvc6::OStream *)stream);
+    S4R_NO_TAIL_JUMP();   /* keeps the ret 4 of this function */
+}
 
 void *CC_THISCALL S4R_CRomanCatapult_DeletingDestructor(game::simulation::CRomanCatapult *self, uint32_t flags)
 {

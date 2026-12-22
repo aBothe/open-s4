@@ -110,8 +110,8 @@ void CDecoObject::SaveInterface(msvc6::OStream &stream)
 {
     ((void (CC_THISCALL *)(void *, void *))0x00470B10)(this, &stream);
 
-    stream.OutSpace(); stream << (unsigned)(1); stream.OutSpace();        /* the interface's version (1) */
-    stream.OutSpace(); stream << (bool)((uint8_t)buildOver); stream.OutSpace();   /* +0x44 (buildOver) */
+    stream << ' '; stream << (unsigned)(1); stream << ' ';        /* the interface's version (1) */
+    stream << ' '; stream << (bool)((uint8_t)buildOver); stream << ' ';   /* +0x44 (buildOver) */
 }
 
 /* 0x40DD80 (thiscall; ret 0): virtual slot 5 of CDecoObject (the base's slot 5 is a CRT thunk). A tick of the object: the word at
@@ -312,11 +312,11 @@ void CDecoObject::Save(msvc6::OStream &stream)
 {
     SaveInterface(stream);
 
-    stream.OutSpace(); stream << (unsigned)(1); stream.OutSpace();        /* the object's version (1) */
-    stream.OutSpace(); stream << (bool)(flag48); stream.OutSpace();   /* +0x48 */
-    stream.OutSpace(); stream << (bool)(flag49); stream.OutSpace();   /* +0x49 */
-    stream.OutSpace(); stream << (int)(byte4A); stream.OutSpace();    /* +0x4A: a byte, written as an int (zero extended) */
-    stream.OutSpace(); stream << (uint16_t)(word4C); stream.OutSpace(); /* +0x4C */
+    stream << ' '; stream << (unsigned)(1); stream << ' ';        /* the object's version (1) */
+    stream << ' '; stream << (bool)(flag48); stream << ' ';   /* +0x48 */
+    stream << ' '; stream << (bool)(flag49); stream << ' ';   /* +0x49 */
+    stream << ' '; stream << (int)(byte4A); stream << ' ';    /* +0x4A: a byte, written as an int (zero extended) */
+    stream << ' '; stream << (uint16_t)(word4C); stream << ' '; /* +0x4C */
 }
 
 }

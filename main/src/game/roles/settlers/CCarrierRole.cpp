@@ -35,6 +35,7 @@
 #include "game/roles/GoalTable.hpp"
 #include "game/roles/settlers/CShamanRole.hpp"
 #include "game/ecosector/CEcoSector.hpp"
+#include "msvc6_stream.h"
 
 using game::simulation::ObjectFlags;
 
@@ -57,10 +58,9 @@ using game::simulation::CObjectList;
 /* settler flag bits (ObjectBase::field14) */
 
 /* original functions still called (their stack cleanup as in the disassembly) */
-#define ORIG_49C370(s, b, f) ((void (CC_THISCALL *)(void *, int, int))0x0049C370)(s, b, f)     /* ret 8: the eco sector */
-#define ORIG_49BF00(s, b, f) ((void (CC_THISCALL *)(void *, int, int))0x0049BF00)(s, b, f)     /* ret 8: the eco sector */
 #define ORIG_49A8D0(s, id) ((void (CC_THISCALL *)(void *, int))0x0049A8D0)(s, id)               /* ret 4: the eco sector, a settler id (not named) */
 #define ORIG_453C50(s, f, a, b) ((void (CC_THISCALL *)(void *, int, int, int))0x00453C50)(s, f, a, b) /* ret 0xC: the settler; flag, a, b (not named) */
+#define ORIG_458920(s, st) ((void (CC_THISCALL *)(void *, void *))0x00458920)(s, st) /* ret 4: ISettlerRole's dump (not rebuilt) */
 
 namespace game {
 namespace roles {
@@ -151,9 +151,9 @@ void CCarrierRole::Release16(game::simulation::ObjectBase *settler, int value)
         if (sector != NULL) {
             uint8_t b = byte2D;
             if (b == 2 || b == 3)
-                ORIG_49C370(sector, (int)b, 1);
+                reinterpret_cast<game::ecosector::CEcoSector *>(sector)->StepMode((int)b, 1);
             else if (b == 0x32 || b == 0x2F || b == 0x31)
-                ORIG_49BF00(sector, (int)b, 1);
+                reinterpret_cast<game::ecosector::CEcoSector *>(sector)->KeyedSectorByte((int)b, 1);
         }
     }
 
@@ -637,6 +637,22 @@ int32_t CCarrierRole::GetWordByIndex(uint32_t index)
     }
 }
 
+/* 0x445320 (thiscall, one argument: the stream; ret 4; virtual slot 1). The base dump runs first; then the fields, each as
+   ' ' value ' ': 3 (unsigned), the byte +0x2C and the byte +0x2D (int), the words +0x14, +0x2E, +0x30, +0x32, +0x34 and +0x36. */
+void CCarrierRole::Dump(msvc6::OStream &stream)
+{
+    ORIG_458920(this, &stream);
+    stream << ' ' << 3u << ' ';
+    stream << ' ' << static_cast<int>(byte2C) << ' ';
+    stream << ' ' << static_cast<int>(byte2D) << ' ';
+    stream << ' ' << static_cast<uint16_t>(word14) << ' ';
+    stream << ' ' << static_cast<uint16_t>(word2E) << ' ';
+    stream << ' ' << static_cast<uint16_t>(word30) << ' ';
+    stream << ' ' << static_cast<uint16_t>(word32) << ' ';
+    stream << ' ' << static_cast<uint16_t>(word34) << ' ';
+    stream << ' ' << static_cast<uint16_t>(word36) << ' ';
+}
+
 }
 }
 }
@@ -811,4 +827,10 @@ int32_t CC_THISCALL S4R_CCarrierRole_GetWordByIndex(game::roles::settlers::CCarr
     const int32_t result = self->GetWordByIndex(index);
     S4R_NO_TAIL_JUMP();
     return result;
+}
+
+void CC_THISCALL S4R_CCarrierRole_Dump(game::roles::settlers::CCarrierRole *self, void *stream)
+{
+    self->Dump(*(msvc6::OStream *)stream);
+    S4R_NO_TAIL_JUMP();
 }

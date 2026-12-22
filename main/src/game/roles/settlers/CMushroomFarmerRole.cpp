@@ -25,6 +25,7 @@
 #include "game/objects/CBuilding.hpp"
 #include "game/EntityAction.hpp"
 #include "util/CRandom.hpp"
+#include "msvc6_stream.h"
 
 using game::simulation::CObjectList;
 
@@ -52,6 +53,15 @@ CMushroomFarmerRole *CMushroomFarmerRole::Construct()
     *(void **)this = (void *)0x005C7B54;
     dword2C = 0;
     return this;
+}
+
+/* 0x450650 (thiscall, one argument: the stream; ret 4). The base dump 0x458920 (ISettlerRole, not rebuilt) runs first, with
+   this (ecx is still the object). Then ' ' 2 ' ', ' ' the dword +0x2C (unsigned) ' '. */
+void CMushroomFarmerRole::Dump(msvc6::OStream &stream)
+{
+    ((void (CC_THISCALL *)(void *, void *))0x00458920)(this, &stream);
+    stream << ' ' << 2u << ' ';
+    stream << ' ' << static_cast<unsigned>(dword2C) << ' ';
 }
 
 /* 0x450A90 (thiscall, one argument: the settler; ret 4). Virtual slot 9. The current node moves to its next node; at the
@@ -416,5 +426,11 @@ CC_THISCALL void S4R_CMushroomFarmerRole_LogicStep(game::roles::settlers::CMushr
 CC_THISCALL void S4R_CMushroomFarmerRole_HandleEvent(game::roles::settlers::CMushroomFarmerRole *self, game::simulation::ObjectBase *settler, game::roles::RoleEvent *ev)
 {
     self->HandleEvent(settler, ev);
+    S4R_NO_TAIL_JUMP();
+}
+
+CC_THISCALL void S4R_CMushroomFarmerRole_Dump(game::roles::settlers::CMushroomFarmerRole *self, void *stream)
+{
+    self->Dump(*(msvc6::OStream *)stream);
     S4R_NO_TAIL_JUMP();
 }

@@ -7,6 +7,7 @@
 #define S4R_CCARRIERROLE_HPP
 
 #include "msvc6.h"
+#include "msvc6_stream.h"
 #include "game/objects/ObjectBase.hpp"
 #include "game/roles/ISettlerRole.hpp"
 
@@ -101,6 +102,11 @@ public:
        registration of CWalking (0x526010, Reregister) and returns nothing. */
     void ReregisterWalker(void *walker);
 
+    /* 0x445320 (thiscall, one argument: the stream; ret 4; virtual slot 1): the debug dump. The base dump 0x458920 (ISettlerRole,
+       not rebuilt, called by address) runs first; then ' ' 3 ' ', ' ' the byte +0x2C (int) ' ', ' ' the byte +0x2D (int) ' ' and
+       ' ' the words +0x14, +0x2E, +0x30, +0x32, +0x34 and +0x36 (16 bits) ' ' each. */
+    void Dump(msvc6::OStream &stream);
+
 private:
     void WalkStep(game::simulation::ObjectBase *settler);      /* states 10 and 37 */
     void WordTargetStep(game::simulation::ObjectBase *settler, int half);   /* 0x445735: the tail of states 20 and 22 */
@@ -141,5 +147,6 @@ void CC_THISCALL S4R_CCarrierRole_RandomGoal(game::roles::settlers::CCarrierRole
 void CC_THISCALL S4R_CCarrierRole_AdvanceFrame(game::roles::settlers::CCarrierRole *self, game::simulation::ObjectBase *settler); /* 0x445800, ret 4 */
 void CC_THISCALL S4R_CCarrierRole_SetWordByIndex(game::roles::settlers::CCarrierRole *self, uint32_t index, uint32_t value); /* 0x4465E0, ret 8 */
 int32_t CC_THISCALL S4R_CCarrierRole_GetWordByIndex(game::roles::settlers::CCarrierRole *self, uint32_t index); /* 0x446640, ret 4 */
+void CC_THISCALL S4R_CCarrierRole_Dump(game::roles::settlers::CCarrierRole *self, void *stream); /* 0x445320, ret 4 */
 
 #endif

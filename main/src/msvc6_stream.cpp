@@ -74,12 +74,6 @@ OStream &OStream::OutPut(char c)
     return *(OStream *)((void *(CC_THISCALL *)(void *, char))IAT_PTR(0x005C15B4))(this, c);
 }
 
-/* the separator of a field: a space */
-OStream &OStream::OutSpace()
-{
-    return *this << (char)(' ');
-}
-
 /* 0x460900 (cdecl, ret 0): ' ', the float whose bits are given, ' '. The class of the float (_fpclass of its double, MSVCRT 0x5C178C)
    decides first: classes 1 and 2 (NaN), 4 (-inf) and 0x200 (+inf) are written as 0. The stream's ios part is found through the
    vbtable displacement at [vbptr + 4]; the field at +0x10 of it is saved, set to 0x12 for the float, and restored at the end. */

@@ -3,7 +3,8 @@
    confirmed (the fields used by the original reach +0x2B0).
    Rebuilt here: slot 0 (type id), slot 2 (scalar deleting destructor), slot 5, slot 7 (footprint), slot 8, slot 10, slot 11,
    slot 13, slot 14, slot 17, slot 19 (SetTarget), slot 23, slot 28 (kind).
-   Still original: the destructor body (0x43B3F0, EH-framed, it frees the vector at +0x2AC), the dump (slot 1, 0x43BB40),
+   Also rebuilt: the dump (slot 1, 0x43BB40).
+   Still original: the destructor body (0x43B3F0, EH-framed, it frees the vector at +0x2AC),
    slots 3, 6 and 12 (not analysed to the end), 22 (the EH-framed 0x43D800), and the shared slots of the interface.
 
    Fields after the interface's 0x178 bytes (only the ones used by the rebuilt slots are named):
@@ -41,6 +42,14 @@ namespace buildings {
 
 class CTradingBuildingRole : public IBuildingRole {
 public:
+    /* one 12-byte entry of the list at +0x2A0 (the dump prints the two dwords and the bool) */
+    struct Entry2A0 {
+        int32_t dword0;        /* +0x00 */
+        int32_t dword4;        /* +0x04 */
+        uint8_t flag8;         /* +0x08 */
+        uint8_t pad9[3];
+    };
+
     /* 0x43B3D0 (thiscall, one argument: the flags; ret 4): virtual slot 2, the scalar deleting destructor. The body 0x43B3F0 (not
        rebuilt) runs first; with flag 1 the block is freed (0x5AFEF6, cdecl). Returns this. */
     IBuildingRole *ScalarDeleting(unsigned flags);
@@ -106,6 +115,12 @@ public:
     /* 0x43C8C0 (thiscall, one argument: the building; ret 4): virtual slot 3 */
     void Slot3(game::simulation::CBuilding *building);
 
+    /* 0x43BB40 (thiscall, one argument: the stream; ret 4): virtual slot 1, the debug dump. The base dump (IBuildingRole::Dump), then
+       the fields in the order of the original's dump (see the .cpp): the word at +0x17C, the tables at +0x180, +0x1AB, +0x1D6,
+       +0x201 and +0x22C (43 signed bytes each), the run at +0x257, the pile ids, the ints and bools up to +0x298, the 12-byte
+       entries from +0x2A0 to +0x2A4, the word at +0x17E, the tables, the int at +0x2B0. */
+    void Dump(msvc6::OStream &os);
+
     /* fields after the interface's 0x178 bytes; only those used by rebuilt code are named */
     game::buildings::BuildingFootprint *footprint; /* +0x178 */
     uint16_t  word17C;                             /* +0x17C */
@@ -121,8 +136,29 @@ public:
     uint16_t *pileEnd; /* +0x268: the end of the trade pile ids */
     uint8_t   pad26C[0x270 - 0x26C];
     uint8_t   iconLayerFlag;                       /* +0x270: set by slot 12 while the owner is selected, see Slot12 */
-    uint8_t   pad271[0x2AC - 0x271];
+    uint8_t   pad271[0x274 - 0x271];
+    int32_t   field274;        /* +0x274: printed by the dump as an int (meaning not known) */
+    int32_t   field278;        /* +0x278: printed by the dump as an int */
+    uint8_t   flag27C;         /* +0x27C: printed by the dump as a bool */
+    uint8_t   flag27D;         /* +0x27D: printed by the dump as a bool */
+    uint8_t   pad27E[0x280 - 0x27E];
+    int32_t   field280;        /* +0x280: printed by the dump as an int */
+    int32_t   field284;        /* +0x284: printed by the dump as an int */
+    uint8_t   flag288;         /* +0x288: printed by the dump as a bool */
+    uint8_t   flag289;         /* +0x289: printed by the dump as a bool */
+    uint8_t   pad28A[0x28C - 0x28A];
+    int32_t   field28C;        /* +0x28C: printed by the dump as an int */
+    int32_t   field290;        /* +0x290: printed by the dump as an int */
+    uint8_t   flag294;         /* +0x294: printed by the dump as a bool */
+    uint8_t   flag295;         /* +0x295: printed by the dump as a bool */
+    uint8_t   pad296[0x298 - 0x296];
+    int32_t   field298;        /* +0x298: printed by the dump as an int */
+    uint8_t   pad29C[0x2A0 - 0x29C];
+    Entry2A0 *entries2A0;      /* +0x2A0: begin of the 12-byte entries, printed by the dump */
+    Entry2A0 *entries2A4;      /* +0x2A4: end of the entries */
+    uint8_t   pad2A8[0x2AC - 0x2A8];
     void     *list2AC; /* +0x2AC: passed to 0x4B16F0 by slot 7 and to 0x4B1720 by slot 11 */
+    int32_t   field2B0;        /* +0x2B0: printed by the dump as an int (meaning not known) */
 
 private:
     /* the tail of slots 8 and 11: the owner's cell (0x420290 of the owner, when it is a building), the word of the table at 0x681DFC,
@@ -142,7 +178,24 @@ static_assert(offsetof(CTradingBuildingRole, table201) == 0x201, "table201");
 static_assert(offsetof(CTradingBuildingRole, table22C) == 0x22C, "table22C");
 static_assert(offsetof(CTradingBuildingRole, pileIds) == 0x264, "pileIds");
 static_assert(offsetof(CTradingBuildingRole, pileEnd) == 0x268, "pileEnd");
+static_assert(offsetof(CTradingBuildingRole, field274) == 0x274, "field274");
+static_assert(offsetof(CTradingBuildingRole, field278) == 0x278, "field278");
+static_assert(offsetof(CTradingBuildingRole, flag27C) == 0x27C, "flag27C");
+static_assert(offsetof(CTradingBuildingRole, flag27D) == 0x27D, "flag27D");
+static_assert(offsetof(CTradingBuildingRole, field280) == 0x280, "field280");
+static_assert(offsetof(CTradingBuildingRole, field284) == 0x284, "field284");
+static_assert(offsetof(CTradingBuildingRole, flag288) == 0x288, "flag288");
+static_assert(offsetof(CTradingBuildingRole, flag289) == 0x289, "flag289");
+static_assert(offsetof(CTradingBuildingRole, field28C) == 0x28C, "field28C");
+static_assert(offsetof(CTradingBuildingRole, field290) == 0x290, "field290");
+static_assert(offsetof(CTradingBuildingRole, flag294) == 0x294, "flag294");
+static_assert(offsetof(CTradingBuildingRole, flag295) == 0x295, "flag295");
+static_assert(offsetof(CTradingBuildingRole, field298) == 0x298, "field298");
+static_assert(offsetof(CTradingBuildingRole, entries2A0) == 0x2A0, "entries2A0");
+static_assert(offsetof(CTradingBuildingRole, entries2A4) == 0x2A4, "entries2A4");
 static_assert(offsetof(CTradingBuildingRole, list2AC) == 0x2AC, "list2AC");
+static_assert(offsetof(CTradingBuildingRole, field2B0) == 0x2B0, "field2B0");
+static_assert(sizeof(CTradingBuildingRole::Entry2A0) == 0x0C, "Entry2A0 is 12 bytes");
 #pragma clang diagnostic pop
 
 }
@@ -166,5 +219,6 @@ int CC_THISCALL S4R_CTradingBuildingRole_KindSlot28(game::roles::buildings::CTra
 void CC_THISCALL S4R_CTradingBuildingRole_Slot12(game::roles::buildings::CTradingBuildingRole *self); /* 0x43C180 */
 void CC_THISCALL S4R_CTradingBuildingRole_Slot6(game::roles::buildings::CTradingBuildingRole *self, game::simulation::CBuilding *building); /* 0x43C6F0 */
 void CC_THISCALL S4R_CTradingBuildingRole_Slot3(game::roles::buildings::CTradingBuildingRole *self, game::simulation::CBuilding *building); /* 0x43C8C0 */
+void CC_THISCALL S4R_CTradingBuildingRole_Dump(game::roles::buildings::CTradingBuildingRole *self, void *stream); /* 0x43BB40 */
 
 #endif

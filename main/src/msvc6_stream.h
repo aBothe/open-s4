@@ -2,7 +2,7 @@
  * @file msvc6_stream.h
  * @brief -
  * @details
- *   the MSVCP60 stream operators the game calls through its IAT, for any ostream / istream (the text save, the ostrstream, the debug dump): one function per import slot (`msvc6::OutChar`, `OutUInt`, `OutBool`, `OutInt`, `OutShort`, `OutUShort`, `OutBoolByte`, `OutPut`, and the readers `InUInt`, `InBool`, `InShort`, `InInt`, `InUShort`), and `OutSpace`, the field separator. The stream is a `void *`, each call returns it
+ *   the MSVCP60 stream operators the game calls through its IAT, for any ostream / istream (the text save, the ostrstream, the debug dump): one function per import slot (`msvc6::OutChar`, `OutUInt`, `OutBool`, `OutInt`, `OutShort`, `OutUShort`, `OutBoolByte`, `OutPut`, and the readers `InUInt`, `InBool`, `InShort`, `InInt`, `InUShort`). The stream is a `void *`, each call returns it
  */
 
 /* msvc6_stream.h - the MSVCP60 stream operators the game calls through its IAT, for any std::ostream / std::istream.
@@ -20,8 +20,8 @@
  * macros did: stream << (unsigned)(v). The guards below make any other integer type a compile error instead of a
  * silent choice of slot (uint8_t would promote to int).
  *
- * Not operators: OutBoolByte (a dword whose low byte is the bool, pushed as it is), OutPut (ostream::put), OutSpace
- * (a space) and InRead (istream::read takes a buffer and a count). The methods are defined out of line in
+ * Not operators: OutBoolByte (a dword whose low byte is the bool, pushed as it is), OutPut (ostream::put)
+ * and InRead (istream::read takes a buffer and a count). The methods are defined out of line in
  * msvc6_stream.cpp: each import is called from one place.
  */
 #ifndef S4R_MSVC6_STREAM_H
@@ -58,7 +58,6 @@ class OStream {
 public:
     OStream &OutBoolByte(uint32_t v); /* operator<<(bool) with the value pushed as it is (its low byte is the bool) */
     OStream &OutPut(char c);          /* ostream::put(char) */
-    OStream &OutSpace();              /* the separator of a field: a space */
     /* 0x460900 (cdecl, the stream and the float's bits; ret 0): ' ', the float with the bits pushed as they are, ' '. NaN and the infinities
        (_fpclass 1, 2, 4, 0x200) are written as 0. While the float is written, the field at +0x10 of the ios part is 0x12, then restored. */
     OStream &OutFloatBits(uint32_t bits);

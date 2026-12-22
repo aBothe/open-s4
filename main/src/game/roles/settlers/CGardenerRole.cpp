@@ -22,6 +22,7 @@
 #include "game/objects/ObjectKind.hpp"
 #include "game/map/Landscape.hpp"
 #include "game/tasks/EntityTaskList.hpp"
+#include "msvc6_stream.h"
 
 using game::simulation::ObjectFlags;
 
@@ -323,4 +324,62 @@ CC_THISCALL game::roles::settlers::CGardenerRole *S4R_CGardenerRole_ScalarDeleti
     game::roles::settlers::CGardenerRole *result = self->ScalarDeleting(flags);
     S4R_NO_TAIL_JUMP();
     return result;
+}
+
+namespace {
+
+/* the tasks of a queue, as the dump walks them (0x44B880): each node's record gets its slot 1 (the dump) with the stream, in list
+   order; the head is the list's sentinel */
+void DumpQueueTasks(game::tasks::EntityTaskNode *head, msvc6::OStream &stream)
+{
+    for (game::tasks::EntityTaskNode *node = head->next; node != head; node = node->next) {
+        void *record = &node->record;
+        ((void (CC_THISCALL *)(void *, void *))VFUNC(record, 1))(record, &stream);
+    }
+}
+
+/* the dump's index value: the number of nodes before the task of the object with the id (its +0x5C, read once, and only when the
+   queue has entries and the count is not 0) as a byte; it is written when it is below the count, else 0 */
+int DumpTaskIndex(game::tasks::EntityTaskNode *head, unsigned count, uint16_t objectId)
+{
+    uint8_t index = 0;
+    if (count != 0 && head->next != head) {
+        game::simulation::ObjectBase *object = game::simulation::CObjectList::Instance()[objectId];
+        game::tasks::EntityTaskNode *want = game::roles::ISettlerRole::MovingOf(object).task;
+        game::tasks::EntityTaskNode *node = head->next;
+        while (node != want) {
+            node = node->next;
+            index = static_cast<uint8_t>(index + 1);
+            if (node == head)
+                break;
+        }
+    }
+    return static_cast<unsigned>(index) < count ? static_cast<int>(index) : 0;
+}
+
+}
+
+/* 0x44B880 (thiscall, one argument: the stream; ret 4; virtual slot 1). ISelectableSettlerRole::Dump (0x452D30, rebuilt) runs first;
+   then ' ' 1 ' ' (unsigned), the queue count (+0x38, unsigned), the queue's tasks, the index (int), and the ints +0x3C, +0x40, +0x44,
+   +0x48, +0x4C and +0x50. */
+void game::roles::settlers::CGardenerRole::Dump(msvc6::OStream &stream)
+{
+    game::roles::ISelectableSettlerRole::Dump(stream);
+    stream << ' ' << 1u << ' ';
+    const unsigned count = static_cast<unsigned>(fields.queue.size);
+    stream << ' ' << count << ' ';
+    DumpQueueTasks(fields.queue.sentinel, stream);
+    stream << ' ' << DumpTaskIndex(fields.queue.sentinel, count, word12) << ' ';
+    stream << ' ' << fields.targetX << ' ';
+    stream << ' ' << fields.targetY << ' ';
+    stream << ' ' << fields.cellX << ' ';
+    stream << ' ' << fields.cellY << ' ';
+    stream << ' ' << fields.dword4C << ' ';
+    stream << ' ' << fields.dword50 << ' ';
+}
+
+void CC_THISCALL S4R_CGardenerRole_Dump(game::roles::settlers::CGardenerRole *self, void *stream)
+{
+    self->Dump(*(msvc6::OStream *)stream);
+    S4R_NO_TAIL_JUMP();
 }

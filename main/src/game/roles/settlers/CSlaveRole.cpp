@@ -49,7 +49,6 @@ using game::simulation::ObjectFlags;
 using game::simulation::CObjectList;
 
 /* original functions still called (their stack cleanup as in the disassembly) */
-#define ORIG_45A2E0  ((void (CC_THISCALL *)(void *))0x0045A2E0)   /* ret 0: the ISettlerRole destructor body (vtable 0x5C67A8) */
 
 #define SLAVE_VTABLE       0x005C9504   /* the vtable the constructor stores (the object's +0x00) */
 #define SLAVE_TYPE_ID      GAME_VAR(int, 0x0062BF14)  /* the role's type id (slot 0) */
@@ -117,7 +116,7 @@ void CSlaveRole::Dump(msvc6::OStream &stream)
 /* 0x45A2C0 (thiscall, one argument: the flags; ret 4) */
 CSlaveRole *CSlaveRole::ScalarDelete(unsigned flags)
 {
-    ORIG_45A2E0(this);
+    game::roles::ISettlerRole::SetVtableOnly();
     if (flags & 1)
         game_delete(this);
     return this;

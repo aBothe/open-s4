@@ -7,6 +7,8 @@
 
 #include "msvc6.h"
 
+namespace msvc6 { class OStream; }
+
 namespace game::tasks {
 
 struct CEntityEvent {
@@ -26,6 +28,9 @@ struct CEntityEvent {
 
     /* 0x41A220 (thiscall, no arguments; ret 0): the constructor body, which stores the vtable 0x5C2524 at +0x00 only */
     void SetVtableOnly();
+    /* 0x472B90 (thiscall, one argument: the stream; ret 4; virtual slot 1 of 0x5C2524): the debug dump. The stamp of the base
+       record (0x408740, called by address), then ' ' 1 ' ', then the ints event, type, data0, data1 and data2, each as ' ' value ' '. */
+    void Dump(msvc6::OStream &os);
 };
 
 static_assert(sizeof(CEntityEvent) == 0x18, "CEntityEvent is 0x18 bytes");
@@ -36,5 +41,7 @@ static_assert(sizeof(CEntityEvent) == 0x18, "CEntityEvent is 0x18 bytes");
 int32_t CC_THISCALL S4R_CEntityEvent_ReturnGlobal62C724(game::tasks::CEntityEvent *self);
 game::tasks::CEntityEvent *CC_THISCALL S4R_CEntityEvent_DeletingDestructor(game::tasks::CEntityEvent *self, unsigned flags);
 void CC_THISCALL S4R_CEntityEvent_SetVtableOnly(game::tasks::CEntityEvent *self);
+
+void CC_THISCALL S4R_CEntityEvent_Dump(game::tasks::CEntityEvent *self, void *stream); /* 0x472B90 (thiscall, ret 4) */
 
 #endif

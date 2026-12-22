@@ -25,9 +25,7 @@ using game::simulation::ObjectFlags;
 #define BIGTEMPLE_TICKS_IDLE    0x1F                        /* the task number of the idle path (RegisterForLogicUpdate) */
 #define BIGTEMPLE_TICKS_NEXT    0x0E                        /* the task number when an order is set */
 
-#define ORIG_ROLE_BASE_INIT  ((void (CC_THISCALL *)(void *, void *))0x0042A160)              /* thiscall(role, object), ret 4 */
 #define ORIG_KIND_CALL       ((void (CC_CDECL *)(unsigned))0x004B7480)                        /* cdecl(kind), ret 0 */
-#define ORIG_MAP_INDEX       ((unsigned (CC_THISCALL *)(void *))0x004202B0)                   /* thiscall(object), ret 0: the cell index */
 
 /* the dump (the MSVC6 operator<< overloads, the IAT addresses as in IBuildingRole.cpp) */
 
@@ -126,7 +124,7 @@ void CBigTempleRole::Animate(game::simulation::ObjectBase *obj, int value)
 /* 0x41E870 (thiscall, one argument: the object; ret 4): virtual slot 6 */
 void CBigTempleRole::Start(game::simulation::ObjectBase *obj)
 {
-    ORIG_ROLE_BASE_INIT(this, obj);                                       /* 0x42A160 */
+    RoleBaseInit(this, obj);                                       /* 0x42A160 */
     active = 3;
     ORIG_KIND_CALL(obj->byte20 >> 4);                                     /* 0x4B7480 */
     if (obj->HasFlag(ObjectFlags::Selected))
@@ -146,7 +144,7 @@ void CBigTempleRole::SetEntry(game::simulation::ObjectBase *obj)
    counter +0x17C goes up. */
 void CBigTempleRole::StartPlacement(game::simulation::ObjectBase *obj)
 {
-    unsigned index = ORIG_MAP_INDEX(obj);
+    unsigned index = static_cast<game::simulation::CBuilding *>(obj)->FootprintCellIndex();
     if ((game::map::Landscape::Get().CellFlags()[index] & 1) != 0)
         return;
     if (::game::map::Landscape::Get().CellWords()[index] != 0)

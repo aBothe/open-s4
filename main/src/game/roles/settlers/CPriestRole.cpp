@@ -464,3 +464,38 @@ void *CC_THISCALL S4R_CPriestRole_MakeWalker(game::roles::settlers::CPriestRole 
     S4R_NO_TAIL_JUMP();
     return walker;
 }
+
+/* 0x452130 (slot 7, thiscall, one argument: the settler; ret 4). The original, by the role's state byte (+4):
+   state 6: the settler's step remaining (+0x45, a byte of the MovingEntity) is set to 0; the base step (slot 4, BaseStep)
+            runs with the settler; then, when the target (+0x3C) is not -1, the threshold 0x4B6D30(kind, target) is compared
+            with the distance from the target position (+0x18) to the settler's position (+0x18 of the settler):
+            when the distance is greater (jg), the queue step (slot 9, QueueStep) runs with the settler.
+   state 0x10: the goal table entry GoalTable::Lookup(the table at 0xA32A24, kind = settler's byte +0x20 & 0xF, the settler's
+            type word +0x0C) is pushed with the word again; the settler's slot 28 (+0x70) runs with (the value, the word).
+            The original pushes the word twice: the second copy is the callee's second argument (its ret 8 takes both).
+   Other states: nothing. */
+void game::roles::settlers::CPriestRole::Slot7(game::simulation::ObjectBase *settler)
+{
+    if (state == 6) {
+        MovingOf(settler).stepRemaining = 0;
+        BaseStep(settler);
+        if (target3C != -1) {
+            int threshold = ORIG_4B6D30(settler->byte20 & 0xF, target3C);
+            game::map::MapPosition here(targetPos);
+            int dx = here.X() - settler->pos.X();
+            int dy = here.Y() - settler->pos.Y();
+            if (S4R_HexDistance(dx, dy) <= threshold)      /* 0x4521C2: jg skips the call */
+                ((void (CC_THISCALL *)(void *, game::simulation::ObjectBase *))VFUNC(this, 9))(this, settler);
+        }
+    } else if (state == 0x10) {
+        int value = game::roles::GoalTable::Lookup(static_cast<game::roles::GoalTable *>(ROLE_GOAL_OBJECT),
+                                                   settler->byte20 & 0xF, settler->type);
+        ((void (CC_THISCALL *)(void *, int, unsigned))VFUNC(settler, 28))(settler, value, settler->type);
+    }
+}
+
+CC_THISCALL void S4R_CPriestRole_Slot7(game::roles::settlers::CPriestRole *self, game::simulation::ObjectBase *settler)
+{
+    self->Slot7(settler);
+    S4R_NO_TAIL_JUMP();
+}

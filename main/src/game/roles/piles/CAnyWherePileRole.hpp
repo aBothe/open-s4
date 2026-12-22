@@ -4,7 +4,8 @@
    Rebuilt: TypeId (slot 0, 0x419460), slot 4 (0x419550, the pool lookup of the pile's id), slot 9 (0x4194D0, the attach),
    slot 10 (0x419530), slot 12 (0x419570), slot 13 (0x419590), slots 15, 16, 17 (no-ops at 0x419430, 0x419440, 0x419450),
    slot 18 (0x4195B0, forwards to 0x41C050) and the scalar deleting destructor (slot 19, 0x419470).
-   Not rebuilt: the save (slot 1, 0x4194A0, stream output) and the load constructor (0x419320, the factory's stream case). */
+   Also rebuilt: the debug dump (slot 1, 0x4194A0, Dump).
+   Not rebuilt: the load constructor (0x419320, the factory's stream case). */
 #ifndef S4R_CANYWHEREPILEROLE_HPP
 #define S4R_CANYWHEREPILEROLE_HPP
 
@@ -72,6 +73,9 @@ public:
        the interface's (0x419490 stores 0x5C3708), then with bit 0 of the flags the block is freed through 0x5AFEF6. */
     CAnyWherePileRole *ScalarDeleting(uint8_t flags);
 
+    /* 0x4194A0 (thiscall, one argument: the stream; ret 4; virtual slot 1): the debug dump. IPileRole::Dump, then ' ' 1 ' ' */
+    void Dump(msvc6::OStream &os);
+
     /* the 2 bytes after the IPileRole part (the IPileRole part is 6 bytes; the object is 8 bytes) */
     char pad6[2];
 };
@@ -101,5 +105,6 @@ void CC_THISCALL S4R_CAnyWherePileRole_NoOpSlot7(game::roles::piles::CAnyWherePi
 void CC_THISCALL S4R_CAnyWherePileRole_NoOpSlot8(game::roles::piles::CAnyWherePileRole *self, void *a);
 uint32_t CC_THISCALL S4R_CAnyWherePileRole_Slot18(game::roles::piles::CAnyWherePileRole *self, void *a, void *b);
 game::roles::piles::CAnyWherePileRole *CC_THISCALL S4R_CAnyWherePileRole_ScalarDeleting(game::roles::piles::CAnyWherePileRole *self, uint8_t flags);
+void CC_THISCALL S4R_CAnyWherePileRole_Dump(game::roles::piles::CAnyWherePileRole *self, void *stream); /* 0x4194A0 */
 
 #endif

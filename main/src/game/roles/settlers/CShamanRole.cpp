@@ -18,6 +18,7 @@
    The original base constructor 0x45B200, the second base's destructor body 0x45B2D0 and the second base's slot 0
    (0x47B350, ret 0xC, thiscall) are called as they are. */
 #include "game/map/TileRecord.hpp"
+#include "game/ecosector/CEcoSector.hpp"
 #include "game/map/Landscape.hpp"
 #include "s4.h"
 #include "game/CGameClock.hpp"
@@ -50,18 +51,14 @@ using game::simulation::CObjectList;
 
 /* original functions still called (their stack cleanup as in the disassembly) */
 #define ORIG_45B2D0  ((void (CC_THISCALL *)(void *))0x0045B2D0)   /* ret 0: the second base's destructor body (the original's tail jump) */
-#define ORIG_45B590  ((void (CC_THISCALL *)(void *, void *))0x0045B590)   /* ret 4: the base's debug dump (not rebuilt) */
-#define ORIG_420290  ((int (CC_THISCALL *)(void *))0x00420290)           /* ret 0: a cell index of an object (not rebuilt) */
 #define ORIG_4B6E50  ((int (CC_CDECL *)(int, int, int, int, int, int))0x004B6E50) /* ret 0, cdecl: six values (kind, tag, x, y, flags, id); not rebuilt */
 #define ORIG_47B780  ((void (CC_THISCALL *)(void *, void *, int, int))0x0047B780) /* ret 0xC: a step of the second base (not rebuilt) */
 
 #define ORIG_45C600  ((void (CC_THISCALL *)(void *, void *, void *))0x0045C600) /* ret 8: the generic goal event (not rebuilt) */
 #define ORIG_45BF10  ((void (CC_THISCALL *)(void *, void *, int, int, int))0x0045BF10) /* ret 0x10: a goal step with a position (not rebuilt) */
-#define ORIG_479FF0  ((void (CC_THISCALL *)(void *, int))0x00479FF0) /* ret 4: a settler step with the quotient (not rebuilt) */
 #define ORIG_474440  ((void (CC_THISCALL *)(void *, int, int, int, int, int))0x00474440) /* ret 0x14: fills a cell list of the walk (not rebuilt) */
 
 #define ORIG_454590  ((int (CC_THISCALL *)(void *, int))0x00454590)  /* ret 4: the goal check of the settler by a value; returns the low byte used (not rebuilt) */
-#define ORIG_49A910  ((void (CC_THISCALL *)(void *, int, int))0x0049A910)  /* ret 8: a step of the eco sector (this) with the settler's word +0x0C and 1 (not rebuilt) */
 #define SHAMAN_JOB_KIND 0x11   /* the kind byte (+0xC) of a job list entry */
 
 #define SHAMAN_GOAL_STEP_A     GAME_VAR(int, 0x00731DA8)  /* subtracted from the goal state for the tag 2 (meaning not known) */
@@ -131,7 +128,7 @@ CShamanRole &CShamanRole::Load(msvc6::IStream &stream)
       +0x68 (unsigned). The space and the value are separate operator<< calls, so the output has two spaces between fields. */
 void CShamanRole::Dump(msvc6::OStream &stream)
 {
-    ORIG_45B590(this, &stream);
+    reinterpret_cast<CSoldierRole *>(this)->Dump(stream);    /* 0x45B590 */
     stream << ' ' << 3u << ' ';
     stream << ' ' << static_cast<unsigned>(goalFlyingId) << ' ';
     stream << ' ' << goalState << ' ';
@@ -288,7 +285,7 @@ int CShamanRole::CheckFlyingGoal(game::simulation::ObjectBase *settler)
         return 2;
     }
 
-    int cellOfObject = ORIG_420290(obj);
+    int cellOfObject = static_cast<game::simulation::CBuilding *>(obj)->CellOfPoint4C();
     const uint16_t *cells = game::map::Landscape::Get().TileIds();
     uint16_t objectRegion = cells[cellOfObject];
 
@@ -432,7 +429,7 @@ void game::roles::settlers::CShamanRole::UpdateJob(game::simulation::ObjectBase 
         {
             const int remainder = (word8 + mover->frame) % static_cast<uint8_t>(frames);
             mover->frame = static_cast<uint8_t>(remainder != 0 ? remainder : 1);
-            ORIG_479FF0(settler, (static_cast<int>(word8) << 8) / duration);
+            MovingOf(settler).ReduceStepRemaining((static_cast<int>(word8) << 8) / duration);
         }
         break;
     default:
@@ -516,7 +513,7 @@ uint8_t game::roles::settlers::CShamanRole::StepSectorOfSettler(game::simulation
     if (sectorByte12 != (static_cast<uint8_t>(settler->byte20) >> 4)) {
         return 0;
     }
-    ORIG_49A910(sector, settler->type, 1);
+    reinterpret_cast<game::ecosector::CEcoSector *>(sector)->AddToWord24(settler->type, 1);
     return 0;
 }
 

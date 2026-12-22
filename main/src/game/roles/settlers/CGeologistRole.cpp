@@ -18,8 +18,19 @@
 #include "game/objects/ObjectBase.hpp"
 #include "game/movement/CWalking.hpp"
 #include "game/roles/ISettlerRole.hpp"
+#include "game/simulation/CObjectList.hpp"
+#include "game/objects/MovingEntity.hpp"
+#include "game/tasks/EntityTaskList.hpp"
+#include "game/map/Landscape.hpp"
+#include "game/simulation/CSettlers.hpp"
+#include "game/roles/GoalTable.hpp"
+#include "game/roles/CEventHelper.hpp"
+#include "game/roles/RoleEvent.hpp"
+#include "CInputProcessor.hpp"
+#include "msvc6_stream.h"
 
 using game::simulation::ObjectFlags;
+using game::simulation::CObjectList;
 
 /* original functions still called (their stack cleanup as in the disassembly) */
 #define GEOLOGIST_TYPE_ID  GAME_VAR(int, 0x00629B9C)   /* the role's type id (slot 0) */
@@ -145,7 +156,49 @@ void CGeologistRole::ReleaseStep(game::simulation::ObjectBase *settler)
     game::tasks::EntityTaskNode *sentinel = record->sentinel;
     if (mover.task == sentinel)
         mover.task = (record != nullptr) ? sentinel->next : nullptr;
-    LogicStep(settler);
+    game::roles::ISettlerRole::LogicStep(settler);
+}
+
+/* 0x44CBD0 (thiscall, one argument: the stream; ret 4). Steps as the original: 1. the base dump 0x452D30
+   (ISelectableSettlerRole::Dump, called directly); 2. ' ' 1 ' '; 3. ' ' the queue's size (unsigned) ' '; 4. each queue
+   entry's virtual slot 1 with the stream, in list order; 5. ' ' the index of the owner's cursor (a byte) ' ', as int; 6. the
+   ints +0x3C, +0x40, +0x44, +0x48, +0x4C, each as ' ' value ' '.
+   Step 5 (0x44CC3E to 0x44CCC0): the owner is CObjectList[word12]; its cursor (MovingEntity task, +0x5C) is searched in the
+   queue from the first entry: the index is the number of entries before it, or the whole count when it is not in the list.
+   The index is 0 when the list (or the size at the start) is empty, and when it is not below the size (the byte is then 0). */
+void CGeologistRole::Dump(msvc6::OStream &stream)
+{
+    ISelectableSettlerRole::Dump(stream);
+    stream << ' ' << 1u << ' ';
+    const uint32_t startSize = queue.size;
+    stream << ' ' << startSize << ' ';
+    game::tasks::EntityTaskNode *sentinel = queue.sentinel;
+    for (game::tasks::EntityTaskNode *node = sentinel->next; node != sentinel; node = node->next) {
+        game::tasks::CEntityTask *task = &node->record;
+        ((void (CC_THISCALL *)(void *, void *))VFUNC(task, 1))(task, &stream);
+    }
+
+    uint8_t index = 0; /* the byte of the original (inc cl wraps at 256) */
+    if (startSize != 0 && sentinel->next != sentinel) {
+        game::simulation::ObjectBase *owner = CObjectList::Instance()[word12];
+        game::tasks::EntityTaskNode *cursor = MovingOf(owner).task;
+        game::tasks::EntityTaskNode *node = sentinel->next;
+        do {
+            if (node == cursor)
+                break;
+            node = node->next;
+            ++index;
+        } while (node != sentinel);
+    }
+    if (static_cast<uint32_t>(index) >= queue.size)
+        index = 0;
+    stream << ' ' << static_cast<int>(index) << ' ';
+
+    stream << ' ' << field3C << ' ';
+    stream << ' ' << field40 << ' ';
+    stream << ' ' << field44 << ' ';
+    stream << ' ' << field48 << ' ';
+    stream << ' ' << field4C << ' ';
 }
 
 /* 0x452D90 (thiscall, no arguments; ret 0) */
@@ -179,6 +232,224 @@ uint32_t CGeologistRole::ClearFlags(uint32_t bits)
 uint16_t &CGeologistRole::Word2C()
 {
     return word2C;
+}
+
+/* the target's mark (0x44CE86, 0x44CFFD and 0x44D22F): clears the bit 0x20 of the landscape cell at the packed position (x low
+   word, y high word), then of the cell above it (y - 1). The cells are one byte each: the cell index is y * Size() + x. */
+static void ClearTargetMark(int packed)
+{
+    const int32_t width = game::map::Landscape::Get().Size();
+    uint8_t *cells = game::map::Landscape::Get().CellFlags();
+    const int32_t x = packed & 0xFFFF;
+    const int32_t y = packed >> 16;
+    cells[width * y + x] &= 0xDF;
+    cells[width * (y - 1) + x] &= 0xDF;
+}
+
+/* 0x44D7C0 (thiscall, four arguments: x, y, a, b; ret 0x10; returns al): the cell test of the logic step (not rebuilt; called by
+   address). The original's arguments are pushed as x, y, 0 or 1, 1 or 1 (see LogicStep). */
+static bool CellTest(void *self, int x, int y, int a, int b)
+{
+    return ((bool (CC_THISCALL *)(void *, int, int, int, int))0x0044D7C0)(self, x, y, a, b);
+}
+
+/* 0x44CE40 (thiscall, one argument: the settler; ret 4). Virtual slot 7: the work step (the name is from its use). The state
+   switch has four cases (the table at 0x44CF18, the targets at 0x44CF04); the others do nothing. */
+void CGeologistRole::WorkStep(game::simulation::ObjectBase *settler)
+{
+    switch (static_cast<int>(state)) {
+    case 6:
+        MovingOf(settler).stepRemaining = 0;
+        BaseStep(settler);
+        return;
+    case 13:
+    case 31:
+        game::roles::ISettlerRole::ReleaseStep(settler);
+        return;
+    case 16:
+        if (static_cast<int>(targetPos) != 0) {
+            ((void (CC_THISCALL *)(void *, game::simulation::ObjectBase *))0x0044D940)(this, settler);
+            ClearTargetMark(static_cast<int>(targetPos));
+            targetPos = 0;
+        }
+        game::roles::ISettlerRole::ReleaseStep(settler);
+        return;
+    default:
+        return;
+    }
+}
+
+/* 0x44CF40 (thiscall, one argument: the settler; ret 4). Virtual slot 10: the logic step. See the header. The state switch
+   (the table at 0x44D18C, the targets at 0x44D16C): states 7 and 10 share one code (0x44D077 and 0x44D121). */
+void CGeologistRole::LogicStep(game::simulation::ObjectBase *settler)
+{
+    if (WalkCheck(settler))
+        return;
+    game::simulation::MovingEntity &mover = MovingOf(settler);
+    SetCursor(settler, mover.task->record);
+
+    switch (static_cast<int>(state)) {
+    case 7:
+    case 10:
+        /* the walk: the frame is 1; the target is set from the step of the task when a step is not zero or below; the walk goes
+           to the target (flags 0) and the state becomes 6 with the action Walk; then the base step */
+        mover.frame = 1;
+        if (stepX > 0 || stepY > 0)
+            SetTargetPos(settler, stepX, stepY);
+        WalkSettler(settler, static_cast<int>(targetPos), 0);
+        state = 6;
+        mover.action = game::EntityAction::Walk;
+        BaseStep(settler);
+        return;
+
+    case 13: /* 0x44D098 */
+        if (((bool (CC_THISCALL *)(void *, game::simulation::ObjectBase *))0x0044D550)(this, settler)) {
+            game::roles::ISettlerRole::ReleaseStep(settler);
+            return;
+        }
+        field48 += 0x40;
+        ++field44;
+        if (field44 > 0x38) {
+            ((void (CC_THISCALL *)(void *, game::simulation::ObjectBase *))0x0044D530)(this, settler);
+            return;
+        }
+        mover.frame = 0;
+        /* the cursor: the first node of the settler's list (0 without a list), then two nodes on, then the release step, which
+           moves the cursor one node more (the original's order) */
+        mover.task = (mover.taskList != nullptr) ? mover.taskList->sentinel->next : nullptr;
+        mover.task = mover.task->next;
+        mover.task = mover.task->next;
+        game::roles::ISettlerRole::ReleaseStep(settler);
+        return;
+
+    case 16: /* 0x44D062 */
+        mover.action = game::EntityAction::InPlace;
+        settler->RegisterForLogicUpdate(static_cast<int>(duration));
+        return;
+
+    case 17: /* 0x44CF84 */
+        mover.action = game::EntityAction::None;
+        settler->RegisterForLogicUpdate(1);
+        return;
+
+    case 24: { /* 0x44D100: the target object's slot 32 with the settler's id */
+        game::simulation::ObjectBase *target = CObjectList::Instance()[word20];
+        ((void (CC_THISCALL *)(void *, int))VFUNC(target, 32))(target, settler->id);
+        return;
+    }
+
+    case 31: { /* 0x44CF96 */
+        const int packed = static_cast<int>(settler->pos);
+        const int x = packed & 0xFFFF;
+        const int y = packed >> 16;
+        field4C = field4C + 1;
+        if (field4C > 5)
+            field4C = 0;
+        if (CellTest(this, x, y, 0, 1) && CellTest(this, x, y - 1, 1, 1)) {
+            mover.action = game::EntityAction::InPlace;
+            settler->RegisterForLogicUpdate(static_cast<int>(duration));
+            return;
+        }
+        if (static_cast<int>(targetPos) != 0) {
+            ClearTargetMark(static_cast<int>(targetPos));
+            targetPos = 0;
+        }
+        mover.task = mover.task->next;
+        game::roles::ISettlerRole::ReleaseStep(settler);
+        return;
+    }
+
+    default: /* 0x44D165 */
+        return;
+    }
+}
+
+/* 0x44D200 (thiscall, two arguments: the settler, the event; ret 8). Virtual slot 14: the goal event. See the header. The switch
+   on the event type (the table at 0x44D508, the targets at 0x44D4EA, 0x44D48C, 0x44D22F, 0x44D2DD, 0x44D41D). */
+void CGeologistRole::HandleEvent(game::simulation::ObjectBase *settler, game::roles::RoleEvent *ev)
+{
+    field50 = GEOLOGIST_FIELD50_WALK;
+    const unsigned kind = settler->byte20 & 0xF;
+
+    switch (ev->type) {
+    case 7: { /* 0x44D48C: the flags, the goal of the kind and the word of the settler's type, then the AI call */
+        const uint32_t objectId = ev->objectId;
+        settler->flags = (settler->flags & ~ObjectFlags::Held) | ObjectFlags::SettlerGoal;
+        game::roles::GoalTable::Send(settler, kind, settler->type);
+        state = 0x1B;
+        void *ai = GAME_VAR(void *, 0x0065F01C);
+        ((void (CC_THISCALL *)(void *, int, unsigned, unsigned, unsigned))VFUNC(ai, 11))(ai, 0x15, settler->byte20 >> 4, settler->id, objectId);
+        return;
+    }
+
+    case 17: { /* 0x44D22F: the target position is cleared; the event must have subtype 0xD and not be taken by CEventHelper */
+        if (static_cast<int>(targetPos) != 0) {
+            ClearTargetMark(static_cast<int>(targetPos));
+            targetPos = 0;
+        }
+        if (ev->subType != 0xD)
+            return;
+        if (game::roles::CEventHelper::Take(this, settler, ev))
+            return;
+        const uint32_t entity = ev->entity;
+        const int x = static_cast<int>(entity & 0xFFFF);
+        const int y = static_cast<int32_t>(entity) >> 16;
+        unsigned word = 0xB1;
+        if ((ev->objectId & 4) != 0) {
+            word = 0xB2;
+        } else {
+            field48 = 0;
+            field44 = 0;
+            field3C = x;
+            field40 = y;
+        }
+        SetTargetPos(settler, x, y);
+        game::roles::GoalTable::Send(settler, kind, static_cast<uint16_t>(word));
+        return;
+    }
+
+    case 24: { /* 0x44D2DD: the target object's slot 35 decides; the goal of the object, the removal and the AI call */
+        game::simulation::ObjectBase *target = CObjectList::Instance()[ev->objectId];
+        const int result = ((int (CC_THISCALL *)(void *, int, unsigned))VFUNC(target, 35))(target, 1, settler->id);
+        if (result != 0 && (game::simulation::Bits(target->flags) & 0x03000000u) != 0) {
+            uint8_t *entry = game::roles::GoalTable::Entry(kind, settler->type);
+            SetTarget(settler, result);
+            const uint16_t word = game::roles::GoalTable::Word(entry, 0);
+            game::roles::GoalTable::Send(settler, kind, word);
+            if (static_cast<int>(settler->byte20 >> 4) == GAME_VAR(int, 0x007D2080))
+                game::CInputProcessor::Instance().RemoveId(settler->id);
+            ((void (CC_THISCALL *)(void *, int))VFUNC(target, 41))(target, settler->id);
+            settler->flags = settler->flags & ~(ObjectFlags::SettlerGoal | ObjectFlags::Selected);
+            void *g = GAME_VAR(void *, 0x0062C8DC);
+            ((void (CC_THISCALL *)(void *, int))VFUNC(g, 7))(g, settler->id);
+            void *ai = GAME_VAR(void *, 0x0065F01C);
+            ((void (CC_THISCALL *)(void *, int, unsigned, unsigned, unsigned))VFUNC(ai, 11))(ai, 0x12, settler->byte20 >> 4, settler->id, word20);
+            return;
+        }
+        settler->flags = settler->flags | ObjectFlags::SettlerGoal;
+        game::roles::GoalTable::Send(settler, kind, settler->type);
+        return;
+    }
+
+    case 25: { /* 0x44D41D: the entity's report, the walk registration, the flags, the AI call and the target object cleared */
+        const uint32_t entity = ev->entity;
+        const int x = static_cast<int>(entity & 0xFFFF);
+        const int y = static_cast<int32_t>(entity) >> 16;
+        reinterpret_cast<game::simulation::CSettlers *>(static_cast<uintptr_t>(0x0072C450u))->Report(static_cast<int>(settler->id), x, y);
+        ((void (CC_CDECL *)(void *))(uintptr_t)0x00526010)(settler);
+        settler->flags = (settler->flags & ~ObjectFlags::Held) | ObjectFlags::SettlerGoal | ObjectFlags::Visible;
+        state = 0x1B;
+        void *ai = GAME_VAR(void *, 0x0065F01C);
+        ((void (CC_THISCALL *)(void *, int, unsigned, unsigned, unsigned))VFUNC(ai, 11))(ai, 0x15, settler->byte20 >> 4, settler->id, word20);
+        word20 = 0;
+        return;
+    }
+
+    default: /* 0x44D4EA: the settler is registered for the logic step unless its flag 0x20000000 is set */
+        if (settler->HasNoFlag(ObjectFlags::EventHandled))
+            settler->RegisterForLogicUpdate(1);
+        return;
+    }
 }
 
 }
@@ -266,6 +537,12 @@ CC_THISCALL void S4R_CGeologistRole_ReleaseStep(game::roles::settlers::CGeologis
     S4R_NO_TAIL_JUMP();
 }
 
+CC_THISCALL void S4R_CGeologistRole_Dump(game::roles::settlers::CGeologistRole *self, void *stream)
+{
+    self->Dump(*(msvc6::OStream *)stream);
+    S4R_NO_TAIL_JUMP();
+}
+
 /* 0x44C960 (thiscall, one argument: the flags; ret 4; returns this): virtual slot 2, the scalar deleting destructor. The body
    0x44C980 (the original destructor, with its EH frame) is called by its address; the object is freed only with bit 0. */
 game::roles::settlers::CGeologistRole *game::roles::settlers::CGeologistRole::ScalarDeleting(unsigned flags)
@@ -281,4 +558,22 @@ CC_THISCALL game::roles::settlers::CGeologistRole *S4R_CGeologistRole_ScalarDele
     game::roles::settlers::CGeologistRole *result = self->ScalarDeleting(flags);
     S4R_NO_TAIL_JUMP();
     return result;
+}
+
+CC_THISCALL void S4R_CGeologistRole_WorkStep(game::roles::settlers::CGeologistRole *self, game::simulation::ObjectBase *settler)
+{
+    self->WorkStep(settler);
+    S4R_NO_TAIL_JUMP();
+}
+
+CC_THISCALL void S4R_CGeologistRole_LogicStep(game::roles::settlers::CGeologistRole *self, game::simulation::ObjectBase *settler)
+{
+    self->LogicStep(settler);
+    S4R_NO_TAIL_JUMP();
+}
+
+CC_THISCALL void S4R_CGeologistRole_HandleEvent(game::roles::settlers::CGeologistRole *self, game::simulation::ObjectBase *settler, game::roles::RoleEvent *ev)
+{
+    self->HandleEvent(settler, ev);
+    S4R_NO_TAIL_JUMP();
 }

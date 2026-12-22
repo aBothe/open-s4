@@ -7,6 +7,8 @@
 
 #include "msvc6.h"
 
+namespace msvc6 { class OStream; }
+
 namespace game::simulation {
 
 class CTrojanCatapult {
@@ -18,12 +20,18 @@ public:
     void *DeletingDestructor(uint32_t flags);
     /* 0x464C10 (thiscall, no arguments; ret 0): returns the dword at 0x62C21C, a constant of the Trojan kind (the name is a guess) */
     uint32_t ReturnKindWord();
+    /* 0x464CE0 (thiscall, one argument: the stream; ret 4; virtual slot 1): the debug dump. CCatapult::Dump (0x463940)
+       runs on this, then ' ' 1 ' '. */
+    void Dump(msvc6::OStream &os);
 };
+
 
 }
 
 void CC_THISCALL S4R_CTrojanCatapult_DtorBody(game::simulation::CTrojanCatapult *self); /* 0x464C40 (thiscall, ret 0) */
 void *CC_THISCALL S4R_CTrojanCatapult_DeletingDestructor(game::simulation::CTrojanCatapult *self, uint32_t flags); /* 0x464C20 (thiscall, ret 4) */
 uint32_t CC_THISCALL S4R_CTrojanCatapult_ReturnKindWord(game::simulation::CTrojanCatapult *self); /* 0x464C10 (thiscall, ret 0) */
+
+void CC_THISCALL S4R_CTrojanCatapult_Dump(game::simulation::CTrojanCatapult *self, void *stream); /* 0x464CE0 (thiscall, ret 4) */
 
 #endif

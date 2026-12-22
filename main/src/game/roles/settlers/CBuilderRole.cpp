@@ -2,6 +2,7 @@
    0x444CE0, 0x444D10, 0x444E60, 0x444DB0, 0x444F70, 0x444EB0, 0x444C40 (the dump). Not rebuilt: the stream constructor
    (0x444B90) and the base functions (ISettlerRole.hpp, base release 0x459470, base step 0x458F20, base dump 0x458920). */
 #include "game/objects/CBuilding.hpp"
+#include "game/roles/buildings/CBuildingSiteRole.hpp"
 #include "s4.h"
 #include "game/roles/settlers/CBuilderRole.hpp"
 #include "game/simulation/CObjectList.hpp"
@@ -41,7 +42,6 @@ using game::simulation::CObjectList;
 /* original functions still called (their stack cleanup as in the disassembly) */
 #define ORIG_42C740(m)                 ((uint8_t (CC_THISCALL *)(void *))0x0042C740)(m)                    /* ret 0: the manager's test (true/false) */
 #define ORIG_42BB50(m, job)            ((void (CC_THISCALL *)(void *, int))0x0042BB50)(m, job)            /* ret 4: the manager's job call */
-#define ORIG_42C3B0(t, id)             ((void (CC_THISCALL *)(void *, int))0x0042C3B0)(t, id)              /* ret 4: the call of the cast manager */
 #define ORIG_42BF30(m, xy)             ((uint8_t (CC_THISCALL *)(void *, int *))0x0042BF30)(m, xy)         /* ret 4: writes x and y (xy[0], xy[1]) */
 #define ORIG_RTDYNAMICCAST(p, s, d)    ((void *(CC_CDECL *)(void *, long, const void *, const void *, int))0x005B03B0)((p), 0, (s), (d), 0)
 #define ORIG_458920(s, st)             ((void (CC_THISCALL *)(void *, void *))0x00458920)(s, st)          /* ret 4: ISettlerRole's dump (not rebuilt) */
@@ -246,7 +246,7 @@ uint8_t CBuilderRole::Release(game::simulation::ObjectBase *settler, int value)
         void *manager = ManagerOf(target);
         void *cast = ORIG_RTDYNAMICCAST(manager, BUILDER_TI_MANAGER_SRC, BUILDER_TI_MANAGER_DST);
         if (cast != 0)
-            ORIG_42C3B0(cast, settler->id);
+            reinterpret_cast<game::roles::buildings::CBuildingSiteRole *>(cast)->DecrementCountersOf(settler->id);
     }
 
     bool wasOne = Byte2D() == 1;

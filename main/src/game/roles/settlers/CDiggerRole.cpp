@@ -41,7 +41,6 @@ using game::simulation::CObjectList;
 
 /* original functions still called (their stack cleanup as in the disassembly) */
 #define ORIG_447D70(s, o)            ((uint8_t (CC_THISCALL *)(void *, game::simulation::ObjectBase *))0x00447D70)(s, o) /* ret 4: the digger's cell check */
-#define ORIG_42C3B0(m, id)           ((void (CC_THISCALL *)(void *, int))0x0042C3B0)(m, id)                           /* ret 4: the manager's call with the settler's id */
 #define ORIG_458920(s, st)           ((void (CC_THISCALL *)(void *, void *))0x00458920)(s, st)                        /* ret 4: ISettlerRole's dump (not rebuilt) */
 
 /* the hook thunks end in their own ret N: no tail jump (tools\checkrets.py cannot follow a jump) */
@@ -253,7 +252,7 @@ uint8_t CDiggerRole::Release(game::simulation::ObjectBase *settler, int value)
         game::simulation::ObjectBase *target = CObjectList::Instance()[word20];
         void *manager = ManagerOf(target);
         if (((int (CC_THISCALL *)(void *))VFUNC(manager, 28))(manager) == 0)
-            ORIG_42C3B0(manager, settler->id);
+            reinterpret_cast<game::roles::buildings::CBuildingSiteRole *>(manager)->DecrementCountersOf(settler->id);
     }
     Byte2E() = 0;
     return ReleaseBase(settler, value);

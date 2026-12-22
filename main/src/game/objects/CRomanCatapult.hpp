@@ -7,6 +7,8 @@
 
 #include "msvc6.h"
 
+namespace msvc6 { class OStream; }
+
 namespace game::simulation {
 
 class CRomanCatapult {
@@ -18,12 +20,18 @@ public:
     /* 0x464590 (thiscall, one stack argument: the flags, ret 4): the scalar deleting destructor. DtorBody runs; when bit 0 of the
        flags is set the object is released by the free helper 0x4646F0 (called by address, cdecl: the object). Returns the object. */
     void *DeletingDestructor(uint32_t flags);
+    /* 0x464650 (thiscall, one argument: the stream; ret 4; virtual slot 1): the debug dump. CCatapult::Dump (0x463940)
+       runs on this, then ' ' 1 ' '. */
+    void Dump(msvc6::OStream &os);
 };
+
 
 }
 
 void CC_THISCALL S4R_CRomanCatapult_DtorBody(game::simulation::CRomanCatapult *self); /* 0x4645B0 (thiscall, ret 0) */
 uint32_t CC_THISCALL S4R_CRomanCatapult_ReturnKindWord(game::simulation::CRomanCatapult *self); /* 0x464580 (thiscall, ret 0) */
 void *CC_THISCALL S4R_CRomanCatapult_DeletingDestructor(game::simulation::CRomanCatapult *self, uint32_t flags); /* 0x464590 (thiscall, ret 4) */
+
+void CC_THISCALL S4R_CRomanCatapult_Dump(game::simulation::CRomanCatapult *self, void *stream); /* 0x464650 (thiscall, ret 4) */
 
 #endif

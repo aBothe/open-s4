@@ -7,6 +7,8 @@
 
 #include "msvc6.h"
 
+namespace msvc6 { class OStream; }
+
 namespace game::simulation {
 
 class CMayaCatapult {
@@ -21,7 +23,11 @@ public:
     /* 0x464A10 (thiscall, no arguments; ret 0; virtual slot 57 of CMayaCatapult 0x5CA064): returns 8, the class constant of the
        Maya kind (the catapult base's constant is 4, see CCatapult) */
     uint32_t ClassConstant();
+    /* 0x464AE0 (thiscall, one argument: the stream; ret 4; virtual slot 1): the debug dump. CCatapult::Dump (0x463940)
+       runs on this, then ' ' 1 ' '. */
+    void Dump(msvc6::OStream &os);
 };
+
 
 }
 
@@ -29,5 +35,7 @@ uint32_t CC_THISCALL S4R_CMayaCatapult_ReturnKindWord(game::simulation::CMayaCat
 void CC_THISCALL S4R_CMayaCatapult_DtorBody(game::simulation::CMayaCatapult *self); /* 0x464A40 (thiscall, ret 0) */
 void *CC_THISCALL S4R_CMayaCatapult_DeletingDestructor(game::simulation::CMayaCatapult *self, uint32_t flags); /* 0x464A20 (thiscall, ret 4) */
 uint32_t CC_THISCALL S4R_CMayaCatapult_ClassConstant(game::simulation::CMayaCatapult *self); /* 0x464A10 (thiscall, ret 0) */
+
+void CC_THISCALL S4R_CMayaCatapult_Dump(game::simulation::CMayaCatapult *self, void *stream); /* 0x464AE0 (thiscall, ret 4) */
 
 #endif

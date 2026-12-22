@@ -3,6 +3,7 @@
    destructor 0x42A930 (slot 2), and the slots 0, 5, 6, 7, 10, 13, 14, 17, 19, 20, 23, 28 (see the header). The base constructors
    0x428D10 (default) and 0x428D70 (stream) are IBuildingRole's and are called by their original addresses. */
 #include "s4.h"
+#include "game/buildings/CBuildingLists.hpp"
 #include "msvc6.h"
 #include "msvc6_stream.h"
 #include "game/EntityConstants.hpp"
@@ -26,9 +27,7 @@ using game::simulation::CObjectList;
 /* game globals and originals */
 #define SITE_VTABLE            ((void *)0x005C50E0)            /* the vptr of CBuildingSiteRole */
 #define SITE_TYPE_ID           GAME_VAR(int, 0x00628974)       /* the role type id returned by slot 0 */
-#define ORIG_BASE_DEFAULT_CTOR ((void (CC_THISCALL *)(void *))0x00428D10)        /* IBuildingRole default ctor, no arguments */
 #define ORIG_BASE_STREAM_CTOR  ((void (CC_THISCALL *)(void *, void *))0x00428D70) /* IBuildingRole stream ctor, one argument */
-#define ORIG_THROW             ((void (CC_STDCALL *)(void *, const void *))0x005B0280) /* _CxxThrowException (stdcall) */
 #define SITE_EXC_VTBL          ((const void *)0x005C1B88)      /* the exception object's vptr (only the vptr is stored) */
 #define SITE_EXC_TI            ((const void *)0x0060C650)      /* the throw info of the bad version exception */
 
@@ -49,7 +48,7 @@ void __attribute__((noinline)) ThrowSiteVersion()
     struct {
         const void *vptr;
     } exc = {SITE_EXC_VTBL};
-    ORIG_THROW(&exc, SITE_EXC_TI);
+    CXX_THROW_CALL(&exc, SITE_EXC_TI);
     for (;;) {
     } /* not reached: _CxxThrowException does not return */
 }
@@ -108,7 +107,7 @@ int PileAmount(uint16_t pileId)
 /* 0x42A800 (thiscall, no arguments; ret 0; returns the object): the default constructor. */
 CBuildingSiteRole *CBuildingSiteRole::Construct()
 {
-    ORIG_BASE_DEFAULT_CTOR(this);
+    S4R_RoleBaseConstruct428D10(this);
     vtable = SITE_VTABLE;
     field17C = 0;
     gridSlot = -1;

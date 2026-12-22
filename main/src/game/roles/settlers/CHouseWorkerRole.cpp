@@ -9,6 +9,7 @@
 /* CHouseWorkerRole.cpp - CHouseWorkerRole (CHouseWorkerRole.hpp): 0x44F3D0 (LogicUpdate), 0x44F720 (HandleEvent),
    0x44F6F0 (PopAndUpdate), and the walk of the state 7 (WalkTarget, 0x44F449) */
 #include "game/roles/TypedBuildingRole.hpp"
+#include "game/objects/CVehicle.hpp"
 #include "game/objects/MovingEntity.hpp"
 #include "s4.h"
 #include "game/CGameClock.hpp"
@@ -57,8 +58,6 @@ using game::simulation::CObjectList;
 /* the walk step's floats (role offsets, raw: the base interface names the byte at +0x2C) and the settler's raw fields */
 
 /* original functions still called (their stack cleanup as in the disassembly) */
-#define ORIG_41A560(o, a)  ((void (CC_THISCALL *)(void *, int))0x0041A560)(o, a)            /* ret 4 */
-#define ORIG_469AC0(o, a)  ((void (CC_THISCALL *)(void *, int))0x00469AC0)(o, a)            /* ret 4: the object's work count */
 
 #define TEXT_UNKNOWN_EVENT  ((const char *)0x00629D10)   /* "ConvertEventIntoGoal HouseWorker - unknown event %u" */
 #define HOUSE_WORKER_TYPE_ID GAME_VAR(int, 0x00629CE8)  /* the role's type id (slot 0), the global read by 0x44EEC0 */
@@ -399,7 +398,7 @@ void CHouseWorkerRole::TickStep(game::simulation::ObjectBase *settler)
         if (obj != NULL) {
             game::simulation::ObjectKind kind = obj->kind;
             if (kind == game::simulation::ObjectKind::VehicleAlt || kind == game::simulation::ObjectKind::Vehicle)
-                ORIG_469AC0(obj, (int)entity);
+                static_cast<game::simulation::CVehicle *>(obj)->DecrementCounter((uint32_t)entity);
         }
         entity = 0;
         ReleaseStep(settler);
@@ -441,7 +440,7 @@ void CHouseWorkerRole::TickStep(game::simulation::ObjectBase *settler)
             entity = 0;
             settler->RegisterForLogicUpdate(v);
         } else {
-            ORIG_41A560(target, 1);
+            static_cast<game::simulation::CPile *>(target)->TakeAmount(1);
             settler->RegisterForLogicUpdate((int)half);
         }
         return;

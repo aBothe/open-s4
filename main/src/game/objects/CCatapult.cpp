@@ -3,14 +3,16 @@
  * @brief CCatapult (RTTI, primary vtable 0x5C9D58, derived from CVehicle)
  * @details
  *   Partial: virtual slots 2, 3, 5, 27, 31 (0x463DD0), 33, 34 (0x463DE0), 35, 36, 47, 56 and 57 (0x463800), and the
- *   constructor 0x463700 (rebuilt, not hooked yet). The mixin sub-object at +0xB0 is in CCatapultMixin.cpp. Not
- *   rebuilt: slot 1 (a debug print).
+ *   constructor 0x463700 (rebuilt, not hooked yet). The mixin sub-object at +0xB0 is in CCatapultMixin.cpp. Slot 1 (the debug dump,
+ *   0x463940) is rebuilt too.
  */
 
 #include "msvc6.h"
 #include "s4.h"
 #include "game/objects/DrawRecordConstants.hpp"
 #include "game/objects/CCatapult.hpp"
+#include "game/objects/CWheeler.hpp"
+#include "msvc6_stream.h"
 #include "game/objects/CPile.hpp"
 #include "game/objects/ObjectBase.hpp"
 #include "game/objects/CSettler.hpp"
@@ -519,4 +521,20 @@ CC_THISCALL game::simulation::CCatapult *S4R_CCatapult_DeletingDestructor(game::
     game::simulation::CCatapult *result = self->DeletingDestructor(flags);
     S4R_NO_TAIL_JUMP();   /* keeps the ret 4 of this function */
     return result;
+}
+
+/* 0x463940 (thiscall, one argument: the stream; ret 4; virtual slot 1): the debug dump. The wheeler record (CWheeler::Write,
+   0x46E030, called on this; the original calls that address), then ' ' 1 ' ', then the mixin's byte at +0xC8 (bool), the target
+   index at +0xCC and the dword at +0xD0 (ints), each as ' ' value ' '. */
+void game::simulation::CCatapult::Dump(msvc6::OStream &os)
+{
+    reinterpret_cast<game::simulation::CWheeler *>(this)->Write(os);
+    os << ' ' << 1u << ' ' << ' ';
+    os.OutBoolByte(mixin.byte18) << ' ' << ' ' << static_cast<int>(mixin.targetId) << ' ' << ' ' << static_cast<int>(lastTickD0) << ' ';
+}
+
+CC_THISCALL void S4R_CCatapult_Dump(game::simulation::CCatapult *self, void *stream)
+{
+    self->Dump(*(msvc6::OStream *)stream);
+    S4R_NO_TAIL_JUMP();   /* keeps the ret 4 of this function */
 }

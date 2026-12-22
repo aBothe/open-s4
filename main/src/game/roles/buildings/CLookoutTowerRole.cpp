@@ -28,7 +28,6 @@ using game::simulation::CObjectList;
 #define LOOKOUT_TICKS_IDLE         0x1F                     /* the task number passed to RegisterForLogicUpdate on the idle path */
 #define LOOKOUT_TEXT_ID           0x992                    /* the text shown by RunState when the alert kind matches */
 
-#define ORIG_ROLE_BASE_INIT  ((void (CC_THISCALL *)(void *, void *))0x0042A160)              /* thiscall(role, object), ret 4 */
 #define ORIG_OWNER_CALL      ((void (CC_THISCALL *)(void *, int))0x0042A3C0)                  /* thiscall(manager, 0x10), ret 4 */
 #define ORIG_AREA_CHECK      ((bool (CC_CDECL *)(int, int, int, int, int))0x0051CDB0)         /* cdecl(x, y, 0x20, 0x3C, kind) */
 
@@ -146,7 +145,7 @@ void CLookoutTowerRole::Animate(game::simulation::ObjectBase *obj, int value)
 /* 0x430DD0 (thiscall, one argument: the object; ret 4): virtual slot 6 */
 void CLookoutTowerRole::Start(game::simulation::ObjectBase *obj)
 {
-    ORIG_ROLE_BASE_INIT(this, obj);                                       /* 0x42A160 */
+    RoleBaseInit(this, obj);                                       /* 0x42A160 */
     active = 1;
     obj->RegisterForLogicUpdate(2);
     flag17C = 0;

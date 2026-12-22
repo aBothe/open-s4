@@ -14,6 +14,8 @@
  * Both sides use the same call order as the original, so the bytes of the save do not change.
  */
 #include "s4.h"
+#include "game/EntityConstants.hpp"
+#include "CS4InvalidMapException.hpp"
 #include "game/ai/CAIMain.hpp"
 #include "game/ai/CAIAreaTable.hpp"
 #include "game/ai/CAIEvaluationTable.hpp"
@@ -35,16 +37,14 @@ using io::stream::CMemStream;
 #define AI_EXC_INFO            ((const void *)0x0060C650)  /* CBBException's throw info */
 
 /* original helpers (addresses; the stack cleanup from tools\rets.py) */
-#define ORIG_EXC_CONSTRUCT       ((void (CC_THISCALL *)(void *))0x00404200)               /* ret 0: builds the exception object */
-#define ORIG_EXC_THROW           ((void (CC_CDECL *)(void *, const void *))0x005B0280)     /* _CxxThrowException */
 
 /* the overflow-style error of the original: the exception object is built by 0x404200 and thrown with CBBException's
    throw info (0x60C650); the same pattern as io/stream/CMemStream.cpp */
 static __attribute__((noinline)) void ThrowAiLoadError()
 {
     unsigned char ex[0x100];
-    ORIG_EXC_CONSTRUCT(ex);
-    ORIG_EXC_THROW(ex, AI_EXC_INFO);
+    reinterpret_cast<CS4InvalidMapException *>(ex)->SetVtableOnlyReturnThis();
+    CXX_THROW_CALL(ex, AI_EXC_INFO);
 }
 
 namespace game::ai {

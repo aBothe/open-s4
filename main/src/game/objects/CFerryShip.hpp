@@ -10,6 +10,8 @@
 #include "game/objects/CShip.hpp"
 #include "game/objects/FerryEntry.hpp"
 
+namespace msvc6 { class OStream; }
+
 namespace game::simulation {
 
 class CFerryShip : public CShip {
@@ -72,6 +74,11 @@ public:
        table is compacted (0x466C70) and the virtual slot 37 (0x466500) runs with 1. Entries are 24 bytes; the meaning of the
        counters and of the table is not named yet. */
     void ProcessEntries();
+    /* 0x465110 (thiscall, one argument: the stream; ret 4; virtual slot 1): the debug dump. CShip::Write (0x4675A0) on this, then
+       ' ' 1 ' ', the ints at +0xC0, +0xC4, +0xCC and +0xD0, the count byte (the entries between +0xB4 and +0xB8 divided by 24, 0 when
+       the first is null) and, for each of count entries, the ints subkind, count, object id and packed, the bool marked, the int
+       kind and the bool flag. Each value as ' ' value ' '. */
+    void Dump(msvc6::OStream &os);
 
     int32_t searchIndexA8;              /* +0xA8: the search radius index, also the distance limit of the cell search */
     int32_t limitAC;                    /* +0xAC: the hex distance within which an object is picked up */
@@ -80,10 +87,12 @@ public:
     uint32_t dwordC4;                   /* +0xC4: a second counter (meaning not known) */
     uint8_t padC8[0xCC - 0xC8];
     uint32_t dwordCC;                   /* +0xCC: a pending state: 0 or 2 lets MarkEntry act (meaning not known) */
+    uint32_t dwordD0;                   /* +0xD0: a dword that the debug dump writes (meaning not known) */
 };
 static_assert(offsetof(CFerryShip, searchIndexA8) == 0xA8, "searchIndexA8");
 static_assert(offsetof(CFerryShip, entries) == 0xB0, "entries");
 static_assert(offsetof(CFerryShip, dwordCC) == 0xCC, "dwordCC");
+static_assert(offsetof(CFerryShip, dwordD0) == 0xD0, "dwordD0");
 
 }
 
@@ -98,5 +107,7 @@ void CC_THISCALL S4R_CFerryShip_ReportFlaggedEntries(game::simulation::CFerryShi
 int32_t CC_THISCALL S4R_CFerryShip_SearchNeighbourCells(game::simulation::CFerryShip *self, int32_t *outX, int32_t *outY);
 uint32_t CC_THISCALL S4R_CFerryShip_PickNearbyCell(game::simulation::CFerryShip *self, uint32_t unused, uint32_t id);
 void CC_THISCALL S4R_CFerryShip_ProcessEntries(game::simulation::CFerryShip *self); /* 0x4659C0 (thiscall, ret 0) */
+
+void CC_THISCALL S4R_CFerryShip_Dump(game::simulation::CFerryShip *self, void *stream); /* 0x465110 (thiscall, ret 4) */
 
 #endif

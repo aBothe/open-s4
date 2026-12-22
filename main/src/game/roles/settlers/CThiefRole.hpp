@@ -9,7 +9,7 @@
    states 21 and 22) and the handler's cell check CellOfOwnerTeam (0x45E660, stdcall).
    Rebuilt also: the handler (slot 14, 0x45E190: the jump table on the event type 7, 9, 17, 24, 25; the goal sends).
    Rebuilt also: the stream loader constructor (0x45D900, CThiefRole::Load).
-   Still the original code: slot 1 (the dump 0x45DA60) and the handler's helper
+   Rebuilt also: the dump (slot 1, 0x45DA60). Still the original code: the handler's helper
    0x452E80 (a boundary: also called from other subsystems). */
 #ifndef S4R_CTHIEFROLE_HPP
 #define S4R_CTHIEFROLE_HPP
@@ -106,6 +106,11 @@ public:
        table is on the event type (7, 9, 17, 24, 25); the other types are logged (UnknownEvent) */
     void HandleEvent(game::simulation::ObjectBase *settler, game::roles::RoleEvent *ev);
 
+    /* 0x45DA60 (slot 1, thiscall, one argument: the stream; ret 4): the debug dump. The base dump 0x452D30
+       (ISelectableSettlerRole::Dump, called directly), then the carry byte +0x40, the queue's size, each queue entry's dump
+       and the index of the owner's cursor (see the .cpp) */
+    void Dump(msvc6::OStream &stream);
+
     /* the role's own fields (from +0x30) */
     game::tasks::EntityTaskList queue; /* +0x30: the role's task list */
     int      count3C;    /* +0x3C: a counter of the thief (0 after the constructor and the assign; the walk uses it) */
@@ -143,5 +148,6 @@ void CC_THISCALL S4R_CThiefRole_QueueStep(game::roles::settlers::CThiefRole *sel
 void CC_THISCALL S4R_CThiefRole_LogicStep(game::roles::settlers::CThiefRole *self, game::simulation::ObjectBase *settler);
 bool CC_THISCALL S4R_CThiefRole_Release(game::roles::settlers::CThiefRole *self, game::simulation::ObjectBase *settler, int value);
 void CC_THISCALL S4R_CThiefRole_HandleEvent(game::roles::settlers::CThiefRole *self, game::simulation::ObjectBase *settler, game::roles::RoleEvent *ev);
+void CC_THISCALL S4R_CThiefRole_Dump(game::roles::settlers::CThiefRole *self, void *stream); /* 0x45DA60, ret 4 */
 
 #endif

@@ -9,7 +9,8 @@
 
    Rebuilt and hooked: slot 6 (0x431780, Setup), slot 17 (0x431AA0, OnGoodTeleported), slot 19 (0x4317E0, ReturnFalse19).
    Also rebuilt: slot 5 (0x431A10, the job counters and the building image).
-   Not rebuilt (original code): slot 1 (0x431630, the debug dump), slot 3 (0x4317F0), slot 22 (0x431A90). Slots 4, 8, 9, 12, 15, 16, 18, 20, 21, 24-27, 29-31 are the interface's (IBuildingRole). */
+   Also rebuilt: slot 1 (0x431630, the debug dump).
+   Not rebuilt (original code): slot 3 (0x4317F0), slot 22 (0x431A90). Slots 4, 8, 9, 12, 15, 16, 18, 20, 21, 24-27, 29-31 are the interface's (IBuildingRole). */
 #ifndef S4R_CMANAKOPTERHALLROLE_HPP
 #define S4R_CMANAKOPTERHALLROLE_HPP
 
@@ -56,6 +57,10 @@ public:
 
     /* 0x431A90 (thiscall, two arguments, unused; ret 8; virtual slot 22): a no-op. The name is a guess. */
     void NoOp22(int a, int b);
+
+    /* 0x431630 (thiscall, one argument: the stream; ret 4): virtual slot 1, the debug dump. The base dump (IBuildingRole::Dump), then
+       " 3 " and the ints at +0x188, +0x18C, +0x190, +0x194, +0x17C, +0x180 and +0x184, each between spaces. */
+    void Dump(msvc6::OStream &os);
 
     /* 0x431A10 (thiscall, two arguments: the object, the out block; ret 8): virtual slot 5. Sets the rate of sound entries 5 and 6
        to 3, runs RunBaseStep, then the job counters: when the role's state byte (+4) is 3, job 3 gets sound entry 3's job and
@@ -115,5 +120,6 @@ uint8_t CC_THISCALL S4R_CManakopterHallRole_ReturnFalse19(game::roles::buildings
 void CC_THISCALL S4R_CManakopterHallRole_OnGoodTeleported(game::roles::buildings::CManakopterHallRole *self, int good); /* 0x431AA0 */
 void CC_THISCALL S4R_CManakopterHallRole_Setup(game::roles::buildings::CManakopterHallRole *self, game::simulation::ObjectBase *object); /* 0x431780 */
 void CC_THISCALL S4R_CManakopterHallRole_Slot5(game::roles::buildings::CManakopterHallRole *self, game::simulation::ObjectBase *obj, void *out); /* 0x431A10 */
+void CC_THISCALL S4R_CManakopterHallRole_Dump(game::roles::buildings::CManakopterHallRole *self, void *stream); /* 0x431630 */
 
 #endif

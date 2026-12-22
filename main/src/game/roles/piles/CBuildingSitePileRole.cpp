@@ -1,8 +1,9 @@
 /* game/roles/piles/CBuildingSitePileRole.cpp - CBuildingSitePileRole (CBuildingSitePileRole.hpp): 0x4196D0 (TypeId), 0x4197A0
    (slot 2), 0x419740 (slot 9, Attach), 0x419760 (slot 16), 0x419780 (slot 17), 0x4196E0 (slot 19, the scalar deleting destructor).
-   Not rebuilt yet (original code): the save (slot 1, 0x419710).
+   0x419710 (slot 1, Dump: IPileRole::Dump, then ' ' 1 ' ').
    CObjectList, the pile helpers 0x41A690, 0x41A790 and 0x41AA50 and the original 0x420300 are the original's. */
 #include "s4.h"
+#include "msvc6_stream.h"
 #include "game/EntityConstants.hpp"
 #include "game/roles/piles/CBuildingSitePileRole.hpp"
 #include "game/roles/piles/PileConstants.hpp"
@@ -77,6 +78,13 @@ CBuildingSitePileRole *CBuildingSitePileRole::ScalarDeleting(uint8_t flags)
     return this;
 }
 
+/* 0x419710 (thiscall, one argument: the stream; ret 4; virtual slot 1): the debug dump. The base's dump, then ' ' 1 ' ' */
+void CBuildingSitePileRole::Dump(msvc6::OStream &os)
+{
+    IPileRole::Dump(os);
+    os << ' '; os << 1u; os << ' ';
+}
+
 }
 }
 }
@@ -117,4 +125,10 @@ CC_THISCALL game::roles::piles::CBuildingSitePileRole *S4R_CBuildingSitePileRole
     auto result = self->ScalarDeleting(flags);
     S4R_NO_TAIL_JUMP();
     return result;
+}
+
+CC_THISCALL void S4R_CBuildingSitePileRole_Dump(game::roles::piles::CBuildingSitePileRole *self, void *stream)
+{
+    self->Dump(*(msvc6::OStream *)stream);
+    S4R_NO_TAIL_JUMP();
 }

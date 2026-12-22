@@ -23,6 +23,7 @@
 #include "game/EntityAction.hpp"
 #include "game/map/MapPosition.hpp"
 #include "game/tasks/TaskOwnerFields.hpp"
+#include "msvc6_stream.h"
 
 using game::simulation::ObjectFlags;
 
@@ -48,6 +49,7 @@ using game::simulation::ObjectFlags;
 #define DONKEY_BASE_VTABLE 0x005C67A8
 
 /* original functions still called */
+#define ORIG_458920(s, st) ((void (CC_THISCALL *)(void *, void *))0x00458920)(s, st) /* ret 4: ISettlerRole's dump (not rebuilt) */
 
 namespace game {
 namespace roles {
@@ -489,4 +491,43 @@ int32_t CC_THISCALL S4R_CDonkeyRole_CheckTarget(game::roles::settlers::CDonkeyRo
     const int32_t result = self->CheckTarget(unused);
     S4R_NO_TAIL_JUMP();
     return result;
+}
+
+/* 0x4482F0 (thiscall, one argument: the stream; ret 4; virtual slot 1). The base dump runs first; then the fields in the original's
+   order. The bytes are written as bools: OutBoolByte pushes the value as it is, its low byte is the bool (the original pushes the
+   register; the upper bytes are not read). The table loop runs twice: each entry's first dword, its dword +0x04 and the dword 8 bytes
+   before that (+0x50 for the first entry, the first entry's +0x08 for the second). */
+void game::roles::settlers::CDonkeyRole::Dump(msvc6::OStream &stream)
+{
+    ORIG_458920(this, &stream);
+    stream << ' ' << 5u << ' ';
+    stream << ' ' << static_cast<int>(byte2C) << ' ';
+    stream << ' '; stream.OutBoolByte(byte2D); stream << ' ';
+    stream << ' '; stream.OutBoolByte(byte2E); stream << ' ';
+    stream << ' '; stream.OutBoolByte(byte2F); stream << ' ';
+    stream << ' ' << static_cast<int>(targetId) << ' ';
+    stream << ' ' << field34 << ' ';
+    stream << ' ' << field38 << ' ';
+    stream << ' ' << field3C << ' ';
+    stream << ' ' << field40 << ' ';
+    stream << ' ' << static_cast<int>(field44) << ' ';
+    stream << ' ' << static_cast<int>(byte48) << ' ';
+    stream << ' ' << word4A << ' ';
+    stream << ' ' << word4C << ' ';
+    for (int k = 0; k < 2; ++k) {
+        const uint32_t third = (k == 0) ? field50 : entries[0].field08;
+        stream << ' ' << static_cast<int>(entries[k].first) << ' ';
+        stream << ' ' << static_cast<int>(entries[k].field04) << ' ';
+        stream << ' ' << static_cast<int>(third) << ' ';
+    }
+    stream << ' '; stream.OutBoolByte(entries[1].byte08); stream << ' ';
+    stream << ' ' << static_cast<int>(field6C) << ' ';
+    stream << ' ' << static_cast<int>(field74) << ' ';
+    stream << ' '; stream.OutBoolByte(byte78); stream << ' ';
+}
+
+void CC_THISCALL S4R_CDonkeyRole_Dump(game::roles::settlers::CDonkeyRole *self, void *stream)
+{
+    self->Dump(*(msvc6::OStream *)stream);
+    S4R_NO_TAIL_JUMP();
 }
