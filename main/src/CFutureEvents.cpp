@@ -269,3 +269,134 @@ int32_t CC_THISCALL S4R_CFutureEvents_ReturnZeroSlot7(CFutureEvents *self, int32
     S4R_NO_TAIL_JUMP();
     return result;
 }
+
+namespace {
+
+/* The stream of the save (an archive, not rebuilt yet). Its vtable slots are stdcall members with the stream as the first
+ * stack argument. The slots these functions call: 0 reads a block (buffer, count), 1 is called with 0x60000 twice (load only,
+ * meaning not known), 2 reads a count, 3 checks a chunk tag, 4 writes a block (buffer, count), 5 writes a count, 6 writes a
+ * chunk tag. */
+void **StreamSlots(void *stream)
+{
+    return *static_cast<void ***>(stream);
+}
+
+void StreamReadBlock(void *stream, void *buffer, uint32_t count)
+{
+    reinterpret_cast<void(CC_STDCALL *)(void *, void *, uint32_t)>(StreamSlots(stream)[0])(stream, buffer, count);
+}
+
+void StreamReadPair(void *stream, uint32_t a, uint32_t b)
+{
+    reinterpret_cast<void(CC_STDCALL *)(void *, uint32_t, uint32_t)>(StreamSlots(stream)[1])(stream, a, b);
+}
+
+int32_t StreamReadCount(void *stream)
+{
+    return reinterpret_cast<int32_t(CC_STDCALL *)(void *)>(StreamSlots(stream)[2])(stream);
+}
+
+void StreamCheckTag(void *stream, uint32_t tag)
+{
+    reinterpret_cast<void(CC_STDCALL *)(void *, uint32_t)>(StreamSlots(stream)[3])(stream, tag);
+}
+
+void StreamWriteBlock(void *stream, const void *buffer, uint32_t count)
+{
+    reinterpret_cast<void(CC_STDCALL *)(void *, const void *, uint32_t)>(StreamSlots(stream)[4])(stream, buffer, count);
+}
+
+void StreamWriteCount(void *stream, uint32_t count)
+{
+    reinterpret_cast<void(CC_STDCALL *)(void *, uint32_t)>(StreamSlots(stream)[5])(stream, count);
+}
+
+void StreamWriteTag(void *stream, uint32_t tag)
+{
+    reinterpret_cast<void(CC_STDCALL *)(void *, uint32_t)>(StreamSlots(stream)[6])(stream, tag);
+}
+
+/* the bad-count exit of the load: an exception object with only its vtable (0x5C1B88, the invalid-map exception that the
+ * original's 0x404200 writes), thrown with _CxxThrowException (0x5B0280) and the throw info 0x60C650. Does not return. */
+struct LoadException {
+    const void *vtable;
+};
+
+void ThrowLoadError()
+{
+    LoadException exc = {reinterpret_cast<const void *>(0x005C1B88)};
+    ((void(CC_STDCALL *)(void *, const void *))0x005B0280)(&exc, reinterpret_cast<const void *>(0x0060C650));
+}
+
+} /* namespace */
+
+/* 0x4A4D20 (vtable slot 3; stdcall, ret 8): see the header. The stream calls are made in the original's order. */
+void CFutureEvents::Save(void *stream)
+{
+    StreamWriteTag(stream, 0x67127912u);
+    StreamWriteCount(stream, 0xFFFFFFFFu);
+    StreamWriteCount(stream, 0x60000u);
+    StreamWriteBlock(stream, records, 0x60000u);
+    StreamWriteTag(stream, 0x75903184u);
+}
+
+void CC_STDCALL S4R_CFutureEvents_Save(CFutureEvents *self, void *stream)
+{
+    self->Save(stream);
+    S4R_NO_TAIL_JUMP();
+}
+
+/* 0x4A4C50 (vtable slot 2; stdcall, ret 8): see the header. The original calls Init first, then reads the count:
+ * -1 calls slot 1 with 0x60000 twice, then reads the 0x60000 bytes of records; another count from 0 to 0x3FDE reads the
+ * 24 * (count + 0x20) bytes of the bucket records (from record 2) and sets the free head to record count + 0x22, when that is
+ * below 0x4000 (its prev is the free sentinel). The end tag is read on every path that does not throw. */
+void CFutureEvents::Load(void *stream)
+{
+    Init();
+    StreamCheckTag(stream, 0x67127912u);
+    const int32_t count = StreamReadCount(stream);
+    if (count == -1) {
+        usedCount = count;
+        StreamReadPair(stream, 0x60000u, 0x60000u);
+        StreamReadBlock(stream, records, 0x60000u);
+        StreamCheckTag(stream, 0x75903184u);
+        return;
+    }
+    if (count < 0 || count > 0x3FDE) {
+        ThrowLoadError();
+        return;
+    }
+    usedCount = count;
+    StreamReadBlock(stream, &records[FirstBucketRecord], static_cast<uint32_t>(count) * 24u + 0x300u);
+    const uint32_t index = static_cast<uint32_t>(count) + FirstEventRecord;
+    if (index < RecordCount) {
+        FreeHead() = static_cast<uint16_t>(index);
+        Rec(index).prev = static_cast<uint16_t>(FreeSentinelRecord);
+    } else {
+        FreeHead() = 0;
+    }
+    StreamCheckTag(stream, 0x75903184u);
+}
+
+void CC_STDCALL S4R_CFutureEvents_Load(CFutureEvents *self, void *stream)
+{
+    self->Load(stream);
+    S4R_NO_TAIL_JUMP();
+}
+
+/* 0x4A48E0 (vtable slot 4; thiscall, ret): see the header. The sub-object is entered at &unknown04; its vtable pointer is
+ * unknown04, and its slot 0 is called with flags 1. */
+void CFutureEvents::DeleteSubobjectAt4()
+{
+    void *const sub = &unknown04;
+    void *const *const subVtable = reinterpret_cast<void *const *>(static_cast<uintptr_t>(unknown04));
+    reinterpret_cast<void(CC_THISCALL *)(void *, int32_t)>(subVtable[0])(sub, 1);
+}
+
+void CC_THISCALL S4R_CFutureEvents_DeleteSubobjectAt4(CFutureEvents *self)
+{
+    /* the original returns at once for a null this */
+    if (self != nullptr)
+        self->DeleteSubobjectAt4();
+    S4R_NO_TAIL_JUMP();
+}

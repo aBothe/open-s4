@@ -842,7 +842,7 @@ void CCart::Step()
         if (directDamageD4 != 0) {
             FUN_00461BE0_CartHelperA(this);
             ServeGarrisonPlans();
-            RegisterLogicUpdate(0x10u);
+            RegisterForLogicUpdate(0x10u);
             return;
         }
         // the walker step of kind 0x11 (slot 4 with the position and 0), then the walk result with flag 0
@@ -856,7 +856,7 @@ void CCart::Step()
         if (directDamageD4 != 0) {
             FUN_00461BE0_CartHelperA(this);
             ServeGarrisonPlans();
-            RegisterLogicUpdate(0x10u);
+            RegisterForLogicUpdate(0x10u);
         }
         return;
     }

@@ -153,3 +153,21 @@ void CC_THISCALL S4R_IFlyingEntity_SetTarget(game::simulation::IFlyingEntity *se
     /* not a tail call: a jump at the end would hide this slot's ret from tools/checkrets.py */
     S4R_NO_TAIL_JUMP();
 }
+
+/* 0x46E970 (thiscall, one stack argument: the flags; ret 4): the scalar deleting destructor (see IFlyingEntity.hpp). The body
+   0x46E990 runs on this; the block is freed with bit 0 of the flags. */
+game::simulation::IFlyingEntity *game::simulation::IFlyingEntity::ScalarDeleting(uint32_t flags)
+{
+    ((void (CC_THISCALL *)(void *))0x0046E990)(this);
+    if ((flags & 1u) != 0)
+        game_delete(this);
+    return this;
+}
+
+game::simulation::IFlyingEntity *CC_THISCALL S4R_IFlyingEntity_ScalarDeleting(game::simulation::IFlyingEntity *self, uint32_t flags)
+{
+    game::simulation::IFlyingEntity *result = self->ScalarDeleting(flags);
+    /* not a tail call: a jump at the end would hide this function's ret 4 from tools/checkrets.py */
+    S4R_NO_TAIL_JUMP();
+    return result;
+}

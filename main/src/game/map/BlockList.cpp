@@ -18,7 +18,7 @@ namespace map {
    The presence bits: the low five bits of the work value are the count; bit 5 + k (k = 5 * (dy + 2) + (dx + 2)) marks the
    window cell k as done. Cells that are outside the map are marked first (the edge masks below), then a cell whose centre
    is farther than the radius is marked, and every cell that is not marked is added. */
-void BlockList::Collect(int x, int y, int radius)
+BlockList *BlockList::Collect(int x, int y, int radius)
 {
     const int bx = x >> 4;
     const int by = y >> 4;
@@ -63,14 +63,16 @@ void BlockList::Collect(int x, int y, int radius)
     count = bits & 0x1F;
     cells[count].x = -1;
     cells[count].y = -1;
+    return this;
 }
 
 }
 }
 
 /* hook entry: 0x51C3E0 (see BlockList::Collect) */
-void CC_THISCALL S4R_BlockList_Collect(game::map::BlockList *self, int x, int y, int radius)
+game::map::BlockList *CC_THISCALL S4R_BlockList_Collect(game::map::BlockList *self, int x, int y, int radius)
 {
-    self->Collect(x, y, radius);
+    game::map::BlockList *const result = self->Collect(x, y, radius);
     S4R_NO_TAIL_JUMP();
+    return result;
 }

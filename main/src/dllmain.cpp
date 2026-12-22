@@ -17,6 +17,12 @@
  * kHooks is constant data: it must not need a dynamic initializer, since the
  * MSVC-ABI C++ initializer table (.CRT$XCU) is not run by the MinGW DLL startup.
  */
+#include "io/IFSNode.hpp"
+#include "config/TStaticConfigIntArray.hpp"
+#include "game/objects/IAnimatedEntity.hpp"
+#include "CClipboard.hpp"
+#include "game/persistence/SerialError.hpp"
+#include "game/persistence/BadClassID.hpp"
 #include "s4.h"
 #include "game/simulation/CObjectList.hpp"
 #include "game/CGameClock.hpp"
@@ -208,7 +214,6 @@
 #include "game/ai/CBitCursor.hpp"
 #include "game/ai/CBuildingKindCursor.hpp"
 #include "game/astar/WeightPolynomials.hpp"
-#include "game/astar/RangeCells.hpp"
 #include "game/astar/RangeTally.hpp"
 #include "game/ai/CAIAreaTable.hpp"
 #include "game/ai/CAIEvaluationTable.hpp"
@@ -1103,7 +1108,6 @@ static const hooks::Hook kHooks[] = {
     {0x00488990, {0x83, 0xEC, 0x10, 0x89, 0x4C}, (void *)S4R_CBuildingSupplyPriority_SetPriorities, "CBuildingSupplyPriority::SetPriorities"},
     {0x00488A60, {0x83, 0xEC, 0x10, 0x53, 0x8B}, (void *)S4R_CBuildingSupplyPriority_ChangePriority, "CBuildingSupplyPriority::ChangePriority"},
     {0x004881C0, {0xA1, 0xB0, 0xED, 0x64, 0x00}, (void *)S4R_CBuildingSupplyPriority_ReturnGlobal64EDB0, "CBuildingSupplyPriority::ReturnGlobal64EDB0 (slot 0; 0x4881C0; reads the global 0x64EDB0)"},
-    {0x00488090, {0x6A, 0xFF, 0x68, 0x0B, 0x4D}, (void *)S4R_CPersistence_ConstructBase, "CPersistence::ConstructBase (base of the persistent objects; 0x488090; vtable, two bytes, map header with the shared nil node)"},
     {0x0049CC40, {0x56, 0x8B, 0x74, 0x24, 0x08}, (void *)S4R_CEcoSector_GetSupplyPriorities, "CEcoSector::GetSupplyPriorities"},
     {0x0049CC70, {0x8B, 0x44, 0x24, 0x04, 0x85}, (void *)S4R_CEcoSector_SetSupplyPriorities, "CEcoSector::SetSupplyPriorities"},
     {0x0049CC90, {0x0F, 0xBE, 0x44, 0x24, 0x0C}, (void *)S4R_CEcoSector_ChangeSupplyPriority, "CEcoSector::ChangeSupplyPriority"},
@@ -1685,12 +1689,6 @@ static const hooks::Hook kHooks[] = {
     {0x0059BB90, {0x8B, 0x44, 0x24, 0x08, 0x8B}, (void *)S4R_ListForward, "CInputProcessor event list forwarder (0x59BB90; stdcall; appends the first and second arguments; the caller ecx is the list)"},
     {0x004A9790, {0x8B, 0x4C, 0x24, 0x04, 0x85}, (void *)S4R_CInputProcessor_ObjectValue, "CInputProcessor object value (0x4A9790; zero for a null object; else the value through 0x4A9710 of kind; word and flags)"},
     {0x004A97C0, {0x8B, 0x44, 0x24, 0x04, 0x85}, (void *)S4R_CInputProcessor_ObjectValueOfId, "CInputProcessor object value of an id (0x4A97C0; zero for an id of zero or less; else the value of the object of the id)"},
-    {0x004268D0, {0x8B, 0x44, 0x24, 0x08, 0x8B}, (void *)S4R_CInputProcessor_ForwardToObject41E0B0, "CInputProcessor entity forwarder to 0x41E0B0 (0x4268D0; cdecl; target object of the id; field 0x58 as ecx)"},
-    {0x004268F0, {0x8B, 0x44, 0x24, 0x08, 0x8B}, (void *)S4R_CInputProcessor_ForwardToObject436E20, "CInputProcessor entity forwarder to 0x436E20 (0x4268F0; cdecl; target object of the id; field 0x58 as ecx)"},
-    {0x00426910, {0x8B, 0x44, 0x24, 0x08, 0x8B}, (void *)S4R_CInputProcessor_ForwardToObject436FF0, "CInputProcessor entity forwarder to 0x436FF0 (0x426910; cdecl; target object of the id; field 0x58 as ecx)"},
-    {0x00426930, {0x8B, 0x44, 0x24, 0x08, 0x8B}, (void *)S4R_CInputProcessor_ForwardToObject43D720, "CInputProcessor entity forwarder to 0x43D720 (0x426930; cdecl; target object of the id; field 0x58 as ecx)"},
-    {0x00426950, {0x8B, 0x44, 0x24, 0x08, 0x8B}, (void *)S4R_CInputProcessor_ForwardToObject43D5E0, "CInputProcessor entity forwarder to 0x43D5E0 (0x426950; cdecl; target object of the id; field 0x58 as ecx)"},
-    {0x00426970, {0x8B, 0x44, 0x24, 0x08, 0x8B}, (void *)S4R_CInputProcessor_ForwardToObject43A630, "CInputProcessor entity forwarder to 0x43A630 (0x426970; cdecl; target object of the id; field 0x58 as ecx)"},
     {0x00475090, {0x8B, 0x44, 0x24, 0x0C, 0x8B}, (void *)S4R_CInputProcessor_ForwardFixed4749F0, "CInputProcessor fixed-object forwarder to 0x4749F0 (0x475090; cdecl; ecx is the global 0x733B00)"},
     {0x004750B0, {0x8B, 0x44, 0x24, 0x0C, 0x8B}, (void *)S4R_CInputProcessor_ForwardFixed474B50, "CInputProcessor fixed-object forwarder to 0x474B50 (0x4750B0; cdecl; ecx is the global 0x733B00)"},
     {0x00426AB0, {0x8B, 0x4C, 0x24, 0x0C, 0x8B}, (void *)S4R_CInputProcessor_ForwardConstant443A40, "CInputProcessor entity forwarder to 0x443A40 (0x426AB0; cdecl; constant first argument 0x7945C0; object of the id as ecx)"},
@@ -1698,7 +1696,6 @@ static const hooks::Hook kHooks[] = {
     {0x004B16D0, {0xA1, 0x24, 0x4F, 0x79, 0x00}, (void *)S4R_TableFlagOr1C24, "flag table forwarder (0x4B16D0; stdcall; table 0x794F24 element of the index as ecx to 0x4B2080)"},
     {0x004A9710, {0x83, 0x7C, 0x24, 0x04, 0x08}, (void *)S4R_CInputProcessor_InfoValue, "CInputProcessor info value (0x4A9710; a1 == 8 gives 0x10000; else a jump table on the selector: 0; 0x30000 + selector; 0x30000; (a2 + 0x200) << 8; 0x40000; 0x50000; above 11 gives 0)"},
     {0x004B1BF0, {0x56, 0x8B, 0x74, 0x24, 0x08}, (void *)S4R_NodeLookup4B1BF0, "node lookup (0x4B1BF0; thiscall on the container; one argument; kind 0x20 or 0x21 selects the list head; returns node+8 for the key of the object or 0)"},
-    {0x004CA970, {0x8B, 0x41, 0x34, 0x56, 0x8B}, (void *)S4R_CStateGame_DividedPoint4CA970, "divided point (0x4CA970; thiscall on the object; two out-pointers; x = +0x34 / (+0x3C >> 16); y = +0x38 / (+0x3C >> 17); out1 = x + (y - sign) / 2)"},
     {0x00458000, {0x83, 0xEC, 0x08, 0x53, 0x55}, (void *)S4R_FindOwnedObjectAtCursor458000, "owned object at the cursor (0x458000; cdecl; no arguments; returns the object index)"},
     {0x004B2370, {0x83, 0xEC, 0x08, 0x53, 0x55}, (void *)S4R_Vector8InsertN, "msvc6 vector insert of count 8-byte copies of a value at pos (0x4B2370; thiscall; ret 12; in place or reallocation)"},
     {0x004B1F20, {0x6A, 0xFF, 0x68, 0xD8, 0x6A}, (void *)S4R_CollectFlagged4B1F20, "CInputProcessor flagged entries of a list (0x4B1F20; thiscall; out struct and kind; ret 8; returns out; SEH frame not reproduced)"},
@@ -1722,7 +1719,6 @@ static const hooks::Hook kHooks[] = {
     {0x004AA550, {0x51, 0x53, 0x56, 0x8B, 0xF1}, (void *)S4R_ResetEventTables4AA550, "reset of the event tables and rebuild of the event list (0x4AA550; thiscall; no stack argument; ret 0; the dead write to the first stack slot is not reproduced)"},
     {0x004B1190, {0x64, 0xA1, 0x00, 0x00, 0x00}, (void *)S4R_InitTables4B1190, "one-time build of the block table (0x4B1190; cdecl; no arguments; SEH frame not reproduced; kind byte set to 0)"},
     {0x004AFB20, {0x83, 0xEC, 0x2C, 0xA1, 0xA8}, (void *)S4R_CInputProcessor_TileWindowStep4AFB20, "CInputProcessor::TileWindowStep (0x4AFB20; drag step of the tile window: corners; clamps; row scan with kind check and icon nodes)"},
-    {0x0041CB60, {0x8B, 0x41, 0x08, 0xC3, 0x90}, (void *)S4R_ReadSlot8_41CB60, "slot getter (0x41CB60; thiscall; returns the dword at +8)"},
     {0x00441CD0, {0x55, 0x56, 0x57, 0x8B, 0xF9}, (void *)S4R_CountZeroSlotEntries441CD0, "count of table entries with a zero slot getter (0x441CD0; thiscall; no arguments)"},
     {0x0043DEE0, {0x51, 0x8B, 0x44, 0x24, 0x08}, (void *)S4R_SumMatchedSlots43DEE0, "sum of virtual slot results of matching table entries (0x43DEE0; thiscall; one index argument; ret 4)"},
     {0x00420470, {0x8B, 0x51, 0x04, 0x85, 0xD2}, (void *)S4R_VectorCount420470, "element count of a vector object (0x420470; thiscall; no arguments; ret 0)"},
@@ -1813,9 +1809,7 @@ static const hooks::Hook kHooks[] = {
     {0x00426090, {0x8B, 0x44, 0x24, 0x04, 0x56}, (void *)S4R_CBuildingLists_NextObject, "game::buildings::CBuildingLists::NextObject (0x426090)"},
     {0x00426040, {0x8B, 0x44, 0x24, 0x04, 0x56}, (void *)S4R_CBuildingLists_CurrentObject, "game::buildings::CBuildingLists::CurrentObject (0x426040)"},
     {0x00509650, {0x8B, 0x44, 0x24, 0x04, 0x8B}, (void *)S4R_FindPathCost, "game::astar::FindPathCost (0x509650)"},
-    {0x0051BCA0, {0x56, 0x57, 0x8B, 0xC1, 0x8B}, (void *)S4R_AxisDistance, "game::astar::AxisDistance (0x51BCA0)"},
     {0x0050DE60, {0x8B, 0x44, 0x24, 0x04, 0x53}, (void *)S4R_WeightPolynomials_Sum, "game::astar::WeightPolynomials::Sum (0x50DE60)"},
-    {0x0051C3E0, {0x83, 0xEC, 0x0C, 0x8B, 0x15}, (void *)S4R_RangeCells_Fill, "game::astar::RangeCells::Fill (0x51C3E0)"},
     {0x0051D530, {0x81, 0xEC, 0x04, 0x01, 0x00}, (void *)S4R_RangeTally_Count, "game::astar::RangeTally::Count (0x51D530)"},
     {0x0051D740, {0x81, 0xEC, 0x3C, 0x01, 0x00}, (void *)S4R_RangeTally_CountLinked, "game::astar::RangeTally::CountLinked (0x51D740)"},
     {0x005108A0, {0x83, 0xEC, 0x28, 0x55, 0x56}, (void *)S4R_CAINormalSectorAI_CellTally, "game::ai::sectors::CAINormalSectorAI::CellTally (0x5108A0)"},
@@ -1909,7 +1903,6 @@ static const hooks::Hook kHooks[] = {
     {0x0041F570, {0x83, 0xEC, 0x28, 0x53, 0x55}, (void *)S4R_CBuilding_MarkFootprint41F570, "game::simulation::CBuilding::MarkFootprint (0x41F570; thiscall; ret 0; calls the object at 0x5F916C through slots 0x1C 0x0C 0x10)"},
     {0x00420250, {0x8B, 0x41, 0x04, 0x8B, 0x51}, (void *)S4R_FootprintBlockInit420250, "game::simulation::CBuilding footprint walk block init (0x420250; thiscall; no args; ret 0)"},
     {0x0041FE40, {0x83, 0xEC, 0x48, 0x53, 0x55}, (void *)S4R_CBuilding_FootprintWalk41FE40, "game::simulation::CBuilding footprint walk (0x41FE40; thiscall; ret 0)"},
-    {0x00402DB0, {0x8B, 0x44, 0x24, 0x04, 0x8B}, (void *)S4R_ObjectKind402DB0, "game::simulation::CBuilding object kind lookup (0x402DB0; cdecl; ret 0)"},
     {0x0046C350, {0x56, 0x57, 0x8B, 0x7C, 0x24}, (void *)S4R_CInputProcessor_RemoveAndKill46C350, "game::CInputProcessor remove and kill object (0x46C350; stdcall; ret 4)"},
     {0x004FD060, {0x83, 0xEC, 0x08, 0x53, 0x8B}, (void *)S4R_CEcoTripleList_Insert4FD060, "game::ecosector::CEcoTripleList::Insert duplicate (0x4FD060; thiscall; ret 0xC)"},
     {0x0043CB10, {0x8B, 0x44, 0x24, 0x04, 0x53}, (void *)S4R_ObjectPairOwnerCheck43CB10, "game::objects object pair owner check (0x43CB10; thiscall; ret 4)"},
@@ -2465,7 +2458,6 @@ static const hooks::Hook kHooks[] = {
     {0x00506E20, {0x53, 0x8B, 0x5C, 0x24, 0x0C}, (void *)S4R_CAIAgentSquads_AttachMembers, "agents::CAIAgentSquads::AttachMembers", true},
     {0x00506F00, {0x8B, 0x41, 0x24, 0x8B, 0x4C}, (void *)S4R_CAIAgentSquads_LinkNodes, "agents::CAIAgentSquads::LinkNodes", true},
     {0x0050B6A0, {0x53, 0x8B, 0xD9, 0x57, 0xBF}, (void *)S4R_SAISquadList_Refresh, "agents::SAISquadList::Refresh"},
-    {0x0050B560, {0x8B, 0x44, 0x24, 0x04, 0x8B}, (void *)S4R_SAISquadList_RemoveEntry, "agents::SAISquadList::RemoveEntry"},
     {0x0050B700, {0x8B, 0x81, 0x88, 0x01, 0x00}, (void *)S4R_SAISquadList_RefreshIfStale, "agents::SAISquadList::RefreshIfStale (0x50B700)"},
     {0x0050B960, {0x8B, 0x11, 0x33, 0xC0, 0x56}, (void *)S4R_SAISquadTable_Find, "agents::SAISquadTable::Find", true},
     {0x0050B990, {0x56, 0x57, 0x8B, 0x7C, 0x24}, (void *)S4R_SAISquadTable_Add, "agents::SAISquadTable::Add", true},
@@ -2666,8 +2658,6 @@ static const hooks::Hook kHooks[] = {
     {0x0046D4F0, {0x56, 0x8B, 0xF1, 0x6A, 0x00}, (void *)S4R_CWarShipMixin_Slot1, "game::simulation::CWarShipMixin::Slot1 (0x46D4F0; mixin slot 1; thiscall; ret 4)"},
     {0x0046D4C0, {0x56, 0x8B, 0xF1, 0x6A, 0x00}, (void *)S4R_CWarShipMixin_Slot2, "game::simulation::CWarShipMixin::Slot2 (0x46D4C0; mixin slot 2; thiscall; ret 4)"},
     {0x0046D520, {0x8B, 0x44, 0x24, 0x08, 0x56}, (void *)S4R_CWarShipMixin_Slot3, "game::simulation::CWarShipMixin::Slot3 (0x46D520; mixin slot 3; thiscall; ret 0xC)"},
-    {0x00470C70, {0x56, 0x8B, 0xF1, 0x8B, 0x4C}, (void *)S4R_MovingEntity_RegisterLogicUpdate, "game::simulation::MovingEntity::RegisterLogicUpdate"},
-    {0x00470CA0, {0x56, 0x8B, 0xF1, 0x33, 0xC0}, (void *)S4R_MovingEntity_ReleaseLogicUpdate, "game::simulation::MovingEntity::ReleaseLogicUpdate"},
     {0x00468E20, {0x56, 0x8B, 0xF1, 0xE8, 0xD8}, (void *)S4R_CTransportShip_StepAndDraw, "game::simulation::CTransportShip::StepAndDraw (slot 5)"},
     {0x00466E00, {0x56, 0x8B, 0xF1, 0xE8, 0xF8}, (void *)S4R_CFerryShip_StepAndDraw, "game::simulation::CFerryShip::StepAndDraw (slot 5)"},
     {0x00467600, {0xA0, 0x02, 0x4C, 0x79, 0x00}, (void *)S4R_CShip_Step, "game::simulation::CShip::Step"},
@@ -4096,7 +4086,6 @@ static const hooks::Hook kHooks[] = {
     {0x0050B5D0, {0x51, 0x55, 0x8B, 0x6C, 0x24}, (void *)S4R_CAIKeyedRecordList_Insert, "ai::sectors::CAIKeyedRecordList::Insert (0x50B5D0)"},
     /* CAIDarkTribeSectorAI: Load (slot 5) and Save (slot 6); the sub-objects' and the other slots' code stays original */
     {0x00511A90, {0x56, 0x8B, 0x74, 0x24, 0x08}, (void *)S4R_CAIDarkTribeSectorAI_Slot1, "sectors::CAIDarkTribeSectorAI::Slot1 (slot 1)"},
-    {0x00510410, {0x8B, 0x4C, 0x24, 0x04, 0x85}, (void *)S4R_CAIDarkTribeSectorAI_Slot0, "sectors::CAIDarkTribeSectorAI::Slot0 (0x510410)"},
     {0x00511AB0, {0x8B, 0x44, 0x24, 0x04, 0x56}, (void *)S4R_CAIDarkTribeSectorAI_Slot10, "sectors::CAIDarkTribeSectorAI::Slot10 (0x511AB0)"},
     {0x00511520, {0xC3, 0x90, 0x90, 0x90, 0x90}, (void *)S4R_CAIDarkTribeSectorAI_Slot8, "sectors::CAIDarkTribeSectorAI::Slot8 (0x511520)"},
     {0x00511540, {0x56, 0x8B, 0xF1, 0xE8, 0x18}, (void *)S4R_CAIDarkTribeSectorAI_ScalarDtor, "sectors::CAIDarkTribeSectorAI::ScalarDtor (0x511540)"},
@@ -4474,6 +4463,64 @@ static const hooks::Hook kHooks[] = {
     {0x0046DDA0, {0x56, 0x8B, 0x74, 0x24, 0x08}, (void *)S4R_CTrojanWarShip_Save, "CTrojanWarShip::Save (vtable slot 1; 0x46DDA0)"},
     {0x0046D920, {0x56, 0x8B, 0x74, 0x24, 0x08}, (void *)S4R_CRomanWarShip_Save, "CRomanWarShip::Save (vtable slot 1; 0x46D920)"},
     {0x0046D860, {0x56, 0x8B, 0xF1, 0xE8, 0x18}, (void *)S4R_CRomanWarShip_DeletingDestructor, "CRomanWarShip::DeletingDestructor (vtable slot 2; 0x46D860)"},
+    {0x004075C0, {0x2B, 0x49, 0xFC, 0xE9, 0xC8}, (void *)S4R_CFileEx_Slot0, "CFileEx vtable slot 0 (0x4075C0; thunk)"},
+    {0x004075D0, {0x2B, 0x49, 0xFC, 0xE9, 0x78}, (void *)S4R_CFileEx_Slot1, "CFileEx vtable slot 1 (0x4075D0; thunk)"},
+    {0x004075E0, {0x2B, 0x49, 0xFC, 0xE9, 0xE8}, (void *)S4R_CFileEx_Slot2, "CFileEx vtable slot 2 (0x4075E0; thunk)"},
+    {0x004075F0, {0x2B, 0x49, 0xFC, 0xE9, 0xA8}, (void *)S4R_CFileEx_Slot3, "CFileEx vtable slot 3 (0x4075F0; thunk)"},
+    {0x00407600, {0x2B, 0x49, 0xFC, 0xE9, 0xD8}, (void *)S4R_CFileEx_Slot4, "CFileEx vtable slot 4 (0x407600; thunk)"},
+    {0x00407610, {0x2B, 0x49, 0xFC, 0xE9, 0x58}, (void *)S4R_CFileEx_Slot5, "CFileEx vtable slot 5 (0x407610; thunk)"},
+    {0x00407620, {0x2B, 0x49, 0xFC, 0xE9, 0x38}, (void *)S4R_CFileEx_Slot6, "CFileEx vtable slot 6 (0x407620; thunk)"},
+    {0x00407630, {0x2B, 0x49, 0xFC, 0x83, 0xE9}, (void *)S4R_CFileEx_Slot7, "CFileEx vtable slot 7 (0x407630; thunk)"},
+    {0x00407640, {0x2B, 0x49, 0xFC, 0xE9, 0x88}, (void *)S4R_CFileEx_Slot8, "CFileEx vtable slot 8 (0x407640; thunk)"},
+    {0x00407650, {0x2B, 0x49, 0xFC, 0xE9, 0x58}, (void *)S4R_CFileEx_Slot9, "CFileEx vtable slot 9 (0x407650; thunk)"},
+    {0x00403AE0, {0x8A, 0x44, 0x24, 0x04, 0x56}, (void *)S4R_IFSNode_ScalarDeleting, "io::IFSNode::ScalarDeleting (vtable slot 6; 0x403AE0)"},
+    {0x00403B10, {0x8B, 0xC1, 0x8B, 0x4C, 0x24}, (void *)S4R_CFile_Slot5, "io::CFile::CallSlot2OfArgument (vtable slot 5; 0x403B10)"},
+    {0x004B30A0, {0x56, 0x8B, 0xF1, 0xE8, 0x18}, (void *)S4R_TStaticConfigIntArray_DeletingDestructor, "TStaticConfigIntArray<7>::DeletingDestructor (slot 9; 0x4B30A0)"},
+    {0x0048B410, {0x56, 0x8B, 0xF1, 0xE8, 0x18}, (void *)S4R_TStaticConfigIntArray_DeletingDestructor, "TStaticConfigIntArray<5>::DeletingDestructor (slot 9; 0x48B410)"},
+    {0x004F0950, {0x56, 0x8B, 0xF1, 0xE8, 0x18}, (void *)S4R_TStaticConfigIntArray_DeletingDestructor, "TStaticConfigIntArray<3>::DeletingDestructor (slot 9; 0x4F0950)"},
+    {0x004B7950, {0x8D, 0x41, 0x08, 0xC3, 0x90}, (void *)S4R_TStaticConfigIntArray_ReturnDataAddress, "TStaticConfigIntArray<7>::ReturnDataAddress (slot 4; 0x4B7950)"},
+    {0x004B7960, {0x8D, 0x41, 0x08, 0xC3, 0x90}, (void *)S4R_TStaticConfigIntArray_ReturnDataAddress, "TStaticConfigIntArray<7>::ReturnDataAddress (slot 3; 0x4B7960)"},
+    {0x004F0C70, {0x8D, 0x41, 0x08, 0xC3, 0x90}, (void *)S4R_TStaticConfigIntArray_ReturnDataAddress, "TStaticConfigIntArray<3>::ReturnDataAddress (slot 4; 0x4F0C70)"},
+    {0x004F0C80, {0x8D, 0x41, 0x08, 0xC3, 0x90}, (void *)S4R_TStaticConfigIntArray_ReturnDataAddress, "TStaticConfigIntArray<3>::ReturnDataAddress (slot 3; 0x4F0C80)"},
+    {0x004F9570, {0x8B, 0x44, 0x24, 0x0C, 0x8B}, (void *)S4R_CEcoManager_Slot44, "game::ecosector::CEcoManager (slot 44; 0x4F9570)"},
+    {0x004F9DB0, {0x8B, 0x4C, 0x24, 0x0C, 0x8B}, (void *)S4R_CEcoManager_Slot51, "game::ecosector::CEcoManager (slot 51; 0x4F9DB0)"},
+    {0x004F75B0, {0x8A, 0x44, 0x24, 0x04, 0x56}, (void *)S4R_CEcoManager_BaseDeletingDtor, "game::ecosector::CEcoManager (IAIEcoManager slot 1; 0x4F75B0)"},
+    {0x0040D8F0, {0x56, 0x8B, 0xF1, 0xE8, 0xB8}, (void *)S4R_IAnimatedEntity_ScalarDeleting, "IAnimatedEntity::ScalarDeleting (vtable slot 2; 0x40D8F0)"},
+    {0x0046E970, {0x56, 0x8B, 0xF1, 0xE8, 0x18}, (void *)S4R_IFlyingEntity_ScalarDeleting, "IFlyingEntity::ScalarDeleting (0x46E970)"},
+    {0x004A3030, {0x56, 0x8B, 0xF1, 0xE8, 0x28}, (void *)S4R_CEffects_SecondaryScalarDeleting, "CEffects::SecondaryScalarDeleting (0x4A3030)"},
+    {0x0041BFE0, {0x56, 0x8B, 0x74, 0x24, 0x08}, (void *)S4R_IPileRole_Slot15, "IPileRole::Slot15 (0x41BFE0)"},
+    {0x00464940, {0xA1, 0xAC, 0x78, 0x5D, 0x00}, (void *)S4R_CVikingCatapult_CompareOwnerStat, "CVikingCatapult::CompareOwnerStat (0x464940)"},
+    {0x00464970, {0xA1, 0xAC, 0x78, 0x5D, 0x00}, (void *)S4R_CVikingCatapult_OwnerStatShare, "CVikingCatapult::OwnerStatShare (0x464970)"},
+    {0x0046DB80, {0xB8, 0x08, 0x00, 0x00, 0x00}, (void *)S4R_CMayaWarShip_ReturnEight, "CMayaWarShip::ReturnEight (0x46DB80)"},
+    {0x004C5230, {0x56, 0x8B, 0xF1, 0xE8, 0x08}, (void *)S4R_CStateGame_DeletingDestructor, "CStateGame::DeletingDestructor (0x4C5230)"},
+    {0x004E3CC0, {0x56, 0x8B, 0xF1, 0xE8, 0x18}, (void *)S4R_MissionCD_DeletingDestructor, "CMissionCD::DeletingDestructor (0x4E3CC0)"},
+    {0x004E3D40, {0x56, 0x8B, 0xF1, 0xE8, 0x18}, (void *)S4R_AddOn_DeletingDestructor, "CAddOn::DeletingDestructor (0x4E3D40)"},
+    {0x004E3DC0, {0x56, 0x8B, 0xF1, 0xE8, 0x18}, (void *)S4R_MissionCD2_DeletingDestructor, "CMissionCD2::DeletingDestructor (0x4E3DC0)"},
+    {0x004E3E40, {0x56, 0x8B, 0xF1, 0xE8, 0x18}, (void *)S4R_MissionCD3_DeletingDestructor, "CMissionCD3::DeletingDestructor (0x4E3E40)"},
+    {0x004E3F30, {0x53, 0x56, 0x8B, 0xF1, 0x33}, (void *)S4R_MissionCD_ExtraCDReset, "CMissionCD::ExtraCDReset (0x4E3F30)"},
+    {0x004E1920, {0x53, 0x55, 0x8B, 0x2D, 0x64}, (void *)S4R_CInstallationInfo_CheckInstallation, "CInstallationInfo::CheckInstallation (0x4E1920)"},
+    {0x004E3B90, {0x56, 0x57, 0x8B, 0x7C, 0x24}, (void *)S4R_CS4ErrorException_CopyTextTo, "CS4ErrorException::CopyTextTo (0x4E3B90)"},
+    {0x004B8D60, {0x53, 0x55, 0x56, 0x57, 0x8B}, (void *)S4R_CStatistic_Load, "CStatistic::Load (0x4B8D60)"},
+    {0x004B8DE0, {0x56, 0x57, 0x8B, 0x7C, 0x24}, (void *)S4R_CStatistic_Save, "CStatistic::Save (0x4B8DE0)"},
+    {0x0045CD60, {0x53, 0x8B, 0x5C, 0x24, 0x08}, (void *)S4R_CSoldierRole_SecondarySlot1, "CSoldierRole::SecondarySlot1 (0x45CD60)"},
+    {0x0045CFB0, {0x53, 0x56, 0x8B, 0x74, 0x24}, (void *)S4R_CSoldierRole_SecondarySlot2, "CSoldierRole::SecondarySlot2 (0x45CFB0)"},
+    {0x00452BB0, {0xA1, 0xC0, 0x26, 0xA3, 0x00}, (void *)S4R_CSaboteurRole_MixinSlot3, "CSaboteurRole::MixinSlot3 (0x452BB0)"},
+    {0x00452AE0, {0xA1, 0xC0, 0x26, 0xA3, 0x00}, (void *)S4R_CSaboteurRole_Slot6, "CSaboteurRole::Slot6 (0x452AE0)"},
+    {0x0045D3A0, {0x83, 0xEC, 0x08, 0x53, 0x56}, (void *)S4R_CSquadLeaderRole_MixinSlot1, "CSquadLeaderRole::MixinSlot1 (0x45D3A0)"},
+    {0x0045D4C0, {0x53, 0x56, 0x57, 0x8B, 0x7C}, (void *)S4R_CSquadLeaderRole_MixinSlot2, "CSquadLeaderRole::MixinSlot2 (0x45D4C0)"},
+    {0x0045D4F0, {0x56, 0x57, 0x8B, 0x7C, 0x24}, (void *)S4R_CSquadLeaderRole_MixinSlot3, "CSquadLeaderRole::MixinSlot3 (0x45D4F0)"},
+    {0x004A48E0, {0x85, 0xC9, 0x74, 0x0A, 0x8B}, (void *)S4R_CFutureEvents_DeleteSubobjectAt4, "CFutureEvents::DeleteSubobjectAt4 (0x4A48E0)"},
+    {0x004A4C50, {0x56, 0x57, 0x8B, 0x7C, 0x24}, (void *)S4R_CFutureEvents_Load, "CFutureEvents::Load (0x4A4C50)"},
+    {0x004A4D20, {0x56, 0x8B, 0x74, 0x24, 0x0C}, (void *)S4R_CFutureEvents_Save, "CFutureEvents::Save (0x4A4D20)"},
+    {0x00573970, {0xA1, 0x70, 0x12, 0xA3, 0x00}, (void *)S4R_CGame_InitNetwork_PumpFrame, "CGame_InitNetwork::PumpFrame (0x573970)"},
+    {0x005739B0, {0x8B, 0x44, 0x24, 0x04, 0x8B}, (void *)S4R_CGame_InitNetwork_HandleMessage, "CGame_InitNetwork::HandleMessage (0x5739B0)"},
+    {0x004E2350, {0x8B, 0x44, 0x24, 0x04, 0x8B}, (void *)S4R_CClipboard_SetFromString, "CClipboard::SetFromString (0x4E2350)"},
+    {0x004E22D0, {0x53, 0x55, 0x56, 0x8B, 0x74}, (void *)S4R_CClipboard_SetText, "CClipboard::SetText (0x4E22D0)"},
+    {0x004E2370, {0x51, 0x8B, 0x44, 0x24, 0x0C}, (void *)S4R_CClipboard_GetText, "CClipboard::GetText (0x4E2370)"},
+    {0x00408970, {0xB8, 0x30, 0x68, 0x62, 0x00}, (void *)S4R_SerialError_What, "CPersistence::SerialError::What (0x408970)"},
+    {0x00408980, {0xB8, 0x58, 0x68, 0x62, 0x00}, (void *)S4R_BadClassID_What, "CPersistence::BadClassID::What (0x408980)"},
+    {0x0048F330, {0x8A, 0x44, 0x24, 0x0C, 0x53}, (void *)S4R_CDarkTribe_Slot3, "CDarkTribe::Slot3 (0x48F330)"},
+    {0x00451310, {0x56, 0x8B, 0xF1, 0x0F, 0xBE}, (void *)S4R_CPioneerRole_DispatchReleaseState, "CPioneerRole::DispatchReleaseState (0x451310)"},
 };
 #define HOOK_COUNT (sizeof kHooks / sizeof kHooks[0])
 

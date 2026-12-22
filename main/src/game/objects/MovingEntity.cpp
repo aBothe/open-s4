@@ -94,36 +94,10 @@ void MovingEntity::Write(msvc6::OStream &stream)
     }
 }
 
-/* 0x470C70 (see MovingEntity.hpp): the object manager's answer for the argument and the id goes to logicUpdateSlot */
-void MovingEntity::RegisterLogicUpdate(unsigned arg)
-{
-    logicUpdateSlot = ((int (CC_THISCALL *)(void *, unsigned, unsigned))0x004767E0)(game::simulation::CMapObjectMgr::Current(), arg, (unsigned)id);
-}
-
-/* 0x470CA0 (see MovingEntity.hpp): the slot goes back to the object manager, and logicUpdateSlot becomes -1 */
-void MovingEntity::ReleaseLogicUpdate()
-{
-    ((void (CC_THISCALL *)(void *, int, unsigned))0x00476940)(game::simulation::CMapObjectMgr::Current(), logicUpdateSlot, (unsigned)id);
-    logicUpdateSlot = -1;
-}
-
 }
 
 /* the hook entry (thiscall, one argument; ret 4) */
 void CC_THISCALL S4R_MovingEntity_Write(game::simulation::MovingEntity *self, msvc6::OStream *stream) { self->Write(*stream); S4R_NO_TAIL_JUMP(); }
-
-/* the hook entries of RegisterLogicUpdate (0x470C70, one argument; ret 4) and ReleaseLogicUpdate (0x470CA0; ret 0) */
-void CC_THISCALL S4R_MovingEntity_RegisterLogicUpdate(game::simulation::MovingEntity *self, unsigned arg)
-{
-    self->RegisterLogicUpdate(arg);
-    S4R_NO_TAIL_JUMP();
-}
-
-void CC_THISCALL S4R_MovingEntity_ReleaseLogicUpdate(game::simulation::MovingEntity *self)
-{
-    self->ReleaseLogicUpdate();
-    S4R_NO_TAIL_JUMP();
-}
 
 /* the hook entry of MovingEntity::WriteBase (0x470B10, thiscall, one argument; ret 4) */
 void CC_THISCALL S4R_MovingEntity_WriteBase(game::simulation::MovingEntity *self, msvc6::OStream *stream) { self->WriteBase(*stream); S4R_NO_TAIL_JUMP(); }

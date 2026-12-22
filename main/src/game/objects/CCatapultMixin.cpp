@@ -4,7 +4,7 @@
  * @details
  *   CCatapultMixin::Slot1 (0x4641E0), Slot2 (0x464190) and Slot3 (0x464210): the mixin's virtual slots 1 to 3.
  *   Each one forwards to the owning vehicle at this-0xB0 (CVehicle::AdvanceWalkResult, TurnTowardObject, SetGfxJob and
- *   MovingEntity::RegisterLogicUpdate, all rebuilt) and to the walker at owner+0x54 (CVehicle::walker, a CWalking).
+ *   ObjectBase::RegisterForLogicUpdate, all rebuilt) and to the walker at owner+0x54 (CVehicle::walker, a CWalking).
  *   The walker's virtual slot 3 (0x523EA0, one argument) and slot 4 (0x524700, two arguments) are called by their vtable
  *   index, as the original does.
  */
@@ -80,7 +80,7 @@ void CCatapultMixin::Slot3(uint32_t unusedA, uint32_t id, uint32_t unusedC)
     owner->SetGfxJob(0x23);
     const uint32_t sum = static_cast<uint32_t>(owner->turnDistance) + static_cast<uint32_t>(owner->byte69);
     owner->kindByte = 0x10;
-    owner->RegisterLogicUpdate(sum);
+    owner->RegisterForLogicUpdate(sum);
 }
 
 namespace {

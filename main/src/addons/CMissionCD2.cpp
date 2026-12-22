@@ -30,3 +30,13 @@ void CMissionCD2::ShowStartScreen(int a, int b)
 
 bool CC_THISCALL S4R_MissionCD2_Detect(CMissionCD2 *self) { return self->CMissionCD2::Detect(); }
 void CC_THISCALL S4R_MissionCD2_ShowStartScreen(CMissionCD2 *self, int a, int b) { self->CMissionCD2::ShowStartScreen(a, b); }
+
+/* 0x4e3dc0 (slot 0; thiscall, one stack argument; ret 4): the same listing as CExtraCD's deleting destructor (0x4e3e90):
+ * the body (the original's 0x4e3de0, a jump to 0x4e3eb0), then operator delete when bit 0 of flags is set; returns this */
+void *CC_THISCALL S4R_MissionCD2_DeletingDestructor(CMissionCD2 *self, uint8_t flags)
+{
+    void *r = self->CExtraCD::DeletingDestructor(flags);
+    /* not a tail call: a jump at the end would hide this slot's ret 4 from tools/checkrets.py */
+    S4R_NO_TAIL_JUMP();
+    return r;
+}

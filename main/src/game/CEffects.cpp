@@ -1306,3 +1306,17 @@ uint32_t CC_THISCALL S4R_CEffects_AddEntry(game::CEffects *self, uint32_t frame,
     S4R_NO_TAIL_JUMP();
     return r;
 }
+
+/* 0x4A3030 (thiscall, one stack argument: the flags; ret 4): the scalar deleting destructor of the secondary base. The caller's
+   this is the object + 8. The destructor body 0x4A3060 (thiscall, no arguments, ret 0; the original's EH frame, not rebuilt) runs
+   on that this; with bit 0 of the flags the object (this - 8) is freed through 0x5AFEF6, and the object is returned. */
+void *CC_THISCALL S4R_CEffects_SecondaryScalarDeleting(void *self, uint32_t flags)
+{
+    ((void (CC_THISCALL *)(void *))0x004A3060)(self);
+    uint8_t *object = static_cast<uint8_t *>(self) - 8;
+    if ((flags & 1u) != 0)
+        game_delete(object);
+    /* not a tail call: a jump at the end would hide this function's ret 4 from tools/checkrets.py */
+    S4R_NO_TAIL_JUMP();
+    return object;
+}

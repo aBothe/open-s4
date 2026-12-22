@@ -6,8 +6,20 @@
 #include "game/objects/CVikingCatapult.hpp"
 #include "game/objects/ObjectBase.hpp"
 #include "game/objects/CCatapult.hpp"
+#include "game/statistics/CStatistic.hpp"
 
 namespace game::simulation {
+
+namespace {
+
+/* the count at 0x5D78AC + 8 (the original's global pointer to a record); 1 when it is not positive */
+uint32_t StatCountOrOne()
+{
+    const int32_t n = *reinterpret_cast<int32_t *>(GAME_VAR(uint8_t *, 0x005D78ACu) + 8);
+    return n > 0 ? static_cast<uint32_t>(n) : 1u;
+}
+
+} /* namespace */
 
 /* 0x464780 (thiscall, no arguments; ret 0): ReturnKindWord. Returns the dword at 0x62C214. */
 uint32_t CVikingCatapult::ReturnKindWord()
@@ -34,6 +46,25 @@ void *CVikingCatapult::DeletingDestructor(uint32_t flags)
 uint32_t CVikingCatapult::ReturnByte20HighNibble()
 {
     return reinterpret_cast<const ObjectBase *>(this)->OwnerPlayer();
+}
+
+/* 0x464940 (thiscall, no arguments; ret 0): CompareOwnerStat (see CVikingCatapult.hpp). The owner is the high nibble of +0x20
+   (the same byte as ReturnByte20HighNibble); the stat value A is S4R_StatValueA (0x4B72F0). setae al: only the low byte is
+   the flag; the rest of eax is r's. */
+uint32_t CVikingCatapult::CompareOwnerStat()
+{
+    const uint32_t n = StatCountOrOne();
+    const uint32_t r = static_cast<uint32_t>(S4R_StatValueA(static_cast<int>(ReturnByte20HighNibble())));
+    const uint32_t flag = (r >= n) ? 1u : 0u;
+    return (r & 0xFFFFFF00u) | flag;
+}
+
+/* 0x464970 (thiscall, no arguments; ret 0): OwnerStatShare (see CVikingCatapult.hpp). div: unsigned quotient in eax. */
+uint32_t CVikingCatapult::OwnerStatShare()
+{
+    const uint32_t n = StatCountOrOne();
+    const uint32_t r = static_cast<uint32_t>(S4R_StatValueA(static_cast<int>(ReturnByte20HighNibble())));
+    return r / n;
 }
 
 /* 0x464790 (thiscall, one stack argument, ret 4): IgnoreArgument. The original is a bare ret 4: nothing happens. */
@@ -76,4 +107,20 @@ void CC_THISCALL S4R_CVikingCatapult_DtorBody(game::simulation::CVikingCatapult 
 uint32_t CC_THISCALL S4R_CVikingCatapult_ReturnKindWord(game::simulation::CVikingCatapult *self)
 {
     return self->ReturnKindWord();
+}
+
+uint32_t CC_THISCALL S4R_CVikingCatapult_CompareOwnerStat(game::simulation::CVikingCatapult *self)
+{
+    const uint32_t result = self->CompareOwnerStat();
+    /* not a tail call: a jump at the end would hide this function's ret 0 from tools/checkrets.py */
+    __asm__ __volatile__("" ::: "memory");
+    return result;
+}
+
+uint32_t CC_THISCALL S4R_CVikingCatapult_OwnerStatShare(game::simulation::CVikingCatapult *self)
+{
+    const uint32_t result = self->OwnerStatShare();
+    /* not a tail call: a jump at the end would hide this function's ret 0 from tools/checkrets.py */
+    __asm__ __volatile__("" ::: "memory");
+    return result;
 }

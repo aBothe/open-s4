@@ -373,5 +373,8 @@ int32_t CC_THISCALL S4R_CEffects_Entry_SetTarget(game::CEffects::Entry *self, in
 uint32_t CC_STDCALL S4R_CEffects_Entry_DirectionCode(float a, float b);
 uint32_t CC_FASTCALL S4R_IntegerSqrt(uint32_t value);
 uint32_t CC_THISCALL S4R_CEffects_AddEntry(game::CEffects *self, uint32_t frame, int32_t x, int32_t y);
+/* 0x4A3030 (thiscall, one stack argument: the flags; ret 4): the scalar deleting destructor of the CEffects secondary base
+   (its vtable is 0x5D6F60; the this the caller passes is the object + 8). Returns the object (this - 8). */
+void *CC_THISCALL S4R_CEffects_SecondaryScalarDeleting(void *self, uint32_t flags);
 
 #endif

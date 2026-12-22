@@ -58,6 +58,12 @@ public:
        Then the logic step (virtual slot 10, LogicUpdate) runs with the settler. */
     void ReleaseStep(game::simulation::ObjectBase *settler);
 
+    /* 0x451310 (thiscall, one argument: the settler; ret 4): virtual slot 7, a switch on the role's state (byte +0x04). State 6
+       clears the settler's stepRemaining and runs the base step (slot 4, 0x458F20) on the settler; states 13 and 16 set the
+       settler's task (13: the first node of its list, or null; 16: the 0x451CC0 call, then the next node) and run ReleaseStep;
+       state 31 runs ReleaseStep. Other states do nothing. The name is a guess. */
+    void DispatchReleaseState(game::simulation::ObjectBase *settler);
+
     /* 0x4513E0 (thiscall, one argument: the settler; ret 4): the logic step of the settler (the state switch on the
        role's state byte at +0x04). Virtual slot 10. */
     void LogicUpdate(game::simulation::ObjectBase *settler);
@@ -90,6 +96,7 @@ void CC_THISCALL S4R_CPioneerRole_HandleEvent(game::roles::settlers::CPioneerRol
 int32_t CC_THISCALL S4R_CPioneerRole_ReturnEleven(game::roles::settlers::CPioneerRole *self);
 int32_t CC_THISCALL S4R_CPioneerRole_ReturnGlobal629FC4(game::roles::settlers::CPioneerRole *self);
 void CC_THISCALL S4R_CPioneerRole_ReleaseStep(game::roles::settlers::CPioneerRole *self, game::simulation::ObjectBase *settler); /* 0x451600, ret 4 */
+void CC_THISCALL S4R_CPioneerRole_DispatchReleaseState(game::roles::settlers::CPioneerRole *self, game::simulation::ObjectBase *settler); /* 0x451310, ret 4 */
 
 void CC_THISCALL S4R_CPioneerRole_PrepareWalk(game::roles::settlers::CPioneerRole *self, game::simulation::ObjectBase *settler); /* 0x4512B0 */
 void CC_THISCALL S4R_CPioneerRole_ReregisterAndPopQueue(game::roles::settlers::CPioneerRole *self, game::simulation::ObjectBase *walker); /* 0x451250 */

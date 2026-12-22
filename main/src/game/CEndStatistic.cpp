@@ -173,3 +173,46 @@ int CC_THISCALL S4R_CEndStatistic_Team(CEndStatistic *self, int p) { return self
 uint8_t CC_THISCALL S4R_CEndStatistic_HasGameInfo(CEndStatistic *self) { return self->HasGameInfo(); }
 int CC_THISCALL S4R_CEndStatistic_GameInfo(CEndStatistic *self) { return self->GameInfo(); }
 int CC_THISCALL S4R_CEndStatistic_GameTime(CEndStatistic *self) { return self->GameTime(); }
+
+/* The stream calls below use the slot layout of CMemStream (see CStatisticArchive.cpp): slot 0 reads bytes (stdcall:
+ * stream, buf, count), slot 3 reads a dword that must equal the value (stdcall: stream, value), slot 4 writes bytes
+ * (stdcall: stream, buf, count), slot 6 writes a dword (stdcall: stream, value). Slots 1 and 5 are used as the listing
+ * calls them; their meaning is not named here. */
+
+/* 0x4B8D60 (CStatistic::Load, vtable slot 0 of CStatistic and CEndStatistic; stdcall, object and stream; ret 8). The
+ * object is the first stack argument; ecx is not read. Listing: Reset (0x4B8D20); the tag 0x2D6EBB9B (slot 3); the version
+ * is slot 1 (stream, 3, 4); the record size is 0x1124 when the version is 3, else slot 1 (stream, 0, 0x1128); nine reads
+ * of the record size through slot 0 at this + 4 + 0x1128 * p; when the version is 4 or more, the tag 0x2D6EBBFB (slot 3). */
+void CC_STDCALL S4R_CStatistic_Load(CStatistic *self, void *stream)
+{
+    self->Reset();
+    ((void (CC_STDCALL *)(void *, uint32_t))VFUNC(stream, 3))(stream, 0x2D6EBB9Bu);
+    uint32_t version = ((uint32_t (CC_STDCALL *)(void *, uint32_t, uint32_t))VFUNC(stream, 1))(stream, 3, 4);
+    uint32_t recordSize;
+    if (version == 3)
+        recordSize = 0x1124;
+    else
+        recordSize = ((uint32_t (CC_STDCALL *)(void *, uint32_t, uint32_t))VFUNC(stream, 1))(stream, 0, 0x1128);
+    char *block = reinterpret_cast<char *>(self) + 4;
+    for (int p = 0; p < 9; p++) {
+        ((uint32_t (CC_STDCALL *)(void *, void *, uint32_t))VFUNC(stream, 0))(stream, block, recordSize);
+        block += 0x1128;
+    }
+    if (version >= 4)
+        ((void (CC_STDCALL *)(void *, uint32_t))VFUNC(stream, 3))(stream, 0x2D6EBBFBu);
+    S4R_NO_TAIL_JUMP();
+}
+
+/* 0x4B8DE0 (CStatistic::Save, vtable slot 1 of CStatistic and CEndStatistic; stdcall, object and stream; ret 8). Listing:
+ * CStatistic::Update (0x4BA120) on the object; the tag 0x2D6EBB9B (slot 6); slot 5 (stream, 4); slot 5 (stream, 0x1128);
+ * the 0x9A68 bytes at this + 4 (slot 4); the tag 0x2D6EBBFB (slot 6). */
+void CC_STDCALL S4R_CStatistic_Save(CStatistic *self, void *stream)
+{
+    S4R_Statistic_Update(reinterpret_cast<char *>(self));
+    ((void (CC_STDCALL *)(void *, uint32_t))VFUNC(stream, 6))(stream, 0x2D6EBB9Bu);
+    ((void (CC_STDCALL *)(void *, uint32_t))VFUNC(stream, 5))(stream, 4);
+    ((void (CC_STDCALL *)(void *, uint32_t))VFUNC(stream, 5))(stream, 0x1128);
+    ((void (CC_STDCALL *)(void *, const void *, uint32_t))VFUNC(stream, 4))(stream, reinterpret_cast<char *>(self) + 4, 0x9A68);
+    ((void (CC_STDCALL *)(void *, uint32_t))VFUNC(stream, 6))(stream, 0x2D6EBBFBu);
+    S4R_NO_TAIL_JUMP();
+}

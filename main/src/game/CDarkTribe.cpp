@@ -9,6 +9,7 @@
 #include "game/CDarkTribe.hpp"
 #include "game/buildings/CBuildingLists.hpp"
 #include "game/simulation/CObjectList.hpp"
+#include "util/CRandom.hpp"
 
 using game::simulation::CObjectList;
 using game::simulation::ObjectBase;
@@ -69,6 +70,42 @@ uint32_t CDarkTribe::Slot2(uint32_t id)
     return ((uint32_t(CC_THISCALL *)(CDarkTribe *, uint32_t, uint32_t))vtbl[1])(this, id, 0);
 }
 
+/* 0x0048F330 (thiscall, three arguments a, b and flag; ret 0xC; vtable slot 3). See CDarkTribe.hpp. The loop counter is
+   kept in the flag's argument slot by the original; the flag is only read once, so the counter is a local here. */
+uint32_t CDarkTribe::Slot3(uint32_t a, uint32_t b, uint32_t flag)
+{
+    const int count = ((flag & 0xFF) != 0) ? 7 : 1;
+    util::CRandom *rng = reinterpret_cast<util::CRandom *>(reinterpret_cast<uint8_t *>(GAME_VAR(void *, 0x00A32A04)) + 0x4C);
+    const int8_t *offset = reinterpret_cast<const int8_t *>(0x0066E6EDu);
+    for (int i = 0; i < count; ++i, offset += 4) {
+        if (reinterpret_cast<uintptr_t>(offset) > 0x0066E6EDu && reinterpret_cast<uintptr_t>(offset) != 0x0066E705u) {
+            if ((rng->Step() & 0xFFFF0000u) < 0x40000000u) {
+                continue;
+            }
+        }
+        const int32_t x = static_cast<int32_t>(a) + offset[-1];
+        const int32_t y = static_cast<int32_t>(b) + offset[0];
+        const int32_t width = GAME_VAR(int32_t, 0x006829A8);
+        const uint8_t *flags = GAME_VAR(uint8_t *, 0x00681CF0);
+        if ((flags[width * y + x] & 0x04) != 0) {
+            continue;
+        }
+        const uint8_t *cells = GAME_VAR(uint8_t *, 0x006829A0);
+        const uint8_t kind = cells[(width * y + x) * 4 + 1];
+        if ((GAME_VAR(uint8_t, 0x00681CF8u + kind) & 0x10) != 0) {
+            continue;
+        }
+        if ((kind & 0xF0) == 0x20) {
+            continue;
+        }
+        /* 0x0048F500 (ret 0x10; not rebuilt): the pair (x, y), 1 and 0; ecx is this */
+        ((uint32_t(CC_THISCALL *)(CDarkTribe *, uint32_t, uint32_t, uint32_t, uint32_t))0x0048F500)(this, static_cast<uint32_t>(x), static_cast<uint32_t>(y), 1, 0);
+        /* 0x0048F410 (thiscall, ret 0x10; not rebuilt): the same arguments */
+        ((uint32_t(CC_THISCALL *)(CDarkTribe *, uint32_t, uint32_t, uint32_t, uint32_t))0x0048F410)(this, static_cast<uint32_t>(x), static_cast<uint32_t>(y), 1, 0);
+    }
+    return 0;
+}
+
 /* 0x0048F640 (thiscall, three arguments; ret 0xC; vtable slot 4). The original calls 0x48F500 and then 0x48F410 with the
    arguments (a, b, 0, c), ecx left as this for both; the result is eax of 0x48F410. */
 uint32_t CDarkTribe::Slot4(uint32_t a, uint32_t b, uint32_t c)
@@ -94,6 +131,13 @@ ObjectBase *CDarkTribe::Slot6(uint32_t id)
 uint32_t CC_THISCALL S4R_CDarkTribe_Slot2(CDarkTribe *self, uint32_t id)
 {
     uint32_t result = self->Slot2(id);
+    S4R_NO_TAIL_JUMP();
+    return result;
+}
+
+uint32_t CC_THISCALL S4R_CDarkTribe_Slot3(CDarkTribe *self, uint32_t a, uint32_t b, uint32_t flag)
+{
+    uint32_t result = self->Slot3(a, b, flag);
     S4R_NO_TAIL_JUMP();
     return result;
 }

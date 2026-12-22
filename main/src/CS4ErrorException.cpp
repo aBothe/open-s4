@@ -35,3 +35,39 @@ void *CC_THISCALL S4R_CS4ErrorException_DeletingDestructor(CS4ErrorException *se
     S4R_NO_TAIL_JUMP();
     return r;
 }
+
+/* 0x4E3B90 (vtable slot 1; thiscall, two stack arguments; ret 8). Listing: buf NULL or size 0 returns true; buf[0] = 0;
+ * the text is slot 0 of the global object at 0x654550 (its pointer is loaded from that address), called with ecx = the
+ * object and the argument this + 4; a NULL text returns true. Then limit = size - 1 (unsigned) and count = 0; the loop
+ * copies one byte per step while count < limit, and once count reached the limit it stops at a NUL; buf[count] = 0.
+ * Bug of the original kept: below the limit the copy goes on past a NUL, and past the limit it copies up to a NUL, so a
+ * longer text overruns buf. */
+bool CS4ErrorException::CopyTextTo(char *buf, uint32_t size)
+{
+    if (buf == nullptr || size == 0)
+        return true;
+    buf[0] = 0;
+    void *provider = *(void *const *)(uintptr_t)0x00654550;
+    const char *src = ((const char *(CC_THISCALL *)(void *, void *))VFUNC(provider, 0))(
+        provider, reinterpret_cast<char *>(this) + 4);
+    if (src == nullptr)
+        return true;
+    const uint32_t limit = size - 1;
+    uint32_t count = 0;
+    while (!(count >= limit && *src == '\0')) {
+        buf[count] = *src;
+        count++;
+        src++;
+    }
+    buf[count] = '\0';
+    return true;
+}
+
+/* 0x4E3B90 (hook entry; slot 1; thiscall, two stack arguments; ret 8) */
+bool CC_THISCALL S4R_CS4ErrorException_CopyTextTo(CS4ErrorException *self, char *buf, uint32_t size)
+{
+    bool r = self->CopyTextTo(buf, size);
+    /* not a tail call: a jump at the end would hide this slot's ret 8 from tools/checkrets.py */
+    S4R_NO_TAIL_JUMP();
+    return r;
+}

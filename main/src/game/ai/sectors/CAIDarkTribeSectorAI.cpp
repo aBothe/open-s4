@@ -194,15 +194,6 @@ void CAIDarkTribeSectorAI::Slot7(uint32_t a, uint32_t b, uint32_t c, uint32_t d)
 
 /* 0x5116B0: thunk to CAIDarkTribeSectorAI::Load */
 /* 0x511A90 (slot 1): 0x510480 on the object (thiscall, no arguments), then vtable slot 1 of the pointer stored at +0x414 */
-void game::ai::sectors::CAIDarkTribeSectorAI::Slot0(void *obj)
-{
-    /* 0x510410: a non-null obj gets its vtable slot 4 called with the argument 1 (thiscall, ecx = obj, the callee pops it) */
-    if (obj == 0)
-        return;
-    void **vtable = *reinterpret_cast<void ***>(obj);
-    ((void (CC_THISCALL *)(void *, uint32_t))vtable[4])(obj, 1);
-}
-
 /* 0x511AB0 (slot 10): the record's first dword picks the case: 0x14 calls 0x510440 on this with record[2]; 0x1B calls 0x5027A0 on the
  * embedded object at +0x108 (the first argument is 1 << record[2] >> 1 when record[2] is above zero, else 0; then record[3] and 1);
  * 0x1D calls vtable slot 6 of the object at +0x414 (ecx = the object, which is also its first stack argument; then record[1],
@@ -306,14 +297,6 @@ void CC_THISCALL S4R_CAIDarkTribeSectorAI_Slot8(CAIDarkTribeSectorAI *self)
 bool CC_THISCALL S4R_CAIDarkTribeSectorAI_Slot9(CAIDarkTribeSectorAI *self)
 {
     return self->Slot9();
-}
-
-/* 0x510410 (slot 0): thunk to CAIDarkTribeSectorAI::Slot0 (stdcall, the object first, ret 4) */
-void CC_STDCALL S4R_CAIDarkTribeSectorAI_Slot0(void *obj)
-{
-    CAIDarkTribeSectorAI::Slot0(obj);
-    /* not a tail call: a jump at the end would hide this slot's ret 4 from tools/checkrets.py */
-    __asm__ __volatile__("" ::: "memory");
 }
 
 /* 0x511AB0 (slot 10): thunk to CAIDarkTribeSectorAI::Slot10 (thiscall, one stack argument, ret 4) */

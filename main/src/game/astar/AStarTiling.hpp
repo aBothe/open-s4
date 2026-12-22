@@ -31,17 +31,12 @@ int EnumeratePath(game::map::MapPosition start, game::map::MapPosition goal, voi
    (signed), otherwise 0. */
 int FindPathCost(unsigned mode, unsigned goal, unsigned start);
 
-/* 0x51BCA0 (fastcall, two arguments a in ecx and b in edx; ret 0): AxisDistance. Returns |a| + |b| when a and b have opposite signs,
-   and max(|a|, |b|) otherwise (signed 32-bit). Used by the hex neighbour walk 0x51C3E0 (not rebuilt yet). */
-int AxisDistance(int a, int b);
-
 }
 
 /* the hook entries */
 int CC_CDECL S4R_AStarTiling_FindPath(unsigned start, unsigned goal, uint8_t *result, unsigned flags);
 int CC_CDECL S4R_EnumeratePath(unsigned start, unsigned goal, void *callback, unsigned flags);
 int CC_CDECL S4R_FindPathCost(unsigned mode, unsigned goal, unsigned start); /* 0x509650 (ret 0) */
-int CC_FASTCALL S4R_AxisDistance(int a, int b); /* 0x51BCA0 (fastcall, ret 0) */
 /* the path-building callbacks (fastcall, AStarTilingPaths.cpp) */
 int CC_FASTCALL S4R_AStarTiling_PathDefaultConstruct(uint8_t *cand, uint8_t *out);
 int CC_FASTCALL S4R_AStarTiling_PathGoalOnly(uint8_t *cand, uint8_t *out);

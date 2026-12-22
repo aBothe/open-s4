@@ -3599,56 +3599,6 @@ uint32_t CC_CDECL S4R_CInputProcessor_ObjectValueOfId(int32_t id)
     return game::CInputProcessor::ObjectValueOfId(id);
 }
 
-/* 0x4268D0 (entity forwarder to 0x41E0B0; cdecl with three arguments (first, second, id), ret 0): the object of the id (CObjectList)
-   is the target; ecx is its role (CBuilding::role) and the callee takes the two arguments (first, then second) on the stack; returns the callee's
-   value. No null check (the original reads the table entry at once). */
-uint32_t CC_CDECL S4R_CInputProcessor_ForwardToObject41E0B0(uint32_t first, uint32_t second, uint32_t id)
-{
-    const auto *const building = static_cast<const game::simulation::CBuilding *>(CObjectList::Instance()[id]);
-    const uint32_t self = static_cast<uint32_t>(reinterpret_cast<uintptr_t>(building->role));
-    return ((uint32_t (CC_THISCALL *)(uint32_t, uint32_t, uint32_t))0x0041E0B0u)(self, first, second);
-}
-
-/* 0x4268F0 (entity forwarder to 0x436E20; same shape as 0x4268D0 with the callee at 0x436E20) */
-uint32_t CC_CDECL S4R_CInputProcessor_ForwardToObject436E20(uint32_t first, uint32_t second, uint32_t id)
-{
-    const auto *const building = static_cast<const game::simulation::CBuilding *>(CObjectList::Instance()[id]);
-    const uint32_t self = static_cast<uint32_t>(reinterpret_cast<uintptr_t>(building->role));
-    return ((uint32_t (CC_THISCALL *)(uint32_t, uint32_t, uint32_t))0x00436E20u)(self, first, second);
-}
-
-/* 0x426910 (entity forwarder to 0x436FF0; same shape as 0x4268D0; cdecl with three arguments (first, second, id), ret 0) */
-uint32_t CC_CDECL S4R_CInputProcessor_ForwardToObject436FF0(uint32_t first, uint32_t second, uint32_t id)
-{
-    const auto *const building = static_cast<const game::simulation::CBuilding *>(CObjectList::Instance()[id]);
-    const uint32_t self = static_cast<uint32_t>(reinterpret_cast<uintptr_t>(building->role));
-    return ((uint32_t (CC_THISCALL *)(uint32_t, uint32_t, uint32_t))0x00436FF0u)(self, first, second);
-}
-
-/* 0x426930 (entity forwarder to 0x43D720; same shape; cdecl with three arguments, ret 0) */
-uint32_t CC_CDECL S4R_CInputProcessor_ForwardToObject43D720(uint32_t first, uint32_t second, uint32_t id)
-{
-    const auto *const building = static_cast<const game::simulation::CBuilding *>(CObjectList::Instance()[id]);
-    const uint32_t self = static_cast<uint32_t>(reinterpret_cast<uintptr_t>(building->role));
-    return ((uint32_t (CC_THISCALL *)(uint32_t, uint32_t, uint32_t))0x0043D720u)(self, first, second);
-}
-
-/* 0x426950 (entity forwarder to 0x43D5E0; same shape; cdecl with three arguments, ret 0) */
-uint32_t CC_CDECL S4R_CInputProcessor_ForwardToObject43D5E0(uint32_t first, uint32_t second, uint32_t id)
-{
-    const auto *const building = static_cast<const game::simulation::CBuilding *>(CObjectList::Instance()[id]);
-    const uint32_t self = static_cast<uint32_t>(reinterpret_cast<uintptr_t>(building->role));
-    return ((uint32_t (CC_THISCALL *)(uint32_t, uint32_t, uint32_t))0x0043D5E0u)(self, first, second);
-}
-
-/* 0x426970 (entity forwarder to 0x43A630; same shape as 0x4268D0; cdecl with three arguments (first, second, id), ret 0) */
-uint32_t CC_CDECL S4R_CInputProcessor_ForwardToObject43A630(uint32_t first, uint32_t second, uint32_t id)
-{
-    const auto *const building = static_cast<const game::simulation::CBuilding *>(CObjectList::Instance()[id]);
-    const uint32_t self = static_cast<uint32_t>(reinterpret_cast<uintptr_t>(building->role));
-    return ((uint32_t (CC_THISCALL *)(uint32_t, uint32_t, uint32_t))0x0043A630u)(self, first, second);
-}
-
 /* 0x475090 (fixed-object forwarder to 0x4749F0; cdecl with three arguments (first, second, third), ret 0; ecx is the global 0x733B00;
    the callee takes the three arguments on the stack and returns its value) */
 uint32_t CC_CDECL S4R_CInputProcessor_ForwardFixed4749F0(uint32_t first, uint32_t second, uint32_t third)
@@ -3758,7 +3708,7 @@ static uint32_t FindOwnedObjectAtCursor458000(void)
 {
     int32_t x = 0;
     int32_t y = 0;
-    S4R_CStateGame_DividedPoint4CA970(reinterpret_cast<uint8_t *>(game::states::game::CStateGame::Current()), &x, &y);
+    S4R_CursorCell4CA970(game::states::game::CStateGame::Current(), &x, &y);
     const uint32_t width = static_cast<uint32_t>(game::map::Landscape::Get().Size());
     const uint16_t *grid = game::map::Landscape::Get().TileIds();
     const uint32_t player = game::CPlayerManager::LocalPlayer();
@@ -3789,22 +3739,6 @@ uint32_t CC_CDECL S4R_FindOwnedObjectAtCursor458000(void)
     const uint32_t result = FindOwnedObjectAtCursor458000();
     S4R_NO_TAIL_JUMP();
     return result;
-}
-
-/* 0x4CA970 (thiscall: ecx = the object, two stack out-pointers, ret 8; no calls). x = field +0x34 / (field +0x3C >> 16); y = field +0x38 /
-   (field +0x3C >> 17); *out1 = x (stored first), *out2 = y, then *out1 = x + (y - sign(y)) / 2 (sign by the cdq value). Each divide is
-   signed (idiv); a zero divisor raises the same divide exception as the original. */
-void CC_THISCALL S4R_CStateGame_DividedPoint4CA970(uint8_t *self, int32_t *out1, int32_t *out2)
-{
-    const game::ViewPosition *const view = reinterpret_cast<const game::ViewPosition *>(self);
-    const int32_t a = view->x;
-    const int32_t b = view->y;
-    const int32_t scale = view->scale;
-    const int32_t x = a / (scale >> 16);
-    *out1 = x;
-    const int32_t y = b / (scale >> 17);
-    *out2 = y;
-    *out1 = *out1 + ((y - (y >> 31)) >> 1);
 }
 
 namespace {
@@ -4845,14 +4779,6 @@ bool CC_THISCALL S4R_CInputProcessor_TileWindowStep4AFB20(game::CInputProcessor 
 {
     const bool r = self->TileWindowStep(player, pos, flag);
     S4R_NO_TAIL_JUMP(); /* no tail jump: the thunk must end in its own ret 0xC (checkrets) */
-    return r;
-}
-
-/* 0x41CB60 (thiscall, no stack argument, ret 0): returns the dword at this+8 (a getter of the object at +0x58 of the table entries) */
-uint32_t CC_THISCALL S4R_ReadSlot8_41CB60(void *self)
-{
-    const uint32_t r = *reinterpret_cast<const uint32_t *>(static_cast<uint8_t *>(self) + 8);
-    S4R_NO_TAIL_JUMP(); /* no tail jump: the thunk must end in its own ret 0 (checkrets) */
     return r;
 }
 

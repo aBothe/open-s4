@@ -43,6 +43,10 @@ public:
     /* 0x46EC00 (thiscall, two stack arguments: x and y, the low words; ret 8): the flags word gets 1, the target words are set,
        and the object is registered for the logic update (0x470C70 with 1). */
     void SetTarget(uint32_t x, uint32_t y);
+    /* 0x46E970 (thiscall, one stack argument: the flags; ret 4; virtual slot 2 of IFlyingEntity 0x5CB9BC): the scalar deleting
+       destructor. The destructor body 0x46E990 (thiscall, no arguments, ret 0; the original's EH frame, not rebuilt) runs; with bit 0
+       of the flags the object is freed through 0x5AFEF6. Returns this. */
+    IFlyingEntity *ScalarDeleting(uint32_t flags);
 };
 
 static_assert(offsetof(IFlyingEntity, targetX) == 0x4C, "IFlyingEntity::targetX");
@@ -65,5 +69,8 @@ void CC_THISCALL S4R_IFlyingEntity_UnloadPassengers(game::simulation::IFlyingEnt
 
 /* the hook entry for 0x46EC00 (thiscall: the flying entity in ecx; the x and y words are the two stack arguments; ret 8) */
 void CC_THISCALL S4R_IFlyingEntity_SetTarget(game::simulation::IFlyingEntity *self, uint32_t x, uint32_t y);
+
+/* the hook entry for 0x46E970 (thiscall: the flying entity in ecx; the flags are the stack argument; ret 4) */
+game::simulation::IFlyingEntity *CC_THISCALL S4R_IFlyingEntity_ScalarDeleting(game::simulation::IFlyingEntity *self, uint32_t flags);
 
 #endif

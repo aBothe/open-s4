@@ -24,6 +24,9 @@ public:
     bool DrawGame();       /* 0x4c6110: render the frame of the game (CGameStateHandler_Render.cpp) */
     void SetupMapLayers(); /* 0x4c64b0: give GfxEngine the map and the callbacks (CGameStateHandler_Render.cpp) */
     bool HandleEvent(const engine::CEvn_Event *ev) override; /* 0x4c75f0: input and session events (CStateGame_Input.cpp) */
+    /* 0x4c5230 (vtable slot 0; thiscall, one stack argument; ret 4): the scalar deleting destructor. The body is the
+       original's 0x4c5340 (called as is); operator delete when bit 0 of flags is set. Returns this. (CStateGame_Dtor.cpp) */
+    void *DeletingDestructor(uint8_t flags);
 
     /* members used by Run */
     DWORD    &NextFrameTime() { return *(DWORD *)((char *)this + 0x04); }    /* when the next game tick is due */
@@ -108,5 +111,6 @@ void CC_THISCALL S4R_CStateGame_ApplySoundOptions(::game::states::game::CStateGa
 void CC_THISCALL S4R_CStateGame_CheatCommand(::game::states::game::CStateGame *self, msvc6::MsvcString text);
 void CC_THISCALL S4R_CStateGame_SendOrder(::game::states::game::CStateGame *self, int type, unsigned a, unsigned b, int player, int c18, int c1c);
 bool CC_STDCALL S4R_CStateGame_ScreenToMinimap(const int *pt, int *out);
+void *CC_THISCALL S4R_CStateGame_DeletingDestructor(::game::states::game::CStateGame *self, uint8_t flags); /* 0x4c5230 (slot 0, ret 4) */
 
 #endif

@@ -30,7 +30,7 @@ public:
     /* 0x460DF0 (thiscall, no arguments; ret 0). Virtual slot 36 of CCart: the object step of the cart. It sets sectorMatchD5, calls
        slot 43 and, when field14 has 0x600, slot 37 with 1. The kind (kindByte) then selects the arm: 0x11 steps the walker (slot 4 with
        the position and 0, then AdvanceWalkResult with 0) when directDamageD4 is 0, otherwise the helpers 0x461BE0 and 0x4623A0 run
-       and RegisterLogicUpdate(0x10); 0x1B runs the helpers only when directDamageD4 is set; any other kind calls StepWalk when field14
+       and RegisterForLogicUpdate(0x10); 0x1B runs the helpers only when directDamageD4 is set; any other kind calls StepWalk when field14
        has 0x2000000, then NotifyBuildings when the kind leaves 6, and keeps the kind in lastKind. The arms 0x11 and 0x1B return without
        updating lastKind. */
     void Step();

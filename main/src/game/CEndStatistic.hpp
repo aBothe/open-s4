@@ -60,5 +60,10 @@ uint8_t CC_THISCALL S4R_CEndStatistic_HasGameInfo(game::CEndStatistic *self);
 int CC_THISCALL S4R_CEndStatistic_GameInfo(game::CEndStatistic *self);
 int CC_THISCALL S4R_CEndStatistic_GameTime(game::CEndStatistic *self);
 
+/* the statistic's stream functions, vtable slot 0 (0x4B8D60, Load) and slot 1 (0x4B8DE0, Save) of CStatistic (and
+ * CEndStatistic). Stdcall: the object is the first stack argument (ecx is not read), the stream the second; ret 8. */
+void CC_STDCALL S4R_CStatistic_Load(game::statistics::CStatistic *self, void *stream);
+void CC_STDCALL S4R_CStatistic_Save(game::statistics::CStatistic *self, void *stream);
+
 
 #endif

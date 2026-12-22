@@ -2,12 +2,13 @@
  * @file RangeTally.cpp
  * @brief RangeTally (RangeTally.hpp): the object tally of a range, at 0x51D530.
  */
+#include "game/map/HexDistance.hpp"
 #include "game/roles/buildings/CMilitaryBuildingRole.hpp"
 #include "game/objects/CBuilding.hpp"
 #include "game/simulation/CObjectList.hpp"
 #include "s4.h"
 #include "game/astar/RangeTally.hpp"
-#include "game/astar/RangeCells.hpp"
+#include "game/map/BlockList.hpp"
 #include "game/astar/AStarTiling.hpp"
 #include "game/map/Landscape.hpp"
 
@@ -48,8 +49,8 @@ void RangeTally::Count(uint32_t *out, int32_t x, int32_t y, int32_t radius, int3
     const uint16_t *tileA = game::map::Landscape::Get().TerritoryIndex();
     const uint32_t key = SectorOfRecord(cellRec[width * y + x]);
 
-    RangeCells cells;
-    cells.Fill(x, y, radius);
+    game::map::BlockList cells;
+    cells.Collect(x, y, radius);
 
     uint32_t slot[0x30 / 4] = {};
     slot[kSlotMask] = reinterpret_cast<const uint32_t *>(0x00807700)[player];
@@ -68,7 +69,7 @@ void RangeTally::Count(uint32_t *out, int32_t x, int32_t y, int32_t radius, int3
                 const int32_t row = static_cast<int32_t>(pos) >> 16;
                 const int32_t col = static_cast<int32_t>(pos & 0xFFFFu);
                 if (SectorOfRecord(tileA[width * row + col]) == key) {
-                    const int32_t dist = AxisDistance(col - x, row - y);
+                    const int32_t dist = game::map::HexDistance(col - x, row - y);
                     if (dist <= radius) {
                         const uint32_t g = o->OwnerPlayer();
                         const int32_t bit = static_cast<int32_t>(1u << (g & 31u)) >> 1;
@@ -98,7 +99,7 @@ void RangeTally::Count(uint32_t *out, int32_t x, int32_t y, int32_t radius, int3
 
 /* 0x51D740 (cdecl, five arguments; ret 0): CountLinked. The original's frame is kept as one byte array, addressed by the original's
    offsets (the frame base is the position after the three pushes; the loop body pushes one more dword, so the body's offsets are
-   the frame offsets of the original plus four, and the port uses the frame offsets). The RangeCells local sits at frame 0x68, so its
+   the frame offsets of the original plus four, and the port uses the frame offsets). The BlockList local sits at frame 0x68, so its
    count is the slot at 0x68 and its cells start at 0x70, as in the original. */
 void RangeTally::CountLinked(uint32_t *out, int32_t x, int32_t y, int32_t radius, int32_t player)
 {
@@ -110,8 +111,8 @@ void RangeTally::CountLinked(uint32_t *out, int32_t x, int32_t y, int32_t radius
     const uint16_t *tileA = game::map::Landscape::Get().TerritoryIndex();
     at(0x4C) = SectorOfRecord(cellRec[width * y + x]);
 
-    auto *rc = reinterpret_cast<RangeCells *>(frame + 0x68);
-    rc->Fill(x, y, radius);
+    auto *rc = reinterpret_cast<game::map::BlockList *>(frame + 0x68);
+    rc->Collect(x, y, radius);
     at(0x20) = reinterpret_cast<const uint32_t *>(0x00807700)[player];
 
     const int32_t count = static_cast<int32_t>(rc->count);
@@ -130,7 +131,7 @@ void RangeTally::CountLinked(uint32_t *out, int32_t x, int32_t y, int32_t radius
                 if (SectorOfRecord(tileA[width * row + col]) == at(0x4C)) {
                     const int32_t dx = col - x;
                     const int32_t dy = row - y;
-                    const int32_t dist = AxisDistance(dx, dy);
+                    const int32_t dist = game::map::HexDistance(dx, dy);
                     if (dist <= radius) {
                         const uint32_t g = obj->OwnerPlayer();
                         const int32_t bit = static_cast<int32_t>(1u << (g & 31u)) >> 1;

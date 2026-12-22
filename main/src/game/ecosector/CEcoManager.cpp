@@ -24,6 +24,9 @@
  *   - Slots 83 and 84 (added): the dword at +0x3FE58 and +0x3FE5C of their argument, as named constants.
  *   - Slot 4 (0x4F7B30, added): clears one player's state (the 0x80-dword block, flags, dword tables, the entry vector via 0x4F7AF0) and
  *     frees the player object via 0x4FE0F0.
+ *   - Slot 44 (0x4F9570, added, stdcall): the 16 by 16 walk that calls slots 49 and 59 and sums the results.
+ *   - Slot 51 (0x4F9DB0, added, five stack arguments): the copied 42-byte record words and the circle search of the candidate cells.
+ *   - BaseDeletingDtor (0x4F75B0, added): IAIEcoManager's slot 1 (vptr kBaseVtable, optional cdecl delete, ret 4).
  *   - Slot 1 (0x4F75D0, the deleting destructor): calls DtorBody and frees the object when flags bit 0 is set.
  *   - DtorBody (0x4F76C0, added): sets the vtables, clears the players (ClearPlayer), frees the singleton from 0x4F70D0 when the counter at
  *     0x7D2804 reaches zero, and destroys three 0x53-element arrays through the CRT helper 0x5B0286. The SEH frame is not rebuilt. Slot 1
@@ -334,6 +337,22 @@ void CEcoManager::DtorBody()
     S4R_EhVectorDestructorIterator(
         tables->elements2FC, kSubArrayC_Size, kPlayerCount, reinterpret_cast<void (CC_THISCALL *)(void *)>(0x004F6BF0));
     *reinterpret_cast<uint32_t *>(tables) = kBaseVtable;
+}
+
+/* 0x4F75B0 (IAIEcoManager's vtable slot 1, thiscall, one stack argument: flags; ret 4): the deleting destructor of the base part.
+   It stores kBaseVtable (IAIEcoManager's vptr) at the object and runs no body. If flags' bit 0 is set, the object is freed with the
+   game's cdecl delete (0x5AFEF6). The object is returned. */
+void *CEcoManager::BaseDeletingDtor(void *object, uint32_t flags)
+{
+    StoreVtable<kBaseVtable>(object);
+    if ((flags & 1) != 0)
+        reinterpret_cast<void (CC_CDECL *)(void *)>(0x005AFEF6)(object);
+    return object;
+}
+
+void *CC_THISCALL S4R_CEcoManager_BaseDeletingDtor(CEcoManager *self, uint32_t flags)
+{
+    return CEcoManager::BaseDeletingDtor(self, flags);
 }
 
 /* 0x4F75D0 (slot 1, ret 4): the deleting destructor. The object's destructor body (DtorBody, 0x4F76C0) runs first. If the
@@ -717,6 +736,54 @@ uint32_t CC_STDCALL S4R_CEcoManager_Slot46(void *object, uint32_t arg2, void *ve
 uint32_t CC_STDCALL S4R_CEcoManager_Slot45(void *object, uint32_t arg2, void *vector)
 {
     return CEcoManager::Slot45(object, arg2, vector);
+}
+
+/* 0x4F9570 (slot 44, stdcall, four stack arguments: the object, arg2, x and y; ret 0x10; ecx is written before it is read, so it is
+   not a this). 0 when x or y is 0x40 or more, or when x << 4 or y << 4 is not below the map width (unsigned). Otherwise the positions
+   xs = (x << 4) + j and ys = (y << 4) + i, for i (outer) and j (inner) from 0 to 15, are walked. A position with xs above the map width
+   ends the inner loop; one with ys above it ends both loops. For each position the object's vtable slot 49 (+0xC4) is called with
+   (object, d + xs, d + ys), where d is 1 for arg2 0x70, 2 for 0x60 and 0 otherwise. When it returns nonzero, the object's vtable slot 59
+   (+0xEC) is called with (object, arg2, xs, ys) and its result is added to the total, which is returned. The width is read again after
+   each position, as the original reloads it from the global at 0x6829A8 (the map width). */
+uint32_t CEcoManager::Slot44(void *object, uint32_t arg2, uint32_t x, uint32_t y)
+{
+    if (x >= 0x40 || y >= 0x40)
+        return 0;
+    const uint32_t px = x << 4;
+    const uint32_t py = y << 4;
+    uint32_t width = static_cast<uint32_t>(game::map::Landscape::Get().Size());
+    if (px >= width || py >= width)
+        return 0;
+    const int32_t d = arg2 == 0x70 ? 1 : (arg2 == 0x60 ? 2 : 0);
+    const uint32_t kSlot49Index = 0xC4 / 4;
+    const uint32_t kSlot59Index = 0xEC / 4;
+    void *const *const slots = *reinterpret_cast<void *const *const *>(object);
+    typedef bool(CC_STDCALL * Test)(void *, uint32_t, uint32_t);
+    typedef uint32_t(CC_STDCALL * Count)(void *, uint32_t, uint32_t, uint32_t);
+    const Test test = reinterpret_cast<Test>(slots[kSlot49Index]);
+    const Count count = reinterpret_cast<Count>(slots[kSlot59Index]);
+    uint32_t total = 0;
+    for (uint32_t i = 0; i < 16; ++i) {
+        for (uint32_t j = 0; j < 16; ++j) {
+            const int32_t xs = static_cast<int32_t>(px + j);
+            if (xs > static_cast<int32_t>(width))
+                break;
+            const int32_t ys = static_cast<int32_t>(py + i);
+            if (ys > static_cast<int32_t>(width)) {
+                i = 16;
+                break;
+            }
+            if (test(object, static_cast<uint32_t>(d + xs), static_cast<uint32_t>(d + ys)))
+                total += count(object, arg2, static_cast<uint32_t>(xs), static_cast<uint32_t>(ys));
+            width = static_cast<uint32_t>(game::map::Landscape::Get().Size());
+        }
+    }
+    return total;
+}
+
+uint32_t CC_STDCALL S4R_CEcoManager_Slot44(void *object, uint32_t arg2, uint32_t x, uint32_t y)
+{
+    return CEcoManager::Slot44(object, arg2, x, y);
 }
 
 /* 0x4F9B10 (slot 48, stdcall, ret 0xC: the object, arg2 and the vector). The vector is erased by 0x4FD050 (a bare ret 8) and
@@ -1177,6 +1244,62 @@ uint32_t CEcoManager::Slot23(uint32_t, uint32_t id)
     const game::simulation::ObjectBase *object = game::simulation::CObjectList::Instance()[id];
     void *const subObject = static_cast<const game::simulation::CBuilding *>(object)->role;
     return ((uint32_t(CC_THISCALL *)(void *))0x00437670)(subObject);
+}
+
+/* the 42-byte cell record at cell * 42 of the table at 0x7DB3A8 (the table of slot 41), copied into dst (the original copies it into its frame) */
+static void CopyCellRecord42(uint8_t *dst, uint32_t cell)
+{
+    const uint8_t *src = reinterpret_cast<const uint8_t *>(static_cast<uintptr_t>(0x007DB3A8u)) + 42 * cell;
+    for (uint32_t b = 0; b < 42; ++b)
+        dst[b] = src[b];
+}
+
+/* 0x4F9DB0 (slot 51, thiscall with no this: the object, value, x, y and radius are five stack arguments; ret 0x14; ecx is written
+   before it is read). false when x or y is 0x40 or more. The 42-byte record of (x, y) is copied and n = value >> 4 (arithmetic, not
+   bounded: a larger n reads the words after the copy, as the original does with the frame): true when its word at n or at 8 + n is
+   nonzero. Otherwise, for dx and dy from -radius to radius (dy outer, dx inner) with dx * dx + dy * dy at most radius * radius, except
+   (0, 0), the candidate cell (x + dy, y + dx) is taken when x + dy and y + dx lie inside 0 to the bytes at +0x3FE54 and +0x3FE55 of the
+   object. Its record is copied and its word at n is tested: true at the first nonzero one. Otherwise false. */
+bool CEcoManager::Slot51(const void *object, int32_t value, uint32_t x, uint32_t y, int32_t radius)
+{
+    if (x >= 0x40 || y >= 0x40)
+        return false;
+    uint16_t record[21];
+    uint8_t *const bytes = reinterpret_cast<uint8_t *>(record);
+    CopyCellRecord42(bytes, (y << 6) + x);
+    const int32_t layer = value >> 4;
+    if (record[8 + layer] != 0)
+        return true;
+    if (record[layer] != 0)
+        return true;
+    const int32_t maxX = static_cast<const EcoMapArea *>(object)->maxX;
+    const int32_t maxY = static_cast<const EcoMapArea *>(object)->maxY;
+    const int32_t radius2 = radius * radius;
+    const int32_t cx = static_cast<int32_t>(x);
+    const int32_t cy = static_cast<int32_t>(y);
+    for (int32_t dy = -radius; dy < radius + 1; ++dy) {
+        for (int32_t dx = -radius; dx < radius + 1; ++dx) {
+            if (dx * dx + dy * dy > radius2)
+                continue;
+            if (dx == 0 && dy == 0)
+                continue;
+            const int32_t xx = cx + dy;
+            const int32_t yy = cy + dx;
+            if (xx < 0 || xx > maxX || yy < 0 || yy > maxY)
+                continue;
+            CopyCellRecord42(bytes, (static_cast<uint32_t>(yy) << 6) + static_cast<uint32_t>(xx));
+            if (record[layer] != 0)
+                return true;
+        }
+    }
+    return false;
+}
+
+bool CC_THISCALL S4R_CEcoManager_Slot51(CEcoManager *, const void *object, int32_t value, uint32_t x, uint32_t y, int32_t radius)
+{
+    const bool r = CEcoManager::Slot51(object, value, x, y, radius);
+    __asm__ __volatile__("" ::: "memory");   /* keeps the ret 0x14 here (no tail jump to Slot51) */
+    return r;
 }
 
 /* 0x4F9F20 (slot 52, thiscall, five stack arguments, ret 0x14): false when x or y is 0x40 or more. The flag of the cell at

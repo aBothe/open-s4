@@ -671,9 +671,9 @@ void game::simulation::CVehicle::AdvanceWalkResult(uint32_t walkResult, uint32_t
     const uint32_t job = typeData->job18;
     if ((flags64 & 0xf) < 6) {
         /* the sum of the two bytes, not truncated */
-        RegisterLogicUpdate((unsigned)stepDivisor6A + (unsigned)turnDistance);
+        RegisterForLogicUpdate((unsigned)stepDivisor6A + (unsigned)turnDistance);
     } else {
-        RegisterLogicUpdate(1u);
+        RegisterForLogicUpdate(1u);
     }
     if ((uint32_t)gfxJob != job) {
         SetGfxJob(job);

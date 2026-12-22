@@ -3,13 +3,13 @@
    initializer at 0x4E1980); the object has no data of its own.
 
    Vtable: slot 0 LoadStartupConfigs (0x4E1350), slot 1 RunStartResources (0x4E13D0), slot 2 LoadStartupGfx (0x4E1390),
-   slot 3 CheckInstallation (0x4E1920, ret 4, not rebuilt). The dword after slot 3 (0x5DBCAC+4) is 1, not code, and the RTTI
+   slot 3 CheckInstallation (0x4E1920, ret 4, rebuilt). The dword after slot 3 (0x5DBCAC+4) is 1, not code, and the RTTI
    object locator of the vtable is at 0x5DBC9C.
 
-   What is rebuilt here: the slots 0 to 2 and the two helpers they call, LoadConfigFile (0x4E11F0) and LoadGfxIndex
+   What is rebuilt here: the slots 0 to 3 and the two helpers the slots 0 to 2 call, LoadConfigFile (0x4E11F0) and LoadGfxIndex
    (0x4E1250). The file routine they call (0x4E0F60, a std::string based loader with a flag accumulator) is not rebuilt.
-   The installation check itself (CheckInstallation 0x4E1920 and its callee 0x4E19A0, the Gfx\34.gfx check) is not rebuilt;
-   the table checks it calls are the free functions of game/InstallationCheck.hpp (rebuilt). Namespace game::info. */
+   The installation check (CheckInstallation, 0x4E1920) is rebuilt; its callee 0x4E19A0 (the Gfx\34 check) is not, and the
+   table checks it calls are the free functions of game/InstallationCheck.hpp (rebuilt). Namespace game::info. */
 #ifndef S4R_CINSTALLATIONINFO_HPP
 #define S4R_CINSTALLATIONINFO_HPP
 
@@ -47,6 +47,11 @@ public:
     /* 0x4E1250 (cdecl, index and flags; ret 0): the file routine on Gfx\<index>.<ext> for the extensions dil, gil, jil, pi2,
        pi4 and sil in that order, each call taking the result of the one before as its flags; returns the last result. */
     static uint32_t LoadGfxIndex(int index, uint32_t flags);
+
+    /* slot 3, 0x4E1920 (thiscall, one stack argument; ret 4): the installation check. Runs the config table check, the
+       graphics table check and the script check (game/InstallationCheck.hpp, all with the flags), traces the result, then
+       calls the Gfx\34 check 0x4E19A0 (original); returns the AND of the three results. */
+    bool CheckInstallation(int flags);
 };
 
 static_assert(sizeof(CInstallationInfo) == 4, "CInstallationInfo is the vtable pointer only");
@@ -61,5 +66,7 @@ void CC_THISCALL S4R_CInstallationInfo_RunStartResources(game::info::CInstallati
 void CC_THISCALL S4R_CInstallationInfo_LoadStartupGfx(game::info::CInstallationInfo *self);     /* 0x4E1390 (slot 2, ret 0) */
 uint32_t CC_CDECL S4R_CInstallationInfo_LoadConfigFile(const char *name, uint32_t flags);       /* 0x4E11F0 (ret 0) */
 uint32_t CC_CDECL S4R_CInstallationInfo_LoadGfxIndex(int index, uint32_t flags);                /* 0x4E1250 (ret 0) */
+
+bool CC_THISCALL S4R_CInstallationInfo_CheckInstallation(game::info::CInstallationInfo *self, int flags); /* 0x4E1920 (slot 3, ret 4) */
 
 #endif

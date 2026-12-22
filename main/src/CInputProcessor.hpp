@@ -627,12 +627,6 @@ int32_t CC_THISCALL S4R_ListFindFree(void *list, uint32_t tag, int32_t key); /* 
 void CC_THISCALL S4R_ListForward(void *list, uint32_t first, uint32_t second); /* 0x59BB90 */
 uint32_t CC_CDECL S4R_CInputProcessor_ObjectValue(const uint8_t *obj); /* 0x4A9790 */
 uint32_t CC_CDECL S4R_CInputProcessor_ObjectValueOfId(int32_t id); /* 0x4A97C0 */
-uint32_t CC_CDECL S4R_CInputProcessor_ForwardToObject41E0B0(uint32_t first, uint32_t second, uint32_t id); /* 0x4268D0 */
-uint32_t CC_CDECL S4R_CInputProcessor_ForwardToObject436E20(uint32_t first, uint32_t second, uint32_t id); /* 0x4268F0 */
-uint32_t CC_CDECL S4R_CInputProcessor_ForwardToObject436FF0(uint32_t first, uint32_t second, uint32_t id); /* 0x426910 */
-uint32_t CC_CDECL S4R_CInputProcessor_ForwardToObject43D720(uint32_t first, uint32_t second, uint32_t id); /* 0x426930 */
-uint32_t CC_CDECL S4R_CInputProcessor_ForwardToObject43D5E0(uint32_t first, uint32_t second, uint32_t id); /* 0x426950 */
-uint32_t CC_CDECL S4R_CInputProcessor_ForwardToObject43A630(uint32_t first, uint32_t second, uint32_t id); /* 0x426970 */
 uint32_t CC_CDECL S4R_CInputProcessor_ForwardFixed4749F0(uint32_t first, uint32_t second, uint32_t third); /* 0x475090 */
 uint32_t CC_CDECL S4R_CInputProcessor_ForwardFixed474B50(uint32_t first, uint32_t second, uint32_t third); /* 0x4750B0 */
 uint32_t CC_CDECL S4R_CInputProcessor_ForwardConstant443A40(uint32_t first, uint32_t second, uint32_t id); /* 0x426AB0 */
@@ -662,7 +656,6 @@ uint32_t CC_STDCALL S4R_FindMatchedId4B0CF0(uint8_t *a1, uint8_t *a2, uint8_t *a
 void CC_THISCALL S4R_ResetEventTables4AA550(uint8_t *self); /* 0x4AA550 */
 void CC_CDECL S4R_InitTables4B1190(void); /* 0x4B1190 */
 bool CC_THISCALL S4R_CInputProcessor_TileWindowStep4AFB20(game::CInputProcessor *self, uint32_t player, uint32_t pos, uint32_t flag); /* 0x4AFB20 */
-uint32_t CC_THISCALL S4R_ReadSlot8_41CB60(void *self); /* 0x41CB60 */
 uint32_t CC_THISCALL S4R_CountZeroSlotEntries441CD0(void *self); /* 0x441CD0 */
 uint32_t CC_THISCALL S4R_SumMatchedSlots43DEE0(void *self, int32_t index); /* 0x43DEE0 */
 uint32_t CC_THISCALL S4R_VectorCount420470(void *self); /* 0x420470 */
@@ -673,7 +666,6 @@ uint8_t *CC_THISCALL S4R_CollectByKey4B1C50(uint8_t *container, uint8_t *out, ui
 uint8_t *CC_STDCALL S4R_CollectByTable4B0CB0(uint8_t *out, uint8_t *obj); /* 0x4B0CB0 */
 uint32_t CC_THISCALL S4R_ScanFlagged4B1920(uint8_t *self, uint32_t key, uint32_t flag); /* 0x4B1920 */
 uint32_t CC_THISCALL S4R_ScanFlagged4B1980(uint8_t *self, uint8_t *out, uint32_t key, uint32_t flag); /* 0x4B1980 */
-void CC_THISCALL S4R_CStateGame_DividedPoint4CA970(uint8_t *self, int32_t *out1, int32_t *out2); /* 0x4CA970 */
 uint32_t CC_CDECL S4R_FindOwnedObjectAtCursor458000(void); /* 0x458000 */
 /* 0x426710 (cdecl, the record, an event flag and a selection flag byte; ret 0; returns eax): the logic record command. Stores the selection flag
    at +9 and the cursor index (0x4A1D00, or -1); fills ten 16-byte entries (kind at +0xC+16i, two dwords at +0x10 and +0x14, three bytes at

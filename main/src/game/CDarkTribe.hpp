@@ -1,5 +1,5 @@
 /* game/CDarkTribe.hpp - the dark tribe object (RTTI ".?AVCDarkTribe@@", vtable 0x005D69E0). It is the fixed global object at 0x0077986C;
- * only its base-part vptr store is rebuilt here, and the vtable slots 2, 4 and 6 (0x48F2D0, 0x48F640, 0x48EE30). */
+ * only its base-part vptr store is rebuilt here, and the vtable slots 2, 3, 4 and 6 (0x48F2D0, 0x48F330, 0x48F640, 0x48EE30). */
 #ifndef S4R_CDARKTRIBE_HPP
 #define S4R_CDARKTRIBE_HPP
 
@@ -18,6 +18,14 @@ public:
        the original leaves it on each path (see CDarkTribe.cpp) */
     uint32_t Slot2(uint32_t id);
 
+    /* 0x0048F330 (thiscall, three arguments a, b and flag; ret 0xC; vtable slot 3): walks 7 (flag low byte nonzero) or 1
+       (zero) offset pairs from 0x66E6ED (4-byte stride, dx at -1, dy at 0). Pairs 2 to 6 (not the 7th, at 0x66E705) are
+       skipped when the new seed of the shared game random ([0xA32A04]+0x4C) masked with 0xFFFF0000 is below 0x40000000.
+       A pair x = a + dx, y = b + dy is used when the cell's flag byte (0x681CF0, index y * width + x) has bit 4 clear, its
+       kind (byte +1 of the 4-byte cell at 0x6829A0) has no bit 0x10 in the table at 0x681CF8, and its high nibble is not
+       0x20. Each used pair calls 0x48F500 and then 0x48F410 with (x, y, 1, 0). Returns 0 (eax is 0 at the ret). */
+    uint32_t Slot3(uint32_t a, uint32_t b, uint32_t flag);
+
     /* 0x0048F640 (thiscall, three arguments; ret 0xC; vtable slot 4): 0x48F500 then 0x48F410 with the arguments; returns the
        eax of 0x48F410 */
     uint32_t Slot4(uint32_t a, uint32_t b, uint32_t c);
@@ -30,6 +38,7 @@ public:
 /* hook thunks: CDarkTribe::SetVtableOnly (0x0048FB20), and the vtable slots 2, 4 and 6 */
 void CC_CDECL S4R_CDarkTribe_SetVtableOnly();
 uint32_t CC_THISCALL S4R_CDarkTribe_Slot2(CDarkTribe *self, uint32_t id); /* 0x0048F2D0 */
+uint32_t CC_THISCALL S4R_CDarkTribe_Slot3(CDarkTribe *self, uint32_t a, uint32_t b, uint32_t flag); /* 0x0048F330 */
 uint32_t CC_THISCALL S4R_CDarkTribe_Slot4(CDarkTribe *self, uint32_t a, uint32_t b, uint32_t c); /* 0x0048F640 */
 game::simulation::ObjectBase *CC_THISCALL S4R_CDarkTribe_Slot6(CDarkTribe *self, uint32_t id); /* 0x0048EE30 */
 

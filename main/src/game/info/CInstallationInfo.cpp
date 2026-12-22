@@ -2,7 +2,7 @@
  * @file CInstallationInfo.cpp
  * @brief CInstallationInfo (namespace game::info)
  * @details
- *   CInstallationInfo (CInstallationInfo.hpp), the installation check object (vtable 0x5DBCA0, global at 0x7B89EC): the constructor (0x4E1990), slot 0 LoadStartupConfigs (0x4E1350), slot 1 RunStartResources (0x4E13D0), slot 2 LoadStartupGfx (0x4E1390), and their helpers LoadConfigFile (0x4E11F0) and LoadGfxIndex (0x4E1250). Slot 3 CheckInstallation (0x4E1920) and the file routine 0x4E0F60 are original. Checked: the build and checkrets only; not run in game.
+ *   CInstallationInfo (CInstallationInfo.hpp), the installation check object (vtable 0x5DBCA0, global at 0x7B89EC): the constructor (0x4E1990), slot 0 LoadStartupConfigs (0x4E1350), slot 1 RunStartResources (0x4E13D0), slot 2 LoadStartupGfx (0x4E1390), and their helpers LoadConfigFile (0x4E11F0) and LoadGfxIndex (0x4E1250). Slot 3 CheckInstallation (0x4E1920) is rebuilt at the end of this file; its callee 0x4E19A0 and the file routine 0x4E0F60 are original. Checked: the build and checkrets only; not run in game.
  */
 
 /* game/info/CInstallationInfo.cpp - CInstallationInfo: the constructor (0x4E1990) and the start-up loads (slots 0 to 2,
@@ -70,6 +70,22 @@ uint32_t CInstallationInfo::LoadGfxIndex(int index, uint32_t flags) {
     return acc;
 }
 
+/* 0x4E1920 (slot 3; thiscall, one stack argument; ret 4). Listing order: the trace "Checking installation..." (level 1,
+ * cdecl); the config table check (0x4E1580, flags), its result AND 1; the graphics table check (0x4E15C0, flags), AND;
+ * the script check (0x4E1600, flags), AND; the trace "Installation check: %s!" with "OK" when the result is nonzero, else
+ * "Failed" (level 1, cdecl); then the Gfx\34 check 0x4E19A0 (original, thiscall, no argument, ret 0) on this. Returns the result. */
+bool CInstallationInfo::CheckInstallation(int flags)
+{
+    BBSupportTracePrintF(1, "Checking installation...");
+    uint8_t ok = static_cast<uint8_t>(S4R_CheckConfigFiles(flags)) & 1;
+    ok &= static_cast<uint8_t>(S4R_CheckGfxFiles(flags));
+    ok &= static_cast<uint8_t>(S4R_CheckInstallationScript(flags));
+    BBSupportTracePrintF(1, "Installation check: %s!", ok != 0 ? (const char *)0x00653DE4 : (const char *)0x00653DDC);
+    /* 0x4E19A0: the Gfx\34 check (original; thiscall, no argument, ret 0; the object is passed in ecx as the listing does) */
+    ((void (CC_THISCALL *)(void *))0x004E19A0)(this);
+    return ok != 0;
+}
+
 } /* namespace game::info */
 
 /* 0x4E1990: the constructor is entered from the CRT static initializers without an object (its stub stores the vtable at
@@ -101,4 +117,12 @@ uint32_t CC_CDECL S4R_CInstallationInfo_LoadConfigFile(const char *name, uint32_
 /* 0x4E1250 */
 uint32_t CC_CDECL S4R_CInstallationInfo_LoadGfxIndex(int index, uint32_t flags) {
     return game::info::CInstallationInfo::LoadGfxIndex(index, flags);
+}
+
+/* 0x4E1920 (slot 3; thiscall, one stack argument; ret 4): the installation check. */
+bool CC_THISCALL S4R_CInstallationInfo_CheckInstallation(game::info::CInstallationInfo *self, int flags)
+{
+    bool r = self->CheckInstallation(flags);
+    S4R_NO_TAIL_JUMP();
+    return r;
 }

@@ -286,3 +286,90 @@ io::CFileEx *CC_THISCALL S4R_CFileEx_ScalarDeleting(io::CFileEx *f, uint8_t flag
     S4R_NO_TAIL_JUMP();
     return f;
 }
+
+/* ------------------------------------------------------------------------ */
+/* the vtable slots 0 to 9 of VTBL_CFileEx_IFileEx (0x5C1C68): thunks       */
+/* ------------------------------------------------------------------------ */
+
+/* the virtual base displacement of the original thunks: sub ecx, [ecx-4] (the vtordisp at +0x4C of the CFileEx) */
+static inline void *CFileEx_FromIFileEx(void *self)
+{
+    return (char *)self - *(const int *)((char *)self - 4);
+}
+
+/* 0x4075C0 (slot 0; thiscall, ret 0x14): sub ecx,[ecx-4]; jmp 0x589F90 (the Open(char) member) */
+void CC_THISCALL S4R_CFileEx_Slot0(void *self, const char *name, int mode, bool map, const char *file, int line)
+{
+    S4R_CFileEx_OpenC(CFileEx_FromIFileEx(self), name, mode, map, file, line);
+    S4R_NO_TAIL_JUMP();
+}
+
+/* 0x4075D0 (slot 1; thiscall, ret 0x14): sub ecx,[ecx-4]; jmp 0x589F50 (the Open(std::string) member) */
+void CC_THISCALL S4R_CFileEx_Slot1(void *self, const MsvcString *name, int mode, bool map, const char *file, int line)
+{
+    S4R_CFileEx_Open(CFileEx_FromIFileEx(self), name, mode, map, file, line);
+    S4R_NO_TAIL_JUMP();
+}
+
+/* 0x4075E0 (slot 2; thiscall, ret 0xC): sub ecx,[ecx-4]; jmp 0x58A4D0 (MapFile) */
+bool CC_THISCALL S4R_CFileEx_Slot2(void *self, const char *name, const char *file, int line)
+{
+    const bool result = S4R_CFileEx_MapFile(CFileEx_FromIFileEx(self), name, file, line);
+    S4R_NO_TAIL_JUMP();
+    return result;
+}
+
+/* 0x4075F0 (slot 3; thiscall, plain ret): sub ecx,[ecx-4]; jmp 0x58A6A0 (GetData) */
+uint8_t *CC_THISCALL S4R_CFileEx_Slot3(void *self)
+{
+    uint8_t *const result = S4R_CFileEx_GetData(CFileEx_FromIFileEx(self));
+    S4R_NO_TAIL_JUMP();
+    return result;
+}
+
+/* 0x407600 (slot 4; thiscall, ret 0x14): sub ecx,[ecx-4]; jmp 0x58A0E0 (Read) */
+int CC_THISCALL S4R_CFileEx_Slot4(void *self, void *buf, int size, int count, const char *file, int line)
+{
+    const int result = S4R_CFileEx_Read(CFileEx_FromIFileEx(self), buf, size, count, file, line);
+    S4R_NO_TAIL_JUMP();
+    return result;
+}
+
+/* 0x407610 (slot 5; thiscall, ret 0x14): sub ecx,[ecx-4]; jmp 0x58A270 (Write) */
+size_t CC_THISCALL S4R_CFileEx_Slot5(void *self, const void *buf, size_t size, size_t count, const char *file, int line)
+{
+    const size_t result = S4R_CFileEx_Write(CFileEx_FromIFileEx(self), buf, size, count, file, line);
+    S4R_NO_TAIL_JUMP();
+    return result;
+}
+
+/* 0x407620 (slot 6; thiscall, ret 0x10): sub ecx,[ecx-4]; jmp 0x58A360 (Seek) */
+int CC_THISCALL S4R_CFileEx_Slot6(void *self, long offset, int origin, const char *file, int line)
+{
+    const int result = S4R_CFileEx_Seek(CFileEx_FromIFileEx(self), offset, origin, file, line);
+    S4R_NO_TAIL_JUMP();
+    return result;
+}
+
+/* 0x407630 (slot 7; thiscall, plain ret): sub ecx,[ecx-4]; sub ecx,0x50; jmp 0x58A2B0 (GetSize, with the CFileEx itself) */
+long CC_THISCALL S4R_CFileEx_Slot7(void *self)
+{
+    const long result = S4R_CFileEx_GetSize(FX(CFileEx_FromIFileEx(self)));
+    S4R_NO_TAIL_JUMP();
+    return result;
+}
+
+/* 0x407640 (slot 8; thiscall, ret 8): sub ecx,[ecx-4]; jmp 0x58A2D0 (Close) */
+int CC_THISCALL S4R_CFileEx_Slot8(void *self, const char *file, int line)
+{
+    const int result = S4R_CFileEx_Close(CFileEx_FromIFileEx(self), file, line);
+    S4R_NO_TAIL_JUMP();
+    return result;
+}
+
+/* 0x407650 (slot 9; thiscall, plain ret): sub ecx,[ecx-4]; jmp 0x58A6B0 (Delete) */
+void CC_THISCALL S4R_CFileEx_Slot9(void *self)
+{
+    S4R_CFileEx_Delete(CFileEx_FromIFileEx(self));
+    S4R_NO_TAIL_JUMP();
+}

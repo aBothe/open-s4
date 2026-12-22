@@ -2,6 +2,7 @@
  * @file CAITaskForceSquad_PartnerTest.cpp
  * @brief CAITaskForceSquad::PartnerTest (0x515DA0, thiscall, no arguments; ret 0; namespace game::ai::taskforce).
  */
+#include "game/map/HexDistance.hpp"
 #include "s4.h"
 #include "game/ai/taskforce/CAITaskForceSquad.hpp"
 #include "game/astar/AStarTiling.hpp"
@@ -83,7 +84,7 @@ bool CAITaskForceSquad::PartnerTest()
         const uint32_t low3 = p3 & 0xFFFFu;
         const uint32_t cell3 = static_cast<uint32_t>(static_cast<int32_t>(high3) * width + static_cast<int32_t>(low3));
         if (SectorOfCell(cell3) == sector2) {
-            const int32_t dist = game::astar::AxisDistance(static_cast<int32_t>(low1) - static_cast<int32_t>(low3),
+            const int32_t dist = game::map::HexDistance(static_cast<int32_t>(low1) - static_cast<int32_t>(low3),
                                                            static_cast<int32_t>(high1) - high3);
             if (dist <= 6)
                 return true;

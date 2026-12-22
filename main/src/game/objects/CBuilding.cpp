@@ -11,6 +11,7 @@
  * 0x41EE60 and the scalar deleting destructor 0x41EDF0 (slot 2). The slot 4 and the
  * after-load step 0x41F880 stay original, as do the helpers that the bodies call by address (see the macros below).
  */
+#include "game/objects/CPile.hpp"
 #include "game/roles/TypedBuildingRole.hpp"
 #include "s4.h"
 #include "game/objects/DrawRecordConstants.hpp"
@@ -508,7 +509,7 @@ void CBuilding::FootprintWalk()
     const uint16_t *grid2 = game::map::Landscape::Get().ObjectStore();
     uint16_t *flags = reinterpret_cast<uint16_t *>(static_cast<uintptr_t>(*reinterpret_cast<const uint32_t *>(0x00A094C8u)));
     /* the lookup 0x402DB0 (cdecl, one argument) and the object of CObjectList by index */
-    const auto lookup = [](uint32_t v) { return S4R_ObjectKind402DB0(v); };
+    const auto lookup = [](uint32_t v) { return game::simulation::CPile::IdIfPile(v); };
     const auto objectOf = [](uint32_t index) {
         return static_cast<void *>(game::simulation::CObjectList::Instance()[index]);
     };
@@ -1216,14 +1217,4 @@ void CC_THISCALL S4R_CBuilding_FootprintWalk41FE40(game::simulation::CBuilding *
     self->FootprintWalk();
     /* not a tail call: a jump at the end would hide this function's ret 0 from tools/checkrets.py */
     S4R_NO_TAIL_JUMP();
-}
-/* 0x402DB0 (cdecl, one argument; ret 0). The object of CObjectList by index; the index when the object exists and its
-   kind byte (+0x0A) is 0x10, else 0. */
-uint32_t CC_CDECL S4R_ObjectKind402DB0(uint32_t index)
-{
-    const game::simulation::ObjectBase *obj = game::simulation::CObjectList::Instance()[index];
-    if (obj != nullptr && obj->kind == game::simulation::ObjectKind::Pile) {
-        return index;
-    }
-    return 0u;
 }

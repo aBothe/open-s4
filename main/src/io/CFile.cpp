@@ -248,3 +248,17 @@ msvc6::MsvcString *CC_THISCALL S4R_CFile_ReturnNameAddress(io::CFile *self)
     S4R_NO_TAIL_JUMP();
     return result;
 }
+
+/* 0x403B10 (virtual slot 5; thiscall, one argument: obj; ret 4): calls the virtual slot 2 of obj with this as its one argument,
+ * and returns what that call leaves in eax */
+int32_t io::CFile::CallSlot2OfArgument(void *obj)
+{
+    return ((int32_t (CC_THISCALL *)(void *, void *))VFUNC(obj, 2))(obj, this);
+}
+
+int32_t CC_THISCALL S4R_CFile_Slot5(io::CFile *self, void *obj)
+{
+    const int32_t result = self->CallSlot2OfArgument(obj);
+    S4R_NO_TAIL_JUMP();
+    return result;
+}

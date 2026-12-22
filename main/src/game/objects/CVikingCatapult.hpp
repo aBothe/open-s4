@@ -22,6 +22,12 @@ public:
     uint32_t ReturnByte20HighNibble();
     /* 0x464790 (thiscall, one stack argument, ret 4; virtual slot 39 of CVikingCatapult 0x5C9F60): does nothing; the argument is unused */
     void IgnoreArgument(uint32_t argument);
+    /* 0x464940 (thiscall, no arguments; ret 0; virtual slot 51 of CVikingCatapult): with n = the dword at 0x5D78AC + 8 (1 when
+       not positive) and r = 0x4B72F0 (cdecl, the owner's stat value A, called by address; the owner is the high nibble of the
+       byte at +0x20), returns r >= n (unsigned) in al. The rest of eax is r's (setae writes only al). */
+    uint32_t CompareOwnerStat();
+    /* 0x464970 (thiscall, no arguments; ret 0; virtual slot 52 of CVikingCatapult): r / n with r and n as above (unsigned div). */
+    uint32_t OwnerStatShare();
 };
 
 }
@@ -31,5 +37,7 @@ void CC_THISCALL S4R_CVikingCatapult_DtorBody(game::simulation::CVikingCatapult 
 uint32_t CC_THISCALL S4R_CVikingCatapult_ReturnByte20HighNibble(game::simulation::CVikingCatapult *self); /* 0x4649A0 (thiscall, ret 0) */
 void CC_THISCALL S4R_CVikingCatapult_IgnoreArgument(game::simulation::CVikingCatapult *self, uint32_t argument); /* 0x464790 (thiscall, ret 4) */
 void *CC_THISCALL S4R_CVikingCatapult_DeletingDestructor(game::simulation::CVikingCatapult *self, uint32_t flags); /* 0x4647A0 (thiscall, ret 4) */
+uint32_t CC_THISCALL S4R_CVikingCatapult_CompareOwnerStat(game::simulation::CVikingCatapult *self); /* 0x464940 (thiscall, ret 0) */
+uint32_t CC_THISCALL S4R_CVikingCatapult_OwnerStatShare(game::simulation::CVikingCatapult *self); /* 0x464970 (thiscall, ret 0) */
 
 #endif

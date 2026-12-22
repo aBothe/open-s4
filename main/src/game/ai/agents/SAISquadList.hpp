@@ -2,7 +2,7 @@
    refreshes. Five of them are inside the player's AI object: at owner+0x108, +0x294, +0x420, +0x5AC and +0x738 (0x18C bytes
    each). Entries are 1-based: entry p is at +0x08 + 12 * p for p = 1 to count (count at +0x04); entry[0] at +0x08 is not
    used. The time of the last refresh is at +0x188. The layout is from the disassembly of 0x50B6A0 (refresh) and 0x50B560
-   (remove); the names are guesses from their use. Namespace game::ai. */
+   (remove, CAIKeyedRecordList::EraseAt); the names are guesses from their use. Namespace game::ai. */
 #ifndef S4R_SAISQUADLIST_HPP
 #define S4R_SAISQUADLIST_HPP
 
@@ -20,8 +20,6 @@ struct SAISquadList {
 
     /* 0x50B6A0 (thiscall, no argument): drops the entries whose value differs from the id's value now, then sets time */
     void Refresh();
-    /* 0x50B560 (thiscall, one argument p = 1-based index): removes entry p by shifting the later entries down */
-    void RemoveEntry(uint32_t p);
     /* 0x50B700 (thiscall, no argument, ret 0): Refresh, unless the time already is the game tick (0x7D8950); the original
        tail-jumps to 0x50B6A0 */
     void RefreshIfStale();
@@ -38,7 +36,6 @@ static_assert(sizeof(game::ai::agents::SAISquadList) == 0x18C, "SAISquadList siz
 
 /* hook entry points (SAISquadList.cpp) */
 void CC_THISCALL S4R_SAISquadList_Refresh(game::ai::agents::SAISquadList *self);                           /* 0x50B6A0 (ret 0) */
-void CC_THISCALL S4R_SAISquadList_RemoveEntry(game::ai::agents::SAISquadList *self, uint32_t p);           /* 0x50B560 (ret 4) */
 void CC_THISCALL S4R_SAISquadList_RefreshIfStale(game::ai::agents::SAISquadList *self);                    /* 0x50B700 (ret 0) */
 
 #endif

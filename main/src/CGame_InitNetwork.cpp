@@ -9,6 +9,8 @@
  */
 #include "s4.h"
 #include "CGame_InitNetwork.hpp"
+#include "engine/IGfxEngine.hpp"
+#include "game/net/CNetGame.hpp"
 
 /* the vtable of the base class game::states::CGameState (declared and hooked elsewhere) */
 #define VTBL_CGameState ((const void *)0x005D816C)
@@ -32,6 +34,88 @@ void *CC_THISCALL S4R_CGame_InitNetwork_DeletingDestructor(CGame_InitNetwork *se
 {
     void *r = self->DeletingDestructor(flags);
     /* not a tail call: a jump at the end would hide this slot's ret 4 from tools/checkrets.py */
+    S4R_NO_TAIL_JUMP();
+    return r;
+}
+
+namespace {
+
+/* a queue entry (0x10 bytes, from the allocator 0x5B0242): two links and the payload object at +8 (its vtable 0x4C4850 and a
+ * zero word at +0xC) */
+struct Entry {
+    void *link0;
+    void *link4;
+    const void *payloadVtable;
+    uint32_t payloadWord;
+};
+static_assert(sizeof(Entry) == 0x10, "a queue entry is 0x10 bytes");
+
+/* 0x7B93CC: the queue object (its +4 is the last entry) */
+struct EntryQueue {
+    uint32_t unknown00;
+    Entry *tail;
+};
+
+#define QUEUE_PAYLOAD_VTABLE ((const void *)0x004C4850)
+/* 0x5B0242 (cdecl, one argument: the byte count): operator new */
+#define QUEUE_ALLOC(bytes) ((void *(CC_CDECL *)(uint32_t))0x005B0242u)(bytes)
+
+} /* namespace */
+
+/* 0x573970 (see the header): the frame counter. The count is stored before the compare, as in the original. */
+bool CGame_InitNetwork::PumpFrame()
+{
+    int32_t &frames = GAME_VAR(int32_t, 0x00A31270);
+    frames = static_cast<int32_t>(static_cast<uint32_t>(frames) + 1u);
+    if (frames > 1000) {
+        engine::IGfxEngine *const gfx = engine::IGfxEngine::Current();
+        frames = 0;
+        ((bool(CC_STDCALL *)(engine::IGfxEngine *))IAT_PTR(0x005C116C))(gfx);
+    }
+    game::net::CNetGame *const net = game::net::CNetGame::Current();
+    if (net != nullptr)
+        ((bool(CC_THISCALL *)(void *))0x0057C860)(net);
+    return true;
+}
+
+bool CC_THISCALL S4R_CGame_InitNetwork_PumpFrame(CGame_InitNetwork *self)
+{
+    const bool r = self->PumpFrame();
+    S4R_NO_TAIL_JUMP();
+    return r;
+}
+
+/* 0x5739B0 (see the header): the entry is linked the way the original does it, in this order: the first word is the list head
+ * (or the entry itself when there is no head), the old last entry (or the new one) is the entry's second link, the head's
+ * last entry becomes the new one, and the old last entry's first link points at the new one. */
+bool CGame_InitNetwork::HandleMessage(const void *message)
+{
+    const uint32_t kind = static_cast<const uint32_t *>(message)[1];
+    if (kind == 0xFA1u)
+        return true;
+    if (kind != 0x18u)
+        return false;
+    EntryQueue *const queue = GAME_VAR(EntryQueue *, 0x007B93CC);
+    Entry *oldTail = queue->tail;
+    Entry *const entry = static_cast<Entry *>(QUEUE_ALLOC(0x10u));
+    entry->link0 = (queue != nullptr) ? static_cast<void *>(queue) : static_cast<void *>(entry);
+    if (oldTail == nullptr)
+        oldTail = entry;
+    entry->link4 = oldTail;
+    queue->tail = entry;
+    static_cast<Entry *>(entry->link4)->link0 = entry;
+    if (reinterpret_cast<uintptr_t>(entry) + 8u != 0u) {
+        entry->payloadVtable = QUEUE_PAYLOAD_VTABLE;
+        entry->payloadWord = 0;
+    }
+    GAME_VAR(int32_t, 0x007B93D0) += 1;
+    GAME_VAR(uint8_t, 0x007B93DC) = 1;
+    return true;
+}
+
+bool CC_THISCALL S4R_CGame_InitNetwork_HandleMessage(CGame_InitNetwork *self, const void *message)
+{
+    const bool r = self->HandleMessage(message);
     S4R_NO_TAIL_JUMP();
     return r;
 }

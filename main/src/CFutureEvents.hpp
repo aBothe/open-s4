@@ -6,7 +6,8 @@
  *
  * Layout of the object (the offsets are the object's, from this):
  *   +0x00 vtable      the constructor stores 0x5D71A0, the destructor body 0x5D6FE0 (the name is a guess)
- *   +0x04 unknown04   4 bytes that these functions do not touch (unknown)
+ *   +0x04 unknown04   the vtable pointer of a sub-object at +4: slot 4 (0x4A48E0) calls its slot 0 (see DeleteSubobjectAt4);
+ *                     the other functions do not touch it
  *   +0x08 isSweeping  1 while Sweep runs, 0 when it ends
  *   +0x09 unknown09   3 bytes that these functions do not touch (unknown)
  *   +0x0C usedCount   -1 when stale (Schedule and Sweep set it); Compact recomputes it as the number of event records in use
@@ -54,6 +55,18 @@ public:
 
     /* 0x4A48D0 (thiscall, no stack argument): stores the vtable 0x5D6FE0 at this (the vtable word). */
     void DtorBody();
+
+    /* 0x4A48E0 (vtable slot 4 of 0x5D71A0; thiscall, no stack argument, ret): the sub-object at +4 is deleted through its
+     * vtable: its slot 0 is called with the sub-object as this and flags 1. The null test of this is in the thunk. */
+    void DeleteSubobjectAt4();
+
+    /* 0x4A4D20 (vtable slot 3 of 0x5D71A0; stdcall: this is the first stack argument, the stream the second; ret 8): writes the
+     * table: the chunk tag 0x67127912, the count -1, the count 0x60000, the 0x60000 bytes of records, the end tag 0x75903184. */
+    void Save(void *stream);
+
+    /* 0x4A4C50 (vtable slot 2 of 0x5D71A0; stdcall, the same arguments; ret 8): reads the table back (the count rules are in
+     * CFutureEvents.cpp). A count below 0 or above 0x3FDE throws the invalid-map exception (0x5B0280, info 0x60C650). */
+    void Load(void *stream);
 
     /* 0x4A48A0 (vtable slot 0 of 0x5D71A0; thiscall, one stack argument; ret 4): runs DtorBody, frees the block at this-4
      * (operator delete at 0x5AFEF6) when bit 0 of flags is set. Returns the block address (this-4) on both paths. */
@@ -114,6 +127,9 @@ public:
 };
 
 void *CC_THISCALL S4R_CFutureEvents_DeletingDestructor(CFutureEvents *self, uint8_t flags); /* 0x4A48A0 */
+void CC_THISCALL S4R_CFutureEvents_DeleteSubobjectAt4(CFutureEvents *self); /* 0x4A48E0 */
+void CC_STDCALL S4R_CFutureEvents_Load(CFutureEvents *self, void *stream); /* 0x4A4C50 */
+void CC_STDCALL S4R_CFutureEvents_Save(CFutureEvents *self, void *stream); /* 0x4A4D20 */
 void CC_THISCALL S4R_CFutureEvents_InsertAfter(CFutureEvents *self, uint32_t after, uint32_t node); /* 0x4A4950 */
 void CC_THISCALL S4R_CFutureEvents_UnlinkRecord(CFutureEvents *self, uint32_t index); /* 0x4A49A0 */
 void CC_THISCALL S4R_CFutureEvents_Sweep(CFutureEvents *self); /* 0x4A4A90 */

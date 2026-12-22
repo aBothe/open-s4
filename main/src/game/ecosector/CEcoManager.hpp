@@ -42,6 +42,10 @@ public:
     static uint32_t Slot3(void *object, uint32_t player);                         /* 0x4F77B0 (slot 3, ret 8) */
     static bool Slot5(void *object, uint32_t player, uint32_t arg);               /* 0x4F7C80 (slot 5, ret 0xC) */
     static void *DeletingDtor(void *object, uint32_t flags);                      /* 0x4F75D0 (slot 1, ret 4) */
+    /* 0x4F75B0 (slot 1 of IAIEcoManager's vtable, thiscall, one stack argument: flags; ret 4): the deleting destructor of the base
+       part. It stores kBaseVtable at the object (no body), frees the object with the game's cdecl delete (0x5AFEF6) when flags bit 0
+       is set, and returns the object. */
+    static void *BaseDeletingDtor(void *object, uint32_t flags);
     static bool ClearPlayer(void *object, uint32_t player);                       /* 0x4F7B30 (slot 4, ret 8) */
     static int32_t Constant2();                                                   /* 0x4F7790 (slot 0, ret 4) */
     static int32_t Lookup48(const void *object);                                  /* 0x4F9140 (slot 34, ret 4) */
@@ -78,6 +82,7 @@ public:
     };
     static_assert(sizeof(CellRecord) == 12, "CellRecord is 12 bytes");
     static uint32_t Slot46(void *object, uint32_t arg2, void *vector); /* 0x4F97F0 (slot 46, stdcall, ret 0xC): the flood fill that fills the vector */
+    static uint32_t Slot44(void *object, uint32_t arg2, uint32_t x, uint32_t y); /* 0x4F9570 (slot 44, stdcall, ret 0x10): the 16 by 16 flag walk of slots 49 and 59 */
     static uint32_t Slot45(void *object, uint32_t arg2, void *vector); /* 0x4F9670 (slot 45, stdcall, ret 0xC): the same flood fill, testing through slot 41 */
     static uint32_t Slot48(void *object, uint32_t arg2, void *vector); /* 0x4F9B10 (slot 48, stdcall, ret 0xC): the grid scan that fills the vector through slot 42 and CellRecord */
     static uint32_t Slot63(void *object, uint32_t arg2, void *vector); /* 0x4FA4B0 (slot 63, stdcall, ret 0xC): the grid scan of slot 48 without the entry check, testing through slot 61 */
@@ -135,6 +140,7 @@ public:
     static bool Slot52(const void *object, int32_t value, uint32_t x, uint32_t y, uint32_t radius);  /* 0x4F9F20 (slot 52, ret 0x14) */
     static void *Slot82(uint32_t argument);                                                       /* 0x4FBF20 (slot 82, ret 4): GetConfig */
     static bool Slot49(const void *object, uint32_t x, uint32_t y);                                /* 0x4F9CD0 (slot 49, ret 0xC) */
+    static bool Slot51(const void *object, int32_t value, uint32_t x, uint32_t y, int32_t radius); /* 0x4F9DB0 (slot 51, ret 0x14): the circle search of the cell records */
     static bool Slot50(const void *object, uint32_t x, uint32_t y);                                /* 0x4F9D30 (slot 50, ret 0xC) */
     static bool Slot29(void *object, uint32_t first, uint32_t x, uint32_t y);                    /* 0x4F8CF0 (slot 29, ret 0x10): a command post, event 0x1389 */
     static int32_t Field4Of(const CEcoEntry *entry);                                /* 0x4F77A0 (slot 33, ret 4) */
@@ -231,6 +237,7 @@ uint32_t CC_THISCALL S4R_CEcoManager_Slot2(game::ecosector::CEcoManager *self, v
 uint32_t CC_THISCALL S4R_CEcoManager_Slot3(game::ecosector::CEcoManager *self, void *object, uint32_t player); /* 0x4F77B0 (slot 3, ret 8) */
 bool CC_THISCALL S4R_CEcoManager_Slot5(game::ecosector::CEcoManager *self, void *object, uint32_t player, uint32_t arg); /* 0x4F7C80 (slot 5, ret 0xC) */
 void *CC_THISCALL S4R_CEcoManager_DeletingDtor(game::ecosector::CEcoManager *self, uint32_t flags); /* 0x4F75D0 (slot 1, ret 4) */
+void *CC_THISCALL S4R_CEcoManager_BaseDeletingDtor(game::ecosector::CEcoManager *self, uint32_t flags); /* 0x4F75B0 (IAIEcoManager slot 1, ret 4) */
 bool CC_THISCALL S4R_CEcoManager_ClearPlayer(game::ecosector::CEcoManager *self, void *object, uint32_t player); /* 0x4F7B30 (slot 4, ret 8) */
 int32_t CC_THISCALL S4R_CEcoManager_Slot34(game::ecosector::CEcoManager *self, const void *object);
 bool CC_THISCALL S4R_CEcoManager_Slot9(game::ecosector::CEcoManager *self, void *object, uint32_t player, uint32_t x, uint32_t y); /* 0x4F85F0 (slot 9, ret 0x10) */
@@ -262,6 +269,7 @@ uint32_t CC_STDCALL S4R_CEcoManager_Slot70(void *request, uint32_t messageId, ui
 uint32_t CC_STDCALL S4R_CEcoManager_Slot69(void *request, uint32_t buildingId); /* 0x4FABC0 (slot 69, stdcall, ret 8) */
 uint8_t CC_STDCALL S4R_CEcoManager_Slot43(void *object, uint32_t kind, uint32_t cellX, uint32_t cellY, int32_t *outX, int32_t *outY); /* 0x4F93F0 (slot 43, stdcall, ret 0x18) */
 uint32_t CC_STDCALL S4R_CEcoManager_Slot46(void *object, uint32_t arg2, void *vector); /* 0x4F97F0 (slot 46, stdcall, ret 0xC) */
+uint32_t CC_STDCALL S4R_CEcoManager_Slot44(void *object, uint32_t arg2, uint32_t x, uint32_t y); /* 0x4F9570 (slot 44, stdcall, ret 0x10) */
 uint32_t CC_STDCALL S4R_CEcoManager_Slot45(void *object, uint32_t arg2, void *vector); /* 0x4F9670 (slot 45, stdcall, ret 0xC) */
 uint32_t CC_STDCALL S4R_CEcoManager_Slot48(void *object, uint32_t arg2, void *vector); /* 0x4F9B10 (slot 48, stdcall, ret 0xC) */
 uint32_t CC_STDCALL S4R_CEcoManager_Slot63(void *object, uint32_t arg2, void *vector); /* 0x4FA4B0 (slot 63, stdcall, ret 0xC) */
@@ -279,6 +287,7 @@ uint32_t CC_THISCALL S4R_CEcoManager_Slot23(game::ecosector::CEcoManager *self, 
 bool CC_STDCALL S4R_CEcoManager_Slot30(uint32_t unused, uint32_t id, uint32_t *lowWord, uint32_t *highWord); /* 0x4F8E10 (slot 30, ret 0x10) */
 uint32_t CC_STDCALL S4R_CEcoManager_Slot81(uint32_t id, uint32_t arg2); /* 0x4FAEA0 (slot 81, stdcall, ret 8) */
 bool CC_THISCALL S4R_CEcoManager_Slot52(game::ecosector::CEcoManager *self, const void *object, int32_t value, uint32_t x, uint32_t y, uint32_t radius); /* 0x4F9F20 (slot 52, ret 0x14) */
+bool CC_THISCALL S4R_CEcoManager_Slot51(game::ecosector::CEcoManager *self, const void *object, int32_t value, uint32_t x, uint32_t y, int32_t radius); /* 0x4F9DB0 (slot 51, ret 0x14) */
 bool CC_THISCALL S4R_CEcoManager_Slot49(game::ecosector::CEcoManager *self, const void *object, uint32_t x, uint32_t y); /* 0x4F9CD0 (slot 49, ret 0xC) */
 bool CC_THISCALL S4R_CEcoManager_Slot50(game::ecosector::CEcoManager *self, const void *object, uint32_t x, uint32_t y); /* 0x4F9D30 (slot 50, ret 0xC) */
 bool CC_THISCALL S4R_CEcoManager_Slot29(game::ecosector::CEcoManager *self, void *object, uint32_t first, uint32_t x, uint32_t y); /* 0x4F8CF0 (slot 29, ret 0x10) */

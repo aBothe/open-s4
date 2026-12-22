@@ -4,7 +4,7 @@
  * @details
  *   CWarShipMixin::Slot1 (0x46D4F0), Slot2 (0x46D4C0) and Slot3 (0x46D520): the mixin's virtual slots 1 to 3.
  *   The same shape as the catapult mixin (CCatapultMixin.cpp), with the owner at this-0xA8 instead of this-0xB0.
- *   Each slot forwards to the owning vehicle (AdvanceWalkResult, TurnTowardObject, SetGfxJob and RegisterLogicUpdate,
+ *   Each slot forwards to the owning vehicle (AdvanceWalkResult, TurnTowardObject, SetGfxJob and RegisterForLogicUpdate,
  *   all rebuilt) and to the walker at owner+0x54 (CVehicle::walker, a CWalking). The walker's virtual slot 3 (one
  *   argument) and slot 4 (two arguments) are called by their vtable index, as the original does.
  */
@@ -67,7 +67,7 @@ void CWarShipMixin::Slot3(uint32_t unusedA, uint32_t id, uint32_t unusedC)
     owner->SetGfxJob(1);
     const uint32_t sum = static_cast<uint32_t>(owner->turnDistance) + static_cast<uint32_t>(owner->byte69);
     owner->kindByte = 0x10;
-    owner->RegisterLogicUpdate(sum);
+    owner->RegisterForLogicUpdate(sum);
 }
 
 }

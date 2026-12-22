@@ -21,5 +21,7 @@ public:
 addons::IExtraCD *CC_CDECL S4R_NewMissionCD2(); /* 0x4e3d70 */
 bool CC_THISCALL S4R_MissionCD2_Detect(addons::CMissionCD2 *self);
 void CC_THISCALL S4R_MissionCD2_ShowStartScreen(addons::CMissionCD2 *self, int a, int b);
+/* 0x4e3dc0 (vtable slot 0; thiscall, one stack argument; ret 4): the scalar deleting destructor of CMissionCD2 */
+void *CC_THISCALL S4R_MissionCD2_DeletingDestructor(addons::CMissionCD2 *self, uint8_t flags);
 
 #endif

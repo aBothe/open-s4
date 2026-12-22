@@ -45,6 +45,21 @@ public:
        original does), then zeroes the dword +0x64. The name BeginWalk is a guess from the callee. */
     void BeginWalk(game::simulation::ObjectBase *settler);
 
+    /* 0x452AE0 (thiscall, one argument: the settler; ret 4): virtual slot 6 of the 0x5C7F80 part. Name unknown. Its steps, as the
+       original: the tick (CGameType::Current()->tick) is compared with field64 (unsigned); when the tick is not below it,
+       field64 = tick + 0x452FF0(settler). Then, when the state byte (+0x04) is 0x10, it becomes 0x1B, the target object is the
+       one listed at the word +0x22 (CObjectList), and when that target has flags 0x2000000 and 0x30000 and the generator
+       (0xA32A04 + 0x4C) gives a draw whose high word is below the global at 0x72E144: the local player's message 0x990 at the
+       target (when the target's owner is the local player), then the target's virtual slot 7 with the byte +0x03 of the field60
+       pointer and the settler's owner. The end (every path) is the base step 0x458C10 (S4R_CShamanRole_StepTarget). */
+    void Slot6(game::simulation::ObjectBase *settler);
+
+    /* 0x452BB0 (on the mixin, three arguments: the settler and two more (their meaning is not known); ret 0xC; returns eax): slot 3
+       of the secondary vtable 0x5C7F68. Sets the mixin's dword +0x34 (the saboteur's field64) to the game tick + 0x2D, calls 0x4530C0
+       on the primary object with the settler when the settler's flags have bit 0x10000000, then returns the result of the soldier's
+       slot 3 0x45CD90 (called by address with the mixin, eax passed through). */
+    static uint32_t MixinSlot3(game::roles::CWarriorBehavior *sub, game::simulation::ObjectBase *settler, uint32_t a2, uint32_t a3);
+
     /* 0x4529A0 (thiscall, no arguments; ret 0): the destructor body; stores the vtables 0x5C7F80 at +0 and 0x5C7F68 at +0x30,
        then the original destructor body 0x45B2D0 (called, not jumped to; see the .cpp) */
     void ResetVtable();
@@ -69,6 +84,8 @@ game::movement::CWalking *CC_THISCALL S4R_CSaboteurRole_CreateWalk(game::roles::
 game::roles::settlers::CSaboteurRole *CC_THISCALL S4R_CSaboteurRole_ScalarDeleting(game::roles::settlers::CSaboteurRole *self, unsigned flags);
 void CC_THISCALL S4R_CSaboteurRole_BeginWalk(game::roles::settlers::CSaboteurRole *self, game::simulation::ObjectBase *settler);
 void CC_THISCALL S4R_CSaboteurRole_ResetVtable(game::roles::settlers::CSaboteurRole *self);
+void CC_THISCALL S4R_CSaboteurRole_Slot6(game::roles::settlers::CSaboteurRole *self, game::simulation::ObjectBase *settler); /* 0x452AE0 */
+uint32_t CC_THISCALL S4R_CSaboteurRole_MixinSlot3(game::roles::CWarriorBehavior *self, game::simulation::ObjectBase *settler, uint32_t a2, uint32_t a3); /* 0x452BB0 */
 void *CC_THISCALL S4R_CSaboteurRole_Load(game::roles::settlers::CSaboteurRole *self, void *stream);
 
 #endif

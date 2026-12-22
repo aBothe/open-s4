@@ -26,8 +26,8 @@ public:
     uint32_t reserved;   /* +4: not written by the original */
     BlockCell cells[32]; /* +8 */
 
-    /* 0x51C3E0 (thiscall, arguments: x, y, radius; ret 0xC): fills the list for the position (x, y) and the radius */
-    void Collect(int x, int y, int radius);
+    /* 0x51C3E0 (thiscall, arguments: x, y, radius; ret 0xC): fills the list for the position (x, y) and the radius; returns this */
+    BlockList *Collect(int x, int y, int radius);
 };
 
 static_assert(offsetof(BlockList, cells) == 8, "BlockList cells");
@@ -36,6 +36,6 @@ static_assert(offsetof(BlockList, cells) == 8, "BlockList cells");
 }
 
 /* the hook entry (thiscall, three arguments) */
-void CC_THISCALL S4R_BlockList_Collect(game::map::BlockList *self, int x, int y, int radius);
+game::map::BlockList *CC_THISCALL S4R_BlockList_Collect(game::map::BlockList *self, int x, int y, int radius);
 
 #endif

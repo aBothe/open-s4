@@ -26,7 +26,6 @@ public:
     void Load(io::stream::CMemStream &stream);                                             /* 0x5116B0 (slot 5), ret 8 */
     void Save(io::stream::CMemStream &stream);                                             /* 0x511780 (slot 6), ret 8 */
     void Slot1();                                                                          /* 0x511A90 (slot 1), stdcall, ret 4 */
-    static void Slot0(void *obj);                                                          /* 0x510410 (slot 0), stdcall, ret 4: static, no this */
     void Slot8();                                                                          /* 0x511520 (slot 8), ret 0: a plain return */
     bool Slot9();                                                                          /* 0x511530 (slot 9), ret 0: returns false */
     bool Slot10(const uint32_t *record);                                                   /* 0x511AB0 (slot 10), thiscall, ret 4: dispatch on record[0] */                                                                          /* 0x511530 (slot 9), ret 0: returns false */
@@ -76,7 +75,6 @@ static_assert(sizeof(game::ai::sectors::CAIDarkTribeSectorAI::Entry16) == 16, "E
 void CC_STDCALL S4R_CAIDarkTribeSectorAI_Load(game::ai::sectors::CAIDarkTribeSectorAI *self, io::stream::CMemStream *stream); /* 0x5116B0 (slot 5) */
 void CC_STDCALL S4R_CAIDarkTribeSectorAI_Save(game::ai::sectors::CAIDarkTribeSectorAI *self, io::stream::CMemStream *stream); /* 0x511780 (slot 6) */
 void CC_STDCALL S4R_CAIDarkTribeSectorAI_Slot1(game::ai::sectors::CAIDarkTribeSectorAI *self);                              /* 0x511A90 (slot 1, ret 4) */
-void CC_STDCALL S4R_CAIDarkTribeSectorAI_Slot0(void *obj);                                                                  /* 0x510410 (slot 0, ret 4) */
 void CC_THISCALL S4R_CAIDarkTribeSectorAI_Slot8(game::ai::sectors::CAIDarkTribeSectorAI *self);                             /* 0x511520 (slot 8, ret 0) */
 bool CC_THISCALL S4R_CAIDarkTribeSectorAI_Slot9(game::ai::sectors::CAIDarkTribeSectorAI *self);                             /* 0x511530 (slot 9, ret 0) */
 bool CC_THISCALL S4R_CAIDarkTribeSectorAI_Slot10(game::ai::sectors::CAIDarkTribeSectorAI *self, const uint32_t *record); /* 0x511AB0 (slot 10, ret 4) */

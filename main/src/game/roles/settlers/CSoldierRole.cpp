@@ -8,8 +8,9 @@
 
 /* CSoldierRole.cpp - CSoldierRole (CSoldierRole.hpp): 0x45B200 (Construct), 0x45B350 (Load), 0x45B2A0 (TypeId), 0x45B290 (Kind).
    Not rebuilt yet (original code): the destructor body 0x45B2D0 (called by address from the scalar deleting
-   destructor 0x45B2B0, which is rebuilt), and the secondary-subobject functions 0x47B350, 0x45CD60, 0x45CFB0, 0x45CD90 (they
-   run with this = object + 0x30; 0x45CF80 is rebuilt as SecondarySlot4); the shared functions 0x45B590, 0x45B7D0, 0x45B8C0, 0x45B710, 0x45CFF0, 0x45BE40,
+   destructor 0x45B2B0, which is rebuilt), and the secondary-subobject functions 0x47B350, 0x45CD90 (they
+   run with this = object + 0x30; 0x45CF80 is rebuilt as SecondarySlot4, 0x45CD60 as SecondarySlot1 and 0x45CFB0 as
+   SecondarySlot2); the shared functions 0x45B590, 0x45B7D0, 0x45B8C0, 0x45B710, 0x45CFF0, 0x45BE40,
    0x45C550, 0x45C1E0, 0x45C600, 0x45D010, 0x45D050, 0x45D060 and the interface slots 0x458F20, 0x458C10, 0x444A90,
    0x444AA0, 0x4597F0, 0x452DF0, 0x444AC0, 0x459410, 0x459440, 0x459870, 0x459860, 0x459750, 0x459260,
    0x452D90-0x452DD0 (see the notes at the end of CSquadLeaderRole.cpp). */
@@ -18,6 +19,8 @@
 #include "game/roles/settlers/CSoldierRole.hpp"
 #include "game/roles/CWarriorBehavior.hpp"
 #include "game/tasks/EntityTaskList.hpp"
+#include "game/objects/MovingEntity.hpp"
+#include "game/movement/CWalking.hpp"
 
 /* the soldier's type id (slot 0, 0x45B2A0 reads it) */
 #define SOLDIER_TYPE_ID  GAME_VAR(int, 0x0062BF80)
@@ -184,6 +187,56 @@ void game::roles::settlers::CSoldierRole::SecondarySlot4(game::roles::CWarriorBe
 game::roles::settlers::CSoldierRole *game::roles::settlers::CSoldierRole::PrimaryOfSecondary(game::roles::CWarriorBehavior *sub)
 {
     return reinterpret_cast<CSoldierRole *>(reinterpret_cast<uint8_t *>(sub) - 0x30);
+}
+
+/* the settler's goal check (thiscall on the settler, no arguments; ret 0): the caller keeps all 32 bits of eax (not rebuilt) */
+#define ORIG_454550(s)  ((uint32_t (CC_THISCALL *)(void *))0x00454550)(s)
+/* the settler's goal check by a value (thiscall on the settler, one argument; ret 4; not rebuilt) */
+#define ORIG_454590(s, v)  ((uint32_t (CC_THISCALL *)(void *, uint32_t))0x00454590)(s, v)
+/* the shared follow-up of the secondary slots (thiscall on the primary object, the settler and a value; ret 8; not rebuilt). Its
+   result is not used by the callers. */
+#define ORIG_45CC70(owner, s, v)  ((void (CC_THISCALL *)(void *, game::simulation::ObjectBase *, uint32_t))0x0045CC70)(owner, s, v)
+
+/* 0x45CD60 (on the mixin, one argument: the settler; ret 4; returns eax). Steps, as the original:
+   1. r = 0x454550 on the settler (ecx = settler; the full eax is kept).
+   2. 0x45CC70 on the primary object (this - 0x30) with the settler and r.
+   3. Returns r. */
+uint32_t game::roles::settlers::CSoldierRole::SecondarySlot1(game::roles::CWarriorBehavior *sub, game::simulation::ObjectBase *settler)
+{
+    const uint32_t r = ORIG_454550(settler);
+    ORIG_45CC70(PrimaryOfSecondary(sub), settler, r);
+    return r;
+}
+
+/* 0x45CFB0 (on the mixin, one argument: the settler; ret 4; returns eax). Steps, as the original:
+   1. The settler's position dword is read (+0x18), then the settler's byte +0x46 = 0.
+   2. The walker (the settler's +0x54) gets its virtual slot 4 called with the position and 0; the result is v.
+   3. r = 0x454590 on the settler with v.
+   4. 0x45CC70 on the primary object with the settler and r.
+   5. Returns r. */
+uint32_t game::roles::settlers::CSoldierRole::SecondarySlot2(game::roles::CWarriorBehavior *sub, game::simulation::ObjectBase *settler)
+{
+    const uint32_t posBits = *reinterpret_cast<const uint32_t *>(&settler->pos);
+    reinterpret_cast<uint8_t *>(settler)[0x46] = 0;
+    game::movement::CWalking *walker = static_cast<game::simulation::MovingEntity *>(settler)->walker;
+    const uint32_t v = ((uint32_t (CC_THISCALL *)(void *, uint32_t, uint32_t))VFUNC(walker, 4))(walker, posBits, 0);
+    const uint32_t r = ORIG_454590(settler, v);
+    ORIG_45CC70(PrimaryOfSecondary(sub), settler, r);
+    return r;
+}
+
+CC_THISCALL uint32_t S4R_CSoldierRole_SecondarySlot1(game::roles::CWarriorBehavior *self, game::simulation::ObjectBase *settler)
+{
+    uint32_t result = game::roles::settlers::CSoldierRole::SecondarySlot1(self, settler);
+    S4R_NO_TAIL_JUMP();
+    return result;
+}
+
+CC_THISCALL uint32_t S4R_CSoldierRole_SecondarySlot2(game::roles::CWarriorBehavior *self, game::simulation::ObjectBase *settler)
+{
+    uint32_t result = game::roles::settlers::CSoldierRole::SecondarySlot2(self, settler);
+    S4R_NO_TAIL_JUMP();
+    return result;
 }
 
 CC_THISCALL void S4R_CSoldierRole_SecondarySlot4(game::roles::CWarriorBehavior *self, game::simulation::ObjectBase *settler)

@@ -27,6 +27,11 @@ struct CFile {                  /* io::CFile : IFile, 0x30 bytes (RTTI ".?AVCFil
     /* 0x403B00 (virtual slot 3): lea eax, [ecx+4]; ret: the address of the name member */
     msvc6::MsvcString *ReturnNameAddress();
 
+    /* 0x403B10 (virtual slot 5 of VTBL_CFile and of the CFileEx vtable 0x5C1C94; thiscall, one argument: obj; ret 4): calls
+       the virtual slot 2 of obj with this as its one argument (mov eax,ecx; mov ecx,[esp+4]; push eax; call [edx+8]) and returns
+       what that call leaves in eax */
+    int32_t CallSlot2OfArgument(void *obj);
+
     /* 0x403B20 (thiscall, one argument: the flags; ret 4; returns this): virtual slot 6 of the vtable 0x5C1B68, the scalar
        deleting destructor: the destructor body (0x403B40), then game_delete when bit 0 of the flags is set */
     io::CFile *ScalarDeleting(uint8_t flags);
@@ -57,6 +62,7 @@ int32_t CC_THISCALL S4R_CFile_ReturnZeroSlot1(io::CFile *self, int32_t unused);
 void CC_THISCALL S4R_CFile_NoOpSlot2(io::CFile *self, int32_t unused); /* 0x403AC0 */
 void CC_THISCALL S4R_CFile_SetVtableOnly(io::CFile *self);             /* 0x403AD0 */
 msvc6::MsvcString *CC_THISCALL S4R_CFile_ReturnNameAddress(io::CFile *self);
+int32_t CC_THISCALL S4R_CFile_Slot5(io::CFile *self, void *obj); /* 0x403B10 */
 extern "C" void CC_CDECL S4R_FileTrace(const char *format, const char *file, int line, ...);
 #include "msvc6_exception.h"
 #define CBBFILEEXCEPTION_TYPE MSVC_TYPE_CBBFILEEXCEPTION /* what BaseLib's file functions throw */

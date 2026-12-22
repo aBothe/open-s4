@@ -57,6 +57,22 @@ public:
        secondary slot 4 (0x45CF80) with the same mixin and the settler. */
     static void MixinSlot4(game::roles::CWarriorBehavior *sub, game::simulation::ObjectBase *settler);
 
+    /* 0x45D3A0 (on the mixin, one argument: the settler; ret 4; returns eax): slot 1 of the secondary vtable 0x5C7718. Calls the soldier's
+       secondary slot 1 (0x45CD60) first and keeps its result r. When r has bit 0x10, the settler's flags have 0x2000 and the word at
+       +0x2C of the object has bits 0xF000, the field70 is either set to the settler's position (when it is not above 0) or compared
+       with the settler's position through the cell grid (HexDistance of at least 3, then the tile records; see the .cpp). Then 0x45D530
+       on the primary object with the settler. Returns r. The name is a guess. */
+    static uint32_t MixinSlot1(game::roles::CWarriorBehavior *sub, game::simulation::ObjectBase *settler);
+
+    /* 0x45D4C0 (on the mixin, one argument: the settler; ret 4; returns eax): slot 2 of the secondary vtable 0x5C7718. Calls the soldier's
+       secondary slot 2 (0x45CFB0) with the settler, then 0x45D530 on the primary object; returns the result of 0x45CFB0. */
+    static uint32_t MixinSlot2(game::roles::CWarriorBehavior *sub, game::simulation::ObjectBase *settler);
+
+    /* 0x45D4F0 (on the mixin, three arguments: the settler and two more; ret 0xC; returns eax): slot 3 of the secondary vtable 0x5C7718.
+       Calls 0x45D530 on the primary object with the settler, then returns the result of the soldier's slot 3 0x45CD90 on the mixin
+       (called by address, eax passed through). */
+    static uint32_t MixinSlot3(game::roles::CWarriorBehavior *sub, game::simulation::ObjectBase *settler, uint32_t a2, uint32_t a3);
+
     /* 0x44E510 (thiscall, one argument: the flags; ret 4; returns this): virtual slot 2, the scalar deleting destructor. It calls
        DestructorBody, then frees the object only when bit 0 of the flags is set. */
     CSquadLeaderRole *ScalarDeleting(unsigned flags);
@@ -88,5 +104,8 @@ void CC_THISCALL S4R_CSquadLeaderRole_BeginWalk(game::roles::settlers::CSquadLea
 void CC_THISCALL S4R_CSquadLeaderRole_UpdateField70(game::roles::settlers::CSquadLeaderRole *self, game::simulation::ObjectBase *settler); /* 0x45D340 */
 void CC_THISCALL S4R_CSquadLeaderRole_MixinInit(game::roles::CWarriorBehavior *self, game::simulation::ObjectBase *obj, int target, unsigned flags); /* 0x45D370 */
 void CC_THISCALL S4R_CSquadLeaderRole_MixinSlot4(game::roles::CWarriorBehavior *self, game::simulation::ObjectBase *settler); /* 0x45D520 */
+uint32_t CC_THISCALL S4R_CSquadLeaderRole_MixinSlot1(game::roles::CWarriorBehavior *self, game::simulation::ObjectBase *settler); /* 0x45D3A0 */
+uint32_t CC_THISCALL S4R_CSquadLeaderRole_MixinSlot2(game::roles::CWarriorBehavior *self, game::simulation::ObjectBase *settler); /* 0x45D4C0 */
+uint32_t CC_THISCALL S4R_CSquadLeaderRole_MixinSlot3(game::roles::CWarriorBehavior *self, game::simulation::ObjectBase *settler, uint32_t a2, uint32_t a3); /* 0x45D4F0 */
 
 #endif

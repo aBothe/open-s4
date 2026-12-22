@@ -11,7 +11,7 @@ namespace game::astar {
 class RangeTally {
 public:
     /* 0x51D530 (cdecl, five arguments: the out pointer (six dwords), x, y, the radius and the player; ret 0): Count. Fills the six
-       out dwords from the objects of the block records of the range cells (see RangeCells::Fill) whose tile is in the same sector as
+       out dwords from the objects of the block records of the range cells (see game::map::BlockList::Collect) whose tile is in the same sector as
        the position: out[0] and out[2] are the count of idx 1, out[1] the count of idx 0, out[3] the weight sum of idx 0, out[4] the
        count of idx 2 and out[5] the weight sum of idx 1. idx = (owner is the player ? 1 : 0) + (owner's team bit not set ? 2 : 0). */
     static void Count(uint32_t *out, int32_t x, int32_t y, int32_t radius, int32_t player);

@@ -239,6 +239,7 @@ uint32_t CC_THISCALL S4R_CAISectorAI_Slot3(CAISectorAI *self, uint32_t a, uint32
 void CC_STDCALL S4R_CAISectorAI_Slot0(void *p)
 {
     CAISectorAI::Slot0(p);
+    S4R_NO_TAIL_JUMP();
 }
 
 /* 0x5101B0: thunk to CAISectorAI::ScalarDtor */

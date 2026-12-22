@@ -51,6 +51,7 @@ using game::simulation::CObjectList;
 #define ORIG_451990      ((uint8_t (CC_THISCALL *)(void *, game::simulation::ObjectBase *))0x00451990)                     /* ret 4 */
 #define ORIG_451960      ((void (CC_THISCALL *)(void *, game::simulation::ObjectBase *))0x00451960)                        /* ret 4 */
 #define ORIG_451BA0      ((uint8_t (CC_THISCALL *)(void *, int, int, game::simulation::ObjectBase *, int))0x00451BA0)     /* ret 0x10 */
+#define ORIG_451CC0      ((void (CC_THISCALL *)(void *, game::simulation::ObjectBase *))0x00451CC0)                        /* ret 4 */
 
 namespace game {
 namespace roles {
@@ -408,6 +409,44 @@ void game::roles::settlers::CPioneerRole::ReleaseStep(game::simulation::ObjectBa
 void CC_THISCALL S4R_CPioneerRole_ReleaseStep(game::roles::settlers::CPioneerRole *self, game::simulation::ObjectBase *settler)
 {
     self->ReleaseStep(settler);
+    S4R_NO_TAIL_JUMP();
+}
+
+/* 0x451310 (thiscall, one argument: the settler; ret 4): virtual slot 7. The jump table at 0x4513AC with the index map at
+   0x4513C0 sends states 6 (index 0), 13 (1), 16 (2) and 31 (3) to their bodies; every other state falls to the default,
+   which only pops. Body 6: stepRemaining = 0, then the base step (slot 4, 0x458F20). Body 13: the task is the first node of the
+   settler's list (null without a list), then ReleaseStep. Body 16: 0x451CC0 on the settler, the task moves to its next node,
+   then ReleaseStep. Body 31: ReleaseStep. */
+void game::roles::settlers::CPioneerRole::DispatchReleaseState(game::simulation::ObjectBase *settler)
+{
+    switch (state) {
+    case 6:
+        MovingOf(settler).stepRemaining = 0;
+        ((void (CC_THISCALL *)(void *, game::simulation::ObjectBase *))VFUNC(this, 4))(this, settler);
+        break;
+    case 13: {
+        game::simulation::MovingEntity &mover = MovingOf(settler);
+        mover.task = (mover.taskList != nullptr) ? mover.taskList->sentinel->next : nullptr;
+        ReleaseStep(settler);
+        break;
+    }
+    case 16:
+        ORIG_451CC0(this, settler);
+        MovingOf(settler).task = MovingOf(settler).task->next;
+        ReleaseStep(settler);
+        break;
+    case 31:
+        ReleaseStep(settler);
+        break;
+    default:
+        break;
+    }
+}
+
+/* 0x451310: thunk to CPioneerRole::DispatchReleaseState (thiscall, ret 4) */
+void CC_THISCALL S4R_CPioneerRole_DispatchReleaseState(game::roles::settlers::CPioneerRole *self, game::simulation::ObjectBase *settler)
+{
+    self->DispatchReleaseState(settler);
     S4R_NO_TAIL_JUMP();
 }
 

@@ -88,6 +88,15 @@ void IPileRole::RemoveWhenEmpty(game::simulation::CPile *pile, uint32_t ignored)
     game::map::RemoveFromCellList(pile, ignored, 0);
 }
 
+/* 0x41BFE0 (virtual slot 15; thiscall, two stack arguments; ret 8): the pile leaves its cell list (RemoveIfListed with cell 0),
+   then the original 0x41A320 runs with 3 (not rebuilt; its eax is the result, passed through). */
+uint32_t IPileRole::Slot15(game::simulation::CPile *pile, uint32_t unused)
+{
+    (void)unused;
+    game::map::RemoveIfListed(pile, 0);
+    return ((uint32_t(CC_THISCALL *)(void *, int))0x0041A320)(pile, 3);
+}
+
 /* 0x41C020 (virtual slot 14; thiscall, three stack arguments; ret 0xC): a listed pile leaves cell cellA and enters cellB, both with -1 */
 void IPileRole::ReseatInCellList(game::simulation::CPile *pile, uint32_t cellA, uint32_t cellB)
 {
@@ -122,6 +131,13 @@ CC_THISCALL void S4R_IPileRole_UnlistWhenEmpty(game::roles::IPileRole *self, gam
 {
     self->UnlistWhenEmpty(pile);
     S4R_NO_TAIL_JUMP();
+}
+
+CC_THISCALL uint32_t S4R_IPileRole_Slot15(game::roles::IPileRole *self, game::simulation::CPile *pile, uint32_t unused)
+{
+    const uint32_t result = self->Slot15(pile, unused);
+    S4R_NO_TAIL_JUMP();
+    return result;
 }
 
 CC_THISCALL void S4R_IPileRole_RemoveWhenEmpty(game::roles::IPileRole *self, game::simulation::CPile *pile, uint32_t ignored)

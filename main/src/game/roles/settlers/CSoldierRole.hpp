@@ -50,6 +50,17 @@ public:
        mixin, not the role. Also the slot 4 of the squad leader's and the saboteur's secondary vtables (through 0x45D520). */
     static void SecondarySlot4(game::roles::CWarriorBehavior *sub, game::simulation::ObjectBase *settler);
 
+    /* 0x45CD60 (on the mixin, one argument: the settler; ret 4; returns eax): slot 1 of the secondary vtable 0x5C9664. Calls the
+       settler's goal check 0x454550 (thiscall on the settler, no arguments), then 0x45CC70 on the primary object with the settler and
+       that result; returns the result with all 32 bits of eax. Also the slot 1 of the squad leader's and the saboteur's vtables
+       (through the same mixin). */
+    static uint32_t SecondarySlot1(game::roles::CWarriorBehavior *sub, game::simulation::ObjectBase *settler);
+
+    /* 0x45CFB0 (on the mixin, one argument: the settler; ret 4; returns eax): slot 2 of the secondary vtable 0x5C9664. Clears the
+       settler's byte +0x46, calls the walker's (settler +0x54) virtual slot 4 with the settler's position dword and 0, then 0x454590
+       on the settler with that value, then 0x45CC70 on the primary object; returns the 0x454590 result. */
+    static uint32_t SecondarySlot2(game::roles::CWarriorBehavior *sub, game::simulation::ObjectBase *settler);
+
     /* the primary object (this - 0x30) of a secondary sub-object (the mixin at +0x30) */
     static CSoldierRole *PrimaryOfSecondary(game::roles::CWarriorBehavior *sub);
 
@@ -85,5 +96,7 @@ int CC_THISCALL S4R_CSoldierRole_Kind(game::roles::settlers::CSoldierRole *self)
 void *CC_THISCALL S4R_CSoldierRole_Load(game::roles::settlers::CSoldierRole *self, void *stream);
 game::roles::settlers::CSoldierRole *CC_THISCALL S4R_CSoldierRole_ScalarDeleting(game::roles::settlers::CSoldierRole *self, unsigned flags); /* 0x45B2B0 */
 void CC_THISCALL S4R_CSoldierRole_SecondarySlot4(game::roles::CWarriorBehavior *self, game::simulation::ObjectBase *settler); /* 0x45CF80 */
+uint32_t CC_THISCALL S4R_CSoldierRole_SecondarySlot1(game::roles::CWarriorBehavior *self, game::simulation::ObjectBase *settler); /* 0x45CD60 */
+uint32_t CC_THISCALL S4R_CSoldierRole_SecondarySlot2(game::roles::CWarriorBehavior *self, game::simulation::ObjectBase *settler); /* 0x45CFB0 */
 
 #endif

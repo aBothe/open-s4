@@ -45,6 +45,10 @@ public:
     void NoOpSlot17(int32_t unused);
     void NoOpSlot11(int32_t first, int32_t second);
     uint8_t Slot13Query(void *a, void *b);
+    /* 0x41BFE0 (thiscall, two stack arguments: the pile and an unused value; ret 8; virtual slot 15 of IPileRole, also CBuildingSitePileRole
+       and CDeliverPileRole): RemoveIfListed(pile, cell 0) (the pile leaves its cell list when listed), then 0x41A320 (thiscall, one
+       argument 3, ret 4) on the pile. The eax of 0x41A320 is the result, unchanged. The name is a guess. */
+    uint32_t Slot15(game::simulation::CPile *pile, uint32_t unused);
     /* 0x419400 (thiscall, two arguments; ret 8): virtual slot 18. Returns false (xor al, al); the two arguments are not
        read. Name not known: see UNCERTAIN in the report. */
     uint8_t Slot18Query(void *a, void *b);
@@ -106,5 +110,6 @@ void CC_THISCALL S4R_IPileRole_UnlistWhenEmpty(game::roles::IPileRole *self, gam
 void CC_THISCALL S4R_IPileRole_RemoveWhenEmpty(game::roles::IPileRole *self, game::simulation::CPile *pile, uint32_t ignored); /* 0x41BF80 */
 void CC_THISCALL S4R_IPileRole_ReseatInCellList(game::roles::IPileRole *self, game::simulation::CPile *pile, uint32_t cellA, uint32_t cellB); /* 0x41C020 */
 uint8_t CC_THISCALL S4R_IPileRole_Slot13Query(game::roles::IPileRole *self, void *a, void *b); /* 0x41BFD0 */
+uint32_t CC_THISCALL S4R_IPileRole_Slot15(game::roles::IPileRole *self, game::simulation::CPile *pile, uint32_t unused); /* 0x41BFE0 */
 
 #endif

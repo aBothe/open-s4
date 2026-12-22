@@ -165,5 +165,7 @@ Found while rebuilding. Unless noted, the rebuilt code **keeps** the behaviour s
 | 160 | `CFarmBuildingRole` slot 6 (0x42FE10; `game/roles/buildings/CFarmBuildingRole.cpp`) | The field +0x20 is stored twice in a row (from the record and from record + 8, 0x42FEFF and 0x42FF2E); the first store is dead. | kept |
 | 161 | `CMushroomFarmerRole` slot 8 (0x450850; `game/roles/settlers/CMushroomFarmerRole.cpp`) | The animation frame is taken modulo the byte at +0x07 of a record with `idiv` and no zero check (0x4508B3..0x4508B7): a zero byte faults with a division by zero. | kept |
 | 162 | `CEcoManager` slot 81 (0x4FAEA0; `game/ecosector/CEcoManager.cpp`) | A missing building, or one whose byte +0x0A is not 8, gives a null pointer whose +0x58 is then read (0x4FAEB5..0x4FAEBB). | kept |
+| 163 | `CClipboard` slot 2, GetText (0x4E2370; `CClipboard.cpp`) | The handle returned by `GetClipboardData` is read as the text pointer without `GlobalLock` (0x4E23E4..0x4E23FD). | kept |
+| 164 | `CS4ErrorException` slot 1, CopyTextTo (0x4E3B90; `CS4ErrorException.cpp`) | The size limits nothing: below it the copy also copies past a NUL, and past it the copy runs up to the next NUL, so a longer text overruns the buffer (0x4E3BC2..0x4E3BD2). | kept |
 
 Where the rebuild itself differs from the original (not bugs of the game): [docs/rebuild-differences.md](docs/rebuild-differences.md).

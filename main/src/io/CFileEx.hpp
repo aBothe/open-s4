@@ -44,4 +44,18 @@ void  FileEx_Construct(io::CFileEx *f);
 void  FileEx_Destruct(io::CFileEx *f);
 void *FileEx_Base(io::CFileEx *f);
 
+/* Hook thunks of the ten vtable slots of VTBL_CFileEx_IFileEx (0x5C1C68; slot n at 0x4075C0 + 0x10 * n). Each one takes the
+ * IFileEx subobject as this, runs the same displacement as the original ("sub ecx, [ecx-4]", and slot 7 also "sub ecx, 0x50")
+ * and calls the rebuilt member with the same arguments. The thunk returns what the member returns. */
+void     CC_THISCALL S4R_CFileEx_Slot0(void *self, const char *name, int mode, bool map, const char *file, int line); /* 0x4075C0 */
+void     CC_THISCALL S4R_CFileEx_Slot1(void *self, const msvc6::MsvcString *name, int mode, bool map, const char *file, int line); /* 0x4075D0 */
+bool     CC_THISCALL S4R_CFileEx_Slot2(void *self, const char *name, const char *file, int line); /* 0x4075E0 */
+uint8_t *CC_THISCALL S4R_CFileEx_Slot3(void *self); /* 0x4075F0 */
+int      CC_THISCALL S4R_CFileEx_Slot4(void *self, void *buf, int size, int count, const char *file, int line); /* 0x407600 */
+size_t   CC_THISCALL S4R_CFileEx_Slot5(void *self, const void *buf, size_t size, size_t count, const char *file, int line); /* 0x407610 */
+int      CC_THISCALL S4R_CFileEx_Slot6(void *self, long offset, int origin, const char *file, int line); /* 0x407620 */
+long     CC_THISCALL S4R_CFileEx_Slot7(void *self); /* 0x407630 */
+int      CC_THISCALL S4R_CFileEx_Slot8(void *self, const char *file, int line); /* 0x407640 */
+void     CC_THISCALL S4R_CFileEx_Slot9(void *self); /* 0x407650 */
+
 #endif
