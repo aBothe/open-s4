@@ -47,13 +47,13 @@ struct CornerSample {
         c.specular = GAME_VAR(uint32_t, 0x18C783E0 + colour * 8u);
         c.flagged = (light & 0x40u) != 0 ? 1 : 0;
 
-        /* the table gives the kind it is drawn as: WaterLevel8 as Kind30, the others as themselves */
+        /* the table gives the kind it is drawn as: Shore as Beach, the others as themselves */
         c.drawnKind = static_cast<game::map::CellKind>(GAME_VAR(uint8_t, 0x18C33A8C + static_cast<uint32_t>(TileByte(cell, 1))));
-        /* Kind1C and Kind1D are drawn as Kind10 where the table by level and variation says so */
-        if (c.drawnKind == game::map::CellKind::Kind1C || c.drawnKind == game::map::CellKind::Kind1D) {
+        /* Dirt and DirtStony are drawn as Grass where the table by level and variation says so */
+        if (c.drawnKind == game::map::CellKind::Dirt || c.drawnKind == game::map::CellKind::DirtStony) {
             const uint32_t index = (variationA + (static_cast<uint32_t>(level) << 7)) * 8u + variationB;
             if ((GAME_VAR(uint32_t, 0x18C793DC + index * 8u) & 0xFFu) <= 0x3Bu)
-                c.drawnKind = game::map::CellKind::Kind10;
+                c.drawnKind = game::map::CellKind::Grass;
         }
         return c;
     }
@@ -61,7 +61,7 @@ struct CornerSample {
     /* a corner outside the map */
     static CornerSample Outside()
     {
-        return {0, GAME_VAR(uint32_t, 0x18C76B9C), GAME_VAR(uint32_t, 0x18C76BDC), game::map::CellKind::WaterLevel7, 0};
+        return {0, GAME_VAR(uint32_t, 0x18C76B9C), GAME_VAR(uint32_t, 0x18C76BDC), game::map::CellKind::Water7, 0};
     }
 };
 

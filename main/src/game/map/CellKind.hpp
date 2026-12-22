@@ -6,53 +6,53 @@
 
 namespace game::map {
 
-/* The terrain kind of a cell: the byte at +1 of its record. Kinds 1 to 8 are the eight water levels of the map editor. Rock
-   (0x20) is the geologists' target (MapCellIsRock, 0x508180); its name is from that use and the rock next to the towers,
-   not yet checked against the rendered tile. The KindXX values occur on the game's maps (counted on 20 of them) and are
-   not named yet; other values may exist. */
+/* The terrain kind of a cell: the byte at +1 of its record. The names are rough, from how the software renderer draws a
+   whole area of one kind (one screenshot each); only Rock also has a use in the code (the geologists' target,
+   MapCellIsRock, 0x508180). Water0 is the lightest water and Water7 the darkest. Shore is drawn as Beach and was not seen on
+   the 20 maps counted. LightWater0..3 look like Water0 when a whole area has them; they may be rivers. Other values may
+   exist. */
 enum class CellKind : uint8_t {
-    Kind00 = 0x00,
-    WaterLevel1 = 1,
-    WaterLevel2 = 2,
-    WaterLevel3 = 3,
-    WaterLevel4 = 4,
-    WaterLevel5 = 5,
-    WaterLevel6 = 6,
-    WaterLevel7 = 7,
-    WaterLevel8 = 8,
-    Kind10 = 0x10,
-    Kind11 = 0x11,
-    Kind12 = 0x12,
-    Kind14 = 0x14,
-    Kind15 = 0x15,
-    Kind17 = 0x17,
-    Kind18 = 0x18,
-    Kind19 = 0x19,
-    Kind1C = 0x1C,
-    Kind1D = 0x1D,
+    Water0 = 0x00,
+    Water1 = 0x01,
+    Water2 = 0x02,
+    Water3 = 0x03,
+    Water4 = 0x04,
+    Water5 = 0x05,
+    Water6 = 0x06,
+    Water7 = 0x07,
+    Shore = 0x08,
+    Grass = 0x10,
+    GrassStony = 0x11,
+    GrassLush = 0x12,
+    GrassDry = 0x14,
+    GrassDark = 0x15,
+    GrassMuddy = 0x17,
+    GrassPatchy = 0x18,
+    GrassPlain = 0x19,
+    Dirt = 0x1C,
+    DirtStony = 0x1D,
     Rock = 0x20,
-    Kind21 = 0x21,
-    Kind23 = 0x23,
-    Kind30 = 0x30,
-    Kind40 = 0x40,
-    Kind41 = 0x41,
-    Kind50 = 0x50,
-    Kind51 = 0x51,
-    Kind60 = 0x60,
-    Kind61 = 0x61,
-    Kind62 = 0x62,
-    Kind63 = 0x63,
-    Kind80 = 0x80,
-    Kind81 = 0x81,
-    Kind90 = 0x90,
-    Kind91 = 0x91,
+    RockDark = 0x21,
+    RockLight = 0x23,
+    Beach = 0x30,
+    Desert = 0x40,
+    DesertGrassy = 0x41,
+    Swamp = 0x50,
+    SwampGrassy = 0x51,
+    LightWater0 = 0x60,
+    LightWater1 = 0x61,
+    LightWater2 = 0x62,
+    LightWater3 = 0x63,
+    Snow = 0x80,
+    SnowRocky = 0x81,
+    Mud = 0x90,
+    MudDark = 0x91,
 };
 
-/* the ship code's land test: kinds above the eighth water level are not water (the original compares the byte with 8 as an
-   unsigned value, so kind 0 is not land) */
+/* the ship code's land test: kinds above Shore (8) are land (the original compares the byte with 8 as an unsigned value) */
 inline bool IsLandKind(CellKind kind)
 {
-    return static_cast<uint8_t>(kind) > static_cast<uint8_t>(CellKind::WaterLevel8);
+    return static_cast<uint8_t>(kind) > static_cast<uint8_t>(CellKind::Shore);
 }
 
 } /* namespace game::map */
