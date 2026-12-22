@@ -359,7 +359,7 @@ L18C23781:
 
     /* 0x18C2399E..0x18C23A70: the corner; its diffuse colour stays in ebx until the vertex writes */
     {
-        const CornerSample c = CornerSample::At<float>(edi, ebp);
+        const CornerSample c = CornerSample::At(edi, ebp);
         S[0x64 / 4] = (uint32_t)c.lift;
         S[0x74 / 4] = c.diffuse;
         S[0x84 / 4] = c.specular;

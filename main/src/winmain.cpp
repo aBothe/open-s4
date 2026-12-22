@@ -295,7 +295,7 @@ int CC_STDCALL S4R_WinMain(HINSTANCE hInstance, HINSTANCE hPrev, LPSTR cmdLine, 
     }
     g_hInstanceMutex = CreateMutexA(NULL, TRUE, "S4.EXE");
 
-    crt_controlfp(0xA031F, 0x30F031F); /* 24-bit precision, round to nearest, all FP exceptions masked */
+    crt_controlfp(0xA031F, 0x30F031F); /* 24-bit precision, truncating, all FP exceptions masked */
     crt_srand(timeGetTime());
 
     g_hInstance = hInstance;

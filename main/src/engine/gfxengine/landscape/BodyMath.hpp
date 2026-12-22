@@ -26,17 +26,15 @@ inline int32_t Mod8Fixup(int32_t v)
     return (int32_t)t;
 }
 
-/* fistp with the default rounding (round to nearest, ties to even) */
-inline int64_t RoundHalfEven(double x)
+/* a product as the x87 keeps it under the game's control word 0x0C7F (set in WinMain): cut off to single precision, toward
+ * zero. exact must hold the exact product, which it does for two values of single precision */
+inline double ChopToFloat(double exact)
 {
-    double f = x < 0 ? -(double)(int64_t)(-x) : (double)(int64_t)x;   /* truncate toward zero */
-    double d = x - f;
-    int64_t r = (int64_t)f;
-    if (d > 0.5 || (d == 0.5 && (r & 1)))
-        r += (x < 0) ? -1 : 1;
-    else if (d < -0.5 || (d == -0.5 && (r & 1)))
-        r += (x < 0) ? -1 : 1;
-    return r;
+    uint64_t bits;
+    __builtin_memcpy(&bits, &exact, sizeof bits);
+    bits &= ~((uint64_t(1) << 29) - 1); /* a double has 29 mantissa bits more than a float */
+    __builtin_memcpy(&exact, &bits, sizeof bits);
+    return exact;
 }
 
 /* a byte of a map cell record: the record's address is a 32-bit pointer in the original */

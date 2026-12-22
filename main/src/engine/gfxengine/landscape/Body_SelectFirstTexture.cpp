@@ -99,7 +99,7 @@ L18C23DB9:
 
     /* 0x18C23DEF..0x18C23ED9: the fourth corner; its texture class stays in eax */
     {
-        const CornerSample c = CornerSample::At<float>(ebp, (int32_t)S[0x9C / 4]);
+        const CornerSample c = CornerSample::At(ebp, (int32_t)S[0x9C / 4]);
         S[0x90 / 4] = (uint32_t)c.lift;
         S[0x80 / 4] = c.diffuse;
         S[0x7C / 4] = c.specular;

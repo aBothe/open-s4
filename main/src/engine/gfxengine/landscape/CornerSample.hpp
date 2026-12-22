@@ -18,19 +18,22 @@ struct CornerSample {
     int32_t textureClass; /* the ground type (cell byte 1) as the texture tables index it */
     uint8_t flagged;      /* bit 6 of cell byte 2 */
 
+    /* the screen y offset in 16.16 of a height: fild; fmul 24 << 16; fmul 1.65; fmul 1/32; fistp. The original runs this
+     * under the control word 0x0C7F, so every product is cut to single precision and the result is truncated */
+    static int32_t Lift(uint8_t height)
+    {
+        double v = ChopToFloat(static_cast<double>(height) * static_cast<double>(GAME_VAR(float, 0x18C3A508)));
+        v = ChopToFloat(v * static_cast<double>(GAME_VAR(float, 0x18C33974)));
+        v = ChopToFloat(v * static_cast<double>(GAME_VAR(float, 0x18C3345C)));
+        return static_cast<int32_t>(v);
+    }
+
     /* cell: the address of the map cell record; level: the shade level of the column (0..15) */
-    template <typename Real>
     static CornerSample At(int32_t cell, int32_t level)
     {
         CornerSample c;
 
-        /* x87 in the original, stored with fistp. Real is the precision each rebuilt block has used so far: float
-         * for the first and fourth corner, double for the second and third; the results can differ */
-        Real height = static_cast<Real>(TileByte(cell, 0));
-        height = height * static_cast<Real>(GAME_VAR(float, 0x18C3A508));
-        height = height * static_cast<Real>(GAME_VAR(float, 0x18C33974));
-        height = height * static_cast<Real>(GAME_VAR(float, 0x18C3345C));
-        c.lift = static_cast<int32_t>(RoundHalfEven(height));
+        c.lift = Lift(TileByte(cell, 0));
 
         /* byte 2: the low nibble counts only when bit 7 is clear; byte 3: two 3-bit variations */
         const uint32_t light = TileByte(cell, 2);

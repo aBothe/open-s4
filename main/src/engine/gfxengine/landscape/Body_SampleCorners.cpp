@@ -63,7 +63,7 @@ L18C23ADB:
 
     /* 0x18C23AE7..0x18C23BC7: the second corner */
     {
-        const CornerSample c = CornerSample::At<double>(edi, GAME_VAR(int32_t, 0x18CA11F8));
+        const CornerSample c = CornerSample::At(edi, GAME_VAR(int32_t, 0x18CA11F8));
         S[0x44 / 4] = (uint32_t)c.lift;
         S[0x98 / 4] = c.diffuse;
         S[0x94 / 4] = c.specular;
@@ -156,7 +156,7 @@ L18C23C92:
 
     /* 0x18C23CA9..0x18C23D88: the third corner; its texture class stays in edi */
     {
-        const CornerSample c = CornerSample::At<double>(ebp, GAME_VAR(int32_t, 0x18CA11F8));
+        const CornerSample c = CornerSample::At(ebp, GAME_VAR(int32_t, 0x18CA11F8));
         S[0xA4 / 4] = (uint32_t)c.lift;
         S[0x34 / 4] = c.diffuse;
         S[0x68 / 4] = c.specular;

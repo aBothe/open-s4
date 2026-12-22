@@ -98,7 +98,7 @@ bool CC_CDECL S4R_InitGfxEngine()
     memset(&RenderConfig(), 0, sizeof(SGfxRenderConfiguration));
     void *mem      = game_new(0x28);
     engine::IGfxEngine::Current()   = mem ? IGfxEngine_ctor(mem) : NULL;
-    crt_controlfp(0xA031F, 0x30F031F); /* 53-bit precision, round to nearest, exceptions masked */
+    crt_controlfp(0xA031F, 0x30F031F); /* 24-bit precision, truncating, exceptions masked (as WinMain sets it) */
     engine::IGfxEngine::Current()->SetTriangleSize(0x180000);
     engine::IGfxEngine::Current()->SetCameraMode(1);
     engine::IGfxEngine::Current()->SetScrollOffsets(0, 0);
