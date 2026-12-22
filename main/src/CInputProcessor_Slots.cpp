@@ -59,6 +59,7 @@
 #include "resources/CGfxManager.hpp"
 #include "resources/CSoundManager.hpp"
 #include "game/ecosector/CEcoSectorManager.hpp"
+#include "game/map/CellKind.hpp"
 
 using game::simulation::VehicleKind;
 
@@ -5036,7 +5037,6 @@ int32_t CC_STDCALL S4R_SiteSearch428440(int32_t x, int32_t y, int32_t player, in
     const int32_t width = game::map::Landscape::Get().Size();
     const int32_t last = width - 1;
     uint8_t *const flags = game::map::Landscape::Get().CellFlags();
-    uint8_t *const terrain = game::map::Landscape::Get().Bytes();
     const uint16_t *const ownerWords = game::map::Landscape::Get().TerritoryIndex();
     const uint16_t *const shapeWords = *reinterpret_cast<const uint16_t *const *>(0x00A094C8u);
     const int32_t cell0 = y * width + x;
@@ -5047,12 +5047,12 @@ int32_t CC_STDCALL S4R_SiteSearch428440(int32_t x, int32_t y, int32_t player, in
     if (S4R_RecordOwner428440(ownerWords[cell0]) != player) {
         return -1;
     }
-    const uint32_t terrainKind = terrain[cell0 * 4 + 1] & 0xF0u;
-    if (terrainKind == 0x30u) {
+    const game::map::CellKind terrainKind = game::map::Landscape::Get().KindAt(cell0);
+    if (game::map::IsInGroup(terrainKind, game::map::CellKind::Beach)) {
         if (!S4R_LayersClear428440(cell0)) {
             return -1;
         }
-    } else if (terrainKind != 0x10u) {
+    } else if (!game::map::IsInGroup(terrainKind, game::map::CellKind::Grass)) {
         return -1;
     }
     const int32_t *table = nullptr;
@@ -5119,14 +5119,14 @@ int32_t CC_STDCALL S4R_SiteSearch428440(int32_t x, int32_t y, int32_t player, in
                         continue;
                     }
                     const int32_t cell = row * width + (startCol + 32 - bit);
-                    const uint32_t cellKind = terrain[cell * 4 + 1] & 0xF0u;
-                    if (cellKind == 0u) {
+                    const game::map::CellKind cellKind = game::map::Landscape::Get().KindAt(cell);
+                    if (game::map::IsInGroup(cellKind, game::map::CellKind::Water0)) {
                         if ((flags[cell] & 0x08u) != 0u || (shapeWords[cell] & 0x200u) != 0u) {
                             ok = false;
                         } else {
                             ++score;
                         }
-                    } else if (cellKind == 0x10u || cellKind == 0x30u) {
+                    } else if (game::map::IsInGroup(cellKind, game::map::CellKind::Grass) || game::map::IsInGroup(cellKind, game::map::CellKind::Beach)) {
                         if ((flags[cell] & 0x5Fu) != 0u) {
                             ok = false;
                         }
@@ -5199,11 +5199,11 @@ int32_t CC_STDCALL S4R_SiteSearch428440(int32_t x, int32_t y, int32_t player, in
                         ok = false;
                         continue;
                     }
-                    const uint32_t cellKind = terrain[cell * 4 + 1] & 0xF0u;
-                    if (cellKind == 0x10u) {
+                    const game::map::CellKind cellKind = game::map::Landscape::Get().KindAt(cell);
+                    if (game::map::IsInGroup(cellKind, game::map::CellKind::Grass)) {
                         continue;
                     }
-                    if (cellKind == 0x30u && S4R_LayersClear428440(cell)) {
+                    if (game::map::IsInGroup(cellKind, game::map::CellKind::Beach) && S4R_LayersClear428440(cell)) {
                         continue;
                     }
                     ok = false;

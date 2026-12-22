@@ -36,6 +36,7 @@
 #include "game/CPlayerManager.hpp"
 #include "game/ecosector/CEcoSectorManager.hpp"
 #include "game/map/Landscape.hpp"
+#include "game/map/CellKind.hpp"
 
 using game::simulation::BuildingKind;
 
@@ -502,7 +503,6 @@ void CBuilding::FootprintWalk()
     uint8_t *cellB = game::map::Landscape::Get().CellFlags();
     const uint16_t *grid2 = game::map::Landscape::Get().ObjectStore();
     uint16_t *flags = reinterpret_cast<uint16_t *>(static_cast<uintptr_t>(*reinterpret_cast<const uint32_t *>(0x00A094C8u)));
-    const uint8_t *cellKinds = game::map::Landscape::Get().Bytes();
     /* the lookup 0x402DB0 (cdecl, one argument) and the object of CObjectList by index */
     const auto lookup = [](uint32_t v) { return S4R_ObjectKind402DB0(v); };
     const auto objectOf = [](uint32_t index) {
@@ -580,7 +580,7 @@ void CBuilding::FootprintWalk()
         b1[5] = static_cast<uint32_t>(col);
         const uint32_t cell = static_cast<uint32_t>(row * stride + col);
         void *g = globalObject();
-        if (cellKinds[cell * 4u + 1u] > 8u) {
+        if (game::map::IsLandKind(game::map::Landscape::Get().KindAt(cell))) {
             reinterpret_cast<void(CC_THISCALL *)(void *, int32_t, int32_t)>(slotOf(g, 0x14))(g, col, row);
             if (grid2[cell] != 0 && lookup(grid2[cell]) != 0) {
                 cellA[cell] = static_cast<uint8_t>(cellA[cell] | 7u);

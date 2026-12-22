@@ -79,6 +79,7 @@
 #include "game/ecosector/CEcoSectorManager.hpp"
 #include "game/CStatistic.hpp"
 #include "game/CPlayerManager.hpp"
+#include "game/map/CellKind.hpp"
 
 using game::simulation::BuildingKind;
 
@@ -1235,8 +1236,7 @@ uint32_t CEcoManager::Slot65(const void *, uint32_t x, uint32_t y)
     {
         for (uint32_t cellX = 16 * x + 16; cellX > 16 * x; --cellX)
         {
-            const uint32_t kind = static_cast<uint32_t>(land.Cells()[cellY * width + cellX].kind) & 0xFF;
-            if ((kind & 0xF0) == 0x60)
+            if (game::map::IsInGroup(land.KindAt(cellY * width + cellX), game::map::CellKind::River0))
                 return (cellY << 16) + cellX;
         }
     }
@@ -1344,10 +1344,10 @@ bool CEcoManager::Slot60(const void *, int32_t value, uint32_t x, uint32_t y)
 {
     const game::map::Landscape land = game::map::Landscape::Get();
     const uint32_t cell = y * static_cast<uint32_t>(land.Size()) + x;
-    const uint32_t kind = static_cast<uint32_t>(land.Cells()[cell].kind) & 0xFF;
     const uint32_t k = static_cast<uint32_t>(value) - 2;
-    const uint32_t expected = (k <= 8) ? 0x10 * (k + 1) : 0;
-    return (kind & 0xF0) == expected;
+    /* value 2..10 names the groups from Grass to Mud in order; any other value the water group */
+    const game::map::CellKind group = (k <= 8) ? static_cast<game::map::CellKind>(0x10 * (k + 1)) : game::map::CellKind::Water0;
+    return game::map::IsInGroup(land.KindAt(cell), group);
 }
 
 /* 0x4F9CD0 (slot 49, thiscall, three stack arguments, ret 0xC): false when x or y is not below the map width. Otherwise the cell

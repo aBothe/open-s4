@@ -39,6 +39,7 @@
 #include "game/animals/CAnimalManager.hpp"
 #include "game/ecosector/CEcoSectorManager.hpp"
 #include "game/CPlayerManager.hpp"
+#include "game/map/CellKind.hpp"
 
 using game::simulation::SettlerKind;
 
@@ -133,7 +134,7 @@ void CLogic::SpreadLevels()
             int ny  = S4R_NeighbourY(LG_INT(0x2C), dir);
             int w   = game::map::Landscape::Get().Size();
             int nb  = ny * w + nx;
-            if ((unsigned)ny < (unsigned)w && (unsigned)nx < (unsigned)w && game::map::Landscape::Get().Bytes()[nb * 4 + 1] <= 8) {
+            if ((unsigned)ny < (unsigned)w && (unsigned)nx < (unsigned)w && !game::map::IsLandKind(game::map::Landscape::Get().KindAt(nb))) {
                 uint8_t other = game::map::Landscape::Get().LevelBytes()[nb];
                 if (!(other & 0xF0) && (other & 0x0F) > 0) {
                     game::map::Landscape::Get().LevelBytes()[nb]   = (uint8_t)((other & 0x0F) + 1);

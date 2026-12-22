@@ -21,6 +21,7 @@
 #include "game/EntityTaskList.hpp"
 #include "game/ai/AIMapCells.hpp"
 #include "game/CPlayerManager.hpp"
+#include "game/map/CellKind.hpp"
 
 using game::simulation::ObjectFlags;
 
@@ -97,20 +98,20 @@ bool CLandAnimal::StateLookup(unsigned cell)
 {
     AnimalKind *kind = (AnimalKind *)kindEntry;
     unsigned type = (unsigned)kind->landType - 1;
-    bool typeNibble = (((game::map::Landscape::Get().Dwords()[cell] >> 8) & 0xF0) == 0x10);   /* byte +1 of the cell entry: the type nibble (0xF0) */
+    const bool onGrass = game::map::IsInGroup(game::map::Landscape::Get().KindAt(cell), game::map::CellKind::Grass);
     if (type > 8)
-        return typeNibble;
+        return onGrass;
     switch (type) {
     case 0: case 1: case 2: case 3:      /* 0x41912A: the type nibble and the cell flag 4 clear */
-        return typeNibble && ((game::map::Landscape::Get().CellFlags()[cell] & 4) == 0);
+        return onGrass && ((game::map::Landscape::Get().CellFlags()[cell] & 4) == 0);
     case 4: case 5: case 6:              /* 0x419186: the type nibble only */
-        return typeNibble;
+        return onGrass;
     case 7:                              /* 0x419159: the cell flag bit 2 */
         return ((game::map::Landscape::Get().CellFlags()[cell] >> 2) & 1) != 0;
     case 8:                              /* 0x41916F: the inverted cell flag bit 2 */
         return (((~game::map::Landscape::Get().CellFlags()[cell]) >> 2) & 1) != 0;
     default:
-        return typeNibble;
+        return onGrass;
     }
 }
 

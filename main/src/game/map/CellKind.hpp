@@ -9,7 +9,7 @@ namespace game::map {
 /* The terrain kind of a cell: the byte at +1 of its record. The names are rough, from how the software renderer draws a
    whole area of one kind (one screenshot each); only Rock also has a use in the code (the geologists' target,
    MapCellIsRock, 0x508180). Water0 is the lightest water and Water7 the darkest. Shore is drawn as Beach and was not seen on
-   the 20 maps counted. LightWater0..3 look like Water0 when a whole area has them; they may be rivers. Other values may
+   the 20 maps counted. River0..3 look like Water0 when a whole area has them. Other values may
    exist. */
 enum class CellKind : uint8_t {
     Water0 = 0x00,
@@ -39,10 +39,10 @@ enum class CellKind : uint8_t {
     DesertGrassy = 0x41,
     Swamp = 0x50,
     SwampGrassy = 0x51,
-    LightWater0 = 0x60,
-    LightWater1 = 0x61,
-    LightWater2 = 0x62,
-    LightWater3 = 0x63,
+    River0 = 0x60,
+    River1 = 0x61,
+    River2 = 0x62,
+    River3 = 0x63,
     Snow = 0x80,
     SnowRocky = 0x81,
     Mud = 0x90,
@@ -53,6 +53,13 @@ enum class CellKind : uint8_t {
 inline bool IsLandKind(CellKind kind)
 {
     return static_cast<uint8_t>(kind) > static_cast<uint8_t>(CellKind::Shore);
+}
+
+/* the kinds come in groups of 16 (the high nibble): Water0, Grass, Rock, Beach, Desert, Swamp, River0, Snow and Mud are the
+   first kinds of the groups. Whether kind is in the group of first */
+inline bool IsInGroup(CellKind kind, CellKind first)
+{
+    return (static_cast<uint8_t>(kind) & 0xF0u) == (static_cast<uint8_t>(first) & 0xF0u);
 }
 
 } /* namespace game::map */

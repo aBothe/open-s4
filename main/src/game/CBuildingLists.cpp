@@ -39,6 +39,7 @@
 #include "game/map/CTiling.hpp"
 #include "game/map/Landscape.hpp"
 #include "game/CPlayerManager.hpp"
+#include "game/map/CellKind.hpp"
 
 using game::simulation::BuildingKind;
 
@@ -301,7 +302,7 @@ uint32_t CBuildingLists::SiteHeightError(int x, int y, int kind, int owner, int 
                 scratchMarks[i][by] = 0x64;
                 continue;
             }
-            if ((map[idx * 4 + 1] & 0xF0u) == 0x30u) {
+            if (game::map::IsInGroup(game::map::Landscape::Get().KindAt(idx), game::map::CellKind::Beach)) {
                 scratchMarks[i][by] = 0x64;
             }
         }
@@ -445,12 +446,11 @@ int32_t CBuildingLists::SiteFit427E30(int x, int y, int kind, int subIndex, int 
                 if ((flags[cell] & 0x5Fu) != 4u) {
                     return bit - 31;
                 }
-                const uint8_t kindByte = map[cell * 4 + 1];
-                if (kindByte == 0x15u) {
+                const game::map::CellKind kind = game::map::Landscape::Get().KindAt(cell);
+                if (kind == game::map::CellKind::GrassDark) {
                     return bit - 31;
                 }
-                const uint8_t hi = static_cast<uint8_t>(kindByte & 0xF0u);
-                if (!(hi == 0x10u || hi == 0x40u || hi == 0x90u || kindByte == 0x30u)) {
+                if (!(game::map::IsInGroup(kind, game::map::CellKind::Grass) || game::map::IsInGroup(kind, game::map::CellKind::Desert) || game::map::IsInGroup(kind, game::map::CellKind::Mud) || kind == game::map::CellKind::Beach)) {
                     return bit - 31;
                 }
             }
@@ -737,13 +737,13 @@ int32_t CBuildingLists::FindSite427610(int x, int y, int player, int kind, int m
                 if ((game::map::TileRecord::At(cellValue).OwningPlayer()) != static_cast<uint32_t>(ownerCheck)) {
                     return -1;
                 }
-                const uint8_t kb1 = game::map::Landscape::Get().Bytes()[4u * cellIdx + 1u];
-                if (kb1 != 0x11u) {
-                    if ((kb1 & 0xF0u) != 0x20u) {
+                const game::map::CellKind kind = game::map::Landscape::Get().KindAt(cellIdx);
+                if (kind != game::map::CellKind::GrassStony) {
+                    if (!game::map::IsInGroup(kind, game::map::CellKind::Rock)) {
                         return -1;
                     }
                 }
-                if (kb1 == 0x20u) {
+                if (kind == game::map::CellKind::Rock) {
                     continue;
                 }
                 /* 0x42792B..0x427949: the six blocking entries of 0x681E20 must not have the bit 1 of the cell */
@@ -794,18 +794,18 @@ int32_t CBuildingLists::FindSite427610(int x, int y, int player, int kind, int m
                 if ((game::map::TileRecord::At(cellValue).OwningPlayer()) != static_cast<uint32_t>(ownerCheck)) {
                     return -1;
                 }
-                const uint8_t kb1 = game::map::Landscape::Get().Bytes()[4u * cellIdx + 1u];
-                if (kb1 == 0x15u) {
+                const game::map::CellKind kind = game::map::Landscape::Get().KindAt(cellIdx);
+                if (kind == game::map::CellKind::GrassDark) {
                     return -1;
                 }
-                if ((kb1 & 0xF0u) == 0x30u) {
+                if (game::map::IsInGroup(kind, game::map::CellKind::Beach)) {
                     for (uint32_t p = 0x00681E20u; p < 0x00681E38u; p += 4u) {
                         if ((Peek8(Peek32(p) + static_cast<uint32_t>(reinterpret_cast<uintptr_t>(game::map::Landscape::Get().CellFlags())) + cellIdx) & 0x5Fu) != 0u) {
                             return -1;
                         }
                     }
                 }
-                const uint32_t bit = static_cast<uint32_t>(kb1) >> 4;
+                const uint32_t bit = static_cast<uint32_t>(kind) >> 4;
                 if ((tag & (1u << (bit & 31u))) == 0u) {
                     return -1;
                 }
@@ -1409,9 +1409,8 @@ uint32_t CBuildingLists::FindManakopterSite(int x, int y, int player)
     if (ux >= width || uy >= width) {
         return static_cast<uint32_t>(y);
     }
-    const uint8_t *cells = game::map::Landscape::Get().Bytes();
     const uint32_t centre = uy * width + ux;
-    if (cells[centre * 4u + 1u] <= 8u) {
+    if (!game::map::IsLandKind(game::map::Landscape::Get().KindAt(centre))) {
         return static_cast<uint32_t>(y);
     }
     const uint16_t *map1 = game::map::Landscape::Get().CellWords();

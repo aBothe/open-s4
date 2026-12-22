@@ -29,6 +29,7 @@
 #include "game/CObjectList.hpp"
 #include "game/objects/ObjectKind.hpp"
 #include "game/CGameType.hpp"
+#include "game/map/CellKind.hpp"
 
 using game::simulation::CObjectList;
 
@@ -172,8 +173,7 @@ void CAnimalManager::PlaceNearObjects(int kind, int x, int y)
     int mx = x1 + (x2 - x1) / 2;
     int my = y1 + (y2 - y1) / 2;
     int cell = W * my + mx;
-    uint8_t *terrain = game::map::Landscape::Get().Bytes(); /* the map's cells */
-    if (CellIsFree(cell) && (terrain[cell * 4 + 1] & 0xF0) == 0x10 && (game::map::Landscape::Get().CellFlags()[cell] & 5) == 0 &&
+    if (CellIsFree(cell) && game::map::IsInGroup(game::map::Landscape::Get().KindAt(cell), game::map::CellKind::Grass) && (game::map::Landscape::Get().CellFlags()[cell] & 5) == 0 &&
         ::game::map::Landscape::Get().CellWords()[cell] == 0)
         PlaceAnimal(mx, my, kind);
 }

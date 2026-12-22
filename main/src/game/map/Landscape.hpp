@@ -36,6 +36,12 @@ public:
         return *reinterpret_cast<MapCell *const *>(0x006829A0);
     }
 
+    /* the terrain kind of a cell */
+    CellKind KindAt(uint32_t cell) const
+    {
+        return Cells()[cell].kind;
+    }
+
     /* the same array as bytes (record * 4 + byte) and as dwords (one per cell) */
     uint8_t *Bytes() const
     {

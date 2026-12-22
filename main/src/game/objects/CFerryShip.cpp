@@ -13,6 +13,7 @@
 #include "game/objects/DrawRecordConstants.hpp"
 #include "game/map/Landscape.hpp"
 #include "game/objects/DrawRecordConstants.hpp"
+#include "game/map/CellKind.hpp"
 
 using game::simulation::ObjectFlags;
 
@@ -181,7 +182,6 @@ int32_t CFerryShip::SearchNeighbourCells(int32_t *outX, int32_t *outY)
     int32_t best = static_cast<int32_t>(index + 1u);
     const uint16_t count = *reinterpret_cast<const uint16_t *>(0x0066E5BEu + 4u * index);
     const uint32_t width = static_cast<uint32_t>(game::map::Landscape::Get().Size());
-    const uint8_t *const cells = game::map::Landscape::Get().Bytes();
     const int32_t packed = static_cast<int>(pos);
     const int32_t x0 = static_cast<int32_t>(static_cast<uint32_t>(packed) & 0xFFFFu);
     const int32_t y0 = packed >> 16;
@@ -193,7 +193,7 @@ int32_t CFerryShip::SearchNeighbourCells(int32_t *outX, int32_t *outY)
         if (static_cast<uint32_t>(sx) >= width || static_cast<uint32_t>(sy) >= width)
             continue;
         const uint32_t cell = static_cast<uint32_t>(sy) * width + static_cast<uint32_t>(sx);
-        if (cells[cell * 4u + 1u] <= 8)
+        if (!game::map::IsLandKind(game::map::Landscape::Get().KindAt(cell)))
             continue;
         const int32_t d = game::map::HexDistance(sx - x0, sy - y0);
         if (d < best) {
