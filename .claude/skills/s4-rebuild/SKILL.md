@@ -8,7 +8,7 @@ allowed-tools: Agent
 
 Project: this repository, `Exe\decomp\rebuild\` in the game folder (the game is two levels up: `..\..\S4_Main.exe`;
 paths below starting with `Exe\`, `Config\` or `Log\` are relative to the game folder, the others to the repository).
-Read `README.md` first ("Source files": the layout and where each file's details are). The bugs found so far are in `BUGS.md`.
+Read `README.md` first ("Source files": the layout and where each file's details are; "Documentation": the other documents). The bugs found so far are in `BUGS.md`.
 
 ## Agents
 Agents (the Agent tool) may always be used with this skill, without asking first. Tell an agent to report only (no edits,
@@ -158,7 +158,7 @@ helper structs in a `.cpp` file.
 subsystem (the functions it calls that are part of the same work: a file lookup's helpers, a Lua command's
 handler lists, a check's sub-check), rewrite those in the same change, one after the other, each with its hook.
 Stop only at a function that is outside the subsystem or that is part of the external API (the Lua C API, BaseLib's
-imports, the GUI and graphics engines), and list those as the boundary in the README row. Do not leave a rewritten
+imports, the GUI and graphics engines), and list those as the boundary in the header comment of the source file. Do not leave a rewritten
 function calling a nested original that could be rewritten.
 
 1. **Analyse.** Tools in `Exe\decomp\rebuild\tools\` (Python needs `pefile`, `capstone`; run with `-I`):
@@ -217,7 +217,7 @@ et\`.
    Then check the stack cleanup of all hooks: `tools\checkrets.py S4_Main.exe build\S4Rebuild.dll` (must report 0 mismatches).
    If zig is not on PATH, set `PYTHON` to a Python that has `ziglang`, `pefile` and `capstone`.
 5. **Install and test:** copy `build\S4Rebuild.dll` next to `S4_Main.exe` and follow "Testing rules" below.
-6. **Document:** README layout table, and the bug list (below).
+6. **Document:** the header comment of the source file; open items in `docs/open-points.md`; the bug list (below).
 
 ## Porting methodology: checks before a function is written
 - Confirm the start address. A window that begins mid-instruction gives a wrong listing: step back to the previous
@@ -371,7 +371,7 @@ Pitfalls of the test scripts:
 - PowerShell variable names ignore case: `$s` overwrites `$S`.
 - Build from PowerShell (`cmd /c .\build.cmd`); from the Bash tool it silently does nothing. After each run
   check "N of N rebuilt functions installed" in `Exe\S4Rebuild.log`.
-- The pink water with hardware landscape rendering happens in the original too (README, "Known issue").
+- The pink water with hardware landscape rendering happens in the original too (docs/known-issues.md).
 
 ## MSVC6 ABI in C++ (`src\msvc6.h`, `src\s4.h`)
 - Compiled with `zig clang --target=i686-pc-windows-msvc -fno-exceptions -fno-rtti`, linked with zig's MinGW tools;
@@ -401,7 +401,7 @@ Whenever analysis shows a bug, quirk, dead code or misleading message in the ori
    (number, function and address, finding, `kept` / `fixed` / `not rebuilt`). Verify claims against the
    binary (strings with `findstr.py`, references with `Xrefs.java`) before writing them down.
 3. Mention new findings in the reply to the user.
-Differences introduced by the rebuild itself go in the paragraph below that table, not in the bug list.
+Differences introduced by the rebuild itself go in `docs/rebuild-differences.md`, not in the bug list.
 
 ## Addresses and offsets: use the known symbol, not the raw number
 - Before writing a raw game address (`GAME_VAR(..., 0x009A4134)`, a call target, a table base) or a raw field offset

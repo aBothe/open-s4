@@ -190,7 +190,7 @@ If a test fails: skip half of your new hooks and run again, until you find the b
 disassembly line by line.
 
 ## Step 5: document, commit, push
-- README layout table: add the new file or function. A bug of the original: keep it, comment it
+- Document the function in the header comment of its source file. A bug of the original: keep it, comment it
   `/* bug of the original kept: ... */` and add a row to `BUGS.md`.
 - Commit only when built, checked, tested and documented. Add your own files by name, not `git add -A`:
   the working tree may hold the user's uncommitted changes. Never commit anything from `Save\`.
