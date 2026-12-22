@@ -5,6 +5,7 @@
    Not rebuilt yet (original code): slot 3 (0x438BF0), slot 19 (0x438B00), slot 22
    (0x439140), the stream constructor (0x438920). */
 #include "s4.h"
+#include "game/objects/CBuilding.hpp"
 #include "msvc6.h"
 #include "game/roles/buildings/CSimpleBuildingRole.hpp"
 #include "game/roles/buildings/BuildingConstants.hpp"
@@ -31,14 +32,14 @@ namespace buildings {
    group, the byte at out+0x2CB); the base's 0x429930 (the out block and the group); then, when byte +0x1D is 1 and the
    object's word +0x0C is 0x1B, the object-image record (0x4544B0) of the target object at out+0xC8. The out block's layout
    is not named yet. */
-void CSimpleBuildingRole::Slot5(game::simulation::ObjectBase *obj, uintptr_t *out)
+void game::roles::buildings::CSimpleBuildingRole::StepAndDraw(game::simulation::CBuilding &building, game::roles::BuildingDrawRecord &record)
 {
-    DrawBuilding(obj, out);
-    const uint32_t player = obj->byte20 >> 4;
-    StorePlayerColour(out, player);
-    StoreBaseImages(out, player);
-    if (obj->buildingKind == BuildingKind::Healerhut)
-        StoreTargetImage(reinterpret_cast<uint8_t *>(out) + 0xC8);
+    DrawBuilding(building, record);
+    const uint32_t player = building.OwnerPlayer();
+    StorePlayerColour(record, player);
+    StoreBaseImages(record, player);
+    if (building.buildingKind == BuildingKind::Healerhut)
+        StoreTargetImage(record.targets[0]);
 }
 
 /* 0x438A70 (thiscall, one argument: the object; ret 4): virtual slot 6, the start. The base step (0x42A160) on the object;
@@ -221,9 +222,10 @@ CC_THISCALL uint32_t S4R_CSimpleBuildingRole_ReturnZeroSlot14(game::roles::build
     return result;
 }
 
-CC_THISCALL void S4R_CSimpleBuildingRole_Slot5(game::roles::buildings::CSimpleBuildingRole *self, game::simulation::ObjectBase *obj, uintptr_t *out)
+CC_THISCALL void S4R_CSimpleBuildingRole_StepAndDraw(game::roles::buildings::CSimpleBuildingRole *self, game::simulation::CBuilding *building,
+    game::roles::BuildingDrawRecord *record)
 {
-    self->Slot5(obj, out);
+    self->StepAndDraw(*building, *record);
     S4R_NO_TAIL_JUMP();
 }
 

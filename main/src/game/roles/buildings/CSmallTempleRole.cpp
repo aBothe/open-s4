@@ -1,8 +1,9 @@
 /* CSmallTempleRole.cpp - CSmallTempleRole (CSmallTempleRole.hpp): 0x4257E0 (TypeId), 0x4257D0 (Kind), 0x4394D0 (Dump),
    0x425820 (ScalarDeleting), 0x439550 (SetEntry), 0x439C40 (SetFlag10), 0x4257F0, 0x425800, 0x4257A0, 0x4257B0,
-   0x4257C0, 0x425810 (the constant, the field and the empty slots), 0x439970 (Slot5) and 0x439590 (Slot6).
+   0x4257C0, 0x425810 (the constant, the field and the empty slots), 0x439970 (StepAndDraw) and 0x439590 (Slot6).
    Not rebuilt: 0x439810, 0x4396B0, 0x439AB0 (see the header), the stream constructor 0x439440. */
 #include "s4.h"
+#include "game/objects/CBuilding.hpp"
 #include "msvc6_stream.h"
 #include "msvc6.h"
 #include "game/EntityConstants.hpp"
@@ -146,20 +147,16 @@ uint32_t ReadDwordAt(const uint8_t *p)
 }
 
 /* 0x439970 (thiscall, two arguments: the object and the out block; ret 8): virtual slot 5 (see the header) */
-void CSmallTempleRole::Slot5(game::simulation::ObjectBase *obj, uintptr_t *out)
+void game::roles::buildings::CSmallTempleRole::StepAndDraw(game::simulation::CBuilding &building, game::roles::BuildingDrawRecord &record)
 {
-    RunBaseStep(obj);                                   /* virtual slot 4 on the object */
-    uint8_t *block = reinterpret_cast<uint8_t *>(out);
-    StoreBuildingImage(obj, out, obj->type);            /* 0x586370: the kind is the object's tribe nibble, the job its word +0x0C */
-    const uint32_t owner = obj->OwnerPlayer();
-    StorePlayerColour(block, owner);                    /* the colour of the owner at +0x2CB */
-    StoreLevelImage(resources::CGfxManager::Current(), *this, out); /* 0x586770 when the level is set */
-    StoreBaseImages(out, owner);                        /* 0x429930 */
-    if (byte1D == 1)
-        StoreTargetImage(block + 0xC8);
-    game::simulation::CPile *pile = static_cast<game::simulation::CPile *>(CObjectList::Instance()[word17C]);
-    if (pile->byte49 == 1)
-        pile->WriteImageRecord(reinterpret_cast<int32_t *>(block + 0x218)); /* 0x41A2A0 */
+    DrawBuilding(building, record);
+    const uint32_t player = building.OwnerPlayer();
+    StorePlayerColour(record, player);
+    StoreLevelImage(record);
+    StoreBaseImages(record, player);
+    StoreTargetImage(record.targets[0]);
+    game::roles::BuildingDrawRecord::PileImage *next = record.piles;
+    AddObjectRecord(word17C, next);
 }
 
 /* 0x439590 (thiscall, one argument: the object; ret 4): virtual slot 6 (see the header) */
@@ -282,9 +279,10 @@ CC_THISCALL void S4R_CSmallTempleRole_NoOp23(game::roles::buildings::CSmallTempl
     S4R_NO_TAIL_JUMP();
 }
 
-CC_THISCALL void S4R_CSmallTempleRole_Slot5(game::roles::buildings::CSmallTempleRole *self, game::simulation::ObjectBase *obj, uintptr_t *out)
+CC_THISCALL void S4R_CSmallTempleRole_StepAndDraw(game::roles::buildings::CSmallTempleRole *self, game::simulation::CBuilding *building,
+    game::roles::BuildingDrawRecord *record)
 {
-    self->Slot5(obj, out);
+    self->StepAndDraw(*building, *record);
     S4R_NO_TAIL_JUMP();
 }
 

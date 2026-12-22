@@ -16,6 +16,12 @@
 /* CSmallTempleRole.cpp */
 
 namespace game {
+namespace simulation {
+class CBuilding;
+}
+}
+
+namespace game {
 namespace roles {
 namespace buildings {
 
@@ -28,7 +34,7 @@ public:
        the out block: the base step, the building image (0x586370) with the object's tribe and word +0x0C, the player's colour
        at +0x2CB, the level image (0x586770) at +0x68..+0x74 when the level is set, the base images (0x429930), the target's
        image at +0xC8 when byte +0x1D is 1, and the pile record at +0x218 when the object at word +0x17C is a pile with byte +0x49 1. */
-    void Slot5(game::simulation::ObjectBase *obj, uintptr_t *out);
+    void StepAndDraw(game::simulation::CBuilding &building, game::roles::BuildingDrawRecord &record);
 
     /* 0x439590 (thiscall, one argument: the object; ret 4): virtual slot 6, the setup of the piles of the temple: the base init
        (0x42A160), then the active flag and dword +0x180 and word +0x17C are cleared; for each of the entry's records (count
@@ -106,7 +112,7 @@ int CC_THISCALL S4R_CSmallTempleRole_ReturnZero13(game::roles::buildings::CSmall
 int CC_THISCALL S4R_CSmallTempleRole_Word17C(game::roles::buildings::CSmallTempleRole *self, int unused);
 void CC_THISCALL S4R_CSmallTempleRole_NoOp17(game::roles::buildings::CSmallTempleRole *self, int unused);
 void CC_THISCALL S4R_CSmallTempleRole_NoOp23(game::roles::buildings::CSmallTempleRole *self, int a, int b);
-void CC_THISCALL S4R_CSmallTempleRole_Slot5(game::roles::buildings::CSmallTempleRole *self, game::simulation::ObjectBase *obj, uintptr_t *out); /* 0x439970 */
+void CC_THISCALL S4R_CSmallTempleRole_StepAndDraw(game::roles::buildings::CSmallTempleRole *self, game::simulation::CBuilding *building, game::roles::BuildingDrawRecord *record); /* 0x439970 */
 void CC_THISCALL S4R_CSmallTempleRole_Slot6(game::roles::buildings::CSmallTempleRole *self, game::simulation::ObjectBase *obj); /* 0x439590 */
 
 #endif

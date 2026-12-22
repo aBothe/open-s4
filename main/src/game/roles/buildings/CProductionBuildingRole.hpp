@@ -17,13 +17,19 @@
 /* CProductionBuildingRole.cpp */
 
 namespace game {
+namespace simulation {
+class CBuilding;
+}
+}
+
+namespace game {
 namespace roles {
 namespace buildings {
 
 class CProductionBuildingRole : public IBuildingRole {
 public:
     /* 0x436B90 (thiscall, two arguments: the object and the out block; ret 8): virtual slot 5. See the .cpp */
-    void Slot5(game::simulation::ObjectBase *obj, uintptr_t *out);
+    void StepAndDraw(game::simulation::CBuilding &building, game::roles::BuildingDrawRecord &record);
 
     /* 0x436370 (thiscall, one argument: the object; ret 4): virtual slot 6, the setup of the production building (see the .cpp) */
     void Slot6(game::simulation::ObjectBase *obj);
@@ -130,7 +136,7 @@ void CC_THISCALL S4R_CProductionBuildingRole_SetListMarks(game::roles::buildings
 uint8_t CC_THISCALL S4R_CProductionBuildingRole_ReturnTrueSlot10(game::roles::buildings::CProductionBuildingRole *self);
 uint8_t CC_THISCALL S4R_CProductionBuildingRole_ReturnTrueSlot11(game::roles::buildings::CProductionBuildingRole *self);
 void CC_THISCALL S4R_CProductionBuildingRole_Slot6(game::roles::buildings::CProductionBuildingRole *self, game::simulation::ObjectBase *obj); /* 0x436370 */
-void CC_THISCALL S4R_CProductionBuildingRole_Slot5(game::roles::buildings::CProductionBuildingRole *self, game::simulation::ObjectBase *obj, uintptr_t *out);
+void CC_THISCALL S4R_CProductionBuildingRole_StepAndDraw(game::roles::buildings::CProductionBuildingRole *self, game::simulation::CBuilding *building, game::roles::BuildingDrawRecord *record);
 void CC_THISCALL S4R_CProductionBuildingRole_NoOpSlot17(game::roles::buildings::CProductionBuildingRole *self, int unused);
 void CC_THISCALL S4R_CProductionBuildingRole_NoOpSlot23(game::roles::buildings::CProductionBuildingRole *self, int a, int b);
 int CC_THISCALL S4R_CProductionBuildingRole_ReturnFourSlot28(game::roles::buildings::CProductionBuildingRole *self);

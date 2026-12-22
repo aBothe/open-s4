@@ -21,40 +21,25 @@ inline void GetBuildingImage(resources::CGfxManager *gfx, void *out, uint32_t ki
                             static_cast<int>(kind), job, flags, reinterpret_cast<unsigned *>(jobs));
 }
 
-/* the level image (0x586770) of a role whose level (byte +0x164) is set: the image goes to the out block at +0x68 and +0x6C,
-   the words at +0x168 and +0x16A (sign-extended) to +0x70 and +0x74. The out block's layout is not named yet. */
-inline void StoreLevelImage(resources::CGfxManager *gfx, const game::roles::IBuildingRole &role, uintptr_t *out)
-{
-    if (role.level == 0)
-        return;
-    uintptr_t image[2] = {0, 0};
-    S4R_GfxGetResourceImage(gfx, image, role.level, 0, role.cycle);
-    uint8_t *block = reinterpret_cast<uint8_t *>(out);
-    *reinterpret_cast<uintptr_t *>(block + 0x68) = image[0];
-    *reinterpret_cast<uintptr_t *>(block + 0x6C) = image[1];
-    *reinterpret_cast<int32_t *>(block + 0x70) = static_cast<int32_t>(static_cast<int16_t>(role.word168));
-    *reinterpret_cast<int32_t *>(block + 0x74) = static_cast<int32_t>(static_cast<int16_t>(role.word16A));
-}
-
 /* the record (0x41A2A0, one stack argument: the record pointer) of one object, by its index in CObjectList: when the
-   object's byte +0x49 is 1 it gets a record at the pointer, which then moves 0x10 bytes on */
-inline void AddObjectRecord(uint16_t id, uint8_t *&record)
+   object's byte +0x49 is 1 it gets the next pile image of the draw record */
+inline void AddObjectRecord(uint16_t id, game::roles::BuildingDrawRecord::PileImage *&next)
 {
     game::simulation::ObjectBase *object = game::simulation::CObjectList::Instance()[id];
     if (static_cast<const game::simulation::CPile *>(object)->byte49 == 1) {
-        static_cast<game::simulation::CPile *>(object)->WriteImageRecord(reinterpret_cast<int32_t *>(record)); /* 0x41A2A0: the object is this */
-        record += 0x10;
+        static_cast<game::simulation::CPile *>(object)->WriteImageRecord(next->words); /* 0x41A2A0: the object is this */
+        ++next;
     }
 }
 
 /* the records of the listed objects (ids are words) */
-inline void AddListedRecords(const uint16_t *begin, const uint16_t *end, uint8_t *&record)
+inline void AddListedRecords(const uint16_t *begin, const uint16_t *end, game::roles::BuildingDrawRecord::PileImage *&next)
 {
     if (begin == nullptr)
         return;
     const int32_t count = static_cast<int32_t>(end - begin);
     for (int32_t i = 0; i < count; ++i)
-        AddObjectRecord(begin[i], record);
+        AddObjectRecord(begin[i], next);
 }
 
 /* the common first step of the buildings' slot 6 (0x42A160: thiscall, the role, one argument: the object; ret 4; not rebuilt) */

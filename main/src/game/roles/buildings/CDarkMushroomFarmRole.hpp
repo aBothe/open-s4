@@ -16,6 +16,12 @@
 /* CDarkMushroomFarmRole.cpp */
 
 namespace game {
+namespace simulation {
+class CBuilding;
+}
+}
+
+namespace game {
 namespace roles {
 namespace buildings {
 
@@ -56,7 +62,7 @@ public:
        word0C (w); the table entry of index 83 * a + w (848 bytes each, from 0x68CFB0) goes to +0x178 (in pad178, its name is
        not known), then +0x17C takes GfxBuildingFrames(gfx, a, the role's dword at +0xC8). The +0xC8 field is not named yet. */
     /* 0x42E120 (thiscall, two arguments: the object and the out block; ret 8): virtual slot 5. See the .cpp */
-    void Slot5(game::simulation::ObjectBase *obj, uintptr_t *out);
+    void StepAndDraw(game::simulation::CBuilding &building, game::roles::BuildingDrawRecord &record);
 
     /* 0x42DE70 (thiscall, one argument: the object; ret 4): virtual slot 3, the state machine of the farm (the states are
        the active byte 1 to 5; any other value logs the unknown update). See the .cpp */
@@ -99,7 +105,7 @@ static_assert(offsetof(CDarkMushroomFarmRole, words180) == 0x180, "words180");
 /* the hook entries (thiscall) */
 void CC_THISCALL S4R_CDarkMushroomFarmRole_Slot3(game::roles::buildings::CDarkMushroomFarmRole *self, game::simulation::ObjectBase *obj); /* 0x42DE70 */
 void CC_THISCALL S4R_CDarkMushroomFarmRole_Slot6(game::roles::buildings::CDarkMushroomFarmRole *self, game::simulation::ObjectBase *obj); /* 0x42DD70 */
-void CC_THISCALL S4R_CDarkMushroomFarmRole_Slot5(game::roles::buildings::CDarkMushroomFarmRole *self, game::simulation::ObjectBase *obj, uintptr_t *out); /* 0x42E120 */
+void CC_THISCALL S4R_CDarkMushroomFarmRole_StepAndDraw(game::roles::buildings::CDarkMushroomFarmRole *self, game::simulation::CBuilding *building, game::roles::BuildingDrawRecord *record); /* 0x42E120 */
 void CC_THISCALL S4R_CDarkMushroomFarmRole_Dump(game::roles::buildings::CDarkMushroomFarmRole *self, void *stream);
 game::roles::IBuildingRole *CC_THISCALL S4R_CDarkMushroomFarmRole_ScalarDeleting(game::roles::buildings::CDarkMushroomFarmRole *self, unsigned flags);
 void CC_THISCALL S4R_CDarkMushroomFarmRole_DestructorBody(game::roles::buildings::CDarkMushroomFarmRole *self);

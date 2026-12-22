@@ -4,6 +4,7 @@
    Also rebuilt: slot 1 0x431630 (Dump), slot 5 0x431A10. Not rebuilt (original code): slot 3 0x4317F0, slot 6 0x431780, slot 17 0x431AA0,
    slot 19 0x4317E0, slot 22 0x431A90 (see the header). */
 #include "s4.h"
+#include "game/objects/CBuilding.hpp"
 #include "msvc6.h"
 #include "game/objects/ObjectBase.hpp"
 #include "game/roles/IBuildingRole.hpp"
@@ -201,11 +202,11 @@ CC_THISCALL void S4R_CManakopterHallRole_Setup(game::roles::buildings::CManakopt
 }
 
 /* 0x431A10 (thiscall, two arguments: the object, the out block; ret 8): virtual slot 5 (see the header) */
-void game::roles::buildings::CManakopterHallRole::Slot5(game::simulation::ObjectBase *obj, void *out)
+void game::roles::buildings::CManakopterHallRole::StepAndDraw(game::simulation::CBuilding &building, game::roles::BuildingDrawRecord &record)
 {
     soundSlots[5].rate = 3;
     soundSlots[6].rate = 3;
-    RunBaseStep(obj);
+    RunBaseStep(building);
     if (active == 3) {
         jobs[3].job = soundSlots[3].job;
         jobs[3].counter = field194;
@@ -216,12 +217,13 @@ void game::roles::buildings::CManakopterHallRole::Slot5(game::simulation::Object
     }
     jobs[0].job = soundSlots[0].job;
     jobs[0].counter = field17C;
-    StoreBuildingImage(obj, out, obj->type);
+    StoreBuildingImage(building, record, building.type);
 }
 
-CC_THISCALL void S4R_CManakopterHallRole_Slot5(game::roles::buildings::CManakopterHallRole *self, game::simulation::ObjectBase *obj, void *out)
+CC_THISCALL void S4R_CManakopterHallRole_StepAndDraw(game::roles::buildings::CManakopterHallRole *self, game::simulation::CBuilding *building,
+    game::roles::BuildingDrawRecord *record)
 {
-    self->Slot5(obj, out);
+    self->StepAndDraw(*building, *record);
     S4R_NO_TAIL_JUMP();
 }
 

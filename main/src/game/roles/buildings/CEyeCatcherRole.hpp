@@ -68,7 +68,7 @@ public:
     /* 0x42FAA0 (thiscall, two arguments: the object and the out block; ret 8): virtual slot 5. The base step (slot 4) on the
        object, the building image into the out block (0x586370), then, when the level is set, the level's resource image
        (0x586770) into the out block at +0x68 and +0x6C and the words at +0x168 and +0x16A into +0x70 and +0x74 */
-    void Slot5(game::simulation::ObjectBase *object, uintptr_t *out);
+    void StepAndDraw(game::simulation::CBuilding &building, game::roles::BuildingDrawRecord &record);
 
     /* 0x42FA60 (thiscall, one argument: the object; ret 4): virtual slot 6. Calls 0x42A160 with the object, then, when bit 9 of the
        object's word at +0x14 is set, calls the role's own slot 22 with the object and 0 */
@@ -98,7 +98,7 @@ uint8_t CC_THISCALL S4R_CEyeCatcherRole_ReturnFalseSlot13(game::roles::buildings
 uint8_t CC_THISCALL S4R_CEyeCatcherRole_ReturnFalseSlot14(game::roles::buildings::CEyeCatcherRole *self, int unused);
 void CC_THISCALL S4R_CEyeCatcherRole_NoOpSlot17(game::roles::buildings::CEyeCatcherRole *self, int unused);
 void CC_THISCALL S4R_CEyeCatcherRole_NoOpSlot23(game::roles::buildings::CEyeCatcherRole *self, int a, int b);
-void CC_THISCALL S4R_CEyeCatcherRole_Slot5(game::roles::buildings::CEyeCatcherRole *self, game::simulation::ObjectBase *object, uintptr_t *out);
+void CC_THISCALL S4R_CEyeCatcherRole_StepAndDraw(game::roles::buildings::CEyeCatcherRole *self, game::simulation::CBuilding *building, game::roles::BuildingDrawRecord *record);
 void CC_THISCALL S4R_CEyeCatcherRole_Slot6(game::roles::buildings::CEyeCatcherRole *self, game::simulation::ObjectBase *object);
 
 #endif

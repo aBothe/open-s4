@@ -34,20 +34,18 @@ namespace buildings {
    zero); the base's 0x429930; when the role's byte +0x1D is 1, the record 0x4544B0 for the target (targetId) at
    out+0xC8 + 16 * (the signed byte +0x1DC of the table entry); then the listed ids (the vector begin and end), one record each
    at out+0x218. */
-void CWorkshopBuildingRole::Slot5(game::simulation::ObjectBase *obj, uintptr_t *out)
+void game::roles::buildings::CWorkshopBuildingRole::StepAndDraw(game::simulation::CBuilding &building, game::roles::BuildingDrawRecord &record)
 {
-    RunBaseStep(obj);
-    StoreBuildingImage(obj, out, static_cast<game::simulation::CBuilding *>(obj)->buildingType);
-    const uint32_t player = obj->byte20 >> 4;
-    StorePlayerColour(out, player);
-    StoreLevelImage(resources::CGfxManager::Current(), *this, out);
-    StoreBaseImages(out, player);
-    if (byte1D == 1) { /* the table entry is read only then; its signed byte +0x1DC picks the 16-byte place */
-        const int offset = static_cast<int8_t>(reinterpret_cast<const uint8_t *>(tableEntry)[0x1DC]) * 16;
-        StoreTargetImage(reinterpret_cast<uint8_t *>(out) + 0xC8 + offset);
-    }
-    uint8_t *record = reinterpret_cast<uint8_t *>(out) + 0x218;
-    AddListedRecords(ids, idsEnd, record);
+    RunBaseStep(building);
+    StoreBuildingImage(building, record, building.buildingType);   /* the byte +0x44, not the word +0x0C */
+    const uint32_t player = building.OwnerPlayer();
+    StorePlayerColour(record, player);
+    StoreLevelImage(record);
+    StoreBaseImages(record, player);
+    if (byte1D == 1) /* the table entry is read only then; its signed byte +0x1DC picks the place */
+        StoreTargetImage(*(record.targets + static_cast<int8_t>(reinterpret_cast<const uint8_t *>(tableEntry)[0x1DC])));
+    game::roles::BuildingDrawRecord::PileImage *next = record.piles;
+    AddListedRecords(ids, idsEnd, next);
 }
 
 /* 0x4429A0 (thiscall, no arguments; ret 0): the destructor body */
@@ -333,9 +331,10 @@ CC_THISCALL void S4R_CWorkshopBuildingRole_Slot6(game::roles::buildings::CWorksh
     S4R_NO_TAIL_JUMP();
 }
 
-CC_THISCALL void S4R_CWorkshopBuildingRole_Slot5(game::roles::buildings::CWorkshopBuildingRole *self, game::simulation::ObjectBase *obj, uintptr_t *out)
+CC_THISCALL void S4R_CWorkshopBuildingRole_StepAndDraw(game::roles::buildings::CWorkshopBuildingRole *self, game::simulation::CBuilding *building,
+    game::roles::BuildingDrawRecord *record)
 {
-    self->Slot5(obj, out);
+    self->StepAndDraw(*building, *record);
     S4R_NO_TAIL_JUMP();
 }
 

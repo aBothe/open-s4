@@ -1,5 +1,5 @@
 /* CBigTempleRole.cpp - CBigTempleRole (CBigTempleRole.hpp): 0x41E760 (TypeId), 0x41E750 (Kind), 0x41E7D0 (Dump),
-   0x41E7A0 (ScalarDeleting), 0x41E8C0 (RunState), 0x41E9E0 (Animate), 0x41E870 (Start), 0x41E830 (SetEntry),
+   0x41E7A0 (ScalarDeleting), 0x41E8C0 (RunState), 0x41E9E0 (StepAndDraw), 0x41E870 (Start), 0x41E830 (SetEntry),
    0x41E970 (StartPlacement), 0x41E770, 0x41E780, 0x41E720, 0x41E730, 0x41E740, 0x41E790 (the constant and empty slots).
    Not rebuilt: 0x41EA20 (slot 22, an SEH frame), the stream constructor 0x41E690, the factory 0x425075. */
 #include "game/objects/CBuilding.hpp"
@@ -116,9 +116,9 @@ void CBigTempleRole::RunState(game::simulation::ObjectBase *obj)
 }
 
 /* 0x41E9E0 (thiscall, two arguments: the object and a value; ret 8): virtual slot 5 */
-void CBigTempleRole::Animate(game::simulation::ObjectBase *obj, int value)
+void game::roles::buildings::CBigTempleRole::StepAndDraw(game::simulation::CBuilding &building, game::roles::BuildingDrawRecord &record)
 {
-    DrawBuilding(obj, reinterpret_cast<void *>(static_cast<uintptr_t>(value)));
+    DrawBuilding(building, record);
 }
 
 /* 0x41E870 (thiscall, one argument: the object; ret 4): virtual slot 6 */
@@ -237,9 +237,10 @@ CC_THISCALL void S4R_CBigTempleRole_RunState(game::roles::buildings::CBigTempleR
     S4R_NO_TAIL_JUMP();
 }
 
-CC_THISCALL void S4R_CBigTempleRole_Animate(game::roles::buildings::CBigTempleRole *self, game::simulation::ObjectBase *obj, int value)
+CC_THISCALL void S4R_CBigTempleRole_StepAndDraw(game::roles::buildings::CBigTempleRole *self, game::simulation::CBuilding *building,
+    game::roles::BuildingDrawRecord *record)
 {
-    self->Animate(obj, value);
+    self->StepAndDraw(*building, *record);
     S4R_NO_TAIL_JUMP();
 }
 

@@ -137,11 +137,11 @@ int CStorageBuildingRole::KindSlot28()
    the flags 1, the role's job counters at +0x4C); then, for each id of the id vector (+0x1B0 to +0x1B4, 16-bit ids), the object
    of CObjectList at that index, when its byte +0x49 is 1, gets its record (0x41A2A0, the record pointer, then 0x10 more
    bytes) from +0x218 of the out block onward. The byte +0x49 and the out block's layout are not named yet. */
-void CStorageBuildingRole::Slot5(game::simulation::ObjectBase *obj, uintptr_t *out)
+void game::roles::buildings::CStorageBuildingRole::StepAndDraw(game::simulation::CBuilding &building, game::roles::BuildingDrawRecord &record)
 {
-    DrawBuilding(obj, out);
-    uint8_t *record = reinterpret_cast<uint8_t *>(out) + STORAGE_RECORDS;
-    AddListedRecords(ids, idsEnd, record);
+    DrawBuilding(building, record);
+    game::roles::BuildingDrawRecord::PileImage *next = record.piles;
+    AddListedRecords(ids, idsEnd, next);
 }
 
 /* 0x43A2C0 (thiscall, one argument: the object; ret 4): virtual slot 7. Sets the footprint record (see the header); then the
@@ -350,9 +350,10 @@ CC_THISCALL int S4R_CStorageBuildingRole_KindSlot28(game::roles::buildings::CSto
     return r;
 }
 
-CC_THISCALL void S4R_CStorageBuildingRole_Slot5(game::roles::buildings::CStorageBuildingRole *self, game::simulation::ObjectBase *obj, uintptr_t *out)
+CC_THISCALL void S4R_CStorageBuildingRole_StepAndDraw(game::roles::buildings::CStorageBuildingRole *self, game::simulation::CBuilding *building,
+    game::roles::BuildingDrawRecord *record)
 {
-    self->Slot5(obj, out);
+    self->StepAndDraw(*building, *record);
     S4R_NO_TAIL_JUMP();
 }
 

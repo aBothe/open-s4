@@ -3,6 +3,8 @@
    0x41D6D0 (slot 23), 0x41D690 (slot 28), 0x41D920 (slot 7, the footprint lookup), 0x41D850 (slot 1, the dump).
    Not rebuilt: see the header. */
 #include "s4.h"
+#include "game/objects/CBuilding.hpp"
+#include "game/roles/buildings/BuildingConstants.hpp"
 #include "msvc6.h"
 #include "game/EntityConstants.hpp"
 #include "game/roles/buildings/CBarrackRole.hpp"
@@ -224,24 +226,16 @@ CC_THISCALL void S4R_CBarrackRole_SelectFootprint(game::roles::buildings::CBarra
 }
 
 /* 0x41E030 (thiscall, two arguments: the object, the out block; ret 8): virtual slot 5 (see the header) */
-void game::roles::buildings::CBarrackRole::Slot5(game::simulation::ObjectBase *obj, void *out)
+void game::roles::buildings::CBarrackRole::StepAndDraw(game::simulation::CBuilding &building, game::roles::BuildingDrawRecord &record)
 {
-    RunBaseStep(obj);
-    StoreBuildingImage(obj, out, obj->type);
-
-    /* the pile records: the ids of the vector, the cursor starts at out + 0x218 and moves 16 bytes per written record */
-    uint8_t *cursor = static_cast<uint8_t *>(out) + 0x218;
-    for (uint32_t i = 0; ids != nullptr && i < static_cast<uint32_t>(idsEnd - ids); ++i) {
-        game::simulation::CPile *pile = reinterpret_cast<game::simulation::CPile *>(game::simulation::CObjectList::Instance()[ids[i]]);
-        if (pile->byte49 == 1) {
-            pile->WriteImageRecord(reinterpret_cast<int32_t *>(cursor));
-            cursor += 0x10;
-        }
-    }
+    DrawBuilding(building, record);
+    game::roles::BuildingDrawRecord::PileImage *next = record.piles;
+    AddListedRecords(ids, idsEnd, next);
 }
 
-CC_THISCALL void S4R_CBarrackRole_Slot5(game::roles::buildings::CBarrackRole *self, game::simulation::ObjectBase *obj, void *out)
+CC_THISCALL void S4R_CBarrackRole_StepAndDraw(game::roles::buildings::CBarrackRole *self, game::simulation::CBuilding *building,
+    game::roles::BuildingDrawRecord *record)
 {
-    self->Slot5(obj, out);
+    self->StepAndDraw(*building, *record);
     S4R_NO_TAIL_JUMP();
 }

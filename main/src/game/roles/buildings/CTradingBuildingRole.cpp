@@ -46,19 +46,19 @@ int CTradingBuildingRole::TypeId()
 }
 
 /* 0x43CA70 (thiscall, two arguments: the building, the out block; ret 8): virtual slot 5 */
-void CTradingBuildingRole::Slot5(game::simulation::CBuilding *building, void *out)
+void game::roles::buildings::CTradingBuildingRole::StepAndDraw(game::simulation::CBuilding &building, game::roles::BuildingDrawRecord &record)
 {
-    RunBaseStep(building);                                      /* the role's slot 4 on the building */
-    StoreBuildingImage(building, out, building->buildingType);  /* 0x586370 with race, type, 1 and the jobs */
-    StoreBaseImages(out, building->OwnerPlayer());              /* 0x429930 */
+    RunBaseStep(building);                                       /* the role's slot 4 on the building */
+    StoreBuildingImage(building, record, building.buildingType);  /* 0x586370 with race, type, 1 and the jobs */
+    StoreBaseImages(record, building.OwnerPlayer());              /* 0x429930 */
 
-    /* the trade piles: the records of 16 bytes from out + 0x218 */
-    uint8_t *cursor = reinterpret_cast<uint8_t *>(out) + 0x218;
+    /* the trade piles: unlike AddListedRecords, a missing object and a pile of another kind are skipped */
+    game::roles::BuildingDrawRecord::PileImage *next = record.piles;
     for (uint32_t i = 0; pileIds != nullptr && i < static_cast<uint32_t>(pileEnd - pileIds); ++i) {
-        game::simulation::CPile *pile = reinterpret_cast<game::simulation::CPile *const *>(0x00738A4Cu)[pileIds[i]];
-        if (pile != nullptr && static_cast<uint8_t>(pile->kind) == 0x10 && *(reinterpret_cast<const uint8_t *>(pile) + 0x49) == 1) {
-            pile->WriteImageRecord(reinterpret_cast<int32_t *>(cursor));
-            cursor += 0x10;
+        game::simulation::CPile *pile = static_cast<game::simulation::CPile *>(game::simulation::CObjectList::Instance()[pileIds[i]]);
+        if (pile != nullptr && static_cast<uint8_t>(pile->kind) == 0x10 && pile->byte49 == 1) {
+            pile->WriteImageRecord(next->words);
+            ++next;
         }
     }
 }
@@ -412,9 +412,10 @@ CC_THISCALL int S4R_CTradingBuildingRole_TypeId(game::roles::buildings::CTrading
     return r;
 }
 
-CC_THISCALL void S4R_CTradingBuildingRole_Slot5(game::roles::buildings::CTradingBuildingRole *self, game::simulation::CBuilding *building, void *out)
+CC_THISCALL void S4R_CTradingBuildingRole_StepAndDraw(game::roles::buildings::CTradingBuildingRole *self, game::simulation::CBuilding *building,
+    game::roles::BuildingDrawRecord *record)
 {
-    self->Slot5(building, out);
+    self->StepAndDraw(*building, *record);
     S4R_NO_TAIL_JUMP();
 }
 

@@ -1,6 +1,6 @@
 /* CResidenceBuildingRole.cpp - CResidenceBuildingRole (CResidenceBuildingRole.hpp): 0x425520 (ScalarDeleting), 0x425540 (Release),
    0x4254F0 (TypeId), 0x4254E0 (Kind), 0x425500 (ReturnTrue), 0x4254B0 (Zero13), 0x4254C0 (Zero14), 0x4254D0 (NoOp17),
-   0x425510 (NoOp23), 0x4378F0 (BaseStepThrough), 0x437630 (SetEntry).
+   0x425510 (NoOp23), 0x4378F0 (StepAndDraw), 0x437630 (SetEntry).
    0x4374E0 (Dump, slot 1), 0x437930 (SubtractLimitFromStatistic, slot 11), 0x437540 (Start, slot 6), 0x437690 (RunState, slot 3).
    Not rebuilt yet (original code):
    0x437970 (slot 22), and the factory 0x424F76 (the object's allocation and the call of the constructor 0x428D10). */
@@ -163,9 +163,9 @@ void CResidenceBuildingRole::NoOp23(int a, int b)
    the low nibble of the building's byte +0x20, the word +0x0C of the building, 1, this + 0x4C).
    The rebuild first returned after the slot-4 call and left this call out; the missing call made the next gfx
    frame read a null entry (crash in GfxEngine.dll, found with the building test map). */
-void CResidenceBuildingRole::BaseStepThrough(game::simulation::CBuilding *building, int arg2)
+void game::roles::buildings::CResidenceBuildingRole::StepAndDraw(game::simulation::CBuilding &building, game::roles::BuildingDrawRecord &record)
 {
-    DrawBuilding(building, reinterpret_cast<void *>(static_cast<uintptr_t>(arg2)));
+    DrawBuilding(building, record);
 }
 
 /* 0x4374E0 (thiscall, one argument: the stream; ret 4): virtual slot 1, the dump. The base dump is IBuildingRole::Dump (0x429070);
@@ -396,9 +396,10 @@ CC_THISCALL void S4R_CResidenceBuildingRole_NoOp23(game::roles::buildings::CResi
     S4R_NO_TAIL_JUMP();
 }
 
-CC_THISCALL void S4R_CResidenceBuildingRole_BaseStepThrough(game::roles::buildings::CResidenceBuildingRole *self, game::simulation::CBuilding *building, int unused)
+CC_THISCALL void S4R_CResidenceBuildingRole_StepAndDraw(game::roles::buildings::CResidenceBuildingRole *self, game::simulation::CBuilding *building,
+    game::roles::BuildingDrawRecord *record)
 {
-    self->BaseStepThrough(building, unused);
+    self->StepAndDraw(*building, *record);
     S4R_NO_TAIL_JUMP();
 }
 

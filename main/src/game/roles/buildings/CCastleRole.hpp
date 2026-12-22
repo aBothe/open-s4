@@ -16,6 +16,12 @@
 /* CCastleRole.cpp */
 
 namespace game {
+namespace simulation {
+class CBuilding;
+}
+}
+
+namespace game {
 namespace roles {
 namespace buildings {
 
@@ -45,8 +51,8 @@ public:
 
     /* 0x42DA30 (thiscall, two arguments: the object and the out block; ret 8): virtual slot 5. Writes the job 0xAD to 0x72C290,
        draws the building image (0x586370, flags 1, the object's race nibble and its word +0x0C, the pairs at 0x72C290), then keeps
-       the out block's dword at +0x20, runs the military slot 5 (0x432CA0) with (object, out), and stores the kept dword at +0. */
-    void Slot5(game::simulation::ObjectBase *obj, uintptr_t *out);
+       the out block's dword at +0x20, runs CMilitaryBuildingRole::StepAndDraw (0x432CA0), and stores the kept dword at +0. */
+    void StepAndDraw(game::simulation::CBuilding &building, game::roles::BuildingDrawRecord &record);
 
     /* 0x42DA00 (thiscall, one argument: the object; ret 4): virtual slot 6. Calls the military role's slot 6 (0x432270, original)
        with the object, then sets the four percent bytes +0x1B9, +0x1BB, +0x1BD and +0x1BF to 100 */
@@ -111,7 +117,7 @@ void CC_THISCALL S4R_CCastleRole_ReleaseBuffers(game::roles::buildings::CCastleR
 int CC_THISCALL S4R_CCastleRole_TypeId(game::roles::buildings::CCastleRole *self);
 int CC_THISCALL S4R_CCastleRole_Kind(game::roles::buildings::CCastleRole *self);
 void CC_THISCALL S4R_CCastleRole_SetEntry(game::roles::buildings::CCastleRole *self, game::simulation::ObjectBase *obj);
-void CC_THISCALL S4R_CCastleRole_Slot5(game::roles::buildings::CCastleRole *self, game::simulation::ObjectBase *obj, uintptr_t *out); /* 0x42DA30 */
+void CC_THISCALL S4R_CCastleRole_StepAndDraw(game::roles::buildings::CCastleRole *self, game::simulation::CBuilding *building, game::roles::BuildingDrawRecord *record); /* 0x42DA30 */
 void CC_THISCALL S4R_CCastleRole_Slot6(game::roles::buildings::CCastleRole *self, game::simulation::ObjectBase *obj);
 int CC_THISCALL S4R_CCastleRole_Slot27(game::roles::buildings::CCastleRole *self, int n);
 

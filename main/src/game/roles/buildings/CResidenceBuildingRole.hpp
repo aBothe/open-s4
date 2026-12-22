@@ -14,6 +14,12 @@
 /* CResidenceBuildingRole.cpp */
 
 namespace game {
+namespace simulation {
+class CBuilding;
+}
+}
+
+namespace game {
 namespace roles {
 namespace buildings {
 
@@ -53,7 +59,7 @@ public:
 
     /* 0x4378F0 (thiscall, two arguments: the building, an unused word; ret 8): virtual slot 5, the base step of the building
        through the virtual slot 4 (the IBuildingRole base step) */
-    void BaseStepThrough(game::simulation::CBuilding *building, int unused);
+    void StepAndDraw(game::simulation::CBuilding &building, game::roles::BuildingDrawRecord &record);
 
     /* 0x437630 (thiscall, one argument: the object; ret 4): virtual slot 7, sets the table entry of the object's type
        (see TypeEntryOf in the .cpp) */
@@ -100,7 +106,7 @@ int CC_THISCALL S4R_CResidenceBuildingRole_Zero13(game::roles::buildings::CResid
 int CC_THISCALL S4R_CResidenceBuildingRole_Zero14(game::roles::buildings::CResidenceBuildingRole *self, int unused);
 void CC_THISCALL S4R_CResidenceBuildingRole_NoOp17(game::roles::buildings::CResidenceBuildingRole *self, int unused);
 void CC_THISCALL S4R_CResidenceBuildingRole_NoOp23(game::roles::buildings::CResidenceBuildingRole *self, int a, int b);
-void CC_THISCALL S4R_CResidenceBuildingRole_BaseStepThrough(game::roles::buildings::CResidenceBuildingRole *self, game::simulation::CBuilding *building, int unused);
+void CC_THISCALL S4R_CResidenceBuildingRole_StepAndDraw(game::roles::buildings::CResidenceBuildingRole *self, game::simulation::CBuilding *building, game::roles::BuildingDrawRecord *record);
 void CC_THISCALL S4R_CResidenceBuildingRole_Dump(game::roles::buildings::CResidenceBuildingRole *self, void *stream);
 void CC_THISCALL S4R_CResidenceBuildingRole_SetEntry(game::roles::buildings::CResidenceBuildingRole *self, game::simulation::ObjectBase *obj);
 uint8_t CC_THISCALL S4R_CResidenceBuildingRole_SubtractLimitFromStatistic(game::roles::buildings::CResidenceBuildingRole *self);

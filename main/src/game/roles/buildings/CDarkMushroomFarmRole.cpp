@@ -136,9 +136,10 @@ void game::roles::buildings::CDarkMushroomFarmRole::Dump(msvc6::OStream &stream)
         s << (char)(' ') << (int)words180[i] << (char)(' ');
 }
 
-CC_THISCALL void S4R_CDarkMushroomFarmRole_Slot5(game::roles::buildings::CDarkMushroomFarmRole *self, game::simulation::ObjectBase *obj, uintptr_t *out)
+CC_THISCALL void S4R_CDarkMushroomFarmRole_StepAndDraw(game::roles::buildings::CDarkMushroomFarmRole *self, game::simulation::CBuilding *building,
+    game::roles::BuildingDrawRecord *record)
 {
-    self->Slot5(obj, out);
+    self->StepAndDraw(*building, *record);
     S4R_NO_TAIL_JUMP();
 }
 
@@ -244,13 +245,12 @@ CC_THISCALL int S4R_CDarkMushroomFarmRole_ReturnConstSlot28(game::roles::buildin
    get the rate 3, then the base step (slot 4, the interface base step) runs. The job counter jobs[2] takes the dword at
    +0xC8 and the frame count words180[2] - 1 (job 0 when the count is zero), then the building image (0x586370) with the object's
    tribe nibble, its word +0x0C as the job, flags 1 and the jobs table. */
-void game::roles::buildings::CDarkMushroomFarmRole::Slot5(game::simulation::ObjectBase *obj, uintptr_t *out)
+void game::roles::buildings::CDarkMushroomFarmRole::StepAndDraw(game::simulation::CBuilding &building, game::roles::BuildingDrawRecord &record)
 {
     for (int k = 0; k < 3; ++k)
         soundSlots[k].rate = 3;
 
-    void **vt = *reinterpret_cast<void ***>(this);
-    ((void (CC_THISCALL *)(void *, void *))vt[4])(this, obj);
+    RunBaseStep(building);
 
     if (words180[2] != 0) {
         jobs[2].job = soundSlots[2].job;
@@ -258,7 +258,7 @@ void game::roles::buildings::CDarkMushroomFarmRole::Slot5(game::simulation::Obje
     } else {
         jobs[2].job = 0;
     }
-    GetBuildingImage(resources::CGfxManager::Current(), out, obj->byte20 & 0xF, obj->type, 1, &jobs[0]);
+    StoreBuildingImage(building, record, building.type);
 }
 
 /* 0x42DD70 (thiscall, one argument: the object; ret 4): virtual slot 6. The base helper 0x42A160 runs on the role with

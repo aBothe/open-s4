@@ -52,3 +52,9 @@ Each run is a statistic of its own path: a function not called in one run is not
 `python -I tools\test\dump_diff.py` runs every rebuilt debug dump (vtable slot 1) on a fake object, once as the original
 and once rebuilt, and compares what reaches the stream operators. It needs `pefile` and `unicorn`; no game is started. The game
 tests do not reach these functions. A new dump needs an entry in `FIXTURES` that builds what it dereferences.
+
+## StepAndDraw (emulator)
+
+`python -I tools\test\draw_diff.py` runs the StepAndDraw methods (virtual slot 5) on fake objects, original against rebuilt,
+and compares the callee calls, the objects and the draw record afterwards. Run it after changing one of them; the seed traces
+do not see the drawing.

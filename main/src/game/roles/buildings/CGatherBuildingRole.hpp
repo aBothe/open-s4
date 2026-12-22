@@ -16,6 +16,12 @@
 /* CGatherBuildingRole.cpp */
 
 namespace game {
+namespace simulation {
+class CBuilding;
+}
+}
+
+namespace game {
 namespace roles {
 namespace buildings {
 
@@ -45,7 +51,7 @@ public:
 
     /* 0x430A90 (thiscall, no arguments; ret 0): virtual slot 11, returns true */
     /* 0x430A20 (thiscall, two arguments: the object and the out block; ret 8): virtual slot 5. See the .cpp */
-    void Slot5(game::simulation::ObjectBase *obj, uintptr_t *out);
+    void StepAndDraw(game::simulation::CBuilding &building, game::roles::BuildingDrawRecord &record);
     bool ReturnTrueSlot11();
 
     /* 0x425460 (thiscall, no arguments; ret 0): virtual slot 10, returns true */
@@ -98,7 +104,7 @@ void CC_THISCALL S4R_CGatherBuildingRole_Dump(game::roles::buildings::CGatherBui
 void CC_THISCALL S4R_CGatherBuildingRole_SetType(game::roles::buildings::CGatherBuildingRole *self, game::simulation::ObjectBase *building); /* 0x430630 */
 int CC_THISCALL S4R_CGatherBuildingRole_TypeId(game::roles::buildings::CGatherBuildingRole *self);
 uint8_t CC_THISCALL S4R_CGatherBuildingRole_Start(game::roles::buildings::CGatherBuildingRole *self, game::simulation::ObjectBase *building, int id);
-void CC_THISCALL S4R_CGatherBuildingRole_Slot5(game::roles::buildings::CGatherBuildingRole *self, game::simulation::ObjectBase *obj, uintptr_t *out);
+void CC_THISCALL S4R_CGatherBuildingRole_StepAndDraw(game::roles::buildings::CGatherBuildingRole *self, game::simulation::CBuilding *building, game::roles::BuildingDrawRecord *record);
 uint8_t CC_THISCALL S4R_CGatherBuildingRole_ReturnTrueSlot11(game::roles::buildings::CGatherBuildingRole *self);
 uint8_t CC_THISCALL S4R_CGatherBuildingRole_ReturnTrueSlot10(game::roles::buildings::CGatherBuildingRole *self);
 uint32_t CC_THISCALL S4R_CGatherBuildingRole_ReturnZeroSlot13(game::roles::buildings::CGatherBuildingRole *self, int unused);

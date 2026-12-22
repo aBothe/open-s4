@@ -2,7 +2,7 @@
    0x42E960 (Destruct, the body of the scalar deleting destructor), 0x42EC30 (SetTypeEntry, slot 7), 0x42E910 and 0x42E920
    (slots 10 and 11), 0x42E8B0 and 0x42E8C0 (slots 13 and 14), 0x42E8D0 (slot 17), 0x42E8E0 and 0x42E930 (slots 22 and 23).
    0x42EAF0 (Dump, slot 1).
-   Also rebuilt: slot 5 (0x42F540, the base step and the building image; see Slot5) and slot 6 (0x42EC90; see Slot6).
+   Also rebuilt: slot 5 (0x42F540, the base step and the building image; see StepAndDraw) and slot 6 (0x42EC90; see Slot6).
    Also rebuilt: slot 3 (0x42ED30; see Slot3) and slot 19 (0x42F440; see Slot19).
    Not rebuilt (original code): the constructor 0x42E7F0 and the stream constructor 0x42E9A0 (the istream reads),
    and the callees 0x42EEE0, 0x42EFF0, 0x42F650, 0x42A660 (called by their addresses). */
@@ -84,9 +84,9 @@ void CDarkTempleRole::Dump(msvc6::OStream &stream)
 /* 0x42F540 (thiscall, two arguments: the object and the out block; ret 8): virtual slot 5. The base step (slot 4) on the
    object, then the building image (0x586370, the job counters at +0x4C) with the object's tribe nibble (byte +0x20 & 0xF),
    its word +0x0C and the value 1. The out block's layout is not named yet. */
-void CDarkTempleRole::Slot5(game::simulation::ObjectBase *obj, uintptr_t *out)
+void game::roles::buildings::CDarkTempleRole::StepAndDraw(game::simulation::CBuilding &building, game::roles::BuildingDrawRecord &record)
 {
-    DrawBuilding(obj, out);
+    DrawBuilding(building, record);
 }
 
 /* 0x42EC30 (thiscall, one argument: the building; ret 4): virtual slot 7. The index t = 83 * (byte20 & 0xF) + word0C; the entry is
@@ -329,9 +329,10 @@ CC_THISCALL void S4R_CDarkTempleRole_Slot6(game::roles::buildings::CDarkTempleRo
     S4R_NO_TAIL_JUMP();
 }
 
-CC_THISCALL void S4R_CDarkTempleRole_Slot5(game::roles::buildings::CDarkTempleRole *self, game::simulation::ObjectBase *obj, uintptr_t *out)
+CC_THISCALL void S4R_CDarkTempleRole_StepAndDraw(game::roles::buildings::CDarkTempleRole *self, game::simulation::CBuilding *building,
+    game::roles::BuildingDrawRecord *record)
 {
-    self->Slot5(obj, out);
+    self->StepAndDraw(*building, *record);
     S4R_NO_TAIL_JUMP();
 }
 

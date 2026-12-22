@@ -13,6 +13,9 @@
 #include "game/roles/buildings/BuildingTypeTable.hpp"
 #include "game/roles/buildings/BuildingConstants.hpp"
 #include "game/objects/ObjectBase.hpp"
+#include "game/objects/CBuilding.hpp"
+#include "game/CPlayerManager.hpp"
+#include "resources/CGfxManager.hpp"
 #include "game/simulation/CObjectList.hpp"
 #include "game/map/CTiling.hpp"
 #include "util/CRandom.hpp"
@@ -553,5 +556,85 @@ CC_THISCALL void S4R_CMilitaryBuildingRole_Slot31(game::roles::buildings::CMilit
 CC_THISCALL void S4R_CMilitaryBuildingRole_Slot6(game::roles::buildings::CMilitaryBuildingRole *self, game::simulation::ObjectBase *obj)
 {
     self->Slot6(obj);
+    S4R_NO_TAIL_JUMP();
+}
+
+/* 0x432CA0: see the header */
+void game::roles::buildings::CMilitaryBuildingRole::StepAndDraw(game::simulation::CBuilding &building,
+                                                                game::roles::BuildingDrawRecord &record)
+{
+    constexpr uintptr_t GARRISON_IMAGES = 0x00628E60;  /* [race][type][5] */
+    constexpr uint32_t  FLAG_NO_EXTRA_STEP = 0x10000;  /* of the object of field182; meaning not known */
+    constexpr uint16_t  TYPE_SECOND = 0x2F, TYPE_THIRD = 0x30; /* the other military types count as the first */
+    constexpr uint32_t  DRAW_FLAGS = 9;
+    constexpr size_t    ENTRY_FLAG_X = 0x2C, ENTRY_FLAG_Y = 0x30; /* of the building type record */
+
+    const uint32_t race = building.RaceIndex();
+
+    if (soundSlots[9].active != 0) {
+        jobs[9].job = soundSlots[9].job;
+        if ((game::simulation::Bits(game::simulation::CObjectList::Instance()[field182]->flags) & FLAG_NO_EXTRA_STEP) == 0)
+            ++jobs[9].job;
+    }
+    RunBaseStep(building);
+    GetBuildingImage(resources::CGfxManager::Current(), &record, race, building.type, DRAW_FLAGS, &jobs[0]);
+    StorePlayerColour(record, building.OwnerPlayer());
+
+    if (field190 != 0) {
+        const uint32_t typeIndex = building.type == TYPE_SECOND ? 1u : building.type == TYPE_THIRD ? 2u : 0u;
+        const GarrisonImage *entry = reinterpret_cast<const GarrisonImage *>(GARRISON_IMAGES) + 5 * (3 * race + typeIndex);
+        for (int32_t i = 0; i < field18C && entry->id != 0; ++i, ++entry) {
+            uintptr_t image[2] = {0, 0};
+            S4R_GfxGetResourceImage(resources::CGfxManager::Current(), image, entry->id, 0, cycle);
+            record.levels[i].image[0] = image[0];
+            record.levels[i].image[1] = image[1];
+            record.levels[i].x = entry->x;
+            record.levels[i].y = entry->y;
+        }
+    }
+
+    StorePlayerColour(record, building.OwnerPlayer()); /* a second time, as the original does */
+
+    game::roles::BuildingDrawRecord::TargetImage *place = record.targets;
+    for (uint32_t i = 0; idsBegin != nullptr && i < static_cast<uint32_t>(idsEnd - idsBegin); ++i, ++place) {
+        const uint16_t id = idsBegin[i];
+        if (id != 0 && id != field184)
+            ((void (CC_THISCALL *)(void *, void *))0x004544B0)(game::simulation::CObjectList::Instance()[id], place);
+    }
+
+    if (byte1D == 0)
+        return;
+
+    uint32_t image;
+    switch (building.RaceIndex()) {
+    case 0: image = 0x21D; break;   /* Roman */
+    case 1: image = 0x21F; break;   /* Viking */
+    case 2:
+    case 4: image = 0x21E; break;   /* Maya, Trojan */
+    default:
+        record.raceImage[0] = 0;
+        record.raceImage[1] = 0;
+        record.ownerImage[0] = 0;
+        record.ownerImage[1] = 0;
+        return;
+    }
+    resources::CGfxManager *gfx = resources::CGfxManager::Current();
+    uint32_t raceImage[2];
+    S4R_GfxGetObjectImage(gfx, reinterpret_cast<resources::GfxImage *>(raceImage), image, 0, 1);
+    uint32_t ownerImage[8];
+    ((void (CC_THISCALL *)(void *, void *, uint32_t, int))VFUNC(gfx, 1))(gfx, ownerImage, building.OwnerPlayer(), 0);
+    record.raceImage[0] = raceImage[0];
+    record.raceImage[1] = raceImage[1];
+    const uint8_t *entry = static_cast<const uint8_t *>(typeEntry);
+    record.flagX = *reinterpret_cast<const int32_t *>(entry + ENTRY_FLAG_X);
+    record.flagY = *reinterpret_cast<const int32_t *>(entry + ENTRY_FLAG_Y);
+    record.ownerImage[0] = ownerImage[0];
+    record.ownerImage[1] = ownerImage[1];
+}
+
+CC_THISCALL void S4R_CMilitaryBuildingRole_StepAndDraw(game::roles::buildings::CMilitaryBuildingRole *self,
+    game::simulation::CBuilding *building, game::roles::BuildingDrawRecord *record)
+{
+    self->StepAndDraw(*building, *record);
     S4R_NO_TAIL_JUMP();
 }

@@ -1,9 +1,10 @@
 /* CMineRole.cpp - CMineRole (CMineRole.hpp): 0x434B10 (TypeId), 0x434B30 (ScalarDeleting), 0x434B00 (Kind), 0x434F80 (SetTableEntry),
-   0x434B20 and 0x435530 (ReturnTrue, ReturnTrue11), 0x434AF0 (ReturnZero), 0x435540 (EnsureOwnerTask), 0x435430 (Slot5),
+   0x434B20 and 0x435530 (ReturnTrue, ReturnTrue11), 0x434AF0 (ReturnZero), 0x435540 (EnsureOwnerTask), 0x435430 (StepAndDraw),
    0x4352E0 (slot 3, StartObjectTask), 0x435560 (slot 14, FindIdForKey), 0x434FC0 (slot 6, Slot6).
    The destructor body 0x434B50 is rebuilt (DtorBody); slot 6 0x434FC0 (Slot6, the setup) too. The debug dump 0x434D80 (Dump) too. Not rebuilt (original code):
    slot 19 0x4351A0, slot 22 0x435CA0, slot 23 0x435880 (see the header). */
 #include "s4.h"
+#include "game/objects/CBuilding.hpp"
 #include "msvc6.h"
 #include "game/objects/ObjectBase.hpp"
 #include "game/roles/IBuildingRole.hpp"
@@ -113,16 +114,16 @@ int CMineRole::ReturnZero(int unused)
    group) at out+0x2CB; the base's 0x429930 (the out block and the object's group); when the target object (targetId) has byte
    +0x49 equal to 1 and the role's byte +0x1D is 1, the record 0x4544B0 at out+0xC8; then the found object (word +0x17E): one
    record (0x41A2A0) at out+0x218 when its byte +0x49 is 1; then the listed ids (+0x18C to +0x190), one record each. */
-void CMineRole::Slot5(game::simulation::ObjectBase *obj, uintptr_t *out)
+void game::roles::buildings::CMineRole::StepAndDraw(game::simulation::CBuilding &building, game::roles::BuildingDrawRecord &record)
 {
-    DrawBuilding(obj, out);
-    const uint32_t player = obj->byte20 >> 4;
-    StorePlayerColour(out, player);
-    StoreBaseImages(out, player);
-    StoreTargetImage(reinterpret_cast<uint8_t *>(out) + 0xC8);
-    uint8_t *record = reinterpret_cast<uint8_t *>(out) + 0x218;
-    AddObjectRecord(word17E, record);
-    AddListedRecords(idsBegin, idsEnd, record);
+    DrawBuilding(building, record);
+    const uint32_t player = building.OwnerPlayer();
+    StorePlayerColour(record, player);
+    StoreBaseImages(record, player);
+    StoreTargetImage(record.targets[0]);
+    game::roles::BuildingDrawRecord::PileImage *next = record.piles;
+    AddObjectRecord(word17E, next);
+    AddListedRecords(idsBegin, idsEnd, next);
 }
 
 void CMineRole::NoOp23(int a, int b)
@@ -354,9 +355,10 @@ CC_THISCALL void S4R_CMineRole_EnsureOwnerTask(game::roles::buildings::CMineRole
     S4R_NO_TAIL_JUMP();
 }
 
-void CC_THISCALL S4R_CMineRole_Slot5(game::roles::buildings::CMineRole *self, game::simulation::ObjectBase *obj, uintptr_t *out)
+CC_THISCALL void S4R_CMineRole_StepAndDraw(game::roles::buildings::CMineRole *self, game::simulation::CBuilding *building,
+    game::roles::BuildingDrawRecord *record)
 {
-    self->Slot5(obj, out);
+    self->StepAndDraw(*building, *record);
     S4R_NO_TAIL_JUMP();
 }
 

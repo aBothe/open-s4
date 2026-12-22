@@ -1,8 +1,8 @@
 /* game/roles/buildings/CMilitaryBuildingRole.hpp - the military building role (RTTI CMilitaryBuildingRole, vtable 0x5C4B9C).
    The object is 0x1B8 bytes (the factory at 0x424E52 pushes 0x1B8; the base constructor 0x428D10 is the one of IBuildingRole, the
    fields from +0x198 are set by the constructor's argument, see the fields). The base part ends at 0x178.
-   Only the small slots are rebuilt here: the destructor (slot 2) with its body (0x4253B0), the type and kind (slots 0 and 28) and
-   the table entry setter (slot 7) and the dump (slot 1, 0x431F90). Still original: slots 5 (0x432CA0) and 6 (0x432270).
+   Rebuilt here: slot 5 (StepAndDraw) and the small slots: the destructor (slot 2) with its body (0x4253B0), the type and kind (slots 0 and 28) and
+   the table entry setter (slot 7) and the dump (slot 1, 0x431F90). Still original: slot 6 (0x432270).
    Slot 4 (0x432F40, the base step override) is rebuilt here too, shared with CCastleRole.
    Also rebuilt, shared with CCastleRole: slots 3, 10, 11, 20, 23, 25, 29 and 31 (the bodies below). Slots 19 and 22 are not. */
 #ifndef S4R_CMILITARYBUILDINGROLE_HPP
@@ -15,11 +15,31 @@
 /* CMilitaryBuildingRole.cpp */
 
 namespace game {
+namespace simulation {
+class CBuilding;
+}
+}
+
+namespace game {
 namespace roles {
 namespace buildings {
 
 class CMilitaryBuildingRole : public IBuildingRole {
 public:
+    /* one entry of the table of the garrison images (0x628E60): 5 entries for each race and building type */
+    struct GarrisonImage {
+        uint32_t id;    /* the resource id, 0 ends the list */
+        int32_t  x;
+        int32_t  y;
+    };
+
+    /* 0x432CA0 (thiscall, two arguments: the building and the draw record; ret 8): virtual slot 5. The job 9 counter is
+       taken from its sound entry (one more while the object of field182 lacks flag 0x10000), the step runs, and the image
+       is drawn with flags 9. Then: the owner colour; when field190 is set, the first field18C images of the table for the
+       race and type; the images of the garrison, one target place each (a zero id and the word field184 leave the place
+       empty); and, when byte1D is set, the image by race, the flag place from the type record and the owner's image. */
+    void StepAndDraw(game::simulation::CBuilding &building, game::roles::BuildingDrawRecord &record);
+
     /* 0x425390 (thiscall, one argument: the flags; ret 4): virtual slot 2, the scalar deleting destructor: runs ReleaseBuffers and,
        with bit 0 of the flags, frees the block (0x5AFEF6, cdecl). Returns the object. */
     CMilitaryBuildingRole *ScalarDeleting(unsigned flags);
@@ -203,5 +223,7 @@ void CC_THISCALL S4R_CMilitaryBuildingRole_Slot25(game::roles::buildings::CMilit
 void CC_THISCALL S4R_CMilitaryBuildingRole_Slot29(game::roles::buildings::CMilitaryBuildingRole *self, game::simulation::ObjectBase *obj); /* 0x433070 */
 void CC_THISCALL S4R_CMilitaryBuildingRole_Slot31(game::roles::buildings::CMilitaryBuildingRole *self, game::simulation::ObjectBase *obj, int32_t id); /* 0x434750 */
 void CC_THISCALL S4R_CMilitaryBuildingRole_Slot6(game::roles::buildings::CMilitaryBuildingRole *self, game::simulation::ObjectBase *obj); /* 0x432270 */
+
+void CC_THISCALL S4R_CMilitaryBuildingRole_StepAndDraw(game::roles::buildings::CMilitaryBuildingRole *self, game::simulation::CBuilding *building, game::roles::BuildingDrawRecord *record); /* 0x432CA0 */
 
 #endif

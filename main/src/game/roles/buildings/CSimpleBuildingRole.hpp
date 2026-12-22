@@ -15,6 +15,12 @@
 /* CSimpleBuildingRole.cpp */
 
 namespace game {
+namespace simulation {
+class CBuilding;
+}
+}
+
+namespace game {
 namespace roles {
 namespace buildings {
 
@@ -44,7 +50,7 @@ public:
 
     /* 0x4255A0 (thiscall, no arguments; ret 0): virtual slot 10, returns true */
     /* 0x4390B0 (thiscall, two arguments: the object and the out block; ret 8): virtual slot 5. See the .cpp */
-    void Slot5(game::simulation::ObjectBase *obj, uintptr_t *out);
+    void StepAndDraw(game::simulation::CBuilding &building, game::roles::BuildingDrawRecord &record);
     bool ReturnTrueSlot10();
 
     /* 0x4255B0 (thiscall, no arguments; ret 0): virtual slot 11, returns true */
@@ -95,7 +101,7 @@ void CC_THISCALL S4R_CSimpleBuildingRole_Dump(game::roles::buildings::CSimpleBui
 void CC_THISCALL S4R_CSimpleBuildingRole_SetType(game::roles::buildings::CSimpleBuildingRole *self, game::simulation::ObjectBase *building); /* 0x4389F0 */
 int CC_THISCALL S4R_CSimpleBuildingRole_TypeId(game::roles::buildings::CSimpleBuildingRole *self);
 int CC_THISCALL S4R_CSimpleBuildingRole_ReturnOneSlot28(game::roles::buildings::CSimpleBuildingRole *self);
-void CC_THISCALL S4R_CSimpleBuildingRole_Slot5(game::roles::buildings::CSimpleBuildingRole *self, game::simulation::ObjectBase *obj, uintptr_t *out);
+void CC_THISCALL S4R_CSimpleBuildingRole_StepAndDraw(game::roles::buildings::CSimpleBuildingRole *self, game::simulation::CBuilding *building, game::roles::BuildingDrawRecord *record);
 void CC_THISCALL S4R_CSimpleBuildingRole_Slot6(game::roles::buildings::CSimpleBuildingRole *self, game::simulation::ObjectBase *obj); /* 0x438A70 */
 uint8_t CC_THISCALL S4R_CSimpleBuildingRole_ReturnTrueSlot10(game::roles::buildings::CSimpleBuildingRole *self);
 uint8_t CC_THISCALL S4R_CSimpleBuildingRole_ReturnTrueSlot11(game::roles::buildings::CSimpleBuildingRole *self);

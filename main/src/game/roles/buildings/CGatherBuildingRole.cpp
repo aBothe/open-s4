@@ -5,6 +5,7 @@
    Not rebuilt yet (original code): slot 3 (0x4307F0), slot 6 (0x4306A0), slot 22 (0x430AA0, the trace of
    the state), the stream constructor (0x430540). */
 #include "s4.h"
+#include "game/objects/CBuilding.hpp"
 #include "msvc6.h"
 #include "game/roles/buildings/CGatherBuildingRole.hpp"
 #include "game/simulation/CObjectList.hpp"
@@ -34,12 +35,12 @@ namespace buildings {
    the building image (0x586370, the job counters at +0x4C); the base's 0x429930 (the out block and the object's group, the
    tribe-independent high nibble of +0x20); then, when the found object (the id in foundId) has byte +0x49 equal to 1, one
    record (0x41A2A0) at out+0x218. The out block's layout is not named yet. */
-void CGatherBuildingRole::Slot5(game::simulation::ObjectBase *obj, uintptr_t *out)
+void game::roles::buildings::CGatherBuildingRole::StepAndDraw(game::simulation::CBuilding &building, game::roles::BuildingDrawRecord &record)
 {
-    DrawBuilding(obj, out);
-    StoreBaseImages(out, obj->byte20 >> 4);
-    uint8_t *record = reinterpret_cast<uint8_t *>(out) + 0x218;
-    AddObjectRecord(foundId, record);
+    DrawBuilding(building, record);
+    StoreBaseImages(record, building.OwnerPlayer());
+    game::roles::BuildingDrawRecord::PileImage *next = record.piles;
+    AddObjectRecord(foundId, next);
 }
 
 /* 0x4254A0 (thiscall, no arguments; ret 0): the destructor body, stores the IBuildingRole vptr */
@@ -255,9 +256,10 @@ CC_THISCALL uint32_t S4R_CGatherBuildingRole_FoundIdSlot14(game::roles::building
     return result;
 }
 
-CC_THISCALL void S4R_CGatherBuildingRole_Slot5(game::roles::buildings::CGatherBuildingRole *self, game::simulation::ObjectBase *obj, uintptr_t *out)
+CC_THISCALL void S4R_CGatherBuildingRole_StepAndDraw(game::roles::buildings::CGatherBuildingRole *self, game::simulation::CBuilding *building,
+    game::roles::BuildingDrawRecord *record)
 {
-    self->Slot5(obj, out);
+    self->StepAndDraw(*building, *record);
     S4R_NO_TAIL_JUMP();
 }
 

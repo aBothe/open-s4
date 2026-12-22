@@ -61,7 +61,7 @@ public:
        the building, StoreBuildingImage with the building's type as the job, StoreBaseImages with its owner player, then for each
        trade pile of pileIds whose object is a pile (kind 0x10) with byte +0x49 = 1, CPile::WriteImageRecord runs on the out block
        (16 bytes further each time, from out + 0x218). */
-    void Slot5(game::simulation::CBuilding *building, void *out);
+    void StepAndDraw(game::simulation::CBuilding &building, game::roles::BuildingDrawRecord &record);
 
     /* 0x43C0B0 (thiscall, one argument: the building; ret 4): virtual slot 7. Chooses the footprint record of the building's race
        and type (848 * (83 * race + type) + 0x68CFB0), then 0x4B16F0 runs on list2AC with the building when list2AC is not null */
@@ -205,7 +205,7 @@ static_assert(sizeof(CTradingBuildingRole::Entry2A0) == 0x0C, "Entry2A0 is 12 by
 /* the hook entries (thiscall; the argument lists as the original's stack cleanup) */
 game::roles::IBuildingRole *CC_THISCALL S4R_CTradingBuildingRole_ScalarDeleting(game::roles::buildings::CTradingBuildingRole *self, unsigned flags);
 int CC_THISCALL S4R_CTradingBuildingRole_TypeId(game::roles::buildings::CTradingBuildingRole *self);
-void CC_THISCALL S4R_CTradingBuildingRole_Slot5(game::roles::buildings::CTradingBuildingRole *self, game::simulation::CBuilding *building, void *out);
+void CC_THISCALL S4R_CTradingBuildingRole_StepAndDraw(game::roles::buildings::CTradingBuildingRole *self, game::simulation::CBuilding *building, game::roles::BuildingDrawRecord *record);
 void CC_THISCALL S4R_CTradingBuildingRole_Slot7(game::roles::buildings::CTradingBuildingRole *self, game::simulation::CBuilding *building);
 void CC_THISCALL S4R_CTradingBuildingRole_Slot8(game::roles::buildings::CTradingBuildingRole *self);
 uint8_t CC_THISCALL S4R_CTradingBuildingRole_Slot11(game::roles::buildings::CTradingBuildingRole *self);

@@ -397,36 +397,49 @@ void IBuildingRole::BaseStep(game::simulation::CBuilding *building)
     PlaySoundAt(extraSoundId, building->pos);
 }
 
-void IBuildingRole::RunBaseStep(game::simulation::ObjectBase *obj)
+void IBuildingRole::RunBaseStep(game::simulation::CBuilding &building)
 {
-    ((void (CC_THISCALL *)(void *, void *))VFUNC(this, 4))(this, obj);
+    ((void (CC_THISCALL *)(void *, void *))VFUNC(this, 4))(this, &building);
 }
 
-void IBuildingRole::StoreBuildingImage(game::simulation::ObjectBase *obj, void *out, uint32_t job)
+void IBuildingRole::StoreBuildingImage(game::simulation::CBuilding &building, BuildingDrawRecord &record, uint32_t job)
 {
-    GetBuildingImage(resources::CGfxManager::Current(), out, obj->byte20 & 0xF, job, 1, &jobs[0]);
+    GetBuildingImage(resources::CGfxManager::Current(), &record, building.RaceIndex(), job, 1, &jobs[0]);
 }
 
-void IBuildingRole::DrawBuilding(game::simulation::ObjectBase *obj, void *out)
+void IBuildingRole::DrawBuilding(game::simulation::CBuilding &building, BuildingDrawRecord &record)
 {
-    RunBaseStep(obj);
-    StoreBuildingImage(obj, out, obj->type);
+    RunBaseStep(building);
+    StoreBuildingImage(building, record, building.type);
 }
 
-void IBuildingRole::StorePlayerColour(void *out, uint32_t player)
+void IBuildingRole::StorePlayerColour(BuildingDrawRecord &record, uint32_t player)
 {
-    static_cast<uint8_t *>(out)[0x2CB] = static_cast<uint8_t>(::game::CPlayerManager::Info(player).colour);
+    record.ownerColour = static_cast<uint8_t>(::game::CPlayerManager::Info(player).colour);
 }
 
-void IBuildingRole::StoreBaseImages(void *out, uint32_t player)
+void IBuildingRole::StoreLevelImage(BuildingDrawRecord &record) const
 {
-    ((void (CC_THISCALL *)(void *, void *, uint32_t))0x00429930)(this, out, player);
+    if (level == 0)
+        return;
+    uintptr_t image[2] = {0, 0};
+    S4R_GfxGetResourceImage(resources::CGfxManager::Current(), image, level, 0, cycle);
+    BuildingDrawRecord::LevelImage &out = record.levels[0];
+    out.image[0] = image[0];
+    out.image[1] = image[1];
+    out.x = static_cast<int16_t>(word168);
+    out.y = static_cast<int16_t>(word16A);
 }
 
-void IBuildingRole::StoreTargetImage(void *at)
+void IBuildingRole::StoreBaseImages(BuildingDrawRecord &record, uint32_t player)
+{
+    ((void (CC_THISCALL *)(void *, void *, uint32_t))0x00429930)(this, &record, player);
+}
+
+void IBuildingRole::StoreTargetImage(BuildingDrawRecord::TargetImage &at)
 {
     if (byte1D == 1)
-        ((void (CC_THISCALL *)(void *, void *))0x004544B0)(::game::simulation::CObjectList::Instance()[targetId], at);
+        ((void (CC_THISCALL *)(void *, void *))0x004544B0)(::game::simulation::CObjectList::Instance()[targetId], &at);
 }
 
 /* 0x41CEC0 (thiscall; ret 0): virtual slot 9, empty */

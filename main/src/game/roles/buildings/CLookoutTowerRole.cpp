@@ -1,5 +1,5 @@
 /* CLookoutTowerRole.cpp - CLookoutTowerRole (CLookoutTowerRole.hpp): 0x425730 (TypeId), 0x425720 (Kind), 0x430D30 (Dump),
-   0x425770 (ScalarDeleting), 0x430E30 (RunState), 0x430F30 (Animate), 0x430DD0 (Start), 0x430D90 (SetEntry), 0x430E10
+   0x425770 (ScalarDeleting), 0x430E30 (RunState), 0x430F30 (StepAndDraw), 0x430DD0 (Start), 0x430D90 (SetEntry), 0x430E10
    (StartTask), 0x425740, 0x425750, 0x4256F0, 0x425700, 0x425710, 0x425760 (the constant and empty slots).
    Not rebuilt: 0x430F80 (slot 22, an SEH frame), the stream constructor 0x430CA0, the factory 0x424E0F. */
 #include "s4.h"
@@ -135,11 +135,10 @@ void CLookoutTowerRole::RunState(game::simulation::ObjectBase *obj)
 }
 
 /* 0x430F30 (thiscall, two arguments: the object and a value; ret 8): virtual slot 5 */
-void CLookoutTowerRole::Animate(game::simulation::ObjectBase *obj, int value)
+void game::roles::buildings::CLookoutTowerRole::StepAndDraw(game::simulation::CBuilding &building, game::roles::BuildingDrawRecord &record)
 {
-    void *out = reinterpret_cast<void *>(static_cast<uintptr_t>(value));
-    DrawBuilding(obj, out);
-    StoreBaseImages(out, obj->byte20 >> 4);
+    DrawBuilding(building, record);
+    StoreBaseImages(record, building.OwnerPlayer());
 }
 
 /* 0x430DD0 (thiscall, one argument: the object; ret 4): virtual slot 6 */
@@ -246,9 +245,10 @@ CC_THISCALL void S4R_CLookoutTowerRole_RunState(game::roles::buildings::CLookout
     S4R_NO_TAIL_JUMP();
 }
 
-CC_THISCALL void S4R_CLookoutTowerRole_Animate(game::roles::buildings::CLookoutTowerRole *self, game::simulation::ObjectBase *obj, int value)
+CC_THISCALL void S4R_CLookoutTowerRole_StepAndDraw(game::roles::buildings::CLookoutTowerRole *self, game::simulation::CBuilding *building,
+    game::roles::BuildingDrawRecord *record)
 {
-    self->Animate(obj, value);
+    self->StepAndDraw(*building, *record);
     S4R_NO_TAIL_JUMP();
 }
 

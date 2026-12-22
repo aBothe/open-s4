@@ -5,7 +5,7 @@
 
    Rebuilt here (vtable slot, index = offset / 4):
      0  0x42A900 TypeId                       2  0x42A930 scalar deleting destructor (calls Destruct 0x42A950)
-     5  0x42B2F0 Slot5 (no base step; see the .cpp)
+     5  0x42B2F0 StepAndDraw (no base step; see the .cpp)
      6  0x42B170 Slot6 (the table entry, the needs, the sums; calls 0x585FA0, 0x42CEE0, 0x470C70, the AI manager's slot 11 by address)
      24 0x42C8F0 SendDeliveries (the delivered material of the three piles, sent in batches of eight; calls 0x41B6F0 by address)
      9  0x42C6D0 Slot9 (toggles flag1B8 and runs one of two groups of helpers; calls 0x42AC60, 0x42CDE0, 0x42CE10, 0x42CEA0, 0x42CE40, 0x42CAE0, 0x42CBA0, 0x42CCF0, 0x42CC60 by address)
@@ -30,6 +30,12 @@
 #include "game/roles/IBuildingRole.hpp"
 
 /* CBuildingSiteRole.cpp */
+
+namespace game {
+namespace simulation {
+class CBuilding;
+}
+}
 
 namespace game {
 namespace roles {
@@ -75,7 +81,7 @@ public:
     bool ReturnTrueSlot19(int a, int b);
 
     /* 0x42B2F0 (thiscall, two arguments: the object and the out block; ret 8): virtual slot 5. See the .cpp */
-    void Slot5(game::simulation::ObjectBase *obj, uintptr_t *out);
+    void StepAndDraw(game::simulation::CBuilding &building, game::roles::BuildingDrawRecord &record);
 
     /* 0x42B0F0 (thiscall, one argument: the object; ret 4): virtual slot 7. See the .cpp */
     void SetFrameTable(game::simulation::ObjectBase *obj);
@@ -213,7 +219,7 @@ void CC_THISCALL S4R_CBuildingSiteRole_Destruct(game::roles::buildings::CBuildin
 game::roles::buildings::CBuildingSiteRole *CC_THISCALL S4R_CBuildingSiteRole_ScalarDeleting(game::roles::buildings::CBuildingSiteRole *self, unsigned flags);
 int CC_THISCALL S4R_CBuildingSiteRole_TypeId(game::roles::buildings::CBuildingSiteRole *self);
 uint8_t CC_THISCALL S4R_CBuildingSiteRole_ReturnTrue(game::roles::buildings::CBuildingSiteRole *self);
-void CC_THISCALL S4R_CBuildingSiteRole_Slot5(game::roles::buildings::CBuildingSiteRole *self, game::simulation::ObjectBase *obj, uintptr_t *out); /* 0x42B2F0 */
+void CC_THISCALL S4R_CBuildingSiteRole_StepAndDraw(game::roles::buildings::CBuildingSiteRole *self, game::simulation::CBuilding *building, game::roles::BuildingDrawRecord *record); /* 0x42B2F0 */
 void CC_THISCALL S4R_CBuildingSiteRole_Slot6(game::roles::buildings::CBuildingSiteRole *self, game::simulation::ObjectBase *obj); /* 0x42B170 */
 void CC_THISCALL S4R_CBuildingSiteRole_SendDeliveries(game::roles::buildings::CBuildingSiteRole *self, game::simulation::ObjectBase *obj); /* 0x42C8F0 */
 void CC_THISCALL S4R_CBuildingSiteRole_Slot9(game::roles::buildings::CBuildingSiteRole *self); /* 0x42C6D0 */

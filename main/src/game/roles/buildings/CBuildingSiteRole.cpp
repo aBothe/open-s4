@@ -345,7 +345,7 @@ void CBuildingSiteRole::SetFrameTable(game::simulation::ObjectBase *obj)
    it, flags 2 and the step field1A4 * progress; else flags 3 and the step field1A4 * (progress - mid + 1). The value
    0xFFFF - step goes to out+0x5C (zero when it is above 0xFFFF). Then the building image (0x586370) with the object's byte
    +0x44 as the job and no job table. */
-void CBuildingSiteRole::Slot5(game::simulation::ObjectBase *obj, uintptr_t *out)
+void game::roles::buildings::CBuildingSiteRole::StepAndDraw(game::simulation::CBuilding &building, game::roles::BuildingDrawRecord &record)
 {
     int32_t progress = field1AC;
     const int32_t window = counter191;
@@ -357,7 +357,7 @@ void CBuildingSiteRole::Slot5(game::simulation::ObjectBase *obj, uintptr_t *out)
     }
     field1AC = progress;
 
-    const int32_t mid = (field1A0 - progress) >> 1;
+    const int32_t mid = field1A0 / 2;               /* 0x42B32B: cdq; sub; sar */
     uint32_t step;
     uint32_t flags;
     if (progress < mid) {
@@ -368,8 +368,8 @@ void CBuildingSiteRole::Slot5(game::simulation::ObjectBase *obj, uintptr_t *out)
         flags = 3;
     }
     const uint32_t value = 0xFFFFu - step;
-    *reinterpret_cast<uint32_t *>(reinterpret_cast<uint8_t *>(out) + 0x5C) = value <= 0xFFFFu ? value : 0u;
-    GetBuildingImage(resources::CGfxManager::Current(), out, obj->byte20 & 0xF, static_cast<game::simulation::CBuilding *>(obj)->buildingType, flags, nullptr);
+    record.buildProgress = value <= 0xFFFFu ? value : 0u;
+    GetBuildingImage(resources::CGfxManager::Current(), &record, building.RaceIndex(), building.buildingType, flags, nullptr);
 }
 
 void CBuildingSiteRole::NoOpSlot23(int a, int b)
@@ -502,9 +502,10 @@ CC_THISCALL void S4R_CBuildingSiteRole_Init(game::roles::buildings::CBuildingSit
     S4R_NO_TAIL_JUMP();
 }
 
-CC_THISCALL void S4R_CBuildingSiteRole_Slot5(game::roles::buildings::CBuildingSiteRole *self, game::simulation::ObjectBase *obj, uintptr_t *out)
+CC_THISCALL void S4R_CBuildingSiteRole_StepAndDraw(game::roles::buildings::CBuildingSiteRole *self, game::simulation::CBuilding *building,
+    game::roles::BuildingDrawRecord *record)
 {
-    self->Slot5(obj, out);
+    self->StepAndDraw(*building, *record);
     S4R_NO_TAIL_JUMP();
 }
 

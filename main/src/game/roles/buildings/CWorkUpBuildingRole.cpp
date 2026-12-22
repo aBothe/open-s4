@@ -1,9 +1,10 @@
 /* CWorkUpBuildingRole.cpp - CWorkUpBuildingRole (CWorkUpBuildingRole.hpp): 0x425610 (TypeId), 0x425620 (ScalarDeleting), 0x41CF40
    (DestroyBody), 0x425600 (Kind), 0x444030 (SetTableEntry), 0x41CF20 and 0x4449D0 (ReturnTrue, ReturnTrue11), 0x444340 (NoOp),
-   0x41CF30 (NoOp23), 0x444730 and 0x4446A0 (FindIdSlot13, FindIdSlot14), 0x444970 (SetFlag10ForAll), 0x444500 (Slot5).
+   0x41CF30 (NoOp23), 0x444730 and 0x4446A0 (FindIdSlot13, FindIdSlot14), 0x444970 (SetFlag10ForAll), 0x444500 (StepAndDraw).
    The debug dump 0x443F40 (Dump) is rebuilt too. Not rebuilt (original code): slot 3 0x444350, slot 6 0x444070, slot 19 0x4441F0,
    slot 22 0x444790 (see the header). */
 #include "s4.h"
+#include "game/objects/CBuilding.hpp"
 #include "msvc6.h"
 #include "game/objects/ObjectBase.hpp"
 #include "game/roles/IBuildingRole.hpp"
@@ -124,17 +125,17 @@ void CWorkUpBuildingRole::NoOp(int unused)
    0x7D19C4) at out+0x2CB; the level image (StoreLevelImage, when the level is not zero); the base's 0x429930; when the target
    (targetId) has byte +0x49 equal to 1 and the role's byte +0x1D is 1, the record 0x4544B0 at out+0xC8; then the found object
    (word +0x17E): one record (0x41A2A0) at out+0x218 when its byte +0x49 is 1; then the listed ids (+0x184 to +0x188), one each. */
-void CWorkUpBuildingRole::Slot5(game::simulation::ObjectBase *obj, uintptr_t *out)
+void game::roles::buildings::CWorkUpBuildingRole::StepAndDraw(game::simulation::CBuilding &building, game::roles::BuildingDrawRecord &record)
 {
-    DrawBuilding(obj, out);
-    const uint32_t player = obj->byte20 >> 4;
-    StorePlayerColour(out, player);
-    StoreLevelImage(resources::CGfxManager::Current(), *this, out);
-    StoreBaseImages(out, player);
-    StoreTargetImage(reinterpret_cast<uint8_t *>(out) + 0xC8);
-    uint8_t *record = reinterpret_cast<uint8_t *>(out) + 0x218;
-    AddObjectRecord(word17E, record);
-    AddListedRecords(idsBegin, idsEnd, record);
+    DrawBuilding(building, record);
+    const uint32_t player = building.OwnerPlayer();
+    StorePlayerColour(record, player);
+    StoreLevelImage(record);
+    StoreBaseImages(record, player);
+    StoreTargetImage(record.targets[0]);
+    game::roles::BuildingDrawRecord::PileImage *next = record.piles;
+    AddObjectRecord(word17E, next);
+    AddListedRecords(idsBegin, idsEnd, next);
 }
 
 void CWorkUpBuildingRole::NoOp23(int a, int b)
@@ -299,9 +300,10 @@ CC_THISCALL void S4R_CWorkUpBuildingRole_Slot6(game::roles::buildings::CWorkUpBu
     S4R_NO_TAIL_JUMP();
 }
 
-CC_THISCALL void S4R_CWorkUpBuildingRole_Slot5(game::roles::buildings::CWorkUpBuildingRole *self, game::simulation::ObjectBase *obj, uintptr_t *out)
+CC_THISCALL void S4R_CWorkUpBuildingRole_StepAndDraw(game::roles::buildings::CWorkUpBuildingRole *self, game::simulation::CBuilding *building,
+    game::roles::BuildingDrawRecord *record)
 {
-    self->Slot5(obj, out);
+    self->StepAndDraw(*building, *record);
     S4R_NO_TAIL_JUMP();
 }
 
