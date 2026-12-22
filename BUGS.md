@@ -176,5 +176,7 @@ Found while rebuilding. Unless noted, the rebuilt code **keeps** the behaviour s
 | 171 | `CSimpleNet` slot 24 (0x57F520; `game/net/CSimpleNet.cpp`) | The temporary socket is not closed on the two error returns after it was created (`gethostname` or `gethostbyname` failing). | kept |
 | 172 | `CInternationalTrader` load (0x4B1360; `game/trade/CInternationalTrader.cpp`) | The entry count of the save is not checked against the size of the table at 0x794F24, and the two lists of an entry are appended to without being cleared first. | kept |
 | 173 | `CFerryShip` slot 31, erase of an entry (0x465820; `game/objects/CFerryShip.cpp`) | The second search compares with `jbe`, so it also reads the entry at the end of the list, one past the last. | kept |
+| 174 | `CCart` slot 37, the statistics writer (0x460EE0; `game/objects/CCart.cpp`) | The loop over the garrison plans runs to the size of the plan vector, but the table it fills (0x794298 to 0x7942E0) has six entries. More than six plans would write past it; whether a cart can hold that many was not checked | kept |
+| 175 | `CBuildingSiteRole` slot 22, the statistics writer (0x42D4F0; `game/roles/buildings/CBuildingSiteRole.cpp`) | The eco sector is the one of the owner's cell, while the type entry is the one of the object passed in | kept |
 
 Where the rebuild itself differs from the original (not bugs of the game): [docs/rebuild-differences.md](docs/rebuild-differences.md).

@@ -55,8 +55,7 @@ const char *StringPointerAt4(const void *s)
 } // namespace
 
 /* 0x4F1E00 (thiscall, one argument: params; ret 4; vtable slot 0). The EH frame of the original is not reproduced: its
- * states only track the partly built objects (the handler 0x5B9A96 is not read, so a catch block is not ruled out by the
- * listing alone). The host constructor 0x4F1640 returns its object
+ * FuncInfo (0x6173B8) has two unwind states for the partly built objects and no try block. The host constructor 0x4F1640 returns its object
  * (both of its exits leave this in eax). The CMapFile constructor returns its object too (it is rebuilt: the thunk
  * S4R_CMapFile_ctor, the same as 0x403810). The function returns nothing: the original leaves whatever CreatePreview put
  * in eax, and no caller can use it. */

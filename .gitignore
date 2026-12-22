@@ -3,3 +3,4 @@ build
 .claude/worktrees/
 /0x*
 tools/__pycache__
+tools/test/__pycache__/

@@ -17,6 +17,9 @@
 #include "game/ai/CAIMain.hpp"
 #include "resources/CGfxManager.hpp"
 #include "game/ecosector/CEcoSectorManager.hpp"
+#include "game/ecosector/CEcoSector.hpp"
+#include "game/ecosector/CEcoManager.hpp"
+#include "game/objects/ObjectIdList.hpp"
 #include "game/map/Landscape.hpp"
 
 using game::simulation::SettlerKind;
@@ -323,17 +326,17 @@ void CBuildingSiteRole::Slot8()
         uint32_t rec[6] = {0x005C2524u, 7u, 0u, static_cast<uint32_t>(ownerId), 0u, 0u};
         ((void (CC_THISCALL *)(void *, void *))0x0042C9E0)(this, rec);
         void *list = reinterpret_cast<uint8_t *>(obj) + 0x5C;
-        ((void (CC_THISCALL *)(void *, uint32_t))0x0047A240)(list, static_cast<uint32_t>(reinterpret_cast<uintptr_t>(rec)));
+        static_cast<game::simulation::ObjectIdList *>(list)->NotifyEach(static_cast<uint32_t>(reinterpret_cast<uintptr_t>(rec)));
         ((void (CC_THISCALL *)(void *))0x0047A1D0)(list);
 
         counter18D = 0;
         counter191 = 0;
-        const uint32_t cell = ((uint32_t (CC_THISCALL *)(void *))0x00420290)(obj);
+        const uint32_t cell = static_cast<uint32_t>(static_cast<game::simulation::CBuilding *>(obj)->CellOfPoint4C());
         const uint16_t cellWord = GAME_VAR(uint16_t *, 0x00681DFC)[cell];
         const uint32_t cellRecord = reinterpret_cast<const uint32_t *>(0x009040FCu)[5u * cellWord]; /* the array: 20 bytes per id at 0x9040FC */
         const uint32_t sectorId = cellRecord >> 16;
         void *sector = reinterpret_cast<void *const *>(0x007798A4u)[sectorId];
-        ((void (CC_THISCALL *)(void *, uint32_t))0x0049C8A0)(sector, static_cast<uint32_t>(ownerId));
+        static_cast<game::ecosector::CEcoSector *>(sector)->CleanUpBuildingNeed(static_cast<uint32_t>(ownerId));
         byte192 = 0;
     } else {
         S4R_Trace("BuildingSite %u started", static_cast<unsigned>(ownerId));
@@ -396,7 +399,7 @@ int32_t MaterialGap(uint16_t pileId, uint8_t need, uint8_t delivered, void *sect
     int32_t gap = 0;
     if (need != 0)
         gap = static_cast<int32_t>(need) - static_cast<int32_t>(delivered) - PileAmount(pileId);
-    const int32_t sectorValue = ((int32_t (CC_THISCALL *)(void *, int32_t))0x0049A960)(sector, static_cast<int32_t>(kind));
+    const int32_t sectorValue = static_cast<int32_t>(S4R_EntryChainSum49A960(static_cast<uint8_t *>(sector), static_cast<uint32_t>(static_cast<int32_t>(kind))));
     if (sectorValue < gap)
         gap = -gap;
     return gap;
@@ -442,7 +445,7 @@ int32_t MaterialGap(uint16_t pileId, uint8_t need, uint8_t delivered, void *sect
    Bug of the original kept: the sector ids are read from the record of the owner's cell, but the object's type entry is the site's. */
 void CBuildingSiteRole::Slot22(game::simulation::ObjectBase *obj, uint8_t flag)
 {
-    const uint32_t cell = ((uint32_t (CC_THISCALL *)(void *))0x00420290)(CObjectList::Instance()[ownerId]);
+    const uint32_t cell = static_cast<uint32_t>(static_cast<game::simulation::CBuilding *>(CObjectList::Instance()[ownerId])->CellOfPoint4C());
     const uint16_t cellWord = GAME_VAR(uint16_t *, 0x00681DFC)[cell];
     const uint32_t cellRecord = reinterpret_cast<const uint32_t *>(0x009040FCu)[5u * cellWord];
     const uint32_t sectorId = cellRecord >> 16;
@@ -459,7 +462,7 @@ void CBuildingSiteRole::Slot22(game::simulation::ObjectBase *obj, uint8_t flag)
     const int8_t *entry = reinterpret_cast<const int8_t *>(tableEntry);
     const int32_t byte1DF = entry[0x1DF];
     if (byte1DF != 0) {
-        const int32_t r = ((int32_t (CC_THISCALL *)(void *, int32_t))0x0049A960)(sector, byte1DF);
+        const int32_t r = static_cast<int32_t>(S4R_EntryChainSum49A960(static_cast<uint8_t *>(sector), static_cast<uint32_t>(byte1DF)));
         uint8_t v = static_cast<uint8_t>(byte1DF);
         if (r <= 0)
             v = static_cast<uint8_t>(-v);
@@ -467,7 +470,7 @@ void CBuildingSiteRole::Slot22(game::simulation::ObjectBase *obj, uint8_t flag)
     }
     const int32_t byte1DE = entry[0x1DE];
     if (byte1DE != 0) {
-        const int32_t r = ((int32_t (CC_THISCALL *)(void *, int32_t))0x0049A900)(sector, byte1DE);
+        const int32_t r = static_cast<int32_t>(static_cast<game::ecosector::CEcoSector *>(sector)->Word24(byte1DE));
         uint8_t v = static_cast<uint8_t>(byte1DE);
         if (r <= 0)
             v = static_cast<uint8_t>(-v);

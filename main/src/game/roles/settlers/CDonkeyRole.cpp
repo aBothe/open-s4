@@ -509,7 +509,7 @@ void CDonkeyRole::HandleEvent(game::simulation::ObjectBase *settler, game::roles
         field44 = static_cast<uint32_t>(target);
         ((void (CC_THISCALL *)(void *, int))VFUNC(obj4C, 41))(obj4C, id);
         /* slot 15 of the pile takes no argument (the material); the push of the amount before it is slot 30's second */
-        const int material = ((int (CC_THISCALL *)(void *))VFUNC(obj4A, 15))(obj4A) & 0xFF;
+        const int material = ((int (CC_THISCALL *)(void *))VFUNC(obj4A, 15))(obj4A);
         ((void (CC_THISCALL *)(void *, int, int))VFUNC(obj4C, 30))(obj4C, material, target);
         byte2D = 1;
         game::tasks::SetOwnerValue(this, 1);
