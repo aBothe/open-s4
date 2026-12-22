@@ -19,6 +19,10 @@
 #include "game/objects/MovingEntity.hpp"
 #include "game/simulation/CObjectList.hpp"
 #include "game/roles/GoalTable.hpp"
+#include "game/CGameType.hpp"
+#include "game/EntityAction.hpp"
+#include "game/map/MapPosition.hpp"
+#include "game/tasks/TaskOwnerFields.hpp"
 
 using game::simulation::ObjectFlags;
 
@@ -213,6 +217,168 @@ int32_t CDonkeyRole::CheckTarget(int32_t)
     return 0;
 }
 
+/* 0x4486A0 (thiscall, one argument: the settler; ret 4; virtual slot 7): the job step. The settler's selection bits (0x600)
+   run the role's slot 33 with 1 first. The state switch: 6 is the base step (the settler's step byte +0x45 cleared), 21 and 22
+   the release step, 23 hands the object of word +0x4C the byte +0x48 and the dword +0x44 (its slot 33) and the settler's id (its
+   slot 16), clears word +0x4C and the dword +0x44, then 0x449370 and 0x449190 run and SetOwnerValue(0); 32 registers the half of
+   the duration (or runs 0x448D50 and then the release step when the half is not reached). Then the byte +0x2C follows the state. */
+void CDonkeyRole::JobStep(game::simulation::ObjectBase *settler)
+{
+    if (settler->HasFlag(game::simulation::ObjectFlags::Selected) || settler->HasFlag(game::simulation::ObjectFlags::SelectedAux))
+        ((void (CC_THISCALL *)(void *, int))VFUNC(this, 33))(this, 1);
+
+    int st = (int)(int8_t)state;
+    if ((unsigned)(st - 6) > 0x1A) {                               /* 0x44878B: the default of the job step */
+        ((void (CC_CDECL *)(const char *, ...))0x004F69B0)(reinterpret_cast<const char *>(0x0062967Cu), st);
+    } else {
+        switch (st) {
+        case 6:                                                    /* 0x4486DA */
+            MovingOf(settler).stepRemaining = 0;
+            BaseStep(settler);
+            break;
+
+        case 21:                                                   /* 0x448781 */
+        case 22:                                                   /* 0x44873D */
+            ReleaseStep(settler);
+            break;
+
+        case 23: {                                                 /* 0x4486EB */
+            game::simulation::ObjectBase *obj = game::simulation::CObjectList::Instance()[word4C];
+            ((void (CC_THISCALL *)(void *, int, int))VFUNC(obj, 33))(obj, (int)byte48, (int)field44);
+            ((void (CC_THISCALL *)(void *, int))VFUNC(obj, 16))(obj, (int)settler->id);
+            word4C = 0;
+            field44 = 0;
+            ((void (CC_THISCALL *)(void *))DONKEY_TASK_END_CHECK)(this);
+            ((void (CC_THISCALL *)(void *))0x00449190)(this);
+            game::tasks::SetOwnerValue(this, 0);
+            break;
+        }
+
+        case 32: {                                                 /* 0x448747 */
+            int half = (uint8_t)frames >> 1;
+            duration = (int8_t)(duration - half);
+            if ((int)duration >= half) {
+                ((void (CC_THISCALL *)(void *, game::simulation::ObjectBase *))0x00448D50)(this, settler);
+                settler->RegisterForLogicUpdate(half - 1);
+            } else {                                               /* 0x448770 */
+                if (field38 != 0) {
+                    field34 = field38;
+                    field38 = 0;
+                }
+                ReleaseStep(settler);
+            }
+            break;
+        }
+
+        default:                                               /* 0x44878B: the other states of the table */
+            ((void (CC_CDECL *)(const char *, ...))0x004F69B0)(reinterpret_cast<const char *>(0x0062967Cu), st);
+            break;
+        }
+    }
+
+    /* 0x448799: the byte +0x2C follows the state; a job that ends with the state 6 is cleaned up by 0x448F20 first */
+    uint8_t old = byte2C;
+    if ((int)(int8_t)state != (int)old && (field3C != 0 || byte78 != 0) && old == 6)
+        ((void (CC_THISCALL *)(void *))0x00448F20)(this);
+    byte2C = (uint8_t)state;
+}
+
+/* 0x448850 (thiscall, one argument: the settler; ret 4; virtual slot 10): the logic step. The settler's cursor is set from its
+   task record (0x459020). The state byte +4 (10, 14, 17, 18, 19, 21, 22, 23 and 32 run; the others log "Donkey TakeJob unknown
+   job"). The kind 8 (a building) of the object of field +0x38 or +0x34 is the target of states 18 and 19. */
+void CDonkeyRole::LogicUpdate(game::simulation::ObjectBase *settler)
+{
+    ISettlerRole::SetCursor(settler, MovingOf(settler).task->record);
+
+    switch ((int)(int8_t)state) {
+    case 10: {                                                     /* 0x4489EC: the walk to the target, the step of the target by stepX and stepY */
+        MovingOf(settler).frame = 1;
+        uint32_t delta = (static_cast<uint32_t>(static_cast<int32_t>(stepY)) << 16)
+                       + static_cast<uint32_t>(static_cast<int32_t>(stepX));
+        targetPos = targetPos.Plus(delta);
+        ((void (CC_THISCALL *)(void *, int, int))0x00449110)(this, (int)targetPos, 0);
+        byte2F = 1;
+        return;
+    }
+
+    case 14:                                                       /* 0x448A25 */
+        ((void (CC_THISCALL *)(void *))0x00449190)(this);
+        return;
+
+    case 17:                                                       /* 0x448889: a random delay of 1 to 16 */
+        MovingOf(settler).action = game::EntityAction::None;
+        settler->RegisterForLogicUpdate((int)(game::CGameType::Running().random.Next() & 0xF) + 1);
+        return;
+
+    case 18: {                                                     /* 0x448918 */
+        uint32_t f38 = field38;
+        prevPos = static_cast<int>(settler->pos);
+        byte2E = 1;
+        byte2F = 0;
+        if (f38 != 0) {
+            game::simulation::ObjectBase *obj = game::simulation::CObjectList::Instance()[f38];
+            if (obj == NULL || obj->kind != game::simulation::ObjectKind::Building)
+                obj = NULL;
+            /* the original reads the word at +0x4C of the object without a test (a null object reads address 0x4C) */
+            int pos = *reinterpret_cast<int *>(reinterpret_cast<uint8_t *>(obj) + 0x4C);
+            ((void (CC_THISCALL *)(void *, int, int))0x00449110)(this, pos, 0);
+            return;
+        }
+        if (word4A == 0)
+            return;
+        game::simulation::ObjectBase *obj = game::simulation::CObjectList::Instance()[word4A];
+        ((void (CC_THISCALL *)(void *, int, int))0x00449110)(this, static_cast<int>(obj->pos), 0x1000);
+        return;
+    }
+
+    case 19: {                                                     /* 0x448981 */
+        byte2E = 0;
+        byte2F = 1;
+        if (field34 == 0)
+            return;
+        game::simulation::ObjectBase *obj = game::simulation::CObjectList::Instance()[field34];
+        if (obj != NULL && obj->kind != game::simulation::ObjectKind::Building)
+            obj = NULL;
+        uint8_t b68 = entries[1].byte08;
+        void *mgr = *reinterpret_cast<void **>(reinterpret_cast<uint8_t *>(obj) + 0x58);
+        ((void (CC_THISCALL *)(void *, uint32_t, int, unsigned))0x0043CFC0)(mgr, targetId, 2, b68);
+        int pos = *reinterpret_cast<int *>(reinterpret_cast<uint8_t *>(obj) + 0x4C);
+        ((void (CC_THISCALL *)(void *, int, int))0x00449110)(this, pos, 0);
+        if (!HasTableEntry())
+            return;
+        if (entries[1].byte08 != 0)
+            return;
+        settler->flags |= static_cast<game::simulation::ObjectFlags>(0x00030000u);
+        return;
+    }
+
+    case 21:                                                       /* 0x4488BD */
+        settler->flags = static_cast<game::simulation::ObjectFlags>(static_cast<uint32_t>(settler->flags) & 0xFFFCFFFFu);
+        MovingOf(settler).action = game::EntityAction::InPlace;
+        ((void (CC_THISCALL *)(void *))0x00448F20)(this);
+        return;
+
+    case 22:                                                       /* 0x4488D9 */
+        MovingOf(settler).action = game::EntityAction::InPlace;
+        ((void (CC_THISCALL *)(void *))0x00448F20)(this);
+        return;
+
+    case 23:                                                       /* 0x4488EA */
+        MovingOf(settler).action = game::EntityAction::InPlace;
+        settler->RegisterForLogicUpdate((int)duration);
+        return;
+
+    case 32:                                                       /* 0x448900 */
+        settler->RegisterForLogicUpdate((int)duration / 2 - 1);
+        return;
+
+    default:                                                       /* 0x448A32 */
+        ((void (CC_CDECL *)(const char *, ...))0x004F69B0)(reinterpret_cast<const char *>(0x006296A4u));
+        settler->RegisterForLogicUpdate(3);
+        return;
+    }
+}
+
 /* 0x4480E0 (thiscall, one argument: the flags; ret 4; returns this): the deleting destructor. The base destructor body
    (0x448100 in the original) stores the ISettlerRole vtable; then bit 0 of the flags frees the block. */
 CDonkeyRole *CDonkeyRole::DeletingDestructor(uint32_t flags)
@@ -298,6 +464,18 @@ int CC_THISCALL S4R_CDonkeyRole_ReturnField38(game::roles::settlers::CDonkeyRole
     const int result = self->ReturnField38();
     S4R_NO_TAIL_JUMP();
     return result;
+}
+
+void CC_THISCALL S4R_CDonkeyRole_JobStep(game::roles::settlers::CDonkeyRole *self, game::simulation::ObjectBase *settler)
+{
+    self->JobStep(settler);
+    S4R_NO_TAIL_JUMP();
+}
+
+void CC_THISCALL S4R_CDonkeyRole_LogicUpdate(game::roles::settlers::CDonkeyRole *self, game::simulation::ObjectBase *settler)
+{
+    self->LogicUpdate(settler);
+    S4R_NO_TAIL_JUMP();
 }
 
 void CC_THISCALL S4R_CDonkeyRole_QueueStep(game::roles::settlers::CDonkeyRole *self, game::simulation::ObjectBase *settler)

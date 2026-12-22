@@ -6,11 +6,12 @@
  *   Construct (0x45B200: calls ISelectableSettlerRole::Construct, the mixin Construct at +0x30, the list sentinel of 0x20 bytes at +0x58, the vtables, the byte +0x49 = the global `SOLDIER_FLAG_49` (0x731E18), the dwords +0x4C, +0x50, +0x60 cleared; hooked). Original: the EH cleanup frame, and the rest of the class (see the .cpp header). Byte +0x54 is stored as 0 (uninitialised in the original, BUGS.md row 138). Load (0x45B350: ISelectableSettlerRole::Load, the mixin Construct at +0x30 again, the byte +0x54 = the low byte of the stream argument, the list at +0x58 with the count at +0x5C, the vtables, the dword +0x50; the version (1 or 2, else ThrowSettlerLoadError); the int +0x3C, the unsigned +0x40 and the entity list read through ReadEntityObject and EntityTaskList::PushBack as in CThiefRole::Load; the tails differ: version 1 stores the global SOLDIER_FLAG_49 at +0x49 and 0 at +0x4C, version 2 reads both from the stream; hooked). Original: the EH cleanup frames, and the rest of the class (see the .cpp header). Checked: checkrets 2162 hooks, 0 mismatches; a direct load of 5-load-settlers (10 s): normal exit, no exception other than the known file probes (0xE06D7363). No seed-trace comparison was run for Load, and the log does not show whether a soldier was in that save.
  */
 
-/* CSoldierRole.cpp - CSoldierRole (CSoldierRole.hpp): 0x45B200 (Construct), 0x45B350 (Load), 0x45B2A0 (TypeId), 0x45B290 (Kind).
+/* CSoldierRole.cpp - CSoldierRole (CSoldierRole.hpp): 0x45B200 (Construct), 0x45B350 (Load), 0x45B2A0 (TypeId), 0x45B290 (Kind),
+   and 0x45B590 (Dump, slot 1).
    Not rebuilt yet (original code): the destructor body 0x45B2D0 (called by address from the scalar deleting
    destructor 0x45B2B0, which is rebuilt), and the secondary-subobject functions 0x47B350, 0x45CD90 (they
    run with this = object + 0x30; 0x45CF80 is rebuilt as SecondarySlot4, 0x45CD60 as SecondarySlot1 and 0x45CFB0 as
-   SecondarySlot2); the shared functions 0x45B590, 0x45B7D0, 0x45B8C0, 0x45B710, 0x45CFF0, 0x45BE40,
+   SecondarySlot2); the shared functions 0x45B7D0, 0x45B8C0, 0x45B710, 0x45CFF0, 0x45BE40,
    0x45C550, 0x45C1E0, 0x45C600, 0x45D010, 0x45D050, 0x45D060 and the interface slots 0x458F20, 0x458C10, 0x444A90,
    0x444AA0, 0x4597F0, 0x452DF0, 0x444AC0, 0x459410, 0x459440, 0x459870, 0x459860, 0x459750, 0x459260,
    0x452D90-0x452DD0 (see the notes at the end of CSquadLeaderRole.cpp). */
@@ -21,6 +22,9 @@
 #include "game/tasks/EntityTaskList.hpp"
 #include "game/objects/MovingEntity.hpp"
 #include "game/movement/CWalking.hpp"
+#include "game/simulation/CObjectList.hpp"
+#include "game/objects/ObjectBase.hpp"
+#include "msvc6_stream.h"
 
 /* the soldier's type id (slot 0, 0x45B2A0 reads it) */
 #define SOLDIER_TYPE_ID  GAME_VAR(int, 0x0062BF80)
@@ -118,6 +122,49 @@ int CSoldierRole::TypeId()
 game::roles::SettlerRoleId CSoldierRole::Kind()
 {
     return game::roles::SettlerRoleId::SOLDIER;
+}
+
+/* 0x45B590 (slot 1, thiscall, one argument: the stream; ret 4). Steps, as the original:
+   1. The base dump ISelectableSettlerRole::Dump (0x452D30, called directly).
+   2. ' ', 2 (unsigned), ' '; ' ', mixin.target (int), ' '; ' ', mixin.flags (unsigned), ' '; ' ', queue.size (unsigned), ' '.
+   3. Each entry of the queue (sentinel +0x58, circular), in list order: its record's virtual slot 1 (CEntityTask::Write).
+   4. The count: the entries from the list head up to the goal's stop node (the dword +0x5C of the object CObjectList[word12];
+      read without a null check, as the original does), only when size != 0 and the list is not empty; the count is shown
+      when it is below the size, else 0. Written as an int.
+   5. ' ', (field50 != 0 ? 1 : 0), ' '; ' ', byte49 (int), ' '; ' ', field4C (unsigned), ' '. */
+void CSoldierRole::Dump(msvc6::OStream &stream)
+{
+    ISelectableSettlerRole::Dump(stream);
+    stream << ' ' << 2u << ' ';
+    stream << ' ' << mixin.target << ' ';
+    stream << ' ' << mixin.flags << ' ';
+    stream << ' ' << queue.size << ' ';
+
+    game::tasks::EntityTaskNode *const sentinel = queue.sentinel;
+    for (game::tasks::EntityTaskNode *node = sentinel->next; node != sentinel; node = node->next) {
+        game::tasks::CEntityTask *task = &node->record;
+        ((void (CC_THISCALL *)(void *, void *))VFUNC(task, 1))(task, &stream);
+    }
+
+    uint8_t count = 0;
+    if (queue.size != 0 && sentinel->next != sentinel) {
+        const game::simulation::ObjectBase *goal = game::simulation::CObjectList::Instance()[word12];
+        game::tasks::EntityTaskNode *const stop =
+            *reinterpret_cast<game::tasks::EntityTaskNode *const *>(reinterpret_cast<const uint8_t *>(goal) + 0x5C);
+        game::tasks::EntityTaskNode *node = sentinel->next;
+        while (node != stop) {
+            ++count;
+            node = node->next;
+            if (node == sentinel)
+                break;
+        }
+    }
+    const int shown = (static_cast<uint32_t>(count) < queue.size) ? static_cast<int>(count) : 0;
+    stream << ' ' << shown << ' ';
+
+    stream << ' ' << (field50 != 0 ? 1 : 0) << ' ';
+    stream << ' ' << static_cast<int>(byte49) << ' ';
+    stream << ' ' << field4C << ' ';
 }
 
 }
@@ -242,5 +289,11 @@ CC_THISCALL uint32_t S4R_CSoldierRole_SecondarySlot2(game::roles::CWarriorBehavi
 CC_THISCALL void S4R_CSoldierRole_SecondarySlot4(game::roles::CWarriorBehavior *self, game::simulation::ObjectBase *settler)
 {
     game::roles::settlers::CSoldierRole::SecondarySlot4(self, settler);
+    S4R_NO_TAIL_JUMP();
+}
+
+CC_THISCALL void S4R_CSoldierRole_Dump(game::roles::settlers::CSoldierRole *self, void *stream)
+{
+    self->Dump(*(msvc6::OStream *)stream);
     S4R_NO_TAIL_JUMP();
 }

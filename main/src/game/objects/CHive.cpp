@@ -222,3 +222,23 @@ void *CC_THISCALL S4R_CHive_Tick(game::simulation::CHive *self)
     S4R_NO_TAIL_JUMP();
     return result;
 }
+
+/* 0x410DC0 (thiscall, one argument: the stream; ret 4; virtual slot 1): the debug dump (CHive.hpp). The callers ignore the eax
+   left at the ret; the last write to eax is the stream's, not a value. */
+void game::simulation::CHive::Dump(msvc6::OStream &os)
+{
+    CDecoObject *deco = reinterpret_cast<CDecoObject *>(this);
+    deco->SaveInterface(os);
+    os.OutSpace(); os << 1u; os.OutSpace();
+    os.OutSpace(); os.OutBoolByte(deco->flag48); os.OutSpace();
+    os.OutSpace(); os << static_cast<int>(deco->flag49); os.OutSpace();
+    os.OutSpace(); os << static_cast<int>(deco->byte4A); os.OutSpace();
+    os.OutSpace(); os << Counter4C(this); os.OutSpace();
+    os.OutSpace(); os << Field50(this); os.OutSpace();
+}
+
+void CC_THISCALL S4R_CHive_Dump(game::simulation::CHive *self, void *stream)
+{
+    self->Dump(*(msvc6::OStream *)stream);
+    S4R_NO_TAIL_JUMP();
+}

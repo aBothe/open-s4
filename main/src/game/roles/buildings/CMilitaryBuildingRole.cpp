@@ -4,16 +4,19 @@
    0x433120 (Slot27).
    Also here: 0x432C00 (Slot3), 0x432F80 (Slot10), 0x432FD0 (Slot11), 0x433340 (Slot20), 0x4341C0 (Slot23), 0x433000 (Slot25),
    0x433070 (Slot29), 0x434750 (Slot31), all shared with CCastleRole.
-   Not rebuilt yet (original code): 0x432CA0 (slot 5), 0x432270 (slot 6), the
+   Also here: 0x432270 (Slot6, the setup). Not rebuilt yet (original code): 0x432CA0 (slot 5), the
    factory 0x424E52 (the allocation and the constructor's stores), and the slots 19, 22 (0x432790, 0x434300). */
 #include "s4.h"
 #include "msvc6.h"
 #include "game/EntityConstants.hpp"
 #include "game/roles/buildings/CMilitaryBuildingRole.hpp"
 #include "game/roles/buildings/BuildingTypeTable.hpp"
+#include "game/roles/buildings/BuildingConstants.hpp"
 #include "game/objects/ObjectBase.hpp"
 #include "game/simulation/CObjectList.hpp"
+#include "game/map/CTiling.hpp"
 #include "util/CRandom.hpp"
+#include "util/SUShortVector.hpp"
 
 using game::simulation::ObjectFlags;
 using game::simulation::CObjectList;
@@ -118,6 +121,78 @@ void CMilitaryBuildingRole::BaseStep(game::simulation::CBuilding *building)
 void CMilitaryBuildingRole::SetEntry(game::simulation::ObjectBase *obj)
 {
     typeEntry = BuildingTypeEntryOf(obj);
+}
+
+/* 0x432270 (thiscall, one argument: the object; ret 4): virtual slot 6. The two 16-bit vectors are the one at +0x19C (begin
+   +0x19C, end +0x1A0, the words of the buffer) and the id list (+0x1AC begin, +0x1B0 end, the capacity +0x1B4 not touched).
+   Both are emptied the way the original does it: the copy loop before 0x434930 has begin == end (no words), so only the call
+   of 0x434930 (a bare ret 8 on disk) and end = begin remain. The id list is then filled with zero ids up to the limit byte
+   +0xDC of the type entry (0x41E3F0 at the end), or cut to the limit when it is larger (0x4348D0 gives the size, 0x4348F0 cuts). */
+void CMilitaryBuildingRole::Slot6(game::simulation::ObjectBase *obj)
+{
+    RoleBaseInit(this, obj);                                           /* 0x42A160: the base init, the object as the argument */
+
+    /* the object's flags: the low two bits are cleared, then 0x0203000C is or-ed in */
+    obj->flags = static_cast<game::simulation::ObjectFlags>((static_cast<uint32_t>(obj->flags) & ~0x3u) | 0x0203000Cu);
+
+    count = 0;
+    field17D = 0;
+    field17E = 0;
+    field17F = 0;
+    field180 = 0;
+    field181 = 0;
+    field182 = 0;
+    field184 = 0;
+    field194 = 0;
+    field18C = 0;
+    field190 = 0;
+    field188 = 0;
+
+    /* the vector at +0x198 (begin at +0x19C, end at +0x1A0): emptied */
+    ((void (CC_THISCALL *)(void *, void *, void *))0x00434930)(reinterpret_cast<uint8_t *>(this) + 0x198, buffer19C,
+                                                               reinterpret_cast<void *>(static_cast<uintptr_t>(field1A0)));
+    field1A0 = static_cast<int32_t>(reinterpret_cast<uintptr_t>(buffer19C));
+
+    /* the id list at +0x1A8 (begin +0x1AC, end +0x1B0): emptied the same way */
+    uint8_t *const idVector = reinterpret_cast<uint8_t *>(this) + 0x1A8;
+    ((void (CC_THISCALL *)(void *, uint16_t *, uint16_t *))0x00434930)(idVector, idsBegin, idsEnd);
+    idsEnd = idsBegin;
+
+    /* the fill: the count of the list (0 for a null begin) against the type entry's limit (byte +0xDC, unsigned) */
+    const uint8_t limit = static_cast<uint8_t *>(typeEntry)[0xDC];
+    const uint32_t size = (idsBegin == nullptr)
+                              ? 0u
+                              : static_cast<uint32_t>(static_cast<int32_t>(reinterpret_cast<uintptr_t>(idsEnd) -
+                                                                           reinterpret_cast<uintptr_t>(idsBegin)) >> 1);
+    if (size < limit) {
+        /* the missing zero ids are inserted at the end of the list (the count is recomputed, as the original does) */
+        const uint32_t missing = static_cast<uint32_t>(limit) - size;
+        const uint16_t zero = 0;
+        S4R_SUShortVector_InsertN(reinterpret_cast<util::SUShortVector *>(idVector), idsEnd, missing, &zero);
+    } else {
+        /* 0x4348D0 gives the size of the list; a list longer than the limit is cut to it (0x4348F0: the end moves to begin + limit) */
+        const uint32_t listSize = ((uint32_t (CC_THISCALL *)(void *))0x004348D0)(idVector);
+        if (static_cast<uint32_t>(limit) < listSize)
+            ((void (CC_THISCALL *)(void *, uint16_t *, uint16_t *))0x004348F0)(idVector, idsBegin + limit, idsEnd);
+    }
+
+    /* the object's flag 0x200: the role's slot 22 with (object, 0) */
+    if ((static_cast<uint32_t>(obj->flags) & 0x200u) != 0)
+        ((void (CC_THISCALL *)(void *, game::simulation::ObjectBase *, int32_t))VFUNC(this, 22))(this, obj, 0);
+
+    /* the cell ring of the object: its cell is split by the map width (0x6829A8); the column gets the entry's +0x28 and the row
+       its +0x29, and the tiling object's slot 5 (x, y) runs with them */
+    const uint8_t *const entry = static_cast<const uint8_t *>(typeEntry);
+    const int32_t width = GAME_VAR(int32_t, 0x006829A8);
+    const int32_t column = static_cast<int32_t>(obj->CellIndex()) % width + static_cast<int8_t>(entry[0x28]);
+    const int32_t row = static_cast<int32_t>(obj->CellIndex()) / width + static_cast<int8_t>(entry[0x29]);
+    game::map::CTiling *const tiling = game::map::CTiling::Current();
+    ((void (CC_THISCALL *)(void *, int32_t, int32_t))VFUNC(tiling, 5))(tiling, column, row);
+
+    /* 0x433CF0 (thiscall, the object and a zero; ret 8) */
+    ((void (CC_THISCALL *)(void *, game::simulation::ObjectBase *, int32_t))0x00433CF0)(this, obj, 0);
+
+    obj->RegisterForLogicUpdate(0x10);
 }
 
 /* 0x425340 (thiscall, one argument; ret 4; slot 13): returns 0. The argument is not read. */
@@ -472,5 +547,11 @@ CC_THISCALL void S4R_CMilitaryBuildingRole_Slot29(game::roles::buildings::CMilit
 CC_THISCALL void S4R_CMilitaryBuildingRole_Slot31(game::roles::buildings::CMilitaryBuildingRole *self, game::simulation::ObjectBase *obj, int32_t id)
 {
     self->Slot31(obj, id);
+    S4R_NO_TAIL_JUMP();
+}
+
+CC_THISCALL void S4R_CMilitaryBuildingRole_Slot6(game::roles::buildings::CMilitaryBuildingRole *self, game::simulation::ObjectBase *obj)
+{
+    self->Slot6(obj);
     S4R_NO_TAIL_JUMP();
 }

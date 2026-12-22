@@ -167,5 +167,7 @@ Found while rebuilding. Unless noted, the rebuilt code **keeps** the behaviour s
 | 162 | `CEcoManager` slot 81 (0x4FAEA0; `game/ecosector/CEcoManager.cpp`) | A missing building, or one whose byte +0x0A is not 8, gives a null pointer whose +0x58 is then read (0x4FAEB5..0x4FAEBB). | kept |
 | 163 | `CClipboard` slot 2, GetText (0x4E2370; `CClipboard.cpp`) | The handle returned by `GetClipboardData` is read as the text pointer without `GlobalLock` (0x4E23E4..0x4E23FD). | kept |
 | 164 | `CS4ErrorException` slot 1, CopyTextTo (0x4E3B90; `CS4ErrorException.cpp`) | The size limits nothing: below it the copy also copies past a NUL, and past it the copy runs up to the next NUL, so a longer text overruns the buffer (0x4E3BC2..0x4E3BD2). | kept |
+| 165 | `CCarrierRole` slot 7, the pile step (0x445735; `game/roles/settlers/CCarrierRole.cpp`) | An object of word +0x14 that is missing or not a pile gives a null pointer, whose vtable is then read (0x445758..0x44575E). | kept |
+| 166 | `CDonkeyRole` slot 10, states 18 and 19 (0x448918, 0x448981; `game/roles/settlers/CDonkeyRole.cpp`) | An object of field +0x38 or +0x34 that is missing or not a building gives a null pointer, which is then read at +0x4C (0x44893F) or +0x58 (0x4489B4). | kept |
 
 Where the rebuild itself differs from the original (not bugs of the game): [docs/rebuild-differences.md](docs/rebuild-differences.md).

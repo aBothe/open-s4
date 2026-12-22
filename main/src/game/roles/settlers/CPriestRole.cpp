@@ -6,7 +6,7 @@
  *   Load (0x451EC0, stream constructor: ISelectableSettlerRole::Load first, the byte +0x30 from the stale stream slot (BUGS.md row 140), the list sentinel at +0x34, the count +0x38 = 0, the target +0x3C = -1, the vtable, the version (1, or 2 with the target int; else the settler exception), the count, the entries via `ReadEntityObject` and `EntityTaskList::PushBack`; hooked). Not rebuilt: the EH cleanup frame of 0x451EC0 (0x5B3634). The other functions are rebuilt earlier (see the file header). Checked: build clean, checkrets 2159 hooks, 0 mismatches. No game run for this change; the loader is not run in any test.
  */
 
-/* CPriestRole.cpp - CPriestRole (CPriestRole.hpp): 0x452490 (QueueStep, slot 9), 0x4521E0 (LogicStep, slot 10),
+/* CPriestRole.cpp - CPriestRole (CPriestRole.hpp): 0x452490 (QueueStep, slot 9), 0x4521E0 (LogicStep, slot 10), 0x452030 (Dump, slot 1),
    0x452510 (HandleEvent, slot 14), 0x4520D0 (Assign, slot 11), 0x451EA0 (ScalarDelete, slot 2), 0x451E80 (RoleId, slot 18),
    0x451E90 (Slot0Value, slot 0), 0x4520C0 (WalkRegister, slot 3), 0x452840 (Slot27Value, slot 27) */
 #include "s4.h"
@@ -30,6 +30,7 @@
 #include "game/objects/MovingEntity.hpp"
 #include "game/EntityAction.hpp"
 #include "game/tasks/EntityTaskList.hpp"
+#include "msvc6_stream.h"
 
 using game::simulation::ObjectFlags;
 
@@ -365,6 +366,23 @@ void CPriestRole::HandleEvent(game::simulation::ObjectBase *settler, game::roles
     }
 }
 
+/* 0x452030 (slot 1, thiscall, one argument: the stream; ret 4). Steps, as the original: 1. the base dump 0x452D30
+   (ISelectableSettlerRole::Dump, called directly); 2. ' ', 2 (unsigned), ' '; 3. ' ', the target (int), ' '; 4. ' ', the
+   queue's count (unsigned), ' '; 5. each entry of the queue (the sentinel at +0x34, circular) gets its own virtual slot 1
+   (CEntityTask::Write, the vtable of the 0x18-byte task at node +0x08) with the stream, in list order. */
+void CPriestRole::Dump(msvc6::OStream &stream)
+{
+    ISelectableSettlerRole::Dump(stream);
+    stream << ' ' << 2u << ' ';
+    stream << ' ' << target3C << ' ';
+    stream << ' ' << queue.size << ' ';
+    game::tasks::EntityTaskNode *sentinel = queue.sentinel;
+    for (game::tasks::EntityTaskNode *node = sentinel->next; node != sentinel; node = node->next) {
+        game::tasks::CEntityTask *task = &node->record;
+        ((void (CC_THISCALL *)(void *, void *))VFUNC(task, 1))(task, &stream);
+    }
+}
+
 }
 }
 }
@@ -392,6 +410,11 @@ CC_THISCALL void S4R_CPriestRole_HandleEvent(game::roles::settlers::CPriestRole 
 CC_THISCALL int S4R_CPriestRole_RoleId(game::roles::settlers::CPriestRole *self)
 {
     return self->RoleId();
+}
+
+CC_THISCALL void S4R_CPriestRole_Dump(game::roles::settlers::CPriestRole *self, void *stream)
+{
+    self->Dump(*(msvc6::OStream *)stream);
 }
 
 CC_THISCALL game::roles::settlers::CPriestRole *S4R_CPriestRole_ScalarDelete(game::roles::settlers::CPriestRole *self, unsigned flags)

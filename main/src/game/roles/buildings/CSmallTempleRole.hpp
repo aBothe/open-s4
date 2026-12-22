@@ -1,12 +1,10 @@
 /* game/roles/buildings/CSmallTempleRole.hpp - the small temple's building role (RTTI CSmallTempleRole, vtable 0x5C4A10),
    derived from IBuildingRole. The object is 0x184 bytes (the factory at 0x425032 pushes 0x184): the 0x178 bytes of
    IBuildingRole, then the three fields below.
-   Rebuilt here: slots 0, 1, 2, 7, 10, 11, 13, 14, 17, 18, 23 and 28 (0x4257E0, 0x4394D0, 0x425820, 0x439550, 0x4257F0,
-   0x425800, 0x4257A0, 0x4257B0, 0x4257C0, 0x439C40, 0x425810, 0x4257D0).
-   Not rebuilt: slot 3 (0x439810, an SEH frame with the game's string code), slot 5 (0x439970, 0x2D0 bytes of frame that
-   works on another struct: +0x68 to +0x74 and +0x218), slot 6 (0x439590, the placement loop with 0x41B1D0 and 0x472930),
-   slot 19 (0x4396B0, an SEH frame), slot 22 (0x439AB0, an SEH frame), the stream constructor (0x439440) and the
-   factory (0x42502x, the allocation). */
+   Rebuilt here: slots 0, 1, 2, 5, 6, 7, 10, 11, 13, 14, 17, 18, 23 and 28 (0x4257E0, 0x4394D0, 0x425820, 0x439970,
+   0x439590, 0x439550, 0x4257F0, 0x425800, 0x4257A0, 0x4257B0, 0x4257C0, 0x439C40, 0x425810, 0x4257D0).
+   Not rebuilt: slot 3 (0x439810, an SEH frame with the game's string code), slot 19 (0x4396B0, an SEH frame), slot 22
+   (0x439AB0, an SEH frame), the stream constructor (0x439440) and the factory (0x42502x, the allocation). */
 #ifndef S4R_CSMALLTEMPLEROLE_HPP
 #define S4R_CSMALLTEMPLEROLE_HPP
 
@@ -25,6 +23,20 @@ class CSmallTempleRole : public IBuildingRole {
 public:
     /* 0x4257E0 (thiscall, no arguments; ret 0): virtual slot 0, the role's type id (the global at 0x6293DC) */
     int TypeId();
+
+    /* 0x439970 (thiscall, two arguments: the object and the out block; ret 8): virtual slot 5, the drawing of the building into
+       the out block: the base step, the building image (0x586370) with the object's tribe and word +0x0C, the player's colour
+       at +0x2CB, the level image (0x586770) at +0x68..+0x74 when the level is set, the base images (0x429930), the target's
+       image at +0xC8 when byte +0x1D is 1, and the pile record at +0x218 when the object at word +0x17C is a pile with byte +0x49 1. */
+    void Slot5(game::simulation::ObjectBase *obj, uintptr_t *out);
+
+    /* 0x439590 (thiscall, one argument: the object; ret 4): virtual slot 6, the setup of the piles of the temple: the base init
+       (0x42A160), then the active flag and dword +0x180 and word +0x17C are cleared; for each of the entry's records (count
+       the signed byte +0x39, 0x10 bytes each) the pile is created (CPileManager::Create) at the object's cell plus the record's
+       offsets; the pile gets the object's id (0x41A400); bit 0x100 of the pile's flags is cleared when byte +0x41 is 1; word
+       +0x17C gets the pile when byte +0x3F is 1. Then slot 30 on this (the object), and slot 22 (the object, 0) when bit 0x200
+       is set in the object's flags. */
+    void Slot6(game::simulation::ObjectBase *obj);
 
     /* 0x4257D0 (thiscall, no arguments; ret 0): virtual slot 28, the small temple's kind number (0x10) */
     int Kind();
@@ -94,5 +106,7 @@ int CC_THISCALL S4R_CSmallTempleRole_ReturnZero13(game::roles::buildings::CSmall
 int CC_THISCALL S4R_CSmallTempleRole_Word17C(game::roles::buildings::CSmallTempleRole *self, int unused);
 void CC_THISCALL S4R_CSmallTempleRole_NoOp17(game::roles::buildings::CSmallTempleRole *self, int unused);
 void CC_THISCALL S4R_CSmallTempleRole_NoOp23(game::roles::buildings::CSmallTempleRole *self, int a, int b);
+void CC_THISCALL S4R_CSmallTempleRole_Slot5(game::roles::buildings::CSmallTempleRole *self, game::simulation::ObjectBase *obj, uintptr_t *out); /* 0x439970 */
+void CC_THISCALL S4R_CSmallTempleRole_Slot6(game::roles::buildings::CSmallTempleRole *self, game::simulation::ObjectBase *obj); /* 0x439590 */
 
 #endif

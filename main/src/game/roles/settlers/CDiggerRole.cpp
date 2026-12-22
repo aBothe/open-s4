@@ -1,5 +1,5 @@
 /* CDiggerRole.cpp - CDiggerRole (CDiggerRole.hpp): 0x4475C0, 0x4475F0, 0x447600, 0x4475E0, 0x447740, 0x447750, 0x447770,
-   0x4477A0, 0x4477F0, 0x447A10, 0x447980, 0x447A60. Not rebuilt: the save (0x4476D0), the stream constructor (0x447630),
+   0x4477A0, 0x4477F0, 0x447A10, 0x447980, 0x447A60, 0x4476D0 (the dump). Not rebuilt: the stream constructor (0x447630),
    the cell check 0x447D70 (boundary: the digger's search of a free cell) and the base functions. */
 #include "game/roles/buildings/CBuildingSiteRole.hpp"
 #include "game/objects/CBuilding.hpp"
@@ -14,6 +14,7 @@
 #include "game/EntityAction.hpp"
 #include "game/tasks/EntityTaskList.hpp"
 #include "game/map/Landscape.hpp"
+#include "msvc6_stream.h"
 
 using game::simulation::ObjectFlags;
 
@@ -41,6 +42,7 @@ using game::simulation::CObjectList;
 /* original functions still called (their stack cleanup as in the disassembly) */
 #define ORIG_447D70(s, o)            ((uint8_t (CC_THISCALL *)(void *, game::simulation::ObjectBase *))0x00447D70)(s, o) /* ret 4: the digger's cell check */
 #define ORIG_42C3B0(m, id)           ((void (CC_THISCALL *)(void *, int))0x0042C3B0)(m, id)                           /* ret 4: the manager's call with the settler's id */
+#define ORIG_458920(s, st)           ((void (CC_THISCALL *)(void *, void *))0x00458920)(s, st)                        /* ret 4: ISettlerRole's dump (not rebuilt) */
 
 /* the hook thunks end in their own ret N: no tail jump (tools\checkrets.py cannot follow a jump) */
 
@@ -56,6 +58,16 @@ void *ManagerOf(game::simulation::ObjectBase *object)
     return static_cast<game::simulation::CBuilding *>(object)->role;
 }
 
+}
+
+/* 0x4476D0 (thiscall, one argument: the stream; ret 4). The base dump runs first; then the three fields, each as
+   ' ' value ' ': 1 (unsigned literal), the word +0x2C (16 bits), the byte +0x2E (int). */
+void CDiggerRole::Dump(msvc6::OStream &stream)
+{
+    ORIG_458920(this, &stream);
+    stream << ' ' << 1u << ' ';
+    stream << ' ' << static_cast<uint16_t>(Word2C()) << ' ';
+    stream << ' ' << static_cast<int>(Byte2E()) << ' ';
 }
 
 /* 0x4475C0 (thiscall, no arguments; ret 0; returns this) */
@@ -338,4 +350,10 @@ CC_THISCALL uint8_t S4R_CDiggerRole_Release(game::roles::settlers::CDiggerRole *
     auto result = self->Release(settler, value);
     S4R_NO_TAIL_JUMP();
     return result;
+}
+
+CC_THISCALL void S4R_CDiggerRole_Dump(game::roles::settlers::CDiggerRole *self, void *stream)
+{
+    self->Dump(*(msvc6::OStream *)stream);
+    S4R_NO_TAIL_JUMP();
 }

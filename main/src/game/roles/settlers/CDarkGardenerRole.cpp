@@ -9,6 +9,14 @@
 #include "game/objects/ObjectBase.hpp"
 #include "game/movement/CWalking.hpp"
 #include "game/tasks/EntityTaskList.hpp"
+#include "game/tasks/CEntityEvent.hpp"
+#include "game/map/Landscape.hpp"
+#include "game/map/HexDistance.hpp"
+#include "game/map/MapPosition.hpp"
+#include "game/roles/GoalTable.hpp"
+#include "game/CGameType.hpp"
+#include "game/EntityAction.hpp"
+#include "game/objects/ObjectFlags.hpp"
 
 using game::simulation::ObjectFlags;
 
@@ -171,9 +179,172 @@ CC_THISCALL int S4R_CDarkGardenerRole_TypeId(game::roles::settlers::CDarkGardene
     return self->TypeId();
 }
 
+/* the six neighbour steps (dx, dy) of the logic step's search: the original's table at 0x66E6F0 (read at the byte before and at each
+   4-byte entry) in the order of its loop */
+static const int8_t kGardenerNeighbour[6][2] = {{1, 0}, {1, 1}, {0, 1}, {-1, 0}, {-1, -1}, {0, -1}};
+
+/* 0x446D80 (thiscall, one argument: the settler; ret 4; virtual slot 10): the logic step. The settler's cursor is set from its
+   task record (0x459020). The state byte +4 (7, 16, 17 and 31 are handled, the others log "TakeJob unknown task"):
+   7 walks the settler by the task's step (the target advances by stepX and stepY) and makes the role's state 6; 16 looks for a
+   free neighbour cell of the target (the six neighbours of the table at 0x66E6F0) and turns the settler to it; 17 registers a
+   random delay of 1 to 16; 31 counts the job steps and releases (the counter at +0x48 above 0x38 runs 0x447160). */
+void game::roles::settlers::CDarkGardenerRole::LogicUpdate(game::simulation::ObjectBase *settler)
+{
+    ISettlerRole::SetCursor(settler, MovingOf(settler).task->record);
+
+    switch ((int)(int8_t)state) {
+    case 7: {                                                     /* 0x446ED2 */
+        MovingOf(settler).frame = 1;
+        if (stepX > 0 || stepY > 0)
+            SetTargetPos(settler, stepX, stepY);
+        uint32_t delta = (static_cast<uint32_t>(static_cast<int32_t>(stepY)) << 16)
+                       + static_cast<uint32_t>(static_cast<int32_t>(stepX));
+        targetPos = targetPos.Plus(delta);
+        WalkSettler(settler, static_cast<int>(targetPos), 0);
+        state = 6;
+        MovingOf(settler).action = game::EntityAction::Walk;
+        BaseStep(settler);
+        return;
+    }
+
+    case 16: {                                                    /* 0x446DEC */
+        ClearTargetCell();
+        bool found = false;
+        int tx = 0;
+        int ty = 0;
+        for (int i = 0; i < 6 && !found; ++i) {
+            int x = settler->pos.X() + kGardenerNeighbour[i][0];
+            int y = settler->pos.Y() + kGardenerNeighbour[i][1];
+            /* 0x447190 (stdcall-like: x, y, flag; ret 0xC; ecx not read) and the cell test 0x40E730 (ret 0x14) */
+            if (((uint8_t (CC_THISCALL *)(void *, int, int, int))0x00447190)(this, x, y, 0) != 0 &&
+                ((uint8_t (CC_THISCALL *)(void *, int, int, int, int, int))0x0040E730)(
+                    reinterpret_cast<void *>(0x00682A38), x, y, 0xD8, 0, 0) != 0) {
+                found = true;
+                tx = x;
+                ty = y;
+            }
+        }
+        if (!found) {
+            settler->RegisterForLogicUpdate(1);
+            return;
+        }
+        fields.dword44 = ty;
+        fields.dword40 = tx;
+        uint32_t spos = static_cast<uint32_t>(static_cast<int>(settler->pos));
+        uint32_t target = (static_cast<uint32_t>(ty) << 16) + static_cast<uint32_t>(tx);
+        int sx = static_cast<int>(spos & 0xFFFFu);
+        int sy = static_cast<int>(static_cast<int32_t>(spos) >> 16);
+        int dx = static_cast<int>(target & 0xFFFFu) - sx;
+        int dy = static_cast<int>(static_cast<int32_t>(target) >> 16) - sy;
+        MovingOf(settler).heading = game::map::HexDirection(dx, dy);
+        MovingOf(settler).action = game::EntityAction::InPlace;
+        settler->RegisterForLogicUpdate((int)duration);
+        return;
+    }
+
+    case 17:                                                      /* 0x446DB6: a random delay of 1 to 16 */
+        MovingOf(settler).action = game::EntityAction::None;
+        settler->RegisterForLogicUpdate((int)(game::CGameType::Running().random.Next() & 0xF) + 1);
+        return;
+
+    case 31: {                                                    /* 0x446F3B */
+        if (((uint8_t (CC_THISCALL *)(void *, game::simulation::ObjectBase *))0x00447230)(this, settler) != 0) {
+            settler->RegisterForLogicUpdate(1);
+            return;
+        }
+        fields.dword4C += 0x40;
+        int count = fields.dword48 + 1;
+        fields.dword48 = count;
+        if (count > 0x38) {
+            ((void (CC_THISCALL *)(void *, game::simulation::ObjectBase *))0x00447160)(this, settler);
+            return;
+        }
+        MovingOf(settler).frame = 0;
+        ReleaseStep(settler);
+        return;
+    }
+
+    default:
+        ((void (CC_CDECL *)(const char *, ...))0x004F69B0)(reinterpret_cast<const char *>(0x00629538u));
+        return;
+    }
+}
+
+/* 0x447020 (thiscall, two arguments: the settler, the event; ret 8; virtual slot 14): the goal handler. Event 0xD: the event's
+   data go to the role's slot 32 (with the role's byte +0x2C). Event 0x11: the target cell mark is cleared; with type 0xD and
+   data0 without the bits 0 and 1 the target is set (data1 as the position; bit 2 gives word 0xF1, else 0xA0 and the target
+   words are set), and GoalTable::Send goes with the settler's race index. Other events: unless the settler has EventHandled,
+   they are logged and the settler is registered for one step. */
+void game::roles::settlers::CDarkGardenerRole::HandleEvent(game::simulation::ObjectBase *settler, game::tasks::CEntityEvent *ev)
+{
+    if (ev->event == 0xD) {                                       /* 0x447126 */
+        ((void (CC_CDECL *)(const char *, ...))0x004F69B0)(reinterpret_cast<const char *>(0x00629560u));
+        ((void (CC_THISCALL *)(void *, game::simulation::ObjectBase *, void *, int, int, int))VFUNC(this, 32))(
+            this, settler, &byte2C, ev->data1, ev->data2, ev->data0);
+        return;
+    }
+
+    if (ev->event == 0x11) {                                      /* 0x44706A */
+        if (fields.dword40 != -1)        /* here the two -1 stores are skipped too */
+            ClearTargetCell();
+        if (ev->type != 0xD)
+            return;
+        int data0 = ev->data0;
+        int data1 = ev->data1;
+        if ((data0 & 3) != 0) {                                   /* 0x447112: queue and patrol flags are not handled */
+            ((void (CC_CDECL *)(const char *, ...))0x004F69B0)(reinterpret_cast<const char *>(0x006295B0u));
+            return;
+        }
+        uint16_t word;
+        if ((data0 & 4) != 0) {                                   /* 0x4470AD */
+            SetTarget(settler, data1);
+            word = 0xF1;
+        } else {                                                  /* 0x4470C3 */
+            SetTarget(settler, data1);
+            fields.dword38 = data1 & 0xFFFF;
+            fields.dword3C = data1 >> 16;
+            fields.dword4C = 0;
+            fields.dword48 = 0;
+            word = 0xA0;
+        }
+        game::roles::GoalTable::Send(settler, settler->RaceIndex(), word);   /* 0x4470EF */
+        return;
+    }
+
+    if (settler->HasFlag(game::simulation::ObjectFlags::EventHandled))   /* 0x447152 */
+        return;
+    ((void (CC_CDECL *)(const char *, ...))0x004F69B0)(reinterpret_cast<const char *>(0x00629600u), (unsigned)ev->event);
+    settler->RegisterForLogicUpdate(1);
+}
+
+/* 0x447020 helper: the target cell mark (bit 5 of the cell's flags, at dword40 and dword44) is cleared when set, then both
+   words are -1 (the callers test them). */
+void game::roles::settlers::CDarkGardenerRole::ClearTargetCell()
+{
+    if (fields.dword40 != -1) {
+        game::map::Landscape land = game::map::Landscape::Get();
+        uint8_t *cell = land.CellFlags() + land.Size() * fields.dword44 + fields.dword40;
+        *cell &= 0xDF;
+    }
+    fields.dword40 = -1;
+    fields.dword44 = -1;
+}
+
 CC_THISCALL void S4R_CDarkGardenerRole_StateSwitch(game::roles::settlers::CDarkGardenerRole *self, game::simulation::ObjectBase *settler)
 {
     self->StateSwitch(settler);
+    S4R_NO_TAIL_JUMP();
+}
+
+CC_THISCALL void S4R_CDarkGardenerRole_LogicUpdate(game::roles::settlers::CDarkGardenerRole *self, game::simulation::ObjectBase *settler)
+{
+    self->LogicUpdate(settler);
+    S4R_NO_TAIL_JUMP();
+}
+
+CC_THISCALL void S4R_CDarkGardenerRole_HandleEvent(game::roles::settlers::CDarkGardenerRole *self, game::simulation::ObjectBase *settler, game::tasks::CEntityEvent *ev)
+{
+    self->HandleEvent(settler, ev);
     S4R_NO_TAIL_JUMP();
 }
 

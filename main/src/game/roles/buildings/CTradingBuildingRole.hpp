@@ -95,10 +95,21 @@ public:
     /* 0x43B3A0 (thiscall, no arguments; ret 0): virtual slot 28, the kind number of the trading building (0xD) */
     int KindSlot28();
 
+    /* 0x43C180 (thiscall, no arguments; ret 0): virtual slot 12. When the owner has the Selected flag (0x200), the role sets its
+       icon flag (+0x270) once and runs 0x43CD30 on the first call; otherwise, when the icon flag is set, the icon layer is
+       switched off, the chains of the icon map are freed (all but the last node of each) and the flag is cleared. */
+    void Slot12();
+
+    /* 0x43C6F0 (thiscall, one argument: the building; ret 4): virtual slot 6 */
+    void Slot6(game::simulation::CBuilding *building);
+
+    /* 0x43C8C0 (thiscall, one argument: the building; ret 4): virtual slot 3 */
+    void Slot3(game::simulation::CBuilding *building);
+
     /* fields after the interface's 0x178 bytes; only those used by rebuilt code are named */
     game::buildings::BuildingFootprint *footprint; /* +0x178 */
     uint16_t  word17C;                             /* +0x17C */
-    uint8_t   pad17E[0x180 - 0x17E];
+    uint16_t  word17E;                             /* +0x17E: zeroed by slot 6 */
     uint8_t   table180[0x2B];                      /* +0x180 */
     uint8_t   table1AB[0x2B];                      /* +0x1AB */
     int8_t    table1D6[0x2B];                      /* +0x1D6: signed, read by 0x4421B0 */
@@ -108,7 +119,9 @@ public:
     uint8_t   pad260[0x264 - 0x260];
     uint16_t *pileIds; /* +0x264: the ids of the trade piles, from here to pileEnd */
     uint16_t *pileEnd; /* +0x268: the end of the trade pile ids */
-    uint8_t   pad26C[0x2AC - 0x26C];
+    uint8_t   pad26C[0x270 - 0x26C];
+    uint8_t   iconLayerFlag;                       /* +0x270: set by slot 12 while the owner is selected, see Slot12 */
+    uint8_t   pad271[0x2AC - 0x271];
     void     *list2AC; /* +0x2AC: passed to 0x4B16F0 by slot 7 and to 0x4B1720 by slot 11 */
 
 private:
@@ -150,5 +163,8 @@ uint8_t CC_THISCALL S4R_CTradingBuildingRole_ReturnTrueSlot10(game::roles::build
 int CC_THISCALL S4R_CTradingBuildingRole_ReturnZeroSlot13(game::roles::buildings::CTradingBuildingRole *self, int unused);
 void CC_THISCALL S4R_CTradingBuildingRole_Slot23(game::roles::buildings::CTradingBuildingRole *self, game::simulation::ObjectBase *obj, game::tasks::CEntityEvent *ev);
 int CC_THISCALL S4R_CTradingBuildingRole_KindSlot28(game::roles::buildings::CTradingBuildingRole *self);
+void CC_THISCALL S4R_CTradingBuildingRole_Slot12(game::roles::buildings::CTradingBuildingRole *self); /* 0x43C180 */
+void CC_THISCALL S4R_CTradingBuildingRole_Slot6(game::roles::buildings::CTradingBuildingRole *self, game::simulation::CBuilding *building); /* 0x43C6F0 */
+void CC_THISCALL S4R_CTradingBuildingRole_Slot3(game::roles::buildings::CTradingBuildingRole *self, game::simulation::CBuilding *building); /* 0x43C8C0 */
 
 #endif

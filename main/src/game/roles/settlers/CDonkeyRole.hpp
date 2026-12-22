@@ -77,6 +77,12 @@ public:
        the next node; when that is not the list's sentinel the logic step (this role's slot 10) runs, else 0x449370 runs on the role. */
     void QueueStep(game::simulation::ObjectBase *settler);
 
+    /* 0x4486A0 (thiscall, one argument: the settler; ret 4; virtual slot 7): the job step (see CDonkeyRole.cpp) */
+    void JobStep(game::simulation::ObjectBase *settler);
+
+    /* 0x448850 (thiscall, one argument: the settler; ret 4; virtual slot 10): the logic step (see CDonkeyRole.cpp) */
+    void LogicUpdate(game::simulation::ObjectBase *settler);
+
     /* 0x4485E0 (thiscall, one argument, not read; ret 4; virtual slot 17): always returns 0. With a table entry (HasTableEntry), a
        target id, and a state other than the walk (0x20), the target gets the goal GoalTable::Send(target, its kind nibble, 0xA2). */
     int32_t CheckTarget(int32_t unused);
@@ -87,7 +93,8 @@ public:
     int      field3C;   /* +0x3C: not named yet */
     int      field40;   /* +0x40: tested by IsIdle, zeroed by Assign */
     uint32_t field44;   /* +0x44: zeroed by the constructor (meaning not known) */
-    uint8_t  pad48[0x4A - 0x48];
+    uint8_t  byte48;    /* +0x48: a byte of the job step (the carry's second argument; meaning not known) */
+    uint8_t  pad49;
     uint16_t word4A;    /* +0x4A: zeroed by the constructor (meaning not known) */
     uint16_t word4C;    /* +0x4C: SetTargetPos does nothing while it is zero (meaning not known) */
     uint8_t  pad4E[0x50 - 0x4E];
@@ -133,6 +140,8 @@ bool CC_THISCALL S4R_CDonkeyRole_HasTableEntry(game::roles::settlers::CDonkeyRol
 int CC_THISCALL S4R_CDonkeyRole_ReturnField34(game::roles::settlers::CDonkeyRole *self); /* 0x448DD0 */
 int CC_THISCALL S4R_CDonkeyRole_ReturnField38(game::roles::settlers::CDonkeyRole *self); /* 0x448EB0 */
 void CC_THISCALL S4R_CDonkeyRole_QueueStep(game::roles::settlers::CDonkeyRole *self, game::simulation::ObjectBase *settler); /* 0x448A90, ret 4 */
+void CC_THISCALL S4R_CDonkeyRole_JobStep(game::roles::settlers::CDonkeyRole *self, game::simulation::ObjectBase *settler); /* 0x4486A0, ret 4 */
+void CC_THISCALL S4R_CDonkeyRole_LogicUpdate(game::roles::settlers::CDonkeyRole *self, game::simulation::ObjectBase *settler); /* 0x448850, ret 4 */
 int32_t CC_THISCALL S4R_CDonkeyRole_CheckTarget(game::roles::settlers::CDonkeyRole *self, int32_t unused); /* 0x4485E0, ret 4 */
 
 #endif

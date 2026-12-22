@@ -1,7 +1,7 @@
 /* game/roles/settlers/CDiggerRole.hpp - the digger's settler role (RTTI CDiggerRole, vtable 0x5C6BBC), see s4.h.
    The role has no fields of its own: its object is the 0x30 bytes of ISettlerRole. The word at +0x2C (the walk's byte2C
    and byte2D together) and the byte at +0x2E are not named by ISettlerRole: Word2C() and Byte2E() read them.
-   Still the original code: the save (slot 1, 0x4476D0), the stream constructor (0x447630), the cell check (0x447D70,
+   Still the original code: the stream constructor (0x447630), the cell check (0x447D70,
    the digger's search of a free cell: boundary) and the base functions. */
 #ifndef S4R_CDIGGERROLE_HPP
 #define S4R_CDIGGERROLE_HPP
@@ -66,6 +66,10 @@ public:
        then the base release 0x459470 */
     uint8_t Release(game::simulation::ObjectBase *settler, int value);
 
+    /* 0x4476D0 (thiscall, one argument: the stream; ret 4): virtual slot 1, the debug dump. The base dump 0x458920
+       (ISettlerRole, called by address), then ' ' 1 ' ', ' ' the word +0x2C ' ', ' ' the byte +0x2E (int) ' ' */
+    void Dump(msvc6::OStream &stream);
+
     /* the word at +0x2C (the walk's byte2C and byte2D together): not named by ISettlerRole (its +0x2C is a union member) */
     uint16_t &Word2C();
 
@@ -90,5 +94,6 @@ void CC_THISCALL S4R_CDiggerRole_LogicUpdate(game::roles::settlers::CDiggerRole 
 void CC_THISCALL S4R_CDiggerRole_QueueStep(game::roles::settlers::CDiggerRole *self, game::simulation::ObjectBase *settler);
 void CC_THISCALL S4R_CDiggerRole_HandleEvent(game::roles::settlers::CDiggerRole *self, game::simulation::ObjectBase *settler, game::roles::RoleEvent *ev);
 uint8_t CC_THISCALL S4R_CDiggerRole_Release(game::roles::settlers::CDiggerRole *self, game::simulation::ObjectBase *settler, int value);
+void CC_THISCALL S4R_CDiggerRole_Dump(game::roles::settlers::CDiggerRole *self, void *stream); /* 0x4476D0 */
 
 #endif

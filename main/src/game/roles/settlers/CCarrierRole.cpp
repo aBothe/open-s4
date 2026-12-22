@@ -26,6 +26,7 @@
 #include "game/simulation/CPileManager.hpp"
 #include "game/roles/ISettlerRole.hpp"
 #include "game/objects/ObjectKind.hpp"
+#include "game/objects/CPile.hpp"
 #include "game/CGameType.hpp"
 #include "game/EntityAction.hpp"
 #include "game/tasks/EntityTaskList.hpp"
@@ -405,6 +406,116 @@ void CCarrierRole::LogicUpdate(game::simulation::ObjectBase *settler)
     }
 }
 
+/* 0x4455F0 (thiscall, one argument: the settler; ret 4; virtual slot 7): the state switch of the carrier, run by the role's
+   handlers. States 6, 16 and 20 to 23 are handled (the jump table of the original: state 6 is index 0, 16 index 1, 20 to 23
+   indexes 2 to 5; every other state returns at once). The duration +0x06 drops by half the frames +0x07 in states 20 to 22. */
+void CCarrierRole::StateSwitch(game::simulation::ObjectBase *settler)
+{
+    unsigned idx = (unsigned)((int)(int8_t)state - 6);
+    if (idx > 0x11)
+        return;
+
+    switch ((int)(int8_t)state) {
+    case 6:                                                    /* 0x445614: the settler's step remaining (+0x45) is 0, then the base step */
+        MovingOf(settler).stepRemaining = 0;
+        BaseStep(settler);
+        return;
+
+    case 16:                                                   /* 0x44562A: the release step (slot 9) */
+        ReleaseStep(settler);
+        return;
+
+    case 20: {                                                 /* 0x445796 */
+        int half = (uint8_t)frames >> 1;
+        duration = (int8_t)(duration - half);
+        if ((int)duration < half) {
+            if (byte2D == 0)
+                Release(settler);
+            return;
+        }
+        if (byte2D == 0)
+            Release(settler);
+        else
+            WordTargetStep(settler, half);
+        return;
+    }
+
+    case 21: {                                                 /* 0x445695 */
+        if (word2E == 0) {
+            Release(settler);
+            return;
+        }
+        int half = (uint8_t)frames >> 1;
+        duration = (int8_t)(duration - half);
+        if ((int)duration < half) {
+            Release(settler);
+            ReturnToPrevPos(settler);
+            return;
+        }
+        game::simulation::ObjectBase *obj = game::simulation::CObjectList::Instance()[word2E];
+        if (obj != NULL && obj->kind == game::simulation::ObjectKind::Pile)
+            static_cast<game::simulation::CPile *>(obj)->QueueStep((int)settler->id);
+        byte2C = 0;
+        settler->RegisterForLogicUpdate(half - 1);
+        return;
+    }
+
+    case 22: {                                                 /* 0x44571F */
+        int half = (uint8_t)frames >> 1;
+        duration = (int8_t)(duration - half);
+        if ((int)duration < half) {
+            ReleaseStep(settler);
+            return;
+        }
+        WordTargetStep(settler, half);
+        return;
+    }
+
+    case 23: {                                                 /* 0x44563C: the object of word +0x20 takes the settler */
+        if (word20 == 0) {
+            Release(settler);
+            return;
+        }
+        game::simulation::ObjectBase *obj = game::simulation::CObjectList::Instance()[word20];
+        ((void (CC_THISCALL *)(void *, int, int))VFUNC(obj, 33))(obj, (int)byte2C, 1);
+        ((void (CC_THISCALL *)(void *, int))VFUNC(obj, 16))(obj, (int)settler->id);
+        byte2C = 0;
+        ReleaseVirtual(settler, -1);
+        ReturnToPrevPos(settler);
+        return;
+    }
+
+    default:
+        return;
+    }
+}
+
+/* 0x445735 (thiscall, the settler and the half of the frames as the second argument; the tail of states 20 and 22): the object
+   of word +0x14 (a pile, kind 0x10) gives its slot 15 answer to byte +0x2C and gets the settler's id; the settler is registered
+   for the half. Without a word +0x14 the release runs. The original calls slot 15 on null when the object is not a pile. */
+void CCarrierRole::WordTargetStep(game::simulation::ObjectBase *settler, int half)
+{
+    if (word14 == 0) {
+        Release(settler);
+        return;
+    }
+    game::simulation::ObjectBase *obj = game::simulation::CObjectList::Instance()[word14];
+    game::simulation::ObjectBase *pile = NULL;
+    if (obj != NULL && obj->kind == game::simulation::ObjectKind::Pile)
+        pile = obj;
+    byte2C = ((uint8_t (CC_THISCALL *)(void *))VFUNC(pile, 15))(pile);
+    static_cast<game::simulation::CPile *>(pile)->QueueStep((int)settler->id);
+    settler->RegisterForLogicUpdate(half);
+}
+
+/* 0x445DF0 (thiscall, one argument: the settler; ret 4; not rebuilt, called by address): the walk back to the settler's previous
+   position (+0x1C): the settler's +0x24 is 1, its walk runs (0x479FD0 with the position and 0), the role's state becomes 6, the
+   settler's action 5, and the role's base step runs. The name is a guess from the use. */
+void CCarrierRole::ReturnToPrevPos(game::simulation::ObjectBase *settler)
+{
+    ((void (CC_THISCALL *)(void *, game::simulation::ObjectBase *))0x00445DF0)(this, settler);
+}
+
 /* 0x445160 (thiscall, one argument: the flags; ret 4; returns this; virtual slot 2): the scalar deleting destructor. The base body
    (0x445180 in the original) stores the ISettlerRole vtable; then bit 0 of the flags frees the block. */
 CCarrierRole *CCarrierRole::DeletingDestructor(uint32_t flags)
@@ -538,6 +649,12 @@ CC_THISCALL void S4R_CCarrierRole_QueueStep(game::roles::settlers::CCarrierRole 
 CC_THISCALL void S4R_CCarrierRole_LogicUpdate(game::roles::settlers::CCarrierRole *self, game::simulation::ObjectBase *settler)
 {
     self->LogicUpdate(settler);
+}
+
+CC_THISCALL void S4R_CCarrierRole_StateSwitch(game::roles::settlers::CCarrierRole *self, game::simulation::ObjectBase *settler)
+{
+    self->StateSwitch(settler);
+    S4R_NO_TAIL_JUMP();
 }
 
 CC_THISCALL void S4R_CCarrierRole_Release16(game::roles::settlers::CCarrierRole *self, game::simulation::ObjectBase *settler, int value)

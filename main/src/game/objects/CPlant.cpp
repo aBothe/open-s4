@@ -220,3 +220,23 @@ void *CC_THISCALL S4R_CPlant_Tick(game::simulation::CPlant *self)
     S4R_NO_TAIL_JUMP();
     return result;
 }
+
+/* 0x411CA0 (thiscall, one argument: the stream; ret 4; virtual slot 1): the debug dump (CPlant.hpp). The byte at +0x4B is written
+   between the bytes +0x4A and the dword +0x4C. */
+void game::simulation::CPlant::Dump(msvc6::OStream &os)
+{
+    CDecoObject *deco = reinterpret_cast<CDecoObject *>(this);
+    deco->SaveInterface(os);
+    os.OutSpace(); os << 1u; os.OutSpace();
+    os.OutSpace(); os.OutBoolByte(deco->flag48); os.OutSpace();
+    os.OutSpace(); os << static_cast<int>(deco->flag49); os.OutSpace();
+    os.OutSpace(); os << static_cast<int>(deco->byte4A); os.OutSpace();
+    os.OutSpace(); os << static_cast<int>(deco->pad4B); os.OutSpace();
+    os.OutSpace(); os << *reinterpret_cast<int32_t *>(&deco->word4C); os.OutSpace();
+}
+
+void CC_THISCALL S4R_CPlant_Dump(game::simulation::CPlant *self, void *stream)
+{
+    self->Dump(*(msvc6::OStream *)stream);
+    S4R_NO_TAIL_JUMP();
+}

@@ -5,7 +5,7 @@
    at 0x681E0C) is cleared; then the decorative interface's destructor 0x40D800).
    The original helper has an EH frame (handler 0x5B1BB8); nothing in its body throws, so the rebuild does not reproduce it.
    Rebuilt and hooked: the image update of slot 5 (0x4129A0, StepAndDraw).
-   Not rebuilt (still original): the save of slot 1 (0x4128C0) and the other slots (0x412A10, 0x412AB0, ...). */
+   Also rebuilt and hooked: the debug dump of slot 1 (0x4128C0, Dump). Not rebuilt (still original): the other slots (0x412A10, 0x412AB0, ...). */
 #ifndef S4R_CSTONE_HPP
 #define S4R_CSTONE_HPP
 
@@ -50,6 +50,9 @@ public:
        terrain byte takes the new count in its low nibble (the high nibble is kept), and the cell marks are set again at the
        stone's position with SetCellMarks. The name is a guess. */
     void CountDown(int32_t unused);
+    /* 0x4128C0 (thiscall, one argument: the stream; ret 4; virtual slot 1): the debug dump. The interface's record (0x40D9A0)
+       first, then 1. Nothing else. */
+    void Dump(msvc6::OStream &os);
 };
 
 }
@@ -65,5 +68,6 @@ void CC_THISCALL S4R_CStone_NoOpSlot8(game::simulation::CStone *self, int32_t un
 void CC_THISCALL S4R_CStone_NoOpSlot29(game::simulation::CStone *self); /* 0x412710 */
 void CC_THISCALL S4R_CStone_CountDown(game::simulation::CStone *self, int32_t unused); /* 0x412A10 */
 uint32_t CC_THISCALL S4R_CStone_StepAndDraw(game::simulation::CStone *self); /* 0x4129A0 */
+void CC_THISCALL S4R_CStone_Dump(game::simulation::CStone *self, void *stream); /* 0x4128C0 */
 
 #endif

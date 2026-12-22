@@ -4,7 +4,8 @@
    Rebuilt here: the type id (slot 0), the scalar deleting destructor (slot 2) and its body 0x42E960, the footprint setter
    (slot 7, 0x42EC30), the constant slots 10, 11, 13, 14, 28, and the empty slots 17, 22, 23.
    Rebuilt: the dump (slot 1, 0x42EAF0). Still original (see the .cpp): the constructor (0x42E7F0) and the stream constructor (0x42E9A0),
-   slot 3 (0x42ED30), slot 19 (0x42F440). Also rebuilt: slot 5 (0x42F540, the base step and the building image) and slot 6 (0x42EC90, the reset).
+   Also rebuilt: slot 3 (0x42ED30), slot 5 (0x42F540, the base step and the building image), slot 6 (0x42EC90, the reset) and
+   slot 19 (0x42F440).
    The base slots (4, 8, 9, 12, 15, 16, 18, 20, 21, 24 to 27, 29 to 31) are the IBuildingRole ones. */
 #ifndef S4R_CDARKTEMPLEROLE_HPP
 #define S4R_CDARKTEMPLEROLE_HPP
@@ -49,6 +50,22 @@ public:
 
     /* 0x42F540 (thiscall, two arguments: the object and the out block; ret 8): virtual slot 5. See the .cpp */
     void Slot5(game::simulation::ObjectBase *obj, uintptr_t *out);
+
+    /* 0x42ED30 (thiscall, one argument: the object; ret 4): virtual slot 3. Clears bit 0x800000 of the object's flags when it is
+       set, else bit 0x200000. Runs 0x42EEE0 on the object. Then, when the item vector is not empty: the last item (an object id)
+       gets the role's typeKey as its position, the cell word table (0x681E08) gets the role's targetId at typeKey, the object
+       gets bit 0x100 and its slot 28 gets the goal table's answer (kind and type); the vector loses its last item (the copy
+       loop moves nothing). Then 0x42EFF0 on the object, 0x42F650 on the object and RegisterForLogicUpdate(0x1F). The
+       original's eax at the ret is the one of 0x4767E0 (inside RegisterForLogicUpdate) and is not ported. */
+    void Slot3(game::simulation::ObjectBase *obj);
+
+    /* 0x42F440 (thiscall, two arguments: the object and an id; ret 8; returns true): virtual slot 19. The object of the id has
+       the type 0x34, 0x35 or 0x37; other types change nothing. 0x37 and 0x35 clear bit 0x100 of the object's flags and kill
+       it (0x476070 with the id and 0); 0x35 first calls the AI manager's slot 12 with the owner player. 0x37 first adds one
+       to field1A0. "The object" here is the one of the id. 0x34 clears the cell word of that object's cell (0x681E08), copies
+       the argument's position into it and inserts the id into the vector at +0x1A4. 0x35 and 0x37 call 0x42A660 (the argument
+       and the id) before their kill. */
+    bool Slot19(game::simulation::ObjectBase *obj, uint32_t id);
 
     /* 0x42EC90 (thiscall, one argument: the object; ret 4): virtual slot 6. The base step 0x42A160, then byte +0x1D is set to 1,
        the key at +0x17C is the building's first point (+0x48) plus 0x10001, the six counters, +0x198, +0x1A0 are cleared, +0x19C
@@ -120,5 +137,7 @@ void CC_THISCALL S4R_CDarkTempleRole_NoOpSlot22(game::roles::buildings::CDarkTem
 void CC_THISCALL S4R_CDarkTempleRole_NoOpSlot23(game::roles::buildings::CDarkTempleRole *self, int a, int b);
 void CC_THISCALL S4R_CDarkTempleRole_Slot5(game::roles::buildings::CDarkTempleRole *self, game::simulation::ObjectBase *obj, uintptr_t *out); /* 0x42F540 */
 void CC_THISCALL S4R_CDarkTempleRole_Slot6(game::roles::buildings::CDarkTempleRole *self, game::simulation::ObjectBase *obj); /* 0x42EC90 */
+void CC_THISCALL S4R_CDarkTempleRole_Slot3(game::roles::buildings::CDarkTempleRole *self, game::simulation::ObjectBase *obj); /* 0x42ED30 */
+uint8_t CC_THISCALL S4R_CDarkTempleRole_Slot19(game::roles::buildings::CDarkTempleRole *self, game::simulation::ObjectBase *obj, uint32_t id); /* 0x42F440 */
 
 #endif

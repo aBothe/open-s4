@@ -160,3 +160,17 @@ void CC_THISCALL S4R_CStone_CountDown(game::simulation::CStone *self, int32_t un
     self->CountDown(unused);
     S4R_NO_TAIL_JUMP();
 }
+
+/* 0x4128C0 (thiscall, one argument: the stream; ret 4; virtual slot 1): the debug dump (CStone.hpp). The interface's record, then 1. */
+void game::simulation::CStone::Dump(msvc6::OStream &os)
+{
+    CDecoObject *deco = reinterpret_cast<CDecoObject *>(this);
+    deco->SaveInterface(os);
+    os.OutSpace(); os << 1u; os.OutSpace();
+}
+
+void CC_THISCALL S4R_CStone_Dump(game::simulation::CStone *self, void *stream)
+{
+    self->Dump(*(msvc6::OStream *)stream);
+    S4R_NO_TAIL_JUMP();
+}

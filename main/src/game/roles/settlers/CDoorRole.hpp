@@ -5,7 +5,8 @@
    Rebuilt: the load (0x449940) and the virtual slots 0, 3, 5 to 11, 14, 16, 17 and 18 (the goal counter, the release,
    the assignment).
    Also rebuilt: the deleting destructor (slot 2, 0x449A30; its body 0x449A50 is still called by address).
-   Still the original code: the dump (slot 1) and the constructors (see CDoorRole.cpp). */
+   Also rebuilt: the dump (slot 1, 0x449A60).
+   Still the original code: the constructors (see CDoorRole.cpp). */
 #ifndef S4R_CDOORROLE_HPP
 #define S4R_CDOORROLE_HPP
 
@@ -76,6 +77,10 @@ public:
     /* 0x449940 (thiscall, one argument: the stream; ret 4): the door's load. The base load (0x458710) reads the settler
        fields, then the vtable is CDoorRole's, then a dword version which must be 1 (else the invalid-map error) */
     CDoorRole &Load(msvc6::IStream &stream);
+
+    /* 0x449A60 (thiscall, one argument: the stream; ret 4): virtual slot 1, the debug dump. The base dump 0x458920
+       (ISettlerRole, called by address), then ' ' 1 ' ' (unsigned literal). */
+    void Dump(msvc6::OStream &stream);
 };
 
 }
@@ -98,5 +103,6 @@ uint8_t CC_THISCALL S4R_CDoorRole_Release(game::roles::settlers::CDoorRole *self
 int CC_THISCALL S4R_CDoorRole_CheckTask(game::roles::settlers::CDoorRole *self, int value);
 void CC_THISCALL S4R_CDoorRole_CountGoal(game::roles::settlers::CDoorRole *self, game::simulation::ObjectBase *settler);
 game::roles::settlers::CDoorRole *CC_THISCALL S4R_CDoorRole_ScalarDeleting(game::roles::settlers::CDoorRole *self, unsigned flags); /* 0x449A30 */
+void CC_THISCALL S4R_CDoorRole_Dump(game::roles::settlers::CDoorRole *self, void *stream); /* 0x449A60 */
 
 #endif

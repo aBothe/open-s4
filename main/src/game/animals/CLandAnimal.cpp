@@ -210,3 +210,44 @@ void CC_THISCALL S4R_CLandAnimal_ResetFlagsToState4(game::animals::CLandAnimal *
 {
     self->ResetFlagsToState4(unused);
 }
+
+/* 0x418230 (thiscall, one argument: the stream; ret 4; virtual slot 1): the debug dump (CLandAnimal.hpp). The count is the number of
+   nodes the original walks from the sentinel's first node: it stops at the task's node (not counted) or at the sentinel, and
+   counts one per node it steps over; the count is a byte (cl). */
+void game::animals::CLandAnimal::Dump(msvc6::OStream &os)
+{
+    CAnimal::Dump(os);
+    os.OutSpace(); os << 3u; os.OutSpace();
+    os.OutSpace(); os << field88; os.OutSpace();
+    os.OutSpace(); os << field8C; os.OutSpace();
+    os.OutSpace(); os << field90; os.OutSpace();
+    os.OutSpace(); os << field9C; os.OutSpace();
+    os.OutSpace(); os << posCopy; os.OutSpace();
+    os.OutSpace(); os << fieldA4; os.OutSpace();
+    os.OutSpace(); os << fieldA8; os.OutSpace();
+
+    uint8_t count = 0;
+    const RingNode *const sentinel = ring;
+    const RingNode *node = sentinel->next;
+    if (node != sentinel) {
+        const void *const taskNode = task;
+        for (;;) {
+            if (static_cast<const void *>(node) == taskNode)
+                break;
+            node = node->next;
+            ++count;
+            if (node == sentinel)
+                break;
+        }
+    }
+    os.OutSpace(); os << static_cast<int>(count); os.OutSpace();
+
+    os.OutSpace(); os << field98; os.OutSpace();
+    os.OutSpace(); os << field94; os.OutSpace();
+}
+
+void CC_THISCALL S4R_CLandAnimal_Dump(game::animals::CLandAnimal *self, void *stream)
+{
+    self->Dump(*(msvc6::OStream *)stream);
+    S4R_NO_TAIL_JUMP();
+}

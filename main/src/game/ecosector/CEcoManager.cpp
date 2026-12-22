@@ -10,6 +10,8 @@
  *   - Slot 60 (added): a switch on value - 2 (values 2 to 10) comparing the high nibble of the terrain kind of the cell (x, y) with
  *     0x10 * (value - 1); 0 for any other value. No bound check, as in the original.
  *   - Slot 61 (added): the byte at 0x7DB3C8 + 42 * cell + value of the cell record, with x and y below 0x40; 0 otherwise.
+ *   - Slot 27 (0x4F8E50, added, stdcall): the neighbour count of the cell (x, y) for four values of the argument (11, 35, 36, 82).
+ *   - Slot 47 (0x4F9950, added, stdcall): the grid scan of slot 48 testing through slot 41 (0xA4).
  *   - Slots 53 to 58 (added): bits 0 to 2 of the bytes at 0x7DB3CF and 0x7DB3D0 of the 42-byte cell record, through the shared static
  *     CellRecordBit, with x and y below 0x40.
  *   - Slots 19, 41 and 42 (added): slot 19 is bit 24 clear and bit 12 set of field14 of the object table entry. Slots 41 and 42 read the
@@ -96,6 +98,8 @@ namespace {
 /* the word table of slot 74 (stride 4) and the byte table of slot 75 (stride 4, the second byte at +1) */
 const uint32_t kWordTable = 0x0066E5C0;
 const uint32_t kByteTable = 0x0066E6EC;
+/* the word slot 27 reads at 0x66E5BE + 4 * r: the last index of the neighbour pairs (the ring tables read it the same way) */
+const uint32_t kSlot27LastWords = 0x0066E5BE;
 /* the dword table of slot 34 (stride 48) */
 /* the dword tables of slots 31 and 35 (stride 848) */
 const uint32_t kLookupTable848Slot31 = 0x0068D19C;
@@ -786,6 +790,87 @@ uint32_t CC_STDCALL S4R_CEcoManager_Slot44(void *object, uint32_t arg2, uint32_t
     return CEcoManager::Slot44(object, arg2, x, y);
 }
 
+/* 0x4F9950 (slot 47, stdcall, ret 0xC: the object, arg2 and the vector). The vector's copy loop runs zero times (its end is compared
+   with itself). The erase helper 0x4FD050 is then called with begin pushed after end, so its first stack argument is begin; the
+   port's typedef takes (first, last) in that order. end = begin. When the entry pointer table entry for kIndexField is null, the
+   result is 0. Otherwise the grid scan of ScanCellGrid runs, testing through vtable slot 41 (+0xA4) and inserting through 0x4FCD20. */
+uint32_t CEcoManager::Slot47(void *object, uint32_t arg2, void *vector)
+{
+    uint8_t *const v = static_cast<uint8_t *>(vector);
+    typedef void(CC_THISCALL * Erase)(void *self, void *first, void *last);
+    reinterpret_cast<Erase>(kSlot48Erase)(vector, *reinterpret_cast<void **>(v + kVectorBeginOffset), *reinterpret_cast<void **>(v + kVectorEndOffset));
+    *reinterpret_cast<void **>(v + kVectorEndOffset) = *reinterpret_cast<void **>(v + kVectorBeginOffset);
+    const uint32_t index = *reinterpret_cast<const uint32_t *>(static_cast<const uint8_t *>(object) + kIndexField);
+    if (CEcoSectorManager::Instance().slots[index] == nullptr)
+        return 0;
+    return ScanCellGrid(object, arg2, vector, kObjectVtableSlot164, reinterpret_cast<uint32_t>(&S4R_CEcoTripleList_Insert));
+}
+
+uint32_t CC_STDCALL S4R_CEcoManager_Slot47(void *object, uint32_t arg2, void *vector)
+{
+    return CEcoManager::Slot47(object, arg2, vector);
+}
+
+/* the count of one case of slot 27, for the neighbour pairs i = 0 to last (inclusive): the pair at 0x66E6EC + 4i (dx at +0, dy at +1,
+   both signed) moves (x, y); the cell (cy * width + cx) is taken when both coordinates are below the map width (unsigned), its kind's
+   high nibble is nibble and its flag byte has no bit 0x0D. Then 0x437B10 (cdecl, the cell) gives v, which counts when v is 7 or
+   below (countAbove false) or above 7 (countAbove true), both signed. */
+static uint32_t CountNeighbourCells(uint32_t x, uint32_t y, int32_t last, uint8_t nibble, bool countAbove)
+{
+    const uint32_t width = static_cast<uint32_t>(game::map::Landscape::Get().Size());
+    uint32_t count = 0;
+    for (int32_t i = 0; i <= last; ++i) {
+        const int8_t *const pair = reinterpret_cast<const int8_t *>(static_cast<uintptr_t>(kByteTable + 4u * static_cast<uint32_t>(i)));
+        const uint32_t xx = x + static_cast<uint32_t>(static_cast<int32_t>(pair[0]));
+        const uint32_t yy = y + static_cast<uint32_t>(static_cast<int32_t>(pair[1]));
+        if (xx >= width || yy >= width)
+            continue;
+        const uint32_t cell = yy * width + xx;
+        const uint8_t kindByte = static_cast<uint8_t>(game::map::Landscape::Get().Cells()[cell].kind);
+        if ((kindByte & 0xF0u) != nibble)
+            continue;
+        if ((game::map::Landscape::Get().CellFlags()[cell] & 0x0Du) != 0)
+            continue;
+        const int32_t v = reinterpret_cast<int32_t (CC_CDECL *)(uint32_t)>(0x00437B10)(cell);
+        if (countAbove ? (v > 7) : (v <= 7))
+            ++count;
+    }
+    return count;
+}
+
+/* 0x4F8E50 (slot 27, stdcall, four stack arguments: the object, value, x and y; ret 0x10; ecx is written before it is read, so it is
+   not a this). The object's vtable slot 0x7C (slot 31, Lookup83, thiscall with the vtable as this and the object and value as the stack
+   arguments) gives r; r above 7 becomes 7 (signed). The word at 0x66E5BE + 4 * r is the last index. The case then comes from value:
+   11 (nibble 0x10, counts v <= 7), 35 (nibble 0x10, counts v > 7), 36 (nibble 0x40, counts v <= 7) and 82 (nibble 0x10, counts v > 7);
+   every other value returns 0. The switch table at 0x4F90B0 (indexed by value - 11, with the default for all but these four) and the
+   jump table at 0x4F909C were read from the exe, and the four cases were compared line by line. */
+uint32_t CEcoManager::Slot27(const void *object, uint32_t value, uint32_t x, uint32_t y)
+{
+    void *const vptr = *reinterpret_cast<void *const *>(object);
+    void *const slot31 = *reinterpret_cast<void *const *>(static_cast<const uint8_t *>(vptr) + 0x7C);
+    int32_t r = reinterpret_cast<int32_t (CC_THISCALL *)(void *, const void *, uint32_t)>(slot31)(vptr, object, value);
+    if (r > 7)
+        r = 7;
+    const int32_t last = static_cast<int32_t>(*reinterpret_cast<const uint16_t *>(static_cast<uintptr_t>(kSlot27LastWords + 4u * static_cast<uint32_t>(r))));
+    switch (value) {
+    case 11:
+        return CountNeighbourCells(x, y, last, 0x10, false);
+    case 35:
+        return CountNeighbourCells(x, y, last, 0x10, true);
+    case 36:
+        return CountNeighbourCells(x, y, last, 0x40, false);
+    case 82:
+        return CountNeighbourCells(x, y, last, 0x10, true);
+    default:
+        return 0;
+    }
+}
+
+uint32_t CC_STDCALL S4R_CEcoManager_Slot27(const void *object, uint32_t value, uint32_t x, uint32_t y)
+{
+    return CEcoManager::Slot27(object, value, x, y);
+}
+
 /* 0x4F9B10 (slot 48, stdcall, ret 0xC: the object, arg2 and the vector). The vector is erased by 0x4FD050 (a bare ret 8) and
    end = begin. When the entry pointer table entry for kIndexField is null, the result is 0. Otherwise the grid scan of
    ScanCellGrid runs, testing through vtable slot 42 and inserting through 0x4FCD20. */
@@ -813,7 +898,7 @@ uint32_t CEcoManager::Slot63(void *object, uint32_t arg2, void *vector)
     return ScanCellGrid(object, arg2, vector, kObjectVtableSlot244, kSlot63Insert);
 }
 
-/* the grid scan shared by slots 48 and 63. The mask is (1 << r) >> 1 with r the object's vtable slot 32 result (Field8Of, which
+/* the grid scan shared by slots 47, 48 and 63. The mask is (1 << r) >> 1 with r the object's vtable slot 32 result (Field8Of, which
    ignores its this). For each x below EcoMapArea::maxX and each y below EcoMapArea::maxY, the cell word at
    kCellEntryWords and the visited word at kCellVisitedWords are read. A cell is skipped when the low byte of its visited word has
    mask bits set, when RecordChainHasOwner of its word is true, or when the test at testSlotOffset is zero. Otherwise the test is

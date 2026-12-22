@@ -1,7 +1,8 @@
 /* game/roles/settlers/CCarrierRole.hpp - the carrier settler role (RTTI CCarrierRole, vtable 0x5C6904, role id 1 = CARRIER), see s4.h.
    Carriers take the piles between places. Rebuilt: the queue step (virtual slot 9, 0x445DC0) and the logic step
-   (virtual slot 10, 0x445880: the states 10 to 39, the walk, the object goals, the release and the pile search).
-   Still the original code: the handler (slot 14), the release (slot 16) and the other slots (see carrier_notes.md). */
+   (virtual slot 10, 0x445880: the states 10 to 39, the walk, the object goals, the release and the pile search) and
+   the state switch (virtual slot 7, 0x4455F0: states 6, 16 and 20 to 23).
+   Still the original code: the handler (slot 14), the other slots (see carrier_notes.md). */
 #ifndef S4R_CCARRIERROLE_HPP
 #define S4R_CCARRIERROLE_HPP
 
@@ -28,6 +29,10 @@ public:
     /* 0x445E80 (thiscall, two arguments: the settler, the value; ret 8): the release (virtual slot 16): statistics, cell
        marks, the work place and the eco sector, then the base release. */
     void Release16(game::simulation::ObjectBase *settler, int value);
+
+    /* 0x4455F0 (thiscall, one argument: the settler; ret 4; virtual slot 7): the state switch of the carrier. States 6, 16 and
+       20 to 23 run (the step, the release step, the walk tails, the object carry); the others return. */
+    void StateSwitch(game::simulation::ObjectBase *settler);
 
     /* 0x445880 (thiscall, one argument: the settler; ret 4): the logic step, the switch on the role's state byte +4
        (states 10 to 39; the others return). Virtual slot 10. */
@@ -98,6 +103,8 @@ public:
 
 private:
     void WalkStep(game::simulation::ObjectBase *settler);      /* states 10 and 37 */
+    void WordTargetStep(game::simulation::ObjectBase *settler, int half);   /* 0x445735: the tail of states 20 and 22 */
+    void ReturnToPrevPos(game::simulation::ObjectBase *settler);            /* 0x445DF0 (not rebuilt; by address) */
     void PileSearch(game::simulation::ObjectBase *settler);    /* state 39 */
     void Release(game::simulation::ObjectBase *settler);       /* the release (slot 16 with -1) */
 
@@ -111,6 +118,7 @@ private:
 /* QueueStep and LogicUpdate: */
 void CC_THISCALL S4R_CCarrierRole_QueueStep(game::roles::settlers::CCarrierRole *self, game::simulation::ObjectBase *settler);
 void CC_THISCALL S4R_CCarrierRole_LogicUpdate(game::roles::settlers::CCarrierRole *self, game::simulation::ObjectBase *settler);
+void CC_THISCALL S4R_CCarrierRole_StateSwitch(game::roles::settlers::CCarrierRole *self, game::simulation::ObjectBase *settler); /* 0x4455F0, ret 4 */
 void *CC_THISCALL S4R_CCarrierRole_MakeWalker(game::roles::settlers::CCarrierRole *self, game::simulation::ObjectBase *settler); /* 0x4454E0, ret 4 */
 int32_t CC_THISCALL S4R_CCarrierRole_ReturnOne(game::roles::settlers::CCarrierRole *self);
 int32_t CC_THISCALL S4R_CCarrierRole_ReturnGlobal(game::roles::settlers::CCarrierRole *self);

@@ -11,6 +11,9 @@
 #include "game/objects/CPile.hpp"
 #include "game/roles/buildings/BuildingConstants.hpp"
 #include "game/simulation/CObjectList.hpp"
+#include "game/simulation/CPileManager.hpp"
+#include "game/buildings/BuildingFootprint.hpp"
+#include "game/objects/CBuilding.hpp"
 #include "resources/CGfxManager.hpp"
 #include "game/ecosector/CEcoSectorManager.hpp"
 
@@ -207,11 +210,74 @@ uint32_t CStorageBuildingRole::FindPileIdForKey(int32_t key)
     return 0;
 }
 
+/* 0x43A150 (thiscall, one argument: the object; ret 4): virtual slot 6. The base init, the 43 bytes at +0x180 cleared, the id vector
+ * (+0x1AC: begin +0x1B0, end +0x1B4) emptied (0x434940 gives the new end), then for each trade pile record of the footprint (16 bytes
+ * from +0x3C, the count is the byte +0x39) a pile is made at the object's cell plus the record's offsets (0x3C, 0x3D), with the kind
+ * (+0x3E) and the role kind (+0x3F); it is owned by the object, its flag 0x100 is cleared when the byte +0x41 is 1, and its id goes
+ * to the end of the id vector. Then slot 22 with (object, 0) when the flag 0x200 is set, the sector word of the object (0x4202D0)
+ * goes to 0x43AED0, and the object is registered for the logic update (0x0E). */
+void CStorageBuildingRole::Slot6(game::simulation::ObjectBase *obj)
+{
+    RoleBaseInit(this, obj);
+
+    for (int k = 0; k < 0x2B; ++k) {
+        field180[k] = 0;
+    }
+
+    /* the id vector: 0x434940 (cdecl, three arguments: end, end, begin; the result is the new end), then the bare 0x434930 */
+    uint16_t *const end = idsEnd;
+    uint16_t *const newEnd = ((uint16_t *(CC_CDECL *)(uint16_t *, uint16_t *, uint16_t *))0x00434940)(end, end, ids);
+    ((void (CC_THISCALL *)(void *, uint16_t *, uint16_t *))0x00434930)(reinterpret_cast<uint8_t *>(this) + 0x1AC, newEnd, end);
+    idsEnd = newEnd;
+
+    const auto *const fp = static_cast<const game::buildings::BuildingFootprint *>(footprint);
+    const int32_t width = GAME_VAR(int32_t, 0x006829A8);
+    const int32_t cell = static_cast<int32_t>(obj->CellIndex());
+    for (int j = 0; j < fp->tradePileCount; ++j) {
+        /* the record j at fp + 16 j + 0x3C: the cell offsets (+0, +1), the kind (+0x2), the role kind (+0x3), the byte +0x4 and the byte
+           +0x5 (the flag test), the dword +0x8 and the dword +0xC (passed as the word arguments of the pile manager) */
+        const uint8_t *const rec = reinterpret_cast<const uint8_t *>(fp) + 0x3C + 16 * j;
+        const int32_t x = cell % width + static_cast<int8_t>(rec[0]);
+        const int32_t y = cell / width + static_cast<int8_t>(rec[1]);
+
+        /* 0x41B1D0 (the pile manager; thiscall, nine stack arguments: x, y, the kind, amount 0, the role kind, byte +0x4, byte +0x5, the
+           dwords +0x8 and +0xC) */
+        const int pileIndex = S4R_CPileManager_Create(game::simulation::CPileManager::Instance(), x, y,
+                                                      static_cast<uint8_t>(rec[2]), 0,
+                                                      static_cast<unsigned>(static_cast<int8_t>(rec[3])),
+                                                      static_cast<uint8_t>(rec[4]), static_cast<uint8_t>(rec[5]),
+                                                      static_cast<uint16_t>(*reinterpret_cast<const uint32_t *>(rec + 8)),
+                                                      static_cast<uint16_t>(*reinterpret_cast<const uint32_t *>(rec + 12)));
+        game::simulation::ObjectBase *const pile = game::simulation::CObjectList::Instance()[pileIndex];
+        GivePileToOwner(pile, obj->id);
+        if (rec[5] == 1) {
+            pile->flags = static_cast<game::simulation::ObjectFlags>(static_cast<uint32_t>(pile->flags) & ~0x100u);
+        }
+        InsertOneWord(reinterpret_cast<uint8_t *>(this) + 0x1AC, idsEnd, pileIndex);
+    }
+
+    if (obj->HasFlag(game::simulation::ObjectFlags::Selected)) {
+        ((void (CC_THISCALL *)(void *, game::simulation::ObjectBase *, int32_t))VFUNC(this, 22))(this, obj, 0);
+    }
+
+    /* 0x4202D0 (CBuilding::CellRecordHighWord, thiscall on the object) and 0x43AED0 (thiscall, the sector; ret 4) */
+    const uint32_t sector = static_cast<game::simulation::CBuilding *>(obj)->CellRecordHighWord();
+    ((void (CC_THISCALL *)(void *, int))0x0043AED0)(this, static_cast<int>(sector));
+
+    obj->RegisterForLogicUpdate(0x0E);
+}
+
 }
 }
 }
 
 /* the hook thunks end in their own ret N (a forwarding call is followed by the barrier, so no tail jump is made) */
+CC_THISCALL void S4R_CStorageBuildingRole_Slot6(game::roles::buildings::CStorageBuildingRole *self, game::simulation::ObjectBase *obj)
+{
+    self->Slot6(obj);
+    S4R_NO_TAIL_JUMP();
+}
+
 CC_THISCALL game::roles::IBuildingRole *S4R_CStorageBuildingRole_ScalarDeleting(game::roles::buildings::CStorageBuildingRole *self, unsigned flags)
 {
     game::roles::IBuildingRole *r = self->ScalarDeleting(flags);

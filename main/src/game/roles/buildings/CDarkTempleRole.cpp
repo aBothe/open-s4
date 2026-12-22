@@ -3,21 +3,28 @@
    (slots 10 and 11), 0x42E8B0 and 0x42E8C0 (slots 13 and 14), 0x42E8D0 (slot 17), 0x42E8E0 and 0x42E930 (slots 22 and 23).
    0x42EAF0 (Dump, slot 1).
    Also rebuilt: slot 5 (0x42F540, the base step and the building image; see Slot5) and slot 6 (0x42EC90; see Slot6).
-   Not rebuilt (original code): 0x42ED30 (slot 3), 0x42F440
-   (slot 19), the constructor 0x42E7F0 and the stream constructor 0x42E9A0 (the istream reads). */
+   Also rebuilt: slot 3 (0x42ED30; see Slot3) and slot 19 (0x42F440; see Slot19).
+   Not rebuilt (original code): the constructor 0x42E7F0 and the stream constructor 0x42E9A0 (the istream reads),
+   and the callees 0x42EEE0, 0x42EFF0, 0x42F650, 0x42A660 (called by their addresses). */
 #include "s4.h"
 #include "msvc6.h"
 #include "game/EntityConstants.hpp"
 #include "game/roles/buildings/CDarkTempleRole.hpp"
 #include "game/roles/buildings/BuildingTypeTable.hpp"
 #include "game/roles/buildings/BuildingConstants.hpp"
+#include "game/roles/GoalTable.hpp"
+#include "game/roles/RoleConstants.hpp"
 #include "game/objects/ObjectBase.hpp"
 #include "game/objects/CBuilding.hpp"
+#include "game/simulation/CObjectList.hpp"
+#include "game/ai/CAIMain.hpp"
 #include "resources/CGfxManager.hpp"
 
 /* game globals and original functions */
 #define DARK_TYPE_ID        GAME_VAR(int, 0x00628AA4)   /* the role's type id (slot 0) */
 #define DARK_KIND           0x12                        /* the kind number (slot 28), a guess */
+
+using game::simulation::CObjectList;
 
 namespace game {
 namespace roles {
@@ -232,6 +239,73 @@ CC_THISCALL void S4R_CDarkTempleRole_NoOpSlot23(game::roles::buildings::CDarkTem
     S4R_NO_TAIL_JUMP();
 }
 
+/* 0x42ED30 (thiscall, one argument: the object; ret 4): virtual slot 3 (see the header) */
+void game::roles::buildings::CDarkTempleRole::Slot3(game::simulation::ObjectBase *obj)
+{
+    uint32_t flags = static_cast<uint32_t>(obj->flags);
+    if ((flags & 0x800000u) != 0)
+        flags &= 0xFF7FFFFFu;
+    else
+        flags &= 0xFFDFFFFFu;
+    obj->flags = static_cast<decltype(obj->flags)>(flags);
+
+    /* 0x42EEE0 (thiscall, one argument: the object; ret 4; not rebuilt) */
+    ((void (CC_THISCALL *)(void *, void *))0x0042EEE0)(this, obj);
+
+    if (itemsBegin != nullptr && itemsEnd - itemsBegin != 0) {
+        game::simulation::ObjectBase *target = CObjectList::Instance()[static_cast<unsigned>(itemsEnd[-1])];
+        target->pos = game::map::MapPosition(static_cast<int>(typeKey));
+        GAME_VAR(uint16_t *, 0x00681E08)[typeKey] = targetId;
+        target->flags = static_cast<decltype(target->flags)>(static_cast<uint32_t>(target->flags) | 0x100u);
+        const uint32_t kind = target->byte20 & 0xFu;
+        const uint32_t type = target->type;
+        const int result = game::roles::GoalTable::Lookup(static_cast<game::roles::GoalTable *>(ROLE_GOAL_OBJECT), kind, type);
+        /* the target's slot 28 gets the answer and the type (its arguments, the answer first) */
+        ((void (CC_THISCALL *)(void *, uint32_t, uint32_t))VFUNC(target, 28))(target, static_cast<uint32_t>(result), type);
+        itemsEnd -= 1;
+    }
+
+    /* 0x42EFF0 (thiscall, one argument: the object; ret 4; not rebuilt) */
+    ((void (CC_THISCALL *)(void *, void *))0x0042EFF0)(this, obj);
+    /* 0x42F650 (its argument is the object on the stack, ret 4; not rebuilt; the ecx of the caller is not read) */
+    ((void (CC_THISCALL *)(void *, void *))0x0042F650)(this, obj);
+    obj->RegisterForLogicUpdate(0x1F);
+}
+
+/* 0x42F440 (thiscall, two arguments: the object and an id; ret 8; returns true): virtual slot 19 (see the header) */
+bool game::roles::buildings::CDarkTempleRole::Slot19(game::simulation::ObjectBase *obj, uint32_t id)
+{
+    game::simulation::ObjectBase *target = CObjectList::Instance()[id];
+    const uint32_t type = target->type;
+    if (type == 0x37) {
+        field1A0 += 1;
+        /* 0x42A660 (thiscall, two arguments: the object and the id; ret 8; not rebuilt) */
+        ((void (CC_THISCALL *)(void *, void *, uint32_t))0x0042A660)(this, obj, id);
+        target->flags = static_cast<decltype(target->flags)>(static_cast<uint32_t>(target->flags) & 0xFFFFFEFFu);
+        ((void (CC_THISCALL *)(void *, uint32_t, uint32_t))0x00476070)(GAME_VAR(void *, 0x00A32A2C), id, 0);
+        return true;
+    }
+    if (type == 0x35) {
+        game::ai::CAIMain *ai = game::ai::CAIMain::Current();
+        ((void (CC_THISCALL *)(void *, uint32_t))VFUNC(ai, 12))(ai, obj->OwnerPlayer());
+        ((void (CC_THISCALL *)(void *, void *, uint32_t))0x0042A660)(this, obj, id);
+        target->flags = static_cast<decltype(target->flags)>(static_cast<uint32_t>(target->flags) & 0xFFFFFEFFu);
+        ((void (CC_THISCALL *)(void *, uint32_t, uint32_t))0x00476070)(GAME_VAR(void *, 0x00A32A2C), id, 0);
+        return true;
+    }
+    if (type == 0x34) {
+        target->flags = static_cast<decltype(target->flags)>(static_cast<uint32_t>(target->flags) & 0xFFFFFEFFu);
+        const uint32_t cell = target->CellIndex();
+        GAME_VAR(uint16_t *, 0x00681E08)[cell] = 0;
+        target->pos = obj->pos;
+        uint32_t value = target->id;
+        /* util::DwordVector::InsertN (0x42F6E0; the vector object is at +0x1A4, its begin at +0x1A8; ret 0xC; not rebuilt):
+           the value is inserted at the end, one time */
+        ((void (CC_THISCALL *)(void *, int32_t *, uint32_t, uint32_t *))0x0042F6E0)(&mode, itemsEnd, 1, &value);
+    }
+    return true;
+}
+
 /* 0x42EC90 (thiscall, one argument: the object; ret 4): virtual slot 6, the reset of the building's state. */
 void game::roles::buildings::CDarkTempleRole::Slot6(game::simulation::ObjectBase *obj)
 {
@@ -259,4 +333,17 @@ CC_THISCALL void S4R_CDarkTempleRole_Slot5(game::roles::buildings::CDarkTempleRo
 {
     self->Slot5(obj, out);
     S4R_NO_TAIL_JUMP();
+}
+
+CC_THISCALL void S4R_CDarkTempleRole_Slot3(game::roles::buildings::CDarkTempleRole *self, game::simulation::ObjectBase *obj)
+{
+    self->Slot3(obj);
+    S4R_NO_TAIL_JUMP();
+}
+
+CC_THISCALL uint8_t S4R_CDarkTempleRole_Slot19(game::roles::buildings::CDarkTempleRole *self, game::simulation::ObjectBase *obj, uint32_t id)
+{
+    bool r = self->Slot19(obj, id);
+    S4R_NO_TAIL_JUMP();
+    return r ? 1 : 0;
 }

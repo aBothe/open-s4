@@ -7,9 +7,9 @@
  */
 
 /* ISelectableSettlerRole.cpp - ISelectableSettlerRole (ISelectableSettlerRole.hpp): 0x444A90, 0x444AC0, 0x444AD0,
-   0x452D90, 0x452DA0, 0x452DB0, 0x452DD0 (flag word), 0x452DF0 (goal check), 0x459410, 0x459440, 0x452CB0, 0x452C90.
-   0x452CC0 (the stream constructor, Load). Not rebuilt (original code): 0x452D30 (the output
-   of the flag word), 0x458C10, 0x4597F0, 0x459260, 0x459860,
+   0x452D90, 0x452DA0, 0x452DB0, 0x452DD0 (flag word), 0x452DF0 (goal check), 0x459410, 0x459440, 0x452CB0, 0x452C90,
+   0x452D30 (the dump, slot 1), 0x452CC0 (the stream constructor, Load). Not rebuilt (original code): 0x458920 (the
+   base dump of ISettlerRole, called by its address), 0x458C10, 0x4597F0, 0x459260, 0x459860,
    0x459870, 0x459890, 0x459470 (ISettlerRole's base release), 0x40C510 (returns the global 0x6829F0). */
 #include "s4.h"
 #include "game/roles/ISelectableSettlerRole.hpp"
@@ -32,6 +32,9 @@ using game::simulation::CObjectList;
 
 /* the ISettlerRole vtable that the base destructor body stores (0x452CB0) */
 #define ISELECTABLE_BASE_VTABLE  0x005C67A8
+
+/* 0x458920 (thiscall, one argument: the stream; ret 4): ISettlerRole's dump (slot 1 of its vtable), not rebuilt */
+#define ORIG_458920 ((void (CC_THISCALL *)(void *, void *))0x00458920)
 
 /* the macro of the hook thunks: the thunk keeps its own ret N (no tail jump, see CGeologistRole.cpp) */
 
@@ -160,6 +163,15 @@ void ISelectableSettlerRole::ResetBaseVtable()
     *reinterpret_cast<uint32_t *>(this) = ISELECTABLE_BASE_VTABLE;
 }
 
+/* 0x452D30 (thiscall, one argument: the stream; ret 4). The base dump 0x458920 runs first with this (ecx is still the
+   object), then ' ', 1 (unsigned), ' ', ' ', the flag word (16 bits), ' '. */
+void ISelectableSettlerRole::Dump(msvc6::OStream &stream)
+{
+    ORIG_458920(this, &stream);
+    stream << ' ' << 1u << ' ';
+    stream << ' ' << static_cast<uint16_t>(Word2C()) << ' ';
+}
+
 /* 0x452C90 (thiscall, one argument: the flags; ret 4; returns this). The original calls the base destructor body
    (0x452CB0) and then frees the object (0x5AFEF6) when bit 0 of the flags is set. */
 ISelectableSettlerRole *ISelectableSettlerRole::ScalarDeleting(unsigned flags)
@@ -265,4 +277,11 @@ CC_THISCALL game::roles::ISelectableSettlerRole *S4R_ISelectableSettlerRole_Scal
     auto result = self->ScalarDeleting(flags);
     S4R_NO_TAIL_JUMP();
     return result;
+}
+
+/* hook entry: 0x452D30 (thiscall, one argument: the stream; ret 4) */
+CC_THISCALL void S4R_ISelectableSettlerRole_Dump(game::roles::ISelectableSettlerRole *self, void *stream)
+{
+    self->Dump(*(msvc6::OStream *)stream);
+    S4R_NO_TAIL_JUMP();
 }

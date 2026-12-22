@@ -2,6 +2,7 @@
    ISettlerRole vtable 0x5C9664 at +0x30; the five own slots of 0x5C9664 are 0x47B350, 0x45CD60, 0x45CFB0, 0x45CD90,
    0x45CF80). See CSoldierRole.cpp for the rebuilt functions and for what is still the original code.
    The base is ISelectableSettlerRole: the constructor 0x45B200 calls its constructor 0x452C70 first.
+   Also rebuilt: the dump (slot 1, 0x45B590).
    The fields after the base have neutral names where their meaning is not known; the object size is
    not yet read from the factory call. */
 #ifndef S4R_CSOLDIERROLE_HPP
@@ -38,6 +39,12 @@ public:
        (a version of 0 or 3 or more throws, ThrowSettlerLoadError). The entity list at +0x58 (count +0x5C) is filled as in
        CThiefRole::Load. See the .cpp for the two version tails. */
     CSoldierRole &Load(msvc6::IStream &stream);
+
+    /* 0x45B590 (slot 1, thiscall, one argument: the stream; ret 4): the debug dump. The base dump ISelectableSettlerRole::Dump
+       (0x452D30) first, then ' ' 2 ' ', the mixin's target (int), the mixin's flags (unsigned), the queue's count (unsigned),
+       then each queue entry through its record's virtual slot 1, then the count of entries before the goal's queue stop (or 0),
+       then ' ' (field50 != 0 ? 1 : 0) ' ', byte49 (int) and field4C (unsigned). */
+    void Dump(msvc6::OStream &stream);
 
     /* 0x45B2B0 (thiscall, one argument: the flags; ret 4; returns this): virtual slot 2 of the primary vtable, the scalar deleting
        destructor. Its body 0x45B2D0 (the soldier's destructor body: it frees the entity list at +0x58 and stores the vtables) is
@@ -98,5 +105,6 @@ game::roles::settlers::CSoldierRole *CC_THISCALL S4R_CSoldierRole_ScalarDeleting
 void CC_THISCALL S4R_CSoldierRole_SecondarySlot4(game::roles::CWarriorBehavior *self, game::simulation::ObjectBase *settler); /* 0x45CF80 */
 uint32_t CC_THISCALL S4R_CSoldierRole_SecondarySlot1(game::roles::CWarriorBehavior *self, game::simulation::ObjectBase *settler); /* 0x45CD60 */
 uint32_t CC_THISCALL S4R_CSoldierRole_SecondarySlot2(game::roles::CWarriorBehavior *self, game::simulation::ObjectBase *settler); /* 0x45CFB0 */
+void CC_THISCALL S4R_CSoldierRole_Dump(game::roles::settlers::CSoldierRole *self, void *stream); /* 0x45B590 */
 
 #endif

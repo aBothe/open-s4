@@ -176,3 +176,22 @@ void *CC_THISCALL S4R_CShadowHerb_Tick(game::simulation::CShadowHerb *self)
     S4R_NO_TAIL_JUMP();
     return result;
 }
+
+/* 0x4122B0 (thiscall, one argument: the stream; ret 4; virtual slot 1): the debug dump (CShadowHerb.hpp). The dword at +0x4C is
+   read as a dword: the decorative word4C and the two bytes after it. */
+void game::simulation::CShadowHerb::Dump(msvc6::OStream &os)
+{
+    CDecoObject *deco = reinterpret_cast<CDecoObject *>(this);
+    deco->SaveInterface(os);
+    os.OutSpace(); os << 1u; os.OutSpace();
+    os.OutSpace(); os.OutBoolByte(deco->flag48); os.OutSpace();
+    os.OutSpace(); os << static_cast<int>(deco->flag49); os.OutSpace();
+    os.OutSpace(); os << static_cast<int>(deco->byte4A); os.OutSpace();
+    os.OutSpace(); os << *reinterpret_cast<int32_t *>(&deco->word4C); os.OutSpace();
+}
+
+void CC_THISCALL S4R_CShadowHerb_Dump(game::simulation::CShadowHerb *self, void *stream)
+{
+    self->Dump(*(msvc6::OStream *)stream);
+    S4R_NO_TAIL_JUMP();
+}

@@ -8,7 +8,8 @@
 
 /* CFleeRole.cpp - CFleeRole (CFleeRole.hpp): 0x44A0C0 (QueueStep, slot 9), 0x44A090 (LogicStep, slot 10), 0x44A0F0
    (HandleEvent, slot 14), 0x449D60 (Begin, slot 11), 0x449DA0 (CreateTask, slot 5), 0x449C70 (ScalarDelete, slot 2),
-   0x449D50 (WalkRegister, slot 3), 0x449C60 (Slot0Value, slot 0), 0x44A0E0 (Slot15), 0x44A0D0 (Release, slot 16) */
+   0x449D50 (WalkRegister, slot 3), 0x449C60 (Slot0Value, slot 0), 0x44A0E0 (Slot15), 0x44A0D0 (Release, slot 16),
+   0x449D20 (Dump, slot 1) */
 #include "s4.h"
 #include "game/EntityConstants.hpp"
 #include "game/roles/settlers/CFleeRole.hpp"
@@ -18,10 +19,14 @@
 #include "game/movement/CWalking.hpp"
 #include "game/EntityAction.hpp"
 #include "game/tasks/EntityTaskList.hpp"
+#include "msvc6_stream.h"
 
 using game::simulation::ObjectFlags;
 
 /* original functions still called (their calling convention and stack cleanup as in the disassembly) */
+
+/* 0x458920 (thiscall, one argument: the stream; ret 4): ISettlerRole's dump (slot 1 of its vtable), not rebuilt */
+#define ORIG_458920(s, st) ((void (CC_THISCALL *)(void *, void *))0x00458920)(s, st)
 
 #define FLEE_STATE_LOGIC_END   0x11   /* the state whose logic step clears the settler's byte +0x46 */
 
@@ -80,6 +85,13 @@ void CFleeRole::LogicStep(game::simulation::ObjectBase *settler)
     game::roles::ISettlerRole::SetCursor(settler, MovingOf(settler).task->record);
     if (state == FLEE_STATE_LOGIC_END)
         MovingOf(settler).action = game::EntityAction::None;
+}
+
+/* 0x449D20 (thiscall, one argument: the stream; ret 4). The base dump runs first, then ' ', 1 (unsigned), ' '. */
+void CFleeRole::Dump(msvc6::OStream &stream)
+{
+    ORIG_458920(this, &stream);
+    stream << ' ' << 1u << ' ';
 }
 
 /* 0x44A0F0 (thiscall, two arguments: the settler, the event; ret 8) */
@@ -152,6 +164,12 @@ CC_THISCALL void S4R_CFleeRole_HandleEvent(game::roles::settlers::CFleeRole *sel
 CC_THISCALL bool S4R_CFleeRole_Slot15(game::roles::settlers::CFleeRole *self, void *arg)
 {
     return self->Slot15(arg);
+}
+
+CC_THISCALL void S4R_CFleeRole_Dump(game::roles::settlers::CFleeRole *self, void *stream)
+{
+    self->Dump(*(msvc6::OStream *)stream);
+    S4R_NO_TAIL_JUMP();
 }
 
 CC_THISCALL bool S4R_CFleeRole_Release(game::roles::settlers::CFleeRole *self, game::simulation::ObjectBase *settler, int value)

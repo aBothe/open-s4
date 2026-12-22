@@ -9,12 +9,25 @@ namespace game::simulation {
 class ObjectBase;
 }
 
+namespace msvc6 {
+class OStream;
+}
+
 class CHJBRole {
 public:
     /* +0: the vtable pointer (0x5C768C, RTTI offset 0) */
     uintptr_t vtable;
     uint8_t  pad04[0x12 - 0x04];
     uint16_t word12;    /* +0x12: the id of the object whose health Slot17 reads (ISettlerRole's word12 is at the same offset) */
+    uint8_t  pad14[0x74 - 0x14];
+    uint32_t field74;   /* +0x74: printed by the dump (meaning not known) */
+    uint32_t field78;   /* +0x78: printed by the dump (meaning not known) */
+    uint32_t field7C;   /* +0x7C: printed by the dump (meaning not known) */
+
+    /* 0x44E600 (thiscall, one argument: the stream; ret 4): virtual slot 1, the debug dump. It calls 0x45D250 (the squad
+       leader's dump, by address) on this object, then ' ' 1 ' ' and the dwords +0x74, +0x78 and +0x7C (unsigned), each
+       as ' ' value ' '. */
+    void Dump(msvc6::OStream &stream);
 
     /* 0x44E690 (thiscall, one argument: the settler; ret 4): the entry of the vtable 0x5C768C at slot 3 (by the vtable window of
        findptr; the header's older slot numbers are not checked). When the settler is not null, 0x45B710 runs on this with the
@@ -46,7 +59,13 @@ public:
     void DestructorBody();
 };
 
+static_assert(offsetof(CHJBRole, word12) == 0x12, "word12");
+static_assert(offsetof(CHJBRole, field74) == 0x74, "field74");
+static_assert(offsetof(CHJBRole, field78) == 0x78, "field78");
+static_assert(offsetof(CHJBRole, field7C) == 0x7C, "field7C");
+
 /* the hook entries (thiscall) */
+void CC_THISCALL S4R_CHJBRole_Dump(CHJBRole *self, void *stream); /* 0x44E600 */
 void CC_THISCALL S4R_CHJBRole_Slot3(CHJBRole *self, game::simulation::ObjectBase *settler); /* 0x44E690 */
 bool CC_THISCALL S4R_CHJBRole_Slot39(CHJBRole *self);
 int32_t CC_THISCALL S4R_CHJBRole_Slot6(CHJBRole *self);

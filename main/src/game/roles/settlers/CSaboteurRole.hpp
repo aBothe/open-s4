@@ -69,6 +69,10 @@ public:
        the dword +0x64, 3 reads it (unsigned); any other version throws the settler exception. */
     CSaboteurRole &Load(msvc6::IStream &stream);
 
+    /* 0x452A60 (slot 1, thiscall, one argument: the stream; ret 4): the debug dump. The soldier's dump CSoldierRole::Dump
+       (0x45B590, called directly) first, then ' ' 3 ' ', then ' ' field64 (unsigned) ' ' */
+    void Dump(msvc6::OStream &stream);
+
     uint32_t field64;   /* +0x64: zeroed by the constructor and BeginWalk, read by the loader (meaning not known) */
 };
 
@@ -87,5 +91,6 @@ void CC_THISCALL S4R_CSaboteurRole_ResetVtable(game::roles::settlers::CSaboteurR
 void CC_THISCALL S4R_CSaboteurRole_Slot6(game::roles::settlers::CSaboteurRole *self, game::simulation::ObjectBase *settler); /* 0x452AE0 */
 uint32_t CC_THISCALL S4R_CSaboteurRole_MixinSlot3(game::roles::CWarriorBehavior *self, game::simulation::ObjectBase *settler, uint32_t a2, uint32_t a3); /* 0x452BB0 */
 void *CC_THISCALL S4R_CSaboteurRole_Load(game::roles::settlers::CSaboteurRole *self, void *stream);
+void CC_THISCALL S4R_CSaboteurRole_Dump(game::roles::settlers::CSaboteurRole *self, void *stream); /* 0x452A60 */
 
 #endif

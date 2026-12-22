@@ -48,6 +48,15 @@ public:
        Returns this. */
     CMapGeneratorHost *ScalarDeletingDtor(uint32_t flags);
 
+    /* 0x4F1990 (thiscall, three stack arguments: x, y, kind; ret 0xC; not a vtable slot; returns bool in al). Returns false
+       without a change when x or y is not below field0D0 (unsigned), when the cell at W * y + x (4 bytes per cell, W = field0D0)
+       has a kind in byte 0 or a mark in bits 0x43 of byte 2, or when a cell of the neighbour lists is not free. Otherwise
+       stores the kind in byte 0 of the cell, and marks the cells of the neighbour lists: the offsets 0 .. n14 - 1 get bit 0x41
+       (only when the flag from the table 0x682A38 is 0; otherwise the cell itself gets bit 0x42), and the offsets n14 .. n24 - 1
+       get bit 0x40. The offsets are the (dx, dy) byte pairs at 0x66E6EC + 4 * k; n14 and n24 are the word at 0x66E5BC + 4 * v
+       for the table values v14 and v24 of the table 0x682A38 (its call 0x40EAE0). Returns true. */
+    bool TryPlaceKind(uint32_t x, uint32_t y, uint32_t kind);
+
     /* the fields used by the methods above, named after their use */
     uint8_t  flag04;      /* +0x04: set by Init, cleared by the cleanup at 0x4F17D0 */
     int32_t  count08;     /* +0x08: the cell count (dim14 * dim14) */
@@ -95,5 +104,6 @@ int32_t CC_THISCALL S4R_CMapGeneratorHost_ReturnField13C(CMapGeneratorHost *self
 int32_t CC_THISCALL S4R_CMapGeneratorHost_ReturnField0D0(CMapGeneratorHost *self);
 void CC_THISCALL S4R_CMapGeneratorHost_SetTablePair(CMapGeneratorHost *self, int32_t index, int32_t valueA, int32_t valueB);
 CMapGeneratorHost *CC_THISCALL S4R_CMapGeneratorHost_ScalarDeletingDtor(CMapGeneratorHost *self, uint32_t flags); /* 0x4F1730 */
+bool CC_THISCALL S4R_CMapGeneratorHost_TryPlaceKind(CMapGeneratorHost *self, uint32_t x, uint32_t y, uint32_t kind); /* 0x4F1990 */
 
 #endif

@@ -3,7 +3,7 @@
  * @brief CMushroomFarmerRole (RTTI)
  * @details
  *   `src/game/roles/settlers/CMushroomFarmerRole.cpp` (class CMushroomFarmerRole, vtable 0x5C7B54, role id 0xF = MUSHROOMFARMER)
- *   the mushroom farmer role, partly rebuilt. Rebuilt and hooked: Construct (0x450550, the factory's type 0xF: the base constructor, the vtable, the dword +0x2C cleared), QueueStep (0x450A90, slot 9), Release (0x450CD0, slot 16), TypeId (0x450570, slot 18). Rebuilt, not hooked yet: MakeWalker (0x4506D0, slot 5). Rebuilt, not hooked yet: the scalar deleting destructor (0x450590, slot 2; its body 0x4505B0 is ISettlerRole::SetVtableOnly). Original: the logic step (slot 10, 0x4508D0), the goal handler (slot 14, 0x450AC0), the slots 0, 1, 7, 8, 11, 15. Checked: checkrets 2126 hooks, 0 mismatches; seed traces identical with the constructor hook on and off for romans1, vikings1, mayans1 (6/6 each, fast start).
+ *   the mushroom farmer role, partly rebuilt. Rebuilt and hooked: Construct (0x450550, the factory's type 0xF: the base constructor, the vtable, the dword +0x2C cleared), QueueStep (0x450A90, slot 9), Release (0x450CD0, slot 16), TypeId (0x450570, slot 18). Rebuilt, not hooked yet: MakeWalker (0x4506D0, slot 5). Rebuilt, not hooked yet: the scalar deleting destructor (0x450590, slot 2; its body 0x4505B0 is ISettlerRole::SetVtableOnly). Also rebuilt and hooked: the logic step (slot 10, 0x4508D0) and the goal handler (slot 14, 0x450AC0). Original: the slots 0, 1, 7, 8, 11, 15. Checked: checkrets 2126 hooks, 0 mismatches; seed traces identical with the constructor hook on and off for romans1, vikings1, mayans1 (6/6 each, fast start).
  */
 
 /* CMushroomFarmerRole.cpp - CMushroomFarmerRole (CMushroomFarmerRole.hpp): 0x450A90 (QueueStep, slot 9), 0x450CD0 (Release,
@@ -19,8 +19,17 @@
 #include "game/objects/ObjectBase.hpp"
 #include "game/tasks/EntityTaskList.hpp"
 #include "game/movement/CWalking.hpp"
+#include "game/roles/GoalTable.hpp"
+#include "game/roles/RoleEvent.hpp"
+#include "game/roles/IBuildingRole.hpp"
+#include "game/objects/CBuilding.hpp"
+#include "game/EntityAction.hpp"
+#include "util/CRandom.hpp"
 
 using game::simulation::CObjectList;
+
+/* the trace of the logic step's default branch (0x629F98) */
+#define MUSHROOM_TEXT_TAKEJOB_UNKNOWN ((const char *)0x00629F98)
 
 #define MUSHROOM_STATE_AT_END   0x11       /* the role state set by the queue step when the list has no next entry */
 
@@ -60,7 +69,7 @@ void CMushroomFarmerRole::QueueStep(game::simulation::ObjectBase *settler)
         state = MUSHROOM_STATE_AT_END;
         return;
     }
-    LogicStep(settler);
+    game::roles::ISettlerRole::LogicStep(settler); /* the base wrapper: dispatches through the vtable slot 10 */
 }
 
 /* 0x450CD0 (thiscall, two arguments: the settler, the value; ret 8). Virtual slot 16. The role's target object (word20,
@@ -261,6 +270,126 @@ int32_t CC_THISCALL S4R_CMushroomFarmerRole_ReturnFalse(game::roles::settlers::C
     return result;
 }
 
+/* 0x4508D0 (thiscall, one argument: the settler; ret 4). Virtual slot 10. The cursor of the settler is set from its task record,
+   then the switch on the state (the map at 0x450A70 and the table at 0x450A4C, states 7 to 33). */
+void game::roles::settlers::CMushroomFarmerRole::LogicStep(game::simulation::ObjectBase *settler)
+{
+    game::simulation::MovingEntity &mover = MovingOf(settler);
+    SetCursor(settler, mover.task->record);
+
+    switch (static_cast<int>(state)) {
+    case 7:
+    case 10:
+    case 33: {
+        /* walk to the target: the target is the position plus the task's step; state 33 walks with the 0x2000 flag */
+        mover.frame = 1;
+        const uint32_t x = static_cast<uint32_t>(targetPos.X()) & 0xFFFFu;
+        const int32_t y = targetPos.Y();
+        const uint32_t packed = (static_cast<uint32_t>(stepY + y) << 16) + static_cast<uint32_t>(static_cast<int32_t>(stepX));
+        const int target = static_cast<int>(x + packed);
+        targetPos = game::map::MapPosition(target);
+        WalkSettler(settler, target, state == 0x21 ? 0x2000 : 0);
+        state = 6;
+        mover.action = game::EntityAction::Walk;
+        BaseStep(settler);
+        return;
+    }
+    case 14:
+        /* walk back to the position the target was set from */
+        mover.frame = 1;
+        WalkSettler(settler, prevPos, 0);
+        state = 6;
+        mover.action = game::EntityAction::Walk;
+        BaseStep(settler);
+        return;
+    case 13:
+    case 16:
+        mover.action = game::EntityAction::InPlace;
+        settler->RegisterForLogicUpdate(static_cast<uint8_t>(frames));
+        return;
+    case 17: {
+        /* a random delay of 1 to 16 ticks from the shared random generator (the seed at 0xA32A04 + 0x4C) */
+        mover.action = game::EntityAction::None;
+        util::CRandom *rng = reinterpret_cast<util::CRandom *>(reinterpret_cast<uint8_t *>(GAME_VAR(void *, 0x00A32A04)) + 0x4C);
+        settler->RegisterForLogicUpdate(static_cast<int>((rng->Step() >> 16) & 0xF) + 1);
+        return;
+    }
+    case 21:
+        mover.action = game::EntityAction::InPlace;
+        mover.frame = static_cast<uint8_t>(frames - 1);
+        settler->RegisterForLogicUpdate(static_cast<int>(duration) / 2);
+        return;
+    case 22:
+        mover.action = game::EntityAction::InPlace;
+        settler->RegisterForLogicUpdate(static_cast<int>(duration) / 2 - 1);
+        return;
+    case 24: {
+        /* the target building's role gets the settler's id (slot 19, two arguments: the target and the id); no target: nothing */
+        if (word20 == 0)
+            return;
+        targetPos = game::map::MapPosition();
+        walkX = 0.0f;
+        walkY = 0.0f;
+        mover.action = game::EntityAction::InPlace;
+        game::simulation::ObjectBase *target = CObjectList::Instance()[word20];
+        game::roles::IBuildingRole *role = static_cast<game::simulation::CBuilding *>(target)->role;
+        reinterpret_cast<void (CC_THISCALL *)(void *, game::simulation::ObjectBase *, unsigned)>(VFUNC(role, 19))(role, target, settler->id);
+        return;
+    }
+    case 25:
+        mover.action = game::EntityAction::InPlace;
+        settler->RegisterForLogicUpdate(static_cast<uint8_t>(frames));
+        return;
+    default:
+        S4R_Trace(MUSHROOM_TEXT_TAKEJOB_UNKNOWN);
+        return;
+    }
+}
+
+/* the release of the goal finder path (the release with -1 of the role, then the goal finder's slot 1 with the settler's id and 0) */
+static void MushroomReleaseToFinder(game::roles::settlers::CMushroomFarmerRole *self, game::simulation::ObjectBase *settler)
+{
+    self->ReleaseVirtual(settler, -1);
+    void *finder = GAME_VAR(void *, 0x0064F0C0);
+    reinterpret_cast<void (CC_THISCALL *)(void *, unsigned, int)>(VFUNC(finder, 1))(finder, settler->id, 0);
+}
+
+/* 0x450AC0 (thiscall, two arguments: the settler, the event; ret 8). Virtual slot 14. The jump table of the event type (type - 1,
+   9 entries): 1 and 2 object goals, 6 the entity goal, 9 release; 3, 4, 5, 7, 8 and the others set the EventPending flag. */
+void game::roles::settlers::CMushroomFarmerRole::HandleEvent(game::simulation::ObjectBase *settler, game::roles::RoleEvent *ev)
+{
+    const unsigned kind = settler->byte20 & 0xF;
+
+    if (ev->type == 9) {
+        MushroomReleaseToFinder(this, settler);
+        return;
+    }
+
+    if (ev->type == 1 || ev->type == 2) {
+        if (word20 == 0) {
+            MushroomReleaseToFinder(this, settler);
+            return;
+        }
+        uint8_t *entry = game::roles::GoalTable::Entry(kind, settler->type);
+        game::simulation::ObjectBase *target = CObjectList::Instance()[ev->objectId];
+        SetTarget(settler, static_cast<game::simulation::CBuilding *>(target)->point48);
+        /* type 2 sends the word at +2 when the event has an entity, otherwise the word at +0 (as type 1) */
+        const unsigned offset = (ev->type == 2 && ev->entity != 0) ? 2 : 0;
+        game::roles::GoalTable::Send(settler, kind, game::roles::GoalTable::Word(entry, offset));
+        return;
+    }
+
+    if (ev->type == 6) {
+        dword2C = ev->entity;
+        uint8_t *entry = game::roles::GoalTable::Entry(kind, settler->type);
+        SetTarget(settler, static_cast<int>(ev->flags));
+        game::roles::GoalTable::Send(settler, kind, game::roles::GoalTable::Word(entry, 4));
+        return;
+    }
+
+    settler->AddFlag(game::simulation::ObjectFlags::EventPending);
+}
+
 /* 0x450590 (thiscall, one argument: the flags; ret 4; returns this): virtual slot 2, the scalar deleting destructor. The body
    0x4505B0 is ISettlerRole::SetVtableOnly (rebuilt); the object is freed only with bit 0 of the flags. */
 game::roles::settlers::CMushroomFarmerRole *game::roles::settlers::CMushroomFarmerRole::ScalarDeleting(unsigned flags)
@@ -276,4 +405,16 @@ CC_THISCALL game::roles::settlers::CMushroomFarmerRole *S4R_CMushroomFarmerRole_
     game::roles::settlers::CMushroomFarmerRole *result = self->ScalarDeleting(flags);
     S4R_NO_TAIL_JUMP();
     return result;
+}
+
+CC_THISCALL void S4R_CMushroomFarmerRole_LogicStep(game::roles::settlers::CMushroomFarmerRole *self, game::simulation::ObjectBase *settler)
+{
+    self->LogicStep(settler);
+    S4R_NO_TAIL_JUMP();
+}
+
+CC_THISCALL void S4R_CMushroomFarmerRole_HandleEvent(game::roles::settlers::CMushroomFarmerRole *self, game::simulation::ObjectBase *settler, game::roles::RoleEvent *ev)
+{
+    self->HandleEvent(settler, ev);
+    S4R_NO_TAIL_JUMP();
 }

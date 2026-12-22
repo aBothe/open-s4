@@ -2,7 +2,8 @@
    0xF = MUSHROOMFARMER). No own fields are named yet: the rebuilt functions use the ISettlerRole fields only (state, word20,
    and the settler's id and flags through the pointer).
    Rebuilt: the queue step (virtual slot 9, 0x450A90), the release (slot 16, 0x450CD0), the type id (slot 18, 0x450570) and the walker (slot 5, 0x4506D0).
-   Still the original code: the logic step (slot 10, 0x4508D0), the goal handler (slot 14, 0x450AC0), the slots 8 (0x450850),
+   Also rebuilt: the logic step (slot 10, 0x4508D0) and the goal handler (slot 14, 0x450AC0).
+   Still the original code: the slots 8 (0x450850),
    7 (0x450700), 11 (0x4506C0), 15 (0x450D10) and the slots 0 to 1 (0x450580, 0x450650). Slot 3 (0x4506B0) and the constructor (0x450550) are rebuilt; slot 2 (0x450590, the scalar
    deleting destructor) is rebuilt, and its body 0x4505B0 is ISettlerRole::SetVtableOnly. */
 #ifndef S4R_CMUSHROOMFARMERROLE_HPP
@@ -11,6 +12,7 @@
 #include "msvc6.h"
 #include "game/objects/ObjectBase.hpp"
 #include "game/roles/ISettlerRole.hpp"
+#include "game/roles/RoleEvent.hpp"
 
 /* CMushroomFarmerRole.cpp */
 
@@ -48,6 +50,17 @@ public:
        step (slot 10) runs with the settler. */
     void QueueStep(game::simulation::ObjectBase *settler);
 
+    /* 0x4508D0 (thiscall, one argument: the settler; ret 4). Virtual slot 10: the logic step. Sets the settler's cursor from its
+       current task record, then runs the state switch: walks to a target (states 7, 10, 33; 14 walks back to the previous position),
+       the timed waits (13, 16, 25 and 21, 22), 17 takes a random delay from the shared random generator, 24 clears the walk
+       and calls the target building role's slot 19 with the settler's id. Other states are traced and end. */
+    void LogicStep(game::simulation::ObjectBase *settler);
+
+    /* 0x450AC0 (thiscall, two arguments: the settler, the event; ret 8). Virtual slot 14: the goal events (type 1 an object goal,
+       2 an object goal with an optional entity, 6 a goal with the entity dword, 9 release; the others set the EventPending flag).
+       Without a target (word20 zero) the release path runs: the role's slot 16 with -1, then the goal finder's slot 1 with (id, 0). */
+    void HandleEvent(game::simulation::ObjectBase *settler, game::roles::RoleEvent *ev);
+
     /* 0x450CD0 (thiscall, two arguments: the settler, the value; ret 8). Virtual slot 16, the release: when the role's target
        object (word20) is set, that object's slot 16 gets the settler's id; then the settler's slot 26 is called. The value
        is not read. Returns 0. The base release (0x459470) is not called by this role. */
@@ -83,6 +96,8 @@ public:
 /* the hook entries (thiscall) */
 game::roles::settlers::CMushroomFarmerRole *CC_THISCALL S4R_CMushroomFarmerRole_Construct(game::roles::settlers::CMushroomFarmerRole *self);
 void CC_THISCALL S4R_CMushroomFarmerRole_QueueStep(game::roles::settlers::CMushroomFarmerRole *self, game::simulation::ObjectBase *settler);
+void CC_THISCALL S4R_CMushroomFarmerRole_LogicStep(game::roles::settlers::CMushroomFarmerRole *self, game::simulation::ObjectBase *settler); /* 0x4508D0, ret 4 */
+void CC_THISCALL S4R_CMushroomFarmerRole_HandleEvent(game::roles::settlers::CMushroomFarmerRole *self, game::simulation::ObjectBase *settler, game::roles::RoleEvent *ev); /* 0x450AC0, ret 8 */
 uint8_t CC_THISCALL S4R_CMushroomFarmerRole_Release(game::roles::settlers::CMushroomFarmerRole *self, game::simulation::ObjectBase *settler, int value);
 int CC_THISCALL S4R_CMushroomFarmerRole_TypeId(game::roles::settlers::CMushroomFarmerRole *self);
 void CC_THISCALL S4R_CMushroomFarmerRole_WorkStep(game::roles::settlers::CMushroomFarmerRole *self, game::simulation::ObjectBase *settler);

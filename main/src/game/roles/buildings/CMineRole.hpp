@@ -6,7 +6,8 @@
    10 (0x434B20) and 11 (0x435530) return true, 13 (0x434AF0) returns zero, 17 (0x435540) the owner's task, 28 (0x434B00) constant.
 
    Also rebuilt: slot 3 (0x4352E0, the task of the object) and slot 14 (0x435560, the search of the id list with a fallback).
-   Not rebuilt (original code): slot 1 (0x434D80, the debug dump), slot 6 (0x434FC0, setup), slot 19 (0x4351A0, EH frame and x87),
+   Also rebuilt: slot 6 (0x434FC0, the setup).
+   Not rebuilt (original code): slot 1 (0x434D80, the debug dump), slot 19 (0x4351A0, EH frame and x87),
    slot 22 (0x435CA0), slot 23 (0x435880), and the destructor body (0x434B50, frees the lists at +0x18C and +0x19C).
    Slots 4, 8, 9, 12, 15, 16, 18, 20, 21, 24-27, 29-31 are the interface's (IBuildingRole). */
 #ifndef S4R_CMINEROLE_HPP
@@ -55,6 +56,13 @@ public:
        0x470C70) unless its flags (+0x14) have bit 0x20000000 */
     void EnsureOwnerTask(int unused);
 
+    /* 0x434FC0 (thiscall, one argument: the object; ret 4): virtual slot 6, the setup of the mine. The base init (0x42A160), the state
+       (active = 1, flag05 = 0), the object's task 2 (0x470C70), the word +0x17E zeroed, the id list at +0x188 emptied (0x434940 gives
+       the new end), the table at +0x1A8 (15 bytes) cleared, the footprint's trade piles made (see the .cpp), the second list at
+       +0x19C emptied, the byte +0x17C zeroed, 0x4355F0 runs with the object, slot 22 with (object, 0) when the flag 0x200 is set,
+       and the counter +0x1B8 is zeroed. See the .cpp */
+    void Slot6(game::simulation::ObjectBase *obj);
+
     /* 0x435430 (thiscall, two arguments: the object and the out block; ret 8): virtual slot 5. See the .cpp */
     void Slot5(game::simulation::ObjectBase *obj, uintptr_t *out);
 
@@ -71,7 +79,8 @@ public:
 
     /* the fields after IBuildingRole (0x178 bytes), offsets of the original */
     void    *tableEntry;      /* +0x178: the table entry of the object (set by SetTableEntry), a 0x350-byte record */
-    uint8_t  byte17C;         /* +0x17C: not named by the rebuilt code */
+    uint8_t  byte17C;         /* +0x17C: zeroed by slot 6 */
+    uint8_t  byte17D;         /* +0x17D: set to 10 by slot 6 */
     uint16_t word17E;        /* +0x17E: the id of a second object (its search is not rebuilt) */
     char     pad180[0x188 - 0x180];   /* +0x180: not named by the rebuilt code */
     uint32_t listWord188;     /* +0x188: the first dword of the list struct (not used by the rebuilt code) */
@@ -82,7 +91,7 @@ public:
     uint16_t *ids2Begin;      /* +0x19C: the second list of object ids (uint16 each), begin; freed by the destructor body */
     uint16_t *ids2End;        /* +0x1A0: the end of the second list */
     uint16_t *ids2StorageEnd; /* +0x1A4: the storage end of the second list */
-    char     pad1A8[0x1B8 - 0x1A8];   /* +0x1A8: a 15-byte table read by 0x435EE0 (not rebuilt) */
+    uint8_t  table1A8[0x1B8 - 0x1A8]; /* +0x1A8: a 15-byte table read by 0x435EE0 (not rebuilt); its first 15 bytes are cleared by slot 6 */
     int32_t  counter1B8;      /* +0x1B8: counts the steps in which the table's average is not positive (slot 3) */
 };
 
@@ -118,6 +127,7 @@ int CC_THISCALL S4R_CMineRole_ReturnZero(game::roles::buildings::CMineRole *self
 void CC_THISCALL S4R_CMineRole_EnsureOwnerTask(game::roles::buildings::CMineRole *self, int unused);
 void CC_THISCALL S4R_CMineRole_Slot5(game::roles::buildings::CMineRole *self, game::simulation::ObjectBase *obj, uintptr_t *out); /* 0x435430 */
 void CC_THISCALL S4R_CMineRole_StartObjectTask(game::roles::buildings::CMineRole *self, game::simulation::ObjectBase *object); /* 0x4352E0 */
+void CC_THISCALL S4R_CMineRole_Slot6(game::roles::buildings::CMineRole *self, game::simulation::ObjectBase *obj); /* 0x434FC0 */
 uint32_t CC_THISCALL S4R_CMineRole_FindIdForKey(game::roles::buildings::CMineRole *self, int32_t key); /* 0x435560 */
 void CC_THISCALL S4R_CMineRole_NoOp23(game::roles::buildings::CMineRole *self, int a, int b); /* 0x435880 */
 

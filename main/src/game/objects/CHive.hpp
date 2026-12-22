@@ -3,7 +3,7 @@
    of slot 2 (0x410C60, ScalarDeleting; the pool free is CDecoObjects::FreeBlock, 0x40DD40) and the destructor
    helper 0x410CE0 (Destruct: the vtable store, then the decorative interface's destructor 0x40D800).
    Also rebuilt and hooked: the tick of slot 5 (0x410F40, Tick) and the sequence roll of slot 8 (0x4111B0, RollSequence).
-   Not rebuilt (still original): the save of slot 1 (0x410DC0) and the remaining slots. */
+   Also rebuilt and hooked: the debug dump of slot 1 (0x410DC0, Dump). Not rebuilt (still original): the remaining slots. */
 #ifndef S4R_CHIVE_HPP
 #define S4R_CHIVE_HPP
 
@@ -37,6 +37,9 @@ public:
        happens. The counter dword at +0x4C grows by the step (states 0 to 2) or by 1 (states 4 and 5); state 3 counts the dword at
        +0x50 down. Every case that does not return ends in the registration with 0x1F. Name is a guess. */
     void LogicUpdate();
+    /* 0x410DC0 (thiscall, one argument: the stream; ret 4; virtual slot 1): the debug dump. The interface's record (0x40D9A0,
+       CDecoObject::SaveInterface) first, then 1, the bool at +0x48, the bytes at +0x49 and +0x4A, the dwords at +0x4C and +0x50. */
+    void Dump(msvc6::OStream &os);
 };
 
 }
@@ -49,5 +52,6 @@ void CC_THISCALL S4R_CHive_Destruct(game::simulation::CHive *self);
 void *CC_THISCALL S4R_CHive_Tick(game::simulation::CHive *self); /* 0x410F40 */
 void CC_THISCALL S4R_CHive_RollSequence(game::simulation::CHive *self, int32_t unused); /* 0x4111B0 */
 void CC_THISCALL S4R_CHive_LogicUpdate(game::simulation::CHive *self); /* 0x410FC0 */
+void CC_THISCALL S4R_CHive_Dump(game::simulation::CHive *self, void *stream); /* 0x410DC0 */
 
 #endif

@@ -5,7 +5,7 @@
    Also rebuilt and hooked: the tick of slot 5 (0x412F20, Tick), the stage step of slot 8 (0x4131A0, AdvanceStage) and the
    forwarding slot 9 (0x413220, ForwardStep).
    Not rebuilt (still original): the constructor 0x412C70 and the load 0x412D00 (both with an EH frame and stream operators),
-   the save of slot 1 (0x412DC0, MSVCP60 stream operators), and the other slots (0x413230, ...). The class
+   the other slots (0x413230, ...). The debug dump of slot 1 (0x412DC0, Dump) is rebuilt. The class
    has the same member layout as CDecoObject (the interface part at +0x38 to +0x4C), so Destruct reuses CDecoObject's
    destructor on this object by a cast. The class word 0x626CE0 is read from the game global. */
 #ifndef S4R_CTREE_HPP
@@ -55,6 +55,9 @@ public:
        with x and y) holds, plays the sound 0x60 at the position (0x4F35F0). States 9 and 10 count up to 2 (state 10 removes the
        object (0x40EA10) when the byte at +0x24 exceeds the frame count less one). Other states do nothing. Name is a guess. */
     void LogicUpdate();
+    /* 0x412DC0 (thiscall, one argument: the stream; ret 4; virtual slot 1): the debug dump. The interface's record (0x40D9A0)
+       first, then 1, the bool at +0x48, the bytes at +0x49 and +0x4A, the dword at +0x4C. */
+    void Dump(msvc6::OStream &os);
 };
 
 }
@@ -70,5 +73,6 @@ void CC_THISCALL S4R_CTree_AdvanceStage(game::simulation::CTree *self, int32_t u
 void CC_THISCALL S4R_CTree_ForwardStep(game::simulation::CTree *self, int32_t unused); /* 0x413220 */
 void *CC_THISCALL S4R_CTree_Tick(game::simulation::CTree *self); /* 0x412F20 */
 void CC_THISCALL S4R_CTree_LogicUpdate(game::simulation::CTree *self); /* 0x412FB0 */
+void CC_THISCALL S4R_CTree_Dump(game::simulation::CTree *self, void *stream); /* 0x412DC0 */
 
 #endif

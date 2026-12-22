@@ -1,7 +1,6 @@
 /* game/roles/settlers/CFreeWorkerRole.hpp - the free worker settler role (RTTI CFreeWorkerRole, vtable 0x5C715C, role id 5 = FREE_WORKER,
-   see RoleCatalog.hpp). PARTIAL: the small virtual slots are rebuilt here (0, 3, 5, 9, 11, 18); the logic step (slot 7, 0x44A580),
-   the handler and the step functions (slots 8, 10, 14, 16: 0x44AA70, 0x44AB80, 0x44B0E0, 0x44B330) and
-   their helpers are still the original code (see CFreeWorkerRole.cpp).
+   see RoleCatalog.hpp). PARTIAL: the virtual slots 0, 2, 3, 5, 9, 11, 14, 16 and 18 are rebuilt here (14 and 16: 0x44B0E0 and 0x44B330);
+   the logic step (slot 7, 0x44A580), the step functions (slots 8, 10: 0x44AA70, 0x44AB80) and the dump and load stay the original code (see CFreeWorkerRole.cpp).
    The constructor (0x44A240) reads the role from the save stream and the dump (slot 1, 0x44A3A0) prints it: both stay original.
    The derived fields start at 0x30 (ISettlerRole is 0x30 bytes); the float at +0x30 and +0x34 are read by the load and the dump
    (field30, field34). The byte at +0x2D is inside the base interface's union with walkStepX (+0x2C) and is addressed as a byte. */
@@ -11,6 +10,7 @@
 #include "msvc6.h"
 #include "game/objects/ObjectBase.hpp"
 #include "game/roles/ISettlerRole.hpp"
+#include "game/roles/RoleEvent.hpp"
 
 /* CFreeWorkerRole.cpp */
 
@@ -47,6 +47,15 @@ public:
        next node; when that is not the list's sentinel the logic step (virtual slot 10) runs, otherwise the state becomes 0x11. */
     void QueueStep(game::simulation::ObjectBase *settler);
 
+    /* 0x44B0E0 (thiscall, two arguments: the settler, the event; ret 8). Virtual slot 14: the goal events of the free worker
+       (type 1 an object goal, 5 GATHER, 6 a goal with the entity word, 9 release; the other types are traced and passed on) */
+    void HandleEvent(game::simulation::ObjectBase *settler, game::roles::RoleEvent *ev);
+
+    /* 0x44B330 (thiscall, two arguments: the settler, the value; ret 8). Virtual slot 16: the release. Clears the cell mark of
+       the word22 deco object (0x40FC10), sets the Visible flag when byte2D is zero, removes the word2E deco (0x40ECA0), the
+       byte2C pile deposit (0x41B6F0), then the base release (0x459470); returns its result. */
+    uint8_t Release(game::simulation::ObjectBase *settler, int value);
+
     /* 0x44A220 (thiscall, one argument: the flags; ret 4; returns this): virtual slot 2, the scalar deleting destructor. Its body
        0x44A1C0 is ISettlerRole::SetVtableOnly; the object is freed (0x5AFEF6) only when bit 0 of the flags is set. */
     CFreeWorkerRole *ScalarDeleting(unsigned flags);
@@ -67,6 +76,8 @@ void CC_THISCALL S4R_CFreeWorkerRole_Unlink(game::roles::settlers::CFreeWorkerRo
 void *CC_THISCALL S4R_CFreeWorkerRole_MakeWalker(game::roles::settlers::CFreeWorkerRole *self, game::simulation::ObjectBase *settler);
 void CC_THISCALL S4R_CFreeWorkerRole_ClearWalk(game::roles::settlers::CFreeWorkerRole *self, game::simulation::ObjectBase *settler);
 void CC_THISCALL S4R_CFreeWorkerRole_QueueStep(game::roles::settlers::CFreeWorkerRole *self, game::simulation::ObjectBase *settler); /* 0x44B0B0 */
+void CC_THISCALL S4R_CFreeWorkerRole_HandleEvent(game::roles::settlers::CFreeWorkerRole *self, game::simulation::ObjectBase *settler, game::roles::RoleEvent *ev); /* 0x44B0E0, ret 8 */
+uint8_t CC_THISCALL S4R_CFreeWorkerRole_Release(game::roles::settlers::CFreeWorkerRole *self, game::simulation::ObjectBase *settler, int value); /* 0x44B330, ret 8 */
 game::roles::settlers::CFreeWorkerRole *CC_THISCALL S4R_CFreeWorkerRole_ScalarDeleting(game::roles::settlers::CFreeWorkerRole *self, unsigned flags); /* 0x44A220 */
 
 #endif

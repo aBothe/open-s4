@@ -279,3 +279,22 @@ void CC_THISCALL S4R_CTree_ForwardStep(game::simulation::CTree *self, int32_t un
     self->ForwardStep(unused);
     S4R_NO_TAIL_JUMP();
 }
+
+/* 0x412DC0 (thiscall, one argument: the stream; ret 4; virtual slot 1): the debug dump (CTree.hpp). The dword at +0x4C is read as
+   a dword: the decorative word4C and the two bytes after it. */
+void game::simulation::CTree::Dump(msvc6::OStream &os)
+{
+    CDecoObject *deco = reinterpret_cast<CDecoObject *>(this);
+    deco->SaveInterface(os);
+    os.OutSpace(); os << 1u; os.OutSpace();
+    os.OutSpace(); os.OutBoolByte(deco->flag48); os.OutSpace();
+    os.OutSpace(); os << static_cast<int>(deco->flag49); os.OutSpace();
+    os.OutSpace(); os << static_cast<int>(deco->byte4A); os.OutSpace();
+    os.OutSpace(); os << *reinterpret_cast<int32_t *>(&deco->word4C); os.OutSpace();
+}
+
+void CC_THISCALL S4R_CTree_Dump(game::simulation::CTree *self, void *stream)
+{
+    self->Dump(*(msvc6::OStream *)stream);
+    S4R_NO_TAIL_JUMP();
+}

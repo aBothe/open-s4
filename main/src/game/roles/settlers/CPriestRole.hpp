@@ -2,8 +2,8 @@
    Rebuilt: the queue step (virtual slot 9, 0x452490), the logic step (slot 10, 0x4521E0), the event handler (slot 14,
    0x452510), the event assign (slot 11, 0x4520D0), the walker (slot 5, 0x452100), the small slots 0, 2, 3, 18 and 27.
    The stream loader constructor (0x451EC0, CPriestRole::Load, not a vtable slot) is rebuilt; the EH cleanup frame of the
-   original (0x5B3634) is not. Still the original code: the dump (slot 1, 0x452030),
-   slot 7 (0x452130). Slots 17 and 23 to 26 are the functions of ISelectableSettlerRole (0x5C80DC),
+   original (0x5B3634) is not. Also rebuilt: the dump (slot 1, 0x452030).
+   Still the original code: slot 7 (0x452130). Slots 17 and 23 to 26 are the functions of ISelectableSettlerRole (0x5C80DC),
    inherited unchanged; the base functions are those of ISettlerRole. */
 #ifndef S4R_CPRIESTROLE_HPP
 #define S4R_CPRIESTROLE_HPP
@@ -37,6 +37,11 @@ public:
        via ReadEntityObject and EntityTaskList::PushBack (the list counts them). The EH cleanup frame of the original
        (0x5B3634) is not rebuilt. */
     CPriestRole &Load(msvc6::IStream &stream);
+
+    /* 0x452030 (slot 1, thiscall, one argument: the stream; ret 4): the debug dump. The base dump ISelectableSettlerRole::Dump
+       (0x452D30) first, then ' ' 2 ' ', ' ' the target (int) ' ', ' ' the queue's count (unsigned) ' ', then each entry of
+       the queue in order through the entry's own virtual slot 1 (CEntityTask::Write). */
+    void Dump(msvc6::OStream &stream);
 
     /* 0x452490 (slot 9, thiscall, one argument: the settler; ret 4): the queue step. Advances the settler's queue cursor
        (+0x5C, list head +0x58); at the end of the queue the cursor goes to the list's first entry (or 0 without a list) and
@@ -98,5 +103,6 @@ void CC_THISCALL S4R_CPriestRole_WalkRegister(game::roles::settlers::CPriestRole
 int CC_THISCALL S4R_CPriestRole_Slot27Value(game::roles::settlers::CPriestRole *self, int unused);
 void *CC_THISCALL S4R_CPriestRole_Load(game::roles::settlers::CPriestRole *self, void *stream);
 void *CC_THISCALL S4R_CPriestRole_MakeWalker(game::roles::settlers::CPriestRole *self, game::simulation::ObjectBase *settler); /* 0x452100, ret 4 */
+void CC_THISCALL S4R_CPriestRole_Dump(game::roles::settlers::CPriestRole *self, void *stream); /* 0x452030, ret 4 */
 
 #endif

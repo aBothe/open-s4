@@ -79,6 +79,9 @@ public:
     void NoOpSlot8(int unused);
     /* 0x4133E0 (thiscall, one argument, unused; ret 4): virtual slot 9. Does nothing. The name is a guess from the slot. */
     void NoOpSlot9(int unused);
+    /* 0x4135C0 (thiscall, one argument: the stream; ret 4; virtual slot 1): the debug dump. The moving record (MovingEntity::Write,
+       0x479EC0) first, then 2, the bytes +0x74 to +0x79 (as int), the dword +0x84, the dword +0x7C and the word +0x60 (as short). */
+    void Dump(msvc6::OStream &os);
 
     int       field60;    /* +0x60: 0 */
     uint8_t   pad64[4];
@@ -94,7 +97,7 @@ public:
     uint8_t   pad7A[2];
     int       field7C;    /* +0x7C: 0 */
     int       field80;    /* +0x80: -1 */
-    uint8_t   pad84[4];
+    int       field84;    /* +0x84: read by the debug dump (CAnimal::Dump); the meaning is not known */
     int       field88;    /* +0x88 */
     int       field8C;    /* +0x8C */
     int       field90;    /* +0x90 */
@@ -113,6 +116,7 @@ static_assert(offsetof(CAnimal, field80) == 0x80, "field80");
 static_assert(offsetof(CAnimal, fieldA4) == 0xA4, "fieldA4");
 static_assert(offsetof(CAnimal, byte74) == 0x74, "byte74");
 static_assert(offsetof(CAnimal, frames) == 0x78, "frames");
+static_assert(offsetof(CAnimal, field84) == 0x84, "field84");
 
 /* 0x416D10 (cdecl, two arguments: the animal, the kind): the tasks of the kind are appended to the animal's ring
    (the list object at field58). The kinds 1..0x11 have their own job ids; the default case uses the animal's pointer
@@ -149,6 +153,7 @@ void CC_THISCALL S4R_CAnimal_SetFlagBit31(game::animals::CAnimal *self, int unus
 uint8_t CC_THISCALL S4R_CAnimal_ReturnFalse(game::animals::CAnimal *self);
 void CC_THISCALL S4R_CAnimal_NoOpSlot8(game::animals::CAnimal *self, int unused);
 void CC_THISCALL S4R_CAnimal_NoOpSlot9(game::animals::CAnimal *self, int unused);
+void CC_THISCALL S4R_CAnimal_Dump(game::animals::CAnimal *self, void *stream); /* 0x4135C0 */
 uint32_t CC_THISCALL S4R_CAnimal_FillRecord(game::animals::CAnimal *self);
 void CC_THISCALL S4R_CAnimal_LogicUpdate(game::animals::CAnimal *self);
 void CC_THISCALL S4R_CAnimal_UpdateByState(game::animals::CAnimal *self);

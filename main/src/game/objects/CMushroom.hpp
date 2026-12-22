@@ -3,7 +3,7 @@
    of slot 2 (0x4114B0, ScalarDeleting; the pool free is CDecoObjects::FreeBlock, 0x40DD40) and the destructor
    helper 0x411560 (Destruct: the vtable store, then the decorative interface's destructor 0x40D800).
    Also rebuilt and hooked: the tick of slot 5 (0x411790, Tick) and the step of slot 8 (0x411900, AdvanceFrames).
-   Not rebuilt (still original): the save of slot 1 (0x411630), the load and the remaining slots. */
+   Also rebuilt and hooked: the debug dump of slot 1 (0x411630, Dump). Not rebuilt (still original): the load and the remaining slots. */
 #ifndef S4R_CMUSHROOM_HPP
 #define S4R_CMUSHROOM_HPP
 
@@ -39,6 +39,9 @@ public:
        registration; state 3 reached by the counter zeroes +0x4C; state 4 counts the byte at +0x24 and removes the object (0x40EA10)
        at the frame count. Name is a guess. */
     void LogicUpdate();
+    /* 0x411630 (thiscall, one argument: the stream; ret 4; virtual slot 1): the debug dump. The interface's record (0x40D9A0)
+       first, then 1, the bool at +0x48, the bytes at +0x49 and +0x4A, the dword at +0x4C. */
+    void Dump(msvc6::OStream &os);
 };
 
 }
@@ -51,5 +54,6 @@ void CC_THISCALL S4R_CMushroom_Destruct(game::simulation::CMushroom *self);
 void CC_THISCALL S4R_CMushroom_AdvanceFrames(game::simulation::CMushroom *self, int32_t unused);
 void *CC_THISCALL S4R_CMushroom_Tick(game::simulation::CMushroom *self); /* 0x411790 */
 void CC_THISCALL S4R_CMushroom_LogicUpdate(game::simulation::CMushroom *self); /* 0x411810 */
+void CC_THISCALL S4R_CMushroom_Dump(game::simulation::CMushroom *self, void *stream); /* 0x411630 */
 
 #endif

@@ -62,6 +62,10 @@ public:
     unsigned GetRecordSize();
     /* 0x419220 (thiscall, one argument, unused; ret 4): virtual slot 8; state 4 unless the state is 5 */
     void ResetFlagsToState4(int unused);
+    /* 0x418230 (thiscall, one argument: the stream; ret 4; virtual slot 1): the debug dump. The animal's record (CAnimal::Dump,
+       0x4135C0) first, then 3, the dwords +0x88, +0x8C, +0x90, +0x9C, +0xA0, +0xA4 and +0xA8, the count of the ring list (one
+       byte, see CLandAnimal.cpp), the dwords +0x98 and +0x94. */
+    void Dump(msvc6::OStream &os);
 };
 
 static_assert(sizeof(CLandAnimal) == 0xAC, "land animal size");
@@ -89,6 +93,7 @@ game::animals::CLandAnimal *CC_THISCALL S4R_CLandAnimal_ScalarDeleting(game::ani
 int CC_THISCALL S4R_CLandAnimal_GetClassWord(game::animals::CLandAnimal *self);
 unsigned CC_THISCALL S4R_CLandAnimal_GetRecordSize(game::animals::CLandAnimal *self);
 void CC_THISCALL S4R_CLandAnimal_ResetFlagsToState4(game::animals::CLandAnimal *self, int unused);
+void CC_THISCALL S4R_CLandAnimal_Dump(game::animals::CLandAnimal *self, void *stream); /* 0x418230 */
 
 namespace game {
 namespace animals {

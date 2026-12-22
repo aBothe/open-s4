@@ -1,5 +1,5 @@
 /* game/ecosector/CEcoManager.hpp - CEcoManager (vtable 0x5F5264; RTTI ".?AVCEcoManager@@"; the interface IAIEcoManager has the
-   vtable 0x5F53BC). Seventy vtable slots are rebuilt so far (0, 1, 2, 3, 4, 5, 8, 9, 10, 11, 12, 13, 18, 19, 20, 29, 30, 41, 42, 49, 50, 53, 54, 55, 56, 57, 58, 59, 60, 61, 65, 52, 14, 16, 7, 15, 17, 22, 23, 24, 28, 36, 37, 38, 39, 40, 43, 31, 32, 33, 34, 35, 62, 64, 67, 68, 71, 72, 73, 74, 75, 77, 78, 79, 80, 82, 83, 84; slot 1 is the deleting destructor), and the destructor body (DtorBody, 0x4F76C0), and only slots 39 and 40 use `this` (their vtable call passes ecx): they are members, and the others are static
+   vtable 0x5F53BC). Seventy vtable slots are rebuilt so far (0, 1, 2, 3, 4, 5, 8, 9, 10, 11, 12, 13, 18, 19, 20, 29, 30, 41, 42, 49, 50, 53, 54, 55, 56, 57, 58, 59, 60, 61, 65, 52, 14, 16, 7, 15, 17, 22, 23, 24, 28, 36, 37, 38, 39, 40, 43, 31, 32, 33, 34, 35, 62, 64, 67, 68, 71, 72, 73, 74, 75, 77, 78, 79, 80, 82, 83, 84, 27, 47; slot 1 is the deleting destructor), and the destructor body (DtorBody, 0x4F76C0), and only slots 39 and 40 use `this` (their vtable call passes ecx): they are members, and the others are static
    members, and the thiscall hook thunks call them. Slot 3 takes the object as its first stack argument and works on its per-player
    fields (the constants below; the layout of the object is not decoded beyond these). Slot 0 returns 2; slot 34 is a virtual call on its argument and a table lookup (the callee is not decoded); slots 32 and 33 read a field of their argument, a CEcoEntry (CEcoEntry.hpp: field8 at +0x08 and field4 at +0x04; the type's name and the rest of its layout are provisional). Slot 73 (0x4FAE40) returns a dword at +0x20 of the object that the global pointer 0xA32A04
    holds. Slot 74 (0x4FAE50) returns the word at 0x66E5C0 + index * 4, minus one. Slot 75 (0x4FAE70) stores two signed bytes of
@@ -86,7 +86,8 @@ public:
     static uint32_t Slot45(void *object, uint32_t arg2, void *vector); /* 0x4F9670 (slot 45, stdcall, ret 0xC): the same flood fill, testing through slot 41 */
     static uint32_t Slot48(void *object, uint32_t arg2, void *vector); /* 0x4F9B10 (slot 48, stdcall, ret 0xC): the grid scan that fills the vector through slot 42 and CellRecord */
     static uint32_t Slot63(void *object, uint32_t arg2, void *vector); /* 0x4FA4B0 (slot 63, stdcall, ret 0xC): the grid scan of slot 48 without the entry check, testing through slot 61 */
-    /* the grid scan of slots 48 and 63: testSlotOffset is the vtable offset of the test (0xA8 for slot 42, 0xF4 for slot 61) and insertAddress the vector insert */
+    static uint32_t Slot47(void *object, uint32_t arg2, void *vector); /* 0x4F9950 (slot 47, stdcall, ret 0xC): the grid scan of slot 48, testing through slot 41 */
+    /* the grid scan of slots 47, 48 and 63: testSlotOffset is the vtable offset of the test (0xA4 for slot 41, 0xA8 for slot 42, 0xF4 for slot 61) and insertAddress the vector insert */
     static uint32_t ScanCellGrid(void *object, uint32_t arg2, void *vector, uint32_t testSlotOffset, uint32_t insertAddress);
     /* the shared body of slots 45 and 46: testSlotOffset is the vtable offset of the object's test (0xA4 for slot 41, 0xA8 for slot 42) */
     static uint32_t FillCellVector(void *object, uint32_t arg2, void *vector, uint32_t testSlotOffset);
@@ -136,6 +137,9 @@ public:
        word of the object's dword at +0x50 in *lowWord and its high word, signed, in *highWord; returns true. The original does not
        check for a missing object (the table entry is read as it is). */
     static bool Slot30(uint32_t unused, uint32_t id, uint32_t *lowWord, uint32_t *highWord);
+    /* 0x4F8E50 (slot 27, stdcall, four stack arguments: the object, value, x and y; ret 0x10): the count of the neighbour cells of (x, y)
+       that the value selects (values 11, 35, 36 and 82 count; any other value gives 0); the calls and the tables are as the original's */
+    static uint32_t Slot27(const void *object, uint32_t value, uint32_t x, uint32_t y);
     static uint32_t Slot81(uint32_t id, uint32_t arg2);                                           /* 0x4FAEA0 (slot 81, stdcall, ret 8): the role of a building object, through 0x43AE10 */
     static bool Slot52(const void *object, int32_t value, uint32_t x, uint32_t y, uint32_t radius);  /* 0x4F9F20 (slot 52, ret 0x14) */
     static void *Slot82(uint32_t argument);                                                       /* 0x4FBF20 (slot 82, ret 4): GetConfig */
@@ -273,6 +277,8 @@ uint32_t CC_STDCALL S4R_CEcoManager_Slot44(void *object, uint32_t arg2, uint32_t
 uint32_t CC_STDCALL S4R_CEcoManager_Slot45(void *object, uint32_t arg2, void *vector); /* 0x4F9670 (slot 45, stdcall, ret 0xC) */
 uint32_t CC_STDCALL S4R_CEcoManager_Slot48(void *object, uint32_t arg2, void *vector); /* 0x4F9B10 (slot 48, stdcall, ret 0xC) */
 uint32_t CC_STDCALL S4R_CEcoManager_Slot63(void *object, uint32_t arg2, void *vector); /* 0x4FA4B0 (slot 63, stdcall, ret 0xC) */
+uint32_t CC_STDCALL S4R_CEcoManager_Slot47(void *object, uint32_t arg2, void *vector); /* 0x4F9950 (slot 47, stdcall, ret 0xC) */
+uint32_t CC_STDCALL S4R_CEcoManager_Slot27(const void *object, uint32_t value, uint32_t x, uint32_t y); /* 0x4F8E50 (slot 27, stdcall, ret 0x10) */
 uint32_t CC_STDCALL S4R_CEcoManager_Slot7(void *manager, uint32_t index, const void *centre, void *vector, uint32_t radius); /* 0x4F7E00 (slot 7, stdcall, ret 0x14) */
 uint32_t CC_THISCALL S4R_CEcoManager_Slot15(game::ecosector::CEcoManager *self, void *object, uint32_t arg2, uint32_t selector); /* 0x4F8890 (slot 15, ret 0xC) */
 uint32_t CC_THISCALL S4R_CEcoManager_Slot21(game::ecosector::CEcoManager *self, uint32_t unused, uint32_t id); /* 0x4F8A10 (slot 21, ret 8) */

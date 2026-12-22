@@ -7,8 +7,8 @@
  */
 
 /* CDoorRole.cpp - CDoorRole (CDoorRole.hpp): 0x449940 (Load), 0x449A30 (ScalarDeleting, slot 2), 0x449A00, 0x4499F0, 0x449AC0,
-   0x4499C0, 0x4499D0, 0x444A80, 0x449A10, 0x449A20, 0x449A90, 0x4499E0, 0x449B70, 0x449B40, 0x449AE0. Not rebuilt: the dump
-   (0x449A60, slot 1); the destructor body 0x449A50 is called by its address. */
+   0x4499C0, 0x4499D0, 0x444A80, 0x449A10, 0x449A20, 0x449A90, 0x4499E0, 0x449B70, 0x449B40, 0x449AE0, 0x449A60 (the dump,
+   slot 1). Not rebuilt: the destructor body 0x449A50 is called by its address; the base dump 0x458920 likewise. */
 #include "game/roles/SettlerRoleId.hpp"
 #include "s4.h"
 #include "game/roles/settlers/CDoorRole.hpp"
@@ -19,6 +19,7 @@
 #include "game/objects/ObjectBase.hpp"
 #include "game/movement/CWalking.hpp"
 #include "game/objects/CBuilding.hpp"
+#include "msvc6_stream.h"
 
 using game::simulation::ObjectFlags;
 
@@ -37,6 +38,9 @@ using game::simulation::CObjectList;
 
 /* original functions still called */
 
+/* 0x458920 (thiscall, one argument: the stream; ret 4): ISettlerRole's dump (slot 1 of its vtable), not rebuilt */
+#define ORIG_458920(s, st) ((void (CC_THISCALL *)(void *, void *))0x00458920)(s, st)
+
 namespace game {
 namespace roles {
 namespace settlers {
@@ -50,6 +54,13 @@ CDoorRole *CDoorRole::ScalarDeleting(unsigned flags)
     if ((flags & 1) != 0)
         ((void (CC_CDECL *)(void *))0x005AFEF6)(this);
     return this;
+}
+
+/* 0x449A60 (thiscall, one argument: the stream; ret 4). The base dump runs first, then ' ', 1 (unsigned), ' '. */
+void CDoorRole::Dump(msvc6::OStream &stream)
+{
+    ORIG_458920(this, &stream);
+    stream << ' ' << 1u << ' ';
 }
 
 /* 0x449A00 (thiscall, no arguments; ret 0) */
@@ -248,6 +259,12 @@ CC_THISCALL int S4R_CDoorRole_CheckTask(game::roles::settlers::CDoorRole *self, 
 CC_THISCALL void S4R_CDoorRole_CountGoal(game::roles::settlers::CDoorRole *self, game::simulation::ObjectBase *settler)
 {
     self->CountGoal(settler);
+}
+
+CC_THISCALL void S4R_CDoorRole_Dump(game::roles::settlers::CDoorRole *self, void *stream)
+{
+    self->Dump(*(msvc6::OStream *)stream);
+    S4R_NO_TAIL_JUMP();
 }
 
 CC_THISCALL game::roles::settlers::CDoorRole *S4R_CDoorRole_ScalarDeleting(game::roles::settlers::CDoorRole *self, unsigned flags)

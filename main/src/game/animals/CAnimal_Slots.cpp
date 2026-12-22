@@ -89,3 +89,26 @@ void CC_THISCALL S4R_CAnimal_NoOpSlot9(game::animals::CAnimal *self, int unused)
     self->NoOpSlot9(unused);
     S4R_NO_TAIL_JUMP();
 }
+
+/* 0x4135C0 (thiscall, one argument: the stream; ret 4; virtual slot 1): the debug dump (CAnimal.hpp). The moving record first
+   (MovingEntity::Write, 0x479EC0, rebuilt), then 2, the bytes +0x74 to +0x79, the dword +0x84, the dword +0x7C and the word +0x60. */
+void game::animals::CAnimal::Dump(msvc6::OStream &os)
+{
+    game::simulation::MovingEntity::Write(os);
+    os.OutSpace(); os << 2u; os.OutSpace();
+    os.OutSpace(); os << static_cast<int>(byte74); os.OutSpace();
+    os.OutSpace(); os << static_cast<int>(byte75); os.OutSpace();
+    os.OutSpace(); os << static_cast<int>(taskType); os.OutSpace();
+    os.OutSpace(); os << static_cast<int>(duration); os.OutSpace();
+    os.OutSpace(); os << static_cast<int>(frames); os.OutSpace();
+    os.OutSpace(); os << static_cast<int>(byte79); os.OutSpace();
+    os.OutSpace(); os << field84; os.OutSpace();
+    os.OutSpace(); os << field7C; os.OutSpace();
+    os.OutSpace(); os << static_cast<short>(field60); os.OutSpace();
+}
+
+void CC_THISCALL S4R_CAnimal_Dump(game::animals::CAnimal *self, void *stream)
+{
+    self->Dump(*(msvc6::OStream *)stream);
+    S4R_NO_TAIL_JUMP();
+}

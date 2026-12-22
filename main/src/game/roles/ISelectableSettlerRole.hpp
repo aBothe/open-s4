@@ -30,6 +30,10 @@ public:
        does not use, and the word +0x2C. */
     ISelectableSettlerRole &Load(msvc6::IStream &stream);
 
+    /* 0x452D30 (thiscall, one argument: the stream; ret 4): virtual slot 1, the debug dump. The base dump 0x458920
+       (ISettlerRole, not rebuilt) first, then ' ' 1 ' ' and ' ' the flag word (+0x2C, 16 bits) ' '. */
+    void Dump(msvc6::OStream &stream);
+
     /* 0x444A90 (thiscall, one argument: the word; ret 4): virtual slot 12 of the interface, sets the word at +0x20
        (the target object's id, see ISettlerRole::word20) */
     void SetWord20(uint16_t value);
@@ -105,5 +109,6 @@ uint32_t CC_THISCALL S4R_ISelectableSettlerRole_GetByKind(game::roles::ISelectab
 int CC_THISCALL S4R_ISelectableSettlerRole_AdjustForGoal(game::roles::ISelectableSettlerRole *self, int value);
 void CC_THISCALL S4R_ISelectableSettlerRole_ResetBaseVtable(game::roles::ISelectableSettlerRole *self);
 game::roles::ISelectableSettlerRole *CC_THISCALL S4R_ISelectableSettlerRole_ScalarDeleting(game::roles::ISelectableSettlerRole *self, unsigned flags);
+void CC_THISCALL S4R_ISelectableSettlerRole_Dump(game::roles::ISelectableSettlerRole *self, void *stream); /* 0x452D30 */
 
 #endif

@@ -1,7 +1,7 @@
 /* CMineRole.cpp - CMineRole (CMineRole.hpp): 0x434B10 (TypeId), 0x434B30 (ScalarDeleting), 0x434B00 (Kind), 0x434F80 (SetTableEntry),
    0x434B20 and 0x435530 (ReturnTrue, ReturnTrue11), 0x434AF0 (ReturnZero), 0x435540 (EnsureOwnerTask), 0x435430 (Slot5),
-   0x4352E0 (slot 3, StartObjectTask), 0x435560 (slot 14, FindIdForKey).
-   The destructor body 0x434B50 is rebuilt (DtorBody). Not rebuilt (original code): the debug dump 0x434D80, slot 6 0x434FC0,
+   0x4352E0 (slot 3, StartObjectTask), 0x435560 (slot 14, FindIdForKey), 0x434FC0 (slot 6, Slot6).
+   The destructor body 0x434B50 is rebuilt (DtorBody); slot 6 0x434FC0 (Slot6, the setup) too. Not rebuilt (original code): the debug dump 0x434D80,
    slot 19 0x4351A0, slot 22 0x435CA0, slot 23 0x435880 (see the header). */
 #include "s4.h"
 #include "msvc6.h"
@@ -13,6 +13,8 @@
 #include "game/roles/buildings/BuildingTypeTable.hpp"
 #include "game/roles/buildings/BuildingConstants.hpp"
 #include "game/objects/CPile.hpp"
+#include "game/simulation/CPileManager.hpp"
+#include "game/buildings/BuildingFootprint.hpp"
 #include "resources/CGfxManager.hpp"
 #include "game/CPlayerManager.hpp"
 #include "game/CTextMsgHandler.hpp"
@@ -219,6 +221,80 @@ uint32_t CMineRole::FindIdForKey(int32_t key)
     return 0;
 }
 
+/* 0x434FC0 (thiscall, one argument: the object; ret 4): virtual slot 6, the setup of the mine. The base init, the state (active 1,
+ * flag05 0), the object's task 2, the word +0x17E cleared, the id list at +0x188 (begin +0x18C, end +0x190) emptied (0x434940 gives the
+ * new end), the 15 bytes at +0x1A8 cleared, then for each trade pile record of the footprint (16 bytes from +0x3C, the count is the byte
+ * +0x39) a pile is made at the cell plus the record's offsets (0x3C, 0x3D) with the kind (+0x3E) and the role kind (+0x3F); the pile is
+ * owned by the object and its flag 0x100 is cleared when the byte +0x41 is 1; a role kind 0 sets word +0x17E to the pile id, a role
+ * kind 1 appends the id to the list at +0x188. The second list (+0x19C, end +0x1A0) is emptied, the byte +0x17C zeroed and +0x17D set to
+ * 10, 0x4355F0 runs with the object (its global flag at 0x794AC6 is cleared first), slot 22 with (object, 0) when the flag 0x200 is set,
+ * and the counter +0x1B8 is zeroed. */
+void CMineRole::Slot6(game::simulation::ObjectBase *obj)
+{
+    RoleBaseInit(this, obj);
+
+    active = 1;
+    flag05 = 0;
+    obj->RegisterForLogicUpdate(0x02);
+
+    word17E = 0;
+
+    /* the list at +0x188: 0x434940 (cdecl, three arguments: end, end, begin; the result is the new end), then the bare 0x434930 */
+    uint16_t *const end = idsEnd;
+    uint16_t *const newEnd = ((uint16_t *(CC_CDECL *)(uint16_t *, uint16_t *, uint16_t *))0x00434940)(end, end, idsBegin);
+    ((void (CC_THISCALL *)(void *, uint16_t *, uint16_t *))0x00434930)(&listWord188, newEnd, end);
+    idsEnd = newEnd;
+
+    for (int k = 0; k < 0xF; ++k) {
+        table1A8[k] = 0;
+    }
+
+    const auto *const fp = static_cast<const game::buildings::BuildingFootprint *>(tableEntry);
+    const int32_t width = GAME_VAR(int32_t, 0x006829A8);
+    const int32_t cell = static_cast<int32_t>(obj->CellIndex());
+    for (int j = 0; j < fp->tradePileCount; ++j) {
+        /* the record j at fp + 16 j + 0x3C (see the storage and trading setup: the same layout) */
+        const uint8_t *const rec = reinterpret_cast<const uint8_t *>(fp) + 0x3C + 16 * j;
+        const int32_t x = cell % width + static_cast<int8_t>(rec[0]);
+        const int32_t y = cell / width + static_cast<int8_t>(rec[1]);
+
+        /* 0x41B1D0 (the pile manager; thiscall, nine stack arguments) */
+        const int pileIndex = S4R_CPileManager_Create(game::simulation::CPileManager::Instance(), x, y,
+                                                      static_cast<uint8_t>(rec[2]), 0,
+                                                      static_cast<unsigned>(static_cast<int8_t>(rec[3])),
+                                                      static_cast<uint8_t>(rec[4]), static_cast<uint8_t>(rec[5]),
+                                                      static_cast<uint16_t>(*reinterpret_cast<const uint32_t *>(rec + 8)),
+                                                      static_cast<uint16_t>(*reinterpret_cast<const uint32_t *>(rec + 12)));
+        game::simulation::ObjectBase *const pile = game::simulation::CObjectList::Instance()[pileIndex];
+        GivePileToOwner(pile, obj->id);
+        if (rec[5] == 1) {
+            pile->flags = static_cast<game::simulation::ObjectFlags>(static_cast<uint32_t>(pile->flags) & ~0x100u);
+        }
+        const int8_t roleKind = static_cast<int8_t>(rec[3]);
+        if (roleKind == 0) {
+            word17E = static_cast<uint16_t>(pileIndex);
+        } else if (roleKind == 1) {
+            InsertOneWord(&listWord188, idsEnd, pileIndex);
+        }
+    }
+
+    byte17D = 10;
+
+    /* the second list (+0x19C begin, +0x1A0 end): the copy of the words from end to begin is empty, so the end becomes the begin */
+    ids2End = ids2Begin;
+    byte17C = 0;
+
+    /* 0x4355F0 (thiscall, one argument: the object; ret 4); the global flag at 0x794AC6 is cleared before it */
+    GAME_VAR(uint8_t, 0x00794AC6) = 0;
+    ((void (CC_THISCALL *)(void *, game::simulation::ObjectBase *))0x004355F0)(this, obj);
+
+    if (obj->HasFlag(game::simulation::ObjectFlags::Selected)) {
+        ((void (CC_THISCALL *)(void *, game::simulation::ObjectBase *, int32_t))VFUNC(this, 22))(this, obj, 0);
+    }
+
+    counter1B8 = 0;
+}
+
 }
 }
 }
@@ -281,6 +357,12 @@ CC_THISCALL void S4R_CMineRole_EnsureOwnerTask(game::roles::buildings::CMineRole
 void CC_THISCALL S4R_CMineRole_Slot5(game::roles::buildings::CMineRole *self, game::simulation::ObjectBase *obj, uintptr_t *out)
 {
     self->Slot5(obj, out);
+    S4R_NO_TAIL_JUMP();
+}
+
+void CC_THISCALL S4R_CMineRole_Slot6(game::roles::buildings::CMineRole *self, game::simulation::ObjectBase *obj)
+{
+    self->Slot6(obj);
     S4R_NO_TAIL_JUMP();
 }
 

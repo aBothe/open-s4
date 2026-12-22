@@ -1,8 +1,9 @@
 /* game/roles/settlers/CFleeRole.hpp - the flee settler role (RTTI CFleeRole, vtable 0x5C7000, role id 0x12 = FLEE), see s4.h.
    Rebuilt: the queue step (slot 9, 0x44A0C0), the logic step (slot 10, 0x44A090), the event handler (slot 14, 0x44A0F0),
    the start (slot 11, 0x449D60), the scalar deleting destructor (slot 2), slots 0, 3, 5, 7, 8, 15, 16 and 18.
-   Still the original code: the flee search (slot 6, 0x449DD0: map scan with the RNG, the settler's flee target), the dump
-   (slot 1, 0x449D20) and the stream loader constructor (0x449CA0, not a vtable slot).
+   Also rebuilt: the dump (slot 1, 0x449D20).
+   Still the original code: the flee search (slot 6, 0x449DD0: map scan with the RNG, the settler's flee target) and the
+   stream loader constructor (0x449CA0, not a vtable slot).
    The object's own fields: none found yet (the allocation size is not known; the class adds no fields in the rebuilt code). */
 #ifndef S4R_CFLEEROLE_HPP
 #define S4R_CFLEEROLE_HPP
@@ -68,6 +69,10 @@ public:
 
     /* 0x44A0D0 (slot 16, thiscall, two arguments: the settler, the value; ret 8): the release; returns false and does nothing */
     bool Release(game::simulation::ObjectBase *settler, int value) { (void)settler; (void)value; return false; }
+
+    /* 0x449D20 (slot 1, thiscall, one argument: the stream; ret 4): the debug dump. The base dump 0x458920 (ISettlerRole,
+       called by address), then ' ' 1 ' ' (unsigned literal). */
+    void Dump(msvc6::OStream &stream);
 };
 
 }
@@ -89,5 +94,6 @@ void CC_THISCALL S4R_CFleeRole_HandleEvent(game::roles::settlers::CFleeRole *sel
 bool CC_THISCALL S4R_CFleeRole_Slot15(game::roles::settlers::CFleeRole *self, void *arg);
 bool CC_THISCALL S4R_CFleeRole_Release(game::roles::settlers::CFleeRole *self, game::simulation::ObjectBase *settler, int value);
 game::roles::settlers::CFleeRole *CC_THISCALL S4R_CFleeRole_Construct(game::roles::settlers::CFleeRole *self);
+void CC_THISCALL S4R_CFleeRole_Dump(game::roles::settlers::CFleeRole *self, void *stream); /* 0x449D20 */
 
 #endif

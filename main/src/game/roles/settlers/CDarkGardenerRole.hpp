@@ -5,7 +5,8 @@
    Rebuilt: the queue step (virtual slot 9, 0x446FD0), the queue reset (slot 3, 0x446BA0), the start of a job (slot 11,
    0x446C00), the task creation (slot 5, 0x446C50), the state switch (slot 7, 0x446C80) and the type id (slot 18, 0x446880). The release is the base release
    0x459470 (virtual slot 16 of this vtable, no own function).
-   Still the original code: the logic step (slot 10, 0x446D80), the goal handler (slot 14, 0x447020), the slots 0 (0x446890) and 1 (0x446A10), and the constructor and the destructor body 0x4467E0
+   Also rebuilt: the logic step (slot 10, 0x446D80) and the goal handler (slot 14, 0x447020, HandleEvent).
+   Still the original code: the slots 0 (0x446890) and 1 (0x446A10), and the constructor and the destructor body 0x4467E0
    (the scalar deleting destructor, slot 2, 0x4468A0, is rebuilt). */
 #ifndef S4R_CDARKGARDENERROLE_HPP
 #define S4R_CDARKGARDENERROLE_HPP
@@ -13,6 +14,7 @@
 #include "msvc6.h"
 #include "game/objects/ObjectBase.hpp"
 #include "game/roles/ISettlerRole.hpp"
+#include "game/tasks/CEntityEvent.hpp"
 
 /* CDarkGardenerRole.cpp */
 
@@ -54,6 +56,20 @@ public:
        then the manager at 0x64F0C0 (slot 3) gets the settler's position, then ReleaseStep. Other states log (0x4F69B0). */
     void StateSwitch(game::simulation::ObjectBase *settler);
 
+    /* 0x446D80 (thiscall, one argument: the settler; ret 4; virtual slot 10): the logic step (states 7, 16, 17 and 31; the others log).
+       State 7 walks the settler by the task step; 16 turns it to a free neighbour of the target; 17 registers a random delay; 31 counts
+       the job steps and releases. */
+    void LogicUpdate(game::simulation::ObjectBase *settler);
+
+    /* 0x447020 (thiscall, two arguments: the settler, the event; ret 8; virtual slot 14): the goal handler. Event 0xD goes to the
+       role's slot 32; event 0x11 clears the target mark and sets the target (GoalTable::Send); other events are logged unless the
+       settler has EventHandled, then the settler is registered for one step. */
+    void HandleEvent(game::simulation::ObjectBase *settler, game::tasks::CEntityEvent *ev);
+
+    /* the target mark: when dword40 is set, bit 5 of its cell flag is cleared; then dword40 and dword44 are -1 (used by the logic
+       step and the handler) */
+    void ClearTargetCell();
+
     /* the role's own fields from +0x30 (a nested struct keeps the class standard-layout for offsetof: the base already has
        data members). The queue struct the settler points to is at +0x2C (ISettlerRole::byte2C is its flag byte). */
     struct Fields {
@@ -88,6 +104,8 @@ void *CC_THISCALL S4R_CDarkGardenerRole_NewTask(game::roles::settlers::CDarkGard
 int CC_THISCALL S4R_CDarkGardenerRole_TypeId(game::roles::settlers::CDarkGardenerRole *self);
 int32_t CC_THISCALL S4R_CDarkGardenerRole_ReturnGlobal6294DC(game::roles::settlers::CDarkGardenerRole *self);
 void CC_THISCALL S4R_CDarkGardenerRole_StateSwitch(game::roles::settlers::CDarkGardenerRole *self, game::simulation::ObjectBase *settler); /* 0x446C80 */
+void CC_THISCALL S4R_CDarkGardenerRole_LogicUpdate(game::roles::settlers::CDarkGardenerRole *self, game::simulation::ObjectBase *settler); /* 0x446D80, ret 4 */
+void CC_THISCALL S4R_CDarkGardenerRole_HandleEvent(game::roles::settlers::CDarkGardenerRole *self, game::simulation::ObjectBase *settler, game::tasks::CEntityEvent *ev); /* 0x447020, ret 8 */
 game::roles::settlers::CDarkGardenerRole *CC_THISCALL S4R_CDarkGardenerRole_ScalarDeleting(game::roles::settlers::CDarkGardenerRole *self, unsigned flags); /* 0x4468A0 */
 
 #endif

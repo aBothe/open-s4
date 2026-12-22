@@ -1,6 +1,7 @@
 /* CTradingBuildingRole.cpp - CTradingBuildingRole (CTradingBuildingRole.hpp): 0x43B3D0 (slot 2), 0x43B3B0 (slot 0), 0x43CA70 (slot 5),
    0x43C0B0 (slot 7), 0x43C100 (slot 8), 0x4415A0 (slot 11), 0x43C2B0 (slot 14), 0x43C440 (slot 17), 0x43C610 (slot 19),
-   0x43B3C0 (slot 10), 0x43B390 (slot 13), 0x441640 (slot 23), 0x43B3A0 (slot 28). Not rebuilt: see the header. */
+   0x43B3C0 (slot 10), 0x43B390 (slot 13), 0x441640 (slot 23), 0x43B3A0 (slot 28), 0x43C180 (slot 12), 0x43C6F0 (slot 6),
+   0x43C8C0 (slot 3). Not rebuilt: see the header. */
 #include "s4.h"
 #include "msvc6.h"
 #include "game/roles/buildings/CTradingBuildingRole.hpp"
@@ -11,6 +12,13 @@
 #include "game/objects/ObjectBase.hpp"
 #include "game/objects/ObjectFlags.hpp"
 #include "game/ecosector/CEcoSector.hpp"
+#include "game/simulation/CObjectList.hpp"
+#include "game/simulation/CPileManager.hpp"
+#include "game/buildings/CBuildingLists.hpp"
+#include "game/roles/buildings/BuildingConstants.hpp"
+#include "engine/IGfxEngine.hpp"
+#include "util/BlockPool.hpp"
+#include "util/TSparseMapU8.hpp"
 #include "game/map/CellRecordMap.hpp"
 #include "game/tasks/CEntityEvent.hpp"
 
@@ -194,6 +202,197 @@ int CTradingBuildingRole::KindSlot28()
     return TRADING_KIND;
 }
 
+namespace {
+
+/* the pool of the icon nodes (0xA34540) for slot 12 and slot 3: the guard is bit 0 of the byte at 0xA340FD (the walk of
+ * TSparseMapU8 uses 0xA340FC, so the two pools are not initialised by each other). The first free runs the pool init 0x4036E0
+ * (perChunk 0x10, debug 0) and the atexit 0x4036C0. */
+void FreeIconNodeTrading(util::TSparseMapU8::Node *node)
+{
+    uint8_t guard = *reinterpret_cast<const uint8_t *>(0x00A340FD);
+    if ((guard & 1) == 0) {
+        *reinterpret_cast<uint8_t *>(0x00A340FD) = static_cast<uint8_t>(guard | 1);
+        /* 0x4036E0 (thiscall, two stack arguments: perChunk 0x10, debug 0; ret 8) */
+        ((void (CC_THISCALL *)(void *, int, int))0x004036E0)(reinterpret_cast<void *>(0x00A34540), 0x10, 0);
+        /* 0x5B0204 (cdecl atexit) with the pool's dtor 0x4036C0 */
+        ((int (CC_CDECL *)(void *))0x005B0204)(reinterpret_cast<void *>(0x004036C0));
+    }
+    GAME_VAR(util::BlockPool, 0x00A34540).FreeBlock(node);
+}
+
+/* the clear of the icon map (0x43C180): the walk over the buckets as in TSparseMapU8 (a node is freed only when another node
+ * follows it), then the two counters of the map are cleared */
+void ClearIconMapTrading()
+{
+    util::TSparseMapU8 *map = *reinterpret_cast<util::TSparseMapU8 *const *>(0x00681CECu);
+    for (uint32_t i = 0; i < map->bucketCount; ++i) {
+        util::TSparseMapU8::Node *bucket = map->bucketsBegin[i];
+        if (bucket == nullptr) {
+            continue;
+        }
+        util::TSparseMapU8::Node *node = bucket->next;
+        if (node == nullptr) {
+            continue;
+        }
+        while (node->next != nullptr) {
+            bucket->next = node->next;
+            FreeIconNodeTrading(node);
+            node = bucket->next;
+        }
+    }
+    map->field20 = 0;
+    map->field24 = 0;
+}
+
+}
+
+/* 0x43C180 (thiscall, no arguments; ret 0): virtual slot 12 */
+void CTradingBuildingRole::Slot12()
+{
+    game::simulation::ObjectBase *const owner = game::simulation::CObjectList::Instance()[ownerId];
+    if (owner->HasFlag(game::simulation::ObjectFlags::Selected)) {
+        if (iconLayerFlag != 0) {
+            return;
+        }
+        /* 0x43CD30 (thiscall, no arguments; ret 0) */
+        ((void (CC_THISCALL *)(void *))0x0043CD30)(this);
+        iconLayerFlag = 1;
+        return;
+    }
+    if (iconLayerFlag == 0) {
+        return;
+    }
+    engine::IGfxEngine::Current()->EnableIconLayer(false);
+    ClearIconMapTrading();
+    iconLayerFlag = 0;
+}
+
+/* 0x43C6F0 (thiscall, one argument: the building; ret 4): virtual slot 6, the setup of the trading building. The base init, then
+ * the run flags (+0x257, nine bytes: the building's owner player is 1), the five tables (+0x180, +0x1AB, +0x1D6, +0x201, +0x22C,
+ * 43 bytes each) and the two words (+0x17C, +0x17E) are cleared. Each trade pile record of the footprint (16 bytes, from +0x3C,
+ * the count is the byte +0x39) makes a pile at the building's cell plus the record's offsets (0x3C, 0x3D), with the pile manager
+ * (0x41B1D0), the owner (0x41A400) and the pile's flag 0x100 cleared when the record's byte +0x41 is 1; the pile id goes to the
+ * list at +0x260. Then the building's point (+0x50: y << 16 plus x, from the footprint's test offsets), the role's clear (0x429A30),
+ * active = 1, slot 22 of the role with (building, 0) when the flag 0x200 is set, the logic update (0x0E) and the list at +0x2AC
+ * (0x4B16F0 with the building) when it is set. */
+void CTradingBuildingRole::Slot6(game::simulation::CBuilding *building)
+{
+    RoleBaseInit(this, building);
+
+    for (int i = 0; i < 9; ++i) {
+        run257[i] = (building->OwnerPlayer() == 1) ? 1 : 0;
+    }
+
+    for (int k = 0; k < 0x2B; ++k) {
+        table180[k] = 0;
+        table1AB[k] = 0;
+        table1D6[k] = 0;
+        table201[k] = 0;
+        table22C[k] = 0;
+    }
+
+    word17C = 0;
+    word17E = 0;
+
+    const game::buildings::BuildingFootprint *const fp = footprint;
+    const int32_t width = GAME_VAR(int32_t, 0x006829A8);
+    const int32_t cell = static_cast<int32_t>(building->CellIndex());
+    for (int j = 0; j < fp->tradePileCount; ++j) {
+        /* the record j: the offsets of the cell (+0x3C, +0x3D) and its fields at +0x3F, +0x40, +0x41, +0x44 and +0x48 */
+        const uint8_t *const rec = reinterpret_cast<const uint8_t *>(fp) + 0x3C + 16 * j;
+        const int32_t x = cell % width + static_cast<int8_t>(rec[0]);
+        const int32_t y = cell / width + static_cast<int8_t>(rec[1]);
+
+        /* 0x41B1D0 (the pile manager; thiscall, nine stack arguments): the pile kind 0 and the amount 0 */
+        const int pileIndex = S4R_CPileManager_Create(game::simulation::CPileManager::Instance(), x, y, 0, 0,
+                                                      static_cast<unsigned>(static_cast<int8_t>(rec[3])),
+                                                      static_cast<uint8_t>(rec[4]), static_cast<uint8_t>(rec[5]),
+                                                      static_cast<uint16_t>(*reinterpret_cast<const uint32_t *>(rec + 8)),
+                                                      static_cast<uint16_t>(*reinterpret_cast<const uint32_t *>(rec + 12)));
+        game::simulation::ObjectBase *const pile = game::simulation::CObjectList::Instance()[pileIndex];
+        GivePileToOwner(pile, building->id);
+        if (rec[5] == 1) {
+            pile->flags = static_cast<game::simulation::ObjectFlags>(static_cast<uint32_t>(pile->flags) & ~0x100u);
+        }
+        InsertOneWord(reinterpret_cast<uint8_t *>(this) + 0x260, pileEnd, pileIndex);
+    }
+
+    /* the building's point: the test offsets of the footprint (+0x2A, +0x2B) from the cell */
+    const int32_t testX = cell % width + static_cast<int8_t>(fp->testDx);
+    const int32_t testY = cell / width + static_cast<int8_t>(fp->testDy);
+    building->point50 = static_cast<int32_t>(static_cast<uint32_t>(testY) << 16) + testX;
+
+    S4R_RoleClearFields429A30(building->role);
+    active = 1;
+
+    if (building->HasFlag(game::simulation::ObjectFlags::Selected)) {
+        ((void (CC_THISCALL *)(void *, game::simulation::ObjectBase *, int32_t))VFUNC(this, 22))(this, building, 0);
+    }
+
+    building->RegisterForLogicUpdate(0x0E);
+
+    if (list2AC != nullptr) {
+        /* 0x4B16F0 (thiscall, one argument: the building; ret 4) */
+        ((void (CC_THISCALL *)(void *, game::simulation::ObjectBase *))0x004B16F0)(list2AC, building);
+    }
+}
+
+/* 0x43C8C0 (thiscall, one argument: the building; ret 4): virtual slot 3. With the Selected flag of the building, slot 22 runs with
+ * (building, 1) and the icon flag is set once through 0x43CD30; otherwise, when the icon flag is set, the icon layer is switched off
+ * and the icon map is cleared. Then the role's state (active, +0x04) advances: state 1 becomes 3 when the footprint byte +0x1DE is
+ * zero or slot 30 answers true; state 2 becomes 3; state 1, 2 and 3 register the building for the logic update (0x0E), and states 2
+ * and 3 clear flag05. The owner's flag 0x1000 runs 0x4B0B10 on the list at +0x2AC (with the owner when it is kind 8, else null) and
+ * 0x43ED70 on the building. */
+void CTradingBuildingRole::Slot3(game::simulation::CBuilding *building)
+{
+    if (building->HasFlag(game::simulation::ObjectFlags::Selected)) {
+        ((void (CC_THISCALL *)(void *, game::simulation::ObjectBase *, int32_t))VFUNC(this, 22))(this, building, 1);
+        if (iconLayerFlag == 0) {
+            /* 0x43CD30 (thiscall, no arguments; ret 0) */
+            ((void (CC_THISCALL *)(void *))0x0043CD30)(this);
+            iconLayerFlag = 1;
+        }
+    } else if (iconLayerFlag != 0) {
+        engine::IGfxEngine::Current()->EnableIconLayer(false);
+        ClearIconMapTrading();
+        iconLayerFlag = 0;
+    }
+
+    switch (active) {
+    case 1:
+        /* the footprint's byte +0x1DE (the field name is not known) and slot 30 (IBuildingRole::AcquireTarget, rebuilt) */
+        if (footprint->pad1DE[0] == 0 ||
+            ((uint8_t (CC_THISCALL *)(void *, game::simulation::CBuilding *))VFUNC(this, 30))(this, building) != 0) {
+            active = 3;
+            flag05 = 0;
+        }
+        building->RegisterForLogicUpdate(0x0E);
+        break;
+    case 2:
+        flag05 = 0;
+        active = 3;
+        building->RegisterForLogicUpdate(0x0E);
+        break;
+    case 3:
+        flag05 = 0;
+        building->RegisterForLogicUpdate(0x0E);
+        break;
+    default:
+        break;
+    }
+
+    game::simulation::ObjectBase *const owner = game::simulation::CObjectList::Instance()[ownerId];
+    if (owner->HasFlag(static_cast<game::simulation::ObjectFlags>(0x1000))) {
+        if (list2AC != nullptr) {
+            game::simulation::ObjectBase *const arg = (static_cast<uint8_t>(owner->kind) == 8) ? owner : nullptr;
+            /* 0x4B0B10 (thiscall, one argument; ret 4; the original's list call with the owner) */
+            ((void (CC_THISCALL *)(void *, game::simulation::ObjectBase *))0x004B0B10)(list2AC, arg);
+        }
+        /* 0x43ED70 (thiscall, one argument: the building; ret 4) */
+        ((void (CC_THISCALL *)(void *, game::simulation::ObjectBase *))0x0043ED70)(this, building);
+    }
+}
+
 }
 }
 }
@@ -275,6 +474,24 @@ CC_THISCALL int S4R_CTradingBuildingRole_ReturnZeroSlot13(game::roles::buildings
 CC_THISCALL void S4R_CTradingBuildingRole_Slot23(game::roles::buildings::CTradingBuildingRole *self, game::simulation::ObjectBase *obj, game::tasks::CEntityEvent *ev)
 {
     self->Slot23(obj, ev);
+    S4R_NO_TAIL_JUMP();
+}
+
+CC_THISCALL void S4R_CTradingBuildingRole_Slot12(game::roles::buildings::CTradingBuildingRole *self)
+{
+    self->Slot12();
+    S4R_NO_TAIL_JUMP();
+}
+
+CC_THISCALL void S4R_CTradingBuildingRole_Slot6(game::roles::buildings::CTradingBuildingRole *self, game::simulation::CBuilding *building)
+{
+    self->Slot6(building);
+    S4R_NO_TAIL_JUMP();
+}
+
+CC_THISCALL void S4R_CTradingBuildingRole_Slot3(game::roles::buildings::CTradingBuildingRole *self, game::simulation::CBuilding *building)
+{
+    self->Slot3(building);
     S4R_NO_TAIL_JUMP();
 }
 

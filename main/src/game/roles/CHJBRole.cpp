@@ -9,6 +9,22 @@
 #include "game/simulation/CObjectList.hpp"
 #include "game/objects/ObjectBase.hpp"
 #include "game/objects/ObjectFlags.hpp"
+#include "msvc6_stream.h"
+
+/* 0x45D250 (thiscall, one argument: the stream; ret 4): the squad leader's dump, not rebuilt here; the HJB dump calls it on its
+   own object, as the original does */
+#define ORIG_45D250(s, st) ((void (CC_THISCALL *)(void *, void *))0x0045D250)(s, st)
+
+/* 0x44E600 (thiscall, one argument: the stream; ret 4). Steps, as the original: 0x45D250 on this and the stream; ' ', 1
+   (unsigned), ' '; then the dwords +0x74, +0x78 and +0x7C (unsigned), each as ' ' value ' '. */
+void CHJBRole::Dump(msvc6::OStream &stream)
+{
+    ORIG_45D250(this, &stream);
+    stream << ' ' << 1u << ' ';
+    stream << ' ' << field74 << ' ';
+    stream << ' ' << field78 << ' ';
+    stream << ' ' << field7C << ' ';
+}
 
 /* 0x44E690 (thiscall, one argument: the settler; ret 4): see the header. The original's steps: a null settler returns at once;
    0x45B710 (thiscall, one argument, ret 4; the shared goal setter, by address) runs first; then, unless the flag 0x04000000
@@ -115,5 +131,11 @@ CHJBRole *CC_THISCALL S4R_CHJBRole_ScalarDeleting(CHJBRole *self, unsigned flags
 void CC_THISCALL S4R_CHJBRole_DestructorBody(CHJBRole *self)
 {
     self->DestructorBody();
+    S4R_NO_TAIL_JUMP();
+}
+
+void CC_THISCALL S4R_CHJBRole_Dump(CHJBRole *self, void *stream)
+{
+    self->Dump(*(msvc6::OStream *)stream);
     S4R_NO_TAIL_JUMP();
 }

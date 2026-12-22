@@ -4,7 +4,7 @@
    Rebuilt here: the scalar deleting destructor (slot 2, 0x439DE0) and its body (0x439E00), slot 0 (type id), slot 3 (the object
    task), and the constant slots 10, 13, 17, 23 and 28.
    Also rebuilt: the dump (slot 1, 0x43A020), slot 5 (0x43A400), slot 7 (0x43A2C0), slot 8 (0x43A310), slot 11 (0x439E40) and
-   slot 14 (0x43A6F0). Still original: slots 6 (0x43A150) and 22 (the EH-framed 0x43A480), and the shared slots of the interface.
+   slot 14 (0x43A6F0), slot 6 (0x43A150). Still original: slot 22 (the EH-framed 0x43A480), and the shared slots of the interface.
 
    Fields after the interface's 0x178 bytes (the body 0x439E00, the slot 3 0x43A3D0, the slot 7 0x43A2C0):
      +0x178 footprint: the record of the footprint table (0x68CFB0, 0x350-byte records) chosen by slot 7 (SelectFootprint)
@@ -68,6 +68,13 @@ public:
        of each listed object (the id vector at +0x1B0 to +0x1B4) whose byte +0x49 is 1 */
     void Slot5(game::simulation::ObjectBase *obj, uintptr_t *out);
 
+    /* 0x43A150 (thiscall, one argument: the object; ret 4): virtual slot 6, the setup of the storage. The base init (0x42A160), the
+       43 bytes at +0x180 cleared, the id vector (+0x1AC: begin +0x1B0, end +0x1B4) emptied by 0x434940 (its result is the new end),
+       the footprint's trade piles (the records of the footprint, see the .cpp) each made by the pile manager, owned by the object
+       and put in the id vector at its end; then the object's flag 0x200 runs slot 22 with (object, 0), the sector of the object
+       (0x4202D0) goes to 0x43AED0 and the object is registered for the logic update (0x0E). */
+    void Slot6(game::simulation::ObjectBase *obj);
+
     /* 0x43A2C0 (thiscall, one argument: the object; ret 4): virtual slot 7. The footprint record of the object (the barrack's rule:
        index 83 * (byte +0x20 & 0xF) + word +0xC, records of 0x350 bytes) goes to +0x178; then 0x43AED0 (the original) gets the sector
        word of the object (0x4202D0). */
@@ -123,6 +130,7 @@ int CC_THISCALL S4R_CStorageBuildingRole_KindSlot28(game::roles::buildings::CSto
 void CC_THISCALL S4R_CStorageBuildingRole_Slot5(game::roles::buildings::CStorageBuildingRole *self, game::simulation::ObjectBase *obj, uintptr_t *out);
 void CC_THISCALL S4R_CStorageBuildingRole_SelectFootprint(game::roles::buildings::CStorageBuildingRole *self, game::simulation::ObjectBase *obj);
 void CC_THISCALL S4R_CStorageBuildingRole_Slot8(game::roles::buildings::CStorageBuildingRole *self); /* 0x43A310 */
+void CC_THISCALL S4R_CStorageBuildingRole_Slot6(game::roles::buildings::CStorageBuildingRole *self, game::simulation::ObjectBase *obj); /* 0x43A150 */
 uint32_t CC_THISCALL S4R_CStorageBuildingRole_FindPileIdForKey(game::roles::buildings::CStorageBuildingRole *self, int32_t key); /* 0x43A6F0 */
 
 #endif

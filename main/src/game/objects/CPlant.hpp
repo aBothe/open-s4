@@ -3,8 +3,8 @@
    of slot 2 (0x411B00, ScalarDeleting; the pool free is CDecoObjects::FreeBlock, 0x40DD40) and the
    destructor helper 0x411BC0 (Destruct: the vtable store, then the decorative interface's destructor 0x40D800).
    Also rebuilt and hooked: the tick of slot 5 (0x411E20, Tick).
-   Not rebuilt (still original): the save of slot 1 (0x411CA0), the load 0x411BD0 (EH frame, stream operators) and the
-   remaining slots. The layout is the decorative layout of CDecoObject, so the destructor helper
+   Also rebuilt and hooked: the debug dump of slot 1 (0x411CA0, Dump).
+   Not rebuilt (still original): the load 0x411BD0 (EH frame, stream operators) and the remaining slots. The layout is the decorative layout of CDecoObject, so the destructor helper
    reuses CDecoObject's body by a cast (the same as CTree). */
 #ifndef S4R_CPLANT_HPP
 #define S4R_CPLANT_HPP
@@ -49,6 +49,9 @@ public:
        0x5D78A8 times 31, plus 127, shifted by 8); without it the registration is 0x1F. States 4 and 5 count up to 0x1E, then remove
        the object (0x40EA10) for the types 0xD1 and 0xD2 and when the byte at +0x24 reaches the frame count. Name is a guess. */
     void LogicUpdate();
+    /* 0x411CA0 (thiscall, one argument: the stream; ret 4; virtual slot 1): the debug dump. The interface's record (0x40D9A0)
+       first, then 1, the bool at +0x48, the bytes at +0x49, +0x4A and +0x4B, the dword at +0x4C. */
+    void Dump(msvc6::OStream &os);
 };
 
 }
@@ -63,5 +66,6 @@ void CC_THISCALL S4R_CPlant_Destruct(game::simulation::CPlant *self);
 void CC_THISCALL S4R_CPlant_AdvanceFrames(game::simulation::CPlant *self, uint8_t step); /* 0x411FF0 */
 void *CC_THISCALL S4R_CPlant_Tick(game::simulation::CPlant *self); /* 0x411E20 */
 void CC_THISCALL S4R_CPlant_LogicUpdate(game::simulation::CPlant *self); /* 0x411EA0 */
+void CC_THISCALL S4R_CPlant_Dump(game::simulation::CPlant *self, void *stream); /* 0x411CA0 */
 
 #endif

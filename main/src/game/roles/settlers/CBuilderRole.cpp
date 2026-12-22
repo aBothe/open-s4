@@ -1,6 +1,6 @@
 /* CBuilderRole.cpp - CBuilderRole (CBuilderRole.hpp): 0x444A60, 0x444B30, 0x444B40, 0x444B20, 0x444CB0, 0x444CC0,
-   0x444CE0, 0x444D10, 0x444E60, 0x444DB0, 0x444F70, 0x444EB0. Not rebuilt: the save (0x444C40), the stream constructor
-   (0x444B90) and the base functions (ISettlerRole.hpp, base release 0x459470, base step 0x458F20). */
+   0x444CE0, 0x444D10, 0x444E60, 0x444DB0, 0x444F70, 0x444EB0, 0x444C40 (the dump). Not rebuilt: the stream constructor
+   (0x444B90) and the base functions (ISettlerRole.hpp, base release 0x459470, base step 0x458F20, base dump 0x458920). */
 #include "game/objects/CBuilding.hpp"
 #include "s4.h"
 #include "game/roles/settlers/CBuilderRole.hpp"
@@ -13,6 +13,7 @@
 #include "game/objects/MovingEntity.hpp"
 #include "game/EntityAction.hpp"
 #include "game/tasks/EntityTaskList.hpp"
+#include "msvc6_stream.h"
 
 using game::simulation::ObjectFlags;
 
@@ -43,6 +44,7 @@ using game::simulation::CObjectList;
 #define ORIG_42C3B0(t, id)             ((void (CC_THISCALL *)(void *, int))0x0042C3B0)(t, id)              /* ret 4: the call of the cast manager */
 #define ORIG_42BF30(m, xy)             ((uint8_t (CC_THISCALL *)(void *, int *))0x0042BF30)(m, xy)         /* ret 4: writes x and y (xy[0], xy[1]) */
 #define ORIG_RTDYNAMICCAST(p, s, d)    ((void *(CC_CDECL *)(void *, long, const void *, const void *, int))0x005B03B0)((p), 0, (s), (d), 0)
+#define ORIG_458920(s, st)             ((void (CC_THISCALL *)(void *, void *))0x00458920)(s, st)          /* ret 4: ISettlerRole's dump (not rebuilt) */
 
 /* no tail jump in the hook thunks: each ends in its own ret N (tools\checkrets.py cannot follow a jump) */
 
@@ -263,6 +265,16 @@ uint8_t CBuilderRole::Release(game::simulation::ObjectBase *settler, int value)
     return 0;
 }
 
+/* 0x444C40 (thiscall, one argument: the stream; ret 4). The base dump runs first (ISettlerRole's, 0x458920), then ' ',
+   1 (unsigned), ' '; then the byte +0x2C as a signed int (movsx) and the byte +0x2D as a signed int, each as ' ' value ' '. */
+void CBuilderRole::Dump(msvc6::OStream &stream)
+{
+    ORIG_458920(this, &stream);
+    stream << ' ' << 1u << ' ';
+    stream << ' ' << static_cast<int>(static_cast<int8_t>(byte2C)) << ' ';
+    stream << ' ' << static_cast<int>(static_cast<int8_t>(Byte2D())) << ' ';
+}
+
 /* the byte at +0x2D of the object (see the header) */
 uint8_t &CBuilderRole::Byte2D()
 {
@@ -337,4 +349,10 @@ CC_THISCALL uint8_t S4R_CBuilderRole_Release(game::roles::settlers::CBuilderRole
     auto result = self->Release(settler, value);
     S4R_NO_TAIL_JUMP();
     return result;
+}
+
+CC_THISCALL void S4R_CBuilderRole_Dump(game::roles::settlers::CBuilderRole *self, void *stream)
+{
+    self->Dump(*(msvc6::OStream *)stream);
+    S4R_NO_TAIL_JUMP();
 }

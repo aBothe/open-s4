@@ -44,6 +44,14 @@ public:
        (see TypeEntryOf in the .cpp) */
     void SetEntry(game::simulation::ObjectBase *obj);
 
+    /* 0x432270 (thiscall, one argument: the object; ret 4): virtual slot 6, the setup of the military building. The base init
+       (0x42A160), the object's flags (low two bits cleared, 0x0203000C or-ed in), the counters and the flags of the role
+       cleared, the 16-bit vector at +0x19C emptied, the id list at +0x1AC emptied and then filled with zero ids up to the
+       entry's limit (byte +0xDC), the tiling's cell ring at the object's cell (slot 5 of the tiling, with the entry's offsets
+       +0x28 and +0x29), slot 22 of the role with (object, 0) when the flag 0x200 is set, 0x433CF0 with (object, 0), and the
+       object is registered for the logic update with 0x10. */
+    void Slot6(game::simulation::ObjectBase *obj);
+
     /* 0x432F40 (thiscall, one argument: the building; ret 4): virtual slot 4, shared with CCastleRole (the slot's base is
        IBuildingRole::BaseStep, 0x429E00, called here as a member). Calls the base step, then when ticks (+0x0A) is not 0 and
        field190 (+0x190) is set, cycle (+0x167) becomes (cycle + 1) % field194 (+0x194), signed, stored as its low byte.
@@ -194,5 +202,6 @@ uint32_t CC_THISCALL S4R_CMilitaryBuildingRole_Slot23(game::roles::buildings::CM
 void CC_THISCALL S4R_CMilitaryBuildingRole_Slot25(game::roles::buildings::CMilitaryBuildingRole *self, int32_t value); /* 0x433000 */
 void CC_THISCALL S4R_CMilitaryBuildingRole_Slot29(game::roles::buildings::CMilitaryBuildingRole *self, game::simulation::ObjectBase *obj); /* 0x433070 */
 void CC_THISCALL S4R_CMilitaryBuildingRole_Slot31(game::roles::buildings::CMilitaryBuildingRole *self, game::simulation::ObjectBase *obj, int32_t id); /* 0x434750 */
+void CC_THISCALL S4R_CMilitaryBuildingRole_Slot6(game::roles::buildings::CMilitaryBuildingRole *self, game::simulation::ObjectBase *obj); /* 0x432270 */
 
 #endif

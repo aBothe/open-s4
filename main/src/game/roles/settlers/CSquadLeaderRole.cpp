@@ -8,15 +8,17 @@
 
 /* CSquadLeaderRole.cpp - CSquadLeaderRole (CSquadLeaderRole.hpp): 0x45D170 (Construct), 0x44E500 (TypeId), 0x44E480 (Kind), 0x44E4F0 (Flag),
    0x45D310 (BeginWalk), 0x45D340 (UpdateField70), 0x45D370 (MixinInit, secondary slot 0), 0x45D520 (MixinSlot4, secondary slot 4).
-   0x45D3A0 (MixinSlot1, slot 1), 0x45D4C0 (MixinSlot2, slot 2) and 0x45D4F0 (MixinSlot3, slot 3) are rebuilt too.
-   Not rebuilt yet (original code): the constructor body 0x45D1A0 (exception frame and a stream read), 0x45D530 (called by address), the override
-   0x45D250, and the other secondary slots. The other slots are the soldier's functions (CSoldierRole.cpp). */
+   0x45D3A0 (MixinSlot1, slot 1), 0x45D4C0 (MixinSlot2, slot 2) and 0x45D4F0 (MixinSlot3, slot 3) are rebuilt too, and so is
+   0x45D250 (Dump, slot 1).
+   Not rebuilt yet (original code): the constructor body 0x45D1A0 (exception frame and a stream read), 0x45D530 (called by address),
+   and the other secondary slots. The other slots are the soldier's functions (CSoldierRole.cpp). */
 #include "s4.h"
 #include "game/EntityConstants.hpp"
 #include "game/roles/settlers/CSquadLeaderRole.hpp"
 #include "game/objects/MovingEntity.hpp"
 #include "game/movement/CWalking.hpp"
 #include "game/map/HexDistance.hpp"
+#include "msvc6_stream.h"
 
 /* the squad leader's type id (slot 0, 0x44E500 reads it) */
 #define SQUAD_LEADER_TYPE_ID  GAME_VAR(int, 0x0062C038)
@@ -36,6 +38,18 @@ CSquadLeaderRole *CSquadLeaderRole::Construct()
     field6C = 0;
     mixin.vtable = (void *)0x005C7718;
     return this;
+}
+
+/* 0x45D250 (slot 1, thiscall, one argument: the stream; ret 4). Steps, as the original: 1. the soldier's dump 0x45B590
+   (CSoldierRole::Dump, called directly); 2. ' ', 2 (unsigned), ' '; 3. ' ', field64 (unsigned), ' '; 4. ' ', field68 (int), ' ';
+   5. ' ', field6C (int), ' '. */
+void CSquadLeaderRole::Dump(msvc6::OStream &stream)
+{
+    CSoldierRole::Dump(stream);
+    stream << ' ' << 2u << ' ';
+    stream << ' ' << field64 << ' ';
+    stream << ' ' << field68 << ' ';
+    stream << ' ' << field6C << ' ';
 }
 
 /* 0x45D1A0 (thiscall, one argument: the stream; ret 4; returns this): the stream loader constructor. Steps, as the original:
@@ -230,6 +244,13 @@ CC_THISCALL uint8_t S4R_CSquadLeaderRole_Flag(game::roles::settlers::CSquadLeade
     auto result = self->Flag() ? 1 : 0;
     S4R_NO_TAIL_JUMP();
     return (uint8_t)result;
+}
+
+/* hook entry: 0x45D250 (thiscall, one argument: the stream; ret 4) */
+void CC_THISCALL S4R_CSquadLeaderRole_Dump(game::roles::settlers::CSquadLeaderRole *self, void *stream)
+{
+    self->Dump(*(msvc6::OStream *)stream);
+    S4R_NO_TAIL_JUMP();
 }
 
 /* hook entry: 0x45D1A0 (thiscall, one argument: the stream; ret 4); returns the role */

@@ -81,6 +81,10 @@ public:
        0x5C7718 at +0x30, then tail-jumps to the soldier's destructor body 0x45B2D0 (called by address). */
     void DestructorBody();
 
+    /* 0x45D250 (slot 1, thiscall, one argument: the stream; ret 4): the debug dump. The soldier's dump CSoldierRole::Dump
+       (0x45B590, called directly) first, then ' ' 2 ' ', then ' ' field64 (unsigned) ' ', ' ' field68 (int) ' ', ' ' field6C (int) ' ' */
+    void Dump(msvc6::OStream &stream);
+
     /* the squad leader's fields after the soldier's (meanings not known) */
     uint32_t field64;   /* +0x64 */
     int32_t  field68;   /* +0x68 */
@@ -98,6 +102,7 @@ int CC_THISCALL S4R_CSquadLeaderRole_TypeId(game::roles::settlers::CSquadLeaderR
 int CC_THISCALL S4R_CSquadLeaderRole_Kind(game::roles::settlers::CSquadLeaderRole *self);
 uint8_t CC_THISCALL S4R_CSquadLeaderRole_Flag(game::roles::settlers::CSquadLeaderRole *self);
 void *CC_THISCALL S4R_CSquadLeaderRole_Load(game::roles::settlers::CSquadLeaderRole *self, void *stream);
+void CC_THISCALL S4R_CSquadLeaderRole_Dump(game::roles::settlers::CSquadLeaderRole *self, void *stream); /* 0x45D250 */
 game::roles::settlers::CSquadLeaderRole *CC_THISCALL S4R_CSquadLeaderRole_ScalarDeleting(game::roles::settlers::CSquadLeaderRole *self, unsigned flags); /* 0x44E510 */
 void CC_THISCALL S4R_CSquadLeaderRole_DestructorBody(game::roles::settlers::CSquadLeaderRole *self); /* 0x44E530 */
 void CC_THISCALL S4R_CSquadLeaderRole_BeginWalk(game::roles::settlers::CSquadLeaderRole *self, game::simulation::ObjectBase *settler); /* 0x45D310 */

@@ -9,11 +9,11 @@
 /* CSaboteurRole.cpp - CSaboteurRole (CSaboteurRole.hpp): 0x452940 (Construct), 0x452970 (TypeId), 0x452960 (Kind), 0x45CFF0 (CreateWalk),
    0x452980 (ScalarDeleting), 0x4529A0 (ResetVtable).
    0x452AC0 (BeginWalk, slot 11) is rebuilt too, and so are 0x452AE0 (Slot6, slot 6 of the 0x5C7F80 part) and 0x452BB0
-   (MixinSlot3, slot 3 of the 0x5C7F68 part).
+   (MixinSlot3, slot 3 of the 0x5C7F68 part), and 0x452A60 (Dump, slot 1).
    Not rebuilt (original code): the vtable 0x5C7F68 slots 0 to 5 (0x47B350, 0x606C40; 0x45CF80 is rebuilt as CSoldierRole::SecondarySlot4,
    0x45CD60 and 0x45CFB0 as CSoldierRole::SecondarySlot1 and SecondarySlot2),
    the state functions (0x45B710, 0x45B8C0, 0x45BE40, 0x45C550, 0x45C1E0, 0x45C600, 0x45D010, 0x45D050,
-   0x45D060), 0x452A60 and the walk / save functions of slots 6 to 38. */
+   0x45D060) and the walk / save functions of slots 6 to 38. */
 #include "s4.h"
 #include "game/roles/settlers/CSaboteurRole.hpp"
 #include "game/objects/ObjectBase.hpp"
@@ -23,6 +23,7 @@
 #include "game/CTextMsgHandler.hpp"
 #include "game/simulation/CObjectList.hpp"
 #include "game/roles/settlers/CShamanRole.hpp"
+#include "msvc6_stream.h"
 #include "util/CRandom.hpp"
 
 /* the vtable of the ISelectableSettlerRole part of CSaboteurRole, stored by the destructor body 0x4529A0 */
@@ -184,6 +185,15 @@ void CSaboteurRole::ResetVtable()
     S4R_NO_TAIL_JUMP();
 }
 
+/* 0x452A60 (slot 1, thiscall, one argument: the stream; ret 4). Steps, as the original: the soldier's dump 0x45B590
+   (CSoldierRole::Dump, called directly); then ' ', 3 (unsigned), ' '; then ' ', field64 (unsigned), ' '. */
+void CSaboteurRole::Dump(msvc6::OStream &stream)
+{
+    CSoldierRole::Dump(stream);
+    stream << ' ' << 3u << ' ';
+    stream << ' ' << field64 << ' ';
+}
+
 }
 }
 }
@@ -224,6 +234,12 @@ CC_THISCALL game::roles::settlers::CSaboteurRole *S4R_CSaboteurRole_ScalarDeleti
 CC_THISCALL void S4R_CSaboteurRole_BeginWalk(game::roles::settlers::CSaboteurRole *self, game::simulation::ObjectBase *settler)
 {
     self->BeginWalk(settler);
+    S4R_NO_TAIL_JUMP();
+}
+
+CC_THISCALL void S4R_CSaboteurRole_Dump(game::roles::settlers::CSaboteurRole *self, void *stream)
+{
+    self->Dump(*(msvc6::OStream *)stream);
     S4R_NO_TAIL_JUMP();
 }
 

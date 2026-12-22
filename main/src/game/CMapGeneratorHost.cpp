@@ -188,3 +188,99 @@ void CC_THISCALL S4R_CMapGeneratorHost_MarkCellsByKindTable(CMapGeneratorHost *s
     self->MarkCellsByKindTable();
     S4R_NO_TAIL_JUMP();
 }
+
+/* The offset list of 0x4F1990: the (dx, dy) byte pairs at 0x66E6EC + 4 * k, shared by all kinds. The word at 0x66E5BC + 4 * v
+   is the end of the part of the list for the table value v (the end index, not a count of its own). */
+static uint32_t OffsetListEnd(uint32_t v)
+{
+    return GAME_VAR(uint16_t, 0x0066E5BCu + 4u * v);
+}
+
+static int32_t OffsetDx(uint32_t k)
+{
+    return GAME_VAR(int8_t, 0x0066E6ECu + 4u * k);
+}
+
+static int32_t OffsetDy(uint32_t k)
+{
+    return GAME_VAR(int8_t, 0x0066E6EDu + 4u * k);
+}
+
+/* 0x4F1990 (thiscall, three stack arguments: x, y, kind; ret 0xC; not a vtable slot; returns bool in al). The steps follow the
+   listing in order. Every early return is a return false with nothing written: the writes come after all the checks. The
+   table 0x682A38 is read by 0x40EAE0 (thiscall, ret 0x10) into the byte flag, and the dwords endA and endB (the table
+   values v14 and v24). The cell (4 bytes per cell): byte 0 is the kind, byte 2 holds the marks. */
+bool CMapGeneratorHost::TryPlaceKind(uint32_t x, uint32_t y, uint32_t kind)
+{
+    const uint32_t width = static_cast<uint32_t>(field0D0);
+    if (!(x < width && y < width))
+        return false;
+
+    const uint32_t index = width * y + x;
+    uint8_t *const cell = cells13C + 4u * index;
+    if (cell[0] != 0 || (cell[2] & 0x43) != 0)
+        return false;
+
+    /* 0x40EAE0 (thiscall, the object at 0x682A38, four stack arguments: kind, the byte flag, the dword endA, the dword endB;
+       ret 0x10): the byte flag is the byte at +0x962C of the record of kind, endA the byte at +0x962F, endB the byte at +0x9630
+       (each zero-extended) */
+    uint8_t flag = 0;
+    uint32_t endA = 0;
+    uint32_t endB = 0;
+    ((void (CC_THISCALL *)(void *, uint32_t, uint8_t *, uint32_t *, uint32_t *))0x0040EAE0u)(
+        reinterpret_cast<void *>(static_cast<uintptr_t>(0x00682A38u)), kind, &flag, &endA, &endB);
+
+    /* flag 0: the offsets 0 .. OffsetListEnd(endA) - 1 must be inside the map and free (no kind, no mark 0x43) */
+    if (flag == 0) {
+        const uint32_t count = OffsetListEnd(endA);
+        for (uint32_t k = 0; k < count; ++k) {
+            const uint32_t nx = x + static_cast<uint32_t>(OffsetDx(k));
+            const uint32_t ny = y + static_cast<uint32_t>(OffsetDy(k));
+            if (!(nx < width && ny < width))
+                return false;
+            const uint8_t *const c = cells13C + 4u * (width * ny + nx);
+            if (c[0] != 0 || (c[2] & 0x43) != 0)
+                return false;
+        }
+    }
+
+    /* the offsets OffsetListEnd(endA) .. OffsetListEnd(endB) - 1 must be inside the map and not marked 0x43 */
+    const uint32_t endIndexB = OffsetListEnd(endB);
+    for (uint32_t k = OffsetListEnd(endA); k < endIndexB; ++k) {
+        const uint32_t nx = x + static_cast<uint32_t>(OffsetDx(k));
+        const uint32_t ny = y + static_cast<uint32_t>(OffsetDy(k));
+        if (!(nx < width && ny < width))
+            return false;
+        const uint8_t *const c = cells13C + 4u * (width * ny + nx);
+        if ((c[2] & 0x43) != 0)
+            return false;
+    }
+
+    /* all checks passed: the kind of the cell (only the low byte of the kind is stored) */
+    cell[0] = static_cast<uint8_t>(kind);
+
+    if (flag == 0) {
+        /* the offsets 0 .. OffsetListEnd(endA) - 1 get the mark 0x41 (no bounds check, as in the listing) */
+        const uint32_t count = OffsetListEnd(endA);
+        for (uint32_t k = 0; k < count; ++k) {
+            uint8_t *const c = cells13C + 4u * (width * (y + static_cast<uint32_t>(OffsetDy(k))) + x + static_cast<uint32_t>(OffsetDx(k)));
+            c[2] |= 0x41;
+        }
+    } else {
+        cell[2] |= 0x42;
+    }
+
+    /* the offsets OffsetListEnd(endA) .. OffsetListEnd(endB) - 1 get the mark 0x40 */
+    for (uint32_t k = OffsetListEnd(endA); k < endIndexB; ++k) {
+        uint8_t *const c = cells13C + 4u * (width * (y + static_cast<uint32_t>(OffsetDy(k))) + x + static_cast<uint32_t>(OffsetDx(k)));
+        c[2] |= 0x40;
+    }
+    return true;
+}
+
+bool CC_THISCALL S4R_CMapGeneratorHost_TryPlaceKind(CMapGeneratorHost *self, uint32_t x, uint32_t y, uint32_t kind)
+{
+    const bool result = self->TryPlaceKind(x, y, kind);
+    S4R_NO_TAIL_JUMP();
+    return result;
+}

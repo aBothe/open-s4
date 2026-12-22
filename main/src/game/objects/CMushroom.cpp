@@ -176,3 +176,22 @@ void *CC_THISCALL S4R_CMushroom_Tick(game::simulation::CMushroom *self)
     S4R_NO_TAIL_JUMP();
     return result;
 }
+
+/* 0x411630 (thiscall, one argument: the stream; ret 4; virtual slot 1): the debug dump (CMushroom.hpp). The dword at +0x4C is
+   read as a dword: the decorative word4C and the two bytes after it. */
+void game::simulation::CMushroom::Dump(msvc6::OStream &os)
+{
+    CDecoObject *deco = reinterpret_cast<CDecoObject *>(this);
+    deco->SaveInterface(os);
+    os.OutSpace(); os << 1u; os.OutSpace();
+    os.OutSpace(); os.OutBoolByte(deco->flag48); os.OutSpace();
+    os.OutSpace(); os << static_cast<int>(deco->flag49); os.OutSpace();
+    os.OutSpace(); os << static_cast<int>(deco->byte4A); os.OutSpace();
+    os.OutSpace(); os << *reinterpret_cast<int32_t *>(&deco->word4C); os.OutSpace();
+}
+
+void CC_THISCALL S4R_CMushroom_Dump(game::simulation::CMushroom *self, void *stream)
+{
+    self->Dump(*(msvc6::OStream *)stream);
+    S4R_NO_TAIL_JUMP();
+}

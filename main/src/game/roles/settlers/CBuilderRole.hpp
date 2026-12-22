@@ -1,7 +1,7 @@
 /* game/roles/settlers/CBuilderRole.hpp - the builder's settler role (RTTI CBuilderRole, vtable 0x5C6720), see s4.h.
    The role has no fields of its own: its object is the 0x30 bytes of ISettlerRole (the constructor 0x444A60 and the
    scalar deleting destructor are of that size). The byte at +0x2D is not named by ISettlerRole: Byte2D() reads it.
-   Still the original code: the save (slot 1, 0x444C40), the stream constructor (0x444B90) and the base functions. */
+   Also rebuilt: the dump (slot 1, 0x444C40). Still the original code: the stream constructor (0x444B90) and the base functions. */
 #ifndef S4R_CBUILDERROLE_HPP
 #define S4R_CBUILDERROLE_HPP
 
@@ -64,6 +64,11 @@ public:
        slot 16, the release: the manager of the target object (dynamic_cast) and the base release 0x459470 */
     uint8_t Release(game::simulation::ObjectBase *settler, int value);
 
+    /* 0x444C40 (thiscall, one argument: the stream; ret 4): virtual slot 1, the debug dump. The base dump 0x458920
+       (ISettlerRole, called by address), then ' ' 1 ' ', then the byte +0x2C and the byte +0x2D as signed ints, each
+       as ' ' value ' ' */
+    void Dump(msvc6::OStream &stream);
+
     /* the byte at +0x2D: not named by ISettlerRole (its +0x2C is the byte2C union member) */
     uint8_t &Byte2D();
 };
@@ -85,5 +90,6 @@ void CC_THISCALL S4R_CBuilderRole_QueueStep(game::roles::settlers::CBuilderRole 
 void CC_THISCALL S4R_CBuilderRole_LogicUpdate(game::roles::settlers::CBuilderRole *self, game::simulation::ObjectBase *settler);
 void CC_THISCALL S4R_CBuilderRole_HandleEvent(game::roles::settlers::CBuilderRole *self, game::simulation::ObjectBase *settler, game::roles::RoleEvent *ev);
 uint8_t CC_THISCALL S4R_CBuilderRole_Release(game::roles::settlers::CBuilderRole *self, game::simulation::ObjectBase *settler, int value);
+void CC_THISCALL S4R_CBuilderRole_Dump(game::roles::settlers::CBuilderRole *self, void *stream); /* 0x444C40 */
 
 #endif

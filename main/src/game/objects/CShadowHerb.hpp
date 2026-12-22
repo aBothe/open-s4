@@ -3,7 +3,7 @@
    of slot 2 (0x4121C0, ScalarDeleting; the pool free is CDecoObjects::FreeBlock, 0x40DD40) and the destructor
    helper 0x4121E0 (Destruct: the vtable store, then the decorative interface's destructor 0x40D800).
    Also rebuilt and hooked: the tick of slot 5 (0x412410, Tick).
-   Not rebuilt (still original): the save of slot 1 (0x4122B0) and the remaining slots (0x4125E0, 0x4125F0, ...). */
+   Also rebuilt and hooked: the debug dump of slot 1 (0x4122B0, Dump). Not rebuilt (still original): the remaining slots (0x4125E0, 0x4125F0, ...). */
 #ifndef S4R_CSHADOWHERB_HPP
 #define S4R_CSHADOWHERB_HPP
 
@@ -40,6 +40,9 @@ public:
        sets the frame and the frame count, calls the finder the same way and registers with the frame count. State 3 removes the
        object (0x40EA10). Name is a guess. */
     void LogicUpdate();
+    /* 0x4122B0 (thiscall, one argument: the stream; ret 4; virtual slot 1): the debug dump. The interface's record (0x40D9A0)
+       first, then 1, the bool at +0x48, the bytes at +0x49 and +0x4A, the dword at +0x4C. */
+    void Dump(msvc6::OStream &os);
 };
 
 }
@@ -53,5 +56,6 @@ void CC_THISCALL S4R_CShadowHerb_Destruct(game::simulation::CShadowHerb *self);
 void CC_THISCALL S4R_CShadowHerb_NoOpSlot8(game::simulation::CShadowHerb *self, int32_t unused); /* 0x4125E0 */
 void *CC_THISCALL S4R_CShadowHerb_Tick(game::simulation::CShadowHerb *self); /* 0x412410 */
 void CC_THISCALL S4R_CShadowHerb_LogicUpdate(game::simulation::CShadowHerb *self); /* 0x4124A0 */
+void CC_THISCALL S4R_CShadowHerb_Dump(game::simulation::CShadowHerb *self, void *stream); /* 0x4122B0 */
 
 #endif
