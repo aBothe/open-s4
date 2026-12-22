@@ -37,6 +37,12 @@ public:
        loader 0x45B350 first, then stores the vtables 0x5C7730 at +0 and 0x5C7718 at +0x30, reads the version (unsigned; only
        2 is accepted, else the settler exception), then the unsigned +0x64, the ints +0x68 and +0x6C, and the dword +0x70 = -1. */
     CSquadLeaderRole &Load(msvc6::IStream &stream);
+
+    /* the squad leader's fields after the soldier's (meanings not known) */
+    uint32_t field64;   /* +0x64 */
+    int32_t  field68;   /* +0x68 */
+    int32_t  field6C;   /* +0x6C */
+    int32_t  field70;   /* +0x70: set to -1 by the loader */
 };
 
 }

@@ -32,7 +32,7 @@ public:
     struct Record {
         uint8_t kind;         /* +0x00: the kind (the low byte of Schedule's kind); 0 = free record */
         uint8_t reserved01;   /* +0x01: never written by these functions */
-        uint16_t objectId;    /* +0x02: the id of the object the event belongs to (an index of the shared object table 0x738A4C) */
+        uint16_t objectId;    /* +0x02: the id of the object the event belongs to (an index of CObjectList) */
         uint32_t objectStamp; /* +0x04: the object's dword +4 when objectId names an object, else 0; Sweep expires the record when
                                * the object's dword differs (the object changed) */
         uint32_t dueTick;     /* +0x08: the clock tick at which the event is due (Schedule: tick + delay); Sweep expires it when not after the tick */
@@ -70,7 +70,7 @@ public:
     void UnlinkRecord(uint32_t index);
 
     /* 0x4A4A90 (vtable slot 6 of 0x5D71A0; thiscall, no stack argument, ret): the expiry sweep. It walks the bucket chain of the
-     * current clock slot (tick & 0x1F, tick = game::CGameClock::Tick()). A record expires when its object (the table 0x738A4C
+     * current clock slot (tick & 0x1F, tick = game::CGameClock::Instance().GetTick()). A record expires when its object (CObjectList
      * at objectId) has an object stamp that differs from objectStamp, or when its dueTick is not after the tick; an expired
      * record of kind below 10 first runs the handler at 0x6501BC[kind] (its name is not known). Expired records are unlinked
      * and moved behind the free sentinel. isSweeping is 1 while the sweep runs. */

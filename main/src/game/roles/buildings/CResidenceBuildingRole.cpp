@@ -20,6 +20,10 @@
 #include "game/map/Landscape.hpp"
 #include "game/map/TileRecord.hpp"
 #include "game/roles/piles/PileConstants.hpp"
+#include "resources/CGfxManager.hpp"
+#include "game/CPlayerManager.hpp"
+
+using game::simulation::ObjectFlags;
 
 /* game globals and original functions */
 #define RESIDENCE_TYPE_ID    GAME_VAR(int, 0x00629220)              /* the role's type id (slot 0) */
@@ -65,13 +69,13 @@ int8_t EntryS8(void *entry, uint32_t offset)
 /* the local player's number (the global at 0x7D2080) */
 int32_t LocalPlayerNumber()
 {
-    return *reinterpret_cast<const int32_t *>(0x007D2080);
+    return game::CPlayerManager::LocalPlayer();
 }
 
 /* the settler cap: 10000 / the player count when there are more than 4 players, else 2500 (the player count at 0x7D207C, signed) */
 int32_t SettlerCap()
 {
-    const int32_t players = *reinterpret_cast<const int32_t *>(0x007D207C);
+    const int32_t players = game::CPlayerManager::NumPlayers();
     return players > 4 ? 10000 / players : 2500;
 }
 
@@ -163,13 +167,7 @@ void CResidenceBuildingRole::NoOp23(int a, int b)
    frame read a null entry (crash in GfxEngine.dll, found with the building test map). */
 void CResidenceBuildingRole::BaseStepThrough(game::simulation::CBuilding *building, int arg2)
 {
-    ((void (CC_THISCALL *)(void *, game::simulation::CBuilding *))VFUNC(this, 4))(this, building);
-    uint8_t *raw = reinterpret_cast<uint8_t *>(building);
-    int      kind = raw[0x20] & 0xF;
-    uint16_t word = *reinterpret_cast<uint16_t *>(raw + 0x0C);
-    void    *gfx = GAME_VAR(void *, 0x00A32A1C);
-    void    *sub = reinterpret_cast<uint8_t *>(this) + 0x4C;
-    GetBuildingImage(gfx, reinterpret_cast<void *>(static_cast<uintptr_t>(arg2)), kind, (int)word, 1, sub);
+    DrawBuilding(building, reinterpret_cast<void *>(static_cast<uintptr_t>(arg2)));
 }
 
 /* 0x4374E0 (thiscall, one argument: the stream; ret 4): virtual slot 1, the dump. The base dump is IBuildingRole::Dump (0x429070);
@@ -199,7 +197,7 @@ bool game::roles::buildings::CResidenceBuildingRole::SubtractLimitFromStatistic(
     int32_t limit = EntryLimit(typeEntry);
     game::simulation::ObjectBase *owner = game::simulation::CObjectList::Instance()[ownerId];
     int group = owner->byte20 >> 4;
-    reinterpret_cast<game::simulation::CStatistic *>(0x00795938)->AddToRecordA04(group, -limit);
+    game::simulation::CStatistic::Instance().AddToRecordA04(group, -limit);
     return true;
 }
 
@@ -222,7 +220,7 @@ void game::roles::buildings::CResidenceBuildingRole::Start(game::simulation::Obj
     int32_t limit = EntryLimit(typeEntry);
     int group = obj->byte20 >> 4;
     count = 0;
-    reinterpret_cast<game::simulation::CStatistic *>(0x00795938)->AddToRecordA04(group, limit);
+    game::simulation::CStatistic::Instance().AddToRecordA04(group, limit);
     game::ecosector::CEcoSectorManager &eco = game::ecosector::CEcoSectorManager::Instance();
     if (eco.Count(group) != 0)
     {
@@ -238,7 +236,7 @@ void game::roles::buildings::CResidenceBuildingRole::Start(game::simulation::Obj
         }
     }
     eco.Step();
-    if ((obj->field14 & 0x200) != 0)
+    if (obj->HasFlag(ObjectFlags::Selected))
         ((void (CC_THISCALL *)(void *, void *, int))VFUNC(this, 22))(this, obj, 0);
     if (static_cast<int32_t>(count) < limit)
         obj->RegisterForLogicUpdate(0x1F);
@@ -253,7 +251,7 @@ void game::roles::buildings::CResidenceBuildingRole::Start(game::simulation::Obj
    is set, else 0x1F. */
 void game::roles::buildings::CResidenceBuildingRole::RunState(game::simulation::ObjectBase *obj)
 {
-    if ((obj->field14 & 0x200) != 0)
+    if (obj->HasFlag(ObjectFlags::Selected))
         CallSlot22(this, obj, 1);
     if (active == 2)
     {
@@ -282,7 +280,7 @@ void game::roles::buildings::CResidenceBuildingRole::RunState(game::simulation::
     const int32_t x = static_cast<int32_t>(pos & 0xFFFF);
     const int32_t y = static_cast<int32_t>(pos) >> 16;
     const int32_t width = game::map::Landscape::Get().Size();
-    const uint16_t record = PILE_CELL_IDS[width * y + x];
+    const uint16_t record = game::map::Landscape::Get().TileIds()[width * y + x];
     const int32_t group = obj->byte20 >> 4;
     const uint16_t ecoSector = game::map::TileRecord::At(record).EcoSector();
 
@@ -298,16 +296,16 @@ void game::roles::buildings::CResidenceBuildingRole::RunState(game::simulation::
                 static_cast<uint32_t>(kind), 0);
             if (static_cast<int32_t>(id) > 0)
             {
-                ORIG_STATISTIC_STEP(reinterpret_cast<void *>(0x00795938), group, 1);
+                ORIG_STATISTIC_STEP(&game::simulation::CStatistic::Instance(), group, 1);
                 count = static_cast<uint8_t>(count + 1);
                 if (static_cast<int32_t>(count) >= limit)
                 {
                     NoticeLimitReached(obj, group);
-                    if (((obj->field14 & 0x200) != 0) && group == LocalPlayerNumber())
+                    if ((obj->HasFlag(ObjectFlags::Selected)) && group == LocalPlayerNumber())
                         CallSlot22(this, obj, 1);
                     return;
                 }
-                if (((obj->field14 & 0x200) != 0) && group == LocalPlayerNumber())
+                if ((obj->HasFlag(ObjectFlags::Selected)) && group == LocalPlayerNumber())
                     CallSlot22(this, obj, 1);
             }
         }

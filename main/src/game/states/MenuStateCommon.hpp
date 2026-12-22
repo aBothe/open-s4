@@ -85,24 +85,24 @@
 /* delete g_gameSettings (inlined: ~CGameSettings + operator delete) */
 static inline void DeleteGameSettings()
 {
-    char *gs = g_gameSettings;
+    char *gs = reinterpret_cast<char *>(::game::CGameSettings::Current());
     if (gs) {
         ((::game::CGameSettings *)gs)->~CGameSettings();
         game_delete(gs);
-        g_gameSettings = NULL;
+        ::game::CGameSettings::Current() = NULL;
     }
 }
 
 /* new NetGame object (the local game is a network session with one machine) */
 static inline void *NewNetGame()
 {
-    if (g_pNetGame) {
-        CppDeleteObject(g_pNetGame, 0);
-        g_pNetGame = NULL;
+    if (::game::net::CNetGame::Current()) {
+        CppDeleteObject(::game::net::CNetGame::Current(), 0);
+        ::game::net::CNetGame::Current() = NULL;
     }
     void *net  = game_new(0x18);
-    g_pNetGame = net ? S4R_CNetGame_ctor((::game::net::CNetGame *)net, false) : NULL;
-    return g_pNetGame;
+    ::game::net::CNetGame::Current() = net ? static_cast<::game::net::CNetGame *>(S4R_CNetGame_ctor((::game::net::CNetGame *)net, false)) : NULL;
+    return ::game::net::CNetGame::Current();
 }
 
 /* Run of the menu states: render the GUI at most every 30 ms (function-static timer) */

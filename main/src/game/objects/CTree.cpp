@@ -14,6 +14,7 @@
 #include "game/CDecoObjects.hpp"
 #include "game/objects/CDecoObject.hpp"
 #include "resources/CGfxManager.hpp"
+#include "game/map/Landscape.hpp"
 
 namespace game::simulation {
 
@@ -100,9 +101,7 @@ int32_t CC_THISCALL S4R_CTree_ReturnOne(game::simulation::CTree *self, int32_t u
 }
 
 /* the terrain byte per cell: the map's level bytes (TERRAIN_VAR in CAnimalManager_View.cpp) */
-#define TREE_TERRAIN_VAR GAME_VAR(uint8_t *, 0x00681E0C)
 /* the graphics manager (the global object at 0xA32A1C, as in CPlant.cpp) */
-#define TREE_GFX_VAR     GAME_VAR(resources::CGfxManager *, 0x00A32A1C)
 
 /* 0x4131A0 (thiscall, one argument, not read; ret 4): virtual slot 8. See CTree.hpp. Field names as in CDecoObject. */
 void game::simulation::CTree::AdvanceStage(int32_t unused)
@@ -111,15 +110,15 @@ void game::simulation::CTree::AdvanceStage(int32_t unused)
     CDecoObject *deco = reinterpret_cast<CDecoObject *>(this);
     if (deco->flag49 == 3) {
         const unsigned cell = CellIndex();
-        TREE_TERRAIN_VAR[cell] = 0;
+        game::map::Landscape::Get().LevelBytes()[cell] = 0;
     }
-    const uint32_t sequence = word0C;
+    const uint32_t sequence = this->type;
     deco->flag49 = (uint8_t)(deco->flag49 + 1);
     deco->byte24 = 0;
-    const uint32_t job = S4R_GfxSeqJob5(TREE_GFX_VAR, (int)sequence);
+    const uint32_t job = S4R_GfxSeqJob5(resources::CGfxManager::Current(), (int)sequence);
     deco->word26 = (uint16_t)(job + deco->flag49);
     const uint32_t frame = (job + deco->flag49) & 0xFFFF;
-    deco->byte4A = (uint8_t)S4R_GfxObjectFrames(TREE_GFX_VAR, frame);
+    deco->byte4A = (uint8_t)S4R_GfxObjectFrames(resources::CGfxManager::Current(), frame);
     if (deco->flag49 == 4)
         RegisterForLogicUpdate((int)deco->byte4A - 1);
     if (deco->flag49 == 9)

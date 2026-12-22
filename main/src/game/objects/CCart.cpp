@@ -22,7 +22,7 @@
  *   (0x461BD0).
  *   ReleaseGarrison (0x462140, thiscall, ret 0; a name by its behaviour, the callers are ReleaseCargo and
  *   ReleaseGarrisonAndPlans): for each garrison slot (the list is read again at every step), the entity of the slot's id
- *   (the object table 0x738A4C) gets tasks through its vtable slot 20 (0x50). A flagged slot gets two tasks (types 0x19
+ *   (CObjectList) gets tasks through its vtable slot 20 (0x50). A flagged slot gets two tasks (types 0x19
  *   and 0x11 / sub 0xD) one hex step from the cart (the step table 0x66E70C, index (heading + 3) % 6). An unflagged slot
  *   gets one task of type 9 with the cart's id; when the entity's word0C is 1 it is pushed to its eco sector (slot 1, the
  *   sector table 0x7798A4) or, when the cell's sector is 0, its id is released (CMapObjectMgr::ReleaseId 0x455550). The
@@ -58,10 +58,12 @@
 #include "game/map/TileRecord.hpp"
 #include "game/map/Landscape.hpp"
 #include "s4.h"
+#include "game/objects/DrawRecordConstants.hpp"
 #include "game/CGameClock.hpp"
 #include "game/objects/CCart.hpp"
 #include "game/EntityConstants.hpp"
 #include "game/CEntityEvent.hpp"
+#include "game/objects/CBuilding.hpp"
 #include "game/CObjectList.hpp"
 #include "game/CMapObjectMgr.hpp"
 #include "game/ecosector/CEcoSector.hpp"
@@ -74,10 +76,15 @@
 #include "game/KeyPairList.hpp"
 #include "game/ObjectTaskDispatch.hpp"
 #include "game/OwnerNotify.hpp"
-#include "game/CSelection.hpp"
+#include "CInputProcessor.hpp"
 #include "game/objects/ObjectIdList.hpp"
 #include "resources/CGfxManager.hpp"
 #include "game/roles/piles/PileConstants.hpp"
+#include "game/ai/CAIMain.hpp"
+#include "game/ecosector/CEcoSectorManager.hpp"
+#include "game/CPlayerManager.hpp"
+
+using game::simulation::ObjectFlags;
 
 namespace game::simulation {
 
@@ -87,15 +94,7 @@ namespace game::simulation {
 
 /* the map width in cells (a dword in the original; the cell index is width * y + x) */
 
-/* the flag bits of the cleared pair at the cart's +0x14 (field14) */
-#define CART_FLAG_CLEAR_MASK 0xFFFCFFFFu
-#define CART_FLAG_GOODS      0x00030000u
-
 /* the cell's record index (the eco sector's slot index table, 0x681DFC, one word per cell) and the tile records (their ecoSector) and the sector table (0x7798A4) */
-#define CELL_SLOT_INDEX     PILE_CELL_IDS
-#define ECO_SECTOR_TABLE    ((game::ecosector::CEcoSector **)0x007798A4) /* an inline array of pointers: the original indexes it directly */
-#define CELL_OBJECT_WORDS   GAME_VAR(uint16_t *, 0x00681E08)
-#define OBJECT_TABLE        ((game::simulation::ObjectBase **)0x00738A4C) /* an inline array of pointers, indexed directly by the original */
 
 /* the helper 0x461BE0 of Step (thiscall, no arguments; not rebuilt yet; it has an SEH frame) */
 #define FUN_00461BE0_CartHelperA ((void (CC_THISCALL *)(void *))0x00461BE0)
@@ -103,16 +102,16 @@ namespace game::simulation {
 /* 0x461220 (thiscall, one argument: the amount; ret 4). Virtual slot 8. */
 void CCart::TakeDamage(int amount)
 {
-    if (reinterpret_cast<uint8_t *>(this)[kDirectDamageByte]) {
+    if (directDamageD4) {
         ObjectBase::SubHealth(amount);
         return;
     }
     if (HasWork()) {
         ReleaseCargo();
-        field14 = static_cast<int>(static_cast<uint32_t>(field14) & CART_FLAG_CLEAR_MASK);
+        this->RemoveFlag(ObjectFlags::Bit16 | ObjectFlags::Bit17);
         Notify();
     } else {
-        field14 = static_cast<int>(static_cast<uint32_t>(field14) & CART_FLAG_CLEAR_MASK);
+        this->RemoveFlag(ObjectFlags::Bit16 | ObjectFlags::Bit17);
     }
 }
 
@@ -152,16 +151,16 @@ int CCart::AddGoods(int kind, int amount)
             slot.count += take;
             slot.kind = kind;
             if (slot.count > 0)
-                field14 = static_cast<int>(static_cast<uint32_t>(field14) | CART_FLAG_GOODS);
+                this->AddFlag(ObjectFlags::Bit16 | ObjectFlags::Bit17);
             amount -= take;
         }
     }
-    if (static_cast<uint32_t>(field14) & 0x600u) /* test ah, 6 */
+    if (this->HasFlag(ObjectFlags::Selected | ObjectFlags::SelectedAux)) /* test ah, 6 */
         ((void(CC_THISCALL *)(void *, int))VFUNC(this, 37))(this, 1);
     if (HasWork() && flag13D == 0) {
-        field14 = static_cast<int>(static_cast<uint32_t>(field14) | CART_FLAG_GOODS);
+        this->AddFlag(ObjectFlags::Bit16 | ObjectFlags::Bit17);
     } else {
-        field14 = static_cast<int>(static_cast<uint32_t>(field14) & CART_FLAG_CLEAR_MASK);
+        this->RemoveFlag(ObjectFlags::Bit16 | ObjectFlags::Bit17);
     }
     return amount;
 }
@@ -180,10 +179,10 @@ int CCart::RemoveGoods(int kind, int amount)
             slot.kind = 0;
         amount -= take;
     }
-    if (static_cast<uint32_t>(field14) & 0x200u) /* test ah, 2 */
+    if (this->HasFlag(ObjectFlags::Selected)) /* test ah, 2 */
         ((void(CC_THISCALL *)(void *, int))VFUNC(this, 37))(this, 1);
     if (!HasWork())
-        field14 = static_cast<int>(static_cast<uint32_t>(field14) & CART_FLAG_CLEAR_MASK);
+        this->RemoveFlag(ObjectFlags::Bit16 | ObjectFlags::Bit17);
     return amount;
 }
 
@@ -414,7 +413,7 @@ void CCart::ReleaseGarrisonSlot(uint32_t id)
 #define FUN_0049A910_Stub  ((void (CC_THISCALL *)(void *, uint32_t, int32_t))0x0049A910)
 void CCart::LockGarrisonSlot(uint32_t id)
 {
-    if (kDirectDamageByte != 0) {
+    if (directDamageD4 != 0) {
         for (unsigned i = 0; garrisonSlots.first != nullptr && i < garrisonSlots.Size(); ++i) {
             game::garrison::CGarrisonSlot &slot = garrisonSlots.first[i];
             if (slot.word8 == 0 || slot.word8 != id)
@@ -425,21 +424,21 @@ void CCart::LockGarrisonSlot(uint32_t id)
             if (HasGarrisonSlotKind1(id))
                 counterD1++;
 
-            game::simulation::ObjectBase *obj = OBJECT_TABLE[id];
+            game::simulation::ObjectBase *obj = game::simulation::CObjectList::Instance()[id];
             FUN_00526040_Stub(obj);
-            CELL_OBJECT_WORDS[obj->CellIndex()] = 0;
-            obj->field14 |= 0x8000;
+            game::map::Landscape::Get().CellWords()[obj->CellIndex()] = 0;
+            obj->AddFlag(ObjectFlags::Held);
             if (HasGarrisonSlotKind1(obj->id)) {
-                const uint16_t sector = ::game::map::TileRecord::At(CELL_SLOT_INDEX[CellIndex()]).EcoSector();
+                const uint16_t sector = ::game::map::TileRecord::At(game::map::Landscape::Get().TileIds()[CellIndex()]).EcoSector();
                 if (sector == 0)
                     return; /* the original jumps past the stub here */
-                game::ecosector::CEcoSector *eco = ECO_SECTOR_TABLE[sector];
+                game::ecosector::CEcoSector *eco = game::ecosector::CEcoSectorManager::Instance().slots[sector];
                 if (eco != nullptr)
-                    FUN_0049A910_Stub(eco, obj->word0C, static_cast<int32_t>(-1));
+                    FUN_0049A910_Stub(eco, obj->type, static_cast<int32_t>(-1));
             }
-            if ((obj->field14 & 0x200) != 0)
-                S4R_CSelection_RemoveId(game::CSelection::Instance(), static_cast<int>(obj->id));
-            S4R_ObjectIdList_RemoveIdAndNotify(reinterpret_cast<game::simulation::ObjectIdList *>(reinterpret_cast<uint8_t *>(this) + 0x98), id);
+            if (obj->HasFlag(ObjectFlags::Selected))
+                game::CInputProcessor::Instance().RemoveId(static_cast<int>(obj->id));
+            S4R_ObjectIdList_RemoveIdAndNotify(&idList, id);
             ((void (CC_THISCALL *)(void *, int))VFUNC(this, 37))(this, 1);
         }
     }
@@ -453,33 +452,34 @@ void CCart::MoveTo(uint32_t packed)
     pos = game::map::MapPosition(static_cast<int>(packed));
     ((void (CC_THISCALL *)(void *, uint32_t))VFUNC(this, 49))(this, packed);
     FUN_00526010_Stub(this); /* 0x526010 stays original: CWalking::Reregister, but this is a CCart, not a CWalking */
-    field14 = (field14 & ~0x8000) | 0x2100;
+    this->RemoveFlag(ObjectFlags::Held);
+    this->AddFlag(ObjectFlags::Visible | ObjectFlags::Selectable);
 }
 
 /* 0x46E530 (thiscall, one argument: the packed position; ret 4). See CCart.hpp. The name is a guess. */
 #define CART_NEAR_OFFSETS ((const int32_t *)0x00681E20) /* the six neighbour offsets of a cell */
 void CCart::MarkCellAndNeighbours(uint32_t packed)
 {
-    const int32_t width = *reinterpret_cast<const int32_t *>(0x006829A8);
+    const int32_t width = game::map::Landscape::Get().Size();
     const int32_t x = static_cast<int32_t>(packed & 0xFFFFu);
     const int32_t y = static_cast<int32_t>(packed) >> 16;
     const int32_t index = y * width + x;
-    CELL_OBJECT_WORDS[index] = static_cast<uint16_t>(id);
+    game::map::Landscape::Get().CellWords()[index] = static_cast<uint16_t>(id);
     for (int32_t k = 0; k < 6; ++k)
-        CELL_OBJECT_WORDS[index + CART_NEAR_OFFSETS[k]] = static_cast<uint16_t>(k + 1);
+        game::map::Landscape::Get().CellWords()[index + CART_NEAR_OFFSETS[k]] = static_cast<uint16_t>(k + 1);
 }
 
 /* 0x46E590 (thiscall, one argument: the packed position; ret 4; CCart vtable slot 50). Clears the cell id word at y * width + x and
    then the six neighbour cells (the offsets at 0x681E20). The name is a guess. */
 void CCart::ClearCellAndNeighbours(uint32_t packed)
 {
-    const int32_t width = *reinterpret_cast<const int32_t *>(0x006829A8);
+    const int32_t width = game::map::Landscape::Get().Size();
     const int32_t x = static_cast<int32_t>(packed & 0xFFFFu);
     const int32_t y = static_cast<int32_t>(packed) >> 16;
     const int32_t index = y * width + x;
-    CELL_OBJECT_WORDS[index] = 0;
+    game::map::Landscape::Get().CellWords()[index] = 0;
     for (int32_t k = 0; k < 6; ++k)
-        CELL_OBJECT_WORDS[index + CART_NEAR_OFFSETS[k]] = 0;
+        game::map::Landscape::Get().CellWords()[index + CART_NEAR_OFFSETS[k]] = 0;
 }
 
 /* 0x45FBD0 (thiscall, two stack arguments, neither read; ret 8; CCart vtable slot 35). Returns the packed position (y << 16) + x of
@@ -490,16 +490,15 @@ void CCart::ClearCellAndNeighbours(uint32_t packed)
    counter never reaches the limit (the original does not terminate there), which is kept. The name is a guess. */
 uint32_t CCart::SearchFreeCell(uint32_t, uint32_t)
 {
-    const uint8_t *const base = reinterpret_cast<const uint8_t *>(this);
-    if ((*reinterpret_cast<const uint32_t *>(base + 0x14) & 0x2000000u) == 0u) {
+    if (this->HasNoFlag(ObjectFlags::Bit25)) {
         return 0;
     }
-    const int32_t start = static_cast<int8_t>(base[0x44]);
+    const int32_t start = static_cast<int8_t>(heading);
     const int32_t limit = start + 6;
-    const uint32_t pos = *reinterpret_cast<const uint32_t *>(base + 0x18);
+    const uint32_t pos = static_cast<uint32_t>(static_cast<int>(this->pos));
     const int32_t x0 = static_cast<int32_t>(pos & 0xFFFFu);
     const int32_t y0 = static_cast<int32_t>(pos) >> 16;
-    const int32_t width = *reinterpret_cast<const int32_t *>(0x006829A8);
+    const int32_t width = game::map::Landscape::Get().Size();
     int32_t k = start;
     for (;;) {
         const int32_t q = k % 6;
@@ -508,8 +507,8 @@ uint32_t CCart::SearchFreeCell(uint32_t, uint32_t)
         const int32_t dy = static_cast<int8_t>(*reinterpret_cast<const uint8_t *>(0x0066E6EDu + 4u * static_cast<uint32_t>(idx)));
         const int32_t x = x0 + dx;
         const int32_t y = y0 + dy;
-        const uint32_t id = CELL_OBJECT_WORDS[width * y + x];
-        if (id == 0u || reinterpret_cast<const uint8_t *>(OBJECT_TABLE[id])[0xA] != 0) {
+        const uint32_t id = game::map::Landscape::Get().CellWords()[width * y + x];
+        if (id == 0u || game::simulation::CObjectList::Instance()[id]->kind != ObjectKind::None) {
             return (static_cast<uint32_t>(y) << 16) + static_cast<uint32_t>(x);
         }
         k = q + 1;
@@ -524,13 +523,12 @@ uint32_t CCart::SearchFreeCell(uint32_t, uint32_t)
    SearchFreeCell without the flag gate, with the offset index 2 * ((q + 3) % 6) + 0x11. The name is a guess. */
 uint32_t CCart::SearchFreeCellSecondRing(uint32_t, uint32_t)
 {
-    const uint8_t *const base = reinterpret_cast<const uint8_t *>(this);
-    const int32_t start = static_cast<int8_t>(base[0x44]);
+    const int32_t start = static_cast<int8_t>(heading);
     const int32_t limit = start + 6;
-    const uint32_t pos = *reinterpret_cast<const uint32_t *>(base + 0x18);
+    const uint32_t pos = static_cast<uint32_t>(static_cast<int>(this->pos));
     const int32_t x0 = static_cast<int32_t>(pos & 0xFFFFu);
     const int32_t y0 = static_cast<int32_t>(pos) >> 16;
-    const int32_t width = *reinterpret_cast<const int32_t *>(0x006829A8);
+    const int32_t width = game::map::Landscape::Get().Size();
     int32_t k = start;
     for (;;) {
         const int32_t q = k % 6;
@@ -539,8 +537,8 @@ uint32_t CCart::SearchFreeCellSecondRing(uint32_t, uint32_t)
         const int32_t dy = static_cast<int8_t>(*reinterpret_cast<const uint8_t *>(0x0066E6EDu + 4u * static_cast<uint32_t>(idx)));
         const int32_t x = x0 + dx;
         const int32_t y = y0 + dy;
-        const uint32_t id = CELL_OBJECT_WORDS[width * y + x];
-        if (id == 0u || reinterpret_cast<const uint8_t *>(OBJECT_TABLE[id])[0xA] != 0) {
+        const uint32_t id = game::map::Landscape::Get().CellWords()[width * y + x];
+        if (id == 0u || game::simulation::CObjectList::Instance()[id]->kind != ObjectKind::None) {
             return (static_cast<uint32_t>(y) << 16) + static_cast<uint32_t>(x);
         }
         k = q + 1;
@@ -565,20 +563,20 @@ void CCart::HandleObjectReached(uint32_t objectId)
     using ThreeFn = uint8_t(CC_THISCALL *)(void *, uint32_t, uint32_t, uint32_t);
     using Four = void(CC_THISCALL *)(void *, uint32_t, uint32_t, uint32_t, uint32_t);
     uint8_t *const base = reinterpret_cast<uint8_t *>(this);
-    uint8_t *const obj = reinterpret_cast<uint8_t *>(CObjectList::Instance()[objectId]);
-    if (obj == nullptr || (obj[0xA] != 4 && obj[0xA] != 2)) {
+    ObjectBase *const obj = CObjectList::Instance()[objectId];
+    if (obj == nullptr || (obj->kind != ObjectKind::VehicleAlt && obj->kind != ObjectKind::Vehicle)) {
         return;
     }
-    void *const *const objVtable = *reinterpret_cast<void *const *const *>(obj);
+    void *const *const objVtable = static_cast<void *const *>(obj->vtbl);
     const uint32_t thisId = *reinterpret_cast<const uint16_t *>(base + 8);
-    const uint32_t packed = reinterpret_cast<ByteWordFn>(objVtable[0x8C / 4])(obj, base[0xA], thisId);
-    *reinterpret_cast<uint32_t *>(base + 0xA4) = packed;
+    const uint32_t packed = reinterpret_cast<ByteWordFn>(objVtable[0x8C / 4])(obj, static_cast<uint8_t>(kind), thisId);
+    packedA4 = packed;
     if (packed == 0u) {
         return;
     }
-    const int32_t width = *reinterpret_cast<const int32_t *>(0x006829A8);
+    const int32_t width = game::map::Landscape::Get().Size();
     const uint32_t cell = static_cast<uint32_t>(static_cast<int32_t>(packed) >> 16) * static_cast<uint32_t>(width) + (packed & 0xFFFFu);
-    void *const picker = *reinterpret_cast<void *const *>(base + 0x54);
+    void *const picker = static_cast<void *>(walker);
     void *const *const pickerVtable = *reinterpret_cast<void *const *const *>(picker);
     if (reinterpret_cast<BoolFn>(pickerVtable[0x14 / 4])(picker, cell) == 0) {
         return;
@@ -592,13 +590,13 @@ void CCart::HandleObjectReached(uint32_t objectId)
     void *const hub = *reinterpret_cast<void *const *>(0x0062C8DC);
     void *const *const hubVtable = *reinterpret_cast<void *const *const *>(hub);
     reinterpret_cast<VoidArgFn>(hubVtable[0x1C / 4])(hub, thisId);
-    if ((*reinterpret_cast<const uint32_t *>(base + 0x14) & 0x200u) != 0u) {
-        reinterpret_cast<VoidArgFn>(static_cast<uintptr_t>(0x004AF230u))(reinterpret_cast<void *>(0x00794B98u), thisId);
+    if (this->HasFlag(ObjectFlags::Selected)) {
+        game::CInputProcessor::Instance().RemoveId(static_cast<int>(thisId));
     }
-    *reinterpret_cast<uint32_t *>(base + 0x14) &= ~0x2200u;
-    void *const table = *reinterpret_cast<void *const *>(0x0065F01Cu);
+    this->RemoveFlag(ObjectFlags::Selected | ObjectFlags::Selectable);
+    void *const table = game::ai::CAIMain::Current();
     void *const *const tableVtable = *reinterpret_cast<void *const *const *>(table);
-    reinterpret_cast<Four>(tableVtable[0x2C / 4])(table, 0x12u, static_cast<uint32_t>(base[0x20] >> 4), thisId, *reinterpret_cast<const uint16_t *>(obj + 8));
+    reinterpret_cast<Four>(tableVtable[0x2C / 4])(table, 0x12u, static_cast<uint32_t>(byte20 >> 4), thisId, *reinterpret_cast<const uint16_t *>(obj + 8));
 }
 
 /* 0x46E400 (thiscall, one argument: the flags; ret 4; CCart vtable slot 54). The low nibble of the flags is a direction index.
@@ -620,13 +618,13 @@ void CCart::ApplyDirection(uint32_t flags)
     uint32_t bits = flags;
     const uint32_t kind = bits & 0xFu;
     if (kind < 6u) {
-        const uint32_t oldPos = *reinterpret_cast<const uint32_t *>(base + 0x18);
+        const uint32_t oldPos = static_cast<uint32_t>(static_cast<int>(pos));
         const uint32_t newPos = *reinterpret_cast<const uint32_t *>(0x005F7FC8u + 4u * kind) + oldPos;
-        const int32_t width = *reinterpret_cast<const int32_t *>(0x006829A8);
+        const int32_t width = game::map::Landscape::Get().Size();
         const uint32_t cell = static_cast<uint32_t>(static_cast<int32_t>(newPos) >> 16) * static_cast<uint32_t>(width)
                               + (newPos & 0xFFFFu);
         reinterpret_cast<VoidArgFn>(vtable[0xC8 / 4])(this, oldPos);
-        void *const object = *reinterpret_cast<void *const *>(base + 0x54);
+        void *const object = static_cast<void *>(walker);
         void *const *const objectVtable = *reinterpret_cast<void *const *const *>(object);
         bool ok = reinterpret_cast<BoolArgFn>(objectVtable[0x14 / 4])(object, cell) != 0;
         if (ok) {
@@ -634,10 +632,10 @@ void CCart::ApplyDirection(uint32_t flags)
         }
         if (ok) {
             reinterpret_cast<VoidArgFn>(vtable[0xC4 / 4])(this, newPos);
-            if (static_cast<int32_t>(kind) != static_cast<int8_t>(base[0x44])) {
+            if (static_cast<int32_t>(kind) != static_cast<int8_t>(heading)) {
                 reinterpret_cast<VoidArgFn>(static_cast<uintptr_t>(0x0046A0E0u))(this, kind);
             }
-            *reinterpret_cast<uint32_t *>(base + 0x18) = newPos;
+            pos = static_cast<game::map::MapPosition>(newPos);
             reinterpret_cast<VoidNoArgFn>(static_cast<uintptr_t>(0x0047A030u))(this);
             reinterpret_cast<CdeclFn>(static_cast<uintptr_t>(0x00526060u))(this, oldPos);
         } else {
@@ -646,17 +644,17 @@ void CCart::ApplyDirection(uint32_t flags)
         }
     }
     if ((bits & 0x20u) != 0u) {
-        const uint32_t index = *reinterpret_cast<const uint32_t *>(base + 0xA8);
-        if (index != 0u && *reinterpret_cast<const uint32_t *>(base + 0x18) == *reinterpret_cast<const uint32_t *>(base + 0xA4)) {
-            uint8_t *const obj = reinterpret_cast<uint8_t *>(CObjectList::Instance()[index]);
-            if (obj != nullptr && (obj[0xA] == 4 || obj[0xA] == 2)) {
-                void *const *const objVtable = *reinterpret_cast<void *const *const *>(obj);
+        const uint32_t index = objectIdA8;
+        if (index != 0u && static_cast<uint32_t>(static_cast<int>(pos)) == packedA4) {
+            ObjectBase *const obj = CObjectList::Instance()[index];
+            if (obj != nullptr && (obj->kind == ObjectKind::VehicleAlt || obj->kind == ObjectKind::Vehicle)) {
+                void *const *const objVtable = static_cast<void *const *>(obj->vtbl);
                 reinterpret_cast<VoidArgFn>(objVtable[0x80 / 4])(obj, static_cast<uint32_t>(*reinterpret_cast<const uint16_t *>(base + 8)));
-                *reinterpret_cast<uint32_t *>(base + 0xA8) = 0u;
+                objectIdA8 = 0u;
             }
         }
     }
-    base[0x64] = static_cast<uint8_t>(bits);
+    flags64 = static_cast<uint8_t>(bits);
 }
 
 /* 0x462C50 (thiscall, no arguments; returns bool). See CCart.hpp. The name is a guess. */
@@ -664,7 +662,7 @@ bool CCart::TestKindAndNoDirectDamage()
 {
     if (!S4R_CVehicle_TestKindAndFlag2000000(this))
         return false;
-    return kDirectDamageByte == 0;
+    return directDamageD4 == 0;
 }
 
 /* 0x4611C0 (thiscall, one argument: the event; ret 4). See CCart.hpp. The name is a guess. */
@@ -693,7 +691,7 @@ void CCart::HandleEvent(game::simulation::CEntityEvent *event)
    empty list gives true. The name is a guess: the meanings of word0 to word4 are not decoded. Called by Step. */
 bool CCart::ServeGarrisonPlans()
 {
-    const uint16_t slot = CELL_SLOT_INDEX[CellIndex()];
+    const uint16_t slot = game::map::Landscape::Get().TileIds()[CellIndex()];
     const uint16_t sector = game::map::TileRecord::At(slot).EcoSector();
     if (sector == 0)
         return false;
@@ -709,9 +707,9 @@ bool CCart::ServeGarrisonPlans()
         if (static_cast<int32_t>(plan->word0) > static_cast<int32_t>(plan->word3)) {
             int32_t done = 0;
             do {
-                game::ecosector::CEcoSector *record = ECO_SECTOR_TABLE[sector];
+                game::ecosector::CEcoSector *record = game::ecosector::CEcoSectorManager::Instance().slots[sector];
                 FUN_0049C5D0_SectorDeliver(record, static_cast<uint32_t>(id), plan->word1);
-                plan->word4 = static_cast<uint32_t>(game::CGameClock::Tick());
+                plan->word4 = static_cast<uint32_t>(game::CGameClock::Instance().GetTick());
                 done++;
             } while (done < static_cast<int32_t>(plan->word0) - static_cast<int32_t>(plan->word3));
         }
@@ -735,7 +733,7 @@ void CCart::ReleaseCargo()
     }
     DepositGarrisonPlans();
     ReleaseGarrison();
-    field14 = static_cast<int>(static_cast<uint32_t>(field14) & CART_FLAG_CLEAR_MASK);
+    this->RemoveFlag(ObjectFlags::Bit16 | ObjectFlags::Bit17);
 }
 
 /* 0x461600 (thiscall, no arguments; ret 0; returns true): see CCart.hpp. */
@@ -809,7 +807,7 @@ static ObjectBase *BuildingOf(int32_t id)
 /* the role of a building (the pointer at +0x58). The original reads it without a check: a null object crashes here too. */
 static void *RoleOf(ObjectBase *obj)
 {
-    return *reinterpret_cast<void *const *>(reinterpret_cast<const uint8_t *>(obj) + 0x58);
+    return static_cast<CBuilding *>(obj)->role;
 }
 
 /* 0x460AD0 (ret 0): ReleaseCargo when HasWork. */
@@ -823,23 +821,23 @@ void CCart::ReleaseIfWork()
    sector record whose owner is compared with the high nibble of byte +0x20. */
 void CCart::Step()
 {
-    const uint16_t slot = CELL_SLOT_INDEX[CellIndex()];
+    const uint16_t slot = game::map::Landscape::Get().TileIds()[CellIndex()];
     const uint16_t sector = game::map::TileRecord::At(slot).EcoSector();
     uint8_t match = 0;
     if (sector != 0) {
-        const game::ecosector::CEcoSector *record = ECO_SECTOR_TABLE[sector];
+        const game::ecosector::CEcoSector *record = game::ecosector::CEcoSectorManager::Instance().slots[sector];
         if (record->owner == (byte20 >> 4))
             match = 1;
     }
-    reinterpret_cast<uint8_t *>(this)[kSectorMatchByte] = match;
+    sectorMatchD5 = match;
 
     ((void (CC_THISCALL *)(void *))VFUNC(this, 43))(this);
-    if ((static_cast<uint32_t>(field14) & 0x600u) != 0)
+    if (this->HasFlag(ObjectFlags::Selected | ObjectFlags::SelectedAux))
         ((void (CC_THISCALL *)(void *, uint32_t))VFUNC(this, 37))(this, 1u);
 
     const uint8_t kind = kindByte;
     if (kind == 0x11) {
-        if (reinterpret_cast<uint8_t *>(this)[kDirectDamageByte] != 0) {
+        if (directDamageD4 != 0) {
             FUN_00461BE0_CartHelperA(this);
             ServeGarrisonPlans();
             RegisterLogicUpdate(0x10u);
@@ -847,13 +845,13 @@ void CCart::Step()
         }
         // the walker step of kind 0x11 (slot 4 with the position and 0), then the walk result with flag 0
         game::movement::CWalking *w = walker;
-        const uint32_t pos = *reinterpret_cast<const uint32_t *>(reinterpret_cast<const uint8_t *>(this) + 0x18);
+        const uint32_t pos = static_cast<uint32_t>(static_cast<int>(this->pos));
         const uint32_t result = ((uint32_t(CC_THISCALL *)(void *, uint32_t, uint32_t))VFUNC(w, 4))(w, pos, 0u);
         AdvanceWalkResult(result, 0u);
         return;
     }
     if (kind == 0x1B) {
-        if (reinterpret_cast<uint8_t *>(this)[kDirectDamageByte] != 0) {
+        if (directDamageD4 != 0) {
             FUN_00461BE0_CartHelperA(this);
             ServeGarrisonPlans();
             RegisterLogicUpdate(0x10u);
@@ -861,7 +859,7 @@ void CCart::Step()
         return;
     }
 
-    if ((static_cast<uint32_t>(field14) & 0x2000000u) != 0)
+    if (this->HasFlag(ObjectFlags::Bit25))
         StepWalk();
     const uint8_t previous = lastKind;
     if (kindByte != previous && previous == 6)
@@ -872,12 +870,10 @@ void CCart::Step()
 /* 0x462C00 (thiscall, no arguments; ret 0): see CCart.hpp. Only the bits 0x400, 0x2000 and 0x4000 of field14 change. */
 void CCart::ClearStateFlags()
 {
-    uint32_t state = static_cast<uint32_t>(field14);
-    if ((state & 0x400u) != 0)
-        state &= ~0x4400u;
+    if (HasFlag(ObjectFlags::SelectedAux))
+        RemoveFlag(ObjectFlags::SelectedAux | ObjectFlags::SelectableAux);
     else
-        state &= ~0x2000u;
-    field14 = static_cast<int>(state);
+        RemoveFlag(ObjectFlags::Selectable);
 }
 
 /* 0x461FF0 (thiscall, one argument: the object id; ret 4): see CCart.hpp. */
@@ -890,26 +886,25 @@ void CCart::ReleaseGarrisonSlotAndNotify(uint32_t id)
 /* 0x460D70 (thiscall, no arguments; ret 0): virtual slot 46 of CCart; see CCart.hpp. */
 void CCart::DrawSprite()
 {
-    const uint8_t *self = reinterpret_cast<const uint8_t *>(this);
-    const uint8_t a = static_cast<uint8_t>(self[0x20] & 0x0Fu);
-    const uint8_t *type = static_cast<const uint8_t *>(typeData);
-    const uint8_t *entry = reinterpret_cast<const uint8_t *>(uintptr_t(0x005CA870)) + 20u * (self[0x66] & 0x7Fu);
+    const uint8_t a = static_cast<uint8_t>(byte20 & 0x0Fu);
+    const VehicleTypeData *type = typeData;
+    const uint8_t *entry = reinterpret_cast<const uint8_t *>(uintptr_t(0x005CA870)) + 20u * (turnState & 0x7Fu);
     const uint32_t word0 = *reinterpret_cast<const uint32_t *>(entry);
     const uint32_t dir = *reinterpret_cast<const uint32_t *>(entry + 4);
     const uint32_t frame = *reinterpret_cast<const uint32_t *>(entry + 8);
-    uint32_t job = (word0 == 0) ? *reinterpret_cast<const uint32_t *>(type + 0x1C)
-                                : *reinterpret_cast<const uint32_t *>(type + 0x20) + word0 - 1u;
+    uint32_t job = (word0 == 0) ? type->job1C
+                                : type->jobBase20 + word0 - 1u;
     if (!HasWork())
         job += (word0 == 0) ? 1u : 8u;
-    resources::CGfxManager *gfx = static_cast<resources::CGfxManager *>(GAME_VAR(void *, 0x00A32A1C));
-    S4R_GfxGetImage30(gfx, reinterpret_cast<uintptr_t *>(uintptr_t(0x00732C98)), a, job, static_cast<int>(dir), frame, 0u, 0);
+    resources::CGfxManager *gfx = resources::CGfxManager::Current();
+    S4R_GfxGetImage30(gfx, reinterpret_cast<uintptr_t *>(uintptr_t(draw::kRecordBlock)), a, job, static_cast<int>(dir), frame, 0u, 0);
     GAME_VAR(uint32_t, 0x00732CA4) = 0;
 }
 
 /* 0x46AB40 (thiscall, one argument: the object id; ret 4): the id leaves the list at +0x98 with its notify (0x47A140). */
 void CCart::RemoveIdFromList(uint32_t id)
 {
-    reinterpret_cast<game::simulation::ObjectIdList *>(reinterpret_cast<uint8_t *>(this) + 0x98)->RemoveIdAndNotify(id);
+    idList.RemoveIdAndNotify(id);
 }
 
 /* 0x46AA40 (thiscall, one argument: the object id; ret 4): see CCart.hpp. */
@@ -922,7 +917,7 @@ void CCart::NotifyObjectReleased(uint32_t id)
 /* 0x4615C0 (thiscall, no arguments; returns bool): see CCart.hpp. */
 bool CCart::CountersWithinLimits()
 {
-    if (reinterpret_cast<uint8_t *>(this)[kDirectDamageByte] == 0)
+    if (directDamageD4 == 0)
         return true;
     const int32_t limit = GAME_VAR(int32_t, 0x00731E98);
     if (static_cast<int32_t>(counterD0) < limit)
@@ -934,20 +929,19 @@ bool CCart::CountersWithinLimits()
    as in the original: index 0 gives a null record there. */
 void CCart::ApplyCurrentRecord()
 {
-    uint8_t *self = reinterpret_cast<uint8_t *>(this);
-    const uint8_t index = self[0x6C];
-    const uint8_t *rec = nullptr;
+    const uint8_t index = taskCursor;
+    const CEntityTask *rec = nullptr;
     if (index != 0)
-        rec = *reinterpret_cast<uint8_t *const *>(self + 0x8C) + 24u * index - 24u;
+        rec = tasks.first + index - 1;
     ApplyRecord(rec);
     if (kindByte == 7) {
-        const uint32_t y = static_cast<uint32_t>(static_cast<int32_t>(*reinterpret_cast<const int16_t *>(rec + 0xC)));
-        const uint32_t x = static_cast<uint32_t>(static_cast<int32_t>(*reinterpret_cast<const int16_t *>(rec + 0xA)));
+        const uint32_t y = static_cast<uint32_t>(static_cast<int32_t>(static_cast<int16_t>(rec->y)));
+        const uint32_t x = static_cast<uint32_t>(static_cast<int32_t>(static_cast<int16_t>(rec->x)));
         const int32_t pos = static_cast<int32_t>((y << 16) + x);
         if (!CountersWithinLimits()) {
             kindByte = 0x11;
         } else {
-            kindByte = static_cast<const uint8_t *>(typeData)[0x24];
+            kindByte = typeData->byte24;
             ((void (CC_THISCALL *)(void *, int32_t, uint32_t))VFUNC(walker, 2))(walker, pos, 0u);
         }
     } else if (kindByte != 0x11) {
@@ -959,24 +953,22 @@ void CCart::ApplyCurrentRecord()
 /* 0x462B60 (thiscall, no arguments; ret 0): see CCart.hpp. */
 void CCart::UpdateStateFlags()
 {
-    const uint32_t before = static_cast<uint32_t>(field14);
-    const bool wasBit400 = (before & 0x400u) != 0;
+    const ObjectFlags before = this->flags;
+    const bool wasBit400 = Any(before & ObjectFlags::SelectedAux);
     const bool anyFlag = flag128 != 0 || pad129 != 0 || flag12A != 0;
-    if ((before & 0x1000000u) != 0)
+    if (Any(before & ObjectFlags::Bit24))
         return;
     ((void (CC_THISCALL *)(void *))VFUNC(this, 44))(this);
-    if (reinterpret_cast<uint8_t *>(this)[kDirectDamageByte] != 0 && CountersWithinLimits() && !anyFlag
-        && *reinterpret_cast<const uint32_t *>(reinterpret_cast<const uint8_t *>(this) + 0xA8) == 0) {
-        field14 = static_cast<int>(static_cast<uint32_t>(field14) | 0x2000u);
+    if (directDamageD4 != 0 && CountersWithinLimits() && !anyFlag
+        && objectIdA8 == 0) {
+        this->AddFlag(ObjectFlags::Selectable);
         return;
     }
-    uint32_t state = static_cast<uint32_t>(field14);
-    if ((state & 0x1000000u) != 0)
+    if (HasFlag(ObjectFlags::Bit24))
         return;
-    state |= 0x4000u;
+    AddFlag(ObjectFlags::SelectableAux);
     if (wasBit400)
-        state |= 0x400u;
-    field14 = static_cast<int>(state);
+        AddFlag(ObjectFlags::SelectedAux);
 }
 
 /* 0x460B60 (ret 0): see CCart.hpp. The cell of (x, y) gives its slot index; the cart's own cell gives another; the sector records of
@@ -993,9 +985,9 @@ void CCart::RefreshSectorLink()
         y = pos.Y();
     }
     const int32_t index = game::map::Landscape::Get().Size() * y + x;
-    const uint16_t slotAtXY = CELL_SLOT_INDEX[index];
+    const uint16_t slotAtXY = game::map::Landscape::Get().TileIds()[index];
     const unsigned cell = CellIndex();
-    const uint16_t slotHere = CELL_SLOT_INDEX[cell];
+    const uint16_t slotHere = game::map::Landscape::Get().TileIds()[cell];
     if (::game::map::TileRecord::At(slotHere).EcoSector() == ::game::map::TileRecord::At(slotAtXY).EcoSector()) {
         ReleaseIfWork();
         PostPositionEvent(x, y);
@@ -1050,7 +1042,7 @@ void CCart::ApplyObjectA()
     if (objectIdA == 0)
         return;
     ObjectBase *building = BuildingOf(objectIdA);
-    const uint32_t value = *reinterpret_cast<const uint32_t *>(reinterpret_cast<const uint8_t *>(building) + 0x4C);
+    const uint32_t value = static_cast<uint32_t>(static_cast<const CBuilding *>(building)->point4C);
     SetFlag128(0);
     SetFlag12A(1);
     PostPositionEvent(static_cast<int32_t>(value & 0xFFFFu), static_cast<int32_t>(value) >> 16);
@@ -1123,12 +1115,12 @@ static int HexStepPosition(int pos, game::map::Heading heading)
 static void PushOrReleaseEntity(CCart *cart, ObjectBase *entity)
 {
     const unsigned cell = cart->CellIndex();
-    const unsigned sector = ::game::map::TileRecord::At(CELL_SLOT_INDEX[cell]).EcoSector();
+    const unsigned sector = ::game::map::TileRecord::At(game::map::Landscape::Get().TileIds()[cell]).EcoSector();
     if (sector == 0) {
         CMapObjectMgr::ReleaseId(entity->id); /* 0x455550 */
         return;
     }
-    game::ecosector::CEcoSector *ecoSector = ECO_SECTOR_TABLE[sector];
+    game::ecosector::CEcoSector *ecoSector = game::ecosector::CEcoSectorManager::Instance().slots[sector];
     if (ecoSector != nullptr)
         ecoSector->Push(1, entity->id); /* 0x49A730 */
 }
@@ -1158,7 +1150,7 @@ bool CCart::DepositGarrisonPlans()
     }
     /* the list is emptied: the copy of an empty range, then last = first */
     garrisonPlans.last = garrisonPlans.first;
-    field14 = static_cast<int>(static_cast<uint32_t>(field14) & CART_FLAG_CLEAR_MASK);
+    this->RemoveFlag(ObjectFlags::Bit16 | ObjectFlags::Bit17);
     return true;
 }
 
@@ -1183,7 +1175,7 @@ void CCart::ReleaseGarrison()
             /* one task of type 9 with the cart's id (the word at +8) */
             CEntityEvent release = {ENTITY_EVENT_VTBL, 9, 0, id, 0, 0};
             PostTask(entity, &release);
-            if (entity->word0C == 1)
+            if (entity->type == 1)
                 PushOrReleaseEntity(this, entity);
         }
     }
@@ -1420,14 +1412,11 @@ void game::simulation::CCart::SetValueA8(uint32_t gate, int32_t value)
 {
     if (gate != 0)
         return;
-    uint8_t *self8 = reinterpret_cast<uint8_t *>(this);
-    *reinterpret_cast<int32_t *>(self8 + 0xA8u) = value;
-    uint32_t state = GAME_VAR(uint32_t, (uintptr_t)self8 + 0x14u);
+    objectIdA8 = value;
     if (value > 0)
-        state |= 0x20u;
+        AddFlag(ObjectFlags::Bit5);
     else
-        state &= ~0x20u;
-    GAME_VAR(uint32_t, (uintptr_t)self8 + 0x14u) = state;
+        RemoveFlag(ObjectFlags::Bit5);
 }
 
 CC_THISCALL void S4R_CCart_SetValueA8(game::simulation::CCart *self, uint32_t gate, int32_t value)
@@ -1505,8 +1494,7 @@ int32_t game::simulation::CCart::GetValueA8(uint32_t gate) const
 {
     if (gate != 0)
         return 0;
-    const uint8_t *self8 = reinterpret_cast<const uint8_t *>(this);
-    return *reinterpret_cast<const int32_t *>(self8 + 0xA8u);
+    return static_cast<int32_t>(objectIdA8);
 }
 
 CC_THISCALL int32_t S4R_CCart_GetValueA8(game::simulation::CCart *self, uint32_t gate)
@@ -1569,12 +1557,12 @@ void game::simulation::CCart::ReleaseAndNotifyBuilding()
         if (building != nullptr && building->kind == ObjectKind::Building) {
             /* 0x43C6B0 is thiscall (ret 8): its `this` is the building's +0x58 value (the original loads it into ecx), and its
                callees use that ecx as their object. */
-            void *owner = *reinterpret_cast<void **>(reinterpret_cast<uint8_t *>(building) + 0x58);
+            void *owner = static_cast<CBuilding *>(building)->role;
             S4R_KeyPairList_RemoveKind(owner, static_cast<uint32_t>(this->id), 2u);
         }
     }
 
-    if ((static_cast<uint32_t>(field14) & 0x8000u) != 0)
+    if (this->HasFlag(ObjectFlags::Held))
         game::ReleaseFlaggedRecords(this);
     else
         ReleaseCargo();
@@ -1677,53 +1665,52 @@ CC_THISCALL void S4R_CCart_DrawSprite(game::simulation::CCart *self)
 /* 0x460C30 (see CCart.hpp). The flag helpers 0x470E50 and 0x46A020 and the graphics object 0xA32A1C are the ship step's (CShip.cpp). */
 void *game::simulation::CCart::StepAndDraw()
 {
-    const uint32_t kOutAddr = 0x00732C98u;
-    uint8_t *self8 = reinterpret_cast<uint8_t *>(this);
+    const uint32_t kOutAddr = draw::kRecordBlock;
 
-    if (GAME_VAR(uint8_t, 0x00794C02u) != 0 || GAME_VAR(uint8_t, 0x00794BCCu) != 0) {
+    if (GAME_VAR(uint8_t, draw::kPickFlagA) != 0 || GAME_VAR(uint8_t, draw::kPickFlagB) != 0) {
         ((void(CC_THISCALL *)(void *))(uintptr_t)0x00470E50u)(this);
     }
     ((void(CC_THISCALL *)(void *))(uintptr_t)0x0046A020u)(this);
 
-    resources::CGfxManager *gfx = static_cast<resources::CGfxManager *>(GAME_VAR(void *, 0x00A32A1Cu));
+    resources::CGfxManager *gfx = resources::CGfxManager::Current();
     uintptr_t *out = (uintptr_t *)(uintptr_t)kOutAddr;
 
-    if (GAME_VAR(uint8_t, (uintptr_t)self8 + 0x65u) != 0) {
+    if (turnDistance != 0) {
         ((void(CC_THISCALL *)(void *))VFUNC(this, 46))(this);
     } else {
         /* HasWork is read before the word +0x26: the job is the word plus 1 when HasWork is false */
         const uint32_t jobAdd = HasWork() ? 0u : 1u;
-        const int a = GAME_VAR(uint8_t, (uintptr_t)self8 + 0x20u) & 0x0Fu;
-        const uint32_t job = (uint32_t)GAME_VAR(uint16_t, (uintptr_t)self8 + 0x26u) + jobAdd;
-        const int dir = (int8_t)GAME_VAR(uint8_t, (uintptr_t)self8 + 0x44u);
-        const unsigned frame2 = GAME_VAR(uint8_t, (uintptr_t)self8 + 0x24u);
+        const int a = byte20 & 0x0Fu;
+        const uint32_t job = (uint32_t)gfxJob + jobAdd;
+        const int dir = (int8_t)static_cast<uint8_t>(heading);
+        const unsigned frame2 = frame;
         S4R_GfxGetImage30(gfx, out, a, job, dir, frame2, 0u, 0);
     }
 
     /* the common tail: the record of the cell's table and the globals */
-    const uint8_t high = (uint8_t)(GAME_VAR(uint8_t, (uintptr_t)self8 + 0x20u) >> 4);
-    const uint8_t *record = (const uint8_t *)(uintptr_t)(0x007D19C4u + 48u * high);
-    GAME_VAR(uint8_t, 0x00732F63u) = record[0];
-    GAME_VAR(uint8_t, 0x00732F65u) = GAME_VAR(uint8_t, (uintptr_t)self8 + 0x44u);
-    GAME_VAR(uint8_t, 0x00732F64u) = GAME_VAR(uint8_t, (uintptr_t)self8 + 0x45u);
-    GAME_VAR(uint8_t, 0x00732F60u) = 4;
-    GAME_VAR(uint8_t, 0x00732F62u) = ((GAME_VAR(uint32_t, (uintptr_t)self8 + 0x14u) & 0x80100u) == 0x100u) ? 1 : 0;
+    const uint8_t high = (uint8_t)(byte20 >> 4);
+    const uint8_t *record = reinterpret_cast<const uint8_t *>(&game::CPlayerManager::Info(high).colour);
+    GAME_VAR(uint8_t, draw::kRecordByte) = record[0];
+    GAME_VAR(uint8_t, draw::kDirection) = static_cast<uint8_t>(heading);
+    GAME_VAR(uint8_t, draw::kByte45) = stepRemaining;
+    GAME_VAR(uint8_t, draw::kKind) = 4;
+    GAME_VAR(uint8_t, draw::kFlag) = ((this->flags & (ObjectFlags::Visible | ObjectFlags::Hidden)) == ObjectFlags::Visible) ? 1 : 0;
 
-    if (GAME_VAR(uint32_t, (uintptr_t)self8 + 0x14u) & 0x1000000u) {
-        const int a = GAME_VAR(uint8_t, (uintptr_t)self8 + 0x20u) & 0x0Fu;
+    if (this->HasFlag(ObjectFlags::Bit24)) {
+        const int a = byte20 & 0x0Fu;
         S4R_GfxGetImage30(gfx, out, a, 0x2Eu, 2, 0u, 0u, 0);
-        const uint32_t product = (uint32_t)GAME_VAR(uint16_t, (uintptr_t)self8 + 0x7Cu) *
-                                 (uint32_t)GAME_VAR(uint16_t, (uintptr_t)self8 + 0x78u);
-        GAME_VAR(uint32_t, 0x00732CF4u) = 0xFFFEu - product;
+        const uint32_t product = (uint32_t)word7C *
+                                 (uint32_t)word78;
+        GAME_VAR(uint32_t, draw::kDwordF4) = 0xFFFEu - product;
     }
 
-    const uint32_t state = GAME_VAR(uint32_t, (uintptr_t)self8 + 0x14u);
-    if (state & 0x200u) {
-        GAME_VAR(uint8_t, 0x00732CAEu) = 0x49;
+    const ObjectFlags state = this->flags;
+    if (Any(state & ObjectFlags::Selected)) {
+        GAME_VAR(uint8_t, draw::kStateKind) = 0x49;
         return (void *)(uintptr_t)kOutAddr;
     }
-    if (state & 0x400u) {
-        GAME_VAR(uint8_t, 0x00732CAEu) = 0x5A;
+    if (Any(state & ObjectFlags::SelectedAux)) {
+        GAME_VAR(uint8_t, draw::kStateKind) = 0x5A;
     }
     return (void *)(uintptr_t)kOutAddr;
 }

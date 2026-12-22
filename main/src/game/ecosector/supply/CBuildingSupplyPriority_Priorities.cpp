@@ -76,6 +76,7 @@ int CBuildingSupplyPriority::BuildingsSuppliedWith(Good good, BuildingSupplyPrio
         if (!FindGood(row, good))
             continue;
         out->building = static_cast<Building>(node->value.kind);
+        out->pad02 = 0;
         out->priority = PriorityOf(row, good);
         ++out;
         ++count;
@@ -141,7 +142,7 @@ void CC_THISCALL S4R_CBuildingSupplyPriority_SetPriorities(CBuildingSupplyPriori
     self->SetPriorities(good, in);
 }
 
-void CC_THISCALL S4R_CBuildingSupplyPriority_ChangePriority(CBuildingSupplyPriority *self, GoodKind good, BuildingKind building, int change)
+void CC_THISCALL S4R_CBuildingSupplyPriority_ChangePriority(CBuildingSupplyPriority *self, GoodKind good, int building, int change)
 {
-    self->ChangePriority(good, building, change);
+    self->ChangePriority(good, static_cast<game::simulation::BuildingKind>(building), change);
 }

@@ -2,9 +2,13 @@
  * @file CBuildingKindCursor.cpp
  * @brief CBuildingKindCursor (CBuildingKindCursor.hpp): the start of the building-kind cursor.
  */
+#include "game/objects/CBuilding.hpp"
+#include "game/CObjectList.hpp"
 #include "s4.h"
 #include "game/ai/CBuildingKindCursor.hpp"
 #include "game/CBuildingLists.hpp"
+
+using game::simulation::ObjectFlags;
 
 namespace game::ai {
 
@@ -20,7 +24,7 @@ uint32_t CBuildingKindCursor::Begin()
         return 0;
     }
     value = kind;
-    found = static_cast<uint32_t>(reinterpret_cast<game::simulation::CBuildingLists *>(0x006E4F80)->FirstObject(index, static_cast<int>(kind)));
+    found = static_cast<uint32_t>(game::simulation::CBuildingLists::Instance().FirstObject(index, static_cast<int>(kind)));
     if (found != 0)
         return found;
     return Next();
@@ -31,9 +35,9 @@ uint32_t CBuildingKindCursor::Begin()
    cursor advances; the first object with the bit clear is returned, and 0 when the cursor is done. */
 uint32_t CBuildingKindCursor::Next()
 {
-    auto objectAt = [](uint32_t id) { return *reinterpret_cast<uint8_t *const *>(0x00738A4C + 4 * static_cast<uint32_t>(id)); };
+    auto objectAt = [](uint32_t id) { return static_cast<const game::simulation::CBuilding *>(game::simulation::CObjectList::Instance()[id]); };
     auto chainNext = [&objectAt](uint32_t id) {
-        return static_cast<uint32_t>(*reinterpret_cast<const uint16_t *>(objectAt(id) + 0x2A));
+        return static_cast<uint32_t>(objectAt(id)->nextInList);
     };
     for (;;) {
         if (found != 0)
@@ -46,15 +50,15 @@ uint32_t CBuildingKindCursor::Next()
                         return 0;
                     value = kind;
                 }
-                found = static_cast<uint32_t>(reinterpret_cast<game::simulation::CBuildingLists *>(0x006E4F80)
-                                                  ->FirstObject(static_cast<int>(index), static_cast<int>(value)));
+                found = static_cast<uint32_t>(game::simulation::CBuildingLists::Instance()
+                                                  .FirstObject(static_cast<int>(index), static_cast<int>(value)));
                 if (found != 0)
                     break;
             }
         }
         if (found == 0)
             return 0;
-        if ((*reinterpret_cast<const uint32_t *>(objectAt(found) + 0x14) & 0x4000000u) == 0)
+        if (objectAt(found)->HasNoFlag(ObjectFlags::OutOfAction))
             return found;
     }
 }

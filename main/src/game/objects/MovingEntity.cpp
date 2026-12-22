@@ -11,6 +11,11 @@
 #include "s4.h"
 #include "game/objects/MovingEntity.hpp"
 #include "game/EntityAction.hpp"
+#include "game/CObjectList.hpp"
+#include "game/objects/CCart.hpp"
+#include "game/CMapObjectMgr.hpp"
+
+using game::simulation::ObjectFlags;
 
 namespace game::simulation {
 
@@ -23,8 +28,8 @@ MovingEntity *MovingEntity::Construct(int id)
     frame = 0;
     byte25 = 0;
     gfxJob = 0;
-    previousSectorListId = 0;
-    nextSectorListId = 0;
+    previousListId = 0;
+    nextListId = 0;
     dword2C = 0;
     logicUpdateSlot = -1;
     events.alloc = (uint8_t)id;
@@ -59,8 +64,8 @@ void MovingEntity::WriteBase(msvc6::OStream &stream)
     stream << ' ' << static_cast<int>(frame) << ' ';
     stream << ' ' << static_cast<int>(byte25) << ' ';
     stream << ' ' << static_cast<uint16_t>(gfxJob) << ' ';
-    stream << ' ' << static_cast<uint16_t>(previousSectorListId) << ' ';
-    stream << ' ' << static_cast<uint16_t>(nextSectorListId) << ' ';
+    stream << ' ' << static_cast<uint16_t>(previousListId) << ' ';
+    stream << ' ' << static_cast<uint16_t>(nextListId) << ' ';
     stream << ' ' << dword2C << ' ';
     stream << ' ' << logicUpdateSlot << ' ';
     stream << ' ' << events.Size() << ' ';
@@ -91,13 +96,13 @@ void MovingEntity::Write(msvc6::OStream &stream)
 /* 0x470C70 (see MovingEntity.hpp): the object manager's answer for the argument and the id goes to logicUpdateSlot */
 void MovingEntity::RegisterLogicUpdate(unsigned arg)
 {
-    logicUpdateSlot = ((int (CC_THISCALL *)(void *, unsigned, unsigned))0x004767E0)(GAME_VAR(void *, 0x00A32A2C), arg, (unsigned)id);
+    logicUpdateSlot = ((int (CC_THISCALL *)(void *, unsigned, unsigned))0x004767E0)(game::simulation::CMapObjectMgr::Current(), arg, (unsigned)id);
 }
 
 /* 0x470CA0 (see MovingEntity.hpp): the slot goes back to the object manager, and logicUpdateSlot becomes -1 */
 void MovingEntity::ReleaseLogicUpdate()
 {
-    ((void (CC_THISCALL *)(void *, int, unsigned))0x00476940)(GAME_VAR(void *, 0x00A32A2C), logicUpdateSlot, (unsigned)id);
+    ((void (CC_THISCALL *)(void *, int, unsigned))0x00476940)(game::simulation::CMapObjectMgr::Current(), logicUpdateSlot, (unsigned)id);
     logicUpdateSlot = -1;
 }
 
@@ -121,3 +126,103 @@ void CC_THISCALL S4R_MovingEntity_ReleaseLogicUpdate(game::simulation::MovingEnt
 
 /* the hook entry of MovingEntity::WriteBase (0x470B10, thiscall, one argument; ret 4) */
 void CC_THISCALL S4R_MovingEntity_WriteBase(game::simulation::MovingEntity *self, msvc6::OStream *stream) { self->WriteBase(*stream); S4R_NO_TAIL_JUMP(); }
+
+namespace {
+
+uint32_t CallThisThree46A520(void *self, uint32_t low, uint32_t high)
+{
+    return ((uint32_t(CC_THISCALL *)(void *, uint32_t, uint32_t, uint32_t))0x0046A520u)(self, low, high, 0u);
+}
+
+void CallVirtualSlotWithOne(void *object, uint32_t slotOffset, uint32_t argument)
+{
+    const uintptr_t fn = reinterpret_cast<uintptr_t>(reinterpret_cast<void *const *>(*reinterpret_cast<void *const *>(object))[slotOffset / 4u]);
+    ((void(CC_THISCALL *)(void *, uint32_t))fn)(object, argument);
+}
+
+} /* namespace */
+
+void CC_THISCALL S4R_MovingEntity_HandleEvent46E230(void *self, void *event)
+{
+    uint8_t *const entity = static_cast<uint8_t *>(self);
+    if (event == nullptr) {
+        S4R_NO_TAIL_JUMP();
+        return;
+    }
+    const game::simulation::CEntityEvent *const ev = static_cast<const game::simulation::CEntityEvent *>(event);
+    game::simulation::MovingEntity *const moving = static_cast<game::simulation::MovingEntity *>(self);
+    const uint32_t type = static_cast<uint32_t>(ev->event);
+    const uint32_t t = type - 0x07u;
+    uint32_t caseIndex = 4; /* the default */
+    if (t <= 0x12u) {
+        caseIndex = *reinterpret_cast<const uint8_t *>(uintptr_t(0x0046E3E0u) + t);
+    }
+    switch (caseIndex) {
+    case 0: {
+        moving->RemoveFlag(ObjectFlags::Held);
+        moving->AddFlag(ObjectFlags::Selectable);
+        const uint32_t position = static_cast<uint32_t>(static_cast<int>(moving->pos));
+        const uint32_t low = position & 0xFFFFu;
+        const uint32_t high = static_cast<uint32_t>(static_cast<int32_t>(position) >> 16);
+        const uint8_t result = static_cast<uint8_t>(CallThisThree46A520(entity, low, high));
+        *reinterpret_cast<uint8_t *>(uintptr_t(0x00731EF4u)) |= result;
+        reinterpret_cast<game::simulation::CCart *>(entity)->objectIdA8 = 0u;
+        reinterpret_cast<game::simulation::CCart *>(entity)->packedA4 = 0u;
+        break;
+    }
+    case 1: {
+        if (static_cast<uint32_t>(ev->type) == 0x0Du &&
+            static_cast<int32_t>(reinterpret_cast<const game::simulation::CCart *>(entity)->objectIdA8) <= 0) {
+            const uint32_t argument = static_cast<uint32_t>(ev->data2);
+            const uint32_t low = argument & 0xFFFFu;
+            const uint32_t high = static_cast<uint32_t>(static_cast<int32_t>(argument) >> 16);
+            const uint32_t object = ((uint32_t(CC_CDECL *)(uint32_t, uint32_t))0x0046C610u)(low, high);
+            if (object != 0) {
+                ((void(CC_THISCALL *)(void *, uint32_t))0x00466840u)(reinterpret_cast<void *>(uintptr_t(object)),
+                                                                   moving->id);
+                break;
+            }
+        }
+        /* not returned above: the base handler runs (the A8 > 0 branch of the original is unreachable here) */
+        ((void(CC_THISCALL *)(void *, void *))0x0046A8F0u)(entity, const_cast<game::simulation::CEntityEvent *>(ev));
+        break;
+    }
+    case 2: {
+        CallVirtualSlotWithOne(entity, 0xE0u, static_cast<uint32_t>(ev->data0));
+        break;
+    }
+    case 3: {
+        const uint32_t idValue = static_cast<uint32_t>(ev->data0);
+        const uint32_t low = static_cast<uint32_t>(ev->data1);
+        const uint32_t high = static_cast<uint32_t>(ev->data2);
+        const uint32_t kind = static_cast<uint32_t>(moving->kind);
+        const uint8_t accepted = static_cast<uint8_t>(
+            ((uint32_t(CC_THISCALL *)(void *, uint32_t, uint32_t, uint32_t))0x0046C1F0u)(
+                reinterpret_cast<void *>(uintptr_t(0x00731EF8u)), low, high, kind));
+        if (accepted != 0) {
+            const uint32_t position = (high << 16) + low;
+            CallVirtualSlotWithOne(entity, 0xC4u, position);
+            moving->pos = static_cast<int>(position);
+            reinterpret_cast<game::simulation::CCart *>(entity)->packedA4 = 0u;
+            moving->RemoveFlag(ObjectFlags::Held);
+            moving->AddFlag(ObjectFlags::Visible | ObjectFlags::Selectable);
+            break;
+        }
+        game::simulation::ObjectBase *const object = game::simulation::CObjectList::Instance()[idValue];
+        game::simulation::ObjectBase *target = nullptr;
+        if (object != nullptr) {
+            if (object->kind == game::simulation::ObjectKind::VehicleAlt || object->kind == game::simulation::ObjectKind::Vehicle) {
+                target = object;
+            }
+        }
+        reinterpret_cast<game::simulation::CCart *>(entity)->packedA4 = 0u;
+        ((void(CC_THISCALL *)(void *, uint32_t))0x00466E30u)(target,
+                                                           moving->id);
+        break;
+    }
+    default:
+        ((void(CC_THISCALL *)(void *, void *))0x0046A8F0u)(entity, const_cast<game::simulation::CEntityEvent *>(ev));
+        break;
+    }
+    S4R_NO_TAIL_JUMP();
+}

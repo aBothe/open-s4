@@ -180,7 +180,7 @@ bool CC_CDECL CGameStateHandler::Init()
     void *obj = game_new(0x18);
     if (obj)
         obj = S4R_CNetGame_ctor((game::net::CNetGame *)obj, false);
-    g_pNetGame = obj;
+    game::net::CNetGame::Current() = static_cast<::game::net::CNetGame *>(obj);
     S4R_CNetGame_Start((game::net::CNetGame *)obj, 1, 1, CGameSettings::Current()->m_058, NULL);
 
     PushState(STATE_GAME, 0);
@@ -203,9 +203,9 @@ void CC_CDECL CGameStateHandler::Shutdown()
         CppDeleteObject(g_pSystemEventHandler, 1);
         g_pSystemEventHandler = NULL;
     }
-    if (g_pNetGame) {
-        CppDeleteObject(g_pNetGame, 0);
-        g_pNetGame = NULL;
+    if (game::net::CNetGame::Current()) {
+        CppDeleteObject(game::net::CNetGame::Current(), 0);
+        game::net::CNetGame::Current() = NULL;
     }
     if (g_pCurrentState) {
         delete g_pCurrentState; /* virtual: scalar deleting destructor, slot 0 */

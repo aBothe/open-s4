@@ -19,10 +19,11 @@
 #include "game/EntityAction.hpp"
 #include "game/EntityTaskList.hpp"
 
+using game::simulation::ObjectFlags;
+
 /* original functions still called (their calling convention and stack cleanup as in the disassembly) */
 
 #define FLEE_STATE_LOGIC_END   0x11   /* the state whose logic step clears the settler's byte +0x46 */
-#define FLEE_SETTLER_FLAG_HANDLED 0x20000000   /* the settler's flag: the event was converted into a goal */
 
 namespace game {
 namespace roles {
@@ -85,7 +86,7 @@ void CFleeRole::LogicStep(game::simulation::ObjectBase *settler)
 void CFleeRole::HandleEvent(game::simulation::ObjectBase *settler, game::roles::RoleEvent *ev)
 {
     (void)ev;
-    if ((settler->field14 & FLEE_SETTLER_FLAG_HANDLED) == 0)
+    if (settler->HasNoFlag(ObjectFlags::EventHandled))
         settler->RegisterForLogicUpdate(1);
 }
 

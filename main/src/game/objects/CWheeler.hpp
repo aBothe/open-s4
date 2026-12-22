@@ -42,7 +42,13 @@ public:
 
     /* 0x4637F0 (thiscall, one argument; ret 4): virtual slot 55 of CWheeler 0x5CB800. The body is empty; the argument is ignored. */
     void Slot55(uint32_t arg);
+
+    int32_t fieldA4;   /* +0xA4: saved and loaded (meaning not known) */
+    int32_t fieldA8;   /* +0xA8: saved and loaded (meaning not known) */
+    int32_t fieldAC;   /* +0xAC: saved and loaded (meaning not known) */
 };
+static_assert(offsetof(CWheeler, fieldA4) == 0xA4, "fieldA4");
+static_assert(offsetof(CWheeler, fieldAC) == 0xAC, "fieldAC");
 
 } // namespace game::simulation
 

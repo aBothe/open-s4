@@ -14,6 +14,7 @@
  */
 #include "msvc6.h"
 #include "game/ai/CAIResourceMap.hpp"
+#include "game/map/Landscape.hpp"
 
 namespace {
 
@@ -66,7 +67,7 @@ void CAIResourceMap::Init()
     Stop();
     SetupConstants();
 
-    const int32_t width = GAME_VAR(int32_t, 0x006829A8);
+    const int32_t width = game::map::Landscape::Get().Size();
     GAME_VAR(int32_t, 0x007DA91C) = width;
     const int32_t blocks = width >> 4;
     GAME_VAR(int32_t, 0x00805E3C) = blocks;

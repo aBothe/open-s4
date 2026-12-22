@@ -9,14 +9,11 @@
 #include "game/map/Landscape.hpp"
 #include "msvc6.h"
 #include "game/objects/ObjectBase.hpp"
+#include "game/CPlayerManager.hpp"
 
 /* game globals */
-#define ROLE_MAP_SIZE      (::game::map::Landscape::Get().Size())   /* the map is square: size x size cells */
-#define ROLE_MAP_FLAGS     GAME_VAR(uint8_t *, 0x00681CF0)     /* one byte per cell, index = y * Landscape::Size() + x */
 #define ROLE_GOAL_OBJECT   GAME_VAR(void *, 0x00A32A24)        /* the GoalTable object (0x4742F0's ecx) */
 #define ROLE_MANAGER_OBJ   GAME_VAR(void *, 0x0062C8DC)        /* the manager whose slot 7 is called on a pioneer's goal */
-#define ROLE_PLAYER        GAME_VAR(int, 0x007D2080)           /* the human player's number */
-#define ROLE_TAIL_OBJECT   ((void *)0x00794B98)                /* the object of 0x4AF230 */
 
 /* the goal table at 0x72E148 (guess: no RTTI): 70 entries per settler kind, 44 bytes each; the pointer at +0x1C of an
    entry points to a table of words. GoalTable::Lookup indexes the object at ROLE_GOAL_OBJECT with 267 * kind + word. */
@@ -40,9 +37,6 @@
 #define OBJECT_VT_GOAL           41   /* 0xA4: one argument (the settler's id) */
 
 /* settler flag bits (ObjectBase::field14) */
-#define SETTLER_FLAG_GOAL        0x2000       /* set by the goal events and the logic step */
-#define SETTLER_FLAG_TASK        0x100000     /* set for a goal of an object (cleared by the logic step) */
-#define SETTLER_FLAG_HANDLED     0x20000000   /* the event was converted into a goal (checked by the default case) */
 
 /* the cell byte bit cleared when a role releases its position: its meaning is not known (the original's `and cl, 0xDF`) */
 #define ROLE_CELL_BIT_RELEASE    0xDF

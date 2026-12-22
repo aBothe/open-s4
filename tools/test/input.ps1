@@ -1,5 +1,5 @@
 # Sends a sequence of input to the running game, then waits and takes an optional screenshot (build\test\<Shot>).
-# -Seq steps, separated by ';':  key:VK (hex)  down:VK / up:VK (hold a key, e.g. "down:11;key:53;up:11" = ctrl+S)  wheel:+120  move:x,y  ldrag:x1,y1,x2,y2  rdrag:x1,y1,x2,y2  sleep:ms
+# -Seq steps, separated by ';':  key:VK (hex)  down:VK / up:VK (hold a key, e.g. "down:11;key:53;up:11" = ctrl+S)  wheel:+120  move:x,y  lclick:x,y  rclick:x,y (short delays)  ldrag:x1,y1,x2,y2  rdrag:x1,y1,x2,y2  sleep:ms
 # Example: -Seq "key:1B;wheel:-120;rdrag:700,500,500,400"
 param([string]$Seq = "", [string]$Shot = "", [int]$WaitMs = 1500)
 $ErrorActionPreference = "Stop"
@@ -17,6 +17,11 @@ foreach ($step in $Seq.Split(';')) {
                   [S4Test.User32]::keybd_event($vk, $sc, $(if ($k -eq "up") { 2 } else { 0 }), [IntPtr]::Zero); Start-Sleep -Milliseconds 60 }
         "wheel" { [S4Test.User32]::mouse_event(0x800, 0, 0, [int]$v, [IntPtr]::Zero); Start-Sleep -Milliseconds 200 }
         "move"  { $a = $v.Split(','); [S4Test.User32]::SetCursorPos([int]$a[0], [int]$a[1]) | Out-Null; Start-Sleep -Milliseconds 150 }
+        { $_ -in "lclick", "rclick" } {
+            $a = $v.Split(','); $dn = if ($k -eq "lclick") { 2 } else { 8 }
+            [S4Test.User32]::SetCursorPos([int]$a[0], [int]$a[1]) | Out-Null; Start-Sleep -Milliseconds 60
+            [S4Test.User32]::mouse_event($dn, 0, 0, 0, [IntPtr]::Zero); Start-Sleep -Milliseconds 60
+            [S4Test.User32]::mouse_event($dn * 2, 0, 0, 0, [IntPtr]::Zero); Start-Sleep -Milliseconds 80 }
         "sleep" { Start-Sleep -Milliseconds ([int]$v) }
         { $_ -in "ldrag", "rdrag" } {
             $a = $v.Split(','); $dn = if ($k -eq "ldrag") { 2 } else { 8 }; $up = $dn * 2

@@ -2,3 +2,8 @@
   agents if necessary. Deepen crash investigations
     if necessary. if decisions are needed, go on with helpers,
   otherwise with the first. Only test every 3 additions.
+
+
+   Each bisect step, you start the game, I watch and close the game for confirmation, then I will tell you the verdict.
+
+    rework CInputProcessor and its methods. Map offsets to object properties/symbols. Use agents if necessary.

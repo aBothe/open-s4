@@ -28,6 +28,7 @@
 #include "game/ObjectTaskArm.hpp"
 #include "game/astar/AStarTiling.hpp"
 #include "game/CObjectList.hpp"
+#include "game/objects/CBuilding.hpp"
 
 namespace game::simulation {
 
@@ -41,8 +42,9 @@ constexpr uintptr_t kEntityEventVtbl = 0x005C2524;
 bool ArmTask(void *self, void *target, void *second, uint8_t flag)
 {
     uint8_t *o = static_cast<uint8_t *>(self);
-    uint8_t *t = static_cast<uint8_t *>(target);
-    uint8_t *s = static_cast<uint8_t *>(second);
+    /* the target is read as a building (its +0x4C point, as CellObjectIdOf reads it), the second object only as an ObjectBase */
+    const CBuilding *t = static_cast<const CBuilding *>(target);
+    const ObjectBase *s = static_cast<const ObjectBase *>(second);
 
     if (KeyPairCount(self, 3, flag) != 0)
         return false;
@@ -52,10 +54,10 @@ bool ArmTask(void *self, void *target, void *second, uint8_t flag)
     const bool pending = HasPendingOrCellIdFour(self, target);
     CCart *chosen = nullptr;
     if (!pending) {
-        const int32_t packed = *reinterpret_cast<int32_t *>(t + 0x4C);
+        const int32_t packed = t->point4C;
         const int col = static_cast<int>(static_cast<uint32_t>(packed) & 0xFFFFu);
         const int row = packed >> 16;
-        const uint32_t nibble = static_cast<uint32_t>(t[0x20]) >> 4;
+        const uint32_t nibble = t->OwnerPlayer();
         chosen = reinterpret_cast<CCart *>(FindNearestObject(4, 5, nibble, col, row));
     } else {
         const uint32_t id = PendingOrCellIdFour(self, target);
@@ -66,10 +68,9 @@ bool ArmTask(void *self, void *target, void *second, uint8_t flag)
     if (chosen->GetPending138() != 0)
         return false;
 
-    uint8_t *c = reinterpret_cast<uint8_t *>(chosen);
-    const int32_t posChosen = *reinterpret_cast<int32_t *>(c + 0x18);
-    const int32_t posTarget = *reinterpret_cast<int32_t *>(t + 0x18);
-    const int32_t posSecond = *reinterpret_cast<int32_t *>(s + 0x18);
+    const int32_t posChosen = static_cast<int32_t>(chosen->pos);
+    const int32_t posTarget = static_cast<int>(t->pos);
+    const int32_t posSecond = static_cast<int>(s->pos);
 
     uint8_t resultA[0x58];
     uint8_t resultB[0x58];
@@ -78,10 +79,10 @@ bool ArmTask(void *self, void *target, void *second, uint8_t flag)
     if (foundA == 0 && foundB == 0)
         return false;
 
-    const uint16_t chosenId = *reinterpret_cast<uint16_t *>(c + 8);
+    const uint16_t chosenId = chosen->id;
     KeyPairAdd(self, chosenId, 3, flag);
-    chosen->SetObjectIdB(static_cast<int32_t>(*reinterpret_cast<uint16_t *>(t + 8)));
-    chosen->SetObjectIdA(static_cast<int32_t>(*reinterpret_cast<uint16_t *>(s + 8)));
+    chosen->SetObjectIdB(static_cast<int32_t>(t->id));
+    chosen->SetObjectIdA(static_cast<int32_t>(s->id));
     chosen->SetPending138(2);
 
     if (pending) {
@@ -91,7 +92,7 @@ bool ArmTask(void *self, void *target, void *second, uint8_t flag)
         return true;
     }
 
-    *reinterpret_cast<int32_t *>(c + 0x12C) = posChosen;
+    chosen->field12C = posChosen;
     chosen->SetFlag128(1);
     chosen->SetFlag12A(0);
 
@@ -100,7 +101,7 @@ bool ArmTask(void *self, void *target, void *second, uint8_t flag)
     task.event = 0x11;
     task.type = 0x0D;
     task.data0 = 0;
-    task.data1 = *reinterpret_cast<int32_t *>(t + 0x4C);
+    task.data1 = t->point4C;
     task.data2 = 0;
     void **vtbl = *reinterpret_cast<void ***>(chosen);
     ((void (CC_THISCALL *)(void *, CEntityEvent *))vtbl[20])(chosen, &task);

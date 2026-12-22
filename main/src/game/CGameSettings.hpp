@@ -5,12 +5,12 @@
 #include "msvc6.h"
 
 /* The settings of the game to start or being played (CGameSettings.cpp, CGameType.cpp of the original; the
- * object at g_gameSettings). Offsets in the comments; most other code still reads it through GS_INT. */
+ * object CGameSettings::Current()). Offsets in the comments. */
 namespace game {
 
 class CGameSettings {           /* 0x4C4 bytes */
 public:
-    static CGameSettings *&Current() { return GAME_VAR(CGameSettings *, 0x007B65C0); } /* the pointer at 0x7B65C0 (g_gameSettings) */
+    static CGameSettings *&Current() { return GAME_VAR(CGameSettings *, 0x007B65C0); } /* the pointer at 0x7B65C0 */
     msvc6::MsvcWString m_name;                 /* +0x000 */
     msvc6::MsvcString  m_mapFile;              /* +0x010: the map or savegame file */
     int         m_mapSize;              /* +0x020 */

@@ -42,6 +42,13 @@
 #include "game/ai/CAIMain.hpp"
 #include "game/CBuildingLists.hpp"
 #include "game/animals/CAnimalManager.hpp"
+#include "game/CLogic.hpp"
+#include "game/CMapObjectMgr.hpp"
+#include "game/CPileManager.hpp"
+#include "game/CStatistic.hpp"
+#include "game/CStatisticArchive.hpp"
+#include "game/ecosector/CEcoSectorManager.hpp"
+#include "game/net/CNetGame.hpp"
 
 using msvc6::CatchTypeFrame;
 using msvc6::MsvcString;
@@ -56,12 +63,7 @@ using msvc6::MsvcString;
 #define FUN_0055e400_SetProgress     ((void (CC_CDECL *)(int))0x0055E400)
 #define FUN_0057cc60_NetSaveDone     ((void (CC_THISCALL *)(void *))0x0057CC60)
 
-#define g_pLogic          GAME_VAR(char *, 0x00A32A28) /* +0x20 future events, +0x24 effects */
-#define g_pMapObjects     GAME_VAR(void *, 0x00A32A2C)
-#define g_pScript         GAME_VAR(void *, 0x007792A0)
 #define g_pGroups         GAME_VAR(void *, 0x0062C8DC)
-#define g_pGameSettingsObj g_gameSettings /* +0x290: game kind, 2 = network */
-#define g_pNetGame        GAME_VAR(void *, 0x00A32A38)
 #define g_saveProgress    GAME_VAR(int, 0x006548CC)
 #define g_7b8b60          GAME_VAR(int, 0x007B8B60)
 #define MSVCP60_AppendStr ((MsvcString * (CC_THISCALL *)(MsvcString *, const MsvcString *, unsigned, unsigned))IAT_PTR(0x005C14AC))
@@ -90,18 +92,18 @@ static void WriteChunks(game::savegame::SaveLocals *l, const MsvcString *path)
     w.SaveCurrent();
     w.WriteSection("WORLD", 0);
     w.SaveWorld();
-    w.WriteObject(0x8E, 0, *(void **)(g_pLogic + 0x20), "FUTUREEVENTS", 0);
-    char *effects = *(char **)(g_pLogic + 0x24);
+    w.WriteObject(0x8E, 0, *(void **)(reinterpret_cast<char *>(game::simulation::CLogic::Current()) + 0x20), "FUTUREEVENTS", 0);
+    char *effects = *(char **)(reinterpret_cast<char *>(game::simulation::CLogic::Current()) + 0x24);
     w.WriteObject(0x8F, 0, effects ? effects + 4 : NULL, "EFFECTS", 0);
     w.WriteObject(0x96, 0, game::ai::CAIMain::Current(), "AI", 0);
     w.WriteSection("ES", 0);
-    w.SaveEcoSectors((void *)0x00779890);
+    w.SaveEcoSectors(&game::ecosector::CEcoSectorManager::Instance());
     w.WriteSection("MAPOBJS", 0);
-    w.SaveMapObjects(g_pMapObjects);
+    w.SaveMapObjects(game::simulation::CMapObjectMgr::Current());
     w.WriteSection("DECOOBJS", 0);
     w.SaveDecoObjects(&::game::simulation::CDecoObjects::Instance());
     w.WriteSection("PILES", 0);
-    w.SavePiles((void *)0x0068CF60);
+    w.SavePiles(game::simulation::CPileManager::Instance());
     w.WriteSection("BUILDINGS", 0);
     w.SaveBuildings(::game::simulation::CBuildingLists::Instance());
     w.WriteSection("SETTLERS", 0);
@@ -112,10 +114,10 @@ static void WriteChunks(game::savegame::SaveLocals *l, const MsvcString *path)
     w.SaveFlyingEntities((void *)0x00732BC0);
     w.WriteSection("ANIMALS", 0);
     w.SaveAnimals(&::game::animals::CAnimalManager::Instance());
-    w.WriteObject(0x83, 0, g_pScript, "SCRIPT", 0);
+    w.WriteObject(0x83, 0, game::script::CGameScriptManager::OfGameRun(), "SCRIPT", 0);
     w.WriteObject(0x8C, 0, (void *)0x007D19AC, "PLAYERS", 0);
-    w.WriteObject(0x85, 0, (void *)0x00795938, "STATISTIC1", 0);
-    w.WriteObject(0x89, 0, (void *)0x0079F3C8, "STATISTIC2", 0);
+    w.WriteObject(0x85, 0, &game::simulation::CStatistic::Instance(), "STATISTIC1", 0);
+    w.WriteObject(0x89, 0, &game::simulation::CStatisticArchive::Instance(), "STATISTIC2", 0);
     w.WriteObject(0x86, 0, g_pGroups, "GROUPS", 0);
     FUN_004b1340_Traders_ctor(l->traders);
     l->tradersAlive = true;
@@ -196,8 +198,8 @@ bool CC_CDECL S4R_WriteSave(const MsvcString *name)
         BBSupportTracePrintF(1, r == 1 ? "File exception!" : "Invalid map exception!");
         ok = false;
     }
-    if (*(int *)(g_pGameSettingsObj + 0x290) == 2)
-        FUN_0057cc60_NetSaveDone(g_pNetGame);
+    if (game::CGameSettings::Current()->m_gameMode == 2)
+        FUN_0057cc60_NetSaveDone(game::net::CNetGame::Current());
     FUN_0055e400_SetProgress(0);
     path.Free();
     return ok;

@@ -20,6 +20,10 @@ public:
 
     /* The constructor (0x004a91a0): clears the first data dword and stores the vtable at +0. */
     void Construct();
+    /* 0x457800 (cdecl, two stack arguments: the record and the flag byte, ret 0): the command the logic table runs for this record.
+       Calls slot 0 (Reset), fills the record from the cursor object (0x458000) when it belongs to the local player, then sends the
+       event 0x25C (flag set) or 0x25A with the record as lParam. Returns the send result (0 without an event engine). */
+    static uint32_t Command(CFreeCarrierInfo *record, uint32_t flag);
 
     uint32_t field04;  /* +0x4: cleared by the constructor; no reader of this dword was found */
     uint8_t bytes08[0x30];  /* +0x8: not named, no reader of these bytes was found */
@@ -33,5 +37,6 @@ static_assert(offsetof(CFreeCarrierInfo, field04) == 0x4, "CFreeCarrierInfo::fie
 /* Hook entry points: the constructor (0x004a91a0) and the slot 1 size function (0x004a91c0). */
 void S4R_CFreeCarrierInfo_Construct(void);  /* no this: the original stores to absolute addresses and is called without an object */
 uint32_t CC_THISCALL S4R_CFreeCarrierInfo_GetSize(game::info::CFreeCarrierInfo *self);
+uint32_t CC_CDECL S4R_CFreeCarrierInfo_Command457800(game::info::CFreeCarrierInfo *record, uint32_t flag); /* 0x457800 */
 
 #endif

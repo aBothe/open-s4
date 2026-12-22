@@ -1,6 +1,7 @@
 ---
 name: s4-rebuild
 description: Rebuild (decompile to C++) functions of S4_Main.exe (The Settlers IV Gold, V2.50.1516) into the S4Rebuild hook DLL in Exe\decomp\rebuild. Use when asked to decompile, rewrite, rebuild or hook a function or subsystem of the game, to analyse its disassembly, or to test the rebuilt DLL.
+allowed-tools: Agent
 ---
 
 # S4Rebuild: rewriting S4_Main.exe in C++
@@ -8,6 +9,10 @@ description: Rebuild (decompile to C++) functions of S4_Main.exe (The Settlers I
 Project: this repository, `Exe\decomp\rebuild\` in the game folder (the game is two levels up: `..\..\S4_Main.exe`;
 paths below starting with `Exe\`, `Config\` or `Log\` are relative to the game folder, the others to the repository).
 Read `README.md` first ("Source files": the layout and where each file's details are). The bugs found so far are in `BUGS.md`.
+
+## Agents
+Agents (the Agent tool) may always be used with this skill, without asking first. Tell an agent to report only (no edits,
+no game starts) and verify its key claims in the disassembly (see "Porting methodology").
 
 ## Shell: always PowerShell for build and test
 - Run every build, test and tool command through the PowerShell tool, never Bash: `build.cmd`, `tools\test\*.ps1`,
@@ -130,7 +135,7 @@ helper structs in a `.cpp` file.
   changes what `+ N` means.
 - When a type is introduced or extended, sweep its folder and the callers for raw offsets on pointers of that type,
   and convert the ones the type covers. Leave the rest as bytes and list them in the commit message.
-- When the meaning of a field is not known, name it after its use (`job`, `walker`, `previousSectorListId`) and
+- When the meaning of a field is not known, name it after its use (`job`, `walker`, `previousListId`) and
   say in the comment where the name comes from; rename it when the meaning is known.
 - Verify each conversion with the build (no new errors), `checkrets.py`, and a short seed-trace comparison of the
   hunt map with the affected hooks skipped and on.
@@ -225,19 +230,39 @@ et\`.
 - Check every field offset against the class header and its `static_assert`s. When an offset conflicts with the
   header (the military slot 6 port: `+4` read as a vector begin where the header names it `serial`), stop that function,
   write the conflict in the class header comment, and port the next one. Do not guess a layout to get the port done.
+- A cast to an original address states the callee's convention, and nothing checks it: read the callee's first
+  instructions (`ecx` used before written = `CC_THISCALL`, pass the object). `AddObjectRecord` called the thiscall
+  `0x41A2A0` without its pile for months. `& $env:PYTHON -I tools\checkcalls.py ..\..\S4_Main.exe` checks every
+  such cast; run it after adding one (its header lists the known harmless hits).
 - An unmapped callee is called through its original address with an ORIG cast, named by its address and what is known
   about it (`((void (CC_THISCALL *)(void *, int32_t, int32_t))0x00432AE0)(this, difference, 0);`). Do not port a
   callee only to port its caller.
 - A subagent's mapping of callees is a read-only report: verify its key claims (the `ret` size, the arithmetic) in
   the disassembly before relying on them.
 - Each hook's 5 expected bytes come from the exe with pefile. Labels in `kHooks` contain no commas.
-- Read the addressing mode of every global before writing its access. `GAME_VAR(T, addr)` expands to `*(T *)addr`, so
-  `GAME_VAR(T *, addr)[i]` reads element 0 and then indexes that value. For an array at a fixed address write
-  `reinterpret_cast<T *>(addr)[i]`. Check the disassembly: `mov reg, [addr]` then `[reg + idx*4]` means the original
-  dereferences a pointer (then `GAME_VAR(T *, addr)` is right); `[idx*4 + addr]` means `addr` is the array base.
-  Sweep a file for the pattern `GAME_VAR\([^)]*\*\*, *0x[0-9A-Fa-f]+\)\[` before the build. Not reached by a test
-  route is not checked: storage slot 11 and military slot 27 carried this bug and passed because their branches were
-  not on the test routes.
+- **Pointer global or array: decide from the listing before writing the access.** An address holds either the data
+  itself or a pointer to the data, and the two ports compile equally well:
+  - `mov reg, [addr]`, then `[reg + idx*4]`: `addr` holds a **pointer**. Read it, then index the value.
+  - `[idx*4 + addr]` or `[reg + addr]`: `addr` is the **array base**. Index the address.
+
+  | Spelling | What it reads |
+  |---|---|
+  | `GAME_VAR(T *, addr)[i]`, `(*reinterpret_cast<T **>(addr))[i]` | through the pointer stored at `addr` |
+  | `reinterpret_cast<T *>(addr)[i]`, `((T *)addr)[i]` | the array at `addr` |
+
+  Using the second row for a pointer global reads whatever globals lie behind `addr`. `CLandAnimal::TargetSearch`
+  (`0x681E04`) and the slave role's `SameCellRecord` (`0x681DFC`) did this, the second behind a
+  `#define CELL_RECORD_TABLE` that hid the address.
+- **Use the owner's accessor, not the address.** For the map grids that is `game::map::Landscape::Get()` (`CellFlags()`,
+  `StepFlags()`, `TileIds()`, `CellWords()`, `TerritoryIndex()`, ...). An accessor fixes the number of dereferences in one
+  place. A new pointer global gets an accessor that returns the pointer's value; do not alias its address with a
+  `#define` or `constexpr` (`..._TABLE`, `..._PTR`).
+- **Sweep before the build**, casts and named addresses included, over the files you touched:
+  `rg -n "(reinterpret_cast<[^<>]*\*>\s*\(|\(\s*(const )?[\w:]+ ?\*\s*\))\s*(0x[0-9A-Fa-f]+[uU]?|[A-Z][A-Z0-9_]{5,}|k[A-Z]\w+)\s*\)*\s*\[" main/src`
+  and `rg -n "GAME_VAR\([^)]*\*\*, *0x[0-9A-Fa-f]+\)\[" main/src`. A hit is not a bug by itself (fixed arrays match
+  too): for each, find the address in the listing (`tools\findptr.py`, `tools\dis.py`) and apply the rule above.
+- **A passing test does not clear this.** Both bugs above passed `checkrets`, the seed traces and the route tests;
+  storage slot 11 and military slot 27 had the same fault in branches no route reached. The listing is the check.
 - A port that reads a global only in one branch is checked on a route that takes that branch, or the branch is
   named as unverified in the commit message.
 
@@ -300,6 +325,7 @@ config backups and copied logs to `build\test\`, which git ignores). They follow
   save before OK to test the loader's error path.
 - `priority_selftest.py` - offline differential test of CBuildingSupplyPriority (with its map helpers), CGoodTransportPriority and the priority functions of CEcoSector: the exe and the
   built DLL in a CPU emulator (pefile, unicorn; no game is started), original against hooked. Run it after changing those files.
+- `selection.ps1 [-Skip "hook,hook"]` - mouse test of the in-game input handlers on romans1 1 (box select, group store and recall, move order, building select, working area, placement, demolish); screenshots `build\test\selection-<n>-<stage>.png`. Run it after changes to CInputProcessor and look at the screenshots.
 - `click.ps1 -X -Y [-WaitFor text] [-Shot n]`, `input.ps1 -Seq "key:1B;wheel:-120;ldrag:x1,y1,x2,y2"`, `"down:11;key:53;up:11"` = ctrl+S (key codes
   in hex) - single inputs to the running game. `common.ps1` holds the paths, button positions, `Stop-Game`,
   `Restore-Config` and `Save-Screenshot`.
@@ -407,7 +433,7 @@ Differences introduced by the rebuild itself go in the paragraph below that tabl
 - Render (`CGameStateHandler_Render.cpp`): render configuration at 0x7B9398 (`SGfxRenderConfiguration`, 0x28 bytes, by value to GfxEngine), resolution table 0x665B40; GfxEngine traces "Requested render configuration" for each InitEngine / RebuildRenderEnvironment, so compare `Log\TraceNNN.txt` of a rebuilt and an original run. GfxEngine map callbacks are `__fastcall` (`CC_FASTCALL`).
 - Sound (`CSoundManager.cpp`): CSoundManager at `g_pMusic` (0x4F3380-0x4F4E50), ISoundEngine of SoundEngine.dll at `g_pSoundEngine`; GUI sounds 0x5723D0; Update 0x4F4C60 per tick. Audio cannot be heard in tests: check the engine handles with a temporary `S4R_Log` instead.
 - Graphics files (`CGfxManager.cpp`): CGfxManager at `g_pGfxManager` (0x583AA0-0x587EA0); its trace lines "GfxManager.cpp: Enabling / Disabling GfxFile n" in `Log\TraceNNN.txt` give the load order to compare with an original run.
-- Game settings (`CGameSettings.cpp`, CGameType.cpp): `CGameSettings` at `g_gameSettings` (0x4ED920-0x4EFF60); LoadMap 0x4EE590 fills the briefing texts (+0x320..+0x350), so compare briefing screenshots (`mission.ps1 -MenuShots`) with the original.
+- Game settings (`CGameSettings.cpp`, CGameType.cpp): `CGameSettings` at `CGameSettings::Current()` (0x4ED920-0x4EFF60); LoadMap 0x4EE590 fills the briefing texts (+0x320..+0x350), so compare briefing screenshots (`mission.ps1 -MenuShots`) with the original.
 - Files (`CFile.cpp`): CFile (0x588EF0-0x5890E0) and CFileEx (0x589F50-0x58A6B0; `this` = the IFileEx subobject at
   +0x50) are rebuilt; call `S4R_CFile_*` / `S4R_CFileEx_*` from rebuilt code. The archive (file system object at
   0xA32D10) and BaseLib's tracked fopen (0x59ED00) are original. Errors are thrown as CBBFileException through the

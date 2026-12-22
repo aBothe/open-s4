@@ -10,8 +10,11 @@
 #include "game/objects/ObjectBase.hpp"
 #include "game/CObjectList.hpp"
 #include "game/roles/buildings/BuildingConstants.hpp"
+#include "game/objects/CPile.hpp"
+#include "resources/CGfxManager.hpp"
 
-#define FARM_GFX()               static_cast<::resources::CGfxManager *>(GAME_VAR(void *, 0x00A32A1C))  /* the graphics manager */
+using game::simulation::ObjectFlags;
+
 
 using game::simulation::CObjectList;
 
@@ -21,7 +24,6 @@ using game::simulation::CObjectList;
 #define FARM_FOOTPRINT_KIND       83u                                      /* the index step of the object's kind (byte +0x20 & 0xF) */
 #define FARM_TYPE_ID              GAME_VAR(int, 0x00628AAC)                /* the role's type id (slot 0) */
 #define FARM_SLOT28_VALUE         8                                        /* the value of slot 28 */
-#define FARM_OBJECT_FLAG_BIT      0x10                                     /* bit of the object's flags set or cleared by slot 18 */
 
 namespace game {
 namespace roles {
@@ -32,13 +34,10 @@ namespace buildings {
    out+0x218) when the object (objectId, +0x17C) has byte +0x49 equal to 1. The out block's layout is not named yet. */
 void CFarmBuildingRole::Slot5(game::simulation::ObjectBase *obj, uintptr_t *out)
 {
-    void **vt = *reinterpret_cast<void ***>(this);
-    ((void (CC_THISCALL *)(void *, void *))vt[4])(this, obj);
-    GetBuildingImage(FARM_GFX(), out, obj->byte20 & 0xF, obj->word0C, 1, &jobs[0]);
-    ((void (CC_THISCALL *)(void *, void *, uint32_t))0x00429930)(this, out, obj->byte20 >> 4);
-    game::simulation::ObjectBase *listed = reinterpret_cast<game::simulation::ObjectBase **>(0x00738A4C)[objectId];
-    if (reinterpret_cast<const uint8_t *>(listed)[0x49] == 1)
-        ((void (CC_STDCALL *)(void *))0x0041A2A0)(reinterpret_cast<uint8_t *>(out) + 0x218);
+    DrawBuilding(obj, out);
+    StoreBaseImages(out, obj->byte20 >> 4);
+    uint8_t *record = reinterpret_cast<uint8_t *>(out) + 0x218;
+    AddObjectRecord(objectId, record);
 }
 
 /* 0x4256E0 (thiscall, no arguments; ret 0): the destructor body */
@@ -83,16 +82,16 @@ void CFarmBuildingRole::SetObjectFlag10(int unused, uint8_t set)
     (void)unused;
     game::simulation::ObjectBase *object = CObjectList::Instance()[objectId];
     if (set != 0)
-        object->field14 |= FARM_OBJECT_FLAG_BIT;
+        object->AddFlag(ObjectFlags::Marked);
     else
-        object->field14 &= ~FARM_OBJECT_FLAG_BIT;
+        object->RemoveFlag(ObjectFlags::Marked);
 }
 /* 0x42FDD0 (thiscall, one argument: the object; ret 4): virtual slot 7. The index is 83 * (byte +0x20 & 0xF) + the word at
-   +0xC of the object; the record is 848 bytes. The two object fields are read as bytes (ObjectBase does not name them). */
+   +0xC of the object; the record is 848 bytes. */
 void CFarmBuildingRole::SelectFootprint(game::simulation::ObjectBase *obj)
 {
     uint8_t kind = obj->byte20 & 0xF;
-    uint16_t word0C = *reinterpret_cast<uint16_t *>(reinterpret_cast<uint8_t *>(obj) + 0x0C);
+    uint16_t word0C = obj->type;
     uint32_t index = FARM_FOOTPRINT_KIND * kind + word0C;
     footprint = FARM_FOOTPRINTS + FARM_FOOTPRINT_SIZE * index;
 }

@@ -30,5 +30,6 @@ static_assert(offsetof(CEcoTripleList, storageEnd) == 0x0C, "CEcoTripleList::sto
 } /* namespace game::ecosector */
 
 void CC_THISCALL S4R_CEcoTripleList_Insert(game::ecosector::CEcoTripleList *self, game::ecosector::CEcoTriple *pos, uint32_t count, const game::ecosector::CEcoTriple *value);
+void CC_THISCALL S4R_CEcoTripleList_Insert4FD060(game::ecosector::CEcoTripleList *self, game::ecosector::CEcoTriple *pos, uint32_t count, const game::ecosector::CEcoTriple *value); /* 0x4FD060 (ret 0xC): the same insert as 0x4FCD20 */
 
 #endif

@@ -12,13 +12,13 @@
 #include "game/roles/RoleConstants.hpp"
 #include "resources/CGfxManager.hpp"
 #include "resources/CSoundManager.hpp"
+#include "game/CGameType.hpp"
+#include "game/roles/buildings/BuildingConstants.hpp"
+#include "game/CPlayerManager.hpp"
 
 using game::simulation::CObjectList;
 
 /* game globals */
-#define ROLE_TICK_PTR     GAME_VAR(int *, 0x00A326C0)     /* the game type object: its first field is the tick */
-#define ROLE_GFX()        static_cast<::resources::CGfxManager *>(GAME_VAR(void *, 0x00A32A1C))   /* the graphics manager */
-#define ROLE_SOUND()      static_cast<::resources::CSoundManager *>(GAME_VAR(void *, 0x00A32A20)) /* the sound manager */
 
 #define ORIG_STATE_TEST   ((bool (CC_CDECL *)(unsigned))0x004262E0) /* CALL_STATE_TEST: the state of the building's word at +0x0C */
 
@@ -30,7 +30,7 @@ namespace {
 /* the graphics job count of a building kind (0x586140, GfxBuildingFrames) */
 unsigned JobCount(unsigned kind, unsigned job)
 {
-    return S4R_GfxBuildingFrames(ROLE_GFX(), (int)kind, job);
+    return S4R_GfxBuildingFrames(resources::CGfxManager::Current(), (int)kind, job);
 }
 
 /* the next counter of a job: (counter + 1) modulo the count (a count of zero or less counts as one) */
@@ -55,7 +55,7 @@ void PlaySoundAt(uint32_t id, int pos)
     game::map::MapPosition at(pos);
     int x = at.X();
     int y = at.Y();
-    S4R_CSoundManager_PlaySoundFXAt(ROLE_SOUND(), id, x, y, 0); /* 0x4F35F0, loop 0 */
+    S4R_CSoundManager_PlaySoundFXAt(resources::CSoundManager::Current(), id, x, y, 0); /* 0x4F35F0, loop 0 */
 }
 
 /* the level part: the level advances when its count of steps is reached (0x42A0DF) */
@@ -74,7 +74,7 @@ void AdvanceLevel(IBuildingRole *role)
         role->levelLimit = role->nextLimit;
         role->levelFlags = (uint8_t)(flags | 0x40);
     } else {
-        role->levelLimit = (uint8_t)S4R_GfxResourceFrames(ROLE_GFX(), next); /* 0x586810 */
+        role->levelLimit = (uint8_t)S4R_GfxResourceFrames(resources::CGfxManager::Current(), next); /* 0x586810 */
         role->levelFlags = 0;
     }
 }
@@ -123,34 +123,33 @@ void IBuildingRole::Dump(msvc6::OStream &stream)
     s << (char)(' ') << (int)(cycle) << (char)(' ');
     s << (char)(' ') << (short)(word168) << (char)(' ');
     s << (char)(' ') << (short)(word16A) << (char)(' ');
-    /* the rest of the original writer's list (0x4292D9..0x429510), read by raw offset as the original does */
-    const uint8_t *raw = reinterpret_cast<const uint8_t *>(this);
-    s << (char)(' ') << (int)(raw[0x16C]) << (char)(' ');
-    s << (char)(' ') << (int)(raw[0x16D]) << (char)(' ');
-    s << (char)(' ') << (int)(*reinterpret_cast<const uint32_t *>(raw + 0x170)) << (char)(' ');
-    s << (char)(' ') << (int)(raw[0x174]) << (char)(' ');
-    s << (char)(' ') << (int)(raw[0x175]) << (char)(' ');
+    /* the rest of the original writer's list (0x4292D9..0x429510) */
+    s << (char)(' ') << (int)(levelFlags) << (char)(' ');
+    s << (char)(' ') << (int)(nextLimit) << (char)(' ');
+    s << (char)(' ') << (int)(extraSoundId) << (char)(' ');
+    s << (char)(' ') << (int)(extraChance) << (char)(' ');
+    s << (char)(' ') << (int)(extraTrigger) << (char)(' ');
     /* ten job pairs from +0x4C: each is two uints (the job, then the counter) */
     for (int k = 0; k < 10; ++k) {
-        const uint8_t *job = raw + 0x4C + 8 * k;
-        s << (char)(' ') << (unsigned)(*reinterpret_cast<const uint32_t *>(job)) << (char)(' ');
-        s << (char)(' ') << (unsigned)(*reinterpret_cast<const uint32_t *>(job + 4)) << (char)(' ');
+        const Job &entry = jobs[k];
+        s << (char)(' ') << (unsigned)(entry.job) << (char)(' ');
+        s << (char)(' ') << (unsigned)(entry.counter) << (char)(' ');
     }
     /* ten sound slots of 0x14 bytes from +0x9C. Each is written from its offsets T+1, T+2, T+3, T+4 (uint), T+8, T+9,
        T+0, T+12 (int), T+16, T+17 (the original's read order: T+4 is printed as uint, the others as int, the reader 0x428D70
        reads T+12 as int, so a value above 2^31 would fail the load) */
     for (int k = 0; k < 10; ++k) {
-        const uint8_t *t = raw + 0x9C + 0x14 * k;
-        s << (char)(' ') << (int)(t[1]) << (char)(' ');
-        s << (char)(' ') << (int)(t[2]) << (char)(' ');
-        s << (char)(' ') << (int)(t[3]) << (char)(' ');
-        s << (char)(' ') << (unsigned)(*reinterpret_cast<const uint32_t *>(t + 4)) << (char)(' ');
-        s << (char)(' ') << (int)(t[8]) << (char)(' ');
-        s << (char)(' ') << (int)(t[9]) << (char)(' ');
-        s << (char)(' ') << (int)(t[0]) << (char)(' ');
-        s << (char)(' ') << (int)(*reinterpret_cast<const int32_t *>(t + 12)) << (char)(' ');
-        s << (char)(' ') << (int)(t[16]) << (char)(' ');
-        s << (char)(' ') << (int)(t[17]) << (char)(' ');
+        const SoundSlot &slot = soundSlots[k];
+        s << (char)(' ') << (int)(slot.counter) << (char)(' ');
+        s << (char)(' ') << (int)(slot.mode) << (char)(' ');
+        s << (char)(' ') << (int)(slot.base) << (char)(' ');
+        s << (char)(' ') << (unsigned)(slot.job) << (char)(' ');
+        s << (char)(' ') << (int)(slot.limit) << (char)(' ');
+        s << (char)(' ') << (int)(slot.rate) << (char)(' ');
+        s << (char)(' ') << (int)(slot.active) << (char)(' ');
+        s << (char)(' ') << (int)(slot.soundId) << (char)(' ');
+        s << (char)(' ') << (int)(slot.chance) << (char)(' ');
+        s << (char)(' ') << (int)(slot.trigger) << (char)(' ');
     }
 }
 
@@ -179,12 +178,12 @@ int IBuildingRole::ScaledCount(int n)
    are the originals' helpers 0x4F35F0, 0x586140, 0x586810, 0x4262E0). */
 void IBuildingRole::BaseStep(game::simulation::CBuilding *building)
 {
-    uint32_t now = (uint32_t)*ROLE_TICK_PTR;
-    uint16_t delta = (uint16_t)(now - building->dword2C);
+    uint32_t now = (uint32_t)game::CGameType::Current()->tick;
+    uint16_t delta = (uint16_t)(now - building->lastStepTick);
     ticks = delta;
     if (delta == 0)
         return;
-    building->dword2C = now;
+    building->lastStepTick = now;
 
     unsigned kind = building->byte20 & 0xF;
 
@@ -258,7 +257,7 @@ void IBuildingRole::BaseStep(game::simulation::CBuilding *building)
     }
 
     /* the level part: only with a level, and while the building's state test (0x4262E0) is false */
-    if (level == 0 || ORIG_STATE_TEST(building->word0C))
+    if (level == 0 || ORIG_STATE_TEST(building->type))
         return;
 
     uint8_t counted = (uint8_t)(levelCounter + 1);
@@ -268,7 +267,7 @@ void IBuildingRole::BaseStep(game::simulation::CBuilding *building)
         return;
     }
 
-    int frames = (int)S4R_GfxResourceFrames(ROLE_GFX(), level); /* 0x586810 */
+    int frames = (int)S4R_GfxResourceFrames(resources::CGfxManager::Current(), level); /* 0x586810 */
     cycle = (uint8_t)(((int)cycle + 1) % frames);
 
     if ((int32_t)extraSoundId <= 0)
@@ -278,6 +277,38 @@ void IBuildingRole::BaseStep(game::simulation::CBuilding *building)
     if (!ChanceHit(extraChance))
         return;
     PlaySoundAt(extraSoundId, building->pos);
+}
+
+void IBuildingRole::RunBaseStep(game::simulation::ObjectBase *obj)
+{
+    ((void (CC_THISCALL *)(void *, void *))VFUNC(this, 4))(this, obj);
+}
+
+void IBuildingRole::StoreBuildingImage(game::simulation::ObjectBase *obj, void *out, uint32_t job)
+{
+    GetBuildingImage(resources::CGfxManager::Current(), out, obj->byte20 & 0xF, job, 1, &jobs[0]);
+}
+
+void IBuildingRole::DrawBuilding(game::simulation::ObjectBase *obj, void *out)
+{
+    RunBaseStep(obj);
+    StoreBuildingImage(obj, out, obj->type);
+}
+
+void IBuildingRole::StorePlayerColour(void *out, uint32_t player)
+{
+    static_cast<uint8_t *>(out)[0x2CB] = static_cast<uint8_t>(::game::CPlayerManager::Info(player).colour);
+}
+
+void IBuildingRole::StoreBaseImages(void *out, uint32_t player)
+{
+    ((void (CC_THISCALL *)(void *, void *, uint32_t))0x00429930)(this, out, player);
+}
+
+void IBuildingRole::StoreTargetImage(void *at)
+{
+    if (byte1D == 1)
+        ((void (CC_THISCALL *)(void *, void *))0x004544B0)(::game::simulation::CObjectList::Instance()[targetId], at);
 }
 
 /* 0x41CEC0 (thiscall; ret 0): virtual slot 9, empty */

@@ -6,7 +6,9 @@
 #define S4R_CFERRYSHIP_HPP
 
 #include "msvc6.h"
+#include "msvc6_vector.h"
 #include "game/objects/CShip.hpp"
+#include "game/objects/FerryEntry.hpp"
 
 namespace game::simulation {
 
@@ -60,7 +62,7 @@ public:
     /* 0x466E00 (thiscall, no arguments; ret 0): virtual slot 5 of CFerryShip 0x5CA328. Calls the ship step 0x467600 with this,
        then, when the state word at +0x14 has mask 0x200 set, stores the low byte of HealthFrame() at 0x732CAC. Returns 0x732C98
        (the address of a result the caller reads; its name is not known). */
-    void *StepAndSetFrame();
+    void *StepAndDraw();
 
     /* 0x4659C0 (thiscall, no arguments; ret 0): ProcessEntries. Returns at once when the flag word at +0x14 has bit 0x4000000.
        Otherwise SearchNeighbourCells gives the best distance and two cells; when it is within the index at +0xA8, every live entry
@@ -70,12 +72,23 @@ public:
        table is compacted (0x466C70) and the virtual slot 37 (0x466500) runs with 1. Entries are 24 bytes; the meaning of the
        counters and of the table is not named yet. */
     void ProcessEntries();
+
+    int32_t searchIndexA8;              /* +0xA8: the search radius index, also the distance limit of the cell search */
+    int32_t limitAC;                    /* +0xAC: the hex distance within which an object is picked up */
+    msvc6::Vector<FerryEntry> entries;  /* +0xB0: (first +0xB4, last +0xB8, end +0xBC) */
+    uint32_t dwordC0;                   /* +0xC0: a counter that taken entries lower (meaning not known) */
+    uint32_t dwordC4;                   /* +0xC4: a second counter (meaning not known) */
+    uint8_t padC8[0xCC - 0xC8];
+    uint32_t dwordCC;                   /* +0xCC: a pending state: 0 or 2 lets MarkEntry act (meaning not known) */
 };
+static_assert(offsetof(CFerryShip, searchIndexA8) == 0xA8, "searchIndexA8");
+static_assert(offsetof(CFerryShip, entries) == 0xB0, "entries");
+static_assert(offsetof(CFerryShip, dwordCC) == 0xCC, "dwordCC");
 
 }
 
 /* the hook entry (thiscall; ret 0) */
-void *CC_THISCALL S4R_CFerryShip_StepAndSetFrame(game::simulation::CFerryShip *self);
+void *CC_THISCALL S4R_CFerryShip_StepAndDraw(game::simulation::CFerryShip *self);
 uint32_t CC_THISCALL S4R_CFerryShip_TypeId(game::simulation::CFerryShip *self);
 void CC_THISCALL S4R_CFerryShip_BaseDestructor(game::simulation::CFerryShip *self);
 game::simulation::CFerryShip *CC_THISCALL S4R_CFerryShip_DeletingDestructor(game::simulation::CFerryShip *self, uint32_t flags);

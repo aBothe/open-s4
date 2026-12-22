@@ -37,7 +37,7 @@ public:
     void Save(msvc6::OStream &stream);
 
     /* 0x419A20 (thiscall, two arguments: the pile, an unused int; ret 8): virtual slot 2. The pile's word at +0x52 is an object
-       id; when that object of the table at 0x738A4C is a building (kind 8), the building's method 0x420300 runs with the pile's
+       id; when that object of CObjectList is a building (kind 8), the building's method 0x420300 runs with the pile's
        virtual slot 15 value. */
     void ReleaseTarget(game::simulation::CPile *pile, int unused);
 

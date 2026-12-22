@@ -93,3 +93,11 @@ void CC_THISCALL S4R_CEcoTripleList_Insert(game::ecosector::CEcoTripleList *self
     /* the last call is not a tail jump, so the thunk keeps its own return (see the checkrets note in SKILL.md) */
     __asm__ __volatile__("" ::: "memory");
 }
+
+/* 0x4FD060 is byte-identical to 0x4FCD20 (the same vector insert, the same 209 instructions; CEcoManager slot 63 calls it with
+   CEcoTriple elements), so its thunk is the same rebuilt Insert. Thiscall, three stack arguments; ret 0xC. */
+void CC_THISCALL S4R_CEcoTripleList_Insert4FD060(game::ecosector::CEcoTripleList *self, game::ecosector::CEcoTriple *pos, uint32_t count, const game::ecosector::CEcoTriple *value)
+{
+    self->Insert(pos, count, value);
+    __asm__ __volatile__("" ::: "memory");
+}

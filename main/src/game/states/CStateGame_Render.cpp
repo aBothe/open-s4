@@ -20,7 +20,7 @@
 #include "s4.h"
 #include "game/map/Landscape.hpp"
 #include "game/MiniMapPalette.hpp"
-#include "game/PlayerTable.hpp"
+#include "game/CPlayerManager.hpp"
 #include "game/map/MapVisibility.hpp"
 #include "game/states/CStateGame.hpp"
 #include "game/objects/ObjectBase.hpp"
@@ -29,6 +29,8 @@
 #include "game/MiniMapCategory.hpp"
 #include "game/objects/ObjectKind.hpp"
 #include "game/CObjectList.hpp"
+
+using game::simulation::ObjectFlags;
 
 using game::simulation::CObjectList;
 
@@ -88,12 +90,11 @@ SGfxColor *CC_FASTCALL S4R_GfxMiniMapColor(unsigned cell)
 {
     const ::game::MiniMapPalette palette = ::game::MiniMapPalette::Get();
     const ::game::map::Landscape      land    = ::game::map::Landscape::Get();
-    const int localPlayer = ::game::PlayerTable::Get().LocalPlayer();
+    const int localPlayer = ::game::CPlayerManager::LocalPlayer();
     unsigned id = land.CellWords()[cell];
     const ::game::simulation::ObjectBase *obj;
     if (id != 0 && (obj = CObjectList::Instance()[id]) != NULL && (obj->byte20 & 0xF0) != 0) {
-        uint32_t flags = (uint32_t)obj->field14;
-        if (flags & 0x10000000) {
+        if (obj->HasFlag(ObjectFlags::Bit28)) {
             ::game::MiniMapCategory category = palette.CategoryOf(obj->kind);
             if (palette.LayerOn(category)) {
                 if (category != ::game::MiniMapCategory::PlayerColour)
@@ -103,7 +104,7 @@ SGfxColor *CC_FASTCALL S4R_GfxMiniMapColor(unsigned cell)
         } else {
             unsigned owner = obj->byte20 >> 4;
             ObjectKind kind = obj->kind;
-            if ((flags & 0xF) != 0 && kind == ObjectKind::Settler)
+            if (obj->FlagClass() != 0 && kind == ObjectKind::Settler)
                 kind = ::game::kSettlerWithRoleKey;
             ::game::MiniMapCategory category = palette.CategoryOf(kind);
             if (palette.LayerOn(category)) {
@@ -141,7 +142,7 @@ uint8_t CC_FASTCALL S4R_GfxIconGet(unsigned key)
 int CC_FASTCALL S4R_GfxOwnerId(int cell)
 {
     const unsigned slot = ::game::map::Landscape::Get().OwnerSlot(cell);
-    return ::game::PlayerTable::Get().Field(slot, 0x10) + 1;
+    return static_cast<int>(::game::CPlayerManager::Info(slot).colour) + 1;
 }
 
 /* ------------------------------------------------------------------------ */

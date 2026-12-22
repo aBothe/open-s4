@@ -11,4 +11,7 @@ namespace util {
 using SUShortVector = msvc6::Vector<uint16_t>;
 }
 
+/* 0x41E3F0 (thiscall, pos, count and value as stack arguments, ret 0xC): the fill insert, see SUShortVector.cpp */
+void CC_THISCALL S4R_SUShortVector_InsertN(util::SUShortVector *self, uint16_t *pos, uint32_t count, const uint16_t *value);
+
 #endif

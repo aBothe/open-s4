@@ -9,12 +9,12 @@
 #include "game/animals/CLandAnimal.hpp"
 #include "game/animals/AnimalKind.hpp"
 #include "game/animals/CAnimalManager.hpp"
+#include "game/CLogic.hpp"
+#include "game/map/Landscape.hpp"
 
 namespace game {
 namespace animals {
 
-#define LIFE_CELL_FLAGS  GAME_VAR(uint8_t *, 0x00681CF0)   /* the cell flags: bit 0x04 = marked */
-#define LIFE_LOGIC       GAME_VAR(void *, 0x00A32A28)       /* the logic object; its +0x24 sub-object gets the message */
 
 /* the lifecycle's random roll: the lower bound of the move-by-state branch (0x4CCC of 0x10000) and the upper one (0xB333) */
 #define LIFE_ROLL_LOW    0x4CCC
@@ -25,7 +25,7 @@ namespace animals {
 /* the message of a removed animal (type 0x40, subtype 0x45, the position, three zeros) to the logic object's sub-object */
 static void LifeSendRemoved(game::map::MapPosition pos)
 {
-    void *logic = LIFE_LOGIC;
+    void *logic = game::simulation::CLogic::Current();
     void *sub = *(void **)((uint8_t *)logic + 0x24);
     int x = pos.X();
     int y = pos.Y();
@@ -42,8 +42,8 @@ void CLandAnimal::Lifecycle()
     }
 
     unsigned cell = EncodedToCell(pos);
-    bool marked = (LIFE_CELL_FLAGS[cell] & 4) != 0;
-    uint16_t kindWord = word0C;
+    bool marked = (game::map::Landscape::Get().CellFlags()[cell] & 4) != 0;
+    uint16_t kindWord = this->type;
     bool typeB = (kindWord == 2 || kindWord == 3);
 
     /* the counter of the time (+0x94): the marked cell resets it for the type-A animals, the unmarked for the type B */

@@ -4,7 +4,7 @@
    slot takes the position for 0x1A4 ticks and the event 0x992 is sent to the local player through 0x4F5E80, which is not rebuilt and is
    called at its original address (the boundary). Its caller is slot 6 of CTowerSoldier, which is not rebuilt.
    Checked: checkrets 0 mismatches; romans1 identical; random-map runs through. Not logged in a test run. */
-#include "game/PlayerTable.hpp"
+#include "game/CPlayerManager.hpp"
 #include "s4.h"
 #include "game/CTextMsgHandler.hpp"
 #include "game/AlertSlots.hpp"
@@ -17,7 +17,7 @@ namespace simulation {
 /* the current tick: the game clock (the dword at +0x20 of the object at 0xA32A04) */
 int AlertSlots::CurrentTick()
 {
-    return CGameClock::Tick();
+    return CGameClock::Instance().GetTick();
 }
 
 /* 0x487F00: an active slot within RANGE of (x, y) (the hex distance of the differences) */
@@ -71,7 +71,7 @@ void AlertSlots::Add(int x, int y)
     slot.x = x;
     slot.y = y;
 
-    const int player = ::game::PlayerTable::Get().LocalPlayer();
+    const int player = ::game::CPlayerManager::LocalPlayer();
     ::game::CTextMsgHandler::ShowMessageAt(EVENT_ALERT, player, x, y);
 }
 

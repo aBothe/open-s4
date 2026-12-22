@@ -12,6 +12,8 @@
 #include "game/objects/ObjectBase.hpp"
 #include "game/roles/RoleConstants.hpp"
 
+using game::simulation::ObjectFlags;
+
 using game::simulation::CObjectList;
 
 /* game globals and the original functions still called (their stack cleanup as in the disassembly) */
@@ -31,7 +33,7 @@ namespace {
 uint8_t *SmallTempleEntryFor(game::simulation::ObjectBase *obj)
 {
     unsigned kind = obj->byte20 & 0xF;
-    unsigned y = 83 * kind + obj->word0C;
+    unsigned y = 83 * kind + obj->type;
     return BuildingTypeEntry(y);
 }
 
@@ -83,9 +85,9 @@ void CSmallTempleRole::SetFlag10(int unused, bool on)
     (void)unused;
     game::simulation::ObjectBase *target = CObjectList::Instance()[word17C];
     if (on)
-        target->field14 |= 0x10;
+        target->AddFlag(ObjectFlags::Marked);
     else
-        target->field14 &= ~0x10;
+        target->RemoveFlag(ObjectFlags::Marked);
 }
 
 /* 0x4257F0 (thiscall, no arguments; ret 0; returns true): virtual slot 10 */

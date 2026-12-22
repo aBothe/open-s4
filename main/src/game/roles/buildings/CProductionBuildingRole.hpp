@@ -75,11 +75,14 @@ public:
     void    *typeEntry;     /* +0x178: the building type's entry of the table at 0x68CFB0 (848 bytes), set by SetType */
     uint8_t  workA;         /* +0x17C: a counter of the production (named after the dump; the slot 6 resets it) */
     uint8_t  workB;         /* +0x17D: a second counter (the slot 6 resets it) */
-    char     pad17E[0x184 - 0x17E];
+    char     pad17E[0x180 - 0x17E];
+    uint8_t  byte180;       /* +0x180: the role factory stores the high byte of the role pointer (not read by the rebuilt code) */
+    char     pad181[0x184 - 0x181];
     uint16_t *listA;        /* +0x184: the first list of object ids (words): begin */
     uint16_t *listAEnd;     /* +0x188: the end of the first list */
     uint16_t *listACap;     /* +0x18C: the end of the first list's storage */
-    char     pad190[0x194 - 0x190];
+    uint8_t  byte190;       /* +0x190: as byte180 */
+    char     pad191[0x194 - 0x191];
     uint16_t *listB;        /* +0x194: the second list of object ids (words): begin */
     uint16_t *listBEnd;     /* +0x198: the end of the second list */
     uint16_t *listBCap;     /* +0x19C: the end of the second list's storage */

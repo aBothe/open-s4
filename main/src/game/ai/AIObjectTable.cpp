@@ -2,7 +2,7 @@
  * @file AIObjectTable.cpp
  * @brief the AI's object table: the packed position of an object by id (namespace game::ai)
  * @details
- *   0x5082E0 (cdecl): the table at 0x738A4C holds a pointer per id; the packed position is the dword at +0x18 of the object.
+ *   0x5082E0 (cdecl): CObjectList holds a pointer per id; the packed position is the dword at +0x18 of the object.
  *   ObjectDword4 (0x508230, cdecl): 0 when the id is not positive or the object is missing, else the dword at +4 of the object.
  *   ObjectWordC (0x5082C0, the word at +0xC) and ObjectListKindIs11 (0x508940, the list's byte at +0xC is 0x11) serve the Geologists tick (0x505810) and the Pioneers tick (0x5061A0).
  *   ObjectFlag24Or25 (0x5082F0) and ObjectFlag25 (0x508310): bits 24 and 25 of field14 (+0x14); false for no object. ObjectFlag24Or25AndSerial (0x508330) adds a serial check (+0x04 equals the argument); it is the test of CAIAgentAttack::CheckTarget.
@@ -19,6 +19,8 @@
  * AIObjectTable.cpp - the packed position reader of the AI's object table (AIObjectTable.hpp). A leaf: it reads the table
  * and the object, with no call and no check (the original has none either).
  */
+#include "game/EntityTaskNode.hpp"
+#include "game/objects/MovingEntity.hpp"
 #include "s4.h"
 #include "game/ai/AIObjectTable.hpp"
 #include "game/CObjectList.hpp"
@@ -28,6 +30,8 @@
 #include "game/CEntityEvent.hpp"
 #include "game/EntityConstants.hpp"
 
+using game::simulation::ObjectFlags;
+
 using game::simulation::CObjectList;
 
 namespace game::ai {
@@ -35,15 +39,14 @@ namespace game::ai {
 /* 0x5082C0 (cdecl): the word at +0xC of the object */
 uint32_t ObjectWordC(uint32_t id)
 {
-    return CObjectList::Instance()[id]->word0C;
+    return CObjectList::Instance()[id]->type;
 }
 
-/* 0x508940 (cdecl): the object's list pointer (+0x5C), its byte at +0xC is 0x11 */
+/* 0x508940 (cdecl): the type of the task the entity is on (MovingEntity::task) is 0x11 */
 uint32_t ObjectListKindIs11(uint32_t id)
 {
-    const uint8_t *object = reinterpret_cast<const uint8_t *>(CObjectList::Instance()[id]);
-    const uint8_t *list = *reinterpret_cast<const uint8_t *const *>(object + 0x5C);
-    return list[0x0C] == 0x11 ? 1 : 0;
+    const auto *object = static_cast<const game::simulation::MovingEntity *>(CObjectList::Instance()[id]);
+    return object->task->record.type == 0x11 ? 1 : 0;
 }
 
 /* 0x508230 (cdecl, one id): 0 when the id is not positive or the object is missing, else the dword at +4 of the object */
@@ -51,10 +54,10 @@ uint32_t ObjectDword4(int32_t id)
 {
     if (id <= 0)
         return 0;
-    const uint8_t *object = reinterpret_cast<const uint8_t *>(CObjectList::Instance()[static_cast<uint32_t>(id)]);
+    const game::simulation::ObjectBase *object = CObjectList::Instance()[static_cast<uint32_t>(id)];
     if (!object)
         return 0;
-    return *reinterpret_cast<const uint32_t *>(object + 4);
+    return static_cast<uint32_t>(object->serial);
 }
 
 /* 0x5082F0 (cdecl, one id, plain ret): the object exists and field14 has bit 24 or 25 set */
@@ -63,7 +66,7 @@ bool ObjectFlag24Or25(uint32_t id)
     const game::simulation::ObjectBase *object = CObjectList::Instance()[id];
     if (!object)
         return false;
-    return (static_cast<uint32_t>(object->field14) & 0x3000000u) != 0;
+    return object->HasFlag(ObjectFlags::Bit24 | ObjectFlags::Bit25);
 }
 
 /* 0x508310 (cdecl, one id, plain ret): bit 25 of field14; no object gives false */
@@ -72,7 +75,7 @@ bool ObjectFlag25(uint32_t id)
     const game::simulation::ObjectBase *object = CObjectList::Instance()[id];
     if (!object)
         return false;
-    return ((static_cast<uint32_t>(object->field14) >> 25) & 1u) != 0;
+    return object->HasFlag(ObjectFlags::Bit25);
 }
 
 /* 0x5083A0 (cdecl, one id): the high nibble of the byte at +0x20 */
@@ -84,13 +87,13 @@ uint32_t ObjectByte20HighNibble(uint32_t id)
 /* 0x5083C0 (cdecl, two arguments): field14 |= bits */
 void ObjectSetField14Bits(uint32_t id, uint32_t bits)
 {
-    CObjectList::Instance()[id]->field14 |= static_cast<int>(bits);
+    CObjectList::Instance()[id]->AddFlag(static_cast<ObjectFlags>(bits));
 }
 
 /* 0x5083E0 (cdecl, two arguments): field14 &= ~bits */
 void ObjectClearField14Bits(uint32_t id, uint32_t bits)
 {
-    CObjectList::Instance()[id]->field14 &= static_cast<int>(~bits);
+    CObjectList::Instance()[id]->RemoveFlag(static_cast<ObjectFlags>(bits));
 }
 
 /* 0x508330 (cdecl, two arguments): the object exists, field14 has bit 24 or 25, and the serial (+0x04) equals serial */
@@ -99,7 +102,7 @@ bool ObjectFlag24Or25AndSerial(uint32_t id, uint32_t serial)
     auto object = CObjectList::Instance()[id];
     if (object == nullptr)
         return false;
-    return (static_cast<uint32_t>(object->field14) & 0x3000000u) != 0 && static_cast<uint32_t>(object->serial) == serial;
+    return object->HasFlag(ObjectFlags::Bit24 | ObjectFlags::Bit25) && static_cast<uint32_t>(object->serial) == serial;
 }
 
 /* 0x5082E0 (cdecl) */
@@ -111,15 +114,15 @@ game::map::MapPosition ObjectPackedPosition(uint32_t id)
 /* 0x5084C0 (cdecl, one id): the kind nibble, the low 4 bits of field14 (+0x14) of the object */
 uint32_t ObjectKindNibble(uint32_t id)
 {
-    return static_cast<uint32_t>(CObjectList::Instance()[id]->field14) & 0xFu;
+    return CObjectList::Instance()[id]->FlagClass();
 }
 
 /* 0x5084E0 (cdecl, four arguments): see the header */
 void ObjectTypePosition(uint32_t id, uint32_t *type, int32_t *x, int32_t *y)
 {
     auto object = CObjectList::Instance()[id];
-    *type = static_cast<uint32_t>(object->field14) & 0xFu;
-    const uint32_t dword18 = *reinterpret_cast<const uint32_t *>(reinterpret_cast<const uint8_t *>(object) + 0x18);
+    *type = object->FlagClass();
+    const uint32_t dword18 = static_cast<uint32_t>(static_cast<int>(object->pos));
     *x = static_cast<int32_t>(dword18 & 0xFFFFu);
     *y = static_cast<int32_t>(dword18) >> 16;
 }
@@ -130,7 +133,7 @@ uint32_t BuildingWord2AOrZero(uint32_t id)
     const game::simulation::ObjectBase *object = CObjectList::Instance()[id];
     if (!object || object->kind != game::simulation::ObjectKind::Building)
         return 0;
-    return *reinterpret_cast<const uint16_t *>(reinterpret_cast<const uint8_t *>(object) + 0x2A);
+    return static_cast<const game::simulation::CBuilding *>(object)->nextInList;
 }
 
 /* 0x5089C0 (cdecl, two arguments: the id and the sector, plain ret): a building (kind 8) with bit 25 of field14 set, whose cell's
@@ -153,15 +156,15 @@ bool ObjectKindNibbleFlagged(uint32_t id, uint32_t kind)
     const game::simulation::ObjectBase *object = CObjectList::Instance()[id];
     if (!object)
         return false;
-    const uint32_t field14 = static_cast<uint32_t>(object->field14);
-    return (field14 & 0xFu) == kind && (field14 & 0x3000000u) != 0;
+    const ObjectFlags field14 = object->flags;
+    return (Bits(field14 & ObjectFlags::ClassMask)) == kind && Any(field14 & (ObjectFlags::Bit24 | ObjectFlags::Bit25));
 }
 
 /* 0x508390 (cdecl, one id, plain ret): field14 of the object */
-uint32_t ObjectField14(uint32_t id)
+ObjectFlags ObjectField14(uint32_t id)
 {
     /* bug of the original kept: no check of the object pointer; an empty id reads field14 from address 0x14 (see BUGS.md) */
-    return static_cast<uint32_t>(CObjectList::Instance()[id]->field14);
+    return CObjectList::Instance()[id]->flags;
 }
 
 /* the original's __RTDynamicCast import and the type descriptors of 0x5085F0: the object table entry, cast from IEntity
@@ -204,7 +207,7 @@ taskforce::CAITaskForceMember *AttachRecord(uint32_t id, uint32_t flag)
     game::simulation::ObjectBase *object = CObjectList::Instance()[id];
     if (object == nullptr)
         return nullptr;
-    if ((flag & 1u) != 0 && object->aiMember == nullptr && (static_cast<uint32_t>(object->field14) & 0x3000000u) != 0) {
+    if ((flag & 1u) != 0 && object->aiMember == nullptr && object->HasFlag(ObjectFlags::Bit24 | ObjectFlags::Bit25)) {
         auto *record = static_cast<taskforce::CAITaskForceMember *>(game_new(sizeof(taskforce::CAITaskForceMember)));
         if (record != nullptr) {
             for (uint32_t i = 0; i < sizeof(*record); ++i)
@@ -250,7 +253,7 @@ bool CC_CDECL S4R_AIObjectTable_KindNibbleFlagged(uint32_t id, uint32_t kind)
 
 uint32_t CC_CDECL S4R_AIObjectTable_Field14(uint32_t id)
 {
-    return game::ai::ObjectField14(id);
+    return Bits(game::ai::ObjectField14(id));
 }
 
 uint32_t CC_CDECL S4R_AIObjectTable_WordC(uint32_t id)
@@ -316,12 +319,12 @@ game::ai::taskforce::CAITaskForceMember *CC_CDECL S4R_AIObjectTable_AttachRecord
 }
 
 /* 0x508AB0 (cdecl, one argument, plain ret): the dword at +0x4C of object id when its type byte (+0xA) is 8, else -1 (also -1
- * for an empty id). Read straight from the object table at 0x738A4C. */
+ * for an empty id). Read straight from CObjectList. */
 uint32_t CC_CDECL S4R_AIObjectTable_Dword4C_508AB0(uint32_t id)
 {
-    const uint8_t *obj = *reinterpret_cast<const uint8_t *const *>(0x00738A4C + 4 * id);
-    if (obj == nullptr || obj[0xA] != 8)
+    const game::simulation::ObjectBase *obj = game::simulation::CObjectList::Instance()[id];
+    if (obj == nullptr || obj->kind != game::simulation::ObjectKind::Building)
         return 0xFFFFFFFFu;
-    return *reinterpret_cast<const uint32_t *>(obj + 0x4C);
+    return static_cast<uint32_t>(static_cast<const game::simulation::CBuilding *>(obj)->point4C);
 }
 

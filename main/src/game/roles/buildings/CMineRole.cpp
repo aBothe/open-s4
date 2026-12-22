@@ -11,6 +11,11 @@
 #include "game/roles/buildings/CMineRole.hpp"
 #include "game/roles/buildings/BuildingTypeTable.hpp"
 #include "game/roles/buildings/BuildingConstants.hpp"
+#include "game/objects/CPile.hpp"
+#include "resources/CGfxManager.hpp"
+#include "game/CPlayerManager.hpp"
+
+using game::simulation::ObjectFlags;
 
 using game::simulation::CObjectList;
 
@@ -18,8 +23,6 @@ using game::simulation::CObjectList;
 #define MINE_TYPE_ID          GAME_VAR(int, 0x00629218)   /* the role's type id (slot 0) */
 #define MINE_KIND             7                            /* the constant of slot 28 (its meaning is not known) */
 #define MINE_TASK_10          0x10                         /* the task given to the owner (slot 17) */
-#define MINE_GFX()            static_cast<::resources::CGfxManager *>(GAME_VAR(void *, 0x00A32A1C))  /* the graphics manager */
-#define MINE_OWNER_FLAG       0x20000000                   /* the owner's flag that skips the task (slot 17) */
 
 
 /* the hook thunks end in their own ret N: no tail jump (tools\checkrets.py cannot follow a jump) */
@@ -72,7 +75,7 @@ void CMineRole::SetTableEntry(game::simulation::ObjectBase *object)
     if (object == nullptr)
         return;
     uint32_t kindPart = (uint32_t)(object->byte20 & 0xF);
-    uint32_t index = kindPart * kBuildingTypeKindStep + object->word0C;
+    uint32_t index = kindPart * kBuildingTypeKindStep + object->type;
     tableEntry = BuildingTypeEntry(index);
 }
 
@@ -101,22 +104,13 @@ int CMineRole::ReturnZero(int unused)
    record (0x41A2A0) at out+0x218 when its byte +0x49 is 1; then the listed ids (+0x18C to +0x190), one record each. */
 void CMineRole::Slot5(game::simulation::ObjectBase *obj, uintptr_t *out)
 {
-    void **vt = *reinterpret_cast<void ***>(this);
-    ((void (CC_THISCALL *)(void *, void *))vt[4])(this, obj);
-    GetBuildingImage(MINE_GFX(), out, obj->byte20 & 0xF, obj->word0C, 1, &jobs[0]);
-    const uint32_t group = obj->byte20 >> 4;
-    reinterpret_cast<uint8_t *>(out)[0x2CB] = static_cast<uint8_t>(*reinterpret_cast<const uint32_t *>(0x007D19C4u + group * 48u));
-    ((void (CC_THISCALL *)(void *, void *, uint32_t))0x00429930)(this, out, group);
-    if (byte1D == 1) {
-        game::simulation::ObjectBase *target = reinterpret_cast<game::simulation::ObjectBase **>(0x00738A4C)[targetId];
-        ((void (CC_THISCALL *)(void *, void *))0x004544B0)(target, reinterpret_cast<uint8_t *>(out) + 0xC8);
-    }
+    DrawBuilding(obj, out);
+    const uint32_t player = obj->byte20 >> 4;
+    StorePlayerColour(out, player);
+    StoreBaseImages(out, player);
+    StoreTargetImage(reinterpret_cast<uint8_t *>(out) + 0xC8);
     uint8_t *record = reinterpret_cast<uint8_t *>(out) + 0x218;
-    game::simulation::ObjectBase *found = reinterpret_cast<game::simulation::ObjectBase **>(0x00738A4C)[word17E];
-    if (reinterpret_cast<const uint8_t *>(found)[0x49] == 1) {
-        ((void (CC_STDCALL *)(void *))0x0041A2A0)(record);
-        record += 0x10;
-    }
+    AddObjectRecord(word17E, record);
     AddListedRecords(idsBegin, idsEnd, record);
 }
 
@@ -128,7 +122,7 @@ void CMineRole::NoOp23(int a, int b)
 void CMineRole::EnsureOwnerTask(int unused)
 {
     game::simulation::ObjectBase *owner = CObjectList::Instance()[ownerId];
-    if ((owner->field14 & MINE_OWNER_FLAG) == 0)
+    if (owner->HasNoFlag(ObjectFlags::OnUpdateList))
         owner->RegisterForLogicUpdate(MINE_TASK_10);
 }
 

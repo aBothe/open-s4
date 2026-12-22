@@ -1,7 +1,7 @@
 /* game/roles/piles/CBuildingSitePileRole.cpp - CBuildingSitePileRole (CBuildingSitePileRole.hpp): 0x4196D0 (TypeId), 0x4197A0
    (slot 2), 0x419740 (slot 9, Attach), 0x419760 (slot 16), 0x419780 (slot 17), 0x4196E0 (slot 19, the scalar deleting destructor).
    Not rebuilt yet (original code): the save (slot 1, 0x419710).
-   The object table 0x738A4C, the pile helpers 0x41A690, 0x41A790 and 0x41AA50 and the original 0x420300 are the original's. */
+   CObjectList, the pile helpers 0x41A690, 0x41A790 and 0x41AA50 and the original 0x420300 are the original's. */
 #include "s4.h"
 #include "game/EntityConstants.hpp"
 #include "game/roles/piles/CBuildingSitePileRole.hpp"

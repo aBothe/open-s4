@@ -15,6 +15,8 @@
 #include "game/jobs/CJobGate.hpp"
 #include "game/CObjectList.hpp"
 
+using game::simulation::ObjectFlags;
+
 using game::simulation::CObjectList;
 
 namespace game::jobs {
@@ -48,7 +50,7 @@ bool CJobGate::Assign(unsigned index)
         return false;
 
     const unsigned kind = (unsigned)(uint8_t)obj->kind;
-    if (!CanAdd(kind, obj->word0C))
+    if (!CanAdd(kind, obj->type))
         return false;
 
     /* the settler (kind 1) or the vehicle (kind 2 or 4) of the entry; any other kind is refused */
@@ -60,7 +62,7 @@ bool CJobGate::Assign(unsigned index)
     /* the record: kind, word, weight 1, the index, the rest 0 */
     CJobRecord rec;
     rec.kind     = (int32_t)kind;
-    rec.word     = (int32_t)obj->word0C;
+    rec.word     = (int32_t)obj->type;
     rec.weight   = 1;
     rec.index    = index;
     rec.reserved = 0;
@@ -82,11 +84,11 @@ bool CJobGate::Assign(unsigned index)
         game::roles::GoalTable::SendOwnGoal(settler);
         ((void (CC_THISCALL *)(void *))VFUNC(settler, 14))(settler);   /* UnregisterAndHold, the subclass's slot */
         settler->UnregisterFromLogicUpdate();
-        settler->field14 = (int)((uint32_t)settler->field14 & 0xFFFFDEFFu);
+        settler->RemoveFlag(ObjectFlags::Visible | ObjectFlags::Selectable);
     } else {
         vehicle->UnregisterUnlessHeld();
         vehicle->UnregisterFromLogicUpdate();
-        vehicle->field14 = (int)((uint32_t)vehicle->field14 & 0xFFFFDEFFu);
+        vehicle->RemoveFlag(ObjectFlags::Visible | ObjectFlags::Selectable);
     }
     return true;
 }

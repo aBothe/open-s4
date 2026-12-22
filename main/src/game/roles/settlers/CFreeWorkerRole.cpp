@@ -36,10 +36,10 @@ CFreeWorkerRole *CFreeWorkerRole::Construct()
     game::roles::ISettlerRole::Construct();
     *(void **)this = (void *)0x005C715C;
     byte2C = 0;
-    *((uint8_t *)this + 0x2D) = 0;
-    *(uint16_t *)((uint8_t *)this + 0x2E) = 0;
-    *(uint32_t *)((uint8_t *)this + 0x30) = 0;
-    *(uint32_t *)((uint8_t *)this + 0x34) = 0;
+    byte2D = 0;
+    word2E = 0;
+    field30 = 0;
+    field34 = 0;
     return this;
 }
 
@@ -76,7 +76,7 @@ void CFreeWorkerRole::ClearWalk(game::simulation::ObjectBase *settler)
     settler->Reregister();
     walkX = 0.0f;
     walkY = 0.0f;
-    *((uint8_t *)this + 0x2D) = 0;   /* the byte inside the base interface's walkStepX (+0x2C) */
+    byte2D = 0;   /* the byte inside the base interface's walkStepX (+0x2C) */
     byte2C = 0;
 }
 

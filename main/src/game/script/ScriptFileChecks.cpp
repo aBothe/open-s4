@@ -23,7 +23,6 @@
 #define lua_isnumber        ((int (CC_CDECL *)(int))0x005A39D0)
 #define lua_tonumber        ((double (CC_CDECL *)(int))0x005A3A50)
 
-#define BBSupportTracePrintF   ((void (CC_CDECL *)(int, const char *, ...))IAT_PTR(0x005C1064))
 
 namespace game::script {
 

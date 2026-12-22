@@ -91,6 +91,18 @@ public:
     /* 0x41A840 (thiscall, one argument: the event; ret 4; virtual slot 27). Event number 7 runs the role's slot 16 and event
        number 8 the role's slot 17, each with (role, this); then bit 31 of field14 is set. The name is a guess. */
     void HandleRoleEvent(const CEntityEvent *entityEvent);
+    /* 0x41A2A0 (thiscall, one argument: the record pointer; ret 4): the pile's 16-byte record for the drawing (four dwords). When
+       the kind is not 0, below 0x2B and the amount is not 0, the image helper 0x5865A0 (thiscall on the manager at 0xA32A1C; four
+       arguments: the record, the kind, the amount byte, the byte +0x4A; ret 0x10) writes the first two dwords; otherwise they are 0.
+       The last two dwords are the words +0x4C and +0x4E, signed. The name is a guess. */
+    void WriteImageRecord(int32_t *record);
+
+    /* 0x41A8C0 (thiscall, one argument: the object id; ret 4): the queue step of the pile. 0x41BB10 (original: thiscall on the
+       sub-record at +0x5C with the id; ret 4) takes the id out of the sub-record and returns its signed byte. A negative value
+       runs 0x41A490 (original; thiscall with -value), a positive one 0x41A420 (original; thiscall with 1). Both are not rebuilt.
+       The name is a guess. */
+    void QueueStep(int objectId);
+
     /* 0x41A900 (thiscall, one argument; ret 4; virtual slot 28): the sub-record list (+0x5C) is visited with the argument
        (game::simulation::VisitEntriesSlot20, 0x41BB60). The name is a guess. */
     void VisitSubRecordSlot20(uint32_t arg);
@@ -105,7 +117,7 @@ public:
        kind (+0x44) is not zero and below 0x2B and the amount byte (+0x45) is not zero, GfxGetObjectImage3 (0x586540, the manager
        at 0xA32A1C) fills the table with job = kind, dir = amount byte, frame = the byte at +0x4A; then the byte at +0x0A goes to
        0x732F60 and (field14 & 0x80100) == 0x100 to 0x732F62. Returns the table address. The name is a guess. */
-    void *FillUpdateRecord();
+    void *StepAndDraw();
 
     /* 0x41A500 (thiscall, one argument: the count; ret 4): adds up to count items to the pile. The room is 8 - byte47 - amountByte;
        the count is cut to it (no add when the count is not positive or the room is none), amountByte grows, CountAmount(count, 0)
@@ -219,7 +231,9 @@ void CC_THISCALL S4R_CPile_TakeAmount(game::simulation::CPile *self, int count);
 void CC_THISCALL S4R_CPile_CountAmount(game::simulation::CPile *self, int amount, int sector);
 void CC_THISCALL S4R_CPile_SetWord52OrRelease(game::simulation::CPile *self, int32_t skip, int32_t value); /* 0x41A980 */
 void CC_THISCALL S4R_CPile_HandleRoleEvent(game::simulation::CPile *self, const game::simulation::CEntityEvent *entityEvent); /* 0x41A840 */
-void *CC_THISCALL S4R_CPile_FillUpdateRecord(game::simulation::CPile *self); /* 0x41A230 (slot 5) */
+void *CC_THISCALL S4R_CPile_StepAndDraw(game::simulation::CPile *self); /* 0x41A230 (slot 5) */
 void CC_CDECL S4R_CPile_SetCellWord(unsigned cell, int id); /* 0x401C40 (ret 0) */
+void CC_THISCALL S4R_CPile_WriteImageRecord(game::simulation::CPile *self, int32_t *record); /* 0x41A2A0 (ret 4) */
+void CC_THISCALL S4R_CPile_QueueStep(game::simulation::CPile *self, int objectId); /* 0x41A8C0 (ret 4) */
 
 #endif

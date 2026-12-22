@@ -1,5 +1,5 @@
 /* game/ObjectTaskArm.hpp - the task arming and handler functions of the object dispatcher (see DispatchTaskKindA/B). The owner
-   class is not named yet, so the owner is void *. The object table is 0x738A4C (ids to objects; kind byte +0xA). */
+   class is not named yet, so the owner is void *. The object table is CObjectList (ids to objects; kind byte +0xA). */
 #pragma once
 
 #include "msvc6.h"

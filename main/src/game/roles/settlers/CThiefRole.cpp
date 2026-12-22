@@ -3,12 +3,13 @@
  * @brief CThiefRole (RTTI, vtable 0x5C98C0, role id 0x13 = THIEF), derived from ISelectableSettlerRole
  * @details
  *   `src/game/roles/settlers/CThiefRole.cpp` (with `CThiefRole.hpp`)
- *   Construct (0x45D7F0: ISelectableSettlerRole::Construct, the byte +0x30 (undefined in the original, stored as 0; BUGS.md row 138), the list sentinel at +0x34, dword +0x38 and +0x3C = 0, byte +0x40 = 0; hooked). Also hooked: ResetQueue (0x45DB70, slot 3), RandomWalk (0x45DC90, slot 6), LogicUpdate (0x45DCC0, slot 7; the states 6, 21, 22), AdjustWalkValue (0x45DE00, slot 8; the states 21, 22), CellOfOwnerTeam (0x45E660, stdcall helper of the handler; the cell's record against the owner's team), RoleId (0x45D860), Slot0Value (0x45D870), ScalarDelete (0x45D880), Assign (0x45DBD0), CreateTask (0x45DC10), Release (0x45DC40), LogicStep (0x45DE70), QueueStep (0x45E160). HandleEvent (0x45E190, slot 14: the jump table on the event type 7, 9, 17, 24, 25; the others logged; the goal sends through GoalTable::Send and SendOwnGoal). Load (0x45D900, the loader constructor: the base load 0x452CC0, the byte +0x30 from the stream argument's stack slot (BUGS.md row 140), the list sentinel and one node per entry read through the persistence registry 0x4088D0 and the RTTI cast 0x5B03B0 (cdecl, five arguments), the version (1 only; else the settler exception 0x5B0280 through ThrowSettlerLoadError), the carry +0x40 and the byte +0x0C as 16-bit values). Not reproduced: the EH frame of 0x45D900 (its handler only restores the chain). Original: slot 1 (the dump 0x45DA60); the helpers 0x452FF0, 0x458C10, 0x41A8C0, 0x470C70 (the helper 0x452E80 is rebuilt, see CEventHelper.cpp), 0x526010, 0x41B6F0, the trace 0x4F69B0 and the manager/AI vtable calls are called as original. Also hooked: RemoveId (0x4AF230, the thief's TailCall calls it, see game/CSelection.cpp). Checked: checkrets 2144 hooks, 0 mismatches; seed trace dark-test (`1-dark-test.map`) 6/6 IDENTICAL with the thief hooks skipped and on (the dark-test may not reach the handler, so HandleEvent and CellOfOwnerTeam are not confirmed in a game run).
+ *   Construct (0x45D7F0: ISelectableSettlerRole::Construct, the byte +0x30 (undefined in the original, stored as 0; BUGS.md row 138), the list sentinel at +0x34, dword +0x38 and +0x3C = 0, byte +0x40 = 0; hooked). Also hooked: ResetQueue (0x45DB70, slot 3), RandomWalk (0x45DC90, slot 6), LogicUpdate (0x45DCC0, slot 7; the states 6, 21, 22), AdjustWalkValue (0x45DE00, slot 8; the states 21, 22), CellOfOwnerTeam (0x45E660, stdcall helper of the handler; the cell's record against the owner's team), RoleId (0x45D860), Slot0Value (0x45D870), ScalarDelete (0x45D880), Assign (0x45DBD0), CreateTask (0x45DC10), Release (0x45DC40), LogicStep (0x45DE70), QueueStep (0x45E160). HandleEvent (0x45E190, slot 14: the jump table on the event type 7, 9, 17, 24, 25; the others logged; the goal sends through GoalTable::Send and SendOwnGoal). Load (0x45D900, the loader constructor: the base load 0x452CC0, the byte +0x30 from the stream argument's stack slot (BUGS.md row 140), the list sentinel and one node per entry read through the persistence registry 0x4088D0 and the RTTI cast 0x5B03B0 (cdecl, five arguments), the version (1 only; else the settler exception 0x5B0280 through ThrowSettlerLoadError), the carry +0x40 and the byte +0x0C as 16-bit values). Not reproduced: the EH frame of 0x45D900 (its handler only restores the chain). Original: slot 1 (the dump 0x45DA60); the helpers 0x452FF0, 0x458C10, 0x41A8C0, 0x470C70 (the helper 0x452E80 is rebuilt, see CEventHelper.cpp), 0x526010, 0x41B6F0, the trace 0x4F69B0 and the manager/AI vtable calls are called as original. Also hooked: RemoveId (0x4AF230, the thief's TailCall calls it, see CInputProcessor_Selection.cpp). Checked: checkrets 2144 hooks, 0 mismatches; seed trace dark-test (`1-dark-test.map`) 6/6 IDENTICAL with the thief hooks skipped and on (the dark-test may not reach the handler, so HandleEvent and CellOfOwnerTeam are not confirmed in a game run).
  */
 
 /* CThiefRole.cpp - CThiefRole (CThiefRole.hpp): 0x45D7F0 (Construct), 0x45E160 (QueueStep, slot 9), 0x45DE70 (LogicStep, slot 10),
    0x45DC40 (Release, slot 16), 0x45DBD0 (Assign, slot 11), 0x45DC10 (CreateTask, slot 5), 0x45D880 (ScalarDelete, slot 2),
    0x45D870 (Slot0Value, slot 0), 0x45D860 (RoleId, slot 18) */
+#include "game/objects/CPile.hpp"
 #include "game/map/TileRecord.hpp"
 #include "game/map/Landscape.hpp"
 #include "s4.h"
@@ -19,7 +20,7 @@
 #include "game/CPersistenceRegistry.hpp"
 #include "game/animals/CAnimal.hpp"
 #include "game/roles/GoalTable.hpp"
-#include "game/CSelection.hpp"
+#include "CInputProcessor.hpp"
 #include "game/roles/CEventHelper.hpp"
 #include "game/CSettlers.hpp"
 #include "game/ai/CAIMain.hpp"
@@ -41,6 +42,10 @@
 #include "game/EntityAction.hpp"
 #include "game/EntityTaskList.hpp"
 #include "game/roles/piles/PileConstants.hpp"
+#include "game/CGameType.hpp"
+#include "game/CPlayerManager.hpp"
+
+using game::simulation::ObjectFlags;
 
 using game::simulation::CObjectList;
 
@@ -59,7 +64,6 @@ using game::simulation::CObjectList;
 /* original functions still called (their calling convention and stack cleanup as in the disassembly) */
 #define ORIG_45E4F0      ((uint8_t (CC_THISCALL *)(void *, game::simulation::ObjectBase *))0x0045E4F0)       /* ret 4: the carry check */
 #define ORIG_452FF0(s)   ((uint32_t (CC_STDCALL *)(void *))0x00452FF0)(s)                                    /* stdcall, one argument: the random interval of the settler (not identified) */
-#define ORIG_41A8C0(obj, a) ((void (CC_THISCALL *)(void *, int))0x0041A8C0)(obj, a)                         /* thiscall (ecx = obj), one argument, ret 4: the object's release of the carry (not identified) */
 
 #define TEXT_TAKEJOB_UNKNOWN ((const char *)0x0062C068)   /* "ThiefRole - TakeJob unknown task" */
 #define TEXT_LOGICUPDATE_WRONG ((const char *)0x0062C040) /* "Thief role wrong task in LogicUpdate" */
@@ -179,7 +183,7 @@ void CThiefRole::ResetQueue(game::simulation::ObjectBase *settler)
    settler-role base step 0x458C10 runs. */
 void CThiefRole::RandomWalk(game::simulation::ObjectBase *settler)
 {
-    uint32_t tick = static_cast<uint32_t>(*GAME_VAR(int *, 0x00A326C0));
+    uint32_t tick = static_cast<uint32_t>(*reinterpret_cast<int *>(game::CGameType::Current()));
     if (tick >= static_cast<uint32_t>(count3C))
         count3C = static_cast<int>(ORIG_452FF0(settler) + tick);
     S4R_CShamanRole_StepTarget(reinterpret_cast<game::roles::settlers::CShamanRole *>(this), settler); /* 0x458C10: the settler-role step (slot 6) */
@@ -295,7 +299,7 @@ void CThiefRole::LogicStep(game::simulation::ObjectBase *settler)
     case THIEF_STATE_WALK: {
         /* 0x45DF7D: a settler with the flag 0x20 walks to the target like the priest's state 7; otherwise the
            carry walk runs while 0x45E4F0 allows it, else the state goes to 0x11 */
-        if ((settler->field14 & 0x20) != 0) {
+        if (settler->HasFlag(ObjectFlags::Bit5)) {
             MovingOf(settler).frame = 1;
             if (stepX > 0 || stepY > 0)
                 game::roles::ISettlerRole::SetTargetPos(settler, stepX, stepY);
@@ -430,7 +434,7 @@ void CThiefRole::LogicUpdate(game::simulation::ObjectBase *settler)
         }
         game::simulation::ObjectBase *obj = CObjectList::Instance()[word14];
         carry40 = ((uint8_t (CC_THISCALL *)(void *))VFUNC(obj, 15))(obj);   /* slot 15 (0x3C) of the object */
-        ORIG_41A8C0(CObjectList::Instance()[word14], (int)MovingOf(settler).id);
+        static_cast<game::simulation::CPile *>(CObjectList::Instance()[word14])->QueueStep((int)MovingOf(settler).id); /* 0x41A8C0 */
         S4R_ObjectBase_RegisterForLogicUpdate(reinterpret_cast<game::simulation::ObjectBase *>(settler), half);
         entity = carry40;
         return;
@@ -477,9 +481,9 @@ bool CThiefRole::CellOfOwnerTeam(game::simulation::ObjectBase *settler, game::ma
     int x = pos.X();
     int y = pos.Y();
     int cell = y * width + x;
-    uint16_t record = PILE_CELL_IDS[cell];
+    uint16_t record = game::map::Landscape::Get().TileIds()[cell];
     uint32_t owner = static_cast<uint8_t>(settler->byte20) >> 4;
-    int team = GAME_VAR(const int *, 0x008076DC)[owner];
+    int team = game::CPlayerManager::Team(owner);
     return static_cast<int>(::game::map::TileRecord::At(record).OwningPlayer()) == team;
 }
 
@@ -618,10 +622,10 @@ void ReportCall(uint16_t id, int x, int y)
     game::simulation::CSettlers::Instance().Report(id, x, y); /* 0x455660, rebuilt in game/CSettlers.cpp */
 }
 
-/* 0x4AF230 (thiscall on ROLE_TAIL_OBJECT, one argument: the settler's id; ret 4) */
+/* 0x4AF230 (thiscall on the selection object, one argument: the settler's id; ret 4) */
 void TailCall(uint16_t id)
 {
-    S4R_CSelection_RemoveId(game::CSelection::Instance(), id); /* 0x4AF230, rebuilt in game/CSelection.cpp */
+    game::CInputProcessor::Instance().RemoveId(id); /* 0x4AF230, rebuilt in CInputProcessor_Selection.cpp */
 }
 
 /* the AI manager's virtual call at slot 0x2C (11): (event type, owner, the settler's id, the value); the original pushes
@@ -652,7 +656,7 @@ void CaseType9(game::simulation::ObjectBase *settler)
 /* any other event (the default of the jump table, 0x45E48F): logged unless the settler's flag 0x20000000 is set */
 void UnknownEvent(game::simulation::ObjectBase *settler, uint32_t type)
 {
-    if ((settler->field14 & 0x20000000) != 0) {
+    if (settler->HasFlag(ObjectFlags::OnUpdateList)) {
         return;
     }
     S4R_Trace("ConvertEventIntoGoal ThiefRole - unknown event %u", type);
@@ -702,7 +706,8 @@ void CThiefRole_Event25(CThiefRole *self, game::simulation::ObjectBase *settler,
 {
     ReportCall(settler->id, static_cast<int>(ev->entity & 0xFFFF), static_cast<int>(ev->entity) >> 16);
     ReregisterWalk(settler);
-    settler->field14 = (settler->field14 & ~0x8000) | 0x2100;
+    settler->RemoveFlag(ObjectFlags::Held);
+    settler->AddFlag(ObjectFlags::Visible | ObjectFlags::Selectable);
     game::roles::GoalTable::SendOwnGoal(settler);
     AIEvent(0x15, OwnerOf(settler), settler->id, self->word20);
 }
@@ -710,7 +715,8 @@ void CThiefRole_Event25(CThiefRole *self, game::simulation::ObjectBase *settler,
 /* 0x45E450 (event type 7): the settler's own goal, then the AI event with the event's object */
 void CThiefRole_Event7(CThiefRole *self, game::simulation::ObjectBase *settler, RoleEvent *ev)
 {
-    settler->field14 = (settler->field14 & ~0x8000) | 0x2000;
+    settler->RemoveFlag(ObjectFlags::Held);
+    settler->AddFlag(ObjectFlags::Selectable);
     game::roles::GoalTable::SendOwnGoal(settler);
     AIEvent(0x15, OwnerOf(settler), settler->id, ev->objectId);
 }
@@ -719,23 +725,23 @@ void CThiefRole_Event7(CThiefRole *self, game::simulation::ObjectBase *settler, 
 void CThiefRole_Event24(CThiefRole *self, game::simulation::ObjectBase *settler, RoleEvent *ev)
 {
     unsigned kind = settler->byte20 & 0xF;
-    uint8_t *entry = game::roles::GoalTable::Entry(kind, settler->word0C);
+    uint8_t *entry = game::roles::GoalTable::Entry(kind, settler->type);
     game::simulation::ObjectBase *obj = CObjectList::Instance()[ev->objectId];
     int result = ((int(CC_THISCALL *)(void *, int, int))VFUNC(obj, 35))(obj, static_cast<uint8_t>(settler->kind), settler->id);
-    if (result == 0 || (settler->field14 & 0x3000000) == 0) {
-        settler->field14 |= 0x2000;
-        SendGoal(settler, settler->word0C);
+    if (result == 0 || settler->HasNoFlag(ObjectFlags::Bit24 | ObjectFlags::Bit25)) {
+        settler->AddFlag(ObjectFlags::Selectable);
+        SendGoal(settler, settler->type);
         return;
     }
     self->SetTarget(settler, result);
     ((void(CC_THISCALL *)(void *, int))VFUNC(obj, 41))(obj, settler->id);
-    settler->field14 &= ~0x2200;
+    settler->RemoveFlag(ObjectFlags::Selected | ObjectFlags::Selectable);
     void *mgr = ROLE_MANAGER_OBJ;
     ((void(CC_THISCALL *)(void *, int))VFUNC(mgr, 7))(mgr, settler->id);
     uint16_t goalWord = game::roles::GoalTable::Word(entry, 0);
     game::roles::GoalTable::Send(settler, kind, goalWord);
     unsigned owner = OwnerOf(settler);
-    if (static_cast<int>(owner) == ROLE_PLAYER) {
+    if (static_cast<int>(owner) == game::CPlayerManager::LocalPlayer()) {
         TailCall(settler->id);
     }
     AIEvent(0x12, owner, settler->id, self->word20);

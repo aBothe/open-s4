@@ -18,7 +18,6 @@
 #include "game/script/CGameScriptManager.hpp"
 #include "game/script/SLuaHolder.hpp"
 
-#define g_luaState          GAME_VAR(void *, 0x00A340E4)                                      /* the current Lua state */
 #define lua_beginblock      ((void (CC_CDECL *)(void))0x005A4460)
 #define lua_endblock        ((void (CC_CDECL *)(void))0x005A44C0)
 #define lua_getglobal       ((int (CC_CDECL *)(const char *))0x005A3870)                  /* the value of a global, as a stack index */
@@ -37,7 +36,7 @@ namespace game::script {
    table is made (as a global) when it does not exist yet */
 void CC_THISCALL S4R_LuaSetLibraryFunction(SLuaHolder *holder, const char *lib, void *fn, const char *name)
 {
-    g_luaState = holder->L;
+    holder->Select();
     lua_beginblock();
     int table = lua_getglobal(lib);
     if (lua_isnil(table)) {
@@ -55,7 +54,7 @@ void CC_THISCALL S4R_LuaSetLibraryFunction(SLuaHolder *holder, const char *lib, 
 /* 0x47f4d0 (thiscall, the library, the name, a double; ret 0x10): library[name] = value */
 void CC_THISCALL S4R_LuaSetLibraryNumber(SLuaHolder *holder, const char *lib, const char *name, double value)
 {
-    g_luaState = holder->L;
+    holder->Select();
     lua_beginblock();
     int table = lua_getglobal(lib);
     if (lua_isnil(table)) {
@@ -152,7 +151,7 @@ static unsigned LuaReadNumber(const char *lib, const char *name, double *out)
 
 void CC_CDECL S4R_LuaCheckLibraries(SLuaHolder *holder)
 {
-    g_luaState = holder->L;
+    holder->Select();
     static const char *const kLibs[] = {"Buildings", "Settlers", "Vehicles", "Dialog", "Game", "dbg"};
     bool allPresent = true;
     for (const char *lib : kLibs) {

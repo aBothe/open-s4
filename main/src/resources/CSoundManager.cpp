@@ -46,6 +46,7 @@
 #include "config/CConfigManager.hpp"
 #include "engine/IGfxEngine.hpp"
 #include "engine/IGuiEngine.hpp"
+#include "game/states/CStateGame.hpp"
 
 using io::CFileEx;
 
@@ -98,7 +99,6 @@ struct AmbientSlot {
 
 /* object at *0x66063C: vfunc 8 (x, y) is false for map positions the sound manager has to keep silent
    (presumably the fog of war of the local player) */
-#define g_pGameView        GAME_VAR(void *, 0x00A32A04) /* 0x4C60E0: zoom of the view, returned in st(0) */
 
 
 /* (int)(v * k) as the original computes it: fild, fmul with a float constant, _ftol */
@@ -330,7 +330,7 @@ void CSoundManager::CalcPosition(int x, int y, int *volume, int *pan)
                      "fadds  %[k]\n\t"
                      "calll  *%[ftol]\n\t"
                      : "=&a"(zoom)
-                     : [view] "m"(g_pGameView), [k] "m"(*kZoomBase), [ftol] "m"(kFtol)
+                     : [view] "m"(game::states::game::CStateGame::Current()), [k] "m"(*kZoomBase), [ftol] "m"(kFtol)
                      : "edx", "ecx", "st", "memory");
     *volume = MulFtol(*volume * zoom, kPercent);
     *pan    = sx * 127 / w;

@@ -17,6 +17,7 @@
 #include "resources/CGfxManager.hpp"
 #include "game/CMapHeader.hpp"
 #include "game/savegame/SaveHeader.hpp"
+#include "game/CPlayerManager.hpp"
 
 using game::CGameSettings;
 using game::CGameStateHandler;
@@ -66,7 +67,6 @@ struct __attribute__((packed)) PackedU16 { uint16_t v; };
 #define FUN_004f13f0_Query        ((bool (CC_CDECL *)(void))0x004F13F0) /* original: its result is not used here */
 #define FUN_004f1420_ResetFlags   ((void (CC_CDECL *)(void))0x004F1420) /* original: clears two flags */
 #define G_SAVE_DATA               ((void *)0x007D19AC)                  /* the 0x8C bytes read from the save */
-#define G_RACE_TABLE              ((const char *)0x007D19E4)            /* 0x30 bytes per player, the race at +0 */
 
 /* 0x4c1eb0 (cdecl, three arguments; ret 0): copy n wide characters (no terminator); returns dst, which the original leaves in eax */
 static wchar_t *CopyWide(wchar_t *dst, const wchar_t *src, unsigned n)
@@ -203,7 +203,7 @@ void CC_CDECL S4R_ReadSaveSettings(MsvcString *path, CGameSettings *gs, void *hd
     if (ok) {
         /* the race of each player from the save's data (only when the read worked) */
         for (int i = 0; i < gs->m_058; i++)
-            gs->m_race[i] = *(const int *)(G_RACE_TABLE + 0x30 * i);
+            gs->m_race[i] = game::CPlayerManager::Info(i + 1).race;
     }
     FUN_004f1420_ResetFlags();
 }
@@ -285,29 +285,29 @@ bool CC_CDECL S4R_LoadSave(MsvcString name)
     void *gs = game_new(0x4C4);
     if (gs)
         gs = new (gs) CGameSettings;
-    g_gameSettings = (char *)gs;
+    game::CGameSettings::Current() = reinterpret_cast<game::CGameSettings *>(gs);
     S4R_ReadSaveSettings(&name, (CGameSettings *)gs, &l.header);
-    *(uint8_t *)(g_gameSettings + 0x294) = 1;
+    game::CGameSettings::Current()->m_294 = 1;
 
     g_briefingSubtitle.Assign(l.header.subtitle);
 
-    if (g_pNetGame) {
-        CppDeleteObject(g_pNetGame, 0);
-        g_pNetGame = NULL;
+    if (game::net::CNetGame::Current()) {
+        CppDeleteObject(game::net::CNetGame::Current(), 0);
+        game::net::CNetGame::Current() = NULL;
     }
     void *net = game_new(0x18);
     if (net)
-        net = S4R_CNetGame_ctor((game::net::CNetGame *)net, GS_INT(0x290) == 2);
-    g_pNetGame = net;
+        net = S4R_CNetGame_ctor((game::net::CNetGame *)net, game::CGameSettings::Current()->m_gameMode == 2);
+    game::net::CNetGame::Current() = static_cast<::game::net::CNetGame *>(net);
 
-    if (GS_INT(0x290) == 2) {
+    if (game::CGameSettings::Current()->m_gameMode == 2) {
         S4R_CNetGame_Start((game::net::CNetGame *)net, 1, 0, 0, NULL);
-        *(uint8_t *)(g_gameSettings + 0x4A6) = 1;
+        game::CGameSettings::Current()->m_4a6 = 1;
         CGameStateHandler::PushStateInlined(STATE_NETGAME_LOBBY, 1);
         g_stateListChanged = 1;
         S4R_PlayGuiSound(0x41B, 0);
     } else {
-        S4R_CNetGame_Start((game::net::CNetGame *)net, 1, 1, GS_INT(0x58), NULL);
+        S4R_CNetGame_Start((game::net::CNetGame *)net, 1, 1, game::CGameSettings::Current()->m_058, NULL);
         CGameStateHandler::PushStateInlined(STATE_GAME, 0);
         g_stateListChanged = 1;
     }

@@ -16,34 +16,24 @@
 #include "game/ecosector/CEcoTripleList.hpp"
 #include "util/DwordVector.hpp"
 
+namespace game::simulation {
+class CBuilding;
+}
+
 namespace game::ecosector {
+class CEcoSector;
+
 class CEcoManager {
 public:
     /* the per-player fields slot 3 reads and writes, by offset from the object (the object's layout is not decoded): the bytes
        are indexed by the player (stride 1), the dwords by player * 4. Named here so the body has no raw offsets. */
-    static const uint32_t kActiveFlag = 0x15C;      /* byte: set to 1 when the player's state is set up, cleared by a failed check */
-    static const uint32_t kClearedByte2A8 = 0x2A8;  /* byte: cleared when the state is set up */
-    static const uint32_t kClearedByte202 = 0x202;  /* byte: cleared when the state is set up */
-    static const uint32_t kClearedByte1AF = 0x1AF;  /* byte: cleared when the state is set up */
-    static const uint32_t kDwordTable10 = 0x10;     /* dword per player: written by the helper 0x4FAEF0 (slot 3), read by 0x4FE450 (slot 3) and by slot 5 */
-    static const uint32_t kClearedDword3F68C = 0x3F68C; /* dword per player: cleared when the state is set up */
-    static const uint32_t kClearedByte255 = 0x255;      /* byte per player: cleared by ClearPlayer */
-    static const uint32_t kPlayerBlock = 0x3508C;       /* 0x80 dwords per player (stride 0x200): cleared by ClearPlayer */
     static const uint32_t kPlayerBlockStride = 0x200;
-    static const uint32_t kDwordTable3F7D8 = 0x3F7D8;   /* dwords per player: cleared by ClearPlayer */
-    static const uint32_t kDwordTable3F924 = 0x3F924;
-    static const uint32_t kDwordTable3FA70 = 0x3FA70;
-    static const uint32_t kDwordTable3FBBC = 0x3FBBC;
-    static const uint32_t kDwordTable3FD08 = 0x3FD08;
-    static const uint32_t kEntryVectorHeader = 0x3462C; /* vector header per player (stride 0x10): begin +4, end +8 */
     static const uint32_t kEntryVectorHeaderStride = 0x10;
     static const uint32_t kEntry24Size = 0x24;          /* the entries of that vector */
 
     static const uint32_t kVtable = 0x5F5264;           /* CEcoManager's vtable, written first by the destructor body */
     static const uint32_t kBaseVtable = 0x5F53BC;       /* IAIEcoManager's vtable, written last by the destructor body */
     static const uint32_t kPlayerCount = 0x53;          /* players: the per-player loops and the arrays of the destructor body */
-    static const uint32_t kSubArrayA = 0x34B5C;         /* 0x53 elements of 0x10 (dtor 0x4FBFC0) at this + 4 + 0x34B58 */
-    static const uint32_t kSubArrayC = 0x2FC;           /* 0x53 elements of 0xA10 (dtor 0x4F6BF0) at this + 4 + 0x2F8 */
     static const uint32_t kSubArrayC_Size = 0xA10;
 
     void DtorBody();                                                              /* 0x4F76C0 (the destructor body; uses this) */
@@ -124,7 +114,7 @@ public:
     /* slots 39 and 40 use this (ecx is passed to their vtable call); the object of kind 8 for an id is static */
     uint32_t Slot40(void *object, uint32_t arg2, void *vector);                                   /* 0x4F9270 (slot 40, ret 0xC) */
     uint32_t Slot39(void *object, uint32_t arg2);                                                 /* 0x4F9200 (slot 39, ret 8) */
-    static const uint8_t *KindEightObject(uint32_t id);
+    static const game::simulation::CBuilding *KindEightObject(uint32_t id);
     static uint8_t Slot43(void *object, uint32_t kind, uint32_t cellX, uint32_t cellY, int32_t *outX, int32_t *outY); /* 0x4F93F0 (slot 43, stdcall, ret 0x18) */
     static uint32_t Slot7(void *manager, uint32_t index, const void *centre, void *vector, uint32_t radius); /* 0x4F7E00 (slot 7, stdcall, ret 0x14) */
     static uint32_t Slot15(void *object, uint32_t arg2, uint32_t selector);                       /* 0x4F8890 (slot 15, ret 0xC) */
@@ -148,15 +138,10 @@ public:
     static bool Slot29(void *object, uint32_t first, uint32_t x, uint32_t y);                    /* 0x4F8CF0 (slot 29, ret 0x10): a command post, event 0x1389 */
     static int32_t Field4Of(const CEcoEntry *entry);                                /* 0x4F77A0 (slot 33, ret 4) */
     static int32_t Field8Of(const CEcoEntry *entry);                                /* 0x4FBB60 (slot 32, ret 4) */
-    static const uint32_t kField3FE58 = 0x3FE58;   /* dword of the object passed to slot 83 (its type is not named yet) */
-    static const uint32_t kField3FE5C = 0x3FE5C;   /* dword of the object passed to slot 84 (its type is not named yet) */
     static int32_t Field3FE58Of(const void *object);                                /* 0x4FBF30 (slot 83, ret 4) */
     static int32_t Field3FE5COf(const void *object);                                /* 0x4FBF40 (slot 84, ret 4) */
-    static const uint32_t kIndexField = 0x4;             /* dword at +4 of the object: an index into the table below (slots 77 and 79; not named further) */
-    static const uint32_t kEntryPointerTable = 0x7798A4; /* global table of entry pointers, indexed by kIndexField's value (4 bytes each) */
-    static const uint32_t kEntryWord20 = 0x20;           /* word read by slot 77 from the indexed entry */
-    static const uint32_t kEntryByte1E = 0x1E;           /* byte read by slot 79 from the indexed entry */
-    const uint8_t *IndexedEntry() const;                 /* the entry that kIndexField selects (shared by slots 77 and 79) */
+    static const uint32_t kIndexField = 0x4;             /* dword at +4 of the object: an index into CEcoSectorManager::slots (slots 77 and 79; not named further) */
+    const CEcoSector *IndexedEntry() const;                 /* the entry that kIndexField selects (shared by slots 77 and 79) */
     uint32_t Word20OfIndexedEntry() const;               /* 0x4FBCC0 (slot 77, ret 0) */
     uint32_t Byte1EOfIndexedEntry() const;               /* 0x4FBD10 (slot 79, ret 0) */
     static const uint32_t kEntrySetByte1E = 0x0049DB70;  /* thiscall setter (entry as ecx): stores the value clamped to 0..99 at +0x1E, returns it in eax */
@@ -165,18 +150,13 @@ public:
     uint32_t SetWord20OfIndexedEntry(int32_t value);     /* 0x4FBCE0 (slot 78, ret 4): kEntrySetWord20 on (value - Word20OfIndexedEntry()) with mode 1 */
     static const uint32_t kSectorChainRecords = 0x009A4690; /* 20-byte records by block sector (by * 64 + bx); the chain head word is at +8 for slot 11 */
     static const uint32_t kSectorChainHeadOffset = 8;      /* slot 11 reads the head id at +8 of the record; 0x51D1E0 reads it at +0 */
-    static const uint32_t kObjectTable = 0x00738A4C;       /* the object table by id (a pointer per id; id 0 is none) */
     static const uint32_t kVisitorSlot = 10;               /* the visitor's vtable slot called by slot 11 (+0x28) */
-    static const uint32_t kMapWidth = 0x006829A8;          /* the map width in cells (the row stride of the cell grids) */
     static const uint32_t kCellEntryWords = 0x0083DC2C;   /* a word per cell (4 bytes apart, index (y << 6) + x): the record id used by Slot2 */
     static const uint32_t kObjectOfId = 0x00402D90;       /* cdecl (id): the id itself when its object's byte +0x0A is 8, else 0 (not rebuilt; 0x467C70 inlines the test) */
     static uint32_t FindObjectInSector(void *visitor, int32_t arg2, int32_t pos); /* 0x4F8720 (slot 11, ret 0xC, static: ecx is not read) */
     static uint8_t TryGetObjectPosition(uint32_t unusedArg, uint32_t id, uint32_t *x, int32_t *y); /* 0x4F87E0 (slot 13, ret 0x10, static; the first stack argument is not read) */
     static uint32_t ObjectAtCell(uint32_t unusedArg, int32_t x, int32_t y); /* 0x4F87A0 (slot 12, ret 0xC, static; the first stack argument is not read) */
-    static const uint32_t kDebugLogRingPointer = 0x0065D588;    /* a pointer to the debug log ring (DebugLogRing) */
     static const uint32_t kSwitchBuildingStatusText = 0x0065E158; /* the message text "CEcoManager::SwitchBuildingStatus(): player %i, eco-sector %i, building id %i" */
-    static const uint32_t kEventSenderNode = 0x00A32A10;        /* a pointer to a node whose +0x18 links to the sender record, whose first dword is the value posted */
-    static const uint32_t kEventEngineObject = 0x00A32A38;      /* the global event engine object the event is posted to */
     static const uint32_t kEventLogicVtableGlobal = 0x005C10AC; /* the vtable address of CEvn_Logic, stored as the event's first dword */
     static const uint32_t kPostEvent = 0x0057C980;              /* thiscall (engine, event block): posts the event block (ret 4) */
     static const uint32_t kSwitchBuildingEventId = 0x138B;      /* the event id slot 69 posts */
@@ -240,6 +220,8 @@ public:
 
 /* hook entry points (thiscall, with the stack arguments of each slot) */
 int32_t CC_THISCALL S4R_CEcoManager_Slot0(game::ecosector::CEcoManager *self, uint32_t unused);
+uint32_t CC_THISCALL S4R_EntryChainSum49A960(uint8_t *self, uint32_t index); /* 0x49A960 (entry type not named yet) */
+int32_t CC_THISCALL S4R_EntryLookup49BEB0(uint8_t *self, uint32_t key); /* 0x49BEB0 (entry type not named yet) */
 uint8_t *CC_THISCALL S4R_CEcoManager_TableEntry(game::ecosector::CEcoManager *self, uint32_t row, uint32_t column); /* 0x4F7130 (ret 8, not a vtable slot) */
 uint32_t CC_THISCALL S4R_CEcoManager_TableByteB5A(game::ecosector::CEcoManager *self, int32_t row, uint32_t column); /* 0x4F7190 (ret 8, not a vtable slot) */
 void CC_CDECL S4R_CEcoManager_ClearSingleton(); /* 0x4F70C0 (cdecl, ret 0) */

@@ -12,16 +12,18 @@
      +0x0A  ObjectBase: kind (ObjectKind: 0x01 settler, 0x02 vehicle, 0x0A building)
             CWalking: flag (third byte of the job state; list group, influence, registration gate)
      +0x10  ObjectBase: aiMember                                     CWalking: goal (int, -1 for none)
-     +0x14  ObjectBase: field14 (flag bits)                          CWalking: byte14 / goal14
+     +0x0C  ObjectBase: type (uint16)                                CWalking: word0C / direction
+     +0x14  ObjectBase: flags (ObjectFlags)                          CWalking: byte14 / goal14
      +0x1C  ObjectBase: field1C (one dword, 0xFFFF = not listed)     CWalking: prevId, nextId (two uint16, the cell list)
      +0x20  ObjectBase: byte20 (high nibble: player)                 CWalking: byte20 / cell20
-   The registry (WalkRegistry, CWalking.cpp) reads and links only id, pos, word0C, byte14, byte20, flag and prevId/nextId,
+   The registry (WalkRegistry, CWalking.cpp) reads and links only id, pos, type, flags, byte20, flag and prevId/nextId,
    for every entry of the table. Changing a common offset changes both classes. */
 #ifndef S4R_OBJECTPROPERTIES_HPP
 #define S4R_OBJECTPROPERTIES_HPP
 
 #include "msvc6.h"
 #include "game/map/MapPosition.hpp"
+#include "game/objects/ObjectFlags.hpp"
 
 namespace game {
 namespace simulation {
@@ -31,10 +33,9 @@ struct ObjectProperties {
     uint16_t id;             /* +0x08: the index in the object table and in the id -> position table */
     uint8_t  flag;           /* +0x0A: the registry lists only flags with a bit of 0xDF set */
     uint8_t  pad0B;
-    uint16_t word0C;         /* +0x0C: an index into the influence tables */
+    uint16_t type;           /* +0x0C: ObjectBase::type; the registry indexes the influence tables with it */
     uint8_t  pad0E[6];
-    uint8_t  byte14;         /* +0x14: its low nibble decides whether the cell's influence is changed */
-    uint8_t  pad15[3];
+    ObjectFlags flags;       /* +0x14: ObjectBase::flags; its low nibble decides whether the cell's influence is changed */
     map::MapPosition pos;         /* +0x18: the position in whole cells (x low word, y high word; the block in bits 4..15 of each word; game/map/MapPosition.hpp) */
     uint16_t prevId;         /* +0x1C: the previous walker of the cell list (0 = head; 0xFFFF with nextId 0 = not listed) */
     uint16_t nextId;         /* +0x1E: the next walker of the cell list (0 = none) */
@@ -44,8 +45,8 @@ struct ObjectProperties {
 static_assert(sizeof(ObjectProperties) == 0x24, "ObjectProperties size (the int at +0x18 rounds it up to 4)");
 static_assert(offsetof(ObjectProperties, id) == 0x08, "id");
 static_assert(offsetof(ObjectProperties, flag) == 0x0A, "flag");
-static_assert(offsetof(ObjectProperties, word0C) == 0x0C, "word0C");
-static_assert(offsetof(ObjectProperties, byte14) == 0x14, "byte14");
+static_assert(offsetof(ObjectProperties, type) == 0x0C, "type");
+static_assert(offsetof(ObjectProperties, flags) == 0x14, "flags");
 static_assert(offsetof(ObjectProperties, pos) == 0x18, "pos");
 static_assert(offsetof(ObjectProperties, prevId) == 0x1C, "prevId");
 static_assert(offsetof(ObjectProperties, nextId) == 0x1E, "nextId");

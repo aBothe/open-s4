@@ -20,6 +20,7 @@
 using game::ai::agents::CAIAgentRecruitment;
 
 #include "game/ai/sectors/CAINormalSectorAI.hpp"
+#include "game/ai/CAIPlayerSlotTable.hpp"
 
 namespace game::ai::agents {
 /* 0x5066E0 (ret 0): the body. The original jumps to the base body (0x5030F0). */
@@ -50,7 +51,7 @@ namespace {
 /* the record of the player kind table: 95 dwords per entry, indexed by the player's value at +0xC (0x805F48) */
 uint32_t PlayerKindTable(uint32_t index)
 {
-    return *reinterpret_cast<uint32_t *>(0x00805F48u + index * 380u);
+    return *reinterpret_cast<uint32_t *>(reinterpret_cast<uintptr_t>(&game::ai::CAIPlayerSlotTable::Instance()) + index * 380u);
 }
 
 } /* namespace */

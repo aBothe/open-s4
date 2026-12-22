@@ -13,13 +13,13 @@
 #include "game/animals/CAnimalManager.hpp"
 #include "resources/CGfxManager.hpp"
 #include "resources/CSoundManager.hpp"
+#include "game/map/CFogging.hpp"
+
+using game::simulation::ObjectFlags;
 
 namespace game {
 namespace animals {
 
-#define UPD_SOUND_OBJ    GAME_VAR(void *, 0x00A32A20)      /* the sound object (not rebuilt) */
-#define UPD_RECORD_OBJ   GAME_VAR(void *, 0x00A32A1C)      /* the record object (not rebuilt) */
-#define UPD_VIEW_OBJ     GAME_VAR(void *, 0x0066063C)      /* the view object: slot 8 tests a cell (not rebuilt) */
 #define UPD_RECORD_TABLE 0x00732C98                         /* the record table passed to 0x5866B0 */
 #define UPD_RECORD_BYTE44 GAME_VAR(uint8_t, 0x00732F65)     /* the record's copies of the animal fields */
 #define UPD_RECORD_BYTE45 GAME_VAR(uint8_t, 0x00732F64)
@@ -33,22 +33,22 @@ static const uint8_t kUpdateCase[22] = {0, 3, 3, 3, 3, 3, 3, 3, 3, 3, 1, 2, 3, 3
 /* the entity's move/speed (0x479FF0, thiscall, one argument; ret 4; not rebuilt) */
 #define UPD_ENTITY_SPEED(self, v) (((void (CC_THISCALL *)(void *, int))0x00479FF0)((self), (v)))
 /* the sound is playing (0x4F4B00, thiscall with the sound object, one argument; ret 4; not rebuilt) */
-#define UPD_SOUND_BUSY(obj, handle) S4R_CSoundManager_IsRunning(static_cast<resources::CSoundManager *>(obj), (handle)) /* 0x4F4B00 */
+#define UPD_SOUND_BUSY(obj, handle) S4R_CSoundManager_IsRunning((obj), (handle)) /* 0x4F4B00 */
 /* play a sound (0x4F35F0, thiscall with the sound object, four arguments; ret 0x10) */
-#define UPD_SOUND_PLAY(obj, sound, x, y) S4R_CSoundManager_PlaySoundFXAt(static_cast<resources::CSoundManager *>(obj), (sound), (x), (y), 0) /* 0x4F35F0 */
+#define UPD_SOUND_PLAY(obj, sound, x, y) S4R_CSoundManager_PlaySoundFXAt((obj), (sound), (x), (y), 0) /* 0x4F35F0 */
 /* the record table update (0x5866B0, thiscall with the record object, four arguments; ret 0x10) */
-#define UPD_RECORD_UPDATE(obj, table, w, b44, b24) S4R_GfxGetAnimalImage(static_cast<resources::CGfxManager *>(obj), reinterpret_cast<uintptr_t *>((uintptr_t)(table)), (w), (b44), (b24)) /* 0x5866B0 */
+#define UPD_RECORD_UPDATE(obj, table, w, b44, b24) S4R_GfxGetAnimalImage((obj), reinterpret_cast<uintptr_t *>((uintptr_t)(table)), (w), (b44), (b24)) /* 0x5866B0 */
 
 /* 0x413710 (thiscall, no arguments): virtual slot 5. The state update (slot 30), the record table update (0x5866B0), the
    record's bytes copied from the animal (+0x44, +0x45, +0x0A, and the flag for +0x14 bit 8 with bit 16 clear); returns the table */
 uint32_t CAnimal::FillRecord()
 {
     UpdateByState(); /* virtual slot 30 (0x413780) */
-    UPD_RECORD_UPDATE(UPD_RECORD_OBJ, UPD_RECORD_TABLE, (int)gfxJob, (int)(int8_t)heading, (int)frame);
+    UPD_RECORD_UPDATE(resources::CGfxManager::Current(), UPD_RECORD_TABLE, (int)gfxJob, (int)(int8_t)heading, (int)frame);
     UPD_RECORD_BYTE44 = static_cast<uint8_t>(heading);
     UPD_RECORD_BYTE45 = stepRemaining;
     UPD_RECORD_BYTE0A = (uint8_t)kind;
-    UPD_RECORD_FLAG = ((uint32_t)field14 & 0x80100u) == 0x100u ? 1 : 0;
+    UPD_RECORD_FLAG = (this->flags & (ObjectFlags::Visible | ObjectFlags::Hidden)) == ObjectFlags::Visible ? 1 : 0;
     return UPD_RECORD_TABLE;
 }
 
@@ -61,7 +61,7 @@ void CAnimal::LogicUpdate()
     if (ConvertEventIntoGoal())
         return;
     if (field60 == 5) {
-        if ((uint32_t)field14 & 0x4000000u)
+        if ((uint32_t)this->HasFlag(ObjectFlags::OutOfAction))
             return;
         field7C += 0xF;
         if (field7C >= 0x1C2) {
@@ -85,13 +85,13 @@ void CAnimal::LogicUpdate()
    handler through the jump table (A: StepMoveByRemainder, B: StepSoundRoll, C: frame = 0, else nothing). */
 void CAnimal::UpdateByState()
 {
-    uint8_t delta = (uint8_t)((uint32_t)game::CGameClock::Tick() - (uint8_t)dword2C);
+    uint8_t delta = (uint8_t)((uint32_t)game::CGameClock::Instance().GetTick() - (uint8_t)dword2C);
     byte79 = delta;
     if (delta == 0)
         return;
     if (field60 == 5)
         return;
-    uint32_t value = static_cast<uint32_t>(game::CGameClock::Tick());
+    uint32_t value = static_cast<uint32_t>(game::CGameClock::Instance().GetTick());
     uint32_t sub = (uint32_t)taskType - 6;
     dword2C = (int)value;
     if (sub > 0x15)
@@ -148,15 +148,15 @@ void CAnimal::StepSoundRoll()
    object's slot 8 accepts the position, then the sound starts there and its handle goes to +0x80 */
 void CAnimal::PlaySoundAtPosition(int sound)
 {
-    if (UPD_SOUND_BUSY(UPD_SOUND_OBJ, field80) != 0)
+    if (UPD_SOUND_BUSY(resources::CSoundManager::Current(), field80) != 0)
         return;
     const game::map::MapPosition at(static_cast<int>(static_cast<unsigned>(pos)));
     int x = at.X();
     int y = at.Y();
-    void *view = UPD_VIEW_OBJ;
+    void *view = game::map::CFogging::Current();
     if (((uint8_t (CC_THISCALL *)(void *, int, int))VFUNC(view, 8))(view, x, y) == 0)
         return;
-    field80 = UPD_SOUND_PLAY(UPD_SOUND_OBJ, sound, x, y);
+    field80 = UPD_SOUND_PLAY(resources::CSoundManager::Current(), sound, x, y);
 }
 
 }

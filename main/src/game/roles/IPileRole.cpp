@@ -7,12 +7,13 @@
 #include "game/objects/CPile.hpp"
 #include "game/map/CellObjectList.hpp"
 
+using game::simulation::ObjectFlags;
+
 /* original function still called (its stack cleanup as in the disassembly) */
 
 /* flag bit of the scalar deleting destructor: free the block */
 #define PILEROLE_DELETE_FLAG 0x01
 /* bit of field14 (ObjectBase): the object is in a cell list (CellObjectList.hpp) */
-#define PILE_FIELD14_LISTED 0x40
 
 namespace game {
 namespace roles {
@@ -53,14 +54,14 @@ IPileRole *IPileRole::ScalarDeleting(uint8_t flags)
    listed (field14 bit 0x40 clear) and flag50 set, the pile goes to the cell list with the ignored value and cell 0. */
 void IPileRole::FamilyListStep(game::simulation::CPile *pile, uint32_t ignored)
 {
-    if ((pile->field14 & PILE_FIELD14_LISTED) == 0 && pile->flag50 != 0)
+    if (pile->HasNoFlag(ObjectFlags::InCellList) && pile->flag50 != 0)
         game::map::AddToCellList(pile, ignored, 0);
 }
 
 /* 0x41BF20 (virtual slot 6; thiscall, one stack argument; ret 4): the same guard as slot 2, then the add with 0, 0 */
 void IPileRole::ListWhenFlagged(game::simulation::CPile *pile)
 {
-    if ((pile->field14 & PILE_FIELD14_LISTED) == 0 && pile->flag50 != 0)
+    if (pile->HasNoFlag(ObjectFlags::InCellList) && pile->flag50 != 0)
         game::map::AddToCellList(pile, 0, 0);
 }
 
@@ -68,7 +69,7 @@ void IPileRole::ListWhenFlagged(game::simulation::CPile *pile)
    leaves its cell list (RemoveFromCellList with 0, 0). The amounts are signed in the original (sub, then test, jg). */
 void IPileRole::UnlistWhenEmpty(game::simulation::CPile *pile)
 {
-    if ((pile->field14 & PILE_FIELD14_LISTED) == 0)
+    if (pile->HasNoFlag(ObjectFlags::InCellList))
         return;
     const int32_t left = static_cast<int32_t>(pile->amountByte) - static_cast<int32_t>(pile->byte46);
     if (left > 0)
@@ -79,7 +80,7 @@ void IPileRole::UnlistWhenEmpty(game::simulation::CPile *pile)
 /* 0x41BF80 (virtual slot 3; thiscall, two stack arguments; ret 8): the same test as slot 5, then the remove with the ignored value and cell 0 */
 void IPileRole::RemoveWhenEmpty(game::simulation::CPile *pile, uint32_t ignored)
 {
-    if ((pile->field14 & PILE_FIELD14_LISTED) == 0)
+    if (pile->HasNoFlag(ObjectFlags::InCellList))
         return;
     const int32_t left = static_cast<int32_t>(pile->amountByte) - static_cast<int32_t>(pile->byte46);
     if (left > 0)
@@ -90,7 +91,7 @@ void IPileRole::RemoveWhenEmpty(game::simulation::CPile *pile, uint32_t ignored)
 /* 0x41C020 (virtual slot 14; thiscall, three stack arguments; ret 0xC): a listed pile leaves cell cellA and enters cellB, both with -1 */
 void IPileRole::ReseatInCellList(game::simulation::CPile *pile, uint32_t cellA, uint32_t cellB)
 {
-    if ((pile->field14 & PILE_FIELD14_LISTED) == 0)
+    if (pile->HasNoFlag(ObjectFlags::InCellList))
         return;
     game::map::RemoveFromCellList(pile, 0xFFFFFFFFu, cellA);
     game::map::AddToCellList(pile, 0xFFFFFFFFu, cellB);

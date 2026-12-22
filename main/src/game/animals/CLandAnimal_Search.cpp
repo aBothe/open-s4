@@ -14,7 +14,6 @@ namespace game {
 namespace animals {
 
 #define SEARCH_DIR_ENCODED   ((uint32_t *)0x005F7FC8)     /* six encoded deltas (dy << 16 | dx) */
-#define SEARCH_CELL_FLAGS    GAME_VAR(uint8_t *, 0x00681CF0)    /* flags per cell: bit 0, bit 2, bit 4 */
 #define SEARCH_RECORD_WORDS  ((uint16_t *)0x009A4698)           /* 20-byte entries, index = cell */
 
 /* the direction list of the search (0x418B90 clears it, 0x418BA0 appends a direction once) */
@@ -50,7 +49,7 @@ void SearchListAdd(SearchList *list, int direction)
    no flag bit 0 */
 bool CLandAnimal::CellFree(unsigned cell)
 {
-    if (SEARCH_CELL_FLAGS[cell] & 1)
+    if (game::map::Landscape::Get().CellFlags()[cell] & 1)
         return false;
     if (::game::map::Landscape::Get().ObjectStore()[cell] != 0)
         return false;
@@ -201,12 +200,12 @@ int CLandAnimal::TargetSearch()
     int states[6];
     for (int k = 0; k < 6; ++k) {
         unsigned c = animalCell + (unsigned)((int *)0x00681E20)[k];
-        if (SEARCH_CELL_FLAGS[c] & 1)
+        if (game::map::Landscape::Get().CellFlags()[c] & 1)
             states[k] = 3;
         else if (::game::map::Landscape::Get().CellWords()[c] != 0)
             states[k] = 2;
         else
-            states[k] = ((((uint8_t *)0x00681E04)[c] & 7) >= 7) ? 1 : 0;
+            states[k] = ((game::map::Landscape::Get().StepFlags()[c] & 7) >= 7) ? 1 : 0;
     }
 
     int dir = -1;

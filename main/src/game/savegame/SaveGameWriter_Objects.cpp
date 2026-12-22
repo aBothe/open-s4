@@ -14,7 +14,7 @@
  *
  *   the eco sectors chunk (0x4A0140, chunk 0xB4) with its pre-pass (0x4A1E40): the 0x4000-entry table from the grid at 0x83DC2C and the tile records, the sectors' +8 values; the text of the manager's values, the sectors' Saves, nine values and nine lists of unsigned shorts; the mask restored. Checked: the pre-pass values (35674, 42189) match the original's in a trace; a save with it loads in the rebuilt game (the mission runs); the text is not compared with the original
  *
- *   the text chunks of the shared object list (0x738A4C) that animals, piles and vehicles share: " 1 <count> ", each matching object's Save into the ostrstream (its vtable slot 1), a zero character, the text as a chunk with its length; optional restore of the exception mask (the piles' and vehicles' `EBX & 7`). Checked with the save below
+ *   the text chunks of the shared object list (CObjectList) that animals, piles and vehicles share: " 1 <count> ", each matching object's Save into the ostrstream (its vtable slot 1), a zero character, the text as a chunk with its length; optional restore of the exception mask (the piles' and vehicles' `EBX & 7`). Checked with the save below
  *
  *   the vehicles chunk (0x46B7A0, chunk 0xA6): entries with the flag 0x02 or 0x04, through ObjectText.cpp. Checked: a save with the animals, piles and vehicles writers (413864 bytes) loads in the rebuilt game (the mission runs); the texts are not compared with the original
  *
@@ -30,7 +30,7 @@
  * and writes it with the chunk file (SaveGameWriter::File). The hook entry points at the end of the file are the
  * original addresses of the parts; they forward to the methods.
  *
- * The shared object list is at 0x738A4C (last index at 0x778A50). The objects' own Save functions are their classes'
+ * The shared object list is CObjectList (last index CObjectList::LastId). The objects' own Save functions are their classes'
  * (still original).
  */
 #include "game/map/TileRecord.hpp"
@@ -47,6 +47,7 @@
 #include "game/objects/ObjectKind.hpp"
 #include "game/CObjectList.hpp"
 #include "game/CMapObjectMgr.hpp"
+#include "game/objects/CDecoObject.hpp"
 
 namespace game {
 namespace savegame {
@@ -130,7 +131,7 @@ static void SaveDecoCallback(void *object, void *ctx)
 {
     io::stream::COStrStream &s = *(io::stream::COStrStream *)ctx;
     s.Stream() << (char)(' ');
-    s.Stream().OutBoolByte(*(uint8_t *)((char *)object + 0x44));
+    s.Stream().OutBoolByte(static_cast<uint8_t>(static_cast<game::simulation::CDecoObject *>(object)->buildOver));
     s.Stream() << (char)(' ');
     ((void (CC_THISCALL *)(void *, void *))VFUNC(object, 1))(object, &s.Stream());
 }

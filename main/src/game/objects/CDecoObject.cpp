@@ -4,6 +4,7 @@
  */
 #include "game/map/Landscape.hpp"
 #include "s4.h"
+#include "game/objects/DrawRecordConstants.hpp"
 #include "game/CGameClock.hpp"
 #include "msvc6_stream.h"
 #include "game/objects/CDecoObject.hpp"
@@ -11,6 +12,10 @@
 #include "resources/CGfxManager.hpp"
 #include "game/objects/ObjectKind.hpp"
 #include "game/objects/BuildOverRule.hpp"
+
+using game::simulation::DecoKind;
+
+using game::simulation::ObjectFlags;
 
 namespace game::simulation {
 
@@ -120,7 +125,7 @@ void CDecoObject::SaveInterface(msvc6::OStream &stream)
    after the event; the last write to eax before the ret), so the rebuild returns it too: a caller may use the result. */
 void *CDecoObject::Tick()
 {
-    uint32_t now = static_cast<uint32_t>(game::CGameClock::Tick());
+    uint32_t now = static_cast<uint32_t>(game::CGameClock::Instance().GetTick());
     uint32_t old = word4C;
     word4C = (uint16_t)now;
     uint32_t delta = (uint32_t)(uint16_t)now - old;
@@ -146,12 +151,12 @@ void *CDecoObject::Tick()
             }
         }
     }
-    S4R_GfxGetObjectImage(static_cast<resources::CGfxManager *>(GAME_VAR(void *, 0x00A32A1C)),
-                                     reinterpret_cast<resources::GfxImage *>(uintptr_t(0x00732C98)), word26, byte24, 1); /* 0x5864E0 */
-    GAME_VAR(uint8_t, 0x00732F60) = (word0C == 0x7B) ? 0x10 : (uint8_t)kind;
-    GAME_VAR(uint8_t, 0x00732CAE) = 0;
-    GAME_VAR(uint8_t, 0x00732F62) = ((field14 & 0x80100) == 0x100) ? 1 : 0;
-    return (void *)(uintptr_t)0x00732C98;   /* 0x40DE68: mov eax, 0x732c98 (the result of the tick) */
+    S4R_GfxGetObjectImage(resources::CGfxManager::Current(),
+                                     reinterpret_cast<resources::GfxImage *>(uintptr_t(draw::kRecordBlock)), word26, byte24, 1); /* 0x5864E0 */
+    GAME_VAR(uint8_t, draw::kKind) = (this->decoKind == DecoKind::Peg01) ? 0x10 : (uint8_t)kind;
+    GAME_VAR(uint8_t, draw::kStateKind) = 0;
+    GAME_VAR(uint8_t, draw::kFlag) = ((this->flags & (ObjectFlags::Visible | ObjectFlags::Hidden)) == ObjectFlags::Visible) ? 1 : 0;
+    return (void *)(uintptr_t)draw::kRecordBlock;   /* 0x40DE68: mov eax, 0x732c98 (the result of the tick) */
 }
 
 /* 0x40DA30 (thiscall, six arguments; ret 0x18): the deco object's constructor (the vtable 0x5C25A4). The base constructor
@@ -166,15 +171,15 @@ CDecoObject *CDecoObject::ConstructDeco(int a1, int a2, int a3, int a4, int a5, 
     ((void (CC_THISCALL *)(void *, int, int, int, int, int))0x0040D640)(this, a1, a2, a3, a4, 1);
     vtbl = DECO_VTBL;
 
-    int word = (int)S4R_GfxSeqJob5(static_cast<resources::CGfxManager *>(GAME_VAR(void *, 0x00A32A1C)), a3); /* 0x586030 */
+    int word = (int)S4R_GfxSeqJob5(resources::CGfxManager::Current(), a3); /* 0x586030 */
     word26 = (uint16_t)word;
     flag48 = 1;
     flag49 = (a6 == 0) ? 1 : 0;
-    int random = (int)S4R_GfxObjectFrames(static_cast<resources::CGfxManager *>(GAME_VAR(void *, 0x00A32A1C)), (unsigned)(uint16_t)word); /* 0x5860C0 */
+    int random = (int)S4R_GfxObjectFrames(resources::CGfxManager::Current(), (unsigned)(uint16_t)word); /* 0x5860C0 */
     byte4A = (uint8_t)random;
     int divisor = random & 0xFF;
     byte24 = (uint8_t)(a5 % divisor);
-    word4C = (uint16_t)game::CGameClock::Tick();
+    word4C = (uint16_t)game::CGameClock::Instance().GetTick();
     return this;
 }
 
@@ -183,7 +188,7 @@ CDecoObject *CDecoObject::ConstructDeco(int a1, int a2, int a3, int a4, int a5, 
    the word itself is the result. */
 int CDecoObject::LookupWord0C(bool first)
 {
-    int key = word0C;
+    int key = this->type;
     int found = first ? LookupTableKeyFirst(key) : LookupTableKeySecond(key);
     return found != 0 ? found : key;
 }
@@ -239,8 +244,8 @@ CDecoObject *CDecoObject::InterfaceConstruct(const uint8_t *record, int id, int 
     buildOver = BuildOverRule::TooBig;
     vtbl = DECO_INTERFACE_VTBL;
     kind = ObjectKind::DecoObject;
-    word0C = *(const uint16_t *)(record + 0x0C);
-    field14 |= 0x100;
+    this->type = *(const uint16_t *)(record + 0x0C);
+    this->AddFlag(ObjectFlags::Visible);
     pos = game::map::MapPosition::Pack(x, y);
     ::game::map::Landscape::Get().ObjectStore()[x + y * game::map::Landscape::Get().Size()] = (uint16_t)id; /* the cells per row (x + y * width) */
     return this;

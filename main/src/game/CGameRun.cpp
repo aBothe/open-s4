@@ -20,7 +20,6 @@
  * loops). The logic is in CLogic.cpp, the sound in CSoundManager.cpp; AI, tiling, script and animals are
  * still original; the eco sectors are in CEcoSectorManager.cpp.
  */
-#include "game/PlayerTable.hpp"
 #include "game/map/MapVisibility.hpp"
 #include "s4.h"
 #include "game/map/CTiling.hpp"
@@ -50,17 +49,19 @@ using game::simulation::ObjectBase;
 #include "util/Ftol.hpp"
 #include "game/CObjectList.hpp"
 #include "game/objects/MovingEntity.hpp"
+#include "game/CPlayerManager.hpp"
+
+using game::simulation::ObjectFlags;
 
 using game::map::Heading;
 
 using game::simulation::CObjectList;
 
 /* g_pGameType (0xA326C0): +0 current tick, +0x2c random seed, +0x30 random counter */
-#define GT_INT(off) (*(unsigned *)((uint8_t *)CGameType::Current() + (off)))
 
 static void Trace(const char *format)
 {
-    unsigned counter = GT_INT(0x30), seed = GT_INT(0x2C);
+    unsigned counter = CGameType::Current()->random.counter, seed = CGameType::Current()->random.seed;
     if (STraceEntry *e = util::CTraceRing::Instance().Next()) {
         e->format = format;
         e->a      = seed;
@@ -69,10 +70,7 @@ static void Trace(const char *format)
 }
 
 
-#define g_pScript     GAME_VAR(void *, 0x007792A0)
-#define g_ecoSectors  ((void *)0x00779890) /* CEcoSectorManager */
 
-#define g_numPlayers  GAME_VAR(int, 0x007D207C)
 
 
 /* ------------------------------------------------------------------------ */
@@ -233,7 +231,7 @@ void CC_CDECL S4R_UpdateCamera()
         return;
     }
     game::map::MapPosition pos = obj->pos; /* x in the low word, y in the high word */
-    if (((unsigned)obj->field14 & 0x8000) || !pos) {
+    if ((unsigned)obj->HasFlag(ObjectFlags::Held) || !pos) {
         ViewOnStoredCell();
         return;
     }
@@ -291,7 +289,7 @@ void CC_CDECL S4R_UpdateCamera()
 
 bool CC_CDECL S4R_CheckPlayTimeReminder()
 {
-    long long tick = static_cast<unsigned>(game::CGameClock::Tick());
+    long long tick = static_cast<unsigned>(game::CGameClock::Instance().GetTick());
     unsigned  sec;
     __asm__ volatile("fildll %[t]\n\t"
                      "fmuls  0x005D6548\n\t" /* 0.071f: seconds per tick */
@@ -301,7 +299,7 @@ bool CC_CDECL S4R_CheckPlayTimeReminder()
                      : "edx", "ecx", "st", "memory");
     if (g_lastReminder + 1800 < sec) {
         g_lastReminder = sec;
-        CTextMsgHandler::ShowPlayerMessage(0x1BD, ::game::PlayerTable::Get().LocalPlayer());
+        CTextMsgHandler::ShowPlayerMessage(0x1BD, ::game::CPlayerManager::LocalPlayer());
     }
     return true;
 }
@@ -316,20 +314,19 @@ bool CC_CDECL S4R_CheckPlayTimeReminder()
 #define g_ownColors       ((int *)0x007D1470)
 #define g_allyColors      ((int *)0x007D147C)
 #define g_enemyColors     ((int *)0x007D1488)
-#define g_playerTeam(p)   GAME_VAR(int, 0x008076DC + 4 * (p))
 
 void CC_CDECL S4R_UpdatePlayerColors()
 {
-    int team = g_playerTeam(::game::PlayerTable::Get().LocalPlayer());
-    int n    = g_numPlayers;
+    int team = game::CPlayerManager::Team(::game::CPlayerManager::LocalPlayer());
+    int n    = game::CPlayerManager::NumPlayers();
     if (n < 1)
         return;
     int enemy2 = g_enemyColors[2]; /* read once, before the loop */
     for (int p = 1; p <= n; p++) {
         int *c = g_playerColors(p);
-        if (p == ::game::PlayerTable::Get().LocalPlayer()) {
+        if (p == ::game::CPlayerManager::LocalPlayer()) {
             c[0] = g_ownColors[0], c[1] = g_ownColors[1], c[2] = g_ownColors[2];
-        } else if (g_playerTeam(p) == team) {
+        } else if (game::CPlayerManager::Team(p) == team) {
             c[0] = g_allyColors[0], c[1] = g_allyColors[1], c[2] = g_allyColors[2];
         } else {
             c[0] = g_enemyColors[0], c[1] = g_enemyColors[1], c[2] = enemy2;
@@ -346,11 +343,11 @@ static void TraceSeed()
         char v[16] = "";
         every = GetEnvironmentVariableA("S4REBUILD_TRACESEED", v, sizeof v) ? atoi(v) : 0;
     }
-    unsigned tick = GT_INT(0);
+    unsigned tick = static_cast<unsigned>(CGameType::Current()->tick);
     if (every <= 0 || tick % (unsigned)every != 0)
         return;
     unsigned size = (unsigned)game::map::Landscape::Get().Size(), cells = size * size;
-    const uint8_t  *level = GAME_VAR(const uint8_t *, 0x00681E0C);
+    const uint8_t  *level = game::map::Landscape::Get().LevelBytes();
     const uint16_t *word  = ::game::map::Landscape::Get().ObjectStore();
     unsigned        sumLevel = 0, sumWord = 0;
     for (unsigned i = 0; i < cells; i++) {
@@ -364,14 +361,14 @@ static void TraceSeed()
         sumStat = sumStat * 31 + stat[i];
     for (unsigned i = 0; i < 8 * 3; i++)
         sumStat = sumStat * 31 + ((const unsigned *)0x007D1410)[i];
-    S4R_Log("tick %u: seed %08X counter %u levels %08X words %08X stat %08X", tick, GT_INT(0x2C), GT_INT(0x30), sumLevel,
+    S4R_Log("tick %u: seed %08X counter %u levels %08X words %08X stat %08X", tick, CGameType::Current()->random.seed, CGameType::Current()->random.counter, sumLevel,
             sumWord, sumStat);
 }
 
 bool CC_CDECL S4R_GameRun_Run()
 {
     {
-        unsigned counter = GT_INT(0x30), tick = GT_INT(0), seed = GT_INT(0x2C);
+        unsigned counter = CGameType::Current()->random.counter, tick = static_cast<unsigned>(CGameType::Current()->tick), seed = CGameType::Current()->random.seed;
         if (STraceEntry *e = util::CTraceRing::Instance().Next()) {
             e->format = (const char *)0x00654C14; /* "==> GameRun::Run(): tick %u, seed 0x%08x, counter %u" */
             e->a      = tick;
@@ -390,7 +387,7 @@ bool CC_CDECL S4R_GameRun_Run()
     Trace((const char *)0x00654B88); /* "--> Tiling::Update()" */
     game::map::CTiling::Current()->Update();
     Trace((const char *)0x00654B58); /* "--> Script::Update()" */
-    ((CGameScriptManager *)g_pScript)->Update(GT_INT(0));
+    CGameScriptManager::OfGameRun()->Update(static_cast<unsigned>(CGameType::Current()->tick));
     Trace((const char *)0x00654B28); /* "--> Animal::Update()" */
     game::animals::CAnimalManager::Instance().Update(); /* 0x415E80 */
     Trace((const char *)0x00654AF8); /* "--> Sound::Update()" */

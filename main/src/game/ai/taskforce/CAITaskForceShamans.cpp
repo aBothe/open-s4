@@ -28,6 +28,10 @@
 #include "game/ai/AIObjectTable.hpp"
 #include "game/ai/taskforce/CAITaskForceSquad.hpp"
 
+using game::simulation::SettlerKind;
+
+using game::simulation::ObjectFlags;
+
 namespace game::ai::taskforce {
 
 /* Not rebuilt yet, called by address (as TimedRetarget does for its callees). What it does is not analysed:
@@ -101,8 +105,8 @@ bool CAITaskForceShamans::SendEvent3IfKind36(uint32_t id, int32_t data0) {
    without a null check, as the original does. */
 bool CAITaskForceShamans::IsShamanGoalStateAtMostZero(uint32_t id) {
     game::simulation::ObjectBase *obj = game::simulation::CObjectList::Instance()[id];
-    if (obj == nullptr || static_cast<uint8_t>(obj->kind) != static_cast<uint8_t>(game::simulation::ObjectKind::Settler) ||
-        obj->word0C != 0x36) {
+    if (obj == nullptr || obj->kind != game::simulation::ObjectKind::Settler ||
+        obj->settlerKind != SettlerKind::Shaman) {
         return false;
     }
     const auto *settler = reinterpret_cast<const game::simulation::CSettler *>(obj);
@@ -135,7 +139,7 @@ void CAITaskForceShamans::StepState() {
             return;
         }
         for (CAITaskForceMember *node = childHead; node != nullptr; node = node->next) {
-            if ((game::ai::ObjectField14(node->id) & 0x8000) == 0) {
+            if (!Any(game::ai::ObjectField14(node->id) & ObjectFlags::Held)) {
                 return;
             }
         }

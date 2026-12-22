@@ -8,16 +8,19 @@
 #include "game/roles/IBuildingRole.hpp"
 #include "game/objects/ObjectBase.hpp"
 #include "game/roles/buildings/BuildingConstants.hpp"
+#include "game/CObjectList.hpp"
+#include "resources/CGfxManager.hpp"
+#include "game/ecosector/CEcoSectorManager.hpp"
+
+using game::simulation::ObjectFlags;
 
 /* game globals and original functions */
 #define STORAGE_TYPE_ID        GAME_VAR(int, 0x006293E0)                /* the role's type id (slot 0) */
 #define STORAGE_KIND           0xC                                      /* the kind number of the storage (slot 28) */
-#define STORAGE_TASK_FLAG      0x200                                    /* bit of the object's flag word (+0x14) that runs slot 22 */
 #define STORAGE_TASK_SLOT22    22                                       /* the role's virtual slot called by slot 3 */
 #define STORAGE_OBJECT_TASK    14                                       /* the task the object gets from slot 3 */
 #define STORAGE_FOOTPRINTS     ((uint8_t *)0x0068CFB0)                  /* the footprint table, 0x350-byte records */
 #define STORAGE_FOOTPRINT_SIZE 0x350u                                   /* the size of a footprint record */
-#define STORAGE_GFX()          static_cast<::resources::CGfxManager *>(GAME_VAR(void *, 0x00A32A1C))  /* the graphics manager */
 #define STORAGE_RECORDS        0x218u                                   /* the out block's offset of the records of slot 5 */
 #define STORAGE_FOOTPRINT_KIND 83u                                      /* the index step of the object's kind (byte +0x20 & 0xF) */
 
@@ -53,7 +56,7 @@ int CStorageBuildingRole::TypeId()
 /* 0x43A3D0 (thiscall, one argument: the object; ret 4): virtual slot 3 */
 void CStorageBuildingRole::StartObjectTask(game::simulation::ObjectBase *object)
 {
-    if ((object->field14 & STORAGE_TASK_FLAG) != 0)
+    if (object->HasFlag(ObjectFlags::Selected))
         ((void (CC_THISCALL *)(void *, void *, int))VFUNC(this, STORAGE_TASK_SLOT22))(this, object, 1);
     object->RegisterForLogicUpdate(STORAGE_OBJECT_TASK); /* 0x470C70 */
 }
@@ -65,15 +68,15 @@ bool CStorageBuildingRole::ReturnTrueSlot10()
 }
 
 /* 0x439E40 (thiscall, no arguments; ret 0): virtual slot 11. An owner id of 0 gives true at once. Otherwise the owner object
-   (table 0x738A4C) gives its sector through 0x4202D0, the cell is the entry of 0x7798A4, and 0x49B2D0 gets (the owner id, j) for
+   (CObjectList) gives its sector through 0x4202D0, the cell is the entry of 0x7798A4, and 0x49B2D0 gets (the owner id, j) for
    j = 1 to 42; its results are not used. Returns true. */
 bool CStorageBuildingRole::Slot11()
 {
     if (ownerId == 0)
         return true;
-    void *object = reinterpret_cast<void **>(0x00738A4C)[ownerId];
+    void *object = game::simulation::CObjectList::Instance()[ownerId];
     const uint32_t sector = ((uint32_t (CC_THISCALL *)(void *))0x004202D0)(object);
-    void *cell = GAME_VAR(void **, 0x007798A4)[sector];
+    void *cell = game::ecosector::CEcoSectorManager::Instance().slots[sector];
     for (int j = 1; j < 0x2B; ++j)
         ((uint8_t (CC_THISCALL *)(void *, int, int))0x0049B2D0)(cell, ownerId, j);
     return true;
@@ -127,13 +130,11 @@ int CStorageBuildingRole::KindSlot28()
 /* 0x43A400 (thiscall, two arguments: the object and the out block; ret 8): virtual slot 5. The base step (slot 4) on the
    object; the building image into the out block (0x586370: the kind is the object's low nibble at +0x20, the word at +0x0C,
    the flags 1, the role's job counters at +0x4C); then, for each id of the id vector (+0x1B0 to +0x1B4, 16-bit ids), the object
-   of the table 0x738A4C at that index, when its byte +0x49 is 1, gets its record (0x41A2A0, the record pointer, then 0x10 more
+   of CObjectList at that index, when its byte +0x49 is 1, gets its record (0x41A2A0, the record pointer, then 0x10 more
    bytes) from +0x218 of the out block onward. The byte +0x49 and the out block's layout are not named yet. */
 void CStorageBuildingRole::Slot5(game::simulation::ObjectBase *obj, uintptr_t *out)
 {
-    void **vt = *reinterpret_cast<void ***>(this);
-    ((void (CC_THISCALL *)(void *, void *))vt[4])(this, obj);
-    GetBuildingImage(STORAGE_GFX(), out, obj->byte20 & 0xF, obj->word0C, 1, &jobs[0]);
+    DrawBuilding(obj, out);
     uint8_t *record = reinterpret_cast<uint8_t *>(out) + STORAGE_RECORDS;
     AddListedRecords(ids, idsEnd, record);
 }
@@ -143,7 +144,7 @@ void CStorageBuildingRole::Slot5(game::simulation::ObjectBase *obj, uintptr_t *o
 void CStorageBuildingRole::SelectFootprint(game::simulation::ObjectBase *obj)
 {
     uint8_t kind = obj->byte20 & 0xF;
-    uint16_t word0C = *reinterpret_cast<uint16_t *>(reinterpret_cast<uint8_t *>(obj) + 0x0C);
+    uint16_t word0C = obj->type;
     uint32_t index = STORAGE_FOOTPRINT_KIND * kind + word0C;
     footprint = STORAGE_FOOTPRINTS + STORAGE_FOOTPRINT_SIZE * index;
     const uint32_t sector = ((uint32_t (CC_THISCALL *)(void *))0x004202D0)(obj);

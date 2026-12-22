@@ -148,3 +148,37 @@ void CC_CDECL S4R_BlockPool_FreeShipPool_4609F0(void *block)
     /* not a tail call: a jump at the end would hide this function's ret 0 from tools/checkrets.py */
     S4R_NO_TAIL_JUMP();
 }
+
+namespace util {
+
+/* 0x588820 (thiscall, three stack arguments; ret 0xC): the size is kept raw in tailOffset; blockSize is the size, at least 4,
+   and 8 more with the debug flag. The chunk and free-list heads are cleared. */
+void BlockPool::Init(uint32_t size, int32_t blocksPerChunk, uint8_t debugFlag)
+{
+    blockSize = static_cast<int>(size < 4u ? 4u : size);
+    tailOffset = static_cast<int>(size);
+    perChunk = blocksPerChunk;
+    chunks = nullptr;
+    freeHead = nullptr;
+    debug = debugFlag;
+    if (debugFlag != 0)
+        blockSize += 8;
+}
+
+} /* namespace util */
+
+void *CC_THISCALL S4R_BlockPool_Init588820(util::BlockPool *self, uint32_t size, int32_t blocksPerChunk, uint32_t debugFlag)
+{
+    self->Init(size, blocksPerChunk, static_cast<uint8_t>(debugFlag));
+    /* not a tail call: a jump at the end would hide this function's ret 0xC from tools/checkrets.py */
+    S4R_NO_TAIL_JUMP();
+    return self;
+}
+
+/* 0x4036E0 (thiscall, two stack arguments: the blocks per chunk and the debug flag; ret 8): Init with the size 12 */
+void *CC_THISCALL S4R_BlockPool_InitWrapper4036E0(util::BlockPool *self, int32_t blocksPerChunk, uint32_t debugFlag)
+{
+    self->Init(12u, blocksPerChunk, static_cast<uint8_t>(debugFlag));
+    S4R_NO_TAIL_JUMP();
+    return self;
+}

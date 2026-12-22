@@ -11,10 +11,16 @@
 #include "game/roles/IBuildingRole.hpp"
 #include "game/objects/ObjectBase.hpp"
 #include "msvc6_stream.h"
+#include "game/CObjectList.hpp"
+#include "resources/CGfxManager.hpp"
+#include "game/CPlayerManager.hpp"
+
+using game::simulation::BuildingKind;
+
+using game::simulation::ObjectFlags;
 
 /* game globals and the vtable of the base */
 #define SIMPLE_TYPE_ID   GAME_VAR(int, 0x006293D8)   /* the role's type id (slot 0) */
-#define SIMPLE_GFX()     static_cast<::resources::CGfxManager *>(GAME_VAR(void *, 0x00A32A1C))  /* the graphics manager */
 
 namespace game {
 namespace roles {
@@ -27,15 +33,12 @@ namespace buildings {
    is not named yet. */
 void CSimpleBuildingRole::Slot5(game::simulation::ObjectBase *obj, uintptr_t *out)
 {
-    uint8_t *block = reinterpret_cast<uint8_t *>(out);
-    void **vt = *reinterpret_cast<void ***>(this);
-    ((void (CC_THISCALL *)(void *, void *))vt[4])(this, obj);
-    GetBuildingImage(SIMPLE_GFX(), out, obj->byte20 & 0xF, obj->word0C, 1, &jobs[0]);
-    const uint32_t group = obj->byte20 >> 4;
-    block[0x2CB] = static_cast<uint8_t>(*reinterpret_cast<const uint32_t *>(0x007D19C4u + group * 48u));
-    ((void (CC_THISCALL *)(void *, void *, uint32_t))0x00429930)(this, out, group);
-    if (byte1D == 1 && obj->word0C == 0x1B)
-        ((void (CC_THISCALL *)(void *, void *))0x004544B0)(reinterpret_cast<game::simulation::ObjectBase **>(0x00738A4C)[targetId], block + 0xC8);
+    DrawBuilding(obj, out);
+    const uint32_t player = obj->byte20 >> 4;
+    StorePlayerColour(out, player);
+    StoreBaseImages(out, player);
+    if (obj->buildingKind == BuildingKind::Healerhut)
+        StoreTargetImage(reinterpret_cast<uint8_t *>(out) + 0xC8);
 }
 
 /* 0x438A70 (thiscall, one argument: the object; ret 4): virtual slot 6, the start. The base step (0x42A160) on the object;
@@ -50,7 +53,7 @@ void CSimpleBuildingRole::Slot6(game::simulation::ObjectBase *obj)
     active = 1;
     SetType(obj);
     ((void (CC_THISCALL *)(void *, int32_t))0x00470C70)(obj, 2);
-    if (obj->field14 & 0x200) {
+    if (obj->HasFlag(ObjectFlags::Selected)) {
         void **vt = *reinterpret_cast<void ***>(this);
         ((void (CC_THISCALL *)(void *, void *, int))vt[22])(this, obj, 0);
     }
@@ -139,16 +142,16 @@ void CSimpleBuildingRole::NoOpSlot23(int a, int b)
 void CSimpleBuildingRole::SetType(game::simulation::ObjectBase *building)
 {
     uint32_t a = building->byte20 & 0xF;
-    uint32_t e = 83 * a + building->word0C;
+    uint32_t e = 83 * a + building->type;
     typeEntry = reinterpret_cast<uint8_t *>(0x0068CFB0) + 848 * e;
-    if (building->word0C == 0x1B) {
-        *reinterpret_cast<uint32_t *>(reinterpret_cast<uint8_t *>(this) + 0x20) = 0;
+    if (building->buildingKind == BuildingKind::Healerhut) {
+        field20 = 0;
         return;
     }
     int32_t kind = static_cast<int8_t>(reinterpret_cast<uint8_t *>(typeEntry)[0x1DE]);
     int32_t idx = 11 * kind + 770 * static_cast<int32_t>(a);
     uint32_t record = reinterpret_cast<uint32_t *>(0x0072E154)[idx];
-    *reinterpret_cast<uint32_t *>(reinterpret_cast<uint8_t *>(this) + 0x20) = reinterpret_cast<uint32_t *>(record)[2];
+    field20 = reinterpret_cast<uint32_t *>(record)[2];
 }
 
 }

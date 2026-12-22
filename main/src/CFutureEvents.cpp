@@ -12,14 +12,14 @@
 #include "s4.h"
 #include "CFutureEvents.hpp"
 #include "game/CGameClock.hpp"
+#include "game/CObjectList.hpp"
 
 /* the base vtable stored by the body (the same as CLogic's base vtable) */
 #define VTBL_CFutureEvents_Base ((const void *)0x005D6FE0)
 /* 0x5AFEF6 (cdecl, one argument: the block): operator delete */
 #define OPERATOR_DELETE(block) ((void (CC_CDECL *)(void *))0x005AFEF6)((block))
-/* the shared object table (a pointer per id, 0 = none); the tick is game::CGameClock::Tick(), which reads the dword at +0x20
+/* the tick is game::CGameClock::Instance().GetTick(), which reads the dword at +0x20
  * of the object whose pointer is at 0xA32A04 */
-#define FUTURE_OBJECT_TABLE ((uint8_t *const *)0x00738A4C)
 /* the handler table of the expired kinds: ten thiscall functions, one per kind below 10 (the names are not known yet) */
 #define FUTURE_EXPIRE_HANDLERS ((void *const *)0x006501BC)
 /* the kinds below this have an expiry handler (FutureEventKind) */
@@ -96,7 +96,7 @@ void CFutureEvents::Sweep()
 {
     isSweeping = 1;
     usedCount = -1;
-    const uint32_t now = static_cast<uint32_t>(game::CGameClock::Tick());
+    const uint32_t now = static_cast<uint32_t>(game::CGameClock::Instance().GetTick());
     const uint32_t slot = now & 0x1F;
     uint16_t cur = BucketHead(slot);
     if (cur == 0) {
@@ -108,8 +108,8 @@ void CFutureEvents::Sweep()
         const uint16_t objId = rec.objectId;
         bool expire;
         /* the object's dword +4 (0 when the id has no object) must equal the record's objectStamp when the id is set */
-        const uint8_t *obj = (objId != 0) ? FUTURE_OBJECT_TABLE[objId] : nullptr;
-        const uint32_t objWord = (obj != nullptr) ? *reinterpret_cast<const uint32_t *>(obj + 4) : 0u;
+        const game::simulation::ObjectBase *obj = (objId != 0) ? game::simulation::CObjectList::Instance()[objId] : nullptr;
+        const uint32_t objWord = (obj != nullptr) ? static_cast<uint32_t>(obj->serial) : 0u;
         if (objId != 0 && objWord != rec.objectStamp) {
             expire = true;
         } else if (rec.dueTick > now) {
@@ -148,16 +148,16 @@ bool CFutureEvents::Schedule(FutureEventKind kind, uint32_t delay, uint32_t obje
     const uint16_t head = FreeHead();
     if (head == 0)
         return false;
-    const uint32_t dueTick = static_cast<uint32_t>(game::CGameClock::Tick()) + delay;
+    const uint32_t dueTick = static_cast<uint32_t>(game::CGameClock::Instance().GetTick()) + delay;
     UnlinkRecord(head);
     InsertAfter(FirstBucketRecord + (dueTick & 0x1Fu), head);
     Record &rec = Rec(head);
     /* the object's dword +4 (0 when the id has no object or the id is 0) */
     uint32_t objectStamp = 0;
     if (objectId != 0) {
-        const uint8_t *obj = FUTURE_OBJECT_TABLE[objectId];
+        const game::simulation::ObjectBase *obj = game::simulation::CObjectList::Instance()[objectId];
         if (obj != nullptr)
-            objectStamp = *reinterpret_cast<const uint32_t *>(obj + 4);
+            objectStamp = static_cast<uint32_t>(obj->serial);
     }
     rec.kind = static_cast<uint8_t>(kind);  /* the low byte only, as in the original */
     rec.objectId = static_cast<uint16_t>(objectId);

@@ -14,7 +14,6 @@
  * players into the options panels' data (CStateGame + 0xE4); ApplyOptions writes the panels' values back
  * and saves the file after nearly every one; ApplySoundOptions puts the sound settings into effect.
  */
-#include "game/PlayerTable.hpp"
 #include "s4.h"
 #include "engine/IGuiEngine.hpp"
 #include "resources/CSoundManager.hpp"
@@ -26,6 +25,7 @@
 #include "game/CEndStatistic.hpp"
 #include "game/states/SPlayerOption.hpp"
 #include "game/states/SGameOptions.hpp"
+#include "game/CPlayerManager.hpp"
 
 using engine::CEvn_Event;
 using ::game::CGameType;
@@ -35,9 +35,6 @@ using msvc6::MsvcWString;
 using ::game::states::game::SGameOptions;
 using ::game::states::game::SPlayerOption;
 
-#define g_numPlayers  GAME_VAR(int, 0x007D207C)
-#define g_playerTeam(p) GAME_VAR(int, 0x008076DC + 4 * (p))
-#define g_pGameType   GAME_VAR(char *, 0x00A326C0)
 #define g_guiController GAME_VAR(void *, 0x00A32A30)
 #define FUN_00561430_GuiController_Refresh ((void (CC_THISCALL *)(void *, bool))0x00561430)
 
@@ -72,8 +69,6 @@ using ::game::states::game::SPlayerOption;
 
 /* the players of the running game (CStateGame_Input.cpp's PlayerInfo): record 0x30 bytes from 0x7D19B8, +0xC the
    message colour, +0x20 the type (2, 3 = computer) */
-#define PLAYER_COLOR(p) (*(unsigned *)(0x007D19B8 + 0x30 * (p) + 0x0C))
-#define PLAYER_TYPE(p)  (*(int *)(0x007D19B8 + 0x30 * (p) + 0x20))
 
 static_assert(offsetof(SGameOptions, screenMode) == 0xE8 - 0xE4, "SGameOptions");
 static_assert(offsetof(SGameOptions, landscapeHardware) == 0xF8 - 0xE4, "SGameOptions");
@@ -149,15 +144,15 @@ void CStateGame::FillOptions()
     o->scrollStep        = cfg_ScrollStepValue;
     o->popupAllMsgs      = cfg_PopupAllMsgs != 0;
     o->f148              = 4;
-    o->f150              = *(int *)(g_gameSettings + 0x58);
-    o->localPlayer0      = ::game::PlayerTable::Get().LocalPlayer() - 1;
+    o->f150              = ::game::CGameSettings::Current()->m_058;
+    o->localPlayer0      = ::game::CPlayerManager::LocalPlayer() - 1;
 
     unsigned filter = (unsigned)cfg_ChatMessageFilter;
-    int      myTeam = g_playerTeam(::game::PlayerTable::Get().LocalPlayer());
+    int      myTeam = ::game::CPlayerManager::Team(::game::CPlayerManager::LocalPlayer());
     unsigned bits   = 0;
-    for (int p = 1; p <= g_numPlayers; p++) {
+    for (int p = 1; p <= ::game::CPlayerManager::NumPlayers(); p++) {
         SPlayerOption &e = o->players[p - 1];
-        int type         = PLAYER_TYPE(p);
+        int type         = ::game::CPlayerManager::Info(p).type;
         if (type == 2 || type == 3) {
             e.chatOn = 0;
             e.kind   = type == 2 ? 3 : 4;
@@ -165,8 +160,8 @@ void CStateGame::FillOptions()
             e.chatOn = (filter & (1u << (p - 1))) != 0;
             e.kind   = 2;
         }
-        e.color     = (int)PLAYER_COLOR(p);
-        e.otherTeam = g_playerTeam(p) != myTeam;
+        e.color     = (int)::game::CPlayerManager::Info(p).colour;
+        e.otherTeam = ::game::CPlayerManager::Team(p) != myTeam;
         /* the name as multibyte text (the original copies the name twice to get its pointer and length) */
         MsvcWString name;
         S4R_PlayerRecordName(&name, p);
@@ -232,9 +227,9 @@ void CStateGame::ApplyOptions()
     engine::IGuiEngine::Current()->EnableTooltipsExt(o->extendedTooltip != 0);
     FUN_00561430_GuiController_Refresh(g_guiController, false);
     unsigned bits = 0;
-    for (int p = 1; p <= g_numPlayers; p++) {
+    for (int p = 1; p <= ::game::CPlayerManager::NumPlayers(); p++) {
         SPlayerOption &e = o->players[p - 1];
-        int type         = PLAYER_TYPE(p);
+        int type         = ::game::CPlayerManager::Info(p).type;
         if (type == 2 || type == 3)
             e.chatOn = 0;
         if (e.chatOn)
@@ -259,7 +254,7 @@ void CStateGame::ApplySoundOptions()
         resources::CSoundManager::Current()->PlayMusicDir("Snd\\User");
         return;
     }
-    int        race = ::game::PlayerTable::Get().Field(::game::PlayerTable::Get().LocalPlayer(), 0);
+    int        race = ::game::CPlayerManager::Info(::game::CPlayerManager::LocalPlayer()).race;
     MsvcString found;
     found.allocator = 0;
     found.ptr       = NULL;
@@ -276,7 +271,7 @@ void CStateGame::CheatCommand(MsvcString text)
 {
     bool win = MSVCP60_EqCStr(&text, "!win");
     if (win) {
-        CEvn_Event ev(EVENT_GAME_RESULT, (unsigned)g_playerTeam(::game::PlayerTable::Get().LocalPlayer()), 0);
+        CEvn_Event ev(EVENT_GAME_RESULT, (unsigned)::game::CPlayerManager::Team(::game::CPlayerManager::LocalPlayer()), 0);
         engine::IEventEngine::Current()->SendAMessage(ev);
     }
     text.Free();

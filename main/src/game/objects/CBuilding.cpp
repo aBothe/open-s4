@@ -3,7 +3,7 @@
  * @brief CBuilding (namespace game::simulation, a subtype of ObjectBase; vtable 0x5C464C; replaces the older guess `Building.hpp`, the RTTI name is CBuilding and the size 0x68)
  * @details
  *   `src/game/objects/CBuilding.cpp` (with `CBuilding.hpp`)
- *   the creation constructor 0x41EBB0 (seven arguments; base ObjectBase::Construct, vtable, the allocator bytes of the event vector and the list (MSVC6 std::vector and std::list), from the id's low byte, the footprint from the table at 0x68CFB0, the trace line through 0x41EDD0, the position, the owner's byte, the state, the registration 0x526010, the role's slot 6), the load constructor 0x41EFF0 (base load 0x4709C0 and list load 0x47A340 by address, version 1, three ints, a ushort, the type, the role from the factory 0x425A40, the owned flag, the after-load step 0x41F880), the destructor body 0x41EE60 (the list erased through 0x420500, the owned role's slot 2, the event vector, ObjectBase::Destruct) and the scalar deleting destructor 0x41EDF0 (slot 2; the block goes to the building pool). Still original: the save (slot 1, 0x41F160), slots 0, 3, 4, 5 (0x41EDA0, 0x41F270, 0x41F2B0, 0x41F8E0), the after-load step 0x41F880, the sub-object helpers 0x420490, 0x4204B0, 0x420500, 0x4709C0, 0x47A340, the role factory 0x425A40, the type tests 0x426310, 0x426340, 0x4262E0, the registration 0x526010, the trace ring's next entry 0x41EDD0, and the creator 0x424750 and loader caller 0x409D40 (the callers of the object's constructors). Checked: build, checkrets (1154 hooks, 0 mismatches), Romans 1 seed trace identical with the six hooks left out (7 of 7 lines), and a mutant (position + 1 in the constructor) changes all 7 trace lines, so the seed sees the constructor's output. Hit log in Romans 1: the constructor and the scalar deleting destructor 19 times each. Save and load: `savetest.ps1 -Name saveR`, then `loadtest.ps1 -Save saveR`: the load constructor ran 19 times (hit log), no exception lines, the loaded mission shows its buildings and settlers (`load-game.png`). Not reached: the destructor's own thunk (the scalar deleting destructor calls it directly in C++, so its path is covered through slot 2 only). The role question is in CBuilding.hpp and docs/open-points.md.
+ *   the creation constructor 0x41EBB0 (seven arguments; base ObjectBase::Construct, vtable, the allocator bytes of the event vector and the list (MSVC6 std::vector and the ObjectIdList), from the id's low byte, the footprint from the table at 0x68CFB0, the trace line through 0x41EDD0, the position, the owner's byte, the state, the registration 0x526010, the role's slot 6), the load constructor 0x41EFF0 (base load 0x4709C0 and list load 0x47A340 by address, version 1, three ints, a ushort, the type, the role from the factory 0x425A40, the owned flag, the after-load step 0x41F880), the destructor body 0x41EE60 (the list erased through 0x420500, the owned role's slot 2, the event vector, ObjectBase::Destruct) and the scalar deleting destructor 0x41EDF0 (slot 2; the block goes to the building pool). Still original: the after-load step 0x41F880, the helpers 0x420490, 0x4204B0, 0x420500, 0x4709C0, 0x47A340, the role factory 0x425A40, the type tests 0x426310, 0x426340, 0x4262E0, the registration 0x526010, the trace ring's next entry 0x41EDD0, and the creator 0x424750 and loader caller 0x409D40 (the callers of the object's constructors). Checked: build, checkrets (1154 hooks, 0 mismatches), Romans 1 seed trace identical with the six hooks left out (7 of 7 lines), and a mutant (position + 1 in the constructor) changes all 7 trace lines, so the seed sees the constructor's output. Hit log in Romans 1: the constructor and the scalar deleting destructor 19 times each. Save and load: `savetest.ps1 -Name saveR`, then `loadtest.ps1 -Save saveR`: the load constructor ran 19 times (hit log), no exception lines, the loaded mission shows its buildings and settlers (`load-game.png`). Not reached: the destructor's own thunk (the scalar deleting destructor calls it directly in C++, so its path is covered through slot 2 only). The role question is in CBuilding.hpp and docs/open-points.md.
  */
 
 /*
@@ -11,7 +11,9 @@
  * 0x41EE60 and the scalar deleting destructor 0x41EDF0 (slot 2). The slot 4 and the
  * after-load step 0x41F880 stay original, as do the helpers that the bodies call by address (see the macros below).
  */
+#include "game/roles/TypedBuildingRole.hpp"
 #include "s4.h"
+#include "game/objects/DrawRecordConstants.hpp"
 #include "game/objects/CBuilding.hpp"
 #include "game/objects/ObjectIdList.hpp"
 #include "game/ObjectIdList.hpp"
@@ -24,13 +26,26 @@
 #include "game/objects/ObjectKind.hpp"
 #include "game/CEntityEvent.hpp"
 #include "game/map/CTiling.hpp"
+#include "game/CObjectList.hpp"
+#include "game/BuildingFootprint.hpp"
+#include "engine/IEventEngine.hpp"
+#include "game/CGameSettings.hpp"
+#include "game/CLogic.hpp"
+#include "game/CMapObjectMgr.hpp"
+#include "game/ai/CAIMain.hpp"
+#include "game/CPlayerManager.hpp"
+#include "game/ecosector/CEcoSectorManager.hpp"
+#include "game/map/Landscape.hpp"
+
+using game::simulation::BuildingKind;
+
+using game::simulation::ObjectFlags;
 
 namespace game::simulation {
 
 #define CBUILDING_VTBL        ((void *)0x005C464C)     /* CBuilding */
 #define BUILDING_TRACE_FORMAT ((const char *)0x006281A0) /* "CBuilding::CBuilding(): entity id %u, player %u, building type %u, position (%i, %i)" */
 #define BUILDING_TABLE_BASE   0x0068CFB0               /* the footprint table: 0x350-byte records by (type, low nibble of byte20) */
-#define BUILDING_PLAYER_TABLE 0x007D19B4               /* a dword per player (stride 0x30): its low byte goes into byte20 */
 
 /* The calls to the original helpers, each with its original address and convention (the base load is in EntityConstants.hpp). */
 /* 0x47A340 (thiscall, one argument: the stream; ret 4): the load of the list at +0x5C */
@@ -50,6 +65,13 @@ namespace game::simulation {
 /* 0x425A40 (cdecl, two arguments: the stream, the building type; ret 0): the building role factory (type -> role object, or NULL) */
 #define CALL_ROLE_FACTORY(stream, type)   ((game::roles::IBuildingRole *(CC_CDECL *)(void *, unsigned))0x00425A40)((stream), (type))
 
+/* The flag bits of the field14 word (+0x14) that the building code tests or sets (the original's numbers). */
+
+/* The draw record that StepAndDraw fills. The object classes share these addresses (CDecoObject, CPile, CStone, CShip, CCart and
+   CWheeler write the same globals in their step); the names are the uses seen here (see CBuilding.hpp). */
+#define DRAW_DWORD_F0         0x00732CF0u /* zeroed by StepAndDraw; no other writer in the rebuilt code (the name is a guess) */
+/* The two flags that run the screen-value recording (0x470E50) before the draw: CShip and CCart name them flags A and B. */
+
 /* 0x41EBB0 (thiscall, seven arguments; ret 0x1C): the creation constructor (see CBuilding.hpp). The original's order is kept
    except for the vtable, which is stored right after the base construct (no virtual call runs in between). The id is passed by
    address, as the original does: the allocator bytes are its low byte (the value the original passes; not a flag). */
@@ -61,7 +83,7 @@ CBuilding *CBuilding::Construct(int x, int y, int type, int player, uint8_t role
     word26 = 0;
     prevInList = 0;
     nextInList = 0;
-    dword2C = 0;
+    lastStepTick = 0;
     managerAnswer = -1;
     vtbl = CBUILDING_VTBL;
     /* the event vector's init (the original's helper 0x420490, inlined): the allocator byte is the id's low byte, then zeroed
@@ -72,7 +94,7 @@ CBuilding *CBuilding::Construct(int x, int y, int type, int player, uint8_t role
     events.end   = 0;
     roleOwned = roleOwnedArg;
     role = roleArg;
-    CALL_LIST_INIT(&listAllocator, &id);
+    CALL_LIST_INIT(&objects, &id);
     buildingType = (uint8_t)type;
     byte45 = 0;
     word46 = 0;
@@ -94,7 +116,7 @@ CBuilding *CBuilding::Construct(int x, int y, int type, int player, uint8_t role
     /* byte20: the high nibble is the player, and the low byte is the player's table byte (the original's OR of the two) */
     uint8_t owner = (uint8_t)(player << 4);
     byte20 = (uint8_t)((byte20 & 0xF) | owner);
-    owner = (uint8_t)(owner | (uint8_t)GAME_VAR(uint32_t, BUILDING_PLAYER_TABLE + player * 0x30));
+    owner = (uint8_t)(owner | (uint8_t)static_cast<uint32_t>(game::CPlayerManager::Info(player).race));
     byte20 = owner;
 
     /* the footprint: two points from the table record (signed bytes at +0x26..+0x29); each point is x, y packed as in pos */
@@ -110,11 +132,11 @@ CBuilding *CBuilding::Construct(int x, int y, int type, int player, uint8_t role
         state = 0x20;
     else if (CALL_TYPE_TEST_B(type))
         state = 0x1F;
-    word0C = (uint16_t)state;
+    this->type = (uint16_t)state;
     kind = ObjectKind::Building;
-    field14 |= 0x1100;
+    this->AddFlag(ObjectFlags::Visible | ObjectFlags::Bit12);
     if (CALL_STATE_TEST(state))
-        field14 |= 0xC;
+        this->AddFlag(ClassValue(0xCu));
 
     reinterpret_cast<game::movement::CWalking *>(this)->Reregister();
     /* the role's slot 6 with this (no null check, as the original: the caller always passes a role) */
@@ -131,7 +153,7 @@ CBuilding *CBuilding::ConstructForLoad(msvc6::IStream &stream)
     CALL_BASE_LOAD(this, &stream);
     roleOwned = 0;
     role = 0;
-    CALL_LIST_LOAD(&listAllocator, &stream);
+    CALL_LIST_LOAD(&objects, &stream);
     vtbl = CBUILDING_VTBL;
 
     unsigned version = 0;
@@ -172,17 +194,17 @@ void CBuilding::Destruct()
 {
     vtbl = CBUILDING_VTBL;
 
-    void *head = listHead;
+    void *head = objects.sentinel;
     void *node = *(void **)head;
     while (node != head) {
         void *next = *(void **)node;
         void *out = 0;
-        CALL_LIST_ERASE(&listAllocator, &out, node);
+        CALL_LIST_ERASE(&objects, &out, node);
         node = next;
     }
     CALL_OPERATOR_DELETE(head);
-    listHead = 0;
-    listSize = 0;
+    objects.sentinel = nullptr;
+    objects.count = 0;
 
     if (roleOwned != 0 && role != 0)
         ((void (CC_THISCALL *)(void *, unsigned))VFUNC(role, 2))(role, 1);
@@ -237,14 +259,390 @@ namespace game::simulation {
    nibble of byte +0x20. x is the low word of the position (unsigned), y its high word (signed). */
 void CBuilding::AfterLoadStep()
 {
-    const uint8_t kind = static_cast<uint8_t>(byte20 & 0x0F);
-    if (kind == 1 && word0C == 0x2F) {
+    const uint8_t kindNibble = static_cast<uint8_t>(byte20 & 0x0F);
+    if (kindNibble == 1 && this->buildingKind == BuildingKind::Guardtowerbig) {
         game::map::CTiling *tiling = game::map::CTiling::Current();
         ((void (CC_THISCALL *)(void *, int32_t, int32_t))VFUNC(tiling, 5))(tiling, static_cast<int32_t>(pos.x) - 2, pos.Y() + 1);
-    } else if (kind == 2 && word0C == 0x30) {
+    } else if (kindNibble == 2 && this->buildingKind == BuildingKind::Castle) {
         game::map::CTiling *tiling = game::map::CTiling::Current();
         ((void (CC_THISCALL *)(void *, int32_t, int32_t))VFUNC(tiling, 5))(tiling, static_cast<int32_t>(pos.x) - 2, pos.Y() + 4);
     }
+}
+
+namespace {
+
+/* the CEvn_Event that the original builds on its stack for SendAMessage (0x24 bytes) */
+struct RemoveEvent41FBA0 {
+    uint32_t vtable;     /* +0x00: the CEvn_Event vtable (the global at 0x5C10A8) */
+    uint32_t type;       /* +0x04: 0x38 */
+    uint32_t hallKind;   /* +0x08: the high nibble of the building's byte +0x20 */
+    uint32_t zero;       /* +0x0C */
+    uint32_t value;      /* +0x10: the dword at the pointer stored at engine + 0x18, or 0 */
+    uint8_t  flag;       /* +0x14 */
+    uint8_t  pad[3];
+    uint32_t sehPrev;    /* +0x18: the SEH chain head at entry (the original keeps its frame record in this stack slot) */
+    uint32_t reserved1C; /* +0x1C: not written by the original's event code */
+    int32_t  pending;    /* +0x20: 0 before the send, -1 after */
+};
+static_assert(sizeof(RemoveEvent41FBA0) == 0x24, "RemoveEvent41FBA0 size");
+
+/* the function pointer at vtable slot `slot` of obj (the slots are dwords, slot n at +4n) */
+uintptr_t VSlot41FBA0(const void *obj, uint32_t slot)
+{
+    return *reinterpret_cast<const uintptr_t *>(*reinterpret_cast<const uintptr_t *>(obj) + 4u * slot);
+}
+
+uint32_t SehHead41FBA0()
+{
+    uint32_t head = 0;
+    __asm__ volatile("movl %%fs:0, %0" : "=r"(head));
+    return head;
+}
+
+} // namespace
+
+/* 0x41FBA0 (thiscall, one stack argument: the low byte of value; ret 4). The removal step; see the header. The game state
+   at 0x7B65C0 is read without a null check, as the original reads it. The original's SEH frame is not modelled. */
+void CBuilding::RemoveFromMap(uint8_t value)
+{
+    const uint32_t x = static_cast<uint32_t>(pos.x) & 0xFFFFu;
+    const int32_t  y = pos.Y();
+    const uint32_t hallX = static_cast<uint32_t>(byte20) >> 4;
+    bool eventPath = false;
+
+    const uint8_t *game = reinterpret_cast<const uint8_t *>(game::CGameSettings::Current());
+    if (this->buildingKind == BuildingKind::Fortress && *reinterpret_cast<const uint32_t *>(game + 0x2B8) == 0xBu) {
+        const uint32_t state = *reinterpret_cast<const uint32_t *>(game + 0x2B4);
+        eventPath = state == 0xFu || state == 4u;
+    }
+
+    if (eventPath) {
+        RemoveEvent41FBA0 ev = {};
+        ev.vtable   = *reinterpret_cast<const uint32_t *>(0x005C10A8u);
+        ev.type     = 0x38u;
+        ev.hallKind = hallX;
+        ev.zero     = 0u;
+        const uint32_t engine = reinterpret_cast<uintptr_t>(engine::IEventEngine::Current());
+        uint32_t value32 = 0u;
+        if (engine != 0u) {
+            const uint32_t link = *reinterpret_cast<const uint32_t *>(static_cast<uintptr_t>(engine) + 0x18u);
+            if (link != 0u) {
+                value32 = *reinterpret_cast<const uint32_t *>(static_cast<uintptr_t>(link));
+            }
+        }
+        ev.value    = value32;
+        ev.flag     = 0u;
+        ev.sehPrev  = SehHead41FBA0();
+        ev.pending  = 0;
+        /* SendAMessage: an import, stdcall with (engine, event); the callee pops its arguments */
+        ((void(CC_STDCALL *)(void *, void *))*reinterpret_cast<const uint32_t *>(0x005C10A4u))(
+            reinterpret_cast<void *>(static_cast<uintptr_t>(engine)), &ev);
+        ev.vtable  = *reinterpret_cast<const uint32_t *>(0x005C10A8u);
+        ev.pending = -1;
+        uint32_t *table = reinterpret_cast<uint32_t *>(0x007D1B60u + 0x90u * hallX + 4u);
+        const uint32_t kK = 0x536034CFu;
+        *table = ((*table - kK) | 1u) + kK;
+    } else {
+        /* the cell entry of a kind-8 building is cleared */
+        const uint32_t cell = ((uint32_t(CC_THISCALL *)(void *))0x00472930u)(this);
+        const uint16_t *grid = game::map::Landscape::Get().CellWords();
+        const uint32_t id = grid[cell];
+        if (static_cast<int32_t>(id) > 0 && ((uint32_t(CC_CDECL *)(uint32_t))0x00402D90u)(id) != 0u) {
+            const uint32_t again = ((uint32_t(CC_THISCALL *)(void *))0x00472930u)(this);
+            uint16_t *writable = game::map::Landscape::Get().CellWords();
+            writable[again] = 0;
+        }
+        ((void(CC_THISCALL *)(void *))0x0041FE40u)(this);
+
+        /* the tiling object's slot 4 with the removal state: the kind selects the constants */
+        uint32_t first  = 0x4Du;
+        uint32_t second = 0x5Au;
+        if (this->buildingKind != BuildingKind::Mushroomfarm) {
+            const uint32_t index = 83u * (byte20 & 0xFu) + this->type;
+            const uint8_t *type = reinterpret_cast<const uint8_t *>(static_cast<uintptr_t>(0x0068CFB0u + 848u * index));
+            const int32_t area = (static_cast<int8_t>(type[0x37]) - static_cast<int8_t>(type[0x36]))
+                               * (static_cast<int8_t>(type[0x35]) - static_cast<int8_t>(type[0x34]));
+            first  = area < 0x5A ? 0x3Fu : 0x3Du;
+            second = area < 0x5A ? 0x5Bu : 0x5Au;
+        }
+        const uint8_t *tiling = reinterpret_cast<const uint8_t *>(static_cast<uintptr_t>(
+            reinterpret_cast<uintptr_t>(game::simulation::CLogic::Current())) + 0x24u);
+        ((void(CC_THISCALL *)(void *, uint32_t, uint32_t, uint32_t, uint32_t, uint32_t, uint32_t, uint32_t))VSlot41FBA0(tiling, 4))(
+            const_cast<uint8_t *>(tiling), first, second, x, static_cast<uint32_t>(y), 0u, 0u, 0u);
+    }
+
+    /* the role's slot 25 with this object, then the map cell word (kinds other than 3) */
+    ((void(CC_THISCALL *)(void *, void *))VSlot41FBA0(role, 25))(role, this);
+    if ((byte20 & 0xFu) != 3u) {
+        const uint32_t cell = ((uint32_t(CC_THISCALL *)(void *))0x00420290u)(this);
+        const uint16_t w = game::map::Landscape::Get().TileIds()[cell];
+        const uint32_t h = game::map::TileRecord::At(w).EcoSector();
+        void *owner = game::ecosector::CEcoSectorManager::Instance().slots[h];
+        ((void(CC_THISCALL *)(void *, uint32_t))0x0049C8A0u)(owner, static_cast<uint32_t>(id));
+    }
+
+    /* the message for the active player's hall kind */
+    if (hallX == game::CPlayerManager::LocalPlayer()) {
+        ((void(CC_CDECL *)(uint32_t, uint32_t, uint32_t, uint32_t))0x004F5E80u)(0x9A6u, hallX, x, static_cast<uint32_t>(y));
+    }
+
+    byte25 = value;
+    if (!eventPath) {
+        ((void(CC_THISCALL *)(void *, uint32_t, uint32_t))0x00476070u)(
+            game::simulation::CMapObjectMgr::Current(), static_cast<uint32_t>(id), 0u);
+    }
+    ((void(CC_THISCALL *)(void *))VSlot41FBA0(role, 11))(role);
+    byte25 = 0;
+}
+/* 0x41F570 (thiscall, no arguments; ret 0). The footprint of the building, in the type record's lists (the record of its
+   kind and type): pass 1 (the list at +0x304) marks A |= 7 and B |= 2; pass 2 (+0x2D4) marks B |= 8, and when the building
+   state test holds for word +0x0C, B |= 0x80 and virtual slot 0x1C of the object at 0x5F916C (col, row, the high nibble of
+   byte +0x20); pass 3 (+0x2F4) calls slot 0x0C (col, row) for each cell; pass 4 (+0x334, only when byte +6 is set) calls
+   slot 0x10 (col, row) for each cell, MSB first. Row = high word of the position minus the type's Y origin, plus the
+   1-based index in the list; col = low word minus the type's X origin, plus 31 minus the bit. The cell index is
+   row * stride + col. Ends with AfterLoadStep. The original's SEH frame is not modelled. */
+void CBuilding::MarkFootprint()
+{
+    const uint32_t kindIndex = 83u * (byte20 & 0xFu) + buildingType;
+    const uint8_t *type = reinterpret_cast<const uint8_t *>(static_cast<uintptr_t>(0x0068CFB0u + 848u * kindIndex));
+    const int32_t originX = static_cast<int8_t>(type[0]);
+    const int32_t originY = static_cast<int8_t>(type[1]);
+    const int32_t posX = static_cast<int32_t>(pos.x) & 0xFFFF;
+    const int32_t posY = static_cast<int32_t>(pos.Y());
+    const uint32_t stride = static_cast<uint32_t>(game::map::Landscape::Get().Size());
+    uint8_t *cellA = game::map::Landscape::Get().StepFlags();
+    uint8_t *cellB = game::map::Landscape::Get().CellFlags();
+
+    /* the list of masks at type + off (begin) and + off + 4 (end); row r is 1-based, zero masks count */
+    auto forEachRow = [&](uint32_t off, auto &&fn) {
+        const uint32_t begin = *reinterpret_cast<const uint32_t *>(type + off);
+        const uint32_t end   = *reinterpret_cast<const uint32_t *>(type + off + 4);
+        uint32_t r = 0;
+        for (uint32_t p = begin; p != end; p += 4) {
+            ++r;
+            const uint32_t mask = *reinterpret_cast<const uint32_t *>(static_cast<uintptr_t>(p));
+            if (mask != 0u) {
+                fn(static_cast<int32_t>(posY - originY + static_cast<int32_t>(r) - 1), mask);
+            }
+        }
+    };
+    const auto cellOf = [&](int32_t row, int32_t col) {
+        return static_cast<uint32_t>(row) * stride + static_cast<uint32_t>(col);
+    };
+    const auto colOf = [&](int c) { return posX - originX + 31 - c; };
+    const auto objectG = [&]() { return game::map::CTiling::Current(); };
+    const auto slot = [](void *obj, uint32_t offset) {
+        return *reinterpret_cast<const uintptr_t *>(*reinterpret_cast<const uintptr_t *>(obj) + offset);
+    };
+
+    /* pass 1: A |= 7, B |= 2 */
+    forEachRow(0x304u, [&](int32_t row, uint32_t mask) {
+        for (int c = 31; c >= 0; --c) {
+            if (((mask >> c) & 1u) == 0u) continue;
+            const uint32_t i = cellOf(row, colOf(c));
+            cellA[i] |= 7u;
+            cellB[i] |= 2u;
+        }
+    });
+
+    /* pass 2: B |= 8; for the state test, B |= 0x80 and slot 0x1C (col, row, nibble) */
+    forEachRow(0x2D4u, [&](int32_t row, uint32_t mask) {
+        for (int c = 31; c >= 0; --c) {
+            if (((mask >> c) & 1u) == 0u) continue;
+            const int32_t col = colOf(c);
+            const uint32_t i = cellOf(row, col);
+            cellB[i] |= 8u;
+            if (StateTest(this->type)) {
+                cellB[i] |= 0x80u;
+                void *g = objectG();
+                ((void(CC_THISCALL *)(void *, int32_t, int32_t, uint32_t))slot(g, 0x1Cu))(g, col, row, byte20 >> 4);
+            }
+        }
+    });
+
+    /* pass 3: slot 0x0C (col, row) for each cell */
+    forEachRow(0x2F4u, [&](int32_t row, uint32_t mask) {
+        for (int c = 31; c >= 0; --c) {
+            if (((mask >> c) & 1u) == 0u) continue;
+            void *g = objectG();
+            ((void(CC_THISCALL *)(void *, int32_t, int32_t))slot(g, 0x0Cu))(g, colOf(c), row);
+        }
+    });
+
+    /* pass 4 (only when byte +6 of the type is set): slot 0x10 (col, row) for each cell, most significant bit first */
+    if (type[6] != 0) {
+        forEachRow(0x334u, [&](int32_t row, uint32_t mask) {
+            while (mask != 0u) {
+                int msb = 31;
+                while (((mask >> msb) & 1u) == 0u) --msb;
+                mask &= ~(1u << msb);
+                void *g = objectG();
+                ((void(CC_THISCALL *)(void *, int32_t, int32_t))slot(g, 0x10u))(g, colOf(msb), row);
+            }
+        });
+    }
+    AfterLoadStep();
+}
+/* 0x41FE40 (thiscall, no arguments; ret 0). The walk block of the two walks is seven dwords with the offsets of 0x420250:
+   [0] vector pointer, [1] x base, [2] y base, [3] current element, [4] next index, [5] running column, [6] row.
+   Pass 1 (list +0x2D4): for each row (row = Yhi-Y0+i) and each set bit, col = Xlo-X0+31-bit; cell ops on A, B and D; the
+   vtable call 0x14 (col, row). Then, when byte +6 of the type is set: walk 1 (list +0x330) calls vtable 0x14 (kind above 8)
+   or 0x18 (otherwise) per cell; walk 2 (list +0x340) calls vtable 0x18 with walk 1's last (col, row) and clears B of its own
+   cell. The exit clears the flag bit 0x1000 of the cell (Yhi+s8[+0x2B], Xlo+s8[+0x2A]). The original's SEH frame is not
+   modelled. */
+void CBuilding::FootprintWalk()
+{
+    const uint8_t *s = reinterpret_cast<const uint8_t *>(static_cast<uintptr_t>(0x0068CFB0u + 848u * (83u * (byte20 & 0xFu) + buildingType)));
+    const int32_t x0 = static_cast<int8_t>(s[0]);
+    const int32_t y0 = static_cast<int8_t>(s[1]);
+    const int32_t xlo = static_cast<int32_t>(pos.x) & 0xFFFF;
+    const int32_t yhi = pos.Y();
+    const int32_t stride = static_cast<int32_t>(static_cast<uint32_t>(game::map::Landscape::Get().Size()));
+    uint8_t *cellA = game::map::Landscape::Get().StepFlags();
+    uint8_t *cellB = game::map::Landscape::Get().CellFlags();
+    const uint16_t *grid2 = game::map::Landscape::Get().ObjectStore();
+    uint16_t *flags = reinterpret_cast<uint16_t *>(static_cast<uintptr_t>(*reinterpret_cast<const uint32_t *>(0x00A094C8u)));
+    const uint8_t *cellKinds = game::map::Landscape::Get().Bytes();
+    /* the lookup 0x402DB0 (cdecl, one argument) and the object of CObjectList by index */
+    const auto lookup = [](uint32_t v) { return S4R_ObjectKind402DB0(v); };
+    const auto objectOf = [](uint32_t index) {
+        return static_cast<void *>(game::simulation::CObjectList::Instance()[index]);
+    };
+    const auto slotOf = [](const void *obj, uint32_t offset) {
+        return *reinterpret_cast<const uintptr_t *>(*reinterpret_cast<const uintptr_t *>(obj) + offset);
+    };
+    const auto globalObject = []() { return game::map::CTiling::Current(); };
+
+    /* pass 1: the list at +0x2D4, one row per element (row = Yhi-Y0 plus the element's index) */
+    const game::simulation::BuildingFootprint *const footprint = reinterpret_cast<const game::simulation::BuildingFootprint *>(s);
+    const uint32_t listBegin = footprint->siteMask.begin;
+    const uint32_t listEnd = footprint->siteMask.end;
+    if (listBegin != listEnd) {
+        int32_t row = yhi - y0 - 1;
+        for (uint32_t p = listBegin; p != listEnd; p += 4) {
+            ++row;
+            const uint32_t mask = *reinterpret_cast<const uint32_t *>(static_cast<uintptr_t>(p));
+            if (mask == 0u) continue;
+            const int32_t base = xlo - x0;
+            for (int bit = 31; bit >= 0; --bit) {
+                if (((mask >> bit) & 1u) == 0u) continue;
+                const int32_t col = base + (31 - bit);
+                const uint32_t cell = static_cast<uint32_t>(row * stride + col);
+                cellA[cell] = static_cast<uint8_t>((cellA[cell] & 7u) | 0x50u);
+                cellA[cell] = static_cast<uint8_t>((cellA[cell] & 0xFAu) | 2u);
+                cellB[cell] = static_cast<uint8_t>(cellB[cell] & 0xC5u);
+                if (grid2[cell] != 0 && lookup(grid2[cell]) != 0) {
+                    const uint32_t v2 = grid2[cell] != 0 ? lookup(grid2[cell]) : 0u;
+                    void *obj = objectOf(v2);
+                    const int32_t r = reinterpret_cast<int32_t(CC_THISCALL *)(void *)>(slotOf(obj, 0x28))(obj);
+                    if (r > 0) {
+                        cellA[cell] = static_cast<uint8_t>(cellA[cell] | 7u);
+                        cellB[cell] = static_cast<uint8_t>(cellB[cell] | 2u);
+                    }
+                }
+                void *g = globalObject();
+                reinterpret_cast<void(CC_THISCALL *)(void *, int32_t, int32_t)>(slotOf(g, 0x14))(g, col, row);
+            }
+        }
+    }
+
+    /* the walks run only when byte +6 of the type is set */
+    if (footprint->byte06 == 0) return;
+
+    /* walk 1: the list at +0x330 */
+    uint32_t b1[7] = {};
+    b1[0] = static_cast<uint32_t>(reinterpret_cast<uintptr_t>(&footprint->mask330));
+    b1[1] = static_cast<uint32_t>(xlo - x0 - 1);
+    b1[2] = static_cast<uint32_t>(yhi - y0);
+    S4R_FootprintBlockInit420250(b1);
+    for (;;) {
+        if (b1[3] == 0u) {
+            const uint32_t count = reinterpret_cast<uint32_t(CC_THISCALL *)(void *)>(0x00420470u)(reinterpret_cast<void *>(static_cast<uintptr_t>(b1[0])));
+            if (b1[4] >= count) break;
+            b1[6] += 1u;
+            b1[5] = b1[1];
+            const uint32_t begin = *reinterpret_cast<const uint32_t *>(static_cast<uintptr_t>(b1[0] + 4u));
+            const uint32_t elem = *reinterpret_cast<const uint32_t *>(static_cast<uintptr_t>(begin + 4u * b1[4]));
+            b1[4] += 1u;
+            b1[3] = elem;
+            if (elem == 0u) continue;
+        }
+        uint32_t elem = b1[3];
+        int32_t c = static_cast<int32_t>(b1[5]);
+        while ((elem & 0x80000000u) == 0u) {
+            elem <<= 1;
+            ++c;
+        }
+        const int32_t col = c + 1;
+        const int32_t row = static_cast<int32_t>(b1[6]);
+        elem <<= 1;
+        b1[3] = elem;
+        b1[5] = static_cast<uint32_t>(col);
+        const uint32_t cell = static_cast<uint32_t>(row * stride + col);
+        void *g = globalObject();
+        if (cellKinds[cell * 4u + 1u] > 8u) {
+            reinterpret_cast<void(CC_THISCALL *)(void *, int32_t, int32_t)>(slotOf(g, 0x14))(g, col, row);
+            if (grid2[cell] != 0 && lookup(grid2[cell]) != 0) {
+                cellA[cell] = static_cast<uint8_t>(cellA[cell] | 7u);
+                cellB[cell] = static_cast<uint8_t>((cellB[cell] & 0xC7u) | 2u);
+            } else {
+                cellA[cell] = static_cast<uint8_t>((cellA[cell] & 0xFAu) | 2u);
+                cellB[cell] = static_cast<uint8_t>(cellB[cell] & 0xC5u);
+            }
+        } else {
+            reinterpret_cast<void(CC_THISCALL *)(void *, int32_t, int32_t)>(slotOf(g, 0x18))(g, col, row);
+            flags[cell] = static_cast<uint16_t>(flags[cell] & 0xEFFFu);
+            cellB[cell] = static_cast<uint8_t>(cellB[cell] & 0xF7u);
+        }
+    }
+
+    /* walk 2: the list at +0x340; its cells are called with walk 1's last column and row */
+    b1[3] = 0u;
+    uint32_t b2[7] = {};
+    b2[0] = static_cast<uint32_t>(reinterpret_cast<uintptr_t>(&footprint->mask340));
+    b2[1] = static_cast<uint32_t>(xlo - x0 - 1);
+    b2[2] = static_cast<uint32_t>(yhi - y0);
+    S4R_FootprintBlockInit420250(b2);
+    for (;;) {
+        if (b2[3] == 0u) {
+            bool exhausted = false;
+            for (;;) {
+                const uint32_t begin = *reinterpret_cast<const uint32_t *>(static_cast<uintptr_t>(b2[0] + 4u));
+                if (begin == 0u) { exhausted = true; break; }
+                const uint32_t end = *reinterpret_cast<const uint32_t *>(static_cast<uintptr_t>(b2[0] + 8u));
+                const uint32_t count = static_cast<uint32_t>(static_cast<int32_t>(end - begin) >> 2);
+                if (b2[4] >= count) { exhausted = true; break; }
+                b2[6] += 1u;
+                b2[5] = b2[1];
+                const uint32_t elem = *reinterpret_cast<const uint32_t *>(static_cast<uintptr_t>(begin + 4u * b2[4]));
+                b2[4] += 1u;
+                b2[3] = elem;
+                if (elem != 0u) break;
+            }
+            if (exhausted) break;
+        }
+        uint32_t elem = b2[3];
+        int32_t c = static_cast<int32_t>(b2[5]);
+        while ((elem & 0x80000000u) == 0u) {
+            elem <<= 1;
+            ++c;
+        }
+        const int32_t col2 = c + 1;
+        const int32_t row2 = static_cast<int32_t>(b2[6]);
+        elem <<= 1;
+        b2[3] = elem;
+        b2[5] = static_cast<uint32_t>(col2);
+        const uint32_t cell2 = static_cast<uint32_t>(row2 * stride + col2);
+        void *g = globalObject();
+        reinterpret_cast<void(CC_THISCALL *)(void *, int32_t, int32_t)>(slotOf(g, 0x18))(g, static_cast<int32_t>(b1[5]), static_cast<int32_t>(b1[6]));
+        cellB[cell2] = static_cast<uint8_t>(cellB[cell2] & 0xF7u);
+    }
+
+    /* the exit: the flag bit 0x1000 of the cell at (Yhi+s8[+0x2B], Xlo+s8[+0x2A]) */
+    const int32_t finalCol = xlo + footprint->testDx;
+    const int32_t finalRow = yhi + footprint->testDy;
+    const uint32_t finalCell = static_cast<uint32_t>(finalRow * stride + finalCol);
+    flags[finalCell] = static_cast<uint16_t>(flags[finalCell] & 0xEFFFu);
 }
 
 /* 0x4203B0 */
@@ -318,9 +716,9 @@ void CC_THISCALL S4R_CBuilding_NotifyListWhere(game::simulation::CBuilding *self
     S4R_NO_TAIL_JUMP();
 }
 
-void CC_THISCALL S4R_CBuilding_CountDownByRole(game::simulation::CBuilding *self, int32_t arg)
+void CC_THISCALL S4R_CBuilding_SubHealthByRole(game::simulation::CBuilding *self, int32_t damage)
 {
-    self->CountDownByRole(arg);
+    self->SubHealthByRole(damage);
     S4R_NO_TAIL_JUMP();
 }
 
@@ -354,53 +752,50 @@ void CC_THISCALL S4R_CBuilding_PostEvent(game::simulation::CBuilding *self, cons
    which has no destructor of its own in the rebuilt code, so the rebuilt function keeps no frame. The name is a guess. */
 void game::simulation::CBuilding::RemoveFromWorld()
 {
-    uint8_t *const bytes = reinterpret_cast<uint8_t *>(this);
-
     /* CWalking::UnregisterIfListed (0x526040, cdecl, one argument: the object; still called by address here) */
     ((void (CC_CDECL *)(void *))0x00526040)(this);
 
-    /* the cell's building word is cleared when bit 24 of the flags (+0x14) is set */
-    if ((*reinterpret_cast<const uint32_t *>(bytes + 0x14) & 0x01000000u) != 0)
+    /* the cell's building word is cleared when bit 24 of the flags (field14) is set */
+    if (this->HasFlag(ObjectFlags::Bit24))
     {
         const uint32_t cell = CellIndex();                       /* ObjectBase::CellIndex (0x472930, ret 0) */
-        uint16_t *const cellWords = *reinterpret_cast<uint16_t **>(0x006829A4u);
+        uint16_t *const cellWords = game::map::Landscape::Get().ObjectStore();
         cellWords[cell] = 0;
     }
 
-    /* the event: event 9, type 0, the id word (+8), the owner byte (+0x25) and 0 */
+    /* the event: event 9, type 0, the id word, the byte at +0x25 (byte25; the meaning is not known) and 0 */
     game::simulation::CEntityEvent event;
     event.vtbl = reinterpret_cast<void *>(0x005C2524u);
     event.event = 9;
     event.type = 0;
-    event.data0 = static_cast<int>(*reinterpret_cast<const uint16_t *>(bytes + 0x08));
-    event.data1 = static_cast<int>(bytes[0x25]);
+    event.data0 = static_cast<int>(id);
+    event.data1 = static_cast<int>(byte25);
     event.data2 = 0;
 
-    /* the object list at +0x5C: each object gets the event (its slot 20, PostEvent), then the list is cleared */
-    reinterpret_cast<game::simulation::ObjectIdList *>(bytes + 0x5C)->NotifyEach(reinterpret_cast<uint32_t>(&event));
-    game::simulation::NotifyObjectIdsAndClear(bytes + 0x5C);
+    /* the object list: each object gets the event (its slot 20, PostEvent), then the list is cleared */
+    objects.NotifyEach(reinterpret_cast<uint32_t>(&event));
+    game::simulation::NotifyObjectIdsAndClear(&objects);
 
-    /* the object of the id at +0x46 (the table at 0x738A4C) gets its virtual slot 16 with the id word (+8) */
-    const uint16_t word46 = *reinterpret_cast<const uint16_t *>(bytes + 0x46);
+    /* the object of the id at +0x46 (word46, CObjectList) gets its virtual slot 16 with the id word */
     if (word46 != 0)
     {
-        void *const object = reinterpret_cast<void *const *>(0x00738A4Cu)[word46];
-        void **const objectVtbl = *reinterpret_cast<void ***>(object);
-        reinterpret_cast<void(CC_THISCALL *)(void *, int)>(objectVtbl[0x40 / 4])(object, static_cast<int>(*reinterpret_cast<const uint16_t *>(bytes + 0x08)));
+        ObjectBase *const object = game::simulation::CObjectList::Instance()[word46];
+        void **const objectVtbl = static_cast<void **>(object->vtbl);
+        reinterpret_cast<void(CC_THISCALL *)(void *, int)>(objectVtbl[0x40 / 4])(object, static_cast<int>(id));
     }
 
-    /* the object manager (0xA32A2C) unregisters the logic update: the slot is the manager's answer (+0x30), the id the word +8 */
-    void *const manager = *reinterpret_cast<void **>(0x00A32A2Cu);
-    ((void (CC_THISCALL *)(void *, int, int))0x00476940)(manager, *reinterpret_cast<const int *>(bytes + 0x30), static_cast<int>(*reinterpret_cast<const uint16_t *>(bytes + 0x08)));
+    /* the object manager (0xA32A2C) unregisters the logic update: the slot is the manager's answer (managerAnswer), the id the word +8 */
+    void *const manager = game::simulation::CMapObjectMgr::Current();
+    ((void (CC_THISCALL *)(void *, int, int))0x00476940)(manager, managerAnswer, static_cast<int>(id));
 
     /* the id leaves the count of its role (0x424A40 on the table at 0x6E4F80, one argument: the id word) */
-    ((void (CC_THISCALL *)(void *, int))0x00424A40)(reinterpret_cast<void *>(0x006E4F80u), static_cast<int>(*reinterpret_cast<const uint16_t *>(bytes + 0x08)));
+    ((void (CC_THISCALL *)(void *, int))0x00424A40)(&game::simulation::CBuildingLists::Instance(), static_cast<int>(id));
 
-    /* the AI manager (g_pAI at 0x65F01C) gets its slot 11 (the event call, CAIMain::Event): type 4, the owner (+0x20 >> 4), the id word, 0 */
-    void *const ai = *reinterpret_cast<void **>(0x0065F01Cu);
+    /* the AI manager (g_pAI at 0x65F01C) gets its slot 11 (the event call, CAIMain::Event): type 4, the owner (byte20 >> 4), the id word, 0 */
+    void *const ai = game::ai::CAIMain::Current();
     void **const aiVtbl = *reinterpret_cast<void ***>(ai);
     reinterpret_cast<void(CC_THISCALL *)(void *, int, int, int, int)>(aiVtbl[0x2C / 4])(
-        ai, 4, static_cast<int>(bytes[0x20] >> 4), static_cast<int>(*reinterpret_cast<const uint16_t *>(bytes + 0x08)), 0);
+        ai, 4, static_cast<int>(byte20 >> 4), static_cast<int>(id), 0);
 }
 
 /* 0x41F2B0 (thiscall, no arguments; ret 0; virtual slot 4): see CBuilding::RemoveFromWorld. */
@@ -410,31 +805,31 @@ void CC_THISCALL S4R_CBuilding_RemoveFromWorld(game::simulation::CBuilding *self
     S4R_NO_TAIL_JUMP();
 }
 
-/* 0x41F8E0 (thiscall, no arguments; ret 0; virtual slot 5): see CBuilding::FillGlobals. */
-void *CC_THISCALL S4R_CBuilding_FillGlobals(game::simulation::CBuilding *self)
+/* 0x41F8E0 (thiscall, no arguments; ret 0; virtual slot 5): see CBuilding::StepAndDraw. */
+void *CC_THISCALL S4R_CBuilding_StepAndDraw(game::simulation::CBuilding *self)
 {
-    void *const result = self->FillGlobals();
+    void *const result = self->StepAndDraw();
     S4R_NO_TAIL_JUMP();
     return result;
 }
 
-/* 0x420420 (thiscall, one argument: the value; ret 4; virtual slot 8): see the header. */
-void game::simulation::CBuilding::CountDownByRole(int32_t arg)
+/* 0x420420 (thiscall, one argument: the damage; ret 4; virtual slot 8): see the header. The role's count (slot 27) of the damage
+   lowers the health; at zero the role's slot 29 and 0x41FBA0 run (unless bit 0x20000000 of serial is set). */
+void game::simulation::CBuilding::SubHealthByRole(int32_t damage)
 {
-    void *role = *reinterpret_cast<void **>(reinterpret_cast<uint8_t *>(this) + 0x58);
-    void **roleVtbl = *reinterpret_cast<void ***>(role);
-    const int32_t n = reinterpret_cast<int32_t(CC_THISCALL *)(void *, int32_t)>(roleVtbl[27])(role, arg);
+    void *const roleObject = role;
+    void **const roleVtbl = *reinterpret_cast<void ***>(roleObject);
+    const int32_t n = reinterpret_cast<int32_t(CC_THISCALL *)(void *, int32_t)>(roleVtbl[27])(roleObject, damage);
     if (n <= 0)
         return;
-    uint8_t *byte21 = reinterpret_cast<uint8_t *>(this) + 0x21;
-    if (n < static_cast<int32_t>(*byte21)) {
-        *byte21 = static_cast<uint8_t>(*byte21 - n);
+    if (n < static_cast<int32_t>(health)) {
+        health = static_cast<uint8_t>(health - n);
         return;
     }
-    *byte21 = 0;
-    if (reinterpret_cast<uint32_t *>(this)[1] & 0x20000000u)
+    health = 0;
+    if ((static_cast<uint32_t>(serial) & 0x20000000u) != 0)
         return;
-    reinterpret_cast<void(CC_THISCALL *)(void *, void *)>(roleVtbl[29])(role, this);
+    reinterpret_cast<void(CC_THISCALL *)(void *, void *)>(roleVtbl[29])(roleObject, this);
     reinterpret_cast<void(CC_THISCALL *)(void *, int32_t)>(0x0041FBA0)(this, 0);
 }
 
@@ -442,7 +837,7 @@ void game::simulation::CBuilding::CountDownByRole(int32_t arg)
    rebuilt) on the object list at +0x5C with the same two arguments. */
 void game::simulation::CBuilding::NotifyListWhere(int32_t value, void *object)
 {
-    reinterpret_cast<game::simulation::ObjectIdList *>(reinterpret_cast<uint8_t *>(this) + 0x5C)->NotifyWhere(static_cast<uint32_t>(value), object);
+    objects.NotifyWhere(static_cast<uint32_t>(value), object);
 }
 
 /* 0x41F270 (thiscall, no arguments; ret 0; virtual slot 3): see the header. The name is a guess. */
@@ -450,12 +845,11 @@ void game::simulation::CBuilding::Refresh()
 {
     reinterpret_cast<void(CC_THISCALL *)(void *)>(0x00472840)(this);
     reinterpret_cast<void(CC_CDECL *)(void *)>(0x00526010)(this);
-    void *role = *reinterpret_cast<void **>(reinterpret_cast<uint8_t *>(this) + 0x58);
-    void **roleVtbl = *reinterpret_cast<void ***>(role);
-    reinterpret_cast<void(CC_THISCALL *)(void *, void *)>(roleVtbl[7])(role, this);
-    role = *reinterpret_cast<void **>(reinterpret_cast<uint8_t *>(this) + 0x58);
-    const uint8_t *object = *reinterpret_cast<const uint8_t **>(reinterpret_cast<uint8_t *>(role) + 0x178);
-    if (object == nullptr || object[6] == 0 || (field14 & 0x2000000) == 0)
+    void *const roleObject = role;
+    void **const roleVtbl = *reinterpret_cast<void ***>(roleObject);
+    reinterpret_cast<void(CC_THISCALL *)(void *, void *)>(roleVtbl[7])(roleObject, this);
+    const uint8_t *object = static_cast<const game::roles::TypedBuildingRole *>(role)->typeRecord;
+    if (object == nullptr || object[6] == 0 || this->HasNoFlag(ObjectFlags::Bit25))
         return;
     reinterpret_cast<void(CC_THISCALL *)(void *, void *)>(0x0042A690)(role, this);
 }
@@ -463,8 +857,7 @@ void game::simulation::CBuilding::Refresh()
 /* 0x470E50 (thiscall, no arguments; ret 0): see the header. The name is a guess. */
 void game::simulation::CBuilding::RecordOnScreenValue()
 {
-    const uint8_t *const bytes = reinterpret_cast<const uint8_t *>(this);
-    if ((static_cast<uint32_t>(bytes[0x20]) >> 4) != *reinterpret_cast<const uint32_t *>(0x00794BD0))
+    if ((static_cast<uint32_t>(byte20) >> 4) != *reinterpret_cast<const uint32_t *>(0x00794BD0))
         return;
 
     const int32_t mode = *reinterpret_cast<const int32_t *>(0x00794BFC);
@@ -476,8 +869,8 @@ void game::simulation::CBuilding::RecordOnScreenValue()
 
     const uint32_t colour = ((uint32_t(CC_CDECL *)(void *))0x004A9790)((void *)this);
     const uint32_t saved = *reinterpret_cast<const uint32_t *>(0x00794BE4);
-    const uint32_t flags14 = *reinterpret_cast<const uint32_t *>(bytes + 0x14);
-    if ((flags14 & 0x2000u) == 0 && bytes[0x0A] != 8)
+    const ObjectFlags flags14 = this->flags;
+    if (!Any(flags14 & ObjectFlags::Selectable) && kind != ObjectKind::Building)
         return;
 
     if (mode == 0)
@@ -492,7 +885,7 @@ void game::simulation::CBuilding::RecordOnScreenValue()
     else if ((colour & mask) != (saved & mask))
         return;
 
-    const uint32_t word18 = *reinterpret_cast<const uint32_t *>(bytes + 0x18);
+    const uint32_t word18 = static_cast<uint32_t>(static_cast<int>(pos));
     int32_t x = -1;
     int32_t y = -1;
     const int32_t visible = ((int32_t(CC_STDCALL *)(uint32_t, int32_t, int32_t *, int32_t *))IAT_PTR(0x005C1230))(
@@ -505,11 +898,11 @@ void game::simulation::CBuilding::RecordOnScreenValue()
     if (y < *reinterpret_cast<const int32_t *>(0x00794BD8) || y > *reinterpret_cast<const int32_t *>(0x00794BE0))
         return;
 
-    if (*reinterpret_cast<const uint8_t *>(0x00794BCC) == 0)
+    if (*reinterpret_cast<const uint8_t *>(draw::kPickFlagB) == 0)
         *reinterpret_cast<uint32_t *>(0x00794BE4) = colour;
 
     /* u16 vector at 0x794BF0 (begin), 0x794BF4 (end), 0x794BF8 (capacity end); insertion is always at the end */
-    const uint16_t value = *reinterpret_cast<const uint16_t *>(bytes + 0x08);
+    const uint16_t value = id;
     uint8_t *&begin = *reinterpret_cast<uint8_t **>(0x00794BF0);
     uint8_t *&end = *reinterpret_cast<uint8_t **>(0x00794BF4);
     uint8_t *&capacityEnd = *reinterpret_cast<uint8_t **>(0x00794BF8);
@@ -553,19 +946,17 @@ static void CopyEventRecord(game::simulation::CEntityEvent *dst, const game::sim
 /* 0x471130 (thiscall, one argument: the event; ret 4; virtual slot 20): see the header. The name is a guess. */
 void game::simulation::CBuilding::PostEvent(const game::simulation::CEntityEvent *event)
 {
-    const uint8_t *const bytes = reinterpret_cast<const uint8_t *>(this);
-
-    /* the sync trace entry: the format 0x62C6FC, this word at +8, the event number and the type of the event */
+    /* the sync trace entry: the format 0x62C6FC, this word (id) at +8, the event number and the type of the event */
     util::STraceEntry *entry = util::CTraceRing::Instance().Next();
     if (entry != nullptr)
     {
         entry->format = reinterpret_cast<const char *>(0x0062C6FCu);
-        entry->a = *reinterpret_cast<const uint16_t *>(bytes + 0x08);
+        entry->a = id;
         entry->b = static_cast<unsigned>(event->event);
         entry->c = static_cast<unsigned>(event->type);
     }
 
-    if ((*reinterpret_cast<const uint32_t *>(bytes + 0x14) & 0x20000000u) == 0)
+    if (this->HasNoFlag(ObjectFlags::OnUpdateList))
         ((void (CC_THISCALL *)(void *, int))0x00470C70)(this, 1);
 
     /* push_back at the end: the insertion point is always the end, so the shift and tail copies of the original are empty */
@@ -601,38 +992,40 @@ void game::simulation::CBuilding::PostEvent(const game::simulation::CEntityEvent
 }
 
 /* 0x41F8E0 (thiscall, no arguments; ret 0; virtual slot 5): see the header. The name is a guess. */
-void *game::simulation::CBuilding::FillGlobals()
+void *game::simulation::CBuilding::StepAndDraw()
 {
-    if (*reinterpret_cast<const uint8_t *>(0x00794C02) != 0 || *reinterpret_cast<const uint8_t *>(0x00794BCC) != 0)
+    /* the screen-value recording (0x470E50, RecordOnScreenValue) runs when either pick flag is set; called by address as before */
+    if (GAME_VAR(uint8_t, draw::kPickFlagA) != 0 || GAME_VAR(uint8_t, draw::kPickFlagB) != 0)
         reinterpret_cast<void(CC_THISCALL *)(void *)>(0x00470E50)(this);
-    *reinterpret_cast<uint32_t *>(0x00732CF0) = 0;
-    *reinterpret_cast<uint32_t *>(0x00732CF4) = 0;
-    void *role = *reinterpret_cast<void **>(reinterpret_cast<uint8_t *>(this) + 0x58);
-    void **roleVtbl = *reinterpret_cast<void ***>(role);
-    reinterpret_cast<void(CC_THISCALL *)(void *, void *, void *)>(roleVtbl[5])(role, this, reinterpret_cast<void *>(0x00732C98));
-    *reinterpret_cast<uint8_t *>(0x00732F60) = *(reinterpret_cast<uint8_t *>(this) + 0x0A);
-    const uint32_t flags = static_cast<uint32_t>(field14);
-    *reinterpret_cast<uint8_t *>(0x00732F62) = (flags & 0x80100u) == 0x100u ? 1 : 0;
-    *reinterpret_cast<uint8_t *>(0x00732CAE) = (flags & 0x200u) ? 0x1C : 0;
-    return reinterpret_cast<void *>(0x00732C98);
+    GAME_VAR(uint32_t, DRAW_DWORD_F0) = 0;
+    GAME_VAR(uint32_t, draw::kDwordF4) = 0;
+    /* the role's slot 5 (IBuildingRole's image step; the building roles override it) fills the draw record with this building's image */
+    void *const roleObject = role;
+    void **const roleVtbl = *reinterpret_cast<void ***>(roleObject);
+    reinterpret_cast<void(CC_THISCALL *)(void *, void *, void *)>(roleVtbl[5])(roleObject, this, reinterpret_cast<void *>(draw::kRecordBlock));
+    GAME_VAR(uint8_t, draw::kKind) = static_cast<uint8_t>(kind);
+    const ObjectFlags flags = this->flags;
+    GAME_VAR(uint8_t, draw::kFlag) = (flags & (ObjectFlags::Visible | ObjectFlags::Hidden)) == ObjectFlags::Visible ? 1 : 0;
+    GAME_VAR(uint8_t, draw::kStateKind) = Any(flags & ObjectFlags::Selected) ? 0x1C : 0;
+    return reinterpret_cast<void *>(draw::kRecordBlock);
 }
 
 /* 0x41F160 (thiscall, one argument: the stream; ret 4; virtual slot 1): see the header. */
 void game::simulation::CBuilding::Save(msvc6::OStream &stream)
 {
     reinterpret_cast<void(CC_THISCALL *)(void *, void *)>(0x00470B10)(this, &stream);
-    WriteObjectIds(reinterpret_cast<uint8_t *>(this) + 0x5C, stream);
+    WriteObjectIds(&objects, stream);
     stream << ' ' << 1u << ' ';
     stream << ' ' << point48 << ' ';
     stream << ' ' << point4C << ' ';
     stream << ' ' << point50 << ' ';
     stream << ' ' << static_cast<uint16_t>(word46) << ' ';
     stream << ' ' << static_cast<int32_t>(buildingType) << ' ';
-    void *role = *reinterpret_cast<void **>(reinterpret_cast<uint8_t *>(this) + 0x58);
-    void **roleVtbl = *reinterpret_cast<void ***>(role);
-    const uint8_t roleByte = reinterpret_cast<uint8_t(CC_THISCALL *)(void *)>(roleVtbl[28])(role);
+    void *const roleObject = role;
+    void **const roleVtbl = *reinterpret_cast<void ***>(roleObject);
+    const uint8_t roleByte = reinterpret_cast<uint8_t(CC_THISCALL *)(void *)>(roleVtbl[28])(roleObject);
     stream << ' ' << static_cast<int32_t>(roleByte) << ' ';
-    reinterpret_cast<void(CC_THISCALL *)(void *, void *)>(roleVtbl[1])(role, &stream);
+    reinterpret_cast<void(CC_THISCALL *)(void *, void *)>(roleVtbl[1])(roleObject, &stream);
 }
 
 /* 0x420290 (thiscall, no arguments; ret 0): the cell index of point4C. The row is the high word read as signed (sar 16), the
@@ -642,7 +1035,7 @@ int32_t game::simulation::CBuilding::CellOfPoint4C() const
     const uint32_t point = static_cast<uint32_t>(point4C);
     const int32_t row = static_cast<int32_t>(point) >> 16;
     const uint32_t column = point & 0xFFFFu;
-    const uint32_t width = *reinterpret_cast<const uint32_t *>(0x006829A8);
+    const uint32_t width = static_cast<uint32_t>(game::map::Landscape::Get().Size());
     return static_cast<int32_t>(static_cast<uint32_t>(row) * width + column);
 }
 
@@ -651,7 +1044,7 @@ int32_t game::simulation::CBuilding::CellOfPoint4C() const
 uint32_t game::simulation::CBuilding::CellRecordHighWord() const
 {
     const int32_t cell = CellOfPoint4C();
-    const uint16_t *const cellWords = GAME_VAR(const uint16_t *, 0x00681DFC);
+    const uint16_t *const cellWords = game::map::Landscape::Get().TileIds();
     const uint32_t index = cellWords[cell];
     const uint32_t dword = GAME_VAR(uint32_t, 0x009040FCu + 20u * index);
     return dword >> 16;
@@ -663,11 +1056,10 @@ void game::simulation::CBuilding::SetWord46WhenZero(int32_t flag, int32_t value)
     if (flag != 0)
         return;
     word46 = static_cast<uint16_t>(value);
-    int32_t &flags = *reinterpret_cast<int32_t *>(reinterpret_cast<uint8_t *>(this) + 0x14);
     if (value > 0)
-        flags |= 0x20;
+        this->AddFlag(ObjectFlags::Bit5);
     else
-        flags &= ~0x20;
+        this->RemoveFlag(ObjectFlags::Bit5);
 }
 
 void CC_THISCALL S4R_CBuilding_SetWord46WhenZero(game::simulation::CBuilding *self, int32_t flag, int32_t value)
@@ -679,7 +1071,7 @@ void CC_THISCALL S4R_CBuilding_SetWord46WhenZero(game::simulation::CBuilding *se
 /* 0x420380 (thiscall, one argument: the value; ret 4; virtual slot 31): the object list at +0x5C gets NotifyEach with the value */
 void game::simulation::CBuilding::NotifyIds(int32_t value)
 {
-    reinterpret_cast<game::simulation::ObjectIdList *>(reinterpret_cast<uint8_t *>(this) + 0x5C)->NotifyEach(static_cast<uint32_t>(value));
+    objects.NotifyEach(static_cast<uint32_t>(value));
 }
 
 void CC_THISCALL S4R_CBuilding_NotifyIds(game::simulation::CBuilding *self, int32_t value)
@@ -691,11 +1083,11 @@ void CC_THISCALL S4R_CBuilding_NotifyIds(game::simulation::CBuilding *self, int3
 /* 0x420360 (thiscall, one argument: the value; ret 4; virtual slot 16): RemoveIdAndNotify on the list at +0x5C, then virtual slot 31 of the role at +0x58 with (this, value) */
 void game::simulation::CBuilding::RemoveIdAndNotifyRole(int32_t value)
 {
-    reinterpret_cast<game::simulation::ObjectIdList *>(reinterpret_cast<uint8_t *>(this) + 0x5C)->RemoveIdAndNotify(static_cast<uint32_t>(value));
-    void *role = *reinterpret_cast<void **>(reinterpret_cast<uint8_t *>(this) + 0x58);
-    void **vtbl = *reinterpret_cast<void ***>(role);
+    objects.RemoveIdAndNotify(static_cast<uint32_t>(value));
+    void *const roleObject = role;
+    void **const vtbl = *reinterpret_cast<void ***>(roleObject);
     typedef void (CC_THISCALL *Slot31Fn)(void *self, void *building, int32_t value);
-    reinterpret_cast<Slot31Fn>(reinterpret_cast<uintptr_t>(vtbl[31]))(role, this, value);
+    reinterpret_cast<Slot31Fn>(reinterpret_cast<uintptr_t>(vtbl[31]))(roleObject, this, value);
 }
 
 void CC_THISCALL S4R_CBuilding_RemoveIdAndNotifyRole(game::simulation::CBuilding *self, int32_t value)
@@ -704,43 +1096,42 @@ void CC_THISCALL S4R_CBuilding_RemoveIdAndNotifyRole(game::simulation::CBuilding
     S4R_NO_TAIL_JUMP();
 }
 
-/* 0x41ED90 (thiscall, no arguments; ret 0; virtual slot 28): virtual slot 4 of the role at +0x58 with this; its result is returned */
-int32_t game::simulation::CBuilding::ForwardRoleSlot4()
+/* 0x41ED90 (thiscall, no arguments; ret 0; virtual slot 28): the role's base step: virtual slot 4 of the role with this; its result is returned */
+int32_t game::simulation::CBuilding::RoleBaseStep()
 {
-    void *role = *reinterpret_cast<void **>(reinterpret_cast<uint8_t *>(this) + 0x58);
-    void **vtbl = *reinterpret_cast<void ***>(role);
+    void *const roleObject = role;
+    void **const vtbl = *reinterpret_cast<void ***>(roleObject);
     typedef int32_t (CC_THISCALL *Slot4Fn)(void *self, void *building);
-    return reinterpret_cast<Slot4Fn>(reinterpret_cast<uintptr_t>(vtbl[4]))(role, this);
+    return reinterpret_cast<Slot4Fn>(reinterpret_cast<uintptr_t>(vtbl[4]))(roleObject, this);
 }
 
-int32_t CC_THISCALL S4R_CBuilding_ForwardRoleSlot4(game::simulation::CBuilding *self)
+int32_t CC_THISCALL S4R_CBuilding_RoleBaseStep(game::simulation::CBuilding *self)
 {
-    const int32_t result = self->ForwardRoleSlot4();
+    const int32_t result = self->RoleBaseStep();
     S4R_NO_TAIL_JUMP();
     return result;
 }
 
-/* 0x41EDB0 (thiscall, one argument: the value; ret 4; virtual slot 27): virtual slot 23 of the role at +0x58 with (this, value); its result is returned */
-int32_t game::simulation::CBuilding::ForwardRoleSlot23(int32_t value)
+/* 0x41EDB0 (thiscall, one argument: the event; ret 4; virtual slot 27, HandleEvent): virtual slot 23 of the role at +0x58 with (this, event); its result is returned */
+int32_t game::simulation::CBuilding::HandleEventInRole(const game::simulation::CEntityEvent *event)
 {
-    void *role = *reinterpret_cast<void **>(reinterpret_cast<uint8_t *>(this) + 0x58);
-    void **vtbl = *reinterpret_cast<void ***>(role);
-    typedef int32_t (CC_THISCALL *Slot23Fn)(void *self, void *building, int32_t value);
-    return reinterpret_cast<Slot23Fn>(reinterpret_cast<uintptr_t>(vtbl[23]))(role, this, value);
+    void *const roleObject = role;
+    void **const vtbl = *reinterpret_cast<void ***>(roleObject);
+    typedef int32_t (CC_THISCALL *Slot23Fn)(void *self, void *building, const void *event);
+    return reinterpret_cast<Slot23Fn>(reinterpret_cast<uintptr_t>(vtbl[23]))(roleObject, this, event);
 }
 
-int32_t CC_THISCALL S4R_CBuilding_ForwardRoleSlot23(game::simulation::CBuilding *self, int32_t value)
+int32_t CC_THISCALL S4R_CBuilding_HandleEventInRole(game::simulation::CBuilding *self, const game::simulation::CEntityEvent *event)
 {
-    const int32_t result = self->ForwardRoleSlot23(value);
+    const int32_t result = self->HandleEventInRole(event);
     S4R_NO_TAIL_JUMP();
     return result;
 }
 
 /* 0x420340 (thiscall, one argument: the id; ret 4; virtual slot 29): the list at +0x5C gets the id, and the value is the word +8 of this building */
-void game::simulation::CBuilding::AppendIdNode(int32_t id)
+void game::simulation::CBuilding::AppendIdNode(int32_t objectId)
 {
-    const uint32_t value = *reinterpret_cast<const uint16_t *>(reinterpret_cast<const uint8_t *>(this) + 0x08);
-    reinterpret_cast<game::simulation::ObjectIdList *>(reinterpret_cast<uint8_t *>(this) + 0x5C)->AppendIdAndNotify(value, static_cast<uint32_t>(id));
+    objects.AppendIdAndNotify(static_cast<uint32_t>(id), static_cast<uint32_t>(objectId));
 }
 
 void CC_THISCALL S4R_CBuilding_AppendIdNode(game::simulation::CBuilding *self, int32_t id)
@@ -754,7 +1145,7 @@ void CC_THISCALL S4R_CBuilding_AppendIdNode(game::simulation::CBuilding *self, i
 uint32_t game::simulation::CBuilding::FootprintCellIndex()
 {
     const int32_t point = point48;
-    const int32_t width = *reinterpret_cast<const int32_t *>(static_cast<uintptr_t>(0x006829A8u));
+    const int32_t width = game::map::Landscape::Get().Size();
     return static_cast<uint32_t>((point >> 16) * width + static_cast<int32_t>(point & 0xFFFF));
 }
 
@@ -768,9 +1159,9 @@ uint32_t CC_THISCALL S4R_CBuilding_FootprintCellIndex(game::simulation::CBuildin
 /* 0x4262E0 (cdecl, one argument: the type index; ret 0): the record at 0x68CFB0 + index * 0x350; its byte +0x1DD is 0x0A or 0x0F */
 bool game::simulation::CBuilding::StateTest(unsigned typeIndex)
 {
-    const uint8_t *entry = reinterpret_cast<const uint8_t *>(static_cast<uintptr_t>(BUILDING_TABLE_BASE)) + typeIndex * 0x350u;
-    const uint8_t kind = entry[0x1DD];
-    return kind == 0x0A || kind == 0x0F;
+    const BuildingFootprint *const table = reinterpret_cast<const BuildingFootprint *>(static_cast<uintptr_t>(BUILDING_TABLE_BASE));
+    const uint8_t kindByte = table[typeIndex].byte1DD;
+    return kindByte == 0x0A || kindByte == 0x0F;
 }
 
 bool CC_CDECL S4R_CBuilding_StateTest(unsigned typeIndex)
@@ -778,4 +1169,57 @@ bool CC_CDECL S4R_CBuilding_StateTest(unsigned typeIndex)
     const bool r = game::simulation::CBuilding::StateTest(typeIndex);
     S4R_NO_TAIL_JUMP();
     return r;
+}
+/* 0x41FBA0 (thiscall, one stack argument; ret 4) */
+void CC_THISCALL S4R_CBuilding_RemoveFromMap41FBA0(game::simulation::CBuilding *self, uint32_t value)
+{
+    self->RemoveFromMap(static_cast<uint8_t>(value));
+    /* not a tail call: a jump at the end would hide this function's ret 4 from tools/checkrets.py */
+    S4R_NO_TAIL_JUMP();
+}
+/* 0x41F570 (thiscall, no arguments; ret 0) */
+void CC_THISCALL S4R_CBuilding_MarkFootprint41F570(game::simulation::CBuilding *self)
+{
+    self->MarkFootprint();
+    /* not a tail call: a jump at the end would hide this function's ret 0 from tools/checkrets.py */
+    S4R_NO_TAIL_JUMP();
+}
+/* 0x420250 (thiscall; ecx = the walk block; no stack arguments; ret 0). Initialises the block used by the footprint walk of
+   0x41FE40: copies the x (+4) and y (+8) values to +0x14 and +0x18, then, when the vector at +0 is not empty, stores its first
+   element at +0x0C; otherwise 0. Sets the next index at +0x10 to 1. Does not walk the list (the caller does). */
+void CC_THISCALL S4R_FootprintBlockInit420250(void *block)
+{
+    uint8_t *b = static_cast<uint8_t *>(block);
+    const uint8_t *vec = reinterpret_cast<const uint8_t *>(static_cast<uintptr_t>(*reinterpret_cast<const uint32_t *>(b)));
+    *reinterpret_cast<uint32_t *>(b + 0x14) = *reinterpret_cast<const uint32_t *>(b + 4);
+    *reinterpret_cast<uint32_t *>(b + 0x18) = *reinterpret_cast<const uint32_t *>(b + 8);
+    const uint32_t begin = *reinterpret_cast<const uint32_t *>(vec + 4);
+    const uint32_t end   = *reinterpret_cast<const uint32_t *>(vec + 8);
+    const int32_t  count = begin == 0u ? 0 : static_cast<int32_t>(end - begin) >> 2;
+    if (count != 0) {
+        *reinterpret_cast<uint32_t *>(b + 0x10) = 1u;
+        *reinterpret_cast<uint32_t *>(b + 0xC) = *reinterpret_cast<const uint32_t *>(static_cast<uintptr_t>(begin));
+    } else {
+        *reinterpret_cast<uint32_t *>(b + 0xC) = 0u;
+        *reinterpret_cast<uint32_t *>(b + 0x10) = 1u;
+    }
+    /* not a tail call: a jump at the end would hide this function's ret 0 from tools/checkrets.py */
+    S4R_NO_TAIL_JUMP();
+}
+/* 0x41FE40 (thiscall, no arguments; ret 0) */
+void CC_THISCALL S4R_CBuilding_FootprintWalk41FE40(game::simulation::CBuilding *self)
+{
+    self->FootprintWalk();
+    /* not a tail call: a jump at the end would hide this function's ret 0 from tools/checkrets.py */
+    S4R_NO_TAIL_JUMP();
+}
+/* 0x402DB0 (cdecl, one argument; ret 0). The object of CObjectList by index; the index when the object exists and its
+   kind byte (+0x0A) is 0x10, else 0. */
+uint32_t CC_CDECL S4R_ObjectKind402DB0(uint32_t index)
+{
+    const game::simulation::ObjectBase *obj = game::simulation::CObjectList::Instance()[index];
+    if (obj != nullptr && obj->kind == game::simulation::ObjectKind::Pile) {
+        return index;
+    }
+    return 0u;
 }

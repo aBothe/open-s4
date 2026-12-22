@@ -77,6 +77,6 @@ int CC_THISCALL S4R_CBuildingSupplyPriority_CountBuildingsSuppliedWith(game::eco
 void CC_THISCALL S4R_CBuildingSupplyPriority_SetPriorities(game::ecosector::supply::CBuildingSupplyPriority *self,
     game::simulation::GoodKind good, const game::ecosector::supply::BuildingSupplyPriority *in);           /* 0x488990 */
 void CC_THISCALL S4R_CBuildingSupplyPriority_ChangePriority(game::ecosector::supply::CBuildingSupplyPriority *self,
-    game::simulation::GoodKind good, game::simulation::BuildingKind building, int change);                 /* 0x488A60 */
+    game::simulation::GoodKind good, int building, int change);                 /* 0x488A60 */
 
 #endif

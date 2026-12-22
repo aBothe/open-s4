@@ -53,6 +53,8 @@ public:
        loader 0x45B350 first, then stores the vtables 0x5C7F80 at +0 and 0x5C7F68 at +0x30; the version (unsigned) 2 zeroes
        the dword +0x64, 3 reads it (unsigned); any other version throws the settler exception. */
     CSaboteurRole &Load(msvc6::IStream &stream);
+
+    uint32_t field64;   /* +0x64: zeroed by the constructor and BeginWalk, read by the loader (meaning not known) */
 };
 
 }

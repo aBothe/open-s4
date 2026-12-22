@@ -57,9 +57,18 @@ public:
     /* 0x41CF30 (thiscall, two arguments, unused; ret 8): virtual slot 23, no-op */
     void NoOp23(int a, int b);
 
-    /* 0x444730 (slot 13) and 0x4446A0 (slot 14) (thiscall, one argument: the value; ret 4): the first id of the list whose
-       object answers slot 15 with the value; the index runs past the list when none matches (bug of the original kept) */
-    int FindIdWithValue(int value);
+    /* the list walk of slots 13 and 14 (inline in both originals): true and the id when an object of the list answers slot 15
+       with the value; false for no match or a null list. The objects are read without a null check, as the original does. */
+    bool FindListedId(int value, int &id);
+
+    /* 0x444730 (slot 13) (thiscall, one argument: the value; ret 4): the first id of the list whose object answers slot 15
+       with the value, else 0 */
+    int FindIdSlot13(int value);
+
+    /* 0x4446A0 (slot 14) (thiscall, one argument: the value; ret 4): the first id of the list whose object answers slot 15
+       with the value; with no match, or a null list, the id in word17E when its object (read without a null check) answers
+       the value, else 0 */
+    int FindIdSlot14(int value);
 
     /* 0x444970 (thiscall, two arguments: the flag, one unused; ret 8): virtual slot 18, sets (flag != 0) or clears bit 0x10
        of the object's flags (+0x14) for each object of the id list */

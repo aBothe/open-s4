@@ -150,16 +150,18 @@ CAISectorAI *CAISectorAI::ScalarDtor(uint32_t flags)
 /* 0x510460 (thiscall, two stack arguments; ret 8): see the header */
 void CAISectorAI::NotifyItem(uint32_t id, uint32_t value)
 {
-    if (id == 0) {
+    /* the original (0x510460) tests and indexes by the second argument (the kind nibble) and passes the first (the id)
+       to AddCandidate (0x514870) with 0: items[value]->AddCandidate(id, 0). Checked on the disassembly. */
+    if (value == 0) {
         return;
     }
-    /* items is at +0x20; the original reads items[id] with no bound check */
+    /* items is at +0x20; the original reads items[value] with no bound check */
     uint8_t *base = reinterpret_cast<uint8_t *>(this);
-    taskforce::CAITaskForce *item = reinterpret_cast<taskforce::CAITaskForce **>(base + 0x20)[id];
+    taskforce::CAITaskForce *item = reinterpret_cast<taskforce::CAITaskForce **>(base + 0x20)[value];
     if (item == nullptr) {
         return;
     }
-    item->AddCandidate(value, 0);
+    item->AddCandidate(id, 0);
 }
 
 /* 0x510440 (thiscall, one stack argument; ret 4): see the header */

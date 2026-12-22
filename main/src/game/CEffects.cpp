@@ -13,19 +13,14 @@
 #include "engine/IGfxEngine.hpp"
 #include "resources/CGfxManager.hpp"
 #include "resources/CSoundManager.hpp"
+#include "game/CPlayerManager.hpp"
 
 namespace game {
 
 namespace {
 
 /* the game's global values used by the effects (addresses of the S4_Main.exe image) */
-const uint32_t kGraphicsManagerAddr = 0x00A32A1Cu;       /* the graphics resource manager (GfxResourceFrames, GfxGetResourceImage) */
-const uint32_t kSoundManagerAddr = 0x00A32A20u;          /* the sound manager (PlaySoundFXAt) */
 const uint32_t kDrawHandlerTableAddr = 0x00650070u;      /* the draw handler of kind k: the dword at this + 4 * k */
-const uint32_t kResourceBoundAddr = 0x006829A8u;         /* the exclusive bound of the map positions of PlaceResourceEntry */
-const uint32_t kSettlerRecordsAddr = 0x007D19B4u;        /* the settler records: 48 bytes each; race at +0, flag at +0x10 */
-const uint32_t kSettlerRecordSize = 48u;
-const uint32_t kSettlerFlagOffset = 0x10u;
 const uint32_t kJobIdTableAddr = 0x005D6E04u;            /* the resource id of each job: a dword per job */
 const uint32_t kDirectionK1Addr = 0x005D6F54u;           /* float constants of DirectionCode */
 const uint32_t kDirectionK2Addr = 0x005D6F50u;           /*   K2 = -K1 */
@@ -63,7 +58,7 @@ typedef void(CC_FASTCALL *DrawFn)(void *, void *, int32_t);
 /* the graphics manager object */
 resources::CGfxManager *GraphicsManager()
 {
-    return static_cast<resources::CGfxManager *>(GAME_VAR(void *, kGraphicsManagerAddr));
+    return resources::CGfxManager::Current();
 }
 
 /* the frame count of a resource: GfxResourceFrames & 0xFF, at least 1 (used by every fill) */
@@ -154,7 +149,7 @@ void CEffects::Entry::Fill(int32_t a1, int32_t a2, int32_t mapX, int32_t mapY, i
     frameCount = static_cast<uint8_t>(frames);
     frameTicks = 0;
     lifetime = static_cast<int32_t>(frames);
-    startTick = AddTicks(static_cast<int32_t>(CGameClock::Tick()), a6);
+    startTick = AddTicks(static_cast<int32_t>(CGameClock::Instance().GetTick()), a6);
     StoreScreenOffsets(mapX, mapY);
     kind = kKindAnimal;
     drawHandler = DrawHandlerOfKind(kKindAnimal);
@@ -231,7 +226,7 @@ void CEffects::Entry::FillResource(int32_t resource, uint8_t sound, int32_t mapX
     frameCount = static_cast<uint8_t>(frames);
     frameTicks = 0;
     lifetime = frameOverride > 0 ? frameOverride : static_cast<int32_t>(frames);
-    startTick = AddTicks(static_cast<int32_t>(CGameClock::Tick()), tickOffset);
+    startTick = AddTicks(static_cast<int32_t>(CGameClock::Instance().GetTick()), tickOffset);
     StoreScreenOffsets(mapX, mapY);
     if (flag != 0) {
         kind = kKindFlaggedImage;
@@ -246,20 +241,19 @@ void CEffects::Entry::FillResource(int32_t resource, uint8_t sound, int32_t mapX
    flag (direction). The frame count and the lifetime are GfxSettlerFrames of the race and the job's resource id. */
 void CEffects::Entry::FillSettler(int32_t job, uint8_t sound, int32_t mapX, int32_t mapY, int32_t record, int32_t tickOffset)
 {
-    const uint32_t row = static_cast<uint32_t>(record) * kSettlerRecordSize;
     soundId = sound;
     x = mapX;
     y = mapY;
     id = static_cast<uint8_t>(job);
-    const uint32_t race = GAME_VAR(uint32_t, kSettlerRecordsAddr + row);
+    const uint32_t race = static_cast<uint32_t>(game::CPlayerManager::Info(record).race);
     directionCount = static_cast<uint8_t>(race);
-    direction = static_cast<uint8_t>(GAME_VAR(uint32_t, kSettlerRecordsAddr + row + kSettlerFlagOffset));
+    direction = static_cast<uint8_t>(game::CPlayerManager::Info(record).colour);
     const uint32_t jobId = GAME_VAR(uint32_t, kJobIdTableAddr + 4u * static_cast<uint32_t>(job));
     const uint32_t frames = S4R_GfxSettlerFrames(GraphicsManager(), static_cast<int>(race), jobId, kSettlerFramesLayer);
     frameCount = static_cast<uint8_t>(frames != 0 ? frames : 1);
     frameTicks = 0;
     lifetime = static_cast<int32_t>(frames);
-    startTick = AddTicks(static_cast<int32_t>(CGameClock::Tick()), tickOffset);
+    startTick = AddTicks(static_cast<int32_t>(CGameClock::Instance().GetTick()), tickOffset);
     StoreScreenOffsets(mapX, mapY);
     kind = kKindSettler;
     drawHandler = DrawHandlerOfKind(kKindSettler);
@@ -312,7 +306,7 @@ void CEffects::Entry::FillMove(uint32_t from, uint32_t to, int32_t tickOffset)
     directionCount = 1;
     frameCount = static_cast<uint8_t>(ResourceFrameCount(kMoveResource));
     kind = kKindMove;
-    startTick = AddTicks(static_cast<int32_t>(CGameClock::Tick()), tickOffset);
+    startTick = AddTicks(static_cast<int32_t>(CGameClock::Instance().GetTick()), tickOffset);
     drawHandler = DrawHandlerOfKind(kKindMove);
 }
 
@@ -331,7 +325,7 @@ void CEffects::Entry::FillFrame(uint32_t frame, int32_t mapX, int32_t mapY)
     spanOrLevel = 0;
     targetX = mapX;
     targetY = mapY;
-    startTick = static_cast<int32_t>(CGameClock::Tick());
+    startTick = static_cast<int32_t>(CGameClock::Instance().GetTick());
     lifetime = static_cast<int32_t>(kNoEnd);
     float offsetX = 0.0f;
     float offsetY = 0.0f;
@@ -356,7 +350,7 @@ void CEffects::Entry::FillFrame(uint32_t frame, int32_t mapX, int32_t mapY)
    lifetime 0x7FFFFFFF, kind 8 and the handler of kind 8. */
 int32_t CEffects::Entry::SetTarget(int32_t mapX, int32_t mapY, uint32_t flag)
 {
-    const int32_t now = static_cast<int32_t>(CGameClock::Tick());
+    const int32_t now = static_cast<int32_t>(CGameClock::Instance().GetTick());
 
     int32_t delta = 0;
     if (static_cast<uint32_t>(now) >= static_cast<uint32_t>(startTick)) {
@@ -707,7 +701,7 @@ uint8_t CEffects::TakePartnerFlag(uint32_t index)
 /* 0x4A3690 (see the header): the sweep of the entry table; rebuilds the free list */
 void CEffects::SweepEntries()
 {
-    const int32_t now = static_cast<int32_t>(CGameClock::Tick());
+    const int32_t now = static_cast<int32_t>(CGameClock::Instance().GetTick());
     sweepCursor = 0;
     sweepTick = now;
     FreeListHead() = 0;
@@ -799,7 +793,7 @@ int32_t CEffects::ReturnZero(int32_t arg)
 void CEffects::SampleEntry(int32_t index, uint32_t *a, uint32_t *b, uint32_t *c, uint32_t *d)
 {
     const Entry &entry = entries[static_cast<uint32_t>(index)];
-    const uint32_t now = static_cast<uint32_t>(CGameClock::Tick());
+    const uint32_t now = static_cast<uint32_t>(CGameClock::Instance().GetTick());
     const uint32_t start = static_cast<uint32_t>(entry.startTick);
     const int32_t elapsed = (now < start) ? 0 : static_cast<int32_t>(now - start);
     const int32_t span = static_cast<int32_t>(entry.spanOrLevel);
@@ -860,7 +854,7 @@ void CEffects::UpdateCells(int32_t pos)
                                 const uint8_t flag = entry.soundId;
                                 entry.soundId = 0;
                                 if (diff == 0) {
-                                    resources::CSoundManager *const sound = GAME_VAR(resources::CSoundManager *, kSoundManagerAddr);
+                                    resources::CSoundManager *const sound = resources::CSoundManager::Current();
                                     sound->PlaySoundFXAt(flag, entry.x, entry.y, 0);
                                 }
                             }
@@ -929,7 +923,7 @@ uint32_t CEffects::AddEntry(uint32_t frame, int32_t x, int32_t y)
 /* 0x4A3750 (see the header): a resource effect when the position is inside the bound and the free list is not empty */
 int32_t CEffects::PlaceResourceEntry(int32_t resource, int32_t a2, int32_t x, int32_t y, int32_t tickOffset, int32_t frameOverride, int32_t flag)
 {
-    const uint32_t bound = GAME_VAR(uint32_t, kResourceBoundAddr);
+    const uint32_t bound = static_cast<uint32_t>(game::map::Landscape::Get().Size());
     if (static_cast<uint32_t>(x) < bound && static_cast<uint32_t>(y) < bound) {
         const uint32_t index = FreeListHead();
         if (index != 0) {
@@ -982,7 +976,7 @@ void CEffects::SetLimits(int32_t a1, int32_t a2, int32_t a3, int32_t a4, int32_t
     limits[2] = ClampLimit(a3);
     limits[3] = ClampLimit(a4);
     limits[4] = ClampLimit(a5);
-    tick = static_cast<uint32_t>(CGameClock::Tick());
+    tick = static_cast<uint32_t>(CGameClock::Instance().GetTick());
     cursorPos = -1;
     cursorRow = -1;
     ringPos = 0;

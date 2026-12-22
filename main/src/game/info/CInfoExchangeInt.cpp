@@ -6,7 +6,15 @@
  */
 
 /* game/info/CInfoExchangeInt.cpp - the constructor and the slot 1 size function of CInfoExchangeInt (RTTI); the vtable and the object are in the header. */
+#include "game/roles/IBuildingRole.hpp"
+#include "game/objects/CBuilding.hpp"
 #include "game/info/CInfoExchangeInt.hpp"
+#include "engine/IEventEngine.hpp"
+#include "game/CBuildingLists.hpp"
+
+using game::simulation::SettlerKind;
+
+using game::simulation::ObjectFlags;
 
 namespace game::info {
 
@@ -25,3 +33,44 @@ uint32_t CC_THISCALL S4R_CInfoExchangeInt_GetSize(game::info::CInfoExchangeInt *
 }
 
 void S4R_CInfoExchangeInt_Construct(void) { game::info::CInfoExchangeInt::Instance().Construct(); }
+
+uint32_t CC_THISCALL S4R_CInfoExchangeInt_Event41F960(void *self)
+{
+    const game::simulation::CBuilding *const object = static_cast<const game::simulation::CBuilding *>(self);
+    void *const sub = object->role;
+    void *const subVTable = *reinterpret_cast<void *const *>(sub);
+    /* virtual slot 10 of the sub-object (0x28 bytes into the table) */
+    const uintptr_t slot = reinterpret_cast<uintptr_t>(reinterpret_cast<void *const *>(subVTable)[10]);
+    uint32_t eax = ((uint32_t(CC_THISCALL *)(void *))slot)(sub);
+    if (static_cast<uint8_t>(eax) == 0) {
+        S4R_NO_TAIL_JUMP();
+        return eax;
+    }
+
+    *reinterpret_cast<uint32_t *>(uintptr_t(0x007940E4u)) = 10u;
+    *reinterpret_cast<uint32_t *>(uintptr_t(0x007940E8u)) = 0u;
+    const uint32_t type = object->type;
+    eax = type;
+    const bool selectedKind = object->settlerKind == SettlerKind::Saboteur || object->settlerKind == SettlerKind::Pioneer ||
+        object->settlerKind == SettlerKind::Thief || object->settlerKind == SettlerKind::Gardener || object->settlerKind == SettlerKind::Landscaper;
+    if (selectedKind && object->HasFlag(ObjectFlags::Bit25)) {
+        eax = static_cast<uint32_t>(reinterpret_cast<uintptr_t>(sub));
+        if (static_cast<const game::roles::IBuildingRole *>(sub)->byte1D != 0u) {
+            const uint32_t nibble = object->OwnerPlayer();
+            eax = ((uint32_t(CC_THISCALL *)(void *, uint32_t, uint32_t))0x00428250u)(
+                &game::simulation::CBuildingLists::Instance(), nibble, 2u);
+            if (static_cast<uint8_t>(eax) == 0) {
+                *reinterpret_cast<uint32_t *>(uintptr_t(0x007940E8u)) = 1u;
+            }
+        }
+    }
+
+    engine::IEventEngine *const events = engine::IEventEngine::Current();
+    uint32_t result = eax;
+    if (events != nullptr) {
+        engine::CEvn_Event ev(0x25Au, 0u, reinterpret_cast<uintptr_t>(&game::info::CInfoExchangeInt::Instance()));
+        result = events->SendAMessage(ev) ? 1u : 0u;
+    }
+    S4R_NO_TAIL_JUMP();
+    return result;
+}

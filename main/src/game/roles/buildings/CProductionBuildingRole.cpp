@@ -13,13 +13,15 @@
 #include "game/roles/RoleConstants.hpp"
 #include "game/objects/ObjectBase.hpp"
 #include "msvc6_stream.h"
+#include "resources/CGfxManager.hpp"
+#include "game/CPlayerManager.hpp"
+
+using game::simulation::ObjectFlags;
 
 using game::simulation::CObjectList;
 
 /* game globals and the constants of the type table */
-#define PRODUCTION_GFX()      static_cast<::resources::CGfxManager *>(GAME_VAR(void *, 0x00A32A1C))  /* the graphics manager */
 #define PRODUCTION_TYPE_ID    GAME_VAR(int, 0x0062921C)   /* the role's type id (slot 0) */
-#define PRODUCTION_OBJECT_FLAG_MARK 0x10                  /* bit of field14 of a listed object (set or cleared by slot 18) */
 #define PRODUCTION_VCALL_KIND_SLOT  15                    /* the object's virtual slot that the list searches compare with */
 
 namespace game {
@@ -33,17 +35,13 @@ namespace buildings {
    (+0x194), from out+0x218 on (AddListedRecords). The out block's layout is not named yet. */
 void CProductionBuildingRole::Slot5(game::simulation::ObjectBase *obj, uintptr_t *out)
 {
-    uint8_t *block = reinterpret_cast<uint8_t *>(out);
-    void **vt = *reinterpret_cast<void ***>(this);
-    ((void (CC_THISCALL *)(void *, void *))vt[4])(this, obj);
-    GetBuildingImage(PRODUCTION_GFX(), out, obj->byte20 & 0xF, obj->word0C, 1, &jobs[0]);
-    const uint32_t group = obj->byte20 >> 4;
-    block[0x2CB] = static_cast<uint8_t>(*reinterpret_cast<const uint32_t *>(0x007D19C4u + group * 48u));
-    StoreLevelImage(PRODUCTION_GFX(), *this, out);
-    ((void (CC_THISCALL *)(void *, void *, uint32_t))0x00429930)(this, out, group);
-    if (byte1D == 1)
-        ((void (CC_THISCALL *)(void *, void *))0x004544B0)(reinterpret_cast<game::simulation::ObjectBase **>(0x00738A4C)[targetId], block + 0xC8);
-    uint8_t *record = block + 0x218;
+    DrawBuilding(obj, out);
+    const uint32_t player = obj->byte20 >> 4;
+    StorePlayerColour(out, player);
+    StoreLevelImage(resources::CGfxManager::Current(), *this, out);
+    StoreBaseImages(out, player);
+    StoreTargetImage(reinterpret_cast<uint8_t *>(out) + 0xC8);
+    uint8_t *record = reinterpret_cast<uint8_t *>(out) + 0x218;
     AddListedRecords(listA, listAEnd, record);
     AddListedRecords(listB, listBEnd, record);
 }
@@ -151,7 +149,7 @@ int CProductionBuildingRole::TypeId()
 /* 0x436330 (thiscall, one argument: the building object; ret 4): virtual slot 7, the type setter */
 void CProductionBuildingRole::SetType(game::simulation::ObjectBase *building)
 {
-    unsigned index = 83u * (building->byte20 & 0xF) + building->word0C;
+    unsigned index = 83u * (building->byte20 & 0xF) + building->type;
     typeEntry = BuildingTypeEntry(index);
 }
 
@@ -200,9 +198,9 @@ void CProductionBuildingRole::SetListMarks(int unused, bool set)
         for (unsigned i = 0; i < count; i++) {
             game::simulation::ObjectBase *obj = CObjectList::Instance()[listA[i]];
             if (set)
-                obj->field14 |= PRODUCTION_OBJECT_FLAG_MARK;
+                obj->AddFlag(ObjectFlags::Marked);
             else
-                obj->field14 &= ~PRODUCTION_OBJECT_FLAG_MARK;
+                obj->RemoveFlag(ObjectFlags::Marked);
         }
     }
     if (listB != nullptr) {
@@ -210,9 +208,9 @@ void CProductionBuildingRole::SetListMarks(int unused, bool set)
         for (unsigned i = 0; i < count; i++) {
             game::simulation::ObjectBase *obj = CObjectList::Instance()[listB[i]];
             if (set)
-                obj->field14 |= PRODUCTION_OBJECT_FLAG_MARK;
+                obj->AddFlag(ObjectFlags::Marked);
             else
-                obj->field14 &= ~PRODUCTION_OBJECT_FLAG_MARK;
+                obj->RemoveFlag(ObjectFlags::Marked);
         }
     }
 }

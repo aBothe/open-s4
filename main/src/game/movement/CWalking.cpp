@@ -9,7 +9,7 @@
  * CWalking.cpp - CWalking (CWalking.hpp): the factory 0x5257F0, the cell registry 0x525DA0 / 0x525ED0 with
  * 0x526040 and 0x526010, and the common constructor part (the subclasses' constructors are in their own files).
  *
- * The tables: the object table 0x738A4C (ids to walkers), the id -> position table 0x9B8CAC (ints, -1 = not
+ * The tables: the object table CObjectList (ids to walkers), the id -> position table 0x9B8CAC (ints, -1 = not
  * registered), the cell lists 0x9A4690 (per cell and group: a head id and a count, 5 groups per cell, 64 cells
  * per row), and the groups' influence through CWalkingCells (0x51BE00).
  */
@@ -40,8 +40,7 @@ namespace movement {
 #define WALK_TABLE_A   ((int *)0x009A4174)  /* by word at +0x0C, for flags with bit 2 or 6 */
 #define WALK_TABLE_B   ((int *)0x009B8B90)  /* by word at +0x0C, for flags with bit 0 */
 /* the record number of each cell (a pointer at 0x681DFC, a word per cell), used by SpreadJob and GoalCheck.
-   The other tables (WALK_CELL_FLAGS, WALK_INDEX_RECORD, WALK_ROW_WIDTH) are in WalkTables.hpp. */
-#define WALK_CELL_RECORD  (*(uint16_t **)0x00681DFC)
+   The other tables ((game::map::Landscape::Get().CellFlags()), (game::map::Landscape::Get().TerritoryIndex()), WALK_ROW_WIDTH) are in WalkTables.hpp. */
 /* the spiral of SpreadJob: entry k (1 to 0xFA0) is the step (dx, dy) as two signed bytes at 4k and 4k+1 */
 #define WALK_SPIRAL       ((int8_t *)0x0066E6EC)
 #define WALK_SPIRAL_LAST  0xFA0
@@ -54,7 +53,7 @@ namespace movement {
 /* the sector of the record of a cell */
 static int CellRecordValue(int cell)
 {
-    return ::game::map::TileRecord::At(WALK_CELL_RECORD[cell]).Sector();
+    return ::game::map::TileRecord::At((game::map::Landscape::Get().TileIds())[cell]).Sector();
 }
 
 /* the next entry of the spiral: 1 after the last one (0xFA0) */
@@ -107,14 +106,14 @@ static bool InfluenceValue(const simulation::ObjectProperties &w, int *value)
 {
     if ((w.flag & 1) == 0) {
         if ((w.flag & 6) != 0) {
-            *value = WALK_TABLE_A[w.word0C];
+            *value = WALK_TABLE_A[w.type];
         } else if ((w.flag & 0x40) == 0) {
             return false;
         } else {
             *value = 1;
         }
     } else {
-        *value = WALK_TABLE_B[w.word0C];
+        *value = WALK_TABLE_B[w.type];
     }
     return *value != 0;
 }
@@ -151,7 +150,7 @@ void WalkRegistry::Register(simulation::ObjectProperties &w, game::map::MapPosit
         UnregisterIfListed(w); /* 0x526040 */
     WALK_ID_POS[w.id] = pos;
 
-    if ((w.byte14 & 0xF) != 0) {
+    if (Any(w.flags & simulation::ObjectFlags::ClassMask)) {
         int value;
         if (InfluenceValue(w, &value))
             CWalkingCells::Add(pos.BlockX(), pos.BlockY(), w.byte20 >> 4, value);
@@ -178,7 +177,7 @@ void WalkRegistry::Unregister(simulation::ObjectProperties &w, game::map::MapPos
         return;
     pos = stored;
     WALK_ID_POS[w.id] = game::map::MapPosition::None();
-    if ((w.byte14 & 0xF) != 0) {
+    if (Any(w.flags & simulation::ObjectFlags::ClassMask)) {
         int value;
         if (InfluenceValue(w, &value))
             CWalkingCells::Add(pos.BlockX(), pos.BlockY(), w.byte20 >> 4, -value);
@@ -429,7 +428,7 @@ void CWalking::SpreadJob(int center, int flags)
             y = y0 + 2 * WALK_SPIRAL[k * 4 + 1];
             if ((uint32_t)y < (uint32_t)width && (uint32_t)x < (uint32_t)width) {
                 int cell = y * width + x;
-                if (CellRecordValue(cell) == value0 && (WALK_CELL_FLAGS[cell] & 1) == 0)
+                if (CellRecordValue(cell) == value0 && ((game::map::Landscape::Get().CellFlags())[cell] & 1) == 0)
                     break;
             }
             k = NextSpiral(k);
@@ -452,8 +451,8 @@ void CWalking::GoalCheck(game::map::MapPosition pos)
     int cell = y * width + x;
     int v = VirtRecordValue(this, cell);
     if (v == 0) {
-        int blocked = WALK_CELL_FLAGS[cell] & 1;
-        const game::map::TileRecord &record = ::game::map::TileRecord::At(WALK_CELL_RECORD[cell]);
+        int blocked = (game::map::Landscape::Get().CellFlags())[cell] & 1;
+        const game::map::TileRecord &record = ::game::map::TileRecord::At((game::map::Landscape::Get().TileIds())[cell]);
         int cost = blocked ? 0 : (int)::game::map::Landscape::Get().CellWords()[cell];
         int flag = VirtCellFlagClear(this, cell) & 0xFF;
         S4R_Trace(WALK_GOALCHECK_TRACE, x, y, blocked, (int)record.OwningPlayer(), (int)record.Sector(), (int)record.EcoSector(), cost, flag);
@@ -515,13 +514,13 @@ void CWalking::SetCurrent(game::map::MapPosition pos, int flags)
 /* 0x523940 (thiscall, one argument): 1 when the cell's blocked bit (bit 0 of the byte at 0x681CF0) is clear */
 int CWalking::CellFlagClear(int cell)
 {
-    return (~WALK_CELL_FLAGS[cell]) & 1;
+    return (~(game::map::Landscape::Get().CellFlags())[cell]) & 1;
 }
 
 /* 0x523960 (thiscall, one argument): 1 when the cell is blocked (bit 0 of 0x681CF0) or its word at 0x681E08 is 0 */
 int CWalking::CellClosed(int cell)
 {
-    if ((WALK_CELL_FLAGS[cell] & 1) != 0)
+    if (((game::map::Landscape::Get().CellFlags())[cell] & 1) != 0)
         return 1;
     return ::game::map::Landscape::Get().CellWords()[cell] == 0;
 }
@@ -530,14 +529,14 @@ int CWalking::CellClosed(int cell)
    is the word at 0x9A4124[index]; game/map/TileRecord.hpp) */
 int CWalking::RecordValue(int index)
 {
-    uint16_t rec = WALK_INDEX_RECORD[index];
+    uint16_t rec = (game::map::Landscape::Get().TerritoryIndex())[index];
     return game::map::TileRecord::At(rec).Sector();
 }
 
 /* 0x5239D0 (thiscall, one argument): the record number of a walker index (the word at 0x9A4124) */
 int CWalking::RecordIndex(int index)
 {
-    return WALK_INDEX_RECORD[index];
+    return (game::map::Landscape::Get().TerritoryIndex())[index];
 }
 
 /* 0x5239F0 (thiscall, no argument): the low nibble of the walker's arg (+0x34) */

@@ -13,6 +13,9 @@
 #include "game/savegame/CGameChunkGeneral.hpp"
 #include "io/CMapFile.hpp"
 #include "game/savegame/GeneralEntry.hpp"
+#include "game/CGameType.hpp"
+#include "game/net/CNetGame.hpp"
+#include "game/CPlayerManager.hpp"
 
 using msvc6::MsvcString;
 
@@ -73,7 +76,7 @@ bool SaveGameWriter::SaveWorld()
     unsigned char *flags = util::NewBytes<unsigned char>(cells);
     memset(flags, 0, cells);
     int count = GAME_VAR(int, 0x006829AC);
-    const unsigned short *list = GAME_VAR(const unsigned short *, 0x00681DFC);
+    const unsigned short *list = game::map::Landscape::Get().TileIds();
     for (int i = 0; i < count; i++)
         flags[i] = ::game::map::TileRecord::At(list[i]).OwningPlayer();
     if (flags)
@@ -84,15 +87,15 @@ bool SaveGameWriter::SaveWorld()
     void *arr;
     if ((arr = game::map::Landscape::Get().Bytes()) != 0)
         file_->WriteChunk(0xC8, 0, cells * 4, arr, 0);
-    if ((arr = GAME_VAR(void *, 0x00681CF0)) != 0)
+    if ((arr = game::map::Landscape::Get().CellFlags()) != 0)
         file_->WriteChunk(0xCD, 0, cells, arr, 0);
     if ((arr = ::game::map::Landscape::Get().CellWords()) != 0)
         file_->WriteChunk(0xCA, 0, cells * 2, arr, 0);
     if ((arr = ::game::map::Landscape::Get().ObjectStore()) != 0)
         file_->WriteChunk(0xC9, 0, cells * 2, arr, 0);
-    if ((arr = GAME_VAR(void *, 0x00681E0C)) != 0)
+    if ((arr = game::map::Landscape::Get().LevelBytes()) != 0)
         file_->WriteChunk(0xCF, 0, cells, arr, 0);
-    if ((arr = GAME_VAR(void *, 0x00681E04)) != 0)
+    if ((arr = game::map::Landscape::Get().StepFlags()) != 0)
         file_->WriteChunk(0xD1, 0, cells, arr, 0);
 
     void *obj = GAME_VAR(void *, 0x00681CEC);
@@ -101,7 +104,6 @@ bool SaveGameWriter::SaveWorld()
 }
 
 
-#define GAME_SETTINGS  g_gameSettings     /* g_pGameSettingsObj (the settings object) */
 #define GF(T, off) (*(T *)(G + (off)))
 
 static void CopyNarrow(char *dst, unsigned cap, const char *src)
@@ -137,8 +139,8 @@ void SaveGameWriter::SaveGeneral()
     CGameChunkGeneral obj;
     memset(&obj, 0, sizeof obj);
     obj.vptr = (const void *)0x005D91B0;
-    char *G = GAME_SETTINGS;
-    const char *A = GAME_VAR(const char *, 0x00A326C0);
+    char *G = reinterpret_cast<char *>(game::CGameSettings::Current());
+    const char *A = reinterpret_cast<const char *>(game::CGameType::Current());
 
     /* the date, taken into the object's date field (26 bytes) */
     MsvcString date;
@@ -161,17 +163,15 @@ void SaveGameWriter::SaveGeneral()
                 flags = 0x800008;
         }
     }
-    int32_t n = GAME_VAR(int32_t, 0x007D207C);
+    int32_t n = game::CPlayerManager::NumPlayers();
     if (1 < n) {
-        const char *p = (const char *)0x007D19E4; /* records of 0x30 bytes (add ecx, 0x30), the first dword a kind */
         int i = 1;
         do {
-            if (*(const uint32_t *)p == 4) {
+            if (game::CPlayerManager::Info(i).race == 4) {
                 flags |= 0x40000;
                 break;
             }
             i++;
-            p += 0x30;
         } while (i < n);
     }
     if (GF(uint8_t, 0x4AF))
@@ -209,7 +209,7 @@ void SaveGameWriter::SaveGeneral()
     obj.f84c = GF(uint32_t, 0x27C);
     /* 0x4E6FD8-0x4E6FF9: the getter 0x57A2E0 (mov eax,[ecx+0x14]; mov eax,[eax+0x654]) is called with ECX =
      * [g_pNetGame+8] (the CGameHost), not with the game type object */
-    const char *netGame = GAME_VAR(const char *, 0x00A32A38);
+    const char *netGame = reinterpret_cast<const char *>(game::net::CNetGame::Current());
     const char *host = *(const char *const *)(netGame + 8);
     obj.f848 = *(const uint32_t *)(*(const char *const *)(host + 0x14) + 0x654);
     obj.f838 = A[0x34] == 0 ? 0xFFFFFFFFu : *(const uint32_t *)(A + 0x38);

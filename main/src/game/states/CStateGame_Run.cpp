@@ -18,7 +18,6 @@
  * (this+0xDB) on event 0x17, and its Run (0x4C54A0) calls the end function in the next game tick.
  * The "Extras" button of the in-game toolbar (0x563F2D, inside a larger original function) opens 0x56F1D0.
  */
-#include "game/PlayerTable.hpp"
 #include "s4.h"
 #include "engine/IGuiEngine.hpp"
 #include "resources/CTextManager.hpp"
@@ -36,6 +35,7 @@
 #include "game/states/CStateEcoStatistic.hpp"
 #include "game/states/CStateAOSplash.hpp"
 #include "game/states/CStateVictoryScreen.hpp"
+#include "game/CPlayerManager.hpp"
 
 using ::game::CEndStatistic;
 using engine::CEvn_Event;
@@ -69,12 +69,9 @@ using msvc6::MsvcString;
 #define g_pIngameGui            GAME_VAR(char *, 0x00A32A30)
 #define IngamePopup()           (*(int *)(g_pIngameGui + 0x1C))
 /* game type object: +0x50 == 3 for an economy game, which ends with CStateEcoStatistic */
-#define g_pGameType             GAME_VAR(char *, 0x00A326C0)
 #define g_extrasEconomyGame     GAME_VAR(uint8_t, 0x00A30E38) /* set when dialog 8 opens */
 #define g_briefingSubtitleStr   ((const MsvcString *)0x007B43FC) /* see CStateLocalType.cpp */
 
-#define g_playerTeam(n)         GAME_VAR(int, 0x008076DC + 4 * (n))
-#define g_statistic             ((const char *)0x00795938) /* the statistics of the running game, 0x9A70 bytes */
 
 #define STATE_ECO_STATISTIC     (&::game::states::menus::CStateEcoStatistic::Create) /* CStateEcoStatistic (0x4C3780) */
 #define STATE_0x4C06A0          (&::game::states::addons::CStateAOSplash::Create) /* 0x4C06A0: param = mission; after campaigns 12 and 15 */
@@ -117,7 +114,7 @@ bool CC_CDECL S4R_ExtrasDialogProc(int event, int ctrl, int param)
     switch (event) {
     case GUI_EVENT_OPEN:
         engine::IGuiEngine::Current()->SelectControl(DLG_EXTRAS, 0x3A0, true);
-        g_extrasEconomyGame = *(int *)(g_pGameType + 0x50) == 3;
+        g_extrasEconomyGame = *(int *)(reinterpret_cast<char *>(::game::CGameType::Current()) + 0x50) == 3;
         /* the mission goals button: only with a briefing text, or in an economy game */
         if (!MSVCP60_NeCStr(g_briefingSubtitleStr, g_emptyText) && !g_extrasEconomyGame)
             engine::IGuiEngine::Current()->EnableControl(DLG_EXTRAS, 0x3A1, false);
@@ -224,53 +221,53 @@ void CStateGame::OnGameEnd()
     {
         ::game::simulation::CStatistic copy;
         copy.vtable = (const void *)0x005D7D1C;
-        memcpy(copy.data, g_statistic + 4, sizeof copy.data + sizeof copy.tail);
+        memcpy(copy.data, reinterpret_cast<const char *>(&::game::simulation::CStatistic::Instance()) + 4, sizeof copy.data + sizeof copy.tail);
         CEndStatistic::Instance().Store(copy);
     }
     if (!CGameType::Current()->IsType4())
-        CGameStateHandler::PushState(*(int *)(g_pGameType + 0x50) == 3 ? STATE_ECO_STATISTIC : STATE_END_STATISTIC, 0);
+        CGameStateHandler::PushState(*(int *)(reinterpret_cast<char *>(::game::CGameType::Current()) + 0x50) == 3 ? STATE_ECO_STATISTIC : STATE_END_STATISTIC, 0);
 
     CEvn_Logic ended(0);
-    CEvn_Logic::FromImport(&ended, CMD_GAME_ENDED, 0, (uint8_t)::game::PlayerTable::Get().LocalPlayer());
-    FUN_0057c980_Session_Send(g_pNetGame, &ended);
+    CEvn_Logic::FromImport(&ended, CMD_GAME_ENDED, 0, (uint8_t)::game::CPlayerManager::LocalPlayer());
+    FUN_0057c980_Session_Send(::game::net::CNetGame::Current(), &ended);
     EndRequested() = 0;
-    char *net = (char *)g_pNetGame;
+    char *net = (char *)::game::net::CNetGame::Current();
     FUN_00579de0(*(void **)(net + 8));
     net[6] = 0;
 
-    bool won = ResultTeam() == g_playerTeam(::game::PlayerTable::Get().LocalPlayer());
+    bool won = ResultTeam() == ::game::CPlayerManager::Team(::game::CPlayerManager::LocalPlayer());
     int  menu;
     if (((CGameType *)Session20())->IsType4()) {
         menu = 3;
-    } else if (GS_INT(0x290) != 3) { /* not a campaign game */
+    } else if (::game::CGameSettings::Current()->m_gameMode != 3) { /* not a campaign game */
         menu = 0;
     } else {
-        int mission = GS_INT(0x2B8); /* 0-based */
-        if (won && S4R_GetCampaignProgress(GS_INT(0x2B4)) < mission + 1)
-            FUN_004e9640_SetCampaignProgress(GS_INT(0x2B4), mission + 1);
+        int mission = ::game::CGameSettings::Current()->m_mission; /* 0-based */
+        if (won && S4R_GetCampaignProgress(::game::CGameSettings::Current()->m_campaign) < mission + 1)
+            FUN_004e9640_SetCampaignProgress(::game::CGameSettings::Current()->m_campaign, mission + 1);
 
-        int campaign = GS_INT(0x2B4);
-        if (campaign == 4 && won && GS_INT(0x2B8) == 11) {
+        int campaign = ::game::CGameSettings::Current()->m_campaign;
+        if (campaign == 4 && won && ::game::CGameSettings::Current()->m_mission == 11) {
             /* the Dark Tribe campaign won: closing video */
             if (g_cfgPlayIntro == 1)
                 CGameStateHandler::PushState(STATE_VIDEO, 6);
             menu = 0;
         } else if (campaign == 15 && won) {
-            if (GS_INT(0x2B8) == 4 && g_cfgPlayIntro == 1)
+            if (::game::CGameSettings::Current()->m_mission == 4 && g_cfgPlayIntro == 1)
                 CGameStateHandler::PushState(STATE_VIDEO, 9);
-            if (GS_INT(0x2B8) == 11 && g_cfgPlayIntro == 1)
+            if (::game::CGameSettings::Current()->m_mission == 11 && g_cfgPlayIntro == 1)
                 CGameStateHandler::PushStateInlined(STATE_VIDEO, 10);
-            switch (GS_INT(0x2B8)) {
+            switch (::game::CGameSettings::Current()->m_mission) {
             case 1: case 3: case 6: case 8: case 9:
-                CGameStateHandler::PushStateInlined(STATE_0x4C06A0, GS_INT(0x2B8));
+                CGameStateHandler::PushStateInlined(STATE_0x4C06A0, ::game::CGameSettings::Current()->m_mission);
                 break;
             }
             menu = 14;
         } else if (campaign == 12 && won) {
-            if (GS_INT(0x2B8) == 1)
+            if (::game::CGameSettings::Current()->m_mission == 1)
                 CGameStateHandler::PushStateInlined(STATE_0x4C06A0, -1);
             menu = 13;
-        } else if (GS_INT(0x2B8) == 2 && won && (campaign == 1 || campaign == 2 || campaign == 3)) {
+        } else if (::game::CGameSettings::Current()->m_mission == 2 && won && (campaign == 1 || campaign == 2 || campaign == 3)) {
             /* the last mission of a race won */
             CGameStateHandler::PushStateInlined(STATE_0x4DD7F0, campaign);
             menu = 0;
@@ -289,7 +286,6 @@ void CStateGame::OnGameEnd()
 
 #define g_gameSpeed             GAME_VAR(int, 0x00652250)      /* 0 = not running, 1 normal, 2 faster, n: 71/(n-1) ms, 99 = redraw once */
 #define g_renderSkipLimit       GAME_VAR(unsigned, 0x007B65B0) /* render history below this: render although on time */
-#define g_pGameClock            GAME_VAR(char *, 0x00A32A04)   /* +0x20 current tick, +0x24 from 0x57A2E0 */
 #define g_currentTick           GAME_VAR(unsigned, 0x00A329FC)
 #define g_syncPlayerMask        GAME_VAR(unsigned, 0x0066480C) /* tested against the event engine's target handle */
 
@@ -362,7 +358,7 @@ bool CStateGame::Run()
     }
     if (!engine::IEventEngine::Current()->DispatchSystemMessages())
         return false;
-    FUN_0057cb40_Session_Poll(g_pNetGame);
+    FUN_0057cb40_Session_Poll(::game::net::CNetGame::Current());
 
     if (!Timed()) {
         engine::IGuiEngine::Current()->RenderGui();
@@ -403,18 +399,18 @@ bool CStateGame::Run()
         if (!NoTicks()) {
             /* the game ticks: one, or up to MAX_CATCH_UP while catching up */
             int   ticks = 0;
-            char *net   = (char *)g_pNetGame;
-            *(unsigned *)(g_pGameClock + 0x24) = ((CGameHost *)*(void **)(net + 8))->Tick();
+            char *net   = (char *)::game::net::CNetGame::Current();
+            *(unsigned *)(reinterpret_cast<char *>(::game::states::game::CStateGame::Current()) + 0x24) = ((CGameHost *)*(void **)(net + 8))->Tick();
             if (!engine::IEventEngine::Current()->DispatchSystemMessages())
                 return false;
             for (;;) {
-                FUN_0057cb40_Session_Poll(g_pNetGame);
-                net = (char *)g_pNetGame;
+                FUN_0057cb40_Session_Poll(::game::net::CNetGame::Current());
+                net = (char *)::game::net::CNetGame::Current();
                 if (FUN_00579640_TickReady(*(void **)(net + 8), 0)) {
-                    net    = (char *)g_pNetGame;
+                    net    = (char *)::game::net::CNetGame::Current();
                     net[6] = FUN_00579640_TickReady(*(void **)(net + 8), 1);
-                    unsigned tick = static_cast<unsigned>(S4R_CGameHost_Tick2(reinterpret_cast<::game::net::CGameHost *>(*(void **)((char *)g_pNetGame + 8))));
-                    ::game::CGameClock::SetTick(tick);
+                    unsigned tick = static_cast<unsigned>(S4R_CGameHost_Tick2(reinterpret_cast<::game::net::CGameHost *>(*(void **)((char *)::game::net::CNetGame::Current() + 8))));
+                    ::game::CGameClock::Instance().SetTickValue(tick);
                     g_currentTick = tick;
                     if (EndRequested()) {
                         OnGameEnd();
@@ -422,8 +418,8 @@ bool CStateGame::Run()
                     }
                     if (SendFA8()) {
                         CEvn_Logic ev(0);
-                        CEvn_Logic::FromImport(&ev, CMD_FA8, 1, (uint8_t)::game::PlayerTable::Get().LocalPlayer());
-                        FUN_0057c980_Session_Send(g_pNetGame, &ev);
+                        CEvn_Logic::FromImport(&ev, CMD_FA8, 1, (uint8_t)::game::CPlayerManager::LocalPlayer());
+                        FUN_0057c980_Session_Send(::game::net::CNetGame::Current(), &ev);
                         Tick0xDC() = tick;
                         SendFA8()  = 0;
                     }
@@ -434,18 +430,18 @@ bool CStateGame::Run()
                             util::CRandom &random = ::game::CGameType::Current()->random;
                             random.Step();
                             if (!(g_syncPlayerMask & EventTarget())) {
-                                CEvn_Logic ev(CMD_RANDOM_SEED, random.seed >> 16, (uint8_t)::game::PlayerTable::Get().LocalPlayer());
-                                FUN_0057c980_Session_Send(g_pNetGame, &ev);
-                                SeedSyncTick() = static_cast<unsigned>(::game::CGameClock::Tick());
+                                CEvn_Logic ev(CMD_RANDOM_SEED, random.seed >> 16, (uint8_t)::game::CPlayerManager::LocalPlayer());
+                                FUN_0057c980_Session_Send(::game::net::CNetGame::Current(), &ev);
+                                SeedSyncTick() = static_cast<unsigned>(::game::CGameClock::Instance().GetTick());
                             }
                         }
                         if (low == 0 && !(g_syncPlayerMask & EventTarget())) {
-                            CEvn_Logic ev(CMD_SYNC_FA6, ::game::simulation::CMapObjectMgr::LogicCrc(), (uint8_t)::game::PlayerTable::Get().LocalPlayer());
-                            FUN_0057c980_Session_Send(g_pNetGame, &ev);
+                            CEvn_Logic ev(CMD_SYNC_FA6, ::game::simulation::CMapObjectMgr::LogicCrc(), (uint8_t)::game::CPlayerManager::LocalPlayer());
+                            FUN_0057c980_Session_Send(::game::net::CNetGame::Current(), &ev);
                         }
                     }
                     S4R_GameRun_Run();
-                    net = (char *)g_pNetGame;
+                    net = (char *)::game::net::CNetGame::Current();
                     FUN_00579de0(*(void **)(net + 8));
                     net[6] = 0;
                     ticks++;
@@ -462,8 +458,8 @@ bool CStateGame::Run()
                     caughtUp        = true;
                     break;
                 }
-                net = (char *)g_pNetGame;
-                *(unsigned *)(g_pGameClock + 0x24) = ((CGameHost *)*(void **)(net + 8))->Tick();
+                net = (char *)::game::net::CNetGame::Current();
+                *(unsigned *)(reinterpret_cast<char *>(::game::states::game::CStateGame::Current()) + 0x24) = ((CGameHost *)*(void **)(net + 8))->Tick();
                 if (!engine::IEventEngine::Current()->DispatchSystemMessages())
                     return false;
             }
@@ -477,7 +473,7 @@ bool CStateGame::Run()
         Field10() = 0;
     }
     if (!Started()) {
-        FUN_0057b090(*(void **)((char *)g_pNetGame + 8));
+        FUN_0057b090(*(void **)((char *)::game::net::CNetGame::Current() + 8));
         Started() = 1;
     }
     return true;

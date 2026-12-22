@@ -12,20 +12,25 @@
 #include "msvc6.h"
 #include "game/objects/ObjectBase.hpp"
 #include "game/CSettlers.hpp"
+#include "game/objects/MovingEntity.hpp"
 #include "game/CObjectList.hpp"
+#include "game/objects/CSettler.hpp"
+
+using game::simulation::ObjectFlags;
 
 namespace game::simulation {
 
 /* 0x455740 (thiscall, the settler as the stack argument; ret 4) */
 void CSettlers::PlaceSettler(void *settler)
 {
-    char *s = (char *)settler;
+    CSettler *s = static_cast<CSettler *>(settler);
 
     /* the settler's flags: bit 30 set, bit 6 cleared (the dword at +0x14) */
-    *(uint32_t *)(s + 0x14) = (*(uint32_t *)(s + 0x14) & 0xFFFFFFBFu) | 0x40000000u;
+    s->RemoveFlag(ObjectFlags::InCellList);
+    s->AddFlag(ObjectFlags::Bit30);
 
-    uint16_t id = *(uint16_t *)(s + 0x08);
-    int index = (int)*(uint16_t *)(s + 0x0C) + (int)(((uint8_t)s[0x20] >> 4) * 0x43);
+    uint16_t id = s->id;
+    int index = (int)s->type + (int)(s->OwnerPlayer() * 0x43);
 
     /* the second count of the index (+0x12F4) goes up */
     *(int *)((char *)this + 0x12F4 + index * 4) += 1;
@@ -34,15 +39,15 @@ void CSettlers::PlaceSettler(void *settler)
     int old = *(int *)((char *)this + 0x1C + index * 4);
     *(uint32_t *)((char *)this + 0x1C + index * 4) = (uint32_t)id;
 
-    *(uint16_t *)(s + 0x28) = 0;
-    *(int16_t *)(s + 0x2A) = (int16_t)old;
+    s->previousListId = 0;
+    s->nextListId = static_cast<uint16_t>(old);
 
     if (old != 0) {
         ObjectBase *o = CObjectList::Instance()[old];
         if (o == nullptr || (uint8_t)o->kind != 1)
             o = nullptr;
         /* bug of the original kept: with o null the write below goes to address 0x28 */
-        *(uint16_t *)((char *)o + 0x28) = id;
+        static_cast<MovingEntity *>(o)->previousListId = id;
     }
 }
 

@@ -48,11 +48,6 @@ namespace ship {
 
 namespace {
 
-int ShipSlotClosed(CWalking *w, int cell)
-{
-    return ((int (CC_THISCALL *)(void *, int))VFUNC(w, 6))(w, cell);
-}
-
 int ShipSlotRecord(CWalking *w, int cell)
 {
     return ((int (CC_THISCALL *)(void *, int))VFUNC(w, 7))(w, cell);

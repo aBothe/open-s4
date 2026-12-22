@@ -7,11 +7,9 @@
 
 /* the cell tables: the original loads a POINTER from each address (mov eax, [0x681CF0]), so the tables are reached
    through it. Bit 0 of the byte is the blocked bit; the word is the cost (0 = closed). */
-#define WALK_CELL_FLAGS   (*(uint8_t **)0x00681CF0)
 /* the record number by index (a pointer at 0x9A4124): RecordValue and RecordIndex read it by their argument, which
    is a walker index in the names of those methods; GoalCheck (slot 7) passes a cell index, so the table is per cell
    as far as the listing shows. The records are game::map::TileRecord */
-#define WALK_INDEX_RECORD (*(uint16_t **)0x009A4124)
 /* the width of a row of the cell tables (in cells) */
 
 #endif

@@ -34,9 +34,6 @@ public:
        first, then the vtable 0x5C9A1C at +0x00; the bytes +0x2C to +0x2F and the dword +0x30 become 0. */
     CTowerSoldier *Construct();
 
-    /* the byte at +0x2C is ISettlerRole::byte2C; +0x2D to +0x2F lie in the base's walkStepX storage and are used as raw bytes */
-    uint8_t &RawByte(unsigned offset) { return reinterpret_cast<uint8_t *>(this)[offset]; }
-
     /* 0x45E870 (virtual slot 0, thiscall, no arguments; ret 0): the type id, the global at 0x62C0C0 (read at each call) */
     int TypeId();
 

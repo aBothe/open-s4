@@ -3,6 +3,7 @@
 #include "s4.h"
 #include "game/movement/CWalkingWorker.hpp"
 #include "game/movement/WalkTables.hpp"
+#include "game/map/Landscape.hpp"
 
 namespace game {
 namespace movement {
@@ -31,7 +32,7 @@ int CWalkingWorker::Kind()
    arg nibble (0x5239F0). Less than 10 gives 0 (the original's al = 0 path). */
 int CWalkingWorker::CellFlagClear(CWalking *self, int cell)
 {
-    int index = WALK_INDEX_RECORD[cell];
+    int index = (game::map::Landscape::Get().TerritoryIndex())[cell];
     if (index < 10)
         return 0;
     int nibble = self->ArgLowNibble();           /* 0x5239F0: a direct call in the original */
@@ -43,7 +44,7 @@ int CWalkingWorker::CellFlagClear(CWalking *self, int cell)
 int CWalkingWorker::RecordValue(CWalking *self, int index)
 {
     (void)self;
-    uint16_t rec = WALK_INDEX_RECORD[index];
+    uint16_t rec = (game::map::Landscape::Get().TerritoryIndex())[index];
     return ::game::map::TileRecord::At(rec).EcoSector();
 }
 

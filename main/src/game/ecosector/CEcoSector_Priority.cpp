@@ -67,9 +67,9 @@ void CC_THISCALL S4R_CEcoSector_SetSupplyPriorities(CEcoSector *self, const game
     self->SetSupplyPriorities(record);
 }
 
-void CC_THISCALL S4R_CEcoSector_ChangeSupplyPriority(CEcoSector *self, game::simulation::GoodKind good, game::simulation::BuildingKind building, int change)
+void CC_THISCALL S4R_CEcoSector_ChangeSupplyPriority(CEcoSector *self, game::simulation::GoodKind good, int building, int change)
 {
-    self->ChangeSupplyPriority(good, building, static_cast<int8_t>(change));
+    self->ChangeSupplyPriority(good, static_cast<game::simulation::BuildingKind>(building), static_cast<int8_t>(change));
 }
 
 void CC_THISCALL S4R_CEcoSector_GetTransportPriorities(CEcoSector *self, game::info::CTransportpriorityInfo *record)

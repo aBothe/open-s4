@@ -8,6 +8,7 @@
 
 /* CGardenerRole.cpp - CGardenerRole (CGardenerRole.hpp): 0x44B5B0 (Construct), 0x44B730 (Load), 0x44BFF0 (QueueStep, slot 9), 0x44BA10 (ResetQueue, slot 3),
    0x44BA70 (Start, slot 11), 0x44BAC0 (NewTask, slot 5), 0x44BAF0 (Release, slot 16), 0x44B620 (TypeId, slot 18) */
+#include "game/objects/CDecoObject.hpp"
 #include "game/roles/SettlerRoleId.hpp"
 #include "game/CDecoObjects.hpp"
 #include "s4.h"
@@ -20,13 +21,12 @@
 #include "game/objects/ObjectKind.hpp"
 #include "game/EntityTaskList.hpp"
 
+using game::simulation::ObjectFlags;
+
 using game::simulation::CObjectList;
 
-#define GARDENER_START_FLAGS   0x32000    /* the settler flags Start sets (the original's `or edx, 0x32000`) */
 
 /* the settler's fields the gardener's functions use (the settler object is larger than ObjectBase) */
-#define SETTLER_MARK_WORD      0x48       /* settler +0x48: a word set to 0xFFFF by ResetQueue (not named further) */
-#define ROLE_BYTE_SKIP         0x0C       /* role +0x0C (ISettlerRole byteC): the number of queue entries ResetQueue skips */
 
 /* original functions still called (their stack cleanup as in the disassembly) */
 
@@ -38,13 +38,12 @@ namespace settlers {
 CGardenerRole *CGardenerRole::Construct()
 {
     ISelectableSettlerRole::Construct();
-    char *s = reinterpret_cast<char *>(this);
     /* the original copies the byte [esp+0x07] of its own frame into +0x30; no instruction writes that slot, so the value is
        undefined (BUGS.md row 138). The rebuild stores 0. */
     fields.queue.allocator = 0;
     fields.queue.sentinel = static_cast<game::simulation::EntityTaskNode *>(InitListSentinel(game_new(0x20)));
     fields.queue.size = 0;
-    *(void **)s = (void *)0x005C72C8;
+    *reinterpret_cast<void **>(this) = reinterpret_cast<void *>(0x005C72C8);
     return this;
 }
 
@@ -116,11 +115,10 @@ void CGardenerRole::QueueStep(game::simulation::ObjectBase *settler)
    entries counted by the role's byte +0x0C. */
 void CGardenerRole::ResetQueue(game::simulation::ObjectBase *settler)
 {
-    char *s = reinterpret_cast<char *>(settler);
     settler->Reregister();
 
     if (fields.queue.size != 0) {
-        *reinterpret_cast<uint16_t *>(s + SETTLER_MARK_WORD) = 0xFFFF;
+        static_cast<game::simulation::MovingEntity *>(settler)->word48 = 0xFFFF;
         MovingOf(settler).taskList = &fields.queue;
     }
 
@@ -131,7 +129,7 @@ void CGardenerRole::ResetQueue(game::simulation::ObjectBase *settler)
         MovingOf(settler).task = nullptr;
     }
 
-    uint8_t *skip = reinterpret_cast<uint8_t *>(this) + ROLE_BYTE_SKIP;
+    uint8_t *skip = &byteC;
     while (*skip != 0) {
         MovingOf(settler).task = MovingOf(settler).task->next;
         *skip = static_cast<uint8_t>(*skip - 1);
@@ -143,7 +141,7 @@ void CGardenerRole::ResetQueue(game::simulation::ObjectBase *settler)
 void CGardenerRole::Start(game::simulation::ObjectBase *settler)
 {
     word12 = settler->id;                                    /* ISettlerRole::word12: the settler's id (carrier field, same use) */
-    settler->field14 |= GARDENER_START_FLAGS;
+    settler->AddFlag(ObjectFlags::SettlerGoal | ObjectFlags::Bit16 | ObjectFlags::Bit17);
     settler->Reregister();
 
     fields.cellX = -1;
@@ -166,18 +164,18 @@ void *CGardenerRole::NewTask(game::simulation::ObjectBase *settler)
 }
 
 /* 0x44BAF0 (thiscall, two arguments: the settler, the value; ret 8). Virtual slot 16, the release. When the role's target
-   object (word22) is a deco object (kind 0x20) whose byte +0x44 is clear, the object's slot 10 gives a value and the cell
+   object (word22) is a deco object (kind 0x20) whose buildOver (+0x44) is 0, the object's slot 10 gives a value and the cell
    marks (0x40FC10) are set for its position; then the target word is cleared and the base release runs. */
 void CGardenerRole::Release(game::simulation::ObjectBase *settler, int value)
 {
     if (word22 != 0) {
         game::simulation::ObjectBase *obj = CObjectList::Instance()[word22];
         if (obj != nullptr && obj->kind == game::simulation::ObjectKind::DecoObject &&
-            *(reinterpret_cast<uint8_t *>(obj) + 0x44) == 0) {
+            static_cast<game::simulation::CDecoObject *>(obj)->buildOver == static_cast<game::simulation::BuildOverRule>(0)) {
             int x = obj->pos.X();
             int y = obj->pos.Y();
             int result = ((int (CC_THISCALL *)(void *))VFUNC(obj, 10))(obj);
-            game::simulation::CDecoObjects::Instance().SetCellMarks(x, y, obj->word0C, result);
+            game::simulation::CDecoObjects::Instance().SetCellMarks(x, y, obj->type, result);
         }
         word22 = 0;
     }

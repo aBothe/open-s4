@@ -4,6 +4,7 @@
 #include "game/map/CTiling.hpp"
 #include "game/map/MapPosition.hpp"
 #include "game/map/TileRecord.hpp"
+#include "game/map/Landscape.hpp"
 
 namespace game::map {
 
@@ -18,7 +19,7 @@ void CTilingBlock::Build(int32_t a0, int32_t a1)
     words[5] = 0;
 
     const uint32_t width = GAME_VAR(uint32_t, 0x009A4134);
-    const uint16_t *const ids = GAME_VAR(const uint16_t *, 0x009A4124);
+    const uint16_t *const ids = game::map::Landscape::Get().TerritoryIndex();
     const uint32_t *const kinds = GAME_VAR(const uint32_t *, 0x009A413C);
     const uint8_t *const flagsOfTile = GAME_VAR(const uint8_t *, 0x009A4140);
     const uint16_t *const bits = GAME_VAR(const uint16_t *, 0x00A094C8);
@@ -26,7 +27,7 @@ void CTilingBlock::Build(int32_t a0, int32_t a1)
     for (uint32_t row = 0; row < 16; ++row) {
         for (uint32_t column = 0; column < 16; ++column) {
             const uint32_t tile = ((uint32_t)a1 + row) * width + (uint32_t)a0 + column;
-            const uint32_t owner = GAME_VAR(uint32_t, 0x009040F8u + 20u * (uint32_t)ids[tile]) & 0xFu;
+            const uint32_t owner = game::map::TileRecord::At(ids[tile]).OwningPlayer();
             const uint8_t kind = reinterpret_cast<const uint8_t *>(kinds)[4u * tile + 1u];
             const uint32_t kindBits = (uint32_t)GAME_VAR(uint8_t, 0x00681CF8u + (uint32_t)kind) << 28;
             uint32_t cell = kindBits | (0x10u << owner) | owner | argFlags;
@@ -121,7 +122,7 @@ void CTilingBlock::ClearLists()
 
 int32_t &CTilingBlock::Word(uint32_t offset)
 {
-    return GAME_VAR(int32_t, 0x008348C0u + offset);
+    return GAME_VAR(int32_t, reinterpret_cast<uintptr_t>(CTilingBlock::Instance()) + offset);
 }
 
 /* a new entry (the counter at +0x10) with the value and an unset node */

@@ -25,7 +25,7 @@ public:
     bool RemoveId(uint32_t id);
 
     /* 0x47A140 (thiscall, one argument: the id; ret 4): RemoveId(id), then virtual slot 17 (+0x44) of the object in the object
-       table at 0x738A4C[id] with two zero arguments. Called by the walker helper 0x46EC70 and by CCart::Step-side code. */
+       table CObjectList[id] with two zero arguments. Called by the walker helper 0x46EC70 and by CCart::Step-side code. */
     void RemoveIdAndNotify(uint32_t id);
 
     /* 0x47A240 (thiscall, one argument: the value; ret 4): walks the list from the first node to the sentinel. For each node the

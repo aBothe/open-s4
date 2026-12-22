@@ -1,6 +1,7 @@
 /* CBuilderRole.cpp - CBuilderRole (CBuilderRole.hpp): 0x444A60, 0x444B30, 0x444B40, 0x444B20, 0x444CB0, 0x444CC0,
    0x444CE0, 0x444D10, 0x444E60, 0x444DB0, 0x444F70, 0x444EB0. Not rebuilt: the save (0x444C40), the stream constructor
    (0x444B90) and the base functions (ISettlerRole.hpp, base release 0x459470, base step 0x458F20). */
+#include "game/objects/CBuilding.hpp"
 #include "s4.h"
 #include "game/roles/settlers/CBuilderRole.hpp"
 #include "game/CObjectList.hpp"
@@ -12,6 +13,8 @@
 #include "game/objects/MovingEntity.hpp"
 #include "game/EntityAction.hpp"
 #include "game/EntityTaskList.hpp"
+
+using game::simulation::ObjectFlags;
 
 using game::simulation::CObjectList;
 
@@ -27,8 +30,6 @@ using game::simulation::CObjectList;
 #define BUILDER_EVENT_CLEAR_B     9     /* release with the event's value (+0x14) */
 
 #define BUILDER_GOAL_WORD         0x95  /* the word of the goal lookup of an object goal (HandleEvent) */
-#define BUILDER_OBJECT_FLAG_1000  0x1000 /* a flag of the target object (its field at +0x14, high byte): the object goal */
-#define BUILDER_SETTLER_FLAG_GOAL 0x2000 /* SETTLER_FLAG_GOAL in RoleConstants.hpp (the walk of the release) */
 
 /* the type info of the dynamic_cast of the release: the source and the target type of the manager (RTTI names not known) */
 #define BUILDER_TI_MANAGER_SRC    ((const void *)0x00627AE0)
@@ -53,20 +54,10 @@ namespace {
 
 /* a byte or a pointer at a byte offset of an object whose size is larger than its named part (the settler: the queue at
    +0x58 and +0x5C, the job bytes at +0x44..+0x46; the object at +0x58: its manager) */
-uint8_t &ByteAt(void *base, unsigned offset)
-{
-    return *reinterpret_cast<uint8_t *>(reinterpret_cast<char *>(base) + offset);
-}
-
-void *&PtrAt(void *base, unsigned offset)
-{
-    return *reinterpret_cast<void **>(reinterpret_cast<char *>(base) + offset);
-}
-
 /* the manager of a shared object: its pointer at +0x58 */
 void *ManagerOf(game::simulation::ObjectBase *object)
 {
-    return PtrAt(object, 0x58);
+    return static_cast<game::simulation::CBuilding *>(object)->role;
 }
 
 }
@@ -217,7 +208,7 @@ void CBuilderRole::HandleEvent(game::simulation::ObjectBase *settler, RoleEvent 
     case BUILDER_EVENT_OBJECT: {
         Byte2D() = 0;
         game::simulation::ObjectBase *target = CObjectList::Instance()[ev->objectId];
-        if ((target->field14 & BUILDER_OBJECT_FLAG_1000) == 0 || word20 == 0) {
+        if (target->HasNoFlag(ObjectFlags::Bit12) || word20 == 0) {
             ReleaseVirtual(settler, -1);
             return;
         }
@@ -238,7 +229,7 @@ void CBuilderRole::HandleEvent(game::simulation::ObjectBase *settler, RoleEvent 
         return;
 
     default:
-        if (settler->field14 & 0x20000000)
+        if (settler->HasFlag(ObjectFlags::OnUpdateList))
             return;
         settler->RegisterForLogicUpdate(1);
         return;
@@ -262,7 +253,7 @@ uint8_t CBuilderRole::Release(game::simulation::ObjectBase *settler, int value)
 
     if (wasOne && ((uint8_t (CC_THISCALL *)(void *, game::simulation::ObjectBase *, int))VFUNC(this, 30))(this, settler, 3)) {
         MovingOf(settler).frame = 1;
-        game::roles::ISettlerRole::WalkSettler(settler, prevPos, BUILDER_SETTLER_FLAG_GOAL);
+        game::roles::ISettlerRole::WalkSettler(settler, prevPos, static_cast<int>(Bits(ObjectFlags::SettlerGoal)));
         state = BUILDER_STATE_GOAL_WALK;
         MovingOf(settler).action = game::EntityAction::Walk;
         return 0;
@@ -275,7 +266,7 @@ uint8_t CBuilderRole::Release(game::simulation::ObjectBase *settler, int value)
 /* the byte at +0x2D of the object (see the header) */
 uint8_t &CBuilderRole::Byte2D()
 {
-    return *reinterpret_cast<uint8_t *>(reinterpret_cast<char *>(this) + 0x2D);
+    return byte2D;
 }
 
 }

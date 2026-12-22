@@ -6,7 +6,7 @@
 
 /* CMapObject.cpp */
 
-/* An object of the game's object table (settlers, buildings, animals; the table is at 0x738A4C, index =
+/* An object of the game's object table (settlers, buildings, animals; the table is CObjectList, index =
    object id). Only the members the rebuilt code uses are named; the class name is a guess. */
 namespace game::simulation {
 class CMapObject {

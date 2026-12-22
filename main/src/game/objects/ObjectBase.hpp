@@ -7,6 +7,12 @@
 #include "msvc6_stream.h"
 #include "game/ObjectProperties.hpp"
 #include "game/objects/ObjectKind.hpp"
+#include "game/objects/ObjectFlags.hpp"
+#include "game/objects/SettlerKind.hpp"
+#include "game/objects/VehicleKind.hpp"
+#include "game/objects/AnimalKind.hpp"
+#include "game/objects/DecoKind.hpp"
+#include "game/BuildingKind.hpp"
 #include "msvc6_vector.h"
 #include "game/CEntityEvent.hpp"
 
@@ -107,6 +113,22 @@ public:
        function reads it by that offset, as the original does for all three. ObjectBase_Events.cpp */
     bool ConvertEventIntoGoal();
 
+    /* +0x30: the update list of CMapObjectMgr the object is in, -1 for none. Past ObjectBase: MovingEntity (logicUpdateSlot),
+       CBuilding and CPile (managerAnswer) and CDecoObject hold it at the same offset, and the shared functions read it here. */
+    int &LogicUpdateSlot() { return *reinterpret_cast<int *>(reinterpret_cast<uint8_t *>(this) + 0x30); }
+
+    /* the flag dword. HasFlag: any of the bits is set; HasNoFlag: none is. */
+    bool HasFlag(ObjectFlags f) const { return Any(flags & f); }
+    bool HasNoFlag(ObjectFlags f) const { return !Any(flags & f); }
+    void AddFlag(ObjectFlags f) { flags |= f; }
+    void RemoveFlag(ObjectFlags f) { flags &= ~f; }
+    /* the low nibble of the flags; the meaning of the values is not known */
+    unsigned FlagClass() const { return Bits(flags & ObjectFlags::ClassMask); }
+
+    /* byte20 is read as two halves: the high nibble is the owning player, the low nibble the race index of the type tables */
+    unsigned OwnerPlayer() const { return byte20 >> 4; }
+    unsigned RaceIndex() const { return byte20 & 0xF; }
+
     /* The fields. The registry view (hdr, ObjectProperties.hpp) and the named fields are the same bytes: the union puts
        (ObjectProperties.hpp lists which of these bytes CWalking uses for another meaning: SHARED BY TWO TYPES)
        them at the same offsets, so a settler or an animal can be handed to the registry as its header. */
@@ -117,9 +139,19 @@ public:
             int       serial;     /* +0x04: set by the registration */
             uint16_t  id;         /* +0x08 */
             ObjectKind kind;      /* +0x0A: the object's kind (see ObjectKind) */
-            uint16_t  word0C;     /* +0x0C */
+            /* +0x0C: the type within `kind`. Use the view of the object's kind; `type` is for code that does not depend on
+               it (table indexes, save and load, calls into the original). A building's vehicle halls and shipyards of the
+               tribes are stored as Vehiclehall and Shipyard; its exact type is CBuilding::buildingType */
+            union {
+                uint16_t     type;
+                SettlerKind  settlerKind;
+                BuildingKind buildingKind;
+                VehicleKind  vehicleKind;
+                AnimalKind   animalKind;
+                DecoKind     decoKind;
+            };
             ai::taskforce::CAITaskForceMember *aiMember; /* +0x10: the object's AI record, owned (made by 0x508400); null when none */
-            int       field14;    /* +0x14 */
+            ObjectFlags flags;    /* +0x14 */
             map::MapPosition pos;      /* +0x18: the position in whole cells (game/map/MapPosition.hpp) */
             uint32_t  field1C;    /* +0x1C: 0xFFFF when not listed */
             uint8_t   byte20;     /* +0x20 */
@@ -137,7 +169,8 @@ public:
 static_assert(sizeof(ObjectBase) == 0x24, "object base size");
 static_assert(offsetof(ObjectBase, id) == 0x08, "id");
 static_assert(offsetof(ObjectBase, kind) == 0x0A, "kind");
-static_assert(offsetof(ObjectBase, word0C) == 0x0C, "word0C");
+static_assert(offsetof(ObjectBase, type) == 0x0C, "type");
+static_assert(offsetof(ObjectBase, flags) == 0x14, "flags");
 static_assert(offsetof(ObjectBase, pos) == 0x18, "pos");
 /* the properties (ObjectProperties.hpp) is the first member: the named fields overlap its fields */
 static_assert(offsetof(ObjectBase, hdr) == 0, "hdr is the first member");

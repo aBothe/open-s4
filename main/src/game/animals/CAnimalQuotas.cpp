@@ -15,6 +15,7 @@
 #include "s4.h"
 #include "util/GameHeap.hpp"
 #include "game/animals/CAnimalQuotas.hpp"
+#include "game/CLogic.hpp"
 
 namespace game {
 namespace animals {
@@ -58,7 +59,7 @@ void CAnimalQuotas::SetLimit(int slot, int value)
    the rule test (rule, x, y) */
 static bool AnimalRuleAllows(int rule, int x, int y)
 {
-    void *hub = *(void **)0x00A32A28;
+    void *hub = game::simulation::CLogic::Current();
     void *rules = *(void **)((char *)hub + 0x24);
     return ((int (CC_THISCALL *)(void *, int, int, int))VFUNC(rules, 10))(rules, rule, x, y) != 0;
 }

@@ -11,6 +11,7 @@
 #include "game/CEntityEvent.hpp"
 #include "game/TaskEntryList.hpp"
 #include "game/CObjectList.hpp"
+#include "game/objects/CPile.hpp"
 
 namespace game::simulation {
 
@@ -76,28 +77,28 @@ void VisitEntriesSlot17(void *list)
 /* 0x41A790 (thiscall, no arguments; ret 0) */
 void ReleaseTaskLists(void *self)
 {
-    uint8_t *owner = static_cast<uint8_t *>(self);
+    CPile *owner = static_cast<CPile *>(self);
 
     CEntityEvent task{};
     task.vtbl = reinterpret_cast<void *>(0x005C2524);
     task.event = 9;
     task.type = 0;
-    task.data0 = static_cast<int>(*reinterpret_cast<uint16_t *>(owner + 0x08));
+    task.data0 = static_cast<int>(owner->id);
     task.data1 = 0;
     task.data2 = 0;
 
-    void *list = owner + 0x5C;
+    void *list = owner->subRecord;
     VisitEntriesSlot20(list, static_cast<uint32_t>(reinterpret_cast<uintptr_t>(&task)));
     VisitEntriesSlot17(list);
 
-    void *child = *reinterpret_cast<void **>(owner + 0x58);
-    if (owner[0x47] > 0) {
-        owner[0x47] = 0;
+    void *child = owner->role;
+    if (owner->byte47 > 0) {
+        owner->byte47 = 0;
         void **vtbl = *reinterpret_cast<void ***>(child);
         ((void (CC_THISCALL *)(void *, void *))vtbl[8])(child, self);
     }
-    if (owner[0x46] > 0) {
-        owner[0x46] = 0;
+    if (owner->byte46 > 0) {
+        owner->byte46 = 0;
         void **vtbl = *reinterpret_cast<void ***>(child);
         ((void (CC_THISCALL *)(void *, void *))vtbl[6])(child, self);
     }

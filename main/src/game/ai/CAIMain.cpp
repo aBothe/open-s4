@@ -70,10 +70,12 @@
 #include "game/ai/AIConstants.hpp"
 #include "game/map/MapSector.hpp"
 #include "game/ai/agents/CAIScheduler.hpp"
+#include "game/states/CStateGame.hpp"
+#include "game/CPlayerManager.hpp"
+#include "game/map/Landscape.hpp"
 using game::ai::agents::CAIAgent;
 using game::ai::CAIMain;
 
-#define g_playerCount  GAME_VAR(int, 0x007D207C)       /* number of players (the AI loop runs over them) */
 /* the sync trace ring (CTraceRing) and the AI's game tick (AI_GAME_TICK, written by 0x5085E0 from the object at
    [0xA32A04] + 0x20) are in AIConstants.hpp */
 
@@ -82,7 +84,6 @@ using game::ai::CAIMain;
 #define AI_VTABLE_CAIMAIN ((const void *)0x005F6628)
 
 /* the static objects the manager's parts are built on (their classes are not rebuilt) */
-#define AI_OBJ_7D8978 ((void *)0x007D8978)             /* the constructor's sub-object argument; Start, Stop helpers */
 
 /* original helpers called by the rebuilt code (addresses; the stack cleanup is from tools\rets.py) */
 #define FUN_005031B0_SchedulerCtor ((void (CC_THISCALL *)(void *))0x005031B0)                 /* ret 0 */
@@ -103,7 +104,7 @@ CAIMain *CAIMain::Construct()
 {
     this->vtable = AI_VTABLE_IAIMAIN;
     FUN_005031B0_SchedulerCtor(this->Scheduler());
-    S4R_CAIAgentEvaluation_Ctor(&this->evaluation, AI_OBJ_7D8978);   /* the evaluation sub-object (0x505440, rebuilt) */
+    S4R_CAIAgentEvaluation_Ctor(&this->evaluation, &game::ai::CAIEvaluationTable::Instance());   /* the evaluation sub-object (0x505440, rebuilt) */
     FUN_00503240_SchedulerInit(this->Scheduler(), this->SubObject(), 0x0F, 0x100, 8);
     this->vtable = AI_VTABLE_CAIMAIN;
     this->active = 0;
@@ -153,8 +154,8 @@ void CAIMain::StopPartGlobals()
    0x6829A8 is stored at 0x7D8948, the object's +0x4C at 0x7D894C, and 0 at 0x7D8950 (the tick) and 0x7D8940, in that order */
 void CAIMain::StartPartGlobals()
 {
-    uint8_t *object = GAME_VAR(uint8_t *, 0x00A32A04);
-    GAME_VAR(int32_t, 0x007D8948) = GAME_VAR(int32_t, 0x006829A8);
+    uint8_t *object = reinterpret_cast<uint8_t *>(game::states::game::CStateGame::Current());
+    GAME_VAR(int32_t, 0x007D8948) = game::map::Landscape::Get().Size();
     GAME_VAR(uint8_t *, 0x007D894C) = object + 0x4C;
     AI_GAME_TICK = 0;
     GAME_VAR(uint32_t, 0x007D8940) = 0;
@@ -164,7 +165,7 @@ void CAIMain::StartPartGlobals()
    0xA32A04 (the same read as CGameClock::Tick: the pointer is loaded, then the dword). Update calls it first. */
 void CAIMain::SetTickValue()
 {
-    AI_GAME_TICK = static_cast<uint32_t>(game::CGameClock::Tick());
+    AI_GAME_TICK = static_cast<uint32_t>(game::CGameClock::Instance().GetTick());
 }
 
 /* 0x50AF40 (ret 0): slot 5, Stop. When the manager is active: all players are removed (slot 9), the parts stop,
@@ -212,7 +213,7 @@ void CAIMain::Update()
     void *sched = this->Scheduler();
     ((void (CC_THISCALL *)(void *, int, int))VFUNC(sched, 1))(sched, tick, 0x1FF);
     /* each player's AI object, slot 1 (stdcall, ret 4, the object as its only argument) */
-    int count = g_playerCount;
+    int count = game::CPlayerManager::NumPlayers();
     for (int i = 0; i < count; i++) {
         void *obj = this->players[1 + i];
         if (obj)
@@ -297,7 +298,7 @@ static void AIEventToPlayer(CAIMain *self, int type, int a, int b, int c)
 
 static void AIEventBroadcast(CAIMain *self, int type, int a, int b, int c)
 {
-    int count = g_playerCount;
+    int count = game::CPlayerManager::NumPlayers();
     for (int i = 1; i <= count; i++) {
         void *obj = self->players[i];
         if (obj)

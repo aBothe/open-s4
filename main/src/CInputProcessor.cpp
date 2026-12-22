@@ -12,13 +12,13 @@
 #include "s4.h"
 #include "CInputProcessor.hpp"
 
+namespace game {
+
 /* the vtable stored first (0x5D75FC, RTTI CInputProcessor) and the final vtable stored before the block at +4 is freed */
 #define VTBL_CInputProcessor_Initial ((const void *)0x005D75FC)
 #define VTBL_CInputProcessor_Final   ((const void *)0x005D7608)
 /* 0x5AFEF6 (cdecl, one argument: the block): operator delete */
 #define OPERATOR_DELETE(block) ((void (CC_CDECL *)(void *))0x005AFEF6)((block))
-/* the field at byte offset off of this, with type T */
-#define CIP_FIELD(T, off) (*reinterpret_cast<T *>(reinterpret_cast<uint8_t *>(this) + (off)))
 
 void CInputProcessor::ClearQueue(void *qv)
 {
@@ -46,26 +46,25 @@ void CInputProcessor::ClearQueue(void *qv)
 
 void CInputProcessor::DtorBody()
 {
-    *reinterpret_cast<const void **>(this) = VTBL_CInputProcessor_Initial;
+    vtable = VTBL_CInputProcessor_Initial;
 
     /* the list owned at +8 */
-    void *list = CIP_FIELD(void *, 8);
-    if (list) {
-        ClearQueue(list);
-        OPERATOR_DELETE(list);
-        CIP_FIELD(void *, 8) = NULL;
+    if (stateMachine) {
+        ClearQueue(stateMachine);
+        OPERATOR_DELETE(stateMachine);
+        stateMachine = NULL;
     }
 
-    /* the block at +0x58 is freed without a null test in the original; operator delete takes a null pointer */
-    OPERATOR_DELETE(CIP_FIELD(void *, 0x58));
-    CIP_FIELD(void *, 0x58) = NULL;
-    CIP_FIELD(void *, 0x5C) = NULL;
-    CIP_FIELD(void *, 0x60) = NULL;
+    /* the block of boxIds is freed without a null test in the original; operator delete takes a null pointer */
+    OPERATOR_DELETE(boxIds.first);
+    boxIds.first = NULL;
+    boxIds.last = NULL;
+    boxIds.end = NULL;
 
-    /* the final vtable is stored, then the block at +4 is freed (also without a null test) */
-    void *block4 = CIP_FIELD(void *, 4);
-    *reinterpret_cast<const void **>(this) = VTBL_CInputProcessor_Final;
-    OPERATOR_DELETE(block4);
+    /* the final vtable is stored, then the block of handlers is freed (also without a null test) */
+    uint8_t *block = handlers;
+    vtable = VTBL_CInputProcessor_Final;
+    OPERATOR_DELETE(block);
 }
 
 void *CInputProcessor::DeletingDestructor(uint8_t flags)
@@ -74,21 +73,6 @@ void *CInputProcessor::DeletingDestructor(uint8_t flags)
     if (flags & 1)
         OPERATOR_DELETE(this);
     return this;
-}
-
-void CC_THISCALL S4R_CInputProcessor_DtorBody(CInputProcessor *self)
-{
-    self->DtorBody();
-    /* not a tail call: a jump at the end would hide this slot's ret from tools/checkrets.py */
-    S4R_NO_TAIL_JUMP();
-}
-
-void *CC_THISCALL S4R_CInputProcessor_DeletingDestructor(CInputProcessor *self, uint8_t flags)
-{
-    void *r = self->DeletingDestructor(flags);
-    /* not a tail call: a jump at the end would hide this slot's ret 4 from tools/checkrets.py */
-    S4R_NO_TAIL_JUMP();
-    return r;
 }
 
 /* 0x4AA680 (see the header): (offset, value) pairs of the 84 dword stores into the block at +4 */
@@ -118,13 +102,30 @@ static const uint32_t kBlockStores[] = {
 
 void CInputProcessor::SetBlockVtables()
 {
-    uint8_t *const block = *reinterpret_cast<uint8_t *const *>(reinterpret_cast<const uint8_t *>(this) + 4);
+    uint8_t *const block = handlers;
     for (size_t i = 0; i < sizeof(kBlockStores) / sizeof(kBlockStores[0]); i += 2) {
         *reinterpret_cast<uint32_t *>(block + kBlockStores[i]) = kBlockStores[i + 1];
     }
 }
 
-void CC_THISCALL S4R_CInputProcessor_SetBlockVtables(CInputProcessor *self)
+}
+
+void CC_THISCALL S4R_CInputProcessor_DtorBody(game::CInputProcessor *self)
+{
+    self->DtorBody();
+    /* not a tail call: a jump at the end would hide this slot's ret from tools/checkrets.py */
+    S4R_NO_TAIL_JUMP();
+}
+
+void *CC_THISCALL S4R_CInputProcessor_DeletingDestructor(game::CInputProcessor *self, uint8_t flags)
+{
+    void *r = self->DeletingDestructor(flags);
+    /* not a tail call: a jump at the end would hide this slot's ret 4 from tools/checkrets.py */
+    S4R_NO_TAIL_JUMP();
+    return r;
+}
+
+void CC_THISCALL S4R_CInputProcessor_SetBlockVtables(game::CInputProcessor *self)
 {
     self->SetBlockVtables();
     S4R_NO_TAIL_JUMP();

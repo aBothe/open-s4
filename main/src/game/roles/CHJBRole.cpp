@@ -5,6 +5,7 @@
 
 #include "s4.h"
 #include "game/roles/CHJBRole.hpp"
+#include "game/CObjectList.hpp"
 
 /* 0x44E4A0 (thiscall, no arguments; ret; virtual slot 39): returns true. */
 bool CHJBRole::Slot39()
@@ -27,12 +28,12 @@ int32_t CHJBRole::Slot17(int32_t amount)
         return 0;
     }
     const int32_t step = goal <= 3 ? 1 : goal - 3;
-    const uint16_t id = *reinterpret_cast<const uint16_t *>(reinterpret_cast<const uint8_t *>(this) + 0x12);
-    const uint8_t *object = ((const uint8_t *const *)0x00738A4C)[id];
+    const uint16_t id = word12;
+    const game::simulation::ObjectBase *object = game::simulation::CObjectList::Instance()[id];
     if (object == nullptr) {
         return 0;
     }
-    const uint8_t health = object[0x21];
+    const uint8_t health = object->health;
     if (health <= 1) {
         return 0;
     }

@@ -3,7 +3,7 @@
  * @brief CAIAgentGlobalSuicideMission
  * @details
  *   `src/game/ai/CAIAgentGlobalSuicideMission.cpp` (with `CAIAgentGlobalSuicideMission.hpp`)
- *   the global suicide mission agent (vtable 0x5F6940), a sub-object of the owner at +0x214, built inline by the constructor of its owner, the CAIPlayerAI (0x50CA3F, original, name "global suicide"). Rebuilt: the deleting destructor (0x50CAC0), the body (0x50CAE0), Load (slot 3, 0x506BE0: the tags and the base's part, no field of its own) and Save (slot 4, 0x506C20). The tick (slot 1, 0x506A00) and its nested search FindTarget (0x506930: the nearest target of a kind around a cell, the id chain at +0x2A) are rebuilt. The tick reads the owner's target record at +0x23C (its flags +0x38, id +0x3C, time +0x44; its vtable slot 8 is called). Original, the boundary: the owner-side calls 0x514A30 (the record's position), 0x5149F0, 0x508360, 0x508AB0, 0x51DA40 (the search with the mask 0x807724), 0x5080F0 (the cell value), 0x5080A0 (distance), 0x426020 (the id of the first object for the kind and x, a method of the object 0x6E4F80; its meaning is not checked), 0x508400's table (0x738A4C, read by the search), and the record's slot 8. Checked (2026-12-10): build; checkrets (1212 hooks, 0 mismatches); the Romans 1 seed trace identical with the two hooks left out (84 of 84 lines, 60 s of play, tick 840); a temporary hit log (removed) showed the tick running once in Romans 1 and once in Mayans 1 (60 s each), both times with the owner's count (+0x248) at 0. So the body (count above 0), FindTarget and the notify are NOT reached in these runs; the mutation check was not run, because the seed cannot see a path that does not run. Menu run into Romans 1: 1212 of 1212 installed, roman01.map loaded, no exception line; random-map.ps1 went through. The Save ran twice in the save test, the Load once in the load test of `saveatk` (rebuilt and original runs, see CAIAgentAttack).
+ *   the global suicide mission agent (vtable 0x5F6940), a sub-object of the owner at +0x214, built inline by the constructor of its owner, the CAIPlayerAI (0x50CA3F, original, name "global suicide"). Rebuilt: the deleting destructor (0x50CAC0), the body (0x50CAE0), Load (slot 3, 0x506BE0: the tags and the base's part, no field of its own) and Save (slot 4, 0x506C20). The tick (slot 1, 0x506A00) and its nested search FindTarget (0x506930: the nearest target of a kind around a cell, the id chain at +0x2A) are rebuilt. The tick reads the owner's target record at +0x23C (its flags +0x38, id +0x3C, time +0x44; its vtable slot 8 is called). Original, the boundary: the owner-side calls 0x514A30 (the record's position), 0x5149F0, 0x508360, 0x508AB0, 0x51DA40 (the search with the mask 0x807724), 0x5080F0 (the cell value), 0x5080A0 (distance), 0x426020 (the id of the first object for the kind and x, a method of the object 0x6E4F80; its meaning is not checked), 0x508400's table (CObjectList, read by the search), and the record's slot 8. Checked (2026-12-10): build; checkrets (1212 hooks, 0 mismatches); the Romans 1 seed trace identical with the two hooks left out (84 of 84 lines, 60 s of play, tick 840); a temporary hit log (removed) showed the tick running once in Romans 1 and once in Mayans 1 (60 s each), both times with the owner's count (+0x248) at 0. So the body (count above 0), FindTarget and the notify are NOT reached in these runs; the mutation check was not run, because the seed cannot see a path that does not run. Menu run into Romans 1: 1212 of 1212 installed, roman01.map loaded, no exception line; random-map.ps1 went through. The Save ran twice in the save test, the Load once in the load test of `saveatk` (rebuilt and original runs, see CAIAgentAttack).
  */
 
 /*
@@ -16,6 +16,7 @@
  * The owner-side calls stay original (the FUN_ macros below). The owner is the player's CAIPlayerAI; the
  * sub-object at owner+0x23C (a target record, CAITaskForce) has its own vtable, and its slot 8 is called.
  */
+#include "game/objects/CBuilding.hpp"
 #include "s4.h"
 #include "game/map/MapPosition.hpp"
 #include "game/ai/AIConstants.hpp"
@@ -29,6 +30,8 @@
 #include "game/ai/AIObjectTable.hpp"
 #include "game/ai/taskforce/CAITaskForce.hpp"
 #include "game/ai/players/CAIPlayerAI.hpp"
+
+using game::simulation::ObjectFlags;
 
 using game::ai::agents::CAIAgent;
 using game::ai::agents::CAIAgentGlobalSuicideMission;
@@ -112,20 +115,20 @@ uint32_t CC_CDECL S4R_CAIAgentGlobalSuicideMission_FindTarget(uint32_t flag, uin
     if (id == 0)
         return 0;
     do {
-        /* the object of the id (the table at 0x738A4C) and its packed position at +0x4C */
-        uint8_t *obj = reinterpret_cast<uint8_t *>(game::simulation::CObjectList::Instance()[id]);
-        const game::map::MapPosition packed = AIField<game::map::MapPosition>(obj, 0x4C);
+        /* the object of the id (CObjectList) and its packed position (CBuilding::point4C) */
+        const auto *obj = static_cast<const game::simulation::CBuilding *>(game::simulation::CObjectList::Instance()[id]);
+        const game::map::MapPosition packed = static_cast<game::map::MapPosition>(obj->point4C);
         int32_t x2 = packed.X();
         int32_t y2 = packed.Y();
         uint32_t cell = game::ai::MapCellRecordLow(game::map::PositionIndex(packed));
-        if ((AIField<uint32_t>(obj, 0x14) & 0x2000000) && cell == reference) {
+        if (obj->HasFlag(ObjectFlags::Bit25) && cell == reference) {
             int32_t dist = S4R_AIMapCell_Distance_5080A0(x2 - x, y2 - y);
             if (dist < bestDist) {
                 bestDist = dist;
                 bestId = id;
             }
         }
-        id = AIField<uint16_t>(obj, 0x2A);
+        id = obj->nextInList;
     } while (id != 0);
     return bestId;
 }

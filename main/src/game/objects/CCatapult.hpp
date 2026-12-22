@@ -8,6 +8,7 @@
 #include "msvc6.h"
 #include "game/CEntityEvent.hpp"
 #include "game/objects/CVehicle.hpp"
+#include "game/objects/CCatapultMixin.hpp"
 
 namespace game::simulation {
 
@@ -87,7 +88,7 @@ public:
     /* 0x463B00 (thiscall, no arguments; ret 0). Virtual slot 5 of CCatapult 0x5C9D58. Calls CWheeler::StepAndDraw (0x46E5E0, the
        address of the rebuilt function) on this. When the bit 0x200 of the dword at +0x14 is set, stores the low byte of
        RatioTableEntry() at 0x732CAC and of LevelTableEntry() at 0x732CAD. Returns the address 0x732C98. */
-    uint32_t Slot5();
+    uint32_t StepAndDraw();
 
     /* 0x46E780 (thiscall, one argument not read; ret 4; not a virtual slot). Calls the virtual slot 10 of this; when its result is
        below the dword at +0x30 of the record at +0x60, adds the byte at 0x732BB0 to the byte at +0x21. The name is a guess. */
@@ -110,7 +111,7 @@ public:
        ConvertEventIntoGoal (the name of slot 27 in game/CEntityEvent.hpp). Only an event 0x11 with type 0xD is handled: its
        position (data1, x in the low word, y in the high word) goes to 0x4642F0 (thiscall, arguments x and y, returns bool; not
        named, a position test). When that returns false and the target index at +0xCC is above zero, the object in the table
-       0x738A4C at that index with kind 1 gets: 0x449050 (CDonkeyRole::SetTargetPos, ecx = the pointer at its +0x64, the packed
+       CObjectList at that index with kind 1 gets: 0x449050 (CDonkeyRole::SetTargetPos, ecx = the pointer at its +0x64, the packed
        position) when its word +0xC is 0x3C; and when its word +0xC is 1, the event {vtable 0x5C2524, event 9, type 0, data0 = the
        word at +8 of this, data1 = the high word of the dword at 0x9040FC + 20 * cell, data2 = 0} through its virtual slot 20, then
        the target index is cleared. Last, the base handler 0x46E230 (thiscall, one argument: the event; ret 4; the CVehicle part,
@@ -119,12 +120,21 @@ public:
 
     /* 0x464460 (thiscall, one argument: the object id; ret 4). Virtual slot 56 of CCatapult 0x5C9D58. Calls CCart::HandleObjectReached
        (0x46E100, the CCart vtable slot 56, called by address with the id). Then, when the dword at +0xA8 and the target index at
-       +0xCC are both above zero and the object at that index (table 0x738A4C) has kind 1: the cell of the position at +0x18 (cell
+       +0xCC are both above zero and the object at that index (CObjectList) has kind 1: the cell of the position at +0x18 (cell
        table 0x681DFC, width 0x6829A8) gives the entry at 0x9040FC + 20 * cell; its high word is data1 of the event {vtable 0x5C2524,
        event 9, type 0, data0 = the word at +8 of this, data1, data2 = 0}, which goes to the object's virtual slot 20. Last, the
        target index at +0xCC is cleared. The name is a guess. The meaning of the dword at +0xA8 is not known. */
     void Slot56(uint32_t objectId);
+
+    uint32_t packedA4;         /* +0xA4: as CCart::packedA4 (the shared slot 56 writes it) */
+    uint32_t objectIdA8;       /* +0xA8: as CCart::objectIdA8 */
+    uint8_t  padAC[0xB0 - 0xAC];
+    CCatapultMixin mixin;      /* +0xB0 */
+    uint32_t lastTickD0;       /* +0xD0: the tick Slot36 last loaded at */
 };
+static_assert(offsetof(CCatapult, objectIdA8) == 0xA8, "objectIdA8");
+static_assert(offsetof(CCatapult, mixin) == 0xB0, "mixin");
+static_assert(offsetof(CCatapult, lastTickD0) == 0xD0, "lastTickD0");
 
 }
 
@@ -141,7 +151,7 @@ void CC_THISCALL S4R_CCatapult_Slot3(game::simulation::CCatapult *self);
 void CC_THISCALL S4R_CCatapult_Slot47(game::simulation::CCatapult *self);
 uint32_t CC_THISCALL S4R_CCatapult_RatioTableEntry(game::simulation::CCatapult *self);
 uint32_t CC_THISCALL S4R_CCatapult_LevelTableEntry(game::simulation::CCatapult *self);
-uint32_t CC_THISCALL S4R_CCatapult_Slot5(game::simulation::CCatapult *self);
+uint32_t CC_THISCALL S4R_CCatapult_StepAndDraw(game::simulation::CCatapult *self);
 void CC_THISCALL S4R_CCatapult_AccumulateStep(game::simulation::CCatapult *self, uint32_t unusedA);
 void CC_THISCALL S4R_CCatapult_Slot36(game::simulation::CCatapult *self);
 void CC_THISCALL S4R_CCatapult_Slot33(game::simulation::CCatapult *self, uint32_t unusedA, uint32_t factor);

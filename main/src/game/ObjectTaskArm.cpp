@@ -1,5 +1,5 @@
-/* game/ObjectTaskArm.cpp - the task arming functions and the kind handlers. The object is CObjectList::Instance()[id] (the table at
-   0x738A4C). Owner class not named; the owner is the object that the task dispatcher passes (dispatcher A: 0x43C630).
+/* game/ObjectTaskArm.cpp - the task arming functions and the kind handlers. The object is CObjectList::Instance()[id] (CObjectList).
+   Owner class not named; the owner is the object that the task dispatcher passes (dispatcher A: 0x43C630).
 
    ArmObjectTaskA (0x43F7C0) and ArmObjectTaskB (0x43F810), thiscall, one argument (the id; ret 4): set a flag byte and an id dword of
    the owner (+0x27C/+0x278 and +0x27D/+0x280), then write +0xB8 of the object g_objects[id] (4 or 3) through SetDwordB8 (0x468BC0,
@@ -28,47 +28,59 @@
 #include "s4.h"
 #include "game/ObjectTaskArm.hpp"
 #include "game/ObjectByteFields.hpp"
+#include "game/objects/CTransportShip.hpp"
+using game::simulation::CTransportShip;
+#include "game/objects/CTransportShip.hpp"
+using game::simulation::CTransportShip;
 #include "game/KeyPairList.hpp"
 #include "game/TaskOwnerFields.hpp"
 #include "game/objects/CCart.hpp"
+#include "game/objects/CSettler.hpp"
 #include "game/CObjectList.hpp"
+#include "game/objects/CBuilding.hpp"
+
+using game::simulation::VehicleKind;
+
+using game::simulation::SettlerKind;
 
 using game::simulation::CObjectList;
+using game::simulation::ObjectBase;
+using game::simulation::ObjectKind;
 
 namespace {
 
 /* the object that gets the value: the object of the id when its kind (byte +0xA) is 2 or 4, else null */
-void *TaskTargetOf(void *object)
+ObjectBase *TaskTargetOf(ObjectBase *object)
 {
     if (object == nullptr)
         return nullptr;
-    uint8_t kind = *(static_cast<uint8_t *>(object) + 0xA);
-    return (kind == 4 || kind == 2) ? object : nullptr;
+    const ObjectKind kind = object->kind;
+    return (kind == ObjectKind::VehicleAlt || kind == ObjectKind::Vehicle) ? object : nullptr;
 }
 
 /* the kind-1 object of an id, else null */
-void *KindOneOf(unsigned id)
+ObjectBase *KindOneOf(unsigned id)
 {
-    void *object = CObjectList::Instance()[id];
+    ObjectBase *object = CObjectList::Instance()[id];
     if (object == nullptr)
         return nullptr;
-    return (*(static_cast<uint8_t *>(object) + 0xA) == 1) ? object : nullptr;
+    return (object->kind == ObjectKind::Settler) ? object : nullptr;
 }
 
 /* the kind-8 object of an id, else null */
-void *KindEightOf(unsigned id)
+ObjectBase *KindEightOf(unsigned id)
 {
-    void *object = CObjectList::Instance()[id];
+    ObjectBase *object = CObjectList::Instance()[id];
     if (object == nullptr)
         return nullptr;
-    return (*(static_cast<uint8_t *>(object) + 0xA) == 8) ? object : nullptr;
+    return (object->kind == ObjectKind::Building) ? object : nullptr;
 }
 
 /* the task owner of the kind-1 object of an id: its dword +0x64 (the original reads it from a null object when the id is not
    kind 1: unverified, see the header) */
 void *OwnerOfKindOne(unsigned id)
 {
-    return *reinterpret_cast<void *const *>(static_cast<uint8_t *>(KindOneOf(id)) + 0x64);
+    return static_cast<game::simulation::CSettler *>(KindOneOf(id))->role;
 }
 
 }
@@ -97,13 +109,13 @@ void ArmObjectTaskB(void *self, unsigned id)
    for the value-1 test). The getter has no side effects and nothing writes +0xB8 in between, so one read gives the same result. */
 void HandleKindOne(void *self, unsigned id)
 {
-    void *target = TaskTargetOf(CObjectList::Instance()[id]);
+    ObjectBase *target = TaskTargetOf(CObjectList::Instance()[id]);
     KeyPairRemove(self, id, 1);
     uint32_t state = GetDwordB8(target);
     if (state == 2)
     {
-        uint8_t *t = static_cast<uint8_t *>(target);
-        if (*(t + 0xBD) != 0 && *reinterpret_cast<uint32_t *>(t + 0x120) == 2)
+        CTransportShip *t = static_cast<CTransportShip *>(target);
+        if (t->byteBD != 0 && t->dword120 == 2)
             --*reinterpret_cast<uint32_t *>(static_cast<uint8_t *>(self) + 0x2B0);
         ArmObjectTaskA(self, id);
     }
@@ -137,7 +149,7 @@ void ArmPendingA(void *self, unsigned id)
     uint8_t *s = static_cast<uint8_t *>(self);
     s[0x294] = 1;
     *reinterpret_cast<uint32_t *>(s + 0x290) = id;
-    reinterpret_cast<CCart *>(TaskTargetOf(CObjectList::Instance()[id]))->SetPending138(4);
+    static_cast<CCart *>(TaskTargetOf(CObjectList::Instance()[id]))->SetPending138(4);
 }
 
 /* 0x440C10 (thiscall, the id; ret 4) */
@@ -146,13 +158,13 @@ void ArmPendingB(void *self, unsigned id)
     uint8_t *s = static_cast<uint8_t *>(self);
     s[0x295] = 1;
     *reinterpret_cast<uint32_t *>(s + 0x298) = id;
-    reinterpret_cast<CCart *>(TaskTargetOf(CObjectList::Instance()[id]))->SetPending138(3);
+    static_cast<CCart *>(TaskTargetOf(CObjectList::Instance()[id]))->SetPending138(3);
 }
 
 /* 0x4401A0 (thiscall, one argument; ret 4) */
 uint32_t CellObjectIdOf(void *object)
 {
-    const uint32_t position = *reinterpret_cast<uint32_t *>(static_cast<uint8_t *>(object) + 0x4C);
+    const uint32_t position = static_cast<uint32_t>(static_cast<const game::simulation::CBuilding *>(object)->point4C);
     const int32_t width = game::map::Landscape::Get().Size();
     const uint16_t *cells = ::game::map::Landscape::Get().CellWords();
     const int32_t row = static_cast<int32_t>(position) >> 16;
@@ -160,8 +172,8 @@ uint32_t CellObjectIdOf(void *object)
     const uint32_t id = cells[width * row + column];
     if (id == 0)
         return 0;
-    const uint8_t *found = reinterpret_cast<const uint8_t *>(CObjectList::Instance()[id]);
-    if (found[0xA] != 1 || *reinterpret_cast<const uint16_t *>(found + 0xC) != 0x3C)
+    const ObjectBase *found = CObjectList::Instance()[id];
+    if (found->kind != ObjectKind::Settler || found->settlerKind != SettlerKind::Donkey)
         return 0;
     return id;
 }
@@ -191,7 +203,7 @@ uint32_t PendingOrCellIdFour(void *self, void *object)
     const uint32_t pending = *reinterpret_cast<uint32_t *>(static_cast<uint8_t *>(self) + 0x290);
     if (pending != 0)
         return pending;
-    const uint32_t position = *reinterpret_cast<uint32_t *>(static_cast<uint8_t *>(object) + 0x4C);
+    const uint32_t position = static_cast<uint32_t>(static_cast<const game::simulation::CBuilding *>(object)->point4C);
     const int32_t width = game::map::Landscape::Get().Size();
     const uint16_t *cells = ::game::map::Landscape::Get().CellWords();
     const int32_t row = static_cast<int32_t>(position) >> 16;
@@ -199,8 +211,8 @@ uint32_t PendingOrCellIdFour(void *self, void *object)
     const uint32_t id = cells[width * row + column];
     if (id == 0)
         return 0;
-    const uint8_t *found = reinterpret_cast<const uint8_t *>(CObjectList::Instance()[id]);
-    if (found[0xA] != 4 || *reinterpret_cast<const uint16_t *>(found + 0xC) != 5)
+    const ObjectBase *found = CObjectList::Instance()[id];
+    if (found->kind != ObjectKind::VehicleAlt || found->vehicleKind != VehicleKind::Cart)
         return 0;
     return id;
 }
@@ -214,14 +226,14 @@ bool HasPendingOrCellIdFour(void *self, void *object)
 /* 0x4410C0 (thiscall, the id; ret 4) */
 void HandleKindThree(void *self, unsigned id)
 {
-    void *target = TaskTargetOf(CObjectList::Instance()[id]);
+    ObjectBase *target = TaskTargetOf(CObjectList::Instance()[id]);
     KeyPairRemove(self, id, 3);
-    const int32_t state = reinterpret_cast<CCart *>(target)->GetPending138();
+    const int32_t state = static_cast<CCart *>(target)->GetPending138();
     if (state == 2)
     {
         ArmPendingA(self, id);
     }
-    else if (reinterpret_cast<CCart *>(target)->GetPending138() == 1)
+    else if (static_cast<CCart *>(target)->GetPending138() == 1)
     {
         ArmPendingB(self, id);
     }

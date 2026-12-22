@@ -20,6 +20,8 @@
 #include "game/ai/AIObjectTable.hpp"
 #include "game/ai/taskforce/CAITaskForceShamans.hpp"
 
+using game::simulation::ObjectFlags;
+
 namespace game::ai::taskforce {
 
 /* 0x516480 (thiscall, three stack arguments, ret 0xC; returns this): the Squad constructor. The base constructor (0x514690)
@@ -213,7 +215,7 @@ void CAITaskForceSquad::RunSubState()
         return;
     case AI_TF_SUB_68:  /* 0x51636A */
     case AI_TF_SUB_69:  /* 0x51639B: the same test */
-        if ((game::ai::ObjectField14(objectId) & AI_TF_FIELD14_2000000) == 0)
+        if (!Any(game::ai::ObjectField14(objectId) & ObjectFlags::Bit25))
             byte35 = 0;
         return;
     case AI_TF_SUB_6A:  /* 0x5163B8 */
@@ -300,7 +302,7 @@ void CAITaskForceSquad::StepState()
         bool allSet = true;
         CAITaskForceMember *member = childHead;
         while (member != nullptr) {
-            if ((game::ai::ObjectField14(member->id) & 0x8000u) == 0)
+            if (!Any(game::ai::ObjectField14(member->id) & ObjectFlags::Held))
                 allSet = false;
             member = member->next;
         }

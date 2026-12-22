@@ -1,13 +1,14 @@
 /* game/ai/darktribe/SAIKindIterator.cpp - SAIKindIterator (SAIKindIterator.hpp), the squad manager's object iterator. Rebuilt:
    Init (0x50BBC0), Next (0x50BC00) and First (0x50BBE0). */
+#include "game/objects/MovingEntity.hpp"
+#include "game/CObjectList.hpp"
 #include "s4.h"
 #include "game/ai/darktribe/SAIKindIterator.hpp"
 #include "game/CSettlers.hpp"
 
-namespace game::ai::darktribe {
+using game::simulation::ObjectFlags;
 
-/* the object table: the object of each id at 0x738A4C + 4 * id; id 0 is the end of the chains */
-#define AI_KIND_OBJECT_TABLE ((uint8_t *const *)0x00738A4C)
+namespace game::ai::darktribe {
 
 /* 0x50BBC0 (thiscall, two stack arguments: the player, then the kind; ret 8). See the header. */
 void SAIKindIterator::Init(uint32_t p, uint32_t k)
@@ -21,23 +22,23 @@ void SAIKindIterator::Init(uint32_t p, uint32_t k)
    67 * player + kind); then the original 0x50BC30 runs on this and its result (eax) is returned. */
 void *SAIKindIterator::First()
 {
-    current = reinterpret_cast<const game::simulation::CSettlers *>(0x0072C450)->Lookup(player, kind);
+    current = game::simulation::CSettlers::Instance().Lookup(player, kind);
     return reinterpret_cast<void *(CC_THISCALL *)(void *)>(0x0050BC30)(this);
 }
 
 /* 0x50BC00 (thiscall, ret 0). The objects are chained by id: the next id of an object is the word at +0x2A, and an object
-   counts when the dword at +0x14 has 0x3000000 set. The chain is walked from the current id to the next counting object,
+   counts when the dword at +0x14 has 0x3000000 set. The objects are read from CObjectList; id 0 ends the chains. The chain is walked from the current id to the next counting object,
    which becomes the current one; 0 at the end. Returns that id. */
 void *SAIKindIterator::Next()
 {
     uint32_t id = current;
     for (;;) {
-        const uint8_t *obj = AI_KIND_OBJECT_TABLE[id];
-        id = *reinterpret_cast<const uint16_t *>(obj + 0x2A);
+        const auto *obj = static_cast<const game::simulation::MovingEntity *>(game::simulation::CObjectList::Instance()[id]);
+        id = obj->nextListId;
         if (id == 0)
             break;
-        const uint8_t *candidate = AI_KIND_OBJECT_TABLE[id];
-        if ((*reinterpret_cast<const uint32_t *>(candidate + 0x14) & 0x3000000u) != 0)
+        const game::simulation::ObjectBase *candidate = game::simulation::CObjectList::Instance()[id];
+        if (candidate->HasFlag(ObjectFlags::Bit24 | ObjectFlags::Bit25))
             break;
     }
     current = id;

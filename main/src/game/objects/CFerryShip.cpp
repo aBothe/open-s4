@@ -6,34 +6,36 @@
  * the step, as in the original. The frame byte goes to 0x732CAC; the returned address is 0x732C98.
  */
 #include "game/objects/CFerryShip.hpp"
+#include "game/objects/DrawRecordConstants.hpp"
 #include "game/CObjectList.hpp"
+#include "game/objects/DrawRecordConstants.hpp"
 #include "game/map/HexDistance.hpp"
+#include "game/objects/DrawRecordConstants.hpp"
 #include "game/map/Landscape.hpp"
+#include "game/objects/DrawRecordConstants.hpp"
+
+using game::simulation::ObjectFlags;
 
 namespace game::simulation {
 
 /* the state word at +0x14 and its bit that selects the frame store (test ah, 2 = mask 0x200) */
-#define FERRY_STATE_OFFSET        0x14u
-#define FERRY_FRAME_FLAG          0x00000200u
 /* the frame byte of the ferry ship and the address of the returned result */
-#define FERRY_FRAME_BYTE          ((uint8_t *)(uintptr_t)0x00732CACu)
-#define FERRY_RESULT_ADDR         0x00732C98u
 
-void *CFerryShip::StepAndSetFrame()
+void *CFerryShip::StepAndDraw()
 {
     Step();
-    const uint32_t state = *(const uint32_t *)((const uint8_t *)this + FERRY_STATE_OFFSET);
-    if (state & FERRY_FRAME_FLAG) {
-        *FERRY_FRAME_BYTE = (uint8_t)HealthFrame();
+    const ObjectFlags state = this->flags;
+    if (Any(state & ObjectFlags::Selected)) {
+        GAME_VAR(uint8_t, draw::kFrameByte) = (uint8_t)HealthFrame();
     }
-    return (void *)(uintptr_t)FERRY_RESULT_ADDR;
+    return (void *)(uintptr_t)draw::kRecordBlock;
 }
 
 }
 
-void *CC_THISCALL S4R_CFerryShip_StepAndSetFrame(game::simulation::CFerryShip *self)
+void *CC_THISCALL S4R_CFerryShip_StepAndDraw(game::simulation::CFerryShip *self)
 {
-    void *result = self->StepAndSetFrame();
+    void *result = self->StepAndDraw();
     S4R_NO_TAIL_JUMP();
     return result;
 }
@@ -63,11 +65,10 @@ void CFerryShip::BaseDestructor()
     using ShipBaseDtorFn = void(CC_THISCALL *)(void *);
     uint8_t *const base = reinterpret_cast<uint8_t *>(this);
     *reinterpret_cast<uintptr_t *>(base) = static_cast<uintptr_t>(0x005CA328u);
-    void *const block = *reinterpret_cast<void *const *>(base + 0xB4);
-    reinterpret_cast<FreeFn>(static_cast<uintptr_t>(0x005AFEF6u))(block);
-    *reinterpret_cast<uint32_t *>(base + 0xB4) = 0;
-    *reinterpret_cast<uint32_t *>(base + 0xB8) = 0;
-    *reinterpret_cast<uint32_t *>(base + 0xBC) = 0;
+    reinterpret_cast<FreeFn>(static_cast<uintptr_t>(0x005AFEF6u))(entries.first);
+    entries.first = nullptr;
+    entries.last = nullptr;
+    entries.end = nullptr;
     reinterpret_cast<ShipBaseDtorFn>(static_cast<uintptr_t>(0x00467500u))(this);
 }
 }
@@ -104,17 +105,16 @@ namespace game::simulation {
 uint32_t CFerryShip::MarkEntry(uint32_t key)
 {
     using CallFn = uint32_t(CC_THISCALL *)(void *);
-    uint8_t *const base = reinterpret_cast<uint8_t *>(this);
-    uint8_t *const begin = *reinterpret_cast<uint8_t *const *>(base + 0xB4);
-    uint8_t *found = nullptr;
+    FerryEntry *const begin = entries.first;
+    FerryEntry *found = nullptr;
     if (begin != nullptr) {
         for (int32_t i = 0;; ++i) {
-            uint8_t *const end = *reinterpret_cast<uint8_t *const *>(base + 0xB8);
-            if (i >= static_cast<int32_t>(end - begin) / 24) {
+            FerryEntry *const end = entries.last;
+            if (i >= static_cast<int32_t>(end - begin)) {
                 break;
             }
-            uint8_t *const entry = begin + static_cast<uint32_t>(i) * 24u;
-            if (*reinterpret_cast<const uint32_t *>(entry + 0xC) == key) {
+            FerryEntry *const entry = begin + i;
+            if (entry->objectId == key) {
                 found = entry;
             }
         }
@@ -122,11 +122,11 @@ uint32_t CFerryShip::MarkEntry(uint32_t key)
     if (found == nullptr) {
         return 0u;
     }
-    found[0x14] = 1;
-    uint32_t result = *reinterpret_cast<const uint32_t *>(base + 0xCC);
-    if (result == 2u || result == 0u || base[0x67] == 0x11) {
+    found->marked = 1;
+    uint32_t result = dwordCC;
+    if (result == 2u || result == 0u || kindByte == 0x11) {
         result = reinterpret_cast<CallFn>(static_cast<uintptr_t>(0x00466140u))(this);
-        *reinterpret_cast<uint32_t *>(base + 0xCC) = 0u;
+        dwordCC = 0u;
     }
     return result;
 }
@@ -138,7 +138,7 @@ void CFerryShip::NotifyUnflagged(uint32_t id)
     if (obj == nullptr) {
         return;
     }
-    if (*reinterpret_cast<const uint32_t *>(reinterpret_cast<const uint8_t *>(obj) + 0x14) & 0x3000000u) {
+    if (obj->HasFlag(ObjectFlags::Bit24 | ObjectFlags::Bit25)) {
         return;
     }
     void *const *const vtable = *reinterpret_cast<void *const *const *>(this);
@@ -151,25 +151,24 @@ void CFerryShip::NotifyUnflagged(uint32_t id)
 void CFerryShip::ReportFlaggedEntries(void *target)
 {
     using EntryFn = void(CC_THISCALL *)(void *, uint32_t, uint32_t);
-    uint8_t *const base = reinterpret_cast<uint8_t *>(this);
-    uint8_t *const begin0 = *reinterpret_cast<uint8_t *const *>(base + 0xB4);
+    FerryEntry *const begin0 = entries.first;
     int32_t count = 0;
     if (begin0 != nullptr) {
-        const int32_t bytes = static_cast<int32_t>(*reinterpret_cast<uint8_t *const *>(base + 0xB8) - begin0);
+        const int32_t bytes = static_cast<int32_t>(reinterpret_cast<uint8_t *>(entries.last) - reinterpret_cast<uint8_t *>(begin0));
         count = bytes / 24;
     }
     for (int32_t i = 0; i < count; ++i) {
-        uint8_t *const entry = *reinterpret_cast<uint8_t *const *>(base + 0xB4) + static_cast<uint32_t>(i) * 24u;
-        const uint32_t key = *reinterpret_cast<const uint32_t *>(entry + 0xC);
-        uint8_t *const obj = reinterpret_cast<uint8_t *>(CObjectList::Instance()[key]);
+        FerryEntry *const entry = entries.first + i;
+        const uint32_t key = entry->objectId;
+        ObjectBase *const obj = CObjectList::Instance()[key];
         if (obj == nullptr) {
             continue;
         }
-        if ((*reinterpret_cast<const uint32_t *>(obj + 0x14) & 0x3000000u) == 0u) {
+        if (obj->HasNoFlag(ObjectFlags::Bit24 | ObjectFlags::Bit25)) {
             continue;
         }
         void *const *const vtable = *reinterpret_cast<void *const *const *>(target);
-        reinterpret_cast<EntryFn>(vtable[0])(target, obj[0xA], *reinterpret_cast<const uint16_t *>(obj + 0xC));
+        reinterpret_cast<EntryFn>(vtable[0])(target, static_cast<uint32_t>(obj->kind), obj->type);
     }
 }
 
@@ -178,15 +177,14 @@ void CFerryShip::ReportFlaggedEntries(void *target)
    y at 0). A candidate is in the map when both coordinates are below the width (unsigned compare). */
 int32_t CFerryShip::SearchNeighbourCells(int32_t *outX, int32_t *outY)
 {
-    const uint8_t *const base = reinterpret_cast<const uint8_t *>(this);
-    const uint32_t index = *reinterpret_cast<const uint32_t *>(base + 0xA8);
+    const uint32_t index = static_cast<uint32_t>(searchIndexA8);
     int32_t best = static_cast<int32_t>(index + 1u);
     const uint16_t count = *reinterpret_cast<const uint16_t *>(0x0066E5BEu + 4u * index);
     const uint32_t width = static_cast<uint32_t>(game::map::Landscape::Get().Size());
     const uint8_t *const cells = game::map::Landscape::Get().Bytes();
-    const int32_t pos = *reinterpret_cast<const int32_t *>(base + 0x18);
-    const int32_t x0 = static_cast<int32_t>(static_cast<uint32_t>(pos) & 0xFFFFu);
-    const int32_t y0 = pos >> 16;
+    const int32_t packed = static_cast<int>(pos);
+    const int32_t x0 = static_cast<int32_t>(static_cast<uint32_t>(packed) & 0xFFFFu);
+    const int32_t y0 = packed >> 16;
     for (uint32_t k = 0; k <= count; ++k) {
         const int8_t dx = static_cast<int8_t>(*reinterpret_cast<const uint8_t *>(0x0066E6ECu + 4u * k));
         const int8_t dy = static_cast<int8_t>(*reinterpret_cast<const uint8_t *>(0x0066E6EDu + 4u * k));
@@ -213,23 +211,22 @@ uint32_t CFerryShip::PickNearbyCell(uint32_t unused, uint32_t id)
 {
     (void)unused;
     using FindFn = uint8_t(CC_THISCALL *)(void *, uint32_t, int32_t *, int32_t *);
-    uint8_t *const base = reinterpret_cast<uint8_t *>(this);
     int32_t x = 0;
     int32_t y = 0;
     const int32_t best = SearchNeighbourCells(&x, &y);
-    if (best > *reinterpret_cast<const int32_t *>(base + 0xA8)) {
+    if (best > searchIndexA8) {
         return 0;
     }
-    uint8_t *const obj = reinterpret_cast<uint8_t *>(CObjectList::Instance()[id]);
+    ObjectBase *const obj = CObjectList::Instance()[id];
     if (obj == nullptr) {
         return 0;
     }
-    const uint32_t pos = *reinterpret_cast<const uint32_t *>(base + 0x18);
-    const uint32_t objPos = *reinterpret_cast<const uint32_t *>(obj + 0x18);
-    const int32_t dx = static_cast<int32_t>(objPos & 0xFFFFu) - static_cast<int32_t>(pos & 0xFFFFu);
-    const int32_t dy = (static_cast<int32_t>(objPos) >> 16) - (static_cast<int32_t>(pos) >> 16);
+    const uint32_t own = static_cast<uint32_t>(static_cast<int>(pos));
+    const uint32_t objPos = static_cast<uint32_t>(static_cast<int>(obj->pos));
+    const int32_t dx = static_cast<int32_t>(objPos & 0xFFFFu) - static_cast<int32_t>(own & 0xFFFFu);
+    const int32_t dy = (static_cast<int32_t>(objPos) >> 16) - (static_cast<int32_t>(own) >> 16);
     const int32_t distance = game::map::HexDistance(dx, dy);
-    if (distance >= *reinterpret_cast<const int32_t *>(base + 0xAC)) {
+    if (distance >= limitAC) {
         return 0;
     }
     if (reinterpret_cast<FindFn>(static_cast<uintptr_t>(0x00465C90u))(this, id, &x, &y) == 0) {
@@ -280,34 +277,21 @@ constexpr uintptr_t kFerryKindCheck = 0x00465E30;    /* thiscall: kind, &cellA, 
 constexpr uintptr_t kFerryObjectCheck = 0x00465B50;  /* thiscall: object id, cellA, cellB; ret 0xC; returns al */
 constexpr uintptr_t kFerryCompact = 0x00466C70;      /* thiscall; ret 0 */
 
-/* the 24-byte entries of the ferry's table (+0xB4 .. +0xB8); the flag byte is at +0x15 */
-struct FerryEntry {
-    uint32_t kind;       /* +0x00 */
-    uint32_t subkind;    /* +0x04 */
-    int32_t count;       /* +0x08: live while above zero */
-    uint32_t objectId;   /* +0x0C */
-    uint32_t packed;     /* +0x10: (cellB << 16) + cellA */
-    uint8_t pad14;       /* +0x14 */
-    uint8_t flag;        /* +0x15 */
-    uint8_t pad16[2];    /* +0x16 */
-};
-static_assert(sizeof(FerryEntry) == 0x18, "a ferry entry is 24 bytes");
-
 } /* namespace */
 
 /* 0x4659C0 (thiscall, no arguments; ret 0): ProcessEntries (see CFerryShip.hpp). */
 void game::simulation::CFerryShip::ProcessEntries()
 {
     char *self = reinterpret_cast<char *>(this);
-    if (*reinterpret_cast<const uint32_t *>(self + 0x14) & 0x4000000u)
+    if (this->HasFlag(ObjectFlags::OutOfAction))
         return;
     int32_t cellA = 0;
     int32_t cellB = 0;
     const int32_t best = SearchNeighbourCells(&cellA, &cellB);
-    if (best <= *reinterpret_cast<const int32_t *>(self + 0xA8)) {
-        FerryEntry *begin = *reinterpret_cast<FerryEntry *const *>(self + 0xB4);
+    if (best <= searchIndexA8) {
+        FerryEntry *begin = entries.first;
         if (begin != nullptr) {
-            FerryEntry *end = *reinterpret_cast<FerryEntry *const *>(self + 0xB8);
+            FerryEntry *end = entries.last;
             const int32_t n = static_cast<int32_t>(end - begin);
             for (int32_t i = 0; i < n; ++i) {
                 FerryEntry &e = begin[i];
@@ -321,8 +305,8 @@ void game::simulation::CFerryShip::ProcessEntries()
                     continue;
                 const int32_t amount = (e.kind == 4 && (e.subkind == 4 || e.subkind == 5)) ? 5 : 1;
                 const int32_t take = e.count * amount;
-                *reinterpret_cast<int32_t *>(self + 0xC0) -= take;
-                *reinterpret_cast<int32_t *>(self + 0xC4) -= take;
+                dwordC0 -= take;
+                dwordC4 -= take;
                 e.count = 0;
                 e.flag = 0;
                 e.packed = static_cast<uint32_t>((l1 << 16) + l2);

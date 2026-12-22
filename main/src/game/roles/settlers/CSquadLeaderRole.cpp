@@ -26,12 +26,11 @@ namespace settlers {
 CSquadLeaderRole *CSquadLeaderRole::Construct()
 {
     CSoldierRole::Construct();
-    char *s = reinterpret_cast<char *>(this);
-    *(void **)s = (void *)0x005C7730;
-    *(uint32_t *)(s + 0x64) = 0;
-    *(uint32_t *)(s + 0x68) = 0;
-    *(uint32_t *)(s + 0x6C) = 0;
-    *(void **)(s + 0x30) = (void *)0x005C7718;
+    *reinterpret_cast<void **>(this) = reinterpret_cast<void *>(0x005C7730);
+    field64 = 0;
+    field68 = 0;
+    field6C = 0;
+    mixin.vtable = (void *)0x005C7718;
     return this;
 }
 
@@ -43,19 +42,18 @@ CSquadLeaderRole *CSquadLeaderRole::Construct()
 CSquadLeaderRole &CSquadLeaderRole::Load(msvc6::IStream &stream)
 {
     CSoldierRole::Load(stream);
-    char *s = reinterpret_cast<char *>(this);
-    *(void **)s = (void *)0x005C7730;
-    *(void **)(s + 0x30) = (void *)0x005C7718;
+    *reinterpret_cast<void **>(this) = reinterpret_cast<void *>(0x005C7730);
+    mixin.vtable = (void *)0x005C7718;
 
     unsigned version = 0;
     stream >> &version;
     if (version != 2)
         game::roles::ThrowSettlerLoadError();
 
-    stream >> reinterpret_cast<unsigned *>(s + 0x64);
-    stream >> reinterpret_cast<int *>(s + 0x68);
-    stream >> reinterpret_cast<int *>(s + 0x6C);
-    *(int32_t *)(s + 0x70) = -1;
+    stream >> reinterpret_cast<unsigned *>(&field64);
+    stream >> &field68;
+    stream >> &field6C;
+    field70 = -1;
     return *this;
 }
 

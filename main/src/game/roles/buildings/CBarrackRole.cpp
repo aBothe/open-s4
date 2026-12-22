@@ -8,6 +8,7 @@
 #include "game/roles/buildings/CBarrackRole.hpp"
 #include "game/roles/IBuildingRole.hpp"
 #include "game/objects/ObjectBase.hpp"
+#include "game/CObjectList.hpp"
 
 /* game globals and original functions */
 #define BARRACK_TYPE_ID        GAME_VAR(int, 0x00628138)                /* the role's type id (slot 0) */
@@ -106,11 +107,11 @@ int CBarrackRole::ReturnConstSlot28()
 }
 
 /* 0x41D920 (thiscall, one argument: the object; ret 4): virtual slot 7. The index is 83 * (byte +0x20 & 0xF) + the word at
-   +0xC of the object; the record is 848 (0x350) bytes. The two object fields are read as bytes (ObjectBase does not name them). */
+   +0xC of the object; the record is 848 (0x350) bytes. */
 void CBarrackRole::SelectFootprint(game::simulation::ObjectBase *obj)
 {
     uint8_t kind = obj->byte20 & 0xF;
-    uint16_t word0C = *reinterpret_cast<uint16_t *>(reinterpret_cast<uint8_t *>(obj) + 0x0C);
+    uint16_t word0C = obj->type;
     uint32_t index = BARRACK_FOOTPRINT_KIND * kind + word0C;
     footprint = BARRACK_FOOTPRINTS + BARRACK_FOOTPRINT_SIZE * index;
 }
@@ -193,7 +194,7 @@ uint32_t game::roles::buildings::CBarrackRole::FindIdWhereValue(int key)
         return 0;
     const uint32_t count = static_cast<uint32_t>(idsEnd - ids);
     for (uint32_t i = 0; i < count; ++i) {
-        game::simulation::ObjectBase *object = reinterpret_cast<game::simulation::ObjectBase *const *>(0x00738A4C)[ids[i]];
+        game::simulation::ObjectBase *object = game::simulation::CObjectList::Instance()[ids[i]];
         void **vt = *reinterpret_cast<void ***>(object);
         if (((int32_t (CC_THISCALL *)(void *))vt[15])(object) == key)
             return ids[i];

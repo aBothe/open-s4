@@ -7,27 +7,28 @@
 #include "s4.h"
 #include "game/animals/CAnimal.hpp"
 #include "game/movement/CWalking.hpp"
+#include "game/CMapObjectMgr.hpp"
+
+using game::simulation::ObjectFlags;
 
 namespace game {
 namespace animals {
 
 /* the object system's cdecl (one argument: the animal; not rebuilt) */
 #define SLOT_OBJECT_UPDATE(self) S4R_CWalking_UnregisterIfListed(reinterpret_cast<game::movement::CWalking *>(self)) /* 0x526040 */
-#define SLOT4_MANAGER            GAME_VAR(void *, 0x00A32A2C)                           /* the object manager */
 
 /* 0x413D90 (thiscall, no arguments; ret 0): virtual slot 4. The object system's update of the animal, then the flags (+0x14) */
 uint32_t CAnimal::CallObjectUpdateAndGetFlags()
 {
     SLOT_OBJECT_UPDATE(this);                                   /* 0x526040 (cdecl, the walker's unregister) */
-    uint32_t eax = (uint32_t)field14;                           /* mov eax,[esi+0x14] */
-    if ((eax & 0x8000u) == 0) {                                 /* test ah,0x80 */
-        eax |= 0x8000u;                                         /* or ah,0x80: the flag is set in the object */
-        field14 = (int)eax;
+    uint32_t eax = Bits(this->flags);                           /* mov eax,[esi+0x14] */
+    if (HasNoFlag(ObjectFlags::Held)) {                         /* test ah,0x80 */
+        AddFlag(ObjectFlags::Held);                             /* or ah,0x80: the flag is set in the object */
         eax = CellIndex();                                      /* ObjectBase::CellIndex (0x472930, ret 0) */
         ::game::map::Landscape::Get().CellWords()[eax] = 0;                              /* the cell's object id word (0x681E08) is cleared */
     }
-    if (((uint32_t)field14 & 0x20000000u) != 0) {               /* test [esi+0x14],0x20000000 */
-        void *mgr = SLOT4_MANAGER;                              /* 0xA32A2C */
+    if (this->HasFlag(ObjectFlags::OnUpdateList)) {               /* test [esi+0x14],0x20000000 */
+        void *mgr = game::simulation::CMapObjectMgr::Current();                              /* 0xA32A2C */
         eax = ((uint32_t (CC_THISCALL *)(void *, int, int))0x00476940)(mgr, logicUpdateSlot, (int)id);   /* ret 8 */
     }
     return eax;
@@ -37,7 +38,7 @@ uint32_t CAnimal::CallObjectUpdateAndGetFlags()
 void CAnimal::SetFlagBit31(int unused)
 {
     (void)unused;
-    field14 = (int)((uint32_t)field14 | 0x80000000u);
+    this->AddFlag(ObjectFlags::EventPending);
 }
 
 /* 0x4133C0 (thiscall, no arguments; ret 0): virtual slot 29. Always false */

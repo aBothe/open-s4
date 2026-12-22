@@ -15,7 +15,6 @@
  * leaving, the random seed, results). Event types 0x191-0x1E8 and 0x1389-0x13BC go to the GUI
  * controller at this+0xB0. The game logic the cases call (selection, orders, view) is still original.
  */
-#include "game/PlayerTable.hpp"
 #include "s4.h"
 #include "engine/IGuiEngine.hpp"
 #include "util/Ftol.hpp"
@@ -39,6 +38,11 @@
 #include "game/savegame/CStateLoadGame.hpp"
 #include "game/objects/ObjectKind.hpp"
 #include "game/CObjectList.hpp"
+#include "game/CMapObjectMgr.hpp"
+#include "game/map/CFogging.hpp"
+#include "game/CPlayerManager.hpp"
+
+using game::simulation::ObjectFlags;
 
 static_assert(EVENT_GAME_RESULT == (unsigned)::game::states::game::GameEventType::GameResult,
               "EVENT_GAME_RESULT (CStateGame.hpp) and GameEventType::GameResult must match");
@@ -67,23 +71,6 @@ using ::game::simulation::ObjectKind;
 /* game data used here                                                       */
 /* ------------------------------------------------------------------------ */
 
-/* the players of the running game, 0x30 bytes each, index = player number */
-namespace game::states::game {
-struct PlayerInfo {
-    int         f00, f04, f08;
-    unsigned    color;  /* +0x0c: message colour */
-    MsvcWString name;   /* +0x10 */
-    int         type;   /* +0x20: 2, 3 = computer */
-    uint8_t     active; /* +0x24 */
-    uint8_t     pad[0x0B];
-};
-}
-using ::game::states::game::PlayerInfo;
-static_assert(sizeof(PlayerInfo) == 0x30, "PlayerInfo");
-#define g_players          ((PlayerInfo *)0x007D19B8)
-#define g_playerCount      GAME_VAR(int, 0x007D207C)
-#define g_playerTeam(n)    GAME_VAR(int, 0x008076DC + 4 * (n))
-#define g_pResultSound     GAME_VAR(void *, 0x0066063C)
 
 /* imports of the C runtime and of BB_Support, through the game's IAT */
 #define crt_wcslen         ((size_t (CC_CDECL *)(const wchar_t *))IAT_PTR(0x005C1794))
@@ -94,9 +81,8 @@ static_assert(sizeof(PlayerInfo) == 0x30, "PlayerInfo");
 
 /* original functions still called */
 
-#define g_statistic ((void *)0x00795938)
 
-static void *NetSession() { return *(void **)((char *)g_pNetGame + 8); }
+static void *NetSession() { return *(void **)((char *)::game::net::CNetGame::Current() + 8); }
 
 /* the ANSI form of a player's name, converted as the original does it: the length is taken from
    one copy of the name and the characters from a second one */
@@ -136,24 +122,24 @@ static void OnGameResult(CStateGame *self, const CEvn_Event *ev)
         return;
     engine::IGuiEngine::Current()->SelectControl(0, 0x263, true);
     engine::IGuiEngine::Current()->SelectControl(8, 0x3A2, true);
-    unsigned color = g_players[::game::PlayerTable::Get().LocalPlayer()].color;
-    if ((unsigned)g_playerTeam(::game::PlayerTable::Get().LocalPlayer()) == ev->wParam) {
-        ((void (CC_THISCALL *)(void *, int))VFUNC(g_pResultSound, 10))(g_pResultSound, 1);
+    unsigned color = ::game::CPlayerManager::Info(::game::CPlayerManager::LocalPlayer()).colour;
+    if ((unsigned)::game::CPlayerManager::Team(::game::CPlayerManager::LocalPlayer()) == ev->wParam) {
+        ((void (CC_THISCALL *)(void *, int))VFUNC(::game::map::CFogging::Current(), 10))(::game::map::CFogging::Current(), 1);
         S4R_SendCommand(0x261, 1);
         unsigned text = ev->lParam;
         CTextMsgHandler::ShowMessage(text ? (int)(text & 0xFFFF) : 0x8CF, color, 1);
     } else {
         if (me[0x84])
-            ((void (CC_THISCALL *)(void *, int))VFUNC(g_pResultSound, 10))(g_pResultSound, 1);
+            ((void (CC_THISCALL *)(void *, int))VFUNC(::game::map::CFogging::Current(), 10))(::game::map::CFogging::Current(), 1);
         S4R_SendCommand(0x261, 0);
         unsigned text = ev->lParam;
         CTextMsgHandler::ShowMessage(text ? (int)(text >> 16) : 0x78E, color, 1);
     }
     /* the session value of the first player in the winning team */
     int value = 0, team = *(int *)(me + 0x58) - 1;
-    for (int i = 0; i < g_playerCount; i++) {
-        if (GS_INT(0x80 + 4 * i) == team) {
-            value = GS_INT(0xC8 + 4 * i);
+    for (int i = 0; i < ::game::CPlayerManager::NumPlayers(); i++) {
+        if (::game::CGameSettings::Current()->m_team[i] == team) {
+            value = ::game::CGameSettings::Current()->m_0c8[i];
             break;
         }
     }
@@ -165,17 +151,17 @@ static void OnGameResult(CStateGame *self, const CEvn_Event *ev)
 static void OnPlayerLeft(const CEvn_Event *ev)
 {
     int p = (int)ev->wParam;
-    if (p == ::game::PlayerTable::Get().LocalPlayer()) {
-        CTextMsgHandler::ShowMessage(0x8CE, g_players[p].color, 1);
+    if (p == ::game::CPlayerManager::LocalPlayer()) {
+        CTextMsgHandler::ShowMessage(0x8CE, ::game::CPlayerManager::Info(p).colour, 1);
     } else {
         char name[0x10]; /* the original's buffer: 16 bytes */
         PlayerNameAnsi(name, p);
-        CTextMsgHandler::ShowMessageFmt(0x8D1, g_players[ev->wParam].color, 0, 1, name);
+        CTextMsgHandler::ShowMessageFmt(0x8D1, ::game::CPlayerManager::Info(ev->wParam).colour, 0, 1, name);
     }
-    g_players[ev->wParam].active = 0;
-    int type = g_players[ev->wParam].type;
+    ::game::CPlayerManager::Info(ev->wParam).active = 0;
+    int type = ::game::CPlayerManager::Info(ev->wParam).type;
     if (type == 2 || type == 3)
-        game::ai::CAIMain::Current()->PlayerRemoved((int)ev->wParam); /* slot 8 */
+        ::game::ai::CAIMain::Current()->PlayerRemoved((int)ev->wParam); /* slot 8 */
     ::game::simulation::CStatistic::Instance().CopyStartValues();
     /* stop the settlers of kinds 1..0x52 (not 0x2e-0x30) of that player */
     for (int kind = 1; kind < 0x53; kind++) {
@@ -183,7 +169,7 @@ static void OnPlayerLeft(const CEvn_Event *ev)
             continue;
         for (::game::simulation::CBuilding *o = ObjectIfBuilding(CBuildingLists::Instance().FirstObject((int)ev->wParam, kind)); o;
              o = ObjectIfBuilding(o->nextInList)) {
-            if (o->field14 & 0x1000) {
+            if (o->HasFlag(ObjectFlags::Bit12)) {
                 ::game::roles::IBuildingRole *role = o->role;
                 ((void (CC_THISCALL *)(void *))VFUNC(role, 8))(role);
             }
@@ -196,17 +182,17 @@ static void OnAITakesOver(CStateGame *self, const CEvn_Event *ev)
 {
     char name[0x24];
     PlayerNameAnsi(name, (int)ev->wParam);
-    PlayerInfo &pl = g_players[ev->wParam];
+    ::game::info::CPlayerInfo &pl = ::game::CPlayerManager::Info(ev->wParam);
     pl.type = 2;
     MsvcWString prefixed;
     MSVCP60_WConcat(&prefixed, (const wchar_t *)0x006523A0 /* L"(AI) " */, &pl.name);
     pl.name.Assign(prefixed);
     prefixed.Free();
-    CTextMsgHandler::ShowMessageFmt(0x8D2, g_players[ev->wParam].color, 0, 1, name);
+    CTextMsgHandler::ShowMessageFmt(0x8D2, ::game::CPlayerManager::Info(ev->wParam).colour, 0, 1, name);
     self->FillOptions();
     int p = (int)ev->wParam;
-    if (g_players[p].active)
-        game::ai::CAIMain::Current()->PlayerAdded(p); /* slot 7 */
+    if (::game::CPlayerManager::Info(p).active)
+        ::game::ai::CAIMain::Current()->PlayerAdded(p); /* slot 7 */
 }
 
 /* 0x12: zoom; lParam = new zoom step. The view position is scaled with the zoom. Written with the
@@ -250,69 +236,77 @@ static void OnZoom(CStateGame *self, const CEvn_Event *ev)
 #define SG_INT(off)  (*(int *)(me + (off)))
 #define SG_BYTE(off) (*(uint8_t *)(me + (off)))
 
-static void GuiInput(char *me, bool on)
+static void GuiInput(CStateGame *self, bool on)
 {
     engine::IGuiEngine::Current()->EnableEventInput(on);
-    SG_BYTE(0x1F) = on;
+    self->GuiInputEnabled() = on;
 }
+
+/* the mouse orders of the selection, sent to the GUI controller (the handlers are original). The names come from the
+   arguments: a click carries the key flags and a map point, a frame its corner and the press point. The drag order
+   0x1DF sends the frame's two corners while the left button is held (a guess from its use in OnMouseMove). */
+static constexpr unsigned kOrderSelectClick     = 0x1DD; /* a = key flags, b = map point (y << 16 | x) */
+static constexpr unsigned kOrderSelectFrame     = 0x1DE; /* a = corner (y << 16 | x), b = press point */
+static constexpr unsigned kOrderSelectFrameDrag = 0x1DF; /* a = map point of the cursor, b = map point of the press */
+static constexpr unsigned kOrderFrameCtrlFlag   = 0x80000000u; /* bit of a frame order while ctrl is held (wParam & 8) */
 
 /* 0x07: left button down; lParam = y << 16 | x */
 static void OnLeftDown(CStateGame *self, CEvn_Event *ev)
 {
     char *me = (char *)self;
-    if (SG_BYTE(0x1E))
+    if (self->NoTicks())
         return;
-    SG_BYTE(0xA8) = 1;
-    if (SG_BYTE(0xA9)) {
+    self->LeftButtonDown() = 1;
+    if (self->RightButtonDown()) {
         /* right button held too: scroll mode with a fixed cursor in the screen centre */
-        if (SG_BYTE(0xAA)) {
+        if (self->RightDragScrolling()) {
             engine::IGfxEngine::Current()->FixCursor(false, false);
-            ev->lParam = SG_INT(0x9C) << 16 | SG_INT(0x98);
-            ClientToScreen(g_hMainWnd, (POINT *)(me + 0x98));
-            SetCursorPos(SG_INT(0x98), SG_INT(0x9C));
-            SG_BYTE(0xAA) = 0;
+            ev->lParam = self->RightPressY() << 16 | self->RightPressX();
+            ClientToScreen(g_hMainWnd, (POINT *)&self->RightPressX());
+            SetCursorPos(self->RightPressX(), self->RightPressY());
+            self->RightDragScrolling() = 0;
         }
         engine::IGfxEngine::Current()->FixCursor(true, true);
-        SG_INT(0x90) = ev->lParam & 0xFFFF;
-        SG_INT(0x94) = ev->lParam >> 16;
-        SG_INT(0xA0) = engine::IGfxEngine::Current()->GetOutputWidth() / 2;
-        SG_INT(0xA4) = engine::IGfxEngine::Current()->GetOutputHeight() / 2;
-        ClientToScreen(g_hMainWnd, (POINT *)(me + 0xA0));
-        SetCursorPos(SG_INT(0xA0), SG_INT(0xA4));
-        SG_BYTE(0xAB) = 1;
+        self->LeftPressX() = ev->lParam & 0xFFFF;
+        self->LeftPressY() = ev->lParam >> 16;
+        self->ScrollCentreX() = engine::IGfxEngine::Current()->GetOutputWidth() / 2;
+        self->ScrollCentreY() = engine::IGfxEngine::Current()->GetOutputHeight() / 2;
+        ClientToScreen(g_hMainWnd, (POINT *)&self->ScrollCentreX());
+        SetCursorPos(self->ScrollCentreX(), self->ScrollCentreY());
+        self->CentreScrolling() = 1;
         return;
     }
     int pt[2] = {(int)(ev->lParam & 0xFFFF), (int)(ev->lParam >> 16)}, map[2];
     if (CStateGame::ScreenToMinimap(pt, map)) {
         /* click on the minimap: centre the view there */
-        if (SG_BYTE(0x1F))
-            GuiInput(me, false);
+        if (self->GuiInputEnabled())
+            GuiInput(self, false);
         int scale     = SG_INT(0x3C) >> 16;
-        SG_BYTE(0xAC) = 1;
+        self->MinimapDragging() = 1;
         SG_INT(0x34)  = (int)((unsigned)(scale * map[0] * SG_INT(0x28)) / 160);
         SG_INT(0x38)  = (int)((unsigned)(scale * map[1] * SG_INT(0x28)) / 160);
         SG_INT(0x34) -= SG_INT(0x38) / 2;
         SG_INT(0x38) /= 2;
         self->UpdateView();
-        SG_BYTE(0xA8) = 0;
+        self->LeftButtonDown() = 0;
         return;
     }
     /* start of a click or of a selection frame */
-    SG_INT(0x90) = pt[0];
+    self->LeftPressX() = pt[0];
     SetCapture(g_hMainWnd);
-    if (SG_BYTE(0x1F))
-        GuiInput(me, false);
-    SG_INT(0x94) = pt[1];
+    if (self->GuiInputEnabled())
+        GuiInput(self, false);
+    self->LeftPressY() = pt[1];
     engine::IGfxEngine::Current()->DrawRectangle(NULL, 0);
 }
 
 /* the end of the scroll mode with both buttons (shared by 0x08 and 0x0A) */
-static void EndCentreScroll(char *me)
+static void EndCentreScroll(CStateGame *self)
 {
-    SG_BYTE(0xAB) = 0;
+    self->CentreScrolling() = 0;
     engine::IGfxEngine::Current()->FixCursor(false, false);
-    ClientToScreen(g_hMainWnd, (POINT *)(me + 0x90));
-    SetCursorPos(SG_INT(0x90), SG_INT(0x94));
+    ClientToScreen(g_hMainWnd, (POINT *)&self->LeftPressX());
+    SetCursorPos(self->LeftPressX(), self->LeftPressY());
     ReleaseCapture();
 }
 
@@ -320,44 +314,44 @@ static void EndCentreScroll(char *me)
 static void OnLeftUp(CStateGame *self, const CEvn_Event *ev)
 {
     char *me = (char *)self;
-    if (SG_BYTE(0x1E))
+    if (self->NoTicks())
         return;
-    SG_BYTE(0xA9) = 0;
-    SG_BYTE(0xAC) = 0;
-    SG_BYTE(0xA8) = 0;
-    if (SG_BYTE(0xAB)) {
+    self->RightButtonDown() = 0;
+    self->MinimapDragging() = 0;
+    self->LeftButtonDown() = 0;
+    if (self->CentreScrolling()) {
         /* end of the scroll mode: the cursor goes back to where it was */
-        EndCentreScroll(me);
+        EndCentreScroll(self);
         return;
     }
     ReleaseCapture();
-    if (!SG_BYTE(0x1F))
-        GuiInput(me, true);
-    SG_BYTE(0xA8) = 0;
+    if (!self->GuiInputEnabled())
+        GuiInput(self, true);
+    self->LeftButtonDown() = 0;
     int x = (int)(ev->lParam & 0xFFFF), y = (int)(ev->lParam >> 16);
     if (x < SG_INT(0xBC))
         x = SG_INT(0xBC);
     int      type;
     unsigned a, b;
-    if ((unsigned)abs(x - SG_INT(0x90)) <= 4 && (unsigned)abs(y - SG_INT(0x94)) <= 4) {
+    if ((unsigned)abs(x - self->LeftPressX()) <= 4 && (unsigned)abs(y - self->LeftPressY()) <= 4) {
         /* a click: the map point under the press position */
         int mapX = y, mapY = 0;
-        engine::IGfxEngine::Current()->GetClosestMapPoint(SG_INT(0x90), SG_INT(0x94), mapX, mapY);
-        type = 0x1DD;
+        engine::IGfxEngine::Current()->GetClosestMapPoint(self->LeftPressX(), self->LeftPressY(), mapX, mapY);
+        type = kOrderSelectClick;
         a    = ev->wParam;
         b    = (mapY & 0xFFFF) << 16 | (mapX & 0xFFFF);
     } else {
         /* a selection frame from the press position to here */
         engine::IGfxEngine::Current()->DrawRectangle(NULL, 0);
-        b    = (unsigned)(uint16_t)SG_INT(0x94) << 16 | (uint16_t)SG_INT(0x90);
+        b    = (unsigned)(uint16_t)self->LeftPressY() << 16 | (uint16_t)self->LeftPressX();
         a    = (unsigned)((y < 0 ? 0 : y) & 0xFFFF) << 16 | ((x < 0 ? 0 : x) & 0xFFFF);
         if (ev->wParam & 8)
-            a |= 0x80000000;
-        type = 0x1DE;
+            a |= kOrderFrameCtrlFlag;
+        type = kOrderSelectFrame;
     }
     if (g_selRect.top + g_selRect.right + g_selRect.bottom + g_selRect.left == 0 && type == 0x1DE)
         return;
-    self->SendOrder(type, a, b, ::game::PlayerTable::Get().LocalPlayer(), 0, 0);
+    self->SendOrder(type, a, b, ::game::CPlayerManager::LocalPlayer(), 0, 0);
     g_selRect.top = g_selRect.right = g_selRect.bottom = g_selRect.left = 0;
 }
 
@@ -382,69 +376,69 @@ static void OnMouseMove(CStateGame *self, const CEvn_Event *ev)
         x = 0;
     SG_INT(0x40) = x;
     SG_INT(0x44) = y;
-    if (SG_BYTE(0xAC)) {
+    if (self->MinimapDragging()) {
         /* dragging on the minimap */
         int pt[2] = {x, y}, map[2];
         CStateGame::ScreenToMinimap(pt, map);
         return;
     }
-    if (SG_BYTE(0xAB)) {
+    if (self->CentreScrolling()) {
         /* both buttons: vertical movement zooms, the cursor stays in the centre */
         POINT p = {0, y};
         ClientToScreen(g_hMainWnd, &p);
-        int d = p.y - SG_INT(0xA4);
+        int d = p.y - self->ScrollCentreY();
         if (d > 0) {
             self->ZoomDown(d / 4);
-            SetCursorPos(SG_INT(0xA0), SG_INT(0xA4));
+            SetCursorPos(self->ScrollCentreX(), self->ScrollCentreY());
         }
         if (d < 0) {
             self->ZoomUp(-(d / 4));
-            SetCursorPos(SG_INT(0xA0), SG_INT(0xA4));
+            SetCursorPos(self->ScrollCentreX(), self->ScrollCentreY());
         }
         return;
     }
-    if (SG_BYTE(0xA8)) {
+    if (self->LeftButtonDown()) {
         /* left button held: the selection frame */
-        if (Within4(x, SG_INT(0x90)) && Within4(y, SG_INT(0x94)))
+        if (Within4(x, self->LeftPressX()) && Within4(y, self->LeftPressY()))
             return;
         if (x < SG_INT(0xBC))
             x = SG_INT(0xBC);
-        g_selRect.left   = SG_INT(0x90);
+        g_selRect.left   = self->LeftPressX();
         g_selRect.bottom = y;
-        g_selRect.top    = SG_INT(0x94);
+        g_selRect.top    = self->LeftPressY();
         g_selRect.right  = x;
         if (engine::IGfxEngine::Current()->GetCursorShape() != 3 && engine::IGfxEngine::Current()->GetCursorShape() != 6 &&
             engine::IGfxEngine::Current()->GetCursorShape() != 7 && engine::IGfxEngine::Current()->GetCursorShape() != 4)
             engine::IGfxEngine::Current()->DrawRectangle(&g_selRect, IGfxEngine::ConvertRgbToHicol(0xFF, 0xFF, 0xFF));
         int      mapX, mapY;
-        unsigned from = MapPointAt(SG_INT(0x90), SG_INT(0x94), mapX, mapY);
+        unsigned from = MapPointAt(self->LeftPressX(), self->LeftPressY(), mapX, mapY);
         unsigned to   = MapPointAt(x, y, mapX, mapY);
-        self->SendOrder(0x1DF, to, from, ::game::PlayerTable::Get().LocalPlayer(), 0, 0);
+        self->SendOrder(kOrderSelectFrameDrag, to, from, ::game::CPlayerManager::LocalPlayer(), 0, 0);
         return;
     }
-    if (SG_BYTE(0xA9)) {
+    if (self->RightButtonDown()) {
         /* right button held: drag scrolling, the cursor is kept in the centre */
         if (g_cfgBorderScroll && g_cfgFullscreen)
             return;
-        if (!SG_BYTE(0xAA)) {
-            if (Within4(x, SG_INT(0x98)) && Within4(y, SG_INT(0x9C)))
+        if (!self->RightDragScrolling()) {
+            if (Within4(x, self->RightPressX()) && Within4(y, self->RightPressY()))
                 return;
-            SG_BYTE(0xAA) = 1;
+            self->RightDragScrolling() = 1;
             engine::IGfxEngine::Current()->FixCursor(true, false);
             POINT p;
             GetCursorPos(&p);
             ScreenToClient(g_hMainWnd, &p);
-            SG_INT(0x98) = p.x;
-            SG_INT(0x9C) = p.y;
-            SG_INT(0xA0) = engine::IGfxEngine::Current()->GetOutputWidth() / 2;
-            SG_INT(0xA4) = engine::IGfxEngine::Current()->GetOutputHeight() / 2;
-            p.x          = SG_INT(0xA0);
-            p.y          = SG_INT(0xA4);
+            self->RightPressX() = p.x;
+            self->RightPressY() = p.y;
+            self->ScrollCentreX() = engine::IGfxEngine::Current()->GetOutputWidth() / 2;
+            self->ScrollCentreY() = engine::IGfxEngine::Current()->GetOutputHeight() / 2;
+            p.x          = self->ScrollCentreX();
+            p.y          = self->ScrollCentreY();
             ClientToScreen(g_hMainWnd, &p);
             SetCursorPos(p.x, p.y);
             return;
         }
-        int dx = x - SG_INT(0xA0), dy = y - SG_INT(0xA4);
+        int dx = x - self->ScrollCentreX(), dy = y - self->ScrollCentreY();
         int w = engine::IGfxEngine::Current()->GetOutputWidth(), h = engine::IGfxEngine::Current()->GetOutputHeight();
         if (x > w || y > h) {
             /* bug of the original kept: the centre is given in client coordinates without
@@ -455,8 +449,8 @@ static void OnMouseMove(CStateGame *self, const CEvn_Event *ev)
         SG_INT(0x34) += dx;
         SG_INT(0x38) += dy;
         self->UpdateView();
-        if (x != SG_INT(0xA0) || y != SG_INT(0xA4)) {
-            POINT p = {SG_INT(0xA0), SG_INT(0xA4)};
+        if (x != self->ScrollCentreX() || y != self->ScrollCentreY()) {
+            POINT p = {self->ScrollCentreX(), self->ScrollCentreY()};
             ClientToScreen(g_hMainWnd, &p);
             SetCursorPos(p.x, p.y);
         }
@@ -479,7 +473,7 @@ static void OnMouseMove(CStateGame *self, const CEvn_Event *ev)
 static bool OnRightDown(CStateGame *self, const CEvn_Event *ev)
 {
     char *me = (char *)self;
-    if (SG_BYTE(0x1E))
+    if (self->NoTicks())
         return true;
     int pt[2] = {(int)(ev->lParam & 0xFFFF), (int)(ev->lParam >> 16)}, map[2];
     if (CStateGame::ScreenToMinimap(pt, map)) {
@@ -489,37 +483,36 @@ static bool OnRightDown(CStateGame *self, const CEvn_Event *ev)
         int my = (int)((unsigned)(map[1] * k) / 160) / scale;
         if (!(mx > 0 && my > 0))
             mx = my = 0;
-        self->SendOrder(0x1E0, ev->wParam, (unsigned)(my & 0xFFFF) << 16 | (mx & 0xFFFF), ::game::PlayerTable::Get().LocalPlayer(), 0, 0);
+        self->SendOrder(0x1E0, ev->wParam, (unsigned)(my & 0xFFFF) << 16 | (mx & 0xFFFF), ::game::CPlayerManager::LocalPlayer(), 0, 0);
         /* bug of the original kept: handled, but reported as not handled */
         return false;
     }
-    SG_BYTE(0xA9) = 1;
-    if (SG_BYTE(0xA8)) {
+    self->RightButtonDown() = 1;
+    if (self->LeftButtonDown()) {
         /* left button held too: scroll mode with a fixed cursor in the screen centre */
         g_selRect.top = g_selRect.right = g_selRect.bottom = g_selRect.left = 0;
         engine::IGfxEngine::Current()->FixCursor(true, true);
-        SG_INT(0x90) = pt[0];
-        SG_INT(0x94) = pt[1];
-        SG_INT(0xA0) = engine::IGfxEngine::Current()->GetOutputWidth() / 2;
-        SG_INT(0xA4) = engine::IGfxEngine::Current()->GetOutputHeight() / 2;
-        ClientToScreen(g_hMainWnd, (POINT *)(me + 0xA0));
-        SetCursorPos(SG_INT(0xA0), SG_INT(0xA4));
-        SG_BYTE(0xAB) = 1;
+        self->LeftPressX() = pt[0];
+        self->LeftPressY() = pt[1];
+        self->ScrollCentreX() = engine::IGfxEngine::Current()->GetOutputWidth() / 2;
+        self->ScrollCentreY() = engine::IGfxEngine::Current()->GetOutputHeight() / 2;
+        ClientToScreen(g_hMainWnd, (POINT *)&self->ScrollCentreX());
+        SetCursorPos(self->ScrollCentreX(), self->ScrollCentreY());
+        self->CentreScrolling() = 1;
         return true;
     }
     SetCapture(g_hMainWnd);
-    if (SG_BYTE(0x1F))
-        GuiInput(me, false);
-    SG_INT(0x98) = ev->lParam & 0xFFFF;
-    SG_INT(0x9C) = ev->lParam >> 16;
+    if (self->GuiInputEnabled())
+        GuiInput(self, false);
+    self->RightPressX() = ev->lParam & 0xFFFF;
+    self->RightPressY() = ev->lParam >> 16;
     return true;
 }
 
 /* 0x0E: mouse wheel; wParam = delta << 16 | key flags. Five zoom steps per notch */
 static void OnWheel(CStateGame *self, const CEvn_Event *ev)
 {
-    char *me = (char *)self;
-    if (SG_BYTE(0x1E))
+    if (self->NoTicks())
         return;
     int16_t delta = (int16_t)(ev->wParam >> 16);
     /* bug of the original kept: the shift flag (4) is tested, but both branches do the same */
@@ -532,33 +525,32 @@ static void OnWheel(CStateGame *self, const CEvn_Event *ev)
 /* 0x0A: right button up: an order to the map point where the button was pressed */
 static void OnRightUp(CStateGame *self, const CEvn_Event *ev)
 {
-    char *me = (char *)self;
-    if (SG_BYTE(0x1E) || !SG_BYTE(0xA9))
+    if (self->NoTicks() || !self->RightButtonDown())
         return;
-    SG_BYTE(0xA9) = 0;
-    SG_BYTE(0xA8) = 0;
-    if (SG_BYTE(0xAB)) {
-        EndCentreScroll(me);
+    self->RightButtonDown() = 0;
+    self->LeftButtonDown() = 0;
+    if (self->CentreScrolling()) {
+        EndCentreScroll(self);
         return;
     }
     ReleaseCapture();
-    if (!SG_BYTE(0x1F))
-        GuiInput(me, true);
-    if (SG_BYTE(0xAA)) {
+    if (!self->GuiInputEnabled())
+        GuiInput(self, true);
+    if (self->RightDragScrolling()) {
         /* end of drag scrolling: the cursor goes back to where it was */
-        SG_BYTE(0xAA) = 0;
+        self->RightDragScrolling() = 0;
         engine::IGfxEngine::Current()->FixCursor(false, false);
-        ClientToScreen(g_hMainWnd, (POINT *)(me + 0x98));
-        SetCursorPos(SG_INT(0x98), SG_INT(0x9C));
+        ClientToScreen(g_hMainWnd, (POINT *)&self->RightPressX());
+        SetCursorPos(self->RightPressX(), self->RightPressY());
         return;
     }
     int mapX, mapY;
-    if (engine::IGfxEngine::Current()->GetClosestMapPoint(SG_INT(0x98), SG_INT(0x9C), mapX, mapY) < 0 || mapX <= 0 || mapY <= 0)
+    if (engine::IGfxEngine::Current()->GetClosestMapPoint(self->RightPressX(), self->RightPressY(), mapX, mapY) < 0 || mapX <= 0 || mapY <= 0)
         mapX = mapY = 0;
     unsigned flags = ev->wParam;
     if (flags == 0x18)
         flags = 0x10;
-    self->SendOrder(0x1E0, flags, (unsigned)(mapY & 0xFFFF) << 16 | (mapX & 0xFFFF), ::game::PlayerTable::Get().LocalPlayer(), 0, 0);
+    self->SendOrder(0x1E0, flags, (unsigned)(mapY & 0xFFFF) << 16 | (mapX & 0xFFFF), ::game::CPlayerManager::LocalPlayer(), 0, 0);
 }
 
 /* 0x28: rebuild the list of the saves of this kind of game (cursor shape 4 meanwhile), then tell the GUI */
@@ -566,7 +558,7 @@ static void OnSave()
 {
     int shape = engine::IGfxEngine::Current()->GetCursorShape();
     engine::IGfxEngine::Current()->SetCursorShape(true, 4);
-    S4R_BuildSaveList(GS_INT(0x290), GS_INT(0x2B4), 0);
+    S4R_BuildSaveList(::game::CGameSettings::Current()->m_gameMode, ::game::CGameSettings::Current()->m_campaign, 0);
     engine::IGfxEngine::Current()->SetCursorShape(true, shape);
     S4R_SendCommand(0x26C, 0, 0x007B65F0);
 }
@@ -617,14 +609,14 @@ static void OnChatRecipients(CStateGame *self, const CEvn_Event *ev)
 {
     char *me     = (char *)self;
     int   mask   = 0;
-    int   myTeam = g_playerTeam(::game::PlayerTable::Get().LocalPlayer());
-    for (int p = 1; p <= g_playerCount; p++) {
-        if (::game::PlayerTable::Get().LocalPlayer() == p || g_players[p].type == 2 || g_players[p].type == 3)
+    int   myTeam = ::game::CPlayerManager::Team(::game::CPlayerManager::LocalPlayer());
+    for (int p = 1; p <= ::game::CPlayerManager::NumPlayers(); p++) {
+        if (::game::CPlayerManager::LocalPlayer() == p || ::game::CPlayerManager::Info(p).type == 2 || ::game::CPlayerManager::Info(p).type == 3)
             continue;
         bool to;
         switch (ev->wParam) {
-        case 1: to = g_playerTeam(p) == myTeam; break;
-        case 2: to = g_playerTeam(p) != myTeam; break;
+        case 1: to = ::game::CPlayerManager::Team(p) == myTeam; break;
+        case 2: to = ::game::CPlayerManager::Team(p) != myTeam; break;
         default: to = true; break;
         }
         mask |= to ? 1 << (p - 1) : 0;
@@ -643,10 +635,10 @@ static void SendChat(const MsvcString *text)
     char buf[0x764];
     strcpy(buf, text->CStr());
     unsigned   len = (unsigned)strlen(buf) + 1;
-    CEvn_Logic ev(0xFA5, 0, (uint8_t)::game::PlayerTable::Get().LocalPlayer());
+    CEvn_Logic ev(0xFA5, 0, (uint8_t)::game::CPlayerManager::LocalPlayer());
     ev.logic18 = (unsigned)(uintptr_t)buf;
     ev.logic1c = (uint16_t)len;
-    CNetGame::Current()->SendTo(&ev, (uint8_t)(1 << (::game::PlayerTable::Get().LocalPlayer() - 1) | g_chatMask));
+    CNetGame::Current()->SendTo(&ev, (uint8_t)(1 << (::game::CPlayerManager::LocalPlayer() - 1) | g_chatMask));
 }
 
 /* 0x26: a line typed into the chat; wParam = std::string *. Lines starting with '!' are cheats */
@@ -669,9 +661,9 @@ static void OnChatText(CStateGame *self, const CEvn_Event *ev)
         bool allowed = g_cheatsAllowed >= 0 ? g_cheatsAllowed > 0
                                             : ::game::simulation::CHJBMgr::Current()->Validate();
         if (allowed &&
-            ::game::simulation::CHJBMgr::Current()->IsSecretName((const MsvcWString *)(g_gameSettings + (::game::PlayerTable::Get().LocalPlayer() + 0x37) * 16)) &&
+            ::game::simulation::CHJBMgr::Current()->IsSecretName(&::game::CGameSettings::Current()->m_playerName[::game::CPlayerManager::LocalPlayer() - 1]) &&
             !((CGameType *)(me + 0x20))->Flag67()) {
-            self->SendOrder(0x1E8, 0, 0, ::game::PlayerTable::Get().LocalPlayer(), 0, 0);
+            self->SendOrder(0x1E8, 0, 0, ::game::CPlayerManager::LocalPlayer(), 0, 0);
             return;
         }
         SG_BYTE(CSTATEGAME_CHEATS_ACTIVE_OFFSET) = 0;
@@ -708,8 +700,8 @@ static void OnChatLeave(CEvn_Event *ev)
 {
     CEvn_Logic *lev = (CEvn_Logic *)ev;
     lev->type       = 0xFA4;
-    lev->player     = (uint8_t)::game::PlayerTable::Get().LocalPlayer();
-    CNetGame::Current()->SendTo(lev, (uint8_t)~(1 << (::game::PlayerTable::Get().LocalPlayer() - 1)));
+    lev->player     = (uint8_t)::game::CPlayerManager::LocalPlayer();
+    CNetGame::Current()->SendTo(lev, (uint8_t)~(1 << (::game::CPlayerManager::LocalPlayer() - 1)));
 }
 
 /* an event with the "handled" flag set, as some cases send it */
@@ -723,13 +715,13 @@ static void SendHandled(unsigned type)
 /* a CEvn_Logic of the local player through the event engine */
 static void SendLogic(unsigned type, unsigned wParam, unsigned lParam = 0)
 {
-    CEvn_Logic ev(type, wParam, (uint8_t)::game::PlayerTable::Get().LocalPlayer());
+    CEvn_Logic ev(type, wParam, (uint8_t)::game::CPlayerManager::LocalPlayer());
     ev.lParam = lParam;
     engine::IEventEngine::Current()->SendAMessage(ev);
 }
 
 /* the start position of the local player */
-static void SendGoHome() { S4R_SendCommand(0x13, (unsigned)g_players[::game::PlayerTable::Get().LocalPlayer()].f04, (unsigned)g_players[::game::PlayerTable::Get().LocalPlayer()].f00); }
+static void SendGoHome() { S4R_SendCommand(0x13, (unsigned)::game::CPlayerManager::Info(::game::CPlayerManager::LocalPlayer()).field0C, (unsigned)::game::CPlayerManager::Info(::game::CPlayerManager::LocalPlayer()).field08); }
 
 #define g_gameSpeed              GAME_VAR(int, 0x00652250)
 
@@ -765,7 +757,7 @@ static bool TabOrUnhandled(const CEvn_Event *ev)
 static bool SetGfxMode(CStateGame *self, int mode)
 {
     char *me = (char *)self;
-    if (SG_BYTE(0xA8) || SG_BYTE(0xA9))
+    if (self->LeftButtonDown() || self->RightButtonDown())
         return false;
     if (!S4R_CheckGfxMode(mode) || g_cfgGfxMode == mode)
         return true;
@@ -809,7 +801,7 @@ static bool OnKeyDown(CStateGame *self, const CEvn_Event *ev)
         self->UpdateView();
         return TabOrUnhandled(ev);
     case VK_BACK:
-        self->SendOrder(0x19F, (ev->lParam >> 2 & 1) != 0, 0, ::game::PlayerTable::Get().LocalPlayer(), 0, 0);
+        self->SendOrder(0x19F, (ev->lParam >> 2 & 1) != 0, 0, ::game::CPlayerManager::LocalPlayer(), 0, 0);
         return TabOrUnhandled(ev);
     case VK_DELETE:
         /* with cheats on: ctrl+Delete ends the game */
@@ -825,7 +817,7 @@ static bool OnKeyDown(CStateGame *self, const CEvn_Event *ev)
     case VK_NUMPAD5:
     case VK_NUMPAD6:
         /* game speed; above 3 only with cheats, never in game type 2 */
-        if (g_gameSettings && GS_INT(0x290) != 2 && (SG_BYTE(CSTATEGAME_CHEATS_ACTIVE_OFFSET) || key <= VK_NUMPAD3))
+        if (::game::CGameSettings::Current() && ::game::CGameSettings::Current()->m_gameMode != 2 && (SG_BYTE(CSTATEGAME_CHEATS_ACTIVE_OFFSET) || key <= VK_NUMPAD3))
             g_gameSpeed = (int)key - 0x60;
         return TabOrUnhandled(ev);
     case VK_HOME:
@@ -887,7 +879,6 @@ static bool OnKeyDown(CStateGame *self, const CEvn_Event *ev)
 /* events of the game session                                                */
 /* ------------------------------------------------------------------------ */
 
-#define BBSupportTracePrintF          ((void (CC_CDECL *)(unsigned, const char *, ...))IAT_PTR(0x005C1064))
 #define BBSupportIsDevelopmentMachine ((bool (CC_STDCALL *)(void))IAT_PTR(0x005C1048))
 #define g_desyncTimeRandom            GAME_VAR(DWORD, 0x007B65E8)
 #define g_desyncTimeUpdate            GAME_VAR(DWORD, 0x007B65EC)
@@ -895,7 +886,7 @@ static bool OnKeyDown(CStateGame *self, const CEvn_Event *ev)
 /* both sides still in the game? (the sender of the event and the local player) */
 static bool BothActive(const CEvn_Event *ev)
 {
-    return g_players[((const CEvn_Logic *)ev)->player].active && g_players[::game::PlayerTable::Get().LocalPlayer()].active;
+    return ::game::CPlayerManager::Info(((const CEvn_Logic *)ev)->player).active && ::game::CPlayerManager::Info(::game::CPlayerManager::LocalPlayer()).active;
 }
 
 /* 0xFA3 / 0xFA6: a checksum of another player; the first one seen is kept, a different one later
@@ -917,7 +908,7 @@ static void CheckSync(unsigned *kept, const CEvn_Event *ev, DWORD *time, const c
     }
     CTraceRing::Instance().Stop();
     CTraceRing::Evaluation().Stop();
-    S4R_Stub_00476CF0(GAME_VAR(void *, 0x00A32A2C), 0x80000003);
+    S4R_Stub_00476CF0(::game::simulation::CMapObjectMgr::Current(), 0x80000003);
 }
 
 /* 0xFA5: a chat line of another player: "[team] name: text" */
@@ -928,7 +919,7 @@ static void OnChatReceived(const CEvn_Event *ev)
        of the text depended on stack contents; the buffer is zeroed here, giving the intended limit */
     char buf[0x284] = {0};
     buf[0] = '[';
-    buf[1] = (char)('0' + g_playerTeam(lev->player));
+    buf[1] = (char)('0' + ::game::CPlayerManager::Team(lev->player));
     buf[2] = ']';
     buf[3] = ' ';
     MsvcWString name;
@@ -936,7 +927,7 @@ static void OnChatReceived(const CEvn_Event *ev)
     size_t n = crt_wcstombs(buf + 4, name.CStr(), 0xA0) + 4;
     name.Free();
     if (n == (size_t)-1) /* bug of the original kept: checked after adding 4, so it never matches */
-        CTextMsgHandler::ShowText((const char *)(uintptr_t)lev->logic18, g_players[lev->player].color, 0, 0, 0);
+        CTextMsgHandler::ShowText((const char *)(uintptr_t)lev->logic18, ::game::CPlayerManager::Info(lev->player).colour, 0, 0, 0);
     buf[n++] = ':';
     buf[n++] = ' ';
     char  *text  = (char *)(uintptr_t)lev->logic18;
@@ -944,14 +935,14 @@ static void OnChatReceived(const CEvn_Event *ev)
     if (strlen(text) > limit)
         text[limit] = 0;
     strcpy(buf + n, text);
-    CTextMsgHandler::ShowChat(buf, g_players[lev->player].color);
+    CTextMsgHandler::ShowChat(buf, ::game::CPlayerManager::Info(lev->player).colour);
 }
 
 /* 0xFA9: the address of a player (wParam) is lParam; on a change every remote human player whose
    address is not local is dropped */
 static void OnPlayerAddress(const CEvn_Event *ev)
 {
-    int *known = (int *)(g_gameSettings + 0x1F4) + ev->wParam;
+    int *known = ::game::CGameSettings::Current()->m_1f4 + ev->wParam;
     if (*known == -1) {
         *known = (int)ev->lParam;
         return;
@@ -959,18 +950,18 @@ static void OnPlayerAddress(const CEvn_Event *ev)
     if ((unsigned)*known == ev->lParam)
         return;
     for (int i = 0; i < 8; i++) {
-        if (GS_INT(0x5C + 4 * i) != 1)
+        if (::game::CGameSettings::Current()->m_playerType[i] != 1)
             continue;
-        unsigned ip  = (unsigned)GS_INT(0xA4 + 4 * i);
-        char    *net = (char *)g_pNetGame;
+        unsigned ip  = (unsigned)::game::CGameSettings::Current()->m_address[i];
+        char    *net = (char *)::game::net::CNetGame::Current();
         bool     local = net[0x0C] ? ((CGameHost *)*(void **)(net + 8))->IsLocalAddress(ip) != 0 : ip == 0x0100007F;
         if (local)
             continue;
         MsvcString text;
-        ((CNetGame *)g_pNetGame)->AddressText(&text, (unsigned)GS_INT(0xA4 + 4 * i));
+        (::game::net::CNetGame::Current())->AddressText(&text, (unsigned)::game::CGameSettings::Current()->m_address[i]);
         S4R_Trace((const char *)0x0065229C /* "Connectionloss: Removing Player index%i, with ip %s" */, i, text.CStr());
         text.Free();
-        ((CGameHost *)NetSession())->DropPlayer(GS_INT(0xA4 + 4 * i));
+        ((CGameHost *)NetSession())->DropPlayer(::game::CGameSettings::Current()->m_address[i]);
     }
 }
 
@@ -978,9 +969,7 @@ static void OnPlayerAddress(const CEvn_Event *ev)
 #define g_pFileNames            g_pObj_65D6D0
 #define crt_Xlen                ((void (CC_CDECL *)(void))IAT_PTR(0x005C1560))
 #define MSVCP60_StrConcat       ((MsvcString * (CC_CDECL *)(MsvcString *, const MsvcString *, const char *))IAT_PTR(0x005C14C0))
-#define MSVCP60_Grow            ((bool (CC_THISCALL *)(MsvcString *, unsigned, bool))IAT_PTR(0x005C154C))
 #define MSVCP60_Eos             ((void (CC_THISCALL *)(MsvcString *, unsigned))IAT_PTR(0x005C1548))
-#define GT_TICK()               (*GAME_VAR(int *, 0x00A326C0)) /* the current tick, first field of g_pGameType */
 
 /* 0x29 / 0xFA8: save the game; wParam 1 = quick save. Multiplayer quick saves are named after the
    map, single player ones "QuickSave.exe"; other saves use the name in 0x7b65fc */
@@ -988,7 +977,7 @@ static void OnSaveGame(CStateGame *self, const CEvn_Event *ev)
 {
     char *me = (char *)self;
     {
-        long long t = static_cast<unsigned>(::game::CGameClock::Tick());
+        long long t = static_cast<unsigned>(::game::CGameClock::Instance().GetTick());
         int       v;
         __asm__ volatile("fildll %[t]\n\t"
                          "fmuls  %[k]\n\t"
@@ -1005,7 +994,7 @@ static void OnSaveGame(CStateGame *self, const CEvn_Event *ev)
     if (ev->wParam == 1) {
         if (SG_BYTE(0x84)) {
             char buf[0x400];
-            strcpy(buf, ((const MsvcString *)(g_gameSettings + 0x10))->CStr());
+            strcpy(buf, ::game::CGameSettings::Current()->m_mapFile.CStr());
             /* bug of the original kept: for a map name shorter than ".MAP" this points before buf */
             crt_mbsupr((unsigned char *)buf + strlen(buf) - strlen(".MAP"));
             if (unsigned char *ext = crt_mbsstr((unsigned char *)buf, (const unsigned char *)0x00652828 /* ".MAP" */))
@@ -1059,10 +1048,10 @@ static void OnSaveGame(CStateGame *self, const CEvn_Event *ev)
     if (!S4R_WriteSave(&name)) {
         CTextMsgHandler::ShowMessage(0x9E4, 0, 1);
     } else {
-        SG_INT(0xDC) = GT_TICK();
+        SG_INT(0xDC) = ::game::CGameType::Current()->tick;
         CTextMsgHandler::ShowMessage(0x7A5, 0, 1);
     }
-    S4R_BuildSaveList(GS_INT(0x290), GS_INT(0x2B4), 0);
+    S4R_BuildSaveList(::game::CGameSettings::Current()->m_gameMode, ::game::CGameSettings::Current()->m_campaign, 0);
     S4R_SendCommand(0x26B, 0, 0x007B65F0);
     engine::IGfxEngine::Current()->SetCursorShape(true, shape);
     SG_INT(0x04) = (int)timeGetTime() + 0x47;
@@ -1166,7 +1155,7 @@ bool CStateGame::HandleEvent(const CEvn_Event *cev)
             CTextMsgHandler::ShowMessageFmt(0x8CC, 0, 1, 1);
         return true;
     case GameEventType::SessionDropPlayer:
-        ((CGameHost *)NetSession())->DropPlayer(g_players[((CEvn_Logic *)ev)->player].f08);
+        ((CGameHost *)NetSession())->DropPlayer(::game::CPlayerManager::Info(((CEvn_Logic *)ev)->player).netAddress);
         return true;
     case GameEventType::SessionRandomSync:
         if (BothActive(ev))

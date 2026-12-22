@@ -9,6 +9,8 @@ class CHJBRole {
 public:
     /* +0: the primary vtable pointer (0x5C7674) */
     uintptr_t vtable;
+    uint8_t  pad04[0x12 - 0x04];
+    uint16_t word12;    /* +0x12: the id of the object whose health Slot17 reads (ISettlerRole's word12 is at the same offset) */
 
     /* 0x44E4A0 (thiscall, no arguments, ret; virtual slot 39): returns true. The name is a guess from the slot. */
     bool Slot39();
@@ -19,7 +21,7 @@ public:
 
     /* 0x44E8E0 (thiscall, one argument: the amount, read from the stack; ret 4; virtual slot 17 of the second vtable 0x5C768C).
        goal = AdjustForGoal(amount) (0x452DF0, slot 17 of ISelectableSettlerRole, hooked); goal <= 0 -> 0; else step = goal <= 3 ? 1
-       : goal - 3. The object of the id at the word +0x12 of this (the table 0x738A4C): none -> 0; its health at +0x21 <= 1 -> 0;
+       : goal - 3. The object of the id at the word +0x12 of this (CObjectList): none -> 0; its health at +0x21 <= 1 -> 0;
        else step < health ? step : health - 1. The name is a guess from the slot. */
     int32_t Slot17(int32_t amount);
 };

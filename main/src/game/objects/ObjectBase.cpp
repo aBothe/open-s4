@@ -17,6 +17,8 @@
 #include "game/movement/WalkRegistry.hpp"
 #include "game/objects/ObjectKind.hpp"
 
+using game::simulation::ObjectFlags;
+
 namespace game::simulation {
 
 
@@ -26,9 +28,9 @@ ObjectBase *ObjectBase::Construct(int id)
     serial = -1;
     this->id = (uint16_t)id;
     kind = ObjectKind::None;
-    word0C = 0;
+    this->type = 0;
     aiMember = nullptr;
-    field14 = 0;
+    this->flags = ObjectFlags{};
     pos = 0;
     field1C = 0xFFFF;
     byte20 = 0;
@@ -42,22 +44,22 @@ ObjectBase *ObjectBase::Construct(int id)
    the dword at +0x30 (MovingEntity's logicUpdateSlot) */
 void ObjectBase::RegisterForLogicUpdate(int arg)
 {
-    *(int *)((char *)this + 0x30) = CMapObjectMgr::Current()->RegisterForLogicUpdate(arg, (int)id);
+    LogicUpdateSlot() = CMapObjectMgr::Current()->RegisterForLogicUpdate(arg, (int)id);
 }
 
 /* 0x470CA0 (thiscall, no arguments; ret 0): the object manager's 0x476940 gets the task at +0x30 and the id; then +0x30 = -1.
    Name a guess from the call (the release partner of RegisterForLogicUpdate). */
 void ObjectBase::UnregisterFromLogicUpdate()
 {
-    S4R_CMapObjectMgr_UnregisterFromLogicUpdate(CMapObjectMgr::Current(), *(int *)((char *)this + 0x30), (int)id);
-    *(int *)((char *)this + 0x30) = -1;
+    S4R_CMapObjectMgr_UnregisterFromLogicUpdate(CMapObjectMgr::Current(), LogicUpdateSlot(), (int)id);
+    LogicUpdateSlot() = -1;
 }
 
 /* 0x4729F0 (fastcall, the object in ecx; ret 0): the slot 14 (UnregisterAndHold) of the object, called through its
    vtable (a subclass may have its own slot 14), unless the flag 0x8000 of the dword at +0x14 is set */
 void ObjectBase::UnregisterUnlessHeld()
 {
-    if ((field14 & 0x8000) == 0)
+    if (this->HasNoFlag(ObjectFlags::Held))
         ((void (CC_THISCALL *)(void *))VFUNC(this, 14))(this);   /* a tail call: the callee decides the cleanup */
 }
 

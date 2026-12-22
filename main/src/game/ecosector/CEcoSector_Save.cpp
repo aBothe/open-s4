@@ -7,7 +7,10 @@
 #include "msvc6_stream.h"
 #include "game/ecosector/CEcoSector.hpp"
 #include "msvc6_deque.h"
+#include "game/ecosector/EcoSectorQueue.hpp"
 using game::ecosector::CEcoSector;
+using game::ecosector::EcoSectorQueue;
+using game::ecosector::EcoVector;
 
 /* the stream operators of MSVCP60 (see ObjectBase_Save.cpp) */
 
@@ -21,10 +24,10 @@ static void FieldShort(msvc6::OStream &stream, int v)          { stream << (char
 static void FieldUShort(msvc6::OStream &stream, unsigned v)    { stream << (char)(' '); stream << (uint16_t)(v); stream << (char)(' '); }
 
 /* count unsigned short values at p (the original's loops over the tables of the sector) */
-static void SaveUShorts(msvc6::OStream &stream, unsigned char *p, unsigned count)
+static void SaveUShorts(msvc6::OStream &stream, const uint16_t *p, unsigned count)
 {
     for (unsigned i = 0; i < count; i++)
-        FieldUShort(stream, ((uint16_t *)p)[i]);
+        FieldUShort(stream, p[i]);
 }
 
 /* a byte group: the pointer at x (a dword) and the byte at x+4. The count is the byte at x+4 less the low byte of the
@@ -42,72 +45,70 @@ static void SaveByteGroup(msvc6::OStream &stream, unsigned char *x)
 /* 0x499C30 (thiscall, one argument: the stream; ret 4): virtual slot 1 */
 void CC_THISCALL S4R_CEcoSector_Save(CEcoSector *self, msvc6::OStream &stream)
 {
-    unsigned char *base = (unsigned char *)self;
-
     ((void (CC_THISCALL *)(void *, void *))0x00408740)(self, &stream);   /* the stamp */
 
     /* the two embedded objects, their Save (slot 1) */
-    void *sub1 = base + 0x22C, *sub2 = base + 0x240;
+    void *sub1 = &self->supplyPriority, *sub2 = &self->transportPriority;
     ((void (CC_THISCALL *)(void *, void *))VFUNC(sub1, 1))(sub1, &stream);
     ((void (CC_THISCALL *)(void *, void *))VFUNC(sub2, 1))(sub2, &stream);
 
     FieldInt(stream, (int)0xCEE458C8u);
     FieldUInt(stream, 7);
-    FieldInt(stream, *(int *)(base + 0xC));
-    FieldUInt(stream, *(unsigned *)(base + 4));
-    FieldInt(stream, base[0x12]);
-    FieldInt(stream, base[0x13]);
-    FieldInt(stream, base[0x14]);
-    FieldInt(stream, (signed char)base[0x15]);
-    FieldInt(stream, (signed char)base[0x16]);
-    FieldShort(stream, *(int16_t *)(base + 0x18));
-    FieldShort(stream, *(int16_t *)(base + 0x1A));
-    FieldInt(stream, base[0x1C]);
-    FieldInt(stream, base[0x1D]);
-    FieldInt(stream, base[0x1E]);
-    FieldUShort(stream, *(uint16_t *)(base + 0x20));
-    FieldUShort(stream, *(uint16_t *)(base + 0x22));
-    FieldInt(stream, *(int *)(base + 8));
-    *(int *)(base + 8) = -1;                                /* the original's side effect */
+    FieldInt(stream, self->field0C);
+    FieldUInt(stream, self->field04);
+    FieldInt(stream, self->owner);
+    FieldInt(stream, self->byte13);
+    FieldInt(stream, self->byte14);
+    FieldInt(stream, self->byte15);
+    FieldInt(stream, self->byte16);
+    FieldShort(stream, self->word18);
+    FieldShort(stream, self->word1A);
+    FieldInt(stream, self->byte1C);
+    FieldInt(stream, self->byte1D);
+    FieldInt(stream, self->byte1E);
+    FieldUShort(stream, self->word20);
+    FieldUShort(stream, self->word22);
+    FieldInt(stream, self->field08);
+    self->field08 = -1;                                /* the original's side effect */
 
     FieldUInt(stream, 2);
     FieldUInt(stream, 0x43);
-    SaveUShorts(stream, base + 0x24, 0x43);
+    SaveUShorts(stream, self->words24, 0x43);
     FieldUInt(stream, 2);
     FieldUInt(stream, 0x43);
-    SaveUShorts(stream, base + 0xAA, 0x43);
+    SaveUShorts(stream, self->slotHead, 0x43);
     FieldUInt(stream, 2);
     FieldUInt(stream, 0x2B);
-    SaveUShorts(stream, base + 0x130, 0x2B);
+    SaveUShorts(stream, self->words130, 0x2B);
 
     /* 43 records of 0x30 bytes from the vector at +0x18C: an int at +0x2C, then the record's deque */
-    unsigned char *records = *(unsigned char **)(base + 0x18C);
+    EcoSectorQueue *records = (EcoSectorQueue *)(uintptr_t)self->v188.begin;
     for (int i = 0; i < 43; i++) {
-        unsigned char *rec = records + i * 0x30;
-        FieldInt(stream, *(int *)(rec + 0x2C));
-        S4R_SaveUShortDeque(stream, (msvc6::DequeRecord<uint16_t> *)rec);
+        EcoSectorQueue *rec = records + i;
+        FieldInt(stream, rec->field2C);
+        S4R_SaveUShortDeque(stream, (msvc6::DequeRecord<uint16_t> *)rec->deque);
     }
 
     FieldUInt(stream, 2);
     FieldUInt(stream, 0x2A);
-    SaveUShorts(stream, base + 0x1D8, 0x2A);
+    SaveUShorts(stream, self->words1D8, 0x2A);
     FieldUInt(stream, 1);
     FieldUInt(stream, 5);
     for (int i = 0; i < 5; i++)
-        FieldInt(stream, (signed char)base[0x2A4 + i]);
+        FieldInt(stream, self->bytes2A4[i]);
     FieldUInt(stream, 1);
     FieldUInt(stream, 2);
     for (int i = 0; i < 2; i++)
-        FieldInt(stream, (signed char)base[0x2A9 + i]);
+        FieldInt(stream, self->bytes2A9[i]);
 
     /* the vector of 16-byte entries at +0x19C (begin) and +0x1A0 (end): the count, then per entry a count and the
        ushort values from its first (+4) to its last (+8) */
-    unsigned begin = *(unsigned *)(base + 0x19C), end = *(unsigned *)(base + 0x1A0);
+    unsigned begin = self->v198.begin, end = self->v198.end;
     int entries = begin ? (int)(end - begin) >> 4 : 0;
     FieldInt(stream, entries);
     for (int k = 0; k < entries; k++) {
-        unsigned *entry = (unsigned *)(uintptr_t)(begin + 16 * (unsigned)k);
-        unsigned first = entry[1], last = entry[2];
+        const EcoVector *entry = (const EcoVector *)(uintptr_t)(begin + 16 * (unsigned)k);
+        unsigned first = entry->begin, last = entry->end;
         int cnt = first ? (int)(last - first) >> 1 : 0;
         FieldInt(stream, cnt);
         if (cnt > 0)
@@ -117,24 +118,24 @@ void CC_THISCALL S4R_CEcoSector_Save(CEcoSector *self, msvc6::OStream &stream)
 
     FieldUInt(stream, 2);
     FieldUInt(stream, 0x2B);
-    SaveUShorts(stream, base + 0x2AC, 0x2B);
+    SaveUShorts(stream, self->stock, 0x2B);
     FieldUInt(stream, 2);
     FieldUInt(stream, 0x2B);
-    SaveUShorts(stream, base + 0x302, 0x2B);
+    SaveUShorts(stream, self->words302, 0x2B);
     FieldUInt(stream, 1);
     FieldUInt(stream, 0xA);
     for (int i = 0; i < 10; i++)
-        FieldInt(stream, (signed char)base[0x358 + i]);
+        FieldInt(stream, self->bytes358[i]);
 
-    SaveByteGroup(stream, base + 0x38C);
-    SaveByteGroup(stream, base + 0x39C);
-    SaveByteGroup(stream, base + 0x3AC);
-    FieldInt(stream, base[0x384]);
-    SaveByteGroup(stream, base + 0x368);
-    SaveByteGroup(stream, base + 0x378);
+    SaveByteGroup(stream, (unsigned char *)&self->v388.begin);
+    SaveByteGroup(stream, (unsigned char *)&self->v398.begin);
+    SaveByteGroup(stream, (unsigned char *)&self->v3A8.begin);
+    FieldInt(stream, self->byte384);
+    SaveByteGroup(stream, (unsigned char *)&self->v364.begin);
+    SaveByteGroup(stream, (unsigned char *)&self->v374.begin);
     FieldInt(stream, 0x3FF7AC3D);
-    FieldUInt(stream, *(unsigned *)(base + 0x3B8));
-    FieldUInt(stream, *(unsigned *)(base + 0x3BC));
-    FieldUInt(stream, *(unsigned *)(base + 0x3C0));
-    FieldUInt(stream, *(unsigned *)(base + 0x3C4));
+    FieldUInt(stream, self->dwords3B8[0]);
+    FieldUInt(stream, self->dwords3B8[1]);
+    FieldUInt(stream, self->dwords3B8[2]);
+    FieldUInt(stream, self->dwords3B8[3]);
 }

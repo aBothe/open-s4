@@ -53,7 +53,7 @@ public:
     void SetWord22(uint16_t value);
 
     /* 0x4504B0 (thiscall, no arguments; ret 0): the position (+0x18) of the object whose id is the word at +0x22 (the
-       object table 0x738A4C at that id); 0 when the id is 0 or there is no object for it */
+       CObjectList at that id); 0 when the id is 0 or there is no object for it */
     game::map::MapPosition Word22ObjectPos() const;
 
     /* 0x459750 (thiscall, one argument: the settler; ret 4): true when the role has a target object (+0x20 non-zero);
@@ -166,6 +166,18 @@ public:
     union {
         uint8_t byte2C; /* +0x2C: the mark passed to the cell release (0x41B6F0) when non-zero */
         float   walkStepX; /* +0x2C: the house worker's walk step, x (CHouseWorkerRole); the same bytes as byte2C */
+        int32_t  dword2C;  /* +0x2C: the same four bytes as a dword (slave, mushroom farmer) */
+        uint16_t word2C;   /* +0x2C: the same as a word (the digger's cell word, the flag word of the selectable roles) */
+        struct {
+            uint8_t pad2C;
+            uint8_t byte2D; /* +0x2D: a flag byte of the builder, carrier, free worker and tower soldier */
+            uint8_t byte2E; /* +0x2E: the digger's, donkey's and tower soldier's byte */
+            uint8_t byte2F; /* +0x2F: the donkey's and tower soldier's byte */
+        };
+        struct {
+            uint16_t pad2Cw;
+            uint16_t word2E; /* +0x2E: the carrier's and free worker's word */
+        };
     };
 
 public:
@@ -211,6 +223,11 @@ public:
 };
 
 static_assert(offsetof(ISettlerRole, vtable) == 0x00, "vtable");
+static_assert(offsetof(ISettlerRole, byte2C) == 0x2C, "byte2C");
+static_assert(offsetof(ISettlerRole, byte2D) == 0x2D, "byte2D");
+static_assert(offsetof(ISettlerRole, byte2E) == 0x2E, "byte2E");
+static_assert(offsetof(ISettlerRole, byte2F) == 0x2F, "byte2F");
+static_assert(offsetof(ISettlerRole, word2E) == 0x2E, "word2E");
 static_assert(offsetof(ISettlerRole, state) == 0x04, "state");
 static_assert(offsetof(ISettlerRole, duration) == 0x06, "duration");
 static_assert(offsetof(ISettlerRole, stepX) == 0x0E, "stepX");

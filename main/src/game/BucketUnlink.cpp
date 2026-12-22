@@ -13,15 +13,17 @@
  */
 #include "msvc6.h"
 #include "game/BucketUnlink.hpp"
+#include "game/objects/MovingEntity.hpp"
 #include "game/CObjectList.hpp"
 
 namespace game::simulation {
 
 namespace {
 
-uint8_t *ObjectAt(uint32_t id)
+/* the bucket links (+0x28, +0x2A) are MovingEntity's sector list ids */
+MovingEntity *ObjectAt(uint32_t id)
 {
-    return reinterpret_cast<uint8_t *>(CObjectList::Instance()[id]);
+    return static_cast<MovingEntity *>(CObjectList::Instance()[id]);
 }
 
 }
@@ -29,14 +31,13 @@ uint8_t *ObjectAt(uint32_t id)
 /* 0x46C480 (thiscall, three stack arguments; ret 0xC) */
 void UnlinkFromBucket(void *self, uint32_t arg1, uint32_t arg2, uint32_t id)
 {
-    uint8_t *obj = ObjectAt(id);
-    const uint16_t prev = *reinterpret_cast<uint16_t *>(obj + 0x28);
-    const uint16_t next = *reinterpret_cast<uint16_t *>(obj + 0x2A);
+    MovingEntity *obj = ObjectAt(id);
+    const uint16_t prev = obj->previousListId;
+    const uint16_t next = obj->nextListId;
 
     if (prev != 0) {
         /* the previous object takes this object's next link */
-        uint16_t *prevNext = reinterpret_cast<uint16_t *>(ObjectAt(prev) + 0x2A);
-        *prevNext = next;
+        ObjectAt(prev)->nextListId = next;
     } else {
         /* this object was the bucket head: the head entry takes the next link */
         uint16_t *head = reinterpret_cast<uint16_t *>(static_cast<uint8_t *>(self) + 0x160) + (arg2 + 6 * arg1);
@@ -45,28 +46,27 @@ void UnlinkFromBucket(void *self, uint32_t arg1, uint32_t arg2, uint32_t id)
 
     if (next != 0) {
         /* the next object takes this object's previous link */
-        uint16_t *nextPrev = reinterpret_cast<uint16_t *>(ObjectAt(next) + 0x28);
-        *nextPrev = prev;
+        ObjectAt(next)->previousListId = prev;
     }
 
-    *reinterpret_cast<uint16_t *>(obj + 0x2A) = 0;
-    *reinterpret_cast<uint16_t *>(obj + 0x28) = 0;
+    obj->nextListId = 0;
+    obj->previousListId = 0;
 }
 
 /* 0x46C430 (thiscall, three stack arguments; ret 0xC) */
 void InsertIntoBucket(void *self, uint32_t arg1, uint32_t arg2, uint32_t id)
 {
-    uint8_t *obj = ObjectAt(id);
-    *reinterpret_cast<uint16_t *>(obj + 0x28) = 0;
+    MovingEntity *obj = ObjectAt(id);
+    obj->previousListId = 0;
 
     uint16_t *head = reinterpret_cast<uint16_t *>(static_cast<uint8_t *>(self) + 0x160) + (arg2 + 6 * arg1);
     const uint16_t oldHead = *head;
     if (oldHead != 0) {
         /* the old head takes this object as its previous link */
-        *reinterpret_cast<uint16_t *>(ObjectAt(oldHead) + 0x28) = static_cast<uint16_t>(id);
+        ObjectAt(oldHead)->previousListId = static_cast<uint16_t>(id);
     }
 
-    *reinterpret_cast<uint16_t *>(obj + 0x2A) = oldHead;
+    obj->nextListId = oldHead;
     *head = static_cast<uint16_t>(id);
 }
 

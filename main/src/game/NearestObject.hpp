@@ -9,7 +9,7 @@ namespace game::simulation {
 class ObjectBase;
 
 /* 0x4BB900. mode 1: the first object is the id CSettlers::Instance().Lookup(arg3, arg2) and must have kind 1; any other mode: the
-   first object is the id at 0x732058 + 2 * (arg2 + 6 * arg3) and must have kind 2 or 4. The chain runs through MovingEntity::nextSectorListId (+0x2A)
+   first object is the id at 0x732058 + 2 * (arg2 + 6 * arg3) and must have kind 2 or 4. The chain runs through MovingEntity::nextListId (+0x2A)
    of each object. An object is a candidate when the sector of its TileRecord (by its cell word) equals the one of the
    query cell (col + row * width, the width at 0x6829A8), its predicate (vtable slot 29) is true, and, for mode 1, bit 12 of
    field14 is set and the predicate is true again. The distance is game::map::HexDistance(col - x, row - y) from the object's

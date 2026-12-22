@@ -8,6 +8,8 @@
    count varies between runs). random-map.ps1 runs through. Not logged in a test run. */
 #include "s4.h"
 #include "game/FlyingEntityBuckets.hpp"
+#include "game/objects/MovingEntity.hpp"
+#include "game/objects/IFlyingEntity.hpp"
 #include "game/CObjectList.hpp"
 #include "game/map/HexDistance.hpp"
 #include "game/objects/ObjectBase.hpp"
@@ -24,19 +26,19 @@ int FlyingEntityBuckets::FindNearest(int owner, int sub, int x, int y, unsigned 
     if (id == 0)
         return 0;
     do {
-        ObjectBase *object = CObjectList::Instance()[id];
+        MovingEntity *object = static_cast<MovingEntity *>(CObjectList::Instance()[id]);
         const uint32_t pos = static_cast<uint32_t>(static_cast<int>(object->pos));
         const int objX = static_cast<int>(pos & 0xFFFF);
         const int objY = static_cast<int>(static_cast<int16_t>(pos >> 16));
         const unsigned distance = static_cast<unsigned>(game::map::HexDistance(x - objX, y - objY));
         if (distance < bestDistance) {
-            const int flags = *reinterpret_cast<const int16_t *>(reinterpret_cast<const uint8_t *>(object) + 0x50);
+            const int flags = static_cast<int16_t>(reinterpret_cast<const IFlyingEntity *>(object)->flags);
             if (mask == 0 || (static_cast<int>(mask) & flags) != 0) {
                 bestDistance = distance;
                 result = id;
             }
         }
-        id = *reinterpret_cast<const uint16_t *>(reinterpret_cast<const uint8_t *>(object) + 0x2A);
+        id = object->nextListId;
     } while (id != 0);
     return result;
 }
@@ -44,32 +46,30 @@ int FlyingEntityBuckets::FindNearest(int owner, int sub, int x, int y, unsigned 
 /* 0x46F440 (thiscall, three stack arguments: owner, sub, id; ret 0xC). See the header. */
 void FlyingEntityBuckets::Remove(int owner, int sub, uint32_t id)
 {
-    uint8_t *object = reinterpret_cast<uint8_t *>(CObjectList::Instance()[id]);
-    const uint16_t prev = *reinterpret_cast<const uint16_t *>(object + 0x28);
-    const uint16_t next = *reinterpret_cast<const uint16_t *>(object + 0x2A);
+    MovingEntity *object = static_cast<MovingEntity *>(CObjectList::Instance()[id]);
+    const uint16_t prev = object->previousListId;
+    const uint16_t next = object->nextListId;
 
     if (prev != 0) {
-        uint8_t *prevObject = reinterpret_cast<uint8_t *>(CObjectList::Instance()[prev]);
-        *reinterpret_cast<uint16_t *>(prevObject + 0x2A) = next;
+        static_cast<MovingEntity *>(CObjectList::Instance()[prev])->nextListId = next;
     } else {
         heads[sub + 2 * owner] = next;
     }
 
     if (next != 0) {
-        uint8_t *nextObject = reinterpret_cast<uint8_t *>(CObjectList::Instance()[next]);
-        *reinterpret_cast<uint16_t *>(nextObject + 0x28) = prev;
+        static_cast<MovingEntity *>(CObjectList::Instance()[next])->previousListId = prev;
     }
 
-    *reinterpret_cast<uint16_t *>(object + 0x2A) = 0;
-    *reinterpret_cast<uint16_t *>(object + 0x28) = 0;
+    object->nextListId = 0;
+    object->previousListId = 0;
 }
 
 /* 0x46F540 (thiscall, one stack argument: the id; ret 4). See the header. */
 void FlyingEntityBuckets::RemoveCounted(uint32_t id)
 {
-    const uint8_t *object = reinterpret_cast<const uint8_t *>(CObjectList::Instance()[id]);
-    const int owner = object[0x20] >> 4;
-    const int sub = *reinterpret_cast<const uint16_t *>(object + 0x0C);
+    const ObjectBase *object = CObjectList::Instance()[id];
+    const int owner = object->OwnerPlayer();
+    const int sub = object->type;
     counts[sub + 2 * owner] -= 1;
     Remove(owner, sub, id);
 }

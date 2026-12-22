@@ -6,6 +6,8 @@
 #include "game/ai/taskforce/CAITaskForceSquad.hpp"
 #include "game/astar/AStarTiling.hpp"
 #include "game/map/TileRecord.hpp"
+#include "game/map/Landscape.hpp"
+#include "game/CPlayerManager.hpp"
 
 namespace game::ai::taskforce {
 
@@ -29,9 +31,9 @@ void CallSlot11Of(void *self, uint32_t value)
 /* the sector of the tile at a cell index: the tile word table at 0x9A4124, then the record's sector (the low word of the dword at +0) */
 uint32_t SectorOfCell(uint32_t cell)
 {
-    const uint16_t *tileA = *reinterpret_cast<const uint16_t *const *>(0x009A4124);
+    const uint16_t *tileA = game::map::Landscape::Get().TerritoryIndex();
     const uint32_t rec = tileA[cell];
-    return *reinterpret_cast<const uint32_t *>(0x009040FC + 20 * rec) & 0xFFFFu;
+    return game::map::TileRecord::At(rec).Sector();
 }
 
 } /* namespace */
@@ -88,7 +90,7 @@ bool CAITaskForceSquad::PartnerTest()
             if (dist <= 12) {
                 const uint32_t block1 = (static_cast<uint32_t>(static_cast<int32_t>(high1) >> 4) << 6) + (low1 >> 4);
                 const uint32_t group = flags & 0xFu;
-                const uint32_t teamValue = reinterpret_cast<const uint32_t *>(0x008076DC)[group];
+                const uint32_t teamValue = static_cast<uint32_t>(game::CPlayerManager::Team(group));
                 const uint16_t *words = reinterpret_cast<const uint16_t *>(0x00820324);
                 const uint16_t wordA = words[teamValue + 9 * block1];
                 const uint16_t wordB = words[9 * block1];

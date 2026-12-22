@@ -41,7 +41,7 @@ void GoalTable::Send(game::simulation::ObjectBase *settler, unsigned kind, uint1
 /* 0x454010 (thiscall, the settler; ret 0): the kind is the low nibble of the byte at +0x20, the word is the word at +0x0C */
 void GoalTable::SendOwnGoal(game::simulation::ObjectBase *settler)
 {
-    Send(settler, settler->byte20 & 0xF, settler->word0C);
+    Send(settler, settler->byte20 & 0xF, settler->type);
 }
 
 /* 0x454040 (thiscall, the settler in ecx, one argument: the index; ret 4): the kind is the low nibble of byte +0x20; the
@@ -49,7 +49,7 @@ void GoalTable::SendOwnGoal(game::simulation::ObjectBase *settler)
 void GoalTable::SendIndexed(game::simulation::ObjectBase *settler, unsigned index)
 {
     unsigned kind = settler->byte20 & 0xF;
-    uint8_t *entry = Entry(kind, settler->word0C);
+    uint8_t *entry = Entry(kind, settler->type);
     Send(settler, kind, Word(entry, static_cast<int>(index * 2)));
 }
 

@@ -37,7 +37,7 @@ CMushroomFarmerRole *CMushroomFarmerRole::Construct()
 {
     game::roles::ISettlerRole::Construct();
     *(void **)this = (void *)0x005C7B54;
-    *reinterpret_cast<uint32_t *>(reinterpret_cast<char *>(this) + 0x2C) = 0;
+    dword2C = 0;
     return this;
 }
 
@@ -60,7 +60,7 @@ void CMushroomFarmerRole::QueueStep(game::simulation::ObjectBase *settler)
 }
 
 /* 0x450CD0 (thiscall, two arguments: the settler, the value; ret 8). Virtual slot 16. The role's target object (word20,
-   the object table at 0x738A4C) gets its slot 16 with the settler's id when the target is set; then the settler's slot 26
+   CObjectList) gets its slot 16 with the settler's id when the target is set; then the settler's slot 26
    runs with no arguments. Returns 0 (the original's `xor al, al`). */
 uint8_t CMushroomFarmerRole::Release(game::simulation::ObjectBase *settler, int value)
 {
@@ -112,13 +112,13 @@ void CMushroomFarmerRole::WorkStep(game::simulation::ObjectBase *settler)
         }
     } else {
         /* the deco pool entry of the settler's kind (+0x20 low nibble) and its word at +0x0C; the table at 0x72E154 */
-        uint32_t index = 11u * (settler->word0C + 70u * (settler->byte20 & 0xF));
+        uint32_t index = 11u * (settler->type + 70u * (settler->byte20 & 0xF));
         uint8_t *entry = *reinterpret_cast<uint8_t **>(0x0072E154 + index * 4);
         int x = (static_cast<int>(settler->pos) & 0xFFFF) - static_cast<int8_t>(entry[0x0D]);
         int y = (static_cast<int>(settler->pos) >> 16) - static_cast<int8_t>(entry[0x0E]);
-        uint32_t old = *reinterpret_cast<uint32_t *>(reinterpret_cast<uint8_t *>(this) + 0x2C);
+        uint32_t old = dword2C;
         game::simulation::CDecoObjects::Instance().RemoveAt(x, y, old, 0, 0); /* 0x40E9A0, original */
-        *reinterpret_cast<uint32_t *>(reinterpret_cast<uint8_t *>(this) + 0x2C) = 0;
+        dword2C = 0;
     }
     ((void (CC_THISCALL *)(void *, game::simulation::ObjectBase *))VFUNC(this, 9))(this, settler);
 }

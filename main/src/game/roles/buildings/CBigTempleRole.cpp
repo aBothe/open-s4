@@ -2,6 +2,7 @@
    0x41E7A0 (ScalarDeleting), 0x41E8C0 (RunState), 0x41E9E0 (Animate), 0x41E870 (Start), 0x41E830 (SetEntry),
    0x41E970 (StartPlacement), 0x41E770, 0x41E780, 0x41E720, 0x41E730, 0x41E740, 0x41E790 (the constant and empty slots).
    Not rebuilt: 0x41EA20 (slot 22, an SEH frame), the stream constructor 0x41E690, the factory 0x425075. */
+#include "game/objects/CBuilding.hpp"
 #include "game/map/Landscape.hpp"
 #include "s4.h"
 #include "msvc6_stream.h"
@@ -15,11 +16,11 @@
 #include "game/CSettlers.hpp"
 #include "resources/CGfxManager.hpp"
 
+using game::simulation::ObjectFlags;
+
 /* game globals and the original functions still called (their stack cleanup as in the disassembly) */
 #define BIGTEMPLE_TYPE_ID      GAME_VAR(int, 0x0062815C)   /* the role's type id (slot 0) */
 #define BIGTEMPLE_KIND         0x11                         /* the big temple's kind number (slot 28) */
-#define BIGTEMPLE_GFX()        static_cast<::resources::CGfxManager *>(GAME_VAR(void *, 0x00A32A1C))   /* the graphics manager */
-#define BIGTEMPLE_CELL_FLAGS   GAME_VAR(uint8_t *, 0x00681CF0)    /* the table of the cell flags (a pointer, bit 1 = blocked) */
 
 #define BIGTEMPLE_TICKS_IDLE    0x1F                        /* the task number of the idle path (RegisterForLogicUpdate) */
 #define BIGTEMPLE_TICKS_NEXT    0x0E                        /* the task number when an order is set */
@@ -40,7 +41,7 @@ namespace {
 uint8_t *BigTempleEntryFor(game::simulation::ObjectBase *obj)
 {
     unsigned kind = obj->byte20 & 0xF;
-    unsigned y = 83 * kind + obj->word0C;
+    unsigned y = 83 * kind + obj->type;
     return BuildingTypeEntry(y);
 }
 
@@ -84,7 +85,7 @@ IBuildingRole *CBigTempleRole::ScalarDeleting(unsigned flags)
 void CBigTempleRole::RunState(game::simulation::ObjectBase *obj)
 {
     /* the object's flag 0x200 makes the role call its slot 22 (the original SEH frame at 0x41EA20) with (obj, 1) first */
-    if ((obj->field14 & 0x200) != 0)
+    if (obj->HasFlag(ObjectFlags::Selected))
         ((void (CC_THISCALL *)(void *, void *, int))VFUNC(this, 22))(this, obj, 1);
 
     unsigned state = active;
@@ -103,7 +104,7 @@ void CBigTempleRole::RunState(game::simulation::ObjectBase *obj)
     if (state != 3)
         return;
 
-    if ((obj->field14 & 0x1000) != 0)
+    if (obj->HasFlag(ObjectFlags::Bit12))
         StartPlacement(obj);
     if (orders17C >= 10)
         return;
@@ -119,10 +120,7 @@ void CBigTempleRole::RunState(game::simulation::ObjectBase *obj)
 /* 0x41E9E0 (thiscall, two arguments: the object and a value; ret 8): virtual slot 5 */
 void CBigTempleRole::Animate(game::simulation::ObjectBase *obj, int value)
 {
-    ((void (CC_THISCALL *)(void *, void *))VFUNC(this, 4))(this, obj);     /* the base step of the object (slot 4) */
-    unsigned kind = obj->byte20 & 0xF;
-    unsigned word = obj->word0C;
-    GetBuildingImage(BIGTEMPLE_GFX(), reinterpret_cast<void *>(static_cast<uintptr_t>(value)), kind, word, 1, &jobs[0]);     /* 0x586370: the job counters */
+    DrawBuilding(obj, reinterpret_cast<void *>(static_cast<uintptr_t>(value)));
 }
 
 /* 0x41E870 (thiscall, one argument: the object; ret 4): virtual slot 6 */
@@ -131,7 +129,7 @@ void CBigTempleRole::Start(game::simulation::ObjectBase *obj)
     ORIG_ROLE_BASE_INIT(this, obj);                                       /* 0x42A160 */
     active = 3;
     ORIG_KIND_CALL(obj->byte20 >> 4);                                     /* 0x4B7480 */
-    if ((obj->field14 & 0x200) != 0)
+    if (obj->HasFlag(ObjectFlags::Selected))
         ((void (CC_THISCALL *)(void *, void *, int))VFUNC(this, 22))(this, obj, 0);
     obj->RegisterForLogicUpdate(BIGTEMPLE_TICKS_IDLE);
 }
@@ -149,13 +147,13 @@ void CBigTempleRole::SetEntry(game::simulation::ObjectBase *obj)
 void CBigTempleRole::StartPlacement(game::simulation::ObjectBase *obj)
 {
     unsigned index = ORIG_MAP_INDEX(obj);
-    if ((BIGTEMPLE_CELL_FLAGS[index] & 1) != 0)
+    if ((game::map::Landscape::Get().CellFlags()[index] & 1) != 0)
         return;
     if (::game::map::Landscape::Get().CellWords()[index] != 0)
         return;
 
-    /* the target position at +0x48 of the object (not named in ObjectBase): low word x, high word y (signed) */
-    uint32_t target = *reinterpret_cast<uint32_t *>(reinterpret_cast<uint8_t *>(obj) + 0x48);
+    /* the target position: the building's point48: low word x, high word y (signed) */
+    uint32_t target = static_cast<uint32_t>(static_cast<game::simulation::CBuilding *>(obj)->point48);
     int x = (int)(target & 0xFFFF);
     int y = (int)((int32_t)target >> 16);
     int kind = obj->byte20 >> 4;

@@ -52,11 +52,11 @@ static inline void Append(msvc6::MsvcString &s, const char *text) { MSVCP60_Appe
 /* delete g_gameSettings (inlined: ~game::CGameSettings + operator delete) */
 static inline void DeleteGameSettings()
 {
-    char *gs = g_gameSettings;
+    char *gs = reinterpret_cast<char *>(game::CGameSettings::Current());
     if (gs) {
         ((game::CGameSettings *)gs)->game::CGameSettings::~CGameSettings();
         game_delete(gs);
-        g_gameSettings = NULL;
+        game::CGameSettings::Current() = NULL;
     }
 }
 

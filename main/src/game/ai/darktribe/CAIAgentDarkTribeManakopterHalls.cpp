@@ -18,6 +18,7 @@
  * (+0x28) by more than the record's P+0x50; then the building's role (+0x58) is checked (0x431B90; when it fails, 0x431C00 runs
  * and the tick returns 0). On success the stamp is q and the tick returns 7 * P+0x50 << 13.
  */
+#include "game/objects/CBuilding.hpp"
 #include "s4.h"
 #include "game/objects/ObjectBase.hpp"
 #include "game/ai/sectors/CAIDarkTribeSectorAI.hpp"
@@ -27,6 +28,8 @@
 #include "game/ai/darktribe/CAIAgentDarkTribeManakopterHalls.hpp"
 #include "game/CBuildingLists.hpp"
 #include "game/CGameClock.hpp"
+
+using game::simulation::ObjectFlags;
 
 using game::ai::agents::CAIAgent;
 using game::ai::darktribe::CAIAgentDarkTribeManakopterHalls;
@@ -39,7 +42,6 @@ namespace game::ai::darktribe {
 #define AI_DT_HALLS_TAG_END    0xA59F1004u   /* the end of the part */
 
 #define AI_DT_HALLS_KIND        0x50                          /* the building kind the lookup asks for */
-#define AI_DT_HALLS_FLAG        0x2000000                     /* the building's flag at +0x14 (must be set) */
 #define AI_DT_HALLS_PLAYER_TABLE ((const uint32_t *)0x00732C10) /* per player (stride 8): the dword at p * 8 (must be zero) */
 #define AI_DT_HALLS_TIME_DIVISOR 14u                          /* the time quotient: (+0x20) / 14 */
 
@@ -70,17 +72,17 @@ uint32_t CAIAgentDarkTribeManakopterHalls::Tick(uint32_t time, uint32_t arg2)
     void *building = FUN_00426040_Find(&game::simulation::CBuildingLists::Instance(), p, AI_DT_HALLS_KIND);
     if (building == nullptr)
         return 0;
-    if (!(static_cast<uint32_t>(static_cast<game::simulation::ObjectBase *>(building)->field14) & AI_DT_HALLS_FLAG))
+    if (static_cast<game::simulation::ObjectBase *>(building)->HasNoFlag(ObjectFlags::Bit25))
         return 0;
     if (AI_DT_HALLS_PLAYER_TABLE[p * 2] != 0)
         return 0;
-    uint32_t timeValue = static_cast<uint32_t>(game::CGameClock::Tick());
+    uint32_t timeValue = static_cast<uint32_t>(game::CGameClock::Instance().GetTick());
     uint32_t q = timeValue / AI_DT_HALLS_TIME_DIVISOR;
     uint8_t *record = AIPlayerRecord(p);
     int32_t diff = static_cast<int32_t>(q) - static_cast<int32_t>(this->stamp);
     if (diff <= *reinterpret_cast<int32_t *>(record + 0x50))
         return 0;
-    void *role = *reinterpret_cast<void **>(static_cast<uint8_t *>(building) + 0x58);
+    void *role = static_cast<game::simulation::CBuilding *>(building)->role;
     if (!FUN_00431B90_Check(role, building)) {
         FUN_00431C00_Other(role, building);
         return 0;

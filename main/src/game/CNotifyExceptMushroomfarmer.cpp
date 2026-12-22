@@ -12,16 +12,15 @@
 #include "game/CNotifyExceptMushroomfarmer.hpp"
 #include "game/objects/ObjectKind.hpp"
 
-namespace game::simulation {
+using game::simulation::SettlerKind;
 
-/* the word at +0x0C that the filter tests (a settler type value; the meaning is not known) */
-#define NOTIFY_EXCEPT_WORD  0x35
+namespace game::simulation {
 
 /* 0x42E700 (thiscall, one argument: the object; ret 4): virtual slot 0. The original tests the kind byte (+0x0A, 1 = settler)
    first and then the word at +0x0C; both must match for the result 0. */
 int CNotifyExceptMushroomfarmer::Filter(const ObjectBase *object)
 {
-    if (object->kind == ObjectKind::Settler && object->word0C == NOTIFY_EXCEPT_WORD)
+    if (object->kind == ObjectKind::Settler && object->settlerKind == SettlerKind::Mushroomfarmer)
         return 0;
     return 1;
 }

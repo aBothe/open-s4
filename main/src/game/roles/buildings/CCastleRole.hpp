@@ -62,9 +62,9 @@ public:
     int32_t  field1A4;       /* +0x1A4: cleared by ReleaseBuffers */
     uint8_t  ctorFlag2;      /* +0x1A8: the constructor's argument again (the same byte as +0x198) */
     char     pad1A9[0x1AC - 0x1A9];
-    void    *buffer1AC;      /* +0x1AC: a buffer of the building, freed first by ReleaseBuffers */
-    int32_t  field1B0;       /* +0x1B0: cleared by ReleaseBuffers */
-    int32_t  field1B4;       /* +0x1B4: cleared by ReleaseBuffers */
+    uint16_t *idsBegin;      /* +0x1AC: the vector of object ids, as the military role's; freed first by ReleaseBuffers */
+    uint16_t *idsEnd;        /* +0x1B0: end */
+    uint16_t *idsCap;        /* +0x1B4: capacity */
     char     pad1B8;
     uint8_t  percent1B9;     /* +0x1B9: set to 100 by Slot6 */
     char     pad1BA;
@@ -85,9 +85,9 @@ static_assert(offsetof(CCastleRole, buffer19C) == 0x19C, "buffer19C");
 static_assert(offsetof(CCastleRole, field1A0) == 0x1A0, "field1A0");
 static_assert(offsetof(CCastleRole, field1A4) == 0x1A4, "field1A4");
 static_assert(offsetof(CCastleRole, ctorFlag2) == 0x1A8, "ctorFlag2");
-static_assert(offsetof(CCastleRole, buffer1AC) == 0x1AC, "buffer1AC");
-static_assert(offsetof(CCastleRole, field1B0) == 0x1B0, "field1B0");
-static_assert(offsetof(CCastleRole, field1B4) == 0x1B4, "field1B4");
+static_assert(offsetof(CCastleRole, idsBegin) == 0x1AC, "idsBegin");
+static_assert(offsetof(CCastleRole, idsEnd) == 0x1B0, "idsEnd");
+static_assert(offsetof(CCastleRole, idsCap) == 0x1B4, "idsCap");
 static_assert(offsetof(CCastleRole, percent1B9) == 0x1B9, "percent1B9");
 static_assert(offsetof(CCastleRole, percent1BB) == 0x1BB, "percent1BB");
 static_assert(offsetof(CCastleRole, percent1BD) == 0x1BD, "percent1BD");

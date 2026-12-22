@@ -11,11 +11,13 @@
 #include "game/roles/buildings/BuildingConstants.hpp"
 #include "game/objects/CBuilding.hpp"
 #include "game/objects/ObjectBase.hpp"
+#include "resources/CGfxManager.hpp"
+
+using game::simulation::ObjectFlags;
 
 /* game globals and original functions */
 #define EYE_TYPE_ID          GAME_VAR(int, 0x00628AA8)  /* the role's type id (slot 0) */
 #define EYE_KIND             0x13                       /* the kind number (slot 28), a guess */
-#define EYE_GFX()            static_cast<::resources::CGfxManager *>(GAME_VAR(void *, 0x00A32A1C))  /* the graphics manager */
 
 namespace game {
 namespace roles {
@@ -63,7 +65,7 @@ CEyeCatcherRole *CEyeCatcherRole::ScalarDeleting(unsigned flags)
 void CEyeCatcherRole::SetTypeEntry(game::simulation::CBuilding *building)
 {
     uint32_t low = building->byte20 & 0xF;
-    uint32_t index = low * 83u + building->word0C;
+    uint32_t index = low * 83u + building->type;
     typeEntry = BuildingTypeEntry(index);
 }
 
@@ -74,10 +76,8 @@ void CEyeCatcherRole::SetTypeEntry(game::simulation::CBuilding *building)
    +0x6C, and the sign-extended words at +0x168 and +0x16A into +0x70 and +0x74. The out block has no named type yet. */
 void CEyeCatcherRole::Slot5(game::simulation::ObjectBase *object, uintptr_t *out)
 {
-    void **vt = *reinterpret_cast<void ***>(this);
-    ((void (CC_THISCALL *)(void *, void *))vt[4])(this, object);
-    GetBuildingImage(EYE_GFX(), out, object->byte20 & 0xF, object->word0C, 1, &jobs[0]);
-    StoreLevelImage(EYE_GFX(), *this, out);
+    DrawBuilding(object, out);
+    StoreLevelImage(resources::CGfxManager::Current(), *this, out);
 }
 
 /* 0x42FA60 (thiscall, one argument: the object; ret 4): virtual slot 6. The original 0x42A160 takes the object (one stack
@@ -85,7 +85,7 @@ void CEyeCatcherRole::Slot5(game::simulation::ObjectBase *object, uintptr_t *out
 void CEyeCatcherRole::Slot6(game::simulation::ObjectBase *object)
 {
     ((void (CC_THISCALL *)(void *, void *))0x0042A160)(this, object);
-    if ((object->field14 & 0x200) != 0) {
+    if (object->HasFlag(ObjectFlags::Selected)) {
         void **vt = *reinterpret_cast<void ***>(this);
         ((void (CC_THISCALL *)(void *, void *, int))vt[22])(this, object, 0);
     }

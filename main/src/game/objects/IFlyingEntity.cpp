@@ -22,6 +22,8 @@
 #include "game/movement/CWalking.hpp"
 #include "game/objects/ObjectKind.hpp"
 
+using game::simulation::ObjectFlags;
+
 namespace game::simulation {
 
 /* the step table of UnloadPassengers: 6 entries of 4 bytes, the signed (dx, dy) of a hex step in the first two bytes (a guess for the
@@ -44,7 +46,7 @@ static_assert(sizeof(PassengerTask) == 0x18, "PassengerTask is 0x18 bytes");
 bool IFlyingEntity::AddPassenger(uint32_t id)
 {
     ObjectBase *settler = CObjectList::Instance()[id];
-    if (settler == nullptr || settler->kind != ObjectKind::Settler || ((uint32_t)settler->field14 & 0x4000000u) != 0)
+    if (settler == nullptr || settler->kind != ObjectKind::Settler || (uint32_t)settler->HasFlag(ObjectFlags::OutOfAction))
         return false;
 
     /* the list search: an entry with this id stops the insert (the loop of the original reads the count as (last - first) / 12) */
@@ -60,7 +62,7 @@ bool IFlyingEntity::AddPassenger(uint32_t id)
         FlyingPassenger entry;
         entry.serial = (uint32_t)settler->serial;
         entry.id = id;
-        entry.kindWord = (uint32_t)settler->word0C;
+        entry.kindWord = (uint32_t)settler->type;
         passengers.PushBack(entry); /* 0x4705E0 (the fill insert at the end, one element) */
     }
 
@@ -68,7 +70,7 @@ bool IFlyingEntity::AddPassenger(uint32_t id)
     S4R_CWalking_UnregisterIfListed(reinterpret_cast<game::movement::CWalking *>(settler)); /* 0x526040 */
     uint32_t cell = settler->CellIndex();                                                  /* 0x472930 */
     ::game::map::Landscape::Get().CellWords()[cell] = 0;
-    settler->field14 = (int)((uint32_t)settler->field14 | 0x8000u);
+    settler->AddFlag(ObjectFlags::Held);
 
     /* the flags word: bit 0x02 cleared, bit 0x04 set, and bit 0x08 too when the three words are zero (the original stores both) */
     uint16_t value = (uint16_t)((flags & 0xFFFDu) | 0x04u);

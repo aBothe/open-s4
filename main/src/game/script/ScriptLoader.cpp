@@ -20,7 +20,6 @@
 
 using msvc6::CatchTypeFrame;
 
-#define g_luaState          GAME_VAR(void *, 0x00A340E4)                                  /* the current Lua state */
 #define LuaSetupOpen        ((void (CC_CDECL *)(void))0x005A4560)                         /* the Lua core's setup */
 #define LuaSetupLibs        ((void (CC_CDECL *)(void))0x005A6990)
 #define LuaSetupTags        ((void (CC_CDECL *)(void))0x005A5AE0)
@@ -35,28 +34,28 @@ namespace game::script {
 /* 0x47f060 */
 SLuaHolder *CC_THISCALL S4R_LuaHolderCreate(SLuaHolder *holder)
 {
-    g_luaState = NULL;
+    game::script::SLuaHolder::CurrentState() = NULL;
     LuaSetupOpen();
     LuaSetupLibs();
     LuaSetupTags();
     LuaSetupDebug(1);
-    holder->L = g_luaState;
+    holder->L = game::script::SLuaHolder::CurrentState();
     return holder;
 }
 
 /* 0x47f0a0 */
 void CC_THISCALL S4R_LuaHolderDestroy(SLuaHolder *holder)
 {
-    g_luaState = holder->L;
+    holder->Select();
     LuaClose();
-    g_luaState = NULL;
+    game::script::SLuaHolder::CurrentState() = NULL;
 }
 
 /* 0x47f0c0: the original asks the object for its text and size and then passes the text to the Lua core; the rebuild
  * calls the same two members (the implementations ignore the argument the original pushes) */
 bool CC_THISCALL S4R_RunScriptFile(SLuaHolder *holder, IScriptFile *file)
 {
-    g_luaState = holder->L;
+    holder->Select();
     if (!file->Data())
         return false;
     unsigned size = file->Size();
@@ -104,7 +103,7 @@ bool CC_THISCALL S4R_LoadScriptFile(SLuaHolder *holder, const char *name)
 {
     if (!name || name[0] == 0)
         return false;
-    g_luaState = holder->L;
+    holder->Select();
 
     io::CFileEx f;
     FileEx_Construct(&f);
@@ -127,7 +126,7 @@ void CC_THISCALL S4R_SetGlobalValue(SLuaHolder *holder, const char *name, unsign
 {
     if (!name)
         return;
-    g_luaState = holder->L;
+    holder->Select();
     union {
         double   d;
         unsigned w[2];

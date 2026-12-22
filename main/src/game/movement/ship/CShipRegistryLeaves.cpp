@@ -70,7 +70,7 @@ int CShipRegistryLeaves::RemoveCell(game::map::MapPosition cell)
     uint32_t base = 0x009F90B4u + BucketOffset(cell);
     for (int slot = 0; slot < 4; slot++) {
         uint32_t v = Dword(base + slot * 4);
-        if (v == cell) {
+        if (static_cast<int>(v) == static_cast<int>(cell)) {
             int s = slot;
             while (s < 3) {                           /* the next occupied slots move one slot down */
                 uint32_t next = Dword(base + (s + 1) * 4);

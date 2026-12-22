@@ -21,6 +21,7 @@
 #include "game/CGameType.hpp"
 #include "game/states/CStateGame.hpp"
 #include "engine/IGfxEngine.hpp"
+#include "game/CPlayerManager.hpp"
 
 using engine::CEvn_Event;
 using engine::CEvn_Logic;
@@ -29,7 +30,6 @@ using ::game::states::game::CStateGame;
 using engine::IGfxEngine;
 
 
-#define g_playerActive(p) (*(uint8_t *)(0x007D19DC + 0x30 * (p))) /* the player's record: +0x24 */
 #define g_savedCursor     GAME_VAR(int, 0x007B4590)
 
 /* the zoom step: 5 * 5 * 5 * 5 * 32 per unit */
@@ -229,7 +229,7 @@ bool CStateGame::TicksAllowed()
 /* 0x4C65C0 (ret 0x18): a command of the local GUI to the GUI controller (this + 0xB0, its vtable slot 1) */
 void CStateGame::SendOrder(int type, unsigned a, unsigned b, int player, int c18, int c1c)
 {
-    if (NoTicks() || !g_playerActive(player))
+    if (NoTicks() || !::game::CPlayerManager::Info(player).active)
         return;
     CEvn_Logic ev((unsigned)type, a, (uint8_t)player);
     ev.lParam  = b;
@@ -269,7 +269,7 @@ bool CC_THISCALL S4R_CStateGame_TicksAllowed(CStateGame *self) { return self->Ti
 /* 0x4c73d0 */
 bool CStateGame::ClockRunning()
 {
-    return !ClockHeld() && !NoTicks();
+    return !RightDragScrolling() && !NoTicks();
 }
 bool CC_THISCALL S4R_CStateGame_ClockRunning(CStateGame *self) { return self->ClockRunning(); }
 void CC_THISCALL S4R_CStateGame_SendOrder(CStateGame *self, int type, unsigned a, unsigned b, int player, int c18, int c1c)

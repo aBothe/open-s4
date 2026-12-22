@@ -14,6 +14,7 @@
  */
 
 /* game/ai/CAITaskForce.cpp - CAITaskForce: destructors, the child list, the partner and the global list */
+#include "game/CObjectList.hpp"
 #include "s4.h"
 #include "game/ai/taskforce/CAITaskForce.hpp"
 #include "game/ai/taskforce/CAITaskForceEx.hpp"
@@ -26,6 +27,8 @@
 #include "game/ai/AIConstants.hpp"
 #include "game/astar/AStarTiling.hpp"
 #include "io/stream/CMemStream.hpp"
+
+using game::simulation::ObjectFlags;
 
 namespace game::ai::taskforce {
 
@@ -924,7 +927,6 @@ bool CC_THISCALL S4R_CAITaskForceDerived_ScanPath_515C60(game::ai::taskforce::CA
 int32_t CC_THISCALL S4R_CAITaskForceDerived_KindSearch_517120(game::ai::taskforce::CAITaskForceDerived *self, int32_t type, int32_t a2, int32_t a3, int32_t unused)
 {
     (void)unused;
-    using SearchFn = int32_t(CC_CDECL *)(int32_t, int32_t, int32_t, int32_t, int32_t);
     const uint32_t flags = self->flags & 0xFu;
     if (type == 4) {
         const int32_t mask = static_cast<int32_t>((1u << flags) >> 1);
@@ -952,8 +954,7 @@ int32_t CC_THISCALL S4R_CAITaskForceDerived_NearestObject_517650(game::ai::taskf
         S4R_AIMapCell_NearestSameCount_51DA40(out, a2, a3, 0x14, static_cast<uint32_t>(mask));
         if (out[0] == 0)
             return -1;
-        const uint8_t *obj = *reinterpret_cast<const uint8_t *const *>(0x00738A4C + 4 * out[0]);
-        return *reinterpret_cast<const int32_t *>(obj + 0x18);
+        return static_cast<int>(game::simulation::CObjectList::Instance()[out[0]]->pos);
     }
     if (type == 6)
         return S4R_AIMapCell_SearchTable807724_51D150(a2, a3, 0x14, static_cast<int32_t>(flags));
@@ -1196,3 +1197,99 @@ int32_t CC_STDCALL S4R_CAITaskForceDerived_Pick_517580(const game::ai::taskforce
         *reinterpret_cast<const int32_t *>(0x008072B8u), mask);
 }
 
+namespace {
+
+uint32_t AllocateTaskForceBlock(uint32_t size) { return ((uint32_t(CC_CDECL *)(uint32_t))0x005B0242u)(size); }
+
+void StoreVTable(uint32_t object, uint32_t vtable) { *reinterpret_cast<uint32_t *>(uintptr_t(object)) = vtable; }
+
+/* the constructor 0x514690 (thiscall, four arguments, ret 0x10): returns eax */
+uint32_t ConstructTaskForce(uint32_t object, uint32_t a, uint32_t b, uint32_t c, uint32_t d)
+{
+    return ((uint32_t(CC_THISCALL *)(void *, uint32_t, uint32_t, uint32_t, uint32_t))0x00514690u)(
+        reinterpret_cast<void *>(uintptr_t(object)), a, b, c, d);
+}
+
+} /* namespace */
+
+uint32_t game::ai::taskforce::CAITaskForce::CreateForPlayer(uint32_t player, uint32_t kind)
+{
+    if (*reinterpret_cast<const uint32_t *>(0x0080727Cu) == 0u) {
+        return 0;
+    }
+    if (static_cast<int32_t>(player) > 8 || static_cast<int32_t>(player) < 1) {
+        return 0;
+    }
+    const uint32_t race = ((uint32_t(CC_CDECL *)(uint32_t))0x00508F80u)(player);
+    const uint32_t caseIndex = *reinterpret_cast<const uint32_t *>(uintptr_t(0x005F75C0u) + 4u * kind) - 1u;
+    if (caseIndex > 7u) {
+        return 0;
+    }
+    uint32_t object = 0;
+    switch (caseIndex) {
+    case 0:
+        object = AllocateTaskForceBlock(0x50u);
+        if (object == 0) {
+            return 0;
+        }
+        ConstructTaskForce(object, player, 1u, 1u, 0x80000000u);
+        StoreVTable(object, 0x005F6958u);
+        return object;
+    case 1:
+        object = AllocateTaskForceBlock(0x70u);
+        if (object == 0) {
+            return 0;
+        }
+        return ((uint32_t(CC_THISCALL *)(void *, uint32_t, uint32_t, uint32_t))0x00516480u)(
+            reinterpret_cast<void *>(uintptr_t(object)), player, kind, 0u);
+    case 2:
+        return ((uint32_t(CC_CDECL *)(uint32_t, uint32_t, uint32_t, uint32_t))0x00516AE0u)(race, player, kind, 0u);
+    case 3:
+        object = AllocateTaskForceBlock(0x60u);
+        if (object == 0) {
+            return 0;
+        }
+        ConstructTaskForce(object, player, 4u, kind, 0u);
+        StoreVTable(object, 0x005F7708u);
+        return object;
+    case 4:
+        object = AllocateTaskForceBlock(0x60u);
+        if (object == 0) {
+            return 0;
+        }
+        ConstructTaskForce(object, player, 5u, kind, 0u);
+        StoreVTable(object, 0x005F76D4u);
+        return object;
+    case 5:
+        object = AllocateTaskForceBlock(0x60u);
+        if (object == 0) {
+            return 0;
+        }
+        ConstructTaskForce(object, player, 6u, 0xBu, 0u);
+        StoreVTable(object, 0x005F76A0u);
+        return object;
+    case 6:
+        object = AllocateTaskForceBlock(0x60u);
+        if (object == 0) {
+            return 0;
+        }
+        ConstructTaskForce(object, player, 7u, 0xCu, 0u);
+        StoreVTable(object, 0x005F766Cu);
+        return object;
+    default:
+        object = AllocateTaskForceBlock(0x60u);
+        if (object == 0) {
+            return 0;
+        }
+        ConstructTaskForce(object, player, 8u, 0xDu, 0u);
+        StoreVTable(object, 0x005F7638u);
+        return object;
+    }
+}
+
+uint32_t CC_CDECL S4R_CAITaskForce_CreateForPlayer515060(uint32_t player, uint32_t kind)
+{
+    const uint32_t result = game::ai::taskforce::CAITaskForce::CreateForPlayer(player, kind);
+    S4R_NO_TAIL_JUMP();
+    return result;
+}

@@ -14,6 +14,7 @@
 #include "game/map/TileRecord.hpp"
 #include "game/map/Landscape.hpp"
 #include "s4.h"
+#include "game/objects/DrawRecordConstants.hpp"
 #include "game/objects/CPile.hpp"
 #include "game/CObjectList.hpp"
 #include "game/EntityConstants.hpp"
@@ -26,24 +27,20 @@
 #include "game/LoadObjectByKind.hpp"
 #include "game/TaskEntryList.hpp"
 #include "resources/CGfxManager.hpp"
+#include "game/CPileManager.hpp"
+#include "game/ecosector/CEcoSectorManager.hpp"
+
+using game::simulation::ObjectFlags;
 
 namespace game::simulation {
 
 /* the record table of GfxGetObjectImage3 (0xB4 dwords), and the two bytes the record copies to (+0x0A and a flag) */
-#define PILE_RECORD_TABLE     ((uint32_t *)(uintptr_t)0x00732C98)
 #define PILE_RECORD_DWORDS    0xB4u
-#define PILE_RECORD_KIND      GAME_VAR(uint8_t, 0x00732F60)
-#define PILE_RECORD_FLAG      GAME_VAR(uint8_t, 0x00732F62)
 
 #define CPILE_VTBL            ((void *)0x005C3A80)   /* CPile */
-#define ECO_SECTOR_TABLE      ((game::ecosector::CEcoSector **)0x007798A4)   /* the eco sectors by index (0x7798A4) */
-#define CELL_OBJECT_IDS       GAME_VAR(uint16_t *, 0x009A4124)   /* the object id of each cell (a pointer at 0x9A4124) */
 #define PILE_CAPACITY         8                                  /* the most items a pile holds */
-#define PILE_POOL             ((util::BlockPool *)(uintptr_t)0x0068CF60)   /* the pile block pool (util::BlockPool) */
 /* the cell arrays the constructor marks (the original's 0x681E04 and 0x681CF0 are byte arrays by the cell index; their names
    are not known) and the cells per row (0x6829A8) */
-#define CELL_FLAGS_681E04     GAME_VAR(uint8_t *, 0x00681E04)
-#define CELL_FLAGS_681CF0     GAME_VAR(uint8_t *, 0x00681CF0)
 
 /* The calls to the original helpers, each with its original address and convention. */
 /* 0x41BBF0 (thiscall, no arguments; ret 0): the sub-object at +0x5C (0x21 bytes zeroed) */
@@ -87,15 +84,16 @@ CPile *CPile::Construct(int x, int y, uint8_t pileKindArg, int amount, uint8_t r
     word4C = word4CArg;
     word4E = word4EArg;
     word52 = 0;
-    field14 = (field14 & 0xDFFFFFFF) | 0x1100;
+    this->RemoveFlag(ObjectFlags::OnUpdateList);
+    this->AddFlag(ObjectFlags::Visible | ObjectFlags::Bit12);
 
     /* the position: x in the low word, y in the high word; the cell index is x + y * width */
     unsigned cellIndex = (unsigned)(game::map::Landscape::Get().Size() * y + x);
     pos = game::map::MapPosition::Pack(x, y);
     unsigned cell = CellIndex();
     CALL_SET_CELL_WORD(cell, id);
-    CELL_FLAGS_681E04[cellIndex] = (uint8_t)(CELL_FLAGS_681E04[cellIndex] | 7);
-    CELL_FLAGS_681CF0[cellIndex] = (uint8_t)(CELL_FLAGS_681CF0[cellIndex] | 2);
+    game::map::Landscape::Get().StepFlags()[cellIndex] = (uint8_t)(game::map::Landscape::Get().StepFlags()[cellIndex] | 7);
+    game::map::Landscape::Get().CellFlags()[cellIndex] = (uint8_t)(game::map::Landscape::Get().CellFlags()[cellIndex] | 2);
     CountAmount(amount, 0);
     /* the role's slot 9 with this (no null check, as the original: the creator always passes a role) */
     ((void (CC_THISCALL *)(void *, CPile *))VFUNC(role, 9))(role, this);
@@ -147,12 +145,12 @@ void CPile::CountAmount(int amount, int sector)
         return;
     if (sector <= 0) {
         unsigned cell = CellIndex();
-        unsigned id = CELL_OBJECT_IDS[cell];
+        unsigned id = game::map::Landscape::Get().TerritoryIndex()[cell];
         sector = ::game::map::TileRecord::At(id).EcoSector();
         if (sector <= 0)
             return;
     }
-    game::ecosector::CEcoSector *ecoSector = ECO_SECTOR_TABLE[sector];
+    game::ecosector::CEcoSector *ecoSector = game::ecosector::CEcoSectorManager::Instance().slots[sector];
     ecoSector->AddStock(pileKind, amount);
     unsigned owner = ecoSector->owner;
     if (amount > 0)
@@ -252,7 +250,7 @@ CPile *CPile::ScalarDeleting(unsigned flags)
    flag is set, then the block is put at the head of the free list (its first dword is the link to the next free block). */
 void CPile::FreeBlock(void *block)
 {
-    PILE_POOL->FreeBlock(block);
+    reinterpret_cast<util::BlockPool *>(game::simulation::CPileManager::Instance())->FreeBlock(block);
 }
 
 /* 0x41A080 (cdecl, one argument: the size; ret 0): the pile pool's alloc. A nonzero size larger than the block size throws
@@ -261,7 +259,7 @@ void CPile::FreeBlock(void *block)
    unwinding around the throw is not reproduced. */
 void *CPile::AllocBlock(int size)
 {
-    return PILE_POOL->AllocBlock(size);
+    return reinterpret_cast<util::BlockPool *>(game::simulation::CPileManager::Instance())->AllocBlock(size);
 }
 
 /* 0x402DB0 (cdecl, one argument; ret 0): the id if the object at the id is a pile, else 0 */
@@ -311,6 +309,48 @@ void CC_THISCALL S4R_CPile_TakeAmount(game::simulation::CPile *self, int count)
 void CC_THISCALL S4R_CPile_CountAmount(game::simulation::CPile *self, int amount, int sector)
 {
     self->CountAmount(amount, sector);
+}
+
+/* 0x41A2A0 (thiscall, one argument: the record pointer; ret 4): see CPile.hpp. The record's first two dwords are the output
+   of the image lookup 0x5865A0 (CGfxManager). */
+void game::simulation::CPile::WriteImageRecord(int32_t *record)
+{
+    if (pileKind != 0u && pileKind < 0x2Bu && amountByte != 0u) {
+        S4R_GfxGetObjectImage3b(resources::CGfxManager::Current(), reinterpret_cast<uintptr_t *>(record), pileKind,
+                                amountByte, byte4A); /* 0x5865A0 */
+    } else {
+        record[0] = 0;
+        record[1] = 0;
+    }
+    record[2] = static_cast<int32_t>(static_cast<int16_t>(word4C));
+    record[3] = static_cast<int32_t>(static_cast<int16_t>(word4E));
+}
+
+/* 0x41A8C0 (thiscall, one argument: the object id; ret 4): see CPile.hpp. */
+void game::simulation::CPile::QueueStep(int objectId)
+{
+    const int32_t value = ((int32_t(CC_THISCALL *)(void *, int32_t))0x0041BB10u)(subRecord, objectId);
+    if (value < 0) {
+        ((void(CC_THISCALL *)(void *, int32_t))0x0041A490u)(this, -value);
+    } else if (value > 0) {
+        ((void(CC_THISCALL *)(void *, int32_t))0x0041A420u)(this, 1);
+    }
+}
+
+/* 0x41A2A0 (thiscall, one argument; ret 4) */
+void CC_THISCALL S4R_CPile_WriteImageRecord(game::simulation::CPile *self, int32_t *record)
+{
+    self->WriteImageRecord(record);
+    /* not a tail call: a jump at the end would hide this function's ret 4 from tools/checkrets.py */
+    S4R_NO_TAIL_JUMP();
+}
+
+/* 0x41A8C0 (thiscall, one argument; ret 4) */
+void CC_THISCALL S4R_CPile_QueueStep(game::simulation::CPile *self, int objectId)
+{
+    self->QueueStep(objectId);
+    /* not a tail call: a jump at the end would hide this function's ret 4 from tools/checkrets.py */
+    S4R_NO_TAIL_JUMP();
 }
 
 namespace game::simulation {
@@ -429,7 +469,7 @@ uint16_t game::simulation::CPile::ReturnWord52WhenZero(int32_t arg)
 {
     if (arg != 0)
         return 0;
-    return *reinterpret_cast<const uint16_t *>(reinterpret_cast<const uint8_t *>(this) + 0x52);
+    return word52;
 }
 
 int32_t CC_THISCALL S4R_CPile_ReturnWord52WhenZero(game::simulation::CPile *self, int32_t arg)
@@ -446,10 +486,10 @@ void game::simulation::CPile::SetWord52OrRelease(int32_t skip, int32_t value)
         return;
     if (value > 0) {
         word52 = static_cast<uint16_t>(value);
-        field14 |= 0x20;
+        this->AddFlag(ObjectFlags::Bit5);
         return;
     }
-    field14 &= ~0x20;
+    this->RemoveFlag(ObjectFlags::Bit5);
     if (word52 == 0)
         return;
     ReleaseTaskLists(this);
@@ -466,21 +506,21 @@ void CC_THISCALL S4R_CPile_SetWord52OrRelease(game::simulation::CPile *self, int
 
 /* 0x41A230 (virtual slot 5; thiscall, no arguments; ret 0): see CPile.hpp. The stores to 0x732F60 and 0x732F62 run only on the
    path that calls GfxGetObjectImage3; the other exits skip them. */
-void *game::simulation::CPile::FillUpdateRecord()
+void *game::simulation::CPile::StepAndDraw()
 {
     for (unsigned i = 0; i < PILE_RECORD_DWORDS; ++i)
-        PILE_RECORD_TABLE[i] = 0;
+        reinterpret_cast<uint32_t *>(draw::kRecordBlock)[i] = 0;
     const uint8_t pileKindByte = pileKind;
     if (pileKindByte == 0 || pileKindByte >= 0x2B)
-        return PILE_RECORD_TABLE;
+        return reinterpret_cast<uint32_t *>(draw::kRecordBlock);
     const uint8_t amount = amountByte;
     if (amount == 0)
-        return PILE_RECORD_TABLE;
-    S4R_GfxGetObjectImage3(resources::CGfxManager::Current(), reinterpret_cast<uintptr_t *>(PILE_RECORD_TABLE),
+        return reinterpret_cast<uint32_t *>(draw::kRecordBlock);
+    S4R_GfxGetObjectImage3(resources::CGfxManager::Current(), reinterpret_cast<uintptr_t *>(reinterpret_cast<uint32_t *>(draw::kRecordBlock)),
                            pileKindByte, amount, byte4A);
-    PILE_RECORD_KIND = static_cast<uint8_t>(kind);
-    PILE_RECORD_FLAG = (static_cast<uint32_t>(field14) & 0x80100u) == 0x100u ? 1 : 0;
-    return PILE_RECORD_TABLE;
+    GAME_VAR(uint8_t, draw::kKind) = static_cast<uint8_t>(kind);
+    GAME_VAR(uint8_t, draw::kFlag) = (this->flags & (ObjectFlags::Visible | ObjectFlags::Hidden)) == ObjectFlags::Visible ? 1 : 0;
+    return reinterpret_cast<uint32_t *>(draw::kRecordBlock);
 }
 
 /* 0x41A840 (virtual slot 27; thiscall, one argument: the event; ret 4): see CPile.hpp */
@@ -491,12 +531,12 @@ void game::simulation::CPile::HandleRoleEvent(const CEntityEvent *entityEvent)
         ((void (CC_THISCALL *)(void *, CPile *))VFUNC(role, 16))(role, this);
     else if (number == 8)
         ((void (CC_THISCALL *)(void *, CPile *))VFUNC(role, 17))(role, this);
-    field14 |= static_cast<int>(0x80000000u);
+    this->AddFlag(ObjectFlags::EventPending);
 }
 
-void *CC_THISCALL S4R_CPile_FillUpdateRecord(game::simulation::CPile *self)
+void *CC_THISCALL S4R_CPile_StepAndDraw(game::simulation::CPile *self)
 {
-    void *r = self->FillUpdateRecord();
+    void *r = self->StepAndDraw();
     S4R_NO_TAIL_JUMP();
     return r;
 }

@@ -65,9 +65,9 @@ public:
     static void ResetOpen();
 
     /* the map tables the callbacks read (the map's data; not owned by this class) */
-    static uint8_t *BlockedBytes() { return *reinterpret_cast<uint8_t **>(0x00681CF0); }
+    static uint8_t *BlockedBytes() { return game::map::Landscape::Get().CellFlags(); }
     
-    static uint8_t *LevelBytes() { return *reinterpret_cast<uint8_t **>(0x00681E04); }
+    static uint8_t *LevelBytes() { return game::map::Landscape::Get().StepFlags(); }
     static int MapWidth() { return game::map::Landscape::Get().Size(); }
 
     /* the 6 neighbour offsets in packed form (the table repeats, so index 6 to 11 are the same); the back-step uses the

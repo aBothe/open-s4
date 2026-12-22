@@ -112,20 +112,20 @@ CStateLobbyMapSettings::CStateLobbyMapSettings(int flagArg)
     byte0C = 1;
     g_msArg = flag;
 
-    if (g_pNetGame != nullptr) {
-        void **vt = *(void ***)g_pNetGame;
-        ((void (CC_THISCALL *)(void *, int))vt[0])(g_pNetGame, 1);
-        g_pNetGame = nullptr;
+    if (::game::net::CNetGame::Current() != nullptr) {
+        void **vt = *(void ***)::game::net::CNetGame::Current();
+        ((void (CC_THISCALL *)(void *, int))vt[0])(::game::net::CNetGame::Current(), 1);
+        ::game::net::CNetGame::Current() = nullptr;
     }
 
-    game::CGameSettings *old = game::CGameSettings::Current();
+    game::CGameSettings *old = ::game::CGameSettings::Current();
     if (old != nullptr) {
         old->~CGameSettings();
         util::Free(old);
-        game::CGameSettings::Current() = nullptr;
+        ::game::CGameSettings::Current() = nullptr;
     }
     void *settingsMem = game_new(MS_SETTINGS_SIZE);
-    game::CGameSettings::Current() = (settingsMem != nullptr) ? new (settingsMem) game::CGameSettings() : nullptr;
+    ::game::CGameSettings::Current() = (settingsMem != nullptr) ? new (settingsMem) game::CGameSettings() : nullptr;
 
     for (int i = 0; i < MS_LIST_SLOTS; i++)
         g_msEntries[i] = nullptr;

@@ -1,6 +1,8 @@
 /* CDiggerRole.cpp - CDiggerRole (CDiggerRole.hpp): 0x4475C0, 0x4475F0, 0x447600, 0x4475E0, 0x447740, 0x447750, 0x447770,
    0x4477A0, 0x4477F0, 0x447A10, 0x447980, 0x447A60. Not rebuilt: the save (0x4476D0), the stream constructor (0x447630),
    the cell check 0x447D70 (boundary: the digger's search of a free cell) and the base functions. */
+#include "game/roles/buildings/CBuildingSiteRole.hpp"
+#include "game/objects/CBuilding.hpp"
 #include "s4.h"
 #include "game/roles/settlers/CDiggerRole.hpp"
 #include "game/CObjectList.hpp"
@@ -11,6 +13,9 @@
 #include "game/movement/CWalking.hpp"
 #include "game/EntityAction.hpp"
 #include "game/EntityTaskList.hpp"
+#include "game/map/Landscape.hpp"
+
+using game::simulation::ObjectFlags;
 
 using game::simulation::CObjectList;
 
@@ -29,7 +34,6 @@ using game::simulation::CObjectList;
 
 #define DIGGER_GOAL_WORD_OBJECT   0x44  /* the word of the goal lookup of an object goal (HandleEvent) */
 #define DIGGER_GOAL_WORD_CELL     0xA1  /* the word of the goal lookup of the cell goal (LogicUpdate state 24) */
-#define DIGGER_OBJECT_FLAG_1000   0x1000 /* a flag of the target object (its field at +0x14, the high byte): the object goal */
 
 #define DIGGER_TYPE_ID   GAME_VAR(int, 0x0062963C)      /* the role's type id (slot 0) */
 #define DIGGER_CELL_TABLE ((uint8_t *)0x006E803D)       /* the cell table of the search: index = the step of the walk */
@@ -46,20 +50,10 @@ namespace settlers {
 
 namespace {
 
-uint8_t &ByteAt(void *base, unsigned offset)
-{
-    return *reinterpret_cast<uint8_t *>(reinterpret_cast<char *>(base) + offset);
-}
-
-void *&PtrAt(void *base, unsigned offset)
-{
-    return *reinterpret_cast<void **>(reinterpret_cast<char *>(base) + offset);
-}
-
 /* the manager of a shared object: its pointer at +0x58 */
 void *ManagerOf(game::simulation::ObjectBase *object)
 {
-    return PtrAt(object, 0x58);
+    return static_cast<game::simulation::CBuilding *>(object)->role;
 }
 
 }
@@ -174,7 +168,7 @@ void CDiggerRole::LogicUpdate(game::simulation::ObjectBase *settler)
         game::simulation::ObjectBase *target = CObjectList::Instance()[word20];
         void *manager = ManagerOf(target);
         int c1 = target->CellIndex();
-        int size = ROLE_MAP_SIZE;
+        int size = (game::map::Landscape::Get().Size());
         int x1 = c1 % size;
         int y1 = c1 / size;
         int c2 = settler->CellIndex();
@@ -183,7 +177,7 @@ void CDiggerRole::LogicUpdate(game::simulation::ObjectBase *settler)
         int kind = (uint8_t)settler->byte20 >> 4;
         /* the manager's int at +0x180 is the base of the table rows: 30 per kind; the index is 1025 per row, then
            32 per column of the walk and the two cell rows (the arithmetic of the original, kept as it is) */
-        int rows = *(int *)((char *)manager + 0x180) + kind * 30;
+        int rows = static_cast<game::roles::buildings::CBuildingSiteRole *>(manager)->gridSlot + kind * 30;
         int index = rows * 1025 + (x2 - x1) * 32 + y2 - y1;
         Word2C() = DIGGER_CELL_TABLE[index];
         if (ORIG_447D70(this, settler)) {
@@ -220,7 +214,7 @@ void CDiggerRole::HandleEvent(game::simulation::ObjectBase *settler, RoleEvent *
     case DIGGER_EVENT_OBJECT: {
         Byte2E() = 0;
         game::simulation::ObjectBase *target = CObjectList::Instance()[ev->objectId];
-        if ((target->field14 & DIGGER_OBJECT_FLAG_1000) == 0)
+        if (target->HasNoFlag(ObjectFlags::Bit12))
             return;
         SetTarget(settler, target->pos);
         GoalTable::Send(settler, settler->byte20 & 0xF, DIGGER_GOAL_WORD_OBJECT);
@@ -233,7 +227,7 @@ void CDiggerRole::HandleEvent(game::simulation::ObjectBase *settler, RoleEvent *
         return;
 
     default:
-        if (settler->field14 & 0x20000000)
+        if (settler->HasFlag(ObjectFlags::OnUpdateList))
             return;
         settler->RegisterForLogicUpdate(1);
         return;
@@ -256,12 +250,12 @@ uint8_t CDiggerRole::Release(game::simulation::ObjectBase *settler, int value)
 /* the word at +0x2C and the byte at +0x2E of the object (see the header) */
 uint16_t &CDiggerRole::Word2C()
 {
-    return *reinterpret_cast<uint16_t *>(reinterpret_cast<char *>(this) + 0x2C);
+    return word2C;
 }
 
 uint8_t &CDiggerRole::Byte2E()
 {
-    return *reinterpret_cast<uint8_t *>(reinterpret_cast<char *>(this) + 0x2E);
+    return byte2E;
 }
 
 }

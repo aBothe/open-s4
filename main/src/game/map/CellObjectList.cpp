@@ -10,16 +10,22 @@
 #include "game/map/TileRecord.hpp"
 #include "msvc6.h"
 #include "game/map/CellObjectList.hpp"
+#include "game/objects/MovingEntity.hpp"
 #include "game/CObjectList.hpp"
 #include "game/objects/ObjectBase.hpp"
+#include "game/ecosector/CEcoSectorManager.hpp"
+#include "game/map/Landscape.hpp"
+
+using game::simulation::ObjectFlags;
 
 namespace game::map {
 
 namespace {
 
-uint8_t *ObjectAt(uint32_t id)
+/* the list links (+0x28, +0x2A) are MovingEntity's sector list ids */
+simulation::MovingEntity *ObjectAt(uint32_t id)
 {
-    return reinterpret_cast<uint8_t *>(simulation::CObjectList::Instance()[id]);
+    return static_cast<simulation::MovingEntity *>(simulation::CObjectList::Instance()[id]);
 }
 
 /* virtual slot 15 of the object, called as the original does: `this` in ecx, the id pushed as the one stack argument. The slot does
@@ -41,12 +47,12 @@ uint32_t CallSlot15(void *self, uint32_t id)
 /* the list table for a cell: the record of the cell word's 20 bytes; a zero count means no list (returns null) */
 void *ListForCell(uint32_t cell, uint32_t &count)
 {
-    const uint16_t *cells = *reinterpret_cast<uint16_t *const *>(0x00681DFC);
+    const uint16_t *cells = game::map::Landscape::Get().TileIds();
     const uint16_t word = cells[cell];
     count = ::game::map::TileRecord::At(word).EcoSector();
     if (count == 0)
         return nullptr;
-    return *reinterpret_cast<void *const *>(0x007798A4 + 4 * count);
+    return game::ecosector::CEcoSectorManager::Instance().slots[count];
 }
 
 }
@@ -86,8 +92,8 @@ void RemoveFromCellList(game::simulation::ObjectBase *self, uint32_t ignored, ui
 /* 0x41AA50 (thiscall; ret 4) */
 void RemoveIfListed(game::simulation::ObjectBase *self, uint32_t cell)
 {
-    const uint32_t field14 = static_cast<uint32_t>(self->field14);
-    if ((field14 & 0x40u) != 0)
+    const ObjectFlags field14 = self->flags;
+    if (Any(field14 & ObjectFlags::InCellList))
         RemoveFromCellList(self, 0xFFFFFFFFu, cell);
 }
 
@@ -95,17 +101,17 @@ void RemoveIfListed(game::simulation::ObjectBase *self, uint32_t cell)
 void CellListInsertHead(void *table, uint32_t index, uint32_t id)
 {
     uint8_t *tbl = static_cast<uint8_t *>(table);
-    uint8_t *obj = ObjectAt(id);
-    *reinterpret_cast<uint16_t *>(obj + 0x28) = 0;
+    simulation::MovingEntity *obj = ObjectAt(id);
+    obj->previousListId = 0;
 
     uint16_t *head = reinterpret_cast<uint16_t *>(tbl + 0x130) + index;
     const uint16_t oldHead = *head;
     if (oldHead != 0)
-        *reinterpret_cast<uint16_t *>(ObjectAt(oldHead) + 0x28) = static_cast<uint16_t>(id);
-    *reinterpret_cast<uint16_t *>(obj + 0x2A) = oldHead;
+        ObjectAt(oldHead)->previousListId = static_cast<uint16_t>(id);
+    obj->nextListId = oldHead;
     *head = static_cast<uint16_t>(id);
 
-    *reinterpret_cast<uint32_t *>(obj + 0x14) |= 0x40u;
+    obj->AddFlag(ObjectFlags::InCellList);
 }
 
 /* 0x49AA20 (thiscall on the table; ret 8) */
@@ -113,24 +119,24 @@ void CellListRemove(void *table, uint32_t index, uint32_t id)
 {
     (void)index;
     uint8_t *tbl = static_cast<uint8_t *>(table);
-    uint8_t *obj = ObjectAt(id);
-    const uint16_t prev = *reinterpret_cast<uint16_t *>(obj + 0x28);
-    const uint16_t next = *reinterpret_cast<uint16_t *>(obj + 0x2A);
+    simulation::MovingEntity *obj = ObjectAt(id);
+    const uint16_t prev = obj->previousListId;
+    const uint16_t next = obj->nextListId;
 
     if (prev != 0) {
-        *reinterpret_cast<uint16_t *>(ObjectAt(prev) + 0x2A) = next;
+        ObjectAt(prev)->nextListId = next;
     } else {
-        void **vtbl = *reinterpret_cast<void ***>(obj);
+        void **vtbl = static_cast<void **>(obj->vtbl);
         const uint32_t slot = ((uint32_t (CC_THISCALL *)(void *))vtbl[15])(obj);
         *(reinterpret_cast<uint16_t *>(tbl + 0x130) + slot) = next;
     }
 
     if (next != 0)
-        *reinterpret_cast<uint16_t *>(ObjectAt(next) + 0x28) = prev;
+        ObjectAt(next)->previousListId = prev;
 
-    *reinterpret_cast<uint32_t *>(obj + 0x14) &= ~0x40u;
-    *reinterpret_cast<uint16_t *>(obj + 0x2A) = 0;
-    *reinterpret_cast<uint16_t *>(obj + 0x28) = 0;
+    obj->RemoveFlag(ObjectFlags::InCellList);
+    obj->nextListId = 0;
+    obj->previousListId = 0;
 }
 
 }

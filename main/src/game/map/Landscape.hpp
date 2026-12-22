@@ -74,6 +74,25 @@ public:
         return *reinterpret_cast<uint8_t *const *>(0x00681CF0);
     }
 
+    /* the tile of a cell: a pointer at 0x681DFC to one word per cell, the index of the cell's TileRecord */
+    uint16_t *TileIds() const
+    {
+        return *reinterpret_cast<uint16_t *const *>(0x00681DFC);
+    }
+
+    /* the level byte of a cell: a pointer at 0x681E0C to one byte per cell (low nibble: the level; high nibble set: fixed) */
+    uint8_t *LevelBytes() const
+    {
+        return *reinterpret_cast<uint8_t *const *>(0x00681E0C);
+    }
+
+    /* a second flag byte per cell: a pointer at 0x681E04 (the path search and the settlers' steps read it; 0x7 marks a
+       cell that holds a pile). The name is a guess: the bits are not all known. */
+    uint8_t *StepFlags() const
+    {
+        return *reinterpret_cast<uint8_t *const *>(0x00681E04);
+    }
+
     /* the territory of a cell: a pointer at 0x9A4124 to one word per cell, an index into the territory records */
     uint16_t *TerritoryIndex() const
     {

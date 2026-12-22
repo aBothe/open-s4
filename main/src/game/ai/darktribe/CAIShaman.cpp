@@ -34,6 +34,11 @@
  */
 
 /* game/ai/CAIShaman.cpp - CAIShaman: the shaman's searches (slots 0 to 3) */
+#include "game/roles/buildings/CManakopterHallRole.hpp"
+#include "game/objects/ObjectKind.hpp"
+#include "game/objects/CPile.hpp"
+#include "game/objects/CBuilding.hpp"
+#include "game/CObjectList.hpp"
 #include "game/map/TileRecord.hpp"
 #include "s4.h"
 #include "StoreVtable.hpp"
@@ -55,6 +60,14 @@ void CC_CDECL S4R_CAIShaman_SetVtableOnly()
 #include "util/CRandom.hpp"
 #include "game/CBuildingLists.hpp"
 #include "game/ai/AIMapCells.hpp"
+#include "game/states/CStateGame.hpp"
+#include "game/ecosector/CEcoSectorManager.hpp"
+#include "game/map/Landscape.hpp"
+#include "game/CPlayerManager.hpp"
+
+using game::simulation::DecoKind;
+
+using game::simulation::ObjectFlags;
 
 namespace {
 
@@ -63,18 +76,12 @@ namespace {
 /* the search (cdecl, five arguments: x, y, radius, mask, &result; returns the count, > 0 when it found something) */
 
 /* the cell word of each cell (a pointer at 0x681DFC, indexed by y * width + x), the cell records (20 bytes, the first object id
-   of the cell at +2), the node table (id to node), the object table (id to object) and the link of a node for a kind (0x49A9A0) */
-#define AI_SHAMAN_CELL_WORDS   (*reinterpret_cast<const uint16_t *const *>(0x00681DFC))
-#define AI_SHAMAN_WIDTH        (*reinterpret_cast<const int32_t *>(0x006829A8))
-#define AI_SHAMAN_NODES        ((void *const *)0x007798A4)
-#define AI_SHAMAN_OBJECTS      ((uint8_t *const *)0x00738A4C)
+   of the cell at +2), the node table (id to node) and the link of a node for a kind (0x49A9A0) */
 /* the first object of a kind of the building lists (thiscall on 0x6E4F80, two stack arguments, ret 8), the cell record low word
    of a cell index (cdecl, one argument), and the map width used for the cell index (a variable at 0x7D8948) */
 #define AI_SHAMAN_CELL_WIDTH     (*reinterpret_cast<const int32_t *>(0x007D8948))
-#define AI_SHAMAN_BUILDING_LISTS ((game::simulation::CBuildingLists *)0x006E4F80)
 /* the team table (a dword per kind), the key table (dword, index = rem + 4 * kind), the count table (dword per kind), the limit
    of the loop (a dword) and the object's score helper (thiscall on the object at +0x58, returns 7, 0x14 or other) */
-#define AI_SHAMAN_TEAM_TABLE   ((const uint32_t *)0x008076DC)
 #define AI_SHAMAN_KEY_TABLE    ((const uint32_t *)0x0065FDD8)
 #define AI_SHAMAN_COUNT_TABLE  ((const uint32_t *)0x0065FE18)
 #define AI_SHAMAN_LIMIT        (*reinterpret_cast<const int32_t *>(0x008076D0))
@@ -83,7 +90,6 @@ namespace {
 /* the constants of slot 0: the player's building list kind of FirstObject, the object flag and the scores that pick a sub-kind,
    the generator threshold for sub-kind 3, and the kinds of the vtable searches (slot 2 for 7 and 0x14, slot 3 for 0x19) */
 const uint32_t SHAMAN_PLAYER_KIND = 0x50;
-const uint32_t SHAMAN_OBJECT_FLAG = 0x2000000u;
 const uint32_t SHAMAN_SCORE_SUB1 = 7;
 const uint32_t SHAMAN_SCORE_SUB2 = 0x14;
 const uint32_t SHAMAN_RANDOM_LIMIT = 0xB3330000u;
@@ -106,9 +112,9 @@ uint16_t CC_THISCALL S4R_AINode_KindLink(void *node, uint32_t kind)
  */
 uint32_t CC_THISCALL S4R_CAIShaman_SubKindScore(void *obj)
 {
-    uint8_t *o = static_cast<uint8_t *>(obj);
-    int32_t a = AI_SHAMAN_GAME_A - *reinterpret_cast<const int32_t *>(o + 0x180);
-    int32_t b = AI_SHAMAN_GAME_B - *reinterpret_cast<const int32_t *>(o + 0x184);
+    const auto *role = static_cast<const game::roles::buildings::CManakopterHallRole *>(obj);
+    int32_t a = AI_SHAMAN_GAME_A - static_cast<int32_t>(role->counter180);
+    int32_t b = AI_SHAMAN_GAME_B - static_cast<int32_t>(role->counter184);
     bool aNotAbove = (a <= b);
     int32_t best = aNotAbove ? b : a;
     uint32_t kind = aNotAbove ? 0x14u : 7u;
@@ -121,11 +127,11 @@ namespace {
    3 when one draw of the generator at 0x7D894C has its high word below SHAMAN_RANDOM_LIMIT, otherwise the kind itself */
 int32_t ChooseSubKind(uint32_t kind)
 {
-    uint32_t first = static_cast<uint32_t>(S4R_CBuildingLists_FirstObject(AI_SHAMAN_BUILDING_LISTS, static_cast<int>(kind), static_cast<int>(SHAMAN_PLAYER_KIND)));
+    uint32_t first = static_cast<uint32_t>(S4R_CBuildingLists_FirstObject(&game::simulation::CBuildingLists::Instance(), static_cast<int>(kind), static_cast<int>(SHAMAN_PLAYER_KIND)));
     if (first != 0) {
-        uint8_t *obj = AI_SHAMAN_OBJECTS[first];
-        if ((*reinterpret_cast<uint32_t *>(obj + 0x14) & SHAMAN_OBJECT_FLAG) != 0) {
-            uint32_t score = S4R_CAIShaman_SubKindScore(*reinterpret_cast<void **>(obj + 0x58));
+        const auto *obj = static_cast<const game::simulation::CBuilding *>(game::simulation::CObjectList::Instance()[first]);
+        if (obj->HasFlag(ObjectFlags::Bit25)) {
+            uint32_t score = S4R_CAIShaman_SubKindScore(obj->role);
             if (score == SHAMAN_SCORE_SUB1)
                 return 1;
             if (score == SHAMAN_SCORE_SUB2)
@@ -172,39 +178,39 @@ uint32_t CAIShaman::NearestObject(int32_t *x0p, int32_t *y0p, uint32_t kind)
     uint32_t found = 0;
     int32_t bestDistance = 0xFFFFFF;
 
-    uint16_t cell = AI_SHAMAN_CELL_WORDS[y0 * AI_SHAMAN_WIDTH + x0];
+    uint16_t cell = (game::map::Landscape::Get().TileIds())[y0 * (game::map::Landscape::Get().Size()) + x0];
     uint16_t firstId = ::game::map::TileRecord::At(cell).EcoSector();
     if (firstId == 0)
         return 0;
-    void *node = AI_SHAMAN_NODES[firstId];
+    void *node = reinterpret_cast<void *const *>(game::ecosector::CEcoSectorManager::Instance().slots)[firstId];
     if (!node)
         return 0;
     uint16_t candidateId = S4R_AINode_KindLink(node, kind);
-    uint8_t *cur = AI_SHAMAN_OBJECTS[candidateId];
-    if (cur && cur[0xA] != 0x10)
+    const auto *cur = static_cast<const game::simulation::CPile *>(game::simulation::CObjectList::Instance()[candidateId]);
+    if (cur && cur->kind != game::simulation::ObjectKind::Pile)
         cur = nullptr;
 
     while (cur) {
-        const game::map::MapPosition pos = *reinterpret_cast<const game::map::MapPosition *>(cur + 0x18);
+        const game::map::MapPosition pos = cur->pos;
         int32_t dx = pos.X() - x0;
         int32_t dy = pos.Y() - y0;
         int32_t distance = game::map::HexDistance(dx, dy);
-        if (distance < bestDistance && cur[0x45] > cur[0x46]) {
+        if (distance < bestDistance && cur->amountByte > cur->byte46) {
             bestDistance = distance;
-            found = *reinterpret_cast<const uint16_t *>(cur + 8);
+            found = cur->id;
         }
-        uint16_t next = *reinterpret_cast<const uint16_t *>(cur + 0x2A);
-        cur = AI_SHAMAN_OBJECTS[next];
-        if (cur && cur[0xA] != 0x10)
+        uint16_t next = cur->word2A;
+        cur = static_cast<const game::simulation::CPile *>(game::simulation::CObjectList::Instance()[next]);
+        if (cur && cur->kind != game::simulation::ObjectKind::Pile)
             cur = nullptr;
     }
 
     if (found == 0)
         return 0;
-    uint8_t *obj = AI_SHAMAN_OBJECTS[found];
-    if (!obj || obj[0xA] != 0x10)
+    const game::simulation::ObjectBase *obj = game::simulation::CObjectList::Instance()[found];
+    if (!obj || obj->kind != game::simulation::ObjectKind::Pile)
         return 0;
-    const game::map::MapPosition pos = *reinterpret_cast<const game::map::MapPosition *>(obj + 0x18);
+    const game::map::MapPosition pos = obj->pos;
     *x0p = pos.X();
     *y0p = pos.Y();
     return found;
@@ -240,13 +246,13 @@ void CAIShaman::ScanChain(uint32_t kind, uint32_t key, int32_t *xOut, int32_t *y
 {
     bool anyCellFlag = (static_cast<uint8_t>(anyCell) != 0);
 
-    uint32_t id = static_cast<uint32_t>(S4R_CBuildingLists_FirstObject(AI_SHAMAN_BUILDING_LISTS, static_cast<int>(kind), static_cast<int>(key)));
+    uint32_t id = static_cast<uint32_t>(S4R_CBuildingLists_FirstObject(&game::simulation::CBuildingLists::Instance(), static_cast<int>(kind), static_cast<int>(key)));
     if (id == 0)
         return;
 
-    uint8_t *obj = AI_SHAMAN_OBJECTS[id];
+    const auto *obj = static_cast<const game::simulation::CBuilding *>(game::simulation::CObjectList::Instance()[id]);
     for (;;) {
-        const game::map::MapPosition pos = *reinterpret_cast<const game::map::MapPosition *>(obj + 0x4C);
+        const game::map::MapPosition pos = static_cast<game::map::MapPosition>(obj->point4C);
         int32_t x = pos.X();
         int32_t y = pos.Y();
         const game::map::CellIndex cell = game::map::GridIndex(static_cast<uint32_t>(x), static_cast<uint32_t>(y), static_cast<uint32_t>(AI_SHAMAN_CELL_WIDTH));
@@ -261,10 +267,10 @@ void CAIShaman::ScanChain(uint32_t kind, uint32_t key, int32_t *xOut, int32_t *y
             }
         }
 
-        uint16_t next = *reinterpret_cast<const uint16_t *>(obj + 0x2A);
+        uint16_t next = obj->nextInList;
         if (next == 0)
             break;
-        obj = AI_SHAMAN_OBJECTS[next];
+        obj = static_cast<const game::simulation::CBuilding *>(game::simulation::CObjectList::Instance()[next]);
     }
 }
 
@@ -275,19 +281,18 @@ void CAIShaman::ScanChain(uint32_t kind, uint32_t key, int32_t *xOut, int32_t *y
  * 0x66E5BE + 4 * kind): the ring 0..count is searched. A cell is in range when both coordinates are below the map width
  * (0x6829A8, unsigned). The first matching cell is stored into *xp and *yp and its object id is kept; the id is returned
  * when another in-range cell comes after it, or when the ring is exhausted. Object ids come from the word table at
- * 0x6829A4 (indexed by y * width + x) and the object table at 0x738A4C.
+ * 0x6829A4 (indexed by y * width + x) and CObjectList.
  */
 uint32_t CAIShaman::FindNearby(int32_t *xp, int32_t *yp, uint32_t kind)
 {
     const int8_t *pairs = reinterpret_cast<const int8_t *>(0x0066E6EC);
     const uint8_t *dispatch = reinterpret_cast<const uint8_t *>(0x005145B8);
-    const uint16_t *cellIds = *reinterpret_cast<const uint16_t *const *>(0x006829A4);
-    uint8_t *const *objects = reinterpret_cast<uint8_t *const *>(0x00738A4C);
+    const uint16_t *cellIds = game::map::Landscape::Get().ObjectStore();
 
     int32_t x0 = *xp;
     int32_t y0 = *yp;
     uint32_t count = *reinterpret_cast<const uint16_t *>(0x0066E5BE + 4 * kind);
-    uint32_t width = *reinterpret_cast<const uint32_t *>(0x006829A8);
+    uint32_t width = static_cast<uint32_t>(game::map::Landscape::Get().Size());
     uint32_t found = 0;
 
     for (uint32_t k = 0; k <= count; ++k) {
@@ -299,11 +304,11 @@ uint32_t CAIShaman::FindNearby(int32_t *xp, int32_t *yp, uint32_t kind)
             return found;
 
         uint32_t id = cellIds[ny * width + nx];
-        uint8_t *obj = objects[id];
-        if (obj == nullptr || obj[0xA] != 0x20)
+        const game::simulation::ObjectBase *obj = game::simulation::CObjectList::Instance()[id];
+        if (obj == nullptr || obj->kind != game::simulation::ObjectKind::DecoObject)
             continue;
 
-        uint32_t t = static_cast<uint32_t>(*reinterpret_cast<const uint16_t *>(obj + 0xC)) - 0xD1;
+        uint32_t t = static_cast<uint32_t>(obj->decoKind) - static_cast<uint32_t>(DecoKind::Wheat1);
         if (t > 0x2E || dispatch[t] != 0)
             continue;
 
@@ -321,7 +326,7 @@ bool CAIShaman::SearchSteps(int32_t sel, uint32_t flags, uint32_t anyCell, int32
 {
     uint32_t count = AI_SHAMAN_COUNT_TABLE[sel];
     util::CRandom *stateRng = reinterpret_cast<util::CRandom *>(
-        reinterpret_cast<uint8_t *>(*reinterpret_cast<void **>(0x00A32A04)) + 0x4C);
+        reinterpret_cast<uint8_t *>(game::states::game::CStateGame::Current()) + 0x4C);
     int32_t cnt = static_cast<int32_t>(count);
     int32_t r = static_cast<int32_t>((stateRng->Step() >> 16) % count);
     int32_t limit = AI_SHAMAN_LIMIT;
@@ -369,7 +374,7 @@ bool CAIShaman::Search(uint32_t kind, uint32_t flags, int32_t *xp, int32_t *yp, 
 {
     CAIShaman *s = this;
     s->kind = static_cast<int32_t>(kind);
-    s->team = AI_SHAMAN_TEAM_TABLE[kind];
+    s->team = static_cast<uint32_t>(game::CPlayerManager::Team(kind));
     s->mask = AI_SHAMAN_MASK_TABLE[kind];
     s->startX = *xp;
     s->startY = *yp;

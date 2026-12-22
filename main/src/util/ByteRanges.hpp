@@ -15,10 +15,16 @@ uint32_t CopyBytes(uint32_t first, uint32_t last, uint32_t dst);
    or 0 when count is 0. A null dst skips the writes but still advances. */
 uint32_t FillBytes(uint32_t dst, uint32_t count, uint32_t src);
 
+/* 0x442720 (stdcall, three stack arguments: first, last, dst; ret 0xC): the same as CopyBytes, but in 16-bit steps. first and last
+   are the source addresses (last is compared for equality, as the original). Returns dst advanced by the byte count; a null dst
+   skips the writes but still advances. */
+uint32_t CopyWords(uint32_t first, uint32_t last, uint32_t dst);
+
 }
 
-/* thunks of the two functions above (the hook entry points) */
+/* thunks of the functions above (the hook entry points) */
 uint32_t CC_STDCALL S4R_ByteCopy(uint32_t first, uint32_t last, uint32_t dst); /* 0x49E800 (ret 0xC) */
 uint32_t CC_STDCALL S4R_ByteFill(uint32_t dst, uint32_t count, uint32_t src);  /* 0x49E830 (ret 0xC) */
+uint32_t CC_STDCALL S4R_WordCopy(uint32_t first, uint32_t last, uint32_t dst); /* 0x442720 (ret 0xC) */
 
 #endif

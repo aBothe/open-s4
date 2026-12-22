@@ -139,8 +139,13 @@ public:
         uint16_t  id;            /* +0x08: the low word of the job state (State()); the registry (0x525DA0) reads it as the index in the object table */
         uint8_t   flag;          /* +0x0A: the third byte of the state dword (the kind byte of the object table, the original's guess) */
         uint8_t   pad0B;         /* +0x0B: the fourth byte of the state dword */
-        uint16_t  word0C;        /* +0x0C: an index into the tables 0x9A4174 (flag 2 or 4 set) or 0x9B8B90 (flag 1 set) */
-        uint8_t   pad0E[0x10 - 0x0E];
+        union {
+            struct {
+                uint16_t  word0C;        /* +0x0C: an index into the tables 0x9A4174 (flag 2 or 4 set) or 0x9B8B90 (flag 1 set) */
+                uint8_t   pad0E[0x10 - 0x0E];
+            };
+            int direction;       /* +0x0C as a dword: the direction (0..5) the scans' default choice sets and keeps (the same bytes) */
+        };
         game::map::MapPosition goal;          /* +0x10: the goal position, -1 for none (set by the setter 0x523A20; Detach stores the current position here) */
         union {
             uint8_t byte14;      /* +0x14: its low nibble decides whether the cell's influence is changed */
@@ -153,6 +158,7 @@ public:
                 uint16_t nextId; /* +0x1E */
             };
             game::map::MapPosition scanTarget; /* +0x1C as a dword: the scans' target cell (-1 for none; the same bytes as the list ids) */
+            int scanTargetValue; /* +0x1C: scanTarget as the packed int the scans test and write */
         };
         union {
             uint8_t byte20;      /* +0x20: its high nibble is the group of the influence */
@@ -197,6 +203,8 @@ static_assert(offsetof(CWalking, kind) == 0x04, "kind");
 static_assert(offsetof(CWalking, id) == 0x08, "id");
 static_assert(offsetof(CWalking, flag) == 0x0A, "flag");
 static_assert(offsetof(CWalking, word0C) == 0x0C, "word0C");
+static_assert(offsetof(CWalking, direction) == 0x0C, "direction");
+static_assert(offsetof(CWalking, scanTargetValue) == 0x1C, "scanTargetValue");
 static_assert(offsetof(CWalking, byte14) == 0x14, "byte14");
 static_assert(offsetof(CWalking, pos) == 0x18, "pos");
 static_assert(offsetof(CWalking, prevId) == 0x1C, "prevId");

@@ -18,6 +18,7 @@
  *   The Priests classes derive from this class; the Manakopters and the Shamans derive from CAITaskForce.
  *   Callees not rebuilt: 0x51D380, 0x5081A0, 0x515C60, 0x515C30 (ClearTargets) and 0x516260 (RunSubState).
  */
+#include "game/CObjectList.hpp"
 #include "s4.h"
 #include "game/ai/AIConstants.hpp"
 #include "game/ai/AIRandomTable.hpp"
@@ -35,9 +36,7 @@ constexpr uint32_t kRecordGate = 0x20;
 constexpr uint32_t kRecordKinds = 0x24;
 constexpr uint32_t kRecordParam = 0x28;
 
-/* the object table (an object pointer per id, 4 bytes each); an object's packed position is at +0x18 (x low, y high) */
-constexpr uintptr_t kObjectTable = 0x00738A4C;
-constexpr uint32_t kObjectPosition = 0x18;
+/* an object's packed position is at +0x18 (x low, y high) */
 
 /* the radius that 0x51D380 counts the objects in */
 constexpr uint32_t kCountRadius = 0x14;
@@ -83,8 +82,8 @@ void CAITaskForceDerived::TimedRetarget() {
     while (child != nullptr) {
         const uint32_t id = child->id;
         const uint32_t nibble = flags & 0xF;
-        uint8_t *object = *reinterpret_cast<uint8_t *const *>(kObjectTable + 4 * id);
-        const uint32_t packed = *reinterpret_cast<const uint32_t *>(object + kObjectPosition);
+        const game::simulation::ObjectBase *object = game::simulation::CObjectList::Instance()[id];
+        const uint32_t packed = static_cast<uint32_t>(static_cast<int>(object->pos));
         const uint32_t x = packed & 0xFFFF;
         const int32_t y = static_cast<int32_t>(packed) >> 16;
 

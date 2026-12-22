@@ -38,7 +38,7 @@ uint32_t CWarShipMixin::Slot1(uint32_t unusedA)
     game::movement::CWalking *w = owner->walker;
     const int walkResult = ((int (CC_THISCALL *)(void *, int))VFUNC(w, 3))(w, static_cast<int>(owner->pos));
     owner->AdvanceWalkResult(static_cast<uint32_t>(walkResult), 0);
-    return owner->pad64[0];
+    return owner->flags64;
 }
 
 /* 0x46D4C0 (thiscall, one stack argument, not read; ret 4): virtual slot 2. The walker's slot 4 gets the position and 0; its
@@ -52,7 +52,7 @@ uint32_t CWarShipMixin::Slot2(uint32_t unusedA)
     game::movement::CWalking *w = owner->walker;
     const int walkResult = ((int (CC_THISCALL *)(void *, int, int))VFUNC(w, 4))(w, pos, 0);
     owner->AdvanceWalkResult(static_cast<uint32_t>(walkResult), 0);
-    return owner->pad64[0];
+    return owner->flags64;
 }
 
 /* 0x46D520 (thiscall, three stack arguments; ret 0xC): virtual slot 3. The second argument is an object id. The owner turns

@@ -8,6 +8,8 @@
 
 /* CHouseWorkerRole.cpp - CHouseWorkerRole (CHouseWorkerRole.hpp): 0x44F3D0 (LogicUpdate), 0x44F720 (HandleEvent),
    0x44F6F0 (PopAndUpdate), and the walk of the state 7 (WalkTarget, 0x44F449) */
+#include "game/roles/TypedBuildingRole.hpp"
+#include "game/objects/MovingEntity.hpp"
 #include "s4.h"
 #include "game/CGameClock.hpp"
 #include "game/roles/settlers/CHouseWorkerRole.hpp"
@@ -22,6 +24,11 @@
 #include "game/CGameType.hpp"
 #include "game/EntityAction.hpp"
 #include "game/EntityTaskList.hpp"
+#include "game/objects/CBuilding.hpp"
+
+using game::simulation::SettlerKind;
+
+using game::simulation::ObjectFlags;
 
 using game::simulation::CObjectList;
 
@@ -79,7 +86,7 @@ int CHouseWorkerRole::TypeId()
 /* 0x44F3D0 (thiscall, one argument: the settler; ret 4) */
 void CHouseWorkerRole::LogicUpdate(game::simulation::ObjectBase *settler)
 {
-    MovingOf(settler).dword2C = static_cast<int>(game::CGameClock::Tick());
+    MovingOf(settler).dword2C = static_cast<int>(game::CGameClock::Instance().GetTick());
     game::roles::ISettlerRole::SetCursor(settler, MovingOf(settler).task->record);
 
     /* the state indexes the jump table directly (the original has no -7 here: `movsx eax, [esi+4]; cmp eax, 0x18`) */
@@ -140,12 +147,12 @@ void CHouseWorkerRole::LogicUpdate(game::simulation::ObjectBase *settler)
     case HOUSE_STATE_OBJECT: {
         if (!CheckGoal(settler))
             return;
-        MovingOf(settler).field14 &= ~0x100u;   /* and bh, 0xfe: bit 0x100 of the settler's flags */
+        MovingOf(settler).RemoveFlag(ObjectFlags::Visible);   /* and bh, 0xfe: bit 0x100 of the settler's flags */
         MovingOf(settler).action = game::EntityAction::InPlace;
         walkX = 0.0f;
         walkY = 0.0f;
         game::simulation::ObjectBase *obj = CObjectList::Instance()[word20];
-        void *manager = *(void **)((char *)obj + 0x58);
+        void *manager = static_cast<game::simulation::CBuilding *>(obj)->role;
         ((void (CC_THISCALL *)(void *, void *, int))VFUNC(manager, 19))(manager, obj, (int)settler->id);
         return;
     }
@@ -207,7 +214,7 @@ void CHouseWorkerRole::WalkTarget(game::simulation::ObjectBase *settler)
 void CHouseWorkerRole::HandleEvent(game::simulation::ObjectBase *settler, RoleEvent *ev)
 {
     unsigned kind = settler->byte20 & 0xF;
-    unsigned word0C = settler->word0C;
+    unsigned word0C = settler->type;
 
     switch (ev->type) {
     case HOUSE_EVENT_OBJECT: {
@@ -216,7 +223,7 @@ void CHouseWorkerRole::HandleEvent(game::simulation::ObjectBase *settler, RoleEv
         uint8_t *entry = GoalTable::Entry(kind, word0C);
         game::simulation::ObjectBase *target = CObjectList::Instance()[ev->objectId];
         word20 = target->id;
-        SetTarget(settler, *(int *)((uint8_t *)target + 0x48));
+        SetTarget(settler, static_cast<game::simulation::CBuilding *>(target)->point48);
         SendGoal(settler, kind, GoalTable::Word(entry, 0));
         return;
     }
@@ -241,7 +248,7 @@ void CHouseWorkerRole::HandleEvent(game::simulation::ObjectBase *settler, RoleEv
 
     default:
         /* other events: the settler is passed on unless it was already converted into a goal */
-        if ((settler->field14 & SETTLER_FLAG_HANDLED) == 0) {
+        if (settler->HasNoFlag(ObjectFlags::EventHandled)) {
             S4R_Trace(TEXT_UNKNOWN_EVENT, ev->type);
             settler->RegisterForLogicUpdate(1);
         }
@@ -288,7 +295,7 @@ void *CHouseWorkerRole::MakeWalker(game::simulation::ObjectBase *settler)
 void CHouseWorkerRole::WalkAdvance(game::simulation::ObjectBase *settler)
 {
     int st = (int8_t)state;
-    uint8_t *s24 = (uint8_t *)settler + 0x24;
+    uint8_t *s24 = &static_cast<game::simulation::MovingEntity *>(settler)->frame;
     unsigned count = word8;
 
     if (st == 0) {
@@ -334,7 +341,7 @@ void CHouseWorkerRole::WalkAdvance(game::simulation::ObjectBase *settler)
 /* the release step: virtual slot 9 (0x24) with the settler */
 void CHouseWorkerRole::ReleaseStep(game::simulation::ObjectBase *settler)
 {
-    ReleaseStep(settler);
+    PopAndUpdate(settler);   /* the slot 9 target, 0x44F6F0 */
 }
 
 /* 0x44F070 (thiscall, one argument: the settler; ret 4) */
@@ -374,7 +381,7 @@ void CHouseWorkerRole::TickStep(game::simulation::ObjectBase *settler)
             return;
         }
         if (st == 1) {
-            if (settler->word0C == 0x14) {
+            if (settler->settlerKind == SettlerKind::Healer) {
                 game::simulation::ObjectBase *obj = CObjectList::Instance()[word22];
                 if (obj != NULL && obj->kind == game::simulation::ObjectKind::Settler)
                     ((void (CC_THISCALL *)(void *, int))VFUNC(obj, 6))(obj, -1);
@@ -419,13 +426,13 @@ void CHouseWorkerRole::TickStep(game::simulation::ObjectBase *settler)
             ReleaseStep(settler);
             return;
         }
-        if (st == 4 && settler->word0C == 0xF) {
+        if (st == 4 && settler->settlerKind == SettlerKind::Smith) {
             game::simulation::ObjectBase *obj = CObjectList::Instance()[word20];
-            void *mgr = *(void **)((char *)obj + 0x58);
-            entity = *((uint8_t *)mgr + 0x17C);
+            void *mgr = static_cast<game::simulation::CBuilding *>(obj)->role;
+            entity = static_cast<game::roles::TypedBuildingRole *>(mgr)->byte17C;
         }
         game::simulation::ObjectBase *obj = CObjectList::Instance()[word20];
-        void *mgr = *(void **)((char *)obj + 0x58);
+        void *mgr = static_cast<game::simulation::CBuilding *>(obj)->role;
         int id = ((int (CC_THISCALL *)(void *, int))VFUNC(mgr, 14))(mgr, (int)entity);
         game::simulation::ObjectBase *target = CObjectList::Instance()[id];
         if (st == 4) {

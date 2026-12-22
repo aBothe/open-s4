@@ -18,6 +18,10 @@ struct BlockPool {
     uint8_t  debug;       /* +0x14: nonzero: the blocks are marked when they are taken */
     uint8_t  pad15[3];
 
+    /* 0x588820 (thiscall, three stack arguments: the size, the blocks per chunk, the debug flag; ret 0xC; returns this): the
+       size is kept raw in tailOffset and is at least 4 as blockSize (plus 8 when debug); chunks, freeHead and debug are set. */
+    void Init(uint32_t size, int32_t blocksPerChunk, uint8_t debugFlag);
+
     /* 0x5888A0 (fastcall): a new chunk of perChunk blocks, linked into the free list */
     void Refill();
 
@@ -58,5 +62,7 @@ void CC_THISCALL S4R_BlockPool_Unmark(util::BlockPool *self, void **local);
 void CC_CDECL S4R_BlockPool_FreeShipPool_4653A0(void *block); /* 0x4653A0 (cdecl, ret 0) */
 void CC_CDECL S4R_BlockPool_FreeShipPool_4609F0(void *block); /* 0x4609F0 (cdecl, ret 0) */
 void CC_THISCALL S4R_BlockPool_FreeBlock(util::BlockPool *self, void *block); /* 0x43CA40 (a pool of its own, the same code) */
+void *CC_THISCALL S4R_BlockPool_Init588820(util::BlockPool *self, uint32_t size, int32_t blocksPerChunk, uint32_t debugFlag); /* 0x588820 (ret 0xC) */
+void *CC_THISCALL S4R_BlockPool_InitWrapper4036E0(util::BlockPool *self, int32_t blocksPerChunk, uint32_t debugFlag); /* 0x4036E0 (ret 8): Init with size 12 */
 
 #endif

@@ -1,0 +1,42 @@
+/* game/objects/VehicleTypeData.hpp - VehicleTypeData: the record of a vehicle type, at CVehicle::typeData (+0x60). The name
+   and the field names are guesses from the readers; only the fields the rebuilt code reads are named. */
+#ifndef S4R_GAME_OBJECTS_VEHICLETYPEDATA_HPP
+#define S4R_GAME_OBJECTS_VEHICLETYPEDATA_HPP
+
+#include "msvc6.h"
+
+namespace game::simulation {
+
+struct VehicleTypeData {
+    uint8_t  byte00;         /* +0x00: the start value of CVehicle::byte74 */
+    uint8_t  pad01[3];
+    uint8_t  byte04;         /* +0x04: the start value of CVehicle::byte76 */
+    uint8_t  pad05[0x18 - 0x05];
+    uint32_t job18;          /* +0x18: the graphics job of the standing vehicle */
+    uint32_t job1C;          /* +0x1C: the sprite job when the table entry's first word is 0 */
+    uint32_t jobBase20;      /* +0x20: else this + the word - 1 */
+    uint8_t  byte24;         /* +0x24: the kind byte the ship takes after a walked record */
+    uint8_t  pad25[0x28 - 0x25];
+    uint32_t flags28;        /* +0x28: or-ed into the vehicle's field14 */
+    uint8_t  pad2C[0x30 - 0x2C];
+    uint32_t maxHealth30;    /* +0x30: the divisor of the health frame (the maximum health) */
+    int32_t  damageCap34;    /* +0x34: TakeDamage halves the amount above it */
+    uint8_t  pad38[0x48 - 0x38];
+    uint32_t value48;        /* +0x48: plus the turn distance, the argument of the 0xA32A28 event (meaning not known) */
+    uint32_t delay4C;        /* +0x4C: added to the tick by SetField70 */
+    uint32_t ownerRef50;     /* +0x50: the reference FindOwnedNeighbour matches */
+    uint32_t ammoCapacity54; /* +0x54: the cap of CVehicle::ammoCount */
+    uint8_t  pad58[0x5C - 0x58];
+};
+static_assert(sizeof(VehicleTypeData) == 0x5C, "the type table entries are 0x5C bytes");
+static_assert(offsetof(VehicleTypeData, byte04) == 0x04, "byte04");
+static_assert(offsetof(VehicleTypeData, job18) == 0x18, "job18");
+static_assert(offsetof(VehicleTypeData, byte24) == 0x24, "byte24");
+static_assert(offsetof(VehicleTypeData, flags28) == 0x28, "flags28");
+static_assert(offsetof(VehicleTypeData, maxHealth30) == 0x30, "maxHealth30");
+static_assert(offsetof(VehicleTypeData, value48) == 0x48, "value48");
+static_assert(offsetof(VehicleTypeData, ammoCapacity54) == 0x54, "ammoCapacity54");
+
+} /* namespace game::simulation */
+
+#endif

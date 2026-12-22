@@ -17,6 +17,7 @@
 #include "game/CMapObjectMgr.hpp"
 #include "game/movement/CWalking.hpp"
 #include "game/objects/MovingEntity.hpp"
+#include "game/ai/CAIMain.hpp"
 
 namespace game::simulation {
 
@@ -54,7 +55,7 @@ void ReleaseObjectTasks(MovingEntity *self)
     RemoveFromOwnerBucket(reinterpret_cast<void *>(0x00731EF8), id);
 
     const uint32_t owner = self->byte20 >> 4;
-    void *global = *reinterpret_cast<void **>(0x0065F01C);
+    void *global = game::ai::CAIMain::Current();
     void **globalVtbl = *reinterpret_cast<void ***>(global);
     ((void (CC_THISCALL *)(void *, int32_t, uint32_t, uint32_t, int32_t))globalVtbl[11])(global, 0x17, owner, id, 0);
 }

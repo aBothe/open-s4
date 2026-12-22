@@ -59,7 +59,7 @@ public:
     uint8_t Release(game::simulation::ObjectBase *settler, int value);
 
     /* 0x449B40 (thiscall, one argument: the value; ret 4): virtual slot 17. When the value is positive and the object of word12
-       has no SETTLER_FLAG_HANDLED, that object gets the manager task 0xF. Returns the value. */
+       has no ObjectFlags::EventHandled, that object gets the manager task 0xF. Returns the value. */
     int CheckTask(int value);
 
     /* 0x449AE0 (thiscall, one argument: the settler; ret 4): virtual slot 6. The goal table entry of the settler's kind and

@@ -18,6 +18,9 @@
 #include "game/roles/RoleEvent.hpp"
 #include "game/objects/ObjectBase.hpp"
 #include "game/movement/CWalking.hpp"
+#include "game/objects/CBuilding.hpp"
+
+using game::simulation::ObjectFlags;
 
 using game::simulation::CObjectList;
 
@@ -111,8 +114,8 @@ uint8_t CDoorRole::Release(game::simulation::ObjectBase *settler, int value)
     (void)value;
     if (word20 != 0) {
         game::simulation::ObjectBase *target = CObjectList::Instance()[word20];
-        /* the manager of the target object: a field beyond ObjectBase's 0x24 bytes (the object's +0x58) */
-        void *manager = *(void **)((uint8_t *)target + 0x58);
+        /* the target building's role */
+        void *manager = static_cast<game::simulation::CBuilding *>(target)->role;
         ((void (CC_THISCALL *)(void *, int))VFUNC(manager, 20))(manager, (int)settler->id);
     }
     return 0;
@@ -123,7 +126,7 @@ int CDoorRole::CheckTask(int value)
 {
     if (value > 0) {
         game::simulation::ObjectBase *target = CObjectList::Instance()[word12];
-        if ((target->field14 & SETTLER_FLAG_HANDLED) == 0)
+        if (target->HasNoFlag(ObjectFlags::EventHandled))
             target->RegisterForLogicUpdate(DOOR_TICKS_MANAGER);
     }
     return value;
@@ -134,7 +137,7 @@ int CDoorRole::CheckTask(int value)
 void CDoorRole::CountGoal(game::simulation::ObjectBase *settler)
 {
     unsigned kind = settler->byte20 & 0xF;
-    uint8_t *entry = GoalTable::Entry(kind, settler->word0C);
+    uint8_t *entry = GoalTable::Entry(kind, settler->type);
 
     /* the settler's health (virtual slot 10 of ObjectBase, GetHealth) */
     unsigned count = ((unsigned (CC_THISCALL *)(void *))VFUNC(settler, 10))(settler);

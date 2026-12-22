@@ -18,6 +18,7 @@
 #include "game/roles/ISettlerRole.hpp"
 #include "game/roles/settlers/CCarrierRole.hpp"
 #include "game/roles/settlers/CDonkeyRole.hpp"
+#include "game/objects/CSettler.hpp"
 
 namespace game::simulation {
 
@@ -45,7 +46,7 @@ uint32_t CCatapultMixin::Slot1(uint32_t unusedA)
     game::movement::CWalking *w = owner->walker;
     const int walkResult = ((int (CC_THISCALL *)(void *, int))VFUNC(w, 3))(w, static_cast<int>(owner->pos));
     owner->AdvanceWalkResult(static_cast<uint32_t>(walkResult), 0);
-    return owner->pad64[0];
+    return owner->flags64;
 }
 
 /* 0x464190 (thiscall, one stack argument, not read; ret 4): virtual slot 2. Inside the map (the owner's y word, read as signed,
@@ -63,7 +64,7 @@ uint32_t CCatapultMixin::Slot2(uint32_t unusedA)
         const int walkResult = ((int (CC_THISCALL *)(void *, int, int))VFUNC(w, 4))(w, pos, 0);
         owner->AdvanceWalkResult(static_cast<uint32_t>(walkResult), 0);
     }
-    return owner->pad64[0];
+    return owner->flags64;
 }
 
 /* 0x464210 (thiscall, three stack arguments; ret 0xC): virtual slot 3. The second argument is an object id. The owner turns
@@ -87,7 +88,7 @@ namespace {
 /* the role of a settler object (the role pointer at +0x64) and its role id (the role's virtual slot 18, offset 0x48) */
 game::roles::ISettlerRole *RoleOf(const game::simulation::ObjectBase *settler)
 {
-    return *reinterpret_cast<game::roles::ISettlerRole *const *>(reinterpret_cast<const uint8_t *>(settler) + 0x64);
+    return static_cast<const game::simulation::CSettler *>(settler)->role;
 }
 
 int RoleIdOf(game::roles::ISettlerRole *role)
@@ -98,7 +99,7 @@ int RoleIdOf(game::roles::ISettlerRole *role)
 }
 
 /* 0x464250 (thiscall, one stack argument, not read; ret 4): virtual slot 4. The index word (+0x1C of the mixin, owner+0xCC) is
-   read signed; an index above zero takes the object of the shared list (0x738A4C). An object of kind 1 with the role id 0x14
+   read signed; an index above zero takes the object of the shared list (CObjectList). An object of kind 1 with the role id 0x14
    runs the donkey helper 0x449050 (the original, not rebuilt) with the owner's slot 35 result for (1, index). An object of kind 1
    with the role id 1 gets the owner's slot 35 result for (1, the owner's word +8) as its carrier target (the role is re-read
    after the donkey step, as the original does). Then the owner's record ring steps (0x46A420), on every path. */
@@ -106,10 +107,10 @@ void CCatapultMixin::Slot4(uint32_t unusedA)
 {
     (void)unusedA;
     CVehicle *owner = OwnerOf(this);
-    const int32_t index = *reinterpret_cast<const int32_t *>(reinterpret_cast<const uint8_t *>(this) + 0x1C);
+    const int32_t index = targetId;
     if (index > 0) {
         game::simulation::ObjectBase *obj = game::simulation::CObjectList::Instance()[static_cast<unsigned>(index)];
-        if (obj != nullptr && *(reinterpret_cast<const uint8_t *>(obj) + 0xA) == 1) {
+        if (obj != nullptr && obj->kind == game::simulation::ObjectKind::Settler) {
             game::roles::ISettlerRole *role = RoleOf(obj);
             if (RoleIdOf(role) == 0x14) {
                 const uint32_t result = ((uint32_t (CC_THISCALL *)(void *, int, int))VFUNC(owner, 35))(owner, 1, index);
@@ -117,7 +118,7 @@ void CCatapultMixin::Slot4(uint32_t unusedA)
             }
             role = RoleOf(obj);
             if (RoleIdOf(role) == 1) {
-                const uint16_t word8 = *reinterpret_cast<const uint16_t *>(reinterpret_cast<const uint8_t *>(owner) + 0x08);
+                const uint16_t word8 = owner->id;
                 const uint32_t result = ((uint32_t (CC_THISCALL *)(void *, int, int))VFUNC(owner, 35))(owner, 1, word8);
                 static_cast<game::roles::settlers::CCarrierRole *>(role)->SetSettlerTarget(static_cast<int>(result));
             }

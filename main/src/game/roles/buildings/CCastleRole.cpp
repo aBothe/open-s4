@@ -39,10 +39,10 @@ CCastleRole *CCastleRole::ScalarDeleting(unsigned flags)
 /* 0x425890 (thiscall, no arguments; ret 0) */
 void CCastleRole::ReleaseBuffers()
 {
-    CALL_OPERATOR_DELETE(buffer1AC);
-    buffer1AC = nullptr;
-    field1B0 = 0;
-    field1B4 = 0;
+    CALL_OPERATOR_DELETE(idsBegin);
+    idsBegin = nullptr;
+    idsEnd = nullptr;
+    idsCap = nullptr;
     CALL_OPERATOR_DELETE(buffer19C);
     buffer19C = nullptr;
     field1A0 = 0;

@@ -14,14 +14,16 @@
 #include "game/CTextMsgHandler.hpp"
 #include "game/roles/RoleConstants.hpp"
 #include "resources/CGfxManager.hpp"
+#include "game/objects/CBuilding.hpp"
+#include "game/CPlayerManager.hpp"
+
+using game::simulation::ObjectFlags;
 
 using game::simulation::CObjectList;
 
 /* game globals and the original functions still called (their stack cleanup as in the disassembly) */
 #define LOOKOUT_TYPE_ID        GAME_VAR(int, 0x00628AB4)   /* the role's type id (slot 0) */
 #define LOOKOUT_KIND           9                            /* the lookout tower's kind number (slot 28) */
-#define LOOKOUT_ALERT_KIND     GAME_VAR(int, 0x007D2080)   /* the kind that shows the text message of RunState (name not known) */
-#define LOOKOUT_GFX()          static_cast<::resources::CGfxManager *>(GAME_VAR(void *, 0x00A32A1C))   /* the graphics manager */
 
 #define LOOKOUT_TICKS_IDLE         0x1F                     /* the task number passed to RegisterForLogicUpdate on the idle path */
 #define LOOKOUT_TEXT_ID           0x992                    /* the text shown by RunState when the alert kind matches */
@@ -29,7 +31,6 @@ using game::simulation::CObjectList;
 #define ORIG_ROLE_BASE_INIT  ((void (CC_THISCALL *)(void *, void *))0x0042A160)              /* thiscall(role, object), ret 4 */
 #define ORIG_OWNER_CALL      ((void (CC_THISCALL *)(void *, int))0x0042A3C0)                  /* thiscall(manager, 0x10), ret 4 */
 #define ORIG_AREA_CHECK      ((bool (CC_CDECL *)(int, int, int, int, int))0x0051CDB0)         /* cdecl(x, y, 0x20, 0x3C, kind) */
-#define ORIG_ANIMATE_BASE    ((void (CC_THISCALL *)(void *, int, int))0x00429930)            /* thiscall(role, value, kind), ret 8 */
 
 /* the dump (the MSVC6 operator<< overloads, the IAT addresses as in IBuildingRole.cpp) */
 
@@ -43,7 +44,7 @@ namespace {
 uint8_t *LookoutEntryFor(game::simulation::ObjectBase *obj)
 {
     unsigned kind = obj->byte20 & 0xF;
-    unsigned y = 83 * kind + obj->word0C;
+    unsigned y = 83 * kind + obj->type;
     return BuildingTypeEntry(y);
 }
 
@@ -87,7 +88,7 @@ IBuildingRole *CLookoutTowerRole::ScalarDeleting(unsigned flags)
 void CLookoutTowerRole::RunState(game::simulation::ObjectBase *obj)
 {
     /* the object's flag 0x200 makes the role call its slot 22 (the original SEH frame at 0x430F80) with (obj, 1) first */
-    if ((obj->field14 & 0x200) != 0)
+    if (obj->HasFlag(ObjectFlags::Selected))
         ((void (CC_THISCALL *)(void *, void *, int))VFUNC(this, 22))(this, obj, 1);
 
     unsigned state = active;
@@ -119,10 +120,10 @@ void CLookoutTowerRole::RunState(game::simulation::ObjectBase *obj)
             return;
         }
         /* the owner's manager (the owner's field at +0x58) gets the value 0x10 (0x42A3C0) */
-        void *owner = CObjectList::Instance()[ownerId];
-        void *manager = *reinterpret_cast<void **>(reinterpret_cast<uint8_t *>(owner) + 0x58);
+        game::simulation::ObjectBase *owner = CObjectList::Instance()[ownerId];
+        void *manager = static_cast<game::simulation::CBuilding *>(owner)->role;
         ORIG_OWNER_CALL(manager, 0x10);
-        if (kind == LOOKOUT_ALERT_KIND)
+        if (kind == game::CPlayerManager::LocalPlayer())
             game::CTextMsgHandler::ShowMessageAt(LOOKOUT_TEXT_ID, kind, x, y);
         flag17C = 1;
         obj->RegisterForLogicUpdate(LOOKOUT_TICKS_IDLE);
@@ -137,11 +138,9 @@ void CLookoutTowerRole::RunState(game::simulation::ObjectBase *obj)
 /* 0x430F30 (thiscall, two arguments: the object and a value; ret 8): virtual slot 5 */
 void CLookoutTowerRole::Animate(game::simulation::ObjectBase *obj, int value)
 {
-    ((void (CC_THISCALL *)(void *, void *))VFUNC(this, 4))(this, obj);     /* the base step of the object (slot 4) */
-    unsigned kind = obj->byte20 & 0xF;
-    unsigned word = obj->word0C;
-    GetBuildingImage(LOOKOUT_GFX(), reinterpret_cast<void *>(static_cast<uintptr_t>(value)), kind, word, 1, &jobs[0]);        /* 0x586370: the job counters */
-    ORIG_ANIMATE_BASE(this, value, obj->byte20 >> 4);                     /* 0x429930 */
+    void *out = reinterpret_cast<void *>(static_cast<uintptr_t>(value));
+    DrawBuilding(obj, out);
+    StoreBaseImages(out, obj->byte20 >> 4);
 }
 
 /* 0x430DD0 (thiscall, one argument: the object; ret 4): virtual slot 6 */
@@ -151,7 +150,7 @@ void CLookoutTowerRole::Start(game::simulation::ObjectBase *obj)
     active = 1;
     obj->RegisterForLogicUpdate(2);
     flag17C = 0;
-    if ((obj->field14 & 0x200) != 0)
+    if (obj->HasFlag(ObjectFlags::Selected))
         ((void (CC_THISCALL *)(void *, void *, int))VFUNC(this, 22))(this, obj, 0);
 }
 

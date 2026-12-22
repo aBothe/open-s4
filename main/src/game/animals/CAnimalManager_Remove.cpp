@@ -34,7 +34,7 @@ void CAnimalManager::Remove(int id)
         return;
     animalCount = animalCount - 1;
     game::simulation::ObjectBase *obj = CObjectList::Instance()[id];
-    int kind = obj->word0C;
+    int kind = obj->type;
     if (KindFlag(kind) == 0) {
         nonHuntCount = nonHuntCount - 1;
         uint8_t *k = REMOVE_KIND_RECORDS + kind * 40;

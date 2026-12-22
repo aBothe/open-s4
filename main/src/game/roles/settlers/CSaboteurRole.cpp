@@ -36,10 +36,9 @@ namespace settlers {
 CSaboteurRole *CSaboteurRole::Construct()
 {
     CSoldierRole::Construct();
-    char *s = reinterpret_cast<char *>(this);
-    *(void **)s = (void *)SABOTEUR_VTABLE;
-    *(void **)(s + 0x30) = (void *)SABOTEUR_OWN_VTABLE;
-    *(uint32_t *)(s + 0x64) = 0;
+    *reinterpret_cast<void **>(this) = reinterpret_cast<void *>(SABOTEUR_VTABLE);
+    mixin.vtable = (void *)SABOTEUR_OWN_VTABLE;
+    field64 = 0;
     return this;
 }
 
@@ -50,16 +49,15 @@ CSaboteurRole *CSaboteurRole::Construct()
 CSaboteurRole &CSaboteurRole::Load(msvc6::IStream &stream)
 {
     CSoldierRole::Load(stream);
-    char *s = reinterpret_cast<char *>(this);
-    *(void **)s = (void *)SABOTEUR_VTABLE;
-    *(void **)(s + 0x30) = (void *)SABOTEUR_OWN_VTABLE;
+    *reinterpret_cast<void **>(this) = reinterpret_cast<void *>(SABOTEUR_VTABLE);
+    mixin.vtable = (void *)SABOTEUR_OWN_VTABLE;
 
     unsigned version = 0;
     stream >> &version;
     if (version == 2)
-        *(uint32_t *)(s + 0x64) = 0;
+        field64 = 0;
     else if (version == 3)
-        stream >> reinterpret_cast<unsigned *>(s + 0x64);
+        stream >> reinterpret_cast<unsigned *>(&field64);
     else
         game::roles::ThrowSettlerLoadError();
     return *this;
@@ -105,7 +103,7 @@ CSaboteurRole *CSaboteurRole::ScalarDeleting(unsigned flags)
 void CSaboteurRole::BeginWalk(game::simulation::ObjectBase *settler)
 {
     ORIG_45B7D0(this, settler);
-    *reinterpret_cast<uint32_t *>(reinterpret_cast<char *>(this) + 0x64) = 0;
+    field64 = 0;
 }
 
 /* 0x4529A0 (thiscall, no arguments; ret 0): stores the vtable 0x5C7F80 at +0 and 0x5C7F68 at +0x30, then the original
@@ -115,7 +113,7 @@ void CSaboteurRole::BeginWalk(game::simulation::ObjectBase *settler)
 void CSaboteurRole::ResetVtable()
 {
     *reinterpret_cast<uint32_t *>(this) = SABOTEUR_VTABLE;
-    *reinterpret_cast<uint32_t *>(reinterpret_cast<char *>(this) + 0x30) = SABOTEUR_OWN_VTABLE;
+    mixin.vtable = reinterpret_cast<void *>(SABOTEUR_OWN_VTABLE);
     ORIG_45B2D0(this);
     S4R_NO_TAIL_JUMP();
 }

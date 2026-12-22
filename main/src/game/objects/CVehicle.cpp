@@ -11,6 +11,7 @@
  *   ship step 0x467600 (not rebuilt).
  */
 #include "s4.h"
+#include "game/objects/DrawRecordConstants.hpp"
 #include "game/objects/CVehicle.hpp"
 #include "game/CEntityTask.hpp"
 #include "game/CGameClock.hpp"
@@ -21,11 +22,18 @@
 #include "game/BucketUnlink.hpp"
 #include "game/CTextMsgHandler.hpp"
 #include "game/roles/RoleConstants.hpp"
+#include "game/CObjectList.hpp"
+#include "game/CLogic.hpp"
+#include "game/CStatistic.hpp"
+#include "game/map/Landscape.hpp"
+
+using game::simulation::BuildingKind;
+
+using game::simulation::ObjectFlags;
 
 namespace game::simulation {
 
 /* the event manager (the global at 0xA32A28 holds its pointer; its +0x24 object is the sender, whose slot 4 sends) */
-#define VEHICLE_EVENT_MANAGER_GLOBAL ((void **)(uintptr_t)0x00A32A28)
 #define VEHICLE_EVENT_SENDER_OFFSET 0x24
 /* the event sent when a vehicle's health reaches zero (its meaning is not named yet) */
 #define VEHICLE_ZERO_HEALTH_EVENT 0x5B
@@ -38,10 +46,6 @@ namespace game::simulation {
 #define VEHICLE_VTBL                ((void *)0x005CA9ACu)
 #define VEHICLE_LIST_ERASE_ADDR     0x00420500u
 #define VEHICLE_BASE_DESTRUCT_ADDR  0x00479CD0u
-#define VEHICLE_OFF_LIST            0x98u   /* the list object: its sentinel at +0x9C, its size at +0xA0 */
-#define VEHICLE_OFF_SENTINEL        0x9Cu
-#define VEHICLE_OFF_SIZE            0xA0u
-#define VEHICLE_OFF_BUFFER          0x8Cu   /* a buffer and its end and capacity words at +0x90 and +0x94 */
 /* the health getter's virtual slot (0x28 / 4) */
 #define VEHICLE_GET_HEALTH_SLOT 10
 /* the table of the eight health frames of a vehicle (dwords; 0x51 .. 0x58 in the game) */
@@ -54,7 +58,7 @@ void CVehicle::TakeDamage(int amount)
         return;
     }
     /* the cap: the int at +0x34 of the type data (the pointee's type is not named) */
-    int cap = *(int *)((uint8_t *)typeData + 0x34);
+    int cap = typeData->damageCap34;
     int damage = 1;
     if (amount > cap && amount - cap > 1) {
         damage = (amount - cap) >> 1;
@@ -66,7 +70,7 @@ void CVehicle::TakeDamage(int amount)
         return;
     }
     /* the original passes (pos >> 16) and (pos & 0xFFFF) as the third and fourth arguments */
-    void *manager = *VEHICLE_EVENT_MANAGER_GLOBAL;
+    void *manager = game::simulation::CLogic::Current();
     void *sender = *(void **)((uint8_t *)manager + VEHICLE_EVENT_SENDER_OFFSET);
     /* seven arguments: the original pushes 0, 0, 0 and then the position words, the event and its first argument */
     ((void (CC_THISCALL *)(void *, int, int, int, int, int, int, int))VFUNC(sender, VEHICLE_EVENT_SEND_SLOT))(
@@ -80,7 +84,7 @@ int CVehicle::HealthFrame()
         return 0;
     }
     /* the divisor at +0x30 of the type data (the type struct is not named; the name is a guess from its use) */
-    const uint32_t divisor = *(const uint32_t *)((const uint8_t *)typeData + 0x30);
+    const uint32_t divisor = typeData->maxHealth30;
     if (divisor == 0) {
         return 0;
     }
@@ -90,17 +94,7 @@ int CVehicle::HealthFrame()
     return *(const int *)(uintptr_t)(VEHICLE_HEALTH_FRAME_TABLE + index * 4u);
 }
 
-/* 0x46A020: the motion of the vehicle by the clock. The raw offsets are those of the original (see CVehicle.hpp). */
-#define VEHICLE_OFF_LAST_CLOCK 0x2C
-#define VEHICLE_OFF_STATE 0x14
-#define VEHICLE_OFF_STEP24 0x24
-#define VEHICLE_OFF_FLAG64 0x64
-#define VEHICLE_OFF_MOVING65 0x65
-#define VEHICLE_OFF_KIND67 0x67
-#define VEHICLE_OFF_COUNTER68 0x68
-#define VEHICLE_OFF_DIV69 0x69
-#define VEHICLE_OFF_DIV6A 0x6A
-#define VEHICLE_STATE_FLAG_40000 0x00040000u
+/* 0x46A020: the motion of the vehicle by the clock. See CVehicle.hpp for the fields. */
 /* the helpers (thiscall; not rebuilt): 0x46A160 gets the time and returns the part of it that moves (eax); 0x479FF0
    gets the distance of the step */
 #define VEHICLE_HELPER_46A160 0x0046A160u
@@ -108,44 +102,43 @@ int CVehicle::HealthFrame()
 
 void CVehicle::AdvanceMotion()
 {
-    const uint32_t clock = static_cast<uint32_t>(game::CGameClock::Tick());
-    uint8_t *raw = (uint8_t *)this;
-    uint32_t delta = clock - *(uint32_t *)(raw + VEHICLE_OFF_LAST_CLOCK);
+    const uint32_t clock = static_cast<uint32_t>(game::CGameClock::Instance().GetTick());
+    uint32_t delta = clock - dword2C;
     if (delta == 0) {
         return;
     }
-    *(uint32_t *)(raw + VEHICLE_OFF_LAST_CLOCK) = clock;
-    if (raw[VEHICLE_OFF_MOVING65] != 0) {
+    dword2C = clock;
+    if (turnDistance != 0) {
         delta = ((unsigned(CC_THISCALL *)(void *, uint32_t))(uintptr_t)VEHICLE_HELPER_46A160)(this, delta);
         if (delta == 0) {
             return;
         }
     }
-    const uint8_t kind = raw[VEHICLE_OFF_KIND67];
+    const uint8_t kind = kindByte;
     if (kind == 16) {
         /* kind 16: the counter at +0x24 keeps the remainder of its step (the step is the modulus at +0x69) */
-        raw[VEHICLE_OFF_STEP24] = (uint8_t)((raw[VEHICLE_OFF_STEP24] + delta) % raw[VEHICLE_OFF_DIV69]);
+        frame = (uint8_t)((frame + delta) % byte69);
         return;
     }
     if (kind != 6 && kind != 17) {
         return;
     }
     /* kinds 6 and 17: nothing moves when bit 3 of the byte at +0x64 is set */
-    if (raw[VEHICLE_OFF_FLAG64] & 8) {
+    if (flags64 & 8) {
         return;
     }
     uint32_t remainder;
-    if ((*(const uint32_t *)(raw + VEHICLE_OFF_STATE) & VEHICLE_STATE_FLAG_40000) == 0) {
-        remainder = (raw[VEHICLE_OFF_STEP24] + delta) % raw[VEHICLE_OFF_DIV69];
+    if (this->HasNoFlag(ObjectFlags::Bit18)) {
+        remainder = (frame + delta) % byte69;
     } else {
         /* the second counter at +0x68 with the modulus of twice the one at +0x69; the step's half is kept at +0x24 */
-        const uint32_t modulus = (uint32_t)raw[VEHICLE_OFF_DIV69] << 1;
-        remainder = (raw[VEHICLE_OFF_COUNTER68] + delta) % modulus;
-        raw[VEHICLE_OFF_COUNTER68] = (uint8_t)remainder;
+        const uint32_t modulus = (uint32_t)byte69 << 1;
+        remainder = (byte68 + delta) % modulus;
+        byte68 = (uint8_t)remainder;
         remainder >>= 1;
     }
-    raw[VEHICLE_OFF_STEP24] = (uint8_t)remainder;
-    const uint32_t distance = (delta << 8) / raw[VEHICLE_OFF_DIV6A];
+    frame = (uint8_t)remainder;
+    const uint32_t distance = (delta << 8) / stepDivisor6A;
     ((void (CC_THISCALL *)(void *, uint32_t))(uintptr_t)VEHICLE_HELPER_479FF0)(this, distance);
 }
 
@@ -157,24 +150,23 @@ void game::simulation::CVehicle::DestroyBase()
 {
     *(void **)this = VEHICLE_VTBL;
 
-    uint8_t *self = (uint8_t *)this;
-    void **sentinel = *(void ***)(self + VEHICLE_OFF_SENTINEL);
+    void **sentinel = reinterpret_cast<void **>(idList.sentinel);
     void **node = (void **)sentinel[0];
     while (node != sentinel) {
         void **next = (void **)node[0];
         void *out = nullptr;
-        ((void (CC_THISCALL *)(void *, void **, void **))(uintptr_t)VEHICLE_LIST_ERASE_ADDR)(self + VEHICLE_OFF_LIST, (void **)&out, node);
+        ((void (CC_THISCALL *)(void *, void **, void **))(uintptr_t)VEHICLE_LIST_ERASE_ADDR)(&idList, (void **)&out, node);
         node = next;
     }
 
     game_delete(sentinel);
-    *(void **)(self + VEHICLE_OFF_SENTINEL) = nullptr;
-    *(uint32_t *)(self + VEHICLE_OFF_SIZE) = 0;
+    idList.sentinel = nullptr;
+    idList.count = 0;
 
-    game_delete(*(void **)(self + VEHICLE_OFF_BUFFER));
-    *(void **)(self + VEHICLE_OFF_BUFFER) = nullptr;
-    *(void **)(self + 0x90) = nullptr;
-    *(void **)(self + 0x94) = nullptr;
+    game_delete(tasks.first);
+    tasks.first = nullptr;
+    tasks.last = nullptr;
+    tasks.end = nullptr;
 
     ((void (CC_THISCALL *)(void *))(uintptr_t)VEHICLE_BASE_DESTRUCT_ADDR)(this);
 }
@@ -188,27 +180,27 @@ unsigned game::simulation::CVehicle::GetFlags6E()
 /* 0x4637C0 (see CVehicle.hpp): bit 0x2000 of field14 (+0x14) is set */
 void game::simulation::CVehicle::SetField14Bit2000()
 {
-    field14 |= 0x2000;
+    this->AddFlag(ObjectFlags::Selectable);
 }
 
 /* 0x4637D0 (see CVehicle.hpp): bit 0x2000 of field14 (+0x14) is cleared */
 void game::simulation::CVehicle::ClearField14Bit2000()
 {
-    field14 &= ~0x2000;
+    this->RemoveFlag(ObjectFlags::Selectable);
 }
 
 /* 0x46AA20 (see CVehicle.hpp): the list at +0x98 gets a node with the object's id and the argument.
    The append is the rebuilt ObjectIdList::AppendIdAndNotify (0x47A0E0). */
 void game::simulation::CVehicle::AppendOwnIdNode(uint32_t arg)
 {
-    game::simulation::ObjectIdList *list = reinterpret_cast<game::simulation::ObjectIdList *>(reinterpret_cast<uint8_t *>(this) + VEHICLE_OFF_LIST);
+    game::simulation::ObjectIdList *list = &idList;
     S4R_ObjectIdList_AppendIdAndNotify(list, arg, static_cast<uint32_t>(id));
 }
 
 /* 0x46AA60 (see CVehicle.hpp): the list at +0x98 gets the argument through its slot-20 notification */
 void game::simulation::CVehicle::NotifyListSlot20(uint32_t arg)
 {
-    void *list = reinterpret_cast<uint8_t *>(this) + VEHICLE_OFF_LIST;
+    void *list = &idList;
     NotifyObjectIdsSlot20(list, arg);
 }
 
@@ -216,38 +208,36 @@ void game::simulation::CVehicle::NotifyListSlot20(uint32_t arg)
    its work-state offset. */
 void game::simulation::CVehicle::DrawSprite()
 {
-    const uint8_t *self = reinterpret_cast<const uint8_t *>(this);
-    const uint8_t a = static_cast<uint8_t>(self[0x20] & 0x0Fu);
-    const uint8_t *type = static_cast<const uint8_t *>(typeData);
-    const uint8_t *entry = reinterpret_cast<const uint8_t *>(uintptr_t(0x005CA870)) + 20u * (self[0x66] & 0x7Fu);
+    const uint8_t a = static_cast<uint8_t>(byte20 & 0x0Fu);
+    const VehicleTypeData *type = typeData;
+    const uint8_t *entry = reinterpret_cast<const uint8_t *>(uintptr_t(0x005CA870)) + 20u * (turnState & 0x7Fu);
     const uint32_t word0 = *reinterpret_cast<const uint32_t *>(entry);
     const uint32_t dir = *reinterpret_cast<const uint32_t *>(entry + 4);
     const uint32_t frame = *reinterpret_cast<const uint32_t *>(entry + 8);
-    const uint32_t job = (word0 == 0) ? *reinterpret_cast<const uint32_t *>(type + 0x1C)
-                                      : *reinterpret_cast<const uint32_t *>(type + 0x20) + word0 - 1u;
-    resources::CGfxManager *gfx = static_cast<resources::CGfxManager *>(GAME_VAR(void *, 0x00A32A1C));
-    S4R_GfxGetImage30(gfx, reinterpret_cast<uintptr_t *>(uintptr_t(0x00732C98)), a, job, static_cast<int>(dir), frame, 0u, 0);
+    const uint32_t job = (word0 == 0) ? type->job1C
+                                      : type->jobBase20 + word0 - 1u;
+    resources::CGfxManager *gfx = resources::CGfxManager::Current();
+    S4R_GfxGetImage30(gfx, reinterpret_cast<uintptr_t *>(uintptr_t(draw::kRecordBlock)), a, job, static_cast<int>(dir), frame, 0u, 0);
     GAME_VAR(uint32_t, 0x00732CA4) = 0;
 }
 
 /* 0x469E30 (see CVehicle.hpp): the byte at +0x6B, zero-extended */
 uint32_t game::simulation::CVehicle::ReadByte6B()
 {
-    return reinterpret_cast<const uint8_t *>(this)[0x6B];
+    return ammoCount;
 }
 
 /* 0x469E20 (see CVehicle.hpp): 1 when the byte at +0x6B is nonzero, else 0 */
 uint32_t game::simulation::CVehicle::HasByte6B()
 {
-    return reinterpret_cast<const uint8_t *>(this)[0x6B] != 0 ? 1u : 0u;
+    return ammoCount != 0 ? 1u : 0u;
 }
 
 /* 0x469E40 (see CVehicle.hpp): the byte at +0x6B goes down by one when it is above zero */
 void game::simulation::CVehicle::DecrementByte6B()
 {
-    uint8_t *b = reinterpret_cast<uint8_t *>(this);
-    if (b[0x6B] > 0)
-        --b[0x6B];
+    if (ammoCount > 0)
+        --ammoCount;
 }
 
 /* 0x469220 (see CVehicle.hpp): an empty body; the argument is ignored */
@@ -261,13 +251,12 @@ void game::simulation::CVehicle::AddByte6B(uint32_t amount)
     // The original tests the argument as signed, then compares the sum against the cap as unsigned.
     if (static_cast<int32_t>(amount) <= 0)
         return;
-    uint8_t *b = reinterpret_cast<uint8_t *>(this);
-    uint32_t sum = static_cast<uint32_t>(b[0x6B]) + amount;
-    const uint8_t *type = static_cast<const uint8_t *>(this->typeData);
-    const uint32_t cap = *reinterpret_cast<const uint32_t *>(type + 0x54);
+    uint32_t sum = static_cast<uint32_t>(ammoCount) + amount;
+    const VehicleTypeData *type = typeData;
+    const uint32_t cap = type->ammoCapacity54;
     if (sum > cap)
         sum = cap;
-    b[0x6B] = static_cast<uint8_t>(sum);
+    ammoCount = static_cast<uint8_t>(sum);
 }
 
 /* 0x469D70 (see CVehicle.hpp): an empty body; the argument is ignored */
@@ -279,20 +268,17 @@ void game::simulation::CVehicle::NoOpSlot32(uint32_t unusedA)
 /* 0x469E80 (see CVehicle.hpp): this+0x70 = the type data's dword +0x4C + value */
 void game::simulation::CVehicle::SetField70(uint32_t value)
 {
-    uint8_t *self = reinterpret_cast<uint8_t *>(this);
-    uint8_t *typeData = *reinterpret_cast<uint8_t **>(self + 0x60);
-    *reinterpret_cast<uint32_t *>(self + 0x70) = *reinterpret_cast<uint32_t *>(typeData + 0x4C) + value;
+        dword70 = typeData->delay4C + value;
 }
 
 /* 0x469A90 (see CVehicle.hpp): kind 7 reads the byte +0x75, kind 0x14 the byte +0x77 */
 bool game::simulation::CVehicle::IsCounterPending(uint32_t kind)
 {
-    const uint8_t *self = reinterpret_cast<const uint8_t *>(this);
     if (kind == 7) {
-        return self[0x75] != 0;
+        return count75 != 0;
     }
     if (kind == 0x14) {
-        return self[0x77] != 0;
+        return count77 != 0;
     }
     return false;
 }
@@ -300,38 +286,37 @@ bool game::simulation::CVehicle::IsCounterPending(uint32_t kind)
 /* 0x469AC0 (see CVehicle.hpp): the counter of the kind goes down and the word +0x78 goes up */
 void game::simulation::CVehicle::DecrementCounter(uint32_t kind)
 {
-    uint8_t *self = reinterpret_cast<uint8_t *>(this);
     if (kind == 7) {
-        self[0x75] = static_cast<uint8_t>(self[0x75] - 1);
-        ++*reinterpret_cast<uint16_t *>(self + 0x78);
+        count75 = static_cast<uint8_t>(count75 - 1);
+        ++word78;
     } else if (kind == 0x14) {
-        self[0x77] = static_cast<uint8_t>(self[0x77] - 1);
-        ++*reinterpret_cast<uint16_t *>(self + 0x78);
+        count77 = static_cast<uint8_t>(count77 - 1);
+        ++word78;
     }
 }
 
 /* 0x4699F0 (see CVehicle.hpp): clears the flags and the counters, then reads the counters from the type table at 0x7320C8 */
 void game::simulation::CVehicle::ResetCounters()
 {
-    uint8_t *self = reinterpret_cast<uint8_t *>(this);
-    *reinterpret_cast<uint32_t *>(self + 0x14) = (*reinterpret_cast<uint32_t *>(self + 0x14) & 0xFDFFFFFFu) | 0x01000100u;
-    *reinterpret_cast<uint16_t *>(self + 0x78) = 0;
-    *reinterpret_cast<uint16_t *>(self + 0x80) = 0;
+    this->RemoveFlag(ObjectFlags::Bit25);
+    this->AddFlag(ObjectFlags::Visible | ObjectFlags::Bit24);
+    word78 = 0;
+    word80 = 0;
 
-    const uint32_t k = self[0x20] & 0xFu;
-    const uint32_t index = *reinterpret_cast<uint16_t *>(self + 0xC) + 6u * k;
-    const uint8_t *entry = reinterpret_cast<const uint8_t *>(static_cast<uintptr_t>(0x007320C8u)) + 92u * index;
-    const uint8_t first = entry[0];
-    const uint8_t fourth = entry[4];
-    self[0x74] = first;
-    self[0x75] = first;
-    self[0x76] = fourth;
-    self[0x77] = fourth;
+    const uint32_t k = byte20 & 0xFu;
+    const uint32_t index = this->type + 6u * k;
+    const VehicleTypeData *entry = reinterpret_cast<const VehicleTypeData *>(static_cast<uintptr_t>(0x007320C8u)) + index;
+    const uint8_t first = entry->byte00;
+    const uint8_t fourth = entry->byte04;
+    byte74 = first;
+    count75 = first;
+    byte76 = fourth;
+    count77 = fourth;
 
     const uint32_t sum = (static_cast<uint32_t>(fourth) + static_cast<uint32_t>(first)) & 0xFFFFu;
-    *reinterpret_cast<uint16_t *>(self + 0x7A) = static_cast<uint16_t>(sum);
-    *reinterpret_cast<uint16_t *>(self + 0x7C) = static_cast<uint16_t>(static_cast<int32_t>(0xFFFEu) / static_cast<int32_t>(sum));
-    *reinterpret_cast<uint16_t *>(self + 0x7E) = 1;
+    word7A = static_cast<uint16_t>(sum);
+    word7C = static_cast<uint16_t>(static_cast<int32_t>(0xFFFEu) / static_cast<int32_t>(sum));
+    word7E = 1;
 }
 
 /* 0x469DB0 (see CVehicle.hpp): an empty body; both arguments are ignored */
@@ -363,14 +348,14 @@ void game::simulation::CVehicle::SetTypeRecordAndRegister()
     ObjectBase::ClearFlagBits9And10();
 
     /* the record index: word0C + 6 * (byte20 & 0xF), 92 bytes per record in the table at 0x7320C8 */
-    const uint32_t index = static_cast<uint32_t>(this->word0C) + 6u * (static_cast<uint32_t>(this->byte20) & 0xFu);
-    this->typeData = reinterpret_cast<void *>(0x007320C8 + 92u * index);
+    const uint32_t index = static_cast<uint32_t>(this->type) + 6u * (static_cast<uint32_t>(this->byte20) & 0xFu);
+    this->typeData = reinterpret_cast<VehicleTypeData *>(0x007320C8 + 92u * index);
 
     ((void (CC_THISCALL *)(void *))VFUNC(this, 19))(this);
 
     /* kind 2 (byte +0xA) is registered with the ship search at the packed position */
-    if (*(reinterpret_cast<const uint8_t *>(this) + 0xA) == 2) {
-        const uint32_t packed = *reinterpret_cast<const uint32_t *>(reinterpret_cast<const uint8_t *>(this) + 0x18);
+    if (static_cast<uint8_t>(kind) == 2) {
+        const uint32_t packed = static_cast<uint32_t>(static_cast<int>(pos));
         ((int (CC_CDECL *)(uint32_t))0x00526CF0)(packed);
     }
 }
@@ -380,11 +365,10 @@ void game::simulation::CVehicle::LogicUpdate()
 {
     AdvanceMotion();
 
-    uint8_t *raw = reinterpret_cast<uint8_t *>(this);
-    if ((*reinterpret_cast<uint32_t *>(raw + 0x14) & 0x1000000u) == 0) {
-        raw[0x64] = 8;
-        raw[0x65] = 0;
-        raw[0x45] = 0;
+    if (this->HasNoFlag(ObjectFlags::Bit24)) {
+        flags64 = 8;
+        turnDistance = 0;
+        stepRemaining = 0;
         *reinterpret_cast<uint8_t *>(0x00731EF4) = 0;
         ConvertEventIntoGoal();
         if (*reinterpret_cast<uint8_t *>(0x00731EF4) != 0)
@@ -394,8 +378,8 @@ void game::simulation::CVehicle::LogicUpdate()
         return;
     }
 
-    const uint16_t word78 = *reinterpret_cast<uint16_t *>(raw + 0x78);
-    const uint16_t word7A = *reinterpret_cast<uint16_t *>(raw + 0x7A);
+    const uint16_t word78 = this->word78;
+    const uint16_t word7A = this->word7A;
     if (word78 < word7A) {
         RegisterForLogicUpdate(0x10);
         return;
@@ -416,12 +400,12 @@ void game::simulation::CVehicle::RelinkRoleAndNotify()
 {
     void *table = reinterpret_cast<void *>(0x00731EF8);
     const uint32_t owner = static_cast<uint32_t>(this->byte20) >> 4;
-    const uint32_t word0C = this->word0C;
+    const uint32_t word0C = this->type;
     const uint32_t objId = this->id;
 
     game::simulation::UnlinkFromBucket(table, owner, word0C, objId);
 
-    this->field14 = static_cast<int>(static_cast<uint32_t>(this->field14) & 0xFEFFFFFFu);
+    this->RemoveFlag(ObjectFlags::Bit24);
 
     /* the 6-byte record of the bucket (arg2 + 6 * owner): counter A drops to zero, counter B rises */
     uint16_t *counters = reinterpret_cast<uint16_t *>(0x00731F16);
@@ -430,23 +414,23 @@ void game::simulation::CVehicle::RelinkRoleAndNotify()
         *countA = static_cast<uint16_t>(*countA - 1);
     countA[1] = static_cast<uint16_t>(countA[1] + 1);
 
-    const uint32_t typeFlags = *reinterpret_cast<uint32_t *>(static_cast<uint8_t *>(this->typeData) + 0x28);
-    this->field14 = static_cast<int>(static_cast<uint32_t>(this->field14) | (typeFlags | 0x02030100u));
+    const uint32_t typeFlags = this->typeData->flags28;
+    AddFlag(static_cast<ObjectFlags>(typeFlags) | ObjectFlags::Visible | ObjectFlags::Bit16 | ObjectFlags::Bit17 | ObjectFlags::Bit25);
 
-    game::simulation::InsertIntoBucket(table, owner, this->word0C, this->id);
+    game::simulation::InsertIntoBucket(table, owner, this->type, this->id);
 
     ObjectBase::Reregister();
 
     ((void (CC_THISCALL *)(void *))VFUNC(this, 47))(this);
 
     ((void (CC_THISCALL *)(void *, uint32_t, uint32_t, uint32_t))0x004B9780)(
-        reinterpret_cast<void *>(0x00795938), owner, this->word0C, 1u);
+        &game::simulation::CStatistic::Instance(), owner, this->type, 1u);
 
-    const uint32_t human = static_cast<uint32_t>(ROLE_PLAYER);
+    const uint32_t human = static_cast<uint32_t>(game::CPlayerManager::LocalPlayer());
     if (owner != human)
         return;
 
-    const uint32_t kind = this->word0C;
+    const uint32_t kind = this->type;
     const uint32_t nibble = static_cast<uint32_t>(this->byte20) & 0xFu;
     if (kind - 1u > 3u) {
         /* the debug report for a kind that has no message */
@@ -469,7 +453,7 @@ void game::simulation::CVehicle::RelinkRoleAndNotify()
         break;
     }
 
-    const uint32_t packed = *reinterpret_cast<const uint32_t *>(reinterpret_cast<const uint8_t *>(this) + 0x18);
+    const uint32_t packed = static_cast<uint32_t>(static_cast<int>(pos));
     const int y = static_cast<int>(static_cast<int32_t>(packed) >> 16);
     const int x = static_cast<int>(packed & 0xFFFFu);
     game::CTextMsgHandler::ShowMessageAtFmt(static_cast<int>(textId), human, x, y, 0, 0);
@@ -520,14 +504,13 @@ unsigned game::simulation::CVehicle::ClearFlags6E(unsigned bits)
 /* 0x46A0E0 (see CVehicle.hpp): the turn step toward a heading, on the 16-step ring of the table at 0x5CA84C */
 int game::simulation::CVehicle::TurnToHeading(int dir)
 {
-    uint8_t *self = (uint8_t *)this;
-    int prev = (int8_t)self[0x44];
+    int prev = static_cast<int8_t>(heading);
     int diff = dir - prev;
     if (diff == 0) {
         turnDistance = 0;
         return 0;
     }
-    self[0x44] = (uint8_t)dir;
+    heading = static_cast<game::map::Heading>(dir);
     bool clockwise = (diff > 0) ? (diff <= 3) : (diff < -3);
     int32_t tPrev = GAME_VAR(int32_t, 0x005CA84C + prev * 4);
     int32_t tDir = GAME_VAR(int32_t, 0x005CA84C + dir * 4);
@@ -545,23 +528,22 @@ int game::simulation::CVehicle::TurnToHeading(int dir)
 /* 0x46A280 (see CVehicle.hpp): turns toward the object of the id, then the speed step and the three calls */
 void game::simulation::CVehicle::TurnTowardObject(int id)
 {
-    uint8_t *self = (uint8_t *)this;
-    uint8_t *target = GAME_VAR(uint8_t *, 0x00738A4C + 4 * id);
-    uint32_t tpos = *(uint32_t *)(target + 0x18);
-    uint32_t opos = *(uint32_t *)(self + 0x18);
+    const game::simulation::ObjectBase *target = game::simulation::CObjectList::Instance()[static_cast<unsigned>(id)];
+    uint32_t tpos = static_cast<uint32_t>(static_cast<int>(target->pos));
+    uint32_t opos = static_cast<uint32_t>(static_cast<int>(pos));
     int dy = (int)((int32_t)tpos >> 16) - (int)((int32_t)opos >> 16);
     int dx = (int)(tpos & 0xffffu) - (int)(opos & 0xffffu);
     int dir = S4R_HexDirection(dx, dy);
     int dist = TurnToHeading(dir);
 
-    uintptr_t gfx = (uintptr_t)GAME_VAR(void *, 0x00A32A28);
+    uintptr_t gfx = (uintptr_t)game::simulation::CLogic::Current();
     void *sub = *(void **)(gfx + 0x20);
-    uint16_t word = *(uint16_t *)(self + 0x8);
-    uint32_t value = *(uint32_t *)(*(uint8_t **)(self + 0x60) + 0x48) + (uint32_t)dist;
+    uint16_t word = id;
+    uint32_t value = typeData->value48 + (uint32_t)dist;
     void **subVt = *(void ***)sub;
     ((void (CC_THISCALL *)(void *, int, unsigned, unsigned, int, unsigned))subVt[3])(sub, 6, value, (unsigned)word, id, tpos);
 
-    SetField70(static_cast<uint32_t>(game::CGameClock::Tick()));
+    SetField70(static_cast<uint32_t>(game::CGameClock::Instance().GetTick()));
 
     void **vt = *(void ***)this;
     ((void (CC_THISCALL *)(void *))vt[53])(this);
@@ -574,17 +556,16 @@ void game::simulation::CVehicle::SetGfxJob(unsigned job)
     gfxJob = (uint16_t)job;
     frame = 0;
     byte68 = 0;
-    uint8_t a = (uint8_t)(((uint8_t *)this)[0x20] & 0xf);
-    byte69 = (uint8_t)S4R_GfxFrames30(static_cast<resources::CGfxManager *>(GAME_VAR(void *, 0x00A32A1C)), (int)a, job);
+    uint8_t a = (uint8_t)(byte20 & 0xf);
+    byte69 = (uint8_t)S4R_GfxFrames30(resources::CGfxManager::Current(), (int)a, job);
 }
 
 /* 0x46AA00 (see CVehicle.hpp): the kind byte is 0x11 or 0, and the state dword has bit 0x2000000 */
 bool game::simulation::CVehicle::TestKindAndFlag2000000()
 {
-    uint8_t *self = (uint8_t *)this;
-    uint8_t kind = self[VEHICLE_OFF_KIND67];
+    uint8_t kind = kindByte;
     bool kindOk = (kind == 0x11) || (kind == 0);
-    return kindOk && (*(uint32_t *)(self + VEHICLE_OFF_STATE) & 0x2000000u) != 0;
+    return kindOk && this->HasFlag(ObjectFlags::Bit25);
 }
 
 /* 0x46A160 (see CVehicle.hpp). The original keeps the argument in its stack slot as a temporary for the bit 0x80; a local holds it here. */
@@ -617,30 +598,30 @@ int CC_THISCALL S4R_CVehicle_TurnToHeading(game::simulation::CVehicle *self, int
 
 /* 0x46A3B0 (see CVehicle.hpp): applies a record, or with null, the type's default. The record's offsets read here are
    +4 the kind byte, +6 the heading (used when not negative), +0xE the graphics job, +0x14 the flag 0x100 of field14. */
-void game::simulation::CVehicle::ApplyRecord(const uint8_t *rec)
+void game::simulation::CVehicle::ApplyRecord(const CEntityTask *rec)
 {
     if (rec != nullptr) {
-        if (static_cast<int8_t>(rec[6]) >= 0) {
-            heading = static_cast<game::map::Heading>(rec[6]);
+        if (static_cast<int8_t>(rec->dir) >= 0) {
+            heading = static_cast<game::map::Heading>(rec->dir);
         }
-        if (rec[0x14] != 0) {
-            field14 |= 0x100;
+        if (rec->visible != 0) {
+            this->AddFlag(ObjectFlags::Visible);
         } else {
-            field14 &= ~0x100;
+            this->RemoveFlag(ObjectFlags::Visible);
         }
-        kindByte = rec[4];
-        SetGfxJob(*reinterpret_cast<const uint16_t *>(rec + 0xE));
+        kindByte = rec->type;
+        SetGfxJob(rec->gfxJob);
     } else {
-        field14 |= 0x100;
+        this->AddFlag(ObjectFlags::Visible);
         kindByte = 0x11;
-        SetGfxJob(*reinterpret_cast<const uint32_t *>(static_cast<uint8_t *>(typeData) + 0x18));
+        SetGfxJob(typeData->job18);
     }
-    pad64[0] = 8;
+    flags64 = 8;
     turnDistance = 0;
     stepRemaining = 0;
 }
 
-void CC_THISCALL S4R_CVehicle_ApplyRecord(game::simulation::CVehicle *self, const uint8_t *rec)
+void CC_THISCALL S4R_CVehicle_ApplyRecord(game::simulation::CVehicle *self, const game::simulation::CEntityTask *rec)
 {
     self->ApplyRecord(rec);
     S4R_NO_TAIL_JUMP();
@@ -649,20 +630,19 @@ void CC_THISCALL S4R_CVehicle_ApplyRecord(game::simulation::CVehicle *self, cons
 /* 0x46A420 (see CVehicle.hpp): the record ring step. The count is the signed (end - first) / 24, zero without a first entry. */
 void game::simulation::CVehicle::StepRecordRing()
 {
-    uint8_t *self = (uint8_t *)this;
-    uint8_t *first = *(uint8_t **)(self + 0x8C);
-    uint8_t *end = *(uint8_t **)(self + 0x90);
+    CEntityTask *first = tasks.first;
+    CEntityTask *end = tasks.last;
     uint32_t count = 0;
     if (first != nullptr) {
-        count = (uint32_t)((intptr_t)(end - first) / 24);
+        count = (uint32_t)(end - first);
     }
-    if ((uint32_t)self[0x6C] < count) {
-        self[0x6C] = (uint8_t)(self[0x6C] + 1);
+    if ((uint32_t)taskCursor < count) {
+        taskCursor = (uint8_t)(taskCursor + 1);
     } else {
-        self[0x6C] = self[0x6D];
-        if (self[0x6C] == 0) {
+        taskCursor = taskLoopStart;
+        if (taskCursor == 0) {
             /* the clear: the end becomes the first entry */
-            *(uint8_t **)(self + 0x90) = first;
+            tasks.last = first;
         }
     }
     ((void (CC_THISCALL *)(void *))VFUNC(this, 47))(this);
@@ -677,21 +657,20 @@ void CC_THISCALL S4R_CVehicle_StepRecordRing(game::simulation::CVehicle *self)
 /* 0x46A310 (see CVehicle.hpp): the walker result goes to virtual slot 54 (its ret 4 pops it); the flag is the second argument. */
 void game::simulation::CVehicle::AdvanceWalkResult(uint32_t walkResult, uint32_t flag)
 {
-    uint8_t *self = (uint8_t *)this;
     ((void (CC_THISCALL *)(void *, uint32_t))VFUNC(this, 54))(this, walkResult);
 
     /* the flag is read after the call: bit 0 of its low byte, with the bits 0x70 of the byte +0x64 */
-    if ((self[0x64] & 0x70) != 0 && (flag & 1) != 0) {
+    if ((flags64 & 0x70) != 0 && (flag & 1) != 0) {
         StepRecordRing();
         return;
     }
 
     /* the kind byte: 0x11 stays, any other kind becomes 6 */
-    self[0x67] = (self[0x67] == 0x11) ? (uint8_t)0x11 : (uint8_t)6;
-    const uint32_t job = *(const uint32_t *)((const uint8_t *)typeData + 0x18);
-    if ((self[0x64] & 0xf) < 6) {
+    kindByte = (kindByte == 0x11) ? (uint8_t)0x11 : (uint8_t)6;
+    const uint32_t job = typeData->job18;
+    if ((flags64 & 0xf) < 6) {
         /* the sum of the two bytes, not truncated */
-        RegisterLogicUpdate((unsigned)self[0x6A] + (unsigned)self[0x65]);
+        RegisterLogicUpdate((unsigned)stepDivisor6A + (unsigned)turnDistance);
     } else {
         RegisterLogicUpdate(1u);
     }
@@ -709,8 +688,8 @@ void CC_THISCALL S4R_CVehicle_AdvanceWalkResult(game::simulation::CVehicle *self
 /* 0x46A950 (see CVehicle.hpp): the walk of a kind 6 or 0x11 vehicle, its result goes to AdvanceWalkResult */
 void game::simulation::CVehicle::StepWalk()
 {
-    const uint8_t kind = ((const uint8_t *)this)[0x67];
-    const uint32_t pos = *(const uint32_t *)((const uint8_t *)this + 0x18);
+    const uint8_t kind = kindByte;
+    const uint32_t pos = static_cast<uint32_t>(static_cast<int>(this->pos));
     game::movement::CWalking *w = walker;
     if (kind == 6) {
         const uint32_t result = ((uint32_t(CC_THISCALL *)(void *, uint32_t))VFUNC(w, 3))(w, pos);
@@ -730,19 +709,18 @@ void CC_THISCALL S4R_CVehicle_StepWalk(game::simulation::CVehicle *self)
 /* 0x46A990 (see CVehicle.hpp): the walk progress in percent; the float +0x84 is the scale of the walk (1.0 for a zero sum) */
 int game::simulation::CVehicle::UpdateProgress()
 {
-    uint8_t *self = (uint8_t *)this;
-    const int a = *(const uint16_t *)(self + 0x78);
-    const int b = *(const uint16_t *)(self + 0x7A);
+    const int a = word78;
+    const int b = word7A;
 
     /* the sum times 0.01, stored as a float; a zero sum stores 1.0 */
     const float scale = static_cast<float>(a + b) * 0.01f;
-    *(float *)(self + 0x84) = scale;
+    progressScale = scale;
     if (scale == 0.0f) {
-        *(float *)(self + 0x84) = 1.0f;
+        progressScale = 1.0f;
     }
 
     /* 100 - (b - a) / scale, truncated, then clamped to 0..100 */
-    const double q = static_cast<double>(b - a) / static_cast<double>(*(float *)(self + 0x84));
+    const double q = static_cast<double>(b - a) / static_cast<double>(progressScale);
     int value = static_cast<int>(100.0 - q);
     if (value > 100) {
         value = 100;
@@ -966,36 +944,34 @@ static void VehiclePutField(msvc6::OStream &s, uint16_t v) { s << ' ' << v << ' 
 /* 0x469610 (see CVehicle.hpp) */
 void game::simulation::CVehicle::Write(msvc6::OStream &stream)
 {
-    uint8_t *self = (uint8_t *)this;
     MovingEntity::Write(stream);
-    game::simulation::WriteObjectIds(self + VEHICLE_OFF_LIST, stream);
+    game::simulation::WriteObjectIds(&idList, stream);
 
     VehiclePutField(stream, 2u);
-    for (int off = 0x64; off <= 0x6D; ++off)
-        VehiclePutField(stream, (int)self[off]);
-    VehiclePutField(stream, *(unsigned *)(self + 0x70));
+    for (const uint8_t *p = &flags64; p <= &taskLoopStart; ++p)   /* +0x64..+0x6D */
+        VehiclePutField(stream, (int)*p);
+    VehiclePutField(stream, dword70);
     VehiclePutField(stream, GAME_VAR(uint8_t, VEHICLE_GLOBAL_WRITE_BOOL) != 0);
-    for (int off = 0x74; off <= 0x77; ++off)
-        VehiclePutField(stream, (int)self[off]);
-    for (int off = 0x78; off <= 0x80; off += 2)
-        VehiclePutField(stream, *(uint16_t *)(self + off));
+    for (const uint8_t *p = &byte74; p <= &count77; ++p)   /* +0x74..+0x77 */
+        VehiclePutField(stream, (int)*p);
+    for (const uint16_t *p = &word78; p <= &word80; ++p)   /* +0x78..+0x80 */
+        VehiclePutField(stream, *p);
 
     /* the float writes its own separators (' ' float ' ', msvc6::OStream::OutFloatBits) */
-    stream.OutFloatBits(*(uint32_t *)(self + 0x84));
-    VehiclePutField(stream, (int)self[0x45]);
+    stream.OutFloatBits(progressScale);
+    VehiclePutField(stream, (int)stepRemaining);
 
     /* the CEntityTask list: the count (signed (end - begin) / 0x18, zero without a begin), then each element through its
        virtual slot 1; the end is read again on every step, as the original does */
-    uint8_t *begin = *(uint8_t **)(self + VEHICLE_OFF_BUFFER);
-    int diff = (int)((intptr_t)*(uint8_t **)(self + 0x90) - (intptr_t)begin);
-    unsigned count = begin ? (unsigned)(diff / (int)sizeof(game::simulation::CEntityTask)) : 0u;
+    CEntityTask *begin = tasks.first;
+    unsigned count = begin ? (unsigned)(tasks.last - begin) : 0u;
     VehiclePutField(stream, count);
-    for (uint8_t *p = begin; p != *(uint8_t **)(self + 0x90); p += sizeof(game::simulation::CEntityTask)) {
-        void **vtbl = *(void ***)p;
+    for (CEntityTask *p = begin; p != tasks.last; ++p) {
+        void **vtbl = static_cast<void **>(p->vtbl);
         ((void (CC_THISCALL *)(void *, msvc6::OStream *))vtbl[1])(p, &stream);
     }
 
-    VehiclePutField(stream, *(uint16_t *)(self + 0x6E));
+    VehiclePutField(stream, flags6E);
 }
 
 void CC_THISCALL S4R_CVehicle_DestroyBase(game::simulation::CVehicle *self)
@@ -1027,7 +1003,7 @@ void game::simulation::CVehicle::AddHealthStep(uint32_t foundId)
     if (typeData == nullptr) {
         return;
     }
-    const uint32_t divisor = *(const uint32_t *)((const uint8_t *)typeData + 0x30);
+    const uint32_t divisor = typeData->maxHealth30;
     const uint32_t current = ((unsigned(CC_THISCALL *)(void *))VFUNC(this, VEHICLE_GET_HEALTH_SLOT))(this);
     if (current < divisor) {
         this->health = static_cast<uint8_t>(this->health + *reinterpret_cast<const uint8_t *>(0x00731ED8));
@@ -1048,10 +1024,10 @@ void CC_THISCALL S4R_CVehicle_AddHealthStep(game::simulation::CVehicle *self, un
    and its word0C is 0x1F. Returns that id, or 0 when no neighbour matches. */
 uint32_t game::simulation::CVehicle::FindNearbyMarkedObject()
 {
-    const uint32_t packed = *reinterpret_cast<const uint32_t *>(reinterpret_cast<const uint8_t *>(this) + 0x18);
+    const uint32_t packed = static_cast<uint32_t>(static_cast<int>(pos));
     const int32_t x = static_cast<int32_t>(packed & 0xFFFFu);
     const int32_t y = static_cast<int32_t>(packed) >> 16;
-    const uint32_t width = *reinterpret_cast<const uint32_t *>(0x006829A8);
+    const uint32_t width = static_cast<uint32_t>(game::map::Landscape::Get().Size());
     const int8_t *table = reinterpret_cast<const int8_t *>(0x005F8130);
     for (uint32_t k = 0; k < 593; ++k) {
         const int32_t dx = table[4 * k];
@@ -1061,16 +1037,16 @@ uint32_t game::simulation::CVehicle::FindNearbyMarkedObject()
         if (nx >= width || ny >= width) {
             continue;
         }
-        const uint16_t *grid = *reinterpret_cast<const uint16_t *const *>(0x00681E08);
+        const uint16_t *grid = game::map::Landscape::Get().CellWords();
         const uint32_t id = grid[width * ny + nx];
         if (id == 0) {
             continue;
         }
-        const uint8_t *obj = *reinterpret_cast<const uint8_t *const *>(0x00738A4C + 4 * id);
-        if (obj == nullptr || obj[0x0A] != 8) {
+        const game::simulation::ObjectBase *obj = game::simulation::CObjectList::Instance()[id];
+        if (obj == nullptr || obj->kind != game::simulation::ObjectKind::Building) {
             continue;
         }
-        if (*reinterpret_cast<const uint16_t *>(obj + 0x0C) == 0x1F) {
+        if (obj->buildingKind == BuildingKind::Shipyard) {
             return id;
         }
     }
@@ -1080,10 +1056,10 @@ uint32_t game::simulation::CVehicle::FindNearbyMarkedObject()
 /* 0x46E6F0 (thiscall, no arguments; ret 0): the id of the first object of a neighbour scan of the vehicle's cell. The scan walks the 465 pairs of the offset table at 0x5F8130 (dx at 4k, dy at 4k + 1, signed bytes), reads the cell word of the grid 0x681E08 (width 0x6829A8) when both coordinates are below the width, calls the cdecl helper 0x402D90 on a non-zero cell word, and returns the first id whose object has word +0x0C equal to 0x17. Else 0. What the value 0x17 means is not established. */
 uint32_t game::simulation::CVehicle::FindNearbyWord0C17()
 {
-    const uint32_t packed = *reinterpret_cast<const uint32_t *>(reinterpret_cast<const uint8_t *>(this) + 0x18);
+    const uint32_t packed = static_cast<uint32_t>(static_cast<int>(pos));
     const int32_t x = static_cast<int32_t>(packed & 0xFFFFu);
     const int32_t y = static_cast<int32_t>(packed) >> 16;
-    const uint32_t width = *reinterpret_cast<const uint32_t *>(0x006829A8);
+    const uint32_t width = static_cast<uint32_t>(game::map::Landscape::Get().Size());
     const int8_t *table = reinterpret_cast<const int8_t *>(0x005F8130);
     for (uint32_t k = 0; k < 465; ++k) {
         const int32_t dx = table[4 * k];
@@ -1093,7 +1069,7 @@ uint32_t game::simulation::CVehicle::FindNearbyWord0C17()
         if (nx >= width || ny >= width) {
             continue;
         }
-        const uint16_t *grid = *reinterpret_cast<const uint16_t *const *>(0x00681E08);
+        const uint16_t *grid = game::map::Landscape::Get().CellWords();
         const uint32_t cell = grid[width * ny + nx];
         if (cell == 0) {
             continue;
@@ -1102,8 +1078,8 @@ uint32_t game::simulation::CVehicle::FindNearbyWord0C17()
         if (id == 0) {
             continue;
         }
-        const uint8_t *obj = *reinterpret_cast<const uint8_t *const *>(0x00738A4C + 4 * id);
-        if (*reinterpret_cast<const uint16_t *>(obj + 0x0C) == 0x17) {
+        const game::simulation::ObjectBase *obj = game::simulation::CObjectList::Instance()[id];
+        if (obj->type == 0x17) {
             return id;
         }
     }
@@ -1128,15 +1104,14 @@ uint32_t CC_THISCALL S4R_CVehicle_FindNearbyMarkedObject(game::simulation::CVehi
    the object at that id has kind 0x10, else 0. The owner reference is the dword at +0x50 of the block at +0x60. */
 uint32_t game::simulation::CVehicle::FindOwnedNeighbour()
 {
-    uint8_t *self = reinterpret_cast<uint8_t *>(this);
-    if ((self[0x20] & 0x0F) == 1) {
+    if ((byte20 & 0x0F) == 1) {
         return 0;
     }
-    const uint32_t ownerRef = *reinterpret_cast<const uint32_t *>(*reinterpret_cast<uint8_t *const *>(self + 0x60) + 0x50);
-    const uint32_t packed = *reinterpret_cast<const uint32_t *>(self + 0x18);
+    const uint32_t ownerRef = typeData->ownerRef50;
+    const uint32_t packed = static_cast<uint32_t>(static_cast<int>(pos));
     const int32_t x = static_cast<int32_t>(packed & 0xFFFFu);
     const int32_t y = static_cast<int32_t>(packed) >> 16;
-    const uint32_t width = *reinterpret_cast<const uint32_t *>(0x006829A8);
+    const uint32_t width = static_cast<uint32_t>(game::map::Landscape::Get().Size());
     const int8_t *table = reinterpret_cast<const int8_t *>(0x005F8130);
     for (uint32_t k = 0; k < 91; ++k) {
         const int32_t dx = table[4 * k];
@@ -1146,7 +1121,7 @@ uint32_t game::simulation::CVehicle::FindOwnedNeighbour()
         if (nx >= width || ny >= width) {
             continue;
         }
-        const uint16_t *grid = *reinterpret_cast<const uint16_t *const *>(0x006829A4);
+        const uint16_t *grid = game::map::Landscape::Get().ObjectStore();
         const uint32_t cell = grid[width * ny + nx];
         if (cell == 0) {
             continue;
@@ -1155,7 +1130,7 @@ uint32_t game::simulation::CVehicle::FindOwnedNeighbour()
         if (id == 0) {
             continue;
         }
-        void *obj = *reinterpret_cast<void *const *>(0x00738A4C + 4 * id);
+        void *obj = game::simulation::CObjectList::Instance()[id];
         const uint32_t objRef = ((uint32_t(CC_THISCALL *)(void *))VFUNC(obj, 15))(obj);
         if (objRef != ownerRef) {
             continue;

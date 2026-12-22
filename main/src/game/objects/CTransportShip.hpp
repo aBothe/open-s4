@@ -7,6 +7,7 @@
 
 #include "msvc6.h"
 #include "game/objects/CShip.hpp"
+#include "game/objects/TransportCargo.hpp"
 
 namespace game::simulation {
 
@@ -15,7 +16,7 @@ public:
     /* 0x468E20 (thiscall, no arguments; ret 0): virtual slot 5 of CTransportShip 0x5CA698. Calls the ship step 0x467600 with this,
        then, when the state word at +0x14 has mask 0x400 set, stores the low byte of HealthFrame() at 0x732CAC. Returns 0x732C98
        (the address of a result the caller reads; its name is not known). */
-    void *StepAndSetFrame();
+    void *StepAndDraw();
 
     /* 0x467ED0 (thiscall, no arguments; ret 0; CTransportShip vtable slot 0): returns the dword of the global 0x62C30C. The
        global is unnamed; the name is a guess, as for CCart::ReadGlobal62C114. */
@@ -100,7 +101,7 @@ public:
        guarded task dispatches for the ship's id word at +0x08: when the byte +0xB4 is set and the table entry of the id at +0xAC is
        an object of kind 8, DispatchTaskKindA runs with that object's pointer (+0x58), the id and 1. When the byte +0xB5 is set, the
        same kind-8 test for the id at +0xA8 runs DispatchTaskKindA, and the test for the id at +0xAC runs DispatchTaskKindB. The
-       ids are looked up in the table at 0x738A4C; an id of 0 is skipped. Then, when the byte +0x124 is set, it is cleared and the
+       ids are looked up in CObjectList; an id of 0 is skipped. Then, when the byte +0x124 is set, it is cleared and the
        DrainIfAnyCount (0x468A40) runs. The name is a guess. */
     void DispatchPendingTasks();
 
@@ -111,12 +112,32 @@ public:
     /* 0x4688A0 (thiscall, one argument: the id; ret 4; a direct call, not a vtable slot): stores the dword at +0xAC, the
        second id of the secondary dispatch. The name is a guess. */
     void SetIdAC(uint32_t value);
+
+    uint32_t objectIdA8;   /* +0xA8: the first id of the secondary dispatch */
+    uint32_t objectIdAC;   /* +0xAC: the second id */
+    uint32_t dwordB0;      /* +0xB0: written by Write (meaning not known) */
+    uint8_t  flagB4;       /* +0xB4 */
+    uint8_t  flagB5;       /* +0xB5 */
+    uint8_t  padB6[2];
+    uint32_t dwordB8;      /* +0xB8: the load state the owner tasks set (3 and 4 stop the walk) */
+    uint8_t  kindByteBC;   /* +0xBC: the kind byte of the last step */
+    uint8_t  byteBD;       /* +0xBD: the argument of 0x43CFC0; set targets lower the owner's count (meaning not known) */
+    uint8_t  padBE[2];
+    TransportCargo cargo[8];       /* +0xC0 */
+    uint32_t dword120;     /* +0x120: written by Write; 2 is tested by HandleKindOne (meaning not known) */
+    uint8_t  byte124;      /* +0x124: set to drain the cargo at the next dispatch */
 };
+static_assert(offsetof(CTransportShip, objectIdA8) == 0xA8, "objectIdA8");
+static_assert(offsetof(CTransportShip, flagB4) == 0xB4, "flagB4");
+static_assert(offsetof(CTransportShip, dwordB8) == 0xB8, "dwordB8");
+static_assert(offsetof(CTransportShip, byteBD) == 0xBD, "byteBD");
+static_assert(offsetof(CTransportShip, dword120) == 0x120, "dword120");
+static_assert(offsetof(CTransportShip, byte124) == 0x124, "byte124");
 
 }
 
 /* the hook entries (thiscall) */
-void *CC_THISCALL S4R_CTransportShip_StepAndSetFrame(game::simulation::CTransportShip *self);
+void *CC_THISCALL S4R_CTransportShip_StepAndDraw(game::simulation::CTransportShip *self);
 uint32_t CC_THISCALL S4R_CTransportShip_ReadGlobal62C30C(game::simulation::CTransportShip *self);
 game::simulation::CTransportShip *CC_THISCALL S4R_CTransportShip_DeletingDestructor(game::simulation::CTransportShip *self, unsigned flags);
 void CC_THISCALL S4R_CTransportShip_Write(game::simulation::CTransportShip *self, msvc6::OStream *stream);

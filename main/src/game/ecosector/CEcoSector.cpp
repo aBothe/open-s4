@@ -12,6 +12,8 @@
 #include "game/objects/MovingEntity.hpp"
 #include "game/CObjectList.hpp"
 
+using game::simulation::ObjectFlags;
+
 using game::simulation::CObjectList;
 using game::ecosector::CEcoSector;
 using game::simulation::CMapObject;
@@ -32,29 +34,29 @@ int CEcoSector::FirstId(int slot) { return slotHead[slot]; }
 void CEcoSector::Push(int slot, unsigned id)
 {
     game::simulation::MovingEntity *obj = (game::simulation::MovingEntity *)game::simulation::CMapObject::Valid(id);
-    obj->previousSectorListId = 0;
+    obj->previousListId = 0;
     unsigned head = slotHead[slot];
     if (head)
-        ((game::simulation::MovingEntity *)CObjectList::Instance()[head])->previousSectorListId = (uint16_t)id;
-    obj->nextSectorListId = (uint16_t)head;
+        ((game::simulation::MovingEntity *)CObjectList::Instance()[head])->previousListId = (uint16_t)id;
+    obj->nextListId = (uint16_t)head;
     slotHead[slot] = (uint16_t)id;
-    obj->field14 = (int)((uint32_t)obj->field14 | 0x40u);
+    obj->AddFlag(ObjectFlags::InCellList);
 }
 
 /* 0x49A7E0 (ret 4) */
 void CEcoSector::Remove(unsigned id)
 {
     game::simulation::MovingEntity *obj = (game::simulation::MovingEntity *)CObjectList::Instance()[id];
-    uint16_t prev = obj->previousSectorListId, next = obj->nextSectorListId;
+    uint16_t prev = obj->previousListId, next = obj->nextListId;
     if (prev)
-        ((game::simulation::MovingEntity *)CObjectList::Instance()[prev])->nextSectorListId = next;
+        ((game::simulation::MovingEntity *)CObjectList::Instance()[prev])->nextListId = next;
     else
-        slotHead[obj->word0C] = next;
+        slotHead[obj->type] = next;
     if (next)
-        ((game::simulation::MovingEntity *)CObjectList::Instance()[next])->previousSectorListId = prev;
-    obj->nextSectorListId = 0;
-    obj->previousSectorListId = 0;
-    obj->field14 = (int)((uint32_t)obj->field14 & ~0x40u);
+        ((game::simulation::MovingEntity *)CObjectList::Instance()[next])->previousListId = prev;
+    obj->nextListId = 0;
+    obj->previousListId = 0;
+    obj->RemoveFlag(ObjectFlags::InCellList);
 }
 
 /* 0x49DA10 (ret 8): the stock word of the kind gets the amount; a sum below zero is stored as 0 (the sign of the 32-bit sum).
@@ -71,8 +73,7 @@ void CEcoSector::AddStock(int kind, int amount)
 /* 0x49A900 (thiscall, one argument: the index, ret 4): Word24. The word of the index in the table at +0x24, zero-extended. */
 uint32_t CEcoSector::Word24(int index)
 {
-    const uint16_t *words = reinterpret_cast<const uint16_t *>(reinterpret_cast<const uint8_t *>(this) + 0x24);
-    return words[index];
+    return words24[index];
 }
 
 uint32_t CC_THISCALL S4R_CEcoSector_Word24(CEcoSector *self, int index)
@@ -82,16 +83,15 @@ uint32_t CC_THISCALL S4R_CEcoSector_Word24(CEcoSector *self, int index)
 
 /* 0x49A910 (thiscall, two arguments: the index and the amount; ret 8): the word of the index in the table at +0x24 gets the
    amount. A sum below zero is stored as 0 (the sign of the 32-bit sum), a sum above 0xFFFF as 0xFFFF (the original's signed
-   compare with 0xFFFF). The table has no named field yet; the constructor zero-fills it (CEcoSector_Ctor.cpp, a024). */
+   compare with 0xFFFF). The constructor zero-fills the table (words24). */
 void CEcoSector::AddToWord24(int index, int amount)
 {
-    uint16_t *words = reinterpret_cast<uint16_t *>(reinterpret_cast<uint8_t *>(this) + 0x24);
-    int sum = (int)words[index] + amount;
+    int sum = (int)words24[index] + amount;
     if (sum < 0)
         sum = 0;
     else if (sum > 0xFFFF)
         sum = 0xFFFF;
-    words[index] = (uint16_t)sum;
+    words24[index] = (uint16_t)sum;
 }
 
 /* 0x49C2C0 (thiscall, one argument: the key, ret 4): KeyValueByte. The table at 0x64FFE0 (8-byte entries, key then value; the
@@ -113,7 +113,7 @@ int32_t CEcoSector::KeyValueByte(uint32_t key)
     const int32_t slot = static_cast<int32_t>(table[index * 2 + 1]);
     if (slot == -1)
         return 0;
-    return static_cast<int8_t>(reinterpret_cast<const uint8_t *>(this)[0x2A9 + slot]);
+    return bytes2A9[slot];
 }
 
 int32_t CC_THISCALL S4R_CEcoSector_KeyValueByte(CEcoSector *self, uint32_t key)
@@ -166,9 +166,9 @@ int32_t CEcoSector::KeyedSectorByte(uint32_t key, int32_t value)
     if (slot == -1)
         return static_cast<int32_t>(lastKey);
     const uint32_t word = reinterpret_cast<const uint32_t *>(0x0072CDD8)[67 * static_cast<uint32_t>(owner) + table[index * 2]];
-    uint8_t *const byteSlot = reinterpret_cast<uint8_t *>(this) + 0x2A4 + slot;
-    const int32_t result = ClampStep(word, static_cast<int8_t>(*byteSlot), value);
-    *byteSlot = static_cast<uint8_t>(result);
+    int8_t *const byteSlot = bytes2A4 + slot;
+    const int32_t result = ClampStep(word, *byteSlot, value);
+    *byteSlot = static_cast<int8_t>(result);
     return result;
 }
 
@@ -202,9 +202,9 @@ int32_t CEcoSector::KeyValueStep(uint32_t key, int32_t value)
     if (slot == -1)
         return static_cast<int32_t>(lastKey);
     const uint32_t word = Word24(static_cast<int>(key));
-    uint8_t *const byteSlot = reinterpret_cast<uint8_t *>(this) + 0x2A9 + slot;
-    const int32_t result = ClampStep(word, static_cast<int8_t>(*byteSlot), value);
-    *byteSlot = static_cast<uint8_t>(result);
+    int8_t *const byteSlot = bytes2A9 + slot;
+    const int32_t result = ClampStep(word, *byteSlot, value);
+    *byteSlot = static_cast<int8_t>(result);
     return result;
 }
 

@@ -9,7 +9,6 @@
 /*
  * CHJBMgr.cpp - CHJBMgr (0x72C408): the "!hjb" cheat of a game and the check of its data file
  */
-#include "game/PlayerTable.hpp"
 #include "s4.h"
 #include "resources/CGfxManager.hpp"
 #include "io/CFile.hpp"
@@ -19,16 +18,14 @@ using io::CFile;
 using msvc6::CatchAllFrame;
 #include "game/CHJBMgr.hpp"
 #include "util/Adler32.hpp"
+#include "game/CPlayerManager.hpp"
 using game::simulation::CHJBMgr;
 
-#define g_numPlayers   GAME_VAR(int, 0x007D207C)
 #define g_hjbEnabled   GAME_VAR(int, 0x00629BC4) /* -1 not yet asked, else 0 / 1 */
 #define g_hjb629BC8    GAME_VAR(int, 0x00629BC8) /* -1 after Reset, 0 after Activate */
 #define g_cheatsAllowed GAME_VAR(int, 0x00629BC0) /* 1 / -1 after Validate, 0 off */
 #define g_hjbActive    GAME_VAR(int, 0x0072C41C) /* the player the cheat is on for, 0 none */
 #define g_flagA329F5   GAME_VAR(uint8_t, 0x00A329F5)
-#define g_pFileSystem  GAME_VAR(void *, 0x0065380C)
-#define PLAYER_TYPE(p) (*(int *)(0x007D19B8 + 0x30 * (p) + 0x20))
 #define FUN_0057c880_NetGame_Send ((void (CC_THISCALL *)(void *, int, int, int, int))0x0057C880)
 
 static_assert(offsetof(CHJBMgr, votes) == 8, "CHJBMgr layout");
@@ -89,9 +86,9 @@ void CHJBMgr::Ask(int player)
         return;
     __builtin_memset(votes, 0, sizeof votes);
     asker           = player;
-    int local       = ::game::PlayerTable::Get().LocalPlayer();
+    int local       = ::game::CPlayerManager::LocalPlayer();
     bool enabled    = Enabled();
-    FUN_0057c880_NetGame_Send(g_pNetGame, 0x13BC, enabled ? 1 : 0, 0, local);
+    FUN_0057c880_NetGame_Send(game::net::CNetGame::Current(), 0x13BC, enabled ? 1 : 0, 0, local);
 }
 
 /* 0x44E130 (ret 4) */
@@ -111,8 +108,8 @@ void CHJBMgr::Answer(int player, bool yes)
         return;
     if (yes) {
         votes[player] = 1;
-        for (int p = 1; p <= g_numPlayers; p++) {
-            if (!votes[p] && PLAYER_TYPE(p) != 2 && PLAYER_TYPE(p) != 3)
+        for (int p = 1; p <= game::CPlayerManager::NumPlayers(); p++) {
+            if (!votes[p] && game::CPlayerManager::Info(p).type != 2 && game::CPlayerManager::Info(p).type != 3)
                 return;
         }
         CTextMsgHandler::ShowText("Attention! Beware of HJB...", g_hjbActive - 1, 0, 0, 1);

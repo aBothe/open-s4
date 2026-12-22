@@ -38,6 +38,7 @@ void CC_CDECL S4R_CTiling_SetVtableOnly()
 #include "game/map/CFogging.hpp"
 #include "game/map/CTilingBlock.hpp"
 #include "game/movement/ship/CShipRegistry.hpp"
+#include "game/ecosector/CEcoSectorManager.hpp"
 
 namespace game::map {
 
@@ -73,9 +74,9 @@ uint32_t CTiling::PositionOfEcoSector(int32_t ecoSector)
     /* the cached record: its index is the EcoSectorRecordCache entry of the id, used when it lies in 10 .. 0x7FFE */
     const uint32_t cached = EcoSectorRecordCache::At(id).Index();
     if (cached - 10 <= 0x7FF4) {
-        const uintptr_t record = 0x009040F8 + static_cast<uintptr_t>(cached) * 20;
-        if (GAME_VAR(uint32_t, record) < 0xFFFFFFFD && GAME_VAR(uint16_t, record + 6) == id) {
-            return GAME_VAR(uint32_t, record + 8);
+        const TileRecord &record = TileRecord::At(cached);
+        if (record.Flags() < 0xFFFFFFFD && record.EcoSector() == id) {
+            return static_cast<uint32_t>(static_cast<int>(record.Position()));
         }
     }
 
@@ -88,27 +89,27 @@ uint32_t CTiling::PositionOfEcoSector(int32_t ecoSector)
     }
 
     for (int32_t r = cursor; r <= count; ++r) {
-        const uintptr_t record = 0x009040F8 + static_cast<uintptr_t>(static_cast<uint32_t>(r)) * 20;
-        if (GAME_VAR(uint32_t, record) < 0xFFFFFFFD) {
-            const uint32_t key = GAME_VAR(uint16_t, record + 6);
+        const TileRecord &record = TileRecord::At(static_cast<uint32_t>(r));
+        if (record.Flags() < 0xFFFFFFFD) {
+            const uint32_t key = record.EcoSector();
             if (static_cast<int32_t>(key) > 0) {
                 EcoSectorRecordCache::At(key).SetIndex(static_cast<uint16_t>(r));
                 if (key == id) {
                     EcoSectorRecordCache::SetCursor(r);
-                    return GAME_VAR(uint32_t, record + 8);
+                    return static_cast<uint32_t>(static_cast<int>(record.Position()));
                 }
             }
         }
     }
     for (int32_t r = 10; r <= cursor; ++r) {
-        const uintptr_t record = 0x009040F8 + static_cast<uintptr_t>(static_cast<uint32_t>(r)) * 20;
-        if (GAME_VAR(uint32_t, record) < 0xFFFFFFFD) {
-            const uint32_t key = GAME_VAR(uint16_t, record + 6);
+        const TileRecord &record = TileRecord::At(static_cast<uint32_t>(r));
+        if (record.Flags() < 0xFFFFFFFD) {
+            const uint32_t key = record.EcoSector();
             if (static_cast<int32_t>(key) > 0) {
                 EcoSectorRecordCache::At(key).SetIndex(static_cast<uint16_t>(r));
                 if (key == id) {
                     EcoSectorRecordCache::SetCursor(r);
-                    return GAME_VAR(uint32_t, record + 8);
+                    return static_cast<uint32_t>(static_cast<int>(record.Position()));
                 }
             }
         }
@@ -157,7 +158,7 @@ uint32_t game::map::CTiling::SectorOfEcoSector(int32_t ecoSector)
     if (!PositionOfEcoSectorXY(ecoSector, &x, &y))
         return 0;
     const int32_t width = game::map::Landscape::Get().Size();
-    const uint16_t *cellWords = *reinterpret_cast<const uint16_t *const *>(0x00681DFC);
+    const uint16_t *cellWords = game::map::Landscape::Get().TileIds();
     const uint16_t cellWord = cellWords[y * width + x];
     return TileRecord::At(cellWord).Sector();
 }
@@ -642,7 +643,7 @@ void game::map::CTiling::RebuildSectors(uint8_t useManager)
         if (ecoSector == 0 && owner != 0) {
             uint32_t id = 0;
             if (useManager != 0) {
-                id = static_cast<uint32_t>(((int (CC_THISCALL *)(void *, int))0x004A09C0)(reinterpret_cast<void *>(0x00779890), static_cast<int>(owner)));
+                id = static_cast<uint32_t>(((int (CC_THISCALL *)(void *, int))0x004A09C0)(&game::ecosector::CEcoSectorManager::Instance(), static_cast<int>(owner)));
             } else {
                 GAME_VAR(uint32_t, kNextEcoSectorId) += 1;
                 id = GAME_VAR(uint32_t, kNextEcoSectorId);
@@ -678,7 +679,7 @@ void game::map::CTiling::CountSectors(uint8_t withEcoSectors)
         }
         EcoSectorCells::At(ecoSector).AddCell();
         if (withEcoSectors != 0) {
-            ((void (CC_THISCALL *)(void *, int, int, int))0x004A09E0)(reinterpret_cast<void *>(0x00779890), static_cast<int>(i), 0, static_cast<int>(ecoSector));
+            ((void (CC_THISCALL *)(void *, int, int, int))0x004A09E0)(&game::ecosector::CEcoSectorManager::Instance(), static_cast<int>(i), 0, static_cast<int>(ecoSector));
         }
     }
 }
@@ -730,31 +731,31 @@ void CC_CDECL S4R_CTiling_RebuildFreeList()
 void game::map::CTiling::LinkTile(int32_t tile)
 {
     const uint32_t i = static_cast<uint32_t>(tile);
-    const uintptr_t rec = 0x009040F8u + 20u * i;
-    const int32_t key = static_cast<int32_t>(GAME_VAR(uint32_t, (kTileRecords + 8) + 20u * i));
+    TileRecord &rec = TileRecord::At(i);
+    const int32_t key = static_cast<int32_t>(static_cast<int>(rec.Position()));
     const uint32_t cell = BlockIndex::Of(MapPosition(key)).Index();
     uint16_t *const cellWord = reinterpret_cast<uint16_t *>(kBlockTileChains + 4u * cell);
     const uint16_t head = cellWord[0];
     if (head == 0) {
         cellWord[0] = static_cast<uint16_t>(i);
         cellWord[1] = static_cast<uint16_t>(i);
-        *reinterpret_cast<uint16_t *>(rec + 0xC) = 0;
-        *reinterpret_cast<uint16_t *>(rec + 0xE) = 0;
+        rec.SetPrevId(0);
+        rec.SetNextId(0);
         return;
     }
     if (cellWord[1] == 0) {
         cellWord[1] = head;
     }
-    if (GAME_VAR(uint32_t, static_cast<uintptr_t>(rec)) & 0x08000000u) {
+    if (rec.Flags() & 0x08000000u) {
         const uint16_t tail = cellWord[1];
-        *reinterpret_cast<uint16_t *>(kTileRecords + 20u * tail + 0xE) = static_cast<uint16_t>(i);
-        *reinterpret_cast<uint16_t *>(rec + 0xE) = 0;
-        *reinterpret_cast<uint16_t *>(rec + 0xC) = tail;
+        TileRecord::At(tail).SetNextId(static_cast<uint16_t>(i));
+        rec.SetNextId(0);
+        rec.SetPrevId(tail);
         cellWord[1] = static_cast<uint16_t>(i);
     } else {
-        *reinterpret_cast<uint16_t *>(kTileRecords + 20u * head + 0xC) = static_cast<uint16_t>(i);
-        *reinterpret_cast<uint16_t *>(rec + 0xC) = 0;
-        *reinterpret_cast<uint16_t *>(rec + 0xE) = head;
+        TileRecord::At(head).SetPrevId(static_cast<uint16_t>(i));
+        rec.SetPrevId(0);
+        rec.SetNextId(head);
         cellWord[0] = static_cast<uint16_t>(i);
     }
 }
@@ -769,21 +770,21 @@ void CC_CDECL S4R_CTiling_LinkTile(uint32_t tile)
 void game::map::CTiling::UnlinkTile(int32_t tile)
 {
     const uint32_t i = static_cast<uint32_t>(tile);
-    const uintptr_t rec = 0x009040F8u + 20u * i;
-    const int32_t key = static_cast<int32_t>(GAME_VAR(uint32_t, (kTileRecords + 8) + 20u * i));
+    TileRecord &rec = TileRecord::At(i);
+    const int32_t key = static_cast<int32_t>(static_cast<int>(rec.Position()));
     const uint32_t cell = BlockIndex::Of(MapPosition(key)).Index();
     uint16_t *const cellWord = reinterpret_cast<uint16_t *>(kBlockTileChains + 4u * cell);
-    const uint16_t prev = *reinterpret_cast<uint16_t *>(rec + 0xC);
-    const uint16_t next = *reinterpret_cast<uint16_t *>(rec + 0xE);
+    const uint16_t prev = rec.PrevId();
+    const uint16_t next = rec.NextId();
     if (prev == 0) {
         cellWord[0] = next;
     } else {
-        *reinterpret_cast<uint16_t *>(kTileRecords + 20u * prev + 0xE) = next;
+        TileRecord::At(prev).SetNextId(next);
     }
     if (next == 0) {
         cellWord[1] = prev;
     } else {
-        *reinterpret_cast<uint16_t *>(kTileRecords + 20u * next + 0xC) = prev;
+        TileRecord::At(next).SetPrevId(prev);
     }
 }
 
@@ -965,7 +966,7 @@ uint32_t CC_CDECL S4R_CTiling_BlockOwners(int32_t x, int32_t y)
    (0x832829), which read the owner bytes of the neighbours. The count of blocks per side is the map size shifted by 4. */
 void game::map::CTiling::RebuildBlockTables()
 {
-    const int32_t blocks = GAME_VAR(int32_t, 0x006829A8u) >> 4;
+    const int32_t blocks = game::map::Landscape::Get().Size() >> 4;
     for (uint32_t i = 0; i < 0x840u; ++i) {
         GAME_VAR(uint32_t, 0x008327A8u + 4u * i) = 0;
     }

@@ -962,7 +962,7 @@ void CAIDarkTribe::RequestManakopterHall()
         return;
 
     const uint8_t *record = kPlayerRecords[p * 95];
-    const uint32_t tick = static_cast<uint32_t>(game::CGameClock::Tick());
+    const uint32_t tick = static_cast<uint32_t>(game::CGameClock::Instance().GetTick());
     const uint32_t delta = tick - kHallOrigin[p];
     /* the unsigned division by 14 as the original computes it: a multiply by 1/7 and a shift */
     const uint32_t hi = static_cast<uint32_t>((static_cast<uint64_t>(delta) * 0x24924925u) >> 32);

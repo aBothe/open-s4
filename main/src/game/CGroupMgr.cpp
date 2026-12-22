@@ -2,6 +2,9 @@
 #include "s4.h"
 #include "game/CGroupMgr.hpp"
 #include "io/stream/CMemStream.hpp"
+#include "game/CObjectList.hpp"
+
+using game::simulation::SettlerKind;
 
 /* the entries are 204 bytes (0xCC) apart from +0x68 */
 int32_t CGroupMgr::ValueAt68(uint32_t a, uint32_t b)
@@ -94,11 +97,11 @@ void CGroupMgr::Save(CGroupMgr *group, io::stream::CMemStream *ar)
 
 bool CGroupMgr::AddWord(uint32_t group, uint32_t index, uint32_t kind)
 {
-    void *const *tables = reinterpret_cast<void *const *>(0x00738A4C);
-    uint8_t *table = reinterpret_cast<uint8_t *>(tables[kind]);
+    game::simulation::CObjectList &objects = game::simulation::CObjectList::Instance();
+    game::simulation::ObjectBase *table = objects[kind];
     if (table == nullptr)
         return false;
-    if ((static_cast<uint32_t>(table[0x20]) >> 4) != group)
+    if (table->OwnerPlayer() != group)
         return false;
     uint32_t bit = 1u << index;
     typedef uint32_t(CC_THISCALL * MaskFn)(void *);
@@ -115,7 +118,7 @@ bool CGroupMgr::AddWord(uint32_t group, uint32_t index, uint32_t kind)
     if (*count >= 0x64)
         return false;
 
-    bool special = *reinterpret_cast<uint16_t *>(table + 0xC) == 0x2C && (table[0xA] & 1) != 0;
+    bool special = table->settlerKind == SettlerKind::Squadleader && (static_cast<uint8_t>(table->kind) & 1) != 0;
     if (!special) {
         uint32_t result = reinterpret_cast<ResultFn>(VFUNC(table, 23))(table, bit);
         if ((bit & result) == 0)
@@ -130,7 +133,7 @@ bool CGroupMgr::AddWord(uint32_t group, uint32_t index, uint32_t kind)
         int32_t words = *count;
         for (int32_t i = 0; i < words; ++i) {
             uint16_t word = *reinterpret_cast<uint16_t *>(entry + 4 + 2 * i);
-            void *other = tables[word];
+            void *other = objects[word];
             if (other != nullptr)
                 reinterpret_cast<VoidFn>(VFUNC(other, 23))(other, 0x800);
         }
@@ -145,11 +148,11 @@ bool CGroupMgr::AddWord(uint32_t group, uint32_t index, uint32_t kind)
 
 bool CGroupMgr::RemoveWord(uint32_t group, uint32_t index, uint32_t kind)
 {
-    void *const *tables = reinterpret_cast<void *const *>(0x00738A4C);
-    uint8_t *table = reinterpret_cast<uint8_t *>(tables[kind]);
+    game::simulation::CObjectList &objects = game::simulation::CObjectList::Instance();
+    game::simulation::ObjectBase *table = objects[kind];
     if (table == nullptr)
         return false;
-    if ((static_cast<uint32_t>(table[0x20]) >> 4) != group)
+    if (table->OwnerPlayer() != group)
         return false;
     uint32_t bit = 1u << index;
     typedef uint32_t(CC_THISCALL * MaskFn)(void *);
@@ -178,7 +181,7 @@ bool CGroupMgr::RemoveWord(uint32_t group, uint32_t index, uint32_t kind)
         }
     }
 
-    bool special = *reinterpret_cast<uint16_t *>(table + 0xC) == 0x2C && (table[0xA] & 1) != 0;
+    bool special = table->settlerKind == SettlerKind::Squadleader && (static_cast<uint8_t>(table->kind) & 1) != 0;
     if (!special) {
         typedef void(CC_THISCALL * SlotFn)(void *, uint32_t);
         reinterpret_cast<SlotFn>(VFUNC(table, 24))(table, bit);
@@ -190,7 +193,7 @@ bool CGroupMgr::RemoveWord(uint32_t group, uint32_t index, uint32_t kind)
     int32_t n = *count;
     for (int32_t i = 0; i < n; ++i) {
         uint16_t word = *reinterpret_cast<uint16_t *>(entry + 4 + 2 * i);
-        void *other = tables[word];
+        void *other = objects[word];
         if (other != nullptr)
             reinterpret_cast<EndFn>(VFUNC(other, 24))(other, 0x800);
     }
@@ -199,11 +202,11 @@ bool CGroupMgr::RemoveWord(uint32_t group, uint32_t index, uint32_t kind)
 
 void CGroupMgr::ProcessTable(uint32_t kind)
 {
-    void *const *tables = reinterpret_cast<void *const *>(0x00738A4C);
-    uint8_t *table = reinterpret_cast<uint8_t *>(tables[kind]);
+    game::simulation::CObjectList &objects = game::simulation::CObjectList::Instance();
+    game::simulation::ObjectBase *table = objects[kind];
     if (table == nullptr)
         return;
-    uint32_t group = table[0x20] >> 4;
+    uint32_t group = table->OwnerPlayer();
     typedef uint32_t(CC_THISCALL * MaskFn)(void *);
     uint32_t mask = reinterpret_cast<MaskFn>(VFUNC(table, 21))(table);
     typedef void(CC_THISCALL * SlotFn)(CGroupMgr *, uint32_t, uint32_t, uint32_t);

@@ -2,55 +2,62 @@
  * @file CAINormalSectorAI_CollectSectorObjects.cpp
  * @brief CAINormalSectorAI::CollectSectorObjects (0x512530, thiscall, no arguments; namespace game::ai::sectors).
  */
+#include "game/objects/CBuilding.hpp"
+#include "game/CObjectList.hpp"
 #include "s4.h"
 #include "game/ai/sectors/CAINormalSectorAI.hpp"
 #include "game/ai/sectors/CAIKeyedRecordList.hpp"
 #include "game/ai/CBuildingKindCursor.hpp"
+#include "game/map/Landscape.hpp"
+#include "game/CPlayerManager.hpp"
+
+using game::simulation::ObjectFlags;
+using game::simulation::ClassValue;
 
 namespace game::ai::sectors {
 
 namespace {
 
-/* the object of an id (the table 0x738A4C) */
-const uint8_t *ObjectOfId(uint32_t id)
+/* the object of an id (CObjectList) */
+const game::simulation::ObjectBase *ObjectOfId(uint32_t id)
 {
-    return *reinterpret_cast<const uint8_t *const *>(0x00738A4C + 4 * id);
+    return game::simulation::CObjectList::Instance()[id];
 }
 
 /* 0x508360 for the type 0xC: the object has type 0xC and one of the flags 0x3000000 */
 bool IsKindTwelveFlagged(uint32_t id)
 {
-    const uint8_t *obj = ObjectOfId(id);
+    const game::simulation::ObjectBase *obj = ObjectOfId(id);
     if (obj == nullptr)
         return false;
-    const uint32_t flags = *reinterpret_cast<const uint32_t *>(obj + 0x14);
-    return (flags & 0xFu) == 0xCu && (flags & 0x3000000u) != 0;
+    const ObjectFlags flags = obj->flags;
+    return (flags & ObjectFlags::ClassMask) == ClassValue(0xCu) && Any(flags & (ObjectFlags::Bit24 | ObjectFlags::Bit25));
 }
 
 /* 0x508310: the flag 0x2000000 of the object (bit 25) */
 bool HasFlag25(uint32_t id)
 {
-    const uint8_t *obj = ObjectOfId(id);
-    return obj != nullptr && ((*reinterpret_cast<const uint32_t *>(obj + 0x14) >> 0x19) & 1u) != 0;
+    const game::simulation::ObjectBase *obj = ObjectOfId(id);
+    return obj != nullptr && obj->HasFlag(ObjectFlags::Bit25);
 }
 
 /* 0x5083A0: the owner group of the object (the high nibble of the byte at +0x20) */
 uint32_t OwnerGroupOf(uint32_t id)
 {
-    return static_cast<uint32_t>(ObjectOfId(id)[0x20]) >> 4;
+    return ObjectOfId(id)->OwnerPlayer();
 }
 
 /* 0x512530 uses the cell of the object's packed position (+0x4C: row in the high word) and the sector of that cell's tile record */
 uint32_t SectorOfObjectCell(uint32_t id)
 {
-    const uint32_t pos = *reinterpret_cast<const uint32_t *>(ObjectOfId(id) + 0x4C);
+    const uint32_t pos = static_cast<uint32_t>(static_cast<const game::simulation::CBuilding *>(ObjectOfId(id))->point4C);
     const int32_t row = static_cast<int32_t>(pos) >> 16;
     const int32_t col = static_cast<int32_t>(pos & 0xFFFFu);
-    const int32_t width = *reinterpret_cast<const int32_t *>(0x006829A8);
+    const int32_t width = game::map::Landscape::Get().Size();
     const uint32_t cell = static_cast<uint32_t>(row * width + col);
-    const uint16_t *tileA = *reinterpret_cast<const uint16_t *const *>(0x009A4124);
+    const uint16_t *tileA = game::map::Landscape::Get().TerritoryIndex();
     const uint32_t rec = tileA[cell];
-    return *reinterpret_cast<const uint32_t *>(0x009040FC + 20 * rec) & 0xFFFFu;
+    return game::map::TileRecord::At(rec).Sector();
 }
 
 } /* namespace */
@@ -68,7 +75,7 @@ void CAINormalSectorAI::CollectSectorObjects()
     auto *list420 = reinterpret_cast<CAIKeyedRecordList *>(const_cast<uint8_t *>(self) + kPart420);
     auto *list5AC = reinterpret_cast<CAIKeyedRecordList *>(const_cast<uint8_t *>(self) + kPart5AC);
     auto *list738 = reinterpret_cast<CAIKeyedRecordList *>(const_cast<uint8_t *>(self) + kPart738);
-    const uint32_t *teams = reinterpret_cast<const uint32_t *>(0x008076DC);
+    const uint32_t *teams = reinterpret_cast<const uint32_t *>(&game::CPlayerManager::Team(0));
 
     uint32_t cur = 0;
     const uint32_t key = *reinterpret_cast<const uint32_t *>(self + 0xD8C);

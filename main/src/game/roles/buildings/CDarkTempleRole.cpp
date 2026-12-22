@@ -13,11 +13,11 @@
 #include "game/roles/buildings/BuildingConstants.hpp"
 #include "game/objects/ObjectBase.hpp"
 #include "game/objects/CBuilding.hpp"
+#include "resources/CGfxManager.hpp"
 
 /* game globals and original functions */
 #define DARK_TYPE_ID        GAME_VAR(int, 0x00628AA4)   /* the role's type id (slot 0) */
 #define DARK_KIND           0x12                        /* the kind number (slot 28), a guess */
-#define DARK_GFX()          static_cast<::resources::CGfxManager *>(GAME_VAR(void *, 0x00A32A1C))  /* the graphics manager */
 
 namespace game {
 namespace roles {
@@ -79,9 +79,7 @@ void CDarkTempleRole::Dump(msvc6::OStream &stream)
    its word +0x0C and the value 1. The out block's layout is not named yet. */
 void CDarkTempleRole::Slot5(game::simulation::ObjectBase *obj, uintptr_t *out)
 {
-    void **vt = *reinterpret_cast<void ***>(this);
-    ((void (CC_THISCALL *)(void *, void *))vt[4])(this, obj);
-    GetBuildingImage(DARK_GFX(), out, obj->byte20 & 0xF, obj->word0C, 1, &jobs[0]);
+    DrawBuilding(obj, out);
 }
 
 /* 0x42EC30 (thiscall, one argument: the building; ret 4): virtual slot 7. The index t = 83 * (byte20 & 0xF) + word0C; the entry is
@@ -89,7 +87,7 @@ void CDarkTempleRole::Slot5(game::simulation::ObjectBase *obj, uintptr_t *out)
 void CDarkTempleRole::SetTypeEntry(game::simulation::CBuilding *building)
 {
     uint32_t low = building->byte20 & 0xF;
-    uint32_t index = low * 83u + building->word0C;
+    uint32_t index = low * 83u + building->type;
     typeEntry = BuildingTypeEntry(index);
 
     uint32_t point = static_cast<uint32_t>(building->point48);
@@ -239,7 +237,7 @@ void game::roles::buildings::CDarkTempleRole::Slot6(game::simulation::ObjectBase
 {
     ((void (CC_THISCALL *)(void *, void *))0x0042A160)(this, obj);
     byte1D = 1;
-    const uint32_t first = *reinterpret_cast<const uint32_t *>(reinterpret_cast<const uint8_t *>(obj) + 0x48);
+    const uint32_t first = static_cast<uint32_t>(static_cast<game::simulation::CBuilding *>(obj)->point48);
     typeKey = first + 0x10001u;
     for (int i = 0; i < 6; ++i)
         counters[i] = 0;

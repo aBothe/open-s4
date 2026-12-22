@@ -1,9 +1,10 @@
-/* game/ai/AIObjectTable.hpp - the AI's object table by id (0x738A4C, a pointer per id; id 0 is none). The position
+/* game/ai/AIObjectTable.hpp - the AI's lookups in CObjectList (a pointer per id; id 0 is none). The position
    of an object (MapPosition) is the dword at its +0x18 (x in the low word, y in the high word, whole cells). Original: 0x5082E0 (cdecl, one id).
    Namespace game::ai. */
 #ifndef S4R_AIOBJECTTABLE_HPP
 #define S4R_AIOBJECTTABLE_HPP
 
+#include "game/objects/ObjectFlags.hpp"
 #include "msvc6.h"
 #include "game/map/MapPosition.hpp"
 #include "game/ai/taskforce/CAITaskForceMember.hpp"
@@ -28,7 +29,7 @@ uint32_t BuildingWord2AOrZero(uint32_t id);
    field14 (+0x14) is the kind and field14 has bit 0x3000000 (bit 24 or 25) set */
 bool ObjectKindNibbleFlagged(uint32_t id, uint32_t kind);
 /* 0x508390 (cdecl, one id, plain ret): field14 (+0x14) of the object; no check of the object pointer (see BUGS.md) */
-uint32_t ObjectField14(uint32_t id);
+game::simulation::ObjectFlags ObjectField14(uint32_t id);
 /* 0x5082F0 (cdecl, one id, plain ret): true when the object exists and field14 (+0x14) has bit 24 or 25 set (the id is an entry) */
 bool ObjectFlag24Or25(uint32_t id);
 /* 0x508310 (cdecl, one id, plain ret): bit 25 of field14 (+0x14) of the object; false for no object */

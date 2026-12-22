@@ -18,7 +18,7 @@ public:
     uint32_t kindLimit; /* +0x20: the last kind index; Next advances the player cursor past it */
 
     /* 0x50C370 (thiscall, no arguments; ret 0): Next. Walks the building chain of the found object (the next id is the word at +0x2A
-       of the object, from the table at 0x738A4C), skipping objects whose dword at +0x14 has 0x4000000 set. When the chain is done,
+       of the object, from CObjectList), skipping objects whose dword at +0x14 has 0x4000000 set. When the chain is done,
        the kind value goes up by one (FirstObject for each kind); past kindLimit the player cursor advances (Advance) and the kind
        value restarts at kind. Returns the found object id, or 0 when the cursor is done. */
     uint32_t Next();

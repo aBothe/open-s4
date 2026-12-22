@@ -27,6 +27,12 @@ public:
        is at a fixed address. */
     void Construct();
 
+    /* 0x457620 (cdecl, the record and the flag byte, ret 0; returns eax): the command the logic table runs for this record. Calls slot 0
+       (Reset), then fills the record from the cursor object (0x458000) when it belongs to the local player: a loop over five keys
+       (0x30, 0x32, 0x31, 0x2E, 0x2F) of 0x18-byte blocks, and the flag bytes of the blocks. Sends the event 0x25C (flag set) or 0x25A with
+       the record as lParam. The SEH frame of the original is not reproduced. */
+    static uint32_t Command(CSettlerProductionInfo *record, uint32_t flag);
+
     /* +0x04: the first data dword, cleared by the constructor (named after that write; its meaning is not known). */
     uint32_t firstDword;
     /* +0x08: the rest of the record, not decoded yet. */
@@ -42,5 +48,6 @@ static_assert(offsetof(CSettlerProductionInfo, reserved) == 0x08, "CSettlerProdu
 /* Hook entry points: the constructor (0x004A9160, no arguments) and the slot-1 size function (0x004A9180). */
 void CC_CDECL S4R_CSettlerProductionInfo_Construct();
 uint32_t CC_THISCALL S4R_CSettlerProductionInfo_GetSize(game::info::CSettlerProductionInfo *self);
+uint32_t CC_CDECL S4R_CSettlerProductionInfo_Command457620(game::info::CSettlerProductionInfo *record, uint32_t flag); /* 0x457620 */
 
 #endif

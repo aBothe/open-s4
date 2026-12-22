@@ -15,6 +15,8 @@
 #include "game/objects/ObjectBase.hpp"
 #include "util/SoldierWatch.hpp"
 
+using game::simulation::SettlerKind;
+
 /* the record table: 100-byte records, one per warrior state (Init indexes it with state * 100) */
 #define WARRIOR_RECORD_TABLE    0x00778A68
 #define WARRIOR_RECORD_SIZE     100
@@ -41,13 +43,14 @@ const uint32_t kCaseState[6] = { 0xF, 0x10, 0x11, 0x13, 0x12, 0x14 };
 /* 0x47B320 (thiscall, no arguments; ret 0; returns this) */
 CWarriorBehavior *CWarriorBehavior::Construct()
 {
-    char *s = reinterpret_cast<char *>(this);
-    *(uint32_t *)(s + 0x08) = 0;
-    *(uint32_t *)(s + 0x0C) = 0;
-    *(uint32_t *)(s + 0x10) = 0;
-    *(uint32_t *)(s + 0x14) = 0;
-    *(void **)(s + 0x04) = (void *)WARRIOR_RECORD_TABLE;
-    *(void **)s = (void *)WARRIOR_BEHAVIOR_VTABLE;
+    mode = 0;
+    pad09 = 0;
+    word0A = 0;
+    target = 0;
+    flags = 0;
+    field14 = 0;
+    record = reinterpret_cast<uint8_t *>(WARRIOR_RECORD_TABLE);
+    vtable = reinterpret_cast<void *>(WARRIOR_BEHAVIOR_VTABLE);
     return this;
 }
 
@@ -66,10 +69,10 @@ CWarriorBehavior *CWarriorBehavior::Construct()
 void CWarriorBehavior::Init(game::simulation::ObjectBase *obj, int target, unsigned flags)
 {
     util::SoldierWatchRegister(obj); /* TEST ONLY: debug watch, active only with S4REBUILD_WATCH=1 */
-    unsigned state = static_cast<unsigned>(obj->field14) & 0xF;
-    unsigned kind = obj->word0C;
-    if (state == 4 || kind == 0x2E) {
-        unsigned k = kind - 0x23;
+    unsigned state = obj->FlagClass();
+    unsigned kind = obj->type;
+    if (state == 4 || kind == static_cast<unsigned>(SettlerKind::Saboteur)) {
+        unsigned k = kind - static_cast<unsigned>(SettlerKind::Medic_01);
         if (k < sizeof(kKindCase) / sizeof(kKindCase[0])) {
             unsigned caseNo = kKindCase[k];
             if (caseNo < 6)

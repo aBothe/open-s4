@@ -1,7 +1,7 @@
 /* game/CPlayerManager.hpp - CPlayerManager (RTTI, vtable 0x5E8D00): the save part of the player table. Its object is the
  * global at 0x7D19AC (CPlayerInfo.hpp); it has no data of its own. The state is in globals:
  *   0x7D207C  the number of players (count; the game's g_numPlayers)
- *   0x7D2080  the local player's index (PlayerTable::LocalPlayer reads the same dword)
+ *   0x7D2080  the local player's index (LocalPlayer())
  *   0x7D19B0  CPlayerInfo records, stride 0x30 (record 1 at 0x7D19E0)
  *   0x7D1B60  CPlayerGameData records, stride 0x90 (record 1 at 0x7D1BF0)
  * Records are 1-based: record 0 is not saved.
@@ -41,6 +41,10 @@ public:
         return *reinterpret_cast<info::CPlayerInfo *>(0x007D19B0 + 0x30 * player);
     }
 
+    /* the team of player i, the global table at 0x8076DC (0 when the player is not active); players with the same team
+       are allied */
+    static int &Team(int player) { return reinterpret_cast<int *>(0x008076DC)[player]; }
+
     /* the saved game data of player i: CPlayerGameData at 0x7D1B60 + 0x90 * i (the size of the record is not known, so
        the stride is kept as bytes) */
     static CPlayerGameData &GameData(int player)
@@ -63,5 +67,11 @@ public:
 /* hook entry points (CPlayerManager.cpp) */
 void CC_STDCALL S4R_CPlayerManager_Load(game::CPlayerManager *self, void *stream); /* 0x4F1430 (slot 0, ret 8) */
 void CC_STDCALL S4R_CPlayerManager_Save(game::CPlayerManager *self, void *stream); /* 0x4F14B0 (slot 1, ret 8) */
+
+/* 0x508F80 (cdecl, one argument, ret 0): the player's race */
+inline int32_t CC_CDECL S4R_CPlayerManager_Race(uint32_t player)
+{
+    return game::CPlayerManager::Info(static_cast<int>(player)).race;
+}
 
 #endif

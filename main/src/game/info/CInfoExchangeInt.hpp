@@ -35,4 +35,11 @@ static_assert(offsetof(CInfoExchangeInt, exchangeFlag) == 0x8, "CInfoExchangeInt
 void S4R_CInfoExchangeInt_Construct(void);  /* no this: the original stores to absolute addresses and is called without an object */
 uint32_t CC_THISCALL S4R_CInfoExchangeInt_GetSize(game::info::CInfoExchangeInt *self);
 
+/* 0x41F960 (thiscall, the object as ECX, no arguments; returns eax): the event handler of the first selected object. The sub-object at +0x58
+   answers virtual slot 10; when it is false, the result is that value. Else the internal exchange record (0x7940E0) gets +4 = 10 and +8 = 0 or 1
+   (from 0x428250 for the object kinds 0x2E..0x33 with flag 0x2000000 and the sub-object byte +0x1D), and event 0x25A goes to the engine with the
+   record as lParam. The return value is the last eax of the original (the type, the sub-object or the 0x428250 result) when there is no engine.
+   SEH frame not reproduced. */
+uint32_t CC_THISCALL S4R_CInfoExchangeInt_Event41F960(void *self);
+
 #endif

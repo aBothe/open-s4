@@ -24,12 +24,14 @@
 #include "game/ai/CAIMain.hpp"
 #include "game/CSettlers.hpp"
 #include "game/roles/CEventHelper.hpp"
-#include "game/CSelection.hpp"
+#include "CInputProcessor.hpp"
 #include "game/map/HexDistance.hpp"
 #include "game/CGameType.hpp"
 #include "game/objects/MovingEntity.hpp"
 #include "game/EntityAction.hpp"
 #include "game/EntityTaskList.hpp"
+
+using game::simulation::ObjectFlags;
 
 using game::simulation::CObjectList;
 
@@ -50,12 +52,6 @@ using game::simulation::CObjectList;
 #define PRIEST_STATE_OBJECT    0x18    /* the object of the role (word at +0x20) */
 
 /* the settler flags (ObjectBase::field14) used here */
-#define SETTLER_FLAG_0x8000    0x8000
-#define SETTLER_FLAG_GOAL      0x2000
-#define SETTLER_FLAG_WALK      0x100
-#define SETTLER_FLAG_BIT200    0x200
-#define SETTLER_FLAG_0x3000000 0x3000000
-#define SETTLER_FLAG_UNHANDLED 0x80000000
 
 /* original functions still called (their calling convention and stack cleanup as in the disassembly) */
 #define ORIG_451D90      ((void (CC_THISCALL *)(void *))0x00451D90)                                   /* ret 0: the base destructor */
@@ -298,9 +294,10 @@ void CPriestRole::HandleEvent(game::simulation::ObjectBase *settler, game::roles
 
     case PRIEST_EVENT_SEND: {
         /* 0x45278D */
-        settler->field14 = (settler->field14 & ~SETTLER_FLAG_0x8000) | SETTLER_FLAG_GOAL;
+        settler->RemoveFlag(ObjectFlags::Held);
+        settler->AddFlag(ObjectFlags::SettlerGoal);
         int kind = settler->byte20 & 0xF;
-        GoalTable::Send(settler, kind, settler->word0C);
+        GoalTable::Send(settler, kind, settler->type);
         state = 0x1B;
         NotifyGui(0x15, settler->byte20 >> 4, settler->id, (int)ev->objectId);
         target3C = -1;
@@ -326,22 +323,22 @@ void CPriestRole::HandleEvent(game::simulation::ObjectBase *settler, game::roles
     case PRIEST_EVENT_OBJECT: {
         /* 0x4525CC: the goal of an object; when the object refuses, the settler gets the goal of its word 0C */
         int kind = settler->byte20 & 0xF;
-        uint8_t *entry = GoalTable::Entry(kind, settler->word0C);
+        uint8_t *entry = GoalTable::Entry(kind, settler->type);
         game::simulation::ObjectBase *target = CObjectList::Instance()[ev->objectId];
         int result = ((int (CC_THISCALL *)(void *, int, int))VFUNC(target, OBJECT_VT_CHECK))(target, 1, (int)settler->id);
-        bool ok = result != 0 && (target->field14 & SETTLER_FLAG_0x3000000) != 0;
+        bool ok = result != 0 && target->HasFlag(ObjectFlags::Bit24 | ObjectFlags::Bit25);
         if (!ok) {
-            settler->field14 |= SETTLER_FLAG_GOAL;
-            GoalTable::Send(settler, kind, settler->word0C);
+            settler->AddFlag(ObjectFlags::SettlerGoal);
+            GoalTable::Send(settler, kind, settler->type);
             target3C = -1;
             return;
         }
         SetTarget(settler, result);
         GoalTable::Send(settler, kind, GoalTable::Word(entry, 0));
-        if ((int)(settler->byte20 >> 4) == ROLE_PLAYER)
-            S4R_CSelection_RemoveId(reinterpret_cast<game::CSelection *>(ROLE_TAIL_OBJECT), (int)settler->id);
+        if ((int)(settler->byte20 >> 4) == game::CPlayerManager::LocalPlayer())
+            game::CInputProcessor::Instance().RemoveId((int)settler->id);
         ((void (CC_THISCALL *)(void *, int))VFUNC(target, OBJECT_VT_GOAL))(target, (int)settler->id);
-        settler->field14 &= ~(SETTLER_FLAG_BIT200 | SETTLER_FLAG_GOAL);
+        settler->RemoveFlag(ObjectFlags::Selected | ObjectFlags::Selectable);
         NotifyManagerSlot7((int)settler->id);
         NotifyGui(0x12, settler->byte20 >> 4, (int)settler->id, (int)word20);
         target3C = -1;
@@ -352,7 +349,8 @@ void CPriestRole::HandleEvent(game::simulation::ObjectBase *settler, game::roles
         /* 0x452717: the walk to the position (x, y in the event's object id) */
         game::simulation::CSettlers::Instance().Report((int)settler->id, (int)(ev->objectId & 0xFFFF), (int)(ev->objectId >> 16));
         settler->Reregister();
-        settler->field14 = (settler->field14 & ~SETTLER_FLAG_0x8000) | (SETTLER_FLAG_WALK | 0x2000);
+        settler->RemoveFlag(ObjectFlags::Held);
+        settler->AddFlag(ObjectFlags::Visible | ObjectFlags::Selectable);
         state = 0x1B;
         NotifyGui(0x15, settler->byte20 >> 4, (int)settler->id, (int)word20);
         word20 = 0;
@@ -362,7 +360,7 @@ void CPriestRole::HandleEvent(game::simulation::ObjectBase *settler, game::roles
 
     default:
         /* other events: the settler gets the flag 0x80000000 (the event is passed on) */
-        settler->field14 |= (int)SETTLER_FLAG_UNHANDLED;
+        settler->AddFlag(ObjectFlags::EventPending);
         return;
     }
 }

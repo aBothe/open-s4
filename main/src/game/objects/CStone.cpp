@@ -3,17 +3,20 @@
  * of CStone (CStone.hpp).
  */
 #include "s4.h"
+#include "game/objects/DrawRecordConstants.hpp"
 #include "game/objects/CStone.hpp"
 #include "game/CDecoObjects.hpp"
 #include "game/objects/CDecoObject.hpp"
 #include "game/objects/BuildOverRule.hpp"
 #include "resources/CGfxManager.hpp"
+#include "game/map/Landscape.hpp"
+
+using game::simulation::ObjectFlags;
 
 namespace game::simulation {
 
 #define STONE_VTBL        ((void *)0x005C2CF4)                 /* CStone */
 #define STONE_CLASS_WORD  GAME_VAR(int, 0x00626CC4)            /* the dword returned by slot 0 */
-#define STONE_TERRAIN     GAME_VAR(uint8_t *, 0x00681E0C)      /* the terrain byte per cell (a pointer variable, see CLogic g_mapLevel) */
 
 /* 0x412730 (thiscall, no arguments; ret 0): virtual slot 0 */
 int CStone::ClassWord()
@@ -29,7 +32,7 @@ void CStone::Destruct()
     CDecoObject *deco = reinterpret_cast<CDecoObject *>(this);
     if (deco->buildOver == BuildOverRule::TooBig) {
         unsigned cell = CellIndex();
-        STONE_TERRAIN[cell] = 0;
+        game::map::Landscape::Get().LevelBytes()[cell] = 0;
     }
     deco->DestructInterface();
 }
@@ -105,24 +108,24 @@ void game::simulation::CStone::NoOpSlot29()
 /* 0x4129A0 (thiscall, no arguments; ret 0; virtual slot 5): the health byte (+0x21) zero returns 0. Otherwise GfxGetObjectImage on
    the manager at 0xA32A1C with the image 0x732C98, job = the word at +0x26, frame 0 and dir = the byte; then 0x732F60 = 0x10,
    0x732CAE = 0, 0x732F62 = 1 when (field14 & 0x80100) == 0x100 (else 0), and the result is 0x732C98. The name is a guess. */
-uint32_t game::simulation::CStone::RefreshImage()
+uint32_t game::simulation::CStone::StepAndDraw()
 {
     const uint8_t byte21 = health;
     if (byte21 == 0)
         return 0;
     CDecoObject *deco = reinterpret_cast<CDecoObject *>(this);
-    resources::CGfxManager *manager = static_cast<resources::CGfxManager *>(GAME_VAR(void *, 0x00A32A1C));
-    S4R_GfxGetObjectImage(manager, reinterpret_cast<resources::GfxImage *>(uintptr_t(0x00732C98)), deco->word26, 0, byte21);
-    GAME_VAR(uint8_t, 0x00732F60) = 0x10;
-    const int flags = field14 & 0x80100;
-    GAME_VAR(uint8_t, 0x00732CAE) = 0;
-    GAME_VAR(uint8_t, 0x00732F62) = (flags == 0x100) ? 1 : 0;
-    return 0x00732C98u;
+    resources::CGfxManager *manager = resources::CGfxManager::Current();
+    S4R_GfxGetObjectImage(manager, reinterpret_cast<resources::GfxImage *>(uintptr_t(draw::kRecordBlock)), deco->word26, 0, byte21);
+    GAME_VAR(uint8_t, draw::kKind) = 0x10;
+    const ObjectFlags flags = this->flags & (ObjectFlags::Visible | ObjectFlags::Hidden);
+    GAME_VAR(uint8_t, draw::kStateKind) = 0;
+    GAME_VAR(uint8_t, draw::kFlag) = (flags == ObjectFlags::Visible) ? 1 : 0;
+    return draw::kRecordBlock;
 }
 
-uint32_t CC_THISCALL S4R_CStone_RefreshImage(game::simulation::CStone *self)
+uint32_t CC_THISCALL S4R_CStone_StepAndDraw(game::simulation::CStone *self)
 {
-    const uint32_t result = self->RefreshImage();
+    const uint32_t result = self->StepAndDraw();
     S4R_NO_TAIL_JUMP();
     return result;
 }

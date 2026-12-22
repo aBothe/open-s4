@@ -10,11 +10,20 @@
 #include "game/CObjectList.hpp"
 #include "game/roles/RoleConstants.hpp"
 #include "game/roles/buildings/BuildingConstants.hpp"
+#include "game/objects/CBuilding.hpp"
+#include "game/CPileManager.hpp"
+#include "game/ai/CAIMain.hpp"
+#include "resources/CGfxManager.hpp"
+#include "game/ecosector/CEcoSectorManager.hpp"
+#include "game/map/Landscape.hpp"
+
+using game::simulation::SettlerKind;
+
+using game::simulation::ObjectFlags;
 
 using game::simulation::CObjectList;
 
 /* game globals and originals */
-#define SITE_GFX()             static_cast<::resources::CGfxManager *>(GAME_VAR(void *, 0x00A32A1C))  /* the graphics manager */
 #define SITE_VTABLE            ((void *)0x005C50E0)            /* the vptr of CBuildingSiteRole */
 #define SITE_TYPE_ID           GAME_VAR(int, 0x00628974)       /* the role type id returned by slot 0 */
 #define ORIG_BASE_DEFAULT_CTOR ((void (CC_THISCALL *)(void *))0x00428D10)        /* IBuildingRole default ctor, no arguments */
@@ -220,7 +229,7 @@ void CBuildingSiteRole::Init(int unused)
 const uint8_t *CBuildingSiteRole::SelectTableEntry(game::simulation::ObjectBase *obj)
 {
     const uint32_t kind = obj->byte20 & 0xFu;
-    const uint32_t index = kind * 83u + reinterpret_cast<const uint8_t *>(obj)[0x44];
+    const uint32_t index = kind * 83u + static_cast<game::simulation::CBuilding *>(obj)->buildingType;
     const uintptr_t entryAddress = 0x0068CFB0u + index * 848u;
     const uint8_t *entry = reinterpret_cast<const uint8_t *>(entryAddress);
     tableEntry = reinterpret_cast<void *>(entryAddress);
@@ -246,21 +255,22 @@ void CBuildingSiteRole::Slot6(game::simulation::ObjectBase *obj)
     delivered14 = 0;
 
     const uint32_t kind = obj->byte20 & 0xFu;
-    field1A8 = static_cast<int32_t>(((uint32_t (CC_THISCALL *)(void *, uint32_t, uint32_t, uint32_t))0x00585FA0)(SITE_GFX(), kind, 0x35u, 2u));
+    field1A8 = static_cast<int32_t>(((uint32_t (CC_THISCALL *)(void *, uint32_t, uint32_t, uint32_t))0x00585FA0)(resources::CGfxManager::Current(), kind, 0x35u, 2u));
 
     const uint32_t needSum = static_cast<uint32_t>(need7) + static_cast<uint32_t>(need32) + static_cast<uint32_t>(need14);
     const int32_t divisor = static_cast<int32_t>(needSum * 200u);
     field1A0 = divisor;
     field1A4 = 0x1FFFE / divisor;
 
-    obj->field14 = (obj->field14 & 0xFDFFFFFFu) | 0x1001000u;
+    obj->RemoveFlag(ObjectFlags::Bit25);
+    obj->AddFlag(ObjectFlags::Bit12 | ObjectFlags::Bit24);
     targetId = 0;
     ownerId = obj->id;
 
     ((void (CC_THISCALL *)(void *, void *))0x0042CEE0)(this, obj);
     ((void (CC_THISCALL *)(void *, uint32_t))0x00470C70)(obj, 0x10u);
 
-    void *manager = GAME_VAR(void *, 0x0065F01C);
+    void *manager = game::ai::CAIMain::Current();
     void **vt = *reinterpret_cast<void ***>(manager);
     /* Event takes four arguments (ret 0x10): the type 5, the group, the object's 16-bit id (zero-extended) and 0 (the original's ebx).
        Passing only the first two left the other two as stack leftovers; the AI event handler 0x515490 used that third value as an
@@ -298,7 +308,7 @@ void CBuildingSiteRole::Slot9()
    amount: the kind 7, 0x20 and 0xE with delivered7, delivered32 and delivered14. */
 void CBuildingSiteRole::SendDeliveries(game::simulation::ObjectBase *obj)
 {
-    const uint32_t pos = *reinterpret_cast<const uint32_t *>(reinterpret_cast<const uint8_t *>(obj) + 0x18);
+    const uint32_t pos = static_cast<uint32_t>(static_cast<int>(obj->pos));
     const uint32_t x = pos & 0xFFFFu;
     const int32_t y = static_cast<int32_t>(pos) >> 16;
     if (pile7 != 0) SendBatches(x, y, 7u, delivered7);
@@ -311,7 +321,7 @@ void CBuildingSiteRole::SendDeliveries(game::simulation::ObjectBase *obj)
 void CBuildingSiteRole::SendBatches(uint32_t x, int32_t y, uint32_t kind, uint32_t delivered)
 {
     uint32_t count = delivered >> 1;
-    void *sink = reinterpret_cast<void *>(0x0068CF60u);
+    void *sink = game::simulation::CPileManager::Instance();
     while (count > 0) {
         const uint32_t batch = count > 8 ? 8u : count;
         ((void (CC_THISCALL *)(void *, uint32_t, int32_t, uint32_t, uint32_t))0x0041B6F0)(sink, x, y, kind, batch);
@@ -360,7 +370,7 @@ void CBuildingSiteRole::Slot5(game::simulation::ObjectBase *obj, uintptr_t *out)
     }
     const uint32_t value = 0xFFFFu - step;
     *reinterpret_cast<uint32_t *>(reinterpret_cast<uint8_t *>(out) + 0x5C) = value <= 0xFFFFu ? value : 0u;
-    GetBuildingImage(SITE_GFX(), out, obj->byte20 & 0xF, reinterpret_cast<const uint8_t *>(obj)[0x44], flags, nullptr);
+    GetBuildingImage(resources::CGfxManager::Current(), out, obj->byte20 & 0xF, static_cast<game::simulation::CBuilding *>(obj)->buildingType, flags, nullptr);
 }
 
 void CBuildingSiteRole::NoOpSlot23(int a, int b)
@@ -572,10 +582,10 @@ CC_THISCALL void S4R_CBuildingSiteRole_SetSiteSlotAndSize(game::roles::buildings
 /* 0x42C3B0 (thiscall, one argument: the object id; ret 4; not virtual): a helper of the site's slots (see the header) */
 void game::roles::buildings::CBuildingSiteRole::DecrementCountersOf(uint32_t id)
 {
-    game::simulation::ObjectBase *object = reinterpret_cast<game::simulation::ObjectBase *const *>(0x00738A4C)[id];
-    if (object->word0C == 2)
+    game::simulation::ObjectBase *object = CObjectList::Instance()[id];
+    if (object->settlerKind == SettlerKind::Digger)
         --counter18D;
-    else if (object->word0C == 3 && counter191 != 0)
+    else if (object->settlerKind == SettlerKind::Builder && counter191 != 0)
         --counter191;
 }
 
@@ -586,7 +596,7 @@ void game::roles::buildings::CBuildingSiteRole::ReleaseSectorIfIdle(uint32_t sec
     if (flag1BB != 0 || flag1BC != 0 || flag1BA != 0 || flag1B9 != 0)
         return;
     flag1B8 = 0;
-    uint8_t *record = GAME_VAR(uint8_t *, 0x007798A4 + 4 * sectorId);
+    uint8_t *record = reinterpret_cast<uint8_t *>(game::ecosector::CEcoSectorManager::Instance().slots[sectorId]);
     record[0x14] = static_cast<uint8_t>(record[0x14] - 1);
 }
 
@@ -604,7 +614,7 @@ void game::roles::buildings::CBuildingSiteRole::ReleaseFlaggedSector(uint32_t se
     if (flag1BB == 0)
         return;
     flag1BB = 0;
-    uint8_t *record = GAME_VAR(uint8_t *, 0x007798A4 + 4 * sectorId);
+    uint8_t *record = reinterpret_cast<uint8_t *>(game::ecosector::CEcoSectorManager::Instance().slots[sectorId]);
     record[0x1C] = static_cast<uint8_t>(record[0x1C] - 1);
     ReleaseSectorIfIdle(sectorId);
 }
@@ -625,7 +635,7 @@ void game::roles::buildings::CBuildingSiteRole::ReleaseSectorByFlag9(uint32_t se
         return;
     const uint32_t negated = 0u - static_cast<uint32_t>(field184);
     flag1B9 = 0;
-    uint8_t *record = GAME_VAR(uint8_t *, 0x007798A4 + 4 * sectorId);
+    uint8_t *record = reinterpret_cast<uint8_t *>(game::ecosector::CEcoSectorManager::Instance().slots[sectorId]);
     uint16_t *word18 = reinterpret_cast<uint16_t *>(record + 0x18);
     *word18 = static_cast<uint16_t>(*word18 + static_cast<uint16_t>(negated));
     record[0x15] = static_cast<uint8_t>(record[0x15] - 1);
@@ -648,15 +658,15 @@ CC_THISCALL void S4R_CBuildingSiteRole_DecrementCountersOf(game::roles::building
 /* 0x42AC60 (thiscall, no arguments; ret 0; not virtual): a helper of the site's slots (see the header) */
 uint32_t game::roles::buildings::CBuildingSiteRole::OwnerCellRecordWord()
 {
-    game::simulation::ObjectBase *owner = reinterpret_cast<game::simulation::ObjectBase *const *>(0x00738A4C)[ownerId];
-    if (owner == nullptr || reinterpret_cast<uint8_t *>(owner)[0x0A] != 8)
+    game::simulation::ObjectBase *owner = CObjectList::Instance()[ownerId];
+    if (owner == nullptr || owner->kind != game::simulation::ObjectKind::Building)
         return 0;
-    const int32_t pos = *reinterpret_cast<const int32_t *>(reinterpret_cast<uint8_t *>(owner) + 0x4C);
+    const int32_t pos = static_cast<game::simulation::CBuilding *>(owner)->point4C;
     const int32_t x = pos & 0xFFFF;
     const int32_t y = pos >> 16;
-    const int32_t cell = y * GAME_VAR(int32_t, 0x006829A8) + x;
-    const uint16_t id = (*reinterpret_cast<const uint16_t *const *>(0x009A4124))[cell];
-    return *reinterpret_cast<const uint32_t *>(0x009040FC + 20u * id) >> 16;
+    const int32_t cell = y * game::map::Landscape::Get().Size() + x;
+    const uint16_t id = (game::map::Landscape::Get().TerritoryIndex())[cell];
+    return game::map::TileRecord::At(id).EcoSector();
 }
 
 CC_THISCALL uint32_t S4R_CBuildingSiteRole_OwnerCellRecordWord(game::roles::buildings::CBuildingSiteRole *self)

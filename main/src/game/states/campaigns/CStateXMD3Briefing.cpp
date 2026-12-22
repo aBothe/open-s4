@@ -100,7 +100,7 @@ static void ShowMissionCd3Error(const char *text)
 static void PreloadMissionMap3(int campaign, int mission)
 {
     void *mem      = game_new(0x4C4);
-    g_gameSettings = mem ? (char *)new (mem) CGameSettings : NULL;
+    ::game::CGameSettings::Current() = mem ? new (mem) CGameSettings : NULL;
 
     char path[256];
     crt_snprintf(path, 0xFF, g_xmd3MapFormat[campaign - XMD3B_CAMPAIGN_FIRST].CStr(), mission + 1);
@@ -122,7 +122,7 @@ static void PreloadMissionMap3(int campaign, int mission)
         return;
     }
 
-    char *gs = g_gameSettings;
+    char *gs = reinterpret_cast<char *>(::game::CGameSettings::Current());
     if (!gs[0x361] || gs[0x360] == 1) {
         /* bug of the original kept: the English text of the error, not one of the text table */
         ShowMissionCd3Error("Error reading Campaign Map File!");
@@ -148,29 +148,29 @@ static void StartPreloadedMission3(int campaign, int mission)
         return;
     }
     resources::CGfxManager::Current()->EnableGfxFile(1, 8, true, -1);
-    if (g_gameSettings == NULL) {
+    if (::game::CGameSettings::Current() == NULL) {
         ShowMissionCd3Error("Error reading Campaign Map File!");
         engine::IGfxEngine::Current()->SetCursorShape(true, 0);
         return;
     }
     engine::IGuiEngine::Current()->EnableEventInput(false);
     NewNetGame();
-    char *gs = g_gameSettings;
+    char *gs = reinterpret_cast<char *>(::game::CGameSettings::Current());
     *(int *)(gs + 0x58) = *(int *)(gs + 0x300);
-    char *net           = (char *)g_pNetGame;
-    *(unsigned *)(g_gameSettings + 0xA4) = net[0xC] ? FUN_0057b320_GetLocalAddress(*(void **)(net + 8)) : 0x0100007F;
+    char *net           = (char *)::game::net::CNetGame::Current();
+    ::game::CGameSettings::Current()->m_address[0] = net[0xC] ? FUN_0057b320_GetLocalAddress(*(void **)(net + 8)) : 0x0100007F;
 
     MsvcWString name;
     FUN_004bdae0_GetPlayerName(&name);
-    ((MsvcWString *)(g_gameSettings + 0x380))->Assign(name);
+    ::game::CGameSettings::Current()->m_playerName[0].Assign(name);
     name.Free();
 
-    *(int *)(g_gameSettings + 0x2B4) = campaign;
-    *(int *)(g_gameSettings + 0x2B8) = mission;
-    *(int *)(g_gameSettings + 0x290) = 3;
-    for (int i = 0; i < *(int *)(g_gameSettings + 0x300); i++)
-        g_gameSettings[0x1A0 + i] = 0;
-    S4R_CNetGame_Start((::game::net::CNetGame *)g_pNetGame, 1, 1, *(int *)(g_gameSettings + 0x300), NULL);
+    ::game::CGameSettings::Current()->m_campaign = campaign;
+    ::game::CGameSettings::Current()->m_mission = mission;
+    ::game::CGameSettings::Current()->m_gameMode = 3;
+    for (int i = 0; i < ::game::CGameSettings::Current()->m_playerCount; i++)
+        ::game::CGameSettings::Current()->m_1a0[i] = 0;
+    S4R_CNetGame_Start(::game::net::CNetGame::Current(), 1, 1, ::game::CGameSettings::Current()->m_playerCount, NULL);
     CGameStateHandler::PushStateInlined(STATE_GAME, 0);
     g_stateListChanged = 1;
 }
@@ -195,10 +195,10 @@ CStateXMD3Briefing::CStateXMD3Briefing(int param)
         SetTexts(m_campaign, m_mission);
     } else {
         /* a briefing without a Mission CD 3 campaign: the texts come from the game settings */
-        g_briefingText.Assign(*(MsvcString *)(g_gameSettings + 0x320));
-        g_briefingPictureText.Assign(*(MsvcString *)(g_gameSettings + 0x330));
-        g_briefingTitle.Assign(*(MsvcString *)(g_gameSettings + 0x340));
-        g_briefingSubtitle.Assign(*(MsvcString *)(g_gameSettings + 0x350));
+        g_briefingText.Assign(::game::CGameSettings::Current()->m_briefingText);
+        g_briefingPictureText.Assign(::game::CGameSettings::Current()->m_tipsText);
+        g_briefingTitle.Assign(::game::CGameSettings::Current()->m_title);
+        g_briefingSubtitle.Assign(::game::CGameSettings::Current()->m_subtitle);
     }
     Open();
     engine::IGfxEngine::Current()->SetCursorShape(true, 0);

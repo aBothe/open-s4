@@ -15,7 +15,6 @@
 #include "game/script/CGameScriptManager.hpp"
 #include "game/script/SLuaHolder.hpp"
 
-#define g_luaState          GAME_VAR(void *, 0x00A340E4)      /* the current Lua state (CGameScriptManager.cpp) */
 
 
 
@@ -48,7 +47,7 @@ CScriptManager::~CScriptManager() { Current() = NULL; }
 int CScriptManager::FindRef(int value)
 {
     for (int i = 0; i < count; i++) {
-        g_luaState = holder->L;
+        holder->Select();
         int stored = lua_getref(refs[i]);
         if (S4R_LuaEqualValues(holder, value, stored))
             return i;
@@ -60,19 +59,19 @@ int CScriptManager::FindRef(int value)
  * table has room; the argument is checked (an error for a missing argument) before anything else */
 void CScriptManager::Register()
 {
-    g_luaState = holder->L;
+    holder->Select();
     S4R_LuaCheckArg(holder, 1);
     int value = lua_getparam(1);
     if (!enabled)
         return;
-    g_luaState = holder->L;
+    holder->Select();
     if (!lua_isfunction(value))
         return;
     if (FindRef(value) != -1)
         return;
     if (count >= 0x40)
         return;
-    g_luaState = holder->L;
+    holder->Select();
     lua_pushvalue(value);
     refs[count] = lua_ref(1);
     count++;

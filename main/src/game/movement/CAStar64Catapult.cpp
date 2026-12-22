@@ -22,7 +22,7 @@ static const int *CatapultOffsets()
 /* 0x518700 (cdecl, no arguments): the object at 0x81FE04 gets this class's vtable */
 void CAStar64Catapult::Construct()
 {
-    new (reinterpret_cast<void *>(0x0081FE04)) CAStar64Catapult();
+    new (&game::movement::CAStar64Catapult::Instance()) CAStar64Catapult();
 }
 
 /* 0x519E80 (thiscall, no arguments; ret 0): the callbacks of Catapult; returns true */

@@ -40,7 +40,7 @@ public:
     /* 0x41C8D0 (thiscall, one argument: the pile, read from the stack; ret 4): virtual slot 4. Replaces the base step: when
        the counter is 0 and the pile's byte at +0x47 is 0, the pile's flag50 is cleared (with pile->0x41A6F0(0, 0) when it was
        set), the state becomes 0, the pile's pileKind (+0x44) becomes 0, and for a positive pile word at +0x52 whose object
-       (table 0x738A4C) has the kind word 0x22, the object of the sector list (0x7798A4) gets the call 0x49AB10 */
+       (CObjectList) has the kind word 0x22, the object of the sector list (0x7798A4) gets the call 0x49AB10 */
     void Slot4(game::simulation::CPile *pile);
 
     /* 0x41CC90 (thiscall, one argument: the pile; ret 4): virtual slot 5. In state 2, when the pile's GetHealth equals its byte at

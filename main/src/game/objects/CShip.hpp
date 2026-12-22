@@ -81,7 +81,11 @@ public:
        the old position. Every failure writes the argument byte to +0x64; a refused registry move ORs 0x88 first. The name
        is a guess. */
     void MoveToNeighbour(uint32_t arg);
+
+    uint32_t timerA4;   /* +0xA4: the tick of the last search for a marked object */
 };
+static_assert(offsetof(CShip, timerA4) == 0xA4, "timerA4");
+static_assert(sizeof(CShip) == 0xA8, "the ship part is 0xA8 bytes");
 
 }
 

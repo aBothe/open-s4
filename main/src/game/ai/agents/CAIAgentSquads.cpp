@@ -53,6 +53,9 @@ using game::ai::taskforce::CAITaskForce;
 #include "game/ai/agents/SAISquadListEntry.hpp"
 #include "game/CObjectList.hpp"
 #include "game/ai/taskforce/CAITaskForce.hpp"
+#include "game/ai/CAIEvaluationTable.hpp"
+#include "game/ai/CAIPlayerSlotTable.hpp"
+#include "game/CPlayerManager.hpp"
 
 using game::ai::agents::CAIAgent;
 using game::ai::agents::CAIAgentAttack;
@@ -70,10 +73,8 @@ using game::ai::agents::SAISquadTableEntry;
 #define AI_SQUADS_LIMIT_ADD      GAME_VAR(int32_t, 0x007D2908)
 #define AI_SQUADS_PICK_CAP       GAME_VAR(int32_t, 0x007D2928)
 #define AI_SQUADS_TYPE_TABLE     ((const uint32_t *)0x005F75C0)  /* the chain index of a type argument (AttachMembers) */
-#define AI_SQUADS_RECORD_TABLE   0x00805F48                      /* a record pointer per player, stride 0x17C (word 0: count, +8: pointer) */
 #define AI_SQUADS_RECORD_STRIDE  0x17C
 #define AI_SQUADS_TEAM_MEMBERS   0x008078B0                      /* the members of a team: zero-terminated, stride 0x20 */
-#define AI_SQUADS_MEMBER_TABLE   0x007D8978                      /* the member records (stride 0x58, +0x10 and +0x34 are summed) */
 #define AI_SQUADS_MEMBER_STRIDE  0x58
 #define AI_SQUADS_PLAYER_RECORD  0x007D89B0                      /* the player's 0x58-byte record (+4 and +8 are the draw's factors) */
 #define AI_SQUADS_PLAYER_STRIDE  0x58
@@ -535,7 +536,7 @@ uint32_t CAIAgentSquads::Tick(uint32_t arg1, uint32_t arg2)
 
     /* the player's record: when its count is not 1, nUnder is drawn (1 to 4) if the sum of the keys is below the eighth
        of X + Y and Y is above 10 */
-    uint32_t recAddr = AI_SQUADS_RECORD_TABLE + AI_SQUADS_RECORD_STRIDE * p;
+    uint32_t recAddr = reinterpret_cast<uintptr_t>(&game::ai::CAIPlayerSlotTable::Instance()) + AI_SQUADS_RECORD_STRIDE * p;
     int32_t recCount = *reinterpret_cast<int32_t *>(recAddr);
     if (recCount != 1 && Y > 10) {
         int32_t t8 = (X + Y) / 8;
@@ -574,11 +575,11 @@ uint32_t CAIAgentSquads::Tick(uint32_t arg1, uint32_t arg2)
                 reset = true;
             } else {
                 /* the team's members (zero-terminated), the sum of the member records' two fields, times q18 / 100 */
-                uint32_t team = AI_PLAYER_TEAM_TABLE[p];
+                uint32_t team = static_cast<uint32_t>(game::CPlayerManager::Team(p));
                 const uint32_t *members = reinterpret_cast<const uint32_t *>(AI_SQUADS_TEAM_MEMBERS + 0x20 * team);
                 uint32_t acc = 0;
                 for (uint32_t k = 0; members[k] != 0; ++k) {
-                    uint32_t mrec = AI_SQUADS_MEMBER_TABLE + AI_SQUADS_MEMBER_STRIDE * members[k];
+                    uint32_t mrec = reinterpret_cast<uintptr_t>(&game::ai::CAIEvaluationTable::Instance()) + AI_SQUADS_MEMBER_STRIDE * members[k];
                     acc += SquadsField<uint32_t>(reinterpret_cast<void *>(mrec), 0x34) +
                            SquadsField<uint32_t>(reinterpret_cast<void *>(mrec), 0x10);
                 }

@@ -23,12 +23,14 @@
 #include "game/NearestObject.hpp"
 #include "game/CObjectList.hpp"
 
+using game::simulation::ObjectFlags;
+
 namespace game::simulation {
 
 namespace {
 
 /* the kinds the chain may hold: settlers in mode 1, vehicles otherwise. Both are moving entities (RTTI: CSettler and
-   CVehicle derive from IMovingEntity), so their chain link is MovingEntity::nextSectorListId. */
+   CVehicle derive from IMovingEntity), so their chain link is MovingEntity::nextListId. */
 bool WantedKind(int mode, const ObjectBase *obj)
 {
     if (mode == 1)
@@ -48,7 +50,7 @@ bool Predicate(ObjectBase *obj)
 ObjectBase *FindNearestObject(int mode, uint32_t arg2, uint32_t arg3, int col, int row)
 {
     const int32_t width = game::map::Landscape::Get().Size();
-    const uint16_t *cells = *reinterpret_cast<uint16_t *const *>(0x00681DFC);
+    const uint16_t *cells = game::map::Landscape::Get().TileIds();
 
     /* the query cell's key: the sector of the TileRecord of its cell word */
     const uint16_t queryWord = cells[static_cast<uint32_t>(row * width + col)];
@@ -80,7 +82,7 @@ ObjectBase *FindNearestObject(int mode, uint32_t arg2, uint32_t arg3, int col, i
         if (::game::map::TileRecord::At(objWord).Sector() == querySector && Predicate(cur)) {
             bool accept = true;
             if (mode == 1) {
-                accept = ((static_cast<uint32_t>(cur->field14) >> 12) & 1u) != 0 && Predicate(cur);
+                accept = cur->HasFlag(ObjectFlags::Bit12) && Predicate(cur);
             }
             if (accept) {
                 const int32_t x = static_cast<int32_t>(cur->pos.x);
@@ -94,7 +96,7 @@ ObjectBase *FindNearestObject(int mode, uint32_t arg2, uint32_t arg3, int col, i
         }
 
         /* the next object of the chain */
-        const uint16_t next = static_cast<const MovingEntity *>(cur)->nextSectorListId;
+        const uint16_t next = static_cast<const MovingEntity *>(cur)->nextListId;
         if (next == 0)
             break;
         cur = CObjectList::Instance()[next];

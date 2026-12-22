@@ -23,7 +23,7 @@ void CC_CDECL S4R_CDecoObjects_FreeBlock(void *block) { game::simulation::CDecoO
 void *CC_CDECL S4R_CDecoObjects_AllocBlock(int size) { return game::simulation::CDecoObjects::AllocBlock(size); }
 
 /* 0x40EA50 (stdcall, one argument, ret 4): deletes the object of the id when it is a deco object (0x20); id 0 and empty or other
-   slots are left alone. The table read is CObjectList::Instance()[id] (0x738A4C); the deletion runs on the manager at 0xA32A2C. */
+   slots are left alone. The table read is CObjectList::Instance()[id]; the deletion runs on the manager at 0xA32A2C. */
 void game::simulation::CDecoObjects::DeleteCellObject(int id)
 {
     if (id == 0)
@@ -31,7 +31,10 @@ void game::simulation::CDecoObjects::DeleteCellObject(int id)
     game::simulation::ObjectBase *obj = game::simulation::CObjectList::Instance()[id];
     if (obj == nullptr || obj->kind != game::simulation::ObjectKind::DecoObject)
         return;
-    GAME_VAR(game::simulation::CObjectList *, 0x00A32A2C)->Delete(id);
+    /* CObjectList::Delete does not read its `this` in the original (0x4763F0 uses CObjectList); calling it on the
+       manager at 0xA32A2C made the member read the table from the manager's memory: an access violation (0xC0000005) on a
+       garbage pointer, seen with the id 0x2BC in S4Rebuild.log */
+    game::simulation::CObjectList::Instance().Delete(id);
 }
 
 void CC_STDCALL S4R_CDecoObjects_DeleteCellObject(int id)

@@ -26,6 +26,7 @@
 namespace game {
 namespace simulation {
 class CBuilding;
+class ObjectBase;
 }
 }
 
@@ -50,8 +51,8 @@ public:
         uint8_t  counter;      /* +0x01: countdown (mode 1) or cycle counter (mode 2) */
         uint8_t  mode;         /* +0x02: 0, 1 or 2: how the job counter advances */
         uint8_t  base;         /* +0x03: the base of the random delay (mode 1) */
-        char     pad04[4];
-        uint8_t  limit;        /* +0x08: the job count limit (mode 1 and 2), set by the activation */
+        uint32_t job;          /* +0x04: a graphics job id (0x586140), set and read by the dark mushroom farm */
+        uint8_t  limit;       /* +0x08: the job count limit (mode 1 and 2), set by the activation */
         uint8_t  rate;         /* +0x09: the rate counter of the kinds 0 and 1 (every third step) */
         char     pad0A[2];
         uint32_t soundId;      /* +0x0C: the sound played (the count of the entry; 0 = none) */
@@ -99,7 +100,10 @@ public:
     uint16_t  word1A;            /* +0x1A: printed by the dump */
     uint8_t   byte1C;            /* +0x1C: printed by the dump as a bool */
     uint8_t   byte1D;            /* +0x1D: cleared by Init; printed by the dump as a bool */
-    char      pad1E[0x4C - 0x1E];
+    char      pad1E[0x20 - 0x1E];
+    uint32_t  field20;           /* +0x20: set by the simple and gather roles' type setters from the type record's table (meaning
+                                    not known) */
+    char      pad24[0x4C - 0x24];
     Job       jobs[10];          /* +0x4C: the ten job counters */
     SoundSlot soundSlots[10];    /* +0x9C: the ten sound entries */
     uint8_t   level;             /* +0x164: the level of the role (the resource id of the level's graphics count) */
@@ -114,6 +118,18 @@ public:
     uint32_t  extraSoundId;      /* +0x170: the sound of the cycle (0 = none) */
     uint8_t   extraChance;       /* +0x174: percent chance of the cycle's sound (100 = always) */
     uint8_t   extraTrigger;      /* +0x175: the cycle value that plays the sound */
+
+    /* the parts that the roles' virtual slot 5 (the drawing of the building into the out block) shares. The roles differ
+       in which extras they add, and in their order, so each slot 5 lists its own. The out block's layout is not named. */
+    void RunBaseStep(game::simulation::ObjectBase *obj);             /* virtual slot 4 on the object */
+    void StoreBuildingImage(game::simulation::ObjectBase *obj, void *out, uint32_t job); /* the building image (0x586370,
+                                                                        flags 1) with the job counters */
+    void DrawBuilding(game::simulation::ObjectBase *obj, void *out); /* both, the object's word +0x0C as the job (the
+                                                                        workshop passes its byte +0x44 instead) */
+    static void StorePlayerColour(void *out, uint32_t player);      /* the player's colour byte at out+0x2CB */
+    void StoreBaseImages(void *out, uint32_t player);                /* 0x429930 (thiscall, ret 8); the name is a guess */
+    void StoreTargetImage(void *at);                                 /* when byte1D is 1: the object image (0x4544B0) of
+                                                                        the target object, at the given place */
 
     /* the virtual slots that forward, or do nothing (their bodies are in IBuildingRole.cpp) */
     void NoOpSlot9();                                   /* slot 9 (0x41CEC0), no arguments */
@@ -139,6 +155,8 @@ static_assert(offsetof(IBuildingRole, word14) == 0x14, "word14");
 static_assert(offsetof(IBuildingRole, word1A) == 0x1A, "word1A");
 static_assert(offsetof(IBuildingRole, byte1C) == 0x1C, "byte1C");
 static_assert(offsetof(IBuildingRole, byte1D) == 0x1D, "byte1D");
+static_assert(offsetof(IBuildingRole, field20) == 0x20, "field20");
+static_assert(offsetof(IBuildingRole::SoundSlot, job) == 0x04, "job");
 static_assert(offsetof(IBuildingRole, jobs) == 0x4C, "jobs");
 static_assert(offsetof(IBuildingRole, soundSlots) == 0x9C, "soundSlots");
 static_assert(offsetof(IBuildingRole, level) == 0x164, "level");

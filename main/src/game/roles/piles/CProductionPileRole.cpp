@@ -12,11 +12,11 @@
 #include "msvc6_stream.h"
 #include "game/roles/RoleConstants.hpp"
 #include "game/map/CellObjectList.hpp"
+#include "game/CStatistic.hpp"
+#include "game/map/Landscape.hpp"
 
 /* game globals */
 #define PRODUCTION_TYPE_ID     GAME_VAR(int, 0x00627AD0)                  /* the role's type id (slot 0) */
-#define PRODUCTION_STAT_CELLS  GAME_VAR(uint16_t *, 0x009A4124)           /* the object id of each map cell, for the statistics */
-#define PRODUCTION_STATS       ((void *)0x00795938)                       /* the statistics object of CountStatistics */
 #define PRODUCTION_VERSION     1                                          /* the version value of the save text (and of the stream constructor) */
 
 /* original functions still called (their stack cleanup as in the disassembly) */
@@ -53,10 +53,10 @@ void CProductionPileRole::CountStatistics(game::simulation::CPile *pile, int cou
     ORIG_FAMILY_STEP(this, pile, count);
     if (count > 0) {
         unsigned cell = S4R_ObjectBase_CellIndex(reinterpret_cast<game::simulation::ObjectBase *>(pile));
-        unsigned id = PRODUCTION_STAT_CELLS[cell];
+        unsigned id = game::map::Landscape::Get().TerritoryIndex()[cell];
         unsigned owner = ::game::map::TileRecord::At(id).OwningPlayer();
         int value = ((int (CC_THISCALL *)(void *))VFUNC(pile, 15))(pile);
-        ORIG_STAT_ADD(PRODUCTION_STATS, owner, value, count);
+        ORIG_STAT_ADD(&game::simulation::CStatistic::Instance(), owner, value, count);
     }
 }
 
@@ -77,7 +77,7 @@ void CProductionPileRole::ProduceStep(game::simulation::CPile *pile)
     int spare = pile->amountByte - pile->byte46;
     if (spare >= 2) {
         unsigned cell = S4R_ObjectBase_CellIndex(reinterpret_cast<game::simulation::ObjectBase *>(pile));
-        unsigned id = PILE_CELL_IDS[cell];
+        unsigned id = game::map::Landscape::Get().TileIds()[cell];
         void *target = PileTargetOf(PileTargetIndex(id));
         ORIG_PRODUCE_TARGET(target, pile);
     }

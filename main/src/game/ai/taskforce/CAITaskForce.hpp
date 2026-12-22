@@ -126,6 +126,11 @@ public:
     CAITaskForce *Construct(uint32_t flagsA, int32_t listIndexIn, int32_t subtypeIn, uint32_t flagsB);
 
     /* the global list of all task forces (globals of the binary: head 0x807078, tail 0x80707C, count 0x807070) */
+    /* 0x515060 (cdecl, a player 1..8 and a kind index; ret 0; returns eax): the factory of the player's task forces. Returns 0 when the global
+       0x80727C is zero, the player is out of 1..8, the kind's table value (0x5F75C0) minus one is not 0..7, or an allocation fails.
+       Kinds 0 and 3..7 allocate 0x50 or 0x60 bytes, run the constructor 0x514690 and store the vtable; kind 1 allocates 0x70 and runs 0x516480;
+       kind 2 calls 0x516AE0 with the player's race (0x508F80). The SEH frame of the original is not reproduced. */
+    static uint32_t CreateForPlayer(uint32_t player, uint32_t kind);
     static CAITaskForce *&GlobalHead();
     static CAITaskForce *&GlobalTail();
     static int32_t &GlobalCount();
@@ -196,6 +201,7 @@ uint8_t CC_THISCALL S4R_CAITaskForceDerived_Slot8(game::ai::taskforce::CAITaskFo
 void CC_THISCALL S4R_CAITaskForce_UnlinkPartner(game::ai::taskforce::CAITaskForce *self);                                    /* 0x5149B0 (ret 0) */
 void CC_THISCALL S4R_CAITaskForce_LinkPartner(game::ai::taskforce::CAITaskForce *self, game::ai::taskforce::CAITaskForce *other); /* 0x514970 (thiscall, one stack argument, ret 4) */
 void CC_CDECL S4R_CAITaskForce_UnlinkGlobal(game::ai::taskforce::CAITaskForce *tf);                                          /* 0x515530 (cdecl, ret 0) */
+uint32_t CC_CDECL S4R_CAITaskForce_CreateForPlayer515060(uint32_t player, uint32_t kind); /* 0x515060 */
 game::ai::taskforce::CAITaskForce *CC_THISCALL S4R_CAITaskForce_Construct(game::ai::taskforce::CAITaskForce *self, uint32_t flagsA, int32_t listIndexIn, int32_t subtypeIn, uint32_t flagsB); /* 0x514690 (ret 0x10) */
 void CC_CDECL S4R_CAITaskForce_LinkGlobal(game::ai::taskforce::CAITaskForce *tf);                                            /* 0x5154F0 (cdecl, ret 0) */
 int32_t CC_CDECL S4R_CAITaskForce_TotalNumberOfTaskForces();                                                                 /* 0x5154E0 (cdecl, ret 0) */

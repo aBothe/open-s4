@@ -18,6 +18,9 @@ class CGameScriptManager {
 public:
     /* the current object (0x7792A4), set by the constructor and read by the script commands: a pointer, not the object */
     static CGameScriptManager *&Current() { return GAME_VAR(CGameScriptManager *, 0x007792A4); }
+    /* the script manager of the game run (0x7792A0), written by 0x4E481C and cleared by 0x4E52E5: a pointer. It is what
+       the game itself calls; Current() (0x7792A4) is what the script commands read. */
+    static CGameScriptManager *&OfGameRun() { return GAME_VAR(CGameScriptManager *, 0x007792A0); }
     CGameScriptManager();                                    /* 0x47d740 (ret 0): empty handler lists, the object is the
                                                                 current one (0x7792A4), then Init */
     ~CGameScriptManager();                                   /* 0x47d7d0 (ret 0): Release */

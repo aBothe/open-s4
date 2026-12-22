@@ -44,6 +44,7 @@ using game::ai::agents::CAIAgentPioneers;
 
 #include "game/ai/sectors/CAINormalSectorAI.hpp"
 #include "game/roles/piles/PileConstants.hpp"
+#include "game/CPlayerManager.hpp"
 
 namespace {
 
@@ -77,7 +78,7 @@ uint32_t Dword(const uint8_t *base, uint32_t offset)
    that record */
 uint32_t CellRecordLow(game::map::CellIndex cell)
 {
-    const uint16_t *recordIds = PILE_CELL_IDS;
+    const uint16_t *recordIds = game::map::Landscape::Get().TileIds();
     const uint32_t record = recordIds[cell];
     return ::game::map::TileRecord::At(record).Sector();
 }
@@ -167,7 +168,7 @@ uint32_t CAIAgentPioneers::Tick(uint32_t arg1, uint32_t arg2)
             const game::map::CellIndex cell = game::map::GridIndex(static_cast<uint32_t>(this->cacheX), static_cast<uint32_t>(this->cacheY), stride);
             if (CellRecordLow(cell) == walk.key) {
                 /* the block test: the block's word 0 minus the word at the team index of the player */
-                const uint32_t team = AI_PLAYER_TEAM_TABLE[player];
+                const uint32_t team = static_cast<uint32_t>(game::CPlayerManager::Team(player));
                 const uint32_t block = BlockOf(this->cacheX, this->cacheY) * 9;
                 const int32_t difference = static_cast<int32_t>(BlockWord(block)) -
                                            static_cast<int32_t>(BlockWord(team + block));
