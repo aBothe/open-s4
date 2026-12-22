@@ -2,6 +2,7 @@
  * @file RangeTally.cpp
  * @brief RangeTally (RangeTally.hpp): the object tally of a range, at 0x51D530.
  */
+#include "game/objects/CBuilding.hpp"
 #include "game/CObjectList.hpp"
 #include "s4.h"
 #include "game/astar/RangeTally.hpp"
@@ -13,9 +14,9 @@ namespace game::astar {
 namespace {
 
 /* the object of an id (CObjectList) */
-const uint8_t *ObjectOfId(uint32_t id)
+const game::simulation::ObjectBase *ObjectOfId(uint32_t id)
 {
-    return reinterpret_cast<const uint8_t *>(game::simulation::CObjectList::Instance()[id]);
+    return game::simulation::CObjectList::Instance()[id];
 }
 
 /* the sector of a tile record (the low word of the dword at +0 of the record at 0x9040FC, 20 bytes each) */
@@ -54,22 +55,22 @@ void RangeTally::Count(uint32_t *out, int32_t x, int32_t y, int32_t radius, int3
         const uint32_t block = static_cast<uint32_t>((cy << 6) + cx);
         uint32_t id = *reinterpret_cast<const uint16_t *>(0x009A4690 + 20 * block);
         while (id != 0) {
-            const uint8_t *o = ObjectOfId(id);
-            const uint32_t type = *reinterpret_cast<const uint32_t *>(o + 0x14) & 0xF;
+            const game::simulation::ObjectBase *o = ObjectOfId(id);
+            const uint32_t type = static_cast<uint32_t>(o->field14) & 0xF;
             if (((1u << type) & 0x3Cu) != 0) {
-                const uint32_t pos = *reinterpret_cast<const uint32_t *>(o + 0x18);
+                const uint32_t pos = static_cast<uint32_t>(static_cast<int>(o->pos));
                 const int32_t row = static_cast<int32_t>(pos) >> 16;
                 const int32_t col = static_cast<int32_t>(pos & 0xFFFFu);
                 if (SectorOfRecord(tileA[width * row + col]) == key) {
                     const int32_t dist = AxisDistance(col - x, row - y);
                     if (dist <= radius) {
-                        const uint32_t g = static_cast<uint32_t>(o[0x20]) >> 4;
+                        const uint32_t g = o->OwnerPlayer();
                         const int32_t bit = static_cast<int32_t>(1u << (g & 31u)) >> 1;
                         const uint32_t notAlly = (static_cast<uint32_t>(bit) & slot[kSlotMask]) != 0 ? 0u : 1u;
                         const uint32_t own = g == static_cast<uint32_t>(player) ? 1u : 0u;
                         const uint32_t idx = own + 2u * notAlly;
                         slot[kSlotCount0 + idx] += 1;
-                        const uint32_t kind = *reinterpret_cast<const uint16_t *>(o + 0x0C);
+                        const uint32_t kind = o->word0C;
                         int32_t w = static_cast<int32_t>(*reinterpret_cast<const uint32_t *>(0x009B8B90 + 4 * kind) << 4);
                         if (dist > 12)
                             w /= dist;
@@ -77,7 +78,7 @@ void RangeTally::Count(uint32_t *out, int32_t x, int32_t y, int32_t radius, int3
                     }
                 }
             }
-            id = *reinterpret_cast<const uint16_t *>(o + 0x1E);
+            id = o->hdr.nextId;
         }
     }
 
@@ -113,11 +114,11 @@ void RangeTally::CountLinked(uint32_t *out, int32_t x, int32_t y, int32_t radius
         const int32_t cy = rc->cells[i].y;
         uint32_t id = *reinterpret_cast<const uint16_t *>(0x009A4698 + 20 * static_cast<uint32_t>((cy << 6) + cx));
         while (id != 0) {
-            const uint8_t *obj = ObjectOfId(id);
+            const game::simulation::ObjectBase *obj = ObjectOfId(id);
             at(0x3C) = static_cast<uint32_t>(reinterpret_cast<uintptr_t>(obj));
-            const uint32_t type = *reinterpret_cast<const uint32_t *>(obj + 0x14) & 0xF;
+            const uint32_t type = static_cast<uint32_t>(obj->field14) & 0xF;
             if (type == 0xC) {
-                const uint32_t pos = *reinterpret_cast<const uint32_t *>(obj + 0x4C);
+                const uint32_t pos = static_cast<uint32_t>(static_cast<const game::simulation::CBuilding *>(obj)->point4C);
                 const int32_t row = static_cast<int32_t>(pos) >> 16;
                 const int32_t col = static_cast<int32_t>(pos & 0xFFFFu);
                 if (SectorOfRecord(tileA[width * row + col]) == at(0x4C)) {
@@ -125,13 +126,13 @@ void RangeTally::CountLinked(uint32_t *out, int32_t x, int32_t y, int32_t radius
                     const int32_t dy = row - y;
                     const int32_t dist = AxisDistance(dx, dy);
                     if (dist <= radius) {
-                        const uint32_t g = static_cast<uint32_t>(obj[0x20]) >> 4;
+                        const uint32_t g = obj->OwnerPlayer();
                         const int32_t bit = static_cast<int32_t>(1u << (g & 31u)) >> 1;
                         const uint32_t notAlly = (static_cast<uint32_t>(bit) & at(0x20)) != 0 ? 0u : 1u;
                         const uint32_t own = g == static_cast<uint32_t>(player) ? 1u : 0u;
                         const uint32_t idx = own + 2u * notAlly;
                         at(0x30 + 4 * idx) += 1;
-                        const uint32_t kind = *reinterpret_cast<const uint16_t *>(obj + 0x0C);
+                        const uint32_t kind = obj->word0C;
                         uint32_t inc = 1;
                         if (kind == 0x2F)
                             inc = 2;
@@ -141,8 +142,8 @@ void RangeTally::CountLinked(uint32_t *out, int32_t x, int32_t y, int32_t radius
 
                         uint32_t n2 = 0, n3 = 0;
                         int32_t weight = 0;
-                        if ((*reinterpret_cast<const uint32_t *>(obj + 0x14) & 0x2000000u) != 0) {
-                            const uint8_t *lst = *reinterpret_cast<const uint8_t *const *>(obj + 0x58) + 0x1A8;
+                        if ((static_cast<uint32_t>(obj->field14) & 0x2000000u) != 0) {
+                            const uint8_t *lst = reinterpret_cast<const uint8_t *>(static_cast<const game::simulation::CBuilding *>(obj)->role) + 0x1A8;
                             const uint32_t begin = *reinterpret_cast<const uint32_t *>(lst + 4);
                             const uint32_t end = *reinterpret_cast<const uint32_t *>(lst + 8);
                             const int32_t m = begin != 0 ? static_cast<int32_t>(end - begin) >> 1 : 0;
@@ -150,9 +151,9 @@ void RangeTally::CountLinked(uint32_t *out, int32_t x, int32_t y, int32_t radius
                                 const uint32_t eid = *reinterpret_cast<const uint16_t *>(static_cast<uintptr_t>(begin) + 2u * j);
                                 if (eid == 0)
                                     continue;
-                                const uint8_t *o2 = ObjectOfId(eid);
-                                const uint32_t t2 = *reinterpret_cast<const uint32_t *>(o2 + 0x14) & 0xF;
-                                const uint32_t k2 = *reinterpret_cast<const uint16_t *>(o2 + 0x0C);
+                                const game::simulation::ObjectBase *o2 = ObjectOfId(eid);
+                                const uint32_t t2 = static_cast<uint32_t>(o2->field14) & 0xF;
+                                const uint32_t k2 = o2->word0C;
                                 int32_t w = static_cast<int32_t>(*reinterpret_cast<const uint32_t *>(0x009B8B90 + 4 * k2) << 4);
                                 if (dist > 12)
                                     w /= dist;
@@ -169,11 +170,11 @@ void RangeTally::CountLinked(uint32_t *out, int32_t x, int32_t y, int32_t radius
                             at(0x5C + 4 * idx) += static_cast<uint32_t>(weight);
                         }
                         /* the object pointer is read back from its slot, as the original does after the list */
-                        obj = reinterpret_cast<const uint8_t *>(static_cast<uintptr_t>(at(0x3C)));
+                        obj = reinterpret_cast<const game::simulation::ObjectBase *>(static_cast<uintptr_t>(at(0x3C)));
                     }
                 }
             }
-            id = *reinterpret_cast<const uint16_t *>(obj + 0x1E);
+            id = obj->hdr.nextId;
         }
     }
 

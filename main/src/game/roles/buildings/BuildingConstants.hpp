@@ -9,6 +9,7 @@
 #include "game/roles/IBuildingRole.hpp"
 #include "game/objects/ObjectBase.hpp"
 #include "game/CObjectList.hpp"
+#include "game/objects/CPile.hpp"
 
 /* the building image of an object (the rebuilt S4R_GfxGetBuildingImage, 0x586370): the image goes to out (flags 1 the
    building, 2 its construction), and the job counters (ten {job, frame} pairs of the .dil level) to jobs. The roles pass the
@@ -43,7 +44,7 @@ inline void AddListedRecords(const uint16_t *begin, const uint16_t *end, uint8_t
     const int32_t count = static_cast<int32_t>(end - begin);
     for (int32_t i = 0; i < count; ++i) {
         game::simulation::ObjectBase *listed = game::simulation::CObjectList::Instance()[begin[i]];
-        if (reinterpret_cast<const uint8_t *>(listed)[0x49] == 1) {
+        if (static_cast<const game::simulation::CPile *>(listed)->byte49 == 1) {
             ((void (CC_STDCALL *)(void *))0x0041A2A0)(record);
             record += 0x10;
         }

@@ -37,7 +37,6 @@ constexpr uint32_t kRecordKinds = 0x24;
 constexpr uint32_t kRecordParam = 0x28;
 
 /* an object's packed position is at +0x18 (x low, y high) */
-constexpr uint32_t kObjectPosition = 0x18;
 
 /* the radius that 0x51D380 counts the objects in */
 constexpr uint32_t kCountRadius = 0x14;
@@ -83,8 +82,8 @@ void CAITaskForceDerived::TimedRetarget() {
     while (child != nullptr) {
         const uint32_t id = child->id;
         const uint32_t nibble = flags & 0xF;
-        uint8_t *object = reinterpret_cast<uint8_t *>(game::simulation::CObjectList::Instance()[id]);
-        const uint32_t packed = *reinterpret_cast<const uint32_t *>(object + kObjectPosition);
+        const game::simulation::ObjectBase *object = game::simulation::CObjectList::Instance()[id];
+        const uint32_t packed = static_cast<uint32_t>(static_cast<int>(object->pos));
         const uint32_t x = packed & 0xFFFF;
         const int32_t y = static_cast<int32_t>(packed) >> 16;
 

@@ -66,8 +66,7 @@ bool ArmTask(void *self, void *target, void *second, uint8_t flag)
     if (chosen->GetPending138() != 0)
         return false;
 
-    uint8_t *c = reinterpret_cast<uint8_t *>(chosen);
-    const int32_t posChosen = *reinterpret_cast<int32_t *>(c + 0x18);
+    const int32_t posChosen = static_cast<int32_t>(chosen->pos);
     const int32_t posTarget = *reinterpret_cast<int32_t *>(t + 0x18);
     const int32_t posSecond = *reinterpret_cast<int32_t *>(s + 0x18);
 
@@ -78,7 +77,7 @@ bool ArmTask(void *self, void *target, void *second, uint8_t flag)
     if (foundA == 0 && foundB == 0)
         return false;
 
-    const uint16_t chosenId = *reinterpret_cast<uint16_t *>(c + 8);
+    const uint16_t chosenId = chosen->id;
     KeyPairAdd(self, chosenId, 3, flag);
     chosen->SetObjectIdB(static_cast<int32_t>(*reinterpret_cast<uint16_t *>(t + 8)));
     chosen->SetObjectIdA(static_cast<int32_t>(*reinterpret_cast<uint16_t *>(s + 8)));
@@ -91,7 +90,7 @@ bool ArmTask(void *self, void *target, void *second, uint8_t flag)
         return true;
     }
 
-    *reinterpret_cast<int32_t *>(c + 0x12C) = posChosen;
+    chosen->field12C = posChosen;
     chosen->SetFlag128(1);
     chosen->SetFlag12A(0);
 

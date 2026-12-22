@@ -153,7 +153,7 @@ int32_t CMilitaryBuildingRole::Slot27(int32_t size)
         return 0;
     game::simulation::ObjectBase *object = game::simulation::CObjectList::Instance()[ownerId];
     if (object != nullptr && static_cast<int>(object->kind) == 8 && (object->field14 & 0x4000000) == 0) {
-        const int32_t difference = static_cast<int32_t>(reinterpret_cast<const uint8_t *>(object)[0x21]) - count;
+        const int32_t difference = static_cast<int32_t>(object->health) - count;
         if (difference > 0)
             ((void (CC_THISCALL *)(void *, int32_t, int32_t))0x00432AE0)(this, difference, 0);
     }

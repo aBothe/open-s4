@@ -10,6 +10,7 @@
 #include "game/objects/ObjectBase.hpp"
 #include "game/CObjectList.hpp"
 #include "game/roles/buildings/BuildingConstants.hpp"
+#include "game/objects/CPile.hpp"
 
 #define FARM_GFX()               static_cast<::resources::CGfxManager *>(GAME_VAR(void *, 0x00A32A1C))  /* the graphics manager */
 
@@ -37,7 +38,7 @@ void CFarmBuildingRole::Slot5(game::simulation::ObjectBase *obj, uintptr_t *out)
     GetBuildingImage(FARM_GFX(), out, obj->byte20 & 0xF, obj->word0C, 1, &jobs[0]);
     ((void (CC_THISCALL *)(void *, void *, uint32_t))0x00429930)(this, out, obj->byte20 >> 4);
     game::simulation::ObjectBase *listed = CObjectList::Instance()[objectId];
-    if (reinterpret_cast<const uint8_t *>(listed)[0x49] == 1)
+    if (static_cast<const game::simulation::CPile *>(listed)->byte49 == 1)
         ((void (CC_STDCALL *)(void *))0x0041A2A0)(reinterpret_cast<uint8_t *>(out) + 0x218);
 }
 
@@ -88,11 +89,11 @@ void CFarmBuildingRole::SetObjectFlag10(int unused, uint8_t set)
         object->field14 &= ~FARM_OBJECT_FLAG_BIT;
 }
 /* 0x42FDD0 (thiscall, one argument: the object; ret 4): virtual slot 7. The index is 83 * (byte +0x20 & 0xF) + the word at
-   +0xC of the object; the record is 848 bytes. The two object fields are read as bytes (ObjectBase does not name them). */
+   +0xC of the object; the record is 848 bytes. */
 void CFarmBuildingRole::SelectFootprint(game::simulation::ObjectBase *obj)
 {
     uint8_t kind = obj->byte20 & 0xF;
-    uint16_t word0C = *reinterpret_cast<uint16_t *>(reinterpret_cast<uint8_t *>(obj) + 0x0C);
+    uint16_t word0C = obj->word0C;
     uint32_t index = FARM_FOOTPRINT_KIND * kind + word0C;
     footprint = FARM_FOOTPRINTS + FARM_FOOTPRINT_SIZE * index;
 }

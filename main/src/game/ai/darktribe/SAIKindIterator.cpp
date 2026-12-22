@@ -1,5 +1,6 @@
 /* game/ai/darktribe/SAIKindIterator.cpp - SAIKindIterator (SAIKindIterator.hpp), the squad manager's object iterator. Rebuilt:
    Init (0x50BBC0), Next (0x50BC00) and First (0x50BBE0). */
+#include "game/objects/MovingEntity.hpp"
 #include "game/CObjectList.hpp"
 #include "s4.h"
 #include "game/ai/darktribe/SAIKindIterator.hpp"
@@ -30,12 +31,12 @@ void *SAIKindIterator::Next()
 {
     uint32_t id = current;
     for (;;) {
-        const uint8_t *obj = reinterpret_cast<const uint8_t *>(game::simulation::CObjectList::Instance()[id]);
-        id = *reinterpret_cast<const uint16_t *>(obj + 0x2A);
+        const auto *obj = static_cast<const game::simulation::MovingEntity *>(game::simulation::CObjectList::Instance()[id]);
+        id = obj->nextSectorListId;
         if (id == 0)
             break;
-        const uint8_t *candidate = reinterpret_cast<const uint8_t *>(game::simulation::CObjectList::Instance()[id]);
-        if ((*reinterpret_cast<const uint32_t *>(candidate + 0x14) & 0x3000000u) != 0)
+        const game::simulation::ObjectBase *candidate = game::simulation::CObjectList::Instance()[id];
+        if ((static_cast<uint32_t>(candidate->field14) & 0x3000000u) != 0)
             break;
     }
     current = id;

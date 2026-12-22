@@ -47,6 +47,7 @@
 #include "game/objects/CSettler.hpp"
 #include "game/roles/settlers/CFleeRole.hpp"
 #include "game/roles/piles/PileConstants.hpp"
+#include "game/objects/CBuilding.hpp"
 
 using game::simulation::CObjectList;
 
@@ -239,9 +240,9 @@ void ISettlerRole::SetCursor(game::simulation::ObjectBase *settler, const game::
     /* the object of the role's target (word +0x20): when the record has an object of its own and the object is of kind 8 */
     uint8_t kindObj = record.trigger;
     if (kindObj != 0 && word20 != 0) {
-        uint8_t *obj = reinterpret_cast<uint8_t *>(CObjectList::Instance()[word20]);
-        if (obj != nullptr && obj[0x0A] == 8)
-            ORIG_42A3C0(*reinterpret_cast<void **>(obj + 0x58), kindObj);
+        game::simulation::ObjectBase *obj = CObjectList::Instance()[word20];
+        if (obj != nullptr && obj->kind == game::simulation::ObjectKind::Building)
+            ORIG_42A3C0(static_cast<game::simulation::CBuilding *>(obj)->role, kindObj);
     }
 
     byte5 = 0x48;
@@ -415,7 +416,7 @@ uint8_t ISettlerRole::ReleaseBase(game::simulation::ObjectBase *settler, int val
 
     if (word20 != 0) {
         if (CObjectList::Instance()[word20]->kind == game::simulation::ObjectKind::Building) {
-            void *sub = *(void **)((uint8_t *)CObjectList::Instance()[word20] + 0x58);
+            void *sub = static_cast<game::simulation::CBuilding *>(CObjectList::Instance()[word20])->role;
             ((void (CC_THISCALL *)(void *, int))VFUNC(sub, 20))(sub, settler->id);
         }
         game::simulation::ObjectBase *obj = CObjectList::Instance()[word20];

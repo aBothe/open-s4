@@ -952,8 +952,7 @@ int32_t CC_THISCALL S4R_CAITaskForceDerived_NearestObject_517650(game::ai::taskf
         S4R_AIMapCell_NearestSameCount_51DA40(out, a2, a3, 0x14, static_cast<uint32_t>(mask));
         if (out[0] == 0)
             return -1;
-        const uint8_t *obj = reinterpret_cast<const uint8_t *>(game::simulation::CObjectList::Instance()[out[0]]);
-        return *reinterpret_cast<const int32_t *>(obj + 0x18);
+        return static_cast<int>(game::simulation::CObjectList::Instance()[out[0]]->pos);
     }
     if (type == 6)
         return S4R_AIMapCell_SearchTable807724_51D150(a2, a3, 0x14, static_cast<int32_t>(flags));

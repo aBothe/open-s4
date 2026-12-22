@@ -16,6 +16,10 @@
 #include "game/ecosector/CEcoTripleList.hpp"
 #include "util/DwordVector.hpp"
 
+namespace game::simulation {
+class CBuilding;
+}
+
 namespace game::ecosector {
 class CEcoManager {
 public:
@@ -124,7 +128,7 @@ public:
     /* slots 39 and 40 use this (ecx is passed to their vtable call); the object of kind 8 for an id is static */
     uint32_t Slot40(void *object, uint32_t arg2, void *vector);                                   /* 0x4F9270 (slot 40, ret 0xC) */
     uint32_t Slot39(void *object, uint32_t arg2);                                                 /* 0x4F9200 (slot 39, ret 8) */
-    static const uint8_t *KindEightObject(uint32_t id);
+    static const game::simulation::CBuilding *KindEightObject(uint32_t id);
     static uint8_t Slot43(void *object, uint32_t kind, uint32_t cellX, uint32_t cellY, int32_t *outX, int32_t *outY); /* 0x4F93F0 (slot 43, stdcall, ret 0x18) */
     static uint32_t Slot7(void *manager, uint32_t index, const void *centre, void *vector, uint32_t radius); /* 0x4F7E00 (slot 7, stdcall, ret 0x14) */
     static uint32_t Slot15(void *object, uint32_t arg2, uint32_t selector);                       /* 0x4F8890 (slot 15, ret 0xC) */

@@ -109,7 +109,7 @@ void CCatapultMixin::Slot4(uint32_t unusedA)
     const int32_t index = *reinterpret_cast<const int32_t *>(reinterpret_cast<const uint8_t *>(this) + 0x1C);
     if (index > 0) {
         game::simulation::ObjectBase *obj = game::simulation::CObjectList::Instance()[static_cast<unsigned>(index)];
-        if (obj != nullptr && *(reinterpret_cast<const uint8_t *>(obj) + 0xA) == 1) {
+        if (obj != nullptr && obj->kind == game::simulation::ObjectKind::Settler) {
             game::roles::ISettlerRole *role = RoleOf(obj);
             if (RoleIdOf(role) == 0x14) {
                 const uint32_t result = ((uint32_t (CC_THISCALL *)(void *, int, int))VFUNC(owner, 35))(owner, 1, index);
@@ -117,7 +117,7 @@ void CCatapultMixin::Slot4(uint32_t unusedA)
             }
             role = RoleOf(obj);
             if (RoleIdOf(role) == 1) {
-                const uint16_t word8 = *reinterpret_cast<const uint16_t *>(reinterpret_cast<const uint8_t *>(owner) + 0x08);
+                const uint16_t word8 = owner->id;
                 const uint32_t result = ((uint32_t (CC_THISCALL *)(void *, int, int))VFUNC(owner, 35))(owner, 1, word8);
                 static_cast<game::roles::settlers::CCarrierRole *>(role)->SetSettlerTarget(static_cast<int>(result));
             }

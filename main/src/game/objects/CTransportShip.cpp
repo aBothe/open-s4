@@ -17,6 +17,7 @@
 #include "game/objects/DrawRecordConstants.hpp"
 #include "game/info/CVehicleLoadInfo.hpp"
 #include "game/objects/DrawRecordConstants.hpp"
+#include "game/objects/CBuilding.hpp"
 #include "game/CObjectList.hpp"
 
 namespace game::simulation {
@@ -239,7 +240,7 @@ void CC_THISCALL S4R_CTransportShip_SendCargoEvent(game::simulation::CTransportS
     S4R_NO_TAIL_JUMP();
 }
 
-static const uint8_t *TransportObjectOfId(uint32_t id);
+static game::simulation::ObjectBase *TransportObjectOfId(uint32_t id);
 
 /* 0x4687F0 (thiscall, no arguments; ret 0). See CTransportShip.hpp. The name is a guess. */
 void game::simulation::CTransportShip::RunSecondaryDispatch()
@@ -253,22 +254,22 @@ void game::simulation::CTransportShip::RunSecondaryDispatch()
     const uint32_t id = *reinterpret_cast<uint16_t *>(self8 + 0x08);
 
     if (*reinterpret_cast<uint32_t *>(self8 + 0xA8) != 0) {
-        const uint8_t *obj = TransportObjectOfId(*reinterpret_cast<uint32_t *>(self8 + 0xA8));
-        if (obj != nullptr && obj[0x0A] != 8)
+        game::simulation::ObjectBase *obj = TransportObjectOfId(*reinterpret_cast<uint32_t *>(self8 + 0xA8));
+        if (obj != nullptr && obj->kind != game::simulation::ObjectKind::Building)
             obj = nullptr;
-        /* with a null object this reads [0x58] as the original does (a fault on Windows) */
-        void *target = *reinterpret_cast<void *const *>(reinterpret_cast<uintptr_t>(obj) + 0x58);
+        /* with a null object this reads the role (+0x58) as the original does (a fault on Windows) */
+        void *target = static_cast<game::simulation::CBuilding *>(obj)->role;
         reinterpret_cast<Fn2>(static_cast<uintptr_t>(0x0043D230u))(target, id, 1u);
     }
     reinterpret_cast<Fn1>(static_cast<uintptr_t>(0x004687D0u))(this, 0u);
 
     const uint32_t idB = *reinterpret_cast<uint32_t *>(self8 + 0xAC);
     if (idB != 0) {
-        const uint8_t *objB = TransportObjectOfId(idB);
-        if (objB != nullptr && objB[0x0A] == 8) {
+        game::simulation::ObjectBase *objB = TransportObjectOfId(idB);
+        if (objB != nullptr && objB->kind == game::simulation::ObjectKind::Building) {
             reinterpret_cast<Fn1>(static_cast<uintptr_t>(0x004688A0u))(this, 0u);
             reinterpret_cast<Fn1>(static_cast<uintptr_t>(0x004687D0u))(this, idB);
-            void *target = *reinterpret_cast<void *const *>(objB + 0x58);
+            void *target = static_cast<game::simulation::CBuilding *>(objB)->role;
             reinterpret_cast<Fn3>(static_cast<uintptr_t>(0x0043CFC0u))(target, id, 1u, static_cast<uint32_t>(self8[0xBD]));
             reinterpret_cast<Fn0>(static_cast<uintptr_t>(0x004689F0u))(this);
             return;
@@ -299,11 +300,11 @@ void game::simulation::CTransportShip::ClearSecondaryIdAndDispatch()
         return;
 
     /* the table entry is read without the zero check of TransportObjectOfId, as the original does */
-    const uint8_t *obj = reinterpret_cast<const uint8_t *>(game::simulation::CObjectList::Instance()[id]);
-    if (obj != nullptr && obj[0x0A] != 8)
+    game::simulation::ObjectBase *obj = game::simulation::CObjectList::Instance()[id];
+    if (obj != nullptr && obj->kind != game::simulation::ObjectKind::Building)
         obj = nullptr;
-    /* with a null object this reads [0x58] as the original does (a fault on Windows) */
-    void *target = *reinterpret_cast<void *const *>(reinterpret_cast<uintptr_t>(obj) + 0x58);
+    /* with a null object this reads the role (+0x58) as the original does (a fault on Windows) */
+    void *target = static_cast<game::simulation::CBuilding *>(obj)->role;
     const uint32_t idWord = *reinterpret_cast<uint16_t *>(self8 + 0x08);
     reinterpret_cast<Fn2>(static_cast<uintptr_t>(0x0043D230u))(target, idWord, 1u);
     reinterpret_cast<Fn1>(static_cast<uintptr_t>(0x00468BC0u))(this, 0u);
@@ -415,12 +416,12 @@ void CC_THISCALL S4R_CTransportShip_StepTimerAndWalker(game::simulation::CTransp
 
 
 /* the object of an id: CObjectList has one pointer per id (4 bytes each); an id of 0 gives no object */
-static const uint8_t *TransportObjectOfId(uint32_t id)
+static game::simulation::ObjectBase *TransportObjectOfId(uint32_t id)
 {
     if (id == 0) {
         return nullptr;
     }
-    return reinterpret_cast<const uint8_t *>(game::simulation::CObjectList::Instance()[id]);
+    return game::simulation::CObjectList::Instance()[id];
 }
 
 /* 0x468930 (see CTransportShip.hpp): the three task dispatches and the flag helper. The objects are the table entries of the
@@ -431,19 +432,19 @@ void game::simulation::CTransportShip::DispatchPendingTasks()
     const uint32_t id = *reinterpret_cast<const uint16_t *>(self8 + 0x08);
 
     if (self8[0xB4] != 0) {
-        const uint8_t *obj = TransportObjectOfId(*reinterpret_cast<const uint32_t *>(self8 + 0xAC));
-        if (obj != nullptr && obj[0x0A] == 8) {
-            DispatchTaskKindA(*reinterpret_cast<void *const *>(obj + 0x58), id, 1u);
+        game::simulation::ObjectBase *obj = TransportObjectOfId(*reinterpret_cast<const uint32_t *>(self8 + 0xAC));
+        if (obj != nullptr && obj->kind == game::simulation::ObjectKind::Building) {
+            DispatchTaskKindA(static_cast<game::simulation::CBuilding *>(obj)->role, id, 1u);
         }
     }
     if (self8[0xB5] != 0) {
-        const uint8_t *objA = TransportObjectOfId(*reinterpret_cast<const uint32_t *>(self8 + 0xA8));
-        if (objA != nullptr && objA[0x0A] == 8) {
-            DispatchTaskKindA(*reinterpret_cast<void *const *>(objA + 0x58), id, 1u);
+        game::simulation::ObjectBase *objA = TransportObjectOfId(*reinterpret_cast<const uint32_t *>(self8 + 0xA8));
+        if (objA != nullptr && objA->kind == game::simulation::ObjectKind::Building) {
+            DispatchTaskKindA(static_cast<game::simulation::CBuilding *>(objA)->role, id, 1u);
         }
-        const uint8_t *objB = TransportObjectOfId(*reinterpret_cast<const uint32_t *>(self8 + 0xAC));
-        if (objB != nullptr && objB[0x0A] == 8) {
-            DispatchTaskKindB(*reinterpret_cast<void *const *>(objB + 0x58), id, 1u);
+        game::simulation::ObjectBase *objB = TransportObjectOfId(*reinterpret_cast<const uint32_t *>(self8 + 0xAC));
+        if (objB != nullptr && objB->kind == game::simulation::ObjectKind::Building) {
+            DispatchTaskKindB(static_cast<game::simulation::CBuilding *>(objB)->role, id, 1u);
         }
     }
     if (self8[0x124] != 0) {

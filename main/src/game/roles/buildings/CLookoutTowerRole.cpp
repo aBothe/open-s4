@@ -14,6 +14,7 @@
 #include "game/CTextMsgHandler.hpp"
 #include "game/roles/RoleConstants.hpp"
 #include "resources/CGfxManager.hpp"
+#include "game/objects/CBuilding.hpp"
 
 using game::simulation::CObjectList;
 
@@ -119,8 +120,8 @@ void CLookoutTowerRole::RunState(game::simulation::ObjectBase *obj)
             return;
         }
         /* the owner's manager (the owner's field at +0x58) gets the value 0x10 (0x42A3C0) */
-        void *owner = CObjectList::Instance()[ownerId];
-        void *manager = *reinterpret_cast<void **>(reinterpret_cast<uint8_t *>(owner) + 0x58);
+        game::simulation::ObjectBase *owner = CObjectList::Instance()[ownerId];
+        void *manager = static_cast<game::simulation::CBuilding *>(owner)->role;
         ORIG_OWNER_CALL(manager, 0x10);
         if (kind == LOOKOUT_ALERT_KIND)
             game::CTextMsgHandler::ShowMessageAt(LOOKOUT_TEXT_ID, kind, x, y);

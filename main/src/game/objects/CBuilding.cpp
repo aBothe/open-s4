@@ -768,8 +768,8 @@ void game::simulation::CBuilding::RemoveFromWorld()
     /* the object of the id at +0x46 (word46, CObjectList) gets its virtual slot 16 with the id word */
     if (word46 != 0)
     {
-        void *const object = game::simulation::CObjectList::Instance()[word46];
-        void **const objectVtbl = *reinterpret_cast<void ***>(object);
+        ObjectBase *const object = game::simulation::CObjectList::Instance()[word46];
+        void **const objectVtbl = static_cast<void **>(object->vtbl);
         reinterpret_cast<void(CC_THISCALL *)(void *, int)>(objectVtbl[0x40 / 4])(object, static_cast<int>(id));
     }
 
@@ -1206,8 +1206,8 @@ void CC_THISCALL S4R_CBuilding_FootprintWalk41FE40(game::simulation::CBuilding *
    kind byte (+0x0A) is 0x10, else 0. */
 uint32_t CC_CDECL S4R_ObjectKind402DB0(uint32_t index)
 {
-    const uint32_t obj = static_cast<uint32_t>(reinterpret_cast<uintptr_t>(game::simulation::CObjectList::Instance()[index]));
-    if (obj != 0u && *reinterpret_cast<const uint8_t *>(static_cast<uintptr_t>(obj) + 0xAu) == 0x10u) {
+    const game::simulation::ObjectBase *obj = game::simulation::CObjectList::Instance()[index];
+    if (obj != nullptr && obj->kind == game::simulation::ObjectKind::Pile) {
         return index;
     }
     return 0u;

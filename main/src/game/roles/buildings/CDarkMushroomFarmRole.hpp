@@ -74,7 +74,7 @@ public:
     void NoOpSlot23(int a, int b);
 
     /* 0x42E720 (thiscall, no arguments; ret 0; returns true): virtual slot 11. Reads the object of the table entry ownerId
-       (CObjectList) and its byte at +0x25 (beyond ObjectBase, its name is not known). When that byte is above zero, the dword
+       (CObjectList), a building, and its byte25. When that byte is above zero, the dword
        at the start of the record 0x7D1BD8 + 0x90 * byte is incremented (the table's name is not known). */
     bool CountOwnerRecord();
 

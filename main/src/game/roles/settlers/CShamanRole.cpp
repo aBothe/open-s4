@@ -40,6 +40,8 @@
 #include "game/EntityAction.hpp"
 #include "game/EntityTaskList.hpp"
 #include "game/roles/piles/PileConstants.hpp"
+#include "game/objects/CBuilding.hpp"
+#include "game/objects/CPile.hpp"
 
 using game::simulation::CObjectList;
 
@@ -179,8 +181,8 @@ void CShamanRole::GoalStep(game::simulation::ObjectBase *settler)
                     known = reinterpret_cast<int (CC_THISCALL *)(void *)>(ovt[15])(obj) == 0x14;
                 }
                 if (known) {
-                    uint8_t cl = reinterpret_cast<uint8_t *>(obj)[0x45];
-                    uint8_t al = reinterpret_cast<uint8_t *>(obj)[0x46];
+                    uint8_t cl = static_cast<game::simulation::CPile *>(obj)->amountByte;
+                    uint8_t al = static_cast<game::simulation::CPile *>(obj)->byte46;
                     if (cl > al) {
                         tag = 7;
                         manager = false;
@@ -659,7 +661,7 @@ void game::roles::settlers::CShamanRole::TakeJob(game::simulation::ObjectBase *s
             break;
         }
         case 8: {
-            void *sub = *reinterpret_cast<void **>(reinterpret_cast<uint8_t *>(object) + 0x58);
+            void *sub = static_cast<game::simulation::CBuilding *>(object)->role;
             void **subVtbl = *reinterpret_cast<void ***>(sub);
             reinterpret_cast<void (CC_THISCALL *)(void *, void *, int)>(subVtbl[19])(sub, object, settler->id);
             break;

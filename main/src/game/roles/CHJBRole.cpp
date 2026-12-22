@@ -29,11 +29,11 @@ int32_t CHJBRole::Slot17(int32_t amount)
     }
     const int32_t step = goal <= 3 ? 1 : goal - 3;
     const uint16_t id = *reinterpret_cast<const uint16_t *>(reinterpret_cast<const uint8_t *>(this) + 0x12);
-    const uint8_t *object = reinterpret_cast<const uint8_t *>(game::simulation::CObjectList::Instance()[id]);
+    const game::simulation::ObjectBase *object = game::simulation::CObjectList::Instance()[id];
     if (object == nullptr) {
         return 0;
     }
-    const uint8_t health = object[0x21];
+    const uint8_t health = object->health;
     if (health <= 1) {
         return 0;
     }

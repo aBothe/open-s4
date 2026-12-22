@@ -11,6 +11,10 @@
 
 /* CFogging.cpp */
 
+namespace game::simulation {
+class ObjectBase;
+}
+
 namespace game::map {
 
 struct CFogging {
@@ -132,7 +136,7 @@ struct CFogging {
        passes. The cursor ends at limit + 1 (and is reset to 0 for arg <= 0). */
     void ObjectSightPass(int arg);
     /* one object of ObjectSightPass: the type byte at +0x0A selects the level (see the .cpp) */
-    void ObjectSight(uint8_t *obj, uint32_t owner);
+    void ObjectSight(game::simulation::ObjectBase *obj, uint32_t owner);
     /* 0x51ade0 (ret 0): fills cellLevels with 7 (fogged), then clears the levels of the cells whose tile record bit the
        owner has (phase 1, per 16x16 block with its table byte at 0x832828 set for the owner), then lowers the
        neighbours of the cells that are still 0 to 1 and spreads them with the table entries from index 6 (phase 2). */

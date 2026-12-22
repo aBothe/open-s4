@@ -24,6 +24,7 @@
 #include "game/PlayerTable.hpp"
 #include "game/objects/MovingEntity.hpp"
 #include "game/objects/CBuilding.hpp"
+#include "game/objects/CPile.hpp"
 #include "game/objects/CSettler.hpp"
 #include "game/ecosector/CEcoSector.hpp"
 
@@ -3560,52 +3561,52 @@ uint32_t CC_CDECL S4R_CInputProcessor_ObjectValueOfId(int32_t id)
 }
 
 /* 0x4268D0 (entity forwarder to 0x41E0B0; cdecl with three arguments (first, second, id), ret 0): the object of the id (CObjectList)
-   is the target; ecx is its field at +0x58 and the callee takes the two arguments (first, then second) on the stack; returns the callee's
+   is the target; ecx is its role (CBuilding::role) and the callee takes the two arguments (first, then second) on the stack; returns the callee's
    value. No null check (the original reads the table entry at once). */
 uint32_t CC_CDECL S4R_CInputProcessor_ForwardToObject41E0B0(uint32_t first, uint32_t second, uint32_t id)
 {
-    uint8_t *const obj = reinterpret_cast<uint8_t *>(CObjectList::Instance()[id]);
-    const uint32_t self = *reinterpret_cast<const uint32_t *>(obj + 0x58);
+    const auto *const building = static_cast<const game::simulation::CBuilding *>(CObjectList::Instance()[id]);
+    const uint32_t self = static_cast<uint32_t>(reinterpret_cast<uintptr_t>(building->role));
     return ((uint32_t (CC_THISCALL *)(uint32_t, uint32_t, uint32_t))0x0041E0B0u)(self, first, second);
 }
 
 /* 0x4268F0 (entity forwarder to 0x436E20; same shape as 0x4268D0 with the callee at 0x436E20) */
 uint32_t CC_CDECL S4R_CInputProcessor_ForwardToObject436E20(uint32_t first, uint32_t second, uint32_t id)
 {
-    uint8_t *const obj = reinterpret_cast<uint8_t *>(CObjectList::Instance()[id]);
-    const uint32_t self = *reinterpret_cast<const uint32_t *>(obj + 0x58);
+    const auto *const building = static_cast<const game::simulation::CBuilding *>(CObjectList::Instance()[id]);
+    const uint32_t self = static_cast<uint32_t>(reinterpret_cast<uintptr_t>(building->role));
     return ((uint32_t (CC_THISCALL *)(uint32_t, uint32_t, uint32_t))0x00436E20u)(self, first, second);
 }
 
 /* 0x426910 (entity forwarder to 0x436FF0; same shape as 0x4268D0; cdecl with three arguments (first, second, id), ret 0) */
 uint32_t CC_CDECL S4R_CInputProcessor_ForwardToObject436FF0(uint32_t first, uint32_t second, uint32_t id)
 {
-    uint8_t *const obj = reinterpret_cast<uint8_t *>(CObjectList::Instance()[id]);
-    const uint32_t self = *reinterpret_cast<const uint32_t *>(obj + 0x58);
+    const auto *const building = static_cast<const game::simulation::CBuilding *>(CObjectList::Instance()[id]);
+    const uint32_t self = static_cast<uint32_t>(reinterpret_cast<uintptr_t>(building->role));
     return ((uint32_t (CC_THISCALL *)(uint32_t, uint32_t, uint32_t))0x00436FF0u)(self, first, second);
 }
 
 /* 0x426930 (entity forwarder to 0x43D720; same shape; cdecl with three arguments, ret 0) */
 uint32_t CC_CDECL S4R_CInputProcessor_ForwardToObject43D720(uint32_t first, uint32_t second, uint32_t id)
 {
-    uint8_t *const obj = reinterpret_cast<uint8_t *>(CObjectList::Instance()[id]);
-    const uint32_t self = *reinterpret_cast<const uint32_t *>(obj + 0x58);
+    const auto *const building = static_cast<const game::simulation::CBuilding *>(CObjectList::Instance()[id]);
+    const uint32_t self = static_cast<uint32_t>(reinterpret_cast<uintptr_t>(building->role));
     return ((uint32_t (CC_THISCALL *)(uint32_t, uint32_t, uint32_t))0x0043D720u)(self, first, second);
 }
 
 /* 0x426950 (entity forwarder to 0x43D5E0; same shape; cdecl with three arguments, ret 0) */
 uint32_t CC_CDECL S4R_CInputProcessor_ForwardToObject43D5E0(uint32_t first, uint32_t second, uint32_t id)
 {
-    uint8_t *const obj = reinterpret_cast<uint8_t *>(CObjectList::Instance()[id]);
-    const uint32_t self = *reinterpret_cast<const uint32_t *>(obj + 0x58);
+    const auto *const building = static_cast<const game::simulation::CBuilding *>(CObjectList::Instance()[id]);
+    const uint32_t self = static_cast<uint32_t>(reinterpret_cast<uintptr_t>(building->role));
     return ((uint32_t (CC_THISCALL *)(uint32_t, uint32_t, uint32_t))0x0043D5E0u)(self, first, second);
 }
 
 /* 0x426970 (entity forwarder to 0x43A630; same shape as 0x4268D0; cdecl with three arguments (first, second, id), ret 0) */
 uint32_t CC_CDECL S4R_CInputProcessor_ForwardToObject43A630(uint32_t first, uint32_t second, uint32_t id)
 {
-    uint8_t *const obj = reinterpret_cast<uint8_t *>(CObjectList::Instance()[id]);
-    const uint32_t self = *reinterpret_cast<const uint32_t *>(obj + 0x58);
+    const auto *const building = static_cast<const game::simulation::CBuilding *>(CObjectList::Instance()[id]);
+    const uint32_t self = static_cast<uint32_t>(reinterpret_cast<uintptr_t>(building->role));
     return ((uint32_t (CC_THISCALL *)(uint32_t, uint32_t, uint32_t))0x0043A630u)(self, first, second);
 }
 
@@ -3623,12 +3624,12 @@ uint32_t CC_CDECL S4R_CInputProcessor_ForwardFixed474B50(uint32_t first, uint32_
 }
 
 /* 0x426AB0 (entity forwarder to 0x443A40; cdecl with three arguments (first, second, id), ret 0; the first argument is not used: the
-   callee's first argument is the constant 0x7945C0 and its second is the caller's second argument; ecx is the field +0x58 of the id's object) */
+   callee's first argument is the constant 0x7945C0 and its second is the caller's second argument; ecx is the role of the id's building) */
 uint32_t CC_CDECL S4R_CInputProcessor_ForwardConstant443A40(uint32_t first, uint32_t second, uint32_t id)
 {
     (void)first;
-    uint8_t *const obj = reinterpret_cast<uint8_t *>(CObjectList::Instance()[id]);
-    const uint32_t self = *reinterpret_cast<const uint32_t *>(obj + 0x58);
+    const auto *const building = static_cast<const game::simulation::CBuilding *>(CObjectList::Instance()[id]);
+    const uint32_t self = static_cast<uint32_t>(reinterpret_cast<uintptr_t>(building->role));
     return ((uint32_t (CC_THISCALL *)(uint32_t, uint32_t, uint32_t))0x00443A40u)(self, 0x007945C0u, second);
 }
 
@@ -3687,7 +3688,8 @@ uint32_t CC_THISCALL S4R_NodeLookup4B1BF0(uint8_t *container, uint8_t *obj)
     if (obj == nullptr) {
         return 0u;
     }
-    const uint32_t kind = *reinterpret_cast<const uint16_t *>(obj + 0x0C);
+    const ObjectBase *const object = reinterpret_cast<const ObjectBase *>(obj);
+    const uint32_t kind = object->word0C;
     uint8_t *head = nullptr;
     if (kind == 0x20u) {
         head = *reinterpret_cast<uint8_t *const *>(container + 4);
@@ -3696,7 +3698,7 @@ uint32_t CC_THISCALL S4R_NodeLookup4B1BF0(uint8_t *container, uint8_t *obj)
     } else {
         return 0u;
     }
-    const uint32_t key = *reinterpret_cast<const uint16_t *>(obj + 0x08);
+    const uint32_t key = object->id;
     uint8_t *node = *reinterpret_cast<uint8_t *const *>(head);
     while (node != head) {
         if (*reinterpret_cast<const uint32_t *>(node + 8) == key) {
@@ -4047,7 +4049,7 @@ uint8_t *CC_THISCALL S4R_CollectByKey4B1C50(uint8_t *container, uint8_t *out, ui
    selected by the high nibble of the byte at obj+0x20; the collector runs with that container as ecx. */
 uint8_t *CC_STDCALL S4R_CollectByTable4B0CB0(uint8_t *out, uint8_t *obj)
 {
-    const uint32_t index = static_cast<uint32_t>(obj[0x20]) >> 4;
+    const uint32_t index = reinterpret_cast<const game::simulation::ObjectBase *>(obj)->OwnerPlayer();
     uint32_t *const table = *reinterpret_cast<uint32_t *const *>(0x00794F24u);
     uint8_t *const container = reinterpret_cast<uint8_t *>(static_cast<uintptr_t>(table[index]));
     S4R_CollectByKey4B1C50(container, out, obj);
@@ -4125,8 +4127,9 @@ void CC_THISCALL S4R_RemoveNodeByKey4B1AE0(uint8_t *self, uint8_t *obj)
     if (obj == nullptr) {
         return;
     }
-    const uint32_t kind = *reinterpret_cast<const uint16_t *>(obj + 0xC);
-    const uint32_t key = *reinterpret_cast<const uint16_t *>(obj + 8);
+    const game::simulation::ObjectBase *const object = reinterpret_cast<const game::simulation::ObjectBase *>(obj);
+    const uint32_t kind = object->word0C;
+    const uint32_t key = object->id;
     if (kind == 0x20u) {
         if (UnlinkNodeByKey4B1AE0(*reinterpret_cast<uint8_t *const *>(self + 4), key)) {
             *reinterpret_cast<uint32_t *>(self + 8) -= 1u;
@@ -4146,7 +4149,7 @@ void CC_STDCALL S4R_RemoveFromTable4B1720(uint8_t *obj)
         return;
     }
     uint32_t *const table = *reinterpret_cast<uint32_t *const *>(0x00794F24u);
-    uint8_t *const container = reinterpret_cast<uint8_t *>(static_cast<uintptr_t>(table[static_cast<uint32_t>(obj[0x20]) >> 4]));
+    uint8_t *const container = reinterpret_cast<uint8_t *>(static_cast<uintptr_t>(table[reinterpret_cast<const game::simulation::ObjectBase *>(obj)->OwnerPlayer()]));
     if (container != nullptr) {
         S4R_RemoveNodeByKey4B1AE0(container, obj);
     }
@@ -4477,20 +4480,20 @@ static uint32_t GridCellRecord4B17F0(uint32_t position)
 
 uint32_t CC_STDCALL S4R_CompareObjectsGrid4B17F0(uint32_t id1, uint32_t id2)
 {
-    uint8_t *const a = reinterpret_cast<uint8_t *>(CObjectList::Instance()[id1]);
-    const bool aValid = a != nullptr && a[0xA] == 8;
-    uint8_t *const b = reinterpret_cast<uint8_t *>(CObjectList::Instance()[id2]);
-    const bool bValid = b != nullptr && b[0xA] == 8;
+    const auto *const a = static_cast<const game::simulation::CBuilding *>(CObjectList::Instance()[id1]);
+    const bool aValid = a != nullptr && a->kind == game::simulation::ObjectKind::Building;
+    const auto *const b = static_cast<const game::simulation::CBuilding *>(CObjectList::Instance()[id2]);
+    const bool bValid = b != nullptr && b->kind == game::simulation::ObjectKind::Building;
     if (!aValid) {
         return 0u;
     }
     const uint32_t aPointer = static_cast<uint32_t>(reinterpret_cast<uintptr_t>(a));
-    if (!bValid || *reinterpret_cast<const uint16_t *>(a + 0xC) != *reinterpret_cast<const uint16_t *>(b + 0xC)) {
+    if (!bValid || a->word0C != b->word0C) {
         return aPointer & ~0xFFu;
     }
-    const uint32_t offset = (*reinterpret_cast<const uint16_t *>(a + 0xC) == 0x20u) ? 0x50u : 0x4Cu;
-    const uint32_t p = *reinterpret_cast<const uint32_t *>(a + offset);
-    const uint32_t q = *reinterpret_cast<const uint32_t *>(b + offset);
+    const bool second = a->word0C == 0x20u;
+    const uint32_t p = static_cast<uint32_t>(second ? a->point50 : a->point4C);
+    const uint32_t q = static_cast<uint32_t>(second ? b->point50 : b->point4C);
     const uint32_t cellP = GridCellRecord4B17F0(p);
     const uint32_t cellQ = GridCellRecord4B17F0(q);
     const uint32_t recP = 0x009040FCu + cellP * 20u;
@@ -4505,7 +4508,7 @@ uint32_t CC_STDCALL S4R_CompareObjectsGrid4B17F0(uint32_t id1, uint32_t id2)
    dword is overwritten with -1 before each call, as the original does); a2 is the container of the scans; a3 is the object whose tag is the
    word at +0xC. The outer collection (0x4B1C50) gives pairs {key, value}; for each pair the scan 0x4B1920 must hit, the inner collection
    (0x4B1DC0, tag) is searched: each entry's value is scanned (0x4B1980, out a1), the grid comparison (0x4B17F0) must match the pair's key
-   against a1's id, and both objects (valid by id, type byte 8) get their +0x58 values (0x43DEE0) and counts (0x441CD0) compared; a match
+   against a1's id, and both objects (valid by id, type byte 8) get their roles' values (0x43DEE0) and counts (0x441CD0) compared; a match
    returns the inner entry's key. The inner buffer is freed after its loop, the outer buffer on every exit. The original's own frees
    (operator delete 0x5AFEF6) are called through their address. */
 uint32_t CC_STDCALL S4R_FindMatchedId4B0CF0(uint8_t *a1, uint8_t *a2, uint8_t *a3)
@@ -4513,7 +4516,7 @@ uint32_t CC_STDCALL S4R_FindMatchedId4B0CF0(uint8_t *a1, uint8_t *a2, uint8_t *a
     if (a1 == nullptr || a2 == nullptr || a3 == nullptr) {
         return 0u;
     }
-    const uint32_t tag = *reinterpret_cast<const uint16_t *>(a3 + 0xC);
+    const uint32_t tag = reinterpret_cast<const game::simulation::ObjectBase *>(a3)->word0C;
     uint8_t outer[16] = {};
     S4R_CollectByKey4B1C50(a1, outer, a3);
     uint8_t *const outerBegin = *reinterpret_cast<uint8_t *const *>(outer + 4);
@@ -4542,23 +4545,25 @@ uint32_t CC_STDCALL S4R_FindMatchedId4B0CF0(uint8_t *a1, uint8_t *a2, uint8_t *a
             if (S4R_CompareObjectsGrid4B17F0(oKey, aId) == 0u) {
                 continue;
             }
-            uint8_t *objA = reinterpret_cast<uint8_t *>(CObjectList::Instance()[aId]);
-            if (objA != nullptr && objA[0xA] != 8) {
+            auto *objA = static_cast<game::simulation::CBuilding *>(CObjectList::Instance()[aId]);
+            if (objA != nullptr && objA->kind != game::simulation::ObjectKind::Building) {
                 objA = nullptr;
             }
-            uint8_t *const objB = reinterpret_cast<uint8_t *>(CObjectList::Instance()[oKey]);
-            if (objB == nullptr || objB[0xA] != 8) {
+            auto *const objB = static_cast<game::simulation::CBuilding *>(CObjectList::Instance()[oKey]);
+            if (objB == nullptr || objB->kind != game::simulation::ObjectKind::Building) {
                 continue;
             }
             if (objA == nullptr) {
                 continue;
             }
+            uint8_t *const roleA = reinterpret_cast<uint8_t *>(objA->role);
+            uint8_t *const roleB = reinterpret_cast<uint8_t *>(objB->role);
             /* 0x43DEE0: thiscall, one argument, ret 4 (int result) */
-            const int32_t r1 = ((int32_t (CC_THISCALL *)(uint8_t *, uint32_t))0x0043DEE0u)(objA + 0x58, iValue);
-            const int32_t r2 = ((int32_t (CC_THISCALL *)(uint8_t *, uint32_t))0x0043DEE0u)(objB + 0x58, oValue);
+            const int32_t r1 = ((int32_t (CC_THISCALL *)(uint8_t *, uint32_t))0x0043DEE0u)(roleA, iValue);
+            const int32_t r2 = ((int32_t (CC_THISCALL *)(uint8_t *, uint32_t))0x0043DEE0u)(roleB, oValue);
             /* 0x441CD0: thiscall, no arguments, ret 0 (int result) */
-            const int32_t n1 = ((int32_t (CC_THISCALL *)(uint8_t *))0x00441CD0u)(objA + 0x58);
-            const int32_t n2 = ((int32_t (CC_THISCALL *)(uint8_t *))0x00441CD0u)(objB + 0x58);
+            const int32_t n1 = ((int32_t (CC_THISCALL *)(uint8_t *))0x00441CD0u)(roleA);
+            const int32_t n2 = ((int32_t (CC_THISCALL *)(uint8_t *))0x00441CD0u)(roleB);
             if (r2 >= 0x10 && r1 >= r2) {
                 result = (n2 * 8 >= r2 && n1 * 8 >= r1) ? iKey : 0u;
                 deleteBlock(innerBegin);
@@ -4826,10 +4831,11 @@ static uint32_t CountZeroSlotEntries441CD0(uint8_t *self)
         uint8_t *const table = *reinterpret_cast<uint8_t *const *>(self + 0x264);
         const uint32_t id = *reinterpret_cast<const uint16_t *>(table + 2 * i);
         uint8_t *obj = reinterpret_cast<uint8_t *>(CObjectList::Instance()[id]);
-        if (obj == nullptr || obj[0xA] != 0x10) {
+        if (obj == nullptr || reinterpret_cast<const game::simulation::ObjectBase *>(obj)->kind != game::simulation::ObjectKind::Pile) {
             obj = nullptr;
         }
-        uint8_t *const slotObj = *reinterpret_cast<uint8_t *const *>(obj + 0x58);
+        /* by offset: obj can be null here, the original then faults reading this address */
+        uint8_t *const slotObj = *reinterpret_cast<uint8_t *const *>(obj + offsetof(game::simulation::CPile, role));
         if (*reinterpret_cast<const uint32_t *>(slotObj + 8) == 0u) {
             ++count;
         }
@@ -4862,10 +4868,11 @@ static uint32_t SumMatchedSlots43DEE0(uint8_t *self, int32_t index)
         uint8_t *const table = *reinterpret_cast<uint8_t *const *>(self + 0x264);
         const uint32_t id = *reinterpret_cast<const uint16_t *>(table + 2 * i);
         uint8_t *obj = reinterpret_cast<uint8_t *>(CObjectList::Instance()[id]);
-        if (obj == nullptr || obj[0xA] != 0x10) {
+        if (obj == nullptr || reinterpret_cast<const game::simulation::ObjectBase *>(obj)->kind != game::simulation::ObjectKind::Pile) {
             obj = nullptr;
         }
-        uint8_t *const slotObj = *reinterpret_cast<uint8_t *const *>(obj + 0x58);
+        /* by offset: obj can be null here, the original then faults reading this address */
+        uint8_t *const slotObj = *reinterpret_cast<uint8_t *const *>(obj + offsetof(game::simulation::CPile, role));
         const uint32_t kindValue = *reinterpret_cast<const uint32_t *>(slotObj + 8);
         if (kindValue != 1u && kindValue != 3u) {
             continue;

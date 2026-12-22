@@ -22,6 +22,7 @@
 #include "game/CGameType.hpp"
 #include "game/EntityAction.hpp"
 #include "game/EntityTaskList.hpp"
+#include "game/objects/CBuilding.hpp"
 
 using game::simulation::CObjectList;
 
@@ -145,7 +146,7 @@ void CHouseWorkerRole::LogicUpdate(game::simulation::ObjectBase *settler)
         walkX = 0.0f;
         walkY = 0.0f;
         game::simulation::ObjectBase *obj = CObjectList::Instance()[word20];
-        void *manager = *(void **)((char *)obj + 0x58);
+        void *manager = static_cast<game::simulation::CBuilding *>(obj)->role;
         ((void (CC_THISCALL *)(void *, void *, int))VFUNC(manager, 19))(manager, obj, (int)settler->id);
         return;
     }
@@ -216,7 +217,7 @@ void CHouseWorkerRole::HandleEvent(game::simulation::ObjectBase *settler, RoleEv
         uint8_t *entry = GoalTable::Entry(kind, word0C);
         game::simulation::ObjectBase *target = CObjectList::Instance()[ev->objectId];
         word20 = target->id;
-        SetTarget(settler, *(int *)((uint8_t *)target + 0x48));
+        SetTarget(settler, static_cast<game::simulation::CBuilding *>(target)->point48);
         SendGoal(settler, kind, GoalTable::Word(entry, 0));
         return;
     }
@@ -421,11 +422,11 @@ void CHouseWorkerRole::TickStep(game::simulation::ObjectBase *settler)
         }
         if (st == 4 && settler->word0C == 0xF) {
             game::simulation::ObjectBase *obj = CObjectList::Instance()[word20];
-            void *mgr = *(void **)((char *)obj + 0x58);
+            void *mgr = static_cast<game::simulation::CBuilding *>(obj)->role;
             entity = *((uint8_t *)mgr + 0x17C);
         }
         game::simulation::ObjectBase *obj = CObjectList::Instance()[word20];
-        void *mgr = *(void **)((char *)obj + 0x58);
+        void *mgr = static_cast<game::simulation::CBuilding *>(obj)->role;
         int id = ((int (CC_THISCALL *)(void *, int))VFUNC(mgr, 14))(mgr, (int)entity);
         game::simulation::ObjectBase *target = CObjectList::Instance()[id];
         if (st == 4) {

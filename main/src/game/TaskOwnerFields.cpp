@@ -10,21 +10,24 @@
    disassembly of 0x448DC0 and 0x4492D0. */
 #include "s4.h"
 #include "game/TaskOwnerFields.hpp"
+#include "game/objects/ObjectBase.hpp"
 #include "game/CObjectList.hpp"
 #include "game/EntityAction.hpp"
 #include "game/objects/MovingEntity.hpp"
 
 using game::simulation::CObjectList;
+using game::simulation::ObjectBase;
+using game::simulation::ObjectKind;
 
 namespace {
 
 /* the kind-1 object of an id, else null (the original's test: byte +0xA equal to 1) */
-void *KindOneOf(unsigned id)
+ObjectBase *KindOneOf(unsigned id)
 {
-    void *object = CObjectList::Instance()[id];
+    ObjectBase *object = CObjectList::Instance()[id];
     if (object == nullptr)
         return nullptr;
-    return (*(static_cast<uint8_t *>(object) + 0xA) == 1) ? object : nullptr;
+    return (object->kind == ObjectKind::Settler) ? object : nullptr;
 }
 
 }

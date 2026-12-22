@@ -31,44 +31,47 @@
 #include "game/KeyPairList.hpp"
 #include "game/TaskOwnerFields.hpp"
 #include "game/objects/CCart.hpp"
+#include "game/objects/CSettler.hpp"
 #include "game/CObjectList.hpp"
 
 using game::simulation::CObjectList;
+using game::simulation::ObjectBase;
+using game::simulation::ObjectKind;
 
 namespace {
 
 /* the object that gets the value: the object of the id when its kind (byte +0xA) is 2 or 4, else null */
-void *TaskTargetOf(void *object)
+ObjectBase *TaskTargetOf(ObjectBase *object)
 {
     if (object == nullptr)
         return nullptr;
-    uint8_t kind = *(static_cast<uint8_t *>(object) + 0xA);
-    return (kind == 4 || kind == 2) ? object : nullptr;
+    const ObjectKind kind = object->kind;
+    return (kind == ObjectKind::VehicleAlt || kind == ObjectKind::Vehicle) ? object : nullptr;
 }
 
 /* the kind-1 object of an id, else null */
-void *KindOneOf(unsigned id)
+ObjectBase *KindOneOf(unsigned id)
 {
-    void *object = CObjectList::Instance()[id];
+    ObjectBase *object = CObjectList::Instance()[id];
     if (object == nullptr)
         return nullptr;
-    return (*(static_cast<uint8_t *>(object) + 0xA) == 1) ? object : nullptr;
+    return (object->kind == ObjectKind::Settler) ? object : nullptr;
 }
 
 /* the kind-8 object of an id, else null */
-void *KindEightOf(unsigned id)
+ObjectBase *KindEightOf(unsigned id)
 {
-    void *object = CObjectList::Instance()[id];
+    ObjectBase *object = CObjectList::Instance()[id];
     if (object == nullptr)
         return nullptr;
-    return (*(static_cast<uint8_t *>(object) + 0xA) == 8) ? object : nullptr;
+    return (object->kind == ObjectKind::Building) ? object : nullptr;
 }
 
 /* the task owner of the kind-1 object of an id: its dword +0x64 (the original reads it from a null object when the id is not
    kind 1: unverified, see the header) */
 void *OwnerOfKindOne(unsigned id)
 {
-    return *reinterpret_cast<void *const *>(static_cast<uint8_t *>(KindOneOf(id)) + 0x64);
+    return static_cast<game::simulation::CSettler *>(KindOneOf(id))->role;
 }
 
 }
@@ -97,12 +100,12 @@ void ArmObjectTaskB(void *self, unsigned id)
    for the value-1 test). The getter has no side effects and nothing writes +0xB8 in between, so one read gives the same result. */
 void HandleKindOne(void *self, unsigned id)
 {
-    void *target = TaskTargetOf(CObjectList::Instance()[id]);
+    ObjectBase *target = TaskTargetOf(CObjectList::Instance()[id]);
     KeyPairRemove(self, id, 1);
     uint32_t state = GetDwordB8(target);
     if (state == 2)
     {
-        uint8_t *t = static_cast<uint8_t *>(target);
+        uint8_t *t = reinterpret_cast<uint8_t *>(target);
         if (*(t + 0xBD) != 0 && *reinterpret_cast<uint32_t *>(t + 0x120) == 2)
             --*reinterpret_cast<uint32_t *>(static_cast<uint8_t *>(self) + 0x2B0);
         ArmObjectTaskA(self, id);
@@ -137,7 +140,7 @@ void ArmPendingA(void *self, unsigned id)
     uint8_t *s = static_cast<uint8_t *>(self);
     s[0x294] = 1;
     *reinterpret_cast<uint32_t *>(s + 0x290) = id;
-    reinterpret_cast<CCart *>(TaskTargetOf(CObjectList::Instance()[id]))->SetPending138(4);
+    static_cast<CCart *>(TaskTargetOf(CObjectList::Instance()[id]))->SetPending138(4);
 }
 
 /* 0x440C10 (thiscall, the id; ret 4) */
@@ -146,7 +149,7 @@ void ArmPendingB(void *self, unsigned id)
     uint8_t *s = static_cast<uint8_t *>(self);
     s[0x295] = 1;
     *reinterpret_cast<uint32_t *>(s + 0x298) = id;
-    reinterpret_cast<CCart *>(TaskTargetOf(CObjectList::Instance()[id]))->SetPending138(3);
+    static_cast<CCart *>(TaskTargetOf(CObjectList::Instance()[id]))->SetPending138(3);
 }
 
 /* 0x4401A0 (thiscall, one argument; ret 4) */
@@ -160,8 +163,8 @@ uint32_t CellObjectIdOf(void *object)
     const uint32_t id = cells[width * row + column];
     if (id == 0)
         return 0;
-    const uint8_t *found = reinterpret_cast<const uint8_t *>(CObjectList::Instance()[id]);
-    if (found[0xA] != 1 || *reinterpret_cast<const uint16_t *>(found + 0xC) != 0x3C)
+    const ObjectBase *found = CObjectList::Instance()[id];
+    if (found->kind != ObjectKind::Settler || found->word0C != 0x3C)
         return 0;
     return id;
 }
@@ -199,8 +202,8 @@ uint32_t PendingOrCellIdFour(void *self, void *object)
     const uint32_t id = cells[width * row + column];
     if (id == 0)
         return 0;
-    const uint8_t *found = reinterpret_cast<const uint8_t *>(CObjectList::Instance()[id]);
-    if (found[0xA] != 4 || *reinterpret_cast<const uint16_t *>(found + 0xC) != 5)
+    const ObjectBase *found = CObjectList::Instance()[id];
+    if (found->kind != ObjectKind::VehicleAlt || found->word0C != 5)
         return 0;
     return id;
 }
@@ -214,14 +217,14 @@ bool HasPendingOrCellIdFour(void *self, void *object)
 /* 0x4410C0 (thiscall, the id; ret 4) */
 void HandleKindThree(void *self, unsigned id)
 {
-    void *target = TaskTargetOf(CObjectList::Instance()[id]);
+    ObjectBase *target = TaskTargetOf(CObjectList::Instance()[id]);
     KeyPairRemove(self, id, 3);
-    const int32_t state = reinterpret_cast<CCart *>(target)->GetPending138();
+    const int32_t state = static_cast<CCart *>(target)->GetPending138();
     if (state == 2)
     {
         ArmPendingA(self, id);
     }
-    else if (reinterpret_cast<CCart *>(target)->GetPending138() == 1)
+    else if (static_cast<CCart *>(target)->GetPending138() == 1)
     {
         ArmPendingB(self, id);
     }

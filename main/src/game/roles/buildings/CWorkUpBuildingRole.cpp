@@ -12,6 +12,7 @@
 #include "game/roles/buildings/CWorkUpBuildingRole.hpp"
 #include "game/roles/buildings/BuildingTypeTable.hpp"
 #include "game/roles/buildings/BuildingConstants.hpp"
+#include "game/objects/CPile.hpp"
 
 using game::simulation::CObjectList;
 
@@ -49,8 +50,8 @@ bool CWorkUpBuildingRole::AllIdsAmountAboveByte46(game::simulation::ObjectBase *
         return result;
     const int count = ListCount();
     for (unsigned i = 0; i < static_cast<unsigned>(count); ++i) {
-        const uint8_t *object = reinterpret_cast<const uint8_t *>(CObjectList::Instance()[idsBegin[i]]);
-        if (!(object[0x45] > object[0x46]))
+        const game::simulation::CPile *pile = static_cast<const game::simulation::CPile *>(CObjectList::Instance()[idsBegin[i]]);
+        if (!(pile->amountByte > pile->byte46))
             result = false;
     }
     return result;
@@ -135,7 +136,7 @@ void CWorkUpBuildingRole::Slot5(game::simulation::ObjectBase *obj, uintptr_t *ou
     }
     uint8_t *record = reinterpret_cast<uint8_t *>(out) + 0x218;
     game::simulation::ObjectBase *found = CObjectList::Instance()[word17E];
-    if (reinterpret_cast<const uint8_t *>(found)[0x49] == 1) {
+    if (static_cast<const game::simulation::CPile *>(found)->byte49 == 1) {
         ((void (CC_STDCALL *)(void *))0x0041A2A0)(record);
         record += 0x10;
     }

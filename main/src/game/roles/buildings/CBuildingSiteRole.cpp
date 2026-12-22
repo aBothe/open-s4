@@ -10,6 +10,7 @@
 #include "game/CObjectList.hpp"
 #include "game/roles/RoleConstants.hpp"
 #include "game/roles/buildings/BuildingConstants.hpp"
+#include "game/objects/CBuilding.hpp"
 
 using game::simulation::CObjectList;
 
@@ -649,9 +650,9 @@ CC_THISCALL void S4R_CBuildingSiteRole_DecrementCountersOf(game::roles::building
 uint32_t game::roles::buildings::CBuildingSiteRole::OwnerCellRecordWord()
 {
     game::simulation::ObjectBase *owner = CObjectList::Instance()[ownerId];
-    if (owner == nullptr || reinterpret_cast<uint8_t *>(owner)[0x0A] != 8)
+    if (owner == nullptr || owner->kind != game::simulation::ObjectKind::Building)
         return 0;
-    const int32_t pos = *reinterpret_cast<const int32_t *>(reinterpret_cast<uint8_t *>(owner) + 0x4C);
+    const int32_t pos = static_cast<game::simulation::CBuilding *>(owner)->point4C;
     const int32_t x = pos & 0xFFFF;
     const int32_t y = pos >> 16;
     const int32_t cell = y * GAME_VAR(int32_t, 0x006829A8) + x;

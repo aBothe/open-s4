@@ -11,6 +11,7 @@
  * The code follows the original's order of the tests and the same integer arithmetic, so that the path and the costs
  * are the same, cell by cell.
  */
+#include "game/objects/MovingEntity.hpp"
 #include "game/map/Landscape.hpp"
 #include "s4.h"
 #include "game/map/MapPosition.hpp"
@@ -185,8 +186,8 @@ int CAStar64::StepCost(unsigned cell, unsigned dir, unsigned mask, unsigned orBi
         if (w != 0) {
             unsigned id = SettlerIdOf(w);
             if (id != 0) {
-                const uint8_t *object = reinterpret_cast<const uint8_t *>(game::simulation::CObjectList::Instance()[id]);
-                uint8_t shift = object[0x46];
+                const auto *object = static_cast<const game::simulation::MovingEntity *>(game::simulation::CObjectList::Instance()[id]);
+                uint8_t shift = static_cast<uint8_t>(object->action);
                 uint32_t value = 1u << (shift & 0x1F);
                 value >>= (dir >> 1);
                 if (static_cast<int>(value) > 0x100)

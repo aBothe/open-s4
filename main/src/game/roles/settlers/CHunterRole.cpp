@@ -24,6 +24,7 @@
 #include "game/CPileManager.hpp"
 #include "game/roles/RoleEvent.hpp"
 #include "game/CPileManager.hpp"
+#include "game/objects/CBuilding.hpp"
 
 using game::simulation::CObjectList;
 
@@ -57,7 +58,7 @@ void CHunterRole::HandleEvent(game::simulation::ObjectBase *settler, RoleEvent *
         word20 = target->id;
         if (!CheckGoal(settler))
             return;
-        SetTarget(settler, *(int *)((uint8_t *)target + 0x48));
+        SetTarget(settler, static_cast<game::simulation::CBuilding *>(target)->point48);
         GoalTable::Send(settler, kind, GoalTable::Word(entry, 0));
         return;
     }

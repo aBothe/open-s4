@@ -16,15 +16,16 @@
 #include "msvc6.h"
 #include "game/BucketUnlink.hpp"
 #include "game/RemoveFromOwnerBucket.hpp"
+#include "game/objects/ObjectBase.hpp"
 #include "game/CObjectList.hpp"
 
 namespace game::simulation {
 
 namespace {
 
-uint8_t *ObjectAt(uint32_t id)
+ObjectBase *ObjectAt(uint32_t id)
 {
-    return reinterpret_cast<uint8_t *>(CObjectList::Instance()[id]);
+    return CObjectList::Instance()[id];
 }
 
 }
@@ -44,13 +45,13 @@ void SubtractStatTable5(void *stat, int player, uint32_t kind, int amount)
 /* 0x46C3A0 (thiscall, one stack argument; ret 4) */
 void RemoveFromOwnerBucket(void *self, uint32_t id)
 {
-    uint8_t *obj = ObjectAt(id);
-    const uint32_t owner = obj[0x20] >> 4;
-    const uint32_t kind = *reinterpret_cast<uint16_t *>(obj + 0x0C);
+    ObjectBase *obj = ObjectAt(id);
+    const uint32_t owner = obj->OwnerPlayer();
+    const uint32_t kind = obj->word0C;
 
     UnlinkFromBucket(self, owner, kind, id);
 
-    const uint32_t field14 = *reinterpret_cast<uint32_t *>(obj + 0x14);
+    const uint32_t field14 = static_cast<uint32_t>(obj->field14);
     uint32_t weight = 2;
     if ((field14 & 0x1000000u) != 0)
         weight = 1;

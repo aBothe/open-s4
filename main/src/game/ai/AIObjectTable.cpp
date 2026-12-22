@@ -19,6 +19,8 @@
  * AIObjectTable.cpp - the packed position reader of the AI's object table (AIObjectTable.hpp). A leaf: it reads the table
  * and the object, with no call and no check (the original has none either).
  */
+#include "game/EntityTaskNode.hpp"
+#include "game/objects/MovingEntity.hpp"
 #include "s4.h"
 #include "game/ai/AIObjectTable.hpp"
 #include "game/CObjectList.hpp"
@@ -38,12 +40,11 @@ uint32_t ObjectWordC(uint32_t id)
     return CObjectList::Instance()[id]->word0C;
 }
 
-/* 0x508940 (cdecl): the object's list pointer (+0x5C), its byte at +0xC is 0x11 */
+/* 0x508940 (cdecl): the type of the task the entity is on (MovingEntity::task) is 0x11 */
 uint32_t ObjectListKindIs11(uint32_t id)
 {
-    const uint8_t *object = reinterpret_cast<const uint8_t *>(CObjectList::Instance()[id]);
-    const uint8_t *list = *reinterpret_cast<const uint8_t *const *>(object + 0x5C);
-    return list[0x0C] == 0x11 ? 1 : 0;
+    const auto *object = static_cast<const game::simulation::MovingEntity *>(CObjectList::Instance()[id]);
+    return object->task->record.type == 0x11 ? 1 : 0;
 }
 
 /* 0x508230 (cdecl, one id): 0 when the id is not positive or the object is missing, else the dword at +4 of the object */
@@ -51,10 +52,10 @@ uint32_t ObjectDword4(int32_t id)
 {
     if (id <= 0)
         return 0;
-    const uint8_t *object = reinterpret_cast<const uint8_t *>(CObjectList::Instance()[static_cast<uint32_t>(id)]);
+    const game::simulation::ObjectBase *object = CObjectList::Instance()[static_cast<uint32_t>(id)];
     if (!object)
         return 0;
-    return *reinterpret_cast<const uint32_t *>(object + 4);
+    return static_cast<uint32_t>(object->serial);
 }
 
 /* 0x5082F0 (cdecl, one id, plain ret): the object exists and field14 has bit 24 or 25 set */
@@ -319,9 +320,9 @@ game::ai::taskforce::CAITaskForceMember *CC_CDECL S4R_AIObjectTable_AttachRecord
  * for an empty id). Read straight from CObjectList. */
 uint32_t CC_CDECL S4R_AIObjectTable_Dword4C_508AB0(uint32_t id)
 {
-    const uint8_t *obj = reinterpret_cast<const uint8_t *>(game::simulation::CObjectList::Instance()[id]);
-    if (obj == nullptr || obj[0xA] != 8)
+    const game::simulation::ObjectBase *obj = game::simulation::CObjectList::Instance()[id];
+    if (obj == nullptr || obj->kind != game::simulation::ObjectKind::Building)
         return 0xFFFFFFFFu;
-    return *reinterpret_cast<const uint32_t *>(obj + 0x4C);
+    return static_cast<uint32_t>(static_cast<const game::simulation::CBuilding *>(obj)->point4C);
 }
 

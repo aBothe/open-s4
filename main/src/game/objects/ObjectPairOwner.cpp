@@ -11,13 +11,14 @@
  */
 #include "s4.h"
 #include "game/objects/ObjectPairOwner.hpp"
+#include "game/objects/CBuilding.hpp"
 #include "game/CObjectList.hpp"
 
 namespace {
 
-uint32_t ObjectAt(uint32_t id)
+game::simulation::CBuilding *ObjectAt(uint32_t id)
 {
-    return static_cast<uint32_t>(reinterpret_cast<uintptr_t>(game::simulation::CObjectList::Instance()[id]));
+    return static_cast<game::simulation::CBuilding *>(game::simulation::CObjectList::Instance()[id]);
 }
 
 uint32_t DwordAt(uint32_t addr)
@@ -28,11 +29,6 @@ uint32_t DwordAt(uint32_t addr)
 uint16_t WordAt(uint32_t addr)
 {
     return *reinterpret_cast<const uint16_t *>(static_cast<uintptr_t>(addr));
-}
-
-uint8_t KindOf(uint32_t object)
-{
-    return *reinterpret_cast<const uint8_t *>(static_cast<uintptr_t>(object) + 0xAu);
 }
 
 /* the vtable slot 0x20 of the object (thiscall: this, the high and low words of a position; returns a bool) */
@@ -57,31 +53,31 @@ int32_t CellOf(uint32_t position, int32_t stride)
 /* 0x43CB10 (thiscall, one stack argument; ret 4) */
 bool game::objects::ObjectPairOwnerCheck(void *self, uint32_t firstId)
 {
-    const uint32_t first = ObjectAt(firstId);
-    if (first == 0 || KindOf(first) != 8u)
+    const game::simulation::CBuilding *first = ObjectAt(firstId);
+    if (first == nullptr || first->kind != game::simulation::ObjectKind::Building)
         return false;
 
     const uint32_t secondId = WordAt(static_cast<uint32_t>(reinterpret_cast<uintptr_t>(self)) + 6u);
-    uint32_t second = ObjectAt(secondId);
-    if (second != 0 && KindOf(second) != 8u)
-        second = 0;
+    const game::simulation::CBuilding *second = ObjectAt(secondId);
+    if (second != nullptr && second->kind != game::simulation::ObjectKind::Building)
+        second = nullptr;
 
-    if ((DwordAt(first + 0x14u) & 0x2000000u) == 0)
+    if ((static_cast<uint32_t>(first->field14) & 0x2000000u) == 0)
         return false;
-    if (second == 0 || (DwordAt(second + 0x14u) & 0x2000000u) == 0)
+    if (second == nullptr || (static_cast<uint32_t>(second->field14) & 0x2000000u) == 0)
         return false;
 
     const uint32_t global = DwordAt(0x0066063Cu);
-    const uint32_t secondPos = DwordAt(second + 0x18u);
+    const uint32_t secondPos = static_cast<uint32_t>(static_cast<int>(second->pos));
     if (!CallSlot20(global, secondPos >> 16, secondPos & 0xFFFFu))
         return false;
-    const uint32_t firstPos = DwordAt(first + 0x18u);
+    const uint32_t firstPos = static_cast<uint32_t>(static_cast<int>(first->pos));
     if (!CallSlot20(global, firstPos >> 16, firstPos & 0xFFFFu))
         return false;
 
-    const uint16_t type = WordAt(first + 0xCu);
+    const uint16_t type = first->word0C;
     if (type == 0x20u) {
-        if (WordAt(second + 0xCu) == type)
+        if (second->word0C == type)
             return true;
     } else if (type != 0x21u) {
         return false;
@@ -89,8 +85,8 @@ bool game::objects::ObjectPairOwnerCheck(void *self, uint32_t firstId)
 
     const int32_t stride = static_cast<int32_t>(DwordAt(0x006829A8u));
     const uint16_t *grid = reinterpret_cast<const uint16_t *>(static_cast<uintptr_t>(DwordAt(0x00681DFCu)));
-    const uint32_t cellFirst = grid[CellOf(DwordAt(first + 0x4Cu), stride)];
-    const uint32_t cellSecond = grid[CellOf(DwordAt(second + 0x4Cu), stride)];
+    const uint32_t cellFirst = grid[CellOf(static_cast<uint32_t>(first->point4C), stride)];
+    const uint32_t cellSecond = grid[CellOf(static_cast<uint32_t>(second->point4C), stride)];
     const uint32_t ownerFirst = DwordAt(0x009040FCu + 20u * cellFirst);
     const uint32_t ownerSecond = DwordAt(0x009040FCu + 20u * cellSecond);
     return ((ownerFirst ^ ownerSecond) & 0xFFFFu) == 0;

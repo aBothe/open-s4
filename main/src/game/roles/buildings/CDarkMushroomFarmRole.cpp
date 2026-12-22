@@ -11,6 +11,8 @@
 #include "game/objects/ObjectBase.hpp"
 #include "game/CObjectList.hpp"
 #include "resources/CGfxManager.hpp"
+#include "game/objects/CBuilding.hpp"
+#include "game/objects/CSettler.hpp"
 
 using game::simulation::CObjectList;
 
@@ -19,7 +21,6 @@ using game::simulation::CObjectList;
 #define DARK_MUSHROOM_TYPE_ID     GAME_VAR(int, 0x00628A20)                /* the role's type id (slot 0) */
 #define DARK_MUSHROOM_SLOT28_VALUE 0x14                                    /* the value of slot 28 */
 #define DARK_MUSHROOM_FLAG_BIT    0x100u                                   /* bit of the object's flags cleared by slot 19 */
-#define DARK_MUSHROOM_OWNER_COUNT_OFFSET 0x25                              /* the owner's byte past ObjectBase, read by slot 11 (name not known) */
 #define DARK_MUSHROOM_RECORD_TABLE       0x007D1BD8u                       /* the records counted by slot 11 (table name not known) */
 #define DARK_MUSHROOM_RECORD_STRIDE      0x90                              /* the size of one record of that table */
 
@@ -85,12 +86,12 @@ bool CDarkMushroomFarmRole::SetTarget(int unused, unsigned id)
 }
 
 /* 0x42E720 (thiscall, no arguments; ret 0; returns true): virtual slot 11. The owner's object is the table entry ownerId; the
-   byte at its +0x25 (beyond ObjectBase, not named) above zero selects the record at 0x7D1BD8 + 0x90 * byte, whose first dword is
+   byte25 of the building, when above zero, selects the record at 0x7D1BD8 + 0x90 * byte, whose first dword is
    incremented. No null check on the table entry, as the original. */
 bool CDarkMushroomFarmRole::CountOwnerRecord()
 {
-    game::simulation::ObjectBase *owner = CObjectList::Instance()[ownerId];
-    uint8_t count = reinterpret_cast<uint8_t *>(owner)[DARK_MUSHROOM_OWNER_COUNT_OFFSET];
+    game::simulation::CBuilding *owner = static_cast<game::simulation::CBuilding *>(CObjectList::Instance()[ownerId]);
+    uint8_t count = owner->byte25;
     if (count > 0)
         ++*reinterpret_cast<int *>(DARK_MUSHROOM_RECORD_TABLE + DARK_MUSHROOM_RECORD_STRIDE * count);
     return true;
@@ -371,8 +372,8 @@ void game::roles::buildings::CDarkMushroomFarmRole::Slot3(game::simulation::Obje
             }
             if (send) {
                 const uint16_t tid = targetId;
-                void *table = CObjectList::Instance()[tid];
-                uint8_t *sub = *reinterpret_cast<uint8_t **>(reinterpret_cast<uint8_t *>(table) + 0x64);
+                game::simulation::CSettler *table = static_cast<game::simulation::CSettler *>(CObjectList::Instance()[tid]);
+                void *sub = table->role;
                 void **svt = *reinterpret_cast<void ***>(sub);
                 ((void (CC_THISCALL *)(void *, void *, int))svt[16])(sub, table, -1);
                 void *mgr = *reinterpret_cast<void **>(0x0064F0C0u);

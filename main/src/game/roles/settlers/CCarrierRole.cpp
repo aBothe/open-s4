@@ -29,6 +29,7 @@
 #include "game/EntityAction.hpp"
 #include "game/EntityTaskList.hpp"
 #include "game/roles/piles/PileConstants.hpp"
+#include "game/objects/CBuilding.hpp"
 
 using game::simulation::CObjectList;
 
@@ -131,7 +132,7 @@ void CCarrierRole::Release16(game::simulation::ObjectBase *settler, int value)
     if (*((uint8_t *)this + 0x2D) != 0) {
         if (*((uint8_t *)settler + 0x14) & 0x20) {
             game::simulation::ObjectBase *obj = CObjectList::Instance()[word20];
-            void *mgr = *(void **)((char *)obj + 0x58);
+            void *mgr = static_cast<game::simulation::CBuilding *>(obj)->role;
             ((void (CC_THISCALL *)(void *, int))VFUNC(mgr, 20))(mgr, (int)id);
             if (*((uint8_t *)settler + 0x14) & 0x20)
                 ((void (CC_THISCALL *)(void *, int))VFUNC(obj, 16))(obj, (int)id);
@@ -201,8 +202,8 @@ void CCarrierRole::PileSearch(game::simulation::ObjectBase *settler)
     unsigned startId = CARRIER_START_CELLS[startCell];
     unsigned startSector = ::game::map::TileRecord::At(startId).Sector();
 
-    int x0 = (int)(*(uint32_t *)((char *)obj + 0x50) & 0xFFFF);
-    int y0 = (int)(*(uint32_t *)((char *)obj + 0x50) >> 16);
+    int x0 = (int)((uint32_t)static_cast<game::simulation::CBuilding *>(obj)->point50 & 0xFFFF);
+    int y0 = (int)((uint32_t)static_cast<game::simulation::CBuilding *>(obj)->point50 >> 16);
     int count = (int)CARRIER_SEARCH_COUNT;
     int size = game::map::Landscape::Get().Size();
     for (int i = 0; i <= count; ++i) {
@@ -334,7 +335,7 @@ void CCarrierRole::LogicUpdate(game::simulation::ObjectBase *settler)
         if (obj == NULL)
             return;
         if (obj->kind == game::simulation::ObjectKind::Building) {
-            void *mgr = *(void **)((char *)obj + 0x58);
+            void *mgr = static_cast<game::simulation::CBuilding *>(obj)->role;
             ((void (CC_THISCALL *)(void *, void *, int))VFUNC(mgr, 19))(mgr, obj, (int)settler->id);
         }
         if (obj->kind == game::simulation::ObjectKind::VehicleAlt)
@@ -473,7 +474,7 @@ void CC_THISCALL S4R_CCarrierRole_ReregisterWalker(game::roles::settlers::CCarri
 void game::roles::settlers::CCarrierRole::SetSettlerTarget(int value)
 {
     game::simulation::ObjectBase *settler = game::simulation::CObjectList::Instance()[word12];
-    if (settler == nullptr || *(reinterpret_cast<const uint8_t *>(settler) + 0xA) != 1) {
+    if (settler == nullptr || settler->kind != game::simulation::ObjectKind::Settler) {
         return;
     }
     SetTarget(settler, value);

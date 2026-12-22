@@ -13,6 +13,7 @@
 #include "game/objects/CCatapult.hpp"
 #include "game/objects/CPile.hpp"
 #include "game/objects/ObjectBase.hpp"
+#include "game/objects/CSettler.hpp"
 #include "game/CObjectList.hpp"
 
 namespace game::simulation {
@@ -134,9 +135,9 @@ void game::simulation::CCatapult::LoadFromNeighbourPile()
     if (id == 0) {
         return;
     }
-    void *pileObj = game::simulation::CObjectList::Instance()[id];
-    uint8_t *pile = reinterpret_cast<uint8_t *>(pileObj);
-    const int32_t freeCount = static_cast<int32_t>(pile[0x45]) - static_cast<int32_t>(pile[0x46]);
+    game::simulation::ObjectBase *pileObj = game::simulation::CObjectList::Instance()[id];
+    game::simulation::CPile *pile = static_cast<game::simulation::CPile *>(pileObj);
+    const int32_t freeCount = static_cast<int32_t>(pile->amountByte) - static_cast<int32_t>(pile->byte46);
     const int32_t constant = ((int32_t(CC_THISCALL *)(void *))VFUNC(this, 57))(this);
     int32_t take = constant * freeCount;
     const int32_t room = static_cast<int32_t>(capacity) - static_cast<int32_t>(self[0x6B]);
@@ -146,7 +147,7 @@ void game::simulation::CCatapult::LoadFromNeighbourPile()
         const int32_t divisor2 = ((int32_t(CC_THISCALL *)(void *))VFUNC(this, 57))(this);
         count = room / divisor2;
     }
-    reinterpret_cast<game::simulation::CPile *>(pileObj)->TakeAmount(count);
+    pile->TakeAmount(count);
     const int32_t scale = ((int32_t(CC_THISCALL *)(void *))VFUNC(this, 57))(this);
     self[0x6B] = static_cast<uint8_t>(self[0x6B] + static_cast<uint8_t>(scale * count));
 }
@@ -178,8 +179,8 @@ uint32_t game::simulation::CCatapult::FindNeighbourCell(uint32_t unusedA, uint32
         const uint16_t cell = grid[static_cast<int32_t>(width) * ny + nx];
         bool found = true;
         if (cell != 0) {
-            const uint8_t *obj = reinterpret_cast<const uint8_t *>(game::simulation::CObjectList::Instance()[cell]);
-            if (obj[0xA] == 0) {
+            const game::simulation::ObjectBase *obj = game::simulation::CObjectList::Instance()[cell];
+            if (obj->kind == game::simulation::ObjectKind::None) {
                 found = false;
             }
         }
@@ -434,7 +435,7 @@ void game::simulation::CCatapult::ConvertEventIntoGoal(game::simulation::CEntity
             game::simulation::ObjectBase *obj = game::simulation::CObjectList::Instance()[index];
             if (obj != nullptr && static_cast<uint8_t>(obj->kind) == 1) {
                 if (obj->word0C == 0x3C) {
-                    void *role = *reinterpret_cast<void *const *>(reinterpret_cast<uint8_t *>(obj) + 0x64);
+                    void *role = static_cast<game::simulation::CSettler *>(obj)->role;
                     ((void(CC_THISCALL *)(void *, uint32_t))0x00449050u)(role, packed);
                 }
                 if (obj->word0C == 1) {

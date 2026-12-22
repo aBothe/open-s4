@@ -9,6 +9,7 @@
 /* game/info/CSpecialistsInfo.cpp - the constructor and the slot-1 size function of the info record CSpecialistsInfo (vtable 0x005D7414,
    object 0x00794550). Both are rebuilt from the original code: the constructor 0x004A8FE0, the size function
    0x004A9000. */
+#include "game/objects/ObjectKind.hpp"
 #include "game/CObjectList.hpp"
 #include "game/info/CSpecialistsInfo.hpp"
 #include "game/info/CSpecialistsInfo.hpp"
@@ -49,11 +50,11 @@ uint32_t CSpecialistsInfo::Command(CSpecialistsInfo *record, uint32_t flag)
     const uint16_t *ids = reinterpret_cast<const uint16_t *>(begin);
     for (uint32_t i = 0; i < selectedCount; ++i) {
         const uint32_t id = ids[i];
-        uint8_t *const object = reinterpret_cast<uint8_t *>(game::simulation::CObjectList::Instance()[id]);
-        if (object == nullptr || object[0x0A] != 1) {
+        const game::simulation::ObjectBase *const object = game::simulation::CObjectList::Instance()[id];
+        if (object == nullptr || object->kind != game::simulation::ObjectKind::Settler) {
             continue;
         }
-        const uint32_t type = *reinterpret_cast<const uint16_t *>(object + 0x0C);
+        const uint32_t type = object->word0C;
         uint32_t offset = 0;
         switch (type) {
         case 0x2E: offset = 0x20u; break;
@@ -64,9 +65,9 @@ uint32_t CSpecialistsInfo::Command(CSpecialistsInfo *record, uint32_t flag)
         default: continue;
         }
         uint8_t *const block = r + offset;
-        const uint32_t edi = object[0x20] & 0x0Fu;
+        const uint32_t edi = object->RaceIndex();
         const uint32_t cap = *reinterpret_cast<const uint8_t *>(0x0072E14Au + 4u * (11u * (type + 70u * edi)));
-        uint32_t amount = object[0x21];
+        uint32_t amount = object->health;
         if (amount > cap) {
             amount = cap;
         }

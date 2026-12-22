@@ -12,6 +12,7 @@
 #include "msvc6.h"
 #include "game/objects/ObjectBase.hpp"
 #include "game/CSettlers.hpp"
+#include "game/objects/MovingEntity.hpp"
 #include "game/CObjectList.hpp"
 
 namespace game::simulation {
@@ -42,7 +43,7 @@ void CSettlers::PlaceSettler(void *settler)
         if (o == nullptr || (uint8_t)o->kind != 1)
             o = nullptr;
         /* bug of the original kept: with o null the write below goes to address 0x28 */
-        *(uint16_t *)((char *)o + 0x28) = id;
+        static_cast<MovingEntity *>(o)->previousSectorListId = id;
     }
 }
 

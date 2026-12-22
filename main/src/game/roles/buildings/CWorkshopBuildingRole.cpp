@@ -9,6 +9,7 @@
 #include "game/objects/ObjectBase.hpp"
 #include "game/roles/buildings/BuildingConstants.hpp"
 #include "game/CObjectList.hpp"
+#include "game/objects/CPile.hpp"
 
 /* game globals and original functions */
 #define WORKSHOP_TYPE_ID       GAME_VAR(int, 0x00629474)                /* the role's type id (slot 0) */
@@ -147,7 +148,7 @@ bool CWorkshopBuildingRole::Slot11()
         void *logic = GAME_VAR(void *, 0x00A32A28);
         void *sub = *(void **)((uint8_t *)logic + 0x24);
         const game::simulation::ObjectBase *target = game::simulation::CObjectList::Instance()[id];
-        const uint32_t pos = *reinterpret_cast<const uint32_t *>(reinterpret_cast<const uint8_t *>(target) + 0x18);
+        const uint32_t pos = static_cast<uint32_t>(static_cast<int>(target->pos));
         const int x = (int)(pos & 0xFFFFu);
         const int y = (int)pos >> 16;
         ((void (CC_THISCALL *)(void *, int, int, int, int, int, int, int))VFUNC(sub, 4))(sub, 0x3E, 3, x, y, 0, 0, 0);
@@ -204,8 +205,8 @@ uint32_t CWorkshopBuildingRole::FindIdWhereValueAndByteSum(int key)
         game::simulation::ObjectBase *object = game::simulation::CObjectList::Instance()[ids[i]];
         if (WorkshopSlot15Of(object) != key)
             continue;
-        const uint8_t *bytes = reinterpret_cast<const uint8_t *>(object);
-        const uint32_t sum = (uint32_t)bytes[0x47] + (uint32_t)bytes[0x45];
+        const game::simulation::CPile *pile = static_cast<const game::simulation::CPile *>(object);
+        const uint32_t sum = (uint32_t)pile->byte47 + (uint32_t)pile->amountByte;
         if (sum < 8)
             return ids[i];
     }

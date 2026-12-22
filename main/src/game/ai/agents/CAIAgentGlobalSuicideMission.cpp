@@ -16,6 +16,7 @@
  * The owner-side calls stay original (the FUN_ macros below). The owner is the player's CAIPlayerAI; the
  * sub-object at owner+0x23C (a target record, CAITaskForce) has its own vtable, and its slot 8 is called.
  */
+#include "game/objects/CBuilding.hpp"
 #include "s4.h"
 #include "game/map/MapPosition.hpp"
 #include "game/ai/AIConstants.hpp"
@@ -112,20 +113,20 @@ uint32_t CC_CDECL S4R_CAIAgentGlobalSuicideMission_FindTarget(uint32_t flag, uin
     if (id == 0)
         return 0;
     do {
-        /* the object of the id (CObjectList) and its packed position at +0x4C */
-        uint8_t *obj = reinterpret_cast<uint8_t *>(game::simulation::CObjectList::Instance()[id]);
-        const game::map::MapPosition packed = AIField<game::map::MapPosition>(obj, 0x4C);
+        /* the object of the id (CObjectList) and its packed position (CBuilding::point4C) */
+        const auto *obj = static_cast<const game::simulation::CBuilding *>(game::simulation::CObjectList::Instance()[id]);
+        const game::map::MapPosition packed = static_cast<game::map::MapPosition>(obj->point4C);
         int32_t x2 = packed.X();
         int32_t y2 = packed.Y();
         uint32_t cell = game::ai::MapCellRecordLow(game::map::PositionIndex(packed));
-        if ((AIField<uint32_t>(obj, 0x14) & 0x2000000) && cell == reference) {
+        if ((static_cast<uint32_t>(obj->field14) & 0x2000000) && cell == reference) {
             int32_t dist = S4R_AIMapCell_Distance_5080A0(x2 - x, y2 - y);
             if (dist < bestDist) {
                 bestDist = dist;
                 bestId = id;
             }
         }
-        id = AIField<uint16_t>(obj, 0x2A);
+        id = obj->nextInList;
     } while (id != 0);
     return bestId;
 }

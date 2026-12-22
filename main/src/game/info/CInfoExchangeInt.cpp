@@ -6,6 +6,7 @@
  */
 
 /* game/info/CInfoExchangeInt.cpp - the constructor and the slot 1 size function of CInfoExchangeInt (RTTI); the vtable and the object are in the header. */
+#include "game/objects/CBuilding.hpp"
 #include "game/info/CInfoExchangeInt.hpp"
 #include "engine/IEventEngine.hpp"
 
@@ -29,8 +30,8 @@ void S4R_CInfoExchangeInt_Construct(void) { game::info::CInfoExchangeInt::Instan
 
 uint32_t CC_THISCALL S4R_CInfoExchangeInt_Event41F960(void *self)
 {
-    uint8_t *const object = static_cast<uint8_t *>(self);
-    void *const sub = *reinterpret_cast<void *const *>(object + 0x58u);
+    const game::simulation::CBuilding *const object = static_cast<const game::simulation::CBuilding *>(self);
+    void *const sub = object->role;
     void *const subVTable = *reinterpret_cast<void *const *>(sub);
     /* virtual slot 10 of the sub-object (0x28 bytes into the table) */
     const uintptr_t slot = reinterpret_cast<uintptr_t>(reinterpret_cast<void *const *>(subVTable)[10]);
@@ -42,13 +43,13 @@ uint32_t CC_THISCALL S4R_CInfoExchangeInt_Event41F960(void *self)
 
     *reinterpret_cast<uint32_t *>(uintptr_t(0x007940E4u)) = 10u;
     *reinterpret_cast<uint32_t *>(uintptr_t(0x007940E8u)) = 0u;
-    const uint32_t type = *reinterpret_cast<const uint16_t *>(object + 0x0Cu);
+    const uint32_t type = object->word0C;
     eax = type;
     const bool selectedKind = type == 0x2Eu || type == 0x2Fu || type == 0x30u || type == 0x32u || type == 0x33u;
-    if (selectedKind && (*reinterpret_cast<const uint32_t *>(object + 0x14u) & 0x2000000u) != 0u) {
+    if (selectedKind && (static_cast<uint32_t>(object->field14) & 0x2000000u) != 0u) {
         eax = static_cast<uint32_t>(reinterpret_cast<uintptr_t>(sub));
         if (*(static_cast<const uint8_t *>(sub) + 0x1Du) != 0u) {
-            const uint32_t nibble = static_cast<uint32_t>(*(object + 0x20u)) >> 4;
+            const uint32_t nibble = object->OwnerPlayer();
             eax = ((uint32_t(CC_THISCALL *)(void *, uint32_t, uint32_t))0x00428250u)(
                 reinterpret_cast<void *>(uintptr_t(0x006E4F80u)), nibble, 2u);
             if (static_cast<uint8_t>(eax) == 0) {

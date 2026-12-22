@@ -17,6 +17,7 @@
 #include "game/map/FogRule.hpp"
 #include "game/map/FogCell.hpp"
 #include "game/map/FogRevealNode.hpp"
+#include "game/objects/CBuilding.hpp"
 #include "game/CObjectList.hpp"
 
 using game::simulation::CObjectList;
@@ -786,7 +787,7 @@ void CFogging::ObjectSightPass(int arg)
         return;
     }
     for (uint32_t i = cursor; i <= limit; i++) {
-        uint8_t *obj = reinterpret_cast<uint8_t *>(CObjectList::Instance()[i]);
+        game::simulation::ObjectBase *obj = CObjectList::Instance()[i];
         if (obj != NULL)
             ObjectSight(obj, owner);
     }
@@ -799,12 +800,12 @@ void CFogging::ObjectSightPass(int arg)
    is 0x30, else 0x0F), 2 (0x19), 4 (0x14), 8 (the word at +0x0C, minus 0x1F, indexes the kind table at 0x51AB14: kinds
    0 and 1 give 0x14 and 0x2D; kinds 2, 3 and 4 give 0x23, 0x28 and 0x2D, each only when the byte at +0x1D of the
    object at +0x58 is set). Types 3, 5, 6 and 7 do nothing. The stamp needs the position x >= 2 and y >= 2. */
-void CFogging::ObjectSight(uint8_t *obj, uint32_t owner)
+void CFogging::ObjectSight(game::simulation::ObjectBase *obj, uint32_t owner)
 {
-    const uint8_t type = obj[0x0A];
-    const uint16_t word = *(uint16_t *)(obj + 0x0C);
-    const uint32_t flag14 = *(uint32_t *)(obj + 0x14);
-    const uint32_t pos = *(uint32_t *)(obj + 0x18);
+    const uint8_t type = static_cast<uint8_t>(obj->kind);
+    const uint16_t word = obj->word0C;
+    const uint32_t flag14 = static_cast<uint32_t>(obj->field14);
+    const uint32_t pos = static_cast<uint32_t>(static_cast<int>(obj->pos));
     const game::map::MapPosition at((int)pos);
     const int posX = at.X();
     const int posY = at.Y();
@@ -816,7 +817,7 @@ void CFogging::ObjectSight(uint8_t *obj, uint32_t owner)
         return;
     }
 
-    const uint32_t bit = (1u << (obj[0x20] >> 4)) >> 1;
+    const uint32_t bit = (1u << obj->OwnerPlayer()) >> 1;
     if ((owner & bit) == 0)
         return;
     if ((flag14 & 0x2000000u) == 0)
@@ -840,7 +841,7 @@ void CFogging::ObjectSight(uint8_t *obj, uint32_t owner)
         if (index > 0x11)
             return;
         const uint8_t kind = GAME_VAR(uint8_t, 0x0051AB14 + index);
-        const uint8_t *sub = *(uint8_t **)(obj + 0x58);
+        const uint8_t *sub = reinterpret_cast<const uint8_t *>(static_cast<game::simulation::CBuilding *>(obj)->role);
         switch (kind) {
         case 0: level = 0x14; break;
         case 1: level = 0x2D; break;

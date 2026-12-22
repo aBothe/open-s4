@@ -205,16 +205,15 @@ void CC_THISCALL S4R_MovingEntity_HandleEvent46E230(void *self, void *event)
             *reinterpret_cast<uint32_t *>(entity + 0x14u) = flags;
             break;
         }
-        const uint32_t object = static_cast<uint32_t>(reinterpret_cast<uintptr_t>(game::simulation::CObjectList::Instance()[idValue]));
-        uint32_t target = 0;
-        if (object != 0) {
-            const uint8_t objectKind = *reinterpret_cast<const uint8_t *>(object + 0x0Au);
-            if (objectKind == 4 || objectKind == 2) {
+        game::simulation::ObjectBase *const object = game::simulation::CObjectList::Instance()[idValue];
+        game::simulation::ObjectBase *target = nullptr;
+        if (object != nullptr) {
+            if (object->kind == game::simulation::ObjectKind::VehicleAlt || object->kind == game::simulation::ObjectKind::Vehicle) {
                 target = object;
             }
         }
         *reinterpret_cast<uint32_t *>(entity + 0xA4u) = 0u;
-        ((void(CC_THISCALL *)(void *, uint32_t))0x00466E30u)(reinterpret_cast<void *>(uintptr_t(target)),
+        ((void(CC_THISCALL *)(void *, uint32_t))0x00466E30u)(target,
                                                            *reinterpret_cast<const uint16_t *>(entity + 0x08u));
         break;
     }

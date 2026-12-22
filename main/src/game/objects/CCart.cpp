@@ -63,6 +63,7 @@
 #include "game/objects/CCart.hpp"
 #include "game/EntityConstants.hpp"
 #include "game/CEntityEvent.hpp"
+#include "game/objects/CBuilding.hpp"
 #include "game/CObjectList.hpp"
 #include "game/CMapObjectMgr.hpp"
 #include "game/ecosector/CEcoSector.hpp"
@@ -509,7 +510,7 @@ uint32_t CCart::SearchFreeCell(uint32_t, uint32_t)
         const int32_t x = x0 + dx;
         const int32_t y = y0 + dy;
         const uint32_t id = CELL_OBJECT_WORDS[width * y + x];
-        if (id == 0u || reinterpret_cast<const uint8_t *>(game::simulation::CObjectList::Instance()[id])[0xA] != 0) {
+        if (id == 0u || game::simulation::CObjectList::Instance()[id]->kind != ObjectKind::None) {
             return (static_cast<uint32_t>(y) << 16) + static_cast<uint32_t>(x);
         }
         k = q + 1;
@@ -540,7 +541,7 @@ uint32_t CCart::SearchFreeCellSecondRing(uint32_t, uint32_t)
         const int32_t x = x0 + dx;
         const int32_t y = y0 + dy;
         const uint32_t id = CELL_OBJECT_WORDS[width * y + x];
-        if (id == 0u || reinterpret_cast<const uint8_t *>(game::simulation::CObjectList::Instance()[id])[0xA] != 0) {
+        if (id == 0u || game::simulation::CObjectList::Instance()[id]->kind != ObjectKind::None) {
             return (static_cast<uint32_t>(y) << 16) + static_cast<uint32_t>(x);
         }
         k = q + 1;
@@ -565,11 +566,11 @@ void CCart::HandleObjectReached(uint32_t objectId)
     using ThreeFn = uint8_t(CC_THISCALL *)(void *, uint32_t, uint32_t, uint32_t);
     using Four = void(CC_THISCALL *)(void *, uint32_t, uint32_t, uint32_t, uint32_t);
     uint8_t *const base = reinterpret_cast<uint8_t *>(this);
-    uint8_t *const obj = reinterpret_cast<uint8_t *>(CObjectList::Instance()[objectId]);
-    if (obj == nullptr || (obj[0xA] != 4 && obj[0xA] != 2)) {
+    ObjectBase *const obj = CObjectList::Instance()[objectId];
+    if (obj == nullptr || (obj->kind != ObjectKind::VehicleAlt && obj->kind != ObjectKind::Vehicle)) {
         return;
     }
-    void *const *const objVtable = *reinterpret_cast<void *const *const *>(obj);
+    void *const *const objVtable = static_cast<void *const *>(obj->vtbl);
     const uint32_t thisId = *reinterpret_cast<const uint16_t *>(base + 8);
     const uint32_t packed = reinterpret_cast<ByteWordFn>(objVtable[0x8C / 4])(obj, base[0xA], thisId);
     *reinterpret_cast<uint32_t *>(base + 0xA4) = packed;
@@ -648,9 +649,9 @@ void CCart::ApplyDirection(uint32_t flags)
     if ((bits & 0x20u) != 0u) {
         const uint32_t index = *reinterpret_cast<const uint32_t *>(base + 0xA8);
         if (index != 0u && *reinterpret_cast<const uint32_t *>(base + 0x18) == *reinterpret_cast<const uint32_t *>(base + 0xA4)) {
-            uint8_t *const obj = reinterpret_cast<uint8_t *>(CObjectList::Instance()[index]);
-            if (obj != nullptr && (obj[0xA] == 4 || obj[0xA] == 2)) {
-                void *const *const objVtable = *reinterpret_cast<void *const *const *>(obj);
+            ObjectBase *const obj = CObjectList::Instance()[index];
+            if (obj != nullptr && (obj->kind == ObjectKind::VehicleAlt || obj->kind == ObjectKind::Vehicle)) {
+                void *const *const objVtable = static_cast<void *const *>(obj->vtbl);
                 reinterpret_cast<VoidArgFn>(objVtable[0x80 / 4])(obj, static_cast<uint32_t>(*reinterpret_cast<const uint16_t *>(base + 8)));
                 *reinterpret_cast<uint32_t *>(base + 0xA8) = 0u;
             }
@@ -1569,7 +1570,7 @@ void game::simulation::CCart::ReleaseAndNotifyBuilding()
         if (building != nullptr && building->kind == ObjectKind::Building) {
             /* 0x43C6B0 is thiscall (ret 8): its `this` is the building's +0x58 value (the original loads it into ecx), and its
                callees use that ecx as their object. */
-            void *owner = *reinterpret_cast<void **>(reinterpret_cast<uint8_t *>(building) + 0x58);
+            void *owner = static_cast<CBuilding *>(building)->role;
             S4R_KeyPairList_RemoveKind(owner, static_cast<uint32_t>(this->id), 2u);
         }
     }

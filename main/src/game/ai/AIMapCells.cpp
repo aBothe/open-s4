@@ -11,6 +11,7 @@
  * AIMapCells.cpp - the readers listed in AIMapCells.hpp. Each one reads a table of the map and returns a word, a bit or a
  * flag. The original code is a leaf with no calls (checked from the disassembly).
  */
+#include "game/objects/CBuilding.hpp"
 #include "game/CObjectList.hpp"
 #include "game/map/TileRecord.hpp"
 #include "s4.h"
@@ -173,13 +174,13 @@ int32_t S4R_AIMapCell_CandidateSearch_51D1E0(int32_t x, int32_t y, int32_t radiu
             const int32_t sector = by * 64 + bx;
             uint32_t oid = *reinterpret_cast<const uint16_t *>(0x009A4690 + 20 * sector);
             while (oid != 0) {
-                const uint8_t *obj = reinterpret_cast<const uint8_t *>(game::simulation::CObjectList::Instance()[oid]);
-                const uint32_t flags = *reinterpret_cast<const uint32_t *>(obj + 0x14);
+                const game::simulation::ObjectBase *obj = game::simulation::CObjectList::Instance()[oid];
+                const uint32_t flags = static_cast<uint32_t>(obj->field14);
                 if ((flags & 0xF) == 0 && (flags & 0x2000100) == 0x2000100) {
-                    const int32_t shift = obj[0x20] >> 4;
+                    const int32_t shift = obj->byte20 >> 4;
                     const int32_t bit = (1 << shift) >> 1;
                     if ((static_cast<uint32_t>(bit) & mask) != 0) {
-                        const game::map::MapPosition pos = *reinterpret_cast<const game::map::MapPosition *>(obj + 0x18);
+                        const game::map::MapPosition pos = obj->pos;
                         const int32_t x2 = pos.X();
                         const int32_t y2 = pos.Y();
                         const uint32_t cw2 = cellWords[y2 * width + x2];
@@ -194,7 +195,7 @@ int32_t S4R_AIMapCell_CandidateSearch_51D1E0(int32_t x, int32_t y, int32_t radiu
                         }
                     }
                 }
-                oid = *reinterpret_cast<const uint16_t *>(obj + 0x1E);
+                oid = obj->hdr.nextId;
             }
         }
     }
@@ -220,12 +221,12 @@ int32_t CC_CDECL S4R_AIMapCell_Search_51CAE0(int32_t x, int32_t y, int32_t radiu
         const int32_t sector = list.cells[k].y * 64 + list.cells[k].x;
         uint32_t oid = *reinterpret_cast<const uint16_t *>(0x009A4690 + 20 * sector);
         while (oid != 0) {
-            const uint8_t *obj = reinterpret_cast<const uint8_t *>(game::simulation::CObjectList::Instance()[oid]);
-            const uint32_t kind = *reinterpret_cast<const uint32_t *>(obj + 0x14);
+            const game::simulation::ObjectBase *obj = game::simulation::CObjectList::Instance()[oid];
+            const uint32_t kind = static_cast<uint32_t>(obj->field14);
             if ((kindMask & (1u << (kind & 0xF))) != 0) {
-                const uint32_t bit = static_cast<uint32_t>((1 << (obj[0x20] >> 4)) >> 1);
+                const uint32_t bit = static_cast<uint32_t>((1 << (obj->byte20 >> 4)) >> 1);
                 if ((flagMask & bit) != 0) {
-                    const game::map::MapPosition pos = *reinterpret_cast<const game::map::MapPosition *>(obj + 0x18);
+                    const game::map::MapPosition pos = obj->pos;
                     const int32_t ox = pos.X();
                     const int32_t oy = pos.Y();
                     const int32_t dist = game::map::HexDistance(ox - x, oy - y);
@@ -235,7 +236,7 @@ int32_t CC_CDECL S4R_AIMapCell_Search_51CAE0(int32_t x, int32_t y, int32_t radiu
                     }
                 }
             }
-            oid = *reinterpret_cast<const uint16_t *>(obj + 0x1E);
+            oid = obj->hdr.nextId;
         }
     }
     return bestDist <= radius ? bestPos : -1;
@@ -324,13 +325,13 @@ int32_t S4R_AIMapCell_NearestSameCount_51DA40(int32_t *out, int32_t x, int32_t y
         const int32_t sector = by * 64 + bx;
         uint32_t oid = *reinterpret_cast<const uint16_t *>(0x009A4698 + 20 * sector);
         while (oid != 0) {
-            const uint8_t *obj = reinterpret_cast<const uint8_t *>(game::simulation::CObjectList::Instance()[oid]);
-            const uint32_t flags = *reinterpret_cast<const uint32_t *>(obj + 0x14);
+            const game::simulation::ObjectBase *obj = game::simulation::CObjectList::Instance()[oid];
+            const uint32_t flags = static_cast<uint32_t>(obj->field14);
             if ((flags & 0xF) == 0xC && (flags & 0x2000000) != 0) {
-                const int32_t shift = obj[0x20] >> 4;
+                const int32_t shift = obj->byte20 >> 4;
                 const int32_t bit = (1 << shift) >> 1;
                 if ((static_cast<uint32_t>(bit) & mask) != 0) {
-                    const game::map::MapPosition pos = *reinterpret_cast<const game::map::MapPosition *>(obj + 0x4C);
+                    const game::map::MapPosition pos = static_cast<game::map::MapPosition>(static_cast<const game::simulation::CBuilding *>(obj)->point4C);
                     const int32_t x2 = pos.X();
                     const int32_t y2 = pos.Y();
                     const uint32_t cw2 = cellWords[y2 * width + x2];
@@ -344,7 +345,7 @@ int32_t S4R_AIMapCell_NearestSameCount_51DA40(int32_t *out, int32_t x, int32_t y
                     }
                 }
             }
-            oid = *reinterpret_cast<const uint16_t *>(obj + 0x1E);
+            oid = obj->hdr.nextId;
         }
     }
     out[0] = bestId;

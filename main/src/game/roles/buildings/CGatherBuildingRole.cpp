@@ -13,6 +13,7 @@
 #include "game/objects/ObjectBase.hpp"
 #include "msvc6_stream.h"
 #include "game/roles/buildings/BuildingConstants.hpp"
+#include "game/objects/CPile.hpp"
 
 #define GATHER_GFX()     static_cast<::resources::CGfxManager *>(GAME_VAR(void *, 0x00A32A1C))  /* the graphics manager */
 
@@ -37,7 +38,7 @@ void CGatherBuildingRole::Slot5(game::simulation::ObjectBase *obj, uintptr_t *ou
     GetBuildingImage(GATHER_GFX(), out, obj->byte20 & 0xF, obj->word0C, 1, &jobs[0]);
     ((void (CC_THISCALL *)(void *, void *, uint32_t))0x00429930)(this, out, obj->byte20 >> 4);
     game::simulation::ObjectBase *found = CObjectList::Instance()[foundId];
-    if (reinterpret_cast<const uint8_t *>(found)[0x49] == 1)
+    if (static_cast<const game::simulation::CPile *>(found)->byte49 == 1)
         ((void (CC_STDCALL *)(void *))0x0041A2A0)(reinterpret_cast<uint8_t *>(out) + 0x218);
 }
 

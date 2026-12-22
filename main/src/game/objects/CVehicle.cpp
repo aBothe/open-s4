@@ -548,8 +548,8 @@ int game::simulation::CVehicle::TurnToHeading(int dir)
 void game::simulation::CVehicle::TurnTowardObject(int id)
 {
     uint8_t *self = (uint8_t *)this;
-    uint8_t *target = reinterpret_cast<uint8_t *>(game::simulation::CObjectList::Instance()[static_cast<unsigned>(id)]);
-    uint32_t tpos = *(uint32_t *)(target + 0x18);
+    const game::simulation::ObjectBase *target = game::simulation::CObjectList::Instance()[static_cast<unsigned>(id)];
+    uint32_t tpos = static_cast<uint32_t>(static_cast<int>(target->pos));
     uint32_t opos = *(uint32_t *)(self + 0x18);
     int dy = (int)((int32_t)tpos >> 16) - (int)((int32_t)opos >> 16);
     int dx = (int)(tpos & 0xffffu) - (int)(opos & 0xffffu);
@@ -1068,11 +1068,11 @@ uint32_t game::simulation::CVehicle::FindNearbyMarkedObject()
         if (id == 0) {
             continue;
         }
-        const uint8_t *obj = reinterpret_cast<const uint8_t *>(game::simulation::CObjectList::Instance()[id]);
-        if (obj == nullptr || obj[0x0A] != 8) {
+        const game::simulation::ObjectBase *obj = game::simulation::CObjectList::Instance()[id];
+        if (obj == nullptr || obj->kind != game::simulation::ObjectKind::Building) {
             continue;
         }
-        if (*reinterpret_cast<const uint16_t *>(obj + 0x0C) == 0x1F) {
+        if (obj->word0C == 0x1F) {
             return id;
         }
     }
@@ -1104,8 +1104,8 @@ uint32_t game::simulation::CVehicle::FindNearbyWord0C17()
         if (id == 0) {
             continue;
         }
-        const uint8_t *obj = reinterpret_cast<const uint8_t *>(game::simulation::CObjectList::Instance()[id]);
-        if (*reinterpret_cast<const uint16_t *>(obj + 0x0C) == 0x17) {
+        const game::simulation::ObjectBase *obj = game::simulation::CObjectList::Instance()[id];
+        if (obj->word0C == 0x17) {
             return id;
         }
     }

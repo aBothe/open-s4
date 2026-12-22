@@ -135,7 +135,7 @@ void CDonkeyRole::SetTargetPos(uint32_t pos)
         return;
     }
     game::simulation::ObjectBase *target = game::simulation::CObjectList::Instance()[targetId];
-    if (target != nullptr && *(reinterpret_cast<const uint8_t *>(target) + 0xA) != 1) {
+    if (target != nullptr && target->kind != game::simulation::ObjectKind::Settler) {
         target = nullptr;
     }
     *(uint32_t *)(s + 0x18) = pos;

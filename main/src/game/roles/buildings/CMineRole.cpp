@@ -11,6 +11,7 @@
 #include "game/roles/buildings/CMineRole.hpp"
 #include "game/roles/buildings/BuildingTypeTable.hpp"
 #include "game/roles/buildings/BuildingConstants.hpp"
+#include "game/objects/CPile.hpp"
 
 using game::simulation::CObjectList;
 
@@ -113,7 +114,7 @@ void CMineRole::Slot5(game::simulation::ObjectBase *obj, uintptr_t *out)
     }
     uint8_t *record = reinterpret_cast<uint8_t *>(out) + 0x218;
     game::simulation::ObjectBase *found = CObjectList::Instance()[word17E];
-    if (reinterpret_cast<const uint8_t *>(found)[0x49] == 1) {
+    if (static_cast<const game::simulation::CPile *>(found)->byte49 == 1) {
         ((void (CC_STDCALL *)(void *))0x0041A2A0)(record);
         record += 0x10;
     }

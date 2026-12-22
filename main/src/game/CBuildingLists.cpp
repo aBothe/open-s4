@@ -34,9 +34,9 @@ int CBuildingLists::FirstObject(int player, int kind)
 namespace {
 
 /* CObjectList: the object of each id (id 0 is none) */
-uint8_t *ObjectOfId(uint32_t id)
+game::simulation::ObjectBase *ObjectOfId(uint32_t id)
 {
-    return reinterpret_cast<uint8_t *>(game::simulation::CObjectList::Instance()[id]);
+    return game::simulation::CObjectList::Instance()[id];
 }
 
 } /* namespace */
@@ -46,15 +46,15 @@ uint8_t *ObjectOfId(uint32_t id)
 uint8_t *CBuildingLists::NextObject(int player, int kind)
 {
     const uint32_t head = cursor[player][kind];
-    uint8_t *obj = ObjectOfId(head);
+    game::simulation::ObjectBase *obj = ObjectOfId(head);
     uint32_t next = 0;
-    if (obj != nullptr && obj[0xA] == 8)
-        next = *reinterpret_cast<const uint16_t *>(obj + 0x2A);
+    if (obj != nullptr && obj->kind == game::simulation::ObjectKind::Building)
+        next = static_cast<game::simulation::CBuilding *>(obj)->nextInList;
     cursor[player][kind] = next;
     if (next == 0)
         cursor[player][kind] = first[player][kind];
     const uint32_t current = cursor[player][kind];
-    return current != 0 ? ObjectOfId(current) : nullptr;
+    return current != 0 ? reinterpret_cast<uint8_t *>(ObjectOfId(current)) : nullptr;
 }
 
 /* 0x426040 (thiscall, two stack arguments: the player and the kind; ret 8): CurrentObject. See the header. */
@@ -63,7 +63,7 @@ uint8_t *CBuildingLists::CurrentObject(int player, int kind)
     if (cursor[player][kind] == 0)
         NextObject(player, kind);
     const uint32_t current = cursor[player][kind];
-    return current != 0 ? ObjectOfId(current) : nullptr;
+    return current != 0 ? reinterpret_cast<uint8_t *>(ObjectOfId(current)) : nullptr;
 }
 
 uint8_t *CC_THISCALL S4R_CBuildingLists_NextObject(CBuildingLists *self, int player, int kind)
@@ -862,10 +862,8 @@ int32_t CBuildingLists::FindSite427610(int x, int y, int player, int kind, int m
     }
 
     /* 0x427BF9..0x427C09: the new building's sub-object (+0x58) gets the call of 0x42B2A0 (thiscall, k, acc; ret 8) */
-    const uint32_t object = static_cast<uint32_t>(reinterpret_cast<uintptr_t>(game::simulation::CObjectList::Instance()[placed]));
-    const uint32_t sub = Peek32(object + 0x58u);
-    ((void(CC_THISCALL *)(void *, int32_t, int32_t))0x0042B2A0u)(
-        reinterpret_cast<void *>(static_cast<uintptr_t>(sub)), static_cast<int32_t>(k), acc);
+    void *const sub = static_cast<game::simulation::CBuilding *>(game::simulation::CObjectList::Instance()[placed])->role;
+    ((void(CC_THISCALL *)(void *, int32_t, int32_t))0x0042B2A0u)(sub, static_cast<int32_t>(k), acc);
 
     /* 0x427C0E..0x427CFE: the site's record and its grid; the grid (31 by 31 cells from x - 15, y - 15) takes the scratch
        heights (+0x467DB) into the kind table and the marks; the heights from the kind table give sub+0x17C */
@@ -888,7 +886,7 @@ int32_t CBuildingLists::FindSite427610(int x, int y, int player, int kind, int m
                 Poke8(m, hv);
                 if (hv != 0u) {
                     const int32_t diff = static_cast<int32_t>(kb) - static_cast<int32_t>(hv);
-                    const uint32_t counter17C = sub + 0x17Cu;
+                    const uint32_t counter17C = static_cast<uint32_t>(reinterpret_cast<uintptr_t>(sub)) + 0x17Cu;
                     if (diff > 0) {
                         Poke32(counter17C, Peek32(counter17C) + static_cast<uint32_t>(diff));
                     } else {
@@ -1289,9 +1287,9 @@ constexpr uintptr_t kHallCandidatesBegin425D50 = 0x0066E6EDu;
 constexpr uintptr_t kHallCandidatesEnd425D50   = 0x0067819Du;
 
 /* the object with this id (CObjectList), or null */
-uint8_t *ObjectById425D50(uint32_t id)
+game::simulation::CBuilding *ObjectById425D50(uint32_t id)
 {
-    return reinterpret_cast<uint8_t *>(game::simulation::CObjectList::Instance()[id]);
+    return static_cast<game::simulation::CBuilding *>(game::simulation::CObjectList::Instance()[id]);
 }
 
 /* the vector object at vec (begin +4, end +8): true when the word of row y - row0 has the bit of column x - 1 set. The walk
@@ -1352,25 +1350,25 @@ uint32_t CBuildingLists::FindManakopterSite(int x, int y, int player)
             continue;
         }
         const uint32_t cell = ny * width + nx;
-        uint8_t *rec = ObjectById425D50(map1[cell]);
-        if (rec == nullptr || rec[0xA] != 8) {
+        game::simulation::CBuilding *rec = ObjectById425D50(map1[cell]);
+        if (rec == nullptr || rec->kind != game::simulation::ObjectKind::Building) {
             rec = ObjectById425D50(map2[cell]);
-            if (rec == nullptr || rec[0xA] != 8) {
+            if (rec == nullptr || rec->kind != game::simulation::ObjectKind::Building) {
                 continue;
             }
         }
-        if (*reinterpret_cast<const uint16_t *>(rec + 0xC) == 0x50) {
+        if (rec->word0C == 0x50) {
             /* the original stores into this + 0x472D0 + 4 * (byte +0x20 >> 4) the active object's +0x20 value, or 0 */
             const uint32_t active = *reinterpret_cast<const uint32_t *>(0x00A32A04u);
             const uint32_t hallTime = active != 0u ? *reinterpret_cast<const uint32_t *>(static_cast<uintptr_t>(active) + 0x20u) : 0u;
-            *reinterpret_cast<uint32_t *>(reinterpret_cast<uint8_t *>(this) + 0x472D0u + 4u * (rec[0x20] >> 4)) = hallTime;
+            *reinterpret_cast<uint32_t *>(reinterpret_cast<uint8_t *>(this) + 0x472D0u + 4u * rec->OwnerPlayer()) = hallTime;
         }
-        const uint32_t kind = rec[0x20] & 0xFu;
-        const uint32_t typeIndex = 83u * kind + rec[0x44];
+        const uint32_t kind = rec->RaceIndex();
+        const uint32_t typeIndex = 83u * kind + rec->buildingType;
         const uint8_t *type = reinterpret_cast<const uint8_t *>(static_cast<uintptr_t>(0x0068CFB0u + 848u * typeIndex));
         const int32_t ox = static_cast<int8_t>(type[0]);
         const int32_t oy = static_cast<int8_t>(type[1]);
-        const uint32_t pos = *reinterpret_cast<const uint32_t *>(rec + 0x18);
+        const uint32_t pos = static_cast<uint32_t>(static_cast<int>(rec->pos));
         const int32_t baseColumn = static_cast<int32_t>(pos & 0xFFFFu) - ox - 1;
         const int32_t row0 = (static_cast<int32_t>(pos) >> 16) - oy;
 
@@ -1391,7 +1389,7 @@ uint32_t CBuildingLists::FindManakopterSite(int x, int y, int player)
         if (player > 0 && kindThree) {
             return static_cast<uint32_t>(player);
         }
-        return CallHallSite425D50(rec, player > 0 ? player : 0);
+        return CallHallSite425D50(reinterpret_cast<uint8_t *>(rec), player > 0 ? player : 0);
     }
     return 0u;
 }

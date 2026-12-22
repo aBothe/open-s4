@@ -2,6 +2,7 @@
  * @file CAINormalSectorAI_CollectSectorObjects.cpp
  * @brief CAINormalSectorAI::CollectSectorObjects (0x512530, thiscall, no arguments; namespace game::ai::sectors).
  */
+#include "game/objects/CBuilding.hpp"
 #include "game/CObjectList.hpp"
 #include "s4.h"
 #include "game/ai/sectors/CAINormalSectorAI.hpp"
@@ -13,38 +14,38 @@ namespace game::ai::sectors {
 namespace {
 
 /* the object of an id (CObjectList) */
-const uint8_t *ObjectOfId(uint32_t id)
+const game::simulation::ObjectBase *ObjectOfId(uint32_t id)
 {
-    return reinterpret_cast<const uint8_t *>(game::simulation::CObjectList::Instance()[id]);
+    return game::simulation::CObjectList::Instance()[id];
 }
 
 /* 0x508360 for the type 0xC: the object has type 0xC and one of the flags 0x3000000 */
 bool IsKindTwelveFlagged(uint32_t id)
 {
-    const uint8_t *obj = ObjectOfId(id);
+    const game::simulation::ObjectBase *obj = ObjectOfId(id);
     if (obj == nullptr)
         return false;
-    const uint32_t flags = *reinterpret_cast<const uint32_t *>(obj + 0x14);
+    const uint32_t flags = static_cast<uint32_t>(obj->field14);
     return (flags & 0xFu) == 0xCu && (flags & 0x3000000u) != 0;
 }
 
 /* 0x508310: the flag 0x2000000 of the object (bit 25) */
 bool HasFlag25(uint32_t id)
 {
-    const uint8_t *obj = ObjectOfId(id);
-    return obj != nullptr && ((*reinterpret_cast<const uint32_t *>(obj + 0x14) >> 0x19) & 1u) != 0;
+    const game::simulation::ObjectBase *obj = ObjectOfId(id);
+    return obj != nullptr && ((static_cast<uint32_t>(obj->field14) >> 0x19) & 1u) != 0;
 }
 
 /* 0x5083A0: the owner group of the object (the high nibble of the byte at +0x20) */
 uint32_t OwnerGroupOf(uint32_t id)
 {
-    return static_cast<uint32_t>(ObjectOfId(id)[0x20]) >> 4;
+    return ObjectOfId(id)->OwnerPlayer();
 }
 
 /* 0x512530 uses the cell of the object's packed position (+0x4C: row in the high word) and the sector of that cell's tile record */
 uint32_t SectorOfObjectCell(uint32_t id)
 {
-    const uint32_t pos = *reinterpret_cast<const uint32_t *>(ObjectOfId(id) + 0x4C);
+    const uint32_t pos = static_cast<uint32_t>(static_cast<const game::simulation::CBuilding *>(ObjectOfId(id))->point4C);
     const int32_t row = static_cast<int32_t>(pos) >> 16;
     const int32_t col = static_cast<int32_t>(pos & 0xFFFFu);
     const int32_t width = *reinterpret_cast<const int32_t *>(0x006829A8);

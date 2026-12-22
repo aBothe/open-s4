@@ -452,8 +452,8 @@ void CSlaveRole::ReleaseTarget(game::simulation::ObjectBase *settler)
         return;
     }
     if (target->kind == game::simulation::ObjectKind::Building) {
-        /* the record at the target's +0x58 (not named) */
-        void *record = *reinterpret_cast<void **>(reinterpret_cast<uint8_t *>(target) + 0x58);
+        /* the building's role */
+        void *record = static_cast<game::simulation::CBuilding *>(target)->role;
         ((void (CC_THISCALL *)(void *, void *, int))VFUNC(record, SLAVE_VT_RECORD_CLEAN))(record, target, settler->id);
         return;
     }
@@ -676,7 +676,7 @@ void CSlaveRole::EventSwitch(game::simulation::ObjectBase *settler, game::roles:
             game::simulation::ObjectBase *target = CObjectList::Instance()[word20];
             if (target == nullptr || target->kind != game::simulation::ObjectKind::Building)
                 break;
-            SetTarget(settler, static_cast<int>(*reinterpret_cast<uint32_t *>(reinterpret_cast<uint8_t *>(target) + 0x50)));
+            SetTarget(settler, static_cast<game::simulation::CBuilding *>(target)->point50);
             game::roles::GoalTable::SendIndexed(settler, 1);
         } else {
             ReleaseVirtual(settler, -1);
@@ -686,7 +686,7 @@ void CSlaveRole::EventSwitch(game::simulation::ObjectBase *settler, game::roles:
     case 2: /* 0x45AA7D: a second object goal. Bug of the original kept: the object is used without a null or a kind check. */
         if (word20 != 0) {
             game::simulation::ObjectBase *target = CObjectList::Instance()[word20];
-            SetTarget(settler, static_cast<int>(*reinterpret_cast<uint32_t *>(reinterpret_cast<uint8_t *>(target) + 0x48)));
+            SetTarget(settler, static_cast<game::simulation::CBuilding *>(target)->point48);
             game::roles::GoalTable::SendIndexed(settler, 0);
         } else {
             ReleaseVirtual(settler, -1);

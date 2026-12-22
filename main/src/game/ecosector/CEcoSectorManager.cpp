@@ -196,7 +196,7 @@ void CEcoSectorManager::Step()
                                null pointer which is used right away */
                             char *obj = (char *)game::simulation::CMapObject::Valid(id);
                             SendEvent(obj, 1);
-                            uint16_t oid = *(uint16_t *)(obj + 8);
+                            uint16_t oid = reinterpret_cast<game::simulation::ObjectBase *>(obj)->id;
                             sec->Remove(oid);
                             vec->PushBack(oid);
                             taken = true;

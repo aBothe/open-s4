@@ -140,7 +140,7 @@ void CFerryShip::NotifyUnflagged(uint32_t id)
     if (obj == nullptr) {
         return;
     }
-    if (*reinterpret_cast<const uint32_t *>(reinterpret_cast<const uint8_t *>(obj) + 0x14) & 0x3000000u) {
+    if (static_cast<uint32_t>(obj->field14) & 0x3000000u) {
         return;
     }
     void *const *const vtable = *reinterpret_cast<void *const *const *>(this);
@@ -163,15 +163,15 @@ void CFerryShip::ReportFlaggedEntries(void *target)
     for (int32_t i = 0; i < count; ++i) {
         uint8_t *const entry = *reinterpret_cast<uint8_t *const *>(base + 0xB4) + static_cast<uint32_t>(i) * 24u;
         const uint32_t key = *reinterpret_cast<const uint32_t *>(entry + 0xC);
-        uint8_t *const obj = reinterpret_cast<uint8_t *>(CObjectList::Instance()[key]);
+        ObjectBase *const obj = CObjectList::Instance()[key];
         if (obj == nullptr) {
             continue;
         }
-        if ((*reinterpret_cast<const uint32_t *>(obj + 0x14) & 0x3000000u) == 0u) {
+        if ((static_cast<uint32_t>(obj->field14) & 0x3000000u) == 0u) {
             continue;
         }
         void *const *const vtable = *reinterpret_cast<void *const *const *>(target);
-        reinterpret_cast<EntryFn>(vtable[0])(target, obj[0xA], *reinterpret_cast<const uint16_t *>(obj + 0xC));
+        reinterpret_cast<EntryFn>(vtable[0])(target, static_cast<uint32_t>(obj->kind), obj->word0C);
     }
 }
 
@@ -222,12 +222,12 @@ uint32_t CFerryShip::PickNearbyCell(uint32_t unused, uint32_t id)
     if (best > *reinterpret_cast<const int32_t *>(base + 0xA8)) {
         return 0;
     }
-    uint8_t *const obj = reinterpret_cast<uint8_t *>(CObjectList::Instance()[id]);
+    ObjectBase *const obj = CObjectList::Instance()[id];
     if (obj == nullptr) {
         return 0;
     }
     const uint32_t pos = *reinterpret_cast<const uint32_t *>(base + 0x18);
-    const uint32_t objPos = *reinterpret_cast<const uint32_t *>(obj + 0x18);
+    const uint32_t objPos = static_cast<uint32_t>(static_cast<int>(obj->pos));
     const int32_t dx = static_cast<int32_t>(objPos & 0xFFFFu) - static_cast<int32_t>(pos & 0xFFFFu);
     const int32_t dy = (static_cast<int32_t>(objPos) >> 16) - (static_cast<int32_t>(pos) >> 16);
     const int32_t distance = game::map::HexDistance(dx, dy);
