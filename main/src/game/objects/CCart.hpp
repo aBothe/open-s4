@@ -158,6 +158,13 @@ public:
        (SearchFreeCellSecondRing) gives a packed cell, and 0x4490A0 gets it with this cart's id. Then the local player's owner gets
        a message (0x776 with the position, or 0x9E0 when neither cast held); otherwise RegisterForLogicUpdate(0x10). The name is a guess. */
     void Slot40();
+    /* 0x460EE0 (thiscall, one argument: the flag byte; ret 4; CCart virtual slot 37). The name is a guess. It sets the globals
+       0x794388 (the result of CountersWithinLimits, then overwritten), 0x794389 (directDamageD4), 0x79438A (sectorMatchD5 with
+       0x4612D0 when directDamageD4 is zero), then 0x79438C and 0x794390 and a table of 12-byte entries at 0x794298: when
+       directDamageD4 is set, the garrison plans of this cart (one entry each, the words 1 to 3 of the plan) and 0x4626F0 for
+       0x794388; otherwise the six goods slots (kind and count). It sets 0x794294 to 0x15 and posts the event 0x25C (flag low byte
+       set) or 0x25A with the record at 0x794290 (CVehicleLoadInfo) as its lParam. */
+    void Slot37(uint8_t flag);
     /* 0x46E400 (thiscall, one argument: the flags; ret 4; CCart vtable slot 54). Moves the cart by the direction given by the low nibble
        of the flags (see CCart.cpp) and updates the flags byte at +0x64. The name is a guess. */
     void ApplyDirection(uint32_t flags);
@@ -345,6 +352,7 @@ void CC_THISCALL S4R_CCart_ClearCellAndNeighbours(game::simulation::CCart *self,
 uint32_t CC_THISCALL S4R_CCart_SearchFreeCell(game::simulation::CCart *self, uint32_t, uint32_t);
 uint32_t CC_THISCALL S4R_CCart_SearchFreeCellSecondRing(game::simulation::CCart *self, uint32_t, uint32_t);
 void CC_THISCALL S4R_CCart_Slot40(game::simulation::CCart *self); /* 0x4629D0 */
+void CC_THISCALL S4R_CCart_Slot37(game::simulation::CCart *self, uint8_t flag); /* 0x460EE0 (ret 4) */
 void CC_THISCALL S4R_CCart_ApplyDirection(game::simulation::CCart *self, uint32_t flags);
 void CC_THISCALL S4R_CCart_HandleObjectReached(game::simulation::CCart *self, uint32_t objectId);
 bool CC_THISCALL S4R_CCart_TestKindAndNoDirectDamage(game::simulation::CCart *self);

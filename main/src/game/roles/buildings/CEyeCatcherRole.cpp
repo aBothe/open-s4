@@ -2,7 +2,7 @@
    0x425990 (Destruct, the body of the scalar deleting destructor), 0x42FA20 (SetTypeEntry, slot 7), 0x42FA90 (slot 3),
    0x425940 and 0x425950 (slots 10 and 11), 0x4258F0 and 0x425900 (slots 13 and 14), 0x425910 (slot 17), 0x425960 (slot 23).
    0x42FA60 (slot 6, calls 0x42A160 and the role's slot 22), 0x42FAA0 (slot 5, the building image and the level image).
-   Not rebuilt (original code): 0x42FB40 (slot 22, the statistics writer). */
+   0x42FB40 (slot 22, the statistics writer) is rebuilt too. */
 #include "s4.h"
 #include "msvc6.h"
 #include "game/EntityConstants.hpp"
@@ -11,7 +11,22 @@
 #include "game/roles/buildings/BuildingConstants.hpp"
 #include "game/objects/CBuilding.hpp"
 #include "game/objects/ObjectBase.hpp"
+#include "game/buildings/CBuildingLists.hpp"
+#include "engine/IEventEngine.hpp"
 #include "resources/CGfxManager.hpp"
+
+/* the statistics block of slot 22 (0x794648) and its bytes; the names are guesses from the writes */
+#define EYE_STATS_BLOCK      0x00794648u                  /* also the event's lParam */
+#define EYE_STATS_DWORD_4C   GAME_VAR(uint32_t, 0x0079464C) /* +4: cleared */
+#define EYE_STATS_TYPE_LOW   GAME_VAR(uint8_t, 0x00794650)  /* +8: low byte of the object's type word */
+#define EYE_STATS_RACE       GAME_VAR(uint8_t, 0x00794651)  /* +9: the object's race (low nibble of +0x20) */
+#define EYE_STATS_BYTE_A     GAME_VAR(uint8_t, 0x00794652)  /* +0xA: cleared */
+#define EYE_STATS_BYTE_D     GAME_VAR(uint8_t, 0x00794655)  /* +0xD: cleared */
+#define EYE_STATS_BYTE_E     GAME_VAR(uint8_t, 0x00794656)  /* +0xE: 0xFF */
+#define EYE_STATS_COUNT_0    GAME_VAR(uint8_t, 0x00794657)  /* +0xF: CountOf(player, type, 0) */
+#define EYE_STATS_COUNT_1    GAME_VAR(uint8_t, 0x00794658)  /* +0x10: CountOf(player, type, 1) */
+#define EYE_STATS_FLAG_AFB   GAME_VAR(uint8_t, 0x00794AFB)  /* a separate global, cleared */
+#define EYE_STATS_FLAG_AFC   GAME_VAR(uint8_t, 0x00794AFC)  /* a separate global: bit 12 of the object's flags */
 
 using game::simulation::ObjectFlags;
 
@@ -136,6 +151,31 @@ void CEyeCatcherRole::NoOpSlot23(int a, int b)
     (void)b;
 }
 
+/* 0x42FB40 (thiscall, two arguments: the object and the flag; ret 8): virtual slot 22, the statistics writer. The role's this is
+   not read (the original overwrites ecx before its first use). The original's fs:[0] frame (handler 0x5B2969) is not reproduced:
+   its state word is never changed, so the function has no try block, and nothing on the normal path destroys a local object.
+   Reads: the object's type word (+0xC), flags (+0x14, bit 12), and the owner and race byte (+0x20). The counts come from
+   CBuildingLists::CountOf (0x4261D0) with mode 0 and mode 1. The event is 0x25C when the flag's low byte is not zero, else
+   0x25A; lParam is the statistics block 0x794648, wParam 0. Bug of the original kept: none found. */
+void CEyeCatcherRole::Slot22(game::simulation::ObjectBase *object, uint8_t flag)
+{
+    EYE_STATS_DWORD_4C = 0;
+    EYE_STATS_RACE = static_cast<uint8_t>(object->Race());
+    EYE_STATS_TYPE_LOW = static_cast<uint8_t>(object->type);
+    EYE_STATS_FLAG_AFC = static_cast<uint8_t>((static_cast<uint32_t>(object->flags) >> 12) & 1u);
+    EYE_STATS_FLAG_AFB = 0;
+    EYE_STATS_BYTE_D = 0;
+    EYE_STATS_BYTE_A = 0;
+    EYE_STATS_BYTE_E = 0xFF;
+    const int player = static_cast<int>(object->Player());
+    EYE_STATS_COUNT_0 = static_cast<uint8_t>(game::buildings::CBuildingLists::Instance().CountOf(player, object->type, 0));
+    EYE_STATS_COUNT_1 = static_cast<uint8_t>(game::buildings::CBuildingLists::Instance().CountOf(player, object->type, 1));
+
+    const unsigned eventType = (flag != 0) ? 0x25Cu : 0x25Au;
+    engine::CEvn_Event ev(eventType, 0u, EYE_STATS_BLOCK);
+    engine::IEventEngine::Current()->SendAMessage(ev);
+}
+
 }
 }
 }
@@ -237,5 +277,11 @@ CC_THISCALL void S4R_CEyeCatcherRole_NoOpSlot23(game::roles::buildings::CEyeCatc
 CC_THISCALL void S4R_CEyeCatcherRole_Dump(game::roles::buildings::CEyeCatcherRole *self, void *stream)
 {
     self->Dump(*(msvc6::OStream *)stream);
+    S4R_NO_TAIL_JUMP();
+}
+
+CC_THISCALL void S4R_CEyeCatcherRole_Slot22(game::roles::buildings::CEyeCatcherRole *self, game::simulation::ObjectBase *object, uint8_t flag)
+{
+    self->Slot22(object, flag);
     S4R_NO_TAIL_JUMP();
 }

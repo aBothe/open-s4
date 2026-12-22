@@ -4,7 +4,8 @@
    0x44BA70), the state switch (slot 7, 0x44BB70), the task creation (slot 5, 0x44BAC0), the release (slot 16, 0x44BAF0) and the type id (slot 18, 0x44B620).
    The stream constructor 0x44B730 (Load) is rebuilt too (the list and the entries via the shared helpers of ISettlerRole.hpp).
    Also rebuilt: the debug dump (slot 1, 0x44B880).
-   Still the original code: the logic step (slot 10, 0x44BCD0), the goal handler (slot 14, 0x44C040), the destructor body 0x44B660 (called by address by the scalar deleting destructor, slot 2, 0x44B640, which is rebuilt),
+   Also rebuilt: the goal handler (slot 14, 0x44C040; the EH frame is not reproduced: none in that function).
+   Still the original code: the logic step (slot 10, 0x44BCD0), the destructor body 0x44B660 (called by address by the scalar deleting destructor, slot 2, 0x44B640, which is rebuilt),
    the global name (slot 0, 0x44B630). */
 #ifndef S4R_CGARDENERROLE_HPP
 #define S4R_CGARDENERROLE_HPP
@@ -13,6 +14,7 @@
 #include "msvc6_stream.h"
 #include "game/objects/ObjectBase.hpp"
 #include "game/roles/ISelectableSettlerRole.hpp"
+#include "game/roles/RoleEvent.hpp"
 #include "game/tasks/EntityTaskList.hpp"
 
 /* CGardenerRole.cpp */
@@ -69,6 +71,10 @@ public:
        0x64F0C0 gets slot 4 with (x, y, kind) and then ReleaseStep. State 0x1F: ReleaseStep. Other states log (0x4F69B0). */
     void StateSwitch(game::simulation::ObjectBase *settler);
 
+    /* 0x44C040 (thiscall, two arguments: the settler, the event; ret 8). Virtual slot 14: the goal handler. The event's type
+       selects the case (7, 13, 17, 24, 25; the others are the default, traced and registered for one logic step). */
+    void HandleEvent(game::simulation::ObjectBase *settler, game::roles::RoleEvent *ev);
+
     /* 0x44B640 (thiscall, one argument: the flags; ret 4; returns this): virtual slot 2, the scalar deleting destructor. Its body
        0x44B660 is still the original (EH frame, called by address); the object is freed only when bit 0 of the flags is set. */
     CGardenerRole *ScalarDeleting(unsigned flags);
@@ -120,6 +126,7 @@ void *CC_THISCALL S4R_CGardenerRole_NewTask(game::roles::settlers::CGardenerRole
 void CC_THISCALL S4R_CGardenerRole_Release(game::roles::settlers::CGardenerRole *self, game::simulation::ObjectBase *settler, int value);
 int CC_THISCALL S4R_CGardenerRole_TypeId(game::roles::settlers::CGardenerRole *self);
 void CC_THISCALL S4R_CGardenerRole_StateSwitch(game::roles::settlers::CGardenerRole *self, game::simulation::ObjectBase *settler); /* 0x44BB70 */
+void CC_THISCALL S4R_CGardenerRole_HandleEvent(game::roles::settlers::CGardenerRole *self, game::simulation::ObjectBase *settler, game::roles::RoleEvent *ev); /* 0x44C040, ret 8 */
 int32_t CC_THISCALL S4R_CGardenerRole_ReturnGlobal6299FC(game::roles::settlers::CGardenerRole *self);
 game::roles::settlers::CGardenerRole *CC_THISCALL S4R_CGardenerRole_ScalarDeleting(game::roles::settlers::CGardenerRole *self, unsigned flags); /* 0x44B640 */
 void CC_THISCALL S4R_CGardenerRole_Dump(game::roles::settlers::CGardenerRole *self, void *stream); /* 0x44B880, ret 4 */

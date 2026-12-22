@@ -15,9 +15,12 @@
      17 0x42C8E0 no-op                        19 0x42C3A0 returns true
      20 0x42A8E0 no-op (Init)                 23 0x42A920 no-op
      28 0x42A8F0 returns 0
+   Also rebuilt: slot 8 0x42C3F0 (start or stop the site), slot 11 0x42C560 (CrushBuilding), slot 22 0x42D4F0 (the statistics
+   writer; its event is 0x25C or 0x25A).
    Not rebuilt (still the original code): slot 1 0x42ACB0 (dump, the float part uses the stream's state inline), slot 3
-   0x42B3C0, slot 8 0x42C3F0, slot 11 0x42C560, slot 22
-   0x42D4F0 (their helpers are not rebuilt either: 0x42AC60, 0x42C3B0; 0x42B2A0 is rebuilt as SetSiteSlotAndSize).
+   0x42B3C0 (the mode state machine: jump table 0x42BB30, about 400 instructions; not ported yet; its helpers 0x42BD90, 0x42BFD0,
+   0x42BE60, 0x42BC70, 0x42C200 and 0x42CA90 are not rebuilt either). Helper 0x42C3B0 and 0x42AC60 are not rebuilt as members
+   either; 0x42B2A0 is rebuilt as SetSiteSlotAndSize.
    The default constructor 0x42A800 and the stream constructor 0x42A960 are rebuilt (ConstructFromStream).
 
    Fields from the constructors, the stream loader, the slots above and the dump. The names come from the use; the
@@ -88,6 +91,19 @@ public:
 
     /* 0x42B170 (thiscall, one argument: the object; ret 4): virtual slot 6. See the .cpp */
     void Slot6(game::simulation::ObjectBase *obj);
+
+    /* 0x42C3F0 (thiscall, no arguments; ret 0): virtual slot 8. Traces and starts or stops the site (flag 0x1000 of the object).
+       The fs:[0] frame is not reproduced (no catch). See the .cpp */
+    void Slot8();
+
+    /* 0x42C560 (thiscall, no arguments; ret 0; returns true): virtual slot 11, the crush of the building (grid cells of the site
+       are cleared in mode 2). The fs:[0] frame is not reproduced (no catch). See the .cpp */
+    bool CrushBuilding();
+
+    /* 0x42D4F0 (thiscall, two arguments: the object and the flag; ret 8): virtual slot 22, the site's statistics writer. Fills the
+       statistics block at 0x794AF0 and sends the event 0x25C (flag low byte not zero) or 0x25A. The fs:[0] frame is not reproduced
+       (no catch). See the .cpp */
+    void Slot22(game::simulation::ObjectBase *obj, uint8_t flag);
 
     /* 0x42C8F0 (thiscall, one argument: the object; ret 4): virtual slot 24. Sends the delivered material of each pile */
     void SendDeliveries(game::simulation::ObjectBase *obj);
@@ -222,6 +238,9 @@ uint8_t CC_THISCALL S4R_CBuildingSiteRole_ReturnTrue(game::roles::buildings::CBu
 void CC_THISCALL S4R_CBuildingSiteRole_StepAndDraw(game::roles::buildings::CBuildingSiteRole *self, game::simulation::CBuilding *building, game::simulation::DrawRecord *record); /* 0x42B2F0 */
 void CC_THISCALL S4R_CBuildingSiteRole_Slot6(game::roles::buildings::CBuildingSiteRole *self, game::simulation::ObjectBase *obj); /* 0x42B170 */
 void CC_THISCALL S4R_CBuildingSiteRole_SendDeliveries(game::roles::buildings::CBuildingSiteRole *self, game::simulation::ObjectBase *obj); /* 0x42C8F0 */
+void CC_THISCALL S4R_CBuildingSiteRole_Slot8(game::roles::buildings::CBuildingSiteRole *self); /* 0x42C3F0 */
+uint8_t CC_THISCALL S4R_CBuildingSiteRole_CrushBuilding(game::roles::buildings::CBuildingSiteRole *self); /* 0x42C560 (ret 0) */
+void CC_THISCALL S4R_CBuildingSiteRole_Slot22(game::roles::buildings::CBuildingSiteRole *self, game::simulation::ObjectBase *obj, uint8_t flag); /* 0x42D4F0 (ret 8) */
 void CC_THISCALL S4R_CBuildingSiteRole_Slot9(game::roles::buildings::CBuildingSiteRole *self); /* 0x42C6D0 */
 void CC_THISCALL S4R_CBuildingSiteRole_SetFrameTable(game::roles::buildings::CBuildingSiteRole *self, game::simulation::ObjectBase *obj); /* 0x42B0F0 */
 void CC_THISCALL S4R_CBuildingSiteRole_Init(game::roles::buildings::CBuildingSiteRole *self, int unused);

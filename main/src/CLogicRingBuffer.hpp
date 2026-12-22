@@ -25,9 +25,18 @@ public:
      * each remaining entry with slot 6 and calls the entry's slot 1 with (entry, stream) while slot 5 says so. The result is the
      * eax of the last slot 5 call (its low byte is the bool; the upper bits are whatever that call left). */
     uint32_t DrainSaved(void *stream);
+
+    /* 0x4E4A30 (secondary vtable 0x5DC3F0, slot 0; stdcall, two stack arguments (the secondary this, the stream); ret 8). The
+     * member gets this = the secondary this - 0x18. It takes the count from the stream (its slot 2, stdcall with the stream as
+     * the only argument), then for each entry calls slot 1 of this (thiscall, one argument: a 0x20-byte scratch CEvn_Logic built
+     * from the vtable 0x5C10AC and the event engine's child, see the .cpp). A false answer prints the fatal error of the load
+     * and reports it (an int3 when the report answers 1) and the loop goes on. Returns the count (eax at every exit). The EH frame
+     * is not reproduced: its one unwind action (0x5B91E0) destroys the scratch and nothing runs on the normal path. */
+    uint32_t LoadSavedEntries(void *stream);
 };
 
 void *CC_THISCALL S4R_CLogicRingBuffer_DeletingDestructor(CLogicRingBuffer *self, uint8_t flags); /* 0x4E4B90 */
 uint32_t CC_STDCALL S4R_CLogicRingBuffer_DrainSaved(void *secondary, void *stream); /* 0x4E4B20 */
+uint32_t CC_STDCALL S4R_CLogicRingBuffer_LoadSavedEntries(void *secondary, void *stream); /* 0x4E4A30 */
 
 #endif

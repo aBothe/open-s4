@@ -18,7 +18,7 @@ HEAP, STACK, STUB, VSTUB, RET = d.HEAP, d.STACK, d.STUB, d.VSTUB, d.RET
 SEND, RECORD_SIZE = STUB + 0x200, STUB + 0x201
 TRIALS = 200
 RECORDS_AT, RECORDS_LEN = 0x793000, 0x2000
-RECORDS = (0x793F20, 0x794230, 0x794250, 0x794598, 0x794648, 0x794660, 0x794698, 0x794AB8)
+RECORDS = (0x793F20, 0x794230, 0x794250, 0x794598, 0x794648, 0x794660, 0x794698, 0x794AB8, 0x794AF0)
 OBJECT_TABLE, PEAK_ID, ENGINE_POINTER = 0x738A4C, 0x778A54, 0xA32A10
 SEND_IAT, EVENT_VTABLE_IAT = 0x5C10A4, 0x5C10A8
 FTOL_IAT, FTOL = 0x5C1790, STUB + 0x300              # MSVCRT _ftol: truncate st0 into edx:eax
@@ -30,6 +30,7 @@ FUNCTIONS = {
     0x41EA20: ('big temple', None), 0x430F80: ('lookout tower', None), 0x43A480: ('storage', 0x1B0),
     0x43D800: ('trading', 0x264), 0x434300: ('military', 0x1AC), 0x435CA0: ('mine', 0x18C), 0x443BA0: ('workshop', 0x188),
     0x444790: ('workup', 0x184), 0x437120: ('production', None), 0x439140: ('simple', None), 0x439AB0: ('small temple', None),
+    0x42FB40: ('eye catcher', None), 0x42D4F0: ('building site', None),
 }
 RETURNS_AL = (0x41E220, 0x41EA20, 0x430F80)
 
@@ -125,6 +126,26 @@ def run(address, seed, patched, lists):
             w16(data + 2 * i, ident)
         w32(role + offset, data)
         w32(role + offset + 4, data + 2 * len(ids))
+    if address == 0x42D4F0:                              # the building site: its cell's sector and the piles' ids
+        cells = alloc(0x20000)
+        u.mem_write(cells, b''.join(struct.pack('<H', rng.randrange(1, 4)) for _ in range(0x10000)))
+        w32(0x681DFC, cells)
+        w32(0x6829A8, 16)
+        for n in range(1, 4):
+            w32(0x9040FC + 20 * n, n << 16)
+            sector = alloc(0x800) + 0x200                # 0x49A900 reads words at +0x24 + 2k, 0x49A960 walks +0x130 + 2k
+            u.mem_write(sector - 0x200, bytes(0x800))
+            for k in range(-128, 128):
+                w16(sector + 0x24 + 2 * k, rng.choice((0, 0, rng.randrange(1, 9))))
+            for k in range(0, 128):
+                w16(sector + 0x130 + 2 * k, rng.choice((0, 0, rng.randrange(1, IDS + 1))))
+            w32(0x7798A4 + 4 * n, sector)
+        for at in (0x1B0, 0x1B2, 0x1B4):             # the three material piles (0 = none)
+            w16(role + at, rng.choice((0, rng.randrange(1, IDS + 1))))
+        for at in range(0x193, 0x199):
+            w8(role + at, rng.choice((0, rng.randrange(9))))
+        for o in objects.values():
+            w16(o + 0x2A, 0)                             # the end of the sector's list
     if patched:
         u.mem_write(address, b'\xE9' + struct.pack('<i', d.HOOKS[address] - address - 5))
 

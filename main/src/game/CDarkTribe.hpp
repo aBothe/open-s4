@@ -1,6 +1,6 @@
 /* game/CDarkTribe.hpp - the dark tribe object (RTTI ".?AVCDarkTribe@@", vtable 0x005D69E0). It is the fixed global object at 0x0077986C;
- * only its base-part vptr store is rebuilt here, and the vtable slots 2, 3, 4, 5, 6 and 7 (0x48F2D0, 0x48F330, 0x48F640,
- * 0x48F840, 0x48EE30, 0x48F9A0). */
+ * only its base-part vptr store is rebuilt here, and the vtable slots 0, 1, 2, 3, 4, 5, 6 and 7 (0x48F0C0, 0x48F1F0, 0x48F2D0,
+ * 0x48F330, 0x48F640, 0x48F840, 0x48EE30, 0x48F9A0). */
 #ifndef S4R_CDARKTRIBE_HPP
 #define S4R_CDARKTRIBE_HPP
 
@@ -14,6 +14,18 @@ public:
 
     /* 0x0048FB20 (cdecl, no arguments; ret 0): stores the vptr at the global object, and nothing else */
     static void SetVtableOnly();
+
+    /* 0x0048F0C0 (thiscall, one argument: the id; ret 4; vtable slot 0). The original never reads ecx, so it is static: the
+       thunk passes the object and this does not use it. The building of the player of the id's object (kind 8, type 0x31),
+       when the search of 0x48EE70 finds a building with bit 0x02000000 for that player: a tile record of the two buildings
+       (CellOfPoint4C, then the record word of the cell) must match; then the object index that 0x42F630 gives (above 0) gets
+       the id through 0x454700 and the event through its vtable slot 20. Returns -1, 0, or that index (see CDarkTribe.cpp). */
+    static int32_t Slot0(uint32_t id);
+
+    /* 0x0048F1F0 (thiscall, two arguments: the id and a flag; ret 8; vtable slot 1). For a settler of kind 1 at the id: the
+       building that Slot6 gives for its player, then an event to the settler (0x454700, then slot 20); or, with no building,
+       its goal (GoalTable::SendOwnGoal) and 0. Returns -1 for no settler, else 0 or 1 (see CDarkTribe.cpp). */
+    int32_t Slot1(uint32_t id, uint32_t flag);
 
     /* 0x0048F2D0 (thiscall, one argument: the id; ret 4; vtable slot 2): the slaved-settler branch of the id; returns eax as
        the original leaves it on each path (see CDarkTribe.cpp) */
@@ -46,8 +58,10 @@ public:
     static bool Slot7(uint32_t cell, uint8_t flag);
 };
 
-/* hook thunks: CDarkTribe::SetVtableOnly (0x0048FB20), and the vtable slots 2, 3, 4, 5, 6 and 7 */
+/* hook thunks: CDarkTribe::SetVtableOnly (0x0048FB20), and the vtable slots 0, 1, 2, 3, 4, 5, 6 and 7 */
 void CC_CDECL S4R_CDarkTribe_SetVtableOnly();
+int32_t CC_THISCALL S4R_CDarkTribe_Slot0(CDarkTribe *self, uint32_t id); /* 0x0048F0C0 */
+int32_t CC_THISCALL S4R_CDarkTribe_Slot1(CDarkTribe *self, uint32_t id, uint32_t flag); /* 0x0048F1F0 */
 uint32_t CC_THISCALL S4R_CDarkTribe_Slot2(CDarkTribe *self, uint32_t id); /* 0x0048F2D0 */
 uint32_t CC_THISCALL S4R_CDarkTribe_Slot3(CDarkTribe *self, uint32_t a, uint32_t b, uint32_t flag); /* 0x0048F330 */
 uint32_t CC_THISCALL S4R_CDarkTribe_Slot4(CDarkTribe *self, uint32_t a, uint32_t b, uint32_t c); /* 0x0048F640 */

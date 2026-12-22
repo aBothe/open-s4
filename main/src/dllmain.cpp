@@ -4653,6 +4653,22 @@ static const hooks::Hook kHooks[] = {
     {0x00439140, {0x64, 0xA1, 0x00, 0x00, 0x00}, (void *)S4R_CSimpleBuildingRole_Slot22, "CSimpleBuildingRole::Slot22 (vtable slot 22; 0x439140)"},
     {0x00439810, {0x64, 0xA1, 0x00, 0x00, 0x00}, (void *)S4R_CSmallTempleRole_Slot3, "CSmallTempleRole::Slot3 (vtable slot 3; 0x439810)"},
     {0x00439AB0, {0x64, 0xA1, 0x00, 0x00, 0x00}, (void *)S4R_CSmallTempleRole_Slot22, "CSmallTempleRole::Slot22 (vtable slot 22; 0x439AB0)"},
+    {0x0048F0C0, {0x64, 0xA1, 0x00, 0x00, 0x00}, (void *)S4R_CDarkTribe_Slot0, "CDarkTribe::Slot0 (vtable slot 0; 0x48F0C0)"},
+    {0x0048F1F0, {0x64, 0xA1, 0x00, 0x00, 0x00}, (void *)S4R_CDarkTribe_Slot1, "CDarkTribe::Slot1 (vtable slot 1; 0x48F1F0)"},
+    {0x004E4A30, {0x55, 0x8B, 0xEC, 0x6A, 0xFF}, (void *)S4R_CLogicRingBuffer_LoadSavedEntries, "CLogicRingBuffer::LoadSavedEntries (secondary vtable slot 0; 0x4E4A30)"},
+    {0x004F1E00, {0x6A, 0xFF, 0x68, 0x96, 0x9A}, (void *)S4R_CRandomMaps_Init, "CRandomMaps::Init (vtable slot 0; 0x4F1E00)"},
+    {0x004307F0, {0x64, 0xA1, 0x00, 0x00, 0x00}, (void *)S4R_CGatherBuildingRole_Step, "CGatherBuildingRole::Step (vtable slot 3; 0x4307F0)"},
+    {0x0042FFC0, {0x64, 0xA1, 0x00, 0x00, 0x00}, (void *)S4R_CFarmBuildingRole_Step, "CFarmBuildingRole::Step (vtable slot 3; 0x42FFC0)"},
+    {0x0044C040, {0x53, 0x55, 0x8B, 0x6C, 0x24}, (void *)S4R_CGardenerRole_HandleEvent, "CGardenerRole::HandleEvent (vtable slot 14; 0x44C040)"},
+    {0x0042C3F0, {0x64, 0xA1, 0x00, 0x00, 0x00}, (void *)S4R_CBuildingSiteRole_Slot8, "CBuildingSiteRole::Slot8 (vtable slot 8; 0x42C3F0)"},
+    {0x0042C560, {0x6A, 0xFF, 0x68, 0x68, 0x28}, (void *)S4R_CBuildingSiteRole_CrushBuilding, "CBuildingSiteRole::CrushBuilding (vtable slot 11; 0x42C560)"},
+    {0x0042D4F0, {0x64, 0xA1, 0x00, 0x00, 0x00}, (void *)S4R_CBuildingSiteRole_Slot22, "CBuildingSiteRole::Slot22 (vtable slot 22; 0x42D4F0)"},
+    {0x0042FB40, {0x64, 0xA1, 0x00, 0x00, 0x00}, (void *)S4R_CEyeCatcherRole_Slot22, "CEyeCatcherRole::Slot22 (vtable slot 22; 0x42FB40)"},
+    {0x00449490, {0x51, 0x53, 0x55, 0x56, 0x57}, (void *)S4R_CDonkeyRole_HandleEvent, "CDonkeyRole::HandleEvent (vtable slot 14; 0x449490)"},
+    {0x00449DD0, {0x6A, 0xFF, 0x68, 0x88, 0x33}, (void *)S4R_CFleeRole_FleeSearch, "CFleeRole::FleeSearch (vtable slot 6; 0x449DD0)"},
+    {0x00432790, {0x64, 0xA1, 0x00, 0x00, 0x00}, (void *)S4R_CMilitaryBuildingRole_Slot19, "CMilitaryBuildingRole::Slot19 (vtable slot 19; 0x432790)"},
+    {0x00460EE0, {0x64, 0xA1, 0x00, 0x00, 0x00}, (void *)S4R_CCart_Slot37, "CCart::Slot37 (vtable slot 37; 0x460EE0)"},
+    {0x0041A130, {0x6A, 0xFF, 0x68, 0x68, 0x1F}, (void *)S4R_CPile_ReleaseFromWorld, "CPile::ReleaseFromWorld (vtable slot 4; 0x41A130)"},
 };
 #define HOOK_COUNT (sizeof kHooks / sizeof kHooks[0])
 

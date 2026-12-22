@@ -1,6 +1,6 @@
 /* game/roles/settlers/CDonkeyRole.hpp - the donkey settler role (RTTI CDonkeyRole, vtable 0x5C6D18, role id 0x14 = DONKEY, see
    RoleCatalog.hpp). PARTIAL: the small virtual slots are rebuilt here (0, 3, 5, 8, 11, 18, 19); the logic step (slot 10,
-   0x448850), the job step (slot 7, 0x4486A0) and the event handler (slot 14, 0x449490) are still the original code, slot 33
+   0x448850), the job step (slot 7, 0x4486A0) stay original; the event handler (slot 14, 0x449490) is rebuilt (HandleEvent); slot 33
    (0x4493D0) is rebuilt (Slot33), with their helpers (the step after a release, slot 9, and the check of slot 17 are rebuilt: QueueStep, CheckTarget)
    (0x448AC0 to 0x4494xx, see CDonkeyRole.cpp).
    Fields: the derived fields start at 0x30 (ISettlerRole is 0x30 bytes): targetId (+0x30, the object or settler id set by
@@ -14,6 +14,7 @@
 #include "game/objects/ObjectBase.hpp"
 #include "game/roles/ISettlerRole.hpp"
 #include "game/roles/settlers/DonkeyTableEntry.hpp"
+#include "game/roles/RoleEvent.hpp"
 
 /* CDonkeyRole.cpp */
 
@@ -77,6 +78,11 @@ public:
        or 0x25A with the record as lParam to the event engine. Returns SendAMessage's answer. The EH frame of the original is not
        reproduced: its FuncInfo has no try block, and it only destroys the local event while unwinding. */
     bool Slot33(bool flag);
+
+    /* 0x449490 (thiscall, two arguments: the settler, the event; ret 8; virtual slot 14): the event handler. Types 7 and 9
+       release the targets at words +0x4A and +0x4C; type 10 sends the goal of the two targets; type 11 takes the job of the
+       event's object. The other types are reported unless the settler's flag 0x20000000 is set. No try block in the original. */
+    void HandleEvent(game::simulation::ObjectBase *settler, game::roles::RoleEvent *ev);
 
     /* 0x448D00 (thiscall, no arguments; ret 0; returns a bool): true when the first dword of one of the two 12-byte entries
        of the table at +0x54 is not zero (the entries at +0x54 and +0x60). Called by the check of slot 17 (0x4485E0). */
@@ -160,5 +166,6 @@ void CC_THISCALL S4R_CDonkeyRole_LogicUpdate(game::roles::settlers::CDonkeyRole 
 int32_t CC_THISCALL S4R_CDonkeyRole_CheckTarget(game::roles::settlers::CDonkeyRole *self, int32_t unused); /* 0x4485E0, ret 4 */
 void CC_THISCALL S4R_CDonkeyRole_Dump(game::roles::settlers::CDonkeyRole *self, void *stream); /* 0x4482F0, ret 4 */
 bool CC_THISCALL S4R_CDonkeyRole_Slot33(game::roles::settlers::CDonkeyRole *self, bool flag); /* 0x4493D0, ret 4 */
+void CC_THISCALL S4R_CDonkeyRole_HandleEvent(game::roles::settlers::CDonkeyRole *self, game::simulation::ObjectBase *settler, game::roles::RoleEvent *ev); /* 0x449490, ret 8 */
 
 #endif

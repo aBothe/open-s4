@@ -3,8 +3,8 @@
    Rebuilt here: the scalar deleting destructor (slot 2) and its body, the dump (slot 1), the type id (slot 0), the
    start of a gather (slot 19), and the slots that return or do nothing (10, 11, 13, 14, 17, 23, 28).
    Rebuilt here also: the type setter (slot 7).
-   Also rebuilt: slots 5 (0x430A20), 6 (0x4306A0) and 22 (0x430AA0). Still original: the state machine (slot 3, 0x4307F0), and the stream
-   constructor (0x430540). */
+   Also rebuilt: slots 3 (0x4307F0, Step: the state machine), 5 (0x430A20), 6 (0x4306A0) and 22 (0x430AA0). Still original: the
+   stream constructor (0x430540). */
 #ifndef S4R_CGATHERBUILDINGROLE_HPP
 #define S4R_CGATHERBUILDINGROLE_HPP
 
@@ -52,6 +52,10 @@ public:
     /* 0x430A90 (thiscall, no arguments; ret 0): virtual slot 11, returns true */
     /* 0x430A20 (thiscall, two arguments: the object and the out block; ret 8): virtual slot 5. See the .cpp */
     void StepAndDraw(game::simulation::CBuilding &building, game::simulation::DrawRecord &record);
+
+    /* 0x4307F0 (thiscall, one argument: the building; ret 4): virtual slot 3, the step of the gather, the state machine of +0x04
+       (1 acquire, 2 count, 3 work on the found object). See the .cpp */
+    void Step(game::simulation::CBuilding *building);
     bool ReturnTrueSlot11();
 
     /* 0x425460 (thiscall, no arguments; ret 0): virtual slot 10, returns true */
@@ -119,5 +123,6 @@ void CC_THISCALL S4R_CGatherBuildingRole_NoOpSlot17(game::roles::buildings::CGat
 void CC_THISCALL S4R_CGatherBuildingRole_NoOpSlot23(game::roles::buildings::CGatherBuildingRole *self, int a, int b);
 int CC_THISCALL S4R_CGatherBuildingRole_ReturnSixSlot28(game::roles::buildings::CGatherBuildingRole *self);
 void CC_THISCALL S4R_CGatherBuildingRole_Slot6(game::roles::buildings::CGatherBuildingRole *self, game::simulation::ObjectBase *obj); /* 0x4306A0 */
+void CC_THISCALL S4R_CGatherBuildingRole_Step(game::roles::buildings::CGatherBuildingRole *self, game::simulation::CBuilding *building); /* 0x4307F0 */
 
 #endif

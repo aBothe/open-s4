@@ -19,6 +19,15 @@
 #include "game/movement/CWalking.hpp"
 #include "game/EntityAction.hpp"
 #include "game/tasks/EntityTaskList.hpp"
+#include "game/map/Landscape.hpp"
+#include "game/map/TileRecord.hpp"
+#include "game/ecosector/CEcoSector.hpp"
+#include "game/ecosector/CEcoSectorManager.hpp"
+#include "game/simulation/CSettlers.hpp"
+#include "game/simulation/CMapObjectMgr.hpp"
+#include "game/objects/CSettler.hpp"
+#include "game/CGameType.hpp"
+#include "util/CRandom.hpp"
 #include "msvc6_stream.h"
 
 using game::simulation::ObjectFlags;
@@ -102,6 +111,104 @@ void CFleeRole::HandleEvent(game::simulation::ObjectBase *settler, game::roles::
         settler->RegisterForLogicUpdate(1);
 }
 
+/* 0x449DD0 (thiscall, one argument: the settler; ret 4; virtual slot 6). The EH frame of the original (FuncInfo 0x60F8A0 has no
+   try block; its one unwind action only runs while unwinding) is not reproduced. The normal path destroys no local.
+   The settler's cell (x = low word, y = high word of its position) gives the tile record; the owner nibble of the record is
+   compared with the settler's player (the high nibble of its race byte).
+   Same owner: the sector of the record gets AddToWord24(type, 1), CSettlers::CreateRole(race, type) makes the flee role,
+   the settler gets it (AssignFleeRole with the owned flag), its slot 0x68 runs (no arguments), then, when the settler's
+   flag 0x40 is clear, the sector gets Push(type, id), and GoalTable::SendOwnGoal runs.
+   Other owner: the role's byte +5 becomes 0x459880(settler) (not rebuilt, called by address). When that value has no bit of
+   0x70, the settler is registered for logic with 1 (when the bit 0x08 of the value is set) or 9. Otherwise the role's byte +6 must be below 5 (signed),
+   and the search starts: 0x51E100(player, &x, &y) (not rebuilt, cdecl) may find a cell by itself; else up to 64 draws of
+   the game's random generator (index = (draw - 0x80) & 0xFF into the signed (dx, dy) pairs at 0x66E6EC) look for a cell
+   of the same sector as the settler's own cell (the low word of the record). The walk goes to the cell with flag 0x2000
+   when it came from the draws, 0 when 0x51E100 found it; the walk byte +0x24 is 1, the action is Walk, the logic is
+   registered with 1 and the role's byte +6 goes up by one. Without a cell, CMapObjectMgr::ReleaseId(id). */
+void CFleeRole::FleeSearch(game::simulation::ObjectBase *settler)
+{
+    const int width = game::map::Landscape::Get().Size();
+    const uint32_t rawPos = static_cast<uint32_t>(static_cast<int>(settler->pos));
+    const int32_t x0 = static_cast<int32_t>(rawPos & 0xFFFFu);
+    const int32_t y0 = static_cast<int32_t>(rawPos) >> 16;
+    const int startCell = y0 * width + x0;
+    const uint16_t startTile = game::map::Landscape::Get().TerritoryIndex()[startCell];
+    const game::map::TileRecord &startRecord = game::map::TileRecord::At(startTile);
+    const unsigned player = settler->Player();
+    const int type = static_cast<int>(settler->type);
+
+    if (startRecord.OwningPlayer() == player) {
+        game::ecosector::CEcoSector *sector = game::ecosector::CEcoSectorManager::Instance().slots[startRecord.EcoSector()];
+        sector->AddToWord24(type, 1);
+        void *role = game::simulation::CSettlers::CreateRole(static_cast<int>(settler->Race()), type);
+        const uint8_t owns = role != nullptr ? 1 : 0;
+        ((void (CC_THISCALL *)(void *))VFUNC(settler, 26))(settler);
+        S4R_CSettler_AssignFleeRole(reinterpret_cast<game::simulation::CSettler *>(settler), owns,
+                                    static_cast<game::roles::ISettlerRole *>(role));
+        if (settler->HasNoFlag(static_cast<ObjectFlags>(0x40u))) {
+            sector->Push(type, settler->id);
+        }
+        game::roles::GoalTable::SendOwnGoal(settler);
+        return;
+    }
+
+    /* other owner: 0x459880 (ISettlerRole method, not rebuilt, called by address) gives the byte +5 */
+    const uint8_t al = ((uint8_t (CC_THISCALL *)(void *, void *))0x00459880)(this, settler);
+    byte5 = static_cast<int8_t>(al);
+    if ((al & 0x70) == 0) {
+        settler->RegisterForLogicUpdate((al & 8) != 0 ? 1 : 9);
+        return;
+    }
+
+    if (duration >= 5) {
+        game::simulation::CMapObjectMgr::ReleaseId(static_cast<int>(settler->id));
+        return;
+    }
+
+    int32_t outX = x0;
+    int32_t outY = y0;
+    uint32_t walkFlag = 0;
+    /* 0x51E100 (cdecl, three arguments: the player, the x and the y pointers; ret 0; bool in al, not rebuilt) */
+    const uint8_t found = ((uint8_t (CC_CDECL *)(int, int32_t *, int32_t *))0x0051E100)(static_cast<int>(player), &outX, &outY);
+    if (found == 0) {
+        const uint16_t startSector = startRecord.Sector();
+        const int8_t *pairs = reinterpret_cast<const int8_t *>(0x0066E6ECu);
+        const int32_t y = y0;
+        const int32_t x = x0;
+        bool hit = false;
+        for (int i = 0; i < 0x40; ++i) {
+            const uint32_t draw = game::CGameType::Running().random.Next();
+            const uint32_t index = (draw - 0x80u) & 0xFFu;
+            const int32_t xn = x + pairs[4 * index];
+            const int32_t yn = y + pairs[4 * index + 1];
+            const bool inX = static_cast<uint32_t>(xn) < static_cast<uint32_t>(width);
+            const bool inY = static_cast<uint32_t>(yn) < static_cast<uint32_t>(width);
+            if (inX && inY) {
+                const uint16_t tile = game::map::Landscape::Get().TileIds()[yn * width + xn];
+                if (game::map::TileRecord::At(tile).Sector() == startSector) {
+                    outX = xn;
+                    outY = yn;
+                    walkFlag = 0x2000u;     /* 0x44A018: the bl flag was 1, so the 0x2000 bit */
+                    hit = true;
+                    break;
+                }
+            }
+        }
+        if (!hit) {
+            game::simulation::CMapObjectMgr::ReleaseId(static_cast<int>(settler->id));
+            return;
+        }
+    }
+
+    /* 0x44A020: the walk. The position is (y << 16) + x. */
+    const int pos = static_cast<int>((static_cast<uint32_t>(outY) << 16) + static_cast<uint32_t>(outX));
+    MovingOf(settler).frame = 1;
+    game::roles::ISettlerRole::WalkSettler(settler, pos, static_cast<int>(walkFlag));
+    MovingOf(settler).action = game::EntityAction::Walk;
+    settler->RegisterForLogicUpdate(1);
+    duration = static_cast<int8_t>(duration + 1);
+}
+
 }
 }
 }
@@ -170,6 +277,12 @@ CC_THISCALL void S4R_CFleeRole_Dump(game::roles::settlers::CFleeRole *self, void
 {
     self->Dump(*(msvc6::OStream *)stream);
     S4R_NO_TAIL_JUMP();
+}
+
+CC_THISCALL void S4R_CFleeRole_FleeSearch(game::roles::settlers::CFleeRole *self, game::simulation::ObjectBase *settler)
+{
+    self->FleeSearch(settler);
+    S4R_NO_TAIL_JUMP();   /* keeps the ret 4 of this function */
 }
 
 CC_THISCALL bool S4R_CFleeRole_Release(game::roles::settlers::CFleeRole *self, game::simulation::ObjectBase *settler, int value)

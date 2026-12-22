@@ -8,11 +8,16 @@
 #include "StoreVtable.hpp"
 #include "game/CDarkTribe.hpp"
 #include "game/CPlayerManager.hpp"
+#include "game/EntityConstants.hpp"
 #include "game/buildings/CBuildingLists.hpp"
 #include "game/map/HexDistance.hpp"
+#include "game/objects/CBuilding.hpp"
+#include "game/roles/GoalTable.hpp"
 #include "game/simulation/CObjectList.hpp"
+#include "game/tasks/CEntityEvent.hpp"
 #include "util/CRandom.hpp"
 
+using game::simulation::CBuilding;
 using game::simulation::CObjectList;
 using game::simulation::ObjectBase;
 using game::simulation::ObjectFlags;
@@ -42,6 +47,97 @@ static int32_t FirstObjectOfKind32Or33(uint32_t id)
     return r;
 }
 
+/* 0x0048EE70 (stdcall, the player and two out pointers; ret 0xC; not rebuilt; reads no ecx). The building of the player from
+   FirstObjectOfKind32Or33 when it is of kind 8 and its field14 has bit 0x02000000: *building is it and *value is its dword at
+   +0x58 (no name yet). Otherwise both outs are 0 and the result is false. Slot6 is the same search without the outs. */
+static bool BuildingWithBit25OfPlayer(uint32_t player, ObjectBase **building, uint32_t *value)
+{
+    ObjectBase *obj = CObjectList::Instance()[static_cast<uint32_t>(FirstObjectOfKind32Or33(player))];
+    if (obj != nullptr && obj->kind == ObjectKind::Building && obj->HasFlag(ObjectFlags::Bit25)) {
+        *building = obj;
+        *value = *reinterpret_cast<const uint32_t *>(reinterpret_cast<const uint8_t *>(obj) + 0x58);
+        return true;
+    }
+    *building = nullptr;
+    *value = 0;
+    return false;
+}
+
+/* the cell of a building: CBuilding::CellOfPoint4C (0x420290, the point at +0x4C) */
+static uint32_t CellOfBuilding(const ObjectBase *obj)
+{
+    return static_cast<uint32_t>(static_cast<const CBuilding *>(obj)->CellOfPoint4C());
+}
+
+/* the low word of the 20-byte record that the cell's word selects: the word of the cell at 0x681DFC (a pointer global), then the
+   dword at 0x9040FC + 20 * word (the record's first dword) */
+static uint32_t TileRecordKey(uint32_t cell)
+{
+    const uint32_t index = GAME_VAR(const uint16_t *, 0x00681DFC)[cell];
+    return *reinterpret_cast<const uint32_t *>(0x009040FCu + 20u * index) & 0xFFFFu;
+}
+
+/* 0x0048F0C0 (thiscall, one argument: the id; ret 4; vtable slot 0). The original never reads ecx, so this is static.
+   The result is eax at every exit: -1 when the object of the id is null, not a building of type 0x31, or 0x48EE70 finds no
+   building of the player with bit 0x02000000; 0 when the tile record keys of the object's cell and of that building differ,
+   or when 0x42F630 (called with ecx = the building's dword at +0x58 and the building) gives a value not above 0; otherwise
+   that value, the object index. Then 0x454700 gives the object of that index the id, and the object gets the event
+   {0x5C2524, 1, 0, id, 0, 0} through its vtable slot 20 (0x50). The EH frame is not reproduced: its one unwind action
+   (0x41A220) only stores the event's vtable, and nothing runs on the normal path. */
+int32_t CDarkTribe::Slot0(uint32_t id)
+{
+    ObjectBase *obj = CObjectList::Instance()[id];
+    if (obj == nullptr || obj->kind != ObjectKind::Building || obj->type != 0x31) {
+        return -1;
+    }
+    ObjectBase *building = nullptr;
+    uint32_t value = 0;
+    if (!BuildingWithBit25OfPlayer(obj->Player(), &building, &value)) {
+        return -1;
+    }
+    if (TileRecordKey(CellOfBuilding(obj)) != TileRecordKey(CellOfBuilding(building))) {
+        return 0;
+    }
+    /* 0x0042F630 (stdcall, one argument: the building; ret 4; not rebuilt). It does not write ecx, and its callee 0x42EE30 reads
+       [ecx + 0x17C], so ecx is the value of the building's +0x58 dword: it is called here as thiscall with that value as this. */
+    const int32_t found = ((int32_t(CC_THISCALL *)(void *, void *))0x0042F630)(reinterpret_cast<void *>(static_cast<uintptr_t>(value)), building);
+    if (found <= 0) {
+        return 0;
+    }
+    ObjectBase *target = CObjectList::Instance()[static_cast<uint32_t>(found)];
+    /* 0x00454700 (thiscall: the object in ecx, one argument: the id; ret 4; not rebuilt) */
+    ((void (CC_THISCALL *)(void *, uint32_t))0x00454700)(target, id);
+    game::tasks::CEntityEvent event = {ENTITY_EVENT_VTBL, 1, 0, static_cast<int>(id), 0, 0};
+    void **vtbl = *reinterpret_cast<void ***>(target);
+    ((void (CC_THISCALL *)(void *, game::tasks::CEntityEvent *))vtbl[0x50 / 4])(target, &event);
+    return found;
+}
+
+/* 0x0048F1F0 (thiscall, two arguments: the id and the flag; ret 8; vtable slot 1). The result is eax at every exit: -1 when the
+   object of the id is null or not a settler (kind 1); 0 when Slot6 gives no building for the settler's player (then the settler
+   gets its goal, 0x454010 = GoalTable::SendOwnGoal); otherwise 1, after 0x454700 with the building's id and the event
+   {0x5C2524, 2, 0, building id, flag & 0xFF, 0} through the settler's vtable slot 20 (0x50). The EH frame is not reproduced:
+   its unwind action (0x41A220) only stores the event's vtable. */
+int32_t CDarkTribe::Slot1(uint32_t id, uint32_t flag)
+{
+    ObjectBase *obj = CObjectList::Instance()[id];
+    if (obj == nullptr || obj->kind != ObjectKind::Settler) {
+        return -1;
+    }
+    /* the vtable slot 6 of this (0x48EE30, Slot6) for the settler's player */
+    ObjectBase *building = Slot6(obj->Player());
+    if (building == nullptr) {
+        game::roles::GoalTable::SendOwnGoal(obj);
+        return 0;
+    }
+    /* 0x00454700 (thiscall: the settler in ecx, the building's id as the argument; ret 4; not rebuilt) */
+    ((void (CC_THISCALL *)(void *, uint32_t))0x00454700)(obj, building->id);
+    game::tasks::CEntityEvent event = {ENTITY_EVENT_VTBL, 2, 0, static_cast<int>(building->id), static_cast<int>(flag & 0xFF), 0};
+    void **vtbl = *reinterpret_cast<void ***>(obj);
+    ((void (CC_THISCALL *)(void *, game::tasks::CEntityEvent *))vtbl[0x50 / 4])(obj, &event);
+    return 1;
+}
+
 /* 0x0048F2D0 (thiscall, one argument: the id; ret 4; vtable slot 2). The result is eax at every exit:
    0 when there is no object of the id; the object itself when it is not a settler, or it is out of action, or its type
    is not 0x37; otherwise the result of 0x48F020 (stdcall: the id and the value of 0x48EED0) when 0x48EED0 gives a value
@@ -67,7 +163,8 @@ uint32_t CDarkTribe::Slot2(uint32_t id)
         /* 0x0048F020 (stdcall, the id and r; ret 8; not rebuilt; uses C++ EH) */
         return ((uint32_t(CC_STDCALL *)(uint32_t, int32_t))0x0048F020)(id, r);
     }
-    /* the vtable slot 1 of this (0x0048F1F0, not rebuilt; thiscall, the id and 0; the callee cleans its arguments) */
+    /* the vtable slot 1 of this (0x0048F1F0, Slot1, rebuilt; thiscall, the id and 0; the callee cleans its arguments); still
+       called through its address, as the original does */
     void **vtbl = *reinterpret_cast<void ***>(this);
     return ((uint32_t(CC_THISCALL *)(CDarkTribe *, uint32_t, uint32_t))vtbl[1])(this, id, 0);
 }
@@ -249,6 +346,22 @@ bool CDarkTribe::Slot7(uint32_t cell, uint8_t flag)
         }
     }
     return false;
+}
+
+int32_t CC_THISCALL S4R_CDarkTribe_Slot0(CDarkTribe *self, uint32_t id)
+{
+    /* static member: the object is not read */
+    (void)self;
+    int32_t result = CDarkTribe::Slot0(id);
+    S4R_NO_TAIL_JUMP();
+    return result;
+}
+
+int32_t CC_THISCALL S4R_CDarkTribe_Slot1(CDarkTribe *self, uint32_t id, uint32_t flag)
+{
+    int32_t result = self->Slot1(id, flag);
+    S4R_NO_TAIL_JUMP();
+    return result;
 }
 
 uint32_t CC_THISCALL S4R_CDarkTribe_Slot2(CDarkTribe *self, uint32_t id)

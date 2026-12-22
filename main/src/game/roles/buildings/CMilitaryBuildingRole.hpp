@@ -4,7 +4,7 @@
    Rebuilt here: slot 5 (StepAndDraw) and the small slots: the destructor (slot 2) with its body (0x4253B0), the type and kind (slots 0 and 28) and
    the table entry setter (slot 7) and the dump (slot 1, 0x431F90). Still original: slot 6 (0x432270).
    Slot 4 (0x432F40, the base step override) is rebuilt here too, shared with CCastleRole.
-   Also rebuilt, shared with CCastleRole: slots 3, 10, 11, 20, 23, 25, 29 and 31 (the bodies below). Slot 22 is rebuilt too (0x434300; its EH frame is not reproduced). Slot 19 is not. */
+   Also rebuilt, shared with CCastleRole: slots 3, 10, 11, 20, 23, 25, 29 and 31 (the bodies below). Slot 22 is rebuilt too (0x434300; its EH frame is not reproduced). Slot 19 (0x432790) is rebuilt too (its EH frame is not reproduced). */
 #ifndef S4R_CMILITARYBUILDINGROLE_HPP
 #define S4R_CMILITARYBUILDINGROLE_HPP
 
@@ -123,6 +123,17 @@ public:
        typeEntry, then sends the event 0x25C (flag) or 0x25A. The EH frame is not reproduced. See the .cpp */
     void Slot22(game::simulation::ObjectBase *object, uint8_t flag);
 
+    /* 0x432790 (thiscall, two arguments: the object and the id; ret 8; returns bool in al): virtual slot 19. The name is a guess.
+       When the owner nibble (Player()) of the object of the id differs from the object's and the word +0x184 is the id, the id is
+       released (CMapObjectMgr::ReleaseId), the message "[MM] Settler tried to turn into enemy guard!" is traced and the result is
+       false. Otherwise: with byte +0x1D zero and 0x432430 (object, id) true, the id is released and the object's slot 8 gets 10000;
+       else with the word +0x184 equal to the id, 0x432710 (1); else 0x42A660 (object, id), a new CTowerSoldier (0x34 bytes) goes to
+       the settler of the id (CSettler::AssignFleeRole, owned when the allocation worked), the settler's role gets slot 12 with the
+       object's id, the settler takes the object's position, GoalTable::SendOwnGoal runs, the flags lose 0x30000 and 0x20, and the
+       per-type byte at 0x72E0B4 picks the list of class 3 (counters +0x17C and +0x17E; the id goes to the free slot of the list
+       through 0x4329F0, not rebuilt) or class 2 (counters +0x17D and +0x17F, the slot list with the flag test inverted). */
+    bool Slot19(game::simulation::ObjectBase *obj, uint32_t id);
+
     /* 0x4341C0 (thiscall, two arguments: the object and a record; ret 8): virtual slot 23, shared with CCastleRole. The record's
        dword at +4 selects: 0x12 calls 0x433C00; 0x13 runs the flag branches (signed +0xC of the record, unsigned bytes +0x17C to
        +0x17F). Every path sets bit 31 of the object's flags and returns the new flags in eax. */
@@ -218,6 +229,7 @@ int32_t CC_THISCALL S4R_CMilitaryBuildingRole_Slot13(game::roles::buildings::CMi
 int32_t CC_THISCALL S4R_CMilitaryBuildingRole_Slot14(game::roles::buildings::CMilitaryBuildingRole *self, int32_t unused);
 int32_t CC_THISCALL S4R_CMilitaryBuildingRole_Slot27(game::roles::buildings::CMilitaryBuildingRole *self, int32_t size); /* 0x433120 */
 void CC_THISCALL S4R_CMilitaryBuildingRole_Slot22(game::roles::buildings::CMilitaryBuildingRole *self, game::simulation::ObjectBase *object, int32_t flag); /* 0x434300 */
+uint8_t CC_THISCALL S4R_CMilitaryBuildingRole_Slot19(game::roles::buildings::CMilitaryBuildingRole *self, game::simulation::ObjectBase *obj, uint32_t id); /* 0x432790 (ret 8) */
 void CC_THISCALL S4R_CMilitaryBuildingRole_Slot17(game::roles::buildings::CMilitaryBuildingRole *self, int32_t unused);
 int32_t CC_THISCALL S4R_CMilitaryBuildingRole_ReturnField180(game::roles::buildings::CMilitaryBuildingRole *self, int32_t unused); /* 0x433271 */
 void CC_THISCALL S4R_CMilitaryBuildingRole_Slot3(game::roles::buildings::CMilitaryBuildingRole *self, game::simulation::ObjectBase *obj); /* 0x432C00 */

@@ -72,6 +72,12 @@ public:
        no NULL check, as the original). The stream is left in eax by the original; not kept. */
     void Dump(msvc6::OStream &os);
 
+    /* 0x41A130 (thiscall, no arguments; ret 0; virtual slot 4): the pile leaves the world. The name is a guess. The cell of the pile
+       gets SetCellWord with 0, its step flags become (flags & 0xFA) | 2 and bit 0x2 of its cell flags is cleared. The sub-record
+       gets a CEntityEvent (event 9, data0 = the id) through VisitEntriesSlot20, then VisitEntriesSlot17; the object manager
+       unregisters the logic update (managerAnswer, id); and the pile pool's stub 0x41B620 (ret 4, does nothing) gets the id. */
+    void ReleaseFromWorld();
+
     /* 0x419C40 (thiscall, no arguments; ret 0; virtual slot 0): returns the global at 0x627750 (not named yet) */
     int32_t ReturnGlobal627750();
 
@@ -250,5 +256,6 @@ void CC_CDECL S4R_CPile_SetCellWord(unsigned cell, int id); /* 0x401C40 (ret 0) 
 void CC_THISCALL S4R_CPile_WriteImageRecord(game::simulation::CPile *self, int32_t *record); /* 0x41A2A0 (ret 4) */
 void CC_THISCALL S4R_CPile_QueueStep(game::simulation::CPile *self, int objectId); /* 0x41A8C0 (ret 4) */
 void CC_THISCALL S4R_CPile_Dump(game::simulation::CPile *self, void *stream); /* 0x419EF0 (ret 4) */
+void CC_THISCALL S4R_CPile_ReleaseFromWorld(game::simulation::CPile *self); /* 0x41A130 (ret 0; slot 4) */
 
 #endif

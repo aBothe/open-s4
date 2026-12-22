@@ -84,6 +84,7 @@
 #include "game/ecosector/CEcoSectorManager.hpp"
 #include "game/CPlayerManager.hpp"
 #include "game/CTextMsgHandler.hpp"
+#include "engine/IEventEngine.hpp"
 #include "game/simulation/NearestObject.hpp"
 
 using game::simulation::ObjectFlags;
@@ -1748,6 +1749,58 @@ void game::simulation::CCart::Slot40()
     if (static_cast<int>(owner) == player)
         game::CTextMsgHandler::ShowMessageAt(0x9E0, player, lo, hi);
     RegisterForLogicUpdate(0x10u);
+}
+
+/* 0x460EE0 (thiscall, one argument: the flag byte; ret 4; CCart virtual slot 37): see the header. The original's fs:[0] frame
+   only restores the handler chain on exit (no catch), so it is not reproduced. The name is a guess. */
+void game::simulation::CCart::Slot37(uint8_t flag)
+{
+    /* the first store of CountersWithinLimits is overwritten below on both paths; the call is kept for its order */
+    GAME_VAR(uint8_t, 0x00794388) = CountersWithinLimits() ? 1 : 0;
+    GAME_VAR(uint8_t, 0x00794389) = directDamageD4;
+
+    /* 0x79438A: sectorMatchD5 and, when directDamageD4 is zero, the result of 0x4612D0 */
+    if (sectorMatchD5 != 0 && directDamageD4 == 0)
+        GAME_VAR(uint8_t, 0x0079438A) = ((uint8_t (CC_THISCALL *)(void *))0x004612D0)(this) != 0 ? 1 : 0;
+    else
+        GAME_VAR(uint8_t, 0x0079438A) = 0;
+
+    if (directDamageD4 != 0) {
+        /* the garrison plans: 0x79438C is the two counters, 0x794390 the global limit sum; the table at 0x794298 takes words 1 to 3
+           of each plan (the plans are 0x14 bytes; no bound check on the table, as in the original) */
+        const int32_t limit = GAME_VAR(int32_t, 0x00731E98);
+        GAME_VAR(uint32_t, 0x0079438C) = static_cast<uint32_t>(counterD1) + static_cast<uint32_t>(counterD0);
+        GAME_VAR(uint32_t, 0x00794390) = GAME_VAR(uint32_t, 0x00731E78) + static_cast<uint32_t>(limit);
+        GAME_VAR(uint8_t, 0x00794388) = ((uint8_t (CC_THISCALL *)(void *))0x004626F0)(this);
+        const unsigned planCount = garrisonPlans.Size();
+        for (unsigned i = 0; i < planCount; ++i) {
+            const game::garrison::CGarrisonPlan &plan = garrisonPlans.first[i];
+            GAME_VAR(uint32_t, 0x00794298 + 12 * i) = plan.word1;
+            GAME_VAR(uint32_t, 0x0079429C + 12 * i) = plan.word2;
+            GAME_VAR(uint32_t, 0x007942A0 + 12 * i) = plan.word3;
+        }
+    } else {
+        GAME_VAR(uint8_t, 0x00794388) = 0;
+        GAME_VAR(uint32_t, 0x0079438C) = 0;
+        GAME_VAR(uint32_t, 0x00794390) = 0;
+        /* the six goods slots: the kind and the count of each (12-byte entries at 0x794298) */
+        for (unsigned i = 0; i < kGoodsSlotCount; ++i) {
+            GAME_VAR(uint32_t, 0x00794298 + 12 * i) = static_cast<uint32_t>(goods[i].kind);
+            GAME_VAR(uint32_t, 0x0079429C + 12 * i) = static_cast<uint32_t>(goods[i].count);
+        }
+    }
+
+    /* the event: 0x25C when the flag's low byte is set, else 0x25A; lParam is the CVehicleLoadInfo record at 0x794290 */
+    GAME_VAR(uint32_t, 0x00794294) = 0x15;
+    const unsigned eventType = (flag != 0) ? 0x25Cu : 0x25Au;
+    engine::CEvn_Event event(eventType, 0, 0x00794290u);
+    engine::IEventEngine::Current()->SendAMessage(event);
+}
+
+CC_THISCALL void S4R_CCart_Slot37(game::simulation::CCart *self, uint8_t flag)
+{
+    self->Slot37(flag);
+    S4R_NO_TAIL_JUMP();
 }
 
 CC_THISCALL void S4R_CCart_Slot40(game::simulation::CCart *self)

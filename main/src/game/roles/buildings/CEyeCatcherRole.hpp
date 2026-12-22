@@ -3,7 +3,7 @@
    constructor is not found yet).
    Rebuilt here: the type id (slot 0), the kind (slot 28), the scalar deleting destructor (slot 2) and its body 0x425990, the
    type entry setter (slot 7, 0x42FA20), the empty slots 3, 17, 23, and the constant slots 10, 11, 13, 14.
-   The dump (slot 1, 0x42F9F0), slot 5 (0x42FAA0) and slot 6 (0x42FA60) are rebuilt too. Still original (see the .cpp): slot 22 (0x42FB40).
+   The dump (slot 1, 0x42F9F0), slot 5 (0x42FAA0), slot 6 (0x42FA60) and slot 22 (0x42FB40, the statistics writer) are rebuilt too.
    The base slots (4, 8, 9, 12, 15, 16, 18, 19, 20, 21, 24 to 27, 29 to 31) are the IBuildingRole ones. */
 #ifndef S4R_CEYECATCHERROLE_HPP
 #define S4R_CEYECATCHERROLE_HPP
@@ -74,6 +74,11 @@ public:
        object's word at +0x14 is set, calls the role's own slot 22 with the object and 0 */
     void Slot6(game::simulation::ObjectBase *object);
 
+    /* 0x42FB40 (thiscall, two arguments: the object and the flag; ret 8): virtual slot 22, the statistics writer. Fills the
+       statistics block at 0x794648 from the object and sends the event 0x25C (flag low byte not zero) or 0x25A (zero) with
+       lParam 0x794648 to the event engine. The role itself is not read. See the .cpp */
+    void Slot22(game::simulation::ObjectBase *object, uint8_t flag);
+
     /* the fields after the base (IBuildingRole ends at 0x178) */
     void *typeEntry;            /* +0x178: the building type's entry of the table at 0x68CFB0 (set by SetTypeEntry) */
 };
@@ -100,5 +105,6 @@ void CC_THISCALL S4R_CEyeCatcherRole_NoOpSlot17(game::roles::buildings::CEyeCatc
 void CC_THISCALL S4R_CEyeCatcherRole_NoOpSlot23(game::roles::buildings::CEyeCatcherRole *self, int a, int b);
 void CC_THISCALL S4R_CEyeCatcherRole_StepAndDraw(game::roles::buildings::CEyeCatcherRole *self, game::simulation::CBuilding *building, game::simulation::DrawRecord *record);
 void CC_THISCALL S4R_CEyeCatcherRole_Slot6(game::roles::buildings::CEyeCatcherRole *self, game::simulation::ObjectBase *object);
+void CC_THISCALL S4R_CEyeCatcherRole_Slot22(game::roles::buildings::CEyeCatcherRole *self, game::simulation::ObjectBase *object, uint8_t flag); /* 0x42FB40 (ret 8) */
 
 #endif

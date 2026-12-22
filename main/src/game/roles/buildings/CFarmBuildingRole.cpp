@@ -17,6 +17,7 @@
 #include "engine/IEventEngine.hpp"
 #include "game/buildings/CBuildingLists.hpp"
 #include "game/info/CResourceCollectorInfo.hpp"
+#include "game/tasks/CEntityEvent.hpp"
 
 using game::simulation::ObjectFlags;
 
@@ -43,6 +44,102 @@ void game::roles::buildings::CFarmBuildingRole::StepAndDraw(game::simulation::CB
     StoreBaseImages(record, building.Player());
     game::simulation::DrawRecord::PileImage *next = record.piles;
     AddObjectRecord(objectId, next);
+}
+
+/* 0x42FFC0 (thiscall, one argument: the object; ret 4): virtual slot 3, the step of the farm (the state machine in active, +0x04).
+   The original's EH frame (fs:[0], FuncInfo 0x60EC30, no try block) only unwinds and is not reproduced, and neither are its state
+   writes. Selected objects get slot 22 with the flag 1 first. The states:
+   1: slot 30 (AcquireTarget); true makes the state 3, false registers the object with 0x1F.
+   2: the same as the gather's state 2, with the footprint's count at +0x1E0.
+   3: needs byte1D set and the object's Bit12; then field20 = the first dword of the record of the kind (the dword table at
+      0x72E154, index 11 * the footprint's signed byte +0x1DE + 770 * the object's race). When the target (objectId) has slot 10
+      below 8 and slot 26 (flag 0) is true: the target (targetId) gets Visible, its slot 20 gets the CEntityEvent {event 5, type 0,
+      data0 0, data1 word0C, data2 field10}, and slot 18 runs with (object, 1). Otherwise field20 becomes the record's dword +8,
+      slot 26 runs with flag 1 (false registers 0x1F), and the cell of the target's position (the pile of targetId, its race and
+      type give the record) goes to the helpers 0x40EE20 and 0x40EB20 (on the object at 0x682A38); the pile gets Visible and its
+      slot 20 gets the CEntityEvent {event 6, type 0, data0 0, data1 the result of 0x40EE20, data2 field10}; then slot 18 runs
+      with (object, 1). */
+void CFarmBuildingRole::Step(game::simulation::ObjectBase *obj)
+{
+    if (obj->HasFlag(ObjectFlags::Selected))
+        reinterpret_cast<void (CC_THISCALL *)(void *, void *, int)>(VFUNC(this, 22))(this, obj, 1);
+
+    switch (active) {
+    case 1:
+        if (reinterpret_cast<bool (CC_THISCALL *)(void *, void *)>(VFUNC(this, 30))(this, obj))
+            active = 3;
+        else
+            obj->RegisterForLogicUpdate(0x1F);
+        break;
+    case 2: {
+        if (flag05 > footprint[0x1E0]) {
+            flag05 = 0;
+            active = 3;
+            obj->RegisterForLogicUpdate(1);
+        } else {
+            flag05 = static_cast<uint8_t>(flag05 + 1);
+            obj->RegisterForLogicUpdate(0x0E);
+        }
+        break;
+    }
+    case 3: {
+        if (byte1D == 0 || !obj->HasFlag(ObjectFlags::Bit12)) {
+            obj->RegisterForLogicUpdate(0x1F);
+            break;
+        }
+        const game::RaceKind kind = obj->Race();
+        const int32_t index = 11 * static_cast<int8_t>(footprint[0x1DE]) + 770 * static_cast<int32_t>(kind);
+        const uint8_t *record = reinterpret_cast<const uint8_t *>(static_cast<uintptr_t>(reinterpret_cast<uint32_t *>(0x0072E154)[index]));
+        field20 = *reinterpret_cast<const uint32_t *>(record);
+
+        game::simulation::ObjectBase *target = CObjectList::Instance()[objectId];
+        const int32_t slot10 = reinterpret_cast<int32_t (CC_THISCALL *)(void *)>(VFUNC(target, 10))(target);
+        if (slot10 < 8 && reinterpret_cast<bool (CC_THISCALL *)(void *, void *, int)>(VFUNC(this, 26))(this, obj, 0)) {
+            game::simulation::ObjectBase *t = CObjectList::Instance()[targetId];
+            t->AddFlag(ObjectFlags::Visible);
+            game::tasks::CEntityEvent event = {ENTITY_EVENT_VTBL, 5, 0, 0, static_cast<int>(word0C), field10};
+            reinterpret_cast<void (CC_THISCALL *)(void *, void *)>(VFUNC(t, 20))(t, &event);
+            reinterpret_cast<void (CC_THISCALL *)(void *, int, int)>(VFUNC(this, 18))(
+                this, static_cast<int>(reinterpret_cast<uintptr_t>(obj)), 1);
+            break;
+        }
+
+        /* the second store of field20, then slot 26 with the flag 1 */
+        field20 = *reinterpret_cast<const uint32_t *>(record + 8);
+        if (!reinterpret_cast<bool (CC_THISCALL *)(void *, void *, int)>(VFUNC(this, 26))(this, obj, 1)) {
+            obj->RegisterForLogicUpdate(0x1F);
+            break;
+        }
+
+        game::simulation::ObjectBase *pile = CObjectList::Instance()[targetId];
+        const int32_t pileKind = static_cast<int32_t>(pile->Race());
+        const int32_t pileIndex = 11 * static_cast<int32_t>(pile->type) + 770 * pileKind;
+        const uint8_t *pileRecord = reinterpret_cast<const uint8_t *>(static_cast<uintptr_t>(reinterpret_cast<uint32_t *>(0x0072E154)[pileIndex]));
+        const int32_t offX = static_cast<int8_t>(pileRecord[0x0D]);
+        const int32_t offY = static_cast<int8_t>(pileRecord[0x0E]);
+        /* the entry at 0x72E148 + 4 * index: its byte +6 is the first argument of 0x40EE20 (read as the original reads it) */
+        const uintptr_t pileSlot = 0x0072E148u + 4u * static_cast<uintptr_t>(pileIndex);
+        const uint8_t slotByte6 = *reinterpret_cast<const uint8_t *>(pileSlot + 6);
+        const int32_t cellY = (field10 >> 16) - offY;
+        const int32_t cellX = (field10 & 0xFFFF) - offX;
+        const int32_t cellWidth = GAME_VAR(int32_t, 0x006829A8);
+        const uint8_t *cells = GAME_VAR(uint8_t *, 0x006829A0);
+        const uint8_t cellByte = cells[(cellWidth * cellY + cellX) * 4 + 1];
+        const uint32_t helperResult = ((uint32_t (CC_THISCALL *)(void *, uint32_t, uint32_t, uint32_t))0x0040EE20)(
+            reinterpret_cast<void *>(0x00682A38u), slotByte6, static_cast<uint32_t>(pileKind), cellByte);
+        ((void (CC_THISCALL *)(void *, int32_t, int32_t, uint32_t, uint32_t))0x0040EB20)(
+            reinterpret_cast<void *>(0x00682A38u), cellX, cellY, helperResult, 0u);
+        pile->AddFlag(ObjectFlags::Visible);
+        game::simulation::ObjectBase *t2 = CObjectList::Instance()[targetId];
+        game::tasks::CEntityEvent event = {ENTITY_EVENT_VTBL, 6, 0, 0, static_cast<int>(helperResult), field10};
+        reinterpret_cast<void (CC_THISCALL *)(void *, void *)>(VFUNC(t2, 20))(t2, &event);
+        reinterpret_cast<void (CC_THISCALL *)(void *, int, int)>(VFUNC(this, 18))(
+            this, static_cast<int>(reinterpret_cast<uintptr_t>(obj)), 1);
+        break;
+    }
+    default:
+        break;
+    }
 }
 
 /* 0x42FE10 (thiscall, one argument: the object; ret 4): virtual slot 6, the setup of the farm. The base init (0x42A160), then the
@@ -366,5 +463,11 @@ CC_THISCALL uint8_t S4R_CFarmBuildingRole_Slot19(game::roles::buildings::CFarmBu
 CC_THISCALL void S4R_CFarmBuildingRole_Slot22(game::roles::buildings::CFarmBuildingRole *self, game::simulation::ObjectBase *obj, uint8_t flag)
 {
     self->Slot22(obj, flag);
+    S4R_NO_TAIL_JUMP();
+}
+
+CC_THISCALL void S4R_CFarmBuildingRole_Step(game::roles::buildings::CFarmBuildingRole *self, game::simulation::ObjectBase *obj)
+{
+    self->Step(obj);
     S4R_NO_TAIL_JUMP();
 }

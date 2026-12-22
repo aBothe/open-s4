@@ -22,6 +22,12 @@
 #include "game/objects/ObjectKind.hpp"
 #include "game/map/Landscape.hpp"
 #include "game/tasks/EntityTaskList.hpp"
+#include "game/roles/CEventHelper.hpp"
+#include "game/roles/GoalTable.hpp"
+#include "game/roles/RoleEvent.hpp"
+#include "game/objects/BuildOverRule.hpp"
+#include "game/simulation/CSettlers.hpp"
+#include "CInputProcessor.hpp"
 #include "msvc6_stream.h"
 
 using game::simulation::ObjectFlags;
@@ -241,8 +247,155 @@ void CGardenerRole::StateSwitch(game::simulation::ObjectBase *settler)
     ((void (CC_CDECL *)(const char *))0x004F69B0)(reinterpret_cast<const char *>(0x00629A44u));
 }
 
+/* the cell mark of the role (cellX, cellY): when cellX is not -1, bit 0x20 of the cell's flag byte (0x681CF0 + y * width + x)
+   is cleared and both marks become -1. The goal handler runs this block twice (the original's two copies). */
+static void ClearCellMark(CGardenerRole *self)
+{
+    if (self->fields.cellX == -1)
+        return;
+    const int32_t width = GAME_VAR(int32_t, 0x006829A8);
+    uint8_t *flags = GAME_VAR(uint8_t *, 0x00681CF0);
+    uint8_t *cell = flags + width * self->fields.cellY + self->fields.cellX;
+    *cell = static_cast<uint8_t>(*cell & 0xDF);
+    self->fields.cellX = -1;
+    self->fields.cellY = -1;
+}
+
+/* the notification of the manager at 0x65F01C (a pointer global; virtual slot 11, thiscall, four stack arguments, callee
+   cleans): the kind, the settler's player, the settler's id and one word */
+static void NotifyManager(int kind, const game::simulation::ObjectBase *settler, int word)
+{
+    void *manager = GAME_VAR(void *, 0x0065F01C);
+    ((void (CC_THISCALL *)(void *, int, int, int, int))VFUNC(manager, 11))(
+        manager, kind, static_cast<int>(settler->Player()), static_cast<int>(settler->id), word);
+}
+
+/* 0x44C040 (thiscall, two arguments: the settler, the event; ret 8). Virtual slot 14: the goal handler. The event's type
+   selects the case through the original's jump table: 7 (0x44C37F), 13 (0x44C068), 17 (0x44C09B), 24 (0x44C1CE) and 25
+   (0x44C310); every other type is the default at 0x44C3DD. The EH frame of the original is not reproduced: this function has
+   none. */
+void CGardenerRole::HandleEvent(game::simulation::ObjectBase *settler, game::roles::RoleEvent *ev)
+{
+    switch (ev->type) {
+    case 7: {
+        /* 0x44C37F: the flags lose 0x8000 and gain 0x2000; the settler's own goal goes out (its kind and the word at +0x0C);
+           the state becomes 0x1B; the manager gets 0x15 with the event's objectId as the word */
+        settler->flags = static_cast<ObjectFlags>((static_cast<uint32_t>(settler->flags) & 0xFFFF7FFFu) | 0x2000u);
+        game::roles::GoalTable::SendOwnGoal(settler);
+        state = 0x1B;
+        NotifyManager(0x15, settler, static_cast<int>(ev->objectId));
+        return;
+    }
+    case 13: {
+        /* 0x44C068: the trace line; then the role's slot 32 gets the settler, the role's fields (+0x30), the event's entity,
+           flags and objectId */
+        S4R_Trace(reinterpret_cast<const char *>(0x00629B04u));
+        ((void (CC_THISCALL *)(void *, game::simulation::ObjectBase *, void *, uint32_t, uint32_t, uint32_t))VFUNC(this, 32))(
+            this, settler, &fields, ev->entity, ev->flags, ev->objectId);
+        return;
+    }
+    case 17: {
+        /* 0x44C09B: the first cell mark is released; only the event with subType 13 goes on. The taking helper (0x452E80)
+           may take the event. Otherwise the role's target object (word22) loses its cell mark when it is a deco object
+           without buildOver, its word22 is cleared, the second cell mark is released, and the goal goes out at the
+           entity's position: the flag 4 of the event's objectId picks the goal word 0xB0 (no target stored) or 0xAE (the
+           target is stored, and dword4C and dword50 are zeroed). */
+        ClearCellMark(this);
+        if (ev->subType != 13)
+            return;
+        if (game::roles::CEventHelper::Take(this, settler, ev))
+            return;
+        if (word22 != 0) {
+            game::simulation::ObjectBase *obj = game::simulation::CObjectList::Instance()[word22];
+            if (obj != nullptr && obj->kind == game::simulation::ObjectKind::DecoObject &&
+                static_cast<game::simulation::CDecoObject *>(obj)->buildOver == static_cast<game::simulation::BuildOverRule>(0)) {
+                const int x = obj->pos.X();
+                const int y = obj->pos.Y();
+                const uint16_t type = obj->type;
+                const int mark = ((int (CC_THISCALL *)(void *))VFUNC(obj, 10))(obj);
+                game::simulation::CDecoObjects::Instance().SetCellMarks(x, y, type, mark);
+            }
+            word22 = 0;
+        }
+        ClearCellMark(this);
+        const uint32_t entity = ev->entity;
+        const int x = static_cast<int>(entity & 0xFFFFu);
+        const int y = static_cast<int>(entity) >> 16;
+        uint16_t goalWord;
+        if ((ev->objectId & 4u) != 0) {
+            goalWord = 0xB0;
+        } else {
+            fields.targetX = x;
+            fields.targetY = y;
+            fields.dword50 = 0;
+            fields.dword4C = 0;
+            goalWord = 0xAE;
+        }
+        SetTargetPos(settler, x, y);
+        game::roles::GoalTable::Send(settler, settler->Race(), goalWord);
+        return;
+    }
+    case 24: {
+        /* 0x44C1CE: the goal table entry of the settler (its kind and type). The target object (the event's objectId) answers
+           its slot 35 with (1, the settler's id). When the answer is not 0 and the target has a flag of 0x3000000, the role's
+           target becomes the answer; the goal goes out with the entry's first word; the settler leaves the selection of the
+           local player; the target gets its slot 41; the settler's flags lose 0x2200; the object manager at 0x62C8DC gets its
+           slot 7 with the settler's id; the manager gets 0x12, with the role's word20 read at that point. Otherwise the
+           settler's flags gain 0x2000 and its own goal goes out. */
+        uint8_t *entry = game::roles::GoalTable::Entry(settler->Race(), settler->type);
+        game::simulation::ObjectBase *target = game::simulation::CObjectList::Instance()[ev->objectId];
+        const int answer = ((int (CC_THISCALL *)(void *, int, int))VFUNC(target, 35))(
+            target, 1, static_cast<int>(settler->id));
+        if (answer != 0 && (static_cast<uint32_t>(target->flags) & 0x03000000u) != 0) {
+            SetTarget(settler, answer);
+            game::roles::GoalTable::Send(settler, settler->Race(), game::roles::GoalTable::Word(entry, 0));
+            if (GAME_VAR(int32_t, 0x007D2080) == static_cast<int32_t>(settler->Player()))
+                game::CInputProcessor::Instance().RemoveId(static_cast<int>(settler->id));
+            ((void (CC_THISCALL *)(void *, int))VFUNC(target, 41))(target, static_cast<int>(settler->id));
+            settler->flags = static_cast<ObjectFlags>(static_cast<uint32_t>(settler->flags) & 0xFFFFDDFFu);
+            void *objects = GAME_VAR(void *, 0x0062C8DC);
+            ((void (CC_THISCALL *)(void *, int))VFUNC(objects, 7))(objects, static_cast<int>(settler->id));
+            NotifyManager(0x12, settler, word20);
+            return;
+        }
+        settler->flags = static_cast<ObjectFlags>(static_cast<uint32_t>(settler->flags) | 0x2000u);
+        game::roles::GoalTable::SendOwnGoal(settler);
+        return;
+    }
+    case 25: {
+        /* 0x44C310: the role's word20 is zeroed; CSettlers::Report (0x455660, on the settler table at 0x72C450) gets the settler's
+           id and the entity's x (low word) and y (high word); the settler is re-registered; its flags lose 0x8000 and gain 0x2100;
+           the state becomes 0x1B; the manager gets 0x15 with word20 (zero) */
+        const uint32_t entity = ev->entity;
+        const int x = static_cast<int>(entity & 0xFFFFu);
+        const int y = static_cast<int>(entity) >> 16;
+        word20 = 0;
+        reinterpret_cast<game::simulation::CSettlers *>(0x0072C450)->Report(static_cast<int>(settler->id), x, y);
+        settler->Reregister();
+        settler->flags = static_cast<ObjectFlags>((static_cast<uint32_t>(settler->flags) & 0xFFFF7FFFu) | 0x2100u);
+        state = 0x1B;
+        NotifyManager(0x15, settler, word20);
+        return;
+    }
+    default:
+        /* 0x44C3DD: unless the settler's flag 0x20000000 is set, the trace line with the type, then the settler is registered
+           for one logic step */
+        if ((static_cast<uint32_t>(settler->flags) & 0x20000000u) == 0) {
+            S4R_Trace(reinterpret_cast<const char *>(0x00629ACCu), ev->type);
+            settler->RegisterForLogicUpdate(1);
+        }
+        return;
+    }
+}
+
 }
 }
+}
+
+CC_THISCALL void S4R_CGardenerRole_HandleEvent(game::roles::settlers::CGardenerRole *self, game::simulation::ObjectBase *settler, game::roles::RoleEvent *ev)
+{
+    self->HandleEvent(settler, ev);
+    S4R_NO_TAIL_JUMP();
 }
 
 CC_THISCALL void S4R_CGardenerRole_QueueStep(game::roles::settlers::CGardenerRole *self, game::simulation::ObjectBase *settler)

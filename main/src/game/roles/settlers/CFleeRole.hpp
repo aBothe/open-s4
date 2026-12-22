@@ -64,6 +64,12 @@ public:
        settler does not have the flag 0x20000000, its 0x470C70 is called with 1 */
     void HandleEvent(game::simulation::ObjectBase *settler, game::roles::RoleEvent *ev);
 
+    /* 0x449DD0 (slot 6, thiscall, one argument: the settler; ret 4): the flee search. The settler's own sector gets the
+       role (CSettlers::CreateRole with the race and the type; AssignFleeRole; the sector's push and the goal). Otherwise
+       the role's byte +5 is set from 0x459880 and the walk to a free cell of the same sector is set up (see CFleeRole.cpp).
+       The EH frame of the original is not reproduced (no try block). */
+    void FleeSearch(game::simulation::ObjectBase *settler);
+
     /* 0x44A0E0 (slot 15, thiscall, one argument; ret 4): returns false */
     bool Slot15(void *arg) { (void)arg; return false; }
 
@@ -95,5 +101,6 @@ bool CC_THISCALL S4R_CFleeRole_Slot15(game::roles::settlers::CFleeRole *self, vo
 bool CC_THISCALL S4R_CFleeRole_Release(game::roles::settlers::CFleeRole *self, game::simulation::ObjectBase *settler, int value);
 game::roles::settlers::CFleeRole *CC_THISCALL S4R_CFleeRole_Construct(game::roles::settlers::CFleeRole *self);
 void CC_THISCALL S4R_CFleeRole_Dump(game::roles::settlers::CFleeRole *self, void *stream); /* 0x449D20 */
+void CC_THISCALL S4R_CFleeRole_FleeSearch(game::roles::settlers::CFleeRole *self, game::simulation::ObjectBase *settler); /* 0x449DD0, ret 4 */
 
 #endif

@@ -59,6 +59,13 @@ public:
      * ReleaseOwned(), then deletes the object (operator delete at 0x5AFEF6) when bit 0 of flags is set. Returns this. */
     CRandomMaps *ScalarDeletingDtor(uint32_t flags);
 
+    /* Vtable slot 0 at 0x4F1E00 (thiscall, one argument: params; ret 4): calls vtable slot 1 (ReleaseOwned) of this, sets
+     * flag04, then creates the host at +0x08 (0x140 bytes, its constructor 0x4F1640 gets params and returns the object),
+     * the 0xC800 buffer at +0x0C and the 0x47C object at +0x10 (CMapFile, constructed by 0x403810 and flagged by 0x4043D0).
+     * InitRandomMap(host, params) of MapGenerator.dll runs, then CreatePreview(host, buffer, 0xA0). The EH frame of the
+     * original is not reproduced (its handler 0x5B9A96 was not read). */
+    void Init(void *params);
+
     /* Vtable slot 1 at 0x4F1DC0 (thiscall, no arguments; ret 0): clears flag04, deletes the host at +0x08 through its
      * vtable slot 9 (the scalar deleting destructor with flag 1), frees the buffer at +0x0C and releases the object at
      * +0x10 through its vtable slot 0 (with flag 1). Each pointer is cleared after its release. */
@@ -120,6 +127,7 @@ char *CC_STDCALL S4R_CRandomMaps_EncodeSettings(const CRandomMaps::Settings *s, 
 void CC_THISCALL S4R_CRandomMaps_FormatSettings(CRandomMaps *self, const CRandomMaps::Settings *s, msvc6::MsvcString *out); /* 0x4F2370 (ret 8) */
 bool CC_STDCALL S4R_CRandomMaps_ParseMapName(const char *s, msvc6::MsvcString *out); /* 0x4F2450 (ret 8) */
 CRandomMaps *CC_THISCALL S4R_CRandomMaps_ScalarDeletingDtor(CRandomMaps *self, uint32_t flags); /* 0x4F1D80 */
+void CC_THISCALL S4R_CRandomMaps_Init(CRandomMaps *self, void *params); /* 0x4F1E00 (ret 4) */
 void CC_THISCALL S4R_CRandomMaps_ReleaseOwned(CRandomMaps *self); /* 0x4F1DC0 */
 bool CC_THISCALL S4R_CRandomMaps_RunGenerator(CRandomMaps *self); /* 0x4F1EE0 */
 uint32_t CC_THISCALL S4R_CRandomMaps_ForwardToSlot5(CRandomMaps *self, void *a, const void *s); /* 0x4F2220 */

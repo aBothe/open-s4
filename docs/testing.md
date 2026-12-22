@@ -53,10 +53,13 @@ Each run is a statistic of its own path: a function not called in one run is not
 and once rebuilt, and compares what reaches the stream operators. It needs `pefile` and `unicorn`; no game is started. The game
 tests do not reach these functions. A new dump needs an entry in `FIXTURES` that builds what it dereferences.
 
-## StepAndDraw (emulator)
+## Emulator tests of the building roles and draw methods
 
 `python -I tools\test\panel_diff.py` does the same for slot 22 of the building roles: it compares the virtual calls, the sent
 event and the selection panel's records.
+
+`python -I tools\test\step_diff.py` does the same for slot 3, the building roles' logic step: the virtual calls, the event
+registrations and the object memory must match. Roles whose step is not rebuilt are listed as "not hooked".
 
 `python -I tools\test\draw_diff.py` runs the StepAndDraw methods (virtual slot 5) on fake objects, original against rebuilt,
 and compares the callee calls, the objects and the draw record afterwards. Run it after changing one of them; the seed traces

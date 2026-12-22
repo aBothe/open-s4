@@ -4,8 +4,8 @@
    0x433120 (Slot27).
    Also here: 0x432C00 (Slot3), 0x432F80 (Slot10), 0x432FD0 (Slot11), 0x433340 (Slot20), 0x4341C0 (Slot23), 0x433000 (Slot25),
    0x433070 (Slot29), 0x434750 (Slot31), all shared with CCastleRole.
-   Also here: 0x432270 (Slot6, the setup). Not rebuilt yet (original code): 0x432CA0 (slot 5), the
-   factory 0x424E52 (the allocation and the constructor's stores), and the slots 19, 22 (0x432790, 0x434300). */
+   Also here: 0x432270 (Slot6, the setup), 0x432790 (Slot19) and 0x434300 (Slot22). Not rebuilt yet (original code): 0x432CA0
+   (slot 5) and the factory 0x424E52 (the allocation and the constructor's stores). */
 #include "s4.h"
 #include "msvc6.h"
 #include "game/EntityConstants.hpp"
@@ -21,6 +21,10 @@
 #include "util/CRandom.hpp"
 #include "util/SUShortVector.hpp"
 #include "engine/IEventEngine.hpp"
+#include "game/simulation/CMapObjectMgr.hpp"
+#include "game/objects/CSettler.hpp"
+#include "game/roles/GoalTable.hpp"
+#include "game/roles/settlers/CTowerSoldier.hpp"
 
 using game::simulation::ObjectFlags;
 using game::simulation::CObjectList;
@@ -640,6 +644,112 @@ void game::roles::buildings::CMilitaryBuildingRole::Slot22(game::simulation::Obj
     const unsigned eventType = (flag != 0) ? 0x25Cu : 0x25Au;
     engine::CEvn_Event event(eventType, 0, 0x00794250u);
     engine::IEventEngine::Current()->SendAMessage(event);
+}
+
+/* 0x432790 (thiscall, two arguments: the object and the id; ret 8; bool in al): virtual slot 19, see the header. The original's
+   EH frame (its states 0 and 1 mark the allocated role; the handler only deletes the temporary of an exception) is not
+   reproduced: on the normal path the role goes to AssignFleeRole, which owns it. The original's stores into the argument
+   slots of its frame (the id and the role pointer) are stack artifacts, not reproduced. */
+bool game::roles::buildings::CMilitaryBuildingRole::Slot19(game::simulation::ObjectBase *obj, uint32_t id)
+{
+    game::simulation::ObjectBase *other = CObjectList::Instance()[id];
+    if (other->Player() != obj->Player() && static_cast<uint32_t>(field184) == id) {
+        /* the settler tried to turn into an enemy guard: its id is released, the trace line, and false */
+        game::simulation::CMapObjectMgr::ReleaseId(static_cast<int>(id));
+        BBSupportTracePrintF(1, reinterpret_cast<const char *>(0x006291E8));   /* "[MM] Settler tried to turn into enemy guard!" */
+        return false;
+    }
+
+    /* 0x432800: a free settler of the same owner (or any object not at the field184 id) with byte +0x1D zero goes through 0x432430 */
+    if (byte1D == 0) {
+        const uint8_t probe = ((uint8_t (CC_THISCALL *)(void *, game::simulation::ObjectBase *, uint32_t))0x00432430)(this, obj, id);
+        if (probe != 0) {
+            game::simulation::CMapObjectMgr::ReleaseId(static_cast<int>(id));
+            ((void (CC_THISCALL *)(void *, int32_t))VFUNC(obj, 8))(obj, 10000);
+            return true;
+        }
+    }
+
+    /* 0x432831: the object of the id is read again */
+    other = CObjectList::Instance()[id];
+    if (static_cast<uint32_t>(field184) == id) {
+        ((void (CC_THISCALL *)(void *, int32_t))0x00432710)(this, 1);
+        return true;
+    }
+
+    ((void (CC_THISCALL *)(void *, game::simulation::ObjectBase *, uint32_t))0x0042A660)(this, obj, id);
+    /* the role: a new 0x34-byte CTowerSoldier (the operator new 0x5B0242, then its constructor 0x45E820, which returns this) */
+    void *block = ((void *(CC_CDECL *)(uint32_t))0x005B0242u)(0x34u);
+    game::roles::settlers::CTowerSoldier *role = nullptr;
+    if (block != nullptr)
+        role = static_cast<game::roles::settlers::CTowerSoldier *>(block)->Construct();
+    const unsigned owned = role != nullptr ? 1u : 0u;   /* setne of the pointer; the owned flag of the auto_ptr */
+
+    /* CSettler::AssignFleeRole (0x453AF0, ret 8; the ecx is the object of the id; the auto_ptr goes by value) */
+    game::simulation::CSettler *settler = static_cast<game::simulation::CSettler *>(other);
+    settler->AssignFleeRole(owned, role);
+
+    /* the settler's role (the pointer at +0x64, the new one now) gets slot 12 with the object's id */
+    void *settlerRole = settler->role;
+    ((void (CC_THISCALL *)(void *, uint32_t))VFUNC(settlerRole, 12))(settlerRole, static_cast<uint32_t>(obj->id));
+
+    /* the object of the id takes the position of obj, then its goal is sent (GoalTable::SendOwnGoal, 0x454010 with ecx = other) */
+    other->pos = obj->pos;
+    game::roles::GoalTable::SendOwnGoal(other);
+
+    /* the flags lose the bit 0x20 and the bits 0x30000 */
+    other->flags = static_cast<game::simulation::ObjectFlags>(static_cast<uint32_t>(other->flags) & 0xFFFCFFDFu);
+
+    /* the per-type byte table at 0x72E0B4 (indexed by the type word, zero-extended) picks the list */
+    const uint8_t listKind = reinterpret_cast<const uint8_t *>(0x0072E0B4u)[other->type];
+    if (listKind == 3) {
+        /* class 3: the first record of the type entry with its flag byte set (+0xE9, 12-byte records) and a zero id slot */
+        const uint8_t *entry = static_cast<const uint8_t *>(typeEntry);
+        const int limit = entry[0xDC];
+        int index = 0;
+        if (limit > 0) {
+            const uint8_t *record = entry + 0xE9;
+            while (index < limit) {
+                if (*record != 0 && idsBegin[index] == 0) {
+                    idsBegin[index] = static_cast<uint16_t>(other->id);
+                    ((void (CC_THISCALL *)(void *, game::simulation::ObjectBase *, int32_t, int32_t, uint32_t))0x004329F0)(this, other, index, -1, 0u);
+                    break;
+                }
+                ++index;
+                record += 12;
+            }
+        }
+        count = static_cast<uint8_t>(count + 1);
+        field17E = static_cast<uint8_t>(field17E - 1);
+    } else if (listKind == 2) {
+        /* class 2: the first record with its flag byte clear and a zero id slot */
+        const uint8_t *entry = static_cast<const uint8_t *>(typeEntry);
+        const int limit = entry[0xDC];
+        int index = 0;
+        if (limit > 0) {
+            const uint8_t *record = entry + 0xE9;
+            while (index < limit) {
+                if (*record == 0 && idsBegin[index] == 0) {
+                    idsBegin[index] = static_cast<uint16_t>(other->id);
+                    ((void (CC_THISCALL *)(void *, game::simulation::ObjectBase *, int32_t, int32_t, uint32_t))0x004329F0)(this, other, index, -1, 0u);
+                    break;
+                }
+                ++index;
+                record += 12;
+            }
+        }
+        field17D = static_cast<uint8_t>(field17D + 1);
+        field17F = static_cast<uint8_t>(field17F - 1);
+    }
+    return true;
+}
+
+/* 0x432790 (thiscall, two arguments: the object and the id; ret 8; bool in al): the thunk of CMilitaryBuildingRole::Slot19 */
+CC_THISCALL uint8_t S4R_CMilitaryBuildingRole_Slot19(game::roles::buildings::CMilitaryBuildingRole *self, game::simulation::ObjectBase *obj, uint32_t id)
+{
+    const uint8_t result = self->Slot19(obj, id) ? 1 : 0;
+    S4R_NO_TAIL_JUMP();
+    return result;
 }
 
 /* 0x434300 (thiscall, two arguments: the object and the flag; ret 8): the thunk of CMilitaryBuildingRole::Slot22 (virtual slot 22) */

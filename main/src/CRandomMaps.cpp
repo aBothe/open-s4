@@ -9,6 +9,7 @@
  */
 #include "s4.h"
 #include "CRandomMaps.hpp"
+#include "io/CMapFile.hpp"
 
 #define OPERATOR_DELETE(block) ((void (CC_CDECL *)(void *))0x005AFEF6)((block))
 
@@ -52,6 +53,43 @@ const char *StringPointerAt4(const void *s)
 }
 
 } // namespace
+
+/* 0x4F1E00 (thiscall, one argument: params; ret 4; vtable slot 0). The EH frame of the original is not reproduced: its
+ * states only track the partly built objects (the handler 0x5B9A96 is not read, so a catch block is not ruled out by the
+ * listing alone). The host constructor 0x4F1640 returns its object
+ * (both of its exits leave this in eax). The CMapFile constructor returns its object too (it is rebuilt: the thunk
+ * S4R_CMapFile_ctor, the same as 0x403810). The function returns nothing: the original leaves whatever CreatePreview put
+ * in eax, and no caller can use it. */
+void CRandomMaps::Init(void *params)
+{
+    ((void (CC_THISCALL *)(void *))VirtualSlot(this, 1))(this);
+    flag04 = 1;
+
+    void *const hostMemory = game_new(0x140);
+    void *host = nullptr;
+    if (hostMemory != nullptr)
+        host = ((void *(CC_THISCALL *)(void *, void *))0x004F1640u)(hostMemory, params);
+    dword08 = static_cast<uint32_t>(reinterpret_cast<uintptr_t>(host));
+
+    void *const buffer = game_new(0xC800);
+    dword0C = static_cast<uint32_t>(reinterpret_cast<uintptr_t>(buffer));
+
+    void *const mapFileMemory = game_new(0x47C);
+    io::CMapFile *mapFile = nullptr;
+    if (mapFileMemory != nullptr)
+        mapFile = S4R_CMapFile_ctor(static_cast<io::CMapFile *>(mapFileMemory), 0);
+    dword10 = static_cast<uint32_t>(reinterpret_cast<uintptr_t>(mapFile));
+
+    /* InitRandomMap(host, params) and then CreatePreview(host, buffer, 0xA0) of MapGenerator.dll (both stdcall) */
+    ((void (CC_STDCALL *)(void *, void *))IAT_PTR(0x005C17D4))(
+        reinterpret_cast<void *>(static_cast<uintptr_t>(dword08)), params);
+    ((void (CC_STDCALL *)(void *, void *, int32_t))IAT_PTR(0x005C17D0))(
+        reinterpret_cast<void *>(static_cast<uintptr_t>(dword08)),
+        reinterpret_cast<void *>(static_cast<uintptr_t>(dword0C)), 0xA0);
+
+    /* the flag byte at +4 of the CMapFile is set to 1 by 0x4043D0 (thiscall, no arguments; ret 0) */
+    ((void (CC_THISCALL *)(void *))0x004043D0u)(reinterpret_cast<void *>(static_cast<uintptr_t>(dword10)));
+}
 
 /* 0x4F1D80 (thiscall, one argument: the flags; ret 4; vtable slot 16): the 0x4F1DB0 stub sets the vtable and jumps to the
  * cleanup at 0x4F1DC0 (slot 1); then the object is deleted when bit 0 of the flags is set. Returns this. */
@@ -403,6 +441,12 @@ CRandomMaps *CC_THISCALL S4R_CRandomMaps_ScalarDeletingDtor(CRandomMaps *self, u
     CRandomMaps *const result = self->ScalarDeletingDtor(flags);
     S4R_NO_TAIL_JUMP();
     return result;
+}
+
+void CC_THISCALL S4R_CRandomMaps_Init(CRandomMaps *self, void *params)
+{
+    self->Init(params);
+    S4R_NO_TAIL_JUMP();
 }
 
 void CC_THISCALL S4R_CRandomMaps_ReleaseOwned(CRandomMaps *self)

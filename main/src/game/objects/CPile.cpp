@@ -17,6 +17,7 @@
 #include "game/objects/DrawRecord.hpp"
 #include "game/objects/CPile.hpp"
 #include "game/simulation/CObjectList.hpp"
+#include "game/simulation/CMapObjectMgr.hpp"
 #include "game/EntityConstants.hpp"
 #include "game/persistence/EntityLoad.hpp"
 #include "msvc6_stream.h"
@@ -561,6 +562,35 @@ void game::simulation::CPile::Dump(msvc6::OStream &os)
     os << ' '; os << word52; os << ' ';
     os << ' '; os.OutBoolByte(flag50); os << ' ';
     ((void (CC_THISCALL *)(void *, void *))VFUNC(role, 1))(role, &os);
+}
+
+/* 0x41A130 (virtual slot 4; thiscall, no arguments; ret 0): ReleaseFromWorld, see CPile.hpp. The original's SEH frame (its
+   state is the -1 and 0 stored in the frame; the handler only restores fs:[0], no catch block) is not reproduced. The cell
+   index is ObjectBase::CellIndex (0x472930) each time, as in the listing. */
+void game::simulation::CPile::ReleaseFromWorld()
+{
+    unsigned cell = CellIndex();
+    SetCellWord(cell, 0);                                                   /* 0x401C40 (cell, 0) */
+    cell = CellIndex();
+    uint8_t *stepFlags = game::map::Landscape::Get().StepFlags();           /* 0x681E04 */
+    stepFlags[cell] = (uint8_t)((stepFlags[cell] & 0xFA) | 2);
+    cell = CellIndex();
+    uint8_t *cellFlags = game::map::Landscape::Get().CellFlags();           /* 0x681CF0 */
+    cellFlags[cell] = (uint8_t)(cellFlags[cell] & 0xFD);
+
+    /* the CEntityEvent of the original's local: vtable 0x5C2524, event 9, type 0, data0 = the id, data1 and data2 zero */
+    CEntityEvent event = {(void *)0x005C2524, 9, 0, static_cast<int>(id), 0, 0};
+    VisitEntriesSlot20(subRecord, static_cast<uint32_t>(reinterpret_cast<uintptr_t>(&event)));
+    game::tasks::VisitEntriesSlot17(subRecord);
+    game::simulation::CMapObjectMgr::Current()->UnregisterFromLogicUpdate(managerAnswer, static_cast<int>(id));
+    /* 0x41B620: the pile pool's stub (ret 4, nothing to do); ecx is the pool at 0x68CF60, the argument the id */
+    ((void (CC_THISCALL *)(void *, uint32_t))0x0041B620)(reinterpret_cast<void *>(0x0068CF60), static_cast<uint32_t>(id));
+}
+
+CC_THISCALL void S4R_CPile_ReleaseFromWorld(game::simulation::CPile *self)
+{
+    self->ReleaseFromWorld();
+    S4R_NO_TAIL_JUMP();   /* keeps the ret 0 of this function */
 }
 
 /* 0x41A840 (virtual slot 27; thiscall, one argument: the event; ret 4): see CPile.hpp */

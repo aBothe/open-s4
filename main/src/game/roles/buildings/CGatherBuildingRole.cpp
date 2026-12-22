@@ -2,8 +2,8 @@
    0x425450 (slot 0), 0x430790 (slot 19), 0x430A90 (slot 11), 0x425460 (slot 10), 0x425410 (slot 13), 0x425420 (slot 14),
    0x425430 (slot 17), 0x425470 (slot 23), 0x425440 (slot 28).
    0x430630 (slot 7, the type setter with the 0x72E154 kind table).
-   Not rebuilt yet (original code): slot 3 (0x4307F0), slot 6 (0x4306A0), slot 22 (0x430AA0, the trace of
-   the state), the stream constructor (0x430540). */
+   Also rebuilt: slot 3 (0x4307F0, the step: the state machine, see Step), slot 5 (0x430A20), slot 6 (0x4306A0) and slot 22
+   (0x430AA0). Not rebuilt yet (original code): the stream constructor (0x430540). */
 #include "s4.h"
 #include "game/objects/CBuilding.hpp"
 #include "msvc6.h"
@@ -20,6 +20,8 @@
 #include "engine/IEventEngine.hpp"
 #include "game/buildings/CBuildingLists.hpp"
 #include "game/info/CResourceCollectorInfo.hpp"
+#include "game/EntityConstants.hpp"
+#include "game/tasks/CEntityEvent.hpp"
 
 using game::simulation::ObjectFlags;
 
@@ -44,6 +46,90 @@ void game::roles::buildings::CGatherBuildingRole::StepAndDraw(game::simulation::
     StoreBaseImages(record, building.Player());
     game::simulation::DrawRecord::PileImage *next = record.piles;
     AddObjectRecord(foundId, next);
+}
+
+/* 0x4307F0 (thiscall, one argument: the building; ret 4): virtual slot 3, the step of the gather (the state machine in
+   active, +0x04). The original's EH frame (fs:[0], FuncInfo 0x60ECB0, no try block) only unwinds and is not reproduced, and
+   neither are its state writes. Selected objects get slot 22 with the flag 1 first. The states:
+   1: slot 30 (AcquireTarget) with the building; true makes the state 3, false registers the building with 0x1F.
+   2: flag05 above the type entry's count at +0x1E0 (unsigned): flag05 = 0, state 3, register 1; otherwise flag05 + 1 and
+      register 0x0E.
+   3: word0C and field10 are cleared; when byte1D is set and the building has Bit12, the found object (foundId) gives its
+      slot 10 (signed compare with 8). Below 8 and the building type 7: the cell record of the building point (0x4202D0)
+      goes to 0x51CC30 with the type entry's dword at +0x1EC; a result other than -1 is looked up in the cell table
+      (0x681E08) and kept in word0C and field10 when that object is of kind Animal with Bit24 or Bit25 set. Other types:
+      slot 26 (flag 0). When field10 is zero the building registers 0x1F. Otherwise the target loses Visible, the cell
+      byte 0x681CF0 + the position gets 0x20, and the target's slot 20 gets the CEntityEvent {event 6 when word0C is zero,
+      else 5; type 0; data0 0; data1 word0C; data2 field10}. */
+void CGatherBuildingRole::Step(game::simulation::CBuilding *building)
+{
+    if (building->HasFlag(ObjectFlags::Selected))
+        reinterpret_cast<void (CC_THISCALL *)(void *, void *, int)>(VFUNC(this, 22))(this, building, 1);
+
+    switch (active) {
+    case 1:
+        if (reinterpret_cast<bool (CC_THISCALL *)(void *, void *)>(VFUNC(this, 30))(this, building))
+            active = 3;
+        else
+            building->RegisterForLogicUpdate(0x1F);
+        break;
+    case 2: {
+        const uint8_t count = *(reinterpret_cast<uint8_t *>(typeEntry) + GATHER_TYPE_COUNT_OFFSET);
+        if (flag05 > count) {
+            flag05 = 0;
+            active = 3;
+            building->RegisterForLogicUpdate(1);
+        } else {
+            flag05 = static_cast<uint8_t>(flag05 + 1);
+            building->RegisterForLogicUpdate(0x0E);
+        }
+        break;
+    }
+    case 3: {
+        word0C = 0;
+        field10 = 0;
+        if (byte1D != 0 && building->HasFlag(ObjectFlags::Bit12)) {
+            game::simulation::ObjectBase *found = CObjectList::Instance()[foundId];
+            const int32_t slot10 = reinterpret_cast<int32_t (CC_THISCALL *)(void *)>(VFUNC(found, 10))(found);
+            if (slot10 < 8) {
+                if (building->type == 7) {
+                    const uint32_t cellRecord = building->CellRecordHighWord();
+                    const uint32_t point = static_cast<uint32_t>(building->point50);
+                    const int32_t res = ((int32_t (CC_CDECL *)(uint32_t, int32_t, uint32_t, uint32_t, uint32_t))0x0051CC30)(
+                        point & 0xFFFF, static_cast<int32_t>(point) >> 16,
+                        *reinterpret_cast<uint32_t *>(static_cast<uint8_t *>(typeEntry) + 0x1EC), 1, cellRecord);
+                    if (res != -1) {
+                        const int32_t cellWidth = GAME_VAR(int32_t, 0x006829A8);
+                        const int32_t cellIndex = (res >> 16) * cellWidth + (res & 0xFFFF);
+                        const uint16_t cellWord = GAME_VAR(uint16_t *, 0x00681E08)[cellIndex];
+                        game::simulation::ObjectBase *cellObj = CObjectList::Instance()[cellWord];
+                        if (cellObj != nullptr && cellObj->kind == game::simulation::ObjectKind::Animal
+                            && cellObj->HasFlag(ObjectFlags::Bit24 | ObjectFlags::Bit25)) {
+                            word0C = cellWord;
+                            field10 = res;
+                        }
+                    }
+                } else {
+                    reinterpret_cast<void (CC_THISCALL *)(void *, void *, int)>(VFUNC(this, 26))(this, building, 0);
+                }
+            }
+        }
+        if (field10 == 0) {
+            building->RegisterForLogicUpdate(0x1F);
+            break;
+        }
+        game::simulation::ObjectBase *target = CObjectList::Instance()[targetId];
+        target->RemoveFlag(ObjectFlags::Visible);
+        const int32_t flagWidth = GAME_VAR(int32_t, 0x006829A8);
+        uint8_t *cellFlags = GAME_VAR(uint8_t *, 0x00681CF0);
+        cellFlags[(field10 >> 16) * flagWidth + (field10 & 0xFFFF)] |= 0x20;
+        game::tasks::CEntityEvent event = {ENTITY_EVENT_VTBL, word0C == 0 ? 6 : 5, 0, 0, static_cast<int>(word0C), field10};
+        reinterpret_cast<void (CC_THISCALL *)(void *, void *)>(VFUNC(target, 20))(target, &event);
+        break;
+    }
+    default:
+        break;
+    }
 }
 
 /* 0x4254A0 (thiscall, no arguments; ret 0): the destructor body, stores the IBuildingRole vptr */
@@ -339,5 +425,11 @@ CC_THISCALL void S4R_CGatherBuildingRole_Slot6(game::roles::buildings::CGatherBu
 CC_THISCALL void S4R_CGatherBuildingRole_Slot22(game::roles::buildings::CGatherBuildingRole *self, game::simulation::ObjectBase *obj, uint8_t flag)
 {
     self->Slot22(obj, flag);
+    S4R_NO_TAIL_JUMP();
+}
+
+CC_THISCALL void S4R_CGatherBuildingRole_Step(game::roles::buildings::CGatherBuildingRole *self, game::simulation::CBuilding *building)
+{
+    self->Step(building);
     S4R_NO_TAIL_JUMP();
 }

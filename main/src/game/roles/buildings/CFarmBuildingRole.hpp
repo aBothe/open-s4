@@ -3,8 +3,8 @@
    0x180 bytes; the object is 0x180 bytes (the size is from that allocation, not otherwise confirmed).
    Rebuilt here: the scalar deleting destructor (slot 2, 0x4256C0) and its body (0x4256E0), slot 0 (type id), slot 10, 11,
    13, 14, 17, 18, 23 and 28. Also rebuilt: the dump (slot 1, 0x42FD70) and the footprint lookup (slot 7, 0x42FDD0).
-   Also rebuilt: slots 5 (0x4302A0), 6 (0x42FE10), 19 (0x42FF50) and 22 (0x430310). Still original: the step (slot 3), the stream
-   loader (0x42FCF0, sets the vptr and reads the stream) and the shared slots of the interface.
+   Also rebuilt: slots 3 (0x42FFC0, Step: the state machine), 5 (0x4302A0), 6 (0x42FE10), 19 (0x42FF50) and 22 (0x430310). Still
+   original: the stream loader (0x42FCF0, sets the vptr and reads the stream) and the shared slots of the interface.
 
    Fields of its own (after the interface's 0x178 bytes):
      +0x178 footprint: the footprint record of the object (slot 7), from the table at 0x68CFB0 (848-byte records)
@@ -47,6 +47,10 @@ public:
     /* 0x4302A0 (thiscall, two arguments: the object and the out block; ret 8): virtual slot 5. See the .cpp */
     void StepAndDraw(game::simulation::CBuilding &building, game::simulation::DrawRecord &record);
     bool ReturnTrueSlot11();
+
+    /* 0x42FFC0 (thiscall, one argument: the object; ret 4): virtual slot 3, the step of the farm (the state machine of +0x04:
+       1 acquire, 2 count, 3 work on the object of objectId). See the .cpp */
+    void Step(game::simulation::ObjectBase *obj);
 
     /* 0x42FD70 (thiscall, one argument: the stream; ret 4): virtual slot 1, the dump. The base dump (IBuildingRole::Dump, 0x429070),
        then " 1 " and the word objectId (+0x17C, unsigned). */
@@ -119,5 +123,6 @@ void CC_THISCALL S4R_CFarmBuildingRole_SelectFootprint(game::roles::buildings::C
 void CC_THISCALL S4R_CFarmBuildingRole_Slot6(game::roles::buildings::CFarmBuildingRole *self, game::simulation::ObjectBase *obj); /* 0x42FE10 */
 uint8_t CC_THISCALL S4R_CFarmBuildingRole_Slot19(game::roles::buildings::CFarmBuildingRole *self, game::simulation::ObjectBase *obj, int id); /* 0x42FF50 */
 void CC_THISCALL S4R_CFarmBuildingRole_Slot22(game::roles::buildings::CFarmBuildingRole *self, game::simulation::ObjectBase *obj, uint8_t flag); /* 0x430310 */
+void CC_THISCALL S4R_CFarmBuildingRole_Step(game::roles::buildings::CFarmBuildingRole *self, game::simulation::ObjectBase *obj); /* 0x42FFC0 */
 
 #endif

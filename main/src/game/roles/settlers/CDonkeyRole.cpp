@@ -412,6 +412,117 @@ bool CDonkeyRole::Slot33(bool flag)
     return engine::IEventEngine::Current()->SendAMessage(ev);
 }
 
+/* 0x449490 (thiscall, two arguments: the settler, the event; ret 8; virtual slot 14). The event type minus 7 selects the
+   case through the table at 0x449770: types 7 and 9 (idx 0 and 2) release the targets, type 10 (idx 3) sets the goal of the
+   two targets, type 11 (idx 4) takes the job of the event's object; type 8 and the others (the default) are reported with
+   the trace 0x4F69B0 unless the settler's flag 0x20000000 is set, and then the settler is registered for logic. The original
+   has no try block; the EH frame is not reproduced. */
+void CDonkeyRole::HandleEvent(game::simulation::ObjectBase *settler, game::roles::RoleEvent *ev)
+{
+    const uint32_t idx = ev->type - 7u;
+    const uint32_t settlerId = settler->id;
+
+    if (idx == 0 || idx == 2) {
+        /* 0x4494B1: types 7 and 9 */
+        if (byte2D != 0) {
+            if (ev->objectId == word4A) {
+                game::simulation::ObjectBase *obj = game::simulation::CObjectList::Instance()[word4A];
+                ((void (CC_THISCALL *)(void *, int))VFUNC(obj, 16))(obj, static_cast<int>(settlerId));
+                word4A = 0;
+            }
+            if (ev->objectId == word4C) {
+                game::simulation::ObjectBase *obj = game::simulation::CObjectList::Instance()[word4C];
+                const int kind = static_cast<int>(obj->kind);
+                if (kind == 2 || kind == 4 || kind == 0x10)
+                    ((void (CC_THISCALL *)(void *, int))VFUNC(obj, 16))(obj, static_cast<int>(settlerId));
+                word4C = 0;
+                ((void (CC_THISCALL *)(void *))0x00449190)(this);
+            }
+            byte2D = 0;
+            return;
+        }
+        /* 0x44952E: the byte +0x2D is 0 */
+        if (static_cast<int>(ev->objectId) == field34) {
+            ((void (CC_THISCALL *)(void *))0x00448DE0)(this);
+            return;
+        }
+        if (static_cast<int>(ev->objectId) == field38) {
+            ((void (CC_THISCALL *)(void *))0x00448EC0)(this);
+            settler->RegisterForLogicUpdate(1);
+        }
+        return;
+    }
+
+    if (idx == 3) {
+        /* 0x44956A: type 10, the goal of the two targets */
+        byte2D = 0;
+        byte78 = 0;
+        if (field38 == 0 || field34 == 0)
+            return;
+        game::simulation::ObjectBase *obj38 = game::simulation::CObjectList::Instance()[static_cast<unsigned>(field38)];
+        game::simulation::ObjectBase *obj34 = game::simulation::CObjectList::Instance()[static_cast<unsigned>(field34)];
+        const bool a = (static_cast<uint32_t>(obj38->flags) & 0x03000000u) != 0;
+        const bool b = (static_cast<uint32_t>(obj34->flags) & 0x03000000u) != 0;
+        if (a && b) {
+            game::roles::GoalTable::Send(settler, settler->Race(), 0xA3);
+            return;
+        }
+        if (!a)
+            ((void (CC_THISCALL *)(void *))0x00448EC0)(this);
+        if (!b)
+            ((void (CC_THISCALL *)(void *))0x00448DE0)(this);
+        return;
+    }
+
+    if (idx == 4) {
+        /* 0x4495FA: type 11 */
+        byte2F = 0;
+        const uint32_t state = game::tasks::GetDwordAt40(this);
+        if (state != 0 && state != 5) {
+            game::simulation::ObjectBase *obj = game::simulation::CObjectList::Instance()[ev->flags];
+            ((void (CC_THISCALL *)(void *, int))VFUNC(obj, 31))(obj, static_cast<int>(word12));
+            return;
+        }
+        /* 0x449634: the two targets take the event's entity and flags words; the target is the event's objectId, cut to the
+           smaller value of the slot 10 result of the first object */
+        word4A = static_cast<uint16_t>(ev->entity);
+        word4C = static_cast<uint16_t>(ev->flags);
+        byte48 = 0;
+        int target = static_cast<int>(ev->objectId);
+        game::simulation::ObjectBase *obj4A = game::simulation::CObjectList::Instance()[word4A];
+        game::simulation::ObjectBase *obj4C = game::simulation::CObjectList::Instance()[word4C];
+        const int r10 = ((int (CC_THISCALL *)(void *))VFUNC(obj4A, 10))(obj4A);
+        if (r10 < target)
+            target = r10;
+        if (target == 0)
+            return;
+        const int id = static_cast<int>(settlerId);
+        const int kind = static_cast<int>(settler->kind);
+        const int r35 = ((int (CC_THISCALL *)(void *, int, int))VFUNC(obj4C, 35))(obj4C, kind, id);
+        if ((static_cast<uint32_t>(obj4C->flags) & 0x03000000u) == 0 || r35 == 0) {
+            ((void (CC_THISCALL *)(void *))0x00449370)(this);
+            return;
+        }
+        SetTarget(settler, r35);
+        game::roles::GoalTable::Send(settler, settler->Race(), 0xA4);
+        ((void (CC_THISCALL *)(void *, int, unsigned, int))0x0041A910)(obj4A, id, static_cast<unsigned>(target), 2);
+        field44 = static_cast<uint32_t>(target);
+        ((void (CC_THISCALL *)(void *, int))VFUNC(obj4C, 41))(obj4C, id);
+        /* slot 15 of the pile takes no argument (the material); the push of the amount before it is slot 30's second */
+        const int material = ((int (CC_THISCALL *)(void *))VFUNC(obj4A, 15))(obj4A) & 0xFF;
+        ((void (CC_THISCALL *)(void *, int, int))VFUNC(obj4C, 30))(obj4C, material, target);
+        byte2D = 1;
+        game::tasks::SetOwnerValue(this, 1);
+        return;
+    }
+
+    /* 0x449744: the other types */
+    if ((static_cast<uint32_t>(settler->flags) & 0x20000000u) == 0) {
+        ((void (CC_CDECL *)(const char *, ...))0x004F69B0)(reinterpret_cast<const char *>(0x006296C4u), ev->type);
+        settler->RegisterForLogicUpdate(1);
+    }
+}
+
 }
 }
 }
@@ -557,4 +668,10 @@ void CC_THISCALL S4R_CDonkeyRole_Dump(game::roles::settlers::CDonkeyRole *self, 
 {
     self->Dump(*(msvc6::OStream *)stream);
     S4R_NO_TAIL_JUMP();
+}
+
+void CC_THISCALL S4R_CDonkeyRole_HandleEvent(game::roles::settlers::CDonkeyRole *self, game::simulation::ObjectBase *settler, game::roles::RoleEvent *ev)
+{
+    self->HandleEvent(settler, ev);
+    S4R_NO_TAIL_JUMP();   /* keeps the ret 8 of this function */
 }

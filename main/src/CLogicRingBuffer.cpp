@@ -49,6 +49,39 @@ uint32_t CLogicRingBuffer::DrainSaved(void *stream)
     return last;
 }
 
+/* 0x4E4A30 (stdcall, two stack arguments (the secondary this, the stream); ret 8; secondary vtable 0x5DC3F0 slot 0). See the
+   header. The scratch entry is 0x20 bytes at ebp-0x30 in the original: its vptr is the CEvn_Logic vtable (the import at 0x5C10AC;
+   the CEvn_Event vtable stored first is overwritten), and the words the original zeroes are 0, +0x10 is the first dword of the
+   child at +0x18 of the event engine (0xA32A10), or 0 when either pointer is null. The bytes the original leaves unset are zero
+   here. The original's return is the count: its eax at every exit (the loop reloads the count after each call). */
+uint32_t CLogicRingBuffer::LoadSavedEntries(void *stream)
+{
+    uint8_t scratch[0x20];
+    __builtin_memset(scratch, 0, sizeof scratch);
+    const uint32_t engine = GAME_VAR(uint32_t, 0x00A32A10);
+    const uint32_t child = (engine != 0) ? *reinterpret_cast<const uint32_t *>(engine + 0x18) : 0;
+    const uint32_t first = (child != 0) ? *reinterpret_cast<const uint32_t *>(child) : 0;
+    *reinterpret_cast<void **>(scratch + 0x00) = IAT_PTR(0x005C10AC); /* EventEngine.dll CEvn_Logic vtable */
+    *reinterpret_cast<uint32_t *>(scratch + 0x10) = first;
+
+    /* the stream's slot 2 (stdcall, the stream as its one argument: the ecx of the original is the vtable and is not read) */
+    const uint32_t count = reinterpret_cast<uint32_t(CC_STDCALL *)(void *)>(VFUNC(stream, 2))(stream);
+    for (uint32_t i = 0; i < count; ++i) {
+        /* slot 1 of this (thiscall, the scratch as its one argument; the answer is al) */
+        const uint8_t wrote = static_cast<uint8_t>(reinterpret_cast<uint32_t(CC_THISCALL *)(void *, void *)>(VFUNC(this, 1))(this, scratch));
+        if (wrote == 0) {
+            BBSupportTracePrint(3, reinterpret_cast<const char *>(0x006549F0u));
+            BBSupportTracePrintF(3, reinterpret_cast<const char *>(0x006549D8u), static_cast<unsigned>(i));
+            const int answer = ((int(CC_STDCALL *)(int, const char *, unsigned, const char *))IAT_PTR(0x005C1054))(
+                1, reinterpret_cast<const char *>(0x00654938u), 0x30u, reinterpret_cast<const char *>(0x0065497Cu));
+            if (answer == 1) {
+                __asm__ volatile("int3");
+            }
+        }
+    }
+    return count;
+}
+
 void *CC_THISCALL S4R_CLogicRingBuffer_DeletingDestructor(CLogicRingBuffer *self, uint8_t flags)
 {
     void *r = self->DeletingDestructor(flags);
@@ -61,6 +94,14 @@ uint32_t CC_STDCALL S4R_CLogicRingBuffer_DrainSaved(void *secondary, void *strea
 {
     CLogicRingBuffer *const self = reinterpret_cast<CLogicRingBuffer *>(static_cast<uint8_t *>(secondary) - 0x18);
     const uint32_t r = self->DrainSaved(stream);
+    S4R_NO_TAIL_JUMP();
+    return r;
+}
+
+uint32_t CC_STDCALL S4R_CLogicRingBuffer_LoadSavedEntries(void *secondary, void *stream)
+{
+    CLogicRingBuffer *const self = reinterpret_cast<CLogicRingBuffer *>(static_cast<uint8_t *>(secondary) - 0x18);
+    const uint32_t r = self->LoadSavedEntries(stream);
     S4R_NO_TAIL_JUMP();
     return r;
 }

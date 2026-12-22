@@ -1,9 +1,10 @@
 /* game/roles/buildings/CBuildingSiteRole.cpp - the building role of a construction site (CBuildingSiteRole.hpp).
    Rebuilt: the default constructor 0x42A800, the stream constructor 0x42A960, the destructor body 0x42A950, the scalar deleting
-   destructor 0x42A930 (slot 2), and the slots 0, 5, 6, 7, 10, 13, 14, 17, 19, 20, 23, 28 (see the header). The base constructors
+   destructor 0x42A930 (slot 2), and the slots 0, 5, 6, 7, 8, 10, 11, 13, 14, 17, 19, 20, 22, 23, 28 (see the header). The base constructors
    0x428D10 (default) and 0x428D70 (stream) are IBuildingRole's and are called by their original addresses. */
 #include "s4.h"
 #include "game/buildings/CBuildingLists.hpp"
+#include "engine/IEventEngine.hpp"
 #include "msvc6.h"
 #include "msvc6_stream.h"
 #include "game/EntityConstants.hpp"
@@ -300,6 +301,238 @@ void CBuildingSiteRole::Slot9()
         ((void (CC_THISCALL *)(void *, int32_t))0x0042CCF0)(this, n);
         ((void (CC_THISCALL *)(void *, int32_t))0x0042CC60)(this, n);
     }
+}
+
+/* 0x42C3F0 (thiscall, no arguments; ret 0): virtual slot 8. The object is the table entry of ownerId (0x738A4C). With flag 0x1000
+   (Bit12) set: "BuildingSite %u stopped" is traced, the flag is cleared, a record {vptr 0x5C2524, 7, 0, ownerId, 0, 0} goes to the
+   helper 0x42C9E0 (on this), to 0x47A240 (ObjectIdList::NotifyEach on the object's list at +0x5C) and to 0x47A1D0 (on the same list);
+   then the counters 0x18D and 0x191 are zeroed, the sector of the owner's cell is released by 0x49C8A0 (the sector from the
+   record's high word, on the table at 0x7798A4), and 0x192 is zeroed. Without the flag: "BuildingSite %u started" is traced, a
+   record with kind 8 goes to the object's virtual slot 31 (0x7C), then the flag is set and the object is registered for the logic
+   update (0x470C70 with 1; the flags are read again after the virtual call).
+   The original's fs:[0] frame (handler 0x5B2850) is not reproduced: its state word is set to 0 and 1 around the record, and the
+   normal path destroys nothing (no destructor call), so the frame only unwinds. The helpers 0x42C9E0, 0x47A1D0 and 0x49C8A0 are
+   called by address (0x49C8A0 is rebuilt as CEcoSector::CleanUpBuildingNeed; the sector table is not typed here). */
+void CBuildingSiteRole::Slot8()
+{
+    game::simulation::ObjectBase *obj = CObjectList::Instance()[ownerId];
+    if (obj->HasFlag(ObjectFlags::Bit12)) {
+        S4R_Trace("BuildingSite %u stopped", static_cast<unsigned>(ownerId));
+        obj->RemoveFlag(ObjectFlags::Bit12);
+
+        uint32_t rec[6] = {0x005C2524u, 7u, 0u, static_cast<uint32_t>(ownerId), 0u, 0u};
+        ((void (CC_THISCALL *)(void *, void *))0x0042C9E0)(this, rec);
+        void *list = reinterpret_cast<uint8_t *>(obj) + 0x5C;
+        ((void (CC_THISCALL *)(void *, uint32_t))0x0047A240)(list, static_cast<uint32_t>(reinterpret_cast<uintptr_t>(rec)));
+        ((void (CC_THISCALL *)(void *))0x0047A1D0)(list);
+
+        counter18D = 0;
+        counter191 = 0;
+        const uint32_t cell = ((uint32_t (CC_THISCALL *)(void *))0x00420290)(obj);
+        const uint16_t cellWord = GAME_VAR(uint16_t *, 0x00681DFC)[cell];
+        const uint32_t cellRecord = reinterpret_cast<const uint32_t *>(0x009040FCu)[5u * cellWord]; /* the array: 20 bytes per id at 0x9040FC */
+        const uint32_t sectorId = cellRecord >> 16;
+        void *sector = reinterpret_cast<void *const *>(0x007798A4u)[sectorId];
+        ((void (CC_THISCALL *)(void *, uint32_t))0x0049C8A0)(sector, static_cast<uint32_t>(ownerId));
+        byte192 = 0;
+    } else {
+        S4R_Trace("BuildingSite %u started", static_cast<unsigned>(ownerId));
+        uint32_t rec[6] = {0x005C2524u, 8u, 0u, static_cast<uint32_t>(ownerId), 0u, 0u};
+        void **vt = *reinterpret_cast<void ***>(obj);
+        ((void (CC_THISCALL *)(void *, void *))vt[31])(obj, rec);
+        obj->AddFlag(ObjectFlags::Bit12);
+        obj->RegisterForLogicUpdate(1);
+    }
+}
+
+/* 0x42C560 (thiscall, no arguments; ret 0; returns true in al): virtual slot 11, the crush of the building. Traces
+   "CrushBuilding for building %u " and sends the record {vptr 0x5C2524, 9, 0, ownerId, 0, 0} to 0x42C9E0 (on this). The object is
+   the table entry of ownerId; its position (+0x18: x in the low word, y in the high word, signed) and its player (high nibble of
+   +0x20) are read. When the mode byte 0x18C is 2: for each of the 31 x 31 cells of the site's grid record (1025 bytes, at
+   0x6E7E4E + 1025 * slot, slot = gridSlot + 30 * player; the cell at 32 * xi + yi) that is not zero, the flag 0x10 of the map
+   cell (x + xi - 15, y + yi - 15) is cleared (the flag bytes at 0x681CF0, row width 0x6829A8). Then the grid record's byte before
+   its first cell (0x6E7E4D + 1025 * slot) is zeroed and gridSlot becomes -1. Both paths end with 0x42BC70 (this, the object).
+   No guard for gridSlot == -1 (as the original). The fs:[0] frame (handler 0x5B2868) is not reproduced: its state word is set
+   to 0 for the record and the normal path destroys nothing, so the frame only unwinds. Bug of the original kept: a gridSlot of -1
+   with player 0 makes the grid index negative. */
+bool CBuildingSiteRole::CrushBuilding()
+{
+    S4R_Trace("CrushBuilding for building %u ", static_cast<unsigned>(ownerId));
+    uint32_t rec[6] = {0x005C2524u, 9u, 0u, static_cast<uint32_t>(ownerId), 0u, 0u};
+    ((void (CC_THISCALL *)(void *, void *))0x0042C9E0)(this, rec);
+
+    game::simulation::ObjectBase *obj = CObjectList::Instance()[ownerId];
+    const uint32_t pos = static_cast<uint32_t>(static_cast<int>(obj->pos));
+    const int32_t x = static_cast<int32_t>(pos & 0xFFFFu);
+    const int32_t y = static_cast<int32_t>(pos) >> 16;
+
+    if (mode18C == 2) {
+        const int32_t slot = gridSlot + static_cast<int32_t>(obj->Player()) * 30;
+        for (int32_t yi = 0; yi < 31; yi++) {
+            for (int32_t xi = 0; xi < 31; xi++) {
+                if (reinterpret_cast<uint8_t *>(0x006E7E4Eu)[slot * 1025 + 32 * xi + yi] == 0)
+                    continue;
+                const int32_t cellX = x + xi - 15;
+                const int32_t cellY = y + yi - 15;
+                uint8_t *cellFlags = GAME_VAR(uint8_t *, 0x00681CF0) + cellX + cellY * GAME_VAR(int32_t, 0x006829A8);
+                *cellFlags &= 0xEF;
+            }
+        }
+        reinterpret_cast<uint8_t *>(0x006E7E4Du)[slot * 1025] = 0;
+        gridSlot = -1;
+    }
+
+    ((void (CC_THISCALL *)(void *, void *))0x0042BC70)(this, obj);
+    return true;
+}
+
+namespace {
+
+/* one material's stock gap of slot 22 (the blocks at 0x42D64D, 0x42D6C0 and 0x42D731): zero when the need is zero, else the need
+   minus the delivered amount minus the pile's amount (virtual slot 10). The sector's value for the kind (0x49A960, one argument,
+   the kind) is compared with the gap: when it is below the gap (signed), the gap is negated. Returns the gap as left in ebx. */
+int32_t MaterialGap(uint16_t pileId, uint8_t need, uint8_t delivered, void *sector, uint32_t kind)
+{
+    int32_t gap = 0;
+    if (need != 0)
+        gap = static_cast<int32_t>(need) - static_cast<int32_t>(delivered) - PileAmount(pileId);
+    const int32_t sectorValue = ((int32_t (CC_THISCALL *)(void *, int32_t))0x0049A960)(sector, static_cast<int32_t>(kind));
+    if (sectorValue < gap)
+        gap = -gap;
+    return gap;
+}
+
+}
+
+/* the statistics block of slot 22 at 0x794AF0 (the event's lParam); the names are guesses from the writes */
+#define SITE_STAT_BLOCK          0x00794AF0u
+#define SITE_STAT_DWORD_4        GAME_VAR(uint32_t, 0x00794AF4) /* +4: set to 1 */
+#define SITE_STAT_TYPE           GAME_VAR(uint8_t, 0x00794AF8)  /* +8: low byte of the object's type word */
+#define SITE_STAT_RACE           GAME_VAR(uint8_t, 0x00794AF9)  /* +9: the object's race */
+#define SITE_STAT_FLAG_B         GAME_VAR(uint8_t, 0x00794AFB)  /* +0xB: set to 1 */
+#define SITE_STAT_OWNER_BIT12    GAME_VAR(uint8_t, 0x00794AFC)  /* +0xC: bit 12 of the owner object's flags */
+#define SITE_STAT_ENTRY_POS      GAME_VAR(uint8_t, 0x00794AFD)  /* +0xD: 1 when the type entry's dword +0x1EC is above zero */
+#define SITE_STAT_CELL_FLAG      GAME_VAR(uint8_t, 0x00794AFE)  /* +0xE: the helper 0x42D460 (the site's float test) */
+#define SITE_STAT_COUNT_0        GAME_VAR(uint8_t, 0x00794AFF)  /* +0xF: CountOf(player, type, 0) */
+#define SITE_STAT_COUNT_1        GAME_VAR(uint8_t, 0x00794B00)  /* +0x10: CountOf(player, type, 1) */
+#define SITE_STAT_ENTRY_1DE      GAME_VAR(uint8_t, 0x00794B01)  /* +0x11: the entry's signed byte +0x1DE, through 0x49A900 */
+#define SITE_STAT_ENTRY_1DF      GAME_VAR(uint8_t, 0x00794B02)  /* +0x12: the entry's signed byte +0x1DF, through 0x49A960 */
+#define SITE_STAT_MAT7_KIND      GAME_VAR(uint8_t, 0x00794B04)  /* +0x14: 7 when the material 7 gap is not zero, else 0 */
+#define SITE_STAT_MAT7_GAP       GAME_VAR(uint8_t, 0x00794B05)  /* +0x15: the material 7 gap */
+#define SITE_STAT_MAT32_KIND     GAME_VAR(uint8_t, 0x00794B06)  /* +0x16: 0x20 when the material 0x20 gap is not zero */
+#define SITE_STAT_MAT32_GAP      GAME_VAR(uint8_t, 0x00794B07)  /* +0x17: the material 0x20 gap */
+#define SITE_STAT_MAT14_KIND     GAME_VAR(uint8_t, 0x00794B08)  /* +0x18: 0xE when the material 0xE gap is not zero */
+#define SITE_STAT_MAT14_GAP      GAME_VAR(uint8_t, 0x00794B09)  /* +0x19: the material 0xE gap */
+#define SITE_STAT_PILE7_SLOT15   GAME_VAR(uint8_t, 0x00794B0A)  /* +0x1A: the pile 7's virtual slot 15 */
+#define SITE_STAT_PILE7_AMOUNT   GAME_VAR(uint8_t, 0x00794B0B)  /* +0x1B: the pile 7's amount (slot 10) */
+#define SITE_STAT_PILE32_SLOT15  GAME_VAR(uint8_t, 0x00794B0C)  /* +0x1C: the pile 0x20's virtual slot 15 */
+#define SITE_STAT_PILE32_AMOUNT  GAME_VAR(uint8_t, 0x00794B0D)  /* +0x1D: the pile 0x20's amount (slot 10) */
+#define SITE_STAT_PILE14_SLOT15  GAME_VAR(uint8_t, 0x00794B0E)  /* +0x1E: the pile 0xE's virtual slot 15 */
+#define SITE_STAT_PILE14_AMOUNT  GAME_VAR(uint8_t, 0x00794B0F)  /* +0x1F: the pile 0xE's amount (slot 10) */
+#define SITE_STAT_FLAG_1B8       GAME_VAR(uint8_t, 0x00794B10)  /* +0x20: the site's flag1B8 */
+
+/* 0x42D4F0 (thiscall, two arguments: the object and the flag; ret 8): virtual slot 22, the site's statistics writer (the same shape
+   as the eye catcher's slot 22). The owner's cell (CellOfPoint4C 0x420290) gives the record at 0x9040FC (sector id in the high word,
+   the sector's pointer from 0x7798A4). The statistics block 0x794AF0 is filled from the object (type, race), the owner's bit 12, the
+   table entry (bytes +0x1DE and +0x1DF through the sector helpers 0x49A900 and 0x49A960, the dword +0x1EC), the counts (CountOf modes
+   0 and 1), the site's helper 0x42D460 and the three materials: each with a pile gives the gap (MaterialGap) and the pile's amount
+   and slot-15 value. The event is 0x25C when the flag's low byte is not zero, else 0x25A; lParam is the block, wParam 0.
+   The original's fs:[0] frame (handler 0x5B2969) is not reproduced: its state word is set to 0 before the event and the normal path
+   destroys nothing, so the frame only unwinds. The helper 0x42D460 is x87 code and is called by address.
+   Bug of the original kept: the sector ids are read from the record of the owner's cell, but the object's type entry is the site's. */
+void CBuildingSiteRole::Slot22(game::simulation::ObjectBase *obj, uint8_t flag)
+{
+    const uint32_t cell = ((uint32_t (CC_THISCALL *)(void *))0x00420290)(CObjectList::Instance()[ownerId]);
+    const uint16_t cellWord = GAME_VAR(uint16_t *, 0x00681DFC)[cell];
+    const uint32_t cellRecord = reinterpret_cast<const uint32_t *>(0x009040FCu)[5u * cellWord];
+    const uint32_t sectorId = cellRecord >> 16;
+    void *sector = reinterpret_cast<void *const *>(0x007798A4u)[sectorId];
+
+    SITE_STAT_DWORD_4 = 1;
+    SITE_STAT_TYPE = static_cast<uint8_t>(obj->type);
+    SITE_STAT_RACE = static_cast<uint8_t>(obj->Race());
+    SITE_STAT_FLAG_B = 1;
+    game::simulation::ObjectBase *ownerObj = CObjectList::Instance()[ownerId];
+    SITE_STAT_OWNER_BIT12 = static_cast<uint8_t>((static_cast<uint32_t>(ownerObj->flags) >> 12) & 1u);
+    SITE_STAT_FLAG_1B8 = flag1B8;
+
+    const int8_t *entry = reinterpret_cast<const int8_t *>(tableEntry);
+    const int32_t byte1DF = entry[0x1DF];
+    if (byte1DF != 0) {
+        const int32_t r = ((int32_t (CC_THISCALL *)(void *, int32_t))0x0049A960)(sector, byte1DF);
+        uint8_t v = static_cast<uint8_t>(byte1DF);
+        if (r <= 0)
+            v = static_cast<uint8_t>(-v);
+        SITE_STAT_ENTRY_1DF = v;
+    }
+    const int32_t byte1DE = entry[0x1DE];
+    if (byte1DE != 0) {
+        const int32_t r = ((int32_t (CC_THISCALL *)(void *, int32_t))0x0049A900)(sector, byte1DE);
+        uint8_t v = static_cast<uint8_t>(byte1DE);
+        if (r <= 0)
+            v = static_cast<uint8_t>(-v);
+        SITE_STAT_ENTRY_1DE = v;
+    }
+    SITE_STAT_ENTRY_POS = 0;
+    if (*reinterpret_cast<const int32_t *>(entry + 0x1EC) > 0)
+        SITE_STAT_ENTRY_POS = 1;
+
+    const int32_t player = static_cast<int32_t>(obj->Player());
+    const int32_t type = static_cast<int32_t>(obj->type);
+    SITE_STAT_COUNT_0 = static_cast<uint8_t>(game::buildings::CBuildingLists::Instance().CountOf(player, type, 0));
+    SITE_STAT_COUNT_1 = static_cast<uint8_t>(game::buildings::CBuildingLists::Instance().CountOf(player, type, 1));
+    SITE_STAT_CELL_FLAG = static_cast<uint8_t>(((int32_t (CC_THISCALL *)(void *))0x0042D460)(this));
+
+    /* the three gaps first (0x42D64D, 0x42D6C0, 0x42D731), then the three piles' amounts and slot 15 (0x42D7A4, 0x42D7F2, 0x42D840) */
+    if (pile7 != 0) {
+        const int32_t gap = MaterialGap(pile7, need7, delivered7, sector, 7u);
+        SITE_STAT_MAT7_GAP = static_cast<uint8_t>(gap);
+        SITE_STAT_MAT7_KIND = gap != 0 ? 7 : 0;
+    } else {
+        SITE_STAT_MAT7_KIND = 0;
+    }
+    if (pile32 != 0) {
+        const int32_t gap = MaterialGap(pile32, need32, delivered32, sector, 0x20u);
+        SITE_STAT_MAT32_GAP = static_cast<uint8_t>(gap);
+        SITE_STAT_MAT32_KIND = gap != 0 ? 0x20 : 0;
+    } else {
+        SITE_STAT_MAT32_KIND = 0;
+    }
+    if (pile14 != 0) {
+        const int32_t gap = MaterialGap(pile14, need14, delivered14, sector, 0xEu);
+        SITE_STAT_MAT14_GAP = static_cast<uint8_t>(gap);
+        SITE_STAT_MAT14_KIND = gap != 0 ? 0xE : 0;
+    } else {
+        SITE_STAT_MAT14_KIND = 0;
+    }
+    if (pile7 != 0) {
+        void *pile = CObjectList::Instance()[pile7];
+        SITE_STAT_PILE7_AMOUNT = static_cast<uint8_t>(PileAmount(pile7));
+        SITE_STAT_PILE7_SLOT15 = static_cast<uint8_t>(((int (CC_THISCALL *)(void *))VFUNC(pile, 15))(pile));
+    } else {
+        SITE_STAT_PILE7_AMOUNT = 0;
+        SITE_STAT_PILE7_SLOT15 = 0;
+    }
+    if (pile32 != 0) {
+        void *pile = CObjectList::Instance()[pile32];
+        SITE_STAT_PILE32_AMOUNT = static_cast<uint8_t>(PileAmount(pile32));
+        SITE_STAT_PILE32_SLOT15 = static_cast<uint8_t>(((int (CC_THISCALL *)(void *))VFUNC(pile, 15))(pile));
+    } else {
+        SITE_STAT_PILE32_AMOUNT = 0;
+        SITE_STAT_PILE32_SLOT15 = 0;
+    }
+    if (pile14 != 0) {
+        void *pile = CObjectList::Instance()[pile14];
+        SITE_STAT_PILE14_AMOUNT = static_cast<uint8_t>(PileAmount(pile14));
+        SITE_STAT_PILE14_SLOT15 = static_cast<uint8_t>(((int (CC_THISCALL *)(void *))VFUNC(pile, 15))(pile));
+    } else {
+        SITE_STAT_PILE14_AMOUNT = 0;
+        SITE_STAT_PILE14_SLOT15 = 0;
+    }
+
+    const unsigned eventType = (flag != 0) ? 0x25Cu : 0x25Au;
+    engine::CEvn_Event ev(eventType, 0u, SITE_STAT_BLOCK);
+    engine::IEventEngine::Current()->SendAMessage(ev);
 }
 
 /* 0x42C8F0 (thiscall, one argument: the object; ret 4): virtual slot 24. The position is the object's +0x18 dword (x in
@@ -674,4 +907,23 @@ CC_THISCALL uint32_t S4R_CBuildingSiteRole_OwnerCellRecordWord(game::roles::buil
     auto result = self->OwnerCellRecordWord();
     S4R_NO_TAIL_JUMP();
     return result;
+}
+
+CC_THISCALL void S4R_CBuildingSiteRole_Slot8(game::roles::buildings::CBuildingSiteRole *self)
+{
+    self->Slot8();
+    S4R_NO_TAIL_JUMP();
+}
+
+CC_THISCALL uint8_t S4R_CBuildingSiteRole_CrushBuilding(game::roles::buildings::CBuildingSiteRole *self)
+{
+    bool result = self->CrushBuilding();
+    S4R_NO_TAIL_JUMP();
+    return result ? 1 : 0;
+}
+
+CC_THISCALL void S4R_CBuildingSiteRole_Slot22(game::roles::buildings::CBuildingSiteRole *self, game::simulation::ObjectBase *obj, uint8_t flag)
+{
+    self->Slot22(obj, flag);
+    S4R_NO_TAIL_JUMP();
 }
