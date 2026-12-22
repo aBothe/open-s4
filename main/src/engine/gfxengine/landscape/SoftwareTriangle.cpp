@@ -1,5 +1,5 @@
 /*
- * GfxLandscapeTriangleE8CB.cpp - the software triangle routine of GfxEngine.dll at 0x18C2E8CB.
+ * SoftwareTriangle.cpp - the software triangle routine of GfxEngine.dll at 0x18C2E8CB.
  *
  * Convention (from its prologue, its single "ret" at 0x18C2E90E and its callers): cdecl with five stack arguments that
  * the caller pops (add esp,0x14). The body is wrapped in pushal/popal, so every register and eax is preserved: the
@@ -24,15 +24,17 @@
  * out of range they store the integer indefinite (0x80000000 for dword, 0x8000 for word), as the hardware does.
  *
  * Checked against the original on the hunt map (software landscape mode): the same pixels and vertices per triangle.
- *
- * Owner: none of the classes of the rebuild (a function of GfxEngine's own globals); free functions in the engine namespace.
  */
 #include "engine/gfxengine/GfxEngineGlobals.hpp"
 
 #include <math.h>
 #include <stdint.h>
+#include "engine/gfxengine/landscape/BodyMath.hpp"
+#include "engine/gfxengine/landscape/Globals.hpp"
+#include "engine/gfxengine/landscape/Grid.hpp"
+#include "engine/gfxengine/landscape/SoftwareTriangle.hpp"
 
-namespace engine::gfxengine {
+namespace engine::gfxengine::landscape {
 
 namespace {
 
@@ -587,7 +589,7 @@ void Rasterize()
         return;                                                   /* jle 0x18c2fde9: emms; ret */
 
     const uint32_t sh = GAME_VAR(uint32_t, 0x18C3A73C) & 31u;      /* shl r,cl uses cl & 31 */
-    const uint32_t pitch = GridFlags();
+    const uint32_t pitch = Grid::Flags();
 
     /* the texel increments: 0x18CB8074 = slope18 + (slope1c << s); 0x18CB8070 = that + (1 << s) */
     uint32_t tpos = (uint32_t)(int32_t)GAME_VAR(int16_t, 0x18CA1590)
@@ -596,7 +598,7 @@ void Rasterize()
     uint32_t tneg = tpos + (1u << sh);
     GAME_VAR(uint32_t, 0x18CB8070) = tneg;
 
-    uint32_t fb = GridMode() + (uint32_t)minY * pitch;   /* imul ebx; add edi,eax */
+    uint32_t fb = Grid::Mode() + (uint32_t)minY * pitch;   /* imul ebx; add edi,eax */
     uint32_t leftRow = 0x18CA159Cu + (uint32_t)minY * 4u;                    /* lea esi,[ebx*4+0x18ca159c] */
 
     for (int32_t r = 0; r < rows; ++r, leftRow += 4u, fb += pitch) {
@@ -696,7 +698,7 @@ void Rasterize()
  * 0x18C2E8CB: the software triangle routine. Called once per triangle by the software path of the landscape draw.
  * cdecl, five stack arguments (the caller pops them), returns nothing (the registers are restored by popal).
  */
-void S4R_GfxLandscapeTriangleE8CB(uint32_t arg1, uint32_t arg2, uint32_t arg3, uint32_t arg4, uint32_t arg5)
+void SoftwareTriangle::Draw(uint32_t arg1, uint32_t arg2, uint32_t arg3, uint32_t arg4, uint32_t arg5)
 {
     const NearestRounding rounding;                      /* fninit; fldcw [0x18CB7D9E] */
     uint32_t frame[5] = {arg1, arg2, arg3, arg4, arg5};
@@ -716,4 +718,4 @@ void S4R_GfxLandscapeTriangleE8CB(uint32_t arg1, uint32_t arg2, uint32_t arg3, u
     /* fldcw [0x18CB7D9C] and popal: NearestRounding restores the caller's state */
 }
 
-} // namespace engine::gfxengine
+} // namespace engine::gfxengine::landscape

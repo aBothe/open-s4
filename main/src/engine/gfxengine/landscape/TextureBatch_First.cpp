@@ -1,5 +1,5 @@
 /*
- * GfxLandscapeTile278C0.cpp - the landscape tile update of GfxEngine.dll at 0x18C278C0..0x18C27ADD (not hooked yet).
+ * TextureBatch_First.cpp - TextureBatch::SelectFirst, 0x18C278C0..0x18C27ADD of GfxEngine.dll (no hook: the body calls it).
  *
  * Convention (from the prologue and the ret): thiscall. ecx = the device object (the caller loads it from
  * GAME_VAR(0x18C664F4)); one stack argument, the table index at [esp+4] on entry (the caller pushes eax); the callee
@@ -25,13 +25,14 @@
  *
  * Float arithmetic: the original keeps intermediate sums in x87 registers and stores them as float. The sums here are
  * single float additions, so the C float results match the stored values.
- *
- * Owner: none of the classes of the rebuild (a function of GfxEngine's own globals); a free function in the engine namespace.
  */
 #include "engine/gfxengine/GfxEngineGlobals.hpp"
-#include "engine/gfxengine/LandscapeTriangles.hpp"
+#include "engine/gfxengine/landscape/Triangles.hpp"
+#include "engine/gfxengine/landscape/BodyMath.hpp"
+#include "engine/gfxengine/landscape/Globals.hpp"
+#include "engine/gfxengine/landscape/TextureBatch.hpp"
 
-namespace engine::gfxengine {
+namespace engine::gfxengine::landscape {
 
 namespace {
 
@@ -62,68 +63,68 @@ inline void AddIntToFloat(uint32_t addr, int32_t v)
 /*
  * 0x18C278C0 (thiscall, one stack argument `index`, ret 4). `self` is the device object (ecx).
  */
-void S4R_GfxLandscapeTile278C0(uint8_t *self, int32_t index)
+void TextureBatch::SelectFirst(uint8_t *self, int32_t index)
 {
     /* 0x18C278C0..0x18C278D5: ebp = (int8)[index + 0x18C3398C] + [0x18CA11D4] */
     int32_t ebp = (int32_t)GAME_VAR(int8_t, (uint32_t)(0x18C3398Cu + (uint32_t)index));
-    ebp = (int32_t)((uint32_t)ebp + (uint32_t)GAME_VAR(int32_t, 0x18CA11D4));
+    ebp = (int32_t)((uint32_t)ebp + (uint32_t)TextureSlotBias());
 
     /* 0x18C278DB: je 0x18C27A2A when ebp == [0x18CA11CC]; the whole body below is skipped then */
-    if (ebp != GAME_VAR(int32_t, 0x18CA11CC)) {
+    if (ebp != TextureSlot()) {
         /* 0x18C278E3..0x18C278EA: test byte [0x18C38FCC], 1; jg 0x18C2792B (bit 0 set) */
         if (LandscapeHwBit()) {
             /* 0x18C2792B..0x18C2793D: span = [0x18CA11D8] - [this]; skip the float pass when (span & ~0x1F) <= 0 */
-            uint32_t cursor = GAME_VAR(uint32_t, 0x18CA11D8);
+            uint32_t cursor = VertexEnd();
             uint32_t m0 = GAME_VAR(uint32_t, self);
             uint32_t span = cursor - m0;
             if ((int32_t)(span & 0xFFFFFFE0u) > 0) {
                 /* 0x18C27943..0x18C2799C: the float pass over the records from [this] (gate [0x18CA11FC], pre-check m0 < cursor) */
-                if (GAME_VAR(uint8_t, 0x18CA11FC) != 0 && m0 < GAME_VAR(uint32_t, 0x18CA11D8)) {
+                if (VerticesNeedOrigin() != 0 && m0 < VertexEnd()) {
                     uint32_t x = m0;
                     do {
                         /* 0x18C27951..0x18C2798A (eax = x + 0x60 in the original): six float += int32 at the record */
-                        AddIntToFloat(x + 0x00u, GAME_VAR(int32_t, 0x18C38FF0)); /* [eax-0x60] += I0 */
-                        AddIntToFloat(x + 0x04u, GAME_VAR(int32_t, 0x18C38FF4)); /* [eax-0x5C] += I4 */
-                        AddIntToFloat(x + 0x20u, GAME_VAR(int32_t, 0x18C38FF0)); /* [eax-0x40] += I0 */
-                        AddIntToFloat(x + 0x24u, GAME_VAR(int32_t, 0x18C38FF4)); /* [eax-0x3C] += I4 */
-                        AddIntToFloat(x + 0x40u, GAME_VAR(int32_t, 0x18C38FF0)); /* [eax-0x20] += I0 */
-                        AddIntToFloat(x + 0x44u, GAME_VAR(int32_t, 0x18C38FF4)); /* [eax-0x1C] += I4 */
+                        AddIntToFloat(x + 0x00u, ViewOriginX()); /* [eax-0x60] += I0 */
+                        AddIntToFloat(x + 0x04u, ViewOriginY()); /* [eax-0x5C] += I4 */
+                        AddIntToFloat(x + 0x20u, ViewOriginX()); /* [eax-0x40] += I0 */
+                        AddIntToFloat(x + 0x24u, ViewOriginY()); /* [eax-0x3C] += I4 */
+                        AddIntToFloat(x + 0x40u, ViewOriginX()); /* [eax-0x20] += I0 */
+                        AddIntToFloat(x + 0x44u, ViewOriginY()); /* [eax-0x1C] += I4 */
                         /* 0x18C2799C..0x18C279A4: loop while the next record (eax) is below [0x18CA11D8] */
                         x += 0x60u;
-                    } while (x < GAME_VAR(uint32_t, 0x18CA11D8));
+                    } while (x < VertexEnd());
                 }
 
                 /* 0x18C279A6..0x18C279D3: the record call through the object at [this+0x14] */
                 uint32_t m0b = GAME_VAR(uint32_t, self);                       /* 0x18C279A6: mov edx,[edi] */
                 uint32_t objPtr = GAME_VAR(uint32_t, self + 0x14);             /* 0x18C279A8: mov eax,[edi+0x14] */
-                int32_t count = (int32_t)(GAME_VAR(uint32_t, 0x18CA11D8) - m0b) >> 5; /* 0x18C279AB..0x18C279B1: sar ecx,5 */
-                /* 0x18C279AF..0x18C279BE: DrawPrimitive (slot 0x64) on the device, see LandscapeTriangles.hpp */
-                uint32_t r = DrawLandscapeTriangles(objPtr, m0b, (uint32_t)count);
+                int32_t count = (int32_t)(VertexEnd() - m0b) >> 5; /* 0x18C279AB..0x18C279B1: sar ecx,5 */
+                /* 0x18C279AF..0x18C279BE: DrawPrimitive (slot 0x64) on the device, see Triangles.hpp */
+                uint32_t r = DrawTriangles(objPtr, m0b, (uint32_t)count);
                 if (r != 0) {
                     /* 0x18C279C5..0x18C279D3: ReportError(r, "what" at 0x18C3A558), then clear the byte */
                     ReportError(r, (const char *)(uintptr_t)0x18C3A558u);
-                    GAME_VAR(uint8_t, 0x18C3A504) = 0;
+                    DrawOk() = 0;
                 }
             }
         } else {
             /* 0x18C278EC..0x18C27926: the record pass: 0x18C2E8CB(x, x+0x20, x+0x40, [0x18CA11E0], 8) for each
              * 0x60-byte record from [this] while below [0x18CA11D8] */
             uint32_t x = GAME_VAR(uint32_t, self);                            /* 0x18C278EC: mov esi,[edi] */
-            if (x < GAME_VAR(uint32_t, 0x18CA11D8)) {                         /* 0x18C278F5: jae 0x18C279DA */
+            if (x < VertexEnd()) {                         /* 0x18C278F5: jae 0x18C279DA */
                 do {
                     /* 0x18C278FF..0x18C2790E */
                     ((RecordHelperFn)(uintptr_t)0x18C2E8CBu)(
-                        x, x + 0x20u, x + 0x40u, GAME_VAR(uint32_t, 0x18CA11E0), 8u);
+                        x, x + 0x20u, x + 0x40u, TexturePixels(), 8u);
                     /* 0x18C27913..0x18C27923 */
                     x += 0x60u;
-                } while (x < GAME_VAR(uint32_t, 0x18CA11D8));
+                } while (x < VertexEnd());
             }
         }
 
         /* 0x18C279DA..0x18C279E9: [0x18CA11D8] = [this]; [0x18CA11CC] = ebp */
         uint8_t flags = GAME_VAR(uint8_t, 0x18C38FCC);
-        GAME_VAR(uint32_t, 0x18CA11D8) = GAME_VAR(uint32_t, self);
-        GAME_VAR(int32_t, 0x18CA11CC) = ebp;
+        VertexEnd() = GAME_VAR(uint32_t, self);
+        TextureSlot() = ebp;
 
         if (flags & 1) {
             /* 0x18C2799F..0x18C27A1A: 0x18C27A0F: the object at [this + index*4 + 0x48] */
@@ -138,14 +139,14 @@ void S4R_GfxLandscapeTile278C0(uint8_t *self, int32_t index)
             slot8C((void *)objC, 0, r44);
         } else {
             /* 0x18C279F1..0x18C27A0D: [0x18CA11E0] = table[ebp]; [0x18CA155C] = (ebp << 11) + [0x18CA11EC] */
-            GAME_VAR(uint32_t, 0x18CA11E0) = GAME_VAR(uint32_t, 0x18CA0804u + (uint32_t)ebp * 4u);
+            TexturePixels() = GAME_VAR(uint32_t, 0x18CA0804u + (uint32_t)ebp * 4u);
             uint32_t base = GAME_VAR(uint32_t, 0x18CA11ECu);
             GAME_VAR(uint32_t, 0x18CA155Cu) = ((uint32_t)ebp << 11) + base;
         }
     }
 
     /* 0x18C27A2A..0x18C27A30: ecx = [0x18CA11D8], the cursor; every path reaches here with ecx equal to it */
-    uint32_t P = GAME_VAR(uint32_t, 0x18CA11D8);
+    uint32_t P = VertexEnd();
 
     /* 0x18C27A30..0x18C27ADA: the u and v of the three vertices at P, P+0x20 and P+0x40 (+0x18 u, +0x1C v).
      * fld A; fld B; fadd st(1) leaves st0 = A + B and st1 = A, so the first store takes the sum and later ones take A. */
@@ -156,10 +157,10 @@ void S4R_GfxLandscapeTile278C0(uint8_t *self, int32_t index)
 
     /* 0x18C27A41..0x18C27A71: past the texture edge (S > C) with [0x18CA11F1] set, the first u is E + C and the split
      * flag [0x18CA11F2] is set; otherwise the first u is S */
-    bool wrap = S > C && GAME_VAR(uint8_t, 0x18CA11F1) != 0;
+    bool wrap = S > C && OddColumn() != 0;
     GAME_VAR(float, P + 0x18u) = wrap ? GAME_VAR(float, 0x18C3A514) + C : S;
     if (wrap)
-        GAME_VAR(uint8_t, 0x18CA11F2) = 1;
+        UvWrapped() = 1;
 
     /* 0x18C27A74..0x18C27AD3: the other u and v values */
     float D = GAME_VAR(float, 0x18C76784);
@@ -169,12 +170,12 @@ void S4R_GfxLandscapeTile278C0(uint8_t *self, int32_t index)
     GAME_VAR(float, P + 0x3Cu) = D + B;
     GAME_VAR(float, P + 0x58u) = A + G;
     GAME_VAR(float, P + 0x5Cu) = D;
-    GAME_VAR(uint32_t, 0x18CA11D8) = P + 0x40u;
+    VertexEnd() = P + 0x40u;
 
     /* 0x18C27AD6: cursor -= 0x40 (back to P) */
-    GAME_VAR(uint32_t, 0x18CA11D8) = GAME_VAR(uint32_t, 0x18CA11D8) - 0x40u;
+    VertexEnd() = VertexEnd() - 0x40u;
 
     /* 0x18C27ADD: ret 4 */
 }
 
-} /* namespace engine::gfxengine */
+} /* namespace engine::gfxengine::landscape */

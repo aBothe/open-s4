@@ -31,7 +31,7 @@ inline uint32_t LandscapeHwBit() { return RenderConfig().flags & GFX_CFG_LANDSCA
 /* the map layer that the game attaches with IGfxEngine::SetGfxLayerAccess (export 0x18C05020, which writes these three
  * globals and sets the redraw flag): the map size in cells (the row stride), the game's cell array (4 bytes per cell,
  * game::map::Landscape::Bytes()) and the full-redraw flag. The export is the evidence; the cell array's byte meanings
- * are read by the landscape draw (GfxLandscapeBody.cpp, TileByte). */
+ * are read by the landscape draw (landscape/Body_BeginColumn.cpp, TileByte). */
 inline int32_t &LayerMapSize() { return GAME_VAR(int32_t, 0x18C39008); }
 inline uint32_t &LayerCells() { return GAME_VAR(uint32_t, 0x18C3900C); }
 inline uint8_t &LayerFullRedraw() { return GAME_VAR(uint8_t, 0x18C3906B); }
@@ -68,15 +68,6 @@ inline bool DeviceRenderFrame(void *device)
 
 /* installs the hooks above into GfxEngine.dll mapped at base (GfxEngineHooks.cpp); once per process */
 bool S4R_GfxInstallHooks(unsigned char *base);
-
-/* the landscape grid globals of GfxEngine.dll, set by the grid setter 0x18C2E89A (GfxLandscapeGrid.cpp) */
-inline uint32_t &GridMode() { return GAME_VAR(uint32_t, 0x18C3A72C); }
-inline uint32_t &GridFlags() { return GAME_VAR(uint32_t, 0x18C3A730); }
-inline float &GridWidth() { return GAME_VAR(float, 0x18C3A734); }
-inline float &GridHeight() { return GAME_VAR(float, 0x18C3A738); }
-
-/* 0x18C2E89A (rebuilt): stores the landscape grid parameters */
-void S4R_GfxSetLandscapeGrid(uint32_t mode, int32_t columnsPlusOne, int32_t rowsPlusOne, uint32_t flags);
 
 } /* namespace engine::gfxengine */
 

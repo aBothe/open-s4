@@ -1,5 +1,5 @@
 /*
- * GfxLandscapeTileBE80.cpp - 0x18C2BE80 of GfxEngine.dll, a landscape tile helper of the landscape draw.
+ * TileTriple.cpp - 0x18C2BE80 of GfxEngine.dll, a landscape tile helper of the landscape draw.
  *
  * Convention: cdecl (the function ends in a plain ret; the caller does add esp,0x18). Six stack arguments, entry esp = E:
  *   [E+0x04] a1  int32_t *p1    read (v1 = *p1) and written (*p1 = tile)
@@ -16,8 +16,11 @@
  * The labels follow the original addresses of the branch targets (L_xxxx = 0x18xxxxxx).
  */
 #include "engine/gfxengine/GfxEngineGlobals.hpp"
+#include "engine/gfxengine/landscape/BodyMath.hpp"
+#include "engine/gfxengine/landscape/Globals.hpp"
+#include "engine/gfxengine/landscape/TileTriple.hpp"
 
-namespace engine::gfxengine {
+namespace engine::gfxengine::landscape {
 
 namespace {
 
@@ -43,7 +46,7 @@ inline int32_t TileNormalize(int32_t v)
 } // namespace
 
 /* 0x18C2BE80, cdecl, six stack arguments (see the file comment). Returns the eax the original leaves at its ret. */
-uint32_t S4R_GfxLandscapeTileBE80(int32_t *p1, int32_t *p2, int32_t *p3, uint8_t *p4, uint32_t sel, uint32_t *out)
+uint32_t TileTriple::Resolve(int32_t *p1, int32_t *p2, int32_t *p3, uint8_t *p4, uint32_t sel, uint32_t *out)
 {
     /* the byte table at 0x18C76C18 (4-byte entries, read only) */
     const uint8_t *tbl = reinterpret_cast<const uint8_t *>(uintptr_t(0x18C76C18));
@@ -309,4 +312,4 @@ L_18C2C1D9:
     return (uint32_t)B;
 }
 
-} // namespace engine::gfxengine
+} // namespace engine::gfxengine::landscape

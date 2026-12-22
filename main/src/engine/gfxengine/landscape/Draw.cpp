@@ -1,39 +1,40 @@
 /*
- * GfxLandscapeDraw.cpp - the landscape draw function of GfxEngine.dll (original entry 0x18C230F0, cdecl, returns bool in al).
- *
- * Batch 1: S4R_GfxLandscapePrologue, 0x18C230F0..0x18C231A5 (globals copy, float constant, device gate).
- * Batch 2: S4R_GfxLandscapeView, 0x18C231A5..0x18C234EE (view math, dirty rectangles, the self-blit of the landscape
- *          surface, and the state saved for the next frame). It stops at the dispatch at 0x18C234EE (the Direct3D or
- *          the software draw), which is batch 3.
- * Neither batch is hooked: the function is not complete, so it is not a rebuilt function yet.
- *
- * Owner: none of the classes of the rebuild (a function of GfxEngine's own globals); a free function in the engine namespace.
+ * Draw.cpp - the landscape draw function of GfxEngine.dll (original entry 0x18C230F0, cdecl, two stack arguments, returns
+ * bool in al), hooked in GfxEngineHooks.cpp. Its parts:
+ *   Draw::Prologue    0x18C230F0..0x18C231A5   globals copy, float constant, device gate
+ *   Draw::SetupView   0x18C231A5..0x18C234EE   view math, dirty rectangles, the self-blit of the landscape surface
+ *   Draw::Run         the whole function: the two above, the surface call (0x18C23529..0x18C2354B, non-Direct3D path
+ *                     only) and the body (Body.hpp)
  */
 #include "engine/gfxengine/GfxEngineGlobals.hpp"
 #include "engine/gfxengine/GfxDevice.hpp"
-#include "engine/gfxengine/LandscapeDrawFrame.hpp"
+#include "engine/gfxengine/landscape/ViewFrame.hpp"
+#include "engine/gfxengine/landscape/Body.hpp"
+#include "engine/gfxengine/landscape/Draw.hpp"
+#include "engine/gfxengine/landscape/BodyMath.hpp"
+#include "engine/gfxengine/landscape/Globals.hpp"
 
-namespace engine::gfxengine {
+namespace engine::gfxengine::landscape {
 
 namespace {
 
 /* thiscall, no stack arguments, HRESULT in eax: the surface wrapper's slot 2 (0x18C04EC0, calls IsLost) */
-typedef uint32_t(CC_THISCALL *SurfaceRetFn)(void *self);
+typedef uint32_t(CC_THISCALL *SurfaceRetFn)(GfxSurface *self);
 
 /* thiscall with five stack arguments, callee cleans (ret 0x14): the surface wrapper's Blt, slot 5 (0x18C04B60) */
-typedef uint32_t(CC_THISCALL *SurfaceBltFn)(void *self, void *dst, void *src, void *srcRect, uint32_t flags, void *fx);
-
-inline void **VTableOf(void *obj) { return *(void ***)obj; }
+typedef uint32_t(CC_THISCALL *SurfaceBltFn)(GfxSurface *self, void *dst, GfxSurface *src, void *srcRect, uint32_t flags, void *fx);
 
 /* the error the D3D path treats as "skip the landscape" (the value of the original's cmp at 0x18C2319A) */
 constexpr uint32_t kLandscapeSkipHr = 0x887601C2u;
 
 /* arithmetic right shift by 16 of the low 32 bits of an imul, as the original's imul/sar pairs */
 inline int32_t Sar16(int32_t v) { return v >> 16; }
-inline int32_t Imul(int32_t a, int32_t b) { return (int32_t)((uint32_t)a * (uint32_t)b); }
 inline int32_t Abs32(int32_t v) { return v < 0 ? (int32_t)(0u - (uint32_t)v) : v; }
 
 inline int32_t &Global32(uintptr_t addr) { return GAME_VAR(int32_t, addr); }
+
+/* thiscall, three stack arguments, callee cleans; the landscape surface wrapper's slot 7 (+0x1C), called at 0x18C23546 */
+typedef uint32_t(CC_THISCALL *SurfaceCall3Fn)(GfxSurface *self, void *a1, void *a2, uint32_t a3);
 
 } // namespace
 
@@ -41,13 +42,13 @@ inline int32_t &Global32(uintptr_t addr) { return GAME_VAR(int32_t, addr); }
  * The prologue of 0x18C230F0. Returns false when the function returns false at once; returns true when it returns
  * true at once (enterBody false), or when the body must run (enterBody true).
  */
-bool S4R_GfxLandscapePrologue(bool &enterBody)
+bool Draw::Prologue(bool &enterBody)
 {
     enterBody = false;
 
     /* 0x18C230F6..0x18C23101 */
-    GAME_VAR(int32_t, 0x18CA07F8) = LayerMapSize();
-    GAME_VAR(uint8_t, 0x18C3A504) = 1;
+    MapStride() = LayerMapSize();
+    DrawOk() = 1;
     if (LayerCells() == 0)
         return true; /* 0x18C2311B: mov al,1; ret */
 
@@ -55,20 +56,20 @@ bool S4R_GfxLandscapePrologue(bool &enterBody)
     uint8_t mode = GAME_VAR(uint8_t, 0x18C38FCC);
     GAME_VAR(uint32_t, 0x18C3A514) = (mode & 4) ? 0x3B000000u : 0x3B800000u;
 
-    uint8_t *device = reinterpret_cast<uint8_t *>(GfxDevice::Current());
+    GfxDevice *device = GfxDevice::Current();
 
     if (mode & 1) {
         /* 0x18C23177..0x18C2319F: Direct3D path */
-        if (device == NULL || device[0x6F5] == 0)
+        if (device == NULL || device->initFlag6F5 == 0)
             return false; /* 0x18C2355B */
-        void *landscapeSurface = *(void **)(device + 0x38);
+        GfxSurface *landscapeSurface = device->landscapeSurface;
         uint32_t hr = ((SurfaceRetFn)VTableOf(landscapeSurface)[8 / 4])(landscapeSurface);
         if (hr == kLandscapeSkipHr)
             return false; /* 0x18C2355B */
     } else {
         /* 0x18C2314E..0x18C2316A: software path */
         GAME_VAR(uint32_t, 0x18C3A514) = 0;
-        if (device == NULL || device[0x6F4] == 0)
+        if (device == NULL || device->initFlag6F4 == 0)
             return false; /* 0x18C2316A: pops, xor al,al */
     }
 
@@ -79,19 +80,16 @@ bool S4R_GfxLandscapePrologue(bool &enterBody)
 
 /*
  * Batch 2: the view setup, 0x18C231A5..0x18C234EE. arg2 is the original's [esp+0x108].
- * Returns kLandscapeViewReturnTrue when the original returns 1 at 0x18C23490; kLandscapeViewDispatch when it falls
+ * Returns kViewReturnTrue when the original returns 1 at 0x18C23490; kViewDispatch when it falls
  * through to the dispatch at 0x18C234EE (the Direct3D path at 0x18C23620 or the software draw at 0x18C23529).
  */
-constexpr int kLandscapeViewDispatch = 0;
-constexpr int kLandscapeViewReturnTrue = 1;
-
-int S4R_GfxLandscapeView(uint32_t arg2, LandscapeDrawFrame &f)
+int Draw::SetupView(uint32_t arg2, ViewFrame &f)
 {
     /* 0x18C231A5..0x18C231F6: the view scale and the y/x offsets */
     uint8_t *device = reinterpret_cast<uint8_t *>(GfxDevice::Current());
     int32_t H = RenderConfig().width - Global32(0x18C39028);   /* ebp: clip height minus view y */
     int32_t W = Global32(0x18C38FF8);                          /* ebx: the viewport width */
-    GAME_VAR(uint32_t, 0x18CA11D8) = *(uint32_t *)device;      /* the first dword of the device object */
+    VertexEnd() = *(uint32_t *)device;      /* the first dword of the device object */
 
     f.scaleX = (int32_t)((((uint32_t)H << 14) + (uint32_t)W) << 2) / W;   /* idiv: cdq, idiv ebx */
     int32_t offX = Global32(0x18C38FFC);                       /* esi = ecx */
@@ -106,7 +104,7 @@ int S4R_GfxLandscapeView(uint32_t arg2, LandscapeDrawFrame &f)
     int32_t rowsEnd = quot + arg + 2;                          /* ecx */
     f.colStart = -(W / 2);
     f.rowStart = W / 2;
-    int32_t stride = GAME_VAR(int32_t, 0x18CA07F8);
+    int32_t stride = MapStride();
 
     /* 0x18C23241..0x18C23266: the row end is pulled back by one fifth of a table byte when it is inside the stride */
     if (rowsEnd + 3 < stride && rowsEnd > 0) {
@@ -207,16 +205,16 @@ int S4R_GfxLandscapeView(uint32_t arg2, LandscapeDrawFrame &f)
         flag2f = (dstLeft == 0 && dstRight == fullW) ? 1 : 0;
         bool al = (dstTop == 0 && dstBottom == screenH);
         if (flag2f && al)
-            return kLandscapeViewReturnTrue;
+            return kViewReturnTrue;
 
         /* 0x18C2349D..0x18C234EA: the self-blit moves the valid part of the previous frame */
         if (LayerFullRedraw() == 0) {
-            void *device2 = *(void **)(reinterpret_cast<uint8_t *>(GfxDevice::Current()) + 0x38);
+            GfxSurface *surface = GfxDevice::Current()->landscapeSurface;
             f.dst[0] = dstLeft;
             f.dst[1] = dstTop;
             f.dst[2] = dstRight;
             f.dst[3] = dstBottom;
-            uint32_t hr = ((SurfaceBltFn)VTableOf(device2)[0x14 / 4])(device2, f.dst, device2, f.src, 0, NULL);
+            uint32_t hr = ((SurfaceBltFn)VTableOf(surface)[0x14 / 4])(surface, f.dst, surface, f.src, 0, NULL);
             if (hr != 0) {
                 ReportError(hr, reinterpret_cast<const char *>(uintptr_t(0x18C3A5EC)));
                 dstLeft = dstTop = dstRight = dstBottom = -1;
@@ -236,9 +234,44 @@ int S4R_GfxLandscapeView(uint32_t arg2, LandscapeDrawFrame &f)
     GAME_VAR(int32_t, 0x18CA11C8) = Global32(0x18C3901C);
     GAME_VAR(int32_t, 0x18C983E0) = Global32(0x18C39020);
 
-    /* the dispatch at 0x18C2351B (0x18C38FCC bit 0 picks the Direct3D draw, batch 3) */
+    /* the dispatch at 0x18C2351B (0x18C38FCC bit 0 picks the Direct3D draw) */
     f.flag2f = flag2f;
-    return kLandscapeViewDispatch;
+    return kViewDispatch;
 }
 
-} // namespace engine::gfxengine
+/* 0x18C230F0 (rebuilt as a whole). arg1 is [P+0x104], arg2 is [P+0x108] */
+bool Draw::Run(uint32_t arg1, uint32_t arg2)
+{
+    /* 0x18C230F0..0x18C231A5: the prologue; a false or early true returns the value of the original */
+    bool enterBody = false;
+    bool early = Prologue(enterBody);
+    if (!enterBody)
+        return early;
+
+    /* 0x18C231A5..0x18C234EE: the view setup, which ends at the dispatch */
+    ViewFrame f = {};
+    if (SetupView(arg2, f) == kViewReturnTrue)
+        return true;                                       /* 0x18C23490: mov al,1 */
+
+    Body draw;
+    draw.State().Load(f, arg1, arg2, LayerCells());
+
+    /* 0x18C2351B: bit 0 of the mode byte picks the Direct3D entry of the body (0x18C23620) */
+    if ((LandscapeHwBit()) != 0)
+        return draw.Run(0x18C23620u);
+
+    /* 0x18C23529..0x18C2354B: the non-Direct3D path calls the landscape surface (slot 7, +0x1C) with the out-pointers
+     * [P+0xFC] and [P+0xF0] and the flag 1. Pushes: 1, &[P+0xF0], &[P+0xFC] (the last one is the first argument). */
+    GfxSurface *surface = GfxDevice::Current()->landscapeSurface;
+    uint32_t *S = draw.State().S;
+    uint32_t hr = ((SurfaceCall3Fn)VTableOf(surface)[0x1C / 4])(surface, &S[0xFC / 4], &S[0xF0 / 4], 1u);
+    if (hr != 0) {
+        ReportError(hr, reinterpret_cast<const char *>(uintptr_t(0x18C3A5C0)));   /* 0x18C2354D */
+        return false;                                       /* 0x18C2355B */
+    }
+
+    /* 0x18C23568: the body, the non-Direct3D entry (the grid setter first) */
+    return draw.Run(0x18C23568u);
+}
+
+} // namespace engine::gfxengine::landscape

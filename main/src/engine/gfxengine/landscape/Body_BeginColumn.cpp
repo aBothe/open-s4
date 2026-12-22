@@ -1,66 +1,33 @@
 /*
- * GfxLandscapeBody.cpp - the body of the landscape draw function of GfxEngine.dll, from 0x18C23568 (the non-Direct3D
- * path, after the surface call) and 0x18C23620 (the Direct3D path, after BeginScene). The blocks from 0x18C235D7 to
- * 0x18C23ADB are here; the blocks from 0x18C23ADB to the final ret are the range files (GfxLandscapeRange*.cpp), run by
- * the dispatcher (GfxLandscapeRun.cpp).
+ * Body_BeginColumn.cpp - Body::BeginColumn, [0x18C23568, 0x18C23ADB) of GfxEngine.dll: the entry of the body (0x18C23568,
+ * the non-Direct3D path after the surface call, or 0x18C23620, the Direct3D path with BeginScene), the start of a
+ * column and its first corner tile. The other blocks of the body are in the other Body_*.cpp files.
  *
  * Stack model: S[N / 4] is [esp+N] of the landscape draw function after its prologue (P). The prologue pushes four
  * registers and does `sub esp,0xF0`, so P is the stack pointer of the body, and the caller's arguments are at
  * [P+0x104] (arg1) and [P+0x108] (arg2). The surface call of the non-Direct3D path writes [P+0xF0] and [P+0xFC] as
  * out-pointers (0x18C23529..0x18C23546); the grid setter takes them as mode and flags.
  *
- * No recursion: BodyCore runs one block and returns the address of the next block (0x18C23ADB or a re-entry in this
- * file). Everything the next block needs goes back into the LandscapeBodyState, which the dispatcher keeps.
+ * No recursion: BeginColumn runs one block and returns the address of the next block (0x18C23ADB or a re-entry in this
+ * file). Everything the next block needs goes back into the BodyState, which Body keeps.
  *
  * Labels: each `L18Cxxxxx:` is the original address of the first instruction of that block; the gotos are the
  * original jumps. All variables are declared at the top, so no goto jumps over an initialisation.
- *
- * Owner: none of the classes of the rebuild (a function of GfxEngine's own globals); a free function in the engine namespace.
  */
 #include "engine/gfxengine/GfxEngineGlobals.hpp"
 #include "engine/gfxengine/GfxDevice.hpp"
-#include "engine/gfxengine/LandscapeBodyRanges.hpp"
+#include "engine/gfxengine/landscape/Body.hpp"
+#include "engine/gfxengine/landscape/BodyMath.hpp"
+#include "engine/gfxengine/landscape/Globals.hpp"
+#include "engine/gfxengine/landscape/Grid.hpp"
 
-namespace engine::gfxengine {
+namespace engine::gfxengine::landscape {
 
 /* stdcall, this only: IDirect3DDevice7::BeginScene through the device's object (device +0x14, slot 5) */
 typedef uint32_t(CC_STDCALL *BeginSceneFn)(void *self);
 
-inline void **VTableOf(void *obj) { return *(void ***)obj; }
-
-/* the 32-bit low part of an imul, as the original computes it */
-static inline int32_t Imul(int32_t a, int32_t b) { return (int32_t)((uint32_t)a * (uint32_t)b); }
-
-/* fistp with the default rounding (round to nearest, ties to even), as the original's x87 store does */
-static inline int64_t RoundHalfEven(double x)
-{
-    double f = x < 0 ? -(double)(int64_t)(-x) : (double)(int64_t)x;   /* truncate toward zero */
-    double d = x - f;
-    int64_t r = (int64_t)f;
-    if (d > 0.5 || (d == 0.5 && (r & 1)))
-        r += (x < 0) ? -1 : 1;
-    else if (d < -0.5 || (d == -0.5 && (r & 1)))
-        r += (x < 0) ? -1 : 1;
-    return r;
-}
-
-/* a byte of a tile record: edi holds the record's address (a 32-bit pointer in the original) */
-static inline uint8_t TileByte(int32_t record, int offset)
-{
-    return ((const uint8_t *)(uintptr_t)(uint32_t)record)[offset];
-}
-
-/* the original's `and eax,0x80000007` with its fix-up for a negative result: the value of v modulo 8 in -7..7 */
-static inline int32_t Mod8Fixup(int32_t v)
-{
-    uint32_t t = (uint32_t)v & 0x80000007u;
-    if ((int32_t)t < 0)
-        t = ((t - 1u) | 0xFFFFFFF8u) + 1u;
-    return (int32_t)t;
-}
-
 /* leaves the body at addr: the registers and flags go back into the state; the dispatcher runs the block at addr */
-static uint32_t SaveNext(LandscapeBodyState &st, uint32_t addr, int32_t eax, int32_t ebx, int32_t ecx, int32_t edx,
+static uint32_t SaveNext(BodyState &st, uint32_t addr, int32_t eax, int32_t ebx, int32_t ecx, int32_t edx,
                          int32_t ebp, int32_t edi, int32_t esi, uint8_t cl, uint8_t al, uint8_t dl)
 {
     st.eax = eax; st.ebx = ebx; st.ecx = ecx; st.edx = edx; st.ebp = ebp; st.edi = edi; st.esi = esi;
@@ -69,7 +36,7 @@ static uint32_t SaveNext(LandscapeBodyState &st, uint32_t addr, int32_t eax, int
 }
 
 /* the draw returns result: the dispatcher stops at 0 */
-static uint32_t Finish(LandscapeBodyState &st, bool result)
+static uint32_t Finish(BodyState &st, bool result)
 {
     st.result = result;
     return 0;
@@ -79,8 +46,9 @@ static uint32_t Finish(LandscapeBodyState &st, bool result)
 
 /* one run of the body from entry (0x18C23568, 0x18C23620, 0x18C23590, 0x18C235D7), returns the next block's address
  * (0 when the draw has returned, with st.result). The stack and the registers are in st. */
-uint32_t S4R_GfxLandscapeBodyStep(uint32_t entry, LandscapeBodyState &st)
+uint32_t Body::BeginColumn(uint32_t entry)
 {
+    BodyState &st = state_;
     uint32_t *S = st.S;
     uint8_t *B = reinterpret_cast<uint8_t *>(S); /* byte view of the stack: [esp+0x13], [esp+0x2F], [esp+0x1B] */
     const uint32_t arg2 = S[0x108 / 4];
@@ -99,7 +67,7 @@ uint32_t S4R_GfxLandscapeBodyStep(uint32_t entry, LandscapeBodyState &st)
         goto L18C23765;
 
     /* 0x18C23568..0x18C2358D: the grid setter gets (mode, clip width + 1, clip height + 1, flags) */
-    S4R_GfxSetLandscapeGrid(S[0xF0 / 4], (int32_t)RenderConfig().width + 1,
+    Grid::Set(S[0xF0 / 4], (int32_t)RenderConfig().width + 1,
                             (int32_t)RenderConfig().height + 1, S[0xFC / 4]);
     goto L18C23590;
 
@@ -131,7 +99,7 @@ L18C23590:
     ebp = GAME_VAR(int32_t, 0x18C39028);
     edx = GAME_VAR(int32_t, 0x18C3901C);
     eax = (int32_t)S[0xD0 / 4];
-    esi = GAME_VAR(int32_t, 0x18CA11D8);
+    esi = VertexEndSigned();
     ebx = (int32_t)GAME_VAR(int32_t, 0x18C38FF8) >> 16;   /* 0x18C235A9 sar ebx,16 */
     ebp = ebp - ebx;
     ebx = (int32_t)arg2;                                   /* 0x18C235AE */
@@ -163,7 +131,7 @@ L18C235D7:
         goto L18C2368C;
     edi = edi + (int32_t)S[0xA0 / 4];
     S[0x38 / 4] = (uint32_t)edi;
-    return HANDOFF(0x18C254BF);                     /* 0x18C2361B jmp: the row epilogue (range C3) */
+    return HANDOFF(0x18C254BF);                     /* 0x18C2361B jmp: the row epilogue (EmitSecondTriangle) */
 
 L18C2368C:
     /* 0x18C2368C..0x18C236EF: the rows of the clip, the column limit and the first table lookup of ebx */
@@ -264,11 +232,11 @@ L18C23772:
 L18C23781:
     /* 0x18C23781..0x18C2378D: the flag at 0x18CA11F1 is cl, inverted when ebx is negative */
     if (ebx >= 0) {
-        GAME_VAR(uint8_t, 0x18CA11F1) = cl;
+        OddColumn() = cl;
     } else {
-        GAME_VAR(uint8_t, 0x18CA11F1) = cl;
+        OddColumn() = cl;
         cl = (cl == 0) ? 1 : 0;
-        GAME_VAR(uint8_t, 0x18CA11F1) = cl;
+        OddColumn() = cl;
     }
 
     /* 0x18C23796..0x18C237B5: the value saved at [esp+0x9C] is zero below the row limit */
@@ -286,7 +254,7 @@ L18C23781:
     eax = eax + ebp;
     eax = eax + edx + 1;
     S[0x88 / 4] = (uint32_t)eax;
-    eax = Imul(ebx, GAME_VAR(int32_t, 0x18CA07F8));
+    eax = Imul(ebx, MapStride());
     eax = eax + ebp;
     eax = eax + edx;
     edx = 0;
@@ -336,7 +304,7 @@ L18C23781:
             ecx = ecx + eax;
             S[0x48 / 4] = (uint32_t)ecx;
         }
-        cl = GAME_VAR(uint8_t, 0x18CA11F1);                /* 0x18C23889 */
+        cl = OddColumn();                /* 0x18C23889 */
     }
 
     /* 0x18C2388F..0x18C238B1: the column parity bit xor the row flag, and |ebx| & 7 (signed fix-up) */
@@ -370,7 +338,7 @@ L18C23781:
     }
 
     /* 0x18C23931..0x18C2394E: dl = 0 <= ebx < stride (before the increment); ebx is incremented and saved */
-    ecx = GAME_VAR(int32_t, 0x18CA07F8);
+    ecx = MapStride();
     dl = (ebx >= 0 && ebx < ecx) ? 1 : 0;
     ebx = ebx + 1;
     S[0xF8 / 4] = (uint32_t)ebx;
@@ -460,15 +428,15 @@ L18C23AA1:
         GAME_VAR(int32_t, 0x18CA11F8) = 0xF;
 
     /* 0x18C23ABD..0x18C23ACF: the tile pointer advances by one row of the stride; the flag at [esp+0x13] picks the path */
-    eax = GAME_VAR(int32_t, 0x18CA07F8) << 2;
+    eax = MapStride() << 2;
     S[0x14 / 4] = (uint32_t)eax;
     edi = edi + eax;
     S[0x70 / 4] = (uint32_t)edi;
     if (B[0x13] == 0)
         return HANDOFF(0x18C23BC9);                 /* 0x18C23AD5 je */
 
-    /* 0x18C23ADB: the path with the flag at [esp+0x1B] starts the range A blocks */
+    /* 0x18C23ADB: the path with the flag at [esp+0x1B] starts the SampleCorners blocks */
     return HANDOFF(0x18C23ADB);
 }
 
-} // namespace engine::gfxengine
+} // namespace engine::gfxengine::landscape

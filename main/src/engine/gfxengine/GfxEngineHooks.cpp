@@ -11,11 +11,10 @@
 #include "engine/gfxengine/GfxEngineGlobals.hpp"
 #include "engine/gfxengine/GfxDevice.hpp"
 #include "engine/gfxengine/RebuiltGfxEngine.hpp"
+#include "engine/gfxengine/landscape/Draw.hpp"
+#include "engine/gfxengine/landscape/Grid.hpp"
 
 namespace engine::gfxengine {
-
-/* the rebuilt landscape draw (GfxLandscapeDrawTop.cpp), hooked at 0x18C230F0 */
-bool S4R_GfxLandscapeDraw(uint32_t arg1, uint32_t arg2);
 
 namespace {
 
@@ -57,8 +56,8 @@ bool CC_THISCALL HookInitCommon(GfxDevice *self)
 bool CC_STDCALL HookIsGuiMode(IGfxEngine *self) { return RebuiltGfxEngine::From(self)->IsGuiMode(); }
 int CC_STDCALL HookGetGfxMode(IGfxEngine *self) { return RebuiltGfxEngine::From(self)->GetGfxMode(); }
 
-/* 0x18C230F0: the landscape draw, cdecl, two stack arguments (GfxLandscapeDrawTop.cpp) */
-bool CC_CDECL HookLandscapeDraw(uint32_t arg1, uint32_t arg2) { return engine::gfxengine::S4R_GfxLandscapeDraw(arg1, arg2); }
+/* 0x18C230F0: the landscape draw, cdecl, two stack arguments (landscape/Draw.cpp) */
+bool CC_CDECL HookLandscapeDraw(uint32_t arg1, uint32_t arg2) { return landscape::Draw::Run(arg1, arg2); }
 int CC_STDCALL HookGetOutputWidth(IGfxEngine *self) { return RebuiltGfxEngine::From(self)->GetOutputWidth(); }
 int CC_STDCALL HookGetOutputHeight(IGfxEngine *self) { return RebuiltGfxEngine::From(self)->GetOutputHeight(); }
 bool CC_STDCALL HookIsGfxEngineRebuilded(IGfxEngine *self) { return RebuiltGfxEngine::From(self)->IsGfxEngineRebuilded(); }
@@ -127,7 +126,7 @@ bool CC_STDCALL HookShowFrame(IGfxEngine *self)
 /* 0x18C2E89A: cdecl, four stack arguments (the thunk keeps the binary's convention) */
 void CC_CDECL HookLandscapeGridSet(uint32_t mode, int32_t columnsPlusOne, int32_t rowsPlusOne, uint32_t flags)
 {
-    S4R_GfxSetLandscapeGrid(mode, columnsPlusOne, rowsPlusOne, flags);
+    landscape::Grid::Set(mode, columnsPlusOne, rowsPlusOne, flags);
 }
 bool CC_STDCALL HookIsCursorVisible(IGfxEngine *self) { return RebuiltGfxEngine::From(self)->IsCursorVisible(); }
 bool CC_STDCALL HookIsCursorFixed(IGfxEngine *self) { return RebuiltGfxEngine::From(self)->IsCursorFixed(); }

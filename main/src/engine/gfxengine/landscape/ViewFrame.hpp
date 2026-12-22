@@ -1,15 +1,15 @@
 /*
- * LandscapeDrawFrame.hpp - the locals of the landscape draw function (0x18C230F0) that the code after the view setup
+ * ViewFrame.hpp - the locals of the landscape draw function (0x18C230F0) that the code after the view setup
  * reads. The comments give the original's stack slot (esp+N after the prologue, before its pushes).
  */
-#ifndef S4R_ENGINE_GFXENGINE_LANDSCAPEDRAWFRAME_HPP
-#define S4R_ENGINE_GFXENGINE_LANDSCAPEDRAWFRAME_HPP
+#ifndef S4R_ENGINE_GFXENGINE_LANDSCAPE_VIEWFRAME_HPP
+#define S4R_ENGINE_GFXENGINE_LANDSCAPE_VIEWFRAME_HPP
 
 #include "msvc6.h"
 
-namespace engine::gfxengine {
+namespace engine::gfxengine::landscape {
 
-struct LandscapeDrawFrame {
+struct ViewFrame {
     int32_t scaleX;      /* esp+0xE4: ((H << 14) + W) << 2) / W, the x step of the view (H = clip height - view y) */
     int32_t offsetX;     /* esp+0xA0: the viewport x offset (0x18C38FFC) */
     int32_t offsetY;     /* esp+0x38: the negated y offset ((view y << 16) + offsetX, negated) */
@@ -22,6 +22,6 @@ struct LandscapeDrawFrame {
     uint8_t flag2f;      /* esp+0x2F: the first-column flag the body's tile tests read (0x18C2345C..0x18C2347E) */
 };
 
-} // namespace engine::gfxengine
+} // namespace engine::gfxengine::landscape
 
 #endif

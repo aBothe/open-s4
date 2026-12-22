@@ -1,21 +1,21 @@
 /*
- * GfxLandscapeRangeC2.cpp - the landscape draw body blocks of range C2, 0x18C2492B..0x18C24C21 (see LandscapeBodyRanges.hpp).
+ * Body_SelectSecondTexture.cpp - the landscape draw body blocks of SelectSecondTexture, 0x18C2492B..0x18C24C21 (see Body.hpp).
  *
- * Entry: 0x18C2492B (the fall-through from range C1). Every other label of the range is also accepted as an entry, so the
+ * Entry: 0x18C2492B (the fall-through from EmitFirstTriangle). Every other label of the range is also accepted as an entry, so the
  * dispatcher can start at any jump target of the range; any other address is not an entry and ends the draw.
  *
  * Exits: a jump or a fall-through that leaves the range returns its target address (0x18C25300, 0x18C24FEE, 0x18C24FEA,
  * 0x18C24D43, 0x18C24C2B, 0x18C24C91, 0x18C24D39, 0x18C24C21). The registers and the stack are written back to the state.
  *
- * Stack model: S[N / 4] is [esp+N] of the landscape draw body (see GfxLandscapeBody.cpp). Pushed call arguments are
+ * Stack model: S[N / 4] is [esp+N] of the landscape draw body (see Body_BeginColumn.cpp). Pushed call arguments are
  * modelled as the addresses they were computed from (the body's own stack slots), so the callees write into the state.
  *
  * Calls:
- *   S4R_GfxLandscapeTile27AE0(device, index): `mov ecx,[0x18C664F4]; push eax; call 0x18C27AE0`. Thiscall with one stack
- *     argument; the callee ends with `ret 4`, so the caller does not pop. Verified from the callee's own ret (GfxLandscapeTile27AE0.cpp).
+ *   TextureBatch::SelectSecond(device, index): `mov ecx,[0x18C664F4]; push eax; call 0x18C27AE0`. Thiscall with one stack
+ *     argument; the callee ends with `ret 4`, so the caller does not pop. Verified from the callee's own ret (TextureBatch_Second.cpp).
  *     Called with index in eax (0x18C249E6) or the constant 0x1D (0x18C24A3F); the device is the dword at 0x18C664F4.
- *   S4R_GfxLandscapeTileBE80(p1, p2, p3, p4, sel, out): cdecl with six stack arguments; the caller pops 0x18 (`add esp,0x18`
- *     at 0x18C24BB6). Verified from the callee's own ret (GfxLandscapeTileBE80.cpp) and from the pushes at 0x18C24B91..0x18C24BAC:
+ *   TileTriple::Resolve(p1, p2, p3, p4, sel, out): cdecl with six stack arguments; the caller pops 0x18 (`add esp,0x18`
+ *     at 0x18C24BB6). Verified from the callee's own ret (TileTriple.cpp) and from the pushes at 0x18C24B91..0x18C24BAC:
  *       p1 = &[esp+0x30], p2 = &[esp+0x3C], p3 = &[esp+0x6C], p4 = &byte 0x18CA11F0, sel = 1, out = &[esp+0x24].
  *     The pointer values were derived from the esp offsets of each push (the lea forms are computed between pushes).
  *
@@ -30,29 +30,16 @@
  * as the hardware does. On the exit the state's cl, al and dl are set to the low bytes of ecx, eax and edx.
  *
  * Labels: each `L18Cxxxxx:` is the original address of the first instruction of that block.
- *
- * Owner: none of the classes of the rebuild (a function of GfxEngine's own globals); a free function in the engine namespace.
  */
 #include "engine/gfxengine/GfxEngineGlobals.hpp"
 #include "engine/gfxengine/GfxDevice.hpp"
-#include "engine/gfxengine/LandscapeBodyRanges.hpp"
+#include "engine/gfxengine/landscape/Body.hpp"
+#include "engine/gfxengine/landscape/BodyMath.hpp"
+#include "engine/gfxengine/landscape/Globals.hpp"
+#include "engine/gfxengine/landscape/TextureBatch.hpp"
+#include "engine/gfxengine/landscape/TileTriple.hpp"
 
-namespace engine::gfxengine {
-
-/* the two callees of this range (their definitions are in GfxLandscapeTile27AE0.cpp and GfxLandscapeTileBE80.cpp) */
-void S4R_GfxLandscapeTile27AE0(uint8_t *device, uint32_t index);
-uint32_t S4R_GfxLandscapeTileBE80(int32_t *p1, int32_t *p2, int32_t *p3, uint8_t *p4, uint32_t sel, uint32_t *out);
-
-namespace {
-
-/* a 32-bit add and subtract with wrap-around, as the original's add and sub */
-inline int32_t Add32(int32_t a, int32_t b) { return (int32_t)((uint32_t)a + (uint32_t)b); }
-inline int32_t Sub32(int32_t a, int32_t b) { return (int32_t)((uint32_t)a - (uint32_t)b); }
-
-/* a `mov r8, byte` into the low byte of a 32-bit register: the upper 24 bits are kept */
-inline int32_t SetLow8(int32_t reg, uint8_t v) { return (int32_t)(((uint32_t)reg & 0xFFFFFF00u) | (uint32_t)v); }
-
-} // namespace
+namespace engine::gfxengine::landscape {
 
 /* the state write-back before a return to the dispatcher (the byte flags are the low bytes of their registers) */
 #define RANGE_C2_EXIT(target)                                                      \
@@ -63,8 +50,9 @@ inline int32_t SetLow8(int32_t reg, uint8_t v) { return (int32_t)(((uint32_t)reg
         return (uint32_t)(target);                                                 \
     } while (0)
 
-uint32_t S4R_LandscapeRangeC2(uint32_t addr, LandscapeBodyState &st)
+uint32_t Body::SelectSecondTexture(uint32_t addr)
 {
+    BodyState &st = state_;
     uint32_t *S = st.S;
     int32_t eax = st.eax, ebx = st.ebx, ecx = st.ecx, edx = st.edx;
     int32_t ebp = st.ebp, edi = st.edi, esi = st.esi;
@@ -93,26 +81,26 @@ uint32_t S4R_LandscapeRangeC2(uint32_t addr, LandscapeBodyState &st)
 
 L18C2492B:
     /* 0x18C2492B..0x18C2493E: esi = [0x18CA11D8] + 0x20, stored back as the new cursor; edi = [esp+0x3C]; eax = [esp+0x6C] */
-    esi = GAME_VAR(int32_t, 0x18CA11D8u);
+    esi = VertexEndSigned();
     edi = (int32_t)S[0x3C / 4];
     eax = (int32_t)S[0x6C / 4];
     esi = Add32(esi, 0x20);
     /* 0x18C2493C: fstp st(0), the x87 stack pop, has no value to keep */
-    GAME_VAR(int32_t, 0x18CA11D8u) = esi;
+    VertexEndSigned() = esi;
 
 L18C24944:
-    /* 0x18C24944..0x18C2494A: edx = [esp+0x8C] (the entry of range C1, jmp at 0x18C24929) */
+    /* 0x18C24944..0x18C2494A: edx = [esp+0x8C] (the entry of EmitFirstTriangle, jmp at 0x18C24929) */
     edx = (int32_t)S[0x8C / 4];
 
 L18C2494B:
-    /* 0x18C2494B..0x18C24952: ecx = [esp+0x88] - 1 (the entry of range B, je at 0x18C23F3A and jg at 0x18C23F51) */
+    /* 0x18C2494B..0x18C24952: ecx = [esp+0x88] - 1 (the entry of SelectFirstTexture, je at 0x18C23F3A and jg at 0x18C23F51) */
     ecx = (int32_t)S[0x88 / 4];
     ecx = Sub32(ecx, 1);
 
     /* 0x18C24953..0x18C24961: when [esp+0x4C] equals ecx, the flag at 0x18CA11F1 is tested; a set flag leaves the draw path */
     if ((int32_t)S[0x4C / 4] != ecx)
         goto L18C24967;
-    ecx = SetLow8(ecx, GAME_VAR(uint8_t, 0x18CA11F1u));
+    ecx = SetLow8(ecx, OddColumn());
     if ((uint8_t)ecx != 0)
         RANGE_C2_EXIT(0x18C25300u);
 
@@ -142,7 +130,7 @@ L18C24995:
     edx = (int32_t)((uint32_t)ecx * 5u);
     ecx = (int32_t)((uint32_t)ecx + (uint32_t)edx * 2u);
     ecx = (int32_t)((uint32_t)ecx << 1);
-    GAME_VAR(int32_t, 0x18CA11D4u) = ecx;
+    TextureSlotBias() = ecx;
 
     /* 0x18C249C7..0x18C249DB: ecx = [esp+0x30]; when ecx == eax and eax == edi, the table byte at ecx+0x18C3398C decides */
     ecx = (int32_t)S[0x30 / 4];
@@ -157,7 +145,7 @@ L18C24995:
     /* 0x18C249DD..0x18C249EB: the tile update of index eax on the device at 0x18C664F4 (ret 4 callee, no pop) */
     eax = ecx;
     ecx = (int32_t)(uint32_t)(uintptr_t)GfxDevice::Current();
-    S4R_GfxLandscapeTile27AE0((uint8_t *)(uintptr_t)(uint32_t)ecx, (uint32_t)eax);
+    TextureBatch::SelectSecond((uint8_t *)(uintptr_t)(uint32_t)ecx, (uint32_t)eax);
     RANGE_C2_EXIT(0x18C24FEEu);
 
 L18C249F0:
@@ -184,7 +172,7 @@ L18C249F0:
 
     /* 0x18C24A37..0x18C24A44: the tile update of index 0x1D on the device at 0x18C664F4 */
     ecx = (int32_t)(uint32_t)(uintptr_t)GfxDevice::Current();
-    S4R_GfxLandscapeTile27AE0((uint8_t *)(uintptr_t)(uint32_t)ecx, 0x1Du);
+    TextureBatch::SelectSecond((uint8_t *)(uintptr_t)(uint32_t)ecx, 0x1Du);
     RANGE_C2_EXIT(0x18C24FEAu);
 
 L18C24A49:
@@ -293,7 +281,7 @@ L18C24B3A:
 L18C24B91:
     /* 0x18C24B91..0x18C24BAC: the cdecl call of BE80 with its six arguments, pushed last to first:
      * p1 = &[esp+0x30], p2 = &[esp+0x3C], p3 = &[esp+0x6C], p4 = &byte 0x18CA11F0, sel = 1, out = &[esp+0x24] */
-    callRet = S4R_GfxLandscapeTileBE80(reinterpret_cast<int32_t *>(&S[0x30 / 4]),
+    callRet = TileTriple::Resolve(reinterpret_cast<int32_t *>(&S[0x30 / 4]),
                                        reinterpret_cast<int32_t *>(&S[0x3C / 4]),
                                        reinterpret_cast<int32_t *>(&S[0x6C / 4]),
                                        reinterpret_cast<uint8_t *>(uintptr_t(0x18CA11F0u)),
@@ -333,7 +321,7 @@ L18C24B91:
     ecx = (int32_t)((uint32_t)ecx + (uint32_t)ecx * 8u);
     ecx = (int32_t)((uint32_t)ecx << 4);
     ecx = (int32_t)((uint32_t)ecx + 0x18CA0910u);
-    /* 0x18C24C21: the next block (the start of range C3) */
+    /* 0x18C24C21: the next block (the start of EmitSecondTriangle) */
     RANGE_C2_EXIT(0x18C24C21u);
 
 L18C24ACF:
@@ -349,4 +337,4 @@ L18C24ACF:
 
 #undef RANGE_C2_EXIT
 
-} // namespace engine::gfxengine
+} // namespace engine::gfxengine::landscape

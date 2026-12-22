@@ -1,7 +1,7 @@
 /*
- * GfxLandscapeRangeC1.cpp - the landscape draw body blocks of range C1, 0x18C24203..0x18C2492B (see LandscapeBodyRanges.hpp).
+ * Body_EmitFirstTriangle.cpp - the landscape draw body blocks of EmitFirstTriangle, 0x18C24203..0x18C2492B (see Body.hpp).
  *
- * Entry: the dispatcher calls S4R_LandscapeRangeC1 with the address of a block head of this range; the switch below
+ * Entry: the dispatcher calls Body::EmitFirstTriangle with the address of a block head of this range; the switch below
  * jumps to that label. Every label is the original address of the first instruction of its block (L18Cxxxxx). All
  * locals are declared at the top, so no goto jumps over an initialisation.
  *
@@ -14,8 +14,8 @@
  * [esp+0x30] before its `add esp,0x14`, which is S[0x1C / 4].
  *
  * Calls:
- *   0x18C2E8CB  S4R_GfxLandscapeTriangleE8CB: cdecl, five stack arguments, the caller pops (add esp,0x14 after each call);
- *               the convention is from its own prologue and its ret (see GfxLandscapeTriangleE8CB.cpp).
+ *   0x18C2E8CB  SoftwareTriangle::Draw: cdecl, five stack arguments, the caller pops (add esp,0x14 after each call);
+ *               the convention is from its own prologue and its ret (see SoftwareTriangle.cpp).
  *   [obj+0x64]  (object at [edi+0x14], and the object at [edi+eax*4+0x48] for the tail block): a COM method called with
  *               this and five more dwords pushed, no add esp after the call: stdcall (inferred from the call sites only).
  *   [obj+0x44]  a COM method called with this in ecx and no stack arguments: thiscall (inferred from the call site only).
@@ -35,21 +35,15 @@
 
 #include "engine/gfxengine/GfxEngineGlobals.hpp"
 #include "engine/gfxengine/GfxDevice.hpp"
-#include "engine/gfxengine/LandscapeTriangles.hpp"
-#include "engine/gfxengine/LandscapeBodyRanges.hpp"
+#include "engine/gfxengine/landscape/Triangles.hpp"
+#include "engine/gfxengine/landscape/Body.hpp"
+#include "engine/gfxengine/landscape/BodyMath.hpp"
+#include "engine/gfxengine/landscape/Globals.hpp"
+#include "engine/gfxengine/landscape/SoftwareTriangle.hpp"
 
-namespace engine::gfxengine {
-
-/* 0x18C2E8CB, cdecl, five stack arguments (GfxLandscapeTriangleE8CB.cpp) */
-void S4R_GfxLandscapeTriangleE8CB(uint32_t arg1, uint32_t arg2, uint32_t arg3, uint32_t arg4, uint32_t arg5);
+namespace engine::gfxengine::landscape {
 
 namespace {
-
-/* a byte of a tile record: edi holds the record's address (a 32-bit pointer in the original) */
-static inline uint8_t TileByte(int32_t record, int offset)
-{
-    return ((const uint8_t *)(uintptr_t)(uint32_t)record)[offset];
-}
 
 /* memory at a 32-bit address held in a register (the original's [reg+N]) */
 static inline uint32_t Rd32(uint32_t a) { return *(const uint32_t *)(uintptr_t)a; }
@@ -86,8 +80,9 @@ typedef uint32_t(CC_STDCALL *StdCall3Fn)(void *self, uint32_t a, uint32_t b);
 } // namespace
 
 /* the blocks of 0x18C24203..0x18C2492B. Returns the next block's address when a jump leaves the range. */
-uint32_t S4R_LandscapeRangeC1(uint32_t addr, LandscapeBodyState &st)
+uint32_t Body::EmitFirstTriangle(uint32_t addr)
 {
+    BodyState &st = state_;
     uint32_t *S = st.S;                                    /* S[N / 4] is [esp+N] */
     uint8_t *B = reinterpret_cast<uint8_t *>(st.S);        /* byte view of the stack: [esp+N] as a byte */
     int32_t eax = st.eax, ebx = st.ebx, ecx = st.ecx, edx = st.edx, ebp = st.ebp, edi = st.edi, esi = st.esi;
@@ -142,10 +137,10 @@ uint32_t S4R_LandscapeRangeC1(uint32_t addr, LandscapeBodyState &st)
 
 L18C24203:
     /* 0x18C24203..0x18C24224: the row of the tile at eax (byte [eax+2]) plus the view offset; compared with the limit */
-    edi = GAME_VAR(int32_t, 0x18CA11D4);
+    edi = TextureSlotBias();
     edx = (int32_t)TileByte(eax, 2);                       /* mov dl,[eax+2]; eax is the record address */
     eax = edx;                                             /* mov eax,edx (zero-extended) */
-    edx = GAME_VAR(int32_t, 0x18CA11CC);                   /* 0x18C24210 */
+    edx = TextureSlot();                   /* 0x18C24210 */
     eax = (int32_t)(U(eax) + U(edi));                      /* add eax,edi */
     edi = (int32_t)(uintptr_t)GfxDevice::Current();                   /* 0x18C24218: the pointer value, not the value at it */
     S[5] = U(eax);                                         /* 0x18C24220: mov [esp+0x14],eax */
@@ -169,10 +164,10 @@ L18C24248:
     edx = (int32_t)S[7];                                   /* mov edx,[esp+0x1c] */
     ecx = (int32_t)(U(esi) + 0x20u);                       /* lea ecx,[esi+0x20] */
     /* pushes 8, eax, ecx, esi, edx: arg1 = edx, arg2 = esi, arg3 = ecx, arg4 = eax, arg5 = 8 */
-    S4R_GfxLandscapeTriangleE8CB(U(edx), U(esi), U(ecx), U(eax), 8u);
+    SoftwareTriangle::Draw(U(edx), U(esi), U(ecx), U(eax), 8u);
     /* 0x18C2425F: mov eax,[esp+0x30] is read before add esp,0x14, so it is S[0x1C / 4] */
     eax = (int32_t)(S[7] + 0x60u);                         /* add eax,0x60 */
-    ecx = GAME_VAR(int32_t, 0x18CA11D8);                   /* 0x18C24263 */
+    ecx = VertexEndSigned();                   /* 0x18C24263 */
     esi = (int32_t)(U(esi) + 0x60u);                       /* add esi,0x60 */
     S[7] = U(eax);                                         /* 0x18C24274 mov [esp+0x1c],eax */
     if (U(eax) < U(ecx))
@@ -230,17 +225,17 @@ L18C242DA:
 
 L18C2432D:
     /* 0x18C2432D..0x18C24336: esi = [0x18ca11d8]; ecx = the argument at [esp+0x20] */
-    esi = GAME_VAR(int32_t, 0x18CA11D8);                   /* 0x18C2432D */
+    esi = VertexEndSigned();                   /* 0x18C2432D */
     ecx = (int32_t)S[8];                                   /* 0x18C24333 mov ecx,[esp+0x20] */
 
 L18C24337:
     /* 0x18C24337..0x18C243AC: the second copy of the block above, for the flag of the row before; the entry of
-     * range B (0x18C240BB jmp) starts here with esi and ecx already set */
-    edx = GAME_VAR(int32_t, 0x18CA11D4);                   /* 0x18C24337 */
+     * SelectFirstTexture (0x18C240BB jmp) starts here with esi and ecx already set */
+    edx = TextureSlotBias();                   /* 0x18C24337 */
     edi = (int32_t)(uintptr_t)GfxDevice::Current();                   /* 0x18C2433D */
     GAME_VAR(uint8_t, 0x18CA11F0) = 0;                     /* 0x18C24343 mov byte [0x18ca11f0],0 */
     eax = (int32_t)(U(edx) + 5u);                          /* lea eax,[edx+5] */
-    edx = GAME_VAR(int32_t, 0x18CA11CC);                   /* 0x18C2434D */
+    edx = TextureSlot();                   /* 0x18C2434D */
     S[5] = U(eax);                                         /* 0x18C24355 */
     if (eax == edx)
         goto L18C24593;                                    /* 0x18C24359 je */
@@ -258,9 +253,9 @@ L18C24379:
     eax = (int32_t)S[7];                                   /* 0x18C2437F mov eax,[esp+0x1c] */
     edx = (int32_t)(U(esi) + 0x20u);                       /* lea edx,[esi+0x20] */
     /* pushes 8, ecx, edx, esi, eax: arg1 = eax, arg2 = esi, arg3 = edx, arg4 = ecx, arg5 = 8 */
-    S4R_GfxLandscapeTriangleE8CB(U(eax), U(esi), U(edx), U(ecx), 8u);
+    SoftwareTriangle::Draw(U(eax), U(esi), U(edx), U(ecx), 8u);
     eax = (int32_t)(S[7] + 0x60u);                         /* 0x18C24391: mov eax,[esp+0x30], before add esp: S[7] */
-    ecx = GAME_VAR(int32_t, 0x18CA11D8);                   /* 0x18C24395 */
+    ecx = VertexEndSigned();                   /* 0x18C24395 */
     esi = (int32_t)(U(esi) + 0x60u);                       /* 0x18C241A1 add esi,0x60 */
     S[7] = U(eax);                                         /* 0x18C243A6 */
     if (U(eax) < U(ecx))
@@ -272,7 +267,7 @@ L18C243B1:
     edx = (int32_t)(U(esi) - U(eax));                      /* mov edx,esi; sub edx,eax */
     if ((int32_t)(edx & (int32_t)0xffffffe0) <= 0)
         goto L18C2445C;                                    /* test edx,0xffffffe0; jle (SF = 1 or ZF = 1) */
-    ecx = (int32_t)((U(ecx) & 0xFFFFFF00u) | GAME_VAR(uint8_t, 0x18CA11FC)); /* mov cl,[0x18ca11fc] */
+    ecx = (int32_t)((U(ecx) & 0xFFFFFF00u) | VerticesNeedOrigin()); /* mov cl,[0x18ca11fc] */
     if ((ecx & 0xff) == 0)
         goto L18C24424;                                    /* test cl,cl; je */
     if (U(eax) >= U(esi))
@@ -281,13 +276,13 @@ L18C243B1:
 L18C243CF:
     /* 0x18C243CF..0x18C2441C: six float sums of the int globals 0x18C38FF0 and 0x18C38FF4 into the row */
     eax = (int32_t)(U(eax) + 0x60u);                       /* add eax,0x60 */
-    WrF(U(eax) - 0x60u, (float)GAME_VAR(int32_t, 0x18C38FF0) + RdF(U(eax) - 0x60u));
-    WrF(U(eax) - 0x5Cu, (float)GAME_VAR(int32_t, 0x18C38FF4) + RdF(U(eax) - 0x5Cu));
-    WrF(U(eax) - 0x40u, (float)GAME_VAR(int32_t, 0x18C38FF0) + RdF(U(eax) - 0x40u));
-    WrF(U(eax) - 0x3Cu, (float)GAME_VAR(int32_t, 0x18C38FF4) + RdF(U(eax) - 0x3Cu));
-    WrF(U(eax) - 0x20u, (float)GAME_VAR(int32_t, 0x18C38FF0) + RdF(U(eax) - 0x20u));
-    WrF(U(eax) - 0x1Cu, (float)GAME_VAR(int32_t, 0x18C38FF4) + RdF(U(eax) - 0x1Cu));
-    esi = GAME_VAR(int32_t, 0x18CA11D8);                   /* 0x18C2441A mov esi,[0x18ca11d8] */
+    WrF(U(eax) - 0x60u, (float)ViewOriginX() + RdF(U(eax) - 0x60u));
+    WrF(U(eax) - 0x5Cu, (float)ViewOriginY() + RdF(U(eax) - 0x5Cu));
+    WrF(U(eax) - 0x40u, (float)ViewOriginX() + RdF(U(eax) - 0x40u));
+    WrF(U(eax) - 0x3Cu, (float)ViewOriginY() + RdF(U(eax) - 0x3Cu));
+    WrF(U(eax) - 0x20u, (float)ViewOriginX() + RdF(U(eax) - 0x20u));
+    WrF(U(eax) - 0x1Cu, (float)ViewOriginY() + RdF(U(eax) - 0x1Cu));
+    esi = VertexEndSigned();                   /* 0x18C2441A mov esi,[0x18ca11d8] */
     if (U(eax) < U(esi))
         goto L18C243CF;                                    /* cmp eax,esi; jb */
 
@@ -299,11 +294,11 @@ L18C24424:
     edx = (int32_t)Rd32(U(eax));                           /* mov edx,[eax]: the vtable */
     esi = esi >> 5;                                        /* sar esi,5 */
     /* pushes 0, esi, ecx, 0x1c4, 4, eax: this = eax, then 4, 0x1c4, ecx, esi, 0; stdcall, the callee pops */
-    eax = (int32_t)DrawLandscapeTriangles(U(eax), U(ecx), U(esi));
+    eax = (int32_t)DrawTriangles(U(eax), U(ecx), U(esi));
     if (eax == 0)
         goto L18C24458;                                    /* test eax,eax; je */
     ReportError(U(eax), (const char *)(uintptr_t)0x18C3A558u); /* push 0x18c3a558; push eax; call 0x18c0fc80 */
-    GAME_VAR(uint8_t, 0x18C3A504) = 0;                     /* mov byte [0x18c3a504],0 */
+    DrawOk() = 0;                     /* mov byte [0x18c3a504],0 */
 
 L18C24458:
     ecx = (int32_t)S[8];                                   /* 0x18C24458 mov ecx,[esp+0x20] */
@@ -314,8 +309,8 @@ L18C2445C:
     edx = (int32_t)((U(edx) & 0xFFFFFF00u) | fl);
     esi = (int32_t)Rd32(U(edi));                           /* mov esi,[edi] */
     eax = (int32_t)S[5];                                   /* mov eax,[esp+0x14] */
-    GAME_VAR(int32_t, 0x18CA11D8) = esi;                   /* mov [0x18ca11d8],esi */
-    GAME_VAR(int32_t, 0x18CA11CC) = eax;                   /* mov [0x18ca11cc],eax */
+    VertexEndSigned() = esi;                   /* mov [0x18ca11d8],esi */
+    TextureSlot() = eax;                   /* mov [0x18ca11cc],eax */
     if (fl & 1)
         goto L18C2449A;                                    /* test dl,1; jg */
 
@@ -338,7 +333,7 @@ L18C244A3:
     edx = (int32_t)(U(esi) - U(eax));                      /* mov edx,esi; sub edx,eax */
     if ((int32_t)(edx & (int32_t)0xffffffe0) <= 0)
         goto L18C2454E;                                    /* test edx,0xffffffe0; jle */
-    ecx = (int32_t)((U(ecx) & 0xFFFFFF00u) | GAME_VAR(uint8_t, 0x18CA11FC)); /* mov cl,[0x18ca11fc] */
+    ecx = (int32_t)((U(ecx) & 0xFFFFFF00u) | VerticesNeedOrigin()); /* mov cl,[0x18ca11fc] */
     if ((ecx & 0xff) == 0)
         goto L18C24516;                                    /* test cl,cl; je */
     if (U(eax) >= U(esi))
@@ -347,13 +342,13 @@ L18C244A3:
 L18C244C1:
     /* 0x18C244C1..0x18C24514: six float sums, as at 0x18C243CF */
     eax = (int32_t)(U(eax) + 0x60u);                       /* add eax,0x60 */
-    WrF(U(eax) - 0x60u, (float)GAME_VAR(int32_t, 0x18C38FF0) + RdF(U(eax) - 0x60u));
-    WrF(U(eax) - 0x5Cu, (float)GAME_VAR(int32_t, 0x18C38FF4) + RdF(U(eax) - 0x5Cu));
-    WrF(U(eax) - 0x40u, (float)GAME_VAR(int32_t, 0x18C38FF0) + RdF(U(eax) - 0x40u));
-    WrF(U(eax) - 0x3Cu, (float)GAME_VAR(int32_t, 0x18C38FF4) + RdF(U(eax) - 0x3Cu));
-    WrF(U(eax) - 0x20u, (float)GAME_VAR(int32_t, 0x18C38FF0) + RdF(U(eax) - 0x20u));
-    WrF(U(eax) - 0x1Cu, (float)GAME_VAR(int32_t, 0x18C38FF4) + RdF(U(eax) - 0x1Cu));
-    esi = GAME_VAR(int32_t, 0x18CA11D8);                   /* mov esi,[0x18ca11d8] */
+    WrF(U(eax) - 0x60u, (float)ViewOriginX() + RdF(U(eax) - 0x60u));
+    WrF(U(eax) - 0x5Cu, (float)ViewOriginY() + RdF(U(eax) - 0x5Cu));
+    WrF(U(eax) - 0x40u, (float)ViewOriginX() + RdF(U(eax) - 0x40u));
+    WrF(U(eax) - 0x3Cu, (float)ViewOriginY() + RdF(U(eax) - 0x3Cu));
+    WrF(U(eax) - 0x20u, (float)ViewOriginX() + RdF(U(eax) - 0x20u));
+    WrF(U(eax) - 0x1Cu, (float)ViewOriginY() + RdF(U(eax) - 0x1Cu));
+    esi = VertexEndSigned();                   /* mov esi,[0x18ca11d8] */
     if (U(eax) < U(esi))
         goto L18C244C1;                                    /* cmp eax,esi; jb */
 
@@ -364,11 +359,11 @@ L18C24516:
     esi = (int32_t)(U(esi) - U(ecx));                      /* sub esi,ecx */
     edx = (int32_t)Rd32(U(eax));                           /* mov edx,[eax] */
     esi = esi >> 5;                                        /* sar esi,5 */
-    eax = (int32_t)DrawLandscapeTriangles(U(eax), U(ecx), U(esi));
+    eax = (int32_t)DrawTriangles(U(eax), U(ecx), U(esi));
     if (eax == 0)
         goto L18C2454A;                                    /* test eax,eax; je */
     ReportError(U(eax), (const char *)(uintptr_t)0x18C3A558u);
-    GAME_VAR(uint8_t, 0x18C3A504) = 0;
+    DrawOk() = 0;
 
 L18C2454A:
     ecx = (int32_t)S[8];                                   /* mov ecx,[esp+0x20] */
@@ -379,8 +374,8 @@ L18C2454E:
     edx = (int32_t)((U(edx) & 0xFFFFFF00u) | fl);
     esi = (int32_t)Rd32(U(edi));                           /* mov esi,[edi] */
     eax = (int32_t)S[5];                                   /* mov eax,[esp+0x14] */
-    GAME_VAR(int32_t, 0x18CA11D8) = esi;                   /* mov [0x18ca11d8],esi */
-    GAME_VAR(int32_t, 0x18CA11CC) = eax;                   /* mov [0x18ca11cc],eax */
+    VertexEndSigned() = esi;                   /* mov [0x18ca11d8],esi */
+    TextureSlot() = eax;                   /* mov [0x18ca11cc],eax */
     if (!(fl & 1))
         goto L18C24478;                                    /* test dl,1; jle 0x18c24478 */
 
@@ -395,7 +390,7 @@ L18C2456E:
     ecx = (int32_t)Rd32(U(edi) + 0x14u);                   /* mov ecx,[edi+0x14] */
     /* pushes eax, 0, ecx: this = ecx, then 0 and the result; call [esi+0x8c]: stdcall, the callee pops */
     ((StdCall3Fn)(uintptr_t)Rd32(U(esi) + 0x8Cu))((void *)(uintptr_t)U(ecx), 0u, U(eax));
-    esi = GAME_VAR(int32_t, 0x18CA11D8);                   /* mov esi,[0x18ca11d8] */
+    esi = VertexEndSigned();                   /* mov esi,[0x18ca11d8] */
     ecx = (int32_t)S[8];                                   /* mov ecx,[esp+0x20] */
 
 L18C24593:
@@ -403,47 +398,47 @@ L18C24593:
     edx = (int32_t)Rd32(U(ecx));                           /* mov edx,[ecx] */
     Wr32(U(esi) + 0x18u, U(edx));                          /* mov [esi+0x18],edx */
     eax = (int32_t)S[8];                                   /* mov eax,[esp+0x20] */
-    edx = GAME_VAR(int32_t, 0x18CA11D8);                   /* mov edx,[0x18ca11d8] */
+    edx = VertexEndSigned();                   /* mov edx,[0x18ca11d8] */
     ecx = (int32_t)Rd32(U(eax) + 4u);                      /* mov ecx,[eax+4] */
     Wr32(U(edx) + 0x1Cu, U(ecx));                          /* mov [edx+0x1c],ecx */
-    eax = GAME_VAR(int32_t, 0x18CA11D8);                   /* mov eax,[0x18ca11d8] */
+    eax = VertexEndSigned();                   /* mov eax,[0x18ca11d8] */
     ecx = (int32_t)S[8];                                   /* mov ecx,[esp+0x20] */
     eax = (int32_t)(U(eax) + 0x20u);                       /* add eax,0x20 */
-    GAME_VAR(int32_t, 0x18CA11D8) = eax;                   /* mov [0x18ca11d8],eax */
+    VertexEndSigned() = eax;                   /* mov [0x18ca11d8],eax */
     edx = (int32_t)Rd32(U(ecx) + 8u);                      /* mov edx,[ecx+8] */
     Wr32(U(eax) + 0x18u, U(edx));                          /* mov [eax+0x18],edx */
     eax = (int32_t)S[8];                                   /* mov eax,[esp+0x20] */
-    edx = GAME_VAR(int32_t, 0x18CA11D8);                   /* mov edx,[0x18ca11d8] */
+    edx = VertexEndSigned();                   /* mov edx,[0x18ca11d8] */
     ecx = (int32_t)Rd32(U(eax) + 0xCu);                    /* mov ecx,[eax+0xc] */
     Wr32(U(edx) + 0x1Cu, U(ecx));                          /* mov [edx+0x1c],ecx */
-    eax = GAME_VAR(int32_t, 0x18CA11D8);                   /* mov eax,[0x18ca11d8] */
+    eax = VertexEndSigned();                   /* mov eax,[0x18ca11d8] */
     ecx = (int32_t)S[8];                                   /* mov ecx,[esp+0x20] */
     eax = (int32_t)(U(eax) + 0x20u);                       /* add eax,0x20 */
-    GAME_VAR(int32_t, 0x18CA11D8) = eax;                   /* mov [0x18ca11d8],eax */
+    VertexEndSigned() = eax;                   /* mov [0x18ca11d8],eax */
     edx = (int32_t)Rd32(U(ecx) + 0x10u);                   /* mov edx,[ecx+0x10] */
     Wr32(U(eax) + 0x18u, U(edx));                          /* mov [eax+0x18],edx */
     eax = (int32_t)S[8];                                   /* mov eax,[esp+0x20] */
-    edx = GAME_VAR(int32_t, 0x18CA11D8);                   /* mov edx,[0x18ca11d8] */
+    edx = VertexEndSigned();                   /* mov edx,[0x18ca11d8] */
     ecx = (int32_t)Rd32(U(eax) + 0x14u);                   /* mov ecx,[eax+0x14] */
     Wr32(U(edx) + 0x1Cu, U(ecx));                          /* mov [edx+0x1c],ecx */
-    eax = GAME_VAR(int32_t, 0x18CA11D8);                   /* mov eax,[0x18ca11d8] */
+    eax = VertexEndSigned();                   /* mov eax,[0x18ca11d8] */
     eax = (int32_t)(U(eax) - 0x40u);                       /* sub eax,0x40 */
-    GAME_VAR(int32_t, 0x18CA11D8) = eax;                   /* mov [0x18ca11d8],eax */
+    VertexEndSigned() = eax;                   /* mov [0x18ca11d8],eax */
 
 L18C24603:
-    /* 0x18C24603..0x18C24642: the entry of range B (jmp at 0x18C23FB1 and 0x18C24016); the stores go on into 0x18C24643 */
-    ecx = GAME_VAR(int32_t, 0x18CA11D8);                   /* mov ecx,[0x18ca11d8] */
+    /* 0x18C24603..0x18C24642: the entry of SelectFirstTexture (jmp at 0x18C23FB1 and 0x18C24016); the stores go on into 0x18C24643 */
+    ecx = VertexEndSigned();                   /* mov ecx,[0x18ca11d8] */
     eax = (int32_t)S[0x34 / 4];                            /* mov eax,[esp+0x34] */
     esi = (int32_t)S[0xA4 / 4];                            /* mov esi,[esp+0xa4] */
     edi = (int32_t)S[0x98 / 4];                            /* mov edi,[esp+0x98] */
     Wr32(U(ecx) + 0x10u, U(eax));                          /* mov [ecx+0x10],eax */
-    edx = GAME_VAR(int32_t, 0x18CA11D8);                   /* mov edx,[0x18ca11d8] */
+    edx = VertexEndSigned();                   /* mov edx,[0x18ca11d8] */
     eax = (int32_t)S[0x68 / 4];                            /* mov eax,[esp+0x68] */
     ecx = (int32_t)S[0x50 / 4];                            /* mov ecx,[esp+0x50] */
     Wr32(U(edx) + 0x14u, U(eax));                          /* mov [edx+0x14],eax */
     edx = (int32_t)S[0x48 / 4];                            /* mov edx,[esp+0x48] */
     eax = (int32_t)(U(edx) + U(ecx));                      /* lea eax,[edx+ecx] */
-    ecx = GAME_VAR(int32_t, 0x18CA11D8);                   /* mov ecx,[0x18ca11d8] */
+    ecx = VertexEndSigned();                   /* mov ecx,[0x18ca11d8] */
     eax = eax >> 16;                                       /* sar eax,0x10 */
     S[5] = U(eax);                                         /* mov [esp+0x14],eax */
 
@@ -460,15 +455,15 @@ L18C24643:
     eax = (int32_t)(U(eax) + U(esi));                      /* add eax,esi */
     eax = eax >> 16;                                       /* sar eax,0x10 */
     S[5] = U(eax);                                         /* mov [esp+0x14],eax */
-    eax = GAME_VAR(int32_t, 0x18CA11D8);                   /* mov eax,[0x18ca11d8] */
+    eax = VertexEndSigned();                   /* mov eax,[0x18ca11d8] */
     FPush(fp, fn, (float)(int32_t)S[5]);                   /* fild [esp+0x14] */
     S[5] = FBits(fp[fn - 1]);                              /* fst [esp+0x14]: stores the float bits, keeps st(0) */
     WrF(U(eax) + 4u, FPop(fp, fn));                        /* fstp [eax+4] */
-    eax = GAME_VAR(int32_t, 0x18CA11D8);                   /* mov eax,[0x18ca11d8] */
+    eax = VertexEndSigned();                   /* mov eax,[0x18ca11d8] */
     eax = (int32_t)(U(eax) + 0x20u);                       /* add eax,0x20 */
-    GAME_VAR(int32_t, 0x18CA11D8) = eax;                   /* mov [0x18ca11d8],eax */
+    VertexEndSigned() = eax;                   /* mov [0x18ca11d8],eax */
     Wr32(U(eax) + 0x10u, U(edi));                          /* mov [eax+0x10],edi */
-    eax = GAME_VAR(int32_t, 0x18CA11D8);                   /* mov eax,[0x18ca11d8] */
+    eax = VertexEndSigned();                   /* mov eax,[0x18ca11d8] */
     edi = (int32_t)S[0x94 / 4];                            /* mov edi,[esp+0x94] */
     Wr32(U(eax) + 0x14u, U(edi));                          /* mov [eax+0x14],edi */
     edi = (int32_t)S[0x50 / 4];                            /* mov edi,[esp+0x50] */
@@ -476,7 +471,7 @@ L18C24643:
     edi = (int32_t)S[0x44 / 4];                            /* mov edi,[esp+0x44] */
     eax = eax >> 16;                                       /* sar eax,0x10 */
     S[7] = U(eax);                                         /* mov [esp+0x1c],eax */
-    eax = GAME_VAR(int32_t, 0x18CA11D8);                   /* mov eax,[0x18ca11d8] */
+    eax = VertexEndSigned();                   /* mov eax,[0x18ca11d8] */
     FPush(fp, fn, (float)(int32_t)S[7]);                   /* fild [esp+0x1c] */
     edx = edx >> 16;                                       /* sar edx,0x10 */
     WrF(U(eax), FPop(fp, fn));                             /* fstp [eax] */
@@ -485,28 +480,28 @@ L18C24643:
     esi = (int32_t)S[0x84 / 4];                            /* mov esi,[esp+0x84] */
     eax = eax >> 16;                                       /* sar eax,0x10 */
     S[7] = U(eax);                                         /* mov [esp+0x1c],eax */
-    eax = GAME_VAR(int32_t, 0x18CA11D8);                   /* mov eax,[0x18ca11d8] */
+    eax = VertexEndSigned();                   /* mov eax,[0x18ca11d8] */
     FPush(fp, fn, (float)(int32_t)S[7]);                   /* fild [esp+0x1c] */
     S[7] = U(edx);                                         /* mov [esp+0x1c],edx: an int store */
     WrF(U(eax) + 4u, FPop(fp, fn));                        /* fstp [eax+4] */
-    eax = GAME_VAR(int32_t, 0x18CA11D8);                   /* mov eax,[0x18ca11d8] */
+    eax = VertexEndSigned();                   /* mov eax,[0x18ca11d8] */
     eax = (int32_t)(U(eax) + 0x20u);                       /* add eax,0x20 */
     FPush(fp, fn, (float)(int32_t)S[7]);                   /* fild [esp+0x1c]: the int edx stored above */
-    GAME_VAR(int32_t, 0x18CA11D8) = eax;                   /* mov [0x18ca11d8],eax */
+    VertexEndSigned() = eax;                   /* mov [0x18ca11d8],eax */
     Wr32(U(eax) + 0x10u, U(ebx));                          /* mov [eax+0x10],ebx */
-    eax = GAME_VAR(int32_t, 0x18CA11D8);                   /* mov eax,[0x18ca11d8] */
+    eax = VertexEndSigned();                   /* mov eax,[0x18ca11d8] */
     S[7] = FBits(fp[fn - 1]);                              /* fst [esp+0x1c]: float bits, keeps st(0) */
     Wr32(U(eax) + 0x14u, U(esi));                          /* mov [eax+0x14],esi */
     esi = (int32_t)S[0x64 / 4];                            /* mov esi,[esp+0x64] */
-    edx = GAME_VAR(int32_t, 0x18CA11D8);                   /* mov edx,[0x18ca11d8] */
+    edx = VertexEndSigned();                   /* mov edx,[0x18ca11d8] */
     ecx = (int32_t)(U(ecx) - U(esi));                      /* sub ecx,esi */
     ecx = ecx >> 16;                                       /* sar ecx,0x10 */
     WrF(U(edx), FPop(fp, fn));                             /* fstp [edx] */
-    eax = GAME_VAR(int32_t, 0x18CA11D8);                   /* mov eax,[0x18ca11d8] */
+    eax = VertexEndSigned();                   /* mov eax,[0x18ca11d8] */
     S[0x28 / 4] = U(ecx);                                  /* mov [esp+0x28],ecx */
     FPush(fp, fn, (float)(int32_t)S[0x28 / 4]);            /* fild [esp+0x28] */
     WrF(U(eax) + 4u, FPop(fp, fn));                        /* fstp [eax+4] */
-    eax = (eax & (int32_t)0xFFFFFF00) | GAME_VAR(uint8_t, 0x18CA11F2); /* mov al,[0x18ca11f2] */
+    eax = (eax & (int32_t)0xFFFFFF00) | UvWrapped(); /* mov al,[0x18ca11f2] */
     if ((eax & 0xff) == 0)
         C1_LEAVE(0x18C2492B);                              /* test al,al; je 0x18c2492b (one float is left on the x87 stack) */
 
@@ -518,7 +513,7 @@ L18C24643:
     eax = (int32_t)(U(eax) + U(ecx));                      /* add eax,ecx */
     ecx = (int32_t)S[0x34 / 4];                            /* mov ecx,[esp+0x34] */
     ebx = (int32_t)S[0x98 / 4];                            /* mov ebx,[esp+0x98] */
-    esi = GAME_VAR(int32_t, 0x18CA11D8);                   /* mov esi,[0x18ca11d8] */
+    esi = VertexEndSigned();                   /* mov esi,[0x18ca11d8] */
     edx = Cdq(eax);                                        /* cdq */
     FPush(fp, fn, BitsF(S[7]));                            /* fld dword [esp+0x1c] */
     eax = (int32_t)(U(eax) - U(edx));                      /* sub eax,edx */
@@ -545,8 +540,8 @@ L18C24643:
     ebx = (int32_t)S[0x68 / 4];                            /* mov ebx,[esp+0x68] */
     edi = (int32_t)(U(edi) << 8);                          /* shl edi,8 */
     eax = eax >> 1;                                        /* sar eax,1 */
-    GAME_VAR(uint8_t, 0x18CA11F2) = 0;                     /* mov byte [0x18ca11f2],0 */
-    GAME_VAR(int32_t, 0x18CA11D8) = esi;                   /* mov [0x18ca11d8],esi */
+    UvWrapped() = 0;                     /* mov byte [0x18ca11f2],0 */
+    VertexEndSigned() = esi;                   /* mov [0x18ca11d8],esi */
     ebp = (int32_t)(U(edi) + U(eax));                      /* lea ebp,[edi+eax] */
     eax = 0;
     eax = (int32_t)B[0x6A];                                /* mov al,[esp+0x6a] */
@@ -576,10 +571,10 @@ L18C24643:
     esi = (int32_t)(U(esi) << 8);                          /* shl esi,8 */
     eax = eax >> 1;                                        /* sar eax,1 */
     ebx = (int32_t)(U(esi) + U(eax));                      /* lea ebx,[esi+eax] */
-    eax = GAME_VAR(int32_t, 0x18CA11D8);                   /* mov eax,[0x18ca11d8] */
+    eax = VertexEndSigned();                   /* mov eax,[0x18ca11d8] */
     Wr32(U(eax) + 0x14u, U(ebx));                          /* mov [eax+0x14],ebx */
     eax = (int32_t)S[0x44 / 4];                            /* mov eax,[esp+0x44] */
-    ecx = GAME_VAR(int32_t, 0x18CA11D8);                   /* mov ecx,[0x18ca11d8] */
+    ecx = VertexEndSigned();                   /* mov ecx,[0x18ca11d8] */
     eax = (int32_t)(U(eax) + U(edx));                      /* add eax,edx */
     edx = Cdq(eax);                                        /* cdq */
     WrF(U(ecx), FPop(fp, fn));                             /* fstp [ecx]: the float of [esp+0x1c] */
@@ -590,13 +585,13 @@ L18C24643:
     ecx = (int32_t)(U(ecx) - U(eax));                      /* sub ecx,eax */
     ecx = (int32_t)(U(ecx) + U(edx));                      /* add ecx,edx */
     ecx = ecx >> 16;                                       /* sar ecx,0x10 */
-    edx = GAME_VAR(int32_t, 0x18CA11D8);                   /* mov edx,[0x18ca11d8] */
+    edx = VertexEndSigned();                   /* mov edx,[0x18ca11d8] */
     S[0x28 / 4] = U(ecx);                                  /* mov [esp+0x28],ecx */
     FPush(fp, fn, (float)(int32_t)S[0x28 / 4]);            /* fild [esp+0x28] */
     ecx = 8;                                               /* mov ecx,8 */
     FPush(fp, fn, fp[fn - 1]);                             /* fld st(0) */
     WrF(U(edx) + 4u, FPop(fp, fn));                        /* fstp [edx+4] */
-    esi = GAME_VAR(int32_t, 0x18CA11D8);                   /* mov esi,[0x18ca11d8] */
+    esi = VertexEndSigned();                   /* mov esi,[0x18ca11d8] */
     /* fxch st(1): the two values swap, the float of [esp+0x1c] is now on top */
     fa = fp[fn - 1];
     fp[fn - 1] = fp[fn - 2];
@@ -610,7 +605,7 @@ L18C24643:
         edi = (int32_t)rd;
     }
     ecx = 0;                                               /* the rep leaves ecx = 0 */
-    eax = GAME_VAR(int32_t, 0x18CA11D8);                   /* mov eax,[0x18ca11d8] */
+    eax = VertexEndSigned();                   /* mov eax,[0x18ca11d8] */
     ecx = 8;
     esi = (int32_t)(U(eax) + 0x20u);                       /* lea esi,[eax+0x20] */
     edi = (int32_t)(U(eax) + 0x80u);                       /* lea edi,[eax+0x80] */
@@ -620,7 +615,7 @@ L18C24643:
         esi = (int32_t)rs;
         edi = (int32_t)rd;
     }
-    eax = GAME_VAR(int32_t, 0x18CA11D8);                   /* mov eax,[0x18ca11d8] */
+    eax = VertexEndSigned();                   /* mov eax,[0x18ca11d8] */
     ecx = 8;
     esi = (int32_t)(U(eax) + 0x40u);                       /* lea esi,[eax+0x40] */
     edi = (int32_t)(U(eax) + 0xA0u);                       /* lea edi,[eax+0xa0] */
@@ -631,51 +626,51 @@ L18C24643:
         edi = (int32_t)rd;
     }
     ecx = 0;                                               /* ecx = 0 after the rep */
-    eax = GAME_VAR(int32_t, 0x18CA11D8);                   /* mov eax,[0x18ca11d8] */
+    eax = VertexEndSigned();                   /* mov eax,[0x18ca11d8] */
     ecx = (int32_t)S[0x34 / 4];                            /* mov ecx,[esp+0x34] */
     Wr32(U(eax) + 0x10u, U(ecx));                          /* mov [eax+0x10],ecx */
-    edx = GAME_VAR(int32_t, 0x18CA11D8);                   /* mov edx,[0x18ca11d8] */
+    edx = VertexEndSigned();                   /* mov edx,[0x18ca11d8] */
     eax = (int32_t)S[0x68 / 4];                            /* mov eax,[esp+0x68] */
     Wr32(U(edx) + 0x14u, U(eax));                          /* mov [edx+0x14],eax */
-    ecx = GAME_VAR(int32_t, 0x18CA11D8);                   /* mov ecx,[0x18ca11d8] */
+    ecx = VertexEndSigned();                   /* mov ecx,[0x18ca11d8] */
     WrF(U(ecx), FPop(fp, fn));                             /* fstp [ecx]: the float of the first fxch */
     FPush(fp, fn, BitsF(S[5]));                            /* fld dword [esp+0x14] */
-    edx = GAME_VAR(int32_t, 0x18CA11D8);                   /* mov edx,[0x18ca11d8] */
+    edx = VertexEndSigned();                   /* mov edx,[0x18ca11d8] */
     WrF(U(edx) + 4u, FPop(fp, fn));                        /* fstp [edx+4] */
-    eax = GAME_VAR(int32_t, 0x18CA11D8);                   /* mov eax,[0x18ca11d8] */
+    eax = VertexEndSigned();                   /* mov eax,[0x18ca11d8] */
     eax = (int32_t)(U(eax) + 0x20u);                       /* add eax,0x20 */
     FPush(fp, fn, BitsF(S[7]));                            /* fld dword [esp+0x1c] */
-    GAME_VAR(int32_t, 0x18CA11D8) = eax;                   /* mov [0x18ca11d8],eax */
+    VertexEndSigned() = eax;                   /* mov [0x18ca11d8],eax */
     Wr32(U(eax) + 0x10u, U(ebp));                          /* mov [eax+0x10],ebp */
-    eax = GAME_VAR(int32_t, 0x18CA11D8);                   /* mov eax,[0x18ca11d8] */
+    eax = VertexEndSigned();                   /* mov eax,[0x18ca11d8] */
     ebp = (int32_t)S[0xBC / 4];                            /* mov ebp,[esp+0xbc] */
     Wr32(U(eax) + 0x14u, U(ebx));                          /* mov [eax+0x14],ebx */
-    ecx = GAME_VAR(int32_t, 0x18CA11D8);                   /* mov ecx,[0x18ca11d8] */
+    ecx = VertexEndSigned();                   /* mov ecx,[0x18ca11d8] */
     ebx = (int32_t)S[0x74 / 4];                            /* mov ebx,[esp+0x74] */
     WrF(U(ecx), FPop(fp, fn));                             /* fstp [ecx] */
-    edx = GAME_VAR(int32_t, 0x18CA11D8);                   /* mov edx,[0x18ca11d8] */
+    edx = VertexEndSigned();                   /* mov edx,[0x18ca11d8] */
     WrF(U(edx) + 4u, FPop(fp, fn));                        /* fstp [edx+4] */
-    eax = GAME_VAR(int32_t, 0x18CA11D8);                   /* mov eax,[0x18ca11d8] */
+    eax = VertexEndSigned();                   /* mov eax,[0x18ca11d8] */
     ecx = GAME_VAR(int32_t, 0x18C33970);                   /* mov ecx,[0x18c33970] */
     eax = (int32_t)(U(eax) - 0x20u);                       /* sub eax,0x20 */
-    GAME_VAR(int32_t, 0x18CA11D8) = eax;                   /* mov [0x18ca11d8],eax */
+    VertexEndSigned() = eax;                   /* mov [0x18ca11d8],eax */
     Wr32(U(eax) + 0x18u, U(ecx));                          /* mov [eax+0x18],ecx */
-    eax = GAME_VAR(int32_t, 0x18CA11D8);                   /* mov eax,[0x18ca11d8] */
+    eax = VertexEndSigned();                   /* mov eax,[0x18ca11d8] */
     edx = GAME_VAR(int32_t, 0x18C33978);                   /* mov edx,[0x18c33978] */
     eax = (int32_t)(U(eax) + 0x20u);                       /* add eax,0x20 */
-    GAME_VAR(int32_t, 0x18CA11D8) = eax;                   /* mov [0x18ca11d8],eax */
+    VertexEndSigned() = eax;                   /* mov [0x18ca11d8],eax */
     Wr32(U(eax) + 0x18u, U(edx));                          /* mov [eax+0x18],edx */
-    eax = GAME_VAR(int32_t, 0x18CA11D8);                   /* mov eax,[0x18ca11d8] */
+    eax = VertexEndSigned();                   /* mov eax,[0x18ca11d8] */
     ecx = GAME_VAR(int32_t, 0x18C33978);                   /* mov ecx,[0x18c33978] */
     eax = (int32_t)(U(eax) + 0x20u);                       /* add eax,0x20 */
-    GAME_VAR(int32_t, 0x18CA11D8) = eax;                   /* mov [0x18ca11d8],eax */
+    VertexEndSigned() = eax;                   /* mov [0x18ca11d8],eax */
     Wr32(U(eax) + 0x18u, U(ecx));                          /* mov [eax+0x18],ecx */
-    esi = GAME_VAR(int32_t, 0x18CA11D8);                   /* mov esi,[0x18ca11d8] */
+    esi = VertexEndSigned();                   /* mov esi,[0x18ca11d8] */
     edi = (int32_t)S[0x3C / 4];                            /* mov edi,[esp+0x3c] */
     eax = (int32_t)S[0x6C / 4];                            /* mov eax,[esp+0x6c] */
     esi = (int32_t)(U(esi) + 0x80u);                       /* add esi,0x80 */
-    GAME_VAR(int32_t, 0x18CA11D8) = esi;                   /* mov [0x18ca11d8],esi */
+    VertexEndSigned() = esi;                   /* mov [0x18ca11d8],esi */
     C1_LEAVE(0x18C24944);                                  /* 0x18C24929 jmp 0x18c24944 */
 }
 
-} // namespace engine::gfxengine
+} // namespace engine::gfxengine::landscape

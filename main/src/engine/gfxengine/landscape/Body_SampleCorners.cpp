@@ -1,10 +1,10 @@
 /*
- * GfxLandscapeRangeA.cpp - the landscape draw body blocks of range A, [0x18C23ADB, 0x18C23DB9) of GfxEngine.dll
- * (see LandscapeBodyRanges.hpp). Entered from the body's flag test at [esp+0x1B] (0x18C23ADB) and from the row
+ * Body_SampleCorners.cpp - the landscape draw body blocks of SampleCorners, [0x18C23ADB, 0x18C23DB9) of GfxEngine.dll
+ * (see Body.hpp). Entered from the body's flag test at [esp+0x1B] (0x18C23ADB) and from the row
  * branch to 0x18C23BC9. Blocks outside the range return their address to the dispatcher; the draw's own ret does not
  * occur in this range.
  *
- * Stack model: S[N / 4] is [esp+N] of the body (see GfxLandscapeBody.cpp). The byte view B is [esp+N] for byte access.
+ * Stack model: S[N / 4] is [esp+N] of the body (see Body_BeginColumn.cpp). The byte view B is [esp+N] for byte access.
  * Registers: eax..esi are locals copied from st at the top and copied back before each return. al, cl and dl are the
  * flags of the tile tests, as in the body: a write to al/dl only sets the flag (the e-register is not changed, nothing
  * in this range reads the low byte of a register it has set as a flag).
@@ -15,41 +15,21 @@
  * matters only when the product lies within 2^-53 relative of a .5 boundary. Single precision would be wrong; double is
  * the closest available type. The integer store (fistp qword) rounds to nearest, ties to even (RoundHalfEven).
  *
- * Calls: range A makes no calls (no call instruction in 0x18C23ADB..0x18C23DB9).
+ * Calls: SampleCorners makes no calls (no call instruction in 0x18C23ADB..0x18C23DB9).
  *
  * Labels: each `L18Cxxxxx:` is the original address of the first instruction of that block; the gotos are the
  * original jumps. All variables are declared at the top, so no goto jumps over an initialisation.
  */
 #include "engine/gfxengine/GfxEngineGlobals.hpp"
-#include "engine/gfxengine/LandscapeBodyRanges.hpp"
+#include "engine/gfxengine/landscape/Body.hpp"
+#include "engine/gfxengine/landscape/BodyMath.hpp"
+#include "engine/gfxengine/landscape/Globals.hpp"
 
-namespace engine::gfxengine {
+namespace engine::gfxengine::landscape {
 
-namespace {
-
-/* fistp with the default rounding (round to nearest, ties to even), as the original's x87 store does */
-inline int64_t RoundHalfEven(double x)
+uint32_t Body::SampleCorners(uint32_t addr)
 {
-    double f = x < 0 ? -(double)(int64_t)(-x) : (double)(int64_t)x;   /* truncate toward zero */
-    double d = x - f;
-    int64_t r = (int64_t)f;
-    if (d > 0.5 || (d == 0.5 && (r & 1)))
-        r += (x < 0) ? -1 : 1;
-    else if (d < -0.5 || (d == -0.5 && (r & 1)))
-        r += (x < 0) ? -1 : 1;
-    return r;
-}
-
-/* a byte of a tile record: the record's address is a 32-bit pointer in the original */
-inline uint8_t TileByte(int32_t record, int offset)
-{
-    return ((const uint8_t *)(uintptr_t)(uint32_t)record)[offset];
-}
-
-} // namespace
-
-uint32_t S4R_LandscapeRangeA(uint32_t addr, LandscapeBodyState &st)
-{
+    BodyState &st = state_;
     uint32_t *S = st.S;                                   /* [esp+N] = S[N / 4] */
     uint8_t *B = reinterpret_cast<uint8_t *>(st.S);       /* byte view: [esp+N] = B[N] */
     int32_t eax = st.eax, ebx = st.ebx, ecx = st.ecx, edx = st.edx, ebp = st.ebp, edi = st.edi, esi = st.esi;
@@ -183,9 +163,9 @@ L18C23BFA:
     S[0xE0 / 4] = (uint32_t)ecx;
 
 L18C23C28:
-    /* 0x18C23C28..0x18C23C3B: entered from range C3 (its return of 0x18C23C28); edi = [esp+0xB8] */
+    /* 0x18C23C28..0x18C23C3B: entered from EmitSecondTriangle (its return of 0x18C23C28); edi = [esp+0xB8] */
     edi = (int32_t)S[0xB8 / 4];
-    ecx = GAME_VAR(int32_t, 0x18CA07F8);
+    ecx = MapStride();
     if (edi < 0)
         goto L18C23C42;                                   /* test edi,edi; jl */
     B[0x13] = 1;                                          /* mov byte [esp+0x13],1 (flags from the cmp below) */
@@ -211,7 +191,7 @@ L18C23C5A:
 L18C23C5C:
     /* 0x18C23C5C..0x18C23C79: al = 0 <= [0x18CA11F1] + [esp+0x4C] + 1 < stride; the row limit sets the flag 0x18CA11F8 to 15 */
     ebp = (int32_t)S[0x4C / 4];
-    eax = GAME_VAR(uint8_t, 0x18CA11F1);                  /* xor eax; mov al,[0x18CA11F1] */
+    eax = OddColumn();                  /* xor eax; mov al,[0x18CA11F1] */
     eax = (int32_t)((uint32_t)eax + (uint32_t)ebp + 1u);  /* lea eax,[eax+ebp+1] */
     if (eax < 0)
         goto L18C23C77;
@@ -327,4 +307,4 @@ L18C23D8A:
 #undef LEAVE
 }
 
-} // namespace engine::gfxengine
+} // namespace engine::gfxengine::landscape
