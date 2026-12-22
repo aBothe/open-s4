@@ -300,6 +300,7 @@ config backups and copied logs to `build\test\`, which git ignores). They follow
   save before OK to test the loader's error path.
 - `priority_selftest.py` - offline differential test of CBuildingSupplyPriority (with its map helpers), CGoodTransportPriority and the priority functions of CEcoSector: the exe and the
   built DLL in a CPU emulator (pefile, unicorn; no game is started), original against hooked. Run it after changing those files.
+- `selection.ps1 [-Skip "hook,hook"]` - mouse test of the in-game input handlers on romans1 1 (box select, group store and recall, move order, building select, working area, placement, demolish); screenshots `build\test\selection-<n>-<stage>.png`. Run it after changes to CInputProcessor and look at the screenshots.
 - `click.ps1 -X -Y [-WaitFor text] [-Shot n]`, `input.ps1 -Seq "key:1B;wheel:-120;ldrag:x1,y1,x2,y2"`, `"down:11;key:53;up:11"` = ctrl+S (key codes
   in hex) - single inputs to the running game. `common.ps1` holds the paths, button positions, `Stop-Game`,
   `Restore-Config` and `Save-Screenshot`.
