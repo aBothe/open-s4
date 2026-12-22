@@ -363,7 +363,7 @@ L18C23781:
         S[0x64 / 4] = (uint32_t)c.lift;
         S[0x74 / 4] = c.diffuse;
         S[0x84 / 4] = c.specular;
-        S[0x30 / 4] = (uint32_t)c.textureClass;
+        S[0x30 / 4] = static_cast<uint32_t>(c.drawnKind);
         B[0xC4] = c.flagged;
         ebx = (int32_t)c.diffuse;
     }
@@ -376,7 +376,7 @@ L18C23A72:
         S[0x64 / 4] = (uint32_t)c.lift;
         S[0x74 / 4] = c.diffuse;
         S[0x84 / 4] = c.specular;
-        S[0x30 / 4] = (uint32_t)c.textureClass;
+        S[0x30 / 4] = static_cast<uint32_t>(c.drawnKind);
         B[0xC4] = c.flagged;
         ebx = (int32_t)c.diffuse;
     }

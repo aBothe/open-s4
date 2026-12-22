@@ -97,15 +97,15 @@ L18C23DB9:
     if (al == 0)
         goto L18C23EDB;                                    /* 0x18C23DE7 test al,al; 0x18C23DE9 je */
 
-    /* 0x18C23DEF..0x18C23ED9: the fourth corner; its texture class stays in eax */
+    /* 0x18C23DEF..0x18C23ED9: the fourth corner; its drawn kind stays in eax */
     {
         const CornerSample c = CornerSample::At(ebp, (int32_t)S[0x9C / 4]);
         S[0x90 / 4] = (uint32_t)c.lift;
         S[0x80 / 4] = c.diffuse;
         S[0x7C / 4] = c.specular;
-        S[0x6C / 4] = (uint32_t)c.textureClass;
+        S[0x6C / 4] = static_cast<uint32_t>(c.drawnKind);
         B[0xC8] = c.flagged;
-        eax = c.textureClass;
+        eax = static_cast<int32_t>(c.drawnKind);
     }
     goto L18C23F0E;
 
@@ -116,9 +116,9 @@ L18C23EDB:
         S[0x90 / 4] = (uint32_t)c.lift;
         S[0x80 / 4] = c.diffuse;
         S[0x7C / 4] = c.specular;
-        S[0x6C / 4] = (uint32_t)c.textureClass;
+        S[0x6C / 4] = static_cast<uint32_t>(c.drawnKind);
         B[0xC8] = c.flagged;
-        eax = c.textureClass;
+        eax = static_cast<int32_t>(c.drawnKind);
     }
 
 L18C23F0E:

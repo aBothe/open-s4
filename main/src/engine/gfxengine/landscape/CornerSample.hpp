@@ -16,7 +16,7 @@ struct CornerSample {
     int32_t lift;         /* the screen y offset of the corner, from the height (cell byte 0) */
     uint32_t diffuse;     /* the vertex colours of the shade level and the light (low nibble of cell byte 2) */
     uint32_t specular;
-    int32_t textureClass; /* the CellKind as the texture tables index it (WaterLevel8 is drawn as Kind30) */
+    game::map::CellKind drawnKind; /* the cell's kind as it is drawn: the textures are looked up by it */
     uint8_t flagged;      /* bit 6 of cell byte 2 */
 
     /* the screen y offset in 16.16 of a height: fild; fmul 24 << 16; fmul 1.65; fmul 1/32; fistp. The original runs this
@@ -47,22 +47,21 @@ struct CornerSample {
         c.specular = GAME_VAR(uint32_t, 0x18C783E0 + colour * 8u);
         c.flagged = (light & 0x40u) != 0 ? 1 : 0;
 
-        c.textureClass = GAME_VAR(uint8_t, 0x18C33A8C + static_cast<uint32_t>(TileByte(cell, 1)));
+        /* the table gives the kind it is drawn as: WaterLevel8 as Kind30, the others as themselves */
+        c.drawnKind = static_cast<game::map::CellKind>(GAME_VAR(uint8_t, 0x18C33A8C + static_cast<uint32_t>(TileByte(cell, 1))));
         /* Kind1C and Kind1D are drawn as Kind10 where the table by level and variation says so */
-        if (c.textureClass == Class(game::map::CellKind::Kind1C) || c.textureClass == Class(game::map::CellKind::Kind1D)) {
+        if (c.drawnKind == game::map::CellKind::Kind1C || c.drawnKind == game::map::CellKind::Kind1D) {
             const uint32_t index = (variationA + (static_cast<uint32_t>(level) << 7)) * 8u + variationB;
             if ((GAME_VAR(uint32_t, 0x18C793DC + index * 8u) & 0xFFu) <= 0x3Bu)
-                c.textureClass = Class(game::map::CellKind::Kind10);
+                c.drawnKind = game::map::CellKind::Kind10;
         }
         return c;
     }
 
-    static int32_t Class(game::map::CellKind kind) { return static_cast<int32_t>(kind); }
-
     /* a corner outside the map */
     static CornerSample Outside()
     {
-        return {0, GAME_VAR(uint32_t, 0x18C76B9C), GAME_VAR(uint32_t, 0x18C76BDC), Class(game::map::CellKind::WaterLevel7), 0};
+        return {0, GAME_VAR(uint32_t, 0x18C76B9C), GAME_VAR(uint32_t, 0x18C76BDC), game::map::CellKind::WaterLevel7, 0};
     }
 };
 

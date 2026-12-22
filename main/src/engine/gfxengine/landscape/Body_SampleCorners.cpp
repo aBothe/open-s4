@@ -67,7 +67,7 @@ L18C23ADB:
         S[0x44 / 4] = (uint32_t)c.lift;
         S[0x98 / 4] = c.diffuse;
         S[0x94 / 4] = c.specular;
-        S[0x40 / 4] = (uint32_t)c.textureClass;
+        S[0x40 / 4] = static_cast<uint32_t>(c.drawnKind);
         B[0xCC] = c.flagged;
     }
     goto L18C23BFA;
@@ -79,7 +79,7 @@ L18C23BC9:
         S[0x44 / 4] = (uint32_t)c.lift;
         S[0x98 / 4] = c.diffuse;
         S[0x94 / 4] = c.specular;
-        S[0x40 / 4] = (uint32_t)c.textureClass;
+        S[0x40 / 4] = static_cast<uint32_t>(c.drawnKind);
         B[0xCC] = c.flagged;
     }
 
@@ -154,15 +154,15 @@ L18C23C92:
     if (dl == 0)
         goto L18C23D8A;                                   /* test dl,dl; je */
 
-    /* 0x18C23CA9..0x18C23D88: the third corner; its texture class stays in edi */
+    /* 0x18C23CA9..0x18C23D88: the third corner; its drawn kind stays in edi */
     {
         const CornerSample c = CornerSample::At(ebp, GAME_VAR(int32_t, 0x18CA11F8));
         S[0xA4 / 4] = (uint32_t)c.lift;
         S[0x34 / 4] = c.diffuse;
         S[0x68 / 4] = c.specular;
-        S[0x3C / 4] = (uint32_t)c.textureClass;
+        S[0x3C / 4] = static_cast<uint32_t>(c.drawnKind);
         B[0x8C] = c.flagged;
-        edi = c.textureClass;
+        edi = static_cast<int32_t>(c.drawnKind);
     }
     LEAVE(0x18C23DB9);
 
@@ -173,9 +173,9 @@ L18C23D8A:
         S[0xA4 / 4] = (uint32_t)c.lift;
         S[0x34 / 4] = c.diffuse;
         S[0x68 / 4] = c.specular;
-        S[0x3C / 4] = (uint32_t)c.textureClass;
+        S[0x3C / 4] = static_cast<uint32_t>(c.drawnKind);
         B[0x8C] = c.flagged;
-        edi = c.textureClass;
+        edi = static_cast<int32_t>(c.drawnKind);
     }
     LEAVE(0x18C23DB9);
 

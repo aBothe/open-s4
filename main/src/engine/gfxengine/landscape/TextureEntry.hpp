@@ -14,7 +14,7 @@ struct TextureEntry {
     uint32_t address; /* of the entry: bytes 0 and 1 place its first record, byte 2 is the texture, byte 3 masks the variant */
     uint32_t uv;      /* the u/v record (six dwords, two per vertex) */
 
-    /* first, second: texture classes (CornerSample::textureClass); records: the u/v table of the triangle's shape */
+    /* first, second: drawn kinds (CornerSample::drawnKind); records: the u/v table of the triangle's shape */
     static TextureEntry Find(int32_t first, int32_t second, int32_t variant, uint32_t records)
     {
         const uint32_t pair = GAME_VAR(uint8_t, 0x18C33868u + static_cast<uint32_t>(first)) * 39u
