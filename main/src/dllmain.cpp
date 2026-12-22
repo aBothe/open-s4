@@ -1719,7 +1719,7 @@ static const hooks::Hook kHooks[] = {
     {0x004B0CF0, {0x6A, 0xFF, 0x68, 0x20, 0x6A}, (void *)S4R_FindMatchedId4B0CF0, "matched id search over two collections (0x4B0CF0; stdcall; a1, a2, a3; ret 0xC; returns an id or 0; SEH frame not reproduced)"},
     {0x004AA550, {0x51, 0x53, 0x56, 0x8B, 0xF1}, (void *)S4R_ResetEventTables4AA550, "reset of the event tables and rebuild of the event list (0x4AA550; thiscall; no stack argument; ret 0; the dead write to the first stack slot is not reproduced)"},
     {0x004B1190, {0x64, 0xA1, 0x00, 0x00, 0x00}, (void *)S4R_InitTables4B1190, "one-time build of the block table (0x4B1190; cdecl; no arguments; SEH frame not reproduced; kind byte set to 0)"},
-    {0x004AFB20, {0x83, 0xEC, 0x2C, 0xA1, 0xA8}, (void *)S4R_CInputProcessor_TileWindowStep4AFB20, "CInputProcessor::TileWindowStep (0x4AFB20; drag step of the tile window: corners, clamps, row scan with kind check and icon nodes)"},
+    {0x004AFB20, {0x83, 0xEC, 0x2C, 0xA1, 0xA8}, (void *)S4R_CInputProcessor_TileWindowStep4AFB20, "CInputProcessor::TileWindowStep (0x4AFB20; drag step of the tile window: corners; clamps; row scan with kind check and icon nodes)"},
     {0x0041CB60, {0x8B, 0x41, 0x08, 0xC3, 0x90}, (void *)S4R_ReadSlot8_41CB60, "slot getter (0x41CB60; thiscall; returns the dword at +8)"},
     {0x00441CD0, {0x55, 0x56, 0x57, 0x8B, 0xF9}, (void *)S4R_CountZeroSlotEntries441CD0, "count of table entries with a zero slot getter (0x441CD0; thiscall; no arguments)"},
     {0x0043DEE0, {0x51, 0x8B, 0x44, 0x24, 0x08}, (void *)S4R_SumMatchedSlots43DEE0, "sum of virtual slot results of matching table entries (0x43DEE0; thiscall; one index argument; ret 4)"},

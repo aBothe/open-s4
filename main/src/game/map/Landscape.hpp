@@ -74,6 +74,12 @@ public:
         return *reinterpret_cast<uint8_t *const *>(0x00681CF0);
     }
 
+    /* the tile of a cell: a pointer at 0x681DFC to one word per cell, the index of the cell's TileRecord */
+    uint16_t *TileIds() const
+    {
+        return *reinterpret_cast<uint16_t *const *>(0x00681DFC);
+    }
+
     /* the territory of a cell: a pointer at 0x9A4124 to one word per cell, an index into the territory records */
     uint16_t *TerritoryIndex() const
     {

@@ -8,6 +8,33 @@
 namespace game::simulation {
 class CLogic {
 public:
+    /* The two info panel refreshes that Update runs every 16 ticks, set and cleared by the input processor. The first one is
+       called as fn(record, 1, flag), the second as fn(record, 1, id). */
+    void SetPanelRefresh(const void *fn, const void *record, uint8_t flag)
+    {
+        panelRefreshFn = fn;
+        panelRefreshRecord = record;
+        panelRefreshFlag = flag;
+    }
+    void ClearPanelRefresh() { SetPanelRefresh(nullptr, nullptr, 0); }
+    void SetSelectionRefresh(const void *fn, const void *record, uint32_t id)
+    {
+        selectionRefreshFn = fn;
+        selectionRefreshRecord = record;
+        selectionRefreshId = id;
+    }
+    void ClearSelectionRefresh() { SetSelectionRefresh(nullptr, nullptr, 0); }
+
+    void       *vtable;                 /* +0x00 */
+    const void *panelRefreshFn;         /* +0x04 */
+    const void *panelRefreshRecord;     /* +0x08 */
+    uint8_t     panelRefreshFlag;       /* +0x0C */
+    uint8_t     pad0D[3];
+    const void *selectionRefreshFn;     /* +0x10 */
+    const void *selectionRefreshRecord; /* +0x14 */
+    uint32_t    selectionRefreshId;     /* +0x18 */
+    uint8_t     recordStatistics;       /* +0x1C: when 1, Update runs the statistic step 0x4BA360 (guess from that use) */
+
     static CLogic *&Current() { return GAME_VAR(CLogic *, 0x00A32A28); } /* the pointer at 0xA32A28 */
     void Update();             /* 0x4b2860: the logic step of a tick */
     void SpreadLevels();       /* 0x4b2de0 */
@@ -21,6 +48,9 @@ public:
      * vtable 0x5D77C8: DtorBody (0x4B2730), then game_delete when bit 0 of the flags is set */
     CLogic *ScalarDtor(uint8_t flags);
 };
+static_assert(offsetof(CLogic, panelRefreshFlag) == 0x0C, "panelRefreshFlag");
+static_assert(offsetof(CLogic, selectionRefreshId) == 0x18, "selectionRefreshId");
+static_assert(offsetof(CLogic, recordStatistics) == 0x1C, "recordStatistics");
 }
 void CC_THISCALL S4R_CLogic_Update(game::simulation::CLogic *self);
 void CC_THISCALL S4R_CLogic_SpreadLevels(game::simulation::CLogic *self);

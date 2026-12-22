@@ -107,6 +107,10 @@ public:
        function reads it by that offset, as the original does for all three. ObjectBase_Events.cpp */
     bool ConvertEventIntoGoal();
 
+    /* byte20 is read as two halves: the high nibble is the owning player, the low nibble the race index of the type tables */
+    unsigned OwnerPlayer() const { return byte20 >> 4; }
+    unsigned RaceIndex() const { return byte20 & 0xF; }
+
     /* The fields. The registry view (hdr, ObjectProperties.hpp) and the named fields are the same bytes: the union puts
        (ObjectProperties.hpp lists which of these bytes CWalking uses for another meaning: SHARED BY TWO TYPES)
        them at the same offsets, so a settler or an animal can be handed to the registry as its header. */

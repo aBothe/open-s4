@@ -113,7 +113,7 @@ bool CInputProcessor::SelectKindInSector(int kind, uint32_t sector)
         return false;
     }
     const int player = game::CPlayerManager::LocalPlayer();
-    const uint16_t *cells = *reinterpret_cast<const uint16_t *const *>(0x00681DFC);
+    const uint16_t *cells = game::map::Landscape::Get().TileIds();
     bool added = false;
     for (int32_t id = static_cast<int32_t>(simulation::CSettlers::Instance().Lookup(static_cast<uint32_t>(player), static_cast<uint32_t>(kind))); id > 0;) {
         simulation::ObjectBase *obj = simulation::CObjectList::Instance()[static_cast<unsigned>(id)];
@@ -145,7 +145,7 @@ bool CInputProcessor::SelectKindInSector(int kind, uint32_t sector)
 void CInputProcessor::UpdateSelectionMode()
 {
     const int player = game::CPlayerManager::LocalPlayer();
-    const int pos = *reinterpret_cast<const int *>(reinterpret_cast<const uint8_t *>(this) + 0x10);
+    const int pos = static_cast<int>(modeArgument);
     switch (selectionMode) {
     case kModePress:
         FUN_004afb20_SelectionStep(this, player, pos, 1);
@@ -157,17 +157,17 @@ void CInputProcessor::UpdateSelectionMode()
             return;
         }
         selectionMode = kModeRelease;
-        *reinterpret_cast<uint8_t *>(0x00794C18) = 1;
-        *reinterpret_cast<int *>(0x00794B90) = 0;
+        ScanDone() = 1;
+        ScanRepeatCounter() = 0;
         FUN_004af740(this);
         return;
     case kModeRelease: {
-        const int counter = *reinterpret_cast<const int *>(0x00794B90) + 1;
-        *reinterpret_cast<int *>(0x00794B90) = counter;
+        const int counter = ScanRepeatCounter() + 1;
+        ScanRepeatCounter() = counter;
         if (counter > 5) {
-            const int flag = *reinterpret_cast<const uint8_t *>(0x00794C18) & 0xFF;
-            *reinterpret_cast<uint8_t *>(0x00794C18) = FUN_004afe90_SelectionEnd(this, player, pos, flag);
-            *reinterpret_cast<int *>(0x00794B90) = 0;
+            const int flag = ScanDone();
+            ScanDone() = FUN_004afe90_SelectionEnd(this, player, pos, flag);
+            ScanRepeatCounter() = 0;
         }
         FUN_004af740(this);
         return;
@@ -188,10 +188,7 @@ void CInputProcessor::ResetSelectionDisplay()
             ((void (CC_THISCALL *)(void *, void *, int))VFUNC(role, 22))(role, obj, 0);
         }
     }
-    uint8_t *logic = reinterpret_cast<uint8_t *>(simulation::CLogic::Current());
-    *reinterpret_cast<int *>(logic + 0x10) = 0;
-    *reinterpret_cast<int *>(logic + 0x14) = 0;
-    *reinterpret_cast<int *>(logic + 0x18) = 0;
+    simulation::CLogic::Current()->ClearSelectionRefresh();
 
     engine::IGfxEngine *gfx = engine::IGfxEngine::Current();
     gfx->SetCursorShape(true, 0);
@@ -202,8 +199,8 @@ void CInputProcessor::ResetSelectionDisplay()
     icons->field20 = 0;
     icons->field24 = 0;
 
-    *reinterpret_cast<uint8_t *>(0x00794EFC) = 0;
-    ((void (CC_STDCALL *)(engine::IGfxEngine *, void *))IAT_PTR(0x005C11A0))(gfx, reinterpret_cast<void *>(0x00794C20));
+    CursorMarkerShown() = 0;
+    ((void (CC_STDCALL *)(engine::IGfxEngine *, void *))IAT_PTR(0x005C11A0))(gfx, CursorMarker());
 }
 
 /* 0x4AF560 (thiscall, no arguments; ret; see the header) */
@@ -221,7 +218,7 @@ void CInputProcessor::EmptySelection()
 bool CInputProcessor::NotifySelectionReset(int)
 {
     ResetSelectionDisplay();
-    *reinterpret_cast<int *>(reinterpret_cast<uint8_t *>(this) + 0x1C) = 0;
+    replacedIcon = 0;
     engine::CEvn_Event first(0x260, 0, 0);
     if (engine::IEventEngine::Current() != nullptr) {
         engine::IEventEngine::Current()->SendAMessage(first);
@@ -258,10 +255,7 @@ void CInputProcessor::ClearSelectionIfAny()
 bool CInputProcessor::ClearIdsAndNotify(int unused)
 {
     ClearIds();
-    uint8_t *logic = reinterpret_cast<uint8_t *>(simulation::CLogic::Current());
-    *reinterpret_cast<int *>(logic + 4) = 0;
-    *reinterpret_cast<int *>(logic + 8) = 0;
-    *(logic + 0xC) = 0;
+    simulation::CLogic::Current()->ClearPanelRefresh();
     NotifySelectionReset(unused);
     return false;
 }
@@ -370,13 +364,13 @@ void CC_STDCALL S4R_CInputProcessor_RemoveAndKill46C350(uint32_t objectId)
 {
     if (objectId == 0)
         return;
-    const uint32_t obj = *reinterpret_cast<const uint32_t *>(0x00738A4Cu + 4u * objectId);
-    if (obj == 0)
+    const game::simulation::ObjectBase *obj = CObjectList::Instance()[objectId];
+    if (obj == nullptr)
         return;
-    const uint8_t kind = *reinterpret_cast<const uint8_t *>(static_cast<uintptr_t>(obj) + 0xAu);
-    if (kind != 4u && kind != 2u)
+    const game::simulation::ObjectKind kind = obj->kind;
+    if (kind != game::simulation::ObjectKind::VehicleAlt && kind != game::simulation::ObjectKind::Vehicle)
         return;
-    if ((*reinterpret_cast<const uint32_t *>(static_cast<uintptr_t>(obj) + 0x14u) & 0x600u) != 0)
+    if ((static_cast<uint32_t>(obj->field14) & (game::CInputProcessor::kFieldSelected | game::CInputProcessor::kFieldSelectionAux)) != 0)
         S4R_CInputProcessor_RemoveId(&game::CInputProcessor::Instance(), static_cast<int>(objectId));
     const uint32_t mgr = *reinterpret_cast<const uint32_t *>(0x00A32A2Cu);
     ((void(CC_THISCALL *)(void *, uint32_t, uint32_t))0x00476070u)(reinterpret_cast<void *>(static_cast<uintptr_t>(mgr)), objectId, 0u);

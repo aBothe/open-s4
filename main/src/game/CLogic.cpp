@@ -280,11 +280,11 @@ void CLogic::Update()
     if (phase == 0x0E) {
         typedef void(CC_CDECL * Callback1)(unsigned, int, uint8_t);
         typedef void(CC_CDECL * Callback2)(unsigned, int, unsigned);
-        if (Callback1 cb = *(Callback1 *)((char *)this + 0x04))
-            cb((unsigned)LG_INT(0x08), 1, LG_BYTE(0x0C));
-        if (Callback2 cb = *(Callback2 *)((char *)this + 0x10))
-            cb((unsigned)LG_INT(0x14), 1, (unsigned)LG_INT(0x18));
-        if (LG_BYTE(0x1C) == 1)
+        if (Callback1 cb = reinterpret_cast<Callback1>(const_cast<void *>(panelRefreshFn)))
+            cb(static_cast<unsigned>(reinterpret_cast<uintptr_t>(panelRefreshRecord)), 1, panelRefreshFlag);
+        if (Callback2 cb = reinterpret_cast<Callback2>(const_cast<void *>(selectionRefreshFn)))
+            cb(static_cast<unsigned>(reinterpret_cast<uintptr_t>(selectionRefreshRecord)), 1, selectionRefreshId);
+        if (recordStatistics == 1)
             FUN_004ba360_Statistic(&CStatistic::Instance());
     } else if (phase == 0x0F) {
         game::ecosector::S4R_SectorTable_0x4a0920((void *)0x00779890);

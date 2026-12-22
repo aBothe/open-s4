@@ -19,8 +19,6 @@ namespace game {
 #define VTBL_CInputProcessor_Final   ((const void *)0x005D7608)
 /* 0x5AFEF6 (cdecl, one argument: the block): operator delete */
 #define OPERATOR_DELETE(block) ((void (CC_CDECL *)(void *))0x005AFEF6)((block))
-/* the field at byte offset off of this, with type T */
-#define CIP_FIELD(T, off) (*reinterpret_cast<T *>(reinterpret_cast<uint8_t *>(this) + (off)))
 
 void CInputProcessor::ClearQueue(void *qv)
 {
@@ -48,26 +46,25 @@ void CInputProcessor::ClearQueue(void *qv)
 
 void CInputProcessor::DtorBody()
 {
-    *reinterpret_cast<const void **>(this) = VTBL_CInputProcessor_Initial;
+    vtable = VTBL_CInputProcessor_Initial;
 
     /* the list owned at +8 */
-    void *list = CIP_FIELD(void *, 8);
-    if (list) {
-        ClearQueue(list);
-        OPERATOR_DELETE(list);
-        CIP_FIELD(void *, 8) = NULL;
+    if (stateMachine) {
+        ClearQueue(stateMachine);
+        OPERATOR_DELETE(stateMachine);
+        stateMachine = NULL;
     }
 
-    /* the block at +0x58 is freed without a null test in the original; operator delete takes a null pointer */
-    OPERATOR_DELETE(CIP_FIELD(void *, 0x58));
-    CIP_FIELD(void *, 0x58) = NULL;
-    CIP_FIELD(void *, 0x5C) = NULL;
-    CIP_FIELD(void *, 0x60) = NULL;
+    /* the block of boxIds is freed without a null test in the original; operator delete takes a null pointer */
+    OPERATOR_DELETE(boxIds.first);
+    boxIds.first = NULL;
+    boxIds.last = NULL;
+    boxIds.end = NULL;
 
-    /* the final vtable is stored, then the block at +4 is freed (also without a null test) */
-    void *block4 = CIP_FIELD(void *, 4);
-    *reinterpret_cast<const void **>(this) = VTBL_CInputProcessor_Final;
-    OPERATOR_DELETE(block4);
+    /* the final vtable is stored, then the block of handlers is freed (also without a null test) */
+    uint8_t *block = handlers;
+    vtable = VTBL_CInputProcessor_Final;
+    OPERATOR_DELETE(block);
 }
 
 void *CInputProcessor::DeletingDestructor(uint8_t flags)
@@ -105,7 +102,7 @@ static const uint32_t kBlockStores[] = {
 
 void CInputProcessor::SetBlockVtables()
 {
-    uint8_t *const block = *reinterpret_cast<uint8_t *const *>(reinterpret_cast<const uint8_t *>(this) + 4);
+    uint8_t *const block = handlers;
     for (size_t i = 0; i < sizeof(kBlockStores) / sizeof(kBlockStores[0]); i += 2) {
         *reinterpret_cast<uint32_t *>(block + kBlockStores[i]) = kBlockStores[i + 1];
     }
