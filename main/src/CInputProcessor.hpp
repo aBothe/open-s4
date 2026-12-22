@@ -15,6 +15,7 @@
 #include "msvc6.h"
 #include "msvc6_vector.h"
 #include "engine/IEventEngine.hpp"
+#include "game/SelectionMode.hpp"
 
 namespace game {
 
@@ -54,18 +55,14 @@ public:
        the selection already holds kMaxSelected. */
     bool SelectKindInSector(int kind, uint32_t sector);
 
-    /* the selection modes of the state machine at +0x50 (guesses from the calls: press, hold, release) */
-    static constexpr int kScanStart   = 4;
-    static constexpr int kScanRun    = 5;
-    static constexpr int kScanRepeat = 6;
-
-    /* 0x4AF680 (thiscall, no arguments; ret): the selection state machine on selectionMode (+0x50). Press (4): one step with
-       flag 1 and mode 5. Hold (5): one step with flag 0; when it succeeds, mode 6 and the byte 0x794C18 = 1. Release (6): a
+    /* 0x4AF680 (thiscall, no arguments; ret): the building-site scan, stepped by selectionMode. PlaceBuilding: one step with
+       flag 1, then PlaceBuildingScan. PlaceBuildingScan: one step with flag 0; when it succeeds, PlaceBuildingRescan and the byte
+       0x794C18 = 1. PlaceBuildingRescan: a
        counter at 0x794B90 counts to 5, then the step 0x4AFE90 runs and the counter is cleared. Every path that does not return
        early runs 0x4AF740. The helpers 0x4AFB20, 0x4AFE90 and 0x4AF740 are original (the boundary). */
     void UpdateSiteScan();
 
-    /* 0x4AF420 (thiscall, no arguments; ret): resets the selection display. selectionMode = 0. When the first selected object is
+    /* 0x4AF420 (thiscall, no arguments; ret): resets the selection display. selectionMode = None. When the first selected object is
        a building, its role's virtual slot 22 runs with (object, 0). CLogic's words +0x10, +0x14 and +0x18 are cleared. The cursor
        shape is set to 0 (shown), the icon layer is switched off, the icon map at 0x681CEC frees its chains (TSparseMapU8), its
        words +0x20 and +0x24 are cleared, the byte 0x794EFC is cleared and the gfx object at 0x794C20 is set. The vector of ids is
@@ -105,8 +102,8 @@ public:
     /* the handler slots of the table at +4 (see CInputProcessor.cpp kBlockStores); each is thiscall with one stack argument, ret 4 */
     /* 0x4AF330 (slot 8): EmptySelection, then returns false */
     bool EmptySelectionReturnFalse(int unused);
-    /* 0x4B0760 (slot 332): the selection mode (+0x50) becomes 10 (the cursor mode of CLogic::UpdateCursor); returns true */
-    bool SetSelectionModeTen(int unused);
+    /* 0x4B0760 (slot 332): the selection mode becomes PickCameraTarget; returns true */
+    bool BeginCameraTargetMode(int unused);
     /* 0x4ACB10 (slot 168): the dword at the argument's +8 is stored at +0x14 of this (not named yet); returns true */
     bool SetOrderArgument(const engine::CEvn_Event &event);
     /* 0x4AAA70 (slot 12): returns true, no other effect (thiscall, one stack argument, unused; ret 4) */
@@ -117,8 +114,8 @@ public:
     bool ClearSelectionRefresh(int unused);
     /* 0x4AF2E0 (slot 296): the byte at +0x69 becomes 1 when it was 0, else 0; the same value goes to CLogic's byte +0xC; returns false */
     bool ToggleInfoDetail(int unused);
-    /* 0x4AE1D0 (slot 148): the selection mode (+0x50) becomes 9 and the icon layer is switched on; returns true */
-    bool SetSelectionModeNine(int unused);
+    /* 0x4AE1D0 (slot 148): the selection mode becomes MoveWithModifier8 and the icon layer is switched on; returns true */
+    bool BeginMoveWithModifier8Mode(int unused);
     /* the send-event family: a CEvn_Logic of the given type and words, sent to the session (CNetGame::Send) when there is one */
     static void SendLogicToSession(unsigned type, unsigned wParam, unsigned lParam);
     /* 0x4AC030 (slot 72): sends type 0x13A7, wParam = the first selected id, lParam = the argument's +0xC; returns true */
@@ -135,9 +132,9 @@ public:
     bool SendWorkshopOrder(const engine::CEvn_Event &event);
     /* 0x4AB730 (table offset 288, see kBlockStores): sends type 0x13B4 with the words above; returns false */
     bool SendStorageAcceptance(const engine::CEvn_Event &event);
-    /* 0x4AC1A0 (slot 84): the selection mode (+0x50) becomes 7, this+0x10 = the argument's dword at +0xC, the icon layer on,
+    /* 0x4AC1A0 (slot 84): the selection mode becomes TradeDestination, this+0x10 = the argument's dword at +0xC, the icon layer on,
        cursor shape 6; returns true */
-    bool BeginModeSeven(const engine::CEvn_Event &event);
+    bool BeginTradeDestinationMode(const engine::CEvn_Event &event);
     /* 0x4AAC70 (table offset 80): CLogic's byte +0x1C = (the argument's word +8 == 1); the statistic 0x4BA360 runs on 0x795938;
        returns false (thiscall, one stack argument; ret 4) */
     bool SetRecordStatistics(const engine::CEvn_Event &event);
@@ -273,7 +270,7 @@ public:
        the session (wParam = the first selected id, lParam 0), EmptySelection, 0x59BB90(0x191, 0) (boundary) and true */
     bool SendOrder138AOrDispatch(const engine::CEvn_Event &event);
     /* 0x4AB330 (table entry): when the byte at 0x7D19DC + 48 * player is set: ClearIds, the icon map chains freed (FreeChainsButLast)
-       and its counters +0x20 and +0x24 cleared, the selection mode (+0x50) becomes 4, this+0x10 = the argument's dword +0xC, the icon
+       and its counters +0x20 and +0x24 cleared, the selection mode becomes PlaceBuilding, this+0x10 = the argument's dword +0xC, the icon
        layer on and cursor shape 3; true. Otherwise false. */
     bool EnterBuildingPlacement(const engine::CEvn_Event &event);
     /* 0x4AE260 (table entry): when the selection holds ids, a buffer of 2 bytes per id is allocated on the game heap (operator new's
@@ -351,7 +348,7 @@ public:
        is an object: kind 0x80 is taken, else an object of the local player with kind 1, 2 or 4 is taken into a local vector (msvc6::Vector
        of uint16). A tile of 0 records its position in the globals 0xA1826C/0xA18270 and keeps the last object. The search through 0x4AEBE0
        after the loop is never reached in this binary (the size test compares the vector's first with itself). The object that ends the
-       loop sets the globals 0xA18262 (word +8) and 0xA18264 (dword +4), or both zero with 0xA1826C/0xA18270 = x, y; the mode +0x50 = 1. */
+       loop sets the globals 0xA18262 (word +8) and 0xA18264 (dword +4), or both zero with 0xA1826C/0xA18270 = x, y; the selection mode = Selection. */
     bool PickTileObjects(const engine::CEvn_Event &event);
     /* 0x4AC900 (table entry; thiscall, one stack argument; ret 4; true): ClearIds; when this+0xC is zero, 0x4AED70 (boundary; thiscall,
        the position x, y; ret 8) gives a settler id; with an id: +0x4C = 0x4A97C0(id) (boundary, cdecl), +0x64 = 2, the low word of the
@@ -458,7 +455,7 @@ public:
     int32_t     boxMaxX;           /* +0x44 */
     int32_t     boxMaxY;           /* +0x48 */
     uint32_t    boxObjectKey;      /* +0x4C: the object key (0x4A9710) the box selection collects; 0 = the best key of boxIds */
-    int32_t     selectionMode;     /* +0x50: the cursor mode (0x794BE8); CLogic::UpdateCursor reads it */
+    SelectionMode selectionMode; /* +0x50 (0x794BE8): what the next click does; CLogic::UpdateCursor reads it */
     msvc6::Vector<uint16_t> boxIds;/* +0x54: the ids inside the box (first +0x58, last +0x5C, end +0x60); freed by DtorBody */
     uint32_t    boxMode;           /* +0x64: 0 new box, 1 add to the selection by key, 2 same key on the screen */
     uint8_t     field68;           /* +0x68: not read or written by the rebuilt code */
@@ -523,20 +520,20 @@ bool CC_THISCALL S4R_CInputProcessor_ClearIdsAndNotify(game::CInputProcessor *se
 bool CC_CDECL S4R_CInputProcessor_RecordKindIsSeven(uint32_t index); /* 0x4262C0 */
 void CC_CDECL S4R_CInputProcessor_ClampToRange(int *value, int lo, int hi); /* 0x4AFE70 */
 bool CC_THISCALL S4R_CInputProcessor_EmptySelectionReturnFalse(game::CInputProcessor *self, int unused); /* 0x4AF330 */
-bool CC_THISCALL S4R_CInputProcessor_SetSelectionModeTen(game::CInputProcessor *self, int unused);       /* 0x4B0760 */
+bool CC_THISCALL S4R_CInputProcessor_BeginCameraTargetMode(game::CInputProcessor *self, int unused);       /* 0x4B0760 */
 bool CC_THISCALL S4R_CInputProcessor_SetOrderArgument(game::CInputProcessor *self, const engine::CEvn_Event *source); /* 0x4ACB10 */
 bool CC_THISCALL S4R_CInputProcessor_ReturnTrue(game::CInputProcessor *self, int unused);  /* 0x4AAA70 */
 bool CC_THISCALL S4R_CInputProcessor_ReturnFalse140(game::CInputProcessor *self, int unused); /* 0x4AE1C0 */
 bool CC_THISCALL S4R_CInputProcessor_ReturnFalse124(game::CInputProcessor *self, int unused); /* 0x4AE250 */
 bool CC_THISCALL S4R_CInputProcessor_ClearSelectionRefresh(game::CInputProcessor *self, int unused);       /* 0x4AD050 */
 bool CC_THISCALL S4R_CInputProcessor_ToggleInfoDetail(game::CInputProcessor *self, int unused);         /* 0x4AF2E0 */
-bool CC_THISCALL S4R_CInputProcessor_SetSelectionModeNine(game::CInputProcessor *self, int unused); /* 0x4AE1D0 */
+bool CC_THISCALL S4R_CInputProcessor_BeginMoveWithModifier8Mode(game::CInputProcessor *self, int unused); /* 0x4AE1D0 */
 bool CC_THISCALL S4R_CInputProcessor_SendOrder13A7(game::CInputProcessor *self, const engine::CEvn_Event *source); /* 0x4AC030 */
 bool CC_THISCALL S4R_CInputProcessor_SendOrder13A8(game::CInputProcessor *self, const engine::CEvn_Event *source); /* 0x4AC0E0 */
 bool CC_THISCALL S4R_CInputProcessor_SendSwitchBuildingStatus(game::CInputProcessor *self, int unused);            /* 0x4ABDA0 */
 bool CC_THISCALL S4R_CInputProcessor_SendWorkshopOrder(game::CInputProcessor *self, const engine::CEvn_Event *source); /* 0x4AB670 */
 bool CC_THISCALL S4R_CInputProcessor_SendStorageAcceptance(game::CInputProcessor *self, const engine::CEvn_Event *source); /* 0x4AB730 */
-bool CC_THISCALL S4R_CInputProcessor_BeginModeSeven(game::CInputProcessor *self, const engine::CEvn_Event *source); /* 0x4AC1A0 */
+bool CC_THISCALL S4R_CInputProcessor_BeginTradeDestinationMode(game::CInputProcessor *self, const engine::CEvn_Event *source); /* 0x4AC1A0 */
 bool CC_THISCALL S4R_CInputProcessor_SetRecordStatistics(game::CInputProcessor *self, const engine::CEvn_Event *source); /* 0x4AAC70 */
 bool CC_THISCALL S4R_CInputProcessor_CallFirstSelectedObject(game::CInputProcessor *self, int unused);            /* 0x4ABCA0 */
 bool CC_THISCALL S4R_CInputProcessor_SetLogicCallback(game::CInputProcessor *self, const engine::CEvn_Event *source);        /* 0x4AB2F0 */

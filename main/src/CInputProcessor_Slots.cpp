@@ -3,7 +3,7 @@
  * @brief game::CInputProcessor, the handler slots of the table at +4 (kBlockStores in CInputProcessor.cpp): small handlers
  * @details
  *   EmptySelectionReturnFalse (0x4AF330, slot 8): EmptySelection (0x4AF560), returns false.
- *   SetSelectionModeTen (0x4B0760, slot 332): the mode at +0x50 becomes 10, returns true.
+ *   BeginCameraTargetMode (0x4B0760, slot 332): the mode at +0x50 becomes 10, returns true.
  *   SetOrderArgument (0x4ACB10, slot 168): this+0x14 = the dword at the argument's +8, returns true.
  *   All are thiscall with one stack argument (ret 4).
  */
@@ -92,9 +92,9 @@ bool CInputProcessor::EmptySelectionReturnFalse(int)
 }
 
 /* 0x4B0760 (slot 332; thiscall, one stack argument, unused; ret 4) */
-bool CInputProcessor::SetSelectionModeTen(int)
+bool CInputProcessor::BeginCameraTargetMode(int)
 {
-    selectionMode = 10;
+    selectionMode = SelectionMode::PickCameraTarget;
     return true;
 }
 
@@ -134,9 +134,9 @@ bool CInputProcessor::ToggleInfoDetail(int)
 }
 
 /* 0x4AE1D0 (slot 148; thiscall, one stack argument, unused; ret 4) */
-bool CInputProcessor::SetSelectionModeNine(int)
+bool CInputProcessor::BeginMoveWithModifier8Mode(int)
 {
-    selectionMode = 9;
+    selectionMode = SelectionMode::MoveWithModifier8;
     engine::IGfxEngine::Current()->EnableIconLayer(true);
     return true;
 }
@@ -189,9 +189,9 @@ bool CInputProcessor::SendStorageAcceptance(const engine::CEvn_Event &event)
 }
 
 /* 0x4AC1A0 (slot 84; thiscall, one stack argument; ret 4) */
-bool CInputProcessor::BeginModeSeven(const engine::CEvn_Event &event)
+bool CInputProcessor::BeginTradeDestinationMode(const engine::CEvn_Event &event)
 {
-    selectionMode = 7;
+    selectionMode = SelectionMode::TradeDestination;
     modeArgument = event.lParam;
     engine::IGfxEngine::Current()->EnableIconLayer(true);
     engine::IGfxEngine::Current()->SetCursorShape(true, 6);
@@ -846,7 +846,7 @@ bool CInputProcessor::EnterBuildingPlacement(const engine::CEvn_Event &event)
     }
     ClearIds();
     ClearIconMap();
-    selectionMode = 4;
+    selectionMode = SelectionMode::PlaceBuilding;
     modeArgument = event.lParam;
     engine::IGfxEngine *gfx = engine::IGfxEngine::Current();
     gfx->EnableIconLayer(true);
@@ -1317,7 +1317,7 @@ bool CInputProcessor::ShowWorkingArea(const engine::CEvn_Event &)
         CallForwarder59BB90(this, 0x191, 0);
         return false;
     }
-    selectionMode = 3;
+    selectionMode = SelectionMode::WorkingArea;
     CInputProcessor::MarkWorkingAreaCells(FirstSelectedId());
     engine::IGfxEngine *gfx = engine::IGfxEngine::Current();
     gfx->EnableIconLayer(true);
@@ -1527,7 +1527,7 @@ bool CInputProcessor::PickTileObjects(const engine::CEvn_Event &event)
         *reinterpret_cast<int32_t *>(0x00A1826Cu) = x;
         *reinterpret_cast<int32_t *>(0x00A18270u) = y;
     }
-    selectionMode = 1;
+    selectionMode = SelectionMode::Selection;
     /* 0x4B0908: operator delete (0x5AFEF6) on the vector's first pointer, the same as util::Free */
     util::Free(picked.first);
     return true;
@@ -2056,9 +2056,9 @@ bool CC_THISCALL S4R_CInputProcessor_EmptySelectionReturnFalse(game::CInputProce
     return r;
 }
 
-bool CC_THISCALL S4R_CInputProcessor_SetSelectionModeTen(game::CInputProcessor *self, int unused)
+bool CC_THISCALL S4R_CInputProcessor_BeginCameraTargetMode(game::CInputProcessor *self, int unused)
 {
-    const bool r = self->SetSelectionModeTen(unused);
+    const bool r = self->BeginCameraTargetMode(unused);
     S4R_NO_TAIL_JUMP(); /* no tail jump: the thunk must end in its own ret 4 (checkrets) */
     return r;
 }
@@ -2105,9 +2105,9 @@ bool CC_THISCALL S4R_CInputProcessor_ToggleInfoDetail(game::CInputProcessor *sel
     return r;
 }
 
-bool CC_THISCALL S4R_CInputProcessor_SetSelectionModeNine(game::CInputProcessor *self, int unused)
+bool CC_THISCALL S4R_CInputProcessor_BeginMoveWithModifier8Mode(game::CInputProcessor *self, int unused)
 {
-    const bool r = self->SetSelectionModeNine(unused);
+    const bool r = self->BeginMoveWithModifier8Mode(unused);
     S4R_NO_TAIL_JUMP(); /* no tail jump: the thunk must end in its own ret 4 (checkrets) */
     return r;
 }
@@ -2147,9 +2147,9 @@ bool CC_THISCALL S4R_CInputProcessor_SendStorageAcceptance(game::CInputProcessor
     return r;
 }
 
-bool CC_THISCALL S4R_CInputProcessor_BeginModeSeven(game::CInputProcessor *self, const engine::CEvn_Event *source)
+bool CC_THISCALL S4R_CInputProcessor_BeginTradeDestinationMode(game::CInputProcessor *self, const engine::CEvn_Event *source)
 {
-    const bool r = self->BeginModeSeven(*source);
+    const bool r = self->BeginTradeDestinationMode(*source);
     S4R_NO_TAIL_JUMP(); /* no tail jump: the thunk must end in its own ret 4 (checkrets) */
     return r;
 }

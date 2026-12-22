@@ -150,21 +150,21 @@ void CInputProcessor::UpdateSiteScan()
     const int player = game::CPlayerManager::LocalPlayer();
     const int pos = static_cast<int>(modeArgument);
     switch (selectionMode) {
-    case kScanStart:
+    case SelectionMode::PlaceBuilding:
         FUN_004afb20_SelectionStep(this, player, pos, 1);
-        selectionMode = kScanRun;
+        selectionMode = SelectionMode::PlaceBuildingScan;
         return;
-    case kScanRun:
+    case SelectionMode::PlaceBuildingScan:
         if (FUN_004afb20_SelectionStep(this, player, pos, 0) == 0) {
             FUN_004af740(this);
             return;
         }
-        selectionMode = kScanRepeat;
+        selectionMode = SelectionMode::PlaceBuildingRescan;
         ScanDone() = 1;
         ScanRepeatCounter() = 0;
         FUN_004af740(this);
         return;
-    case kScanRepeat: {
+    case SelectionMode::PlaceBuildingRescan: {
         const int counter = ScanRepeatCounter() + 1;
         ScanRepeatCounter() = counter;
         if (counter > 5) {
@@ -183,7 +183,7 @@ void CInputProcessor::UpdateSiteScan()
 /* 0x4AF420 (thiscall, no arguments; ret; see the header). The icon map at 0x681CEC is a TSparseMapU8. */
 void CInputProcessor::ResetSelectionDisplay()
 {
-    selectionMode = 0;
+    selectionMode = SelectionMode::None;
     if (selectedIds.first != nullptr && selectedIds.Size() != 0) {
         simulation::ObjectBase *obj = simulation::CObjectList::Instance()[*selectedIds.first];
         if (obj != nullptr && obj->kind == simulation::ObjectKind::Building) {

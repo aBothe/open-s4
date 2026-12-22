@@ -165,18 +165,19 @@ void CLogic::UpdateCursor()
 {
     if (!S4R_CStateGame_ClockRunning(reinterpret_cast<game::states::game::CStateGame *>(reinterpret_cast<char * &>(game::states::game::CStateGame::Current()))))
         return;
-    int mode = game::CInputProcessor::Instance().selectionMode;
-    if (mode == 4 || mode == 5 || mode == 6)
+    const game::SelectionMode mode = game::CInputProcessor::Instance().selectionMode;
+    if (mode == game::SelectionMode::PlaceBuilding || mode == game::SelectionMode::PlaceBuildingScan
+        || mode == game::SelectionMode::PlaceBuildingRescan)
         return;
-    if (mode == 3) {
+    if (mode == game::SelectionMode::WorkingArea) {
         CursorShape(9);
         return;
     }
-    if (mode == 9) {
+    if (mode == game::SelectionMode::MoveWithModifier8) {
         CursorShape(0x13);
         return;
     }
-    if (mode == 10) {
+    if (mode == game::SelectionMode::PickCameraTarget) {
         CursorShape(0x22);
         return;
     }
