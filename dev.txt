@@ -1,7 +1,5 @@
-/goal go on with rebuilding classes and their member functions, use
-  agents if necessary. Deepen crash investigations
-    if necessary. if decisions are needed, go on with helpers,
-  otherwise with the first. Only test every 3 additions.
+/goal go on with rebuilding classes and their member functions, use as many haiku
+  agents as possible to speed up rebuilding. Deepen crash investigations  if necessary. if decisions are needed, go on with helpers, otherwise with the first. Only test after reasonably sized batches are completed.
 
 
    Each bisect step, you start the game, I watch and close the game for confirmation, then I will tell you the verdict.
