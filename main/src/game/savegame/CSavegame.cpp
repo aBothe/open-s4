@@ -63,7 +63,6 @@ using msvc6::MsvcString;
 #define FUN_0055e400_SetProgress     ((void (CC_CDECL *)(int))0x0055E400)
 #define FUN_0057cc60_NetSaveDone     ((void (CC_THISCALL *)(void *))0x0057CC60)
 
-#define g_pScript         GAME_VAR(void *, 0x007792A0)
 #define g_pGroups         GAME_VAR(void *, 0x0062C8DC)
 #define g_saveProgress    GAME_VAR(int, 0x006548CC)
 #define g_7b8b60          GAME_VAR(int, 0x007B8B60)
@@ -115,7 +114,7 @@ static void WriteChunks(game::savegame::SaveLocals *l, const MsvcString *path)
     w.SaveFlyingEntities((void *)0x00732BC0);
     w.WriteSection("ANIMALS", 0);
     w.SaveAnimals(&::game::animals::CAnimalManager::Instance());
-    w.WriteObject(0x83, 0, g_pScript, "SCRIPT", 0);
+    w.WriteObject(0x83, 0, game::script::CGameScriptManager::OfGameRun(), "SCRIPT", 0);
     w.WriteObject(0x8C, 0, (void *)0x007D19AC, "PLAYERS", 0);
     w.WriteObject(0x85, 0, &game::simulation::CStatistic::Instance(), "STATISTIC1", 0);
     w.WriteObject(0x89, 0, &game::simulation::CStatisticArchive::Instance(), "STATISTIC2", 0);

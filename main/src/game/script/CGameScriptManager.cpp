@@ -29,7 +29,6 @@ using game::script::CGameScriptManager;
 using game::script::SScriptHandlers;
 using game::script::SScriptRefs;
 
-#define g_luaState        GAME_VAR(void *, 0x00A340E4) /* the current Lua state */
 #define lua_newtable      ((int (CC_CDECL *)(void))0x005A3840)   /* an empty table on the stack, its index (inferred from its callees) */
 #define lua_pushvalue     ((void (CC_CDECL *)(int))0x005A3E10)
 #define LUA_SCRIPT_VARS   "Vars"                                 /* the global table the library fills (the data cell 0x62CB38 points to it) */
@@ -49,8 +48,6 @@ static_assert(offsetof(CGameScriptManager, handlers) == 0x1C, "CGameScriptManage
 static_assert(offsetof(CGameScriptManager, callback) == 0x638, "CGameScriptManager layout");
 static_assert(offsetof(SScriptRefs, ref) == 0x0C, "SScriptRefs layout");
 static_assert(sizeof(SScriptHandlers) == 0x44, "SScriptHandlers layout");
-
-#define SELECT_STATE(holder) (g_luaState = (holder)->L)
 
 namespace game::script {
 
@@ -105,7 +102,7 @@ void CC_THISCALL S4R_SScriptHandlers_Remove(game::script::SScriptHandlers *self,
 /* the handlers of an event: each one's function reference is pushed with the arguments and called */
 static void CallHandlers(CGameScriptManager *m, int ev, const int *args, int argc)
 {
-    SELECT_STATE(m->lua);
+    m->lua->Select();
     lua_beginblock();
     SScriptHandlers &h = m->handlers[ev];
     for (int i = 0; i < h.count; i++) {
@@ -114,15 +111,15 @@ static void CallHandlers(CGameScriptManager *m, int ev, const int *args, int arg
             continue;
         SScriptRefs *refs = m->refs;
         for (int k = 0; k < argc; k++) {
-            SELECT_STATE(refs->state);
+            refs->state->Select();
             lua_pushnumber((double)args[k]);
         }
-        SELECT_STATE(refs->state);
+        refs->state->Select();
         int fn = lua_getref(refs->ref[id]);
-        SELECT_STATE(refs->state);
+        refs->state->Select();
         lua_callfunction(fn);
     }
-    SELECT_STATE(m->lua);
+    m->lua->Select();
     lua_endblock();
 }
 
@@ -189,7 +186,7 @@ void CGameScriptManager::Init()
     S4R_RegisterCFunction(lua, (void *)CGameScriptManager::UnrequestEvents, "unrequest_events");
     S4R_RegisterCFunction(lua, (void *)CGameScriptManager::ErrorMessage, "_ERRORMESSAGE");
 
-    g_luaState = lua->L;
+    lua->Select();
     int table = lua_newtable();
     lua_pushvalue(table);
     lua_setglobal(LUA_SCRIPT_VARS);
@@ -248,12 +245,12 @@ void CGameScriptManager::RunBuffer()
    functions it registers are kept), then disabled again */
 void CGameScriptManager::RegisterFunctions()
 {
-    g_luaState = lua->L;
+    lua->Select();
     if (lua_isnil(lua_getglobal("register_functions")))
         return;
     game::script::CScriptManager *registry = (game::script::CScriptManager *)refs;
     registry->enabled = 1;
-    g_luaState = lua->L;
+    lua->Select();
     int fn = lua_getglobal("register_functions");
     if (lua_isfunction(fn))
         lua_callfunction(fn);
@@ -263,10 +260,10 @@ void CGameScriptManager::RegisterFunctions()
 /* 0x47dab0: the global new_game, when it is a function */
 void CGameScriptManager::CallNewGame()
 {
-    g_luaState = lua->L;
+    lua->Select();
     if (lua_isnil(lua_getglobal("new_game")))
         return;
-    g_luaState = lua->L;
+    lua->Select();
     int fn = lua_getglobal("new_game");
     if (lua_isfunction(fn))
         lua_callfunction(fn);
@@ -326,9 +323,9 @@ CGameScriptManager::~CGameScriptManager()
 void CGameScriptManager::SetGlobalNumber(const char *name, int value)
 {
     SLuaHolder *holder = lua;
-    SELECT_STATE(holder);
+    holder->Select();
     lua_pushnumber((double)value);
-    SELECT_STATE(holder);
+    holder->Select();
     lua_setglobal(name);
 }
 

@@ -5,7 +5,6 @@
 #include "game/script/CGameScriptManager.hpp"
 #include "game/script/ScriptLoader.hpp"
 
-#define g_luaState        GAME_VAR(void *, 0x00A340E4) /* the current Lua state */
 #define lua_pushnumber    ((void (CC_CDECL *)(double))0x005A3C00)
 #define lua_getglobal    ((int (CC_CDECL *)(const char *))0x005A3870)
 #define lua_isnil        ((int (CC_CDECL *)(int))0x005A3920)
@@ -25,14 +24,14 @@ void CGameScriptManager::StartResources(int level, int a, int b, int c, int d)
     char *buf = NULL;
     unsigned size = 0;
     if (S4R_ReadScriptText("Script\\Internal\\StartResources.txt", &buf, &size)) {
-        g_luaState = lua->L;
+        lua->Select();
         if (buf && size)
             lua_doBuffer(buf, size, NULL);
     }
 
     int numbers[4] = {a, b, c, d};
     for (int i = 0; i < 4; i++) {
-        g_luaState = lua->L;
+        lua->Select();
         lua_pushnumber((double)numbers[i]);
     }
 
@@ -44,9 +43,9 @@ void CGameScriptManager::StartResources(int level, int a, int b, int c, int d)
     else if (level == 3)
         name = "CreateStartResourcesMany";
     if (name) {
-        g_luaState = lua->L;
+        lua->Select();
         if (!lua_isnil(lua_getglobal(name))) {
-            g_luaState = lua->L;
+            lua->Select();
             int fn = lua_getglobal(name);
             if (lua_isfunction(fn))
                 lua_callfunction(fn);

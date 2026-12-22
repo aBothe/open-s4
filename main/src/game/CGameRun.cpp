@@ -71,7 +71,6 @@ static void Trace(const char *format)
 }
 
 
-#define g_pScript     GAME_VAR(void *, 0x007792A0)
 
 
 
@@ -390,7 +389,7 @@ bool CC_CDECL S4R_GameRun_Run()
     Trace((const char *)0x00654B88); /* "--> Tiling::Update()" */
     game::map::CTiling::Current()->Update();
     Trace((const char *)0x00654B58); /* "--> Script::Update()" */
-    ((CGameScriptManager *)g_pScript)->Update(static_cast<unsigned>(CGameType::Current()->tick));
+    CGameScriptManager::OfGameRun()->Update(static_cast<unsigned>(CGameType::Current()->tick));
     Trace((const char *)0x00654B28); /* "--> Animal::Update()" */
     game::animals::CAnimalManager::Instance().Update(); /* 0x415E80 */
     Trace((const char *)0x00654AF8); /* "--> Sound::Update()" */

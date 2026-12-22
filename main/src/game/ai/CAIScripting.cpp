@@ -24,8 +24,6 @@ using game::script::SScriptRegEntry;
 
 namespace {
 
-/* the script manager (a CGameScriptManager *, 0x7792A0): its lua member at +0x0C is the holder of the Lua state */
-constexpr uintptr_t kScriptManagerGlobal = 0x007792A0;
 /* the constants of the library: {name, int} entries, a null name ends the table */
 constexpr uintptr_t kConstantTable = 0x005F6E60;
 /* the C functions of the library, {name, function}: two tables (SScriptRegEntry), each ends with a null name */
@@ -39,7 +37,6 @@ struct ConstantEntry {
 
 /* the Lua calls of the game's Lua, by address (CDECL). The names are those of CGameScriptManager.cpp; the bodies were
    checked against the original. lua_settable is 0x5A3820 (it takes table, key and value); 0x5A37F0 is another function. */
-void *&CurrentLuaState() { return GAME_VAR(void *, 0x00A340E4); }
 
 int LuaNewTable() { return reinterpret_cast<int (CC_CDECL *)()>(0x005A3840)(); }      /* an empty table, its stack index */
 void LuaBeginBlock() { reinterpret_cast<void (CC_CDECL *)()>(0x005A4460)(); }
@@ -61,8 +58,8 @@ void LuaSetGlobalPop(const char *name) { reinterpret_cast<void (CC_CDECL *)(cons
 void CAIScripting::Slot0()
 {
     CAIPlayerSlotTable::InitDefaultRows();
-    CGameScriptManager *manager = *reinterpret_cast<CGameScriptManager **>(kScriptManagerGlobal);
-    CurrentLuaState() = manager->lua->L;
+    CGameScriptManager *manager = CGameScriptManager::OfGameRun();
+    manager->lua->Select();
 
     LuaBeginBlock();
     const int library = LuaNewTable();

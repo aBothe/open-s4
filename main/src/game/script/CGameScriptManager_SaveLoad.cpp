@@ -11,7 +11,6 @@
 #include "game/script/ScriptLoader.hpp"
 #include "game/script/SScriptHandlers.hpp"
 
-#define g_luaState       GAME_VAR(void *, 0x00A340E4) /* the current Lua state */
 #define lua_getglobal    ((int (CC_CDECL *)(const char *))0x005A3870)
 #define lua_pushvalue    ((void (CC_CDECL *)(int))0x005A3E10)
 #define lua_pushstring   ((void (CC_CDECL *)(const char *))0x005A3CA0)
@@ -77,7 +76,7 @@ static void MakeVarKey(char *key, int i)
 /* 0x47e8f0 (ret 8): the values of the keys into out (as numbers) */
 void CGameScriptManager::GetVars(double *out, int n)
 {
-    g_luaState = lua->L;
+    lua->Select();
     int table = lua_getglobal("Vars");
     for (int i = 0; i < n; i++) {
         char key[8];
@@ -92,7 +91,7 @@ void CGameScriptManager::GetVars(double *out, int n)
 /* 0x47e980 (ret 8): the keys set to the numbers in */
 void CGameScriptManager::SetVars(const double *in, int n)
 {
-    g_luaState = lua->L;
+    lua->Select();
     int table = lua_getglobal("Vars");
     for (int i = 0; i < n; i++) {
         char key[8];

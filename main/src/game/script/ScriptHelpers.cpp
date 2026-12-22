@@ -18,7 +18,6 @@
 #include "game/script/SLuaHolder.hpp"
 #include "game/script/SScriptRegEntry.hpp"
 
-#define g_luaState          GAME_VAR(void *, 0x00A340E4)                                      /* the current Lua state */
 #define lua_pushcclosure    ((void (CC_CDECL *)(void *, int))0x005A3CD0)                    /* (function, upvalues) */
 #define lua_setglobal       ((void (CC_CDECL *)(const char *))0x005A38B0)
 #define lua_toobject        ((int (CC_CDECL *)(int))0x005A3470)                             /* stack value to TObject */
@@ -32,7 +31,7 @@ namespace game::script {
 /* 0x47f3c0: the function fn becomes the global name (C function with no upvalues) */
 void CC_THISCALL S4R_RegisterCFunction(SLuaHolder *holder, void *fn, const char *name)
 {
-    g_luaState = holder->L;
+    holder->Select();
     lua_pushcclosure(fn, 0);
     lua_setglobal(name);
 }
@@ -40,7 +39,7 @@ void CC_THISCALL S4R_RegisterCFunction(SLuaHolder *holder, void *fn, const char 
 /* 0x47f800: both values are converted to TObjects first (a, then b), then compared by the Lua core */
 bool CC_THISCALL S4R_LuaEqualValues(SLuaHolder *holder, int a, int b)
 {
-    g_luaState = holder->L;
+    holder->Select();
     int ta = lua_toobject(a);
     int tb = lua_toobject(b);
     return lua_equalobjects(tb, ta) != 0;
@@ -49,7 +48,7 @@ bool CC_THISCALL S4R_LuaEqualValues(SLuaHolder *holder, int a, int b)
 /* 0x47f840: the argument is fetched, then checked against the expected type of the function (1) */
 void CC_THISCALL S4R_LuaCheckArg(SLuaHolder *holder, int index)
 {
-    g_luaState = holder->L;
+    holder->Select();
     lua_getparam(index);
     int result = lua_argcheckvalue(1, index);
     lua_argcheckresult(result, 1, index);

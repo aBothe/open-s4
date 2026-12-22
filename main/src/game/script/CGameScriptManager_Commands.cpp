@@ -20,7 +20,6 @@
 
 using game::script::CGameScriptManager;
 
-#define g_luaState          GAME_VAR(void *, 0x00A340E4)                             /* the current Lua state */
 #define lua_getparam        ((int (CC_CDECL *)(int))0x005A35A0)
 #define lua_tonumber        ((double (CC_CDECL *)(int))0x005A3A50)
 #define lua_tostring        ((const char *(CC_CDECL *)(int))0x005A3AA0)
@@ -49,7 +48,7 @@ int CGameScriptManager::ScriptFunctionIndex(CGameScriptManager *m)
 /* the Lua argument `arg` as an event number (the number is truncated, as the game's _ftol does) */
 int CGameScriptManager::EventArgument(SLuaHolder *holder, int arg)
 {
-    g_luaState = holder->L;
+    holder->Select();
     return (int)lua_tonumber(lua_getparam(arg));
 }
 
@@ -73,14 +72,14 @@ void CGameScriptManager::ManyEvents(bool add)
     int index = ScriptFunctionIndex(m);
     if (index == -1)
         return;
-    g_luaState = holder->L;
+    holder->Select();
     if (!lua_getparam(2))
         return;
     for (int arg = 2;;) {
         S4R_LuaCheckArg(holder, arg);
         ChangeEvent(m, EventArgument(holder, arg), index, add);
         arg++;
-        g_luaState = holder->L;
+        holder->Select();
         if (!lua_getparam(arg))
             break;
     }
@@ -107,6 +106,6 @@ void CC_CDECL CGameScriptManager::ErrorMessage()
     CGameScriptManager *m = CGameScriptManager::Current();
     SLuaHolder *holder = m->lua;
     S4R_LuaCheckArg(holder, 1);
-    g_luaState = holder->L;
+    holder->Select();
     (void)lua_tostring(lua_getparam(1));
 }
