@@ -63,7 +63,9 @@ The game ships `DbgHelp.dll` 5.0 from Windows 2000. Current AMD drivers import `
 ## Known issues
 Details for each are in [docs/known-issues.md](docs/known-issues.md).
 
-- **Pink water (not fixed).** With hardware landscape rendering (`LandscapeHardware = 1` in `Config\GameSettings.cfg`), water turns flat pink (RGB FF B6 FF) about 20 seconds into a mission. The original code does the same, so the rebuild does not cause it. Workaround: `LandscapeHardware = 0`.
+- **Black bands with hardware landscape (worked around).** With `LandscapeHardware = 1`, Windows' Direct3D 7 layer can lose the first triangles of a full landscape draw, which leaves a black band at the top of the view (seen on the Romans 1 start view; the original shows it too). The rebuild waits for the render target every 100 draw calls (`landscape\TextureBatch.cpp`), which adds about 18 ms to a full draw there.
+
+**Pink water (not fixed).** With hardware landscape rendering (`LandscapeHardware = 1` in `Config\GameSettings.cfg`), water turns flat pink (RGB FF B6 FF) about 20 seconds into a mission. The original code does the same, so the rebuild does not cause it. Workaround: `LandscapeHardware = 0`.
 - **Slow menu after a mission (not fixed, not checked against the original).** After a mission has been left through Extras, Beenden and the end statistic, each main-menu frame takes about 320 ms, against 3.3 ms at launch. Hypothesis: the map layers set in `CStateGame::SetupMapLayers` stay active after the mission.
 - **Sawmill disappears (open, not reproduced).** After some time in a game the sawmill vanishes, leaving only the grass-less ground site. Suspects are the object-code commits 93fd5bd, 96df94a, 0339c15 and 601fadd; see [open-points.md](docs/open-points.md), section 5.3.
 - **Save and load (open).** A save written by the rebuild loads in the rebuilt game with a correct mission, but the "file could not be loaded: Gfx\9.p24" line in the load log is not yet compared with the original.
