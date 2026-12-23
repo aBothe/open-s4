@@ -1,5 +1,6 @@
-/goal go on with rebuilding classes and their member functions. 
+/goal go on with rebuilding classes and their member functions, also from GfxEngine. 
 Replace FUN_/ORIG_ macros by now known symbols.
+Replace globals macros by Instance accessors where possible.
 Use as many haiku agents as possible to speed up rebuilding.
 Deepen crash investigations if necessary.
 if decisions are needed, go on with helpers, otherwise with the first.
