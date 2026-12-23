@@ -1929,7 +1929,7 @@ void Site3Mode4(game::roles::buildings::CBuildingSiteRole *self, game::simulatio
             xCur++;
             const int32_t cell = yCur * width + xCur;
             if ((game::map::Landscape::Get().CellFlags()[cell] & 1) != 0) {
-                GAME_VAR(uint8_t *, 0x00A094C8)[2 * cell + 1] |= 0x10;
+                reinterpret_cast<uint8_t *>(game::map::Landscape::Get().ShipWords())[2 * cell + 1] |= 0x10;
                 if (game::map::Landscape::Get().CellWords()[cell] != 0)
                     flag = true;
             } else {
@@ -1947,7 +1947,7 @@ void Site3Mode4(game::roles::buildings::CBuildingSiteRole *self, game::simulatio
         const int32_t pos2 = static_cast<int32_t>(obj->pos);
         const int32_t idx = ((pos2 >> 16) + Site3RecS8(rec, 0x2B)) * width + Site3RecS8(rec, 0x2A) + (pos2 & 0xFFFF);
         if (game::simulation::CBuilding::IsTypeGroupB(static_cast<unsigned>(static_cast<game::simulation::CBuilding *>(obj)->buildingType)))
-            GAME_VAR(uint8_t *, 0x00A094C8)[2 * idx + 1] |= 0x10;
+            reinterpret_cast<uint8_t *>(game::map::Landscape::Get().ShipWords())[2 * idx + 1] |= 0x10;
     }
 
     /* the state test of the object's type: the cell of the object moved by the record's bytes +0x28 and +0x29 */

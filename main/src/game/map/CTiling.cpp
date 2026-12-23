@@ -1481,7 +1481,7 @@ void game::map::CTiling::SetCellBit9(int32_t x, int32_t y)
     const uint32_t span = static_cast<uint32_t>(width - 4);
     if (!(static_cast<uint32_t>(x - 2) < span && static_cast<uint32_t>(y - 2) < span))
         return;
-    uint16_t *const words = GAME_VAR(uint16_t *, 0x00A094C8);
+    uint16_t *const words = game::map::Landscape::Get().ShipWords();
     const int32_t index = width * y + x;
     uint16_t word = words[index];
     if ((word & 0xC300u) != 0xC000u)
@@ -1593,7 +1593,7 @@ void game::map::CTiling::ClearCellBit9(int32_t x, int32_t y)
     const uint32_t span = static_cast<uint32_t>(width - 4);
     if (!(static_cast<uint32_t>(x - 2) < span && static_cast<uint32_t>(y - 2) < span))
         return;
-    uint16_t *const words = GAME_VAR(uint16_t *, 0x00A094C8);
+    uint16_t *const words = game::map::Landscape::Get().ShipWords();
     const int32_t index = width * y + x;
     uint16_t word = words[index];
     if (word < 0xC000u)

@@ -9,9 +9,7 @@
 #include "game/movement/WalkFrame.hpp"
 #include "game/movement/ship/CWalkingShip.hpp"
 #include "game/map/CellIndex.hpp"
-
-/* the word per cell the ship reads (a pointer at 0xA094C8; its owner is not known) */
-#define WALK_SHIP_CELL_WORD  (*(uint16_t **)0x00A094C8)
+#include "game/map/Landscape.hpp"
 
 namespace game {
 namespace movement {
@@ -25,7 +23,7 @@ bool CWalkingShip::WalkEnd(CWalking *w, WalkFrame &f, int &ret, int dir)
         ret = 0x48;
         return true;
     }
-    const int word = WALK_SHIP_CELL_WORD[CWalking::CellOf(w->waypoint)];
+    const int word = game::map::Landscape::Get().ShipWords()[CWalking::CellOf(w->waypoint)];
     int nibble = (word >> 4) & 0xF;
     if (nibble != 0)
         w->SetState(9);                  /* 0x5245F2 */

@@ -2,9 +2,7 @@
 #include "s4.h"
 #include "game/movement/ship/CWalkingShip.hpp"
 #include "game/movement/WalkKinds.hpp"
-
-/* the word per cell the ship reads (a pointer at 0xA094C8; its owner is not known) */
-#define WALK_SHIP_CELL_WORD  (*(uint16_t **)0x00A094C8)
+#include "game/map/Landscape.hpp"
 
 namespace game {
 namespace movement {
@@ -46,7 +44,7 @@ int CWalkingShip::Kind()
 int CWalkingShip::CellFlagClear(CWalking *self, int cell)
 {
     (void)self;
-    uint32_t word = WALK_SHIP_CELL_WORD[cell];
+    uint32_t word = game::map::Landscape::Get().ShipWords()[cell];
     return (word & 0xC300) == 0xC000 ? 1 : 0;
 }
 
@@ -54,7 +52,7 @@ int CWalkingShip::CellFlagClear(CWalking *self, int cell)
 int CWalkingShip::CellClosed(CWalking *self, int cell)
 {
     (void)self;
-    uint32_t word = WALK_SHIP_CELL_WORD[cell];
+    uint32_t word = game::map::Landscape::Get().ShipWords()[cell];
     return ((word >> 11) & 1) ^ 1;
 }
 

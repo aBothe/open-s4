@@ -32,7 +32,6 @@ namespace animals {
 
 /* the map */
 #define MAP_LEVEL           ((uint8_t *)0x0086ADBC)        /* a byte per cell: above MAP_LEVEL_LIMIT takes a view spawn */
-#define BLOCK_WORDS         GAME_VAR(uint16_t *, 0x00A094C8) /* a word per cell */
 #define CELL_RECORD_WORD0(idx) (game::map::MapSector::Table()[(idx)].word0)
 
 /* the effects object (CEffects, the object at +0x24 of the logic object) */
@@ -121,7 +120,7 @@ void CAnimalManager::SpawnKindAt(int x, int y)
     int dx = (int)(viewRandom.Next() & 0xF);
     int yy = (int)(viewRandom.Next() & 0xF);
 
-    uint16_t *p = BLOCK_WORDS + ((y * W + x) * 16 + yy * W + dx);
+    uint16_t *p = game::map::Landscape::Get().ShipWords() + ((y * W + x) * 16 + yy * W + dx);
     for (int r = 0; r < 5; r++) {
         for (int c2 = 0; c2 < 5; c2++) {
             uint16_t w = p[r * W + c2];

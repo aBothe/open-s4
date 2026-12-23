@@ -41,7 +41,6 @@ namespace movement {
 namespace ship {
 
 #define SHIP_NEAR         ((const int *)0x00681E20)     /* the six neighbour offsets of a cell */
-#define SHIP_WORD         (*(uint16_t **)0x00A094C8)    /* the ship word of each cell */
 #define SHIP_SPIRAL_BEGIN 0x005F8131u                   /* the spiral: 466 entries of 4 bytes, dx at -1 and dy at 0 */
 #define SHIP_SPIRAL_END   0x005F8C75u
 #define SHIP_FLAG_KEEP    0x20000                       /* +0x30: the target is kept */
@@ -112,7 +111,7 @@ int CWalkingShip::Scan(CWalking *self, int pos, int b)
     int maxV = 0;                                         /* [esp+0x18] */
     for (int k = 0; k < 6; k++) {
         int n = SHIP_NEAR[k] + cell0;
-        int w = SHIP_WORD[n];
+        int w = game::map::Landscape::Get().ShipWords()[n];
         if ((w & 0x300) != 0) {                           /* test ah, 3: bit 8 or 9 */
             cls[k] = 11;
             blocked++;
@@ -134,7 +133,7 @@ int CWalkingShip::Scan(CWalking *self, int pos, int b)
         return ShipChoice(self, cls, minV);
     }
     /* 0x5255A7: the own cell must have bit 12, else no target and no choice */
-    if ((SHIP_WORD[cell0] & 0x1000) == 0) {
+    if ((game::map::Landscape::Get().ShipWords()[cell0] & 0x1000) == 0) {
         self->scanTarget = game::map::MapPosition::None();                            /* 0x5255CC, then 0x5257DA */
         return 8;
     }
@@ -159,7 +158,7 @@ int CWalkingShip::Scan(CWalking *self, int pos, int b)
         int c = cy * W + cx;
         int rec = ShipSlotRecord(self, c);
         /* the own cell's bit 12 (read again from cell0 by the listing; set on this path, so keep never happens) */
-        keep = (SHIP_WORD[cell0] & 0x1000) == 0 && rec > 0 && rec == rec0;
+        keep = (game::map::Landscape::Get().ShipWords()[cell0] & 0x1000) == 0 && rec > 0 && rec == rec0;
     }
     if (!keep)
         self->scanTarget = game::map::MapPosition::None();                            /* 0x525650 */
@@ -176,7 +175,7 @@ int CWalkingShip::Scan(CWalking *self, int pos, int b)
             int c = ny * W + nx;
             if (ShipSlotRecord(self, c) != rec0)
                 continue;
-            int w = SHIP_WORD[c];
+            int w = game::map::Landscape::Get().ShipWords()[c];
             if ((w & 0x1000) != 0)                        /* test ah, 0x10 */
                 continue;
             int v = w & 0xF;

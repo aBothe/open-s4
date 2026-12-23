@@ -17,11 +17,11 @@ void FreeNode(TSparseMapU8::Node *node)
     if ((guard & 1) == 0) {
         *reinterpret_cast<uint8_t *>(0x00A340FC) = static_cast<uint8_t>(guard | 1);
         /* 0x4036E0 (thiscall, two stack arguments: perChunk 0x10, debug 0; ret 8) */
-        S4R_BlockPool_InitWrapper4036E0(&GAME_VAR(BlockPool, 0x00A34540), 0x10, 0);
+        S4R_BlockPool_InitWrapper4036E0(&TSparseMapU8::Nodes(), 0x10, 0);
         /* 0x5B0204 (cdecl atexit) with the pool's dtor 0x4036C0 */
         ((int (CC_CDECL *)(void *))0x005B0204)(reinterpret_cast<void *>(0x004036C0));
     }
-    GAME_VAR(BlockPool, 0x00A34540).FreeBlock(node);
+    TSparseMapU8::Nodes().FreeBlock(node);
 }
 
 /* 0x403670 (no arguments; returns the pool): the pool of the sparse map at 0xA34540. Its guard is bit 0 of the byte at 0xA34520 (the
@@ -32,10 +32,10 @@ BlockPool &SparsePool()
     const uint8_t guard = *reinterpret_cast<const uint8_t *>(0x00A34520);
     if ((guard & 1) == 0) {
         *reinterpret_cast<uint8_t *>(0x00A34520) = static_cast<uint8_t>(guard | 1);
-        S4R_BlockPool_InitWrapper4036E0(&GAME_VAR(BlockPool, 0x00A34540), 0x10, 0);
+        S4R_BlockPool_InitWrapper4036E0(&TSparseMapU8::Nodes(), 0x10, 0);
         ((int (CC_CDECL *)(void *))0x005B0204)(reinterpret_cast<void *>(0x004036C0));
     }
-    return GAME_VAR(BlockPool, 0x00A34540);
+    return TSparseMapU8::Nodes();
 }
 
 /* the inline free of slot 0 (0x403270): the pool's guard, then BlockPool::FreeBlock (the debug check, then the head of the list) */

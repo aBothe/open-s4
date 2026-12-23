@@ -235,12 +235,12 @@ void CWorkshopBuildingRole::SetTableEntry(game::simulation::ObjectBase *obj)
     const int32_t x = (int32_t)(pos & 0xFFFFu);
     const int32_t y = (int32_t)pos >> 16;
     const int32_t cell = (y + (int8_t)entry[0x2B]) * game::map::Landscape::Get().Size() + (int8_t)entry[0x2A] + x;
-    uint16_t *cells = GAME_VAR(uint16_t *, 0x00A094C8);
+    uint16_t *cells = game::map::Landscape::Get().ShipWords();
     if (cells[cell] < 0xC000)
         return;
     if (game::simulation::CBuilding::IsTypeGroupB(job) == false)
         return;
-    reinterpret_cast<uint8_t *>(GAME_VAR(uint16_t *, 0x00A094C8))[cell * 2 + 1] |= 0x10;
+    reinterpret_cast<uint8_t *>(game::map::Landscape::Get().ShipWords())[cell * 2 + 1] |= 0x10;
 }
 
 /* 0x443950 (thiscall, no arguments; ret 0): virtual slot 11. A set id (+0x17E) is released: the object of that id gets the

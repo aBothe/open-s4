@@ -38,7 +38,7 @@ int CShipSearch::RegisterAndMark(game::map::MapPosition cell)
 {
     int W = game::map::Landscape::Get().Size();
     int c = (int)cell.y * W + (int)cell.x;
-    uint16_t *words = *(uint16_t **)0x00A094C8;
+    uint16_t *words = game::map::Landscape::Get().ShipWords();
     if ((words[c] & 0xCB00) != 0xC000)
         return 0;
     if (CShipRegistryLeaves::RegisterCell(cell) == 0)
@@ -52,7 +52,7 @@ int CShipSearch::CanRegister(game::map::MapPosition cell)
 {
     int W = game::map::Landscape::Get().Size();
     int c = (int)cell.y * W + (int)cell.x;
-    uint16_t *words = *(uint16_t **)0x00A094C8;
+    uint16_t *words = game::map::Landscape::Get().ShipWords();
     if ((words[c] & 0xCB00) != 0xC000)
         return 0;
     return CShipRegistryLeaves::FindFreeSlot(cell) != nullptr ? 1 : 0;

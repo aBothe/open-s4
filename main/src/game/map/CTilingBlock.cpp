@@ -22,7 +22,7 @@ void CTilingBlock::Build(int32_t a0, int32_t a1)
     const uint16_t *const ids = game::map::Landscape::Get().TerritoryIndex();
     const uint32_t *const kinds = GAME_VAR(const uint32_t *, 0x009A413C);
     const uint8_t *const flagsOfTile = GAME_VAR(const uint8_t *, 0x009A4140);
-    const uint16_t *const bits = GAME_VAR(const uint16_t *, 0x00A094C8);
+    const uint16_t *const bits = game::map::Landscape::Get().ShipWords();
 
     for (uint32_t row = 0; row < 16; ++row) {
         for (uint32_t column = 0; column < 16; ++column) {

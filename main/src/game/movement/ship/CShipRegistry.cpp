@@ -9,6 +9,7 @@
 #include "s4.h"
 #include "game/movement/ship/CShipRegistry.hpp"
 #include "game/movement/ship/CShipCoastMap.hpp"
+#include "game/map/Landscape.hpp"
 
 namespace game {
 namespace movement {
@@ -18,7 +19,6 @@ namespace ship {
 #define REG_COUNTER   (*(int *)0x00A094BC)
 #define REG_FLAG_C0   (*(int *)0x00A094C0)
 #define REG_FLAG_C4   (*(int *)0x00A094C4)
-#define REG_WORDS     (*(uint16_t **)0x00A094C8)
 #define REG_TABLE_B   ((uint32_t *)0x009F8CB4)
 
 /* 0x526550 (cdecl, no arguments; ret 0): clears the table B (0x4200 dwords) and sets the flag 0xA094B8 */
@@ -38,14 +38,14 @@ void CShipRegistry::ClearFlagB8()
 void CShipRegistry::ResetWords()
 {
     REG_FLAG_C4 = 0;
-    REG_WORDS = nullptr;
+    game::map::Landscape::Get().ShipWords() = nullptr;
 }
 
 /* 0x526AA0 (cdecl, one argument: the ship word array; ret 0): resets, sets the array, builds the coast map, sets 0xA094C4 */
 void CShipRegistry::Init(uint16_t *words)
 {
     ResetWords();
-    REG_WORDS = words;
+    game::map::Landscape::Get().ShipWords() = words;
     CShipCoastMap::Build();
     REG_FLAG_C4 = 1;
 }

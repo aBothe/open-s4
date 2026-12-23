@@ -129,7 +129,7 @@ void CShipCoastMap::Build()
     CShipCoastMap::FillColumn(buf, W + 1);
 
     /* 6. the ship words of the interior cells */
-    uint16_t *shipWord = *(uint16_t **)0x00A094C8;
+    uint16_t *shipWord = game::map::Landscape::Get().ShipWords();
     for (int r = 0; r < W; r++) {
         for (int k = 0; k < W; k++) {
             int c = r * W + k;

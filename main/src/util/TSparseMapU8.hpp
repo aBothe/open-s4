@@ -11,6 +11,7 @@
 #ifndef S4R_UTIL_TSPARSEMAPU8_HPP
 #define S4R_UTIL_TSPARSEMAPU8_HPP
 
+#include "util/BlockPool.hpp"
 #include "msvc6.h"
 
 namespace io {
@@ -21,6 +22,9 @@ namespace util {
 
 class TSparseMapU8 {
 public:
+    /* the node pool of every sparse map, at 0xA34540 (not yet initialised until the guard of 0x403670 is set) */
+    static BlockPool &Nodes() { return *reinterpret_cast<BlockPool *>(0x00A34540); }
+
     struct Node {
         uint32_t key;      /* +0 */
         Node    *next;     /* +4 */

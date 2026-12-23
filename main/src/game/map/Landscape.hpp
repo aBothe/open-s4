@@ -106,6 +106,13 @@ public:
         return *reinterpret_cast<uint8_t *const *>(0x00681E04);
     }
 
+    /* the ship word of a cell: a pointer at 0xA094C8 to one word per cell (bits 8 to 15 mark coast and ship state, the low
+       byte is the step cost). A reference, because CShipRegistry sets and clears the pointer. */
+    uint16_t *&ShipWords() const
+    {
+        return *reinterpret_cast<uint16_t **>(0x00A094C8);
+    }
+
     /* the territory of a cell: a pointer at 0x9A4124 to one word per cell, an index into the territory records */
     uint16_t *TerritoryIndex() const
     {

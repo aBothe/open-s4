@@ -275,11 +275,11 @@ void FreeIconNodeTrading(util::TSparseMapU8::Node *node)
     if ((guard & 1) == 0) {
         *reinterpret_cast<uint8_t *>(0x00A340FD) = static_cast<uint8_t>(guard | 1);
         /* BlockPool::Init with the block size 12, perChunk 0x10, debug 0 */
-        GAME_VAR(util::BlockPool, 0x00A34540).Init(12u, 0x10, 0);
+        util::TSparseMapU8::Nodes().Init(12u, 0x10, 0);
         /* 0x5B0204 (cdecl atexit) with the pool's dtor 0x4036C0 */
         ((int (CC_CDECL *)(void *))0x005B0204)(reinterpret_cast<void *>(0x004036C0));
     }
-    GAME_VAR(util::BlockPool, 0x00A34540).FreeBlock(node);
+    util::TSparseMapU8::Nodes().FreeBlock(node);
 }
 
 /* the clear of the icon map (0x43C180): the walk over the buckets as in TSparseMapU8 (a node is freed only when another node

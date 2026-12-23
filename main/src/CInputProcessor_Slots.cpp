@@ -1297,10 +1297,10 @@ void CInputProcessor::MarkWorkingAreaCells(uint32_t objectId)
                 const uint8_t markGuard = *reinterpret_cast<const uint8_t *>(0x00A340FEu);
                 if ((markGuard & 1u) == 0u) {
                     *reinterpret_cast<uint8_t *>(0x00A340FEu) = static_cast<uint8_t>(markGuard | 1u);
-                    GAME_VAR(util::BlockPool, 0x00A34540).Init(12u, 0x10, 0u);
+                    util::TSparseMapU8::Nodes().Init(12u, 0x10, 0u);
                     ((int (CC_CDECL *)(void *))0x005B0204u)(reinterpret_cast<void *>(0x004036C0u));
                 }
-                util::TSparseMapU8::Node *node = static_cast<util::TSparseMapU8::Node *>(GAME_VAR(util::BlockPool, 0x00A34540).AllocBlock(12));
+                util::TSparseMapU8::Node *node = static_cast<util::TSparseMapU8::Node *>(util::TSparseMapU8::Nodes().AllocBlock(12));
                 if (node != nullptr) {
                     node->value = value;
                     node->key = px;
@@ -1936,13 +1936,13 @@ static uint8_t *AllocSparseNode()
     if ((guard & 1u) == 0) {
         *reinterpret_cast<uint8_t *>(0x00A340FCu) = static_cast<uint8_t>(guard | 1u);
         /* 0x4036E0 (boundary; thiscall on the pool, perChunk 0x10, debug 0) */
-        GAME_VAR(util::BlockPool, 0x00A34540).Init(12u, 0x10, 0u);
+        util::TSparseMapU8::Nodes().Init(12u, 0x10, 0u);
         ((void (CC_CDECL *)(void *))0x005B0204u)(reinterpret_cast<void *>(0x004036C0u));
     }
     uint32_t slot = *reinterpret_cast<const uint32_t *>(0x00A34550u);
     if (slot == 0) {
         /* 0x5888A0 (boundary; thiscall on the pool; refill) */
-        GAME_VAR(util::BlockPool, 0x00A34540).Refill();
+        util::TSparseMapU8::Nodes().Refill();
         slot = *reinterpret_cast<const uint32_t *>(0x00A34550u);
     }
     *reinterpret_cast<uint32_t *>(0x00A34550u) = *reinterpret_cast<const uint32_t *>(slot);
@@ -5035,7 +5035,7 @@ int32_t CC_STDCALL S4R_SiteSearch428440(int32_t x, int32_t y, int32_t player, in
     const int32_t last = width - 1;
     uint8_t *const flags = game::map::Landscape::Get().CellFlags();
     const uint16_t *const ownerWords = game::map::Landscape::Get().TerritoryIndex();
-    const uint16_t *const shapeWords = *reinterpret_cast<const uint16_t *const *>(0x00A094C8u);
+    const uint16_t *const shapeWords = game::map::Landscape::Get().ShipWords();
     const int32_t cell0 = y * width + x;
 
     if ((flags[cell0] & 0x5Fu) != 0u) {

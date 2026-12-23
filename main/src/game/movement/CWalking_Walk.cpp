@@ -39,7 +39,6 @@ namespace game {
 namespace movement {
 
 /* the tables of the cells and of the objects (the same addresses as in CWalking.cpp) */
-#define WALK_CELL_WORD    (*(uint16_t **)0x00A094C8)   /* a word per cell (the ship word of game::movement::CAStar64Ship) */
 #define WALK_GOAL_STEPS   ((int *)0x005F7FC8)          /* the six packed steps (y << 16 | x) of a direction */
 
 /* the texts of the original's traces (0x660990 and 0x660938) */
