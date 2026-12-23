@@ -11,6 +11,7 @@
 #include "game/objects/CBuilding.hpp"
 #include "game/simulation/CObjectList.hpp"
 #include "game/trade/CInternationalTrader.hpp"
+#include "game/roles/buildings/CTradingBuildingRole.hpp"
 
 using game::trade::CInternationalTrader;
 
@@ -262,7 +263,7 @@ bool CInternationalTrader::ReleaseObject(game::simulation::ObjectBase *object)
     if ((S4R_TableFlagOr1C24(static_cast<uint32_t>(field04)) & 0xFFu) != 0) {
         for (uint32_t at = pairs.begin; at != pairs.end; at += 8) {
             const uint32_t second = PairAt(at)[1];
-            ((void(CC_THISCALL *)(void *, uint32_t))0x00441EA0)(role, second);
+            reinterpret_cast<game::roles::buildings::CTradingBuildingRole *>(role)->UpdateShortfallForIndex(second);
         }
     }
 
@@ -286,7 +287,7 @@ bool CInternationalTrader::ReleaseObject(game::simulation::ObjectBase *object)
     }
 
     if (matched != 0) {
-        ((void(CC_THISCALL *)(void *, uint32_t))0x004419E0)(role, matched);
+        reinterpret_cast<game::roles::buildings::CTradingBuildingRole *>(role)->SetWord17EIfZero(matched);
         ((void(CC_THISCALL *)(void *, game::simulation::CBuilding *, uint32_t))0x0043E750)(role, building, 1u);
 
         game::simulation::ObjectBase *other = game::simulation::CObjectList::Instance()[matched];
@@ -294,7 +295,7 @@ bool CInternationalTrader::ReleaseObject(game::simulation::ObjectBase *object)
             other = nullptr;
         /* a null other reads address 0x58 here, as the original does */
         void *const otherRole = static_cast<game::simulation::CBuilding *>(other)->role;
-        ((void(CC_THISCALL *)(void *, uint32_t))0x004419E0)(otherRole, static_cast<uint32_t>(object->id));
+        reinterpret_cast<game::roles::buildings::CTradingBuildingRole *>(otherRole)->SetWord17EIfZero(static_cast<uint32_t>(object->id));
     }
 
     FreeStorage(pairs.begin);

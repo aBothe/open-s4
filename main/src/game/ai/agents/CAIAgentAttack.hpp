@@ -47,6 +47,7 @@ public:
     void Load(io::stream::CMemStream &stream);  /* 0x5035D0 (slot 3, ret 8) */
     void Save(io::stream::CMemStream &stream);  /* 0x503680 (slot 4, ret 8) */
     uint32_t Tick(uint32_t now, uint32_t arg2);  /* 0x504020 (slot 1, ret 8) */
+    uint8_t AssignAttackers(uint32_t arg);  /* 0x503B00 (ret 4) */
     int32_t CountMode3Nodes();  /* 0x503CF0 (ret 0) */
     void RemoveNodesOfMode(uint32_t mode);  /* 0x503D50 (ret 4) */
     int32_t NotifyMode3Nodes();  /* 0x503DB0 (ret 0) */
@@ -94,6 +95,7 @@ uint8_t CC_THISCALL S4R_CAIAgentAttack_FindTarget(game::ai::agents::CAIAgentAtta
 uint8_t CC_THISCALL S4R_CAIAgentAttack_CheckTarget(game::ai::agents::CAIAgentAttack *self, uint8_t flag);                 /* 0x503A90 (ret 4) */
 
 /* CAIAgentAttack_Nodes.cpp */
+uint8_t CC_THISCALL S4R_CAIAgentAttack_AssignAttackers(game::ai::agents::CAIAgentAttack *self, uint32_t arg);            /* 0x503B00 (ret 4) */
 int32_t CC_THISCALL S4R_CAIAgentAttack_CountMode3Nodes(game::ai::agents::CAIAgentAttack *self);                           /* 0x503CF0 (ret 0) */
 void CC_THISCALL S4R_CAIAgentAttack_RemoveNodesOfMode(game::ai::agents::CAIAgentAttack *self, uint32_t mode);             /* 0x503D50 (ret 4) */
 int32_t CC_THISCALL S4R_CAIAgentAttack_NotifyMode3Nodes(game::ai::agents::CAIAgentAttack *self);                          /* 0x503DB0 (ret 0) */

@@ -154,14 +154,48 @@ int32_t CC_THISCALL S4R_CTutorial_HandleEvent(CTutorial *self, int32_t *out, con
     return result;
 }
 
-/* 0x004BBFD0 (thiscall, no arguments; ret 0): the teardown, in the original's order. The unrebuilt helpers 0x4BC6D0 and 0x4BC020
-   (ret 0) do not read ecx, so they are called as plain functions. The GUI and event engine calls are the stdcall imports of
-   the original (the GUI object is the global at 0xA32A0C). The original's EH frame is not reproduced: the body does not raise. */
+/* 0x004BC6D0 (cdecl, no arguments; ret 0): the state globals are cleared, in the original's order. The rep stosd writes the
+   0x5D dwords at 0x7B4120 with eax = 0; eax is still 0 at the ret, so the port returns 0. */
+int32_t CTutorial::ClearStateTables()
+{
+    GAME_VAR(uint32_t, 0x007B4298) = 0;
+    GAME_VAR(uint32_t, 0x007B429C) = 0;
+    uint32_t *const table = reinterpret_cast<uint32_t *>(static_cast<uintptr_t>(0x007B4120));
+    for (int k = 0; k < 0x5D; ++k)
+        table[k] = 0;
+    GAME_VAR(uint32_t, 0x007B42A0) = 0;
+    GAME_VAR(uint32_t, 0x007B42A4) = 0;
+    return 0;
+}
+
+/* 0x004BC020 (cdecl, no arguments; ret 0): the GUI object is resized with (-1, -1, -1, -1) (the stdcall export, which takes the
+   object first). */
+void CTutorial::ResetGuiSize()
+{
+    engine::IGuiEngine::Current()->Resize(-1, -1, -1, -1);
+}
+
+int32_t CC_CDECL S4R_CTutorial_ClearStateTables()
+{
+    const int32_t result = CTutorial::ClearStateTables();
+    S4R_NO_TAIL_JUMP();
+    return result;
+}
+
+void CC_CDECL S4R_CTutorial_ResetGuiSize()
+{
+    CTutorial::ResetGuiSize();
+    S4R_NO_TAIL_JUMP();
+}
+
+/* 0x004BBFD0 (thiscall, no arguments; ret 0): the teardown, in the original's order. The GUI and event engine calls are the
+   stdcall imports of the original (the GUI object is the global at 0xA32A0C). The original's EH frame is not reproduced: the
+   body does not raise. */
 void CTutorial::Teardown()
 {
     unknown04 = 0;
-    ((void (CC_CDECL *)(void))0x004BC6D0)();
-    ((void (CC_CDECL *)(void))0x004BC020)();
+    ClearStateTables();
+    ResetGuiSize();
     ((void (CC_STDCALL *)(engine::IGuiEngine *, int, bool))IAT_PTR(0x005C12B0))(engine::IGuiEngine::Current(), 0x24, false);
     ((void (CC_STDCALL *)(engine::IGuiEngine *, void *))IAT_PTR(0x005C12C0))(engine::IGuiEngine::Current(), nullptr);
     engine::IEventEngine::Current()->UnRegisterHandle(reinterpret_cast<void *>(static_cast<uintptr_t>(kInstance)));

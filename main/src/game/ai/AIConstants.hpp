@@ -55,10 +55,6 @@ static inline util::CRandom &AIRandom() { return *GAME_VAR(util::CRandom *, 0x00
 /* the owner of an agent is its sector AI (game/ai/sectors/CAISectorAI.hpp and the two derived classes) */
 #define AI_OWNER_LIST_INDEX      2        /* the list of the attack family in the owner's task force group */
 
-/* AssignAttackers (0x503B00) stays original (BUGS.md 111: its heap insert has no bound in the original's 0x1A8-byte frame).
-   The rebuilt callers call it through this address; thiscall, one stack argument (ret 4), returns 1 when a node was assigned. */
-#define FUN_00503B00_AssignAttackers ((uint8_t (CC_THISCALL *)(void *self, uint32_t arg))0x00503B00)
-
 /* the owner-side calls of the squad and the Dark Tribe agents (the original's functions, kept as calls; the arguments and
    results are the original's). The owner is the agent's sector AI; p is its player index. */
 #define FUN_005093F0_Unpack     ((uint32_t (CC_CDECL *)(uint32_t *x, uint32_t *y, uint32_t range))0x005093F0) /* ret 0 */

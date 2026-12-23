@@ -61,8 +61,10 @@ public:
      * otherwise the secondary vtable (object + 4) slot 0 (Load) runs stdcall with the stream. Returns the object. When the pool is
      * empty the original dereferences a null object (the crash is kept). The original's exception frame is cleanup-only and is not reproduced. */
     static void *Create(int32_t player, io::stream::CMemStream *arg);
-    /* 0x50C910 (thiscall, two stack arguments: the player and the flag byte; ret 8; not rebuilt): the base constructor of the three
-     * player AI classes. The derived constructors call it with their flag (1 for the dark tribe, 0 for the normal player). */
+    /* 0x50C910 (thiscall, two stack arguments: the player and the flag byte; ret 8; returns the object): the base constructor of the
+     * three player AI classes, rebuilt here (CAIPlayerAI.cpp). The derived constructors call it with their flag (1 for the dark
+     * tribe, 0 for the normal player) and then set their own vtables. Static: the object is an argument. The EH frame of the original
+     * is cleanup-only and is not reproduced. */
     static void ConstructBase(void *object, int32_t player, uint32_t flag);
     /* 0x50CBA0 (not hooked; the non-deleting destructor body of the class). Sets the vptrs 0x5F6930 (+0) and 0x5F6924 (+4),
      * destroys the sub-objects at +0x23C, +0x214 (through 0x5030F0), +0x1C4, +0x174, +0x124, +0xD4 and +0x84 (through 0x514720),
@@ -101,10 +103,12 @@ public:
         kPartH = 0x238
     };
 
-    uint32_t vptr;          /* +0x00: the vtable 0x5F6924 (set by the constructor; not read by the rebuilt slots) */
-    uint8_t  pad04[0x0C - 0x04];
+    uint32_t vptr;          /* +0x00: the vtable 0x5F6930 (the base constructor's last store; 0x5F6114 while it runs) */
+    uint32_t secondaryVptr; /* +0x04: the secondary vtable 0x5F6924 (0x5CC820 while the base constructor runs) */
+    uint8_t  flag08;        /* +0x08: the flag argument of the base constructor (1 for the dark tribe, 0 for the normal player) */
+    uint8_t  pad09[0x0C - 0x09];
     uint32_t playerIndex;   /* +0x0C: the constructor's argument (0x50C949); indexes the per-player tables */
-    uint8_t  pad10[0x14 - 0x10];
+    uint32_t race;          /* +0x10: the player's race (CPlayerManager::Race, stored by the base constructor) */
     uint32_t *valueList14;  /* +0x14: the zero-terminated values of the first pass of AddFreeObjectsToSlotList */
     uint32_t *valueList18;  /* +0x18: the zero-terminated values of the second pass of AddFreeObjectsToSlotList */
     uint8_t  pad1C[0x48 - 0x1C];
@@ -123,7 +127,10 @@ public:
 }
 
 static_assert(offsetof(game::ai::players::CAIPlayerAI, vptr) == 0x00, "CAIPlayerAI layout");
+static_assert(offsetof(game::ai::players::CAIPlayerAI, secondaryVptr) == 0x04, "CAIPlayerAI layout");
+static_assert(offsetof(game::ai::players::CAIPlayerAI, flag08) == 0x08, "CAIPlayerAI layout");
 static_assert(offsetof(game::ai::players::CAIPlayerAI, playerIndex) == 0x0C, "CAIPlayerAI layout");
+static_assert(offsetof(game::ai::players::CAIPlayerAI, race) == 0x10, "CAIPlayerAI layout");
 static_assert(offsetof(game::ai::players::CAIPlayerAI, valueList14) == 0x14, "CAIPlayerAI layout");
 static_assert(offsetof(game::ai::players::CAIPlayerAI, valueList18) == 0x18, "CAIPlayerAI layout");
 static_assert(offsetof(game::ai::players::CAIPlayerAI, listCount) == 0x48, "CAIPlayerAI layout");
@@ -143,5 +150,6 @@ void CC_THISCALL S4R_CAIPlayerAI_ApplyNodes(game::ai::players::CAIPlayerAI *self
 void CC_THISCALL S4R_CAIPlayerAI_NotifySector(game::ai::players::CAIPlayerAI *self, uint32_t id, uint32_t kind, uint32_t word); /* 0x50CF60 (ret 0xC) */
 int32_t CC_THISCALL S4R_CAIPlayerAI_AddFreeObjectsToSlotList(game::ai::players::CAIPlayerAI *self); /* 0x50D380 (ret 0) */
 void *CC_CDECL S4R_CAIPlayerAI_Create(int32_t player, io::stream::CMemStream *arg);                  /* 0x50C740 (cdecl, ret 0; eax) */
+void *CC_THISCALL S4R_CAIPlayerAI_ConstructBase(void *object, int32_t player, uint32_t flag);       /* 0x50C910 (thiscall, ret 8; eax = object) */
 
 #endif

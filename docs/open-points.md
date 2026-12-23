@@ -250,8 +250,6 @@ See [known-issues.md](known-issues.md) (sawmill, pink water, slow menu).
 ### 5.4 Other open checks
 
 - **Gardener and geologist loads**: verify the entries by a save with gardeners (none in the tests).
-- **CAIAgentAttack and AssignAttackers** (0x503B00) stays original: BUGS row 111, its heap insert has no bound in the
-  original's 0x1A8-byte frame. The decision is the user's.
 - **Hook for 0x46D560** (warship mixin slot 4): earlier crash came from a misread immediate; now fixed (`OwnerOf`).
   A sweep of every kHooks entry found no other misread immediate. `CFileEx::Delete` (0x58A6B0) has an adjustor of
   `add ecx, -0x50`, matching the FX sub-object.

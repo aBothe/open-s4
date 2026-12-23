@@ -60,6 +60,27 @@ void CStatistic::CountKindTable4(int player, int kind)
 
 }
 
+/* 0x4B9420 (thiscall, three stack arguments; ret 0xC; eax = the address of the player's +0x760 dword). The kind table index is
+   kind + 0x44A * player (dwords from +0x614), so the address is this + 0x614 + 0x1128 * player + 4 * kind. Both adds read and write
+   the dword in turn, so for kind 83 the same dword gets the amount twice (the order of the original). No compare on the kind. */
+uint32_t *game::statistics::CStatistic::AddToKindCounters(uint32_t player, uint32_t kind, int32_t amount)
+{
+    uint8_t *const base = reinterpret_cast<uint8_t *>(this);
+    uint32_t *const kindSlot = reinterpret_cast<uint32_t *>(base + 0x614) + (kind + player * 0x44Au);
+    *kindSlot = *kindSlot + static_cast<uint32_t>(amount);
+
+    uint32_t *const word760 = reinterpret_cast<uint32_t *>(base + 0x760 + player * 0x1128u);
+    *word760 = *word760 + static_cast<uint32_t>(amount);
+    return word760;
+}
+
+uint32_t CC_THISCALL S4R_CStatistic_AddToKindCounters(game::statistics::CStatistic *self, uint32_t player, uint32_t kind, int32_t amount)
+{
+    uint32_t *const result = self->AddToKindCounters(player, kind, amount);
+    S4R_NO_TAIL_JUMP();
+    return reinterpret_cast<uintptr_t>(result);
+}
+
 void CC_THISCALL S4R_CStatistic_CountKindTable1(game::statistics::CStatistic *self, int player, int kind)
 {
     self->CountKindTable1(player, kind);

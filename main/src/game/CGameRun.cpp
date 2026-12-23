@@ -40,6 +40,7 @@ using game::ecosector::CEcoSectorManager;
 #include "game/CTextMsgHandler.hpp"
 #include "game/objects/ObjectBase.hpp"
 #include "game/animals/CAnimalManager.hpp"
+#include "CWorldManager.hpp"
 using util::STraceEntry;
 using game::simulation::CLogic;
 using game::CTextMsgHandler;
@@ -401,6 +402,81 @@ bool CC_CDECL S4R_GameRun_Run()
     Trace((const char *)0x00654A2C); /* "--> End of CGameRun::Run()" */
     TraceSeed();
     util::SoldierWatchTick(); /* TEST ONLY: debug watch, active only with S4REBUILD_WATCH=1 */
+    return true;
+}
+
+/* 0x4E5270 (cdecl, no arguments; ret 0; ecx is not read): the exit of the game run, called once by the CStateGame body
+ * (0x4C5340, CStateGame_Dtor.cpp). Named after its trace text "==> CGameRun::Exit()...". At the ret, al is 1 (bool true);
+ * the only caller does not read it. The listing, in order:
+ *   1. the sync ring at 0x65D588 gets the exit line when its index is not negative (CTraceRing::Next returns null then);
+ *   2. both sync rings (0x65D588, 0x65D58C) are stopped;
+ *   3. the object at 0x66063C (CFogging) gets virtual slot 3, no arguments;
+ *   4. the graphics engine's SetObjectLayerAccess with three null arguments (its IAT entry);
+ *   5. the AI manager (0x65F01C) gets virtual slot 5, no arguments;
+ *   6. the object at 0x7792A0 gets virtual slot 2 with flag 1, then the pointer is cleared;
+ *   7. the object at 0xA32A24 is destroyed by 0x474150 (thiscall) and operator delete, then cleared;
+ *   8. the object at 0xA32A2C is destroyed by 0x4754A0 (thiscall) and operator delete, then cleared;
+ *   9. the animal manager is cleared (CAnimalManager::Clear, 0x4157E0);
+ *  10. the object at 0xA32A28 gets virtual slot 0 with flag 1, then the pointer is cleared;
+ *  11. the object at +0xB0 of the CStateGame at 0xA32A04 gets virtual slot 0 with flag 1, then the field is cleared. The
+ *      CStateGame pointer is read again after the call, as the listing does (the field name is not known yet);
+ *  12. the player flags are reset (CPlayerManager::ResetFlags, 0x4F1420);
+ *  13. the tiling object (0x5F916C) gets virtual slot 1, no arguments;
+ *  14. the world's global buffers are released (CWorldManager::ReleaseGlobals, 0x4018E0);
+ *  15. the byte at 0x7B8B64 is set to 0.
+ * The original has no EH frame here. */
+bool CC_CDECL S4R_GameRun_Exit()
+{
+    if (STraceEntry *e = util::CTraceRing::Instance().Next())
+        e->format = (const char *)0x00654C4C; /* "==> CGameRun::Exit()..." */
+    util::CTraceRing::Instance().Stop();
+    util::CTraceRing::Evaluation().Stop();
+
+    {
+        void *fogging = GAME_VAR(void *, 0x0066063C);
+        void **vtable = *reinterpret_cast<void ***>(fogging);
+        ((void (CC_THISCALL *)(void *))vtable[3])(fogging);
+    }
+    ::engine::IGfxEngine::Current()->SetObjectLayerAccess(nullptr, nullptr, nullptr);
+    {
+        void *ai = GAME_VAR(void *, 0x0065F01C);
+        void **vtable = *reinterpret_cast<void ***>(ai);
+        ((void (CC_THISCALL *)(void *))vtable[5])(ai);
+    }
+    if (void *script = GAME_VAR(void *, 0x007792A0)) {
+        void **vtable = *reinterpret_cast<void ***>(script);
+        ((void (CC_THISCALL *)(void *, int))vtable[2])(script, 1);
+        GAME_VAR(void *, 0x007792A0) = nullptr;
+    }
+    if (void *a = GAME_VAR(void *, 0x00A32A24)) {
+        ((void (CC_THISCALL *)(void *))0x00474150)(a);
+        game_delete(a);
+        GAME_VAR(void *, 0x00A32A24) = nullptr;
+    }
+    if (void *b = GAME_VAR(void *, 0x00A32A2C)) {
+        ((void (CC_THISCALL *)(void *))0x004754A0)(b);
+        game_delete(b);
+        GAME_VAR(void *, 0x00A32A2C) = nullptr;
+    }
+    game::animals::CAnimalManager::Instance().Clear();
+    if (void *c = GAME_VAR(void *, 0x00A32A28)) {
+        void **vtable = *reinterpret_cast<void ***>(c);
+        ((void (CC_THISCALL *)(void *, int))vtable[0])(c, 1);
+        GAME_VAR(void *, 0x00A32A28) = nullptr;
+    }
+    if (void *d = *reinterpret_cast<void **>(static_cast<uint8_t *>(GAME_VAR(void *, 0x00A32A04)) + 0xB0)) {
+        void **vtable = *reinterpret_cast<void ***>(d);
+        ((void (CC_THISCALL *)(void *, int))vtable[0])(d, 1);
+        *reinterpret_cast<void **>(static_cast<uint8_t *>(GAME_VAR(void *, 0x00A32A04)) + 0xB0) = nullptr;
+    }
+    game::CPlayerManager::ResetFlags();
+    {
+        void *tiling = GAME_VAR(void *, 0x005F916C);
+        void **vtable = *reinterpret_cast<void ***>(tiling);
+        ((void (CC_THISCALL *)(void *))vtable[1])(tiling);
+    }
+    CWorldManager::ReleaseGlobals();
+    GAME_VAR(uint8_t, 0x007B8B64) = 0;
     return true;
 }
 

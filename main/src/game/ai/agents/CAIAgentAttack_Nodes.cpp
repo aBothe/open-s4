@@ -3,14 +3,13 @@
  * @brief CAIAgentAttack
  * @details
  *   `src/game/ai/CAIAgentAttack_Nodes.cpp` (CAIAgentAttack's node lists)
- *   the owner's node lists: AssignAttackers 0x503B00 is original (not rebuilt, BUGS.md 111: the rebuild keeps the original code until the user decides; the callers call it through FUN_00503B00_AssignAttackers in AIConstants.hpp), CountMode3Nodes 0x503CF0 (ret 0: the mode 3 nodes, -1 when one has +0x37 of 2), RemoveNodesOfMode 0x503D50 (ret 4: the nodes whose (flags >> 4) & 0xFF is the mode go to 0x513E90), NotifyMode3Nodes 0x503DB0 (ret 0: the mode 3 nodes get the order (slot 8: 4, target player, 0)), FindNodeNear 0x503E60 (stdcall, ret 0xC: the position 0x514A30, the search 0x51DA40 with range 0x20 (the original never reads its range argument) and the mask 0x807724 of (flags & 0xF)), ProcessNodes 0x503EE0 (ret 0: walks the list 2 for mode 4 nodes: a key of 0 or less removes the node; a handled node with +0x37 of 2 takes one draw (the value below 0x80, plus its last time, plus 0xB9, below the tick, else it is skipped); the target from FindNodeNear or the agent's; an order (slot 8: 4, target, 0) unless the node holds the target with no bit 0x4000000 and was changed less than 1000 ticks before). Checked (2026-12-10, milestone 3): checkrets; in Vikings 1 with the test-only mutations, CountMode3Nodes and RemoveNodesOfMode ran with no exception line. Not reached: ProcessNodes, NotifyMode3Nodes and FindNodeNear (the tests never got a count above 0 for them).
+ *   the owner's node lists: AssignAttackers 0x503B00 (ret 4; at most 50 candidates, BUGS.md 111), CountMode3Nodes 0x503CF0 (ret 0: the mode 3 nodes, -1 when one has +0x37 of 2), RemoveNodesOfMode 0x503D50 (ret 4: the nodes whose (flags >> 4) & 0xFF is the mode go to 0x513E90), NotifyMode3Nodes 0x503DB0 (ret 0: the mode 3 nodes get the order (slot 8: 4, target player, 0)), FindNodeNear 0x503E60 (stdcall, ret 0xC: the position 0x514A30, the search 0x51DA40 with range 0x20 (the original never reads its range argument) and the mask 0x807724 of (flags & 0xF)), ProcessNodes 0x503EE0 (ret 0: walks the list 2 for mode 4 nodes: a key of 0 or less removes the node; a handled node with +0x37 of 2 takes one draw (the value below 0x80, plus its last time, plus 0xB9, below the tick, else it is skipped); the target from FindNodeNear or the agent's; an order (slot 8: 4, target, 0) unless the node holds the target with no bit 0x4000000 and was changed less than 1000 ticks before). Checked (2026-12-10, milestone 3): checkrets; in Vikings 1 with the test-only mutations, CountMode3Nodes and RemoveNodesOfMode ran with no exception line. Not reached: ProcessNodes, NotifyMode3Nodes and FindNodeNear (the tests never got a count above 0 for them).
  */
 
 /*
  * CAIAgentAttack_Nodes.cpp - the node list helpers of CAIAgentAttack (CAIAgentAttack.hpp): CountMode3Nodes (0x503CF0),
  * RemoveNodesOfMode (0x503D50), NotifyMode3Nodes (0x503DB0), FindNodeNear (0x503E60, stdcall) and ProcessNodes (0x503EE0).
- * AssignAttackers (0x503B00) is not rebuilt: its unbounded heap insert in a fixed frame cannot be reproduced safely
- * (BUGS.md 111); the callers use the original through FUN_00503B00_AssignAttackers (AIConstants.hpp).
+ * AssignAttackers (0x503B00) stops at 50 candidates, where the original overruns its frame (BUGS.md 111).
  *
  * The owner's lists: the owner (agent+0x24) has its node lists at owner+0x5C (the base of the iterators: bucket 2, the
  * list head at owner+0xCC, chained by +0x24; SAIOwnerIterator.hpp). The nodes are CAITaskForce.
@@ -44,6 +43,10 @@ using game::ai::taskforce::CAITaskForce;
 #define AI_NODE_ORDER_NOTIFY     4        /* the mode of the notify order (slot 8) */
 #define AI_NODE_KEY_ARG          2        /* the argument of the key (slot 4) */
 #define AI_FIND_RANGE            0x20     /* the search range of FindNodeNear */
+#define AI_NODE_SUBTYPE_CANDIDATE 5       /* the subtype of the task forces that AssignAttackers takes */
+#define AI_NODE_SUBTYPE_ASSIGNED  6       /* the subtype set on each assigned task force */
+#define AI_NODE_ORDER_ASSIGN      3       /* the mode of the assign order (slot 8) */
+#define AI_ASSIGN_MAX             50      /* the slots of the original's heap */
 
 
 /* the owner's list iterator (the base is owner + 0x5C, the bucket is 2) */
@@ -59,6 +62,90 @@ static void RemoveOwnerNode(game::ai::sectors::CAINormalSectorAI &owner, CAITask
 }
 
 namespace game::ai::agents {
+/* 0x503B00 (ret 4, thiscall): AssignAttackers. The count of the agent (countHi * 0x10000 + countLo) must be above 0; it
+   is passed on with every order. The limit is the number of the owner's candidates (subtype 5) less a fifth, less 1; an
+   argument other than 0 replaces it when smaller (a negative one is added to the candidate number first). It is at most
+   50 and must be above 0. The task forces of the owner's list 2 with subtype 5 and a key (slot 4 with 2) other than 0 go
+   into a max heap by the key. The top ones, up to the limit, get subtype 6 and the order (slot 8: 3, count, 0).
+   Difference from the original (docs/rebuild-differences.md, BUGS.md 111): the heap takes 50 candidates and ignores the
+   rest; the original writes the 51st over its return address. */
+uint8_t CAIAgentAttack::AssignAttackers(uint32_t arg)
+{
+    const int32_t total = static_cast<int32_t>(this->countHi * 0x10000u + this->countLo);
+    if (total <= 0)
+        return 0;
+
+    game::ai::taskforce::CAITaskForceGroup &group = this->owner->group;
+    const int32_t candidates = group.subtypeCounts[AI_NODE_SUBTYPE_CANDIDATE];
+    int32_t limit = candidates - candidates / 5 - 1;
+    int32_t wanted = static_cast<int32_t>(arg);
+    if (wanted < 0)
+        wanted += candidates;
+    if (arg != 0 && wanted < limit)
+        limit = wanted;
+    if (limit <= 0)
+        return 0;
+    if (limit > AI_ASSIGN_MAX)
+        limit = AI_ASSIGN_MAX;
+
+    /* slot 0 is not used; the heap is in the slots 1 to size */
+    CAITaskForce *heap[AI_ASSIGN_MAX + 1];
+    uint32_t keys[AI_ASSIGN_MAX + 1];
+    int32_t size = 0;
+    int32_t ignored = 0;
+
+    for (CAITaskForce *node = group.lists[AI_OWNER_LIST_INDEX]; node != nullptr; node = node->listNext) {
+        if (node->subtype != AI_NODE_SUBTYPE_CANDIDATE)
+            continue;
+        const uint32_t key = AI_NODE_KEY(node, AI_NODE_KEY_ARG);
+        if (key == 0)
+            continue;
+        if (size == AI_ASSIGN_MAX) {
+            ++ignored;
+            continue;
+        }
+        int32_t i = ++size;
+        while (i > 1 && keys[i >> 1] < key) {
+            heap[i] = heap[i >> 1];
+            keys[i] = keys[i >> 1];
+            i >>= 1;
+        }
+        heap[i] = node;
+        keys[i] = key;
+    }
+
+    if (ignored != 0)
+        S4R_Log("CAIAgentAttack::AssignAttackers: candidate limit %d reached, %d ignored (the original would crash here)",
+                AI_ASSIGN_MAX, ignored);
+
+    int32_t assigned = 0;
+    while (size > 0 && assigned < limit) {
+        CAITaskForce *top = heap[1];
+        top->SetSubtype(AI_NODE_SUBTYPE_ASSIGNED);
+        AI_NODE_ORDER(top, AI_NODE_ORDER_ASSIGN, static_cast<uint32_t>(total), 0);
+        ++assigned;
+
+        /* the last slot replaces the top and sifts down */
+        CAITaskForce *last = heap[size];
+        const uint32_t lastKey = keys[size];
+        --size;
+        int32_t hole = 1;
+        while (hole <= size >> 1) {
+            int32_t child = hole * 2;
+            if (child < size && keys[child] < keys[child + 1])
+                ++child;
+            if (lastKey >= keys[child])
+                break;
+            heap[hole] = heap[child];
+            keys[hole] = keys[child];
+            hole = child;
+        }
+        heap[hole] = last;
+        keys[hole] = lastKey;
+    }
+    return assigned > 0 ? 1 : 0;
+}
+
 /* 0x503CF0 (ret 0, thiscall): CountMode3Nodes. Counts the nodes of the owner's list with the mode 3 (flags & 0xFF0 == 0x30).
    A counted node whose +0x37 is 2 gives -1 at once; otherwise the count is the result. */
 int32_t CAIAgentAttack::CountMode3Nodes()
@@ -210,4 +297,9 @@ int32_t CAIAgentAttack::ProcessNodes()
 int32_t CC_THISCALL S4R_CAIAgentAttack_ProcessNodes(CAIAgentAttack *self)
 {
     return self->ProcessNodes();
+}
+
+uint8_t CC_THISCALL S4R_CAIAgentAttack_AssignAttackers(CAIAgentAttack *self, uint32_t arg)
+{
+    return self->AssignAttackers(arg);
 }

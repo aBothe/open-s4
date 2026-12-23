@@ -10,6 +10,8 @@
    table1D6 clear 0x442190, the ship target clear 0x43FBB0, the cart route 0x440DF0 and the donkey target clear 0x4405A0.
    Also rebuilt (not virtual): the target word 0x43CD10, the kind shortfall 0x43C510, the building sweep 0x43ED70, the link clear
    0x441960 and the destructor body 0x43B3F0 (ReleaseOwnedBlocks; its EH frame is not reproduced).
+   Also rebuilt (not virtual): the word17E setter 0x4419E0 (SetWord17EIfZero), the shortfall update 0x441EA0 (UpdateShortfallForIndex)
+   and the donkey cell test 0x440140 (CellHoldsDonkey).
    Also rebuilt (not virtual): the dispatch test 0x43EA00 (IsDispatchDue), the counter sum 0x43E230 (SumCountersForIndex), the owner's
    action choice 0x441690 (ChooseOwnerAction) and the trade amount sum 0x441430 (SumTradeAmounts).
    Still original: the shared slots of the interface, and the callees of these functions that are not rebuilt.
@@ -249,6 +251,21 @@ public:
     /* 0x4419C0 (thiscall, one argument: the id; ret 4; not virtual). When word17E equals the id, word17E is cleared. The eax left at
        the ret (the old word17E) is not reproduced: its only caller, ClearTargetLinks, does not read it. The name is a guess. */
     void ClearWord17EIfEquals(uint32_t id);
+
+    /* 0x4419E0 (thiscall, one argument: the id; ret 4; not virtual). When word17E is zero it takes the id (the low word). Then, when
+       the owner (ownerId) is a building (kind 8) with the Selected flag (0x200), DrawIconLinks runs. The eax left at the ret is not
+       reproduced (void): the callers do not read it. The name is a guess. */
+    void SetWord17EIfZero(uint32_t id);
+
+    /* 0x441EA0 (thiscall, one argument: the index; ret 4; not virtual; void). With s = SumAmountsForIndex(index) + the signed
+       table22C[index]: when s is below 16 (0x441E90 gives 16), table201[index] becomes 16 - s, table1D6 gets the bit 8 at the index
+       (0x442160), and table22C[index] grows by 16 - s. The name is a guess. */
+    void UpdateShortfallForIndex(uint32_t index);
+
+    /* 0x440140 (static; one stack argument: the building; ret 4; ecx unused; answers al; not virtual). True when the cell of the
+       building's second point (+0x4C: x low word, y high word; the cell index is y * W + x, W at 0x6829A8, the cell words at 0x681E08)
+       holds an object of kind 1 and type 0x3C. The eax of the listing is not used by its callers. The name is a guess. */
+    static bool CellHoldsDonkey(game::simulation::CBuilding *building);
 
     /* 0x43E9C0 (thiscall, no arguments; ret 0; not virtual). ChooseOwnerAction (0x441690) picks the action: 1 runs 0x43F860,
        2 runs 0x440280, 3 runs 0x440C60, else nothing. The name is a guess. */
@@ -579,6 +596,9 @@ uint32_t CC_THISCALL S4R_CTradingBuildingRole_SweepTargetsForBuilding(game::role
 void CC_THISCALL S4R_CTradingBuildingRole_ClearTargetLinks(game::roles::buildings::CTradingBuildingRole *self); /* 0x441960 (ret 0) */
 void CC_THISCALL S4R_CTradingBuildingRole_ReleaseOwnedBlocks(game::roles::buildings::CTradingBuildingRole *self); /* 0x43B3F0 (ret 0) */
 void CC_THISCALL S4R_CTradingBuildingRole_ClearWord17EIfEquals(game::roles::buildings::CTradingBuildingRole *self, uint32_t id); /* 0x4419C0 (ret 4) */
+void CC_THISCALL S4R_CTradingBuildingRole_SetWord17EIfZero(game::roles::buildings::CTradingBuildingRole *self, uint32_t id); /* 0x4419E0 (ret 4) */
+void CC_THISCALL S4R_CTradingBuildingRole_UpdateShortfallForIndex(game::roles::buildings::CTradingBuildingRole *self, uint32_t index); /* 0x441EA0 (ret 4) */
+uint8_t CC_THISCALL S4R_CTradingBuildingRole_CellHoldsDonkey(void *unusedEcx, game::simulation::CBuilding *building); /* 0x440140 (ret 4) */
 void CC_THISCALL S4R_CTradingBuildingRole_RunOwnerRoleAction(game::roles::buildings::CTradingBuildingRole *self); /* 0x43E9C0 (ret 0) */
 void CC_THISCALL S4R_CTradingBuildingRole_RunDispatchAction(game::roles::buildings::CTradingBuildingRole *self); /* 0x43ECF0 (ret 0) */
 void CC_THISCALL S4R_CTradingBuildingRole_RunFlagActions(game::roles::buildings::CTradingBuildingRole *self); /* 0x43ED30 (ret 0) */

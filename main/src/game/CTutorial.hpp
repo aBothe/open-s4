@@ -46,10 +46,19 @@ public:
        script manager's event handlers (see the .cpp). The this pointer is not read. Always returns 0. */
     int32_t HandleEvent(int32_t *out, const Message *msg);
 
-    /* 0x004BBFD0 (thiscall, no arguments; ret 0): the teardown. Clears +0x04, calls 0x4BC6D0 and 0x4BC020 (not rebuilt; neither reads
-       ecx), sets dialog 0x24 to be not ignored, clears the control status callback, and unregisters the global object (0x7B3F98) as
-       an event handle with the event engine. The handle argument is the global object, not this, as in the original. */
+    /* 0x004BBFD0 (thiscall, no arguments; ret 0): the teardown. Clears +0x04, calls ClearStateTables and ResetGuiSize, sets dialog
+       0x24 to be not ignored, clears the control status callback, and unregisters the global object (0x7B3F98) as an event handle
+       with the event engine. The handle argument is the global object, not this, as in the original. */
     void Teardown();
+
+    /* 0x004BC6D0 (cdecl, no arguments; ret 0): clears the tutorial's state globals: 0x7B4298 and 0x7B429C, the 0x5D dwords from
+       0x7B4120 (the rep stosd), then 0x7B42A0 and 0x7B42A4. Returns 0: the original's eax is zero at its ret (the xor at the start,
+       which the stores keep), so the port returns it as well. */
+    static int32_t ClearStateTables();
+
+    /* 0x004BC020 (cdecl, no arguments; ret 0): the GUI object (0xA32A0C) is resized with (-1, -1, -1, -1). The eax left by the GUI
+       export is not a value of the original's own, so the port returns nothing. */
+    static void ResetGuiSize();
 
 private:
 
@@ -73,6 +82,12 @@ int32_t CC_THISCALL S4R_CTutorial_HandleEvent(CTutorial *self, int32_t *out, con
 
 /* hook thunk of CTutorial::Teardown (0x004BBFD0, thiscall, ret 0) */
 void CC_THISCALL S4R_CTutorial_Teardown(CTutorial *self);
+
+/* hook thunk of CTutorial::ClearStateTables (0x004BC6D0, cdecl, ret 0; returns eax = 0) */
+int32_t CC_CDECL S4R_CTutorial_ClearStateTables();
+
+/* hook thunk of CTutorial::ResetGuiSize (0x004BC020, cdecl, ret 0) */
+void CC_CDECL S4R_CTutorial_ResetGuiSize();
 
 
 

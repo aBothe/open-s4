@@ -114,6 +114,18 @@ public:
     /* 0x435880 (thiscall, two arguments, unused; ret 8; virtual slot 23): a no-op. The name is a guess. */
     void NoOp23(int a, int b);
 
+    /* 0x4359E0 (thiscall, one argument: the object; ret 4; not virtual): takes one item from the first listed object of the second
+       list whose pile has an item to take (byte +0x45 above byte +0x46), then sets byte +0x17D from a delay. Returns nothing. */
+    void TakeOneFromSecondList(game::simulation::ObjectBase *obj);
+
+    /* 0x435EA0 (thiscall, two stack arguments: the object (not read) and the flag, of which only the low byte counts; ret 8; not
+       virtual): shifts the table +0x1A8 down by one byte (its last byte stays) and stores 100 or 0 at its 15th byte (+0x1B6). */
+    void ShiftTable1A8(const void *unused, uint32_t flag);
+
+    /* 0x435B30 (thiscall, one argument: the object; ret 4; not virtual): draws a random cell around the object's position, and when
+       the cell's high nibble equals byte +0x17C and the draw passes, marks the cell. Returns true when it marked a cell (al). */
+    bool MarkRandomCell(game::simulation::ObjectBase *obj);
+
     /* the fields after IBuildingRole (0x178 bytes), offsets of the original */
     void    *tableEntry;      /* +0x178: the table entry of the object (set by SetTableEntry), a 0x350-byte record */
     uint8_t  byte17C;         /* +0x17C: zeroed by slot 6 */
@@ -178,6 +190,9 @@ uint32_t CC_THISCALL S4R_CMineRole_FindIdForKey(game::roles::buildings::CMineRol
 void CC_THISCALL S4R_CMineRole_NoOp23(game::roles::buildings::CMineRole *self, int a, int b); /* 0x435880 */
 uint8_t CC_THISCALL S4R_CMineRole_Slot19(game::roles::buildings::CMineRole *self, game::simulation::ObjectBase *obj, uint32_t id); /* 0x4351A0 */
 void CC_THISCALL S4R_CMineRole_Dump(game::roles::buildings::CMineRole *self, void *stream); /* 0x434D80 */
+void CC_THISCALL S4R_CMineRole_TakeOneFromSecondList(game::roles::buildings::CMineRole *self, game::simulation::ObjectBase *obj); /* 0x4359E0 (ret 4) */
+void CC_THISCALL S4R_CMineRole_ShiftTable1A8(game::roles::buildings::CMineRole *self, const void *unused, uint32_t flag); /* 0x435EA0 (ret 8) */
+uint8_t CC_THISCALL S4R_CMineRole_MarkRandomCell(game::roles::buildings::CMineRole *self, game::simulation::ObjectBase *obj); /* 0x435B30 (ret 4) */
 
 void CC_THISCALL S4R_CMineRole_RunWork(game::roles::buildings::CMineRole *self, game::simulation::ObjectBase *object); /* 0x435890 (ret 4) */
 
