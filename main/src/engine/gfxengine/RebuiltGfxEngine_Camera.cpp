@@ -71,8 +71,8 @@ inline float &TriangleScale() { return GAME_VAR(float, 0x18C39060); }         /*
 inline float &CameraTriangleScale() { return GAME_VAR(float, 0x18C39064); }   /* float(camera size) * 0x18C33458 */
 inline float &ViewWidthFloat() { return GAME_VAR(float, 0x18C3A508); }        /* float(view size) */
 inline float &CameraWidthFloat() { return GAME_VAR(float, 0x18C3A50C); }      /* float(camera size) */
-inline int32_t &TriangleSixth() { return GAME_VAR(int32_t, 0x18C3A028); }     /* view width / 6 */
-inline int32_t &CameraTriangleSixth() { return GAME_VAR(int32_t, 0x18C3A02C); } /* camera size / 6 */
+inline int32_t &TriangleTwentyFourth() { return GAME_VAR(int32_t, 0x18C3A028); }     /* view width / 24 */
+inline int32_t &CameraTriangleTwentyFourth() { return GAME_VAR(int32_t, 0x18C3A02C); } /* camera size / 24 */
 inline uint32_t &RenderMask() { return GAME_VAR(uint32_t, 0x18C3A030); }     /* 0xFFFF0000 */
 inline uint32_t &TriangleScaleCopy() { return GAME_VAR(uint32_t, 0x18C407A0); } /* the scale bits, copied to the device */
 inline uint32_t &CachePage() { return GAME_VAR(uint32_t, 0x18C3907C); }      /* ShowCachePage's page */
@@ -133,7 +133,7 @@ void RebuiltGfxEngine::SetCameraMode(int32_t mode)
 
 /* 0x18C05160: IGfxEngine::SetTriangleSize (stdcall, ret 8). this+0 holds the size (the field the constructor sets to -1).
  * An unchanged or out-of-range size is ignored. Otherwise the view size is set, the camera mode is re-applied with -1,
- * the scale floats and the sixth are computed, and the render steps run. The device's dword at +0x6FC gates a copy
+ * the scale floats and the twenty-fourth are computed, and the render steps run. The device's dword at +0x6FC gates a copy
  * of the scale bits into 0x18C407A0. */
 void RebuiltGfxEngine::SetTriangleSize(int32_t size)
 {
@@ -148,7 +148,7 @@ void RebuiltGfxEngine::SetTriangleSize(int32_t size)
     TriangleScale() = static_cast<float>(ViewWidth()) * ScaleConstant();
     RenderMask() = 0xFFFF0000u;
     LayerFullRedraw() = 1;
-    TriangleSixth() = ViewWidth() / 6;
+    TriangleTwentyFourth() = ViewWidth() / 24;
     SetupStep();
     RefreshStep();
     ResetRenderStep();
@@ -234,7 +234,7 @@ void RebuiltGfxEngine::SetCameraViewPosition(int32_t x, int32_t y)
 
 /* 0x18C07E00: IGfxEngine::SetCameraTriangleSize (stdcall, ret 8). this+4 holds the camera size (the field the
  * constructor sets to -1). An unchanged or out-of-range size is ignored. The camera height is the size, or half of it
- * in mode 1; the scale floats and the sixth are set; then the original 0x18C06D70 fills its table. */
+ * in mode 1; the scale floats and the twenty-fourth are set; then the original 0x18C06D70 fills its table. */
 void RebuiltGfxEngine::SetCameraTriangleSize(int32_t size)
 {
     if (unk04 == size)
@@ -248,7 +248,7 @@ void RebuiltGfxEngine::SetCameraTriangleSize(int32_t size)
     ViewChangedFlag() = 1;
     CameraTriangleScale() = static_cast<float>(size) * ScaleConstant();
     RenderMask() = 0xFFFF0000u;
-    CameraTriangleSixth() = size / 6;
+    CameraTriangleTwentyFourth() = size / 24;
     FillCameraTable();
 }
 
