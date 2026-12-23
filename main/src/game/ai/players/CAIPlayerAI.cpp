@@ -210,7 +210,7 @@ void CAIPlayerAI::ApplyNodes()
 void CAIPlayerAI::DtorBody()
 {
     char *base = reinterpret_cast<char *>(this);
-    *reinterpret_cast<uint32_t *>(base + 0x00) = 0x005F6930;
+    vptr = 0x005F6930;
     *reinterpret_cast<uint32_t *>(base + 0x04) = 0x005F6924;
 
     *reinterpret_cast<uint32_t *>(base + kDtorPart23C) = 0x005F6988;
@@ -222,20 +222,20 @@ void CAIPlayerAI::DtorBody()
     reinterpret_cast<game::ai::taskforce::CAITaskForce *>(base + kDtorPartD4)->DtorBody();
     reinterpret_cast<game::ai::taskforce::CAITaskForce *>(base + kDtorPart84)->DtorBody();
 
-    void *ptr78 = *reinterpret_cast<void **>(base + kDtorPtr78);
-    ((void (CC_CDECL *)(void *))0x005AFEF6)(ptr78);
-    *reinterpret_cast<uint32_t *>(base + 0x78) = 0;
-    *reinterpret_cast<uint32_t *>(base + 0x7C) = 0;
-    *reinterpret_cast<uint32_t *>(base + 0x80) = 0;
+    void *const owned78 = ptr78;
+    ((void (CC_CDECL *)(void *))0x005AFEF6)(owned78);
+    ptr78 = nullptr;
+    word7C = 0;
+    word80 = 0;
 
     /* the list: the count is read again on every pass, as the original does */
-    for (int32_t i = 0; i < *reinterpret_cast<int32_t *>(base + 0x48); ++i) {
+    for (int32_t i = 0; i < listCount; ++i) {
         void **slot = reinterpret_cast<void **>(base + 0x4C + i * 4);
         void *item = *slot;
         ((void (CC_STDCALL *)(void *))VFUNC(item, 0))(item);
         *slot = nullptr;
     }
-    *reinterpret_cast<int32_t *>(base + 0x48) = 0;
+    listCount = 0;
 
     S4R_CAIScheduler_DtorBody(reinterpret_cast<game::ai::agents::CAIScheduler *>(base + kDtorScheduler));
 }

@@ -151,7 +151,7 @@ uint32_t game::simulation::CWarShip::LevelTableEntry()
     if (rec == nullptr) {
         return 0;
     }
-    const uint8_t byte20 = *(reinterpret_cast<const uint8_t *>(this) + 0x20);
+    const uint8_t byte20 = this->playerAndRace;
     if ((byte20 & 0xFu) != 1u) {
         const uint32_t q = (static_cast<uint32_t>(ammoCount) * 4u) / rec->ammoCapacity54;
         return WarShipLevelPick(0x0062C4F8u, q);

@@ -3723,8 +3723,8 @@ static uint32_t FindOwnedObjectAtCursor458000(void)
         if (index == 0) {
             continue;
         }
-        const uint8_t *owner = reinterpret_cast<uint8_t *>(game::ecosector::CEcoSectorManager::Instance().slots[index]);
-        if (static_cast<uint32_t>(owner[0x12]) == player) {
+        const game::ecosector::CEcoSector *const sector = game::ecosector::CEcoSectorManager::Instance().slots[index];
+        if (static_cast<uint32_t>(sector->owner) == player) {
             return index;
         }
     }
@@ -4062,7 +4062,7 @@ bool MatchTradeSlots(uint32_t a1, uint32_t a2, bool filterIndex, uint32_t index)
             continue;
         uint32_t *const table = *reinterpret_cast<uint32_t *const *>(0x00794F24u);
         uint8_t *const container = reinterpret_cast<uint8_t *>(static_cast<uintptr_t>(table[second->Player()]));
-        const uint32_t flag = *reinterpret_cast<const uint16_t *>(reinterpret_cast<const uint8_t *>(first) + 0x0C);
+        const uint32_t flag = first->type;
         if (S4R_ScanFlagged4B1920(container, key, flag) != 0) {
             found = true;
             break;

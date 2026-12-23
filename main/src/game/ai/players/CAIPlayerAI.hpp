@@ -83,7 +83,13 @@ public:
     uint32_t vptr;          /* +0x00: the vtable 0x5F6924 (set by the constructor; not read by the rebuilt slots) */
     uint8_t  pad04[0x0C - 0x04];
     uint32_t playerIndex;   /* +0x0C: the constructor's argument (0x50C949); indexes the per-player tables */
-    uint8_t  pad10[0x94 - 0x10];
+    uint8_t  pad10[0x48 - 0x10];
+    int32_t  listCount;     /* +0x48: the count of the list at kListItems (signed; the tick and the destructor read it) */
+    uint8_t  pad4C[0x78 - 0x4C];
+    void    *ptr78;         /* +0x78: freed by the destructor (game_delete), then cleared */
+    uint32_t word7C;        /* +0x7C: cleared by the destructor */
+    uint32_t word80;        /* +0x80: cleared by the destructor */
+    uint8_t  pad84[0x94 - 0x84];
     uint8_t *nodeHead;      /* +0x94: the head of the node list that ApplyNodes walks (the node type is not named yet) */
     uint8_t  pad98[0x23C - 0x98];
     uint8_t  suicideTarget[0x50]; /* +0x23C: the task force of the global suicide mission agent (built by 0x516480) */
@@ -94,6 +100,10 @@ public:
 
 static_assert(offsetof(game::ai::players::CAIPlayerAI, vptr) == 0x00, "CAIPlayerAI layout");
 static_assert(offsetof(game::ai::players::CAIPlayerAI, playerIndex) == 0x0C, "CAIPlayerAI layout");
+static_assert(offsetof(game::ai::players::CAIPlayerAI, listCount) == 0x48, "CAIPlayerAI layout");
+static_assert(offsetof(game::ai::players::CAIPlayerAI, ptr78) == 0x78, "CAIPlayerAI layout");
+static_assert(offsetof(game::ai::players::CAIPlayerAI, word7C) == 0x7C, "CAIPlayerAI layout");
+static_assert(offsetof(game::ai::players::CAIPlayerAI, word80) == 0x80, "CAIPlayerAI layout");
 static_assert(offsetof(game::ai::players::CAIPlayerAI, nodeHead) == 0x94, "CAIPlayerAI layout");
 static_assert(offsetof(game::ai::players::CAIPlayerAI, suicideTarget) == 0x23C, "CAIPlayerAI layout");
 

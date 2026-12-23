@@ -44,8 +44,7 @@ uint32_t SectorOfCell(uint32_t cell)
    in al. */
 bool CAITaskForceSquad::PartnerTest()
 {
-    uint8_t *self = reinterpret_cast<uint8_t *>(this);
-    void *first = *reinterpret_cast<void **>(self + 0x2C);
+    void *first = partner;
     if (first == nullptr) {
         CallSlot11Of(this, 0xFFFFFFFFu);
         return false;
@@ -71,14 +70,14 @@ bool CAITaskForceSquad::PartnerTest()
         return false;
     }
 
-    uint32_t flags = *reinterpret_cast<const uint32_t *>(self + 0x38);
+    uint32_t flags = this->flags;
     if ((flags & 0x8000000u) != 0) {
         flags &= ~0x8000000u;
-        *reinterpret_cast<uint32_t *>(self + 0x38) = flags;
+        this->flags = flags;
         CallSlot11Of(this, 0xFFFFFFFFu);
     }
 
-    const uint32_t p3 = *reinterpret_cast<const uint32_t *>(self + 0x50);
+    const uint32_t p3 = static_cast<uint32_t>(position50);
     if (static_cast<int32_t>(p3) > 0) {
         const int32_t high3 = static_cast<int32_t>(p3) >> 16;
         const uint32_t low3 = p3 & 0xFFFFu;
@@ -103,8 +102,8 @@ bool CAITaskForceSquad::PartnerTest()
 
     /* the tail: the slot 11 call with the first position, the copy of +0x50 to +0x54, and the 0x516150 call with 1 */
     CallSlot11Of(this, (high1 << 16) + low1);
-    const uint32_t p3Now = *reinterpret_cast<const uint32_t *>(self + 0x50);
-    *reinterpret_cast<uint32_t *>(self + 0x54) = p3Now;
+    const uint32_t p3Now = static_cast<uint32_t>(position50);
+    target[0] = static_cast<int32_t>(p3Now);
     AI_TASKFORCE_FLAG_CALL(this, 1u);
     return true;
 }

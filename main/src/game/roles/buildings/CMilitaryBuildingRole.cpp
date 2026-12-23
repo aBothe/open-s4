@@ -39,6 +39,7 @@
 #include "game/tasks/CEntityEvent.hpp"
 #include "game/simulation/ObjectIdList.hpp"
 #include "game/info/CInfoRecord.hpp"
+#include "game/CGameType.hpp"
 #include "game/states/CStateGame.hpp"
 
 using game::simulation::ObjectFlags;
@@ -253,7 +254,7 @@ void CMilitaryBuildingRole::Slot3(game::simulation::ObjectBase *obj)
     const int32_t threshold = static_cast<uint8_t *>(typeEntry)[0x1F4];                /* the entry's byte +0x1F4 */
     if (static_cast<int32_t>(health) < threshold) {
         /* the generator: the pointer at 0xA32A04, its state at +0x4C (seed, then the draw counter) */
-        util::CRandom *rng = reinterpret_cast<util::CRandom *>(reinterpret_cast<uint8_t *>(static_cast<void *>(game::states::game::CStateGame::Current())) + 0x4C);
+        util::CRandom *rng = &game::CGameType::Running().random;
         if ((rng->Step() & 0xFFFF0000u) < 0x547A0000u) {
             ((void (CC_THISCALL *)(void *, int32_t))VFUNC(obj, 6))(obj, 1);            /* slot 6 (AddHealth) with 1 */
             const uint32_t health2 = ((uint32_t (CC_THISCALL *)(void *))VFUNC(obj, 10))(obj);

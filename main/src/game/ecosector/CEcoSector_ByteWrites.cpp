@@ -90,7 +90,7 @@ void CEcoSector::AddToBytes358(uint32_t key, int32_t amount)
     if (table[i].key == 0xFFFFFFFFu)
         return;
     /* a key missing from the table ends on the terminator: slot -1, which writes at +0x357 (bug of the original, kept) */
-    int8_t *p = reinterpret_cast<int8_t *>(reinterpret_cast<uint8_t *>(this) + 0x358 + table[i].slot);
+    int8_t *p = bytes358 + table[i].slot;
     AddClampedByte(p, amount);
 }
 

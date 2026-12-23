@@ -13,7 +13,7 @@ namespace game::ai::taskforce {
 /* 0x516250 (thiscall, no arguments; ret 0): CallNotSixFlag. The flag is 1 when the dword at +0x04 is not 6, else 0. */
 void CAITaskForceSquad::CallNotSixFlag()
 {
-    const uint32_t field4 = *reinterpret_cast<const uint32_t *>(reinterpret_cast<const uint8_t *>(this) + 0x04);
+    const uint32_t field4 = static_cast<uint32_t>(listIndex);
     AI_TASKFORCE_SQUAD_ARG1(this, field4 != 6u ? 1u : 0u);
 }
 

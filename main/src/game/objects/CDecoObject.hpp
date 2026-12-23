@@ -110,7 +110,7 @@ public:
     uint8_t  flag48;     /* +0x48: a bool the load (0x40DB70) reads */
     uint8_t  flag49;     /* +0x49: a bool the load (0x40DB70) reads */
     uint8_t  byte4A;     /* +0x4A: a byte the load (0x40DB70) reads */
-    uint8_t  pad4B;
+    uint8_t  byte4B;     /* +0x4B: a byte the debug dump writes between byte4A and word4C (CPlant.cpp) */
     uint16_t word4C;     /* +0x4C: a word the load (0x40DB70) reads */
 };
 
@@ -127,6 +127,7 @@ static_assert(offsetof(CDecoObject, elementsLimit) == 0x40, "elementsLimit");
 static_assert(offsetof(CDecoObject, buildOver) == 0x44, "buildOver");
 static_assert(offsetof(CDecoObject, flag48) == 0x48, "flag48");
 static_assert(offsetof(CDecoObject, byte4A) == 0x4A, "byte4A");
+static_assert(offsetof(CDecoObject, byte4B) == 0x4B, "byte4B");
 static_assert(offsetof(CDecoObject, word4C) == 0x4C, "word4C");
 
 }

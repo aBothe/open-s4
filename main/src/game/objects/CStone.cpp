@@ -69,7 +69,7 @@ int32_t CC_THISCALL S4R_CStone_ReturnThirtyTwo(game::simulation::CStone *self)
 uint16_t game::simulation::CStone::ReturnWord0C(int32_t unused)
 {
     (void)unused;
-    return *reinterpret_cast<const uint16_t *>(reinterpret_cast<const uint8_t *>(this) + 0x0C);
+    return this->type;
 }
 
 int32_t CC_THISCALL S4R_CStone_ReturnWord0C(game::simulation::CStone *self, int32_t unused)

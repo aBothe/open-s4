@@ -631,7 +631,7 @@ void game::simulation::CFerryShip::StepWalkerAndEntries()
             ev.vtbl = ENTITY_EVENT_VTBL;
             ev.event = 7;
             ev.type = 0;
-            ev.data0 = *reinterpret_cast<const uint16_t *>(reinterpret_cast<const uint8_t *>(this) + 8);
+            ev.data0 = static_cast<int>(this->id);
             ev.data1 = 0;
             ev.data2 = 0;
             reinterpret_cast<Slot20Fn>(VFUNC(object, 20))(object, &ev);

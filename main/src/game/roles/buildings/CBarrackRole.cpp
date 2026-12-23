@@ -563,7 +563,7 @@ void StepUnderFlag(game::roles::buildings::CBarrackRole *self, game::simulation:
 
     /* the script manager: event 0x12 with the kind, when its count (+0x4E4) is above zero */
     game::script::CGameScriptManager *manager = game::script::CGameScriptManager::OfGameRun();
-    if (*reinterpret_cast<int32_t *>(reinterpret_cast<uint8_t *>(manager) + 0x4E4) > 0)
+    if (manager->handlers[18].count > 0)
         manager->FireEvent(0x12, bestKind);
 }
 

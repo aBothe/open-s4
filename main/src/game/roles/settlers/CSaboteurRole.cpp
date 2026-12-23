@@ -141,7 +141,7 @@ void CSaboteurRole::Slot6(game::simulation::ObjectBase *settler)
         game::simulation::ObjectBase *target = game::simulation::CObjectList::Instance()[word22];
         const uint32_t targetFlags = target != nullptr ? static_cast<uint32_t>(target->flags) : 0;
         if (target != nullptr && (targetFlags & 0x2000000u) != 0 && (targetFlags & 0x30000u) != 0) {
-            ::util::CRandom *rng = reinterpret_cast<::util::CRandom *>(reinterpret_cast<uint8_t *>(static_cast<void *>(game::states::game::CStateGame::Current())) + 0x4C);
+            ::util::CRandom *rng = &game::CGameType::Running().random;
             if ((rng->Step() >> 16) < GAME_VAR(uint32_t, 0x0072E144)) {
                 if (target->Player() == static_cast<unsigned>(game::CPlayerManager::LocalPlayer())) {
                     const uint32_t posBits = *reinterpret_cast<const uint32_t *>(&target->pos);

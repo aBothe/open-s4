@@ -33,6 +33,7 @@
 #include "msvc6_stream.h"
 #include "game/CPlayerManager.hpp"
 #include "game/ai/CAIMain.hpp"
+#include "game/CGameType.hpp"
 #include "game/states/CStateGame.hpp"
 
 using game::simulation::ObjectFlags;
@@ -664,7 +665,7 @@ void CGardenerRole::LogicUpdate(game::simulation::ObjectBase *settler)
 
     case 17: {                              /* 0x44BD2B: a random goal of the gardener, one to sixteen logic steps */
         MovingOf(settler).action = game::EntityAction::None;
-        util::CRandom &generator = *reinterpret_cast<util::CRandom *>(reinterpret_cast<uint8_t *>(game::states::game::CStateGame::Current()) + 0x4C);
+        util::CRandom &generator = game::CGameType::Running().random;
         const uint32_t seed = generator.Step();
         settler->RegisterForLogicUpdate(static_cast<int>(((seed >> 16) & 0xF) + 1));
         return;

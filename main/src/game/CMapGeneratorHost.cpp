@@ -79,7 +79,7 @@ void CMapGeneratorHost::MarkCellsByKindTable()
 /* 0x4F16F0 (thiscall, no arguments; ret 0; virtual slot 3): the int32 at +0xD0 */
 int32_t CMapGeneratorHost::ReturnField0D0()
 {
-    return *reinterpret_cast<const int32_t *>(reinterpret_cast<const char *>(this) + 0xD0);
+    return this->field0D0;
 }
 
 /* 0x4F1700 (thiscall, no arguments; ret 0; virtual slot 4): the int32 at +0x138 */

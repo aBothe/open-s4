@@ -222,7 +222,7 @@ void game::simulation::CPlant::Dump(msvc6::OStream &os)
     os << ' '; os.OutBoolByte(deco->flag48); os << ' ';
     os << ' '; os << static_cast<int>(deco->flag49); os << ' ';
     os << ' '; os << static_cast<int>(deco->byte4A); os << ' ';
-    os << ' '; os << static_cast<int>(deco->pad4B); os << ' ';
+    os << ' '; os << static_cast<int>(deco->byte4B); os << ' ';
     os << ' '; os << *reinterpret_cast<int32_t *>(&deco->word4C); os << ' ';
 }
 

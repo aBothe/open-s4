@@ -229,7 +229,7 @@ static uint32_t SectorOfCell(uint32_t cell)
 /* the dword at +0x14 of an entry (its flags); a null entry faults, as the original */
 static uint32_t EntryFlags(game::simulation::ObjectBase *entry)
 {
-    return *reinterpret_cast<uint32_t *>(reinterpret_cast<uint8_t *>(entry) + 0x14);
+    return static_cast<uint32_t>(entry->flags);
 }
 
 /* 0x41C780 (thiscall, two arguments: the pile, the value; ret 8): slot 2 */
@@ -246,7 +246,7 @@ void CTradePileRole::Slot2(game::simulation::CPile *pile, uint32_t value)
         uint32_t kindWord = entry->type;
         uint32_t result = PILE_VT_15(pile);
         game::script::CGameScriptManager *manager = game::script::CGameScriptManager::OfGameRun();
-        if (*reinterpret_cast<int32_t *>(reinterpret_cast<uint8_t *>(manager) + 0x4A0) > 0)   /* the script manager's count */
+        if (manager->handlers[17].count > 0)   /* the script manager's count of event 0x11 */
             manager->FireEvent(0x11, static_cast<int32_t>(kindWord), static_cast<int32_t>(result), 1);
         if (PILE_VT_GETBYTE21(pile) - value == static_cast<uint32_t>(pile->byte46) && pile->flag50 == 0) {
             S4R_AddToCellList(pile, 1, 0);
