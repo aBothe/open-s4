@@ -139,7 +139,7 @@ void game::simulation::CStone::CountDown(int32_t unused)
     const uint8_t left = (uint8_t)(health - 1);
     health = left;
     if (left == 0) {
-        ((void (CC_THISCALL *)(void *, int))0x0040EA10)(&CDecoObjects::Instance(), (int)id);
+        CDecoObjects::Instance().RemoveObject((int)id);
         return;
     }
     const unsigned cell = CellIndex();

@@ -32,6 +32,12 @@ public:
        CLogic::DtorBody calls it as the destructor body of the object at 0x682A38. */
     void ClearCells();
 
+    /* 0x40EA10 (thiscall, one argument: the id; ret 4): removes the deco object of the id. For an id other than 0 the object's
+       position (x: the low word, y: the high word, signed) and its word0C go to 0x40ECA0 (thiscall on this, with 0 as the last
+       argument; that routine reads ecx through 0x40EAE0, so this is passed on), then CObjectList::Delete removes the object. There
+       is no check of the table entry, as in the original. The callers pass the manager as this. */
+    void RemoveObject(int id);
+
     /* The cell functions, still the original (names are guesses from the callers): */
     /* 0x40FC10 (thiscall, four arguments: x, y, the object's word0C and its slot-10 answer; ret 0x10): the cell marks of a deco object at (x, y) */
     void SetCellMarks(int x, int y, int word0C, int slot10Answer)
@@ -59,6 +65,7 @@ static_assert(offsetof(CDecoObjects, flag1C) == 0x1C, "flag1C");
 void CC_CDECL S4R_CDecoObjects_FreeBlock(void *block);
 void *CC_CDECL S4R_CDecoObjects_AllocBlock(int size);
 void CC_THISCALL S4R_CDecoObjects_ClearCells(game::simulation::CDecoObjects *self); /* 0x40E100 */
+void CC_THISCALL S4R_CDecoObjects_RemoveObject(game::simulation::CDecoObjects *self, int id); /* 0x40EA10 (thiscall, ret 4) */
 void CC_STDCALL S4R_CDecoObjects_DeleteCellObject(int id); /* 0x40EA50 (ret 4) */
 
 #endif

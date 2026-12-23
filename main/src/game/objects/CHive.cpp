@@ -190,7 +190,7 @@ void game::simulation::CHive::LogicUpdate()
             const uint32_t frames = S4R_GfxObjectFrames(resources::CGfxManager::Current(), deco->word26);
             if (static_cast<uint32_t>(deco->byte24) >= frames) {
                 /* the object is removed: the deco manager's removal (0x40EA10, thiscall, the id) */
-                ((void (CC_THISCALL *)(void *, int))0x0040EA10)(&CDecoObjects::Instance(), (int)id);
+                CDecoObjects::Instance().RemoveObject((int)id);
                 return;
             }
         }

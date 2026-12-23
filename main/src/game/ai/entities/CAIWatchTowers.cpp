@@ -21,7 +21,12 @@ using game::ai::entities::CAIWatchTowers;
 
 namespace {
 
-#define FUN_00518000_Update    ((uint32_t (CC_THISCALL *)(void *entry))0x00518000)
+/* the entry update's offset table (0x518000, read from the exe with pefile at 0x5F8131 .. 0x5F817C): 19 (dx, dy) pairs of signed
+   bytes, in order; the original reads them from the record at byte -1 (dx) and byte 0 (dy) of each four-byte step. */
+const int8_t kUpdateOffsets[19][2] = {
+    {0, 0}, {1, 0}, {1, 1}, {0, 1}, {-1, 0}, {-1, -1}, {0, -1}, {2, 0}, {2, 1}, {2, 2},
+    {1, 2}, {0, 2}, {-1, 1}, {-2, 0}, {-2, -1}, {-2, -2}, {-1, -2}, {0, -2}, {1, -1},
+};
 
 /* the no-op callback (0x5182B0, ret 8): the value the callback holds after Init and ResetCallback */
 const uint32_t kNoOpCallback = 0x005182B0;
@@ -100,6 +105,50 @@ void CAIWatchTowers::SetEntry(void *entry, uint32_t a, uint32_t b, uint32_t c)
     words[1] = c << 24;
 }
 
+/* 0x517FB0 (thiscall: ecx = the entry; one stack argument; ret 4): the second dword becomes (its top byte) | value. The value is
+   not masked, so a negative value also sets the top byte (as the original's or does). */
+void CAIWatchTowers::SetEntryValue(void *entry, uint32_t value)
+{
+    uint32_t *words = reinterpret_cast<uint32_t *>(entry);
+    words[1] = (words[1] & 0xFF000000u) | value;
+}
+
+/* 0x518000 (thiscall: ecx = the entry, no stack arguments; ret 0; eax = the flags). The position x is the low word of the first
+   dword. For each of the 19 offsets (dx, dy) the candidate (dx * 16 + x, dy * 16 + x) is taken when both are below the grid
+   stride (0x7D8948, unsigned compares); the cell is (dx * 16 + x) >> 4 + 64 * ((dy * 16 + x) >> 4). The sum adds
+   W[9 * cell] - W[9 * cell + kind] over the taken cells, where W is the word table at 0x820324 and kind is the top byte of the
+   second dword. The entry's second dword low 24 bits then receive the sum (SetEntryValue). The flags: bit 1 when the sum differs
+   from the low 24 bits of the second dword, bit 0 when the sum is above zero. Kept as in the listing: both candidate coordinates
+   use the same x (the low word), so the y of the entry is not read here. */
+uint32_t CAIWatchTowers::UpdateEntry(void *entry)
+{
+    const uint32_t *words = reinterpret_cast<const uint32_t *>(entry);
+    const int32_t x = static_cast<int32_t>(words[0] & 0xFFFFu);
+    const uint32_t second = words[1];
+    const uint32_t kind = second >> 24;
+    const uint32_t stride = static_cast<uint32_t>(GAME_VAR(int32_t, 0x007D8948));
+    const uint16_t *weights = reinterpret_cast<const uint16_t *>(0x00820324u);
+
+    int32_t sum = 0;
+    for (const auto &offset : kUpdateOffsets) {
+        const int32_t dy = offset[1];
+        const int32_t dx = offset[0];
+        const int32_t candY = dy * 16 + x;
+        const int32_t candX = dx * 16 + x;
+        if (static_cast<uint32_t>(candY) < stride && static_cast<uint32_t>(candX) < stride) {
+            const uint32_t cell = static_cast<uint32_t>((candX >> 4) + ((candY >> 4) << 6));
+            const int32_t atKind = static_cast<int32_t>(weights[cell * 9u + kind]);
+            const int32_t atBase = static_cast<int32_t>(weights[cell * 9u]);
+            sum += atBase - atKind;
+        }
+    }
+
+    const uint32_t low24 = second & 0x00FFFFFFu;
+    const uint32_t flags = (static_cast<uint32_t>(sum) != low24 ? 2u : 0u) | (sum > 0 ? 1u : 0u);
+    SetEntryValue(entry, static_cast<uint32_t>(sum));
+    return flags;
+}
+
 /* 0x518120 (thiscall, one stack argument; ret 4): when index is in use (InUse, 0x518150), the entry is reset and used goes
    down by one. eax is the InUse result on both paths, so the function returns it. */
 bool CAIWatchTowers::Release(uint32_t index)
@@ -123,7 +172,7 @@ void CAIWatchTowers::Tick()
         this->counter += 0xF;
         const uint32_t next = NextUsed(static_cast<uint32_t>(this->cursor));
         this->cursor = static_cast<int32_t>(next);
-        const uint32_t flags = FUN_00518000_Update(EntryAt(this, next));
+        const uint32_t flags = UpdateEntry(EntryAt(this, next));
         if ((flags & 2) != 0) {
             /* the callback: stdcall, (index, flags) */
             reinterpret_cast<void (CC_STDCALL *)(uint32_t, uint32_t)>(this->callback)(next, flags);
@@ -137,7 +186,7 @@ void CAIWatchTowers::UpdateEntries()
     for (int32_t i = 1; i <= this->top; ++i) {
         uint8_t *entry = EntryAt(this, static_cast<uint32_t>(i));
         if (*reinterpret_cast<const int32_t *>(entry) != -1)
-            FUN_00518000_Update(entry);
+            UpdateEntry(entry);
     }
 }
 
@@ -244,6 +293,21 @@ void CC_THISCALL S4R_CAIWatchTowers_SetEntry(void *entry, uint32_t a, uint32_t b
 {
     CAIWatchTowers::SetEntry(entry, a, b, c);
     S4R_NO_TAIL_JUMP();   /* keeps the ret 0xC here (no tail jump) */
+}
+
+/* 0x518000: thunk to CAIWatchTowers::UpdateEntry (thiscall, no stack arguments; ret 0; eax = the flags) */
+uint32_t CC_THISCALL S4R_CAIWatchTowers_UpdateEntry(void *entry)
+{
+    const uint32_t flags = CAIWatchTowers::UpdateEntry(entry);
+    S4R_NO_TAIL_JUMP();
+    return flags;
+}
+
+/* 0x517FB0: thunk to CAIWatchTowers::SetEntryValue (thiscall, one stack argument; ret 4) */
+void CC_THISCALL S4R_CAIWatchTowers_SetEntryValue(void *entry, uint32_t value)
+{
+    CAIWatchTowers::SetEntryValue(entry, value);
+    S4R_NO_TAIL_JUMP();   /* keeps the ret 4 here (no tail jump) */
 }
 
 /* 0x518120: thunk to CAIWatchTowers::Release */

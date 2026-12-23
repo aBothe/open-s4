@@ -30,7 +30,7 @@ FUNCTIONS = {0x41D140: 'ranch', 0x41DB60: 'barrack', 0x42FFC0: 'farm', 0x4307F0:
 # virtual slot -> number of stack arguments
 SLOT_ARGS = {10: 0, 14: 1, 15: 0, 18: 2, 20: 1, 22: 2, 26: 2, 30: 1, 31: 1}
 # unrebuilt predicates: address -> number of stack arguments
-PREDICATES = {0x436810: 1, 0x436B40: 1, 0x436860: 0, 0x40EE20: 3, 0x40EB20: 4}
+PREDICATES = {0x436860: 0, 0x40EE20: 3, 0x40EB20: 4}
 
 
 def run(address, seed, patched):
@@ -98,6 +98,14 @@ def run(address, seed, patched):
     for offset in (0x180, 0x184, 0x188):
         if (address, offset) in ((0x444350, 0x184), (0x41D140, 0x184)):
             ids = [rng.randrange(1, IDS + 1) for _ in range(rng.randrange(4))]
+            data = alloc(2 * len(ids) + 2)
+            for i, ident in enumerate(ids):
+                w16(data + 2 * i, ident)
+            w32(role + offset, data)
+            w32(role + offset + 4, data + 2 * len(ids))
+    if address == 0x436690:                              # production: the two lists that 0x436810 and 0x436B40 walk
+        for offset in (0x184, 0x194):
+            ids = [rng.randrange(1, IDS + 1) for _ in range(rng.randrange(3))]
             data = alloc(2 * len(ids) + 2)
             for i, ident in enumerate(ids):
                 w16(data + 2 * i, ident)

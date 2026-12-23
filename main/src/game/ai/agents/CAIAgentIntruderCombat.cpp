@@ -35,16 +35,29 @@ using game::ai::agents::CAIAgentIntruderCombat;
 
 /* the original's functions called by the rebuilt code (not rebuilt; the argument order is the stack order of the call) */
 #define FUN_0051DD10_Check       ((int32_t (CC_CDECL *)(uint32_t playerId, int32_t x, int32_t y))0x0051DD10)
-#define FUN_00509A40_IterInit    ((void (CC_THISCALL *)(void *iter, uint32_t playerId, uint32_t kind, uint32_t value))0x00509A40)
 #define FUN_00509A90_IterNext    ((uint8_t (CC_THISCALL *)(void *iter, uint32_t *id))0x00509A90)
 
 namespace game::ai::agents {
-/* the iterator of the scan (the class of 0x509A40 and 0x509A90). Its size is not known: the frame of the original has room for
-   0x14 bytes at that place, so the rebuilt scan keeps 0x14 bytes. */
+/* the iterator of the scan (the class of 0x509A40 and 0x509A90; 0x509A90 is not rebuilt, so the struct stays 0x14 bytes, the room of
+   the frame). The fields are those that 0x509A40 writes: the node of the player (table 0x8076DC, 32 bytes a node from 0x8078B0), the kind,
+   the value, and two flags derived from the node's first dword. The next-step fields (+0x0C, +0x10) are the ones 0x509A90 reads. */
 struct SAIIntruderIterator {
-    uint8_t         bytes[0x14];
+    uint8_t  *node;         /* +0x00: the node of the player (0x8078B0 + 32 * table[playerId]) */
+    uint32_t  kind;         /* +0x04: the kind argument */
+    uint32_t  value;        /* +0x08: the third argument (the owner's sector number in the scan) */
+    int32_t   activeMask;   /* +0x0C: 0 when the node's first dword is 0, else -1 */
+    int32_t   index;        /* +0x10: -1 when the node's first dword is 0, else 0 (signed, read by 0x509A90) */
+
+    /* 0x509A40 (thiscall, three stack arguments: playerId, kind, value; ret 0xC; returns this in eax). The player id argument is not
+       read by the original. */
+    SAIIntruderIterator *Init(uint32_t playerId, uint32_t kind, uint32_t value);
 };
 }
+
+static_assert(sizeof(game::ai::agents::SAIIntruderIterator) == 0x14, "SAIIntruderIterator is 0x14 bytes");
+static_assert(offsetof(game::ai::agents::SAIIntruderIterator, node) == 0x00, "SAIIntruderIterator layout");
+static_assert(offsetof(game::ai::agents::SAIIntruderIterator, value) == 0x08, "SAIIntruderIterator layout");
+static_assert(offsetof(game::ai::agents::SAIIntruderIterator, index) == 0x10, "SAIIntruderIterator layout");
 
 using game::ai::agents::SAIIntruderIterator;
 using game::ai::taskforce::CAITaskForceMember;
@@ -152,7 +165,35 @@ uint32_t CC_THISCALL S4R_CAIAgentIntruderCombat_NextScan(CAIAgentIntruderCombat 
     return self->NextScan();
 }
 
+/* 0x509A40: thunk to SAIIntruderIterator::Init (thiscall, three stack arguments; ret 0xC; eax = the iterator) */
+void *CC_THISCALL S4R_SAIIntruderIterator_Init(void *iter, uint32_t playerId, uint32_t kind, uint32_t value)
+{
+    void *result = reinterpret_cast<game::ai::agents::SAIIntruderIterator *>(iter)->Init(playerId, kind, value);
+    S4R_NO_TAIL_JUMP();
+    return result;
+}
+
 namespace game::ai::agents {
+/* 0x509A40 (thiscall, three stack arguments; ret 0xC; eax = this on return): the kind and the value are stored; the node is
+   the table entry of the player (0x8076DC, the entry times 32 plus 0x8078B0); its first dword decides the two flags: zero gives
+   activeMask 0 and index -1, otherwise activeMask -1 and index 0. */
+SAIIntruderIterator *SAIIntruderIterator::Init(uint32_t playerId, uint32_t kind, uint32_t value)
+{
+        this->kind = kind;
+    this->value = value;
+    const uint32_t entry = reinterpret_cast<const uint32_t *>(0x008076DC)[playerId];
+    uint8_t *const nodeAddr = reinterpret_cast<uint8_t *>(0x008078B0u + entry * 32u);
+    this->node = nodeAddr;
+    if (*reinterpret_cast<const int32_t *>(nodeAddr) == 0) {
+        this->activeMask = 0;
+        this->index = -1;
+    } else {
+        this->activeMask = -1;
+        this->index = 0;
+    }
+    return this;
+}
+
 /* 0x505CA0 (ret 4): the scan of one kind. An iterator over the units of 'kind' of the player (0x509A40 and 0x509A90) gives
    each unit 'id' with its position (0x5082E0). When the position is valid for the player (0x51DD10 >= 0):
    - the nearest unpaired slot is found (its distance 0x5080A0; the list is the slot list of the owner, +0x964);
@@ -172,7 +213,7 @@ uint32_t CAIAgentIntruderCombat::ScanKind(uint32_t kind)
     SAIIntruderIterator iter;
     uint32_t unitId = 0;
     uint32_t attacked = 0;
-    FUN_00509A40_IterInit(&iter, playerId, kind, owner.sectorNumber);
+    iter.Init(playerId, kind, owner.sectorNumber);
     if (!FUN_00509A90_IterNext(&iter, &unitId))
         return 0;
 

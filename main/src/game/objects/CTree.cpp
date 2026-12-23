@@ -228,7 +228,7 @@ void game::simulation::CTree::LogicUpdate()
             const int32_t limit = static_cast<int32_t>(frames) - 1;
             if (static_cast<int32_t>(deco->byte24) > limit) {
                 /* the object is removed: the deco manager's removal (0x40EA10, thiscall, the id) */
-                ((void (CC_THISCALL *)(void *, int))0x0040EA10)(&CDecoObjects::Instance(), (int)id);
+                CDecoObjects::Instance().RemoveObject((int)id);
                 return;
             }
         }

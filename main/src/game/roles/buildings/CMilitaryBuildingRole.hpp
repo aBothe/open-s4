@@ -175,6 +175,10 @@ public:
        the original, a call here). Called by Slot20. */
     void ClearField184AndRunState();
 
+    /* 0x434700 (thiscall, one argument: the id; ret 4; not virtual): the index of the id in the id vector at +0x1AC (begin +0x1AC,
+       end +0x1B0), or -1. An id of zero or less gives -1 at once (a signed test). Called by Slot20. */
+    int32_t GarrisonIndexOf(int32_t id);
+
     /* the fields after the IBuildingRole part (its size is 0x178) */
     void    *typeEntry;      /* +0x178: the building type table entry of the object (set by SetEntry; 0x350 bytes each) */
     uint8_t  count;          /* +0x17C: a counter of the building (its meaning is not known; the dump prints it) */
@@ -260,6 +264,7 @@ void CC_THISCALL S4R_CMilitaryBuildingRole_LoadBytesFromEntry(game::roles::build
 CC_STDCALL uint8_t S4R_CMilitaryBuildingRole_AreaCheckOfObject(game::simulation::ObjectBase *obj); /* 0x433290 (stdcall, ret 4) */
 void CC_THISCALL S4R_CMilitaryBuildingRole_ClearField182AndRunState(game::roles::buildings::CMilitaryBuildingRole *self); /* 0x433E40 */
 void CC_THISCALL S4R_CMilitaryBuildingRole_ClearField184AndRunState(game::roles::buildings::CMilitaryBuildingRole *self); /* 0x433E60 */
+int32_t CC_THISCALL S4R_CMilitaryBuildingRole_GarrisonIndexOf(game::roles::buildings::CMilitaryBuildingRole *self, int32_t id); /* 0x434700 */
 
 void CC_THISCALL S4R_CMilitaryBuildingRole_StepAndDraw(game::roles::buildings::CMilitaryBuildingRole *self, game::simulation::CBuilding *building, game::simulation::DrawRecord *record); /* 0x432CA0 */
 

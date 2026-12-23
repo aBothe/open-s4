@@ -17,6 +17,10 @@ public:
     bool Run() override;                              /* 0x4dcd70 */
     bool HandleEvent(const engine::CEvn_Event *ev) override;  /* 0x4dcca0 */
     static CGameState *CC_CDECL Create(int mode);     /* 0x4dc8e0 */
+    /* 0x4e1e80 (cdecl, no arguments; al = the result): the counter at 0x7B8A0C is incremented, then the original body
+       0x4E1E90 runs (not rebuilt) and its al is returned. The hook (S4R_CStateSlideshow_CountKeyPress) patches the first
+       5 bytes of the 6-byte inc; the thunk does the inc itself, so nothing else of the entry runs. */
+    static bool CC_CDECL CountKeyPress();
 
     bool m_failed;    /* +4: the GUI surface of the slides could not be created: the state ends at once */
     int  m_mode;      /* +8 */
@@ -28,5 +32,6 @@ bool CC_THISCALL S4R_CStateSlideshow_HandleEvent(::game::states::menus::CStateSl
 ::game::states::menus::CStateSlideshow *CC_THISCALL S4R_CStateSlideshow_ctor(::game::states::menus::CStateSlideshow *self, int mode);
 ::game::states::menus::CStateSlideshow *CC_THISCALL S4R_CStateSlideshow_DeletingDtor(::game::states::menus::CStateSlideshow *self, int flags);
 void CC_THISCALL S4R_CStateSlideshow_dtor(::game::states::menus::CStateSlideshow *self);
+bool CC_CDECL S4R_CStateSlideshow_CountKeyPress(); /* 0x4e1e80 */
 
 #endif

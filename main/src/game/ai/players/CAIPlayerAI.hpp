@@ -35,6 +35,10 @@ public:
      * next node (+0x10, read before the calls) are taken; 0x508520 (cdecl: the id, the kind nibble and the low word of the id's entry)
      * gives the kind and the word, then 0x50CF60 (thiscall on this, the id, the kind, the word; ret 0xC) runs. */
     void ApplyNodes();
+    /* 0x50CF60 (thiscall, three stack arguments: id, kind, word; ret 0xC): the items of the list (count at kListCount, read once,
+     * signed; items from kListItems, each a CAISectorAI) are scanned in order; the first one whose sectorNumber (+0x104) equals word
+     * gets NotifyItem(id, kind), then the scan ends. Nothing runs when no item matches. */
+    void NotifySector(uint32_t id, uint32_t kind, uint32_t word);
     /* slot 3 (0x50C890, shared by the three player AI classes, stdcall with the object, ret 4). Runs DtorBody on the object,
      * then pushes the object's index onto the free list headed at 0x7D9070 (nodes of 692 bytes from 0x7D9074: field a at +0
      * (set to -1), the old head at +4). The head is set to the index. Static: the object is a stack argument. */
@@ -101,5 +105,6 @@ void CC_THISCALL S4R_CAIPlayerAI_NoOpSlot5(game::ai::players::CAIPlayerAI *self)
 void CC_STDCALL S4R_CAIPlayerAI_Release(game::ai::players::CAIPlayerAI *player);                             /* 0x50C890 (slot 3, ret 4) */
 void CC_THISCALL S4R_CAIPlayerAI_StepItems(game::ai::players::CAIPlayerAI *self);                            /* 0x50CF40 (ret 0) */
 void CC_THISCALL S4R_CAIPlayerAI_ApplyNodes(game::ai::players::CAIPlayerAI *self);                           /* 0x50D470 (ret 0) */
+void CC_THISCALL S4R_CAIPlayerAI_NotifySector(game::ai::players::CAIPlayerAI *self, uint32_t id, uint32_t kind, uint32_t word); /* 0x50CF60 (ret 0xC) */
 
 #endif

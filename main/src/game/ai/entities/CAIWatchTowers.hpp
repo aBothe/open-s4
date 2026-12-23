@@ -4,7 +4,7 @@
    callback at +0x330 (stdcall: the entry index, the flags of the entry's update) when the update asks for it (flags bit 1).
    Rebuilt: all eight virtual slots (0x518180 Init, 0x5181B0 ClearFlag, 0x5182C0 SetCallbackSuppressed, 0x5182F0 ResetCallback,
    0x5181C0 Allocate, 0x5181F0 Remove, 0x518220 Tick, 0x518280 UpdateEntries). Rebuilt helpers: ResetEntry (0x517FF0), SetEntry
-   (0x517FD0) and Release (0x518120); the entry update 0x518000 stays original.
+   (0x517FD0) and Release (0x518120); the entry update UpdateEntry (0x518000) and its setter SetEntryValue (0x517FB0) are rebuilt too.
    The field names are guesses from the code: +8 is the live count (Allocate adds one, Remove takes one), +0xC the top index.
    The class has no base. Namespace game::ai. */
 #ifndef S4R_CAIWATCHTOWERS_HPP
@@ -36,6 +36,12 @@ public:
     /* 0x518120 (thiscall, one stack argument; ret 4): when index is in use, the entry is reset and used goes down by one. Returns
        the InUse result on both paths (the original leaves the InUse result in eax). */
     bool Release(uint32_t index);
+    /* 0x518000 (static, thiscall: ecx = the entry, no stack arguments; ret 0; eax = the flags, bit 1: the callback is due, bit 0: the
+       sum is above zero): the entry's sum over the 19 offsets (see CAIWatchTowers.cpp); the entry's second dword gets the sum. */
+    static uint32_t UpdateEntry(void *entry);
+    /* 0x517FB0 (static, thiscall: ecx = the entry, one stack argument; ret 4): the second dword's low 24 bits become value (the top
+       byte is kept; value is OR-ed in unmasked). */
+    static void SetEntryValue(void *entry, uint32_t value);
 
     uint32_t vptr;          /* +0x00: the vtable 0x5F7A48 (set by the constructor; not read by the rebuilt slots) */
     uint8_t  flag;          /* +0x04: set by Init, cleared by ClearFlag */
@@ -72,5 +78,7 @@ uint32_t CC_THISCALL S4R_CAIWatchTowers_NextUsed(game::ai::entities::CAIWatchTow
 void CC_THISCALL S4R_CAIWatchTowers_ResetEntry(void *entry);                                                                /* 0x517FF0 (ret 0) */
 void CC_THISCALL S4R_CAIWatchTowers_SetEntry(void *entry, uint32_t a, uint32_t b, uint32_t c);                              /* 0x517FD0 (ret 0xC) */
 bool CC_THISCALL S4R_CAIWatchTowers_Release(game::ai::entities::CAIWatchTowers *self, uint32_t index);                      /* 0x518120 (ret 4) */
+uint32_t CC_THISCALL S4R_CAIWatchTowers_UpdateEntry(void *entry);                                                           /* 0x518000 (ret 0) */
+void CC_THISCALL S4R_CAIWatchTowers_SetEntryValue(void *entry, uint32_t value);                                             /* 0x517FB0 (ret 4) */
 
 #endif

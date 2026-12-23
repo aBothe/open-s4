@@ -43,6 +43,12 @@ public:
      * the link at +0x24 (read before the call). A task force with no child members (childCount at +0xC equal to 0) is deleted through
      * vtable slot 3 (the deleting destructor, one flag). */
     void ReleaseEmptyTaskForces(uint32_t listIndex);
+    /* 0x510740 (thiscall, no arguments; ret 0): the sector's cell. sectorNumber (the record low word of cell) is stored first; when it
+     * is not 0 the function ends. Else the start cell (startY * stride + startX, stride at 0x7D8948) is taken when its flag bit 0 is clear
+     * (posX and posY become the start, cell and sectorNumber follow); when the flag is set, posX and posY are set to the start, then
+     * 0x509370 moves them to the nearest unflagged cell, and cell and sectorNumber follow from that. Also reached through 0x510430,
+     * a jmp to 0x510740 that stays original. */
+    void ResolvePosition();
     static void Slot0(void *p);                                        /* 0x510410 (slot 0, ret 4): deleting helper, calls p->vtable[4](1) when p is not null */
     CAISectorAI *ScalarDtor(uint32_t flags);                            /* 0x5101B0 (slot 4, ret 4) */
 
@@ -90,5 +96,6 @@ uint32_t CC_THISCALL S4R_CAISectorAI_NotifyChain(game::ai::sectors::CAISectorAI 
 uint32_t CC_THISCALL S4R_CAISectorAI_Slot3(game::ai::sectors::CAISectorAI *self, uint32_t a, uint32_t b, uint32_t c); /* 0x5104E0 (slot 3, ret 0xC) */
 void CC_STDCALL S4R_CAISectorAI_Slot0(void *p); /* 0x510410 (slot 0, ret 4): deleting helper, calls p->vtable[4](1) when p is not null */
 game::ai::sectors::CAISectorAI *CC_THISCALL S4R_CAISectorAI_ScalarDtor(game::ai::sectors::CAISectorAI *self, uint32_t flags); /* 0x5101B0 (slot 4, ret 4) */
+void CC_THISCALL S4R_CAISectorAI_ResolvePosition(game::ai::sectors::CAISectorAI *self); /* 0x510740 (thiscall, ret 0) */
 
 #endif

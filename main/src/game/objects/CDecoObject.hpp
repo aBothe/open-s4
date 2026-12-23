@@ -81,6 +81,13 @@ public:
        DestructInterface, 0x40D800, when a call after the base constructor throws). Returns the object. */
     CDecoObject *ConstructDeco(int a1, int a2, int a3, int a4, int a5, int a6);
 
+    /* 0x40D640 (thiscall, five arguments: x, y, word0C, the id, the flag; ret 0x14): the base constructor of ConstructDeco (the interface
+       part, vtable 0x5C24AC). ObjectBase::Construct(id) first; then the fields +0x25, +0x26, +0x28, +0x2A, +0x2C, +0x38, +0x3C and
+       +0x40 become 0, +0x24 0 and the vptr is set; +0x34 and the buildOver byte (+0x44) get the flag's low byte; the type (+0x0C) gets
+       word0C's low word; the flags get bit 8 (Visible); the position is (y << 16) + x, or 0 when the flag is not 0; the cell word at
+       x + y * width (0x6829A8) gets the id's low word. Returns this. Its EH frame is not reproduced. */
+    CDecoObject *ConstructBase(int x, int y, int word0C, int id, uint8_t flag);
+
     /* 0x40D770 (thiscall, four arguments: the record, the id, x, y; ret 0x10): the interface's constructor (vtable 0x5C24AC):
        Construct(id), the deco fields, the position (y in the high word, x in the low word) and the cell word of (x, y). Returns the object. */
     CDecoObject *InterfaceConstruct(const uint8_t *record, int id, int x, int y);
@@ -144,5 +151,6 @@ int CC_CDECL S4R_CDecoObject_LookupTableKeyFirst(int key);     /* 0x40D540 */
 int CC_CDECL S4R_CDecoObject_LookupTableKeySecond(int value);  /* 0x40D580 */
 game::simulation::DrawRecord *CC_THISCALL S4R_CDecoObject_StepAndDraw(game::simulation::CDecoObject *self);
 game::simulation::CDecoObject *CC_THISCALL S4R_CDecoObject_ConstructDeco(game::simulation::CDecoObject *self, int a1, int a2, int a3, int a4, int a5, int a6);
+game::simulation::CDecoObject *CC_THISCALL S4R_CDecoObject_ConstructBase(game::simulation::CDecoObject *self, int x, int y, int word0C, int id, int flag); /* 0x40D640 (ret 0x14) */
 
 #endif

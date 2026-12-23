@@ -322,7 +322,7 @@ void CMilitaryBuildingRole::Slot20(int32_t id)
         ClearField182AndRunState();
         return;
     }
-    const int32_t index = ((int32_t (CC_THISCALL *)(void *, int32_t))0x00434700)(this, id);
+    const int32_t index = GarrisonIndexOf(id);
     if (index < 0) {
         game::simulation::ObjectBase *owner = CObjectList::Instance()[ownerId];
         const uint32_t cls = CObjectList::Instance()[id]->FlagClass();
@@ -893,6 +893,29 @@ void game::roles::buildings::CMilitaryBuildingRole::StepAndDraw(game::simulation
     record.flagY = *reinterpret_cast<const int32_t *>(entry + ENTRY_FLAG_Y);
     record.ownerImage[0] = ownerImage[0];
     record.ownerImage[1] = ownerImage[1];
+}
+
+/* 0x434700 (thiscall, one argument: the id; ret 4; not virtual): the index of the id in the id vector at +0x1AC (begin, end +0x1B0),
+   or -1. An id of zero or less gives -1 at once (signed). The count is the vector's size in words (0 when begin is null). Each
+   word is zero-extended and compared with the id; the first equal word gives its index. */
+int32_t game::roles::buildings::CMilitaryBuildingRole::GarrisonIndexOf(int32_t id)
+{
+    if (id <= 0)
+        return -1;
+    const uint16_t *begin = idsBegin;
+    const int32_t count = begin != nullptr ? static_cast<int32_t>(idsEnd - begin) : 0;
+    for (int32_t index = 0; index < count; ++index) {
+        if (static_cast<int32_t>(begin[index]) == id)
+            return index;
+    }
+    return -1;
+}
+
+CC_THISCALL int32_t S4R_CMilitaryBuildingRole_GarrisonIndexOf(game::roles::buildings::CMilitaryBuildingRole *self, int32_t id)
+{
+    const int32_t r = self->GarrisonIndexOf(id);
+    S4R_NO_TAIL_JUMP();
+    return r;
 }
 
 CC_THISCALL void S4R_CMilitaryBuildingRole_StepAndDraw(game::roles::buildings::CMilitaryBuildingRole *self,

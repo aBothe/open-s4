@@ -1,6 +1,6 @@
 /**
  * @file CAISectorAI.cpp
- * @brief CAISectorAI (namespace game::ai): vtable 0x5F7060; Load, Save and slots 0, 2, 3, 4 and 10 rebuilt.
+ * @brief CAISectorAI (namespace game::ai): vtable 0x5F7060; Load, Save, slots 0, 2, 3, 4 and 10 rebuilt, and ResolvePosition (0x510740).
  * @details
  *   Load (slot 5, 0x5101D0) and Save (slot 6, 0x510270), both stdcall (object, stream), ret 8.
  *   Load: tag 0xA5920000, a check (1, 1; not used), tag 0xA5920002, the sub-object at +0x08 (vt slot 0), a count from a check (0, 15),
@@ -34,6 +34,7 @@
 #include "game/ai/sectors/CAISectorAI.hpp"
 #include "io/stream/CMemStream.hpp"
 #include "game/ai/AIObjectTable.hpp"
+#include "game/ai/AIMapCells.hpp"
 
 using game::ai::sectors::CAISectorAI;
 
@@ -205,14 +206,14 @@ bool CAISectorAI::Slot10(uint32_t a)
     return false;
 }
 
-/* 0x510480 (thiscall, no arguments; ret 0): see CAISectorAI.hpp. 0x509DD0 pops one item from events (thiscall on &events, one argument 1,
-   ret 4; not rebuilt). Each item is passed to vtable slot 10 of this (thiscall, one argument); the next pop follows, until null. */
+/* 0x510480 (thiscall, no arguments; ret 0): see CAISectorAI.hpp. events.Pop(1) (0x509DD0) gives the item at the head or null.
+   Each item is passed to vtable slot 10 of this (thiscall, one argument); the next pop follows, until null. */
 void CAISectorAI::DrainEvents()
 {
-    void *item = ((void *(CC_THISCALL *)(void *, uint32_t))0x00509DD0)(&events, 1u);
+    void *item = events.Pop(1);
     while (item != nullptr) {
         ((void (CC_THISCALL *)(void *, void *))VFUNC(this, 10))(this, item);
-        item = ((void *(CC_THISCALL *)(void *, uint32_t))0x00509DD0)(&events, 1u);
+        item = events.Pop(1);
     }
 }
 
@@ -227,6 +228,35 @@ void CAISectorAI::ReleaseEmptyTaskForces(uint32_t listIndex)
             ((void (CC_THISCALL *)(void *))VFUNC(node, 3))(node);
         node = next;
     }
+}
+
+/* 0x510740 (thiscall, no arguments; ret 0): ResolvePosition. The record low word of the sector's cell is stored as sectorNumber
+   first; when it is not 0 the function ends. Else the start cell (startY * stride + startX, the stride is the global at 0x7D8948)
+   is tested with its flag bit 0 (0x508160). Flag clear: the position is the start and cell and sectorNumber follow from the start.
+   Flag set: posX and posY are set to the start, 0x509370 (cdecl, two pointers to posX and posY) moves them to the nearest unflagged
+   cell, and cell = posY * stride + posX with its record low word as sectorNumber. The stores of the listing are in that order. */
+void CAISectorAI::ResolvePosition()
+{
+    sectorNumber = S4R_AIMapCell_RecordLow(cell);
+    if (sectorNumber != 0) {
+        return;
+    }
+
+    const uint32_t stride = static_cast<uint32_t>(GAME_VAR(int32_t, 0x007D8948));
+    const uint32_t startCell = startY * stride + startX;
+    if (S4R_AIMapCell_FlagBit0(startCell) == 0) {
+        posX = startX;
+        posY = startY;
+        cell = startCell;
+        sectorNumber = S4R_AIMapCell_RecordLow(startCell);
+        return;
+    }
+
+    posX = startX;
+    posY = startY;
+    S4R_AIMapCell_FindUnflaggedOffset_509370(reinterpret_cast<int32_t *>(&posX), reinterpret_cast<int32_t *>(&posY));
+    cell = posY * stride + posX;
+    sectorNumber = S4R_AIMapCell_RecordLow(cell);
 }
 
 /* 0x5104B0: thunk to CAISectorAI::Slot10 */
@@ -284,4 +314,11 @@ void CC_STDCALL S4R_CAISectorAI_Slot0(void *p)
 CAISectorAI * CC_THISCALL S4R_CAISectorAI_ScalarDtor(CAISectorAI *self, uint32_t flags)
 {
     return self->ScalarDtor(flags);
+}
+
+/* 0x510740: thunk to CAISectorAI::ResolvePosition (thiscall, no arguments; ret 0) */
+void CC_THISCALL S4R_CAISectorAI_ResolvePosition(CAISectorAI *self)
+{
+    self->ResolvePosition();
+    S4R_NO_TAIL_JUMP();
 }

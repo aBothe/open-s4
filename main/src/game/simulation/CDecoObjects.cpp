@@ -62,3 +62,24 @@ void CC_THISCALL S4R_CDecoObjects_ClearCells(game::simulation::CDecoObjects *sel
     self->ClearCells();
     S4R_NO_TAIL_JUMP();
 }
+
+/* 0x40EA10 (thiscall, one argument: the id; ret 4): see the header. The original reads the table entry and its position and word0C
+   before the call, and passes its ecx (this) on to 0x40ECA0 without writing it first; the deletion gets the global object list. */
+void game::simulation::CDecoObjects::RemoveObject(int id)
+{
+    if (id == 0)
+        return;
+    game::simulation::ObjectBase *const obj = game::simulation::CObjectList::Instance()[static_cast<unsigned>(id)];
+    const int x = obj->pos.X();
+    const int y = obj->pos.Y();
+    const int word0C = obj->type;
+    /* 0x40ECA0 (thiscall, four arguments: x, y, word0C, a zero; ret 0x10): not rebuilt */
+    reinterpret_cast<void (CC_THISCALL *)(CDecoObjects *, int, int, int, int)>(0x0040ECA0)(this, x, y, word0C, 0);
+    game::simulation::CObjectList::Instance().Delete(id);
+}
+
+void CC_THISCALL S4R_CDecoObjects_RemoveObject(game::simulation::CDecoObjects *self, int id)
+{
+    self->RemoveObject(id);
+    S4R_NO_TAIL_JUMP();
+}

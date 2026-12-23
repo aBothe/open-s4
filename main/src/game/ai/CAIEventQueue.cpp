@@ -60,6 +60,27 @@ bool CAIEventQueue::Front(CAIEventQueue::Item *out, uint8_t consume)
     return true;
 }
 
+/* 0x509DD0 (thiscall, one stack argument: consume; ret 4): Pop. When the head is inside the items (unsigned compare with the
+   count), the address of the item at the head is the result; with consume != 0 the head is incremented. Otherwise (head >= count):
+   when the head is not 0, last = first and head = 0; the result is null. The original's copy loop is never run (it compares a
+   register with itself), so it is not reproduced. */
+CAIEventQueue::Item *CAIEventQueue::Pop(uint8_t consume)
+{
+    const uint32_t count = static_cast<uint32_t>(this->Count());
+    const uint32_t headIndex = static_cast<uint32_t>(this->head);
+    if (headIndex < count) {
+        Item *item = this->items.first + headIndex;
+        if (consume != 0)
+            this->head = static_cast<int32_t>(headIndex + 1);
+        return item;
+    }
+    if (headIndex != 0) {
+        this->items.last = this->items.first;
+        this->head = 0;
+    }
+    return nullptr;
+}
+
 /* 0x50A0D0 (ret 8): slot 1, Save. The stream gets the tag 0x221AE300, the item size (0x10), the head, the count, each item
    (16 bytes), and the tag 0x221AE301. */
 void CAIEventQueue::Save(io::stream::CMemStream &stream)
@@ -169,6 +190,14 @@ void CAIEventQueue::Load(io::stream::CMemStream &stream)
 bool CC_STDCALL S4R_CAIEventQueue_Front(CAIEventQueue *self, CAIEventQueue::Item *out, uint8_t consume) { return self->Front(out, consume); }
 void CC_STDCALL S4R_CAIEventQueue_Save(CAIEventQueue *self, io::stream::CMemStream *stream) { self->Save(*stream); }
 void CC_STDCALL S4R_CAIEventQueue_Load(CAIEventQueue *self, io::stream::CMemStream *stream) { self->Load(*stream); }
+
+/* 0x509DD0: thunk to CAIEventQueue::Pop (thiscall, one stack argument; ret 4) */
+CAIEventQueue::Item *CC_THISCALL S4R_CAIEventQueue_Pop(CAIEventQueue *self, uint8_t consume)
+{
+    CAIEventQueue::Item *result = self->Pop(consume);
+    S4R_NO_TAIL_JUMP();
+    return result;
+}
 
 /* hook entry points: the vector helpers of the original's Load (no object; the items are the arguments) */
 CAIEventQueue::Item *CC_STDCALL S4R_CAIEventQueue_CopyItems(const CAIEventQueue::Item *first, const CAIEventQueue::Item *last, CAIEventQueue::Item *dest)

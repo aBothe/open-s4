@@ -59,13 +59,71 @@ void CEcoListItem::CopyConstruct(CEcoListItem *dst, const CEcoListItem *src)
     dst->bytesStorageEnd = bout;
 }
 
-/* The two vector assignments take the vector header as this (the header's begin is 4 bytes in) and the source header as one
-   stack argument; both are still original, so they are called by address with the same convention. */
+namespace {
+
+/* The MSVC6 vector assign, instantiated in the original as 0x4FD590 (dword elements) and 0x4FD720 (byte elements), both
+   thiscall with the source vector header, ret 4. The header's allocator byte is not copied. Three branches, with unsigned
+   size tests: the source fits the elements in use; it fits the storage (assign the elements in use, construct the rest at the
+   old end); else free and allocate. Element writes past the old end are skipped on a null pointer, as in the original. */
+template <typename T>
+void AssignVector(T *&begin, T *&end, T *&storageEnd, const T *srcBegin, const T *srcEnd)
+{
+    const size_t count = srcBegin != nullptr ? static_cast<size_t>(srcEnd - srcBegin) : 0;
+    const size_t used = begin != nullptr ? static_cast<size_t>(end - begin) : 0;
+
+    if (count <= used) {
+        T *out = begin;
+        for (const T *p = srcBegin; p != srcEnd; ++p, ++out)
+            *out = *p;
+        end = begin + count;
+        return;
+    }
+
+    if (begin != nullptr && count <= static_cast<size_t>(storageEnd - begin)) {
+        const T *limit = srcBegin + used;
+        T *out = begin;
+        for (const T *p = srcBegin; p != limit; ++p, ++out)
+            *out = *p;
+        T *tail = end;
+        for (const T *p = limit; p != srcEnd; ++p, ++tail) {
+            if (tail != nullptr)
+                *tail = *p;
+        }
+        end = begin + count;
+        return;
+    }
+
+    ((void (CC_CDECL *)(void *))0x005AFEF6)(begin);              /* operator delete */
+    T *out = static_cast<T *>(((void *(CC_CDECL *)(uint32_t))0x005B0242)(static_cast<uint32_t>(count * sizeof(T))));  /* operator new */
+    begin = out;
+    for (const T *p = srcBegin; p != srcEnd; ++p, ++out) {
+        if (out != nullptr)
+            *out = *p;
+    }
+    end = out;
+    storageEnd = out;
+}
+
+} /* namespace */
+
+void CEcoListItem::AssignIds(const CEcoListItem &src)
+{
+    if (this != &src)
+        AssignVector(ids, idsEnd, idsStorageEnd, src.ids, src.idsEnd);
+}
+
+void CEcoListItem::AssignBytes(const CEcoListItem &src)
+{
+    if (this != &src)
+        AssignVector(bytes, bytesEnd, bytesStorageEnd, src.bytes, src.bytesEnd);
+}
+
+/* The key is copied; the two vectors are assigned by AssignIds (0x4FD590) and AssignBytes (0x4FD720). */
 CEcoListItem &CEcoListItem::Assign(const CEcoListItem &src)
 {
     key = src.key;
-    ((void (CC_THISCALL *)(void *, const void *))0x004FD590)(reinterpret_cast<uint8_t *>(this) + 4, reinterpret_cast<const uint8_t *>(&src) + 4);
-    ((void (CC_THISCALL *)(void *, const void *))0x004FD720)(reinterpret_cast<uint8_t *>(this) + 0x14, reinterpret_cast<const uint8_t *>(&src) + 0x14);
+    AssignIds(src);
+    AssignBytes(src);
     return *this;
 }
 

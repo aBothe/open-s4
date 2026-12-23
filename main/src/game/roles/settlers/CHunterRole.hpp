@@ -46,6 +46,17 @@ public:
        larger, else 0. Any other state: the trace "HunterJob - Update unknown task" (0x629E90) and nothing else. */
     void ReduceFrame(game::simulation::MovingEntity *settler);
 
+    /* 0x44FAD0 (thiscall, one argument: the settler; ret 4; returns bool): the chase check. With no target (the word at +0x22 is
+       zero) it is false. When the object of that id is missing it traces "No more animal in chasing mode" (0x629D64), sets the
+       task to none (SetTask 0), releases the settler (ReleaseTarget) and is false; else it is true when the object's flags have
+       the bits 0x03000000. */
+    bool HasChaseTarget(game::simulation::ObjectBase *settler);
+
+    /* 0x44FF50 (thiscall, one argument: the settler; ret 4): the release of the job's target. Does nothing unless the walk check
+       (virtual slot 31) passes for the settler. Else SetTask(0), SetTarget(settler, the dword at +0x48 of the object of the word
+       at +0x20) and GoalTable::Send(settler, its race, 0x4D). */
+    void ReleaseTarget(game::simulation::ObjectBase *settler);
+
     /* 0x44FAA0 (thiscall, one argument: the settler; ret 4; virtual slot 5): creates the settler's walker (0x5257F0 with
        type 1 and the settler's player, the byte at +0x20 shifted by 4), calls its slot 2 (CWalking::SetPosition) with
        (-1, 0) and returns the walker. The this pointer is not read. */
@@ -94,5 +105,7 @@ game::roles::settlers::CHunterRole *CC_THISCALL S4R_CHunterRole_ScalarDtor(game:
 void CC_THISCALL S4R_CHunterRole_Dump(game::roles::settlers::CHunterRole *self, void *stream); /* 0x44FA10 (thiscall, ret 4) */
 void CC_THISCALL S4R_CHunterRole_WorkStep(game::roles::settlers::CHunterRole *self, game::simulation::ObjectBase *settler); /* 0x44FB30, ret 4 */
 void CC_THISCALL S4R_CHunterRole_LogicStep(game::roles::settlers::CHunterRole *self, game::simulation::ObjectBase *settler); /* 0x450000, ret 4 */
+bool CC_THISCALL S4R_CHunterRole_HasChaseTarget(game::roles::settlers::CHunterRole *self, game::simulation::ObjectBase *settler); /* 0x44FAD0, ret 4 */
+void CC_THISCALL S4R_CHunterRole_ReleaseTarget(game::roles::settlers::CHunterRole *self, game::simulation::ObjectBase *settler); /* 0x44FF50, ret 4 */
 
 #endif

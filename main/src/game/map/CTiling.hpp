@@ -70,6 +70,31 @@ public:
        UnlinkTile, BlockOwners and ClearOwnerBits. */
     static constexpr uintptr_t kBlockTileChains = 0x0083DC2C;
 
+    /* 0x904068 (dword, signed): the count n of the record list at 0x904078; the list holds n + 1 entries. ReleaseEcoSectorIfUnused
+       and the cell owner change read it. */
+    static constexpr uintptr_t kRecordCount = 0x00904068;
+    /* 0x90406C (dword): the current tile record index (ReleaseEcoSectorIfUnused, AdjustCurrentRecordPos, the owner change). */
+    static constexpr uintptr_t kCurrentRecord = 0x0090406C;
+    /* 0x904078 (dwords): the tile record indices of the list; kRecordCount + 1 entries. */
+    static constexpr uintptr_t kRecordList = 0x00904078;
+    /* 0x904064 (dword): the table index (pass) of the last GatherNeighbourhood call. The name is a guess from that use. */
+    static constexpr uintptr_t kProbeIndex = 0x00904064;
+    /* 0x904094 (dword): the cell (W * y + x) of the last GatherNeighbourhood call. */
+    static constexpr uintptr_t kProbeCell = 0x00904094;
+    /* 0x9040B8 (dword): the packed position (y << 16) + x of the last GatherNeighbourhood call; AdjustCurrentRecordPos compares
+       the record's position with it. */
+    static constexpr uintptr_t kProbePos = 0x009040B8;
+    /* 0x9040BC (six dwords): the values GatherNeighbourhood reads from the six neighbours (0 when out of the 0x7FF4 range). */
+    static constexpr uintptr_t kProbeValues = 0x009040BC;
+    /* 0x904074 (dword): the slot that AdjustCurrentRecordPos reads (the name is a guess). */
+    static constexpr uintptr_t kDeltaSlot = 0x00904074;
+    /* 0x9040A0 (dwords, by slot): the index into kDeltaTable for each slot. */
+    static constexpr uintptr_t kDeltaIndexOfSlot = 0x009040A0;
+    /* 0x5F7FC8 (dwords, by index): the position deltas that AdjustCurrentRecordPos adds to a record's position. */
+    static constexpr uintptr_t kDeltaTable = 0x005F7FC8;
+    /* 0x86AD48 (six dwords): the offsets of the six neighbours of a cell in the grid (set by Setup, see the header of Setup). */
+    static constexpr uintptr_t kNeighbourOffsets6 = 0x0086AD48;
+
     /* 0x849D34 (dword per sector id): the number of cells of each sector. CountSectors adds one per cell with that sector. */
     static constexpr uintptr_t kSectorCells = 0x00849D34;
     /* 0x8F3E0C (the cell count of each eco sector) is EcoSectorCells in EcoSectorCells.hpp. */
@@ -319,6 +344,27 @@ public:
        0x9A413C */
     static void ClearEdgeFlagsOnGrid();
 
+    /* 0x51FD20 (cdecl, no arguments, ret 0): every cell of the W x W grid of pass 0 (0x9A4124) takes the owner (low nibble of
+       the flags of its tile record); then 2 * W bytes at the grid of pass 1 (0x9A4128) are zeroed (the original's count is 2 * W,
+       not W * W, and that is kept: a bug of the original), and ClearEdgeFlagsOnGrid runs. */
+    static void ResetOwnerGrid();
+
+    /* 0x522260 (cdecl, no arguments, ret 0): the eco sector of the current record (high word of its +4) is 0: nothing. Otherwise,
+       when no record of the list at 0x904078 (count 0x904068, signed, n + 1 entries) has that eco sector, the eco sector's entry
+       at 0x8F3E0C becomes -1 and the eco sector manager removes the sector (CEcoSectorManager::RemoveSector, 0x4A0D10; the
+       forward 0x4A0C70 is the same call). */
+    static void ReleaseEcoSectorIfUnused();
+
+    /* 0x521B60 (cdecl, no arguments, ret 0): when the position of the current record is the probe position (0x9040B8), the record's
+       position takes the delta at 0x5F7FC8 + 4 * index, where index is 0x9040A0 + 4 * slot and slot is the dword at 0x904074. */
+    static void AdjustCurrentRecordPos();
+
+    /* 0x521910 (cdecl, three stack arguments: pass, x, y; ret 0): stores the position (y << 16) + x at 0x9040B8, the pass at 0x904064
+       and the cell W * y + x at 0x904094. The grid of the pass is the pointer at 0x9A4124 + 4 * pass. Six values (the grid words at
+       the six offsets of 0x86AD48 from the cell; kept when (word - 10) is at most 0x7FF4 as unsigned, else 0) go to 0x9040BC.., then
+       the routine 0x521890 (cdecl, no arguments, not rebuilt) runs. */
+    static void GatherNeighbourhood(uint32_t pass, int32_t x, int32_t y);
+
     /* 0x51F5C0 (cdecl, two arguments (x, y), ret 0): UpdateEdgeFlag at (x, y), then at (x + dx, y + dy) for the six pairs
        of dwords at 0x5F7F68 (stride 8) */
     static void UpdateEdgeFlagsAround(int32_t x, int32_t y);
@@ -398,6 +444,10 @@ void CC_CDECL S4R_CTiling_ClearOwnerBits(int32_t pos, uint32_t owner);
 void CC_CDECL S4R_CTiling_FreeRecord(uint32_t index);
 void CC_CDECL S4R_CTiling_RelinkTiles();
 uint32_t CC_CDECL S4R_CTiling_ReserveTiles(int32_t delta);
+void CC_CDECL S4R_CTiling_ResetOwnerGrid();                     /* 0x51FD20 (cdecl, ret 0) */
+void CC_CDECL S4R_CTiling_ReleaseEcoSectorIfUnused();           /* 0x522260 (cdecl, ret 0) */
+void CC_CDECL S4R_CTiling_AdjustCurrentRecordPos();             /* 0x521B60 (cdecl, ret 0) */
+void CC_CDECL S4R_CTiling_GatherNeighbourhood(uint32_t pass, int32_t x, int32_t y); /* 0x521910 (cdecl, ret 0) */
 uint32_t CC_CDECL S4R_CTiling_FindNeighbour(uint32_t pos, int32_t value, uint32_t index);
 void CC_CDECL S4R_CTiling_BuildBlocks();
 void CC_CDECL S4R_CTiling_FlushPendingRecord();

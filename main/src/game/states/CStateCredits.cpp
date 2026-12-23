@@ -30,8 +30,10 @@ using ::game::states::menus::CStateCredits;
 #define CreditsDialogProc1 ((GuiDialogProc)0x00534DE0)
 #define CreditsDialogProc2 ((GuiDialogProc)&CStateCredits::DialogProc2)
 #define CreditsDialogProc3 ((GuiDialogProc)&CStateCredits::DialogProc3)
-#define CreditsDialogProc4 ((GuiDialogProc)0x00534A90)
+#define CreditsDialogProc4 ((GuiDialogProc)&CStateCredits::DialogProc4)
 #define FUN_00534cb0_Credits_Scroll ((void (CC_CDECL *)(void))0x00534CB0)
+#define FUN_00534af0_Credits_Step   ((void (CC_CDECL *)(void))0x00534AF0) /* original: runs after the texts of dialog 0x11 are set */
+#define g_creditsDialog4Reset       GAME_VAR(int32_t, 0x00A0AD3C)         /* set to -1 by dialog 0x11 (its name is not known) */
 
 #define EV_KEY_B       0x0B /* keyboard events: wParam = virtual key */
 #define CMD_CREDITS_END 0x6D
@@ -86,6 +88,20 @@ bool CC_CDECL CStateCredits::DialogProc2(int, int, int)
 /* 0x534A80 (cdecl; ret 0): the same listing as 0x534A70 */
 bool CC_CDECL CStateCredits::DialogProc3(int, int, int)
 {
+    return true;
+}
+
+/* 0x534A90 (cdecl, GuiDialogProc arguments, no cleanup; ret 0): eax = the event; when it is nonzero, mov al,1 and return
+   (true). When it is 0, the texts of controls 0x81C and 0x81E of dialog 0x11 are set to the blank text at 0x62CC10 (the
+   original's " ", the same bytes), the dword at 0xA0AD3C becomes -1, 0x534AF0 runs (original), and it returns true. */
+bool CC_CDECL CStateCredits::DialogProc4(int event, int, int)
+{
+    if (event == 0) {
+        engine::IGuiEngine::Current()->SetText(DLG_CREDITS_4, 0x81C, " ");
+        engine::IGuiEngine::Current()->SetText(DLG_CREDITS_4, 0x81E, " ");
+        g_creditsDialog4Reset = -1;
+        FUN_00534af0_Credits_Step();
+    }
     return true;
 }
 
@@ -146,6 +162,13 @@ bool CC_CDECL S4R_CStateCredits_DialogProc2(int event, int ctrl, int param)
 bool CC_CDECL S4R_CStateCredits_DialogProc3(int event, int ctrl, int param)
 {
     const bool result = CStateCredits::DialogProc3(event, ctrl, param);
+    S4R_NO_TAIL_JUMP();
+    return result;
+}
+
+bool CC_CDECL S4R_CStateCredits_DialogProc4(int event, int ctrl, int param)
+{
+    const bool result = CStateCredits::DialogProc4(event, ctrl, param);
     S4R_NO_TAIL_JUMP();
     return result;
 }

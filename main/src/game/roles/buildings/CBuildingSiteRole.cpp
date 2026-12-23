@@ -297,7 +297,7 @@ void CBuildingSiteRole::Slot9()
         ReleaseFlaggedSector(static_cast<uint32_t>(n));
         ReleaseSectorByFlagC(static_cast<uint32_t>(n));
         ReleaseSectorByFlag9(static_cast<uint32_t>(n));
-        ((void (CC_THISCALL *)(void *, int32_t))0x0042CE40)(this, n);
+        CheckDeactivateUrgentBuilder(n);
     } else {
         flag1B8 = 1;
         ((void (CC_THISCALL *)(void *, int32_t))0x0042CAE0)(this, n);
@@ -916,7 +916,33 @@ void game::roles::buildings::CBuildingSiteRole::ReleaseOwnerCellSectors()
     ReleaseFlaggedSector(static_cast<uint32_t>(n));
     ReleaseSectorByFlagC(static_cast<uint32_t>(n));
     ReleaseSectorByFlag9(static_cast<uint32_t>(n));
-    ((void (CC_THISCALL *)(void *, int32_t))0x0042CE40)(this, n);
+    CheckDeactivateUrgentBuilder(n);
+}
+
+/* 0x42CE40 (thiscall, one stack argument: n, positive when called; ret 4; not virtual). When flag1BA is zero it returns at once.
+   Otherwise flag1BA is cleared after the trace (the format is the original's, the value is ownerId, zero-extended). The sector
+   record n (CEcoSectorManager slots, the table at 0x7798A4) gets its byte +0x16 decremented and its word +0x1A increased by the
+   negated byte +7 of the table entry (the tile's entry, signed); then ReleaseSectorIfIdle(n) runs on this object. The original's
+   EH frame is not in this function. */
+void game::roles::buildings::CBuildingSiteRole::CheckDeactivateUrgentBuilder(int32_t n)
+{
+    if (flag1BA == 0)
+        return;
+    ((void (CC_CDECL *)(const char *, uint32_t))0x004F69B0u)("CheckDeactivateUrgentBuilder - DEACTIVATE for building %u",
+        static_cast<uint32_t>(ownerId));
+    flag1BA = 0;
+    const int8_t entryByte7 = static_cast<const int8_t *>(tableEntry)[7];
+    game::ecosector::CEcoSector &sector = *game::ecosector::CEcoSectorManager::Instance().slots[n];
+    sector.byte16 = static_cast<int8_t>(sector.byte16 - 1);
+    sector.word1A = static_cast<int16_t>(sector.word1A - entryByte7);
+    ReleaseSectorIfIdle(static_cast<uint32_t>(n));
+}
+
+CC_THISCALL void S4R_CBuildingSiteRole_CheckDeactivateUrgentBuilder(game::roles::buildings::CBuildingSiteRole *self, int32_t n)
+{
+    self->CheckDeactivateUrgentBuilder(n);
+    /* not a tail call: a jump at the end would hide this slot's ret from tools/checkrets.py */
+    S4R_NO_TAIL_JUMP();
 }
 
 CC_THISCALL void S4R_CBuildingSiteRole_ReleaseOwnerCellSectors(game::roles::buildings::CBuildingSiteRole *self, const void *record)

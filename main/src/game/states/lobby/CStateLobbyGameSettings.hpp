@@ -11,7 +11,8 @@
  * (ret 4, SEH prologue) and the body 0x4CD690 (SEH prologue: sets the vtable, closes the dialog at +0x8050, the apply of
  * the settings; not decoded further) are the original code.
  *
- * Rebuilt here: the factory 0x4CD040, Run 0x4CE330, the deleting dtor 0x4CD630 and slot 4 0x4D0EF0 (FillRecord). Still
+ * Rebuilt here: the factory 0x4CD040, Run 0x4CE330, the deleting dtor 0x4CD630, slot 4 0x4D0EF0 (FillRecord), the redraw
+ * step 0x57D300 (RedrawStep) and the code step 0x4CE440 (CodeStep). Still
  * original: the ctor, the body, HandleEvent 0x4CE550 and slot 3 0x4CDB60. The fields below are the ones Run, the dtor and
  * FillRecord use. The eight player records at +0x004 are the array that FillRecord and the LoadMP state fill. */
 namespace game::states::lobby {
@@ -49,6 +50,16 @@ public:
     static ::game::states::CGameState *CC_CDECL Create(int unused); /* 0x4cd040 */
     bool Run() override;                     /* 0x4ce330 */
 
+    /* 0x57d300 (cdecl, no arguments; ret 0): the redraw step. When the current state is a settings screen (RTTI cast by
+     * __RTDynamicCast, 0x5B03B0), its vtable slot 3 runs with 1. Then, when the GUI sound object at 0xA31BF8 has its flag byte
+     * +8 set, the event 0x403 with 0 is appended to the list at its +0xC (0x59BB90, not rebuilt). */
+    static void CC_CDECL RedrawStep();
+
+    /* 0x4ce440 (cdecl, no arguments; ret 0): the code step of Run. In a network game (+0x290 == 2) with +0x294 set, the flag at
+     * 0x7B76C4 becomes 1. Otherwise it is set to whether the record picked by 0x4F1530 (not rebuilt) has a m_text24 length
+     * other than 6. The records are the array at this + 4 (0x7B765C). */
+    static void CC_CDECL CodeStep();
+
     /* 0x4d0ef0 (thiscall, two stack arguments: the record and a string; ret 8). Fills the record from the settings and the
      * string, then calls vtable slot 3 of this object with 0; the result of that call is returned. */
     int FillRecord(Record *rec, const msvc6::MsvcString *name);
@@ -80,6 +91,8 @@ static_assert(0x8050 + sizeof(CStateLobbyGameSettings::m_dialog) == 0x8054, "m_d
 
 /* hook entry points (original addresses in the comments); the thiscall ones take the state in ECX */
 bool CC_THISCALL S4R_CStateLobbyGameSettings_Run(::game::states::lobby::CStateLobbyGameSettings *self); /* 0x4ce330 */
+void CC_CDECL S4R_CStateLobbyGameSettings_RedrawStep(); /* 0x57d300 */
+void CC_CDECL S4R_CStateLobbyGameSettings_CodeStep(); /* 0x4ce440 */
 ::game::states::lobby::CStateLobbyGameSettings *CC_THISCALL S4R_CStateLobbyGameSettings_DeletingDtor(::game::states::lobby::CStateLobbyGameSettings *self, int flags); /* 0x4cd630 */
 int CC_THISCALL S4R_CStateLobbyGameSettings_FillRecord(::game::states::lobby::CStateLobbyGameSettings *self, ::game::states::lobby::CStateLobbyGameSettings::Record *rec, const msvc6::MsvcString *name); /* 0x4d0ef0 */
 

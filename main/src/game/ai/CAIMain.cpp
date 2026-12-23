@@ -278,9 +278,7 @@ bool CAIMain::HasPlayer(int player)
    The player a (a call on players[a] when a is 1..8 and the object exists) and the broadcast (every player 1..count with
    count = 0x7D207C, its object's call) call the AI player's event 0x50C520 (thiscall, ret 0x10: type, a, b, c). Bug of the
    original kept: types 0, 1 and 12 are only traced, they never reach a player (see BUGS.md). */
-#define FUN_0050E390_Cell ((void (CC_CDECL *)(int, int))0x0050E390)  /* ret 0: (cell x, cell y); not rebuilt yet */
 #define FUN_0050E430_Cell ((void (CC_CDECL *)(int, int))0x0050E430)  /* ret 0: (cell x, cell y); not rebuilt yet */
-#define FUN_0050EAC0_Event  ((void (CC_CDECL *)(int, int, int))0x0050EAC0)        /* ret 0: (a, b, flag) */
 #define FUN_0050C520_PlayerEvent ((void (CC_THISCALL *)(void *, int, int, int, int))0x0050C520) /* ret 0x10: the player's object */
 
 static void AIEventToPlayer(CAIMain *self, int type, int a, int b, int c)
@@ -361,7 +359,7 @@ void CAIMain::UpdateCellNeighbourhood(int cellX, int cellY)
 {
     const int lastColumn = 0x3F;   /* the last column of the 64-wide grid of the cells (the original compares with 0x3F) */
 
-    FUN_0050E390_Cell(cellX, cellY);
+    CAIResourceMap::Block(cellX, cellY);
     FUN_0050E430_Cell(cellX, cellY - 1);
     FUN_0050E430_Cell(cellX, cellY);
     FUN_0050E430_Cell(cellX, cellY + 1);
@@ -411,7 +409,7 @@ void CAIMain::Event(int type, game::map::MapPosition a, int b, int c)
             AIEventToPlayer(this, type, a, b, c);
         return;
     case 29:
-        FUN_0050EAC0_Event(a, b, c != 0);
+        CAIResourceMap::CheckBlockThreshold(a, b);   /* the original also pushes c != 0, which is not read */
         AIEventBroadcast(this, type, a, b, c);
         return;
     default:

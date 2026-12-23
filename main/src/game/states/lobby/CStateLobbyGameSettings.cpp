@@ -11,8 +11,9 @@
 
 /*
  * CStateLobbyGameSettings.cpp - CStateLobbyGameSettings, the network game settings screen (STATE_NETGAME). Rebuilt:
- * the factory 0x4CD040, Run 0x4CE330, the deleting dtor 0x4CD630 and slot 4 FillRecord 0x4D0EF0. Still original (called
- * through the boundary defines below): the ctor 0x4CD0A0, body 0x4CD690, HandleEvent 0x4CE550, slot 3 0x4CDB60.
+ * the factory 0x4CD040, Run 0x4CE330, the deleting dtor 0x4CD630, slot 4 FillRecord 0x4D0EF0, the redraw step 0x57D300 and
+ * the code step 0x4CE440. Still original (called through the boundary defines below): the ctor 0x4CD0A0, body 0x4CD690,
+ * HandleEvent 0x4CE550, slot 3 0x4CDB60 and the state code 0x4CF410.
  */
 #include "s4.h"
 #include "util/GameHeap.hpp"
@@ -21,6 +22,7 @@
 #include "game/CGameSettings.hpp"
 #include "game/states/lobby/LobbyCommon.hpp"
 #include "game/states/lobby/CStateLobbyGameSettings.hpp"
+#include "CInputProcessor.hpp"
 
 using ::game::states::lobby::CStateLobbyGameSettings;
 using ::game::states::lobby::RunFrame;
@@ -36,8 +38,8 @@ using ::game::states::lobby::RunFrame;
 /* boundary: original code called from Run and from the dtor (signatures from the call sites and the ret values) */
 #define GS_APPLY_CHANGE  ((void (CC_THISCALL *)(void *, int, int))0x004CEF90) /* ret 8: the apply of one change, args -1, -1 */
 #define GS_CODE          ((uint8_t (CC_THISCALL *)(void *))0x004CF410)        /* ret 0: the state code of the settings, in al */
-#define GS_AFTER_CODE    ((void (CC_THISCALL *)(void *))0x004CE440)           /* ret 0: runs after the code check */
-#define GS_REDRAW        ((void (CC_CDECL *)(void))0x0057D300)                /* ret 0, no arguments: redraw step */
+#define g_guiSoundObject GAME_VAR(char *, 0x00A31BF8)                           /* the GUI sound object (its flag at +8, its list at +0xC) */
+#define g_gsCodeFlag     GAME_VAR(uint8_t, 0x007B76C4)                           /* set by CodeStep (its name is not known) */
 #define GS_BODY          ((void (CC_THISCALL *)(void *))0x004CD690)           /* ret 0: the dtor body (SEH, original) */
 #define GS_CTOR          ((void *(CC_THISCALL *)(void *, int))0x004CD0A0)     /* ret 4: the ctor (SEH, original) */
 #define NET_GAME_TICK    ((void (CC_THISCALL *)(void *))0x0057C860)           /* ret 0: CNetGame's per-frame poll */
@@ -74,7 +76,7 @@ bool CStateLobbyGameSettings::Run()
         }
     }
     if (changed) {
-        GS_REDRAW();
+        RedrawStep();
         engine::IGuiEngine::Current()->RenderGui();
         engine::IGfxEngine::Current()->RenderFrame(false, false);
         engine::IGfxEngine::Current()->ShowFrame();
@@ -91,9 +93,45 @@ bool CStateLobbyGameSettings::Run()
             void **vt = *(void ***)this;
             ((void (CC_THISCALL *)(void *, int))vt[3])(this, 1);
         }
-        GS_AFTER_CODE(this);
+        CodeStep();
     }
     return true;
+}
+
+/* 0x57D300 (cdecl, no arguments; ret 0). Dynamic cast of the current state to this class: the original calls __RTDynamicCast
+ * (0x5B03B0) with the source type CGameState (0x651678) and the target type of this class (0x6525E0); the result, when not
+ * null, gets vtable slot 3 with 1 (the object is the ecx). Then the GUI sound object (0xA31BF8): the byte +8 is tested, and when
+ * it is set, the forwarder S4R_ListForward appends 0x403 and 0 to the list at +0xC. The original has no null check on the sound
+ * object, so a null object faults here too (kept). The eax that the last call leaves is not reproduced: the result is void. */
+void CC_CDECL CStateLobbyGameSettings::RedrawStep()
+{
+    void *lobby = ((void *(CC_CDECL *)(void *, int, const void *, const void *, int))0x005B03B0)(
+        g_pCurrentState, 0, (const void *)0x00651678, (const void *)0x006525E0, 0);
+    if (lobby != NULL) {
+        void **vt = *(void ***)lobby;
+        ((void (CC_THISCALL *)(void *, int))vt[3])(lobby, 1);
+    }
+    char *sound = g_guiSoundObject;
+    if (sound[8] != 0) {
+        void *list = *(void **)(sound + 0x0C);
+        S4R_ListForward(list, 0x403, 0);
+    }
+}
+
+/* 0x4CE440 (cdecl, no arguments; ret 0). In a network game (CGameSettings +0x290 == 2) whose byte +0x294 is set, the flag at
+ * 0x7B76C4 becomes 1 and the step ends. Otherwise the index from 0x4F1530 (not rebuilt; a signed char, -1 on failure) picks a
+ * record of the lobby's array (0x7B765C is this + 4, the m_records array), and the flag is set when the record's m_text24 length
+ * (the string's len word at +0x2C) is not 6. */
+void CC_CDECL CStateLobbyGameSettings::CodeStep()
+{
+    const ::game::CGameSettings *settings = ::game::CGameSettings::Current();
+    if (settings->m_gameMode == 2 && settings->m_294 != 0) {
+        g_gsCodeFlag = 1;
+        return;
+    }
+    const int index = ((int8_t (CC_CDECL *)(void))0x004F1530)();
+    const Record *records = GAME_VAR(Record *, 0x007B765C);
+    g_gsCodeFlag = records[index].m_text24.len != 6;
 }
 
 /* 0x4D0EF0 (thiscall, two stack arguments: the record and a string; ret 8). No EH frame in this function.
@@ -129,6 +167,20 @@ int CStateLobbyGameSettings::FillRecord(Record *rec, const msvc6::MsvcString *na
     if (flags & 1)
         util::Free(self);
     return self;
+}
+
+/* hook entry point for 0x4CE440: the code step, no arguments, no result */
+void CC_CDECL S4R_CStateLobbyGameSettings_CodeStep()
+{
+    CStateLobbyGameSettings::CodeStep();
+    S4R_NO_TAIL_JUMP();
+}
+
+/* hook entry point for 0x57D300: the redraw step, no arguments, no result */
+void CC_CDECL S4R_CStateLobbyGameSettings_RedrawStep()
+{
+    CStateLobbyGameSettings::RedrawStep();
+    S4R_NO_TAIL_JUMP();
 }
 
 /* hook entry point: a qualified call, so the rebuilt Run is used for this class (the vtable slot still points here) */

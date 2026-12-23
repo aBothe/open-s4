@@ -6,7 +6,7 @@
 #include "game/states/CGameState.hpp"
 
 /* The credits (state factory 0x4C3270, vtable 0x5D8D00; 4 bytes): four scrolling dialogs (0xE-0x11) whose
-   dialog procedures (0x534DE0, 0x534A90, 0x534A80, 0x534A70) and scroll step (0x534CB0) are original. Any key
+   dialog procedure 0x534DE0 and scroll step (0x534CB0) are original; 0x534A90 is DialogProc4 here. Any key
    or mouse click ends it with command 0x6D, which returns to the main menu. */
 namespace game::states::menus {
 class CStateCredits : public CGameState {
@@ -22,6 +22,9 @@ public:
        and change nothing. Both have the same listing (0x534A70 and 0x534A80). */
     static bool CC_CDECL DialogProc2(int event, int ctrl, int param); /* 0x534a70 */
     static bool CC_CDECL DialogProc3(int event, int ctrl, int param); /* 0x534a80 */
+    /* dialog procedure of dialog 0x11 (cdecl, GuiDialogProc arguments, ret 0): only the event is read. Event 0 sets the
+       texts of controls 0x81C and 0x81E to a blank, stores -1 at 0xA0AD3C and runs 0x534AF0 (original); it returns true. */
+    static bool CC_CDECL DialogProc4(int event, int ctrl, int param); /* 0x534a90 */
 };
 }
 ::game::states::menus::CStateCredits *CC_THISCALL S4R_CStateCredits_ctor(::game::states::menus::CStateCredits *self, int param);
@@ -32,5 +35,6 @@ bool CC_THISCALL S4R_CStateCredits_HandleEvent(::game::states::menus::CStateCred
 void CC_THISCALL S4R_CStateCredits_Open(::game::states::menus::CStateCredits *self);
 bool CC_CDECL S4R_CStateCredits_DialogProc2(int event, int ctrl, int param); /* 0x534A70 */
 bool CC_CDECL S4R_CStateCredits_DialogProc3(int event, int ctrl, int param); /* 0x534A80 */
+bool CC_CDECL S4R_CStateCredits_DialogProc4(int event, int ctrl, int param); /* 0x534A90 */
 
 #endif

@@ -37,7 +37,7 @@ public:
     /* 0x57c980 (thiscall, ret 4): sends the event to the session (the name is not known; CStateGame_Run calls it for the game's messages) */
     void        Send(engine::CEvn_Event *ev) { ((void (CC_THISCALL *)(CNetGame *, engine::CEvn_Event *))0x0057C980)(this, ev); }
     /* 0x57CC60 (thiscall, no arguments; ret 0): called after a save when the session exists: when the host (+8) is set, the
-       host's 0x57BF60 (ret 4, not rebuilt) gets the dword at 0xA31BE0 */
+       host's SetStackTimers (0x57BF60) gets the dword at 0xA31BE0 */
     void        NetSaveDone();
 };
 static_assert(sizeof(CNetGame) == 0x18, "CNetGame: game_new(0x18) in the callers");

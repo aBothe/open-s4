@@ -51,6 +51,7 @@ using game::simulation::CObjectList;
 #define TEXT_TOOK_ANIMAL     ((const char *)0x00629E24)  /* "HunterRole: Hunter %d took animal entity %d" */
 #define TEXT_MISSED_ANIMAL   ((const char *)0x00629DF0)  /* "HunterRole: Hunter %d missed animal %d. Going home!" */
 #define TEXT_KILLED_ANIMAL   ((const char *)0x00629DB8)  /* "HunterRole: Hunter %d killed animal %d. Harvesting..." */
+#define TEXT_NO_CHASE_TARGET ((const char *)0x00629D64)  /* "No more animal in chasing mode! This may not happen! ..." (HasChaseTarget) */
 
 namespace game {
 namespace roles {
@@ -307,24 +308,23 @@ static bool SameSector(int settlerPos, int targetPos)
 }
 
 /* 0x44FB30 (thiscall, one argument: the settler; ret 4). Virtual slot 7: the work step. The walk check (virtual slot 31)
-   guards the state switch; the other states do nothing. Unrebuilt callees by address: 0x44FAD0 (bool, ret 4: the job check),
-   0x44FF50 (void, ret 4: the release of the job's target) and 0x44FE80 (void, ret 4: the harvest). */
+   guards the state switch; the other states do nothing. Unrebuilt callee by address: 0x44FE80 (void, ret 4: the harvest). */
 void game::roles::settlers::CHunterRole::WorkStep(game::simulation::ObjectBase *settler)
 {
     if (!((bool (CC_THISCALL *)(void *, game::simulation::ObjectBase *))VFUNC(this, 31))(this, settler))
         return;
     switch (static_cast<int>(state)) {
     case 6: { /* 0x44FB6A: walk to the target of the word at +0x22 */
-        if (((bool (CC_THISCALL *)(void *, game::simulation::ObjectBase *))0x0044FAD0)(this, settler)) {
+        if (HasChaseTarget(settler)) {
             const int target = static_cast<int>(Word22ObjectPos());
             if (target == 0) {
-                ((void (CC_THISCALL *)(void *, game::simulation::ObjectBase *))0x0044FF50)(this, settler);
+                ReleaseTarget(settler);
                 return;
             }
             const int settlerPos = static_cast<int>(settler->pos);
             if (!SameSector(settlerPos, target)) {
                 S4R_Trace(TEXT_OUT_OF_SECTOR);
-                ((void (CC_THISCALL *)(void *, game::simulation::ObjectBase *))0x0044FF50)(this, settler);
+                ReleaseTarget(settler);
                 return;
             }
             const int distance = game::map::HexDistance((settlerPos & 0xFFFF) - (target & 0xFFFF), (settlerPos >> 16) - (target >> 16));
@@ -344,7 +344,7 @@ void game::roles::settlers::CHunterRole::WorkStep(game::simulation::ObjectBase *
     case 13: { /* 0x44FCDF: the heading to the target and the target object's test (slot 15); a hit takes the animal */
         const int target = static_cast<int>(Word22ObjectPos());
         if (target == 0) {
-            ((void (CC_THISCALL *)(void *, game::simulation::ObjectBase *))0x0044FF50)(this, settler);
+            ReleaseTarget(settler);
             return;
         }
         const int settlerPos = static_cast<int>(settler->pos);
@@ -352,7 +352,7 @@ void game::roles::settlers::CHunterRole::WorkStep(game::simulation::ObjectBase *
         game::simulation::ObjectBase *obj = CObjectList::Instance()[word22];
         byte2C = ((uint8_t (CC_THISCALL *)(void *))VFUNC(obj, 15))(obj);
         if (byte2C == 0) {
-            ((void (CC_THISCALL *)(void *, game::simulation::ObjectBase *))0x0044FF50)(this, settler);
+            ReleaseTarget(settler);
             return;
         }
         ((void (CC_THISCALL *)(void *, int))VFUNC(obj, 9))(obj, 1);
@@ -385,7 +385,7 @@ void game::roles::settlers::CHunterRole::WorkStep(game::simulation::ObjectBase *
         game::simulation::ObjectBase *obj = CObjectList::Instance()[objectId];
         if (obj == nullptr) {
             ((void (CC_THISCALL *)(void *, int))VFUNC(this, 13))(this, 0);
-            ((void (CC_THISCALL *)(void *, game::simulation::ObjectBase *))0x0044FF50)(this, settler);
+            ReleaseTarget(settler);
             return;
         }
         ((void (CC_THISCALL *)(void *, int))VFUNC(obj, 8))(obj, 1); /* SubHealth(1) */
@@ -396,12 +396,41 @@ void game::roles::settlers::CHunterRole::WorkStep(game::simulation::ObjectBase *
         }
         S4R_Trace(TEXT_MISSED_ANIMAL, (int)settler->id, (int)obj->id);
         ((void (CC_THISCALL *)(void *, int))VFUNC(this, 13))(this, 0);
-        ((void (CC_THISCALL *)(void *, game::simulation::ObjectBase *))0x0044FF50)(this, settler);
+        ReleaseTarget(settler);
         return;
     }
     default:
         return;
     }
+}
+
+/* 0x44FAD0 (thiscall, one argument: the settler; ret 4; returns bool): the chase check (see CHunterRole.hpp). */
+bool game::roles::settlers::CHunterRole::HasChaseTarget(game::simulation::ObjectBase *settler)
+{
+    if (word22 == 0)
+        return false;
+    game::simulation::ObjectBase *chased = game::simulation::CObjectList::Instance()[word22];
+    if (chased == nullptr) {
+        S4R_Trace(TEXT_NO_CHASE_TARGET);
+        SetTask(0);
+        ReleaseTarget(settler);
+        return false;
+    }
+    return (game::simulation::Bits(chased->flags) & 0x03000000u) != 0;
+}
+
+/* 0x44FF50 (thiscall, one argument: the settler; ret 4): the release of the job's target (see CHunterRole.hpp). The dword at
+   +0x48 is read from the object of the word at +0x20 with no name (its class is not known here); the object is read without a
+   null test, as the original does. */
+void game::roles::settlers::CHunterRole::ReleaseTarget(game::simulation::ObjectBase *settler)
+{
+    if (!((bool (CC_THISCALL *)(void *, game::simulation::ObjectBase *))VFUNC(this, 31))(this, settler))
+        return;
+    SetTask(0);
+    game::simulation::ObjectBase *job = game::simulation::CObjectList::Instance()[word20];
+    const int value = *reinterpret_cast<const int32_t *>(reinterpret_cast<const char *>(job) + 0x48);
+    SetTarget(settler, value);
+    game::roles::GoalTable::Send(settler, settler->Race(), 0x4D);
 }
 
 /* 0x450000 (thiscall, one argument: the settler; ret 4). Virtual slot 10: the logic step. The cursor is set from the task
@@ -489,7 +518,7 @@ void game::roles::settlers::CHunterRole::LogicStep(game::simulation::ObjectBase 
         mover.action = game::EntityAction::InPlace;
         const int target = static_cast<int>(Word22ObjectPos());
         if (target == 0) {
-            ((void (CC_THISCALL *)(void *, game::simulation::ObjectBase *))0x0044FF50)(this, settler);
+            ReleaseTarget(settler);
             return;
         }
         const int settlerPos = static_cast<int>(settler->pos);
@@ -516,5 +545,18 @@ CC_THISCALL void S4R_CHunterRole_WorkStep(game::roles::settlers::CHunterRole *se
 CC_THISCALL void S4R_CHunterRole_LogicStep(game::roles::settlers::CHunterRole *self, game::simulation::ObjectBase *settler)
 {
     self->LogicStep(settler);
+    S4R_NO_TAIL_JUMP();
+}
+
+CC_THISCALL bool S4R_CHunterRole_HasChaseTarget(game::roles::settlers::CHunterRole *self, game::simulation::ObjectBase *settler)
+{
+    const bool result = self->HasChaseTarget(settler);
+    S4R_NO_TAIL_JUMP();
+    return result;
+}
+
+CC_THISCALL void S4R_CHunterRole_ReleaseTarget(game::roles::settlers::CHunterRole *self, game::simulation::ObjectBase *settler)
+{
+    self->ReleaseTarget(settler);
     S4R_NO_TAIL_JUMP();
 }

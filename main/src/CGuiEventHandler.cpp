@@ -7,7 +7,7 @@
 /*
  * CGuiEventHandler.cpp - vtable slot 1 (0x55F7F0): push esi; mov esi, ecx; call the body 0x55F810; if bit 0 of the argument is
  * set, operator delete (0x5AFEF6) of the object; return the object (ret 4). Slot 2 (0x560930): xor eax, eax; ret (no argument,
- * returns 0). The body 0x55F810 is the original code; it is called through its address.
+ * returns 0). The body 0x55F810 is ResetFields below.
  *
  * Slot 0 (0x55F860, 1032 bytes, ret 8): stdcall with the object and the message on the stack. The listing reads both at
  * [esp+0x140], once before and once after its fourth register push. The EH frame only tracks the event objects, which have
@@ -21,16 +21,39 @@
 #include "game/CGameClock.hpp"
 #include "resources/CTextManager.hpp"
 
-/* 0x55F810 (thiscall, no arguments; ret 0): the body of the destructor (original code): stores the vtable 0x602040 and clears
- * the fields */
-#define CGUI_EVENT_HANDLER_BODY ((void (CC_THISCALL *)(void *))0x0055F810)
 /* 0x5AFEF6 (cdecl, one argument: the block): operator delete */
 #define OPERATOR_DELETE(block) ((void (CC_CDECL *)(void *))0x005AFEF6)((block))
+
+/* 0x55F810 (thiscall, no arguments; ret 0): the body of the destructor: stores the vtable 0x602040 and clears the fields.
+ * Every store of the listing is here; +8..+0x17 are left as they are, as in the original. */
+void CGuiEventHandler::ResetFields()
+{
+    vptr             = (const void *)0x00602040;
+    panelFlag        = 0;
+    reportPanel      = 0;
+    lastProgressTick = 0;
+    barBlinking      = 0;
+    pad52            = 0;
+    panelDialog      = -1;
+    subDialog        = -1;
+    sliderDialog     = -1;
+    pad28            = -1;
+    noticeDialog     = -1;
+    pad30[0]         = -1;
+    pad30[1]         = -1;
+    menuDialog       = -1;
+    pad3c[0]         = -1;
+    pad3c[1]         = -1;
+    barDialog        = -1;
+    tooltipDialog    = -1;
+    waitDialog       = -1;
+    netGame          = 0;
+}
 
 /* 0x55F7F0 (vtable slot 1; thiscall, one argument: flags; ret 4) */
 CGuiEventHandler *CGuiEventHandler::DeletingDestructor(uint32_t flags)
 {
-    CGUI_EVENT_HANDLER_BODY(this);
+    ResetFields();
     if ((flags & 1) != 0)
         OPERATOR_DELETE(this);
     return this;
@@ -199,6 +222,17 @@ uint8_t CGuiEventHandler::ResetPanelButtons()
     return 1;
 }
 
+/* 0x554500 (cdecl, one stack argument; ret 0; mov al,1 on both paths): the text of the notice dialog. CTextManager's slot 1
+ * gives the text of 0x7AC when the argument is 1, else of 0x78E; it is set as control 0x703 of dialog 0x48. The object is the
+ * text manager, not this. Returns true. */
+bool CGuiEventHandler::SetNoticeText(uint32_t which)
+{
+    const int textId = (which == 1) ? 0x7AC : 0x78E;
+    const char *text = resources::CTextManager::Current()->GetText(textId);
+    Gui().SetText(NOTICE_DIALOG, 0x703, text);
+    return true;
+}
+
 uint8_t CGuiEventHandler::ShowNotice(const engine::CEvn_Event &message)
 {
     if (noticeDialog != -1)
@@ -209,7 +243,7 @@ uint8_t CGuiEventHandler::ShowNotice(const engine::CEvn_Event &message)
     GetDialogRect(NOTICE_DIALOG, rect);
     int32_t width = rect[2] - rect[0] + 1;
     MoveDialog(NOTICE_DIALOG, (screen[2] - 0xD2) / 2 - width / 2 + 0xD2, 0x0A);
-    ((void (CC_CDECL *)(uint32_t))0x00554500)(message.wParam);
+    SetNoticeText(message.wParam);
     return 1;
 }
 
@@ -483,4 +517,17 @@ void CC_CDECL S4R_CGuiEventHandler_DrawPanel1C()
 {
     CGuiEventHandler::DrawPanel1C();
     S4R_NO_TAIL_JUMP();
+}
+
+void CC_THISCALL S4R_CGuiEventHandler_ResetFields(CGuiEventHandler *self)
+{
+    self->ResetFields();
+    S4R_NO_TAIL_JUMP();
+}
+
+bool CC_CDECL S4R_CGuiEventHandler_SetNoticeText(uint32_t which)
+{
+    const bool result = CGuiEventHandler::SetNoticeText(which);
+    S4R_NO_TAIL_JUMP();
+    return result;
 }

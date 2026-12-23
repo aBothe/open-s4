@@ -183,5 +183,7 @@ Found while rebuilding. Unless noted, the rebuilt code **keeps** the behaviour s
 | 178 | `CBuildingSiteRole` slot 3, the step (0x42B3C0; `game/roles/buildings/CBuildingSiteRole.cpp`) | In mode 4, the walk over the record's second cell list marks a cell and calls 0x402970 with the x and row left in edi and ebx by the last set bit of the first list, not with the walk's own cell. | kept |
 | 179 | `CHouseWorkerRole` slot 8, the walk advance (0x44F300; `game/roles/settlers/CHouseWorkerRole.cpp`) | In state 0 the frame is divided by the role's frame count (byte +7) with no zero check (`idiv` at 0x44F388), so a count of 0 would fault. Whether the count can be 0 there is not known. | kept |
 | 180 | `CNetInputProcessor` slot 0, command 0x13A6 (0x4B7BB0; `game/CNetInputProcessor.cpp`) | The building looked up by the command's id is read at +0x58 (its role) with no null check (0x4B8172), unlike the other commands, so an unknown or foreign id would fault. Whether such a command can arrive is not known. | kept |
+| 181 | `CAIWatchTowers::UpdateEntry` (0x518000) | Both neighbour coordinates are computed from the low word of the entry's first dword (`and edi, 0xffff`); the high word, presumably y, is never read. | kept |
+| 182 | `CTiling::ResetOwnerGrid` (0x51FD20) | Zeroes 2 * width bytes of the second grid, one row of its words, not the whole grid. Possibly intended. | kept |
 
 Where the rebuild itself differs from the original (not bugs of the game): [docs/rebuild-differences.md](docs/rebuild-differences.md).

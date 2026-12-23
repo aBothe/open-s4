@@ -12,7 +12,7 @@
      0x805EB4, 0x805EB8, 0x805EBC: 0;
      0x805EC0: 1 when the init has finished (0 after Stop).
    Rebuilt: Init (0x50E280), Stop (0x50E880: the reset of 0x805EC0, called by CAIMain::Stop), SetupConstants (0x50DFD0: the
-   constants at 0x805E74 .. 0x805E98). The callees 0x50E390 and 0x50E430 (the per-block passes of the first and second loop) and
+   constants at 0x805E74 .. 0x805E98) and Block (0x50E390, the per-block histogram of the first loop). The callee 0x50E430 (the second pass) and
    0x50E530 and 0x50E6A0 (the test and the work of the first loop) stay original. */
 #ifndef S4R_CAIRESOURCEMAP_HPP
 #define S4R_CAIRESOURCEMAP_HPP
@@ -31,6 +31,12 @@ public:
     static void Stop();
     /* 0x50DFD0 (cdecl, no arguments, ret 0): the constants at 0x805E74 .. 0x805E98. Static. */
     static void SetupConstants();
+    /* 0x50E390 (cdecl, two arguments x and y, the block; ret 0): the nibble histogram of the 16 by 16 block, eight words stored at
+     * 0x7DB3A8 + 42 * (y * 64 + x). Static. */
+    static void Block(int x, int y);
+    /* 0x50EAC0 (cdecl, two arguments x and y in cells, ret 0): the block's record byte before and after the block work and test;
+     * the threshold 0x805E2C is set to -1 when the byte crosses it. Static. */
+    static void CheckBlockThreshold(int32_t x, int32_t y);
 };
 
 }
@@ -39,5 +45,7 @@ public:
 void CC_CDECL S4R_CAIResourceMap_Init();           /* 0x50E280 (ret 0) */
 void CC_CDECL S4R_CAIResourceMap_Stop();           /* 0x50E880 (ret 0) */
 void CC_CDECL S4R_CAIResourceMap_SetupConstants(); /* 0x50DFD0 (ret 0) */
+void CC_CDECL S4R_CAIResourceMap_Block_50E390(int x, int y); /* 0x50E390 (ret 0) */
+void CC_CDECL S4R_CAIResourceMap_CheckBlockThreshold(int32_t x, int32_t y); /* 0x50EAC0 (ret 0) */
 
 #endif

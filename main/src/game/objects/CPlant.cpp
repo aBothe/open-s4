@@ -179,7 +179,7 @@ void game::simulation::CPlant::LogicUpdate()
             break;
         if (type == 0xD1 || type == 0xD2) {
             /* 0x411FB8: the object is removed (0x40EA10) */
-            ((void (CC_THISCALL *)(void *, int))0x0040EA10)(&CDecoObjects::Instance(), (int)id);
+            CDecoObjects::Instance().RemoveObject((int)id);
             return;
         }
         deco->byte24 = static_cast<uint8_t>(deco->byte24 + 1);
@@ -187,7 +187,7 @@ void game::simulation::CPlant::LogicUpdate()
         {
             const uint32_t frames = S4R_GfxObjectFrames(resources::CGfxManager::Current(), deco->word26);
             if (static_cast<uint32_t>(deco->byte24) >= frames) {
-                ((void (CC_THISCALL *)(void *, int))0x0040EA10)(&CDecoObjects::Instance(), (int)id);
+                CDecoObjects::Instance().RemoveObject((int)id);
                 return;
             }
         }

@@ -18,7 +18,6 @@
 
 namespace {
 
-#define FUN_0050E390_Block       ((void (CC_CDECL *)(int, int))0x0050E390)            /* ret 0: (x, y) of the block */
 #define FUN_0050E530_Test        ((uint8_t (CC_CDECL *)(int, int))0x0050E530)         /* ret 0: (x, y); the result is in al */
 #define FUN_0050E6A0_Block       ((void (CC_CDECL *)(int, int))0x0050E6A0)            /* ret 0: (x, y), run when the test is set */
 #define FUN_0050E430_Block       ((void (CC_CDECL *)(int, int))0x0050E430)            /* ret 0: (x, y) of the block (second pass) */
@@ -29,6 +28,55 @@ namespace {
 } /* namespace */
 
 namespace game::ai {
+
+/* 0x50E390 (cdecl, two arguments x and y, the block; ret 0): the 16 by 16 bytes of the block at (x * 16, y * 16) of the byte grid
+ * at 0x681E0C (rows of the width at 0x6829A8) make a histogram: each byte adds its low nibble to the bucket of its high nibble
+ * (16 dwords, zeroed first; the rows and columns are visited in order). Then the low words of buckets 0 to 7 are stored as eight
+ * words at 0x7DB3A8 + 42 * cell, with cell = y * 64 + x (the 42 bytes are 21 words per cell; the words after the eighth are not
+ * written here). Static: it does not use this. */
+void CAIResourceMap::Block(int x, int y)
+{
+    uint32_t buckets[16] = {};
+    const uint32_t width = static_cast<uint32_t>(GAME_VAR(int32_t, 0x006829A8));
+    const uint8_t *grid = GAME_VAR(const uint8_t *, 0x00681E0C);
+
+    uint32_t pos = static_cast<uint32_t>(y) * 16u * width + static_cast<uint32_t>(x) * 16u;
+    for (int row = 0; row < 16; ++row) {
+        for (int col = 0; col < 16; ++col) {
+            const uint32_t b = grid[pos];
+            buckets[b >> 4] += b & 0xF;
+            ++pos;
+        }
+        pos += width - 16u;
+    }
+
+    const uint32_t cell = static_cast<uint32_t>(y) * 64u + static_cast<uint32_t>(x);
+    uint16_t *dst = reinterpret_cast<uint16_t *>(0x007DB3A8u + cell * 42u);
+    for (int i = 0; i < 8; ++i)
+        dst[i] = static_cast<uint16_t>(buckets[i]);
+}
+
+/* 0x50EAC0 (cdecl, two arguments x and y in cells, ret 0). The block is (x >> 4, y >> 4); its record byte at 0x7DB3C8 + 42 * cell
+ * is read (before), then 0x50E6A0 runs on the block and 0x50E530 tests it (its result is not used here), then the byte is read again
+ * (after). The threshold at 0x805E2C is tested when it is above zero: -1 is stored there when the byte crosses it (before and after on
+ * different sides of the threshold, signed compares). The third argument of the caller (CAIMain's event type 29) is not read here.
+ * Static: it does not use this. */
+void CAIResourceMap::CheckBlockThreshold(int32_t x, int32_t y)
+{
+    const int32_t bx = x >> 4;
+    const int32_t by = y >> 4;
+    const uint32_t cell = static_cast<uint32_t>(by) * 64u + static_cast<uint32_t>(bx);
+    volatile uint8_t *rec = reinterpret_cast<volatile uint8_t *>(0x007DB3C8u + cell * 42u);
+    const int32_t before = *rec;
+    FUN_0050E6A0_Block(bx, by);
+    (void)FUN_0050E530_Test(bx, by);
+    const int32_t after = *rec;
+    const int32_t limit = GAME_VAR(int32_t, 0x00805E2C);
+    if (limit <= 0)
+        return;
+    if ((before < limit) != (after < limit))
+        GAME_VAR(int32_t, 0x00805E2C) = -1;
+}
 
 /* 0x50E880 (cdecl, no arguments, ret 0): the ready flag is cleared (mov [0x805EC0], 0). Called by CAIMain::Stop.
  * Static: it does not use this. */
@@ -92,7 +140,7 @@ void CAIResourceMap::Init()
     if (blocks > 0) {
         for (int y = 0; y < blocks; ++y) {
             for (int x = 0; x < blocks; ++x) {
-                FUN_0050E390_Block(x, y);
+                Block(x, y);
                 if (FUN_0050E530_Test(x, y))
                     FUN_0050E6A0_Block(x, y);
             }
@@ -111,6 +159,20 @@ void CC_CDECL S4R_CAIResourceMap_Init()
 {
     game::ai::CAIResourceMap::Init();
     S4R_NO_TAIL_JUMP();   /* keeps the ret 0 here (no tail jump to the static body) */
+}
+
+/* 0x50E390: thunk to CAIResourceMap::Block (cdecl, two arguments; ret 0) */
+void CC_CDECL S4R_CAIResourceMap_Block_50E390(int x, int y)
+{
+    game::ai::CAIResourceMap::Block(x, y);
+    S4R_NO_TAIL_JUMP();
+}
+
+/* 0x50EAC0: thunk to CAIResourceMap::CheckBlockThreshold (cdecl, two arguments; ret 0) */
+void CC_CDECL S4R_CAIResourceMap_CheckBlockThreshold(int32_t x, int32_t y)
+{
+    game::ai::CAIResourceMap::CheckBlockThreshold(x, y);
+    S4R_NO_TAIL_JUMP();
 }
 
 void CC_CDECL S4R_CAIResourceMap_Stop()

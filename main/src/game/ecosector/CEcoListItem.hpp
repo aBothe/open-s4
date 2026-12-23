@@ -14,8 +14,10 @@ struct CEcoListItem {
         which must be raw storage; both vectors get fresh allocations of their source size, and the copy is skipped when dst is null.
         The original is an element copy with an SEH frame, which is dropped here. */
     CEcoListItem &Assign(const CEcoListItem &src); /* the assignment the insert uses on live elements (no address): copies the word key,
-        then assigns the dword vector (0x4FD590) and the byte vector (0x4FD720), both still original and called by address.
+        then assigns the dword vector (AssignIds) and the byte vector (AssignBytes).
         The flag and the tag byte are not copied, as in the original. */
+    void AssignIds(const CEcoListItem &src);       /* 0x4FD590 (thiscall, one argument, ret 4): operator= of the dword vector ids */
+    void AssignBytes(const CEcoListItem &src);     /* 0x4FD720 (thiscall, one argument, ret 4): operator= of the byte vector bytes */
     void ReleaseVectors();                         /* the element destructor body of 0x4F7AF0 (not hooked, called only by the insert):
         frees the byte vector and then the dword vector, and zeroes both headers. */
 

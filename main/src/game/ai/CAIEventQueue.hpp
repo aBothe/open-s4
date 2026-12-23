@@ -41,6 +41,11 @@ public:
     bool Front(Item *out, uint8_t consume);  /* 0x509D20 (slot 2, ret 0xC) */
     void Save(io::stream::CMemStream &stream);                 /* 0x50A0D0 (slot 1, ret 8) */
     void Load(io::stream::CMemStream &stream);                 /* 0x509E60 (slot 0, ret 8) */
+    /* 0x509DD0 (thiscall, one stack argument: consume; ret 4): the address of the item at the head, or null when there is no item
+       at the head (head >= count). With consume != 0 the head moves on by one (the returned item is the one at the old head). When
+       the head is outside the items and is not 0, the vector is emptied (last = first) and the head goes back to 0; with head 0
+       nothing changes. */
+    Item *Pop(uint8_t consume);
 
     /* 0x50A1A0 (stdcall, ret 0xC; first, last, dest): copies the items of [first, last) to dest, one item per step, and
        returns dest advanced by the number of items (dest itself when first == last). A null dest copies nothing but still
@@ -70,6 +75,7 @@ static_assert(sizeof(game::ai::CAIEventQueue::Items) == 0x10, "the vector header
 bool CC_STDCALL S4R_CAIEventQueue_Front(game::ai::CAIEventQueue *self, game::ai::CAIEventQueue::Item *out, uint8_t consume); /* 0x509D20 (slot 2, ret 0xC) */
 void CC_STDCALL S4R_CAIEventQueue_Load(game::ai::CAIEventQueue *self, io::stream::CMemStream *stream);                                         /* 0x509E60 (slot 0, ret 8) */
 void CC_STDCALL S4R_CAIEventQueue_Save(game::ai::CAIEventQueue *self, io::stream::CMemStream *stream);                                         /* 0x50A0D0 (slot 1, ret 8) */
+game::ai::CAIEventQueue::Item *CC_THISCALL S4R_CAIEventQueue_Pop(game::ai::CAIEventQueue *self, uint8_t consume);                              /* 0x509DD0 (thiscall, ret 4) */
 /* the vector helpers of the original's Load (stdcall, no object: the items are the arguments) */
 game::ai::CAIEventQueue::Item *CC_STDCALL S4R_CAIEventQueue_CopyItems(const game::ai::CAIEventQueue::Item *first, const game::ai::CAIEventQueue::Item *last, game::ai::CAIEventQueue::Item *dest); /* 0x50A1A0 (ret 0xC) */
 void CC_STDCALL S4R_CAIEventQueue_FillItems(game::ai::CAIEventQueue::Item *dest, uint32_t count, const game::ai::CAIEventQueue::Item *value); /* 0x50A1F0 (ret 0xC) */

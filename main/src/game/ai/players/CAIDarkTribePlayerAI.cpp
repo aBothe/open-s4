@@ -36,6 +36,7 @@
  * The list object's vtable: +0x14 load (object, stream), +0x18 save (object, stream). The secondary base's vtable +8 is
  * called with ecx = this-4 (a thiscall with no arguments) when no list object is loaded.
  */
+#include "game/ai/sectors/CAISectorAI.hpp"
 #include "s4.h"
 #include "game/buildings/CBuildingLists.hpp"
 #include "game/ai/CAIMain.hpp"
@@ -238,7 +239,7 @@ void game::ai::players::CAIDarkTribePlayerAI::Slot4()
     /* the tail, also after the cadence test failed */
     const int32_t count = *reinterpret_cast<int32_t *>(base + kListCount);
     if (count > 0) {
-        ((void (CC_THISCALL *)(void *))0x00510740)(*reinterpret_cast<void **>(base + kListItems));
+        (*reinterpret_cast<game::ai::sectors::CAISectorAI **>(base + kListItems))->ResolvePosition();
     }
     ((void (CC_THISCALL *)(void *))0x0050D0D0)(this);
     ((void (CC_THISCALL *)(void *))0x0050D470)(this);

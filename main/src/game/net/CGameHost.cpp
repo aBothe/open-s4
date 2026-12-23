@@ -233,6 +233,22 @@ MsvcString *CC_THISCALL S4R_CGameHost_AddressText(CGameHost *self, MsvcString *o
     return self->AddressText(out, addr);
 }
 
+/* 0x57BF60 (thiscall, one stack argument: the delay; ret 4): the message stacks (+0x14) get 0x57E480 (not rebuilt, thiscall, two
+ * arguments: the player count, then the delay) with the count of the game settings (+0x58). The eax that 0x57E480 leaves is
+ * the result, and it is returned as it is. */
+int CGameHost::SetStackTimers(uint32_t delay)
+{
+    const int players = game::CGameSettings::Current()->m_058;
+    return ((int (CC_THISCALL *)(void *, int, uint32_t))0x0057E480)(stacks, players, delay);
+}
+
+int CC_THISCALL S4R_CGameHost_SetStackTimers(CGameHost *self, uint32_t delay)
+{
+    const int result = self->SetStackTimers(delay);
+    S4R_NO_TAIL_JUMP();
+    return result;
+}
+
 /* 0x579620 - stores the stacks object at +0x14 the first time only: false when it is already set (the name follows the use) */
 bool CC_THISCALL S4R_CGameHost_SetStacksOnce(CGameHost *self, CMessageStacks *stacks)
 {

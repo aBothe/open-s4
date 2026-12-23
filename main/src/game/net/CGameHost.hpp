@@ -41,6 +41,10 @@ public:
     /* 0x5795E0 (thiscall, one stack argument: flag; ret 4): sends 0x3F8 when flag is nonzero, else 0x3F0; returns true */
     bool  SendMessagePairB(uint32_t flag);
     bool  SendGameResult(int value);                       /* 0x57bc80 (ret 4): to the game database (BBGC) */
+    /* 0x57BF60 (thiscall, one stack argument: the delay; ret 4): the message stacks (+0x14) get 0x57E480 (not rebuilt) with the
+       player count of the game settings (+0x58) and the delay. Returns what 0x57E480 leaves in eax (0 after its loop, or the
+       count when the count is not positive). NetSaveDone of CNetGame calls it. */
+    int   SetStackTimers(uint32_t delay);
     /* 0x4D3160 (cdecl, no arguments; ret 0; eax result): the AI level, the global at 0x7B8DF8. The map generation reads it through
        this getter (the meaning of the value: the level that the game setup uses, see CGameHost.cpp). */
     static int CC_CDECL AILevel();
@@ -69,5 +73,6 @@ bool CC_THISCALL S4R_CGameHost_SetStacksOnce(game::net::CGameHost *self, game::n
 uint32_t CC_THISCALL S4R_CGameHost_LocalAddress(game::net::CGameHost *self);                  /* 0x57B320 */
 bool CC_THISCALL S4R_CGameHost_SendMessagePairA(game::net::CGameHost *self, uint32_t flag);   /* 0x574680 (ret 4) */
 bool CC_THISCALL S4R_CGameHost_SendMessagePairB(game::net::CGameHost *self, uint32_t flag);   /* 0x5795E0 (ret 4) */
+int  CC_THISCALL S4R_CGameHost_SetStackTimers(game::net::CGameHost *self, uint32_t delay);     /* 0x57BF60 (ret 4) */
 
 #endif

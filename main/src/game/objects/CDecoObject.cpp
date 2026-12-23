@@ -2,6 +2,7 @@
  * game/objects/CDecoObject.cpp - the simple virtual slots of CDecoObject (CDecoObject.hpp): 0x40DB30 (slot 0), 0x40DB00 (slot 6),
  * 0x40DB10 (slot 8), 0x40DB20 (slot 10) and 0x40DAF0 (slot 25).
  */
+#include "game/objects/IAnimatedEntity.hpp"
 #include "game/map/Landscape.hpp"
 #include "s4.h"
 #include "game/objects/DrawRecord.hpp"
@@ -182,7 +183,7 @@ game::simulation::DrawRecord *CDecoObject::StepAndDraw()
    rebuild does not reproduce that (see the note in CDecoObject.hpp). A zero divisor traps in the original as well (idiv). */
 CDecoObject *CDecoObject::ConstructDeco(int a1, int a2, int a3, int a4, int a5, int a6)
 {
-    ((void (CC_THISCALL *)(void *, int, int, int, int, int))0x0040D640)(this, a1, a2, a3, a4, 1);
+    ConstructBase(a1, a2, a3, a4, 1);
     vtbl = DECO_VTBL;
 
     int word = (int)S4R_GfxSeqJob5(resources::CGfxManager::Current(), a3); /* 0x586030 */
@@ -238,6 +239,33 @@ int CDecoObject::LookupTableKeySecond(int value)
     }
 }
 
+/* 0x40D640 (thiscall, five arguments: x, y, word0C, the id, the flag; ret 0x14): see the header. The order of the original's stores is
+   kept: Construct first, the zeroed fields, the vptr, the kind (+0x0A), the flag bytes, the type, the flags, the position, and the cell
+   word last. The interface part is the object of DECO_INTERFACE_VTBL, as in InterfaceConstruct (0x40D770). */
+CDecoObject *CDecoObject::ConstructBase(int x, int y, int word0C, int id, uint8_t flag)
+{
+    Construct(id);
+    logicUpdateSlot = -1;
+    byte24 = 0;
+    byte25 = 0;
+    word26 = 0;
+    word28 = 0;
+    word2A = 0;
+    dword2C = 0;
+    byte34 = flag;
+    elementsBegin = 0;
+    elementsEnd = 0;
+    elementsLimit = 0;
+    buildOver = static_cast<BuildOverRule>(flag);
+    vtbl = DECO_INTERFACE_VTBL;
+    kind = ObjectKind::DecoObject;
+    this->type = static_cast<uint16_t>(word0C);
+    this->AddFlag(ObjectFlags::Visible);
+    pos = flag != 0 ? game::map::MapPosition(0) : game::map::MapPosition::Pack(x, y);
+    ::game::map::Landscape::Get().ObjectStore()[x + y * ::game::map::Landscape::Get().Size()] = static_cast<uint16_t>(id);
+    return this;
+}
+
 /* 0x40D770 (thiscall, four arguments: the record, the id, x, y; ret 0x10): the interface's constructor. The record's word at
    +0x0C becomes the object's word0C; the position is y << 16 plus x (+0x18); the cell word at x + y * width (0x6829A8) gets
    the id's low word; the id's low byte goes to +0x34. The flag at +0x14 gets bit 8. */
@@ -291,7 +319,7 @@ CDecoObject *CDecoObject::InterfaceLoad(msvc6::IStream &stream)
     unsigned version = 0;
     stream >> (&version);
     if (version != 1) {
-        ((void (CC_THISCALL *)(void *))0x0040D8B0)(this);
+        reinterpret_cast<IAnimatedEntity *>(this)->DestructBody();
         ThrowDecoException();
     }
     stream >> (bool *)(&buildOver);
@@ -379,4 +407,12 @@ CC_THISCALL game::simulation::DrawRecord *S4R_CDecoObject_StepAndDraw(game::simu
 game::simulation::CDecoObject *CC_THISCALL S4R_CDecoObject_ConstructDeco(game::simulation::CDecoObject *self, int a1, int a2, int a3, int a4, int a5, int a6)
 {
     return self->ConstructDeco(a1, a2, a3, a4, a5, a6);
+}
+
+game::simulation::CDecoObject *CC_THISCALL S4R_CDecoObject_ConstructBase(game::simulation::CDecoObject *self, int x, int y, int word0C, int id, int flag)
+{
+    game::simulation::CDecoObject *result = self->ConstructBase(x, y, word0C, id, static_cast<uint8_t>(flag));
+    /* not a tail call: a jump at the end would hide this function's ret 0x14 from tools/checkrets.py */
+    S4R_NO_TAIL_JUMP();
+    return result;
 }

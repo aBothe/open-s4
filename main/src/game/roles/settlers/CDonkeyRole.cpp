@@ -9,7 +9,7 @@
 /* CDonkeyRole.cpp - CDonkeyRole (CDonkeyRole.hpp), partial: 0x448050, 0x4480D0, 0x4480B0, 0x4480C0, 0x448580, 0x448670, 0x448820,
    0x448590, 0x449050, 0x448A90 (QueueStep, slot 9) and 0x4485E0 (CheckTarget, slot 17). Not rebuilt yet: the dump (0x4482F0, slot 1),
    the load constructor (0x448110), the logic step (0x448850, slot 10), the job step (0x4486A0, slot 7), the handler (0x449490,
-   slot 14), slot 33 (0x4493D0), and the helper 0x449370 that QueueStep calls.
+   slot 14), slot 33 (0x4493D0). The task-end check 0x449370 (TaskEndCheck) is rebuilt.
    Rebuilt, not hooked yet: the field getters 0x448DD0 (ReturnField34) and 0x448EB0 (ReturnField38). */
 #include "game/roles/SettlerRoleId.hpp"
 #include "s4.h"
@@ -31,10 +31,6 @@ using game::simulation::ObjectFlags;
 
 /* the goal word of the donkey's check (slot 17) */
 #define DONKEY_GOAL_WORD      0xA2
-
-/* 0x449370 (thiscall, no arguments; ret 0; not rebuilt): the donkey's helper that slot 9 runs when the task list has ended. It works on
-   this role and its target (targetId); called by its address, its al result is not used by slot 9. */
-#define DONKEY_TASK_END_CHECK 0x00449370
 
 /* the role id of the donkey (the value of slot 18) */
 
@@ -206,6 +202,22 @@ int CDonkeyRole::ReturnField38()
     return field38;
 }
 
+/* 0x449370 (thiscall, no arguments; ret 0; returns false: the original's al is zero on every path): the task-end check (see
+   CDonkeyRole.hpp). The target is taken when it is a settler (kind 1), else none. Bug of the original kept: the target is read
+   for Race and word without a null test, so a missing target faults in the original as it does here. */
+bool CDonkeyRole::TaskEndCheck()
+{
+    if (targetId == 0)
+        return false;
+    game::simulation::ObjectBase *target = game::simulation::CObjectList::Instance()[targetId];
+    if (target != nullptr && target->kind != game::simulation::ObjectKind::Settler)
+        target = nullptr;
+    if (HasTableEntry())
+        ((void (CC_THISCALL *)(void *, game::simulation::ObjectBase *))0x00448D50)(this, target);
+    game::roles::GoalTable::Send(target, target->Race(), target->type);
+    return false;
+}
+
 /* 0x448A90 (thiscall, one argument: the settler; ret 4; virtual slot 9). Same walk of the task list as the carrier's QueueStep. */
 void CDonkeyRole::QueueStep(game::simulation::ObjectBase *settler)
 {
@@ -214,7 +226,7 @@ void CDonkeyRole::QueueStep(game::simulation::ObjectBase *settler)
     if (mover.task != mover.taskList->sentinel) {
         LogicStep(settler);
     } else {
-        ((void (CC_THISCALL *)(void *))DONKEY_TASK_END_CHECK)(this);
+        TaskEndCheck();
     }
 }
 
@@ -272,7 +284,7 @@ void CDonkeyRole::JobStep(game::simulation::ObjectBase *settler)
             ((void (CC_THISCALL *)(void *, int))VFUNC(obj, 16))(obj, (int)settler->id);
             word4C = 0;
             field44 = 0;
-            ((void (CC_THISCALL *)(void *))DONKEY_TASK_END_CHECK)(this);
+            TaskEndCheck();
             ((void (CC_THISCALL *)(void *))0x00449190)(this);
             game::tasks::SetOwnerValue(this, 0);
             break;
@@ -520,7 +532,7 @@ void CDonkeyRole::HandleEvent(game::simulation::ObjectBase *settler, game::roles
         const int kind = static_cast<int>(settler->kind);
         const int r35 = ((int (CC_THISCALL *)(void *, int, int))VFUNC(obj4C, 35))(obj4C, kind, id);
         if ((static_cast<uint32_t>(obj4C->flags) & 0x03000000u) == 0 || r35 == 0) {
-            ((void (CC_THISCALL *)(void *))0x00449370)(this);
+            TaskEndCheck();
             return;
         }
         SetTarget(settler, r35);
@@ -621,6 +633,13 @@ int CC_THISCALL S4R_CDonkeyRole_ReturnField34(game::roles::settlers::CDonkeyRole
 int CC_THISCALL S4R_CDonkeyRole_ReturnField38(game::roles::settlers::CDonkeyRole *self)
 {
     const int result = self->ReturnField38();
+    S4R_NO_TAIL_JUMP();
+    return result;
+}
+
+bool CC_THISCALL S4R_CDonkeyRole_TaskEndCheck(game::roles::settlers::CDonkeyRole *self)
+{
+    const bool result = self->TaskEndCheck();
     S4R_NO_TAIL_JUMP();
     return result;
 }

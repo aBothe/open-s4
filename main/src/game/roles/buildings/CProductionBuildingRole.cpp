@@ -512,8 +512,8 @@ void game::roles::buildings::CProductionBuildingRole::Slot3(game::simulation::Ob
         }
     } else if (active == 3) {
         const bool ready = byte1D != 0 && (static_cast<uint32_t>(obj->flags) & 0x1000u) != 0 /* read again: slot 22 ran above */
-            && ((bool (CC_THISCALL *)(void *, void *))0x00436810)(this, obj)
-            && ((bool (CC_THISCALL *)(void *, void *))0x00436B40)(this, obj)
+            && SumListASlot10BelowEight()
+            && AllListBSlot10Hold()
             && ((bool (CC_THISCALL *)(void *))0x00436860)(this);
         if (ready) {
             const uint8_t *valueSource = *reinterpret_cast<const uint8_t *const *>(static_cast<const uint8_t *>(typeEntry) + 0x2C4);
@@ -594,6 +594,61 @@ bool game::roles::buildings::CProductionBuildingRole::Slot19(game::simulation::O
 uint8_t CC_THISCALL S4R_CProductionBuildingRole_Slot19(game::roles::buildings::CProductionBuildingRole *self, game::simulation::ObjectBase *obj, uint32_t id)
 {
     uint8_t r = self->Slot19(obj, id) ? 1 : 0;
+    S4R_NO_TAIL_JUMP();
+    return r;
+}
+
+/* 0x436810 (thiscall, no argument read; ret 4; not virtual): the sum of the virtual slot 10 results (vtable +0x28) of the objects
+   of the first list (listA +0x184, end +0x188) by id. The list's bounds are read again at each step, as the original does, because
+   a call may change them. Returns the sum below 8 (signed). */
+bool game::roles::buildings::CProductionBuildingRole::SumListASlot10BelowEight()
+{
+    int32_t sum = 0;
+    for (int32_t index = 0;; ++index) {
+        const uint16_t *begin = listA;
+        if (begin == nullptr)
+            break;
+        const int32_t count = static_cast<int32_t>(listAEnd - begin);
+        if (index >= count)
+            break;
+        game::simulation::ObjectBase *obj = game::simulation::CObjectList::Instance()[begin[index]];
+        sum += ((int32_t (CC_THISCALL *)(void *))VFUNC(obj, 10))(obj);
+    }
+    return sum < 8;
+}
+
+/* 0x436B40 (thiscall, no argument read; ret 4; not virtual): true when the virtual slot 10 of each object of the second list
+   (listB +0x194, end +0x198) returns nonzero; the first zero gives false. An empty list gives true. The bounds are read again
+   at each step. */
+bool game::roles::buildings::CProductionBuildingRole::AllListBSlot10Hold()
+{
+    for (int32_t index = 0;; ++index) {
+        const uint16_t *begin = listB;
+        if (begin == nullptr)
+            return true;
+        const int32_t count = static_cast<int32_t>(listBEnd - begin);
+        if (index >= count)
+            return true;
+        game::simulation::ObjectBase *obj = game::simulation::CObjectList::Instance()[begin[index]];
+        if (((int32_t (CC_THISCALL *)(void *))VFUNC(obj, 10))(obj) == 0)
+            return false;
+    }
+}
+
+/* 0x436810 (thiscall, one argument that is not read; ret 4): the thunk of SumListASlot10BelowEight */
+uint8_t CC_THISCALL S4R_CProductionBuildingRole_SumListASlot10BelowEight(game::roles::buildings::CProductionBuildingRole *self, game::simulation::ObjectBase *obj)
+{
+    (void)obj;
+    const uint8_t r = self->SumListASlot10BelowEight() ? 1 : 0;
+    S4R_NO_TAIL_JUMP();
+    return r;
+}
+
+/* 0x436B40 (thiscall, the object argument is not read; ret 4): the thunk of AllListBSlot10Hold */
+uint8_t CC_THISCALL S4R_CProductionBuildingRole_AllListBSlot10Hold(game::roles::buildings::CProductionBuildingRole *self, game::simulation::ObjectBase *obj)
+{
+    (void)obj;
+    const uint8_t r = self->AllListBSlot10Hold() ? 1 : 0;
     S4R_NO_TAIL_JUMP();
     return r;
 }

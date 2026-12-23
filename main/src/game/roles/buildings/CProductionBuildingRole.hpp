@@ -38,6 +38,15 @@ public:
     /* 0x436690 (thiscall, one argument: the object; ret 4): virtual slot 3, the logic step (see the .cpp) */
     void Slot3(game::simulation::ObjectBase *obj);
 
+    /* 0x436810 (thiscall; the object argument of the original is not read, ret 4; not virtual): the sum of the virtual slot 10
+       results of the objects of the first list (listA, by id; the list's bounds are read again at each step). True when the sum
+       is below 8. */
+    bool SumListASlot10BelowEight();
+
+    /* 0x436B40 (thiscall; the object argument of the original is not read, ret 4; not virtual): true when the virtual slot 10 of
+       every object of the second list (listB, by id) returns nonzero; the first zero gives false. An empty list gives true. */
+    bool AllListBSlot10Hold();
+
     /* 0x437120 (thiscall, two arguments: the object and a flag byte; ret 8): virtual slot 22, the selection message (see the .cpp) */
     void Slot22(game::simulation::ObjectBase *obj, uint8_t flag);
 
@@ -155,5 +164,7 @@ void CC_THISCALL S4R_CProductionBuildingRole_StepAndDraw(game::roles::buildings:
 void CC_THISCALL S4R_CProductionBuildingRole_NoOpSlot17(game::roles::buildings::CProductionBuildingRole *self, int unused);
 void CC_THISCALL S4R_CProductionBuildingRole_NoOpSlot23(game::roles::buildings::CProductionBuildingRole *self, int a, int b);
 int CC_THISCALL S4R_CProductionBuildingRole_ReturnFourSlot28(game::roles::buildings::CProductionBuildingRole *self);
+uint8_t CC_THISCALL S4R_CProductionBuildingRole_SumListASlot10BelowEight(game::roles::buildings::CProductionBuildingRole *self, game::simulation::ObjectBase *obj); /* 0x436810 (ret 4; obj unused) */
+uint8_t CC_THISCALL S4R_CProductionBuildingRole_AllListBSlot10Hold(game::roles::buildings::CProductionBuildingRole *self, game::simulation::ObjectBase *obj); /* 0x436B40 (ret 4; obj unused) */
 
 #endif

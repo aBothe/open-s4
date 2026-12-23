@@ -99,6 +99,12 @@ public:
     /* 0x448EB0 (thiscall, no arguments; ret 0): returns the dword at +0x38 (field38, zeroed by Assign). The name is a guess. */
     int ReturnField38();
 
+    /* 0x449370 (thiscall, no arguments; ret 0; returns false): the task-end check. QueueStep (slot 9) runs it when the task list
+       has ended. The target (targetId) is taken when it is a settler (else none); when HasTableEntry is true the settler goes to
+       0x448D50 (not rebuilt, called by address); then GoalTable::Send(target, its race, its word at +0x0C). The target is read
+       without a null test, as the original does. */
+    bool TaskEndCheck();
+
     /* 0x448A90 (thiscall, one argument: the settler; ret 4; virtual slot 9): the step after a release. The settler's task moves to
        the next node; when that is not the list's sentinel the logic step (this role's slot 10) runs, else 0x449370 runs on the role. */
     void QueueStep(game::simulation::ObjectBase *settler);
@@ -166,6 +172,7 @@ game::roles::settlers::CDonkeyRole *CC_THISCALL S4R_CDonkeyRole_DeletingDestruct
 bool CC_THISCALL S4R_CDonkeyRole_HasTableEntry(game::roles::settlers::CDonkeyRole *self);
 int CC_THISCALL S4R_CDonkeyRole_ReturnField34(game::roles::settlers::CDonkeyRole *self); /* 0x448DD0 */
 int CC_THISCALL S4R_CDonkeyRole_ReturnField38(game::roles::settlers::CDonkeyRole *self); /* 0x448EB0 */
+bool CC_THISCALL S4R_CDonkeyRole_TaskEndCheck(game::roles::settlers::CDonkeyRole *self); /* 0x449370, ret 0 */
 void CC_THISCALL S4R_CDonkeyRole_QueueStep(game::roles::settlers::CDonkeyRole *self, game::simulation::ObjectBase *settler); /* 0x448A90, ret 4 */
 void CC_THISCALL S4R_CDonkeyRole_JobStep(game::roles::settlers::CDonkeyRole *self, game::simulation::ObjectBase *settler); /* 0x4486A0, ret 4 */
 void CC_THISCALL S4R_CDonkeyRole_LogicUpdate(game::roles::settlers::CDonkeyRole *self, game::simulation::ObjectBase *settler); /* 0x448850, ret 4 */

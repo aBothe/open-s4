@@ -28,7 +28,8 @@ using msvc6::MsvcString;
 #define crt_sprintf                     ((int (CC_CDECL *)(char *, const char *, ...))IAT_PTR(0x005C1780))
 #define SLIDE_DEMO_FILE                 "DEMO.HTM"
 #define FUN_004e1db0_CreateSlideSurface ((bool (CC_CDECL *)(int))0x004E1DB0)  /* original: GUI surface of the slides */
-#define FUN_004e1e80_CountKeyPress      ((bool (CC_CDECL *)(void))0x004E1E80) /* original: counts a key combination */
+#define g_slideKeyCount                 GAME_VAR(int32_t, 0x007B8A0C)         /* incremented by CountKeyPress; the body reads it (0..10) */
+#define FUN_004e1e90_CountKeyBody       ((bool (CC_CDECL *)(void))0x004E1E90) /* original: the body of the key check (not rebuilt) */
 
 /* 0x4DC8E0 */
 CGameState *CC_CDECL CStateSlideshow::Create(int mode) { return new CStateSlideshow(mode); }
@@ -87,7 +88,23 @@ bool CStateSlideshow::Run()
     return true;
 }
 
-/* 0x4DCCA0: a click (event 7) sends the end key; key 0x20 ends the slideshow unless 0x4E1E80 says no */
+/* 0x4E1E80 (cdecl, no arguments; ret 0): the counter 0x7B8A0C is incremented, then the original body 0x4E1E90 runs and its
+   al is the result. The body shows the upsell and downsell bitmaps by the counter (not rebuilt). */
+bool CC_CDECL CStateSlideshow::CountKeyPress()
+{
+    ++g_slideKeyCount;
+    return FUN_004e1e90_CountKeyBody();
+}
+
+/* hook entry point for 0x4E1E80: the key check's counter step and body, cdecl, no arguments; returns the body's al */
+bool CC_CDECL S4R_CStateSlideshow_CountKeyPress()
+{
+    const bool result = CStateSlideshow::CountKeyPress();
+    S4R_NO_TAIL_JUMP();
+    return result;
+}
+
+/* 0x4DCCA0: a click (event 7) sends the end key; key 0x20 ends the slideshow unless CountKeyPress says no */
 bool CStateSlideshow::HandleEvent(const CEvn_Event *ev)
 {
     switch (ev->type) {
@@ -95,7 +112,7 @@ bool CStateSlideshow::HandleEvent(const CEvn_Event *ev)
         S4R_SendCommand(0xD, SLIDE_KEY_SPACE, 0);
         return true;
     case EV_KEY_D:
-        if (ev->wParam == SLIDE_KEY_SPACE && !FUN_004e1e80_CountKeyPress())
+        if (ev->wParam == SLIDE_KEY_SPACE && !CountKeyPress())
             g_stateListChanged = 1;
         return true;
     default:

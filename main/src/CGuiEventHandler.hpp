@@ -1,6 +1,7 @@
 /* CGuiEventHandler.hpp - the GUI event handler of S4_Main.exe (RTTI CGuiEventHandler, vtable 0x602040). Rebuilt here: vtable
- * slot 0 (0x55F860, the event dispatcher), slot 1 (0x55F7F0, the deleting destructor) and slot 2 (0x560930). The body 0x55F810
- * (stores the vtable and clears the fields) stays original. Field names are guesses from how slot 0 uses them. */
+ * slot 0 (0x55F860, the event dispatcher), slot 1 (0x55F7F0, the deleting destructor), slot 2 (0x560930), the body of the
+ * destructor 0x55F810 (ResetFields: stores the vtable and clears the fields) and the notice text 0x554500 (SetNoticeText).
+ * Field names are guesses from how slot 0 uses them. */
 #ifndef S4R_CGUIEVENTHANDLER_HPP
 #define S4R_CGUIEVENTHANDLER_HPP
 
@@ -31,6 +32,7 @@ public:
     int32_t waitDialog;        /* +0x4C: dialog 0x4A */
     uint8_t netGame;           /* +0x50: picks the menu dialog set and blocks several messages */
     uint8_t barBlinking;       /* +0x51: the bar dialog's button blinks */
+    uint8_t pad52;             /* +0x52: cleared by the destructor body (ResetFields); no reader is known */
 
     /* Vtable slot 0 at 0x55F860 (stdcall: this and the message are stack arguments, ecx is not read; ret 8). Returns al. */
     uint8_t HandleEvent(const engine::CEvn_Event &message);
@@ -44,6 +46,14 @@ public:
 
     /* 0x560940 (thiscall, no arguments; ret 0): when the slider dialog is open, selects control 0x25E of dialog 0 */
     void RefreshPanel();
+
+    /* 0x55F810 (thiscall, no arguments; ret 0): the body of the destructor. Stores the vtable 0x602040 at +0, sets the dialog
+     * ids and pad dwords to -1 (+0x1C..+0x4C), clears +0x18, +4, +5, +0x50, +0x51 and +0x52. Does not touch +8..+0x17. */
+    void ResetFields();
+
+    /* 0x554500 (cdecl, one stack argument: the message's wParam; ret 0; eax = true): the notice dialog 0x48 gets the text of
+     * control 0x703: CTextManager vtable slot 1 with 0x7AC when the argument is 1, else with 0x78E. Does not use an object. */
+    static bool SetNoticeText(uint32_t which);
 
     /* the panel images of message 0x277. Each is a forwarder (a jmp in the original) to a body that is not rebuilt (x87 code
        and LineDDA calls); the forwarders are cdecl, no arguments, ret 0. */
@@ -90,5 +100,7 @@ void CC_CDECL S4R_CGuiEventHandler_DrawPanel4C();                               
 void CC_CDECL S4R_CGuiEventHandler_DrawPanel4B();                                                              /* 0x56A950 */
 void CC_CDECL S4R_CGuiEventHandler_DrawPanel1C();                                                              /* 0x56C130 */
 uint8_t CC_STDCALL S4R_CGuiEventHandler_HandleEvent(CGuiEventHandler *self, const engine::CEvn_Event *message); /* 0x55F860 */
+void CC_THISCALL S4R_CGuiEventHandler_ResetFields(CGuiEventHandler *self);                                    /* 0x55F810 */
+bool CC_CDECL S4R_CGuiEventHandler_SetNoticeText(uint32_t which);                                             /* 0x554500 */
 
 #endif

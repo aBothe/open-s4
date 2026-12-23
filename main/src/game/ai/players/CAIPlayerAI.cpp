@@ -40,6 +40,7 @@
 #include "game/ai/agents/CAIAgent.hpp"
 #include "game/ai/agents/CAIScheduler.hpp"
 #include "game/ai/taskforce/CAITaskForce.hpp"
+#include "game/ai/sectors/CAISectorAI.hpp"
 
 using game::ai::players::CAIPlayerAI;
 
@@ -160,20 +161,36 @@ void CAIPlayerAI::NoOpSlot5()
 }
 
 
-/* 0x50CF40 (thiscall, no arguments; ret 0): 0x510430 (a thunk to 0x510740, not rebuilt) runs on each element of the items list with the
-   element as this. The count is read once; a count of zero or less runs nothing (signed, as the original's jle). */
+/* 0x50CF40 (thiscall, no arguments; ret 0): CAISectorAI::ResolvePosition (0x510740; the listing calls its jmp thunk 0x510430) runs
+   on each element of the items list, each element being a CAISectorAI. The count is read once; a count of zero or less runs
+   nothing (signed, as the original's jle). */
 void CAIPlayerAI::StepItems()
 {
     const int32_t count = *reinterpret_cast<const int32_t *>(reinterpret_cast<const char *>(this) + kListCount);
     for (int32_t i = 0; i < count; ++i) {
         void *item = reinterpret_cast<void *const *>(reinterpret_cast<char *>(this) + kListItems)[i];
-        ((void (CC_THISCALL *)(void *))0x00510430)(item);
+        reinterpret_cast<game::ai::sectors::CAISectorAI *>(item)->ResolvePosition();
+    }
+}
+
+/* 0x50CF60 (thiscall, three stack arguments: id, kind, word; ret 0xC): the list items (each a CAISectorAI) are scanned from
+   the first; the first whose sectorNumber equals word gets NotifyItem(id, kind) (0x510460) and the scan ends. */
+void CAIPlayerAI::NotifySector(uint32_t id, uint32_t kind, uint32_t word)
+{
+    const int32_t count = *reinterpret_cast<const int32_t *>(reinterpret_cast<const char *>(this) + kListCount);
+    for (int32_t i = 0; i < count; ++i) {
+        game::ai::sectors::CAISectorAI *sector =
+            reinterpret_cast<game::ai::sectors::CAISectorAI *const *>(reinterpret_cast<char *>(this) + kListItems)[i];
+        if (sector->sectorNumber == word) {
+            sector->NotifyItem(id, kind);
+            return;
+        }
     }
 }
 
 /* 0x50D470 (thiscall, no arguments; ret 0): for each node of the list at nodeHead, the next node and the id (the zero-extended word
-   at +0) are read first. 0x508520 (cdecl, not rebuilt) gives the kind nibble of the id and the low word of its entry; then 0x50CF60
-   (thiscall on this, not rebuilt) runs with (id, kind, word). The node type is not named yet, so its fields are read by offset. */
+   at +0) are read first. 0x508520 (cdecl, not rebuilt) gives the kind nibble of the id and the low word of its entry; then
+   NotifySector (0x50CF60) runs with (id, kind, word). The node type is not named yet, so its fields are read by offset. */
 void CAIPlayerAI::ApplyNodes()
 {
     uint8_t *node = nodeHead;
@@ -183,7 +200,7 @@ void CAIPlayerAI::ApplyNodes()
         uint32_t kind = 0;
         uint32_t word = 0;
         ((void (CC_CDECL *)(uint32_t, uint32_t *, uint32_t *))0x00508520)(id, &kind, &word);
-        ((void (CC_THISCALL *)(void *, uint32_t, uint32_t, uint32_t))0x0050CF60)(this, id, kind, word);
+        NotifySector(id, kind, word);
         node = next;
     }
 }
@@ -257,6 +274,13 @@ void CC_THISCALL S4R_CAIPlayerAI_ApplyNodes(game::ai::players::CAIPlayerAI *self
 {
     self->ApplyNodes();
     S4R_NO_TAIL_JUMP();   /* keeps the ret 0 here (no tail jump) */
+}
+
+/* 0x50CF60: thunk to CAIPlayerAI::NotifySector (thiscall, three stack arguments; ret 0xC) */
+void CC_THISCALL S4R_CAIPlayerAI_NotifySector(CAIPlayerAI *self, uint32_t id, uint32_t kind, uint32_t word)
+{
+    self->NotifySector(id, kind, word);
+    S4R_NO_TAIL_JUMP();
 }
 
 /* 0x50D4C0 (slot 4): thunk to CAIPlayerAI::Tick. The object is the first stack argument (stdcall, ret 4). */

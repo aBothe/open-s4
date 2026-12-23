@@ -8,7 +8,7 @@
      5  0x42B2F0 StepAndDraw (no base step; see the .cpp)
      6  0x42B170 Slot6 (the table entry, the needs, the sums; calls 0x585FA0, 0x42CEE0, 0x470C70, the AI manager's slot 11 by address)
      24 0x42C8F0 SendDeliveries (the delivered material of the three piles, sent in batches of eight; calls 0x41B6F0 by address)
-     9  0x42C6D0 Slot9 (toggles flag1B8 and runs one of two groups of helpers; calls the members OwnerCellRecordWord, ReleaseFlaggedSector, ReleaseSectorByFlagC, ReleaseSectorByFlag9; 0x42CE40, 0x42CAE0, 0x42CBA0, 0x42CCF0, 0x42CC60 by address)
+     9  0x42C6D0 Slot9 (toggles flag1B8 and runs one of two groups of helpers; calls the members OwnerCellRecordWord, ReleaseFlaggedSector, ReleaseSectorByFlagC, ReleaseSectorByFlag9, CheckDeactivateUrgentBuilder; 0x42CAE0, 0x42CBA0, 0x42CCF0, 0x42CC60 by address)
      7  0x42B0F0 SetFrameTable (the type table record; calls 0x42A690, not rebuilt)
      10 0x42A910 returns true                 13 0x42C7C0 Stock (the amount still needed of a material kind)
      14 0x42C8A0 PileIdOf (the pile id of a material kind)
@@ -174,6 +174,12 @@ public:
        rebuilt) runs with n. The callers of the original pushed a record that is not read; the port takes no argument. */
     void ReleaseOwnerCellSectors();
 
+    /* 0x42CE40 (thiscall, one stack argument: n, a positive count; ret 4; not virtual): when flag1BA is set, it is cleared after the
+       trace "CheckDeactivateUrgentBuilder - DEACTIVATE for building %u" (the ownerId). The sector record n (table 0x7798A4) gets its
+       byte +0x16 decremented and its word +0x1A increased by the negated byte +7 of the table entry; then ReleaseSectorIfIdle(n).
+       Called by Slot9 and ReleaseOwnerCellSectors. */
+    void CheckDeactivateUrgentBuilder(int32_t n);
+
     /* 0x42AC60 (thiscall, no arguments; ret 0; not virtual): a helper of the site's slots. When the owner's object (ownerId)
        has the kind byte 8, the record word of the owner's cell: the cell index is y * the map width + x of the object's dword
        at +0x4C (unnamed), its id comes from table A (0x9A4124), and the record at 0x9040FC + 20 * id gives its high word;
@@ -276,6 +282,7 @@ void CC_THISCALL S4R_CBuildingSiteRole_ReleaseFlaggedSector(game::roles::buildin
 void CC_THISCALL S4R_CBuildingSiteRole_ReleaseSectorByFlag9(game::roles::buildings::CBuildingSiteRole *self, uint32_t sectorId); /* 0x42CEA0 */
 void CC_THISCALL S4R_CBuildingSiteRole_ReleaseSectorByFlagC(game::roles::buildings::CBuildingSiteRole *self, uint32_t sectorId); /* 0x42CE10 */
 void CC_THISCALL S4R_CBuildingSiteRole_ReleaseOwnerCellSectors(game::roles::buildings::CBuildingSiteRole *self, const void *record); /* 0x42C9E0 (ret 4; record unused) */
+void CC_THISCALL S4R_CBuildingSiteRole_CheckDeactivateUrgentBuilder(game::roles::buildings::CBuildingSiteRole *self, int32_t n); /* 0x42CE40 (ret 4) */
 uint32_t CC_THISCALL S4R_CBuildingSiteRole_OwnerCellRecordWord(game::roles::buildings::CBuildingSiteRole *self); /* 0x42AC60 */
 void CC_THISCALL S4R_CBuildingSiteRole_Slot3(game::roles::buildings::CBuildingSiteRole *self, game::simulation::ObjectBase *obj); /* 0x42B3C0 (ret 4) */
 void CC_THISCALL S4R_CBuildingSiteRole_Dump(game::roles::buildings::CBuildingSiteRole *self, msvc6::OStream *stream); /* 0x42ACB0 (ret 4) */
