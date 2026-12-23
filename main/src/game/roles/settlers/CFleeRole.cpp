@@ -110,6 +110,37 @@ void CFleeRole::HandleEvent(game::simulation::ObjectBase *settler, game::roles::
         settler->RegisterForLogicUpdate(1);
 }
 
+/* 0x51E100 (cdecl, three arguments: the player, the x and the y pointers; ret 0; bool in al). The start tile comes from
+   TileIds, its sector is the search's sector (0 gives false); the candidates come from TerritoryIndex. The tile of a
+   candidate must have the start sector and the player as owner. Note: the start cell reads TileIds but the candidates
+   read TerritoryIndex, as the original does. */
+bool CFleeRole::FindCellNearSector(int player, int32_t *x, int32_t *y)
+{
+    const int width = game::map::Landscape::Get().Size();
+    const int32_t x0 = *x;
+    const int32_t y0 = *y;
+    const uint16_t startTile = game::map::Landscape::Get().TileIds()[y0 * width + x0];
+    const uint16_t startSector = game::map::TileRecord::At(startTile).Sector();
+    if (startSector == 0)
+        return false;
+    const uint16_t limit = GAME_VAR(uint16_t, 0x0066E686);
+    const int8_t *pairs = reinterpret_cast<const int8_t *>(0x0066E6ECu);
+    for (int i = 0; i <= static_cast<int>(limit); ++i) {
+        const int32_t xn = x0 + pairs[4 * i];
+        const int32_t yn = y0 + pairs[4 * i + 1];
+        if (static_cast<uint32_t>(xn) >= static_cast<uint32_t>(width) || static_cast<uint32_t>(yn) >= static_cast<uint32_t>(width))
+            continue;
+        const uint16_t tile = game::map::Landscape::Get().TerritoryIndex()[yn * width + xn];
+        const game::map::TileRecord &record = game::map::TileRecord::At(tile);
+        if (record.Sector() == startSector && record.OwningPlayer() == static_cast<uint32_t>(player)) {
+            *x = xn;
+            *y = yn;
+            return true;
+        }
+    }
+    return false;
+}
+
 /* 0x449DD0 (thiscall, one argument: the settler; ret 4; virtual slot 6). The EH frame of the original (FuncInfo 0x60F8A0 has no
    try block; its one unwind action only runs while unwinding) is not reproduced. The normal path destroys no local.
    The settler's cell (x = low word, y = high word of its position) gives the tile record; the owner nibble of the record is
@@ -166,9 +197,8 @@ void CFleeRole::FleeSearch(game::simulation::ObjectBase *settler)
     int32_t outX = x0;
     int32_t outY = y0;
     uint32_t walkFlag = 0;
-    /* 0x51E100 (cdecl, three arguments: the player, the x and the y pointers; ret 0; bool in al, not rebuilt) */
-    const uint8_t found = ((uint8_t (CC_CDECL *)(int, int32_t *, int32_t *))0x0051E100)(static_cast<int>(player), &outX, &outY);
-    if (found == 0) {
+    const bool found = FindCellNearSector(static_cast<int>(player), &outX, &outY);
+    if (!found) {
         const uint16_t startSector = startRecord.Sector();
         const int8_t *pairs = reinterpret_cast<const int8_t *>(0x0066E6ECu);
         const int32_t y = y0;
@@ -275,6 +305,11 @@ CC_THISCALL void S4R_CFleeRole_Dump(game::roles::settlers::CFleeRole *self, void
 {
     self->Dump(*(msvc6::OStream *)stream);
     S4R_NO_TAIL_JUMP();
+}
+
+bool CC_CDECL S4R_CFleeRole_FindCellNearSector(int player, int32_t *x, int32_t *y)
+{
+    return game::roles::settlers::CFleeRole::FindCellNearSector(player, x, y);
 }
 
 CC_THISCALL void S4R_CFleeRole_FleeSearch(game::roles::settlers::CFleeRole *self, game::simulation::ObjectBase *settler)

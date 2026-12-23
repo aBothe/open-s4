@@ -39,8 +39,11 @@ public:
        v1A8) takes the index's place and the end moves back by one pair. The original's copy loop after that starts at the end and
        ends at once: it runs no step and is not reproduced. */
     uint8_t RemovePairV1A8(uint32_t owner, uint32_t id);
-    /* 0x49B010 (thiscall, three stack arguments: owner, id, value; ret 0xC; returns al): the index of the triple (12-byte records of v1B8)
-       comes from 0x49B550 (not rebuilt; -1 when none). The last record takes the index's place and the end goes back by one record. */
+    /* 0x49B550 (thiscall, three stack arguments: owner, id, value; ret 0xC; returns eax): the index of the first 12-byte record of v1B8
+       whose three dwords equal owner, id and value; -1 when there is none (also when v1B8 holds no record). */
+    int32_t FindTripleV1B8(uint32_t owner, uint32_t id, uint32_t value);
+    /* 0x49B010 (thiscall, three stack arguments: owner, id, value; ret 0xC; returns al): the index of the triple comes from FindTripleV1B8
+       (0x49B550). The last record takes the index's place and the end goes back by one record. */
     bool RemoveTripleV1B8(uint32_t owner, uint32_t id, uint32_t value);
     void AddStock(int kind, int amount); /* 0x49da10 (ret 8): the stock word of the kind (1 to 0x2A) plus the amount, not below 0 */
     /* 0x49D9B0 (thiscall, two stack arguments: the kind and the part; ret 8): 0 for a kind outside 1 to 0x2A; part 0 gives the stock
@@ -211,6 +214,7 @@ static_assert(sizeof(CEcoSector) == 0x3C8, "CEcoSector size");
 void CC_THISCALL S4R_CEcoSector_ReleaseV198Entries(game::ecosector::CEcoSector *self); /* 0x49E210 */
 uint8_t CC_THISCALL S4R_CEcoSector_RemovePairV1A8(game::ecosector::CEcoSector *self, uint32_t owner, uint32_t id); /* 0x49AD10, ret 8 */
 uint8_t CC_THISCALL S4R_CEcoSector_RemoveTripleV1B8(game::ecosector::CEcoSector *self, uint32_t owner, uint32_t id, uint32_t value); /* 0x49B010, ret 0xC */
+int32_t CC_THISCALL S4R_CEcoSector_FindTripleV1B8(game::ecosector::CEcoSector *self, uint32_t owner, uint32_t id, uint32_t value); /* 0x49B550, ret 0xC */
 int32_t CC_THISCALL S4R_CEcoSector_FindPairV1A8(game::ecosector::CEcoSector *self, uint32_t owner, uint32_t id); /* 0x49B4E0, ret 8 */
 int32_t CC_THISCALL S4R_CEcoSector_KeyValueByte(game::ecosector::CEcoSector *self, uint32_t key); /* 0x49C2C0 */
 int32_t CC_THISCALL S4R_CEcoSector_KeyedSectorByte(game::ecosector::CEcoSector *self, uint32_t key, int32_t value); /* 0x49BF00 */

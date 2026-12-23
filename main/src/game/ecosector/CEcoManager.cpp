@@ -1705,15 +1705,102 @@ CEcoManager *CEcoManager::Singleton()
     return SingletonSlot();
 }
 
+/* 0x4F7410 (stdcall, ret 0xC; ecx is saved and overwritten by the original, so it is not an input): the block of 0x3FE60 bytes from
+   operator new (0x5B0242); when it is null the result is null, else the constructor 0x4F7480 runs on the block with the three
+   arguments (thiscall; ecx = the block) and its result (the block) is returned. The SEH frame of the original only undoes a failed
+   construction (no catch) and is not reproduced. */
+CEcoManager *CEcoManager::Create(uint32_t sectorId, void *parent, void *items)
+{
+    void *const block = reinterpret_cast<void *(CC_CDECL *)(uint32_t)>(0x005B0242)(0x3FE60u);
+    if (block == nullptr)
+        return nullptr;
+    return reinterpret_cast<CEcoManager *(CC_THISCALL *)(void *, uint32_t, void *, void *)>(0x004F7480u)(block, sectorId, parent, items);
+}
+
 /* 0x4F70A0 (thiscall, ret 0; eax = this): the singleton slot gets this first, then the three table initialisers run on this (0x4F7220,
-   0x4F7280, 0x4F7330: thiscall, no arguments, ret 0, not rebuilt, called by address). The constructor has no SEH frame of its own. */
+   0x4F7280, 0x4F7330). The constructor has no SEH frame of its own. */
 CEcoManager *CEcoManager::Construct()
 {
     SingletonSlot() = this;
-    reinterpret_cast<void (CC_THISCALL *)(void *)>(0x004F7220)(this);
-    reinterpret_cast<void (CC_THISCALL *)(void *)>(0x004F7280)(this);
-    reinterpret_cast<void (CC_THISCALL *)(void *)>(0x004F7330)(this);
+    InitEntryTable();
+    InitWordCounts();
+    InitByteTableB5A();
     return this;
+}
+
+/* 0x4F7220 (thiscall, no arguments; ret 0). The five rows and the 82 columns come from the original's two nested loops: the rows
+   advance by 0x112F0 (83 records of 0x350 bytes) in the source and the columns by 0x350; the source window of a column starts one byte
+   before its record, so the five bytes are copied from record byte -1 to byte +3. Column 0 of each row is not written. */
+void CEcoManager::InitEntryTable()
+{
+    constexpr uintptr_t kSourceBase = 0x0068D334u;  /* the byte before the first record of the source table */
+    constexpr uint32_t kRecordStride = 0x350;
+    constexpr uint32_t kColumnsPerRow = 83;
+    constexpr uint32_t kColumnsWritten = 82;
+    constexpr uint32_t kEntrySize = 5;
+    constexpr uint32_t kRows = 5;
+    for (uint32_t row = 0; row < kRows; ++row) {
+        for (uint32_t column = 1; column <= kColumnsWritten; ++column) {
+            const uint8_t *source = reinterpret_cast<const uint8_t *>(kSourceBase + kRecordStride * (column - 1 + kColumnsPerRow * row));
+            uint8_t *entry = TableEntry(row, column);
+            for (uint32_t i = 0; i < kEntrySize; ++i)
+                entry[i] = source[i];
+        }
+    }
+}
+
+/* 0x4F7280 (thiscall, no arguments; ret 0). For each row and column, the dwords from the begin pointer (at the record minus 4) up to the end
+   pointer (at the record) are added up by their set bits; the word of the table at +0x81C takes the low word of that count. */
+void CEcoManager::InitWordCounts()
+{
+    constexpr uintptr_t kSourceBase = 0x0068D5D8u;  /* the end pointer of the first record; its begin pointer is 4 bytes before */
+    constexpr uint32_t kRecordStride = 0x350;
+    constexpr uint32_t kColumnsPerRow = 83;
+    constexpr uint32_t kColumnsWritten = 82;
+    constexpr uint32_t kRows = 5;
+    constexpr uint32_t kWordTableOffset = 0x81C;
+    for (uint32_t row = 0; row < kRows; ++row) {
+        for (uint32_t column = 1; column <= kColumnsWritten; ++column) {
+            const uintptr_t record = kSourceBase + kRecordStride * (column - 1 + kColumnsPerRow * row);
+            const uint32_t begin = *reinterpret_cast<const uint32_t *>(record - 4);
+            const uint32_t end = *reinterpret_cast<const uint32_t *>(record);
+            uint32_t count = 0;
+            for (uint32_t p = begin; p != end; p += 4) {
+                const uint32_t bits = *reinterpret_cast<const uint32_t *>(static_cast<uintptr_t>(p));
+                for (int32_t bit = 31; bit >= 0; --bit) {
+                    if (bits & (1u << bit))
+                        ++count;
+                }
+            }
+            uint16_t *const word = reinterpret_cast<uint16_t *>(reinterpret_cast<uint8_t *>(this) + kWordTableOffset
+                                                              + 2 * (column + kColumnsPerRow * row));
+            *word = static_cast<uint16_t>(count);
+        }
+    }
+}
+
+/* 0x4F7330 (thiscall, no arguments; ret 0). The record of a column is 0x350 bytes after the one of the column before, as in
+   InitEntryTable; the three bytes of the record (0, 1 and 2) go to the three byte tables of the object. */
+void CEcoManager::InitByteTableB5A()
+{
+    constexpr uintptr_t kSourceBase = 0x0068D302u;
+    constexpr uint32_t kRecordStride = 0x350;
+    constexpr uint32_t kColumnsPerRow = 83;
+    constexpr uint32_t kColumnsWritten = 82;
+    constexpr uint32_t kRows = 5;
+    constexpr uint32_t kTableOffsetB5A = 0xB5A;
+    constexpr uint32_t kTableOffsetCF9 = 0xCF9;
+    constexpr uint32_t kTableOffsetE98 = 0xE98;
+    uint8_t *const bytes = reinterpret_cast<uint8_t *>(this);
+    for (uint32_t row = 0; row < kRows; ++row) {
+        for (uint32_t column = 1; column <= kColumnsWritten; ++column) {
+            const uint8_t *record = reinterpret_cast<const uint8_t *>(kSourceBase + kRecordStride * (column - 1 + kColumnsPerRow * row));
+            const uint32_t index = kColumnsPerRow * row + column;
+            bytes[kTableOffsetB5A + index] = record[1];
+            bytes[kTableOffsetCF9 + index] = record[0];
+            bytes[kTableOffsetE98 + index] = record[2];
+        }
+    }
 }
 
 /* 0x4FAEE0 (cdecl, no arguments; ret 0): the live count at 0x7D2804 goes down by one, and the new count is returned */
@@ -2224,6 +2311,32 @@ uint32_t CC_THISCALL S4R_CEcoManager_TableByteB5A(CEcoManager *self, int32_t row
     const uint32_t value = self->TableByteB5A(row, column);
     S4R_NO_TAIL_JUMP();
     return value;
+}
+
+void CC_THISCALL S4R_CEcoManager_InitEntryTable(CEcoManager *self)
+{
+    self->InitEntryTable();
+    S4R_NO_TAIL_JUMP();
+}
+
+void CC_THISCALL S4R_CEcoManager_InitWordCounts(CEcoManager *self)
+{
+    self->InitWordCounts();
+    S4R_NO_TAIL_JUMP();
+}
+
+void CC_THISCALL S4R_CEcoManager_InitByteTableB5A(CEcoManager *self)
+{
+    self->InitByteTableB5A();
+    S4R_NO_TAIL_JUMP();
+}
+
+/* 0x4F7410: thunk to CEcoManager::Create (stdcall, three stack arguments, ret 0xC; eax = the object or null) */
+CEcoManager *CC_STDCALL S4R_CEcoManager_Create(uint32_t sectorId, void *parent, void *items)
+{
+    CEcoManager *const created = CEcoManager::Create(sectorId, parent, items);
+    S4R_NO_TAIL_JUMP();
+    return created;
 }
 
 /* 0x4F70A0 (thiscall, ret 0; returns this) */

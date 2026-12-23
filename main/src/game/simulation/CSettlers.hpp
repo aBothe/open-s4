@@ -69,6 +69,22 @@ public:
        only unwinds). */
     static uint32_t ReleaseSettlerToBuilding(uint32_t buildingId, uint32_t settlerId);
 
+    /* 0x455B50 (thiscall with the manager's ecx never read: static; two stack arguments: the building id and the settler class;
+       ret 8; returns the settler's id, or 0 when a check fails). The name is a guess. The building's AI record (+0x10) names the
+       settler (pairedId); the settler must be a kind-1 object of the class with bit 25 and SettlerGoal set, not Held, on the same
+       player and in the same sector as the building's cell. Then it is released to the building, see CSettlers.cpp. */
+    static uint32_t ReleasePairedSettler(uint32_t buildingId, int32_t settlerClass);
+
+    /* 0x4558E0 (thiscall, three stack arguments: the owner id, then a and b; ret 0xC; returns the id of the settler taken, or 0).
+       The name is a guess. The nearest settler of the owner's player and sector in the chain Lookup(player, a) that has SettlerGoal
+       and is nearer than b is released to the owner, see CSettlers.cpp. */
+    uint32_t TakeNearestSettler(uint32_t ownerId, uint32_t a, uint32_t b);
+
+    /* 0x455420 (thiscall, three stack arguments: x, y, the player; ret 0xC; returns the new settler's id, or 0 when the count has
+       reached 0x7FFF). The name is a guess. The factory of a DOOR settler (its role object is a CDoorRole, 0x2C bytes), see
+       CSettlers_Add.cpp. */
+    uint32_t CreateDoorSettler(unsigned x, unsigned y, unsigned player);
+
     /* 0x455570 (thiscall, one stack argument: the object id; ret 4): the manager releases the object of the id. Its player (high
        nibble of +0x20) and type (+0x0C) decide the work: for a type below 0x43 and flags with low nibble 0, the eco sector of the
        object's cell (tile word table 0x681DFC, record of TileRecord) loses the object (flag 0x40) and gets AddToWord24 (unless the
@@ -87,7 +103,7 @@ public:
 
     /* 0x4558A0 (thiscall, two stack arguments: the player and the kind; ret 8; no value read by the callers): the count of
        (player, kind) at grids[1] (index kind + player * 67) goes down when it is above zero, then the statistics object (0x795938)
-       takes the same event back through 0x4B90B0 (not rebuilt; a jump table on the kind's class). */
+       takes the same event back through CStatistic::UncountEvent (0x4B90B0; the kind's class is a switch). */
     void UncountSettler(unsigned player, unsigned kind);
 
     /* 0x4557C0 (thiscall, one stack argument: the object; ret 4; no value read by the callers): the object's flags lose bits 6 and
@@ -121,6 +137,9 @@ void CC_THISCALL S4R_CSettlers_PlaceSettler(game::simulation::CSettlers *self, v
 void *CC_STDCALL S4R_CSettlers_CreateRole(int player, int index);
 void CC_THISCALL S4R_CSettlers_ClearGrids(game::simulation::CSettlers *self); /* 0x454AF0 (ret 0) */
 uint32_t CC_THISCALL S4R_CSettlers_ReleaseSettlerToBuilding(game::simulation::CSettlers *self, uint32_t buildingId, uint32_t settlerId); /* 0x455A90 (ret 8) */
+uint32_t CC_THISCALL S4R_CSettlers_ReleasePairedSettler(game::simulation::CSettlers *self, uint32_t buildingId, int32_t settlerClass); /* 0x455B50 (ret 8) */
+uint32_t CC_THISCALL S4R_CSettlers_TakeNearestSettler(game::simulation::CSettlers *self, uint32_t ownerId, uint32_t a, uint32_t b); /* 0x4558E0 (ret 0xC) */
+uint32_t CC_THISCALL S4R_CSettlers_CreateDoorSettler(game::simulation::CSettlers *self, unsigned x, unsigned y, unsigned player); /* 0x455420 (ret 0xC) */
 void CC_THISCALL S4R_CSettlers_ReleaseById(game::simulation::CSettlers *self, unsigned id); /* 0x455570 (ret 4) */
 uint32_t CC_THISCALL S4R_CSettlers_PlaceOrder(game::simulation::CSettlers *self, int x, int y, int player, int kind, int left, int addCount); /* 0x455370 (ret 0x18) */
 void CC_THISCALL S4R_CSettlers_UncountSettler(game::simulation::CSettlers *self, unsigned player, unsigned kind); /* 0x4558A0 (ret 8) */

@@ -19,8 +19,6 @@ namespace {
 using PositionOut = uint8_t(CC_THISCALL *)(void *self, uint32_t *low, uint32_t *high);
 #define AI_TASKFORCE_POSITION_OUT ((PositionOut)0x00514A30)
 
-/* the original 0x516150 (thiscall, one stack argument, ret 4; not rebuilt) */
-#define AI_TASKFORCE_FLAG_CALL ((void(CC_THISCALL *)(void *self, uint32_t flag))0x00516150)
 
 /* vtable slot 11 of a task force (thiscall, one stack argument, ret 4) */
 void CallSlot11Of(void *self, uint32_t value)
@@ -104,7 +102,7 @@ bool CAITaskForceSquad::PartnerTest()
     CallSlot11Of(this, (high1 << 16) + low1);
     const uint32_t p3Now = static_cast<uint32_t>(position50);
     target[0] = static_cast<int32_t>(p3Now);
-    AI_TASKFORCE_FLAG_CALL(this, 1u);
+    PostMemberPlacements(1u);
     return true;
 }
 

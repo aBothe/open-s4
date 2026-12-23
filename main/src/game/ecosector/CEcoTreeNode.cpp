@@ -69,15 +69,29 @@ int32_t CEcoTreeNode::FindChild(uint32_t a, uint32_t b) const
     return -1;
 }
 
-/* 0x4FD920 (thiscall, ret 0): the node's destructor. The children are visited in order; a non-null one is removed by 0x4FDF10
-   (not rebuilt, called by address: thiscall, one stack argument, ret 4). Then the block at +0x40 is freed (cdecl delete 0x5AFEF6,
-   also for zero) and +0x40, +0x44 and +0x48 are zeroed. The SEH frame of the original only unwinds and is not reproduced. */
+/* 0x4FDF10 (thiscall, one stack argument: the index; ret 4; returns al): the child at the index is destroyed and freed, and its slot is
+   zeroed. Child(index) is zero (also for an index out of range) gives false at once. The child's destructor is Destroy (0x4FD920), the
+   free is the cdecl delete 0x5AFEF6 called on the child's block. */
+bool CEcoTreeNode::RemoveChild(int32_t index)
+{
+    if (Child(index) == 0)
+        return false;
+    CEcoTreeNode *const child = reinterpret_cast<CEcoTreeNode *>(static_cast<uintptr_t>(children[index]));
+    child->Destroy();
+    reinterpret_cast<void (CC_CDECL *)(void *)>(0x005AFEF6)(child);
+    children[index] = 0;
+    return true;
+}
+
+/* 0x4FD920 (thiscall, ret 0): the node's destructor. The children are visited in order; a non-null one is removed by RemoveChild
+   (0x4FDF10). Then the block at +0x40 is freed (cdecl delete 0x5AFEF6, also for zero) and +0x40, +0x44 and +0x48 are zeroed.
+   The SEH frame of the original only unwinds and is not reproduced. */
 void CEcoTreeNode::Destroy()
 {
     const int32_t total = static_cast<int32_t>(ChildCount());
     for (int32_t i = 0; i < total; ++i) {
         if (Child(i) != 0)
-            reinterpret_cast<bool (CC_THISCALL *)(void *, int32_t)>(0x004FDF10)(this, i);
+            RemoveChild(i);
     }
     reinterpret_cast<void (CC_CDECL *)(void *)>(0x005AFEF6)(reinterpret_cast<void *>(static_cast<uintptr_t>(buffer40)));
     buffer40 = 0;
@@ -95,7 +109,7 @@ bool CEcoTreeNode::RemoveFromSubtree(uint32_t target)
     for (int32_t i = 0; i < total; ++i) {
         const uint32_t child = Child(i);
         if (child != 0 && child == target) {
-            reinterpret_cast<bool (CC_THISCALL *)(void *, int32_t)>(0x004FDF10)(this, i);
+            RemoveChild(i);
             return true;
         }
     }
@@ -115,6 +129,13 @@ void CC_THISCALL S4R_CEcoTreeNode_Destroy(game::ecosector::CEcoTreeNode *self)
 {
     self->Destroy();
     S4R_NO_TAIL_JUMP();
+}
+
+bool CC_THISCALL S4R_CEcoTreeNode_RemoveChild(game::ecosector::CEcoTreeNode *self, int32_t index)
+{
+    const bool result = self->RemoveChild(index);
+    S4R_NO_TAIL_JUMP();
+    return result;
 }
 
 uint32_t CC_THISCALL S4R_CEcoTreeNode_ChildCount(const game::ecosector::CEcoTreeNode *)

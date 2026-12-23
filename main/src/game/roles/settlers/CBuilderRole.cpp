@@ -40,7 +40,6 @@ using game::simulation::CObjectList;
 #define BUILDER_TYPE_ID  GAME_VAR(int, 0x0062947C)   /* the role's type id (slot 0) */
 
 /* original functions still called (their stack cleanup as in the disassembly) */
-#define ORIG_42BB50(m, job)            ((void (CC_THISCALL *)(void *, int))0x0042BB50)(m, job)            /* ret 4: the manager's job call */
 #define ORIG_RTDYNAMICCAST(p, s, d)    ((void *(CC_CDECL *)(void *, long, const void *, const void *, int))0x005B03B0)((p), 0, (s), (d), 0)
 
 /* no tail jump in the hook thunks: each ends in its own ret N (tools\checkrets.py cannot follow a jump) */
@@ -138,7 +137,7 @@ void CBuilderRole::GetJob(game::simulation::ObjectBase *settler)
     if (reinterpret_cast<game::roles::buildings::CBuildingSiteRole *>(manager)->AnyPileHasAvailable()) { /* 0x42C740 */
         job = MovingOf(settler).task->record.frames;
         frames = job;
-        ORIG_42BB50(manager, job);
+        reinterpret_cast<game::roles::buildings::CBuildingSiteRole *>(manager)->AddWork(job);
         return;
     }
     ReleaseVirtual(settler, -1);

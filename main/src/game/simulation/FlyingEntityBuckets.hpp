@@ -25,6 +25,12 @@ public:
        Returns the id of the nearest object, or 0 when the bucket is empty or no object is taken. */
     int FindNearest(int owner, int sub, int x, int y, unsigned mask);
 
+    /* 0x46F3F0 (thiscall: this is the list; three stack arguments: owner, sub, id; ret 0xC): links the object id at the head of
+       the bucket owner + 2 * sub: its previous id (word +0x28) becomes 0, the old head's previous id becomes id (when there was a
+       head), its next id (word +0x2A) becomes the old head, and the head becomes id. The count is not changed here. The original's
+       eax at the ret is the old head; the callers (the savegame load and Spawn) read no value. */
+    void Insert(int owner, int sub, uint32_t id);
+
     /* 0x46F440 (thiscall: this is the list; three stack arguments: owner, sub, id; ret 0xC): unlinks the object id from the
        bucket owner + 2 * sub. Its previous id (word +0x28) is joined to its next id (word +0x2A); when it was the head, the
        head becomes the next id. Both of its links are then cleared. The count is not changed here (0x46F540). The id is not
@@ -42,8 +48,8 @@ public:
 
     /* 0x46F280 (thiscall: this is the list; five stack arguments: kind, lo, hi, owner, flag; ret 0x14; returns al). A new id comes from
        CObjectList::AllocId first, also when the kind is not 1 (then false is returned). For kind 1: a 0x94-byte block is allocated
-       (operator new) and built by 0x46F6C0 (thiscall, four arguments: id, lo, hi, owner; ret 0x10; not rebuilt) when the allocation
-       succeeds. Then the id goes to unknown0, is inserted into the bucket owner + 2 by 0x46F3F0 (thiscall; not rebuilt), the bucket's count
+       (operator new) and built by CManakopter::Construct (0x46F6C0, thiscall, four arguments: id, lo, hi, owner; ret 0x10) when the allocation
+       succeeds. Then the id goes to unknown0, is inserted into the bucket owner + 2 by Insert (0x46F3F0), the bucket's count
        goes up by one, and when flag is nonzero the AI manager (the pointer at 0x65F01C) gets its virtual slot 11 with (0x14, owner, id, 0).
        Returns true. The EH frame of the original only frees the block when the constructor throws; it is not reproduced. The name is a guess. */
     bool Spawn(int kind, uint32_t lo, uint32_t hi, int owner, uint8_t flag);
@@ -55,6 +61,8 @@ public:
 /* the hook entry: thiscall, the list in ecx, five stack arguments (ret 0x14) */
 int CC_THISCALL S4R_FlyingEntityBuckets_FindNearest(game::simulation::FlyingEntityBuckets *self, int owner, int sub, int x, int y,
                                                     unsigned mask);
+/* the hook entry of Insert: thiscall, the list in ecx, three stack arguments (ret 0xC; 0x46F3F0) */
+void CC_THISCALL S4R_FlyingEntityBuckets_Insert(game::simulation::FlyingEntityBuckets *self, int owner, int sub, uint32_t id);
 /* the hook entry of Remove: thiscall, the list in ecx, three stack arguments (ret 0xC; 0x46F440) */
 void CC_THISCALL S4R_FlyingEntityBuckets_Remove(game::simulation::FlyingEntityBuckets *self, int owner, int sub, uint32_t id);
 /* the hook entry of RemoveCounted: thiscall, the list in ecx, one stack argument (ret 4; 0x46F540) */

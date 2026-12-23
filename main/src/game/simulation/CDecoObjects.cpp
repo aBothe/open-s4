@@ -19,6 +19,8 @@
 #include "game/objects/ObjectBase.hpp"
 #include "game/objects/ObjectKind.hpp"
 #include "game/map/Landscape.hpp"
+#include "game/map/CTiling.hpp"
+#include "game/CGameType.hpp"
 
 void CC_CDECL S4R_CDecoObjects_FreeBlock(void *block) { game::simulation::CDecoObjects::FreeBlock(block); }
 void *CC_CDECL S4R_CDecoObjects_AllocBlock(int size) { return game::simulation::CDecoObjects::AllocBlock(size); }
@@ -75,8 +77,8 @@ uint32_t game::simulation::CDecoObjects::MarkCell(int x, int y, int value, int a
     /* 0x0040EFD0 (thiscall, seven stack arguments: x, y, value, a4, a5, 0, 0; ret 0x1C; not rebuilt) */
     const uint32_t result = reinterpret_cast<uint32_t (CC_THISCALL *)(CDecoObjects *, int, int, int, int, int, int, int)>(0x0040EFD0)(
         this, x, y, value, a4, a5, 0, 0);
-    /* 0x0040EB20 (thiscall, four stack arguments: x, y, value, 0; ret 0x10; not rebuilt) */
-    reinterpret_cast<void (CC_THISCALL *)(CDecoObjects *, int, int, int, int)>(0x0040EB20)(this, x, y, value, 0);
+    /* 0x0040EB20: MarkKindCells (x, y, value, 0) */
+    MarkKindCells(x, y, static_cast<uint32_t>(value), 0);
     return result;
 }
 
@@ -97,8 +99,8 @@ void game::simulation::CDecoObjects::RemoveObject(int id)
     const int x = obj->pos.X();
     const int y = obj->pos.Y();
     const int word0C = obj->type;
-    /* 0x40ECA0 (thiscall, four arguments: x, y, word0C, a zero; ret 0x10): not rebuilt */
-    reinterpret_cast<void (CC_THISCALL *)(CDecoObjects *, int, int, int, int)>(0x0040ECA0)(this, x, y, word0C, 0);
+    /* 0x40ECA0: ClearKindCells (x, y, word0C, 0) */
+    ClearKindCells(x, y, static_cast<uint32_t>(word0C), 0);
     game::simulation::CObjectList::Instance().Delete(id);
 }
 
@@ -157,4 +159,226 @@ void CC_THISCALL S4R_CDecoObjects_ReadKindRecord(game::simulation::CDecoObjects 
 {
     self->ReadKindRecord(kind, flag, endA, endB);
     S4R_NO_TAIL_JUMP();
+}
+
+namespace {
+
+/* The ring tables of the game: the offset pairs at 0x66E6EC (dx at +4k, dy at +4k+1, signed bytes) and the 16-bit range words
+   at 0x66E5BC (one per index, 4-byte stride). Both are read by 0x40E730, 0x40EB20 and 0x40ECA0 in the same way. */
+constexpr uintptr_t kRingOffsets = 0x0066E6EC;
+constexpr uintptr_t kRangeWords = 0x0066E5BC;
+/* the full ring of the pile walks: 100 entries (0x66E6EC up to 0x66E87C) */
+constexpr uint32_t kFullRingCount = 100;
+
+int32_t RingDx(uint32_t k) { return *reinterpret_cast<const int8_t *>(kRingOffsets + 4u * k); }
+int32_t RingDy(uint32_t k) { return *reinterpret_cast<const int8_t *>(kRingOffsets + 4u * k + 1u); }
+uint32_t RangeWord(uint32_t index) { return *reinterpret_cast<const uint16_t *>(kRangeWords + 4u * index); }
+
+/* the map width (0x6829A8), the cell flag bytes (0x681CF0), the word table of 0x6829A4 and the word table of 0x681E08 */
+int32_t MapWidth() { return GAME_VAR(int32_t, 0x006829A8); }
+uint8_t *CellFlags() { return GAME_VAR(uint8_t *, 0x00681CF0); }
+uint16_t *WordTable6829A4() { return GAME_VAR(uint16_t *, 0x006829A4); }
+uint16_t *WordTable681E08() { return GAME_VAR(uint16_t *, 0x00681E08); }
+
+/* the flag byte of the cell (x, y) at W * y + x (no test of the bounds, as the original) */
+uint8_t *FlagAt(int32_t x, int32_t y)
+{
+    return CellFlags() + (static_cast<uint32_t>(MapWidth()) * static_cast<uint32_t>(y) + static_cast<uint32_t>(x));
+}
+
+/* the cell (x, y) is inside the map: both coordinates are below W as unsigned values */
+bool InMap(int32_t x, int32_t y)
+{
+    const uint32_t width = static_cast<uint32_t>(MapWidth());
+    return static_cast<uint32_t>(x) < width && static_cast<uint32_t>(y) < width;
+}
+
+/* the flag bits of the cell (x, y) are set (set) or cleared (not set) */
+void ApplyCellBit(int32_t x, int32_t y, uint8_t bit, bool set)
+{
+    uint8_t *cell = FlagAt(x, y);
+    *cell = set ? static_cast<uint8_t>(*cell | bit) : static_cast<uint8_t>(*cell & ~bit);
+}
+
+/* the tiling object (the pointer at 0x5F916C, read on every call) gets its virtual slot with (x, y): thiscall, ret 8.
+   The slots are CTiling::ExcludeCellRing (3), SetCellBit9 (4), ClearExcludedCellRing (5) and ClearCellBit9 (6). */
+void CallTilingCell(uint32_t slot, int32_t x, int32_t y)
+{
+    game::map::CTiling *tiling = game::map::CTiling::Current();
+    typedef void (CC_THISCALL *Fn)(game::map::CTiling *, int32_t, int32_t);
+    reinterpret_cast<Fn>(VFUNC(tiling, slot))(tiling, x, y);
+}
+
+/* the shared body of MarkKindCells (set, ring slot 3, pile slot 4) and ClearKindCells (clear, ring slot 5, pile slot 6) */
+void UpdateKindCells(game::simulation::CDecoObjects *self, int32_t x, int32_t y, uint32_t kind, uint32_t a4, bool set,
+                     uint32_t ringSlot, uint32_t pileSlot)
+{
+    uint8_t flag = 0;
+    uint32_t endA = 0;
+    uint32_t endB = 0;
+    self->ReadKindRecord(kind, &flag, &endA, &endB);
+    const bool withPile = static_cast<uint8_t>(a4) != 0;
+
+    if (flag != 0) {
+        ApplyCellBit(x, y, 0x02, set);
+        ApplyCellBit(x, y, 0x40, set);
+    } else {
+        /* the first 'count' ring offsets (count = the range word of endA): the virtual ring call, then bit 0x40 */
+        const uint32_t count = RangeWord(endA);
+        for (uint32_t k = 0; k < count; ++k) {
+            const int32_t nx = x + RingDx(k);
+            const int32_t ny = y + RingDy(k);
+            CallTilingCell(ringSlot, nx, ny);
+            ApplyCellBit(nx, ny, 0x40, set);
+            if (withPile)
+                CallTilingCell(pileSlot, nx, ny);
+        }
+    }
+
+    /* the offsets from the range word of endA up to the one of endB: bit 0x40 only */
+    const uint32_t start = RangeWord(endA);
+    const uint32_t end = RangeWord(endB);
+    for (uint32_t i = start; i < end; ++i)
+        ApplyCellBit(x + RingDx(i), y + RingDy(i), 0x40, set);
+
+    if (withPile) {
+        for (uint32_t k = 0; k < kFullRingCount; ++k)
+            CallTilingCell(pileSlot, x + RingDx(k), y + RingDy(k));
+    }
+}
+
+/* one draw of the game's random generator (CGameType at 0xA326C0, its CRandom at +0x2C): returns the new seed */
+uint32_t DrawSeed() { return game::CGameType::Current()->random.Step(); }
+
+} /* namespace */
+
+/* 0x40EE20 (stdcall, three arguments: kind, a, b; ret 0xC; ecx is not read). Kinds 0 to 7 come from the jump table at 0x40EFA8:
+   0 -> 0xA2, 1 -> 0xD3, 2 -> (see below), 3 -> 0xD1 or 0xD2, 4 -> 0xD4, 0xD5 or 0xD6, 5 -> 0xD8, 6 -> 0xD9, 7 -> 0xFF; any other
+   kind gives 0. Kind 2: a == 2 gives 0xB or 0xD plus the bit 16 of a draw (0xB when (b & 0xF0) is 0x40); a == 4 gives 0xB the same
+   way when (b & 0xF0) is 0x40, else 0xF or 0x11 plus the bit 0 of the draw's upper word (0xF when the word's bits 1 and 2 are set);
+   other a give 9 plus the bit 16 of a draw. A draw is one step of the random generator (counter up, seed = seed * 0x6C078965 + 1). */
+uint32_t game::simulation::CDecoObjects::ChooseCode(uint32_t kind, uint32_t a, uint32_t b)
+{
+    switch (kind) {
+    case 0:
+        return 0xA2;
+    case 1:
+        return 0xD3;
+    case 2: {
+        if (a == 2)
+            return ((b & 0xF0) == 0x40 ? 0xBu : 0xDu) + ((DrawSeed() >> 16) & 1);
+        if (a == 4) {
+            if ((b & 0xF0) == 0x40)
+                return 0xB + ((DrawSeed() >> 16) & 1);
+            const uint32_t v = DrawSeed() >> 16;
+            return ((v & 6) != 0 ? 0xFu : 0x11u) + (v & 1);
+        }
+        return 9 + ((DrawSeed() >> 16) & 1);
+    }
+    case 3:
+        return (DrawSeed() & 0xFFFF0000u) < 0x80000000u ? 0xD1 : 0xD2;
+    case 4: {
+        const uint32_t v = DrawSeed() >> 16;
+        if (v < 0x4CCC)
+            return 0xD4;
+        return v < 0xB333 ? 0xD5 : 0xD6;
+    }
+    case 5:
+        return 0xD8;
+    case 6:
+        return 0xD9;
+    case 7:
+        return 0xFF;
+    default:
+        return 0;
+    }
+}
+
+uint32_t CC_STDCALL S4R_CDecoObjects_ChooseCode(uint32_t kind, uint32_t a, uint32_t b)
+{
+    const uint32_t result = game::simulation::CDecoObjects::ChooseCode(kind, a, b);
+    S4R_NO_TAIL_JUMP();
+    return result;
+}
+
+/* 0x40EB20 (thiscall, four stack arguments: x, y, kind, a4; ret 0x10). The kind record gives the flag and the two range words;
+   see UpdateKindCells (ring: slot 3 and the bit 0x40, pile: slot 4). Its eax is not read by any caller. */
+void game::simulation::CDecoObjects::MarkKindCells(int32_t x, int32_t y, uint32_t kind, uint32_t a4)
+{
+    UpdateKindCells(this, x, y, kind, a4, true, 3, 4);
+}
+
+void CC_THISCALL S4R_CDecoObjects_MarkKindCells(game::simulation::CDecoObjects *self, int32_t x, int32_t y, uint32_t kind, uint32_t a4)
+{
+    self->MarkKindCells(x, y, kind, a4);
+    S4R_NO_TAIL_JUMP();
+}
+
+/* 0x40ECA0 (thiscall, four stack arguments: x, y, kind, a4; ret 0x10): the inverse of MarkKindCells (ring: slot 5 and the bit 0x40
+   cleared, pile: slot 6). Its eax is not read by any caller. */
+void game::simulation::CDecoObjects::ClearKindCells(int32_t x, int32_t y, uint32_t kind, uint32_t a4)
+{
+    UpdateKindCells(this, x, y, kind, a4, false, 5, 6);
+}
+
+void CC_THISCALL S4R_CDecoObjects_ClearKindCells(game::simulation::CDecoObjects *self, int32_t x, int32_t y, uint32_t kind, uint32_t a4)
+{
+    self->ClearKindCells(x, y, kind, a4);
+    S4R_NO_TAIL_JUMP();
+}
+
+/* 0x40E730 (thiscall, five stack arguments: x, y, kind, a4, a5; ret 0x14). The cell and the ring must be inside the map with no
+   blocking flag (0x7B). With a4 == 0 the cell's word of 0x6829A4 must be zero too. The record's flag 0 gives the first ring
+   (count = the range word of endA): each cell needs a zero word of 0x681E08 and no blocking flag. The second walk runs from the
+   range word of endA to the range word of endB + a5 with the blocking flag test only. The original writes the record's flag byte
+   into the a4 slot of its stack; nothing reads a4 after that, so a local is used. */
+bool game::simulation::CDecoObjects::TestKindCells(int32_t x, int32_t y, uint32_t kind, uint32_t a4, uint32_t a5)
+{
+    if (!InMap(x, y))
+        return false;
+    const uint32_t index = static_cast<uint32_t>(MapWidth()) * static_cast<uint32_t>(y) + static_cast<uint32_t>(x);
+    if (CellFlags()[index] & 0x7B)
+        return false;
+    if (static_cast<uint8_t>(a4) == 0 && WordTable6829A4()[index] != 0)
+        return false;
+
+    uint8_t flag = 0;
+    uint32_t endA = 0;
+    uint32_t endB = 0;
+    ReadKindRecord(kind, &flag, &endA, &endB);
+
+    if (flag == 0) {
+        const uint32_t count = RangeWord(endA);
+        for (uint32_t k = 0; k < count; ++k) {
+            const int32_t nx = x + RingDx(k);
+            const int32_t ny = y + RingDy(k);
+            if (!InMap(nx, ny))
+                return false;
+            const uint32_t cell = static_cast<uint32_t>(MapWidth()) * static_cast<uint32_t>(ny) + static_cast<uint32_t>(nx);
+            if (WordTable681E08()[cell] != 0)
+                return false;
+            if (CellFlags()[cell] & 0x7B)
+                return false;
+        }
+    }
+
+    const uint32_t start = RangeWord(endA);
+    const uint32_t end = RangeWord(endB + a5);
+    for (uint32_t i = start; i < end; ++i) {
+        const int32_t nx = x + RingDx(i);
+        const int32_t ny = y + RingDy(i);
+        if (!InMap(nx, ny))
+            return false;
+        const uint32_t cell = static_cast<uint32_t>(MapWidth()) * static_cast<uint32_t>(ny) + static_cast<uint32_t>(nx);
+        if (CellFlags()[cell] & 0x7B)
+            return false;
+    }
+    return true;
+}
+
+bool CC_THISCALL S4R_CDecoObjects_TestKindCells(game::simulation::CDecoObjects *self, int32_t x, int32_t y, uint32_t kind, uint32_t a4, uint32_t a5)
+{
+    const bool result = self->TestKindCells(x, y, kind, a4, a5);
+    S4R_NO_TAIL_JUMP();
+    return result;
 }

@@ -81,6 +81,13 @@ public:
        (slot 14) calls it. The settler's owner comes from the byte; the comparison is the original's (not checked further). */
     static bool CellOfOwnerTeam(game::simulation::ObjectBase *settler, game::map::MapPosition pos);
 
+    /* 0x45E4F0 (thiscall, one argument: the settler; ret 4; returns bool): the carry walk check. Scans the 80 ring offsets
+       (dx at 0x66E6EC + 4k, dy at 0x66E6ED + 4k, signed) around the settler's cell. A cell inside the map whose tile owner is
+       the settler's player, or not an ally of it, holds a pile of the settler's kind (ObjectKind::Pile; with the same owner the
+       pile's roleType must be 3) without ObjectFlags::Marked, and the pile has HasAvailable(1, HexDistance from the settler).
+       That pile takes the settler's id (AddEntry(id, 1, 2)), the role's targetPos becomes the cell, and the result is true. */
+    bool FindCarryCell(game::simulation::ObjectBase *settler);
+
     /* 0x45DC10 (slot 5, thiscall, one argument: the settler; ret 4): creates the thief task object of the settler's kind
        (0x5257F0 with (0, kind)) and calls its slot 2 with (-1, 0). Returns the object. */
     void *CreateTask(game::simulation::ObjectBase *settler);
@@ -143,6 +150,7 @@ uint32_t CC_THISCALL S4R_CThiefRole_Slot0Value(game::roles::settlers::CThiefRole
 game::roles::settlers::CThiefRole *CC_THISCALL S4R_CThiefRole_ScalarDelete(game::roles::settlers::CThiefRole *self, unsigned flags);
 void CC_THISCALL S4R_CThiefRole_DtorBody(game::roles::settlers::CThiefRole *self); /* 0x45D8A0 */
 void *CC_THISCALL S4R_CThiefRole_CreateTask(game::roles::settlers::CThiefRole *self, game::simulation::ObjectBase *settler);
+bool CC_THISCALL S4R_CThiefRole_FindCarryCell(game::roles::settlers::CThiefRole *self, game::simulation::ObjectBase *settler); /* 0x45E4F0 (ret 4) */
 void CC_THISCALL S4R_CThiefRole_Assign(game::roles::settlers::CThiefRole *self, game::roles::RoleEvent *ev);
 void CC_THISCALL S4R_CThiefRole_QueueStep(game::roles::settlers::CThiefRole *self, game::simulation::ObjectBase *settler);
 void CC_THISCALL S4R_CThiefRole_LogicStep(game::roles::settlers::CThiefRole *self, game::simulation::ObjectBase *settler);

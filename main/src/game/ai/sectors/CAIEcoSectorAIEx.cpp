@@ -16,6 +16,7 @@
 #include "game/ai/sectors/CAIEcoSectorAIEx.hpp"
 #include "game/ai/AIConstants.hpp"
 #include "game/ecosector/CEcoSectorManager.hpp"
+#include "game/ecosector/CEcoManager.hpp"
 #include "game/ecosector/CEcoSector.hpp"
 #include "util/CTraceRing.hpp"
 
@@ -110,7 +111,7 @@ void CAIEcoSectorAIEx::Execute()
 CAIEcoSectorAIEx *CAIEcoSectorAIEx::Construct(CAINormalSectorAI *parent, uint32_t sectorId)
 {
     vptr = 0x005F6114u;
-    reinterpret_cast<void (CC_THISCALL *)(void *)>(0x00509C10u)(reinterpret_cast<char *>(this) + 0x10);
+    queue.Construct();
     vptr = 0x005F6108u;
     sector = static_cast<int32_t>(sectorId);
     serial = static_cast<int32_t>(game::ecosector::CEcoSectorManager::SectorSerial(sectorId));
@@ -120,11 +121,8 @@ CAIEcoSectorAIEx *CAIEcoSectorAIEx::Construct(CAINormalSectorAI *parent, uint32_
         table->SetByte384(0);
 
     tick = GAME_VAR(uint32_t, 0x007D8950u);
-    /* 0x4F7410 is thiscall with three stack arguments (sector id, parent, the item vector); its ecx is saved and overwritten, so
-       the tick is passed as ecx only to keep the registers the original had */
-    ownedA = reinterpret_cast<void *(CC_THISCALL *)(void *, uint32_t, void *, void *)>(0x004F7410u)(
-        reinterpret_cast<void *>(static_cast<uintptr_t>(tick)), sectorId, static_cast<void *>(parent),
-        reinterpret_cast<char *>(this) + 0x10);
+    /* 0x4F7410: CEcoManager::Create (three stack arguments: the sector id, the parent, the item queue; the callee does not read ecx) */
+    ownedA = game::ecosector::CEcoManager::Create(sectorId, static_cast<void *>(parent), &queue);
     /* IAIEcoSectorAI::CreateEcoSectorAI from EconomyAI.dll (the import slot 0x5C1084, stdcall, one argument) */
     ownedB = reinterpret_cast<void *(CC_STDCALL *)(void *)>(GAME_VAR(void *, 0x005C1084u))(ownedA);
 
@@ -170,12 +168,12 @@ void CAIEcoSectorAIEx::DtorBody()
         reinterpret_cast<void (CC_THISCALL *)(void *, int32_t)>(vtable[1])(object, 1);
         ownedA = nullptr;
     }
-    listEnd = listBegin;
-    unk14 = 0;
-    game_delete(listBegin);
-    listBegin = nullptr;
-    listEnd = nullptr;
-    listCap = nullptr;
+    queue.items.last = queue.items.first;
+    queue.head = 0;
+    game_delete(queue.items.first);
+    queue.items.first = nullptr;
+    queue.items.last = nullptr;
+    queue.items.end = nullptr;
 }
 
 } /* namespace game::ai::sectors */

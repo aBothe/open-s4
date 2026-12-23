@@ -77,6 +77,11 @@ public:
        for the pair, the key is not yet a child after PruneChildren, the sector of the key is this object's sector number
        (kSectorNumber) and OwnsSectorStrongly holds. Then the child made by 0x507D00 (CAIEcoSectorAIEx::Create) is appended. */
     void AddChild(uint32_t key, uint32_t value);
+    /* 0x510E90 (thiscall, three stack arguments: the node, value, count; ret 0xC; defined in CAINormalSectorAI_GiveTarget.cpp):
+       gives a squad node its target. The node's virtual slot 4 is read for the keys 2, 3, 4 and 5; the counts at +0xC of the
+       objects at this+0x28, +0x2C, +0x30 and +0x34 are read after those; Assign (0x510D90) runs for the node with keys 2 and 3 and with
+       key 4, and the picker 0x510CD0 (not rebuilt) runs with key 5. The owner's list fields are not named yet. */
+    void GiveNodeTarget(void *node, uint32_t value, uint32_t count);
 
     /* the offsets of the embedded sub-objects (each one's first dword is its vtable pointer): group 1 (Load through vtable
        slot 0, Save through slot 1) and group 2 (Load through slot 3, Save through slot 4) */
@@ -215,6 +220,7 @@ bool CC_THISCALL S4R_CAINormalSectorAI_OwnsSectorStrongly(game::ai::sectors::CAI
 void CC_THISCALL S4R_CAINormalSectorAI_AddChild(game::ai::sectors::CAINormalSectorAI *self, uint32_t key, uint32_t value); /* 0x513B00 (thiscall, ret 8) */
 bool CC_THISCALL S4R_CAINormalSectorAI_HasChild(game::ai::sectors::CAINormalSectorAI *self, uint32_t key); /* 0x513970 (thiscall, ret 4) */
 void CC_THISCALL S4R_CAINormalSectorAI_PruneChildren(game::ai::sectors::CAINormalSectorAI *self); /* 0x513A80 (thiscall, ret 0) */
+void CC_THISCALL S4R_CAINormalSectorAI_GiveNodeTarget(game::ai::sectors::CAINormalSectorAI *self, void *node, uint32_t value, uint32_t count); /* 0x510E90 (thiscall, ret 0xC) */
 bool CC_THISCALL S4R_CAINormalSectorAI_ChildRecord_PairIsValid(const game::ai::sectors::CAINormalSectorAI::ChildRecord *self); /* 0x507E10 (thiscall, ret 0) */
 bool CC_THISCALL S4R_CAINormalSectorAI_Slot10(game::ai::sectors::CAINormalSectorAI *self, const uint32_t *record);         /* 0x5136E0 (slot 10, ret 4) */
 game::ai::sectors::CAINormalSectorAI *CC_CDECL S4R_CAINormalSectorAI_Create(void *secondary, uint32_t flag); /* 0x510330 (cdecl, ret 0) */

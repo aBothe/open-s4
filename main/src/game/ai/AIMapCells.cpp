@@ -113,11 +113,78 @@ int32_t MapCellDistance(int32_t a, int32_t b)
     return absA < absB ? absB : absA;
 }
 
+/* 0x51DD10 (cdecl, three stack arguments: player, x, y; ret 0; the result is eax). Steps of the original, in order:
+ *   1. the owner of the cell (table A's record, low nibble) is the player: 0.
+ *   2. the tile at (x >> 4, y >> 4) (2 bytes per tile at 0x832828: byte 0 and byte 1) has no bit of the player in byte 1: -1.
+ *   3. byte 0 has no bit of the player and (x & 15) and (y & 15) are both in 4..11: -1.
+ *   4. when x - 4 and y - 4 are both below W - 8 (unsigned): for six offsets D (dwords at 0x681E20..0x681E34), a cell
+ *      index + k * D for k = 1..4 owned by the player: 1; else -1.
+ *   5. otherwise, for six pairs (dx, dy) at 0x5F7F68 + 8 * i: the cells (x + k dx, y + k dy), k = 1..4, while both
+ *      coordinates stay below W (unsigned; a step off the map ends the pair); owned by the player: 1; else -1.
+ * The owner test of step 4 and 5 reads table A and the record like step 1. The shift count of the player bit is the low
+ * 5 bits (x86 shl), and only its low byte is tested. The SEH frame of the original does not exist here (no calls). */
+int32_t PlayerCellCheck(uint32_t player, uint32_t x, uint32_t y)
+{
+    const uint32_t width = MapWidthCells();
+    const uint32_t index = y * width + x;
+    if (::game::map::TileRecord::At(TableAWord(game::map::CellIndex(index))).OwningPlayer() == player)
+        return 0;
+
+    /* the player's bit of the tile bytes: (1 << player) >> 1, low byte only */
+    const uint8_t bit = static_cast<uint8_t>((1u << (player & 31u)) >> 1);
+    const uint8_t *tiles = reinterpret_cast<const uint8_t *>(0x00832828u);
+    const uint32_t tile = (static_cast<uint32_t>(static_cast<int32_t>(y) >> 4) << 6)
+                          + static_cast<uint32_t>(static_cast<int32_t>(x) >> 4);
+    const uint32_t tileOffset = tile * 2u;
+    if ((tiles[tileOffset + 1u] & bit) == 0)
+        return -1;
+    if ((tiles[tileOffset] & bit) == 0) {
+        const bool inX = ((x & 0xFu) - 4u) < 8u;
+        const bool inY = ((y & 0xFu) - 4u) < 8u;
+        if (inX && inY)
+            return -1;
+    }
+
+    const uint32_t bound = width - 8u;
+    if ((x - 4u) < bound && (y - 4u) < bound) {
+        for (uint32_t k = 0; k < 6u; ++k) {
+            const uint32_t d = *reinterpret_cast<const uint32_t *>(0x00681E20u + 4u * k);
+            for (uint32_t step = 1u; step <= 4u; ++step) {
+                const uint32_t cell = index + step * d;
+                if (::game::map::TileRecord::At(TableAWord(game::map::CellIndex(cell))).OwningPlayer() == player)
+                    return 1;
+            }
+        }
+        return -1;
+    }
+
+    for (uint32_t k = 0; k < 6u; ++k) {
+        const uint32_t base = 0x005F7F68u + 8u * k;
+        const uint32_t dx = *reinterpret_cast<const uint32_t *>(base);
+        const uint32_t dy = *reinterpret_cast<const uint32_t *>(base + 4u);
+        for (uint32_t step = 1u; step <= 4u; ++step) {
+            const uint32_t cx = x + step * dx;
+            const uint32_t cy = y + step * dy;
+            if (cx >= width || cy >= width)
+                break;
+            const uint32_t cell = cy * width + cx;
+            if (::game::map::TileRecord::At(TableAWord(game::map::CellIndex(cell))).OwningPlayer() == player)
+                return 1;
+        }
+    }
+    return -1;
+}
+
 } /* namespace game::ai */
 
 int32_t CC_CDECL S4R_AIMapCell_Distance_5080A0(int32_t a, int32_t b)
 {
     return game::ai::MapCellDistance(a, b);
+}
+
+int32_t CC_CDECL S4R_AIMapCell_PlayerCellCheck_51DD10(uint32_t player, uint32_t x, uint32_t y)
+{
+    return game::ai::PlayerCellCheck(player, x, y);
 }
 
 uint32_t CC_CDECL S4R_AIMapCell_RecordLow(uint32_t cell)

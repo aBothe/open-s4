@@ -65,13 +65,27 @@ public:
     /* 0x4F70C0 (cdecl, no arguments; ret 0): clears the singleton pointer (0x7D27FC); the object is not freed here */
     static void ClearSingleton();
     /* 0x4F70A0 (thiscall, no arguments; ret 0; returns this in eax): the constructor on a block. It stores this in the singleton
-       slot (0x7D27FC), then runs the three table initialisers 0x4F7220, 0x4F7280 and 0x4F7330 (thiscall, not rebuilt, called by
-       address). */
+       slot (0x7D27FC), then runs the three table initialisers InitEntryTable, InitWordCounts and InitByteTableB5A. */
     CEcoManager *Construct();
+    /* 0x4F7220 (thiscall, no arguments; ret 0): the 5-byte entries of the table (TableEntry) for the rows 0 to 4 and the columns 1 to 82:
+       entry (column, row) gets the five bytes at 0x68D334 + 0x350 * (column - 1 + 83 * row) of the exe's constant data. */
+    void InitEntryTable();
+    /* 0x4F7280 (thiscall, no arguments; ret 0): for the rows 0 to 4 and the columns 1 to 82, the word at +0x81C + 2 * (column + 83 * row)
+       gets the number of set bits of the dwords between the two pointers stored at 0x68D5D8 + 0x350 * (column - 1 + 83 * row) - 4 (begin)
+       and at that address (end). */
+    void InitWordCounts();
+    /* 0x4F7330 (thiscall, no arguments; ret 0): for the rows 0 to 4 and the columns 1 to 82, three bytes are copied from the record at
+       0x68D302 + 0x350 * (column - 1 + 83 * row): its byte 1 goes to +0xB5A + (column + 83 * row) (TableByteB5A), its byte 0 to
+       +0xCF9 + (column + 83 * row) and its byte 2 to +0xE98 + (column + 83 * row). */
+    void InitByteTableB5A();
     /* 0x4F70D0 (cdecl, no arguments; ret 0): the singleton, created when the pointer is null (operator new of 0x1038 bytes, then the
        constructor 0x4F70A0 (Construct), which stores the singleton itself); returns the pointer at 0x7D27FC. The SEH frame that guards the
        constructor is not reproduced: it only frees the block when the constructor throws. */
     static CEcoManager *Singleton();
+    /* 0x4F7410 (stdcall, three stack arguments: the sector id, the parent (an opaque pointer), the item vector; ret 0xC; the callee does
+       not read ecx): operator new of 0x3FE60 bytes, then the constructor 0x4F7480 (thiscall, the block as this, the same three
+       arguments; not rebuilt). Returns the constructed block, or null when the allocation fails. Used by CAIEcoSectorAIEx::Construct. */
+    static CEcoManager *Create(uint32_t sectorId, void *parent, void *items);
     /* 0x4FAEE0 (cdecl, no arguments; ret 0): the live count goes down by one; the new count is returned (eax) */
     static uint32_t DecrementLiveCount();
     static bool Slot9(void *object, uint32_t player, uint32_t x, uint32_t y);                     /* 0x4F85F0 (slot 9, ret 0x10) */
@@ -253,8 +267,12 @@ int32_t CC_THISCALL S4R_EntryLookup49BEB0(uint8_t *self, uint32_t key); /* 0x49B
 uint8_t *CC_THISCALL S4R_CEcoManager_TableEntry(game::ecosector::CEcoManager *self, uint32_t row, uint32_t column); /* 0x4F7130 (ret 8, not a vtable slot) */
 uint32_t CC_THISCALL S4R_CEcoManager_TableByteB5A(game::ecosector::CEcoManager *self, int32_t row, uint32_t column); /* 0x4F7190 (ret 8, not a vtable slot) */
 game::ecosector::CEcoManager *CC_THISCALL S4R_CEcoManager_Construct(game::ecosector::CEcoManager *self); /* 0x4F70A0 (thiscall, ret 0; returns self) */
+void CC_THISCALL S4R_CEcoManager_InitEntryTable(game::ecosector::CEcoManager *self); /* 0x4F7220 (thiscall, ret 0) */
+void CC_THISCALL S4R_CEcoManager_InitWordCounts(game::ecosector::CEcoManager *self); /* 0x4F7280 (thiscall, ret 0) */
+void CC_THISCALL S4R_CEcoManager_InitByteTableB5A(game::ecosector::CEcoManager *self); /* 0x4F7330 (thiscall, ret 0) */
 void CC_CDECL S4R_CEcoManager_ClearSingleton(); /* 0x4F70C0 (cdecl, ret 0) */
 game::ecosector::CEcoManager *CC_CDECL S4R_CEcoManager_Singleton(); /* 0x4F70D0 (cdecl, ret 0) */
+game::ecosector::CEcoManager *CC_STDCALL S4R_CEcoManager_Create(uint32_t sectorId, void *parent, void *items); /* 0x4F7410 (stdcall, ret 0xC) */
 uint32_t CC_CDECL S4R_CEcoManager_DecrementLiveCount(); /* 0x4FAEE0 (cdecl, ret 0) */
 uint32_t CC_THISCALL S4R_CEcoManager_Slot2(game::ecosector::CEcoManager *self, void *object, uint32_t player, uint32_t x, uint32_t y); /* 0x4F7860 (slot 2, ret 0x10) */
 uint32_t CC_THISCALL S4R_CEcoManager_Slot3(game::ecosector::CEcoManager *self, void *object, uint32_t player); /* 0x4F77B0 (slot 3, ret 8) */

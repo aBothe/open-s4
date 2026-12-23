@@ -91,6 +91,15 @@ public:
        active becomes 3 and the building is registered for the logic update with 1. See the .cpp. */
     uint8_t CheckBuilding(game::simulation::ObjectBase *building);
 
+    /* 0x431C00 (thiscall, one argument: the building; ret 4; the result is al): the hall's search for a place for a building. It
+       returns false when the dword of the table at 0x732BC8 for the building's player is set, when none of the three counts is
+       below its global (the signed compares of CheckBuilding, inverted here), or when active is 3. Otherwise it calls the attack
+       finder (the object at 0x65FE28, slot 0; thiscall with five stack arguments: the player, the table dword 0x807724 of the player,
+       pointers to the point's x (the low word of +0x4C) and y (the high word, arithmetic), and 0; ret 0x14) and returns false when
+       that gives non-zero. Then the counts take the three globals, CheckBuilding runs (its result is not used) and the result is
+       true. The name is a guess. Callers ignore the result. */
+    bool FindPlacement(game::simulation::ObjectBase *building);
+
     /* 0x431AA0 (thiscall, one argument: the good index; ret 4): virtual slot 17. Good 7 increments counter180, good 0x14
        increments counter184; any other index prints the trace "Shaman teleported invalid good %s to ManakopterHall."
        with the good's name pair from the table 0x5C58B8 (8 bytes per good). */
@@ -135,6 +144,7 @@ uint8_t CC_THISCALL S4R_CManakopterHallRole_ReturnFalse19(game::roles::buildings
 void CC_THISCALL S4R_CManakopterHallRole_OnGoodTeleported(game::roles::buildings::CManakopterHallRole *self, int good); /* 0x431AA0 */
 void CC_THISCALL S4R_CManakopterHallRole_Setup(game::roles::buildings::CManakopterHallRole *self, game::simulation::ObjectBase *object); /* 0x431780 */
 uint8_t CC_THISCALL S4R_CManakopterHallRole_CheckBuilding(game::roles::buildings::CManakopterHallRole *self, game::simulation::ObjectBase *building); /* 0x431B90 (ret 4) */
+bool CC_THISCALL S4R_CManakopterHallRole_FindPlacement(game::roles::buildings::CManakopterHallRole *self, game::simulation::ObjectBase *building); /* 0x431C00 (ret 4) */
 void CC_THISCALL S4R_CManakopterHallRole_Step(game::roles::buildings::CManakopterHallRole *self, game::simulation::CBuilding *building); /* 0x4317F0 */
 void CC_THISCALL S4R_CManakopterHallRole_StepAndDraw(game::roles::buildings::CManakopterHallRole *self, game::simulation::CBuilding *building, game::simulation::DrawRecord *record); /* 0x431A10 */
 void CC_THISCALL S4R_CManakopterHallRole_Dump(game::roles::buildings::CManakopterHallRole *self, void *stream); /* 0x431630 */

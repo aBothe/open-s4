@@ -38,6 +38,9 @@ public:
     Items    items;        /* +0x08 */
 
     /* the functions; the hook thunks S4R_CAIEventQueue_* below call these */
+    /* 0x509C10 (thiscall, no stack arguments; ret 0; returns this): the constructor. Sets the vptr 0x5F6470, empties the vector and
+       gives it a block of 8 items (0x80 bytes). Used by CAIEcoSectorAIEx (the queue at its +0x10). */
+    CAIEventQueue *Construct();
     bool Front(Item *out, uint8_t consume);  /* 0x509D20 (slot 2, ret 0xC) */
     void Save(io::stream::CMemStream &stream);                 /* 0x50A0D0 (slot 1, ret 8) */
     void Load(io::stream::CMemStream &stream);                 /* 0x509E60 (slot 0, ret 8) */
@@ -76,6 +79,7 @@ bool CC_STDCALL S4R_CAIEventQueue_Front(game::ai::CAIEventQueue *self, game::ai:
 void CC_STDCALL S4R_CAIEventQueue_Load(game::ai::CAIEventQueue *self, io::stream::CMemStream *stream);                                         /* 0x509E60 (slot 0, ret 8) */
 void CC_STDCALL S4R_CAIEventQueue_Save(game::ai::CAIEventQueue *self, io::stream::CMemStream *stream);                                         /* 0x50A0D0 (slot 1, ret 8) */
 game::ai::CAIEventQueue::Item *CC_THISCALL S4R_CAIEventQueue_Pop(game::ai::CAIEventQueue *self, uint8_t consume);                              /* 0x509DD0 (thiscall, ret 4) */
+game::ai::CAIEventQueue *CC_THISCALL S4R_CAIEventQueue_Construct(game::ai::CAIEventQueue *self);                                                  /* 0x509C10 (thiscall, ret 0) */
 /* the vector helpers of the original's Load (stdcall, no object: the items are the arguments) */
 game::ai::CAIEventQueue::Item *CC_STDCALL S4R_CAIEventQueue_CopyItems(const game::ai::CAIEventQueue::Item *first, const game::ai::CAIEventQueue::Item *last, game::ai::CAIEventQueue::Item *dest); /* 0x50A1A0 (ret 0xC) */
 void CC_STDCALL S4R_CAIEventQueue_FillItems(game::ai::CAIEventQueue::Item *dest, uint32_t count, const game::ai::CAIEventQueue::Item *value); /* 0x50A1F0 (ret 0xC) */

@@ -42,12 +42,53 @@ CAITaskForcePriests *CAITaskForcePriests::Construct(uint32_t flagsA, int32_t sub
     return this;
 }
 
+/* 0x516AE0 (cdecl, four stack arguments: race, player, kind, flags; ret 0; returns eax). The race selects the vtable through a
+   switch: 0 Roman (0x5F7934), 1 Viking (0x5F78F8), 2 Maya (0x5F78BC), 4 Trojan (0x5F7880); 3 and the values above 4 return 0
+   without an allocation. Then operator new (0x5B0242) gives 0x64 bytes (0 gives 0), the constructor 0x516A80 runs with
+   (player, kind, flags) and the vtable is stored after it. The original's EH frame is not reproduced: it only unwinds a failed
+   constructor (no catch block). */
+uint32_t CAITaskForcePriests::CreateByRace(uint32_t race, uint32_t player, uint32_t kind, uint32_t flags)
+{
+    uint32_t vtable = 0;
+    switch (race) {
+    case 0:
+        vtable = 0x005F7934u;
+        break;
+    case 1:
+        vtable = 0x005F78F8u;
+        break;
+    case 2:
+        vtable = 0x005F78BCu;
+        break;
+    case 4:
+        vtable = 0x005F7880u;
+        break;
+    default:
+        return 0;
+    }
+    void *block = ((void *(CC_CDECL *)(uint32_t))0x005B0242u)(0x64u);
+    if (block == nullptr) {
+        return 0;
+    }
+    CAITaskForcePriests *priest = static_cast<CAITaskForcePriests *>(block);
+    priest->Construct(player, static_cast<int32_t>(kind), flags);
+    *reinterpret_cast<uint32_t *>(block) = vtable;
+    return static_cast<uint32_t>(reinterpret_cast<uintptr_t>(block));
+}
+
 } /* namespace game::ai::taskforce */
 
 /* 0x516A80 */
 game::ai::taskforce::CAITaskForcePriests *CC_THISCALL S4R_CAITaskForcePriests_Construct(game::ai::taskforce::CAITaskForcePriests *self, uint32_t flagsA, int32_t subtypeIn, uint32_t flagsB) {
     game::ai::taskforce::CAITaskForcePriests *r = self->Construct(flagsA, subtypeIn, flagsB);
     /* not a tail call: a jump at the end would hide this function's ret 0xC from tools/checkrets.py */
+    S4R_NO_TAIL_JUMP();
+    return r;
+}
+
+uint32_t CC_CDECL S4R_CAITaskForcePriests_CreateByRace_516AE0(uint32_t race, uint32_t player, uint32_t kind, uint32_t flags) {
+    const uint32_t r = game::ai::taskforce::CAITaskForcePriests::CreateByRace(race, player, kind, flags);
+    /* not a tail call: keeps the ret of this function visible to tools/checkrets.py */
     S4R_NO_TAIL_JUMP();
     return r;
 }

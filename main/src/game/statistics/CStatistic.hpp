@@ -46,6 +46,11 @@ struct CStatistic {
        the count of the (player, kind) pair (stride 0x44A, at +4), the player's total at +0x110 of the block (stride 0x1128),
        and +0x224 for kind class 0 or +0x228 for the other classes (kinds of class 1, 6, 7 and 14 count only the total). */
     void        CountEvent(int player, int kind);
+    /* 0x4B90B0 (thiscall, two stack arguments: the player and the kind; ret 8; the undo of CountEvent): the pair's count goes down
+       when above zero, the player's total at +0x110 too, then +0x224 or +0x228 by the kind class (the same switch as CountEvent,
+       read from the byte table at 0x72E0B4; class 0 takes +0x224, classes 1, 6, 7 and 14 nothing, the others and any class above
+       14 take +0x228). The original's eax at the ret is the player's block; the only caller (UncountSettler, 0x4558A0) reads no value. */
+    void        UncountEvent(int player, int kind);
     /* The four per-kind counters. Each player's block (stride 0x1128) holds a dword per kind (67 kinds, index
        kind + player * 0x44A) at a table offset and a total dword after it. Names are by table offset (the game's
        own names are unknown). */
@@ -184,6 +189,8 @@ void CC_THISCALL S4R_CStatistic_CountPlayerSlot(game::statistics::CStatistic *se
 void CC_THISCALL S4R_CStatistic_AddToSlot(game::statistics::CStatistic *self, uint32_t player, uint32_t slot, uint32_t amount); /* 0x4B8F80 (ret 0xC) */
 void CC_THISCALL S4R_CStatistic_AddToSlotTable3(game::statistics::CStatistic *self, uint32_t player, uint32_t slot, uint32_t amount); /* 0x4B9780 (ret 0xC) */
 void CC_THISCALL S4R_CStatistic_CountEvent(game::statistics::CStatistic *self, int player, int kind);
+/* the hook entry of UncountEvent: thiscall, two stack arguments (ret 8; 0x4B90B0) */
+void CC_THISCALL S4R_CStatistic_UncountEvent(game::statistics::CStatistic *self, int player, int kind);
 void CC_THISCALL S4R_CStatistic_CountKindTable1(game::statistics::CStatistic *self, int player, int kind);
 void CC_THISCALL S4R_CStatistic_CountKindTable2(game::statistics::CStatistic *self, int player, int kind);
 void CC_THISCALL S4R_CStatistic_CountKindTable3(game::statistics::CStatistic *self, int player, int kind);

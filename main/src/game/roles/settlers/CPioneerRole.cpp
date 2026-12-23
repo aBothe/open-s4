@@ -27,6 +27,9 @@
 #include "game/map/Landscape.hpp"
 #include "msvc6_stream.h"
 #include "game/map/CTiling.hpp"
+#include "game/map/TileRecord.hpp"
+#include "game/map/MapCell.hpp"
+#include "game/CPlayerManager.hpp"
 
 using game::simulation::ObjectFlags;
 
@@ -48,10 +51,6 @@ using game::simulation::CObjectList;
 #define PIONEER_EVENT_WORK   0x11   /* the work place (x, y at the event's value) */
 #define PIONEER_EVENT_GOAL   0x18   /* the goal of an object (object id at +0x0C) */
 #define PIONEER_EVENT_CALL   0x19   /* the call of the settler: the 0x455660 report and the GUI event 0x15 */
-
-/* original functions still called (their stack cleanup as in the disassembly) */
-#define ORIG_451990      ((uint8_t (CC_THISCALL *)(void *, game::simulation::ObjectBase *))0x00451990)                     /* ret 4 */
-#define ORIG_451BA0      ((uint8_t (CC_THISCALL *)(void *, int, int, game::simulation::ObjectBase *, int))0x00451BA0)     /* ret 0x10 */
 
 namespace game {
 namespace roles {
@@ -126,6 +125,92 @@ void ReleaseRolePos(CPioneerRole *self)
 
 }
 
+/* 0x451BA0 (ecx not read; stack arguments x, y, the settler, the flag; ret 0x10; bool in al). The mask of the cell flags is
+   0xB9 with the flag, else 0x99. The settler's own cell must be inside the map (unsigned compares), else false. */
+bool CPioneerRole::CellCheck(int x, int y, game::simulation::ObjectBase *settler, int flag)
+{
+    const uint8_t mask = static_cast<uint8_t>(static_cast<uint8_t>(flag) != 0 ? 0xB9 : 0x99);
+    const uint32_t width = static_cast<uint32_t>(game::map::Landscape::Get().Size());
+    const int sx = settler->pos.X();
+    const int sy = settler->pos.Y();
+    if (!(static_cast<uint32_t>(sx) < width && static_cast<uint32_t>(sy) < width))
+        return false;
+
+    const int idxA = y * static_cast<int>(width) + x;
+    const int idxB = sy * static_cast<int>(width) + sx;
+    const uint16_t tileA = game::map::Landscape::Get().TileIds()[idxA];
+    const uint16_t tileB = game::map::Landscape::Get().TileIds()[idxB];
+    if (game::map::TileRecord::At(tileA).Sector() != game::map::TileRecord::At(tileB).Sector())
+        return false;
+    if ((game::map::Landscape::Get().CellFlags()[idxA] & mask) != 0)
+        return false;
+    if (game::map::Landscape::Get().CellWords()[idxA] != 0 && static_cast<uint8_t>(flag) != 0)
+        return false;
+
+    const uint32_t owner = game::map::TileRecord::At(tileA).OwningPlayer();
+    if (owner == 0)
+        return true;
+    if (game::CPlayerManager::Team(static_cast<int>(owner)) == game::CPlayerManager::Team(static_cast<int>(settler->Player())))
+        return false;
+    return ((game::map::Landscape::Get().Cells()[idxA].word2 >> 15) & 1) != 0;
+}
+
+/* 0x451990 (thiscall, one argument: the settler; ret 4; bool in al). Scores the candidates of the 32 pairs from dword3C on.
+   QUIRK kept: a candidate outside the map makes the whole search return false at once (the original's early exit), so the
+   later pairs are not tried. The loop stops after more than 16 accepted candidates. */
+bool CPioneerRole::FindWorkCell(game::simulation::ObjectBase *settler)
+{
+    const int width = game::map::Landscape::Get().Size();
+    const uint32_t uWidth = static_cast<uint32_t>(width);
+    const int sx = settler->pos.X();
+    const int sy = settler->pos.Y();
+    const uint16_t sector0 = game::map::TileRecord::At(game::map::Landscape::Get().TileIds()[sy * width + sx]).Sector();
+    const int8_t *pairs = reinterpret_cast<const int8_t *>(0x0066E6ECu);
+
+    uint32_t bestCost = 0xFFFFFFFFu;
+    int bestX = -1;
+    int bestY = -1;
+    int accepted = 0;
+    for (int i = dword3C; i < dword3C + 0x20; ++i) {
+        const int xx = sx + pairs[4 * i];
+        const int yy = sy + pairs[4 * i + 1];
+        if (!(static_cast<uint32_t>(yy) < uWidth && static_cast<uint32_t>(xx) < uWidth))
+            return false;
+
+        const uint16_t sector = game::map::TileRecord::At(game::map::Landscape::Get().TileIds()[yy * width + xx]).Sector();
+        if (sector == sector0 && CellCheck(xx, yy, settler, 1)) {
+            ++accepted;
+            /* the cost: 3 * S + R, the squares wrap at 32 bits as the original's imul does */
+            const uint32_t c = static_cast<uint32_t>(yy - sy);
+            const uint32_t d2 = static_cast<uint32_t>(2 * (xx - sx) - (yy - sy));
+            const uint32_t sq1 = 87u * c;
+            const uint32_t sq2 = 50u * d2;
+            const uint32_t sTerm = sq1 * sq1 + sq2 * sq2;
+            const uint32_t a = static_cast<uint32_t>(yy - dword34);
+            const uint32_t b2 = static_cast<uint32_t>(2 * (xx - dword30) - (yy - dword34));
+            const uint32_t rq1 = 87u * a;
+            const uint32_t rq2 = 50u * b2;
+            const uint32_t rTerm = rq1 * rq1 + rq2 * rq2;
+            const uint32_t cost = 3u * sTerm + rTerm;
+            if (cost < bestCost) {
+                bestCost = cost;
+                bestX = xx;
+                bestY = yy;
+            }
+        }
+        if (accepted > 16)
+            break;
+    }
+
+    if (bestX == -1)
+        return false;
+    game::map::Landscape::Get().CellFlags()[bestY * width + bestX] |= 0x20;
+    targetPos = game::map::MapPosition::Pack(bestX, bestY);
+    dword38 = 0;
+    dword3C = dword3C % 6;
+    return true;
+}
+
 /* 0x4513E0 (thiscall, one argument: the settler; ret 4) */
 void CPioneerRole::LogicUpdate(game::simulation::ObjectBase *settler)
 {
@@ -162,7 +247,7 @@ void CPioneerRole::LogicUpdate(game::simulation::ObjectBase *settler)
         return;
 
     case PIONEER_STATE_CHECK:
-        if (ORIG_451990(this, settler)) {
+        if (FindWorkCell(settler)) {
             ReleaseStep(settler);
             return;
         }
@@ -194,7 +279,7 @@ void CPioneerRole::LogicUpdate(game::simulation::ObjectBase *settler)
 
     case PIONEER_STATE_FIND: {
         int p = settler->pos;   /* the settler's position (edi), not the role's */
-        if (ORIG_451BA0(this, p & 0xFFFF, p >> 16, settler, 0)) {
+        if (CellCheck(p & 0xFFFF, p >> 16, settler, 0)) {
             MovingOf(settler).action = game::EntityAction::InPlace;
             settler->RegisterForLogicUpdate((int8_t)duration);
             return;
@@ -354,6 +439,20 @@ void *CC_THISCALL S4R_CPioneerRole_Load(game::roles::settlers::CPioneerRole *sel
     self->Load(*(msvc6::IStream *)stream);
     S4R_NO_TAIL_JUMP();
     return self;
+}
+
+CC_THISCALL bool S4R_CPioneerRole_FindWorkCell(game::roles::settlers::CPioneerRole *self, game::simulation::ObjectBase *settler)
+{
+    const bool found = self->FindWorkCell(settler);
+    S4R_NO_TAIL_JUMP();   /* keeps the ret 4 of this function */
+    return found;
+}
+
+CC_THISCALL bool S4R_CPioneerRole_CellCheck(void * /* ecx, not read */, int x, int y, game::simulation::ObjectBase *settler, int flag)
+{
+    const bool ok = game::roles::settlers::CPioneerRole::CellCheck(x, y, settler, flag);
+    S4R_NO_TAIL_JUMP();   /* keeps the ret 0x10 of this function */
+    return ok;
 }
 
 CC_THISCALL void S4R_CPioneerRole_LogicUpdate(game::roles::settlers::CPioneerRole *self, game::simulation::ObjectBase *settler)
@@ -537,11 +636,60 @@ CC_THISCALL void *S4R_CPioneerRole_MakeWalker(game::roles::settlers::CPioneerRol
     return walker;
 }
 
+/* 0x450E60 (thiscall, no arguments; ret 0): the destructor body. The EH frame of the original (FuncInfo with the cleanup
+   handler 0x5B35C3 only) is not reproduced: no try block runs a throwing call, so the normal path is the whole function. The
+   steps follow the disassembly in order. The settler's object (table entry settlerId) is unregistered from the walker
+   unless its flag Held (0x8000) is set. The cell mark 0x20 at targetPos is released; the position is not cleared (the original
+   only ANDs the byte). The target object (table entry targetId, when its kind is Vehicle (2) or VehicleAlt (4)) gets its
+   vtable slot 31 (byte offset 0x7C) with the settler's id. The task list is freed node by node (next is read before the
+   node is unlinked and freed; the size goes down per node); the sentinel is freed and the list cleared. ResetBaseVtable
+   runs last (the base vtable). */
+void game::roles::settlers::CPioneerRole::Destruct()
+{
+    *reinterpret_cast<void **>(this) = reinterpret_cast<void *>(0x005C7CB0);
+
+    game::simulation::ObjectBase *settler = CObjectList::Instance()[settlerId];
+    if (settler->HasNoFlag(ObjectFlags::Held))
+        S4R_CWalking_UnregisterIfListed(reinterpret_cast<game::movement::CWalking *>(settler));
+
+    if (targetPos != 0) {
+        const int index = targetPos.Y() * game::map::Landscape::Get().Size() + targetPos.X();
+        game::map::Landscape::Get().CellFlags()[index] &= ROLE_CELL_BIT_RELEASE;
+    }
+
+    if (targetId != 0) {
+        game::simulation::ObjectBase *target = CObjectList::Instance()[targetId];
+        if (target != nullptr && (target->kind == game::simulation::ObjectKind::Vehicle || target->kind == game::simulation::ObjectKind::VehicleAlt))
+            ((void (CC_THISCALL *)(void *, unsigned))VFUNC(target, 31))(target, static_cast<unsigned>(settler->id));
+    }
+
+    game::tasks::EntityTaskNode *sentinel = queue.sentinel;
+    game::tasks::EntityTaskNode *node = sentinel->next;
+    while (node != sentinel) {
+        game::tasks::EntityTaskNode *following = node->next;
+        node->prev->next = node->next;
+        node->next->prev = node->prev;
+        CALL_OPERATOR_DELETE(node);
+        --queue.size;
+        node = following;
+    }
+    CALL_OPERATOR_DELETE(sentinel);
+    queue.sentinel = nullptr;
+    queue.size = 0;
+
+    ISelectableSettlerRole::ResetBaseVtable();
+}
+
+CC_THISCALL void S4R_CPioneerRole_Destruct(game::roles::settlers::CPioneerRole *self)
+{
+    self->Destruct();
+}
+
 /* 0x450E40 (thiscall, one argument: the flags; ret 4; returns this): virtual slot 2, the scalar deleting destructor. The body
-   0x450E60 (the original destructor, with its EH frame) is called by its address; the object is freed only with bit 0. */
+   is Destruct (0x450E60); the object is freed only with bit 0. */
 game::roles::settlers::CPioneerRole *game::roles::settlers::CPioneerRole::ScalarDeleting(unsigned flags)
 {
-    ((void (CC_THISCALL *)(void *))0x00450E60)(this);
+    Destruct();
     if ((flags & 1) != 0)
         CALL_OPERATOR_DELETE(this);
     return this;

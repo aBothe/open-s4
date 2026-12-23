@@ -13,6 +13,7 @@
 #define S4R_CAIECOSECTORAIEX_HPP
 
 #include "msvc6.h"
+#include "game/ai/CAIEventQueue.hpp"
 
 namespace game::ai::sectors {
 class CAINormalSectorAI;
@@ -25,7 +26,7 @@ public:
     /* 0x507AC0 (thiscall, two stack arguments: the parent sector and the sector id; ret 8; returns this): the constructor.
      * Sets the vptr 0x5F6114, then 0x509C10 (thiscall on this + 0x10, not rebuilt: the item vector), then the vptr 0x5F6108.
      * The sector id goes to +4 and SectorSerial (0x5097C0) to +8. When the table entry 0x7798A4[id] is not null, its
-     * SetByte384(0) runs. The AI tick (the dword at 0x7D8950) goes to +0xC. ownedA (+0x28) = 0x4F7410(id, parent, this + 0x10)
+     * SetByte384(0) runs. The AI tick (the dword at 0x7D8950) goes to +0xC. ownedA (+0x28) = CEcoManager::Create(id, parent, &queue)
      * (thiscall with the tick as ecx, which the callee does not read; ret 0xC). ownedB (+0x2C) = IAIEcoSectorAI::CreateEcoSectorAI
      * (IAT 0x5C1084, stdcall, one argument: ownedA). Then slot 4 of ownedB's vtable runs stdcall with (ownedB, the dword at 0x7D8940).
      * The original's exception frame is not reproduced: it only cleans up a failed construction. */
@@ -44,12 +45,8 @@ public:
     int32_t  sector;        /* +0x04: the eco sector id (an index of the table at 0x7798A4, below 0x4000) */
     int32_t  serial;        /* +0x08: the serial of the sector (SectorSerial when made); SerialMatches(sector, serial) checks it */
     uint32_t tick;          /* +0x0C: the AI tick (0x7D8950) when the object was made (the constructor stores it) */
-    uint8_t  pad10[0x04];   /* +0x10: the item vector's constructor runs on this + 0x10 (0x509C10); its layout is not named yet */
-    int32_t  unk14;         /* +0x14: zeroed by the body */
-    uint8_t  pad18[0x04];   /* +0x18 */
-    void    *listBegin;     /* +0x1C: the items (16 bytes each); the body frees the block */
-    void    *listEnd;       /* +0x20 */
-    void    *listCap;       /* +0x24 */
+    game::ai::CAIEventQueue queue; /* +0x10: the item queue (vptr 0x5F6470, head at +0x14, items 16 bytes each at +0x1C; 0x509C10
+                                      is its constructor). The body empties it and frees the block. */
     void    *ownedA;        /* +0x28: released by the body (its vtable slot 1 is called thiscall with flag 1) */
     void    *ownedB;        /* +0x2C: run by Execute (its vtable slot 1, stdcall with the object) and released by the body (slot 0, stdcall) */
 };
@@ -59,9 +56,8 @@ static_assert(offsetof(game::ai::sectors::CAIEcoSectorAIEx, vptr) == 0x00, "CAIE
 static_assert(offsetof(game::ai::sectors::CAIEcoSectorAIEx, sector) == 0x04, "CAIEcoSectorAIEx layout");
 static_assert(offsetof(game::ai::sectors::CAIEcoSectorAIEx, serial) == 0x08, "CAIEcoSectorAIEx layout");
 static_assert(offsetof(game::ai::sectors::CAIEcoSectorAIEx, tick) == 0x0C, "CAIEcoSectorAIEx layout");
-static_assert(offsetof(game::ai::sectors::CAIEcoSectorAIEx, unk14) == 0x14, "CAIEcoSectorAIEx layout");
-static_assert(offsetof(game::ai::sectors::CAIEcoSectorAIEx, listBegin) == 0x1C, "CAIEcoSectorAIEx layout");
-static_assert(offsetof(game::ai::sectors::CAIEcoSectorAIEx, listCap) == 0x24, "CAIEcoSectorAIEx layout");
+static_assert(offsetof(game::ai::sectors::CAIEcoSectorAIEx, queue) == 0x10, "CAIEcoSectorAIEx layout");
+static_assert(sizeof(game::ai::CAIEventQueue) == 0x18, "CAIEventQueue is 0x18 bytes");
 static_assert(offsetof(game::ai::sectors::CAIEcoSectorAIEx, ownedA) == 0x28, "CAIEcoSectorAIEx layout");
 static_assert(offsetof(game::ai::sectors::CAIEcoSectorAIEx, ownedB) == 0x2C, "CAIEcoSectorAIEx layout");
 

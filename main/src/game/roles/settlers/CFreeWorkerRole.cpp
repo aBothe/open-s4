@@ -193,8 +193,7 @@ uint8_t CFreeWorkerRole::Release(game::simulation::ObjectBase *settler, int valu
         const int yOffset = static_cast<int8_t>(record[0xE]);
         const int x = targetPos.X() - xOffset;
         const int y = targetPos.Y() - yOffset;
-        reinterpret_cast<void (CC_THISCALL *)(game::simulation::CDecoObjects *, int, int, int, int)>(0x0040ECA0)(
-            &game::simulation::CDecoObjects::Instance(), x, y, word2E, 0);
+        game::simulation::CDecoObjects::Instance().ClearKindCells(x, y, static_cast<uint32_t>(word2E), 0u);
         word2E = 0;
     }
 

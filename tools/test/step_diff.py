@@ -33,6 +33,7 @@ FUNCTIONS = {0x41D140: 'ranch', 0x41DB60: 'barrack', 0x42FFC0: 'farm', 0x4307F0:
 SLOT_ARGS = {5: 1, 10: 0, 14: 1, 15: 0, 17: 2, 18: 2, 20: 1, 22: 2, 26: 2, 30: 1, 31: 1}
 # unrebuilt predicates: address -> number of stack arguments
 PREDICATES = {0x436860: 0, 0x40EE20: 3, 0x40EB20: 4}
+MEMBER_CALLED = {0x40EE20, 0x40EB20}                   # CDecoObjects::ChooseCode and MarkKindCells
 
 
 def run(address, seed, patched):
@@ -175,6 +176,12 @@ def run(address, seed, patched):
                     if d.DBASE + at != d.HOOKS[a]:
                         stubbed.append((d.DBASE + at, PREDICATE + i))
                     at = d.dimg.find(head, at + 1)
+    for i, a in enumerate(predicates):
+        if a in MEMBER_CALLED:                           # rebuilt code calls the member behind the thunk directly
+            start = d.HOOKS[a] - d.DBASE
+            call = d.dimg.find(b'\xE8', start, start + 0x20)
+            assert call >= 0
+            stubbed.append((d.DBASE + call + 5 + struct.unpack_from('<i', d.dimg, call + 1)[0], PREDICATE + i))
     for at, stub in stubbed:
         u.mem_write(at, b'\xE9' + struct.pack('<i', stub - at - 5))
     if patched:

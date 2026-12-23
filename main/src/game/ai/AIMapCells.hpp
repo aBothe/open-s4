@@ -28,6 +28,10 @@ int32_t MapCellDistance(int32_t a, int32_t b);
 /* 0x508C90 (cdecl, four arguments: the start's x and y (read only), the value and the ring index; ret 0): true when a cell of the
    ring (its offsets from the start, on the map) has a record whose low word is the value. Needs a positive value. */
 bool RingFindsRecordLow(uint32_t *x, uint32_t *y, uint32_t value, uint32_t range);
+/* 0x51DD10 (cdecl, three stack arguments: player, x, y; ret 0; the result is eax: -1, 0 or 1; the name is a guess, the
+   meaning is what the callers test: 0 is the cell owned by the player, 1 a player's cell found nearby, the caller
+   accepts >= 0). The cell index is y * W + x with W at 0x6829A8. */
+int32_t PlayerCellCheck(uint32_t player, uint32_t x, uint32_t y);
 }
 
 /* hook entry points (cdecl; the rebuilt code of AIMapCells.cpp) */
@@ -38,6 +42,7 @@ uint32_t CC_CDECL S4R_AIMapCell_FlagBit0(uint32_t cell);      /* 0x508160 */
 uint32_t CC_CDECL S4R_AIMapCell_RecordNibble(uint32_t cell);  /* 0x5080D0 */
 uint32_t CC_CDECL S4R_AIMapCell_IsRock(uint32_t cell);       /* 0x508180 */
 int32_t CC_CDECL S4R_AIMapCell_Distance_5080A0(int32_t a, int32_t b); /* 0x5080A0 (cdecl, plain ret) */
+int32_t CC_CDECL S4R_AIMapCell_PlayerCellCheck_51DD10(uint32_t player, uint32_t x, uint32_t y); /* 0x51DD10 (cdecl, three arguments, plain ret) */
 int32_t CC_CDECL S4R_AIMapCell_CandidateSearch_51D1E0(int32_t x, int32_t y, int32_t radius, uint32_t mask, uint32_t *best); /* 0x51D1E0 (cdecl) */
 int32_t CC_CDECL S4R_AIMapCell_Search_51CAE0(int32_t x, int32_t y, int32_t radius, uint32_t kindMask, uint32_t flagMask); /* 0x51CAE0 (cdecl, five arguments) */
 uint8_t CC_CDECL S4R_AIMapCell_EnemyInArea_51CDB0(int32_t x, int32_t y, int32_t radius, uint32_t flagArg, int32_t player); /* 0x51CDB0 (cdecl, five arguments, ret 0; the result is al) */

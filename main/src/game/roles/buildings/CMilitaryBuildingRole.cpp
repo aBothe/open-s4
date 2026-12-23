@@ -1069,8 +1069,7 @@ void game::roles::buildings::CMilitaryBuildingRole::AssignField182Target(game::s
     const uint32_t x = packed & 0xFFFFu;
     const int32_t y = static_cast<int32_t>(packed) >> 16;
     const uint32_t player = building->Player();
-    const uint16_t found = ((uint16_t (CC_THISCALL *)(void *, uint32_t, int32_t, uint32_t))0x00455420)(
-        static_cast<void *>(&game::simulation::CSettlers::Instance()), x, y, player);
+    const uint16_t found = static_cast<uint16_t>(game::simulation::CSettlers::Instance().CreateDoorSettler(x, y, player));
     field182 = found;
     game::simulation::ObjectBase *const target = game::simulation::CObjectList::Instance()[found];
     void *const role = *reinterpret_cast<void **>(reinterpret_cast<uint8_t *>(target) + 0x64);
@@ -1176,17 +1175,18 @@ void game::roles::buildings::CMilitaryBuildingRole::ReconcileGarrison(game::simu
         FillReservedSlot();
 }
 
-/* the settler table at 0x72C450: 0x455B50 (thiscall, two arguments: the owner id and a number; ret 8). The name is a guess. */
+/* the settler table at 0x72C450: 0x455B50 (thiscall, two arguments: the owner id and a number; ret 8), rebuilt as
+   CSettlers::ReleasePairedSettler; the answer is the settler's id or 0, and the callers test it against zero. The name is a guess. */
 static int32_t SettlerTableCheck(uint32_t ownerId, int32_t number)
 {
-    return ((int32_t (CC_THISCALL *)(void *, uint32_t, int32_t))0x00455B50)(static_cast<void *>(&game::simulation::CSettlers::Instance()), ownerId, number);
+    return static_cast<int32_t>(game::simulation::CSettlers::ReleasePairedSettler(ownerId, number));
 }
 
 /* the settler table at 0x72C450: 0x4558E0 (thiscall, three arguments: the owner id, then a and b; ret 0xC). The original pushes b
    first, so b is the third argument. The name is a guess. */
 static int32_t SettlerTableCheckPair(uint32_t ownerId, int32_t a, int32_t b)
 {
-    return ((int32_t (CC_THISCALL *)(void *, uint32_t, int32_t, int32_t))0x004558E0)(static_cast<void *>(&game::simulation::CSettlers::Instance()), ownerId, a, b);
+    return static_cast<int32_t>(game::simulation::CSettlers::Instance().TakeNearestSettler(ownerId, static_cast<uint32_t>(a), static_cast<uint32_t>(b)));
 }
 
 /* 0x4329F0 (thiscall, four arguments: the object, an index, a mode and a flag byte; ret 0x10). The name is a guess. The x87 code of

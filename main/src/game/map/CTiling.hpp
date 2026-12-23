@@ -398,6 +398,12 @@ public:
        a new one, and that slot is returned. */
     static uint32_t AssignPendingSector();
 
+    /* 0x521ED0 (cdecl, one stack argument: the sector; plain ret; eax = the record count): walks the record list at 0x904078 (count
+       0x904068, signed, n + 1 entries; zero entries are skipped). A record whose sector (low word of +4) differs from the argument
+       gets it: RelabelSector(record, sector), then FreeSlot (0x523280) on the block 0x841D30 with the record's old sector. The count
+       is re-read at every step. Returns the count (eax), which AssignPendingSector returns as well. */
+    static int32_t RelabelListSectors(uint32_t sector);
+
     /* 0x521B60 (cdecl, no arguments, ret 0): when the position of the current record is the probe position (0x9040B8), the record's
        position takes the delta at 0x5F7FC8 + 4 * index, where index is 0x9040A0 + 4 * slot and slot is the dword at 0x904074. */
     static void AdjustCurrentRecordPos();
@@ -468,6 +474,13 @@ public:
        0x7FFE other than the current one, for which 0x520EC0 returns 0, unlinks the current record and that record from each other
        (TileLinks::RemoveFromRecord both ways); when the count is above 1, calls 0x521A60 and 0x521980. See the .cpp. */
     static void UnlinkRecordsFromCurrent();
+
+    /* 0x521D60 (cdecl, no arguments, plain ret; name a guess): the record list (count 0x904068, entries at 0x904078) is cut into runs
+       of records (entries of the same sector that follow each other, see the .cpp); the first record of each run is kept, and the
+       kept records of the sector of the first kept one are flooded (0x521030) and marked in kVisitBits; every other kept record of that
+       sector that is not marked gets a new sector (AllocateSlot on 0x841D30, flag 2) through RelabelSector. Returns nothing: the
+       caller 0x5227C0 (CellLeavesTile) reads no eax. */
+    static void SplitRecordRuns();
 
     /* 0x5217D0 (cdecl, two stack arguments: a, then b; plain ret; name a guess): merges the record b into a. When the sectors
        differ, MergeSectors(a, b); when the eco sectors differ, MergeEcoSectors(a, b). Then FloodTileWords (0x521570) runs
@@ -617,6 +630,7 @@ void CC_CDECL S4R_CTiling_ResetOwnerGrid();                     /* 0x51FD20 (cde
 void CC_CDECL S4R_CTiling_ReleaseEcoSectorIfUnused();           /* 0x522260 (cdecl, ret 0) */
 void CC_CDECL S4R_CTiling_ReleaseCurrentSector();               /* 0x5221B0 (cdecl, ret 0) */
 uint32_t CC_CDECL S4R_CTiling_AssignPendingSector();            /* 0x522490 (cdecl; returns eax) */
+int32_t CC_CDECL S4R_CTiling_RelabelListSectors(uint32_t sector); /* 0x521ED0 (cdecl, ret 0; eax = the record count) */
 void CC_CDECL S4R_CTiling_AdjustCurrentRecordPos();             /* 0x521B60 (cdecl, ret 0) */
 void CC_CDECL S4R_CTiling_GatherNeighbourhood(uint32_t pass, int32_t x, int32_t y); /* 0x521910 (cdecl, ret 0) */
 uint32_t CC_CDECL S4R_CTiling_FindNeighbour(uint32_t pos, int32_t value, uint32_t index);
@@ -643,6 +657,7 @@ void CC_THISCALL S4R_CTiling_ChangeCellOwner(game::map::CTiling *self, int32_t x
 uint32_t CC_CDECL S4R_CTiling_ScanRecordList(uint32_t tile, uint32_t owner);                /* 0x5219B0 (cdecl, ret 0; eax result) */
 void CC_CDECL S4R_CTiling_MergePendingRecord();                                             /* 0x522010 (cdecl, ret 0) */
 void CC_CDECL S4R_CTiling_UnlinkRecordsFromCurrent();                                       /* 0x522500 (cdecl, ret 0) */
+void CC_CDECL S4R_CTiling_SplitRecordRuns();                                                /* 0x521D60 (cdecl, ret 0) */
 void CC_CDECL S4R_CTiling_MergeTileRecords(uint32_t a, uint32_t b);                         /* 0x5217D0 (cdecl, ret 0) */
 void CC_CDECL S4R_CTiling_MergeSectors(uint32_t a, uint32_t b);                             /* 0x521E90 (cdecl, ret 0) */
 uint32_t CC_CDECL S4R_CTiling_MergeEcoSectors(uint32_t a, uint32_t b);                      /* 0x521F30 (cdecl, ret 0; eax result) */

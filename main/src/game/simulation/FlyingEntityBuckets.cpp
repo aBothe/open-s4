@@ -9,6 +9,7 @@
 #include "s4.h"
 #include "game/simulation/FlyingEntityBuckets.hpp"
 #include "game/objects/MovingEntity.hpp"
+#include "game/objects/CManakopter.hpp"
 #include "game/objects/IFlyingEntity.hpp"
 #include "game/simulation/CObjectList.hpp"
 #include "game/map/HexDistance.hpp"
@@ -44,7 +45,7 @@ int FlyingEntityBuckets::FindNearest(int owner, int sub, int x, int y, unsigned 
 }
 
 /* 0x46F280 (thiscall, five stack arguments: kind, lo, hi, owner, flag; ret 0x14; returns al). See the header. The ids come from
-   CObjectList::AllocId (rebuilt, member); the constructor 0x46F6C0 and the insert 0x46F3F0 are the original's; the AI manager's slot 11
+   CObjectList::AllocId (rebuilt, member); CManakopter::Construct (0x46F6C0) is rebuilt; Insert (0x46F3F0) is rebuilt; the AI manager's slot 11
    (0x2C) takes the event with (0x14, owner, id, 0). */
 bool FlyingEntityBuckets::Spawn(int kind, uint32_t lo, uint32_t hi, int owner, uint8_t flag)
 {
@@ -55,15 +56,30 @@ bool FlyingEntityBuckets::Spawn(int kind, uint32_t lo, uint32_t hi, int owner, u
     /* 0x5B0242: operator new (cdecl, one argument: the byte count) */
     void *const block = ((void *(CC_CDECL *)(uint32_t))0x005B0242u)(0x94u);
     if (block != nullptr)
-        ((void (CC_THISCALL *)(void *, int32_t, uint32_t, uint32_t, int32_t))0x0046F6C0u)(block, id, lo, hi, owner);
+        static_cast<CManakopter *>(block)->Construct(id, lo, hi, static_cast<uint32_t>(owner));
     unknown0 = static_cast<uint32_t>(id);
-    ((void (CC_THISCALL *)(void *, int32_t, int32_t, uint32_t))0x0046F3F0u)(this, owner, 1, static_cast<uint32_t>(id));
+    Insert(owner, 1, static_cast<uint32_t>(id));
     counts[1 + 2 * owner] += 1;
     if (flag != 0) {
         void *const ai = GAME_VAR(void *, 0x0065F01Cu);
         ((void (CC_THISCALL *)(void *, int32_t, int32_t, int32_t, int32_t))VFUNC(ai, 11))(ai, 0x14, owner, id, 0);
     }
     return true;
+}
+
+/* 0x46F3F0 (thiscall, three stack arguments: owner, sub, id; ret 0xC). See the header. */
+void FlyingEntityBuckets::Insert(int owner, int sub, uint32_t id)
+{
+    MovingEntity *object = static_cast<MovingEntity *>(CObjectList::Instance()[id]);
+    object->previousListId = 0;
+
+    uint32_t &head = heads[sub + 2 * owner];
+    const uint32_t oldHead = head;
+    if (oldHead != 0) {
+        static_cast<MovingEntity *>(CObjectList::Instance()[oldHead])->previousListId = static_cast<uint16_t>(id);
+    }
+    object->nextListId = static_cast<uint16_t>(oldHead);
+    head = id;
 }
 
 /* 0x46F440 (thiscall, three stack arguments: owner, sub, id; ret 0xC). See the header. */
@@ -112,6 +128,13 @@ void FlyingEntityBuckets::ClearBuckets()
 void CC_THISCALL S4R_FlyingEntityBuckets_ClearBuckets(game::simulation::FlyingEntityBuckets *self)
 {
     self->ClearBuckets();
+    S4R_NO_TAIL_JUMP();
+}
+
+/* hook entry: 0x46F3F0 (see FlyingEntityBuckets::Insert) */
+void CC_THISCALL S4R_FlyingEntityBuckets_Insert(game::simulation::FlyingEntityBuckets *self, int owner, int sub, uint32_t id)
+{
+    self->Insert(owner, sub, id);
     S4R_NO_TAIL_JUMP();
 }
 

@@ -3,7 +3,7 @@
  * @brief CAIAgentSquads
  * @details
  *   `src/game/ai/CAIAgentSquads.cpp` (with `CAIAgentSquads.hpp`)
- *   the squad management agent (vtable 0x5F5F48), built by 0x512650 with the name "squad management" (owner +0x24). Rebuilt: the constructor (0x506DD0), the deleting destructor (0x506DF0), the body (0x506E10), the tick (slot 1, 0x506F80, the frame and the mapping are in the file header) and its two helpers AttachMembers (0x506E20) and LinkNodes (0x506F00) (both names are guesses from their use). Load and Save are the base's. Owner side kept as calls (original addresses): 0x508560 (object of an id, its +0x10 read), 0x5082E0 (packed position), 0x5080A0 (distance), 0x508230 (value of an id), 0x510710, 0x510C90 (remove a node from the owner's list), 0x510E90 (give a node its target), 0x513290 (owner counts), 0x514CD0 (owner bucket), 0x514870 (set a member), 0x514970 (link), 0x5B043E (_ftol). The attack agent SetCounters 0x503730 (at owner+0xAF4) is called as the rebuilt function. The tick's nested helpers are rebuilt in the rows below (SAISquadList, SAISquadTable). Checks (2026-12-10): checkrets 0 mismatches of 1236 hooks; Romans 1 for 60 s: the tick runs 24 times (temporary hit log, removed; 12 start/out pairs in the seed run), the seed trace identical with the 9 squad hooks left out (84 of 84 lines); Vikings 1 for 60 s: identical (84 of 84), 12 runs. Reached: the first pass, the second node pass, AttachMembers and LinkNodes (both 12 times in each run), the pick of pass D, the order block and the order 2. Not reached in these runs: the early exit (0x5072a1), the reset and the record block (gate: the sums never passed Y above 15 and X above 10), the pass A picks (bothCount above 0). Random-map.ps1 ran through with the final build; no exception line.
+ *   the squad management agent (vtable 0x5F5F48), built by 0x512650 with the name "squad management" (owner +0x24). Rebuilt: the constructor (0x506DD0), the deleting destructor (0x506DF0), the body (0x506E10), the tick (slot 1, 0x506F80, the frame and the mapping are in the file header) and its two helpers AttachMembers (0x506E20) and LinkNodes (0x506F00) (both names are guesses from their use). Load and Save are the base's. Owner side kept as calls (original addresses): 0x508560 (object of an id, its +0x10 read), 0x5082E0 (packed position), 0x5080A0 (distance), 0x508230 (value of an id), 0x510710, 0x510C90 (remove a node from the owner's list), 0x513290 (owner counts), 0x514CD0 (owner bucket), 0x514870 (set a member), 0x514970 (link), 0x5B043E (_ftol). The attack agent SetCounters 0x503730 (at owner+0xAF4) is called as the rebuilt function. The tick's nested helpers are rebuilt in the rows below (SAISquadList, SAISquadTable). Checks (2026-12-10): checkrets 0 mismatches of 1236 hooks; Romans 1 for 60 s: the tick runs 24 times (temporary hit log, removed; 12 start/out pairs in the seed run), the seed trace identical with the 9 squad hooks left out (84 of 84 lines); Vikings 1 for 60 s: identical (84 of 84), 12 runs. Reached: the first pass, the second node pass, AttachMembers and LinkNodes (both 12 times in each run), the pick of pass D, the order block and the order 2. Not reached in these runs: the early exit (0x5072a1), the reset and the record block (gate: the sums never passed Y above 15 and X above 10), the pass A picks (bothCount above 0). Random-map.ps1 ran through with the final build; no exception line.
  */
 
 /*
@@ -25,7 +25,7 @@
  *   0x508560 (CAIEntityInfoTower::AttachToId, rebuilt: attaches the id's tower info and returns it; its +0x10 dword is read),
  *   0x5082E0 (packed position of an id: x low word, y high word),
  *   0x5080A0 (distance of two offsets: x, y), 0x508230 (the value of an id), 0x510710, 0x510C90 (remove a node from the
- *   owner's list), 0x510E90 (give a node its target), 0x513290 (the owner's counts), 0x514CD0 (a bucket of the owner's
+ *   owner's list), 0x513290 (the owner's counts), 0x514CD0 (a bucket of the owner's
  *   lists at owner+0x5C), 0x514870 (set a member), 0x514970 (link a node to another), 0x5B043E (_ftol: the truncation).
  *   The attack agent's SetCounters (0x503730, at owner+0xAF4) is the rebuilt CAIAgentAttack function.
  * The nested helpers are rebuilt: SAISquadList.cpp (0x50B560, 0x50B6A0), SAISquadTable.cpp (0x50B960, 0x50B990, 0x50BA20,
@@ -80,7 +80,6 @@ using game::ai::agents::SAISquadTableEntry;
 #define AI_SQUADS_PLAYER_STRIDE  0x58
 
 /* the owner-side calls (the original's functions, kept as calls; the arguments are the original's) */
-#define FUN_00510E90_Assign      ((void (CC_THISCALL *)(void *owner, void *node, uint32_t value, uint32_t count))0x00510E90)
 #define FUN_00513290_Counts      ((void (CC_THISCALL *)(void *owner, uint32_t a1, uint32_t a2, uint32_t a3, uint32_t a4))0x00513290)
 
 /* a field of an object at a byte offset (for the objects that have no type here) */
@@ -393,7 +392,7 @@ uint32_t CAIAgentSquads::Tick(uint32_t arg1, uint32_t arg2)
                     uint32_t id2 = (flags & 0x1000) ? n2->objectId : 0;
                     game::simulation::ObjectBase *obj2 = game::simulation::CObjectList::Instance()[id2];
                     uint32_t v = static_cast<uint32_t>(static_cast<int>(obj2->pos));
-                    FUN_00510E90_Assign(owner, n2, v, static_cast<uint32_t>(q));
+                    owner->GiveNodeTarget(n2, v, static_cast<uint32_t>(q));
                     AI_NODE_ORDER(n2, 2, id2, 0);
                 }
                 n2 = nxt;

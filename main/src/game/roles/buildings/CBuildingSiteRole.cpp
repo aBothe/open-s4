@@ -17,6 +17,7 @@
 #include "msvc6_stream.h"
 #include "game/EntityConstants.hpp"
 #include "game/roles/buildings/CBuildingSiteRole.hpp"
+#include "game/roles/TypedBuildingRole.hpp"
 #include "game/simulation/CObjectList.hpp"
 #include "game/roles/RoleConstants.hpp"
 #include "game/roles/buildings/BuildingConstants.hpp"
@@ -706,7 +707,7 @@ void CBuildingSiteRole::SetFrameTable(game::simulation::ObjectBase *obj)
 {
     const uint8_t *entry = SelectTableEntry(obj);
     if (entry[6] != 0 && mode18C == 5)
-        ((void (CC_THISCALL *)(void *, void *))0x0042A690)(this, obj);
+        reinterpret_cast<game::roles::TypedBuildingRole *>(this)->MarkMaskCells(obj);
 }
 
 /* 0x42B2F0 (thiscall, two arguments: the object and the out block; ret 8): virtual slot 5. No base step. The progress
@@ -801,6 +802,39 @@ int CBuildingSiteRole::Stock(int kind)
         return (int)need32 - (int)delivered32 - PileAmount(pile32);
     }
     return 0;
+}
+
+/* 0x42BB50 (thiscall, one stack argument: the amount; ret 4; not virtual). The work counter (+0x19C) is raised by the amount;
+   below 200 times the job count (+0x1C0, signed compare) nothing else happens. Otherwise the first set pile (pile7, pile32,
+   pile14) whose amount byte is above its claimed byte takes one item: its delivered byte goes up, the job count goes up and
+   CPile::TakeAmount(1) runs on the pile. The three piles are tried in order and the first one taken ends the call. */
+void CBuildingSiteRole::AddWork(int32_t amount)
+{
+    field19C += amount;
+    const int32_t jobs = field1C0;
+    if (field19C < jobs * 200)
+        return;
+
+    struct Slot {
+        uint16_t pileId;
+        uint8_t *delivered;
+    };
+    const Slot slots[3] = {
+        { pile7, &delivered7 },
+        { pile32, &delivered32 },
+        { pile14, &delivered14 },
+    };
+    for (const Slot &slot : slots) {
+        if (slot.pileId == 0)
+            continue;
+        game::simulation::CPile *pile = reinterpret_cast<game::simulation::CPile *>(game::simulation::CObjectList::Instance()[slot.pileId]);
+        if (pile->amountByte <= pile->byte46)
+            continue;
+        *slot.delivered = static_cast<uint8_t>(*slot.delivered + 1);
+        field1C0 = jobs + 1;
+        pile->TakeAmount(1);
+        return;
+    }
 }
 
 /* 0x42C740 (thiscall, no arguments; ret 0; not virtual; returns 1 or 0 in full eax): true when one of the piles that are set (pile7,
@@ -2132,6 +2166,12 @@ CC_THISCALL void S4R_CBuildingSiteRole_Dump(game::roles::buildings::CBuildingSit
 {
     self->Dump(*stream);
     S4R_NO_TAIL_JUMP();
+}
+
+CC_THISCALL void S4R_CBuildingSiteRole_AddWork(game::roles::buildings::CBuildingSiteRole *self, int32_t amount)
+{
+    self->AddWork(amount);
+    S4R_NO_TAIL_JUMP();   /* keeps the ret 4 of this function */
 }
 
 CC_THISCALL uint32_t S4R_CBuildingSiteRole_AnyPileHasAvailable(game::roles::buildings::CBuildingSiteRole *self)

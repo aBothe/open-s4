@@ -37,6 +37,26 @@ const uint32_t kSaveTagEnd = 0x221AE301;
 } /* namespace */
 
 namespace game::ai {
+/* 0x509C10 (thiscall, no stack arguments; ret 0; eax = this): the constructor. The vptr is set first, the items are empty (first,
+   last and end zero), then the vector takes a block of 8 items. The original's check of an existing block (first != 0) is never
+   taken: first was just set to zero. The byte it stores at +8 (the vector allocator's padding) is taken from an uninitialised stack
+   byte and nothing reads it, so it is left alone. The original's delete of the null first is a no-op and is left out. The EH frame
+   of the original only undoes a failed construction and is not reproduced. */
+CAIEventQueue *CAIEventQueue::Construct()
+{
+    vptr = 0x005F6470u;
+    items.first = nullptr;
+    items.last = nullptr;
+    items.end = nullptr;
+    head = 0;
+
+    CAIEventQueue::Item *block = static_cast<CAIEventQueue::Item *>(game_new(0x80));
+    items.first = block;
+    items.last = block;
+    items.end = block + 8;
+    return this;
+}
+
 /* 0x509D20 (ret 0xC): slot 2, Front. When the head is inside the items, the item at the head is copied to out; with
    consume set, the head moves on, and when it reaches the count the vector is emptied (last = first, head = 0). Returns
    false when there is no item at the head. */
@@ -203,6 +223,14 @@ CAIEventQueue::Item *CC_THISCALL S4R_CAIEventQueue_Pop(CAIEventQueue *self, uint
 CAIEventQueue::Item *CC_STDCALL S4R_CAIEventQueue_CopyItems(const CAIEventQueue::Item *first, const CAIEventQueue::Item *last, CAIEventQueue::Item *dest)
 {
     CAIEventQueue::Item *result = CAIEventQueue::CopyItems(first, last, dest);
+    S4R_NO_TAIL_JUMP();
+    return result;
+}
+
+/* 0x509C10: thunk to CAIEventQueue::Construct (thiscall, no stack arguments; ret 0; eax = this) */
+CAIEventQueue *CC_THISCALL S4R_CAIEventQueue_Construct(CAIEventQueue *self)
+{
+    CAIEventQueue *result = self->Construct();
     S4R_NO_TAIL_JUMP();
     return result;
 }

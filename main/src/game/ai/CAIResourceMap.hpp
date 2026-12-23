@@ -13,7 +13,7 @@
      0x805EC0: 1 when the init has finished (0 after Stop).
    Rebuilt: Init (0x50E280), Stop (0x50E880: the reset of 0x805EC0, called by CAIMain::Stop), SetupConstants (0x50DFD0: the
    constants at 0x805E74 .. 0x805E98) and Block (0x50E390, the per-block histogram of the first loop). The callee 0x50E430 (the second pass) and
-   0x50E530 and 0x50E6A0 (the test and the work of the first loop) stay original. */
+   0x50E530 (TestBlock) and 0x50E6A0 (MarkBlock) are rebuilt as members too. */
 #ifndef S4R_CAIRESOURCEMAP_HPP
 #define S4R_CAIRESOURCEMAP_HPP
 
@@ -42,6 +42,14 @@ public:
      * not checked) are summed; the low words go to words 8..15 of the centre's record, and the byte +0x28 of the centre gets the OR of
      * the byte +0x27 of the neighbours. Static. */
     static void SumNeighbours(int x, int y);
+    /* 0x50E530 (cdecl, two arguments x and y, ret 0; the result in al): the 16 by 16 cells of the block are classified by the high
+     * nibble of their byte +1 (counts of 0x00, 0x40, 0x50, 0x60, 0x70, 0x80); the mask of the block goes to the byte +0x27 of its record.
+     * Returns whether the count of 0x00 cells is not 256. Static. */
+    static uint8_t TestBlock(int x, int y);
+    /* 0x50E6A0 (cdecl, two arguments x and y, ret 0): the 16 by 16 cells of the block are histogrammed by the threshold table at
+     * 0x805E74 (edge gradient of the byte +0 values, when the cell's flags allow it). Seven bytes go to the record at +0x20 and the
+     * row byte at 0x7DA8D8 + y is set when the first bucket is not empty. Static. */
+    static void MarkBlock(int x, int y);
 };
 
 }
@@ -53,5 +61,7 @@ void CC_CDECL S4R_CAIResourceMap_SetupConstants(); /* 0x50DFD0 (ret 0) */
 void CC_CDECL S4R_CAIResourceMap_Block_50E390(int x, int y); /* 0x50E390 (ret 0) */
 void CC_CDECL S4R_CAIResourceMap_CheckBlockThreshold(int32_t x, int32_t y); /* 0x50EAC0 (ret 0) */
 void CC_CDECL S4R_CAIResourceMap_SumNeighbours_50E430(int x, int y); /* 0x50E430 (cdecl, ret 0) */
+uint8_t CC_CDECL S4R_CAIResourceMap_TestBlock(int x, int y);       /* 0x50E530 (cdecl, ret 0; al) */
+void CC_CDECL S4R_CAIResourceMap_MarkBlock(int x, int y);          /* 0x50E6A0 (cdecl, ret 0) */
 
 #endif

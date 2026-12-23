@@ -232,6 +232,46 @@ uint8_t CC_THISCALL S4R_CManakopterHallRole_CheckBuilding(game::roles::buildings
     return self->CheckBuilding(building);
 }
 
+/* 0x431C00 (thiscall, one argument: the building; ret 4; the result is al): see the header. The table 0x732BC8 is read at player * 8
+   (the dword of its eight-byte entry), the race table 0x807724 at player * 4. The point is the building's +0x4C: the low word is x,
+   the high word is y (an arithmetic shift). The finder gets pointers to both and may change them; they are not used afterwards.
+   The globals are read again after the finder call, as the original does. */
+bool game::roles::buildings::CManakopterHallRole::FindPlacement(game::simulation::ObjectBase *building)
+{
+    const unsigned player = building->Player();
+    if (reinterpret_cast<const uint32_t *>(0x00732BC8)[player * 2] != 0)
+        return false;
+    if (static_cast<int32_t>(field17C) >= static_cast<int32_t>(GAME_VAR(uint32_t, 0x0072C388))
+        && static_cast<int32_t>(counter180) >= static_cast<int32_t>(GAME_VAR(uint32_t, 0x0072C368))
+        && static_cast<int32_t>(counter184) >= static_cast<int32_t>(GAME_VAR(uint32_t, 0x0072C378)))
+        return false;
+    if (active == 3)
+        return false;
+
+    const int32_t packed = static_cast<game::simulation::CBuilding *>(building)->point4C;
+    uint32_t x = static_cast<uint32_t>(packed) & 0xFFFFu;
+    uint32_t y = static_cast<uint32_t>(packed >> 16);
+
+    void *const finder = GAME_VAR(void *, 0x0065FE28);
+    void **const finderVtable = *reinterpret_cast<void ***>(finder);
+    const uint32_t raceEntry = reinterpret_cast<const uint32_t *>(0x00807724)[player];
+    const uint8_t found = reinterpret_cast<uint8_t (CC_THISCALL *)(void *, uint32_t, uint32_t, uint32_t *, uint32_t *, uint32_t)>(finderVtable[0])(
+        finder, static_cast<uint32_t>(player), raceEntry, &x, &y, 0u);
+    if (found != 0)
+        return false;
+
+    this->field17C = GAME_VAR(uint32_t, 0x0072C388);
+    this->counter180 = GAME_VAR(uint32_t, 0x0072C368);
+    this->counter184 = GAME_VAR(uint32_t, 0x0072C378);
+    this->CheckBuilding(building);
+    return true;
+}
+
+bool CC_THISCALL S4R_CManakopterHallRole_FindPlacement(game::roles::buildings::CManakopterHallRole *self, game::simulation::ObjectBase *building)
+{
+    return self->FindPlacement(building);
+}
+
 /* 0x4317F0 (thiscall, one argument: the building; ret 4): virtual slot 3 (see the header). The name is a guess.
    State 2: field17C goes up by one when it is below counter180, counter184 and the global 0x72C388 (signed compares); then
    RegisterForLogicUpdate(0x1F). State 3: the three counts left are 0x72C388 - field188 (index 0), 0x72C378 - field190 (index 2)

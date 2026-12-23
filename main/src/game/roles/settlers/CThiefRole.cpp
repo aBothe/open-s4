@@ -63,7 +63,6 @@ using game::simulation::CObjectList;
 #define THIEF_WORD26_CARRY    0x12E
 
 /* original functions still called (their calling convention and stack cleanup as in the disassembly) */
-#define ORIG_45E4F0      ((uint8_t (CC_THISCALL *)(void *, game::simulation::ObjectBase *))0x0045E4F0)       /* ret 4: the carry check */
 
 #define TEXT_TAKEJOB_UNKNOWN ((const char *)0x0062C068)   /* "ThiefRole - TakeJob unknown task" */
 #define TEXT_LOGICUPDATE_WRONG ((const char *)0x0062C040) /* "Thief role wrong task in LogicUpdate" */
@@ -309,7 +308,7 @@ void CThiefRole::LogicStep(game::simulation::ObjectBase *settler)
             BaseStep(settler);
             return;
         }
-        if (ORIG_45E4F0(this, settler)) {
+        if (FindCarryCell(settler)) {
             if (oldWord26 != MovingOf(settler).gfxJob || MovingOf(settler).frame >= (uint8_t)frames)
                 MovingOf(settler).frame = 1;
             game::map::MapPosition at(targetPos);
@@ -487,6 +486,53 @@ bool CThiefRole::CellOfOwnerTeam(game::simulation::ObjectBase *settler, game::ma
     return static_cast<int>(::game::map::TileRecord::At(record).OwningPlayer()) == team;
 }
 
+/* 0x45E4F0 (thiscall, one argument: the settler; ret 4; bool). See the header. The original's `this` is stored at the start
+   and used at the end (targetPos at +0x18), so this is a member. */
+bool CThiefRole::FindCarryCell(game::simulation::ObjectBase *settler)
+{
+    const game::map::Landscape &land = game::map::Landscape::Get();
+    const int width = land.Size();
+    const int px = settler->pos.X();
+    const int py = settler->pos.Y();
+    const uint32_t settlerPlayer = settler->Player();
+    const int settlerTeam = game::CPlayerManager::Team(static_cast<int>(settlerPlayer));
+    uint16_t *tiles = land.TileIds();
+    uint16_t *objectIds = land.ObjectStore();
+    for (uint32_t k = 0; k < 80; ++k) {
+        const int8_t *offset = reinterpret_cast<const int8_t *>(0x0066E6EDu + 4u * k);
+        const int nx = px + offset[-1];
+        const int ny = py + offset[0];
+        if (static_cast<uint32_t>(nx) >= static_cast<uint32_t>(width) || static_cast<uint32_t>(ny) >= static_cast<uint32_t>(width)) {
+            continue;
+        }
+        const uint32_t cell = static_cast<uint32_t>(ny) * static_cast<uint32_t>(width) + static_cast<uint32_t>(nx);
+        const uint32_t owner = game::map::TileRecord::At(tiles[cell]).OwningPlayer();
+        /* a cell of an ally (the same team, another player) is skipped */
+        if (owner != settlerPlayer && game::CPlayerManager::Team(static_cast<int>(owner)) == settlerTeam) {
+            continue;
+        }
+        game::simulation::ObjectBase *obj = game::simulation::CObjectList::Instance()[objectIds[cell]];
+        if (obj == nullptr || obj->kind != game::simulation::ObjectKind::Pile) {
+            continue;
+        }
+        auto *pile = static_cast<game::simulation::CPile *>(obj);
+        if (owner == settlerPlayer && pile->roleType != 3) {
+            continue;
+        }
+        if (pile->HasFlag(game::simulation::ObjectFlags::Marked)) {
+            continue;
+        }
+        const int dist = game::map::HexDistance(px - pile->pos.X(), py - pile->pos.Y());
+        if (!pile->HasAvailable(1, dist)) {
+            continue;
+        }
+        pile->AddEntry(static_cast<int>(settler->id), 1, 2);
+        targetPos = game::map::MapPosition::Pack(nx, ny);
+        return true;
+    }
+    return false;
+}
+
 /* 0x45DC40 (thiscall, two arguments: the settler, the value; ret 8). The base release always gets -1 (the original's
    `push -1`), the value argument is not read. */
 bool CThiefRole::Release(game::simulation::ObjectBase *settler, int value)
@@ -587,6 +633,13 @@ CC_THISCALL void S4R_CThiefRole_AdjustWalkValue(game::roles::settlers::CThiefRol
 CC_STDCALL bool S4R_CThiefRole_CellOfOwnerTeam(game::simulation::ObjectBase *settler, uint32_t pos)
 {
     bool result = game::roles::settlers::CThiefRole::CellOfOwnerTeam(settler, game::map::MapPosition(pos));
+    S4R_NO_TAIL_JUMP(); /* no tail jump: the thunk must end in its own ret N (checkrets) */
+    return result;
+}
+
+CC_THISCALL bool S4R_CThiefRole_FindCarryCell(game::roles::settlers::CThiefRole *self, game::simulation::ObjectBase *settler)
+{
+    const bool result = self->FindCarryCell(settler);
     S4R_NO_TAIL_JUMP(); /* no tail jump: the thunk must end in its own ret N (checkrets) */
     return result;
 }

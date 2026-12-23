@@ -10,6 +10,7 @@
  */
 #include "s4.h"
 #include "game/objects/MovingEntity.hpp"
+#include "util/PointAcceptedForKind.hpp"
 #include "game/EntityAction.hpp"
 #include "game/simulation/CObjectList.hpp"
 #include "game/objects/CCart.hpp"
@@ -281,9 +282,7 @@ void CC_THISCALL S4R_MovingEntity_HandleEvent46E230(void *self, void *event)
         const uint32_t low = static_cast<uint32_t>(ev->data1);
         const uint32_t high = static_cast<uint32_t>(ev->data2);
         const uint32_t kind = static_cast<uint32_t>(moving->kind);
-        const uint8_t accepted = static_cast<uint8_t>(
-            ((uint32_t(CC_THISCALL *)(void *, uint32_t, uint32_t, uint32_t))0x0046C1F0u)(
-                reinterpret_cast<void *>(uintptr_t(0x00731EF8u)), low, high, kind));
+        const uint8_t accepted = util::PointAcceptedForKind(low, high, kind);
         if (accepted != 0) {
             const uint32_t position = (high << 16) + low;
             CallVirtualSlotWithOne(entity, 0xC4u, position);

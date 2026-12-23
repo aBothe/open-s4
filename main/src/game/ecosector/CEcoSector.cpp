@@ -87,13 +87,36 @@ uint8_t CEcoSector::RemovePairV1A8(uint32_t owner, uint32_t id)
     return 1;
 }
 
-/* 0x49B010 (thiscall, three stack arguments: owner, id, value; ret 0xC; returns al). The index of the triple (12-byte records of v1B8:
-   owner, id, value) comes from 0x49B550 (thiscall, three arguments; ret 0xC; not rebuilt; -1 when none); when it is -1 nothing runs and
-   al is 0. Else the last record takes the index's place and the end of v1B8 goes back by one record. The copy loop of the original
-   starts at the end and runs zero steps, so it is left out. The record is read through the begin (+4) and the end (+8) of v1B8. */
+/* 0x49B550 (thiscall, three stack arguments: owner, id, value; ret 0xC; returns eax). The records of v1B8 are 12 bytes; their count is
+   the signed byte size divided by 12 (0 gives -1 at once, a null begin too). The count is compared with the index as unsigned. The
+   record's three dwords are compared with owner, id and value in that order; the first match gives its index. */
+int32_t CEcoSector::FindTripleV1B8(uint32_t owner, uint32_t id, uint32_t value)
+{
+    constexpr uint32_t kRecordSize = 12;
+    const uint32_t begin = v1B8.begin;
+    if (begin == 0)
+        return -1;
+    const int32_t count = static_cast<int32_t>(v1B8.end - begin) / 12;
+    if (count == 0)
+        return -1;
+    uint32_t index = 0;
+    for (;;) {
+        if (index >= static_cast<uint32_t>(count))
+            return -1;
+        const uint32_t *record = reinterpret_cast<const uint32_t *>(static_cast<uintptr_t>(begin + kRecordSize * index));
+        if (record[0] == owner && record[1] == id && record[2] == value)
+            return static_cast<int32_t>(index);
+        ++index;
+    }
+}
+
+/* 0x49B010 (thiscall, three stack arguments: owner, id, value; ret 0xC; returns al). The index of the triple comes from FindTripleV1B8
+   (0x49B550); when it is -1 nothing runs and al is 0. Else the last record takes the index's place and the end of v1B8 goes back by one
+   record. The copy loop of the original starts at the end and runs zero steps, so it is left out. The record is read through the begin
+   (+4) and the end (+8) of v1B8. */
 bool CEcoSector::RemoveTripleV1B8(uint32_t owner, uint32_t id, uint32_t value)
 {
-    const int32_t index = ((int32_t (CC_THISCALL *)(void *, uint32_t, uint32_t, uint32_t))0x0049B550u)(this, owner, id, value);
+    const int32_t index = FindTripleV1B8(owner, id, value);
     if (index == -1)
         return false;
     const uint32_t begin = v1B8.begin;
@@ -394,6 +417,13 @@ uint8_t CC_THISCALL S4R_CEcoSector_RemoveTripleV1B8(CEcoSector *self, uint32_t o
     const uint8_t result = self->RemoveTripleV1B8(owner, id, value) ? 1 : 0;
     S4R_NO_TAIL_JUMP();
     return result;
+}
+
+int32_t CC_THISCALL S4R_CEcoSector_FindTripleV1B8(CEcoSector *self, uint32_t owner, uint32_t id, uint32_t value)
+{
+    const int32_t index = self->FindTripleV1B8(owner, id, value);
+    S4R_NO_TAIL_JUMP();
+    return index;
 }
 
 int32_t CC_THISCALL S4R_CEcoSector_FindPairV1A8(CEcoSector *self, uint32_t owner, uint32_t id)

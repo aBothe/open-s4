@@ -36,7 +36,6 @@ using game::ai::agents::CAIAgentIntruderCombat;
 #define AI_PLAYER_INDEX        0x0C    /* the player index, in the player's data object */
 
 /* the original's functions called by the rebuilt code (not rebuilt; the argument order is the stack order of the call) */
-#define FUN_0051DD10_Check       ((int32_t (CC_CDECL *)(uint32_t playerId, int32_t x, int32_t y))0x0051DD10)
 
 #include "game/ai/agents/SAIIntruderIterator.hpp"
 
@@ -267,7 +266,7 @@ uint32_t CAIAgentIntruderCombat::ScanKind(uint32_t kind)
         const game::map::MapPosition pos = game::ai::ObjectPackedPosition(unitId);
         int32_t x = pos.X();
         int32_t y = pos.Y();
-        if (FUN_0051DD10_Check(playerId, x, y) >= 0) {
+        if (game::ai::PlayerCellCheck(playerId, static_cast<uint32_t>(x), static_cast<uint32_t>(y)) >= 0) {
             /* the nearest unpaired slot (best, bestDist); a slot paired with the unit ends the loop */
             uint32_t best = 0;
             int32_t bestDist = 0x4000;
@@ -376,7 +375,7 @@ uint32_t CAIAgentIntruderCombat::Tick(uint32_t arg1, uint32_t arg2)
             const game::map::MapPosition pos = game::ai::ObjectPackedPosition(count);
             int32_t x = pos.X();
             int32_t y = pos.Y();
-            if (FUN_0051DD10_Check(playerId, x, y) >= 0) {
+            if (game::ai::PlayerCellCheck(playerId, static_cast<uint32_t>(x), static_cast<uint32_t>(y)) >= 0) {
                 game::ai::PostPlaceEvent(entry->id, x, y, 1);
                 handled = true;
             }

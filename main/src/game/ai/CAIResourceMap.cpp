@@ -18,9 +18,6 @@
 
 namespace {
 
-#define FUN_0050E530_Test        ((uint8_t (CC_CDECL *)(int, int))0x0050E530)         /* ret 0: (x, y); the result is in al */
-#define FUN_0050E6A0_Block       ((void (CC_CDECL *)(int, int))0x0050E6A0)            /* ret 0: (x, y), run when the test is set */
-
 /* BBSupportDbgReport (stdcall, the import at 0x5C1054): (int, const char *, unsigned, const char *); it answers an int */
 #define BBSupportDbgReport_Import ((int (CC_STDCALL *)(int, const char *, unsigned, const char *))IAT_PTR(0x005C1054))
 
@@ -53,6 +50,118 @@ void CAIResourceMap::Block(int x, int y)
     uint16_t *dst = reinterpret_cast<uint16_t *>(0x007DB3A8u + cell * 42u);
     for (int i = 0; i < 8; ++i)
         dst[i] = static_cast<uint16_t>(buckets[i]);
+}
+
+namespace {
+
+int32_t AbsDiff(int32_t a, int32_t b)
+{
+    const int32_t d = a - b;
+    return d < 0 ? -d : d;
+}
+
+int32_t Larger(int32_t a, int32_t b)
+{
+    return a > b ? a : b;
+}
+
+} /* namespace */
+
+/* 0x50E530 (cdecl, two arguments x and y, ret 0; al). The block's cells are the dwords at 0x6829A0 (cell k at P + 4 * k, row
+ * stride the width at 0x6829A8 in cells). For each of the 256 cells the high nibble of its byte +1 is counted: 0x00 (esi), 0x40,
+ * 0x50, 0x60, 0x70 and 0x80. The mask byte at 0x7DB3CF + 42 * (y * 64 + x) gets bit 0 when the 0x00 count is not 256, bit 1 when it is
+ * not 0, and 0x04, 0x08, 0x10, 0x20, 0x40 when the 0x60, 0x40, 0x50, 0x70, 0x80 counts are not 0. The result is (count of 0x00 != 256). */
+uint8_t CAIResourceMap::TestBlock(int x, int y)
+{
+    const int32_t width = GAME_VAR(int32_t, 0x006829A8);
+    const uint8_t *cells = GAME_VAR(uint8_t *, 0x006829A0);
+    const uint32_t base = static_cast<uint32_t>(y) * 16u * static_cast<uint32_t>(width) + static_cast<uint32_t>(x) * 16u;
+
+    uint32_t n00 = 0, n40 = 0, n50 = 0, n60 = 0, n70 = 0, n80 = 0;
+    for (uint32_t row = 0; row < 16; ++row) {
+        for (uint32_t col = 0; col < 16; ++col) {
+            const uint32_t cell = base + row * static_cast<uint32_t>(width) + col;
+            const uint32_t high = cells[4u * cell + 1] & 0xF0u;
+            n00 += (high == 0x00u);
+            n40 += (high == 0x40u);
+            n50 += (high == 0x50u);
+            n60 += (high == 0x60u);
+            n70 += (high == 0x70u);
+            n80 += (high == 0x80u);
+        }
+    }
+
+    uint8_t mask = 0;
+    if (n00 != 0x100u)
+        mask |= 0x01;
+    if (n00 != 0)
+        mask |= 0x02;
+    if (n60 != 0)
+        mask |= 0x04;
+    if (n40 != 0)
+        mask |= 0x08;
+    if (n50 != 0)
+        mask |= 0x10;
+    if (n70 != 0)
+        mask |= 0x20;
+    if (n80 != 0)
+        mask |= 0x40;
+
+    const uint32_t centre = static_cast<uint32_t>(y) * 64u + static_cast<uint32_t>(x);
+    reinterpret_cast<uint8_t *>(0x007DB3A8u + 42u * centre)[0x27] = mask;
+    return static_cast<uint8_t>(n00 != 0x100u);
+}
+
+/* 0x50E6A0 (cdecl, two arguments x and y, ret 0). The 16 by 16 cells of the block; a cell k (dword at 0x6829A0, byte +0 value v(k)
+ * and byte +1 value b(k)) is taken when its flag byte at 0x681CF0 + k has no bit of 0x49. The bucket is 0 when the flag's bit 2 is
+ * set, else T[b >> 4] with the table T at 0x805E74 (sixteen dwords). The bucket counts in hist[bucket] (bucket 0..7 assumed by the
+ * original's eight slots). Only bucket 1 goes on: M = max(|left - right|, |up - down|, |up-left - down-right|) of the byte +0 values
+ * (left and right are k - 1 and k + 1, up and down are k - W and k + W, the diagonals k - W - 1 and k + W + 1); hist[6]++ when M > 7,
+ * else hist[5]++. Then the seven buckets 0..6 are stored at 0x7DB3A8 + 42 * (y * 64 + x) + 0x20 + i (a 256 count is stored as 255),
+ * and 1 is stored at 0x7DA8D8 + y when hist[0] is above zero. */
+void CAIResourceMap::MarkBlock(int x, int y)
+{
+    const int32_t width = GAME_VAR(int32_t, 0x006829A8);
+    const uint8_t *cells = GAME_VAR(uint8_t *, 0x006829A0);
+    const uint8_t *flags = GAME_VAR(uint8_t *, 0x00681CF0);
+    const uint32_t base = static_cast<uint32_t>(y) * 16u * static_cast<uint32_t>(width) + static_cast<uint32_t>(x) * 16u;
+    const int32_t w = width;
+
+    uint32_t hist[8] = {};
+    for (int32_t row = 0; row < 16; ++row) {
+        for (int32_t col = 0; col < 16; ++col) {
+            const int32_t k = static_cast<int32_t>(base) + row * w + col;
+            const uint8_t flag = flags[k];
+            if ((flag & 0x49) != 0)
+                continue;
+
+            const uint32_t t = static_cast<uint32_t>(cells[4 * k + 1]) >> 4;
+            const uint32_t bucket = (flag & 0x04) ? 0u : GAME_VAR(uint32_t, 0x00805E74 + 4 * t);
+            if (bucket >= 8)
+                continue;
+            ++hist[bucket];
+            if (bucket != 1)
+                continue;
+
+            /* the byte +0 values of the neighbours (cell k - 1 and k + 1 are the left and right ones) */
+            const auto value = [&](int32_t cell) -> int32_t { return cells[4 * cell]; };
+            const int32_t dx = AbsDiff(value(k - 1), value(k + 1));
+            const int32_t dy = AbsDiff(value(k - w), value(k + w));
+            const int32_t dd = AbsDiff(value(k - w - 1), value(k + w + 1));
+            const int32_t m = Larger(dx, Larger(dy, dd));
+            if (m > 7)
+                ++hist[6];
+            else
+                ++hist[5];
+        }
+    }
+
+    const uint32_t centre = static_cast<uint32_t>(y) * 64u + static_cast<uint32_t>(x);
+    uint8_t *record = reinterpret_cast<uint8_t *>(0x007DB3A8u + 42u * centre) + 0x20;
+    for (int i = 0; i < 7; ++i)
+        record[i] = static_cast<uint8_t>(hist[i] == 0x100u ? 0xFF : hist[i]);
+    if (hist[0] > 0)
+        reinterpret_cast<uint8_t *>(0x007DA8D8u)[y] = 1;
 }
 
 /* 0x50E430 (cdecl, two arguments x and y, ret 0): the second pass. Only when x < 64 and y < 64 (unsigned compares). The 3 by 3
@@ -101,8 +210,8 @@ void CAIResourceMap::CheckBlockThreshold(int32_t x, int32_t y)
     const uint32_t cell = static_cast<uint32_t>(by) * 64u + static_cast<uint32_t>(bx);
     volatile uint8_t *rec = reinterpret_cast<volatile uint8_t *>(0x007DB3C8u + cell * 42u);
     const int32_t before = *rec;
-    FUN_0050E6A0_Block(bx, by);
-    (void)FUN_0050E530_Test(bx, by);
+    MarkBlock(bx, by);
+    (void)TestBlock(bx, by);
     const int32_t after = *rec;
     const int32_t limit = GAME_VAR(int32_t, 0x00805E2C);
     if (limit <= 0)
@@ -174,8 +283,8 @@ void CAIResourceMap::Init()
         for (int y = 0; y < blocks; ++y) {
             for (int x = 0; x < blocks; ++x) {
                 Block(x, y);
-                if (FUN_0050E530_Test(x, y))
-                    FUN_0050E6A0_Block(x, y);
+                if (TestBlock(x, y))
+                    MarkBlock(x, y);
             }
         }
         for (int y = 0; y < blocks; ++y) {
@@ -212,6 +321,21 @@ void CC_CDECL S4R_CAIResourceMap_Block_50E390(int x, int y)
 void CC_CDECL S4R_CAIResourceMap_CheckBlockThreshold(int32_t x, int32_t y)
 {
     game::ai::CAIResourceMap::CheckBlockThreshold(x, y);
+    S4R_NO_TAIL_JUMP();
+}
+
+/* 0x50E530: thunk to CAIResourceMap::TestBlock (cdecl, two arguments; ret 0, the result in al) */
+uint8_t CC_CDECL S4R_CAIResourceMap_TestBlock(int x, int y)
+{
+    const uint8_t result = game::ai::CAIResourceMap::TestBlock(x, y);
+    S4R_NO_TAIL_JUMP();
+    return result;
+}
+
+/* 0x50E6A0: thunk to CAIResourceMap::MarkBlock (cdecl, two arguments; ret 0) */
+void CC_CDECL S4R_CAIResourceMap_MarkBlock(int x, int y)
+{
+    game::ai::CAIResourceMap::MarkBlock(x, y);
     S4R_NO_TAIL_JUMP();
 }
 

@@ -70,6 +70,13 @@ public:
        The EH frame of the original is not reproduced (no try block). */
     void FleeSearch(game::simulation::ObjectBase *settler);
 
+    /* 0x51E100 (cdecl, three arguments: the player, the x and the y pointers; ret 0; bool in al): the first cell in the offset
+       order from *x, *y whose territory tile lies in the sector of the start cell (the tile of TileIds) and is owned by the
+       player. The offsets
+       of the table at 0x66E6EC are tried in order, 0 up to and including the u16 limit at 0x66E686. On success *x and *y
+       get the cell. A start sector of 0 gives false. */
+    static bool FindCellNearSector(int player, int32_t *x, int32_t *y);
+
     /* 0x44A0E0 (slot 15, thiscall, one argument; ret 4): returns false */
     bool Slot15(void *arg) { (void)arg; return false; }
 
@@ -102,5 +109,6 @@ bool CC_THISCALL S4R_CFleeRole_Release(game::roles::settlers::CFleeRole *self, g
 game::roles::settlers::CFleeRole *CC_THISCALL S4R_CFleeRole_Construct(game::roles::settlers::CFleeRole *self);
 void CC_THISCALL S4R_CFleeRole_Dump(game::roles::settlers::CFleeRole *self, void *stream); /* 0x449D20 */
 void CC_THISCALL S4R_CFleeRole_FleeSearch(game::roles::settlers::CFleeRole *self, game::simulation::ObjectBase *settler); /* 0x449DD0, ret 4 */
+bool CC_CDECL S4R_CFleeRole_FindCellNearSector(int player, int32_t *x, int32_t *y); /* 0x51E100, cdecl, ret 0 */
 
 #endif

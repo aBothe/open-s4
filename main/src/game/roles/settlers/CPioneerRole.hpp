@@ -42,6 +42,13 @@ public:
        0x450E60 is still the original (EH frame, called by address); the object is freed only when bit 0 of the flags is set. */
     CPioneerRole *ScalarDeleting(unsigned flags);
 
+    /* 0x450E60 (thiscall, no arguments; ret 0): the destructor body, called by ScalarDeleting. Sets the vtable to this role's,
+       unregisters the settler from the walker (0x526040, unless its flag Held is set), releases the cell mark of targetPos
+       (bit 0x20), calls slot 31 of the target object (kind Vehicle or VehicleAlt) with the settler's id, frees the task list
+       node by node and the sentinel, then ISelectableSettlerRole::ResetBaseVtable. The EH frame of the original has only a
+       cleanup handler (0x5B35C3), so it is not reproduced. */
+    void Destruct();
+
     /* 0x4512E0 (thiscall, one argument: the settler; ret 4; virtual slot 5): creates the settler's walker (0x5257F0 with
        type 0 and the settler's player, the byte at +0x20 shifted by 4), calls its slot 2 (CWalking::SetPosition) with
        (-1, 0) and returns the walker. The this pointer is not read. */
@@ -68,6 +75,18 @@ public:
        and player, then bit 0x20 of the cell flag byte at y * width + x is cleared (the cell flags at 0x681CF0). Static. Called by
        DispatchReleaseState (state 16). */
     static void ClearCellMark(game::simulation::ObjectBase *settler);
+
+    /* 0x451990 (thiscall, one argument: the settler; ret 4; bool in al): the search for a work cell near the settler, in the
+       (dx, dy) pairs from dword3C on (32 of them). A cell of the settler's sector that CellCheck accepts is scored; the best
+       one gets the cell mark 0x20, becomes targetPos, and dword38 is cleared, dword3C % 6. Returns false when no cell was found.
+       Called by LogicUpdate (state 0xD). */
+    bool FindWorkCell(game::simulation::ObjectBase *settler);
+
+    /* 0x451BA0 (ecx not read; four stack arguments: x, y, the settler, the flag; ret 0x10; bool in al): whether the cell x, y
+       is a place for the settler: the same sector as the settler's cell, no mark (the mask 0xB9 with the flag, else 0x99),
+       and, with the flag, no cell word. An unowned cell is accepted; an owned one is accepted when the owner's team differs
+       from the settler's, and then the cell's bit 15 (the high bit of word2) decides. Static. */
+    static bool CellCheck(int x, int y, game::simulation::ObjectBase *settler, int flag);
 
     /* 0x4513E0 (thiscall, one argument: the settler; ret 4): the logic step of the settler (the state switch on the
        role's state byte at +0x04). Virtual slot 10. */
@@ -108,11 +127,14 @@ int32_t CC_THISCALL S4R_CPioneerRole_ReturnGlobal629FC4(game::roles::settlers::C
 void CC_THISCALL S4R_CPioneerRole_ReleaseStep(game::roles::settlers::CPioneerRole *self, game::simulation::ObjectBase *settler); /* 0x451600, ret 4 */
 void CC_THISCALL S4R_CPioneerRole_DispatchReleaseState(game::roles::settlers::CPioneerRole *self, game::simulation::ObjectBase *settler); /* 0x451310, ret 4 */
 void CC_THISCALL S4R_CPioneerRole_ClearCellMark(void *ecx, game::simulation::ObjectBase *settler); /* 0x451CC0, ret 4 (ecx not read) */
+bool CC_THISCALL S4R_CPioneerRole_FindWorkCell(game::roles::settlers::CPioneerRole *self, game::simulation::ObjectBase *settler); /* 0x451990, ret 4 */
+bool CC_THISCALL S4R_CPioneerRole_CellCheck(void *ecx, int x, int y, game::simulation::ObjectBase *settler, int flag); /* 0x451BA0, ret 0x10 (ecx not read) */
 void CC_THISCALL S4R_CPioneerRole_Dump(game::roles::settlers::CPioneerRole *self, void *stream); /* 0x4510F0, ret 4 */
 
 void CC_THISCALL S4R_CPioneerRole_PrepareWalk(game::roles::settlers::CPioneerRole *self, game::simulation::ObjectBase *settler); /* 0x4512B0 */
 void CC_THISCALL S4R_CPioneerRole_ReregisterAndPopQueue(game::roles::settlers::CPioneerRole *self, game::simulation::ObjectBase *walker); /* 0x451250 */
 void *CC_THISCALL S4R_CPioneerRole_MakeWalker(game::roles::settlers::CPioneerRole *self, game::simulation::ObjectBase *settler); /* 0x4512E0, ret 4 */
+void CC_THISCALL S4R_CPioneerRole_Destruct(game::roles::settlers::CPioneerRole *self); /* 0x450E60, ret 0 */
 game::roles::settlers::CPioneerRole *CC_THISCALL S4R_CPioneerRole_ScalarDeleting(game::roles::settlers::CPioneerRole *self, unsigned flags); /* 0x450E40 */
 
 #endif

@@ -1,0 +1,60 @@
+/* util/PointAcceptedForKind.cpp - 0x46C1F0 (PointAcceptedForKind.hpp). The original keeps the x and y tests on the map width,
+   the index dispatch through a jump table at 0x46C2B8 (indices 0 to 5; index 0 gives 0, 1 to 3 the call of 0x526D40, 4 and 5
+   the layer test) and the answer in al. */
+#include "s4.h"
+#include "msvc6.h"
+#include "util/PointAcceptedForKind.hpp"
+
+namespace util {
+
+uint8_t CC_STDCALL PointAcceptedForKind(uint32_t x, uint32_t y, uint32_t index)
+{
+    const uint32_t width = *reinterpret_cast<const uint32_t *>(0x006829A8u);
+    if (!(x < width && y < width))
+        return 0;
+
+    switch (index) {
+    case 0:
+        return 0;
+    case 1:
+    case 2:
+    case 3: {
+        /* the packed point: y in the high word, x in the low word (the original adds x to y << 16) */
+        const uint32_t packed = (y << 16) + x;
+        return reinterpret_cast<uint8_t (CC_CDECL *)(uint32_t)>(0x00526D40u)(packed);
+    }
+    case 4:
+    case 5: {
+        const uint32_t cell = width * y + x;
+        const uint16_t *const shape = *reinterpret_cast<const uint16_t *const *>(0x009A4128u);
+        uint32_t entry = shape[cell];
+        if (entry >= 0x8000u)
+            entry = 0;
+        /* the first word of the 20-byte record of the entry must not be zero */
+        const uint32_t recordWord = *reinterpret_cast<const uint32_t *>(0x009040FCu + 20u * entry);
+        if ((recordWord & 0xFFFFu) == 0)
+            return 0;
+        const uint16_t *const cells = *reinterpret_cast<const uint16_t *const *>(0x00681E08u);
+        if (cells[cell] != 0)
+            return 0;
+        for (uintptr_t addr = 0x00681E20u; addr < 0x00681E38u; addr += 4u) {
+            const uint32_t layer = *reinterpret_cast<const uint32_t *>(addr);
+            if (cells[layer + cell] != 0)
+                return 0;
+        }
+        return 1;
+    }
+    default:
+        return 0;
+    }
+}
+
+} /* namespace util */
+
+/* the hook entry of util::PointAcceptedForKind (0x46C1F0, stdcall, three stack arguments; ret 0xC) */
+uint32_t CC_STDCALL S4R_PointAcceptedForKind46C1F0(uint32_t x, uint32_t y, uint32_t index)
+{
+    const uint32_t result = util::PointAcceptedForKind(x, y, index);
+    S4R_NO_TAIL_JUMP();
+    return result;
+}

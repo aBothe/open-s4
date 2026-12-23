@@ -69,6 +69,14 @@ public:
        flag that the dword at +0x04 is not 6. The +0x04 field is read as a raw dword; its name is not settled. */
     void CallNotSixFlag();
 
+    /* 0x516150 (thiscall, one stack argument (flag), ret 4; the name is a guess): walks the child list (childHead, the members'
+       ids at +0 and their next pointer at +0x10) and posts each member to a cell of the ring around the first queued target
+       (target[0], packed x low word, y high word, which must be positive): a ring cell (x + 2 dx, y + 2 dy) of the 38 offsets at
+       0x5F8130 (signed byte pairs, 4 bytes each) that is on the map (unsigned) and has the same record low value as the target's
+       cell. The ring index goes on from the found one (cyclically) for the next member. Each found cell calls PostPlaceEvent
+       (0x5085F0) with the member id, the cell's x and y and the flag. The original's SEH frame does not exist here (none). */
+    void PostMemberPlacements(uint32_t flag);
+
     /* 0x515DA0 (thiscall, no arguments; ret 0): PartnerTest. Compares the squad's first position (0x514A30 of the object at +0x2C)
        and its own position with the sector of the cell at +0x50; returns al = 1 when the partner check passes (see the port). */
     bool PartnerTest();
@@ -138,6 +146,7 @@ uint32_t CC_CDECL S4R_CAITaskForceSquad_MemberValue(uint32_t memberId);         
 void CC_THISCALL S4R_CAITaskForceSquad_Tick_5179D0(game::ai::taskforce::CAITaskForceSquad *self);                       /* 0x5179D0 (ret 0) */
 void CC_THISCALL S4R_CAITaskForceSquad_CallNotSixFlag(game::ai::taskforce::CAITaskForceSquad *self);                   /* 0x516250 (ret 0) */
 bool CC_THISCALL S4R_CAITaskForceSquad_PartnerTest(game::ai::taskforce::CAITaskForceSquad *self);                     /* 0x515DA0 (ret 0) */
+void CC_THISCALL S4R_CAITaskForceSquad_PostMemberPlacements(game::ai::taskforce::CAITaskForceSquad *self, uint32_t flag); /* 0x516150 (thiscall, one argument, ret 4) */
 
 bool CC_THISCALL S4R_CAITaskForceSquad_InTargetSector(game::ai::taskforce::CAITaskForceSquad *self); /* 0x515F40 (thiscall, ret 0) */
 

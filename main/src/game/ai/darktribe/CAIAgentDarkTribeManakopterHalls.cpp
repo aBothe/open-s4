@@ -85,7 +85,7 @@ uint32_t CAIAgentDarkTribeManakopterHalls::Tick(uint32_t time, uint32_t arg2)
         return 0;
     void *role = static_cast<game::simulation::CBuilding *>(building)->role;
     if (!static_cast<game::roles::buildings::CManakopterHallRole *>(role)->CheckBuilding(static_cast<game::simulation::ObjectBase *>(building))) {
-        FUN_00431C00_Other(role, building);
+        static_cast<game::roles::buildings::CManakopterHallRole *>(role)->FindPlacement(static_cast<game::simulation::ObjectBase *>(building));
         return 0;
     }
     this->stamp = q;

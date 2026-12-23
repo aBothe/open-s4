@@ -46,7 +46,6 @@ constexpr uint32_t kNoCandidateDelay = 0x1E;
 constexpr uint32_t kSuccessDelay = 0x2D;
 
 /* the helpers that stay unrebuilt, called at their original addresses (the same argument pushes as the original) */
-#define FUN_0051D380_Fill ((void (CC_CDECL *)(CAINearbyCounts *out, uint32_t x, uint32_t y, uint32_t radius, uint32_t owner))0x0051D380)
 
 } /* namespace */
 
@@ -111,7 +110,7 @@ void CAITaskForceDerived::TimedRetarget() {
         const int32_t y = static_cast<int32_t>(packed) >> 16;
 
         CAINearbyCounts counts;
-        FUN_0051D380_Fill(&counts, x, static_cast<uint32_t>(y), kCountRadius, nibble);
+        CAINearbyCounts::Fill(&counts, x, static_cast<uint32_t>(y), kCountRadius, nibble);
 
         const int32_t first = ((int32_t(CC_THISCALL *)(void *, const CAINearbyCounts *, int32_t))VFUNC(this, 12))(this, &counts, mask);
         if (first >= 0) {

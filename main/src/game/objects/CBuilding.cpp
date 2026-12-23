@@ -869,7 +869,7 @@ void game::simulation::CBuilding::Refresh()
     const uint8_t *object = static_cast<const game::roles::TypedBuildingRole *>(role)->typeRecord;
     if (object == nullptr || object[6] == 0 || this->HasNoFlag(ObjectFlags::Bit25))
         return;
-    reinterpret_cast<void(CC_THISCALL *)(void *, void *)>(0x0042A690)(role, this);
+    static_cast<game::roles::TypedBuildingRole *>(role)->MarkMaskCells(this);
 }
 
 /* 0x470E50 (thiscall, no arguments; ret 0): see the header. The name is a guess. */

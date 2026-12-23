@@ -1394,7 +1394,7 @@ int32_t CC_THISCALL S4R_CTiling_ProbeEdgeCells(game::map::CTiling *self, int32_t
  * count (bits 13..21) drops by one, clamped to 0..0x100. For a non-zero owner the eco sector of the tile loses a cell (when it
  * has one) and the eco manager's routine 0x4A09E0 runs (cell, eco, 0). Then, when the scan count is 0, ReleaseCurrentSector
  * (0x5221B0) and TileRecord::Release(tile) run, else AdjustCurrentRecordPos. When the record count is 3 or more:
- * UnlinkRecordsFromCurrent, 0x521D60 (cdecl, no arguments, not rebuilt) and, for a non-zero owner, 0x521BA0(owner).
+ * UnlinkRecordsFromCurrent, SplitRecordRuns (0x521D60) and, for a non-zero owner, SplitOwnerEcoSectors(owner).
  * The EH frame: none. */
 void game::map::CTiling::CellLeavesTile(uint32_t pass, int32_t x, int32_t y)
 {
@@ -1435,7 +1435,7 @@ void game::map::CTiling::CellLeavesTile(uint32_t pass, int32_t x, int32_t y)
 
     if (static_cast<int32_t>(GAME_VAR(uint32_t, kRecordCount)) >= 3) {
         UnlinkRecordsFromCurrent();
-        ((void(CC_CDECL *)())0x00521D60)();
+        SplitRecordRuns();
         if (owner != 0)
             SplitOwnerEcoSectors(owner);
     }
@@ -2123,10 +2123,35 @@ void CC_CDECL S4R_CTiling_ReleaseCurrentSector()
     S4R_NO_TAIL_JUMP();
 }
 
+/* 0x521ED0 (cdecl, one stack argument: the sector; plain ret; eax = the count). The list at 0x904078 has kRecordCount + 1 entries
+   (none when the count is negative). A non-zero record whose sector differs from the argument is relabelled to it (RelabelSector),
+   and its old sector is freed from the block 0x841D30 (FreeSlot). The loop bound is read again after every entry, as the original
+   does. The EH frame: none. */
+int32_t game::map::CTiling::RelabelListSectors(uint32_t sector)
+{
+    for (int32_t i = 0; i <= GAME_VAR(int32_t, kRecordCount); ++i) {
+        const uint32_t record = GAME_VAR(uint32_t, kRecordList + 4u * static_cast<uintptr_t>(i));
+        if (record == 0)
+            continue;
+        const uint16_t oldSector = TileRecord::At(record).Sector();
+        if (oldSector == sector)
+            continue;
+        RelabelSector(static_cast<int32_t>(record), sector);
+        FreeSlot(reinterpret_cast<void *>(0x00841D30u), static_cast<int32_t>(oldSector));
+    }
+    return GAME_VAR(int32_t, kRecordCount);
+}
+
+int32_t CC_CDECL S4R_CTiling_RelabelListSectors(uint32_t sector)
+{
+    const int32_t count = game::map::CTiling::RelabelListSectors(sector);
+    S4R_NO_TAIL_JUMP();
+    return count;
+}
+
 /* 0x522490 (cdecl, no arguments; returns eax). The first record index of the list that is not 0 is looked up (the list has
    kRecordCount + 1 entries, none when the count is negative; only the first non-zero index is tested). When there is one and its
-   sector (low word of +4) is not 0, the pending record (kPendingRecord) takes that sector, and 0x521ED0 (cdecl, one argument: the
-   sector; ret 0; not rebuilt) runs with it; its eax is the result. Otherwise a slot of the block 0x841D30 is allocated (AllocateSlot,
+   sector (low word of +4) is not 0, the pending record (kPendingRecord) takes that sector, and RelabelListSectors (0x521ED0) runs with it; its eax is the result. Otherwise a slot of the block 0x841D30 is allocated (AllocateSlot,
    flag 2), and the pending record, read after the allocation, takes the slot as its sector; the slot is the result. The callers do
    not read eax. */
 uint32_t game::map::CTiling::AssignPendingSector()
@@ -2139,7 +2164,7 @@ uint32_t game::map::CTiling::AssignPendingSector()
         const uint16_t sector = TileRecord::At(index).Sector();
         if (sector != 0) {
             TileRecord::At(GAME_VAR(uint32_t, kPendingRecord)).SetSector(sector);
-            return reinterpret_cast<uint32_t (CC_CDECL *)(uint32_t)>(0x00521ED0u)(sector);
+            return static_cast<uint32_t>(RelabelListSectors(sector));
         }
         break;
     }
@@ -2345,6 +2370,74 @@ void game::map::CTiling::UnlinkRecordsFromCurrent()
 void CC_CDECL S4R_CTiling_UnlinkRecordsFromCurrent()
 {
     game::map::CTiling::UnlinkRecordsFromCurrent();
+    S4R_NO_TAIL_JUMP();
+}
+
+/* 0x521D60 (cdecl, no arguments, plain ret). The original's frame (0x34 bytes) is kept as one array a: a[0] (esp+0x10) is the kept
+   count L (starts at -1), a[1 + s] (esp+0x14 + 4s) the s-th kept record, a[7 + i] (esp+0x2C + 4i) the run id of list entry i. The
+   list has at most six entries (the six probes of GatherNeighbourhood), so the frame holds them all. A run id is -1 for a tile
+   with no sector, else the id of its run: an entry takes the run id of the previous entry when that is not -1; otherwise, when an
+   earlier entry t (t = i - 2 down to 0) is the same record, the run id of t (when that is not -1); otherwise the entry is a new
+   run: it is kept, and L goes up by one and is its id. The caller 0x5227C0 (CellLeavesTile) reads no eax. The EH frame: none. */
+void game::map::CTiling::SplitRecordRuns()
+{
+    if (GAME_VAR(int32_t, kRecordCount) < 0)
+        return;
+
+    int32_t a[0x10];
+    a[0] = -1;
+    int32_t stores = 0;
+    int32_t prev = -1;
+    for (int32_t i = 0; i <= GAME_VAR(int32_t, kRecordCount); ++i) {
+        const uint32_t record = GAME_VAR(uint32_t, kRecordList + 4u * static_cast<uintptr_t>(i));
+        int32_t id = -1;
+        if (TileRecord::At(record).Sector() != 0) {
+            if (prev < 0 && i >= 2) {
+                for (int32_t t = i - 2; t >= 0; --t) {
+                    if (GAME_VAR(uint32_t, kRecordList + 4u * static_cast<uintptr_t>(t)) == record) {
+                        prev = a[7 + t];
+                        break;
+                    }
+                }
+            }
+            if (prev >= 0) {
+                id = prev;
+            } else {
+                a[1 + stores] = static_cast<int32_t>(record);
+                stores += 1;
+                a[0] += 1;
+                id = a[0];
+            }
+        }
+        a[7 + i] = id;
+        prev = id;
+    }
+
+    const int32_t kept = a[0];
+    if (kept <= 0)
+        return;
+
+    const uint32_t first = static_cast<uint32_t>(a[1]);
+    __builtin_memset(reinterpret_cast<void *>(static_cast<uintptr_t>(kVisitBits)), 0, 0x400u * 4u);
+    const uint32_t firstSector = TileRecord::At(first).Sector();
+    /* 0x521030 (cdecl, one stack argument: the seed record; ret 0; not rebuilt): a flood from the first kept record */
+    ((void(CC_CDECL *)(uint32_t))0x00521030u)(first);
+
+    for (int32_t k = 1; k <= kept; ++k) {
+        const uint32_t r = static_cast<uint32_t>(a[k]);
+        if (TileRecord::At(r).Sector() != firstSector)
+            continue;
+        const uint32_t bit = 1u << (r & 31u);
+        if ((GAME_VAR(uint32_t, kVisitBits + 4u * static_cast<uintptr_t>(r >> 5)) & bit) != 0)
+            continue;
+        const uint32_t slot = AllocateSlot(reinterpret_cast<void *>(0x00841D30u), 2);
+        RelabelSector(static_cast<int32_t>(r), slot);
+    }
+}
+
+void CC_CDECL S4R_CTiling_SplitRecordRuns()
+{
+    game::map::CTiling::SplitRecordRuns();
     S4R_NO_TAIL_JUMP();
 }
 

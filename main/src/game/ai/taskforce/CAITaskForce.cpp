@@ -21,6 +21,7 @@
 #include "game/ai/taskforce/CAITaskForceSquad.hpp"
 #include "game/CPlayerManager.hpp"
 #include "game/ai/taskforce/CAITaskForceDerived.hpp"
+#include "game/ai/taskforce/CAITaskForcePriests.hpp"
 #include "game/ai/taskforce/CAINearbyCounts.hpp"
 #include "game/ai/AIObjectTable.hpp"
 #include "game/ai/taskforce/CAITaskForceGroup.hpp"
@@ -1347,7 +1348,7 @@ uint32_t game::ai::taskforce::CAITaskForce::CreateForPlayer(uint32_t player, uin
         }
         return static_cast<uint32_t>(reinterpret_cast<uintptr_t>(reinterpret_cast<game::ai::taskforce::CAITaskForceSquad *>(uintptr_t(object))->Construct(player, static_cast<int32_t>(kind), 0u)));
     case 2:
-        return ((uint32_t(CC_CDECL *)(uint32_t, uint32_t, uint32_t, uint32_t))0x00516AE0u)(race, player, kind, 0u);
+        return game::ai::taskforce::CAITaskForcePriests::CreateByRace(race, player, kind, 0u);
     case 3:
         object = AllocateTaskForceBlock(0x60u);
         if (object == 0) {

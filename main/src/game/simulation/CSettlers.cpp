@@ -37,6 +37,9 @@
 #include "game/roles/piles/PileConstants.hpp"
 #include "game/CHJBMgr.hpp"
 #include "game/statistics/CStatistic.hpp"
+#include "game/objects/CBuilding.hpp"
+#include "game/ai/taskforce/CAITaskForceMember.hpp"
+#include "game/map/HexDistance.hpp"
 
 namespace game::simulation {
 
@@ -116,6 +119,62 @@ uint32_t CSettlers::ReleaseSettlerToBuilding(uint32_t buildingId, uint32_t settl
     return ((uint32_t (CC_THISCALL *)(void *, void *))VFUNC(settler, 20))(settler, &event);
 }
 
+/* 0x455B50 (thiscall with the manager's ecx never read: static here; two stack arguments: the building id and the settler class;
+   ret 8; eax at the ret is the settler's id, or 0 at every failed check). The name is a guess. The building (kind 8) has an AI
+   record (ObjectBase::aiMember, +0x10) whose pairedId (+0x02) is the settler's id; the id must be above zero. The settler must be
+   of kind 1 with bits 25 and SettlerGoal set and Held clear (the original's test flags & 0x200A000 == 0x2002000), and its class
+   (the low nibble of the flags) must be 2 or 3 and equal the argument. The building and the settler need the same player, and
+   the sector of the building's cell (CellOfPoint4C, the territory word of that cell, then the record's sector) must equal the
+   sector of the settler's cell (CellIndex). Then the settler loses SettlerGoal, leaves the selection when its player is the local
+   one, releases its id in the manager, takes the building's id (0x454700, not rebuilt here: GiveOwnIdTo) and gets the
+   CEntityEvent {0x5C2524, 1, 0, building id, 0, 0} through its vtable slot 20. The EH frame is not reproduced: it only unwinds. */
+uint32_t CSettlers::ReleasePairedSettler(uint32_t buildingId, int32_t settlerClass)
+{
+    ObjectBase *const building = CObjectList::Instance()[buildingId];
+    if (building == nullptr || building->kind != ObjectKind::Building) {
+        return 0;
+    }
+    const game::ai::taskforce::CAITaskForceMember *const record = building->aiMember;
+    if (record == nullptr) {
+        return 0;
+    }
+    const uint32_t settlerId = record->pairedId;
+    if (static_cast<int32_t>(settlerId) <= 0) {
+        return 0;
+    }
+    ObjectBase *const settler = CObjectList::Instance()[settlerId];
+    if (settler == nullptr || settler->kind != ObjectKind::Settler) {
+        return 0;
+    }
+    const ObjectFlags needed = ObjectFlags::Bit25 | ObjectFlags::SettlerGoal;
+    if ((settler->flags & needed) != needed || settler->HasFlag(ObjectFlags::Held)) {
+        return 0;
+    }
+    const unsigned settlerFlagClass = settler->FlagClass();
+    if ((settlerFlagClass != 2u && settlerFlagClass != 3u) || settlerFlagClass != static_cast<unsigned>(settlerClass)) {
+        return 0;
+    }
+    if (building->Player() != settler->Player()) {
+        return 0;
+    }
+    /* the sector of the building's cell and of the settler's cell: the territory word of the cell, then its record's sector */
+    const uint32_t buildingCell = static_cast<uint32_t>(static_cast<game::simulation::CBuilding *>(building)->CellOfPoint4C());
+    const uint32_t buildingSector = game::map::TileRecord::At(game::map::Landscape::Get().TerritoryIndex()[buildingCell]).Sector();
+    const uint32_t settlerCell = settler->CellIndex();
+    const uint32_t settlerSector = game::map::TileRecord::At(game::map::Landscape::Get().TerritoryIndex()[settlerCell]).Sector();
+    if (buildingSector != settlerSector) {
+        return 0;
+    }
+    settler->RemoveFlag(ObjectFlags::SettlerGoal);
+    if (static_cast<int>(settler->Player()) == game::CPlayerManager::LocalPlayer())
+        game::CInputProcessor::Instance().RemoveId(static_cast<int>(settlerId));
+    settler->ReleaseIdInManager();
+    settler->GiveOwnIdTo(buildingId);
+    game::tasks::CEntityEvent event = {ENTITY_EVENT_VTBL, 1, 0, static_cast<int>(buildingId), 0, 0};
+    ((void (CC_THISCALL *)(void *, void *))VFUNC(settler, 20))(settler, &event);
+    return settlerId;
+}
+
 /* 0x454AF0 (thiscall, no arguments; ret 0): the three grids (+0x1C, +0x988, +0x12F4, 603 dwords each, back to back) are zeroed;
    then virtual slot 5 (+0x14) of the CHJBMgr object at the global 0x629BCC runs with that object as ecx. */
 void CSettlers::ClearGrids()
@@ -180,6 +239,52 @@ uint16_t &NextListId(const void *object)
 
 }
 
+/* 0x4558E0 (thiscall, three stack arguments: the owner id, then a and b; ret 0xC; returns the id of the settler taken, or 0 when
+   none). The name is a guess. The key is the sector of the owner's cell (CellOfPoint4C, the tile word of TileIds, the record's
+   sector). The candidates are the chain of Lookup(the owner's player, a), linked by the next id at +0x2A: a candidate has the
+   bit SettlerGoal set, its cell has the same sector key, and its HexDistance from the owner (x difference first, the packed
+   positions: x unsigned, y signed) is below b and below the best so far (the best starts at 0xFFFFFFFF). The best one loses
+   SettlerGoal, leaves the selection when the owner's player is the local one, releases its id, takes the owner's id (0x454700,
+   GiveOwnIdTo) and gets the CEntityEvent {0x5C2524, 1, 0, owner id, 0, 0} through its vtable slot 20. The original's `a` slot is
+   reused as the result (zeroed after the lookup). The EH frame is not reproduced: it only unwinds. Bug of the original kept: a
+   null owner is read at +0x4C (access violation). */
+uint32_t CSettlers::TakeNearestSettler(uint32_t ownerId, uint32_t a, uint32_t b)
+{
+    ObjectBase *const owner = CObjectList::Instance()[ownerId];
+    const uint32_t ownerCell = static_cast<uint32_t>(static_cast<game::simulation::CBuilding *>(owner)->CellOfPoint4C());
+    const uint32_t key = game::map::TileRecord::At(game::map::Landscape::Get().TileIds()[ownerCell]).Sector();
+    const uint32_t ownerPlayer = owner->Player();
+    uint32_t found = 0;
+    uint32_t bestDistance = 0xFFFFFFFFu;
+    for (uint32_t id = Lookup(ownerPlayer, a); id != 0;) {
+        ObjectBase *const candidate = CObjectList::Instance()[id];
+        if (candidate->HasFlag(ObjectFlags::SettlerGoal)) {
+            const uint32_t cell = candidate->CellIndex();
+            if (game::map::TileRecord::At(game::map::Landscape::Get().TileIds()[cell]).Sector() == key) {
+                const uint32_t distance = static_cast<uint32_t>(
+                    game::map::HexDistance(owner->pos.X() - candidate->pos.X(), owner->pos.Y() - candidate->pos.Y()));
+                if (distance < b && distance < bestDistance) {
+                    bestDistance = distance;
+                    found = id;
+                }
+            }
+        }
+        id = NextListId(candidate);
+    }
+    if (found == 0) {
+        return 0;
+    }
+    ObjectBase *const settler = CObjectList::Instance()[found];
+    settler->RemoveFlag(ObjectFlags::SettlerGoal);
+    if (static_cast<int>(ownerPlayer) == game::CPlayerManager::LocalPlayer())
+        game::CInputProcessor::Instance().RemoveId(static_cast<int>(found));
+    settler->ReleaseIdInManager();
+    settler->GiveOwnIdTo(ownerId);
+    game::tasks::CEntityEvent event = {ENTITY_EVENT_VTBL, 1, 0, static_cast<int>(ownerId), 0, 0};
+    ((void (CC_THISCALL *)(void *, void *))VFUNC(settler, 20))(settler, &event);
+    return found;
+}
+
 /* 0x455370 (thiscall, six stack arguments; ret 0x18; returns left at every exit: the eax the caller 0x47FC02 returns on).
    The loop runs while left is not 0 and the offset is below 0x681F6D; each offset is 4 bytes (dx at -1, dy at 0). */
 uint32_t CSettlers::PlaceOrder(int x, int y, int player, int kind, int left, int addCount)
@@ -209,8 +314,8 @@ void CSettlers::UncountSettler(unsigned player, unsigned kind)
     int32_t &count = counts[kind + player * 67u];
     if (count > 0)
         --count;
-    /* the statistics object takes the event back: 0x4B90B0 (thiscall on 0x795938, two arguments: player, kind; ret 8; not rebuilt) */
-    ((void (CC_THISCALL *)(void *, unsigned, unsigned))0x004B90B0)(&game::statistics::CStatistic::Instance(), player, kind);
+    /* the statistics object takes the event back (CStatistic::UncountEvent, 0x4B90B0; the original's eax is not read) */
+    game::statistics::CStatistic::Instance().UncountEvent(static_cast<int>(player), static_cast<int>(kind));
 }
 
 /* 0x4557C0 (thiscall, one stack argument: the object; ret 4; the callers read no value). The original's eax at the ret is not kept. */
@@ -294,6 +399,23 @@ uint32_t CC_THISCALL S4R_CSettlers_ReleaseSettlerToBuilding(game::simulation::CS
 {
     (void)self;
     const uint32_t result = game::simulation::CSettlers::ReleaseSettlerToBuilding(buildingId, settlerId);
+    S4R_NO_TAIL_JUMP();
+    return result;
+}
+
+/* hook entry: 0x4558E0 (thiscall, three stack arguments; ret 0xC; see CSettlers::TakeNearestSettler) */
+uint32_t CC_THISCALL S4R_CSettlers_TakeNearestSettler(game::simulation::CSettlers *self, uint32_t ownerId, uint32_t a, uint32_t b)
+{
+    const uint32_t result = self->TakeNearestSettler(ownerId, a, b);
+    S4R_NO_TAIL_JUMP();
+    return result;
+}
+
+/* hook entry: 0x455B50 (thiscall with the manager never read; two stack arguments; ret 8; see CSettlers::ReleasePairedSettler) */
+uint32_t CC_THISCALL S4R_CSettlers_ReleasePairedSettler(game::simulation::CSettlers *self, uint32_t buildingId, int32_t settlerClass)
+{
+    (void)self;
+    const uint32_t result = game::simulation::CSettlers::ReleasePairedSettler(buildingId, settlerClass);
     S4R_NO_TAIL_JUMP();
     return result;
 }

@@ -233,6 +233,15 @@ void CC_THISCALL S4R_CManakopter_TakeDamage(game::simulation::CManakopter *self,
     S4R_NO_TAIL_JUMP();
 }
 
+/* the hook entry of Construct (0x46F6C0, see the member) */
+game::simulation::CManakopter *CC_THISCALL S4R_CManakopter_Construct(game::simulation::CManakopter *self, int id, uint32_t lo, uint32_t hi,
+                                                                     uint32_t owner)
+{
+    game::simulation::CManakopter *const result = self->Construct(id, lo, hi, owner);
+    S4R_NO_TAIL_JUMP();
+    return result;
+}
+
 namespace game::simulation {
 
 /* the event sender: the object at +0x24 of the CLogic at 0xA32A28 (the event manager; CVehicle.cpp uses the same offset) */
@@ -240,6 +249,64 @@ static void *EventSender()
 {
     return *reinterpret_cast<void **>(reinterpret_cast<uint8_t *>(CLogic::Current()) + 0x24);
 }
+
+#define CMANAKOPTER_VTBL ((void *)0x005CBBE4)  /* the vtable of CManakopter (the constructor stores it after the base) */
+
+/* 0x46F6C0 (thiscall, four stack arguments: id, lo, hi, owner; ret 0x10; eax = this). See the header. The base constructor 0x46E880 is
+   called by address (it is the IFlyingEntity part, with its own EH frame, not rebuilt). The EH frame of this constructor is not
+   reproduced: it only guards the construction. The sender's slots: 20 (0x50) with (0x6F, eventValue48, 0) and (0x6D, eventValue48, 1),
+   21 (0x54) with (eventValue74, -10.0f, -50.0f) and (eventValue70, -10.0f, -50.0f), 14 (0x38) with (eventValue48, 0x3C). The float
+   arguments are passed as their bit patterns (0xC1200000, 0xC2480000), as the original pushes them. */
+CManakopter *CManakopter::Construct(int id, uint32_t lo, uint32_t hi, uint32_t owner)
+{
+    using SlotTwentyFn = uint32_t(CC_THISCALL *)(void *, uint32_t, uint32_t, uint32_t);
+    using SlotTwentyOneFn = void(CC_THISCALL *)(void *, uint32_t, uint32_t, uint32_t);
+    using SlotFourteenFn = void(CC_THISCALL *)(void *, uint32_t, uint32_t);
+    constexpr uint32_t kMinusTen = 0xC1200000u;   /* -10.0f */
+    constexpr uint32_t kMinusFifty = 0xC2480000u; /* -50.0f */
+
+    ((void(CC_THISCALL *)(void *, int32_t, uint32_t, uint32_t, uint32_t))0x0046E880u)(this, id, 0x6Eu, lo, hi);
+
+    /* the list fields: the byte at +0x60 is the low byte of hi, the three dwords after it are zero */
+    *reinterpret_cast<uint8_t *>(&listHeader) = static_cast<uint8_t>(hi);
+    listBegin = nullptr;
+    listEnd = nullptr;
+    field6C = 0;
+    vtbl = CMANAKOPTER_VTBL;
+    playerAndRace = static_cast<uint8_t>((owner << 4) | 3u);
+
+    void *sender = EventSender();
+    eventValue74 = reinterpret_cast<SlotTwentyFn>(VFUNC(sender, 20))(sender, 0x6Fu, eventValue48, 0u);
+    sender = EventSender();
+    eventValue70 = reinterpret_cast<SlotTwentyFn>(VFUNC(sender, 20))(sender, 0x6Du, eventValue48, 1u);
+    sender = EventSender();
+    reinterpret_cast<SlotTwentyOneFn>(VFUNC(sender, 21))(sender, eventValue74, kMinusTen, kMinusFifty);
+    sender = EventSender();
+    reinterpret_cast<SlotTwentyOneFn>(VFUNC(sender, 21))(sender, eventValue70, kMinusTen, kMinusFifty);
+    sender = EventSender();
+    reinterpret_cast<SlotFourteenFn>(VFUNC(sender, 14))(sender, eventValue48, 0x3Cu);
+
+    field78 = 999;
+    field7C = 3;
+    field80 = 999;
+    field84 = -10;
+    field88 = -50;
+    type = 1;
+
+    /* the health takes the global 0x732C78 when it is below 256 (signed), else 250 */
+    const int32_t global = GAME_VAR(int32_t, 0x00732C78);
+    health = static_cast<uint8_t>(global < 0x100 ? global : 0xFA);
+
+    flags = static_cast<ObjectFlags>(static_cast<uint32_t>(flags) | 0x02020109u);
+    pos = game::map::MapPosition(static_cast<int>((hi << 16) + lo));
+    soundHandle8C = 0xFFFFFFFFu;
+    soundHandle90 = 0xFFFFFFFFu;
+
+    RegisterIfFlag25();
+    RegisterForLogicUpdate(10);
+    return this;
+}
+
 
 /* 0x46FD40 (thiscall, no arguments; ret 0): virtual slot 4 of CManakopter (see the header; the name is a guess). The trace
    0x62C69C, then the settler list is walked from its last entry (0x4708E0 and 0x4705D0 are called by address; 0x4705D0 is a

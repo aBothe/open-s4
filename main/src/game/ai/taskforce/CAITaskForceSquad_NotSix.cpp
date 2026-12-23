@@ -7,14 +7,12 @@
 
 namespace game::ai::taskforce {
 
-/* the original 0x516150 (thiscall, one stack argument, ret 4), called by address; it is not rebuilt yet */
-#define AI_TASKFORCE_SQUAD_ARG1 ((void(CC_THISCALL *)(void *self, uint32_t flag))0x00516150)
 
 /* 0x516250 (thiscall, no arguments; ret 0): CallNotSixFlag. The flag is 1 when the dword at +0x04 is not 6, else 0. */
 void CAITaskForceSquad::CallNotSixFlag()
 {
     const uint32_t field4 = static_cast<uint32_t>(listIndex);
-    AI_TASKFORCE_SQUAD_ARG1(this, field4 != 6u ? 1u : 0u);
+    PostMemberPlacements(field4 != 6u ? 1u : 0u);
 }
 
 } /* namespace game::ai::taskforce */

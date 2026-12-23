@@ -148,6 +148,13 @@ public:
        pile32, pile14, in that order) has an available item: its byte +0x45 is above its byte +0x46 (unsigned). The name is a guess. */
     bool AnyPileHasAvailable();
 
+    /* 0x42BB50 (thiscall, one stack argument: the amount of work; ret 4; not virtual; no result). The work counter (+0x19C)
+       gets the amount. While it is at least 200 times the counter at +0x1C0 (signed), one item goes to the first set pile
+       (pile7, pile32, pile14, in that order) whose byte +0x45 is above its byte +0x46 (unsigned): that pile's delivered byte
+       (+0x194 for pile7, +0x196 for pile32, +0x198 for pile14) goes up, +0x1C0 goes up, and CPile::TakeAmount(1) runs.
+       Called by CBuilderRole::GetJob. The name is a guess. */
+    void AddWork(int32_t amount);
+
     /* 0x42CEE0 (thiscall, one stack argument: the object; ret 4; not virtual; no result). Called by Slot6 only. The object's type
        word 0x31 or 0x50 takes a short branch (the footprint rows only, mode 6). Otherwise the cells of the footprint are laid out
        (the ground change, the flags, the owner ring that fills six records), the lists at +0x330 and +0x340 follow, the records
@@ -366,6 +373,7 @@ void CC_THISCALL S4R_CBuildingSiteRole_ClaimSectorByFlagA(game::roles::buildings
 void CC_THISCALL S4R_CBuildingSiteRole_ClaimSectorByFlag9(game::roles::buildings::CBuildingSiteRole *self, int32_t sectorId); /* 0x42CCF0 (ret 4) */
 uint8_t CC_THISCALL S4R_CBuildingSiteRole_NextOffset(game::roles::buildings::CBuildingSiteRole *self, int *xy); /* 0x42BF30 (ret 4) */
 uint32_t CC_THISCALL S4R_CBuildingSiteRole_AnyPileHasAvailable(game::roles::buildings::CBuildingSiteRole *self); /* 0x42C740 (ret 0) */
+void CC_THISCALL S4R_CBuildingSiteRole_AddWork(game::roles::buildings::CBuildingSiteRole *self, int32_t amount); /* 0x42BB50, ret 4 */
 void CC_THISCALL S4R_CBuildingSiteRole_PlaceCellsAndPiles(game::roles::buildings::CBuildingSiteRole *self, game::simulation::ObjectBase *obj); /* 0x42CEE0 (ret 4) */
 int32_t CC_THISCALL S4R_CBuildingSiteRole_ProgressPercent(game::roles::buildings::CBuildingSiteRole *self); /* 0x42D460 (ret 0) */
 

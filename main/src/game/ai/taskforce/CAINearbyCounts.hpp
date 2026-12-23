@@ -18,6 +18,10 @@ struct CAINearbyCounts {
     int32_t allied;        /* +0x0C */
     int32_t enemyNibble3;  /* +0x10: of the players whose bit is not in that mask */
     int32_t enemy;         /* +0x14 */
+
+    /* 0x51D380 (cdecl, five stack arguments: out, x, y, radius, owner; ret 0): fills the six counts of the objects within the
+       radius of (x, y), for the player owner. The original's name is not known; the function has no this (static). */
+    static void Fill(CAINearbyCounts *out, uint32_t x, uint32_t y, uint32_t radius, uint32_t owner);
 };
 
 static_assert(sizeof(CAINearbyCounts) == 0x18, "CAINearbyCounts size");
@@ -26,5 +30,8 @@ static_assert(offsetof(CAINearbyCounts, enemyNibble3) == 0x10, "enemyNibble3");
 static_assert(offsetof(CAINearbyCounts, enemy) == 0x14, "enemy");
 
 } /* namespace game::ai::taskforce */
+
+/* hook entry point (cdecl, five stack arguments; the rebuilt code of CAINearbyCounts.cpp) */
+void CC_CDECL S4R_CAINearbyCounts_Fill_51D380(game::ai::taskforce::CAINearbyCounts *out, uint32_t x, uint32_t y, uint32_t radius, uint32_t owner); /* 0x51D380 */
 
 #endif

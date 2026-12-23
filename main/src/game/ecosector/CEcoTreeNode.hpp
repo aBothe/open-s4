@@ -17,9 +17,12 @@ struct CEcoTreeNode {
     int32_t FirstNullChildIndex() const;              /* 0x4FDFD0 (thiscall, ret 0): index of the first child that is 0, -1 when none */
     void ReadKey(uint32_t *a, uint32_t *b) const;     /* 0x4FD9D0 (thiscall, two arguments, ret 8): stores key0 and key1 through the two out pointers */
     int32_t FindChild(uint32_t a, uint32_t b) const;  /* 0x4FDF60 (thiscall, two arguments, ret 8): index of the first non-null child whose key equals (a, b); -1 when none */
-    /* 0x4FD920 (thiscall, no arguments; ret 0): the node's destructor. Each child that is not null is removed by 0x4FDF10 (called by
-       address; it destroys the child and frees it). Then the block at +0x40 is freed with the cdecl delete (0x5AFEF6), even when it is
-       zero, and +0x40, +0x44 and +0x48 are zeroed. The original's SEH frame only unwinds and is not reproduced. */
+    /* 0x4FDF10 (thiscall, one stack argument: the index; ret 4; returns al): when Child(index) is zero, false and nothing else. Otherwise
+       the child is destroyed (Destroy), its block is freed with the cdecl delete (0x5AFEF6), the slot is zeroed and true is returned. */
+    bool RemoveChild(int32_t index);
+    /* 0x4FD920 (thiscall, no arguments; ret 0): the node's destructor. Each child that is not null is removed by RemoveChild. Then the
+       block at +0x40 is freed with the cdecl delete (0x5AFEF6), even when it is zero, and +0x40, +0x44 and +0x48 are zeroed. The
+       original's SEH frame only unwinds and is not reproduced. */
     void Destroy();
     /* 0x4FE670 (thiscall with the list as ecx, two stack arguments: target and the node; ret 8; the list is not read). The
        original's search, as a member of the node: when a child equals target, that child is removed by 0x4FDF10 and true is
@@ -50,5 +53,6 @@ int32_t CC_THISCALL S4R_CEcoTreeNode_FirstNullChildIndex(const game::ecosector::
 void CC_THISCALL S4R_CEcoTreeNode_ReadKey(const game::ecosector::CEcoTreeNode *self, uint32_t *a, uint32_t *b);
 int32_t CC_THISCALL S4R_CEcoTreeNode_FindChild(const game::ecosector::CEcoTreeNode *self, uint32_t a, uint32_t b);
 void CC_THISCALL S4R_CEcoTreeNode_Destroy(game::ecosector::CEcoTreeNode *self); /* 0x4FD920 (ret 0) */
+bool CC_THISCALL S4R_CEcoTreeNode_RemoveChild(game::ecosector::CEcoTreeNode *self, int32_t index); /* 0x4FDF10 (ret 4) */
 
 #endif

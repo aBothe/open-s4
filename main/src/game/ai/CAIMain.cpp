@@ -13,7 +13,7 @@
  *   each `S4R_CAIMain_*` hook entry is a thin thunk to its member.
  *   Event (slot 11, 0x50B0F0; used by the eco sector manager and the pioneer role): the trace entry, then the switch
  *   over the event types (the byte table 0x50B220 and the jump table 0x50B208 written as cases), the player route and
- *   the broadcast. Its callees 0x515490, 0x50EAC0 and the player's event 0x50C520 stay original.
+ *   the broadcast. Its callees 0x515490 and 0x50EAC0 stay original; the player's event 0x50C520 is CAIPlayerAI::Event.
  *   Save (slot 1, 0x50B320) and load (slot 0, 0x50B240) are in `CAIMain_Save.cpp`: the same stream calls in the same
  *   order; the load calls Start before it checks the version id, as the original does.
  *   Slots 12 to 14 (static): ForwardPlayerRecordField (0x50B3C0, slot 12) forwards word 11 of the player record at
@@ -59,6 +59,7 @@
 
 #include "s4.h"
 #include "game/ai/CAIMain.hpp"
+#include "game/ai/players/CAIPlayerAI.hpp"
 #include "game/ai/CAIResourceMap.hpp"
 #include "game/ai/CAIAreaTable.hpp"
 #include "game/ai/CAIEvaluationTable.hpp"
@@ -276,7 +277,11 @@ bool CAIMain::HasPlayer(int player)
    The player a (a call on players[a] when a is 1..8 and the object exists) and the broadcast (every player 1..count with
    count = 0x7D207C, its object's call) call the AI player's event 0x50C520 (thiscall, ret 0x10: type, a, b, c). Bug of the
    original kept: types 0, 1 and 12 are only traced, they never reach a player (see BUGS.md). */
-#define FUN_0050C520_PlayerEvent ((void (CC_THISCALL *)(void *, int, int, int, int))0x0050C520) /* ret 0x10: the player's object */
+/* the player's event (0x50C520, the member CAIPlayerAI::Event; ret 0x10: type, a, b, c) */
+static void PlayerEvent(void *obj, int type, int a, int b, int c)
+{
+    reinterpret_cast<game::ai::players::CAIPlayerAI *>(obj)->Event(type, a, b, c);
+}
 
 static void AIEventToPlayer(CAIMain *self, int type, int a, int b, int c)
 {
@@ -284,7 +289,7 @@ static void AIEventToPlayer(CAIMain *self, int type, int a, int b, int c)
         return;
     void *obj = self->players[a];
     if (obj)
-        FUN_0050C520_PlayerEvent(obj, type, a, b, c);
+        PlayerEvent(obj, type, a, b, c);
 }
 
 static void AIEventBroadcast(CAIMain *self, int type, int a, int b, int c)
@@ -293,7 +298,7 @@ static void AIEventBroadcast(CAIMain *self, int type, int a, int b, int c)
     for (int i = 1; i <= count; i++) {
         void *obj = self->players[i];
         if (obj)
-            FUN_0050C520_PlayerEvent(obj, type, a, b, c);
+            PlayerEvent(obj, type, a, b, c);
     }
 }
 

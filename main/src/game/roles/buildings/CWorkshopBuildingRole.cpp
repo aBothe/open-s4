@@ -3,6 +3,7 @@
    0x442940 (slot 28), 0x442B40 (slot 1, the dump), 0x443630 (slot 5), 0x443370 (AdjustField194), 0x4439C0 (ReleaseHolder).
    Not rebuilt: see the header. */
 #include "game/objects/CBuilding.hpp"
+#include "util/PointAcceptedForKind.hpp"
 #include "CInputProcessor.hpp"
 #include "s4.h"
 #include "msvc6.h"
@@ -83,9 +84,7 @@ uint8_t CWorkshopBuildingRole::CheckPoolPosition(game::simulation::ObjectBase *o
     int32_t x = 0;
     int32_t y = 0;
     FootprintPoint(obj, &x, &y);
-    const uint32_t answer = ((uint32_t (CC_THISCALL *)(void *, int32_t, int32_t, int32_t))0x0046C1F0)(
-        reinterpret_cast<void *>(0x00731EF8u), x, y, index);
-    return static_cast<uint8_t>(answer);
+    return util::PointAcceptedForKind(static_cast<uint32_t>(x), static_cast<uint32_t>(y), static_cast<uint32_t>(index));
 }
 
 /* 0x4434F0 (stdcall, one stack argument: the object; ret 4; returns eax): the product kind of the building, from its type (+0x44,

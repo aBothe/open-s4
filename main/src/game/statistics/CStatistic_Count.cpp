@@ -42,7 +42,49 @@ void CStatistic::CountEvent(int player, int kind)
 
 }
 
+/* 0x4B90B0 (thiscall, two stack arguments; ret 8): the undo of CountEvent. The original's eax at the ret (the player's block) is
+   not kept: its only caller, UncountSettler (0x4558A0), reads no value. Same index and class switch as CountEvent. */
+void game::statistics::CStatistic::UncountEvent(int player, int kind)
+{
+    /* the pair's count, index kind + player * 0x44A, goes down when above zero */
+    int32_t *pair = reinterpret_cast<int32_t *>(reinterpret_cast<char *>(this) + 4 + 4 * (kind + player * 0x44A));
+    if (*pair > 0)
+        *pair -= 1;
+
+    /* the player's block (stride 0x1128): the total at +0x110 goes down when above zero */
+    char *block = reinterpret_cast<char *>(this) + player * 0x1128;
+    int32_t *total = reinterpret_cast<int32_t *>(block + 0x110);
+    if (*total > 0)
+        *total -= 1;
+
+    switch (STAT_KIND_CLASS[kind]) {
+    case 0: {
+        int32_t *classZero = reinterpret_cast<int32_t *>(block + 0x224);
+        if (*classZero > 0)
+            *classZero -= 1;
+        return;
+    }
+    case 1:
+    case 6:
+    case 7:
+    case 0xE:
+        return;
+    default: {
+        int32_t *classOther = reinterpret_cast<int32_t *>(block + 0x228);
+        if (*classOther > 0)
+            *classOther -= 1;
+        return;
+    }
+    }
+}
+
 void CC_THISCALL S4R_CStatistic_CountEvent(game::statistics::CStatistic *self, int player, int kind)
 {
     self->CountEvent(player, kind);
+}
+
+void CC_THISCALL S4R_CStatistic_UncountEvent(game::statistics::CStatistic *self, int player, int kind)
+{
+    self->UncountEvent(player, kind);
+    S4R_NO_TAIL_JUMP();
 }

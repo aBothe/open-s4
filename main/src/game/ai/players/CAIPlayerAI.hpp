@@ -10,6 +10,7 @@
 
 #include "msvc6.h"
 #include "game/ai/taskforce/CAITaskForce.hpp"
+#include "game/ai/CAIEventQueue.hpp"
 
 namespace io::stream {
 class CMemStream;
@@ -26,6 +27,10 @@ public:
      * of each pointer of the list (kListCount dwords count, the pointers from kListItems), each called with the element as its
      * stdcall argument. */
     void Tick();
+    /* 0x50C520 (thiscall, four stack arguments: type, a, b, c; ret 0x10): the player's event. Appends the item {type, a, b, c} to
+     * eventItems: with room for one item the item goes to the end; else the storage is replaced by a block of (count + max(count, 1))
+     * items with the old items copied first and the new item after them, and the old block is freed. Called by CAIMain. */
+    void Event(int32_t type, int32_t a, int32_t b, int32_t c);
     /* slot 5 (0x50D510, thiscall, ret 0): a no-op. */
     void NoOpSlot5();
     /* 0x50CF40 (thiscall, no arguments; ret 0): the element of the items list (count at kListCount, read once; signed) gets 0x510430
@@ -94,10 +99,10 @@ public:
     uint32_t *valueList18;  /* +0x18: the zero-terminated values of the second pass of AddFreeObjectsToSlotList */
     uint8_t  pad1C[0x48 - 0x1C];
     int32_t  listCount;     /* +0x48: the count of the list at kListItems (signed; the tick and the destructor read it) */
-    uint8_t  pad4C[0x78 - 0x4C];
-    void    *ptr78;         /* +0x78: freed by the destructor (game_delete), then cleared */
-    uint32_t word7C;        /* +0x7C: cleared by the destructor */
-    uint32_t word80;        /* +0x80: cleared by the destructor */
+    uint8_t  pad4C[0x74 - 0x4C];
+    /* +0x74: the player's event vector (the unused dword at +0x74, first at +0x78 (freed by the destructor), last at +0x7C and end at
+     * +0x80, cleared by the destructor). The same layout as the items of CAIEventQueue. */
+    CAIEventQueue::Items eventItems;
     uint8_t  pad84[0x94 - 0x84];
     uint8_t *nodeHead;      /* +0x94: the head of the node list that ApplyNodes walks (the node type is not named yet) */
     uint8_t  pad98[0x23C - 0x98];
@@ -112,9 +117,7 @@ static_assert(offsetof(game::ai::players::CAIPlayerAI, playerIndex) == 0x0C, "CA
 static_assert(offsetof(game::ai::players::CAIPlayerAI, valueList14) == 0x14, "CAIPlayerAI layout");
 static_assert(offsetof(game::ai::players::CAIPlayerAI, valueList18) == 0x18, "CAIPlayerAI layout");
 static_assert(offsetof(game::ai::players::CAIPlayerAI, listCount) == 0x48, "CAIPlayerAI layout");
-static_assert(offsetof(game::ai::players::CAIPlayerAI, ptr78) == 0x78, "CAIPlayerAI layout");
-static_assert(offsetof(game::ai::players::CAIPlayerAI, word7C) == 0x7C, "CAIPlayerAI layout");
-static_assert(offsetof(game::ai::players::CAIPlayerAI, word80) == 0x80, "CAIPlayerAI layout");
+static_assert(offsetof(game::ai::players::CAIPlayerAI, eventItems) == 0x74, "CAIPlayerAI layout");
 static_assert(offsetof(game::ai::players::CAIPlayerAI, nodeHead) == 0x94, "CAIPlayerAI layout");
 static_assert(offsetof(game::ai::players::CAIPlayerAI, suicideTarget) == 0x23C, "CAIPlayerAI layout");
 
@@ -123,6 +126,7 @@ void CC_STDCALL S4R_CAIPlayerAI_Load(game::ai::players::CAIPlayerAI *self, io::s
 void CC_STDCALL S4R_CAIPlayerAI_Save(game::ai::players::CAIPlayerAI *self, io::stream::CMemStream *stream); /* 0x50D5E0 (slot 1) */
 void CC_STDCALL S4R_CAIPlayerAI_Tick(game::ai::players::CAIPlayerAI *self);                                  /* 0x50D4C0 (slot 4, ret 4) */
 void CC_THISCALL S4R_CAIPlayerAI_NoOpSlot5(game::ai::players::CAIPlayerAI *self);                             /* 0x50D510 (slot 5, ret 0) */
+void CC_THISCALL S4R_CAIPlayerAI_Event(game::ai::players::CAIPlayerAI *self, int32_t type, int32_t a, int32_t b, int32_t c); /* 0x50C520 (ret 0x10) */
 void CC_STDCALL S4R_CAIPlayerAI_Release(game::ai::players::CAIPlayerAI *player);                             /* 0x50C890 (slot 3, ret 4) */
 void CC_THISCALL S4R_CAIPlayerAI_StepItems(game::ai::players::CAIPlayerAI *self);                            /* 0x50CF40 (ret 0) */
 void CC_THISCALL S4R_CAIPlayerAI_ApplyNodes(game::ai::players::CAIPlayerAI *self);                           /* 0x50D470 (ret 0) */

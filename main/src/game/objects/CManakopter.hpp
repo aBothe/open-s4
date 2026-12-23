@@ -55,6 +55,14 @@ public:
        +0x90 (int). Each item is written as ' ' value ' '. */
     void Dump(msvc6::OStream &stream);
 
+    /* 0x46F6C0 (thiscall, four stack arguments: id, lo, hi, owner; ret 0x10; returns this): the constructor of a manakopter in a block
+       from operator new (FlyingEntityBuckets::Spawn, kind 1). The base constructor 0x46E880 (IFlyingEntity, not rebuilt) runs first
+       with (id, 0x6E, lo, hi); then the list fields, the vtable, the owner nibble, the event sender's slots 20, 20, 21, 21 and 14, the
+       fields 0x78..0x88, the type, the health (the global 0x732C78 capped at 250), the flags, the position (hi << 16) + lo, the sound
+       handles -1, then ObjectBase's 0x472A70 (RegisterIfFlag25) and 0x470C70 (RegisterForLogicUpdate, 10). The EH frame of the original
+       only guards the construction: it is not reproduced. The original's eax (this) is not read by the callers. */
+    CManakopter *Construct(int id, uint32_t lo, uint32_t hi, uint32_t owner);
+
     /* 0x46FD40 (thiscall, no arguments; ret 0): virtual slot 4 of CManakopter 0x5CBBE4, the delete step (the name is a guess).
        Traces "Manakopter: Delete for %i called!" with the id, then walks the settler list from its last entry: a settler (kind 1)
        whose serial matches the entry is killed (CMapObjectMgr::Kill with 0) and the entry is dropped; the list is then emptied
@@ -151,5 +159,8 @@ void CC_THISCALL S4R_CManakopter_TakeDamage(game::simulation::CManakopter *self,
 void CC_THISCALL S4R_CManakopter_Slot25(game::simulation::CManakopter *self); /* 0x46FEC0, ret 0 */
 void CC_THISCALL S4R_CManakopter_AddToWalkerList(game::simulation::CManakopter *self, uint32_t id);
 void CC_THISCALL S4R_CManakopter_RemoveFromWalkerList(game::simulation::CManakopter *self, uint32_t id);
+/* the hook entry of Construct: thiscall, four stack arguments (ret 0x10; 0x46F6C0) */
+game::simulation::CManakopter *CC_THISCALL S4R_CManakopter_Construct(game::simulation::CManakopter *self, int id, uint32_t lo, uint32_t hi,
+                                                                     uint32_t owner);
 
 #endif

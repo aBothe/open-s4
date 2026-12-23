@@ -168,14 +168,12 @@ void game::roles::buildings::CSimpleBuildingRole::Step(game::simulation::ObjectB
         const int32_t cellWidth = game::map::Landscape::Get().Size();
         const uint8_t *cells = game::map::Landscape::Get().Bytes();
         const uint8_t cellByte = cells[(cellWidth * cellY + cellX) * 4 + 1];
-        const uint32_t helper = ((uint32_t (CC_THISCALL *)(void *, uint32_t, uint32_t, uint32_t))0x0040EE20)(
-            static_cast<void *>(&game::simulation::CDecoObjects::Instance()), slotByte6, race, cellByte);
+        const uint32_t helper = game::simulation::CDecoObjects::ChooseCode(slotByte6, race, cellByte);
         if (helper == 0) {
             obj->RegisterForLogicUpdate(0x0E);
             return;
         }
-        ((void (CC_THISCALL *)(void *, int32_t, int32_t, uint32_t, uint32_t))0x0040EB20)(
-            static_cast<void *>(&game::simulation::CDecoObjects::Instance()), cellX, cellY, helper, 0u);
+        game::simulation::CDecoObjects::Instance().MarkKindCells(cellX, cellY, helper, 0u);
 
         auto *building = static_cast<game::simulation::CBuilding *>(obj);
         pile->pos = game::map::MapPosition(building->point48);

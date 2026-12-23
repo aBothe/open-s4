@@ -224,11 +224,11 @@ void CAIPlayerAI::DtorBody()
     reinterpret_cast<game::ai::taskforce::CAITaskForce *>(base + kDtorPartD4)->DtorBody();
     reinterpret_cast<game::ai::taskforce::CAITaskForce *>(base + kDtorPart84)->DtorBody();
 
-    void *const owned78 = ptr78;
-    ((void (CC_CDECL *)(void *))0x005AFEF6)(owned78);
-    ptr78 = nullptr;
-    word7C = 0;
-    word80 = 0;
+    void *const owned78 = eventItems.first;
+    game_delete(owned78);
+    eventItems.first = nullptr;
+    eventItems.last = nullptr;
+    eventItems.end = nullptr;
 
     /* the list: the count is read again on every pass, as the original does */
     for (int32_t i = 0; i < listCount; ++i) {
@@ -303,7 +303,47 @@ int32_t CAIPlayerAI::AddFreeObjectsToSlotList()
     return firstPass + secondPass;
 }
 
+/* 0x50C520 (thiscall, four stack arguments; ret 0x10). The queue is eventItems (the vector at +0x74). With room for one more item
+ * (spare = (end - last) / 16 at least 1) the item is filled at the end and last moves on by one. Else the new block gets
+ * count + grow items, where count = (last - first) / 16 (0 when there is no block) and grow = count when count is above 1, else 1;
+ * the old items are copied to the block (CopyItems), the item is filled after them, the old block is freed and first, last and end
+ * are set (last = block + (count + 1) items, end = block + (count + grow) items). The original's copy loops for an insert before
+ * the end are not reached (the insert position is always the end), so they are not here. */
+void CAIPlayerAI::Event(int32_t type, int32_t a, int32_t b, int32_t c)
+{
+    const CAIEventQueue::Item value = {{static_cast<uint32_t>(type), static_cast<uint32_t>(a), static_cast<uint32_t>(b),
+                                        static_cast<uint32_t>(c)}};
+    CAIEventQueue::Items &v = eventItems;
+
+    const int32_t spare = static_cast<int32_t>(v.end - v.last); /* in items: the original shifts the byte difference */
+    if (spare >= 1) {
+        CAIEventQueue::FillItems(v.last, 1, &value);
+        v.last = v.last + 1;
+        return;
+    }
+
+    CAIEventQueue::Item *const first = v.first;
+    CAIEventQueue::Item *const last = v.last;
+    const int32_t count = first != nullptr ? static_cast<int32_t>(last - first) : 0;
+    const int32_t grow = (first != nullptr && count > 1) ? count : 1;
+
+    CAIEventQueue::Item *const block = static_cast<CAIEventQueue::Item *>(game_new(static_cast<size_t>(count + grow) * 16));
+    CAIEventQueue::Item *const copied = CAIEventQueue::CopyItems(first, last, block);
+    CAIEventQueue::FillItems(copied, 1, &value);
+    game_delete(first);
+    v.end = block + (count + grow);
+    v.first = block;
+    v.last = block + (count + 1);
+}
+
 } /* namespace game::ai::players */
+
+/* 0x50C520: thunk to CAIPlayerAI::Event (thiscall, four stack arguments; ret 0x10) */
+void CC_THISCALL S4R_CAIPlayerAI_Event(CAIPlayerAI *self, int32_t type, int32_t a, int32_t b, int32_t c)
+{
+    self->Event(type, a, b, c);
+    S4R_NO_TAIL_JUMP();
+}
 
 /* 0x50D380: thunk to CAIPlayerAI::AddFreeObjectsToSlotList (thiscall, no arguments; returns the count in eax) */
 int32_t CC_THISCALL S4R_CAIPlayerAI_AddFreeObjectsToSlotList(CAIPlayerAI *self)

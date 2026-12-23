@@ -107,7 +107,6 @@ void CAITaskForceSquad::ClearMembers()
 }
 
 /* the original functions that the squad's state machine calls at their addresses (not rebuilt) */
-#define FUN_00516150_Arg1         ((void (CC_THISCALL *)(void *self, uint32_t v))0x00516150) /* thiscall, one stack argument, ret 4 */
 
 /* vtable slot 11 of a task force (thiscall, one stack argument, ret 4) */
 /* 0x508960 (cdecl, one argument: the member id; ret 0; returns eax): see CAITaskForceSquad.hpp. The cast is the original's
@@ -366,9 +365,51 @@ void CAITaskForceSquad::Tick()
         return;
     }
     this->Route();
-    FUN_00516150_Arg1(this, 1);
+    PostMemberPlacements(1u);
     SetState(AI_TF_STATE_SIX);
     byte34 = AI_TF_TICK_BYTE34;
+}
+
+/* 0x516150 (thiscall, one stack argument (flag), ret 4; the name is a guess; see CAITaskForceSquad.hpp). The walk of the child
+ * list posts each member to the next ring cell (cyclic over the 38 offsets at 0x5F8130) whose record low value equals the start
+ * cell's value; the start is target[0] (packed, must be positive). The ring index goes on from the found one. */
+void CAITaskForceSquad::PostMemberPlacements(uint32_t flag)
+{
+    CAITaskForceMember *member = childHead;
+    if (member == nullptr)
+        return;
+    const int32_t packed = target[0];
+    if (packed <= 0)
+        return;
+
+    const uint32_t x = static_cast<uint32_t>(packed) & 0xFFFFu;
+    const uint32_t y = static_cast<uint32_t>(packed) >> 16;
+    const uint32_t stride = static_cast<uint32_t>(game::map::CellStride());
+    const uint32_t startValue = game::ai::MapCellRecordLow(game::map::CellIndex(stride * y + x));
+    const int8_t *ring = reinterpret_cast<const int8_t *>(0x005F8130u);
+
+    uint32_t k = 0;
+    while (member != nullptr) {
+        uint32_t cellX = 0;
+        uint32_t cellY = 0;
+        for (;;) {
+            /* the candidate: dx at 4k, dy at 4k + 1 (signed bytes), twice the offset; both coordinates must be on the map */
+            const uint32_t candX = x + 2u * static_cast<uint32_t>(static_cast<int32_t>(ring[4 * k]));
+            const uint32_t candY = y + 2u * static_cast<uint32_t>(static_cast<int32_t>(ring[4 * k + 1]));
+            if (candX < stride && candY < stride) {
+                if (game::ai::MapCellRecordLow(game::map::CellIndex(candY * stride + candX)) == startValue) {
+                    cellX = candX;
+                    cellY = candY;
+                    break;
+                }
+            }
+            k = (k < 37u) ? k + 1u : 0u;
+        }
+        /* the found index goes on (the original advances it before the call) */
+        k = (k < 37u) ? k + 1u : 0u;
+        game::ai::PostPlaceEvent(static_cast<uint32_t>(member->id), cellX, cellY, flag);
+        member = member->next;
+    }
 }
 
 } /* namespace game::ai::taskforce */
@@ -376,6 +417,13 @@ void CAITaskForceSquad::Tick()
 uint8_t CC_THISCALL S4R_CAITaskForceSquad_Assign(game::ai::taskforce::CAITaskForceSquad *self, uint32_t kind, uint32_t id, uint32_t bits)
 {
     return self->Assign(kind, id, bits);
+}
+
+void CC_THISCALL S4R_CAITaskForceSquad_PostMemberPlacements(game::ai::taskforce::CAITaskForceSquad *self, uint32_t flag)
+{
+    self->PostMemberPlacements(flag);
+    /* not a tail call: keeps the ret 4 of this function visible to tools/checkrets.py */
+    S4R_NO_TAIL_JUMP();
 }
 
 int32_t CC_THISCALL S4R_CAITaskForceSquad_KindCount(game::ai::taskforce::CAITaskForceSquad *self, int32_t kind)
