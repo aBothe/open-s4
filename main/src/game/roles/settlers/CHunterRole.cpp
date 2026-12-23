@@ -3,7 +3,7 @@
  * @brief CHunterRole (RTTI, vtable 0x5C79F8), RoleEvent (guess)
  * @details
  *   `src/game/roles/CHunterRole.cpp` (class CHunterRole, `game/roles/RoleEvent.hpp`)
- *   the hunter's settler role: HandleEvent (0x4502B0, slot 14: the goal events of a settler: type 1 an object goal, type 5 GATHER, type 9 release, other events logged and passed on through the settler's flags 0x20000000 and 0x470C70) and Release (0x450460, slot 16: the cell mark of the settler's position through 0x41B6F0, then the role's base release 0x459470). The goal table at 0x72E148 (44-byte entries, 70 per settler kind, the pointer at +0x1C). The settler is an ObjectBase (no CSettler class yet). Rebuilt with it (own hooks, see the rows below): ISettlerRole::SetTarget (0x458FE0), ISettlerRole::SetWord22 (0x444AA0), ISettlerRole::CheckGoal (0x459750), GoalTable::Lookup (0x4742F0), ObjectBase::RegisterForLogicUpdate (0x470C70). Boundary (original): 0x459470 (the role's base release, with its own EH frame), 0x41B6F0 (cell marks), 0x4767E0 (the object manager), the settler's slot 0x70 (0x453FB0), and the trace printf 0x4F69B0. Checked: `checkrets.py` 0 mismatches of 882 hooks; the hunt test map (`seedrun.ps1 -Mission hunt -Fast`, `S4REBUILD_TICKMS=10`, 70 s): 421 of 421 trace lines identical with and without the two hooks; temporary logs showed the rebuilt code running one object goal (type 1) and five GATHER events (type 5). Not reached by the test: the release (type 9, so Release is checked by reading only), the unknown-event path.
+ *   the hunter's settler role: HandleEvent (0x4502B0, slot 14: the goal events of a settler: type 1 an object goal, type 5 GATHER, type 9 release, other events logged and passed on through the settler's flags 0x20000000 and 0x470C70) and Release (0x450460, slot 16: the cell mark of the settler's position through 0x41B6F0, then the role's base release 0x459470). The goal table at 0x72E148 (44-byte entries, 70 per settler kind, the pointer at +0x1C). The settler is an ObjectBase (no CSettler class yet). Rebuilt with it (own hooks, see the rows below): ISettlerRole::SetTarget (0x458FE0), ISettlerRole::SetTaskObject (0x444AA0), ISettlerRole::CheckGoal (0x459750), GoalTable::Lookup (0x4742F0), ObjectBase::RegisterForLogicUpdate (0x470C70). Boundary (original): 0x459470 (the role's base release, with its own EH frame), 0x41B6F0 (cell marks), 0x4767E0 (the object manager), the settler's slot 0x70 (0x453FB0), and the trace printf 0x4F69B0. Checked: `checkrets.py` 0 mismatches of 882 hooks; the hunt test map (`seedrun.ps1 -Mission hunt -Fast`, `S4REBUILD_TICKMS=10`, 70 s): 421 of 421 trace lines identical with and without the two hooks; temporary logs showed the rebuilt code running one object goal (type 1) and five GATHER events (type 5). Not reached by the test: the release (type 9, so Release is checked by reading only), the unknown-event path.
  */
 
 /* CHunterRole.cpp - CHunterRole (CHunterRole.hpp): 0x4502B0 (HandleEvent) and 0x450460 (Release) */
@@ -317,7 +317,7 @@ void game::roles::settlers::CHunterRole::WorkStep(game::simulation::ObjectBase *
     switch (static_cast<int>(state)) {
     case 6: { /* 0x44FB6A: walk to the target of the word at +0x22 */
         if (HasChaseTarget(settler)) {
-            const int target = static_cast<int>(Word22ObjectPos());
+            const int target = static_cast<int>(TaskObjectPos());
             if (target == 0) {
                 ReleaseTarget(settler);
                 return;
@@ -343,7 +343,7 @@ void game::roles::settlers::CHunterRole::WorkStep(game::simulation::ObjectBase *
         return;
     }
     case 13: { /* 0x44FCDF: the heading to the target and the target object's test (slot 15); a hit takes the animal */
-        const int target = static_cast<int>(Word22ObjectPos());
+        const int target = static_cast<int>(TaskObjectPos());
         if (target == 0) {
             ReleaseTarget(settler);
             return;
@@ -517,7 +517,7 @@ void game::roles::settlers::CHunterRole::LogicStep(game::simulation::ObjectBase 
     }
     case 28: { /* 0x45009D: the heading to the target, the duration, then the global's slot 6 with the two positions */
         mover.action = game::EntityAction::InPlace;
-        const int target = static_cast<int>(Word22ObjectPos());
+        const int target = static_cast<int>(TaskObjectPos());
         if (target == 0) {
             ReleaseTarget(settler);
             return;
@@ -528,7 +528,7 @@ void game::roles::settlers::CHunterRole::LogicStep(game::simulation::ObjectBase 
         void *ai = static_cast<void *>(game::simulation::CLogic::Current());
         void *callee = *reinterpret_cast<void **>(reinterpret_cast<char *>(ai) + 0x24);
         ((void (CC_THISCALL *)(void *, int, int, int, int, int, int))VFUNC(callee, 6))(
-            callee, 0, settlerPos, static_cast<int>(Word22ObjectPos()), static_cast<int>(duration) - 3, 0, 0);
+            callee, 0, settlerPos, static_cast<int>(TaskObjectPos()), static_cast<int>(duration) - 3, 0, 0);
         return;
     }
     default: /* the other states, and the states outside the table (0x450222) */

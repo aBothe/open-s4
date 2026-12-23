@@ -280,14 +280,14 @@ void ISettlerRole::SetTarget(game::simulation::ObjectBase *settler, int value)
 }
 
 /* 0x444AA0 (thiscall, one argument; ret 4) */
-void ISettlerRole::SetWord22(uint16_t value)
+void ISettlerRole::SetTaskObject(uint16_t value)
 {
     taskObjectId = value;
 }
 
 /* 0x4504B0 (thiscall, no arguments; ret 0): the position (+0x18) of the object whose id is the word at +0x22; the object
    table gives the object of the id (0 when there is none, and the id 0 has none, so the result is 0 then) */
-game::map::MapPosition ISettlerRole::Word22ObjectPos() const
+game::map::MapPosition ISettlerRole::TaskObjectPos() const
 {
     game::simulation::ObjectBase *obj = CObjectList::Instance()[taskObjectId];
     if (obj == nullptr)
@@ -608,9 +608,9 @@ CC_THISCALL void S4R_ISettlerRole_SetTarget(game::roles::ISettlerRole *self, gam
     self->SetTarget(settler, value);
 }
 
-CC_THISCALL void S4R_ISettlerRole_SetWord22(game::roles::ISettlerRole *self, int value)
+CC_THISCALL void S4R_ISettlerRole_SetTaskObject(game::roles::ISettlerRole *self, int value)
 {
-    self->SetWord22((uint16_t)value);
+    self->SetTaskObject((uint16_t)value);
 }
 
 CC_THISCALL uint8_t S4R_ISettlerRole_FindCellNear(game::roles::ISettlerRole *self, const game::simulation::ObjectBase *from, int index)
@@ -925,9 +925,9 @@ CC_THISCALL void S4R_ISettlerRole_SetVtableOnly(game::roles::ISettlerRole *self)
     S4R_NO_TAIL_JUMP();
 }
 
-CC_THISCALL int S4R_ISettlerRole_Word22ObjectPos(game::roles::ISettlerRole *self)
+CC_THISCALL int S4R_ISettlerRole_TaskObjectPos(game::roles::ISettlerRole *self)
 {
-    int result = static_cast<int>(self->Word22ObjectPos());
+    int result = static_cast<int>(self->TaskObjectPos());
     S4R_NO_TAIL_JUMP();
     return result;
 }

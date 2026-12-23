@@ -50,11 +50,11 @@ public:
     static void WalkSettler(game::simulation::ObjectBase *settler, int pos, int flags);
 
     /* 0x444AA0 (thiscall, one argument; ret 4): sets the word at +0x22 */
-    void SetWord22(uint16_t value);
+    void SetTaskObject(uint16_t value);
 
     /* 0x4504B0 (thiscall, no arguments; ret 0): the position (+0x18) of the object whose id is the word at +0x22 (the
        CObjectList at that id); 0 when the id is 0 or there is no object for it */
-    game::map::MapPosition Word22ObjectPos() const;
+    game::map::MapPosition TaskObjectPos() const;
 
     /* 0x459750 (thiscall, one argument: the settler; ret 4): true when the role has a target object (+0x20 non-zero);
        otherwise the release of the settler through the role's virtual slot 16 (the -1 event) and false */
@@ -129,7 +129,7 @@ public:
         ((void (CC_THISCALL *)(void *, game::simulation::ObjectBase *))VFUNC(this, 10))(this, settler);
     }
 
-    /* virtual slot 13 (0x444AA0 in every role class, ISettlerRole::SetWord22): one argument, the entity or the flags
+    /* virtual slot 13 (0x444AA0 in every role class, ISettlerRole::SetTaskObject): one argument, the entity or the flags
        of the event that gives the role its task (ROLE_VT_SETTASK) */
     void SetTask(int entity)
     {
@@ -161,7 +161,7 @@ public:
     game::map::MapPosition targetPos; /* +0x18: the target position (game/MapPosition.hpp: x low word, y high word) */
     int      prevPos;    /* +0x1C: the settler's position when the target was set */
     uint16_t targetId;    /* +0x20: the id of the target object (0 = none; CheckGoal releases the settler then) */
-    uint16_t taskObjectId; /* +0x22: the id of the object of the current task (SetWord22; the queue record's word +0x10) */
+    uint16_t taskObjectId; /* +0x22: the id of the object of the current task (SetTaskObject; the queue record's word +0x10) */
     float    walkX;     /* +0x24: the house worker's walk target, x (CHouseWorkerRole) */
     float    walkY;     /* +0x28: the house worker's walk target, y (CHouseWorkerRole) */
     union {
@@ -285,8 +285,8 @@ void *CC_THISCALL S4R_ISettlerRole_Load(game::roles::ISettlerRole *self, void *s
 void CC_THISCALL S4R_ISettlerRole_SetTargetPos(game::roles::ISettlerRole *self, game::simulation::ObjectBase *settler, int x, int y, int unused);
 void CC_THISCALL S4R_ISettlerRole_SetCursor(game::roles::ISettlerRole *self, game::simulation::ObjectBase *settler, const game::tasks::CEntityTask *record);
 void CC_THISCALL S4R_ISettlerRole_SetTarget(game::roles::ISettlerRole *self, game::simulation::ObjectBase *settler, int value, int unused);
-void CC_THISCALL S4R_ISettlerRole_SetWord22(game::roles::ISettlerRole *self, int value);
-int CC_THISCALL S4R_ISettlerRole_Word22ObjectPos(game::roles::ISettlerRole *self);
+void CC_THISCALL S4R_ISettlerRole_SetTaskObject(game::roles::ISettlerRole *self, int value);
+int CC_THISCALL S4R_ISettlerRole_TaskObjectPos(game::roles::ISettlerRole *self);
 void CC_THISCALL S4R_ISettlerRole_SetVtableOnly(game::roles::ISettlerRole *self); /* 0x444B60, 0x447620, 0x448100 */
 uint8_t CC_THISCALL S4R_ISettlerRole_FindCellNear(game::roles::ISettlerRole *self, const game::simulation::ObjectBase *from, int index);
 uint8_t CC_THISCALL S4R_ISettlerRole_CheckGoal(game::roles::ISettlerRole *self, game::simulation::ObjectBase *settler);
