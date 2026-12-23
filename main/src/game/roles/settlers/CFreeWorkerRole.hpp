@@ -1,6 +1,6 @@
 /* game/roles/settlers/CFreeWorkerRole.hpp - the free worker settler role (RTTI CFreeWorkerRole, vtable 0x5C715C, role id 5 = FREE_WORKER,
    see RoleCatalog.hpp). PARTIAL: the virtual slots 0, 2, 3, 5, 9, 11, 14, 16 and 18 are rebuilt here (14 and 16: 0x44B0E0 and 0x44B330);
-   the step function slot 10 (0x44AB80) and the load constructor (0x44A240) stay the original code; the logic step (slot 7, 0x44A580,
+   the logic step (slot 10, 0x44AB80, LogicStep) is rebuilt too; the load constructor (0x44A240) stays the original code; the state switch (slot 7, 0x44A580,
    StateSwitch), the walk advance (slot 8, 0x44AA70, WalkAdvance) and the dump (slot 1, 0x44A3A0, Dump) are rebuilt (see CFreeWorkerRole.cpp).
    The constructor (0x44A240) reads the role from the save stream.
    The derived fields start at 0x30 (ISettlerRole is 0x30 bytes); the float at +0x30 and +0x34 are read by the load and the dump
@@ -63,6 +63,15 @@ public:
        25 Plant, 28 and 29 Work. The other states and the states outside 0..30 do nothing. */
     void StateSwitch(game::simulation::ObjectBase *settler);
 
+    /* 0x44AB80 (thiscall, one argument: the settler; ret 4): virtual slot 10, the logic step of the free worker. It stores the game
+       tick (the dword at +0x20 of the object at 0xA32A04) in the settler's dword +0x2C, sets the cursor (SetCursor, with the task's
+       record), then dispatches on the state (signed; 0..30 by a jump table, the others trace "FreeWorkerJob - TakeJob unknown
+       task"). The member hides ISettlerRole::LogicStep (which dispatches through slot 10); QueueStep calls this member directly, which
+       is the same function the vtable slot holds. The x87 part of state 0 is computed in double (the game runs with 53-bit
+       precision); the float stores are single. The call of 0x4742F0 in states 28 and 29 pushes three arguments to a two-argument
+       function (ret 8): reproduced as the original does (see the .cpp). */
+    void LogicStep(game::simulation::ObjectBase *settler);
+
     /* 0x44AA70 (thiscall, one argument: the settler; ret 4): virtual slot 8, the walk advance. The state (+4, signed) selects the
        case: 0 the settler's frame (+0x24 of the settler) is taken modulo frames (+7) and the walk floats +0x24 and +0x28 are
        advanced by the floats +0x30 and +0x34, word8 times; 4 and 21 the frame minus word8; 5 and 22 the frame plus word8 with a
@@ -100,5 +109,6 @@ game::roles::settlers::CFreeWorkerRole *CC_THISCALL S4R_CFreeWorkerRole_ScalarDe
 void CC_THISCALL S4R_CFreeWorkerRole_StateSwitch(game::roles::settlers::CFreeWorkerRole *self, game::simulation::ObjectBase *settler); /* 0x44A580, ret 4 */
 void CC_THISCALL S4R_CFreeWorkerRole_WalkAdvance(game::roles::settlers::CFreeWorkerRole *self, game::simulation::ObjectBase *settler); /* 0x44AA70, ret 4 */
 void CC_THISCALL S4R_CFreeWorkerRole_Dump(game::roles::settlers::CFreeWorkerRole *self, msvc6::OStream *stream); /* 0x44A3A0, ret 4 */
+void CC_THISCALL S4R_CFreeWorkerRole_LogicStep(game::roles::settlers::CFreeWorkerRole *self, game::simulation::ObjectBase *settler); /* 0x44AB80, ret 4 */
 
 #endif

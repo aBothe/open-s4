@@ -1,23 +1,82 @@
 /* CGuiEventHandler.hpp - the GUI event handler of S4_Main.exe (RTTI CGuiEventHandler, vtable 0x602040). Rebuilt here: vtable
- * slot 1 (0x55F7F0, the deleting destructor) and vtable slot 2 (0x560930). Slot 0 (0x55F860) and the body 0x55F810 (stores the
- * vtable and clears the fields) stay original. The layout of the object is not decoded here (the body writes up to +0x52). */
+ * slot 0 (0x55F860, the event dispatcher), slot 1 (0x55F7F0, the deleting destructor) and slot 2 (0x560930). The body 0x55F810
+ * (stores the vtable and clears the fields) stays original. Field names are guesses from how slot 0 uses them. */
 #ifndef S4R_CGUIEVENTHANDLER_HPP
 #define S4R_CGUIEVENTHANDLER_HPP
 
 #include "msvc6.h"
 
+namespace engine {
+struct CEvn_Event;
+}
+
 class CGuiEventHandler {
 public:
+    const void *vptr;          /* +0x00: 0x602040 */
+    uint8_t panelFlag;         /* +0x04: set and cleared by messages 0x25A, 0x25B and 0x26C; 0x26B needs it */
+    uint8_t reportPanel;       /* +0x05: message 0x27 sends event 0x1E2 when set */
+    uint8_t pad06[2];
+    int32_t screen[4];         /* +0x08: copied from the rectangle of message 0x272; screen[2] is the width */
+    uint32_t lastProgressTick; /* +0x18: the tick of the last progress update of the wait dialog */
+    int32_t panelDialog;       /* +0x1C: -1 when none (9..0xD, 0x1C, 0x4B, 0x4C seen) */
+    int32_t subDialog;         /* +0x20 */
+    int32_t sliderDialog;      /* +0x24 */
+    int32_t pad28;
+    int32_t noticeDialog;      /* +0x2C: dialog 0x48 */
+    int32_t pad30[2];
+    int32_t menuDialog;        /* +0x38: one of 0x3C..0x47 */
+    int32_t pad3c[2];
+    int32_t barDialog;         /* +0x44: dialog 0x3B */
+    int32_t tooltipDialog;     /* +0x48: dialog 0x39 */
+    int32_t waitDialog;        /* +0x4C: dialog 0x4A */
+    uint8_t netGame;           /* +0x50: picks the menu dialog set and blocks several messages */
+    uint8_t barBlinking;       /* +0x51: the bar dialog's button blinks */
+
+    /* Vtable slot 0 at 0x55F860 (stdcall: this and the message are stack arguments, ecx is not read; ret 8). Returns al. */
+    uint8_t HandleEvent(const engine::CEvn_Event &message);
+
     /* Vtable slot 1 at 0x55F7F0 (thiscall, one stack argument: flags; ret 4): the deleting destructor. Runs the original body
      * 0x55F810, then deletes the object (operator delete at 0x5AFEF6) when bit 0 of flags is set. Returns this on both paths. */
     CGuiEventHandler *DeletingDestructor(uint32_t flags);
 
     /* Vtable slot 2 at 0x560930 (thiscall, no arguments; ret 0): returns 0 and changes nothing. */
     int32_t Slot2();
+
+private:
+    /* callees that are not rebuilt, called at their original addresses */
+    void RefreshPanel();                                        /* 0x560940 */
+    void ReleasePanel();                                        /* 0x561270 */
+    void Redraw(int flag);                                      /* 0x561430 */
+    uint8_t Call561B70(const engine::CEvn_Event &message);
+    uint8_t Call562110(const engine::CEvn_Event &message);
+    void Call560D90(const engine::CEvn_Event &message);
+    void Call560C70(const engine::CEvn_Event &message);
+    void Call560AA0(const engine::CEvn_Event &message);
+    void Call5618F0(const engine::CEvn_Event &message);
+    void Call561B10(const engine::CEvn_Event &message);
+
+    uint8_t OnTick();                                           /* message 0x15 */
+    uint8_t OnPanelClosed();                                    /* message 0x27 */
+    uint8_t ResetPanelButtons();                                /* message 0x259 */
+    uint8_t ShowNotice(const engine::CEvn_Event &message);      /* message 0x261 */
+    uint8_t ShowMenu();                                         /* message 0x269 */
+    uint8_t ShowMenuDialog(int dialog, bool network);
+    uint8_t SetMenuText(const engine::CEvn_Event &message);     /* message 0x263 */
+    uint8_t OnBarClick(const engine::CEvn_Event &message);      /* messages 0x264 (after the sound) and 0x265 */
+    uint8_t OnKey(const engine::CEvn_Event &message);           /* messages 0x267, 0x268, 0x279 and 0x27A */
+    uint8_t LeaveMenu(const engine::CEvn_Event &message);
+    uint8_t OnTooltip(const engine::CEvn_Event &message);       /* message 0x26E */
 };
 
-/* the hook entry points (thiscall); the original addresses are in the comments */
+static_assert(offsetof(CGuiEventHandler, screen) == 0x08, "CGuiEventHandler::screen");
+static_assert(offsetof(CGuiEventHandler, panelDialog) == 0x1C, "CGuiEventHandler::panelDialog");
+static_assert(offsetof(CGuiEventHandler, menuDialog) == 0x38, "CGuiEventHandler::menuDialog");
+static_assert(offsetof(CGuiEventHandler, barDialog) == 0x44, "CGuiEventHandler::barDialog");
+static_assert(offsetof(CGuiEventHandler, netGame) == 0x50, "CGuiEventHandler::netGame");
+
+/* the hook entry points; the original addresses are in the comments */
 CGuiEventHandler *CC_THISCALL S4R_CGuiEventHandler_DeletingDestructor(CGuiEventHandler *self, uint32_t flags); /* 0x55F7F0 */
 int32_t CC_THISCALL S4R_CGuiEventHandler_Slot2(CGuiEventHandler *self);                                       /* 0x560930 */
+uint8_t CC_STDCALL S4R_CGuiEventHandler_HandleEvent(CGuiEventHandler *self, const engine::CEvn_Event *message); /* 0x55F860 */
 
 #endif

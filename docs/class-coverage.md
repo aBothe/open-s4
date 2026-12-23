@@ -129,7 +129,7 @@ Generated from `tools\rtti.py` (the binary's RTTI names) and the source tree: "d
 | CFleeRole | 5C7000 | covered (declared, hooked) | game/roles/settlers/CFleeRole.hpp | 16 |
 | CFogging | 5F7DEC | covered (declared, hooked) | game/map/CFogging.hpp | 22 |
 | CFreeCarrierInfo | 5D7468 | covered (declared, hooked) | game/info/CFreeCarrierInfo.hpp | 2 |
-| CFreeWorkerRole | 5C715C | covered (declared, hooked) | game/roles/settlers/CFreeWorkerRole.hpp | 13 |
+| CFreeWorkerRole | 5C715C | covered (declared, hooked) | game/roles/settlers/CFreeWorkerRole.hpp | 14 |
 | CFutureEvents | 5D71A0 | covered (declared, hooked) | CFutureEvents.hpp | 11 |
 | CGame_InitNetwork | 603D50 | covered (declared, hooked) | CGame_InitNetwork.hpp | 3 |
 | CGameChunkGeneral | 5D91B0 | covered (declared, hooked) | game/savegame/CGameChunkGeneral.hpp | 1 |
@@ -146,7 +146,7 @@ Generated from `tools\rtti.py` (the binary's RTTI names) and the source tree: "d
 | CGoodTransportPriority | 5D7298 | covered (declared, hooked) | game/ecosector/CGoodTransportPriority.hpp | 9 |
 | CGroupMgr | 5CC298 | covered (declared, hooked) | game/CGroupMgr.hpp | 11 |
 | CGroupSideBarInfo | 5D74BC | covered (declared, hooked) | game/info/CGroupSideBarInfo.hpp | 2 |
-| CGuiEventHandler | 602040 | covered (declared, hooked) | CGuiEventHandler.hpp | 2 |
+| CGuiEventHandler | 602040 | covered (declared, hooked) | CGuiEventHandler.hpp | 3 |
 | CHive | 5C27C4 | covered (declared, hooked) | game/objects/CHive.hpp | 7 |
 | CHJBMgr | 5C7580 | covered (declared, hooked) | game/CHJBMgr.hpp | 8 |
 | CHJBRole | 5C7674 | covered (declared, hooked) | game/roles/CHJBRole.hpp | 8 |
@@ -180,7 +180,7 @@ Generated from `tools\rtti.py` (the binary's RTTI names) and the source tree: "d
 | CMushroom | 5C2910 | covered (declared, hooked) | game/objects/CMushroom.hpp | 7 |
 | CMushroomFarmerRole | 5C7B54 | covered (declared, hooked) | game/roles/settlers/CMushroomFarmerRole.hpp | 15 |
 | CNet_Event | 603F70 | covered (declared, hooked) | game/net/CNet_Event.hpp | 1 |
-| CNetInputProcessor | 5D7B6C | covered (declared, hooked) | game/CNetInputProcessor.hpp | 1 |
+| CNetInputProcessor | 5D7B6C | covered (declared, hooked) | game/CNetInputProcessor.hpp | 2 |
 | CNotifyExceptMushroomfarmer | 5C5318 | covered (declared, hooked) | game/simulation/CNotifyExceptMushroomfarmer.hpp | 1 |
 | CPersistence | 5C2224 | covered (declared, hooked) | game/persistence/CPersistence.hpp | 2 |
 | CPile | 5C3A80 | covered (declared, hooked) | game/objects/CPile.hpp | 26 |
@@ -291,7 +291,7 @@ Generated from `tools\rtti.py` (the binary's RTTI names) and the source tree: "d
 | CTrojanWarShip | 5CB628 | covered (declared, hooked) | game/objects/CTrojanWarShip.hpp | 3 |
 | CTutorial | 5D7FBC | covered (declared, hooked) | game/CTutorial.hpp | 2 |
 | CUnique | 5C2218 | not declared |  | 0 |
-| CUserLogoChunk | 5D9914 | not declared |  | 0 |
+| CUserLogoChunk | 5D9914 | covered (declared, hooked) | game/savegame/CUserLogoChunk.hpp | 2 |
 | CVehicle | 5CA9AC | covered (declared, hooked) | game/objects/CVehicle.hpp | 47 |
 | CVehicleInfo | 5D7420 | covered (declared, hooked) | game/info/CVehicleInfo.hpp | 2 |
 | CVehicleInfoMgr | 5CB158 | covered (declared, hooked) | game/info/CVehicleInfoMgr.hpp | 2 |
@@ -343,4 +343,4 @@ Generated from `tools\rtti.py` (the binary's RTTI names) and the source tree: "d
 | strstreambuf | 5C91B0 | not declared |  | 0 |
 | type_info | 604FCC | not declared |  | 0 |
 
-Totals: covered 307, declared only 0, not declared 31, of 338 distinct names.
+Totals: covered 308, declared only 0, not declared 30, of 338 distinct names.

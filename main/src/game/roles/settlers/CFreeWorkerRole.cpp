@@ -3,13 +3,13 @@
  * @brief CFreeWorkerRole (RTTI)
  * @details
  *   `src/game/roles/settlers/CFreeWorkerRole.cpp` (class CFreeWorkerRole, vtable 0x5C715C, role id 5 = FREE_WORKER)
- *   the free worker role, partly rebuilt. Rebuilt and hooked: Construct (0x44A1D0, the factory's case 5: the base constructor, the vtable, the bytes +0x2C and +0x2D, the word +0x2E and the dwords +0x30 and +0x34 cleared, the last two not named yet), GlobalValue (0x44A210, slot 0), RoleId (0x44A200, slot 18), Unlink (0x44A510, slot 3), MakeWalker (0x44A550, slot 5), ClearWalk (0x44A520, slot 11), the scalar deleting destructor (0x44A220, slot 2). Also rebuilt and hooked: HandleEvent (0x44B0E0, slot 14) and Release (0x44B330, slot 16). Also the dump (slot 1, 0x44A3A0), the logic step (0x44A580, slot 7) and the walk advance (slot 8, 0x44AA70). Original: the load constructor (0x44A240) and slot 10 (0x44AB80). Checked: checkrets 2124 hooks, 0 mismatches; seed traces identical with the constructor hook on and off for romans1, vikings1 and mayans1 (7/7 each in the menu route; the fast route 6/6 each).
+ *   the free worker role, partly rebuilt. Rebuilt and hooked: Construct (0x44A1D0, the factory's case 5: the base constructor, the vtable, the bytes +0x2C and +0x2D, the word +0x2E and the dwords +0x30 and +0x34 cleared, the last two not named yet), GlobalValue (0x44A210, slot 0), RoleId (0x44A200, slot 18), Unlink (0x44A510, slot 3), MakeWalker (0x44A550, slot 5), ClearWalk (0x44A520, slot 11), the scalar deleting destructor (0x44A220, slot 2). Also rebuilt and hooked: HandleEvent (0x44B0E0, slot 14) and Release (0x44B330, slot 16). Also the dump (slot 1, 0x44A3A0), the logic step (0x44A580, slot 7) and the walk advance (slot 8, 0x44AA70). Original: the load constructor (0x44A240). Checked: checkrets 2124 hooks, 0 mismatches; seed traces identical with the constructor hook on and off for romans1, vikings1 and mayans1 (7/7 each in the menu route; the fast route 6/6 each).
  */
 
 /* CFreeWorkerRole.cpp - CFreeWorkerRole (CFreeWorkerRole.hpp), partial: 0x44A210, 0x44A200, 0x44A510, 0x44A550, 0x44A520, 0x44B0B0, 0x44A580 (StateSwitch, slot 7).
    Also rebuilt: the dump (0x44A3A0, slot 1, Dump) and the walk advance (0x44AA70, slot 8, WalkAdvance).
-   Not rebuilt yet: the load constructor (0x44A240), 0x44AB80 (slot 10, skipped: a cell scan with
-   calls to unrebuilt functions 0x44B460, 0x4742F0, 0x470C70, 0x5B043E). HandleEvent (0x44B0E0) and Release (0x44B330)
+   Also rebuilt: the logic step (0x44AB80, slot 10, LogicStep, hooked as S4R_CFreeWorkerRole_LogicStep).
+   Not rebuilt yet: the load constructor (0x44A240). HandleEvent (0x44B0E0) and Release (0x44B330)
    are rebuilt below. */
 #include "game/roles/SettlerRoleId.hpp"
 #include "s4.h"
@@ -478,6 +478,261 @@ void CFreeWorkerRole::StateSwitch(game::simulation::ObjectBase *settler)
     }
 }
 
+namespace {
+
+/* the trace of the logic step's default (0x44B03A; the text at 0x62992C) */
+#define FREE_WORKER_TEXT_UNKNOWN_TASK  ((const char *)0x0062992C)
+/* the trace of a working entity that differs from the stored one (0x44AD74 path; the text at 0x629954: settler type, race, entity) */
+#define FREE_WORKER_TEXT_ENTITY_DIFFERS ((const char *)0x00629954)
+
+/* the walk of the logic step (0x44AE57, the tail of states 10, 14, 19): WalkSettler (0x479FD0) to pos with flags, then the state
+   becomes 6, the settler's action becomes Walk (5), and the base step (virtual slot 4) runs */
+void StartWalkThenBaseStep(CFreeWorkerRole *role, game::simulation::ObjectBase *settler, int pos, int flags)
+{
+    game::roles::ISettlerRole::WalkSettler(settler, pos, flags);
+    role->state = 6;
+    game::roles::ISettlerRole::MovingOf(settler).action = game::EntityAction::Walk;
+    role->BaseStep(settler);
+}
+
+/* 0x44AE0A (the tail of states 25, and 28 and 29 when the search finds the word22): the settler's action becomes 10 and the logic
+   update is registered with the frame count minus one (the frame byte, unsigned, as an int) */
+void RegisterFrameMinusOne(game::simulation::ObjectBase *settler, uint8_t frames)
+{
+    game::roles::ISettlerRole::MovingOf(settler).action = static_cast<game::EntityAction>(10);
+    settler->RegisterForLogicUpdate(static_cast<int>(frames) - 1);
+}
+
+/* absolute value as the original computes it (cdq, xor, sub) */
+int32_t AbsInt(int32_t value)
+{
+    const int32_t sign = value >> 31;
+    return (value ^ sign) - sign;
+}
+
+/* the object's dword at +0x48 (CBuilding::point48 for a building; the goal's position) */
+int ObjectPoint48(game::simulation::ObjectBase *obj)
+{
+    return static_cast<int>(static_cast<game::simulation::CBuilding *>(obj)->point48);
+}
+
+/* 0x44AE79 (state 0): the x87 part, from the step values (stepX, stepY: the role's words +0x0E and +0x10, signed) and the walk
+   floats (+0x24, +0x28). Returns M * 9 (signed); the two float results go to f30 and f34 (zero when M * 9 is not above zero).
+   The original's operations, in order: Y1 = sy * 255, X1 = sx * 255, A = X1 - Y1 * 0.5, B = A - (walkX + 127.5) (stored as a float),
+   C = Y1 - (walkY + 255), n1 = |int C| * (1/255) + 0.5 truncated (_ftol), d = B - C * 0.5, n2 = |int d| * (1/255) + 0.5
+   truncated, M = max(n1, n2) (n2 when not less), r = 1 / (M * 9), f30 = r * B and f34 = r * C (stored as floats). The
+   constants are the exe's own (0x5C71E0 .. 0x5C71EC, 0x5C5D18). */
+int32_t WalkStepsOfStateZero(int32_t stepX, int32_t stepY, float walkX, float walkY, float *f30, float *f34)
+{
+    const double k255 = static_cast<double>(GAME_VAR(float, 0x005C71EC));   /* 255 */
+    const double kHalf = static_cast<double>(GAME_VAR(float, 0x005C5D24));  /* 0.5 */
+    const double k127_5 = static_cast<double>(GAME_VAR(float, 0x005C71E8)); /* 127.5 */
+    const double kInv255 = static_cast<double>(GAME_VAR(float, 0x005C71E4));
+    const double kOne = static_cast<double>(GAME_VAR(float, 0x005C71E0));   /* 1.0 */
+    const double kHalfQ = GAME_VAR(double, 0x005C5D18);                     /* 0.5 as a qword */
+
+    const double y1 = static_cast<double>(stepY) * k255;
+    const double x1 = static_cast<double>(stepX) * k255;
+    const double a = x1 - y1 * kHalf;
+    const float b = static_cast<float>(a - (static_cast<double>(walkX) + k127_5));
+    const double c = y1 - (static_cast<double>(walkY) + k255);
+
+    const int32_t n1 = static_cast<int32_t>(static_cast<double>(AbsInt(static_cast<int32_t>(c))) * kInv255 + kHalf);
+    const double d = static_cast<double>(b) - c * kHalf;
+    const int32_t n2 = static_cast<int32_t>(static_cast<double>(AbsInt(static_cast<int32_t>(d))) * kInv255 + kHalfQ);
+    const int32_t m = (n2 < n1) ? n1 : n2;
+    const int32_t m9 = static_cast<int32_t>(static_cast<uint32_t>(m) * 9u);
+    if (m9 <= 0) {
+        *f30 = 0.0f;
+        *f34 = 0.0f;
+        return m9;
+    }
+    const double r = kOne / static_cast<double>(m9);
+    *f30 = static_cast<float>(r * static_cast<double>(b));
+    *f34 = static_cast<float>(r * c);
+    return m9;
+}
+
+/* 0x44AC41 .. 0x44AD1D (states 1, 2, 13, 16 and 30, for a settler of type 9 with graphics job 0x52): the ring of 19 offsets at
+   0x66E6EC (signed dx, dy, then a byte at +2 that is not read and the value byte at +3). The cell at (x + dx, y + dy) (the packed
+   position; cells of the width 0x6829A8, the cell table at 0x6829A0 with the byte +1 of each 4-byte cell) decides: a cell whose
+   byte +1 is at most 8, or whose high nibble is 6, sets the carried value to the entry's value byte; a cell with no high nibble
+   bits and a non-zero low nibble in the flag map (0x681E0C) ends the search with the entry's value byte. Without such a cell the
+   carried value is stored. The result is stored in the settler's heading byte (+0x44). */
+void ScanRingHeading(game::simulation::ObjectBase *settler)
+{
+    const int32_t x = settler->pos.X();
+    const int32_t y = settler->pos.Y();
+    const int32_t width = GAME_VAR(int32_t, 0x006829A8);
+    uint8_t *cells = GAME_VAR(uint8_t *, 0x006829A0);
+    uint8_t *flagMap = GAME_VAR(uint8_t *, 0x00681E0C);
+    const int8_t *ring = reinterpret_cast<const int8_t *>(0x0066E6ECu);
+    uint8_t carried = 0;
+    for (uint32_t j = 0; j < 19; ++j) {
+        const int8_t *entry = ring + 4 * j;
+        const int32_t dx = entry[0];
+        const int32_t dy = entry[1];
+        const int32_t cell = x + (y + dy) * width + dx;
+        const uint8_t cellByte1 = cells[cell * 4 + 1];
+        if (cellByte1 <= 8 || (cellByte1 & 0xF0) == 0x60)
+            carried = static_cast<uint8_t>(entry[3]);
+        const uint8_t flags = flagMap[cell];
+        if ((flags & 0xF0) == 0 && (flags & 0x0F) != 0) {
+            game::roles::ISettlerRole::MovingOf(settler).heading = static_cast<game::map::Heading>(static_cast<uint8_t>(entry[3]));
+            return;
+        }
+    }
+    game::roles::ISettlerRole::MovingOf(settler).heading = static_cast<game::map::Heading>(carried);
+}
+
+}
+
+/* 0x44AB80 (thiscall, one argument: the settler; ret 4): virtual slot 10, the logic step (see the header). The jump table of the
+   original, state (signed, unsigned compare with 0x1E) to case:
+     0: the x87 walk steps (0x44AE79)                     1, 2, 13, 16, 30: the ring scan (0x44AC41)
+     4, 21: frame and duration / 2 (0x44ABDA)              5, 22: duration / 2 - 1 (0x44AC11)
+     10: walk to the target position (0x44AE26)            14: walk to the object's position (0x44AE31)
+     17: the action None and one tick (0x44ABC3)            19: walk to the pile of the building (0x44AF99)
+     24: the walk reset and the building's slot 19 (0x44AFF5)  25: one frame less (0x44AD37)
+     28, 29: the entity search and the release (0x44AD4C)  others and the states above 30: the trace (0x44B03A)
+   Every case but 10, 17 and the default first runs the goal check (ISettlerRole::CheckGoal, the vtable's slot 31). The EH frame
+   and the other unrebuilt callees are called at their original addresses. */
+void CFreeWorkerRole::LogicStep(game::simulation::ObjectBase *settler)
+{
+    game::simulation::MovingEntity &mover = MovingOf(settler);
+    mover.dword2C = *reinterpret_cast<const uint32_t *>(reinterpret_cast<const uint8_t *>(GAME_VAR(void *, 0x00A32A04)) + 0x20);
+    SetCursor(settler, mover.task->record);
+
+    const int st = static_cast<int>(static_cast<int8_t>(state));
+    switch (st) {
+    case 0: {                                 /* 0x44AE79: the x87 walk steps */
+        if (!CheckGoal(settler))
+            return;
+        mover.action = static_cast<game::EntityAction>(10);
+        float f30 = 0.0f;
+        float f34 = 0.0f;
+        const int32_t m9 = WalkStepsOfStateZero(stepX, stepY, walkX, walkY, &f30, &f34);
+        field30 = __builtin_bit_cast(uint32_t, f30);
+        field34 = __builtin_bit_cast(uint32_t, f34);
+        duration = static_cast<int8_t>(m9);
+        settler->RegisterForLogicUpdate(m9 > 0 ? 9 : 1);
+        return;
+    }
+
+    case 1:
+    case 2:
+    case 13:
+    case 16:
+    case 30: {                                /* 0x44AC41: the ring scan (type 9, graphics job 0x52) */
+        if (!CheckGoal(settler))
+            return;
+        mover.action = static_cast<game::EntityAction>(10);
+        const uint32_t frameCount = static_cast<uint8_t>(frames);
+        settler->RegisterForLogicUpdate(frameCount > 1 ? static_cast<int>(frameCount) - 1 : 1);
+        if (settler->type == 9 && mover.gfxJob == 0x52)
+            ScanRingHeading(settler);
+        return;
+    }
+
+    case 4:
+    case 21: {                                /* 0x44ABDA: the frame minus one and duration / 2 */
+        if (!CheckGoal(settler))
+            return;
+        mover.action = static_cast<game::EntityAction>(10);
+        mover.frame = static_cast<uint8_t>(static_cast<uint8_t>(frames) - 1);
+        settler->RegisterForLogicUpdate(static_cast<int>(duration) / 2);
+        return;
+    }
+
+    case 5:
+    case 22: {                                /* 0x44AC11: duration / 2 minus one */
+        if (!CheckGoal(settler))
+            return;
+        mover.action = static_cast<game::EntityAction>(10);
+        settler->RegisterForLogicUpdate(static_cast<int>(duration) / 2 - 1);
+        return;
+    }
+
+    case 10: {                                /* 0x44AE26: walk to the target position (no goal check) */
+        mover.frame = 1;
+        StartWalkThenBaseStep(this, settler, static_cast<int>(targetPos), 0);
+        return;
+    }
+
+    case 14: {                                /* 0x44AE31: walk to the target object's position */
+        if (!CheckGoal(settler))
+            return;
+        mover.frame = 0;
+        game::simulation::ObjectBase *obj = game::simulation::CObjectList::Instance()[word20];
+        StartWalkThenBaseStep(this, settler, ObjectPoint48(obj), 0);
+        return;
+    }
+
+    case 17: {                                /* 0x44ABC3: the action None, one tick (no goal check) */
+        mover.action = game::EntityAction::None;
+        settler->RegisterForLogicUpdate(1);
+        return;
+    }
+
+    case 19: {                                /* 0x44AF99: the building's slot 14 gives the pile, which the settler walks to */
+        if (!CheckGoal(settler))
+            return;
+        game::simulation::ObjectBase *obj = game::simulation::CObjectList::Instance()[word20];
+        void *role = static_cast<game::simulation::CBuilding *>(obj)->role;
+        const uint32_t pileId = ((uint32_t (CC_THISCALL *)(void *, unsigned))VFUNC(role, 14))(role, static_cast<unsigned>(byte2C));
+        game::simulation::ObjectBase *pile = game::simulation::CObjectList::Instance()[pileId];
+        StartWalkThenBaseStep(this, settler, static_cast<int>(pile->pos), 0x1000);
+        return;
+    }
+
+    case 24: {                                /* 0x44AFF5: reset the walk, then the building's slot 19 with (object, id) */
+        if (!CheckGoal(settler))
+            return;
+        walkX = 0.0f;
+        walkY = 0.0f;
+        targetPos = game::map::MapPosition(0);
+        byte2D = 0;
+        mover.action = static_cast<game::EntityAction>(10);
+        game::simulation::ObjectBase *obj = game::simulation::CObjectList::Instance()[word20];
+        void *role = static_cast<game::simulation::CBuilding *>(obj)->role;
+        ((void (CC_THISCALL *)(void *, void *, unsigned))VFUNC(role, 19))(role, obj, static_cast<unsigned>(settler->id));
+        return;
+    }
+
+    case 25: {                                /* 0x44AD37: the frame minus one (no flag) */
+        if (!CheckGoal(settler))
+            return;
+        RegisterFrameMinusOne(settler, static_cast<uint8_t>(frames));
+        return;
+    }
+
+    case 28:
+    case 29: {                                /* 0x44AD4C: the search 0x44B460 against word22 */
+        if (!CheckGoal(settler))
+            return;
+        const uint16_t word22Value = word22;
+        const uint32_t found = ((uint32_t (CC_STDCALL *)(void *, uint32_t))0x0044B460)(settler, 0u);
+        if (found == word22Value) {
+            byte2D = 1;
+            RegisterFrameMinusOne(settler, static_cast<uint8_t>(frames));
+            return;
+        }
+        const game::RaceKind race = settler->Race();
+        S4R_Trace(FREE_WORKER_TEXT_ENTITY_DIFFERS, static_cast<unsigned>(settler->type), static_cast<unsigned>(race),
+                  static_cast<unsigned>(word22Value));
+        uint8_t *entry = game::roles::GoalTable::Entry(race, settler->type);
+        SetTarget(settler, ObjectPoint48(game::simulation::CObjectList::Instance()[word20]));
+        /* the word is pushed first, as the second argument of the goal slot; the lookup 0x4742F0 pops only its own two */
+        game::roles::GoalTable::Send(settler, race, game::roles::GoalTable::Word(entry, 0));
+        return;
+    }
+
+    default:                                  /* 0x44B03A: the unknown task trace */
+        S4R_Trace(FREE_WORKER_TEXT_UNKNOWN_TASK);
+        return;
+    }
+}
+
 }
 }
 }
@@ -511,6 +766,12 @@ CC_THISCALL void S4R_CFreeWorkerRole_WalkAdvance(game::roles::settlers::CFreeWor
 CC_THISCALL void S4R_CFreeWorkerRole_Dump(game::roles::settlers::CFreeWorkerRole *self, msvc6::OStream *stream)
 {
     self->Dump(*stream);
+    S4R_NO_TAIL_JUMP();
+}
+
+CC_THISCALL void S4R_CFreeWorkerRole_LogicStep(game::roles::settlers::CFreeWorkerRole *self, game::simulation::ObjectBase *settler)
+{
+    self->LogicStep(settler);
     S4R_NO_TAIL_JUMP();
 }
 

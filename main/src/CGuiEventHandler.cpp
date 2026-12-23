@@ -1,15 +1,25 @@
 /**
  * @file CGuiEventHandler.cpp
- * @brief CGuiEventHandler (vtable 0x602040): the deleting destructor (slot 1, 0x55F7F0) and slot 2 (0x560930).
+ * @brief CGuiEventHandler (vtable 0x602040): the deleting destructor (slot 1, 0x55F7F0), slot 0 (0x55F860, the GUI event
+ *        dispatcher) and slot 2 (0x560930).
  */
 
 /*
  * CGuiEventHandler.cpp - vtable slot 1 (0x55F7F0): push esi; mov esi, ecx; call the body 0x55F810; if bit 0 of the argument is
  * set, operator delete (0x5AFEF6) of the object; return the object (ret 4). Slot 2 (0x560930): xor eax, eax; ret (no argument,
  * returns 0). The body 0x55F810 is the original code; it is called through its address.
+ *
+ * Slot 0 (0x55F860, 1032 bytes, ret 8): stdcall with the object and the message on the stack. The listing reads both at
+ * [esp+0x140], once before and once after its fourth register push. The EH frame only tracks the event objects, which have
+ * no destructor, and is not reproduced.
  */
 #include "s4.h"
 #include "CGuiEventHandler.hpp"
+#include "engine/IGuiEngine.hpp"
+#include "engine/IEventEngine.hpp"
+#include "engine/IGfxEngine.hpp"
+#include "game/CGameClock.hpp"
+#include "resources/CTextManager.hpp"
 
 /* 0x55F810 (thiscall, no arguments; ret 0): the body of the destructor (original code): stores the vtable 0x602040 and clears
  * the fields */
@@ -30,6 +40,396 @@ CGuiEventHandler *CGuiEventHandler::DeletingDestructor(uint32_t flags)
 int32_t CGuiEventHandler::Slot2()
 {
     return 0;
+}
+
+/* ---------------------------------------------------------------------------------------------------------------------------
+ * Slot 0 (0x55F860)
+ * ------------------------------------------------------------------------------------------------------------------------- */
+namespace {
+
+/* the word at +0x12C of the object at 0xA32A04: picks one of two menu dialog sets (meaning not known) */
+int32_t MenuSetWord() { return *reinterpret_cast<const int32_t *>(reinterpret_cast<const uint8_t *>(&game::CGameClock::Instance()) + 0x12C); }
+
+engine::IGuiEngine &Gui() { return *engine::IGuiEngine::Current(); }
+GuiDialogProc Proc(uintptr_t address) { return reinterpret_cast<GuiDialogProc>(address); }
+
+constexpr int BAR_DIALOG = 0x3B;
+constexpr int TOOLTIP_DIALOG = 0x39;
+constexpr int NOTICE_DIALOG = 0x48;
+constexpr int WAIT_DIALOG = 0x4A;
+constexpr uintptr_t BAR_PROC = 0x0055E150;
+constexpr uintptr_t MENU_PROC = 0x00562D60;     /* the menu dialogs of a local game */
+constexpr uintptr_t NET_MENU_PROC = 0x0056D630; /* and of a network game */
+
+/* GuiEngine2 entry points without a wrapper in engine/IGuiEngine.hpp */
+void MoveDialog(int dialog, int x, int y)
+{
+    ((bool (CC_STDCALL *)(engine::IGuiEngine *, int, int, int))IAT_PTR(0x005C1270))(&Gui(), dialog, x, y);
+}
+void GetDialogRect(int dialog, int32_t *rect)
+{
+    ((bool (CC_STDCALL *)(engine::IGuiEngine *, int, int32_t *))IAT_PTR(0x005C1260))(&Gui(), dialog, rect);
+}
+void SetDlgToIgnore(int dialog, bool ignore)
+{
+    ((void (CC_STDCALL *)(engine::IGuiEngine *, int, bool))IAT_PTR(0x005C12B0))(&Gui(), dialog, ignore);
+}
+void SetSliderPosition(int dialog, int ctrl, int value)
+{
+    ((bool (CC_STDCALL *)(engine::IGuiEngine *, int, int, int))IAT_PTR(0x005C1288))(&Gui(), dialog, ctrl, value);
+}
+
+void Send(uint32_t type)
+{
+    engine::CEvn_Event event(type, 0, 0);
+    engine::IEventEngine::Current()->SendAMessage(event);
+}
+void SendLogic(uint32_t type, uint32_t wParam)
+{
+    engine::CEvn_Logic event(type, wParam, 0);
+    engine::IEventEngine::Current()->SendAMessage(event);
+}
+/* message 0x269 opens the menu; sent only when there is an event engine */
+void RequestMenu()
+{
+    if (engine::IEventEngine::Current() != NULL)
+        Send(0x269);
+}
+
+void PlayGuiSound(int sound) { ((void (CC_CDECL *)(int))0x005723D0)(sound); }
+
+} /* namespace */
+
+void CGuiEventHandler::RefreshPanel() { ((void (CC_THISCALL *)(CGuiEventHandler *))0x00560940)(this); }
+void CGuiEventHandler::ReleasePanel() { ((void (CC_THISCALL *)(CGuiEventHandler *))0x00561270)(this); }
+void CGuiEventHandler::Redraw(int flag) { ((void (CC_THISCALL *)(CGuiEventHandler *, int))0x00561430)(this, flag); }
+
+typedef uint8_t (CC_THISCALL *MessageQuery)(CGuiEventHandler *, const engine::CEvn_Event *);
+typedef void (CC_THISCALL *MessageCall)(CGuiEventHandler *, const engine::CEvn_Event *);
+uint8_t CGuiEventHandler::Call561B70(const engine::CEvn_Event &m) { return ((MessageQuery)0x00561B70)(this, &m); }
+uint8_t CGuiEventHandler::Call562110(const engine::CEvn_Event &m) { return ((MessageQuery)0x00562110)(this, &m); }
+void CGuiEventHandler::Call560D90(const engine::CEvn_Event &m) { ((MessageCall)0x00560D90)(this, &m); }
+void CGuiEventHandler::Call560C70(const engine::CEvn_Event &m) { ((MessageCall)0x00560C70)(this, &m); }
+void CGuiEventHandler::Call560AA0(const engine::CEvn_Event &m) { ((MessageCall)0x00560AA0)(this, &m); }
+void CGuiEventHandler::Call5618F0(const engine::CEvn_Event &m) { ((MessageCall)0x005618F0)(this, &m); }
+void CGuiEventHandler::Call561B10(const engine::CEvn_Event &m) { ((MessageCall)0x00561B10)(this, &m); }
+
+uint8_t CGuiEventHandler::OnTick()
+{
+    if (engine::IGfxEngine::Current() == NULL)
+        return 0;
+    if (netGame != 0 && tooltipDialog == TOOLTIP_DIALOG)
+        ((void (CC_CDECL *)())0x0056D9A0)();
+    if (waitDialog != -1) {
+        uint32_t tick = static_cast<uint32_t>(game::CGameClock::Instance().GetTick());
+        if (tick - lastProgressTick >= 0x0E) {
+            ((void (CC_CDECL *)(uint32_t))0x0055C990)(tick);
+            lastProgressTick = tick;
+        }
+    }
+    if (barDialog == -1 || barBlinking == 0)
+        return 0;
+    if (--GAME_VAR(int32_t, 0x00661780) > 0)
+        return 0;
+    if (GAME_VAR(uint8_t, 0x00A18276) != 0) {
+        Gui().SetImages(BAR_DIALOG, 0x37B, 0x148, 0x149);
+        GAME_VAR(uint8_t, 0x00A18276) = 0;
+    } else {
+        Gui().SetImages(BAR_DIALOG, 0x37B, 0x14A, 0x14B);
+        GAME_VAR(uint8_t, 0x00A18276) = 1;
+    }
+    GAME_VAR(int32_t, 0x00661780) = 5;
+    return 0;
+}
+
+uint8_t CGuiEventHandler::OnPanelClosed()
+{
+    sliderDialog = 0;
+    Gui().OpenDialog(9, Proc(0x00554B10));
+    panelDialog = -1;
+    if (netGame != 0)
+        SetDlgToIgnore(0x24, true);
+    RefreshPanel();
+    if (reportPanel != 0)
+        SendLogic(0x1E2, 1);
+    if (barDialog != -1)
+        return 0;
+    Gui().OpenDialog(BAR_DIALOG, Proc(BAR_PROC));
+    barDialog = BAR_DIALOG;
+    Redraw(1);
+    return 0;
+}
+
+uint8_t CGuiEventHandler::ResetPanelButtons()
+{
+    if (subDialog != -1) {
+        if (subDialog == 0x34) {
+            Gui().ResetRadioGroup(0x34, 0x2A0);
+            SendLogic(0x1CC, 0);
+            Send(0x260);
+        }
+        if (subDialog == 0x38) {
+            Gui().ResetRadioGroup(0x38, 0x3A4);
+            return 0;
+        }
+    }
+    switch (panelDialog) {
+    case 9:   Gui().ResetRadioGroup(9, 0x177); break;
+    case 0xA: Gui().ResetRadioGroup(0xA, 0x1EC); break;
+    case 0xB: Gui().ResetRadioGroup(0xB, 0x1B3); break;
+    case 0xC: Gui().ResetRadioGroup(0xC, 0x221); break;
+    case 0xD: Gui().ResetRadioGroup(0xD, 0x1F9); break;
+    default:  break;
+    }
+    return 1;
+}
+
+uint8_t CGuiEventHandler::ShowNotice(const engine::CEvn_Event &message)
+{
+    if (noticeDialog != -1)
+        return 1;
+    Gui().OpenDialog(NOTICE_DIALOG, Proc(0x00554560));
+    noticeDialog = NOTICE_DIALOG;
+    int32_t rect[4]; /* left, top, right, bottom */
+    GetDialogRect(NOTICE_DIALOG, rect);
+    int32_t width = rect[2] - rect[0] + 1;
+    MoveDialog(NOTICE_DIALOG, (screen[2] - 0xD2) / 2 - width / 2 + 0xD2, 0x0A);
+    ((void (CC_CDECL *)(uint32_t))0x00554500)(message.wParam);
+    return 1;
+}
+
+uint8_t CGuiEventHandler::ShowMenuDialog(int dialog, bool network)
+{
+    menuDialog = dialog;
+    Gui().OpenDialog(dialog, Proc(network ? NET_MENU_PROC : MENU_PROC));
+    if (!network)
+        Send(0x1773);
+    Redraw(1);
+    return 1;
+}
+
+uint8_t CGuiEventHandler::ShowMenu()
+{
+    if (barDialog != -1) {
+        Gui().CloseDialog(BAR_DIALOG);
+        barDialog = -1;
+        barBlinking = 0;
+    }
+    if (menuDialog != -1)
+        return 1;
+    /* one dialog per screen width, per menu set and per kind of game */
+    const bool network = netGame != 0;
+    const bool second = MenuSetWord() != 0;
+    if (screen[2] >= 0x500)
+        return ShowMenuDialog(second ? (network ? 0x46 : 0x40) : (network ? 0x47 : 0x41), network);
+    if (screen[2] >= 0x400)
+        return ShowMenuDialog(second ? (network ? 0x44 : 0x3E) : (network ? 0x45 : 0x3F), network);
+    return ShowMenuDialog(second ? (network ? 0x42 : 0x3C) : (network ? 0x43 : 0x3D), network);
+}
+
+uint8_t CGuiEventHandler::SetMenuText(const engine::CEvn_Event &message)
+{
+    if (menuDialog == -1)
+        RequestMenu();
+    PlayGuiSound(1);
+    int ctrl = message.lParam == 0 ? 0x6AF : 0x6B0;
+    const char *text = resources::CTextManager::Current()->GetText(static_cast<int>(message.wParam));
+    Gui().SetText(menuDialog, ctrl, text);
+    return 1;
+}
+
+/* the sound, then the original's handler 0x562920 of the menu */
+uint8_t CGuiEventHandler::LeaveMenu(const engine::CEvn_Event &message)
+{
+    PlayGuiSound(1);
+    ((void (CC_CDECL *)(const engine::CEvn_Event *))0x00562920)(&message);
+    return 1;
+}
+
+uint8_t CGuiEventHandler::OnBarClick(const engine::CEvn_Event &message)
+{
+    if (netGame != 0)
+        return 0;
+    if (menuDialog != -1)
+        return LeaveMenu(message);
+    if (barDialog != -1)
+        return 1;
+    PlayGuiSound(4);
+    Gui().OpenDialog(BAR_DIALOG, Proc(BAR_PROC));
+    barDialog = BAR_DIALOG;
+    Redraw(1);
+    return 1;
+}
+
+uint8_t CGuiEventHandler::OnKey(const engine::CEvn_Event &message)
+{
+    const bool plain = message.type == 0x268 || message.type == 0x279;
+    if (plain) {
+        if (netGame != 0)
+            return 0;
+        if (menuDialog == -1) {
+            RequestMenu();
+            return 0;
+        }
+        if (message.type != 0x279)
+            PlayGuiSound(5);
+    }
+    if ((message.lParam & 0xFFFF) != 0)
+        barBlinking = 1;
+    if (netGame != 0)
+        return 0;
+    if (!plain && (message.lParam & 0xFFFF0000u) != 0 && message.type != 0x27A)
+        PlayGuiSound(4);
+    if (menuDialog == -1)
+        return 1;
+    return LeaveMenu(message);
+}
+
+uint8_t CGuiEventHandler::OnTooltip(const engine::CEvn_Event &message)
+{
+    if (netGame == 0)
+        return 1;
+    if (message.lParam == 1) {
+        if (tooltipDialog == -1) {
+            Gui().OpenDialog(TOOLTIP_DIALOG, Proc(0x0056DA60));
+            tooltipDialog = TOOLTIP_DIALOG;
+        }
+        MoveDialog(TOOLTIP_DIALOG, static_cast<int32_t>(message.wParam >> 16), static_cast<uint16_t>(message.wParam));
+        return 1;
+    }
+    if (tooltipDialog != TOOLTIP_DIALOG)
+        return 1;
+    Gui().CloseDialog(TOOLTIP_DIALOG);
+    tooltipDialog = -1;
+    return 1;
+}
+
+uint8_t CGuiEventHandler::HandleEvent(const engine::CEvn_Event &message)
+{
+    switch (message.type) {
+    case 0x15: return OnTick();
+    case 0x0D: return Call561B70(message);
+    case 0x0B: return Call562110(message);
+    case 0x27: return OnPanelClosed();
+    case 0x259: return ResetPanelButtons();
+    case 0x25A:
+        panelFlag = 0;
+        Call560D90(message);
+        return 1;
+    case 0x25B:
+        panelFlag = 0;
+        RefreshPanel();
+        return 1;
+    case 0x25C:
+        if (panelDialog != -1)
+            Call5618F0(message);
+        return 1;
+    case 0x25D:
+        if (sliderDialog != -1)
+            SetSliderPosition(sliderDialog, 0x265, static_cast<int>(message.lParam));
+        return 1;
+    case 0x25E:
+        if (subDialog != -1)
+            Call5618F0(message);
+        return 1;
+    case 0x25F:
+        Call560AA0(message);
+        return 1;
+    case 0x260:
+        if (subDialog != -1) {
+            Gui().CloseDialog(subDialog);
+            subDialog = -1;
+        }
+        return 1;
+    case 0x261: return ShowNotice(message);
+    case 0x263: return SetMenuText(message);
+    case 0x264:
+        if (netGame != 0)
+            return 0;
+        if (menuDialog == -1) {
+            RequestMenu();
+            return 0;
+        }
+        PlayGuiSound(5);
+        return OnBarClick(message);
+    case 0x265: return OnBarClick(message);
+    case 0x266:
+        if (netGame != 0 || menuDialog == -1)
+            return 0;
+        return LeaveMenu(message);
+    case 0x267:
+    case 0x268:
+    case 0x279:
+    case 0x27A: return OnKey(message);
+    case 0x269: return ShowMenu();
+    case 0x26A:
+        if (menuDialog != -1) {
+            Gui().CloseDialog(menuDialog);
+            menuDialog = -1;
+            Gui().OpenDialog(BAR_DIALOG, Proc(BAR_PROC));
+            barDialog = BAR_DIALOG;
+            Gui().SetImages(BAR_DIALOG, 0x37B, 0x148, 0x149);
+            Redraw(1);
+            barBlinking = 0;
+        }
+        return 1;
+    case 0x26B:
+        if (panelFlag != 0 && panelDialog != -1)
+            Call561B10(message);
+        return 1;
+    case 0x26C:
+        panelFlag = 1;
+        Call560C70(message);
+        return 1;
+    case 0x26D:
+        ReleasePanel();
+        return 1;
+    case 0x26E: return OnTooltip(message);
+    case 0x26F:
+        if (sliderDialog != -1)
+            ((void (CC_CDECL *)(uint32_t))0x00563500)(message.wParam);
+        return 1;
+    case 0x272: {
+        /* wParam points to the rectangle; the message is read again for each word, as in the original */
+        for (int i = 0; i < 4; ++i)
+            screen[i] = reinterpret_cast<const int32_t *>(message.wParam)[i];
+        Redraw(0);
+        return 1;
+    }
+    case 0x273:
+        if (waitDialog == -1) {
+            Gui().OpenDialog(WAIT_DIALOG, Proc(0x0055CA70));
+            waitDialog = WAIT_DIALOG;
+            Redraw(1);
+        }
+        return 1;
+    case 0x274:
+        if (waitDialog != -1) {
+            Gui().CloseDialog(WAIT_DIALOG);
+            waitDialog = -1;
+        }
+        return 1;
+    case 0x277:
+        if (panelDialog == 0x1C)
+            ((void (CC_CDECL *)())0x0056C130)();
+        else if (panelDialog == 0x4B)
+            ((void (CC_CDECL *)())0x0056A950)();
+        else if (panelDialog == 0x4C)
+            ((void (CC_CDECL *)())0x005691E0)();
+        return 0;
+    case 0x278:
+        Gui().SelectControl(4, 0x2EC, true);
+        return 1;
+    default: return 0;
+    }
+}
+
+/* the stdcall hook thunk (two arguments, ret 8) */
+uint8_t CC_STDCALL S4R_CGuiEventHandler_HandleEvent(CGuiEventHandler *self, const engine::CEvn_Event *message)
+{
+    uint8_t result = self->HandleEvent(*message);
+    S4R_NO_TAIL_JUMP();
+    return result;
 }
 
 CGuiEventHandler *CC_THISCALL S4R_CGuiEventHandler_DeletingDestructor(CGuiEventHandler *self, uint32_t flags)

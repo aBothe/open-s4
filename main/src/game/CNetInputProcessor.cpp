@@ -1,20 +1,503 @@
-/**
- * @file CNetInputProcessor.cpp
- * @brief CNetInputProcessor: the base-part vptr store of the global object (0x004B87D0, vtable 0x005D7B6C).
- */
-
-#include "s4.h"
-#include "StoreVtable.hpp"
-#include "game/CNetInputProcessor.hpp"
-
-/* 0x4B87D0 (cdecl, no arguments; ret 0): stores the vptr at the global object, and nothing else */
-void CNetInputProcessor::SetVtableOnly()
-{
-    StoreVtable<kVtable>(reinterpret_cast<void *>(kInstance));
-}
-
-void CC_CDECL S4R_CNetInputProcessor_SetVtableOnly()
-{
-    CNetInputProcessor::SetVtableOnly();
-    S4R_NO_TAIL_JUMP();
-}
+/**
+ * @file CNetInputProcessor.cpp
+ * @brief CNetInputProcessor: the vptr store of the global object (0x004B87D0, vtable 0x005D7B6C) and the game command
+ *        dispatch, virtual slot 0 of that vtable (Process, 0x004B7BB0).
+ */
+
+#include "s4.h"
+#include "StoreVtable.hpp"
+#include "game/CNetInputProcessor.hpp"
+#include "util/CTraceRing.hpp"
+#include "game/objects/ObjectBase.hpp"
+#include "game/simulation/CObjectList.hpp"
+#include "game/buildings/CBuildingLists.hpp"
+#include "game/objects/CBuilding.hpp"
+#include "game/RaceKind.hpp"
+#include "CInputProcessor.hpp"
+
+using game::simulation::CBuilding;
+using game::simulation::CObjectList;
+using game::simulation::ObjectBase;
+
+namespace {
+
+/* the local command record the original builds on the stack for some commands: the vtable 0x5C2524 and six dwords
+   (type, then three words, then two more). Its destructor is not called by the original. */
+struct LocalCommand {
+    const void *vtable;
+    uint32_t    type;
+    uint32_t    a;
+    uint32_t    b;
+    uint32_t    c;
+    uint32_t    d;
+};
+static_assert(sizeof(LocalCommand) == 0x18, "LocalCommand is six dwords");
+
+const void *LocalCommandVtable()
+{
+    return reinterpret_cast<const void *>(static_cast<uintptr_t>(0x005C2524u));
+}
+
+/* the vtable of an object (virtual slot k is the dword at k * 4) */
+void *const *VTableOf(const void *obj)
+{
+    return *reinterpret_cast<void *const *const *>(obj);
+}
+
+/* the role of a building (every caller has a building from 0x4B7A60 or 0x4B7A90) */
+void *RoleOf(const ObjectBase *obj)
+{
+    return static_cast<const CBuilding *>(obj)->role;
+}
+
+/* the packed position of an object (+0x18: x in the low word, y in the high word) */
+uint32_t PackedPosOf(const ObjectBase *obj)
+{
+    return *reinterpret_cast<const uint32_t *>(&obj->pos);
+}
+
+/* 0x5B03B0 (__RTDynamicCast, cdecl): the pointer cast from src to dst (type descriptors), no virtual base offset */
+void *DynamicCast(const void *obj, uintptr_t src, uintptr_t dst)
+{
+    return ((void *(CC_CDECL *)(const void *, long, const void *, const void *, int))0x005B03B0)(
+        obj, 0, reinterpret_cast<const void *>(src), reinterpret_cast<const void *>(dst), 0);
+}
+
+/* the role of an object cast to dst (src is the role class 0x627AE0 for every use of this helper) */
+void *RoleCast(const ObjectBase *obj, uintptr_t dst)
+{
+    return DynamicCast(RoleOf(obj), 0x00627AE0u, dst);
+}
+
+/* 0x4B7A60 (cdecl, one id; plain ret; not rebuilt): the object of the id when it is a building (kind 8) and its flag
+   0x4000000 is clear, else null */
+ObjectBase *BuildingWithoutFlag26(uint32_t id)
+{
+    return ((ObjectBase *(CC_CDECL *)(uint32_t))0x004B7A60)(id);
+}
+
+/* 0x4B7AD0 (cdecl, one id; plain ret; not rebuilt): the object of the id when it is kind 2 or 4 and its flag 0x2000000 is
+   set, else null */
+ObjectBase *VehicleOrAnimalOfId(uint32_t id)
+{
+    return ((ObjectBase *(CC_CDECL *)(uint32_t))0x004B7AD0)(id);
+}
+
+/* 0x4B7B10 (cdecl, one id; plain ret; not rebuilt): VehicleOrAnimalOfId, cast to the class at 0x62C1C8 (from 0x62C198) */
+void *CastVehicleOrAnimalOfId(uint32_t id)
+{
+    return ((void *(CC_CDECL *)(uint32_t))0x004B7B10)(id);
+}
+
+/* 0x4B7B40 (cdecl, the table index and the owner; plain ret; not rebuilt): the object at the index (signed > 0) whose owner
+   byte (+0x12) equals the owner, else null */
+ObjectBase *ObjectOfIndexOwnedBy(uint32_t index, uint32_t owner)
+{
+    return ((ObjectBase *(CC_CDECL *)(uint32_t, uint32_t))0x004B7B40)(index, owner);
+}
+
+/* 0x4B7B70 (cdecl, one object; plain ret; not rebuilt): null when the object is null; else the object's cell (CellOfPoint4C
+   at 0x420290, thiscall on the object) gives the tile, the tile's record high word gives the table index, and the table
+   object at that index is returned (or null when the index is not positive) */
+ObjectBase *ObjectOnCellOf(const void *obj)
+{
+    return ((ObjectBase *(CC_CDECL *)(const void *))0x004B7B70)(obj);
+}
+
+} /* namespace */
+
+/* 0x4B87D0 (cdecl, no arguments; ret 0): stores the vptr at the global object, and nothing else */
+void CNetInputProcessor::SetVtableOnly()
+{
+    StoreVtable<kVtable>(reinterpret_cast<void *>(kInstance));
+}
+
+/* 0x4B7BB0 (virtual slot 0; thiscall, one stack argument: the CEvn_Logic command; ret 4). The sync trace line is written
+   first, for every type. The commands 0x1389..0x13BC dispatch on the type; the original's jump table and byte index are
+   read as one switch. The EH frame is not reproduced (no catch block, no destructor on the normal path). `this` is not used.
+   The local player (0x7D2080) is read on entry, the sender is the command's player byte (+0x1E). */
+void CNetInputProcessor::Process(engine::CEvn_Logic *event)
+{
+    const uint32_t localPlayer = static_cast<uint32_t>(GAME_VAR(int32_t, 0x007D2080));
+    const uint32_t type = event->type;
+    const uint32_t wParam = event->wParam;
+    const uint32_t lParam = event->lParam;
+    const uint32_t sender = event->player;
+
+    /* the trace line 0x65153C (the original writes the record inline into the sync ring 0x65D588) */
+    if (util::STraceEntry *entry = util::CTraceRing::Instance().Next()) {
+        entry->format = reinterpret_cast<const char *>(static_cast<uintptr_t>(0x0065153Cu));
+        entry->a = type;
+        entry->b = sender;
+        entry->c = wParam;
+        entry->d = lParam;
+    }
+
+    switch (type) {
+    case 0x1389: { /* jump slot 0 */
+        ObjectBase *obj = CObjectList::BuildingOfGroupWithoutField14Bit4000000(wParam, sender);
+        if (obj == nullptr)
+            break;
+        static_cast<CBuilding *>(obj)->point50 = static_cast<int>(lParam);
+        S4R_RoleClearFields429A30(RoleOf(obj));
+        if (sender == localPlayer) {
+            engine::CEvn_Logic ev(0x193, 0, 0);
+            if (engine::IEventEngine *events = engine::IEventEngine::Current())
+                events->SendAMessage(ev);
+        }
+        break;
+    }
+    case 0x138A: { /* slot 1 */
+        ObjectBase *obj = CObjectList::BuildingOfGroupWithoutField14Bit4000000(wParam, sender);
+        if (obj != nullptr)
+            ((void (CC_THISCALL *)(void *))0x0041FA60)(obj);
+        break;
+    }
+    case 0x138B: { /* slot 2 */
+        ObjectBase *obj = CObjectList::BuildingOfGroupWithoutField14Bit4000000(wParam, sender);
+        if (obj != nullptr) {
+            void *role = RoleOf(obj);
+            reinterpret_cast<void (CC_THISCALL *)(void *)>(VFUNC(role, 8))(role);
+        }
+        break;
+    }
+    case 0x138C: { /* slot 3 */
+        ObjectBase *obj = CObjectList::BuildingOfGroupWithoutField14Bit4000000(wParam, sender);
+        if (obj == nullptr || (static_cast<uint32_t>(obj->flags) & 0x01000000u) == 0)
+            break;
+        void *cast = RoleCast(obj, 0x00628928u);
+        if (cast != nullptr)
+            reinterpret_cast<void (CC_THISCALL *)(void *)>(VFUNC(cast, 9))(cast);
+        break;
+    }
+    case 0x138D: { /* slot 4 */
+        ObjectBase *first = CObjectList::BuildingOfGroupWithoutField14Bit4000000(wParam, sender);
+        ObjectBase *second = BuildingWithoutFlag26(lParam);
+        if (first == nullptr || second == nullptr)
+            break;
+        void *castFirst = RoleCast(first, 0x00628898u);
+        void *castSecond = RoleCast(second, 0x00628898u);
+        if (castFirst == nullptr || castSecond == nullptr)
+            break;
+        ((void (CC_THISCALL *)(void *, uint32_t))0x0043CC40)(castFirst, lParam);
+        break;
+    }
+    case 0x138E: { /* slot 5 */
+        ObjectBase *obj = CObjectList::BuildingOfGroupWithoutField14Bit4000000(wParam >> 16, sender);
+        if (obj == nullptr)
+            break;
+        void *cast = RoleCast(obj, 0x00628898u);
+        if (cast == nullptr)
+            break;
+        ((void (CC_THISCALL *)(void *, uint32_t, uint32_t))0x0043D3A0)(cast, wParam & 0xFFFFu, lParam);
+        break;
+    }
+    case 0x138F: { /* slot 6 */
+        ObjectBase *obj = CObjectList::BuildingOfGroupWithoutField14Bit4000000(wParam, sender);
+        if (obj == nullptr)
+            break;
+        void *cast = RoleCast(obj, 0x00628898u);
+        if (cast == nullptr)
+            break;
+        ((void (CC_THISCALL *)(void *, uint32_t))0x0043D500)(cast, lParam);
+        break;
+    }
+    case 0x1390: { /* slot 7 */
+        ObjectBase *obj = CObjectList::BuildingOfGroupWithoutField14Bit4000000(wParam, sender);
+        if (obj == nullptr)
+            break;
+        void *cast = RoleCast(obj, 0x00628898u);
+        if (cast == nullptr)
+            break;
+        ((void (CC_THISCALL *)(void *, uint32_t))0x0043D540)(cast, lParam);
+        break;
+    }
+    case 0x1391: { /* slot 8 */
+        ObjectBase *obj = VehicleOrAnimalOfId(wParam);
+        if (obj != nullptr)
+            reinterpret_cast<void (CC_THISCALL *)(void *)>(VFUNC(obj, 38))(obj);
+        break;
+    }
+    case 0x1392: { /* slot 9 */
+        ObjectBase *obj = VehicleOrAnimalOfId(wParam);
+        if (obj == nullptr)
+            break;
+        void *cast = DynamicCast(obj, 0x0062C198u, 0x0062C220u);
+        if (cast != nullptr)
+            ((void (CC_THISCALL *)(void *))0x00463BF0)(cast);
+        break;
+    }
+    case 0x1393: { /* slot 10 */
+        void *cast = CastVehicleOrAnimalOfId(wParam);
+        if (cast != nullptr)
+            ((void (CC_THISCALL *)(void *))0x00461180)(cast);
+        break;
+    }
+    case 0x1394: { /* slot 11 */
+        void *cast = CastVehicleOrAnimalOfId(wParam);
+        if (cast != nullptr)
+            ((void (CC_THISCALL *)(void *))0x00461350)(cast);
+        break;
+    }
+    case 0x1395: { /* slot 12 */
+        void *cast = CastVehicleOrAnimalOfId(wParam);
+        if (cast != nullptr)
+            ((void (CC_THISCALL *)(void *))0x00461090)(cast);
+        break;
+    }
+    case 0x1396: { /* slot 13: the list of the event goes to the manager at 0x62C8DC (slot 10) and is freed */
+        void *block = reinterpret_cast<void *>(static_cast<uintptr_t>(event->logic18));
+        void *mgr = GAME_VAR(void *, 0x0062C8DC);
+        const uint32_t count = static_cast<uint32_t>(event->logic1c) >> 1;
+        reinterpret_cast<void (CC_THISCALL *)(void *, uint32_t, void *, uint32_t, int32_t, uint32_t)>(VFUNC(mgr, 10))(
+            mgr, count, block, wParam & 0xFFFFu, static_cast<int32_t>(wParam) >> 16, lParam);
+        ((void (CC_CDECL *)(void *))0x005AFEF6)(block);
+        break;
+    }
+    case 0x139D: { /* slot 14: a list of settler ids; the settlers of the sender at the sender's tiles are ordered (453C50) */
+        uint16_t *const block = reinterpret_cast<uint16_t *>(static_cast<uintptr_t>(event->logic18));
+        const uint32_t count = static_cast<uint32_t>(event->logic1c) >> 1;
+        if (block != nullptr && count != 0) {
+            const uint32_t width = static_cast<uint32_t>(GAME_VAR(int32_t, 0x006829A8));
+            uint16_t *const tiles = GAME_VAR(uint16_t *, 0x00681DFC);
+            uint16_t *ids = block;
+            for (uint32_t n = count; n != 0; --n, ++ids) {
+                ObjectBase *settler = CObjectList::SettlerWithField14Bit2000000(*ids);
+                if (settler == nullptr || settler->Player() != sender)
+                    continue;
+                const uint32_t flags = static_cast<uint32_t>(settler->flags);
+                if ((flags & 0x8000u) != 0 || (flags & 0x0Fu) != 7u)
+                    continue;
+                const uint32_t pos = PackedPosOf(settler);
+                const uint32_t y = static_cast<uint32_t>(static_cast<int32_t>(pos) >> 16);
+                const uint32_t x = pos & 0xFFFFu;
+                if (!(y < width && x < width))
+                    continue;
+                const uint32_t tile = tiles[y * width + x];
+                const uint32_t record = *reinterpret_cast<const uint32_t *>(static_cast<uintptr_t>(0x009040FCu) + tile * 20u);
+                const uint32_t hi = record >> 16;
+                if (hi == 0)
+                    continue;
+                ObjectBase *holder = reinterpret_cast<ObjectBase *const *>(static_cast<uintptr_t>(0x007798A4u))[hi];
+                const uint32_t owner = holder != nullptr ? *(reinterpret_cast<const uint8_t *>(holder) + 0x12) : 0u;
+                if (owner != sender)
+                    continue;
+                ((void (CC_THISCALL *)(void *, uint32_t, uint32_t, uint32_t))0x00453C50)(settler, 1, 1, 0);
+            }
+        }
+        ((void (CC_CDECL *)(void *))0x005AFEF6)(block);
+        break;
+    }
+    case 0x13A1: { /* slot 15: the building lists search at 0x6E4F80 (a player, kind and mode) */
+        game::buildings::CBuildingLists::Instance().FindSite427610(
+            static_cast<int>(lParam & 0xFFFFu), static_cast<int>(static_cast<int32_t>(lParam) >> 16),
+            static_cast<int>(sender), static_cast<int>(wParam), 1);
+        break;
+    }
+    case 0x13A3: { /* slot 16 */
+        ObjectBase *obj = ObjectOfIndexOwnedBy(wParam >> 16, sender);
+        if (obj != nullptr)
+            ((void (CC_THISCALL *)(void *, uint32_t, uint32_t))0x0049C370)(obj, wParam & 0xFFFFu, lParam);
+        break;
+    }
+    case 0x13A4: { /* slot 17 */
+        ObjectBase *obj = ObjectOfIndexOwnedBy(lParam >> 16, sender);
+        if (obj != nullptr)
+            ((void (CC_THISCALL *)(void *, uint32_t, uint32_t, int32_t))0x0049CC90)(
+                obj, wParam >> 16, wParam & 0xFFFFu, static_cast<int32_t>(static_cast<int16_t>(lParam & 0xFFFFu)));
+        break;
+    }
+    case 0x13A5: { /* slot 18 */
+        ObjectBase *obj = ObjectOfIndexOwnedBy(lParam, sender);
+        if (obj != nullptr)
+            ((void (CC_CDECL *)(uint32_t, int32_t, uint32_t))0x004A1B00)(
+                wParam >> 16, static_cast<int32_t>(static_cast<int16_t>(wParam & 0xFFFFu)), lParam);
+        break;
+    }
+    case 0x13A6: { /* slot 19: the original reads the role without a null check (kept) */
+        ObjectBase *obj = CObjectList::BuildingOfGroupWithoutField14Bit4000000(wParam, sender);
+        void *cast = RoleCast(obj, 0x00628900u);
+        if (cast != nullptr)
+            ((void (CC_THISCALL *)(void *))0x004439C0)(cast);
+        break;
+    }
+    case 0x13A7: { /* slot 20: only with lParam -1 */
+        ObjectBase *obj = CObjectList::BuildingOfGroupWithoutField14Bit4000000(wParam, sender);
+        if (obj == nullptr || lParam != 0xFFFFFFFFu)
+            break;
+        LocalCommand rec = {LocalCommandVtable(), 0x12, 0, 0, 0, 0};
+        reinterpret_cast<void (CC_THISCALL *)(void *, void *)>(VFUNC(obj, 20))(obj, &rec);
+        break;
+    }
+    case 0x13A8: { /* slot 21 */
+        ObjectBase *obj = CObjectList::BuildingOfGroupWithoutField14Bit4000000(wParam >> 16, sender);
+        if (obj == nullptr)
+            break;
+        LocalCommand rec = {LocalCommandVtable(), 0x13, wParam & 0xFFFFu, lParam, 0, 0};
+        reinterpret_cast<void (CC_THISCALL *)(void *, void *)>(VFUNC(obj, 20))(obj, &rec);
+        break;
+    }
+    case 0x13A9: { /* slot 22 */
+        ObjectBase *obj = CObjectList::BuildingOfGroupWithoutField14Bit4000000(wParam >> 16, sender);
+        if (obj == nullptr || (static_cast<uint32_t>(obj->flags) & 0x02000000u) == 0)
+            break;
+        void *role = RoleOf(obj);
+        if (reinterpret_cast<uint32_t (CC_THISCALL *)(void *)>(VFUNC(role, 28))(role) != 4u)
+            break;
+        void *cell = ObjectOnCellOf(obj);
+        if (cell == nullptr)
+            break;
+        if (obj->type == 0x15) {
+            ((void (CC_THISCALL *)(void *, uint32_t, uint32_t))0x0049DD80)(cell, wParam & 0xFFFFu, lParam);
+        } else if (obj->type == 0x16) {
+            ((void (CC_THISCALL *)(void *, uint32_t, uint32_t))0x0049DC50)(cell, wParam & 0xFFFFu, lParam);
+        }
+        break;
+    }
+    case 0x13AA: { /* slot 23 */
+        void *cell = ObjectOnCellOf(CObjectList::BuildingOfGroupWithoutField14Bit4000000(wParam, sender));
+        if (cell == nullptr)
+            break;
+        ((void (CC_THISCALL *)(void *, uint32_t))0x0049DD10)(cell, lParam);
+        *reinterpret_cast<uint32_t *>(reinterpret_cast<uint8_t *>(cell) + 0x3B8) = 0;
+        *reinterpret_cast<uint32_t *>(reinterpret_cast<uint8_t *>(cell) + 0x3BC) = 0;
+        *reinterpret_cast<uint32_t *>(reinterpret_cast<uint8_t *>(cell) + 0x3C0) = 0;
+        *reinterpret_cast<uint32_t *>(reinterpret_cast<uint8_t *>(cell) + 0x3C4) = 0;
+        break;
+    }
+    case 0x13AB: { /* slot 24 */
+        void *cell = ObjectOnCellOf(CObjectList::BuildingOfGroupWithoutField14Bit4000000(wParam, sender));
+        if (cell == nullptr)
+            break;
+        ((void (CC_THISCALL *)(void *, uint32_t))0x0049DCF0)(cell, lParam != 1u ? 1u : 0u);
+        break;
+    }
+    case 0x13AF: { /* slot 25 */
+        ObjectBase *obj = ObjectOfIndexOwnedBy(wParam >> 16, sender);
+        if (obj != nullptr)
+            ((void (CC_THISCALL *)(void *, uint32_t, uint32_t))0x0049BF00)(obj, wParam & 0xFFFFu, lParam);
+        break;
+    }
+    case 0x13B0: { /* slot 26 */
+        ObjectBase *obj = CObjectList::BuildingOfGroupWithoutField14Bit4000000(wParam >> 16, sender);
+        if (obj == nullptr)
+            break;
+        void *cast = RoleCast(obj, 0x00628900u);
+        if (cast != nullptr)
+            ((void (CC_THISCALL *)(void *, uint32_t, uint32_t))0x00443370)(cast, wParam & 0xFFFFu, lParam);
+        break;
+    }
+    case 0x13B1: { /* slot 27: a list of ids (the buffer is freed; a null buffer returns before the manager call) */
+        uint16_t *const block = reinterpret_cast<uint16_t *>(static_cast<uintptr_t>(event->logic18));
+        if (block == nullptr)
+            break;
+        void *mgr = GAME_VAR(void *, 0x0062C8DC);
+        const uint32_t count = static_cast<uint32_t>(event->logic1c) >> 1;
+        reinterpret_cast<void (CC_THISCALL *)(void *, uint32_t, uint32_t)>(VFUNC(mgr, 8))(mgr, sender, wParam);
+        if (count != 0) {
+            uint16_t *ids = block;
+            for (uint32_t n = count; n != 0; --n, ++ids) {
+                const uint32_t id = *ids;
+                ObjectBase *obj = reinterpret_cast<ObjectBase *const *>(static_cast<uintptr_t>(0x00738A4Cu))[id];
+                if (obj == nullptr || (static_cast<uint32_t>(obj->flags) & 0x02000000u) == 0)
+                    continue;
+                if (obj->Player() != sender)
+                    continue;
+                reinterpret_cast<void (CC_THISCALL *)(void *, uint32_t)>(VFUNC(mgr, 7))(mgr, id);
+                reinterpret_cast<void (CC_THISCALL *)(void *, uint32_t, uint32_t, uint32_t)>(VFUNC(mgr, 5))(
+                    mgr, sender, wParam, id);
+            }
+        }
+        ((void (CC_CDECL *)(void *))0x005AFEF6)(block);
+        break;
+    }
+    case 0x13B4: { /* slot 28 */
+        ObjectBase *obj = CObjectList::BuildingOfGroupWithoutField14Bit4000000(wParam >> 16, sender);
+        if (obj == nullptr)
+            break;
+        void *cast = RoleCast(obj, 0x006288C0u);
+        if (cast != nullptr)
+            ((void (CC_THISCALL *)(void *, uint32_t, uint32_t))0x0043A7A0)(cast, wParam & 0xFFFFu, lParam);
+        break;
+    }
+    case 0x13B7: { /* slot 29 */
+        ObjectBase *obj = CObjectList::BuildingOfGroupWithoutField14Bit4000000(wParam >> 16, sender);
+        if (obj == nullptr)
+            break;
+        if (obj->Race() != game::RaceKind(3)) {
+            void *cell = ObjectOnCellOf(obj);
+            if (cell != nullptr)
+                ((void (CC_THISCALL *)(void *, uint32_t, uint32_t))0x0049DBB0)(cell, wParam & 0xFFFFu, lParam);
+        } else {
+            void *cast = RoleCast(obj, 0x00628878u);
+            if (cast != nullptr)
+                ((void (CC_THISCALL *)(void *, uint32_t, uint32_t))0x0042F580)(cast, wParam & 0xFFFFu, lParam);
+        }
+        break;
+    }
+    case 0x13B8: { /* slot 30: the sender's settler with type 0x2D gets a command record (its slot 20) */
+        ObjectBase *settler = CObjectList::SettlerWithField14Bit2000000(wParam >> 16);
+        if (settler == nullptr || settler->type != 0x2D || settler->Player() != sender)
+            break;
+        LocalCommand rec = {LocalCommandVtable(), 3, wParam & 0xFFFFu, sender, 0, lParam};
+        reinterpret_cast<void (CC_THISCALL *)(void *, void *)>(VFUNC(settler, 20))(settler, &rec);
+        break;
+    }
+    case 0x13B9: { /* slot 31: the object of the id (not through the id checks of the list) */
+        ObjectBase *obj = reinterpret_cast<ObjectBase *const *>(static_cast<uintptr_t>(0x00738A4Cu))[wParam];
+        if (obj == nullptr)
+            break;
+        const uint8_t kind = static_cast<uint8_t>(obj->kind);
+        if (kind != 4u && kind != 2u)
+            break;
+        if ((static_cast<uint32_t>(obj->flags) & 0x04000000u) != 0 || obj->Player() != sender)
+            break;
+        if (DynamicCast(obj, 0x0062C198u, 0x0062C1B0u) == nullptr)
+            break;
+        void *engineObject = GAME_VAR(void *, 0x00A32A28);
+        void *sub = *reinterpret_cast<void *const *>(reinterpret_cast<const uint8_t *>(engineObject) + 0x24);
+        const uint32_t pos = PackedPosOf(obj);
+        const uint32_t x = pos & 0xFFFFu;
+        const int32_t y = static_cast<int32_t>(pos) >> 16;
+        reinterpret_cast<void (CC_THISCALL *)(void *, uint32_t, uint32_t, uint32_t, int32_t, uint32_t, uint32_t, uint32_t)>(
+            VFUNC(sub, 4))(sub, 0x3Eu, 3u, x, y, 0u, 0u, 0u);
+        S4R_CInputProcessor_RemoveAndKill46C350(wParam);
+        break;
+    }
+    case 0x13BA: { /* slot 32: the flag byte of lParam is the low byte of the dword that goes to 0x441750 (kept) */
+        ObjectBase *obj = CObjectList::BuildingOfGroupWithoutField14Bit4000000(wParam >> 16, sender);
+        if (obj == nullptr)
+            break;
+        void *cast = RoleCast(obj, 0x00628898u);
+        if (cast == nullptr)
+            break;
+        const uint32_t packed = (wParam & 0xFFFFFF00u) | (lParam != 0 ? 1u : 0u);
+        ((void (CC_THISCALL *)(void *, uint32_t, uint32_t))0x00441750)(cast, wParam & 0xFFFFu, packed);
+        break;
+    }
+    case 0x13BB: { /* slot 33: the cheat object's slot 3 with the sender */
+        void *mgr = GAME_VAR(void *, 0x00629BCC);
+        reinterpret_cast<void (CC_THISCALL *)(void *, uint32_t)>(VFUNC(mgr, 3))(mgr, sender);
+        break;
+    }
+    case 0x13BC: { /* slot 34: the cheat object's slot 4 with the sender and wParam */
+        void *mgr = GAME_VAR(void *, 0x00629BCC);
+        reinterpret_cast<void (CC_THISCALL *)(void *, uint32_t, uint32_t)>(VFUNC(mgr, 4))(mgr, sender, wParam);
+        break;
+    }
+    default:
+        break;
+    }
+}
+
+void CC_CDECL S4R_CNetInputProcessor_SetVtableOnly()
+{
+    CNetInputProcessor::SetVtableOnly();
+    S4R_NO_TAIL_JUMP();
+}
+
+void CC_THISCALL S4R_CNetInputProcessor_Process(CNetInputProcessor *self, engine::CEvn_Logic *event)
+{
+    self->Process(event);
+    S4R_NO_TAIL_JUMP();
+}

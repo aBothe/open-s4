@@ -130,6 +130,7 @@
 #include "game/states/lobby/CStateLobbyMapSettings.hpp"
 #include "game/states/lobby/CStateLobbyConnect.hpp"
 #include "game/states/lobby/CStateLobbyMultiplayerType.hpp"
+#include "game/savegame/CUserLogoChunk.hpp"
 #include "game/savegame/CStateLoadGame.hpp"
 #include "game/savegame/CStateLoadType.hpp"
 #include "addons/CAddOn.hpp"
@@ -4710,6 +4711,11 @@ static const hooks::Hook kHooks[] = {
     {0x004396B0, {0x64, 0xA1, 0x00, 0x00, 0x00}, (void *)S4R_CSmallTempleRole_Slot19, "CSmallTempleRole::Slot19 (vtable slot 19; 0x4396B0) (0x4396B0)"},
     {0x00442F40, {0x64, 0xA1, 0x00, 0x00, 0x00}, (void *)S4R_CWorkshopBuildingRole_Slot19, "CWorkshopBuildingRole::Slot19 (vtable slot 19; 0x442F40) (0x442F40)"},
     {0x004441F0, {0x64, 0xA1, 0x00, 0x00, 0x00}, (void *)S4R_CWorkUpBuildingRole_Slot19, "CWorkUpBuildingRole::Slot19 (vtable slot 19 of CWorkUpBuildingRole and CAnimalRanchRole; 0x4441F0) (0x4441F0)"},
+    {0x0040CF00, {0x6A, 0xFF, 0x68, 0xCC, 0x16}, (void *)S4R_CUserLogoChunk_Load, "CUserLogoChunk::Load (0x40CF00)"},
+    {0x0040D1D0, {0x6A, 0xFF, 0x68, 0x3C, 0x17}, (void *)S4R_CUserLogoChunk_Save, "CUserLogoChunk::Save (0x40D1D0)"},
+    {0x0055F860, {0x64, 0xA1, 0x00, 0x00, 0x00}, (void *)S4R_CGuiEventHandler_HandleEvent, "CGuiEventHandler::HandleEvent (0x55F860)"},
+    {0x0044AB80, {0x83, 0xEC, 0x08, 0xA1, 0x04}, (void *)S4R_CFreeWorkerRole_LogicStep, "CFreeWorkerRole::LogicStep (0x44AB80)"},
+    {0x004B7BB0, {0x6A, 0xFF, 0x68, 0x51, 0x6B}, (void *)S4R_CNetInputProcessor_Process, "CNetInputProcessor::Process (0x4B7BB0)"},
 };
 #define HOOK_COUNT (sizeof kHooks / sizeof kHooks[0])
 
