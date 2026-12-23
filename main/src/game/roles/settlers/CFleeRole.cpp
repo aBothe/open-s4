@@ -142,8 +142,7 @@ void CFleeRole::FleeSearch(game::simulation::ObjectBase *settler)
         void *role = game::simulation::CSettlers::CreateRole(static_cast<int>(settler->Race()), type);
         const uint8_t owns = role != nullptr ? 1 : 0;
         ((void (CC_THISCALL *)(void *))VFUNC(settler, 26))(settler);
-        S4R_CSettler_AssignFleeRole(reinterpret_cast<game::simulation::CSettler *>(settler), owns,
-                                    static_cast<game::roles::ISettlerRole *>(role));
+        reinterpret_cast<game::simulation::CSettler *>(settler)->AssignFleeRole(owns, static_cast<game::roles::ISettlerRole *>(role));
         if (settler->HasNoFlag(static_cast<ObjectFlags>(0x40u))) {
             sector->Push(type, settler->id);
         }

@@ -214,13 +214,13 @@ void CAIPlayerAI::DtorBody()
     *reinterpret_cast<uint32_t *>(base + 0x04) = 0x005F6924;
 
     *reinterpret_cast<uint32_t *>(base + kDtorPart23C) = 0x005F6988;
-    S4R_CAITaskForce_DtorBody(reinterpret_cast<game::ai::taskforce::CAITaskForce *>(base + kDtorPart23C));
+    reinterpret_cast<game::ai::taskforce::CAITaskForce *>(base + kDtorPart23C)->DtorBody();
     S4R_CAIAgent_DtorBody(reinterpret_cast<game::ai::agents::CAIAgent *>(base + kDtorPart214));
-    S4R_CAITaskForce_DtorBody(reinterpret_cast<game::ai::taskforce::CAITaskForce *>(base + kDtorPart1C4));
-    S4R_CAITaskForce_DtorBody(reinterpret_cast<game::ai::taskforce::CAITaskForce *>(base + kDtorPart174));
-    S4R_CAITaskForce_DtorBody(reinterpret_cast<game::ai::taskforce::CAITaskForce *>(base + kDtorPart124));
-    S4R_CAITaskForce_DtorBody(reinterpret_cast<game::ai::taskforce::CAITaskForce *>(base + kDtorPartD4));
-    S4R_CAITaskForce_DtorBody(reinterpret_cast<game::ai::taskforce::CAITaskForce *>(base + kDtorPart84));
+    reinterpret_cast<game::ai::taskforce::CAITaskForce *>(base + kDtorPart1C4)->DtorBody();
+    reinterpret_cast<game::ai::taskforce::CAITaskForce *>(base + kDtorPart174)->DtorBody();
+    reinterpret_cast<game::ai::taskforce::CAITaskForce *>(base + kDtorPart124)->DtorBody();
+    reinterpret_cast<game::ai::taskforce::CAITaskForce *>(base + kDtorPartD4)->DtorBody();
+    reinterpret_cast<game::ai::taskforce::CAITaskForce *>(base + kDtorPart84)->DtorBody();
 
     void *ptr78 = *reinterpret_cast<void **>(base + kDtorPtr78);
     ((void (CC_CDECL *)(void *))0x005AFEF6)(ptr78);

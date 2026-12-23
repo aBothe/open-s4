@@ -97,16 +97,16 @@ uint32_t CAIAgentDarkTribeRecruitment::Tick(uint32_t arg1, uint32_t arg2)
     (void)arg2;
     game::ai::sectors::CAIDarkTribeSectorAI *owner = this->owner;
     uint32_t p = owner->PlayerIndex();
-    uint32_t count = static_cast<uint32_t>(S4R_CAIMain_PlayerStatValueA(static_cast<int32_t>(p)));
+    uint32_t count = static_cast<uint32_t>(game::ai::CAIMain::PlayerStatValueA(static_cast<int32_t>(p)));
     if (count < AI_RECRUIT_PLAYER_MIN)
         return 1;
     uint32_t flags = AIPlayerSlotFlags(p);
     uint8_t *record = AIPlayerRecord(p);
-    uint32_t c1d = S4R_CAIMain_PlayerKindCount(p, 0x1D);
-    uint32_t c20 = S4R_CAIMain_PlayerKindCount(p, 0x20);
-    uint32_t c34 = S4R_CAIMain_PlayerKindCount(p, 0x34);
-    uint32_t c36 = S4R_CAIMain_PlayerKindCount(p, 0x36);
-    S4R_CAIMain_PlayerKindCount(p, 0x37);            /* the original's call, its result is not used */
+    uint32_t c1d = CAIMain::PlayerKindCount(p, 0x1D);
+    uint32_t c20 = CAIMain::PlayerKindCount(p, 0x20);
+    uint32_t c34 = CAIMain::PlayerKindCount(p, 0x34);
+    uint32_t c36 = CAIMain::PlayerKindCount(p, 0x36);
+    CAIMain::PlayerKindCount(p, 0x37);            /* the original's call, its result is not used */
     S4R_CBuildingLists_CountFor(p, 0x31, 2);         /* the original's call, its result is not used */
     int32_t S = static_cast<int32_t>(c20 + c1d);
 
@@ -141,8 +141,8 @@ uint32_t CAIAgentDarkTribeRecruitment::Tick(uint32_t arg1, uint32_t arg2)
     }
 
     uint32_t X = owner->key0F4;
-    S4R_CAIMain_SendKindValue(p, X, 0x34, static_cast<uint32_t>(Ra));
-    S4R_CAIMain_SendKindValue(p, X, 0x36, static_cast<uint32_t>(Rb));
+    CAIMain::SendKindValue(p, X, 0x34, static_cast<uint32_t>(Ra));
+    CAIMain::SendKindValue(p, X, 0x36, static_cast<uint32_t>(Rb));
 
     /* the record's P+0x14 bounds the tail (signed compare, the original's jge) */
     int32_t bound = *reinterpret_cast<int32_t *>(record + 0x14);
@@ -152,8 +152,8 @@ uint32_t CAIAgentDarkTribeRecruitment::Tick(uint32_t arg1, uint32_t arg2)
         v += 4;
         u += (W * 4 + 0x80) >> 8;
     }
-    S4R_CAIMain_SendKindValue(p, X, 0x1D, static_cast<uint32_t>(v));
-    S4R_CAIMain_SendKindValue(p, X, 0x20, static_cast<uint32_t>(u));
+    CAIMain::SendKindValue(p, X, 0x1D, static_cast<uint32_t>(v));
+    CAIMain::SendKindValue(p, X, 0x20, static_cast<uint32_t>(u));
     return 0;
 }
 

@@ -79,7 +79,7 @@ static __attribute__((noinline)) void ReadSettingsTry(CMapFile *f, const MsvcStr
     S4R_CMapFile_Open(f, path, 1, 0);
     BBSupportTracePrintF(1, "\tOpen map file\t\tok");
     game::CPlayerManager::ResetPlayers();
-    S4R_CMapFile_ReadChunk(f, 0x8C, 0, G_SAVE_DATA, 0);
+    f->ReadChunk(0x8C, 0, G_SAVE_DATA, 0);
     BBSupportTracePrintF(1, "\tLoad GAME_CHUNK_PLAYER_GAMEDATA\t\tok");
     game::CPlayerManager::Query(); /* the result is not used here */
     S4R_CMapFile_Close(f);

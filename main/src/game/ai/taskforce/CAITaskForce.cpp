@@ -552,7 +552,7 @@ void CC_THISCALL S4R_CAITaskForceReservoir_Slot10(CAITaskForce *self) {
  */
 uint8_t CC_THISCALL S4R_CAITaskForceDerived_Slot8(game::ai::taskforce::CAITaskForceDerived *self, uint32_t kind, uint32_t b, uint32_t c) {
     uint32_t *now = reinterpret_cast<uint32_t *>(0x007D8950);
-    S4R_CAITaskForce_SetObjectFlags(self, kind, b, c);
+    self->SetObjectFlags(kind, b, c);
     using SlotFn = void(CC_THISCALL *)(void *, int32_t);
     reinterpret_cast<SlotFn>(VFUNC(self, 11))(self, -1);
     self->byte35 = 0;
@@ -805,7 +805,7 @@ void CC_STDCALL S4R_CAITaskForceBase_Load(game::ai::taskforce::CAITaskForce *sel
     for (int32_t i = 0; i < count; ++i) {
         uint32_t id = stream.ReadDword();
         if (S4R_AIObjectTable_Flag24Or25(id) != 0)
-            S4R_CAITaskForce_AddCandidate(self, id, 2);
+            self->AddCandidate(id, 2);
     }
     stream.ReadDwordExpect(kTagBaseEnd);
 }
@@ -1345,8 +1345,7 @@ uint32_t game::ai::taskforce::CAITaskForce::CreateForPlayer(uint32_t player, uin
         if (object == 0) {
             return 0;
         }
-        return static_cast<uint32_t>(reinterpret_cast<uintptr_t>(S4R_CAITaskForceSquad_Construct(
-            reinterpret_cast<game::ai::taskforce::CAITaskForceSquad *>(uintptr_t(object)), player, static_cast<int32_t>(kind), 0u)));
+        return static_cast<uint32_t>(reinterpret_cast<uintptr_t>(reinterpret_cast<game::ai::taskforce::CAITaskForceSquad *>(uintptr_t(object))->Construct(player, static_cast<int32_t>(kind), 0u)));
     case 2:
         return ((uint32_t(CC_CDECL *)(uint32_t, uint32_t, uint32_t, uint32_t))0x00516AE0u)(race, player, kind, 0u);
     case 3:

@@ -4634,7 +4634,7 @@ void CC_THISCALL S4R_ResetEventTables4AA550(uint8_t *bytes)
         ((void (CC_CDECL *)(void *))0x005AFEF6u)(list);
         self.stateMachine = nullptr;
     }
-    S4R_CInputProcessor_BuildEventList(&self);
+    self.BuildEventList();
     self.selectedIds.last = self.selectedIds.first;
     self.boxIds.last = self.boxIds.first;
     self.boxObjectKey = 0;

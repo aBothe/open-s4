@@ -55,7 +55,7 @@ constexpr uint32_t kSuccessDelay = 0x2D;
 void CAITaskForceDerived::TimedRetarget() {
     const uint32_t now = AI_GAME_TICK;
     if (now < nextTime60) {
-        S4R_CAITaskForceSquad_RunSubState(reinterpret_cast<game::ai::taskforce::CAITaskForceSquad *>(this));
+        reinterpret_cast<game::ai::taskforce::CAITaskForceSquad *>(this)->RunSubState();
         return;
     }
 
@@ -99,7 +99,7 @@ void CAITaskForceDerived::TimedRetarget() {
                 /* the random step (the AI generator, its draw is the upper 16 bits of the new seed), low five bits */
                 const uint32_t draw = AIRandom().Next() & 0x1F;
                 nextTime60 = now + kSuccessDelay + draw;
-                S4R_CAITaskForceSquad_RunSubState(reinterpret_cast<game::ai::taskforce::CAITaskForceSquad *>(this));
+                reinterpret_cast<game::ai::taskforce::CAITaskForceSquad *>(this)->RunSubState();
                 return;
             }
         }
@@ -108,7 +108,7 @@ void CAITaskForceDerived::TimedRetarget() {
 
     /* no candidate */
     nextTime60 = now + kNoCandidateDelay;
-    S4R_CAITaskForceSquad_RunSubState(reinterpret_cast<game::ai::taskforce::CAITaskForceSquad *>(this));
+    reinterpret_cast<game::ai::taskforce::CAITaskForceSquad *>(this)->RunSubState();
 }
 
 } /* namespace game::ai::taskforce */

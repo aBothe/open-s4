@@ -233,7 +233,7 @@ void CPioneerRole::HandleEvent(game::simulation::ObjectBase *settler, RoleEvent 
         ReleaseRolePos(this);
         if (ev->subType != 0xD)
             return;
-        if (S4R_CEventHelper_Take(reinterpret_cast<game::roles::ISettlerRole *>(this), settler, ev))
+        if (game::roles::CEventHelper::Take(reinterpret_cast<game::roles::ISettlerRole *>(this), settler, ev))
             return;
         unsigned value = ev->entity;
         unsigned x = value & 0xFFFF;

@@ -153,7 +153,7 @@ void CSaboteurRole::Slot6(game::simulation::ObjectBase *settler)
         }
     }
 
-    S4R_CShamanRole_StepTarget(reinterpret_cast<game::roles::settlers::CShamanRole *>(this), settler);
+    reinterpret_cast<game::roles::settlers::CShamanRole *>(this)->StepTarget(settler);
 }
 
 /* 0x452BB0 (on the mixin, three arguments: the settler and two more; ret 0xC; returns eax). Steps, as the original:

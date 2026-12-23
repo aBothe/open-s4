@@ -384,8 +384,7 @@ void CEcoSectorManager::RemoveSector(int index)
     unsigned owner  = sec->owner;
     unsigned serial = ((SectorSerialView *)sec)->serial;
     ClearSlot(index);
-    S4R_CPlayerGameData_RemoveSlot(reinterpret_cast<game::CPlayerGameData *>(uintptr_t(0x007D1B60u + 0x90u * owner)),
-                                   static_cast<uint16_t>(index));
+    reinterpret_cast<game::CPlayerGameData *>(uintptr_t(0x007D1B60u + 0x90u * owner))->RemoveSlot(static_cast<uint16_t>(index));
     game::ai::CAIMain::Current()->Event(0xE, owner, index, (int)serial); /* the AI manager's slot 11 (0x50B0F0) */
 }
 

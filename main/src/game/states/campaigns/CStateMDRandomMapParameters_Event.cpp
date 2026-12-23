@@ -338,7 +338,7 @@ static bool StartGame(CStateMDRandomMapParameters *self, uint8_t netByte)
     MsvcString copy;
     MSVCP60_CopyCtor(&copy, &name);                /* 0x4DB56B: the name is copied by value for LoadMap */
     /* 0x4DB577: LoadMap(name, human, address, 1, 1, 1, aiLevel, -1, 1, 1) on the settings */
-    S4R_CGameSettings_LoadMap(Settings(), copy, human, address, 1, 1, 1, aiLevel, -1, 1, 1);
+    Settings()->LoadMap(copy, human, address, 1, 1, 1, aiLevel, -1, 1, 1);
 
     game::CGameSettings *set = Settings();
     set->m_teamCount = g_rmTeams;                  /* 0x4DB57C: +0x30 */

@@ -225,7 +225,7 @@ uint32_t CGameChunkGeneral::Load(void *s)
         ((void (CC_CDECL *)(int, const char *))(*reinterpret_cast<void *const *>(0x005C1064)))(
             3, reinterpret_cast<const char *>(0x0062675C));
         alignas(8) uint8_t exception[0x10] = {};
-        S4R_CS4InvalidMapException_SetVtableOnlyReturnThis(reinterpret_cast<CS4InvalidMapException *>(exception));
+        reinterpret_cast<CS4InvalidMapException *>(exception)->SetVtableOnlyReturnThis();
         reinterpret_cast<void (CC_CDECL *)(void *, const void *)>(0x005B0280)(exception,
                                                                             reinterpret_cast<const void *>(0x0060C650));
     }

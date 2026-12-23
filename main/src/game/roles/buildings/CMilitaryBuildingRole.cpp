@@ -429,7 +429,7 @@ void CMilitaryBuildingRole::Slot29(game::simulation::ObjectBase *obj)
         void *child = *reinterpret_cast<void **>(reinterpret_cast<uint8_t *>(target) + 0x64);
         ((void (CC_THISCALL *)(void *, int32_t))VFUNC(child, 12))(child, 0);
         target->flags = static_cast<ObjectFlags>(static_cast<uint32_t>(target->flags) & ~0x100u);
-        S4R_CMapObjectMgr_Kill(static_cast<game::simulation::CMapObjectMgr *>(GAME_VAR(void *, 0x00A32A2C)), id, 0);
+        static_cast<game::simulation::CMapObjectMgr *>(GAME_VAR(void *, 0x00A32A2C))->Kill(id, 0);
         idsBegin[i] = 0;
     }
 }
@@ -1007,7 +1007,7 @@ void game::roles::buildings::CMilitaryBuildingRole::ReleaseField182Target(uintpt
     void *const child = *reinterpret_cast<void **>(reinterpret_cast<uint8_t *>(target) + 0x64);
     ((void (CC_THISCALL *)(void *, int32_t))VFUNC(child, 12))(child, 0);
     /* CMapObjectMgr::Kill (thiscall on the manager at 0xA32A2C; the id and 0) */
-    S4R_CMapObjectMgr_Kill(static_cast<game::simulation::CMapObjectMgr *>(GAME_VAR(void *, 0x00A32A2C)), id, 0);
+    static_cast<game::simulation::CMapObjectMgr *>(GAME_VAR(void *, 0x00A32A2C))->Kill(id, 0);
 }
 
 /* 0x433E00 (thiscall, one argument, not read; ret 4). See the header. */

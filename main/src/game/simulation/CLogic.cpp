@@ -271,8 +271,8 @@ void CLogic::Update()
 {
     /* a player who has left the game loses the selection */
     if (!game::CPlayerManager::Info(::game::CPlayerManager::LocalPlayer()).active && game::CInputProcessor::Instance().selectedIds.first && (game::CInputProcessor::Instance().selectedIds.last - game::CInputProcessor::Instance().selectedIds.first) != 0)
-        S4R_CInputProcessor_ClearSelectionIfAny(&game::CInputProcessor::Instance());
-    S4R_CInputProcessor_RunUpdatePump(&game::CInputProcessor::Instance());
+        game::CInputProcessor::Instance().ClearSelectionIfAny();
+    game::CInputProcessor::Instance().RunUpdatePump();
     game::simulation::CMapObjectMgr::Current()->LogicUpdate();
 
     /* two callbacks and the statistics every 16 ticks (phase 14), the eco sectors in phase 15 */
@@ -330,8 +330,8 @@ void CLogic::DtorBody()
 {
     *reinterpret_cast<const void **>(this) = (const void *)0x005D77C8;
     game::animals::CAnimalManager::Instance().ClearBlocks();
-    S4R_CDecoObjects_ClearCells(&game::simulation::CDecoObjects::Instance());
-    S4R_CPileManager_ClearCreations(game::simulation::CPileManager::Instance());
+    game::simulation::CDecoObjects::Instance().ClearCells();
+    game::simulation::CPileManager::Instance()->ClearCreations();
     game::buildings::CBuildingLists::Instance().Clear(); /* 0x423EA0 */
     game::simulation::CSettlers::Instance().ClearGrids(); /* 0x454AF0 */
     ((void (CC_THISCALL *)(void *))0x0046BCD0)((void *)0x00731EF8);

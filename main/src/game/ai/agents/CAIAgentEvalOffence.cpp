@@ -57,7 +57,7 @@ uint32_t CAIAgentEvalOffence::Tick(uint32_t arg1, uint32_t arg2)
 {
     (void)arg1;
     (void)arg2;
-    S4R_CAINormalSectorAI_CollectSectorObjects(this->owner);
+    this->owner->CollectSectorObjects();
     return 0;
 }
 } /* namespace game::ai::agents */

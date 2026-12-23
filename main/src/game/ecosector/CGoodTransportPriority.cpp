@@ -294,7 +294,7 @@ static msvc6::IStream &InStamp(msvc6::IStream &s, uint32_t *p)
 static __attribute__((noinline)) void ThrowPriorityVersionError()
 {
     unsigned char ex[0x100];
-    S4R_CS4InvalidMapException_SetVtableOnlyReturnThis(reinterpret_cast<CS4InvalidMapException *>(ex));
+    reinterpret_cast<CS4InvalidMapException *>(ex)->SetVtableOnlyReturnThis();
     ((void (CC_CDECL *)(void *, const void *))0x005B0280)(ex, reinterpret_cast<const void *>(0x0060C650));
 }
 

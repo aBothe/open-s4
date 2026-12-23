@@ -128,7 +128,7 @@ static void WriteChunks(game::savegame::SaveLocals *l, const MsvcString *path)
     f->Close();
     BBSupportTracePrintF(1, "All done.");
     l->tradersAlive = false;
-    S4R_CInternationalTrader_SetVtableOnly(reinterpret_cast<game::trade::CInternationalTrader *>(l->traders));
+    reinterpret_cast<game::trade::CInternationalTrader *>(l->traders)->SetVtableOnly();
     l->fileAlive = false;
     f->Destruct();
 }
@@ -138,7 +138,7 @@ static void UnwindLocals(game::savegame::SaveLocals *l)
 {
     if (l->tradersAlive) {
         l->tradersAlive = false;
-        S4R_CInternationalTrader_SetVtableOnly(reinterpret_cast<game::trade::CInternationalTrader *>(l->traders));
+        reinterpret_cast<game::trade::CInternationalTrader *>(l->traders)->SetVtableOnly();
     }
     if (l->fileAlive) {
         l->fileAlive = false;
@@ -198,7 +198,7 @@ bool CC_CDECL S4R_WriteSave(const MsvcString *name)
         ok = false;
     }
     if (game::CGameSettings::Current()->m_gameMode == 2)
-        S4R_CNetGame_NetSaveDone(game::net::CNetGame::Current());
+        game::net::CNetGame::Current()->NetSaveDone();
     FUN_0055e400_SetProgress(0);
     path.Free();
     return ok;

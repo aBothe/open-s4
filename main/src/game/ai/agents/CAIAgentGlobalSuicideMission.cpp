@@ -176,7 +176,7 @@ uint32_t CAIAgentGlobalSuicideMission::Tick(uint32_t now, uint32_t arg2)
     uint32_t found = 0;
     int32_t limit = 0x4000;
     bool skipSearch = false;
-    if ((target->flags & 0xFF0) == 0x40 && S4R_CAITaskForce_TestFlagMode(target, 1)) {
+    if ((target->flags & 0xFF0) == 0x40 && target->TestFlagMode(1)) {
         found = target->objectId;
         if (S4R_AIObjectTable_KindNibbleFlagged(found, 0xC)) {
             uint32_t packed = S4R_AIObjectTable_Dword4C_508AB0(found);

@@ -198,9 +198,9 @@ void CCarrierRole::PileSearch(game::simulation::ObjectBase *settler)
     game::simulation::ObjectBase *obj = CObjectList::Instance()[word20];
     ((void (CC_THISCALL *)(void *, int))VFUNC(obj, 16))(obj, (int)settler->id);
     word12 = settler->id;
-    S4R_ISettlerRole_ReleaseKind(reinterpret_cast<game::roles::ISettlerRole *>(this), settler, 2, 1);
-    S4R_ISettlerRole_ReleaseKind(reinterpret_cast<game::roles::ISettlerRole *>(this), settler, 3, 1);
-    S4R_ISettlerRole_ReleaseKind(reinterpret_cast<game::roles::ISettlerRole *>(this), settler, 4, 1);
+    reinterpret_cast<game::roles::ISettlerRole *>(this)->ReleaseKind(settler, 2, 1);
+    reinterpret_cast<game::roles::ISettlerRole *>(this)->ReleaseKind(settler, 3, 1);
+    reinterpret_cast<game::roles::ISettlerRole *>(this)->ReleaseKind(settler, 4, 1);
     CarryOrRelease(settler, 1, 0);
 
     /* an event is waiting (the original divides the byte span of the event vector by 24: imul 0x2AAAAAAB, sar 2) */
@@ -566,7 +566,7 @@ void CCarrierRole::RandomGoal(game::simulation::ObjectBase *settler)
         ((void (CC_THISCALL *)(void *, game::simulation::ObjectBase *))VFUNC(this, 7))(this, settler);
         return;
     }
-    S4R_CShamanRole_StepTarget(reinterpret_cast<game::roles::settlers::CShamanRole *>(this), settler); /* 0x458C10: the base step */
+    reinterpret_cast<game::roles::settlers::CShamanRole *>(this)->StepTarget(settler); /* 0x458C10: the base step */
     if ((byte5 & 8) == 0) {
         return;
     }

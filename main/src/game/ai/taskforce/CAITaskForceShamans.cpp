@@ -178,7 +178,7 @@ void CAITaskForceShamans::StepState() {
     }
     default:
         /* 0x6D, 0x6E and the rest: 0x517BDF calls RunSubState */
-        S4R_CAITaskForceSquad_RunSubState(reinterpret_cast<game::ai::taskforce::CAITaskForceSquad *>(this));
+        reinterpret_cast<game::ai::taskforce::CAITaskForceSquad *>(this)->RunSubState();
         return;
     }
 }

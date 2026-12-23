@@ -277,7 +277,7 @@ uint32_t CAIAgentIntruderCombat::ScanKind(uint32_t kind)
                             break;
                     }
                     if (static_cast<int32_t>(groupBest) > 0) {
-                        S4R_CAITaskForce_AddCandidate(&slots, groupBest, 1);
+                        slots.AddCandidate(groupBest, 1);
                         updateId = groupBest;
                         update = true;
                     }

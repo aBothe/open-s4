@@ -173,11 +173,11 @@ void CAINormalSectorAI::Slot8()
         *reinterpret_cast<uint32_t *>(self + kBaseY),
         *reinterpret_cast<uint32_t *>(self + kSectorNumber));
 
-    S4R_CAIKeyedRecordList_PrintStub(reinterpret_cast<game::ai::sectors::CAIKeyedRecordList *>(self + kPart108), "Defence goal 'Influ'");
-    S4R_CAIKeyedRecordList_PrintStub(reinterpret_cast<game::ai::sectors::CAIKeyedRecordList *>(self + kPart294), "Defence goal 'Owner'");
-    S4R_CAIKeyedRecordList_PrintStub(reinterpret_cast<game::ai::sectors::CAIKeyedRecordList *>(self + kPart420), "Offence goal 'Dist'");
-    S4R_CAIKeyedRecordList_PrintStub(reinterpret_cast<game::ai::sectors::CAIKeyedRecordList *>(self + kPart5AC), "Offence goal 'Influ'");
-    S4R_CAIKeyedRecordList_PrintStub(reinterpret_cast<game::ai::sectors::CAIKeyedRecordList *>(self + kPart738), "Offence goal 'Res'");
+    reinterpret_cast<game::ai::sectors::CAIKeyedRecordList *>(self + kPart108)->PrintStub("Defence goal 'Influ'");
+    reinterpret_cast<game::ai::sectors::CAIKeyedRecordList *>(self + kPart294)->PrintStub("Defence goal 'Owner'");
+    reinterpret_cast<game::ai::sectors::CAIKeyedRecordList *>(self + kPart420)->PrintStub("Offence goal 'Dist'");
+    reinterpret_cast<game::ai::sectors::CAIKeyedRecordList *>(self + kPart5AC)->PrintStub("Offence goal 'Influ'");
+    reinterpret_cast<game::ai::sectors::CAIKeyedRecordList *>(self + kPart738)->PrintStub("Offence goal 'Res'");
 
     for (uint32_t i = 0; i < kReservoirCount; ++i) {
         uint32_t *reservoir = *reinterpret_cast<uint32_t **>(self + kReservoirs + i * 4);
@@ -218,7 +218,7 @@ bool CAINormalSectorAI::Slot10(const uint32_t *record)
             return true;
         }
         S4R_CAINormalSectorAI_PruneChildren(this);
-        const int32_t index = S4R_CAINormalSectorAI_FindChild(this, low);
+        const int32_t index = FindChild(low);
         if (index < 0) {
             return true;
         }
@@ -226,16 +226,16 @@ bool CAINormalSectorAI::Slot10(const uint32_t *record)
         if (*reinterpret_cast<uint32_t *>(child + 0x0C) >= GlobalCounter7D8950()) {
             return true;
         }
-        const uint32_t value = S4R_CEcoSectorManager_SectorSerial(low);
+        const uint32_t value = ecosector::CEcoSectorManager::SectorSerial(low);
         RemoveChild(low);
         S4R_CAINormalSectorAI_AddChild(this, low, value);
         return true;
     }
     case 20: /* 0x5138DD */
-        S4R_CAITaskForce_AddCandidate(reinterpret_cast<game::ai::taskforce::CAITaskForce *>(self + kPart9B4), record[2], 0u);
+        reinterpret_cast<game::ai::taskforce::CAITaskForce *>(self + kPart9B4)->AddCandidate(record[2], 0u);
         return true;
     case 27: /* 0x513734 */
-        S4R_CAIAgentAttack_StartAttack(reinterpret_cast<game::ai::agents::CAIAgentAttack *>(self + kPartAF4), record[2], record[3]);
+        reinterpret_cast<game::ai::agents::CAIAgentAttack *>(self + kPartAF4)->StartAttack(record[2], record[3]);
         return true;
     case 28: { /* 0x513750 */
         if (static_cast<int32_t>(*reinterpret_cast<uint32_t *>(self + kCount9C0)) <= 0) {
@@ -243,7 +243,7 @@ bool CAINormalSectorAI::Slot10(const uint32_t *record)
         }
         const uint32_t ebp = record[2];
         const uint32_t arg = (ebp == 9 ? 1u : 0u) + 3u;
-        void *obj = S4R_CAITaskForceGroup_CreateTaskForce(reinterpret_cast<game::ai::taskforce::CAITaskForceGroup *>(self + kPart5C), arg);
+        void *obj = reinterpret_cast<game::ai::taskforce::CAITaskForceGroup *>(self + kPart5C)->CreateTaskForce(arg);
         uint32_t *node = *reinterpret_cast<uint32_t **>(self + kListHead9C4);
         while (node != nullptr) {
             uint32_t *next = reinterpret_cast<uint32_t *>(node[4]);
@@ -256,7 +256,7 @@ bool CAINormalSectorAI::Slot10(const uint32_t *record)
             node = next;
         }
         if (static_cast<int32_t>(*reinterpret_cast<uint32_t *>(static_cast<char *>(obj) + 0x0C)) > 0) {
-            S4R_CAINormalSectorAI_CollectSectorObjects(this);
+            CollectSectorObjects();
             if (ebp == 9) {
                 const int32_t idx = ChooseMissionTarget(*reinterpret_cast<taskforce::CAITaskForce *>(obj));
                 if (idx > 0) {
@@ -282,8 +282,8 @@ bool CAINormalSectorAI::Slot10(const uint32_t *record)
     case 31: { /* 0x513707 (falls into the record type 27 call) */
         const uint32_t ebp = S4R_AIObjectTable_ByteNibble20(record[2]);
         S4R_CAIKeyedRecordList_Insert(reinterpret_cast<game::ai::sectors::CAIKeyedRecordList *>(self + kPart5AC), record[2], 0x7FFFFFFFu);
-        S4R_CAIAgentAttack_StartAttack(reinterpret_cast<game::ai::agents::CAIAgentAttack *>(self + kPartAF4), ebp, 0x0Au);
-        S4R_CAIAgentAttack_StartAttack(reinterpret_cast<game::ai::agents::CAIAgentAttack *>(self + kPartAF4), record[2], record[3]);
+        reinterpret_cast<game::ai::agents::CAIAgentAttack *>(self + kPartAF4)->StartAttack(ebp, 0x0Au);
+        reinterpret_cast<game::ai::agents::CAIAgentAttack *>(self + kPartAF4)->StartAttack(record[2], record[3]);
         return true;
     }
     default:
@@ -297,7 +297,7 @@ bool CAINormalSectorAI::Slot10(const uint32_t *record)
    the vector's range from its end to its end on that path, an empty range, so the copy is not written here. */
 void CAINormalSectorAI::Slot1()
 {
-    S4R_CAISectorAI_DrainEvents(this);
+    DrainEvents();
     char *self = reinterpret_cast<char *>(this);
     /* the sector reference at kSectorRef: its sector number at +0x0C (the same field Slot10 reads) */
     const char *sector = *reinterpret_cast<const char *const *>(self + kSectorRef);
@@ -380,13 +380,13 @@ void CAINormalSectorAI::DtorBody()
     S4R_CAIAgent_DtorBody(reinterpret_cast<game::ai::agents::CAIAgent *>(base + kPartB70));
     S4R_CAIAgent_DtorBody(reinterpret_cast<game::ai::agents::CAIAgent *>(base + kPartB44));
     S4R_CAIAgent_DtorBody(reinterpret_cast<game::ai::agents::CAIAgent *>(base + kPartAF4));
-    S4R_CAITaskForce_DtorBody(reinterpret_cast<game::ai::taskforce::CAITaskForce *>(base + kPartAA4));
-    S4R_CAITaskForce_DtorBody(reinterpret_cast<game::ai::taskforce::CAITaskForce *>(base + kPartA54));
-    S4R_CAITaskForce_DtorBody(reinterpret_cast<game::ai::taskforce::CAITaskForce *>(base + kPartA04));
-    S4R_CAITaskForce_DtorBody(reinterpret_cast<game::ai::taskforce::CAITaskForce *>(base + kPart9B4));
-    S4R_CAITaskForce_DtorBody(reinterpret_cast<game::ai::taskforce::CAITaskForce *>(base + kPart964));
-    S4R_CAITaskForce_DtorBody(reinterpret_cast<game::ai::taskforce::CAITaskForce *>(base + kPart914));
-    S4R_CAITaskForce_DtorBody(reinterpret_cast<game::ai::taskforce::CAITaskForce *>(base + kPart8C4));
+    reinterpret_cast<game::ai::taskforce::CAITaskForce *>(base + kPartAA4)->DtorBody();
+    reinterpret_cast<game::ai::taskforce::CAITaskForce *>(base + kPartA54)->DtorBody();
+    reinterpret_cast<game::ai::taskforce::CAITaskForce *>(base + kPartA04)->DtorBody();
+    reinterpret_cast<game::ai::taskforce::CAITaskForce *>(base + kPart9B4)->DtorBody();
+    reinterpret_cast<game::ai::taskforce::CAITaskForce *>(base + kPart964)->DtorBody();
+    reinterpret_cast<game::ai::taskforce::CAITaskForce *>(base + kPart914)->DtorBody();
+    reinterpret_cast<game::ai::taskforce::CAITaskForce *>(base + kPart8C4)->DtorBody();
     ((void (CC_THISCALL *)(void *))0x005104F0)(this);
 }
 

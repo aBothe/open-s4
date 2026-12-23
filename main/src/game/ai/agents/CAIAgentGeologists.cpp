@@ -113,8 +113,8 @@ uint32_t CAIAgentGeologists::Tick(uint32_t arg1, uint32_t arg2)
         game::ai::taskforce::CAITaskForceMember *next = node->next;
         uint32_t id = node->id;
         if (game::ai::ObjectWordC(id) == 0x31) {
-            S4R_CAITaskForce_RemoveCandidate(list, id);
-            S4R_CAITaskForce_AddCandidate(&candidates, id, 0);
+            list->RemoveCandidate(id);
+            candidates.AddCandidate(id, 0);
         }
         node = next;
     }

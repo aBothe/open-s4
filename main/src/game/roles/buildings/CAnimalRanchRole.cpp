@@ -81,9 +81,9 @@ void CAnimalRanchRole::Slot6(game::simulation::ObjectBase *object)
     const int id = object->type;
     const int job = S4R_GfxBuildingJobFirst(resources::CGfxManager::Current(), static_cast<int>(kind), id);
     jobs[0].job = (uint32_t)(job + flag190 + 1);
-    const int cellA = S4R_CBuilding_CellOfPoint4C(static_cast<game::simulation::CBuilding *>(object));
+    const int cellA = static_cast<game::simulation::CBuilding *>(object)->CellOfPoint4C();
     game::map::Landscape::Get().StepFlags()[cellA] |= 7;
-    const int cellB = S4R_CBuilding_CellOfPoint4C(static_cast<game::simulation::CBuilding *>(object));
+    const int cellB = static_cast<game::simulation::CBuilding *>(object)->CellOfPoint4C();
     game::map::Landscape::Get().CellFlags()[cellB] |= 2;
 }
 

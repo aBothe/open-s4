@@ -212,13 +212,13 @@ void CAITaskForceSquad::RunSubState()
                 return;
             }
         }
-        S4R_CAITaskForceSquad_CallNotSixFlag(this);
+        CallNotSixFlag();
         byte34 = AI_TF_RUN_BYTE34_DONE;
         return;
     }
     case AI_TF_SUB_66:  /* 0x516294 */
         this->Route();
-        S4R_CAITaskForceSquad_CallNotSixFlag(this);
+        CallNotSixFlag();
         flags &= ~AI_TF_FLAG_10000; /* read after the calls, as the original does */
         byte34 = AI_TF_RUN_BYTE34_DONE;
         byte35 = AI_TF_SUB_65;
@@ -229,7 +229,7 @@ void CAITaskForceSquad::RunSubState()
             byte35 = 0;
         return;
     case AI_TF_SUB_6A:  /* 0x5163B8 */
-        if (!S4R_CAITaskForceSquad_PartnerTest(this))
+        if (!PartnerTest())
             byte35 = 0;
         return;
     default:

@@ -368,8 +368,8 @@ void CC_STDCALL S4R_CInputProcessor_RemoveAndKill46C350(uint32_t objectId)
     if (kind != game::simulation::ObjectKind::VehicleAlt && kind != game::simulation::ObjectKind::Vehicle)
         return;
     if (obj->HasFlag(ObjectFlags::Selected | ObjectFlags::SelectedAux))
-        S4R_CInputProcessor_RemoveId(&game::CInputProcessor::Instance(), static_cast<int>(objectId));
-    S4R_CMapObjectMgr_Kill(game::simulation::CMapObjectMgr::Current(), objectId, 0);
+        game::CInputProcessor::Instance().RemoveId(static_cast<int>(objectId));
+    game::simulation::CMapObjectMgr::Current()->Kill(objectId, 0);
     /* not a tail call: a jump at the end would hide this function's ret 4 from tools/checkrets.py */
     S4R_NO_TAIL_JUMP();
 }

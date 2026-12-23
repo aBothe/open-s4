@@ -436,8 +436,8 @@ uint8_t ISettlerRole::ReleaseBase(game::simulation::ObjectBase *settler, int val
         if (::game::map::TileRecord::At(game::map::Landscape::Get().TileIds()[settler->CellIndex()]).OwningPlayer() != (uint32_t)(settler->Player())) {
             /* mismatch: the settler becomes a flee role (the role's memory is 0x2C bytes) */
             void *mem = operator new(0x2C);
-            auto *flee = mem != nullptr ? S4R_CFleeRole_Construct(reinterpret_cast<game::roles::settlers::CFleeRole *>(mem)) : nullptr;
-            S4R_CSettler_AssignFleeRole(reinterpret_cast<game::simulation::CSettler *>(settler), flee != nullptr ? 1 : 0, flee);
+            auto *flee = mem != nullptr ? reinterpret_cast<game::roles::settlers::CFleeRole *>(mem)->Construct() : nullptr;
+            reinterpret_cast<game::simulation::CSettler *>(settler)->AssignFleeRole(flee != nullptr ? 1 : 0, flee);
             return 1;
         }
         uint16_t cellId = game::map::Landscape::Get().TileIds()[settler->CellIndex()];
@@ -563,7 +563,7 @@ void ISettlerRole::WalkStep(game::simulation::ObjectBase *settler)
             int y = at.Y();
             void *view = game::map::CFogging::Current();
             if (((uint8_t (CC_THISCALL *)(void *, int, int))VFUNC(view, 8))(view, x, y))
-                S4R_CSoundManager_PlaySoundFXAt(resources::CSoundManager::Current(), (unsigned)rec.value, x, y, 0); /* 0x4F35F0 */
+                resources::CSoundManager::Current()->PlaySoundFXAt((unsigned)rec.value, x, y, 0); /* 0x4F35F0 */
         }
     }
 

@@ -261,7 +261,7 @@ void CC_THISCALL S4R_MovingEntity_HandleEvent46E230(void *self, void *event)
             const uint32_t low = argument & 0xFFFFu;
             const uint32_t high = static_cast<uint32_t>(static_cast<int32_t>(argument) >> 16);
             const uint32_t object = static_cast<uint32_t>(reinterpret_cast<uintptr_t>(
-                S4R_CFerrySearch_Find(static_cast<int>(low), static_cast<int>(high)))); /* 0x46C610 */
+                game::CFerrySearch::Find(static_cast<int>(low), static_cast<int>(high)))); /* 0x46C610 */
             if (object != 0) {
                 ((void(CC_THISCALL *)(void *, uint32_t))0x00466840u)(reinterpret_cast<void *>(uintptr_t(object)),
                                                                    moving->id);

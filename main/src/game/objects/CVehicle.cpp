@@ -143,7 +143,7 @@ void CVehicle::AdvanceMotion()
     }
     frame = (uint8_t)remainder;
     const uint32_t distance = (delta << 8) / stepDivisor6A;
-    S4R_MovingEntity_ReduceStepRemaining(reinterpret_cast<game::simulation::MovingEntity *>(this), distance); /* 0x479FF0 */
+    reinterpret_cast<game::simulation::MovingEntity *>(this)->ReduceStepRemaining(distance); /* 0x479FF0 */
 }
 
 }
@@ -198,7 +198,7 @@ void game::simulation::CVehicle::ClearField14Bit2000()
 void game::simulation::CVehicle::AppendOwnIdNode(uint32_t arg)
 {
     game::simulation::ObjectIdList *list = &idList;
-    S4R_ObjectIdList_AppendIdAndNotify(list, arg, static_cast<uint32_t>(id));
+    list->AppendIdAndNotify(arg, static_cast<uint32_t>(id));
 }
 
 /* 0x46AA60 (see CVehicle.hpp): the list at +0x98 gets the argument through its slot-20 notification */
@@ -213,7 +213,7 @@ void game::simulation::CVehicle::NotifyListSlot20(uint32_t arg)
 void game::simulation::CVehicle::BeginDraw()
 {
     DrawRecord::RecordPickIfRequested(this);
-    S4R_CVehicle_AdvanceMotion(this); /* 0x46A020: AdvanceMotion */
+    AdvanceMotion(); /* 0x46A020: AdvanceMotion */
 }
 
 void game::simulation::CVehicle::StoreMoverRecord(DrawRecord &record, uint8_t drawKind) const
@@ -367,7 +367,7 @@ void game::simulation::CVehicle::RegisterIfFlag25()
 /* 0x469230 (see CVehicle.hpp): slot 2, the deleting destructor */
 game::simulation::CVehicle *game::simulation::CVehicle::DeletingDestructor(unsigned flags)
 {
-    S4R_CVehicle_DestroyBase(this); /* 0x469250 */
+    DestroyBase(); /* 0x469250 */
     if (flags & 1u)
         ((void (CC_CDECL *)(void *))0x005AFEF6)(this);
     return this;

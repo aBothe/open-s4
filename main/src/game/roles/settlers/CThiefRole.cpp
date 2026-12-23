@@ -187,7 +187,7 @@ void CThiefRole::RandomWalk(game::simulation::ObjectBase *settler)
     uint32_t tick = static_cast<uint32_t>(*reinterpret_cast<int *>(game::CGameType::Current()));
     if (tick >= static_cast<uint32_t>(count3C))
         count3C = static_cast<int>(ORIG_452FF0(settler) + tick);
-    S4R_CShamanRole_StepTarget(reinterpret_cast<game::roles::settlers::CShamanRole *>(this), settler); /* 0x458C10: the settler-role step (slot 6) */
+    reinterpret_cast<game::roles::settlers::CShamanRole *>(this)->StepTarget(settler); /* 0x458C10: the settler-role step (slot 6) */
 }
 
 /* 0x45D870 (thiscall, no arguments; ret 0) */
@@ -650,7 +650,7 @@ namespace {
 /* 0x452E80 (thiscall, the settler and the event; ret 8): true when the helper takes the event (its al is not zero) */
 bool TakenByHelper(CThiefRole *self, game::simulation::ObjectBase *settler, RoleEvent *ev)
 {
-    return S4R_CEventHelper_Take(static_cast<game::roles::ISettlerRole *>(self), settler, ev); /* 0x452E80, rebuilt in game/roles/CEventHelper.cpp */
+    return game::roles::CEventHelper::Take(static_cast<game::roles::ISettlerRole *>(self), settler, ev); /* 0x452E80, rebuilt in game/roles/CEventHelper.cpp */
 }
 
 /* 0x526010 (cdecl, the settler; ret 0): the settler's walk registration */

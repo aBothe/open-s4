@@ -152,7 +152,7 @@ CSettler *CSettler::CreateAndPlace(unsigned x, unsigned y, unsigned subType, uns
     walker = (game::movement::CWalking *)newWalker;
 
     ((void (CC_THISCALL *)(void *, CSettler *))VFUNC(role, 11))(role, this);   /* the settler as the event (BUGS.md row 142) */
-    S4R_GoalTable_SendOwnGoal(this);
+    game::roles::GoalTable::SendOwnGoal(this);
     return this;
 }
 
@@ -707,7 +707,7 @@ uintptr_t *CSettler::FillDrawRecord()
     if ((static_cast<uint32_t>(flags) & 0x00080100u) != 0x100u)
         return nullptr;
     if (GAME_VAR(uint8_t, 0x00794C02) != 0 || GAME_VAR(uint8_t, 0x00794BCC) != 0)
-        S4R_CBuilding_RecordOnScreenValue(reinterpret_cast<game::simulation::CBuilding *>(this)); /* 0x470E50: CBuilding::RecordOnScreenValue, called with the settler */
+        reinterpret_cast<game::simulation::CBuilding *>(this)->RecordOnScreenValue(); /* 0x470E50: CBuilding::RecordOnScreenValue, called with the settler */
 
     role->WalkStep(this);
 

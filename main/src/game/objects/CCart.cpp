@@ -416,7 +416,7 @@ void CCart::ReleaseGarrisonSlot(uint32_t id)
             }
         }
     }
-    S4R_CVehicle_NoOpSlot31(this, id);
+    NoOpSlot31(id);
 }
 
 /* 0x461DF0 (thiscall, one argument: the object id; ret 4). The garrison slot lock; see CCart.hpp. The name is a guess. */
@@ -447,11 +447,11 @@ void CCart::LockGarrisonSlot(uint32_t id)
             }
             if (obj->HasFlag(ObjectFlags::Selected))
                 game::CInputProcessor::Instance().RemoveId(static_cast<int>(obj->id));
-            S4R_ObjectIdList_RemoveIdAndNotify(&idList, id);
+            idList.RemoveIdAndNotify(id);
             ((void (CC_THISCALL *)(void *, int))VFUNC(this, 37))(this, 1);
         }
     }
-    S4R_CVehicle_NoOpSlot32(this, id);
+    NoOpSlot32(id);
 }
 
 /* 0x462C20 (thiscall, one argument: the packed position; ret 4). See CCart.hpp. The name is a guess. */
@@ -667,7 +667,7 @@ void CCart::ApplyDirection(uint32_t flags)
 /* 0x462C50 (thiscall, no arguments; returns bool). See CCart.hpp. The name is a guess. */
 bool CCart::TestKindAndNoDirectDamage()
 {
-    if (!S4R_CVehicle_TestKindAndFlag2000000(this))
+    if (!TestKindAndFlag2000000())
         return false;
     return directDamageD4 == 0;
 }
@@ -1678,7 +1678,7 @@ game::simulation::CCart *game::simulation::CCart::DeletingDestructor(unsigned fl
 {
     ((void(CC_THISCALL *)(void *))(uintptr_t)0x0045FA90u)(this);
     if (flags & 1u)
-        S4R_BlockPool_FreeShipPool_4609F0(this);
+        util::BlockPool::FreeShipPool(this);
     return this;
 }
 

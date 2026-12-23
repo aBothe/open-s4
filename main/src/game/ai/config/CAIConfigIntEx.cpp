@@ -23,7 +23,7 @@ int32_t *CC_THISCALL S4R_CAIConfigIntEx_ValueAddress(CAIConfigIntEx *self)
  * delete when the flags argument has bit 0 (test byte [esp+8], 1; call 0x5AFEF6); returns the object. ret 4. */
 CAIConfigIntEx *CC_THISCALL S4R_CAIConfigIntEx_DeletingDestructor(CAIConfigIntEx *self, int32_t flags)
 {
-    S4R_CConfigVar_DtorBody(reinterpret_cast<config::CConfigVar *>(self));
+    reinterpret_cast<config::CConfigVar *>(self)->DtorBody();
     if (flags & 1)
         operator delete(self);
     return self;

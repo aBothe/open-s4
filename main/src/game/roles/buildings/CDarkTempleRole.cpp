@@ -288,7 +288,7 @@ bool game::roles::buildings::CDarkTempleRole::Slot19(game::simulation::ObjectBas
         /* 0x42A660 (thiscall, two arguments: the object and the id; ret 8; not rebuilt) */
         game::simulation::CBuilding::RemoveIdFromObjects(static_cast<game::simulation::CBuilding *>(static_cast<void *>(obj)), id);
         target->flags = static_cast<decltype(target->flags)>(static_cast<uint32_t>(target->flags) & 0xFFFFFEFFu);
-        S4R_CMapObjectMgr_Kill(static_cast<game::simulation::CMapObjectMgr *>(GAME_VAR(void *, 0x00A32A2C)), id, 0);
+        static_cast<game::simulation::CMapObjectMgr *>(GAME_VAR(void *, 0x00A32A2C))->Kill(id, 0);
         return true;
     }
     if (type == 0x35) {
@@ -296,7 +296,7 @@ bool game::roles::buildings::CDarkTempleRole::Slot19(game::simulation::ObjectBas
         ((void (CC_THISCALL *)(void *, uint32_t))VFUNC(ai, 12))(ai, obj->Player());
         game::simulation::CBuilding::RemoveIdFromObjects(static_cast<game::simulation::CBuilding *>(static_cast<void *>(obj)), id);
         target->flags = static_cast<decltype(target->flags)>(static_cast<uint32_t>(target->flags) & 0xFFFFFEFFu);
-        S4R_CMapObjectMgr_Kill(static_cast<game::simulation::CMapObjectMgr *>(GAME_VAR(void *, 0x00A32A2C)), id, 0);
+        static_cast<game::simulation::CMapObjectMgr *>(GAME_VAR(void *, 0x00A32A2C))->Kill(id, 0);
         return true;
     }
     if (type == 0x34) {

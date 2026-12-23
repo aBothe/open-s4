@@ -1245,7 +1245,7 @@ uint32_t CC_CDECL S4R_CTiling_FindNeighbour(uint32_t pos, int32_t value, uint32_
 
 void game::map::CTiling::BuildBlocks()
 {
-    S4R_CTiling_InitRecordsDefault();
+    game::map::CTiling::InitRecordsDefault();
     for (uint32_t i = 0; i < 9; ++i) {
         GAME_VAR(int32_t, kFlaggedTilesByOwner + 4u * i) = 0;
     }

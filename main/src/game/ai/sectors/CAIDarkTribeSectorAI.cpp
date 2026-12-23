@@ -128,11 +128,11 @@ void CAIDarkTribeSectorAI::DtorBody()
         *reinterpret_cast<uint32_t *>(base + kPart414) = 0;
     }
     reinterpret_cast<Entries16 *>(base + kPart404)->Release();
-    S4R_CAITaskForce_DtorBody(reinterpret_cast<game::ai::taskforce::CAITaskForce *>(base + kPart3AC));
-    S4R_CAITaskForce_DtorBody(reinterpret_cast<game::ai::taskforce::CAITaskForce *>(base + kPart35C));
-    S4R_CAITaskForce_DtorBody(reinterpret_cast<game::ai::taskforce::CAITaskForce *>(base + kPart30C));
-    S4R_CAITaskForce_DtorBody(reinterpret_cast<game::ai::taskforce::CAITaskForce *>(base + kPart2BC));
-    S4R_CAITaskForce_DtorBody(reinterpret_cast<game::ai::taskforce::CAITaskForce *>(base + kPart26C));
+    reinterpret_cast<game::ai::taskforce::CAITaskForce *>(base + kPart3AC)->DtorBody();
+    reinterpret_cast<game::ai::taskforce::CAITaskForce *>(base + kPart35C)->DtorBody();
+    reinterpret_cast<game::ai::taskforce::CAITaskForce *>(base + kPart30C)->DtorBody();
+    reinterpret_cast<game::ai::taskforce::CAITaskForce *>(base + kPart2BC)->DtorBody();
+    reinterpret_cast<game::ai::taskforce::CAITaskForce *>(base + kPart26C)->DtorBody();
     S4R_CAIAgent_DtorBody(reinterpret_cast<game::ai::agents::CAIAgent *>(base + kPart240));
     S4R_CAIAgent_DtorBody(reinterpret_cast<game::ai::agents::CAIAgent *>(base + kPart214));
     S4R_CAIAgent_DtorBody(reinterpret_cast<game::ai::agents::CAIAgent *>(base + kPart1EC));
@@ -202,7 +202,7 @@ bool game::ai::sectors::CAIDarkTribeSectorAI::Slot10(const uint32_t *record)
 {
     const uint32_t type = record[0];
     if (type == 0x14) {
-        S4R_CAISectorAI_NotifyItemOfKind(this, record[2]);
+        NotifyItemOfKind(record[2]);
         return true;
     }
     if (type == 0x1B) {
@@ -236,7 +236,7 @@ bool game::ai::sectors::CAIDarkTribeSectorAI::Slot9()
 
 void game::ai::sectors::CAIDarkTribeSectorAI::Slot1()
 {
-    S4R_CAISectorAI_DrainEvents(this);
+    DrainEvents();
     /* the original loads the part's vtable into ecx and calls [ecx+4] with the part as the one stack argument: the vtable is the ecx value */
     void *part = *reinterpret_cast<void **>(reinterpret_cast<char *>(this) + kPart414); /* a pointer stored at +0x414 */
     void **vtable = *reinterpret_cast<void ***>(part);

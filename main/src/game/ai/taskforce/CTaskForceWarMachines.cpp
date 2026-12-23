@@ -64,7 +64,7 @@ void CTaskForceWarMachines::RunStates() {
             if (childHead == nullptr) {
                 return;
             }
-            const uint32_t value = S4R_CAITaskForceSquad_MemberValue(childHead->id);
+            const uint32_t value = game::ai::taskforce::CAITaskForceSquad::MemberValue(childHead->id);
             if (static_cast<int32_t>(value) >= 0x40) {
                 return;
             }

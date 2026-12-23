@@ -52,7 +52,7 @@ CAIEntityInfoTower *CAIEntityInfoTower::AttachToId(uint32_t id) {
     game::ai::taskforce::CAITaskForceMember *record = S4R_AIObjectTable_AttachRecord(id, 1);
     if (record == nullptr)
         return nullptr;
-    return static_cast<game::ai::entities::CAIEntityInfoTower *>(S4R_CAITaskForceMember_SetInfo(record, 0));
+    return static_cast<game::ai::entities::CAIEntityInfoTower *>(record->SetInfo(0));
 }
 
 } /* namespace game::ai::entities */

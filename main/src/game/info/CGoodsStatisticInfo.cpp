@@ -132,7 +132,7 @@ void CC_THISCALL S4R_PlayerStatSums4BA360(void *self)
         }
         uint8_t *const owner = reinterpret_cast<uint8_t *>(game::ecosector::CEcoSectorManager::Instance().slots[id]);
         if (owner != nullptr && static_cast<uint32_t>(owner[0x12]) == player) {
-            const int32_t value = static_cast<int32_t>(S4R_CEcoSector_Word24(reinterpret_cast<game::ecosector::CEcoSector *>(owner), 1));
+            const int32_t value = static_cast<int32_t>(reinterpret_cast<game::ecosector::CEcoSector *>(owner)->Word24(1));
             const int32_t diff = value - static_cast<int32_t>(*reinterpret_cast<const uint16_t *>(owner + 0x20u));
             if (diff > 0) {
                 sum += static_cast<uint32_t>(diff);

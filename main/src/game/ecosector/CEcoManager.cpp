@@ -329,11 +329,11 @@ void CEcoManager::DtorBody()
     *reinterpret_cast<uint32_t *>(tables) = kVtable;
     for (uint32_t player = 0; player < kPlayerCount; ++player)
         ClearPlayer(this, player);
-    const uint32_t remaining = S4R_CEcoManager_DecrementLiveCount();
+    const uint32_t remaining = CEcoManager::DecrementLiveCount();
     if (remaining == 0) {
         void *const singleton = reinterpret_cast<void *(CC_CDECL *)()>(0x004F70D0)();
         if (singleton != nullptr) {
-            S4R_CEcoManager_ClearSingleton();
+            CEcoManager::ClearSingleton();
             reinterpret_cast<void (CC_CDECL *)(void *)>(0x005AFEF6)(singleton);
         }
     }
@@ -559,7 +559,7 @@ uint32_t CEcoManager::Slot37(const void *record, uint32_t argument)
 {
     const uint32_t index = *reinterpret_cast<const uint32_t *>(static_cast<const uint8_t *>(record) + kRecordIndexOffset);
     void *const entry = CEcoSectorManager::Instance().slots[index];
-    return static_cast<uint32_t>(S4R_CEcoSector_KeyValueByte(reinterpret_cast<game::ecosector::CEcoSector *>(entry), argument));
+    return static_cast<uint32_t>(reinterpret_cast<game::ecosector::CEcoSector *>(entry)->KeyValueByte(argument));
 }
 
 /* 0x4F91E0 (slot 38, thiscall, two stack arguments: a record whose dword at +4 is an index, and an argument; ret 8): the
@@ -569,7 +569,7 @@ uint32_t CEcoManager::Slot38(const void *record, uint32_t argument)
 {
     const uint32_t index = *reinterpret_cast<const uint32_t *>(static_cast<const uint8_t *>(record) + kRecordIndexOffset);
     void *const entry = CEcoSectorManager::Instance().slots[index];
-    return static_cast<uint32_t>(S4R_CEcoSector_Word24(reinterpret_cast<game::ecosector::CEcoSector *>(entry), static_cast<int>(argument)));
+    return static_cast<uint32_t>(reinterpret_cast<game::ecosector::CEcoSector *>(entry)->Word24(static_cast<int>(argument)));
 }
 
 /* 0x49A960 (thiscall, one stack argument: the index, ret 4; returns eax): the sum of the vtable slot 0x28 results over a chain of
@@ -1198,7 +1198,7 @@ uint32_t CEcoManager::Slot7(void *manager, uint32_t index, const void *centre, v
             const int32_t y = centreY + dy;
             if (y < 0 || y > maxY)
                 continue;
-            const uint32_t record = S4R_CEcoPointerList_Lookup(reinterpret_cast<const CEcoPointerList *>(entry), static_cast<int32_t>(mode), x, y);
+            const uint32_t record = reinterpret_cast<const CEcoPointerList *>(entry)->Lookup(static_cast<int32_t>(mode), x, y);
             if (record == 0)
                 continue;
             void *const end = *reinterpret_cast<void *const *>(static_cast<uint8_t *>(vector) + kVectorEndOffset);
@@ -1346,7 +1346,7 @@ uint32_t CEcoManager::Slot17(uint32_t, uint32_t id)
     if (object->HasNoFlag(ObjectFlags::Bit24))
         return kSlot17ClearResult;
     void *const subObject = static_cast<const game::simulation::CBuilding *>(object)->role;
-    return static_cast<uint32_t>(S4R_CBuildingSiteRole_ProgressPercent(reinterpret_cast<game::roles::buildings::CBuildingSiteRole *>(subObject)));
+    return static_cast<uint32_t>(reinterpret_cast<game::roles::buildings::CBuildingSiteRole *>(subObject)->ProgressPercent());
 }
 
 /* 0x4F8AA0 (slot 24, thiscall, two stack arguments, the first unused; ret 8): 0 when the object id has no object, when its kind
@@ -1361,7 +1361,7 @@ uint32_t CEcoManager::Slot24(uint32_t, uint32_t id)
         return 0;
     if (object->HasFlag(ObjectFlags::OutOfAction))
         return 0;
-    return S4R_CBuilding_CellRecordHighWord(static_cast<game::simulation::CBuilding *>(const_cast<game::simulation::ObjectBase *>(object)));
+    return static_cast<game::simulation::CBuilding *>(const_cast<game::simulation::ObjectBase *>(object))->CellRecordHighWord();
 }
 
 /* 0x4F8E10 (slot 30, stdcall, four stack arguments, the first unused; ret 0x10). The original reads the object of the id from the

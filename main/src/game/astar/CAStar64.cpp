@@ -31,7 +31,7 @@ const int CAStar64::kTurnCost[6] = { 0, 1, 2, 3, 3, 2 };
    table is not part of the search, so the rebuilt CObjectList::KindOneIdOrZero is called. */
 static unsigned SettlerIdOf(unsigned id)
 {
-    return S4R_CObjectList_KindOneIdOrZero(id);
+    return game::simulation::CObjectList::KindOneIdOrZero(id);
 }
 
 /* the open list helpers: a push writes the item at count + 1 and sifts it up (the inline loop of the original is SiftUp) */

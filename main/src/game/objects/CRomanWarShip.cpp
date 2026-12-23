@@ -25,7 +25,7 @@ void *CRomanWarShip::DeletingDestructor(uint32_t flags)
 {
     reinterpret_cast<CWarShip *>(this)->DtorBody();
     if (flags & 1u)
-        S4R_CWarShip_FreeBlock_46D170(this);
+        game::simulation::CWarShip::FreeBlock(this);
     return this;
 }
 

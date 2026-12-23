@@ -311,7 +311,7 @@ void CPriestRole::HandleEvent(game::simulation::ObjectBase *settler, game::roles
             target3C = -1;
             return;
         }
-        if (S4R_CEventHelper_Take(reinterpret_cast<game::roles::ISettlerRole *>(this), settler, ev))
+        if (game::roles::CEventHelper::Take(reinterpret_cast<game::roles::ISettlerRole *>(this), settler, ev))
             return;
         int x = (int)(ev->entity & 0xFFFF);
         int y = (int)ev->entity >> 16;

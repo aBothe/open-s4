@@ -68,15 +68,15 @@ void *CSettlers::CreateRole(int player, int index)
     case SettlerRoleId::CARRIER:
         obj = game_new(0x38);
         if (obj == nullptr) break;
-        return S4R_CCarrierRole_Construct(static_cast<game::roles::settlers::CCarrierRole *>(obj));
+        return static_cast<game::roles::settlers::CCarrierRole *>(obj)->Construct();
     case SettlerRoleId::DIGGER:
         obj = game_new(0x30);
         if (obj == nullptr) break;
-        return S4R_CDiggerRole_Construct(static_cast<game::roles::settlers::CDiggerRole *>(obj));
+        return static_cast<game::roles::settlers::CDiggerRole *>(obj)->Construct();
     case SettlerRoleId::BUILDER:
         obj = game_new(0x30);
         if (obj == nullptr) break;
-        return S4R_CBuilderRole_Construct(static_cast<game::roles::settlers::CBuilderRole *>(obj));
+        return static_cast<game::roles::settlers::CBuilderRole *>(obj)->Construct();
     case SettlerRoleId::HOUSE_WORKER:
         obj = game_new(0x34);
         if (obj == nullptr) break;
@@ -88,7 +88,7 @@ void *CSettlers::CreateRole(int player, int index)
     case SettlerRoleId::FREE_WORKER:
         obj = game_new(0x38);
         if (obj == nullptr) break;
-        return S4R_CFreeWorkerRole_Construct(static_cast<game::roles::settlers::CFreeWorkerRole *>(obj));
+        return static_cast<game::roles::settlers::CFreeWorkerRole *>(obj)->Construct();
     case SettlerRoleId::SOLDIER:
         obj = game_new(100);
         if (obj == nullptr) break;
@@ -112,19 +112,19 @@ void *CSettlers::CreateRole(int player, int index)
     case SettlerRoleId::SABOTEUR:
         obj = game_new(0x68);
         if (obj == nullptr) break;
-        return S4R_CSaboteurRole_Construct(static_cast<game::roles::settlers::CSaboteurRole *>(obj));
+        return static_cast<game::roles::settlers::CSaboteurRole *>(obj)->Construct();
     case SettlerRoleId::PIONEER:
         obj = game_new(0x4C);
         if (obj == nullptr) break;
-        return S4R_CPioneerRole_Construct(static_cast<game::roles::settlers::CPioneerRole *>(obj));
+        return static_cast<game::roles::settlers::CPioneerRole *>(obj)->Construct();
     case SettlerRoleId::GEOLOGIST:
         obj = game_new(0x54);
         if (obj == nullptr) break;
-        return S4R_CGeologistRole_Construct(static_cast<game::roles::settlers::CGeologistRole *>(obj));
+        return static_cast<game::roles::settlers::CGeologistRole *>(obj)->Construct();
     case SettlerRoleId::GARDENER:
         obj = game_new(0x54);
         if (obj == nullptr) break;
-        return S4R_CGardenerRole_Construct(static_cast<game::roles::settlers::CGardenerRole *>(obj));
+        return static_cast<game::roles::settlers::CGardenerRole *>(obj)->Construct();
     case SettlerRoleId::DARK_GARDENER:
         obj = game_new(0x50);
         if (obj == nullptr) break;
@@ -137,27 +137,27 @@ void *CSettlers::CreateRole(int player, int index)
     case SettlerRoleId::MUSHROOM_FARMER:
         obj = game_new(0x30);
         if (obj == nullptr) break;
-        return S4R_CMushroomFarmerRole_Construct(static_cast<game::roles::settlers::CMushroomFarmerRole *>(obj));
+        return static_cast<game::roles::settlers::CMushroomFarmerRole *>(obj)->Construct();
     case SettlerRoleId::SHAMAN:
         obj = game_new(0x74);
         if (obj == nullptr) break;
-        return S4R_CShamanRole_Ctor(static_cast<game::roles::settlers::CShamanRole *>(obj));
+        return static_cast<game::roles::settlers::CShamanRole *>(obj)->Construct();
     case SettlerRoleId::SLAVE:
         obj = game_new(0x38);
         if (obj == nullptr) break;
-        return S4R_CSlaveRole_Ctor(static_cast<game::roles::settlers::CSlaveRole *>(obj));
+        return static_cast<game::roles::settlers::CSlaveRole *>(obj)->Construct();
     case SettlerRoleId::THIEF:
         obj = game_new(0x44);
         if (obj == nullptr) break;
-        return S4R_CThiefRole_Construct(static_cast<game::roles::settlers::CThiefRole *>(obj));
+        return static_cast<game::roles::settlers::CThiefRole *>(obj)->Construct();
     case SettlerRoleId::DONKEY:
         obj = game_new(0x7C);
         if (obj == nullptr) break;
-        return S4R_CDonkeyRole_Construct(static_cast<game::roles::settlers::CDonkeyRole *>(obj));
+        return static_cast<game::roles::settlers::CDonkeyRole *>(obj)->Construct();
     case SettlerRoleId::SQUAD_LEADER:
         obj = game_new(0x74);
         if (obj == nullptr) break;
-        return S4R_CSquadLeaderRole_Construct(static_cast<game::roles::settlers::CSquadLeaderRole *>(obj));
+        return static_cast<game::roles::settlers::CSquadLeaderRole *>(obj)->Construct();
     default:
         /* no role for the type: the original reports it (the trace 0x4F69B0 and the debug report) and breaks into the
            debugger when the report says so; neither is reproduced here, the function returns null */

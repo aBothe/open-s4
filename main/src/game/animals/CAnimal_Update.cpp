@@ -119,7 +119,7 @@ void CAnimal::StepMoveByRemainder()
     int remainder = sum % divisor;
     frame = (uint8_t)remainder;
     int speed = ((int)byte79 << 8) / (int)byte75;
-    S4R_MovingEntity_ReduceStepRemaining(this, static_cast<uint32_t>(speed)); /* 0x479FF0 */
+    ReduceStepRemaining(static_cast<uint32_t>(speed)); /* 0x479FF0 */
 }
 
 /* the handler B of UpdateByState (0x41380A): frame becomes the remainder of (byte79 + frame) / frames. With the kind's

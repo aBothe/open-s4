@@ -77,7 +77,7 @@ void CAIAgentDarkTribeSquadManager::AttachMembers(uint32_t slot, uint32_t typeAr
 {
     game::ai::sectors::CAIDarkTribeSectorAI *owner = this->owner;
     uint32_t index = AI_DT_SQUAD_TYPE_TABLE[typeArg];
-    S4R_CAISectorAI_ReleaseEmptyTaskForces(owner, index);
+    owner->ReleaseEmptyTaskForces(index);
     game::ai::taskforce::CAITaskForce *slotObj = owner->items[slot];
     CAITaskForce *node = owner->group.lists[index];
     game::ai::taskforce::CAITaskForceMember *entry = reinterpret_cast<game::ai::taskforce::CAITaskForce *>(slotObj)->childHead;
@@ -127,7 +127,7 @@ void CAIAgentDarkTribeSquadManager::LinkNodes(uint32_t slot)
             list = list->listNext;
         if (list == nullptr || chain == nullptr)
             return;
-        S4R_CAITaskForce_LinkPartner(list, chain);
+        list->LinkPartner(chain);
         AI_NODE_ORDER(list, 6, 0xFFFFFFFFu, 0);
     }
 }
@@ -152,7 +152,7 @@ void CAIAgentDarkTribeSquadManager::MarkObjects(uint32_t kind, uint32_t slot)
             break;
         game::ai::taskforce::CAITaskForceMember *entry = S4R_AIObjectTable_AttachRecord(static_cast<uint32_t>(reinterpret_cast<uintptr_t>(obj)), 0);
         if (entry == nullptr || entry->owner == nullptr)
-            S4R_CAITaskForce_AddCandidate(reinterpret_cast<game::ai::taskforce::CAITaskForce *>(slotObj), static_cast<uint32_t>(reinterpret_cast<uintptr_t>(obj)), 0);
+            reinterpret_cast<game::ai::taskforce::CAITaskForce *>(slotObj)->AddCandidate(static_cast<uint32_t>(reinterpret_cast<uintptr_t>(obj)), 0);
         obj = it.Next();
     }
 }
@@ -185,7 +185,7 @@ uint32_t CAIAgentDarkTribeSquadManager::Tick(uint32_t time, uint32_t arg2)
     AttachMembers(7, 0xB, 3);
     AttachMembers(4, 0xC, 3);
     AttachMembers(9, 0xD, 1);
-    S4R_CAISectorAI_ReleaseEmptyTaskForces(owner, 2);
+    owner->ReleaseEmptyTaskForces(2);
 
     CAITaskForce *best = nullptr;
     int32_t c = owner->items[3]->childCount +

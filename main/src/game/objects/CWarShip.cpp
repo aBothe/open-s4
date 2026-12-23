@@ -117,9 +117,9 @@ void game::simulation::CWarShip::Slot36()
         + *reinterpret_cast<const uint32_t *>(0x005CA4DCu);
     if (threshold < clock) {
         LoadFromNearbyPile();
-        const uint32_t object = S4R_CVehicle_FindNearbyMarkedObject(this);
+        const uint32_t object = FindNearbyMarkedObject();
         if (object != 0) {
-            S4R_CVehicle_AddHealthStep(this, object);
+            AddHealthStep(object);
         }
         timerA4 = clock;
     }

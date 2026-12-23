@@ -272,12 +272,7 @@ void CMineRole::Slot6(game::simulation::ObjectBase *obj)
         const int32_t y = cell / width + static_cast<int8_t>(rec[1]);
 
         /* 0x41B1D0 (the pile manager; thiscall, nine stack arguments) */
-        const int pileIndex = S4R_CPileManager_Create(game::simulation::CPileManager::Instance(), x, y,
-                                                      static_cast<uint8_t>(rec[2]), 0,
-                                                      static_cast<unsigned>(static_cast<int8_t>(rec[3])),
-                                                      static_cast<uint8_t>(rec[4]), static_cast<uint8_t>(rec[5]),
-                                                      static_cast<uint16_t>(*reinterpret_cast<const uint32_t *>(rec + 8)),
-                                                      static_cast<uint16_t>(*reinterpret_cast<const uint32_t *>(rec + 12)));
+        const int pileIndex = game::simulation::CPileManager::Instance()->Create(x, y, static_cast<uint8_t>(rec[2]), 0, static_cast<unsigned>(static_cast<int8_t>(rec[3])), static_cast<uint8_t>(rec[4]), static_cast<uint8_t>(rec[5]), static_cast<uint16_t>(*reinterpret_cast<const uint32_t *>(rec + 8)), static_cast<uint16_t>(*reinterpret_cast<const uint32_t *>(rec + 12)));
         game::simulation::ObjectBase *const pile = game::simulation::CObjectList::Instance()[pileIndex];
         GivePileToOwner(pile, obj->id);
         if (rec[5] == 1) {

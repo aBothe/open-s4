@@ -51,7 +51,7 @@ void ObjectBase::RegisterForLogicUpdate(int arg)
    Name a guess from the call (the release partner of RegisterForLogicUpdate). */
 void ObjectBase::UnregisterFromLogicUpdate()
 {
-    S4R_CMapObjectMgr_UnregisterFromLogicUpdate(CMapObjectMgr::Current(), LogicUpdateSlot(), (int)id);
+    CMapObjectMgr::Current()->UnregisterFromLogicUpdate(LogicUpdateSlot(), (int)id);
     LogicUpdateSlot() = -1;
 }
 

@@ -129,8 +129,8 @@ uint32_t CAIAgentPioneers::Tick(uint32_t arg1, uint32_t arg2)
         game::ai::taskforce::CAITaskForceMember *next = node->next; /* read before the calls, as the original does: a call may unlink the node */
         uint32_t id = node->id;
         if (game::ai::ObjectWordC(id) == 0x2F) {
-            S4R_CAITaskForce_RemoveCandidate(list, id);
-            S4R_CAITaskForce_AddCandidate(&candidates, id, 2);
+            list->RemoveCandidate(id);
+            candidates.AddCandidate(id, 2);
         }
         node = next;
     }

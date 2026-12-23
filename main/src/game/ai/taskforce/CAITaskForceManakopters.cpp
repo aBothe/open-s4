@@ -115,7 +115,7 @@ void CAITaskForceManakopters::UnloadPassengersOf(uint32_t id) {
 void CAITaskForceManakopters::SetTargetOf(uint32_t id, int32_t x, int32_t y) {
     game::simulation::ObjectBase *obj = game::simulation::FlyingEntityOfId(static_cast<int>(id));
     if (obj != nullptr) {
-        S4R_IFlyingEntity_SetTarget(reinterpret_cast<game::simulation::IFlyingEntity *>(obj), x, y);
+        reinterpret_cast<game::simulation::IFlyingEntity *>(obj)->SetTarget(x, y);
     }
 }
 

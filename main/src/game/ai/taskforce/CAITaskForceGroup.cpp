@@ -235,7 +235,7 @@ void CAITaskForceGroup::Load(io::stream::CMemStream &stream)
         for (int32_t i = 0; i < count; ++i) {
             uint32_t type = stream.ReadIndex(0, 0xD); /* the original pushes 0xD then 0: stack arguments (0, 0xD) */
             stream.ReadDword(); /* read, not used */
-            game::ai::taskforce::CAITaskForce *tf = static_cast<game::ai::taskforce::CAITaskForce *>(S4R_CAITaskForceGroup_CreateTaskForce(this, type));
+            game::ai::taskforce::CAITaskForce *tf = static_cast<game::ai::taskforce::CAITaskForce *>(CreateTaskForce(type));
             members[i] = tf;
             GroupMemberLoadFn memberLoad = GroupLoadSlot<GroupMemberLoadFn>(tf, 0x00);
             memberLoad(tf, &stream);

@@ -63,7 +63,7 @@ void PlaySoundAt(uint32_t id, int pos)
     game::map::MapPosition at(pos);
     int x = at.X();
     int y = at.Y();
-    S4R_CSoundManager_PlaySoundFXAt(resources::CSoundManager::Current(), id, x, y, 0); /* 0x4F35F0, loop 0 */
+    resources::CSoundManager::Current()->PlaySoundFXAt(id, x, y, 0); /* 0x4F35F0, loop 0 */
 }
 
 /* the level part: the level advances when its count of steps is reached (0x42A0DF) */

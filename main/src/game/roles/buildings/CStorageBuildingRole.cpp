@@ -85,7 +85,7 @@ bool CStorageBuildingRole::Slot11()
     if (ownerId == 0)
         return true;
     void *object = game::simulation::CObjectList::Instance()[ownerId];
-    const uint32_t sector = S4R_CBuilding_CellRecordHighWord(static_cast<game::simulation::CBuilding *>(object));
+    const uint32_t sector = static_cast<game::simulation::CBuilding *>(object)->CellRecordHighWord();
     void *cell = game::ecosector::CEcoSectorManager::Instance().slots[sector];
     for (int j = 1; j < 0x2B; ++j)
         ((uint8_t (CC_THISCALL *)(void *, int, int))0x0049B2D0)(cell, ownerId, j);
@@ -157,7 +157,7 @@ void CStorageBuildingRole::SelectFootprint(game::simulation::ObjectBase *obj)
     uint16_t word0C = obj->type;
     uint32_t index = STORAGE_FOOTPRINT_KIND * static_cast<unsigned>(kind) + word0C;
     footprint = STORAGE_FOOTPRINTS + STORAGE_FOOTPRINT_SIZE * index;
-    const uint32_t sector = S4R_CBuilding_CellRecordHighWord(static_cast<game::simulation::CBuilding *>(obj));
+    const uint32_t sector = static_cast<game::simulation::CBuilding *>(obj)->CellRecordHighWord();
     ((void (CC_THISCALL *)(void *, int))0x0043AED0)(this, (int)sector);
 }
 
@@ -168,17 +168,17 @@ void CStorageBuildingRole::SelectFootprint(game::simulation::ObjectBase *obj)
    the owner has flag 0x1000 (Bit12), else 0x49B2D0, with (ownerId, index). A null owner crashes in 0x420290, as the original does. */
 void CStorageBuildingRole::Slot8()
 {
-    S4R_IBuildingRole_BaseSlot8(this);
+    BaseSlot8();
 
     game::simulation::ObjectBase *owner = game::simulation::CObjectList::Instance()[ownerId];
     if (owner == nullptr || owner->kind != game::simulation::ObjectKind::Building)
         owner = nullptr;
-    const int32_t cell = S4R_CBuilding_CellOfPoint4C(static_cast<game::simulation::CBuilding *>(owner));
+    const int32_t cell = static_cast<game::simulation::CBuilding *>(owner)->CellOfPoint4C();
 
     const uint16_t sector = GAME_VAR(uint16_t *, 0x00681DFC)[cell];
     const uint32_t listEntry = reinterpret_cast<uint32_t *>(0x009040FC)[sector * 5];
     void *cellList = reinterpret_cast<void **>(0x007798A4)[listEntry >> 16];
-    S4R_CEcoSector_CleanUpBuildingNeed49C8A0(static_cast<game::ecosector::CEcoSector *>(cellList), ownerId);
+    static_cast<game::ecosector::CEcoSector *>(cellList)->CleanUpBuildingNeed(ownerId);
 
     const bool bit12 = game::simulation::CObjectList::Instance()[ownerId]->HasFlag(ObjectFlags::Bit12);
     for (int32_t j = 1; j < 0x2B; ++j) {
@@ -228,7 +228,7 @@ uint32_t CStorageBuildingRole::SumForKey(int32_t key)
             pile = nullptr;
         game::simulation::CPile *const cpile = static_cast<game::simulation::CPile *>(pile);
         /* 0x41CB60 (thiscall, no arguments; ret 0): the state of the pile role (the dword at +8 of the role) */
-        const uint32_t state = S4R_CTradePileRole_State(reinterpret_cast<game::roles::piles::CTradePileRole *>(cpile->role));
+        const uint32_t state = reinterpret_cast<game::roles::piles::CTradePileRole *>(cpile->role)->State();
         if (state == 0) {
             sum += 8u;
         } else if (state == 1 || state == 2) {
@@ -274,12 +274,7 @@ void CStorageBuildingRole::Slot6(game::simulation::ObjectBase *obj)
 
         /* 0x41B1D0 (the pile manager; thiscall, nine stack arguments: x, y, the kind, amount 0, the role kind, byte +0x4, byte +0x5, the
            dwords +0x8 and +0xC) */
-        const int pileIndex = S4R_CPileManager_Create(game::simulation::CPileManager::Instance(), x, y,
-                                                      static_cast<uint8_t>(rec[2]), 0,
-                                                      static_cast<unsigned>(static_cast<int8_t>(rec[3])),
-                                                      static_cast<uint8_t>(rec[4]), static_cast<uint8_t>(rec[5]),
-                                                      static_cast<uint16_t>(*reinterpret_cast<const uint32_t *>(rec + 8)),
-                                                      static_cast<uint16_t>(*reinterpret_cast<const uint32_t *>(rec + 12)));
+        const int pileIndex = game::simulation::CPileManager::Instance()->Create(x, y, static_cast<uint8_t>(rec[2]), 0, static_cast<unsigned>(static_cast<int8_t>(rec[3])), static_cast<uint8_t>(rec[4]), static_cast<uint8_t>(rec[5]), static_cast<uint16_t>(*reinterpret_cast<const uint32_t *>(rec + 8)), static_cast<uint16_t>(*reinterpret_cast<const uint32_t *>(rec + 12)));
         game::simulation::ObjectBase *const pile = game::simulation::CObjectList::Instance()[pileIndex];
         GivePileToOwner(pile, obj->id);
         if (rec[5] == 1) {
@@ -368,7 +363,7 @@ void game::roles::buildings::CStorageBuildingRole::SetKeyState(uint32_t key, uin
     game::simulation::ObjectBase *owner = game::simulation::CObjectList::Instance()[ownerId];
     if (owner != nullptr && owner->kind != game::simulation::ObjectKind::Building)
         owner = nullptr;
-    const uint32_t sector = S4R_CBuilding_CellRecordHighWord(static_cast<game::simulation::CBuilding *>(owner));
+    const uint32_t sector = static_cast<game::simulation::CBuilding *>(owner)->CellRecordHighWord();
     void *cell = reinterpret_cast<void *const *>(static_cast<uintptr_t>(0x007798A4u))[sector];
 
     if (value == 0) {

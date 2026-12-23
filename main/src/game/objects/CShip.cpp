@@ -47,7 +47,7 @@ namespace game::simulation {
 
 CShip::~CShip()
 {
-    S4R_CVehicle_DestroyBase(this); /* 0x469250 */
+    DestroyBase(); /* 0x469250 */
 }
 
 /* 0x467510: the load constructor (see CShip.hpp). The vtable is stored after the base load, as the original does. */

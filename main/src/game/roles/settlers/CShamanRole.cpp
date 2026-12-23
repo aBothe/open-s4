@@ -257,9 +257,7 @@ void CShamanRole::GoalEvent(void *object, int *event)
         }
     }
     /* 0x45C600: CSoldierRole::ConvertEventIntoGoal, called by address (the shaman is not a CSoldierRole) */
-    S4R_CSoldierRole_ConvertEventIntoGoal(reinterpret_cast<game::roles::settlers::CSoldierRole *>(this),
-                                          reinterpret_cast<game::simulation::ObjectBase *>(object),
-                                          reinterpret_cast<game::roles::RoleEvent *>(event));
+    reinterpret_cast<game::roles::settlers::CSoldierRole *>(this)->ConvertEventIntoGoal(reinterpret_cast<game::simulation::ObjectBase *>(object), reinterpret_cast<game::roles::RoleEvent *>(event));
 }
 
 /* 0x459ED0 (thiscall, one argument: the settler; ret 4; returns 0, 1 or 2). Checks the goal flying entity (the shaman's
@@ -641,7 +639,7 @@ void game::roles::settlers::CShamanRole::TakeJob(game::simulation::ObjectBase *s
     }
     case 24: {
         MovingOf(settler).action = game::EntityAction::InPlace;
-        S4R_CMapObjectMgr_UnregisterFromLogicUpdate(game::simulation::CMapObjectMgr::Current(), MovingOf(settler).logicUpdateSlot, settler->id);
+        game::simulation::CMapObjectMgr::Current()->UnregisterFromLogicUpdate(MovingOf(settler).logicUpdateSlot, settler->id);
         S4R_CWalking_UnregisterIfListed(reinterpret_cast<game::movement::CWalking *>(settler));
         const uint32_t cell = settler->CellIndex();
         ::game::map::Landscape::Get().CellWords()[cell] = 0;
@@ -667,7 +665,7 @@ void game::roles::settlers::CShamanRole::TakeJob(game::simulation::ObjectBase *s
         }
         case 64: {
             void *made = S4R_FlyingEntityOfId(static_cast<int>(static_cast<uint16_t>(word20)));
-            S4R_IFlyingEntity_AddPassenger(reinterpret_cast<game::simulation::IFlyingEntity *>(made), settler->id);
+            reinterpret_cast<game::simulation::IFlyingEntity *>(made)->AddPassenger(settler->id);
             break;
         }
         default:

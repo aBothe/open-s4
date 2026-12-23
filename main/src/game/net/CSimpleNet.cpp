@@ -575,7 +575,7 @@ void CSimpleNet::SendPacket(uint32_t arg1, uint32_t arg2, const uint8_t *src, ui
         for (uint32_t i = 0; i < 0x800; ++i) {
             block.payload[i] = 0;
         }
-        const unsigned packed = io::S4R_PackedBlock(ctx, block.payload, buf, n);
+        const unsigned packed = ctx->Block(block.payload, buf, n);
         io::S4R_PackedEncoder_Delete(ctx);
         header |= ((n & 0x3FFu) << 12) | ((packed & 0x3FFu) << 22);
     } else {

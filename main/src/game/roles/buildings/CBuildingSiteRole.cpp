@@ -690,8 +690,7 @@ void CBuildingSiteRole::SendBatches(uint32_t x, int32_t y, uint32_t kind, uint32
     void *sink = game::simulation::CPileManager::Instance();
     while (count > 0) {
         const uint32_t batch = count > 8 ? 8u : count;
-        S4R_CPileManager_DepositNear(static_cast<game::simulation::CPileManager *>(sink), static_cast<int>(x), y, static_cast<int>(kind),
-                                     static_cast<int>(batch));
+        static_cast<game::simulation::CPileManager *>(sink)->DepositNear(static_cast<int>(x), y, static_cast<int>(kind), static_cast<int>(batch));
         count -= batch;
     }
 }
@@ -916,7 +915,7 @@ void CBuildingSiteRole::PlaceCellsAndPiles(game::simulation::ObjectBase *obj)
         static_cast<game::simulation::CPile *>(CObjectList::Instance()[pile14])->GivePileToOwner(obj->id);
     }
 
-    mode18C = S4R_CInputProcessor_RecordKindIsSeven(objType) ? 4 : 2;
+    mode18C = game::CInputProcessor::RecordKindIsSeven(objType) ? 4 : 2;
     if (entry[6] == 0)
         return;
 

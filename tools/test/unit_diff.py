@@ -387,11 +387,11 @@ def scenario_site(m, s):
     obj = b.take(0x80)
     m.w32(obj + 0x58, sub)
     m.w32(TABLE + 4 * SITE_PLACED_ID, obj)
-    # the callees: 0x427DD0 (4 args), 0x427E30 (5), 0x424750 (5), 0x426D90 (6), 0x42B2A0 (2)
+    # the callees: 0x427DD0 (4 args), 0x427E30 (5), 0x424750 (5), 0x426D90 (6). 0x42B2A0 runs for real in both runs (rebuilt
+    # code inlines it; it only writes into the role object, which is compared)
     recs = []
     for callee, value, nargs, ret in ((0x427DD0, s['rval'], 4, 0x10), (0x427E30, s['v427e30'], 5, 0x14),
-                                      (0x424750, s['placed'], 5, 0x14), (0x426D90, s['v426d90'], 6, 0x18),
-                                      (0x42B2A0, 0, 2, 8)):
+                                      (0x424750, s['placed'], 5, 0x14), (0x426D90, s['v426d90'], 6, 0x18),):
         stub, rec, size = make_stub(m, b, value, nargs, ret)
         redirect(m, callee, stub)
         recs.append((rec, size))
