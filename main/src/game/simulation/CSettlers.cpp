@@ -28,6 +28,7 @@
 #include "game/roles/RoleConstants.hpp"
 #include "game/roles/GoalTable.hpp"
 #include "game/objects/ObjectBase.hpp"
+#include "game/objects/MovingEntity.hpp"
 #include "game/simulation/CObjectList.hpp"
 #include "game/ecosector/CEcoSector.hpp"
 #include "game/tasks/CEntityEvent.hpp"
@@ -448,4 +449,71 @@ bool CC_STDCALL S4R_CSettlers_FindSettlerCell(int *x, int *y, int sector)
     const bool found = game::simulation::CSettlers::FindSettlerCell(x, y, sector);
     S4R_NO_TAIL_JUMP();
     return found;
+}
+
+namespace game::simulation {
+
+/* 0x455CD0 (thiscall, two stack arguments; ret 8): see CSettlers.hpp. The distance compare is unsigned. The EH frame (handler
+   0x5B38D8) has no catch block and is not reproduced. */
+uint32_t CSettlers::TakeNearestForVehicle(uint32_t vehicleId, uint32_t settlerClass)
+{
+    ObjectBase *const vehicle = CObjectList::Instance()[vehicleId];
+    if (vehicle == nullptr)
+        return 0;
+    if (static_cast<uint8_t>(vehicle->kind) != 4 && static_cast<uint8_t>(vehicle->kind) != 2)
+        return 0;
+    const uint16_t tile = game::map::Landscape::Get().TileIds()[vehicle->CellIndex()];
+    const uint32_t sector = game::map::TileRecord::At(tile).EcoSector();
+    const uint32_t player = vehicle->Player();
+    uint32_t bestDistance = 0xFFFFFFFFu;
+    uint32_t next = Lookup(player, settlerClass);
+    if (next == 0)
+        return 0;
+    uint32_t best = 0;
+    do {
+        const uint32_t current = next;
+        ObjectBase *const settler = CObjectList::Instance()[current];
+        if (settler->HasFlag(ObjectFlags::SettlerGoal)) {
+            const uint16_t settlerTile = game::map::Landscape::Get().TileIds()[settler->CellIndex()];
+            if (game::map::TileRecord::At(settlerTile).EcoSector() == sector) {
+                const uint32_t a = static_cast<uint32_t>(static_cast<int>(vehicle->pos));
+                const uint32_t b = static_cast<uint32_t>(static_cast<int>(settler->pos));
+                const uint32_t distance = static_cast<uint32_t>(game::map::HexDistance(
+                    static_cast<int>(a & 0xFFFFu) - static_cast<int>(b & 0xFFFFu),
+                    (static_cast<int>(a) >> 16) - (static_cast<int>(b) >> 16)));
+                if (distance < bestDistance) {
+                    best = current;
+                    bestDistance = distance;
+                }
+            }
+        }
+        next = static_cast<MovingEntity *>(settler)->nextListId;
+    } while (next != 0);
+    if (best == 0)
+        return 0;
+
+    ObjectBase *const taken = CObjectList::Instance()[best];
+    taken->RemoveFlag(ObjectFlags::SettlerGoal);
+    if (static_cast<int>(player) == game::CPlayerManager::LocalPlayer())
+        game::CInputProcessor::Instance().RemoveId(static_cast<int>(best));
+
+    game::tasks::CEntityEvent event;
+    event.vtbl = reinterpret_cast<void *>(0x005C2524u);
+    event.event = 0x18;
+    event.type = 0;
+    event.data0 = static_cast<int>(vehicleId);
+    event.data1 = 0;
+    event.data2 = 0;
+    void *const *const vtable = *reinterpret_cast<void *const *const *>(taken);
+    reinterpret_cast<void(CC_THISCALL *)(void *, void *)>(vtable[20])(taken, &event);
+    return best;
+}
+
+} /* namespace game::simulation */
+
+uint32_t CC_THISCALL S4R_CSettlers_TakeNearestForVehicle(game::simulation::CSettlers *self, uint32_t vehicleId, uint32_t settlerClass)
+{
+    const uint32_t result = self->TakeNearestForVehicle(vehicleId, settlerClass);
+    S4R_NO_TAIL_JUMP();
+    return result;
 }

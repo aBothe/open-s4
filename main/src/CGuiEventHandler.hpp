@@ -24,7 +24,8 @@ public:
     int32_t sliderDialog;      /* +0x24 */
     int32_t pad28;
     int32_t noticeDialog;      /* +0x2C: dialog 0x48 */
-    int32_t pad30[2];
+    int32_t dialog30;          /* +0x30: dialog 1, open when the screen is higher than 600 (0x561430); -1 when none */
+    int32_t dialog34;          /* +0x34: dialog 2, open when the screen is higher than 768; -1 when none */
     int32_t menuDialog;        /* +0x38: one of 0x3C..0x47 */
     int32_t pad3c[2];
     int32_t barDialog;         /* +0x44: dialog 0x3B */
@@ -66,15 +67,19 @@ public:
     /* 0x562920 (cdecl, one stack argument: the message; ret 0; no caller reads eax): the menu handler of messages 0x264..0x27A */
     static void MenuMessage(const engine::CEvn_Event *message);
 
-    /* the panel images of message 0x277. Each is a forwarder (a jmp in the original) to a body that is not rebuilt (x87 code
-       and LineDDA calls); the forwarders are cdecl, no arguments, ret 0. */
+    /* the panel images of message 0x277. Each is a forwarder (a jmp in the original) to a graph body (CLocalStatisticGraph,
+       CPlayerStatisticGraph); the forwarders are cdecl, no arguments, ret 0. */
     static void DrawPanel4C(); /* 0x5691E0 -> 0x5687D0 */
     static void DrawPanel4B(); /* 0x56A950 -> 0x569E20 */
     static void DrawPanel1C(); /* 0x56C130 -> 0x56B600 */
 
 private:
+public:
+    /* 0x561430 (thiscall, one stack argument: the flag; ret 4): lays out the dialogs for the screen size (see the .cpp) */
+    void Redraw(uint8_t flag);
+
+private:
     /* callees that are not rebuilt, called at their original addresses */
-    void Redraw(int flag);                                      /* 0x561430 */
     uint8_t Call561B70(const engine::CEvn_Event &message);
     uint8_t Call562110(const engine::CEvn_Event &message);
     void Call560D90(const engine::CEvn_Event &message);
@@ -98,11 +103,13 @@ private:
 
 static_assert(offsetof(CGuiEventHandler, screen) == 0x08, "CGuiEventHandler::screen");
 static_assert(offsetof(CGuiEventHandler, panelDialog) == 0x1C, "CGuiEventHandler::panelDialog");
+static_assert(offsetof(CGuiEventHandler, dialog30) == 0x30, "CGuiEventHandler::dialog30");
 static_assert(offsetof(CGuiEventHandler, menuDialog) == 0x38, "CGuiEventHandler::menuDialog");
 static_assert(offsetof(CGuiEventHandler, barDialog) == 0x44, "CGuiEventHandler::barDialog");
 static_assert(offsetof(CGuiEventHandler, netGame) == 0x50, "CGuiEventHandler::netGame");
 
 /* the hook entry points; the original addresses are in the comments */
+void CC_THISCALL S4R_CGuiEventHandler_Redraw(CGuiEventHandler *self, uint8_t flag);                          /* 0x561430 */
 CGuiEventHandler *CC_THISCALL S4R_CGuiEventHandler_DeletingDestructor(CGuiEventHandler *self, uint32_t flags); /* 0x55F7F0 */
 int32_t CC_THISCALL S4R_CGuiEventHandler_Slot2(CGuiEventHandler *self);                                       /* 0x560930 */
 void CC_THISCALL S4R_CGuiEventHandler_RefreshPanel(CGuiEventHandler *self);                                    /* 0x560940 */

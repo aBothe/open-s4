@@ -5,6 +5,7 @@
 #include "game/objects/CBuilding.hpp"
 #include "engine/IGfxEngine.hpp"
 #include "s4.h"
+#include "game/roles/ISettlerRole.hpp"
 #include "game/roles/settlers/CDiggerRole.hpp"
 #include "game/simulation/CObjectList.hpp"
 #include "game/roles/GoalTable.hpp"
@@ -72,7 +73,7 @@ void DiggerUpdateWorldPosition(int32_t x, int32_t y)
    ' ' value ' ': 1 (unsigned literal), the word +0x2C (16 bits), the byte +0x2E (int). */
 void CDiggerRole::Dump(msvc6::OStream &stream)
 {
-    game::roles::ISettlerRole::OriginalBaseDump(this, &stream);
+    game::roles::ISettlerRole::DumpBase(this, stream);
     stream << ' ' << 1u << ' ';
     stream << ' ' << static_cast<uint16_t>(Word2C()) << ' ';
     stream << ' ' << static_cast<int>(Byte2E()) << ' ';

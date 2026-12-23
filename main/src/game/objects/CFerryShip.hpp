@@ -53,6 +53,12 @@ public:
        With no entry the result is 0. The result is the leftover eax of the original; its users are not known. */
     uint32_t MarkEntry(uint32_t key);
 
+    /* 0x466840 (thiscall, one argument: the object id; ret 4; returns a code in eax): the ferry takes the settler or vehicle of
+       the id on board. Returns 0 when it did; 2 when the ferry has not the flag bit 25, the object casts to neither class or
+       the virtual slot 35 finds no cell; 3 when CanAdd refuses the kind; 4 for another owner, a nonzero virtual slot 18 of
+       the object or an entry that is already there (0x466D10). The name is a guess. */
+    int32_t TryTakeObject(uint32_t id);
+
     /* 0x465990 (thiscall, one argument: the id; ret 4; CFerryShip vtable slot 48). The object of the id (CObjectList) is looked
        up. Nothing happens when it is missing or its dword at +0x14 has the bit 0x3000000 set; otherwise this's virtual slot 31
        (+0x7C) gets the id. The name is a guess from the flag test. */
@@ -156,5 +162,6 @@ void CC_THISCALL S4R_CFerryShip_Dump(game::simulation::CFerryShip *self, void *s
 bool CC_THISCALL S4R_CFerryShip_UpdatePendingState(game::simulation::CFerryShip *self); /* 0x466100 (thiscall, ret 0) */
 bool CC_THISCALL S4R_CFerryShip_ReleaseUnmarkedEntries(game::simulation::CFerryShip *self); /* 0x466140 (thiscall, ret 0) */
 bool CC_THISCALL S4R_CFerryShip_AddFlaggedEntry(game::simulation::CFerryShip *self, uint32_t id); /* 0x466E30 (thiscall, ret 4) */
+
 
 #endif

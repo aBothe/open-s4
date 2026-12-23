@@ -24,6 +24,10 @@ class CAIDarkTribeSectorAI : public CAISectorAI {
 public:
     /* the logic of the hook entries below (each S4R_ function is a thunk to its member) */
     void Load(io::stream::CMemStream &stream);                                             /* 0x5116B0 (slot 5), ret 8 */
+    /* 0x511040 (thiscall, two stack arguments: the secondary base of the player's AI and an object id; ret 8; returns this):
+       the constructor. The base constructor 0x510130, the agents and task forces in place, the vptr, the agents' registration
+       (0x511850) and, for an id above zero, the sector's position from that object. */
+    CAIDarkTribeSectorAI *Construct(void *secondary, int32_t id);
     void Save(io::stream::CMemStream &stream);                                             /* 0x511780 (slot 6), ret 8 */
     void Slot1();                                                                          /* 0x511A90 (slot 1), stdcall, ret 4 */
     void Slot8();                                                                          /* 0x511520 (slot 8), ret 0: a plain return */
@@ -48,6 +52,9 @@ public:
         Entry16 *cap;
         void Release();                   /* 0x50A140: thiscall, no argument, ret 0 */
         void PushBack(const Entry16 &e);  /* the inline push_back of Slot7 (MSVC6 insert at the end, one element) */
+        /* 0x511D70 (thiscall, three stack arguments: the position, the count, the record; ret 0xC): MSVC6 vector::insert of
+           count copies of *value before pos. Also used by CAINormalSectorAI::Slot7. */
+        void Insert(Entry16 *pos, uint32_t count, const Entry16 *value);
     };
 
     /* the offsets of the embedded sub-objects (each one's first dword is its vtable pointer); Load uses vtable slot 3 and
@@ -57,6 +64,7 @@ public:
         kPart108 = 0x108, kPart14C = 0x14C, kPart174 = 0x174, kPart19C = 0x19C,
         kPart1C4 = 0x1C4, kPart1EC = 0x1EC, kPart214 = 0x214, kPart240 = 0x240,
         kPart26C = 0x26C, kPart2BC = 0x2BC, kPart30C = 0x30C, kPart35C = 0x35C, kPart3AC = 0x3AC,
+        kPart3FC = 0x3FC,       /* a CAIEventQueue, built by the constructor (its items are the vector at +0x404) */
         kPart404 = 0x404,       /* a Entries16 (its begin at +4), released by 0x50A140 */
         kPart414 = 0x414   /* a POINTER to the part, not the part itself; slot 1 calls its vtable slot 1 with the vtable in ecx and the part as the stack argument */
     };
@@ -74,6 +82,8 @@ static_assert(offsetof(game::ai::sectors::CAIDarkTribeSectorAI::Entries16, begin
 static_assert(sizeof(game::ai::sectors::CAIDarkTribeSectorAI::Entry16) == 16, "Entry16 size");
 void CC_STDCALL S4R_CAIDarkTribeSectorAI_Load(game::ai::sectors::CAIDarkTribeSectorAI *self, io::stream::CMemStream *stream); /* 0x5116B0 (slot 5) */
 void CC_STDCALL S4R_CAIDarkTribeSectorAI_Save(game::ai::sectors::CAIDarkTribeSectorAI *self, io::stream::CMemStream *stream); /* 0x511780 (slot 6) */
+game::ai::sectors::CAIDarkTribeSectorAI *CC_THISCALL S4R_CAIDarkTribeSectorAI_Construct(game::ai::sectors::CAIDarkTribeSectorAI *self, void *secondary, int32_t id); /* 0x511040 (ret 8) */
+void CC_THISCALL S4R_CAIDarkTribeSectorAI_Entries16_Insert(game::ai::sectors::CAIDarkTribeSectorAI::Entries16 *self, game::ai::sectors::CAIDarkTribeSectorAI::Entry16 *pos, uint32_t count, const game::ai::sectors::CAIDarkTribeSectorAI::Entry16 *value); /* 0x511D70 (thiscall, ret 0xC) */
 void CC_STDCALL S4R_CAIDarkTribeSectorAI_Slot1(game::ai::sectors::CAIDarkTribeSectorAI *self);                              /* 0x511A90 (slot 1, ret 4) */
 void CC_THISCALL S4R_CAIDarkTribeSectorAI_Slot8(game::ai::sectors::CAIDarkTribeSectorAI *self);                             /* 0x511520 (slot 8, ret 0) */
 bool CC_THISCALL S4R_CAIDarkTribeSectorAI_Slot9(game::ai::sectors::CAIDarkTribeSectorAI *self);                             /* 0x511530 (slot 9, ret 0) */

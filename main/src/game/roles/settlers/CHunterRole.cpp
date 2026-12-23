@@ -8,6 +8,7 @@
 
 /* CHunterRole.cpp - CHunterRole (CHunterRole.hpp): 0x4502B0 (HandleEvent) and 0x450460 (Release) */
 #include "s4.h"
+#include "game/roles/ISettlerRole.hpp"
 #include "game/simulation/CPileManager.hpp"
 #include "game/roles/settlers/CHunterRole.hpp"
 #include "game/movement/CWalking.hpp"
@@ -128,7 +129,7 @@ __attribute__((always_inline)) void CHunterRole::Release(game::simulation::Objec
    this (ecx is still the object). Then ' ' 1 ' ', ' ' the byte +0x2C (as int) ' '. */
 void CHunterRole::Dump(msvc6::OStream &stream)
 {
-    ((void (CC_THISCALL *)(void *, void *))0x00458920)(this, &stream);
+    game::roles::ISettlerRole::DumpBase(this, stream);
     stream << ' ' << 1u << ' ';
     stream << ' ' << static_cast<int>(byte2C) << ' ';
 }

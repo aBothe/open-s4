@@ -14,10 +14,17 @@ public:
     /* +0x04: the logic update lists, 0x20 deque records of 0x30 bytes (uint16 object ids), one per tick of a 32 tick ring.
        LogicUpdate (0x476470) runs the list of the tick. */
     msvc6::DequeRecord<uint16_t> *updateLists;
-    uint8_t  pad08[0x10 - 0x08];
+    msvc6::DequeRecord<uint16_t> *updateListsEnd;       /* +0x08 */
+    msvc6::DequeRecord<uint16_t> *updateListsCapacity;  /* +0x0C */
     int32_t  currentSlot;                        /* +0x10: the list of the current tick */
     uint8_t  pad14[0x18 - 0x14];
     msvc6::DequeRecord<uint16_t> *killedLists;   /* +0x18: 0x20 more lists: Kill puts the id on the one before currentSlot */
+    msvc6::DequeRecord<uint16_t> *killedListsEnd;       /* +0x1C */
+    msvc6::DequeRecord<uint16_t> *killedListsCapacity;  /* +0x20 */
+
+    /* 0x4754A0 (thiscall, no arguments; ret 0): the destructor body (CMapObjectMgr_Destruct.cpp): every object of the table is
+       deleted, the list vectors are emptied and freed, the id counters are reset. Its EH frame is not reproduced. */
+    void Destruct();
 
     /* the sync checksum of the logic: the Adler-32 that LogicUpdate continues every tick (sent with event 0xFA6, saved
        with the objects) */
@@ -54,6 +61,9 @@ public:
 static_assert(offsetof(game::simulation::CMapObjectMgr, updateLists) == 0x04, "CMapObjectMgr::updateLists");
 static_assert(offsetof(game::simulation::CMapObjectMgr, currentSlot) == 0x10, "CMapObjectMgr::currentSlot");
 static_assert(offsetof(game::simulation::CMapObjectMgr, killedLists) == 0x18, "CMapObjectMgr::killedLists");
+
+/* the hook entry for 0x4754A0 (thiscall; ret 0) */
+void CC_THISCALL S4R_CMapObjectMgr_Destruct(game::simulation::CMapObjectMgr *self);
 
 /* the hook entry for 0x476470 (thiscall; ret 0) */
 void CC_THISCALL S4R_CMapObjectMgr_LogicUpdate(game::simulation::CMapObjectMgr *self);

@@ -40,7 +40,7 @@ public:
      * cleared) and grown to bucketCount when its capacity is smaller. Each bucket gets a head (key = the sentinel key) and a last
      * node (key = the sentinel key, value 0) after it. Then the 12-byte entries of the chunk are inserted: the value is the entry's
      * first byte, the key its dword at +4, the bucket its dword at +8; the list ends at the first zero byte. The chunk is found by
-     * the CMapFile chunk finder 0x4043E0; the closing call is 0x404780 (not rebuilt, called by address). */
+     * the CMapFile chunk finder 0x4043E0; the closing call is CMapFile::ReleaseChunk (0x404780). */
     uint8_t LoadChunk(io::CMapFile *file, uint32_t id);
 
     /* 0x4035F0 (thiscall, no arguments, ret 0; the body of the destructor): the vtable becomes 0x5C1A5C, the bucket vector's begin is

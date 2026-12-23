@@ -62,6 +62,7 @@
 #include "game/objects/DrawRecord.hpp"
 #include "game/CGameClock.hpp"
 #include "game/objects/CCart.hpp"
+#include "game/simulation/CSettlers.hpp"
 #include "game/objects/CWheeler.hpp"
 #include "msvc6_stream.h"
 #include "game/EntityConstants.hpp"
@@ -565,7 +566,6 @@ void CCart::HandleObjectReached(uint32_t objectId)
     using ByteWordFn = uint32_t(CC_THISCALL *)(void *, uint32_t, uint32_t);
     using BoolFn = uint8_t(CC_THISCALL *)(void *, uint32_t);
     using VoidArgFn = void(CC_THISCALL *)(void *, uint32_t);
-    using ThreeFn = uint8_t(CC_THISCALL *)(void *, uint32_t, uint32_t, uint32_t);
     using Four = void(CC_THISCALL *)(void *, uint32_t, uint32_t, uint32_t, uint32_t);
     uint8_t *const base = reinterpret_cast<uint8_t *>(this);
     ObjectBase *const obj = CObjectList::Instance()[objectId];
@@ -589,7 +589,7 @@ void CCart::HandleObjectReached(uint32_t objectId)
     if (reinterpret_cast<BoolFn>(pickerVtable[0x18 / 4])(picker, cell) == 0) {
         return;
     }
-    const uint8_t flag = reinterpret_cast<ThreeFn>(static_cast<uintptr_t>(0x0046A520u))(this, packed & 0xFFFFu, static_cast<uint32_t>(static_cast<int32_t>(packed) >> 16), 0u);
+    const uint8_t flag = this->QueueWalkTasks(packed & 0xFFFFu, static_cast<uint32_t>(static_cast<int32_t>(packed) >> 16), 0u);
     *reinterpret_cast<uint8_t *>(0x00731EF4) = static_cast<uint8_t>(*reinterpret_cast<const uint8_t *>(0x00731EF4) | flag);
     reinterpret_cast<VoidArgFn>(objVtable[0xA4 / 4])(obj, thisId);
     void *const hub = *reinterpret_cast<void *const *>(0x0062C8DC);
@@ -690,8 +690,8 @@ bool CCart::RefillGarrisonFromCounters()
     if (static_cast<uint8_t>(counterD2) > 0) {
         int32_t index = 0;
         do {
-            const int32_t value = ((int32_t(CC_THISCALL *)(void *, uint32_t, uint32_t))0x00455CD0u)(
-                reinterpret_cast<void *>(0x0072C450u), static_cast<uint32_t>(id), 0x2Fu);
+            const int32_t value = static_cast<int32_t>(
+                CSettlers::Instance().TakeNearestForVehicle(static_cast<uint32_t>(id), 0x2Fu));
             if (value > 0) {
                 counterD2 = static_cast<uint8_t>(counterD2 - 1);
                 game::garrison::CGarrisonSlot slot{};

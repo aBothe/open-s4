@@ -351,7 +351,7 @@ bool CC_CDECL S4R_RegisterLibraries()
 CTextManager *CC_CDECL S4R_CreateTextManager(int language)
 {
     void *mgr = game_new(8);
-    return mgr ? FUN_004f4ed0_CTextManager_ctor(mgr, language) : NULL;
+    return mgr ? static_cast<CTextManager *>(mgr)->Construct(language) : NULL;
 }
 
 /* 0x581c00 - register window class "S4"; its window procedure comes from the event engine */

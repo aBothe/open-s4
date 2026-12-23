@@ -29,6 +29,7 @@ typedef BasicString<wchar_t> MsvcWString;
 #define MSVCP60_Grow        ((bool (CC_THISCALL *)(msvc6::MsvcString *, unsigned, bool))IAT_PTR(0x005C154C))   /* _Grow(n, keep) */
 #define MSVCP60_EqCStr      ((bool (CC_CDECL *)(const msvc6::MsvcString *, const char *))IAT_PTR(0x005C1430))
 #define MSVCP60_NeCStr      ((bool (CC_CDECL *)(const msvc6::MsvcString *, const char *))IAT_PTR(0x005C1494))
+#define MSVCP60_NeStr       ((bool (CC_CDECL *)(const msvc6::MsvcString *, const msvc6::MsvcString *))IAT_PTR(0x005C14B8))
 #define MSVCP60_EqStr       ((bool (CC_CDECL *)(const msvc6::MsvcString *, const msvc6::MsvcString *))IAT_PTR(0x005C14C4))
 #define MSVCP60_CompareCStr ((int (CC_THISCALL *)(const msvc6::MsvcString *, unsigned, unsigned, const char *, unsigned))IAT_PTR(0x005C142C))
 #define MSVCP60_CopyCtor    ((msvc6::MsvcString * (CC_THISCALL *)(msvc6::MsvcString *, const msvc6::MsvcString *))IAT_PTR(0x005C13B0))

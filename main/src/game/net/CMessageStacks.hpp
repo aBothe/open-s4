@@ -55,7 +55,7 @@ struct CMessageStacks {
        the stack at At(channel, player & 0xFF). */
     CMessageStack *Stack(int channel, int player);
     /* 0x57dfd0 (thiscall, one stack argument: out; ret 4; returns out): the first player (in order) whose channel-0 stack has a count
-       gets the front event of that stack (0x57D5E0, called by address, fills a local copy) in out: the copy's +4 to +0x17, +0x18 and
+       gets the front event of that stack (CMessageStack::PopFront, 0x57D5E0, fills a local copy) in out: the copy's +4 to +0x17, +0x18 and
        +0x1C and +0x1F come from the local, the player byte +0x1E is the player index + 1. When no stack has a count, out is set to
        an empty event (vtable 0x603F70, type, wParam, lParam, extra, handled, logic18, logic1c and player zero; +0x1D, +0x15..+0x17,
        +0x1F are not written). The chain through the event engine handle (0xA32A10) that the original reads is overwritten by zero. */

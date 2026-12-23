@@ -3,7 +3,7 @@
  * @brief io (class PackedDecoder, guessed name; the decoder of the packed format)
  * @details
  *   `src/io/PackedDecoder.cpp` / `.hpp`
- *   the decoder of the packed format (see "Packed format"): the object (0x589230 / 0x5A0C10, its destructor 0x589270 / 0x5A0C80), the core 0x5A0CE0 (through its wrapper 0x589250, with the out-parameters), the driver 0x59DD00 (the archive key first when the record is encrypted) and the record checksum 0x59EA20 (`S4R_RecordChecksum`, see ChunkRecord.cpp). Checked: 292 cases against the original (`build.cmd test`, `S4REBUILD_DECTEST=1`); the save of the original game loads through it in the rebuilt game (Romans 1). The per-file read of the archive (0x59DB70) is still original.
+ *   the decoder of the packed format (see "Packed format"): the object (0x589230 / 0x5A0C10, its destructor 0x589270 / 0x5A0C80), the core 0x5A0CE0 (through its wrapper 0x589250, with the out-parameters), the driver 0x59DD00 (the archive key first when the record is encrypted) and the record checksum 0x59EA20 (`S4R_RecordChecksum`, see ChunkRecord.cpp). Checked: 292 cases against the original (`build.cmd test`, `S4REBUILD_DECTEST=1`); the save of the original game loads through it in the rebuilt game (Romans 1). The per-file read of the archive (0x59DB70) is CLibraryArchive::ReadEntry.
  */
 
 /*
@@ -14,8 +14,8 @@
  * the block. The table data are read from the binary (0x667B60, 0x667BE0 the first table, 0x6675C8 and 0x667E48 the
  * length and distance codes).
  *
- * Still original: the per-file read of the archive (0x59DB70, io/archive) and the checksum of its record (0x59EA20,
- * the same CRC-16 as the chunk records, S4R_RecordChecksum). The loader's file reads call the driver through 0x59DD00.
+ * The per-file read of the archive is 0x59DB70 (CLibraryArchive::ReadEntry); it checks the record with the checksum 0x59EA20,
+ * the same CRC-16 as the chunk records (S4R_RecordChecksum). The loader's file reads call the driver through 0x59DD00.
  */
 #include "s4.h"
 #include "util/GameHeap.hpp"

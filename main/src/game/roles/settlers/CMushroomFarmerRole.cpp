@@ -61,7 +61,7 @@ CMushroomFarmerRole *CMushroomFarmerRole::Construct()
    this (ecx is still the object). Then ' ' 2 ' ', ' ' the dword +0x2C (unsigned) ' '. */
 void CMushroomFarmerRole::Dump(msvc6::OStream &stream)
 {
-    ((void (CC_THISCALL *)(void *, void *))0x00458920)(this, &stream);
+    game::roles::ISettlerRole::DumpBase(this, stream);
     stream << ' ' << 2u << ' ';
     stream << ' ' << static_cast<unsigned>(dword2C) << ' ';
 }

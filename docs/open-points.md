@@ -222,6 +222,10 @@ Barrack; WorkUp), 16 (BuildingSite, Deliver), 18 (FarmBuilding, SmallTemple).
   return values fixed in the same commit, and compiler uninitialised or missing-return warnings (none). Skipping hooks in
   16 blocks at a fixed layout restored the base trace for no block. Not examined: indirect and virtual callers of hooks,
   return values passed on through a caller, rebuilt-to-rebuilt calls. Settle by watching the first diverging write.
+- **`CDecoObjects::CreateObject` (0x40EFD0) port rejected.** With the port active the `romans1` seed trace differed from
+  tick 10 (`seed`, `counter`, `words`), reproducibly; calling the original instead gave identical traces. Skipping the hook
+  did not help because rebuilt code called the member directly. The port is in the history of the local branch `rebuild-wave3`; find the
+  wrong step against the listing before adding it again.
 - **Stale objects.** `build.cmd` recompiles by timestamp: a source restored with its old timestamp after a temporary edit
   keeps the edited object file. Delete the object or touch the source before a test run.
 - **Skip names.** `-Skip` and `S4REBUILD_SKIP` match the full kHooks name only. Gates that ran with short names compared the

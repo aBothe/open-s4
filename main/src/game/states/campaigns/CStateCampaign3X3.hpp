@@ -16,6 +16,9 @@ public:
     bool HandleEvent(const engine::CEvn_Event *ev) override; /* 0x4c2b60 */
     void Open();                                   /* 0x4c2d50 */
     static CGameState *CC_CDECL Create(int param); /* 0x4c2a10 */
+    /* 0x4e9640 (cdecl, two arguments; ret 0): stores the missions won of a campaign in Config\MiscData2.cfg
+       (the counterpart of 0x4E9470, S4R_GetCampaignProgress) */
+    static void CC_CDECL SetCampaignProgress(int campaign, int missionsWon);
 };
 }
 ::game::states::campaigns::CStateCampaign3X3 *CC_THISCALL S4R_CStateCampaign3X3_ctor(::game::states::campaigns::CStateCampaign3X3 *self, int param);

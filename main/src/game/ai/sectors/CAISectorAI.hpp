@@ -75,6 +75,10 @@ public:
      * out[8] and out[9]; then the object's record gets the game tick as its stamp and its info (kind 0) gets the same two values
      * and the third one. */
     game::ai::entities::CAIEntityInfoEx *FillDefenceRecord(uint32_t id, uint32_t *out);
+    /* 0x5090F0 (cdecl, four stack arguments: player, x, y, out; plain ret; defined in CAISectorAI_DefenceRecord.cpp): TallyBlocks.
+       Fills out[0..7] from the block of (x, y) (16 cells square) and its two rings of blocks: out[0..3] for the player's bit,
+       out[4..7] for the enemies' mask. Returns out[4] * 16 + out[5] (no caller reads it). The name is a guess. */
+    static uint32_t TallyBlocks(uint32_t player, int32_t x, int32_t y, uint32_t *out);
 
     uint32_t vptr;          /* +0x00: the vtable 0x5F7060 */
     uint8_t *player;        /* +0x04: the constructor's argument, an object with the player index at +0xC (no class yet) */
@@ -126,5 +130,6 @@ uint32_t CC_THISCALL S4R_CAISectorAI_TakeNode(game::ai::sectors::CAISectorAI *se
 void CC_THISCALL S4R_CAISectorAI_AssignToNode(game::ai::sectors::CAISectorAI *self, void *node, uint32_t pos, uint32_t kind, int32_t count); /* 0x510D90 (thiscall, ret 0x10) */
 bool CC_THISCALL S4R_CAISectorAI_FindAssignPosition(game::ai::sectors::CAISectorAI *self, uint32_t *x, uint32_t *y, uint32_t a3, uint32_t a4); /* 0x511B50 (thiscall, ret 0x10) */
 game::ai::entities::CAIEntityInfoEx *CC_THISCALL S4R_CAISectorAI_FillDefenceRecord(game::ai::sectors::CAISectorAI *self, uint32_t id, uint32_t *out); /* 0x510800 (thiscall, ret 8) */
+uint32_t CC_CDECL S4R_CAISectorAI_TallyBlocks(uint32_t player, int32_t x, int32_t y, uint32_t *out); /* 0x5090F0 (cdecl) */
 
 #endif

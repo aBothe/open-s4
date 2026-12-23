@@ -1121,6 +1121,157 @@ bool CTradingBuildingRole::AssignIdlePilesForIndex(game::simulation::CBuilding *
     return taken;
 }
 
+/* 0x442160 (thiscall, two arguments: the index, the mask; ret 8). See the header. */
+int32_t CTradingBuildingRole::SetTable1D6Bits(int32_t index, int32_t mask)
+{
+    if (index >= 0 && index <= 0x2B)
+        table1D6[index] = static_cast<int8_t>(table1D6[index] | static_cast<uint8_t>(mask));
+    return index;
+}
+
+/* 0x4413A0 (thiscall, one argument: the index; ret 4). See the header. */
+int32_t CTradingBuildingRole::CountBusyPilesForIndex(int32_t index)
+{
+    int32_t count = 0;
+    for (int32_t i = 0; i < static_cast<int8_t>(footprint->tradePileCount); ++i) {
+        game::simulation::CPile *pile = static_cast<game::simulation::CPile *>(TradingObjectAt(pileIds[i]));
+        if (pile != nullptr && static_cast<uint8_t>(pile->kind) != 0x10)
+            pile = nullptr;
+        /* the role (+0x58) is read first; a null pile reads address 0x58, as the original does */
+        game::roles::piles::CTradePileRole *const tradeRole = reinterpret_cast<game::roles::piles::CTradePileRole *>(pile->role);
+        if (tradeRole->State() != 1 && tradeRole->State() != 3)
+            continue;
+        if (reinterpret_cast<int32_t (CC_THISCALL *)(void *)>(VFUNC(pile, 15))(pile) == index)
+            ++count;
+    }
+    return count;
+}
+
+/* 0x43DA60 (thiscall, two arguments: the building, the index; ret 8; answers al). See the header. */
+bool CTradingBuildingRole::AssignPilesForTable180(game::simulation::CBuilding *building, int32_t index)
+{
+    (void)building;
+    if (index < 0 || index >= 0x2B)
+        return false;
+    if (table180[index] == 0)
+        return false;
+    /* 0x43DEE0: its result is not used here */
+    (void)S4R_SumMatchedSlots43DEE0(this, index);
+    const int32_t countPiles = CountPilesForIndex(index, 0);
+    const int32_t sumCounters = SumCountersForIndex(index, 0);
+    int32_t remaining = static_cast<int8_t>(table180[index]) - sumCounters - countPiles;
+    if (remaining <= 0)
+        return false;
+
+    const auto pileAt = [this](int32_t i) {
+        game::simulation::CPile *pile = static_cast<game::simulation::CPile *>(TradingObjectAt(pileIds[i]));
+        if (pile != nullptr && static_cast<uint8_t>(pile->kind) != 0x10)
+            pile = nullptr;
+        return pile;
+    };
+    const auto slot10 = [](game::simulation::CPile *pile) {
+        return static_cast<int32_t>(reinterpret_cast<uint32_t (CC_THISCALL *)(void *)>(VFUNC(pile, 10))(pile));
+    };
+    const auto slot15 = [](game::simulation::CPile *pile) {
+        return static_cast<int32_t>(reinterpret_cast<uint32_t (CC_THISCALL *)(void *)>(VFUNC(pile, 15))(pile));
+    };
+
+    /* first: the piles of State 2 that hold the index */
+    for (int32_t i = 0; i < static_cast<int8_t>(footprint->tradePileCount); ++i) {
+        game::simulation::CPile *const pile = pileAt(i);
+        game::roles::piles::CTradePileRole *const tradeRole = reinterpret_cast<game::roles::piles::CTradePileRole *>(pile->role);
+        if (tradeRole->State() != 2)
+            continue;
+        if (slot15(pile) != index)
+            continue;
+        (void)pile->CellIndex();    /* 0x472930: the result is not used */
+        if (slot10(pile) == 0)
+            continue;
+        if (TestTable1D6(index, 2) & 0xFF)
+            tradeRole->SetState(1);
+        if (TestTable1D6(index, 8) & 0xFF)
+            tradeRole->SetState(3);
+        int32_t amount = slot10(pile);
+        amount = amount < remaining ? slot10(pile) : remaining;    /* slot 10 is asked again */
+        const uint8_t left = table180[index];
+        if (left != 100) {
+            remaining -= amount;
+            table180[index] = static_cast<uint8_t>(left - static_cast<uint8_t>(amount));
+        }
+        pile->RegisterForLogicUpdate(1);
+        if (TestTable1D6(index, 2) & 0xFF) {
+            if (CountBusyPilesForIndex(index) >= 3)
+                return true;
+            if (table180[index] == 0)
+                return true;
+        }
+    }
+    if (remaining == 0)
+        return true;
+    if ((TestTable1D6(index, 2) & 0xFF) && CountBusyPilesForIndex(index) >= 3)
+        return false;
+
+    /* second: the piles already at State 1 or 3 that have room */
+    for (int32_t i = 0; i < static_cast<int8_t>(footprint->tradePileCount); ++i) {
+        game::simulation::CPile *const pile = pileAt(i);
+        game::roles::piles::CTradePileRole *const tradeRole = reinterpret_cast<game::roles::piles::CTradePileRole *>(pile->role);
+        if (tradeRole->State() != 1 && tradeRole->State() != 3)
+            continue;
+        if (slot15(pile) != index)
+            continue;
+        const int32_t byte47 = pile->byte47;
+        int32_t room = 8 - byte47;
+        room -= slot10(pile);
+        room -= static_cast<int32_t>(tradeRole->Counter());
+        const int32_t take = remaining < room ? remaining : room;
+        if (take == 0)
+            continue;
+        const uint32_t counter = tradeRole->Counter();
+        tradeRole->SetCounter(counter + static_cast<uint32_t>(take));
+        pile->RegisterForLogicUpdate(1);
+        remaining -= take;
+    }
+    if (remaining == 0)
+        return true;
+    if ((TestTable1D6(index, 2) & 0xFF) && CountBusyPilesForIndex(index) >= 3)
+        return false;
+
+    /* third: the idle piles whose cell's sector links the index */
+    bool taken = false;
+    for (int32_t i = 0; i < static_cast<int8_t>(footprint->tradePileCount); ++i) {
+        game::simulation::CPile *const pile = pileAt(i);
+        game::roles::piles::CTradePileRole *const tradeRole = reinterpret_cast<game::roles::piles::CTradePileRole *>(pile->role);
+        if (tradeRole->State() != 0)
+            continue;
+        const uint32_t cell = static_cast<uint32_t>(pile->CellIndex());
+        const uint16_t cellWord = game::map::Landscape::Get().TileIds()[cell];
+        const uint32_t sectorIndex = reinterpret_cast<const uint32_t *>(0x009040FCu)[5u * cellWord] >> 16;
+        game::ecosector::CEcoSector *const sector = reinterpret_cast<game::ecosector::CEcoSector *const *>(0x007798A4u)[sectorIndex];
+        if (S4R_AINode_KindLink(sector, static_cast<uint32_t>(index)) == 0)
+            continue;
+        const int32_t byte47 = pile->byte47;
+        int32_t room = 8 - byte47;
+        room -= slot10(pile);
+        room -= static_cast<int32_t>(tradeRole->Counter());
+        const int32_t take = remaining < room ? remaining : room;
+        if (take == 0)
+            continue;
+        pile->pileKind = static_cast<uint8_t>(index);
+        tradeRole->SetState((TestTable1D6(index, 2) & 0xFF) ? 1 : 3);
+        const uint32_t counter = tradeRole->Counter();
+        tradeRole->SetCounter(counter + static_cast<uint32_t>(take));
+        pile->RegisterForLogicUpdate(1);
+        taken = true;
+        if (table180[index] != 100)
+            remaining -= take;
+        if (CountBusyPilesForIndex(index) >= 3)
+            return true;
+        if (table180[index] == 0)
+            return true;
+    }
+    return taken;
+}
+
 /* 0x43EA00 (thiscall, no arguments; ret 0; not virtual; answers al). See the header. The carriers: the ship of field278 (kind 2 or 4; the
    IsLoadFull (0x468710) of the ship answers true: 1), the donkey of field284 (kind 1; its task at +0x64; IsLoadFull (0x448CB0) of the task
    answers true: 1) or the cart of field290 (kind 2 or 4; AllGoodsSlotsFull: 1; a missing cart clears field290 and flag294 and answers 0).
@@ -1573,8 +1724,8 @@ uint32_t CTradingBuildingRole::SweepTargetsForBuilding(game::simulation::CBuildi
     for (int32_t index = 0; index < 0x2B; ++index) {
         if (table1D6[index] == 0)
             continue;
-        /* 0x43DA60 (thiscall, two arguments: the building, the index; ret 8; not rebuilt) */
-        ((void (CC_THISCALL *)(void *, game::simulation::CBuilding *, int32_t))0x0043DA60)(this, building, index);
+        /* 0x43DA60 (its answer is not used here) */
+        AssignPilesForTable180(building, index);
         /* 0x441F00 (AssignIdlePilesForIndex; its answer is not used here) */
         AssignIdlePilesForIndex(building, index);
         if (word17C == 0)
@@ -1654,8 +1805,8 @@ void CTradingBuildingRole::UpdateShortfallForIndex(uint32_t index)
     if (sum < limit) {
         const int32_t diff = ((int32_t(CC_THISCALL *)(void *))0x00441E90)(this) - sum;
         table201[i] = static_cast<uint8_t>(diff);
-        /* 0x442160 (thiscall, index and mask; ret 8): table1D6[index] |= mask, not rebuilt; the mask is 8 */
-        ((void(CC_THISCALL *)(void *, int32_t, int32_t))0x00442160)(this, i, 8);
+        /* 0x442160: table1D6[index] |= 8 */
+        SetTable1D6Bits(i, 8);
         table22C[i] = static_cast<uint8_t>(table22C[i] + diff);
     }
 }
@@ -2446,8 +2597,8 @@ void CTradingBuildingRole::SetWord17C(uint32_t value)
 }
 
 /* 0x43D3A0 (thiscall, two stack arguments: the index, the signed delta; ret 8; not virtual). 0x43CEE0 (thiscall, one argument: the index;
-   ret 4) is not rebuilt. 0x442160 (index, mask 2) is inlined as table1D6 |= 2 with 0x442160's bounds 0..0x2B; the index 0x2B writes past
-   the 43-byte table, as the original does. The owner is read without a null check, as the original reads it. */
+   ret 4) is not rebuilt. 0x442160 is SetTable1D6Bits (bounds 0..0x2B; the index 0x2B writes past the 43-byte table, as the
+   original does). The owner is read without a null check, as the original reads it. */
 void CTradingBuildingRole::AddToTable180(uint32_t index, int32_t delta)
 {
     const int32_t i = static_cast<int32_t>(index);
@@ -2465,8 +2616,7 @@ void CTradingBuildingRole::AddToTable180(uint32_t index, int32_t delta)
         return;
     }
     if (delta == 100) {
-        if (i >= 0 && i <= 0x2B)
-            table1D6[i] = static_cast<int8_t>(table1D6[i] | 2);
+        SetTable1D6Bits(i, 2);    /* 0x442160 */
         table180[i] = 100;
         table1AB[i] = 100;
         return;
@@ -2487,8 +2637,7 @@ void CTradingBuildingRole::AddToTable180(uint32_t index, int32_t delta)
             ClearPileCounters(i);
         return;
     }
-    if (i >= 0 && i <= 0x2B)
-        table1D6[i] = static_cast<int8_t>(table1D6[i] | 2);
+    SetTable1D6Bits(i, 2);    /* 0x442160 */
     const int32_t sum = static_cast<int8_t>(table180[i]) + delta;
     if (sum > 100) {
         table180[i] = 100;
@@ -3499,6 +3648,30 @@ CC_THISCALL void S4R_CTradingBuildingRole_RefreshIfUnmatched(game::roles::buildi
 {
     self->RefreshIfUnmatched();
     S4R_NO_TAIL_JUMP();
+}
+
+/* 0x442160 (thiscall, two arguments: the index, the mask; ret 8) */
+CC_THISCALL int32_t S4R_CTradingBuildingRole_SetTable1D6Bits(game::roles::buildings::CTradingBuildingRole *self, int32_t index, int32_t mask)
+{
+    const int32_t r = self->SetTable1D6Bits(index, mask);
+    S4R_NO_TAIL_JUMP();
+    return r;
+}
+
+/* 0x4413A0 (thiscall, one argument: the index; ret 4) */
+CC_THISCALL int32_t S4R_CTradingBuildingRole_CountBusyPilesForIndex(game::roles::buildings::CTradingBuildingRole *self, int32_t index)
+{
+    const int32_t r = self->CountBusyPilesForIndex(index);
+    S4R_NO_TAIL_JUMP();
+    return r;
+}
+
+/* 0x43DA60 (thiscall, two arguments: the building, the index; ret 8; answers al) */
+CC_THISCALL uint8_t S4R_CTradingBuildingRole_AssignPilesForTable180(game::roles::buildings::CTradingBuildingRole *self, game::simulation::CBuilding *building, int32_t index)
+{
+    const uint8_t r = self->AssignPilesForTable180(building, index) ? 1 : 0;
+    S4R_NO_TAIL_JUMP();
+    return r;
 }
 
 /* 0x43E160 (thiscall, two arguments: the index, the flag; ret 8) */

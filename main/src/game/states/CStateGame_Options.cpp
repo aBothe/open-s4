@@ -3,7 +3,7 @@
  * @brief CStateGame: the in-game options (`SGameOptions` at +0xE4, `SPlayerOption`)
  * @details
  *   FillOptions (0x4C66F0), ApplyOptions (0x4C6CE0), ApplySoundOptions (0x4C7230), CheatCommand (0x4C70D0, "!win").
- *   The GUI controller's Refresh (0x561430) stays original. Run at every game start: seed traces identical, and the end
+ *   The GUI controller's Refresh is CGuiEventHandler::Redraw (0x561430). Run at every game start: seed traces identical, and the end
  *   statistic screen works after them. The options panels themselves were not opened.
  */
 
@@ -15,6 +15,7 @@
  * and saves the file after nearly every one; ApplySoundOptions puts the sound settings into effect.
  */
 #include "s4.h"
+#include "CGuiEventHandler.hpp"
 #include "engine/IGuiEngine.hpp"
 #include "resources/CSoundManager.hpp"
 #include "io/CFileSystem.hpp"
@@ -36,7 +37,6 @@ using ::game::states::game::SGameOptions;
 using ::game::states::game::SPlayerOption;
 
 #define g_guiController GAME_VAR(void *, 0x00A32A30)
-#define FUN_00561430_GuiController_Refresh ((void (CC_THISCALL *)(void *, bool))0x00561430)
 
 /* config variables of GAMESETTINGS (the values' addresses; see config/configvars.inc) */
 #define cfg_Screenmode         GAME_VAR(int, 0x007B8D88)
@@ -225,7 +225,7 @@ void CStateGame::ApplyOptions()
     S4R_SaveGameSettings();
     cfg_PopupAllMsgs = o->popupAllMsgs;
     engine::IGuiEngine::Current()->EnableTooltipsExt(o->extendedTooltip != 0);
-    FUN_00561430_GuiController_Refresh(g_guiController, false);
+    static_cast<::CGuiEventHandler *>(g_guiController)->Redraw(0);
     unsigned bits = 0;
     for (int p = 1; p <= ::game::CPlayerManager::NumPlayers(); p++) {
         SPlayerOption &e = o->players[p - 1];

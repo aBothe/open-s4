@@ -103,6 +103,14 @@ public:
     /* 0x49A8A0 (thiscall, two stack arguments: the object id and the kind; ret 8): the id leaves its slot (Remove), the settler's
        role (CSettler::role) gets virtual slot 29 with the kind (its answer is not used), then word22 goes up by one */
     void MoveToSlot(uint32_t id, int32_t kind);
+    /* 0x49B9B0 (thiscall, two stack arguments: the building's id and the kind; ret 8; returns eax, the id of the object sent
+       or 0): sends a settler for the building. Nothing happens for a kind with a nonzero class byte (table 0x72E0B4). The
+       nearest flagged object of the kind's slot leaves it, takes the building's id and gets event 1. Without one, and while
+       the sector has room (Word24(1) - word22 above word20), the object comes from slot 1: with no required pile (the byte at
+       +5 of the record at 0x72E148) it moves to the kind's slot (event 0x16); otherwise it first fetches from the pile of
+       words130 (event 0x17), and without such a pile 0x49BD40 runs for the local player. The name is a guess. */
+    uint32_t SendForBuilding(uint32_t buildingId, int32_t kind);
+
     /* 0x49BF80 (thiscall, no arguments; ret 0): one pass over the five kinds of the table at 0x64FFB0 with the flags at +0x2A4 (see the .cpp) */
     void ProcessPendingKinds();
     /* 0x49A8D0 (thiscall, one stack argument: the object id; ret 4): the counterpart of MoveToSlot. The role of the object (+0x64) gets
@@ -156,7 +164,7 @@ public:
     /* 0x49B780 (thiscall, two stack arguments: the pile's id and the target's id; ret 8; returns al as a bool): false when the two ids are equal or one of them is 0, or when NearestFlagged
        (slot 1, at the pile's position) finds no object. Otherwise the found object leaves its slot (Remove), gets the event 10 (data
        words 0, the pile id, the target id) through its virtual slot 20, the pile (CPile) gets AddEntry (the found id, 1, 2), and the
-       target gets 0x41A950 with the found id (not rebuilt); true. The name is a guess. */
+       target gets 0x41A950 (CPile::AddReserveEntry) with the found id; true. The name is a guess. */
     bool ProduceEntry(uint32_t pileId, uint32_t targetId);
 
     /* 0x49C6E0 (thiscall, two stack arguments: the object id and the kind; ret 8; eax is the new count of the queue): the id, as a word,

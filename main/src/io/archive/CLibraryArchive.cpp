@@ -2,7 +2,7 @@
  * @file CLibraryArchive.cpp
  * @brief io::archive (class CLibraryArchive, guessed name, the archive object at 0xA32D10)
  * @details
- *   the library archive of game.lib and gfx.lib: Mount (0x59CF60) adds a library and reads its table, then calls AddDir, InsertFile and Finish (0x59D470); OpenFile (0x59E010) finds a file and creates its key node; ReadKey (0x59E180) reads a file: a plain file is read from its library at its offset, a packed file is decoded once into its entry (the decoder 0x59DB70 is still original, called from the rebuilt read) and copied from there. Rebuilt and hooked: Mount, AddDir (0x59D820), InsertFile (0x59D940; the library index is the fourth argument, the found-entry flag the fifth), Finish, OpenFile, the lookups FindDir (0x59D780; NULL is the root), the file lookup (0x59DAE0), the key lookup FindOpen (0x59DFE0), the library open OpenLibrary (0x59DD60) with the slot cache (MoveSlotToNewest, 0x59DEC0), and ReadKey. Deviations: with a slot limit and no free slot the original faults, the rebuild returns -1; a slot whose library index is out of range is not closed; a node with a block size (the open's flag, not set by the callers seen) returns -1 where the original reads blocks (block path not rebuilt). SizeKey (0x59E600) is rebuilt too (the unpacked size of a packed file, else the stored size). SplitName (0x59DF30) is rebuilt too. Original: the decoder (0x59DD00 with 0x59E910, 0x5A0CE0; 0x59DB70). Checked: Romans 1 seed traces identical (7 of 7 lines) for the open, the lookups, the library open and the read, and the Romans 1 menu path to the mission. Also rebuilt: CloseKey (0x59E510), SeekKey (0x59E580), MapKey (0x59E6B0), UnmapView (0x59E7F0) and HasFile (0x59E8A0); the library now records its size at open (GetFileSize, used by UnmapView). The seed trace of Romans 1 does not use map or unmap (not checked by it). Still original, the last part of the archive path: the decoder for packed files, 0x59DB70 (entry) and 0x59DD00 (driver, with 0x589230 / 0x589250 / 0x589270 for its object). Mapped so far: the core loop 0x5A0CE0 (literals, length and distance codes, a 64 KB window at [ebx], the table header case at symbol 0x110), the counting step 0x5A00D0, the Shell sort 0x5A0010, the canonical code assignment at the end of 0x5A01F0, the object constructor 0x5A0C10 (table 0x448 bytes at +0x8, window position 0x1000 at +0x4) and its allocation 0x59FFD0 / free 0x5A0000, and the data tables 0x667260 (default 274 entries), 0x667E48 (extra bits and bases), 0x6675C8 / 0x6675CC (9-bit tables). Not confirmed: the bit order of the header (16 unary-coded first codes at 0x5A0E84) and the length and distance code ranges. The compressor-side code (0x5A04F0, 0x5A0620) shares these tables.
+ *   the library archive of game.lib and gfx.lib: Mount (0x59CF60) adds a library and reads its table, then calls AddDir, InsertFile and Finish (0x59D470); OpenFile (0x59E010) finds a file and creates its key node; ReadKey (0x59E180) reads a file: a plain file is read from its library at its offset, a packed file is decoded once into its entry (the per-file read 0x59DB70 is ReadEntry) and copied from there. Rebuilt and hooked: Mount, AddDir (0x59D820), InsertFile (0x59D940; the library index is the fourth argument, the found-entry flag the fifth), Finish, OpenFile, the lookups FindDir (0x59D780; NULL is the root), the file lookup (0x59DAE0), the key lookup FindOpen (0x59DFE0), the library open OpenLibrary (0x59DD60) with the slot cache (MoveSlotToNewest, 0x59DEC0), and ReadKey. Deviations: with a slot limit and no free slot the original faults, the rebuild returns -1; a slot whose library index is out of range is not closed; a node with a block size (the open's flag, not set by the callers seen) returns -1 where the original reads blocks (block path not rebuilt). SizeKey (0x59E600) is rebuilt too (the unpacked size of a packed file, else the stored size). SplitName (0x59DF30) is rebuilt too. The decoder behind ReadEntry is in io/PackedDecoder.cpp. Checked: Romans 1 seed traces identical (7 of 7 lines) for the open, the lookups, the library open and the read, and the Romans 1 menu path to the mission. Also rebuilt: CloseKey (0x59E510), SeekKey (0x59E580), MapKey (0x59E6B0), UnmapView (0x59E7F0) and HasFile (0x59E8A0); the library now records its size at open (GetFileSize, used by UnmapView). The seed trace of Romans 1 does not use map or unmap (not checked by it). Still original, the last part of the archive path: the decoder for packed files, 0x59DB70 (entry) and 0x59DD00 (driver, with 0x589230 / 0x589250 / 0x589270 for its object). Mapped so far: the core loop 0x5A0CE0 (literals, length and distance codes, a 64 KB window at [ebx], the table header case at symbol 0x110), the counting step 0x5A00D0, the Shell sort 0x5A0010, the canonical code assignment at the end of 0x5A01F0, the object constructor 0x5A0C10 (table 0x448 bytes at +0x8, window position 0x1000 at +0x4) and its allocation 0x59FFD0 / free 0x5A0000, and the data tables 0x667260 (default 274 entries), 0x667E48 (extra bits and bases), 0x6675C8 / 0x6675CC (9-bit tables). Not confirmed: the bit order of the header (16 unary-coded first codes at 0x5A0E84) and the length and distance code ranges. The compressor-side code (0x5A04F0, 0x5A0620) shares these tables.
  */
 
 /*
@@ -11,6 +11,10 @@
  */
 #include "s4.h"
 #include "io/archive/CLibraryArchive.hpp"
+#include "io/CMapFile.hpp"      /* S4R_RecordChecksum */
+#include "io/Cipher.hpp"        /* S4R_ArchiveDecrypt */
+#include "io/PackedDecoder.hpp" /* S4R_PackedDecodeDriver */
+#include "util/GameHeap.hpp"
 
 using io::archive::CLibraryArchive;
 
@@ -44,7 +48,6 @@ namespace archive {
 #define LIB_CloseHandle ((int (CC_STDCALL *)(void *))IAT_PTR(0x005C1310))
 #define LIB_ReadFile    ((int (CC_STDCALL *)(void *, void *, uint32_t, uint32_t *, void *))IAT_PTR(0x005C12E8))
 #define LIB_bsearch    ((void *(CC_CDECL *)(const void *, const void *, size_t, size_t, int (CC_CDECL *)(const void *, const void *)))IAT_PTR(0x005C16AC))
-#define FUN_0059DB70_ArchiveDecode ((int (CC_THISCALL *)(CLibraryArchive *, uint32_t, void *, uint32_t, uint32_t))0x0059DB70)
 #define LIB_GetFileSize ((uint32_t (CC_STDCALL *)(void *, uint32_t *))IAT_PTR(0x005C12EC))
 #define LIB_GetLastError ((uint32_t (CC_STDCALL *)(void))IAT_PTR(0x005C12E0))
 #define LIB_CreateMapping ((void *(CC_STDCALL *)(void *, void *, uint32_t, uint32_t, uint32_t, const char *))IAT_PTR(0x005C1334))
@@ -407,7 +410,46 @@ int CLibraryArchive::OpenLibrary(int32_t index)
     return (int)(uint32_t)fh;
 }
 
-/* 0x59e180: a packed file is decoded once into its entry's buffer (the original's decoder, still original), then copied;
+/* 0x59db70 */
+int CLibraryArchive::ReadEntry(uint32_t key, void *dst, uint32_t checksum, uint32_t rawRead)
+{
+    SArchiveOpen *node = FindOpen(key);
+    if (!node)
+        return -1;
+    SArchiveFile *e = node->entry;
+    int lib = OpenLibrary((int32_t)(int16_t)e->index);
+    if (lib == -1)
+        return -1;
+    if (LIB_SetFilePtr((void *)lib, (int32_t)e->offset, 0, 0) == 0xFFFFFFFFu)
+        return -1;
+    uint32_t flags = e->flags;
+    if (rawRead & 1)
+        flags = 0;
+    uint32_t got = key; /* the original reuses the key's stack slot for the count */
+    if (flags & 1) {
+        uint8_t *packed = util::NewBytes<uint8_t>(e->stored);
+        LIB_ReadFile((void *)lib, packed, e->stored, &got, 0);
+        if (e->stored != got) {
+            util::Free(packed);
+            return -1;
+        }
+        if (S4R_RecordChecksum(packed, e->stored) != checksum) {
+            util::Free(packed);
+            return -1;
+        }
+        unsigned r = S4R_PackedDecodeDriver((uint8_t *)dst, e->unpacked, packed, got, (flags & 2) ? 1 : 0);
+        util::Free(packed);
+        if (r == 0)
+            return -1;
+        return (int)r;
+    }
+    LIB_ReadFile((void *)lib, dst, e->stored, &got, 0);
+    if (flags & 2)
+        S4R_ArchiveDecrypt(dst, (int)e->stored);
+    return (int)got;
+}
+
+/* 0x59e180: a packed file is decoded once into its entry's buffer (ReadEntry), then copied;
  * a plain file is read from its library at its offset. A node with a block size (the open's flag, never set by the
  * callers seen) is not rebuilt: it returns -1. */
 int CLibraryArchive::ReadKey(uint32_t key, void *dst, uint32_t size)
@@ -427,7 +469,7 @@ int CLibraryArchive::ReadKey(uint32_t key, void *dst, uint32_t size)
             return -1;
         if (!e->reserved) {
             e->reserved = (uint32_t)::operator new(e->unpacked);
-            if (FUN_0059DB70_ArchiveDecode(this, key, (void *)e->reserved, e->extra, 0) == -1)
+            if (ReadEntry(key, (void *)e->reserved, e->extra, 0) == -1)
                 return -1;
         }
         uint8_t *src = (uint8_t *)e->reserved + node->position;
@@ -668,6 +710,12 @@ void CC_THISCALL S4R_CLibraryArchive_Finish(CLibraryArchive *self) { self->Finis
 int CC_THISCALL S4R_CLibraryArchive_OpenLibrary(CLibraryArchive *self, int32_t index) { return self->OpenLibrary(index); }
 int CC_THISCALL S4R_CLibraryArchive_ReadKey(CLibraryArchive *self, uint32_t key, void *dst, uint32_t size) { return self->ReadKey(key, dst, size); }
 int CC_THISCALL S4R_CLibraryArchive_SizeKey(CLibraryArchive *self, uint32_t key) { return self->SizeKey(key); }
+int CC_THISCALL S4R_CLibraryArchive_ReadEntry(CLibraryArchive *self, uint32_t key, void *dst, uint32_t checksum, uint32_t rawRead)
+{
+    int r = self->ReadEntry(key, dst, checksum, rawRead);
+    S4R_NO_TAIL_JUMP();
+    return r;
+}
 void CC_THISCALL S4R_CLibraryArchive_CloseKey(CLibraryArchive *self, uint32_t key) { self->CloseKey(key); }
 int CC_THISCALL S4R_CLibraryArchive_SeekKey(CLibraryArchive *self, uint32_t key, int32_t offset, int32_t whence) { return self->SeekKey(key, offset, whence); }
 uint8_t *CC_THISCALL S4R_CLibraryArchive_MapKey(CLibraryArchive *self, uint32_t key) { return self->MapKey(key); }

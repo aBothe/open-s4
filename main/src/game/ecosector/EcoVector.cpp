@@ -10,6 +10,7 @@
 #include "s4.h"
 #include "game/ecosector/EcoVector.hpp"
 #include "msvc6_deque.h"
+#include "game/ecosector/QueueInsertIterator.hpp"
 
 namespace game::ecosector {
 
@@ -18,6 +19,20 @@ namespace {
 inline uint8_t &ByteAt(uintptr_t address)
 {
     return *reinterpret_cast<uint8_t *>(address);
+}
+
+using Queue = msvc6::DequeRecord<uint16_t>;
+using QueueIterator = msvc6::DequeIterator<uint16_t>;
+
+inline Queue *QueueAt(uintptr_t address)
+{
+    return reinterpret_cast<Queue *>(address);
+}
+
+/* the deque copy constructor (0x478290, cdecl; nothing when the destination is null) */
+inline void CopyConstructQueue(uint32_t destination, uint32_t source)
+{
+    ((void(CC_CDECL *)(uint32_t, uint32_t))0x00478290)(destination, source);
 }
 
 } /* namespace */
@@ -164,3 +179,4 @@ void CC_THISCALL S4R_EcoVector_DestroyQueueRecords(game::ecosector::EcoVector *s
     self->DestroyQueueRecords();
     S4R_NO_TAIL_JUMP();
 }
+

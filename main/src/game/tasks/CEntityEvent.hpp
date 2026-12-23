@@ -7,7 +7,7 @@
 
 #include "msvc6.h"
 
-namespace msvc6 { class OStream; }
+namespace msvc6 { class OStream; template <class T> struct Vector; }
 
 namespace game::tasks {
 
@@ -31,6 +31,11 @@ struct CEntityEvent {
     /* 0x472B90 (thiscall, one argument: the stream; ret 4; virtual slot 1 of 0x5C2524): the debug dump. The stamp of the base
        record (0x408740, called by address), then ' ' 1 ' ', then the ints event, type, data0, data1 and data2, each as ' ' value ' '. */
     void Dump(msvc6::OStream &os);
+
+    /* 0x471430 (thiscall on the VC6 vector of events, three stack arguments: the position, the count, the value; ret 0xC):
+       the fill insert of VC6 for CEntityEvent. New elements are copy-constructed (0x471830: the vtable 0x5C2524 and the
+       fields +4..+0x14), moved and filled elements are assigned (0x471870: the fields only). No caller reads eax. */
+    static void InsertN(msvc6::Vector<CEntityEvent> &list, CEntityEvent *pos, unsigned count, const CEntityEvent *value);
 };
 
 static_assert(sizeof(CEntityEvent) == 0x18, "CEntityEvent is 0x18 bytes");
@@ -43,5 +48,7 @@ game::tasks::CEntityEvent *CC_THISCALL S4R_CEntityEvent_DeletingDestructor(game:
 void CC_THISCALL S4R_CEntityEvent_SetVtableOnly(game::tasks::CEntityEvent *self);
 
 void CC_THISCALL S4R_CEntityEvent_Dump(game::tasks::CEntityEvent *self, void *stream); /* 0x472B90 (thiscall, ret 4) */
+
+/* 0x471430 (thiscall: the vector in ecx; ret 0xC) */
 
 #endif

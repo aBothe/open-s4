@@ -32,6 +32,10 @@ bool RingFindsRecordLow(uint32_t *x, uint32_t *y, uint32_t value, uint32_t range
    meaning is what the callers test: 0 is the cell owned by the player, 1 a player's cell found nearby, the caller
    accepts >= 0). The cell index is y * W + x with W at 0x6829A8. */
 int32_t PlayerCellCheck(uint32_t player, uint32_t x, uint32_t y);
+/* 0x5093F0 (cdecl, three stack arguments: the x and y pointers and the ring index; plain ret): the free cells of the start's
+   sector on the ring. Returns 1 and moves (*x, *y) to such a cell with a neighbour that has flag bit 2; else -1 and moves it
+   to the first such cell; 0 (nothing written) when the start is off the map, in no sector, or the ring has no such cell. */
+int32_t FindSectorCell(uint32_t *x, uint32_t *y, uint32_t range);
 }
 
 /* hook entry points (cdecl; the rebuilt code of AIMapCells.cpp) */
@@ -47,6 +51,7 @@ int32_t CC_CDECL S4R_AIMapCell_CandidateSearch_51D1E0(int32_t x, int32_t y, int3
 int32_t CC_CDECL S4R_AIMapCell_Search_51CAE0(int32_t x, int32_t y, int32_t radius, uint32_t kindMask, uint32_t flagMask); /* 0x51CAE0 (cdecl, five arguments) */
 uint8_t CC_CDECL S4R_AIMapCell_EnemyInArea_51CDB0(int32_t x, int32_t y, int32_t radius, uint32_t flagArg, int32_t player); /* 0x51CDB0 (cdecl, five arguments, ret 0; the result is al) */
 int32_t CC_CDECL S4R_AIMapCell_FindUnflaggedOffset_509370(int32_t *x, int32_t *y); /* 0x509370 (cdecl, two pointer arguments) */
+int32_t CC_CDECL S4R_AIMapCell_FindSectorCell_5093F0(uint32_t *x, uint32_t *y, uint32_t range); /* 0x5093F0 (cdecl, plain ret) */
 int32_t CC_CDECL S4R_AIMapCell_NearestKind_508D50(int32_t kind, int32_t x0, int32_t y0, uint32_t ring); /* 0x508D50 (cdecl, four arguments, plain ret) */
 uint8_t CC_CDECL S4R_AIMapCell_RingFindsRecordLow_508C90(uint32_t *x, uint32_t *y, uint32_t value, uint32_t range); /* 0x508C90 (cdecl, four arguments, ret 0) */
 

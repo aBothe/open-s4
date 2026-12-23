@@ -67,14 +67,14 @@ int CGameHost::Tick2() { return stacks->Tick2(); } /* 0x57A2D0 */
    - the stacks must answer 0x57E180 (channel 0) true; else BBSupportDbgReport (the GameHost.cpp line 0xBCA) and an int3 when
      it answers 1; false.
    - with commit: 0x57E110 (stacks), tick658 and tick654 go up by one, unk40 = 0. True.
-   The EH frame of 0x579750 is in that function; it is called as is. */
+   */
 bool CGameHost::TickReady(bool commit)
 {
     if (!stacks)
         return false;
-    /* the blocked branch of the listing (0x57966C): the 0x579DE0 call, then the counter and the flag */
+    /* the blocked branch of the listing (0x57966C): the FlushEventQueue (0x579DE0) call, then the counter and the flag */
     auto blocked = [this]() {
-        ((void (CC_THISCALL *)(void *))0x00579DE0)(this);
+        FlushEventQueue();
         stacks->tick654++;
         unk40 = 0;
         return false;
@@ -89,7 +89,7 @@ bool CGameHost::TickReady(bool commit)
     if ((GAME_VAR(uint32_t, 0x0066480C) & static_cast<uint32_t>(stacks->tick658)) && deliverAsync) {
         uint32_t mask = 0;
         if (!stacks->CheckTick(Tick2() + 1, &mask)) {
-            ((void (CC_THISCALL *)(void *, int))0x00579750)(this, static_cast<int>(mask));
+            WaitForPlayers(mask);
             return false;
         }
     }

@@ -7,7 +7,7 @@
  *   "Sizes mismatch." check, refill and debug mark; the debug unmark). The scalar deleting destructors of the tree, stone, plant,
  *   mushroom, hive and shadow herb objects call `FreeBlock`.
  *   The cell functions `SetCellMarks` (0x40FC10), `RemoveAt` (0x40E9A0, the mushroom farmer) and `ReadKindRecord` (0x40EAE0) are
- *   ported here; `UpdateCell` (0x40FCC0, the landscape tick) is still called by its address (names are guesses). The gardener, mushroom farmer, landscape
+ *   ported here, as is `UpdateCell` (0x40FCC0, the landscape tick), in its own file (names are guesses). The gardener, mushroom farmer, landscape
  *   tick and the deco save write read the object only through `CDecoObjects::Instance()`.
  *   Checked: checkrets 0 mismatches; seed traces on Romans 1 and the dark test map identical with the two hooks skipped and with the
  *   baselines (`AllocBlock` ran 239 times on Romans 1); a random map exits normally. Not reached: `FreeBlock`, the three cell
@@ -84,15 +84,13 @@ void CC_THISCALL S4R_CDecoObjects_EnsureObjectInfoLoaded(game::simulation::CDeco
     S4R_NO_TAIL_JUMP();
 }
 
-/* 0x40E8D0 (thiscall on this, five arguments x, y, value, a4, a5; ret 0x14; not virtual). Two calls, both not rebuilt and both
-   on this (ecx): first 0x40EFD0 with the five arguments and two zeros (seven stack arguments, ret 0x1C; it uses a C++ EH frame,
-   which is not in this code), then 0x40EB20 with (x, y, value, 0) (ret 0x10). The result is the eax of the first call: the
+/* 0x40E8D0 (thiscall on this, five arguments x, y, value, a4, a5; ret 0x14; not virtual). Two calls, both on this (ecx): first
+   CreateObject (0x40EFD0) with the five arguments and two zeros, then 0x40EB20 with (x, y, value, 0) (ret 0x10). The result is the eax of the first call: the
    original stores it in the fifth argument's slot and reads it back after the second call. */
 uint32_t game::simulation::CDecoObjects::MarkCell(int x, int y, int value, int a4, int a5)
 {
-    /* 0x0040EFD0 (thiscall, seven stack arguments: x, y, value, a4, a5, 0, 0; ret 0x1C; not rebuilt) */
-    const uint32_t result = reinterpret_cast<uint32_t (CC_THISCALL *)(CDecoObjects *, int, int, int, int, int, int, int)>(0x0040EFD0)(
-        this, x, y, value, a4, a5, 0, 0);
+    /* 0x40EFD0 */
+    const uint32_t result = static_cast<uint32_t>(CreateObject(x, y, value, a4, a5, 0, nullptr));
     /* 0x0040EB20: MarkKindCells (x, y, value, 0) */
     MarkKindCells(x, y, static_cast<uint32_t>(value), 0);
     return result;
@@ -126,12 +124,11 @@ void CC_THISCALL S4R_CDecoObjects_RemoveObject(game::simulation::CDecoObjects *s
     S4R_NO_TAIL_JUMP();
 }
 
-/* 0x40E9A0 (thiscall, five arguments: x, y, old, arg4, arg5; ret 0x14): calls 0x40EFD0 (thiscall, x, y, old, arg4, arg5, 0, 0;
-   ret 0x1C, not rebuilt; it has a C++ EH frame, which is not in this code) and returns its eax. */
+/* 0x40E9A0 (thiscall, five arguments: x, y, old, arg4, arg5; ret 0x14): CreateObject (0x40EFD0) with x, y, old, arg4, arg5, 0, 0;
+   returns its eax. */
 int game::simulation::CDecoObjects::RemoveAt(int x, int y, uint32_t old, int arg4, int arg5)
 {
-    return reinterpret_cast<int (CC_THISCALL *)(CDecoObjects *, int, int, uint32_t, int, int, int, int)>(0x0040EFD0)(
-        this, x, y, old, arg4, arg5, 0, 0);
+    return CreateObject(x, y, static_cast<int>(old), arg4, arg5, 0, nullptr);
 }
 
 int32_t CC_THISCALL S4R_CDecoObjects_RemoveAt(game::simulation::CDecoObjects *self, int x, int y, uint32_t old, int arg4, int arg5)

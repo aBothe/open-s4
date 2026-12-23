@@ -3,7 +3,7 @@
  * @brief CBuilding (namespace game::simulation, a subtype of ObjectBase; vtable 0x5C464C; replaces the older guess `Building.hpp`, the RTTI name is CBuilding and the size 0x68)
  * @details
  *   `src/game/objects/CBuilding.cpp` (with `CBuilding.hpp`)
- *   the creation constructor 0x41EBB0 (seven arguments; base ObjectBase::Construct, vtable, the allocator bytes of the event vector and the list (MSVC6 std::vector and the ObjectIdList), from the id's low byte, the footprint from the table at 0x68CFB0, the trace line through 0x41EDD0, the position, the owner's byte, the state, the registration 0x526010, the role's slot 6), the load constructor 0x41EFF0 (base load 0x4709C0 and list load 0x47A340 by address, version 1, three ints, a ushort, the type, the role from the factory 0x425A40, the owned flag, the after-load step 0x41F880), the destructor body 0x41EE60 (the list erased through 0x420500, the owned role's slot 2, the event vector, ObjectBase::Destruct) and the scalar deleting destructor 0x41EDF0 (slot 2; the block goes to the building pool). Still original: the after-load step 0x41F880, the helpers 0x420490, 0x4204B0, 0x420500, 0x4709C0, 0x47A340, the role factory 0x425A40, the type tests 0x426310, 0x426340, 0x4262E0, the registration 0x526010, the trace ring's next entry 0x41EDD0, and the creator 0x424750 and loader caller 0x409D40 (the callers of the object's constructors). Checked: build, checkrets (1154 hooks, 0 mismatches), Romans 1 seed trace identical with the six hooks left out (7 of 7 lines), and a mutant (position + 1 in the constructor) changes all 7 trace lines, so the seed sees the constructor's output. Hit log in Romans 1: the constructor and the scalar deleting destructor 19 times each. Save and load: `savetest.ps1 -Name saveR`, then `loadtest.ps1 -Save saveR`: the load constructor ran 19 times (hit log), no exception lines, the loaded mission shows its buildings and settlers (`load-game.png`). Not reached: the destructor's own thunk (the scalar deleting destructor calls it directly in C++, so its path is covered through slot 2 only). The role question is in CBuilding.hpp and docs/open-points.md.
+ *   the creation constructor 0x41EBB0 (seven arguments; base ObjectBase::Construct, vtable, the allocator bytes of the event vector and the list (MSVC6 std::vector and the ObjectIdList), from the id's low byte, the footprint from the table at 0x68CFB0, the trace line through 0x41EDD0, the position, the owner's byte, the state, the registration 0x526010, the role's slot 6), the load constructor 0x41EFF0 (base load 0x4709C0 by address and list load ObjectIdList::Load 0x47A340, version 1, three ints, a ushort, the type, the role from the factory 0x425A40, the owned flag, the after-load step 0x41F880), the destructor body 0x41EE60 (the list erased through 0x420500, the owned role's slot 2, the event vector, ObjectBase::Destruct) and the scalar deleting destructor 0x41EDF0 (slot 2; the block goes to the building pool). Still original: the after-load step 0x41F880, the helpers 0x420490, 0x4204B0, 0x420500, 0x4709C0, the role factory 0x425A40, the type tests 0x426310, 0x426340, 0x4262E0, the registration 0x526010, the trace ring's next entry 0x41EDD0, and the creator 0x424750 and loader caller 0x409D40 (the callers of the object's constructors). Checked: build, checkrets (1154 hooks, 0 mismatches), Romans 1 seed trace identical with the six hooks left out (7 of 7 lines), and a mutant (position + 1 in the constructor) changes all 7 trace lines, so the seed sees the constructor's output. Hit log in Romans 1: the constructor and the scalar deleting destructor 19 times each. Save and load: `savetest.ps1 -Name saveR`, then `loadtest.ps1 -Save saveR`: the load constructor ran 19 times (hit log), no exception lines, the loaded mission shows its buildings and settlers (`load-game.png`). Not reached: the destructor's own thunk (the scalar deleting destructor calls it directly in C++, so its path is covered through slot 2 only). The role question is in CBuilding.hpp and docs/open-points.md.
  */
 
 /*
@@ -60,8 +60,6 @@ namespace game::simulation {
 #define BUILDING_TABLE_BASE   0x0068CFB0               /* the footprint table: 0x350-byte records by (type, low nibble of playerAndRace) */
 
 /* The calls to the original helpers, each with its original address and convention (the base load is in EntityConstants.hpp). */
-/* 0x47A340 (thiscall, one argument: the stream; ret 4): the load of the list at +0x5C */
-#define CALL_LIST_LOAD(list, stream)      ((void (CC_THISCALL *)(void *, void *))0x0047A340)((list), (stream))
 /* 0x4204B0 (thiscall, one argument: a reference to a byte; ret 4): the list (std::list) at +0x5C: the allocator byte, a self-linked head node, size 0 */
 #define CALL_LIST_INIT(list, ref)         ((void (CC_THISCALL *)(void *, const void *))0x004204B0)((list), (ref))
 /* 0x420500 (thiscall, two arguments: the out pointer, the node; ret 8): erases one node of the list (the next pointer goes to out) */
@@ -155,7 +153,7 @@ CBuilding *CBuilding::ConstructForLoad(msvc6::IStream &stream)
     reinterpret_cast<game::simulation::IAnimatedEntity *>(this)->LoadBase(&stream);
     roleOwned = 0;
     role = 0;
-    CALL_LIST_LOAD(&objects, &stream);
+    objects.Load(stream);
     vtbl = CBUILDING_VTBL;
 
     unsigned version = 0;
@@ -999,12 +997,13 @@ void game::simulation::CBuilding::RecordOnScreenValue()
     capacityEnd = fresh + newCount * 2u;
 }
 
-/* the element copy of the original's copy-construct 0x471830 (dst, src): the vtable 0x5C2224 and the payload +4..+0x14 */
+/* the element copy of the original's copy-construct 0x471830 (dst, src): the payload +4..+0x14 and the vtable 0x5C2524
+   (the original stores 0x5C2224 first and overwrites it) */
 static void CopyEventRecord(game::tasks::CEntityEvent *dst, const game::tasks::CEntityEvent *src)
 {
     uint32_t *d = reinterpret_cast<uint32_t *>(dst);
     const uint32_t *s = reinterpret_cast<const uint32_t *>(src);
-    d[0] = 0x005C2224u;
+    d[0] = 0x005C2524u;
     d[1] = s[1];
     d[2] = s[2];
     d[3] = s[3];

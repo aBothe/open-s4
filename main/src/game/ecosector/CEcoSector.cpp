@@ -21,6 +21,8 @@
 #include "game/roles/ISettlerRole.hpp"
 #include "game/map/HexDistance.hpp"
 #include "game/tasks/CEntityEvent.hpp"
+#include "game/CPlayerManager.hpp"
+#include "game/CTextMsgHandler.hpp"
 
 using game::simulation::ObjectFlags;
 
@@ -635,7 +637,7 @@ void CC_THISCALL S4R_CEcoSector_ProducePile49D980(game::ecosector::CEcoSector *s
 
 /* 0x49B780 (thiscall, two stack arguments: the pile's id (a1) and the target's id (a2); ret 8; bool in al). The original's EH frame
    (handler 0x5B5F48, FuncInfo 0x612CC8 with no try block) is not reproduced: its unwind action only covers the event record, which
-   has no destructor. 0x41A950 (the target's list append, thiscall, one argument, ret 4) is still called by address. */
+   has no destructor. 0x41A950 (the target's list append) is CPile::AddReserveEntry. */
 bool game::ecosector::CEcoSector::ProduceEntry(uint32_t pileId, uint32_t targetId)
 {
     if (pileId == targetId || pileId == 0 || targetId == 0)
@@ -660,7 +662,7 @@ bool game::ecosector::CEcoSector::ProduceEntry(uint32_t pileId, uint32_t targetI
     ((void (CC_THISCALL *)(void *, void *))VFUNC(target, 20))(target, &event);
 
     static_cast<game::simulation::CPile *>(pileObj)->AddEntry(static_cast<int>(found), 1, 2);
-    ((void (CC_THISCALL *)(void *, int))0x0041A950)(game::simulation::CObjectList::Instance()[targetId], static_cast<int>(found));
+    static_cast<game::simulation::CPile *>(game::simulation::CObjectList::Instance()[targetId])->AddReserveEntry(static_cast<int>(found));
     return true;
 }
 
@@ -830,3 +832,15 @@ int32_t CC_THISCALL S4R_CEcoSector_DeliverNearest(game::ecosector::CEcoSector *s
     S4R_NO_TAIL_JUMP();
     return result;
 }
+
+namespace game::ecosector {
+
+uint32_t CEcoSector::SendForBuilding(uint32_t buildingId, int32_t kind)
+{
+    using Fn = uint32_t(CC_THISCALL *)(CEcoSector *, uint32_t, int32_t);
+    /* 0x49B9B0 (thiscall, two stack arguments; ret 8; returns eax). Not rebuilt: the port was not verified against the
+       listing, so the original runs, called by its address. */
+    return reinterpret_cast<Fn>(static_cast<uintptr_t>(0x0049B9B0u))(this, buildingId, kind);
+}
+
+} /* namespace game::ecosector */

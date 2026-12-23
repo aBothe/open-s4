@@ -1,7 +1,7 @@
 /* CMenuItemList.hpp - the menu item list of S4_Main.exe: a global object at 0xA18278 (no vtable). It holds up to 200 items, each an
  * id (+0x186E0) and a text of at most 500 bytes (+0x40, the text is kept with its NUL). The rows at +0 are the dialog controls that
  * show the items (GuiEngine2 SetControlVisibility). Field names are guesses from the menu messages 0x264..0x27A that use it.
- * Rebuilt here: 0x562540 (Reset), 0x5624C0 (RemoveAt), 0x562360 (Add) and 0x562420 (Refresh). */
+ * Rebuilt here: 0x562540 (Reset), 0x5624C0 (RemoveAt), 0x562360 (Add), 0x562420 (Refresh) and 0x562600 (WrapItem). */
 #ifndef S4R_CMENUITEMLIST_HPP
 #define S4R_CMENUITEMLIST_HPP
 
@@ -12,12 +12,12 @@ public:
     static constexpr int32_t kMaxItems = 200;
     static constexpr uint32_t kTextSize = 500; /* 0x1F4: the longest text; its NUL is copied too */
 
-    /* one row: a dialog and two controls of it (the original reads a third dword, unused here) */
+    /* one row: a dialog, two controls of it, and the item the row shows */
     struct Row {
         int32_t dialog; /* +0 */
         int32_t ctrl;   /* +4 */
         int32_t ctrlB;  /* +8 */
-        int32_t pad;    /* +0xC */
+        int32_t item;   /* +0xC: stored by WrapItem */
     };
 
     static CMenuItemList &Instance() { return GAME_VAR(CMenuItemList, 0x00A18278); } /* the object at 0xA18278 */
@@ -36,20 +36,18 @@ public:
     bool Add(uint32_t id, const char *text);
 
     /* 0x562420 (thiscall, one stack argument: the scroll position; ret 4; returns true in al): every row (rowCount of them) is hidden,
-     * the scroll position is clamped to 0..count-1 and stored, and then the original's word-wrap routine (0x562600, not rebuilt) runs for the
+     * the scroll position is clamped to 0..count-1 and stored, and then the word-wrap routine (WrapItem) runs for the
      * items from the scroll position down to 0 while its result is not below zero. */
     bool Refresh(int32_t scroll);
 
     /* the row i: the rows follow each other in 16-byte steps from +0 (the original does not check i against the four declared rows) */
     Row *RowAt(int32_t i) { return &rows[0] + i; }
 
-private:
-    /* 0x562600 (thiscall, two stack arguments: the item index and the row index; ret 8; not rebuilt): writes the item's text into the
-     * rows, starting at the row (a row is 16 bytes at this + 16 * row; the row index goes down by one per line of the text) and returns
-     * the row index left; Refresh stops when it is below zero. */
+    /* 0x562600 (thiscall, two stack arguments: the item index and the row index; ret 8): writes the item's text into the rows,
+     * starting at the row (the row index goes down by one per line of the text) and returns the row index left; Refresh stops when
+     * it is below zero. */
     int32_t WrapItem(int32_t item, int32_t row);
 
-public:
     Row      rows[4];                       /* +0x000 */
     char     texts[kMaxItems][kTextSize];   /* +0x040 */
     uint32_t ids[kMaxItems];                /* +0x186E0 */
@@ -69,6 +67,7 @@ static_assert(offsetof(CMenuItemList, scroll) == 0x18A0C, "CMenuItemList::scroll
 static_assert(sizeof(CMenuItemList) == 0x18A10, "CMenuItemList size");
 
 /* the hook entry points; the original addresses are in the comments */
+int32_t CC_THISCALL S4R_CMenuItemList_WrapItem(CMenuItemList *self, int32_t item, int32_t row);     /* 0x562600 */
 bool CC_THISCALL S4R_CMenuItemList_Reset(CMenuItemList *self);                                 /* 0x562540 */
 bool CC_THISCALL S4R_CMenuItemList_RemoveAt(CMenuItemList *self, int32_t index);               /* 0x5624C0 */
 bool CC_THISCALL S4R_CMenuItemList_Add(CMenuItemList *self, uint32_t id, const char *text);    /* 0x562360 */

@@ -63,6 +63,13 @@ public:
        then runs the MovingEntity base destructor (0x479CD0, not rebuilt). The original's SEH frame is left out: nothing in
        the body throws. */
     void DestroyBase();
+    /* 0x468F60 (thiscall, seven stack arguments; ret 0x1C; returns this): the base constructor of a new vehicle (CShip, CWheeler).
+       With `finished` (its low byte) not 0 the counters are reset and the object is registered for the logic update; otherwise
+       flags of an unfinished vehicle are set. A heading of -1 takes a random one. Not a C++ constructor. */
+    CVehicle *ConstructCreated(int32_t x, int32_t y, uint32_t player, uint32_t id, uint32_t type, int32_t heading, uint32_t finished);
+    /* 0x469300 (thiscall, one argument: the stream; ret 4; returns this): the base load constructor of a vehicle from a save.
+       A version of 0 reads nothing more. */
+    CVehicle *LoadBase(msvc6::IStream &stream);
 
     /* 0x469610 (thiscall, one argument: the stream; ret 4): the save side of the vehicle base, the mirror of 0x469300. It
        writes the MovingEntity part (MovingEntity::Write, 0x479EC0), the list at +0x98 (game::simulation::WriteObjectIds, 0x47A480), then the version 2,
@@ -212,6 +219,11 @@ public:
        byte +0x6D, and with that 0 the table is cleared (its end is set to its first entry). Then virtual slot 47 runs
        (CShip: ApplyCurrentRecord). The original's copy loop before the clear never runs (its compare is always equal). */
     void StepRecordRing();
+    /* 0x46A520 (thiscall, three stack arguments; ret 0xC; returns al): appends walk tasks to `tasks` for the target (x, y).
+       Flags bit 0 makes a repeating list (taskLoopStart is where it restarts), bit 1 keeps the present list, bit 4 gives the one
+       task of type 0x24, bit 2 gives type 6 instead of 7 and lets a vehicle look for another object near the target (task 0x0A).
+       Returns 1 when no task was current before (taskCursor was 0, now 1). The name is a guess. */
+    uint8_t QueueWalkTasks(uint32_t x, uint32_t y, uint32_t flags);
     /* 0x46A310 (thiscall, two stack arguments; ret 8): the first argument is the walker's result. It goes to virtual slot 54
        (on a CShip, 0x4678C0, one argument), and it is not the flag. The flag is the second argument (a2, the constant 0 or 1 that the
        callers push): slot 54 has ret 4, so after the call [esp+0x10] is a2, its low byte.

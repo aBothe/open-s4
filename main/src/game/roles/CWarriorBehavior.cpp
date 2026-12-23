@@ -13,6 +13,9 @@
 #include "s4.h"
 #include "game/roles/CWarriorBehavior.hpp"
 #include "game/objects/ObjectBase.hpp"
+#include "game/map/HexDistance.hpp"
+#include "game/simulation/CObjectList.hpp"
+#include "game/objects/MovingEntity.hpp"
 #include "game/ai/AIConstants.hpp"
 #include "util/SoldierWatch.hpp"
 
@@ -170,4 +173,12 @@ CC_THISCALL void S4R_CWarriorBehavior_Init(game::roles::CWarriorBehavior *self, 
 {
     self->Init(obj, target, flags);
     S4R_NO_TAIL_JUMP();
+}
+
+uint32_t game::roles::CWarriorBehavior::Step(game::simulation::ObjectBase *settler, uint32_t tick, uint32_t stepFlags)
+{
+    using Fn = uint32_t(CC_THISCALL *)(CWarriorBehavior *, game::simulation::ObjectBase *, uint32_t, uint32_t);
+    /* 0x47B780 (thiscall on the mixin, three stack arguments; ret 0xC; returns eax). Not rebuilt: the port was not verified
+       against the listing, so the original runs, called by its address. */
+    return reinterpret_cast<Fn>(static_cast<uintptr_t>(0x0047B780u))(this, settler, tick, stepFlags);
 }

@@ -21,6 +21,7 @@
 #include "game/ecosector/CEcoSector.hpp"
 #include "game/map/Landscape.hpp"
 #include "s4.h"
+#include "game/roles/CWarriorBehavior.hpp"
 #include "game/CGameClock.hpp"
 #include "game/CGroupMgr.hpp"
 #include "game/roles/settlers/CShamanRole.hpp"
@@ -47,14 +48,13 @@
 #include "game/objects/CBuilding.hpp"
 #include "game/objects/CPile.hpp"
 #include "game/ecosector/CEcoSectorManager.hpp"
+#include "game/roles/settlers/CPriestRole.hpp"
 
 using game::simulation::ObjectFlags;
 
 using game::simulation::CObjectList;
 
 /* original functions still called (their stack cleanup as in the disassembly) */
-#define ORIG_4B6E50  ((int (CC_CDECL *)(int, int, int, int, int, int))0x004B6E50) /* ret 0, cdecl: six values (kind, tag, x, y, flags, id); not rebuilt */
-#define ORIG_47B780  ((void (CC_THISCALL *)(void *, void *, int, int))0x0047B780) /* ret 0xC: a step of the second base (not rebuilt) */
 
 #define SHAMAN_JOB_KIND 0x11   /* the kind byte (+0xC) of a job list entry */
 
@@ -197,7 +197,7 @@ void CShamanRole::GoalStep(game::simulation::ObjectBase *settler)
             }
             if (tag != 0) {
                 int kind = static_cast<int>(settler->Player());
-                int r = ORIG_4B6E50(kind, tag, pos.X(), pos.Y(), 0x10000001, settler->id);
+                int r = CPriestRole::CastSpell(kind, tag, pos.X(), pos.Y(), 0x10000001, settler->id);    /* 0x4B6E50 */
                 if (r > 0) {
                     if (tag == 2)
                         goalState -= SHAMAN_GOAL_STEP_A;
@@ -224,7 +224,7 @@ void CShamanRole::GoalStep(game::simulation::ObjectBase *settler)
         return;
     int flag = proceed ? 0x10 : 0;
     int value = game::CGameClock::Instance().GetTick();
-    ORIG_47B780(&secondaryVtbl, settler, value, flag);
+    reinterpret_cast<game::roles::CWarriorBehavior *>(&secondaryVtbl)->Step(settler, static_cast<uint32_t>(value), static_cast<uint32_t>(flag));
 }
 
 /* 0x459FC0 (slot 14, thiscall, two arguments: the object and the event; ret 8). The goal event: the event's type (+4) is

@@ -424,6 +424,32 @@ void game::simulation::CPile::ReleaseReserve()
     ((void (CC_THISCALL *)(void *, CPile *))VFUNC(role, 8))(role, this);
 }
 
+/* 0x41A650 (thiscall, no arguments; ret 0): see CPile.hpp */
+void game::simulation::CPile::AddReserve()
+{
+    byte47 = static_cast<uint8_t>(byte47 + 1);
+    ((void (CC_THISCALL *)(void *, CPile *))VFUNC(role, 7))(role, this);
+}
+
+/* 0x41A950 (thiscall, one argument: the object id; ret 4): see CPile.hpp */
+void game::simulation::CPile::AddReserveEntry(int objectId)
+{
+    subRecord.Add(1, id, objectId, 1);
+    AddReserve();
+}
+
+void CC_THISCALL S4R_CPile_AddReserve(game::simulation::CPile *self)
+{
+    self->AddReserve();
+    S4R_NO_TAIL_JUMP();
+}
+
+void CC_THISCALL S4R_CPile_AddReserveEntry(game::simulation::CPile *self, int objectId)
+{
+    self->AddReserveEntry(objectId);
+    S4R_NO_TAIL_JUMP();
+}
+
 void CC_THISCALL S4R_CPile_AddFromReserve(game::simulation::CPile *self, int count)
 {
     self->AddFromReserve(count);

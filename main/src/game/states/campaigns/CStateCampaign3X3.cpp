@@ -82,6 +82,75 @@ int CC_CDECL S4R_GetCampaignProgress(int n)
     return g_miscData01[4 * (n - 1)];
 }
 
+/* 0x4E9640 (cdecl, two arguments; ret 0; no caller reads eax): the missions won of a campaign are stored. A lower value
+   than the stored one is traced and stored all the same. 5-9 / 11-16 / 17-20: 4 bits in Data05 / Data06 / Data07; 10:
+   bit 31 of Data05, only when missionsWon is not 0; every other number: a byte in Data01..04, with the CRC in bytes
+   3, 6, 9 and 14 and the 16 bytes encrypted again. When a write of 5-9 leaves every one of them at its full value
+   (Data05 without bit 31 == 0x33555), the function goes on with campaign 10, value 1.
+   bug of the original kept: a campaign number below 1 or above 4 in the last branch writes outside the 16 bytes; the
+   bytes of Data01..04 are not decrypted here when nothing read them before (the getter call decrypts them only for a
+   campaign that reaches that branch). */
+void CC_CDECL CStateCampaign3X3::SetCampaignProgress(int campaign, int missionsWon)
+{
+    const char *const path = (const char *)0x00655528; /* "Config\MiscData2.cfg" */
+    auto write = [](const char *key, const int &value) {
+        void *entry = CConfigManager::Current()->GetEntry(MISCDATA2, key);
+        ((void (CC_THISCALL *)(void *, int))VFUNC(entry, 8))(entry, value); /* value is read after the lookup */
+    };
+    for (;;) {
+        const int current = S4R_GetCampaignProgress(campaign);
+        if (current > missionsWon)
+            S4R_Trace((const char *)0x00655540, current, missionsWon, campaign);
+
+        if (campaign >= 5 && campaign < 11) {
+            if (campaign == 10) {
+                if (missionsWon == 0)
+                    return;
+                g_miscData05 = (int)((unsigned)g_miscData05 | 0x80000000u);
+                write((const char *)0x00655520, g_miscData05);
+                break;
+            }
+            const int shift = 4 * campaign - 20;
+            g_miscData05 = (int)(((unsigned)g_miscData05 & ~(0xFu << shift)) | ((unsigned)missionsWon << shift));
+            write((const char *)0x00655520, g_miscData05);
+            CConfigManager::Current()->Save(MISCDATA2, path);
+            if (((unsigned)g_miscData05 & 0x7FFFFFFFu) != 0x33555)
+                return;
+            missionsWon = 1;
+            campaign = 10;
+            continue;
+        }
+        if (campaign >= 11 && campaign < 17) {
+            const int shift = 4 * campaign - 44;
+            g_miscData06 = (int)(((unsigned)g_miscData06 & ~(0xFu << shift)) | ((unsigned)missionsWon << shift));
+            write((const char *)0x0065550C, g_miscData06);
+            break;
+        }
+        if (campaign >= 17 && campaign < 21) {
+            const int shift = 4 * campaign - 68;
+            g_miscData07 = (int)(((unsigned)g_miscData07 & ~(0xFu << shift)) | ((unsigned)missionsWon << shift));
+            write((const char *)0x00655504, g_miscData07);
+            break;
+        }
+
+        /* the byte of campaign n is at 4 * (n - 1) of the 16 bytes */
+        ((uint8_t *)0x007B8D0C)[campaign * 4] = (uint8_t)missionsWon;
+        const unsigned crc = S4R_Crc16Swapped(g_miscData01, 16);
+        g_miscData01[3] = (uint8_t)crc;
+        g_miscData01[6] = (uint8_t)(crc >> 8);
+        g_miscData01[9] = (uint8_t)(crc >> 16);
+        g_miscData01[14] = (uint8_t)(crc >> 24);
+        S4R_MapDecrypt(g_miscData01, 16);
+        const int *data = (const int *)g_miscData01;
+        write((const char *)0x006554FC, data[0]);
+        write((const char *)0x006554F4, data[1]);
+        write((const char *)0x006554EC, data[2]);
+        write((const char *)0x006554E4, data[3]);
+        break;
+    }
+    CConfigManager::Current()->Save(MISCDATA2, path);
+}
+
 CGameState *CC_CDECL CStateCampaign3X3::Create(int param) { return new CStateCampaign3X3(param); }
 
 CStateCampaign3X3::CStateCampaign3X3(int)

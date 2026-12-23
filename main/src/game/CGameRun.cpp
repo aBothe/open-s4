@@ -51,6 +51,8 @@ using game::simulation::ObjectBase;
 #include "game/simulation/CObjectList.hpp"
 #include "game/objects/MovingEntity.hpp"
 #include "game/CPlayerManager.hpp"
+#include "game/roles/GoalTable.hpp"
+#include "game/simulation/CMapObjectMgr.hpp"
 
 using game::simulation::ObjectFlags;
 
@@ -449,12 +451,12 @@ bool CC_CDECL S4R_GameRun_Exit()
         GAME_VAR(void *, 0x007792A0) = nullptr;
     }
     if (void *a = GAME_VAR(void *, 0x00A32A24)) {
-        ((void (CC_THISCALL *)(void *))0x00474150)(a);
+        static_cast<game::roles::GoalTable *>(a)->Destruct();
         game_delete(a);
         GAME_VAR(void *, 0x00A32A24) = nullptr;
     }
     if (void *b = GAME_VAR(void *, 0x00A32A2C)) {
-        ((void (CC_THISCALL *)(void *))0x004754A0)(b);
+        static_cast<game::simulation::CMapObjectMgr *>(b)->Destruct();
         game_delete(b);
         GAME_VAR(void *, 0x00A32A2C) = nullptr;
     }

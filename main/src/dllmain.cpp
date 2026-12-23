@@ -507,6 +507,9 @@ wchar_t *S4R_SaveLoader_CopyWide(wchar_t *dst, const wchar_t *src, unsigned n);
 #include "util/PointAcceptedForKind.hpp"
 #include "game/ai/taskforce/CAINearbyCounts.hpp"
 #include "game/ecosector/supply/CSupplyKindTable.hpp"
+#include "game/statistics/CLocalStatisticGraph.hpp"
+#include "game/statistics/CPlayerStatisticGraph.hpp"
+#include "resources/CTextManager.hpp"
 
 using game::CGameStateHandler;
 using game::CTextMsgHandler;
@@ -5422,6 +5425,53 @@ static const hooks::Hook kHooks[] = {
     {0x0043E4E0, {0x83, 0xEC, 0x08, 0x53, 0x55}, (void *)S4R_CTradingBuildingRole_NotifyCarriersOfTarget, "CTradingBuildingRole::NotifyCarriersOfTarget (0x43E4E0)"},
     {0x0049AB10, {0x83, 0xEC, 0x08, 0x53, 0x8B}, (void *)S4R_CEcoSector_AddPairV1A8, "CEcoSector::AddPairV1A8 (0x49AB10)"},
     {0x0049B0D0, {0x83, 0xEC, 0x08, 0x53, 0x8B}, (void *)S4R_CEcoSector_AddOwnerKeyEntry, "CEcoSector::AddOwnerKeyEntry (0x49B0D0)"},
+    {0x005093F0, {0x83, 0xEC, 0x18, 0x8B, 0x4C}, (void *)S4R_AIMapCell_FindSectorCell_5093F0, "game::ai::FindSectorCell (0x5093F0;cdecl)"},
+    {0x005090F0, {0x83, 0xEC, 0x14, 0x8B, 0x54}, (void *)S4R_CAISectorAI_TallyBlocks, "CAISectorAI::TallyBlocks (0x5090F0;cdecl)"},
+    {0x00510970, {0xB8, 0x50, 0x33, 0x00, 0x00}, (void *)S4R_CAINormalSectorAI_TakeNearestForList, "CAINormalSectorAI::TakeNearestForList (0x510970)"},
+    {0x00510A50, {0x83, 0xEC, 0x38, 0x8B, 0x41}, (void *)S4R_CAINormalSectorAI_DefencePosition, "CAINormalSectorAI::DefencePosition (0x510A50)"},
+    {0x00500C20, {0x83, 0xEC, 0x10, 0x53, 0x55}, (void *)S4R_CAIDarkTribe_FindBuildCell, "CAIDarkTribe::FindBuildCell (0x500C20; stdcall;ret 4)"},
+    {0x0050D0D0, {0x83, 0xEC, 0x1C, 0x56, 0x57}, (void *)S4R_CAIDarkTribePlayerAI_ProcessEvents, "CAIDarkTribePlayerAI::ProcessEvents (0x50D0D0; thiscall;ret 0)"},
+    {0x00511D70, {0x83, 0xEC, 0x08, 0x53, 0x8B}, (void *)S4R_CAIDarkTribeSectorAI_Entries16_Insert, "CAIDarkTribeSectorAI::Entries16::Insert (0x511D70; thiscall;ret 0xC)"},
+    {0x00511040, {0x6A, 0xFF, 0x68, 0xFC, 0xA8}, (void *)S4R_CAIDarkTribeSectorAI_Construct, "CAIDarkTribeSectorAI::Construct (0x511040; thiscall;ret 8)"},
+    {0x0057D5E0, {0x6A, 0xFF, 0x68, 0x58, 0xE9}, (void *)S4R_CMessageStack_PopFront, "CMessageStack::PopFront (0x57D5E0)"},
+    {0x00579DE0, {0x8B, 0x15, 0x10, 0x2A, 0xA3}, (void *)S4R_CGameHost_FlushEventQueue, "CGameHost::FlushEventQueue (0x579DE0)"},
+    {0x00579750, {0x6A, 0xFF, 0x68, 0xFE, 0xE6}, (void *)S4R_CGameHost_WaitForPlayers, "CGameHost::WaitForPlayers (0x579750)"},
+    {0x00574970, {0x64, 0xA1, 0x00, 0x00, 0x00}, (void *)S4R_CGameHost_Poll, "CGameHost::Poll (0x574970)"},
+    {0x00573B00, {0x6A, 0xFF, 0x68, 0x33, 0xE3}, (void *)S4R_CGameHost_Construct, "CGameHost::Construct (0x573B00)"},
+    {0x0059DB70, {0x51, 0x8B, 0x44, 0x24, 0x08}, (void *)io::archive::S4R_CLibraryArchive_ReadEntry, "CLibraryArchive::ReadEntry (0x59DB70)"},
+    {0x00405850, {0x83, 0xEC, 0x10, 0x53, 0x55}, (void *)S4R_MapTree_EraseNode1, "MapTree::EraseNode1 (0x405850)"},
+    {0x00405F20, {0x83, 0xEC, 0x10, 0x53, 0x55}, (void *)S4R_MapTree_EraseNode2, "MapTree::EraseNode2 (0x405F20)"},
+    {0x00406DE0, {0x64, 0xA1, 0x00, 0x00, 0x00}, (void *)S4R_MapFileSub_OpenWithSivMap, "MapFileSub::OpenWithSivMap (0x406DE0)"},
+    {0x00589340, {0x6A, 0xFF, 0x68, 0xF9, 0xF1}, (void *)io::S4R_CBlockCipher_SetKey, "CBlockCipher::SetKey (0x589340)"},
+    {0x0040FCC0, {0x6A, 0xFF, 0x68, 0xD7, 0x19}, (void *)S4R_CDecoObjects_UpdateCell, "game::simulation::CDecoObjects::UpdateCell (0x40FCC0; thiscall; ret 8)"},
+    {0x004BAF60, {0x53, 0x8B, 0x5C, 0x24, 0x08}, (void *)S4R_CStatisticArchive_ArchiveKindCounts, "game::statistics::CStatisticArchive::ArchiveKindCounts (0x4BAF60; thiscall; ret 4)"},
+    {0x00404780, {0x83, 0xEC, 0x18, 0x8B, 0x44}, (void *)S4R_CMapFile_ReleaseChunk, "io::CMapFile::ReleaseChunk (0x404780; thiscall; ret 8)"},
+    {0x004F4ED0, {0x6A, 0xFF, 0x68, 0x88, 0x9D}, (void *)S4R_CTextManager_Construct, "resources::CTextManager::Construct (0x4F4ED0; thiscall; ret 4)"},
+    {0x004754A0, {0x6A, 0xFF, 0x68, 0x33, 0x48}, (void *)S4R_CMapObjectMgr_Destruct, "game::simulation::CMapObjectMgr::Destruct (0x4754A0; thiscall; ret 0)"},
+    {0x00474150, {0x83, 0xEC, 0x24, 0x53, 0x55}, (void *)S4R_GoalTable_Destruct, "game::roles::GoalTable::Destruct (0x474150; thiscall; ret 0)"},
+    {0x00561430, {0x64, 0xA1, 0x00, 0x00, 0x00}, (void *)S4R_CGuiEventHandler_Redraw, "CGuiEventHandler::Redraw (0x561430)"},
+    {0x00562600, {0x81, 0xEC, 0xD8, 0x09, 0x00}, (void *)S4R_CMenuItemList_WrapItem, "CMenuItemList::WrapItem (0x562600)"},
+    {0x00443A40, {0x64, 0xA1, 0x00, 0x00, 0x00}, (void *)S4R_CWorkshopBuildingRole_FillVehicleBarInfo, "CWorkshopBuildingRole::FillVehicleBarInfo (0x443A40)"},
+    {0x005687D0, {0x83, 0xEC, 0x7C, 0xA1, 0x0C}, (void *)S4R_CLocalStatisticGraph_Draw, "CLocalStatisticGraph::Draw (0x5687D0)"},
+    {0x00569E20, {0x81, 0xEC, 0x88, 0x00, 0x00}, (void *)S4R_CPlayerStatisticGraph_Draw4B, "CPlayerStatisticGraph::Draw4B (0x569E20)"},
+    {0x0056B600, {0x81, 0xEC, 0x88, 0x00, 0x00}, (void *)S4R_CPlayerStatisticGraph_Draw1C, "CPlayerStatisticGraph::Draw1C (0x56B600)"},
+    {0x0041A950, {0x8B, 0x44, 0x24, 0x04, 0x56}, (void *)S4R_CPile_AddReserveEntry, "CPile::AddReserveEntry (0x41A950)"},
+    {0x004A0D70, {0x8B, 0x44, 0x24, 0x08, 0x55}, (void *)S4R_CEcoSectorManager_InheritSplitSector, "CEcoSectorManager::InheritSplitSector (0x4A0D70)"},
+    {0x00520720, {0x6A, 0xFF, 0x68, 0x0B, 0xAD}, (void *)S4R_CTiling_BuildTileNeighbourLists, "CTiling::BuildTileNeighbourLists (0x520720)"},
+    {0x005232F0, {0xB8, 0x20, 0x40, 0x00, 0x00}, (void *)S4R_CTiling_FillEnclosedArea, "CTiling::FillEnclosedArea (0x5232F0)"},
+    {0x0047A340, {0x6A, 0xFF, 0x68, 0x38, 0x49}, (void *)S4R_ObjectIdList_Load, "game::simulation::ObjectIdList::Load (0x47A340)"},
+    {0x004A1BA0, {0x83, 0xEC, 0x14, 0x53, 0x56}, (void *)S4R_CEcoSectorManager_FindNearestPile, "game::ecosector::CEcoSectorManager::FindNearestPile (0x4A1BA0)"},
+    {0x00455CD0, {0x6A, 0xFF, 0x68, 0xD8, 0x38}, (void *)S4R_CSettlers_TakeNearestForVehicle, "game::simulation::CSettlers::TakeNearestForVehicle (0x455CD0)"},
+    {0x00442160, {0x8B, 0x44, 0x24, 0x04, 0x85}, (void *)S4R_CTradingBuildingRole_SetTable1D6Bits, "game::roles::buildings::CTradingBuildingRole::SetTable1D6Bits (0x442160; thiscall; ret 8)"},
+    {0x0042EFF0, {0x83, 0xEC, 0x3C, 0xA1, 0x80}, (void *)S4R_CDarkTempleRole_CurseEnemies, "game::roles::buildings::CDarkTempleRole::CurseEnemies (0x42EFF0; thiscall; ret 4)"},
+    {0x0043DA60, {0x83, 0xEC, 0x10, 0x53, 0x8B}, (void *)S4R_CTradingBuildingRole_AssignPilesForTable180, "game::roles::buildings::CTradingBuildingRole::AssignPilesForTable180 (0x43DA60; thiscall; ret 8)"},
+    {0x0045D530, {0x81, 0xEC, 0xC0, 0x01, 0x00}, (void *)S4R_CSquadLeaderRole_SpreadMembers, "game::roles::settlers::CSquadLeaderRole::SpreadMembers (0x45D530; thiscall; ret 4)"},
+    {0x004B6E50, {0x83, 0xEC, 0x34, 0x8B, 0x0D}, (void *)S4R_CPriestRole_CastSpell, "game::roles::settlers::CPriestRole::CastSpell (0x4B6E50; cdecl; ret 0)"},
+    {0x004CF690, {0x81, 0xEC, 0xFC, 0x02, 0x00}, (void *)game::states::addons::CStateMDRandomMapParameters::RenderPreview, "CStateMDRandomMapParameters::RenderPreview (copy at 0x4CF690; cdecl; ret 0)"},
+    {0x004E9640, {0x53, 0x8B, 0x5C, 0x24, 0x0C}, (void *)::game::states::campaigns::CStateCampaign3X3::SetCampaignProgress, "CStateCampaign3X3::SetCampaignProgress (0x4E9640; cdecl; ret 0)"},
+    {0x005413E0, {0x64, 0xA1, 0x00, 0x00, 0x00}, (void *)::game::states::menus::CStateEndStatistic::InitStatistic, "CStateEndStatistic::InitStatistic (0x5413E0; cdecl; ret 0)"},
+    {0x00540CF0, {0x83, 0xEC, 0x3C, 0x53, 0x55}, (void *)::game::states::menus::CStateEndStatistic::UpdateStatistic, "CStateEndStatistic::UpdateStatistic (0x540CF0; cdecl; ret 0)"},
+
     {0x004029C0, {0x51, 0x8B, 0x4C, 0x24, 0x08}, (void *)S4R_DrawIconLine_4029C0, "DrawIconLine (0x4029C0)"},
     {0x0048E2B0, {0x53, 0x55, 0x56, 0x57, 0x8B}, (void *)S4R_CSupplyKindTable_InsertAt, "CSupplyKindTable::InsertAt (0x48E2B0)"},
     {0x0048E710, {0x53, 0x55, 0x56, 0x57, 0x8B}, (void *)S4R_CSupplyKindMap_InsertAt, "CSupplyKindMap::InsertAt (0x48E710)"},

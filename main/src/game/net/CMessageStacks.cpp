@@ -160,8 +160,8 @@ CMessageStack *CMessageStacks::Stack(int channel, int player)
 }
 
 /* 0x57DFD0 (thiscall, one stack argument: out; ret 4; returns out). The first player whose channel-0 stack has a count (in order, the
- * loop stops there) gives its front event through 0x57D5E0 (not rebuilt; it has an EH frame of its own; called by address into a local
- * buffer of 0x20 bytes). The copy: +4 to +0x17 (four dwords and the four bytes at +0x14), +0x18 (dword), +0x1C (word), +0x1F (byte) come
+ * loop stops there) gives its front event through CMessageStack::PopFront (0x57D5E0) into a local buffer of
+ * 0x20 bytes. The copy: +4 to +0x17 (four dwords and the four bytes at +0x14), +0x18 (dword), +0x1C (word), +0x1F (byte) come
  * from the local; the player byte +0x1E is the player index + 1; +0x1D is not written. When no stack has a count, the event is the
  * empty one: vtable 0x603F70, type, wParam, lParam, extra, handled, logic18, logic1c and player are 0. The original also reads the
  * event engine's handle chain (0xA32A10) and writes it into +0x10, and the zero store that follows replaces it: the read is not
@@ -191,7 +191,7 @@ engine::CEvn_Logic *CMessageStacks::FrontOfFirstBusyStack(engine::CEvn_Logic *ou
         return out;
     }
     alignas(4) uint8_t local[0x20];
-    ((void(CC_THISCALL *)(void *, void *))0x0057D5E0)(found, local);
+    found->PopFront(reinterpret_cast<CEvn_Logic *>(local));
     uint8_t *const d = reinterpret_cast<uint8_t *>(out);
     __builtin_memcpy(d + 0x04, local + 0x04, 0x14);
     __builtin_memcpy(d + 0x18, local + 0x18, 4);

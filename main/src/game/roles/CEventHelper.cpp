@@ -3,10 +3,11 @@
  * @brief CEventHelper (guess: no RTTI class; a settler role family helper, called by CThiefRole::TakenByHelper and by 0x44C0D8, 0x44D288, 0x451705, 0x45254A, 0x45C768 (originals))
  * @details
  *   `src/game/roles/CEventHelper.cpp` (with `CEventHelper.hpp`)
- *   Take (0x452E80, thiscall: the role in ecx, the settler and the event; ret 8, hooked): flags <= 0 gives false; otherwise the ferry search (CFerrySearch::Find with x = flags >> 16, y = flags & 0xFFFF); a ferry of the same owner (byte +0x20 >> 4) that 0x466840 (original) does not refuse takes the event (true). Otherwise the role's target (word +0x20) is cast to the ferry type (0x5B03B0, original import) and its virtual slots 31 (0x7C) and 16 (0x40) get the settler's id; the result is false. Boundary (original): 0x466840 and the RTTI import 0x5B03B0; the virtual slots are called on an object of unknown type. Checked: checkrets 2146 hooks, 0 mismatches; dark-test seed with the hook skipped and on (see the table above).
+ *   Take (0x452E80, thiscall: the role in ecx, the settler and the event; ret 8, hooked): flags <= 0 gives false; otherwise the ferry search (CFerrySearch::Find with x = flags >> 16, y = flags & 0xFFFF); a ferry of the same owner (byte +0x20 >> 4) that 0x466840 (original) does not refuse takes the event (true). Otherwise the role's target (word +0x20) is cast to the ferry type (0x5B03B0, original import) and its virtual slots 31 (0x7C) and 16 (0x40) get the settler's id; the result is false. Boundary (original): the RTTI import 0x5B03B0; the virtual slots are called on an object of unknown type. Checked: checkrets 2146 hooks, 0 mismatches; dark-test seed with the hook skipped and on (see the table above).
  */
 
 /* CEventHelper.cpp - CEventHelper (CEventHelper.hpp, a guess): 0x452E80 (Take) */
+#include "game/objects/CFerryShip.hpp"
 #include "s4.h"
 #include "game/roles/CEventHelper.hpp"
 #include "game/roles/ISettlerRole.hpp"
@@ -26,8 +27,6 @@ namespace {
 #define HELPER_RTDYNAMICCAST ((void *(CC_CDECL *)(void *, int, const void *, const void *, int))0x005B03B0)
 #define HELPER_SRC_TYPE      ((const void *)0x00626AD8)
 #define HELPER_DST_TYPE      ((const void *)0x0062A028)
-/* 0x466840 (thiscall on the ferry, one argument: the settler's id; ret 4): the check that takes the event */
-#define HELPER_CHECK_466840  ((int (CC_THISCALL *)(void *, int))0x00466840)
 
 }
 
@@ -44,7 +43,7 @@ bool CEventHelper::Take(ISettlerRole *self, game::simulation::ObjectBase *settle
     if (ferry != nullptr) {
         game::simulation::ObjectBase *ferryObj = static_cast<game::simulation::ObjectBase *>(ferry);
         /* the same owner (the high nibble of byte +0x20) */
-        if (ferryObj->Player() == settler->Player() && HELPER_CHECK_466840(ferry, settler->id) == 0) {
+        if (ferryObj->Player() == settler->Player() && reinterpret_cast<game::simulation::CFerryShip *>(ferry)->TryTakeObject(static_cast<uint32_t>(settler->id)) == 0) {
             return true;
         }
     }

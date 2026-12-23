@@ -141,6 +141,14 @@ public:
        (the callee pops its argument, so this function's ret is 0). The name is a guess. */
     void ReleaseReserve();
 
+    /* 0x41A650 (thiscall, no arguments; ret 0): the reverse of ReleaseReserve: the reserved room byte (+0x47) goes up by one and
+       the role's slot 7 gets this. The slot's eax is not used by the only caller's caller. The name is a guess. */
+    void AddReserve();
+
+    /* 0x41A950 (thiscall, one argument: the object id; ret 4): an entry goes into the sub-record, TaskList().Add (0x41BAC0: flag
+       1, this pile's id, the object id, amount 1), then AddReserve. No caller reads eax. The name is a guess. */
+    void AddReserveEntry(int objectId);
+
     /* 0x41A900 (thiscall, one argument; ret 4; virtual slot 28): the sub-record list (+0x5C) is visited with the argument
        (CTaskEntryList::VisitSlot20, 0x41BB60). The name is a guess. */
     void VisitSubRecordSlot20(uint32_t arg);
@@ -333,6 +341,8 @@ void CC_THISCALL S4R_CPile_AddFromReserve(game::simulation::CPile *self, int cou
 void CC_THISCALL S4R_CPile_TakeClaimed(game::simulation::CPile *self, int count); /* 0x41A490 (ret 4) */
 void CC_THISCALL S4R_CPile_ReleaseClaimed(game::simulation::CPile *self, int count); /* 0x41A620 (ret 4) */
 void CC_THISCALL S4R_CPile_ReleaseReserve(game::simulation::CPile *self); /* 0x41A670 (ret 0) */
+void CC_THISCALL S4R_CPile_AddReserve(game::simulation::CPile *self); /* 0x41A650 (ret 0) */
+void CC_THISCALL S4R_CPile_AddReserveEntry(game::simulation::CPile *self, int objectId); /* 0x41A950 (ret 4) */
 void CC_THISCALL S4R_CPile_LeaveSector(game::simulation::CPile *self, int sector); /* 0x41ABD0 (ret 4) */
 void CC_THISCALL S4R_CPile_EnterSector(game::simulation::CPile *self, int sector); /* 0x41AB70 (ret 4) */
 void CC_THISCALL S4R_CPile_MoveBetweenSectors(game::simulation::CPile *self, int from, int to); /* 0x41AC00 (ret 8) */

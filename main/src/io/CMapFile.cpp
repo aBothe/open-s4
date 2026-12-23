@@ -13,14 +13,14 @@
  * Written from the assembly; the Ghidra output was used for the order of the calls. The VC6 tree code
  * the members use is rebuilt where it is verified in full: the iterator increments (0x4054A0, 0x4069A0),
  * the minimums (0x405F00, 0x4068A0), the subtree clears (0x405C50, 0x406360), the node factory (0x406920) and the
- * range erases (0x4053D0, 0x405740). The single-node erases (0x405850, 0x405F20)
- * stay original and are called through their addresses, so the nodes and the shared nil nodes keep their
- * layout exactly. Errors are thrown as the original does (CBBException, ThrowInfo 0x60C650); the
- * self-test of a file (0x406DE0) and the chunk reader / writer of the save file are still original.
+ * range erases (0x4053D0, 0x405740), the single-node erases (0x405850, 0x405F20) and the open of the
+ * sub-object's file (0x406DE0). The EH frame of 0x406DE0 (unwinding only, no catch block) is not
+ * reproduced. Errors are thrown as the original does (CBBException, ThrowInfo 0x60C650).
  */
 #include "s4.h"
 #include "util/GameHeap.hpp"
 #include "io/CFile.hpp"
+#include "io/CFileEx.hpp"
 #include "io/CMapFile.hpp"
 #include "util/Crc32.hpp"
 
@@ -43,11 +43,9 @@ using msvc6::MsvcString;
 #define VTBL_CBBException ((const void *)0x005C1B88)
 #define TI_CBBException   ((const void *)0x0060C650)
 
-/* the original functions, with the conventions of their disassembly */
-#define Map_SelfTest(self, name, mode) \
-    ((bool (CC_THISCALL *)(void *, const MsvcString *, unsigned))0x00406DE0)(self, name, mode)
-#define Map_TreeErase1(self, out, node) ((void (CC_THISCALL *)(void *, void *, MapNode *))0x00405850)(self, out, node)
-#define Map_TreeErase2(self, out, node) ((void (CC_THISCALL *)(void *, void *, MapNode *))0x00405F20)(self, out, node)
+/* 0x582500 (cdecl, not rebuilt): the file offset of the raw data of the named PE section in a loaded image, else 0 */
+#define Pe_SectionRawOffset ((uint32_t (CC_CDECL *)(const void *, const char *))0x00582500)
+#define CSAVEFILE_CPP "D:\\Src\\SOURCESAFE\\SETTLERS4PROJECT\\S4_MAIN\\LoadSave\\CSaveFile.cpp"
 /* the exception of Open and Close: the object is its vtable only (0x404200 writes it) */
 void __attribute__((noinline)) S4R_ThrowCBBException()
 {
@@ -339,7 +337,7 @@ void CMapFile::Open(const MsvcString *n, unsigned m, bool check)
 
     if (m & 1) {
         /* read: the self-test of the file system, the position, the header word and the magic */
-        Map_SelfTest(&sub, n, m);
+        sub.OpenWithSivMap(n, m);
         position = (int)S4R_CFile_Tell(&sub.file, FILE_H, 0);
         sub.Read(&header, 4);
         unsigned magic = 0;
@@ -358,7 +356,7 @@ void CMapFile::Open(const MsvcString *n, unsigned m, bool check)
         }
     } else if (m & 2) {
         /* write: the self-test for writing, the position, the header word and the magic of a save */
-        Map_SelfTest(&sub, n, 3);
+        sub.OpenWithSivMap(n, 3);
         unsigned magic = 0x1F;
         position       = (int)CFile_GetPosition(&sub.file);
         sub.Write(&header, 4);
@@ -399,7 +397,7 @@ void CMapFile::Close()
         while (cur != trees1.head) {
             MapNode *node = cur;
             IterInc1(&cur);
-            Map_TreeErase1(&trees1, &out, node);
+            trees1.EraseNode1(&out, node);
         }
     } else {
         ClearRoot1(trees1.head->parent);
@@ -419,7 +417,7 @@ void CMapFile::Close()
         while (cur != h2) {
             MapNode *node = cur;
             IterInc2(&cur);
-            Map_TreeErase2(&trees2, &out, node);
+            trees2.EraseNode2(&out, node);
         }
     } else {
         ClearRoot2(h2->parent);
@@ -491,10 +489,180 @@ MapNode *CMapFile::NewNode(MapNode *parent, unsigned color)
     return n;
 }
 
+/* VC6 _Tree::_Lrotate / _Rrotate, inlined in the erase */
+static void RotateLeft(io::MapTree *tree, MapNode *x, MapNode *nil)
+{
+    MapNode *y = x->right;
+    x->right   = y->left;
+    if (y->left != nil)
+        y->left->parent = x;
+    y->parent = x->parent;
+    if (x == tree->head->parent)
+        tree->head->parent = y;
+    else if (x == x->parent->left)
+        x->parent->left = y;
+    else
+        x->parent->right = y;
+    y->left   = x;
+    x->parent = y;
+}
+
+static void RotateRight(io::MapTree *tree, MapNode *x, MapNode *nil)
+{
+    MapNode *y = x->left;
+    x->left    = y->right;
+    if (y->right != nil)
+        y->right->parent = x;
+    y->parent = x->parent;
+    if (x == tree->head->parent)
+        tree->head->parent = y;
+    else if (x == x->parent->right)
+        x->parent->right = y;
+    else
+        x->parent->left = y;
+    y->right  = x;
+    x->parent = y;
+}
+
+/* 0x405850 (tree 1) and 0x405f20 (tree 2): VC6 _Tree::erase(iterator). The two differ only in the nil node and the
+   iterator increment. The colors are 1 black, 0 red. x->parent is written even when x is the nil node. */
+static MapNode **EraseNode(io::MapTree *tree, MapNode *nil, MapNode **out, MapNode *z)
+{
+    MapNode *next = z;
+    IterIncNode(&next, nil);
+
+    MapNode *x;
+    MapNode *y = z; /* the node that leaves its place */
+    if (z->left == nil) {
+        x = z->right;
+    } else if (z->right == nil) {
+        x = z->left;
+    } else {
+        y = MinNode(z->right, nil);
+        x = y->right;
+    }
+
+    int lock;
+    MSVCP60_Lockit_ctor(&lock);
+    if (y != z) {
+        z->left->parent = y;
+        y->left         = z->left;
+        if (y == z->right) {
+            x->parent = y;
+        } else {
+            x->parent          = y->parent;
+            y->parent->left    = x;
+            y->right           = z->right;
+            z->right->parent   = y;
+        }
+        if (tree->head->parent == z)
+            tree->head->parent = y;
+        else if (z->parent->left == z)
+            z->parent->left = y;
+        else
+            z->parent->right = y;
+        y->parent = z->parent;
+        int color = y->color;
+        y->color  = z->color;
+        z->color  = color;
+        y         = z;
+    } else {
+        x->parent = y->parent;
+        if (tree->head->parent == z)
+            tree->head->parent = x;
+        else if (z->parent->left == z)
+            z->parent->left = x;
+        else
+            z->parent->right = x;
+        if (tree->head->left == z) {
+            if (z->right == nil)
+                tree->head->left = z->parent;
+            else
+                tree->head->left = MinNode(x, nil);
+        }
+        if (tree->head->right == z) {
+            if (z->left == nil) {
+                tree->head->right = z->parent;
+            } else {
+                MapNode *m = x;
+                while (m->right != nil)
+                    m = m->right;
+                tree->head->right = m;
+            }
+        }
+    }
+
+    if (y->color == 1) {
+        while (x != tree->head->parent && x->color == 1) {
+            if (x == x->parent->left) {
+                MapNode *w = x->parent->right;
+                if (w->color == 0) {
+                    w->color         = 1;
+                    x->parent->color = 0;
+                    RotateLeft(tree, x->parent, nil);
+                    w = x->parent->right;
+                }
+                if (w->left->color == 1 && w->right->color == 1) {
+                    w->color = 0;
+                    x        = x->parent;
+                } else {
+                    if (w->right->color == 1) {
+                        w->left->color = 1;
+                        w->color       = 0;
+                        RotateRight(tree, w, nil);
+                        w = x->parent->right;
+                    }
+                    w->color         = x->parent->color;
+                    x->parent->color = 1;
+                    w->right->color  = 1;
+                    RotateLeft(tree, x->parent, nil);
+                    break;
+                }
+            } else {
+                MapNode *w = x->parent->left;
+                if (w->color == 0) {
+                    w->color         = 1;
+                    x->parent->color = 0;
+                    RotateRight(tree, x->parent, nil);
+                    w = x->parent->left;
+                }
+                if (w->right->color == 1 && w->left->color == 1) {
+                    w->color = 0;
+                    x        = x->parent;
+                } else {
+                    if (w->left->color == 1) {
+                        w->right->color = 1;
+                        w->color        = 0;
+                        RotateLeft(tree, w, nil);
+                        w = x->parent->left;
+                    }
+                    w->color         = x->parent->color;
+                    x->parent->color = 1;
+                    w->left->color   = 1;
+                    RotateRight(tree, x->parent, nil);
+                    break;
+                }
+            }
+        }
+        x->color = 1;
+    }
+    MSVCP60_Lockit_dtor(&lock);
+
+    util::Free(y);
+    tree->size--;
+    *out = next;
+    return out;
+}
+
+io::MapNode **io::MapTree::EraseNode1(MapNode **out, MapNode *node) { return EraseNode(this, g_nil1, out, node); }
+
+io::MapNode **io::MapTree::EraseNode2(MapNode **out, MapNode *node) { return EraseNode(this, g_nil2, out, node); }
+
 /* 0x4053d0 (tree 1) and 0x405740 (tree 2): VC6 erase(first, last). Each node of [first, last) is erased by the
-   tree's single-node erase (still original, called by its address) after its successor is taken. A range that is the
+   tree's single-node erase after its successor is taken. A range that is the
    whole non-empty tree frees every node instead and resets the header. *out = the iterator after the range. eax = out. */
-static MapNode **EraseRange(io::MapTree *tree, MapNode *nil, uint32_t eraseNode, MapNode **out, MapNode *first, MapNode *last)
+static MapNode **EraseRange(io::MapTree *tree, MapNode *nil, MapNode **(io::MapTree::*eraseNode)(MapNode **, MapNode *),
+                            MapNode **out, MapNode *first, MapNode *last)
 {
     MapNode *head = tree->head;
     if (tree->size != 0 && first == head->left && last == head) {
@@ -511,7 +679,7 @@ static MapNode **EraseRange(io::MapTree *tree, MapNode *nil, uint32_t eraseNode,
         MapNode *node = cur;
         IterIncNode(&cur, nil);
         MapNode *erased = NULL;
-        ((void (CC_THISCALL *)(void *, void *, MapNode *))eraseNode)(tree, &erased, node);
+        (tree->*eraseNode)(&erased, node);
     }
     *out = cur;
     return out;
@@ -519,12 +687,73 @@ static MapNode **EraseRange(io::MapTree *tree, MapNode *nil, uint32_t eraseNode,
 
 io::MapNode **io::MapTree::EraseRange1(MapNode **out, MapNode *first, MapNode *last)
 {
-    return EraseRange(this, g_nil1, 0x00405850, out, first, last);
+    return EraseRange(this, g_nil1, &io::MapTree::EraseNode1, out, first, last);
 }
 
 io::MapNode **io::MapTree::EraseRange2(MapNode **out, MapNode *first, MapNode *last)
 {
-    return EraseRange(this, g_nil2, 0x00405F20, out, first, last);
+    return EraseRange(this, g_nil2, &io::MapTree::EraseNode2, out, first, last);
+}
+
+MapNode **CC_THISCALL S4R_MapTree_EraseNode1(io::MapTree *self, MapNode **out, MapNode *node)
+{
+    MapNode **r = self->EraseNode1(out, node);
+    S4R_NO_TAIL_JUMP();
+    return r;
+}
+MapNode **CC_THISCALL S4R_MapTree_EraseNode2(io::MapTree *self, MapNode **out, MapNode *node)
+{
+    MapNode **r = self->EraseNode2(out, node);
+    S4R_NO_TAIL_JUMP();
+    return r;
+}
+
+/* 0x406de0: the file of the sub-object is opened. The save files hold their data behind a prefix whose size is the
+ * dword at the raw offset of the "sivmap" section of the image; gamedata\map.dat is that image. The EH frame
+ * (unwinding of the local CFileEx) is not reproduced. */
+bool io::MapFileSub::OpenWithSivMap(const MsvcString *name, unsigned mode)
+{
+    if (mode & 2) {
+        S4R_CFile_Open(&file, name, 0x1A, CSAVEFILE_CPP, 0x47);
+
+        io::CFileEx image;
+        FileEx_Construct(&image);
+        S4R_CFileEx_OpenC(FileEx_Base(&image), "gamedata\\map.dat", 6, false, FILEEX_H, 0x5C);
+        uint8_t *data = util::NewBytes<uint8_t>((size_t)S4R_CFileEx_GetSize(&image));
+        S4R_CFileEx_Read(FileEx_Base(&image), data, (int)S4R_CFileEx_GetSize(&image), 1, FILEEX_H, 0x6E);
+        S4R_CFileEx_Seek(FileEx_Base(&image), 0, 0, FILEEX_H, 0x81);
+        uint32_t offset = Pe_SectionRawOffset(data, "sivmap");
+        if (offset > 0 && offset < (uint32_t)S4R_CFileEx_GetSize(&image))
+            *reinterpret_cast<uint32_t *>(data + offset) = (uint32_t)S4R_CFileEx_GetSize(&image);
+        S4R_CFile_Write(&file, data, (size_t)S4R_CFileEx_GetSize(&image), 1, FILE_H, 0);
+        util::Free(data);
+        S4R_CFileEx_Close(FileEx_Base(&image), FILEEX_H, 0x92);
+        FileEx_Destruct(&image);
+    } else if (mode & 1) {
+        uint32_t offset = 0;
+        io::CFileEx image;
+        FileEx_Construct(&image);
+        S4R_CFileEx_Open(FileEx_Base(&image), name, 6, true, CSAVEFILE_CPP, 0x68);
+        offset = Pe_SectionRawOffset(S4R_CFileEx_GetData(FileEx_Base(&image)), "sivmap");
+        S4R_CFileEx_Close(FileEx_Base(&image), FILEEX_H, 0x92);
+
+        S4R_CFile_Open(&file, name, 6, CSAVEFILE_CPP, 0x72);
+        S4R_CFile_Seek(&file, (long)offset, 0, FILE_H, 0);
+        if (offset > 0) {
+            /* the dword there is read over the offset itself, and is the position of the data */
+            S4R_CFile_Read(&file, &offset, 4, 1, FILE_H, 0);
+            S4R_CFile_Seek(&file, (long)offset, 0, FILE_H, 0);
+        }
+        FileEx_Destruct(&image);
+    }
+    return true;
+}
+
+bool CC_THISCALL S4R_MapFileSub_OpenWithSivMap(io::MapFileSub *self, const MsvcString *name, unsigned mode)
+{
+    bool r = self->OpenWithSivMap(name, mode);
+    S4R_NO_TAIL_JUMP();
+    return r;
 }
 
 /* hook entry points of the tree helpers (the thiscall ones take the object or the iterator in ecx) */

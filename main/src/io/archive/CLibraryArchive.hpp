@@ -107,6 +107,10 @@ public:
     int SizeKey(uint32_t key);
     /* 0x59e180: reads up to size bytes of the file with that key into dst; returns the count, -1 on error, -2 at the end */
     int ReadKey(uint32_t key, void *dst, uint32_t size);
+    /* 0x59db70 (thiscall, four stack arguments, ret 0x10): the whole file of an open key into dst. A packed file is
+       checked against `checksum` and decoded; bit 0 of rawRead takes the stored bytes as they are. Returns the byte
+       count, or -1 on failure. */
+    int ReadEntry(uint32_t key, void *dst, uint32_t checksum, uint32_t rawRead);
     /* 0x59dd60: the handle of a library (opened when needed, through the cache of slots); -1 on failure */
     int OpenLibrary(int32_t index);
     /* 0x59dec0: moves a slot to the newest end of the cache list */
@@ -140,6 +144,7 @@ int CC_THISCALL S4R_CLibraryArchive_OpenFile(io::archive::CLibraryArchive *self,
 int CC_THISCALL S4R_CLibraryArchive_OpenLibrary(io::archive::CLibraryArchive *self, int32_t index);
 int CC_THISCALL S4R_CLibraryArchive_ReadKey(io::archive::CLibraryArchive *self, uint32_t key, void *dst, uint32_t size);
 int CC_THISCALL S4R_CLibraryArchive_SizeKey(io::archive::CLibraryArchive *self, uint32_t key);
+int CC_THISCALL S4R_CLibraryArchive_ReadEntry(io::archive::CLibraryArchive *self, uint32_t key, void *dst, uint32_t checksum, uint32_t rawRead);
 void CC_THISCALL S4R_CLibraryArchive_CloseKey(io::archive::CLibraryArchive *self, uint32_t key);
 int CC_THISCALL S4R_CLibraryArchive_SeekKey(io::archive::CLibraryArchive *self, uint32_t key, int32_t offset, int32_t whence);
 uint8_t *CC_THISCALL S4R_CLibraryArchive_MapKey(io::archive::CLibraryArchive *self, uint32_t key);

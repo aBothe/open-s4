@@ -8,9 +8,10 @@
 
 /* CDoorRole.cpp - CDoorRole (CDoorRole.hpp): 0x449940 (Load), 0x449A30 (ScalarDeleting, slot 2), 0x449A00, 0x4499F0, 0x449AC0,
    0x4499C0, 0x4499D0, 0x444A80, 0x449A10, 0x449A20, 0x449A90, 0x4499E0, 0x449B70, 0x449B40, 0x449AE0, 0x449A60 (the dump,
-   slot 1). Not rebuilt: the destructor body 0x449A50 is called by its address; the base dump 0x458920 likewise. */
+   slot 1). Not rebuilt: the destructor body 0x449A50 is called by its address; the base dump 0x458920 is ISettlerRole::DumpBase. */
 #include "game/roles/SettlerRoleId.hpp"
 #include "s4.h"
+#include "game/roles/ISettlerRole.hpp"
 #include "game/roles/settlers/CDoorRole.hpp"
 #include "game/simulation/CObjectList.hpp"
 #include "game/roles/GoalTable.hpp"
@@ -38,8 +39,6 @@ using game::simulation::CObjectList;
 
 /* original functions still called */
 
-/* 0x458920 (thiscall, one argument: the stream; ret 4): ISettlerRole's dump (slot 1 of its vtable), not rebuilt */
-
 namespace game {
 namespace roles {
 namespace settlers {
@@ -58,7 +57,7 @@ CDoorRole *CDoorRole::ScalarDeleting(unsigned flags)
 /* 0x449A60 (thiscall, one argument: the stream; ret 4). The base dump runs first, then ' ', 1 (unsigned), ' '. */
 void CDoorRole::Dump(msvc6::OStream &stream)
 {
-    game::roles::ISettlerRole::OriginalBaseDump(this, &stream);
+    game::roles::ISettlerRole::DumpBase(this, stream);
     stream << ' ' << 1u << ' ';
 }
 

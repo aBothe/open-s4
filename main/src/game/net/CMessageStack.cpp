@@ -146,3 +146,44 @@ void *CC_CDECL S4R_CEvn_Logic_CopyTo(void *dst, const void *src)
 void CC_THISCALL S4R_CMessageStack_Clear(CMessageStack *self) { self->Clear(); }
 CMessageStack *CC_THISCALL S4R_CMessageStack_ScalarDeleting(CMessageStack *self, uint32_t flags) { return self->ScalarDeleting(flags); }
 void CC_THISCALL S4R_CMessageStack_DestructBody(CMessageStack *self) { self->DestructBody(); }
+
+/* 0x57D5E0 (thiscall, one stack argument: out; ret 4; returns out). The first node's event (node + 8) is copied into a local event
+ * (+4 to +0x13, the bytes +0x14..+0x17, +0x18, +0x1C, +0x1E and +0x1F; the vtable 0x603F70), then the node is unlinked, its event
+ * gets slot 2 with flag 0, the node is deleted and the count goes down. out is copy-constructed from the local (the imported
+ * CEvn_Event copy constructor), then gets +0x18, +0x1C, +0x1E, +0x1F and the vtable 0x603F70. The iterator step 0x57DAF0 of the
+ * list is inline here. The EH frame (cleanup of the local) is not reproduced. */
+engine::CEvn_Logic *CMessageStack::PopFront(engine::CEvn_Logic *out)
+{
+    SMsgNode *const      node    = head->next;
+    uint8_t *const       payload = reinterpret_cast<uint8_t *>(&node->object);
+    alignas(4) uint8_t   local[0x20];
+    __builtin_memcpy(local + 0x04, payload + 0x04, 0x14);
+    __builtin_memcpy(local + 0x18, payload + 0x18, 4);
+    __builtin_memcpy(local + 0x1C, payload + 0x1C, 2);
+    local[0x1E] = payload[0x1E];
+    local[0x1F] = payload[0x1F];
+    *reinterpret_cast<uint32_t *>(local) = 0x00603F70u;
+
+    node->prev->next = node->next;
+    node->next->prev = node->prev;
+    ((void(CC_THISCALL *)(void *, uint32_t))VFUNC(payload, 2))(payload, 0);
+    game_delete(node);
+    --count;
+
+    /* ??0CEvn_Event@@QAE@ABV0@@Z (EventEngine.dll) */
+    ((void(CC_THISCALL *)(void *, const void *))IAT_PTR(0x005C1090))(out, local);
+    uint8_t *const d = reinterpret_cast<uint8_t *>(out);
+    __builtin_memcpy(d + 0x18, local + 0x18, 4);
+    __builtin_memcpy(d + 0x1C, local + 0x1C, 2);
+    d[0x1E] = local[0x1E];
+    d[0x1F] = local[0x1F];
+    *reinterpret_cast<uint32_t *>(d) = 0x00603F70u;
+    return out;
+}
+
+engine::CEvn_Logic *CC_THISCALL S4R_CMessageStack_PopFront(CMessageStack *self, engine::CEvn_Logic *out)
+{
+    engine::CEvn_Logic *const r = self->PopFront(out);
+    S4R_NO_TAIL_JUMP();
+    return r;
+}

@@ -12,6 +12,7 @@
 #include "s4.h"
 #include "game/objects/DrawRecord.hpp"
 #include "game/objects/CCatapult.hpp"
+#include "game/ecosector/CEcoSectorManager.hpp"
 #include "game/objects/CWheeler.hpp"
 #include "msvc6_stream.h"
 #include "game/objects/CPile.hpp"
@@ -238,8 +239,8 @@ uint32_t game::simulation::CCatapult::FindTargetInRange()
     const uint32_t ownPos = static_cast<uint32_t>(static_cast<int>(this->pos));
     const uint32_t ownX = ownPos & 0xFFFFu;
     const int32_t ownY = static_cast<int32_t>(ownPos) >> 16;
-    const int32_t found = ((int32_t(CC_THISCALL *)(void *, uint32_t, uint32_t, int32_t, uint32_t))0x004A1BA0u)(
-        reinterpret_cast<void *>(0x00779890u), player, ownX, ownY, typeData->ownerRef50);
+    const int32_t found = static_cast<int32_t>(
+        game::ecosector::CEcoSectorManager::Instance().FindNearestPile(player, static_cast<int32_t>(ownX), ownY, typeData->ownerRef50));
     if (found <= 0)
         return 0;
 

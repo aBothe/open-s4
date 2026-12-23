@@ -75,9 +75,6 @@
 /* the scrolling text box of the briefing (object at 0xA0A548) */
 
 #define FUN_004d0670                   ((bool (CC_CDECL *)(void))0x004D0670)
-#define FUN_004cf690_DrawMinimap       ((void (CC_CDECL *)(void *, uint16_t *, unsigned, int, int))0x004CF690)
-#define FUN_005413e0_InitStatistic     ((void (CC_CDECL *)(void))0x005413E0)
-#define FUN_00540cf0_UpdateStatistic   ((void (CC_CDECL *)(void))0x00540CF0)
 #define FUN_00535c60_InitStatDetails   ((void (CC_CDECL *)(int))0x00535C60)
 #define StatDetailsDialogProc          ((GuiDialogProc)0x00538AF0) /* dialog 0x15 */
 

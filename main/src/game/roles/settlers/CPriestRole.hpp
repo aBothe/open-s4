@@ -93,6 +93,17 @@ public:
        (its name is not known) clamped to 5..50 (signed compares). Static. */
     static int32_t Threshold(uint32_t kind, int32_t index);
 
+    /* 0x4B6E50 (cdecl, six arguments; ret 0; static; returns -1 without the mana, 0 when nothing is cast, 1 when the spell is
+       cast or sent): casts the priest spell (0..7) of the player at (x, y). id is the casting priest or 0. Flags: 1 free,
+       2 half price, 4 no range check, 0x8000000 the race is in bits 24..26, 0x10000000 only send it over the net object. */
+    static int32_t CastSpell(int32_t player, int32_t spell, int32_t x, int32_t y, uint32_t flags, int32_t id);
+
+    /* 0x4B7230 (cdecl, two arguments: the race and the spell; ret 0; static). The name is a guess. */
+    static int32_t SpellDuration(int32_t race, int32_t spell);
+
+    /* 0x4B71A0 (cdecl, two arguments: the race and the spell; ret 0; static; draws a random number). The name is a guess. */
+    static int32_t SpellAmount(int32_t race, int32_t spell);
+
     /* the role's own fields (from +0x30; +0x18 to +0x2C are the ISettlerRole fields) */
     game::tasks::EntityTaskList queue; /* +0x30: the role's task list */
     int      target3C;   /* +0x3C: the index of the current target; -1 = none (the constructor sets -1) */
@@ -126,5 +137,8 @@ void CC_THISCALL S4R_CPriestRole_Dump(game::roles::settlers::CPriestRole *self, 
 void CC_THISCALL S4R_CPriestRole_Slot7(game::roles::settlers::CPriestRole *self, game::simulation::ObjectBase *settler); /* 0x452130, ret 4 */
 void CC_THISCALL S4R_CPriestRole_DestroyBody(game::roles::settlers::CPriestRole *self); /* 0x451D90, ret 0 */
 int32_t CC_CDECL S4R_CPriestRole_Threshold(uint32_t kind, int32_t index); /* 0x4B6D30, cdecl, ret 0 */
+int32_t CC_CDECL S4R_CPriestRole_CastSpell(int32_t player, int32_t spell, int32_t x, int32_t y, uint32_t flags, int32_t id); /* 0x4B6E50, cdecl, ret 0 */
+int32_t CC_CDECL S4R_CPriestRole_SpellDuration(int32_t race, int32_t spell); /* 0x4B7230, cdecl, ret 0 */
+int32_t CC_CDECL S4R_CPriestRole_SpellAmount(int32_t race, int32_t spell); /* 0x4B71A0, cdecl, ret 0 */
 
 #endif

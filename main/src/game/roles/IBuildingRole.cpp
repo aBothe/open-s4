@@ -277,8 +277,7 @@ bool IBuildingRole::AcquireTarget(game::simulation::CBuilding *building)
     game::ecosector::CEcoSector *entry = EcoSectorEntry(sector);
     const uint8_t *typeRecord = static_cast<game::roles::TypedBuildingRole *>(this)->typeRecord;
     int32_t kindByte = static_cast<int8_t>(typeRecord[0x1DE]);
-    /* 0x49B9B0 (thiscall on the eco sector entry, the id and the byte as arguments; ret 8; uint16 in ax; not rebuilt) */
-    uint16_t found = ((uint16_t (CC_THISCALL *)(void *, uint32_t, int32_t))0x0049B9B0)(entry, building->id, kindByte);
+    uint16_t found = static_cast<uint16_t>(entry->SendForBuilding(building->id, kindByte));
     targetId = found;
     if (found != 0)
         return true;

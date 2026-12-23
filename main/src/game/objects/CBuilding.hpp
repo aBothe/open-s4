@@ -174,7 +174,7 @@ public:
     CBuilding *Construct(int x, int y, int type, int player, uint8_t roleOwned, game::roles::IBuildingRole *role, int id);
 
     /* 0x41EFF0 (thiscall, one argument: the stream; ret 4): the load constructor of a building from a save. The base load 0x4709C0
-       and the list load 0x47A340 are called by address; then the vtable, the version (must be 1, else the "CBuilding" exception
+       is called by address, the list load is ObjectIdList::Load (0x47A340); then the vtable, the version (must be 1, else the "CBuilding" exception
        of the original is thrown), three ints (+0x48, +0x4C, +0x50), the ushort (+0x46), the type (a short), and the role from the
        factory 0x425A40 (the owned flag and the old role are handled as in the original). */
     CBuilding *ConstructForLoad(msvc6::IStream &stream);

@@ -2,7 +2,7 @@
  * @file CNetGame.cpp
  * @brief CNetGame
  * @details
- *   CNetGame (CNetGame.hpp): the front of the session at g_pNetGame (vtable 0x604058, RTTI name INetworkEngine); its constructor (0x57C6B0) and NetGame::Start (0x57C730, ret 0x10) are rebuilt. Start keeps three original helpers as direct calls: CGameHost ctor 0x573B00 (0x765 bytes), the netgame.ini reader 0x5754C0 (0x1A2C-byte frame), and 0x574680 / 0x5795E0 (messages on the object at +0xC, whose class is not known yet). CMessageStacks::Construct (0x57DCF0) is rebuilt in CMessageStacks.cpp. CGameHost::SetStacksOnce (0x579620) is rebuilt in CGameHost.cpp
+ *   CNetGame (CNetGame.hpp): the front of the session at g_pNetGame (vtable 0x604058, RTTI name INetworkEngine); its constructor (0x57C6B0) and NetGame::Start (0x57C730, ret 0x10) are rebuilt. Start keeps one original helper as a direct call: the netgame.ini reader 0x5754C0 (0x1A2C-byte frame). CMessageStacks::Construct (0x57DCF0) is rebuilt in CMessageStacks.cpp. CGameHost::SetStacksOnce (0x579620) is rebuilt in CGameHost.cpp
  */
 
 /* CNetGame.cpp - CNetGame (CNetGame.hpp): the front of the session at g_pNetGame */
@@ -119,11 +119,9 @@ void *CC_THISCALL S4R_CNetGame_ctor(CNetGame *self, bool flag)
 }
 
 /* Original helpers that Start calls (direct calls to their addresses; each is kept for the reason given):
- *   0x573B00  CGameHost constructor (THISCALL, bool, returns the object): 0x765 bytes, the session's host
  *   0x5754C0  THISCALL (1 arg): the netgame.ini reader, 0x1A2C-byte frame with the module file name
  *   CMessageStacks::Construct (0x57DCF0) is rebuilt in CMessageStacks.cpp; CGameHost::SendMessagePairA (0x574680) and
  *   SendMessagePairB (0x5795E0) are rebuilt in CGameHost.cpp; Start calls them */
-#define CGameHost_ctor_Original      ((void *(CC_THISCALL *)(void *, bool))0x00573B00)
 #define CGameHost_LoadIni_Original   ((void (CC_THISCALL *)(void *, const char *))0x005754C0)
 
 /* 0x57C730 - NetGame::Start: the host is made on first use, then the session is set up from the arguments.
@@ -133,7 +131,7 @@ bool CC_THISCALL S4R_CNetGame_Start(CNetGame *self, bool localCreator, int a2, i
     self->flag04 = localCreator;
     if (self->host == NULL) {
         void *p = game_new(0x4F0);
-        self->host = p ? (CGameHost *)CGameHost_ctor_Original(p, self->flag0C) : NULL;
+        self->host = p ? static_cast<CGameHost *>(p)->Construct(self->flag0C != 0) : NULL;
     }
     CGameHost *host = self->host;
     if (host->refusesStart)
@@ -181,7 +179,7 @@ void CC_THISCALL S4R_CNetGame_NetSaveDone(CNetGame *self)
 bool CNetGame::Poll()
 {
     if (flag0C && host)
-        return ((bool (CC_THISCALL *)(void *))0x00574970)(host);
+        return host->Poll();
     return true;
 }
 

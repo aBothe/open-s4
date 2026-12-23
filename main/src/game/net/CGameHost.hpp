@@ -22,15 +22,32 @@ public:
     void           *sendTarget;    /* +0x0C: the object that the two message pairs go to (its class is not known yet) */
     CClientList    *clients;       /* +0x10 */
     CMessageStacks *stacks;        /* +0x14 */
-    char            pad18[0x40 - 0x18];
+    /* +0x18..+0x38: the time stamps (timeGetTime) and counters of Poll (names follow the traces) */
+    uint32_t        notReadyStamp;      /* +0x18 */
+    char            pad1C[0x24 - 0x1C];
+    uint32_t        unk24;              /* +0x24: zeroed by Construct */
+    uint32_t        loginStamp;         /* +0x28: the last resend of the login */
+    uint32_t        loginRetries;       /* +0x2C */
+    uint32_t        startTickStamp;     /* +0x30 */
+    uint32_t        lobbyMissingStamp;  /* +0x34 */
+    uint32_t        lobbyRequestStamp;  /* +0x38: not set by Construct */
+    uint8_t         unk3C;              /* +0x3C */
+    char            pad3D[3];
     uint32_t        unk40;         /* +0x40: set to 0 by TickReady and by the tick paths (its use is not known) */
     void           *unk44;         /* +0x44: deleted by the destructor body (its use is not known) */
     void           *unk48;         /* +0x48: deleted by the destructor body (its use is not known) */
-    char            pad4C[0x98 - 0x4C];
+    uint8_t         unk4C, unk4D;  /* +0x4C, +0x4D: zeroed by Construct */
+    char            pad4E[2];
+    uint32_t        unk50;         /* +0x50 */
+    uint32_t        unk54;         /* +0x54 */
+    uint32_t        unk58[8];      /* +0x58: zeroed by Construct */
+    uint32_t        unk78[8];      /* +0x78: zeroed by Construct */
     void           *ownedPtr98[8]; /* +0x98..+0xB7: eight pointers the destructor body deletes (their use is not known) */
-    char            padB8[0xC4 - 0xB8];
+    uint32_t        unkB8, unkBC;  /* +0xB8 */
+    uint32_t        waitStamp;     /* +0xC0: the last "Waiting for Player" message of WaitForPlayers */
     void           *engine;        /* +0xC4: the network engine (INetworkEngine) */
-    char            padC8[0x108 - 0xC8];
+    int32_t         syncSum[8];    /* +0xC8: per player, the numerator of Poll's ratio (the name is a guess) */
+    int32_t         syncSamples[8]; /* +0xE8: per player, its denominator; above 0x14 the ratio is judged */
     uint8_t         refusesStart;  /* +0x108: NetGame::Start returns false while set (the name is a guess) */
     char            pad109[0x10C - 0x109];
     char            listBAlloc[4]; /* +0x10C: the std::list object of the second list (its allocator, padded) */
@@ -45,6 +62,27 @@ public:
     };
     QueueNode      *queueSentinel; /* +0x11C */
     uint32_t        queueCount;    /* +0x120 */
+    /* +0x124: the packet 0x41E that FlushEventQueue builds (the bytes to the end of the object) */
+    struct __attribute__((packed)) QueuePacket {
+        uint16_t id;          /* +0x124 */
+        uint32_t eventCount;  /* +0x126: the low four bits are written */
+        uint8_t  playerIndex; /* +0x12A: the low four bits are written */
+        uint32_t tick;        /* +0x12B */
+        uint8_t  events[0x4F0 - 0x12F]; /* +0x12F: the events (0x20 bytes each, then their data) */
+    } packet;
+
+    /* 0x573B00 (thiscall, one stack argument: deliverAsync; ret 4; returns this): the constructor body */
+    CGameHost *Construct(bool async);
+    /* 0x574970 (thiscall, no argument; plain ret; returns al): the lobby's poll (sync judging of the players, the
+       timeouts of the start); true when there is nothing to do, else false */
+    bool  Poll();
+    /* 0x579DE0 (thiscall, no argument; plain ret; al = 1): the queued events go to the message stacks and, with
+       deliverAsync, to the other players */
+    bool  FlushEventQueue();
+    /* 0x579750 (thiscall, one stack argument: the player mask; ret 4): waits for or kicks the players of the mask */
+    void  WaitForPlayers(uint32_t mask);
+    /* +8 of the send target (an event list): the state number that Poll tests */
+    int   SendState() const { return *reinterpret_cast<const int *>(static_cast<const uint8_t *>(sendTarget) + 8); }
 
     bool  DropPlayer(unsigned addr);                       /* 0x579ab0 (ret 4): a player left the session */
     void  SendAsyncMessage(engine::CEvn_Logic *ev, uint8_t mask);  /* 0x57a0e0 (ret 8): to the players of the mask */
@@ -84,7 +122,7 @@ public:
     void  SendTickEvent();
     /* 0x579640 (thiscall, one stack argument: commit; ret 4; returns al): whether the next game tick can run (CStateGame_Run.cpp
        asks twice: without commit, then with it). The message stacks (+0x14) decide; with commit the two counters of the stacks
-       go up by one. The callee 0x579DE0 and 0x579750 are not rebuilt (CGameHost.cpp). */
+       go up by one (FlushEventQueue and WaitForPlayers are its callees). */
     bool  TickReady(bool commit);
     /* 0x4D3160 (cdecl, no arguments; ret 0; eax result): the AI level, the global at 0x7B8DF8. The map generation reads it through
        this getter (the meaning of the value: the level that the game setup uses, see CGameHost.cpp). */
@@ -101,7 +139,17 @@ public:
        function addresses into the table at this+4 (see CGameHost.cpp). The name is a guess. */
     void *InstallHandlerTable();
 };
+static_assert(sizeof(CGameHost) == 0x4F0, "CGameHost: game_new(0x4F0) in NetGame::Start");
+static_assert(offsetof(CGameHost, waitStamp) == 0xC0, "CGameHost::waitStamp");
+static_assert(offsetof(CGameHost, engine) == 0xC4, "CGameHost::engine");
+static_assert(offsetof(CGameHost, refusesStart) == 0x108, "CGameHost::refusesStart");
+static_assert(offsetof(CGameHost, packet) == 0x124, "CGameHost::packet");
 }
+
+game::net::CGameHost *CC_THISCALL S4R_CGameHost_Construct(game::net::CGameHost *self, uint8_t async); /* 0x573B00 (ret 4) */
+bool CC_THISCALL S4R_CGameHost_Poll(game::net::CGameHost *self);                                     /* 0x574970 (ret 0) */
+bool CC_THISCALL S4R_CGameHost_FlushEventQueue(game::net::CGameHost *self);                          /* 0x579DE0 (ret 0) */
+void CC_THISCALL S4R_CGameHost_WaitForPlayers(game::net::CGameHost *self, uint32_t mask);            /* 0x579750 (ret 4) */
 
 int  CC_CDECL S4R_CGameHost_AILevel(); /* 0x4D3160 */
 game::net::CGameHost *CC_THISCALL S4R_CGameHost_DeletingDestructor(game::net::CGameHost *self, uint8_t flags); /* 0x574270 */

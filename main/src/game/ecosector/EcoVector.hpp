@@ -33,6 +33,7 @@ struct EcoVector {
        msvc6::DequeRecord<uint16_t> at +0). Every record is drained from its front (see msvc6_deque.h), then the storage is freed
        (operator delete) and begin, end and capacity are zeroed. Called for the eco sector's list at +0x188 by ~CEcoSector. */
     void DestroyQueueRecords();
+
 };
 static_assert(sizeof(EcoVector) == 0x10, "EcoVector is 0x10 bytes");
 

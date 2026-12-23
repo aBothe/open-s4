@@ -1,6 +1,6 @@
 /* game/info/CAddVehicleBarInfo.hpp - the info record CAddVehicleBarInfo (RTTI), a fixed-address object of S4_Main.exe at 0x007945c0.
    Vtable 0x005d751c (the game's: slot 0 Reset 0x4A95A0, slot 1 GetSize 0x004a9590), constructor 0x004a9570.
-   Side bar entry 'add vehicle'. Registered as the target of a logic command by 0x4AD000 (thunk 0x426AB0, which passes this record as the first argument to 0x443A40). 0x7945C0 is also the end bound of a 2-byte table loop in 0x52E060. */
+   Side bar entry 'add vehicle'. Registered as the target of a logic command by 0x4AD000 (thunk 0x426AB0, which passes this record as the first argument to CWorkshopBuildingRole::FillVehicleBarInfo, 0x443A40). 0x7945C0 is also the end bound of a 2-byte table loop in 0x52E060. */
 #ifndef S4R_CADDVEHICLEBARINFO_HPP
 #define S4R_CADDVEHICLEBARINFO_HPP
 
@@ -22,7 +22,14 @@ public:
     void Construct();
 
     uint32_t field04;  /* +0x4: cleared by the constructor; no reader of this dword was found */
-    uint8_t bytes08[0xc];  /* +0x8: not named, no reader of these bytes was found */
+    /* one vehicle of the bar, filled by CWorkshopBuildingRole::FillVehicleBarInfo */
+    struct Entry {
+        uint8_t kind;   /* +0: the vehicle kind */
+        uint8_t count;  /* +1: the workshop's byte for the kind */
+        uint8_t byte02; /* +2: byte00 of the vehicle type */
+        uint8_t byte03; /* +3: byte04 of the vehicle type */
+    };
+    Entry entries[3];      /* +0x8 */
 };
 
 static_assert(sizeof(CAddVehicleBarInfo) == CAddVehicleBarInfo::kSize, "CAddVehicleBarInfo: size");

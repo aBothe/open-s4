@@ -90,8 +90,7 @@ game::simulation::CWheeler *game::simulation::CWheeler::ConstructCreated(int32_t
 {
     const int32_t baseId = (id == -1) ? 3 : id;
     const uint32_t baseArg2 = (id == -1) ? 1u : arg2;
-    ((void(CC_THISCALL *)(void *, int32_t, uint32_t, uint32_t, uint32_t, uint32_t, uint32_t, uint32_t))0x00468F60)(
-        this, baseId, baseArg2, arg3, arg4, arg5, arg6, arg7);
+    CVehicle::ConstructCreated(baseId, static_cast<int32_t>(baseArg2), arg3, arg4, arg5, static_cast<int32_t>(arg6), arg7);
     *reinterpret_cast<void **>(this) = reinterpret_cast<void *>(0x005CB800);
     fieldA4 = 0;
     fieldA8 = 0;
@@ -120,7 +119,7 @@ game::simulation::CWheeler *CC_THISCALL S4R_CWheeler_ConstructCreated(game::simu
    otherwise the entity-version error throws. Then the three ints at +0xA4, +0xA8 and +0xAC. */
 game::simulation::CWheeler *game::simulation::CWheeler::ConstructForLoad(msvc6::IStream &stream)
 {
-    ((void (CC_THISCALL *)(void *, msvc6::IStream *))(uintptr_t)0x00469300u)(this, &stream);
+    CVehicle::LoadBase(stream);
     *(void **)this = (void *)(uintptr_t)0x005CB800u;
 
     unsigned version = 0;

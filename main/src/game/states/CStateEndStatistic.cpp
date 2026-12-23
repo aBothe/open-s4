@@ -98,7 +98,7 @@ bool CC_CDECL S4R_EndStatisticDialogProc(int event, int ctrl, int param)
     switch (event) {
     case GUI_EVENT_OPEN:
         g_statMode_A161B2 = 1;
-        FUN_005413e0_InitStatistic();
+        CStateEndStatistic::InitStatistic();
         engine::IGuiEngine::Current()->SelectControl(DLG_END_STATISTIC, 0xA19, true);
         break;
     case GUI_EVENT_HOVER:       S4R_GuiSound(ctrl & 0x10000 ? 1 : 0); break;
@@ -114,7 +114,7 @@ bool CC_CDECL S4R_EndStatisticDialogProc(int event, int ctrl, int param)
             S4R_SendCommand(CMD_STAT_DETAILS, id - 0xA07);
         } else if (id == 0xA18 || id == 0xA19) {
             g_statMode_A161B2 = id == 0xA19;
-            FUN_00540cf0_UpdateStatistic();
+            CStateEndStatistic::UpdateStatistic();
         } else if (id == 0xA71) {
             S4R_GuiSound(2);
             const char *text = engine::IGuiEngine::Current()->GetText(DLG_END_STATISTIC, 0xA65);

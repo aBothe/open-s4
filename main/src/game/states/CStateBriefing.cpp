@@ -23,6 +23,7 @@
 #include "game/states/CStateBriefing.hpp"
 #include "game/net/CNetGame.hpp"
 #include "io/CFileSystem.hpp"
+#include "game/states/campaigns/CStateMDRandomMapParameters.hpp"
 
 using engine::CEvn_Event;
 using ::game::CGameSettings;
@@ -192,7 +193,8 @@ void CStateBriefing::ShowPreview(bool show)
     if (!pixels)
         return;
     gs = reinterpret_cast<char *>(::game::CGameSettings::Current());
-    FUN_004cf690_DrawMinimap(*(void **)(gs + 0x374), pixels, pitch, *(int *)(gs + 0x378), *(int *)(gs + 0x37C));
+    /* 0x4CF690: a second copy of 0x4DBD20 */
+    ::game::states::addons::CStateMDRandomMapParameters::RenderPreview(*(const uint16_t **)(gs + 0x374), pixels, pitch, *(int *)(gs + 0x378), *(int *)(gs + 0x37C));
     engine::IGuiEngine::Current()->UnlockOwnerImage(DLG_BRIEFING, 0x81B);
 }
 

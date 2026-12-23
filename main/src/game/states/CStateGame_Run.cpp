@@ -36,6 +36,7 @@
 #include "game/states/CStateEcoStatistic.hpp"
 #include "game/states/CStateAOSplash.hpp"
 #include "game/states/CStateVictoryScreen.hpp"
+#include "game/states/campaigns/CStateCampaign3X3.hpp"
 #include "game/CPlayerManager.hpp"
 
 using ::game::CEndStatistic;
@@ -81,8 +82,6 @@ using msvc6::MsvcString;
 #define GoalsDialogProc         ((GuiDialogProc)0x00554720) /* dialog 0x23 (assumed: mission goals), original */
 
 #define FUN_0057c980_Session_Send(self, ev) ((self)->Send(ev)) /* CNetGame::Send (0x57C980) */
-#define FUN_00579de0                  ((void (CC_THISCALL *)(void *))0x00579DE0)
-#define FUN_004e9640_SetCampaignProgress ((void (CC_CDECL *)(int campaign, int missionsWon))0x004E9640)
 
 static void SetTooltip(int param) { engine::IGuiEngine::Current()->SetTooltip(param == -1 ? g_emptyText : resources::CTextManager::Current()->GetText(param)); }
 static void SetTooltipExt(int param) { engine::IGuiEngine::Current()->SetTooltipExt(param == -1 ? g_emptyText : resources::CTextManager::Current()->GetText(param)); }
@@ -233,7 +232,7 @@ void CStateGame::OnGameEnd()
     FUN_0057c980_Session_Send(::game::net::CNetGame::Current(), &ended);
     EndRequested() = 0;
     char *net = (char *)::game::net::CNetGame::Current();
-    FUN_00579de0(*(void **)(net + 8));
+    (*reinterpret_cast<::game::net::CGameHost **>(net + 8))->FlushEventQueue();
     net[6] = 0;
 
     bool won = ResultTeam() == ::game::CPlayerManager::Team(::game::CPlayerManager::LocalPlayer());
@@ -245,7 +244,7 @@ void CStateGame::OnGameEnd()
     } else {
         int mission = ::game::CGameSettings::Current()->m_mission; /* 0-based */
         if (won && S4R_GetCampaignProgress(::game::CGameSettings::Current()->m_campaign) < mission + 1)
-            FUN_004e9640_SetCampaignProgress(::game::CGameSettings::Current()->m_campaign, mission + 1);
+            ::game::states::campaigns::CStateCampaign3X3::SetCampaignProgress(::game::CGameSettings::Current()->m_campaign, mission + 1);
 
         int campaign = ::game::CGameSettings::Current()->m_campaign;
         if (campaign == 4 && won && ::game::CGameSettings::Current()->m_mission == 11) {
@@ -440,7 +439,7 @@ bool CStateGame::Run()
                     }
                     S4R_GameRun_Run();
                     net = (char *)::game::net::CNetGame::Current();
-                    FUN_00579de0(*(void **)(net + 8));
+                    (*reinterpret_cast<::game::net::CGameHost **>(net + 8))->FlushEventQueue();
                     net[6] = 0;
                     ticks++;
                 }

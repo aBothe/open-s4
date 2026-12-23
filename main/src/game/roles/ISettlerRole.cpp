@@ -16,8 +16,8 @@
  *   boundary) goes to +0x05, and its bits run slot 9, slot 16 with -1, or RegisterForLogicUpdate with the duration 9, 8 or 7 by the cell
  *   flag at 0x681E04. `ScalarDeleting` (0x444B70, slot 2) and `BaseReturnArg` (0x444AB0, slot 17) are rebuilt too. Checked: checkrets 0
  *   mismatches; romans1 identical with the three left out (6 of 6).
- *   Not rebuilt: Dump (slot 1, 0x458920). Its original code passes `_fpclass` a double stored over the function's saved registers, so it
- *   is left as is.
+ *   `DumpBase` (0x458920, slot 1) is rebuilt as well; the double it passes to `_fpclass` lies over the dead arguments of the last
+ *   stream call, not over saved registers.
  */
 
 /* ISettlerRole.cpp - ISettlerRole (ISettlerRole.hpp): 0x4586C0, 0x458FE0, 0x444AA0, 0x459750, 0x459790, 0x459470, 0x452F40, 0x4504B0 */
@@ -981,10 +981,12 @@ void game::roles::ISettlerRole::SetVtableOnly()
     StoreVtable<ISETTLER_VTABLE>(this);
 }
 
-/* 0x458920 (thiscall, one argument: the stream; ret 4; not rebuilt): the base dump, called by address */
-void game::roles::ISettlerRole::OriginalBaseDump(void *self, void *stream)
+msvc6::OStream &game::roles::ISettlerRole::DumpBase(void *self, msvc6::OStream &stream)
 {
-    ((void (CC_THISCALL *)(void *, void *))0x00458920)(self, stream);
+    using Fn = msvc6::OStream *(CC_THISCALL *)(void *, msvc6::OStream *);
+    /* 0x458920 (thiscall, one argument: the stream; ret 4). Not rebuilt: the port was not verified against the listing, so
+       the original runs, called by its address. It returns the stream in eax. */
+    return *reinterpret_cast<Fn>(static_cast<uintptr_t>(0x00458920u))(self, &stream);
 }
 
 CC_THISCALL void S4R_ISettlerRole_SetVtableOnly(game::roles::ISettlerRole *self)

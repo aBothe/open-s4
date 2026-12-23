@@ -59,6 +59,15 @@ public:
        original's eax at the ret is the one of 0x4767E0 (inside RegisterForLogicUpdate) and is not ported. */
     void Slot3(game::simulation::ObjectBase *obj);
 
+    /* 0x42EFF0 (thiscall, one argument: the temple object; ret 4; not virtual; no caller reads eax): called by slot 3. Enemy
+       settlers on the temple's land around it are cursed at random; how many and how far grows with the number of the player's
+       buildings of type 0x31. The name is a guess. */
+    void CurseEnemies(game::simulation::ObjectBase *obj);
+
+    /* 0x42F360 (four arguments, ret 0x10; ecx is not read, so static): min(count * 3, 40) effects 0x4E at random cells of the
+       ring table tableIdx around (x, y); every count-th one has the parameter 0x30. The name is a guess. */
+    static void SpawnCurseSparks(int32_t count, int32_t x, int32_t y, uint32_t tableIdx);
+
     /* 0x42F440 (thiscall, two arguments: the object and an id; ret 8; returns true): virtual slot 19. The object of the id has
        the type 0x34, 0x35 or 0x37; other types change nothing. 0x37 and 0x35 clear bit 0x100 of the object's flags and kill
        it (0x476070 with the id and 0); 0x35 first calls the AI manager's slot 12 with the owner player. 0x37 first adds one
@@ -168,6 +177,8 @@ void CC_THISCALL S4R_CDarkTempleRole_NoOpSlot23(game::roles::buildings::CDarkTem
 void CC_THISCALL S4R_CDarkTempleRole_StepAndDraw(game::roles::buildings::CDarkTempleRole *self, game::simulation::CBuilding *building, game::simulation::DrawRecord *record); /* 0x42F540 */
 void CC_THISCALL S4R_CDarkTempleRole_Slot6(game::roles::buildings::CDarkTempleRole *self, game::simulation::ObjectBase *obj); /* 0x42EC90 */
 void CC_THISCALL S4R_CDarkTempleRole_UpdateCounter(game::roles::buildings::CDarkTempleRole *self, int32_t index, int32_t value); /* 0x42F580 */
+void CC_THISCALL S4R_CDarkTempleRole_CurseEnemies(game::roles::buildings::CDarkTempleRole *self, game::simulation::ObjectBase *obj); /* 0x42EFF0 */
+void CC_STDCALL S4R_CDarkTempleRole_SpawnCurseSparks(int32_t count, int32_t x, int32_t y, uint32_t tableIdx); /* 0x42F360 (ret 0x10) */
 void CC_THISCALL S4R_CDarkTempleRole_Slot3(game::roles::buildings::CDarkTempleRole *self, game::simulation::ObjectBase *obj); /* 0x42ED30 */
 uint8_t CC_THISCALL S4R_CDarkTempleRole_Slot19(game::roles::buildings::CDarkTempleRole *self, game::simulation::ObjectBase *obj, uint32_t id); /* 0x42F440 */
 uint32_t CC_THISCALL S4R_CDarkTempleRole_ChooseAndSpendCounter(game::roles::buildings::CDarkTempleRole *self, game::simulation::ObjectBase *obj); /* 0x42EEE0 */

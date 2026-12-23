@@ -22,7 +22,7 @@
  *     map-width bounds test and a CEvn_Logic of type 0x1389 sent through CNetGame::Send.
  *   - Slot 9 (added): a map-width bounds test on x and y, the slot 0x80 call (Field8Of), and the building-list helper 0x427610 called by
  *     address with five stack arguments.
- *   - Slot 2 (added): a 3 by 3 cell scan that sets the per-player bitmap bits, calling 0x4FB6A0 and 0x4FC4A0 by address; returns 2.
+ *   - Slot 2 (added): a 3 by 3 cell scan that sets the per-player bitmap bits, calling CellSuitsKind (0x4FB6A0) and 0x4FC4A0; returns 2.
  *   - Slots 83 and 84 (added): the dword at +0x3FE58 and +0x3FE5C of their argument, as named constants.
  *   - Slot 4 (0x4F7B30, added): clears one player's state (the 0x80-dword block, flags, dword tables, the entry vector via 0x4F7AF0) and
  *     frees the player object via 0x4FE0F0.
@@ -34,7 +34,7 @@
  *     0x7D2804 reaches zero, and destroys three 0x53-element arrays through the CRT helper 0x5B0286. The SEH frame is not rebuilt. Slot 1
  *     calls it directly, so its own hook is not hit.
  *   - Slot 5 (0x4F7C80, added): a player's dword of the table at +0x10 is zero (true) or is the this of the helper 0x4FE360.
- *   - Slot 3 (0x4F77B0, added): the object is the first stack argument; it calls the object's slot 4 and the helpers 0x4FAEF0 and
+ *   - Slot 3 (0x4F77B0, added): the object is the first stack argument; it calls the object's slot 4 and StepSiteSearch (0x4FAEF0) and
  *     0x4FE450 by address. The per-player fields are named constants of the class; the object's layout is not decoded.
  *   - Slot 81 (0x4FAEA0, added, stdcall): the role (+0x58) of the building object of an id, passed as ecx to 0x43AE10 with arg2.
  *   Static members with thiscall thunks for the slots that do not use the object:
@@ -180,7 +180,7 @@ const uint32_t kSlot28VtableOffset = 0x0000006C;
    are cleared), except that the byte at +0x1AF is set to 1. Then each cell (xx, yy) of the 3 by 3 block around (x, y) is
    tried: xx and yy must not be negative, (xx >> 3) + yy * 8 must be below 0x200, and the cell's bit in the player's 64 by 64
    bitmap (sectorBits, 8 bytes per row) must be clear. The cell's record id is the word at kCellEntryWords + 4 * (yy * 64 + xx).
-   When RecordChainHasOwner(id) on the object is true and 0x4FB6A0 (thiscall on the object: the player, xx, yy and the player's
+   When RecordChainHasOwner(id) on the object is true and CellSuitsKind (0x4FB6A0, on the object: the player, xx, yy and the player's
    dword at +0x10) is non-zero, the word (yy << 8) + xx is passed to 0x4FC4A0 (thiscall on the player's entry header, with the
    header's dword at +8, the count 1 and the word's address; its return value is not used) and the cell's bit is set. The
    result is 2. Not rebuilt: the epilogue's second free. Its argument is a stack slot that the normal path never writes (the
@@ -219,8 +219,8 @@ uint32_t CEcoManager::Slot2(void *object, uint32_t player, uint32_t x, uint32_t 
             if (!reinterpret_cast<const CEcoManager *>(object)->RecordChainHasOwner(record))
                 continue;
             const uint32_t value = tables->playerDword[player];
-            if (!reinterpret_cast<uint8_t (CC_THISCALL *)(void *, uint32_t, uint32_t, uint32_t, uint32_t)>(0x004FB6A0)(
-                    object, player, static_cast<uint32_t>(xx), static_cast<uint32_t>(yy), value))
+            /* 0x4FB6A0 (CellSuitsKind) is not rebuilt: called by its address (thiscall, four stack arguments, ret 0x10) */
+            if (!((bool(CC_THISCALL *)(void *, uint32_t, uint32_t, uint32_t, uint32_t))0x004FB6A0)(object, player, static_cast<uint32_t>(xx), static_cast<uint32_t>(yy), value))
                 continue;
             uint8_t *const header = tables->entryVector[player];
             uint16_t pos = static_cast<uint16_t>((static_cast<uint32_t>(yy) << 8) + static_cast<uint32_t>(xx));
@@ -239,7 +239,7 @@ uint32_t CEcoManager::Slot2(void *object, uint32_t player, uint32_t x, uint32_t 
 
 /* 0x4F77B0 (slot 3, ret 8): the object is the first stack argument, the player the second (ecx is not used). If the player's
    flag is clear, the object's slot 4 is called (stdcall: object, player) and the state is set up (the flag, two bytes and a
-   dword cleared). Then the helper 0x4FAEF0 (thiscall on the object: the player and the address of the player's dword) returns
+   dword cleared). Then StepSiteSearch (0x4FAEF0, on the object: the player and the address of the player's dword) returns
    r: 2 is returned as it is; 1 calls the object's slot 4 and returns 1; otherwise the helper 0x4FE450 (thiscall on the
    player's dword, argument 0x40) decides: non-zero clears the flag and returns 0, zero calls the slot 4 and returns 1. */
 uint32_t CEcoManager::Slot3(void *object, uint32_t player)
@@ -259,7 +259,8 @@ uint32_t CEcoManager::Slot3(void *object, uint32_t player)
         tables->cleared3F68C[player] = 0;
     }
     uint32_t *const playerDword = &tables->playerDword[player];
-    const uint32_t r = reinterpret_cast<uint32_t (CC_THISCALL *)(void *, uint32_t, uint32_t *)>(0x004FAEF0)(object, player, playerDword);
+    /* 0x4FAEF0 (thiscall, ret 8): StepSiteSearch is not rebuilt, so it is called by address */
+    const uint32_t r = ((uint32_t(CC_THISCALL *)(void *, uint32_t, uint32_t *))0x004FAEF0)(object, player, playerDword);
     if (r == 2)
         return 2;
     if (r == 1) {
@@ -2783,6 +2784,7 @@ int32_t CC_THISCALL S4R_CEcoManager_ObjectKindIsNotThree(game::ecosector::CEcoMa
 {
     return self->ObjectKindIsNotThree();
 }
+
 
 /* 0x4FAEA0 (slot 81, stdcall, two stack arguments: id, arg2; ret 8; ecx is written before it is read, so no this). The object of
    the id from CObjectList counts only when its kind byte (+0x0A) is 8 (Building); its role at +0x58 is passed as ecx to 0x43AE10

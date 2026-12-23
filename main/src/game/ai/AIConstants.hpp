@@ -55,10 +55,6 @@ static inline util::CRandom &AIRandom() { return *GAME_VAR(util::CRandom *, 0x00
 /* the owner of an agent is its sector AI (game/ai/sectors/CAISectorAI.hpp and the two derived classes) */
 #define AI_OWNER_LIST_INDEX      2        /* the list of the attack family in the owner's task force group */
 
-/* the owner-side calls of the squad and the Dark Tribe agents (the original's functions, kept as calls; the arguments and
-   results are the original's). The owner is the agent's sector AI; p is its player index. */
-#define FUN_005093F0_Unpack     ((uint32_t (CC_CDECL *)(uint32_t *x, uint32_t *y, uint32_t range))0x005093F0) /* ret 0 */
-
 /* the player's slot record (0x805F48 + p * 0x17C): dword +0 the count (read by 0x509690 in the Dark Tribe code), +4 the flags
    (bit 26: a node's wait is cleared, bit 28 and 29: the recruitment's two counts are skipped, bit 30: the squad manager does
    nothing), +8 a pointer to the player record P (0x805F50 + p * 0x17C, read at P+0x14, P+0x30, P+0x34, P+0x50) */

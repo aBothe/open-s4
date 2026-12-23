@@ -2,7 +2,7 @@
  * @file CEcoSectorManager.cpp
  * @brief CEcoSectorManager, CMapObject
  * @details
- *   CEcoSectorManager (CEcoSectorManager.hpp, the registry at 0x779890): every 32nd tick it brings, per player, the vector of settler ids to the wanted size (Update 0x49FEE0, Step 0x4A1190, Value 0x4A1620). Also rebuilt: the slots (SetSlot 0x4A0080, ClearSlot 0x4A00C0, RemoveSector 0x4A0D10 and its forward 0x4A0C70, Reset 0x49FE50), the ids (Count 0x49FF70, CountTakenIn 0x49FFA0, RemoveId 0x4A16C0), the bases (0x49FF10, 0x4A1600), the slot searches (0x4A1F60, 0x4A1FA0, 0x4A1F30, 0x4A09D0, 0x4A09C0) and the absorb of a loser sector (AbsorbSector 0x4A0F30). Original: the constructor and destructor (0x49FD20, 0x49FDF0), AddSector 0x4A0C80, and 0x4A0530, 0x4A0D70, 0x4A1BA0
+ *   CEcoSectorManager (CEcoSectorManager.hpp, the registry at 0x779890): every 32nd tick it brings, per player, the vector of settler ids to the wanted size (Update 0x49FEE0, Step 0x4A1190, Value 0x4A1620). Also rebuilt: the slots (SetSlot 0x4A0080, ClearSlot 0x4A00C0, RemoveSector 0x4A0D10 and its forward 0x4A0C70, Reset 0x49FE50), the ids (Count 0x49FF70, CountTakenIn 0x49FFA0, RemoveId 0x4A16C0), the bases (0x49FF10, 0x4A1600), the slot searches (0x4A1F60, 0x4A1FA0, 0x4A1F30, 0x4A09D0, 0x4A09C0) and the absorb of a loser sector (AbsorbSector 0x4A0F30). Original: the constructor and destructor (0x49FD20, 0x49FDF0), AddSector 0x4A0C80, and 0x4A0530. InheritSplitSector (0x4A0D70) and FindNearestPile (0x4A1BA0) are rebuilt too
  */
 
 /* CEcoSectorManager.cpp - CEcoSectorManager (CEcoSectorManager.hpp): every 32nd tick it brings, per player, the vector of
@@ -18,6 +18,8 @@
 #include "game/ecosector/CEcoSector_Ctor.hpp"
 #include "game/objects/CMapObject.hpp"
 #include "game/objects/CPile.hpp"
+#include "game/ai/darktribe/CAIShaman.hpp"
+#include "game/map/HexDistance.hpp"
 #include "game/ai/CAIMain.hpp"
 #include "game/buildings/CBuildingLists.hpp"
 #include "game/simulation/CObjectList.hpp"
@@ -26,6 +28,7 @@
 #include "game/CPlayerManager.hpp"
 #include "game/map/Landscape.hpp"
 #include "game/objects/CBuilding.hpp"
+#include "game/roles/buildings/CBuildingSiteRole.hpp"
 #include "game/objects/MovingEntity.hpp"
 #include "game/map/CellObjectList.hpp"
 #include "game/info/CTransportpriorityInfo.hpp"
@@ -770,3 +773,126 @@ void CC_THISCALL S4R_CEcoSectorManager_Reset(CEcoSectorManager *self) { self->Re
 int  CC_THISCALL S4R_CEcoSectorManager_CountTakenIn(CEcoSectorManager *self, int sector) { return self->CountTakenIn(sector); }
 void CC_THISCALL S4R_CEcoSectorManager_RemoveId(CEcoSectorManager *self, int owner, unsigned id) { self->RemoveId(owner, id); }
 
+
+namespace game::ecosector {
+
+/* 0x4A1BA0 (thiscall, four stack arguments; ret 0x10): see CEcoSectorManager.hpp. The best distance starts at 0xFFFF and the
+   compare is signed. */
+uint32_t CEcoSectorManager::FindNearestPile(uint32_t player, int32_t x, int32_t y, uint32_t kind)
+{
+    using game::simulation::CObjectList;
+    using game::simulation::CPile;
+
+    uint32_t best = 0;
+    int32_t bestDistance = 0xFFFF;
+    for (int32_t index = 1; index <= count; index++) {
+        CEcoSector *const sector = slots[index];
+        if (sector == nullptr || static_cast<uint32_t>(sector->owner) != player)
+            continue;
+        uint32_t next = S4R_AINode_KindLink(sector, kind);
+        while (next != 0) {
+            const uint32_t current = next;
+            CPile *pile = static_cast<CPile *>(CObjectList::Instance()[current]);
+            if (pile == nullptr || static_cast<uint8_t>(pile->kind) != 0x10) {
+                /* bug of the original kept: the pointer is zeroed and its word +0x2A is read all the same */
+                CPile *volatile none = nullptr;
+                pile = none;
+            } else {
+                const uint16_t pileTile = game::map::Landscape::Get().TileIds()[pile->CellIndex()];
+                const uint16_t ownTile = game::map::Landscape::Get().TileIds()[game::map::Landscape::Get().Size() * y + x];
+                if (game::map::TileRecord::At(pileTile).EcoSector() == game::map::TileRecord::At(ownTile).EcoSector()) {
+                    const uint32_t at = static_cast<uint32_t>(static_cast<int>(pile->pos));
+                    const int32_t distance = game::map::HexDistance(x - static_cast<int32_t>(at & 0xFFFFu),
+                                                                    y - (static_cast<int32_t>(at) >> 16));
+                    if (distance < bestDistance) {
+                        bestDistance = distance;
+                        best = current;
+                    }
+                }
+            }
+            next = pile->word2A;
+        }
+    }
+    return best;
+}
+
+} /* namespace game::ecosector */
+
+uint32_t CC_THISCALL S4R_CEcoSectorManager_FindNearestPile(game::ecosector::CEcoSectorManager *self, uint32_t player, int32_t x, int32_t y, uint32_t kind)
+{
+    const uint32_t result = self->FindNearestPile(player, x, y, kind);
+    S4R_NO_TAIL_JUMP();
+    return result;
+}
+
+
+/* 0x4A0D70 (two stack arguments; ret 8; ecx is not read). 1. The AI manager gets event 0x10 with the source's owner, the word pair
+   (target << 16) | source and the target's dword at +0xC. 2. When the source's idle counter (+0x14) is not zero, its claim counters
+   are zeroed (0x49DB90, original) and recounted from the construction sites of its owner: every building kind 1..0x52, the chain of
+   CBuildingLists through nextInList, stopping at an empty entry or a non-building. A site with flag bit 24 whose cell sector is the
+   source or the target adds its claims (the flags at +0x1B8..+0x1BC) to that sector. 3. The ten bytes at +0x358 of the source are
+   added to the target under the keys of the table at 0x627FF8 (8-byte entries). 4. The byte vectors v398/v388 and v374/v364 of the
+   source (keys and amounts) are added to the target. */
+void game::ecosector::CEcoSectorManager::InheritSplitSector(int source, int target)
+{
+    CEcoSector **const sectors = Instance().slots;
+    CEcoSector *const to = sectors[target];
+    CEcoSector *const from = sectors[source];
+    game::ai::CAIMain::Current()->Event(0x10, static_cast<int>(from->owner),
+                                        static_cast<int>((static_cast<uint32_t>(target) << 16) | static_cast<uint32_t>(source)),
+                                        to->field0C);
+    if (from->byte14 != 0) {
+        ((void (CC_THISCALL *)(CEcoSector *))0x0049DB90)(from);
+        for (int kind = 1; kind < 0x53; ++kind) {
+            uint32_t id = static_cast<uint32_t>(game::buildings::CBuildingLists::Instance().FirstObject(from->owner, kind));
+            while (id != 0) {
+                game::simulation::ObjectBase *const obj = game::simulation::CObjectList::Instance()[id];
+                if (obj == nullptr || obj->kind != game::simulation::ObjectKind::Building)
+                    break;
+                game::simulation::CBuilding *const building = static_cast<game::simulation::CBuilding *>(obj);
+                if ((game::simulation::Bits(building->flags) & game::simulation::Bits(game::simulation::ObjectFlags::Bit24)) != 0) {
+                    const uint32_t at = building->CellRecordHighWord();
+                    if (at == static_cast<uint32_t>(source) || at == static_cast<uint32_t>(target)) {
+                        const game::roles::buildings::CBuildingSiteRole *const site =
+                            static_cast<const game::roles::buildings::CBuildingSiteRole *>(building->role);
+                        CEcoSector *const s = sectors[at];
+                        if (site->flag1B8 != 0)
+                            s->byte14 = static_cast<uint8_t>(s->byte14 + 1);
+                        if (site->flag1B9 != 0) {
+                            const int32_t amount = site->field184;
+                            s->byte15 = static_cast<int8_t>(s->byte15 + 1);
+                            s->word18 = static_cast<int16_t>(s->word18 + static_cast<int16_t>(amount));
+                        }
+                        if (site->flag1BA != 0) {
+                            const int8_t amount = static_cast<const int8_t *>(site->tableEntry)[7];
+                            s->byte16 = static_cast<int8_t>(s->byte16 + 1);
+                            s->word1A = static_cast<int16_t>(s->word1A + amount);
+                        }
+                        if (site->flag1BB != 0)
+                            s->byte1C = static_cast<uint8_t>(s->byte1C + 1);
+                        if (site->flag1BC != 0)
+                            s->byte1D = static_cast<uint8_t>(s->byte1D + 1);
+                    }
+                }
+                id = building->nextInList;
+            }
+        }
+    }
+    for (uint32_t i = 0; i < 10; ++i)
+        to->AddToBytes358(*reinterpret_cast<const uint32_t *>(0x00627FF8u + i * 8), from->bytes358[i]);
+    for (uint32_t i = 0; from->v398.begin != 0 && i < from->v398.end - from->v398.begin; ++i) {
+        const uint8_t amount = reinterpret_cast<const uint8_t *>(from->v388.begin)[i];
+        to->AddAmountByKey398(reinterpret_cast<const uint8_t *>(from->v398.begin)[i], amount);
+    }
+    for (uint32_t i = 0; from->v374.begin != 0 && i < from->v374.end - from->v374.begin; ++i) {
+        const uint8_t amount = reinterpret_cast<const uint8_t *>(from->v364.begin)[i];
+        to->AddAmountByKey374(reinterpret_cast<const uint8_t *>(from->v374.begin)[i], amount);
+    }
+}
+
+void CC_THISCALL S4R_CEcoSectorManager_InheritSplitSector(void *unusedEcx, int source, int target)
+{
+    (void)unusedEcx;
+    game::ecosector::CEcoSectorManager::InheritSplitSector(source, target);
+    S4R_NO_TAIL_JUMP();
+}

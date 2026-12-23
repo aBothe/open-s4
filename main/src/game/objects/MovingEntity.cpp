@@ -215,10 +215,6 @@ uint32_t CC_THISCALL S4R_MovingEntity_GoalValue(game::simulation::MovingEntity *
 
 namespace {
 
-uint32_t CallThisThree46A520(void *self, uint32_t low, uint32_t high)
-{
-    return ((uint32_t(CC_THISCALL *)(void *, uint32_t, uint32_t, uint32_t))0x0046A520u)(self, low, high, 0u);
-}
 
 void CallVirtualSlotWithOne(void *object, uint32_t slotOffset, uint32_t argument)
 {
@@ -250,7 +246,7 @@ void CC_THISCALL S4R_MovingEntity_HandleEvent46E230(void *self, void *event)
         const uint32_t position = static_cast<uint32_t>(static_cast<int>(moving->pos));
         const uint32_t low = position & 0xFFFFu;
         const uint32_t high = static_cast<uint32_t>(static_cast<int32_t>(position) >> 16);
-        const uint8_t result = static_cast<uint8_t>(CallThisThree46A520(entity, low, high));
+        const uint8_t result = reinterpret_cast<game::simulation::CVehicle *>(entity)->QueueWalkTasks(low, high, 0u);
         *reinterpret_cast<uint8_t *>(uintptr_t(0x00731EF4u)) |= result;
         reinterpret_cast<game::simulation::CCart *>(entity)->objectIdA8 = 0u;
         reinterpret_cast<game::simulation::CCart *>(entity)->packedA4 = 0u;
@@ -265,8 +261,7 @@ void CC_THISCALL S4R_MovingEntity_HandleEvent46E230(void *self, void *event)
             const uint32_t object = static_cast<uint32_t>(reinterpret_cast<uintptr_t>(
                 game::CFerrySearch::Find(static_cast<int>(low), static_cast<int>(high)))); /* 0x46C610 */
             if (object != 0) {
-                ((void(CC_THISCALL *)(void *, uint32_t))0x00466840u)(reinterpret_cast<void *>(uintptr_t(object)),
-                                                                   moving->id);
+                reinterpret_cast<game::simulation::CFerryShip *>(uintptr_t(object))->TryTakeObject(moving->id);
                 break;
             }
         }

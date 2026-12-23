@@ -20,6 +20,9 @@ namespace game {
 namespace simulation {
 class CBuilding;
 }
+namespace info {
+class CAddVehicleBarInfo;
+}
 }
 
 namespace game {
@@ -141,6 +144,12 @@ public:
        ignores it); this port returns 0. */
     uint8_t ReleaseHolder();
 
+    /* 0x443A40 (thiscall, two stack arguments: the record and a byte flag; ret 8; not virtual). Fills the three vehicle entries of the
+       side bar record (the kinds from the table 0x62944C for a building of type 0x17, else 0x629438; an entry whose key in the table
+       0x629408 is -1 is left as it is), sets the record's field04 to 0x11 and sends event 0x25E (flag set) or 0x25F with the record.
+       Returns the eax of SendAMessage, 0 without an event engine. The EH frame is not reproduced. */
+    uint32_t FillVehicleBarInfo(game::info::CAddVehicleBarInfo &info, uint8_t flag);
+
     /* the fields after the interface's 0x178 bytes (see the header comment) */
     void     *tableEntry;  /* +0x178: the table entry (a 0x350-byte record), read by slot 5 at +0x1DC; set by slot 7 (SetTableEntry) */
     uint8_t   field17C;     /* +0x17C: a byte, printed by the dump (int) */
@@ -172,6 +181,7 @@ static_assert(offsetof(CWorkshopBuildingRole, idsCap) == 0x190, "idsCap");
 }
 
 /* the hook entries (thiscall; the argument lists as the original's stack cleanup) */
+uint32_t CC_THISCALL S4R_CWorkshopBuildingRole_FillVehicleBarInfo(game::roles::buildings::CWorkshopBuildingRole *self, game::info::CAddVehicleBarInfo *info, uint8_t flag); /* 0x443A40 (ret 8) */
 void CC_THISCALL S4R_CWorkshopBuildingRole_Dump(game::roles::buildings::CWorkshopBuildingRole *self, void *stream);
 game::roles::IBuildingRole *CC_THISCALL S4R_CWorkshopBuildingRole_ScalarDeleting(game::roles::buildings::CWorkshopBuildingRole *self, unsigned flags);
 void CC_THISCALL S4R_CWorkshopBuildingRole_DestructorBody(game::roles::buildings::CWorkshopBuildingRole *self);

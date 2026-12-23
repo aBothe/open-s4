@@ -4,6 +4,7 @@
  */
 #include "s4.h"
 #include "game/objects/IAnimatedEntity.hpp"
+#include "game/tasks/CEntityEvent.hpp"
 #include "game/objects/ObjectBase.hpp"
 #include "game/EntityConstants.hpp"
 #include "game/persistence/CPersistenceRegistry.hpp"
@@ -87,7 +88,10 @@ void IAnimatedEntity::LoadBase(void *stream)
         void *const record = ((void *(CC_CDECL *)(void *, long, const void *, const void *, int))0x005B03B0)(
             object, 0, reinterpret_cast<const void *>(0x00626890u), reinterpret_cast<const void *>(0x00626B30u), 1);
         /* std::vector insert (thiscall on the record array, position, count 1, the value; ret 0xC) at the end */
-        ((void (CC_THISCALL *)(void *, uint8_t *, uint32_t, void *))0x00471430)(&tail.recordsAllocator, tail.recordsEnd, 1u, record);
+        game::tasks::CEntityEvent::InsertN(
+            *reinterpret_cast<msvc6::Vector<game::tasks::CEntityEvent> *>(&tail.recordsAllocator),
+            reinterpret_cast<game::tasks::CEntityEvent *>(tail.recordsEnd), 1u,
+            static_cast<const game::tasks::CEntityEvent *>(record));
     }
 }
 

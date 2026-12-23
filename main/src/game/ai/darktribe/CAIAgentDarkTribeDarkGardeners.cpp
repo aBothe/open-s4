@@ -83,7 +83,7 @@ static void GardenersReset(CAITaskForce *node, game::ai::sectors::CAIDarkTribeSe
     if (static_cast<int32_t>(value) <= 0)
         return;
     game::map::CellCoord target = game::map::CellCoord::FromPacked(value);
-    FUN_005093F0_Unpack(&target.x, &target.y, AI_DT_GARDENERS_RANGE);
+    game::ai::FindSectorCell(&target.x, &target.y, AI_DT_GARDENERS_RANGE);
     int32_t dist = S4R_AIMapCell_Distance_5080A0(static_cast<int32_t>(target.x - at.x), static_cast<int32_t>(target.y - at.y));
     if (dist > AI_DT_GARDENERS_DIST_LIMIT)
         node->waitTime = time + AI_DT_GARDENERS_DIST_STEP * static_cast<uint32_t>(dist);
@@ -121,7 +121,7 @@ uint32_t CAIAgentDarkTribeDarkGardeners::Tick(uint32_t time, uint32_t arg2)
 
         uint32_t id = node->objectId;
         game::map::CellCoord idPos = game::map::CellCoord::FromPacked(id);
-        if (FUN_005093F0_Unpack(&idPos.x, &idPos.y, AI_DT_GARDENERS_RANGE) != 0) {
+        if (game::ai::FindSectorCell(&idPos.x, &idPos.y, AI_DT_GARDENERS_RANGE) != 0) {
             AI_NODE_ORDER(node, AI_DT_GARDENERS_ORDER_KIND, static_cast<uint32_t>(static_cast<int>(idPos.Packed())), 0);
         } else {
             void *obj = owner->part414;
@@ -130,7 +130,7 @@ uint32_t CAIAgentDarkTribeDarkGardeners::Tick(uint32_t time, uint32_t arg2)
                 GardenersReset(node, owner, time, at);
             } else {
                 game::map::CellCoord valuePos = game::map::CellCoord::FromPacked(value);
-                FUN_005093F0_Unpack(&valuePos.x, &valuePos.y, AI_DT_GARDENERS_RANGE);   /* the result is not used by the original */
+                game::ai::FindSectorCell(&valuePos.x, &valuePos.y, AI_DT_GARDENERS_RANGE);   /* the result is not used by the original */
                 AI_NODE_ORDER(node, AI_DT_GARDENERS_ORDER_KIND, static_cast<uint32_t>(static_cast<int>(idPos.Packed())), 0);   /* as the original: the order takes the id's unpacked position (the value's unpacking above is not used) */
             }
         }

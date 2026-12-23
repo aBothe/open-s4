@@ -20,6 +20,8 @@
 #include "engine/IEventEngine.hpp"
 #include "engine/IGfxEngine.hpp"
 #include "game/CGameClock.hpp"
+#include "game/statistics/CLocalStatisticGraph.hpp"
+#include "game/statistics/CPlayerStatisticGraph.hpp"
 #include "resources/CTextManager.hpp"
 #include "util/Ftol.hpp"
 
@@ -41,8 +43,8 @@ void CGuiEventHandler::ResetFields()
     sliderDialog     = -1;
     pad28            = -1;
     noticeDialog     = -1;
-    pad30[0]         = -1;
-    pad30[1]         = -1;
+    dialog30         = -1;
+    dialog34         = -1;
     menuDialog       = -1;
     pad3c[0]         = -1;
     pad3c[1]         = -1;
@@ -232,12 +234,12 @@ void CGuiEventHandler::UpdateWaitText(uint32_t tick)
     Gui().SetText(WAIT_DIALOG, 0x8B, text);
 }
 
-/* 0x5691E0 (cdecl, no arguments; ret 0): a jmp to 0x5687D0, the body of the panel image (x87 code and LineDDA; not rebuilt) */
-void CGuiEventHandler::DrawPanel4C() { ((void (CC_CDECL *)())0x005687D0)(); }
-/* 0x56A950 (cdecl, no arguments; ret 0): a jmp to 0x569E20 (not rebuilt) */
-void CGuiEventHandler::DrawPanel4B() { ((void (CC_CDECL *)())0x00569E20)(); }
-/* 0x56C130 (cdecl, no arguments; ret 0): a jmp to 0x56B600 (not rebuilt) */
-void CGuiEventHandler::DrawPanel1C() { ((void (CC_CDECL *)())0x0056B600)(); }
+/* 0x5691E0 (cdecl, no arguments; ret 0): a jmp to 0x5687D0, the body of the panel image (CLocalStatisticGraph::Draw) */
+void CGuiEventHandler::DrawPanel4C() { game::statistics::CLocalStatisticGraph::Instance().Draw(); }
+/* 0x56A950 (cdecl, no arguments; ret 0): a jmp to 0x569E20 */
+void CGuiEventHandler::DrawPanel4B() { game::statistics::CPlayerStatisticGraph::Panel4B().Draw4B(); }
+/* 0x56C130 (cdecl, no arguments; ret 0): a jmp to 0x56B600 */
+void CGuiEventHandler::DrawPanel1C() { game::statistics::CPlayerStatisticGraph::Panel1C().Draw1C(); }
 
 namespace {
 /* closes a dialog that is open (id not -1) and sets its id to -1 */
@@ -265,21 +267,86 @@ void CGuiEventHandler::ReleasePanel()
     CloseIfOpen(noticeDialog);
     CloseIfOpen(pad28);
     CloseIfOpen(sliderDialog);
-    if (pad30[0] != -1) {
+    if (dialog30 != -1) {
         engine::CEvn_Logic command(0x1E2, 0, 0);
         engine::IEventEngine::Current()->SendAMessage(command);
         reportPanel = 0;
-        Gui().CloseDialog(pad30[0]);
-        pad30[0] = -1;
+        Gui().CloseDialog(dialog30);
+        dialog30 = -1;
     }
-    CloseIfOpen(pad30[1]);
+    CloseIfOpen(dialog34);
     CloseIfOpen(menuDialog);
     CloseIfOpen(pad3c[0]);
     CloseIfOpen(pad3c[1]);
     CloseIfOpen(tooltipDialog);
     CloseIfOpen(waitDialog);
 }
-void CGuiEventHandler::Redraw(int flag) { ((void (CC_THISCALL *)(CGuiEventHandler *, int))0x00561430)(this, flag); }
+
+/* 0x561430 (thiscall, one stack argument: a byte flag; ret 4; no caller reads eax). Lays the dialogs out for the screen size. With
+ * flag 0 and an open menu, the menu is reopened first (messages 0x26A, 0x269, 0x1773). Dialog 1 is open above a height of 600 (with
+ * command 0x1E2), dialog 2 above 768. Then the open dialogs are moved. The original's EH frame only guards the local events (trivial
+ * destructors) and is not reproduced. */
+void CGuiEventHandler::Redraw(uint8_t flag)
+{
+    if (flag == 0 && menuDialog != -1 && engine::IEventEngine::Current() != NULL) {
+        Send(0x26A);
+        Send(0x269);
+        Send(0x1773);
+    }
+    const int32_t height = screen[3]; /* read after the messages; the later uses of the menu and bar dialogs take this value */
+    if (height <= 600) {
+        if (dialog30 != -1) {
+            SendLogic(0x1E2, 0);
+            reportPanel = 0;
+            Gui().CloseDialog(dialog30);
+            dialog30 = -1;
+        }
+        CloseIfOpen(dialog34);
+    } else {
+        if (dialog30 == -1) {
+            Gui().OpenDialog(1, Proc(0x0055F170));
+            dialog30 = 1;
+            SendLogic(0x1E2, 1);
+            reportPanel = 1;
+        }
+        if (height <= 768) {
+            CloseIfOpen(dialog34);
+        } else if (dialog34 == -1) {
+            Gui().OpenDialog(2, Proc(0x0055F340));
+            dialog34 = 2;
+        }
+    }
+
+    int32_t rect[4]; /* left, top, right, bottom */
+    if (noticeDialog != -1) {
+        GetDialogRect(NOTICE_DIALOG, rect);
+        const int32_t half = (rect[2] - rect[0] + 1) / 2;
+        MoveDialog(NOTICE_DIALOG, (screen[2] - 0xD2) / 2 - half + 0xD2, 10);
+    }
+    if (waitDialog != -1) {
+        GetDialogRect(WAIT_DIALOG, rect);
+        MoveDialog(WAIT_DIALOG, screen[2] - rect[2] + rect[0] - 1, 0);
+    }
+    if (menuDialog != -1) {
+        GetDialogRect(menuDialog, rect);
+        MoveDialog(menuDialog, 0xD1, rect[1] - rect[3] + height - 1);
+    } else if (barDialog != -1) {
+        GetDialogRect(BAR_DIALOG, rect);
+        MoveDialog(BAR_DIALOG, 0xD1, rect[1] - rect[3] + height - 1);
+    }
+    if (MenuSetWord() != 0) {
+        GetDialogRect(0x49, rect);
+        const int32_t y = screen[3] - rect[3] + rect[1] - 1;
+        const int32_t x = screen[2] - rect[2] + rect[0] - 1;
+        MoveDialog(0x49, x, y);
+    }
+}
+
+void CC_THISCALL S4R_CGuiEventHandler_Redraw(CGuiEventHandler *self, uint8_t flag)
+{
+    self->Redraw(flag);
+    S4R_NO_TAIL_JUMP();
+}
 
 typedef uint8_t (CC_THISCALL *MessageQuery)(CGuiEventHandler *, const engine::CEvn_Event *);
 typedef void (CC_THISCALL *MessageCall)(CGuiEventHandler *, const engine::CEvn_Event *);

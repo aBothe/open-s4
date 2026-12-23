@@ -18,6 +18,7 @@
 #include "game/objects/CPile.hpp"
 #include "game/roles/SettlerRoleId.hpp"
 #include "s4.h"
+#include "game/roles/ISettlerRole.hpp"
 #include "game/roles/settlers/CDonkeyRole.hpp"
 #include "game/objects/ObjectBase.hpp"
 #include "game/movement/CWalking.hpp"
@@ -1093,7 +1094,7 @@ bool CC_THISCALL S4R_CDonkeyRole_Slot33(game::roles::settlers::CDonkeyRole *self
    before that (+0x50 for the first entry, the first entry's +0x08 for the second). */
 void game::roles::settlers::CDonkeyRole::Dump(msvc6::OStream &stream)
 {
-    game::roles::ISettlerRole::OriginalBaseDump(this, &stream);
+    game::roles::ISettlerRole::DumpBase(this, stream);
     stream << ' ' << 5u << ' ';
     stream << ' ' << static_cast<int>(byte2C) << ' ';
     stream << ' '; stream.OutBoolByte(byte2D); stream << ' ';

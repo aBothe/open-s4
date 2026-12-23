@@ -42,6 +42,7 @@ void CC_CDECL S4R_CTiling_SetVtableOnly()
 #include "game/ecosector/CEcoSectorManager.hpp"
 #include "game/map/CellKind.hpp"
 #include "game/map/TileWalkQueue.hpp"
+#include "game/map/TileIdSet.hpp"
 
 namespace game::map {
 
@@ -337,7 +338,7 @@ void game::map::CTiling::Init(int32_t width, void *cells, void *flags, void *tab
     reinterpret_cast<FogFn>(VFUNC(fog, 2))(fog, cells, extra);
     game::movement::ship::CShipRegistry::Begin(static_cast<uint16_t *>(table128));
     BuildBlocks();
-    reinterpret_cast<void(CC_CDECL *)()>(0x00520720)();  /* original: EH-framed, not rebuilt */
+    BuildTileNeighbourLists();
     RebuildSectors(static_cast<uint8_t>(sectorFlag));
     CountSectors(static_cast<uint8_t>(sectorFlag));
     RebuildBlockTables();
@@ -1733,7 +1734,7 @@ void game::map::CTiling::ChangeCellOwner(int32_t x, int32_t y, uint32_t owner)
     }
 
     UpdateEdgeFlagsAround(x, y);
-    ((void(CC_CDECL *)(int32_t, int32_t))0x005232F0)(x, y);
+    FillEnclosedArea(x, y);
     game::map::CFogging *const fog = game::map::CFogging::Current();
     typedef void(CC_THISCALL * StampFn)(game::map::CFogging *, int32_t, int32_t, uint32_t);
     reinterpret_cast<StampFn>(VFUNC(fog, 7))(fog, x, y, owner);
@@ -1754,8 +1755,8 @@ void CC_THISCALL S4R_CTiling_ChangeCellOwner(game::map::CTiling *self, int32_t x
  * unique list (1-based at f[17]). Stage 2 floods (FloodEcoSectorCells) the first unique record and every later unique record with the
  * same eco sector that is not yet visited. When there is an extra seed, the largest sum (first one wins, signed compare) keeps its
  * eco sector (its seed is set to 0), and every other seed gets a new eco sector from 0x4A09C0 (AddSector, thiscall, one argument, ecx
- * the manager), with its cell count set to 0, MoveEcoSectorTiles(seed, new) and 0x4A0D70 (thiscall, ecx the manager, the old eco
- * sector, the new one; ret 8, not rebuilt). The EH frame: none. */
+ * the manager), with its cell count set to 0, MoveEcoSectorTiles(seed, new) and CEcoSectorManager::InheritSplitSector (0x4A0D70, the old eco
+ * sector, the new one). The EH frame: none. */
 void game::map::CTiling::SplitOwnerEcoSectors(uint32_t owner)
 {
     uint32_t f[0x100];
@@ -1826,8 +1827,7 @@ void game::map::CTiling::SplitOwnerEcoSectors(uint32_t owner)
             &game::ecosector::CEcoSectorManager::Instance(), static_cast<int>(owner)));
         GAME_VAR(uint32_t, game::map::EcoSectorCells::kAddress + 4u * static_cast<uintptr_t>(newEco)) = 0;
         MoveEcoSectorTiles(static_cast<uint32_t>(seed), newEco);
-        ((void(CC_THISCALL *)(void *, uint32_t, uint32_t))0x004A0D70)(
-            &game::ecosector::CEcoSectorManager::Instance(), ecoOfFirst, newEco);
+        game::ecosector::CEcoSectorManager::InheritSplitSector(static_cast<int>(ecoOfFirst), static_cast<int>(newEco));
     }
 }
 
@@ -2997,4 +2997,196 @@ uint32_t CC_CDECL S4R_CTiling_SectorOfCell(int32_t x, int32_t y)
     const uint32_t r = game::map::CTiling::SectorOfCell(x, y);
     S4R_NO_TAIL_JUMP();
     return r;
+}
+
+
+/* 0x520720 (cdecl, ret 0). 1. A block of (tile count + 1) sets of 0x100 bytes, each emptied with the argument 0 (the listing pushes
+   ebp, which stays 0 in that loop; the value at +4 is overwritten for ids 10 and up below). 2. Every cell of
+   the grid but the last row and column: the tile words of the grid at 0x9A4124 and, for its first three neighbours (0x86AD48),
+   a pair of different tiles (both words in 10 .. 0x7FFE) goes into both sets; then the same on the grid at 0x9A4128, where a
+   word of 0x8000 or more counts as 0. Only the first of the two sets is tested for the other id. 3. 0x51EA40, then for the tiles 10
+   to the count the list of the set (0x51EAC0, whose result goes to the record at +0x10), then 0x51EAA0 (the three are not
+   rebuilt); the block is freed. The EH frame only frees the block while an exception unwinds: it is not reproduced. */
+void game::map::CTiling::BuildTileNeighbourLists()
+{
+    const int32_t setCount = GAME_VAR(int32_t, kTileCount) + 1;
+    uint8_t *const block = static_cast<uint8_t *>(game_new(static_cast<uint32_t>(setCount) << 8));
+    uint8_t *sets = nullptr;
+    if (block != nullptr) {
+        for (int32_t i = 0; i < setCount; ++i)
+            reinterpret_cast<TileIdSet *>(block + i * 0x100)->Reset(0);
+        sets = block;
+    }
+    const auto setOf = [&](uint32_t id) { return reinterpret_cast<TileIdSet *>(sets + id * 0x100); };
+    const auto pairUp = [&](uint32_t a, uint32_t b) {
+        TileIdSet *const set = setOf(a);
+        if (!set->Contains(b)) {
+            set->Add(b);
+            setOf(b)->Add(a);
+        }
+    };
+    const auto isTile = [](uint32_t word) { return word - 10u <= 0x7FF4u; };
+
+    const int32_t last = GAME_VAR(int32_t, kGridWidth) - 1;
+    for (int32_t row = 0; row < last; ++row) {
+        int32_t index = GAME_VAR(int32_t, kGridWidth) * row;
+        int32_t left = last;
+        do {
+            const uint32_t a = GAME_VAR(const uint16_t *, kTileIdGrids)[index];
+            if (isTile(a)) {
+                for (int32_t k = 0; k < 3; ++k) {
+                    const int32_t offset = GAME_VAR(int32_t, 0x0086AD48 + 4 * k);
+                    const uint32_t b = GAME_VAR(const uint16_t *, kTileIdGrids)[offset + index];
+                    if (isTile(b) && b != a)
+                        pairUp(a, b);
+                }
+            }
+            uint32_t c = GAME_VAR(const uint16_t *, (kTileIdGrids + 4))[index];
+            c = c >= 0x8000u ? 0 : c;
+            if (isTile(c)) {
+                for (int32_t k = 0; k < 3; ++k) {
+                    const int32_t offset = GAME_VAR(int32_t, 0x0086AD48 + 4 * k);
+                    uint32_t d = GAME_VAR(const uint16_t *, (kTileIdGrids + 4))[offset + index];
+                    d = d >= 0x8000u ? 0 : d;
+                    if (isTile(d) && d != c)
+                        pairUp(c, d);
+                }
+            }
+            ++index;
+        } while (--left != 0);
+    }
+
+    ((void(CC_CDECL *)())0x0051EA40)();
+    const int32_t tiles = GAME_VAR(int32_t, kTileCount);
+    for (int32_t id = 10; id <= tiles; ++id) {
+        TileIdSet *const set = setOf(static_cast<uint32_t>(id));
+        set->value_ = static_cast<uint32_t>(id);
+        const uint32_t list = ((uint32_t(CC_CDECL *)(TileIdSet *))0x0051EAC0)(set);
+        *reinterpret_cast<uint32_t *>(static_cast<uintptr_t>(0x009041D0u) + static_cast<uint32_t>(id - 10) * 0x14u) = list;
+    }
+    ((void(CC_CDECL *)())0x0051EAA0)();
+    game_delete(sets);
+}
+
+/* 0x5232F0 (cdecl (x, y), ret 0; the frame holds a ring of 0x1000 cells). The kind is the low nibble of the record of the tile
+   of (x, y). 1. Of the six neighbours (0x86AD48) the excluded ones (bit 0 of 0x9A4140) are counted, the last with a kind (byte 1
+   of 0x9A413C) above 8 gives the start direction; six or none ends the call. 2. The walk (at most 0x40000 steps) from (x, y)
+   with the direction pairs at 0x5F7F68: an excluded cell with a kind of 8 or less ends the call; another excluded cell turns
+   the direction on and counts one up; a cell of the same tile kind is stepped onto, turns the direction back and counts one
+   down; another tile kind ends the call. Back at (x, y) with a negative count, 3. the outline is walked again from the start
+   direction: at every excluded cell the excluded cells around it that have a kind above 8 and another tile kind are flooded
+   (six packed offsets at 0x5F7FC8), each getting the kind as its tile word and the fog's slot 7, and the edge flags around the
+   outline cell are updated; other cells are stepped onto, until (x, y) is reached. */
+void game::map::CTiling::FillEnclosedArea(int32_t x, int32_t y)
+{
+    const auto tileKind = [](int32_t n) {
+        return TileRecord::At(GAME_VAR(const uint16_t *, kTileIdGrids)[n]).Flags() & 0xFu;
+    };
+    const auto cellNumber = [](int32_t cx, int32_t cy) {
+        return static_cast<int32_t>(static_cast<uint32_t>(GAME_VAR(int32_t, kGridWidth)) * static_cast<uint32_t>(cy) +
+                                    static_cast<uint32_t>(cx));
+    };
+    const auto excluded = [](int32_t n) { return (GAME_VAR(const uint8_t *, kCellFlags)[n] & 1) != 0; };
+    const auto deepKind = [](int32_t n) { return GAME_VAR(const uint8_t *, kCellRecords)[n * 4 + 1] > 8; };
+    const int32_t *const directions = reinterpret_cast<const int32_t *>(static_cast<uintptr_t>(0x005F7F68u));
+    const auto turnOn = [](int32_t d) { return d == 5 ? 0 : d + 1; };
+    const auto turnBack = [](int32_t d) { return d != 0 ? d - 1 : 5; };
+
+    const int32_t start = cellNumber(x, y);
+    const uint32_t kind = tileKind(start);
+    int32_t best = -1;
+    int32_t count = 0;
+    for (int32_t i = 0; i < 6; ++i) {
+        const int32_t n = start + GAME_VAR(int32_t, 0x0086AD48 + 4 * i);
+        if (excluded(n)) {
+            ++count;
+            if (deepKind(n))
+                best = i;
+        }
+    }
+    if (count >= 6 || best < 0)
+        return;
+
+    {
+        int32_t d = turnOn(best);
+        int32_t winding = 1;
+        int32_t steps = 0;
+        int32_t px = x;
+        int32_t py = y;
+        for (;;) {
+            const int32_t nx = directions[d * 2] + px;
+            const int32_t ny = directions[d * 2 + 1] + py;
+            const int32_t n = cellNumber(nx, ny);
+            if (excluded(n)) {
+                if (!deepKind(n))
+                    return;
+                ++winding;
+                d = turnOn(d);
+            } else {
+                if (tileKind(n) != kind)
+                    return;
+                --winding;
+                px = nx;
+                py = ny;
+                d = turnBack(d);
+                if (nx == x && ny == y)
+                    break;
+            }
+            if (++steps >= 0x40000)
+                return;
+        }
+        if (winding >= 0)
+            return;
+    }
+
+    int32_t d = best;
+    int32_t px = x;
+    int32_t py = y;
+    for (;;) {
+        const int32_t nx = directions[d * 2] + px;
+        const int32_t ny = directions[d * 2 + 1] + py;
+        const int32_t n = cellNumber(nx, ny);
+        if (excluded(n)) {
+            if (tileKind(n) != kind) {
+                uint32_t ring[0x1000];
+                uint32_t head = 0;
+                uint32_t tail = 1;
+                ring[0] = (static_cast<uint32_t>(ny) << 16) + static_cast<uint32_t>(nx);
+                do {
+                    const uint32_t packed = ring[head];
+                    const int32_t cy = static_cast<int32_t>(packed) >> 16;
+                    const int32_t cx = static_cast<int32_t>(packed & 0xFFFFu);
+                    const int32_t at = cellNumber(cx, cy);
+                    head = (head + 1) & 0xFFFu;
+                    if (excluded(at) && deepKind(at) && tileKind(at) != kind) {
+                        GAME_VAR(uint16_t *, kTileIdGrids)[at] = static_cast<uint16_t>(kind);
+                        CFogging *const fog = CFogging::Current();
+                        ((void(CC_THISCALL *)(CFogging *, int32_t, int32_t, uint32_t))VFUNC(fog, 7))(fog, cx, cy, kind);
+                        for (int32_t k = 0; k < 6; ++k) {
+                            ring[tail] = packed + GAME_VAR(uint32_t, 0x005F7FC8 + 4 * k);
+                            tail = (tail + 1) & 0xFFFu;
+                        }
+                    }
+                } while (head != tail);
+            }
+            UpdateEdgeFlagsAround(nx, ny);
+            d = turnOn(d);
+        } else {
+            px = nx;
+            py = ny;
+            d = turnBack(d);
+            if (nx == x && ny == y)
+                return;
+        }
+    }
+}
+
+void CC_CDECL S4R_CTiling_BuildTileNeighbourLists()
+{
+    game::map::CTiling::BuildTileNeighbourLists();
+}
+
+void CC_CDECL S4R_CTiling_FillEnclosedArea(int32_t x, int32_t y)
+{
+    game::map::CTiling::FillEnclosedArea(x, y);
 }

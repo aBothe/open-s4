@@ -226,5 +226,9 @@ Found while rebuilding. Unless noted, the rebuilt code **keeps** the behaviour s
 | 221 | `CStateSlideshow` key count (0x4E1E90) | When `BitBlt` fails the function returns at 0x4E1F95 without releasing the two device contexts or the bitmap. | kept |
 | 222 | `CMenuItemList` remove entry (0x5624C0) | Shifting the later entries down copies only the first byte of each 500-byte text (0x5624F6 to 0x5624FF), while the ids move whole, so ids and texts no longer match. | kept |
 | 223 | `IBuildingRole` sound slots (0x42A210) and kind change (0x42A3C0) | The range check on a sound id zeroes it only when it is below 0 and at least 0x6D (0x42A2AA to 0x42A2B1, 0x42A44B to 0x42A452), which never holds, so out-of-range ids are kept. | kept |
+| 224 | `CEcoSectorManager` nearest pile search (0x4A1BA0) | When an id in a sector's pile chain is not a kind 0x10 object, the pointer is zeroed and its next-id word `+0x2A` is read all the same (0x4A1CA2): a null read. | kept |
+| 225 | `CGameHost` constructor (0x573B00) | `lobbyRequestStamp` (`+0x38`) is never set; `Poll` reads it as a time. | kept |
+| 226 | `CGameHost` event queue flush (0x579DE0) | The packet limits (data below `+0x4E4`, at most 15 events) are tested only for events with data, and the data limit leaves out the event's own 0x20 bytes, so the object can be overrun. | kept |
+| 227 | `CStateCampaign3X3` store progress (0x4E9640) | A campaign number below 1 or above 4 in the byte branch writes outside the 16 bytes of the save block (0x4E97D8). | kept |
 
 Where the rebuild itself differs from the original (not bugs of the game): [docs/rebuild-differences.md](docs/rebuild-differences.md).

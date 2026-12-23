@@ -65,7 +65,7 @@ public:
     void AcquireTarget();
 
     /* 0x463C20 (thiscall, no arguments; ret 0; returns eax: the id of the target, or 0). The target search of AcquireTarget. The
-       warrior record (typeData, +0x60) gives the owner reference (+0x50) for 0x4A1BA0 (not rebuilt) with the player and this position;
+       warrior record (typeData, +0x60) gives the owner reference (+0x50) for 0x4A1BA0 (CEcoSectorManager::FindNearestPile) with the player and this position;
        the found object's value (virtual slot 10) times this class constant (slot 57) is compared with the room (ammoCapacity54 less
        the byte at +0x6B) and the smaller is taken, then 0x4BBCB0 (not rebuilt, cdecl) gives a record with the output word, which is
        scaled by slot 57 and taken as a limit when smaller. A record of kind type 1 gets CPile::AddEntry (1, 2) on the found object and

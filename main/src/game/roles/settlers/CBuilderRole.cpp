@@ -4,6 +4,7 @@
 #include "game/objects/CBuilding.hpp"
 #include "game/roles/buildings/CBuildingSiteRole.hpp"
 #include "s4.h"
+#include "game/roles/ISettlerRole.hpp"
 #include "game/roles/settlers/CBuilderRole.hpp"
 #include "game/simulation/CObjectList.hpp"
 #include "game/roles/GoalTable.hpp"
@@ -264,7 +265,7 @@ uint8_t CBuilderRole::Release(game::simulation::ObjectBase *settler, int value)
    1 (unsigned), ' '; then the byte +0x2C as a signed int (movsx) and the byte +0x2D as a signed int, each as ' ' value ' '. */
 void CBuilderRole::Dump(msvc6::OStream &stream)
 {
-    game::roles::ISettlerRole::OriginalBaseDump(this, &stream);
+    game::roles::ISettlerRole::DumpBase(this, stream);
     stream << ' ' << 1u << ' ';
     stream << ' ' << static_cast<int>(static_cast<int8_t>(byte2C)) << ' ';
     stream << ' ' << static_cast<int>(static_cast<int8_t>(Byte2D())) << ' ';

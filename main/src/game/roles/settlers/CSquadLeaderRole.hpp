@@ -21,6 +21,11 @@ public:
        then stores the vtable 0x5C7730 at +0, the vtable 0x5C7718 at +0x30 and zeroes the dwords +0x64, +0x68, +0x6C. */
     CSquadLeaderRole *Construct();
 
+    /* 0x45D530 (thiscall, one argument: the settler; ret 4; not virtual; the callers, the secondary slots 1 to 3, read no result):
+       every 45 ticks the other members of the leader's group are given cells around the destination of the leader's walk. The
+       name is a guess. */
+    void SpreadMembers(game::simulation::ObjectBase *settler);
+
     /* 0x44E500 (thiscall, no arguments; ret 0): virtual slot 0 of the primary vtable, the role's type id (the global at
        0x62C038); overrides CSoldierRole::TypeId */
     int TypeId();
@@ -105,6 +110,7 @@ void *CC_THISCALL S4R_CSquadLeaderRole_Load(game::roles::settlers::CSquadLeaderR
 void CC_THISCALL S4R_CSquadLeaderRole_Dump(game::roles::settlers::CSquadLeaderRole *self, void *stream); /* 0x45D250 */
 game::roles::settlers::CSquadLeaderRole *CC_THISCALL S4R_CSquadLeaderRole_ScalarDeleting(game::roles::settlers::CSquadLeaderRole *self, unsigned flags); /* 0x44E510 */
 void CC_THISCALL S4R_CSquadLeaderRole_DestructorBody(game::roles::settlers::CSquadLeaderRole *self); /* 0x44E530 */
+void CC_THISCALL S4R_CSquadLeaderRole_SpreadMembers(game::roles::settlers::CSquadLeaderRole *self, game::simulation::ObjectBase *settler); /* 0x45D530 */
 void CC_THISCALL S4R_CSquadLeaderRole_BeginWalk(game::roles::settlers::CSquadLeaderRole *self, game::simulation::ObjectBase *settler); /* 0x45D310 */
 void CC_THISCALL S4R_CSquadLeaderRole_UpdateField70(game::roles::settlers::CSquadLeaderRole *self, game::simulation::ObjectBase *settler); /* 0x45D340 */
 void CC_THISCALL S4R_CSquadLeaderRole_MixinInit(game::roles::CWarriorBehavior *self, game::simulation::ObjectBase *obj, int target, unsigned flags); /* 0x45D370 */

@@ -7,7 +7,8 @@
    Not rebuilt (original code): the constructor 0x42E7F0 and the stream constructor 0x42E9A0 (the istream reads),
    Rebuilt: 0x42EEE0 (ChooseAndSpendCounter), 0x42F630 (SearchPlayerKind35) and 0x42F650 (NotifyOwnerSettlers).
    Not rebuilt (original code): the constructor 0x42E7F0 and the stream constructor 0x42E9A0 (the istream reads),
-   and the callees 0x42EFF0, 0x42A660 (called by their addresses). */
+   and the callee 0x42A660 (called by its address).
+   Also rebuilt: 0x42EFF0 (CurseEnemies) and 0x42F360 (SpawnCurseSparks). */
 #include "s4.h"
 #include "msvc6.h"
 #include "game/EntityConstants.hpp"
@@ -27,6 +28,10 @@
 #include "resources/CGfxManager.hpp"
 #include "game/map/Landscape.hpp"
 #include "game/states/CStateGame.hpp"
+#include "game/CGameType.hpp"
+#include "game/CPlayerManager.hpp"
+#include "game/buildings/CBuildingLists.hpp"
+#include "game/simulation/CLogic.hpp"
 
 /* game globals and original functions */
 #define DARK_TYPE_ID        GAME_VAR(int, 0x00628AA4)   /* the role's type id (slot 0) */
@@ -247,6 +252,121 @@ CC_THISCALL void S4R_CDarkTempleRole_NoOpSlot23(game::roles::buildings::CDarkTem
     S4R_NO_TAIL_JUMP();
 }
 
+/* 0x42F360 (four arguments, ret 0x10; ecx is not read): see the header. The offsets come from the table at 0x66E6EC
+   (two signed bytes per entry of 4), the range of entry indices from the two words at 0x66E5BC + tableIdx * 4. */
+void game::roles::buildings::CDarkTempleRole::SpawnCurseSparks(int32_t count, int32_t x, int32_t y, uint32_t tableIdx)
+{
+    const uint32_t first = reinterpret_cast<const uint16_t *>(0x0066E5BC)[tableIdx * 2];
+    const uint32_t range = reinterpret_cast<const uint16_t *>(0x0066E5BC)[tableIdx * 2 + 1] - first;
+    int32_t n = count * 3;
+    if (n > 0x28)
+        n = 0x28;
+    for (int32_t i = 0; i < n; ++i) {
+        const uint32_t draw = game::CGameType::Current()->random.Step();
+        const uint32_t idx = first + (draw >> 16) % range;
+        const int8_t *entry = reinterpret_cast<const int8_t *>(0x0066E6EC) + idx * 4;
+        void *effects = *reinterpret_cast<void **>(reinterpret_cast<uint8_t *>(game::simulation::CLogic::Current()) + 0x24);
+        ((void (CC_THISCALL *)(void *, int32_t, int32_t, int32_t, int32_t, int32_t, int32_t, int32_t))VFUNC(effects, 4))(
+            effects, 0x4E, i % count == 0 ? 0x30 : 0, x + entry[0], y + entry[1], i * 2, 0, 0);
+    }
+}
+
+/* 0x42EFF0 (thiscall, one argument: the temple object; ret 4): see the header. Steps, as the original:
+   1. The player's number n of finished buildings of type 0x31 (CountOf mode 1); nothing when n <= 0. From n: the limit of
+      cells examined (16 n^2, at most 0x4000), the hit chance in 1/65536 (25 n percent, at most all) and the radius table.
+   2. One random draw gives the largest number of hits (8 to 15), then SpawnCurseSparks.
+   3. The cells of the radius table around the door (+1, +2) are walked. Only visible land cells of the temple's eco sector
+      with an enemy settler (kind 1 or 4) on them count. */
+void game::roles::buildings::CDarkTempleRole::CurseEnemies(game::simulation::ObjectBase *obj)
+{
+    const int32_t localPlayer = game::CPlayerManager::LocalPlayer();
+    const uint32_t pos = *reinterpret_cast<const uint32_t *>(&obj->pos);
+    const int32_t x = static_cast<int32_t>(pos & 0xFFFFu) + 1;
+    const int32_t y = (static_cast<int32_t>(pos) >> 16) + 2;
+    const uint32_t player = obj->Player();
+    const int32_t n = game::buildings::CBuildingLists::Instance().CountOf(static_cast<int>(player), 0x31, 1);
+    if (n <= 0)
+        return;
+    const int32_t limit = n < 4 ? n * n * 16 : 0x4000;
+    const uint32_t chance = n < 4 ? (static_cast<uint32_t>(n * 25) << 16) / 100u : 0x10000u;
+    const uint32_t tableIdx = n < 4 ? static_cast<uint32_t>(n * 2 + 0x10) : 0x18u;
+
+    const int32_t maxHits = static_cast<int32_t>((game::CGameType::Running().random.Step() >> 16) & 7u) + 8;
+    const uint32_t *records = reinterpret_cast<const uint32_t *>(0x009040FC);
+    const uint32_t templeCell = static_cast<uint32_t>(static_cast<game::simulation::CBuilding *>(obj)->CellOfPoint4C());
+    const uint32_t sectorKey = records[game::map::Landscape::Get().TileIds()[templeCell] * 5] & 0xFFFFu;
+
+    SpawnCurseSparks(n, x, y, 0x10);
+
+    const uint32_t mask = reinterpret_cast<const uint32_t *>(0x00807724)[player];
+    int32_t size = game::map::Landscape::Get().Size();
+    const int32_t last = reinterpret_cast<const uint16_t *>(0x0066E5BC)[tableIdx * 2 + 1];
+    int32_t i = 0;
+    int32_t examined = 0;
+    int32_t hits = 0;
+    for (;;) {
+        int32_t cx, cy;
+        do {
+            if (i > last)
+                return;
+            const int8_t *entry = reinterpret_cast<const int8_t *>(0x0066E6EC) + i * 4;
+            cx = x + entry[0];
+            cy = y + entry[1];
+            ++i;
+        } while (static_cast<uint32_t>(cx) >= static_cast<uint32_t>(size) ||
+                 static_cast<uint32_t>(cy) >= static_cast<uint32_t>(size));
+
+        const int32_t cell = cy * size + cx;
+        if ((game::map::Landscape::Get().CellFlags()[cell] & 5) != 4)
+            continue;
+        const uint32_t id = game::map::Landscape::Get().CellWords()[cell];
+        if (id == 0)
+            continue;
+        if ((records[game::map::Landscape::Get().TerritoryIndex()[cell] * 5] & 0xFFFFu) != sectorKey) {
+            size = game::map::Landscape::Get().Size();
+            continue;
+        }
+        game::simulation::ObjectBase *victim = CObjectList::Instance()[id];
+        if (victim == nullptr || (*reinterpret_cast<const uint32_t *>(reinterpret_cast<const uint8_t *>(victim) + 4) & 0x20000000u) != 0 ||
+            (mask & static_cast<uint32_t>(static_cast<int32_t>(1u << victim->Player()) >> 1)) == 0) {
+            size = game::map::Landscape::Get().Size();
+            continue;
+        }
+        const uint8_t kind = *(reinterpret_cast<const uint8_t *>(victim) + 0x0A);
+        if ((kind != 1 && kind != 4) || (*(reinterpret_cast<const uint8_t *>(victim) + 0x14) & 0x0F) == 0) {
+            size = game::map::Landscape::Get().Size();
+            continue;
+        }
+
+        const bool lucky = (game::CGameType::Running().random.Step() >> 16) < chance;
+        const uint32_t distance = *(reinterpret_cast<const uint8_t *>(0x0066E6EE) + i * 4);
+        bool strike = lucky;
+        if (distance > 0x10) {
+            ++hits;
+            if (hits > maxHits)
+                return;
+            if (lucky)
+                strike = (game::CGameType::Running().random.Step() >> 16) < 0x10000u - (distance << 13);
+        }
+        if (strike) {
+            const int32_t variant = static_cast<int32_t>((game::CGameType::Running().random.Step() >> 16) & 0x0Fu);
+            void *effects = *reinterpret_cast<void **>(reinterpret_cast<uint8_t *>(game::simulation::CLogic::Current()) + 0x24);
+            ((void (CC_THISCALL *)(void *, int32_t, int32_t, int32_t, int32_t, int32_t, int32_t, int32_t))VFUNC(effects, 4))(
+                effects, 0x4E, 0x30, cx, cy, variant, 0, 0);
+            void *second = *reinterpret_cast<void **>(reinterpret_cast<uint8_t *>(game::simulation::CLogic::Current()) + 0x20);
+            ((void (CC_THISCALL *)(void *, int32_t, int32_t, uint32_t, int32_t, int32_t))VFUNC(second, 3))(
+                second, 2, variant + 6, id, 0xFF, 0);
+            if (static_cast<int32_t>(victim->Player()) == localPlayer) {
+                obj->AddFlag(game::simulation::ObjectFlags::Bit21);
+                obj->AddFlag(game::simulation::ObjectFlags::Bit23);
+            }
+        }
+        if (++examined >= limit)
+            return;
+        size = game::map::Landscape::Get().Size();
+    }
+}
+
 /* 0x42ED30 (thiscall, one argument: the object; ret 4): virtual slot 3 (see the header) */
 void game::roles::buildings::CDarkTempleRole::Slot3(game::simulation::ObjectBase *obj)
 {
@@ -271,8 +391,7 @@ void game::roles::buildings::CDarkTempleRole::Slot3(game::simulation::ObjectBase
         itemsEnd -= 1;
     }
 
-    /* 0x42EFF0 (thiscall, one argument: the object; ret 4; not rebuilt) */
-    ((void (CC_THISCALL *)(void *, void *))0x0042EFF0)(this, obj);
+    CurseEnemies(obj);    /* 0x42EFF0 */
     /* 0x42F650 (stdcall-like: the object on the stack, ret 4; rebuilt as NotifyOwnerSettlers; its eax is not read here) */
     NotifyOwnerSettlers(obj);
     obj->RegisterForLogicUpdate(0x1F);
@@ -572,4 +691,18 @@ CC_THISCALL uint32_t S4R_CDarkTempleRole_PlaceSettler(game::roles::buildings::CD
     uint32_t result = self->PlaceSettler(player, kind, flag);
     S4R_NO_TAIL_JUMP();
     return result;
+}
+
+/* 0x42EFF0 (thiscall, one argument: the object; ret 4) */
+void CC_THISCALL S4R_CDarkTempleRole_CurseEnemies(game::roles::buildings::CDarkTempleRole *self, game::simulation::ObjectBase *obj)
+{
+    self->CurseEnemies(obj);
+    S4R_NO_TAIL_JUMP();
+}
+
+/* 0x42F360 (four arguments on the stack, ret 0x10; ecx is not read) */
+void CC_STDCALL S4R_CDarkTempleRole_SpawnCurseSparks(int32_t count, int32_t x, int32_t y, uint32_t tableIdx)
+{
+    game::roles::buildings::CDarkTempleRole::SpawnCurseSparks(count, x, y, tableIdx);
+    S4R_NO_TAIL_JUMP();
 }

@@ -45,6 +45,7 @@
 #include "game/info/CAddSoldierSideBarInfo.hpp"
 #include "game/info/CAddToolSideBarInfo.hpp"
 #include "game/info/CAddVehicleBarInfo.hpp"
+#include "game/roles/buildings/CWorkshopBuildingRole.hpp"
 #include "game/info/CEconomyGameInfo.hpp"
 #include "game/info/CEyeCatcherBarInfo.hpp"
 #include "game/info/CFreeCarrierInfo.hpp"
@@ -3613,8 +3614,8 @@ uint32_t CC_CDECL S4R_CInputProcessor_ForwardConstant443A40(uint32_t first, uint
 {
     (void)first;
     const auto *const building = static_cast<const game::simulation::CBuilding *>(CObjectList::Instance()[id]);
-    const uint32_t self = static_cast<uint32_t>(reinterpret_cast<uintptr_t>(building->role));
-    return ((uint32_t (CC_THISCALL *)(uint32_t, uint32_t, uint32_t))0x00443A40u)(self, reinterpret_cast<uintptr_t>(&game::info::CAddVehicleBarInfo::Instance()), second);
+    auto *const role = static_cast<::game::roles::buildings::CWorkshopBuildingRole *>(building->role);
+    return role->FillVehicleBarInfo(game::info::CAddVehicleBarInfo::Instance(), static_cast<uint8_t>(second));
 }
 
 /* 0x4B2080 (leaf, thiscall with ecx as the object, no stack arguments, ret 0; the owner is not named: a helper of an object of nine flag

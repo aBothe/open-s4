@@ -34,6 +34,9 @@ struct CMessageStack {
     CMessageStack *ScalarDeleting(uint32_t flags); /* 0x57d4f0 (ret 4): slot 0; bit 0 of flags deletes the object */
     void DestructBody();                           /* 0x57d510: the vtable, all nodes released, the head deleted */
     void Clear(); /* 0x57d720: remove and release all */
+    /* 0x57d5e0 (thiscall, one stack argument: out; ret 4; returns out): out gets the first event of the list, whose node is
+       released; the count goes down. An empty list is not checked for. */
+    engine::CEvn_Logic *PopFront(engine::CEvn_Logic *out);
     /* 0x57d790 (thiscall, no argument; plain ret; returns al): true when the count equals the state (the expected count). False at
        once when the state is -1; the trace 0x4F69B0 runs when the count is above the state. Called by CMessageStacks::CheckTick. */
     bool CountMatchesState();
@@ -52,5 +55,6 @@ uint32_t CC_THISCALL S4R_CMessageStack_Append(game::net::CMessageStack *self, en
 game::net::CMessageStack *CC_THISCALL S4R_CMessageStack_ScalarDeleting(game::net::CMessageStack *self, uint32_t flags); /* 0x57d4f0 */
 void CC_THISCALL S4R_CMessageStack_DestructBody(game::net::CMessageStack *self);                                        /* 0x57d510 */
 bool CC_THISCALL S4R_CMessageStack_CountMatchesState(game::net::CMessageStack *self);                                    /* 0x57d790 (ret 0) */
+engine::CEvn_Logic *CC_THISCALL S4R_CMessageStack_PopFront(game::net::CMessageStack *self, engine::CEvn_Logic *out);    /* 0x57d5e0 (ret 4) */
 
 #endif

@@ -12,6 +12,7 @@
 #include "game/objects/CVehicle.hpp"
 #include "game/objects/MovingEntity.hpp"
 #include "s4.h"
+#include "game/roles/ISettlerRole.hpp"
 #include "game/CGameClock.hpp"
 #include "game/roles/settlers/CHouseWorkerRole.hpp"
 #include "game/simulation/CObjectList.hpp"
@@ -295,7 +296,7 @@ void *CHouseWorkerRole::MakeWalker(game::simulation::ObjectBase *settler)
    ' ' float ' ' and zeroes the bits of NaN and the infinities as the original does) and the float bits of +0x30 the same way. */
 void CHouseWorkerRole::Dump(msvc6::OStream &stream)
 {
-    ((void (CC_THISCALL *)(void *, void *))0x00458920)(this, &stream);
+    game::roles::ISettlerRole::DumpBase(this, stream);
     stream << ' ' << 1u << ' ';
     stream.OutFloatBits(__builtin_bit_cast(uint32_t, walkStepX));
     stream.OutFloatBits(__builtin_bit_cast(uint32_t, walkStepY));

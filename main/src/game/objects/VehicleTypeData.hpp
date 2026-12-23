@@ -11,14 +11,19 @@ struct VehicleTypeData {
     uint8_t  byte00;         /* +0x00: the start value of CVehicle::byte74 */
     uint8_t  pad01[3];
     uint8_t  byte04;         /* +0x04: the start value of CVehicle::byte76 */
-    uint8_t  pad05[0x18 - 0x05];
+    uint8_t  pad05[0x08 - 0x05];
+    uint8_t  kind08;         /* +0x08: the ObjectKind byte of a new vehicle */
+    uint8_t  pad09[0x10 - 0x09];
+    uint32_t flags10;        /* +0x10: or-ed into field14 of a new vehicle */
+    uint32_t walkerKind14;   /* +0x14: the kind argument of CWalking::Create */
     uint32_t job18;          /* +0x18: the graphics job of the standing vehicle */
     uint32_t job1C;          /* +0x1C: the sprite job when the table entry's first word is 0 */
     uint32_t jobBase20;      /* +0x20: else this + the word - 1 */
     uint8_t  byte24;         /* +0x24: the kind byte the ship takes after a walked record */
     uint8_t  pad25[0x28 - 0x25];
     uint32_t flags28;        /* +0x28: or-ed into the vehicle's field14 */
-    uint8_t  pad2C[0x30 - 0x2C];
+    uint8_t  byte2C;         /* +0x2C: the start value of CVehicle::stepDivisor6A */
+    uint8_t  pad2D[0x30 - 0x2D];
     uint32_t maxHealth30;    /* +0x30: the divisor of the health frame (the maximum health) */
     int32_t  damageCap34;    /* +0x34: TakeDamage halves the amount above it */
     uint8_t  pad38[0x48 - 0x38];
@@ -30,7 +35,9 @@ struct VehicleTypeData {
 };
 static_assert(sizeof(VehicleTypeData) == 0x5C, "the type table entries are 0x5C bytes");
 static_assert(offsetof(VehicleTypeData, byte04) == 0x04, "byte04");
+static_assert(offsetof(VehicleTypeData, walkerKind14) == 0x14, "walkerKind14");
 static_assert(offsetof(VehicleTypeData, job18) == 0x18, "job18");
+static_assert(offsetof(VehicleTypeData, byte2C) == 0x2C, "byte2C");
 static_assert(offsetof(VehicleTypeData, byte24) == 0x24, "byte24");
 static_assert(offsetof(VehicleTypeData, flags28) == 0x28, "flags28");
 static_assert(offsetof(VehicleTypeData, maxHealth30) == 0x30, "maxHealth30");

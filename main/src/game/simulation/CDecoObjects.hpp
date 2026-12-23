@@ -8,6 +8,7 @@
 #include "s4.h"
 #include "msvc6.h"
 #include "util/BlockPool.hpp"
+#include "game/simulation/DecoRing.hpp"
 
 namespace game::simulation {
 
@@ -44,11 +45,20 @@ public:
     void RemoveObject(int id);
 
     /* The cell functions (names are guesses from the callers): */
-    /* 0x40FCC0 (thiscall, two arguments: the cell index and a second value, 0 in the landscape tick; ret 8): the tick's work on a cell */
-    void UpdateCell(int cell, int arg)
+    /* 0x40FCC0 (thiscall, two arguments: the cell index and a second value, 0 in the landscape tick; ret 8): the tick's work on a
+       cell (CDecoObjects_UpdateCell.cpp). No caller reads its eax. The EH frame is not reproduced. */
+    void UpdateCell(int cell, int arg);
+
+    /* 0x40EFD0 (thiscall, seven stack arguments; ret 0x1C): creates (id 0) or loads (id and stream set) a deco object and returns
+       its id. Original code: a port changed the romans1 seed trace from tick 10 and was taken out (docs/open-points.md). */
+    int CreateObject(int x, int y, int kind, int variant, int pooled, int id, void *stream)
     {
-        reinterpret_cast<void (CC_THISCALL *)(CDecoObjects *, int, int)>(0x0040FCC0)(this, cell, arg);
+        return reinterpret_cast<int (CC_THISCALL *)(CDecoObjects *, int, int, int, int, int, int, void *)>(0x0040EFD0)(
+            this, x, y, kind, variant, pooled, id, stream);
     }
+
+    /* the ring of the kind, at +0x20 + 0x84 * kind */
+    DecoRing &Ring(int kind) { return reinterpret_cast<DecoRing *>(reinterpret_cast<uint8_t *>(this) + 0x20)[kind]; }
 
     /* 0x40FC10 (thiscall, four arguments: x, y, the object's word0C and its slot-10 answer; ret 0x10): the cell marks of a deco
        object at (x, y). It deletes the object of the cell's word (DeleteCellObject), then RemoveAt (x, y, word0C, slot10Answer, 1).
@@ -69,8 +79,11 @@ public:
         uint8_t unknown1[2];
         uint8_t endA;       /* +3 */
         uint8_t endB;       /* +4 */
-        uint8_t unknown5[3];
+        uint8_t unknown5[2];
+        uint8_t objectFlag; /* +7: the last constructor argument of the kinds outside the rings (0x4100E0 writes it) */
     };
+
+    KindRecord &Record(int kind) { return reinterpret_cast<KindRecord *>(reinterpret_cast<uint8_t *>(this) + 0x962C)[kind]; }
 
     /* 0x40EAE0 (thiscall, four stack arguments: kind, the byte flag, the dword endA, the dword endB; ret 0x10): reads the record
        of kind: the flag byte, and endA and endB as dwords (each zero-extended) through the three pointers. */
@@ -110,6 +123,9 @@ static_assert(offsetof(CDecoObjects, flag1C) == 0x1C, "flag1C");
 static_assert(sizeof(CDecoObjects::KindRecord) == 8, "KindRecord is 8 bytes (the table at +0x962C)");
 
 }
+
+/* the hook entries (thiscall) */
+void CC_THISCALL S4R_CDecoObjects_UpdateCell(game::simulation::CDecoObjects *self, int cell, int arg); /* 0x40FCC0 (ret 8) */
 
 /* the hook entries (cdecl) */
 void CC_CDECL S4R_CDecoObjects_FreeBlock(void *block);

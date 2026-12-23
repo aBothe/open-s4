@@ -11,8 +11,9 @@
  * (0x407500, 0x407520, 0x407560, 0x407580) and the chunk record writer (0x404AF0, WriteChunk), and the tree
  * helpers of the chunk trees: the iterator increments (0x4054A0, 0x4069A0), the minimums (0x405F00, 0x4068A0), the
  * subtree clears (0x405C50, 0x406360), the node factory (0x406920) and the range erases (0x4053D0, 0x405740).
- * Still original: the single-node erases (0x405850, 0x405F20, red-black rebalancing), the self-test of a file
- * system (0x406DE0, an EH frame) and GetPosition (0x4075A0, a virtual call).
+ * Also rebuilt: the single-node erases (0x405850, 0x405F20, red-black rebalancing) and the open of the
+ * sub-object's file (0x406DE0, with the "sivmap" offset).
+ * Still original: GetPosition (0x4075A0, a virtual call).
  */
 #ifndef S4R_CMAPFILE_HPP
 #define S4R_CMAPFILE_HPP
@@ -50,6 +51,11 @@ struct MapTree {
        that returns straight away passes it on). */
     io::MapNode **EraseRange1(io::MapNode **out, io::MapNode *first, io::MapNode *last);
     io::MapNode **EraseRange2(io::MapNode **out, io::MapNode *first, io::MapNode *last);
+
+    /* 0x405850 (tree 1, nil g_nil1) and 0x405F20 (tree 2, nil g_nil2): VC6 erase(iterator) (thiscall, two stack
+       arguments, ret 8). *out = the successor of node; the return value is out. The node's value is not freed. */
+    io::MapNode **EraseNode1(io::MapNode **out, io::MapNode *node);
+    io::MapNode **EraseNode2(io::MapNode **out, io::MapNode *node);
 };
 }
 
@@ -66,6 +72,10 @@ struct MapFileSub {
     int  Read(void *buf, unsigned size);        /* 0x407520 */
     void Write(const void *buf, unsigned size); /* 0x407560 */
     void Seek(long offset, int origin);         /* 0x407580 */
+    /* 0x406DE0 (thiscall, two stack arguments: the name and the mode bits; ret 8; al = 1): opens `file` for reading
+       (mode bit 0: at the offset stored for the "sivmap" section) or for writing (bit 1: the offset block of
+       gamedata\map.dat is written first) */
+    bool OpenWithSivMap(const msvc6::MsvcString *name, unsigned mode);
 };
 }
 
@@ -110,6 +120,10 @@ public:
     /* 0x404750 (thiscall, two stack arguments: the chunk id and a; ret 8): the chunk of a save header, found by the chunk finder
        0x4043E0 with a zeroed extra word and no size pointer. */
     uint8_t *FindSaveChunk(unsigned id, unsigned a);
+    /* 0x404780 (thiscall, two stack arguments: the chunk id and a; ret 8): releases one use of a chunk that the chunk finder
+       0x4043E0 gave out (CMapFile_Release.cpp). trees2 counts the uses of the key (a << 16) + id; at 0 the data in trees1 is
+       freed and the key leaves both trees. The eax at every exit is the address of a local (no use to any caller). */
+    uint32_t ReleaseChunk(uint32_t id, uint32_t a);
 
     /* the chunk level of a save file (the game's save parts go through game::savegame::SaveGameWriter) */
     void WriteChunk(unsigned id, unsigned a, unsigned size, const void *data, unsigned zero); /* 0x404AF0 */
@@ -142,6 +156,9 @@ bool CC_THISCALL S4R_MapFileSub_Close(io::MapFileSub *self);                    
 int  CC_THISCALL S4R_MapFileSub_Read(io::MapFileSub *self, void *buf, unsigned size); /* 0x407520 */
 void CC_THISCALL S4R_MapFileSub_Write(io::MapFileSub *self, const void *buf, unsigned size); /* 0x407560 */
 void CC_THISCALL S4R_MapFileSub_Seek(io::MapFileSub *self, long offset, int origin); /* 0x407580 */
+bool CC_THISCALL S4R_MapFileSub_OpenWithSivMap(io::MapFileSub *self, const msvc6::MsvcString *name, unsigned mode); /* 0x406de0 */
+io::MapNode **CC_THISCALL S4R_MapTree_EraseNode1(io::MapTree *self, io::MapNode **out, io::MapNode *node); /* 0x405850 (ret 8) */
+io::MapNode **CC_THISCALL S4R_MapTree_EraseNode2(io::MapTree *self, io::MapNode **out, io::MapNode *node); /* 0x405f20 (ret 8) */
 
 /* the chunk reader (io/CMapFile_Read.cpp); the hook entry point (thiscall, the file in ECX) */
 bool CC_THISCALL S4R_CMapFile_ReadChunk(io::CMapFile *self, unsigned id, unsigned a, void *dst, unsigned optional); /* 0x404ea0 */
@@ -170,5 +187,8 @@ void CC_THISCALL S4R_CMapFile_ClearRoot2(void *ecx, io::MapNode *node);         
 io::MapNode *CC_THISCALL S4R_CMapFile_NewNode(void *ecx, io::MapNode *parent, unsigned color); /* 0x406920 (ret 8) */
 io::MapNode **CC_THISCALL S4R_MapTree_EraseRange1(io::MapTree *self, io::MapNode **out, io::MapNode *first, io::MapNode *last); /* 0x4053d0 (ret 0xc) */
 io::MapNode **CC_THISCALL S4R_MapTree_EraseRange2(io::MapTree *self, io::MapNode **out, io::MapNode *first, io::MapNode *last); /* 0x405740 (ret 0xc) */
+
+/* the hook entry (thiscall; ret 8) */
+uint32_t CC_THISCALL S4R_CMapFile_ReleaseChunk(io::CMapFile *self, uint32_t id, uint32_t a); /* 0x404780 */
 
 #endif

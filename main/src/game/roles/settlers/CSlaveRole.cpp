@@ -19,6 +19,7 @@
 #include "game/map/TileRecord.hpp"
 #include "game/map/Landscape.hpp"
 #include "s4.h"
+#include "game/roles/ISettlerRole.hpp"
 #include "msvc6_stream.h"
 #include "game/roles/settlers/CSlaveRole.hpp"
 #include "game/simulation/ObjectIds.hpp"
@@ -98,13 +99,11 @@ CSlaveRole &CSlaveRole::Load(msvc6::IStream &stream)
     return *this;
 }
 
-/* the base dump 0x458920 (thiscall, one argument: the stream; ret 4), called as it is (not hooked) */
-
 /* 0x45A390 (thiscall, one argument: the stream; ret 4): slot 1, the debug dump. The original writes " 1 " (the version),
    then the three fields +0x2C, +0x30 and +0x34 as ints, each followed by a space. */
 void CSlaveRole::Dump(msvc6::OStream &stream)
 {
-    game::roles::ISettlerRole::OriginalBaseDump(this, &stream);
+    game::roles::ISettlerRole::DumpBase(this, stream);
     msvc6::OStream &s = stream;
     s << (char)(' ') << (unsigned)(1) << (char)(' ');
     s << (char)(' ') << (int)(Dword2C()) << (char)(' ');

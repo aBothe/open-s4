@@ -5,6 +5,7 @@
 
 #include "game/roles/settlers/CSoldierRole.hpp"
 #include "s4.h"
+#include "game/roles/CWarriorBehavior.hpp"
 #include "game/roles/settlers/CSquadLeaderRole.hpp"
 #include "game/roles/settlers/CShamanRole.hpp"
 #include "game/EntityConstants.hpp"
@@ -161,7 +162,7 @@ uint32_t CHJBRole::Slot7(game::simulation::ObjectBase *settler)
         reinterpret_cast<game::roles::settlers::CSoldierRole *>(this)->RoleStep(settler);
     } else {
         const uint32_t first = *reinterpret_cast<uint32_t *>(static_cast<void *>(game::CGameType::Current()));
-        ((void (CC_THISCALL *)(void *, game::simulation::ObjectBase *, uint32_t, int32_t))0x0047B780)(sub, settler, first, 0x10);
+        static_cast<game::roles::CWarriorBehavior *>(sub)->Step(settler, first, 0x10);
     }
     if (mode38 == 0) {
         const int32_t f70 = static_cast<int32_t>(field70);

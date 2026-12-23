@@ -4,6 +4,7 @@
 #include "s4.h"
 #include "util/TSparseMapU8.hpp"
 #include "util/BlockPool.hpp"
+#include "io/CMapFile.hpp"
 
 namespace util {
 
@@ -190,7 +191,7 @@ uint8_t TSparseMapU8::LoadChunk(io::CMapFile *file, uint32_t id)
     }
 
     /* 5. the closing call 0x404780 (thiscall on the file, two stack arguments: the id and 0; ret 8) */
-    ((void (CC_THISCALL *)(void *, uint32_t, uint32_t))0x00404780)(file, id, 0);
+    file->ReleaseChunk(id, 0);
     return 1;
 }
 

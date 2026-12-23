@@ -13,6 +13,7 @@
    are rebuilt below. */
 #include "game/roles/SettlerRoleId.hpp"
 #include "s4.h"
+#include "game/roles/ISettlerRole.hpp"
 #include "game/EntityConstants.hpp"
 #include "game/roles/settlers/CFreeWorkerRole.hpp"
 #include "game/objects/ObjectBase.hpp"
@@ -269,7 +270,7 @@ void CFreeWorkerRole::WalkAdvance(game::simulation::ObjectBase *settler)
    OutFloatBits (its ' ' float ' ' and the field of the ios part set to 0x12 while it writes), then ' ' and the word +0x2E and ' '. */
 void CFreeWorkerRole::Dump(msvc6::OStream &stream)
 {
-    ((void (CC_THISCALL *)(void *, void *))0x00458920)(this, &stream);
+    game::roles::ISettlerRole::DumpBase(this, stream);
     stream << ' ' << 1u << ' ';
     stream << ' ' << static_cast<int>(static_cast<uint8_t>(byte2C)) << ' ';
     stream << ' ' << static_cast<int>(static_cast<uint8_t>(byte2D)) << ' ';

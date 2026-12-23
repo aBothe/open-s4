@@ -23,6 +23,9 @@
 #include "resources/CGfxManager.hpp"
 #include "game/map/Landscape.hpp"
 #include "game/CPlayerManager.hpp"
+#include "game/info/CAddVehicleBarInfo.hpp"
+#include "game/info/CPlayerInfo.hpp"
+#include "game/objects/VehicleTypeData.hpp"
 
 using game::simulation::ObjectFlags;
 
@@ -813,6 +816,54 @@ void CC_THISCALL S4R_CWorkshopBuildingRole_AdjustField194(game::roles::buildings
 uint8_t CC_THISCALL S4R_CWorkshopBuildingRole_ReleaseHolder(game::roles::buildings::CWorkshopBuildingRole *self)
 {
     uint8_t result = self->ReleaseHolder();
+    S4R_NO_TAIL_JUMP();
+    return result;
+}
+
+/* 0x443A40 (see the header). The workshop's byte is taken at the table entry's number (field194 + i), not at the entry's index value as
+   in AdjustField194. */
+uint32_t game::roles::buildings::CWorkshopBuildingRole::FillVehicleBarInfo(game::info::CAddVehicleBarInfo &info, uint8_t flag)
+{
+    const uint32_t *const table = reinterpret_cast<const uint32_t *>(0x00629408u); /* (key, index) pairs */
+    for (int i = 0; i < 3; ++i) {
+        const game::simulation::ObjectBase *const building = game::simulation::CObjectList::Instance()[ownerId];
+        const uint32_t key = building->type == 0x17 ? reinterpret_cast<const uint32_t *>(0x0062944Cu)[i]
+                                                    : reinterpret_cast<const uint32_t *>(0x00629438u)[i];
+        uint32_t n = 0;
+        if (table[0] != 0) {
+            for (;;) {
+                if (table[2 * n] == key)
+                    break;
+                ++n;
+                if (table[2 * n] == 0)
+                    break;
+            }
+        }
+        if (table[2 * n] == 0xFFFFFFFFu)
+            continue;
+        game::info::CAddVehicleBarInfo::Entry &entry = info.entries[i];
+        entry.kind = static_cast<uint8_t>(key);
+        entry.count = *(field194 + n);
+        if (key == 0)
+            continue;
+        const uint32_t index = key + 6u * static_cast<uint32_t>(game::CPlayerManager::Info(game::CPlayerManager::LocalPlayer()).race);
+        const game::simulation::VehicleTypeData &type = reinterpret_cast<const game::simulation::VehicleTypeData *>(0x007320C8u)[index];
+        entry.byte02 = type.byte00;
+        entry.byte03 = type.byte04;
+    }
+
+    info.field04 = 0x11;
+    engine::CEvn_Event event(flag != 0 ? 0x25E : 0x25F, 0, static_cast<unsigned>(reinterpret_cast<uintptr_t>(&info)));
+    engine::IEventEngine *const events = engine::IEventEngine::Current();
+    if (events == NULL)
+        return 0;
+    /* IEventEngine::SendAMessage, keeping the whole eax */
+    return ((uint32_t (CC_STDCALL *)(engine::IEventEngine *, engine::CEvn_Event *))IAT_PTR(0x005C10A4))(events, &event);
+}
+
+CC_THISCALL uint32_t S4R_CWorkshopBuildingRole_FillVehicleBarInfo(game::roles::buildings::CWorkshopBuildingRole *self, game::info::CAddVehicleBarInfo *info, uint8_t flag)
+{
+    uint32_t result = self->FillVehicleBarInfo(*info, flag);
     S4R_NO_TAIL_JUMP();
     return result;
 }

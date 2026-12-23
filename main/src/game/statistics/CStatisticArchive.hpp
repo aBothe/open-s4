@@ -63,7 +63,7 @@ public:
        advance: head18 (wraps at head08, then head0C counts up to head10) and head2C with head20 (head2C wraps at head1C or while
        head20 is -1; head20 counts up to head24), and head40 with head34 (the same with head30 and head38). Then the per-player
        updates 0x4BAD30, 0x4BAD80, 0x4BADD0, 0x4BAE20, 0x4BAE70, 0x4BAEC0, 0x4BAF10 and 0x4BAF60 run for players 1..NumPlayers (not
-       one stack argument each; 0x4BAF60 is not rebuilt and stays an address call; the other seven are the members below).
+       one stack argument each; the members below).
        head04 goes up by 10 and becomes 0 above 100. Then event 0x277 goes to the engine.
        The counter names are guesses. */
     void Tick();
@@ -86,6 +86,9 @@ public:
     uint32_t ArchiveKind1ByOwnerTotal(uint32_t player);
     /* 0x4BAF10: series 6; CStatistic::PlayerWordE40 (0x4B9980) */
     uint32_t ArchivePlayerWordE40(uint32_t player);
+
+    /* 0x4BAF60: series 7 to 48; CStatistic::KindCount of 42 kinds, each stored as StoreSeries does. Returns the last value. */
+    uint32_t ArchiveKindCounts(uint32_t player);
 
     /* Stores the value for the player in the three tables: tableA, tableB and tableC, each at [player][series][sample], where the
        sample is head0C (tableA), head20 (tableB) or head34 (tableC) and a series is 16 dwords. Returns the value. */
@@ -116,5 +119,6 @@ uint32_t CC_THISCALL S4R_CStatisticArchive_ArchiveSettlerEventsOther(game::stati
 uint32_t CC_THISCALL S4R_CStatisticArchive_ArchiveKind1ByAttackerTotal(game::statistics::CStatisticArchive *self, uint32_t player); /* 0x4BAE70 */
 uint32_t CC_THISCALL S4R_CStatisticArchive_ArchiveKind1ByOwnerTotal(game::statistics::CStatisticArchive *self, uint32_t player);    /* 0x4BAEC0 */
 uint32_t CC_THISCALL S4R_CStatisticArchive_ArchivePlayerWordE40(game::statistics::CStatisticArchive *self, uint32_t player);       /* 0x4BAF10 */
+uint32_t CC_THISCALL S4R_CStatisticArchive_ArchiveKindCounts(game::statistics::CStatisticArchive *self, uint32_t player);          /* 0x4BAF60 */
 
 #endif

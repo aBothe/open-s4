@@ -175,6 +175,65 @@ int32_t PlayerCellCheck(uint32_t player, uint32_t x, uint32_t y)
     return -1;
 }
 
+/* 0x5093F0 (cdecl, plain ret). See AIMapCells.hpp. */
+int32_t FindSectorCell(uint32_t *x, uint32_t *y, uint32_t range)
+{
+    const uint32_t width = static_cast<uint32_t>(game::map::Landscape::Get().Size());
+    const uint32_t startX = *x;
+    const uint32_t startY = *y;
+    if (!(startY < width && startX < width))
+        return 0;
+    const uint32_t sector =
+        game::map::TileRecord::At(game::map::Landscape::Get().TileIds()[width * startY + startX]).Sector();
+    if (sector == 0)
+        return 0;
+
+    const int32_t count = static_cast<int32_t>(GAME_VAR(uint16_t, kRingCountTable + 4 * range));
+    uint32_t cx = 0;
+    uint32_t cy = 0;
+    /* true when the ring's cell i is on the map, has none of the flag bits 0x25, is not of the kind nibble 0x20 or 0x30 and
+       belongs to the start's sector; leaves the cell in cx, cy and its index in cell */
+    uint32_t cell = 0;
+    const auto matches = [&](int32_t i) -> bool {
+        cx = startX + static_cast<uint32_t>(static_cast<int32_t>(GAME_VAR(int8_t, kRingOffsetTable + 4 * i)));
+        cy = startY + static_cast<uint32_t>(static_cast<int32_t>(GAME_VAR(int8_t, kRingOffsetTable + 4 * i + 1)));
+        if (!(cy < width && cx < width))
+            return false;
+        cell = width * cy + cx;
+        if ((game::map::Landscape::Get().CellFlags()[cell] & 0x25) != 0)
+            return false;
+        const uint32_t kind = game::map::Landscape::Get().Bytes()[cell * 4 + 1] & 0xF0u;
+        if (kind == 0x30 || kind == 0x20)
+            return false;
+        return game::map::TileRecord::At(game::map::Landscape::Get().TerritoryIndex()[cell]).Sector() == sector;
+    };
+
+    int32_t i = 0;
+    while (i <= count && !matches(i))
+        ++i;
+    if (i > count)
+        return 0;
+
+    const int32_t first = i;
+    for (; i <= count; ++i) {
+        if (!matches(i))
+            continue;
+        /* the six neighbour offsets (dwords) at 0x681E20 */
+        for (uint32_t n = 0; n < 6; ++n) {
+            const uint32_t offset = GAME_VAR(uint32_t, 0x00681E20 + 4 * n);
+            if ((game::map::Landscape::Get().CellFlags()[cell + offset] & 4) != 0) {
+                *x = cx;
+                *y = cy;
+                return 1;
+            }
+        }
+    }
+
+    *x = startX + static_cast<uint32_t>(static_cast<int32_t>(GAME_VAR(int8_t, kRingOffsetTable + 4 * first)));
+    *y = startY + static_cast<uint32_t>(static_cast<int32_t>(GAME_VAR(int8_t, kRingOffsetTable + 4 * first + 1)));
+    return -1;
+}
+
 } /* namespace game::ai */
 
 int32_t CC_CDECL S4R_AIMapCell_Distance_5080A0(int32_t a, int32_t b)
@@ -543,4 +602,12 @@ uint8_t CC_CDECL S4R_AIMapCell_RingFindsRecordLow_508C90(uint32_t *x, uint32_t *
     const uint8_t r = game::ai::RingFindsRecordLow(x, y, value, range) ? 1 : 0;
     S4R_NO_TAIL_JUMP();
     return r;
+}
+
+/* 0x5093F0: thunk to game::ai::FindSectorCell (cdecl, plain ret) */
+int32_t CC_CDECL S4R_AIMapCell_FindSectorCell_5093F0(uint32_t *x, uint32_t *y, uint32_t range)
+{
+    const int32_t result = game::ai::FindSectorCell(x, y, range);
+    S4R_NO_TAIL_JUMP();
+    return result;
 }

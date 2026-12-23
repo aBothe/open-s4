@@ -859,10 +859,10 @@ static bool SoldierCanHit(game::roles::CWarriorBehavior *mixin, game::simulation
     return mixin->Accepts(settler, obj);
 }
 
-/* 0x47B780 (thiscall on the mixin, three arguments: the settler, the tick, 0; ret 0xC; returns eax; not rebuilt) */
+/* the mixin's step (0x47B780) with the flags 0 */
 static uint32_t SoldierMixinStep(game::roles::CWarriorBehavior *mixin, game::simulation::ObjectBase *settler, uint32_t tick)
 {
-    return ((uint32_t (CC_THISCALL *)(void *, game::simulation::ObjectBase *, uint32_t, uint32_t))0x0047B780)(mixin, settler, tick, 0u);
+    return mixin->Step(settler, tick, 0u);
 }
 
 /* 0x45B860 (thiscall on the role, one argument: the settler; ret 4; returns eax). Steps, as the original:

@@ -208,7 +208,7 @@ static float PreviewScaleFor(int size)
     return s;
 }
 
-/* 0x4DBD20: the map (w x h cells of the 16 bit source image, scaled to 160 x 160) into dst, then the player icons. The
+/* 0x4DBD20 (and 0x4CF690, the same instructions; both hooked here): the map (w x h cells of the 16 bit source image, scaled to 160 x 160) into dst, then the player icons. The
  * image of each cell is src[(y*h/160) * w + x*w/160] for x, y in 3..156; in the output the pixel is written in the
  * 4444 layout of the mode (raw when GetGfxMode is 1). The icons are drawn with their RLE data: a code 0 or 1 skips
  * the next count pixels (a count of 0 ends the row), any other code is a pixel of the palette (out[1]). */

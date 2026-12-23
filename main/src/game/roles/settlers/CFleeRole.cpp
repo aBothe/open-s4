@@ -11,6 +11,7 @@
    0x449D50 (WalkRegister, slot 3), 0x449C60 (Slot0Value, slot 0), 0x44A0E0 (Slot15), 0x44A0D0 (Release, slot 16),
    0x449D20 (Dump, slot 1) */
 #include "s4.h"
+#include "game/roles/ISettlerRole.hpp"
 #include "game/EntityConstants.hpp"
 #include "game/roles/settlers/CFleeRole.hpp"
 #include "game/roles/RoleEvent.hpp"
@@ -33,8 +34,6 @@
 using game::simulation::ObjectFlags;
 
 /* original functions still called (their calling convention and stack cleanup as in the disassembly) */
-
-/* 0x458920 (thiscall, one argument: the stream; ret 4): ISettlerRole's dump (slot 1 of its vtable), not rebuilt */
 
 #define FLEE_STATE_LOGIC_END   0x11   /* the state whose logic step clears the settler's byte +0x46 */
 
@@ -98,7 +97,7 @@ void CFleeRole::LogicStep(game::simulation::ObjectBase *settler)
 /* 0x449D20 (thiscall, one argument: the stream; ret 4). The base dump runs first, then ' ', 1 (unsigned), ' '. */
 void CFleeRole::Dump(msvc6::OStream &stream)
 {
-    game::roles::ISettlerRole::OriginalBaseDump(this, &stream);
+    game::roles::ISettlerRole::DumpBase(this, stream);
     stream << ' ' << 1u << ' ';
 }
 

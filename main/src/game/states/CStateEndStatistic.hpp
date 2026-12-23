@@ -17,6 +17,8 @@ public:
     void Open();                                   /* 0x4c43e0 */
     bool CreateGui(void *guiSet);                  /* 0x4c4680 */
     static CGameState *CC_CDECL Create(int param); /* 0x4c3ed0 */
+    static void CC_CDECL InitStatistic();          /* 0x5413e0: the dialog's header and player rows (_Statistic.cpp) */
+    static void CC_CDECL UpdateStatistic();        /* 0x540cf0: the value columns of the page (_Statistic.cpp) */
 };
 }
 ::game::states::menus::CStateEndStatistic *CC_THISCALL S4R_CStateEndStatistic_ctor(::game::states::menus::CStateEndStatistic *self, int param);

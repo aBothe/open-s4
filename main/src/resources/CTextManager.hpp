@@ -11,8 +11,24 @@ public:
     /* g_pTextManager (0xA32A3C): the pointer variable of the language text table (reference: the game assigns it) */
     static CTextManager *&Current() { return GAME_VAR(CTextManager *, 0x00A32A3C); }
     const char *GetText(int id) { return ((const char *(CC_THISCALL *)(CTextManager *, int))VFUNC(this, 1))(this, id); }
+
+    /* 0x4F4ED0 (thiscall, one argument: the language; ret 4; returns this): the constructor (CTextManager.cpp). Its EH frame
+       is not reproduced. */
+    CTextManager *Construct(int language);
+
+    /* 0x4F5250 (thiscall, two arguments: the file name and a flag; ret 8; not rebuilt, it has a catch block): reads a text file
+       into the table */
+    void Load(const char *path, int append)
+    {
+        reinterpret_cast<void (CC_THISCALL *)(CTextManager *, const char *, int)>(0x004F5250)(this, path, append);
+    }
+
+    const void *vtbl;   /* +0x00: 0x5F4DA0 */
+    uint32_t *table;    /* +0x04: the text table, allocated by Load */
 };
 }
-#define FUN_004f4ed0_CTextManager_ctor ((resources::CTextManager * (CC_THISCALL *)(void *, int))0x004F4ED0)
+
+/* the hook entry (thiscall, ret 4) */
+resources::CTextManager *CC_THISCALL S4R_CTextManager_Construct(resources::CTextManager *self, int language); /* 0x4F4ED0 */
 
 #endif

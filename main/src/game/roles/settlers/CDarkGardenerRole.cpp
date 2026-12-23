@@ -565,7 +565,7 @@ int DumpTaskIndex(game::tasks::EntityTaskNode *head, unsigned count, uint16_t ob
    +0x3C, +0x40, +0x44, +0x48 and +0x4C (int). */
 void game::roles::settlers::CDarkGardenerRole::Dump(msvc6::OStream &stream)
 {
-    game::roles::ISettlerRole::OriginalBaseDump(this, &stream);
+    game::roles::ISettlerRole::DumpBase(this, stream);
     stream << ' ' << 1u << ' ';
     const unsigned count = static_cast<unsigned>(fields.queueCount);
     stream << ' ' << count << ' ';

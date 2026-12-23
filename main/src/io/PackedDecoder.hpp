@@ -4,7 +4,7 @@
  * first index) (+0xC), the symbols in their sorted order (+0x8C), and the bit buffer with its count (+0x90, +0x94).
  *
  * The driver 0x59DD00 (the archive key first, if the record is encrypted; then the object and the decode) is
- * S4R_PackedDecodeDriver. The per-file read 0x59DB70 of the archive (io/archive) is still original and calls it.
+ * S4R_PackedDecodeDriver. The per-file read 0x59DB70 of the archive (CLibraryArchive::ReadEntry) calls it.
  *
  * Names are guesses from the layout; the addresses are in the comments.
  */

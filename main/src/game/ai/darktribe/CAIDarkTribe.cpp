@@ -51,9 +51,8 @@
 #include "game/net/CNetGame.hpp"
 #include "game/buildings/CBuildingLists.hpp"
 #include "game/CGameClock.hpp"
-
-/* 0x500C20 (stdcall, ret 4): the cell lookup of slot 5; the object is the only argument, the result a dword (0 when none) */
-#define FUN_00500C20_CellLookup ((uint32_t(CC_STDCALL *)(void *))0x00500C20)
+#include "game/ecosector/CEcoManager.hpp"
+#include "game/map/TileRecord.hpp"
 
 using game::ai::darktribe::CAIDarkTribe;
 
@@ -84,6 +83,71 @@ bool CAIDarkTribe::Slot4(uint32_t kind) const
     return (diff & ~3) > 0;
 }
 
+/* 0x500C20 (stdcall with the object; ret 4). See the header. 0x500EA0 (the erase of one entry of `cells`), 0x5011E0 and the
+ * virtual calls stay original. */
+uint32_t CAIDarkTribe::FindBuildCell()
+{
+    if (((uint8_t(CC_STDCALL *)(void *, uint32_t))VFUNC(this, 4))(this, 0x31) == 0)
+        return 0;
+
+    const uint32_t packed = static_cast<uint32_t>(static_cast<int>(position));
+    const int32_t px = static_cast<int32_t>(packed & 0xFFFFu);
+    const int32_t py = static_cast<int32_t>(packed) >> 16;
+    int32_t best = 0xFFFF;
+    int32_t bestIndex = -1;
+
+    for (int32_t i = 0; i < static_cast<int32_t>(cells.Size()); ++i) {
+        const uint32_t v = static_cast<uint32_t>(i) < cells.Size() ? cells.first[i] : 0;
+        const int32_t x = static_cast<int32_t>(v & 0xFFFFu);
+        const int32_t y = static_cast<int32_t>(v) >> 16;
+        const uint32_t cellPos = ((static_cast<uint32_t>(y) << 16) + static_cast<uint32_t>(x)) << 4;
+        if (game::buildings::CBuildingLists::Instance().HasManakopterHallWithin(
+                static_cast<int>(cellPos), *reinterpret_cast<const int32_t *>(&player)))
+            continue;
+        if (EntryFlagged(game::map::MapSector::Table() + ((y << 6) + x)))
+            continue;
+        const int32_t distance = game::map::HexDistance(px - x, py - y);
+        if (distance < best) {
+            best = distance;
+            bestIndex = i;
+        }
+    }
+    if (bestIndex == -1)
+        return 0;
+
+    const uint32_t sector =
+        game::map::TileRecord::At(game::map::Landscape::Get().TileIds()[homeCell]).Sector();
+    const uint32_t v = static_cast<uint32_t>(bestIndex) < cells.Size() ? cells.first[bestIndex] : 0;
+    ((void(CC_THISCALL *)(void *, int32_t))0x00500EA0u)(&cells, bestIndex);
+
+    const int32_t x0 = static_cast<int32_t>((v & 0xFFFFu) << 4);
+    const int32_t y0 = (static_cast<int32_t>(v) >> 12) & ~0xF;
+    const uint8_t *const step = game::ecosector::CEcoManager::Singleton()->TableEntry(3, 0x31);
+
+    for (int32_t y = y0; y < y0 + 16; ++y) {
+        int32_t x = x0;
+        while (x < x0 + 16) {
+            const uint32_t width = static_cast<uint32_t>(game::map::Landscape::Get().Size());
+            const uint32_t b = game::map::Landscape::Get().LevelBytes()[width * y + x];
+            if (((b & 0xF0) == 0x70 && (b & 0xF) != 0) || ((b & 0xF0) == 0x60 && (b & 0xF) != 0)) {
+                x -= static_cast<int8_t>(*step);
+            } else if (game::map::TileRecord::At(game::map::Landscape::Get().TileIds()[width * y + x]).Sector() == sector) {
+                if (game::buildings::CBuildingLists::Instance().FindSite427610(
+                        x, y, *reinterpret_cast<const int32_t *>(&player), 0x31, 0) > 0) {
+                    void *const finder = GAME_VAR(void *, 0x0064F0C0);
+                    if (((uint8_t(CC_THISCALL *)(void *, int32_t, int32_t, int32_t))VFUNC(finder, 5))(
+                            finder, *reinterpret_cast<const int32_t *>(&player), x, y) != 0) {
+                        if (((uint8_t(CC_STDCALL *)(void *, int32_t, int32_t))0x005011E0u)(this, x, y) != 0)
+                            return (static_cast<uint32_t>(y) << 16) + static_cast<uint32_t>(x);
+                    }
+                }
+            }
+            ++x;
+        }
+    }
+    return 0;
+}
+
 /* 0x4FF3E0 (slot 5, stdcall with the object and the type; ret 8). For type 0x31, when the cell lookup 0x500C20 gives a
  * non-zero result, a command (type 0x13A1, wParam the type, lParam the result, sender the byte at +4) goes to the session
  * at g_pNetGame, and the result is true. The original's SEH frame (fs:[0]) is not modelled. */
@@ -91,7 +155,7 @@ bool CAIDarkTribe::Slot5(uint32_t type)
 {
     if (type != 0x31)
         return false;
-    uint32_t result = FUN_00500C20_CellLookup(this);
+    uint32_t result = FindBuildCell();
     if (result == 0)
         return false;
     engine::CEvn_Logic ev(0x13A1, type, player);
@@ -1183,3 +1247,11 @@ void CC_THISCALL S4R_CAIDarkTribe_AppendRecord_500180(void *self, const uint64_t
 void CC_STDCALL S4R_CAIDarkTribe_RemoveRecord_500260(void *self, int32_t index) { Tribe(self)->RemoveRecord(index); }
 void CC_STDCALL S4R_CAIDarkTribe_RemoveIndex_500360(void *self, int32_t index) { Tribe(self)->RemoveIndex(index); }
 int32_t CC_STDCALL S4R_CAIDarkTribe_IndexOfVectorValue_500560(void *self, uint32_t value) { return Tribe(self)->IndexOfVectorValue(value); }
+
+/* 0x500C20: thunk to CAIDarkTribe::FindBuildCell (stdcall with the object, ret 4) */
+uint32_t CC_STDCALL S4R_CAIDarkTribe_FindBuildCell(void *self)
+{
+    const uint32_t result = static_cast<CAIDarkTribe *>(self)->FindBuildCell();
+    S4R_NO_TAIL_JUMP();
+    return result;
+}

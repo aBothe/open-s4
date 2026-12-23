@@ -424,6 +424,16 @@ public:
        of dwords at 0x5F7F68 (stride 8) */
     static void UpdateEdgeFlagsAround(int32_t x, int32_t y);
 
+    /* 0x520720 (cdecl, no arguments, ret 0): builds, for every tile from 10 up to the tile count, the set of the tiles that
+       touch it in the two tile id grids, and writes each set as a neighbour list whose address goes to the record (+0x10).
+       The name is a guess. See the .cpp. */
+    static void BuildTileNeighbourLists();
+
+    /* 0x5232F0 (cdecl (x, y), ret 0): when the cell (x, y) touches between one and five excluded cells, one of them with a
+       kind above 8, the outline around the cells of its kind is walked; when it winds inwards, the cells inside the outline
+       take the kind of (x, y) as their tile word. The name is a guess. See the .cpp. */
+    static void FillEnclosedArea(int32_t x, int32_t y);
+
     /* 0x520620 (thiscall, one unused stack argument, ret 4; vtable slot 20): reads only. Its loops write nothing but stack slots
        (a value kept in the frame at esp+0x24 is never read), so the function has no effect; eax at every exit is the width minus 2
        (the loop bound it leaves in eax), which the function returns. */
@@ -686,6 +696,8 @@ uint32_t CC_CDECL S4R_CTiling_FloodEcoSectorCells(uint32_t seed);               
 void CC_CDECL S4R_CTiling_FloodFlagClass(uint32_t seed);                                            /* 0x521030 (cdecl, ret 0) */
 void CC_STDCALL S4R_CTiling_CellLeavesTile(uint32_t pass, int32_t x, int32_t y);                    /* 0x5227C0 (stdcall, ret 0xC) */
 void CC_STDCALL S4R_CTiling_CellTakesFlaggedTile(uint32_t pass, int32_t x, int32_t y);              /* 0x522A40 (stdcall, ret 0xC) */
+void CC_CDECL S4R_CTiling_BuildTileNeighbourLists();                                              /* 0x520720 (cdecl, ret 0) */
+void CC_CDECL S4R_CTiling_FillEnclosedArea(int32_t x, int32_t y);                                  /* 0x5232F0 (cdecl, ret 0) */
 void CC_CDECL S4R_CTiling_SplitOwnerEcoSectors(uint32_t owner);                                     /* 0x521BA0 (cdecl, ret 0) */
 void CC_CDECL S4R_CTiling_CompactWordPool(int32_t budget);                                          /* 0x51EE50 (cdecl, ret 0) */
 

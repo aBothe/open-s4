@@ -99,6 +99,21 @@ public:
        (the low byte of the mask). eax is the index at the ret, so it is returned. The name is a guess. */
     int32_t ClearTable1D6Bits(int32_t index, int32_t mask);
 
+    /* 0x442160 (thiscall, two arguments: the index and the mask; ret 8; not virtual): table1D6[index] gets the bits of the mask (its
+       low byte) when the index is 0..0x2B (0x2B is one past the table, as the original). eax is the index at the ret, so it is
+       returned. */
+    int32_t SetTable1D6Bits(int32_t index, int32_t mask);
+
+    /* 0x4413A0 (thiscall, one argument: the index; ret 4; not virtual): the number of trade piles whose role has State 1 or 3 and
+       whose virtual slot 15 value is the index. The name is a guess. */
+    int32_t CountBusyPilesForIndex(int32_t index);
+
+    /* 0x43DA60 (thiscall, two arguments: the building (never read), the index; ret 8; not virtual; answers al). The amount
+       table180[index] still has to be covered (less SumCountersForIndex and CountPilesForIndex, flag 0) is given first to the piles
+       of State 2 with the index, then added to the piles of State 1 or 3 with room, then to the idle piles of the sector. The name
+       is a guess. */
+    bool AssignPilesForTable180(game::simulation::CBuilding *building, int32_t index);
+
     /* 0x43C440 (thiscall, one argument: the index; ret 4): virtual slot 17. When 0x4421B0 with mask 2 holds and table180[index]
        is positive and not 100, it is counted down; when 0x4421B0 with mask 8 holds, table201[index] is counted down. Returns the
        result of the second test (0 or 1). */
@@ -312,7 +327,7 @@ public:
 
     /* 0x43E230 (thiscall, two arguments: the index, the flag (a byte); ret 8; not virtual). The sum of Counter() (0x41CB80) of the trade piles
        whose State is 1 (flag 0) or 3 (flag nonzero) and whose slot 15 value is the index; 0 when the index is outside 0..0x2A. Both callers
-       (0x43DA60 and 0x441F00, not rebuilt) subtract the result. The name is a guess. */
+       (0x43DA60, AssignPilesForTable180, and 0x441F00) subtract the result. The name is a guess. */
     int32_t SumCountersForIndex(int32_t index, uint8_t flag);
 
     /* 0x441F00 (thiscall, two stack arguments: the building (never read by the original), the index; ret 8; answers al). The
@@ -561,6 +576,9 @@ void CC_THISCALL S4R_CTradingBuildingRole_Slot8(game::roles::buildings::CTrading
 uint8_t CC_THISCALL S4R_CTradingBuildingRole_Slot11(game::roles::buildings::CTradingBuildingRole *self);
 uint32_t CC_THISCALL S4R_CTradingBuildingRole_Slot14(game::roles::buildings::CTradingBuildingRole *self, int key);
 int CC_THISCALL S4R_CTradingBuildingRole_Slot17(game::roles::buildings::CTradingBuildingRole *self, int index);
+int32_t CC_THISCALL S4R_CTradingBuildingRole_SetTable1D6Bits(game::roles::buildings::CTradingBuildingRole *self, int32_t index, int32_t mask); /* 0x442160 (ret 8) */
+int32_t CC_THISCALL S4R_CTradingBuildingRole_CountBusyPilesForIndex(game::roles::buildings::CTradingBuildingRole *self, int32_t index); /* 0x4413A0 (ret 4) */
+uint8_t CC_THISCALL S4R_CTradingBuildingRole_AssignPilesForTable180(game::roles::buildings::CTradingBuildingRole *self, game::simulation::CBuilding *building, int32_t index); /* 0x43DA60 (ret 8) */
 int32_t CC_THISCALL S4R_CTradingBuildingRole_TestTable1D6(game::roles::buildings::CTradingBuildingRole *self, int32_t index, int32_t mask); /* 0x4421B0 (ret 8) */
 void CC_THISCALL S4R_CTradingBuildingRole_SetTarget(game::roles::buildings::CTradingBuildingRole *self, int unused, int target);
 uint8_t CC_THISCALL S4R_CTradingBuildingRole_ReturnTrueSlot10(game::roles::buildings::CTradingBuildingRole *self);

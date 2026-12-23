@@ -248,9 +248,10 @@ public:
        CDonkeyRole) call them. */
     void SetVtableOnly();
 
-    /* 0x458920 (thiscall, one argument: the stream; ret 4; not rebuilt): the base dump of ISettlerRole, called by address by the
-       derived roles' dumps. The first argument is the role (void * so that the callers pass their this unchanged). */
-    static void OriginalBaseDump(void *self, void *stream);
+    /* 0x458920 (thiscall, one argument: the stream; ret 4; returns eax, the stream): slot 1 of ISettlerRole, the debug dump of
+       the base fields, also run first by the derived roles' dumps. Static with the role as void * so that the callers pass their
+       this unchanged. */
+    static msvc6::OStream &DumpBase(void *self, msvc6::OStream &stream);
 };
 
 static_assert(offsetof(ISettlerRole, vtable) == 0x00, "vtable");

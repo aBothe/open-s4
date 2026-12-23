@@ -38,6 +38,10 @@ public:
     /* 0x510330 (cdecl, two arguments: the secondary base of the player's AI and a flag; ret 0): the factory of a sector AI (the
        new block of 0x159C bytes and the constructor 0x512650). Returns the constructor's eax, or null. See the .cpp. */
     static CAINormalSectorAI *Create(void *secondary, uint32_t flag);
+    /* 0x512650 (thiscall, two stack arguments: the secondary base of the player's AI and a packed position; ret 8; returns
+       this): the constructor. The base constructor 0x510130, the parts and agents in place, the vptr, the agents' registration
+       (0x513260), the fifteen task forces of items and, for a position above zero, the sector's cell and 0x513B80. */
+    CAINormalSectorAI *Construct(void *secondary, int32_t packedPos);
     bool Slot10(const uint32_t *record);                                                   /* 0x5136E0 (slot 10), ret 4: a record dispatch */
     /* 0x513E90 (thiscall, one argument: the entry, ret 4): orders an entry to the sector's cell (subtype 3, slot 8 order at the
        packed cell position, and the scheduler key of the embedded agent kPart C14 when the timer is due). Callers: the moving
@@ -93,6 +97,14 @@ public:
     /* 0x5122E0 (thiscall, one stack argument: the object id; ret 4): DefencePair (CAINormalSectorAI_DefencePair.cpp). Pairs the object
        with a partner from the towers list (TakeNode with kind 2, limit 9999). The result in eax differs per exit and no caller reads it. */
     void DefencePair(uint32_t id);
+    /* 0x510970 (thiscall, three stack arguments: the packed position, the list index, a flag byte; ret 0xC; defined in
+       CAINormalSectorAI_DefencePair.cpp): gives items[listIndex] the nearest member of the subtype-5 task forces of group.lists[2].
+       With a non-zero flag nothing happens when that list already has members. */
+    void TakeNearestForList(uint32_t packedPos, uint32_t listIndex, uint8_t onlyIfEmpty);
+    /* 0x510A50 (thiscall, one stack argument: the packed position; ret 4; defined in CAINormalSectorAI_DefencePair.cpp): the
+       direction with the most own land around the position, and a cell of this sector six steps that way; the position itself
+       when there is none. The name is a guess. */
+    uint32_t DefencePosition(uint32_t packedPos) const;
 
     /* the kind cursor (CBuildingKindCursor, 0x24 bytes) used by DefenceEvaluation; its found object is at +0x18 */
     enum : uint32_t {
@@ -222,6 +234,7 @@ void CC_STDCALL S4R_CAINormalSectorAI_Load(game::ai::sectors::CAINormalSectorAI 
 void CC_STDCALL S4R_CAINormalSectorAI_Save(game::ai::sectors::CAINormalSectorAI *self, io::stream::CMemStream *stream); /* 0x513070 (slot 6) */
 void CC_THISCALL S4R_CAINormalSectorAI_Slot8(game::ai::sectors::CAINormalSectorAI *self);                                  /* 0x513DE0 (slot 8, ret 0) */
 bool CC_THISCALL S4R_CAINormalSectorAI_Slot9(game::ai::sectors::CAINormalSectorAI *self);                                  /* 0x512CC0 (slot 9, ret 0) */
+game::ai::sectors::CAINormalSectorAI *CC_THISCALL S4R_CAINormalSectorAI_Construct(game::ai::sectors::CAINormalSectorAI *self, void *secondary, int32_t packedPos); /* 0x512650 (ret 8) */
 void CC_STDCALL S4R_CAINormalSectorAI_Slot1(game::ai::sectors::CAINormalSectorAI *self);                                  /* 0x513BF0 (slot 1, ret 4) */
 void CC_THISCALL S4R_CAINormalSectorAI_Slot7(game::ai::sectors::CAINormalSectorAI *self, uint32_t a, uint32_t b, uint32_t c, uint32_t d); /* 0x5134A0 (slot 7, ret 0x10) */
 game::ai::sectors::CAINormalSectorAI *CC_THISCALL S4R_CAINormalSectorAI_ScalarDtor(game::ai::sectors::CAINormalSectorAI *self, uint32_t flags); /* 0x512CD0 (slot 4, ret 4) */
@@ -242,6 +255,8 @@ bool CC_THISCALL S4R_CAINormalSectorAI_Slot10(game::ai::sectors::CAINormalSector
 game::ai::sectors::CAINormalSectorAI *CC_CDECL S4R_CAINormalSectorAI_Create(void *secondary, uint32_t flag); /* 0x510330 (cdecl, ret 0) */
 bool CC_THISCALL S4R_CAINormalSectorAI_DefenceEvaluation(game::ai::sectors::CAINormalSectorAI *self); /* 0x5123B0 (thiscall, ret 0; returns al) */
 void CC_THISCALL S4R_CAINormalSectorAI_DefencePair(game::ai::sectors::CAINormalSectorAI *self, uint32_t id); /* 0x5122E0 (thiscall, ret 4) */
+void CC_THISCALL S4R_CAINormalSectorAI_TakeNearestForList(game::ai::sectors::CAINormalSectorAI *self, uint32_t packedPos, uint32_t listIndex, uint32_t onlyIfEmpty); /* 0x510970 (thiscall, ret 0xC) */
+uint32_t CC_THISCALL S4R_CAINormalSectorAI_DefencePosition(const game::ai::sectors::CAINormalSectorAI *self, uint32_t packedPos); /* 0x510A50 (thiscall, ret 4) */
 void CC_THISCALL S4R_CAINormalSectorAI_PushRecordToChildren(game::ai::sectors::CAINormalSectorAI *self, uint32_t a, uint32_t b, uint32_t c, uint32_t d); /* 0x513290 (thiscall, ret 0x10) */
 
 #endif

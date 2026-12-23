@@ -40,8 +40,6 @@ namespace game::simulation {
 #define SHIP_VSLOT_SPRITE         46            /* virtual slot of the speed branch (vtable +0xB8) */
 
 /* the base destructor is CVehicle::DestroyBase (0x469250, S4R_CVehicle_DestroyBase) */
-/* the base load (CVehicle, 0x469300; thiscall, one argument: the stream, ret 4; not rebuilt) */
-#define SHIP_BASE_LOAD_ADDR       0x00469300u
 /* the ship's vtable (CShip) and the one int of the save at +0xA4 */
 #define SHIP_VTBL                 ((void *)0x005CA4E4)
 
@@ -53,7 +51,7 @@ CShip::~CShip()
 /* 0x467510: the load constructor (see CShip.hpp). The vtable is stored after the base load, as the original does. */
 CShip *CShip::ConstructForLoad(msvc6::IStream &stream)
 {
-    ((void (CC_THISCALL *)(void *, msvc6::IStream *))(uintptr_t)SHIP_BASE_LOAD_ADDR)(this, &stream);
+    CVehicle::LoadBase(stream);
     *(void **)this = SHIP_VTBL;
 
     unsigned version = 0;
@@ -269,9 +267,6 @@ void CC_THISCALL S4R_CShip_NoOp38(game::simulation::CShip *self)
     S4R_NO_TAIL_JUMP();
 }
 
-/* 0x46A520: the helper that the ship events call. It is thiscall: it reads its object from ecx (mov esi, ecx at its entry), takes
-   three stack arguments and pops them (ret 0xC), and returns a byte bool. Not rebuilt; the call goes to its address. */
-#define SHIP_EVENT_HELPER ((uint8_t(CC_THISCALL *)(void *, uint32_t, uint32_t, uint32_t))(uintptr_t)0x0046A520u)
 /* the global bool 0x731EF4, the same byte CVehicle reads after its events (VEHICLE_GLOBAL_WRITE_BOOL in CVehicle.cpp) */
 #define SHIP_EVENT_FLAG GAME_VAR(uint8_t, 0x00731EF4)
 
@@ -279,7 +274,7 @@ void CC_THISCALL S4R_CShip_NoOp38(game::simulation::CShip *self)
 void game::simulation::CShip::HandleEvent(const CEntityEvent *ev)
 {
     if (ev->event == 0xD) {
-        const uint8_t r = SHIP_EVENT_HELPER(this, static_cast<uint32_t>(ev->data1), static_cast<uint32_t>(ev->data2),
+        const uint8_t r = QueueWalkTasks(static_cast<uint32_t>(ev->data1), static_cast<uint32_t>(ev->data2),
                                             static_cast<uint32_t>(ev->data0));
         SHIP_EVENT_FLAG |= r;
         return;
@@ -287,7 +282,7 @@ void game::simulation::CShip::HandleEvent(const CEntityEvent *ev)
     if (ev->event == 0x11 && ev->type == 0xD) {
         const uint32_t x = static_cast<uint32_t>(ev->data1) & 0xFFFFu;
         const uint32_t y = static_cast<uint32_t>(ev->data1 >> 16); /* sar: the high word is signed */
-        const uint8_t r = SHIP_EVENT_HELPER(this, x, y, static_cast<uint32_t>(ev->data0));
+        const uint8_t r = QueueWalkTasks(x, y, static_cast<uint32_t>(ev->data0));
         SHIP_EVENT_FLAG |= r;
     }
 }

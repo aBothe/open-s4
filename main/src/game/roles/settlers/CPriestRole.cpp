@@ -27,6 +27,10 @@
 #include "CInputProcessor.hpp"
 #include "game/map/HexDistance.hpp"
 #include "game/CGameType.hpp"
+#include "game/simulation/CLogic.hpp"
+#include "game/map/Landscape.hpp"
+#include "game/script/CGameScriptManager.hpp"
+#include "game/roles/settlers/PriestSpellCast.hpp"
 #include "game/objects/MovingEntity.hpp"
 #include "game/EntityAction.hpp"
 #include "game/tasks/EntityTaskList.hpp"
@@ -58,7 +62,6 @@ using game::simulation::CObjectList;
 /* original functions still called (their calling convention and stack cleanup as in the disassembly) */
 /* the global int of CPriestRole::Threshold (its name is not known) */
 #define g_thresholdValue GAME_VAR(int32_t, 0x00795068)
-#define ORIG_4B6E50(kind, index, x, y, flag, id) ((int (*)(int, int, int, int, int, int))0x004B6E50)(kind, index, x, y, flag, id) /* cdecl, 6 arguments */
 
 namespace game {
 namespace roles {
@@ -134,6 +137,146 @@ void CPriestRole::DestroyBody()
 
     /* the base destructor body of ISelectableSettlerRole (0x452CB0), which stores the base vtable */
     ResetBaseVtable();
+}
+
+/* 0x4B7230 (cdecl, two arguments: the race and the spell; ret 0): the entry of the table at 0x5D7928 clamped to 1..600,
+   times 14. */
+int32_t CPriestRole::SpellDuration(int32_t race, int32_t spell)
+{
+    int32_t v = reinterpret_cast<const int32_t *const *>(0x005D7928)[race][spell + 2];
+    if (v < 1)
+        v = 1;
+    else if (v > 600)
+        v = 600;
+    return v * 14;
+}
+
+/* 0x4B71A0 (cdecl, two arguments: the race and the spell; ret 0): the entries of the tables at 0x5D7900 (lowest) and 0x5D7914
+   (highest), each clamped to 1..1000. When the lowest is not below the highest it is the answer; else a draw of the running
+   game's generator picks a value from lowest to highest. */
+int32_t CPriestRole::SpellAmount(int32_t race, int32_t spell)
+{
+    int32_t low = reinterpret_cast<const int32_t *const *>(0x005D7900)[race][spell + 2];
+    if (low < 1)
+        low = 1;
+    else if (low > 1000)
+        low = 1000;
+    int32_t high = reinterpret_cast<const int32_t *const *>(0x005D7914)[race][spell + 2];
+    if (high < 1)
+        high = 1;
+    else if (high > 1000)
+        high = 1000;
+    if (low >= high)
+        return low;
+    const uint32_t draw = game::CGameType::Running().random.Step();
+    return static_cast<int32_t>((draw >> 16) % static_cast<uint32_t>(high - low + 1)) + low;
+}
+
+/* 0x4B6E50 (cdecl, six arguments; ret 0; returns -1, 0 or 1): see the header. Steps, as the original:
+   1. player 1 .. count (0x7D207C), spell 0..7, else 0. The race comes from the player table, or from bits 24..26 of the flags
+      with flag 0x8000000 (then the flags become (flags & 0xEFFFFFFD) | 5 and the id 0). A race of 5 or more: 0.
+   2. The player's record at 0x7D1B68 + 0x90 * player holds the mana (+4, xor 0x27356334) and the spell costs (+0x10, xor a
+      key of the spell). Flag 1: free; flag 2: half. Too little mana: -1.
+   3. The place must be on the map. Without flag 4 and with a caster id, it must be within Threshold of the caster.
+   4. With flag 0x10000000 the cast is only sent (slot 3 of the object at CLogic +0x20); else the spell function of the table
+      at 0x5D79C8 runs and a zero answer ends with 0.
+   5. A paid cast sets bit 0 of the record, takes the mana and raises the cost. The counter at +0x30 + 4 * spell goes up, the
+      AI (slot 11) and the script manager (event 0x16) are told; returns 1. */
+int32_t CPriestRole::CastSpell(int32_t player, int32_t spell, int32_t x, int32_t y, uint32_t flags, int32_t id)
+{
+    if (static_cast<uint32_t>(player - 1) >= GAME_VAR(uint32_t, 0x007D207C))
+        return 0;
+    if (static_cast<uint32_t>(spell) >= 8)
+        return 0;
+    int32_t race = *reinterpret_cast<const int32_t *>(0x007D19B4 + player * 48);
+    if ((flags & 0x8000000u) != 0) {
+        race = static_cast<int32_t>(flags >> 24) & 7;
+        flags = (flags & 0xEFFFFFFDu) | 5u;
+        id = 0;
+    }
+    if (static_cast<uint32_t>(race) >= 5)
+        return 0;
+
+    const uint32_t key = static_cast<uint32_t>(-1 - spell) * 0x6CB89CBBu;
+    uint32_t *record = reinterpret_cast<uint32_t *>(0x007D1B68 + player * 0x90);
+    const int32_t mana = static_cast<int32_t>(record[1] ^ 0x27356334u);
+    const int32_t cost = static_cast<int32_t>(record[4 + spell] ^ key);
+    const int32_t price = (flags & 1u) != 0 ? 0 : cost >> ((flags >> 1) & 1u);
+    if (mana < price)
+        return -1;
+
+    const uint32_t size = static_cast<uint32_t>(game::map::Landscape::Get().Size());
+    if (!(static_cast<uint32_t>(x) < size && static_cast<uint32_t>(y) < size))
+        return 0;
+
+    if ((flags & 4u) == 0 && id > 0) {
+        game::simulation::ObjectBase *caster = game::simulation::CObjectList::Instance()[id];
+        const uint32_t pos = *reinterpret_cast<const uint32_t *>(&caster->pos);
+        const int dist = game::map::HexDistance(x - static_cast<int32_t>(pos & 0xFFFFu), y - (static_cast<int32_t>(pos) >> 16));
+        if (Threshold(static_cast<uint32_t>(race), spell) < dist)
+            return 0;
+    }
+
+    if ((flags & 0x10000000u) != 0) {
+        void *net = *reinterpret_cast<void **>(reinterpret_cast<uint8_t *>(game::simulation::CLogic::Current()) + 0x20);
+        const uint32_t packed = (((static_cast<uint32_t>(x) << 8) | static_cast<uint32_t>(spell)) << 8) | static_cast<uint32_t>(player);
+        ((void (CC_THISCALL *)(void *, int32_t, int32_t, int32_t, uint32_t, uint32_t))VFUNC(net, 3))(
+            net, 3, 0xC, id, packed, (flags << 16) | static_cast<uint32_t>(y));
+    } else {
+        int32_t v = reinterpret_cast<const int32_t *const *>(0x005D78EC)[race][spell + 2];
+        if (v < 0)
+            v = 0;
+        else if (v > 30)
+            v = 30;
+        PriestSpellCast cast;
+        cast.time = SpellDuration(race, spell);
+        cast.amount = SpellAmount(race, spell);
+        cast.player = player;
+        cast.race = race;
+        cast.x = x;
+        cast.y = y;
+        cast.tableValue = v;
+        cast.flags = flags;
+        cast.id = id;
+        typedef int (CC_THISCALL *SpellFn)(PriestSpellCast *);
+        if (reinterpret_cast<SpellFn const *>(0x005D79C8)[spell + race * 8](&cast) == 0)
+            return 0;
+    }
+
+    if (price > 0) {
+        record[0] |= 1;
+        record[1] = static_cast<uint32_t>(mana - price) ^ 0x27356334u;
+        const int32_t raise = static_cast<int32_t>(static_cast<uint32_t>(GAME_VAR(int32_t, 0x00795338) >> ((flags >> 1) & 1u)) << 8) / 100;
+        int32_t percent = reinterpret_cast<const int32_t *const *>(0x005D78D8)[race][spell + 2];
+        if (percent < 1)
+            percent = 1;
+        else if (percent > 1000)
+            percent = 1000;
+        const int32_t limit = static_cast<int32_t>(static_cast<uint32_t>(GAME_VAR(int32_t, 0x00795868) + 100) *
+                                                   static_cast<uint32_t>(percent)) / 100;
+        int32_t next = cost;
+        if (raise > 0) {
+            next = static_cast<int32_t>(static_cast<uint32_t>(
+                (static_cast<int32_t>(static_cast<uint32_t>(raise) * static_cast<uint32_t>(cost)) >> 8)) + static_cast<uint32_t>(cost));
+            if (next == cost)
+                next += 1;
+            if (next > limit)
+                next = limit;
+        }
+        record[4 + spell] = key ^ static_cast<uint32_t>(next);
+    }
+
+    const uint32_t mixKey = 0xBDBDBE07u - static_cast<uint32_t>(spell) * 0x38567497u;
+    record[0xC + spell] = ((mixKey ^ record[0xC + spell]) + 1) ^ mixKey;
+
+    game::ai::CAIMain *ai = game::ai::CAIMain::Current();
+    ((void (CC_THISCALL *)(void *, int32_t, int32_t, int32_t, uint32_t))VFUNC(ai, 11))(
+        ai, 1, player, spell, (static_cast<uint32_t>(y) << 16) + static_cast<uint32_t>(x));
+
+    game::script::CGameScriptManager *script = game::script::CGameScriptManager::OfGameRun();
+    if (script != nullptr && *reinterpret_cast<const int32_t *>(reinterpret_cast<const uint8_t *>(script) + 0x5F4) > 0)
+        script->FireEvent(0x16, player, spell, x, y);
+    return 1;
 }
 
 /* 0x4B6D30 (cdecl, two arguments: the race kind and the index; ret 0): see the header. The result is eax, which Slot7 and LogicStep
@@ -289,7 +432,7 @@ void CPriestRole::LogicStep(game::simulation::ObjectBase *settler)
         bool ok = false;
         if (target3C >= 0 && target3C < 8) {
             int kind = settler->Player();
-            ok = ORIG_4B6E50(kind, target3C, targetPos.X(), targetPos.Y(), 0x10000000,
+            ok = CastSpell(kind, target3C, targetPos.X(), targetPos.Y(), 0x10000000,    /* 0x4B6E50 */
                              (int)settler->id) > 0;
         }
         target3C = -1;
@@ -568,4 +711,28 @@ CC_THISCALL void S4R_CPriestRole_Slot7(game::roles::settlers::CPriestRole *self,
 {
     self->Slot7(settler);
     S4R_NO_TAIL_JUMP();
+}
+
+/* 0x4B6E50 (cdecl, six arguments; ret 0; returns eax) */
+CC_CDECL int32_t S4R_CPriestRole_CastSpell(int32_t player, int32_t spell, int32_t x, int32_t y, uint32_t flags, int32_t id)
+{
+    const int32_t result = game::roles::settlers::CPriestRole::CastSpell(player, spell, x, y, flags, id);
+    S4R_NO_TAIL_JUMP();
+    return result;
+}
+
+/* 0x4B7230 (cdecl, two arguments; ret 0) */
+CC_CDECL int32_t S4R_CPriestRole_SpellDuration(int32_t race, int32_t spell)
+{
+    const int32_t result = game::roles::settlers::CPriestRole::SpellDuration(race, spell);
+    S4R_NO_TAIL_JUMP();
+    return result;
+}
+
+/* 0x4B71A0 (cdecl, two arguments; ret 0) */
+CC_CDECL int32_t S4R_CPriestRole_SpellAmount(int32_t race, int32_t spell)
+{
+    const int32_t result = game::roles::settlers::CPriestRole::SpellAmount(race, spell);
+    S4R_NO_TAIL_JUMP();
+    return result;
 }

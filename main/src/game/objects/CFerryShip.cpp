@@ -24,6 +24,7 @@
 #include "game/tasks/CEntityEvent.hpp"
 #include "game/tasks/ReleaseObjectTasks.hpp"
 #include "engine/IEventEngine.hpp"
+#include "game/jobs/CJobGate.hpp"
 
 using game::simulation::ObjectFlags;
 
@@ -821,3 +822,15 @@ void CC_THISCALL S4R_CFerryShip_StepWalkerAndEntries(game::simulation::CFerryShi
     self->StepWalkerAndEntries();
     S4R_NO_TAIL_JUMP();
 }
+
+namespace game::simulation {
+
+int32_t CFerryShip::TryTakeObject(uint32_t id)
+{
+    using Fn = int32_t(CC_THISCALL *)(CFerryShip *, uint32_t);
+    /* 0x466840 (thiscall, one argument: the object id; ret 4; returns a code in eax). Not rebuilt: the port was not verified
+       against the listing, so the original runs, called by its address. */
+    return reinterpret_cast<Fn>(static_cast<uintptr_t>(0x00466840u))(this, id);
+}
+
+} /* namespace game::simulation */

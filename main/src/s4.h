@@ -48,6 +48,7 @@ namespace game::roles {}
 namespace engine { void S4R_GfxInstallSurfacePatch(); }
 
 #include "msvc6.h"
+#include "msvc6_heap.h"
 #include "engine/GfxResolutionMode.hpp"
 
 namespace game::states::menus { struct SaveEntry; }
@@ -94,8 +95,6 @@ struct MsvcTm { int sec, min, hour, mday, mon, year, wday, yday, isdst; };
 #define crt_localtime  ((MsvcTm * (CC_CDECL *)(const int32_t *))IAT_PTR(0x005C1754))
 #define crt_wcscpy     ((wchar_t *(CC_CDECL *)(wchar_t *, const wchar_t *))IAT_PTR(0x005C1698))
 /* operator new / operator delete / atexit of the game (thunks into MSVCRT); runtime.cpp routes C++ new/delete here */
-#define game_new       ((void *(CC_CDECL *)(size_t))0x005B0242)
-#define game_delete    ((void (CC_CDECL *)(void *))0x005AFEF6)
 #define game_atexit    ((int (CC_CDECL *)(void (CC_CDECL *)(void)))0x005B0204)
 #define game_purecall  ((int (CC_CDECL *)(void))0x005B037A)
 

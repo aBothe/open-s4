@@ -40,6 +40,13 @@ public:
        and the word at byte offset 2 * index of the settler's entry (Entry(kind, word at +0x0C)) */
     static void SendIndexed(game::simulation::ObjectBase *settler, unsigned index);
 
+    /* 0x474150 (thiscall, no arguments; ret 0): the destructor body (GoalTable_Destruct.cpp): frees the lists the table's
+       entries point to. An entry that equals row 0's entry of the same column is shared and freed once, with row 0. */
+    void Destruct();
+
+    static constexpr int kRows = 5;       /* one row of list pointers per RaceKind */
+    static constexpr int kColumns = 267;
+
     int entries[1];     /* the table starts at the object (index = 267 * kind + word) */
 };
 
@@ -48,6 +55,9 @@ public:
 
 /* the hook entry (thiscall, two arguments) */
 int CC_THISCALL S4R_GoalTable_Lookup(game::roles::GoalTable *self, unsigned kind, unsigned word);
+
+/* the hook entry of the destructor body (thiscall; ret 0) */
+void CC_THISCALL S4R_GoalTable_Destruct(game::roles::GoalTable *self); /* 0x474150 */
 
 /* 0x44B460 (stdcall, the object and the index; ret 8; ecx not read) */
 uint32_t CC_STDCALL S4R_GoalTable_OffsetObjectId(game::simulation::ObjectBase *obj, unsigned index);

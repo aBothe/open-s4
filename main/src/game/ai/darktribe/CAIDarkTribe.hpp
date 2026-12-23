@@ -52,7 +52,8 @@ public:
     int32_t  width;                /* +0x08: the area's width (exclusive bound) */
     int32_t  height;               /* +0x0C: the area's height (exclusive bound) */
     game::map::MapPosition position; /* +0x10: the cell position (y << 16 | x) the nearest search measures from */
-    uint8_t  pad14[8];             /* +0x14 */
+    uint8_t  pad14[4];             /* +0x14 */
+    uint32_t homeCell;             /* +0x18: the cell index FindBuildCell takes its sector from (the name is a guess) */
     int32_t  cursor;               /* +0x1C: the nearest search's cursor in the search vector */
     uint32_t threshold;            /* +0x20: the nearest search's distance threshold */
     uint8_t  fewListEntries;       /* +0x24: set when the list has fewer than 10 nodes */
@@ -73,6 +74,10 @@ public:
     uint32_t Slot3();                                                /* 0x4FF320 (slot 3): removes the entries of the first id */
     bool Slot4(uint32_t kind) const;                                 /* 0x4FF3B0 (slot 4) */
     bool Slot5(uint32_t type);                                       /* 0x4FF3E0 (slot 5): sends a command when the cell lookup finds one */
+    /* 0x500C20 (stdcall, ret 4): slot 5's cell lookup. Takes the recorded block nearest to `position` (with no manakopter hall
+       around and not flagged) out of `cells` and returns the first cell of it, packed (y << 16 | x), that lies in the home
+       sector and can take a building of kind 0x31; 0 when there is none. */
+    uint32_t FindBuildCell();
     uint64_t Slot6(int32_t x, int32_t y, uint32_t flagArg);          /* 0x4FEF10 (slot 6): the list removal and the block visit */
 
     void Teardown();                                                 /* 0x4FECF0 */
@@ -133,6 +138,7 @@ static_assert(offsetof(game::ai::darktribe::CAIDarkTribe, player) == 0x04, "CAID
 static_assert(offsetof(game::ai::darktribe::CAIDarkTribe, width) == 0x08, "CAIDarkTribe layout");
 static_assert(offsetof(game::ai::darktribe::CAIDarkTribe, height) == 0x0C, "CAIDarkTribe layout");
 static_assert(offsetof(game::ai::darktribe::CAIDarkTribe, position) == 0x10, "CAIDarkTribe layout");
+static_assert(offsetof(game::ai::darktribe::CAIDarkTribe, homeCell) == 0x18, "CAIDarkTribe layout");
 static_assert(offsetof(game::ai::darktribe::CAIDarkTribe, cursor) == 0x1C, "CAIDarkTribe layout");
 static_assert(offsetof(game::ai::darktribe::CAIDarkTribe, threshold) == 0x20, "CAIDarkTribe layout");
 static_assert(offsetof(game::ai::darktribe::CAIDarkTribe, fewListEntries) == 0x24, "CAIDarkTribe layout");
@@ -151,6 +157,7 @@ static_assert(sizeof(game::ai::darktribe::CAIDarkTribe::ListNode) == 0xC, "CAIDa
 /* hook entry points (CAIDarkTribe.cpp): the calling conventions of the originals; each calls the member above */
 bool CC_STDCALL S4R_CAIDarkTribe_Slot4(void *self, uint32_t kind); /* 0x4FF3B0 (slot 4, stdcall, ret 8) */
 bool CC_STDCALL S4R_CAIDarkTribe_Slot5(void *self, uint32_t type); /* 0x4FF3E0 (slot 5, stdcall, ret 8) */
+uint32_t CC_STDCALL S4R_CAIDarkTribe_FindBuildCell(void *self); /* 0x500C20 (stdcall, ret 4) */
 uint32_t CC_STDCALL S4R_CAIDarkTribe_Slot3(void *self); /* 0x4FF320 (slot 3, stdcall, ret 4) */
 uint32_t CC_STDCALL S4R_CAIDarkTribe_ListIdAt(void *self, int32_t index); /* 0x5005D0 (stdcall, ret 8) */
 int32_t CC_STDCALL S4R_CAIDarkTribe_IndexOfValue(void *self, uint32_t value); /* 0x500460 (stdcall, ret 8) */

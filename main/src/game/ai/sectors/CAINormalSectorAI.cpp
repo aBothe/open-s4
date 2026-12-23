@@ -39,6 +39,7 @@
  */
 #include "s4.h"
 #include "game/ai/sectors/CAINormalSectorAI.hpp"
+#include "game/ai/sectors/CAIDarkTribeSectorAI.hpp"
 #include "io/stream/CMemStream.hpp"
 #include "game/ai/AILog.hpp"
 #include "game/ai/AIObjectTable.hpp"
@@ -54,6 +55,9 @@
 #include "game/ai/sectors/CAIKeyedRecordList.hpp"
 #include "game/ai/taskforce/CAITaskForceGroup.hpp"
 #include "game/ai/taskforce/CAITaskForce.hpp"
+#include "game/ai/agents/CAIAgentEvalDefence.hpp"
+#include "game/ai/agents/CAIAgentIntruderCombat.hpp"
+#include "game/ai/agents/CAIAgentSquads.hpp"
 
 using game::ai::sectors::CAINormalSectorAI;
 
@@ -95,6 +99,89 @@ uint32_t &GlobalCounter7D8950()
 
 namespace game::ai::sectors {
 
+/* 0x512650 (thiscall, two stack arguments, ret 8; returns this). The original's exception frame (it destroys the parts built
+   so far when a later constructor throws) is not reproduced. 0x510130, 0x50B510, 0x505F10, 0x5066A0, 0x50C2F0, 0x513260 and
+   0x513B80 stay original. */
+CAINormalSectorAI *CAINormalSectorAI::Construct(void *secondary, int32_t packedPos)
+{
+    char *const base = reinterpret_cast<char *>(this);
+    typedef void(CC_THISCALL * PlainFn)(void *);
+    ((void(CC_THISCALL *)(void *, void *))0x00510130u)(this, secondary);
+
+    /* the five value lists: the vtable, then 0x50B510 */
+    static const uint32_t kLists[5] = {kPart108, kPart294, kPart420, kPart5AC, kPart738};
+    for (uint32_t i = 0; i < 5; ++i) {
+        *reinterpret_cast<uint32_t *>(base + kLists[i]) = 0x005F73FCu;
+        ((PlainFn)0x0050B510u)(base + kLists[i]);
+    }
+
+    /* seven task forces; the player index is read from the secondary base for each one */
+    static const uint32_t kForces[7] = {kPart8C4, kPart914, kPart964, kPart9B4, kPartA04, kPartA54, kPartAA4};
+    for (uint32_t i = 0; i < 7; ++i) {
+        reinterpret_cast<taskforce::CAITaskForce *>(base + kForces[i])->Construct(
+            *reinterpret_cast<const uint32_t *>(static_cast<const char *>(secondary) + 0xC), 1, 1, 0x80000000u);
+        *reinterpret_cast<uint32_t *>(base + kForces[i]) = 0x005F6958u;
+    }
+
+    /* the agents; the named ones are a CAIAgent with +0x24 cleared and their own vtable */
+    auto agent = [base](uint32_t offset, uint32_t name, uint32_t vtable) {
+        reinterpret_cast<agents::CAIAgent *>(base + offset)->Construct(reinterpret_cast<const char *>(name));
+        *reinterpret_cast<uint32_t *>(base + offset + 0x24) = 0;
+        *reinterpret_cast<uint32_t *>(base + offset) = vtable;
+    };
+    reinterpret_cast<agents::CAIAgentAttack *>(base + kPartAF4)->Ctor();
+    reinterpret_cast<agents::CAIAgentEvalDefence *>(base + kPartB44)->Ctor();
+    agent(kPartB70, 0x0065FD04u, 0x005F73E4u); /* offence evaluation */
+    agent(kPartB98, 0x0065FCF8u, 0x005F73CCu); /* geologists */
+    agent(kPartBC0, 0x0065FCECu, 0x005F73B4u); /* gardeners */
+    reinterpret_cast<agents::CAIAgentIntruderCombat *>(base + kPartBE8)->Ctor();
+    agent(kPartC14, 0x0065FCE0u, 0x005F739Cu); /* moving home */
+    ((PlainFn)0x00505F10u)(base + kPartC3C);
+    ((PlainFn)0x005066A0u)(base + kPartC84);
+    agent(kPartCB0, 0x0065FCCCu, 0x005F7384u); /* suicide missions */
+    reinterpret_cast<agents::CAIAgentSquads *>(base + kPartCD8)->Ctor();
+    agent(kPartD00, 0x0065FCC4u, 0x005F736Cu); /* thieves */
+    agent(kPartD28, 0x0065FCB0u, 0x005F7354u); /* tower occupation */
+
+    *reinterpret_cast<uint32_t *>(base + kChildCount) = 0;
+    for (uint32_t i = 0; i < 0x200; ++i)
+        reinterpret_cast<uint32_t *>(base + kChildren)[i] = 0;
+    vptr = 0x005F7324u;
+
+    const uint32_t owner = *reinterpret_cast<const uint32_t *>(static_cast<const char *>(secondary) + 0xC);
+    /* 0x50C2F0 (thiscall, three stack arguments: a player mask, 0x2E, 0x30; ret 0xC): the two cursors at +0xD50 and +0xD74 */
+    typedef void(CC_THISCALL * CursorFn)(void *, uint32_t, uint32_t, uint32_t);
+    ((CursorFn)0x0050C2F0u)(base + kKindCursor, static_cast<uint32_t>(static_cast<int32_t>(1u << (owner & 31)) >> 1), 0x2E, 0x30);
+    ((CursorFn)0x0050C2F0u)(base + 0xD74, AI_SEARCH_MASK_TABLE[owner], 0x2E, 0x30);
+
+    /* 0x513260 (thiscall, four stack arguments: the agent, its number, 0x100, 8; ret 0x10), in the original's order */
+    static const uint32_t kAgents[13][2] = {
+        {kPartAF4, 0x64}, {kPartB44, 5}, {kPartB70, 0xA}, {kPartBC0, 0x64}, {kPartB98, 0x64}, {kPartBE8, 0x25},
+        {kPartC14, 0x64}, {kPartC3C, 0x64}, {kPartC84, 0xFA}, {kPartCB0, 0x64}, {kPartCD8, 0x64}, {kPartD00, 0x64},
+        {kPartD28, 0x96}};
+    for (uint32_t i = 0; i < 13; ++i)
+        ((void(CC_THISCALL *)(void *, void *, uint32_t, uint32_t, uint32_t))0x00513260u)(
+            this, base + kAgents[i][0], kAgents[i][1], 0x100, 8);
+
+    for (uint32_t i = 0; i < 0xF; ++i)
+        items[i] = reinterpret_cast<taskforce::CAITaskForce *>(taskforce::CAITaskForce::CreateForPlayer(owner, 1));
+
+    if (packedPos > 0) {
+        int32_t x = packedPos & 0xFFFF;
+        int32_t y = packedPos >> 16;
+        startY = static_cast<uint32_t>(y);
+        word0E8 = 0;
+        startX = static_cast<uint32_t>(x);
+        S4R_AIMapCell_FindUnflaggedOffset_509370(&x, &y);
+        posX = static_cast<uint32_t>(x);
+        posY = static_cast<uint32_t>(y);
+        cell = static_cast<uint32_t>(x) + GAME_VAR(uint32_t, 0x007D8948) * static_cast<uint32_t>(y);
+        sectorNumber = game::ai::MapCellRecordLow(static_cast<game::map::CellIndex>(cell));
+        ((PlainFn)0x00513B80u)(this);
+    }
+    return this;
+}
+
 /* 0x510330 (cdecl, two arguments: the secondary base of the player's AI (this-4 of CAINormalPlayerAI, the caller's list owner) and
    a flag; ret 0): the factory of a sector AI. operator new (0x5B0242) takes 0x159C bytes; a null block gives null and no
    constructor. Otherwise the constructor 0x512650 runs on the block (thiscall, ecx = the block, the two arguments in order; its
@@ -106,8 +193,7 @@ CAINormalSectorAI *CAINormalSectorAI::Create(void *secondary, uint32_t flag)
     void *block = ((void *(CC_CDECL *)(uint32_t))0x005B0242)(0x159C);
     if (block == nullptr)
         return nullptr;
-    void *constructed = ((void *(CC_THISCALL *)(void *, void *, uint32_t))0x00512650)(block, secondary, flag);
-    return reinterpret_cast<CAINormalSectorAI *>(constructed);
+    return static_cast<CAINormalSectorAI *>(block)->Construct(secondary, static_cast<int32_t>(flag));
 }
 
 /* 0x512E80 (ret 8): slot 5, Load. The tag, a check (1, 1; not used), the base's Load, the tag 2, the group 1 sub-objects
@@ -408,7 +494,9 @@ void CAINormalSectorAI::Slot7(uint32_t a, uint32_t b, uint32_t c, uint32_t d)
 {
     const Entry16 record = {a, b, c, d};
     Entries16 *own = reinterpret_cast<Entries16 *>(reinterpret_cast<char *>(this) + kEntries10);
-    ((void (CC_THISCALL *)(void *, Entry16 *, uint32_t, const Entry16 *))0x00511D70)(own, own->end, 1u, &record);
+    /* 0x511D70: the two sector classes share the record vector's insert (the same layout) */
+    CAIDarkTribeSectorAI::Entries16 *const vec = reinterpret_cast<CAIDarkTribeSectorAI::Entries16 *>(own);
+    vec->Insert(vec->end, 1u, reinterpret_cast<const CAIDarkTribeSectorAI::Entry16 *>(&record));
     const int32_t count = *reinterpret_cast<const int32_t *>(reinterpret_cast<char *>(this) + kChildCount);
     ChildRecord **children = reinterpret_cast<ChildRecord **>(reinterpret_cast<char *>(this) + kChildren);
     for (int32_t i = 0; i < count; ++i) {
@@ -625,6 +713,14 @@ void CC_THISCALL S4R_CAINormalSectorAI_ChildArray_Destroy(CAINormalSectorAI::Chi
     self->Destroy();
     /* not a tail call: a jump at the end would hide this slot's ret 0 from tools/checkrets.py */
     __asm__ __volatile__("" ::: "memory");
+}
+
+/* 0x512650: thunk to CAINormalSectorAI::Construct (thiscall, two stack arguments, ret 8; returns this) */
+CAINormalSectorAI *CC_THISCALL S4R_CAINormalSectorAI_Construct(CAINormalSectorAI *self, void *secondary, int32_t packedPos)
+{
+    CAINormalSectorAI *const result = self->Construct(secondary, packedPos);
+    S4R_NO_TAIL_JUMP();
+    return result;
 }
 
 /* 0x5134A0 (slot 7): thunk to CAINormalSectorAI::Slot7 (thiscall, four stack arguments, ret 0x10) */

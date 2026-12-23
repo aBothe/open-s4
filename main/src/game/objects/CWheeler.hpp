@@ -13,7 +13,7 @@ class CWheeler : public CVehicle {
 public:
     /* 0x46DEA0 (thiscall, seven stack arguments; ret 0x1C; returns this): the constructor of a new wheeled object, called by the
        catapult's constructor (CCatapult::Construct), which the binary treats as a CWheeler. Not a C++ constructor. The base
-       constructor 0x468F60 (not rebuilt, by address) takes (id, arg2), or (3, 1) when id is -1, then arg3 to arg7. Then the vtable
+       constructor 0x468F60 (CVehicle::ConstructCreated) takes (id, arg2), or (3, 1) when id is -1, then arg3 to arg7. Then the vtable
        0x5CB800, the words fieldA4, fieldA8 and fieldAC are zeroed. When id is not negative: the position dword goes to 0x46E530
        (CCart::MarkCellAndNeighbours, by address) and the CWalking registration 0x526010 runs on this; when id is negative the flag
        Visible is cleared and Held set. The original's SEH frame is not reproduced. Argument names are guesses. */
@@ -40,7 +40,7 @@ public:
     void Write(msvc6::OStream &stream);
 
     /* 0x46DF80 (thiscall, one argument, the stream; ret 4). The load side, the partner of Write; the constructor of the object from a
-       save. The base loader 0x469300 (CVehicle, called by address) runs first, then the vtable is set to 0x5CB800. The version dword
+       save. The base loader 0x469300 (CVehicle::LoadBase) runs first, then the vtable is set to 0x5CB800. The version dword
        must be 1, or ThrowInvalidEntityVersion throws; then the three ints at +0xA4, +0xA8 and +0xAC are read. Returns this. The same
        form as CShip::ConstructForLoad. */
     CWheeler *ConstructForLoad(msvc6::IStream &stream);

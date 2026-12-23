@@ -5,6 +5,7 @@
 #define S4R_OBJECTIDLIST_HPP
 
 #include "msvc6.h"
+#include "msvc6_stream.h"
 
 namespace game::simulation {
 
@@ -47,6 +48,12 @@ public:
        slot 17 with (0, 0); then the node is unlinked, freed (0x5AFEF6) and the count goes down by one. Nodes of piles and of
        missing objects stay. The name is a guess from the walk. */
     void RemoveNotPilesAndNotify();
+
+    /* 0x47A340 (thiscall, one argument: the stream; ret 4; returns this): the load constructor of a list from a save. The
+       byte +0 takes the low byte of the stream pointer (the allocator byte), a self-linked head node is allocated, then the
+       version (a dword, must be 1, else the invalid-map exception), the count (a dword) and one word per node, appended at the
+       tail. No caller reads eax. */
+    ObjectIdList *Load(msvc6::IStream &stream);
 };
 
 }
@@ -59,5 +66,6 @@ void CC_THISCALL S4R_ObjectIdList_AppendIdAndNotify(game::simulation::ObjectIdLi
 void CC_THISCALL S4R_ObjectIdList_NotifyWhere(game::simulation::ObjectIdList *self, uint32_t value, void *filter);
 
 CC_THISCALL void S4R_ObjectIdList_RemoveNotPilesAndNotify(game::simulation::ObjectIdList *self); /* 0x47A1D0 */
+game::simulation::ObjectIdList *CC_THISCALL S4R_ObjectIdList_Load(game::simulation::ObjectIdList *self, void *stream); /* 0x47A340 (ret 4) */
 
 #endif

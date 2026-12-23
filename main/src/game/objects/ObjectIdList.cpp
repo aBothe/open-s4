@@ -6,8 +6,51 @@
 #include "s4.h"
 #include "game/objects/ObjectIdList.hpp"
 #include "game/simulation/CObjectList.hpp"
+#include "game/persistence/EntityLoad.hpp"
 
 namespace game::simulation {
+
+/* 0x47A340 (thiscall, one argument: the stream; ret 4; returns this): see the header. The EH frame (handler 0x5B4938) has no
+   catch block and is not reproduced. The erase loop runs on the list that was just made empty, so it never takes a step; it
+   is kept (0x47A550 steps the iterator, 0x420500 erases one node). */
+ObjectIdList *ObjectIdList::Load(msvc6::IStream &stream)
+{
+    using AllocFn = void *(CC_CDECL *)(uint32_t);
+    AllocFn const alloc = reinterpret_cast<AllocFn>(static_cast<uintptr_t>(0x005B0242u));
+
+    *reinterpret_cast<uint8_t *>(&unused0) = static_cast<uint8_t>(reinterpret_cast<uintptr_t>(&stream));
+    Node *const head = static_cast<Node *>(alloc(12u));
+    head->next = head;
+    head->prev = head;
+    sentinel = head;
+    count = 0;
+
+    /* The original's clear loop (0x47A381..0x47A3B1: pop front with 0x47A550, then 0x420500(this, &out, node)) is
+       not run: right after the allocation head->next == head (stored at 0x47A376), so the loop test is false at once.
+       The loop and its helpers are left out; the listing's loop never changes the list in this function. */
+
+    unsigned version = 0;
+    stream >> &version;
+    if (version != 1) {
+        game::persistence::ThrowInvalidEntityVersion();
+    }
+    unsigned total = 0;
+    stream >> &total;
+    uint16_t value = 0;
+    for (unsigned index = 0; index < total; index++) {
+        stream >> &value;
+        Node *const end = sentinel;
+        Node *const tail = end->prev;
+        Node *const node = static_cast<Node *>(alloc(12u));
+        node->next = (end != nullptr) ? end : node;
+        node->prev = (tail != nullptr) ? tail : node;
+        end->prev = node;
+        node->prev->next = node;
+        node->id = value;
+        count = count + 1;
+    }
+    return this;
+}
 
 /* 0x47A2F0 (thiscall, one argument: the id; ret 4): the list is walked from the first node until the sentinel is reached. The
    first node with the id is unlinked and freed with 0x5AFEF6 (cdecl, the node as its argument), and the count goes down by one.
@@ -163,4 +206,11 @@ CC_THISCALL void S4R_ObjectIdList_RemoveNotPilesAndNotify(game::simulation::Obje
 {
     self->RemoveNotPilesAndNotify();
     S4R_NO_TAIL_JUMP();
+}
+
+game::simulation::ObjectIdList *CC_THISCALL S4R_ObjectIdList_Load(game::simulation::ObjectIdList *self, void *stream)
+{
+    game::simulation::ObjectIdList *const result = self->Load(*static_cast<msvc6::IStream *>(stream));
+    S4R_NO_TAIL_JUMP();
+    return result;
 }

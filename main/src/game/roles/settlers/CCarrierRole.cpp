@@ -661,7 +661,7 @@ int32_t CCarrierRole::GetWordByIndex(uint32_t index)
    ' ' value ' ': 3 (unsigned), the byte +0x2C and the byte +0x2D (int), the words +0x14, +0x2E, +0x30, +0x32, +0x34 and +0x36. */
 void CCarrierRole::Dump(msvc6::OStream &stream)
 {
-    game::roles::ISettlerRole::OriginalBaseDump(this, &stream);
+    game::roles::ISettlerRole::DumpBase(this, stream);
     stream << ' ' << 3u << ' ';
     stream << ' ' << static_cast<int>(byte2C) << ' ';
     stream << ' ' << static_cast<int>(byte2D) << ' ';

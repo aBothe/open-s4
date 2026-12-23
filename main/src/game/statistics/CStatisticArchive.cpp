@@ -212,8 +212,7 @@ void CStatisticArchive::Tick()
         ArchiveKind1ByAttackerTotal(p);
         ArchiveKind1ByOwnerTotal(p);
         ArchivePlayerWordE40(p);
-        /* 0x4BAF60 (not rebuilt, thiscall, one stack argument; ret 4) */
-        ((void (CC_THISCALL *)(void *, uint32_t))0x004BAF60u)(this, p);
+        ArchiveKindCounts(p);
     }
 
     /* head04 goes up by 10; above 100 it becomes 0 (signed compare) */
@@ -308,4 +307,41 @@ void CC_STDCALL S4R_CStatisticArchive_Load(game::statistics::CStatisticArchive *
 void CC_STDCALL S4R_CStatisticArchive_Save(game::statistics::CStatisticArchive *self, void *stream)
 {
     self->Save(stream);
+}
+
+namespace game::statistics {
+
+namespace {
+
+/* the kind of 0x4B8F00 and the series it is stored in, in the order of the calls of 0x4BAF60 */
+struct KindSeries {
+    uint8_t kind;
+    uint8_t series;
+};
+constexpr KindSeries kKindSeries[] = {
+    {0x01, 7},  {0x02, 8},  {0x03, 9},  {0x04, 10}, {0x26, 44}, {0x05, 11}, {0x06, 12}, {0x07, 13}, {0x08, 14}, {0x09, 15},
+    {0x0A, 16}, {0x28, 45}, {0x0B, 17}, {0x0C, 18}, {0x0D, 19}, {0x0E, 20}, {0x0F, 21}, {0x27, 46}, {0x10, 22}, {0x11, 23},
+    {0x12, 24}, {0x13, 25}, {0x14, 26}, {0x15, 27}, {0x16, 28}, {0x17, 29}, {0x18, 30}, {0x19, 31}, {0x1A, 32}, {0x1B, 33},
+    {0x1C, 34}, {0x1D, 35}, {0x1E, 36}, {0x1F, 37}, {0x20, 38}, {0x21, 39}, {0x2A, 47}, {0x29, 48}, {0x22, 40}, {0x23, 41},
+    {0x24, 42}, {0x25, 43},
+};
+
+}
+
+/* 0x4BAF60 (thiscall, one stack argument; ret 4). The statistics object is the one at 0x795938. */
+uint32_t CStatisticArchive::ArchiveKindCounts(uint32_t player)
+{
+    uint32_t value = 0;
+    for (const KindSeries &entry : kKindSeries)
+        value = StoreSeries(CStatistic::Instance().KindCount(player, entry.kind), player, entry.series);
+    return value;
+}
+
+} /* namespace game::statistics */
+
+uint32_t CC_THISCALL S4R_CStatisticArchive_ArchiveKindCounts(game::statistics::CStatisticArchive *self, uint32_t player)
+{
+    const uint32_t value = self->ArchiveKindCounts(player);
+    S4R_NO_TAIL_JUMP();
+    return value;
 }

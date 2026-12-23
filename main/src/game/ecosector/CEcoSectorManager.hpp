@@ -42,12 +42,21 @@ public:
        event 0xF runs (slot 11), the survivor's byte and word fields take the loser's, the byte vectors are added, the loser's
        object lists move to the survivor, and the 67 words at +0x24 are added. See the .cpp. */
     void          AbsorbSector(int survivor, int loser);
+    /* 0x4A0D70 (two stack arguments: the source and the target sector ids, both indexes of the table at 0x7798A4; ret 8; ecx is
+       not read; no caller reads eax): the sector `target`, split off `source`, gets its share: the AI manager's event 0x10, the
+       building claim counters of both are recounted, and the byte vectors of the source are added to the target. See the .cpp.
+       The name is a guess. */
+    static void   InheritSplitSector(int source, int target);
     /* 0x4A09E0 (thiscall, three stack arguments: cell, from, to; ret 0xC): the map cell leaves eco sector `from` for `to` (0 = none),
        with its pile and its object. See the .cpp. */
     void          ReassignSector(int cell, int from, int to);
     /* 0x4A0040 (thiscall, no arguments; ret 0): the first empty slot at or after the hint minCleared (1 when the hint is not positive);
        the hint takes the index. When every slot up to 0x3FFF is taken, the hint becomes 0x4000 and the result is -1. */
     int           FindFreeSlot();
+    /* 0x4A1BA0 (thiscall, four stack arguments: the player, x, y, the pile kind; ret 0x10; returns the pile's id or 0): over
+       the player's sectors, the nearest pile of the kind (the sector's chain of KindLink) that lies in the eco sector of
+       (x, y). The name is a guess. */
+    uint32_t      FindNearestPile(uint32_t player, int32_t x, int32_t y, uint32_t kind);
     /* 0x4A0C80 (thiscall, one stack argument: the owner; ret 4): creates a sector in FindFreeSlot's index (operator new of 0x3C8 bytes and
        the constructor), appends the index to the owner's list (CPlayerGameData::AppendSlot), and the AI manager's event 0xD goes out.
        Returns the index. See the .cpp. */
@@ -121,7 +130,9 @@ void CC_THISCALL S4R_CEcoSectorManager_Reset(game::ecosector::CEcoSectorManager 
 int  CC_THISCALL S4R_CEcoSectorManager_CountTakenIn(game::ecosector::CEcoSectorManager *self, int sector);
 void CC_THISCALL S4R_CEcoSectorManager_RemoveId(game::ecosector::CEcoSectorManager *self, int owner, unsigned id);
 void CC_THISCALL S4R_CEcoSectorManager_AbsorbSector(game::ecosector::CEcoSectorManager *self, int survivor, int loser); /* 0x4A0F30 (ret 8) */
+void CC_THISCALL S4R_CEcoSectorManager_InheritSplitSector(void *unusedEcx, int source, int target); /* 0x4A0D70 (static; ret 8) */
 void CC_THISCALL S4R_CEcoSectorManager_ReassignSector(game::ecosector::CEcoSectorManager *self, int cell, int from, int to); /* 0x4A09E0 (ret 0xC) */
+uint32_t CC_THISCALL S4R_CEcoSectorManager_FindNearestPile(game::ecosector::CEcoSectorManager *self, uint32_t player, int32_t x, int32_t y, uint32_t kind); /* 0x4A1BA0 (ret 0x10) */
 int  CC_THISCALL S4R_CEcoSectorManager_FindFreeSlot(game::ecosector::CEcoSectorManager *self); /* 0x4A0040 (ret 0) */
 int  CC_THISCALL S4R_CEcoSectorManager_AddSector(game::ecosector::CEcoSectorManager *self, int owner); /* 0x4A0C80 (ret 4) */
 #endif

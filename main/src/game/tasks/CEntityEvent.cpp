@@ -6,6 +6,7 @@
 #include "s4.h"
 #include "StoreVtable.hpp"
 #include "msvc6_stream.h"
+#include "msvc6_vector.h"
 #include "game/tasks/CEntityEvent.hpp"
 #include "game/objects/ObjectBase.hpp"
 
@@ -72,3 +73,38 @@ void CC_THISCALL S4R_CEntityEvent_Dump(game::tasks::CEntityEvent *self, void *st
     self->Dump(*(msvc6::OStream *)stream);
     S4R_NO_TAIL_JUMP();
 }
+
+namespace game::tasks {
+
+namespace {
+
+/* 0x471870 (thiscall, the source; ret 4): the assignment moves the fields, not the vtable */
+void AssignEvent(CEntityEvent *dst, const CEntityEvent *src)
+{
+    dst->event = src->event;
+    dst->type = src->type;
+    dst->data0 = src->data0;
+    dst->data1 = src->data1;
+    dst->data2 = src->data2;
+}
+
+/* 0x471830 (cdecl, the destination and the source): the copy construction, nothing for a null destination */
+void ConstructEvent(CEntityEvent *dst, const CEntityEvent *src)
+{
+    if (dst == nullptr)
+        return;
+    AssignEvent(dst, src);
+    dst->vtbl = reinterpret_cast<void *>(0x005C2524u);
+}
+
+} /* namespace */
+
+void CEntityEvent::InsertN(msvc6::Vector<CEntityEvent> &list, CEntityEvent *pos, unsigned count, const CEntityEvent *value)
+{
+    using Fn = void(CC_THISCALL *)(void *, CEntityEvent *, unsigned, const CEntityEvent *);
+    /* 0x471430 (thiscall on the vector, three stack arguments; ret 0xC). Not rebuilt: the port was not verified against the
+       listing, so the original runs, called by its address. */
+    reinterpret_cast<Fn>(static_cast<uintptr_t>(0x00471430u))(&list, pos, count, value);
+}
+
+} /* namespace game::tasks */

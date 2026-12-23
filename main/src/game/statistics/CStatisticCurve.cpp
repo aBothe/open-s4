@@ -1,0 +1,126 @@
+/* game/statistics/CStatisticCurve.cpp - the curve code of the statistic graph bodies 0x5687D0, 0x569E20 and 0x56B600. The x87 chains
+   repeat the original instructions (the truncation is the game's _ftol). */
+#include "s4.h"
+#include "game/statistics/CStatisticCurve.hpp"
+#include "engine/IGuiEngine.hpp"
+#include "util/Ftol.hpp"
+
+namespace game::statistics {
+
+#define X87_CALL_CLOBBERS "eax", "ecx", "edx", "st", "st(1)", "st(2)", "memory"
+
+namespace {
+
+const float &One() { return *reinterpret_cast<const float *>(0x005C71E0); }        /* 1.0f */
+const float &FirstColumn() { return *reinterpret_cast<const float *>(0x00602A04); } /* 15.0f */
+
+int32_t Truncate(const float &value)
+{
+    int32_t result;
+    __asm__ volatile("flds   %[value]\n\t"
+                     "calll  *%[ftol]\n\t"
+                     "movl   %%eax, %[result]\n\t"
+                     : [result] "=m"(result)
+                     : [value] "m"(value), [ftol] "m"(kFtol)
+                     : X87_CALL_CLOBBERS);
+    return result;
+}
+
+} /* namespace */
+
+/* (height - 1) - value * yScale */
+int32_t CStatisticCurve::ValueY(int32_t value) const
+{
+    int32_t result;
+    __asm__ volatile("flds   %[height]\n\t"
+                     "fsubs  %[one]\n\t"
+                     "fildl  %[value]\n\t"
+                     "fmuls  %[scale]\n\t"
+                     ".byte 0xDE, 0xE9\n\t" /* fsubp st(1), st */
+                     "calll  *%[ftol]\n\t"
+                     "movl   %%eax, %[result]\n\t"
+                     : [result] "=m"(result)
+                     : [height] "m"(*height), [one] "m"(One()), [value] "m"(value), [scale] "m"(*yScale), [ftol] "m"(kFtol)
+                     : X87_CALL_CLOBBERS);
+    return result;
+}
+
+/* column * xScale */
+int32_t CStatisticCurve::ColumnX(int32_t column) const
+{
+    int32_t result;
+    __asm__ volatile("fildl  %[column]\n\t"
+                     "fmuls  %[scale]\n\t"
+                     "calll  *%[ftol]\n\t"
+                     "movl   %%eax, %[result]\n\t"
+                     : [result] "=m"(result)
+                     : [column] "m"(column), [scale] "m"(*xScale), [ftol] "m"(kFtol)
+                     : X87_CALL_CLOBBERS);
+    return result;
+}
+
+void CStatisticCurve::WriteLabel(int32_t value) const
+{
+    char text[0x50];
+    /* USER32 wsprintfA with "%d" */
+    ((int (CC_CDECL *)(char *, const char *, ...))IAT_PTR(0x005C1900))(text, reinterpret_cast<const char *>(0x0065D96C), value);
+    engine::IGuiEngine::Current()->SetText(dialog, *labelCtrl, text);
+}
+
+/* GDI32 LineDDA */
+void CStatisticCurve::Line(int32_t x0, int32_t y0, int32_t x1, int32_t y1, uint32_t lineColor) const
+{
+    ((int (CC_STDCALL *)(int32_t, int32_t, int32_t, int32_t, const void *, uint32_t))IAT_PTR(0x005C10F4))(x0, y0, x1, y1, plotProc, lineColor);
+}
+
+void CStatisticCurve::Point(int32_t sample, int32_t column, int32_t &prevX, int32_t &prevY)
+{
+    const int32_t value = Value(sample);
+    if (value > *largest)
+        *largest = value;
+    const int32_t y = ValueY(value);
+    const int32_t x = ColumnX(column);
+    Line(prevX, prevY, x, y, color); /* two lines: the curve is two pixels thick */
+    Line(prevX, prevY + 1, x, y + 1, color);
+    prevY = y;
+    prevX = x;
+    if (column == *labelColumn) {
+        WriteLabel(value);
+        Line(x, 0, x, Truncate(*height), white);
+    }
+}
+
+void CStatisticCurve::Draw(bool labelFirst, const float *fit)
+{
+    const int32_t first = *newest;
+    if (fit != nullptr) {
+        __asm__ volatile("flds   %[height]\n\t"
+                         "fsubs  %[one]\n\t"
+                         "fdivs  %[fit]\n\t"
+                         "fstps  %[scale]\n\t"
+                         : [scale] "=m"(*yScale)
+                         : [height] "m"(*height), [one] "m"(One()), [fit] "m"(*fit)
+                         : "st", "memory");
+    }
+    const int32_t value = Value(first);
+    if (labelFirst)
+        WriteLabel(value);
+    int32_t prevY = ValueY(value);
+    int32_t prevX;
+    __asm__ volatile("flds   %[scale]\n\t"
+                     "fmuls  %[column]\n\t"
+                     "calll  *%[ftol]\n\t"
+                     "movl   %%eax, %[result]\n\t"
+                     : [result] "=m"(prevX)
+                     : [scale] "m"(*xScale), [column] "m"(FirstColumn()), [ftol] "m"(kFtol)
+                     : X87_CALL_CLOBBERS);
+
+    /* the newest sample down to 0, then the older half of the ring from the end; the column goes on from 15 */
+    int32_t column = 15;
+    for (int32_t sample = *newest; sample >= 0; --sample, --column)
+        Point(sample, column, prevX, prevY);
+    for (int32_t sample = *samples - 1; sample > *newest; --sample, --column)
+        Point(sample, column, prevX, prevY);
+}
+
+} /* namespace game::statistics */

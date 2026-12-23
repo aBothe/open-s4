@@ -32,10 +32,28 @@ public:
        at +0x14 and the search mask of the settler's player decide it; see CWarriorBehavior.cpp. */
     bool Accepts(game::simulation::ObjectBase *settler, game::simulation::ObjectBase *entry);
 
+    /* 0x47B780 (thiscall on the mixin, three stack arguments: the settler, the tick, the flags; ret 0xC; returns eax, which the
+       callers 0x459ebc and 0x45be13 hand on): the behaviour's step, by `mode`. The flag 0x10 stops the search for a new target.
+       The name is a guess. */
+    uint32_t Step(game::simulation::ObjectBase *settler, uint32_t tick, uint32_t stepFlags);
+
+    /* the table that `record` points into: the handlers of a warrior state, called with the mixin as this */
+    struct Record {
+        uint8_t(CC_THISCALL *canSearch)(CWarriorBehavior *, game::simulation::ObjectBase *);               /* +0x00 */
+        uint8_t(CC_THISCALL *keepsTarget)(CWarriorBehavior *, game::simulation::ObjectBase *, uint32_t);   /* +0x04 */
+        int32_t(CC_THISCALL *findNear)(CWarriorBehavior *, game::simulation::ObjectBase *);                /* +0x08 */
+        int32_t(CC_THISCALL *findFar)(CWarriorBehavior *, game::simulation::ObjectBase *, uint32_t *);     /* +0x0C */
+        uint32_t engageArg;  /* +0x10: the third argument of the mixin's virtual slot 3 */
+        uint32_t unused14;   /* +0x14: read by Accepts */
+        int32_t  range18;    /* +0x18: added with 1 to the own range for the follow test of mode 7 */
+        int32_t  level1C;    /* +0x1C: above 1 the far search has the second try 0x47CE60 */
+        uint8_t  pad20[100 - 0x20];
+    };
+
     void *vtable;         /* +0x00: the vtable 0x5CC704 (stored by Construct; the soldier's live one is 0x5C9664) */
     uint8_t *record;      /* +0x04: the record of the warrior state (100 bytes each, table 0x778A68) */
     uint8_t mode;         /* +0x08: the mode (0 default, 1, 4, 5 special, 6, 7) */
-    uint8_t pad09;        /* +0x09: zero */
+    uint8_t pad09;        /* +0x09: zero after Init; Step sets bit 1 for a target from the far search */
     uint16_t word0A;      /* +0x0A: the low word of the target in the special mode, else zero */
     int target;           /* +0x0C: the second argument (or -1 without the flag bits 0x700000) */
     uint32_t flags;       /* +0x10: the flags of the argument, with the owner's high nibble (byte +0x20 >> 4) */

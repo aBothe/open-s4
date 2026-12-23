@@ -39,7 +39,7 @@ public:
     void Step();
 
     /* 0x461BE0 (thiscall, no arguments; ret 0; returns bool in al): refills the garrison from the counters. While counterD2 (unsigned)
-       is above the index: 0x455CD0 (not rebuilt, thiscall on 0x72C450 with the object id and 0x2F) gives a value; when it is positive,
+       is above the index: 0x455CD0 (CSettlers::TakeNearestForVehicle, thiscall on 0x72C450 with the object id and 0x2F) gives a value; when it is positive,
        counterD2 goes down and a garrison slot (word0 1, flag4 0, word8 the value, wordC 0x2F) is inserted at the end of garrisonSlots.
        Then, while counterD3 is above the index: the eco sector of the cell (TileRecord::EcoSector, 0 gives false) finds the nearest
        flagged object to this position (NearestFlagged slot 1); when one is found it leaves the sector (Remove), must be a settler

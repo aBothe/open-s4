@@ -3,11 +3,11 @@
  *
  * The whole original is rebuilt here, from 0x4975A0 to the registry call and the epilogue (0x497D8F). The calls
  * to helpers that are not rebuilt go to their original addresses (ORIG_* macros below). The constructor calls
- * 0x4775A0 (UNKNOWN node handling) only when the vector at +0x188 holds more than 43 elements, which a fresh sector
+ * EcoVector::EraseQueues (0x4775A0) only when the vector at +0x188 holds more than 43 elements, which a fresh sector
  * never does; the other helpers are listed in the boundary below with their confidence in docs/eco-ctor-helpers.md.
  *
  * Boundary (original code, called at the original address):
- *  - 0x476FA0 (vector size), 0x476FD0 (vector insert), 0x4775A0 (vector erase, UNKNOWN node handling), 0x4780A0
+ *  - 0x476FA0 (vector size), 0x4780A0
  *    (deque-style iterator advance, likely), 0x423B60 (EcoVector::InsertBytes, ported in EcoVector.cpp), (0x423B50, range destroy, no-op: EcoRangeDestroy),
  *    0x49E800 / 0x49E830 (byte copy and fill, verified), 0x488090 and 0x4A5A60 (the sub-object constructors),
  *    0x4A0080 (registry set, likely), 0x5B0242 (operator new) and 0x5AFEF6 (operator delete).
@@ -156,10 +156,6 @@ static_assert(offsetof(S4R_EcoSectorCtorLayout, v398) == 0x398, "CEcoSector layo
 static_assert(offsetof(S4R_EcoSectorCtorLayout, v3A8) == 0x3A8, "CEcoSector layout");
 static_assert(offsetof(S4R_EcoSectorCtorLayout, zero3B8) == 0x3B8, "CEcoSector layout");
 
-/* the helpers at their original addresses (see the boundary in the header comment) */
-#define ORIG_476FD0_VecInsert  ((void (CC_THISCALL *)(void *, uint32_t, uint32_t, const void *))0x00476FD0)
-#define ORIG_4775A0_VecErase   ((void (CC_THISCALL *)(void *, uint32_t, uint32_t))0x004775A0)
-
 /* the registry object (ecx of 0x4A0080) and the global byte table at 0x79483C (stride 12) */
 #define S4R_ECO_GLOBAL_TBL 0x0079483Cu
 
@@ -302,8 +298,8 @@ void *CC_THISCALL S4R_CEcoSector_Ctor(void *self, uint8_t kindByte, uint32_t fla
         *d = zero;
     elem.kind = kindByte;                                    /* 0x49781A: mov byte [esp+0x30], cl */
 
-    /* 0x49782E..0x4978B7: the vector at +0x188 is filled to 43 elements (0x476FA0 size, 0x476FD0 insert),
-     * or truncated when it holds more (0x4775A0, UNKNOWN node handling, not traced) */
+    /* 0x49782E..0x4978B7: the vector at +0x188 is filled to 43 elements (0x476FA0 size, EcoVector::InsertQueues),
+     * or truncated when it holds more (EcoVector::EraseQueues) */
     {
         const uint32_t begin = s->v188.begin;
         const uint32_t end = s->v188.end;
@@ -311,9 +307,11 @@ void *CC_THISCALL S4R_CEcoSector_Ctor(void *self, uint8_t kindByte, uint32_t fla
         if (begin != 0)
             size = (uint32_t)((int32_t)(end - begin) / 48);  /* 0x497843..0x49785C: the magic multiply, /48 */
         if (size < 43) {
-            ORIG_476FD0_VecInsert(&s->v188, end, 43 - size, &elem);   /* 0x49788F */
+            /* 0x49788F: EcoVector::InsertQueues (0x476FD0, thiscall, three stack arguments, ret 0xC; not rebuilt: called by address) */
+            ((void(CC_THISCALL *)(void *, uint32_t, uint32_t, const void *))0x00476FD0)(&s->v188, end, 43 - size, &elem);
         } else if (static_cast<int32_t>(size) > 43) {                /* 0x497898..0x4978A0: the signed count of 0x476FA0 (EcoVector::Count48), the vector unchanged */
-            ORIG_4775A0_VecErase(&s->v188, begin + 43 * 48, end);     /* 0x4978B2: erase(begin+0x810, end) */
+            /* 0x4978B2: erase(begin+0x810, end); EcoVector::EraseQueues (0x4775A0, thiscall, ret 8; not rebuilt: called by address) */
+            ((uint32_t(CC_THISCALL *)(void *, uint32_t, uint32_t))0x004775A0)(&s->v188, begin + 43 * 48, end);
         }
     }
 

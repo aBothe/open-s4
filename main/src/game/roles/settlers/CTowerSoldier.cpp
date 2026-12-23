@@ -42,6 +42,7 @@
 #include "game/map/TileRecord.hpp"
 #include "game/map/Landscape.hpp"
 #include "s4.h"
+#include "game/roles/ISettlerRole.hpp"
 #include "game/CGameClock.hpp"
 #include "game/roles/settlers/CTowerSoldier.hpp"
 #include "game/simulation/CObjectList.hpp"
@@ -691,7 +692,7 @@ CC_THISCALL void S4R_CTowerSoldier_Slot7(game::roles::settlers::CTowerSoldier *s
    +0x2F as ints and the dword +0x30 as unsigned, each surrounded by spaces. */
 void game::roles::settlers::CTowerSoldier::Dump(msvc6::OStream &stream)
 {
-    game::roles::ISettlerRole::OriginalBaseDump(this, &stream);
+    game::roles::ISettlerRole::DumpBase(this, stream);
     msvc6::OStream &s = stream;
     s << (char)(' ') << (unsigned)(1) << (char)(' ');
     s << (char)(' ') << (int)(byte2C) << (char)(' ');

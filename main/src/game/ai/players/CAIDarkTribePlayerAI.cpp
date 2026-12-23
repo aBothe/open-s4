@@ -37,6 +37,7 @@
  * called with ecx = this-4 (a thiscall with no arguments) when no list object is loaded.
  */
 #include "game/ai/sectors/CAISectorAI.hpp"
+#include "game/ai/sectors/CAIDarkTribeSectorAI.hpp"
 #include "s4.h"
 #include "game/buildings/CBuildingLists.hpp"
 #include "game/ai/CAIMain.hpp"
@@ -46,6 +47,11 @@
 
 #include "game/ai/AIConstants.hpp"
 #include "game/ai/AIObjectTable.hpp"
+#include "game/ai/CAIEventQueue.hpp"
+#include "game/ai/ObjectKindSectorKey.hpp"
+#include "game/ai/agents/CAIAgent.hpp"
+#include "game/ai/agents/CAIScheduler.hpp"
+#include "game/ai/taskforce/CAITaskForce.hpp"
 
 using game::ai::players::CAIDarkTribePlayerAI;
 
@@ -87,7 +93,7 @@ void *CAIDarkTribePlayerAI::CreateListObject(void *secondary, uint32_t value)
     void *block = ((void *(CC_CDECL *)(uint32_t))0x005B0242u)(0x418u);
     if (block == nullptr)
         return nullptr;
-    return ((void *(CC_THISCALL *)(void *, void *, uint32_t))0x00511040)(block, secondary, value);
+    return static_cast<game::ai::sectors::CAIDarkTribeSectorAI *>(block)->Construct(secondary, static_cast<int32_t>(value));
 }
 
 /* 0x50D790 (ret 8): slot 0, Load. The tag, a version (check 0..2). For a version other than 0 the base is loaded, a tag,
@@ -148,6 +154,122 @@ void CAIDarkTribePlayerAI::Save(io::stream::CMemStream &stream)
     }
 
     stream.WriteTag(kTagEnd);
+}
+
+/* 0x50D0D0 (thiscall, no arguments; ret 0). The event is four dwords: the type, then three arguments. 0x508250, 0x50CFB0,
+   0x50D010 and 0x50D050 stay original. The callers do not read eax. */
+void CAIDarkTribePlayerAI::ProcessEvents()
+{
+    char *const base = reinterpret_cast<char *>(this);
+    /* the embedded task forces (0x50 bytes apart), the gardener-like agent and its scheduler pointer */
+    enum : uint32_t {
+        kForce84 = 0x84, kForceD4 = 0xD4, kForce124 = 0x124, kForce174 = 0x174, kForce1C4 = 0x1C4,
+        kAgent214 = 0x214, kAgentDue = 0x218, kAgentScheduler = 0x228, kForce23C = 0x23C,
+        kQueue = 0x6C, kFlag08 = 0x08, kChildCount = 0x48, kChildren = 0x4C
+    };
+    auto add = [base](uint32_t offset, uint32_t id) {
+        reinterpret_cast<taskforce::CAITaskForce *>(base + offset)->AddCandidate(id, 0);
+    };
+
+    const int32_t childCount = *reinterpret_cast<const int32_t *>(base + kChildCount);
+    CAIEventQueue *const queue = reinterpret_cast<CAIEventQueue *>(base + kQueue);
+
+    for (const uint32_t *ev = reinterpret_cast<const uint32_t *>(queue->Pop(1)); ev != nullptr;
+         ev = reinterpret_cast<const uint32_t *>(queue->Pop(1))) {
+        /* the sector the event is for; 0: every child */
+        int32_t filter = 0;
+        bool forward = true;
+
+        switch (ev[0]) {
+        case 0x12: {
+            const uint32_t id = ev[2];
+            if (game::ai::ObjectKindNibble(id) != 0)
+                add(kForce174, id);
+            break;
+        }
+        case 0x13:
+        case 0x15:
+        case 0x16: {
+            const uint32_t id = ev[2];
+            if (ev[0] == 0x13 && ev[1] != value0C)
+                break;
+            if (game::ai::ObjectKindNibble(id) != 0)
+                add(kForce84, id);
+            break;
+        }
+        case 0x14: {
+            const uint32_t id = ev[2];
+            const uint32_t mode = ev[3];
+            filter = ((int32_t(CC_CDECL *)(uint32_t))0x00508250u)(id);
+            if (mode == 1) {
+                if (filter <= 0) {
+                    add(kForce84, id);
+                    forward = false;
+                } else if (((uint8_t(CC_THISCALL *)(void *, int32_t))0x0050D010u)(this, filter) == 0) {
+                    add(kForce1C4, id);
+                    forward = false;
+                }
+            } else if (mode == 2 || filter <= 0) {
+                add(kForce84, id);
+                forward = false;
+            }
+            break;
+        }
+        case 0x19: {
+            const uint32_t id = ev[2];
+            const uint32_t flag = ev[3];
+            uint32_t kind;
+            uint32_t key;
+            game::ai::ObjectKindAndSectorKey(id, &kind, &key);
+            if (kind == 0xB || kind == 0xA)
+                add(flag == 1 ? kForce124 : kForceD4, id);
+            else if (kind != 0 && static_cast<int32_t>(key) > 0)
+                reinterpret_cast<CAIPlayerAI *>(this)->NotifySector(id, kind, key);
+            break;
+        }
+        case 0x1D:
+            if (*reinterpret_cast<const uint8_t *>(base + kFlag08) == 0)
+                forward = false;
+            break;
+        case 0x1C: {
+            if (*reinterpret_cast<const uint8_t *>(base + kFlag08) != 0) {
+                forward = false;
+                break;
+            }
+            const uint32_t x = ev[3] & 0xFFFFu;
+            const int32_t y = static_cast<int32_t>(ev[3]) >> 16;
+            const uint32_t what = ev[2];
+            if (what == 8 || what == 0xD) {
+                ((void(CC_THISCALL *)(void *, uint32_t, int32_t, uint32_t))0x0050CFB0u)(this, x, y, what == 8 ? 1u : 0u);
+                forward = false;
+                break;
+            }
+            ((void(CC_THISCALL *)(void *))0x0050D050u)(this);
+            uint32_t memberX;
+            int32_t memberY;
+            if (reinterpret_cast<taskforce::CAITaskForce *>(base + kForce23C)->FirstMemberPosition(&memberX, &memberY) != 0) {
+                const uint32_t now = AI_GAME_TICK;
+                const uint32_t due = *reinterpret_cast<const uint32_t *>(base + kAgentDue);
+                agents::CAIScheduler *const scheduler =
+                    *reinterpret_cast<agents::CAIScheduler *const *>(base + kAgentScheduler);
+                if (now < due && scheduler != nullptr)
+                    scheduler->SetKey(reinterpret_cast<agents::CAIAgent *>(base + kAgent214), now);
+            }
+            break;
+        }
+        default:
+            break;
+        }
+
+        if (!forward || childCount <= 0)
+            continue;
+        for (int32_t i = 0; i < childCount; ++i) {
+            char *const child = *reinterpret_cast<char **>(base + kChildren + 4 * i);
+            if (*reinterpret_cast<const int32_t *>(child + 0x104) == filter || filter == 0)
+                ((void(CC_THISCALL *)(void *, uint32_t, uint32_t, uint32_t, uint32_t))VFUNC(child, 7))(
+                    child, ev[0], ev[1], ev[2], ev[3]);
+        }
+    }
 }
 
 } /* namespace game::ai::players */
@@ -258,7 +380,7 @@ void game::ai::players::CAIDarkTribePlayerAI::Slot4()
     if (count > 0) {
         (*reinterpret_cast<game::ai::sectors::CAISectorAI **>(base + kListItems))->ResolvePosition();
     }
-    ((void (CC_THISCALL *)(void *))0x0050D0D0)(this);
+    ProcessEvents();
     reinterpret_cast<CAIPlayerAI *>(this)->ApplyNodes();
 
     void *scheduler = base + kSlot4Scheduler;
@@ -302,6 +424,13 @@ void *CC_CDECL S4R_CAIDarkTribePlayerAI_CreateListObject(void *secondary, uint32
     void *created = CAIDarkTribePlayerAI::CreateListObject(secondary, value);
     S4R_NO_TAIL_JUMP();
     return created;
+}
+
+/* 0x50D0D0: thunk to CAIDarkTribePlayerAI::ProcessEvents (thiscall, ret 0) */
+void CC_THISCALL S4R_CAIDarkTribePlayerAI_ProcessEvents(CAIDarkTribePlayerAI *self)
+{
+    self->ProcessEvents();
+    S4R_NO_TAIL_JUMP();
 }
 
 /* 0x50D8E0 (slot 4): thunk to CAIDarkTribePlayerAI::Slot4 (stdcall, the object first, ret 4) */

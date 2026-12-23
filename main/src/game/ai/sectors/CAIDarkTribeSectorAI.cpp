@@ -40,6 +40,9 @@
 #include "game/ai/darktribe/CAIAgentDarkTribeAttack.hpp"
 #include "game/ai/sectors/CAISectorAI.hpp"
 #include "game/ai/taskforce/CAITaskForce.hpp"
+#include "game/ai/AIMapCells.hpp"
+#include "game/ai/AIObjectTable.hpp"
+#include "game/ai/CAIEventQueue.hpp"
 
 using game::ai::sectors::CAIDarkTribeSectorAI;
 
@@ -186,11 +189,148 @@ void CAIDarkTribeSectorAI::Slot7(uint32_t a, uint32_t b, uint32_t c, uint32_t d)
     const Entry16 record = {a, b, c, d};
     char *base = reinterpret_cast<char *>(this);
     Entries16 *own = reinterpret_cast<Entries16 *>(base + kEntries10);
-    ((void (CC_THISCALL *)(void *, Entry16 *, uint32_t, const Entry16 *))0x00511D70)(own, own->end, 1u, &record);
+    own->Insert(own->end, 1u, &record);
     reinterpret_cast<Entries16 *>(base + kPart404)->PushBack(record);
 }
 
+/* 0x511D70 (thiscall, three stack arguments, ret 0xC): MSVC6 vector<16-byte record>::insert(pos, count, value). The callers do
+   not read eax. */
+void CAIDarkTribeSectorAI::Entries16::Insert(Entry16 *pos, uint32_t count, const Entry16 *value)
+{
+    if (static_cast<uint32_t>(cap - end) < count) {
+        /* the new storage: the old size plus the larger of the size and the count */
+        const uint32_t size = begin != nullptr ? static_cast<uint32_t>(end - begin) : 0;
+        const uint32_t grow = (begin != nullptr && count < size) ? size : count;
+        const int32_t newCount = static_cast<int32_t>(size + grow);
+        Entry16 *const buffer = static_cast<Entry16 *>(((void *(CC_CDECL *)(uint32_t))0x005B0242u)(
+            static_cast<uint32_t>(newCount < 0 ? 0 : newCount) << 4));
+        Entry16 *out = buffer;
+        for (const Entry16 *in = begin; in != pos; ++in, ++out)
+            *out = *in;
+        Entry16 *fill = out;
+        for (uint32_t i = 0; i < count; ++i, ++fill)
+            *fill = *value;
+        Entry16 *tail = out + count;
+        for (const Entry16 *in = pos; in != end; ++in, ++tail)
+            *tail = *in;
+        ((void(CC_CDECL *)(void *))0x005AFEF6u)(begin);
+        cap = buffer + newCount;
+        const uint32_t oldSize = begin != nullptr ? static_cast<uint32_t>(end - begin) : 0;
+        end = buffer + oldSize + count;
+        begin = buffer;
+        return;
+    }
+    if (static_cast<uint32_t>(end - pos) < count) {
+        /* the tail moves beyond the new records; the rest of them is filled past the old end first */
+        Entry16 *out = pos + count;
+        for (const Entry16 *in = pos; in != end; ++in, ++out)
+            *out = *in;
+        Entry16 *fill = end;
+        for (uint32_t i = count - static_cast<uint32_t>(end - pos); i != 0; --i, ++fill)
+            *fill = *value;
+        for (Entry16 *at = pos; at != end; ++at)
+            *at = *value;
+        end += count;
+        return;
+    }
+    if (count > 0) {
+        Entry16 *out = end;
+        for (const Entry16 *in = end - count; in != end; ++in, ++out)
+            *out = *in;
+        Entry16 *back = end;
+        for (const Entry16 *in = end - count; in != pos;)
+            *--back = *--in;
+        for (Entry16 *at = pos; at != pos + count; ++at)
+            *at = *value;
+        end += count;
+    }
+}
+
+/* 0x511040 (thiscall, two stack arguments, ret 8; returns this). The original's exception frame (it destroys the parts built
+   so far when a later constructor throws) is not reproduced. 0x510130, 0x511850 and 0x501460 stay original. */
+CAIDarkTribeSectorAI *CAIDarkTribeSectorAI::Construct(void *secondary, int32_t id)
+{
+    char *const base = reinterpret_cast<char *>(this);
+    ((void(CC_THISCALL *)(void *, void *))0x00510130u)(this, secondary);
+    reinterpret_cast<game::ai::darktribe::CAIAgentDarkTribeAttack *>(base + kPart108)->Ctor();
+
+    /* an agent: the CAIAgent constructor with the name (a string of the game), +0x24 (and +0x28) cleared, its vtable */
+    auto agent = [base](uint32_t offset, uint32_t name, uint32_t vtable, bool word28) {
+        reinterpret_cast<game::ai::agents::CAIAgent *>(base + offset)->Construct(reinterpret_cast<const char *>(name));
+        *reinterpret_cast<uint32_t *>(base + offset + 0x24) = 0;
+        if (word28)
+            *reinterpret_cast<uint32_t *>(base + offset + 0x28) = 0;
+        *reinterpret_cast<uint32_t *>(base + offset) = vtable;
+    };
+    agent(kPart14C, 0x0065FA64u, 0x005F7238u, false); /* dark gardeners */
+    agent(kPart174, 0x0065FA54u, 0x005F7220u, false); /* mushroom farms */
+    agent(kPart19C, 0x0065FA3Cu, 0x005F7208u, false); /* dark tribe recruitment */
+    agent(kPart1C4, 0x0065FA34u, 0x005F71F0u, false); /* shamans */
+    agent(kPart1EC, 0x0065FA28u, 0x005F71D8u, false); /* manakopters */
+    agent(kPart214, 0x0065FA0Cu, 0x005F71C0u, true);  /* dark tribe squad manager */
+    agent(kPart240, 0x0065F9FCu, 0x005F71A8u, true);  /* manakopterhalls */
+
+    /* five task forces; the player index is read from the secondary base for each one */
+    auto force = [base, secondary](uint32_t offset) {
+        reinterpret_cast<game::ai::taskforce::CAITaskForce *>(base + offset)->Construct(
+            *reinterpret_cast<const uint32_t *>(static_cast<const char *>(secondary) + 0xC), 1, 1, 0x80000000u);
+        *reinterpret_cast<uint32_t *>(base + offset) = 0x005F6958u;
+    };
+    force(kPart26C);
+    force(kPart2BC);
+    force(kPart30C);
+    force(kPart35C);
+    force(kPart3AC);
+    reinterpret_cast<game::ai::CAIEventQueue *>(base + kPart3FC)->Construct();
+    vptr = 0x005F7178u;
+
+    /* 0x511850 (thiscall, four stack arguments: the agent, 0x64, 0x100, 8; ret 0x10), in the original's order */
+    const uint32_t order[8] = {kPart19C, kPart14C, kPart1C4, kPart1EC, kPart214, kPart174, kPart108, kPart240};
+    for (uint32_t i = 0; i < 8; ++i)
+        ((void(CC_THISCALL *)(void *, void *, uint32_t, uint32_t, uint32_t))0x00511850u)(this, base + order[i], 0x64, 0x100, 8);
+
+    items[3] = reinterpret_cast<game::ai::taskforce::CAITaskForce *>(base + kPart26C);
+    items[7] = reinterpret_cast<game::ai::taskforce::CAITaskForce *>(base + kPart2BC);
+    items[2] = reinterpret_cast<game::ai::taskforce::CAITaskForce *>(base + kPart3AC);
+    items[4] = reinterpret_cast<game::ai::taskforce::CAITaskForce *>(base + kPart30C);
+    items[9] = reinterpret_cast<game::ai::taskforce::CAITaskForce *>(base + kPart35C);
+
+    if (id > 0) {
+        word0E8 = static_cast<uint32_t>(id);
+        key0F4 = static_cast<uint32_t>(id);
+        const uint32_t at = static_cast<uint32_t>(static_cast<int>(game::ai::ObjectPackedPosition(static_cast<uint32_t>(id))));
+        startX = at & 0xFFFFu;
+        startY = static_cast<uint32_t>(static_cast<int32_t>(at) >> 16);
+        const uint32_t pos = S4R_AIObjectTable_Dword4C_508AB0(static_cast<uint32_t>(id));
+        posX = pos & 0xFFFFu;
+        posY = static_cast<uint32_t>(static_cast<int32_t>(pos) >> 16);
+        cell = posY * GAME_VAR(uint32_t, 0x007D8948) + posX;
+        sectorNumber = game::ai::MapCellRecordLow(static_cast<game::map::CellIndex>(cell));
+
+        /* 0x501460 (stdcall, one argument: {player, id}; ret 4) gives the object kept at +0x414 */
+        uint32_t key[2] = {*reinterpret_cast<const uint32_t *>(static_cast<const char *>(secondary) + 0xC),
+                           static_cast<uint32_t>(id)};
+        part414 = ((void *(CC_STDCALL *)(uint32_t *))0x00501460u)(key);
+    }
+    return this;
+}
+
 } /* namespace game::ai::sectors */
+
+/* 0x511D70: thunk to CAIDarkTribeSectorAI::Entries16::Insert (thiscall, three stack arguments, ret 0xC) */
+void CC_THISCALL S4R_CAIDarkTribeSectorAI_Entries16_Insert(game::ai::sectors::CAIDarkTribeSectorAI::Entries16 *self, game::ai::sectors::CAIDarkTribeSectorAI::Entry16 *pos, uint32_t count, const game::ai::sectors::CAIDarkTribeSectorAI::Entry16 *value)
+{
+    self->Insert(pos, count, value);
+    S4R_NO_TAIL_JUMP();
+}
+
+/* 0x511040: thunk to CAIDarkTribeSectorAI::Construct (thiscall, two stack arguments, ret 8; returns this) */
+game::ai::sectors::CAIDarkTribeSectorAI *CC_THISCALL S4R_CAIDarkTribeSectorAI_Construct(game::ai::sectors::CAIDarkTribeSectorAI *self, void *secondary, int32_t id)
+{
+    game::ai::sectors::CAIDarkTribeSectorAI *const result = self->Construct(secondary, id);
+    S4R_NO_TAIL_JUMP();
+    return result;
+}
 
 /* 0x5116B0: thunk to CAIDarkTribeSectorAI::Load */
 /* 0x511A90 (slot 1): 0x510480 on the object (thiscall, no arguments), then vtable slot 1 of the pointer stored at +0x414 */

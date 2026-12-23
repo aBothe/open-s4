@@ -27,6 +27,8 @@
 #include "game/simulation/CLogic.hpp"
 #include "game/statistics/CStatistic.hpp"
 #include "game/map/Landscape.hpp"
+#include "game/persistence/CPersistenceRegistry.hpp"
+#include "game/movement/CWalking.hpp"
 #include "game/objects/MovingEntity.hpp"
 #include "game/objects/CPile.hpp"
 #include "game/movement/ship/CShipSearch.hpp"
@@ -1188,3 +1190,55 @@ void CC_THISCALL S4R_CVehicle_Write(game::simulation::CVehicle *self, msvc6::OSt
     self->Write(*stream);
     S4R_NO_TAIL_JUMP();
 }
+
+namespace {
+
+/* the record a new walk task starts from: every byte the original writes; dir and duration 0xFF */
+CEntityTask WalkTask(uint8_t type, uint8_t frames, uint16_t x, uint16_t y, uint16_t job, uint16_t word10)
+{
+    CEntityTask task;
+    task.vtbl = reinterpret_cast<void *>(0x005C3018);
+    task.type = type;
+    task.entity = 0;
+    task.dir = 0xFF;
+    task.duration = 0xFF;
+    task.frames = frames;
+    task.trigger = 0;
+    task.x = x;
+    task.y = y;
+    task.gfxJob = job;
+    task.word10 = word10;
+    task.word12 = 0;
+    task.visible = 1;
+    task.forward = 1;
+    return task;
+}
+
+} /* namespace */
+
+uint8_t game::simulation::CVehicle::QueueWalkTasks(uint32_t x, uint32_t y, uint32_t flags)
+{
+    using Fn = uint8_t(CC_THISCALL *)(CVehicle *, uint32_t, uint32_t, uint32_t);
+    /* 0x46A520 (thiscall, three stack arguments; ret 0xC; returns al). Not rebuilt: the port was not verified against the
+       listing, so the original runs, called by its address. */
+    return reinterpret_cast<Fn>(static_cast<uintptr_t>(0x0046A520u))(this, x, y, flags);
+}
+
+/* 0x468F60 (thiscall, seven stack arguments; ret 0x1C; returns this). Not rebuilt: the port did not match the listing
+   (the byte +0x45 and +0x21 stores are missing, and a health store the listing does not have). The body is the original's,
+   called by its address; the callers (CWheeler, CCatapult) use this member. */
+game::simulation::CVehicle *game::simulation::CVehicle::ConstructCreated(int32_t x, int32_t y, uint32_t player, uint32_t id,
+                                                                         uint32_t type, int32_t heading, uint32_t finished)
+{
+    using Fn = CVehicle *(CC_THISCALL *)(CVehicle *, int32_t, int32_t, uint32_t, uint32_t, uint32_t, int32_t, uint32_t);
+    return reinterpret_cast<Fn>(static_cast<uintptr_t>(0x00468F60u))(this, x, y, player, id, type, heading, finished);
+}
+
+/* 0x469300 (thiscall, one argument: the stream; ret 4; returns this). Not rebuilt: the port body was not verified against the listing
+   (the throw path, the text reads and the task loop), so the original runs, called by its address; the callers use this member. */
+game::simulation::CVehicle *game::simulation::CVehicle::LoadBase(msvc6::IStream &stream)
+{
+    using Fn = CVehicle *(CC_THISCALL *)(CVehicle *, msvc6::IStream *);
+    return reinterpret_cast<Fn>(static_cast<uintptr_t>(0x00469300u))(this, &stream);
+}
+

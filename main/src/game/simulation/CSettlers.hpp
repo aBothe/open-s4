@@ -34,6 +34,12 @@ public:
     /* 0x455720 (thiscall, two arguments: a and b; ret 8): the dword of the first table at row a, column b (67 * a + b) */
     uint32_t Lookup(uint32_t a, uint32_t b) const { return grids[0][67 * a + b]; }
 
+    /* 0x455CD0 (thiscall, two stack arguments: the vehicle's id and the settler class; ret 8; returns the settler's id or 0):
+       the nearest settler of the class that the vehicle's owner has in the vehicle's eco sector and that has SettlerGoal set.
+       The vehicle (kind 2 or 4) is the object of the id. The settler loses SettlerGoal, leaves the selection when the owner is
+       the local player, and gets the event 0x18 with the vehicle's id. The name is a guess. */
+    uint32_t TakeNearestForVehicle(uint32_t vehicleId, uint32_t settlerClass);
+
     /* 0x454AF0 (thiscall, no arguments; ret 0): zeroes the three grids (they lie back to back, so the three zeroings of the
        original are one memset), then calls virtual slot 5 (+0x14) of the CHJBMgr object at the global 0x629BCC with that object
        as ecx. */
@@ -145,5 +151,7 @@ uint32_t CC_THISCALL S4R_CSettlers_PlaceOrder(game::simulation::CSettlers *self,
 void CC_THISCALL S4R_CSettlers_UncountSettler(game::simulation::CSettlers *self, unsigned player, unsigned kind); /* 0x4558A0 (ret 8) */
 void CC_THISCALL S4R_CSettlers_UnlinkFromGrid(game::simulation::CSettlers *self, game::simulation::ObjectBase *obj); /* 0x4557C0 (ret 4) */
 bool CC_STDCALL S4R_CSettlers_FindSettlerCell(int *x, int *y, int sector); /* 0x457F10 (ret 0xC) */
+
+uint32_t CC_THISCALL S4R_CSettlers_TakeNearestForVehicle(game::simulation::CSettlers *self, uint32_t vehicleId, uint32_t settlerClass); /* 0x455CD0 (ret 8) */
 
 #endif
