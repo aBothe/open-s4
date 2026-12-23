@@ -1,10 +1,11 @@
-# usage: python -I tools\test\draw_diff.py [S4_Main.exe] [build\S4Rebuild.dll]
+# usage: python -I tools\test\emu\draw_diff.py [S4_Main.exe] [build\S4Rebuild.dll] [-j workers]
 # Differential test of the StepAndDraw methods (virtual slot 5 of the map objects and of the building roles) and of the
 # settler's draw record (CSettler slot 5) in a CPU
 # emulator (no game is started; needs pefile and unicorn). Each runs on fake objects, once as the original and once with
 # its kHooks entry patched in. The callees below are recorders; the two runs are compared by the list of
 # calls and by the bytes of the role, the building, the draw record and the globals afterwards.
 # The game tests only see a slot 5 through the screen, and only for the buildings and states in view.
+import collections
 import os
 import random
 import struct
@@ -14,6 +15,7 @@ from unicorn import Uc, UcError, UC_ARCH_X86, UC_MODE_32, UC_HOOK_CODE
 from unicorn import x86_const as X
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import parallel                             # takes -j out of sys.argv
 import dump_diff as d
 from rebuilt_entries import rebuilt_entries
 
@@ -415,9 +417,15 @@ def run_settler(address, seed, patched):
     return m.log, state
 
 
+def report(counts, ok):
+    print('%d identical, %d different, %d not hooked' % (counts['same'], counts['different'], counts['missing']))
+
+
 def main():
     same = different = missing = 0
     for address in ADDRESSES + OBJECTS + (SETTLER,):
+        if not parallel.mine():
+            continue
         if address not in d.HOOKS:
             print('%06X not hooked' % address)
             missing += 1
@@ -455,9 +463,8 @@ def main():
         else:
             assert calls or once is run_object, '%06X made no calls' % address
             same += 1
-    print('%d identical, %d different, %d not hooked' % (same, different, missing))
-    sys.exit(1 if different or missing else 0)
+    return collections.Counter(same=same, different=different, missing=missing), not (different or missing)
 
 
 if __name__ == '__main__':
-    main()
+    parallel.run(main, report)

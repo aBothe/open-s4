@@ -1,9 +1,10 @@
-# usage: python -I tools\test\dump_diff.py [S4_Main.exe] [build\S4Rebuild.dll]
+# usage: python -I tools\test\emu\dump_diff.py [S4_Main.exe] [build\S4Rebuild.dll] [-j workers]
 # Differential test of the rebuilt debug dumps (vtable slot 1) in a CPU emulator (no game is started; needs pefile and unicorn).
 # Each dump runs on a fake object with random field values, once as the original and once with its kHooks entry patched in.
 # The MSVCP60 stream operators of the import table are recorders, so the two runs are compared as lists of written values.
 # Virtual calls on the fake objects are recorded too (slot number, object, first argument).
 # A dump is only reached when the game writes a debug dump, so the game tests do not run these functions.
+import collections
 import os
 import random
 import struct
@@ -14,7 +15,9 @@ from unicorn import Uc, UcError, UC_ARCH_X86, UC_MODE_32, UC_HOOK_CODE
 from unicorn import x86_const as X
 
 here = os.path.dirname(os.path.abspath(__file__))
-repo = os.path.dirname(os.path.dirname(here))
+repo = os.path.dirname(os.path.dirname(os.path.dirname(here)))
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import parallel                             # takes -j out of sys.argv
 EXE = sys.argv[1] if len(sys.argv) > 1 else os.path.join(repo, '..', '..', 'S4_Main.exe')
 DLL = sys.argv[2] if len(sys.argv) > 2 else os.path.join(repo, 'build', 'S4Rebuild.dll')
 
@@ -293,9 +296,15 @@ def run(addr, fixture, seed, patched):
     return list(m.call(addr, o))
 
 
+def report(counts, ok):
+    print('%d dumps identical, %d different, %d not hooked' % (counts['same'], counts['different'], counts['skipped']))
+
+
 def main():
     same = different = skipped = 0
     for addr, fixture in FIXTURES.items():
+        if not parallel.mine():
+            continue
         if addr not in HOOKS:
             print('%06X not hooked' % addr)
             skipped += 1
@@ -326,9 +335,8 @@ def main():
         else:
             assert writes, '%06X wrote nothing' % addr
             same += 1
-    print('%d dumps identical, %d different, %d not hooked' % (same, different, skipped))
-    sys.exit(1 if different or skipped else 0)
+    return collections.Counter(same=same, different=different, skipped=skipped), not (different or skipped)
 
 
 if __name__ == '__main__':
-    main()
+    parallel.run(main, report)

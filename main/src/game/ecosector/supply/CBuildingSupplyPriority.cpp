@@ -4,7 +4,7 @@
  * @details
  *   The constructor 0x488090 (hook): the base part, the vtable, then the tribe's initializer through the jump table 0x4881A4.
  *   `InitCommon` (0x488B30) and the four tribe initializers (hooks) fill the table: per building, the priority of each good it is supplied with, read from the configuration variables of BUILDINGSUPPLYPRIORITY. Rows and the goods inside a row are written in the order of the original, which decides the shape of the trees.
- *   Selftest against the original code: `tools\test\priority_selftest.py`.
+ *   Selftest against the original code: `tools\test\emu\priority_selftest.py`.
  */
 
 /*

@@ -1,4 +1,4 @@
-# usage: python -I tools\test\priority_selftest.py [S4_Main.exe] [build\S4Rebuild.dll]
+# usage: python -I tools\test\emu\priority_selftest.py [S4_Main.exe] [build\S4Rebuild.dll] [-j workers]
 # Differential selftest of the rebuilt CBuildingSupplyPriority code (with its std::map helpers), of the priority
 # functions of CEcoSector and of
 # CGoodTransportPriority. Needs pefile and unicorn.
@@ -12,13 +12,16 @@
 # Every call is also checked for a balanced stack and preserved ebx/esi/edi/ebp, and every free for a live block.
 # The priority globals are filled with their own address, so a value read from the wrong global shows up.
 # Exit code 0: all scenarios identical.
-import os, random, struct, sys
+import collections, os, random, struct, sys
 import pefile
 from unicorn import Uc, UcError, UC_ARCH_X86, UC_MODE_32, UC_HOOK_CODE
 from unicorn import x86_const as X
 
 here = os.path.dirname(os.path.abspath(__file__))
-repo = os.path.dirname(os.path.dirname(here))
+repo = os.path.dirname(os.path.dirname(os.path.dirname(here)))
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import parallel                             # takes -j out of sys.argv
+from rebuilt_entries import rebuilt_entries
 EXE = sys.argv[1] if len(sys.argv) > 1 else os.path.join(repo, '..', '..', 'S4_Main.exe')
 DLL = sys.argv[2] if len(sys.argv) > 2 else os.path.join(repo, 'build', 'S4Rebuild.dll')
 
@@ -73,12 +76,14 @@ def read_hooks():
         rebuilt, = struct.unpack_from('<I', dimg, pos + 12)
         if not 0x401000 <= orig < 0x5C0000 or not DBASE < rebuilt < DBASE + len(dimg):
             return out
+        ALL_HOOKS[orig] = rebuilt
         if orig in FUNCS:
             assert dimg[pos + 4:pos + 9] == eimg[orig - EBASE:orig - EBASE + 5], 'wrong expected bytes for %X' % orig
             out[orig] = rebuilt
         pos += 24
 
 
+ALL_HOOKS = {}                  # every kHooks entry, filled by read_hooks
 HOOKS = read_hooks()
 HEAP, STACK, STUB, SCRATCH = 0x20000000, 0x30000000, 0x40000000, 0x50000000
 NEW, DELETE = 0x5B0242, 0x5AFEF6
@@ -100,7 +105,8 @@ class Machine:
         self.next, self.live, self.error = HEAP, {}, None
         self.scratch = SCRATCH
         self.refreshes = 0
-        u.hook_add(UC_HOOK_CODE, self.on_refresh, begin=0x56CBB0, end=0x56CBB0)
+        for at in [0x56CBB0] + rebuilt_entries(ALL_HOOKS, dimg, DBASE, 0x56CBB0):  # rebuilt code calls its copy directly
+            u.hook_add(UC_HOOK_CODE, self.on_refresh, begin=at, end=at)
         for a in range(0x7793E0, 0x779880, 4):
             self.w32(a, a)
         for a in range(0x7937D0, 0x793F20, 4):  # the TransportPriority variables
@@ -418,6 +424,8 @@ def first_difference(a, b, path='result'):
 
 
 def compare(name, run):
+    if not parallel.mine():
+        return True
     try:
         want = run(Machine(False))
     except AssertionError as e:
@@ -435,16 +443,23 @@ def compare(name, run):
     return len(want) == len(got)
 
 
-print('%d of %d functions hooked in this DLL' % (len(HOOKS), len(FUNCS)))
-for a in sorted(set(FUNCS) - set(HOOKS)):
-    print('      not hooked, runs original: %06X %s' % (a, FUNCS[a]))
-ok = compare('constructor, all tribes', tribes)
-ok &= compare('last reference to the nil node', last_reference)
-ok &= compare('transport priority, constructor and fillers', transport)
-for seed in range(8):
-    ok &= compare('transport priority members, seed %d' % seed, lambda m, s=seed: transport_members(m, s))
-for seed in range(8):
-    ok &= compare('map helpers, seed %d' % seed, lambda m, s=seed: helpers(m, s))
-for tribe in range(5):
-    ok &= compare('sector priority members, tribe %d' % tribe, lambda m, t=tribe: sector_members(m, t))
-sys.exit(0 if ok else 1)
+def report(counts, ok):
+    print('%d of %d functions hooked in this DLL' % (len(HOOKS), len(FUNCS)))
+    for a in sorted(set(FUNCS) - set(HOOKS)):
+        print('      not hooked, runs original: %06X %s' % (a, FUNCS[a]))
+
+
+def main():
+    ok = compare('constructor, all tribes', tribes)
+    ok &= compare('last reference to the nil node', last_reference)
+    ok &= compare('transport priority, constructor and fillers', transport)
+    for seed in range(8):
+        ok &= compare('transport priority members, seed %d' % seed, lambda m, s=seed: transport_members(m, s))
+    for seed in range(8):
+        ok &= compare('map helpers, seed %d' % seed, lambda m, s=seed: helpers(m, s))
+    for tribe in range(5):
+        ok &= compare('sector priority members, tribe %d' % tribe, lambda m, t=tribe: sector_members(m, t))
+    return collections.Counter(), bool(ok)
+
+
+parallel.run(main, report)

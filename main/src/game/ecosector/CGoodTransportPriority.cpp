@@ -3,7 +3,7 @@
  * @brief CGoodTransportPriority
  * @details
  *   Hooks: the constructor 0x4A5A60, the four tribe tables 0x4A5AE0, 0x4A5C20, 0x4A5D70, 0x4A5ED0, StampValue 0x4A5900, the listing of the goods in priority order 0x4A5910 and the change of one good's priority 0x4A5990. The save 0x4A5700 and its reader Read 0x4A57D0 too.
- *   Selftest against the original code: `tools\test\priority_selftest.py`.
+ *   Selftest against the original code: `tools\test\emu\priority_selftest.py`.
  */
 #include "msvc6.h"
 #include "CS4InvalidMapException.hpp"

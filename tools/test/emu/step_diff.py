@@ -1,8 +1,9 @@
-# usage: python -I tools\test\step_diff.py [S4_Main.exe] [build\S4Rebuild.dll]
+# usage: python -I tools\test\emu\step_diff.py [S4_Main.exe] [build\S4Rebuild.dll] [-j workers]
 # Differential test of the building roles' slot 3 (the logic step, a small state machine) in a CPU emulator (no game is
 # started; needs pefile and unicorn). Each runs on a fake building and role with random fields, once as the original and once
 # with its kHooks entry patched in. Virtual calls, the event registrations and the unrebuilt predicates are recorded stubs
 # (slot 22 also changes the building's flags, as a callee may). Compared: the calls and the role's and objects' memory.
+import collections
 import os
 import random
 import struct
@@ -12,6 +13,7 @@ from unicorn import Uc, UcError, UC_ARCH_X86, UC_MODE_32, UC_HOOK_CODE
 from unicorn import x86_const as X
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import parallel                             # takes -j out of sys.argv
 import dump_diff as d
 
 HEAP, STACK, STUB, VSTUB, RET = d.HEAP, d.STACK, d.STUB, d.VSTUB, d.RET
@@ -246,9 +248,15 @@ def run(address, seed, patched):
     return log, [(a, bytes(u.mem_read(a, n))) for a, n in blocks]
 
 
+def report(counts, ok):
+    print('%d identical, %d different, %d not hooked' % (counts['same'], counts['different'], counts['missing']))
+
+
 def main():
     same = different = missing = 0
     for address, name in FUNCTIONS.items():
+        if not parallel.mine():
+            continue
         if address not in d.HOOKS:
             print('%06X %s not hooked' % (address, name))
             missing += 1
@@ -279,9 +287,8 @@ def main():
             different += 1
         else:
             same += 1
-    print('%d identical, %d different, %d not hooked' % (same, different, missing))
-    sys.exit(1 if different else 0)
+    return collections.Counter(same=same, different=different, missing=missing), not (different)
 
 
 if __name__ == '__main__':
-    main()
+    parallel.run(main, report)

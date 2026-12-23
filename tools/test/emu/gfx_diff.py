@@ -1,10 +1,10 @@
-# usage: python -I tools\test\gfx_diff.py [GfxEngine.dll] [build\S4Rebuild.dll] [-n iterations] [-j workers] [-v] [0x18C..... ...]
+# usage: python -I tools\test\emu\gfx_diff.py [GfxEngine.dll] [build\S4Rebuild.dll] [-n iterations] [-j workers] [-v] [0x18C..... ...]
 # Differential test of the GfxEngine.dll hooks in a CPU emulator (no game is started; needs pefile, capstone, unicorn).
 # Every kGfxHooks entry runs twice per iteration from the same random state: the original code and the rebuilt trampoline.
 # All calls out of the function (GfxEngine helpers, imports) are stubs that record their arguments. Compared: the bytes of
 # GfxEngine's writable data and of a scratch arena (object, out pointers), the calls, eax (by return type) and esp.
 # The random state is arbitrary, so a run that faults in both is not counted. "covered" = iterations that ran to the
-# end in both; a hook with 0 covered iterations is NOT tested. Each hook runs in its own process, -j at once (default 4; -j 1: in this process). A difference can come from the port or from the harness
+# end in both; a hook with 0 covered iterations is NOT tested. Each hook runs in its own process, -j at once (default 2; -j 1: in this process). A difference can come from the port or from the harness
 # (an inlined helper, a cdecl argument count it cannot see): read the listing before changing code.
 import concurrent.futures, os, random, re, struct, subprocess, sys
 import pefile
@@ -13,7 +13,7 @@ from unicorn import Uc, UcError, UC_ARCH_X86, UC_MODE_32, UC_HOOK_CODE, UC_HOOK_
 from unicorn import x86_const as X
 
 here = os.path.dirname(os.path.abspath(__file__))
-repo = os.path.dirname(os.path.dirname(here))
+repo = os.path.dirname(os.path.dirname(os.path.dirname(here)))
 argv = sys.argv[1:]
 VERBOSE = '-v' in argv
 argv = [a for a in argv if a != '-v']
@@ -22,7 +22,7 @@ if '-n' in argv:
     i = argv.index('-n')
     ITER = int(argv[i + 1])
     del argv[i:i + 2]
-JOBS = 4
+JOBS = 2
 if '-j' in argv:
     i = argv.index('-j')
     JOBS = int(argv[i + 1])

@@ -1,8 +1,9 @@
-# usage: python -I tools\test\panel_diff.py [S4_Main.exe] [build\S4Rebuild.dll]
+# usage: python -I tools\test\emu\panel_diff.py [S4_Main.exe] [build\S4Rebuild.dll] [-j workers]
 # Differential test of the building roles' slot 22 (they fill the selection panel's info record and send its event) in a CPU
 # emulator (no game is started; needs pefile and unicorn). Each runs on a fake building and role with random fields, once as
 # the original and once with its kHooks entry patched in. The runs are compared by the virtual calls, the sent event and
 # every byte of the info records (0x793000-0x795000).
+import collections
 import os
 import random
 import struct
@@ -12,6 +13,7 @@ from unicorn import Uc, UcError, UC_ARCH_X86, UC_MODE_32, UC_HOOK_CODE
 from unicorn import x86_const as X
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import parallel                             # takes -j out of sys.argv
 import dump_diff as d
 
 HEAP, STACK, STUB, VSTUB, RET = d.HEAP, d.STACK, d.STUB, d.VSTUB, d.RET
@@ -193,10 +195,16 @@ def run(address, seed, patched, lists):
     return log, state, al
 
 
+def report(counts, ok):
+    print('%d identical, %d different, %d not hooked' % (counts['same'], counts['different'], counts['missing']))
+
+
 def main():
     lists = {a: at for a, (_, at) in FUNCTIONS.items() if at is not None}
     same = different = missing = 0
     for address, (name, _) in FUNCTIONS.items():
+        if not parallel.mine():
+            continue
         if address not in d.HOOKS:
             print('%06X %s not hooked' % (address, name))
             missing += 1
@@ -229,9 +237,8 @@ def main():
             different += 1
         else:
             same += 1
-    print('%d identical, %d different, %d not hooked' % (same, different, missing))
-    sys.exit(1 if different or missing else 0)
+    return collections.Counter(same=same, different=different, missing=missing), not (different or missing)
 
 
 if __name__ == '__main__':
-    main()
+    parallel.run(main, report)

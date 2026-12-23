@@ -16,13 +16,13 @@ Not exercised on this machine: `GfxDevice::InitCommon` (0x18C0C5C0). The render 
 (`isNT4` false, so `CreateRenderDevice` 0x18C0D140 of the original runs; its trace line says "Interface 7", while the
 line of 0x18C0C5C0 says "Interface 3"). The hook is installed and the code is built, but nothing has run it yet.
 
-`tools\test\gfx_diff.py` runs every hook of the table twice in a CPU emulator from the same random state (original code
+`tools\test\emu\gfx_diff.py` runs every hook of the table twice in a CPU emulator from the same random state (original code
 and rebuilt trampoline, callees and imports stubbed) and compares the engine's data, the memory, the calls, the return
 value and the stack. The 73 hooks of the `RebuiltGfxEngine_*.cpp` files show no difference (2026-12-23). It is no proof:
 the state is random, so some branches are rarely reached, and the callees are stubs. The older hooks have not been run
 through it.
 
-Each hook runs in its own process, 4 at a time (`-j N` to change it), at idle priority, so the machine stays usable. `PARTLY` marks
+Each hook runs in its own process, 2 at a time (`-j N` to change it), at idle priority, so the machine stays usable. `PARTLY` marks
 a hook whose test ran under 70% of the original instructions: it is only weakly tested.
 `tools\checkgfxrets.py` checks the `ret N` and the 5 expected bytes of every GfxEngine hook in the built DLL.
 

@@ -5,7 +5,7 @@
  *   Hooks: `BuildingsSuppliedWith` (0x4887F0), `CountBuildingsSuppliedWith` (0x4888D0), `SetPriorities` (0x488990), `ChangePriority` (0x488A60).
  *   The lookups and the tree walk, which the original does through 0x48E520, 0x48E980 and 0x48E240, only read and are written out here.
  *   The original inserts through 0x48D9C0, another instance of the insert that is rebuilt as CSupplyKindMap::Insert.
- *   Selftest against the original code: `tools\test\priority_selftest.py`.
+ *   Selftest against the original code: `tools\test\emu\priority_selftest.py`.
  */
 #include "s4.h"
 #include "game/ecosector/supply/CBuildingSupplyPriority.hpp"
