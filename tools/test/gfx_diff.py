@@ -1,12 +1,12 @@
-# usage: python -I tools\test\gfx_diff.py [GfxEngine.dll] [build\S4Rebuild.dll] [-n iterations] [-v] [0x18C..... ...]
+# usage: python -I tools\test\gfx_diff.py [GfxEngine.dll] [build\S4Rebuild.dll] [-n iterations] [-j workers] [-v] [0x18C..... ...]
 # Differential test of the GfxEngine.dll hooks in a CPU emulator (no game is started; needs pefile, capstone, unicorn).
 # Every kGfxHooks entry runs twice per iteration from the same random state: the original code and the rebuilt trampoline.
 # All calls out of the function (GfxEngine helpers, imports) are stubs that record their arguments. Compared: the bytes of
 # GfxEngine's writable data and of a scratch arena (object, out pointers), the calls, eax (by return type) and esp.
 # The random state is arbitrary, so a run that faults in both is not counted. "covered" = iterations that ran to the
-# end in both; a hook with 0 covered iterations is NOT tested. A difference can come from the port or from the harness
+# end in both; a hook with 0 covered iterations is NOT tested. -j runs each hook in its own process, that many at once. A difference can come from the port or from the harness
 # (an inlined helper, a cdecl argument count it cannot see): read the listing before changing code.
-import os, random, re, struct, sys
+import concurrent.futures, os, random, re, struct, subprocess, sys
 import pefile
 from capstone import Cs, CS_ARCH_X86, CS_MODE_32
 from unicorn import Uc, UcError, UC_ARCH_X86, UC_MODE_32, UC_HOOK_CODE, UC_HOOK_MEM_READ, UC_HOOK_MEM_WRITE
@@ -21,6 +21,11 @@ ITER = 60
 if '-n' in argv:
     i = argv.index('-n')
     ITER = int(argv[i + 1])
+    del argv[i:i + 2]
+JOBS = 1
+if '-j' in argv:
+    i = argv.index('-j')
+    JOBS = int(argv[i + 1])
     del argv[i:i + 2]
 ONLY = {int(a, 16) for a in argv if a.lower().startswith('0x')}
 paths = [a for a in argv if not a.lower().startswith('0x')]
@@ -108,6 +113,9 @@ def helper(addr):
     return helper_cache[addr]
 
 
+INLINED = {0x18C05120, 0x18C08470}
+
+
 def value(seed, addr):
     r = random.Random(seed * 1000003 + addr)
     k = r.randrange(20)
@@ -123,7 +131,19 @@ def value(seed, addr):
         return (-r.randrange(1, 100)) & 0xFFFFFFFF
     if k < 19:
         return HEAP + 4 * r.randrange(0, 0x2000)
-    return r.getrandbits(32)
+    # zoom sizes are 16.16 fixed point and their setters ignore anything outside 0x20000 .. 0xBE0000
+    return r.randrange(0x20000, 0xBE0001) if r.randrange(2) else r.getrandbits(32)
+
+
+def body(entry):
+    """the instruction addresses of the original function: linear disassembly up to the padding behind it"""
+    seen, last = [], None
+    for i in md.disasm(gimg[entry - GBASE:entry - GBASE + 0x2000], entry):
+        if i.mnemonic in ('nop', 'int3') and last in ('ret', 'jmp'):
+            break
+        seen.append(i.address)
+        last = i.mnemonic
+    return set(seen)
 
 
 page = lambda n: (n + 0xFFF) & ~0xFFF
@@ -199,6 +219,12 @@ class Machine:
             return
         if addr + 5 - GBASE < len(gimg) and gimg[addr - GBASE - 5] == 0xA1 and gimg[addr - GBASE] == 0xC3:
             return
+        if not self.rebuilt:
+            self.seen.add(addr)
+        # helpers that the port runs inline (SetCameraMode inside SetTriangleSize) run as they are
+        if not self.rebuilt and self.pending and addr in INLINED:
+            self.pending = False
+            return
         callee = self.rebuilt or self.pending
         if callee:
             self.pending = False
@@ -264,8 +290,44 @@ class Machine:
         return struct.pack('<I', value(seed, addr))
 
 
+
+SUMMARY_FORMAT = '%d hooks: %d with differences, %d not tested, %d under 70%% of instructions'
+SUMMARY = re.compile(r'(\d+) hooks: (\d+) with differences, (\d+) not tested, (\d+) under')
+
+
+LOW_PRIORITY = getattr(subprocess, 'IDLE_PRIORITY_CLASS', 0)  # Windows "Low": the machine stays usable
+
+
+def run_parallel():
+    """One child process per hook, JOBS at a time; prints their lines as they finish and sums their summaries."""
+    def one(address):
+        cmd = [sys.executable, '-I', os.path.abspath(__file__), GFX, DLL, '%#x' % address, '-n', str(ITER)]
+        return subprocess.run(cmd + (['-v'] if VERBOSE else []), capture_output=True, text=True, creationflags=LOW_PRIORITY)
+
+    addresses = [h[0] for h in HOOKS if not ONLY or h[0] in ONLY]
+    totals = [0, 0, 0, 0]
+    with concurrent.futures.ThreadPoolExecutor(JOBS) as pool:
+        for done in concurrent.futures.as_completed([pool.submit(one, a) for a in addresses]):
+            r = done.result()
+            for line in r.stdout.splitlines():
+                m = SUMMARY.match(line)
+                if m:
+                    totals = [t + int(v) for t, v in zip(totals, m.groups())]
+                else:
+                    print(line, flush=True)
+            if not any(SUMMARY.match(line) for line in r.stdout.splitlines()):
+                print('CRASHED', ' '.join(r.args[-3:]), r.stderr[-500:], flush=True)
+                totals[1] += 1
+    print(SUMMARY_FORMAT % tuple(totals))
+    sys.exit(1 if totals[1] or totals[0] != len(addresses) else 0)
+
+
+if JOBS > 1:
+    run_parallel()
+
 orig_m, new_m = Machine(False), Machine(True)
-total_bad, untested = 0, []
+orig_m.seen = set()
+total_bad, untested, shallow = 0, [], 0
 for address, rebuilt, tag in HOOKS:
     if ONLY and address not in ONLY:
         continue
@@ -279,12 +341,14 @@ for address, rebuilt, tag in HOOKS:
         if seh:
             m.u.mem_map(0, 0x1000)
     covered, bad, reasons = 0, None, {}
+    orig_m.seen.clear()
     for it in range(ITER):
         seed = address + it * 7919
         this = HEAP + 0x8000
         args = []
         for k in range(max(pop // 4, 3)):
             args.append(rng.choice([rng.randrange(0, 4), rng.randrange(0, 14), rng.randrange(0, 600),
+                                    rng.randrange(0x20000, 0xBE0001),
                                     HEAP + 0x9000 + 0x100 * k, HEAP + 0x9000 + 0x100 * k]))
         # stdcall and thiscall-with-object exports: the first stack argument or ecx is the engine object
         if pop and it % 8:
@@ -326,8 +390,14 @@ for address, rebuilt, tag in HOOKS:
     if not covered:
         untested.append(tag)
         print('NOT TESTED %08X %-28s %s' % (address, tag, sorted(reasons.items(), key=lambda r: -r[1])[:2]))
-    elif VERBOSE:
-        print('%08X %-34s covered %d/%d' % (address, tag, covered, ITER))
+    else:
+        ins = body(address)
+        ran = len(ins & orig_m.seen) * 100 // max(len(ins), 1)
+        if ran < 70:
+            shallow += 1
+            print('PARTLY     %08X %-28s %d%% of the original instructions ran' % (address, tag, ran))
+        if VERBOSE:
+            print('%08X %-34s covered %d/%d, %d%% of instructions' % (address, tag, covered, ITER, ran))
 n = len([h for h in HOOKS if not ONLY or h[0] in ONLY])
-print('%d hooks: %d with differences, %d not tested' % (n, total_bad, len(untested)))
+print(SUMMARY_FORMAT % (n, total_bad, len(untested), shallow))
 sys.exit(1 if total_bad else 0)

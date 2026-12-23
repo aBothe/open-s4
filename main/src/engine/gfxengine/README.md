@@ -22,6 +22,10 @@ value and the stack. The 73 hooks of the `RebuiltGfxEngine_*.cpp` files show no 
 the state is random, so some branches are rarely reached, and the callees are stubs. The older hooks have not been run
 through it.
 
+`-j N` runs each hook in its own process, N at a time, at idle priority, so the machine stays usable. `PARTLY` marks
+a hook whose test ran under 70% of the original instructions: it is only weakly tested.
+`tools\checkgfxrets.py` checks the `ret N` and the 5 expected bytes of every GfxEngine hook in the built DLL.
+
 ## Target
 
 - `Exe\GfxEngine.dll` (the game's graphics engine, image base 0x18C00000, 109 exports of `IGfxEngine`, imports from
