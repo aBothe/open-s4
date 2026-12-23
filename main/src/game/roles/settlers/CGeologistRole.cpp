@@ -8,10 +8,11 @@
 
 /* CGeologistRole.cpp - CGeologistRole (CGeologistRole.hpp): 0x44C8D0 (Construct), 0x44C950 (TypeId), 0x44C940 (Kind), 0x44CDC0 (BeginWalk),
    0x44CE10 (CreateWalk), 0x452D90, 0x452DA0, 0x452DB0, 0x452DD0 (the flag word), 0x44CA90 (Load, the stream constructor).
-   Rebuilt also: slot 3 ResetQueue (0x44CD50) and slot 9 ReleaseStep (0x44D1B0).
-   Not rebuilt yet (original code, see the header): the destructor body 0x44C980 (called by address from the
-   scalar deleting destructor 0x44C960, which is rebuilt), the save 0x44CBD0, slot 7 (0x44CE40, a jump table of states),
-   slot 10 (0x44CF40, a jump table of states), slot 14 (0x44D200), slot 17 (0x452DF0). */
+   Rebuilt also: slot 3 ResetQueue (0x44CD50), slot 9 ReleaseStep (0x44D1B0), the destructor body DestroyBody (0x44C980),
+   the cell test CellTest (0x44D7C0) and the target search SearchTarget (0x44D550).
+   Not rebuilt yet (original code, see the header): the save 0x44CBD0 (rebuilt elsewhere), the release 0x44D940 (called by address
+   from WorkStep, state 16), slot 7 (0x44CE40, a jump table of states), slot 10 (0x44CF40, a jump table of states),
+   slot 14 (0x44D200), slot 17 (0x452DF0). */
 #include "s4.h"
 #include "game/EntityConstants.hpp"
 #include "game/roles/settlers/CGeologistRole.hpp"
@@ -246,11 +247,114 @@ static void ClearTargetMark(int packed)
     cells[width * (y - 1) + x] &= 0xDF;
 }
 
-/* 0x44D7C0 (thiscall, four arguments: x, y, a, b; ret 0x10; returns al): the cell test of the logic step (not rebuilt; called by
-   address). The original's arguments are pushed as x, y, 0 or 1, 1 or 1 (see LogicStep). */
-static bool CellTest(void *self, int x, int y, int a, int b)
+/* 0x44D7C0 (stdcall-like: four stack arguments x, y, a, b; ret 0x10; returns al; ecx is not read, so static; a is not read).
+   The cell test of the logic step. The order of the original: the cell (x, y) must be inside the map (unsigned); the tile
+   record of the cell (4 bytes at 0x6829A0, the high nibble of byte +1) must be 0x20; the tile words (0x6829A4) of the cell, its
+   left and right neighbours, the cell above (and its left neighbour) and the cell below (and its right neighbour) must all be 0.
+   With b 0 the flag byte (0x681CF0) mask is 0x79; with b set the cell needs bit 0x20 and the mask is 0x59. A set mask bit fails.
+   The word of 0x681E08 must be 0, or b must be set. */
+bool game::roles::settlers::CGeologistRole::CellTest(int x, int y, int a, bool b)
 {
-    return ((bool (CC_THISCALL *)(void *, int, int, int, int))0x0044D7C0)(self, x, y, a, b);
+    (void)a;
+    const uint32_t width = GAME_VAR(uint32_t, 0x006829A8);
+    if (!(static_cast<uint32_t>(x) < width && static_cast<uint32_t>(y) < width))
+        return false;
+    const uint32_t index = width * static_cast<uint32_t>(y) + static_cast<uint32_t>(x);
+    const uint8_t *records = GAME_VAR(uint8_t *, 0x006829A0);
+    if ((records[index * 4 + 1] & 0xF0) != 0x20)
+        return false;
+
+    const uint16_t *tiles = GAME_VAR(uint16_t *, 0x006829A4);
+    if (tiles[index] != 0 || tiles[index - 1] != 0 || tiles[index + 1] != 0)
+        return false;
+    const uint32_t up = width * (static_cast<uint32_t>(y) - 1u) + static_cast<uint32_t>(x);
+    if (tiles[up] != 0 || tiles[up - 1] != 0)
+        return false;
+    const uint32_t down = width * (static_cast<uint32_t>(y) + 1u) + static_cast<uint32_t>(x);
+    if (tiles[down] != 0 || tiles[down + 1] != 0)
+        return false;
+
+    const uint8_t *flags = GAME_VAR(uint8_t *, 0x00681CF0);
+    uint8_t mask = 0x79;
+    if (b) {
+        if ((flags[index] & 0x20) == 0)
+            return false;
+        mask = 0x59;
+    }
+    if ((flags[index] & mask) != 0)
+        return false;
+    if (GAME_VAR(uint16_t *, 0x00681E08)[index] == 0)
+        return true;
+    return b;
+}
+
+/* 0x44D550 (thiscall, one argument: the settler; ret 4; returns al). The order of the original:
+   - the settler's tile record key (low word of the record of the tile at the cell) must equal the key of the cell above it;
+     otherwise false;
+   - for the 0x40 spiral offsets from field48 (dy at the byte, dx at the byte before it; the table at 0x66E6ED, four bytes each):
+     the candidate (x + dx, y + dy) passes CellTest(.., 0, 0) and CellTest(.., up, 1, 0); each passing candidate counts (the count
+     stops the search after 0x20); the metric M = 3*((87C)^2 + (50(2D-C))^2) + (87A)^2 + (50(2B-A))^2 with
+     A = cy - field40, B = cx - field3C, C = cy - y, D = cx - x (unsigned 32-bit wrap); the smallest M wins, the first on a tie stays;
+   - no candidate: false. Otherwise the old target's marks are cleared (ClearTargetMark), the best cell and the cell above it are
+     marked 0x20, field48 and field44 become 0, the target becomes the best cell, and true. */
+bool game::roles::settlers::CGeologistRole::SearchTarget(game::simulation::ObjectBase *settler)
+{
+    const int32_t width = GAME_VAR(int32_t, 0x006829A8);
+    const uint16_t *tiles = GAME_VAR(uint16_t *, 0x00681DFC);
+    const uint32_t *records = reinterpret_cast<const uint32_t *>(0x009040FC);
+    const int8_t *spiral = reinterpret_cast<const int8_t *>(0x0066E6ED);
+    const int32_t x = settler->pos.X();
+    const int32_t y = settler->pos.Y();
+
+    const int32_t here = width * y + x;
+    const int32_t above = width * (y - 1) + x;
+    if ((records[tiles[here] * 5] & 0xFFFF) != (records[tiles[above] * 5] & 0xFFFF))
+        return false;
+
+    int32_t bestX = -1;
+    int32_t bestY = 0;
+    uint32_t bestMetric = 0xFFFFFFFFu;
+    int32_t count = 0;
+    const int32_t end = field48 + 0x40;
+    for (int32_t i = field48; i < end; ++i) {
+        const int32_t dy = spiral[4 * i];
+        const int32_t dx = spiral[4 * i - 1];
+        const int32_t cx = x + dx;
+        const int32_t cy = y + dy;
+        if (CellTest(cx, cy, 0, false) && CellTest(cx, cy - 1, 1, false)) {
+            ++count;
+            const uint32_t A = static_cast<uint32_t>(cy - field40);
+            const uint32_t B = static_cast<uint32_t>(cx - field3C);
+            const uint32_t C = static_cast<uint32_t>(cy - y);
+            const uint32_t D = static_cast<uint32_t>(cx - x);
+            const uint32_t c87 = 87u * C;
+            const uint32_t d50 = 50u * (2u * D - C);
+            const uint32_t a87 = 87u * A;
+            const uint32_t b50 = 50u * (2u * B - A);
+            const uint32_t metric = 3u * (c87 * c87 + d50 * d50) + a87 * a87 + b50 * b50;
+            if (metric < bestMetric) {
+                bestMetric = metric;
+                bestX = cx;
+                bestY = cy;
+            }
+        }
+        if (count > 0x1F)
+            break;
+    }
+    if (bestX == -1)
+        return false;
+
+    if (static_cast<int>(targetPos) != 0) {
+        ClearTargetMark(static_cast<int>(targetPos));
+        targetPos = 0;
+    }
+    uint8_t *cells = GAME_VAR(uint8_t *, 0x00681CF0);
+    cells[width * bestY + bestX] |= 0x20;
+    cells[width * (bestY - 1) + bestX] |= 0x20;
+    field48 = 0;
+    field44 = 0;
+    targetPos = static_cast<int>((static_cast<uint32_t>(bestY) << 16) + static_cast<uint32_t>(bestX));
+    return true;
 }
 
 /* 0x44CE40 (thiscall, one argument: the settler; ret 4). Virtual slot 7: the work step (the name is from its use). The state
@@ -311,7 +415,7 @@ void CGeologistRole::LogicStep(game::simulation::ObjectBase *settler)
         return;
 
     case 13: /* 0x44D098 */
-        if (((bool (CC_THISCALL *)(void *, game::simulation::ObjectBase *))0x0044D550)(this, settler)) {
+        if (SearchTarget(settler)) {
             game::roles::ISettlerRole::ReleaseStep(settler);
             return;
         }
@@ -353,7 +457,7 @@ void CGeologistRole::LogicStep(game::simulation::ObjectBase *settler)
         field4C = field4C + 1;
         if (field4C > 5)
             field4C = 0;
-        if (CellTest(this, x, y, 0, 1) && CellTest(this, x, y - 1, 1, 1)) {
+        if (CellTest(x, y, 0, true) && CellTest(x, y - 1, 1, true)) {
             mover.action = game::EntityAction::InPlace;
             settler->RegisterForLogicUpdate(static_cast<int>(duration));
             return;
@@ -551,11 +655,46 @@ CC_THISCALL void S4R_CGeologistRole_Dump(game::roles::settlers::CGeologistRole *
     S4R_NO_TAIL_JUMP();
 }
 
-/* 0x44C960 (thiscall, one argument: the flags; ret 4; returns this): virtual slot 2, the scalar deleting destructor. The body
-   0x44C980 (the original destructor, with its EH frame) is called by its address; the object is freed only with bit 0. */
+/* 0x44C980 (thiscall, no arguments; ret 0): the destructor body. The order of the original: the vtable 0x5C7424; the kind object
+   (the object list at word +0x12) is unregistered by 0x526040 when its flags lack 0x8000; when the target (+0x18) is not 0 its marks
+   are cleared (ClearTargetMark) and the target becomes 0; the list (+0x30) nodes are unlinked and freed (0x5AFEF6), the count (+0x38)
+   dropping for each; the sentinel is freed (also when it is the only node), the sentinel and the count become 0; then
+   ResetBaseVtable (0x452CB0). The EH frame of the original is not reproduced (it has no catch block). */
+void game::roles::settlers::CGeologistRole::DestroyBody()
+{
+    *reinterpret_cast<void **>(this) = reinterpret_cast<void *>(0x005C7424);
+
+    game::simulation::ObjectBase *kindObject = game::simulation::CObjectList::Instance()[word12];
+    if ((static_cast<uint32_t>(kindObject->flags) & 0x8000u) == 0)
+        S4R_CWalking_UnregisterIfListed(reinterpret_cast<game::movement::CWalking *>(kindObject));
+
+    if (static_cast<int>(targetPos) != 0) {
+        ClearTargetMark(static_cast<int>(targetPos));
+        targetPos = 0;
+    }
+
+    game::tasks::EntityTaskNode *const sentinel = queue.sentinel;
+    game::tasks::EntityTaskNode *node = sentinel->next;
+    while (node != sentinel) {
+        game::tasks::EntityTaskNode *const current = node;
+        node = current->next;
+        current->prev->next = current->next;
+        current->next->prev = current->prev;
+        CALL_OPERATOR_DELETE(current);
+        queue.size = queue.size - 1;
+    }
+    CALL_OPERATOR_DELETE(queue.sentinel);
+    queue.sentinel = nullptr;
+    queue.size = 0;
+
+    ResetBaseVtable();
+}
+
+/* 0x44C960 (thiscall, one argument: the flags; ret 4; returns this): virtual slot 2, the scalar deleting destructor. Runs DestroyBody;
+   the object is freed only with bit 0. */
 game::roles::settlers::CGeologistRole *game::roles::settlers::CGeologistRole::ScalarDeleting(unsigned flags)
 {
-    ((void (CC_THISCALL *)(void *))0x0044C980)(this);
+    DestroyBody();
     if ((flags & 1) != 0)
         CALL_OPERATOR_DELETE(this);
     return this;
@@ -590,4 +729,19 @@ CC_THISCALL void S4R_CGeologistRole_HandleEvent(game::roles::settlers::CGeologis
 {
     self->HandleEvent(settler, ev);
     S4R_NO_TAIL_JUMP();
+}
+
+bool CC_STDCALL S4R_CGeologistRole_CellTest(int x, int y, int a, uint8_t b)
+{
+    return game::roles::settlers::CGeologistRole::CellTest(x, y, a, b != 0);
+}
+
+bool CC_THISCALL S4R_CGeologistRole_SearchTarget(game::roles::settlers::CGeologistRole *self, game::simulation::ObjectBase *settler)
+{
+    return self->SearchTarget(settler);
+}
+
+void CC_THISCALL S4R_CGeologistRole_DestroyBody(game::roles::settlers::CGeologistRole *self)
+{
+    self->DestroyBody();
 }

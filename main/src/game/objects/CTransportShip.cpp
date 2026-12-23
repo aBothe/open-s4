@@ -240,7 +240,6 @@ static game::simulation::ObjectBase *TransportObjectOfId(uint32_t id);
 /* 0x4687F0 (thiscall, no arguments; ret 0). See CTransportShip.hpp. The name is a guess. */
 void game::simulation::CTransportShip::RunSecondaryDispatch()
 {
-    typedef void(CC_THISCALL *Fn0)(void *);
     typedef void(CC_THISCALL *Fn1)(void *, uint32_t);
     typedef void(CC_THISCALL *Fn2)(void *, uint32_t, uint32_t);
     typedef void(CC_THISCALL *Fn3)(void *, uint32_t, uint32_t, uint32_t);
@@ -265,7 +264,7 @@ void game::simulation::CTransportShip::RunSecondaryDispatch()
             reinterpret_cast<Fn1>(static_cast<uintptr_t>(0x004687D0u))(this, idB);
             void *target = static_cast<game::simulation::CBuilding *>(objB)->role;
             reinterpret_cast<Fn3>(static_cast<uintptr_t>(0x0043CFC0u))(target, id, 1u, static_cast<uint32_t>(byteBD));
-            reinterpret_cast<Fn0>(static_cast<uintptr_t>(0x004689F0u))(this);
+            PostPositionOfIdA8();
             return;
         }
         DrainIfAnyCount();
@@ -303,6 +302,45 @@ uint32_t CC_THISCALL S4R_CTransportShip_ResetSecondaryDispatch(game::simulation:
     const uint32_t result = self->ResetSecondaryDispatch();
     S4R_NO_TAIL_JUMP();
     return result;
+}
+
+/* 0x4689F0 (thiscall, no arguments; ret 0; not virtual). See CTransportShip.hpp. The point is read before the two byte stores, as the
+   original does (the byte stores do not change the object's point). */
+void game::simulation::CTransportShip::PostPositionOfIdA8()
+{
+    if (objectIdA8 == 0)
+        return;
+
+    game::simulation::ObjectBase *obj = TransportObjectOfId(objectIdA8);
+    if (obj != nullptr && obj->kind != game::simulation::ObjectKind::Building)
+        obj = nullptr;
+    /* with a null object this reads address 0x50 (a fault on Windows), as the original does */
+    const int32_t point = static_cast<game::simulation::CBuilding *>(obj)->point50;
+    game::simulation::SetByteB4(this, 0u);
+    game::simulation::SetByteB5(this, 1u);
+    reinterpret_cast<game::simulation::CCart *>(this)->PostPositionEvent(static_cast<int32_t>(static_cast<uint32_t>(point) & 0xFFFFu),
+                                                                          point >> 16);
+}
+
+void CC_THISCALL S4R_CTransportShip_PostPositionOfIdA8(game::simulation::CTransportShip *self)
+{
+    self->PostPositionOfIdA8();
+    S4R_NO_TAIL_JUMP();
+}
+
+/* 0x468A90 (thiscall, one argument: the id; ret 4; not virtual). See CTransportShip.hpp. The table entry is read without the zero check of
+   TransportObjectOfId, as the original does; the point is stored only for an object of kind 8. */
+void game::simulation::CTransportShip::SetPointB0FromObject(uint32_t id)
+{
+    game::simulation::ObjectBase *const obj = game::simulation::CObjectList::Instance()[id];
+    if (obj != nullptr && obj->kind == game::simulation::ObjectKind::Building)
+        dwordB0 = static_cast<uint32_t>(static_cast<game::simulation::CBuilding *>(obj)->point4C);
+}
+
+void CC_THISCALL S4R_CTransportShip_SetPointB0FromObject(game::simulation::CTransportShip *self, uint32_t id)
+{
+    self->SetPointB0FromObject(id);
+    S4R_NO_TAIL_JUMP();
 }
 
 /* 0x4688C0 (thiscall, no arguments; ret 0). See CTransportShip.hpp. The name is a guess. */

@@ -7,7 +7,9 @@
  */
 
 /* CDonkeyRole.cpp - CDonkeyRole (CDonkeyRole.hpp), partial: 0x448050, 0x4480D0, 0x4480B0, 0x4480C0, 0x448580, 0x448670, 0x448820,
-   0x448590, 0x449050, 0x448A90 (QueueStep, slot 9) and 0x4485E0 (CheckTarget, slot 17). Not rebuilt yet: the dump (0x4482F0, slot 1),
+   0x448590, 0x449050, 0x448A90 (QueueStep, slot 9) and 0x4485E0 (CheckTarget, slot 17). Also the helpers 0x449190 (ReturnTargetToPrev),
+   0x448640 (WakeTarget), 0x448EA0 (SetField38), 0x449800 (ResetSwapState), 0x448D50 (DropCargo) and 0x448F20 (CleanupJob), called
+   directly by the rebuilt code (their raw calls are gone). Not rebuilt yet: the dump (0x4482F0, slot 1),
    the load constructor (0x448110), the logic step (0x448850, slot 10), the job step (0x4486A0, slot 7), the handler (0x449490,
    slot 14), slot 33 (0x4493D0). The task-end check 0x449370 (TaskEndCheck) is rebuilt.
    Rebuilt, not hooked yet: the field getters 0x448DD0 (ReturnField34) and 0x448EB0 (ReturnField38). */
@@ -28,6 +30,10 @@
 #include "msvc6_stream.h"
 #include "engine/IEventEngine.hpp"
 #include "game/info/CVehicleLoadInfo.hpp"
+#include "game/map/CellIndex.hpp"
+#include "game/tasks/ObjectTaskDispatch.hpp"
+#include "game/objects/CBuilding.hpp"
+#include "game/simulation/CPileManager.hpp"
 
 using game::simulation::ObjectFlags;
 
@@ -243,6 +249,23 @@ uint32_t Position4C(game::simulation::ObjectBase *building)
     return *reinterpret_cast<uint32_t *>(reinterpret_cast<uint8_t *>(building) + 0x4C);
 }
 
+/* the settler of an id: the object of the id when it is a settler (kind 1, the original's test of byte +0xA), else null */
+game::simulation::ObjectBase *TargetSettler(uint32_t id)
+{
+    game::simulation::ObjectBase *object = game::simulation::CObjectList::Instance()[id];
+    if (object != nullptr && object->kind != game::simulation::ObjectKind::Settler)
+        return nullptr;
+    return object;
+}
+
+/* the dword at +0 of the 20-byte record that the tile word of a cell selects (the tile words at 0x681DFC, the records at 0x9040FC);
+   its high word is the object index of the cell */
+uint32_t CellRecordDword(uint32_t cell)
+{
+    const uint32_t tile = GAME_VAR(const uint16_t *, 0x00681DFC)[cell];
+    return *reinterpret_cast<const uint32_t *>(0x009040FCu + 20u * tile);
+}
+
 /* 0x43D230 (thiscall, two stack arguments: the target id, the value; ret 8), called on the building's +0x58 object with the value 2 */
 void CallTask43D230(void *owner, uint32_t id)
 {
@@ -271,7 +294,7 @@ void CDonkeyRole::ReleaseTarget34()
         }
     }
     TaskEndCheck();
-    ((void (CC_THISCALL *)(void *))0x00449190)(this);
+    ReturnTargetToPrev();
     game::tasks::SetOwnerValue(this, 0);
 }
 
@@ -284,7 +307,7 @@ void CDonkeyRole::ReleaseTarget38()
         CallTask43D230(Owner58(BuildingOf(oldField38)), targetId);
     if (ReturnField34() == 0) {
         game::tasks::SetOwnerValue(this, 0);
-        ((void (CC_THISCALL *)(void *))0x00449190)(this);
+        ReturnTargetToPrev();
     }
 }
 
@@ -308,8 +331,125 @@ void CDonkeyRole::SwapTargets()
     const int previous34 = field34;
     field34 = field38;
     field38 = previous34;
-    ((void (CC_THISCALL *)(void *))0x00449800)(this);
+    ResetSwapState();
     byte78 = 1;
+}
+
+/* 0x449190 (thiscall, no arguments; ret 0). The original leaves in eax the value of its last call (BaseStep on the walk path,
+   the words of the table compare otherwise); this port does not reproduce it. The direct callers checked: 0x448A27, 0x448E88,
+   0x448F0B, 0x44951E and 0x44872D overwrite eax or return void; 0x440763 and 0x44082C (in 0x440620) pass it on, and the only caller
+   of 0x440620 (0x43ED4E) overwrites al and returns void. Higher callers of the other pass-through chains were not all checked. */
+void CDonkeyRole::ReturnTargetToPrev()
+{
+    if (targetId == 0)
+        return;
+    const uint32_t width = static_cast<uint32_t>(GAME_VAR(int32_t, 0x006829A8));
+    const uint32_t prevRecord = CellRecordDword(game::map::PositionIndex(game::map::MapPosition(prevPos), width).value);
+    game::simulation::ObjectBase *target = TargetSettler(targetId);
+    const uint32_t targetRecord = CellRecordDword(target->CellIndex());
+    if (((prevRecord ^ targetRecord) & 0xFFFF0000u) != 0)
+        return;
+    TaskEndCheck();
+    MovingOf(target).frame = 1;
+    MovingOf(target).WalkTo(prevPos, 0);
+    state = 6;
+    MovingOf(target).action = game::EntityAction::Walk;
+    BaseStep(target);
+    byte78 = 1;
+}
+
+/* 0x448640 (thiscall, no arguments; ret 0). The original leaves in eax the eax of RegisterForLogicUpdate (0x470C70, which ends
+   with the scheduler's result in eax), or 0 without a target; not reproduced (see the report). */
+void CDonkeyRole::WakeTarget()
+{
+    if (targetId == 0)
+        return;
+    TargetSettler(targetId)->RegisterForLogicUpdate(1);
+}
+
+/* 0x448EA0 (thiscall, one argument: the id; ret 4). The original leaves the argument in eax; not reproduced. */
+void CDonkeyRole::SetField38(uint32_t value)
+{
+    field38 = static_cast<int>(value);
+}
+
+/* 0x449800 (thiscall, no arguments; ret 0; eax is zero at the ret, not reproduced). */
+void CDonkeyRole::ResetSwapState()
+{
+    entries[1].byte08 = 0;
+    field74 = 0;
+}
+
+/* 0x448D50 (thiscall, one argument: the settler; ret 4). See CDonkeyRole.hpp. The kinds are counted with a signed loop; a batch is
+   the count itself when it is not above eight (signed), else eight. The settler's position is read again for every batch, as the
+   original does. The original leaves the settler in eax; not reproduced. */
+void CDonkeyRole::DropCargo(game::simulation::ObjectBase *settler)
+{
+    for (int kind = 0; kind < 0x2B; ++kind) {
+        int remaining = ((int (CC_THISCALL *)(void *, int))0x00448AC0)(this, kind);
+        while (remaining != 0) {
+            const int batch = (remaining <= 8) ? remaining : 8;
+            const game::map::MapPosition pos = settler->pos;
+            game::simulation::CPileManager::Instance()->DepositNear(pos.X(), pos.Y(), kind, batch);
+            ((void (CC_THISCALL *)(void *, int, int))0x00448B90)(this, kind, batch);
+            remaining -= batch;
+        }
+    }
+    settler->flags = static_cast<game::simulation::ObjectFlags>(static_cast<uint32_t>(settler->flags) & 0xFFFCFFFFu);
+}
+
+/* 0x448F20 (thiscall, no arguments; ret 0). See CDonkeyRole.hpp. The eax left at the ret is not reproduced (the callers
+   0x4487C0, 0x4488CE and 0x4488DF overwrite it or return void). */
+void CDonkeyRole::CleanupJob()
+{
+    field6C = 0;
+    if (byte2E != 0) {
+        if (field38 != 0) {
+            game::simulation::ObjectBase *building = BuildingOf(static_cast<uint32_t>(field38));
+            if (building != nullptr)
+                game::tasks::DispatchTaskKindA(Owner58(building), targetId, 2u);
+        }
+        if (byte2D != 0 && byte48 == 0) {
+            game::simulation::ObjectBase *pile = game::simulation::CObjectList::Instance()[word4A];
+            byte48 = static_cast<uint8_t>(((int (CC_THISCALL *)(void *))VFUNC(pile, 15))(pile));
+            /* the pile of word +0x4A is read again after the slot 15 call, as the original does */
+            pile = game::simulation::CObjectList::Instance()[word4A];
+            static_cast<game::simulation::CPile *>(pile)->QueueStep(static_cast<int>(targetId));
+            word4A = 0;
+            ReleaseStep(TargetSettler(targetId));
+        }
+    }
+    if (byte2F != 0) {
+        if (field34 != 0) {
+            game::simulation::ObjectBase *building = BuildingOf(static_cast<uint32_t>(field34));
+            if (building != nullptr)
+                game::tasks::DispatchTaskKindA(Owner58(building), targetId, 2u);
+        }
+        if (field38 != 0) {
+            game::simulation::ObjectBase *building = BuildingOf(static_cast<uint32_t>(field38));
+            if (building != nullptr)
+                game::tasks::DispatchTaskKindB(Owner58(building), targetId, 2u);
+        }
+    }
+    if (field3C > 0) {
+        game::simulation::ObjectBase *object = game::simulation::CObjectList::Instance()[static_cast<uint32_t>(field3C)];
+        if (object == nullptr) {
+            field3C = 0;
+            return;
+        }
+        const uint8_t kind = static_cast<uint8_t>(object->kind);
+        if (kind != 4 && kind != 2) {
+            field3C = 0;
+            return;
+        }
+        /* CBuilding::ReleaseSettler (0x462AE0) runs on the object for kinds 2 and 4 too: the original does not test the type */
+        reinterpret_cast<game::simulation::CBuilding *>(object)->ReleaseSettler(targetId);
+        field3C = 0;
+    }
+    if (byte78 != 0) {
+        byte78 = 0;
+        TaskEndCheck();
+    }
 }
 
 /* 0x449370 (thiscall, no arguments; ret 0; returns false: the original's al is zero on every path): the task-end check (see
@@ -323,7 +463,7 @@ bool CDonkeyRole::TaskEndCheck()
     if (target != nullptr && target->kind != game::simulation::ObjectKind::Settler)
         target = nullptr;
     if (HasTableEntry())
-        ((void (CC_THISCALL *)(void *, game::simulation::ObjectBase *))0x00448D50)(this, target);
+        DropCargo(target);
     game::roles::GoalTable::Send(target, target->Race(), target->type);
     return false;
 }
@@ -366,8 +506,8 @@ int32_t CDonkeyRole::CheckTarget(int32_t)
 /* 0x4486A0 (thiscall, one argument: the settler; ret 4; virtual slot 7): the job step. The settler's selection bits (0x600)
    run the role's slot 33 with 1 first. The state switch: 6 is the base step (the settler's step byte +0x45 cleared), 21 and 22
    the release step, 23 hands the object of word +0x4C the byte +0x48 and the dword +0x44 (its slot 33) and the settler's id (its
-   slot 16), clears word +0x4C and the dword +0x44, then 0x449370 and 0x449190 run and SetOwnerValue(0); 32 registers the half of
-   the duration (or runs 0x448D50 and then the release step when the half is not reached). Then the byte +0x2C follows the state. */
+   slot 16), clears word +0x4C and the dword +0x44, then TaskEndCheck and ReturnTargetToPrev run and SetOwnerValue(0); 32 registers the
+   half of the duration (or runs DropCargo and then the release step when the half is not reached). Then the byte +0x2C follows the state. */
 void CDonkeyRole::JobStep(game::simulation::ObjectBase *settler)
 {
     if (settler->HasFlag(game::simulation::ObjectFlags::Selected) || settler->HasFlag(game::simulation::ObjectFlags::SelectedAux))
@@ -395,7 +535,7 @@ void CDonkeyRole::JobStep(game::simulation::ObjectBase *settler)
             word4C = 0;
             field44 = 0;
             TaskEndCheck();
-            ((void (CC_THISCALL *)(void *))0x00449190)(this);
+            ReturnTargetToPrev();
             game::tasks::SetOwnerValue(this, 0);
             break;
         }
@@ -404,7 +544,7 @@ void CDonkeyRole::JobStep(game::simulation::ObjectBase *settler)
             int half = (uint8_t)frames >> 1;
             duration = (int8_t)(duration - half);
             if ((int)duration >= half) {
-                ((void (CC_THISCALL *)(void *, game::simulation::ObjectBase *))0x00448D50)(this, settler);
+                DropCargo(settler);
                 settler->RegisterForLogicUpdate(half - 1);
             } else {                                               /* 0x448770 */
                 if (field38 != 0) {
@@ -422,10 +562,10 @@ void CDonkeyRole::JobStep(game::simulation::ObjectBase *settler)
         }
     }
 
-    /* 0x448799: the byte +0x2C follows the state; a job that ends with the state 6 is cleaned up by 0x448F20 first */
+    /* 0x448799: the byte +0x2C follows the state; a job that ends with the state 6 is cleaned up by CleanupJob first */
     uint8_t old = byte2C;
     if ((int)(int8_t)state != (int)old && (field3C != 0 || byte78 != 0) && old == 6)
-        ((void (CC_THISCALL *)(void *))0x00448F20)(this);
+        CleanupJob();
     byte2C = (uint8_t)state;
 }
 
@@ -448,7 +588,7 @@ void CDonkeyRole::LogicUpdate(game::simulation::ObjectBase *settler)
     }
 
     case 14:                                                       /* 0x448A25 */
-        ((void (CC_THISCALL *)(void *))0x00449190)(this);
+        ReturnTargetToPrev();
         return;
 
     case 17:                                                       /* 0x448889: a random delay of 1 to 16 */
@@ -501,12 +641,12 @@ void CDonkeyRole::LogicUpdate(game::simulation::ObjectBase *settler)
     case 21:                                                       /* 0x4488BD */
         settler->flags = static_cast<game::simulation::ObjectFlags>(static_cast<uint32_t>(settler->flags) & 0xFFFCFFFFu);
         MovingOf(settler).action = game::EntityAction::InPlace;
-        ((void (CC_THISCALL *)(void *))0x00448F20)(this);
+        CleanupJob();
         return;
 
     case 22:                                                       /* 0x4488D9 */
         MovingOf(settler).action = game::EntityAction::InPlace;
-        ((void (CC_THISCALL *)(void *))0x00448F20)(this);
+        CleanupJob();
         return;
 
     case 23:                                                       /* 0x4488EA */
@@ -578,7 +718,7 @@ void CDonkeyRole::HandleEvent(game::simulation::ObjectBase *settler, game::roles
                 if (kind == 2 || kind == 4 || kind == 0x10)
                     ((void (CC_THISCALL *)(void *, int))VFUNC(obj, 16))(obj, static_cast<int>(settlerId));
                 word4C = 0;
-                ((void (CC_THISCALL *)(void *))0x00449190)(this);
+                ReturnTargetToPrev();
             }
             byte2D = 0;
             return;
@@ -853,5 +993,41 @@ void CC_THISCALL S4R_CDonkeyRole_ReleaseTarget38(game::roles::settlers::CDonkeyR
 void CC_THISCALL S4R_CDonkeyRole_SwapTargets(game::roles::settlers::CDonkeyRole *self)
 {
     self->SwapTargets();
+    S4R_NO_TAIL_JUMP();
+}
+
+void CC_THISCALL S4R_CDonkeyRole_ReturnTargetToPrev(game::roles::settlers::CDonkeyRole *self)
+{
+    self->ReturnTargetToPrev();
+    S4R_NO_TAIL_JUMP();
+}
+
+void CC_THISCALL S4R_CDonkeyRole_WakeTarget(game::roles::settlers::CDonkeyRole *self)
+{
+    self->WakeTarget();
+    S4R_NO_TAIL_JUMP();
+}
+
+void CC_THISCALL S4R_CDonkeyRole_SetField38(game::roles::settlers::CDonkeyRole *self, uint32_t value)
+{
+    self->SetField38(value);
+    S4R_NO_TAIL_JUMP();   /* keeps the ret 4 of this function */
+}
+
+void CC_THISCALL S4R_CDonkeyRole_ResetSwapState(game::roles::settlers::CDonkeyRole *self)
+{
+    self->ResetSwapState();
+    S4R_NO_TAIL_JUMP();
+}
+
+void CC_THISCALL S4R_CDonkeyRole_DropCargo(game::roles::settlers::CDonkeyRole *self, game::simulation::ObjectBase *settler)
+{
+    self->DropCargo(settler);
+    S4R_NO_TAIL_JUMP();   /* keeps the ret 4 of this function */
+}
+
+void CC_THISCALL S4R_CDonkeyRole_CleanupJob(game::roles::settlers::CDonkeyRole *self)
+{
+    self->CleanupJob();
     S4R_NO_TAIL_JUMP();
 }

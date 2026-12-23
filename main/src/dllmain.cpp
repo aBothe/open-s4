@@ -468,6 +468,7 @@ wchar_t *S4R_SaveLoader_CopyWide(wchar_t *dst, const wchar_t *src, unsigned n);
 #include "game/CEffects.hpp"
 #include "game/CMapGeneratorHost.hpp"
 #include "game/map/CTiling.hpp"
+#include "game/map/Landscape.hpp"
 #include "game/map/CTilingBlock.hpp"
 #include "game/map/TileIdSet.hpp"
 #include "game/map/TileWalkQueue.hpp"
@@ -4915,6 +4916,53 @@ static const hooks::Hook kHooks[] = {
     {0x00468AC0, {0x56, 0x8B, 0xF1, 0x57, 0x8B}, (void *)S4R_CTransportShip_ResetSecondaryDispatch, "game::simulation::CTransportShip::ResetSecondaryDispatch (0x468AC0; thiscall; ret 0)"},
     {0x004B9C50, {0x8B, 0x44, 0x24, 0x08, 0x8B}, (void *)S4R_CStatistic_AddToPlayerSums, "game::statistics::CStatistic::AddToPlayerSums (0x4B9C50; thiscall on the player block; ret 0x14)"},
     {0x004A0F30, {0x8B, 0x44, 0x24, 0x04, 0x8B}, (void *)S4R_CEcoSectorManager_AbsorbSector, "game::ecosector::CEcoSectorManager::AbsorbSector (0x4A0F30; thiscall; ret 8)"},
+    {0x00521890, {0x53, 0x56, 0x57, 0x8B, 0x3D}, (void *)S4R_CTiling_BuildRecordList, "game::map::CTiling::BuildRecordList (0x521890)"},
+    {0x00520C60, {0x8B, 0x44, 0x24, 0x04, 0x81}, (void *)S4R_CTiling_CreateTileLinks, "game::map::CTiling::CreateTileLinks (0x520C60)"},
+    {0x00520D20, {0x81, 0xEC, 0x0C, 0x04, 0x00}, (void *)S4R_CTiling_ReplaceCellTile, "game::map::CTiling::ReplaceCellTile (0x520D20)"},
+    {0x0041A420, {0x53, 0x56, 0x8B, 0xF1, 0x33}, (void *)S4R_CPile_AddFromReserve, "game::simulation::CPile::AddFromReserve (0x41A420)"},
+    {0x0041A490, {0x53, 0x56, 0x8B, 0x44, 0x24}, (void *)S4R_CPile_TakeClaimed, "game::simulation::CPile::TakeClaimed (0x41A490)"},
+    {0x0041A620, {0x56, 0x8B, 0xF1, 0x33, 0xC0}, (void *)S4R_CPile_ReleaseClaimed, "game::simulation::CPile::ReleaseClaimed (0x41A620)"},
+    {0x0041A670, {0x8B, 0xC1, 0x50, 0x8A, 0x48}, (void *)S4R_CPile_ReleaseReserve, "game::simulation::CPile::ReleaseReserve (0x41A670)"},
+    {0x004019E0, {0xA1, 0xA0, 0x29, 0x68, 0x00}, (void *)S4R_Landscape_UpdateCellGround, "game::map::Landscape::UpdateCellGround (0x4019E0)"},
+    {0x0046F860, {0x6A, 0xFF, 0x68, 0xC8, 0x44}, (void *)S4R_CManakopter_DestructBody, "CManakopter::DestructBody (0x46F860)"},
+    {0x00433DA0, {0x53, 0x56, 0x33, 0xF6, 0x33}, (void *)S4R_CMilitaryBuildingRole_ReleaseField182Target, "CMilitaryBuildingRole::ReleaseField182Target (0x433DA0)"},
+    {0x00433E00, {0x33, 0xC0, 0x66, 0x8B, 0x81}, (void *)S4R_CMilitaryBuildingRole_ArmField182Target, "CMilitaryBuildingRole::ArmField182Target (0x433E00)"},
+    {0x004336F0, {0x83, 0xEC, 0x0C, 0x8B, 0x91}, (void *)S4R_CMilitaryBuildingRole_FillReservedSlot, "CMilitaryBuildingRole::FillReservedSlot (0x4336F0)"},
+    {0x00433CF0, {0x8B, 0x54, 0x24, 0x04, 0x56}, (void *)S4R_CMilitaryBuildingRole_AssignField182Target, "CMilitaryBuildingRole::AssignField182Target (0x433CF0)"},
+    {0x004337C0, {0x83, 0xEC, 0x0C, 0x53, 0x55}, (void *)S4R_CMilitaryBuildingRole_RefillClassTwoSlots, "CMilitaryBuildingRole::RefillClassTwoSlots (0x4337C0)"},
+    {0x00432710, {0x53, 0x56, 0x57, 0x8B, 0xF9}, (void *)S4R_CMilitaryBuildingRole_ReleaseField184Target, "CMilitaryBuildingRole::ReleaseField184Target (0x432710)"},
+    {0x004332C0, {0x53, 0x56, 0x57, 0x8B, 0x7C}, (void *)S4R_CMilitaryBuildingRole_ReconcileGarrison, "CMilitaryBuildingRole::ReconcileGarrison (0x4332C0)"},
+    {0x0043CD10, {0x8A, 0x44, 0x24, 0x04, 0x84}, (void *)S4R_CTradingBuildingRole_PickTargetWord, "game::roles::buildings::CTradingBuildingRole::PickTargetWord (0x43CD10)"},
+    {0x0043C510, {0x51, 0x53, 0x55, 0x8B, 0xE9}, (void *)S4R_CTradingBuildingRole_KindShortfall, "game::roles::buildings::CTradingBuildingRole::KindShortfall (0x43C510)"},
+    {0x0043ED70, {0x55, 0x8B, 0x6C, 0x24, 0x08}, (void *)S4R_CTradingBuildingRole_SweepTargetsForBuilding, "game::roles::buildings::CTradingBuildingRole::SweepTargetsForBuilding (0x43ED70)"},
+    {0x00441960, {0x56, 0x8B, 0xF1, 0x57, 0x33}, (void *)S4R_CTradingBuildingRole_ClearTargetLinks, "game::roles::buildings::CTradingBuildingRole::ClearTargetLinks (0x441960)"},
+    {0x0043B3F0, {0x6A, 0xFF, 0x68, 0x94, 0x2F}, (void *)S4R_CTradingBuildingRole_ReleaseOwnedBlocks, "game::roles::buildings::CTradingBuildingRole::ReleaseOwnedBlocks (0x43B3F0)"},
+    {0x004689F0, {0x57, 0x8B, 0xF9, 0x8B, 0x87}, (void *)S4R_CTransportShip_PostPositionOfIdA8, "game::simulation::CTransportShip::PostPositionOfIdA8 (0x4689F0)"},
+    {0x00468A90, {0x8B, 0x44, 0x24, 0x04, 0x8B}, (void *)S4R_CTransportShip_SetPointB0FromObject, "game::simulation::CTransportShip::SetPointB0FromObject (0x468A90)"},
+    {0x0042BC70, {0x83, 0xEC, 0x0C, 0x53, 0x8B}, (void *)S4R_CBuildingSiteRole_ClearFootprintWords, "CBuildingSiteRole::ClearFootprintWords (0x42BC70)"},
+    {0x0042BD90, {0x53, 0x56, 0x8B, 0xF1, 0x57}, (void *)S4R_CBuildingSiteRole_AssignDiggerToSite, "CBuildingSiteRole::AssignDiggerToSite (0x42BD90)"},
+    {0x0042BE60, {0x53, 0x56, 0x57, 0x8B, 0xF9}, (void *)S4R_CBuildingSiteRole_AssignBuilderToSite, "CBuildingSiteRole::AssignBuilderToSite (0x42BE60)"},
+    {0x0042BFD0, {0x53, 0x55, 0x8B, 0x6C, 0x24}, (void *)S4R_CBuildingSiteRole_UpdateSectorsOf, "CBuildingSiteRole::UpdateSectorsOf (0x42BFD0)"},
+    {0x0042C200, {0x64, 0xA1, 0x00, 0x00, 0x00}, (void *)S4R_CBuildingSiteRole_MarkBuildingReady, "CBuildingSiteRole::MarkBuildingReady (0x42C200)"},
+    {0x0042CA90, {0x56, 0x8B, 0xF1, 0x8B, 0x8E}, (void *)S4R_CBuildingSiteRole_ClearGridSlot, "CBuildingSiteRole::ClearGridSlot (0x42CA90)"},
+    {0x0042CAE0, {0x56, 0x8B, 0xF1, 0x8A, 0x86}, (void *)S4R_CBuildingSiteRole_ClaimSectorFor7, "CBuildingSiteRole::ClaimSectorFor7 (0x42CAE0)"},
+    {0x0042CBA0, {0x56, 0x8B, 0xF1, 0x8A, 0x86}, (void *)S4R_CBuildingSiteRole_ClaimSectorFor32, "CBuildingSiteRole::ClaimSectorFor32 (0x42CBA0)"},
+    {0x0042CC60, {0x8B, 0x54, 0x24, 0x04, 0x53}, (void *)S4R_CBuildingSiteRole_ClaimSectorByFlagA, "CBuildingSiteRole::ClaimSectorByFlagA (0x42CC60)"},
+    {0x0042CCF0, {0x8B, 0x81, 0x88, 0x01, 0x00}, (void *)S4R_CBuildingSiteRole_ClaimSectorByFlag9, "CBuildingSiteRole::ClaimSectorByFlag9 (0x42CCF0)"},
+    {0x00449190, {0x55, 0x56, 0x8B, 0xF1, 0x8B}, (void *)S4R_CDonkeyRole_ReturnTargetToPrev, "CDonkeyRole::ReturnTargetToPrev (0x449190)"},
+    {0x00448640, {0x8B, 0x41, 0x30, 0x85, 0xC0}, (void *)S4R_CDonkeyRole_WakeTarget, "CDonkeyRole::WakeTarget (0x448640)"},
+    {0x00448EA0, {0x8B, 0x44, 0x24, 0x04, 0x89}, (void *)S4R_CDonkeyRole_SetField38, "CDonkeyRole::SetField38 (0x448EA0)"},
+    {0x00449800, {0x33, 0xC0, 0x88, 0x41, 0x68}, (void *)S4R_CDonkeyRole_ResetSwapState, "CDonkeyRole::ResetSwapState (0x449800)"},
+    {0x00448D50, {0x53, 0x55, 0x56, 0x57, 0x8B}, (void *)S4R_CDonkeyRole_DropCargo, "CDonkeyRole::DropCargo (0x448D50)"},
+    {0x00448F20, {0x53, 0x56, 0x8B, 0xF1, 0x33}, (void *)S4R_CDonkeyRole_CleanupJob, "CDonkeyRole::CleanupJob (0x448F20)"},
+    {0x0044C470, {0xA1, 0xA8, 0x29, 0x68, 0x00}, (void *)S4R_CGardenerRole_TestCell, "game::roles::settlers::CGardenerRole::TestCell (0x44C470)"},
+    {0x0044C5A0, {0x83, 0xEC, 0x20, 0x53, 0x55}, (void *)S4R_CGardenerRole_SearchCell, "game::roles::settlers::CGardenerRole::SearchCell (0x44C5A0)"},
+    {0x0044B660, {0x6A, 0xFF, 0x68, 0xF3, 0x33}, (void *)S4R_CGardenerRole_DestroyBody, "game::roles::settlers::CGardenerRole::DestroyBody (0x44B660)"},
+    {0x00447190, {0x8B, 0x4C, 0x24, 0x04, 0xA1}, (void *)S4R_CDarkGardenerRole_ProbeCell, "game::roles::settlers::CDarkGardenerRole::ProbeCell (0x447190)"},
+    {0x004467E0, {0x6A, 0xFF, 0x68, 0xA8, 0x32}, (void *)S4R_CDarkGardenerRole_DestroyBody, "game::roles::settlers::CDarkGardenerRole::DestroyBody (0x4467E0)"},
+    {0x0044C980, {0x6A, 0xFF, 0x68, 0x73, 0x34}, (void *)S4R_CGeologistRole_DestroyBody, "game::roles::settlers::CGeologistRole::DestroyBody (0x44C980)"},
+    {0x0044D7C0, {0x8B, 0x0D, 0xA8, 0x29, 0x68}, (void *)S4R_CGeologistRole_CellTest, "game::roles::settlers::CGeologistRole::CellTest (0x44D7C0)"},
+    {0x0044D550, {0x83, 0xEC, 0x20, 0x83, 0xC8}, (void *)S4R_CGeologistRole_SearchTarget, "game::roles::settlers::CGeologistRole::SearchTarget (0x44D550)"},
 };
 #define HOOK_COUNT (sizeof kHooks / sizeof kHooks[0])
 

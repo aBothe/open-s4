@@ -1628,8 +1628,7 @@ void game::map::CTiling::GatherNeighbourhood(uint32_t pass, int32_t x, int32_t y
         const uint32_t value = (word - 10u) <= 0x7FF4u ? word : 0u;
         GAME_VAR(uint32_t, kProbeValues + 4u * static_cast<uintptr_t>(i)) = value;
     }
-    /* 0x521890 (cdecl, no arguments, ret 0): not rebuilt */
-    ((void (CC_CDECL *)())0x00521890)();
+    BuildRecordList();
 }
 
 void CC_CDECL S4R_CTiling_GatherNeighbourhood(uint32_t pass, int32_t x, int32_t y)
@@ -2112,18 +2111,119 @@ void CC_CDECL S4R_CTiling_RebuildTileLinks(uint32_t tile)
     S4R_NO_TAIL_JUMP();
 }
 
+/* 0x520C60 (cdecl, one stack argument: the tile; plain ret; the original's frame is 0x100 bytes): RebuildTileLinks without the
+ * release of the old list. The set is reset and filled by TileWalkQueue::FloodFill from the tile's pass and packed position, a new list
+ * is created from it (TileLinks::Create), stored at +0x10 and its entries are added (TileLinks::AddEntries). The old +0x10 is not read.
+ * Callers ignore eax. */
+void game::map::CTiling::CreateTileLinks(uint32_t tile)
+{
+    alignas(4) uint8_t buffer[0x100];
+    TileIdSet *const set = reinterpret_cast<TileIdSet *>(buffer);
+    set->Reset(0);
+    const uint32_t pass = (TileRecord::At(tile).Flags() >> 27) & 1u;
+    const uint32_t pos = static_cast<uint32_t>(static_cast<int>(TileRecord::At(tile).Position()));
+    TileWalkQueue::FloodFill(set, pass, pos);
+    uint8_t *const created = TileLinks::Create(*reinterpret_cast<const TileLinks::Source *>(buffer));
+    GAME_VAR(uint8_t *, kTileRecords + 20u * tile + 0x10) = created;
+    TileLinks::AddEntries(created);
+}
+
+void CC_CDECL S4R_CTiling_CreateTileLinks(uint32_t tile)
+{
+    game::map::CTiling::CreateTileLinks(tile);
+    S4R_NO_TAIL_JUMP();
+}
+
+/* 0x520D20 (cdecl, three stack arguments: pass, cell, newTile; plain ret; the original's frame is 0x40C bytes). The cell's word in the
+ * grid of pass takes the low word of newTile (the old word is kept). A flood runs from the cell: each of its six neighbours (0x86AD48)
+ * whose word was the old word takes the new word and joins the walk. The old record's cell count (flags bits 13..21) drops by the
+ * number of cells moved and the new record's rises by it, both clamped to 0..0x100; the old record is stored before the new one is read.
+ * eax at the ret is the new record's clamped count shifted by 13, and no caller reads it. The walk list is a local array of 0x8000
+ * entries; the original's list lies in a 0x40C-byte frame (about 250 entries) and would overwrite its saved registers beyond that. */
+void game::map::CTiling::ReplaceCellTile(uint32_t pass, uint32_t cell, uint32_t newTile)
+{
+    uint16_t *const grid = GAME_VAR(uint16_t *, kTileIdGrids + 4u * pass);
+    const uint32_t oldTile = grid[cell];
+    grid[cell] = static_cast<uint16_t>(newTile);
+    int32_t work[0x8000];
+    work[0] = static_cast<int32_t>(cell);
+    uint32_t head = 0;
+    uint32_t count = 1;
+    while (head != count) {
+        const uint32_t idx = static_cast<uint32_t>(work[head]);
+        head += 1;
+        for (uint32_t k = 0; k < 6; ++k) {
+            const uint32_t n = idx + static_cast<uint32_t>(GAME_VAR(int32_t, kNeighbourOffsets6 + 4u * k));
+            if (grid[n] == oldTile) {
+                grid[n] = static_cast<uint16_t>(newTile);
+                work[count] = static_cast<int32_t>(n);
+                count += 1;
+            }
+        }
+    }
+
+    /* clamps a cell count to 0 .. 0x100 */
+    const auto clampCount = [](int32_t value) -> int32_t { return value < 0 ? 0 : (value > 0x100 ? 0x100 : value); };
+
+    const uint32_t oldFlags = GAME_VAR(uint32_t, kTileRecords + 20u * oldTile);
+    const int32_t oldCount = clampCount(static_cast<int32_t>((oldFlags >> 13) & 0x1FFu) - static_cast<int32_t>(count));
+    GAME_VAR(uint32_t, kTileRecords + 20u * oldTile) = (oldFlags & 0xFFC01FFFu) | (static_cast<uint32_t>(oldCount) << 13);
+
+    const uint32_t newFlags = GAME_VAR(uint32_t, kTileRecords + 20u * newTile);
+    const int32_t newCount = clampCount(static_cast<int32_t>((newFlags >> 13) & 0x1FFu) + static_cast<int32_t>(count));
+    GAME_VAR(uint32_t, kTileRecords + 20u * newTile) = (newFlags & 0xFFC01FFFu) | (static_cast<uint32_t>(newCount) << 13);
+}
+
+void CC_CDECL S4R_CTiling_ReplaceCellTile(uint32_t pass, uint32_t cell, uint32_t newTile)
+{
+    game::map::CTiling::ReplaceCellTile(pass, cell, newTile);
+    S4R_NO_TAIL_JUMP();
+}
+
+/* 0x521890 (cdecl, no arguments, plain ret; name a guess): the record list from the six probe values at 0x9040BC. The list takes the
+ * first value (entry 0); each later value that differs from the one before it is appended with its slot in the delta slots (0x9040A0).
+ * When the count is positive and the first value equals the last, the last entry is dropped and the first slot takes its delta slot.
+ * eax at the ret is not a result (see the header). */
+void game::map::CTiling::BuildRecordList()
+{
+    const uint32_t first = GAME_VAR(uint32_t, kProbeValues);
+    GAME_VAR(uint32_t, kRecordList) = first;
+    GAME_VAR(uint32_t, kDeltaIndexOfSlot) = 0;
+    int32_t count = 0;
+    for (uint32_t slot = 1; slot <= 5; ++slot) {
+        const uint32_t value = GAME_VAR(uint32_t, kProbeValues + 4u * slot);
+        if (value != GAME_VAR(uint32_t, kProbeValues + 4u * (slot - 1))) {
+            count += 1;
+            GAME_VAR(uint32_t, kRecordList + 4u * static_cast<uint32_t>(count)) = value;
+            GAME_VAR(uint32_t, kDeltaIndexOfSlot + 4u * static_cast<uint32_t>(count)) = slot;
+        }
+    }
+    GAME_VAR(int32_t, kRecordCount) = count;
+    if (count > 0 && first == GAME_VAR(uint32_t, kProbeValues + 20u)) {
+        GAME_VAR(uint32_t, kDeltaIndexOfSlot) = GAME_VAR(uint32_t, kDeltaIndexOfSlot + 4u * static_cast<uint32_t>(count));
+        count -= 1;
+        GAME_VAR(int32_t, kRecordCount) = count;
+    }
+}
+
+void CC_CDECL S4R_CTiling_BuildRecordList()
+{
+    game::map::CTiling::BuildRecordList();
+    S4R_NO_TAIL_JUMP();
+}
+
 /* 0x520E60 (cdecl, two stack arguments: pass, then pos; plain ret; eax = the new index, which the callers ignore). The cell of pos in
- * the grid of pass takes a copy of its tile (CopyTile). 0x520D20 (cdecl, not rebuilt; pass, cell, new index) runs, the new record's
- * position becomes pos, then 0x520C60 (cdecl, not rebuilt; new index) runs. */
+ * the grid of pass takes a copy of its tile (CopyTile). ReplaceCellTile (0x520D20) runs, the new record's position becomes pos, then
+ * CreateTileLinks (0x520C60) runs. */
 uint32_t game::map::CTiling::SplitCellTile(uint32_t pass, uint32_t pos)
 {
     const uint32_t width = GAME_VAR(uint32_t, kGridWidth);
     const uint32_t cell = static_cast<uint32_t>(static_cast<int32_t>(pos) >> 16) * width + (pos & 0xFFFFu);
     const uint16_t *const grid = GAME_VAR(const uint16_t *, kTileIdGrids + 4u * pass);
     const uint32_t newTile = CopyTile(grid[cell]);
-    ((void(CC_CDECL *)(uint32_t, uint32_t, uint32_t))0x00520D20)(pass, cell, newTile);
+    ReplaceCellTile(pass, cell, newTile);
     TileRecord::At(newTile).SetPosition(MapPosition(static_cast<int>(pos)));
-    ((void(CC_CDECL *)(uint32_t))0x00520C60)(newTile);
+    CreateTileLinks(newTile);
     return newTile;
 }
 

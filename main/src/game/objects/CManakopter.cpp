@@ -11,6 +11,7 @@
 #include "game/objects/IFlyingEntity.hpp"
 #include "game/objects/ObjectIdList.hpp"
 #include "msvc6_stream.h"
+#include "msvc6/MsvcListHead.hpp"
 #include "game/simulation/CLogic.hpp"
 #include "game/simulation/CMapObjectMgr.hpp"
 #include "game/simulation/CObjectList.hpp"
@@ -40,6 +41,61 @@ void CManakopter::TakeDamage(int amount)
 uint32_t CManakopter::TypeId()
 {
     return *reinterpret_cast<const uint32_t *>(static_cast<uintptr_t>(0x0062C650u));
+}
+
+/* the operator delete of the original (0x5AFEF6, cdecl, one argument: the block; it is called even when the block is null) */
+#define OPERATOR_DELETE(block) ((void (CC_CDECL *)(void *))0x005AFEF6u)((block))
+
+/* 0x46F860 (thiscall, no arguments; ret 0): the destructor body. The parts are taken in the original's order:
+     1. the settler list (+0x64) is freed and cleared, and the word +0x6C is zeroed;
+     2. the vtable of the flying part (0x5CB9BC);
+     3. the walker list (+0x54, an ObjectIdList laid out as MsvcListHead) is emptied node by node through MsvcListHead::Erase
+        (0x420500, rebuilt), its sentinel (+0x58) is freed and the count is zeroed;
+     4. the vtable 0x5C2530 of the moving part;
+     5. the events (+0x34): every record gets the CEntityEvent vtable 0x5C2524, the buffer is freed, and begin, end and the
+        capacity become null;
+     6. ObjectBase::Destruct (0x472570, rebuilt) runs last.
+   The original's EH frame (fs:[0], handler 0x5B44C8; FuncInfo at 0x610F48 with no try block) is not reproduced: it only unwinds
+   the destruction of the parts when an exception passes through. The erase of the walker nodes reads the next node before the
+   erase, as the original does (the original's out pointer is not read afterwards). */
+void CManakopter::DestructBody()
+{
+    /* 1 */
+    OPERATOR_DELETE(listBegin);
+    listBegin = nullptr;
+    listEnd = nullptr;
+    field6C = 0;
+
+    /* 2 */
+    vtbl = reinterpret_cast<void *>(0x005CB9BCu);
+
+    /* 3 */
+    msvc6::MsvcListHead *const list = reinterpret_cast<msvc6::MsvcListHead *>(&walkers);
+    ObjectIdList::Node *const sentinel = walkers.sentinel;
+    ObjectIdList::Node *node = sentinel->next;
+    while (node != sentinel) {
+        ObjectIdList::Node *const following = node->next;
+        msvc6::MsvcListNode *outNext = nullptr;
+        list->Erase(&outNext, reinterpret_cast<msvc6::MsvcListNode *>(node));
+        node = following;
+    }
+    OPERATOR_DELETE(sentinel);
+    walkers.sentinel = nullptr;
+    walkers.count = 0;
+
+    /* 4 */
+    vtbl = reinterpret_cast<void *>(0x005C2530u);
+
+    /* 5 */
+    for (tasks::CEntityEvent *record = events.first; record != events.last; ++record)
+        record->vtbl = reinterpret_cast<void *>(0x005C2524u);
+    OPERATOR_DELETE(events.first);
+    events.first = nullptr;
+    events.last = nullptr;
+    events.end = nullptr;
+
+    /* 6 */
+    ObjectBase::Destruct();
 }
 
 }
@@ -107,11 +163,11 @@ void CC_THISCALL S4R_CManakopter_Slot28(game::simulation::CManakopter *self, uin
     S4R_NO_TAIL_JUMP();
 }
 
-/* 0x46F840 (thiscall, one argument, flags; ret 4): virtual slot 2, the scalar deleting destructor. The base destructor 0x46F860
-   (not rebuilt, called by address) runs first; bit 0 of flags frees the object with operator delete (0x5AFEF6, cdecl). */
+/* 0x46F840 (thiscall, one argument, flags; ret 4): virtual slot 2, the scalar deleting destructor. DestructBody (0x46F860) runs
+   first; bit 0 of flags frees the object with operator delete (0x5AFEF6, cdecl). */
 game::simulation::CManakopter *game::simulation::CManakopter::DeletingDestructor(unsigned flags)
 {
-    ((void (CC_THISCALL *)(void *))0x0046F860u)(this);
+    DestructBody();
     if (flags & 1u)
         ((void (CC_CDECL *)(void *))0x005AFEF6u)(this);
     return this;
@@ -122,6 +178,12 @@ game::simulation::CManakopter *CC_THISCALL S4R_CManakopter_DeletingDestructor(ga
     game::simulation::CManakopter *r = self->DeletingDestructor(flags);
     S4R_NO_TAIL_JUMP();
     return r;
+}
+
+void CC_THISCALL S4R_CManakopter_DestructBody(game::simulation::CManakopter *self)
+{
+    self->DestructBody();
+    S4R_NO_TAIL_JUMP();
 }
 
 /* 0x46E960 (thiscall, one argument; ret 4): virtual slot 30. The original body is only the return. */

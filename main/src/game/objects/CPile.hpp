@@ -113,15 +113,33 @@ public:
 
     /* 0x41A8C0 (thiscall, one argument: the object id; ret 4): the queue step of the pile. 0x41BB10 (original: thiscall on the
        sub-record at +0x5C with the id; ret 4) takes the id out of the sub-record and returns its signed byte. A negative value
-       runs 0x41A490 (original; thiscall with -value), a positive one 0x41A420 (original; thiscall with 1). Both are not rebuilt.
-       The name is a guess. */
+       runs TakeClaimed (0x41A490) with -value, a positive one AddFromReserve (0x41A420) with 1. The name is a guess. */
     void QueueStep(int objectId);
 
     /* 0x41A890 (thiscall, one argument: the object id; ret 4; virtual slot 16): the queue step of the pile, a variant of QueueStep.
-       0x41BB10 (original, thiscall on the sub-record at +0x5C with the id) gives a signed value. A negative value runs 0x41A620
-       (original; thiscall with -value); a positive one 0x41A670 (original; thiscall, no arguments). Both are not rebuilt.
-       The name is a guess. */
+       0x41BB10 (original, thiscall on the sub-record at +0x5C with the id) gives a signed value. A negative value runs
+       ReleaseClaimed (0x41A620) with -value; a positive one ReleaseReserve (0x41A670). The name is a guess. */
     void QueueStepSlot16(int32_t objectId);
+
+    /* 0x41A420 (thiscall, one argument: the count; ret 4): moves up to count items from the reserved room (the byte at +0x47)
+       into the amount. The count is cut to 8 - amount (the amount is set to 8 when it is above 8), to the byte at +0x47, and
+       nothing happens when that is not positive. The amount grows, the byte at +0x47 drops, CountAmount(count, 0) runs, and the
+       role's slot 2 gets (this, count). The role is not checked for NULL (as the original). The name is a guess. */
+    void AddFromReserve(int count);
+
+    /* 0x41A490 (thiscall, one argument: the count; ret 4): takes up to count items of the amount, cut to the amount byte (+0x45)
+       and to the claimed byte (+0x46). Both bytes drop by the taken count, CountAmount(-taken, 0) runs, the role's slot 3 gets
+       (this, 1), and when the amount byte is then zero the claimed byte is cleared and the role's slot 4 gets this. No check
+       that the count is positive (the original has none; the callers pass a positive count). The name is a guess. */
+    void TakeClaimed(int count);
+
+    /* 0x41A620 (thiscall, one argument: the count; ret 4): for min(count, claimed byte at +0x46) items, the claimed byte goes down
+       by one and the role's slot 6 gets this. Nothing when the count is not positive. The name is a guess. */
+    void ReleaseClaimed(int count);
+
+    /* 0x41A670 (thiscall, no arguments; ret 0): the reserved room byte (+0x47) goes down by one and the role's slot 8 gets this
+       (the callee pops its argument, so this function's ret is 0). The name is a guess. */
+    void ReleaseReserve();
 
     /* 0x41A900 (thiscall, one argument; ret 4; virtual slot 28): the sub-record list (+0x5C) is visited with the argument
        (CTaskEntryList::VisitSlot20, 0x41BB60). The name is a guess. */
@@ -289,5 +307,9 @@ void CC_THISCALL S4R_CPile_AddEntry(game::simulation::CPile *self, int objectId,
 uint32_t CC_THISCALL S4R_CPile_ChangeKind(void *unusedEcx, game::simulation::CPile *pile, int kind); /* 0x41C050 (static; ret 8) */
 bool CC_THISCALL S4R_CPile_ChangeKindTo(game::simulation::CPile *self, int kind); /* 0x41AA70 (ret 4) */
 void CC_THISCALL S4R_CPile_ReserveItems(game::simulation::CPile *self, int count); /* 0x41A5F0 (ret 4) */
+void CC_THISCALL S4R_CPile_AddFromReserve(game::simulation::CPile *self, int count); /* 0x41A420 (ret 4) */
+void CC_THISCALL S4R_CPile_TakeClaimed(game::simulation::CPile *self, int count); /* 0x41A490 (ret 4) */
+void CC_THISCALL S4R_CPile_ReleaseClaimed(game::simulation::CPile *self, int count); /* 0x41A620 (ret 4) */
+void CC_THISCALL S4R_CPile_ReleaseReserve(game::simulation::CPile *self); /* 0x41A670 (ret 0) */
 
 #endif

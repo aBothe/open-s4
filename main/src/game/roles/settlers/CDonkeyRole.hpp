@@ -108,26 +108,58 @@ public:
     /* 0x448DE0 (thiscall, no arguments; ret 0): releases the first target (field34). When byte +0x2F is set and field34 names a
        building (kind 8), the building's +0x58 object gets 0x43D230 with (targetId, 2); then field34 is cleared. When field38 names a
        building, field38 becomes 0, field34 takes that id, the +0x58 object of the building gets 0x43CFC0 with (targetId, 2, byte
-       +0x68), and StartWalk runs with the position (+0x4C) of the building of field34 and flags 0. Otherwise TaskEndCheck, 0x449190
-       (not rebuilt) and SetOwnerValue(0) run. The name is a guess. */
+       +0x68), and StartWalk runs with the position (+0x4C) of the building of field34 and flags 0. Otherwise TaskEndCheck, ReturnTargetToPrev
+       (ReturnTargetToPrev) and SetOwnerValue(0) run. The name is a guess. */
     void ReleaseTarget34();
 
     /* 0x448EC0 (thiscall, no arguments; ret 0): releases the second target (field38): field38 is cleared; when byte +0x2E is set,
        the +0x58 object of the building of the old field38 gets 0x43D230 with (targetId, 2). Then, when field34 is zero,
-       SetOwnerValue(0) and 0x449190 run. The name is a guess. */
+       SetOwnerValue(0) and ReturnTargetToPrev run. The name is a guess. */
     void ReleaseTarget38();
 
     /* 0x449240 (thiscall, no arguments; ret 0): swaps the two targets. Does nothing unless targetId names a settler. The walk
        position is the +0x4C dword of the building of field38 when field74 is 1, of field34 when field74 is 2 (a missing building is
        read at address 0x4C, as the original does), else prevPos (+0x1C). The settler of targetId gets WalkTo(position, 0); then
-       field34 and field38 are swapped, 0x449800 (not rebuilt) runs on the role and byte +0x78 becomes 1. The name is a guess. */
+       field34 and field38 are swapped, ResetSwapState runs on the role and byte +0x78 becomes 1. The name is a guess. */
     void SwapTargets();
 
     /* 0x449370 (thiscall, no arguments; ret 0; returns false): the task-end check. QueueStep (slot 9) runs it when the task list
        has ended. The target (targetId) is taken when it is a settler (else none); when HasTableEntry is true the settler goes to
-       0x448D50 (not rebuilt, called by address); then GoalTable::Send(target, its race, its word at +0x0C). The target is read
+       DropCargo; then GoalTable::Send(target, its race, its word at +0x0C). The target is read
        without a null test, as the original does. */
     bool TaskEndCheck();
+
+    /* 0x449190 (thiscall, no arguments; ret 0): when targetId is set and the cell of the old position (prevPos) and the cell of the
+       target hold records with the same high word (the object index), the task-end check runs, the target's walk byte +0x24 becomes
+       1, the target walks back to prevPos (flags 0), this state becomes 6, the target's action becomes Walk, BaseStep runs on the
+       target, and byte +0x78 becomes 1. The eax left at the ret is not reproduced (see CDonkeyRole.cpp). The name is a guess. */
+    void ReturnTargetToPrev();
+
+    /* 0x448640 (thiscall, no arguments; ret 0): when targetId is set, the target (a settler, else none) gets RegisterForLogicUpdate(1).
+       The name is a guess. */
+    void WakeTarget();
+
+    /* 0x448EA0 (thiscall, one argument: the id; ret 4): the second target (field38) gets the id. The eax left at the ret is the
+       argument (not reproduced). The name is a guess. */
+    void SetField38(uint32_t value);
+
+    /* 0x449800 (thiscall, no arguments; ret 0): the flag byte +0x68 (entries[1].byte08) and the dword +0x74 (field74) become zero,
+       the source of the walk position in SwapTargets. The name is a guess. */
+    void ResetSwapState();
+
+    /* 0x448D50 (thiscall, one argument: the settler; ret 4): the role's carried goods are dropped at the settler's position. For each
+       of the 0x2B kinds, the count of the kind (0x448AC0, not rebuilt, called by address) is dropped in batches of at most eight:
+       DepositNear (0x41B6F0) at the settler's position, then 0x448B90 (not rebuilt, called by address) takes the batch from the role.
+       Last, the settler's flags lose the bits 0x30000. The name is a guess. */
+    void DropCargo(game::simulation::ObjectBase *settler);
+
+    /* 0x448F20 (thiscall, no arguments; ret 0): the job cleanup. Clears field6C; when byte +0x2E is set, the building of field38
+       gets DispatchTaskKindA (targetId, 2); when byte +0x2D is set and byte +0x48 is zero, the pile of word +0x4A gets its slot 15
+       (the byte +0x48 is its low byte), CPile::QueueStep (targetId), word +0x4A becomes 0 and the role's slot 9 (ReleaseStep) runs
+       on the target. When byte +0x2F is set, the buildings of field34 (DispatchTaskKindA) and field38 (DispatchTaskKindB) get the
+       task; when field3C is positive, the object of field3C (kind 2 or 4) gets CBuilding::ReleaseSettler (targetId) and field3C
+       becomes 0; then byte +0x78, when set, becomes 0 and TaskEndCheck runs. The name is a guess. */
+    void CleanupJob();
 
     /* 0x448A90 (thiscall, one argument: the settler; ret 4; virtual slot 9): the step after a release. The settler's task moves to
        the next node; when that is not the list's sentinel the logic step (this role's slot 10) runs, else 0x449370 runs on the role. */
@@ -195,6 +227,12 @@ void CC_THISCALL S4R_CDonkeyRole_StartWalk(game::roles::settlers::CDonkeyRole *s
 void CC_THISCALL S4R_CDonkeyRole_AssignWalk(game::roles::settlers::CDonkeyRole *self, uint32_t pos, uint32_t id); /* 0x4490A0, ret 8 */
 game::roles::settlers::CDonkeyRole *CC_THISCALL S4R_CDonkeyRole_DeletingDestructor(game::roles::settlers::CDonkeyRole *self, uint32_t flags);
 bool CC_THISCALL S4R_CDonkeyRole_HasTableEntry(game::roles::settlers::CDonkeyRole *self);
+void CC_THISCALL S4R_CDonkeyRole_ReturnTargetToPrev(game::roles::settlers::CDonkeyRole *self); /* 0x449190, ret 0 */
+void CC_THISCALL S4R_CDonkeyRole_WakeTarget(game::roles::settlers::CDonkeyRole *self); /* 0x448640, ret 0 */
+void CC_THISCALL S4R_CDonkeyRole_SetField38(game::roles::settlers::CDonkeyRole *self, uint32_t value); /* 0x448EA0, ret 4 */
+void CC_THISCALL S4R_CDonkeyRole_ResetSwapState(game::roles::settlers::CDonkeyRole *self); /* 0x449800, ret 0 */
+void CC_THISCALL S4R_CDonkeyRole_DropCargo(game::roles::settlers::CDonkeyRole *self, game::simulation::ObjectBase *settler); /* 0x448D50, ret 4 */
+void CC_THISCALL S4R_CDonkeyRole_CleanupJob(game::roles::settlers::CDonkeyRole *self); /* 0x448F20, ret 0 */
 int CC_THISCALL S4R_CDonkeyRole_ReturnField34(game::roles::settlers::CDonkeyRole *self); /* 0x448DD0 */
 int CC_THISCALL S4R_CDonkeyRole_ReturnField38(game::roles::settlers::CDonkeyRole *self); /* 0x448EB0 */
 void CC_THISCALL S4R_CDonkeyRole_ReleaseTarget34(game::roles::settlers::CDonkeyRole *self); /* 0x448DE0, ret 0 */

@@ -35,3 +35,5 @@ Fixed regression of the rebuild: CAIEcoSectorAIEx::DeletingDtor (0x507DA0) divid
 `CFreeWorkerRole::LogicStep` (0x44AB80) computes the walk steps of state 0 in double precision where the original keeps them on the x87 stack; the seed traces of three maps were identical, but other inputs were not compared.
 
 `CTiling::RegionTouchesTile` (0x520EC0) keeps its walk list in 0x1000 local entries; the original writes past the list in its 0x914-byte frame without a check (BUGS.md 195).
+
+`CTiling::ReplaceCellTile` (0x520D20) keeps its walk list in 0x8000 local entries; the original writes past the list in its 0x40C-byte frame without a check (BUGS.md 200).

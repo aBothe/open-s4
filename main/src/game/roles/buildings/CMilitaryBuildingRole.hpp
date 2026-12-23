@@ -179,6 +179,46 @@ public:
        end +0x1B0), or -1. An id of zero or less gives -1 at once (a signed test). Called by Slot20. */
     int32_t GarrisonIndexOf(int32_t id);
 
+    /* 0x433DA0 (thiscall, one argument, not read; ret 4): clears the word field182 and the sound slot 9 / job 9 fields, then the
+       object of field182 loses the flag 0x100, its role gets slot 12 with 0, and the object manager kills the id (0x476070, with 0).
+       The name is a guess. */
+    void ReleaseField182Target(uintptr_t unused);
+
+    /* 0x433E00 (thiscall, one argument, not read; ret 4): when field182 is set, the object of field182 gets the flag 0x10000, the
+       sound slot 9 is set active with its job (+0x154) and job 9's counter is zeroed. The name is a guess. */
+    void ArmField182Target(uintptr_t unused);
+
+    /* 0x4336F0 (thiscall, no arguments; ret 0): when the reserved byte index (+0xDF of the type entry, signed) is not negative and
+       the id list has no id at that index, the id of the highest type (the object's word +0x0C, strictly greater wins, the search
+       goes down from the limit byte +0xDC) among the ids whose record flag (+0xE9, 12-byte records) is set moves to that index, its
+       old word becomes 0, and 0x4329F0 runs with (object, index, -2, 0). The name is a guess. */
+    void FillReservedSlot();
+
+    /* 0x433CF0 (thiscall, two arguments: the building and the flag; ret 8): the building's point48 (+0x48: the low word, zero-extended,
+       and the high word, signed) and its owner's player (Player()) go to 0x455420 (thiscall on the settler table at 0x72C450, the answer is a word),
+       which becomes field182. That object's role gets slot 12 with the owner's id (ownerId). Then, with flag 0, its flags gain
+       0x10000 and sound slot 9 is set active with its job (+0x154) and job 9's counter zeroed; otherwise its flags lose 0x30000 and
+       the slot 9 / job 9 fields are cleared. The name is a guess. */
+    void AssignField182Target(game::simulation::CBuilding *building, uint8_t flag);
+
+    /* 0x4337C0 (thiscall, no arguments; ret 0): walks the id list from index 0 up to its count. For each nonzero id whose object's
+       type has class 2 in the table at 0x72E0B4, and while the cursor (a local that starts at 0 and only grows) is below the limit
+       byte +0xDC, the first record from the cursor with a zero flag (+0xE9, 12-byte records) takes the id: the id is zeroed in its old
+       slot among the first limit words, the new index gets the id, and 0x4329F0 runs with (object, index, -1, 0). The name is a guess. */
+    void RefillClassTwoSlots();
+
+    /* 0x432710 (thiscall, one argument: a flag byte; ret 4): the object of field184 gets its virtual slot 14 and 26 (no arguments),
+       ObjectBase::UnregisterFromLogicUpdate, GoalTable::SendOwnGoal, its flags lose 0x30000, 0x4329F0 runs with (object, -1, -1, 0), and
+       field184 is zeroed. When the flag is nonzero, the owner object (ownerId) goes to AssignField182Target with flag 0. The name is a guess. */
+    void ReleaseField184Target(uint8_t flag);
+
+    /* 0x4332C0 (thiscall, one argument: the object; ret 4): returns when AreaCheckOfObject (0x433290) answers nonzero. Else the counters
+       field17D against field181 (unsigned): when field17D is larger, 0x434680 (thiscall, args 0 and 1) gives an index, and that
+       index counts as found when it is 0 or more. When it is not found and the count +0x17C is above field180, 0x434680 (args 1 and 1)
+       gives the index. A negative index returns. Else 0x4335C0 runs with (object, index); then, when the first branch found, 0x4337C0
+       (RefillClassTwoSlots) runs, otherwise 0x4336F0 (FillReservedSlot). The name is a guess. */
+    void ReconcileGarrison(game::simulation::ObjectBase *obj);
+
     /* the fields after the IBuildingRole part (its size is 0x178) */
     void    *typeEntry;      /* +0x178: the building type table entry of the object (set by SetEntry; 0x350 bytes each) */
     uint8_t  count;          /* +0x17C: a counter of the building (its meaning is not known; the dump prints it) */
@@ -267,5 +307,12 @@ void CC_THISCALL S4R_CMilitaryBuildingRole_ClearField184AndRunState(game::roles:
 int32_t CC_THISCALL S4R_CMilitaryBuildingRole_GarrisonIndexOf(game::roles::buildings::CMilitaryBuildingRole *self, int32_t id); /* 0x434700 */
 
 void CC_THISCALL S4R_CMilitaryBuildingRole_StepAndDraw(game::roles::buildings::CMilitaryBuildingRole *self, game::simulation::CBuilding *building, game::simulation::DrawRecord *record); /* 0x432CA0 */
+void CC_THISCALL S4R_CMilitaryBuildingRole_ReleaseField182Target(game::roles::buildings::CMilitaryBuildingRole *self, uintptr_t unused); /* 0x433DA0 (ret 4) */
+void CC_THISCALL S4R_CMilitaryBuildingRole_ArmField182Target(game::roles::buildings::CMilitaryBuildingRole *self, uintptr_t unused); /* 0x433E00 (ret 4) */
+void CC_THISCALL S4R_CMilitaryBuildingRole_FillReservedSlot(game::roles::buildings::CMilitaryBuildingRole *self); /* 0x4336F0 (ret 0) */
+void CC_THISCALL S4R_CMilitaryBuildingRole_AssignField182Target(game::roles::buildings::CMilitaryBuildingRole *self, game::simulation::CBuilding *building, uint8_t flag); /* 0x433CF0 (ret 8) */
+void CC_THISCALL S4R_CMilitaryBuildingRole_RefillClassTwoSlots(game::roles::buildings::CMilitaryBuildingRole *self); /* 0x4337C0 (ret 0) */
+void CC_THISCALL S4R_CMilitaryBuildingRole_ReleaseField184Target(game::roles::buildings::CMilitaryBuildingRole *self, uint8_t flag); /* 0x432710 (ret 4) */
+void CC_THISCALL S4R_CMilitaryBuildingRole_ReconcileGarrison(game::roles::buildings::CMilitaryBuildingRole *self, game::simulation::ObjectBase *obj); /* 0x4332C0 (ret 4) */
 
 #endif

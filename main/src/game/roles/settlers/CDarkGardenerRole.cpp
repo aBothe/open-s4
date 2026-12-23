@@ -227,8 +227,8 @@ void game::roles::settlers::CDarkGardenerRole::LogicUpdate(game::simulation::Obj
         for (int i = 0; i < 6 && !found; ++i) {
             int x = settler->pos.X() + kGardenerNeighbour[i][0];
             int y = settler->pos.Y() + kGardenerNeighbour[i][1];
-            /* 0x447190 (stdcall-like: x, y, flag; ret 0xC; ecx not read) and the cell test 0x40E730 (ret 0x14) */
-            if (((uint8_t (CC_THISCALL *)(void *, int, int, int))0x00447190)(this, x, y, 0) != 0 &&
+            /* the cell probe ProbeCell (0x447190) and the cell test 0x40E730 (ret 0x14, on the deco manager 0x682A38) */
+            if (ProbeCell(x, y, false) &&
                 ((uint8_t (CC_THISCALL *)(void *, int, int, int, int, int))0x0040E730)(
                     reinterpret_cast<void *>(0x00682A38), x, y, 0xD8, 0, 0) != 0) {
                 found = true;
@@ -369,7 +369,7 @@ bool game::roles::settlers::CDarkGardenerRole::FindTargetCell(game::simulation::
         if (game::map::TileRecord::At(land.TileIds()[cellIndex]).Sector() != key) {
             continue;
         }
-        if (((uint8_t (CC_THISCALL *)(void *, int, int, int))0x00447190)(this, X, Y, 0) == 0) {
+        if (!ProbeCell(X, Y, false)) {
             continue;
         }
 
@@ -456,11 +456,67 @@ int32_t CC_THISCALL S4R_CDarkGardenerRole_ReturnGlobal6294DC(game::roles::settle
     return result;
 }
 
-/* 0x4468A0 (thiscall, one argument: the flags; ret 4; returns this): virtual slot 2, the scalar deleting destructor. The body
-   0x4467E0 (the original destructor, with its EH frame) is called by its address; the object is freed only with bit 0. */
+/* 0x447190 (stdcall-like: x, y, flag; ret 0xC; returns al; ecx is not read): the cell probe of the target search. The order of the
+   original: the cell (x, y) must be inside the map (unsigned compares with 0x6829A8); its flag byte at 0x681CF0 + index: with flag 0
+   the mask is 0x3F, with flag 1 the cell needs bit 0x20 and the mask is 0x1F; a set mask bit fails. The word of 0x681E08 must be 0
+   unless flag is set; the tile word of 0x6829A4 must be 0; the result is (byte +1 of the 4-byte record of 0x6829A0) & 0xF0 != 0x20. */
+bool game::roles::settlers::CDarkGardenerRole::ProbeCell(int x, int y, bool flag)
+{
+    const uint32_t width = GAME_VAR(uint32_t, 0x006829A8);
+    if (!(static_cast<uint32_t>(x) < width && static_cast<uint32_t>(y) < width))
+        return false;
+    const uint32_t index = width * static_cast<uint32_t>(y) + static_cast<uint32_t>(x);
+    const uint8_t cell = GAME_VAR(uint8_t *, 0x00681CF0)[index];
+
+    uint8_t mask = 0x3F;
+    if (flag) {
+        if ((cell & 0x20) == 0)
+            return false;
+        mask = 0x1F;
+    }
+    if ((cell & mask) != 0)
+        return false;
+    if (GAME_VAR(uint16_t *, 0x00681E08)[index] != 0 && !flag)
+        return false;
+    if (GAME_VAR(uint16_t *, 0x006829A4)[index] != 0)
+        return false;
+    const uint8_t *records = GAME_VAR(uint8_t *, 0x006829A0);
+    return (records[index * 4 + 1] & 0xF0) != 0x20;
+}
+
+/* 0x4467E0 (thiscall, no arguments; ret 0): the destructor body. The order of the original: the vtable 0x5C6A60; when dword40 is not
+   -1 the cell (dword40, dword44) loses bit 0x20; the queue (the list struct at +0x2C) nodes are erased one by one (0x447500, the
+   node after the erased one is taken first); the sentinel (+0x30) is freed (0x5AFEF6, also when it is the only node), the
+   sentinel and the count (+0x34) become 0; the vtable 0x5C67A8 (ISettlerRole) is stored last. The EH frame of the original is
+   not reproduced (it has no catch block). */
+void game::roles::settlers::CDarkGardenerRole::DestroyBody()
+{
+    *reinterpret_cast<void **>(this) = reinterpret_cast<void *>(0x005C6A60);
+    if (fields.dword40 != -1) {
+        const uint32_t width = GAME_VAR(uint32_t, 0x006829A8);
+        uint8_t *cellFlags = GAME_VAR(uint8_t *, 0x00681CF0);
+        cellFlags[width * static_cast<uint32_t>(fields.dword44) + static_cast<uint32_t>(fields.dword40)] &= 0xDF;
+    }
+
+    game::tasks::EntityTaskList *queue = reinterpret_cast<game::tasks::EntityTaskList *>(&byte2C);
+    game::tasks::EntityTaskNode *sentinel = static_cast<game::tasks::EntityTaskNode *>(fields.queueList);
+    game::tasks::EntityTaskNode *node = sentinel->next;
+    while (node != sentinel) {
+        game::tasks::EntityTaskNode *const current = node;
+        node = current->next;
+        queue->Erase(current);
+    }
+    CALL_OPERATOR_DELETE(fields.queueList);
+    fields.queueList = nullptr;
+    fields.queueCount = 0;
+    *reinterpret_cast<void **>(this) = reinterpret_cast<void *>(0x005C67A8);
+}
+
+/* 0x4468A0 (thiscall, one argument: the flags; ret 4; returns this): virtual slot 2, the scalar deleting destructor. Runs DestroyBody;
+   the object is freed only with bit 0. */
 game::roles::settlers::CDarkGardenerRole *game::roles::settlers::CDarkGardenerRole::ScalarDeleting(unsigned flags)
 {
-    ((void (CC_THISCALL *)(void *))0x004467E0)(this);
+    DestroyBody();
     if ((flags & 1) != 0)
         CALL_OPERATOR_DELETE(this);
     return this;
@@ -530,4 +586,14 @@ void CC_THISCALL S4R_CDarkGardenerRole_Dump(game::roles::settlers::CDarkGardener
 {
     self->Dump(*(msvc6::OStream *)stream);
     S4R_NO_TAIL_JUMP();
+}
+
+bool CC_STDCALL S4R_CDarkGardenerRole_ProbeCell(int x, int y, uint8_t flag)
+{
+    return game::roles::settlers::CDarkGardenerRole::ProbeCell(x, y, flag != 0);
+}
+
+void CC_THISCALL S4R_CDarkGardenerRole_DestroyBody(game::roles::settlers::CDarkGardenerRole *self)
+{
+    self->DestroyBody();
 }

@@ -202,5 +202,9 @@ Found while rebuilding. Unless noted, the rebuilt code **keeps** the behaviour s
 | 197 | `CTiling` eco sector tile move (0x521700) | The queue of 0x8000 entries on the stack is written with an index that is neither bounded nor masked. | kept |
 | 198 | `CTiling` tile word flood (0x521570) | The queue has 256 entries and both indexes wrap at 8 bits with no full check, so more than 256 waiting tiles overwrite pending ones. | kept |
 | 199 | `CEcoSectorManager` sector merge (0x4A0F30) | The second loop takes its bound from the surviving sector and reads the bytes of the losing sector at the same index without checking its size. | kept |
+| 200 | `CTiling` tile replacement (0x520D20) | The walk list in the 0x40C-byte stack frame holds about 256 entries and is filled without a bound check. | fixed |
+| 201 | `CTradingBuildingRole` target link clear (0x441960) | When the target is a building and the owner id names no building, the owner id is read through a null pointer (address 8). | kept |
+| 202 | `CTransportShip` position post (0x4689F0) | A nonzero object id that does not name a building makes the point be read through a null pointer (address 0x50). | kept |
+| 203 | `CTradingBuildingRole` shortfall count (0x43C510) | A pile id that does not name a pile leaves a null pointer whose vtable is read. | kept |
 
 Where the rebuild itself differs from the original (not bugs of the game): [docs/rebuild-differences.md](docs/rebuild-differences.md).

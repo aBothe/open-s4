@@ -18,10 +18,12 @@
    Also rebuilt: slot 1 0x42ACB0 (the debug dump; its float goes through OStream::OutFloatBits), slot 3 0x42B3C0 (the mode
    state machine; jump table 0x42BB30), slot 8 0x42C3F0 (start or stop the site), slot 11 0x42C560 (CrushBuilding), slot 22
    0x42D4F0 (the statistics writer; its event is 0x25C or 0x25A).
-   Not rebuilt (still the original code): none of the slots above. The helpers
-   of slot 3 0x42BD90, 0x42BFD0, 0x42BE60, 0x42BC70, 0x42C200 and 0x42CA90 are not rebuilt either. Helper 0x42C3B0 is not
+   Not rebuilt (still the original code): none of the slots above. The helpers 0x42BD90 (AssignDiggerToSite),
+   0x42BE60 (AssignBuilderToSite), 0x42BFD0 (UpdateSectorsOf), 0x42BC70 (ClearFootprintWords), 0x42C200 (MarkBuildingReady),
+   0x42CA90 (ClearGridSlot), 0x42CAE0 (ClaimSectorFor7), 0x42CBA0 (ClaimSectorFor32), 0x42CC60 (ClaimSectorByFlagA) and
+   0x42CCF0 (ClaimSectorByFlag9) are members now. Helper 0x42C3B0 is not
    rebuilt as a member; 0x42AC60 (OwnerCellRecordWord), 0x42CDA0, 0x42CDE0, 0x42CE10, 0x42CEA0 and 0x42C9E0 (ReleaseOwnerCellSectors)
-   are members now; 0x42B2A0 is rebuilt as SetSiteSlotAndSize.
+   are members now; 0x42B2A0 is rebuilt as SetSiteSlotAndSize. Still by address: 0x42CEE0, 0x42A690, 0x41F3D0, 0x47A1D0, 0x402970.
    The default constructor 0x42A800 and the stream constructor 0x42A960 are rebuilt (ConstructFromStream).
 
    Fields from the constructors, the stream loader, the slots above and the dump. The names come from the use; the
@@ -186,6 +188,46 @@ public:
        0 otherwise. The meaning of the +0x4C dword and of the record is not known. */
     uint32_t OwnerCellRecordWord();
 
+    /* 0x42BC70 (thiscall, one argument: the object; ret 4; not virtual): clears the footprint words of the object's cells (the
+       bit rows of the record's list at +0x2D4). No return value (eax is not read by the callers). See the .cpp */
+    void ClearFootprintWords(game::simulation::ObjectBase *obj);
+
+    /* 0x42BD90 (thiscall, one argument: the object; ret 4; not virtual): counts a digger on the site (counter18D) when the
+       site has room; the material kind 2 goes through 0x49B8F0. See the .cpp */
+    void AssignDiggerToSite(game::simulation::ObjectBase *obj);
+
+    /* 0x42BE60 (thiscall, one argument: the object; ret 4; not virtual): counts a builder on the site (counter191), the kind 3
+       through 0x49B8F0. Starts with the test 0x42C740 (its result is the gate). See the .cpp */
+    void AssignBuilderToSite(game::simulation::ObjectBase *obj);
+
+    /* 0x42BFD0 (thiscall, one argument: the object; ret 4; not virtual): the sector claims and releases of the object's cell
+       sector (0x9040FC record) for the piles and the flag 0x1B8. See the .cpp */
+    void UpdateSectorsOf(game::simulation::ObjectBase *obj);
+
+    /* 0x42C200 (thiscall, one argument: the object; ret 4; not virtual): traces "Building nr: %u ready", releases the sector
+       flags, the pile objects (slot 16 and KillPile), notifies the object list and sets the object's flags. The original's
+       fs:[0] frame is not reproduced (no catch). See the .cpp */
+    void MarkBuildingReady(game::simulation::ObjectBase *obj);
+
+    /* 0x42CA90 (thiscall, one argument: the player; ret 4; not virtual): mode 4, clears the grid byte of the site's slot and the
+       slot (gridSlot = -1), then releases the owner cell's sector (ReleaseSectorByFlag9) when its record word is positive */
+    void ClearGridSlot(int32_t player);
+
+    /* 0x42CAE0 (thiscall, one argument: the sector id; ret 4; not virtual): the claim of material 7 (flag 0x1BB, byte +0x1C) */
+    void ClaimSectorFor7(int32_t sectorId);
+
+    /* 0x42CBA0 (thiscall, one argument: the sector id; ret 4; not virtual): the claim of material 0x20 (flag 0x1BC, byte +0x1D) */
+    void ClaimSectorFor32(int32_t sectorId);
+
+    /* 0x42CC60 (thiscall, one argument: the sector id; ret 4; not virtual): the claim by flag 0x1BA (byte +0x16, word +0x1A) */
+    void ClaimSectorByFlagA(int32_t sectorId);
+
+    /* 0x42CCF0 (thiscall, one argument: the sector id; ret 4; not virtual): the claim by flag 0x1B9 (byte +0x15, word +0x18) */
+    void ClaimSectorByFlag9(int32_t sectorId);
+
+    /* the sector's byte +0x14 test and increment shared by the four claims (see the .cpp); false when the claim stops here */
+    bool CountIdleSector(uint8_t *record);
+
     uint8_t   counter18D;      /* +0x18D: a counter that the helper 0x42C3B0 decrements; read by the stream constructor */
     uint8_t   byte18E;         /* +0x18E: read by the stream constructor; NOT written by the default constructor (as the original) */
     uint8_t   byte18F;         /* +0x18F: read by the stream constructor; zeroed by the default constructor */
@@ -286,5 +328,15 @@ void CC_THISCALL S4R_CBuildingSiteRole_CheckDeactivateUrgentBuilder(game::roles:
 uint32_t CC_THISCALL S4R_CBuildingSiteRole_OwnerCellRecordWord(game::roles::buildings::CBuildingSiteRole *self); /* 0x42AC60 */
 void CC_THISCALL S4R_CBuildingSiteRole_Slot3(game::roles::buildings::CBuildingSiteRole *self, game::simulation::ObjectBase *obj); /* 0x42B3C0 (ret 4) */
 void CC_THISCALL S4R_CBuildingSiteRole_Dump(game::roles::buildings::CBuildingSiteRole *self, msvc6::OStream *stream); /* 0x42ACB0 (ret 4) */
+void CC_THISCALL S4R_CBuildingSiteRole_ClearFootprintWords(game::roles::buildings::CBuildingSiteRole *self, game::simulation::ObjectBase *obj); /* 0x42BC70 (ret 4) */
+void CC_THISCALL S4R_CBuildingSiteRole_AssignDiggerToSite(game::roles::buildings::CBuildingSiteRole *self, game::simulation::ObjectBase *obj); /* 0x42BD90 (ret 4) */
+void CC_THISCALL S4R_CBuildingSiteRole_AssignBuilderToSite(game::roles::buildings::CBuildingSiteRole *self, game::simulation::ObjectBase *obj); /* 0x42BE60 (ret 4) */
+void CC_THISCALL S4R_CBuildingSiteRole_UpdateSectorsOf(game::roles::buildings::CBuildingSiteRole *self, game::simulation::ObjectBase *obj); /* 0x42BFD0 (ret 4) */
+void CC_THISCALL S4R_CBuildingSiteRole_MarkBuildingReady(game::roles::buildings::CBuildingSiteRole *self, game::simulation::ObjectBase *obj); /* 0x42C200 (ret 4) */
+void CC_THISCALL S4R_CBuildingSiteRole_ClearGridSlot(game::roles::buildings::CBuildingSiteRole *self, int32_t player); /* 0x42CA90 (ret 4) */
+void CC_THISCALL S4R_CBuildingSiteRole_ClaimSectorFor7(game::roles::buildings::CBuildingSiteRole *self, int32_t sectorId); /* 0x42CAE0 (ret 4) */
+void CC_THISCALL S4R_CBuildingSiteRole_ClaimSectorFor32(game::roles::buildings::CBuildingSiteRole *self, int32_t sectorId); /* 0x42CBA0 (ret 4) */
+void CC_THISCALL S4R_CBuildingSiteRole_ClaimSectorByFlagA(game::roles::buildings::CBuildingSiteRole *self, int32_t sectorId); /* 0x42CC60 (ret 4) */
+void CC_THISCALL S4R_CBuildingSiteRole_ClaimSectorByFlag9(game::roles::buildings::CBuildingSiteRole *self, int32_t sectorId); /* 0x42CCF0 (ret 4) */
 
 #endif

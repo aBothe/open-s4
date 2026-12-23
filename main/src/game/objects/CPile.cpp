@@ -335,23 +335,114 @@ void game::simulation::CPile::QueueStep(int objectId)
 {
     const int32_t value = subRecord.Remove(static_cast<uint32_t>(objectId));
     if (value < 0) {
-        ((void(CC_THISCALL *)(void *, int32_t))0x0041A490u)(this, -value);
+        TakeClaimed(-value);
     } else if (value > 0) {
-        ((void(CC_THISCALL *)(void *, int32_t))0x0041A420u)(this, 1);
+        AddFromReserve(1);
     }
 }
 
 /* 0x41A890 (thiscall, one argument: the object id; ret 4; virtual slot 16): see CPile.hpp. The original takes the argument from
-   [esp+4], passes the sub-record (this + 0x5C) to 0x41BB10 and branches on the signed result: below 0 gives 0x41A620 with the
-   negated value, above 0 gives 0x41A670 (no argument), 0 does nothing. */
+   [esp+4], passes the sub-record (this + 0x5C) to 0x41BB10 and branches on the signed result: below 0 gives ReleaseClaimed
+   (0x41A620) with the negated value, above 0 gives ReleaseReserve (0x41A670), 0 does nothing. */
 void game::simulation::CPile::QueueStepSlot16(int32_t objectId)
 {
     const int32_t value = subRecord.Remove(static_cast<uint32_t>(objectId));
     if (value < 0) {
-        ((void(CC_THISCALL *)(void *, int32_t))0x0041A620u)(this, static_cast<int32_t>(0u - static_cast<uint32_t>(value)));
+        ReleaseClaimed(static_cast<int32_t>(0u - static_cast<uint32_t>(value)));
     } else if (value > 0) {
-        ((void(CC_THISCALL *)(void *))0x0041A670u)(this);
+        ReleaseReserve();
     }
+}
+
+/* 0x41A420 (thiscall, one argument: the count; ret 4): see CPile.hpp. The original's compares are signed (jle/jge); the room is
+   8 minus the amount, and the amount is set to 8 when it is above 8 (then the room is none). The byte at +0x47 is the reserved
+   room that the count is also cut to. The amount and the reserved byte are written before CountAmount, as in the listing. */
+void game::simulation::CPile::AddFromReserve(int count)
+{
+    int room = 8 - static_cast<int>(amountByte);
+    const int reserved = static_cast<int>(byte47);
+    if (room < 0) {
+        room = 0;
+        amountByte = 8;
+    }
+    int n = count;
+    if (n > room)
+        n = room;
+    if (n > reserved)
+        n = reserved;
+    if (n > 0) {
+        byte47 = static_cast<uint8_t>(byte47 - n);
+        amountByte = static_cast<uint8_t>(amountByte + n);
+        CountAmount(n, 0);
+        ((void (CC_THISCALL *)(void *, CPile *, int))VFUNC(role, 2))(role, this, n);
+    }
+}
+
+/* 0x41A490 (thiscall, one argument: the count; ret 4): see CPile.hpp. Not TakeAmount: the count is cut to the amount byte and
+   to the claimed byte (both signed compares), then both bytes drop, and the statistics run with -n before the role's calls. */
+void game::simulation::CPile::TakeClaimed(int count)
+{
+    int n = count;
+    const int amount = static_cast<int>(amountByte);
+    const int claimed = static_cast<int>(byte46);
+    if (n > amount)
+        n = amount;
+    if (n > claimed)
+        n = claimed;
+    amountByte = static_cast<uint8_t>(amountByte - n);
+    byte46 = static_cast<uint8_t>(byte46 - n);
+    CountAmount(-n, 0);
+    ((void (CC_THISCALL *)(void *, CPile *, int))VFUNC(role, 3))(role, this, 1);
+    if (amountByte == 0) {
+        byte46 = 0;
+        ((void (CC_THISCALL *)(void *, CPile *))VFUNC(role, 4))(role, this);
+    }
+}
+
+/* 0x41A620 (thiscall, one argument: the count; ret 4): see CPile.hpp. The count is cut once to the claimed byte; each step reads
+   the byte again, lowers it by one (8 bits) and the role's slot 6 gets this. */
+void game::simulation::CPile::ReleaseClaimed(int count)
+{
+    int n = count;
+    const int claimed = static_cast<int>(byte46);
+    if (n > claimed)
+        n = claimed;
+    for (; n > 0; --n) {
+        byte46 = static_cast<uint8_t>(byte46 - 1);
+        ((void (CC_THISCALL *)(void *, CPile *))VFUNC(role, 6))(role, this);
+    }
+}
+
+/* 0x41A670 (thiscall, no arguments; ret 0): see CPile.hpp. The role is read after the byte is lowered; the slot 8 callee pops
+   the pile it gets (its ret 4), so this function needs no ret N. */
+void game::simulation::CPile::ReleaseReserve()
+{
+    byte47 = static_cast<uint8_t>(byte47 - 1);
+    ((void (CC_THISCALL *)(void *, CPile *))VFUNC(role, 8))(role, this);
+}
+
+void CC_THISCALL S4R_CPile_AddFromReserve(game::simulation::CPile *self, int count)
+{
+    self->AddFromReserve(count);
+    S4R_NO_TAIL_JUMP();
+}
+
+void CC_THISCALL S4R_CPile_TakeClaimed(game::simulation::CPile *self, int count)
+{
+    self->TakeClaimed(count);
+    S4R_NO_TAIL_JUMP();
+}
+
+void CC_THISCALL S4R_CPile_ReleaseClaimed(game::simulation::CPile *self, int count)
+{
+    self->ReleaseClaimed(count);
+    S4R_NO_TAIL_JUMP();
+}
+
+void CC_THISCALL S4R_CPile_ReleaseReserve(game::simulation::CPile *self)
+{
+    self->ReleaseReserve();
+    S4R_NO_TAIL_JUMP();
 }
 
 void CC_THISCALL S4R_CPile_QueueStepSlot16(game::simulation::CPile *self, int32_t objectId)

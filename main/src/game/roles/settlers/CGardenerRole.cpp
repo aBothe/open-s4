@@ -390,6 +390,187 @@ void CGardenerRole::HandleEvent(game::simulation::ObjectBase *settler, game::rol
     }
 }
 
+/* 0x44C470 (stdcall-like: four stack arguments x, y, searchType, flag; ret 0x10; ecx is not read, so static; returns al): the
+   cell test of the searches. The order of the original: the cell (x, y) must be inside the map (unsigned compares with the width
+   at 0x6829A8); its flag byte at 0x681CF0 + y * width + x: with flag 0 the mask is searchType != 0 plus 0x20, with flag 1 the
+   cell must have bit 0x20 (the mask is searchType != 0). A cell whose mask bit is set fails. searchType 0 checks the cell
+   (x + 1, y - 1): its tile word (0x6829A4) selects a 20-byte record at 0x9040FC whose object (the list at 0x738A4C) must be a deco
+   object (kind 0x20) with flag 0x02000000, a type of 0xD4, 0xD5 or 0xD6, and a nonzero byte +0x44. searchType 1 reads the word
+   at 0x681E08 of the cell: when it is 0 or the flag is set, bit 4 of the cell flags decides. Any other type traces 0x629B50
+   and returns 0. The EH-free body has no frame; the original is not called. */
+bool CGardenerRole::TestCell(int x, int y, int searchType, bool flag)
+{
+    const uint32_t width = GAME_VAR(uint32_t, 0x006829A8);
+    if (!(static_cast<uint32_t>(x) < width && static_cast<uint32_t>(y) < width))
+        return false;
+    const uint32_t index = width * static_cast<uint32_t>(y) + static_cast<uint32_t>(x);
+    const uint8_t *cellFlags = GAME_VAR(uint8_t *, 0x00681CF0);
+    const uint8_t cell = cellFlags[index];
+
+    uint8_t mask = searchType != 0 ? 1 : 0;
+    if (!flag) {
+        mask |= 0x20;
+    } else if ((cell & 0x20) == 0) {
+        return false;
+    }
+    if ((mask & cell) != 0)
+        return false;
+
+    if (searchType == 0) {
+        const uint32_t nx = static_cast<uint32_t>(x) + 1u;
+        const uint32_t ny = static_cast<uint32_t>(y) - 1u;
+        if (!(ny < width && nx < width))
+            return false;
+        const uint16_t tile = GAME_VAR(uint16_t *, 0x006829A4)[ny * width + nx];
+        if (tile == 0)
+            return false;
+        game::simulation::ObjectBase *obj = game::simulation::CObjectList::Instance()[tile];
+        if (obj->kind != game::simulation::ObjectKind::DecoObject)
+            return false;
+        if ((static_cast<uint32_t>(obj->flags) & 0x02000000u) == 0)
+            return false;
+        const uint16_t type = obj->type;
+        if (type != 0xD4 && type != 0xD5 && type != 0xD6)
+            return false;
+        return static_cast<uint8_t>(static_cast<game::simulation::CDecoObject *>(obj)->buildOver) != 0;
+    }
+    if (searchType == 1) {
+        const uint16_t word = GAME_VAR(uint16_t *, 0x00681E08)[index];
+        if (word != 0 && !flag)
+            return false;
+        return (cell & 4) != 0;
+    }
+    S4R_Trace(reinterpret_cast<const char *>(0x00629B50u), searchType);
+    return false;
+}
+
+/* 0x44C5A0 (thiscall, two arguments: the settler, the search type; ret 8; returns al). The order of the original:
+   1. The window of the spiral table at 0x66E6EC (4 bytes an entry: dx at +0, dy at +1, signed) is dword50 .. dword50 + 0x2F;
+      the bound is re-read each step (dword50 + 0x30, unsigned wrap, compared signed); when the first index is not below it,
+      the search returns 0.
+   2. For each index: the cell (x, y) = the settler's cell (+0x18: x low word, y high word) plus (dx, dy) must be inside the
+      map (unsigned); its tile word (0x681DFC) record's low word (0x9040FC + 20 * word) must equal the settler's cell key.
+   3. TestCell (x, y, searchType, false) must pass. Then count++, and the metric of the cell is
+      P^2 + 2 * (D^2 + (50 B)^2) + (50 A)^2 (unsigned 32-bit), with dx = x - targetX, dy = y - targetY, A = 2 dx - dy,
+      P = 87 dy, and, from the settler's cell (sx, sy): B = 2 (x - sx) - (y - sy), D = 87 (y - sy). A cell with a metric below the
+      best (initially 0xFFFFFFFF) becomes the best. After the count is above 0x1F the search ends.
+   4. No best cell: return 0. Otherwise the old cell mark (cellX, cellY, when cellX is not -1) loses bit 0x20, the best cell gets
+      bit 0x20, cellX, cellY become the best cell, dword4C and dword50 become 0. searchType 0: SetTargetPos (0x459000) and the
+      goal 0xAE; searchType 1: the same with 0xAF; any other type traces 0x629B78 and returns 1 (no goal). */
+bool CGardenerRole::SearchCell(game::simulation::ObjectBase *settler, int searchType)
+{
+    const int32_t first = static_cast<int32_t>(fields.dword50);
+    const int32_t bound = static_cast<int32_t>(static_cast<uint32_t>(fields.dword50) + 0x30u);
+    if (first >= bound)
+        return false;
+
+    const uint32_t width = GAME_VAR(uint32_t, 0x006829A8);
+    const uint16_t *tiles = GAME_VAR(uint16_t *, 0x00681DFC);
+    const int8_t *spiral = reinterpret_cast<const int8_t *>(0x0066E6EC);
+    const int32_t sx = settler->pos.X();
+    const int32_t sy = settler->pos.Y();
+    const uint16_t settlerTile = tiles[static_cast<uint32_t>(sy) * width + static_cast<uint32_t>(sx)];
+    const uint32_t key = *reinterpret_cast<const uint32_t *>(0x009040FC + 20u * settlerTile) & 0xFFFFu;
+    const int32_t tx = fields.targetX;
+    const int32_t ty = fields.targetY;
+
+    uint32_t bestMetric = 0xFFFFFFFFu;
+    int32_t bestX = -1;
+    int32_t bestY = 0;
+    int32_t count = 0;
+    for (int32_t i = first; i < bound; ++i) {
+        const int32_t x = sx + spiral[4 * i];
+        const int32_t y = sy + spiral[4 * i + 1];
+        if (!(static_cast<uint32_t>(y) < width && static_cast<uint32_t>(x) < width))
+            continue;
+        const uint16_t tile = tiles[static_cast<uint32_t>(y) * width + static_cast<uint32_t>(x)];
+        if ((*reinterpret_cast<const uint32_t *>(0x009040FC + 20u * tile) & 0xFFFFu) != key)
+            continue;
+        if (!TestCell(x, y, searchType, false))
+            continue;
+
+        ++count;
+        const uint32_t dyT = static_cast<uint32_t>(y - ty);
+        const uint32_t dxT = static_cast<uint32_t>(x - tx);
+        const uint32_t a = 2u * dxT - dyT;
+        const uint32_t p = 87u * dyT;
+        const uint32_t dyS = static_cast<uint32_t>(y - sy);
+        const uint32_t dxS = static_cast<uint32_t>(x - sx);
+        const uint32_t b = 2u * dxS - dyS;
+        const uint32_t d = 87u * dyS;
+        const uint32_t mixed = d * d + (50u * b) * (50u * b);
+        const uint32_t metric = p * p + 2u * mixed + (50u * a) * (50u * a);
+        if (metric < bestMetric) {
+            bestMetric = metric;
+            bestX = x;
+            bestY = y;
+        }
+        if (count > 0x1F)
+            break;
+    }
+
+    if (bestX == -1)
+        return false;
+
+    uint8_t *cellFlags = GAME_VAR(uint8_t *, 0x00681CF0);
+    if (fields.cellX != -1)
+        cellFlags[width * static_cast<uint32_t>(fields.cellY) + static_cast<uint32_t>(fields.cellX)] &= 0xDF;
+    cellFlags[width * static_cast<uint32_t>(bestY) + static_cast<uint32_t>(bestX)] |= 0x20;
+    fields.cellX = bestX;
+    fields.cellY = bestY;
+    fields.dword50 = 0;
+    fields.dword4C = 0;
+
+    if (searchType == 0) {
+        SetTargetPos(settler, bestX, bestY);
+        game::roles::GoalTable::Send(settler, settler->Race(), 0xAE);
+        return true;
+    }
+    if (searchType == 1) {
+        SetTargetPos(settler, bestX, bestY);
+        game::roles::GoalTable::Send(settler, settler->Race(), 0xAF);
+        return true;
+    }
+    S4R_Trace(reinterpret_cast<const char *>(0x00629B78u), searchType);
+    return true;
+}
+
+/* 0x44B660 (thiscall, no arguments; ret 0): the destructor body. The order of the original: the vtable 0x5C72C8; the object of the
+   list at word +0x12 (the kind's object) is unregistered by 0x526040 (cdecl) when its flags lack 0x8000; when cellX is not -1 the
+   cell (cellX, cellY) loses bit 0x20; the queue nodes are unlinked and freed (0x5AFEF6) one by one, the count dropping by one
+   each; the sentinel is freed (also when it is the only node), the sentinel and the count become 0; then the base destructor
+   body ResetBaseVtable (0x452CB0). The EH frame of the original is not reproduced (it has no catch block). */
+void CGardenerRole::DestroyBody()
+{
+    *reinterpret_cast<void **>(this) = reinterpret_cast<void *>(0x005C72C8);
+
+    game::simulation::ObjectBase *kindObject = game::simulation::CObjectList::Instance()[word12];
+    if ((static_cast<uint32_t>(kindObject->flags) & 0x8000u) == 0)
+        S4R_CWalking_UnregisterIfListed(reinterpret_cast<game::movement::CWalking *>(kindObject));
+
+    if (fields.cellX != -1) {
+        const uint32_t width = GAME_VAR(uint32_t, 0x006829A8);
+        uint8_t *cellFlags = GAME_VAR(uint8_t *, 0x00681CF0);
+        cellFlags[width * static_cast<uint32_t>(fields.cellY) + static_cast<uint32_t>(fields.cellX)] &= 0xDF;
+    }
+
+    game::tasks::EntityTaskNode *const sentinel = fields.queue.sentinel;
+    game::tasks::EntityTaskNode *node = sentinel->next;
+    while (node != sentinel) {
+        game::tasks::EntityTaskNode *const current = node;
+        node = current->next;
+        current->prev->next = current->next;
+        current->next->prev = current->prev;
+        CALL_OPERATOR_DELETE(current);
+        fields.queue.size = fields.queue.size - 1;
+    }
+    CALL_OPERATOR_DELETE(fields.queue.sentinel);
+    fields.queue.sentinel = nullptr;
+    fields.queue.size = 0;
+
+    ResetBaseVtable();
+}
+
 /* the shared tail of the funghi state (0x44BE5A, also reached from the other paths of 0x44BD96): when the role's cell mark (cellX) is
    set, the settler's own cell loses bit 0x20, the marks become -1 and the trace "Funghi disappeared" is written; then the release step */
 static void FunghiTail(CGardenerRole *self, game::simulation::ObjectBase *settler)
@@ -438,7 +619,7 @@ void CGardenerRole::LogicUpdate(game::simulation::ObjectBase *settler)
     case 13: {                              /* 0x44BD96: a funghi on the cell in front of the settler (y - 1) */
         const int x = settler->pos.X();
         const int y = settler->pos.Y();
-        if (!((uint8_t (CC_THISCALL *)(void *, int, int, int, int))0x0044C470)(this, x, y, 0, 1)) {
+        if (!TestCell(x, y, 0, true)) {
             /* 0x44BE55: the shared tail */
             FunghiTail(this, settler);
             return;
@@ -469,7 +650,7 @@ void CGardenerRole::LogicUpdate(game::simulation::ObjectBase *settler)
     }
 
     case 16: {                              /* 0x44BD5F: the settler waits in place when the cell in front of it is free */
-        if (!((uint8_t (CC_THISCALL *)(void *, int, int, int, int))0x0044C470)(this, settler->pos.X(), settler->pos.Y(), 1, 1)) {
+        if (!TestCell(settler->pos.X(), settler->pos.Y(), 1, true)) {
             ReleaseStep(settler);
             return;
         }
@@ -493,9 +674,9 @@ void CGardenerRole::LogicUpdate(game::simulation::ObjectBase *settler)
     }
 
     case 31: {                              /* 0x44BF20: the job's steps are counted; the last one goes on, the others wait */
-        if (((uint8_t (CC_THISCALL *)(void *, game::simulation::ObjectBase *, int))0x0044C5A0)(this, settler, 0))
+        if (SearchCell(settler, 0))
             return;
-        if (((uint8_t (CC_THISCALL *)(void *, game::simulation::ObjectBase *, int))0x0044C5A0)(this, settler, 1))
+        if (SearchCell(settler, 1))
             return;
         fields.dword50 += 0x30;
         const int count = fields.dword4C + 1;
@@ -563,6 +744,19 @@ CC_THISCALL void S4R_CGardenerRole_LogicUpdate(game::roles::settlers::CGardenerR
     S4R_NO_TAIL_JUMP();
 }
 
+CC_THISCALL bool S4R_CGardenerRole_SearchCell(game::roles::settlers::CGardenerRole *self, game::simulation::ObjectBase *settler, int searchType)
+{
+    const bool result = self->SearchCell(settler, searchType);
+    S4R_NO_TAIL_JUMP();
+    return result;
+}
+
+CC_THISCALL void S4R_CGardenerRole_DestroyBody(game::roles::settlers::CGardenerRole *self)
+{
+    self->DestroyBody();
+    S4R_NO_TAIL_JUMP();
+}
+
 /* hook entry: 0x44B730 (thiscall, one argument: the stream; ret 4); returns the role */
 void *CC_THISCALL S4R_CGardenerRole_Load(game::roles::settlers::CGardenerRole *self, void *stream)
 {
@@ -599,7 +793,7 @@ int32_t CC_THISCALL S4R_CGardenerRole_ReturnGlobal6299FC(game::roles::settlers::
    0x44B660 (the original destructor, with its EH frame) is called by its address; the object is freed only with bit 0. */
 game::roles::settlers::CGardenerRole *game::roles::settlers::CGardenerRole::ScalarDeleting(unsigned flags)
 {
-    ((void (CC_THISCALL *)(void *))0x0044B660)(this);
+    DestroyBody();
     if ((flags & 1) != 0)
         CALL_OPERATOR_DELETE(this);
     return this;
@@ -668,4 +862,9 @@ void CC_THISCALL S4R_CGardenerRole_Dump(game::roles::settlers::CGardenerRole *se
 {
     self->Dump(*(msvc6::OStream *)stream);
     S4R_NO_TAIL_JUMP();
+}
+
+bool CC_STDCALL S4R_CGardenerRole_TestCell(int x, int y, int searchType, uint8_t flag)
+{
+    return game::roles::settlers::CGardenerRole::TestCell(x, y, searchType, flag != 0);
 }

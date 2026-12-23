@@ -117,8 +117,18 @@ public:
     {
         return map::GridIndex(static_cast<uint32_t>(p.X()), static_cast<uint32_t>(p.Y()), static_cast<uint32_t>(Size()));
     }
+
+    /* 0x4019E0 (cdecl, one argument: the cell index; ret 0): the ground of a cell changes over time. The cell's kind byte (byte +1
+       of its record) must have the high nibble 0x10. The step byte of the cell (StepFlags) counts up in its high five bits; at
+       0x50 under the mask 0xF8 it becomes (byte & 0xF9) | 1 and, when the graphics engine's CanChangeGround (column, row, 0x1C) allows it, the kind becomes 0x1C
+       and UpdateWorldPosition runs. Then, when the step byte masked with 0xF8 is 0x78, the same with 0x1D. The name is a guess.
+       The file is Landscape.cpp. */
+    static void UpdateCellGround(int32_t cell);
 };
 
 } /* namespace game::map */
+
+/* the hook entry of Landscape::UpdateCellGround (0x4019E0, cdecl, one argument; ret 0) */
+void CC_CDECL S4R_Landscape_UpdateCellGround(int32_t cell);
 
 #endif

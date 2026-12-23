@@ -53,9 +53,20 @@ public:
     /* 0x446880 (thiscall, no arguments; ret 0). Virtual slot 18: the role id of the dark gardener (0xE). */
     int TypeId();
 
-    /* 0x4468A0 (thiscall, one argument: the flags; ret 4; returns this): virtual slot 2, the scalar deleting destructor. Its body
-       0x4467E0 is still the original (EH frame, called by address); the object is freed only when bit 0 of the flags is set. */
+    /* 0x4468A0 (thiscall, one argument: the flags; ret 4; returns this): virtual slot 2, the scalar deleting destructor. Runs
+       DestroyBody; the object is freed only when bit 0 of the flags is set. */
     CDarkGardenerRole *ScalarDeleting(unsigned flags);
+
+    /* 0x4467E0 (thiscall, no arguments; ret 0): the destructor body. Stores the vtable 0x5C6A60, clears the target cell mark
+       (dword40, dword44) when set, frees the queue nodes (EntityTaskList::Erase at +0x2C) and the sentinel, zeroes the queue and
+       stores the ISettlerRole vtable 0x5C67A8. The EH frame of the original (0x5B32A8) is not reproduced: it has no catch block. */
+    void DestroyBody();
+
+    /* 0x447190 (stdcall-like: x, y, flag; ret 0xC; ecx is not read, so static; returns al): the cell probe of the target search.
+       The cell must be inside the map; with flag 0 its flag byte must lack 0x3F, with flag 1 it must have bit 0x20 and lack
+       0x1F; the word of 0x681E08 must be 0 unless flag is set; the tile word of 0x6829A4 must be 0; and the byte +1 of the record
+       of 0x6829A0 (4 bytes a cell) must have a high nibble other than 0x2 (the result). */
+    static bool ProbeCell(int x, int y, bool flag);
 
     /* 0x446A10 (thiscall, one argument: the stream; ret 4; virtual slot 1): the debug dump. The base dump 0x458920 (ISettlerRole,
        not rebuilt, called by address) runs first; then ' ' 1 ' ', ' ' the queue count (+0x34, unsigned) ' ', the queue's tasks
@@ -122,5 +133,8 @@ void CC_THISCALL S4R_CDarkGardenerRole_LogicUpdate(game::roles::settlers::CDarkG
 void CC_THISCALL S4R_CDarkGardenerRole_HandleEvent(game::roles::settlers::CDarkGardenerRole *self, game::simulation::ObjectBase *settler, game::tasks::CEntityEvent *ev); /* 0x447020, ret 8 */
 game::roles::settlers::CDarkGardenerRole *CC_THISCALL S4R_CDarkGardenerRole_ScalarDeleting(game::roles::settlers::CDarkGardenerRole *self, unsigned flags); /* 0x4468A0 */
 void CC_THISCALL S4R_CDarkGardenerRole_Dump(game::roles::settlers::CDarkGardenerRole *self, void *stream); /* 0x446A10, ret 4 */
+
+bool CC_STDCALL S4R_CDarkGardenerRole_ProbeCell(int x, int y, uint8_t flag);
+void CC_THISCALL S4R_CDarkGardenerRole_DestroyBody(game::roles::settlers::CDarkGardenerRole *self);
 
 #endif

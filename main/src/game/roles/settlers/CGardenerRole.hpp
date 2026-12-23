@@ -81,8 +81,24 @@ public:
        wait, 17 a random goal, 24 the object's slot 32, 31 the step count; the others trace "TakeJob unknown task". */
     void LogicUpdate(game::simulation::ObjectBase *settler);
 
-    /* 0x44B640 (thiscall, one argument: the flags; ret 4; returns this): virtual slot 2, the scalar deleting destructor. Its body
-       0x44B660 is still the original (EH frame, called by address); the object is freed only when bit 0 of the flags is set. */
+    /* 0x44C470 (stdcall-like: four stack arguments x, y, searchType, flag; ret 0x10; ecx is not read, so static; returns al):
+       the cell test of the searches. searchType 0 looks at the cell (x + 1, y - 1) for a deco object of kind 0x20 with flag
+       0x02000000 and a type of 0xD4 to 0xD6 whose byte +0x44 is set; searchType 1 looks at the cell's word of 0x681E08 and bit 4
+       of the cell flags; any other type traces and returns 0. */
+    static bool TestCell(int x, int y, int searchType, bool flag);
+
+    /* 0x44C5A0 (thiscall, two arguments: the settler, the search type; ret 8; returns al): the search of the best cell of the
+       window of the spiral table (dword50 to dword50 + 0x30), the sector key of the settler's cell. The EH-free body is the
+       original's; see the .cpp. */
+    bool SearchCell(game::simulation::ObjectBase *settler, int searchType);
+
+    /* 0x44B660 (thiscall, no arguments; ret 0): the destructor body. Stores the vtable, unregisters the kind object (0x526040),
+       clears the cell mark, frees the queue (0x5AFEF6), then the base destructor body ResetBaseVtable (0x452CB0). The EH frame
+       of the original (0x5B33F3) is not reproduced: it has no catch block. */
+    void DestroyBody();
+
+    /* 0x44B640 (thiscall, one argument: the flags; ret 4; returns this): virtual slot 2, the scalar deleting destructor. Runs
+       DestroyBody; the object is freed only when bit 0 of the flags is set. */
     CGardenerRole *ScalarDeleting(unsigned flags);
 
     /* 0x44B880 (thiscall, one argument: the stream; ret 4; virtual slot 1): the debug dump. ISelectableSettlerRole::Dump (0x452D30,
@@ -137,5 +153,9 @@ int32_t CC_THISCALL S4R_CGardenerRole_ReturnGlobal6299FC(game::roles::settlers::
 game::roles::settlers::CGardenerRole *CC_THISCALL S4R_CGardenerRole_ScalarDeleting(game::roles::settlers::CGardenerRole *self, unsigned flags); /* 0x44B640 */
 void CC_THISCALL S4R_CGardenerRole_Dump(game::roles::settlers::CGardenerRole *self, void *stream); /* 0x44B880, ret 4 */
 void CC_THISCALL S4R_CGardenerRole_LogicUpdate(game::roles::settlers::CGardenerRole *self, game::simulation::ObjectBase *settler); /* 0x44BCD0, ret 4 */
+bool CC_THISCALL S4R_CGardenerRole_SearchCell(game::roles::settlers::CGardenerRole *self, game::simulation::ObjectBase *settler, int searchType); /* 0x44C5A0, ret 8 */
+void CC_THISCALL S4R_CGardenerRole_DestroyBody(game::roles::settlers::CGardenerRole *self); /* 0x44B660, ret 0 */
+
+bool CC_STDCALL S4R_CGardenerRole_TestCell(int x, int y, int searchType, uint8_t flag);
 
 #endif

@@ -5,8 +5,10 @@
 #define S4R_CMANAKOPTER_HPP
 
 #include "msvc6.h"
+#include "msvc6_vector.h"
 #include "game/objects/ObjectBase.hpp"
 #include "game/objects/ObjectIdList.hpp"
+#include "game/tasks/CEntityEvent.hpp"
 
 namespace msvc6 { class OStream; }
 
@@ -22,7 +24,11 @@ public:
         uint32_t field08;  /* +8: not read by Delete (meaning not known) */
     };
 
-    uint8_t      pad24[0x48 - 0x24];
+    uint8_t      pad24[0x34 - 0x24];
+    /* +0x34: the events waiting for the entity (0x18-byte CEntityEvent records; the allocator byte is at +0x34). Only the
+       destructor body reads it here: it clears the records and frees the buffer. */
+    msvc6::Vector<tasks::CEntityEvent> events;
+    uint8_t      pad44[0x48 - 0x44];
     uint32_t     eventValue48;  /* +0x48: the argument of the event sender's slot 9 in Delete (meaning not known) */
     uint16_t     cellX4C;   /* +0x4C: compared with the x of the position by Slot25 (meaning not known) */
     uint16_t     cellY4E;   /* +0x4E: compared with the y of the position by Slot25 (meaning not known) */
@@ -32,7 +38,7 @@ public:
     uint32_t     listHeader;    /* +0x60: the first field of the settler list; Delete does not read it */
     SettlerEntry *listBegin;    /* +0x64: the settler list's first entry (null when none) */
     SettlerEntry *listEnd;      /* +0x68: the settler list's end (one past the last entry) */
-    uint8_t      pad6C[0x70 - 0x6C];
+    uint32_t     field6C;       /* +0x6C: zeroed by the destructor body; not read elsewhere (meaning not known) */
     uint32_t     eventValue70;  /* +0x70: the argument of the event sender's slot 9 in Delete (meaning not known) */
     uint32_t     eventValue74;  /* +0x74: the argument of the event sender's slot 9 in Delete (meaning not known) */
     uint32_t     field78;       /* +0x78: not named yet (the debug dump writes it as an int) */
@@ -90,9 +96,14 @@ public:
     void RemoveFromWalkerList(uint32_t id);
 
     /* 0x46F840 (thiscall, one argument, flags; ret 4): virtual slot 2 of CManakopter 0x5CBBE4, the scalar deleting destructor. It
-       runs the base destructor 0x46F860 (CManakopter's base part, with an EH frame; called by address, not rebuilt) on this, and when
-       bit 0 of flags is set it frees the object through 0x5AFEF6 (cdecl). It returns this. The same shape as CWheeler::DeletingDestructor. */
+       runs DestructBody on this, and when bit 0 of flags is set it frees the object through 0x5AFEF6 (cdecl). It returns this.
+       The same shape as CWheeler::DeletingDestructor. */
     CManakopter *DeletingDestructor(unsigned flags);
+
+    /* 0x46F860 (thiscall, no arguments; ret 0): the destructor body. It frees the settler list (+0x64), empties the walker list
+       (+0x54, through MsvcListHead::Erase), clears the events (+0x34) and runs ObjectBase::Destruct last. It sets the vtables of
+       the flying part (0x5CB9BC) and of the moving part (0x5C2530) on the way. Its EH frame (no try block) is not reproduced. */
+    void DestructBody();
 
     /* 0x46EC60 (thiscall, one argument; ret 4): virtual slot 29 of CManakopter. Passes the argument to ObjectIdList::NotifyEach
        on the walker list at +0x54, which calls virtual slot 20 of each walker with the argument. The name is a guess. */
@@ -105,6 +116,8 @@ public:
 /* ObjectBase has a union, so the class is not standard layout; the offsets are the original's */
 #pragma clang diagnostic push
 #pragma clang diagnostic ignored "-Winvalid-offsetof"
+static_assert(offsetof(CManakopter, events) == 0x34, "events");
+static_assert(offsetof(CManakopter, field6C) == 0x6C, "field6C");
 static_assert(offsetof(CManakopter, eventValue48) == 0x48, "eventValue48");
 static_assert(offsetof(CManakopter, cellX4C) == 0x4C, "cellX4C");
 static_assert(offsetof(CManakopter, cellY4E) == 0x4E, "cellY4E");
@@ -125,6 +138,7 @@ static_assert(sizeof(CManakopter::SettlerEntry) == 0x0C, "a settler entry is 12 
 
 /* the hook entries (thiscall; ret 0 and ret 4) */
 CC_THISCALL void S4R_CManakopter_Delete(game::simulation::CManakopter *self); /* 0x46FD40, ret 0 */
+void CC_THISCALL S4R_CManakopter_DestructBody(game::simulation::CManakopter *self); /* 0x46F860, ret 0 */
 void CC_THISCALL S4R_CManakopter_Dump(game::simulation::CManakopter *self, msvc6::OStream *stream); /* 0x46FAF0 (slot 1), ret 4 */
 CC_THISCALL uint32_t S4R_CManakopter_TypeId(game::simulation::CManakopter *self);
 CC_THISCALL int S4R_CManakopter_ReturnZero(game::simulation::CManakopter *self);

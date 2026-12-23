@@ -106,8 +106,19 @@ public:
     /* the word at +0x2C (the walk's byte2C and byte2D together) */
     uint16_t &Word2C();
 
-    /* 0x44C960 (thiscall, one argument: the flags; ret 4; returns this): virtual slot 2, the scalar deleting destructor. Its body
-       0x44C980 is still the original (EH frame, called by address); the object is freed only when bit 0 of the flags is set. */
+    /* 0x44C980 (thiscall, no arguments; ret 0): the destructor body. Stores the vtable 0x5C7424, unregisters the kind object
+       (0x526040), clears the target's marks (ClearTargetMark, when the target +0x18 is not 0) and zeroes it, frees the list nodes
+       and the sentinel (0x5AFEF6; the count at +0x38 drops for each node), then ResetBaseVtable (0x452CB0). The EH frame of the
+       original (0x5B3473) is not reproduced: it has no catch block. */
+    void DestroyBody();
+
+    /* 0x44D550 (thiscall, one argument: the settler; ret 4; returns al): the search of the target cell of the walk. Up to 0x40
+       spiral offsets from field48 are tested by CellTest; the best candidate by the metric is marked and becomes the target. */
+    static bool CellTest(int x, int y, int a, bool b);
+    bool SearchTarget(game::simulation::ObjectBase *settler);
+
+    /* 0x44C960 (thiscall, one argument: the flags; ret 4; returns this): virtual slot 2, the scalar deleting destructor. Runs
+       DestroyBody; the object is freed only when bit 0 of the flags is set. */
     CGeologistRole *ScalarDeleting(unsigned flags);
 
     /* the fields after the settler role's 0x30 bytes (constructor 0x44C8D0, the save 0x44CBD0) */
@@ -156,5 +167,9 @@ void CC_THISCALL S4R_CGeologistRole_WorkStep(game::roles::settlers::CGeologistRo
 void CC_THISCALL S4R_CGeologistRole_LogicStep(game::roles::settlers::CGeologistRole *self, game::simulation::ObjectBase *settler); /* 0x44CF40, ret 4 */
 void CC_THISCALL S4R_CGeologistRole_EnterWaitState(game::roles::settlers::CGeologistRole *self, game::simulation::ObjectBase *settler); /* 0x44D530, ret 4 */
 void CC_THISCALL S4R_CGeologistRole_HandleEvent(game::roles::settlers::CGeologistRole *self, game::simulation::ObjectBase *settler, game::roles::RoleEvent *ev); /* 0x44D200, ret 8 */
+
+bool CC_STDCALL S4R_CGeologistRole_CellTest(int x, int y, int a, uint8_t b);
+bool CC_THISCALL S4R_CGeologistRole_SearchTarget(game::roles::settlers::CGeologistRole *self, game::simulation::ObjectBase *settler);
+void CC_THISCALL S4R_CGeologistRole_DestroyBody(game::roles::settlers::CGeologistRole *self);
 
 #endif

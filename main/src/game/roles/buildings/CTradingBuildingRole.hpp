@@ -8,7 +8,9 @@
    Also rebuilt: the two list notifications called by the net command dispatch (0x43D500 and 0x441750, not virtual).
    Also rebuilt (not virtual): the entry sweeps 0x43EE50 and 0x43F000, the probe 0x43F190, the icon links 0x43CD30 and the
    table1D6 clear 0x442190, the ship target clear 0x43FBB0, the cart route 0x440DF0 and the donkey target clear 0x4405A0.
-   Still original: the destructor body (0x43B3F0, EH-framed, it frees the vector at +0x2AC), and the shared slots of the interface.
+   Also rebuilt (not virtual): the target word 0x43CD10, the kind shortfall 0x43C510, the building sweep 0x43ED70, the link clear
+   0x441960 and the destructor body 0x43B3F0 (ReleaseOwnedBlocks; its EH frame is not reproduced).
+   Still original: the shared slots of the interface, and the callees of these functions that are not rebuilt.
 
    Fields after the interface's 0x178 bytes (only the ones used by the rebuilt slots are named):
      +0x178 footprint: the record of the footprint table (0x68CFB0, 0x350-byte records) chosen by slot 7
@@ -53,8 +55,8 @@ public:
         uint8_t pad9[3];
     };
 
-    /* 0x43B3D0 (thiscall, one argument: the flags; ret 4): virtual slot 2, the scalar deleting destructor. The body 0x43B3F0 (not
-       rebuilt) runs first; with flag 1 the block is freed (0x5AFEF6, cdecl). Returns this. */
+    /* 0x43B3D0 (thiscall, one argument: the flags; ret 4): virtual slot 2, the scalar deleting destructor. The body 0x43B3F0
+       (ReleaseOwnedBlocks) runs first; with flag 1 the block is freed (0x5AFEF6, cdecl). Returns this. */
     IBuildingRole *ScalarDeleting(unsigned flags);
 
     /* 0x43B3B0 (thiscall, no arguments; ret 0): virtual slot 0, the role's type id (the global at 0x6293E4) */
@@ -170,7 +172,7 @@ public:
     /* 0x440DF0 (thiscall, no arguments; ret 0; not virtual): the cart of field290 (kind 2 or 4, else null) and the building of word17C
        (kind 8, else null). FindPath (result of 0x58 bytes, flags 2) from the cart's position to the building's +0x4C point: when a path
        is found, KeyPairAdd(building role, field290, 3, the cart's byte +0x13D), SetPending138(1), ApplyObjectA and
-       RegisterForLogicUpdate(1) run on the cart. Else, for each goods kind 0 to 0x2A with a count (CountGoods) and no 0x43C510 for
+       RegisterForLogicUpdate(1) run on the cart. Else, for each goods kind 0 to 0x2A with a count (CountGoods) and no KindShortfall (0x43C510) for
        the kind, the count goes to the pile manager around the building's point in chunks of up to eight (DepositNear) and is removed
        from the cart (RemoveGoods); then RefreshSectorLink runs on the cart. Both paths clear field290 and flag294. The name is a
        guess. */
@@ -186,6 +188,36 @@ public:
        +0x201 and +0x22C (43 signed bytes each), the run at +0x257, the pile ids, the ints and bools up to +0x298, the 12-byte
        entries from +0x2A0 to +0x2A4, the word at +0x17E, the tables, the int at +0x2B0. */
     void Dump(msvc6::OStream &os);
+
+    /* 0x43CD10 (thiscall, one argument: the flag, its low byte; ret 4; not virtual): word17E when the flag is nonzero, else word17C. */
+    uint16_t PickTargetWord(uint8_t flag);
+
+    /* 0x43C510 (thiscall, one argument: the kind; ret 4; not virtual). The kind must be 0..0x2A, else 0. For each trade pile
+       (pileIds, footprint tradePileCount of them) whose object is a pile (kind 0x10) and whose slot 15 value equals
+       CellRecordMap::Find(kind, the owner player's dword), the sum takes 8 - Counter(), minus the pile's slot 10 value and minus its
+       byte +0x47. Then 8 is added for each pile whose State is 0 or 5. The sum is returned. The name is a guess. */
+    int32_t KindShortfall(int32_t kind);
+
+    /* 0x43ED70 (thiscall, one argument: the building; ret 4; not virtual). Runs only when the building's flags have 0x1000 and
+       (the building's role byte1D is nonzero or the building's type is 0x21). For each index 0..0x2A with table1D6[index] nonzero:
+       0x43DA60 and 0x441F00 run on (building, index); when word17C is nonzero and 0x43DEE0 (index) or 0x43E160 (index, 0) is
+       positive, the object of word17C (flag 0x1000 required) gets 0x43E750 (building, 0) unless 0x43E870 (building, 0) answers
+       nonzero. Then 0x43E9C0 runs; when 0x43EA00 answers nonzero, 0x43ECF0 runs; then 0x43E370, 0x43ED30 and 0x43E3D0 run.
+       The eax at the ret is the one left by 0x43E3D0, or the building's flags or role on the early exits; the callers pass it on.
+       The name is a guess. */
+    uint32_t SweepTargetsForBuilding(game::simulation::CBuilding *building);
+
+    /* 0x441960 (thiscall, no arguments; ret 0; not virtual). When word17E names an object of kind 8, its role gets 0x4419C0 with the
+       owner's id (the owner must be of kind 8; a null owner reads address 0x08, as the original does). Then word17C is cleared. The
+       eax at the ret is not reproduced: its only caller (slot 11) sets its own result. The name is a guess. */
+    void ClearTargetLinks();
+
+    /* 0x43B3F0 (thiscall, no arguments; ret 0; not virtual): the body of the destructor (the scalar deleting destructor runs it first).
+       Sets the vptr 0x5C639C; when list2AC is set, CInternationalTrader::SetVtableOnly runs on it, it is freed (0x5AFEF6) and cleared;
+       the entries at +0x2A0 and the pile ids at +0x264 are freed and their fields cleared, with the pad dwords at +0x26C and +0x2A8;
+       the vptr becomes the base's 0x5C4244. The EH frame of the original is not reproduced: it keeps no local object, and the
+       callees do not throw. The name is a guess. */
+    void ReleaseOwnedBlocks();
 
     /* fields after the interface's 0x178 bytes; only those used by rebuilt code are named */
     game::buildings::BuildingFootprint *footprint; /* +0x178 */
@@ -303,5 +335,10 @@ void CC_THISCALL S4R_CTradingBuildingRole_DrawIconLinks(game::roles::buildings::
 void CC_THISCALL S4R_CTradingBuildingRole_ClearShipTarget(game::roles::buildings::CTradingBuildingRole *self); /* 0x43FBB0 (ret 0) */
 void CC_THISCALL S4R_CTradingBuildingRole_RouteCartGoods(game::roles::buildings::CTradingBuildingRole *self); /* 0x440DF0 (ret 0) */
 void CC_THISCALL S4R_CTradingBuildingRole_ClearDonkeyTarget(game::roles::buildings::CTradingBuildingRole *self); /* 0x4405A0 (ret 0) */
+uint32_t CC_THISCALL S4R_CTradingBuildingRole_PickTargetWord(game::roles::buildings::CTradingBuildingRole *self, uint32_t flag); /* 0x43CD10 (ret 4) */
+int32_t CC_THISCALL S4R_CTradingBuildingRole_KindShortfall(game::roles::buildings::CTradingBuildingRole *self, int32_t kind); /* 0x43C510 (ret 4) */
+uint32_t CC_THISCALL S4R_CTradingBuildingRole_SweepTargetsForBuilding(game::roles::buildings::CTradingBuildingRole *self, game::simulation::CBuilding *building); /* 0x43ED70 (ret 4) */
+void CC_THISCALL S4R_CTradingBuildingRole_ClearTargetLinks(game::roles::buildings::CTradingBuildingRole *self); /* 0x441960 (ret 0) */
+void CC_THISCALL S4R_CTradingBuildingRole_ReleaseOwnedBlocks(game::roles::buildings::CTradingBuildingRole *self); /* 0x43B3F0 (ret 0) */
 
 #endif

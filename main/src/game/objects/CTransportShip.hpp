@@ -112,6 +112,17 @@ public:
        dispatch). Its eax at the ret is 0 (from SetIdAC). The name is a guess. */
     uint32_t ResetSecondaryDispatch(); /* eax is 0 at the ret */
 
+    /* 0x4689F0 (thiscall, no arguments; ret 0; not virtual): when objectIdA8 is nonzero, the object of that id (kind 8, else null) gives
+       its point at +0x50. SetByteB4(0) and SetByteB5(1) run on the ship, then CCart::PostPositionEvent of that point (x the low word, y
+       the high word, signed). The eax at the ret is the event's result and is not reproduced: the port is void. RunSecondaryDispatch
+       ignores it; ClearShipTarget (0x43FBB0) returns void. A null object reads address 0x50, as the original does. The name is a guess. */
+    void PostPositionOfIdA8();
+
+    /* 0x468A90 (thiscall, one argument: the id; ret 4; not virtual): when the object of the id is kind 8, its point at +0x4C is stored
+       in dwordB0, the point that ResetSecondaryDispatch posts. The eax at the ret (the object) is not reproduced: the only caller,
+       ClearShipTarget, does not read it. The name is a guess. */
+    void SetPointB0FromObject(uint32_t id);
+
     /* 0x4687D0 (thiscall, one argument: the id; ret 4; a direct call, not a vtable slot): stores the dword at +0xA8, the
        first id of the secondary dispatch (the id RunSecondaryDispatch and HandleEvent compare with). The name is a guess. */
     void SetIdA8(uint32_t value);
@@ -122,7 +133,7 @@ public:
 
     uint32_t objectIdA8;   /* +0xA8: the first id of the secondary dispatch */
     uint32_t objectIdAC;   /* +0xAC: the second id */
-    uint32_t dwordB0;      /* +0xB0: written by Write (meaning not known) */
+    uint32_t dwordB0;      /* +0xB0: the point (x low word, y high word) that ResetSecondaryDispatch posts; set by SetPointB0FromObject */
     uint8_t  flagB4;       /* +0xB4 */
     uint8_t  flagB5;       /* +0xB5 */
     uint8_t  padB6[2];
@@ -163,5 +174,7 @@ void CC_THISCALL S4R_CTransportShip_DispatchPendingTasks(game::simulation::CTran
 void CC_THISCALL S4R_CTransportShip_SetIdA8(game::simulation::CTransportShip *self, uint32_t value); /* 0x4687D0 (ret 4) */
 void CC_THISCALL S4R_CTransportShip_SetIdAC(game::simulation::CTransportShip *self, uint32_t value); /* 0x4688A0 (ret 4) */
 uint32_t CC_THISCALL S4R_CTransportShip_ResetSecondaryDispatch(game::simulation::CTransportShip *self); /* 0x468AC0 (ret 0) */
+void CC_THISCALL S4R_CTransportShip_PostPositionOfIdA8(game::simulation::CTransportShip *self); /* 0x4689F0 (ret 0) */
+void CC_THISCALL S4R_CTransportShip_SetPointB0FromObject(game::simulation::CTransportShip *self, uint32_t id); /* 0x468A90 (ret 4) */
 
 #endif

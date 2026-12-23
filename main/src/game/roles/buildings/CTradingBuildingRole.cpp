@@ -66,7 +66,7 @@ namespace buildings {
 /* 0x43B3D0 (thiscall, one argument: the flags; ret 4): virtual slot 2 */
 IBuildingRole *CTradingBuildingRole::ScalarDeleting(unsigned flags)
 {
-    ((void (CC_THISCALL *)(void *))0x0043B3F0)(this);
+    ReleaseOwnedBlocks();
     if ((flags & 1u) != 0)
         ((void (CC_CDECL *)(void *))0x005AFEF6)(this);
     return this;
@@ -155,7 +155,7 @@ bool CTradingBuildingRole::Slot11()
         ((void (CC_STDCALL *)(game::simulation::ObjectBase *))0x004B1720)(owner);
     }
 
-    ((void (CC_THISCALL *)(void *))0x00441960)(this);
+    ClearTargetLinks();
     CleanUpOwnerNeed();
     return true;
 }
@@ -427,9 +427,143 @@ void CTradingBuildingRole::Slot3(game::simulation::CBuilding *building)
             /* 0x4B0B10 (thiscall, one argument; ret 4; the original's list call with the owner) */
             ((void (CC_THISCALL *)(void *, game::simulation::ObjectBase *))0x004B0B10)(list2AC, arg);
         }
-        /* 0x43ED70 (thiscall, one argument: the building; ret 4) */
-        ((void (CC_THISCALL *)(void *, game::simulation::ObjectBase *))0x0043ED70)(this, building);
+        SweepTargetsForBuilding(building);
     }
+}
+
+/* 0x43CD10 (thiscall, one argument: the flag, its low byte; ret 4; not virtual): word17E when the flag is nonzero, else word17C. */
+uint16_t CTradingBuildingRole::PickTargetWord(uint8_t flag)
+{
+    return flag != 0 ? word17E : word17C;
+}
+
+/* 0x43C510 (thiscall, one argument: the kind; ret 4; not virtual). See the header. The loop body runs once per pile id, and the
+   count is read from the footprint again after each pile, as the original does. */
+int32_t CTradingBuildingRole::KindShortfall(int32_t kind)
+{
+    if (kind < 0 || kind >= 0x2B)
+        return 0;
+
+    /* the owner player's dword of 0x7D19B4 (12 dwords per player), the value the piles are matched with */
+    game::simulation::ObjectBase *const owner = TradingObjectAt(ownerId);
+    const uint32_t playerEntry = reinterpret_cast<const uint32_t *>(0x007D19B4u)[12u * owner->Player()];
+    const uint32_t found = game::map::CellRecordMap::Find(static_cast<uint32_t>(kind), playerEntry);
+
+    if (static_cast<int8_t>(footprint->tradePileCount) <= 0)
+        return 0;
+
+    uint32_t sum = 0;
+    int32_t i = 0;
+    do {
+        game::simulation::CPile *pile = static_cast<game::simulation::CPile *>(TradingObjectAt(pileIds[i]));
+        if (pile != nullptr && static_cast<uint8_t>(pile->kind) != 0x10)
+            pile = nullptr;
+        /* a null pile reads its vptr here and faults, as the original does */
+        game::roles::IPileRole *const role = pile->role;
+        const uint32_t value = reinterpret_cast<uint32_t (CC_THISCALL *)(void *)>(VFUNC(pile, 15))(pile);
+        game::roles::piles::CTradePileRole *const tradeRole = reinterpret_cast<game::roles::piles::CTradePileRole *>(role);
+        if (value == found) {
+            sum += 8u - tradeRole->Counter();
+            /* virtual slot 10 of the pile (its meaning is not named) */
+            sum -= reinterpret_cast<uint32_t (CC_THISCALL *)(void *)>(VFUNC(pile, 10))(pile);
+            sum -= pile->byte47;
+        }
+        const uint32_t state = tradeRole->State();
+        if (state == 0 || state == 5)
+            sum += 8u;
+        ++i;
+    } while (i < static_cast<int8_t>(footprint->tradePileCount));
+
+    return static_cast<int32_t>(sum);
+}
+
+/* 0x43ED70 (thiscall, one argument: the building; ret 4; not virtual). See the header. The eax at the ret is kept: the early exits leave
+   the building's flags (+0x14) or its role (+0x58) in eax, and the last call (0x43E3D0) leaves its own result. */
+uint32_t CTradingBuildingRole::SweepTargetsForBuilding(game::simulation::CBuilding *building)
+{
+    const uint32_t flags = static_cast<uint32_t>(building->flags);
+    if ((flags & 0x1000u) == 0)
+        return flags;
+
+    const uint32_t roleValue = static_cast<uint32_t>(reinterpret_cast<uintptr_t>(building->role));
+    if (building->role->byte1D == 0 && building->type != 0x21)
+        return roleValue;
+
+    for (int32_t index = 0; index < 0x2B; ++index) {
+        if (table1D6[index] == 0)
+            continue;
+        /* 0x43DA60 and 0x441F00 (thiscall, two arguments: the building, the index; ret 8; not rebuilt) */
+        ((void (CC_THISCALL *)(void *, game::simulation::CBuilding *, int32_t))0x0043DA60)(this, building, index);
+        ((void (CC_THISCALL *)(void *, game::simulation::CBuilding *, int32_t))0x00441F00)(this, building, index);
+        if (word17C == 0)
+            continue;
+        /* 0x43DEE0 (thiscall, one argument: the index; ret 4; rebuilt in CInputProcessor_Slots.cpp, called by address here) */
+        const int32_t sum = ((int32_t (CC_THISCALL *)(void *, int32_t))0x0043DEE0)(this, index);
+        /* 0x43E160 (thiscall, two arguments: the index, 0; ret 8; not rebuilt) */
+        const int32_t second = ((int32_t (CC_THISCALL *)(void *, int32_t, int32_t))0x0043E160)(this, index, 0);
+        if (sum <= 0 && second <= 0)
+            continue;
+        game::simulation::ObjectBase *const target = TradingObjectAt(word17C);
+        if ((static_cast<uint32_t>(target->flags) & 0x1000u) == 0)
+            continue;
+        /* 0x43E870 (thiscall, two arguments: the building, 0; ret 8; answers al) and 0x43E750 (the same arguments; ret 8) */
+        if (((uint8_t (CC_THISCALL *)(void *, game::simulation::CBuilding *, int32_t))0x0043E870)(this, building, 0) == 0)
+            ((void (CC_THISCALL *)(void *, game::simulation::CBuilding *, int32_t))0x0043E750)(this, building, 0);
+    }
+
+    /* 0x43E9C0 (thiscall, no arguments; ret 0), then 0x43EA00 (answers al), then 0x43ECF0 when it answered nonzero (ret 0) */
+    ((void (CC_THISCALL *)(void *))0x0043E9C0)(this);
+    const uint8_t runDispatch = ((uint8_t (CC_THISCALL *)(void *))0x0043EA00)(this);
+    if (runDispatch != 0)
+        ((void (CC_THISCALL *)(void *))0x0043ECF0)(this);
+    /* 0x43E370 and 0x43ED30 (thiscall, no arguments; ret 0) */
+    ((void (CC_THISCALL *)(void *))0x0043E370)(this);
+    ((void (CC_THISCALL *)(void *))0x0043ED30)(this);
+    /* 0x43E3D0 (thiscall, no arguments; ret 0): its eax is the result of this function */
+    return ((uint32_t (CC_THISCALL *)(void *))0x0043E3D0)(this);
+}
+
+/* 0x441960 (thiscall, no arguments; ret 0; not virtual). See the header. The eax at the ret is not reproduced (it is a leftover of the
+   register); the only caller, slot 11, sets its own result after the call. */
+void CTradingBuildingRole::ClearTargetLinks()
+{
+    if (word17E != 0) {
+        game::simulation::ObjectBase *const target = TradingObjectAt(word17E);
+        if (target != nullptr && TradingKindOf(target) == 8) {
+            game::roles::buildings::CTradingBuildingRole *const targetRole =
+                reinterpret_cast<game::roles::buildings::CTradingBuildingRole *>(static_cast<game::simulation::CBuilding *>(target)->role);
+            game::simulation::ObjectBase *owner = TradingObjectAt(ownerId);
+            if (owner == nullptr || TradingKindOf(owner) != 8)
+                owner = nullptr;
+            /* the owner's id word (+0x08); a null owner reads address 0x08, as the original does */
+            const uint32_t ownerIdWord = TradingFieldAt<uint16_t>(owner, 0x08);
+            /* 0x4419C0 (thiscall, one argument: the id; ret 4; not rebuilt) on the target's role */
+            ((void (CC_THISCALL *)(void *, uint32_t))0x004419C0)(targetRole, ownerIdWord);
+        }
+    }
+    word17C = 0;
+}
+
+/* 0x43B3F0 (thiscall, no arguments; ret 0; not virtual). See the header. The EH frame of the original is not reproduced: it keeps no local
+   object, and the callees (the vptr store, free) do not throw. */
+void CTradingBuildingRole::ReleaseOwnedBlocks()
+{
+    *reinterpret_cast<void **>(this) = reinterpret_cast<void *>(static_cast<uintptr_t>(0x005C639Cu));
+    if (list2AC != nullptr) {
+        /* 0x4B1180 (CInternationalTrader::SetVtableOnly, thiscall, no arguments; rebuilt) on the block, then the block is freed */
+        reinterpret_cast<game::trade::CInternationalTrader *>(list2AC)->SetVtableOnly();
+        ((void (CC_CDECL *)(void *))0x005AFEF6)(list2AC);
+        list2AC = nullptr;
+    }
+    ((void (CC_CDECL *)(void *))0x005AFEF6)(entries2A0);
+    entries2A0 = nullptr;
+    entries2A4 = nullptr;
+    *reinterpret_cast<uint32_t *>(pad2A8) = 0;
+    ((void (CC_CDECL *)(void *))0x005AFEF6)(pileIds);
+    pileIds = nullptr;
+    pileEnd = nullptr;
+    *reinterpret_cast<uint32_t *>(pad26C) = 0;
+    *reinterpret_cast<void **>(this) = reinterpret_cast<void *>(static_cast<uintptr_t>(0x005C4244u));
 }
 
 }
@@ -946,7 +1080,7 @@ void game::roles::buildings::CTradingBuildingRole::ClearShipTarget()
         ship = nullptr;
 
     const uint8_t flagBD = TradingFieldAt<uint8_t>(ship, 0xBD);
-    const uint32_t word = ((uint32_t (CC_THISCALL *)(void *, uint32_t))0x0043CD10)(this, flagBD);
+    const uint32_t word = PickTargetWord(flagBD);
     game::simulation::ObjectBase *building = TradingObjectAt(word);
     if (building == nullptr || TradingKindOf(building) != 8)
         return;
@@ -960,10 +1094,8 @@ void game::roles::buildings::CTradingBuildingRole::ClearShipTarget()
         owner = nullptr;
     const uint32_t ownerIdWord = TradingFieldAt<uint16_t>(owner, 0x08);
 
-    /* 0x468A90 (thiscall, one argument: the id; ret 4; a ship method, not rebuilt) */
-    ((void (CC_THISCALL *)(void *, uint32_t))0x00468A90)(ship, ownerIdWord);
-    /* 0x4689F0 (thiscall, no arguments; ret 0; a ship method, not rebuilt) */
-    ((void (CC_THISCALL *)(void *))0x004689F0)(ship);
+    static_cast<game::simulation::CTransportShip *>(ship)->SetPointB0FromObject(ownerIdWord);
+    static_cast<game::simulation::CTransportShip *>(ship)->PostPositionOfIdA8();
 
     field278 = 0;
     flag27C = 0;
@@ -974,7 +1106,7 @@ void game::roles::buildings::CTradingBuildingRole::ClearShipTarget()
    position (+0x18), as the original does. FindPath (flags 2) writes into a 0x58-byte result: the original's frame ends there, so the
    result is that size. When a path is found: the cart's byte +0x13D is read, KeyPairAdd(building role, field290, 3, byte), then
    SetPending138(1), ApplyObjectA and RegisterForLogicUpdate(1) run on the cart. Otherwise, for each kind 0 to 0x2A: the count of the
-   kind (CountGoods); when it is not zero and 0x43C510 (this, kind; not rebuilt, called by address) answers 0, the count goes in
+   kind (CountGoods); when it is not zero and KindShortfall (0x43C510) answers 0, the count goes in
    chunks of up to eight (a signed compare: the chunk is the count when it is at most eight) to the pile manager at the building's
    point (the point is read again for each chunk; x is the low word, y the high word, signed), and each chunk is removed from the cart
    (RemoveGoods); then the cart's RefreshSectorLink runs. Both paths end with field290 and flag294 cleared.
@@ -1009,8 +1141,7 @@ void game::roles::buildings::CTradingBuildingRole::RouteCartGoods()
             int32_t goods = cart->CountGoods(kind);
             if (goods == 0)
                 continue;
-            /* 0x43C510 (thiscall, one argument: the kind; ret 4; not rebuilt) */
-            if (((int32_t (CC_THISCALL *)(void *, int32_t))0x0043C510)(this, kind) != 0)
+            if (KindShortfall(kind) != 0)
                 continue;
             do {
                 const int32_t chunk = goods <= 8 ? goods : 8;
@@ -1044,7 +1175,7 @@ void game::roles::buildings::CTradingBuildingRole::ClearDonkeyTarget()
     void *const task = TradingFieldAt<void *>(obj, 0x64);
 
     const uint8_t flag68 = TradingFieldAt<uint8_t>(task, 0x68);
-    const uint32_t word = ((uint32_t (CC_THISCALL *)(void *, uint32_t))0x0043CD10)(this, flag68);
+    const uint32_t word = PickTargetWord(flag68);
     game::tasks::SetPtrAt34(task, word);
 
     /* 0x448EA0 (thiscall, one argument: the owner's id; ret 4; not rebuilt): the task's +0x38 */
@@ -1238,5 +1369,43 @@ CC_THISCALL void S4R_CTradingBuildingRole_RouteCartGoods(game::roles::buildings:
 CC_THISCALL void S4R_CTradingBuildingRole_ClearDonkeyTarget(game::roles::buildings::CTradingBuildingRole *self)
 {
     self->ClearDonkeyTarget();
+    S4R_NO_TAIL_JUMP();
+}
+
+/* 0x43CD10 (thiscall, one argument: the flag; ret 4) */
+CC_THISCALL uint32_t S4R_CTradingBuildingRole_PickTargetWord(game::roles::buildings::CTradingBuildingRole *self, uint32_t flag)
+{
+    const uint32_t r = self->PickTargetWord(static_cast<uint8_t>(flag));
+    S4R_NO_TAIL_JUMP();
+    return r;
+}
+
+/* 0x43C510 (thiscall, one argument: the kind; ret 4) */
+CC_THISCALL int32_t S4R_CTradingBuildingRole_KindShortfall(game::roles::buildings::CTradingBuildingRole *self, int32_t kind)
+{
+    const int32_t r = self->KindShortfall(kind);
+    S4R_NO_TAIL_JUMP();
+    return r;
+}
+
+/* 0x43ED70 (thiscall, one argument: the building; ret 4) */
+CC_THISCALL uint32_t S4R_CTradingBuildingRole_SweepTargetsForBuilding(game::roles::buildings::CTradingBuildingRole *self, game::simulation::CBuilding *building)
+{
+    const uint32_t r = self->SweepTargetsForBuilding(building);
+    S4R_NO_TAIL_JUMP();
+    return r;
+}
+
+/* 0x441960 (thiscall, no arguments; ret 0) */
+CC_THISCALL void S4R_CTradingBuildingRole_ClearTargetLinks(game::roles::buildings::CTradingBuildingRole *self)
+{
+    self->ClearTargetLinks();
+    S4R_NO_TAIL_JUMP();
+}
+
+/* 0x43B3F0 (thiscall, no arguments; ret 0) */
+CC_THISCALL void S4R_CTradingBuildingRole_ReleaseOwnedBlocks(game::roles::buildings::CTradingBuildingRole *self)
+{
+    self->ReleaseOwnedBlocks();
     S4R_NO_TAIL_JUMP();
 }

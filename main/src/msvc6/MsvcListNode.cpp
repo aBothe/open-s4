@@ -23,11 +23,11 @@ namespace msvc6 {
 /* the original node size: the linked fields are the first 8 bytes of it */
 static constexpr size_t MSVC_LIST_NODE_SIZE = 0x20;
 
-MsvcListNode *CC_STDCALL S4R_MsvcListNode_Construct(MsvcListNode *prev, MsvcListNode *next)
+MsvcListNode *CC_STDCALL S4R_MsvcListNode_Construct(MsvcListNode *next, MsvcListNode *prev)
 {
     MsvcListNode *node = static_cast<MsvcListNode *>(game_new(MSVC_LIST_NODE_SIZE));
-    node->prev = prev ? prev : node;
     node->next = next ? next : node;
+    node->prev = prev ? prev : node;
     return node;
 }
 

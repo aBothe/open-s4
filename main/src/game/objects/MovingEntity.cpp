@@ -142,9 +142,6 @@ namespace {
 /* 0x526060 (cdecl, the object and its old position; ret 0): the registry follows an object that moved (a hook, CWalking::UpdateRegistration) */
 #define GOAL_UPDATE_REGISTRY(self, oldPos) (((void(CC_CDECL *)(void *, int))0x00526060)((self), (oldPos)))
 
-/* 0x4019E0 (cdecl, one argument: the cell; ret 0; not rebuilt) */
-#define GOAL_CELL_HELPER(cell) (((void(CC_CDECL *)(int))0x004019E0)((cell)))
-
 /* the walker's virtual slot 5 (CellFlagClear: non-zero when the cell is free) and slot 6 (the cell's step); the original reads
    the low byte of eax, as these helpers do */
 bool WalkerCellFree(game::movement::CWalking *w, int32_t cell)
@@ -186,7 +183,7 @@ uint32_t MovingEntity::GoalValue(uint32_t value)
         stepRemaining = 0xFFu;
         /* type is read after the registry call (the callee may change it): only the object of type 1 gets the helper */
         if (type == 1 && (value & 0x10u) == 0)
-            GOAL_CELL_HELPER(targetCell);
+            game::map::Landscape::UpdateCellGround(targetCell);
         return (value & ~0xFFu) | (value & 0xF0u) | state;
     }
 

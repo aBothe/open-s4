@@ -374,8 +374,14 @@ public:
     /* 0x521910 (cdecl, three stack arguments: pass, x, y; ret 0): stores the position (y << 16) + x at 0x9040B8, the pass at 0x904064
        and the cell W * y + x at 0x904094. The grid of the pass is the pointer at 0x9A4124 + 4 * pass. Six values (the grid words at
        the six offsets of 0x86AD48 from the cell; kept when (word - 10) is at most 0x7FF4 as unsigned, else 0) go to 0x9040BC.., then
-       the routine 0x521890 (cdecl, no arguments, not rebuilt) runs. */
+       BuildRecordList (0x521890) runs. */
     static void GatherNeighbourhood(uint32_t pass, int32_t x, int32_t y);
+    /* 0x521890 (cdecl, no arguments, plain ret; name a guess): builds the record list from the six probe values at 0x9040BC. The list
+       (count at 0x904068, entries at 0x904078) takes the first value and each later value that differs from the one before it, with
+       its slot (0x9040A0). When the count is positive and the first value equals the last, the last entry is dropped and the first
+       slot takes the delta slot of that entry. The eax left at the ret is not a result; GatherNeighbourhood passes it on and no caller
+       reads it. */
+    static void BuildRecordList();
 
     /* 0x51F5C0 (cdecl, two arguments (x, y), ret 0): UpdateEdgeFlag at (x, y), then at (x + dx, y + dy) for the six pairs
        of dwords at 0x5F7F68 (stride 8) */
@@ -479,10 +485,21 @@ public:
        the tile's pass and packed position. The old link list is released (TileLinks::ReleaseEntries, read after the flood), a new one
        is created from the set (TileLinks::Create), stored at +0x10 and added (TileLinks::AddEntries). */
     static void RebuildTileLinks(uint32_t tile);
+    /* 0x520C60 (cdecl, one stack argument: the tile; plain ret; the original's frame is 0x100 bytes): RebuildTileLinks without the
+       release of the old list. The set is reset and filled by TileWalkQueue::FloodFill, a new list is created from it (TileLinks::Create),
+       stored at +0x10 and its entries are added (TileLinks::AddEntries). The old +0x10 is not read; this is the variant for a new record.
+       Callers ignore eax. */
+    static void CreateTileLinks(uint32_t tile);
     /* 0x520E60 (cdecl, two stack arguments: pass, then pos; eax = the new index; plain ret): the cell of pos in the grid of pass takes
-       a copy of its tile (CopyTile). 0x520D20 (cdecl, not rebuilt; pass, cell, new index) runs, the new record's position becomes pos,
-       then 0x520C60 (cdecl, not rebuilt; new index) runs. The callers ignore the result. */
+       a copy of its tile (CopyTile). ReplaceCellTile (0x520D20) runs, the new record's position becomes pos, then CreateTileLinks
+       (0x520C60) runs. The callers ignore the result. */
     static uint32_t SplitCellTile(uint32_t pass, uint32_t pos);
+    /* 0x520D20 (cdecl, three stack arguments: pass, cell, newTile; plain ret; the original's frame is 0x40C bytes): the cell's word in the
+       grid of pass takes the low word of newTile. A flood runs from that cell over the six neighbours (0x86AD48): each neighbour whose word
+       was the cell's old word takes the new word and joins the walk. The old record's cell count (flags bits 13..21) drops by the number of
+       cells moved and the new record's rises by it, both clamped to 0..0x100 (the old record is stored first). eax at the ret is the new
+       record's clamped count shifted by 13; no caller reads it. */
+    static void ReplaceCellTile(uint32_t pass, uint32_t cell, uint32_t newTile);
     /* 0x462940 (cdecl, two stack arguments: x, then y; eax = the sector; plain ret): the sector (low word of +4) of the tile of the cell
        (x, y), the cell at W * y + x of the tile word grid 0x681DFC, W the map width at 0x6829A8. */
     static uint32_t SectorOfCell(int32_t x, int32_t y);
@@ -565,5 +582,8 @@ void CC_CDECL S4R_CTiling_MoveEcoSectorTiles(uint32_t tile, uint32_t survivor); 
 void CC_CDECL S4R_CTiling_RebuildTileLinks(uint32_t tile);                                  /* 0x520CC0 (cdecl, ret 0) */
 uint32_t CC_CDECL S4R_CTiling_SplitCellTile(uint32_t pass, uint32_t pos);                   /* 0x520E60 (cdecl, ret 0; eax result) */
 uint32_t CC_CDECL S4R_CTiling_SectorOfCell(int32_t x, int32_t y);                           /* 0x462940 (cdecl, ret 0; eax result) */
+void CC_CDECL S4R_CTiling_BuildRecordList();                                                /* 0x521890 (cdecl, ret 0) */
+void CC_CDECL S4R_CTiling_CreateTileLinks(uint32_t tile);                                   /* 0x520C60 (cdecl, ret 0) */
+void CC_CDECL S4R_CTiling_ReplaceCellTile(uint32_t pass, uint32_t cell, uint32_t newTile); /* 0x520D20 (cdecl, ret 0) */
 
 #endif
