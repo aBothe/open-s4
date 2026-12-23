@@ -21,8 +21,6 @@ namespace {
 /* the original helpers of the render setup (conventions in GfxEngineGlobals.hpp) */
 inline void ValidateRenderConfig(const SGfxRenderConfiguration *cfg)                    /* 0x18C10520, cdecl */
 { ((void(CC_CDECL *)(const SGfxRenderConfiguration *))0x18C10520)(cfg); }
-inline bool IsHardwareRenderingAvailable(IGfxEngine *self)                              /* 0x18C07720, thiscall */
-{ return ((bool(CC_THISCALL *)(IGfxEngine *))0x18C07720)(self); }
 inline void InitHardwareStep()                                                         /* 0x18C119D0, cdecl */
 { ((void(CC_CDECL *)())0x18C119D0)(); }
 inline bool InitRenderStep()                                                           /* 0x18C0F350, cdecl -> bool */
@@ -185,7 +183,7 @@ bool RebuiltGfxEngine::InitEngine(SGfxRenderConfiguration cfg, bool mmx, int &ou
         outHwError = 0x17;
         hwAvailable = 0;
     } else {
-        hwAvailable = IsHardwareRenderingAvailable(this) ? 1 : 0;
+        hwAvailable = IsHardwareRenderingAvailable() ? 1 : 0;
         outHwError = (int)hwError;
     }
 

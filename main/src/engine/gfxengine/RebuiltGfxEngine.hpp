@@ -77,6 +77,94 @@ public:
     bool ShowFrame();                                   /* 0x18C0F850: blits the render surface to the primary surface */
     bool IsResolutionPossible(int mode);                /* 0x18C0FC90: mode 0..4 fits the video memory and was enumerated */
 
+    /* map coordinates (RebuiltGfxEngine_Coordinates.cpp) */
+    int GetClosestMapPoint(int x, int y);                                     /* 0x18C05E30 */
+    int GetClosestMapPoint(int x, int y, int &mapX, int &mapY);               /* 0x18C05E60 */
+    int GetClosestMapPointOutsideMap(int x, int y, int &mapX, int &mapY);     /* 0x18C05E90 */
+    static int GetScreenOffsetsByMapIndices(int x, int y, int &offX, int &offY); /* 0x18C06910 */
+    static int GetScreenOffsetsByMapIndices(int index, int &offX, int &offY);    /* 0x18C06980 */
+    static uint16_t ConvertRgbToHicol(int r, int g, int b);                   /* 0x18C06B60 */
+    void ConvertMapPositionToWorldScreenOffsets(int x, int y, float &offsetX, float &offsetY); /* 0x18C07A80 */
+    void ConvertMapPositionToWorldScreenOffsets(int x, int y, int &offsetX, int &offsetY);     /* 0x18C07B20 */
+    void SetDarkLand(int x, int y, uint32_t flag);                            /* 0x18C07BE0 */
+
+    /* camera and view (RebuiltGfxEngine_Camera.cpp) */
+    static void SetScrollOffsets(int32_t x, int32_t y);                       /* 0x18C050B0 */
+    static void SetCameraMode(int32_t mode);                                  /* 0x18C05120 */
+    void SetTriangleSize(int32_t size);                                       /* 0x18C05160 */
+    static void SetWindowPosition(int32_t x, int32_t y);                      /* 0x18C053F0 */
+    static void UpdateWorldPosition(int32_t x, int32_t y);                    /* 0x18C06C10 */
+    static void UpdateWorldPositionByIndex(int32_t index);                    /* 0x18C06C90 */
+    static void SetCameraViewPosition(int32_t x, int32_t y);                  /* 0x18C07D90 */
+    void SetCameraTriangleSize(int32_t size);                                 /* 0x18C07E00 */
+    static bool EnableCameraWindow(uint8_t flag, int32_t x, int32_t y, int32_t width, int32_t height); /* 0x18C07D10 */
+    static void ShowCachePage(uint32_t page, uint8_t flags);                  /* 0x18C07BB0 */
+    static bool CanChangeGround(int32_t x, int32_t y, int32_t value);         /* 0x18C07A40 */
+    static void DrawRectangle(RECT *rect, uint16_t color);                    /* 0x18C06DC0 */
+
+    /* GUI surfaces (RebuiltGfxEngine_GuiSurfaces.cpp, RebuiltGfxEngine_GuiAccess.cpp) */
+    int CreateGuiSurface(GfxGuiSurfaceDescription *desc);                     /* 0x18C07EE0 */
+    int CreateGuiSurface(int surface, GfxGuiSurfaceDescription *desc);        /* 0x18C080B0 */
+    bool DestroyGuiSurface(int surface);                                      /* 0x18C08270 */
+    bool SetVisibilityOfGuiSurface(int surface, uint8_t visible);             /* 0x18C08430 */
+    bool SetGuiSurfacePosition(int surface, int x, int y);                    /* 0x18C08470 */
+    bool GetGuiSurfacePosition(int surface, RECT &rect);                      /* 0x18C08500 */
+    static uint32_t BeginWriteToSurface(int index, uint32_t lockArg);         /* 0x18C082F0 */
+    static bool EndWriteToSurface(int index);                                 /* 0x18C083F0 */
+    static bool GetGuiSurfaceDC(int index, HDC *dc);                          /* 0x18C087E0 */
+    static bool ReleaseGuiSurfaceDC(int index, HDC dc);                       /* 0x18C088D0 */
+    static bool SolidColorFillGuiSurface(int index, uint32_t red, uint32_t green, uint32_t blue); /* 0x18C10720 */
+    static bool SolidColorFillGuiSurfaceRect(int index, uint32_t red, uint32_t green, uint32_t blue, uint32_t left,
+                                             uint32_t top, uint32_t right, uint32_t bottom);      /* 0x18C10800 */
+    static bool BlitFrameToDIB(uint32_t dib);                                 /* 0x18C05DB0 */
+
+    /* colours, minimap, icons, text, cursor (RebuiltGfxEngine_PlayerUi.cpp) */
+    bool SetPlayerColor(int index, const uint32_t *color);                    /* 0x18C069F0 */
+    bool GetPlayerColor(int index, uint32_t *color);                          /* 0x18C06A60 */
+    bool EnableMiniMap(bool on, int a, int b, HWND wnd);                      /* 0x18C06AA0 */
+    bool PutAccessoryIcon(int index, void *icon, void *paletteIndex);         /* 0x18C06DE0 */
+    bool SetTemporaryText(const char *text, int x, int y, int fontHeight, int fontWidth, uint32_t color); /* 0x18C07540 */
+    void RenderCursor();                                                      /* 0x18C05C40 */
+
+    /* objects (RebuiltGfxEngine_Objects.cpp) */
+    bool PutLandscapeObject(uint32_t id, uint32_t b, uint32_t c);             /* 0x18C070A0 */
+
+    /* setters and queries (RebuiltGfxEngine_Setters.cpp) */
+    void SetIndexWave2(uint32_t index, uint8_t value);
+    void SetIndexWave3(uint32_t index, uint8_t value);
+    void SetIndexWave4(uint32_t index, uint8_t value);
+    void SetIndexWave5(uint32_t index, uint8_t value);
+    void SetIndexWave6(uint32_t index, uint8_t value);
+    void SetIndexWave7(uint32_t index, uint8_t value);
+    void SetIndexWave8(uint32_t index, uint8_t value);
+    void SetIndexWave9(uint32_t index, uint8_t value);
+    void SetIndexWave10(uint32_t index, uint8_t value);
+    void SetIndexWave11(uint32_t index, uint8_t value);
+    void SetIndexWave12(uint32_t index, uint8_t value);
+    void SetIndexWave13(uint32_t index, uint8_t value);
+    void SetIndexWave14(uint32_t index, uint8_t value);
+    void SetIndexWave15(uint32_t index, uint8_t value);
+    void SetIndexWave16(uint32_t index, uint8_t value);
+    void SetIndexWave17(uint32_t index, uint8_t value);
+    void SetIndexWave18(uint32_t index, uint8_t value);
+    void SetFoggingRange(int32_t lo, int32_t hi);                             /* 0x18C07CC0 */
+    void SetGfxObject(const uint32_t *info);                                  /* 0x18C076E0 */
+    void SetEffectSystemInterfacePtr(void *ptr);                              /* 0x18C22F20 */
+    uint8_t Use4444Palettes();                                                /* 0x18C07B90 */
+    bool IsInitialized();                                                     /* 0x18C05DD0 */
+    float GetCurrentZoomFactor();                                             /* 0x18C07710 */
+    static unsigned InterfaceVersion();                                       /* 0x18C05210 (GetGfxInterfaceVersion is a macro) */
+    uint16_t *BeginWriteToVideoSurface(unsigned *pitch);                      /* 0x18C07500 */
+    bool EndWriteToVideoSurface();                                            /* 0x18C07520 */
+    void SetObjectLayerAccess(GfxObjectInfoProc proc, uint16_t *objects, uint16_t *layer2); /* 0x18C05090 */
+    void SetGfxLayerAccess(int32_t mapSize, void *landscape);                 /* 0x18C05020 */
+
+    /* frame and video mode (RebuiltGfxEngine_Frame.cpp) */
+    bool RebuildRenderEnvironment(SGfxRenderConfiguration cfg);               /* 0x18C05CD0 */
+    bool EnableVideoMode(uint8_t on);                                         /* 0x18C07380 */
+    bool IsHardwareRenderingAvailable();                                      /* 0x18C07720 */
+    bool RenderFrame(uint8_t forceRedraw, uint8_t landscapeChanged);          /* 0x18C055C0 */
+
     /* the object the game's pointer refers to, for the trampolines (the object is constructed by the hook) */
     static RebuiltGfxEngine *From(IGfxEngine *self) { return static_cast<RebuiltGfxEngine *>(self); }
 
@@ -85,7 +173,7 @@ public:
     int32_t  unk04;             /* +0x04 constructor: -1 */
     int32_t  unk08;             /* +0x08 constructor: 0 */
     int32_t  unk0C;             /* +0x0C constructor: -1 */
-    uint8_t  unk10[4];          /* +0x10 not written by the chain */
+    int32_t  objectCount;       /* +0x10 PutLandscapeObject: objects left of the kind in unk0C */
     uint8_t  renderSetupFlag;   /* +0x14 constructor: 0 (not read by the chain) */
     uint8_t  renderFlag;        /* +0x15 set to 1 when the hardware or the software error code is 0 */
     uint8_t  mmxAllowed;        /* +0x16 InitEngine: the mmx argument; nonzero = the software probe runs */

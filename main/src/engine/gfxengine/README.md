@@ -16,6 +16,12 @@ Not exercised on this machine: `GfxDevice::InitCommon` (0x18C0C5C0). The render 
 (`isNT4` false, so `CreateRenderDevice` 0x18C0D140 of the original runs; its trace line says "Interface 7", while the
 line of 0x18C0C5C0 says "Interface 3"). The hook is installed and the code is built, but nothing has run it yet.
 
+`tools\test\gfx_diff.py` runs every hook of the table twice in a CPU emulator from the same random state (original code
+and rebuilt trampoline, callees and imports stubbed) and compares the engine's data, the memory, the calls, the return
+value and the stack. The 73 hooks of the `RebuiltGfxEngine_*.cpp` files show no difference (2026-12-23). It is no proof:
+the state is random, so some branches are rarely reached, and the callees are stubs. The older hooks have not been run
+through it.
+
 ## Target
 
 - `Exe\GfxEngine.dll` (the game's graphics engine, image base 0x18C00000, 109 exports of `IGfxEngine`, imports from
@@ -34,6 +40,7 @@ line of 0x18C0C5C0 says "Interface 3"). The hook is installed and the code is bu
 | `GfxDevice.hpp` / `GfxDevice.cpp` | the 0x76C-byte device object at 0x18C664F4 (class name a guess, from its job) and the software DirectDraw creator 0x18C01950 |
 | `GfxDevice_InitCommon.cpp` | 0x18C0C5C0, the common init of the DirectDraw surfaces, cursors and clippers ("GFX ENGINE: Begin common init") |
 | `RebuiltGfxEngine.hpp` / `RebuiltGfxEngine.cpp` | `RebuiltGfxEngine`, the engine object as a class implementing `engine::IGfxEngine` (0x28 bytes, `game_new(0x28)`): the constructor 0x18C04F80, `InitEngine` 0x18C05220, the software probe 0x18C078B0, the render-object setup 0x18C0F5F0, and the accessors `IsGuiMode`, `GetGfxMode`, `GetOutputWidth`, `GetOutputHeight`, `IsGfxEngineRebuilded`, `GetCursorShape`, `EnableIconLayer`, and `IsCursorVisible`, `IsCursorFixed`, `IsHardwareEngine`, `IsHardwareRenderingPossible`, `IsSoftwareRenderingPossible`, and the callback registrations `SetIconCallbacks`, `SetReloadCallback`, `SetOwnerIDCallback`, `SetMiniMapColorCallback`, and the plain stores `SetWidthOfLeftGuiBorder`, `SetTickCounterAddress`, `ForceMiniMapRefresh`, `SetIndexWave1`, `SetIndexBorderstone`, `SetFoggingUpdateMode`, `SetFoggingFadingStep` (its fog path is not exercised by romans1; the trace check does not cover it), `GetRenderHeight` (writes no trace line, so the trace check cannot show whether the game calls it), `SetCursorShape` and `FixCursor` (no trace line either; ShowCursor, SetCursor and the cursor box are not traced, so they are checked only by the build and the run not crashing), `IsResolutionPossible` is rebuilt but **not hooked**: with its hook the game crashed in `DDRAW.dll` right after "gfx engine created" (access violation at 0xA), so its entry at 0x18C0FC90 stays original. The cause is not found yet (the surface path calls the device's `surface34` slot 0x20, the same call as the original, so the difference is still open). `ShowFrame` (it runs every frame: the random-map screenshot shows the frame is drawn; the non-surface path (`renderSetupFlag` clear) calls the original 0x18C0EA50 and is not exercised) |
+| `RebuiltGfxEngine_*.cpp` | more `IGfxEngine` exports by topic: `Setters`, `Camera`, `Coordinates`, `GuiSurfaces`, `GuiAccess`, `PlayerUi`, `Objects`, `Frame`, and `RenderFrame` (0x18C055C0, the caller of the three landscape draws) |
 | `Win32User.hpp` | the user32 functions GfxEngine.dll imports (`ShowCursor`, `SetCursor`, `GetCursorPos`, ...), called by their Win32 names through the DLL's import slots (0x18C31080 to 0x18C310A8), in namespace `engine::gfxengine::user32` |
 | `landscape\` | the landscape draw (0x18C230F0) and grid setter (0x18C2E89A), namespace `engine::gfxengine::landscape`: `Draw` (entry, view setup), `Body` (the blocks, `Body_*.cpp`), `TextureBatch`, `TileTriple`, `SoftwareTriangle`, `Grid`; `Globals.hpp`, `BodyMath.hpp`, `Triangles.hpp`. Findings: `docs\LandscapeDraw-findings.md` |
 | `GfxDevice_InitHardware.cpp` | 0x18C0DEA0, the Direct3D init ("GFX ENGINE: Begin hardware init."): texture surfaces, the two Direct3D devices and their render states, the object cache |
@@ -65,7 +72,6 @@ Verification plan:
 
 - Still original, called by the new ports: 0x18C2BB80 (by `VertexTemplates`) and 0x18C27D30 (by `InitHardware`).
 
-- Not rebuilt: `RenderFrame` 0x18C055C0, the caller of the three landscape draws.
 - The delta draw calls the rebuilt software rasteriser directly; 0x18C2E8CB itself is not hooked.
 - The hardware object branches of `InitHardware` have not run (`ObjectHardware = 0` in every test).
 
