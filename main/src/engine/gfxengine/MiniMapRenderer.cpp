@@ -334,6 +334,20 @@ bool MiniMapRenderer::Redraw()
     return true;
 }
 
+/* 0x18C11B90: rep movsd of 0x1B dwords (9 owner colours, 12 bytes each) from 0x18C337C0 to 0x18C739EC, the entry after
+ * OwnerColours()[0] (the owner id 0 entry is not copied) */
+void MiniMapRenderer::CopyOwnerColours()
+{
+    constexpr int kCopiedEntries = 0x1B * 4 / sizeof(Colour);
+    Colour *destination = const_cast<Colour *>(OwnerColours()) + 1;
+    memcpy(destination, reinterpret_cast<const Colour *>(0x18C337C0), kCopiedEntries * sizeof(Colour));
+}
+
+void CC_CDECL S4R_MiniMapRenderer_CopyOwnerColours()
+{
+    MiniMapRenderer::CopyOwnerColours();
+}
+
 /* 0x18C11B10: x += 11; every full 8 carried out of x advances y by one (modulo 8) */
 void MiniMapRenderer::AdvanceScanPhase()
 {

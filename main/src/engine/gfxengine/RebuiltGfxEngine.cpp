@@ -585,4 +585,19 @@ bool RebuiltGfxEngine::IsSoftwareRenderingPossible()
     return swAvailable != 0;
 }
 
+/* 0x18C02030: copies the whole 0x28-byte object (rep movsd, 10 dwords) and returns this */
+RebuiltGfxEngine &RebuiltGfxEngine::CopyAssign(const RebuiltGfxEngine &source)
+{
+    uint32_t *dst = reinterpret_cast<uint32_t *>(this);
+    const uint32_t *src = reinterpret_cast<const uint32_t *>(&source);
+    for (int i = 0; i < 10; ++i)
+        dst[i] = src[i];
+    return *this;
+}
+
+RebuiltGfxEngine *CC_THISCALL S4R_RebuiltGfxEngine_CopyAssign(RebuiltGfxEngine *self, const RebuiltGfxEngine *source)
+{
+    return &self->CopyAssign(*source);
+}
+
 } /* namespace engine::gfxengine */

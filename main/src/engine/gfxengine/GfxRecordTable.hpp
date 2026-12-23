@@ -1,0 +1,49 @@
+/*
+ * GfxRecordTable.hpp - the 16-byte record table at 0x18C60F28 (GfxEngine.dll) with its count at 0x18C40E58.
+ *
+ * GUESS: the name comes from its use (records appended one after the other, flushed when full); the original has no
+ * name for it. When the count reaches kCapacity the original flushes through 0x18C0C320 (not rebuilt yet).
+ */
+#ifndef S4R_ENGINE_GFXENGINE_GFXRECORDTABLE_HPP
+#define S4R_ENGINE_GFXENGINE_GFXRECORDTABLE_HPP
+
+#include <stddef.h>
+#include "msvc6.h"
+
+namespace engine::gfxengine {
+
+struct GfxRecord {
+    uint32_t x;          /* +0x0 (first argument) */
+    uint32_t y;          /* +0x4 */
+    uint32_t z;          /* +0x8 */
+    uint8_t flagA;       /* +0xC (argument 4) */
+    uint8_t flagB;       /* +0xD (argument 5) */
+    uint8_t flagC;       /* +0xE (argument 8) */
+    uint8_t flagD;       /* +0xF (arguments 6 | 7) */
+};
+
+static_assert(sizeof(GfxRecord) == 0x10, "GfxRecord is 16 bytes");
+
+class GfxRecordTable {
+public:
+    static const int32_t kCapacity = 0x4E0;
+
+    static GfxRecord *Table() { return &GAME_VAR(GfxRecord, 0x18C60F28); }
+    static int32_t &Count() { return GAME_VAR(int32_t, 0x18C40E58); }
+
+    /* 0x18C0C510 (cdecl, ret 0; the jmp to 0x18C0C320 when full is a tail call): appends one record and flushes when
+     * the table is full. The argument names follow the original's stack offsets (the first is at [esp+4]). */
+    static void Append(uint32_t a0, uint32_t a1, uint32_t a2, uint8_t a3, uint8_t a4, uint8_t a5, uint8_t a6,
+                       uint8_t a7);
+
+    /* 0x18C0C320 (plain ret 0, not rebuilt yet): called through its original address */
+    static void Flush();
+};
+
+/* hook entry of 0x18C0C510 (cdecl, 8 arguments) */
+void CC_CDECL S4R_GfxRecordTable_Append(uint32_t a0, uint32_t a1, uint32_t a2, uint8_t a3, uint8_t a4, uint8_t a5,
+                                        uint8_t a6, uint8_t a7);
+
+} // namespace engine::gfxengine
+
+#endif

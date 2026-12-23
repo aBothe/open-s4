@@ -24,7 +24,14 @@ struct MapViewGeometry {
     static int32_t &CellScreenScale() { return GAME_VAR(int32_t, 0x18C40938); }
     static int32_t RenderWidth() { return static_cast<int32_t>(RenderConfig().width); }   /* 0x18C38FD8 */
     static int32_t RenderHeight() { return static_cast<int32_t>(RenderConfig().height); } /* 0x18C38FDC */
+
+    /* 0x18C068D0 (cdecl, no arguments): CellScreenScale = int(1.65 * [0x18C31138]); returns the low dword (eax of the
+     * original) */
+    static uint32_t UpdateCellScreenScale();
 };
+
+/* hook entry of 0x18C068D0 (no arguments) */
+uint32_t CC_CDECL S4R_MapViewGeometry_UpdateCellScreenScale();
 
 } /* namespace engine::gfxengine */
 

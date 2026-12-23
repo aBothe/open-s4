@@ -28,7 +28,6 @@ using game::net::CMessageStacks;
 using msvc6::MsvcString;
 
 #define g_pBBGC       GAME_VAR(void *, 0x00A31AF0) /* the game database connection, or NULL */
-#define g_aiLevel     GAME_VAR(int, 0x007B8DF8)
 /* the players of the running game (CStateGame_Input.cpp: PlayerInfo, 0x30 bytes from 0x7D19B8) */
 #define snprintf_      ((int (CC_CDECL *)(char *, const char *, ...))IAT_PTR(0x005C1780)) /* sprintf */
 
@@ -225,7 +224,7 @@ bool CGameHost::DropPlayer(unsigned addr)
         return false;
     stacks->ResetPlayer((int)i);
     stacks->SetPlayerFlag((int)i, 1);
-    game::CGameSettings::Current()->m_playerType[i]  = (g_aiLevel != 0) + 2;
+    game::CGameSettings::Current()->m_playerType[i]  = (game::CGameSettings::ConfiguredAILevel() != 0) + 2;
     game::CGameSettings::Current()->m_aiSinceTick[i] = Tick2();
     if (game::CGameSettings::Current()->m_address[i] == game::CGameSettings::Current()->m_hostAddress) {
         S4R_Trace("Gamehost.cpp: Host lost -> replaced!");
@@ -379,10 +378,10 @@ bool CC_THISCALL S4R_CGameHost_SetStacksOnce(CGameHost *self, CMessageStacks *st
     return true;
 }
 
-/* 0x4D3160 (cdecl, no arguments; ret 0): the AI level, the global at 0x7B8DF8 (g_aiLevel); the value is the eax result */
+/* 0x4D3160 (cdecl, no arguments; ret 0): the AI level, the global at 0x7B8DF8 (ConfiguredAILevel()); the value is the eax result */
 int CGameHost::AILevel()
 {
-    return g_aiLevel;
+    return game::CGameSettings::ConfiguredAILevel();
 }
 
 int CC_CDECL S4R_CGameHost_AILevel()

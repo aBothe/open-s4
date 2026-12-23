@@ -12,6 +12,7 @@
  * CStateLocalType.cpp - CStateLocalType, the "Single Player" screen (dialog 7): campaign / free game, AI level
  */
 #include "s4.h"
+#include "game/CGameSettings.hpp"
 #include "engine/IGuiEngine.hpp"
 #include "resources/CTextManager.hpp"
 #include "game/states/MenuStateCommon.hpp"
@@ -33,7 +34,7 @@ CStateLocalType::CStateLocalType(int)
     /* the game's vtable 0x005D9808 replaces the compiled one: the game's dynamic_cast reads the RTTI locator at vptr[-1] (see CStateMDRandomMapParameters) */
     *(void **)this = (void *)0x005D9808;
     SetGuiModeIfNeeded();
-    g_localAILevel = g_cfgAILevel;
+    ::game::CGameSettings::ChosenAILevel() = ::game::CGameSettings::ConfiguredAILevel();
     Open();
     S4R_Log("single player state created");
 }
@@ -64,8 +65,8 @@ bool CStateLocalType::HandleEvent(const CEvn_Event *ev)
         return false;
     }
     /* leaving: save a changed AI level */
-    if (g_localAILevel != g_cfgAILevel) {
-        g_cfgAILevel = g_localAILevel;
+    if (::game::CGameSettings::ChosenAILevel() != ::game::CGameSettings::ConfiguredAILevel()) {
+        ::game::CGameSettings::ConfiguredAILevel() = ::game::CGameSettings::ChosenAILevel();
         S4R_SaveGameSettings();
     }
     S4R_Log("single player command 0x%X", ev->type);
@@ -84,7 +85,7 @@ void CC_CDECL S4R_InitLocalTypeDialog()
     engine::IGuiEngine::Current()->SetText(DLG_LOCAL_TYPE, 0x965, resources::CTextManager::Current()->GetText(0x378));
     engine::IGuiEngine::Current()->SetText(DLG_LOCAL_TYPE, 0x962, resources::CTextManager::Current()->GetText(0x817));
     engine::IGuiEngine::Current()->ResetRadioGroup(DLG_LOCAL_TYPE, 0x96E);
-    engine::IGuiEngine::Current()->SelectControl(DLG_LOCAL_TYPE, g_localAILevel ? 0x96E : 0x96D, true);
+    engine::IGuiEngine::Current()->SelectControl(DLG_LOCAL_TYPE, ::game::CGameSettings::ChosenAILevel() ? 0x96E : 0x96D, true);
 }
 
 bool CC_CDECL S4R_LocalTypeDialogProc(int event, int ctrl, int param)
@@ -102,8 +103,8 @@ bool CC_CDECL S4R_LocalTypeDialogProc(int event, int ctrl, int param)
         case 0x961: S4R_GuiSound(2); S4R_SendCommand(CMD_LT_CAMPAIGN_3X3); break;
         case 0x963: S4R_GuiSound(2); S4R_SendCommand(CMD_LT_BACK); break;
         case 0x964: S4R_GuiSound(2); S4R_SendCommand(CMD_LT_FREE_GAME); break;
-        case 0x96D: S4R_GuiSound(2); g_localAILevel = 0; break; /* AI level radio buttons */
-        case 0x96E: S4R_GuiSound(2); g_localAILevel = 1; break;
+        case 0x96D: S4R_GuiSound(2); ::game::CGameSettings::ChosenAILevel() = 0; break; /* AI level radio buttons */
+        case 0x96E: S4R_GuiSound(2); ::game::CGameSettings::ChosenAILevel() = 1; break;
         }
         break;
     }

@@ -29,6 +29,10 @@ public:
      * (the cell's own height at the map's edge) and marks it for redraw; unless isNeighbour, does the same for those two */
     static void UpdateShading(int32_t index, bool isNeighbour);
 
+    /* 0x18C02240 (cdecl(type, neighbourType) -> al): true when the types are equal, neighbourType is -1 (no cell), or
+     * neighbourType is in the list of type. The original keeps it as a function of its own (other callers). */
+    static bool MayBorder(int32_t type, int32_t neighbourType);
+
     static int32_t &MapSize() { return GAME_VAR(int32_t, 0x18C3B6B4); }   /* cells per row */
     static Cell *&Cells() { return GAME_VAR(Cell *, 0x18C3B6BC); }
     static int32_t &CellCount() { return GAME_VAR(int32_t, 0x18C3B398); } /* map size squared */
@@ -39,10 +43,6 @@ private:
     static const int16_t *AllowedNeighbours(int32_t type)
     { return reinterpret_cast<const int16_t *>(static_cast<uintptr_t>(0x18C3119C)) + type * kNeighbourListLength; }
 
-    /* 0x18C02240 (cdecl(type, neighbourType) -> al): true when the types are equal, neighbourType is -1 (no cell), or
-     * neighbourType is in the list of type. The original keeps it as a function of its own (other callers). */
-    static bool MayBorder(int32_t type, int32_t neighbourType);
-
     /* marks the cell for redraw and returns its ground type */
     static int32_t MarkNeighbour(int32_t index);
 };
@@ -51,6 +51,9 @@ static_assert(sizeof(TerrainCells::Cell) == 4, "TerrainCells::Cell");
 static_assert(offsetof(TerrainCells::Cell, groundType) == 1, "TerrainCells::Cell::groundType");
 static_assert(offsetof(TerrainCells::Cell, shade) == 2, "TerrainCells::Cell::shade");
 static_assert(offsetof(TerrainCells::Cell, flags) == 3, "TerrainCells::Cell::flags");
+
+/* hook entry of TerrainCells::MayBorder (0x18C02240, cdecl, returns al) */
+bool CC_CDECL S4R_TerrainCells_MayBorder(int32_t type, int32_t neighbourType);
 
 } /* namespace engine::gfxengine */
 

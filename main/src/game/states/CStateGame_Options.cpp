@@ -15,6 +15,7 @@
  * and saves the file after nearly every one; ApplySoundOptions puts the sound settings into effect.
  */
 #include "s4.h"
+#include "game/CGameSettings.hpp"
 #include "CGuiEventHandler.hpp"
 #include "engine/IGuiEngine.hpp"
 #include "resources/CSoundManager.hpp"
@@ -59,8 +60,6 @@ using ::game::states::game::SPlayerOption;
 #define cfg_ScrollStepValue    g_cfgScrollStep
 #define cfg_PopupAllMsgs       GAME_VAR(int, 0x007B8DE8)
 #define cfg_ChatMessageFilter  GAME_VAR(int, 0x007B8C70)
-#define cfg_AILevel            GAME_VAR(int, 0x007B8DF8)
-#define g_aiLevelCopy          GAME_VAR(int, 0x007B874C) /* a copy of AILevel */
 /* not config variables */
 #define g_mode7B8AD8           GAME_VAR(int, 0x007B8AD8) /* 0xA: no landscape hardware */
 #define g_value7B8E6C          GAME_VAR(int, 0x007B8E6C) /* non-zero: no landscape hardware */
@@ -174,7 +173,7 @@ void CStateGame::FillOptions()
             bits |= 1u << (p - 1);
     }
     cfg_ChatMessageFilter = (int)bits;
-    g_aiLevelCopy         = cfg_AILevel;
+    ::game::CGameSettings::ChosenAILevel()         = ::game::CGameSettings::ConfiguredAILevel();
 }
 
 /* 0x4C6CE0 */

@@ -11,6 +11,10 @@ namespace game {
 class CGameSettings {           /* 0x4C4 bytes */
 public:
     static CGameSettings *&Current() { return GAME_VAR(CGameSettings *, 0x007B65C0); } /* the pointer at 0x7B65C0 */
+    /* the AI level setting GAMESETTINGS.AILevel as last written to the config (the config variable at 0x7B8DF8) */
+    static int &ConfiguredAILevel() { return *reinterpret_cast<int *>(0x007B8DF8); }
+    /* the AI level chosen in the menus (0x7B874C); saved to ConfiguredAILevel() on leaving them */
+    static int &ChosenAILevel() { return *reinterpret_cast<int *>(0x007B874C); }
     msvc6::MsvcWString m_name;                 /* +0x000 */
     msvc6::MsvcString  m_mapFile;              /* +0x010: the map or savegame file */
     int         m_mapSize;              /* +0x020 */

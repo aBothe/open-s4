@@ -9,6 +9,7 @@
  * CStateAOCampaigns.cpp - CStateAOCampaigns, the add-on campaigns menu (dialog 0 of the add-on start screens)
  */
 #include "game/states/campaigns/CStateAOCampaignRoman.hpp"
+#include "game/CGameSettings.hpp"
 #include "game/states/campaigns/CStateAOCampaignMayan.hpp"
 #include "game/states/campaigns/CStateAOCampaignViking.hpp"
 #include "game/states/campaigns/CStateAOCampaignTrojan.hpp"
@@ -34,7 +35,6 @@ using ::game::states::addons::CStateAOCampaigns;
 #define g_aoCampRenderInit      GAME_VAR(uint8_t, 0x007B439C) /* bit 0: the last render time is set */
 #define g_aoCampLastRender      GAME_VAR(DWORD, 0x007B43A0)
 #define AO_MAIN_SCREEN_PROC     S4R_MainScreenDialogProc /* 0x540420: the main menu's screens (ShowMainScreen) */
-#define g_aiLevelSaved          GAME_VAR(int, 0x007B8DF8)   /* the AI level as last written to the config */
 #define CMD_AO_LEAVE            0x1F42
 #define CMD_AO_STATE_43         0x1F43
 #define CMD_AO_STATE_44         0x1F44
@@ -81,8 +81,8 @@ bool CStateAOCampaigns::Run()
 /* the AI level (dialog 7) is written to Config\GameSettings.cfg when it changed since the last save */
 static void SaveAILevelIfChanged()
 {
-    if (g_localAILevel != g_aiLevelSaved) {
-        g_aiLevelSaved = g_localAILevel;
+    if (::game::CGameSettings::ChosenAILevel() != ::game::CGameSettings::ConfiguredAILevel()) {
+        ::game::CGameSettings::ConfiguredAILevel() = ::game::CGameSettings::ChosenAILevel();
         S4R_SaveGameSettings();
     }
 }

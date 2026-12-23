@@ -9,6 +9,7 @@
  * CStateMDCampaigns.cpp - CStateMDCampaigns, the Mission CD campaigns menu (dialog 0 of the Mission CD start screens)
  */
 #include "s4.h"
+#include "game/CGameSettings.hpp"
 #include "addons/CMissionCD.hpp"
 #include "engine/IGuiEngine.hpp"
 #include "engine/IGfxEngine.hpp"
@@ -47,7 +48,6 @@ using ::game::states::addons::CStateMDCampaigns;
 #define g_mdRenderInit          GAME_VAR(uint8_t, 0x007B883E) /* bit 0: the last render time is set */
 #define g_mdLastRender          GAME_VAR(DWORD, 0x007B8840)
 #define g_mdProgress            GAME_VAR(int, 0x007B451C)   /* GetCampaignProgress(10) when the menu opens; meaning not known yet */
-#define g_aiLevelSaved          GAME_VAR(int, 0x007B8DF8)   /* the AI level as last written to the config */
 #define CMD_MD_MAIN_MENU        0x1B5A /* back to the main menu (Esc sends it too) */
 #define CMD_MD_STATE_5B         0x1B5B /* pushes state factory 0x4D99E0 (pushed at the end) */
 #define CMD_MD_STATE_5C         0x1B5C /* pushes state factory 0x4D9610 */
@@ -110,8 +110,8 @@ static void PushBackState(GameStateFactory factory, int param)
 /* the AI level (dialog 7) is written to Config\GameSettings.cfg when it changed since the last save */
 static void SaveAILevelIfChanged()
 {
-    if (g_localAILevel != g_aiLevelSaved) {
-        g_aiLevelSaved = g_localAILevel;
+    if (::game::CGameSettings::ChosenAILevel() != ::game::CGameSettings::ConfiguredAILevel()) {
+        ::game::CGameSettings::ConfiguredAILevel() = ::game::CGameSettings::ChosenAILevel();
         S4R_SaveGameSettings();
     }
 }
@@ -170,13 +170,13 @@ void CStateMDCampaigns::InitButtons()
     engine::IGuiEngine::Current()->SetText(MD_HUB_DLG, MD_HUB_CTRL_SUBTITLE, texts->GetText(MD_HUB_TEXT_SUBTITLE));
     engine::IGuiEngine::Current()->SetControlVisibility(MD_HUB_DLG, MD_HUB_CTRL_PROGRESS, g_mdProgress != 0);
     engine::IGuiEngine::Current()->ResetRadioGroup(MD_HUB_DLG, MD_HUB_CTRL_RADIO);
-    engine::IGuiEngine::Current()->SelectControl(MD_HUB_DLG, g_localAILevel ? MD_HUB_CTRL_RADIO : MD_HUB_CTRL_LEVEL0, true);
+    engine::IGuiEngine::Current()->SelectControl(MD_HUB_DLG, ::game::CGameSettings::ChosenAILevel() ? MD_HUB_CTRL_RADIO : MD_HUB_CTRL_LEVEL0, true);
 }
 
 /* 0x5462B0: dialog 0 of the Mission CD start screens (the campaigns screen). Open: InitButtons. Hover (1): the sound by
  * bit 16 of param. Click (3): the sound 2, then the command of the control: 0x77C Vikings (0x1B5D), 0x77D briefing
  * (0x1B5E), 0x77E Romans (0x1B5B), 0x77F Eco and Conflict (0x1B5F), 0x780 Mayans (0x1B5C), 0x783 / 0x784 the AI level 0 /
- * 1 (g_localAILevel), 0x785 back to the main menu (0x1B5A); 0x781 and 0x782 (the titles) do nothing. Tooltips (8, 9): the text
+ * 1 (ChosenAILevel()), 0x785 back to the main menu (0x1B5A); 0x781 and 0x782 (the titles) do nothing. Tooltips (8, 9): the text
  * of param (param -1 = the empty text) through SetTooltip / SetTooltipExt. Other events: handled (true). */
 bool CC_CDECL CStateMDCampaigns::DialogProc(int event, int ctrl, int param)
 {
@@ -200,8 +200,8 @@ bool CC_CDECL CStateMDCampaigns::DialogProc(int event, int ctrl, int param)
         case 2: S4R_SendCommand(CMD_MD_STATE_5B, 0, 0); break; /* Romans */
         case 3: S4R_SendCommand(CMD_MD_STATE_5F, 0, 0); break; /* Eco and Conflict */
         case 4: S4R_SendCommand(CMD_MD_STATE_5C, 0, 0); break; /* Mayans */
-        case 7: g_localAILevel = 0; break;
-        case 8: g_localAILevel = 1; break;
+        case 7: ::game::CGameSettings::ChosenAILevel() = 0; break;
+        case 8: ::game::CGameSettings::ChosenAILevel() = 1; break;
         case 9: S4R_SendCommand(CMD_MD_HUB_BACK, 0, 0); break;
         default: break;
         }

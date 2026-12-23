@@ -202,7 +202,7 @@ static void StartMissionMap2(int campaign, int mission)
     if (::io::CFileSystem::Current()->FindFile(&file, path, MD2B_FILE_FLAGS)) {
         MsvcString arg; /* by value: the callee destroys it */
         MSVCP60_CopyCtor(&arg, &file);
-        loaded = ::game::CGameSettings::Current()->LoadMap(arg, 1, 0, 0, 1, 0, g_localAILevel, campaign, 0, 0);
+        loaded = ::game::CGameSettings::Current()->LoadMap(arg, 1, 0, 0, 1, 0, ::game::CGameSettings::ChosenAILevel(), campaign, 0, 0);
     }
     if (!loaded) {
         /* bug of the original kept: the trace says "not found" also when the map was found but did not load */

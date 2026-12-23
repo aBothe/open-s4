@@ -23,4 +23,9 @@ GfxSurfaceDescPair *CC_THISCALL S4R_GfxSurfaceDescPair_Construct(GfxSurfaceDescP
     return self->Construct();
 }
 
+GfxSurfaceDescPair *CC_CDECL S4R_GfxSurfaceDescPair_ConstructStatic()
+{
+    return GAME_VAR(GfxSurfaceDescPair, 0x18C40C68).Construct();
+}
+
 } // namespace engine::gfxengine

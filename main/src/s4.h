@@ -174,7 +174,6 @@ struct MsvcTm { int sec, min, hour, mday, mon, year, wday, yday, isdst; };
 #define g_cfgPureSoftware       GAME_VAR(int, 0x007B8E08)     /* ADVGAMESETTINGS.PureSoftwareMode */
 #define g_cfgForceBlit          GAME_VAR(int, 0x007B8D68)     /* ADVGAMESETTINGS.ForceBlit */
 #define g_cfgWindowWidth        GAME_VAR(int, 0x007B8DC8)
-#define g_cfgAILevel            GAME_VAR(int, 0x007B8DF8)     /* GAMESETTINGS.AILevel */
 #define g_cfgPlayIntro          GAME_VAR(int, 0x007B8E28)     /* ADVGAMESETTINGS.ShowVideos */
 #define g_cfgFiltering          GAME_VAR(int, 0x007B8E68)     /* GAMESETTINGS.Filtering */
 #define g_cfgMusicOn            GAME_VAR(int, 0x007B8CC8)

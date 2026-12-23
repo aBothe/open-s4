@@ -29,6 +29,14 @@ public:
      * (0x18C40958) and its flag (0x18C40954). Constructed in place by the hook. */
     RebuiltGfxEngine();
 
+    /* 0x18C04FD0: IGfxEngine::~IGfxEngine (exported, thiscall, ret 0). Tears the render device down (the helper 0x18C0F400,
+     * not rebuilt), releases the DirectDraw object of the global 0x18C40958 (cooperative level normal first) and traces
+     * "Engine object successfully destroyed." */
+    void Destruct();
+
+    /* 0x18C08BE0: the camera base x (thiscall, ret 0; no calls, the engine is not used). Returns CameraBase().x. */
+    int32_t GetCameraBaseX();
+
     /* 0x18C05220: IGfxEngine::InitEngine (stdcall, ret 0x3C). The configuration is copied to the global block; the
      * hardware check (not with isNT4: error 0x17), the software probe (only with mmx: otherwise error 0x16), the
      * reports, the hardware object flags, the render step, and the render object. */
@@ -165,6 +173,11 @@ public:
     bool IsHardwareRenderingAvailable();                                      /* 0x18C07720 */
     bool RenderFrame(uint8_t forceRedraw, uint8_t landscapeChanged);          /* 0x18C055C0 */
 
+    /* 0x18C02030: the copy assignment of IGfxEngine (export ??4IGfxEngine@@QAEAAV0@ABV0@@Z, thiscall, ret 4). The class
+     * name is a guess: the export is IGfxEngine's, and the 0x28 bytes copied are this class's (10 dwords, the whole
+     * object). Returns this. */
+    RebuiltGfxEngine &CopyAssign(const RebuiltGfxEngine &source);
+
     /* the object the game's pointer refers to, for the trampolines (the object is constructed by the hook) */
     static RebuiltGfxEngine *From(IGfxEngine *self) { return static_cast<RebuiltGfxEngine *>(self); }
 
@@ -197,6 +210,13 @@ static_assert(offsetof(RebuiltGfxEngine, swError) == 0x20, "RebuiltGfxEngine::sw
 static_assert(offsetof(RebuiltGfxEngine, hwObjectPossible) == 0x24, "RebuiltGfxEngine::hwObjectPossible");
 /* the game allocates the object with game_new(0x28) (S4R_InitGfxEngine, CGameStateHandler_Render.cpp) */
 static_assert(sizeof(RebuiltGfxEngine) == 0x28, "RebuiltGfxEngine size (game_new(0x28) in the original)");
+
+/* hook entry of RebuiltGfxEngine::CopyAssign (0x18C02030, thiscall, ret 4) */
+RebuiltGfxEngine *CC_THISCALL S4R_RebuiltGfxEngine_CopyAssign(RebuiltGfxEngine *self, const RebuiltGfxEngine *source);
+
+/* hook entries of RebuiltGfxEngine::Destruct (0x18C04FD0, thiscall, ret 0) and GetCameraBaseX (0x18C08BE0, thiscall, ret 0) */
+void CC_THISCALL S4R_RebuiltGfxEngine_Destruct(RebuiltGfxEngine *self);
+int32_t CC_THISCALL S4R_RebuiltGfxEngine_GetCameraBaseX(RebuiltGfxEngine *self);
 
 } /* namespace engine::gfxengine */
 

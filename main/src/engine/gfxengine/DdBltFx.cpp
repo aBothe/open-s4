@@ -12,6 +12,8 @@ namespace {
 /* the factors of 0x18C331A4 (31 / 255) and 0x18C331A0 (63 / 255) */
 constexpr float kTo5Bits = 31.0f / 255.0f;
 constexpr float kTo6Bits = 63.0f / 255.0f;
+/* the factor of 0x18C331A8 (15 / 255) */
+constexpr float kTo4Bits = 15.0f / 255.0f;
 
 } /* namespace */
 
@@ -44,6 +46,22 @@ uint32_t DdBltFx::SetFillColor(int32_t red, int32_t green, int32_t blue, uint8_t
     packed = (packed << 5) + ScaleChannel(blue, kTo5Bits);
     fillColor = packed;
     return packed;
+}
+
+uint32_t DdBltFx::SetFillColor4444(int32_t red, int32_t green, int32_t blue, int32_t alpha)
+{
+    /* the original shifts the alpha nibble up three times: alpha ends in bits 12..15, blue in 0..3 */
+    uint32_t packed = ScaleChannel(alpha, kTo4Bits);
+    packed = (packed << 4) + ScaleChannel(red, kTo4Bits);
+    packed = (packed << 4) + ScaleChannel(green, kTo4Bits);
+    packed = (packed << 4) + ScaleChannel(blue, kTo4Bits);
+    fillColor = packed;
+    return packed;
+}
+
+uint32_t CC_THISCALL S4R_DdBltFx_SetFillColor4444(DdBltFx *self, int32_t red, int32_t green, int32_t blue, int32_t alpha)
+{
+    return self->SetFillColor4444(red, green, blue, alpha);
 }
 
 void DdBltFx::EnsureConstructed(uint8_t &guard, uint32_t exitStub)

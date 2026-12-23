@@ -57,6 +57,9 @@ private:
     static constexpr int32_t kNoDistance = 30000;
 };
 
+/* hook entry of 0x18C068F0 (cdecl, four arguments, the caller cleans): (bx - ax)^2 + (by - ay)^2 */
+int32_t CC_CDECL S4R_MapProjection_SquaredDistance(int32_t ax, int32_t ay, int32_t bx, int32_t by);
+
 } /* namespace engine::gfxengine */
 
 #endif

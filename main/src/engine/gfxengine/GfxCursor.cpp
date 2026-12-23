@@ -64,10 +64,43 @@ void GfxCursor::Load(uint32_t resourceId, GfxSurface *cursorSurface, uint32_t ot
     GfxGdi32::DeleteObject(bitmap);
 }
 
+/* 0x18C10260 */
+GfxCursor *GfxCursor::Construct()
+{
+    surface = nullptr;
+    destination = RECT{0, 0, 0, 0};
+    source = RECT{0, 0, 0, 0};
+    visible = 0;
+    return this;
+}
+
+/* 0x18C104E0 */
+uint32_t GfxCursor::Blit(GfxSurface *target)
+{
+    constexpr uint32_t kBltKeySrc = 0x8000; /* DDBLT_KEYSRC */
+    if (visible == 0 || surface == nullptr || target == nullptr)
+        return 0;
+    /* the wrapper's Blt is slot 0x14 (slot5To10[0]): thiscall, five stack arguments, callee cleans (ret 0x14) */
+    using BltProc = uint32_t(CC_THISCALL *)(GfxSurface *self, RECT *dst, GfxSurface *src, RECT *srcRect,
+                                            uint32_t flags, void *fx);
+    const BltProc blt = reinterpret_cast<BltProc>(target->vtable->slot5To10[0]);
+    return blt(target, &destination, surface, &source, kBltKeySrc, nullptr);
+}
+
 void CC_THISCALL S4R_GfxCursor_Load(GfxCursor *self, uint32_t resourceId, GfxSurface *cursorSurface,
                                     uint32_t otherColour)
 {
     self->Load(resourceId, cursorSurface, otherColour);
+}
+
+GfxCursor *CC_THISCALL S4R_GfxCursor_Construct(GfxCursor *self)
+{
+    return self->Construct();
+}
+
+uint32_t CC_THISCALL S4R_GfxCursor_Blit(GfxCursor *self, GfxSurface *target)
+{
+    return self->Blit(target);
 }
 
 } // namespace engine::gfxengine

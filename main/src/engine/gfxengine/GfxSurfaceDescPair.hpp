@@ -45,6 +45,10 @@ static_assert(sizeof(GfxSurfaceDescPair) == 0xE8, "GfxSurfaceDescPair size");
 /* hook entry of 0x18C03490 (thiscall) */
 GfxSurfaceDescPair *CC_THISCALL S4R_GfxSurfaceDescPair_Construct(GfxSurfaceDescPair *self);
 
+/* hook entry of 0x18C07ED0 (no arguments): the static pair at 0x18C40C68 is constructed and returned (the original is a
+ * jump to the constructor with ecx set to that object) */
+GfxSurfaceDescPair *CC_CDECL S4R_GfxSurfaceDescPair_ConstructStatic();
+
 } // namespace engine::gfxengine
 
 #endif

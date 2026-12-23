@@ -10,6 +10,7 @@
  * procedure 0x544550). The buttons send events 0x232A..0x232D (missions of the campaigns) and 0x232F (back).
  */
 #include "game/states/campaigns/CStateMD2Briefing.hpp"
+#include "game/CGameSettings.hpp"
 #include "s4.h"
 #include "addons/CMissionCD2.hpp"
 #include "engine/IGuiEngine.hpp"
@@ -59,7 +60,6 @@ using ::game::states::addons::CStateMD2Campaigns;
 #define g_md2ProgressCamp13    GAME_VAR(int, 0x007B4540)     /* GetCampaignProgress(0x13) (B) */
 #define g_md2ProgressCamp12    GAME_VAR(int, 0x007B453C)     /* GetCampaignProgress(0x12) (C) */
 #define g_md2ProgressCamp14    GAME_VAR(int, 0x007B4544)     /* GetCampaignProgress(0x14) (D) */
-#define g_md2AiLevelSaved      GAME_VAR(int, 0x007B8DF8)     /* the AI level as last written to the config */
 
 /* the click events of controls 0x722..0x736 (index = control - 0x720): type and wParam. The back button is 0x722. */
 struct MD2ClickEvent {
@@ -137,8 +137,8 @@ static void PushBackState(GameStateFactory factory, int param)
 /* the AI level (dialog 7) is written to the config when it changed since the last save (the original's 0x4BF870) */
 static void SaveAILevelIfChanged()
 {
-    if (g_localAILevel != g_md2AiLevelSaved) {
-        g_md2AiLevelSaved = g_localAILevel;
+    if (::game::CGameSettings::ChosenAILevel() != ::game::CGameSettings::ConfiguredAILevel()) {
+        ::game::CGameSettings::ConfiguredAILevel() = ::game::CGameSettings::ChosenAILevel();
         S4R_SaveGameSettings();
     }
 }
@@ -197,7 +197,7 @@ void CStateMD2Campaigns::InitButtons()
     SetVisible(0x744, D >= 4);
     SetVisible(0x731, D >= 4);
     engine::IGuiEngine::Current()->ResetRadioGroup(MD2C_DLG, MD2C_CTRL_LEVEL1);
-    engine::IGuiEngine::Current()->SelectControl(MD2C_DLG, g_localAILevel != 0 ? MD2C_CTRL_LEVEL1 : MD2C_CTRL_LEVEL0, true);
+    engine::IGuiEngine::Current()->SelectControl(MD2C_DLG, ::game::CGameSettings::ChosenAILevel() != 0 ? MD2C_CTRL_LEVEL1 : MD2C_CTRL_LEVEL0, true);
 }
 
 /* 0x4D7980: Esc (key 0xB) sends the back event; the campaign events push a state with the mission in the high word of the
@@ -247,7 +247,7 @@ bool CStateMD2Campaigns::HandleEvent(const CEvn_Event *ev)
 }
 
 /* 0x544550: dialog 0 of the Mission CD 2 start screens. Open (0): InitButtons. Hover (1): the sound by bit 16 of param.
-   Click (3): the sound 2 (for the controls 0x720..0x736), then the table: the AI level (0x720, 0x721 set g_localAILevel),
+   Click (3): the sound 2 (for the controls 0x720..0x736), then the table: the AI level (0x720, 0x721 set ChosenAILevel()),
    the back event 0x232F (0x722), and the mission events (see kMd2ClickEvents). Tooltips (8, 9): the text of param, or the
    empty text for -1. Handled events return true. */
 bool CC_CDECL CStateMD2Campaigns::DialogProc(int event, int ctrl, int param)
@@ -267,9 +267,9 @@ bool CC_CDECL CStateMD2Campaigns::DialogProc(int event, int ctrl, int param)
             break;
         S4R_GuiSound(2);
         if (index == 0) {
-            g_localAILevel = 0;
+            ::game::CGameSettings::ChosenAILevel() = 0;
         } else if (index == 1) {
-            g_localAILevel = 1;
+            ::game::CGameSettings::ChosenAILevel() = 1;
         } else {
             S4R_SendCommand(kMd2ClickEvents[index].type, kMd2ClickEvents[index].wParam, 0);
         }

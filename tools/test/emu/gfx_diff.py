@@ -55,6 +55,10 @@ exec(src[src.index('def original_rets'):src.index('# find the table')], walk)
 HEAP, STACK, STUB = 0x20000000, 0x30000000, 0x40000000
 ARENA_SIZE = 0x10000
 RET = STUB + 0xFF0
+# a fake IDirectDrawSurface7 for the surface wrappers: object -> vtable -> one stub per slot.  COM_ARGS is the stack
+# argument count of each slot (this included), from the interface's declaration in ddraw.h.
+COM, COM_STUB = 0x50000000, STUB + 0x8000
+COM_ARGS = [3, 1, 1, 2, 2, 6, 4, 6, 3, 3, 4, 3, 3, 2, 2, 2, 3, 2, 2, 3, 2, 2, 2, 3, 1, 5, 2, 1, 2, 3, 3, 2, 2]
 
 # imports: name -> stack bytes the callee pops (0 = cdecl). An import not listed ends the run as uncovered.
 STDCALL = {'ShowCursor': 4, 'SetCursor': 4, 'IsIconic': 4, 'GetWindowRect': 8, 'GetClientRect': 8, 'ClipCursor': 4,
@@ -163,6 +167,10 @@ class Machine:
         u.mem_write(STUB, b'\x90' * 0x10000)
         for stub, (slot, _, _) in iat.items():
             u.mem_write(slot, struct.pack('<I', stub))
+        u.mem_map(COM, 0x1000)
+        u.mem_write(COM, struct.pack('<I', COM + 0x100))
+        u.mem_write(COM + 0x100, b''.join(struct.pack('<I', COM_STUB + 16 * i) for i in range(len(COM_ARGS))))
+        self.com = False
         u.hook_add(UC_HOOK_CODE, self.on_gfx, begin=TEXT[0], end=TEXT[1] - 1)
         u.hook_add(UC_HOOK_CODE, self.on_stub, begin=STUB + 0x1000, end=STUB + 0xFFFF)
         for lo, hi in WRITABLE:
@@ -196,6 +204,14 @@ class Machine:
         return v
 
     def on_stub(self, u, addr, size, _):
+        if COM_STUB <= addr < COM_STUB + 16 * len(COM_ARGS):
+            self.pending = False
+            slot = (addr - COM_STUB) // 16
+            esp = u.reg_read(X.UC_X86_REG_ESP)
+            args = tuple(self.arg(i, self.rd(esp + 4 + 4 * i)) for i in range(1, COM_ARGS[slot]))
+            self.calls.append(('com slot %d' % slot, args))
+            self.leave(4 * COM_ARGS[slot], value(self.seed, 0x900 + len(self.calls)) & 1)
+            return
         if addr not in iat:
             self.fail = 'bad call'
             u.emu_stop()
@@ -262,6 +278,10 @@ class Machine:
         u.mem_write(DBASE, dimg)
         u.mem_write(HEAP, b''.join(struct.pack('<I', value(seed, HEAP + i)) for i in range(0, ARENA_SIZE, 4)))
         u.mem_write(STACK, b'\0' * 0x40000)
+        if self.com:     # +4 and +8 of this and of every wrapper argument hold the wrapped surface
+            for p in [ecx] + list(stack_args):
+                if HEAP <= p < HEAP + ARENA_SIZE - 12:
+                    u.mem_write(p + 4, struct.pack('<II', COM, COM))
         esp = STACK + 0x30000
         u.mem_write(esp, struct.pack('<I', RET) + b''.join(struct.pack('<I', a) for a in stack_args))
         u.reg_write(X.UC_X86_REG_ESP, esp)
@@ -331,6 +351,7 @@ total_bad, untested, shallow = 0, [], 0
 for address, rebuilt, tag in HOOKS:
     if ONLY and address not in ONLY:
         continue
+    orig_m.com = new_m.com = tag.split('::')[0] in ('GfxSurface', 'GfxSurfaceNonNt4')
     rets = walk['original_rets'](address)
     pop = next(iter(rets)) if len(rets) == 1 else 0
     rng = random.Random(address)

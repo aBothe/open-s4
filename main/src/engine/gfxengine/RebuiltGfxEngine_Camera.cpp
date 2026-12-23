@@ -222,4 +222,15 @@ void RebuiltGfxEngine::DrawRectangle(RECT *rect, uint16_t color)
     CameraViewState::RectangleColor() = color;
 }
 
+/* 0x18C08BE0: the camera base x (thiscall, ret 0): the first dword of the base point, which the original returns in eax */
+int32_t RebuiltGfxEngine::GetCameraBaseX()
+{
+    return CameraViewState::CameraBase().x;
+}
+
+int32_t CC_THISCALL S4R_RebuiltGfxEngine_GetCameraBaseX(RebuiltGfxEngine *self)
+{
+    return self->GetCameraBaseX();
+}
+
 } /* namespace engine::gfxengine */

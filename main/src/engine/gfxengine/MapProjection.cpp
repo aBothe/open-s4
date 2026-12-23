@@ -272,4 +272,12 @@ int32_t CC_CDECL MapProjection::ClosestMapPoint(int32_t x, int32_t y, int32_t *m
     return S(U(*mapY) * U(LayerMapSize()) + U(*mapX));
 }
 
+/* 0x18C068F0 (rebuilt): the squared distance; the products wrap at 32 bits as the imul of the original does */
+int32_t CC_CDECL S4R_MapProjection_SquaredDistance(int32_t ax, int32_t ay, int32_t bx, int32_t by)
+{
+    const uint32_t dx = uint32_t(bx) - uint32_t(ax);
+    const uint32_t dy = uint32_t(by) - uint32_t(ay);
+    return int32_t(dy * dy + dx * dx);
+}
+
 } /* namespace engine::gfxengine */

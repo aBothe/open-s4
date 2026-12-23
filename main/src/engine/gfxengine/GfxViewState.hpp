@@ -35,9 +35,19 @@ private:
     /* 0x18C76318: points to "view width / 24" of the current view (0x18C3A028 main, 0x18C3A02C camera) */
     static uint32_t &TwentyFourthPointer() { return GAME_VAR(uint32_t, 0x18C76318); }
 
-    /* 0x18C03310 (cdecl, x, y): stores the pair at 0x18C408F4 and 0x18C408F8 (their use is not known) */
-    static void SetPair408F4(int32_t x, int32_t y) { ((void(CC_CDECL *)(int32_t, int32_t))0x18C03310)(x, y); }
+public:
+    /* 0x18C03310 (cdecl, x, y): stores the pair at 0x18C408F4 and 0x18C408F8 (their use is not known); returns x,
+     * which the original leaves in eax */
+    static int32_t SetPair408F4(int32_t x, int32_t y)
+    {
+        GAME_VAR(int32_t, 0x18C408F4) = x;
+        GAME_VAR(int32_t, 0x18C408F8) = y;
+        return x;
+    }
 };
+
+/* hook entry of GfxViewState::SetPair408F4 (0x18C03310, cdecl, ret 0) */
+int32_t CC_CDECL S4R_GfxViewState_SetPair408F4(int32_t x, int32_t y);
 
 } /* namespace engine::gfxengine */
 

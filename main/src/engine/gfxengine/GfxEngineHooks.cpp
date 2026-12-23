@@ -51,6 +51,13 @@
 #include "engine/gfxengine/TerrainCells.hpp"
 #include "engine/gfxengine/TexturePageLoader.hpp"
 #include "engine/gfxengine/delta/DeltaBody.hpp"
+#include "engine/gfxengine/GfxSurfaceNonNt4.hpp"
+#include "engine/gfxengine/GfxSurface.hpp"
+#include "engine/gfxengine/MiniMapPlacement.hpp"
+#include "engine/gfxengine/MapViewGeometry.hpp"
+#include "engine/gfxengine/GfxGlobalSetters.hpp"
+#include "engine/gfxengine/GfxRecordTable.hpp"
+#include "engine/gfxengine/GfxCursorPlacement.hpp"
 
 namespace engine::gfxengine {
 
@@ -681,6 +688,82 @@ const GfxHook kGfxHooks[] = {
     {0x18C0EF70, {0x51, 0x53, 0x55, 0x8B, 0xE9}, (void *)engine::gfxengine::S4R_GfxDeviceLifetime_Destruct, "GfxDeviceLifetime::Destruct"},
     /* IsResolutionPossible (0x18C0FC90) is rebuilt in RebuiltGfxEngine but NOT hooked: with its hook the game crashed in
      * DDRAW.dll right after "gfx engine created" (access violation at 0xA). Add its entry back once that is fixed. */
+    /* wave: surface, cache manager and helper functions (haiku agents) */
+    {0x18C02030, {0x56, 0x8B, 0x74, 0x24, 0x08}, (void *)engine::gfxengine::S4R_RebuiltGfxEngine_CopyAssign, "RebuiltGfxEngine::CopyAssign"},
+    {0x18C02240, {0x8B, 0x4C, 0x24, 0x04, 0x8B}, (void *)engine::gfxengine::S4R_TerrainCells_MayBorder, "TerrainCells::MayBorder"},
+    {0x18C02310, {0x51, 0x8B, 0x44, 0x24, 0x10}, (void *)engine::gfxengine::S4R_DarkLandMap_UpdateCell, "DarkLandMap::UpdateCell"},
+    {0x18C03310, {0x8B, 0x44, 0x24, 0x04, 0x8B}, (void *)engine::gfxengine::S4R_GfxViewState_SetPair408F4, "GfxViewState::SetPair408F4"},
+    {0x18C03410, {0x83, 0xEC, 0x08, 0xDB, 0x44}, (void *)engine::gfxengine::S4R_DdBltFx_SetFillColor4444, "DdBltFx::SetFillColor4444"},
+    {0x18C035A0, {0x8A, 0x81, 0x18, 0x08, 0x00}, (void *)engine::gfxengine::S4R_GfxCacheManager_CloseSurface0, "GfxCacheManager::CloseSurface0"},
+    {0x18C035B0, {0x83, 0xEC, 0x10, 0x33, 0xC0}, (void *)engine::gfxengine::S4R_GfxCacheManager_BltStrips, "GfxCacheManager::BltStrips"},
+    {0x18C03740, {0x8B, 0x81, 0xFC, 0x07, 0x00}, (void *)engine::gfxengine::S4R_GfxCacheManager_AddEntry, "GfxCacheManager::AddEntry"},
+    {0x18C03D40, {0x33, 0xC0, 0x89, 0x41, 0x14}, (void *)engine::gfxengine::S4R_GfxCacheManager_ClearEntries, "GfxCacheManager::ClearEntries"},
+    {0x18C03D60, {0x56, 0x8B, 0xF1, 0x8B, 0x86}, (void *)engine::gfxengine::S4R_GfxCacheManager_CheckSurfaces, "GfxCacheManager::CheckSurfaces"},
+    {0x18C041D0, {0x56, 0x8B, 0xF1, 0x8A, 0x86}, (void *)engine::gfxengine::S4R_GfxCacheManager_LockSurface0, "GfxCacheManager::LockSurface0"},
+    {0x18C04250, {0x56, 0x8B, 0xF1, 0x8A, 0x86}, (void *)engine::gfxengine::S4R_GfxCacheManager_LockSurface4, "GfxCacheManager::LockSurface4"},
+    {0x18C042D0, {0x56, 0x8B, 0xF1, 0x8A, 0x86}, (void *)engine::gfxengine::S4R_GfxCacheManager_UnlockSurface0, "GfxCacheManager::UnlockSurface0"},
+    {0x18C04310, {0x83, 0xEC, 0x08, 0xD9, 0x05}, (void *)engine::gfxengine::S4R_GfxCacheManager_UpdateTextureScale, "GfxCacheManager::UpdateTextureScale"},
+    {0x18C04330, {0x56, 0x8B, 0xF1, 0x8A, 0x86}, (void *)engine::gfxengine::S4R_GfxCacheManager_UnlockSurface4, "GfxCacheManager::UnlockSurface4"},
+    {0x18C04360, {0x56, 0x8B, 0x74, 0x24, 0x08}, (void *)engine::gfxengine::S4R_GfxCacheManager_FindKey, "GfxCacheManager::FindKey"},
+    {0x18C04420, {0x8B, 0xC1, 0x33, 0xC9, 0xC7}, (void *)engine::gfxengine::S4R_GfxSurfaceNonNt4_Construct, "GfxSurfaceNonNt4::Construct"},
+    {0x18C04440, {0x8A, 0x41, 0x0C, 0xC3, 0x90}, (void *)engine::gfxengine::S4R_GfxSurfaceNonNt4_GetFlag, "GfxSurfaceNonNt4::GetFlag"},
+    {0x18C045F0, {0x8B, 0x41, 0x04, 0x6A, 0x01}, (void *)engine::gfxengine::S4R_GfxSurfaceNonNt4_FlipWait, "GfxSurfaceNonNt4::FlipWait"},
+    {0x18C04600, {0x51, 0x53, 0x8B, 0x5C, 0x24}, (void *)engine::gfxengine::S4R_GfxSurfaceNonNt4_Blit, "GfxSurfaceNonNt4::Blit"},
+    {0x18C04650, {0x8B, 0x41, 0x04, 0xC3, 0x90}, (void *)engine::gfxengine::S4R_GfxSurfaceNonNt4_GetSurface4, "GfxSurfaceNonNt4::GetSurface4"},
+    {0x18C04660, {0x8B, 0x44, 0x24, 0x04, 0xC6}, (void *)engine::gfxengine::S4R_GfxSurfaceNonNt4_SetSurface4, "GfxSurfaceNonNt4::SetSurface4"},
+    {0x18C04670, {0x83, 0xEC, 0x14, 0x33, 0xC0}, (void *)engine::gfxengine::S4R_GfxSurfaceNonNt4_GetBackBuffer, "GfxSurfaceNonNt4::GetBackBuffer"},
+    {0x18C046B0, {0x8B, 0x41, 0x04, 0x8B, 0x54}, (void *)engine::gfxengine::S4R_GfxSurfaceNonNt4_SetClipper, "GfxSurfaceNonNt4::SetClipper"},
+    {0x18C046D0, {0x8B, 0x54, 0x24, 0x08, 0x8B}, (void *)engine::gfxengine::S4R_GfxSurfaceNonNt4_SetColorKey, "GfxSurfaceNonNt4::SetColorKey"},
+    {0x18C046F0, {0x83, 0xEC, 0x20, 0x56, 0x8B}, (void *)engine::gfxengine::S4R_GfxSurfaceNonNt4_GetPixelFormat, "GfxSurfaceNonNt4::GetPixelFormat"},
+    {0x18C04780, {0x83, 0xEC, 0x20, 0x8B, 0xD1}, (void *)engine::gfxengine::S4R_GfxSurfaceNonNt4_GetBitDepth, "GfxSurfaceNonNt4::GetBitDepth"},
+    {0x18C047C0, {0x8B, 0x41, 0x04, 0x68, 0xA8}, (void *)engine::gfxengine::S4R_GfxSurfaceNonNt4_GetSize, "GfxSurfaceNonNt4::GetSize"},
+    {0x18C047F0, {0x56, 0x57, 0x8B, 0x7C, 0x24}, (void *)engine::gfxengine::S4R_GfxSurfaceNonNt4_ColorFill, "GfxSurfaceNonNt4::ColorFill"},
+    {0x18C04850, {0x56, 0x57, 0x8B, 0x7C, 0x24}, (void *)engine::gfxengine::S4R_GfxSurfaceNonNt4_FillRect, "GfxSurfaceNonNt4::FillRect"},
+    {0x18C048C0, {0x56, 0x8B, 0x74, 0x24, 0x08}, (void *)engine::gfxengine::S4R_GfxSurfaceNonNt4_GetDC, "GfxSurfaceNonNt4::GetDC"},
+    {0x18C048F0, {0x8B, 0x41, 0x04, 0x8B, 0x54}, (void *)engine::gfxengine::S4R_GfxSurfaceNonNt4_ReleaseDC, "GfxSurfaceNonNt4::ReleaseDC"},
+    {0x18C04910, {0x56, 0x8B, 0xF1, 0x8B, 0x46}, (void *)engine::gfxengine::S4R_GfxSurfaceNonNt4_Lock, "GfxSurfaceNonNt4::Lock"},
+    {0x18C04960, {0x8B, 0x41, 0x04, 0x6A, 0x00}, (void *)engine::gfxengine::S4R_GfxSurfaceNonNt4_Unlock, "GfxSurfaceNonNt4::Unlock"},
+    {0x18C04970, {0x8B, 0x41, 0x04, 0x50, 0x8B}, (void *)engine::gfxengine::S4R_GfxSurfaceNonNt4_IsLost, "GfxSurfaceNonNt4::IsLost"},
+    {0x18C04980, {0x8B, 0x41, 0x04, 0x50, 0x8B}, (void *)engine::gfxengine::S4R_GfxSurfaceNonNt4_Restore, "GfxSurfaceNonNt4::Restore"},
+    {0x18C04990, {0x8B, 0x41, 0x04, 0x85, 0xC0}, (void *)engine::gfxengine::S4R_GfxSurfaceNonNt4_Destroy, "GfxSurfaceNonNt4::Destroy"},
+    {0x18C049A0, {0x8B, 0xC1, 0x33, 0xC9, 0xC7}, (void *)engine::gfxengine::S4R_GfxSurfaceNonNt4_ConstructNt4, "GfxSurfaceNonNt4::ConstructNt4"},
+    {0x18C049C0, {0x8A, 0x41, 0x0C, 0xC3, 0x90}, (void *)engine::gfxengine::S4R_GfxSurfaceNonNt4_GetFlagSecond, "GfxSurfaceNonNt4::GetFlagSecond"},
+    {0x18C049D0, {0x8A, 0x44, 0x24, 0x20, 0xC7}, (void *)engine::gfxengine::S4R_GfxSurfaceNonNt4_CreateSurface, "GfxSurfaceNonNt4::CreateSurface"},
+    {0x18C04B50, {0x8B, 0x41, 0x08, 0x6A, 0x01}, (void *)engine::gfxengine::S4R_GfxSurfaceNonNt4_FlipWaitWrapped, "GfxSurfaceNonNt4::FlipWaitWrapped"},
+    {0x18C04B60, {0x51, 0x53, 0x8B, 0x5C, 0x24}, (void *)engine::gfxengine::S4R_GfxSurfaceNonNt4_BlitWrapped, "GfxSurfaceNonNt4::BlitWrapped"},
+    {0x18C04BB0, {0x8B, 0x41, 0x08, 0xC3, 0x90}, (void *)engine::gfxengine::S4R_GfxSurfaceNonNt4_GetWrapped, "GfxSurfaceNonNt4::GetWrapped"},
+    {0x18C04BC0, {0x8B, 0x44, 0x24, 0x04, 0xC6}, (void *)engine::gfxengine::S4R_GfxSurfaceNonNt4_SetWrapped, "GfxSurfaceNonNt4::SetWrapped"},
+    {0x18C04C00, {0x8B, 0x41, 0x08, 0x8B, 0x54}, (void *)engine::gfxengine::S4R_GfxSurface_InnerSetClipper, "GfxSurface::InnerSetClipper"},
+    {0x18C04C20, {0x8B, 0x54, 0x24, 0x08, 0x8B}, (void *)engine::gfxengine::S4R_GfxSurface_InnerSetColorKey, "GfxSurface::InnerSetColorKey"},
+    {0x18C04C40, {0x83, 0xEC, 0x20, 0x56, 0x8B}, (void *)engine::gfxengine::S4R_GfxSurface_InitSolidFills, "GfxSurface::InitSolidFills"},
+    {0x18C04CD0, {0x83, 0xEC, 0x20, 0x8B, 0xD1}, (void *)engine::gfxengine::S4R_GfxSurface_InnerGetRgbBitCount, "GfxSurface::InnerGetRgbBitCount"},
+    {0x18C04D10, {0x8B, 0x41, 0x08, 0x68, 0x24}, (void *)engine::gfxengine::S4R_GfxSurface_InnerGetSize, "GfxSurface::InnerGetSize"},
+    {0x18C04D40, {0x56, 0x57, 0x8B, 0x7C, 0x24}, (void *)engine::gfxengine::S4R_GfxSurface_FillSurface, "GfxSurface::FillSurface"},
+    {0x18C04DA0, {0x56, 0x57, 0x8B, 0x7C, 0x24}, (void *)engine::gfxengine::S4R_GfxSurface_FillRect, "GfxSurface::FillRect"},
+    {0x18C04E10, {0x56, 0x8B, 0x74, 0x24, 0x08}, (void *)engine::gfxengine::S4R_GfxSurface_InnerGetDC, "GfxSurface::InnerGetDC"},
+    {0x18C04E40, {0x8B, 0x41, 0x08, 0x8B, 0x54}, (void *)engine::gfxengine::S4R_GfxSurface_InnerReleaseDC, "GfxSurface::InnerReleaseDC"},
+    {0x18C04E60, {0x56, 0x8B, 0xF1, 0x8B, 0x46}, (void *)engine::gfxengine::S4R_GfxSurface_InnerLock, "GfxSurface::InnerLock"},
+    {0x18C04EB0, {0x8B, 0x41, 0x08, 0x6A, 0x00}, (void *)engine::gfxengine::S4R_GfxSurface_InnerUnlock, "GfxSurface::InnerUnlock"},
+    {0x18C04EC0, {0x8B, 0x41, 0x08, 0x50, 0x8B}, (void *)engine::gfxengine::S4R_GfxSurface_InnerIsLost, "GfxSurface::InnerIsLost"},
+    {0x18C04ED0, {0x8B, 0x41, 0x08, 0x50, 0x8B}, (void *)engine::gfxengine::S4R_GfxSurface_InnerRestore, "GfxSurface::InnerRestore"},
+    {0x18C04EE0, {0x8B, 0x41, 0x08, 0x85, 0xC0}, (void *)engine::gfxengine::S4R_GfxSurface_InnerRelease, "GfxSurface::InnerRelease"},
+    {0x18C04EF0, {0x56, 0x8B, 0xF1, 0xE8, 0x08}, (void *)engine::gfxengine::S4R_GfxTable40ED8_Reset, "GfxTable40ED8::Reset"},
+    {0x18C04F20, {0x8B, 0x44, 0x24, 0x04, 0x8A}, (void *)engine::gfxengine::S4R_GfxTable40ED8_SetPair, "GfxTable40ED8::SetPair"},
+    {0x18C04F50, {0xA1, 0x70, 0x90, 0xC3, 0x18}, (void *)engine::gfxengine::S4R_MiniMapPlacement_UpdateScreenRect, "MiniMapPlacement::UpdateScreenRect"},
+    {0x18C04FD0, {0xE8, 0x2B, 0xA4, 0x00, 0x00}, (void *)engine::gfxengine::S4R_RebuiltGfxEngine_Destruct, "RebuiltGfxEngine::Destruct"},
+    {0x18C068D0, {0x83, 0xEC, 0x08, 0xD9, 0x05}, (void *)engine::gfxengine::S4R_MapViewGeometry_UpdateCellScreenScale, "MapViewGeometry::UpdateCellScreenScale"},
+    {0x18C068F0, {0x8B, 0x4C, 0x24, 0x0C, 0x8B}, (void *)engine::gfxengine::S4R_MapProjection_SquaredDistance, "MapProjection::SquaredDistance"},
+    {0x18C07ED0, {0xB9, 0x68, 0x0C, 0xC4, 0x18}, (void *)engine::gfxengine::S4R_GfxSurfaceDescPair_ConstructStatic, "GfxSurfaceDescPair::ConstructStatic"},
+    {0x18C08BE0, {0xA1, 0x18, 0x0C, 0xC4, 0x18}, (void *)engine::gfxengine::S4R_RebuiltGfxEngine_GetCameraBaseX, "RebuiltGfxEngine::GetCameraBaseX"},
+    {0x18C08C10, {0x83, 0xEC, 0x08, 0xD9, 0x05}, (void *)engine::gfxengine::S4R_GfxGlobalSetters_Scaled40B80, "GfxGlobalSetters::Scaled40B80"},
+    {0x18C09F10, {0x83, 0xEC, 0x08, 0xD9, 0x05}, (void *)engine::gfxengine::S4R_GfxGlobalSetters_Scaled40EA4, "GfxGlobalSetters::Scaled40EA4"},
+    {0x18C0C510, {0x8B, 0x0D, 0x58, 0x0E, 0xC4}, (void *)engine::gfxengine::S4R_GfxRecordTable_Append, "GfxRecordTable::Append"},
+    {0x18C0C5A0, {0x8B, 0x44, 0x24, 0x04, 0xA3}, (void *)engine::gfxengine::S4R_GfxGlobalSetters_Store665AC, "GfxGlobalSetters::Store665AC"},
+    {0x18C0D120, {0x83, 0xEC, 0x08, 0xD9, 0x05}, (void *)engine::gfxengine::S4R_GfxGlobalSetters_Scaled65EC4, "GfxGlobalSetters::Scaled65EC4"},
+    {0x18C10260, {0x8B, 0xC1, 0x33, 0xC9, 0x88}, (void *)engine::gfxengine::S4R_GfxCursor_Construct, "GfxCursor::Construct"},
+    {0x18C10290, {0x8A, 0x44, 0x24, 0x0C, 0x53}, (void *)engine::gfxengine::S4R_GfxCursorPlacement_Set, "GfxCursorPlacement::Set"},
+    {0x18C104E0, {0x8B, 0xC1, 0x8A, 0x48, 0x24}, (void *)engine::gfxengine::S4R_GfxCursor_Blit, "GfxCursor::Blit"},
+    {0x18C11B90, {0x56, 0x57, 0xB9, 0x1B, 0x00}, (void *)engine::gfxengine::S4R_MiniMapRenderer_CopyOwnerColours, "MiniMapRenderer::CopyOwnerColours"},
 };
 
 const unsigned kHookCount = sizeof kGfxHooks / sizeof kGfxHooks[0];

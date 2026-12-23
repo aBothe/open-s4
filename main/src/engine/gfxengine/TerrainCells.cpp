@@ -17,6 +17,11 @@ bool TerrainCells::MayBorder(int32_t type, int32_t neighbourType)
     return false;
 }
 
+bool CC_CDECL S4R_TerrainCells_MayBorder(int32_t type, int32_t neighbourType)
+{
+    return TerrainCells::MayBorder(type, neighbourType);
+}
+
 int32_t TerrainCells::MarkNeighbour(int32_t index)
 {
     Cell &cell = Cells()[index];

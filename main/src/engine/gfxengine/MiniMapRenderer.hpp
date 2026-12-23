@@ -23,6 +23,7 @@ public:
     static bool CC_CDECL RefreshObjectsStep(); /* 0x18C10C90 */
     static bool CC_CDECL RefreshTerrainStep(); /* 0x18C10920 */
     static void CC_CDECL AdvanceScanPhase();   /* 0x18C11B10 */
+    static void CC_CDECL CopyOwnerColours();   /* 0x18C11B90 (cdecl, ret 0): entries 1.. of OwnerColours from 0x18C337C0 */
 
     static constexpr int kSize = 0xA0;       /* rows and pixels per row */
     /* the per-pixel grids are 162 x 162, indexed [x * 162 + y] */
@@ -55,6 +56,9 @@ private:
 
 static_assert(sizeof(MiniMapRenderer::Colour) == 12, "owner colour entry");
 static_assert(sizeof(MiniMapRenderer::TerrainColour) == 3, "terrain colour entry");
+
+/* hook entry of 0x18C11B90 (cdecl, no arguments, ret 0) */
+void CC_CDECL S4R_MiniMapRenderer_CopyOwnerColours();
 
 } /* namespace engine::gfxengine */
 

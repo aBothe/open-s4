@@ -219,7 +219,7 @@ static void StartMapFile(const char *path, int campaign, int mission, bool testM
     if (::io::CFileSystem::Current()->FindFile(&file, path, 0x300004)) {
         MsvcString arg; /* by value: the callee destroys it */
         MSVCP60_CopyCtor(&arg, &file);
-        loaded = ::game::CGameSettings::Current()->LoadMap(arg, 1, 0, 0, 1, 0, g_localAILevel, -1, 0, 0);
+        loaded = ::game::CGameSettings::Current()->LoadMap(arg, 1, 0, 0, 1, 0, ::game::CGameSettings::ChosenAILevel(), -1, 0, 0);
     }
     if (!loaded) {
         ShowError(DLG_BRIEFING, resources::CTextManager::Current()->GetText(0x95A));

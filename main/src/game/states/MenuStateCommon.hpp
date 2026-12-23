@@ -41,7 +41,6 @@
 /* ------------------------------------------------------------------------ */
 /* game data used here                                                       */
 /* ------------------------------------------------------------------------ */
-#define g_localAILevel          GAME_VAR(int, 0x007B874C)  /* AI level chosen on dialog 7, saved on leaving */
 #define g_localTypeRenderInit   GAME_VAR(uint8_t, 0x007B8752)
 #define g_localTypeLastRender   GAME_VAR(DWORD, 0x007B8740)
 

@@ -26,6 +26,10 @@ Each hook runs in its own process, 2 at a time (`-j N` to change it), at idle pr
 a hook whose test ran under 70% of the original instructions: it is only weakly tested.
 `tools\checkgfxrets.py` checks the `ret N` and the 5 expected bytes of every GfxEngine hook in the built DLL.
 
+`gfx_diff.py` gives the `GfxSurface*` hooks a fake `IDirectDrawSurface7`, so their calls and arguments are compared too.
+Known harness artifacts: `GfxTable40ED8::Reset` (the original's callee is stubbed, the port does the clearing inline) and
+`GfxSurface::InitSolidFills` (the port calls a rebuilt member directly, so no call is recorded).
+
 ## Target
 
 - `Exe\GfxEngine.dll` (the game's graphics engine, image base 0x18C00000, 109 exports of `IGfxEngine`, imports from
@@ -51,6 +55,8 @@ a hook whose test ran under 70% of the original instructions: it is only weakly 
 | `landscape\VertexBuffer.cpp`, `landscape\VertexTemplates.cpp` | the vertex buffer 0x18C2BA60, the texture coordinate templates 0x18C27780 and the slot reset 0x18C27890 |
 | `delta\` | the landscape delta draw (0x18C25610), namespace `engine::gfxengine::delta`: `DeltaBody`, one file per address range; it redraws the cells with bit 0x40 of byte 3 set, in the row range [0x18C39080, 0x18C39084] |
 | `camera\` | the camera window draw (0x18C2C240), namespace `engine::gfxengine::camera`: `CameraDraw` and `CameraBody`, a copy of the landscape draw with its own globals and stack layout; it uses the landscape `TextureBatch`, `TileTriple` and `SoftwareTriangle` |
+| `GfxSurface.cpp`, `GfxSurfaceNonNt4.*` | the two surface wrappers around the DirectDraw surface (vtables 0x18C33214 and 0x18C331C0; the second name is a guess) |
+| `GfxCacheManager.*`, `GfxRecordTable.*`, `GfxGlobalSetters.*` | the cache manager's entry and lock methods, the 16-byte record list at 0x18C60F28, and small global setters (the last two names are guesses) |
 | `GfxEngineHooks.cpp` | the hook table (5 bytes each, checked before patching) and the installer |
 | `docs\InitEngine-chain.md` | the call chain from `DDRAW!DirectDrawCreate` to `IGfxEngine::InitEngine`: both routes, every function on them, the stack conventions, what is verified and what is not |
 | `docs\InitEngine-chain.asm.txt` | the full annotated disassembly of those functions (`tools\disasm.py`, string and IAT annotations) |

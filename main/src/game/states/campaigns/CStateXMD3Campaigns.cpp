@@ -11,6 +11,7 @@
  * events 0x251E..0x2522, the campaigns 0x15..0x18, and the control ids 0xB78.. (no progress-driven visibility).
  */
 #include "game/states/campaigns/CStateXMD3Briefing.hpp"
+#include "game/CGameSettings.hpp"
 #include "s4.h"
 #include "addons/CMissionCD3.hpp"
 #include "engine/IGuiEngine.hpp"
@@ -57,7 +58,6 @@ using ::game::states::addons::CStateXMD3Campaigns;
 #define g_xmd3ProgressCamp17     GAME_VAR(int, 0x007B4550)     /* GetCampaignProgress(0x17) */
 #define g_xmd3ProgressCamp16     GAME_VAR(int, 0x007B454C)     /* GetCampaignProgress(0x16) */
 #define g_xmd3ProgressCamp18     GAME_VAR(int, 0x007B4554)     /* GetCampaignProgress(0x18) */
-#define g_xmd3AiLevelSaved       GAME_VAR(int, 0x007B8DF8)     /* the AI level as last written to the config */
 
 /* the click events of controls 0xB7A..0xB8A (index = control - 0xB78): type and wParam. Index 0 and 1 set the AI level. */
 struct XMD3ClickEvent {
@@ -131,8 +131,8 @@ static void PushBackState(GameStateFactory factory, int param)
 /* the AI level (dialog 7) is written to the config when it changed since the last save */
 static void SaveAILevelIfChanged()
 {
-    if (g_localAILevel != g_xmd3AiLevelSaved) {
-        g_xmd3AiLevelSaved = g_localAILevel;
+    if (::game::CGameSettings::ChosenAILevel() != ::game::CGameSettings::ConfiguredAILevel()) {
+        ::game::CGameSettings::ConfiguredAILevel() = ::game::CGameSettings::ChosenAILevel();
         S4R_SaveGameSettings();
     }
 }
@@ -143,7 +143,7 @@ void CStateXMD3Campaigns::InitButtons()
     if (resources::CTextManager::Current() == nullptr)
         return;
     engine::IGuiEngine::Current()->ResetRadioGroup(XMD3C_DLG, XMD3C_CTRL_LEVEL1);
-    engine::IGuiEngine::Current()->SelectControl(XMD3C_DLG, g_localAILevel != 0 ? XMD3C_CTRL_LEVEL1 : XMD3C_CTRL_LEVEL0, true);
+    engine::IGuiEngine::Current()->SelectControl(XMD3C_DLG, ::game::CGameSettings::ChosenAILevel() != 0 ? XMD3C_CTRL_LEVEL1 : XMD3C_CTRL_LEVEL0, true);
 }
 
 /* 0x4DF9F0: Esc (key 0xB) sends the back event; the campaign events push a state with the mission in the high word of the
@@ -193,7 +193,7 @@ bool CStateXMD3Campaigns::HandleEvent(const CEvn_Event *ev)
 }
 
 /* 0x549D70: dialog 0 of the Mission CD 3 start screens. Open (0): InitButtons. Hover (1): the sound by bit 16 of param.
-   Click (3): the sound 2 (for the controls 0xB78..0xB8A), then the table: the AI level (0xB78, 0xB79 set g_localAILevel),
+   Click (3): the sound 2 (for the controls 0xB78..0xB8A), then the table: the AI level (0xB78, 0xB79 set ChosenAILevel()),
    the back event 0x2522 (0xB7A), and the mission events (see kXmd3ClickEvents). Tooltips (8, 9): the text of param, or the
    empty text for -1. Handled events return true. */
 bool CC_CDECL CStateXMD3Campaigns::DialogProc(int event, int ctrl, int param)
@@ -213,9 +213,9 @@ bool CC_CDECL CStateXMD3Campaigns::DialogProc(int event, int ctrl, int param)
             break;
         S4R_GuiSound(2);
         if (index == 0) {
-            g_localAILevel = 0;
+            ::game::CGameSettings::ChosenAILevel() = 0;
         } else if (index == 1) {
-            g_localAILevel = 1;
+            ::game::CGameSettings::ChosenAILevel() = 1;
         } else {
             S4R_SendCommand(kXmd3ClickEvents[index].type, kXmd3ClickEvents[index].wParam, 0);
         }

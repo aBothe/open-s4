@@ -63,4 +63,9 @@ void GfxViewState::Swap(uint32_t toCamera)
     Exchange(HeightScaleBits(), CameraHeightScaleBits());
 }
 
+int32_t CC_CDECL S4R_GfxViewState_SetPair408F4(int32_t x, int32_t y)
+{
+    return GfxViewState::SetPair408F4(x, y);
+}
+
 } /* namespace engine::gfxengine */

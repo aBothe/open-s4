@@ -20,6 +20,9 @@ public:
     DdBltFx *Construct();
     /* 0x18C03350, thiscall, ret 0x10: packs the colour into fillColor as 555 (is555 != 0) or 565; returns it */
     uint32_t SetFillColor(int32_t red, int32_t green, int32_t blue, uint8_t is555);
+    /* 0x18C03410, thiscall, ret 0x10 (name is a guess from the job): packs the colour as 4444 (alpha in the top nibble,
+     * then red, green, blue; each channel scaled by 15/255), stores it in fillColor and returns it */
+    uint32_t SetFillColor4444(int32_t red, int32_t green, int32_t blue, int32_t alpha);
     /* the first call constructs the object and registers exitStub (bit 0 of guard is set first) */
     void EnsureConstructed(uint8_t &guard, uint32_t exitStub);
 
@@ -34,6 +37,9 @@ public:
 };
 static_assert(offsetof(DdBltFx, fillColor) == 0x50, "DdBltFx::fillColor");
 static_assert(sizeof(DdBltFx) == 0x64, "DdBltFx is a DDBLTFX");
+
+/* hook entry of DdBltFx::SetFillColor4444 (0x18C03410, thiscall, ret 0x10) */
+uint32_t CC_THISCALL S4R_DdBltFx_SetFillColor4444(DdBltFx *self, int32_t red, int32_t green, int32_t blue, int32_t alpha);
 
 } /* namespace engine::gfxengine */
 
