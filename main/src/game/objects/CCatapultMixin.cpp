@@ -181,6 +181,7 @@ struct StepTable {
     uint32_t dword14;      /* +0x14: read by the callee 0x47B630 and by the kind 0 and 1 search */
     uint8_t  pad18[0x20 - 0x18];
     uint32_t dword20;      /* +0x20: the distance limit that the distance test compares with */
+    uint8_t  pad24[0x28 - 0x24];
     uint32_t table28[16];  /* +0x28: indexed by the entry's flags & 0xF */
 };
 static_assert(offsetof(StepTable, dword10) == 0x10, "dword10");

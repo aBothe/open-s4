@@ -5422,6 +5422,13 @@ static const hooks::Hook kHooks[] = {
     {0x0043E4E0, {0x83, 0xEC, 0x08, 0x53, 0x55}, (void *)S4R_CTradingBuildingRole_NotifyCarriersOfTarget, "CTradingBuildingRole::NotifyCarriersOfTarget (0x43E4E0)"},
     {0x0049AB10, {0x83, 0xEC, 0x08, 0x53, 0x8B}, (void *)S4R_CEcoSector_AddPairV1A8, "CEcoSector::AddPairV1A8 (0x49AB10)"},
     {0x0049B0D0, {0x83, 0xEC, 0x08, 0x53, 0x8B}, (void *)S4R_CEcoSector_AddOwnerKeyEntry, "CEcoSector::AddOwnerKeyEntry (0x49B0D0)"},
+    {0x004029C0, {0x51, 0x8B, 0x4C, 0x24, 0x08}, (void *)S4R_DrawIconLine_4029C0, "DrawIconLine (0x4029C0)"},
+    {0x0048E2B0, {0x53, 0x55, 0x56, 0x57, 0x8B}, (void *)S4R_CSupplyKindTable_InsertAt, "CSupplyKindTable::InsertAt (0x48E2B0)"},
+    {0x0048E710, {0x53, 0x55, 0x56, 0x57, 0x8B}, (void *)S4R_CSupplyKindMap_InsertAt, "CSupplyKindMap::InsertAt (0x48E710)"},
+    {0x00425A40, {0x8B, 0x44, 0x24, 0x08, 0x83}, (void *)S4R_CBuilding_LoadRole, "CBuilding::LoadRole (0x425A40)"},
+    {0x0047BC10, {0x83, 0xEC, 0x1C, 0x53, 0x55}, (void *)S4R_CCatapultMixin_StepState, "CCatapultMixin::StepState (0x47BC10)"},
+    {0x0049ADA0, {0x83, 0xEC, 0x0C, 0x53, 0x8B}, (void *)S4R_CEcoSector_AddTripleV1B8, "CEcoSector::AddTripleV1B8 (0x49ADA0)"},
+    {0x0049BF80, {0x6A, 0xFF, 0x68, 0xC0, 0x5F}, (void *)S4R_CEcoSector_ProcessPendingKinds, "CEcoSector::ProcessPendingKinds (0x49BF80)"},
 };
 #define HOOK_COUNT (sizeof kHooks / sizeof kHooks[0])
 
