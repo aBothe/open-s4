@@ -38,6 +38,7 @@
 #include "game/simulation/ObjectByteFields.hpp"
 #include "game/tasks/KeyPairList.hpp"
 #include "game/tasks/TaskOwnerFields.hpp"
+#include "game/map/Landscape.hpp"
 
 /* game globals and constants */
 #define TRADING_TYPE_ID        GAME_VAR(int, 0x006293E4)                /* the role's type id (slot 0) */
@@ -135,7 +136,7 @@ void CTradingBuildingRole::CleanUpOwnerNeed()
 
     /* CBuilding::CellOfPoint4C: the owner may be null here, as in the original */
     const int cell = static_cast<game::simulation::CBuilding *>(cellOwner)->CellOfPoint4C();
-    const uint16_t v = GAME_VAR(uint16_t *, 0x00681DFC)[cell];
+    const uint16_t v = game::map::Landscape::Get().TileIds()[cell];
 
     /* the record of v: 20 bytes at 0x9040FC, the high word of its first dword is the sector index */
     const uint32_t sectorIndex = reinterpret_cast<const uint32_t *>(0x009040FCu)[5u * v] >> 16;
@@ -355,7 +356,7 @@ void CTradingBuildingRole::Slot6(game::simulation::CBuilding *building)
     word17E = 0;
 
     const game::buildings::BuildingFootprint *const fp = footprint;
-    const int32_t width = GAME_VAR(int32_t, 0x006829A8);
+    const int32_t width = game::map::Landscape::Get().Size();
     const int32_t cell = static_cast<int32_t>(building->CellIndex());
     for (int j = 0; j < fp->tradePileCount; ++j) {
         /* the record j: the offsets of the cell (+0x3C, +0x3D) and its fields at +0x3F, +0x40, +0x41, +0x44 and +0x48 */
@@ -857,7 +858,7 @@ bool CTradingBuildingRole::IsDispatchDue()
 
         /* the sector of the pile's cell: the cell word, the high word of the record's first dword (20 bytes each) and the sector object */
         const uint32_t cell = static_cast<uint32_t>(pile->CellIndex());
-        const uint16_t cellWord = GAME_VAR(uint16_t *, 0x00681DFC)[cell];
+        const uint16_t cellWord = game::map::Landscape::Get().TileIds()[cell];
         const uint32_t sectorIndex = reinterpret_cast<const uint32_t *>(0x009040FCu)[5u * cellWord] >> 16;
         game::ecosector::CEcoSector *const sector = reinterpret_cast<game::ecosector::CEcoSector *const *>(0x007798A4u)[sectorIndex];
         const uint32_t slot15Again = reinterpret_cast<uint32_t (CC_THISCALL *)(void *)>(VFUNC(pile, 15))(pile);

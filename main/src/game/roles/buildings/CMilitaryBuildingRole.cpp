@@ -39,6 +39,7 @@
 #include "game/tasks/CEntityEvent.hpp"
 #include "game/simulation/ObjectIdList.hpp"
 #include "game/info/CInfoRecord.hpp"
+#include "game/states/CStateGame.hpp"
 
 using game::simulation::ObjectFlags;
 using game::simulation::CObjectList;
@@ -252,7 +253,7 @@ void CMilitaryBuildingRole::Slot3(game::simulation::ObjectBase *obj)
     const int32_t threshold = static_cast<uint8_t *>(typeEntry)[0x1F4];                /* the entry's byte +0x1F4 */
     if (static_cast<int32_t>(health) < threshold) {
         /* the generator: the pointer at 0xA32A04, its state at +0x4C (seed, then the draw counter) */
-        util::CRandom *rng = reinterpret_cast<util::CRandom *>(reinterpret_cast<uint8_t *>(GAME_VAR(void *, 0x00A32A04)) + 0x4C);
+        util::CRandom *rng = reinterpret_cast<util::CRandom *>(reinterpret_cast<uint8_t *>(static_cast<void *>(game::states::game::CStateGame::Current())) + 0x4C);
         if ((rng->Step() & 0xFFFF0000u) < 0x547A0000u) {
             ((void (CC_THISCALL *)(void *, int32_t))VFUNC(obj, 6))(obj, 1);            /* slot 6 (AddHealth) with 1 */
             const uint32_t health2 = ((uint32_t (CC_THISCALL *)(void *))VFUNC(obj, 10))(obj);
@@ -313,7 +314,7 @@ bool CMilitaryBuildingRole::Slot10()
     if (!AreaCheckOfObject(owner))
         return true;
     const uint32_t player = owner->Player();
-    if (player == GAME_VAR(uint32_t, 0x007D2080)) {
+    if (player == static_cast<uint32_t>(game::CPlayerManager::LocalPlayer())) {
         /* 0x4F5E80 (cdecl): message 0x9F7 with the player, the x (low word) and the y (high word, signed) */
         ((void (CC_CDECL *)(int32_t, int32_t, int32_t, int32_t))0x004F5E80)(0x9F7, static_cast<int32_t>(player),
                                                                        owner->pos.X(), owner->pos.Y());
@@ -429,7 +430,7 @@ void CMilitaryBuildingRole::Slot29(game::simulation::ObjectBase *obj)
         void *child = *reinterpret_cast<void **>(reinterpret_cast<uint8_t *>(target) + 0x64);
         ((void (CC_THISCALL *)(void *, int32_t))VFUNC(child, 12))(child, 0);
         target->flags = static_cast<ObjectFlags>(static_cast<uint32_t>(target->flags) & ~0x100u);
-        static_cast<game::simulation::CMapObjectMgr *>(GAME_VAR(void *, 0x00A32A2C))->Kill(id, 0);
+        static_cast<game::simulation::CMapObjectMgr *>(static_cast<void *>(game::simulation::CMapObjectMgr::Current()))->Kill(id, 0);
         idsBegin[i] = 0;
     }
 }
@@ -974,10 +975,10 @@ void game::roles::buildings::CMilitaryBuildingRole::MarkOwnedSpiral(int32_t x, i
     RangeOfType(type, &count, &second);
     if (count <= 0)
         return;
-    const int32_t width = GAME_VAR(int32_t, 0x006829A8);
+    const int32_t width = game::map::Landscape::Get().Size();
     const int8_t *const spiral = reinterpret_cast<const int8_t *>(0x0066E6ECu);
-    const uint16_t *const cellWords = GAME_VAR(const uint16_t *, 0x009A4124);
-    uint8_t *const flags = GAME_VAR(uint8_t *, 0x00681CF0);
+    const uint16_t *const cellWords = game::map::Landscape::Get().TerritoryIndex();
+    uint8_t *const flags = game::map::Landscape::Get().CellFlags();
     for (int32_t k = 0; k <= count; ++k) {            /* inclusive: count is the last index of the spiral */
         const int32_t px = x + spiral[4 * k];          /* dx at +0 */
         const int32_t py = y + spiral[4 * k + 1];      /* dy at +1 */
@@ -1007,7 +1008,7 @@ void game::roles::buildings::CMilitaryBuildingRole::ReleaseField182Target(uintpt
     void *const child = *reinterpret_cast<void **>(reinterpret_cast<uint8_t *>(target) + 0x64);
     ((void (CC_THISCALL *)(void *, int32_t))VFUNC(child, 12))(child, 0);
     /* CMapObjectMgr::Kill (thiscall on the manager at 0xA32A2C; the id and 0) */
-    static_cast<game::simulation::CMapObjectMgr *>(GAME_VAR(void *, 0x00A32A2C))->Kill(id, 0);
+    static_cast<game::simulation::CMapObjectMgr *>(static_cast<void *>(game::simulation::CMapObjectMgr::Current()))->Kill(id, 0);
 }
 
 /* 0x433E00 (thiscall, one argument, not read; ret 4). See the header. */
@@ -1301,7 +1302,7 @@ void game::roles::buildings::CMilitaryBuildingRole::UpdateGarrisonCounters(game:
         }
     }
     if (c1 && (static_cast<int32_t>(field17F) + field17E == 0)) {
-        if (static_cast<uint32_t>(obj->Player()) == GAME_VAR(uint32_t, 0x007D2080)) {
+        if (static_cast<uint32_t>(obj->Player()) == static_cast<uint32_t>(game::CPlayerManager::LocalPlayer())) {
             const uint32_t packed = static_cast<uint32_t>(static_cast<int>(obj->pos));
             const int32_t x = static_cast<int32_t>(packed & 0xFFFFu);
             const int32_t y = static_cast<int32_t>(packed) >> 16;

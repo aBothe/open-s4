@@ -35,6 +35,7 @@
 #include "game/tasks/ObjectTaskDispatch.hpp"
 #include "game/objects/CBuilding.hpp"
 #include "game/simulation/CPileManager.hpp"
+#include "game/map/Landscape.hpp"
 
 using game::simulation::ObjectFlags;
 
@@ -262,7 +263,7 @@ game::simulation::ObjectBase *TargetSettler(uint32_t id)
    its high word is the object index of the cell */
 uint32_t CellRecordDword(uint32_t cell)
 {
-    const uint32_t tile = GAME_VAR(const uint16_t *, 0x00681DFC)[cell];
+    const uint32_t tile = game::map::Landscape::Get().TileIds()[cell];
     return *reinterpret_cast<const uint32_t *>(0x009040FCu + 20u * tile);
 }
 
@@ -343,7 +344,7 @@ void CDonkeyRole::ReturnTargetToPrev()
 {
     if (targetId == 0)
         return;
-    const uint32_t width = static_cast<uint32_t>(GAME_VAR(int32_t, 0x006829A8));
+    const uint32_t width = static_cast<uint32_t>(game::map::Landscape::Get().Size());
     const uint32_t prevRecord = CellRecordDword(game::map::PositionIndex(game::map::MapPosition(prevPos), width).value);
     game::simulation::ObjectBase *target = TargetSettler(targetId);
     const uint32_t targetRecord = CellRecordDword(target->CellIndex());

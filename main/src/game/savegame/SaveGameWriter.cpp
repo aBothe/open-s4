@@ -16,6 +16,7 @@
 #include "game/CGameType.hpp"
 #include "game/net/CNetGame.hpp"
 #include "game/CPlayerManager.hpp"
+#include "game/states/CStateGame.hpp"
 
 using msvc6::MsvcString;
 
@@ -56,7 +57,7 @@ void SaveGameWriter::WriteObject(unsigned id, unsigned a, void *obj, const char 
  * is none), chunk 0x84 */
 bool SaveGameWriter::SaveCurrent()
 {
-    char *p = GAME_VAR(char *, 0x00A32A04);
+    char *p = reinterpret_cast<char *>(game::states::game::CStateGame::Current());
     char *q = *(char **)(p + 0xB0);
     file_->WriteObjectChunk(0x84, 0, q ? q + 0x18 : 0, 0);
     return true;

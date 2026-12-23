@@ -39,6 +39,7 @@
 #include "game/roles/settlers/CShamanRole.hpp"
 #include "game/ecosector/CEcoSector.hpp"
 #include "msvc6_stream.h"
+#include "game/ai/CAIMain.hpp"
 
 using game::simulation::ObjectFlags;
 
@@ -686,7 +687,7 @@ static void RegisterUnlessFlagged(game::simulation::ObjectBase *settler)
    call as NotifyManager in CGardenerRole.cpp) */
 static void NotifyCarrierManager(int kind, const game::simulation::ObjectBase *settler, int word)
 {
-    void *manager = GAME_VAR(void *, 0x0065F01C);
+    void *manager = static_cast<void *>(game::ai::CAIMain::Current());
     ((void (CC_THISCALL *)(void *, int, int, int, int))VFUNC(manager, 11))(
         manager, kind, static_cast<int>(settler->Player()), static_cast<int>(settler->id), word);
 }

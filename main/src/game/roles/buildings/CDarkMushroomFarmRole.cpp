@@ -16,6 +16,8 @@
 #include "game/objects/CSettler.hpp"
 #include "game/states/CStateGame.hpp"
 #include "game/tasks/CEntityEvent.hpp"
+#include "game/map/Landscape.hpp"
+#include "game/simulation/CLogic.hpp"
 
 using game::simulation::ObjectFlags;
 
@@ -491,7 +493,7 @@ bool game::roles::buildings::CDarkMushroomFarmRole::FlagGate(game::simulation::O
 {
     game::simulation::CBuilding *building = static_cast<game::simulation::CBuilding *>(obj);
     const uint32_t cell = building->FootprintCellIndex();
-    const uint8_t *base = GAME_VAR(const uint8_t *, 0x00681CF0);
+    const uint8_t *base = game::map::Landscape::Get().CellFlags();
     const uint32_t *offsets = reinterpret_cast<const uint32_t *>(0x00681E20u);
     for (int k = 0; k < 6; ++k) {
         const uint8_t *entry = base + offsets[k];
@@ -518,7 +520,7 @@ bool game::roles::buildings::CDarkMushroomFarmRole::SearchTargetCell(game::simul
 
     const uint32_t limitRow = *reinterpret_cast<const uint32_t *>(entry + 0x1EC);
     const int32_t limit = *reinterpret_cast<const uint16_t *>(static_cast<uintptr_t>(0x0066E5BEu) + 4u * limitRow);
-    const uint32_t bound = GAME_VAR(uint32_t, 0x006829A8);
+    const uint32_t bound = static_cast<uint32_t>(game::map::Landscape::Get().Size());
 
     const uint32_t packedPos = static_cast<uint32_t>(static_cast<const game::simulation::CBuilding *>(obj)->point50);
     const int32_t x = static_cast<int32_t>(packedPos & 0xFFFFu);
@@ -541,7 +543,7 @@ bool game::roles::buildings::CDarkMushroomFarmRole::SearchTargetCell(game::simul
                 words180[0] = next > limit ? 0 : next;
                 const uint32_t packed = (static_cast<uint32_t>(yy) << 16) + static_cast<uint32_t>(xx);
                 const uint32_t tick = MushroomTick();
-                void *outer = GAME_VAR(void *, 0x00A32A28);
+                void *outer = static_cast<void *>(game::simulation::CLogic::Current());
                 void *mgr = *reinterpret_cast<void **>(static_cast<uint8_t *>(outer) + 0x24);
                 const uint32_t objWord18 = *reinterpret_cast<const uint32_t *>(reinterpret_cast<const uint8_t *>(obj) + 0x18);
                 void **mvt = *reinterpret_cast<void ***>(mgr);

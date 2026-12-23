@@ -22,6 +22,7 @@
 #include "game/info/CResourceUpgradeInfo.hpp"
 #include "engine/IEventEngine.hpp"
 #include "game/tasks/CEntityEvent.hpp"
+#include "game/map/Landscape.hpp"
 
 using game::simulation::ObjectFlags;
 
@@ -423,7 +424,7 @@ void game::roles::buildings::CWorkUpBuildingRole::Slot6(game::simulation::Object
 
     const uint8_t *tbl = reinterpret_cast<const uint8_t *>(tableEntry);
     int32_t count = static_cast<int8_t>(tbl[0x39]);
-    int32_t width = GAME_VAR(int32_t, 0x006829A8);
+    int32_t width = game::map::Landscape::Get().Size();
     for (int32_t i = 0; i < count; ++i) {
         const uint8_t *item = tbl + 16 * i;
         int32_t cell = static_cast<int32_t>(obj->CellIndex());

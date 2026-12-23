@@ -33,6 +33,7 @@
 #include "game/CPlayerManager.hpp"
 #include "CInputProcessor.hpp"
 #include "game/roles/piles/PileConstants.hpp"
+#include "game/CHJBMgr.hpp"
 
 namespace game::simulation {
 
@@ -117,7 +118,7 @@ uint32_t CSettlers::ReleaseSettlerToBuilding(uint32_t buildingId, uint32_t settl
 void CSettlers::ClearGrids()
 {
     __builtin_memset(grids, 0, sizeof(grids));
-    void *mgr = GAME_VAR(void *, 0x00629BCC);
+    void *mgr = static_cast<void *>(game::CHJBMgr::Current());
     ((void (CC_THISCALL *)(void *))VFUNC(mgr, 5))(mgr);
 }
 

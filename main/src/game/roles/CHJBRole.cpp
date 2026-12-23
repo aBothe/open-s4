@@ -21,6 +21,9 @@
 #include "game/AlertSlots.hpp"
 #include "game/simulation/CLogic.hpp"
 #include "msvc6_stream.h"
+#include "game/CGameType.hpp"
+#include "game/CHJBMgr.hpp"
+#include "game/states/CStateGame.hpp"
 
 /* the logic's sender (CLogic +0x24) gets its slot 4 with (code, 0, x, y, 0, 0, 0); returns eax. The sender is read from the
    logic at each call, as the originals do. */
@@ -35,7 +38,7 @@ static uint32_t SendToLogic(uint32_t code, uint32_t x, uint32_t y)
    seed * 0x6C078965 + 1. Returns the new seed. */
 static uint32_t StepSeed()
 {
-    uint8_t *clock = reinterpret_cast<uint8_t *>(GAME_VAR(void *, 0x00A32A04));
+    uint8_t *clock = reinterpret_cast<uint8_t *>(static_cast<void *>(game::states::game::CStateGame::Current()));
     *reinterpret_cast<uint32_t *>(clock + 0x50) += 1u;
     uint32_t &seed = *reinterpret_cast<uint32_t *>(clock + 0x4C);
     seed = seed * 0x6C078965u + 1u;
@@ -77,7 +80,7 @@ void CHJBRole::Slot3(game::simulation::ObjectBase *settler)
         return;
     GAME_VAR(uint32_t, 0x0072C41C) = settler->Player();
     GAME_VAR(uint32_t, 0x00629BC8) = static_cast<uint32_t>(settler->id);
-    void *object = GAME_VAR(void *, 0x00629BCC);
+    void *object = static_cast<void *>(game::CHJBMgr::Current());
     ((void (CC_THISCALL *)(void *))VFUNC(object, 0))(object);
 }
 
@@ -134,7 +137,7 @@ uint32_t CHJBRole::Slot7(game::simulation::ObjectBase *settler)
                 const int32_t fx = found & 0xFFFF;
                 const int32_t fy = found >> 16;
                 const int32_t index = game::map::Landscape::Get().Size() * fy + fx;
-                const uint16_t cellWord = GAME_VAR(uint16_t *, 0x00681E08)[index];
+                const uint16_t cellWord = game::map::Landscape::Get().CellWords()[index];
                 ((void (CC_THISCALL *)(void *, game::simulation::ObjectBase *, uint32_t, uint32_t))VFUNC(sub, 3))(
                     sub, settler, cellWord, 4u);
                 return SendAndSearch(settler, fx, fy);
@@ -157,7 +160,7 @@ uint32_t CHJBRole::Slot7(game::simulation::ObjectBase *settler)
     if ((game::simulation::Bits(settler->flags) & 0x00C00000u) != 0) {
         reinterpret_cast<game::roles::settlers::CSoldierRole *>(this)->RoleStep(settler);
     } else {
-        const uint32_t first = *reinterpret_cast<uint32_t *>(GAME_VAR(void *, 0x00A326C0));
+        const uint32_t first = *reinterpret_cast<uint32_t *>(static_cast<void *>(game::CGameType::Current()));
         ((void (CC_THISCALL *)(void *, game::simulation::ObjectBase *, uint32_t, int32_t))0x0047B780)(sub, settler, first, 0x10);
     }
     if (mode38 == 0) {
@@ -187,8 +190,8 @@ int32_t CHJBRole::ChoosePosition(game::simulation::ObjectBase *settler)
     const uint32_t pos = *reinterpret_cast<const uint32_t *>(&settler->pos);
     const int32_t x = static_cast<int32_t>(pos & 0xFFFFu);
     const int32_t y = static_cast<int32_t>(pos) >> 16;
-    const int32_t cell = GAME_VAR(int32_t, 0x006829A8) * y + x;
-    const uint16_t *cells = GAME_VAR(uint16_t *, 0x00681DFC);
+    const int32_t cell = game::map::Landscape::Get().Size() * y + x;
+    const uint16_t *cells = game::map::Landscape::Get().TileIds();
     const uint32_t id = reinterpret_cast<const uint32_t *>(0x009040FCu)[5u * cells[cell]] & 0xFFFFu;
 
     int32_t bestScore = -1000000; /* 0xFFF0BDC0 */
@@ -326,7 +329,7 @@ uint32_t CHJBRole::SendAndSearch(game::simulation::ObjectBase *settler, int32_t 
     for (;;) {
         const uint32_t seed = StepSeed();
         const uint32_t amount = ((seed >> 16) & 7u) + 0xCu;
-        if (found->Player() == GAME_VAR(uint32_t, 0x007D2080)) {
+        if (found->Player() == static_cast<uint32_t>(game::CPlayerManager::LocalPlayer())) {
             const uint32_t foundPos = *reinterpret_cast<const uint32_t *>(&found->pos);
             reinterpret_cast<game::AlertSlots *>(0x007792F8u)->Add(static_cast<int32_t>(foundPos & 0xFFFFu),
                                                                     static_cast<int32_t>(foundPos) >> 16);

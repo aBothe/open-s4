@@ -26,6 +26,7 @@
 #include "game/tasks/EntityTaskList.hpp"
 #include "game/map/Landscape.hpp"
 #include "msvc6_stream.h"
+#include "game/map/CTiling.hpp"
 
 using game::simulation::ObjectFlags;
 
@@ -466,10 +467,10 @@ void game::roles::settlers::CPioneerRole::ClearCellMark(game::simulation::Object
     const uint32_t x = spos & 0xFFFFu;
     const int32_t y = static_cast<int32_t>(spos) >> 16;
     const unsigned player = settler->Player();
-    void *obj = GAME_VAR(void *, 0x005F916C);
+    void *obj = static_cast<void *>(game::map::CTiling::Current());
     ((void (CC_THISCALL *)(void *, int, int, unsigned))VFUNC(obj, 7))(obj, static_cast<int>(x), static_cast<int>(y), player);
-    const int32_t width = GAME_VAR(int32_t, 0x006829A8);
-    uint8_t *flags = GAME_VAR(uint8_t *, 0x00681CF0);
+    const int32_t width = game::map::Landscape::Get().Size();
+    uint8_t *flags = game::map::Landscape::Get().CellFlags();
     flags[y * width + static_cast<int32_t>(x)] &= 0xDFu;
 }
 

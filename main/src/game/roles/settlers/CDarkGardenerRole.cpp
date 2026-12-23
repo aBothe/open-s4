@@ -461,11 +461,11 @@ int32_t CC_THISCALL S4R_CDarkGardenerRole_ReturnGlobal6294DC(game::roles::settle
    unless flag is set; the tile word of 0x6829A4 must be 0; the result is (byte +1 of the 4-byte record of 0x6829A0) & 0xF0 != 0x20. */
 bool game::roles::settlers::CDarkGardenerRole::ProbeCell(int x, int y, bool flag)
 {
-    const uint32_t width = GAME_VAR(uint32_t, 0x006829A8);
+    const uint32_t width = static_cast<uint32_t>(game::map::Landscape::Get().Size());
     if (!(static_cast<uint32_t>(x) < width && static_cast<uint32_t>(y) < width))
         return false;
     const uint32_t index = width * static_cast<uint32_t>(y) + static_cast<uint32_t>(x);
-    const uint8_t cell = GAME_VAR(uint8_t *, 0x00681CF0)[index];
+    const uint8_t cell = game::map::Landscape::Get().CellFlags()[index];
 
     uint8_t mask = 0x3F;
     if (flag) {
@@ -475,11 +475,11 @@ bool game::roles::settlers::CDarkGardenerRole::ProbeCell(int x, int y, bool flag
     }
     if ((cell & mask) != 0)
         return false;
-    if (GAME_VAR(uint16_t *, 0x00681E08)[index] != 0 && !flag)
+    if (game::map::Landscape::Get().CellWords()[index] != 0 && !flag)
         return false;
-    if (GAME_VAR(uint16_t *, 0x006829A4)[index] != 0)
+    if (game::map::Landscape::Get().ObjectStore()[index] != 0)
         return false;
-    const uint8_t *records = GAME_VAR(uint8_t *, 0x006829A0);
+    const uint8_t *records = game::map::Landscape::Get().Bytes();
     return (records[index * 4 + 1] & 0xF0) != 0x20;
 }
 
@@ -492,8 +492,8 @@ void game::roles::settlers::CDarkGardenerRole::DestroyBody()
 {
     *reinterpret_cast<void **>(this) = reinterpret_cast<void *>(0x005C6A60);
     if (fields.dword40 != -1) {
-        const uint32_t width = GAME_VAR(uint32_t, 0x006829A8);
-        uint8_t *cellFlags = GAME_VAR(uint8_t *, 0x00681CF0);
+        const uint32_t width = static_cast<uint32_t>(game::map::Landscape::Get().Size());
+        uint8_t *cellFlags = game::map::Landscape::Get().CellFlags();
         cellFlags[width * static_cast<uint32_t>(fields.dword44) + static_cast<uint32_t>(fields.dword40)] &= 0xDF;
     }
 

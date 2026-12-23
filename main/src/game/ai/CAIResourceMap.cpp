@@ -36,8 +36,8 @@ namespace game::ai {
 void CAIResourceMap::Block(int x, int y)
 {
     uint32_t buckets[16] = {};
-    const uint32_t width = static_cast<uint32_t>(GAME_VAR(int32_t, 0x006829A8));
-    const uint8_t *grid = GAME_VAR(const uint8_t *, 0x00681E0C);
+    const uint32_t width = static_cast<uint32_t>(game::map::Landscape::Get().Size());
+    const uint8_t *grid = game::map::Landscape::Get().LevelBytes();
 
     uint32_t pos = static_cast<uint32_t>(y) * 16u * width + static_cast<uint32_t>(x) * 16u;
     for (int row = 0; row < 16; ++row) {

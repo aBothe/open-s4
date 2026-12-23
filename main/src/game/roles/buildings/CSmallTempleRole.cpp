@@ -31,6 +31,7 @@ using game::simulation::CObjectList;
 #include "game/roles/buildings/BuildingConstants.hpp"
 #include "game/simulation/CPileManager.hpp"
 #include "game/objects/CPile.hpp"
+#include "game/map/Landscape.hpp"
 
 /* the dump (the MSVC6 operator<< overloads, the IAT addresses as in IBuildingRole.cpp) */
 
@@ -172,7 +173,7 @@ void CSmallTempleRole::Slot6(game::simulation::ObjectBase *obj)
     dword180 = 0;
     active = 1;
     word17C = 0;
-    const int width = GAME_VAR(int32_t, 0x006829A8);
+    const int width = game::map::Landscape::Get().Size();
     const int count = static_cast<int8_t>(entry[0x39]);
     for (int i = 0; i < count; ++i) {
         const uint8_t *row = entry + 0x10 * i;          /* the record i of the entry's table */

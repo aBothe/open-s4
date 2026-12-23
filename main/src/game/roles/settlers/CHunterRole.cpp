@@ -29,6 +29,7 @@
 #include "game/map/HexDistance.hpp"
 #include "game/objects/CPile.hpp"
 #include "msvc6_stream.h"
+#include "game/simulation/CLogic.hpp"
 
 using game::simulation::ObjectFlags;
 
@@ -299,8 +300,8 @@ CC_THISCALL void S4R_CHunterRole_Dump(game::roles::settlers::CHunterRole *self, 
    must be equal. Returns true when they are. */
 static bool SameSector(int settlerPos, int targetPos)
 {
-    const int width = GAME_VAR(int, 0x006829A8);
-    const uint16_t *tiles = GAME_VAR(const uint16_t *, 0x00681DFC);
+    const int width = game::map::Landscape::Get().Size();
+    const uint16_t *tiles = game::map::Landscape::Get().TileIds();
     const uint32_t *records = reinterpret_cast<const uint32_t *>(static_cast<uintptr_t>(0x009040FCu));
     const uint16_t targetTile = tiles[(targetPos >> 16) * width + (targetPos & 0xFFFF)];
     const uint16_t settlerTile = tiles[(settlerPos >> 16) * width + (settlerPos & 0xFFFF)];
@@ -524,7 +525,7 @@ void game::roles::settlers::CHunterRole::LogicStep(game::simulation::ObjectBase 
         const int settlerPos = static_cast<int>(settler->pos);
         mover.heading = game::map::HexDirection((target & 0xFFFF) - (settlerPos & 0xFFFF), (target >> 16) - (settlerPos >> 16));
         settler->RegisterForLogicUpdate(static_cast<int>(duration));
-        void *ai = GAME_VAR(void *, 0x00A32A28);
+        void *ai = static_cast<void *>(game::simulation::CLogic::Current());
         void *callee = *reinterpret_cast<void **>(reinterpret_cast<char *>(ai) + 0x24);
         ((void (CC_THISCALL *)(void *, int, int, int, int, int, int))VFUNC(callee, 6))(
             callee, 0, settlerPos, static_cast<int>(Word22ObjectPos()), static_cast<int>(duration) - 3, 0, 0);

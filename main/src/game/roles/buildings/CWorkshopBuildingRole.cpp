@@ -474,7 +474,7 @@ void game::roles::buildings::CWorkshopBuildingRole::Slot6(game::simulation::Obje
 
     const uint8_t *tbl = reinterpret_cast<const uint8_t *>(tableEntry);
     int32_t count = static_cast<int8_t>(tbl[0x39]);
-    int32_t width = GAME_VAR(int32_t, 0x006829A8);
+    int32_t width = game::map::Landscape::Get().Size();
     for (int32_t i = 0; i < count; ++i) {
         const uint8_t *item = tbl + 16 * i;
         int32_t cell = static_cast<int32_t>(obj->CellIndex());
@@ -508,9 +508,9 @@ void game::roles::buildings::CWorkshopBuildingRole::Slot6(game::simulation::Obje
     S4R_RoleClearFields429A30(building->role);
 
     int32_t mark = building->CellOfPoint4C();
-    GAME_VAR(uint8_t *, 0x00681E04)[mark] |= 7;
+    game::map::Landscape::Get().StepFlags()[mark] |= 7;
     mark = building->CellOfPoint4C();
-    GAME_VAR(uint8_t *, 0x00681CF0)[mark] |= 2;
+    game::map::Landscape::Get().CellFlags()[mark] |= 2;
 }
 
 CC_THISCALL void S4R_CWorkshopBuildingRole_Slot6(game::roles::buildings::CWorkshopBuildingRole *self, game::simulation::ObjectBase *obj)

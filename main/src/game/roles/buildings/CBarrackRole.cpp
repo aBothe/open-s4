@@ -19,6 +19,8 @@
 #include "game/CTextMsgHandler.hpp"
 #include "game/script/CGameScriptManager.hpp"
 #include "game/tasks/CEntityEvent.hpp"
+#include "game/CPlayerManager.hpp"
+#include "game/map/Landscape.hpp"
 
 /* game globals and original functions */
 #define BARRACK_TYPE_ID        GAME_VAR(int, 0x00628138)                /* the role's type id (slot 0) */
@@ -264,8 +266,8 @@ void game::roles::buildings::CBarrackRole::Slot6(game::simulation::ObjectBase *o
             x, y, static_cast<uint8_t>(recKind), 0, static_cast<unsigned>(recRole), 0, 0, 0, 0));
         GivePileToOwner(game::simulation::CObjectList::Instance()[pile], obj->id);   /* 0x41A400 */
         /* the cell word of the pile's cell (the table at 0x6829A4, the row stride at 0x6829A8) goes to 0x402DB0 when nonzero */
-        const int32_t width = GAME_VAR(int32_t, 0x006829A8);
-        const uint16_t cellWord = GAME_VAR(uint16_t *, 0x006829A4)[y * width + x];
+        const int32_t width = game::map::Landscape::Get().Size();
+        const uint16_t cellWord = game::map::Landscape::Get().ObjectStore()[y * width + x];
         if (cellWord != 0)
             game::simulation::CPile::IdIfPile(cellWord);                            /* the result is not used */
         InsertOneWord(reinterpret_cast<uint8_t *>(this) + 0x180, idsEnd, static_cast<int>(pile));
@@ -423,7 +425,7 @@ void StepUnderFlag(game::roles::buildings::CBarrackRole *self, game::simulation:
        0x9040FC) has the sector id in its high word (the listing: shr 16) */
     const int32_t race = static_cast<int32_t>(obj->Race());
     const int32_t cell = static_cast<game::simulation::CBuilding *>(obj)->CellOfPoint4C();
-    const uint16_t kindWord = GAME_VAR(uint16_t *, 0x00681DFC)[cell];
+    const uint16_t kindWord = game::map::Landscape::Get().TileIds()[cell];
     const uint32_t record = reinterpret_cast<const uint32_t *>(0x009040FCu)[5u * kindWord];
     const uint32_t sectorId = record >> 16;
     void *const sector = reinterpret_cast<void *const *>(0x007798A4u)[sectorId];
@@ -508,7 +510,7 @@ void StepUnderFlag(game::roles::buildings::CBarrackRole *self, game::simulation:
     if (flagged == 0) {
         /* the message when the object belongs to the local player (the high nibble of byte +0x20 is the player) */
         const uint32_t packed = static_cast<uint32_t>(static_cast<int>(obj->pos));
-        if (static_cast<int32_t>(obj->Player()) == GAME_VAR(int32_t, 0x007D2080))
+        if (static_cast<int32_t>(obj->Player()) == game::CPlayerManager::LocalPlayer())
             game::CTextMsgHandler::ShowMessageAt(0x99B, static_cast<int32_t>(obj->Player()),
                 static_cast<int32_t>(packed & 0xFFFFu), static_cast<int32_t>(packed) >> 16);
         return;

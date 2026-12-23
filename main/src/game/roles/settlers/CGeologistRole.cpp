@@ -32,6 +32,7 @@
 #include "game/roles/RoleEvent.hpp"
 #include "CInputProcessor.hpp"
 #include "msvc6_stream.h"
+#include "game/ai/CAIMain.hpp"
 
 using game::simulation::ObjectFlags;
 using game::simulation::CObjectList;
@@ -259,15 +260,15 @@ static void ClearTargetMark(int packed)
 bool game::roles::settlers::CGeologistRole::CellTest(int x, int y, int a, bool b)
 {
     (void)a;
-    const uint32_t width = GAME_VAR(uint32_t, 0x006829A8);
+    const uint32_t width = static_cast<uint32_t>(game::map::Landscape::Get().Size());
     if (!(static_cast<uint32_t>(x) < width && static_cast<uint32_t>(y) < width))
         return false;
     const uint32_t index = width * static_cast<uint32_t>(y) + static_cast<uint32_t>(x);
-    const uint8_t *records = GAME_VAR(uint8_t *, 0x006829A0);
+    const uint8_t *records = game::map::Landscape::Get().Bytes();
     if ((records[index * 4 + 1] & 0xF0) != 0x20)
         return false;
 
-    const uint16_t *tiles = GAME_VAR(uint16_t *, 0x006829A4);
+    const uint16_t *tiles = game::map::Landscape::Get().ObjectStore();
     if (tiles[index] != 0 || tiles[index - 1] != 0 || tiles[index + 1] != 0)
         return false;
     const uint32_t up = width * (static_cast<uint32_t>(y) - 1u) + static_cast<uint32_t>(x);
@@ -277,7 +278,7 @@ bool game::roles::settlers::CGeologistRole::CellTest(int x, int y, int a, bool b
     if (tiles[down] != 0 || tiles[down + 1] != 0)
         return false;
 
-    const uint8_t *flags = GAME_VAR(uint8_t *, 0x00681CF0);
+    const uint8_t *flags = game::map::Landscape::Get().CellFlags();
     uint8_t mask = 0x79;
     if (b) {
         if ((flags[index] & 0x20) == 0)
@@ -286,7 +287,7 @@ bool game::roles::settlers::CGeologistRole::CellTest(int x, int y, int a, bool b
     }
     if ((flags[index] & mask) != 0)
         return false;
-    if (GAME_VAR(uint16_t *, 0x00681E08)[index] == 0)
+    if (game::map::Landscape::Get().CellWords()[index] == 0)
         return true;
     return b;
 }
@@ -302,8 +303,8 @@ bool game::roles::settlers::CGeologistRole::CellTest(int x, int y, int a, bool b
      marked 0x20, field48 and field44 become 0, the target becomes the best cell, and true. */
 bool game::roles::settlers::CGeologistRole::SearchTarget(game::simulation::ObjectBase *settler)
 {
-    const int32_t width = GAME_VAR(int32_t, 0x006829A8);
-    const uint16_t *tiles = GAME_VAR(uint16_t *, 0x00681DFC);
+    const int32_t width = game::map::Landscape::Get().Size();
+    const uint16_t *tiles = game::map::Landscape::Get().TileIds();
     const uint32_t *records = reinterpret_cast<const uint32_t *>(0x009040FC);
     const int8_t *spiral = reinterpret_cast<const int8_t *>(0x0066E6ED);
     const int32_t x = settler->pos.X();
@@ -351,7 +352,7 @@ bool game::roles::settlers::CGeologistRole::SearchTarget(game::simulation::Objec
         ClearTargetMark(static_cast<int>(targetPos));
         targetPos = 0;
     }
-    uint8_t *cells = GAME_VAR(uint8_t *, 0x00681CF0);
+    uint8_t *cells = game::map::Landscape::Get().CellFlags();
     cells[width * bestY + bestX] |= 0x20;
     cells[width * (bestY - 1) + bestX] |= 0x20;
     field48 = 0;
@@ -601,7 +602,7 @@ void CGeologistRole::HandleEvent(game::simulation::ObjectBase *settler, game::ro
         settler->flags = (settler->flags & ~ObjectFlags::Held) | ObjectFlags::SettlerGoal;
         game::roles::GoalTable::Send(settler, kind, settler->type);
         state = 0x1B;
-        void *ai = GAME_VAR(void *, 0x0065F01C);
+        void *ai = static_cast<void *>(game::ai::CAIMain::Current());
         ((void (CC_THISCALL *)(void *, int, unsigned, unsigned, unsigned))VFUNC(ai, 11))(ai, 0x15, settler->Player(), settler->id, objectId);
         return;
     }
@@ -640,13 +641,13 @@ void CGeologistRole::HandleEvent(game::simulation::ObjectBase *settler, game::ro
             SetTarget(settler, result);
             const uint16_t word = game::roles::GoalTable::Word(entry, 0);
             game::roles::GoalTable::Send(settler, kind, word);
-            if (settler->Player() == GAME_VAR(int, 0x007D2080))
+            if (settler->Player() == game::CPlayerManager::LocalPlayer())
                 game::CInputProcessor::Instance().RemoveId(settler->id);
             ((void (CC_THISCALL *)(void *, int))VFUNC(target, 41))(target, settler->id);
             settler->flags = settler->flags & ~(ObjectFlags::SettlerGoal | ObjectFlags::Selected);
             void *g = GAME_VAR(void *, 0x0062C8DC);
             ((void (CC_THISCALL *)(void *, int))VFUNC(g, 7))(g, settler->id);
-            void *ai = GAME_VAR(void *, 0x0065F01C);
+            void *ai = static_cast<void *>(game::ai::CAIMain::Current());
             ((void (CC_THISCALL *)(void *, int, unsigned, unsigned, unsigned))VFUNC(ai, 11))(ai, 0x12, settler->Player(), settler->id, word20);
             return;
         }
@@ -663,7 +664,7 @@ void CGeologistRole::HandleEvent(game::simulation::ObjectBase *settler, game::ro
         reinterpret_cast<game::movement::CWalking *>(settler)->Reregister(); /* 0x526010 */
         settler->flags = (settler->flags & ~ObjectFlags::Held) | ObjectFlags::SettlerGoal | ObjectFlags::Visible;
         state = 0x1B;
-        void *ai = GAME_VAR(void *, 0x0065F01C);
+        void *ai = static_cast<void *>(game::ai::CAIMain::Current());
         ((void (CC_THISCALL *)(void *, int, unsigned, unsigned, unsigned))VFUNC(ai, 11))(ai, 0x15, settler->Player(), settler->id, word20);
         word20 = 0;
         return;

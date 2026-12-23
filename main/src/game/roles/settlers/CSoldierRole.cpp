@@ -39,6 +39,10 @@
 #include "resources/CGfxManager.hpp"
 #include "CInputProcessor.hpp"
 #include "msvc6_stream.h"
+#include "game/CGameType.hpp"
+#include "game/CPlayerManager.hpp"
+#include "game/map/Landscape.hpp"
+#include "game/states/CStateGame.hpp"
 
 /* the soldier's type id (slot 0, 0x45B2A0 reads it) */
 #define SOLDIER_TYPE_ID  GAME_VAR(int, 0x0062BF80)
@@ -675,20 +679,20 @@ void game::roles::settlers::CSoldierRole::ConvertEventIntoGoal(game::simulation:
         const int32_t y = static_cast<int32_t>(pos) >> 16;
 
         if (static_cast<int32_t>(pos) > 0 && word20 == 0 && (FlagsOf(settler) & 0x2000u) != 0) {
-            const int32_t width = GAME_VAR(int32_t, 0x006829A8);
-            const uint8_t *flagGrid = GAME_VAR(uint8_t *, 0x00681CF0);
+            const int32_t width = game::map::Landscape::Get().Size();
+            const uint8_t *flagGrid = game::map::Landscape::Get().CellFlags();
             const int32_t cell = width * y + x;
             if ((flagGrid[cell] & 1u) != 0) {
-                const uint16_t *tiles = GAME_VAR(uint16_t *, 0x00681DFC);
+                const uint16_t *tiles = game::map::Landscape::Get().TileIds();
                 const uint16_t tile = tiles[cell];
                 const uint32_t rec0 = *reinterpret_cast<const uint32_t *>(static_cast<uintptr_t>(0x009040F8u + 20u * tile));
                 const uint32_t settlerPlayer = settler->Player();
                 if ((rec0 & 0x0Fu) == settlerPlayer) {
                     const uint32_t settlerByte = settler->playerAndRace;
-                    const uint16_t *objectIds = GAME_VAR(uint16_t *, 0x00681E08);
+                    const uint16_t *objectIds = game::map::Landscape::Get().CellWords();
                     const int32_t count = GAME_VAR(uint16_t, 0x0066E5D2);
                     const int8_t *offsets = reinterpret_cast<const int8_t *>(static_cast<uintptr_t>(0x0066E6ECu));
-                    const uint16_t *posGrid = GAME_VAR(uint16_t *, 0x009A4124);
+                    const uint16_t *posGrid = game::map::Landscape::Get().TerritoryIndex();
                     const uint32_t settlerPos = *reinterpret_cast<const uint32_t *>(&settler->pos);
                     uint32_t foundId = 0;
                     bool found = false;
@@ -761,7 +765,7 @@ void game::roles::settlers::CSoldierRole::ConvertEventIntoGoal(game::simulation:
             const int lookup = game::roles::GoalTable::Lookup(static_cast<game::roles::GoalTable *>(ROLE_GOAL_OBJECT),
                                                               settler->Race(), word);
             ((void (CC_THISCALL *)(void *, int, uint32_t))VFUNC(settler, 28))(settler, lookup, word);
-            if (static_cast<int32_t>(settler->Player()) == GAME_VAR(int32_t, 0x007D2080))
+            if (static_cast<int32_t>(settler->Player()) == game::CPlayerManager::LocalPlayer())
                 reinterpret_cast<game::CInputProcessor *>(static_cast<uintptr_t>(0x00794B98u))->RemoveId(static_cast<int>(settlerId));
             ((void (CC_THISCALL *)(void *, uint32_t))VFUNC(obj, 41))(obj, settlerId);
             ::SetFlags(settler, FlagsOf(settler) & ~0x2200u);
@@ -898,7 +902,7 @@ CC_THISCALL uint32_t S4R_CSoldierRole_RoleStep(game::roles::settlers::CSoldierRo
    goes up by one, then the seed becomes seed * 0x6C078965 + 1; returns the new seed */
 static uint32_t ClockRandomStep()
 {
-    uint8_t *clock = GAME_VAR(uint8_t *, 0x00A32A04);
+    uint8_t *clock = reinterpret_cast<uint8_t *>(game::states::game::CStateGame::Current());
     uint32_t *seed = reinterpret_cast<uint32_t *>(clock + 0x4C);
     uint32_t *counter = reinterpret_cast<uint32_t *>(clock + 0x50);
     *counter = *counter + 1u;
@@ -909,7 +913,7 @@ static uint32_t ClockRandomStep()
 /* the settler's cell in the map (the position: x low word, y high word; the width at 0x6829A8) */
 static int32_t SoldierCellOf(uint32_t pos)
 {
-    const int32_t width = GAME_VAR(int32_t, 0x006829A8);
+    const int32_t width = game::map::Landscape::Get().Size();
     return (static_cast<int32_t>(pos) >> 16) * width + static_cast<int32_t>(pos & 0xFFFFu);
 }
 
@@ -918,7 +922,7 @@ static int32_t SoldierCellOf(uint32_t pos)
    record of the cell's tile word (the record table at 0x9040F8, 20 bytes each). Returns the base value. */
 static int32_t SoldierBaseDamage(const game::simulation::ObjectBase *settler)
 {
-    const uint16_t *posGrid = GAME_VAR(uint16_t *, 0x009A4124);
+    const uint16_t *posGrid = game::map::Landscape::Get().TerritoryIndex();
     const uint16_t tile = posGrid[SoldierCellOf(*reinterpret_cast<const uint32_t *>(&settler->pos))];
     const uint32_t cellRace = *reinterpret_cast<const uint32_t *>(static_cast<uintptr_t>(0x009040F8u + 20u * tile)) & 0x0Fu;
     const uint32_t player = settler->Player();
@@ -990,7 +994,7 @@ uint32_t game::roles::settlers::CSoldierRole::Slot7(game::simulation::ObjectBase
             }
 
             /* the alert of the local player's target, the target's notify */
-            if (static_cast<uint32_t>(target->Player()) == static_cast<uint32_t>(GAME_VAR(int32_t, 0x007D2080))) {
+            if (static_cast<uint32_t>(target->Player()) == static_cast<uint32_t>(game::CPlayerManager::LocalPlayer())) {
                 const uint32_t targetPos = *reinterpret_cast<const uint32_t *>(&target->pos);
                 reinterpret_cast<game::AlertSlots *>(static_cast<uintptr_t>(0x007792F8u))
                     ->Add(static_cast<int32_t>(targetPos & 0xFFFFu), static_cast<int32_t>(targetPos) >> 16);
@@ -1008,8 +1012,8 @@ uint32_t game::roles::settlers::CSoldierRole::Slot7(game::simulation::ObjectBase
                 const int32_t table = static_cast<int32_t>(GAME_VAR(uint32_t, 0x00629FC0 + 4u * type));
                 const int32_t product = table * dmg;
                 const int32_t values[2] = {product / 100, product / 200};
-                const int32_t width = GAME_VAR(int32_t, 0x006829A8);
-                const uint16_t *objectIds = GAME_VAR(uint16_t *, 0x00681E08);
+                const int32_t width = game::map::Landscape::Get().Size();
+                const uint16_t *objectIds = game::map::Landscape::Get().CellWords();
                 game::map::NeighbourWalk walk = {0, targetX, targetY, static_cast<int32_t>(GAME_VAR(uint16_t, 0x0066E5CE))};
                 int32_t x2 = 0;
                 int32_t y2 = 0;
@@ -1041,7 +1045,7 @@ uint32_t game::roles::settlers::CSoldierRole::Slot7(game::simulation::ObjectBase
                         if ((seed1 >> 16) < GAME_VAR(uint32_t, 0x00731CCC + 4u * type)) {
                             const uint32_t seed2 = ClockRandomStep();
                             const uint32_t value = 0x14u + ((seed2 >> 16) & 0x0Fu);
-                            uint8_t *manager = reinterpret_cast<uint8_t *>(GAME_VAR(void *, 0x00A32A28)) ;
+                            uint8_t *manager = reinterpret_cast<uint8_t *>(static_cast<void *>(game::simulation::CLogic::Current())) ;
                             void *object = *reinterpret_cast<void **>(manager + 0x20);
                             const uint8_t hit = ((uint8_t (CC_THISCALL *)(void *, uint32_t, uint32_t, uint32_t, uint32_t, uint32_t))
                                                      VFUNC(object, 3))(object, 1u, value, targetId, 0u, 0x800000u);
@@ -1077,7 +1081,7 @@ uint32_t game::roles::settlers::CSoldierRole::Slot7(game::simulation::ObjectBase
             return result;
     }
 
-    const uint32_t tick = *reinterpret_cast<const uint32_t *>(GAME_VAR(const uint8_t *, 0x00A326C0));
+    const uint32_t tick = *reinterpret_cast<const uint32_t *>(reinterpret_cast<const uint8_t *>(game::CGameType::Current()));
     const uint32_t type = settler->type;
     if (type >= 0x23u && type <= 0x25u) {
         if (tick >= field4C + GAME_VAR(uint32_t, 0x00731E08)) {
@@ -1088,7 +1092,7 @@ uint32_t game::roles::settlers::CSoldierRole::Slot7(game::simulation::ObjectBase
     }
     if ((FlagsOf(settler) & 0xC00000u) != 0)
         return RoleStep(settler);
-    return SoldierMixinStep(&mixin, settler, *reinterpret_cast<const uint32_t *>(GAME_VAR(const uint8_t *, 0x00A326C0)));
+    return SoldierMixinStep(&mixin, settler, *reinterpret_cast<const uint32_t *>(reinterpret_cast<const uint8_t *>(game::CGameType::Current())));
 }
 
 CC_THISCALL uint32_t S4R_CSoldierRole_Slot7(game::roles::settlers::CSoldierRole *self, game::simulation::ObjectBase *settler)

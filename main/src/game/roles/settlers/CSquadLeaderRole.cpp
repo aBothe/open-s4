@@ -21,6 +21,7 @@
 #include "game/movement/CWalking.hpp"
 #include "game/map/HexDistance.hpp"
 #include "msvc6_stream.h"
+#include "game/map/Landscape.hpp"
 
 /* the squad leader's type id (slot 0, 0x44E500 reads it) */
 #define SQUAD_LEADER_TYPE_ID  GAME_VAR(int, 0x0062C038)
@@ -152,8 +153,8 @@ uint32_t CSquadLeaderRole::MixinSlot1(game::roles::CWarriorBehavior *sub, game::
             const int32_t sy = static_cast<int32_t>(settlerPos) >> 16;
             const int dist = game::map::HexDistance(fx - sx, fy - sy);
             if (dist >= 3) {
-                const int32_t width = GAME_VAR(int32_t, 0x006829A8);
-                const uint16_t *grid = GAME_VAR(uint16_t *, 0x00681DFC);
+                const int32_t width = game::map::Landscape::Get().Size();
+                const uint16_t *grid = game::map::Landscape::Get().TileIds();
                 const uint32_t *records = reinterpret_cast<const uint32_t *>(0x009040FC);
                 const uint32_t idField = grid[fy * width + fx];
                 const uint32_t idSettler = grid[sy * width + sx];

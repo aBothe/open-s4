@@ -21,6 +21,7 @@
 #include "game/ecosector/CEcoSectorManager.hpp"
 #include "game/ecosector/CEcoSector.hpp"
 #include "game/script/CGameScriptManager.hpp"
+#include "game/map/Landscape.hpp"
 
 using game::simulation::CObjectList;
 
@@ -221,7 +222,7 @@ static void *EntryObject58(game::simulation::ObjectBase *entry)
    record's first dword is the sector */
 static uint32_t SectorOfCell(uint32_t cell)
 {
-    uint32_t record = GAME_VAR(uint16_t *, 0x00681DFC)[cell];
+    uint32_t record = game::map::Landscape::Get().TileIds()[cell];
     return reinterpret_cast<uint32_t *>(0x009040FC)[record * 5] >> 16;
 }
 

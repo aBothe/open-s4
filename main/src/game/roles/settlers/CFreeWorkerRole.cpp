@@ -26,6 +26,8 @@
 #include "game/objects/CDecoObject.hpp"
 #include "game/objects/CPile.hpp"
 #include "game/objects/BuildOverRule.hpp"
+#include "game/map/Landscape.hpp"
+#include "game/states/CStateGame.hpp"
 
 /* the role id of the free worker (the value of slot 18) */
 
@@ -298,8 +300,8 @@ uint8_t StepAmount(int8_t duration, uint8_t frames)
 /* the cell flag byte (0x681CF0 + y * width + x) of a packed position (x the low word, y the high word, signed) loses bit 0x20 */
 void ClearCellBit20(int packed)
 {
-    const int32_t width = GAME_VAR(int32_t, 0x006829A8);
-    uint8_t *flags = GAME_VAR(uint8_t *, 0x00681CF0);
+    const int32_t width = game::map::Landscape::Get().Size();
+    uint8_t *flags = game::map::Landscape::Get().CellFlags();
     const int x = packed & 0xFFFF;
     const int y = packed >> 16;
     flags[y * width + x] = static_cast<uint8_t>(flags[y * width + x] & 0xDF);
@@ -563,9 +565,9 @@ void ScanRingHeading(game::simulation::ObjectBase *settler)
 {
     const int32_t x = settler->pos.X();
     const int32_t y = settler->pos.Y();
-    const int32_t width = GAME_VAR(int32_t, 0x006829A8);
-    uint8_t *cells = GAME_VAR(uint8_t *, 0x006829A0);
-    uint8_t *flagMap = GAME_VAR(uint8_t *, 0x00681E0C);
+    const int32_t width = game::map::Landscape::Get().Size();
+    uint8_t *cells = game::map::Landscape::Get().Bytes();
+    uint8_t *flagMap = game::map::Landscape::Get().LevelBytes();
     const int8_t *ring = reinterpret_cast<const int8_t *>(0x0066E6ECu);
     uint8_t carried = 0;
     for (uint32_t j = 0; j < 19; ++j) {
@@ -600,7 +602,7 @@ void ScanRingHeading(game::simulation::ObjectBase *settler)
 void CFreeWorkerRole::LogicStep(game::simulation::ObjectBase *settler)
 {
     game::simulation::MovingEntity &mover = MovingOf(settler);
-    mover.dword2C = *reinterpret_cast<const uint32_t *>(reinterpret_cast<const uint8_t *>(GAME_VAR(void *, 0x00A32A04)) + 0x20);
+    mover.dword2C = *reinterpret_cast<const uint32_t *>(reinterpret_cast<const uint8_t *>(static_cast<void *>(game::states::game::CStateGame::Current())) + 0x20);
     SetCursor(settler, mover.task->record);
 
     const int st = static_cast<int>(static_cast<int8_t>(state));

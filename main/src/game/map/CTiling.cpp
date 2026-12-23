@@ -2736,9 +2736,9 @@ uint32_t CC_CDECL S4R_CTiling_SplitCellTile(uint32_t pass, uint32_t pos)
  * word of +4) of the tile of the cell W * y + x, W the map width at 0x6829A8, read from the tile word grid at 0x681DFC. */
 uint32_t game::map::CTiling::SectorOfCell(int32_t x, int32_t y)
 {
-    const uint32_t width = static_cast<uint32_t>(GAME_VAR(int32_t, 0x006829A8));
+    const uint32_t width = static_cast<uint32_t>(game::map::Landscape::Get().Size());
     const uint32_t cell = width * static_cast<uint32_t>(y) + static_cast<uint32_t>(x);
-    const uint32_t tile = GAME_VAR(const uint16_t *, 0x00681DFC)[cell];
+    const uint32_t tile = game::map::Landscape::Get().TileIds()[cell];
     return TileRecord::At(tile).Sector();
 }
 

@@ -29,6 +29,8 @@
 #include "game/ecosector/CEcoManager.hpp"
 #include "game/objects/ObjectIdList.hpp"
 #include "game/map/Landscape.hpp"
+#include "game/map/CTiling.hpp"
+#include "game/simulation/CLogic.hpp"
 
 using game::simulation::SettlerKind;
 
@@ -61,10 +63,10 @@ namespace buildings {
    cell index is y * width + x with the width at 0x6829A8, read on every call. Name is a guess from the use. */
 void CBuildingSiteRole::SetCellKindAndTile(int32_t x, int32_t y, int32_t kind)
 {
-    const uint32_t cell = static_cast<uint32_t>(GAME_VAR(int32_t, 0x006829A8)) * static_cast<uint32_t>(y) + static_cast<uint32_t>(x);
+    const uint32_t cell = static_cast<uint32_t>(game::map::Landscape::Get().Size()) * static_cast<uint32_t>(y) + static_cast<uint32_t>(x);
     game::map::Landscape::Get().Bytes()[cell * 4u + 1u] = static_cast<uint8_t>(kind);
     const uint8_t kindBits = GAME_VAR(uint8_t, 0x00681CF8u + static_cast<uint32_t>(kind));
-    void *const tiling = GAME_VAR(void *, 0x005F916Cu);
+    void *const tiling = static_cast<void *>(game::map::CTiling::Current());
     void *const *const vtable = *reinterpret_cast<void *const *const *>(tiling);
     using SlotFn = void(CC_THISCALL *)(void *, int32_t, int32_t);
     if ((kindBits & 0x10) != 0) {
@@ -82,7 +84,7 @@ void CBuildingSiteRole::SetCellKindAndTile(int32_t x, int32_t y, int32_t kind)
    Returns 1 when no neighbour fails. The offset table is read on every call. Name is a guess from the use. */
 int32_t CBuildingSiteRole::CanPlaceAt(int32_t x, int32_t y)
 {
-    const int32_t cell = static_cast<int32_t>(static_cast<uint32_t>(GAME_VAR(int32_t, 0x006829A8)) * static_cast<uint32_t>(y)
+    const int32_t cell = static_cast<int32_t>(static_cast<uint32_t>(game::map::Landscape::Get().Size()) * static_cast<uint32_t>(y)
                                               + static_cast<uint32_t>(x));
     uint16_t *const words = game::map::Landscape::Get().CellWords();
     if (words[cell] != 0)
@@ -176,7 +178,7 @@ uint32_t PointSectorId(game::simulation::ObjectBase *obj)
 {
     const int32_t width = game::map::Landscape::Get().Size();
     const int32_t point = static_cast<game::simulation::CBuilding *>(obj)->point4C;
-    const uint16_t cellWord = GAME_VAR(uint16_t *, 0x009A4124)[(point >> 16) * width +
+    const uint16_t cellWord = game::map::Landscape::Get().TerritoryIndex()[(point >> 16) * width +
                                                                static_cast<int32_t>(static_cast<uint32_t>(point) & 0xFFFFu)];
     const uint32_t recordDword = GAME_VAR(uint32_t, 0x009040FCu + 20u * cellWord);
     return recordDword >> 16;
@@ -463,7 +465,7 @@ void CBuildingSiteRole::Slot8()
         counter18D = 0;
         counter191 = 0;
         const uint32_t cell = static_cast<uint32_t>(static_cast<game::simulation::CBuilding *>(obj)->CellOfPoint4C());
-        const uint16_t cellWord = GAME_VAR(uint16_t *, 0x00681DFC)[cell];
+        const uint16_t cellWord = game::map::Landscape::Get().TileIds()[cell];
         const uint32_t cellRecord = reinterpret_cast<const uint32_t *>(0x009040FCu)[5u * cellWord]; /* the array: 20 bytes per id at 0x9040FC */
         const uint32_t sectorId = cellRecord >> 16;
         void *sector = reinterpret_cast<void *const *>(0x007798A4u)[sectorId];
@@ -508,7 +510,7 @@ bool CBuildingSiteRole::CrushBuilding()
                     continue;
                 const int32_t cellX = x + xi - 15;
                 const int32_t cellY = y + yi - 15;
-                uint8_t *cellFlags = game::map::Landscape::Get().CellFlags() + cellX + cellY * GAME_VAR(int32_t, 0x006829A8);
+                uint8_t *cellFlags = game::map::Landscape::Get().CellFlags() + cellX + cellY * game::map::Landscape::Get().Size();
                 *cellFlags &= 0xEF;
             }
         }
@@ -577,7 +579,7 @@ int32_t MaterialGap(uint16_t pileId, uint8_t need, uint8_t delivered, void *sect
 void CBuildingSiteRole::Slot22(game::simulation::ObjectBase *obj, uint8_t flag)
 {
     const uint32_t cell = static_cast<uint32_t>(static_cast<game::simulation::CBuilding *>(CObjectList::Instance()[ownerId])->CellOfPoint4C());
-    const uint16_t cellWord = GAME_VAR(uint16_t *, 0x00681DFC)[cell];
+    const uint16_t cellWord = game::map::Landscape::Get().TileIds()[cell];
     const uint32_t cellRecord = reinterpret_cast<const uint32_t *>(0x009040FCu)[5u * cellWord];
     const uint32_t sectorId = cellRecord >> 16;
     void *sector = reinterpret_cast<void *const *>(0x007798A4u)[sectorId];
@@ -1774,8 +1776,8 @@ void Site3Mode6(game::roles::buildings::CBuildingSiteRole *self, game::simulatio
         }
         x++;
         value <<= 1;
-        const int32_t cell = y * GAME_VAR(int32_t, 0x006829A8) + x;
-        GAME_VAR(uint8_t *, 0x00681E04)[cell] |= 7;
+        const int32_t cell = y * game::map::Landscape::Get().Size() + x;
+        game::map::Landscape::Get().StepFlags()[cell] |= 7;
         game::map::Landscape::Get().CellFlags()[cell] |= 2;
     }
 done:
@@ -1827,7 +1829,7 @@ void Site3Mode7(game::roles::buildings::CBuildingSiteRole *self, game::simulatio
     }
 done:
     if (obj->type == 0x31) {
-        void *global = GAME_VAR(void *, 0x00A32A28);
+        void *global = static_cast<void *>(game::simulation::CLogic::Current());
         void *sub = *reinterpret_cast<void **>(static_cast<uint8_t *>(global) + 0x24);
         const int32_t p = static_cast<int32_t>(obj->pos);
         ((void(CC_THISCALL *)(void *, int32_t, int32_t, int32_t, int32_t, int32_t, int32_t, int32_t))VFUNC(sub, 4))(
@@ -1845,7 +1847,7 @@ void Site3Mode8(game::roles::buildings::CBuildingSiteRole *self, game::simulatio
     (void)self;
     const uint32_t id = obj->id;
     const uint32_t cellId = obj->CellIndex();
-    GAME_VAR(uint16_t *, 0x00681E08)[cellId] = static_cast<uint16_t>(id);
+    game::map::Landscape::Get().CellWords()[cellId] = static_cast<uint16_t>(id);
     const uint32_t cellZero = obj->CellIndex();
     game::map::Landscape::Get().ObjectStore()[cellZero] = 0;
     obj->flags = static_cast<game::simulation::ObjectFlags>((static_cast<uint32_t>(obj->flags) & 0xFEFFFFFFu) | 0x02000000u);
@@ -1879,7 +1881,7 @@ void Site3Mode4(game::roles::buildings::CBuildingSiteRole *self, game::simulatio
                     const int32_t cellY = static_cast<int32_t>(obj->CellIndex());
                     const int32_t row = cellY / width - Site3RecS8(rec, 1) + count - 1;
                     lastRow = row;
-                    GAME_VAR(uint8_t *, 0x00681E04)[row * width + x] |= 7;
+                    game::map::Landscape::Get().StepFlags()[row * width + x] |= 7;
                     game::map::Landscape::Get().CellFlags()[obj->CellIndex()] |= 2;
                     if (game::roles::buildings::CBuildingSiteRole::CanPlaceAt(x, row) == 0)
                         flag = true;
@@ -1927,12 +1929,12 @@ void Site3Mode4(game::roles::buildings::CBuildingSiteRole *self, game::simulatio
             const int32_t cell = yCur * width + xCur;
             if ((game::map::Landscape::Get().CellFlags()[cell] & 1) != 0) {
                 GAME_VAR(uint8_t *, 0x00A094C8)[2 * cell + 1] |= 0x10;
-                if (GAME_VAR(uint16_t *, 0x00681E08)[cell] != 0)
+                if (game::map::Landscape::Get().CellWords()[cell] != 0)
                     flag = true;
             } else {
                 /* bug of the original kept: the cell and the 0x402970 arguments are the x and row left in edi and ebx by the
                    first loop, not the values of this walk */
-                GAME_VAR(uint8_t *, 0x00681E04)[lastRow * width + lastX] |= 7;
+                game::map::Landscape::Get().StepFlags()[lastRow * width + lastX] |= 7;
                 game::map::Landscape::Get().CellFlags()[obj->CellIndex()] |= 2;
                 if (game::roles::buildings::CBuildingSiteRole::CanPlaceAt(lastX, lastRow) == 0)
                     flag = true;
@@ -1953,7 +1955,7 @@ void Site3Mode4(game::roles::buildings::CBuildingSiteRole *self, game::simulatio
         const int32_t x0 = cellX % width + Site3RecS8(rec, 0x28);
         const int32_t cellY = static_cast<int32_t>(obj->CellIndex());
         const int32_t y0 = cellY / width + Site3RecS8(rec, 0x29);
-        GAME_VAR(uint8_t *, 0x00681E04)[y0 * width + x0] |= 7;
+        game::map::Landscape::Get().StepFlags()[y0 * width + x0] |= 7;
         game::map::Landscape::Get().CellFlags()[obj->CellIndex()] |= 2;
         if (game::roles::buildings::CBuildingSiteRole::CanPlaceAt(x0, y0) == 0)
             return;
@@ -1966,7 +1968,7 @@ void Site3Mode4(game::roles::buildings::CBuildingSiteRole *self, game::simulatio
         const int32_t x0 = cellX % width + Site3RecS8(rec, 0x28);
         const int32_t cellY = static_cast<int32_t>(obj->CellIndex());
         const int32_t y0 = cellY / width + Site3RecS8(rec, 0x29);
-        void *global = GAME_VAR(void *, 0x005F916C);
+        void *global = static_cast<void *>(game::map::CTiling::Current());
         ((void(CC_THISCALL *)(void *, int32_t, int32_t))VFUNC(global, 3))(global, x0, y0);
     }
 
@@ -1974,7 +1976,7 @@ void Site3Mode4(game::roles::buildings::CBuildingSiteRole *self, game::simulatio
     self->mode18C = 5;
     const uint32_t id = obj->id;
     const uint32_t cellId = obj->CellIndex();
-    GAME_VAR(uint16_t *, 0x00681E08)[cellId] = static_cast<uint16_t>(id);
+    game::map::Landscape::Get().CellWords()[cellId] = static_cast<uint16_t>(id);
     static_cast<game::simulation::CBuilding *>(obj)->MarkFootprint();
     const uint32_t cellZero = obj->CellIndex();
     game::map::Landscape::Get().ObjectStore()[cellZero] = 0;
@@ -1996,7 +1998,7 @@ void game::roles::buildings::CBuildingSiteRole::Slot3(game::simulation::ObjectBa
        0x6829A8), then the dword of the record 0x9040FC + 20 * id; only its high word is used, and only for a zero test */
     const int32_t width = game::map::Landscape::Get().Size();
     const int32_t point = static_cast<game::simulation::CBuilding *>(obj)->point4C;
-    const uint16_t sector = GAME_VAR(uint16_t *, 0x009A4124)[(point >> 16) * width +
+    const uint16_t sector = game::map::Landscape::Get().TerritoryIndex()[(point >> 16) * width +
                                                              static_cast<int32_t>(static_cast<uint32_t>(point) & 0xFFFFu)];
     const uint32_t recordDword = GAME_VAR(uint32_t, 0x009040FCu + 20u * sector);
     const uint32_t recordHigh = recordDword >> 16;

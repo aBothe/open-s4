@@ -17,6 +17,8 @@
 #include "game/simulation/CObjectList.hpp"
 #include "game/tasks/CEntityEvent.hpp"
 #include "util/CRandom.hpp"
+#include "game/map/Landscape.hpp"
+#include "game/states/CStateGame.hpp"
 
 using game::simulation::CBuilding;
 using game::simulation::CObjectList;
@@ -74,7 +76,7 @@ static uint32_t CellOfBuilding(const ObjectBase *obj)
    dword at 0x9040FC + 20 * word (the record's first dword) */
 static uint32_t TileRecordKey(uint32_t cell)
 {
-    const uint32_t index = GAME_VAR(const uint16_t *, 0x00681DFC)[cell];
+    const uint32_t index = game::map::Landscape::Get().TileIds()[cell];
     return *reinterpret_cast<const uint32_t *>(0x009040FCu + 20u * index) & 0xFFFFu;
 }
 
@@ -127,7 +129,7 @@ int32_t CDarkTribe::SearchNearestId(uint32_t id)
 {
     ObjectBase *obj = CObjectList::Instance()[id];
     const uint32_t pos = *reinterpret_cast<const uint32_t *>(reinterpret_cast<const uint8_t *>(obj) + 0x18);
-    const int32_t width = GAME_VAR(int32_t, 0x006829A8);
+    const int32_t width = game::map::Landscape::Get().Size();
     const uint32_t x = pos & 0xFFFFu;
     const int32_t y = static_cast<int32_t>(pos) >> 16;
     const uint32_t value = TileRecordKey(static_cast<uint32_t>(width * y) + x);
@@ -238,7 +240,7 @@ uint32_t CDarkTribe::Slot2(uint32_t id)
 uint32_t CDarkTribe::Slot3(uint32_t a, uint32_t b, uint32_t flag)
 {
     const int count = ((flag & 0xFF) != 0) ? 7 : 1;
-    util::CRandom *rng = reinterpret_cast<util::CRandom *>(reinterpret_cast<uint8_t *>(GAME_VAR(void *, 0x00A32A04)) + 0x4C);
+    util::CRandom *rng = reinterpret_cast<util::CRandom *>(reinterpret_cast<uint8_t *>(static_cast<void *>(game::states::game::CStateGame::Current())) + 0x4C);
     const int8_t *offset = reinterpret_cast<const int8_t *>(0x0066E6EDu);
     for (int i = 0; i < count; ++i, offset += 4) {
         if (reinterpret_cast<uintptr_t>(offset) > 0x0066E6EDu && reinterpret_cast<uintptr_t>(offset) != 0x0066E705u) {
@@ -248,12 +250,12 @@ uint32_t CDarkTribe::Slot3(uint32_t a, uint32_t b, uint32_t flag)
         }
         const int32_t x = static_cast<int32_t>(a) + offset[-1];
         const int32_t y = static_cast<int32_t>(b) + offset[0];
-        const int32_t width = GAME_VAR(int32_t, 0x006829A8);
-        const uint8_t *flags = GAME_VAR(uint8_t *, 0x00681CF0);
+        const int32_t width = game::map::Landscape::Get().Size();
+        const uint8_t *flags = game::map::Landscape::Get().CellFlags();
         if ((flags[width * y + x] & 0x04) != 0) {
             continue;
         }
-        const uint8_t *cells = GAME_VAR(uint8_t *, 0x006829A0);
+        const uint8_t *cells = game::map::Landscape::Get().Bytes();
         const uint8_t kind = cells[(width * y + x) * 4 + 1];
         if ((GAME_VAR(uint8_t, 0x00681CF8u + kind) & 0x10) != 0) {
             continue;
@@ -322,7 +324,7 @@ static bool BuildingNearerThan(int player, int kind, uint32_t x, uint32_t y, int
    searches (kind 0x32, then kind 0x33) run; a false from either returns false. Returns al: the original's eax is not kept. */
 bool CDarkTribe::Slot5(uint32_t player, uint32_t x, uint32_t y)
 {
-    const uint32_t span = static_cast<uint32_t>(GAME_VAR(int32_t, 0x006829A8) - 0x20);
+    const uint32_t span = static_cast<uint32_t>(game::map::Landscape::Get().Size() - 0x20);
     if ((x - 0x10) >= span || (y - 0x10) >= span) {
         return false;
     }
@@ -352,8 +354,8 @@ bool CDarkTribe::Slot5(uint32_t player, uint32_t x, uint32_t y)
    count below zero. Returns al = (count < 0) at that point; every other exit is 0. */
 bool CDarkTribe::Slot7(uint32_t cell, uint8_t flag)
 {
-    const uint8_t *flags = GAME_VAR(uint8_t *, 0x00681CF0);
-    const uint8_t *cells = GAME_VAR(uint8_t *, 0x006829A0);
+    const uint8_t *flags = game::map::Landscape::Get().CellFlags();
+    const uint8_t *cells = game::map::Landscape::Get().Bytes();
     const int32_t *ring = reinterpret_cast<const int32_t *>(0x00681E20u);
     const uint32_t mask = (flag != 0) ? 0x40u : 0x48u;
     const uint32_t bit2 = (flag != 0) ? 4u : 0u;

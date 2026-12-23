@@ -31,6 +31,9 @@
 #include "game/simulation/CSettlers.hpp"
 #include "CInputProcessor.hpp"
 #include "msvc6_stream.h"
+#include "game/CPlayerManager.hpp"
+#include "game/ai/CAIMain.hpp"
+#include "game/states/CStateGame.hpp"
 
 using game::simulation::ObjectFlags;
 
@@ -255,8 +258,8 @@ static void ClearCellMark(CGardenerRole *self)
 {
     if (self->fields.cellX == -1)
         return;
-    const int32_t width = GAME_VAR(int32_t, 0x006829A8);
-    uint8_t *flags = GAME_VAR(uint8_t *, 0x00681CF0);
+    const int32_t width = game::map::Landscape::Get().Size();
+    uint8_t *flags = game::map::Landscape::Get().CellFlags();
     uint8_t *cell = flags + width * self->fields.cellY + self->fields.cellX;
     *cell = static_cast<uint8_t>(*cell & 0xDF);
     self->fields.cellX = -1;
@@ -267,7 +270,7 @@ static void ClearCellMark(CGardenerRole *self)
    cleans): the kind, the settler's player, the settler's id and one word */
 static void NotifyManager(int kind, const game::simulation::ObjectBase *settler, int word)
 {
-    void *manager = GAME_VAR(void *, 0x0065F01C);
+    void *manager = static_cast<void *>(game::ai::CAIMain::Current());
     ((void (CC_THISCALL *)(void *, int, int, int, int))VFUNC(manager, 11))(
         manager, kind, static_cast<int>(settler->Player()), static_cast<int>(settler->id), word);
 }
@@ -351,7 +354,7 @@ void CGardenerRole::HandleEvent(game::simulation::ObjectBase *settler, game::rol
         if (answer != 0 && (static_cast<uint32_t>(target->flags) & 0x03000000u) != 0) {
             SetTarget(settler, answer);
             game::roles::GoalTable::Send(settler, settler->Race(), game::roles::GoalTable::Word(entry, 0));
-            if (GAME_VAR(int32_t, 0x007D2080) == static_cast<int32_t>(settler->Player()))
+            if (game::CPlayerManager::LocalPlayer() == static_cast<int32_t>(settler->Player()))
                 game::CInputProcessor::Instance().RemoveId(static_cast<int>(settler->id));
             ((void (CC_THISCALL *)(void *, int))VFUNC(target, 41))(target, static_cast<int>(settler->id));
             settler->flags = static_cast<ObjectFlags>(static_cast<uint32_t>(settler->flags) & 0xFFFFDDFFu);
@@ -400,11 +403,11 @@ void CGardenerRole::HandleEvent(game::simulation::ObjectBase *settler, game::rol
    and returns 0. The EH-free body has no frame; the original is not called. */
 bool CGardenerRole::TestCell(int x, int y, int searchType, bool flag)
 {
-    const uint32_t width = GAME_VAR(uint32_t, 0x006829A8);
+    const uint32_t width = static_cast<uint32_t>(game::map::Landscape::Get().Size());
     if (!(static_cast<uint32_t>(x) < width && static_cast<uint32_t>(y) < width))
         return false;
     const uint32_t index = width * static_cast<uint32_t>(y) + static_cast<uint32_t>(x);
-    const uint8_t *cellFlags = GAME_VAR(uint8_t *, 0x00681CF0);
+    const uint8_t *cellFlags = game::map::Landscape::Get().CellFlags();
     const uint8_t cell = cellFlags[index];
 
     uint8_t mask = searchType != 0 ? 1 : 0;
@@ -421,7 +424,7 @@ bool CGardenerRole::TestCell(int x, int y, int searchType, bool flag)
         const uint32_t ny = static_cast<uint32_t>(y) - 1u;
         if (!(ny < width && nx < width))
             return false;
-        const uint16_t tile = GAME_VAR(uint16_t *, 0x006829A4)[ny * width + nx];
+        const uint16_t tile = game::map::Landscape::Get().ObjectStore()[ny * width + nx];
         if (tile == 0)
             return false;
         game::simulation::ObjectBase *obj = game::simulation::CObjectList::Instance()[tile];
@@ -435,7 +438,7 @@ bool CGardenerRole::TestCell(int x, int y, int searchType, bool flag)
         return static_cast<uint8_t>(static_cast<game::simulation::CDecoObject *>(obj)->buildOver) != 0;
     }
     if (searchType == 1) {
-        const uint16_t word = GAME_VAR(uint16_t *, 0x00681E08)[index];
+        const uint16_t word = game::map::Landscape::Get().CellWords()[index];
         if (word != 0 && !flag)
             return false;
         return (cell & 4) != 0;
@@ -464,8 +467,8 @@ bool CGardenerRole::SearchCell(game::simulation::ObjectBase *settler, int search
     if (first >= bound)
         return false;
 
-    const uint32_t width = GAME_VAR(uint32_t, 0x006829A8);
-    const uint16_t *tiles = GAME_VAR(uint16_t *, 0x00681DFC);
+    const uint32_t width = static_cast<uint32_t>(game::map::Landscape::Get().Size());
+    const uint16_t *tiles = game::map::Landscape::Get().TileIds();
     const int8_t *spiral = reinterpret_cast<const int8_t *>(0x0066E6EC);
     const int32_t sx = settler->pos.X();
     const int32_t sy = settler->pos.Y();
@@ -512,7 +515,7 @@ bool CGardenerRole::SearchCell(game::simulation::ObjectBase *settler, int search
     if (bestX == -1)
         return false;
 
-    uint8_t *cellFlags = GAME_VAR(uint8_t *, 0x00681CF0);
+    uint8_t *cellFlags = game::map::Landscape::Get().CellFlags();
     if (fields.cellX != -1)
         cellFlags[width * static_cast<uint32_t>(fields.cellY) + static_cast<uint32_t>(fields.cellX)] &= 0xDF;
     cellFlags[width * static_cast<uint32_t>(bestY) + static_cast<uint32_t>(bestX)] |= 0x20;
@@ -549,8 +552,8 @@ void CGardenerRole::DestroyBody()
         S4R_CWalking_UnregisterIfListed(reinterpret_cast<game::movement::CWalking *>(kindObject));
 
     if (fields.cellX != -1) {
-        const uint32_t width = GAME_VAR(uint32_t, 0x006829A8);
-        uint8_t *cellFlags = GAME_VAR(uint8_t *, 0x00681CF0);
+        const uint32_t width = static_cast<uint32_t>(game::map::Landscape::Get().Size());
+        uint8_t *cellFlags = game::map::Landscape::Get().CellFlags();
         cellFlags[width * static_cast<uint32_t>(fields.cellY) + static_cast<uint32_t>(fields.cellX)] &= 0xDF;
     }
 
@@ -661,7 +664,7 @@ void CGardenerRole::LogicUpdate(game::simulation::ObjectBase *settler)
 
     case 17: {                              /* 0x44BD2B: a random goal of the gardener, one to sixteen logic steps */
         MovingOf(settler).action = game::EntityAction::None;
-        util::CRandom &generator = *reinterpret_cast<util::CRandom *>(GAME_VAR(uint8_t *, 0x00A32A04) + 0x4C);
+        util::CRandom &generator = *reinterpret_cast<util::CRandom *>(reinterpret_cast<uint8_t *>(game::states::game::CStateGame::Current()) + 0x4C);
         const uint32_t seed = generator.Step();
         settler->RegisterForLogicUpdate(static_cast<int>(((seed >> 16) & 0xF) + 1));
         return;

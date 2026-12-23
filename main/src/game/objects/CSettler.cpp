@@ -714,7 +714,7 @@ uintptr_t *CSettler::FillDrawRecord()
     uint32_t f = static_cast<uint32_t>(flags);
     int32_t race = static_cast<int32_t>(playerAndRace & 0x0Fu);
     const uint32_t owner = playerAndRace >> 4;
-    const int32_t local = GAME_VAR(int32_t, 0x007D2080);
+    const int32_t local = game::CPlayerManager::LocalPlayer();
 
     uint32_t job = 0;            /* the graphics job (edi) */
     uint32_t drawFrame = 0;      /* the frame (ebp) */
@@ -726,8 +726,8 @@ uintptr_t *CSettler::FillDrawRecord()
             job = gfxJob;
             drawFrame = frame;
         } else {
-            const uint16_t *tiles = GAME_VAR(const uint16_t *, 0x009A4124);
-            const int32_t width = GAME_VAR(int32_t, 0x006829A8);
+            const uint16_t *tiles = game::map::Landscape::Get().TerritoryIndex();
+            const int32_t width = game::map::Landscape::Get().Size();
             const game::map::MapPosition at = pos;
             const int cell = at.Y() * width + static_cast<uint16_t>(at.X());
             const uint32_t tile = tiles[cell];

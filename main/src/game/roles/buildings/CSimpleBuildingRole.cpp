@@ -24,6 +24,7 @@
 #include "game/tasks/CEntityEvent.hpp"
 #include "game/objects/CSettler.hpp"
 #include "game/roles/ISettlerRole.hpp"
+#include "game/map/Landscape.hpp"
 
 using game::BuildingKind;
 
@@ -162,8 +163,8 @@ void game::roles::buildings::CSimpleBuildingRole::Step(game::simulation::ObjectB
         const uint32_t slotByte6 = SimpleEntryOf(pileIndex)[6];
         const int32_t cellY = (field10 >> 16) - offY;
         const int32_t cellX = static_cast<int32_t>(field10 & 0xFFFF) - offX;
-        const int32_t cellWidth = GAME_VAR(int32_t, 0x006829A8);
-        const uint8_t *cells = GAME_VAR(uint8_t *, 0x006829A0);
+        const int32_t cellWidth = game::map::Landscape::Get().Size();
+        const uint8_t *cells = game::map::Landscape::Get().Bytes();
         const uint8_t cellByte = cells[(cellWidth * cellY + cellX) * 4 + 1];
         const uint32_t helper = ((uint32_t (CC_THISCALL *)(void *, uint32_t, uint32_t, uint32_t))0x0040EE20)(
             reinterpret_cast<void *>(0x00682A38u), slotByte6, race, cellByte);
@@ -177,7 +178,7 @@ void game::roles::buildings::CSimpleBuildingRole::Step(game::simulation::ObjectB
         auto *building = static_cast<game::simulation::CBuilding *>(obj);
         pile->pos = game::map::MapPosition(building->point48);
         const uint32_t footprintCell = building->FootprintCellIndex();
-        GAME_VAR(uint16_t *, 0x00681E08)[footprintCell] = targetId;
+        game::map::Landscape::Get().CellWords()[footprintCell] = targetId;
         pile->RemoveFlag(ObjectFlags::Visible | ObjectFlags::Held);
         game::tasks::CEntityEvent event = {ENTITY_EVENT_VTBL, 6, 0, 0, static_cast<int>(helper), field10};
         game::simulation::ObjectBase *target = game::simulation::CObjectList::Instance()[targetId];
@@ -192,7 +193,7 @@ void game::roles::buildings::CSimpleBuildingRole::Step(game::simulation::ObjectB
 
     /* the building's cell (CellOfPoint4C) gives an id; the settler of that id, when its team, flags, slot 10 and the entry pass */
     auto *building = static_cast<game::simulation::CBuilding *>(obj);
-    const uint32_t cellId = GAME_VAR(uint16_t *, 0x00681E08)[building->CellOfPoint4C()];
+    const uint32_t cellId = game::map::Landscape::Get().CellWords()[building->CellOfPoint4C()];
     const uint32_t candidateId = cellId != 0 ? game::simulation::CObjectList::KindOneIdOrZero(cellId) : 0u;
     if (candidateId != 0) {
         game::simulation::ObjectBase *candidate = game::simulation::CObjectList::Instance()[candidateId];
@@ -220,7 +221,7 @@ void game::roles::buildings::CSimpleBuildingRole::Step(game::simulation::ObjectB
        point50 (x low word, y high word, signed) */
     const int32_t x0 = static_cast<int32_t>(static_cast<uint32_t>(building->point50) & 0xFFFFu);
     const int32_t y0 = building->point50 >> 16;
-    const int32_t width = GAME_VAR(int32_t, 0x006829A8);
+    const int32_t width = game::map::Landscape::Get().Size();
     const int8_t *offsets = reinterpret_cast<const int8_t *>(0x0066E6EC);
     int32_t steps = 30;
     bool found = false;
@@ -230,7 +231,7 @@ void game::roles::buildings::CSimpleBuildingRole::Step(game::simulation::ObjectB
         const int32_t y = y0 + offsets[4 * k + 1];
         if (static_cast<uint32_t>(x) >= static_cast<uint32_t>(width) || static_cast<uint32_t>(y) >= static_cast<uint32_t>(width))
             continue;
-        const uint32_t id = GAME_VAR(uint16_t *, 0x00681E08)[width * y + x];
+        const uint32_t id = game::map::Landscape::Get().CellWords()[width * y + x];
         if (id == 0)
             continue;
         const uint32_t settlerId = game::simulation::CObjectList::KindOneIdOrZero(id);

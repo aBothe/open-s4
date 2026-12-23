@@ -26,6 +26,7 @@
 #include "game/EntityAction.hpp"
 #include "util/CRandom.hpp"
 #include "msvc6_stream.h"
+#include "game/states/CStateGame.hpp"
 
 using game::simulation::CObjectList;
 
@@ -320,7 +321,7 @@ void game::roles::settlers::CMushroomFarmerRole::LogicStep(game::simulation::Obj
     case 17: {
         /* a random delay of 1 to 16 ticks from the shared random generator (the seed at 0xA32A04 + 0x4C) */
         mover.action = game::EntityAction::None;
-        util::CRandom *rng = reinterpret_cast<util::CRandom *>(reinterpret_cast<uint8_t *>(GAME_VAR(void *, 0x00A32A04)) + 0x4C);
+        util::CRandom *rng = reinterpret_cast<util::CRandom *>(reinterpret_cast<uint8_t *>(static_cast<void *>(game::states::game::CStateGame::Current())) + 0x4C);
         settler->RegisterForLogicUpdate(static_cast<int>((rng->Step() >> 16) & 0xF) + 1);
         return;
     }

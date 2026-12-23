@@ -22,6 +22,7 @@
 #include "game/info/CResourceCollectorInfo.hpp"
 #include "game/EntityConstants.hpp"
 #include "game/tasks/CEntityEvent.hpp"
+#include "game/map/Landscape.hpp"
 
 using game::simulation::ObjectFlags;
 
@@ -99,9 +100,9 @@ void CGatherBuildingRole::Step(game::simulation::CBuilding *building)
                         point & 0xFFFF, static_cast<int32_t>(point) >> 16,
                         *reinterpret_cast<uint32_t *>(static_cast<uint8_t *>(typeEntry) + 0x1EC), 1, cellRecord);
                     if (res != -1) {
-                        const int32_t cellWidth = GAME_VAR(int32_t, 0x006829A8);
+                        const int32_t cellWidth = game::map::Landscape::Get().Size();
                         const int32_t cellIndex = (res >> 16) * cellWidth + (res & 0xFFFF);
-                        const uint16_t cellWord = GAME_VAR(uint16_t *, 0x00681E08)[cellIndex];
+                        const uint16_t cellWord = game::map::Landscape::Get().CellWords()[cellIndex];
                         game::simulation::ObjectBase *cellObj = CObjectList::Instance()[cellWord];
                         if (cellObj != nullptr && cellObj->kind == game::simulation::ObjectKind::Animal
                             && cellObj->HasFlag(ObjectFlags::Bit24 | ObjectFlags::Bit25)) {
@@ -120,8 +121,8 @@ void CGatherBuildingRole::Step(game::simulation::CBuilding *building)
         }
         game::simulation::ObjectBase *target = CObjectList::Instance()[targetId];
         target->RemoveFlag(ObjectFlags::Visible);
-        const int32_t flagWidth = GAME_VAR(int32_t, 0x006829A8);
-        uint8_t *cellFlags = GAME_VAR(uint8_t *, 0x00681CF0);
+        const int32_t flagWidth = game::map::Landscape::Get().Size();
+        uint8_t *cellFlags = game::map::Landscape::Get().CellFlags();
         cellFlags[(field10 >> 16) * flagWidth + (field10 & 0xFFFF)] |= 0x20;
         game::tasks::CEntityEvent event = {ENTITY_EVENT_VTBL, word0C == 0 ? 6 : 5, 0, 0, static_cast<int>(word0C), field10};
         reinterpret_cast<void (CC_THISCALL *)(void *, void *)>(VFUNC(target, 20))(target, &event);
@@ -236,7 +237,7 @@ void CGatherBuildingRole::Slot6(game::simulation::ObjectBase *obj)
     foundId = 0;
 
     const uint8_t *tbl = reinterpret_cast<const uint8_t *>(typeEntry);
-    int32_t width = GAME_VAR(int32_t, 0x006829A8);
+    int32_t width = game::map::Landscape::Get().Size();
     int32_t cell = static_cast<int32_t>(obj->CellIndex());
     int32_t x = cell % width;
     int32_t y = cell / width;

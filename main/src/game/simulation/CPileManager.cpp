@@ -16,6 +16,7 @@
 #include "game/simulation/PileRoleOwner.hpp"
 #include "game/roles/IPileRole.hpp"
 #include "game/roles/piles/PileRoleFactory.hpp"
+#include "game/simulation/CMapObjectMgr.hpp"
 
 namespace game::simulation {
 
@@ -80,7 +81,7 @@ uint32_t CPileManager::KillPile(uint32_t id)
     if (id == 0)
         return 0;
     --creations;
-    return ((uint32_t (CC_THISCALL *)(void *, uint32_t, uint32_t))0x00476070)(GAME_VAR(void *, 0x00A32A2C), id, 0);
+    return ((uint32_t (CC_THISCALL *)(void *, uint32_t, uint32_t))0x00476070)(static_cast<void *>(game::simulation::CMapObjectMgr::Current()), id, 0);
 }
 
 }

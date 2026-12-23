@@ -22,6 +22,10 @@
 #include "game/objects/CCatapult.hpp"
 #include "game/RaceKind.hpp"
 #include "CInputProcessor.hpp"
+#include "game/CHJBMgr.hpp"
+#include "game/CPlayerManager.hpp"
+#include "game/map/Landscape.hpp"
+#include "game/simulation/CLogic.hpp"
 
 using game::simulation::CBuilding;
 using game::simulation::CObjectList;
@@ -91,7 +95,7 @@ void CNetInputProcessor::SetVtableOnly()
    The local player (0x7D2080) is read on entry, the sender is the command's player byte (+0x1E). */
 void CNetInputProcessor::Process(engine::CEvn_Logic *event)
 {
-    const uint32_t localPlayer = static_cast<uint32_t>(GAME_VAR(int32_t, 0x007D2080));
+    const uint32_t localPlayer = static_cast<uint32_t>(game::CPlayerManager::LocalPlayer());
     const uint32_t type = event->type;
     const uint32_t wParam = event->wParam;
     const uint32_t lParam = event->lParam;
@@ -231,8 +235,8 @@ void CNetInputProcessor::Process(engine::CEvn_Logic *event)
         uint16_t *const block = reinterpret_cast<uint16_t *>(static_cast<uintptr_t>(event->logic18));
         const uint32_t count = static_cast<uint32_t>(event->logic1c) >> 1;
         if (block != nullptr && count != 0) {
-            const uint32_t width = static_cast<uint32_t>(GAME_VAR(int32_t, 0x006829A8));
-            uint16_t *const tiles = GAME_VAR(uint16_t *, 0x00681DFC);
+            const uint32_t width = static_cast<uint32_t>(game::map::Landscape::Get().Size());
+            uint16_t *const tiles = game::map::Landscape::Get().TileIds();
             uint16_t *ids = block;
             for (uint32_t n = count; n != 0; --n, ++ids) {
                 ObjectBase *settler = CObjectList::SettlerWithField14Bit2000000(*ids);
@@ -428,7 +432,7 @@ void CNetInputProcessor::Process(engine::CEvn_Logic *event)
             break;
         if (DynamicCast(obj, 0x0062C198u, 0x0062C1B0u) == nullptr)
             break;
-        void *engineObject = GAME_VAR(void *, 0x00A32A28);
+        void *engineObject = static_cast<void *>(game::simulation::CLogic::Current());
         void *sub = *reinterpret_cast<void *const *>(reinterpret_cast<const uint8_t *>(engineObject) + 0x24);
         const uint32_t pos = PackedPosOf(obj);
         const uint32_t x = pos & 0xFFFFu;
@@ -450,12 +454,12 @@ void CNetInputProcessor::Process(engine::CEvn_Logic *event)
         break;
     }
     case 0x13BB: { /* slot 33: the cheat object's slot 3 with the sender */
-        void *mgr = GAME_VAR(void *, 0x00629BCC);
+        void *mgr = static_cast<void *>(game::CHJBMgr::Current());
         reinterpret_cast<void (CC_THISCALL *)(void *, uint32_t)>(VFUNC(mgr, 3))(mgr, sender);
         break;
     }
     case 0x13BC: { /* slot 34: the cheat object's slot 4 with the sender and wParam */
-        void *mgr = GAME_VAR(void *, 0x00629BCC);
+        void *mgr = static_cast<void *>(game::CHJBMgr::Current());
         reinterpret_cast<void (CC_THISCALL *)(void *, uint32_t, uint32_t)>(VFUNC(mgr, 4))(mgr, sender, wParam);
         break;
     }

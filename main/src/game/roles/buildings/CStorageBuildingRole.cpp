@@ -21,6 +21,8 @@
 #include "game/roles/piles/CTradePileRole.hpp"
 #include "game/buildings/CBuildingLists.hpp"
 #include "game/tasks/TaskEntryList.hpp"
+#include "game/CPlayerManager.hpp"
+#include "game/map/Landscape.hpp"
 
 using game::simulation::ObjectFlags;
 
@@ -175,7 +177,7 @@ void CStorageBuildingRole::Slot8()
         owner = nullptr;
     const int32_t cell = static_cast<game::simulation::CBuilding *>(owner)->CellOfPoint4C();
 
-    const uint16_t sector = GAME_VAR(uint16_t *, 0x00681DFC)[cell];
+    const uint16_t sector = game::map::Landscape::Get().TileIds()[cell];
     const uint32_t listEntry = reinterpret_cast<uint32_t *>(0x009040FC)[sector * 5];
     void *cellList = reinterpret_cast<void **>(0x007798A4)[listEntry >> 16];
     static_cast<game::ecosector::CEcoSector *>(cellList)->CleanUpBuildingNeed(ownerId);
@@ -263,7 +265,7 @@ void CStorageBuildingRole::Slot6(game::simulation::ObjectBase *obj)
     idsEnd = newEnd;
 
     const auto *const fp = static_cast<const game::buildings::BuildingFootprint *>(footprint);
-    const int32_t width = GAME_VAR(int32_t, 0x006829A8);
+    const int32_t width = game::map::Landscape::Get().Size();
     const int32_t cell = static_cast<int32_t>(obj->CellIndex());
     for (int j = 0; j < fp->tradePileCount; ++j) {
         /* the record j at fp + 16 j + 0x3C: the cell offsets (+0, +1), the kind (+0x2), the role kind (+0x3), the byte +0x4 and the byte
@@ -392,7 +394,7 @@ void game::roles::buildings::CStorageBuildingRole::SetKeyState(uint32_t key, uin
     game::simulation::ObjectBase *ownerObj = game::simulation::CObjectList::Instance()[ownerId];
     if (ownerObj == nullptr || ownerObj->kind != game::simulation::ObjectKind::Building)
         return;
-    const uint32_t localPlayer = static_cast<uint32_t>(GAME_VAR(int32_t, 0x007D2080));
+    const uint32_t localPlayer = static_cast<uint32_t>(game::CPlayerManager::LocalPlayer());
     if (static_cast<uint32_t>(ownerObj->Player()) != localPlayer)
         return;
     if ((static_cast<uint32_t>(ownerObj->flags) & 0x200u) == 0)

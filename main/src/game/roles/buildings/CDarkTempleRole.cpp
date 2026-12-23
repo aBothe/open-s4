@@ -25,6 +25,8 @@
 #include "game/simulation/CMapObjectMgr.hpp"
 #include "util/DwordVector.hpp"
 #include "resources/CGfxManager.hpp"
+#include "game/map/Landscape.hpp"
+#include "game/states/CStateGame.hpp"
 
 /* game globals and original functions */
 #define DARK_TYPE_ID        GAME_VAR(int, 0x00628AA4)   /* the role's type id (slot 0) */
@@ -261,7 +263,7 @@ void game::roles::buildings::CDarkTempleRole::Slot3(game::simulation::ObjectBase
     if (itemsBegin != nullptr && itemsEnd - itemsBegin != 0) {
         game::simulation::ObjectBase *target = CObjectList::Instance()[static_cast<unsigned>(itemsEnd[-1])];
         target->pos = game::map::MapPosition(static_cast<int>(typeKey));
-        GAME_VAR(uint16_t *, 0x00681E08)[typeKey] = targetId;
+        game::map::Landscape::Get().CellWords()[typeKey] = targetId;
         target->flags = static_cast<decltype(target->flags)>(static_cast<uint32_t>(target->flags) | 0x100u);
         const game::RaceKind kind = target->Race();
         const uint32_t type = target->type;
@@ -288,7 +290,7 @@ bool game::roles::buildings::CDarkTempleRole::Slot19(game::simulation::ObjectBas
         /* 0x42A660 (thiscall, two arguments: the object and the id; ret 8; not rebuilt) */
         game::simulation::CBuilding::RemoveIdFromObjects(static_cast<game::simulation::CBuilding *>(static_cast<void *>(obj)), id);
         target->flags = static_cast<decltype(target->flags)>(static_cast<uint32_t>(target->flags) & 0xFFFFFEFFu);
-        static_cast<game::simulation::CMapObjectMgr *>(GAME_VAR(void *, 0x00A32A2C))->Kill(id, 0);
+        static_cast<game::simulation::CMapObjectMgr *>(static_cast<void *>(game::simulation::CMapObjectMgr::Current()))->Kill(id, 0);
         return true;
     }
     if (type == 0x35) {
@@ -296,13 +298,13 @@ bool game::roles::buildings::CDarkTempleRole::Slot19(game::simulation::ObjectBas
         ((void (CC_THISCALL *)(void *, uint32_t))VFUNC(ai, 12))(ai, obj->Player());
         game::simulation::CBuilding::RemoveIdFromObjects(static_cast<game::simulation::CBuilding *>(static_cast<void *>(obj)), id);
         target->flags = static_cast<decltype(target->flags)>(static_cast<uint32_t>(target->flags) & 0xFFFFFEFFu);
-        static_cast<game::simulation::CMapObjectMgr *>(GAME_VAR(void *, 0x00A32A2C))->Kill(id, 0);
+        static_cast<game::simulation::CMapObjectMgr *>(static_cast<void *>(game::simulation::CMapObjectMgr::Current()))->Kill(id, 0);
         return true;
     }
     if (type == 0x34) {
         target->flags = static_cast<decltype(target->flags)>(static_cast<uint32_t>(target->flags) & 0xFFFFFEFFu);
         const uint32_t cell = target->CellIndex();
-        GAME_VAR(uint16_t *, 0x00681E08)[cell] = 0;
+        game::map::Landscape::Get().CellWords()[cell] = 0;
         target->pos = obj->pos;
         uint32_t value = target->id;
         /* util::DwordVector::InsertN (0x42F6E0; the vector object is at +0x1A4, its begin at +0x1A8; ret 0xC; not rebuilt):
@@ -374,7 +376,7 @@ uint32_t game::roles::buildings::CDarkTempleRole::ChooseAndSpendCounter(game::si
         return eax;
 
     /* the tick of the global object at 0xA32A04 (the dword at +0x20), read before the scan as the original does */
-    const uint32_t tick = *reinterpret_cast<const uint32_t *>(static_cast<const uint8_t *>(GAME_VAR(void *, 0x00A32A04)) + 0x20);
+    const uint32_t tick = *reinterpret_cast<const uint32_t *>(static_cast<const uint8_t *>(static_cast<void *>(game::states::game::CStateGame::Current())) + 0x20);
     int32_t timer = 0;
     if (static_cast<int32_t>(tick - static_cast<uint32_t>(field19C)) > 0x1E && counters[1] > 0)
         timer = 1;

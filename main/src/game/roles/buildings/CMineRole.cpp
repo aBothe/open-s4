@@ -21,6 +21,7 @@
 #include "game/CPlayerManager.hpp"
 #include "game/CTextMsgHandler.hpp"
 #include "engine/IEventEngine.hpp"
+#include "game/map/Landscape.hpp"
 
 using game::simulation::ObjectFlags;
 
@@ -263,7 +264,7 @@ void CMineRole::Slot6(game::simulation::ObjectBase *obj)
     }
 
     const auto *const fp = static_cast<const game::buildings::BuildingFootprint *>(tableEntry);
-    const int32_t width = GAME_VAR(int32_t, 0x006829A8);
+    const int32_t width = game::map::Landscape::Get().Size();
     const int32_t cell = static_cast<int32_t>(obj->CellIndex());
     for (int j = 0; j < fp->tradePileCount; ++j) {
         /* the record j at fp + 16 j + 0x3C (see the storage and trading setup: the same layout) */

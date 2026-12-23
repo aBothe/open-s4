@@ -18,6 +18,7 @@
 #include "game/buildings/CBuildingLists.hpp"
 #include "game/info/CResourceCollectorInfo.hpp"
 #include "game/tasks/CEntityEvent.hpp"
+#include "game/map/Landscape.hpp"
 
 using game::simulation::ObjectFlags;
 
@@ -122,8 +123,8 @@ void CFarmBuildingRole::Step(game::simulation::ObjectBase *obj)
         const uint8_t slotByte6 = *reinterpret_cast<const uint8_t *>(pileSlot + 6);
         const int32_t cellY = (field10 >> 16) - offY;
         const int32_t cellX = (field10 & 0xFFFF) - offX;
-        const int32_t cellWidth = GAME_VAR(int32_t, 0x006829A8);
-        const uint8_t *cells = GAME_VAR(uint8_t *, 0x006829A0);
+        const int32_t cellWidth = game::map::Landscape::Get().Size();
+        const uint8_t *cells = game::map::Landscape::Get().Bytes();
         const uint8_t cellByte = cells[(cellWidth * cellY + cellX) * 4 + 1];
         const uint32_t helperResult = ((uint32_t (CC_THISCALL *)(void *, uint32_t, uint32_t, uint32_t))0x0040EE20)(
             reinterpret_cast<void *>(0x00682A38u), slotByte6, static_cast<uint32_t>(pileKind), cellByte);
@@ -155,7 +156,7 @@ void CFarmBuildingRole::Slot6(game::simulation::ObjectBase *obj)
     objectId = 0;
 
     const uint8_t *tbl = footprint;
-    int32_t width = GAME_VAR(int32_t, 0x006829A8);
+    int32_t width = game::map::Landscape::Get().Size();
     int32_t cell = static_cast<int32_t>(obj->CellIndex());
     int32_t x = cell % width;
     int32_t y = cell / width;
