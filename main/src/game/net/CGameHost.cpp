@@ -94,12 +94,12 @@ MsvcString *CGameHost::AddressText(MsvcString *out, unsigned addr)
 /* 0x57BC80 (ret 4): report the result of the game to the game database (BBGC), then forget the connection */
 bool CGameHost::SendGameResult(int value)
 {
-    if (!game::CGameSettings::Current()->m_4a0 || !g_pBBGC)
+    if (!game::CGameSettings::Current()->m_dbGameId || !g_pBBGC)
         return true;
     BBSupportTracePrint(1, "BBGC: Sending game result to database!");
-    int  team = game::CGameSettings::Current()->m_0c8[(signed char)game::CGameSettings::Current()->m_4a5];
+    int  team = game::CGameSettings::Current()->m_dbPlayerId[(signed char)game::CGameSettings::Current()->m_localPlayerIndex];
     char sql[0x400];
-    snprintf_(sql, "{ ? = CALL proc_add_game_result( %d, %d, %d, %d, '' ) }", game::CGameSettings::Current()->m_4a0, team, team, value);
+    snprintf_(sql, "{ ? = CALL proc_add_game_result( %d, %d, %d, %d, '' ) }", game::CGameSettings::Current()->m_dbGameId, team, team, value);
     S4R_Trace(sql); /* bug of the original kept: the statement is the trace's format */
     int  result;
     bool ok = ((bool (CC_STDCALL *)(void *, const char *, int *))VFUNC(g_pBBGC, 3))(g_pBBGC, sql, &result);
@@ -155,7 +155,7 @@ bool CGameHost::DropPlayer(unsigned addr)
 {
     if (NET_IS_LOCAL(engine, addr))
         return false;
-    unsigned count = (unsigned)game::CGameSettings::Current()->m_058;
+    unsigned count = (unsigned)game::CGameSettings::Current()->m_sessionPlayerCount;
     unsigned i     = 0;
     for (; i < count; i++)
         if ((unsigned)game::CGameSettings::Current()->m_address[i] == addr)
@@ -165,16 +165,16 @@ bool CGameHost::DropPlayer(unsigned addr)
     stacks->ResetPlayer((int)i);
     stacks->SetPlayerFlag((int)i, 1);
     game::CGameSettings::Current()->m_playerType[i]  = (g_aiLevel != 0) + 2;
-    game::CGameSettings::Current()->m_1f4[i] = Tick2();
-    if (game::CGameSettings::Current()->m_address[i] == game::CGameSettings::Current()->m_arg2c) {
+    game::CGameSettings::Current()->m_aiSinceTick[i] = Tick2();
+    if (game::CGameSettings::Current()->m_address[i] == game::CGameSettings::Current()->m_hostAddress) {
         S4R_Trace("Gamehost.cpp: Host lost -> replaced!");
-        unsigned n = (unsigned)game::CGameSettings::Current()->m_058;
+        unsigned n = (unsigned)game::CGameSettings::Current()->m_sessionPlayerCount;
         for (unsigned j = 0; j < n; j++) {
             if (game::CGameSettings::Current()->m_playerType[j] != 1)
                 continue;
-            game::CGameSettings::Current()->m_arg2c = game::CGameSettings::Current()->m_address[j];
-            S4R_Trace("GameHost.cpp: Host lost! New Host is %s", NET_ADDRESS_NAME(engine, (unsigned)game::CGameSettings::Current()->m_arg2c));
-            if (NET_IS_LOCAL(engine, (unsigned)game::CGameSettings::Current()->m_arg2c)) {
+            game::CGameSettings::Current()->m_hostAddress = game::CGameSettings::Current()->m_address[j];
+            S4R_Trace("GameHost.cpp: Host lost! New Host is %s", NET_ADDRESS_NAME(engine, (unsigned)game::CGameSettings::Current()->m_hostAddress));
+            if (NET_IS_LOCAL(engine, (unsigned)game::CGameSettings::Current()->m_hostAddress)) {
                 isHost = 1;
                 b09    = 0;
                 S4R_Trace("GameHost.cpp: We are new Host!!!");
@@ -184,7 +184,7 @@ bool CGameHost::DropPlayer(unsigned addr)
     }
     if (g_pBBGC) {
         char sql[0x400];
-        snprintf_(sql, "{ ? = CALL proc_delgame_player( %d, %d, -1, '' ) }", game::CGameSettings::Current()->m_4a0, game::CGameSettings::Current()->m_0c8[i]);
+        snprintf_(sql, "{ ? = CALL proc_delgame_player( %d, %d, -1, '' ) }", game::CGameSettings::Current()->m_dbGameId, game::CGameSettings::Current()->m_dbPlayerId[i]);
         int  result;
         if (!((bool (CC_STDCALL *)(void *, const char *, int *))VFUNC(g_pBBGC, 3))(g_pBBGC, sql, &result))
             BBSupportTracePrintF(1, "BBGC: Error executing of proc_delgame_player!");
@@ -238,7 +238,7 @@ MsvcString *CC_THISCALL S4R_CGameHost_AddressText(CGameHost *self, MsvcString *o
  * the result, and it is returned as it is. */
 int CGameHost::SetStackTimers(uint32_t delay)
 {
-    const int players = game::CGameSettings::Current()->m_058;
+    const int players = game::CGameSettings::Current()->m_sessionPlayerCount;
     return ((int (CC_THISCALL *)(void *, int, uint32_t))0x0057E480)(stacks, players, delay);
 }
 

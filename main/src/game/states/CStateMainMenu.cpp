@@ -220,7 +220,7 @@ static bool StartNetGame(void)
         g_stateListChanged = 1;
     } else {
         uint8_t isHost = *((uint8_t *)net + 4);
-        if (::game::CGameSettings::Current()->m_294) {
+        if (::game::CGameSettings::Current()->m_isSavegame) {
             ((void (CC_THISCALL *)(void *))VFUNC(g_pObj_65D6D0, 1))(g_pObj_65D6D0);
             CGameStateHandler::PushState(STATE_NETGAME_LOBBY, isHost);
         } else {

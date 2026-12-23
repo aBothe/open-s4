@@ -181,7 +181,7 @@ bool CC_CDECL CGameStateHandler::Init()
     if (obj)
         obj = S4R_CNetGame_ctor((game::net::CNetGame *)obj, false);
     game::net::CNetGame::Current() = static_cast<::game::net::CNetGame *>(obj);
-    S4R_CNetGame_Start((game::net::CNetGame *)obj, 1, 1, CGameSettings::Current()->m_058, NULL);
+    S4R_CNetGame_Start((game::net::CNetGame *)obj, 1, 1, CGameSettings::Current()->m_sessionPlayerCount, NULL);
 
     PushState(STATE_GAME, 0);
     g_stateListChanged = 1;

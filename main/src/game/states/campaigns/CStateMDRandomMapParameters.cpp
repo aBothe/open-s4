@@ -239,13 +239,13 @@ void CStateMDRandomMapParameters::RenderPreview(const uint16_t *src, uint16_t *d
 
     /* the players' icons: the scale of the map (160 / map size), then each player (0x4DBE11) */
     float s = PreviewScaleFor(::game::CGameSettings::Current()->m_mapSize);
-    int players = ::game::CGameSettings::Current()->m_058;
+    int players = ::game::CGameSettings::Current()->m_sessionPlayerCount;
     if (players == 0)
         players = ::game::CGameSettings::Current()->m_playerCount;
     for (int player = 0; player < players; player++) {
         ::game::CGameSettings *set = ::game::CGameSettings::Current();
-        int X = PreviewScaledIndex(set->m_110[player], s);
-        int Y = PreviewScaledIndex(set->m_0ec[player], s) + (PREVIEW_SIZE - X) / 2;
+        int X = PreviewScaledIndex(set->m_startY[player], s);
+        int Y = PreviewScaledIndex(set->m_startX[player], s) + (PREVIEW_SIZE - X) / 2;
 
         uintptr_t icon[2] = {0, 0};          /* out[0]: the icon record, out[1]: its palette */
         S4R_GfxGetIconImage(::resources::CGfxManager::Current(), icon, PREVIEW_ICON_BASE + player);

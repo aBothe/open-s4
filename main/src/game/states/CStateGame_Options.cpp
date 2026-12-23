@@ -144,7 +144,7 @@ void CStateGame::FillOptions()
     o->scrollStep        = cfg_ScrollStepValue;
     o->popupAllMsgs      = cfg_PopupAllMsgs != 0;
     o->f148              = 4;
-    o->f150              = ::game::CGameSettings::Current()->m_058;
+    o->f150              = ::game::CGameSettings::Current()->m_sessionPlayerCount;
     o->localPlayer0      = ::game::CPlayerManager::LocalPlayer() - 1;
 
     unsigned filter = (unsigned)cfg_ChatMessageFilter;

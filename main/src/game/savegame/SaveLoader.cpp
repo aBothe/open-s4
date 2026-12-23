@@ -92,7 +92,7 @@ void CC_CDECL S4R_ReadSaveSettings(MsvcString *path, CGameSettings *gs, void *hd
 
     gs->m_4bc = HDR_INT(s, 0x850);
     gs->m_4c0 = HDR_INT(s, 0x854);
-    gs->m_29c.Assign(*path);
+    gs->m_savePath.Assign(*path);
 
     /* the wide name of the save into m_name (kept when it cannot be grown) */
     unsigned nameLen = crt_wcslen((const wchar_t *)(s + 0x24));
@@ -110,8 +110,8 @@ void CC_CDECL S4R_ReadSaveSettings(MsvcString *path, CGameSettings *gs, void *hd
         gs->m_playerType[i] = type;
         gs->m_address[i]    = (type == 1) ? 0x0100007F : 0;
         gs->m_1a0[i]        = (type == 0);
-        gs->m_0ec[i]        = HDR_INT(pl, 0x48);
-        gs->m_110[i]        = HDR_INT(pl, 0x4C);
+        gs->m_startX[i]        = HDR_INT(pl, 0x48);
+        gs->m_startY[i]        = HDR_INT(pl, 0x4C);
         gs->m_slot[i]       = HDR_INT(pl, 0x44);
         gs->m_team[i]       = HDR_U8(pl, 0x50);
 
@@ -156,20 +156,20 @@ void CC_CDECL S4R_ReadSaveSettings(MsvcString *path, CGameSettings *gs, void *hd
     gs->m_mapFile.Assign(map);
     map.Free();
 
-    gs->m_2ac        = (HDR_INT(s, 0x10) != 2);
+    gs->m_isSinglePlayer        = (HDR_INT(s, 0x10) != 2);
     gs->m_298        = HDR_INT(s, 0x848);
     gs->m_27c        = HDR_INT(s, 0x84C);
     gs->m_mapSize    = HDR_INT(s, 0x20);
-    gs->m_4a0        = HDR_INT(s, 0x428);
-    gs->m_arg2c      = 0x0100007F;
-    gs->m_058        = HDR_INT(s, 0x184);
+    gs->m_dbGameId        = HDR_INT(s, 0x428);
+    gs->m_hostAddress      = 0x0100007F;
+    gs->m_sessionPlayerCount        = HDR_INT(s, 0x184);
     gs->m_playerCount = HDR_INT(s, 0x180);
     gs->m_4b1        = (HDR_UNS(s, 4) >> 21) & 1;
     gs->m_4b0        = (HDR_UNS(s, 4) >> 20) & 1;
 
     /* the team count is the highest team number + 1; the default of m_30c is 5 or 1 */
     int maxTeam = 0;
-    for (int i = 0; i < gs->m_058; i++)
+    for (int i = 0; i < gs->m_sessionPlayerCount; i++)
         if (gs->m_team[i] > maxTeam)
             maxTeam = gs->m_team[i];
     gs->m_teamCount = maxTeam + 1;
@@ -178,9 +178,9 @@ void CC_CDECL S4R_ReadSaveSettings(MsvcString *path, CGameSettings *gs, void *hd
 
     if (HDR_U8(s, 0x83C) == 0xFF)
         *(uint8_t *)(s + 0x83C) = 0; /* bug of the original kept: the header is written here */
-    gs->m_4ac = HDR_U8(s, 0x844);
-    if (gs->m_4a5 == 0xFF)
-        gs->m_4a5 = HDR_U8(s, 0x83C);
+    gs->m_usePlayerName2 = HDR_U8(s, 0x844);
+    if (gs->m_localPlayerIndex == 0xFF)
+        gs->m_localPlayerIndex = HDR_U8(s, 0x83C);
     gs->m_4a6 = HDR_U8(s, 0x83D);
     gs->m_4a8 = HDR_INT(s, 0x840);
 
@@ -199,7 +199,7 @@ void CC_CDECL S4R_ReadSaveSettings(MsvcString *path, CGameSettings *gs, void *hd
 
     if (ok) {
         /* the race of each player from the save's data (only when the read worked) */
-        for (int i = 0; i < gs->m_058; i++)
+        for (int i = 0; i < gs->m_sessionPlayerCount; i++)
             gs->m_race[i] = game::CPlayerManager::Info(i + 1).race;
     }
     game::CPlayerManager::ResetFlags();
@@ -284,7 +284,7 @@ bool CC_CDECL S4R_LoadSave(MsvcString name)
         gs = new (gs) CGameSettings;
     game::CGameSettings::Current() = reinterpret_cast<game::CGameSettings *>(gs);
     S4R_ReadSaveSettings(&name, (CGameSettings *)gs, &l.header);
-    game::CGameSettings::Current()->m_294 = 1;
+    game::CGameSettings::Current()->m_isSavegame = 1;
 
     g_briefingSubtitle.Assign(l.header.subtitle);
 
@@ -304,7 +304,7 @@ bool CC_CDECL S4R_LoadSave(MsvcString name)
         g_stateListChanged = 1;
         S4R_PlayGuiSound(0x41B, 0);
     } else {
-        S4R_CNetGame_Start((game::net::CNetGame *)net, 1, 1, game::CGameSettings::Current()->m_058, NULL);
+        S4R_CNetGame_Start((game::net::CNetGame *)net, 1, 1, game::CGameSettings::Current()->m_sessionPlayerCount, NULL);
         CGameStateHandler::PushStateInlined(STATE_GAME, 0);
         g_stateListChanged = 1;
     }

@@ -68,7 +68,7 @@ using msvc6::MsvcWString;
 #define ADDR_STATE_LOAD_TYPE     0x004CBEF0   /* the factory for flag != 0 */
 #define ADDR_STATE_INSERT        0x004C0200   /* list node creation of the queue (thiscall, the list in ECX, ret 8) */
 #define ADDR_STRING_CHARS        0x004C1EB0   /* the wide string copy used by the settings name (cdecl) */
-#define ADDR_NET_ERROR_STATE     0x004F1530   /* the settings flag (thiscall, the settings in ECX) */
+#define ADDR_LOCAL_PLAYER_INDEX     0x004F1530   /* the local player's index, -1 when unknown (thiscall, the settings in ECX) */
 #define ADDR_DIALOG_PROC         0x00548070   /* the screen's dialog procedure (original, not rebuilt yet) */
 #define ADDR_MAIN_SCREEN_PROC    ((uintptr_t)S4R_MainScreenDialogProc)   /* the main menu's screens (ShowMainScreen) */
 #define ADDR_ERROR_DIALOG_PROC   0x0053EF70   /* the dialog of the network error (dialog 20) */
@@ -342,11 +342,11 @@ static bool StartGame(CStateMDRandomMapParameters *self, uint8_t netByte)
 
     game::CGameSettings *set = Settings();
     set->m_teamCount = g_rmTeams;                  /* 0x4DB57C: +0x30 */
-    set->m_058 = g_rmPlayers;                      /* 0x4DB58A: +0x58 */
+    set->m_sessionPlayerCount = g_rmPlayers;                      /* 0x4DB58A: +0x58 */
     set->m_playerCount = g_rmPlayers;              /* 0x4DB598: +0x300 */
     set->m_mapData28 = g_rmMinerals;               /* 0x4DB5AA: +0x28 */
     set->m_30c = g_rmCycle;                        /* 0x4DB5B8: +0x30C */
-    set->m_058 = g_rmPlayers;                      /* 0x4DB5C9 */
+    set->m_sessionPlayerCount = g_rmPlayers;                      /* 0x4DB5C9 */
 
     /* 0x4DB5DD: the name of the screen (GameName) is assigned to the settings' name (std::wstring assign) */
     {
@@ -384,15 +384,15 @@ static bool StartGame(CStateMDRandomMapParameters *self, uint8_t netByte)
     set = Settings();
     set->m_gameMode = (self->m_flag != 0) ? 2 : 1; /* 0x4DB69C: edx = (flag != 0) + 1 */
     set->m_campaign = 1;                           /* 0x4DB6B8 */
-    uint8_t settingsFlag = ((uint8_t (CC_THISCALL *)(game::CGameSettings *))ADDR_NET_ERROR_STATE)(set);   /* 0x4DB6BE */
-    if (Settings()->m_4a5 == 0xFF)                 /* 0x4DB6C9 */
-        Settings()->m_4a5 = settingsFlag;
+    uint8_t localPlayer = ((uint8_t (CC_THISCALL *)(game::CGameSettings *))ADDR_LOCAL_PLAYER_INDEX)(set);   /* 0x4DB6BE */
+    if (Settings()->m_localPlayerIndex == 0xFF)                 /* 0x4DB6C9 */
+        Settings()->m_localPlayerIndex = localPlayer;
     Settings()->m_218 = g_rmFlags;                 /* 0x4DB6E6 */
     Settings()->m_4b1 = g_rmFlagB;                 /* 0x4DB6F7 */
 
     /* 0x4DB700: the team of each player is the remainder by the teams (the division by the teams, kept) */
-    if (Settings()->m_058 > 0) {
-        int players = Settings()->m_058;
+    if (Settings()->m_sessionPlayerCount > 0) {
+        int players = Settings()->m_sessionPlayerCount;
         for (int i = 0; i < players; i++) {
             unsigned team = (unsigned)Settings()->m_team[i];
             Settings()->m_team[i] = (int)(team % (unsigned)Settings()->m_teamCount);
@@ -403,7 +403,7 @@ static bool StartGame(CStateMDRandomMapParameters *self, uint8_t netByte)
         Settings()->m_2c0 = 1;
     }
     if (g_rmCycle == 3) {                          /* 0x4DB74E */
-        int players = Settings()->m_058;
+        int players = Settings()->m_sessionPlayerCount;
         unsigned half = ((unsigned)players >> 1) + ((unsigned)players & 1);
         int teams = Settings()->m_teamCount;
         if (teams > 0) {
@@ -525,13 +525,13 @@ static bool HandleGenerate(CStateMDRandomMapParameters *self)
     for (int i = 0; i < players; i++) {            /* 0x4DBA84 */
         int *src18 = (int *)(info + 0x18);
         int *src3c = (int *)(info + 0x3c);
-        int *dst0ec = (int *)((uint8_t *)Settings() + 0xEC);   /* m_0ec: copied from the record's +0x18 array */
-        int *dst110 = (int *)((uint8_t *)Settings() + 0x110);  /* m_110: copied from the record's +0x3c array */
+        int *dst0ec = Settings()->m_startX;   /* m_startX: copied from the record's +0x18 array */
+        int *dst110 = Settings()->m_startY;  /* m_startY: copied from the record's +0x3c array */
         dst0ec[i] = src18[i];
         dst110[i] = src3c[i];
     }
     Settings()->m_mapSize = *(int *)(info + 0xC);  /* 0x4DBAB6: +0x20 */
-    Settings()->m_058 = players;                   /* 0x4DBABB: +0x58 */
+    Settings()->m_sessionPlayerCount = players;                   /* 0x4DBABB: +0x58 */
 
     self->DrawPreview();                            /* 0x4DBACD: the preview (0x4DBC90) */
 

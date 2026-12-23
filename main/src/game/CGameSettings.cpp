@@ -94,7 +94,7 @@ CGameSettings::CGameSettings()
     m_name.InitEmpty();
     m_mapFile.InitEmpty();
     m_280.InitEmpty();
-    m_29c.InitEmpty();
+    m_savePath.InitEmpty();
     m_playerText.InitEmpty();
     m_2dc.InitEmpty();
     m_2ec.InitEmpty();
@@ -127,7 +127,7 @@ CGameSettings::~CGameSettings()
     m_2ec.Free();
     m_2dc.Free();
     m_playerText.Free();
-    m_29c.Free();
+    m_savePath.Free();
     m_280.Free();
     m_mapFile.Free();
     m_name.Free();
@@ -140,10 +140,10 @@ void CGameSettings::Reset()
     m_name.Assign(GAMETYPE_EMPTY_W, (unsigned)crt_wcslen(GAMETYPE_EMPTY_W));
     m_mapFile.Assign("");
     m_mapSize     = 0;
-    m_2ac         = 1;
-    m_arg2c       = 0;
+    m_isSinglePlayer         = 1;
+    m_hostAddress       = 0;
     m_teamCount   = 0;
-    m_058         = 0;
+    m_sessionPlayerCount         = 0;
     m_218         = 0;
     m_preview     = NULL; /* bug of the original kept: a preview image is not freed (LoadMap leaks it) */
     m_previewW    = 0;
@@ -154,16 +154,16 @@ void CGameSettings::Reset()
     m_315 = m_316 = m_317 = m_318 = 0;
     m_editorMap = m_campaignMap = 0;
     m_setupCount = 0;
-    m_308 = m_309 = 0;
+    m_listAsMultiplayer = m_listAsSinglePlayer = 0;
     m_campaign    = 0;
     m_249         = 1;
     m_254         = 0;
     m_27c         = 0;
-    m_4a0         = -1;
+    m_dbGameId         = -1;
     m_280.Assign("");
     m_gameMode = 1;
-    m_294      = 0;
-    m_29c.Assign("");
+    m_isSavegame      = 0;
+    m_savePath.Assign("");
     m_2b0 = 0;
     m_2bc = 0;
     m_2c0 = -1;
@@ -175,9 +175,9 @@ void CGameSettings::Reset()
         m_playerName[i].Assign(GAMETYPE_EMPTY_W, (unsigned)crt_wcslen(GAMETYPE_EMPTY_W));
         m_team[i]     = 0;
         m_address[i]  = 0;
-        m_0c8[i]      = 0;
-        m_0ec[i]      = 0;
-        m_110[i]      = 0;
+        m_dbPlayerId[i]      = 0;
+        m_startX[i]      = 0;
+        m_startY[i]      = 0;
         m_race[i]     = 5;
         /* fix of bug 80: the original leaves m_158 (the figure index) uninitialised */
         m_158[i]      = 0;
@@ -186,7 +186,7 @@ void CGameSettings::Reset()
         m_1a0[i]      = 1;
         m_1ac[i]      = 0;
         m_1d0[i]      = 0;
-        m_1f4[i]      = -1;
+        m_aiSinceTick[i]      = -1;
         m_playerName2[i].Assign(GAMETYPE_EMPTY_W, (unsigned)crt_wcslen(GAMETYPE_EMPTY_W));
         m_21c[i]      = -1;
     }
@@ -196,10 +196,10 @@ void CGameSettings::Reset()
     m_2d4 = 0;
     m_2d8 = 0;
     m_2da = 0;
-    m_4a5 = 0xFF;
+    m_localPlayerIndex = 0xFF;
     m_4a6 = m_4a7 = 0;
     m_4a8 = 0;
-    m_4ac = m_4ad = m_4ae = m_4af = m_4b0 = m_4b1 = 0;
+    m_usePlayerName2 = m_4ad = m_4ae = m_4af = m_4b0 = m_4b1 = 0;
     m_checksum1 = m_checksum2 = m_4bc = m_4c0 = 0;
 }
 
@@ -237,7 +237,7 @@ msvc6::MsvcString *CGameSettings::GetMapTitle(msvc6::MsvcString *out) const
 
 /* 0x4F02C0 (thiscall, one stack argument: `human`, read as a byte; ret 4; no result). The map checksum test (the object
  * at g_pMapChecksum, slot 1, with the name of the map file, m_mapChecksum and m_mapFileSize) gives a result:
- *   1: m_308 and the free slots 0 and 1 (m_362, random races m_36b) are set; without a human player, the types of players
+ *   1: m_listAsMultiplayer and the free slots 0 and 1 (m_isFreeSlot, random races m_isRandomRace) are set; without a human player, the types of players
  *      0 and 1 become 1;
  *   2: the name of player 1 becomes "Aeneas" (the literal at 0x65D4E4);
  *   other values: nothing. The original has no EH frame (no fs:[0]); its string code is the library's assign. */
@@ -246,11 +246,11 @@ void CGameSettings::ApplyMapCheckResult(int human)
     const int result = ((int(CC_THISCALL *)(void *, const char *, int, int))VFUNC(g_pMapChecksum, 1))(
         g_pMapChecksum, m_mapFile.CStr(), m_mapChecksum, m_mapFileSize);
     if (result == 1) {
-        m_308 = 1;
-        m_362[0] = 1;
-        m_362[1] = 1;
-        m_36b[0] = 1;
-        m_36b[1] = 1;
+        m_listAsMultiplayer = 1;
+        m_isFreeSlot[0] = 1;
+        m_isFreeSlot[1] = 1;
+        m_isRandomRace[0] = 1;
+        m_isRandomRace[1] = 1;
         if (!(uint8_t)human) {
             m_playerType[0] = 1;
             m_playerType[1] = 1;
@@ -260,10 +260,10 @@ void CGameSettings::ApplyMapCheckResult(int human)
     }
 }
 
-/* 0x4EFF60: only while m_4ac is set */
+/* 0x4EFF60: only while m_usePlayerName2 is set */
 void CGameSettings::SetPlayerName2(int player, const msvc6::MsvcWString &name)
 {
-    if (m_4ac)
+    if (m_usePlayerName2)
         m_playerName2[player].Assign(name);
 }
 
@@ -378,21 +378,21 @@ static void ReadDescription(char *desc, char *tips)
 }
 
 /* 0x4EE590: fill the settings from a map or a savegame.
- *   human:      the game has a human player (m_2ac); with it the other players of a savegame / free slots
+ *   human:      the game has a human player (m_isSinglePlayer); with it the other players of a savegame / free slots
  *               of a map are computers of `aiType`
- *   arg2c:      stored in m_arg2c
+ *   hostAddress:      stored in m_hostAddress
  *   preview:    open the map with its preview, and copy the preview image
  *   checksums:  keep the data checksums of the map
  *   setup:      the player setup of the map; 0 also frees an old preview
  *   aiType:     -1, or 0 / other for computer type 2 / 3
  *   mode:       8 (or map flag 0x80): no game type 5
  *   twoPlayers, notTwo: twoPlayers && !notTwo makes it a game of players 0 and 1 in teams 0 and 1 */
-bool CGameSettings::LoadMap(msvc6::MsvcString name, int human, int arg2c, int preview, int checksums, int setup, int aiType,
+bool CGameSettings::LoadMap(msvc6::MsvcString name, int human, int hostAddress, int preview, int checksums, int setup, int aiType,
                             int mode, int twoPlayers, int notTwo)
 {
     Reset();
-    m_2ac   = (uint8_t)human;
-    m_arg2c = arg2c;
+    m_isSinglePlayer   = (uint8_t)human;
+    m_hostAddress = hostAddress;
     if (aiType != -1)
         aiType = (aiType != 0) + 2;
     int mapType = 0, flags = 0; /* MA_GetMapData's second and third value */
@@ -446,11 +446,11 @@ bool CGameSettings::LoadMap(msvc6::MsvcString name, int human, int arg2c, int pr
         for (int i = 0; i < m_playerCount; i++) {
             m_isComputerSlot[i] = 0;
             m_race[i]           = 5;
-            m_0ec[i]            = *(int *)(hdr + 0x18 + 4 * i);
-            m_110[i]            = *(int *)(hdr + 0x3C + 4 * i);
+            m_startX[i]            = *(int *)(hdr + 0x18 + 4 * i);
+            m_startY[i]            = *(int *)(hdr + 0x3C + 4 * i);
             m_team[i]           = i;
-            m_362[i]            = 1;
-            m_36b[i]            = 1;
+            m_isFreeSlot[i]            = 1;
+            m_isRandomRace[i]            = 1;
             if (i == 0 || !(uint8_t)human)
                 m_playerType[i] = 1;
             else
@@ -462,9 +462,9 @@ bool CGameSettings::LoadMap(msvc6::MsvcString name, int human, int arg2c, int pr
                 ai.Free();
             }
         }
-        m_309       = 1;
+        m_listAsSinglePlayer       = 1;
         m_teamCount = m_playerCount;
-        m_308       = 1;
+        m_listAsMultiplayer       = 1;
         m_mapFileSize = 0;
     } else {
         /* a map */
@@ -545,7 +545,7 @@ bool CGameSettings::LoadMap(msvc6::MsvcString name, int human, int arg2c, int pr
         for (int i = 0; i < m_playerCount; i++) {
             wchar_t *pname = NULL, *ptext = NULL;
             int      type = 0, unused = 0, team = 0;
-            MA_GetPlayerData(i + 1, setup, &m_race[i], &m_0ec[i], &m_110[i], &pname, &ptext, &type, &unused, &team);
+            MA_GetPlayerData(i + 1, setup, &m_race[i], &m_startX[i], &m_startY[i], &pname, &ptext, &type, &unused, &team);
             if (team < 0 || team > 8)
                 team = 0;
             m_team[i] = team;
@@ -559,7 +559,7 @@ bool CGameSettings::LoadMap(msvc6::MsvcString name, int human, int arg2c, int pr
             m_isComputerSlot[i] = type == 2;
             if (type == 0) { /* free */
                 humans++;
-                m_362[i]        = 1;
+                m_isFreeSlot[i]        = 1;
                 m_playerType[i] = 1;
                 if ((uint8_t)human)
                     m_playerType[i] = aiType == -1 ? 2 : aiType;
@@ -569,7 +569,7 @@ bool CGameSettings::LoadMap(msvc6::MsvcString name, int human, int arg2c, int pr
                         openSlots = true;
                     humans++;
                 }
-                m_362[i] = 0;
+                m_isFreeSlot[i] = 0;
                 if (type == 2)
                     m_playerType[i] = aiType == -1 ? 2 : aiType;
                 else
@@ -584,10 +584,10 @@ bool CGameSettings::LoadMap(msvc6::MsvcString name, int human, int arg2c, int pr
             if (m_team[i] > maxTeam)
                 maxTeam = m_team[i];
             if (m_race[i] == 0xFF) {
-                m_36b[i]  = 1;
+                m_isRandomRace[i]  = 1;
                 m_race[i] = 5;
             } else {
-                m_36b[i] = 0;
+                m_isRandomRace[i] = 0;
             }
             if (m_campaignMap)
                 m_1a0[i] = 0;
@@ -595,9 +595,9 @@ bool CGameSettings::LoadMap(msvc6::MsvcString name, int human, int arg2c, int pr
             ole_SysFreeString(pname);
         }
         if (m_playerCount == 1 || (m_317 && m_318) || !openSlots)
-            m_309 = 1;
+            m_listAsSinglePlayer = 1;
         if (humans >= 2)
-            m_308 = 1;
+            m_listAsMultiplayer = 1;
         m_teamCount = maxTeam + 1;
         for (int i = 0; i < m_playerCount; i++)
             if (m_team[i] < 9)
@@ -649,7 +649,7 @@ bool CGameSettings::LoadMap(msvc6::MsvcString name, int human, int arg2c, int pr
 
     for (int i = 0; i < m_playerCount; i++)
         m_slot[i] = i;
-    if (m_teamCount == 1 || (m_318 && m_317 && !m_campaignMap && m_2ac))
+    if (m_teamCount == 1 || (m_318 && m_317 && !m_campaignMap && m_isSinglePlayer))
         m_312 = 1;
     if (!m_313 && m_312 && !m_314) {
         if (mode == 8 || (flags & map::MAP_FLAG_80)) {
@@ -737,10 +737,10 @@ bool CC_THISCALL S4R_CGameSettings_CheckMap(CGameSettings *self, const msvc6::Ms
 {
     return self->CheckMap(*name, checksum);
 }
-bool CC_THISCALL S4R_CGameSettings_LoadMap(CGameSettings *self, msvc6::MsvcString name, int human, int arg2c, int preview,
+bool CC_THISCALL S4R_CGameSettings_LoadMap(CGameSettings *self, msvc6::MsvcString name, int human, int hostAddress, int preview,
                                            int checksums, int setup, int aiType, int mode, int twoPlayers, int notTwo)
 {
-    return self->LoadMap(name, human, arg2c, preview, checksums, setup, aiType, mode, twoPlayers, notTwo);
+    return self->LoadMap(name, human, hostAddress, preview, checksums, setup, aiType, mode, twoPlayers, notTwo);
 }
 int CC_THISCALL S4R_CGameSettings_CountHumans(CGameSettings *self) { return self->CountHumans(); }
 msvc6::MsvcString *CC_THISCALL S4R_CGameSettings_GetMapTitle(CGameSettings *self, msvc6::MsvcString *out) { return self->GetMapTitle(out); }

@@ -125,7 +125,7 @@ void CC_CDECL CStateLobbyGameSettings::RedrawStep()
 void CC_CDECL CStateLobbyGameSettings::CodeStep()
 {
     const ::game::CGameSettings *settings = ::game::CGameSettings::Current();
-    if (settings->m_gameMode == 2 && settings->m_294 != 0) {
+    if (settings->m_gameMode == 2 && settings->m_isSavegame != 0) {
         g_gsCodeFlag = 1;
         return;
     }
@@ -150,10 +150,10 @@ int CStateLobbyGameSettings::FillRecord(Record *rec, const msvc6::MsvcString *na
     rec->m_text34.Assign("Conflict Mode");
     rec->m_0a9 = 1;
     rec->m_0a8 = 0;
-    rec->m_0ab = settings->m_294;
-    rec->m_05b = (settings->m_2ac == 0);
+    rec->m_0ab = settings->m_isSavegame;
+    rec->m_05b = (settings->m_isSinglePlayer == 0);
     rec->m_059 = (settings->m_317 == 0);
-    rec->m_050 = settings->m_058;
+    rec->m_050 = settings->m_sessionPlayerCount;
     void **vt = *(void ***)this;
     return ((int (CC_THISCALL *)(void *, int))vt[3])(this, 0);
 }

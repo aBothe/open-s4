@@ -139,7 +139,7 @@ static void OnGameResult(CStateGame *self, const CEvn_Event *ev)
     int value = 0, team = *(int *)(me + 0x58) - 1;
     for (int i = 0; i < ::game::CPlayerManager::NumPlayers(); i++) {
         if (::game::CGameSettings::Current()->m_team[i] == team) {
-            value = ::game::CGameSettings::Current()->m_0c8[i];
+            value = ::game::CGameSettings::Current()->m_dbPlayerId[i];
             break;
         }
     }
@@ -942,7 +942,7 @@ static void OnChatReceived(const CEvn_Event *ev)
    address is not local is dropped */
 static void OnPlayerAddress(const CEvn_Event *ev)
 {
-    int *known = ::game::CGameSettings::Current()->m_1f4 + ev->wParam;
+    int *known = ::game::CGameSettings::Current()->m_aiSinceTick + ev->wParam;
     if (*known == -1) {
         *known = (int)ev->lParam;
         return;
