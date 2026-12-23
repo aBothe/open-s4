@@ -91,6 +91,24 @@ public:
 
     /* 0x474680 (vtable slot 4; thiscall, two stack arguments, ret 8): the address of the entry's +0x6C */
     uint8_t *AddressAt6C(uint32_t a, uint32_t b);
+
+    /* the group manager object at 0x733B00 (it gets its vtable 0x5CC298 at 0x475048) */
+    static CGroupMgr &Instance() { return *reinterpret_cast<CGroupMgr *>(0x00733B00); }
+
+    /* 0x4749F0 (thiscall on the manager, ecx; three stack arguments (exchange, flag, unused); ret 0xC; no result: the callers do
+     * not read eax, see CGroupMgr.cpp). The exchange, cast to CGroupSideBarInfo (__RTDynamicCast), gets Reset (slot 0) and then
+     * 0x19 at +4 when it is one.
+     * For the groups b = 1..10 of the local player (the entries 11 * player + b), the group's first object decides the state written
+     * to the info's dword at +8 + 4 * (b - 1): the object's class (FlagClass, the low nibble of its flags) 2..6 gives 1, 7 gives 2,
+     * 10 or 11 gives 3; classes 8 and 9 and the others leave it alone, and so does an empty entry (count not positive) or a missing
+     * object. Then the event 0x25E (flag set) or 0x25F goes to the event engine with the info as lParam. */
+    void FillGroupSideBar(void *exchange, uint8_t flag, uint32_t unused);
+
+    /* 0x474B50 (three stack arguments, ret 0xC; the ecx is not read, so static; no result read by the callers): the exchange, cast
+     * to CMagicSpellSideBarInfo (__RTDynamicCast), gets Reset, then its eight entries (the entry i: the index i, 0x4B7540 (player, i,
+     * 0), 0x4B7310 (player, i) and 100 * second / 0x4B72F0 (player) when the divisor is positive, else 0), then the dword at +4 = 0x1A.
+     * Then the event 0x25E (flag set) or 0x25F goes to the event engine with the info as lParam. */
+    static void FillMagicSpellSideBar(void *exchange, uint8_t flag, uint32_t unused);
 };
 
 int32_t CC_THISCALL S4R_CGroupMgr_ValueAt68(CGroupMgr *self, uint32_t a, uint32_t b);
@@ -105,5 +123,8 @@ void CC_STDCALL S4R_CGroupMgr_Load(CGroupMgr *group, io::stream::CMemStream *ar)
 void CC_STDCALL S4R_CGroupMgr_Save(CGroupMgr *group, io::stream::CMemStream *ar);
 /* the hook entry for 0x474C70 (vtable slot 10: stdcall shape, the object in ecx is ignored; ret 0x14) */
 void CC_STDCALL S4R_CGroupMgr_DispatchTasks(int32_t count, const uint16_t *ids, uint32_t x, uint32_t y, uint32_t flags);
+/* the hook entries for 0x4749F0 (thiscall on 0x733B00) and 0x474B50 (three stack arguments; ecx not read) */
+void CC_THISCALL S4R_CGroupMgr_FillGroupSideBar(CGroupMgr *self, void *exchange, uint32_t flag, uint32_t unused);
+void CC_STDCALL S4R_CGroupMgr_FillMagicSpellSideBar(void *exchange, uint32_t flag, uint32_t unused);
 
 #endif

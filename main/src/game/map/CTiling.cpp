@@ -2036,6 +2036,45 @@ uint32_t game::map::CTiling::FloodEcoSectorCells(uint32_t seed)
     return cells;
 }
 
+/* 0x521030 (cdecl, one stack argument: the seed record; ret 0): a flood over the link lists from the seed. The seed's flags masked
+ * with 0x3C000000 are its class; a linked record joins the queue when its flags share a bit of the class (no sector test here).
+ * A dequeued record whose bit in kVisitBits is set is skipped; otherwise the bit is set and its linked records are queued. The
+ * queue holds 0x8000 entries and has no bound check, as the original. */
+void game::map::CTiling::FloodFlagClass(uint32_t seed)
+{
+    static const uint32_t kClassMask = 0x3C000000u;
+    uint32_t queue[0x8000];
+    uint32_t head = 0;
+    uint32_t tail = 1;
+    queue[0] = seed;
+    const uint32_t classBits = TileRecord::At(seed).Flags() & kClassMask;
+    while (head != tail) {
+        const uint32_t tile = queue[head];
+        head += 1;
+        uint32_t &visitWord = GAME_VAR(uint32_t, kVisitBits + 4u * static_cast<uintptr_t>(tile >> 5));
+        const uint32_t bit = 1u << (tile & 31u);
+        if ((visitWord & bit) != 0)
+            continue;
+        visitWord |= bit;
+        const uint8_t *const links = reinterpret_cast<const uint8_t *>(TileRecord::At(tile).Words());
+        const uint32_t count = links[0];
+        for (uint32_t i = 0; i < count; ++i) {
+            const uint32_t linked = *reinterpret_cast<const uint16_t *>(links + 4 + 2 * i);
+            if ((TileRecord::At(linked).Flags() & classBits) != 0) {
+                queue[tail] = linked;
+                tail += 1;
+            }
+        }
+    }
+}
+
+/* 0x521030 hook (cdecl, one stack argument; ret 0) */
+void CC_CDECL S4R_CTiling_FloodFlagClass(uint32_t seed)
+{
+    game::map::CTiling::FloodFlagClass(seed);
+    S4R_NO_TAIL_JUMP();
+}
+
 uint32_t CC_CDECL S4R_CTiling_FloodEcoSectorCells(uint32_t seed)
 {
     const uint32_t r = game::map::CTiling::FloodEcoSectorCells(seed);
@@ -2420,8 +2459,7 @@ void game::map::CTiling::SplitRecordRuns()
     const uint32_t first = static_cast<uint32_t>(a[1]);
     __builtin_memset(reinterpret_cast<void *>(static_cast<uintptr_t>(kVisitBits)), 0, 0x400u * 4u);
     const uint32_t firstSector = TileRecord::At(first).Sector();
-    /* 0x521030 (cdecl, one stack argument: the seed record; ret 0; not rebuilt): a flood from the first kept record */
-    ((void(CC_CDECL *)(uint32_t))0x00521030u)(first);
+    FloodFlagClass(first);
 
     for (int32_t k = 1; k <= kept; ++k) {
         const uint32_t r = static_cast<uint32_t>(a[k]);

@@ -199,6 +199,27 @@ void CC_CDECL __attribute__((noinline)) S4R_SaveGameSettings()
 /* 0x4E8490 - ReadSettings                                                   */
 /* ------------------------------------------------------------------------ */
 
+/* 0x4BDAE0 (cdecl, one argument: the result; ret 0; returns the result). The copy of g_playerNameW as the original builds it
+   inline: the allocator byte, then the buffer, length and capacity cleared, then assign(name, 0, npos) (MSVCP60). The original's
+   branch for out == &g_playerNameW is left to the library's assign: no caller passes the global. */
+MsvcWString *CC_CDECL CConfigManager::CopyPlayerName(MsvcWString *out)
+{
+    const MsvcWString *name = g_playerNameW;
+    out->allocator          = name->allocator;
+    out->ptr                = NULL;
+    out->len                = 0;
+    out->res                = 0;
+    MSVCP60_WAssignStr(out, name, 0, MSVCP60_Wnpos);
+    return out;
+}
+
+MsvcWString *CC_CDECL S4R_CConfigManager_CopyPlayerName(MsvcWString *out)
+{
+    MsvcWString *result = CConfigManager::CopyPlayerName(out);
+    S4R_NO_TAIL_JUMP();
+    return result;
+}
+
 /* 0x4E90A0 - the player name (by value; destroyed here, as the callee does in VC6) */
 void CC_CDECL S4R_SetPlayerName(MsvcWString name)
 {

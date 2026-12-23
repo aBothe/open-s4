@@ -78,7 +78,7 @@ uint32_t CAIAgentDarkTribeShamans::Tick(uint32_t time, uint32_t arg2)
                 node->flags = node->flags & ~AI_DT_SHAMANS_FLAG_WAIT;
                 game::map::CellCoord at = {0, 0};
                 if (S4R_CAITaskForce_FirstMemberPosition(node, &at.x, reinterpret_cast<int32_t *>(&at.y))) {
-                    if (FUN_00511B50_Assign(owner, &at.x, &at.y, 15, 120)) {
+                    if (owner->FindAssignPosition(&at.x, &at.y, 15, 120)) {
                         uint32_t packed = static_cast<uint32_t>(static_cast<int>(at.Packed()));
                         AI_NODE_ORDER(node, 1, packed, 0);
                     }

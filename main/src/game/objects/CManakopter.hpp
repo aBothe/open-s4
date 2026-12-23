@@ -56,7 +56,7 @@ public:
     void Dump(msvc6::OStream &stream);
 
     /* 0x46F6C0 (thiscall, four stack arguments: id, lo, hi, owner; ret 0x10; returns this): the constructor of a manakopter in a block
-       from operator new (FlyingEntityBuckets::Spawn, kind 1). The base constructor 0x46E880 (IFlyingEntity, not rebuilt) runs first
+       from operator new (FlyingEntityBuckets::Spawn, kind 1). The base constructor 0x46E880 (IFlyingEntity::ConstructBase, rebuilt) runs first
        with (id, 0x6E, lo, hi); then the list fields, the vtable, the owner nibble, the event sender's slots 20, 20, 21, 21 and 14, the
        fields 0x78..0x88, the type, the health (the global 0x732C78 capped at 250), the flags, the position (hi << 16) + lo, the sound
        handles -1, then ObjectBase's 0x472A70 (RegisterIfFlag25) and 0x470C70 (RegisterForLogicUpdate, 10). The EH frame of the original

@@ -13,6 +13,10 @@
 #include "game/buildings/CBuildingLists.hpp"
 #include "game/map/HexDistance.hpp"
 #include "game/objects/CBuilding.hpp"
+#include "game/objects/CDecoObject.hpp"
+#include "game/objects/DecoKind.hpp"
+#include "game/simulation/CDecoObjects.hpp"
+#include "game/simulation/CLogic.hpp"
 #include "game/roles/GoalTable.hpp"
 #include "game/simulation/CObjectList.hpp"
 #include "game/tasks/CEntityEvent.hpp"
@@ -304,12 +308,75 @@ uint32_t CDarkTribe::Slot2(uint32_t id)
     return ((uint32_t(CC_THISCALL *)(CDarkTribe *, uint32_t, uint32_t))vtbl[1])(this, id, 0);
 }
 
+/* 0x0048F670 (thiscall on no object: ecx is overwritten before any read, so the member is static; four arguments: the id, x, y
+   and flag; ret 0x10; no result: the eax at its exits is not read, SetDarkLandCell overwrites it). The object of the id (the
+   object table 0x738A4C) must be a deco object (kind 0x20) whose type (+0x0C) is not DecoKind::Shadowherb (0xD8). Its virtual
+   slot 10 (CDecoObject::ReturnOne, always 1) gives the value t. The table key k is LookupTableKeyFirst(type) when the flag's low
+   byte is nonzero, else LookupTableKeySecond(type) (both cdecl, kept original). When k is positive and the cell test
+   CDecoObjects::TestKindCells(x, y, k, 0, 0) holds, CDecoObjects::MarkCell(x, y, k, t, 1) runs; otherwise the event sender
+   (CLogic::Current() + 0x24, its virtual slot 4) gets (0x40, 0x45, x, y, 0, 0, 0). Then the cell's flag bit 0x04 gets the
+   flag's low byte (set when nonzero) unless it has that value already, and the engine's SetDarkLand runs (stdcall, the engine
+   first, then x, y and the flag). The helper 0x4105E0 (thiscall on the deco manager, three arguments x, y, 0; ret 0xC; not
+   rebuilt) runs before the cell test. */
+void CDarkTribe::SetDarkLandFromDeco(uint32_t id, uint32_t x, uint32_t y, uint32_t flag)
+{
+    ObjectBase *obj = CObjectList::Instance()[id];
+    if (obj == nullptr || obj->kind != ObjectKind::DecoObject) {
+        return;
+    }
+    const uint16_t type = obj->type;
+    if (type == static_cast<uint16_t>(game::simulation::DecoKind::Shadowherb)) {
+        return;
+    }
+    /* virtual slot 10 of the object (thiscall, no arguments) */
+    const uint32_t t = reinterpret_cast<uint32_t (CC_THISCALL *)(void *)>(VFUNC(obj, 10))(obj);
+    const uint8_t want = static_cast<uint8_t>(flag);
+    const int32_t k = (want != 0)
+        ? game::simulation::CDecoObject::LookupTableKeyFirst(static_cast<int32_t>(type))
+        : game::simulation::CDecoObject::LookupTableKeySecond(static_cast<int32_t>(type));
+
+    game::simulation::CDecoObjects &decos = game::simulation::CDecoObjects::Instance();
+    /* 0x004105E0 (thiscall on the deco manager 0x682A38, three arguments x, y and 0; ret 0xC; not rebuilt) */
+    ((void (CC_THISCALL *)(void *, uint32_t, uint32_t, uint32_t))0x004105E0)(&decos, x, y, 0u);
+    if (k > 0 && decos.TestKindCells(static_cast<int32_t>(x), static_cast<int32_t>(y), static_cast<uint32_t>(k), 0u, 0u)) {
+        decos.MarkCell(static_cast<int32_t>(x), static_cast<int32_t>(y), k, static_cast<int32_t>(t), 1);
+    } else {
+        /* the event sender: CLogic::Current() + 0x24, virtual slot 4 with (0x40, 0x45, x, y, 0, 0, 0) */
+        void *sender = *reinterpret_cast<void **>(reinterpret_cast<uint8_t *>(game::simulation::CLogic::Current()) + 0x24);
+        using SlotFourFn = void (CC_THISCALL *)(void *, int, int, int, int, int, int, int);
+        reinterpret_cast<SlotFourFn>(VFUNC(sender, 4))(sender, 0x40, 0x45, static_cast<int>(x), static_cast<int>(y), 0, 0, 0);
+    }
+
+    /* the cell's flag bit 0x04 (the cell index is y * W + x, W at 0x6829A8; the flag bytes at 0x681CF0) */
+    const uint32_t width = static_cast<uint32_t>(game::map::Landscape::Get().Size());
+    uint8_t *flagBytes = GAME_VAR(uint8_t *, 0x00681CF0u);
+    uint8_t *cellFlag = &flagBytes[width * y + x];
+    const uint8_t bit2 = static_cast<uint8_t>((*cellFlag >> 2) & 1u);
+    if (bit2 == want) {
+        return;
+    }
+    *cellFlag = (want != 0) ? static_cast<uint8_t>(*cellFlag | 0x04u) : static_cast<uint8_t>(*cellFlag & 0xFBu);
+
+    /* the engine: IGfxEngine::SetDarkLand (stdcall, the engine first); the IAT slot at 0x5C1220 */
+    using SetDarkLandFn = void (CC_STDCALL *)(void *, int32_t, int32_t, uint32_t);
+    const SetDarkLandFn setDarkLand = reinterpret_cast<SetDarkLandFn>(*reinterpret_cast<void *const *>(0x005C1220u));
+    setDarkLand(GAME_VAR(void *, 0x00A32A08u), static_cast<int32_t>(x), static_cast<int32_t>(y), flag);
+}
+
+/* 0x0048F670 (thiscall; four arguments: the id, x, y and flag; ret 0x10; static: the original never reads ecx) */
+void CC_THISCALL S4R_CDarkTribe_SetDarkLandFromDeco(CDarkTribe *self, uint32_t id, uint32_t x, uint32_t y, uint32_t flag)
+{
+    (void)self;
+    CDarkTribe::SetDarkLandFromDeco(id, x, y, flag);
+    S4R_NO_TAIL_JUMP();
+}
+
 /* 0x0048F500 (thiscall, four arguments x, y, flag and extra; ret 0x10; not virtual). The cell index is y * W + x (W at 0x6829A8).
    The cell's flag byte (0x681CF0) gets bit 0x04 set when the flag's low byte is nonzero, else cleared, unless bit 0x04 already
    has that value: then the result is (x & ~0xFF) | the old byte (the original's al at the exit) and nothing else runs. Otherwise
    the engine's SetDarkLand (the IAT entry at 0x5C1220, stdcall with the engine at 0xA32A08 as the first argument, then x, y and
    the flag) runs, and the cell's word (0x6829A4) decides:
-   - a nonzero word: 0x48F670 (thiscall, the word, x, y, flag; ret 0x10; not rebuilt);
+   - a nonzero word: 0x48F670 (SetDarkLandFromDeco, the word, x, y, flag; ret 0x10);
    - a zero word: bit 6 of the cell's flag byte (the new one) gives bit6Clear. Slot7 (virtual slot 7 of this, 0x48F9A0, thiscall
      with the cell and the flag) must be true, else the function goes to the tail. With bit6Clear zero, 0x410740 (stdcall, ret
      0x14, not rebuilt: x, y, kind 3, the out pointers for x2 and y2; it returns the found object id or 0 and writes both outs
@@ -338,8 +405,7 @@ uint32_t CDarkTribe::SetDarkLandCell(uint32_t x, uint32_t y, uint32_t flag, uint
 
     const uint16_t word = GAME_VAR(uint16_t *, 0x006829A4u)[cell];
     if (word != 0) {
-        /* 0x0048F670 (thiscall, four arguments: the word, x, y, flag; ret 0x10; not rebuilt) */
-        ((void (CC_THISCALL *)(CDarkTribe *, uint32_t, uint32_t, uint32_t, uint32_t))0x0048F670)(this, word, x, y, flag);
+        SetDarkLandFromDeco(word, x, y, flag);
     } else {
         const uint8_t bit6Clear = static_cast<uint8_t>((~flagBytes[cell] >> 6) & 1);
         const uint32_t mask4 = (want != 0) ? 4u : 0u;
@@ -355,8 +421,7 @@ uint32_t CDarkTribe::SetDarkLandCell(uint32_t x, uint32_t y, uint32_t flag, uint
                     const uint32_t width2 = static_cast<uint32_t>(game::map::Landscape::Get().Size());
                     const uint32_t bit2 = GAME_VAR(uint8_t *, 0x00681CF0u)[width2 * static_cast<uint32_t>(y2) + static_cast<uint32_t>(x2)] & 4u;
                     if (bit2 != mask4) {
-                        ((void (CC_THISCALL *)(CDarkTribe *, uint32_t, uint32_t, uint32_t, uint32_t))0x0048F670)(
-                            this, id, static_cast<uint32_t>(x2), static_cast<uint32_t>(y2), flag);
+                        SetDarkLandFromDeco(id, static_cast<uint32_t>(x2), static_cast<uint32_t>(y2), flag);
                     }
                 }
             } else if (want == 0) {

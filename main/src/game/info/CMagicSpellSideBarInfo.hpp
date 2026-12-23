@@ -21,12 +21,24 @@ public:
     /* The constructor (0x004a9330): clears the first data dword and stores the vtable at +0. */
     void Construct();
 
-    uint32_t field04;  /* +0x4: cleared by the constructor; no reader of this dword was found */
-    uint8_t bytes08[0x80];  /* +0x8: not named, no reader of these bytes was found */
+    /* one of the eight entries that 0x474B50 fills (the entry i of the walk of the local player's groups): the index i, the first
+       value (0x4B7540 (player, i, 0)), the second value (0x4B7310 (player, i)) and the quotient 100 * second / third (0x4B72F0 (player)
+       is the divisor, the quotient is 0 when it is not positive) */
+    struct Entry {
+        uint32_t index;     /* +0x0 */
+        uint32_t first;     /* +0x4 */
+        int32_t  quotient;  /* +0x8 */
+        uint32_t second;    /* +0xC */
+    };
+
+    uint32_t field04;  /* +0x4: cleared by the constructor; set to 0x1A by 0x474B50 */
+    Entry    entries[8];  /* +0x8: filled by 0x474B50 (CGroupMgr::FillMagicSpellSideBar) */
 };
 
 static_assert(sizeof(CMagicSpellSideBarInfo) == CMagicSpellSideBarInfo::kSize, "CMagicSpellSideBarInfo: size");
 static_assert(offsetof(CMagicSpellSideBarInfo, field04) == 0x4, "CMagicSpellSideBarInfo::field04");
+static_assert(offsetof(CMagicSpellSideBarInfo, entries) == 0x8, "CMagicSpellSideBarInfo::entries");
+static_assert(sizeof(CMagicSpellSideBarInfo::Entry) == 0x10, "CMagicSpellSideBarInfo::Entry");
 
 } /* namespace game::info */
 

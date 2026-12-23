@@ -17,7 +17,7 @@ public:
     uintptr_t vtable;
 
     /* 0x4F1640 (thiscall, one argument: the parameter block (0x2E dwords, copied to +0x0C); ret 4; returns this): the constructor
-       of the object in the memory the caller allocated. Sets the vtable, calls 0x40EAC0 on the deco object table (not rebuilt),
+       of the object in the memory the caller allocated. Sets the vtable, calls 0x40EAC0 (CDecoObjects::EnsureObjectInfoLoaded) on the deco object table,
        clears flag04 and count08, runs ResetSubBlock, copies the parameters, clears the cell arrays, clamps dim14 to 0x40 .. 0x400
        and clears its low six bits, and clamps field2C to 1 .. 9. The listing has no EH frame. */
     CMapGeneratorHost *Construct(const void *params);

@@ -68,7 +68,6 @@ using msvc6::MsvcWString;
 #define ADDR_STATE_LOAD_TYPE     0x004CBEF0   /* the factory for flag != 0 */
 #define ADDR_STATE_INSERT        0x004C0200   /* list node creation of the queue (thiscall, the list in ECX, ret 8) */
 #define ADDR_STRING_CHARS        0x004C1EB0   /* the wide string copy used by the settings name (cdecl) */
-#define ADDR_LOCAL_PLAYER_INDEX     0x004F1530   /* the local player's index, -1 when unknown (thiscall, the settings in ECX) */
 #define ADDR_DIALOG_PROC         0x00548070   /* the screen's dialog procedure (original, not rebuilt yet) */
 #define ADDR_MAIN_SCREEN_PROC    ((uintptr_t)S4R_MainScreenDialogProc)   /* the main menu's screens (ShowMainScreen) */
 #define ADDR_ERROR_DIALOG_PROC   0x0053EF70   /* the dialog of the network error (dialog 20) */
@@ -384,7 +383,7 @@ static bool StartGame(CStateMDRandomMapParameters *self, uint8_t netByte)
     set = Settings();
     set->m_gameMode = (self->m_flag != 0) ? 2 : 1; /* 0x4DB69C: edx = (flag != 0) + 1 */
     set->m_campaign = 1;                           /* 0x4DB6B8 */
-    uint8_t localPlayer = ((uint8_t (CC_THISCALL *)(game::CGameSettings *))ADDR_LOCAL_PLAYER_INDEX)(set);   /* 0x4DB6BE */
+    uint8_t localPlayer = (uint8_t)game::CGameSettings::FindLocalPlayerIndex();   /* 0x4DB6BE: the index from 0x4F1530 */
     if (Settings()->m_localPlayerIndex == 0xFF)                 /* 0x4DB6C9 */
         Settings()->m_localPlayerIndex = localPlayer;
     Settings()->m_218 = g_rmFlags;                 /* 0x4DB6E6 */

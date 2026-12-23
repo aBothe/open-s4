@@ -34,7 +34,13 @@
 #include "game/map/MapFlag.hpp"
 using io::CFile;
 #include "game/CGameSettings.hpp"
+#include "game/CTextMsgHandler.hpp"
+#include "game/net/CNetGame.hpp"
+#include "game/net/CGameHost.hpp"
 using game::CGameSettings;
+
+/* the state flag read by StateCode (0x4CF410); not decoded further */
+#define g_stateCodeFlag GAME_VAR(uint8_t, 0x007B76C3)
 
 #define GAMETYPE_EMPTY_W ((const wchar_t *)0x007B76D0) /* L"" */
 
@@ -74,8 +80,6 @@ typedef void *(CC_THISCALL *SaveDataProc)(void *);
 #define g_pMapChecksum          GAME_VAR(void *, 0x0065D550)
 #define MapChecksum(a, b, c, d, e) \
     ((int (CC_THISCALL *)(void *, int, int, int, int, int))VFUNC(g_pMapChecksum, 0))(g_pMapChecksum, a, b, c, d, e)
-#define FUN_004ceda0_AIPlayerName ((msvc6::MsvcWString * (CC_CDECL *)(msvc6::MsvcWString *, int))0x004CEDA0) /* returns std::wstring */
-#define FUN_004f3230_TextIdByName ((int (CC_CDECL *)(const char *))0x004F3230)               /* -1: none */
 #define GAMETYPE_AENEAS_W         ((const wchar_t *)0x0065D4E4) /* L"Aeneas" */
 #define g_gameTypeDefault         GAME_VAR(int, 0x00A31B30)
 /* texts of the briefing of a loaded savegame (cleared) */
@@ -235,6 +239,93 @@ msvc6::MsvcString *CGameSettings::GetMapTitle(msvc6::MsvcString *out) const
     return out;
 }
 
+/* 0x4F1530 (cdecl, no arguments; ret 0; the signed byte in al). The session is the CNetGame at 0xA32A38 (null: -1), the settings
+ * the global at 0x7B65C0 (null: -1). More than 8 players: -1. Each slot i below the count (+0x300, read again every pass) is the
+ * local one when the session's flag at +0xC is set and the host's IsLocalAddress (0x57B360) says so for the slot's address
+ * (+0xA4), or, with the flag clear, when the address is 127.0.0.1 (0x100007F). The first local slot is returned; 0 when none. */
+int8_t CGameSettings::FindLocalPlayerIndex()
+{
+    if (::game::net::CNetGame::Current() == nullptr)
+        return -1;
+    if (CGameSettings::Current() == nullptr)
+        return -1;
+    if (CGameSettings::Current()->m_playerCount > 8)
+        return -1;
+    for (int i = 0; i < CGameSettings::Current()->m_playerCount; ++i) {
+        ::game::net::CNetGame *session = ::game::net::CNetGame::Current();
+        const int address = CGameSettings::Current()->m_address[i];
+        bool local;
+        if (session->flag0C != 0)
+            local = session->host->IsLocalAddress((unsigned)address);
+        else
+            local = (address == 0x0100007F);
+        if (local)
+            return (int8_t)i;
+    }
+    return 0;
+}
+
+/* 0x4CF410 (cdecl, no arguments; ret 0; the byte in al). The ecx of the caller is not read. The local player index comes from
+ * FindLocalPlayerIndex (-1 is used as it is: the reads below the array are the original's). Then:
+ *   - 0 when the flag byte +0x4A4 is clear and the global 0x7B76C3 is clear; 1 when slot index has the state 6 (+0x1AC);
+ *   - 0 when another slot (not index) has the same team slot (+0x134) and its byte +0x1A0 is clear;
+ *   - 1 when the mode (+0x30C) is not 3;
+ *   - otherwise a counter per team (teamCount ints, game_new) is filled from the slots (+0x80, with the byte +0x1A0 clear)
+ *     over the session players (+0x58); 0 when a team's counter is not positive, else 1. The block is freed on both paths. */
+uint8_t CGameSettings::StateCode()
+{
+    const int index = FindLocalPlayerIndex();
+    CGameSettings *s = CGameSettings::Current();
+    if (s->m_4a4 == 0 && g_stateCodeFlag == 0)
+        return 0;
+    if (s->m_1ac[index] == 6)
+        return 1;
+    for (int i = 0; i < s->m_playerCount; ++i) {
+        if (i != index && s->m_slot[i] == s->m_slot[index] && s->m_1a0[i] == 0)
+            return 0;
+    }
+    if (s->m_30c != 3)
+        return 1;
+
+    const size_t bytes = (size_t)(s->m_teamCount) << 2;
+    int *counts = static_cast<int *>(game_new(bytes));
+    __builtin_memset(counts, 0, bytes);
+    if (s->m_sessionPlayerCount != 0) {
+        for (unsigned j = 0; j < (unsigned)s->m_sessionPlayerCount; ++j) {
+            if (s->m_1a0[j] == 0) {
+                const int team = s->m_team[j];
+                if (team >= 0 && (unsigned)team < (unsigned)s->m_teamCount)
+                    counts[team]++;
+            }
+        }
+    }
+    uint8_t result = 1;
+    const unsigned teams = (unsigned)CGameSettings::Current()->m_teamCount;
+    for (unsigned k = 0; k < teams; ++k) {
+        if (counts[k] <= 0) {
+            result = 0;
+            break;
+        }
+    }
+    game_delete(counts);
+    return result;
+}
+
+/* 0x4CEDA0 (cdecl, two stack arguments: the result and the slot; ret 0; eax = the result). The library's copy of the wide
+ * string g_aiNamesW[index] (16-byte entries). The listing copies the allocator byte and clears the buffer pointer, length and
+ * capacity, then runs the assign of the whole string (the library's basic_string::assign(right, 0, npos), inlined in the
+ * original: the shared buffer of the reference count when the lengths match, else a copy). No index check (as the original). */
+msvc6::MsvcWString *CGameSettings::AIPlayerName(msvc6::MsvcWString *out, int index)
+{
+    const msvc6::MsvcWString *src = &g_aiNamesW[index];
+    out->allocator = src->allocator;
+    out->ptr = nullptr;
+    out->len = 0;
+    out->res = 0;
+    out->Assign(*src);
+    return out;
+}
+
 /* 0x4F02C0 (thiscall, one stack argument: `human`, read as a byte; ret 4; no result). The map checksum test (the object
  * at g_pMapChecksum, slot 1, with the name of the map file, m_mapChecksum and m_mapFileSize) gives a result:
  *   1: m_listAsMultiplayer and the free slots 0 and 1 (m_isFreeSlot, random races m_isRandomRace) are set; without a human player, the types of players
@@ -342,13 +433,13 @@ static void ReadDescription(char *desc, char *tips)
         }
         if (token) {
             int len = (int)strlen(name);
-            if (len > 5 && strcmp(name + len - 5, "_DESC") == 0 && FUN_004f3230_TextIdByName(name) >= 0)
+            if (len > 5 && strcmp(name + len - 5, "_DESC") == 0 && game::CTextMsgHandler::TextIdByKey(name) >= 0)
                 name[len - 5] = 0;
             char descName[0x90], tipsName[0x90];
             crt_snprintf(descName, 0x90, "%s_DESC", name);
             crt_snprintf(tipsName, 0x90, "%s_TIPS", name);
-            int descId = FUN_004f3230_TextIdByName(descName);
-            int tipsId = FUN_004f3230_TextIdByName(tipsName);
+            int descId = game::CTextMsgHandler::TextIdByKey(descName);
+            int tipsId = game::CTextMsgHandler::TextIdByKey(tipsName);
             if (descId >= 0) {
                 const char *t = resources::CTextManager::Current()->GetText(descId);
                 if (t && *t)
@@ -457,7 +548,7 @@ bool CGameSettings::LoadMap(msvc6::MsvcString name, int human, int hostAddress, 
                 m_playerType[i] = aiType == -1 ? 2 : aiType;
             if (m_playerType[i] != 1) {
                 msvc6::MsvcWString ai;
-                FUN_004ceda0_AIPlayerName(&ai, i);
+                AIPlayerName(&ai, i);
                 m_playerName[i].Assign(ai);
                 ai.Free();
             }
@@ -577,7 +668,7 @@ bool CGameSettings::LoadMap(msvc6::MsvcString name, int human, int hostAddress, 
             }
             if ((m_playerType[i] == 2 || m_playerType[i] == 3) && MSVCP60_WEq(&m_playerName[i], GAMETYPE_EMPTY_W)) {
                 msvc6::MsvcWString ai;
-                FUN_004ceda0_AIPlayerName(&ai, i);
+                AIPlayerName(&ai, i);
                 m_playerName[i].Assign(ai);
                 ai.Free();
             }
@@ -756,6 +847,27 @@ uint8_t CC_THISCALL S4R_CGameSettings_Get4A7(CGameSettings *self)
     S4R_NO_TAIL_JUMP();
     return r;
 }
+/* hook entry points: cdecl, no arguments, the byte or the index in eax as the originals leave them */
+int8_t CC_CDECL S4R_CGameSettings_FindLocalPlayerIndex(void)
+{
+    int8_t r = CGameSettings::FindLocalPlayerIndex();
+    S4R_NO_TAIL_JUMP();
+    return r;
+}
+uint8_t CC_CDECL S4R_CGameSettings_StateCode(void)
+{
+    uint8_t r = CGameSettings::StateCode();
+    S4R_NO_TAIL_JUMP();
+    return r;
+}
+/* hook entry point for 0x4CEDA0: cdecl, the result pointer is returned in eax */
+msvc6::MsvcWString *CC_CDECL S4R_CGameSettings_AIPlayerName(msvc6::MsvcWString *out, int index)
+{
+    msvc6::MsvcWString *r = CGameSettings::AIPlayerName(out, index);
+    S4R_NO_TAIL_JUMP();
+    return r;
+}
+
 /* 0x4F02C0: thunk to CGameSettings::ApplyMapCheckResult (thiscall, one stack argument; ret 4) */
 void CC_THISCALL S4R_CGameSettings_ApplyMapCheckResult(CGameSettings *self, int human)
 {

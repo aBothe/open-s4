@@ -635,8 +635,8 @@ int32_t CC_THISCALL S4R_ListFindFree(void *list, uint32_t tag, int32_t key); /* 
 void CC_THISCALL S4R_ListForward(void *list, uint32_t first, uint32_t second); /* 0x59BB90 */
 uint32_t CC_CDECL S4R_CInputProcessor_ObjectValue(const uint8_t *obj); /* 0x4A9790 */
 uint32_t CC_CDECL S4R_CInputProcessor_ObjectValueOfId(int32_t id); /* 0x4A97C0 */
-uint32_t CC_CDECL S4R_CInputProcessor_ForwardFixed4749F0(uint32_t first, uint32_t second, uint32_t third); /* 0x475090 */
-uint32_t CC_CDECL S4R_CInputProcessor_ForwardFixed474B50(uint32_t first, uint32_t second, uint32_t third); /* 0x4750B0 */
+void CC_CDECL S4R_CInputProcessor_ForwardFixed4749F0(uint32_t first, uint32_t second, uint32_t third); /* 0x475090 */
+void CC_CDECL S4R_CInputProcessor_ForwardFixed474B50(uint32_t first, uint32_t second, uint32_t third); /* 0x4750B0 */
 uint32_t CC_CDECL S4R_CInputProcessor_ForwardConstant443A40(uint32_t first, uint32_t second, uint32_t id); /* 0x426AB0 */
 uint32_t CC_THISCALL S4R_FlagOr1C24(uint8_t *self); /* 0x4B2080 */
 uint32_t CC_STDCALL S4R_TableFlagOr1C24(uint32_t index); /* 0x4B16D0 */

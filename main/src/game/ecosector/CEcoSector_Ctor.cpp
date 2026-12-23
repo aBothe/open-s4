@@ -8,7 +8,7 @@
  *
  * Boundary (original code, called at the original address):
  *  - 0x476FA0 (vector size), 0x476FD0 (vector insert), 0x4775A0 (vector erase, UNKNOWN node handling), 0x4780A0
- *    (deque-style iterator advance, likely), 0x423B60 (byte vector insert, likely), (0x423B50, range destroy, no-op: EcoRangeDestroy),
+ *    (deque-style iterator advance, likely), 0x423B60 (EcoVector::InsertBytes, ported in EcoVector.cpp), (0x423B50, range destroy, no-op: EcoRangeDestroy),
  *    0x49E800 / 0x49E830 (byte copy and fill, verified), 0x488090 and 0x4A5A60 (the sub-object constructors),
  *    0x4A0080 (registry set, likely), 0x5B0242 (operator new) and 0x5AFEF6 (operator delete).
  *
@@ -17,12 +17,13 @@
  *
  * Layout findings (the sub-object at +0x22C/+0x230, see the comment at the sub-object calls below):
  *  - the sub-object at +0x22C is constructed by 0x488090 (sub-object size 0x14, up to +0x240); the destructor
- *    calls 0x49E120 with this+0x230, which is the sub-object's own member +4 (see CEcoSector_Dtor.cpp).
+ *    calls CSupplyKindTable::Destroy (0x49E120) with this+0x230, which is the sub-object's own member +4 (see CEcoSector_Dtor.cpp).
  */
 #include "game/CPlayerManager.hpp"
 #include "util/ByteRanges.hpp"
 #include "s4.h"
 #include "game/ecosector/CEcoSector_Ctor.hpp"
+#include "game/ecosector/EcoVector.hpp"
 #include "game/ecosector/EcoRangeDestroy.hpp"
 #include "game/ecosector/CEcoSectorManager.hpp"
 #include "game/ecosector/supply/CBuildingSupplyPriority.hpp"
@@ -33,14 +34,8 @@
 namespace game::ecosector {
 namespace {
 
-/* One of the sector's arrays: a tag byte, then begin, end and capacity (see CEcoSector_Dtor.cpp). */
-struct S4R_EcoCtorVector {
-    uint8_t  tag;       /* +0 */
-    uint8_t  pad1[3];
-    uint32_t begin;     /* +4 */
-    uint32_t end;       /* +8 */
-    uint32_t capacity;  /* +0xC */
-};
+/* One of the sector's arrays: a tag byte, then begin, end and capacity (see CEcoSector_Dtor.cpp): the EcoVector header. */
+using S4R_EcoCtorVector = EcoVector;
 static_assert(sizeof(S4R_EcoCtorVector) == 0x10, "S4R_EcoCtorVector size");
 static_assert(offsetof(S4R_EcoCtorVector, begin) == 0x4, "S4R_EcoCtorVector layout");
 static_assert(offsetof(S4R_EcoCtorVector, end) == 0x8, "S4R_EcoCtorVector layout");
@@ -164,7 +159,6 @@ static_assert(offsetof(S4R_EcoSectorCtorLayout, zero3B8) == 0x3B8, "CEcoSector l
 /* the helpers at their original addresses (see the boundary in the header comment) */
 #define ORIG_476FD0_VecInsert  ((void (CC_THISCALL *)(void *, uint32_t, uint32_t, const void *))0x00476FD0)
 #define ORIG_4775A0_VecErase   ((void (CC_THISCALL *)(void *, uint32_t, uint32_t))0x004775A0)
-#define ORIG_423B60_ByteInsert ((uint32_t (CC_THISCALL *)(void *, uint32_t, uint32_t, const void *))0x00423B60)
 
 /* the registry object (ecx of 0x4A0080) and the global byte table at 0x79483C (stride 12) */
 #define S4R_ECO_GLOBAL_TBL 0x0079483Cu
@@ -250,7 +244,7 @@ void *CC_THISCALL S4R_CEcoSector_Ctor(void *self, uint8_t kindByte, uint32_t fla
 
     /* 0x49765A..0x497689: the sub-object at +0x22C (0x14 bytes, to +0x240), then the one at +0x240, both with the
      * table's kind. +0x230 is not a separate field: it is sub+4 of the +0x22C object (0x22C + 4), which the
-     * destructor hands to 0x49E120 (CEcoSector_Dtor.cpp). */
+     * destructor hands to CSupplyKindTable::Destroy (CEcoSector_Dtor.cpp). */
     uint32_t kind = KindOf(kindByte);
     S4R_CBuildingSupplyPriority_Construct(&s->supplyPriority, static_cast<game::RaceKind>(kind));         /* 0x49767C: call 0x488090 */
     kind = KindOf(kindByte);                                 /* 0x497681: mov edi,[edi], read again */
@@ -344,10 +338,10 @@ void *CC_THISCALL S4R_CEcoSector_Ctor(void *self, uint8_t kindByte, uint32_t fla
             const uint8_t *entry = row + 0x3E + 16 * i;     /* 0x49793B: [esp+0x10] */
             if (entry[1] == 0) {                             /* 0x497942 */
                 uint8_t value = entry[0];                    /* 0x49794D: the value byte */
-                ORIG_423B60_ByteInsert(&s->v398, s->v398.end, 1, &value);   /* 0x497961 */
+                s->v398.InsertBytes(s->v398.end, 1, &value);      /* 0x497961 */
                 uint8_t zeroByte = 0;
-                ORIG_423B60_ByteInsert(&s->v388, s->v388.end, 1, &zeroByte);  /* 0x49797E */
-                ORIG_423B60_ByteInsert(&s->v3A8, s->v3A8.end, 1, &zeroByte);  /* 0x49799B */
+                s->v388.InsertBytes(s->v388.end, 1, &zeroByte);   /* 0x49797E */
+                s->v3A8.InsertBytes(s->v3A8.end, 1, &zeroByte);   /* 0x49799B */
             }
         }
     }

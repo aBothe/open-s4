@@ -309,12 +309,12 @@ static void __attribute__((noinline)) ThrowDecoException()
 }
 
 /* 0x40D910 (thiscall, one argument: the stream; ret 4): the interface's load (vtable 0x5C24AC). The base part is read by 0x4709C0
-   (kept original, called by address); then the vtable, the version (must be 1) and the bool at +0x44 (buildOver). The
+   (IAnimatedEntity::LoadBase); then the vtable, the version (must be 1) and the bool at +0x44 (buildOver). The
    original's frame has the unwind action 0x40D8B0 (the partial destructor: the element array and the base), run for a
    bad version before the throw; the rebuild calls it the same way. Returns the object. */
 CDecoObject *CDecoObject::InterfaceLoad(msvc6::IStream &stream)
 {
-    ((void (CC_THISCALL *)(void *, void *))0x004709C0)(this, &stream);
+    reinterpret_cast<game::simulation::IAnimatedEntity *>(this)->LoadBase(&stream);
     vtbl = DECO_INTERFACE_VTBL;
 
     unsigned version = 0;

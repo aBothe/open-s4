@@ -9,6 +9,8 @@
 #include "game/map/Landscape.hpp"
 #include "util/GameHeap.hpp"
 #include "game/savegame/SaveGameWriter.hpp"
+#include "engine/IGuiEngine.hpp"
+#include "engine/IGfxEngine.hpp"
 
 #include "game/savegame/CGameChunkGeneral.hpp"
 #include "io/CMapFile.hpp"
@@ -23,8 +25,6 @@ using msvc6::MsvcString;
 namespace game {
 namespace savegame {
 
-
-#define FUN_0055e400_SetProgress     ((void (CC_CDECL *)(int))0x0055E400)
 
 /* 0x4E5C50: a section of the save: the name is traced, the section header is written when there is a name
  * (the second name, when given, is the one written), and the progress bar moves one step. The progress is
@@ -43,7 +43,25 @@ void SaveGameWriter::WriteSection(const char *name, const char *alt)
         GAME_VAR(int, 0x007B8B60) = 0;
     else if (GAME_VAR(int, 0x006548CC) < GAME_VAR(int, 0x007B8B60))
         GAME_VAR(int, 0x007B8B60) = GAME_VAR(int, 0x006548CC);
-    FUN_0055e400_SetProgress((GAME_VAR(int, 0x007B8B60) * 100) / GAME_VAR(int, 0x006548CC));
+    SetProgress((GAME_VAR(int, 0x007B8B60) * 100) / GAME_VAR(int, 0x006548CC));
+}
+
+/* 0x55E400 (cdecl, one argument: the percent; ret 0): the save's progress bar, dialog 0x21, control 0x39F. A positive value
+   shows the bar and sets its slider to the value; 0 or less hides it. Then the GUI is rendered, the frame is rendered with no
+   flags and shown. The listing reads the engine globals again for each call. The name is a guess from the use. */
+void SaveGameWriter::SetProgress(int32_t percent)
+{
+    const int kDialog = 0x21;
+    const int kBar    = 0x39F;
+    if (percent > 0) {
+        engine::IGuiEngine::Current()->SetControlVisibility(kDialog, kBar, true);
+        engine::IGuiEngine::Current()->SetSliderPosition(kDialog, kBar, percent);
+    } else {
+        engine::IGuiEngine::Current()->SetControlVisibility(kDialog, kBar, false);
+    }
+    engine::IGuiEngine::Current()->RenderGui();
+    engine::IGfxEngine::Current()->RenderFrame(false, false);
+    engine::IGfxEngine::Current()->ShowFrame();
 }
 
 /* 0x4E5CD0: a persistent object: its section, then its chunk with the id */
@@ -257,4 +275,10 @@ bool CC_CDECL S4R_SaveWorld(io::CMapFile *f)
 void CC_CDECL S4R_SaveGeneral(io::CMapFile *f)
 {
     game::savegame::SaveGameWriter(f).SaveGeneral();
+}
+
+void CC_CDECL S4R_SaveGameWriter_SetProgress(int32_t percent)
+{
+    game::savegame::SaveGameWriter::SetProgress(percent);
+    S4R_NO_TAIL_JUMP();
 }

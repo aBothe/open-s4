@@ -302,6 +302,17 @@ uint32_t CC_CDECL S4R_CBuildingLists_CountFor(uint32_t player, uint32_t kind, ui
 /* 0x508AF0 */
 uint32_t CC_CDECL S4R_CBuildingLists_FirstFor(uint32_t player, uint32_t kind) { return CBuildingLists::FirstFor(player, kind); }
 
+/* 0x4F3120 (cdecl, one argument: the kind; ret 0): the first dword of the 8-byte record at 0x5E9114 + 8 * kind, which is the name
+   of the kind; "<INVALID>" (0x5F4350) when the kind is 83 or more (unsigned compare, so a negative kind is invalid too). */
+const char *CBuildingLists::KindName(uint32_t kind)
+{
+    if (kind >= static_cast<uint32_t>(kBuildingTypes))
+        return reinterpret_cast<const char *>(0x005F4350u);
+    return *reinterpret_cast<const char *const *>(static_cast<uintptr_t>(0x005E9114u) + 8u * kind);
+}
+
+const char *CC_CDECL S4R_CBuildingLists_KindName(uint32_t kind) { return CBuildingLists::KindName(kind); } /* 0x4F3120 (ret 0) */
+
 /* 0x426D90 (thiscall, six stack arguments x, y, kind, owner, subIndex, wanted; ret 0x18; returns the sum of |height - map| or 1
    when it is zero). Works on the 32x32 scratch grids of this object: scratchHeights (H, +0x467DB) and scratchMarks (G, +0x46BDB),
    cell (X, Y) at [X][Y]. Map: dword entries at [0x6829A0] with stride W = [0x6829A8]; byte 0 is the height, byte 1 the kind.
@@ -1226,7 +1237,7 @@ uint32_t CC_CDECL S4R_CreateBuildingRole424AF0(int32_t index, uint32_t group, ui
     const uint32_t k = static_cast<uint32_t>(static_cast<int32_t>(static_cast<int8_t>(record->byte1DD))) - 1u;
     if (k > 20u) {
         /* the original reports the role with BBSupportDbgReportF and traps with int3 when the report returns 0 */
-        const char *name = reinterpret_cast<const char *>(((uint32_t(CC_CDECL *)(int32_t))0x004F3120u)(index));
+        const char *name = CBuildingLists::KindName(static_cast<uint32_t>(index));
         if (name == nullptr) {
             name = "Unknown";
         }

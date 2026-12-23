@@ -37,6 +37,8 @@ public:
     bool SetControlVisibility(int dialog, int ctrl, bool visible) { return ((bool (CC_STDCALL *)(IGuiEngine *, int, int, bool))IAT_PTR(0x005C124C))(this, dialog, ctrl, visible); }
     bool SetFontTemplate(int dialog, int ctrl, int font) { return ((bool (CC_STDCALL *)(IGuiEngine *, int, int, int))IAT_PTR(0x005C1248))(this, dialog, ctrl, font); }
     bool SetImages(int dialog, int ctrl, int image, int image2) { return ((bool (CC_STDCALL *)(IGuiEngine *, int, int, int, int))IAT_PTR(0x005C1294))(this, dialog, ctrl, image, image2); }
+    bool SetSliderPosition(int dialog, int ctrl, int value) { return ((bool (CC_STDCALL *)(IGuiEngine *, int, int, int))IAT_PTR(0x005C1288))(this, dialog, ctrl, value); }
+    bool SetTooltipID(int dialog, int ctrl, int text, int text2) { return ((bool (CC_STDCALL *)(IGuiEngine *, int, int, int, int))IAT_PTR(0x005C128C))(this, dialog, ctrl, text, text2); }
     bool EnableControl(int dialog, int ctrl, bool enable) { return ((bool (CC_STDCALL *)(IGuiEngine *, int, int, bool))IAT_PTR(0x005C1298))(this, dialog, ctrl, enable); }
     bool SelectControl(int dialog, int ctrl, bool select) { return ((bool (CC_STDCALL *)(IGuiEngine *, int, int, bool))IAT_PTR(0x005C12B8))(this, dialog, ctrl, select); }
     bool ResetRadioGroup(int dialog, int ctrl) { return ((bool (CC_STDCALL *)(IGuiEngine *, int, int))IAT_PTR(0x005C1290))(this, dialog, ctrl); }

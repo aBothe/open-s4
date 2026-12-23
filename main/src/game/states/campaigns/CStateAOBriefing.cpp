@@ -168,7 +168,7 @@ static void AOBriefingStartMap(int campaign, int mission)
     ::game::CGameSettings::Current()->m_address[0] = net[0xC] ? S4R_CGameHost_LocalAddress(reinterpret_cast<game::net::CGameHost *>(*(void **)(net + 8))) : 0x0100007F;
 
     MsvcWString name;
-    FUN_004bdae0_GetPlayerName(&name);
+    ::config::CConfigManager::CopyPlayerName(&name);
     ::game::CGameSettings::Current()->m_playerName[0].Assign(name);
     name.Free();
 

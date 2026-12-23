@@ -38,8 +38,14 @@ public:
     /* 0x57C6F0 (vtable slot 0 of 0x604058; thiscall, one stack argument; ret 4): runs DtorBody, then frees the object
      * (operator delete at 0x5AFEF6) when bit 0 of flags is set. Returns this. */
     void       *DeletingDestructor(uint8_t flags);
-    /* 0x57c980 (thiscall, ret 4): sends the event to the session (the name is not known; CStateGame_Run calls it for the game's messages) */
-    void        Send(engine::CEvn_Event *ev) { ((void (CC_THISCALL *)(CNetGame *, engine::CEvn_Event *))0x0057C980)(this, ev); }
+    /* 0x57C980 (thiscall, one stack argument: the event, a CEvn_Logic; ret 4; returns eax): the message is traced (0x664980), then a
+       player that is not active gets nothing (unless the type is 0xFA2); otherwise the event is copied into a CEvn_Logic and queued on
+       the host (CGameHost::QueueEvent). The eax is (value & ~0xFF) | 1: the event pointer on the skip path, else the queue's result.
+       The send-event family (CStateGame_Run, CInputProcessor, CEcoManager, CAIDarkTribe) calls it. */
+    uint32_t    Send(engine::CEvn_Event *ev);
+    /* 0x57CC30 (thiscall, one stack argument: the event out; ret 4; returns out): the host's next event is taken into out by 0x57A2F0
+       (a CGameHost method, not rebuilt; it reads the message stacks at +0x14). */
+    engine::CEvn_Logic *FetchHostEvent(engine::CEvn_Logic *out);
     /* 0x57CC60 (thiscall, no arguments; ret 0): called after a save when the session exists: when the host (+8) is set, the
        host's SetStackTimers (0x57BF60) gets the dword at 0xA31BE0 */
     void        NetSaveDone();
@@ -67,6 +73,8 @@ void *CC_THISCALL S4R_CNetGame_DeletingDestructor(game::net::CNetGame *self, uin
 void CC_THISCALL S4R_CNetGame_NetSaveDone(game::net::CNetGame *self); /* 0x57CC60 (ret 0) */
 bool CC_THISCALL S4R_CNetGame_Poll(game::net::CNetGame *self);       /* 0x57C860 (ret 0) */
 void CC_THISCALL S4R_CNetGame_Pump(game::net::CNetGame *self);       /* 0x57CB40 (ret 0) */
+uint32_t CC_THISCALL S4R_CNetGame_Send(game::net::CNetGame *self, engine::CEvn_Event *ev); /* 0x57C980 (ret 4) */
+engine::CEvn_Logic *CC_THISCALL S4R_CNetGame_FetchHostEvent(game::net::CNetGame *self, engine::CEvn_Logic *out); /* 0x57CC30 (ret 4) */
 uint32_t CC_THISCALL S4R_CNetGame_SendNetMessage(game::net::CNetGame *self, uint32_t type, uint32_t wParam, uint32_t lParam, uint32_t player); /* 0x57C880 (ret 0x10) */
 
 /* 0x57C730 NetGame::Start (ret 0x10), rebuilt in CNetGame.cpp; the helpers it still calls are original, see there */

@@ -3,8 +3,9 @@
  * tick is in CAIAgentDarkTribeAttack_Tick.cpp). Rebuilt: 0x501D50 (HasCountedNode), 0x501D80 (HasKindNode), 0x501DC0
  * (Locate), 0x501DE0 (NodesReady), 0x501E40 (BucketsReady), 0x501EF0 (OrderMode), 0x501F60 (OrderLinked), 0x501FE0
  * (OrderNine), 0x502070 (OrderFlagged), 0x5025A0 (CountMode8), 0x502620 (CountFlagged), 0x502680 (FlaggedAreTen),
- * 0x5026D0 (SetFlagByMode), 0x502740 (ClearFlags) and 0x5027A0 (SetCandidate). Not rebuilt (by size, original calls):
- * 0x5020F0, 0x5023F0 and 0x502840 (the world map's search and the attack's position checks; their tables are the map's).
+ * 0x5026D0 (SetFlagByMode), 0x502740 (ClearFlags) and 0x5027A0 (SetCandidate). The attack's start 0x5023F0 (StartAttack) is in
+ * CAIAgentDarkTribeAttack_Start.cpp. Not rebuilt (by size, original calls): 0x5020F0 and 0x502840 (the world map's search and the
+ * attack's position checks; their tables are the map's).
  *
  * The lists: the owner's node lists are the shamans' list (+0xE0), the attack's kind list (+0xE4) and the buckets of the
  * owner's lists (the iterator of SAIOwnerIterator, bucket b at owner+0x5C). The owner-side calls 0x508C90, 0x514760 and
@@ -314,7 +315,7 @@ void CAIAgentDarkTribeAttack::SetCandidate(uint32_t kind, uint32_t rank, uint32_
         this->state = 1;
         return;
     }
-    if (FUN_005023F0_Original(this, 1, 0) == 0) {
+    if (this->StartAttack(1, 0) == 0) {
         this->valueA = 0;
         this->valueB = 0xFFFFFFFFu;
         return;

@@ -3,8 +3,8 @@
    "dark attack"; its owner (+0x24) is the player's AI object. Its vtable: slot 0 the deleting destructor (0x501B70), slot 1
    the tick (0x502BC0, rebuilt: the state machine of the trace strings "DarkAttack %i: ..."), slot 2 the base's no-op, slots 3
    and 4 its own Load (0x501BA0) and Save (0x501C50), which use the tags 0xA59F1000 to 0xA59F1002. Init (0x501CE0) is rebuilt.
-   The helpers of the tick are rebuilt in CAIAgentDarkTribeAttack_Helpers.cpp; three of them (0x5020F0, 0x5023F0 and 0x502840,
-   all of them with the world map's tables) stay original (not rebuilt, by size). Namespace game::ai.
+   The helpers of the tick are rebuilt in CAIAgentDarkTribeAttack_Helpers.cpp; the attack's start (0x5023F0, StartAttack) is rebuilt in
+   CAIAgentDarkTribeAttack_Start.cpp; 0x5020F0 and 0x502840 (the world map's tables) stay original (not rebuilt, by size). Namespace game::ai.
 
    The state (+0x28) takes the values of the trace strings: 0 IDLE, 1 CHECK, 2 WAIT, 3 INIT_ATTACK, 4 ATTACK,
    5 WAIT_FOR_RETURN, 6 RETURN, 7 Finished (the reset to IDLE happens in Init). */
@@ -56,6 +56,9 @@ public:
     void SetFlagByMode(uint32_t mode);  /* 0x5026D0 (ret 4) */
     void ClearFlags();  /* 0x502740 (ret 0) */
     void SetCandidate(uint32_t kind, uint32_t rank, uint32_t urgent);  /* 0x5027A0 (ret 0xC) */
+    /* 0x5023F0 (thiscall, two stack arguments: the mode and the flag; ret 8): StartAttack. Picks a node of bucket 7 (see the .cpp), orders
+       it and its partner, and returns 1 when the attack starts, else 0. */
+    uint32_t StartAttack(uint32_t mode, uint32_t flag);
     uint32_t Tick(uint32_t arg1, uint32_t arg2);  /* 0x502BC0 (slot 1, ret 8) */
 
 private:
@@ -101,5 +104,6 @@ uint8_t CC_THISCALL S4R_CAIAgentDarkTribeAttack_FlaggedAreTen(game::ai::darktrib
 void CC_THISCALL S4R_CAIAgentDarkTribeAttack_SetFlagByMode(game::ai::darktribe::CAIAgentDarkTribeAttack *self, uint32_t mode);                 /* 0x5026D0 (ret 4) */
 void CC_THISCALL S4R_CAIAgentDarkTribeAttack_ClearFlags(game::ai::darktribe::CAIAgentDarkTribeAttack *self);                                   /* 0x502740 (ret 0) */
 void CC_THISCALL S4R_CAIAgentDarkTribeAttack_SetCandidate(game::ai::darktribe::CAIAgentDarkTribeAttack *self, uint32_t kind, uint32_t rank, uint32_t urgent); /* 0x5027A0 (ret 0xC) */
+uint32_t CC_THISCALL S4R_CAIAgentDarkTribeAttack_StartAttack(game::ai::darktribe::CAIAgentDarkTribeAttack *self, uint32_t mode, uint32_t flag); /* 0x5023F0 (ret 8) */
 
 #endif

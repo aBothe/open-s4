@@ -4,6 +4,10 @@
 #include "io/stream/CMemStream.hpp"
 #include "game/simulation/CObjectList.hpp"
 #include "game/objects/ObjectBase.hpp"
+#include "game/CPlayerManager.hpp"
+#include "game/info/CGroupSideBarInfo.hpp"
+#include "game/info/CMagicSpellSideBarInfo.hpp"
+#include "engine/IEventEngine.hpp"
 
 using game::simulation::SettlerKind;
 
@@ -28,6 +32,31 @@ void SendDispatchRecord(game::simulation::ObjectBase *obj, CGroupMgr::DispatchRe
     ((void (CC_THISCALL *)(void *, void *))VFUNC(obj, 20))(obj, record);
 }
 
+/* the type descriptors of the source (CInfoExchange) and the two targets of the side bar commands */
+constexpr uintptr_t kTdCInfoExchange = 0x0062BE80u;
+constexpr uintptr_t kTdCGroupSideBarInfo = 0x0062C8E0u;
+constexpr uintptr_t kTdCMagicSpellSideBarInfo = 0x0062C900u;
+
+/* __RTDynamicCast (0x5B03B0, cdecl; no virtual base offset): the object as the target type, or null */
+void *RttiCast(void *object, uintptr_t target)
+{
+    return ((void *(CC_CDECL *)(void *, long, const void *, const void *, int))0x005B03B0)(
+        object, 0, reinterpret_cast<const void *>(kTdCInfoExchange), reinterpret_cast<const void *>(target), 0);
+}
+
+/* the end of 0x4749F0 and 0x474B50: the event 0x25E (flag set) or 0x25F goes to the event engine when there is one, with the info
+   record as its lParam. The original's stack copy has a dword more at +0x20 that the event does not use; it is not reproduced. */
+void SendSideBarEvent(void *info, uint8_t flag)
+{
+    engine::IEventEngine *events = engine::IEventEngine::Current();
+    if (events == nullptr) {
+        return;
+    }
+    const unsigned type = flag != 0 ? 0x25Eu : 0x25Fu;
+    engine::CEvn_Event ev(type, 0u, static_cast<unsigned>(reinterpret_cast<uintptr_t>(info)));
+    events->SendAMessage(ev);
+}
+
 } /* namespace */
 
 /* the entries are 204 bytes (0xCC) apart from +0x68 */
@@ -46,6 +75,74 @@ int32_t CC_THISCALL S4R_CGroupMgr_ValueAt68(CGroupMgr *self, uint32_t a, uint32_
     int32_t value = self->ValueAt68(a, b);
     S4R_NO_TAIL_JUMP();
     return value;
+}
+
+/* 0x4749F0 (thiscall on the manager at 0x733B00, ecx; three stack arguments; ret 0xC). The original's eax at the return is not
+   reproduced: the callers (the CLogic callback of the side bar, typed void, and the register handler) do not read it. The original's
+   EH frame is not reproduced: its only unwind action is the frame's own removal, no local object needs destroying. */
+void CGroupMgr::FillGroupSideBar(void *exchange, uint8_t flag, uint32_t unused)
+{
+    (void)unused;
+    auto *info = static_cast<game::info::CGroupSideBarInfo *>(RttiCast(exchange, kTdCGroupSideBarInfo));
+    if (info == nullptr) {
+        return;
+    }
+    info->Reset();  /* the original's virtual slot 0 (Reset) on the info */
+    const uint32_t player = static_cast<uint32_t>(game::CPlayerManager::LocalPlayer());
+    /* the ten states follow the info's +8 dword by dword (zero from Reset when not set); the tenth lies past the record's 0x2C
+       bytes (the original writes there too: bug of the original kept) */
+    uint32_t *state = reinterpret_cast<uint32_t *>(info->bytes08);
+    for (uint32_t b = 1; b <= 10; ++b, ++state) {
+        if (ValueAt68(player, b) <= 0) {
+            continue;
+        }
+        const uint16_t id = *reinterpret_cast<const uint16_t *>(AddressAt6C(player, b));
+        game::simulation::ObjectBase *obj = game::simulation::CObjectList::Instance()[id];
+        if (obj == nullptr) {
+            continue;
+        }
+        switch (obj->FlagClass()) {
+        case 2: case 3: case 4: case 5: case 6:
+            *state = 1;
+            break;
+        case 7:
+            *state = 2;
+            break;
+        case 10: case 11:
+            *state = 3;
+            break;
+        default: /* 8 and 9, and the other values: the state stays */
+            break;
+        }
+    }
+    info->field04 = 0x19;
+    SendSideBarEvent(info, flag);
+}
+
+/* 0x474B50 (three stack arguments, ret 0xC; ecx is not read, so static; the original's EH frame is not reproduced, see
+   FillGroupSideBar). The three cdecl helpers are called by address in the original's order: 0x4B7540 (player, i, 0), 0x4B7310
+   (player, i), 0x4B72F0 (player). */
+void CGroupMgr::FillMagicSpellSideBar(void *exchange, uint8_t flag, uint32_t unused)
+{
+    (void)unused;
+    auto *info = static_cast<game::info::CMagicSpellSideBarInfo *>(RttiCast(exchange, kTdCMagicSpellSideBarInfo));
+    if (info == nullptr) {
+        return;
+    }
+    info->Reset();
+    const int32_t player = game::CPlayerManager::LocalPlayer();
+    for (uint32_t i = 0; i < 8; ++i) {
+        game::info::CMagicSpellSideBarInfo::Entry &entry = info->entries[i];
+        entry.index = i;
+        entry.first = ((uint32_t(CC_CDECL *)(int32_t, uint32_t, uint32_t))0x004B7540u)(player, i, 0u);
+        const uint32_t second = ((uint32_t(CC_CDECL *)(int32_t, uint32_t))0x004B7310u)(player, i);
+        const int32_t divisor = static_cast<int32_t>(((uint32_t(CC_CDECL *)(int32_t))0x004B72F0u)(player));
+        entry.second = second;
+        /* imul by 100 with no shift, then a signed division; a divisor that is not positive gives 0 */
+        entry.quotient = divisor > 0 ? static_cast<int32_t>(second * 100u) / divisor : 0;
+    }
+    info->field04 = 0x1A;
+    SendSideBarEvent(info, flag);
 }
 
 uint8_t *CC_THISCALL S4R_CGroupMgr_AddressAt6C(CGroupMgr *self, uint32_t a, uint32_t b)
@@ -357,6 +454,18 @@ void CC_STDCALL S4R_CGroupMgr_Load(CGroupMgr *group, io::stream::CMemStream *ar)
 void CC_STDCALL S4R_CGroupMgr_Save(CGroupMgr *group, io::stream::CMemStream *ar)
 {
     CGroupMgr::Save(group, ar);
+    S4R_NO_TAIL_JUMP();
+}
+
+void CC_THISCALL S4R_CGroupMgr_FillGroupSideBar(CGroupMgr *self, void *exchange, uint32_t flag, uint32_t unused)
+{
+    self->FillGroupSideBar(exchange, static_cast<uint8_t>(flag), unused);
+    S4R_NO_TAIL_JUMP();
+}
+
+void CC_STDCALL S4R_CGroupMgr_FillMagicSpellSideBar(void *exchange, uint32_t flag, uint32_t unused)
+{
+    CGroupMgr::FillMagicSpellSideBar(exchange, static_cast<uint8_t>(flag), unused);
     S4R_NO_TAIL_JUMP();
 }
 

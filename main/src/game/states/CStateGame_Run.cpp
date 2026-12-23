@@ -80,7 +80,7 @@ using msvc6::MsvcString;
 
 #define GoalsDialogProc         ((GuiDialogProc)0x00554720) /* dialog 0x23 (assumed: mission goals), original */
 
-#define FUN_0057c980_Session_Send     ((void (CC_THISCALL *)(void *, CEvn_Event *))0x0057C980)
+#define FUN_0057c980_Session_Send(self, ev) ((self)->Send(ev)) /* CNetGame::Send (0x57C980) */
 #define FUN_00579de0                  ((void (CC_THISCALL *)(void *))0x00579DE0)
 #define FUN_004e9640_SetCampaignProgress ((void (CC_CDECL *)(int campaign, int missionsWon))0x004E9640)
 
@@ -290,7 +290,6 @@ void CStateGame::OnGameEnd()
 #define g_currentTick           GAME_VAR(unsigned, 0x00A329FC)
 #define g_syncPlayerMask        GAME_VAR(unsigned, 0x0066480C) /* tested against the event engine's target handle */
 
-#define FUN_00579640_TickReady       ((uint8_t (CC_THISCALL *)(void *, int))0x00579640)
 
 #define CMD_RANDOM_SEED 0xFA3
 #define CMD_SYNC_FA6    0xFA6
@@ -405,9 +404,9 @@ bool CStateGame::Run()
             for (;;) {
                 ::game::net::CNetGame::Current()->Pump();
                 net = (char *)::game::net::CNetGame::Current();
-                if (FUN_00579640_TickReady(*(void **)(net + 8), 0)) {
+                if (((CGameHost *)*(void **)(net + 8))->TickReady(false)) {
                     net    = (char *)::game::net::CNetGame::Current();
-                    net[6] = FUN_00579640_TickReady(*(void **)(net + 8), 1);
+                    net[6] = ((CGameHost *)*(void **)(net + 8))->TickReady(true);
                     unsigned tick = static_cast<unsigned>(S4R_CGameHost_Tick2(reinterpret_cast<::game::net::CGameHost *>(*(void **)((char *)::game::net::CNetGame::Current() + 8))));
                     ::game::CGameClock::Instance().SetTickValue(tick);
                     g_currentTick = tick;

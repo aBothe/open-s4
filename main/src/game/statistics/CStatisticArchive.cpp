@@ -115,11 +115,10 @@ uint32_t CStatisticArchive::StoreSeries(uint32_t value, uint32_t player, uint32_
     return value;
 }
 
-/* 0x4BAD30 (thiscall, one stack argument; ret 4): series 0. The original calls 0x4B9B40 with ecx = the statistics object; it is
-   not rebuilt, so it is called by its address. */
+/* 0x4BAD30 (thiscall, one stack argument; ret 4): series 0. The value is CStatistic::PlayerStrengthBaseAfterLand (0x4B9B40). */
 uint32_t CStatisticArchive::ArchiveStrengthBase(uint32_t player)
 {
-    const uint32_t value = ((uint32_t (CC_THISCALL *)(void *, uint32_t))0x004B9B40u)(&game::statistics::CStatistic::Instance(), player);
+    const uint32_t value = game::statistics::CStatistic::Instance().PlayerStrengthBaseAfterLand(player);
     return StoreSeries(value, player, 0);
 }
 

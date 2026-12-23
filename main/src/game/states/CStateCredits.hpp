@@ -25,7 +25,21 @@ public:
     /* dialog procedure of dialog 0x11 (cdecl, GuiDialogProc arguments, ret 0): only the event is read. Event 0 sets the
        texts of controls 0x81C and 0x81E to a blank, stores -1 at 0xA0AD3C and runs 0x534AF0 (original); it returns true. */
     static bool CC_CDECL DialogProc4(int event, int ctrl, int param); /* 0x534a90 */
+
+    /* a row of the texts of dialog 0x11 (the table at 0x660AA8, 16 bytes a row): the text ids of controls 0x81D, 0x81E and
+       0x81C; the fourth dword is not read */
+    struct TextRow {
+        int32_t id81D;
+        int32_t id81E;
+        int32_t id81C;
+        int32_t unused;
+    };
+    static const TextRow &Row(int32_t index) { return ((const TextRow *)0x00660AA8)[index]; }
+    /* 0x534af0 (cdecl, no arguments; ret 0): moves the index at 0xA0AD3C (set by DialogProc4) to the next row, clamps it to the
+       rows of the three scroll phases, and sets the texts of controls 0x81D, 0x81E and 0x81C of dialog 0x11 from that row */
+    static void CC_CDECL UpdateTexts();
 };
+static_assert(sizeof(CStateCredits::TextRow) == 0x10, "CStateCredits::TextRow is 0x10 bytes");
 }
 ::game::states::menus::CStateCredits *CC_THISCALL S4R_CStateCredits_ctor(::game::states::menus::CStateCredits *self, int param);
 ::game::states::menus::CStateCredits *CC_THISCALL S4R_CStateCredits_DeletingDtor(::game::states::menus::CStateCredits *self, int flags);
@@ -36,5 +50,6 @@ void CC_THISCALL S4R_CStateCredits_Open(::game::states::menus::CStateCredits *se
 bool CC_CDECL S4R_CStateCredits_DialogProc2(int event, int ctrl, int param); /* 0x534A70 */
 bool CC_CDECL S4R_CStateCredits_DialogProc3(int event, int ctrl, int param); /* 0x534A80 */
 bool CC_CDECL S4R_CStateCredits_DialogProc4(int event, int ctrl, int param); /* 0x534A90 */
+void CC_CDECL S4R_CStateCredits_UpdateTexts(); /* 0x534AF0 */
 
 #endif

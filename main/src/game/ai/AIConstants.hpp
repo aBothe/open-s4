@@ -62,9 +62,6 @@ static inline util::CRandom &AIRandom() { return *GAME_VAR(util::CRandom *, 0x00
 /* the owner-side calls of the squad and the Dark Tribe agents (the original's functions, kept as calls; the arguments and
    results are the original's). The owner is the agent's sector AI; p is its player index. */
 #define FUN_005093F0_Unpack     ((uint32_t (CC_CDECL *)(uint32_t *x, uint32_t *y, uint32_t range))0x005093F0) /* ret 0 */
-#define FUN_00511B50_Assign     ((uint8_t (CC_THISCALL *)(void *owner, uint32_t *x, uint32_t *y, uint32_t a3, uint32_t a4))0x00511B50) /* ret 0x10 */
-#define FUN_00510D90_Assign     ((void (CC_THISCALL *)(void *owner, void *node, uint32_t pos, uint32_t kind, uint32_t value))0x00510D90) /* ret 0x10 */
-#define FUN_005023F0_Original   ((uint32_t (CC_THISCALL *)(void *self, uint32_t a, uint32_t b))0x005023F0) /* ret 8: the attack's start (not rebuilt; (self, mode, flag)) */
 
 /* the player's slot record (0x805F48 + p * 0x17C): dword +0 the count (read by 0x509690 in the Dark Tribe code), +4 the flags
    (bit 26: a node's wait is cleared, bit 28 and 29: the recruitment's two counts are skipped, bit 30: the squad manager does

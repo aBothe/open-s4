@@ -249,6 +249,7 @@ uint8_t CC_THISCALL S4R_IBuildingRole_AcquireTarget(game::roles::IBuildingRole *
 void CC_THISCALL S4R_IBuildingRole_ReleaseTarget(game::roles::IBuildingRole *self, game::simulation::ObjectBase *obj); /* 0x429670 */
 void CC_THISCALL S4R_IBuildingRole_DepositGoods(game::roles::IBuildingRole *self, game::simulation::CBuilding *building); /* 0x429800 */
 void CC_THISCALL S4R_IBuildingRole_BaseSlot8(game::roles::IBuildingRole *self); /* 0x4295A0 (thiscall, ret 0) */
+void CC_THISCALL S4R_IBuildingRole_StoreBaseImages(game::roles::IBuildingRole *self, game::simulation::DrawRecord *record, uint32_t player); /* 0x429930 (thiscall, ret 8) */
 uint8_t CC_THISCALL S4R_IBuildingRole_SearchCandidate(game::roles::IBuildingRole *self, game::simulation::CBuilding *building, int n); /* 0x429A50 (thiscall, ret 8) */
 
 #endif

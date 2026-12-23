@@ -253,7 +253,7 @@ static void *EventSender()
 #define CMANAKOPTER_VTBL ((void *)0x005CBBE4)  /* the vtable of CManakopter (the constructor stores it after the base) */
 
 /* 0x46F6C0 (thiscall, four stack arguments: id, lo, hi, owner; ret 0x10; eax = this). See the header. The base constructor 0x46E880 is
-   called by address (it is the IFlyingEntity part, with its own EH frame, not rebuilt). The EH frame of this constructor is not
+   the IFlyingEntity::ConstructBase member (rebuilt). The EH frame of this constructor is not
    reproduced: it only guards the construction. The sender's slots: 20 (0x50) with (0x6F, eventValue48, 0) and (0x6D, eventValue48, 1),
    21 (0x54) with (eventValue74, -10.0f, -50.0f) and (eventValue70, -10.0f, -50.0f), 14 (0x38) with (eventValue48, 0x3C). The float
    arguments are passed as their bit patterns (0xC1200000, 0xC2480000), as the original pushes them. */
@@ -265,7 +265,8 @@ CManakopter *CManakopter::Construct(int id, uint32_t lo, uint32_t hi, uint32_t o
     constexpr uint32_t kMinusTen = 0xC1200000u;   /* -10.0f */
     constexpr uint32_t kMinusFifty = 0xC2480000u; /* -50.0f */
 
-    ((void(CC_THISCALL *)(void *, int32_t, uint32_t, uint32_t, uint32_t))0x0046E880u)(this, id, 0x6Eu, lo, hi);
+    /* the base constructor is the IFlyingEntity part of this object (the same address; kind 0x6E) */
+    reinterpret_cast<IFlyingEntity *>(this)->ConstructBase(id, 0x6Eu, lo, hi);
 
     /* the list fields: the byte at +0x60 is the low byte of hi, the three dwords after it are zero */
     *reinterpret_cast<uint8_t *>(&listHeader) = static_cast<uint8_t>(hi);

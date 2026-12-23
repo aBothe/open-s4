@@ -9,6 +9,7 @@
  * CStateCampaign3X3.cpp - CStateCampaign3X3, "The Three Races Campaign" (dialog 8), and the campaign progress stored in Config\MiscData2.cfg (0x4E9470)
  */
 #include "s4.h"
+#include "util/Crc32.hpp"
 #include "engine/IGuiEngine.hpp"
 #include "resources/CTextManager.hpp"
 #include "game/states/MenuStateCommon.hpp"
@@ -73,7 +74,7 @@ int CC_CDECL S4R_GetCampaignProgress(int n)
     S4R_MapDecrypt(g_miscData01, 16);
     unsigned stored = g_miscData01[3] | g_miscData01[6] << 8 | g_miscData01[9] << 16 | (unsigned)g_miscData01[14] << 24;
     g_miscData01[3] = g_miscData01[6] = g_miscData01[9] = g_miscData01[14] = 0;
-    if (stored != FUN_004e99d0_Crc(g_miscData01, 16)) {
+    if (stored != util::Crc32::Checksum16(g_miscData01, 16)) {
         S4R_Trace("CGameSettings.cpp: CRC of campaign save invalid !!");
         return 0;
     }

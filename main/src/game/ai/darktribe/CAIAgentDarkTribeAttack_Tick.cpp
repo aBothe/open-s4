@@ -221,7 +221,7 @@ uint32_t CAIAgentDarkTribeAttack::Tick(uint32_t arg1, uint32_t arg2)
         if (static_cast<int32_t>(this->targets) > 0 && HasKindNode(0)) {
             if (FUN_00502840_Check(this) > 0)
                 return 0;
-            FUN_005023F0_Original(this, 0, 1);
+            this->StartAttack(0, 1);
             S4R_Trace(AI_DT_ATTACK_TRACE_MK_ATTACK_WAIT, p);
             this->state = AI_DT_ATTACK_STATE_WAIT_RETURN;
             return 0;

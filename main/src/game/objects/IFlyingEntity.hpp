@@ -18,14 +18,24 @@ class IFlyingEntity {
 public:
     struct DetachRecord;
 
-    char pad00[0x08];                           /* +0x00: the vtable and the object's base part, not read here */
+    void     *vtbl;                             /* +0x00: the vptr (0x5C2530 while the base constructor runs, then 0x5CB9BC) */
+    char pad04[0x04];                           /* +0x04 */
     uint16_t objectId;                          /* +0x08: the object's id (the word ObjectBase::id has; DetachAllObservers reads it) */
-    char pad0A[0x0E];                           /* +0x0A: the object's kind (FlyingEntity) and the rest of the base part */
+    uint8_t  kind;                              /* +0x0A: the object's kind (ObjectKind::FlyingEntity, 0x40, set by the constructor) */
+    char pad0B[0x14 - 0x0B];                    /* +0x0B */
+    uint32_t objectFlags;                       /* +0x14: the object's flags (ObjectBase::flags; the constructor sets 0x8000) */
     int pos;                                    /* +0x18: the entity's position, x in the low word and y in the high word (the same
                                                    layout as the objects' pos) */
-    char pad1C[0x09];                           /* +0x1C */
+    char pad1C[0x08];                           /* +0x1C */
+    uint8_t field24;                            /* +0x24: zeroed by the constructor (meaning not known) */
     uint8_t field25;                            /* +0x25: not named yet; DetachAllObservers copies it into the notification record */
-    char pad26[0x12];                           /* +0x26 */
+    uint16_t word26;                            /* +0x26: zeroed by the constructor (meaning not known) */
+    uint16_t word28;                            /* +0x28: zeroed by the constructor (meaning not known) */
+    uint16_t word2A;                            /* +0x2A: zeroed by the constructor (meaning not known) */
+    uint32_t field2C;                           /* +0x2C: zeroed by the constructor (meaning not known) */
+    uint32_t field30;                           /* +0x30: -1 after the constructor (meaning not known) */
+    uint8_t  taskRecordsAlloc;                  /* +0x34: the allocator byte of the task record array (the constructor's argument) */
+    char pad35[0x03];                           /* +0x35 */
     /* the array of 0x18-byte records (each with the task vtable 0x5C2524, like DetachRecord); the destructor only stores the vtable
        and frees the array. Begin, end and the end of the block. */
     DetachRecord *taskRecordsBegin;             /* +0x38 */
@@ -45,6 +55,14 @@ public:
     uint32_t field78;                           /* +0x78: tested for zero by AddPassenger (named after the test) */
     uint32_t field7C;                           /* +0x7C */
     uint32_t field80;                           /* +0x80 */
+
+    /* 0x46E880 (thiscall, four stack arguments: id, kind, lo, hi; ret 0x10; eax = this, not read by its caller 0x46F6C0): the base
+       constructor of the flying entity. The object base part is made by 0x4724C0 (not rebuilt, the id). Then the vptr 0x5C2530, the
+       task record array (allocator byte = the id's low byte, three null pointers), the words of +0x24..+0x34 (-1 at +0x30), the list
+       head at +0x54 (the same allocator byte, a self-linked node from operator new 0x5B0242, size 0), the vptr 0x5CB9BC, heading 0,
+       flags 2, the kind (+0x44), the target (lo, hi), the flags 0x8000 and the kind byte 0x40 (FlyingEntity). The event sender's
+       slot 10 with (kind, lo, hi) gives field48. The EH frame of the original guards the construction only: not reproduced. */
+    void ConstructBase(int32_t id, uint32_t kind, uint32_t lo, uint32_t hi);
 
     /* 0x470230 (thiscall, one stack argument: the settler's id; ret 4; returns bool): takes the settler on board. The id must be a
        settler (kind 1) that is not yet taken (field14 flag 0x4000000 clear). It is added to the passenger list unless it is listed
@@ -106,6 +124,14 @@ static_assert(offsetof(IFlyingEntity, field80) == 0x80, "IFlyingEntity::field80"
 static_assert(offsetof(IFlyingEntity, field44) == 0x44, "IFlyingEntity::field44");
 static_assert(offsetof(IFlyingEntity, field48) == 0x48, "IFlyingEntity::field48");
 static_assert(offsetof(IFlyingEntity, objectIdList54) == 0x54, "IFlyingEntity::objectIdList54");
+static_assert(offsetof(IFlyingEntity, kind) == 0x0A, "IFlyingEntity::kind");
+static_assert(offsetof(IFlyingEntity, objectFlags) == 0x14, "IFlyingEntity::objectFlags");
+static_assert(offsetof(IFlyingEntity, field24) == 0x24, "IFlyingEntity::field24");
+static_assert(offsetof(IFlyingEntity, word26) == 0x26, "IFlyingEntity::word26");
+static_assert(offsetof(IFlyingEntity, field2C) == 0x2C, "IFlyingEntity::field2C");
+static_assert(offsetof(IFlyingEntity, field30) == 0x30, "IFlyingEntity::field30");
+static_assert(offsetof(IFlyingEntity, taskRecordsAlloc) == 0x34, "IFlyingEntity::taskRecordsAlloc");
+static_assert(offsetof(IFlyingEntity, taskRecordsBegin) == 0x38, "IFlyingEntity::taskRecordsBegin");
 
 }
 
@@ -117,6 +143,9 @@ void CC_THISCALL S4R_IFlyingEntity_UnloadPassengers(game::simulation::IFlyingEnt
 
 /* the hook entry for 0x46EC00 (thiscall: the flying entity in ecx; the x and y words are the two stack arguments; ret 8) */
 void CC_THISCALL S4R_IFlyingEntity_SetTarget(game::simulation::IFlyingEntity *self, uint32_t x, uint32_t y);
+
+/* the hook entry for 0x46E880 (thiscall: the flying entity in ecx; four stack arguments: id, kind, lo, hi; ret 0x10) */
+void CC_THISCALL S4R_IFlyingEntity_ConstructBase(game::simulation::IFlyingEntity *self, int32_t id, uint32_t kind, uint32_t lo, uint32_t hi);
 
 /* the hook entry for 0x46E970 (thiscall: the flying entity in ecx; the flags are the stack argument; ret 4) */
 game::simulation::IFlyingEntity *CC_THISCALL S4R_IFlyingEntity_ScalarDeleting(game::simulation::IFlyingEntity *self, uint32_t flags);

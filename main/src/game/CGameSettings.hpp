@@ -101,6 +101,17 @@ public:
     void        SetPlayerName2(int player, const msvc6::MsvcWString &name);
     uint8_t     Get4A7() const;         /* 0x578CF0: m_4a7 */
     void        ApplyMapCheckResult(int human); /* 0x4F02C0: thiscall, one stack argument; ret 4 */
+
+    /* 0x4F1530 (cdecl, no arguments; ret 0; the signed byte in al): the index of the local player in the settings' slots
+     * (m_address), -1 when there is no session or no settings, or more than 8 players. A slot counts as the local one when
+     * the session's host says so (its flag at +0xC set) or when its address is 127.0.0.1. 0 when no slot matches. */
+    static int8_t FindLocalPlayerIndex();
+    /* 0x4CF410 (cdecl, no arguments; ret 0; the byte in al): the state code of the settings, read by the lobby's Run. Uses the
+     * global settings; the flag at 0x7B76C3 is not decoded further. */
+    static uint8_t StateCode();
+    /* 0x4CEDA0 (cdecl, two stack arguments: the result and the player slot; ret 0; eax = the result): a copy of the AI player's
+     * name in the table g_aiNamesW (9 names), the copy made by the library's assign (see the cpp). */
+    static msvc6::MsvcWString *AIPlayerName(msvc6::MsvcWString *out, int index);
 };
 }
 static_assert(sizeof(game::CGameSettings) == 0x4C4, "game::CGameSettings");
@@ -123,6 +134,9 @@ msvc6::MsvcString *CC_THISCALL S4R_CGameSettings_GetMapTitle(game::CGameSettings
 void        CC_THISCALL S4R_CGameSettings_SetPlayerName2(game::CGameSettings *self, int player, const msvc6::MsvcWString *name);
 uint8_t     CC_THISCALL S4R_CGameSettings_Get4A7(game::CGameSettings *self);
 void        CC_THISCALL S4R_CGameSettings_ApplyMapCheckResult(game::CGameSettings *self, int human); /* 0x4F02C0 */
+int8_t      CC_CDECL S4R_CGameSettings_FindLocalPlayerIndex(void); /* 0x4F1530 */
+uint8_t     CC_CDECL S4R_CGameSettings_StateCode(void);            /* 0x4CF410 */
+msvc6::MsvcWString *CC_CDECL S4R_CGameSettings_AIPlayerName(msvc6::MsvcWString *out, int index); /* 0x4CEDA0 */
 }
 
 #endif

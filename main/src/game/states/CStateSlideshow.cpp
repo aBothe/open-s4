@@ -27,9 +27,18 @@ using msvc6::MsvcString;
 #define g_slideLastRender               GAME_VAR(DWORD, 0x007B892C)
 #define crt_sprintf                     ((int (CC_CDECL *)(char *, const char *, ...))IAT_PTR(0x005C1780))
 #define SLIDE_DEMO_FILE                 "DEMO.HTM"
-#define FUN_004e1db0_CreateSlideSurface ((bool (CC_CDECL *)(int))0x004E1DB0)  /* original: GUI surface of the slides */
+#define g_slideSurfaceMode              GAME_VAR(int32_t, 0x007B8A08)         /* the mode of the slides (CreateSlideSurface) */
+#define g_slideDesc                     GAME_VAR(engine::GfxGuiSurfaceDescription, 0x007B89F0)
+#define g_slideSurface                  GAME_VAR(int32_t, 0x00653E60)         /* the GUI surface handle of the slides */
 #define g_slideKeyCount                 GAME_VAR(int32_t, 0x007B8A0C)         /* incremented by CountKeyPress; the body reads it (0..10) */
-#define FUN_004e1e90_CountKeyBody       ((bool (CC_CDECL *)(void))0x004E1E90) /* original: the body of the key check (not rebuilt) */
+/* imports of the game (the original calls them through its import table; none of them is linked by the rebuild) */
+#define SLIDE_LR_LOADFROMFILE           0x10
+#define IMP_LoadImageA                  ((HANDLE (CC_STDCALL *)(HINSTANCE, const char *, UINT, int, int, UINT))IAT_PTR(0x005C18F0))
+#define IMP_CreateCompatibleDC          ((HDC (CC_STDCALL *)(HDC))IAT_PTR(0x005C10F0))
+#define IMP_SelectObject                ((HGDIOBJ (CC_STDCALL *)(HDC, HGDIOBJ))IAT_PTR(0x005C10DC))
+#define IMP_DeleteDC                    ((BOOL (CC_STDCALL *)(HDC))IAT_PTR(0x005C10E8))
+#define IMP_DeleteObject                ((BOOL (CC_STDCALL *)(HGDIOBJ))IAT_PTR(0x005C10E4))
+#define IMP_BitBlt                      ((BOOL (CC_STDCALL *)(HDC, int, int, int, int, HDC, int, int, DWORD))IAT_PTR(0x005C10E0))
 
 /* 0x4DC8E0 */
 CGameState *CC_CDECL CStateSlideshow::Create(int mode) { return new CStateSlideshow(mode); }
@@ -42,7 +51,7 @@ CStateSlideshow::CStateSlideshow(int mode)
     SetGuiModeIfNeeded();
     m_failed = false;
     m_mode   = mode;
-    if (!FUN_004e1db0_CreateSlideSurface(mode))
+    if (!CreateSlideSurface(mode))
         m_failed = true;
     S4R_Log("slideshow state created, mode %d", mode);
 }
@@ -88,18 +97,100 @@ bool CStateSlideshow::Run()
     return true;
 }
 
-/* 0x4E1E80 (cdecl, no arguments; ret 0): the counter 0x7B8A0C is incremented, then the original body 0x4E1E90 runs and its
-   al is the result. The body shows the upsell and downsell bitmaps by the counter (not rebuilt). */
+/* 0x4E1E80 (cdecl, no arguments; ret 0): the counter 0x7B8A0C is incremented, then CountKeyBody runs and its al is the
+   result. The body shows the upsell and downsell bitmaps by the counter. */
 bool CC_CDECL CStateSlideshow::CountKeyPress()
 {
     ++g_slideKeyCount;
-    return FUN_004e1e90_CountKeyBody();
+    return CountKeyBody();
+}
+
+/* 0x4E1DB0 (cdecl, one argument: the mode; ret 0; al = result). The mode goes to 0x7B8A08, the counter 0x7B8A0C is reset to 0,
+   and the GUI surface of the slides is made the size of the output (the description at 0x7B89F0; unk00, unk04 and flags are
+   zero). When the engine returns -1 for the surface, the error is traced and false is returned. Otherwise the surface is
+   shown and the result is CountKeyBody's al != 0. */
+bool CC_CDECL CStateSlideshow::CreateSlideSurface(int mode)
+{
+    g_slideSurfaceMode   = mode;
+    g_slideDesc.unk00    = 0;
+    g_slideDesc.unk04    = 0;
+    g_slideDesc.flags    = 0;
+    g_slideKeyCount      = 0;
+    g_slideDesc.height   = engine::IGfxEngine::Current()->GetOutputHeight();
+    g_slideDesc.width    = engine::IGfxEngine::Current()->GetOutputWidth();
+    const int32_t surface = engine::IGfxEngine::Current()->CreateGuiSurface(&g_slideDesc);
+    g_slideSurface       = surface;
+    if (surface == -1) {
+        S4R_Trace("Slideshow.cpp: Error creating GUI Surface!");
+        return false;
+    }
+    engine::IGfxEngine::Current()->SetVisibilityOfGuiSurface(surface, true);
+    return CountKeyBody() != false;
+}
+
+/* 0x4E1E90 (cdecl, no arguments; ret 0; al = result). The counter 0x7B8A0C must be below 10. The bitmap "upsell<n>.bmp"
+   (mode 0) or "downsell<n>.bmp" (mode 1) of the counter is loaded; when it is missing, the counter goes up and the next one is
+   tried, up to 10. A found bitmap is drawn on the GUI surface (the output size, SRCCOPY) through a memory DC. Only the error of
+   BitBlt returns false; then the DC, the bitmap and the surface DC are not released, as in the original (bug kept). */
+bool CC_CDECL CStateSlideshow::CountKeyBody()
+{
+    if (g_slideKeyCount >= 10)
+        return false;
+    char    name[248];
+    HBITMAP bitmap;
+    for (;;) {
+        if (g_slideSurfaceMode == 0)
+            crt_sprintf(name, "upsell%d.bmp", g_slideKeyCount);
+        else
+            crt_sprintf(name, "downsell%d.bmp", g_slideKeyCount);
+        bitmap = (HBITMAP)IMP_LoadImageA(NULL, name, 0 /* IMAGE_BITMAP */, 0, 0, SLIDE_LR_LOADFROMFILE);
+        if (bitmap)
+            break;
+        ++g_slideKeyCount;
+        if (g_slideKeyCount >= 10)
+            break;
+    }
+    if (!bitmap)
+        return false;
+
+    HDC dc;
+    engine::IGfxEngine::Current()->GetGuiSurfaceDC(g_slideSurface, &dc);
+    HDC       memDC     = IMP_CreateCompatibleDC(NULL);
+    HGDIOBJ   oldBitmap = IMP_SelectObject(memDC, bitmap);
+    engine::IGfxEngine::Current()->GetOutputWidth();  /* the original reads the width and the height here and drops them */
+    engine::IGfxEngine::Current()->GetOutputHeight();
+    const int height = engine::IGfxEngine::Current()->GetOutputHeight();
+    const int width  = engine::IGfxEngine::Current()->GetOutputWidth();
+    if (!IMP_BitBlt(dc, 0, 0, width, height, memDC, 0, 0, SRCCOPY))
+        return false;
+    IMP_SelectObject(memDC, oldBitmap);
+    if (!IMP_DeleteDC(memDC))
+        S4R_Trace("SlideShow.cpp: Could not release compDC!");
+    engine::IGfxEngine::Current()->ReleaseGuiSurfaceDC(g_slideSurface, dc);
+    IMP_DeleteObject(bitmap);
+    return true;
 }
 
 /* hook entry point for 0x4E1E80: the key check's counter step and body, cdecl, no arguments; returns the body's al */
 bool CC_CDECL S4R_CStateSlideshow_CountKeyPress()
 {
     const bool result = CStateSlideshow::CountKeyPress();
+    S4R_NO_TAIL_JUMP();
+    return result;
+}
+
+/* hook entry point for 0x4E1DB0 (cdecl, one argument; ret 0) */
+bool CC_CDECL S4R_CStateSlideshow_CreateSlideSurface(int mode)
+{
+    const bool result = CStateSlideshow::CreateSlideSurface(mode);
+    S4R_NO_TAIL_JUMP();
+    return result;
+}
+
+/* hook entry point for 0x4E1E90 (cdecl, no arguments; ret 0) */
+bool CC_CDECL S4R_CStateSlideshow_CountKeyBody()
+{
+    const bool result = CStateSlideshow::CountKeyBody();
     S4R_NO_TAIL_JUMP();
     return result;
 }

@@ -62,6 +62,44 @@ uint32_t CNetGame::SendNetMessage(uint32_t type, uint32_t wParam, uint32_t lPara
     return (queued & 0xFFFFFF00u) | 1u;
 }
 
+/* 0x57C980 (thiscall, one stack argument: the event, a CEvn_Logic; ret 4; returns eax). The trace (0x664980: type, player, wParam,
+ * lParam) is written first, always. A player whose record is not active gets nothing, unless the type is 0xFA2 (the skip path returns
+ * the event pointer in eax). Otherwise the event is copied field by field (not with the constructor: the handled byte is 0, the vtable
+ * is 0x603F70) and queued on the host (CGameHost::QueueEvent). The result is (value & ~0xFF) | 1. The original's copy has one dead dword
+ * past the event (frame slot); its SEH frame only cleans up and is not reproduced. */
+uint32_t CNetGame::Send(engine::CEvn_Event *evBase)
+{
+    engine::CEvn_Logic *const ev = reinterpret_cast<engine::CEvn_Logic *>(evBase);
+    if (util::STraceEntry *entry = util::CTraceRing::Instance().Next()) {
+        entry->format = reinterpret_cast<const char *>(static_cast<uintptr_t>(0x00664980u));
+        entry->a = ev->type;
+        entry->b = ev->player;
+        entry->c = ev->wParam;
+        entry->d = ev->lParam;
+    }
+    const bool active = game::CPlayerManager::Info(static_cast<int>(ev->player)).active != 0;
+    if (!active && ev->type != 0x0FA2u)
+        return (static_cast<uint32_t>(reinterpret_cast<uintptr_t>(ev)) & 0xFFFFFF00u) | 1u;
+
+    engine::CEvn_Logic copy(ev->type, ev->wParam, ev->player);
+    copy.vtable  = reinterpret_cast<const void *>(static_cast<uintptr_t>(0x00603F70u));
+    copy.lParam  = ev->lParam;
+    copy.extra   = ev->extra;
+    copy.logic18 = ev->logic18;
+    copy.logic1c = ev->logic1c;
+    const uint32_t queued = host->QueueEvent(&copy);
+    return (queued & 0xFFFFFF00u) | 1u;
+}
+
+/* 0x57CC30 (thiscall, one stack argument: the event out; ret 4; returns out). The host's next event goes into out through 0x57A2F0
+ * (CGameHost, thiscall, one stack argument, ret 4; not rebuilt: it takes the message stacks at +0x14 and calls their 0x57DFD0). The
+ * original leaves ecx at 0 on return (a saved copy is restored from the stack); no caller reads ecx. */
+engine::CEvn_Logic *CNetGame::FetchHostEvent(engine::CEvn_Logic *out)
+{
+    ((void (CC_THISCALL *)(void *, engine::CEvn_Logic *))0x0057A2F0)(host, out);
+    return out;
+}
+
 /* two dwords the constructor copies into the object (+0x10, +0x14); the original uses them nowhere else in the code
  * that is rebuilt, and their meaning is not known */
 #define g_netSetupA GAME_VAR(uint32_t, 0x00A31B80)
@@ -149,7 +187,7 @@ bool CNetGame::Poll()
 }
 
 /* 0x57CB40 (thiscall, no argument; ret 0). The C++ exception frame of the original (no catch block) is not reproduced. The
- * event is taken from the host by 0x57CC30 (not rebuilt: thiscall with the event as one argument, ret 4; its host is the one at +8).
+ * event is taken from the host by FetchHostEvent (0x57CC30).
  * The copy is a CEvn_Logic with the fields of the event: type, wParam, lParam, extra, the 0x18 and 0x1C words, the player byte, and
  * the handled byte 0 (the constructor). The original's eax at the exit is the address of the local event (with its low byte set to
  * 1); no caller reads it, so the function is void here. */
@@ -161,7 +199,7 @@ void CNetGame::Pump()
         /* the event buffer of the original (its vtable is set by the host's fetch, nothing is constructed here) */
         alignas(8) unsigned char raw[sizeof(engine::CEvn_Logic)];
         engine::CEvn_Logic *const out = reinterpret_cast<engine::CEvn_Logic *>(raw);
-        ((void *(CC_THISCALL *)(void *, void *))0x0057CC30)(this, out);
+        FetchHostEvent(out);
         if (out->player == 0)
             return;
         engine::CEvn_Logic copy(out->type, out->wParam, out->player);
@@ -184,6 +222,22 @@ void CC_THISCALL S4R_CNetGame_Pump(CNetGame *self)
 {
     self->Pump();
     S4R_NO_TAIL_JUMP();
+}
+
+/* the hook entry of 0x57C980 (thiscall, ret 4; the eax of the original is returned) */
+uint32_t CC_THISCALL S4R_CNetGame_Send(CNetGame *self, CEvn_Event *ev)
+{
+    const uint32_t result = self->Send(ev);
+    S4R_NO_TAIL_JUMP();
+    return result;
+}
+
+/* the hook entry of 0x57CC30 (thiscall, ret 4; returns the event argument) */
+engine::CEvn_Logic *CC_THISCALL S4R_CNetGame_FetchHostEvent(CNetGame *self, engine::CEvn_Logic *out)
+{
+    engine::CEvn_Logic *const result = self->FetchHostEvent(out);
+    S4R_NO_TAIL_JUMP();
+    return result;
 }
 
 /* the hook entry of 0x57C880 (thiscall, ret 0x10; the eax of the original is returned) */

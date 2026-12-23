@@ -5,19 +5,15 @@
  *   Thiscall on the sector AI, three stack arguments (the node, value, count), ret 0xC, no result.
  *   The node's virtual slot 4 (thiscall, one argument) is called for the keys 2, 3, 4 and 5 (r1, r2, r3, r4), in that order.
  *   Then the counts (+0xC) of the objects at this+0x28, +0x2C, +0x30 and +0x34 are read (A, B, C, D), all signed.
- *   The Assign 0x510D90 (not rebuilt, called by its address) runs for key 2 with a count t and for key 3 with the rest n, then, when (r1 + r2) / 6 - r3 is above
- *   zero and C is above zero, for key 4 with a count of at most 4 and C; then, when r4 is below 1 and D is at least 1, the picker
- *   0x510CD0 (not rebuilt; thiscall, four arguments, ret 0x10) runs for key 5 with the limit 9999.
+ *   AssignToNode (0x510D90, CAISectorAI_AssignToNode.cpp) runs for key 2 with a count t and for key 3 with the rest n, then, when
+ *   (r1 + r2) / 6 - r3 is above zero and C is above zero, for key 4 with a count of at most 4 and C; then, when r4 is below 1 and
+ *   D is at least 1, TakeNode (0x510CD0, CAISectorAI_TakeNode.cpp) runs for key 5 with the limit 9999.
  *   The owner's list fields (+0x20 array, +0x28..+0x34 objects) are not named yet.
  */
 
 #include "s4.h"
 #include "game/ai/sectors/CAINormalSectorAI.hpp"
 #include "game/ai/AIConstants.hpp"
-
-/* the picker of 0x510CD0: thiscall on the owner, four stack arguments (the node, value, the list kind, the limit; ret 0x10); it
-   returns the node it took (eax) or null. Not rebuilt; called by its address. */
-#define FUN_00510CD0_TakeNode ((void *(CC_THISCALL *)(void *owner, void *node, uint32_t value, uint32_t kind, uint32_t limit))0x00510CD0)
 
 namespace {
 
@@ -73,8 +69,8 @@ void CAINormalSectorAI::GiveNodeTarget(void *node, uint32_t value, uint32_t coun
         t += n;
         n = B;
     }
-    FUN_00510D90_Assign(this, node, value, 2, static_cast<uint32_t>(t));
-    FUN_00510D90_Assign(this, node, value, 3, static_cast<uint32_t>(n));
+    AssignToNode(node, value, 2, t);
+    AssignToNode(node, value, 3, n);
 
     /* the key 4 part: q = (r1 + r2) / 6 (the original's multiply by 0x2AAAAAAB without a shift, with the sign fix), q - r3 above 0 and C above 0 */
     const int32_t q = static_cast<int32_t>(static_cast<uint32_t>(r1) + static_cast<uint32_t>(r2)) / 6;
@@ -85,12 +81,12 @@ void CAINormalSectorAI::GiveNodeTarget(void *node, uint32_t value, uint32_t coun
             cnt = 4;
         if (cnt > C)
             cnt = C;
-        FUN_00510D90_Assign(this, node, value, 4, static_cast<uint32_t>(cnt));
+        AssignToNode(node, value, 4, cnt);
     }
 
     /* the key 5 part: r4 below 1 and D at least 1 */
     if (r4 < 1 && D >= 1)
-        FUN_00510CD0_TakeNode(this, node, value, 5, 9999);
+        TakeNode(node, value, 5, 9999);
 }
 
 } /* namespace game::ai::sectors */

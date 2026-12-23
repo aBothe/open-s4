@@ -20,11 +20,11 @@
 #include "io/CMapFile.hpp"
 #include "io/Cipher.hpp"
 #include "io/PackedEncoder.hpp"
+#include "util/Crc32.hpp"
 
 using io::CMapFile;
 using io::PackedEncoder;
 
-#define CRC_TABLE  ((const uint32_t *)0x00A34120)                                        /* the CRC-32 table */
 
 /* the block size of the original's loop (0x3D0900) */
 static const unsigned kBlockSize = 4000000;
@@ -77,9 +77,5 @@ void CC_STDCALL S4R_RecordEncrypt(void *data, unsigned len)
  * The record stores this value. */
 unsigned CC_STDCALL S4R_RecordChecksum(const uint8_t *p, unsigned n)
 {
-    uint32_t crc = 0;
-    for (unsigned i = 0; i < n; i++)
-        crc = (crc >> 8) ^ CRC_TABLE[(crc & 0xff) ^ p[i]];
-    uint32_t lo = crc & 0xffff;
-    return ((lo & 0xff) << 8) | ((lo >> 8) & 0xff);
+    return util::Crc32::Swapped16(util::Crc32::Update(0, p, n));
 }

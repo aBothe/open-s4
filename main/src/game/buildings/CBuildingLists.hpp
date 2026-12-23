@@ -106,6 +106,10 @@ struct CBuildingLists {
        FirstObject on the object at 0x6E4F80 (0 when the list is empty). */
     static uint32_t FirstFor(uint32_t player, uint32_t kind);
 
+    /* 0x4F3120 (cdecl, one argument: the building kind; ret 0): the name of the kind (BUILDING_WOODCUTTERHUT ...), the first
+       dword of the 8-byte record at 0x5E9114 + 8 * kind; "<INVALID>" (0x5F4350) for a kind of 83 or more (unsigned). */
+    static const char *KindName(uint32_t kind);
+
     /* 0x428BE0 (thiscall, two stack arguments: the packed position and the player; ret 8): true when a manakopter hall of the
        player lies within HexDistance below 25 of the position (the hall records at +0x46FDC, their count at +0x472AC). */
     bool HasManakopterHallWithin(int packed, int player);
@@ -152,6 +156,7 @@ void CC_THISCALL S4R_CBuildingLists_Remove424A40(game::buildings::CBuildingLists
 int32_t CC_THISCALL S4R_CBuildingLists_CountOf(game::buildings::CBuildingLists *self, int player, int kind, int mode); /* 0x4261D0 (ret 0xC) */
 uint32_t CC_CDECL S4R_CBuildingLists_CountFor(uint32_t player, uint32_t kind, uint32_t mode); /* 0x508AD0 (ret 0) */
 uint32_t CC_CDECL S4R_CBuildingLists_FirstFor(uint32_t player, uint32_t kind); /* 0x508AF0 (ret 0) */
+const char *CC_CDECL S4R_CBuildingLists_KindName(uint32_t kind); /* 0x4F3120 (ret 0) */
 uint32_t CC_THISCALL S4R_CBuildingLists_SiteHeightError426D90(game::buildings::CBuildingLists *self, int x, int y, int kind, int owner, int subIndex, int wanted); /* 0x426D90 (ret 0x18) */
 int32_t CC_THISCALL S4R_CBuildingLists_SiteFit427E30(game::buildings::CBuildingLists *self, int x, int y, int kind, int subIndex, int commit); /* 0x427E30 (ret 0x14) */
 int32_t CC_THISCALL S4R_CBuildingLists_FindSite427610(game::buildings::CBuildingLists *self, int x, int y, int player, int kind, int mode); /* 0x427610 (ret 0x14) */

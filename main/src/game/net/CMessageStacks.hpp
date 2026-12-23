@@ -5,6 +5,10 @@
 #include "msvc6.h"
 #include "game/net/CMessageStack.hpp"
 
+namespace engine {
+struct CEvn_Logic;
+}
+
 /* CMessageStacks.cpp */
 
 /* The message stacks of all players of the session (host + 0x14; the name is a guess): per channel (+0xC
@@ -29,6 +33,13 @@ struct CMessageStacks {
     /* 0x57DCF0 (thiscall, three stack arguments: the players, reserved, tick; ret 0xC; returns this): the rows are the x87
      * value of ChannelCount (1 becomes 2), the stacks are made by 0x57DDE0 (its result goes to ready04), the counters are set. */
     CMessageStacks *Construct(int playerCount, int reserved, int tick);
+    /* 0x57DDE0 (thiscall, no stack argument; ret 0; returns al): every entry of the rows (channels x players) gets a new CMessageStack
+     * (operator new 0x1C, then its constructor 0x57D4B0; a failed new leaves 0). The result is (this + 0x14) != 0, so true. */
+    bool MakeStacks();
+    /* 0x57DF40 (thiscall, one stack argument: the event, a CEvn_Logic; ret 4; returns eax): the event's tick (extra) before the
+     * current tick (tick658) is discarded with a trace; otherwise it goes to the stack of channel (tick - current) and player
+     * (event's player - 1) through CMessageStack::Append (0x57D580). */
+    uint32_t AddEvent(engine::CEvn_Logic *ev);
     /* 0x57E480 (thiscall, two stack arguments: the player count, the delay; ret 8): for each player, the stacks of the channels
      * 1 .. channels-1 get the stamp timeGetTime() + delay. Returns the count when it is not positive, else 0 (eax of the original). */
     int  SetTimers(int playerCount, uint32_t delay);
@@ -53,5 +64,7 @@ game::net::CMessageStacks *CC_THISCALL S4R_CMessageStacks_ScalarDeleting(game::n
 void CC_THISCALL S4R_CMessageStacks_DestructBody(game::net::CMessageStacks *self);                                        /* 0x57dd80 */
 game::net::CMessageStacks *CC_THISCALL S4R_CMessageStacks_Construct(game::net::CMessageStacks *self, int players, int reserved, int tick); /* 0x57dcf0 (ret 0xC) */
 int CC_THISCALL S4R_CMessageStacks_SetTimers(game::net::CMessageStacks *self, int players, uint32_t delay);                /* 0x57e480 (ret 8) */
+bool CC_THISCALL S4R_CMessageStacks_MakeStacks(game::net::CMessageStacks *self);                                          /* 0x57dde0 (ret 0) */
+uint32_t CC_THISCALL S4R_CMessageStacks_AddEvent(game::net::CMessageStacks *self, engine::CEvn_Logic *ev);               /* 0x57df40 (ret 4) */
 
 #endif

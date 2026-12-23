@@ -14,6 +14,11 @@ class CInternationalTrader {
 public:
     static const uint32_t kVtable = 0x005D76E8; /* CInternationalTrader's vtable, stored at +0x00 */
 
+    /* the object's own dwords (the object is 0x14 bytes in CSavegame; these are the first three): */
+    uint32_t vtable;    /* +0x00: the vptr, stored by SetVtableOnly and Construct */
+    int32_t  field04;   /* +0x04: -1 after Construct (the name is not known) */
+    uint32_t version08; /* +0x08: 1 after Construct; Save writes it as the version (the name is a guess) */
+
     /* one 0x160-byte element of the two lists (a node of msvc6::List is that plus the two links) */
     struct Record {
         uint8_t bytes[0x160];
@@ -34,6 +39,11 @@ public:
     /* 0x4B1180 (thiscall, no arguments; ret 0): the base-part store of the vptr, and nothing else */
     void SetVtableOnly();
 
+    /* 0x4B1340 (thiscall, no arguments; ret 0; returns this in eax, which the caller reads): the full constructor. The
+       version dword +0x08 becomes 1, the vptr is stored, the one-time block table is built (S4R_InitTables4B1190, 0x4B1190,
+       cdecl, rebuilt), then field04 becomes -1. */
+    CInternationalTrader *Construct();
+
     /* 0x4B1360 (stdcall: the object, the stream; ret 8; virtual slot 0, the load): the object is not used. The tag 0x2D6EBB9B
        (stream slot 3), then the version as a dword, which must be 1 (else nothing more). Then the count n, then for each of
        the n table entries (no check against the table's size): 9 bytes to +0x1C, the count of list A and its records (0x160
@@ -51,10 +61,13 @@ public:
     /* 0x4B1680 (stdcall: player, offset; ret 8): that byte becomes 1 when it is zero, else 0 */
     static void ToggleFlag(uint32_t player, uint32_t offset);
 };
+static_assert(offsetof(CInternationalTrader, field04) == 0x04, "field04");
+static_assert(offsetof(CInternationalTrader, version08) == 0x08, "version08");
 }
 
 /* hook thunks of CInternationalTrader (stdcall, as the virtual slots are called) */
 void CC_THISCALL S4R_CInternationalTrader_SetVtableOnly(game::trade::CInternationalTrader *self);
+game::trade::CInternationalTrader *CC_THISCALL S4R_CInternationalTrader_Construct(game::trade::CInternationalTrader *self); /* 0x4B1340 */
 void CC_STDCALL S4R_CInternationalTrader_Load(void *object, void *stream); /* 0x4B1360 */
 void CC_STDCALL S4R_CInternationalTrader_Save(void *object, void *stream); /* 0x4B1560 */
 void CC_STDCALL S4R_CInternationalTrader_SetFlag(uint32_t player, uint32_t offset, uint8_t value); /* 0x4B1660 */

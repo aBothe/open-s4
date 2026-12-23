@@ -70,6 +70,11 @@ public:
        0, 0} through its vtable slot 20. Returns the eax of that call (see CDarkTribe.cpp) */
     static uint32_t SettlerTakesBuilding(uint32_t settlerId, uint32_t buildingId);
 
+    /* 0x0048F670 (thiscall on no object, so static: four arguments the id, x, y and flag; ret 0x10): for a deco object of the id,
+       the deco table's cell mark or the event sender's event, then the cell's bit 0x04 and the engine's SetDarkLand (see CDarkTribe.cpp).
+       No result: the callers do not read the eax of its exits */
+    static void SetDarkLandFromDeco(uint32_t id, uint32_t x, uint32_t y, uint32_t flag);
+
     /* 0x0048F500 (thiscall, four arguments x, y, flag and extra; ret 0x10; not virtual): sets or clears bit 0x04 of the cell's
        flag byte (0 when the flag's low byte is 0), tells the engine (SetDarkLand) and then does the cell's update; returns the
        eax of the last step (see CDarkTribe.cpp; on the early exit it is (x & ~0xFF) | the old flag byte) */
@@ -96,5 +101,6 @@ uint32_t CC_STDCALL S4R_CDarkTribe_SearchRing(int32_t x, int32_t y, uint32_t kin
 uint32_t CC_STDCALL S4R_CDarkTribe_SettlerTakesBuilding(uint32_t settlerId, uint32_t buildingId); /* 0x0048F020 (stdcall, ret 8) */
 uint32_t CC_THISCALL S4R_CDarkTribe_DarkLandRing(CDarkTribe *self, uint32_t x, uint32_t y, uint32_t flag, uint32_t extra); /* 0x0048F410 (ret 0x10) */
 uint32_t CC_THISCALL S4R_CDarkTribe_SetDarkLandCell(CDarkTribe *self, uint32_t x, uint32_t y, uint32_t flag, uint32_t extra); /* 0x0048F500 (ret 0x10) */
+void CC_THISCALL S4R_CDarkTribe_SetDarkLandFromDeco(CDarkTribe *self, uint32_t id, uint32_t x, uint32_t y, uint32_t flag); /* 0x0048F670 (ret 0x10) */
 
 #endif

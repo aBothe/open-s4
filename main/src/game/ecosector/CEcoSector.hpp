@@ -84,6 +84,10 @@ public:
     void ChangeSupplyPriority(game::GoodKind good, game::BuildingKind building, int8_t change); /* 0x49cc90 (ret 0xC) */
     void GetTransportPriorities(info::CTransportpriorityInfo *record);  /* 0x49ccb0 (ret 4) */
     void ChangeTransportPriority(game::GoodKind good, int change); /* 0x49cce0 (ret 8) */
+    /* 0x56CBB0 (cdecl, no arguments; ret 0): refreshes the transport-priority buttons (GuiEngine2 dialog 0x19, 42 controls) from the
+       button tables at 0x6618F4, 0x7944D4, 0x7944D8, 0x602CA4 and 0xA30DA0. The eax left at the ret is not reproduced (the callers are
+       dispatch stubs that return it, see CEcoSector_Priority.cpp). */
+    static void RefreshTransportButtons();
     /* 0x49E210 (thiscall, no arguments; ret 0): every 16-byte record of v198 frees the pointer at its +4 (the free is called even
        for zero) and its words +4, +8 and +0xC are zeroed; then the array itself is freed and the three words of v198 are zeroed. */
     void ReleaseV198Entries();
@@ -235,6 +239,7 @@ void CC_THISCALL S4R_CEcoSector_SetSupplyPriorities(game::ecosector::CEcoSector 
 void CC_THISCALL S4R_CEcoSector_ChangeSupplyPriority(game::ecosector::CEcoSector *self, game::GoodKind good, int building, int change);
 void CC_THISCALL S4R_CEcoSector_GetTransportPriorities(game::ecosector::CEcoSector *self, game::info::CTransportpriorityInfo *record);
 void CC_THISCALL S4R_CEcoSector_ChangeTransportPriority(game::ecosector::CEcoSector *self, game::GoodKind good, int change);
+void CC_CDECL S4R_CEcoSector_RefreshTransportButtons(); /* 0x56CBB0 (cdecl, ret 0; CEcoSector_Priority.cpp) */
 void CC_THISCALL S4R_CEcoSector_Save(game::ecosector::CEcoSector *self, msvc6::OStream &stream);    /* 0x499C30 (CEcoSector_Save.cpp) */
 void CC_THISCALL S4R_CEcoSector_CleanUpBuildingNeed49C8A0(game::ecosector::CEcoSector *self, uint32_t id); /* 0x49C8A0 (ret 4; CEcoSector_BuildingNeed.cpp) */
 void CC_THISCALL S4R_CEcoSector_StepEachSlot(game::ecosector::CEcoSector *self); /* 0x49DAE0 */

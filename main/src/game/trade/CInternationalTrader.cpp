@@ -6,6 +6,7 @@
 
 #include "s4.h"
 #include "StoreVtable.hpp"
+#include "CInputProcessor.hpp"
 #include "game/trade/CInternationalTrader.hpp"
 
 using game::trade::CInternationalTrader;
@@ -20,6 +21,25 @@ void CC_THISCALL S4R_CInternationalTrader_SetVtableOnly(CInternationalTrader *se
 {
     self->SetVtableOnly();
     S4R_NO_TAIL_JUMP();
+}
+
+/* 0x4B1340 (thiscall, no arguments; ret 0; returns this): the listing stores +0x08 = 1, then the vptr, then calls
+   0x4B1190 (rebuilt as S4R_InitTables4B1190: cdecl, no arguments; its SEH frame is not reproduced), then +0x04 = -1
+   and eax = this. The call takes no argument from this object. */
+CInternationalTrader *CInternationalTrader::Construct()
+{
+    version08 = 1;
+    vtable = kVtable;
+    S4R_InitTables4B1190();
+    field04 = -1;
+    return this;
+}
+
+CInternationalTrader *CC_THISCALL S4R_CInternationalTrader_Construct(CInternationalTrader *self)
+{
+    CInternationalTrader *const result = self->Construct();
+    S4R_NO_TAIL_JUMP();
+    return result;
 }
 
 namespace {

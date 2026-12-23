@@ -20,6 +20,27 @@ public:
        operator delete (0x5AFEF6); the words +0x38, +0x3C and +0x40 become 0; the object base's destructor (0x472570, ObjectBase::Destruct,
        not rebuilt) runs last. No fs:[0] frame in the listing. */
     void DestructBody();
+
+    /* 0x4709C0 (thiscall, one stack argument: the stream; ret 4; not virtual): the base load of an entity (CBuilding, CPile and
+       CDecoObject): ObjectBase::Load, then the interface part from +0x24 (see IAnimatedEntity.cpp). Throws the invalid map
+       exception when the version is not 1. */
+    void LoadBase(void *stream);
+
+    /* the interface part after the object base (+0x24 up to the record array's end), as LoadBase fills it */
+    struct InterfaceTail {
+        uint8_t  field24;            /* +0x24: a short's low byte from the stream */
+        uint8_t  field25;            /* +0x25: a short's low byte from the stream */
+        uint16_t word26;             /* +0x26 */
+        uint16_t word28;             /* +0x28 */
+        uint16_t word2A;             /* +0x2A */
+        uint32_t field2C;            /* +0x2C */
+        int32_t  field30;            /* +0x30 */
+        uint8_t  recordsAllocator;   /* +0x34: the vector's allocator (an empty class: one byte, its value is not used) */
+        char     pad35[3];           /* +0x35 */
+        uint8_t *recordsBegin;       /* +0x38: the array of 0x18-byte records */
+        uint8_t *recordsEnd;         /* +0x3C */
+        uint8_t *recordsCapacity;    /* +0x40 */
+    };
 };
 
 }
@@ -28,5 +49,7 @@ public:
 game::simulation::IAnimatedEntity *CC_THISCALL S4R_IAnimatedEntity_ScalarDeleting(game::simulation::IAnimatedEntity *self, uint32_t flags);
 /* the hook entry for 0x40D8B0 (thiscall, no arguments; ret 0) */
 void CC_THISCALL S4R_IAnimatedEntity_DestructBody(game::simulation::IAnimatedEntity *self);
+/* the hook entry for 0x4709C0 (thiscall: the entity in ecx; the stream is the stack argument; ret 4) */
+void CC_THISCALL S4R_IAnimatedEntity_LoadBase(game::simulation::IAnimatedEntity *self, void *stream);
 
 #endif

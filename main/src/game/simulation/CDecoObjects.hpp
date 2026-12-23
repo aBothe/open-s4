@@ -32,6 +32,11 @@ public:
        CLogic::DtorBody calls it as the destructor body of the object at 0x682A38. */
     void ClearCells();
 
+    /* 0x40EAC0 (thiscall, no arguments; ret 0): when flag1C is clear, the object table is loaded from GameData\ObjectInfo.xml
+       (0x4100E0, thiscall on this, not rebuilt); then flag1C becomes 1. Called by CMapGeneratorHost::Construct and by an
+       original caller at 0x4E47DF. */
+    void EnsureObjectInfoLoaded();
+
     /* 0x40EA10 (thiscall, one argument: the id; ret 4): removes the deco object of the id. For an id other than 0 the object's
        position (x: the low word, y: the high word, signed) and its word0C go to 0x40ECA0 (thiscall on this, with 0 as the last
        argument; that routine reads ecx through 0x40EAE0, so this is passed on), then CObjectList::Delete removes the object. There
@@ -104,6 +109,7 @@ void *CC_CDECL S4R_CDecoObjects_AllocBlock(int size);
 /* 0x4116E0 (cdecl, one argument: the size; ret 0): the same code as 0x40DCD0 (a second copy of AllocBlock in the original, the same pool) */
 void *CC_CDECL S4R_CDecoObjects_AllocBlock_4116E0(int size);
 void CC_THISCALL S4R_CDecoObjects_ClearCells(game::simulation::CDecoObjects *self); /* 0x40E100 */
+void CC_THISCALL S4R_CDecoObjects_EnsureObjectInfoLoaded(game::simulation::CDecoObjects *self); /* 0x40EAC0 (ret 0) */
 void CC_THISCALL S4R_CDecoObjects_RemoveObject(game::simulation::CDecoObjects *self, int id); /* 0x40EA10 (thiscall, ret 4) */
 void CC_STDCALL S4R_CDecoObjects_DeleteCellObject(int id); /* 0x40EA50 (ret 4) */
 uint32_t CC_THISCALL S4R_CDecoObjects_MarkCell(game::simulation::CDecoObjects *self, int x, int y, int value, int a4, int a5); /* 0x40E8D0 (ret 0x14) */

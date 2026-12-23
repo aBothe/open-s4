@@ -120,6 +120,34 @@ const char *CTextMsgHandler::GetKey(unsigned textId)
     return *(const char *const *)((const char *)g_keyTable + textId * 8);
 }
 
+/* 0x4F3230 (cdecl, one argument: the key name; ret 0; returns the text id of the first key equal to the name, else -1). The
+   listing compares the name with each key of g_keyTable (the 0xEFC records of GetKey) byte by byte; the original's two loops
+   (the first 0x77E records, then the rest) are one search, and the id found is the record's index (the dword before the key,
+   which equals the index in all 0xEFC records). A NULL or empty name gives -1 at once. */
+int CTextMsgHandler::TextIdByKey(const char *name)
+{
+    if (name == nullptr || *name == '\0')
+        return -1;
+    for (unsigned id = 0; id < 0xEFCu; id++) {
+        const char *a = name;
+        const char *b = GetKey(id);
+        while (*a != '\0' && *a == *b) {
+            a++;
+            b++;
+        }
+        if (*a == *b)
+            return static_cast<int>(id);
+    }
+    return -1;
+}
+
+int CC_CDECL S4R_CTextMsgHandler_TextIdByKey(const char *name)
+{
+    const int result = CTextMsgHandler::TextIdByKey(name);
+    S4R_NO_TAIL_JUMP();
+    return result;
+}
+
 /* 0x4F6730: the lowest byte of v that is set, as a flag */
 unsigned CTextMsgHandler::LowestFlag(unsigned v)
 {

@@ -27,6 +27,8 @@
 #include "game/simulation/FlyingEntityBuckets.hpp"
 #include "game/movement/CWalking.hpp"
 #include "game/objects/ObjectKind.hpp"
+#include "game/EntityConstants.hpp"
+#include "game/simulation/CLogic.hpp"
 
 using game::simulation::ObjectFlags;
 
@@ -257,5 +259,64 @@ void game::simulation::IFlyingEntity::Dump(msvc6::OStream &os)
 void CC_THISCALL S4R_IFlyingEntity_Dump(game::simulation::IFlyingEntity *self, void *stream)
 {
     self->Dump(*(msvc6::OStream *)stream);
+    S4R_NO_TAIL_JUMP();
+}
+
+namespace {
+/* the event sender of the original: the object at +0x24 of the CLogic at 0xA32A28 (CManakopter.cpp uses the same offset) */
+void *EventSenderObject()
+{
+    return *reinterpret_cast<void **>(reinterpret_cast<uint8_t *>(game::simulation::CLogic::Current()) + 0x24);
+}
+} /* namespace */
+
+/* 0x46E880 (thiscall, four stack arguments: id, kind, lo, hi; ret 0x10; see IFlyingEntity.hpp). The eax of the original (this) is
+   not read: its one caller 0x46F6C0 overwrites it. The listing's EH state byte only guards the construction; the frame is not
+   reproduced. The ObjectBase part is made by 0x4724C0 (not rebuilt, thiscall, one argument: the id word). */
+void game::simulation::IFlyingEntity::ConstructBase(int32_t id, uint32_t value44, uint32_t lo, uint32_t hi)
+{
+    ((void (CC_THISCALL *)(void *, int32_t))0x004724C0u)(this, id);
+
+    vtbl = ANIMATED_ENTITY_VTBL;
+    /* the low byte of the id is the allocator byte of the task record array (+0x34) and of the list at +0x54 */
+    const uint8_t allocByte = static_cast<uint8_t>(id);
+    field24 = 0;
+    field25 = 0;
+    word26 = 0;
+    word28 = 0;
+    word2A = 0;
+    field2C = 0;
+    field30 = 0xFFFFFFFFu;
+    taskRecordsAlloc = allocByte;
+    taskRecordsBegin = nullptr;
+    taskRecordsEnd = nullptr;
+    taskRecordsCapacity = nullptr;
+
+    /* the list head of the object id list: a self-linked node of 0xC bytes, size 0 */
+    msvc6::MsvcListNode *node = static_cast<msvc6::MsvcListNode *>(((void *(CC_CDECL *)(uint32_t))0x005B0242u)(0xCu));
+    node->next = node;
+    node->prev = node;
+    objectIdList54.allocByte = allocByte;
+    objectIdList54.head = node;
+    objectIdList54.size = 0;
+
+    vtbl = (void *)0x005CB9BCu;
+    heading = static_cast<game::map::Heading>(0);
+    flags = 2;
+    objectFlags |= 0x8000u;
+    kind = static_cast<uint8_t>(ObjectKind::FlyingEntity);
+    field44 = value44;
+    targetX = static_cast<uint16_t>(lo);
+    targetY = static_cast<uint16_t>(hi);
+
+    /* the sender's slot 10 gives the value at +0x48 for (kind, lo, hi); thiscall, the callee pops its three arguments */
+    void *sender = EventSenderObject();
+    field48 = reinterpret_cast<uint32_t (CC_THISCALL *)(void *, uint32_t, uint32_t, uint32_t)>(VFUNC(sender, 10))(sender, value44, lo, hi);
+}
+
+/* the hook entry for 0x46E880 (thiscall: the flying entity in ecx; four stack arguments: id, kind, lo, hi; ret 0x10) */
+void CC_THISCALL S4R_IFlyingEntity_ConstructBase(game::simulation::IFlyingEntity *self, int32_t id, uint32_t kind, uint32_t lo, uint32_t hi)
+{
+    self->ConstructBase(id, kind, lo, hi);
     S4R_NO_TAIL_JUMP();
 }

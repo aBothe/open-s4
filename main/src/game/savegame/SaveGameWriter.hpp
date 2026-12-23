@@ -26,6 +26,9 @@ public:
 
     void WriteSection(const char *name, const char *alt);         /* 0x4E5C50: a section, with the progress step */
     void WriteObject(unsigned id, unsigned a, void *obj, const char *name, const char *alt); /* 0x4E5CD0 */
+    /* 0x55E400 (cdecl, one argument: the percent; ret 0): the save's progress bar (dialog 0x21, control 0x39F), then the GUI and the
+       frame are rendered and shown. Used by WriteSection and by CSavegame's part steps. */
+    static void SetProgress(int32_t percent);
     bool SaveCurrent();                                           /* 0x4E7270: CURRENT (chunk 0x84) */
     bool SaveWorld();                                             /* 0x4025C0: WORLD (chunks 0xD2 ... 0xD1, 0xCC) */
     void SaveGeneral();                                           /* 0x4E6E90: GENERAL (chunk 0x82) */
@@ -47,5 +50,7 @@ private:
 
 }
 }
+
+void CC_CDECL S4R_SaveGameWriter_SetProgress(int32_t percent); /* 0x55E400 (ret 0) */
 
 #endif

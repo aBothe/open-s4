@@ -53,8 +53,8 @@ public:
        load 0x40D910 (not rebuilt, called by address) reads the base part; then the version (must be 1; else the object is
        destructed and the CBBException thrown) and flag48, flag49, byte4A and word4C. */
     void Load(msvc6::IStream &stream);
-    /* 0x40D910 (thiscall, one argument: the stream; ret 4): the interface's load (vtable 0x5C24AC): the base part (0x4709C0,
-       original), the version 1 and the buildOver bool. Returns the object. */
+    /* 0x40D910 (thiscall, one argument: the stream; ret 4): the interface's load (vtable 0x5C24AC): the base part (IAnimatedEntity::LoadBase,
+       0x4709C0), the version 1 and the buildOver bool. Returns the object. */
     CDecoObject *InterfaceLoad(msvc6::IStream &stream);
     /* 0x40DA00 (thiscall, one argument: a bool; ret 4): the word at +0x0C looked up in the table at 0x6268F0 (0x40D540 for a
        nonzero argument, else 0x40D580, both kept original); the word itself when the lookup finds nothing. */

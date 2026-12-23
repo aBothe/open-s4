@@ -21,13 +21,13 @@
 #include "game/savegame/CGameChunkGeneral.hpp"
 #include "game/savegame/GeneralEntry.hpp"
 #include "CS4InvalidMapException.hpp"
+#include "util/Crc32.hpp"
 
 using game::savegame::CGameChunkGeneral;
 using game::savegame::GeneralEntry;
 using msvc6::MsvcString;
 using msvc6::MsvcTm;
 
-#define CRC_TABLE      ((const uint32_t *)0x00A34120)
 #define DATE_TABLE_DAY ((const char *)0x00653F24)      /* the month names of the day-first form, 6 bytes each */
 #define DATE_TABLE_EN  ((const char *)0x00653EDC)      /* the month names of the 12-hour form */
 
@@ -36,7 +36,7 @@ using msvc6::MsvcTm;
 /* 0x407F80: one byte into the CRC-32 state (thiscall, the state at ECX) */
 void CC_THISCALL S4R_CrcByte(uint32_t *crc, uint32_t b)
 {
-    *crc = CRC_TABLE[(*crc & 0xff) ^ (b & 0xff)] ^ (*crc >> 8);
+    *crc = util::Crc32::Update(*crc, static_cast<uint8_t>(b));
 }
 
 /* 0x407F30: n bytes into the CRC-32 state (thiscall, two arguments) */
@@ -50,8 +50,7 @@ void CC_THISCALL S4R_CrcBuffer(uint32_t *crc, const uint8_t *p, uint32_t n)
  * (fastcall, the state at ECX) */
 uint32_t CC_FASTCALL S4R_CrcHigh16(uint32_t *crc)
 {
-    uint32_t lo = *crc & 0xffff;
-    return ((lo & 0xff) << 24) | (((lo >> 8) & 0xff) << 16);
+    return util::Crc32::Swapped16(*crc) << 16;
 }
 
 static void CrcBytes(uint32_t *crc, const void *p, uint32_t n)

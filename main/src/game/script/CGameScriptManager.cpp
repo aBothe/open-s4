@@ -24,6 +24,7 @@
 #include "game/script/SScriptRefs.hpp"
 #include "game/script/SScriptHandlers.hpp"
 #include "game/CGameType.hpp"
+#include "engine/IEventEngine.hpp"
 
 using game::script::CGameScriptManager;
 using game::script::SScriptHandlers;
@@ -391,12 +392,135 @@ void CC_THISCALL S4R_CGameScriptManager_DeletingDtor(game::script::CGameScriptMa
 
 /* 0x47DA20 (thiscall, no arguments; ret 0): the thunk of RunBuffer. The body calls lua_doBuffer directly; the original calls
    its stdcall wrapper 0x47F100, whose status result this caller discards, so the effect is the same. */
-/* 0x485460 (cdecl, no arguments; ret 0): the idle step. The original's two SEH-framed callees (0x4850B0, no arguments; 0x485230,
-   two zero words, the caller pops them) are called by address. */
+/* the player records of the game: 0x90 bytes each, player p at 0x7D1B64 + p * 0x90; the first byte is the state flag
+   that the idle step tests (odd or even) */
+static uint8_t *PlayerRecord(uint32_t player)
+{
+    return reinterpret_cast<uint8_t *>(static_cast<uintptr_t>(0x007D1B64u + player * 0x90u));
+}
+
+/* the zero-ended list of the players of a team (1-based): 0x20 bytes (eight dwords) at 0x8077B0 + (team - 1) * 0x20 */
+static const uint32_t *TeamPlayers(int team)
+{
+    return reinterpret_cast<const uint32_t *>(static_cast<uintptr_t>(0x008077B0u + static_cast<uint32_t>(team - 1) * 0x20u));
+}
+
+/* 0x4850B0 (cdecl, no arguments; ret 0): every player (1 .. the count at 0x8076D0) whose state flag is odd, and for whom
+   0x485090 (the building lists 0x428250 with limit 1, negated) answers nonzero, gets its first dword changed to
+   ((x - 0x536034CF) | 1) + 0x536034CF, and the event 0x38 (the player, 0) is sent. The name is a guess from the use.
+   The count is read once. The EH frame of the original is not reproduced (no catch block). */
+void CC_CDECL CGameScriptManager::SendPlayerStateEvents()
+{
+    const int count = GAME_VAR(int, 0x008076D0);
+    for (int i = 1; i <= count; i++) {
+        uint8_t *rec = PlayerRecord(static_cast<uint32_t>(i));
+        if (((static_cast<uint32_t>(*rec) - 1u) & 1u) != 0)  /* the flag is even: skip */
+            continue;
+        if (((int (CC_CDECL *)(int))0x00485090)(i) == 0)
+            continue;
+        uint32_t *head = reinterpret_cast<uint32_t *>(rec);
+        *head = ((*head - 0x536034CFu) | 1u) + 0x536034CFu;
+        engine::CEvn_Event ev(0x38, static_cast<unsigned>(i), 0);
+        engine::IEventEngine::Current()->SendAMessage(ev);
+    }
+}
+
+/* 0x485230 (cdecl, two arguments: two name pointers, 0 in the idle step; ret 0, the caller pops them; the result is al):
+   the victory check of the teams. Each name is looked up by 0x484B90 (a value, or 0xEFC when unknown: that is 0); the
+   packed pair (second << 16 | first) is the event's lParam. Every team (1 .. the count at 0x8076D4) counts its players
+   with an even state flag (outPlayers); a team with only such players (or none) is "out" (outTeams), any other team is the
+   winner (the last one). A winner and outTeams == count at 0x8076CC - 1 sends the event 0x37 (winner, packed) and sets the
+   result. Else the object at 0x65F01C (virtual slot 4 must answer true; slot 10 with a player answers whether that player
+   is skipped) decides the all-out event 0x37 (0, packed): it is sent when every player (count at 0x7D207C) is out.
+   Without the winner event the result is false. The name is a guess. The EH frame of the original is not reproduced. */
+bool CC_CDECL CGameScriptManager::CheckVictory(const char *a, const char *b)
+{
+    const int first = ((int (CC_CDECL *)(const char *))0x00484B90)(a);
+    const int second = ((int (CC_CDECL *)(const char *))0x00484B90)(b);
+    const uint32_t idA = first != 0xEFC ? static_cast<uint32_t>(first) : 0u;
+    const uint32_t idB = second != 0xEFC ? static_cast<uint32_t>(second) : 0u;
+    const uint32_t packed = (idB << 16) | idA;
+
+    int outPlayers = 0;
+    int outTeams = 0;
+    int winner = 0;
+    const int teamCount = GAME_VAR(int, 0x008076D4);
+    for (int team = 1; team <= teamCount; team++) {
+        bool allOut = true;
+        for (const uint32_t *slot = TeamPlayers(team); *slot != 0; slot++) {
+            const uint32_t out = (static_cast<uint32_t>(*PlayerRecord(*slot)) - 1u) & 1u; /* 1 when the flag is even */
+            allOut = allOut && out != 0;
+            outPlayers += static_cast<int>(out);
+        }
+        if (allOut)
+            outTeams++;
+        else
+            winner = team;
+    }
+
+    bool result = false;
+    bool checkAllOut = false;
+    bool sendAllOut = false;
+    if (winner != 0 && outTeams == GAME_VAR(int, 0x008076CC) - 1) {
+        engine::CEvn_Event ev(0x37, static_cast<unsigned>(winner), packed);
+        engine::IEventEngine::Current()->SendAMessage(ev);
+        result = true;
+        checkAllOut = true;
+    } else {
+        void *obj = GAME_VAR(void *, 0x0065F01C);
+        if (!reinterpret_cast<bool (CC_THISCALL *)(void *)>(VFUNC(obj, 4))(obj)) {
+            checkAllOut = true;
+        } else {
+            const int n = GAME_VAR(int, 0x007D207C);
+            sendAllOut = true;
+            for (int i = 1; i <= n; i++) {
+                obj = GAME_VAR(void *, 0x0065F01C); /* read again for every call, as the original */
+                if (reinterpret_cast<bool (CC_THISCALL *)(void *, int)>(VFUNC(obj, 10))(obj, i))
+                    continue;
+                if (((static_cast<uint32_t>(*PlayerRecord(static_cast<uint32_t>(i))) - 1u) & 1u) == 0) {
+                    checkAllOut = true; /* the flag is odd */
+                    sendAllOut = false;
+                    break;
+                }
+            }
+        }
+    }
+
+    if (checkAllOut) {
+        if (outPlayers == GAME_VAR(int, 0x007D207C))
+            sendAllOut = true;
+        else
+            return result;
+    }
+    if (sendAllOut) {
+        engine::CEvn_Event ev(0x37, 0, packed);
+        engine::IEventEngine::Current()->SendAMessage(ev);
+        return true;
+    }
+    return result;
+}
+
+/* 0x485460 (cdecl, no arguments; ret 0): the idle step: the player state events (0x4850B0), then the victory check
+   (0x485230, the result is not used here) */
 void CC_CDECL CGameScriptManager::ScriptIdle()
 {
-    ((void(CC_CDECL *)(void))0x004850B0)();
-    ((void(CC_CDECL *)(int, int))0x00485230)(0, 0);
+    SendPlayerStateEvents();
+    CheckVictory(NULL, NULL);
+}
+
+/* hook thunks of 0x4850B0 and 0x485230 (file scope) */
+void CC_CDECL S4R_CGameScriptManager_SendPlayerStateEvents()
+{
+    game::script::CGameScriptManager::SendPlayerStateEvents();
+    /* not a tail call: a jump at the end would hide this slot's ret from tools/checkrets.py */
+    S4R_NO_TAIL_JUMP();
+}
+
+bool CC_CDECL S4R_CGameScriptManager_CheckVictory(const char *a, const char *b)
+{
+    const bool result = game::script::CGameScriptManager::CheckVictory(a, b);
+    S4R_NO_TAIL_JUMP();
+    return result;
 }
 
 void CC_THISCALL S4R_CGameScriptManager_RunBuffer(game::script::CGameScriptManager *self)

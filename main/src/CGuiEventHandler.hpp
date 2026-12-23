@@ -55,6 +55,17 @@ public:
      * control 0x703: CTextManager vtable slot 1 with 0x7AC when the argument is 1, else with 0x78E. Does not use an object. */
     static bool SetNoticeText(uint32_t which);
 
+    /* 0x561270 (thiscall, no arguments; ret 0): closes the open dialogs of this handler and resets their ids (see the .cpp) */
+    void ReleasePanel();
+    /* 0x56D9A0 (cdecl, no arguments; ret 0): moves the tooltip dialog 0x39 by 10 pixels up/left or down/right in turn */
+    static void ShakeTooltip();
+    /* 0x563500 (cdecl, one stack argument: flags; ret 0; no caller reads eax): sets controls 0x266..0x269 of dialog 0 from bits 0..3 */
+    static void SelectMenuButtons(uint32_t flags);
+    /* 0x55C990 (cdecl, one stack argument: the tick; ret 0): the text of the wait dialog 0x4A (control 0x8B) */
+    static void UpdateWaitText(uint32_t tick);
+    /* 0x562920 (cdecl, one stack argument: the message; ret 0; no caller reads eax): the menu handler of messages 0x264..0x27A */
+    static void MenuMessage(const engine::CEvn_Event *message);
+
     /* the panel images of message 0x277. Each is a forwarder (a jmp in the original) to a body that is not rebuilt (x87 code
        and LineDDA calls); the forwarders are cdecl, no arguments, ret 0. */
     static void DrawPanel4C(); /* 0x5691E0 -> 0x5687D0 */
@@ -63,7 +74,6 @@ public:
 
 private:
     /* callees that are not rebuilt, called at their original addresses */
-    void ReleasePanel();                                        /* 0x561270 */
     void Redraw(int flag);                                      /* 0x561430 */
     uint8_t Call561B70(const engine::CEvn_Event &message);
     uint8_t Call562110(const engine::CEvn_Event &message);
@@ -99,6 +109,11 @@ void CC_THISCALL S4R_CGuiEventHandler_RefreshPanel(CGuiEventHandler *self);     
 void CC_CDECL S4R_CGuiEventHandler_DrawPanel4C();                                                              /* 0x5691E0 */
 void CC_CDECL S4R_CGuiEventHandler_DrawPanel4B();                                                              /* 0x56A950 */
 void CC_CDECL S4R_CGuiEventHandler_DrawPanel1C();                                                              /* 0x56C130 */
+void CC_THISCALL S4R_CGuiEventHandler_ReleasePanel(CGuiEventHandler *self);                                    /* 0x561270 */
+void CC_CDECL S4R_CGuiEventHandler_ShakeTooltip();                                                             /* 0x56D9A0 */
+void CC_CDECL S4R_CGuiEventHandler_SelectMenuButtons(uint32_t flags);                                          /* 0x563500 */
+void CC_CDECL S4R_CGuiEventHandler_UpdateWaitText(uint32_t tick);                                              /* 0x55C990 */
+void CC_CDECL S4R_CGuiEventHandler_MenuMessage(const engine::CEvn_Event *message);                             /* 0x562920 */
 uint8_t CC_STDCALL S4R_CGuiEventHandler_HandleEvent(CGuiEventHandler *self, const engine::CEvn_Event *message); /* 0x55F860 */
 void CC_THISCALL S4R_CGuiEventHandler_ResetFields(CGuiEventHandler *self);                                    /* 0x55F810 */
 bool CC_CDECL S4R_CGuiEventHandler_SetNoticeText(uint32_t which);                                             /* 0x554500 */

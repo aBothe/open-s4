@@ -532,6 +532,14 @@ uint32_t game::statistics::CStatistic::PlayerStrengthBase(uint32_t player)
     return *reinterpret_cast<const uint32_t *>(reinterpret_cast<const uint8_t *>(this) + player * 0x1128u + 0xBA0u);
 }
 
+/* 0x4B9B40 (thiscall, one stack argument: the player; ret 4): the land update (S4R_Statistic_UpdateLand, 0x4BA0B0, thiscall, no
+   arguments, rebuilt) runs first, then the strength base is read as PlayerStrengthBase does. The name is a guess. */
+uint32_t game::statistics::CStatistic::PlayerStrengthBaseAfterLand(uint32_t player)
+{
+    S4R_Statistic_UpdateLand(reinterpret_cast<char *>(this));
+    return PlayerStrengthBase(player);
+}
+
 /* 0x4B9B20 (thiscall, one stack argument: the player; ret 4): a maximum kept by the statistics update (+0x1070 of the
    player's block; the name is a guess). */
 uint32_t game::statistics::CStatistic::PlayerMaxDisplayStrength(uint32_t player)
@@ -629,6 +637,14 @@ uint32_t CC_THISCALL S4R_CStatistic_Kind24ByOwnerTotal(game::statistics::CStatis
 uint32_t CC_THISCALL S4R_CStatistic_StrengthBase(game::statistics::CStatistic *self, uint32_t player)
 {
     const uint32_t result = self->PlayerStrengthBase(player);
+    S4R_NO_TAIL_JUMP();
+    return result;
+}
+
+/* 0x4B9B40: thunk to CStatistic::PlayerStrengthBaseAfterLand (thiscall, ret 4) */
+uint32_t CC_THISCALL S4R_CStatistic_StrengthBaseAfterLand(game::statistics::CStatistic *self, uint32_t player)
+{
+    const uint32_t result = self->PlayerStrengthBaseAfterLand(player);
     S4R_NO_TAIL_JUMP();
     return result;
 }

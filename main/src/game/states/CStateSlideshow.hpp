@@ -21,6 +21,12 @@ public:
        0x4E1E90 runs (not rebuilt) and its al is returned. The hook (S4R_CStateSlideshow_CountKeyPress) patches the first
        5 bytes of the 6-byte inc; the thunk does the inc itself, so nothing else of the entry runs. */
     static bool CC_CDECL CountKeyPress();
+    /* 0x4e1db0 (cdecl, one argument: the mode; ret 0; al = result): the GUI surface of the slides (0x653E60) and the
+       description at 0x7B89F0. The counter at 0x7B8A0C is reset to 0. Returns false when the surface cannot be created. */
+    static bool CC_CDECL CreateSlideSurface(int mode);
+    /* 0x4e1e90 (cdecl, no arguments; ret 0; al = result): loads the upsell or downsell bitmap of the counter (the file name
+       by the mode at 0x7B8A08), draws it on the GUI surface and returns true; false when no bitmap is found below 10. */
+    static bool CC_CDECL CountKeyBody();
 
     bool m_failed;    /* +4: the GUI surface of the slides could not be created: the state ends at once */
     int  m_mode;      /* +8 */
@@ -33,5 +39,7 @@ bool CC_THISCALL S4R_CStateSlideshow_HandleEvent(::game::states::menus::CStateSl
 ::game::states::menus::CStateSlideshow *CC_THISCALL S4R_CStateSlideshow_DeletingDtor(::game::states::menus::CStateSlideshow *self, int flags);
 void CC_THISCALL S4R_CStateSlideshow_dtor(::game::states::menus::CStateSlideshow *self);
 bool CC_CDECL S4R_CStateSlideshow_CountKeyPress(); /* 0x4e1e80 */
+bool CC_CDECL S4R_CStateSlideshow_CreateSlideSurface(int mode); /* 0x4e1db0 */
+bool CC_CDECL S4R_CStateSlideshow_CountKeyBody(); /* 0x4e1e90 */
 
 #endif

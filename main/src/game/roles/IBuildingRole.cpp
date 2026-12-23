@@ -610,9 +610,42 @@ void IBuildingRole::StoreLevelImage(game::simulation::DrawRecord &record) const
     out.y = static_cast<int16_t>(word16A);
 }
 
+/* 0x429930 (thiscall, two arguments: the draw record, the player; ret 8; see IBuildingRole.hpp). Nothing happens unless byte +0x1D
+   is set. The frame count of the object job 0x220 is read once (0x72C274; bit 0 of 0x72C278 marks it). When the game tick has moved
+   past the last one (0x72C27C), the ring index (0x72C280) advances modulo that count. The owner's flag Bit12 picks the direction (1,
+   else 2); the image of the player's job (the player record word at 0x7D19C4 + 0x220) goes to raceImage; the footprint's flagX and
+   flagY go to the record. The original's eax (the record address, or the old eax with its low byte cleared when byte +0x1D is 0)
+   is not read: its callers are the roles' slot 5 bodies, and CBuilding::StepAndDraw (0x41F8E0) overwrites eax after that call.
+   The listing has no EH frame. */
 void IBuildingRole::StoreBaseImages(game::simulation::DrawRecord &record, uint32_t player)
 {
-    ((void (CC_THISCALL *)(void *, void *, uint32_t))0x00429930)(this, &record, player);
+    if (byte1D == 0)
+        return;
+    resources::CGfxManager *gfx = resources::CGfxManager::Current();
+    if ((GAME_VAR(uint8_t, 0x0072C278) & 1) == 0) {
+        GAME_VAR(uint8_t, 0x0072C278) |= 1;
+        GAME_VAR(int32_t, 0x0072C274) = static_cast<int32_t>(S4R_GfxObjectFrames(gfx, 0x220u));
+    }
+    const int32_t tick = game::CGameType::Current()->tick;
+    if (static_cast<int32_t>(tick - GAME_VAR(int32_t, 0x0072C27C)) > 0) {
+        GAME_VAR(int32_t, 0x0072C27C) = tick;
+        GAME_VAR(int32_t, 0x0072C280) = (GAME_VAR(int32_t, 0x0072C280) + 1) % GAME_VAR(int32_t, 0x0072C274);
+    }
+
+    game::simulation::ObjectBase *owner = game::simulation::CObjectList::Instance()[ownerId];
+    const uint32_t direction = owner->HasFlag(game::simulation::ObjectFlags::Bit12) ? 1u : 2u;
+    const uint32_t frame = static_cast<uint32_t>(GAME_VAR(int32_t, 0x0072C280));
+    const uint32_t job = *reinterpret_cast<const uint32_t *>(0x007D19C4u + player * 0x30u) + 0x220u;
+
+    uint32_t image[2];
+    S4R_GfxGetObjectImage(gfx, reinterpret_cast<resources::GfxImage *>(image), job, frame, static_cast<int>(direction));
+    /* +0x178 is past IBuildingRole: every derived class declares its own member there (footprint or typeEntry) */
+    const game::buildings::BuildingFootprint *footprint =
+        *reinterpret_cast<const game::buildings::BuildingFootprint *const *>(reinterpret_cast<const char *>(this) + 0x178);
+    record.raceImage[0] = image[0];
+    record.raceImage[1] = image[1];
+    record.flagX = footprint->flagX;
+    record.flagY = footprint->flagY;
 }
 
 void IBuildingRole::StoreTargetImage(game::simulation::DrawRecord::TargetImage &at)
@@ -856,4 +889,11 @@ CC_THISCALL uint8_t S4R_IBuildingRole_SearchCandidate(game::roles::IBuildingRole
     bool r = self->SearchCandidate(building, n);
     S4R_NO_TAIL_JUMP();
     return r ? 1 : 0;
+}
+
+/* 0x429930 (thiscall, the draw record pointer and the player; ret 8): the hook entry of StoreBaseImages */
+void CC_THISCALL S4R_IBuildingRole_StoreBaseImages(game::roles::IBuildingRole *self, game::simulation::DrawRecord *record, uint32_t player)
+{
+    self->StoreBaseImages(*record, player);
+    S4R_NO_TAIL_JUMP();
 }

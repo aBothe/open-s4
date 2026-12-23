@@ -22,7 +22,7 @@
  *     two low bits cleared, is above 0 (and the start is not 0). Rebuilt as S4R_CAIDarkTribe_Slot4. For any other kind the result is false.
  *   Slot 5 (0x4FF3E0, stdcall with the type; ret 8; CAIDarkTribe::Slot5): for type 0x31, when the cell lookup 0x500C20 (called by address;
  *     stdcall, ret 4) gives a non-zero result, a CEvn_Logic (type 0x13A1, wParam the type, lParam the result, sender the byte at +4, now named
- *     `player`) goes to the session through the inline CNetGame::Send (0x57C980, thiscall, ret 4; src/game/net/CNetGame.hpp). Returns true
+ *     `player`) goes to the session through CNetGame::Send (0x57C980, thiscall, ret 4; src/game/net/CNetGame.hpp). Returns true
  *     when sent. The original's SEH frame is not modelled. Whether the lookup result is non-zero in the one dark-test hit is not verified, so
  *     the send path is not seen at runtime.
  *   Slot 6 (0x4FEF10, stdcall with the object, x, y and a flag; ret 0x10): removes the list nodes with the id, sets +0x24 when the count is below

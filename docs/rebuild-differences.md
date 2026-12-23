@@ -39,3 +39,4 @@ Fixed regression of the rebuild: CAIEcoSectorAIEx::DeletingDtor (0x507DA0) divid
 `CTiling::ReplaceCellTile` (0x520D20) keeps its walk list in 0x8000 local entries; the original writes past the list in its 0x40C-byte frame without a check (BUGS.md 200).
 
 - `CAITaskForceDerived::SendResult` (0x5081A0): the port zeroes the two record dwords the original leaves unset.
+- `CShipSearch::CanRegister` (0x526D40) and `RegisterAndMark` read the y word of a cell as unsigned; the original sign-extends it (`sar` at 0x526D48). Only y of 0x8000 or more differs, which no map size reaches.

@@ -984,8 +984,7 @@ uint32_t CEcoManager::NodeLinkValue()
 /* posts an event block (eleven dwords, starting with the logic vtable) to the global event engine (thiscall, ret 4 in the original) */
 void CEcoManager::PostLogicEvent(uint32_t *block)
 {
-    void *const engine = game::net::CNetGame::Current();
-    reinterpret_cast<uint32_t(CC_THISCALL *)(void *, void *)>(kPostEvent)(engine, block);
+    game::net::CNetGame::Current()->Send(reinterpret_cast<engine::CEvn_Event *>(block));
 }
 
 /* 0x4FABC0 (slot 69, stdcall, two stack arguments: the request and the building id; ret 8). When the debug log ring's index is not
@@ -1714,7 +1713,7 @@ CEcoManager *CEcoManager::Create(uint32_t sectorId, void *parent, void *items)
     void *const block = reinterpret_cast<void *(CC_CDECL *)(uint32_t)>(0x005B0242)(0x3FE60u);
     if (block == nullptr)
         return nullptr;
-    return reinterpret_cast<CEcoManager *(CC_THISCALL *)(void *, uint32_t, void *, void *)>(0x004F7480u)(block, sectorId, parent, items);
+    return reinterpret_cast<CEcoManager *>(block)->ConstructSector(sectorId, parent, items);
 }
 
 /* 0x4F70A0 (thiscall, ret 0; eax = this): the singleton slot gets this first, then the three table initialisers run on this (0x4F7220,
@@ -1725,6 +1724,48 @@ CEcoManager *CEcoManager::Construct()
     InitEntryTable();
     InitWordCounts();
     InitByteTableB5A();
+    return this;
+}
+
+/* 0x4F7480 (thiscall, three stack arguments; ret 0xC; eax = this): the constructor of the block that Create allocates (the field
+   offsets are the ones of the object; see the declaration). The SEH frame only undoes a failed construction and is not reproduced. */
+CEcoManager *CEcoManager::ConstructSector(uint32_t sectorId, void *parent, void *items)
+{
+    static const uint32_t kSectorIdOffset = 0x4;
+    static const uint32_t kSectorByteOffset = 0x8;
+    static const uint32_t kFirstArrayOffset = 0x2FC;     /* kSubArrayC_Size bytes per element */
+    static const uint32_t kSecondArrayOffset = 0x3462C;  /* 16 bytes per element */
+    static const uint32_t kThirdArrayOffset = 0x34B5C;   /* 16 bytes per element */
+    static const uint32_t kParentOffset = 0x3FE58;
+    static const uint32_t kItemsOffset = 0x3FE5C;
+    static const uint32_t kHalfWidthOffsetA = 0x3FE54;
+    static const uint32_t kHalfWidthOffsetB = 0x3FE55;
+    uint8_t *const base = reinterpret_cast<uint8_t *>(this);
+
+    *reinterpret_cast<uint32_t *>(base) = kBaseVtable;
+    msvc6::EhVectorConstructorIterator(base + kFirstArrayOffset, kSubArrayC_Size, kPlayerCount,
+                                       reinterpret_cast<void (CC_THISCALL *)(void *)>(0x004F6BD0u),
+                                       reinterpret_cast<void (CC_THISCALL *)(void *)>(0x004F6BF0u));
+    msvc6::EhVectorConstructorIterator(base + kSecondArrayOffset, 0x10, kPlayerCount,
+                                       reinterpret_cast<void (CC_THISCALL *)(void *)>(0x004F7680u),
+                                       reinterpret_cast<void (CC_THISCALL *)(void *)>(0x004FC1B0u));
+    msvc6::EhVectorConstructorIterator(base + kThirdArrayOffset, 0x10, kPlayerCount,
+                                       reinterpret_cast<void (CC_THISCALL *)(void *)>(0x004F76A0u),
+                                       reinterpret_cast<void (CC_THISCALL *)(void *)>(0x004FBFC0u));
+    *reinterpret_cast<void **>(base + kItemsOffset) = items;
+    *reinterpret_cast<void **>(base + kParentOffset) = parent;
+    *reinterpret_cast<uint32_t *>(base) = kVtable;
+    for (uint32_t offset = kSectorIdOffset; offset < kParentOffset; offset += 4)
+        *reinterpret_cast<uint32_t *>(base + offset) = 0;
+    if (++LiveCount() != 0)
+        Singleton();
+
+    *reinterpret_cast<uint32_t *>(base + kSectorIdOffset) = sectorId;
+    void *const sector = reinterpret_cast<void *const *>(uintptr_t(0x007798A4u))[sectorId];
+    *reinterpret_cast<uint32_t *>(base + kSectorByteOffset) = *(static_cast<const uint8_t *>(sector) + 0x12);
+    const uint8_t halfWidth = static_cast<uint8_t>(GAME_VAR(int32_t, 0x006829A8) / 16);
+    base[kHalfWidthOffsetA] = halfWidth;
+    base[kHalfWidthOffsetB] = halfWidth;
     return this;
 }
 
@@ -2343,6 +2384,14 @@ CEcoManager *CC_STDCALL S4R_CEcoManager_Create(uint32_t sectorId, void *parent, 
 CEcoManager *CC_THISCALL S4R_CEcoManager_Construct(CEcoManager *self)
 {
     CEcoManager *const constructed = self->Construct();
+    S4R_NO_TAIL_JUMP();
+    return constructed;
+}
+
+/* 0x4F7480 hook (thiscall, ret 0xC; eax = this) */
+CEcoManager *CC_THISCALL S4R_CEcoManager_ConstructSector(CEcoManager *self, uint32_t sectorId, void *parent, void *items)
+{
+    CEcoManager *const constructed = self->ConstructSector(sectorId, parent, items);
     S4R_NO_TAIL_JUMP();
     return constructed;
 }

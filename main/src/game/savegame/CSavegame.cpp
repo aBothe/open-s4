@@ -56,11 +56,9 @@ using msvc6::MsvcString;
 
 /* the parts that write themselves */
 /* the traders' list, built for the save only (0x14 bytes) */
-#define FUN_004b1340_Traders_ctor    ((void (CC_THISCALL *)(void *))0x004B1340)
 #define TRADERS_SIZE                 0x14
 #define VTBL_CUserLogoChunk          ((const void *)0x005D9914)
 
-#define FUN_0055e400_SetProgress     ((void (CC_CDECL *)(int))0x0055E400)
 
 #define g_pGroups         GAME_VAR(void *, 0x0062C8DC)
 #define g_saveProgress    GAME_VAR(int, 0x006548CC)
@@ -118,7 +116,7 @@ static void WriteChunks(game::savegame::SaveLocals *l, const MsvcString *path)
     w.WriteObject(0x85, 0, &game::statistics::CStatistic::Instance(), "STATISTIC1", 0);
     w.WriteObject(0x89, 0, &game::statistics::CStatisticArchive::Instance(), "STATISTIC2", 0);
     w.WriteObject(0x86, 0, g_pGroups, "GROUPS", 0);
-    FUN_004b1340_Traders_ctor(l->traders);
+    reinterpret_cast<game::trade::CInternationalTrader *>(l->traders)->Construct();
     l->tradersAlive = true;
     w.WriteObject(0xA7, 0, l->traders, "TRADERS", 0);
     l->logo = VTBL_CUserLogoChunk;
@@ -177,7 +175,7 @@ bool CC_CDECL S4R_WriteSave(const MsvcString *name)
     bool ok         = true;
     g_7b8b60        = 0;
     g_saveProgress  = 0x14;
-    FUN_0055e400_SetProgress(0);
+    game::savegame::SaveGameWriter::SetProgress(0);
     MsvcString path;
     path.InitEmpty();
     bool hasDir = false;
@@ -199,7 +197,7 @@ bool CC_CDECL S4R_WriteSave(const MsvcString *name)
     }
     if (game::CGameSettings::Current()->m_gameMode == 2)
         game::net::CNetGame::Current()->NetSaveDone();
-    FUN_0055e400_SetProgress(0);
+    game::savegame::SaveGameWriter::SetProgress(0);
     path.Free();
     return ok;
 }

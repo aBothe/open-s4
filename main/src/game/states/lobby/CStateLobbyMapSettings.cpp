@@ -23,6 +23,7 @@
 #include "engine/IGuiEngine.hpp"
 #include "resources/CTextManager.hpp"
 #include "game/CGameSettings.hpp"
+#include "config/CConfigManager.hpp"
 #include "game/states/lobby/LobbyCommon.hpp"
 #include "game/states/lobby/CStateLobbyMapSettings.hpp"
 #include "game/states/lobby/CMapEntry.hpp"
@@ -43,7 +44,6 @@ using ::game::states::lobby::CStateLobbyMapSettings;
 #define MS_SETTINGS_SIZE    0x4C4       /* CGameSettings object size */
 #define MS_LIST_SLOTS       1000        /* the list at 0x7B778C: 1000 pointers */
 #define MS_SCAN_MAPS        ((int (CC_THISCALL *)(void *))0x004D1DF0) /* the scanner (original, not rebuilt): fills the list */
-#define MS_GET_PLAYER_NAME  ((msvc6::MsvcWString * (CC_CDECL *)(msvc6::MsvcWString *))0x004BDAE0) /* the player's name copy */
 #define MS_MBSTOWCS         ((size_t (CC_CDECL *)(wchar_t *, const char *, size_t))IAT_PTR(0x005C1730))
 #define MS_WCSCMP           ((int (CC_CDECL *)(const wchar_t *, const wchar_t *))IAT_PTR(0x005C1778))
 #define MS_WCSCPY           ((wchar_t *(CC_CDECL *)(wchar_t *, const wchar_t *))IAT_PTR(0x005C1698))
@@ -148,7 +148,7 @@ CStateLobbyMapSettings::CStateLobbyMapSettings(int flagArg)
         MS_WCSCPY(text, MS_TEXT_FORMAT);
 
     msvc6::MsvcWString player; /* a copy of the player's name (the original does not free this copy) */
-    MS_GET_PLAYER_NAME(&player);
+    ::config::CConfigManager::CopyPlayerName(&player);
     wchar_t out[0x200];
     MS_SWPRINTF(out, text, player.CStr());
     g_msTitleW.Assign(out, (unsigned)MS_WCSLEN(out));

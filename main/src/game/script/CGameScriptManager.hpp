@@ -43,6 +43,8 @@ public:
     static void CC_CDECL UnrequestEvents();           /* 0x47e4a0 */
     static void CC_CDECL ErrorMessage();              /* 0x47e560: _ERRORMESSAGE(msg), see the .cpp */
     static void CC_CDECL ScriptIdle();                /* 0x485460 (cdecl, no arguments; ret 0): the idle step, see the .cpp */
+    static void CC_CDECL SendPlayerStateEvents();     /* 0x4850B0 (cdecl, no arguments; ret 0): the player state events, see the .cpp */
+    static bool CC_CDECL CheckVictory(const char *a, const char *b); /* 0x485230 (cdecl, two arguments; ret 0; the result is al), see the .cpp */
     void Update(unsigned tick);                              /* 0x47dd10 (ret 4): the script part of a game tick */
 private:
     static void ChangeEvent(CGameScriptManager *m, int ev, int fnIndex, bool add);
@@ -98,5 +100,7 @@ void CC_THISCALL S4R_CGameScriptManager_RunBuffer(game::script::CGameScriptManag
 void CC_THISCALL S4R_CGameScriptManager_RegisterFunctions(game::script::CGameScriptManager *self); /* 0x47DA40 */
 void CC_THISCALL S4R_CGameScriptManager_StartResources(game::script::CGameScriptManager *self, int level, int a, int b, int c, int d);
 void CC_THISCALL S4R_CGameScriptManager_DeletingDtor(game::script::CGameScriptManager *self, int flags);
+void CC_CDECL S4R_CGameScriptManager_SendPlayerStateEvents(); /* 0x4850B0 */
+bool CC_CDECL S4R_CGameScriptManager_CheckVictory(const char *a, const char *b); /* 0x485230 */
 
 #endif

@@ -22,6 +22,7 @@
 #include "util/GameHeap.hpp"
 #include "io/CFile.hpp"
 #include "io/CMapFile.hpp"
+#include "util/Crc32.hpp"
 
 using io::CFile;
 using io::MapNode;
@@ -35,7 +36,6 @@ using msvc6::MsvcString;
 #define g_nilCount1 GAME_VAR(int, 0x006829BC)
 #define g_nil2      GAME_VAR(MapNode *, 0x006829B8)
 #define g_nilCount2 GAME_VAR(int, 0x006829B4)
-#define CRC_TABLE   ((const uint32_t *)0x00A34120)
 
 #define CFile_GetPosition(cf) (((long (CC_THISCALL *)(void *))VFUNC(cf, 4))(cf))
 #define VTBL_CMapFile     ((const void *)0x005C1B40)
@@ -573,17 +573,9 @@ unsigned CMapFile::Crc(unsigned from, unsigned to)
         do {
             uint32_t b = 0;
             sub.Read(&b, 1);
-            crc = (crc >> 8) ^ CRC_TABLE[(crc & 0xFF) ^ (b & 0xFF)];
+            crc = util::Crc32::Update(crc, static_cast<uint8_t>(b));
         } while (--count != 0);
     }
     sub.Seek((long)position, 0);
-    uint32_t r     = 0;
-    unsigned shift = 8;
-    crc &= 0xFFFF;
-    do {
-        r |= (crc & 0xFF) << (32 - shift);
-        crc >>= 8;
-        shift += 8;
-    } while (shift <= 0x20);
-    return r >> 16;
+    return util::Crc32::Swapped16(crc);
 }

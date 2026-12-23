@@ -17,6 +17,8 @@
  * kHooks is constant data: it must not need a dynamic initializer, since the
  * MSVC-ABI C++ initializer table (.CRT$XCU) is not run by the MinGW DLL startup.
  */
+#include "util/Crc32.hpp"
+#include "game/savegame/SaveGameWriter.hpp"
 #include "game/ai/players/CAIFreeObjectChain.hpp"
 #include "game/SPlayerBlock.hpp"
 #include "game/ai/agents/SAIIntruderIterator.hpp"
@@ -3145,7 +3147,7 @@ static const hooks::Hook kHooks[] = {
     {0x00448820, {0x80, 0x79, 0x04, 0x20, 0x75}, (void *)S4R_CDonkeyRole_WalkAdvance, "CDonkeyRole::WalkAdvance"},
     {0x004474D0, {0x6A, 0x20, 0xE8, 0x6B, 0x8D}, (void *)msvc6::S4R_MsvcListNode_Construct, "MsvcListNode::Construct"},
     {0x00420500, {0x8B, 0x44, 0x24, 0x08, 0x56}, (void *)msvc6::S4R_MsvcListHead_Erase, "msvc6::MsvcListHead::Erase (0x420500)"},
-    {0x004204B0, {0x8B, 0x44, 0x24, 0x04, 0x56}, (void *)msvc6::S4R_MsvcListHead_Init, "msvc6::MsvcListHead::Init (0x4204B0)", true},
+    {0x004204B0, {0x8B, 0x44, 0x24, 0x04, 0x56}, (void *)msvc6::S4R_MsvcListHead_Init, "msvc6::MsvcListHead::Init (0x4204B0)"},
     {0x00449940, {0x6A, 0xFF, 0x68, 0x48, 0x33}, (void *)S4R_CDoorRole_Load, "CDoorRole::Load"},
     {0x004499C0, {0x33, 0xC0, 0xC2, 0x04, 0x00}, (void *)S4R_CDoorRole_Slot5, "CDoorRole::Slot5"},
     {0x004499D0, {0xC2, 0x04, 0x00, 0x90, 0x90}, (void *)S4R_CDoorRole_Slot7, "CDoorRole::Slot7"},
@@ -5272,6 +5274,55 @@ static const hooks::Hook kHooks[] = {
     {0x0050C520, {0x83, 0xEC, 0x10, 0x8B, 0x44}, (void *)S4R_CAIPlayerAI_Event, "CAIPlayerAI::Event (0x50C520)", true},
     {0x0050E530, {0x83, 0xEC, 0x1C, 0x8B, 0x44}, (void *)S4R_CAIResourceMap_TestBlock, "CAIResourceMap::TestBlock (0x50E530)", true},
     {0x0050E6A0, {0x83, 0xEC, 0x34, 0x53, 0x8B}, (void *)S4R_CAIResourceMap_MarkBlock, "CAIResourceMap::MarkBlock (0x50E6A0)", true},
+    {0x00563500, {0x53, 0x8B, 0x5C, 0x24, 0x08}, (void *)S4R_CGuiEventHandler_SelectMenuButtons, "CGuiEventHandler::SelectMenuButtons (0x563500)"},
+    {0x0056D9A0, {0x8B, 0x0D, 0x0C, 0x2A, 0xA3}, (void *)S4R_CGuiEventHandler_ShakeTooltip, "CGuiEventHandler::ShakeTooltip (0x56D9A0)"},
+    {0x00562920, {0x56, 0x8B, 0x74, 0x24, 0x08}, (void *)S4R_CGuiEventHandler_MenuMessage, "CGuiEventHandler::MenuMessage (0x562920)"},
+    {0x0055C990, {0xA0, 0x24, 0x82, 0xA1, 0x00}, (void *)S4R_CGuiEventHandler_UpdateWaitText, "CGuiEventHandler::UpdateWaitText (0x55C990)"},
+    {0x00561270, {0x64, 0xA1, 0x00, 0x00, 0x00}, (void *)S4R_CGuiEventHandler_ReleasePanel, "CGuiEventHandler::ReleasePanel (0x561270)"},
+    {0x004749F0, {0x64, 0xA1, 0x00, 0x00, 0x00}, (void *)S4R_CGroupMgr_FillGroupSideBar, "CGroupMgr::FillGroupSideBar (0x4749F0)"},
+    {0x00474B50, {0x6A, 0xFF, 0x68, 0x79, 0x47}, (void *)S4R_CGroupMgr_FillMagicSpellSideBar, "CGroupMgr::FillMagicSpellSideBar (0x474B50)"},
+    {0x004B1340, {0x56, 0x8B, 0xF1, 0xC7, 0x46}, (void *)S4R_CInternationalTrader_Construct, "CInternationalTrader::Construct (0x4B1340)"},
+    {0x0055E400, {0x56, 0x8B, 0x74, 0x24, 0x08}, (void *)S4R_SaveGameWriter_SetProgress, "SaveGameWriter::SetProgress (0x55E400)"},
+    {0x004B9B40, {0x56, 0x8B, 0xF1, 0xE8, 0x68}, (void *)S4R_CStatistic_StrengthBaseAfterLand, "CStatistic::PlayerStrengthBaseAfterLand (0x4B9B40)"},
+    {0x00526D40, {0x8B, 0x44, 0x24, 0x04, 0x8B}, (void *)S4R_ShipSearch_CanRegister, "CShipSearch::CanRegister (0x526D40)"},
+    {0x0040EAC0, {0x56, 0x8B, 0xF1, 0x8A, 0x46}, (void *)S4R_CDecoObjects_EnsureObjectInfoLoaded, "CDecoObjects::EnsureObjectInfoLoaded (0x40EAC0)"},
+    {0x004F3120, {0x8B, 0x44, 0x24, 0x04, 0x83}, (void *)S4R_CBuildingLists_KindName, "CBuildingLists::KindName (0x4F3120)"},
+    {0x004F3230, {0x8B, 0x54, 0x24, 0x04, 0x53}, (void *)S4R_CTextMsgHandler_TextIdByKey, "CTextMsgHandler::TextIdByKey (0x4F3230)"},
+    {0x0057CC30, {0x51, 0x8B, 0x49, 0x08, 0x56}, (void *)S4R_CNetGame_FetchHostEvent, "CNetGame::FetchHostEvent (0x57CC30)"},
+    {0x0057C980, {0x6A, 0xFF, 0x68, 0xD8, 0xE8}, (void *)S4R_CNetGame_Send, "CNetGame::Send (0x57C980)"},
+    {0x0057DF40, {0x8B, 0x54, 0x24, 0x04, 0x33}, (void *)S4R_CMessageStacks_AddEvent, "CMessageStacks::AddEvent (0x57DF40)"},
+    {0x0057DDE0, {0x6A, 0xFF, 0x68, 0xAB, 0xE9}, (void *)S4R_CMessageStacks_MakeStacks, "CMessageStacks::MakeStacks (0x57DDE0)"},
+    {0x00574510, {0x6A, 0xFF, 0x68, 0x64, 0xE3}, (void *)S4R_CGameHost_DestructBody, "CGameHost::DestructBody (0x574510)"},
+    {0x004850B0, {0x6A, 0xFF, 0x68, 0x19, 0x4B}, (void *)S4R_CGameScriptManager_SendPlayerStateEvents, "game::script::CGameScriptManager::SendPlayerStateEvents (0x4850B0)"},
+    {0x00485230, {0x6A, 0xFF, 0x68, 0x42, 0x4B}, (void *)S4R_CGameScriptManager_CheckVictory, "game::script::CGameScriptManager::CheckVictory (0x485230)"},
+    {0x0041FA60, {0x56, 0x8B, 0xF1, 0xE8, 0xC8}, (void *)S4R_CBuilding_Demolish, "game::simulation::CBuilding::Demolish (0x41FA60)"},
+    {0x004F1530, {0x53, 0x56, 0x57, 0x8B, 0x3D}, (void *)S4R_CGameSettings_FindLocalPlayerIndex, "CGameSettings::FindLocalPlayerIndex (0x4F1530)"},
+    {0x004CF410, {0x53, 0x55, 0x56, 0x57, 0xE8}, (void *)S4R_CGameSettings_StateCode, "CGameSettings::StateCode (0x4CF410)"},
+    {0x004CEDA0, {0x51, 0x53, 0x55, 0x56, 0x8B}, (void *)S4R_CGameSettings_AIPlayerName, "CGameSettings::AIPlayerName (0x4CEDA0)"},
+    {0x004CD690, {0x6A, 0xFF, 0x68, 0xDE, 0x7D}, (void *)S4R_CStateLobbyGameSettings_DtorBody, "CStateLobbyGameSettings::DtorBody (0x4CD690)"},
+    {0x004D1180, {0x6A, 0xFF, 0x68, 0x91, 0x80}, (void *)S4R_CStateLobbyLoadMP_Construct, "CStateLobbyLoadMP::Construct (0x4D1180)"},
+    {0x004E99D0, {0x8B, 0x44, 0x24, 0x04, 0x56}, (void *)S4R_Crc16Swapped, "util::Crc16Swapped (0x4E99D0)"},
+    {0x0049E120, {0x83, 0xEC, 0x08, 0x53, 0x55}, (void *)S4R_CSupplyKindTable_Destroy, "CSupplyKindTable::Destroy (0x49E120)"},
+    {0x0056CBB0, {0xA1, 0x0C, 0x2A, 0xA3, 0x00}, (void *)S4R_CEcoSector_RefreshTransportButtons, "CEcoSector::RefreshTransportButtons (0x56CBB0)"},
+    {0x004F7480, {0x6A, 0xFF, 0x68, 0x26, 0x9F}, (void *)S4R_CEcoManager_ConstructSector, "CEcoManager::ConstructSector (0x4F7480)"},
+    {0x00423B60, {0x83, 0xEC, 0x08, 0x53, 0x8B}, (void *)S4R_EcoVector_InsertBytes, "EcoVector::InsertBytes (0x423B60)"},
+    {0x0048D080, {0x51, 0x53, 0x55, 0x56, 0x8B}, (void *)S4R_CSupplyKindTable_InsertBalanced, "CSupplyKindTable::InsertBalanced (0x48D080)"},
+    {0x00521030, {0xB8, 0x08, 0x00, 0x02, 0x00}, (void *)S4R_CTiling_FloodFlagClass, "CTiling::FloodFlagClass (0x521030)"},
+    {0x0046E880, {0x6A, 0xFF, 0x68, 0xB3, 0x43}, (void *)S4R_IFlyingEntity_ConstructBase, "game::simulation::IFlyingEntity::ConstructBase (0x46E880)"},
+    {0x00429930, {0x81, 0xEC, 0xD0, 0x02, 0x00}, (void *)S4R_IBuildingRole_StoreBaseImages, "game::roles::IBuildingRole::StoreBaseImages (0x429930)"},
+    {0x0048F670, {0x8B, 0x44, 0x24, 0x04, 0x55}, (void *)S4R_CDarkTribe_SetDarkLandFromDeco, "CDarkTribe::SetDarkLandFromDeco (0x48F670)"},
+    {0x004709C0, {0x6A, 0xFF, 0x68, 0x83, 0x45}, (void *)S4R_IAnimatedEntity_LoadBase, "game::simulation::IAnimatedEntity::LoadBase (0x4709C0)"},
+    {0x0050CCE0, {0x83, 0xEC, 0x38, 0x53, 0x56}, (void *)S4R_CAINormalPlayerAI_AddChainSectors, "players::CAINormalPlayerAI::AddChainSectors (0x50CCE0)"},
+    {0x00510CD0, {0x51, 0x8B, 0x44, 0x24, 0x10}, (void *)S4R_CAISectorAI_TakeNode, "CAISectorAI::TakeNode (0x510CD0)"},
+    {0x00510D90, {0xB8, 0x50, 0x33, 0x00, 0x00}, (void *)S4R_CAISectorAI_AssignToNode, "CAISectorAI::AssignToNode (0x510D90)"},
+    {0x00511B50, {0x83, 0xEC, 0x20, 0x8B, 0x44}, (void *)S4R_CAISectorAI_FindAssignPosition, "CAISectorAI::FindAssignPosition (0x511B50)"},
+    {0x005023F0, {0x83, 0xEC, 0x10, 0x53, 0x8B}, (void *)S4R_CAIAgentDarkTribeAttack_StartAttack, "CAIAgentDarkTribeAttack::StartAttack (0x5023F0)"},
+    {0x004E1DB0, {0x8B, 0x44, 0x24, 0x04, 0x33}, (void *)S4R_CStateSlideshow_CreateSlideSurface, "CStateSlideshow::CreateSlideSurface (0x4E1DB0)"},
+    {0x004E1E90, {0xA1, 0x0C, 0x8A, 0x7B, 0x00}, (void *)S4R_CStateSlideshow_CountKeyBody, "CStateSlideshow::CountKeyBody (0x4E1E90)"},
+    {0x004BDAE0, {0x51, 0xA0, 0x00, 0x8D, 0x7B}, (void *)S4R_CConfigManager_CopyPlayerName, "CConfigManager::CopyPlayerName (0x4BDAE0)"},
+    {0x004C5340, {0x6A, 0xFF, 0x68, 0xA1, 0x76}, (void *)S4R_CStateGame_DestructBody, "CStateGame::DestructBody (0x4C5340)"},
+    {0x00534AF0, {0x51, 0xA1, 0x3C, 0x2A, 0xA3}, (void *)S4R_CStateCredits_UpdateTexts, "CStateCredits::UpdateTexts (0x534AF0)"},
+    {0x00579640, {0x55, 0x8B, 0xEC, 0x51, 0x53}, (void *)S4R_CGameHost_TickReady, "CGameHost::TickReady (0x579640)"},
 };
 #define HOOK_COUNT (sizeof kHooks / sizeof kHooks[0])
 

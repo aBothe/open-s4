@@ -71,7 +71,7 @@ public:
     /* The per-player updates of Tick. Each takes the player (thiscall, one stack argument; ret 4), gets one value of the statistics
        object (CStatistic::Instance()) for that player, stores it with StoreSeries and returns it (the eax the original leaves). */
 
-    /* 0x4BAD30: series 0; the value from 0x4B9B40 (not rebuilt): it calls 0x4BA0B0 first, then reads the dword at +0xBA0 of the
+    /* 0x4BAD30: series 0; the value from 0x4B9B40 (CStatistic::PlayerStrengthBaseAfterLand): it calls 0x4BA0B0 first, then reads the dword at +0xBA0 of the
        player's block (stride 0x1128); the same field as CStatistic::PlayerStrengthBase (0x4B9B00), which does not call 0x4BA0B0 */
     uint32_t ArchiveStrengthBase(uint32_t player);
     /* 0x4BAD80: series 2; CStatistic::PlayerSettlerEventsClass0 (0x4B9240) */

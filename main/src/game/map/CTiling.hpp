@@ -477,7 +477,7 @@ public:
 
     /* 0x521D60 (cdecl, no arguments, plain ret; name a guess): the record list (count 0x904068, entries at 0x904078) is cut into runs
        of records (entries of the same sector that follow each other, see the .cpp); the first record of each run is kept, and the
-       kept records of the sector of the first kept one are flooded (0x521030) and marked in kVisitBits; every other kept record of that
+       kept records of the sector of the first kept one are flooded (FloodFlagClass, 0x521030) and marked in kVisitBits; every other kept record of that
        sector that is not marked gets a new sector (AllocateSlot on 0x841D30, flag 2) through RelabelSector. Returns nothing: the
        caller 0x5227C0 (CellLeavesTile) reads no eax. */
     static void SplitRecordRuns();
@@ -581,6 +581,9 @@ public:
        a tile is skipped when its bit in kVisitBits is set, else the bit is set and each linked tile with the seed's eco sector is queued
        (no visit test when queued) and adds its cell count. The queue holds 0x8000 entries and has no bound check, as the original. */
     static uint32_t FloodEcoSectorCells(uint32_t seed);
+    /* 0x521030 (cdecl, one stack argument: the seed record; ret 0): the flood over the link lists of the records whose flags share
+       a bit of the seed's class (flags & 0x3C000000); marks kVisitBits. The caller (SplitRecordRuns) tests the sectors itself. */
+    static void FloodFlagClass(uint32_t seed);
     /* 0x5227C0 (stdcall, three arguments (pass, x, y), ret 0xC): the cell leaves its tile (see the .cpp) */
     static void CellLeavesTile(uint32_t pass, int32_t x, int32_t y);
     /* 0x522A40 (stdcall, three arguments (pass, x, y), ret 0xC): the cell takes a flagged tile (see the .cpp) */
@@ -680,6 +683,7 @@ void CC_CDECL S4R_CTiling_PendingEcoSectorForOwner(uint32_t owner);             
 uint32_t CC_CDECL S4R_CTiling_SetPendingRecord(uint32_t flags, uint32_t index, uint32_t flag);       /* 0x521A30 (cdecl, ret 0; eax = flags) */
 uint32_t CC_CDECL S4R_CTiling_MergeOwnerEcoSectors(uint32_t owner, uint32_t ecoSector);              /* 0x521FB0 (cdecl, ret 0; eax result) */
 uint32_t CC_CDECL S4R_CTiling_FloodEcoSectorCells(uint32_t seed);                                    /* 0x521330 (cdecl, ret 0; eax result) */
+void CC_CDECL S4R_CTiling_FloodFlagClass(uint32_t seed);                                            /* 0x521030 (cdecl, ret 0) */
 void CC_STDCALL S4R_CTiling_CellLeavesTile(uint32_t pass, int32_t x, int32_t y);                    /* 0x5227C0 (stdcall, ret 0xC) */
 void CC_STDCALL S4R_CTiling_CellTakesFlaggedTile(uint32_t pass, int32_t x, int32_t y);              /* 0x522A40 (stdcall, ret 0xC) */
 void CC_CDECL S4R_CTiling_SplitOwnerEcoSectors(uint32_t owner);                                     /* 0x521BA0 (cdecl, ret 0) */

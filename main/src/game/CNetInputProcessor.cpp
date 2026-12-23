@@ -127,7 +127,7 @@ void CNetInputProcessor::Process(engine::CEvn_Logic *event)
     case 0x138A: { /* slot 1 */
         ObjectBase *obj = CObjectList::BuildingOfGroupWithoutField14Bit4000000(wParam, sender);
         if (obj != nullptr)
-            ((void (CC_THISCALL *)(void *))0x0041FA60)(obj);
+            static_cast<CBuilding *>(obj)->Demolish();
         break;
     }
     case 0x138B: { /* slot 2 */

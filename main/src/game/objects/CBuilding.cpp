@@ -23,6 +23,7 @@
 #include "game/buildings/CBuildingLists.hpp"
 #include "msvc6_stream.h"
 #include "game/EntityConstants.hpp"
+#include "game/objects/IAnimatedEntity.hpp"
 #include "game/persistence/EntityLoad.hpp"
 #include "util/CTraceRing.hpp"
 #include "game/movement/CWalking.hpp"
@@ -152,7 +153,7 @@ CBuilding *CBuilding::Construct(int x, int y, int type, int player, uint8_t role
    handled as the original does (same role: the flag is set when it is not NULL; another role: the old one is freed when owned). */
 CBuilding *CBuilding::ConstructForLoad(msvc6::IStream &stream)
 {
-    CALL_BASE_LOAD(this, &stream);
+    reinterpret_cast<game::simulation::IAnimatedEntity *>(this)->LoadBase(&stream);
     roleOwned = 0;
     role = 0;
     CALL_LIST_LOAD(&objects, &stream);
@@ -643,6 +644,58 @@ void CBuilding::FootprintWalk()
     const int32_t finalRow = yhi + footprint->testDy;
     const uint32_t finalCell = static_cast<uint32_t>(finalRow * stride + finalCol);
     flags[finalCell] = static_cast<uint16_t>(flags[finalCell] & 0xEFFFu);
+}
+
+/* 0x41FA60 (thiscall, no arguments; ret 0; the eax is the result of the role's virtual slot 11; the callers that jump to
+   0x41FA60 return that eax). The removal of a building by the network command 0x138A (CNetInputProcessor); the name is a
+   guess. The cell's word (the map at 0x681E08, the cell from CellIndex) names an object: when that object is of kind 8
+   the cell's word is cleared (the object is looked up again). Then the role's slot 25 (ReleaseTarget) gets this, FootprintWalk
+   runs, and the role's slot 24 (DepositGoods) gets this. The footprint record (0x68CFB0, the race * 83 + type word at +0x0C,
+   0x350 bytes) gives an area of (r+0x37 - r+0x36) * (r+0x35 - r+0x34) on signed bytes: below 0x5A the logic's sub object
+   (+0x24 of CLogic::Current()) gets slot 4 with (0x3E, 3, x, y, 0, 0, 0), else with (0x3C, 2, x, y, 0, 0, 0); x is the low
+   word of the position and y the high word, signed. Unless the race is 3, the cell's record (CellOfPoint4C gives the cell,
+   the cell's word the record, the high word of the record's dword at +4 the sector index into the table at 0x7798A4) gets
+   CleanUpBuildingNeed with the id (+0x08). The object manager (0xA32A2C) kills the id (Kill, 0). Then the role's slot 11
+   answers. The original's EH frame is not reproduced (no catch block). */
+uint32_t CBuilding::Demolish()
+{
+    const uint16_t cellWord = GAME_VAR(uint16_t *, 0x00681E08)[CellIndex()];
+    if (cellWord != 0 && game::simulation::CObjectList::KindEightIdOrZero(cellWord) != 0)
+        GAME_VAR(uint16_t *, 0x00681E08)[CellIndex()] = 0;
+
+    void *r = role;
+    reinterpret_cast<void (CC_THISCALL *)(void *, void *)>(VFUNC(r, 25))(r, this);
+    FootprintWalk();
+    r = role;
+    reinterpret_cast<void (CC_THISCALL *)(void *, void *)>(VFUNC(r, 24))(r, this);
+
+    const uint8_t *rec = reinterpret_cast<const uint8_t *>(static_cast<uintptr_t>(0x0068CFB0u))
+                       + static_cast<uintptr_t>(0x350u) * (83u * static_cast<uint32_t>(Race()) + type);
+    const int area = (static_cast<int8_t>(rec[0x37]) - static_cast<int8_t>(rec[0x36]))
+                   * (static_cast<int8_t>(rec[0x35]) - static_cast<int8_t>(rec[0x34]));
+    const uint32_t kind = area < 0x5A ? 0x3Eu : 0x3Cu;
+    const uint32_t kindCount = area < 0x5A ? 3u : 2u;
+    const uint32_t packedPos = *reinterpret_cast<const uint32_t *>(&pos);
+    const uint32_t x = packedPos & 0xFFFFu;
+    const int32_t y = static_cast<int32_t>(packedPos) >> 16;
+    void *logic = static_cast<void *>(game::simulation::CLogic::Current());
+    void *sub = *reinterpret_cast<void *const *>(reinterpret_cast<const uint8_t *>(logic) + 0x24);
+    reinterpret_cast<void (CC_THISCALL *)(void *, uint32_t, uint32_t, uint32_t, int32_t, uint32_t, uint32_t, uint32_t)>(VFUNC(sub, 4))(
+        sub, kind, kindCount, x, y, 0u, 0u, 0u);
+
+    if (static_cast<unsigned>(Race()) != 3u) {
+        const int32_t cell = CellOfPoint4C();
+        const uint16_t record = GAME_VAR(uint16_t *, 0x00681DFC)[cell];
+        const uint32_t sectorIndex = *reinterpret_cast<const uint32_t *>(static_cast<uintptr_t>(0x009040FCu) + static_cast<uintptr_t>(record) * 20u) >> 16;
+        game::ecosector::CEcoSector *sector = reinterpret_cast<game::ecosector::CEcoSector *const *>(static_cast<uintptr_t>(0x007798A4u))[sectorIndex];
+        sector->CleanUpBuildingNeed(static_cast<uint32_t>(id));
+    }
+
+    game::simulation::CMapObjectMgr *mgr = game::simulation::CMapObjectMgr::Current();
+    mgr->Kill(static_cast<uint32_t>(id), 0);
+
+    r = role;
+    return reinterpret_cast<uint32_t (CC_THISCALL *)(void *)>(VFUNC(r, 11))(r);
 }
 
 /* 0x4203B0 */
@@ -1239,4 +1292,13 @@ void CC_THISCALL S4R_CBuilding_FootprintWalk41FE40(game::simulation::CBuilding *
     self->FootprintWalk();
     /* not a tail call: a jump at the end would hide this function's ret 0 from tools/checkrets.py */
     S4R_NO_TAIL_JUMP();
+}
+
+/* 0x41FA60 (thiscall, no arguments; ret 0): the thunk; the result is the eax of the slot 11 call */
+uint32_t CC_THISCALL S4R_CBuilding_Demolish(game::simulation::CBuilding *self)
+{
+    const uint32_t result = self->Demolish();
+    /* not a tail call: a jump at the end would hide this function's ret 0 from tools/checkrets.py */
+    S4R_NO_TAIL_JUMP();
+    return result;
 }

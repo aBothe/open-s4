@@ -3,6 +3,7 @@
    the layer test) and the answer in al. */
 #include "s4.h"
 #include "msvc6.h"
+#include "game/movement/ship/CShipSearch.hpp"
 #include "util/PointAcceptedForKind.hpp"
 
 namespace util {
@@ -21,7 +22,7 @@ uint8_t CC_STDCALL PointAcceptedForKind(uint32_t x, uint32_t y, uint32_t index)
     case 3: {
         /* the packed point: y in the high word, x in the low word (the original adds x to y << 16) */
         const uint32_t packed = (y << 16) + x;
-        return reinterpret_cast<uint8_t (CC_CDECL *)(uint32_t)>(0x00526D40u)(packed);
+        return static_cast<uint8_t>(game::movement::ship::CShipSearch::CanRegister(game::map::MapPosition(static_cast<int>(packed))));
     }
     case 4:
     case 5: {

@@ -20,6 +20,7 @@
 #include "engine/IGfxEngine.hpp"
 #include "game/CGameClock.hpp"
 #include "resources/CTextManager.hpp"
+#include "util/Ftol.hpp"
 
 /* 0x5AFEF6 (cdecl, one argument: the block): operator delete */
 #define OPERATOR_DELETE(block) ((void (CC_CDECL *)(void *))0x005AFEF6)((block))
@@ -99,7 +100,7 @@ void SetDlgToIgnore(int dialog, bool ignore)
 }
 void SetSliderPosition(int dialog, int ctrl, int value)
 {
-    ((bool (CC_STDCALL *)(engine::IGuiEngine *, int, int, int))IAT_PTR(0x005C1288))(&Gui(), dialog, ctrl, value);
+    Gui().SetSliderPosition(dialog, ctrl, value);
 }
 
 void Send(uint32_t type)
@@ -132,6 +133,104 @@ void CGuiEventHandler::RefreshPanel()
     Gui().SelectControl(0, 0x25E, true);
 }
 
+/* 0x56D9A0 (cdecl, no arguments; ret 0): the counter at 0x66197C is decremented on every call (also when it stays above 0). When
+ * it is 0 or less, the tooltip dialog 0x39 moves by +10 (flag 0xA30E2E set) or -10 (flag clear) in both axes, the flag toggles,
+ * and the counter is set to 3. The rectangle is read before the counter. */
+void CGuiEventHandler::ShakeTooltip()
+{
+    int32_t rect[4]; /* left, top, right, bottom */
+    GetDialogRect(TOOLTIP_DIALOG, rect);
+    if (--GAME_VAR(int32_t, 0x0066197C) > 0)
+        return;
+    const int32_t left = rect[0];
+    const int32_t top = rect[1];
+    if (GAME_VAR(uint8_t, 0x00A30E2E) != 0) {
+        MoveDialog(TOOLTIP_DIALOG, left + 10, top + 10);
+        GAME_VAR(uint8_t, 0x00A30E2E) = 0;
+    } else {
+        MoveDialog(TOOLTIP_DIALOG, left - 10, top - 10);
+        GAME_VAR(uint8_t, 0x00A30E2E) = 1;
+    }
+    GAME_VAR(int32_t, 0x0066197C) = 3;
+}
+
+/* 0x563500 (cdecl, one stack argument: flags; ret 0). Bit 0 selects control 0x266 of dialog 0, bit 1 control 0x268, bit 2
+ * control 0x267 and bit 3 control 0x269. The flags are stored at 0xA30C90. The original leaves the last SelectControl result in
+ * eax; no caller reads it, so this is void. */
+void CGuiEventHandler::SelectMenuButtons(uint32_t flags)
+{
+    Gui().SelectControl(0, 0x266, (flags & 1) != 0);
+    Gui().SelectControl(0, 0x268, ((flags >> 1) & 1) != 0);
+    Gui().SelectControl(0, 0x267, ((flags >> 2) & 1) != 0);
+    Gui().SelectControl(0, 0x269, ((flags >> 3) & 1) != 0);
+    GAME_VAR(uint32_t, 0x00A30C90) = flags;
+}
+
+namespace {
+
+/* the x87 chains of 0x55C990 (the same instructions as the original; _ftol truncates st(0) to eax and pops it) */
+#define X87_CALL_CLOBBERS "eax", "ecx", "edx", "st", "st(1)", "st(2)", "memory"
+
+/* st(0) = start - tick * 0.071 (the flag at 0xA18224 is set) */
+int32_t CountdownTicks(int32_t start, int32_t tick)
+{
+    int32_t result;
+    __asm__ volatile("fildl  %[start]\n\t"
+                     "fildl  %[tick]\n\t"
+                     "fmuls  0x005D6548\n\t"
+                     ".byte 0xDE, 0xE9\n\t" /* fsubp st(1), st: st(1) = st(1) - st(0), pop */
+                     "calll  *%[ftol]\n\t"
+                     "movl   %%eax, %[result]\n\t"
+                     : [result] "=m"(result)
+                     : [start] "m"(start), [tick] "m"(tick), [ftol] "m"(kFtol)
+                     : X87_CALL_CLOBBERS);
+    return result;
+}
+
+/* st(0) = tick * 0.071 (the flag at 0xA18224 is clear) */
+int32_t ScaledTicks(int32_t tick)
+{
+    int32_t result;
+    __asm__ volatile("fildl  %[tick]\n\t"
+                     "fmuls  0x005D6548\n\t"
+                     "calll  *%[ftol]\n\t"
+                     "movl   %%eax, %[result]\n\t"
+                     : [result] "=m"(result)
+                     : [tick] "m"(tick), [ftol] "m"(kFtol)
+                     : X87_CALL_CLOBBERS);
+    return result;
+}
+
+} /* namespace */
+
+/* 0x55C990 (cdecl, one stack argument: the tick; ret 0). The value is in seconds: the flag at 0xA18224 picks start - tick * 0.071
+ * (start at 0xA18228, clamped at 0) or tick * 0.071. A value below 60 of the first kind is shown as "%d" with font template 2;
+ * everything else as "hh:mm:ss" (hours = value / 3600, minutes = value / 60 % 60, seconds = value % 60; the original's magic
+ * divisions give the truncating results). Text goes to control 0x8B of the wait dialog 0x4A. */
+void CGuiEventHandler::UpdateWaitText(uint32_t tick)
+{
+    const int32_t t = static_cast<int32_t>(tick);
+    int32_t value;
+    if (GAME_VAR(uint8_t, 0x00A18224) != 0) {
+        value = CountdownTicks(GAME_VAR(int32_t, 0x00A18228), t);
+        if (value < 0)
+            value = 0;
+        if (value < 60) {
+            Gui().SetFontTemplate(WAIT_DIALOG, 0x8B, 2);
+            char text[0x32];
+            crt_snprintf(text, sizeof text, "%d", value);
+            Gui().SetText(WAIT_DIALOG, 0x8B, text);
+            return;
+        }
+    } else {
+        value = ScaledTicks(t);
+    }
+    char text[0x32];
+    crt_snprintf(text, sizeof text, "%02u:%02u:%02u", static_cast<unsigned>(value / 3600),
+                 static_cast<unsigned>((value / 60) % 60), static_cast<unsigned>(value % 60));
+    Gui().SetText(WAIT_DIALOG, 0x8B, text);
+}
+
 /* 0x5691E0 (cdecl, no arguments; ret 0): a jmp to 0x5687D0, the body of the panel image (x87 code and LineDDA; not rebuilt) */
 void CGuiEventHandler::DrawPanel4C() { ((void (CC_CDECL *)())0x005687D0)(); }
 /* 0x56A950 (cdecl, no arguments; ret 0): a jmp to 0x569E20 (not rebuilt) */
@@ -139,7 +238,46 @@ void CGuiEventHandler::DrawPanel4B() { ((void (CC_CDECL *)())0x00569E20)(); }
 /* 0x56C130 (cdecl, no arguments; ret 0): a jmp to 0x56B600 (not rebuilt) */
 void CGuiEventHandler::DrawPanel1C() { ((void (CC_CDECL *)())0x0056B600)(); }
 
-void CGuiEventHandler::ReleasePanel() { ((void (CC_THISCALL *)(CGuiEventHandler *))0x00561270)(this); }
+namespace {
+/* closes a dialog that is open (id not -1) and sets its id to -1 */
+void CloseIfOpen(int32_t &dialog)
+{
+    if (dialog != -1) {
+        Gui().CloseDialog(dialog);
+        dialog = -1;
+    }
+}
+} /* namespace */
+
+/* 0x561270 (thiscall, no arguments; ret 0). Closes the open dialogs in this order: +0x44, +0x20, +0x1C (the id becomes 0, not -1),
+ * +0x2C, +0x28, +0x24, then +0x30 (first command 0x1E2 is sent as a CEvn_Logic with player 0, and reportPanel is cleared),
+ * +0x34, +0x38, +0x3C, +0x40, +0x48, +0x4C. The original's EH frame (fs:[0]) only guards the local event, whose destructor is
+ * trivial, and runs only while unwinding: it is not reproduced. */
+void CGuiEventHandler::ReleasePanel()
+{
+    CloseIfOpen(barDialog);
+    CloseIfOpen(subDialog);
+    if (panelDialog != -1) {
+        Gui().CloseDialog(panelDialog);
+        panelDialog = 0;
+    }
+    CloseIfOpen(noticeDialog);
+    CloseIfOpen(pad28);
+    CloseIfOpen(sliderDialog);
+    if (pad30[0] != -1) {
+        engine::CEvn_Logic command(0x1E2, 0, 0);
+        engine::IEventEngine::Current()->SendAMessage(command);
+        reportPanel = 0;
+        Gui().CloseDialog(pad30[0]);
+        pad30[0] = -1;
+    }
+    CloseIfOpen(pad30[1]);
+    CloseIfOpen(menuDialog);
+    CloseIfOpen(pad3c[0]);
+    CloseIfOpen(pad3c[1]);
+    CloseIfOpen(tooltipDialog);
+    CloseIfOpen(waitDialog);
+}
 void CGuiEventHandler::Redraw(int flag) { ((void (CC_THISCALL *)(CGuiEventHandler *, int))0x00561430)(this, flag); }
 
 typedef uint8_t (CC_THISCALL *MessageQuery)(CGuiEventHandler *, const engine::CEvn_Event *);
@@ -157,11 +295,11 @@ uint8_t CGuiEventHandler::OnTick()
     if (engine::IGfxEngine::Current() == NULL)
         return 0;
     if (netGame != 0 && tooltipDialog == TOOLTIP_DIALOG)
-        ((void (CC_CDECL *)())0x0056D9A0)();
+        ShakeTooltip();
     if (waitDialog != -1) {
         uint32_t tick = static_cast<uint32_t>(game::CGameClock::Instance().GetTick());
         if (tick - lastProgressTick >= 0x0E) {
-            ((void (CC_CDECL *)(uint32_t))0x0055C990)(tick);
+            UpdateWaitText(tick);
             lastProgressTick = tick;
         }
     }
@@ -233,6 +371,58 @@ bool CGuiEventHandler::SetNoticeText(uint32_t which)
     return true;
 }
 
+namespace {
+
+/* the menu object at 0xA18278 and its counter at 0xA30C7C (neither is named yet); the callees are thiscall on the object */
+void *MenuObject() { return reinterpret_cast<void *>(0x00A18278); }
+/* 0x562360 (thiscall, two stack arguments; ret 8) */
+void MenuAdd(uint32_t a, uint32_t b) { ((void (CC_THISCALL *)(void *, uint32_t, uint32_t))0x00562360)(MenuObject(), a, b); }
+/* 0x562420 (thiscall, one stack argument; ret 4): the argument is the counter minus one */
+void MenuLast() { ((void (CC_THISCALL *)(void *, int32_t))0x00562420)(MenuObject(), GAME_VAR(int32_t, 0x00A30C7C) - 1); }
+/* 0x5624C0 (thiscall, one stack argument; ret 4) */
+void MenuCall5624C0(uint32_t a) { ((void (CC_THISCALL *)(void *, uint32_t))0x005624C0)(MenuObject(), a); }
+/* 0x562540 (thiscall, no arguments; ret 0): stores 0 at object+0x18A04 and -1 at object+0x18A00 */
+void MenuReset() { ((void (CC_THISCALL *)(void *))0x00562540)(MenuObject()); }
+
+} /* namespace */
+
+/* 0x562920 (cdecl, one stack argument: the message; ret 0; no caller reads eax). Messages 0x264 and 0x265 add the pair (lParam,
+ * wParam) and then call MenuLast. 0x266 calls 0x5624C0 with wParam. 0x267, 0x268, 0x279 and 0x27A call MenuReset, then, when
+ * wParam is not null, add one pair per unit of the low word of lParam from the array at wParam (pair[1] first, then pair[0]),
+ * then MenuLast. Other types do nothing. The original's dispatch is a jump table: type - 0x264 indexes a byte table at 0x5629E0. */
+void CGuiEventHandler::MenuMessage(const engine::CEvn_Event *message)
+{
+    if (message == NULL)
+        return;
+    const uint32_t lParam = message->lParam;
+    const uint32_t wParam = message->wParam;
+    switch (message->type) {
+    case 0x264:
+    case 0x265:
+        MenuAdd(lParam, wParam);
+        MenuLast();
+        return;
+    case 0x266:
+        MenuCall5624C0(wParam);
+        return;
+    case 0x267:
+    case 0x268:
+    case 0x279:
+    case 0x27A: {
+        MenuReset();
+        const uint32_t *pair = reinterpret_cast<const uint32_t *>(wParam);
+        if (pair == NULL)
+            return;
+        for (uint32_t i = 0; i < (lParam & 0xFFFF); ++i, pair += 2)
+            MenuAdd(pair[1], pair[0]);
+        MenuLast();
+        return;
+    }
+    default:
+        return;
+    }
+}
+
 uint8_t CGuiEventHandler::ShowNotice(const engine::CEvn_Event &message)
 {
     if (noticeDialog != -1)
@@ -287,11 +477,11 @@ uint8_t CGuiEventHandler::SetMenuText(const engine::CEvn_Event &message)
     return 1;
 }
 
-/* the sound, then the original's handler 0x562920 of the menu */
+/* the sound, then MenuMessage (0x562920) */
 uint8_t CGuiEventHandler::LeaveMenu(const engine::CEvn_Event &message)
 {
     PlayGuiSound(1);
-    ((void (CC_CDECL *)(const engine::CEvn_Event *))0x00562920)(&message);
+    MenuMessage(&message);
     return 1;
 }
 
@@ -436,7 +626,7 @@ uint8_t CGuiEventHandler::HandleEvent(const engine::CEvn_Event &message)
     case 0x26E: return OnTooltip(message);
     case 0x26F:
         if (sliderDialog != -1)
-            ((void (CC_CDECL *)(uint32_t))0x00563500)(message.wParam);
+            SelectMenuButtons(message.wParam);
         return 1;
     case 0x272: {
         /* wParam points to the rectangle; the message is read again for each word, as in the original */
@@ -530,4 +720,34 @@ bool CC_CDECL S4R_CGuiEventHandler_SetNoticeText(uint32_t which)
     const bool result = CGuiEventHandler::SetNoticeText(which);
     S4R_NO_TAIL_JUMP();
     return result;
+}
+
+void CC_THISCALL S4R_CGuiEventHandler_ReleasePanel(CGuiEventHandler *self)
+{
+    self->ReleasePanel();
+    S4R_NO_TAIL_JUMP();
+}
+
+void CC_CDECL S4R_CGuiEventHandler_ShakeTooltip()
+{
+    CGuiEventHandler::ShakeTooltip();
+    S4R_NO_TAIL_JUMP();
+}
+
+void CC_CDECL S4R_CGuiEventHandler_SelectMenuButtons(uint32_t flags)
+{
+    CGuiEventHandler::SelectMenuButtons(flags);
+    S4R_NO_TAIL_JUMP();
+}
+
+void CC_CDECL S4R_CGuiEventHandler_UpdateWaitText(uint32_t tick)
+{
+    CGuiEventHandler::UpdateWaitText(tick);
+    S4R_NO_TAIL_JUMP();
+}
+
+void CC_CDECL S4R_CGuiEventHandler_MenuMessage(const engine::CEvn_Event *message)
+{
+    CGuiEventHandler::MenuMessage(message);
+    S4R_NO_TAIL_JUMP();
 }

@@ -27,6 +27,14 @@ public:
     /* 0x4c5230 (vtable slot 0; thiscall, one stack argument; ret 4): the scalar deleting destructor. The body is the
        original's 0x4c5340 (called as is); operator delete when bit 0 of flags is set. Returns this. (CStateGame_Dtor.cpp) */
     void *DeletingDestructor(uint8_t flags);
+    /* 0x4c5340 (thiscall, no argument; ret 0): the destructor body that DeletingDestructor runs (CStateGame_Dtor.cpp). The
+       original's EH frame only cleans up while unwinding and is not reproduced; the vtable is stored at the start and the end. */
+    void DestructBody();
+    /* the two strings (objects at +0x60 and +0x74, the buffer pointer at +4 of each) and the record array that the body
+       releases; their members are not named yet */
+    msvc6::MsvcString &StringAt60() { return *reinterpret_cast<msvc6::MsvcString *>((char *)this + 0x60); }
+    msvc6::MsvcString &StringAt74() { return *reinterpret_cast<msvc6::MsvcString *>((char *)this + 0x74); }
+    void *Records158() { return (char *)this + 0x158; } /* 8 records of 0x1C bytes, each starting with a MsvcString */
 
     /* members used by Run */
     DWORD    &NextFrameTime() { return *(DWORD *)((char *)this + 0x04); }    /* when the next game tick is due */
@@ -112,5 +120,6 @@ void CC_THISCALL S4R_CStateGame_CheatCommand(::game::states::game::CStateGame *s
 void CC_THISCALL S4R_CStateGame_SendOrder(::game::states::game::CStateGame *self, int type, unsigned a, unsigned b, int player, int c18, int c1c);
 bool CC_STDCALL S4R_CStateGame_ScreenToMinimap(const int *pt, int *out);
 void *CC_THISCALL S4R_CStateGame_DeletingDestructor(::game::states::game::CStateGame *self, uint8_t flags); /* 0x4c5230 (slot 0, ret 4) */
+void CC_THISCALL S4R_CStateGame_DestructBody(::game::states::game::CStateGame *self); /* 0x4c5340 (ret 0) */
 
 #endif

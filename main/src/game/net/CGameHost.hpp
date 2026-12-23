@@ -13,8 +13,8 @@
 namespace game::net {
 class CGameHost {
 public:
-    char            pad0[4];
-    void           *handlerTable; /* +4: a pointer to a table of function pointers, filled by InstallHandlerTable */
+    const void     *vptr;         /* +0x00: vtable 0x603F64 (CGameHost); the base class's 0x5D7608 after the destructor body */
+    void           *handlerTable; /* +4: a pointer to a table of function pointers, filled by InstallHandlerTable; deleted by the body */
     uint8_t         isHost;        /* +0x08: this machine is the host */
     uint8_t         b09;           /* +0x09 */
     uint8_t         deliverAsync;  /* +0x0A: send asynchronous messages to the other players */
@@ -22,11 +22,21 @@ public:
     void           *sendTarget;    /* +0x0C: the object that the two message pairs go to (its class is not known yet) */
     CClientList    *clients;       /* +0x10 */
     CMessageStacks *stacks;        /* +0x14 */
-    char            pad18[0xC4 - 0x18];
+    char            pad18[0x40 - 0x18];
+    uint32_t        unk40;         /* +0x40: set to 0 by TickReady and by the tick paths (its use is not known) */
+    void           *unk44;         /* +0x44: deleted by the destructor body (its use is not known) */
+    void           *unk48;         /* +0x48: deleted by the destructor body (its use is not known) */
+    char            pad4C[0x98 - 0x4C];
+    void           *ownedPtr98[8]; /* +0x98..+0xB7: eight pointers the destructor body deletes (their use is not known) */
+    char            padB8[0xC4 - 0xB8];
     void           *engine;        /* +0xC4: the network engine (INetworkEngine) */
     char            padC8[0x108 - 0xC8];
     uint8_t         refusesStart;  /* +0x108: NetGame::Start returns false while set (the name is a guess) */
-    char            pad109[0x11C - 0x109];
+    char            pad109[0x10C - 0x109];
+    char            listBAlloc[4]; /* +0x10C: the std::list object of the second list (its allocator, padded) */
+    void           *listBHead;     /* +0x110: the sentinel of that list (its element type is not known) */
+    uint32_t        listBCount;    /* +0x114: its count */
+    char            pad118[4];     /* +0x118: the std::list object of the queue (its allocator, padded) */
     /* +0x11C: the sentinel of the queue of events (QueueEvent appends at its prev); +0x120: the count of the queue */
     struct QueueNode {
         QueueNode *next;     /* +0x00 */
@@ -62,14 +72,21 @@ public:
        deliverAsync clear, the engine gets an event 0x19 (no data; the name is a guess); otherwise the sendTarget gets
        S4R_ListDispatch (0x3FC, 0). */
     void  SendTickEvent();
+    /* 0x579640 (thiscall, one stack argument: commit; ret 4; returns al): whether the next game tick can run (CStateGame_Run.cpp
+       asks twice: without commit, then with it). The message stacks (+0x14) decide; with commit the two counters of the stacks
+       go up by one. The callees 0x579DE0, 0x57E110, 0x57E180, 0x57E350 and 0x579750 are not rebuilt (CGameHost.cpp). */
+    bool  TickReady(bool commit);
     /* 0x4D3160 (cdecl, no arguments; ret 0; eax result): the AI level, the global at 0x7B8DF8. The map generation reads it through
        this getter (the meaning of the value: the level that the game setup uses, see CGameHost.cpp). */
     static int CC_CDECL AILevel();
     msvc6::MsvcString *AddressText(msvc6::MsvcString *out, unsigned addr); /* 0x5746c0 (ret 8) */
-    /* 0x574270 (vtable slot 0; thiscall, one stack argument; ret 4; returns this): the deleting destructor. It calls the
-       destructor body at 0x574510 (it has an SEH frame, so it is not rebuilt: called by its address), then deletes the
-       object (operator delete at 0x5AFEF6) when bit 0 of flags is set. */
+    /* 0x574270 (vtable slot 0; thiscall, one stack argument; ret 4; returns this): the deleting destructor. It calls
+       DestructBody, then deletes the object (operator delete at 0x5AFEF6) when bit 0 of flags is set. */
     CGameHost *DeletingDestructor(uint8_t flags);
+    /* 0x574510 (thiscall, no argument; ret 0): the body of the destructor: the stacks, the client list, the send target, the engine,
+       the eight pointers, the two lists (their nodes are erased by 0x57C070 and 0x57BFD0), then the base's handler table. Its
+       C++ exception frame (cleanup only) is not reproduced. */
+    void  DestructBody();
     /* 0x574290 (vtable slot 1; thiscall, no stack argument; plain ret; returns the table pointer in eax): stores 51
        function addresses into the table at this+4 (see CGameHost.cpp). The name is a guess. */
     void *InstallHandlerTable();
@@ -93,5 +110,7 @@ bool CC_THISCALL S4R_CGameHost_SendMessagePairB(game::net::CGameHost *self, uint
 int  CC_THISCALL S4R_CGameHost_SetStackTimers(game::net::CGameHost *self, uint32_t delay);     /* 0x57BF60 (ret 4) */
 uint32_t CC_THISCALL S4R_CGameHost_QueueEvent(game::net::CGameHost *self, engine::CEvn_Logic *ev); /* 0x57A050 (ret 4) */
 void CC_THISCALL S4R_CGameHost_SendTickEvent(game::net::CGameHost *self);                       /* 0x57B090 (ret 0) */
+bool CC_THISCALL S4R_CGameHost_TickReady(game::net::CGameHost *self, uint8_t commit);         /* 0x579640 (ret 4) */
+void CC_THISCALL S4R_CGameHost_DestructBody(game::net::CGameHost *self);                        /* 0x574510 (ret 0) */
 
 #endif

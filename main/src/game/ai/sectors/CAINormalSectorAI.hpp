@@ -79,8 +79,8 @@ public:
     void AddChild(uint32_t key, uint32_t value);
     /* 0x510E90 (thiscall, three stack arguments: the node, value, count; ret 0xC; defined in CAINormalSectorAI_GiveTarget.cpp):
        gives a squad node its target. The node's virtual slot 4 is read for the keys 2, 3, 4 and 5; the counts at +0xC of the
-       objects at this+0x28, +0x2C, +0x30 and +0x34 are read after those; Assign (0x510D90) runs for the node with keys 2 and 3 and with
-       key 4, and the picker 0x510CD0 (not rebuilt) runs with key 5. The owner's list fields are not named yet. */
+       objects at this+0x28, +0x2C, +0x30 and +0x34 are read after those; AssignToNode (0x510D90) runs for the node with keys 2 and 3
+       and with key 4, and TakeNode (0x510CD0, CAISectorAI) runs with key 5. The owner's list fields are not named yet. */
     void GiveNodeTarget(void *node, uint32_t value, uint32_t count);
 
     /* the offsets of the embedded sub-objects (each one's first dword is its vtable pointer): group 1 (Load through vtable

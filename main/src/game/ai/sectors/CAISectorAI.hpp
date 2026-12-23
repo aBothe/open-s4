@@ -56,6 +56,15 @@ public:
      * pointer) and clears the queue's first, last and end pointers (+0x14, +0x18, +0x1C). The original's exception frame is not
      * reproduced: the body only destroys members. */
     void DtorBody();
+    /* 0x510CD0 (thiscall, four stack arguments: the node, value (a packed position), the list kind, the limit; ret 0x10): TakeNode.
+     * Picks the nearest member of items[kind] for the squad node (CAISectorAI_TakeNode.cpp). Returns the id taken, or 0. */
+    uint32_t TakeNode(void *node, uint32_t value, uint32_t kind, int32_t limit);
+    /* 0x510D90 (thiscall, four stack arguments: the node, pos (packed), the list kind, the count; ret 0x10): AssignToNode. Gives the
+     * node up to count members of items[kind], nearest first (CAISectorAI_AssignToNode.cpp). */
+    void AssignToNode(void *node, uint32_t pos, uint32_t kind, int32_t count);
+    /* 0x511B50 (thiscall, four stack arguments: the x and y pointers, a3, a4; ret 0x10; returns bool): FindAssignPosition. Finds the
+     * best building position of kind 0x31 near the start (*x, *y) and writes its packed position back (CAISectorAI_FindAssignPosition.cpp). */
+    bool FindAssignPosition(uint32_t *x, uint32_t *y, uint32_t a3, uint32_t a4);
 
     uint32_t vptr;          /* +0x00: the vtable 0x5F7060 */
     uint8_t *player;        /* +0x04: the constructor's argument, an object with the player index at +0xC (no class yet) */
@@ -103,5 +112,8 @@ void CC_STDCALL S4R_CAISectorAI_Slot0(void *p); /* 0x510410 (slot 0, ret 4): del
 game::ai::sectors::CAISectorAI *CC_THISCALL S4R_CAISectorAI_ScalarDtor(game::ai::sectors::CAISectorAI *self, uint32_t flags); /* 0x5101B0 (slot 4, ret 4) */
 void CC_THISCALL S4R_CAISectorAI_ResolvePosition(game::ai::sectors::CAISectorAI *self); /* 0x510740 (thiscall, ret 0) */
 void CC_THISCALL S4R_CAISectorAI_DtorBody(game::ai::sectors::CAISectorAI *self); /* 0x5104F0 (thiscall, ret 0) */
+uint32_t CC_THISCALL S4R_CAISectorAI_TakeNode(game::ai::sectors::CAISectorAI *self, void *node, uint32_t value, uint32_t kind, int32_t limit); /* 0x510CD0 (thiscall, ret 0x10) */
+void CC_THISCALL S4R_CAISectorAI_AssignToNode(game::ai::sectors::CAISectorAI *self, void *node, uint32_t pos, uint32_t kind, int32_t count); /* 0x510D90 (thiscall, ret 0x10) */
+bool CC_THISCALL S4R_CAISectorAI_FindAssignPosition(game::ai::sectors::CAISectorAI *self, uint32_t *x, uint32_t *y, uint32_t a3, uint32_t a4); /* 0x511B50 (thiscall, ret 0x10) */
 
 #endif

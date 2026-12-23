@@ -39,6 +39,14 @@ static_assert(offsetof(CGameHost, sendTarget) == 0x0C, "CGameHost layout");
 static_assert(offsetof(CGameHost, queueSentinel) == 0x11C, "CGameHost layout");
 static_assert(offsetof(CGameHost, queueCount) == 0x120, "CGameHost layout");
 static_assert(sizeof(CGameHost::QueueNode) == 0x28, "a queued event node is 0x28 bytes");
+static_assert(offsetof(CGameHost, unk44) == 0x44, "CGameHost layout");
+static_assert(offsetof(CGameHost, unk48) == 0x48, "CGameHost layout");
+static_assert(offsetof(CGameHost, ownedPtr98) == 0x98, "CGameHost layout");
+static_assert(offsetof(CGameHost, listBHead) == 0x110, "CGameHost layout");
+static_assert(offsetof(CGameHost, listBCount) == 0x114, "CGameHost layout");
+/* the vtable of CGameHost (RTTI CGameHost) and the vtable the base class's part leaves behind at the end of the destructor body */
+#define VTBL_CGameHost     ((const void *)0x00603F64)
+#define VTBL_CGameHostBase ((const void *)0x005D7608)
 
 /* the network engine's functions through its vtable (INetworkEngine; the slot numbers are the original's) */
 #define NET_SEND(eng, addr, id, buf, size)                                                                         \
@@ -49,6 +57,56 @@ static_assert(sizeof(CGameHost::QueueNode) == 0x28, "a queued event node is 0x28
 
 
 int CGameHost::Tick2() { return stacks->Tick2(); } /* 0x57A2D0 */
+
+/* 0x579640 (thiscall, one stack argument: commit; ret 4; returns al). The branches follow the listing:
+   - no stacks: false.
+   - deliverAsync set: blocked when reserved08 + tick658 is above tick654 (signed); not set: blocked when tick658 + 1 is at
+     least tick654 (signed). Blocked: 0x579DE0 (this), tick654 goes up by one, unk40 = 0, false.
+   - otherwise, when the sync mask (0x66480C) and tick658 share a bit and deliverAsync is set: a mask of the players comes
+     from 0x57E350 (the stacks, tick658 + 1, &mask); when it answers false, 0x579750 (this, mask) runs and the result is false.
+   - the stacks must answer 0x57E180 (channel 0) true; else BBSupportDbgReport (the GameHost.cpp line 0xBCA) and an int3 when
+     it answers 1; false.
+   - with commit: 0x57E110 (stacks), tick658 and tick654 go up by one, unk40 = 0. True.
+   The EH frame of 0x579750 is in that function; it is called as is. */
+bool CGameHost::TickReady(bool commit)
+{
+    if (!stacks)
+        return false;
+    /* the blocked branch of the listing (0x57966C): the 0x579DE0 call, then the counter and the flag */
+    auto blocked = [this]() {
+        ((void (CC_THISCALL *)(void *))0x00579DE0)(this);
+        stacks->tick654++;
+        unk40 = 0;
+        return false;
+    };
+    if (deliverAsync) {
+        if (stacks->reserved08 + stacks->tick658 > stacks->tick654)
+            return blocked();
+    } else if (stacks->tick658 + 1 >= stacks->tick654) {
+        return blocked();
+    }
+    /* the sync mask (0x66480C, the player bits) against tick658: only with deliverAsync */
+    if ((GAME_VAR(uint32_t, 0x0066480C) & static_cast<uint32_t>(stacks->tick658)) && deliverAsync) {
+        uint32_t mask = 0;
+        if (!((bool (CC_THISCALL *)(void *, int, uint32_t *))0x0057E350)(stacks, Tick2() + 1, &mask)) {
+            ((void (CC_THISCALL *)(void *, int))0x00579750)(this, static_cast<int>(mask));
+            return false;
+        }
+    }
+    if (!((bool (CC_THISCALL *)(void *, int))0x0057E180)(stacks, 0)) {
+        if (((int (CC_STDCALL *)(int, const char *, unsigned, const char *))IAT_PTR(0x005C1054))(
+                1, reinterpret_cast<const char *>(0x00663D10), 0xBCA, reinterpret_cast<const char *>(0x006640F0)) == 1)
+            __asm__ volatile("int3");
+        return false;
+    }
+    if (commit) {
+        ((void (CC_THISCALL *)(void *))0x0057E110)(stacks);
+        stacks->tick658++;
+        stacks->tick654++;
+        unk40 = 0;
+    }
+    return true;
+}
 int CGameHost::Tick() { return stacks->Tick(); }   /* 0x57A2E0 */
 
 /* 0x57B360 (ret 4): without a network engine every address is the local one */
@@ -211,6 +269,15 @@ bool CGameHost::DropPlayer(unsigned addr)
 bool CC_THISCALL S4R_CGameHost_DropPlayer(CGameHost *self, unsigned addr) { return self->DropPlayer(addr); }
 void CC_THISCALL S4R_CGameHost_SendAsyncMessage(CGameHost *self, CEvn_Logic *ev, uint8_t mask) { self->SendAsyncMessage(ev, mask); }
 int CC_THISCALL S4R_CGameHost_Tick2(CGameHost *self) { return self->Tick2(); }
+
+/* 0x579640 (hook entry) */
+bool CC_THISCALL S4R_CGameHost_TickReady(CGameHost *self, uint8_t commit)
+{
+    bool r = self->TickReady(commit != 0);
+    /* not a tail call: a jump at the end would hide this slot's ret 4 from tools/checkrets.py */
+    S4R_NO_TAIL_JUMP();
+    return r;
+}
 int CC_THISCALL S4R_CGameHost_Tick(CGameHost *self) { return self->Tick(); }
 bool CC_THISCALL S4R_CGameHost_IsLocalAddress(CGameHost *self, unsigned addr) { return self->IsLocalAddress(addr); }
 bool CC_THISCALL S4R_CGameHost_SendGameResult(CGameHost *self, int value) { return self->SendGameResult(value); }
@@ -252,14 +319,14 @@ int CC_THISCALL S4R_CGameHost_SetStackTimers(CGameHost *self, uint32_t delay)
 }
 
 /* 0x57A050 (thiscall, one stack argument: the event; ret 4; the eax of the original is returned). The sender's player type decides:
- * 2 or 3 (a computer player) gives the event to the message stacks (0x57DF40, not rebuilt; its eax is returned unchanged).
+ * 2 or 3 (a computer player) gives the event to the message stacks (CMessageStacks::AddEvent, 0x57DF40; its eax is returned unchanged).
  * Any other event is appended after the sentinel's last node (the sentinel is at +0x11C, its prev is the last node) and the
  * count goes up; the eax is then (count + 1) with its low byte set to 1, as the original leaves it. */
 uint32_t CGameHost::QueueEvent(CEvn_Logic *ev)
 {
     const int kind = game::CPlayerManager::Info(ev->player).type;
     if (kind == 2 || kind == 3)
-        return ((uint32_t (CC_THISCALL *)(void *, CEvn_Logic *))0x0057DF40)(stacks, ev);
+        return stacks->AddEvent(ev);
 
     QueueNode *const head = queueSentinel;
     QueueNode *const tail = head->prev;
@@ -328,16 +395,90 @@ int CC_CDECL S4R_CGameHost_AILevel()
 
 /* the operator delete of the original (cdecl, one argument) */
 #define OPERATOR_DELETE(block) ((void (CC_CDECL *)(void *))0x005AFEF6)((block))
-/* the destructor body of CGameHost (thiscall, no arguments). It has an SEH frame, so it is not rebuilt: called by its address */
-#define CGAMEHOST_DESTRUCT_BODY ((void (CC_THISCALL *)(void *))0x00574510)
+
+/* 0x574510 (thiscall, no argument; ret 0): the body of the destructor. Its C++ exception frame (cleanup only, no catch) is not
+ * reproduced. The order is the original's: the vtable (CGameHost); the message stacks and the client list (their slot 0 with flag 1,
+ * then the pointer is cleared); the send target (its list cleared through S4R_ListClear, then deleted); +0x48 and +0x44 (deleted); the
+ * engine (its slot 0, with no argument); the eight pointers at +0x98 (deleted); the queue at +0x118 (every node erased through 0x57C070,
+ * the list object at +0x118, then the sentinel is deleted); the second list at +0x10C (every node erased through 0x57BFD0, then its head
+ * is deleted); last the base's part: the handler table (+4) is deleted and the vtable becomes 0x5D7608. */
+void CGameHost::DestructBody()
+{
+    vptr = VTBL_CGameHost;
+    if (stacks) {
+        ((void (CC_THISCALL *)(void *, uint32_t))VFUNC(stacks, 0))(stacks, 1);
+        stacks = NULL;
+    }
+    if (clients) {
+        ((void (CC_THISCALL *)(void *, uint32_t))VFUNC(clients, 0))(clients, 1);
+        clients = NULL;
+    }
+    if (sendTarget) {
+        S4R_ListClear(sendTarget);
+        OPERATOR_DELETE(sendTarget);
+        sendTarget = NULL;
+    }
+    if (unk48) {
+        OPERATOR_DELETE(unk48);
+        unk48 = NULL;
+    }
+    if (unk44) {
+        OPERATOR_DELETE(unk44);
+        unk44 = NULL;
+    }
+    if (engine) {
+        ((void (CC_THISCALL *)(void *))VFUNC(engine, 0))(engine);
+        engine = NULL;
+    }
+    for (int k = 0; k < 8; ++k) {
+        if (ownedPtr98[k]) {
+            OPERATOR_DELETE(ownedPtr98[k]);
+            ownedPtr98[k] = NULL;
+        }
+    }
+    /* the queue: the list object is at +0x118; every node is erased by 0x57C070 (hidden iterator result, then the node) */
+    QueueNode *const sentinel = queueSentinel;
+    QueueNode *node           = sentinel->next;
+    while (node != sentinel) {
+        QueueNode *const victim = node;
+        node                    = node->next;
+        uint32_t         iter[2] = {0, 0};
+        ((void (CC_THISCALL *)(void *, void *, void *))0x0057C070)(reinterpret_cast<uint8_t *>(this) + 0x118, iter, victim);
+    }
+    OPERATOR_DELETE(queueSentinel);
+    queueSentinel = NULL;
+    queueCount    = 0;
+    /* the second list: the object is at +0x10C; every node is erased by 0x57BFD0 (the same argument order) */
+    void *const sentinelB = listBHead;
+    void        *nodeB    = *static_cast<void **>(sentinelB);
+    while (nodeB != sentinelB) {
+        void *const victimB = nodeB;
+        nodeB               = *static_cast<void **>(victimB);
+        uint32_t    iterB[2] = {0, 0};
+        ((void (CC_THISCALL *)(void *, void *, void *))0x0057BFD0)(reinterpret_cast<uint8_t *>(this) + 0x10C, iterB, victimB);
+    }
+    OPERATOR_DELETE(listBHead);
+    listBHead  = NULL;
+    listBCount = 0;
+    /* the base's part: the handler table is deleted (not cleared) and the vtable of the base is stored */
+    OPERATOR_DELETE(handlerTable);
+    vptr = VTBL_CGameHostBase;
+}
 
 /* 0x574270 (vtable slot 0; thiscall, one stack argument; ret 4; returns this): the deleting destructor */
 CGameHost *CGameHost::DeletingDestructor(uint8_t flags)
 {
-    CGAMEHOST_DESTRUCT_BODY(this);
+    DestructBody();
     if (flags & 1)
         OPERATOR_DELETE(this);
     return this;
+}
+
+/* the hook entry of 0x574510 (thiscall, ret 0) */
+void CC_THISCALL S4R_CGameHost_DestructBody(CGameHost *self)
+{
+    self->DestructBody();
+    S4R_NO_TAIL_JUMP();
 }
 
 /* 0x574290 (vtable slot 1): the (offset, address) pairs stored into the table at this+4, in the original's order */

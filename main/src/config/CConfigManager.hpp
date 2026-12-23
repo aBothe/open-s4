@@ -29,6 +29,9 @@ public:
     static CConfigManager *&Current() { return GAME_VAR(CConfigManager *, 0x00A32A34); }
     /* g_pConfigManager (0xA32B6C): the singleton behind GetConfig (0x5994E0), created on first use */
     static CConfigManager *&Manager() { return GAME_VAR(CConfigManager *, 0x00A32B6C); }
+    /* 0x4BDAE0 (cdecl, one argument: the result; ret 0; returns the result): a copy of the player name (g_playerNameW at 0x7B8D00,
+       set by S4R_SetPlayerName) as a std::wstring: the allocator byte, then assign(name, 0, npos) */
+    static msvc6::MsvcWString *CC_CDECL CopyPlayerName(msvc6::MsvcWString *out);
     void SetCommandLine(const char *sec, unsigned argc, char **argv)
     {
         ((void (CC_THISCALL *)(CConfigManager *, const char *, unsigned, char **))VFUNC(this, 2))(this, sec, argc, argv);
@@ -93,5 +96,6 @@ static_assert(offsetof(CConfigManager, sections) + offsetof(msvc6::Tree<ConfigMa
 void CC_THISCALL S4R_CConfigManager_Slot1(config::CConfigManager *self, const char *path); /* 0x596780 */
 config::CConfigManager *CC_THISCALL S4R_CConfigManager_ScalarDeleting(config::CConfigManager *self, uint8_t flags); /* 0x599CB0 */
 void CC_THISCALL S4R_CConfigManager_SetVtableOnly(config::CConfigManager *self); /* 0x599CA0 */
+msvc6::MsvcWString *CC_CDECL S4R_CConfigManager_CopyPlayerName(msvc6::MsvcWString *out); /* 0x4BDAE0 */
 
 #endif

@@ -13,6 +13,10 @@
 #include "engine/IGfxEngine.hpp"
 #include "engine/IGuiEngine.hpp"
 #include "resources/CSoundManager.hpp"
+#include "resources/CTextManager.hpp"
+#include "addons/CAddOn.hpp"
+#include "addons/CMissionCD.hpp"
+#include "addons/CMissionCD2.hpp"
 #include "engine/IEventEngine.hpp"
 #include "game/states/CGameState.hpp"
 #include "game/CGameStateHandler.hpp"
@@ -32,7 +36,6 @@ using ::game::states::menus::CStateCredits;
 #define CreditsDialogProc3 ((GuiDialogProc)&CStateCredits::DialogProc3)
 #define CreditsDialogProc4 ((GuiDialogProc)&CStateCredits::DialogProc4)
 #define FUN_00534cb0_Credits_Scroll ((void (CC_CDECL *)(void))0x00534CB0)
-#define FUN_00534af0_Credits_Step   ((void (CC_CDECL *)(void))0x00534AF0) /* original: runs after the texts of dialog 0x11 are set */
 #define g_creditsDialog4Reset       GAME_VAR(int32_t, 0x00A0AD3C)         /* set to -1 by dialog 0x11 (its name is not known) */
 
 #define EV_KEY_B       0x0B /* keyboard events: wParam = virtual key */
@@ -100,9 +103,85 @@ bool CC_CDECL CStateCredits::DialogProc4(int event, int, int)
         engine::IGuiEngine::Current()->SetText(DLG_CREDITS_4, 0x81C, " ");
         engine::IGuiEngine::Current()->SetText(DLG_CREDITS_4, 0x81E, " ");
         g_creditsDialog4Reset = -1;
-        FUN_00534af0_Credits_Step();
+        UpdateTexts();
     }
     return true;
+}
+
+/* 0x534AF0 (cdecl, no arguments; ret 0). Without a text manager nothing happens. The three IsAvailable results (of CMissionCD2,
+   CAddOn and CMissionCD, in this order) choose the first row: 0 when the first is available, 0x18 when the second is, else 0x3F
+   when the third is and 0x65 when not. The index 0xA0AD3C (-1 after DialogProc4) moves one row on when it is not negative,
+   otherwise it starts at that row; the clamp below keeps it in the phases of the scroll. The index is stored (also before the
+   clamp, as the original does), then the texts of dialog 0x11 are set from its row. */
+void CC_CDECL CStateCredits::UpdateTexts()
+{
+    if (!resources::CTextManager::Current())
+        return;
+    const bool a = addons::CMissionCD2::Current()->IsAvailable();
+    const bool b = addons::CAddOn::Current()->IsAvailable();
+    const bool c = addons::CMissionCD::Current()->IsAvailable();
+    const int32_t start = a ? 0 : (b ? 0x18 : (c ? 0x3F : 0x65));
+
+    int32_t row = g_creditsDialog4Reset;
+    row         = row >= 0 ? row + 1 : start;
+    g_creditsDialog4Reset = row;
+    /* the clamp, as the listing jumps between its checks (labels: L80, L85, L8A, L95, Lba5, Lbb5) */
+    if (row < 0x18)
+        goto L80;
+    if (row >= 0x3F)
+        goto L85;
+    if (b)
+        goto L80;
+    row = 0x3F;
+    g_creditsDialog4Reset = row;
+    goto L8A;
+L80:
+    if (row < 0x3F)
+        goto L95;
+L85:
+    if (row >= 0x65)
+        goto L95;
+L8A:
+    if (c)
+        goto L95;
+    row = 0x65;
+    g_creditsDialog4Reset = row;
+    goto Lbb5;
+L95:
+    if (row != 0x3E)
+        goto Lba5;
+    if (!c)
+        goto Lbb5;
+    row = 0x3F;
+    g_creditsDialog4Reset = row;
+    goto Lbb5;
+Lba5:
+    if (row < 0x9E)
+        goto Lbb5;
+    row = start;
+    g_creditsDialog4Reset = row;
+Lbb5:
+    /* the texts of dialog 0x11: 0x81D (the blank 0x81C font when its id is not positive), 0x81E, then 0x81C */
+    engine::IGuiEngine *gui = engine::IGuiEngine::Current();
+    /* the index is read from the global at each use, as the original does */
+    if (Row(g_creditsDialog4Reset).id81D > 0) {
+        gui->SetFontTemplate(DLG_CREDITS_4, 0x81C, 0xF);
+        gui->SetText(DLG_CREDITS_4, 0x81D, resources::CTextManager::Current()->GetText(Row(g_creditsDialog4Reset).id81D));
+    } else {
+        gui->SetFontTemplate(DLG_CREDITS_4, 0x81C, 0x10);
+        gui->SetText(DLG_CREDITS_4, 0x81D, g_emptyText);
+    }
+    if (Row(g_creditsDialog4Reset).id81E > 0)
+        gui->SetText(DLG_CREDITS_4, 0x81E, resources::CTextManager::Current()->GetText(Row(g_creditsDialog4Reset).id81E));
+    else
+        gui->SetText(DLG_CREDITS_4, 0x81E, "");
+    gui->SetText(DLG_CREDITS_4, 0x81C, resources::CTextManager::Current()->GetText(Row(g_creditsDialog4Reset).id81C));
+}
+
+void CC_CDECL S4R_CStateCredits_UpdateTexts()
+{
+    CStateCredits::UpdateTexts();
+    S4R_NO_TAIL_JUMP();
 }
 
 /* 0x4C3620: render a frame (after the scroll step) and show it at most every 15 ms */

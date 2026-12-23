@@ -2,11 +2,12 @@
  * @file CSupplyKindTable.cpp
  * @brief CSupplyKindTable (CSupplyKindTable.hpp, guess: the std::map<int, map<int, int>> of CBuildingSupplyPriority)
  * @details
- *   `Insert` (0x48C8C0, hook) and `At` (0x48C370, `operator[]`, hook). Ported tree internals: IncrementNode (0x48E240), DecrementNode (0x48EB20); the new header and the copy of a map are CSupplyKindMap::InitHeader (0x48E130) and CopyElements (0x48E000). Boundary, original: the tree internals 0x48E2B0 (insert at a position) and 0x48D080 (the second copy of insert, called by `At`).
+ *   `Insert` (0x48C8C0, hook) and `At` (0x48C370, `operator[]`, hook). Ported tree internals: IncrementNode (0x48E240), DecrementNode (0x48EB20); the new header and the copy of a map are CSupplyKindMap::InitHeader (0x48E130) and CopyElements (0x48E000). Ported here too: 0x48D080 (the second copy of insert, called by `At`) and 0x49E120 (the table's destructor). Boundary, original: 0x48E2B0 (insert at a position), 0x48E630, 0x48EB80, 0x48E550, 0x48E5D0, 0x48D8D0, 0x48ED60, 0x48D2C0.
  */
 #include "s4.h"
 #include "game/ecosector/supply/CSupplyKindTable.hpp"
 #include "game/ecosector/supply/SupplyKindTableNil.hpp"
+#include "game/persistence/PersistenceMapNil.hpp"
 
 namespace game::ecosector::supply {
 
@@ -15,7 +16,14 @@ namespace {
 /* tree internals, still original */
 typedef SupplyKindTableNode Node;
 #define ORIG_48E2B0_InsertAt  ((Node **(CC_THISCALL *)(CSupplyKindTable *, Node **, Node *, Node *, const SupplyKindTableEntry *))0x0048E2B0)
-#define ORIG_48D080_Insert    ((void (CC_THISCALL *)(CSupplyKindTable *, SupplyInsertResult<Node> *, const SupplyKindTableEntry *))0x0048D080)
+/* the tree helpers that InsertBalanced and Destroy still call at their addresses (not rebuilt) */
+#define ORIG_48E630_NewNode    ((Node *(CC_THISCALL *)(CSupplyKindTable *, Node *, int))0x0048E630)
+#define ORIG_48EB80_CopyEntry  ((void (CC_CDECL *)(void *, const SupplyKindTableEntry *))0x0048EB80)
+#define ORIG_48E550_RotateLeft ((void (CC_THISCALL *)(CSupplyKindTable *, Node *))0x0048E550)
+#define ORIG_48E5D0_RotateRight ((void (CC_THISCALL *)(CSupplyKindTable *, Node *))0x0048E5D0)
+#define ORIG_48D8D0_EraseSubtree ((void (CC_THISCALL *)(CSupplyKindTable *, Node *))0x0048D8D0)
+#define ORIG_48ED60_DestroyValue ((void (CC_THISCALL *)(void *, int))0x0048ED60)
+#define ORIG_48D2C0_EraseAt    ((void (CC_THISCALL *)(CSupplyKindTable *, Node **, Node *))0x0048D2C0)
 
 }
 
@@ -130,11 +138,184 @@ CSupplyKindMap *CSupplyKindTable::At(const int *kind)
     entry.priorities.CopyElements(empty);   /* 0x48E000 */
 
     SupplyInsertResult<Node> result;
-    ORIG_48D080_Insert(this, &result, &entry);
+    InsertBalanced(&result, &entry);
 
     entry.priorities.Destroy();     /* the two inlined ~map of the temporaries */
     empty.Destroy();
     return &result.node->value.priorities;
+}
+
+/* 0x49E120 (thiscall, no arguments; ret 0): the body of the table's destructor (the VC6 ~_Tree). With elements, the tree is erased from the
+   root (each node: its right subtree through 0x48D8D0, its value through 0x48ED60 with 0, the node freed, then the left child). Without
+   them (size 0) the nodes from the leftmost up to the head are erased one by one through 0x48D2C0. The head is freed, the table's head
+   and size are cleared, and the shared nil is released under _Lockit when its count reaches 0. The SEH frame is not reproduced: nothing
+   in the body throws. */
+void CSupplyKindTable::Destroy()
+{
+    Node *const nil = SupplyKindTableNil::Node();
+    Node *const head = map.head;
+    Node *it = head->left;
+
+    if (map.size != 0) {
+        Node *x = head->parent;
+        if (x != nil) {
+            do {
+                ORIG_48D8D0_EraseSubtree(this, x->right);
+                Node *const left = x->left;
+                ORIG_48ED60_DestroyValue(&x->value, 0);
+                game_delete(x);
+                x = left;
+            } while (x != nil);
+        }
+        head->parent = nil;
+        map.size = 0;
+        head->left = head;
+        head->right = head;
+    } else {
+        while (it != head) {
+            Node *const old = it;
+            CSupplyKindTable::IncrementNode(&it);
+            Node *out = nullptr;
+            ORIG_48D2C0_EraseAt(this, &out, old);
+        }
+    }
+
+    game_delete(map.head);
+    map.head = nullptr;
+    map.size = 0;
+
+    char lock[4];
+    MSVCP60_Lockit_ctor(lock);
+    Node *nilToFree = nullptr;
+    if (--game::persistence::PersistenceMapNil::Refs() == 0) {
+        nilToFree = SupplyKindTableNil::Node();
+        SupplyKindTableNil::Node() = nullptr;
+    }
+    MSVCP60_Lockit_dtor(lock);
+    if (nilToFree != nullptr)
+        game_delete(nilToFree);
+}
+
+/* 0x48D080 (thiscall, the result and the entry as stack arguments; ret 8; eax = the result): the VC6 _Tree::insert of the table with
+   the rebalancing inline. Multi (+8) skips the search for an equal key and inserts after the walk's last node; the unique case checks
+   the predecessor and inserts through 0x48E2B0. The node's colour is set by 0x48E630 (not here). Not reproduced: nothing. */
+SupplyInsertResult<SupplyKindTableNode> *CSupplyKindTable::InsertBalanced(SupplyInsertResult<SupplyKindTableNode> *result,
+                                                                          const SupplyKindTableEntry *entry)
+{
+    Node *const nil = SupplyKindTableNil::Node();
+    Node *const head = map.head;
+
+    /* the walk from the root: parent is the last node visited, less the last comparison (1 for an empty tree) */
+    Node *parent = head;
+    bool less = true;
+    for (Node *node = head->parent; node != nil;) {
+        parent = node;
+        less = entry->kind < node->value.kind;   /* setl: signed */
+        node = less ? node->left : node->right;
+    }
+
+    if (map.multi) {
+        /* 0x48D0C4: the node comes from 0x48E630 with the walk's parent and a zero; its children are nil, its value is the entry */
+        Node *newNode = ORIG_48E630_NewNode(this, parent, 0);
+        newNode->left = nil;
+        newNode->right = nil;
+        ORIG_48EB80_CopyEntry(&newNode->value, entry);
+        map.size += 1;
+
+        if (parent == head || entry->kind < parent->value.kind) {
+            /* 0x48D123: the new node is the left child of parent */
+            parent->left = newNode;
+            if (parent == head) {
+                /* 0x48D130: the first node: it is the root, the rightmost and (already) the leftmost */
+                head->parent = newNode;
+                head->right = newNode;
+            } else if (parent == head->left) {
+                head->left = newNode;   /* 0x48D13F */
+            }
+        } else {
+            /* 0x48D10F: the right child; the head's rightmost follows it */
+            parent->right = newNode;
+            if (parent == head->right)
+                head->right = newNode;
+        }
+
+        /* the rebalancing: x is the new node, the loop runs while x is not the root and its parent is red (colour 0) */
+        Node *x = newNode;
+        while (x != head->parent) {
+            Node *const p = x->parent;
+            if (p->color != 0)
+                break;
+            Node *const g = p->parent;
+            if (p == g->left) {
+                Node *const uncle = g->right;
+                if (uncle->color == 0) {
+                    /* 0x48D176: red uncle, recolour, go up */
+                    p->color = 1;
+                    uncle->color = 1;
+                    g->color = 0;
+                    x = g;
+                } else {
+                    /* 0x48D195: black uncle, rotate */
+                    if (x == p->right) {
+                        x = p;
+                        ORIG_48E550_RotateLeft(this, x);
+                    }
+                    x->parent->color = 1;
+                    x->parent->parent->color = 0;
+                    ORIG_48E5D0_RotateRight(this, x->parent->parent);
+                }
+            } else {
+                /* 0x48D1C7: p is the right child of g */
+                Node *const uncle = g->left;
+                if (uncle->color == 0) {
+                    p->color = 1;
+                    uncle->color = 1;
+                    g->color = 0;
+                    x = g;
+                } else {
+                    /* 0x48D1E8: black uncle */
+                    if (x == p->left) {
+                        x = p;
+                        ORIG_48E5D0_RotateRight(this, x);
+                    }
+                    x->parent->color = 1;
+                    x->parent->parent->color = 0;
+                    ORIG_48E550_RotateLeft(this, x->parent->parent);
+                }
+            }
+        }
+        head->parent->color = 1;   /* 0x48D223: the root is black */
+
+        result->node = newNode;
+        result->inserted = 1;
+        return result;
+    }
+
+    /* the unique case: 0x48D242 */
+    Node *it = parent;
+    if (less) {
+        if (parent == head->left) {
+            /* 0x48D250: before the first element, no test */
+            Node *slot = nullptr;
+            Node *inserted = *ORIG_48E2B0_InsertAt(this, &slot, nil, parent, entry);
+            result->node = inserted;
+            result->inserted = 1;
+            return result;
+        }
+        CSupplyKindTable::DecrementNode(&it);   /* 0x48D273 */
+    }
+
+    /* 0x48D280: the predecessor (or the parent when not less) already has the key */
+    if (it->value.kind >= entry->kind) {
+        result->node = it;
+        result->inserted = 0;
+        return result;
+    }
+    Node *slot = nullptr;
+    Node *inserted = *ORIG_48E2B0_InsertAt(this, &slot, nil, parent, entry);
+    result->node = inserted;
+    result->inserted = 1;
+    return result;
 }
 
 }
@@ -166,4 +347,19 @@ void CC_FASTCALL S4R_CSupplyKindTable_IncrementNode(game::ecosector::supply::Sup
 void CC_FASTCALL S4R_CSupplyKindTable_DecrementNode(game::ecosector::supply::SupplyKindTableNode **it)
 {
     game::ecosector::supply::CSupplyKindTable::DecrementNode(it);
+}
+
+/* 0x49E120 (thiscall, ret 0): the hook of CSupplyKindTable::Destroy */
+void CC_THISCALL S4R_CSupplyKindTable_Destroy(game::ecosector::supply::CSupplyKindTable *self)
+{
+    self->Destroy();
+    S4R_NO_TAIL_JUMP();
+}
+
+/* 0x48D080 (thiscall, ret 8; eax = result): the hook of CSupplyKindTable::InsertBalanced */
+game::ecosector::supply::SupplyInsertResult<game::ecosector::supply::SupplyKindTableNode> *CC_THISCALL S4R_CSupplyKindTable_InsertBalanced(
+    game::ecosector::supply::CSupplyKindTable *self, game::ecosector::supply::SupplyInsertResult<game::ecosector::supply::SupplyKindTableNode> *result,
+    const game::ecosector::supply::SupplyKindTableEntry *entry)
+{
+    return self->InsertBalanced(result, entry);
 }

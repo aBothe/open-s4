@@ -288,8 +288,7 @@ bool CC_THISCALL S4R_CMapGeneratorHost_TryPlaceKind(CMapGeneratorHost *self, uin
 CMapGeneratorHost *CMapGeneratorHost::Construct(const void *params)
 {
     vtable = 0x005E8DF8u;
-    /* 0x0040EAC0 (thiscall on the deco table, no arguments; ret 0; not rebuilt) */
-    reinterpret_cast<void (CC_THISCALL *)(game::simulation::CDecoObjects *)>(0x0040EAC0u)(&game::simulation::CDecoObjects::Instance());
+    game::simulation::CDecoObjects::Instance().EnsureObjectInfoLoaded(); /* 0x40EAC0 on the deco table */
     flag04 = 0;
     count08 = 0;
     ResetSubBlock();

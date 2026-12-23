@@ -130,7 +130,7 @@ CStateMDRandomMapParameters::CStateMDRandomMapParameters(int flag)
         crt_wcscpy(text, L"%s's Game");
     MsvcWString playerName;
     playerName.InitEmpty();
-    MsvcWString *player = FUN_004bdae0_GetPlayerName(&playerName);
+    MsvcWString *player = ::config::CConfigManager::CopyPlayerName(&playerName);
     wchar_t name[RANDOM_MAP_NAME_CHARS];
     crt_swprintf(name, text, player->CStr());
     playerName.Free();

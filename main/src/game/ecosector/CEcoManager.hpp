@@ -67,6 +67,13 @@ public:
     /* 0x4F70A0 (thiscall, no arguments; ret 0; returns this in eax): the constructor on a block. It stores this in the singleton
        slot (0x7D27FC), then runs the three table initialisers InitEntryTable, InitWordCounts and InitByteTableB5A. */
     CEcoManager *Construct();
+    /* 0x4F7480 (thiscall, three stack arguments: the sector id, the parent, the item vector; ret 0xC; returns this in eax): the
+       constructor of the block Create allocates. It stores the base vtable first and CEcoManager's last, constructs the three
+       element arrays at +0x2FC, +0x3462C and +0x34B5C (83 elements each; EhVectorConstructorIterator), stores the parent (+0x3FE58)
+       and the items (+0x3FE5C), zeroes the object from +4 up to +0x3FE58 (this also clears the arrays, as the original does), calls
+       the live count (0x4FAED0) and, when it is not zero, the singleton (0x4F70D0). Then it stores the sector id (+4), the owner byte
+       of that sector (+8), and two bytes (+0x3FE54, +0x3FE55) from the map width divided by 16. The SEH frame is not reproduced. */
+    CEcoManager *ConstructSector(uint32_t sectorId, void *parent, void *items);
     /* 0x4F7220 (thiscall, no arguments; ret 0): the 5-byte entries of the table (TableEntry) for the rows 0 to 4 and the columns 1 to 82:
        entry (column, row) gets the five bytes at 0x68D334 + 0x350 * (column - 1 + 83 * row) of the exe's constant data. */
     void InitEntryTable();
@@ -83,8 +90,8 @@ public:
        constructor is not reproduced: it only frees the block when the constructor throws. */
     static CEcoManager *Singleton();
     /* 0x4F7410 (stdcall, three stack arguments: the sector id, the parent (an opaque pointer), the item vector; ret 0xC; the callee does
-       not read ecx): operator new of 0x3FE60 bytes, then the constructor 0x4F7480 (thiscall, the block as this, the same three
-       arguments; not rebuilt). Returns the constructed block, or null when the allocation fails. Used by CAIEcoSectorAIEx::Construct. */
+       not read ecx): operator new of 0x3FE60 bytes, then the member ConstructSector (0x4F7480, thiscall, the block as this, the same
+       three arguments). Returns the constructed block, or null when the allocation fails. Used by CAIEcoSectorAIEx::Construct. */
     static CEcoManager *Create(uint32_t sectorId, void *parent, void *items);
     /* 0x4FAEE0 (cdecl, no arguments; ret 0): the live count goes down by one; the new count is returned (eax) */
     static uint32_t DecrementLiveCount();
@@ -191,7 +198,6 @@ public:
     static uint32_t ObjectAtCell(uint32_t unusedArg, int32_t x, int32_t y); /* 0x4F87A0 (slot 12, ret 0xC, static; the first stack argument is not read) */
     static const uint32_t kSwitchBuildingStatusText = 0x0065E158; /* the message text "CEcoManager::SwitchBuildingStatus(): player %i, eco-sector %i, building id %i" */
     static const uint32_t kEventLogicVtableGlobal = 0x005C10AC; /* the vtable address of CEvn_Logic, stored as the event's first dword */
-    static const uint32_t kPostEvent = 0x0057C980;              /* thiscall (engine, event block): posts the event block (ret 4) */
     static const uint32_t kSwitchBuildingEventId = 0x138B;      /* the event id slot 69 posts */
     static const uint32_t kNodeLinkOffset = 0x18;               /* the offset of the sender link in the node */
     static const uint32_t kRequestVtableSlot = 0x80;            /* the request's vtable slot slot 69 calls with the request as its only argument */
@@ -267,6 +273,8 @@ int32_t CC_THISCALL S4R_EntryLookup49BEB0(uint8_t *self, uint32_t key); /* 0x49B
 uint8_t *CC_THISCALL S4R_CEcoManager_TableEntry(game::ecosector::CEcoManager *self, uint32_t row, uint32_t column); /* 0x4F7130 (ret 8, not a vtable slot) */
 uint32_t CC_THISCALL S4R_CEcoManager_TableByteB5A(game::ecosector::CEcoManager *self, int32_t row, uint32_t column); /* 0x4F7190 (ret 8, not a vtable slot) */
 game::ecosector::CEcoManager *CC_THISCALL S4R_CEcoManager_Construct(game::ecosector::CEcoManager *self); /* 0x4F70A0 (thiscall, ret 0; returns self) */
+game::ecosector::CEcoManager *CC_THISCALL S4R_CEcoManager_ConstructSector(game::ecosector::CEcoManager *self, uint32_t sectorId, void *parent,
+                                                                          void *items); /* 0x4F7480 (thiscall, ret 0xC; returns self) */
 void CC_THISCALL S4R_CEcoManager_InitEntryTable(game::ecosector::CEcoManager *self); /* 0x4F7220 (thiscall, ret 0) */
 void CC_THISCALL S4R_CEcoManager_InitWordCounts(game::ecosector::CEcoManager *self); /* 0x4F7280 (thiscall, ret 0) */
 void CC_THISCALL S4R_CEcoManager_InitByteTableB5A(game::ecosector::CEcoManager *self); /* 0x4F7330 (thiscall, ret 0) */

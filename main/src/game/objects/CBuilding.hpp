@@ -19,7 +19,7 @@
    +0x60, the count at +0x64), the list of the objects that are attached to this building (see NotifyEach and AppendIdAndNotify).
 
    Rebuilt here: the creation constructor 0x41EBB0, the load constructor 0x41EFF0, the destructor body 0x41EE60 and the scalar
-   deleting destructor 0x41EDF0 (slot 2). Kept original: the after-load step 0x41F880, the sub-object helpers 0x4204B0, 0x420500, 0x4709C0, 0x47A340 and the
+   deleting destructor 0x41EDF0 (slot 2). Kept original: the after-load step 0x41F880, the sub-object helpers 0x4204B0, 0x420500, 0x47A340 and the
    role factory 0x425A40. The building pool alloc and free (0x41EF40 and 0x41EFB0) are CBuildingLists::AllocBlock / FreeBlock. */
 #ifndef S4R_CBUILDING_HPP
 #define S4R_CBUILDING_HPP
@@ -156,6 +156,9 @@ public:
     void MarkFootprint();
     /* 0x41FE40 (thiscall, no arguments; ret 0): the footprint walk of the building (pass over the list at +0x2D4, then the walks over +0x330 and +0x340 when byte +6 of the type is set). */
     void FootprintWalk();
+    /* 0x41FA60 (thiscall, no arguments; ret 0; the eax is the result of the role's virtual slot 11, and the three jumps to 0x41FA60
+       return it too): the removal of a building by the network command 0x138A (the name is a guess). See the .cpp. */
+    uint32_t Demolish();
 
     void LogicUpdate();
 
@@ -245,6 +248,7 @@ void CC_THISCALL S4R_CBuilding_AfterLoadStep(game::simulation::CBuilding *self);
 void CC_THISCALL S4R_CBuilding_RemoveFromMap41FBA0(game::simulation::CBuilding *self, uint32_t value); /* 0x41FBA0 (ret 4) */
 void CC_THISCALL S4R_CBuilding_MarkFootprint41F570(game::simulation::CBuilding *self); /* 0x41F570 (ret 0) */
 void CC_THISCALL S4R_CBuilding_FootprintWalk41FE40(game::simulation::CBuilding *self); /* 0x41FE40 (ret 0) */
+uint32_t CC_THISCALL S4R_CBuilding_Demolish(game::simulation::CBuilding *self); /* 0x41FA60 (ret 0; eax = the slot 11 result) */
 void CC_THISCALL S4R_FootprintBlockInit420250(void *block); /* 0x420250 (ret 0): initialises the footprint walk block (vector at +0, x at +4, y at +8) */
 void CC_THISCALL S4R_CBuilding_LogicUpdate(game::simulation::CBuilding *self);
 int32_t CC_THISCALL S4R_CBuilding_ReturnGlobal628180(game::simulation::CBuilding *self);

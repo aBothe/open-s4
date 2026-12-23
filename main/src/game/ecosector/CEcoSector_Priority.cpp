@@ -4,17 +4,68 @@
  * @details
  *   Hooks: `GetSupplyPriorities` (0x49CC40), `SetSupplyPriorities` (0x49CC70), `ChangeSupplyPriority` (0x49CC90), `GetTransportPriorities` (0x49CCB0),
  *   `ChangeTransportPriority` (0x49CCE0). The changes arrive as the commands 0x13A4 (supply) and 0x13A5 (transport).
- *   Boundary, original: 0x56CBB0, called after a transport change.
+ *   0x56CBB0 (RefreshTransportButtons, cdecl) is rebuilt here and is called after a transport change.
  *   The originals leave a value in eax (a count, or what the last call left); the rebuilt members are void, as no reader of eax was found at their call sites.
  *   Selftest against the original code: `tools\test\priority_selftest.py`.
  */
 #include "s4.h"
+#include "engine/IGuiEngine.hpp"
 #include "game/ecosector/CEcoSector.hpp"
 
 namespace game::ecosector {
 
 namespace {
-#define ORIG_56CBB0 ((void (CC_CDECL *)())0x0056CBB0)
+
+/* the transport-priority buttons of the GUI (dialog 0x19) and the tables they are drawn from. The names are not verified:
+   they describe what the listing of 0x56CBB0 does with the values. */
+constexpr int kTransportDialog  = 0x19;
+constexpr int kTransportButtons = 0x2A;
+
+/* one record of the 20-byte table at 0x602CA4 (the index is the value in 0x7944D8) */
+struct TransportButtonRecord {
+    int32_t image;    /* +0x00: first argument of SetImages */
+    int32_t image2;   /* +0x04: second argument of SetImages */
+    int32_t text;     /* +0x08: first argument of SetTooltipID */
+    int32_t text2;    /* +0x0C: second argument of SetTooltipID */
+    int32_t unused;   /* +0x10 */
+};
+static_assert(sizeof(TransportButtonRecord) == 0x14, "TransportButtonRecord is 20 bytes");
+
+inline TransportButtonRecord &ButtonRecord(int32_t index) { return reinterpret_cast<TransportButtonRecord *>(0x00602CA4u)[index]; }
+inline int32_t &ButtonRecordIndex(int i) { return reinterpret_cast<int32_t *>(0x007944D8u)[i]; }     /* 0x7944D8[i] */
+inline int32_t &ButtonRecordCount() { return *reinterpret_cast<int32_t *>(0x007944D4u); }           /* 0x7944D4 */
+inline int32_t &ButtonControl(int i) { return reinterpret_cast<int32_t *>(0x006618F4u)[i]; }       /* 0x6618F4[i]: control id */
+inline int32_t &ButtonSelectedValue() { return *reinterpret_cast<int32_t *>(0x00A30D98u); }        /* 0xA30D98 */
+inline int32_t &ButtonLastIndex(int i) { return reinterpret_cast<int32_t *>(0x00A30DA0u)[i]; }     /* 0xA30DA0[i] */
+inline uint8_t &ButtonsBusy() { return *reinterpret_cast<uint8_t *>(0x00A30D9Cu); }                /* 0xA30D9C: 1 while refreshing */
+
+} /* namespace */
+
+/* 0x56CBB0 (cdecl, no arguments; ret 0): the body of RefreshTransportButtons. Loads the GUI engine (0xA32A0C); when there is
+   none it returns at once. The reads of the globals are repeated where the listing repeats them. */
+void CEcoSector::RefreshTransportButtons()
+{
+    if (!engine::IGuiEngine::Current())
+        return;
+    ButtonsBusy() = 1;
+    engine::IGuiEngine::Current()->ResetRadioGroup(kTransportDialog, ButtonControl(0));
+    for (int i = 0; i < kTransportButtons; ++i) {
+        if (ButtonRecordIndex(i) > 0 && i < ButtonRecordCount()) {
+            const int32_t control = ButtonControl(i);
+            engine::IGuiEngine::Current()->SetImages(kTransportDialog, control,
+                                                     ButtonRecord(ButtonRecordIndex(i)).image,
+                                                     ButtonRecord(ButtonRecordIndex(i)).image2);
+            /* the listing reads the record again for the tooltip call */
+            const int32_t text  = ButtonRecord(ButtonRecordIndex(i)).text;
+            const int32_t text2 = ButtonRecord(ButtonRecordIndex(i)).text2;
+            engine::IGuiEngine::Current()->SetTooltipID(kTransportDialog, ButtonControl(i), text, text2);
+            /* the store and the compare are inside the branch: the listing jumps past them when the button is skipped */
+            ButtonLastIndex(i) = ButtonRecordIndex(i);
+            if (ButtonRecordIndex(i) == ButtonSelectedValue())
+                engine::IGuiEngine::Current()->SelectControl(kTransportDialog, ButtonControl(i), true);
+        }
+    }
+    ButtonsBusy() = 0;
 }
 
 /* 0x49CC40 */
@@ -50,7 +101,7 @@ void CEcoSector::GetTransportPriorities(info::CTransportpriorityInfo *record)
 void CEcoSector::ChangeTransportPriority(game::GoodKind good, int change)
 {
     transportPriority.ChangePriority(good, change);
-    ORIG_56CBB0();
+    RefreshTransportButtons();
 }
 
 }
@@ -80,4 +131,11 @@ void CC_THISCALL S4R_CEcoSector_GetTransportPriorities(CEcoSector *self, game::i
 void CC_THISCALL S4R_CEcoSector_ChangeTransportPriority(CEcoSector *self, game::GoodKind good, int change)
 {
     self->ChangeTransportPriority(good, change);
+}
+
+/* 0x56CBB0 (cdecl, no arguments; ret 0): the hook of CEcoSector::RefreshTransportButtons */
+void CC_CDECL S4R_CEcoSector_RefreshTransportButtons()
+{
+    CEcoSector::RefreshTransportButtons();
+    S4R_NO_TAIL_JUMP();
 }

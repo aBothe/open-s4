@@ -16,7 +16,8 @@ struct BuildingFootprint {
     uint8_t          pad007[0x2A - 0x007];
     int8_t           testDx;      /* +0x02A: offset of the cell whose shape the site search tests first */
     int8_t           testDy;      /* +0x02B */
-    uint8_t          pad02C[0x34 - 0x02C];
+    int32_t          flagX;       /* +0x02C: the first flag word of the type record (DrawRecord::flagX, the base images 0x429930) */
+    int32_t          flagY;       /* +0x030: the second one (DrawRecord::flagY) */
     int8_t           minDx;       /* +0x034: the footprint's extent from the position */
     int8_t           maxDx;       /* +0x035 */
     int8_t           minDy;       /* +0x036 */
@@ -36,6 +37,8 @@ struct BuildingFootprint {
     BuildingMaskList mask330;     /* +0x330: meaning not known (walk 1 of CBuilding, set when byte06 is set) */
     BuildingMaskList mask340;     /* +0x340: meaning not known */
 };
+static_assert(offsetof(BuildingFootprint, flagX) == 0x2C, "BuildingFootprint::flagX");
+static_assert(offsetof(BuildingFootprint, flagY) == 0x30, "BuildingFootprint::flagY");
 static_assert(offsetof(BuildingFootprint, byte1F4) == 0x1F4, "BuildingFootprint::byte1F4");
 static_assert(offsetof(BuildingFootprint, siteMask) == 0x2D0, "BuildingFootprint::siteMask");
 static_assert(offsetof(BuildingFootprint, mask310) == 0x310, "BuildingFootprint::mask310");

@@ -62,9 +62,24 @@ void game::simulation::CDecoObjects::ClearCells()
         cells[i] = 0;
 }
 
+/* 0x40EAC0 (thiscall, no arguments; ret 0). The listing: al = flag1C; when it is 0 the call 0x4100E0 (thiscall on this, the
+   ObjectInfo.xml loader, not rebuilt; its SEH frame is kept by the original, not reproduced here); then flag1C = 1. */
+void game::simulation::CDecoObjects::EnsureObjectInfoLoaded()
+{
+    if (flag1C == 0)
+        ((void (CC_THISCALL *)(CDecoObjects *))0x004100E0u)(this);
+    flag1C = 1;
+}
+
 void CC_THISCALL S4R_CDecoObjects_ClearCells(game::simulation::CDecoObjects *self)
 {
     self->ClearCells();
+    S4R_NO_TAIL_JUMP();
+}
+
+void CC_THISCALL S4R_CDecoObjects_EnsureObjectInfoLoaded(game::simulation::CDecoObjects *self)
+{
+    self->EnsureObjectInfoLoaded();
     S4R_NO_TAIL_JUMP();
 }
 

@@ -10,6 +10,7 @@
 #include "game/CGameSettings.hpp"
 #include "game/net/CNetGame.hpp"
 #include "game/net/CGameHost.hpp"
+#include "config/CConfigManager.hpp"
 
 #define DLG_LOCAL_TYPE    7
 #define DLG_CAMPAIGN_3X3  8
@@ -73,9 +74,7 @@
 
 /* the scrolling text box of the briefing (object at 0xA0A548) */
 
-#define FUN_004e99d0_Crc               ((unsigned (CC_CDECL *)(const void *, int))0x004E99D0)
 #define FUN_004d0670                   ((bool (CC_CDECL *)(void))0x004D0670)
-#define FUN_004bdae0_GetPlayerName     ((msvc6::MsvcWString * (CC_CDECL *)(msvc6::MsvcWString *))0x004BDAE0) /* returns std::wstring */
 #define FUN_004cf690_DrawMinimap       ((void (CC_CDECL *)(void *, uint16_t *, unsigned, int, int))0x004CF690)
 #define FUN_005413e0_InitStatistic     ((void (CC_CDECL *)(void))0x005413E0)
 #define FUN_00540cf0_UpdateStatistic   ((void (CC_CDECL *)(void))0x00540CF0)

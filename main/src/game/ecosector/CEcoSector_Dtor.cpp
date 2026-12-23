@@ -3,7 +3,7 @@
  * @brief CEcoSector
  * @details
  *   `src/game/ecosector/CEcoSector_Dtor.cpp` (with `CEcoSector_Dtor.hpp`)
- *   `~CEcoSector` (0x497EA0): the vtable, the sector's arrays freed in the original's order, and the calls of the parts' destructors (0x49E120, 0x49E210, 0x476D10 stay original; 0x49E780, 0x49E770, 0x49E760 are the no-op EcoRangeDestroy)
+ *   `~CEcoSector` (0x497EA0): the vtable, the sector's arrays freed in the original's order, and the calls of the parts' destructors (0x49E120 is CSupplyKindTable::Destroy; 0x49E210, 0x476D10 stay original; 0x49E780, 0x49E770, 0x49E760 are the no-op EcoRangeDestroy)
  */
 
 /*
@@ -14,12 +14,14 @@
  * The original runs under an SEH frame (handler 0x5B5E56) whose unwind states name the members; the rebuild does
  * not reproduce it, since nothing in the destructor throws (and the rebuilt code is compiled without exceptions).
  *
- * Not rebuilt (called at their original addresses, see the boundary below): the member at +0x230 = sub+4 (0x49E120), and the
- * releases of the arrays at +0x198 and +0x188 (0x49E210, 0x476D10). Their semantics are not verified.
+ * The table at +0x230 (sub+4, a CSupplyKindTable) is destroyed by CSupplyKindTable::Destroy (0x49E120). Not rebuilt (called at
+ * their original addresses, see the boundary below): the releases of the arrays at +0x198 and +0x188 (0x49E210, 0x476D10). Their
+ * semantics are not verified.
  */
 #include "s4.h"
 #include "game/ecosector/CEcoSector_Dtor.hpp"
 #include "game/ecosector/EcoRangeDestroy.hpp"
+#include "game/ecosector/supply/CSupplyKindTable.hpp"
 
 namespace game::ecosector {
 
@@ -76,7 +78,6 @@ static_assert(offsetof(S4R_EcoSectorDtorLayout, v3A8) == 0x3A8, "CEcoSector layo
 #define S4R_CEcoSector_VTBL 0x005D6BBCu
 
 /* boundary: original helpers, called at their addresses (thiscall; the range helpers take (first, last)) */
-#define S4R_EcoSector_SubDtor      ((void (CC_THISCALL *)(void *))0x0049E120)
 #define S4R_EcoSector_Release198   ((void (CC_THISCALL *)(void *))0x0049E210)
 #define S4R_EcoSector_Release188   ((void (CC_THISCALL *)(void *))0x00476D10)
 
@@ -107,7 +108,7 @@ void CC_THISCALL S4R_CEcoSector_Destruct(void *self)
     S4R_EcoVectorFree(&s->v374);
     S4R_EcoVectorFree(&s->v364);
 
-    S4R_EcoSector_SubDtor((uint8_t *)self + 0x230);
+    reinterpret_cast<game::ecosector::supply::CSupplyKindTable *>((uint8_t *)self + 0x230)->Destroy(); /* 0x49E120 */
 
     game::ecosector::EcoRangeDestroy(&s->v1C8, s->v1C8.begin, s->v1C8.end); /* 0x49E780: no-op */
     S4R_EcoVectorFree(&s->v1C8);

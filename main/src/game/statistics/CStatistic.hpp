@@ -147,6 +147,9 @@ struct CStatistic {
     /* 0x4B9B00 (thiscall, one stack argument: the player; ret 4): the strength base (+0xBA0 of the player's block).
        SetFightingStrength raises the new strength to this value when it is below it (the name is a guess). */
     uint32_t    PlayerStrengthBase(uint32_t player);
+    /* 0x4B9B40 (thiscall, one stack argument: the player; ret 4): the land update (S4R_Statistic_UpdateLand) first, then
+       PlayerStrengthBase. The name is a guess. CStatisticArchive::ArchiveStrengthBase reads it. */
+    uint32_t    PlayerStrengthBaseAfterLand(uint32_t player);
 
     /* 0x4B9B20 (thiscall, one stack argument: the player; ret 4): a maximum kept by the statistics update (+0x1070 of the
        player's block; the name is a guess). */
@@ -246,6 +249,7 @@ uint32_t CC_THISCALL S4R_CStatistic_Kind24ByAttackerTotal(game::statistics::CSta
 uint32_t CC_THISCALL S4R_CStatistic_Kind24ByOwnerTotal(game::statistics::CStatistic *self, uint32_t player);
 /* 0x4B9B00 (thiscall, one stack argument; ret 4): thunk to CStatistic::PlayerStrengthBase */
 uint32_t CC_THISCALL S4R_CStatistic_StrengthBase(game::statistics::CStatistic *self, uint32_t player);
+uint32_t CC_THISCALL S4R_CStatistic_StrengthBaseAfterLand(game::statistics::CStatistic *self, uint32_t player); /* 0x4B9B40 */
 /* 0x4B9B20 (thiscall, one stack argument; ret 4): thunk to CStatistic::PlayerMaxDisplayStrength */
 uint32_t CC_THISCALL S4R_CStatistic_MaxDisplayStrength(game::statistics::CStatistic *self, uint32_t player);
 /* 0x4B9B90 (thiscall, one stack argument; ret 4): thunk to CStatistic::PlayerWord1068 */

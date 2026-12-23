@@ -4,6 +4,7 @@
 
 #include "msvc6.h"
 #include "GfxResolutionMode.hpp"
+#include "engine/GfxGuiSurfaceDescription.hpp"
 
 /* SGfxRenderConfiguration of GfxEngine.dll, passed by value; the game keeps it at 0x7B9398 (CGameStateHandler_Render.cpp) */
 namespace engine {
@@ -105,6 +106,14 @@ public:
         return ((int (CC_STDCALL *)(IGfxEngine *, int, int, int *, int *))IAT_PTR(0x005C1224))(this, x, y, &mapX, &mapY);
     }
     static uint16_t ConvertRgbToHicol(int r, int g, int b) { return ((uint16_t (CC_STDCALL *)(int, int, int))IAT_PTR(0x005C1150))(r, g, b); }
+    /* GUI surfaces (stdcall members of GfxEngine.dll; the slideshow, CStateSlideshow.cpp) */
+    int  CreateGuiSurface(GfxGuiSurfaceDescription *desc) { return ((int (CC_STDCALL *)(IGfxEngine *, GfxGuiSurfaceDescription *))IAT_PTR(0x005C1214))(this, desc); }
+    bool SetVisibilityOfGuiSurface(int surface, bool visible) { return ((bool (CC_STDCALL *)(IGfxEngine *, int, bool))IAT_PTR(0x005C11E4))(this, surface, visible); }
+    bool DestroyGuiSurface(int surface) { return ((bool (CC_STDCALL *)(IGfxEngine *, int))IAT_PTR(0x005C1210))(this, surface); }
+    bool GetGuiSurfaceDC(int surface, HDC *dc) { return ((bool (CC_STDCALL *)(IGfxEngine *, int, HDC *))IAT_PTR(0x005C1204))(this, surface, dc); }
+    bool ReleaseGuiSurfaceDC(int surface, HDC dc) { return ((bool (CC_STDCALL *)(IGfxEngine *, int, HDC))IAT_PTR(0x005C120C))(this, surface, dc); }
+    /* 0x5C1164: the address of the tick counter the engine reads (NULL: none) */
+    void SetTickCounterAdress(uint32_t *counter) { ((void (CC_STDCALL *)(IGfxEngine *, uint32_t *))IAT_PTR(0x005C1164))(this, counter); }
 };
 }
 #define IGfxEngine_dtor ((void (CC_THISCALL *)(engine::IGfxEngine *))IAT_PTR(0x005C11E8))

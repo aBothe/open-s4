@@ -7,7 +7,7 @@
  *   the factory 0x510330 and loads it through its vtable +0x14; Save writes the count and saves each through vtable +0x18. The
  *   empty-list branch calls the secondary base's vtable +8. The factory's arguments are inferred from its call site.
  *   Slot5 (0x50DCB0, thiscall, ret 0): calls the base no-op CAIPlayerAI::NoOpSlot5 (0x50D510) on this, then the helpers 0x50D380 and
- *   0x50CCE0 (thiscall, on this; called by address, not rebuilt).
+ *   0x50CCE0 (AddChainSectors, rebuilt; SAIBuildingChainCursor, AIMapCells and the sector factory are called by their hooks).
  */
 
 /*
@@ -26,6 +26,8 @@
  * called with ecx = this-4 when the list is empty on load.
  */
 #include "game/ai/sectors/CAINormalSectorAI.hpp"
+#include "game/ai/SAIBuildingChainCursor.hpp"
+#include "game/ai/AIMapCells.hpp"
 #include "s4.h"
 #include "game/ai/players/CAINormalPlayerAI.hpp"
 #include "game/ai/players/CAIPlayerAI.hpp"
@@ -110,12 +112,68 @@ void CAINormalPlayerAI::Save(io::stream::CMemStream &stream)
 
 /* 0x50DBA0: thunk to CAINormalPlayerAI::Load */
 /* 0x50DCB0 (slot 5): the base no-op (0x50D510, called as CAIPlayerAI::NoOpSlot5 on this; the vptr is at offset 0 in both
-   classes), then AddFreeObjectsToSlotList (0x50D380, a CAIPlayerAI member) and 0x50CCE0, thiscall on this, the latter called by address. */
+   classes), then AddFreeObjectsToSlotList (0x50D380, a CAIPlayerAI member) and AddChainSectors (0x50CCE0). */
+/* 0x50CCE0 (thiscall, no arguments; ret 0): see the header. The list (listCount at +0x48, the items from +0x4C) is the base's; the
+   keys of the listed sectors are their sectorNumber (+0x104). Each new sector gets 0x510330 (the packed cell (y << 16) + x) and
+   is appended; the list is full at eight. Local keys mirror the list: the original keeps the same count in its frame. */
+void game::ai::players::CAINormalPlayerAI::AddChainSectors()
+{
+    CAIPlayerAI *const base = reinterpret_cast<CAIPlayerAI *>(this);
+    const uint32_t player = base->playerIndex;
+    const uint32_t width = GAME_VAR(uint32_t, 0x007D8948u); /* the map stride, the same word as the cell formula of AIMapCells */
+    void **const items = reinterpret_cast<void **>(reinterpret_cast<uint8_t *>(base) + CAIPlayerAI::kListItems);
+    constexpr int32_t kMaxItems = 8;
+    constexpr uint32_t kChainKinds[3] = {0x30u, 0x2Fu, 0x2Eu};
+
+    if (base->listCount >= kMaxItems) {
+        return;
+    }
+    uint32_t keys[kMaxItems] = {};
+    int32_t keyCount = 0;
+    for (int32_t index = 0; index < base->listCount; ++index) {
+        keys[keyCount++] = reinterpret_cast<game::ai::sectors::CAISectorAI *>(items[index])->sectorNumber;
+    }
+
+    for (const uint32_t kind : kChainKinds) {
+        game::ai::SAIBuildingChainCursor cursor;
+        cursor.Begin(player, kind);
+        uint32_t x = 0;
+        int32_t y = 0;
+        while (cursor.Next(&x, &y)) {
+            const uint32_t cell = static_cast<uint32_t>(static_cast<int32_t>(width) * y) + x;
+            const uint32_t key = S4R_AIMapCell_RecordLow(cell);
+            bool listed = false;
+            for (int32_t index = keyCount - 1; index >= 0; --index) {
+                if (keys[index] == key) {
+                    listed = true;
+                    break;
+                }
+            }
+            if (listed) {
+                continue;
+            }
+            keys[keyCount++] = key;
+            items[base->listCount] = S4R_CAINormalSectorAI_Create(this, (static_cast<uint32_t>(y) << 16) + x);
+            base->listCount += 1;
+            if (base->listCount >= kMaxItems) {
+                return;
+            }
+        }
+    }
+}
+
 void game::ai::players::CAINormalPlayerAI::Slot5()
 {
     reinterpret_cast<CAIPlayerAI *>(this)->NoOpSlot5();
     reinterpret_cast<CAIPlayerAI *>(this)->AddFreeObjectsToSlotList();
-    ((void (CC_THISCALL *)(void *))0x0050CCE0)(this);
+    AddChainSectors();
+}
+
+/* 0x50CCE0 (thiscall, no arguments; ret 0) */
+void CC_THISCALL S4R_CAINormalPlayerAI_AddChainSectors(game::ai::players::CAINormalPlayerAI *self)
+{
+    self->AddChainSectors();
+    S4R_NO_TAIL_JUMP();
 }
 
 void CC_STDCALL S4R_CAINormalPlayerAI_Load(CAINormalPlayerAI *self, io::stream::CMemStream *stream)

@@ -22,6 +22,7 @@
 #include "game/simulation/CObjectList.hpp"
 #include "game/simulation/CMapObjectMgr.hpp"
 #include "game/EntityConstants.hpp"
+#include "game/objects/IAnimatedEntity.hpp"
 #include "game/persistence/EntityLoad.hpp"
 #include "msvc6_stream.h"
 #include "util/BlockPool.hpp"
@@ -171,7 +172,7 @@ void CPile::CountAmount(int amount, int sector)
    role: the old one is freed through its slot 19 when owned). */
 CPile *CPile::ConstructForLoad(msvc6::IStream &stream)
 {
-    CALL_BASE_LOAD(this, &stream);
+    reinterpret_cast<game::simulation::IAnimatedEntity *>(this)->LoadBase(&stream);
     roleOwned = 0;
     role = 0;
     subRecord.Load(stream);

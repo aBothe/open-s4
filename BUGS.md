@@ -221,5 +221,8 @@ Found while rebuilding. Unless noted, the rebuilt code **keeps** the behaviour s
 | 216 | `CTradingBuildingRole` pile reset (0x43CEE0) | A listed id that is not a pile gives a null pointer whose role at +0x58 is read (0x43CF18). Not reproduced in the game. | kept |
 | 217 | `CSettlers` release by id (0x455570) | The object of the id is read without a null check (0x455584). No caller with a stale id is known. | kept |
 | 218 | Tiling link allocation (0x51F030) | When the second allocation (0x51F056) succeeds, its block is dropped and a third one is taken (0x51F070). | kept |
+| 219 | `CAISectorAI` assign position (0x511B50) | The second distance to the sector base is `Distance(x - baseX, x - baseY)` (0x511C69): x is used where y is meant. | kept |
+| 220 | `CGroupMgr` group side bar (0x4749F0) | Ten states are written from `+0x08` of the 0x2C-byte `CGroupSideBarInfo`; the tenth lands at `+0x2C`, one dword past the record. | kept |
+| 221 | `CStateSlideshow` key count (0x4E1E90) | When `BitBlt` fails the function returns at 0x4E1F95 without releasing the two device contexts or the bitmap. | kept |
 
 Where the rebuild itself differs from the original (not bugs of the game): [docs/rebuild-differences.md](docs/rebuild-differences.md).
