@@ -31,7 +31,6 @@ using util::SUShortVector;
 #define g_ecoIterators     ((CEcoSectorIterator *)0x007D1BF0) /* per player, from player 1 */
 
 /* original helpers called through their addresses (boundary of the rebuilt manager code) */
-#define FUN_0049DAE0_SlotEach       ((void (CC_THISCALL *)(void *))0x0049DAE0)  /* called on each slot sector, ret 0 */
 #define FUN_004A0C80_AddSector      ((int (CC_THISCALL *)(void *, int))0x004A0C80)  /* creates a sector, ret 4 */
 #define FUN_004B8B10_ListRemove     ((void (CC_THISCALL *)(void *, int))0x004B8B10) /* removes an index from an owner's list, ret 4 */
 
@@ -325,7 +324,7 @@ void CEcoSectorManager::CallEachSlot()
 {
     for (int i = 1; i <= count; i++)
         if (slots[i])
-            FUN_0049DAE0_SlotEach(slots[i]);
+            slots[i]->StepEachSlot();
 }
 
 /* 0x4A0D10 (ret 4): removes the sector of an index 1..0x3FFF. Its owner and serial are read first, then the slot is

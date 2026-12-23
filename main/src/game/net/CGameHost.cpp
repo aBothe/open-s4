@@ -19,6 +19,7 @@
 #include "game/net/CMessageStacks.hpp"
 #include "game/CGameSettings.hpp"
 #include "game/CPlayerManager.hpp"
+#include "CInputProcessor.hpp"
 using engine::CEvn_Event;
 using engine::CEvn_Logic;
 using game::net::CClientList;
@@ -34,6 +35,7 @@ using msvc6::MsvcString;
 static_assert(offsetof(CGameHost, clients) == 0x10, "CGameHost layout");
 static_assert(offsetof(CGameHost, engine) == 0xC4, "CGameHost layout");
 static_assert(offsetof(CGameHost, handlerTable) == 4, "CGameHost layout");
+static_assert(offsetof(CGameHost, sendTarget) == 0x0C, "CGameHost layout");
 
 /* the network engine's functions through its vtable (INetworkEngine; the slot numbers are the original's) */
 #define NET_SEND(eng, addr, id, buf, size)                                                                         \
@@ -52,6 +54,28 @@ bool CGameHost::IsLocalAddress(unsigned addr)
     if (!engine)
         return true;
     return NET_IS_LOCAL(engine, addr);
+}
+
+/* 0x57B320 (thiscall, no stack argument; plain ret): the engine's slot 4 with no argument. The original reads the engine
+   at +0xC4 and jumps through its vtable, so a missing engine faults there as well. */
+uint32_t CGameHost::LocalAddress()
+{
+    return ((uint32_t (CC_THISCALL *)(void *))VFUNC(engine, 4))(engine);
+}
+
+/* 0x574680 (thiscall, one stack argument; ret 4): the original pushes 0, then 0x3F4 when the flag is nonzero (else 0x3EF),
+   and calls 0x59BAB0 on the object at +0xC with those two arguments. That is S4R_ListDispatch (type, out = 0). */
+bool CGameHost::SendMessagePairA(uint32_t flag)
+{
+    S4R_ListDispatch(sendTarget, flag != 0 ? 0x3F4u : 0x3EFu, 0);
+    return true;
+}
+
+/* 0x5795E0 (thiscall, one stack argument; ret 4): the same with 0x3F8 when the flag is nonzero (else 0x3F0) */
+bool CGameHost::SendMessagePairB(uint32_t flag)
+{
+    S4R_ListDispatch(sendTarget, flag != 0 ? 0x3F8u : 0x3F0u, 0);
+    return true;
 }
 
 /* 0x5746C0 (ret 8). bug of the original kept: the allocator byte of the result is the low byte of its own
@@ -187,6 +211,23 @@ int CC_THISCALL S4R_CGameHost_Tick2(CGameHost *self) { return self->Tick2(); }
 int CC_THISCALL S4R_CGameHost_Tick(CGameHost *self) { return self->Tick(); }
 bool CC_THISCALL S4R_CGameHost_IsLocalAddress(CGameHost *self, unsigned addr) { return self->IsLocalAddress(addr); }
 bool CC_THISCALL S4R_CGameHost_SendGameResult(CGameHost *self, int value) { return self->SendGameResult(value); }
+/* no S4R_NO_TAIL_JUMP: the original ends in a jump to the engine's slot 4, and so does this thunk */
+uint32_t CC_THISCALL S4R_CGameHost_LocalAddress(CGameHost *self)
+{
+    return self->LocalAddress();
+}
+bool CC_THISCALL S4R_CGameHost_SendMessagePairA(CGameHost *self, uint32_t flag)
+{
+    const bool result = self->SendMessagePairA(flag);
+    S4R_NO_TAIL_JUMP();
+    return result;
+}
+bool CC_THISCALL S4R_CGameHost_SendMessagePairB(CGameHost *self, uint32_t flag)
+{
+    const bool result = self->SendMessagePairB(flag);
+    S4R_NO_TAIL_JUMP();
+    return result;
+}
 MsvcString *CC_THISCALL S4R_CGameHost_AddressText(CGameHost *self, MsvcString *out, unsigned addr)
 {
     return self->AddressText(out, addr);

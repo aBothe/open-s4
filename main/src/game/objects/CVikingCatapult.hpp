@@ -20,6 +20,9 @@ public:
     /* 0x4647A0 (thiscall, one stack argument: the flags, ret 4): the scalar deleting destructor. DtorBody runs; when bit 0 of the
        flags is set the object is released by the free helper 0x464900 (called by address, cdecl: the object). Returns the object. */
     void *DeletingDestructor(uint32_t flags);
+    /* 0x464900 (cdecl, one argument: the block; ret 0): the free of the block to the pool at 0x731EF8. The same code as
+       util::BlockPool::FreeShipPool (0x4653A0), CRomanCatapult::FreeBlock and CWarShip::FreeBlock; kept as its own member. Static. */
+    static void FreeBlock(void *block);
     /* 0x4649A0 (thiscall, no arguments; ret 0): returns the high nibble (bits 4 to 7) of the byte at +0x20 of the object, zero-extended */
     uint32_t ReturnByte20HighNibble();
     /* 0x464790 (thiscall, one stack argument, ret 4; virtual slot 39 of CVikingCatapult 0x5C9F60): does nothing; the argument is unused */
@@ -47,5 +50,6 @@ uint32_t CC_THISCALL S4R_CVikingCatapult_CompareOwnerStat(game::simulation::CVik
 uint32_t CC_THISCALL S4R_CVikingCatapult_OwnerStatShare(game::simulation::CVikingCatapult *self); /* 0x464970 (thiscall, ret 0) */
 
 void CC_THISCALL S4R_CVikingCatapult_Dump(game::simulation::CVikingCatapult *self, void *stream); /* 0x464860 (thiscall, ret 4) */
+void CC_CDECL S4R_CVikingCatapult_FreeBlock_464900(void *block); /* 0x464900 (cdecl, ret 0) */
 
 #endif

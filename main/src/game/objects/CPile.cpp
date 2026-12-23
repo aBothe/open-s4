@@ -583,8 +583,8 @@ void game::simulation::CPile::ReleaseFromWorld()
     VisitEntriesSlot20(subRecord, static_cast<uint32_t>(reinterpret_cast<uintptr_t>(&event)));
     game::tasks::VisitEntriesSlot17(subRecord);
     game::simulation::CMapObjectMgr::Current()->UnregisterFromLogicUpdate(managerAnswer, static_cast<int>(id));
-    /* 0x41B620: the pile pool's stub (ret 4, nothing to do); ecx is the pool at 0x68CF60, the argument the id */
-    ((void (CC_THISCALL *)(void *, uint32_t))0x0041B620)(reinterpret_cast<void *>(0x0068CF60), static_cast<uint32_t>(id));
+    /* 0x41B620: the pile pool's stub (ret 4, nothing to do); it belongs to the pile manager at 0x68CF60 */
+    game::simulation::CPileManager::IgnoreId(static_cast<uint32_t>(id));
 }
 
 CC_THISCALL void S4R_CPile_ReleaseFromWorld(game::simulation::CPile *self)

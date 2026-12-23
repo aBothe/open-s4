@@ -14,6 +14,8 @@
 #include "game/map/HexDistance.hpp"
 #include "game/map/MapPosition.hpp"
 #include "game/roles/GoalTable.hpp"
+#include "game/map/Landscape.hpp"
+#include "game/map/TileRecord.hpp"
 #include "game/CGameType.hpp"
 #include "game/EntityAction.hpp"
 #include "game/objects/ObjectFlags.hpp"
@@ -156,6 +158,13 @@ void CDarkGardenerRole::StateSwitch(game::simulation::ObjectBase *settler)
 }
 }
 
+uint8_t CC_THISCALL S4R_CDarkGardenerRole_FindTargetCell(game::roles::settlers::CDarkGardenerRole *self, game::simulation::ObjectBase *settler)
+{
+    const uint8_t result = self->FindTargetCell(settler) ? 1 : 0;
+    S4R_NO_TAIL_JUMP();
+    return result;
+}
+
 CC_THISCALL void S4R_CDarkGardenerRole_QueueStep(game::roles::settlers::CDarkGardenerRole *self, game::simulation::ObjectBase *settler)
 {
     self->QueueStep(settler);
@@ -251,7 +260,7 @@ void game::roles::settlers::CDarkGardenerRole::LogicUpdate(game::simulation::Obj
         return;
 
     case 31: {                                                    /* 0x446F3B */
-        if (((uint8_t (CC_THISCALL *)(void *, game::simulation::ObjectBase *))0x00447230)(this, settler) != 0) {
+        if (FindTargetCell(settler)) {
             settler->RegisterForLogicUpdate(1);
             return;
         }
@@ -259,7 +268,7 @@ void game::roles::settlers::CDarkGardenerRole::LogicUpdate(game::simulation::Obj
         int count = fields.dword48 + 1;
         fields.dword48 = count;
         if (count > 0x38) {
-            ((void (CC_THISCALL *)(void *, game::simulation::ObjectBase *))0x00447160)(this, settler);
+            game::roles::GoalTable::SendOwnGoal(settler);
             return;
         }
         MovingOf(settler).frame = 0;
@@ -318,6 +327,89 @@ void game::roles::settlers::CDarkGardenerRole::HandleEvent(game::simulation::Obj
         return;
     ((void (CC_CDECL *)(const char *, ...))0x004F69B0)(reinterpret_cast<const char *>(0x00629600u), (unsigned)ev->event);
     settler->RegisterForLogicUpdate(1);
+}
+
+/* 0x447230 (thiscall, one argument: the settler; ret 4; returns a byte: 1 when a target cell was set, else 0). The search for the
+   next target cell. The key is the sector (TileRecord::Sector) of the tile of the settler's own cell. The neighbour offsets at
+   0x66E6EC + 4i (signed dx, dy), for i from dword4C up to dword4C + 0x40, give the candidate (X, Y) = the settler's cell + (dx, dy).
+   A candidate counts when X and Y are below the map width (unsigned), its tile has the key sector, and the cell probe 0x447190
+   (X, Y, 0) is nonzero. The count stops the loop after 32 candidates (the count is tested after each one). The candidate with
+   the lowest metric wins (the first one on a tie is kept): M = (87 dyA)^2 + (50 (2 dxA - dyA))^2 + 4 ((87 dY)^2 + (50 (2 dX - dY))^2),
+   with (dxA, dyA) the candidate's offset from the settler and (dX, dY) its offset from (dword38, dword3C). When one won, the old
+   target's cell loses bit 0x20 (when dword40 is not -1), the winner's cell gets bit 0x20, dword44 and dword40 become the winner,
+   dword48 and dword4C become 0, and the target position is set (ISettlerRole::SetTargetPos, 0x459000). The original has no
+   exception frame. The caller reads only al, so the upper bits of eax are not reproduced. */
+bool game::roles::settlers::CDarkGardenerRole::FindTargetCell(game::simulation::ObjectBase *settler)
+{
+    game::map::Landscape land = game::map::Landscape::Get();
+    const uint32_t width = static_cast<uint32_t>(land.Size());
+    const uint32_t spos = static_cast<uint32_t>(static_cast<int>(settler->pos));
+    const int32_t y0 = static_cast<int32_t>(spos) >> 16;
+    const uint32_t x0 = spos & 0xFFFFu;
+    const uint16_t key = game::map::TileRecord::At(land.TileIds()[static_cast<uint32_t>(y0) * width + x0]).Sector();
+
+    const int32_t start = fields.dword4C;
+    const int32_t end = static_cast<int32_t>(static_cast<uint32_t>(start) + 0x40u);
+    if (start >= end) {                       /* 0x447292: jge, reached only when start + 0x40 wraps */
+        return false;
+    }
+
+    const int8_t *offsets = reinterpret_cast<const int8_t *>(0x0066E6EC);
+    uint32_t bestMetric = 0xFFFFFFFFu;
+    int32_t bestX = -1;
+    int32_t bestY = -1;
+    int32_t count = 0;
+    for (int32_t i = start; i < end; ++i) {
+        const int32_t X = static_cast<int32_t>(x0) + offsets[4 * i];
+        const int32_t Y = y0 + offsets[4 * i + 1];
+        if (static_cast<uint32_t>(Y) >= width || static_cast<uint32_t>(X) >= width) {
+            continue;
+        }
+        const uint32_t cellIndex = static_cast<uint32_t>(Y) * width + static_cast<uint32_t>(X);
+        if (game::map::TileRecord::At(land.TileIds()[cellIndex]).Sector() != key) {
+            continue;
+        }
+        if (((uint8_t (CC_THISCALL *)(void *, int, int, int))0x00447190)(this, X, Y, 0) == 0) {
+            continue;
+        }
+
+        count += 1;
+        const int32_t dY = Y - fields.dword3C;
+        const int32_t dX = X - fields.dword38;
+        const int32_t dyA = Y - y0;
+        const int32_t dxA = X - static_cast<int32_t>(x0);
+        const uint32_t t1 = 87u * static_cast<uint32_t>(dY);
+        const uint32_t u = 50u * (2u * static_cast<uint32_t>(dX) - static_cast<uint32_t>(dY));
+        const uint32_t t2 = 87u * static_cast<uint32_t>(dyA);
+        const uint32_t v = 50u * (2u * static_cast<uint32_t>(dxA) - static_cast<uint32_t>(dyA));
+        const uint32_t metric = t2 * t2 + 4u * (t1 * t1 + u * u) + v * v;
+        if (metric < bestMetric) {
+            bestMetric = metric;
+            bestX = X;
+            bestY = Y;
+        }
+        if (count > 0x1F) {
+            break;
+        }
+    }
+
+    if (bestX == -1) {
+        return false;
+    }
+
+    const int32_t mapWidth = static_cast<int32_t>(width);
+    if (fields.dword40 != -1) {
+        uint8_t *oldCell = land.CellFlags() + mapWidth * fields.dword44 + fields.dword40;
+        *oldCell &= 0xDF;
+    }
+    uint8_t *newCell = land.CellFlags() + mapWidth * bestY + bestX;
+    *newCell |= 0x20;
+    fields.dword44 = bestY;
+    fields.dword40 = bestX;
+    fields.dword4C = 0;
+    fields.dword48 = 0;
+    SetTargetPos(settler, bestX, bestY);
+    return true;
 }
 
 /* 0x447020 helper: the target cell mark (bit 5 of the cell's flags, at dword40 and dword44) is cleared when set, then both

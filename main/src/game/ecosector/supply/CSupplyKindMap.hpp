@@ -33,8 +33,22 @@ struct CSupplyKindMap {
     /* The inlined _Init of 0x48C520 and 0x48C9C0 (the same code as the original 0x48E130): take a reference on the nil
        node and allocate an empty header node. */
     void InitHeader();
-    /* The inlined _Copy of 0x48C9C0 and 0x48CC80: fill this empty map with copies of the elements of source. */
+    /* The inlined _Copy of 0x48C9C0 and 0x48CC80 (the same code as the original 0x48E000): fill this empty map with copies of the
+       elements of source. */
     void CopyElements(const CSupplyKindMap &source);
+
+    /* 0x48EA90 (stdcall, two stack arguments: the parent node and the colour; ret 8; ecx is not read): a new 0x18-byte node with
+       its parent at +4 and its colour at +0x14. The left, right and value fields are left as allocated. */
+    static SupplyKindNode *NewNode(SupplyKindNode *parent, int color);
+    /* 0x48E0F0 (thiscall, one stack argument: the subtree root; ret 4): erases the subtree, the right parts first, freeing each node */
+    void EraseSubtree(SupplyKindNode *node);
+    /* 0x48E680 (thiscall, two stack arguments: the source subtree root and the parent node; ret 8): copies the left spine of src
+       with each right subtree, links the copies through their left fields from parent and returns the copy of src (nil for a nil src) */
+    SupplyKindNode *CopySubtree(SupplyKindNode *src, SupplyKindNode *parent);
+    /* 0x48E1E0 (thiscall, the iterator's address in ecx; ret 0; no this): the in-order successor of *it */
+    static void IncrementNode(SupplyKindNode **it);
+    /* 0x48EAC0 (thiscall, the iterator's address in ecx; ret 0; no this): the in-order predecessor of *it */
+    static void DecrementNode(SupplyKindNode **it);
 };
 
 static_assert(sizeof(CSupplyKindMap) == 0x10, "CSupplyKindMap is 0x10 bytes");
@@ -55,5 +69,11 @@ game::ecosector::supply::SupplyInsertResult<game::ecosector::supply::SupplyKindN
 int *CC_THISCALL S4R_CSupplyKindMap_At(game::ecosector::supply::CSupplyKindMap *self, const int *kind);   /* 0x48C5D0 */
 game::ecosector::supply::CSupplyKindMap *CC_THISCALL S4R_CSupplyKindMap_Assign(game::ecosector::supply::CSupplyKindMap *self,
     const game::ecosector::supply::CSupplyKindMap *source);                                       /* 0x48CC80 */
+
+game::ecosector::supply::SupplyKindNode *CC_STDCALL S4R_CSupplyKindMap_NewNode(game::ecosector::supply::SupplyKindNode *parent, int color); /* 0x48EA90 */
+void CC_THISCALL S4R_CSupplyKindMap_EraseSubtree(game::ecosector::supply::CSupplyKindMap *self, game::ecosector::supply::SupplyKindNode *node);    /* 0x48E0F0 */
+game::ecosector::supply::SupplyKindNode *CC_THISCALL S4R_CSupplyKindMap_CopySubtree(game::ecosector::supply::CSupplyKindMap *self, game::ecosector::supply::SupplyKindNode *src, game::ecosector::supply::SupplyKindNode *parent); /* 0x48E680 */
+void CC_FASTCALL S4R_CSupplyKindMap_IncrementNode(game::ecosector::supply::SupplyKindNode **it);  /* 0x48E1E0 */
+void CC_FASTCALL S4R_CSupplyKindMap_DecrementNode(game::ecosector::supply::SupplyKindNode **it);  /* 0x48EAC0 */
 
 #endif

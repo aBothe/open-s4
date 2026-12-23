@@ -20,6 +20,9 @@ public:
     /* 0x464A20 (thiscall, one stack argument: the flags, ret 4): the scalar deleting destructor. DtorBody runs; when bit 0 of the
        flags is set the object is released by the free helper 0x464B80 (called by address, cdecl: the object). Returns the object. */
     void *DeletingDestructor(uint32_t flags);
+    /* 0x464B80 (cdecl, one argument: the block; ret 0): the free of the block to the pool at 0x731EF8. The same code as
+       util::BlockPool::FreeShipPool (0x4653A0), CRomanCatapult::FreeBlock and CWarShip::FreeBlock; kept as its own member. Static. */
+    static void FreeBlock(void *block);
     /* 0x464A10 (thiscall, no arguments; ret 0; virtual slot 57 of CMayaCatapult 0x5CA064): returns 8, the class constant of the
        Maya kind (the catapult base's constant is 4, see CCatapult) */
     uint32_t ClassConstant();
@@ -37,5 +40,6 @@ void *CC_THISCALL S4R_CMayaCatapult_DeletingDestructor(game::simulation::CMayaCa
 uint32_t CC_THISCALL S4R_CMayaCatapult_ClassConstant(game::simulation::CMayaCatapult *self); /* 0x464A10 (thiscall, ret 0) */
 
 void CC_THISCALL S4R_CMayaCatapult_Dump(game::simulation::CMayaCatapult *self, void *stream); /* 0x464AE0 (thiscall, ret 4) */
+void CC_CDECL S4R_CMayaCatapult_FreeBlock_464B80(void *block); /* 0x464B80 (cdecl, ret 0) */
 
 #endif

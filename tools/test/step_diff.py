@@ -30,7 +30,7 @@ FUNCTIONS = {0x41D140: 'ranch', 0x41DB60: 'barrack', 0x42FFC0: 'farm', 0x4307F0:
 # virtual slot -> number of stack arguments
 SLOT_ARGS = {10: 0, 14: 1, 15: 0, 18: 2, 20: 1, 22: 2, 26: 2, 30: 1, 31: 1}
 # unrebuilt predicates: address -> number of stack arguments
-PREDICATES = {0x436810: 1, 0x436B40: 1, 0x436860: 0, 0x439A80: 1, 0x40EE20: 3, 0x40EB20: 4}
+PREDICATES = {0x436810: 1, 0x436B40: 1, 0x436860: 0, 0x40EE20: 3, 0x40EB20: 4}
 
 
 def run(address, seed, patched):

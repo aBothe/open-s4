@@ -36,7 +36,14 @@ public:
     /* 0x510C90 (thiscall, one stack argument, the head node of an item chain; ret 4): NotifyChain. For each node of the chain (the
        object id word at +0, the next node at +0x10) it calls NotifyItem(id, KindNibble(id)). Returns 0. */
     uint32_t NotifyChain(const void *head);
-    static void Slot0(void *p);                                          /* 0x510410 (slot 0, ret 4): deleting helper, calls p->vtable[4](1) when p is not null */
+    /* 0x510480 (thiscall, no arguments; ret 0): drains the event queue. Each item popped from events (0x509DD0, not rebuilt, called with
+     * one stack argument 1) is passed to vtable slot 10 of this (thiscall, one argument), until the pop gives null. */
+    void DrainEvents();
+    /* 0x510710 (thiscall, one stack argument: the list index; ret 4): walks the list group.lists[index] (+0xC4 of the sector) through
+     * the link at +0x24 (read before the call). A task force with no child members (childCount at +0xC equal to 0) is deleted through
+     * vtable slot 3 (the deleting destructor, one flag). */
+    void ReleaseEmptyTaskForces(uint32_t listIndex);
+    static void Slot0(void *p);                                        /* 0x510410 (slot 0, ret 4): deleting helper, calls p->vtable[4](1) when p is not null */
     CAISectorAI *ScalarDtor(uint32_t flags);                            /* 0x5101B0 (slot 4, ret 4) */
 
     uint32_t vptr;          /* +0x00: the vtable 0x5F7060 */
@@ -77,6 +84,8 @@ void CC_THISCALL S4R_CAISectorAI_Slot2(game::ai::sectors::CAISectorAI *self, uin
 bool CC_THISCALL S4R_CAISectorAI_Slot10(game::ai::sectors::CAISectorAI *self, uint32_t a); /* 0x5104B0 (slot 10, ret 4) */
 void CC_THISCALL S4R_CAISectorAI_NotifyItem(game::ai::sectors::CAISectorAI *self, uint32_t id, uint32_t value); /* 0x510460 (ret 8) */
 void CC_THISCALL S4R_CAISectorAI_NotifyItemOfKind(game::ai::sectors::CAISectorAI *self, uint32_t id); /* 0x510440 (ret 4) */
+void CC_THISCALL S4R_CAISectorAI_DrainEvents(game::ai::sectors::CAISectorAI *self); /* 0x510480 (ret 0) */
+void CC_THISCALL S4R_CAISectorAI_ReleaseEmptyTaskForces(game::ai::sectors::CAISectorAI *self, uint32_t listIndex); /* 0x510710 (ret 4) */
 uint32_t CC_THISCALL S4R_CAISectorAI_NotifyChain(game::ai::sectors::CAISectorAI *self, const void *head); /* 0x510C90 (ret 4) */
 uint32_t CC_THISCALL S4R_CAISectorAI_Slot3(game::ai::sectors::CAISectorAI *self, uint32_t a, uint32_t b, uint32_t c); /* 0x5104E0 (slot 3, ret 0xC) */
 void CC_STDCALL S4R_CAISectorAI_Slot0(void *p); /* 0x510410 (slot 0, ret 4): deleting helper, calls p->vtable[4](1) when p is not null */

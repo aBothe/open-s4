@@ -28,8 +28,8 @@ using ::game::states::menus::CStateCredits;
 #define DLG_CREDITS_3 0x10
 #define DLG_CREDITS_4 0x11
 #define CreditsDialogProc1 ((GuiDialogProc)0x00534DE0)
-#define CreditsDialogProc2 ((GuiDialogProc)0x00534A70)
-#define CreditsDialogProc3 ((GuiDialogProc)0x00534A80)
+#define CreditsDialogProc2 ((GuiDialogProc)&CStateCredits::DialogProc2)
+#define CreditsDialogProc3 ((GuiDialogProc)&CStateCredits::DialogProc3)
 #define CreditsDialogProc4 ((GuiDialogProc)0x00534A90)
 #define FUN_00534cb0_Credits_Scroll ((void (CC_CDECL *)(void))0x00534CB0)
 
@@ -75,6 +75,18 @@ void CStateCredits::Open()
     engine::IGuiEngine::Current()->OpenDialog(DLG_CREDITS_4, CreditsDialogProc4);
     engine::IGuiEngine::Current()->OpenDialog(DLG_CREDITS_3, CreditsDialogProc3);
     engine::IGuiEngine::Current()->OpenDialog(DLG_CREDITS_2, CreditsDialogProc2);
+}
+
+/* 0x534A70 (cdecl, GuiDialogProc arguments, no cleanup; ret 0): mov al,1; ret: returns true */
+bool CC_CDECL CStateCredits::DialogProc2(int, int, int)
+{
+    return true;
+}
+
+/* 0x534A80 (cdecl; ret 0): the same listing as 0x534A70 */
+bool CC_CDECL CStateCredits::DialogProc3(int, int, int)
+{
+    return true;
 }
 
 /* 0x4C3620: render a frame (after the scroll step) and show it at most every 15 ms */
@@ -123,3 +135,17 @@ bool CStateCredits::HandleEvent(const CEvn_Event *ev)
 }
 
 S4R_STATE_THUNKS(CStateCredits)
+
+bool CC_CDECL S4R_CStateCredits_DialogProc2(int event, int ctrl, int param)
+{
+    const bool result = CStateCredits::DialogProc2(event, ctrl, param);
+    S4R_NO_TAIL_JUMP();
+    return result;
+}
+
+bool CC_CDECL S4R_CStateCredits_DialogProc3(int event, int ctrl, int param)
+{
+    const bool result = CStateCredits::DialogProc3(event, ctrl, param);
+    S4R_NO_TAIL_JUMP();
+    return result;
+}

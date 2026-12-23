@@ -14,9 +14,20 @@ struct EcoVector {
     uint32_t begin;    /* +4 */
     uint32_t end;      /* +8 */
     uint32_t capacity; /* +0xC: the storage end */
+
+    /* 0x476FA0 (thiscall, no arguments; ret 0): the element count of a vector of 0x30-byte records. 0 when begin is null;
+       otherwise (end - begin) as a signed dword divided by 48 (the original's magic multiply, rounded toward zero). */
+    int32_t Count48() const
+    {
+        if (begin == 0)
+            return 0;
+        return static_cast<int32_t>(end - begin) / 48;
+    }
 };
 static_assert(sizeof(EcoVector) == 0x10, "EcoVector is 0x10 bytes");
 
 } /* namespace game::ecosector */
+
+int32_t CC_THISCALL S4R_EcoVector_Count48(const game::ecosector::EcoVector *self); /* 0x476FA0 */
 
 #endif

@@ -71,3 +71,8 @@ void CC_THISCALL S4R_GoalTable_SendIndexed(game::simulation::ObjectBase *settler
     game::roles::GoalTable::SendIndexed(settler, index);
     S4R_NO_TAIL_JUMP(); /* no tail jump: the thunk must end in its own ret N (checkrets) */
 }
+
+void CC_THISCALL S4R_GoalTable_SendOwnGoalStep(void *, game::simulation::ObjectBase *settler)
+{
+    game::roles::GoalTable::SendOwnGoal(settler);
+}

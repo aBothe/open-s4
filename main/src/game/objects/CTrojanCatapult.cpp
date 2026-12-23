@@ -6,6 +6,7 @@
 #include "game/objects/CTrojanCatapult.hpp"
 #include "msvc6_stream.h"
 #include "game/objects/CCatapult.hpp"
+#include "util/BlockPool.hpp"
 
 namespace game::simulation {
 
@@ -20,8 +21,15 @@ void *CTrojanCatapult::DeletingDestructor(uint32_t flags)
 {
     DtorBody();
     if (flags & 1u)
-        ((void(CC_CDECL *)(void *))0x00464D80)(this);
+        FreeBlock(this);
     return this;
+}
+
+/* 0x464D80 (cdecl, one argument: the block; ret 0): the pool free on the table at 0x731EF8, the same code as
+   util::BlockPool::FreeShipPool. */
+void CTrojanCatapult::FreeBlock(void *block)
+{
+    util::BlockPool::FreeShipPool(block);
 }
 
 /* 0x464C10 (thiscall, no arguments; ret 0): ReturnKindWord. Returns the dword at 0x62C21C. */
@@ -64,4 +72,10 @@ void CC_THISCALL S4R_CTrojanCatapult_DtorBody(game::simulation::CTrojanCatapult 
     self->DtorBody();
     /* not a tail call: a jump at the end would hide this function's ret 0 from tools/checkrets.py */
     __asm__ __volatile__("" ::: "memory");
+}
+
+void CC_CDECL S4R_CTrojanCatapult_FreeBlock_464D80(void *block)
+{
+    game::simulation::CTrojanCatapult::FreeBlock(block);
+    S4R_NO_TAIL_JUMP(); /* keeps the ret 0 of this function */
 }

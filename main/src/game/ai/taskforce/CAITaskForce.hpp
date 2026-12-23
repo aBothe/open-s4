@@ -142,6 +142,12 @@ public:
     static int32_t TotalNumberOfTaskForces();
     /* 0x5155A0 (cdecl, no arguments, ret 0): debug check of the global list (walked count against TotalNumberOfTaskForces), traces only. */
     static void CheckGlobalCount();
+    /* 0x515030 (cdecl, no arguments, ret 0): when the flag at 0x80727C is set, the flag is cleared and every task force of the global
+       list is deleted (slot 2 with flag 1, the scalar deleting destructor) until the list is empty. */
+    static void DeleteAll();
+    /* 0x515490 (cdecl, one argument: the id, ret 0): for an id above zero, the id's record (AttachRecord with flag 0) is taken out of
+       its task force through the owner's slot 6 (RemoveChild), when the record has an owner. */
+    static void RemoveOwnedById(int32_t id);
 };
 
 static_assert(offsetof(CAITaskForce, vtable) == 0x00, "CAITaskForce::vtable");
@@ -206,6 +212,8 @@ game::ai::taskforce::CAITaskForce *CC_THISCALL S4R_CAITaskForce_Construct(game::
 void CC_CDECL S4R_CAITaskForce_LinkGlobal(game::ai::taskforce::CAITaskForce *tf);                                            /* 0x5154F0 (cdecl, ret 0) */
 int32_t CC_CDECL S4R_CAITaskForce_TotalNumberOfTaskForces();                                                                 /* 0x5154E0 (cdecl, ret 0) */
 void CC_CDECL S4R_CAITaskForce_CheckGlobalCount();                                                                           /* 0x5155A0 (cdecl, ret 0) */
+void CC_CDECL S4R_CAITaskForce_DeleteAll();                                                                                  /* 0x515030 (cdecl, ret 0) */
+void CC_CDECL S4R_CAITaskForce_RemoveOwnedById(int32_t id);                                                                  /* 0x515490 (cdecl, ret 0) */
 /* the persistence of CAITaskForceEx, shared by the eleven derived task force vtables */
 void CC_STDCALL S4R_TaskForceFields_Load(game::ai::taskforce::CAITaskForceEx *self, io::stream::CMemStream &stream);                                               /* 0x515B70 (slot 0, ret 8) */
 void CC_STDCALL S4R_CAITaskForceBase_Load(game::ai::taskforce::CAITaskForce *self, io::stream::CMemStream &stream);                                                            /* 0x514A90 (slot 0, ret 8) */

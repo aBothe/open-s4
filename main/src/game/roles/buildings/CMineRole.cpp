@@ -139,6 +139,16 @@ void CMineRole::EnsureOwnerTask(int unused)
         owner->RegisterForLogicUpdate(MINE_TASK_10);
 }
 
+/* 0x435EE0 (thiscall, one stack argument that the original never reads; ret 4; not virtual). The fifteen signed bytes of table1A8
+   are summed; the sum is divided by 15 with truncation toward zero (the listing's multiply by 0x88888889, shift 3 and sign fix-up). */
+int32_t CMineRole::AverageTable1A8()
+{
+    int32_t sum = 0;
+    for (int32_t i = 0; i < 15; i++)
+        sum += static_cast<int8_t>(table1A8[i]);
+    return sum / 15;
+}
+
 /* 0x4352E0 (thiscall, one argument: the object; ret 4): virtual slot 3. When the object has flag 0x200 (Selected), the role's slot 22
    runs with (object, 1). Then the state (active, +0x04) decides:
    1: the role's slot 30 (this, object) true makes the state 3 with flag05 0; false gives the object task 0x1F.
@@ -192,7 +202,7 @@ void CMineRole::StartObjectTask(game::simulation::ObjectBase *object)
         object->RegisterForLogicUpdate(0x1F);
         return;
     }
-    const int32_t average = ((int32_t (CC_THISCALL *)(void *, void *))0x00435EE0)(this, object);
+    const int32_t average = AverageTable1A8();
     if (average > 0)
         counter1B8 = 0;
     else
@@ -424,7 +434,7 @@ void game::roles::buildings::CMineRole::Slot22(game::simulation::ObjectBase *obj
     GAME_VAR(uint8_t, 0x00794AC2) = byte1D;
     if (byte1D != 0)
         GAME_VAR(uint8_t, 0x00794AC9) = static_cast<const game::buildings::BuildingFootprint *>(tableEntry)->pad1DE[0];
-    GAME_VAR(uint8_t, 0x00794AC6) = static_cast<uint8_t>(((uint32_t (CC_THISCALL *)(void *, game::simulation::ObjectBase *))0x00435EE0)(this, object));
+    GAME_VAR(uint8_t, 0x00794AC6) = static_cast<uint8_t>(AverageTable1A8());
 
     /* the id list (+0x18C to +0x190): both values of each listed object, no test (the pairs are written in full) */
     uint8_t *const pairs = reinterpret_cast<uint8_t *>(0x00794ACC);
@@ -490,6 +500,14 @@ void CC_THISCALL S4R_CMineRole_StartObjectTask(game::roles::buildings::CMineRole
 {
     self->StartObjectTask(object);
     S4R_NO_TAIL_JUMP();
+}
+
+int32_t CC_THISCALL S4R_CMineRole_AverageTable1A8(game::roles::buildings::CMineRole *self, const void *unused)
+{
+    (void)unused;
+    const int32_t result = self->AverageTable1A8();
+    S4R_NO_TAIL_JUMP();
+    return result;
 }
 
 /* 0x435560 (thiscall, one argument: the key; ret 4): the thunk of CMineRole::FindIdForKey (virtual slot 14) */

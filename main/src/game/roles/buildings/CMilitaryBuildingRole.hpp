@@ -160,6 +160,21 @@ public:
        the byte at +0x21 is above the count, 0x432AE0 is called with the difference and the flag 0. The name is a guess. */
     int32_t Slot27(int32_t size);
 
+    /* 0x433C00 (thiscall, no arguments; ret 0): copies the type entry's bytes +0xDE and +0xDD into field180 and field181 */
+    void LoadBytesFromEntry();
+
+    /* 0x433290 (stdcall, one argument: the object; ret 4; static): the area check of the object (0x51CDB0, cdecl, with x (the low
+       word of the position), y (the high word, signed), 10, 0x3C and the owner's player). Its answer is in al. Called by Slot10. */
+    static uint8_t AreaCheckOfObject(game::simulation::ObjectBase *obj);
+
+    /* 0x433E40 (thiscall, no arguments; ret 0): clears the word field182, the byte of soundSlots[9] (+0x150), and jobs[9] (+0x94 and
+       +0x98), then runs the state code 0x433E70 (not rebuilt; a jump in the original, a call here). Called by Slot20. */
+    void ClearField182AndRunState();
+
+    /* 0x433E60 (thiscall, no arguments; ret 0): clears the word field184, then runs the state code 0x433E70 (not rebuilt; a jump in
+       the original, a call here). Called by Slot20. */
+    void ClearField184AndRunState();
+
     /* the fields after the IBuildingRole part (its size is 0x178) */
     void    *typeEntry;      /* +0x178: the building type table entry of the object (set by SetEntry; 0x350 bytes each) */
     uint8_t  count;          /* +0x17C: a counter of the building (its meaning is not known; the dump prints it) */
@@ -241,6 +256,10 @@ void CC_THISCALL S4R_CMilitaryBuildingRole_Slot25(game::roles::buildings::CMilit
 void CC_THISCALL S4R_CMilitaryBuildingRole_Slot29(game::roles::buildings::CMilitaryBuildingRole *self, game::simulation::ObjectBase *obj); /* 0x433070 */
 void CC_THISCALL S4R_CMilitaryBuildingRole_Slot31(game::roles::buildings::CMilitaryBuildingRole *self, game::simulation::ObjectBase *obj, int32_t id); /* 0x434750 */
 void CC_THISCALL S4R_CMilitaryBuildingRole_Slot6(game::roles::buildings::CMilitaryBuildingRole *self, game::simulation::ObjectBase *obj); /* 0x432270 */
+void CC_THISCALL S4R_CMilitaryBuildingRole_LoadBytesFromEntry(game::roles::buildings::CMilitaryBuildingRole *self); /* 0x433C00 */
+CC_STDCALL uint8_t S4R_CMilitaryBuildingRole_AreaCheckOfObject(game::simulation::ObjectBase *obj); /* 0x433290 (stdcall, ret 4) */
+void CC_THISCALL S4R_CMilitaryBuildingRole_ClearField182AndRunState(game::roles::buildings::CMilitaryBuildingRole *self); /* 0x433E40 */
+void CC_THISCALL S4R_CMilitaryBuildingRole_ClearField184AndRunState(game::roles::buildings::CMilitaryBuildingRole *self); /* 0x433E60 */
 
 void CC_THISCALL S4R_CMilitaryBuildingRole_StepAndDraw(game::roles::buildings::CMilitaryBuildingRole *self, game::simulation::CBuilding *building, game::simulation::DrawRecord *record); /* 0x432CA0 */
 

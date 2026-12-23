@@ -128,15 +128,23 @@ bool CTradingBuildingRole::Slot11()
     return true;
 }
 
+/* 0x4421B0 (thiscall, two arguments: the index and the mask; ret 8; not virtual). The signed byte table1D6[index] is and-ed with the
+   mask; the result is 1 when it is not zero, else 0. */
+int32_t CTradingBuildingRole::TestTable1D6(int32_t index, int32_t mask)
+{
+    const int32_t masked = static_cast<int32_t>(table1D6[index]) & mask;
+    return masked != 0 ? 1 : 0;
+}
+
 /* 0x43C440 (thiscall, one argument: the index; ret 4): virtual slot 17. The result is that of the second test. */
 int CTradingBuildingRole::Slot17(int index)
 {
-    if (((int (CC_THISCALL *)(void *, int, int))0x004421B0)(this, index, 2) != 0) {
+    if (TestTable1D6(index, 2) != 0) {
         const int8_t value = static_cast<int8_t>(table180[index]);
         if (value > 0 && value != 100)
             table180[index] = static_cast<uint8_t>(value - 1);
     }
-    const int second = ((int (CC_THISCALL *)(void *, int, int))0x004421B0)(this, index, 8);
+    const int second = TestTable1D6(index, 8);
     if (second != 0)
         --table201[index];
     return second;
@@ -444,6 +452,13 @@ CC_THISCALL int S4R_CTradingBuildingRole_Slot17(game::roles::buildings::CTrading
     int r = self->Slot17(index);
     S4R_NO_TAIL_JUMP();
     return r;
+}
+
+CC_THISCALL int32_t S4R_CTradingBuildingRole_TestTable1D6(game::roles::buildings::CTradingBuildingRole *self, int32_t index, int32_t mask)
+{
+    const int32_t result = self->TestTable1D6(index, mask);
+    S4R_NO_TAIL_JUMP();
+    return result;
 }
 
 CC_THISCALL uint32_t S4R_CTradingBuildingRole_Slot14(game::roles::buildings::CTradingBuildingRole *self, int key)

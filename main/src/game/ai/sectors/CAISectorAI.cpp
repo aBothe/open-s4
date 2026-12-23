@@ -205,6 +205,30 @@ bool CAISectorAI::Slot10(uint32_t a)
     return false;
 }
 
+/* 0x510480 (thiscall, no arguments; ret 0): see CAISectorAI.hpp. 0x509DD0 pops one item from events (thiscall on &events, one argument 1,
+   ret 4; not rebuilt). Each item is passed to vtable slot 10 of this (thiscall, one argument); the next pop follows, until null. */
+void CAISectorAI::DrainEvents()
+{
+    void *item = ((void *(CC_THISCALL *)(void *, uint32_t))0x00509DD0)(&events, 1u);
+    while (item != nullptr) {
+        ((void (CC_THISCALL *)(void *, void *))VFUNC(this, 10))(this, item);
+        item = ((void *(CC_THISCALL *)(void *, uint32_t))0x00509DD0)(&events, 1u);
+    }
+}
+
+/* 0x510710 (thiscall, one stack argument: the list index; ret 4): see CAISectorAI.hpp. The next link is read before the deletion, so the
+   walk continues from the saved link after vtable slot 3 frees the node. */
+void CAISectorAI::ReleaseEmptyTaskForces(uint32_t listIndex)
+{
+    taskforce::CAITaskForce *node = group.lists[listIndex];
+    while (node != nullptr) {
+        taskforce::CAITaskForce *const next = node->listNext;
+        if (node->childCount == 0)
+            ((void (CC_THISCALL *)(void *))VFUNC(node, 3))(node);
+        node = next;
+    }
+}
+
 /* 0x5104B0: thunk to CAISectorAI::Slot10 */
 void CC_THISCALL S4R_CAISectorAI_NotifyItem(game::ai::sectors::CAISectorAI *self, uint32_t id, uint32_t value)
 {
@@ -221,6 +245,20 @@ void CC_THISCALL S4R_CAISectorAI_NotifyItemOfKind(game::ai::sectors::CAISectorAI
 bool CC_THISCALL S4R_CAISectorAI_Slot10(CAISectorAI *self, uint32_t a)
 {
     return self->Slot10(a);
+}
+
+/* 0x510480: thunk to CAISectorAI::DrainEvents (thiscall, ret 0) */
+void CC_THISCALL S4R_CAISectorAI_DrainEvents(CAISectorAI *self)
+{
+    self->DrainEvents();
+    S4R_NO_TAIL_JUMP();
+}
+
+/* 0x510710: thunk to CAISectorAI::ReleaseEmptyTaskForces (thiscall, one stack argument; ret 4) */
+void CC_THISCALL S4R_CAISectorAI_ReleaseEmptyTaskForces(CAISectorAI *self, uint32_t listIndex)
+{
+    self->ReleaseEmptyTaskForces(listIndex);
+    S4R_NO_TAIL_JUMP();
 }
 
 /* 0x5104C0: thunk to CAISectorAI::Slot2 */

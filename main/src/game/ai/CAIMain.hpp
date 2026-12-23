@@ -51,6 +51,17 @@ public:
      * the original 0x4B77A0 (the counter the original 0x4B7760 adds to; the counter is clamped at 0). No caller in the sources yet.
      * Static: it does not use this. */
     static void SubtractFromPlayerCounter(uint32_t player, uint32_t value);
+    /* 0x508FF0 (cdecl, no arguments; ret 0): the BB_Support trace level. The machine id (IAT 0x5C1038, stdcall, no arguments) of 1
+     * enables trace level 0xBE (IAT 0x5C1078, stdcall, one argument); any other id disables it (IAT 0x5C1074, the same argument).
+     * Called by Start. Static: it does not use this. */
+    static void ApplyMachineTrace();
+    /* 0x5096E0 (cdecl, four arguments: the player value, the candidate, the code, the count; ret 0): sends the recruit event 0x13B7
+     * to the net (NetGame_Send 0x57C880 on the global at 0xA32A38): the key is candidate << 16 | code, where a code of -1 becomes 0x43.
+     * The first send has the count 0; a second send with the count follows when the count is above zero (signed). Static. */
+    static void SendRecruitEvent(uint32_t playerValue, uint32_t candidate, uint32_t code, int32_t count);
+    /* 0x509730 (cdecl, four arguments: the player value, the key, the kind, the value; ret 0): one net send of 0x13B7 with the key
+     * (key << 16 | kind) and the value plus 10000 (NetGame_Send 0x57C880). Static. */
+    static void SendKindValue(uint32_t playerValue, uint32_t key, uint32_t kind, uint32_t value);
     /* 0x508EE0 (cdecl, two arguments: the player, the kind; ret 0): the counter of the kind for the player, the dword at
      * 0x72CDD8 + (kind + 67 * player) * 4 (the table's owner is not named). Static: it does not use this. */
     static uint32_t PlayerKindCount(uint32_t player, uint32_t kind);
@@ -117,6 +128,9 @@ static_assert(offsetof(game::ai::CAIMain, evaluation) == 0x5C, "CAIMain layout")
 game::ai::CAIMain *CC_THISCALL S4R_CAIMain_Ctor(game::ai::CAIMain *self);     /* 0x50AE30 */
 void CC_THISCALL S4R_CAIMain_DtorBody(game::ai::CAIMain *self);               /* 0x50ADE0 */
 void CC_THISCALL S4R_CAIMain_Start(game::ai::CAIMain *self);                  /* 0x50AED0 (slot 3) */
+void CC_CDECL S4R_CAIMain_ApplyMachineTrace(void);                      /* 0x508FF0 (cdecl, ret 0) */
+void CC_CDECL S4R_CAIMain_SendRecruitEvent(uint32_t playerValue, uint32_t candidate, uint32_t code, int32_t count); /* 0x5096E0 (cdecl, ret 0) */
+void CC_CDECL S4R_CAIMain_SendKindValue(uint32_t playerValue, uint32_t key, uint32_t kind, uint32_t value);          /* 0x509730 (cdecl, ret 0) */
 void CC_THISCALL S4R_CAIMain_Stop(game::ai::CAIMain *self);                   /* 0x50AF40 (slot 5) */
 void CC_CDECL S4R_CAIMain_StopPartGlobals_5085C0(void);                 /* 0x5085C0 (cdecl, ret 0) */
 void CC_CDECL S4R_CAIMain_StartPartGlobals_508590(void);                /* 0x508590 (cdecl, ret 0) */

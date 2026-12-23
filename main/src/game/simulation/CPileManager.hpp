@@ -42,6 +42,10 @@ public:
        it on this object (the pile manager at 0x68CF60) before the static objects after it are destroyed. */
     void ClearCreations();
 
+    /* 0x41B620 (thiscall that never reads ecx; one stack argument: the id; ret 4): a stub of the pile pool. It does nothing with
+       the id. Static: the object is not read. */
+    static void IgnoreId(uint32_t id);
+
     /* +0x00..+0x17: the pile block pool (util::BlockPool, see CPile.cpp; not a member of this class) */
     uint8_t  poolBytes[0x18];
     /* +0x18: the number of piles created so far (the counter of Create, capped at kPileCreationCap; a signed compare in the original) */
@@ -57,5 +61,6 @@ int CC_THISCALL S4R_CPileManager_Create(game::simulation::CPileManager *self, in
                                         unsigned roleKind, uint8_t byte4A, uint8_t byte49, uint16_t word4C, uint16_t word4E);
 void CC_THISCALL S4R_CPileManager_DepositNear(game::simulation::CPileManager *self, int x, int y, int value, int count);
 void CC_THISCALL S4R_CPileManager_ClearCreations(game::simulation::CPileManager *self); /* 0x41B1C0 (ret 0) */
+void CC_STDCALL S4R_CPileManager_IgnoreId_41B620(uint32_t id); /* 0x41B620 (ret 4) */
 
 #endif

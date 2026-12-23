@@ -81,6 +81,10 @@ public:
        must be nonzero: the pile id is returned. Else 0. */
     uint32_t Slot14(int key);
 
+    /* 0x4421B0 (thiscall, two arguments: the index and the mask; ret 8; not virtual): 1 when table1D6[index] (signed byte) and the mask
+       have a common bit, else 0. The listing's neg, sbb, neg gives the 0/1 result. */
+    int32_t TestTable1D6(int32_t index, int32_t mask);
+
     /* 0x43C440 (thiscall, one argument: the index; ret 4): virtual slot 17. When 0x4421B0 with mask 2 holds and table180[index]
        is positive and not 100, it is counted down; when 0x4421B0 with mask 8 holds, table201[index] is counted down. Returns the
        result of the second test (0 or 1). */
@@ -216,6 +220,7 @@ void CC_THISCALL S4R_CTradingBuildingRole_Slot8(game::roles::buildings::CTrading
 uint8_t CC_THISCALL S4R_CTradingBuildingRole_Slot11(game::roles::buildings::CTradingBuildingRole *self);
 uint32_t CC_THISCALL S4R_CTradingBuildingRole_Slot14(game::roles::buildings::CTradingBuildingRole *self, int key);
 int CC_THISCALL S4R_CTradingBuildingRole_Slot17(game::roles::buildings::CTradingBuildingRole *self, int index);
+int32_t CC_THISCALL S4R_CTradingBuildingRole_TestTable1D6(game::roles::buildings::CTradingBuildingRole *self, int32_t index, int32_t mask); /* 0x4421B0 (ret 8) */
 void CC_THISCALL S4R_CTradingBuildingRole_SetTarget(game::roles::buildings::CTradingBuildingRole *self, int unused, int target);
 uint8_t CC_THISCALL S4R_CTradingBuildingRole_ReturnTrueSlot10(game::roles::buildings::CTradingBuildingRole *self);
 int CC_THISCALL S4R_CTradingBuildingRole_ReturnZeroSlot13(game::roles::buildings::CTradingBuildingRole *self, int unused);

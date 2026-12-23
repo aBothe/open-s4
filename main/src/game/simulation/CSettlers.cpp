@@ -85,3 +85,22 @@ CC_THISCALL uint32_t S4R_CSettlers_Lookup(game::simulation::CSettlers *self, uns
 {
     return self->Lookup(a, b);
 }
+
+namespace game::simulation {
+
+/* 0x454AF0 (thiscall, no arguments; ret 0): the three grids (+0x1C, +0x988, +0x12F4, 603 dwords each, back to back) are zeroed;
+   then virtual slot 5 (+0x14) of the CHJBMgr object at the global 0x629BCC runs with that object as ecx. */
+void CSettlers::ClearGrids()
+{
+    __builtin_memset(grids, 0, sizeof(grids));
+    void *mgr = GAME_VAR(void *, 0x00629BCC);
+    ((void (CC_THISCALL *)(void *))VFUNC(mgr, 5))(mgr);
+}
+
+} /* namespace game::simulation */
+
+void CC_THISCALL S4R_CSettlers_ClearGrids(game::simulation::CSettlers *self)
+{
+    self->ClearGrids();
+    S4R_NO_TAIL_JUMP(); /* keeps the ret 0 of this function */
+}

@@ -382,6 +382,15 @@ static_assert(sizeof(TempleStepRecord) == 0x18, "TempleStepRecord is 0x18 bytes"
 
 }
 
+/* 0x439A80 (thiscall, one stack argument that is not read; ret 4; not virtual). The object of the id in word17C (CObjectList) gets its
+   virtual slot 10 with no argument; the answer is true when the full eax of that call is not zero. */
+bool game::roles::buildings::CSmallTempleRole::TargetSlot10NonZero()
+{
+    game::simulation::ObjectBase *target = game::simulation::CObjectList::Instance()[word17C];
+    const int32_t value = ((int32_t (CC_THISCALL *)(void *))VFUNC(target, 10))(target);
+    return value != 0;
+}
+
 /* 0x439810 (thiscall, one argument: the object; ret 4): virtual slot 3, the logic step of the small temple. Nearly the same as the
    production building's slot 3 (CProductionBuildingRole::Slot3): when the object's flag 0x200 is set, slot 22 runs with (the object, 1).
    The state byte (+0x04) decides: 1: slot 30 (AcquireTarget) on the object, state 3 when it is true, else the object is registered
@@ -413,7 +422,7 @@ void game::roles::buildings::CSmallTempleRole::Slot3(game::simulation::ObjectBas
         }
     } else if (active == 3) {
         const bool ready = byte1D != 0 && (static_cast<uint32_t>(obj->flags) & 0x1000u) != 0 /* read again: slot 22 ran above */
-            && ((bool (CC_THISCALL *)(void *, void *))0x00439A80)(this, obj);
+            && TargetSlot10NonZero();
         if (ready) {
             const uint8_t *valueSource = *reinterpret_cast<const uint8_t *const *>(entry + 0x2C4);
             TempleStepRecord rec{};
@@ -433,6 +442,14 @@ CC_THISCALL void S4R_CSmallTempleRole_Slot3(game::roles::buildings::CSmallTemple
 {
     self->Slot3(obj);
     S4R_NO_TAIL_JUMP();
+}
+
+CC_THISCALL uint8_t S4R_CSmallTempleRole_TargetSlot10NonZero(game::roles::buildings::CSmallTempleRole *self, const void *unused)
+{
+    (void)unused;
+    const uint8_t result = self->TargetSlot10NonZero() ? 1 : 0;
+    S4R_NO_TAIL_JUMP();
+    return result;
 }
 
 /* 0x4396B0 (thiscall, two arguments: the object and the target id; ret 8; returns true): virtual slot 19 (see the header) */

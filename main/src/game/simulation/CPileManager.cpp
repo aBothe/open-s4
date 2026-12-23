@@ -64,6 +64,13 @@ void CPileManager::ClearCreations()
     creations = 0;
 }
 
+/* 0x41B620 (thiscall in the original, but ecx is never read; one stack argument: the id; ret 4): the pile pool's stub. Nothing
+   happens; the argument is unused. */
+void CPileManager::IgnoreId(uint32_t id)
+{
+    (void)id;
+}
+
 }
 
 /* the hook entry */
@@ -76,5 +83,11 @@ int CC_THISCALL S4R_CPileManager_Create(game::simulation::CPileManager *self, in
 void CC_THISCALL S4R_CPileManager_ClearCreations(game::simulation::CPileManager *self)
 {
     self->ClearCreations();
+    S4R_NO_TAIL_JUMP();
+}
+
+void CC_STDCALL S4R_CPileManager_IgnoreId_41B620(uint32_t id)
+{
+    game::simulation::CPileManager::IgnoreId(id);
     S4R_NO_TAIL_JUMP();
 }

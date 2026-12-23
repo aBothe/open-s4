@@ -60,6 +60,11 @@ public:
        and runs BaseStepBody (the role's virtual slot 4) on it. The walk does not test the object, as the original does not. */
     void SetTargetPos(uint32_t pos);
 
+    /* 0x449110 (thiscall, two arguments: the position, the flags; ret 8): the walk of the target object of targetId (kind 1):
+       WalkTo(pos, flags), the state becomes 6, the target's action becomes Walk, then BaseStep (slot 4) runs with the target.
+       Does nothing when pos or targetId is zero. */
+    void StartWalk(int pos, int flags);
+
     /* 0x4480E0 (thiscall, one argument: the flags; ret 4; returns this): virtual slot 2, the deleting destructor. It stores
        the ISettlerRole vtable 0x5C67A8 at +0x00 (the base destructor body 0x448100), then deletes the object when bit 0 of
        the flags is set. */
@@ -156,6 +161,7 @@ void *CC_THISCALL S4R_CDonkeyRole_MakeWalker(game::roles::settlers::CDonkeyRole 
 void CC_THISCALL S4R_CDonkeyRole_WalkAdvance(game::roles::settlers::CDonkeyRole *self, game::simulation::ObjectBase *settler);
 void CC_THISCALL S4R_CDonkeyRole_Assign(game::roles::settlers::CDonkeyRole *self, game::simulation::ObjectBase *settler);
 void CC_THISCALL S4R_CDonkeyRole_SetTargetPos(game::roles::settlers::CDonkeyRole *self, uint32_t pos);
+void CC_THISCALL S4R_CDonkeyRole_StartWalk(game::roles::settlers::CDonkeyRole *self, int pos, int flags); /* 0x449110, ret 8 */
 game::roles::settlers::CDonkeyRole *CC_THISCALL S4R_CDonkeyRole_DeletingDestructor(game::roles::settlers::CDonkeyRole *self, uint32_t flags);
 bool CC_THISCALL S4R_CDonkeyRole_HasTableEntry(game::roles::settlers::CDonkeyRole *self);
 int CC_THISCALL S4R_CDonkeyRole_ReturnField34(game::roles::settlers::CDonkeyRole *self); /* 0x448DD0 */

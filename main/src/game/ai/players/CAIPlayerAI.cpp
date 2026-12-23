@@ -7,7 +7,7 @@
  *   through their vtables.
  *   Load: tag 0xA5910000, version (1 or 2), tag 0xA5910002, parts A to E, then for version 2 parts F, G and H, then tag 0xA5910001.
  *   Save: the same tags, version 2, all eight parts.
- *   Tick (slot 4, 0x50D4C0, stdcall with the object, ret 4): calls the helpers 0x50CF40, 0x50D0D0 and 0x50D470 on this, then slot 1
+ *   Tick (slot 4, 0x50D4C0, stdcall with the object, ret 4): calls StepItems, 0x50D0D0 and ApplyNodes on this, then slot 1
  *   of the embedded object at +0x1C with (the game tick, 0x1FF), then slot 1 of each pointer of the list (count at +0x48, items from
  *   +0x4C), each with the item as its stdcall argument.
  *   NoOpSlot5 (slot 5, 0x50D510, thiscall, ret 0): a no-op.
@@ -18,7 +18,7 @@
  *   pointer at +0x78; clears +0x78..+0x80; calls slot 0 of each list item (count at +0x48, items at +0x4C) and clears the list; then the
  *   scheduler DtorBody 0x5031F0 on +0x1C. The original's exception frame is not reproduced.
  *   Open: the sub-object offsets used by DtorBody (+0x84 to +0x23C) do not match the Load/Save list (+0x68 to +0x238); unresolved.
- *   The helpers 0x50CF40, 0x50D0D0 and 0x50D470 are not rebuilt; the list item type is not named yet.
+ *   StepItems (0x50CF40) and ApplyNodes (0x50D470) are rebuilt here; 0x50D0D0 is not rebuilt. The list item type of ApplyNodes is not named yet.
  */
 
 /*
@@ -133,15 +133,15 @@ void CAIPlayerAI::Save(io::stream::CMemStream &stream)
     stream.WriteTag(kTagEnd);
 }
 
-/* 0x50D4C0 (slot 4): the base tick. The three helpers 0x50CF40, 0x50D0D0 and 0x50D470 are called on this with no arguments
-   (thiscall, not rebuilt). The embedded object at kTickPart gets (the game tick, 0x1FF) through its slot 1, then each pointer of
+/* 0x50D4C0 (slot 4): the base tick. StepItems, 0x50D0D0 (not rebuilt) and ApplyNodes are called on this with no arguments
+   (thiscall). The embedded object at kTickPart gets (the game tick, 0x1FF) through its slot 1, then each pointer of
    the list is called through its slot 1 with the element as its stdcall argument. */
 void CAIPlayerAI::Tick()
 {
     const uint32_t tick = AI_GAME_TICK;
-    ((void (CC_THISCALL *)(void *))0x0050CF40)(this);
+    StepItems();
     ((void (CC_THISCALL *)(void *))0x0050D0D0)(this);
-    ((void (CC_THISCALL *)(void *))0x0050D470)(this);
+    ApplyNodes();
 
     void *tickPart = reinterpret_cast<char *>(this) + kTickPart;
     ((void (CC_THISCALL *)(void *, uint32_t, uint32_t))VFUNC(tickPart, 1))(tickPart, tick, 0x1FF);
@@ -157,6 +157,35 @@ void CAIPlayerAI::Tick()
 /* 0x50D510 (slot 5): ret, no body. */
 void CAIPlayerAI::NoOpSlot5()
 {
+}
+
+
+/* 0x50CF40 (thiscall, no arguments; ret 0): 0x510430 (a thunk to 0x510740, not rebuilt) runs on each element of the items list with the
+   element as this. The count is read once; a count of zero or less runs nothing (signed, as the original's jle). */
+void CAIPlayerAI::StepItems()
+{
+    const int32_t count = *reinterpret_cast<const int32_t *>(reinterpret_cast<const char *>(this) + kListCount);
+    for (int32_t i = 0; i < count; ++i) {
+        void *item = reinterpret_cast<void *const *>(reinterpret_cast<char *>(this) + kListItems)[i];
+        ((void (CC_THISCALL *)(void *))0x00510430)(item);
+    }
+}
+
+/* 0x50D470 (thiscall, no arguments; ret 0): for each node of the list at nodeHead, the next node and the id (the zero-extended word
+   at +0) are read first. 0x508520 (cdecl, not rebuilt) gives the kind nibble of the id and the low word of its entry; then 0x50CF60
+   (thiscall on this, not rebuilt) runs with (id, kind, word). The node type is not named yet, so its fields are read by offset. */
+void CAIPlayerAI::ApplyNodes()
+{
+    uint8_t *node = nodeHead;
+    while (node != nullptr) {
+        uint8_t *const next = *reinterpret_cast<uint8_t *const *>(node + 0x10);
+        const uint32_t id = *reinterpret_cast<const uint16_t *>(node);
+        uint32_t kind = 0;
+        uint32_t word = 0;
+        ((void (CC_CDECL *)(uint32_t, uint32_t *, uint32_t *))0x00508520)(id, &kind, &word);
+        ((void (CC_THISCALL *)(void *, uint32_t, uint32_t, uint32_t))0x0050CF60)(this, id, kind, word);
+        node = next;
+    }
 }
 
 /* 0x50CBA0: the destructor body. The vptr writes and the sub-object calls are those of the original. */
@@ -215,6 +244,20 @@ void CAIPlayerAI::Release(CAIPlayerAI *player)
 }
 
 } /* namespace game::ai::players */
+
+/* 0x50CF40: thunk to CAIPlayerAI::StepItems (thiscall, no arguments; ret 0) */
+void CC_THISCALL S4R_CAIPlayerAI_StepItems(game::ai::players::CAIPlayerAI *self)
+{
+    self->StepItems();
+    S4R_NO_TAIL_JUMP();   /* keeps the ret 0 here (no tail jump) */
+}
+
+/* 0x50D470: thunk to CAIPlayerAI::ApplyNodes (thiscall, no arguments; ret 0) */
+void CC_THISCALL S4R_CAIPlayerAI_ApplyNodes(game::ai::players::CAIPlayerAI *self)
+{
+    self->ApplyNodes();
+    S4R_NO_TAIL_JUMP();   /* keeps the ret 0 here (no tail jump) */
+}
 
 /* 0x50D4C0 (slot 4): thunk to CAIPlayerAI::Tick. The object is the first stack argument (stdcall, ret 4). */
 void CC_STDCALL S4R_CAIPlayerAI_Tick(CAIPlayerAI *self)

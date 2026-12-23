@@ -6,6 +6,7 @@
 #include "game/objects/CMayaCatapult.hpp"
 #include "msvc6_stream.h"
 #include "game/objects/CCatapult.hpp"
+#include "util/BlockPool.hpp"
 
 namespace game::simulation {
 
@@ -26,8 +27,15 @@ void *CMayaCatapult::DeletingDestructor(uint32_t flags)
 {
     DtorBody();
     if (flags & 1u)
-        ((void(CC_CDECL *)(void *))0x00464B80)(this);
+        FreeBlock(this);
     return this;
+}
+
+/* 0x464B80 (cdecl, one argument: the block; ret 0): the pool free on the table at 0x731EF8, the same code as
+   util::BlockPool::FreeShipPool. */
+void CMayaCatapult::FreeBlock(void *block)
+{
+    util::BlockPool::FreeShipPool(block);
 }
 
 /* 0x464A10 (thiscall, no arguments; ret 0): ClassConstant. Returns 8. */
@@ -73,6 +81,12 @@ void CC_THISCALL S4R_CMayaCatapult_DtorBody(game::simulation::CMayaCatapult *sel
     self->DtorBody();
     /* not a tail call: a jump at the end would hide this function's ret 0 from tools/checkrets.py */
     __asm__ __volatile__("" ::: "memory");
+}
+
+void CC_CDECL S4R_CMayaCatapult_FreeBlock_464B80(void *block)
+{
+    game::simulation::CMayaCatapult::FreeBlock(block);
+    S4R_NO_TAIL_JUMP(); /* keeps the ret 0 of this function */
 }
 
 uint32_t CC_THISCALL S4R_CMayaCatapult_ReturnKindWord(game::simulation::CMayaCatapult *self)

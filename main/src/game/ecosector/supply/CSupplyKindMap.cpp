@@ -2,7 +2,7 @@
  * @file CSupplyKindMap.cpp
  * @brief CSupplyKindMap (CSupplyKindMap.hpp, guess: the std::map<int, int> of the supply priorities, MSVC6 _Tree layout, nil 0x779864)
  * @details
- *   Hooks: `Construct` (0x48CC50), `ConstructUnique` (0x48C520), `Destroy` (0x48C6F0), `Insert` (0x48CB60), `At` (0x48C5D0, `operator[]`), `Assign` (0x48CC80, `operator=`). Boundary, original: the tree internals 0x48DC00, 0x48E0F0, 0x48E130, 0x48E1E0, 0x48E680, 0x48E710, 0x48EA90, 0x48EAC0, 0x48ED40.
+ *   Hooks: `Construct` (0x48CC50), `ConstructUnique` (0x48C520), `Destroy` (0x48C6F0), `Insert` (0x48CB60), `At` (0x48C5D0, `operator[]`), `Assign` (0x48CC80, `operator=`). Ported tree internals: NewNode (0x48EA90), EraseSubtree (0x48E0F0), CopySubtree (0x48E680), IncrementNode (0x48E1E0), DecrementNode (0x48EAC0); InitHeader is 0x48E130 and CopyElements is 0x48E000. Boundary, original: the tree internals 0x48DC00, 0x48E710, 0x48ED40.
  */
 
 /*
@@ -21,13 +21,7 @@ namespace {
 /* the tree internals of the map, still original */
 typedef SupplyKindNode Node;
 #define ORIG_48DC00_EraseNode   ((void (CC_THISCALL *)(CSupplyKindMap *, Node **, Node *))0x0048DC00)
-#define ORIG_48E0F0_EraseSubtree ((void (CC_THISCALL *)(CSupplyKindMap *, Node *))0x0048E0F0)
-#define ORIG_48E130_Init        ((void (CC_THISCALL *)(CSupplyKindMap *))0x0048E130)
-#define ORIG_48E1E0_Increment   ((void (CC_THISCALL *)(Node **))0x0048E1E0)
-#define ORIG_48E680_CopySubtree ((Node *(CC_THISCALL *)(CSupplyKindMap *, Node *, Node *))0x0048E680)
 #define ORIG_48E710_InsertAt    ((Node **(CC_THISCALL *)(CSupplyKindMap *, Node **, Node *, Node *, const SupplyKindEntry *))0x0048E710)
-#define ORIG_48EA90_NewNode     ((Node *(CC_THISCALL *)(CSupplyKindMap *, Node *, int))0x0048EA90)
-#define ORIG_48EAC0_Decrement   ((void (CC_THISCALL *)(Node **))0x0048EAC0)
 
 /* erase every element and leave the header empty: the inlined clear of 0x48C6F0 and 0x48CC80 */
 void Clear(CSupplyKindMap &self)
@@ -36,7 +30,7 @@ void Clear(CSupplyKindMap &self)
     if (tree.size != 0) {
         Node *node = tree.head->parent;
         while (node != SupplyKindMapNil::Node()) {
-            ORIG_48E0F0_EraseSubtree(&self, node->right);
+            self.EraseSubtree(node->right);
             Node *left = node->left;
             game_delete(node);
             node = left;
@@ -49,7 +43,7 @@ void Clear(CSupplyKindMap &self)
         Node *cur = tree.head->left;
         while (cur != tree.head) {
             Node *old = cur;
-            ORIG_48E1E0_Increment(&cur);
+            CSupplyKindMap::IncrementNode(&cur);
             Node *next;
             ORIG_48DC00_EraseNode(&self, &next, old);
         }
@@ -58,13 +52,113 @@ void Clear(CSupplyKindMap &self)
 
 }
 
+/* 0x48EA90 (stdcall, ret 8; the ecx it is given is not read): operator new of 0x18 bytes, then parent (+4) and colour (+0x14) */
+SupplyKindNode *CSupplyKindMap::NewNode(SupplyKindNode *parent, int color)
+{
+    Node *node = util::NewBytes<Node>(sizeof(Node));
+    node->parent = parent;
+    node->color = color;
+    return node;
+}
+
+/* 0x48E0F0 (thiscall, one stack argument; ret 4) */
+void CSupplyKindMap::EraseSubtree(Node *node)
+{
+    while (node != SupplyKindMapNil::Node()) {
+        EraseSubtree(node->right);
+        Node *left = node->left;
+        game_delete(node);
+        node = left;
+    }
+}
+
+/* 0x48E680 (thiscall, two stack arguments; ret 8). The original links the new nodes through their left fields, starting at
+   parent (the first new node is parent->left), and writes the nil into the last one's left field. The root check of the original
+   (its first iteration, when from is src) is the `from == src` test: the returned copy is the first node created. */
+SupplyKindNode *CSupplyKindMap::CopySubtree(Node *src, Node *parent)
+{
+    Node *nil = SupplyKindMapNil::Node();
+    if (src == nil) {
+        parent->left = nil;
+        return src;
+    }
+
+    Node *result = src;
+    Node *prev = parent;
+    Node *from = src;
+    do {
+        Node *copy = NewNode(prev, from->color);
+        if (from == src)
+            result = copy;
+        copy->right = CopySubtree(from->right, copy);
+        copy->value.kind = from->value.kind;          /* the two dwords of the entry, copied as the original does */
+        copy->value.priority = from->value.priority;
+        prev->left = copy;
+        from = from->left;
+        prev = copy;
+    } while (from != nil);
+    prev->left = nil;
+    return result;
+}
+
+/* 0x48E1E0 (thiscall, the iterator's address in ecx; ret 0): the successor of *it: the leftmost node of the right subtree, or the
+   nearest ancestor of which the node is in the left subtree (the header node is the ancestor of the root) */
+void CSupplyKindMap::IncrementNode(Node **it)
+{
+    Node *nil = SupplyKindMapNil::Node();
+    Node *cur = *it;
+    if (cur->right != nil) {
+        Node *n = cur->right;
+        while (n->left != nil)
+            n = n->left;
+        *it = n;
+        return;
+    }
+    Node *p = cur->parent;
+    if (cur == p->right) {
+        do {
+            *it = p;
+            p = p->parent;
+        } while (*it == p->right);
+    }
+    if ((*it)->right != p)
+        *it = p;
+}
+
+/* 0x48EAC0 (thiscall, the iterator's address in ecx; ret 0): the predecessor of *it. A red header (colour 0) whose parent's parent is
+   the node itself gives its right field (the last element). */
+void CSupplyKindMap::DecrementNode(Node **it)
+{
+    Node *nil = SupplyKindMapNil::Node();
+    Node *cur = *it;
+    if (cur->color == 0 && cur->parent->parent == cur) {
+        *it = cur->right;
+        return;
+    }
+    if (cur->left != nil) {
+        Node *x = cur->left;
+        while (x->right != nil)
+            x = x->right;
+        *it = x;
+        return;
+    }
+    Node *p = cur->parent;
+    if (cur == p->left) {
+        do {
+            *it = p;
+            p = p->parent;
+        } while (*it == p->left);
+    }
+    *it = p;
+}
+
 /* 0x48CC50 */
 CSupplyKindMap *CSupplyKindMap::Construct(const uint8_t *alloc, uint8_t multi, const uint8_t *compare)
 {
     map.compare = *compare;
     map.multi = multi;
     map.alloc = *alloc;
-    ORIG_48E130_Init(this);
+    InitHeader();
     return this;
 }
 
@@ -102,10 +196,10 @@ void CSupplyKindMap::CopyElements(const CSupplyKindMap &source)
     Node *tail = map.head;
     Node *root = source.map.head->parent;
     for (Node *from = source.map.head->parent; from != SupplyKindMapNil::Node(); from = from->left) {
-        Node *copy = ORIG_48EA90_NewNode(this, tail, from->color);
+        Node *copy = NewNode(tail, from->color);
         if (root == from)
             root = copy;
-        copy->right = ORIG_48E680_CopySubtree(this, from->right, copy);
+        copy->right = CopySubtree(from->right, copy);
         SupplyKindEntry::CopyEntry(&copy->value, &from->value);
         tail->left = copy;
         tail = copy;
@@ -161,7 +255,7 @@ SupplyInsertResult<SupplyKindNode> *CSupplyKindMap::Insert(SupplyInsertResult<Su
             if (parent == head->left)
                 mayExist = false;                  /* 0x48CBD4: before the first element */
             else
-                ORIG_48EAC0_Decrement(&previous);
+                DecrementNode(&previous);
         }
         if (mayExist && previous->value.kind >= entry->kind) {   /* 0x48CC0F: jge */
             result->node = previous;
@@ -249,4 +343,29 @@ int *CC_THISCALL S4R_CSupplyKindMap_At(CSupplyKindMap *self, const int *kind)
 CSupplyKindMap *CC_THISCALL S4R_CSupplyKindMap_Assign(CSupplyKindMap *self, const CSupplyKindMap *source)
 {
     return self->Assign(source);
+}
+
+game::ecosector::supply::SupplyKindNode *CC_STDCALL S4R_CSupplyKindMap_NewNode(game::ecosector::supply::SupplyKindNode *parent, int color)
+{
+    return game::ecosector::supply::CSupplyKindMap::NewNode(parent, color);
+}
+
+void CC_THISCALL S4R_CSupplyKindMap_EraseSubtree(game::ecosector::supply::CSupplyKindMap *self, game::ecosector::supply::SupplyKindNode *node)
+{
+    self->EraseSubtree(node);
+}
+
+game::ecosector::supply::SupplyKindNode *CC_THISCALL S4R_CSupplyKindMap_CopySubtree(game::ecosector::supply::CSupplyKindMap *self, game::ecosector::supply::SupplyKindNode *src, game::ecosector::supply::SupplyKindNode *parent)
+{
+    return self->CopySubtree(src, parent);
+}
+
+void CC_FASTCALL S4R_CSupplyKindMap_IncrementNode(game::ecosector::supply::SupplyKindNode **it)
+{
+    game::ecosector::supply::CSupplyKindMap::IncrementNode(it);
+}
+
+void CC_FASTCALL S4R_CSupplyKindMap_DecrementNode(game::ecosector::supply::SupplyKindNode **it)
+{
+    game::ecosector::supply::CSupplyKindMap::DecrementNode(it);
 }

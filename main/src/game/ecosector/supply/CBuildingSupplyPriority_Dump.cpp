@@ -19,11 +19,6 @@
 
 namespace game::ecosector::supply {
 
-/* the successor of a node of the table (0x48E240, thiscall, the iterator's address in ecx; ret 0): not rebuilt */
-#define ORIG_48E240_Increment ((void (CC_THISCALL *)(SupplyKindTableNode **))0x0048E240)
-/* the successor of a node of an inner map (0x48E1E0, thiscall, the iterator's address in ecx; ret 0): not rebuilt */
-#define ORIG_48E1E0_Increment ((void (CC_THISCALL *)(SupplyKindNode **))0x0048E1E0)
-
 /* 0x488630 (thiscall, one argument: the stream; ret 4; virtual slot 1). See the file's comment. */
 void CBuildingSupplyPriority::Dump(msvc6::OStream &os)
 {
@@ -32,13 +27,13 @@ void CBuildingSupplyPriority::Dump(msvc6::OStream &os)
     os << ' ' << static_cast<int>(Table().map.size) << ' ';
 
     SupplyKindTableNode *const head = Table().map.head;
-    for (SupplyKindTableNode *outer = head->left; outer != head; ORIG_48E240_Increment(&outer)) {
+    for (SupplyKindTableNode *outer = head->left; outer != head; CSupplyKindTable::IncrementNode(&outer)) {
         os << ' ' << outer->value.kind << ' ';
         CSupplyKindMap &inner = outer->value.priorities;
         os << ' ' << static_cast<int>(inner.map.size) << ' ';
 
         SupplyKindNode *const innerHead = inner.map.head;
-        for (SupplyKindNode *it = innerHead->left; it != innerHead; ORIG_48E1E0_Increment(&it)) {
+        for (SupplyKindNode *it = innerHead->left; it != innerHead; CSupplyKindMap::IncrementNode(&it)) {
             os << ' ' << it->value.kind << ' ';
             os << ' ' << it->value.priority << ' ';
         }

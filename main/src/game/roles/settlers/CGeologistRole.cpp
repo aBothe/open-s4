@@ -279,6 +279,14 @@ void CGeologistRole::WorkStep(game::simulation::ObjectBase *settler)
     }
 }
 
+/* 0x44D530 (thiscall, one argument: the settler; ret 4). The role's state (byte +4) becomes 0x11, then the settler registers
+   for the logic update with 1. Called by LogicStep, state 13, when field44 passes 0x38. Reads no other field. */
+void CGeologistRole::EnterWaitState(game::simulation::ObjectBase *settler)
+{
+    state = 0x11;
+    settler->RegisterForLogicUpdate(1);
+}
+
 /* 0x44CF40 (thiscall, one argument: the settler; ret 4). Virtual slot 10: the logic step. See the header. The state switch
    (the table at 0x44D18C, the targets at 0x44D16C): states 7 and 10 share one code (0x44D077 and 0x44D121). */
 void CGeologistRole::LogicStep(game::simulation::ObjectBase *settler)
@@ -310,7 +318,7 @@ void CGeologistRole::LogicStep(game::simulation::ObjectBase *settler)
         field48 += 0x40;
         ++field44;
         if (field44 > 0x38) {
-            ((void (CC_THISCALL *)(void *, game::simulation::ObjectBase *))0x0044D530)(this, settler);
+            EnterWaitState(settler);
             return;
         }
         mover.frame = 0;
@@ -569,6 +577,12 @@ CC_THISCALL void S4R_CGeologistRole_WorkStep(game::roles::settlers::CGeologistRo
 CC_THISCALL void S4R_CGeologistRole_LogicStep(game::roles::settlers::CGeologistRole *self, game::simulation::ObjectBase *settler)
 {
     self->LogicStep(settler);
+    S4R_NO_TAIL_JUMP();
+}
+
+CC_THISCALL void S4R_CGeologistRole_EnterWaitState(game::roles::settlers::CGeologistRole *self, game::simulation::ObjectBase *settler)
+{
+    self->EnterWaitState(settler);
     S4R_NO_TAIL_JUMP();
 }
 

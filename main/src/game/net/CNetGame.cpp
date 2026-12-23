@@ -57,13 +57,10 @@ void *CC_THISCALL S4R_CNetGame_ctor(CNetGame *self, bool flag)
  *   0x573B00  CGameHost constructor (THISCALL, bool, returns the object): 0x765 bytes, the session's host
  *   0x57DCF0  THISCALL (3 args, ret 0xC), returns the object: x87 arithmetic with the CRT's _ftol (0x5B043E)
  *   0x5754C0  THISCALL (1 arg): the netgame.ini reader, 0x1A2C-byte frame with the module file name
- *   0x574680  THISCALL (1 arg, ret 4): sends the messages 0x3EF / 0x3F4 through 0x59BAB0 on the object at +0xC
- *   0x5795E0  THISCALL (1 arg, ret 4): the same with 0x3F0 / 0x3F8; the object at +0xC has no class of its own yet */
+ *   CGameHost::SendMessagePairA (0x574680) and SendMessagePairB (0x5795E0) are rebuilt in CGameHost.cpp; Start calls them */
 #define CGameHost_ctor_Original      ((void *(CC_THISCALL *)(void *, bool))0x00573B00)
 #define NetSession_57DCF0_Original   ((void *(CC_THISCALL *)(void *, int, int, int))0x0057DCF0)
 #define CGameHost_LoadIni_Original   ((void (CC_THISCALL *)(void *, const char *))0x005754C0)
-#define CGameHost_574680_Original    ((void (CC_THISCALL *)(void *, int))0x00574680)
-#define CGameHost_5795E0_Original    ((void (CC_THISCALL *)(void *, int))0x005795E0)
 
 /* 0x57C730 - NetGame::Start: the host is made on first use, then the session is set up from the arguments.
  * Its C++ exception frame (the original's cleanup) is not reproduced: the helpers do not throw in these paths. */
@@ -93,14 +90,27 @@ bool CC_THISCALL S4R_CNetGame_Start(CNetGame *self, bool localCreator, int a2, i
         return true;
     }
     if (self->flag04)
-        CGameHost_574680_Original(host, a2);
+        host->SendMessagePairA(static_cast<uint32_t>(a2));
     else
-        CGameHost_5795E0_Original(host, a2);
+        host->SendMessagePairB(static_cast<uint32_t>(a2));
     return true;
+}
+
+/* 0x57CC60 (thiscall, no arguments; ret 0): the host (+8) gets 0x57BF60 (ret 4, not rebuilt) with the dword at 0xA31BE0.
+ * Nothing is done without a host. */
+void CNetGame::NetSaveDone()
+{
+    if (host)
+        ((void (CC_THISCALL *)(CGameHost *, uint32_t))0x0057BF60)(host, GAME_VAR(uint32_t, 0x00A31BE0));
 }
 
 MsvcString *CC_THISCALL S4R_CNetGame_AddressText(CNetGame *self, MsvcString *out, unsigned addr) { return self->AddressText(out, addr); }
 void CC_THISCALL S4R_CNetGame_SendTo(CNetGame *self, CEvn_Event *ev, uint8_t mask) { self->SendTo(ev, mask); }
+void CC_THISCALL S4R_CNetGame_NetSaveDone(CNetGame *self)
+{
+    self->NetSaveDone();
+    S4R_NO_TAIL_JUMP();
+}
 
 /* 0x5AFEF6 (cdecl, one argument: the block): operator delete */
 #define OPERATOR_DELETE(block) ((void (CC_CDECL *)(void *))0x005AFEF6)((block))

@@ -21,7 +21,7 @@ void *CVikingWarShip::DeletingDestructor(uint32_t flags)
 {
     reinterpret_cast<CWarShip *>(this)->DtorBody();
     if (flags & 1u)
-        ((void(CC_CDECL *)(void *))0x0046D170)(this);
+        CWarShip::FreeBlock(this); /* 0x46D170 */
     return this;
 }
 

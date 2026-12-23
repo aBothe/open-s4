@@ -18,7 +18,8 @@ public:
     uint8_t         isHost;        /* +0x08: this machine is the host */
     uint8_t         b09;           /* +0x09 */
     uint8_t         deliverAsync;  /* +0x0A: send asynchronous messages to the other players */
-    char            padB[5];
+    char            padB[1];
+    void           *sendTarget;    /* +0x0C: the object that the two message pairs go to (its class is not known yet) */
     CClientList    *clients;       /* +0x10 */
     CMessageStacks *stacks;        /* +0x14 */
     char            pad18[0xC4 - 0x18];
@@ -31,6 +32,14 @@ public:
     int   Tick2();                                         /* 0x57a2d0 */
     int   Tick();                                          /* 0x57a2e0 */
     bool  IsLocalAddress(unsigned addr);                   /* 0x57b360 (ret 4) */
+    /* 0x57B320 (thiscall, no stack argument; plain ret): slot 4 of the network engine, the address of this machine; the
+       result is returned as the engine gives it (eax). Without a host the engine is read at +0xC4 as the listing does. */
+    uint32_t LocalAddress();
+    /* 0x574680 (thiscall, one stack argument: flag; ret 4): sends 0x3F4 when flag is nonzero, else 0x3EF, to sendTarget
+       through S4R_ListDispatch (0x59BAB0) with the second argument 0; returns true (al = 1) */
+    bool  SendMessagePairA(uint32_t flag);
+    /* 0x5795E0 (thiscall, one stack argument: flag; ret 4): sends 0x3F8 when flag is nonzero, else 0x3F0; returns true */
+    bool  SendMessagePairB(uint32_t flag);
     bool  SendGameResult(int value);                       /* 0x57bc80 (ret 4): to the game database (BBGC) */
     /* 0x4D3160 (cdecl, no arguments; ret 0; eax result): the AI level, the global at 0x7B8DF8. The map generation reads it through
        this getter (the meaning of the value: the level that the game setup uses, see CGameHost.cpp). */
@@ -57,5 +66,8 @@ bool CC_THISCALL S4R_CGameHost_IsLocalAddress(game::net::CGameHost *self, unsign
 bool CC_THISCALL S4R_CGameHost_SendGameResult(game::net::CGameHost *self, int value);
 msvc6::MsvcString *CC_THISCALL S4R_CGameHost_AddressText(game::net::CGameHost *self, msvc6::MsvcString *out, unsigned addr);
 bool CC_THISCALL S4R_CGameHost_SetStacksOnce(game::net::CGameHost *self, game::net::CMessageStacks *stacks); /* 0x579620 (ret 4) */
+uint32_t CC_THISCALL S4R_CGameHost_LocalAddress(game::net::CGameHost *self);                  /* 0x57B320 */
+bool CC_THISCALL S4R_CGameHost_SendMessagePairA(game::net::CGameHost *self, uint32_t flag);   /* 0x574680 (ret 4) */
+bool CC_THISCALL S4R_CGameHost_SendMessagePairB(game::net::CGameHost *self, uint32_t flag);   /* 0x5795E0 (ret 4) */
 
 #endif

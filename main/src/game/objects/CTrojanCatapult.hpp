@@ -18,6 +18,9 @@ public:
     /* 0x464C20 (thiscall, one stack argument: the flags, ret 4): the scalar deleting destructor. DtorBody runs; when bit 0 of the
        flags is set the object is released by the free helper 0x464D80 (called by address, cdecl: the object). Returns the object. */
     void *DeletingDestructor(uint32_t flags);
+    /* 0x464D80 (cdecl, one argument: the block; ret 0): the free of the block to the pool at 0x731EF8. The same code as
+       util::BlockPool::FreeShipPool (0x4653A0), CRomanCatapult::FreeBlock and CWarShip::FreeBlock; kept as its own member. Static. */
+    static void FreeBlock(void *block);
     /* 0x464C10 (thiscall, no arguments; ret 0): returns the dword at 0x62C21C, a constant of the Trojan kind (the name is a guess) */
     uint32_t ReturnKindWord();
     /* 0x464CE0 (thiscall, one argument: the stream; ret 4; virtual slot 1): the debug dump. CCatapult::Dump (0x463940)
@@ -33,5 +36,6 @@ void *CC_THISCALL S4R_CTrojanCatapult_DeletingDestructor(game::simulation::CTroj
 uint32_t CC_THISCALL S4R_CTrojanCatapult_ReturnKindWord(game::simulation::CTrojanCatapult *self); /* 0x464C10 (thiscall, ret 0) */
 
 void CC_THISCALL S4R_CTrojanCatapult_Dump(game::simulation::CTrojanCatapult *self, void *stream); /* 0x464CE0 (thiscall, ret 4) */
+void CC_CDECL S4R_CTrojanCatapult_FreeBlock_464D80(void *block); /* 0x464D80 (cdecl, ret 0) */
 
 #endif

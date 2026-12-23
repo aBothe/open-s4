@@ -35,6 +35,10 @@ public:
        (the bucket is sub + 2 * owner, with sub the word +0x0C of the object and owner the high nibble of its byte +0x20), then
        Remove runs with the same owner, sub and id. */
     void RemoveCounted(uint32_t id);
+
+    /* 0x46EDE0 (thiscall: this is the list; no arguments; ret 0): zeroes the 18 heads (+4) and the 18 counts (+0x4C). The
+       dword at +0 is not touched. */
+    void ClearBuckets();
 };
 
 }
@@ -47,5 +51,7 @@ int CC_THISCALL S4R_FlyingEntityBuckets_FindNearest(game::simulation::FlyingEnti
 void CC_THISCALL S4R_FlyingEntityBuckets_Remove(game::simulation::FlyingEntityBuckets *self, int owner, int sub, uint32_t id);
 /* the hook entry of RemoveCounted: thiscall, the list in ecx, one stack argument (ret 4; 0x46F540) */
 void CC_THISCALL S4R_FlyingEntityBuckets_RemoveCounted(game::simulation::FlyingEntityBuckets *self, uint32_t id);
+/* the hook entry of ClearBuckets: thiscall, the list in ecx, no stack arguments (ret 0; 0x46EDE0) */
+void CC_THISCALL S4R_FlyingEntityBuckets_ClearBuckets(game::simulation::FlyingEntityBuckets *self);
 
 #endif

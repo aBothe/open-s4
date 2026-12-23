@@ -252,13 +252,51 @@ void CMilitaryBuildingRole::Slot3(game::simulation::ObjectBase *obj)
     obj->RegisterForLogicUpdate(0x0F);
 }
 
+/* 0x433C00 (thiscall, no arguments; ret 0). The type entry (+0x178) gives the two limit bytes: +0xDE goes to field180 and +0xDD
+   to field181. */
+void CMilitaryBuildingRole::LoadBytesFromEntry()
+{
+    field180 = static_cast<uint8_t *>(typeEntry)[0xDE];
+    field181 = static_cast<uint8_t *>(typeEntry)[0xDD];
+}
+
+/* 0x433290 (stdcall, one argument: the object; ret 4; static). The position of the object (the low word of +0x18 zero-extended,
+   the high word signed) and its owner's player (the high nibble of +0x20) go to the area check 0x51CDB0 (cdecl, with 10 and 0x3C
+   as the two middle arguments). The answer is the callee's al. */
+uint8_t CMilitaryBuildingRole::AreaCheckOfObject(game::simulation::ObjectBase *obj)
+{
+    const uint32_t packed = static_cast<uint32_t>(static_cast<int>(obj->pos));
+    const int32_t x = static_cast<int32_t>(packed & 0xFFFFu);
+    const int32_t y = static_cast<int32_t>(packed) >> 16;
+    const int32_t player = static_cast<int32_t>(obj->Player());
+    return ((uint8_t (CC_CDECL *)(int32_t, int32_t, int32_t, int32_t, int32_t))0x0051CDB0)(x, y, 10, 0x3C, player);
+}
+
+/* 0x433E40 (thiscall, no arguments; ret 0). The word field182, the byte of soundSlots[9] (+0x150) and jobs[9] (+0x94 and +0x98)
+   are cleared, then the state code at 0x433E70 runs. The original jumps there; the state code is not rebuilt, so it is called
+   here and its ret returns to the caller of this function. */
+void CMilitaryBuildingRole::ClearField182AndRunState()
+{
+    field182 = 0;
+    soundSlots[9].active = 0;
+    jobs[9].job = 0;
+    jobs[9].counter = 0;
+    ((void (CC_THISCALL *)(void *))0x00433E70)(this);
+}
+
+/* 0x433E60 (thiscall, no arguments; ret 0). The word field184 is cleared, then the state code at 0x433E70 runs (see
+   ClearField182AndRunState). */
+void CMilitaryBuildingRole::ClearField184AndRunState()
+{
+    field184 = 0;
+    ((void (CC_THISCALL *)(void *))0x00433E70)(this);
+}
+
 /* 0x432F80 (thiscall, no arguments; ret 0; slot 10). See the header. */
 bool CMilitaryBuildingRole::Slot10()
 {
     game::simulation::ObjectBase *owner = CObjectList::Instance()[ownerId];
-    /* 0x433290 is stdcall (ret 4): it loads its argument from [esp+4] into ecx itself */
-    const uint8_t answer = ((uint8_t (CC_STDCALL *)(game::simulation::ObjectBase *))0x00433290)(owner);
-    if (answer == 0)
+    if (!AreaCheckOfObject(owner))
         return true;
     const uint32_t player = owner->Player();
     if (player == GAME_VAR(uint32_t, 0x007D2080)) {
@@ -281,7 +319,7 @@ bool CMilitaryBuildingRole::Slot11()
 void CMilitaryBuildingRole::Slot20(int32_t id)
 {
     if (id == static_cast<int32_t>(field182)) {
-        ((void (CC_THISCALL *)(void *))0x00433E40)(this);
+        ClearField182AndRunState();
         return;
     }
     const int32_t index = ((int32_t (CC_THISCALL *)(void *, int32_t))0x00434700)(this, id);
@@ -307,7 +345,7 @@ void CMilitaryBuildingRole::Slot20(int32_t id)
         ((void (CC_THISCALL *)(void *))0x004337C0)(this);
     }
     if (id == static_cast<int32_t>(field184))
-        ((void (CC_THISCALL *)(void *))0x00433E60)(this);
+        ClearField184AndRunState();
 }
 
 /* 0x4341C0 (thiscall, two arguments: the object and a record; ret 8; slot 23). See the header. The record: +4 the selector,
@@ -316,7 +354,7 @@ uint32_t CMilitaryBuildingRole::Slot23(game::simulation::ObjectBase *obj, const 
 {
     const int32_t selector = rec[1];
     if (selector == 0x12) {
-        ((void (CC_THISCALL *)(void *))0x00433C00)(this);
+        LoadBytesFromEntry();
     } else if (selector == 0x13) {
         if (rec[3] < 0) {
             ((void (CC_THISCALL *)(void *, game::simulation::ObjectBase *))0x004347D0)(this, obj);
@@ -517,6 +555,31 @@ CC_THISCALL uint8_t S4R_CMilitaryBuildingRole_Slot10(game::roles::buildings::CMi
     const uint8_t result = self->Slot10() ? 1 : 0;
     S4R_NO_TAIL_JUMP();
     return result;
+}
+
+CC_THISCALL void S4R_CMilitaryBuildingRole_LoadBytesFromEntry(game::roles::buildings::CMilitaryBuildingRole *self)
+{
+    self->LoadBytesFromEntry();
+    S4R_NO_TAIL_JUMP();
+}
+
+CC_STDCALL uint8_t S4R_CMilitaryBuildingRole_AreaCheckOfObject(game::simulation::ObjectBase *obj)
+{
+    const uint8_t result = game::roles::buildings::CMilitaryBuildingRole::AreaCheckOfObject(obj);
+    S4R_NO_TAIL_JUMP();
+    return result;
+}
+
+CC_THISCALL void S4R_CMilitaryBuildingRole_ClearField182AndRunState(game::roles::buildings::CMilitaryBuildingRole *self)
+{
+    self->ClearField182AndRunState();
+    S4R_NO_TAIL_JUMP();
+}
+
+CC_THISCALL void S4R_CMilitaryBuildingRole_ClearField184AndRunState(game::roles::buildings::CMilitaryBuildingRole *self)
+{
+    self->ClearField184AndRunState();
+    S4R_NO_TAIL_JUMP();
 }
 
 CC_THISCALL uint8_t S4R_CMilitaryBuildingRole_Slot11(game::roles::buildings::CMilitaryBuildingRole *self)

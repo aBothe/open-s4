@@ -100,6 +100,7 @@ public:
     msvc6::MsvcString *GetMapTitle(msvc6::MsvcString *out) const;
     void        SetPlayerName2(int player, const msvc6::MsvcWString &name);
     uint8_t     Get4A7() const;         /* 0x578CF0: m_4a7 */
+    void        ApplyMapCheckResult(int human); /* 0x4F02C0: thiscall, one stack argument; ret 4 */
 };
 }
 static_assert(sizeof(game::CGameSettings) == 0x4C4, "game::CGameSettings");
@@ -121,6 +122,7 @@ int         CC_THISCALL S4R_CGameSettings_CountHumans(game::CGameSettings *self)
 msvc6::MsvcString *CC_THISCALL S4R_CGameSettings_GetMapTitle(game::CGameSettings *self, msvc6::MsvcString *out);
 void        CC_THISCALL S4R_CGameSettings_SetPlayerName2(game::CGameSettings *self, int player, const msvc6::MsvcWString *name);
 uint8_t     CC_THISCALL S4R_CGameSettings_Get4A7(game::CGameSettings *self);
+void        CC_THISCALL S4R_CGameSettings_ApplyMapCheckResult(game::CGameSettings *self, int human); /* 0x4F02C0 */
 }
 
 #endif

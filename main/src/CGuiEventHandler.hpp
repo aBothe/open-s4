@@ -42,9 +42,17 @@ public:
     /* Vtable slot 2 at 0x560930 (thiscall, no arguments; ret 0): returns 0 and changes nothing. */
     int32_t Slot2();
 
+    /* 0x560940 (thiscall, no arguments; ret 0): when the slider dialog is open, selects control 0x25E of dialog 0 */
+    void RefreshPanel();
+
+    /* the panel images of message 0x277. Each is a forwarder (a jmp in the original) to a body that is not rebuilt (x87 code
+       and LineDDA calls); the forwarders are cdecl, no arguments, ret 0. */
+    static void DrawPanel4C(); /* 0x5691E0 -> 0x5687D0 */
+    static void DrawPanel4B(); /* 0x56A950 -> 0x569E20 */
+    static void DrawPanel1C(); /* 0x56C130 -> 0x56B600 */
+
 private:
     /* callees that are not rebuilt, called at their original addresses */
-    void RefreshPanel();                                        /* 0x560940 */
     void ReleasePanel();                                        /* 0x561270 */
     void Redraw(int flag);                                      /* 0x561430 */
     uint8_t Call561B70(const engine::CEvn_Event &message);
@@ -77,6 +85,10 @@ static_assert(offsetof(CGuiEventHandler, netGame) == 0x50, "CGuiEventHandler::ne
 /* the hook entry points; the original addresses are in the comments */
 CGuiEventHandler *CC_THISCALL S4R_CGuiEventHandler_DeletingDestructor(CGuiEventHandler *self, uint32_t flags); /* 0x55F7F0 */
 int32_t CC_THISCALL S4R_CGuiEventHandler_Slot2(CGuiEventHandler *self);                                       /* 0x560930 */
+void CC_THISCALL S4R_CGuiEventHandler_RefreshPanel(CGuiEventHandler *self);                                    /* 0x560940 */
+void CC_CDECL S4R_CGuiEventHandler_DrawPanel4C();                                                              /* 0x5691E0 */
+void CC_CDECL S4R_CGuiEventHandler_DrawPanel4B();                                                              /* 0x56A950 */
+void CC_CDECL S4R_CGuiEventHandler_DrawPanel1C();                                                              /* 0x56C130 */
 uint8_t CC_STDCALL S4R_CGuiEventHandler_HandleEvent(CGuiEventHandler *self, const engine::CEvn_Event *message); /* 0x55F860 */
 
 #endif

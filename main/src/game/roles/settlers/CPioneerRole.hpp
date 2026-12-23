@@ -64,6 +64,11 @@ public:
        state 31 runs ReleaseStep. Other states do nothing. The name is a guess. */
     void DispatchReleaseState(game::simulation::ObjectBase *settler);
 
+    /* 0x451CC0 (ecx not read; one stack argument: the settler; ret 4): the object at 0x5F916C gets its slot 7 with the settler's x, y
+       and player, then bit 0x20 of the cell flag byte at y * width + x is cleared (the cell flags at 0x681CF0). Static. Called by
+       DispatchReleaseState (state 16). */
+    static void ClearCellMark(game::simulation::ObjectBase *settler);
+
     /* 0x4513E0 (thiscall, one argument: the settler; ret 4): the logic step of the settler (the state switch on the
        role's state byte at +0x04). Virtual slot 10. */
     void LogicUpdate(game::simulation::ObjectBase *settler);
@@ -102,6 +107,7 @@ int32_t CC_THISCALL S4R_CPioneerRole_ReturnEleven(game::roles::settlers::CPionee
 int32_t CC_THISCALL S4R_CPioneerRole_ReturnGlobal629FC4(game::roles::settlers::CPioneerRole *self);
 void CC_THISCALL S4R_CPioneerRole_ReleaseStep(game::roles::settlers::CPioneerRole *self, game::simulation::ObjectBase *settler); /* 0x451600, ret 4 */
 void CC_THISCALL S4R_CPioneerRole_DispatchReleaseState(game::roles::settlers::CPioneerRole *self, game::simulation::ObjectBase *settler); /* 0x451310, ret 4 */
+void CC_THISCALL S4R_CPioneerRole_ClearCellMark(void *ecx, game::simulation::ObjectBase *settler); /* 0x451CC0, ret 4 (ecx not read) */
 void CC_THISCALL S4R_CPioneerRole_Dump(game::roles::settlers::CPioneerRole *self, void *stream); /* 0x4510F0, ret 4 */
 
 void CC_THISCALL S4R_CPioneerRole_PrepareWalk(game::roles::settlers::CPioneerRole *self, game::simulation::ObjectBase *settler); /* 0x4512B0 */

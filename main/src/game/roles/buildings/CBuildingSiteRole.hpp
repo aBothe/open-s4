@@ -8,7 +8,7 @@
      5  0x42B2F0 StepAndDraw (no base step; see the .cpp)
      6  0x42B170 Slot6 (the table entry, the needs, the sums; calls 0x585FA0, 0x42CEE0, 0x470C70, the AI manager's slot 11 by address)
      24 0x42C8F0 SendDeliveries (the delivered material of the three piles, sent in batches of eight; calls 0x41B6F0 by address)
-     9  0x42C6D0 Slot9 (toggles flag1B8 and runs one of two groups of helpers; calls 0x42AC60, 0x42CDE0, 0x42CE10, 0x42CEA0, 0x42CE40, 0x42CAE0, 0x42CBA0, 0x42CCF0, 0x42CC60 by address)
+     9  0x42C6D0 Slot9 (toggles flag1B8 and runs one of two groups of helpers; calls the members OwnerCellRecordWord, ReleaseFlaggedSector, ReleaseSectorByFlagC, ReleaseSectorByFlag9; 0x42CE40, 0x42CAE0, 0x42CBA0, 0x42CCF0, 0x42CC60 by address)
      7  0x42B0F0 SetFrameTable (the type table record; calls 0x42A690, not rebuilt)
      10 0x42A910 returns true                 13 0x42C7C0 Stock (the amount still needed of a material kind)
      14 0x42C8A0 PileIdOf (the pile id of a material kind)
@@ -19,8 +19,9 @@
    state machine; jump table 0x42BB30), slot 8 0x42C3F0 (start or stop the site), slot 11 0x42C560 (CrushBuilding), slot 22
    0x42D4F0 (the statistics writer; its event is 0x25C or 0x25A).
    Not rebuilt (still the original code): none of the slots above. The helpers
-   of slot 3 0x42BD90, 0x42BFD0, 0x42BE60, 0x42BC70, 0x42C200 and 0x42CA90 are not rebuilt either. Helper 0x42C3B0 and
-   0x42AC60 are not rebuilt as members either; 0x42B2A0 is rebuilt as SetSiteSlotAndSize.
+   of slot 3 0x42BD90, 0x42BFD0, 0x42BE60, 0x42BC70, 0x42C200 and 0x42CA90 are not rebuilt either. Helper 0x42C3B0 is not
+   rebuilt as a member; 0x42AC60 (OwnerCellRecordWord), 0x42CDA0, 0x42CDE0, 0x42CE10, 0x42CEA0 and 0x42C9E0 (ReleaseOwnerCellSectors)
+   are members now; 0x42B2A0 is rebuilt as SetSiteSlotAndSize.
    The default constructor 0x42A800 and the stream constructor 0x42A960 are rebuilt (ConstructFromStream).
 
    Fields from the constructors, the stream loader, the slots above and the dump. The names come from the use; the
@@ -164,6 +165,15 @@ public:
        and ReleaseSectorIfIdle runs on the same object. */
     void ReleaseSectorByFlag9(uint32_t sectorId);
 
+    /* 0x42CE10 (thiscall, one stack argument: the sector id; ret 4; not virtual): when flag1BC is set, it is cleared, the byte at
+       +0x1D of the sector record (the table at 0x7798A4, by id) is decremented, and ReleaseSectorIfIdle runs on the same object. */
+    void ReleaseSectorByFlagC(uint32_t sectorId);
+
+    /* 0x42C9E0 (thiscall, one stack argument, not read by the original; ret 4; not virtual): the count n of OwnerCellRecordWord;
+       when n is positive, ReleaseFlaggedSector, ReleaseSectorByFlagC and ReleaseSectorByFlag9 run with n, then 0x42CE40 (not
+       rebuilt) runs with n. The callers of the original pushed a record that is not read; the port takes no argument. */
+    void ReleaseOwnerCellSectors();
+
     /* 0x42AC60 (thiscall, no arguments; ret 0; not virtual): a helper of the site's slots. When the owner's object (ownerId)
        has the kind byte 8, the record word of the owner's cell: the cell index is y * the map width + x of the object's dword
        at +0x4C (unnamed), its id comes from table A (0x9A4124), and the record at 0x9040FC + 20 * id gives its high word;
@@ -264,6 +274,8 @@ void CC_THISCALL S4R_CBuildingSiteRole_DecrementCountersOf(game::roles::building
 void CC_THISCALL S4R_CBuildingSiteRole_ReleaseSectorIfIdle(game::roles::buildings::CBuildingSiteRole *self, uint32_t sectorId); /* 0x42CDA0 */
 void CC_THISCALL S4R_CBuildingSiteRole_ReleaseFlaggedSector(game::roles::buildings::CBuildingSiteRole *self, uint32_t sectorId); /* 0x42CDE0 */
 void CC_THISCALL S4R_CBuildingSiteRole_ReleaseSectorByFlag9(game::roles::buildings::CBuildingSiteRole *self, uint32_t sectorId); /* 0x42CEA0 */
+void CC_THISCALL S4R_CBuildingSiteRole_ReleaseSectorByFlagC(game::roles::buildings::CBuildingSiteRole *self, uint32_t sectorId); /* 0x42CE10 */
+void CC_THISCALL S4R_CBuildingSiteRole_ReleaseOwnerCellSectors(game::roles::buildings::CBuildingSiteRole *self, const void *record); /* 0x42C9E0 (ret 4; record unused) */
 uint32_t CC_THISCALL S4R_CBuildingSiteRole_OwnerCellRecordWord(game::roles::buildings::CBuildingSiteRole *self); /* 0x42AC60 */
 void CC_THISCALL S4R_CBuildingSiteRole_Slot3(game::roles::buildings::CBuildingSiteRole *self, game::simulation::ObjectBase *obj); /* 0x42B3C0 (ret 4) */
 void CC_THISCALL S4R_CBuildingSiteRole_Dump(game::roles::buildings::CBuildingSiteRole *self, msvc6::OStream *stream); /* 0x42ACB0 (ret 4) */

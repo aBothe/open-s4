@@ -63,6 +63,10 @@ public:
        for zero) and its words +4, +8 and +0xC are zeroed; then the array itself is freed and the three words of v198 are zeroed. */
     void ReleaseV198Entries();
     void CleanUpBuildingNeed(uint32_t id); /* 0x49C8A0 (thiscall, one stack argument; ret 4): erases the first element equal to id from each of the 43 records */
+    /* 0x49DAE0 (thiscall, no arguments; ret 0): called on every slot sector by CEcoSectorManager::CallEachSlot (0x4A1F30). Reads
+       the words at +0x20, +0x22, +0x26, +0x28, +0x2A, +0x2D0 and +0x2EA first; when words26 - words22 - word20 is positive it calls
+       KeyValueStep(3, a) and then KeyValueStep(2, b), with a and b the clamped deficits of words2A and words28 (see the .cpp). */
+    void StepEachSlot();
 
     /* Fields named after their offset have no known meaning; the constructor (CEcoSector_Ctor.cpp) and Save (0x499C30) give the
        widths and the array lengths. */
@@ -155,4 +159,6 @@ void CC_THISCALL S4R_CEcoSector_GetTransportPriorities(game::ecosector::CEcoSect
 void CC_THISCALL S4R_CEcoSector_ChangeTransportPriority(game::ecosector::CEcoSector *self, game::GoodKind good, int change);
 void CC_THISCALL S4R_CEcoSector_Save(game::ecosector::CEcoSector *self, msvc6::OStream &stream);    /* 0x499C30 (CEcoSector_Save.cpp) */
 void CC_THISCALL S4R_CEcoSector_CleanUpBuildingNeed49C8A0(game::ecosector::CEcoSector *self, uint32_t id); /* 0x49C8A0 (ret 4; CEcoSector_BuildingNeed.cpp) */
+void CC_THISCALL S4R_CEcoSector_StepEachSlot(game::ecosector::CEcoSector *self); /* 0x49DAE0 */
+
 #endif

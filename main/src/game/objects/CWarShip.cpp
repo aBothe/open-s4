@@ -209,7 +209,7 @@ game::simulation::CWarShip *game::simulation::CWarShip::DeletingDestructor(uint3
 {
     DtorBody();
     if ((flags & 1u) != 0) {
-        ((void(CC_CDECL *)(void *))0x0046D170u)(this);
+        FreeBlock(this);
     }
     return this;
 }

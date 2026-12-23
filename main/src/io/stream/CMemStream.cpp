@@ -20,8 +20,8 @@ namespace io {
 namespace stream {
 
 #define STREAM_VTABLE ((void *)0x005C1E90)
-#define STREAM_DEFAULT_BYTES ((void *)0x00408400)
-#define STREAM_DEFAULT_DWORD ((void *)0x00408450)
+#define STREAM_DEFAULT_BYTES ((void *)&CMemStream::DiscardBytes)  /* was 0x408400 */
+#define STREAM_DEFAULT_DWORD ((void *)&CMemStream::DiscardDword)  /* was 0x408450 */
 #define STREAM_EXC_INFO    ((const void *)0x0060C650)
 #define LIB_FREE           ((void (CC_CDECL *)(void *))0x005AFEF6)
 #define LIB_NEW            ((void *(CC_CDECL *)(size_t))0x005B0242)
@@ -109,6 +109,16 @@ void CMemStream::StoreBytes(const void *src, uint32_t n)
     for (uint32_t i = 0; i < n; i++)
         dst[i] = s[i];
     cursor += n;
+}
+
+/* 0x408400 (fastcall, one stack argument; ret 4): the default bytes callback, does nothing */
+void CC_FASTCALL CMemStream::DiscardBytes(CMemStream *, const void *, uint32_t)
+{
+}
+
+/* 0x408450 (fastcall; plain ret): the default dword callback, does nothing */
+void CC_FASTCALL CMemStream::DiscardDword(CMemStream *, uint32_t)
+{
 }
 
 /* 0x408460: the size grows by four */
@@ -214,4 +224,17 @@ uint32_t CC_THISCALL S4R_CMemStream_Checksum(CMemStream *self, uint32_t seed)
 }
 
 }
+}
+
+/* hook entry points of the default callbacks: file scope, like the other hook thunks */
+void CC_FASTCALL S4R_CMemStream_DiscardBytes(io::stream::CMemStream *self, const void *src, uint32_t n)
+{
+    io::stream::CMemStream::DiscardBytes(self, src, n);
+    S4R_NO_TAIL_JUMP();
+}
+
+void CC_FASTCALL S4R_CMemStream_DiscardDword(io::stream::CMemStream *self, uint32_t v)
+{
+    io::stream::CMemStream::DiscardDword(self, v);
+    S4R_NO_TAIL_JUMP();
 }

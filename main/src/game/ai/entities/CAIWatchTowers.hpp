@@ -3,7 +3,8 @@
    walk over them: each tick takes the entry count of live entries as its step and visits entries from a cursor, calling the
    callback at +0x330 (stdcall: the entry index, the flags of the entry's update) when the update asks for it (flags bit 1).
    Rebuilt: all eight virtual slots (0x518180 Init, 0x5181B0 ClearFlag, 0x5182C0 SetCallbackSuppressed, 0x5182F0 ResetCallback,
-   0x5181C0 Allocate, 0x5181F0 Remove, 0x518220 Tick, 0x518280 UpdateEntries). The helpers they call stay original.
+   0x5181C0 Allocate, 0x5181F0 Remove, 0x518220 Tick, 0x518280 UpdateEntries). Rebuilt helpers: ResetEntry (0x517FF0), SetEntry
+   (0x517FD0) and Release (0x518120); the entry update 0x518000 stays original.
    The field names are guesses from the code: +8 is the live count (Allocate adds one, Remove takes one), +0xC the top index.
    The class has no base. Namespace game::ai. */
 #ifndef S4R_CAIWATCHTOWERS_HPP
@@ -26,6 +27,15 @@ public:
     uint32_t AllocateIndex();                                            /* 0x518110 (ret 0): used and top go up by one; returns the new top */
     bool InUse(uint32_t index);                                          /* 0x518150 (ret 4): index <= used, unsigned compare */
     uint32_t NextUsed(uint32_t from);                                    /* 0x5180C0 (ret 4): the next entry in use after from; 0 when none */
+    /* 0x517FF0 (thiscall: ecx = the entry, no arguments; ret 0): the first dword of the entry becomes -1 (free). Static: it
+       works on the entry only, not on the tower list. */
+    static void ResetEntry(void *entry);
+    /* 0x517FD0 (thiscall: ecx = the entry, three stack arguments; ret 0xC): the first dword is a + (b << 16), the second dword
+       is c << 24 (unsigned). Static, as ResetEntry. */
+    static void SetEntry(void *entry, uint32_t a, uint32_t b, uint32_t c);
+    /* 0x518120 (thiscall, one stack argument; ret 4): when index is in use, the entry is reset and used goes down by one. Returns
+       the InUse result on both paths (the original leaves the InUse result in eax). */
+    bool Release(uint32_t index);
 
     uint32_t vptr;          /* +0x00: the vtable 0x5F7A48 (set by the constructor; not read by the rebuilt slots) */
     uint8_t  flag;          /* +0x04: set by Init, cleared by ClearFlag */
@@ -59,5 +69,8 @@ void CC_THISCALL S4R_CAIWatchTowers_UpdateEntries(game::ai::entities::CAIWatchTo
 uint32_t CC_THISCALL S4R_CAIWatchTowers_AllocateIndex(game::ai::entities::CAIWatchTowers *self);                            /* 0x518110 (ret 0) */
 bool CC_THISCALL S4R_CAIWatchTowers_InUse(game::ai::entities::CAIWatchTowers *self, uint32_t index);                       /* 0x518150 (ret 4) */
 uint32_t CC_THISCALL S4R_CAIWatchTowers_NextUsed(game::ai::entities::CAIWatchTowers *self, uint32_t from);                 /* 0x5180C0 (ret 4) */
+void CC_THISCALL S4R_CAIWatchTowers_ResetEntry(void *entry);                                                                /* 0x517FF0 (ret 0) */
+void CC_THISCALL S4R_CAIWatchTowers_SetEntry(void *entry, uint32_t a, uint32_t b, uint32_t c);                              /* 0x517FD0 (ret 0xC) */
+bool CC_THISCALL S4R_CAIWatchTowers_Release(game::ai::entities::CAIWatchTowers *self, uint32_t index);                      /* 0x518120 (ret 4) */
 
 #endif

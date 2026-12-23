@@ -20,6 +20,9 @@ public:
     /* 0x464590 (thiscall, one stack argument: the flags, ret 4): the scalar deleting destructor. DtorBody runs; when bit 0 of the
        flags is set the object is released by the free helper 0x4646F0 (called by address, cdecl: the object). Returns the object. */
     void *DeletingDestructor(uint32_t flags);
+    /* 0x4646F0 (cdecl, one argument: the block; ret 0): the free of the block to the pool at 0x731EF8. The same code as
+       util::BlockPool::FreeShipPool (0x4653A0) and CWarShip::FreeBlock (0x46D170); kept as its own member. Static. */
+    static void FreeBlock(void *block);
     /* 0x464650 (thiscall, one argument: the stream; ret 4; virtual slot 1): the debug dump. CCatapult::Dump (0x463940)
        runs on this, then ' ' 1 ' '. */
     void Dump(msvc6::OStream &os);
@@ -33,5 +36,6 @@ uint32_t CC_THISCALL S4R_CRomanCatapult_ReturnKindWord(game::simulation::CRomanC
 void *CC_THISCALL S4R_CRomanCatapult_DeletingDestructor(game::simulation::CRomanCatapult *self, uint32_t flags); /* 0x464590 (thiscall, ret 4) */
 
 void CC_THISCALL S4R_CRomanCatapult_Dump(game::simulation::CRomanCatapult *self, void *stream); /* 0x464650 (thiscall, ret 4) */
+void CC_CDECL S4R_CRomanCatapult_FreeBlock_4646F0(void *block); /* 0x4646F0 (cdecl, ret 0) */
 
 #endif

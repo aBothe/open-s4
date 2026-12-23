@@ -60,9 +60,9 @@ namespace game::simulation {
 #define CALL_LIST_INIT(list, ref)         ((void (CC_THISCALL *)(void *, const void *))0x004204B0)((list), (ref))
 /* 0x420500 (thiscall, two arguments: the out pointer, the node; ret 8): erases one node of the list (the next pointer goes to out) */
 #define CALL_LIST_ERASE(list, out, node)  ((void (CC_THISCALL *)(void *, void **, void *))0x00420500)((list), (out), (node))
-/* 0x426310 and 0x426340 (cdecl, one argument: the building type; ret 0): two tests of the building type (meaning not known) */
+/* 0x426310 (cdecl, one argument: the building type; ret 0): a test of the building type (meaning not known); 0x426340 is
+   CBuilding::IsTypeGroupB */
 #define CALL_TYPE_TEST_A(type)            ((bool (CC_CDECL *)(unsigned))0x00426310)((type))
-#define CALL_TYPE_TEST_B(type)            ((bool (CC_CDECL *)(unsigned))0x00426340)((type))
 /* 0x4262E0 (cdecl, one argument: the state; ret 0): a test of the state word, which adds 0xC to the flags */
 #define CALL_STATE_TEST(state)            ((bool (CC_CDECL *)(unsigned))0x004262E0)((state))
 /* 0x526010 (cdecl, one argument: this; ret 0): the registration after the footprint (kept original) */
@@ -132,7 +132,7 @@ CBuilding *CBuilding::Construct(int x, int y, int type, int player, uint8_t role
     unsigned state = (unsigned)type;
     if (CALL_TYPE_TEST_A(type))
         state = 0x20;
-    else if (CALL_TYPE_TEST_B(type))
+    else if (IsTypeGroupB(static_cast<unsigned>(type)))
         state = 0x1F;
     this->type = (uint16_t)state;
     kind = ObjectKind::Building;

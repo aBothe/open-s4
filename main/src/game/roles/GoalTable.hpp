@@ -45,6 +45,9 @@ int CC_THISCALL S4R_GoalTable_Lookup(game::roles::GoalTable *self, unsigned kind
 
 /* the hook entry (thiscall, the settler in ecx, no stack arguments) */
 void CC_THISCALL S4R_GoalTable_SendOwnGoal(game::simulation::ObjectBase *settler);
+/* 0x447160, 0x44C440 and 0x451960 (dark gardener, gardener and pioneer copies; ret 4, ecx not read): the same steps with
+   the settler on the stack */
+void CC_THISCALL S4R_GoalTable_SendOwnGoalStep(void *unused, game::simulation::ObjectBase *settler);
 
 /* the hook entry (thiscall, the settler in ecx, one stack argument: the index) */
 void CC_THISCALL S4R_GoalTable_SendIndexed(game::simulation::ObjectBase *settler, unsigned index);

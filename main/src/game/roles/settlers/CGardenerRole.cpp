@@ -505,7 +505,7 @@ void CGardenerRole::LogicUpdate(game::simulation::ObjectBase *settler)
             settler->RegisterForLogicUpdate(1);
             return;
         }
-        ((void (CC_THISCALL *)(void *, game::simulation::ObjectBase *))0x0044C440)(this, settler);
+        game::roles::GoalTable::SendOwnGoal(settler);
         return;
     }
 

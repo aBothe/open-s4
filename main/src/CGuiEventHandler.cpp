@@ -100,7 +100,22 @@ void PlayGuiSound(int sound) { ((void (CC_CDECL *)(int))0x005723D0)(sound); }
 
 } /* namespace */
 
-void CGuiEventHandler::RefreshPanel() { ((void (CC_THISCALL *)(CGuiEventHandler *))0x00560940)(this); }
+/* 0x560940 (thiscall, no arguments; ret 0): the slider dialog (+0x24) is checked; when it is set, control 0x25E of dialog 0 is
+ * selected (SelectControl(0, 0x25E, true), as the listing pushes 1, 0x25E, 0 and the engine) */
+void CGuiEventHandler::RefreshPanel()
+{
+    if (sliderDialog == -1)
+        return;
+    Gui().SelectControl(0, 0x25E, true);
+}
+
+/* 0x5691E0 (cdecl, no arguments; ret 0): a jmp to 0x5687D0, the body of the panel image (x87 code and LineDDA; not rebuilt) */
+void CGuiEventHandler::DrawPanel4C() { ((void (CC_CDECL *)())0x005687D0)(); }
+/* 0x56A950 (cdecl, no arguments; ret 0): a jmp to 0x569E20 (not rebuilt) */
+void CGuiEventHandler::DrawPanel4B() { ((void (CC_CDECL *)())0x00569E20)(); }
+/* 0x56C130 (cdecl, no arguments; ret 0): a jmp to 0x56B600 (not rebuilt) */
+void CGuiEventHandler::DrawPanel1C() { ((void (CC_CDECL *)())0x0056B600)(); }
+
 void CGuiEventHandler::ReleasePanel() { ((void (CC_THISCALL *)(CGuiEventHandler *))0x00561270)(this); }
 void CGuiEventHandler::Redraw(int flag) { ((void (CC_THISCALL *)(CGuiEventHandler *, int))0x00561430)(this, flag); }
 
@@ -411,11 +426,11 @@ uint8_t CGuiEventHandler::HandleEvent(const engine::CEvn_Event &message)
         return 1;
     case 0x277:
         if (panelDialog == 0x1C)
-            ((void (CC_CDECL *)())0x0056C130)();
+            DrawPanel1C();
         else if (panelDialog == 0x4B)
-            ((void (CC_CDECL *)())0x0056A950)();
+            DrawPanel4B();
         else if (panelDialog == 0x4C)
-            ((void (CC_CDECL *)())0x005691E0)();
+            DrawPanel4C();
         return 0;
     case 0x278:
         Gui().SelectControl(4, 0x2EC, true);
@@ -444,4 +459,28 @@ int32_t CC_THISCALL S4R_CGuiEventHandler_Slot2(CGuiEventHandler *self)
     int32_t result = self->Slot2();
     S4R_NO_TAIL_JUMP();
     return result;
+}
+
+void CC_THISCALL S4R_CGuiEventHandler_RefreshPanel(CGuiEventHandler *self)
+{
+    self->RefreshPanel();
+    S4R_NO_TAIL_JUMP();
+}
+
+void CC_CDECL S4R_CGuiEventHandler_DrawPanel4C()
+{
+    CGuiEventHandler::DrawPanel4C();
+    S4R_NO_TAIL_JUMP();
+}
+
+void CC_CDECL S4R_CGuiEventHandler_DrawPanel4B()
+{
+    CGuiEventHandler::DrawPanel4B();
+    S4R_NO_TAIL_JUMP();
+}
+
+void CC_CDECL S4R_CGuiEventHandler_DrawPanel1C()
+{
+    CGuiEventHandler::DrawPanel1C();
+    S4R_NO_TAIL_JUMP();
 }

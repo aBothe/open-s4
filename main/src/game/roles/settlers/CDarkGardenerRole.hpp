@@ -33,6 +33,11 @@ public:
        gardener's queue step, CGardenerRole::QueueStep) and the logic step. */
     void QueueStep(game::simulation::ObjectBase *settler);
 
+    /* 0x447230 (thiscall, one argument: the settler; ret 4; returns a byte): the search for the next target cell near the settler
+       (the candidates of the neighbour table from dword4C, the cell probe 0x447190, the lowest metric). When one is found the
+       target (dword40, dword44) is set, the cell marks are updated and ISettlerRole::SetTargetPos runs. Returns true when found. */
+    bool FindTargetCell(game::simulation::ObjectBase *settler);
+
     /* 0x446BA0 (thiscall, one argument: the settler; ret 4). Virtual slot 3: starts the settler's queue at this role's
        struct (+0x2C) and skips the entries counted by the role's byte +0x0C. */
     void ResetQueue(game::simulation::ObjectBase *settler);
@@ -106,6 +111,7 @@ static_assert(offsetof(CDarkGardenerRole::Fields, dword4C) == 0x1C, "dword4C at 
 
 /* the hook entries (thiscall) */
 void CC_THISCALL S4R_CDarkGardenerRole_QueueStep(game::roles::settlers::CDarkGardenerRole *self, game::simulation::ObjectBase *settler);
+uint8_t CC_THISCALL S4R_CDarkGardenerRole_FindTargetCell(game::roles::settlers::CDarkGardenerRole *self, game::simulation::ObjectBase *settler); /* 0x447230, ret 4 */
 void CC_THISCALL S4R_CDarkGardenerRole_ResetQueue(game::roles::settlers::CDarkGardenerRole *self, game::simulation::ObjectBase *settler);
 void CC_THISCALL S4R_CDarkGardenerRole_Start(game::roles::settlers::CDarkGardenerRole *self, game::simulation::ObjectBase *settler);
 void *CC_THISCALL S4R_CDarkGardenerRole_NewTask(game::roles::settlers::CDarkGardenerRole *self, game::simulation::ObjectBase *settler);

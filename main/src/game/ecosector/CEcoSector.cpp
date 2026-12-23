@@ -180,6 +180,35 @@ int32_t CC_THISCALL S4R_CEcoSector_KeyedSectorByte(CEcoSector *self, uint32_t ke
     return result;
 }
 
+/* 0x49DAE0 (thiscall, no arguments; ret 0): StepEachSlot. All seven words are read before the first call, as the original
+   loads them into registers first. The deficit a = max(0, 5 - words2A) is capped at +0x2D0 and b = max(0, 5 - words28) at
+   +0x2EA (signed compares, as the original). KeyValueStep(3, a) runs when a > 0, then KeyValueStep(2, b) when b > 0. */
+void CEcoSector::StepEachSlot()
+{
+    const int32_t word20 = this->word20;
+    const int32_t word22 = this->word22;
+    const int32_t word26 = words24[1];       /* +0x26 */
+    const int32_t word28 = words24[2];       /* +0x28 */
+    const int32_t word2A = words24[3];       /* +0x2A */
+    const int32_t word2D0 = stock[18];       /* +0x2D0: an unnamed word inside the stock array (index 18) */
+    const int32_t word2EA = stock[31];       /* +0x2EA: an unnamed word inside the stock array (index 31) */
+
+    if (word26 - word22 - word20 <= 0)
+        return;
+
+    int32_t a = (word2A < 5) ? 5 - word2A : 0;
+    int32_t b = (word28 < 5) ? 5 - word28 : 0;
+    if (a > word2D0)
+        a = word2D0;
+    if (b > word2EA)
+        b = word2EA;
+
+    if (a > 0)
+        KeyValueStep(3, a);
+    if (b > 0)
+        KeyValueStep(2, b);
+}
+
 /* 0x49C310 (thiscall, two stack arguments: the key and the value; ret 8): KeyValueStep. The scan of KeyValueByte on the table at
    0x64FFE0; a slot of -1 returns the last key read (eax as the original leaves it). Otherwise the clamp gets Word24(key), the
    signed byte at +0x2A9 + slot and the value; its result is stored as a byte at +0x2A9 + slot and returned in full. */
@@ -293,3 +322,12 @@ void CC_THISCALL S4R_CEcoSector_AddToWord24(CEcoSector *self, int index, int amo
     S4R_NO_TAIL_JUMP();
 }
 
+int32_t CC_THISCALL S4R_EcoVector_Count48(const game::ecosector::EcoVector *self)
+{
+    return self->Count48();
+}
+
+void CC_THISCALL S4R_CEcoSector_StepEachSlot(game::ecosector::CEcoSector *self)
+{
+    self->StepEachSlot();
+}

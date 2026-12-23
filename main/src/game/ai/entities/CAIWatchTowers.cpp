@@ -9,12 +9,10 @@
  * CAIWatchTowers.cpp - the AI's watch towers (CAIWatchTowers.hpp). Rebuilt: the eight virtual slots.
  *
  * Helpers, kept as calls to the originals (thiscall unless noted):
- *   0x517FF0  reset of the entry array (ecx = entries; no arguments)
- *   0x517FD0  set of one entry (ecx = entry; three stack arguments, ret 0xC)
- *   0x518120  release of one entry (one argument): resets it and takes one from used
  *   0x518000  update of one entry (ecx = entry); returns its flags (bit 1 of the result: the callback is due)
  *
- * Members rebuilt here as well (called by the slots above): AllocateIndex (0x518110), InUse (0x518150), NextUsed (0x5180C0).
+ * Members rebuilt here as well (called by the slots above): AllocateIndex (0x518110), InUse (0x518150), NextUsed (0x5180C0),
+ * ResetEntry (0x517FF0), SetEntry (0x517FD0) and Release (0x518120).
  */
 #include "s4.h"
 #include "game/ai/entities/CAIWatchTowers.hpp"
@@ -23,9 +21,6 @@ using game::ai::entities::CAIWatchTowers;
 
 namespace {
 
-#define FUN_00517FF0_Reset     ((void (CC_THISCALL *)(void *entries))0x00517FF0)
-#define FUN_00517FD0_SetEntry  ((void (CC_THISCALL *)(void *entry, uint32_t a, uint32_t b, uint32_t c))0x00517FD0)
-#define FUN_00518120_Release   ((void (CC_THISCALL *)(void *self, uint32_t index))0x00518120)
 #define FUN_00518000_Update    ((uint32_t (CC_THISCALL *)(void *entry))0x00518000)
 
 /* the no-op callback (0x5182B0, ret 8): the value the callback holds after Init and ResetCallback */
@@ -44,7 +39,7 @@ namespace game::ai::entities {
 /* 0x518180 (ret 0): slot 0, Init. Resets the entry array, then the flag, used, top and the cursor and counter. */
 void CAIWatchTowers::Init()
 {
-    FUN_00517FF0_Reset(this->entries);
+    ResetEntry(this->entries);
     this->flag = 1;
     this->used = 0;
     this->top = 0;
@@ -75,18 +70,46 @@ void CAIWatchTowers::ResetCallback()
 uint32_t CAIWatchTowers::Allocate(uint32_t a, uint32_t b, uint32_t c)
 {
     const uint32_t index = AllocateIndex();
-    FUN_00517FD0_SetEntry(EntryAt(this, index), a, b, c);
+    SetEntry(EntryAt(this, index), a, b, c);
     return index;
 }
 
-/* 0x5181F0 (ret 4): slot 5. Releases the entry when the index is in use and the entry is not free. */
+/* 0x5181F0 (ret 4): slot 5. Releases the entry when the index is in use and the entry is not free.
+   Not reproduced: the original's eax on return (the InUse result, 0 or 1, from the test in Release); the slot is void here. */
 void CAIWatchTowers::Remove(uint32_t index)
 {
     if (!InUse(index))
         return;
     if (*reinterpret_cast<const int32_t *>(EntryAt(this, index)) == -1)
         return;
-    FUN_00518120_Release(this, index);
+    Release(index);
+}
+
+/* 0x517FF0 (thiscall: ecx = the entry; ret 0): the first dword of the entry becomes -1 (free). The original writes this one
+   dword only; Init passes entry 0, so only that entry is marked. */
+void CAIWatchTowers::ResetEntry(void *entry)
+{
+    *reinterpret_cast<int32_t *>(entry) = -1;
+}
+
+/* 0x517FD0 (thiscall: ecx = the entry; three stack arguments; ret 0xC): word 0 = a + (b << 16), word 4 = c << 24 (unsigned). */
+void CAIWatchTowers::SetEntry(void *entry, uint32_t a, uint32_t b, uint32_t c)
+{
+    uint32_t *words = reinterpret_cast<uint32_t *>(entry);
+    words[0] = a + (b << 16);
+    words[1] = c << 24;
+}
+
+/* 0x518120 (thiscall, one stack argument; ret 4): when index is in use (InUse, 0x518150), the entry is reset and used goes
+   down by one. eax is the InUse result on both paths, so the function returns it. */
+bool CAIWatchTowers::Release(uint32_t index)
+{
+    const bool inUse = InUse(index);
+    if (inUse) {
+        ResetEntry(EntryAt(this, index));
+        this->used -= 1;
+    }
+    return inUse;
 }
 
 /* 0x518220 (ret 0): slot 6, the time-sliced tick. The counter goes down by used; while it is below zero, it goes up by 15,
@@ -207,6 +230,28 @@ uint32_t CC_THISCALL S4R_CAIWatchTowers_AllocateIndex(CAIWatchTowers *self)
     const uint32_t index = self->AllocateIndex();
     S4R_NO_TAIL_JUMP();
     return index;
+}
+
+/* 0x517FF0: thunk to CAIWatchTowers::ResetEntry (thiscall, ecx = the entry) */
+void CC_THISCALL S4R_CAIWatchTowers_ResetEntry(void *entry)
+{
+    CAIWatchTowers::ResetEntry(entry);
+    S4R_NO_TAIL_JUMP();   /* keeps the ret 0 here (no tail jump) */
+}
+
+/* 0x517FD0: thunk to CAIWatchTowers::SetEntry (thiscall, ecx = the entry, three arguments; ret 0xC) */
+void CC_THISCALL S4R_CAIWatchTowers_SetEntry(void *entry, uint32_t a, uint32_t b, uint32_t c)
+{
+    CAIWatchTowers::SetEntry(entry, a, b, c);
+    S4R_NO_TAIL_JUMP();   /* keeps the ret 0xC here (no tail jump) */
+}
+
+/* 0x518120: thunk to CAIWatchTowers::Release */
+bool CC_THISCALL S4R_CAIWatchTowers_Release(CAIWatchTowers *self, uint32_t index)
+{
+    const bool released = self->Release(index);
+    S4R_NO_TAIL_JUMP();
+    return released;
 }
 
 /* 0x518150: thunk to CAIWatchTowers::InUse */

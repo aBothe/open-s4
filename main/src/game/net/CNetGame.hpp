@@ -36,6 +36,9 @@ public:
     void       *DeletingDestructor(uint8_t flags);
     /* 0x57c980 (thiscall, ret 4): sends the event to the session (the name is not known; CStateGame_Run calls it for the game's messages) */
     void        Send(engine::CEvn_Event *ev) { ((void (CC_THISCALL *)(CNetGame *, engine::CEvn_Event *))0x0057C980)(this, ev); }
+    /* 0x57CC60 (thiscall, no arguments; ret 0): called after a save when the session exists: when the host (+8) is set, the
+       host's 0x57BF60 (ret 4, not rebuilt) gets the dword at 0xA31BE0 */
+    void        NetSaveDone();
 };
 static_assert(sizeof(CNetGame) == 0x18, "CNetGame: game_new(0x18) in the callers");
 static_assert(offsetof(CNetGame, host) == 0x08, "CNetGame::host");
@@ -50,6 +53,7 @@ void CC_THISCALL S4R_CNetGame_SendTo(game::net::CNetGame *self, engine::CEvn_Eve
 void *CC_THISCALL S4R_CNetGame_ctor(game::net::CNetGame *self, bool flag);
 /* 0x57C6F0: the scalar deleting destructor (see CNetGame::DeletingDestructor) */
 void *CC_THISCALL S4R_CNetGame_DeletingDestructor(game::net::CNetGame *self, uint8_t flags);
+void CC_THISCALL S4R_CNetGame_NetSaveDone(game::net::CNetGame *self); /* 0x57CC60 (ret 0) */
 
 /* 0x57C730 NetGame::Start (ret 0x10), rebuilt in CNetGame.cpp; the helpers it still calls are original, see there */
 bool CC_THISCALL S4R_CNetGame_Start(game::net::CNetGame *self, bool localCreator, int a2, int a3, const char *iniName);

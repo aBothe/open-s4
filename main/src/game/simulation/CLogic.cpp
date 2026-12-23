@@ -28,6 +28,7 @@
 #include "game/states/CStateGame.hpp"
 #include "game/objects/ObjectKind.hpp"
 #include "game/simulation/CObjectList.hpp"
+#include "game/simulation/FlyingEntityBuckets.hpp"
 #include "game/simulation/CMapObjectMgr.hpp"
 #include "CInputProcessor.hpp"
 #include "game/simulation/CDecoObjects.hpp"
@@ -316,11 +317,11 @@ void CLogic::DtorBody()
     ((void (CC_THISCALL *)(void *))0x0040E100)(&game::simulation::CDecoObjects::Instance());
     ((void (CC_THISCALL *)(void *))0x0041B1C0)(game::simulation::CPileManager::Instance());
     game::buildings::CBuildingLists::Instance().Clear(); /* 0x423EA0 */
-    ((void (CC_THISCALL *)(void *))0x00454AF0)(&game::simulation::CSettlers::Instance());
+    game::simulation::CSettlers::Instance().ClearGrids(); /* 0x454AF0 */
     ((void (CC_THISCALL *)(void *))0x0046BCD0)((void *)0x00731EF8);
     ((void (CC_THISCALL *)(void *))0x0049FE50)(&game::ecosector::CEcoSectorManager::Instance());
     ((void (CC_THISCALL *)(void *))0x004B8D20)(&game::statistics::CStatistic::Instance());
-    ((void (CC_THISCALL *)(void *))0x0046EDE0)((void *)0x00732BC0);
+    GAME_VAR(FlyingEntityBuckets, 0x00732BC0).ClearBuckets(); /* 0x46EDE0 */
     void *a = *(void **)((char *)this + 0x20);
     if (a) {
         ((void (CC_THISCALL *)(void *))VFUNC(a, 2))(a);

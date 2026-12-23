@@ -283,20 +283,20 @@ void CBuildingSiteRole::Slot6(game::simulation::ObjectBase *obj)
         manager, 5u, obj->Player(), static_cast<uint32_t>(obj->id), 0u);
 }
 
-/* 0x42C6D0 (thiscall, no arguments; ret 0): virtual slot 9. The helper 0x42AC60 (no arguments) gives a count n; if n is
-   positive, the flag1B8 toggle decides the group: when it is 1, it is cleared and 0x42CDE0, 0x42CE10, 0x42CEA0 and 0x42CE40
-   run with n; otherwise it is set to 1 and 0x42CAE0, 0x42CBA0, 0x42CCF0 and 0x42CC60 run with n. The helpers are not
-   rebuilt; they are called by address. */
+/* 0x42C6D0 (thiscall, no arguments; ret 0): virtual slot 9. OwnerCellRecordWord (0x42AC60, no arguments) gives a count n; if n is
+   positive, the flag1B8 toggle decides the group: when it is 1, it is cleared and ReleaseFlaggedSector, ReleaseSectorByFlagC,
+   ReleaseSectorByFlag9 and 0x42CE40 run with n; otherwise it is set to 1 and 0x42CAE0, 0x42CBA0, 0x42CCF0 and 0x42CC60 run with
+   n. The last four helpers are not rebuilt; they are called by address. */
 void CBuildingSiteRole::Slot9()
 {
-    const int32_t n = ((int32_t (CC_THISCALL *)(void *))0x0042AC60)(this);
+    const int32_t n = static_cast<int32_t>(OwnerCellRecordWord());
     if (n <= 0)
         return;
     if (flag1B8 == 1) {
         flag1B8 = 0;
-        ((void (CC_THISCALL *)(void *, int32_t))0x0042CDE0)(this, n);
-        ((void (CC_THISCALL *)(void *, int32_t))0x0042CE10)(this, n);
-        ((void (CC_THISCALL *)(void *, int32_t))0x0042CEA0)(this, n);
+        ReleaseFlaggedSector(static_cast<uint32_t>(n));
+        ReleaseSectorByFlagC(static_cast<uint32_t>(n));
+        ReleaseSectorByFlag9(static_cast<uint32_t>(n));
         ((void (CC_THISCALL *)(void *, int32_t))0x0042CE40)(this, n);
     } else {
         flag1B8 = 1;
@@ -325,7 +325,7 @@ void CBuildingSiteRole::Slot8()
         obj->RemoveFlag(ObjectFlags::Bit12);
 
         uint32_t rec[6] = {0x005C2524u, 7u, 0u, static_cast<uint32_t>(ownerId), 0u, 0u};
-        ((void (CC_THISCALL *)(void *, void *))0x0042C9E0)(this, rec);
+        ReleaseOwnerCellSectors();
         void *list = reinterpret_cast<uint8_t *>(obj) + 0x5C;
         static_cast<game::simulation::ObjectIdList *>(list)->NotifyEach(static_cast<uint32_t>(reinterpret_cast<uintptr_t>(rec)));
         ((void (CC_THISCALL *)(void *))0x0047A1D0)(list);
@@ -350,7 +350,8 @@ void CBuildingSiteRole::Slot8()
 }
 
 /* 0x42C560 (thiscall, no arguments; ret 0; returns true in al): virtual slot 11, the crush of the building. Traces
-   "CrushBuilding for building %u " and sends the record {vptr 0x5C2524, 9, 0, ownerId, 0, 0} to 0x42C9E0 (on this). The object is
+   "CrushBuilding for building %u " and runs ReleaseOwnerCellSectors (0x42C9E0; the record the original pushed for it, {vptr
+   0x5C2524, 9, 0, ownerId, 0, 0}, is never read, so it is not built). The object is
    the table entry of ownerId; its position (+0x18: x in the low word, y in the high word, signed) and its player (high nibble of
    +0x20) are read. When the mode byte 0x18C is 2: for each of the 31 x 31 cells of the site's grid record (1025 bytes, at
    0x6E7E4E + 1025 * slot, slot = gridSlot + 30 * player; the cell at 32 * xi + yi) that is not zero, the flag 0x10 of the map
@@ -362,8 +363,7 @@ void CBuildingSiteRole::Slot8()
 bool CBuildingSiteRole::CrushBuilding()
 {
     S4R_Trace("CrushBuilding for building %u ", static_cast<unsigned>(ownerId));
-    uint32_t rec[6] = {0x005C2524u, 9u, 0u, static_cast<uint32_t>(ownerId), 0u, 0u};
-    ((void (CC_THISCALL *)(void *, void *))0x0042C9E0)(this, rec);
+    ReleaseOwnerCellSectors();
 
     game::simulation::ObjectBase *obj = CObjectList::Instance()[ownerId];
     const uint32_t pos = static_cast<uint32_t>(static_cast<int>(obj->pos));
@@ -882,6 +882,47 @@ void game::roles::buildings::CBuildingSiteRole::ReleaseSectorByFlag9(uint32_t se
 CC_THISCALL void S4R_CBuildingSiteRole_ReleaseSectorByFlag9(game::roles::buildings::CBuildingSiteRole *self, uint32_t sectorId)
 {
     self->ReleaseSectorByFlag9(sectorId);
+    /* not a tail call: a jump at the end would hide this slot's ret from tools/checkrets.py */
+    S4R_NO_TAIL_JUMP();
+}
+
+/* 0x42CE10 (thiscall, one stack argument: the sector id; ret 4; not virtual): when flag1BC is set, it is cleared, the byte at +0x1D
+   of the sector record (table 0x7798A4, by id) is decremented, and ReleaseSectorIfIdle runs on the same object. */
+void game::roles::buildings::CBuildingSiteRole::ReleaseSectorByFlagC(uint32_t sectorId)
+{
+    if (flag1BC == 0)
+        return;
+    flag1BC = 0;
+    uint8_t *record = reinterpret_cast<uint8_t *>(game::ecosector::CEcoSectorManager::Instance().slots[sectorId]);
+    record[0x1D] = static_cast<uint8_t>(record[0x1D] - 1);
+    ReleaseSectorIfIdle(sectorId);
+}
+
+CC_THISCALL void S4R_CBuildingSiteRole_ReleaseSectorByFlagC(game::roles::buildings::CBuildingSiteRole *self, uint32_t sectorId)
+{
+    self->ReleaseSectorByFlagC(sectorId);
+    /* not a tail call: a jump at the end would hide this slot's ret from tools/checkrets.py */
+    S4R_NO_TAIL_JUMP();
+}
+
+/* 0x42C9E0 (thiscall, one stack argument that the original never reads; ret 4; not virtual). n is OwnerCellRecordWord (0x42AC60).
+   When n is positive: ReleaseFlaggedSector, ReleaseSectorByFlagC and ReleaseSectorByFlag9 run with n, then 0x42CE40 (not rebuilt)
+   runs with n as a thiscall. The callers of the original push a record that is not read; the callers here pass none. */
+void game::roles::buildings::CBuildingSiteRole::ReleaseOwnerCellSectors()
+{
+    const int32_t n = static_cast<int32_t>(OwnerCellRecordWord());
+    if (n <= 0)
+        return;
+    ReleaseFlaggedSector(static_cast<uint32_t>(n));
+    ReleaseSectorByFlagC(static_cast<uint32_t>(n));
+    ReleaseSectorByFlag9(static_cast<uint32_t>(n));
+    ((void (CC_THISCALL *)(void *, int32_t))0x0042CE40)(this, n);
+}
+
+CC_THISCALL void S4R_CBuildingSiteRole_ReleaseOwnerCellSectors(game::roles::buildings::CBuildingSiteRole *self, const void *record)
+{
+    (void)record;
+    self->ReleaseOwnerCellSectors();
     /* not a tail call: a jump at the end would hide this slot's ret from tools/checkrets.py */
     S4R_NO_TAIL_JUMP();
 }

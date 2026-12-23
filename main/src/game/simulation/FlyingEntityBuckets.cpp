@@ -74,7 +74,22 @@ void FlyingEntityBuckets::RemoveCounted(uint32_t id)
     Remove(owner, sub, id);
 }
 
+/* 0x46EDE0 (thiscall, no arguments; ret 0): the heads and the counts of the 18 buckets are set to zero (the dword at +0 is
+   not written). */
+void FlyingEntityBuckets::ClearBuckets()
+{
+    __builtin_memset(heads, 0, sizeof(heads));
+    __builtin_memset(counts, 0, sizeof(counts));
 }
+
+}
+}
+
+/* hook entry: 0x46EDE0 (see FlyingEntityBuckets::ClearBuckets) */
+void CC_THISCALL S4R_FlyingEntityBuckets_ClearBuckets(game::simulation::FlyingEntityBuckets *self)
+{
+    self->ClearBuckets();
+    S4R_NO_TAIL_JUMP();
 }
 
 /* hook entry: 0x46F440 (see FlyingEntityBuckets::Remove) */

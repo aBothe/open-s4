@@ -76,6 +76,10 @@ public:
        queue. Other states: nothing. */
     void LogicStep(game::simulation::ObjectBase *settler);
 
+    /* 0x44D530 (thiscall, one argument: the settler; ret 4): the state becomes 0x11, the settler registers for the logic
+       update with 1. Called by LogicStep (state 13). */
+    void EnterWaitState(game::simulation::ObjectBase *settler);
+
     /* 0x44D200 (virtual slot 14; thiscall, two arguments: the settler, the event; ret 8): the goal event handler. Sets field +0x50 to
        0xC1, then by the event type: 7 (the goal of the settler's kind, the flags, the AI call), 17 (the target position, through the
        CEventHelper::Take and the goal of kind), 24 (the target object's goal and the removal from the selection), 25 (the entity's
@@ -150,6 +154,7 @@ void CC_THISCALL S4R_CGeologistRole_ReleaseStep(game::roles::settlers::CGeologis
 void CC_THISCALL S4R_CGeologistRole_Dump(game::roles::settlers::CGeologistRole *self, void *stream); /* 0x44CBD0, ret 4 */
 void CC_THISCALL S4R_CGeologistRole_WorkStep(game::roles::settlers::CGeologistRole *self, game::simulation::ObjectBase *settler); /* 0x44CE40, ret 4 */
 void CC_THISCALL S4R_CGeologistRole_LogicStep(game::roles::settlers::CGeologistRole *self, game::simulation::ObjectBase *settler); /* 0x44CF40, ret 4 */
+void CC_THISCALL S4R_CGeologistRole_EnterWaitState(game::roles::settlers::CGeologistRole *self, game::simulation::ObjectBase *settler); /* 0x44D530, ret 4 */
 void CC_THISCALL S4R_CGeologistRole_HandleEvent(game::roles::settlers::CGeologistRole *self, game::simulation::ObjectBase *settler, game::roles::RoleEvent *ev); /* 0x44D200, ret 8 */
 
 #endif

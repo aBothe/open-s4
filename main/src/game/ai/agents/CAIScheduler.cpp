@@ -12,7 +12,7 @@
  *   ScalarDtor (slot 0, 0x5031D0, thiscall): the deleting destructor; it calls DtorBody.
  *   DtorBody (0x5031F0): stores the scheduler vtable 0x5F59A8, calls ClearChildren (0x503350), which detaches every child (Detach),
  *   then runs the agent body (0x5030F0). The original SEH frame of the body is not modelled.
- *   Still original: the constructor 0x5031B0 (calls the agent constructor 0x5030A0, then stores 0x5F59A8) and Init 0x503240 (ret 0x10).
+ *   Construct (0x5031B0) calls the agent constructor 0x5030A0 (rebuilt: CAIAgent::Construct), then stores 0x5F59A8, and Init (0x503240, ret 0x10).
  */
 
 /*
@@ -102,6 +102,30 @@ void CAIScheduler::ClearChildren()
         Detach(head);
 }
 
+/* 0x5031B0 (thiscall, no arguments; ret 0; returns this): the constructor. The agent constructor (0x5030A0, rebuilt as
+   CAIAgent::Construct) runs with the name "Scheduler" first; then the vtable 0x5F59A8, count 0 and head null. */
+CAIScheduler *CAIScheduler::Construct()
+{
+    CAIAgent::Construct("Scheduler");
+    *reinterpret_cast<uint32_t *>(this) = 0x005F59A8;
+    this->count = 0;
+    this->head = nullptr;
+    return this;
+}
+
+/* 0x503240 (thiscall, a node and three arguments; ret 0x10): the node leaves the list of its parent (Detach on the parent, when
+   it has one); then key1 = 0, reserved08[0] = a, reserved08[1] = b, key2 = c, and the node is inserted into this list. */
+void CAIScheduler::Init(CAIAgent *node, uint32_t a, uint32_t b, uint32_t c)
+{
+    if (node->parent != nullptr)
+        node->parent->Detach(node);
+    node->key1 = 0;
+    node->reserved08[0] = a;
+    node->reserved08[1] = b;
+    node->key2 = c;
+    InsertSorted(node);
+}
+
 /* 0x5031F0 (ret 0): the scheduler body. Stores the scheduler vtable, clears the children, then runs the agent body.
    The original SEH frame (fs:[0]) around this body is not modelled: nothing in this path throws. */
 void CAIScheduler::DtorBody()
@@ -175,6 +199,17 @@ void CC_THISCALL S4R_CAIScheduler_InsertSorted(CAIScheduler *self, CAIAgent *nod
 void CC_THISCALL S4R_CAIScheduler_SetKey(CAIScheduler *self, CAIAgent *node, uint32_t key) { self->SetKey(node, key); }
 void CC_THISCALL S4R_CAIScheduler_ClearChildren(CAIScheduler *self) { self->ClearChildren(); }
 void CC_THISCALL S4R_CAIScheduler_DtorBody(CAIScheduler *self) { self->DtorBody(); }
+CAIScheduler *CC_THISCALL S4R_CAIScheduler_Construct(CAIScheduler *self) {
+    CAIScheduler *r = self->Construct();
+    /* not a tail call: a jump at the end would hide this slot's ret 0 from tools/checkrets.py */
+    __asm__ __volatile__("" ::: "memory");
+    return r;
+}
+void CC_THISCALL S4R_CAIScheduler_Init(CAIScheduler *self, CAIAgent *node, uint32_t a, uint32_t b, uint32_t c) {
+    self->Init(node, a, b, c);
+    /* not a tail call: a jump at the end would hide this slot's ret 0x10 from tools/checkrets.py */
+    __asm__ __volatile__("" ::: "memory");
+}
 uint32_t CC_THISCALL S4R_CAIScheduler_Tick(CAIScheduler *self, uint32_t now, uint32_t budget) {
     uint32_t r = self->Tick(now, budget);
     /* not a tail call: a jump at the end would hide this slot's ret 8 from tools/checkrets.py */

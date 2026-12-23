@@ -23,6 +23,11 @@ struct CSupplyKindTable {
     /* 0x48E5B0 (cdecl, one argument; ret 0): the node of the tree under node whose left child is the nil sentinel (the
        leftmost node; node itself when its left child is nil) */
     static SupplyKindTableNode *Leftmost(SupplyKindTableNode *node);
+
+    /* 0x48E240 (thiscall, the iterator's address in ecx; ret 0; no this): the in-order successor of *it */
+    static void IncrementNode(SupplyKindTableNode **it);
+    /* 0x48EB20 (thiscall, the iterator's address in ecx; ret 0; no this): the in-order predecessor of *it */
+    static void DecrementNode(SupplyKindTableNode **it);
 };
 
 static_assert(sizeof(CSupplyKindTable) == 0x10, "CSupplyKindTable is 0x10 bytes");
@@ -35,5 +40,8 @@ game::ecosector::supply::SupplyInsertResult<game::ecosector::supply::SupplyKindT
     const game::ecosector::supply::SupplyKindTableEntry *entry);                                                     /* 0x48C8C0 */
 game::ecosector::supply::CSupplyKindMap *CC_THISCALL S4R_CSupplyKindTable_At(game::ecosector::supply::CSupplyKindTable *self, const int *kind); /* 0x48C370 */
 game::ecosector::supply::SupplyKindTableNode *CC_CDECL S4R_CSupplyKindTable_Leftmost(game::ecosector::supply::SupplyKindTableNode *node); /* 0x48E5B0 */
+
+void CC_FASTCALL S4R_CSupplyKindTable_IncrementNode(game::ecosector::supply::SupplyKindTableNode **it); /* 0x48E240 */
+void CC_FASTCALL S4R_CSupplyKindTable_DecrementNode(game::ecosector::supply::SupplyKindTableNode **it); /* 0x48EB20 */
 
 #endif

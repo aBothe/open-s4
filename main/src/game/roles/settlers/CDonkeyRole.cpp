@@ -142,6 +142,26 @@ void CDonkeyRole::Assign(game::simulation::ObjectBase *settler)
     field40 = 0;
 }
 
+/* 0x449110 (thiscall, two arguments: the position, the flags; ret 8). Does nothing when the position or targetId is zero. The
+   target is the object of targetId when it is of kind 1, else none. The walk goes to the position (MovingEntity::WalkTo with
+   the flags), then the role's state (byte +4) becomes 6, the target's action (byte +0x46) becomes Walk (5), and the role's
+   slot 4 (BaseStep) runs with the target. As in SetTargetPos, the target is not tested again: a none target gets the walk
+   and the action write at a null address (a crash, kept). */
+void CDonkeyRole::StartWalk(int pos, int flags)
+{
+    if (pos == 0 || targetId == 0) {
+        return;
+    }
+    game::simulation::ObjectBase *target = game::simulation::CObjectList::Instance()[targetId];
+    if (target != nullptr && target->kind != game::simulation::ObjectKind::Settler) {
+        target = nullptr;
+    }
+    reinterpret_cast<game::simulation::MovingEntity *>(target)->WalkTo(pos, flags);
+    state = 6;
+    reinterpret_cast<game::simulation::MovingEntity *>(target)->action = game::EntityAction::Walk;
+    BaseStep(target);
+}
+
 /* 0x449050 (thiscall, one argument: a position; ret 4). Does nothing while the word at +0x4C is zero. The target is the
    object of targetId when it is of kind 1, else none; the position is stored at +0x18; while the byte at +0x2F is set the
    target walks to the position (MovingEntity::WalkTo, flags 0) and runs BaseStepBody on it. A target of none with the
@@ -300,7 +320,7 @@ void CDonkeyRole::LogicUpdate(game::simulation::ObjectBase *settler)
         uint32_t delta = (static_cast<uint32_t>(static_cast<int32_t>(stepY)) << 16)
                        + static_cast<uint32_t>(static_cast<int32_t>(stepX));
         targetPos = targetPos.Plus(delta);
-        ((void (CC_THISCALL *)(void *, int, int))0x00449110)(this, (int)targetPos, 0);
+        StartWalk((int)targetPos, 0);
         byte2F = 1;
         return;
     }
@@ -325,13 +345,13 @@ void CDonkeyRole::LogicUpdate(game::simulation::ObjectBase *settler)
                 obj = NULL;
             /* the original reads the word at +0x4C of the object without a test (a null object reads address 0x4C) */
             int pos = *reinterpret_cast<int *>(reinterpret_cast<uint8_t *>(obj) + 0x4C);
-            ((void (CC_THISCALL *)(void *, int, int))0x00449110)(this, pos, 0);
+            StartWalk(pos, 0);
             return;
         }
         if (word4A == 0)
             return;
         game::simulation::ObjectBase *obj = game::simulation::CObjectList::Instance()[word4A];
-        ((void (CC_THISCALL *)(void *, int, int))0x00449110)(this, static_cast<int>(obj->pos), 0x1000);
+        StartWalk(static_cast<int>(obj->pos), 0x1000);
         return;
     }
 
@@ -347,7 +367,7 @@ void CDonkeyRole::LogicUpdate(game::simulation::ObjectBase *settler)
         void *mgr = *reinterpret_cast<void **>(reinterpret_cast<uint8_t *>(obj) + 0x58);
         ((void (CC_THISCALL *)(void *, uint32_t, int, unsigned))0x0043CFC0)(mgr, targetId, 2, b68);
         int pos = *reinterpret_cast<int *>(reinterpret_cast<uint8_t *>(obj) + 0x4C);
-        ((void (CC_THISCALL *)(void *, int, int))0x00449110)(this, pos, 0);
+        StartWalk(pos, 0);
         if (!HasTableEntry())
             return;
         if (entries[1].byte08 != 0)
@@ -571,6 +591,12 @@ CC_THISCALL void S4R_CDonkeyRole_SetTargetPos(game::roles::settlers::CDonkeyRole
 {
     self->SetTargetPos(pos);
     S4R_NO_TAIL_JUMP();   /* keeps the ret 4 of this function */
+}
+
+CC_THISCALL void S4R_CDonkeyRole_StartWalk(game::roles::settlers::CDonkeyRole *self, int pos, int flags)
+{
+    self->StartWalk(pos, flags);
+    S4R_NO_TAIL_JUMP();   /* keeps the ret 8 of this function */
 }
 
 game::roles::settlers::CDonkeyRole *CC_THISCALL S4R_CDonkeyRole_DeletingDestructor(game::roles::settlers::CDonkeyRole *self, uint32_t flags)

@@ -161,7 +161,6 @@ static_assert(offsetof(S4R_EcoSectorCtorLayout, v3A8) == 0x3A8, "CEcoSector layo
 static_assert(offsetof(S4R_EcoSectorCtorLayout, zero3B8) == 0x3B8, "CEcoSector layout");
 
 /* the helpers at their original addresses (see the boundary in the header comment) */
-#define ORIG_476FA0_VecSize    ((uint32_t (CC_THISCALL *)(void *))0x00476FA0)
 #define ORIG_476FD0_VecInsert  ((void (CC_THISCALL *)(void *, uint32_t, uint32_t, const void *))0x00476FD0)
 #define ORIG_4775A0_VecErase   ((void (CC_THISCALL *)(void *, uint32_t, uint32_t))0x004775A0)
 #define ORIG_423B60_ByteInsert ((uint32_t (CC_THISCALL *)(void *, uint32_t, uint32_t, const void *))0x00423B60)
@@ -319,7 +318,7 @@ void *CC_THISCALL S4R_CEcoSector_Ctor(void *self, uint8_t kindByte, uint32_t fla
             size = (uint32_t)((int32_t)(end - begin) / 48);  /* 0x497843..0x49785C: the magic multiply, /48 */
         if (size < 43) {
             ORIG_476FD0_VecInsert(&s->v188, end, 43 - size, &elem);   /* 0x49788F */
-        } else if (ORIG_476FA0_VecSize(&s->v188) > 43) {               /* 0x497898..0x4978A0 */
+        } else if (static_cast<int32_t>(size) > 43) {                /* 0x497898..0x4978A0: the signed count of 0x476FA0 (EcoVector::Count48), the vector unchanged */
             ORIG_4775A0_VecErase(&s->v188, begin + 43 * 48, end);     /* 0x4978B2: erase(begin+0x810, end) */
         }
     }

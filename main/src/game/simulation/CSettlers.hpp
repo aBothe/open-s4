@@ -32,6 +32,11 @@ public:
     /* 0x455720 (thiscall, two arguments: a and b; ret 8): the dword of the first table at row a, column b (67 * a + b) */
     uint32_t Lookup(uint32_t a, uint32_t b) const { return grids[0][67 * a + b]; }
 
+    /* 0x454AF0 (thiscall, no arguments; ret 0): zeroes the three grids (they lie back to back, so the three zeroings of the
+       original are one memset), then calls virtual slot 5 (+0x14) of the CHJBMgr object at the global 0x629BCC with that object
+       as ecx. */
+    void ClearGrids();
+
     /* 0x4551D0 (thiscall, five stack arguments: x, y, the player, the kind, the count; ret 0x14; returns the settler's id, or 0
        when the settler count has reached 0x7FFF): adds a settler of the kind at (x, y) for the player. The cell's owner (the low
        nibble of its tile record) decides whether a kind-1 settler gets a flee role object (CFleeRole::Construct, 0x2C bytes) or the
@@ -74,5 +79,6 @@ uint32_t CC_THISCALL S4R_CSettlers_AddSettler(game::simulation::CSettlers *self,
 void CC_THISCALL S4R_CSettlers_CountSettler(game::simulation::CSettlers *self, int player, int kind);
 void CC_THISCALL S4R_CSettlers_PlaceSettler(game::simulation::CSettlers *self, void *settler);
 void *CC_STDCALL S4R_CSettlers_CreateRole(int player, int index);
+void CC_THISCALL S4R_CSettlers_ClearGrids(game::simulation::CSettlers *self); /* 0x454AF0 (ret 0) */
 
 #endif

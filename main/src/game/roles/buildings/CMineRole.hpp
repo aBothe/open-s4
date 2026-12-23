@@ -88,6 +88,10 @@ public:
        is the base's active (+0x04) and flag05 (+0x05). See the .cpp */
     void StartObjectTask(game::simulation::ObjectBase *object);
 
+    /* 0x435EE0 (thiscall, one stack argument that the original never reads; ret 4; not virtual): the average of the fifteen signed
+       bytes of table1A8, the sum divided by 15 (signed division, truncated toward zero, as the listing's magic multiply does). */
+    int32_t AverageTable1A8();
+
     /* 0x435560 (thiscall, one argument: the key; ret 4): virtual slot 14. Returns the id of the listed object (or the word at
        +0x17E) whose slot 15 gives the key; 0 when none does. See the .cpp */
     uint32_t FindIdForKey(int32_t key);
@@ -116,7 +120,7 @@ public:
     uint16_t *ids2Begin;      /* +0x19C: the second list of object ids (uint16 each), begin; freed by the destructor body */
     uint16_t *ids2End;        /* +0x1A0: the end of the second list */
     uint16_t *ids2StorageEnd; /* +0x1A4: the storage end of the second list */
-    uint8_t  table1A8[0x1B8 - 0x1A8]; /* +0x1A8: a 15-byte table read by 0x435EE0 (not rebuilt); its first 15 bytes are cleared by slot 6 */
+    uint8_t  table1A8[0x1B8 - 0x1A8]; /* +0x1A8: a 15-byte table read by AverageTable1A8 (0x435EE0, rebuilt); its first 15 bytes are cleared by slot 6 */
     int32_t  counter1B8;      /* +0x1B8: counts the steps in which the table's average is not positive (slot 3) */
 };
 
@@ -155,6 +159,7 @@ int CC_THISCALL S4R_CMineRole_ReturnZero(game::roles::buildings::CMineRole *self
 void CC_THISCALL S4R_CMineRole_EnsureOwnerTask(game::roles::buildings::CMineRole *self, int unused);
 void CC_THISCALL S4R_CMineRole_StepAndDraw(game::roles::buildings::CMineRole *self, game::simulation::CBuilding *building, game::simulation::DrawRecord *record); /* 0x435430 */
 void CC_THISCALL S4R_CMineRole_StartObjectTask(game::roles::buildings::CMineRole *self, game::simulation::ObjectBase *object); /* 0x4352E0 */
+int32_t CC_THISCALL S4R_CMineRole_AverageTable1A8(game::roles::buildings::CMineRole *self, const void *unused); /* 0x435EE0 (ret 4) */
 void CC_THISCALL S4R_CMineRole_Slot6(game::roles::buildings::CMineRole *self, game::simulation::ObjectBase *obj); /* 0x434FC0 */
 void CC_THISCALL S4R_CMineRole_Slot22(game::roles::buildings::CMineRole *self, game::simulation::ObjectBase *object, int32_t flag); /* 0x435CA0 */
 uint32_t CC_THISCALL S4R_CMineRole_FindIdForKey(game::roles::buildings::CMineRole *self, int32_t key); /* 0x435560 */

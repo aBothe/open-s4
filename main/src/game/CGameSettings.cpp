@@ -76,7 +76,7 @@ typedef void *(CC_THISCALL *SaveDataProc)(void *);
     ((int (CC_THISCALL *)(void *, int, int, int, int, int))VFUNC(g_pMapChecksum, 0))(g_pMapChecksum, a, b, c, d, e)
 #define FUN_004ceda0_AIPlayerName ((msvc6::MsvcWString * (CC_CDECL *)(msvc6::MsvcWString *, int))0x004CEDA0) /* returns std::wstring */
 #define FUN_004f3230_TextIdByName ((int (CC_CDECL *)(const char *))0x004F3230)               /* -1: none */
-#define FUN_004f02c0_GameType     ((void (CC_THISCALL *)(CGameSettings *, int))0x004F02C0)
+#define GAMETYPE_AENEAS_W         ((const wchar_t *)0x0065D4E4) /* L"Aeneas" */
 #define g_gameTypeDefault         GAME_VAR(int, 0x00A31B30)
 /* texts of the briefing of a loaded savegame (cleared) */
 #define g_saveText0 (*(msvc6::MsvcString *)0x007B43DC)
@@ -233,6 +233,31 @@ msvc6::MsvcString *CGameSettings::GetMapTitle(msvc6::MsvcString *out) const
 {
     S4R_FileTitle(out, &m_mapFile);
     return out;
+}
+
+/* 0x4F02C0 (thiscall, one stack argument: `human`, read as a byte; ret 4; no result). The map checksum test (the object
+ * at g_pMapChecksum, slot 1, with the name of the map file, m_mapChecksum and m_mapFileSize) gives a result:
+ *   1: m_308 and the free slots 0 and 1 (m_362, random races m_36b) are set; without a human player, the types of players
+ *      0 and 1 become 1;
+ *   2: the name of player 1 becomes "Aeneas" (the literal at 0x65D4E4);
+ *   other values: nothing. The original has no EH frame (no fs:[0]); its string code is the library's assign. */
+void CGameSettings::ApplyMapCheckResult(int human)
+{
+    const int result = ((int(CC_THISCALL *)(void *, const char *, int, int))VFUNC(g_pMapChecksum, 1))(
+        g_pMapChecksum, m_mapFile.CStr(), m_mapChecksum, m_mapFileSize);
+    if (result == 1) {
+        m_308 = 1;
+        m_362[0] = 1;
+        m_362[1] = 1;
+        m_36b[0] = 1;
+        m_36b[1] = 1;
+        if (!(uint8_t)human) {
+            m_playerType[0] = 1;
+            m_playerType[1] = 1;
+        }
+    } else if (result == 2) {
+        m_playerName[1].Assign(GAMETYPE_AENEAS_W);
+    }
 }
 
 /* 0x4EFF60: only while m_4ac is set */
@@ -639,7 +664,7 @@ bool CGameSettings::LoadMap(msvc6::MsvcString name, int human, int arg2c, int pr
     m_311         = 0;
     m_4a4         = 1;
     m_mapChecksum = MapChecksum(m_mapId, m_playerCount, m_mapSize, mapType, flags);
-    FUN_004f02c0_GameType(this, human);
+    ApplyMapCheckResult(human);
     if ((uint8_t)twoPlayers && !(uint8_t)notTwo) {
         m_318 = 0;
         m_317 = 0;
@@ -730,6 +755,12 @@ uint8_t CC_THISCALL S4R_CGameSettings_Get4A7(CGameSettings *self)
     /* not a tail call: a jump at the end would hide this slot's ret from tools/checkrets.py */
     S4R_NO_TAIL_JUMP();
     return r;
+}
+/* 0x4F02C0: thunk to CGameSettings::ApplyMapCheckResult (thiscall, one stack argument; ret 4) */
+void CC_THISCALL S4R_CGameSettings_ApplyMapCheckResult(CGameSettings *self, int human)
+{
+    self->ApplyMapCheckResult(human);
+    S4R_NO_TAIL_JUMP();
 }
 }
 

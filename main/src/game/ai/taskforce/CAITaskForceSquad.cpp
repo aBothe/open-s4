@@ -6,7 +6,7 @@
  *   member's kind goes down when the member was removed; slot 7 (0x516630): ClearChildren, then the four counters are 0.
  *   slot 5 (0x516530): AddChild, then the counter of the member's kind goes up when it was linked. Slot 8 (0x516650, Assign)
  *   and slot 10 (0x5167F0, StepState) are rebuilt too, and the state function 0x516260 (RunSubState) that StepState calls.
- *   The test 0x5086A0, the member value 0x508960 and the other functions of the state machine are not rebuilt: they are
+ *   The test 0x5086A0 and the other functions of the state machine are not rebuilt: they are
  *   called at their addresses.
  *   The vtable is 0x5F7810. The tick is 0x5179D0 (owner not confirmed): byte35 not 2 calls RunSubState and returns; byte35 2 routes (0x516080) unless the state is 6, then SetState(6) and byte34 = 0xFA.
  *   ScalarDtor (0x5164C0, vtable 0x5F7810 slot 2) runs the shared body (0x50CB70).
@@ -80,7 +80,6 @@ void CAITaskForceSquad::ClearMembers()
 }
 
 /* the original functions that the squad's state machine calls at their addresses (not rebuilt) */
-#define FUN_00508960_MemberValue   ((uint32_t (CC_CDECL *)(uint32_t memberId))0x00508960)
 #define FUN_00515C40_PopTarget     ((void (CC_THISCALL *)(void *self))0x00515C40)
 #define FUN_00515DA0_PartnerTest   ((bool (CC_THISCALL *)(void *self))0x00515DA0)
 #define FUN_00515F40_FirstAtTarget ((bool (CC_THISCALL *)(void *self))0x00515F40)
@@ -89,6 +88,21 @@ void CAITaskForceSquad::ClearMembers()
 #define FUN_00516150_Arg1          ((void (CC_THISCALL *)(void *self, uint32_t v))0x00516150) /* thiscall, one stack argument, ret 4 */
 
 /* vtable slot 11 of a task force (thiscall, one stack argument, ret 4) */
+/* 0x508960 (cdecl, one argument: the member id; ret 0; returns eax): see CAITaskForceSquad.hpp. The cast is the original's
+   __RTDynamicCast call (object, 0, IEntity-side type 0x626AD8, target type 0x626D00, 0); the sub-object at +0x54 is not named. */
+uint32_t CAITaskForceSquad::MemberValue(uint32_t memberId)
+{
+    void *const object = reinterpret_cast<void *const *>(0x00738A4Cu)[memberId];
+    void *const cast = ((void *(CC_CDECL *)(void *, long, const void *, const void *, int))0x005B03B0)(
+        object, 0, reinterpret_cast<const void *>(0x00626AD8u), reinterpret_cast<const void *>(0x00626D00u), 0);
+    if (cast == nullptr)
+        return 0;
+    void *const sub = *reinterpret_cast<void *const *>(static_cast<uint8_t *>(cast) + 0x54);
+    if (sub == nullptr)
+        return 0;
+    return ((uint32_t(CC_THISCALL *)(void *, uint32_t))VFUNC(sub, 13))(sub, 0u);
+}
+
 static void CallSlot11(CAITaskForce *tf, uint32_t value)
 {
     reinterpret_cast<void (CC_THISCALL *)(void *, int32_t)>(VFUNC(tf, 11))(tf, static_cast<int32_t>(value));
@@ -182,7 +196,7 @@ void CAITaskForceSquad::RunSubState()
         int32_t count = 0;
         for (CAITaskForceMember *member = childHead; member != nullptr;
              member = member->next) {
-            int32_t value = static_cast<int32_t>(FUN_00508960_MemberValue(member->id));
+            int32_t value = static_cast<int32_t>(MemberValue(member->id));
             if (value < threshold)
                 continue;
             ++count;
@@ -365,6 +379,14 @@ void CC_THISCALL S4R_CAITaskForceSquad_ClearMembers(game::ai::taskforce::CAITask
 void CC_THISCALL S4R_CAITaskForceSquad_StepState(game::ai::taskforce::CAITaskForceSquad *self)
 {
     self->StepState();
+}
+
+/* 0x508960: thunk to CAITaskForceSquad::MemberValue (cdecl, ret 0) */
+uint32_t CC_CDECL S4R_CAITaskForceSquad_MemberValue(uint32_t memberId)
+{
+    const uint32_t value = game::ai::taskforce::CAITaskForceSquad::MemberValue(memberId);
+    S4R_NO_TAIL_JUMP();   /* keeps the ret 0 here (no tail jump) */
+    return value;
 }
 
 void CC_THISCALL S4R_CAITaskForceSquad_RunSubState(game::ai::taskforce::CAITaskForceSquad *self)

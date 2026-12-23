@@ -50,9 +50,7 @@ using game::simulation::CObjectList;
 
 /* original functions still called (their stack cleanup as in the disassembly) */
 #define ORIG_451990      ((uint8_t (CC_THISCALL *)(void *, game::simulation::ObjectBase *))0x00451990)                     /* ret 4 */
-#define ORIG_451960      ((void (CC_THISCALL *)(void *, game::simulation::ObjectBase *))0x00451960)                        /* ret 4 */
 #define ORIG_451BA0      ((uint8_t (CC_THISCALL *)(void *, int, int, game::simulation::ObjectBase *, int))0x00451BA0)     /* ret 0x10 */
-#define ORIG_451CC0      ((void (CC_THISCALL *)(void *, game::simulation::ObjectBase *))0x00451CC0)                        /* ret 4 */
 
 namespace game {
 namespace roles {
@@ -172,7 +170,7 @@ void CPioneerRole::LogicUpdate(game::simulation::ObjectBase *settler)
         if (dword38 <= 0x1C)
             settler->RegisterForLogicUpdate(1);
         else
-            ORIG_451960(this, settler);
+            game::roles::GoalTable::SendOwnGoal(settler);
         return;
 
     case PIONEER_STATE_DONE:
@@ -459,6 +457,22 @@ void CC_THISCALL S4R_CPioneerRole_ReleaseStep(game::roles::settlers::CPioneerRol
     S4R_NO_TAIL_JUMP();
 }
 
+/* 0x451CC0 (ecx not read; one stack argument: the settler; ret 4). The object at 0x5F916C (its class is not known) gets its
+   slot 7 with (x, y, player): x is the low word of the settler's position, y the high word (signed), player the byte +0x20 >> 4.
+   Only then the cell flag byte at y * width + x (width at 0x6829A8, the flag bytes at 0x681CF0) loses bit 0x20. */
+void game::roles::settlers::CPioneerRole::ClearCellMark(game::simulation::ObjectBase *settler)
+{
+    const uint32_t spos = static_cast<uint32_t>(static_cast<int>(settler->pos));
+    const uint32_t x = spos & 0xFFFFu;
+    const int32_t y = static_cast<int32_t>(spos) >> 16;
+    const unsigned player = settler->Player();
+    void *obj = GAME_VAR(void *, 0x005F916C);
+    ((void (CC_THISCALL *)(void *, int, int, unsigned))VFUNC(obj, 7))(obj, static_cast<int>(x), static_cast<int>(y), player);
+    const int32_t width = GAME_VAR(int32_t, 0x006829A8);
+    uint8_t *flags = GAME_VAR(uint8_t *, 0x00681CF0);
+    flags[y * width + static_cast<int32_t>(x)] &= 0xDFu;
+}
+
 /* 0x451310 (thiscall, one argument: the settler; ret 4): virtual slot 7. The jump table at 0x4513AC with the index map at
    0x4513C0 sends states 6 (index 0), 13 (1), 16 (2) and 31 (3) to their bodies; every other state falls to the default,
    which only pops. Body 6: stepRemaining = 0, then the base step (slot 4, 0x458F20). Body 13: the task is the first node of the
@@ -478,7 +492,7 @@ void game::roles::settlers::CPioneerRole::DispatchReleaseState(game::simulation:
         break;
     }
     case 16:
-        ORIG_451CC0(this, settler);
+        ClearCellMark(settler);
         MovingOf(settler).task = MovingOf(settler).task->next;
         ReleaseStep(settler);
         break;
@@ -494,6 +508,12 @@ void game::roles::settlers::CPioneerRole::DispatchReleaseState(game::simulation:
 void CC_THISCALL S4R_CPioneerRole_DispatchReleaseState(game::roles::settlers::CPioneerRole *self, game::simulation::ObjectBase *settler)
 {
     self->DispatchReleaseState(settler);
+    S4R_NO_TAIL_JUMP();
+}
+
+void CC_THISCALL S4R_CPioneerRole_ClearCellMark(void * /* ecx, not read */, game::simulation::ObjectBase *settler)
+{
+    game::roles::settlers::CPioneerRole::ClearCellMark(settler);
     S4R_NO_TAIL_JUMP();
 }
 

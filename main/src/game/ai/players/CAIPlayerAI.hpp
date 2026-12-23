@@ -28,6 +28,13 @@ public:
     void Tick();
     /* slot 5 (0x50D510, thiscall, ret 0): a no-op. */
     void NoOpSlot5();
+    /* 0x50CF40 (thiscall, no arguments; ret 0): the element of the items list (count at kListCount, read once; signed) gets 0x510430
+     * (thiscall, no arguments; the thunk to 0x510740) with the element as its this, in list order. */
+    void StepItems();
+    /* 0x50D470 (thiscall, no arguments; ret 0): for each node of the list at nodeHead: its id (the word at +0, zero-extended) and its
+     * next node (+0x10, read before the calls) are taken; 0x508520 (cdecl: the id, the kind nibble and the low word of the id's entry)
+     * gives the kind and the word, then 0x50CF60 (thiscall on this, the id, the kind, the word; ret 0xC) runs. */
+    void ApplyNodes();
     /* slot 3 (0x50C890, shared by the three player AI classes, stdcall with the object, ret 4). Runs DtorBody on the object,
      * then pushes the object's index onto the free list headed at 0x7D9070 (nodes of 692 bytes from 0x7D9074: field a at +0
      * (set to -1), the old head at +4). The head is set to the index. Static: the object is a stack argument. */
@@ -72,7 +79,9 @@ public:
     uint32_t vptr;          /* +0x00: the vtable 0x5F6924 (set by the constructor; not read by the rebuilt slots) */
     uint8_t  pad04[0x0C - 0x04];
     uint32_t playerIndex;   /* +0x0C: the constructor's argument (0x50C949); indexes the per-player tables */
-    uint8_t  pad10[0x23C - 0x10];
+    uint8_t  pad10[0x94 - 0x10];
+    uint8_t *nodeHead;      /* +0x94: the head of the node list that ApplyNodes walks (the node type is not named yet) */
+    uint8_t  pad98[0x23C - 0x98];
     uint8_t  suicideTarget[0x50]; /* +0x23C: the task force of the global suicide mission agent (built by 0x516480) */
 
     taskforce::CAITaskForce &SuicideTarget() { return *reinterpret_cast<taskforce::CAITaskForce *>(suicideTarget); }
@@ -81,6 +90,7 @@ public:
 
 static_assert(offsetof(game::ai::players::CAIPlayerAI, vptr) == 0x00, "CAIPlayerAI layout");
 static_assert(offsetof(game::ai::players::CAIPlayerAI, playerIndex) == 0x0C, "CAIPlayerAI layout");
+static_assert(offsetof(game::ai::players::CAIPlayerAI, nodeHead) == 0x94, "CAIPlayerAI layout");
 static_assert(offsetof(game::ai::players::CAIPlayerAI, suicideTarget) == 0x23C, "CAIPlayerAI layout");
 
 /* hook entry points (the rebuilt code of CAIPlayerAI.cpp; stdcall with the object and the stream, ret 8) */
@@ -89,5 +99,7 @@ void CC_STDCALL S4R_CAIPlayerAI_Save(game::ai::players::CAIPlayerAI *self, io::s
 void CC_STDCALL S4R_CAIPlayerAI_Tick(game::ai::players::CAIPlayerAI *self);                                  /* 0x50D4C0 (slot 4, ret 4) */
 void CC_THISCALL S4R_CAIPlayerAI_NoOpSlot5(game::ai::players::CAIPlayerAI *self);                             /* 0x50D510 (slot 5, ret 0) */
 void CC_STDCALL S4R_CAIPlayerAI_Release(game::ai::players::CAIPlayerAI *player);                             /* 0x50C890 (slot 3, ret 4) */
+void CC_THISCALL S4R_CAIPlayerAI_StepItems(game::ai::players::CAIPlayerAI *self);                            /* 0x50CF40 (ret 0) */
+void CC_THISCALL S4R_CAIPlayerAI_ApplyNodes(game::ai::players::CAIPlayerAI *self);                           /* 0x50D470 (ret 0) */
 
 #endif

@@ -125,6 +125,10 @@ public:
        id whose object's slot 15 equals the key; 0 when there is no vector or no match. */
     uint32_t FindIdWhereValue(int key);
 
+    /* 0x41D610 (cdecl, one argument: the kind; plain ret; static): the rank of the kind's class byte (the table at 0x72E0B4, one
+       byte per kind, as STAT_KIND_CLASS in CStatistic_Count.cpp): 2 gives 0, 3 gives 1, 4 gives 2, any other class gives -1. */
+    static int32_t RankOfKind(int32_t kind);
+
     /* the fields after the interface's 0x178 bytes */
     uint8_t   *footprint;    /* +0x178: the footprint record of the object (slot 7) */
     uint8_t    mode;         /* +0x17C: the state byte, 2 after the constructor (the name is a guess) */
@@ -170,5 +174,6 @@ void CC_THISCALL S4R_CBarrackRole_StepAndDraw(game::roles::buildings::CBarrackRo
 void CC_THISCALL S4R_CBarrackRole_Slot3(game::roles::buildings::CBarrackRole *self, game::simulation::ObjectBase *obj); /* 0x41DB60 */
 void CC_THISCALL S4R_CBarrackRole_Slot6(game::roles::buildings::CBarrackRole *self, game::simulation::ObjectBase *obj); /* 0x41D960 */
 uint8_t CC_THISCALL S4R_CBarrackRole_Slot22(game::roles::buildings::CBarrackRole *self, game::simulation::ObjectBase *obj, int flag); /* 0x41E220 */
+int32_t CC_CDECL S4R_CBarrackRole_RankOfKind(int32_t kind); /* 0x41D610 (cdecl, plain ret) */
 
 #endif

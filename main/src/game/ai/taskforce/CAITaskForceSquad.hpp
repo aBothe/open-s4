@@ -6,7 +6,7 @@
    ClearMembers), slot 5 (0x516530, AddMember: the base add 0x5147B0, then the counter), slot 8 (0x516650, Assign) and
    slot 10 (0x5167F0, StepState: the state machine by byte35), and the state function 0x516260 (RunSubState: the switch on
    byte35 with the shared tail).
-   Not rebuilt, called at their addresses: the RTTI-style test 0x5086A0, the member value 0x508960, the queue pop 0x515C40,
+   Not rebuilt, called at their addresses: the RTTI-style test 0x5086A0, the queue pop 0x515C40,
    the tests 0x515DA0 and 0x515F40, the route 0x516080 and 0x516250. The vtable's other slots are the base's.
    Namespace game::ai::taskforce. */
 #ifndef S4R_CAITASKFORCESQUAD_HPP
@@ -98,6 +98,11 @@ public:
        0x516250); 0x66 0x516080 and 0x516250, flag 0x10000 cleared, byte34 0x20, byte35 0x65; 0x68 and 0x69 byte35 = 0 when
        field14 of the object lacks bit 0x2000000 (0x508390); 0x6A byte35 = 0 when 0x515DA0 is false. Other values return. */
     void RunSubState();
+    /* 0x508960 (cdecl, one argument: the member id; ret 0; returns eax): the object table entry of the id (0x738A4C, one pointer per id)
+       is cast with __RTDynamicCast (0x5B03B0) from the type at 0x626AD8 to the type at 0x626D00 (not named). When the cast gives an
+       object whose +0x54 sub-object is set, that sub-object's virtual slot 13 runs with 0 and its result is the value; otherwise 0.
+       Static: it uses no task force. Called by the member loop of the squad (the limit count). */
+    static uint32_t MemberValue(uint32_t memberId);
     /* 0x5179D0 (thiscall, no arguments, ret 0): when byte35 is not AI_TF_SUB_2, RunSubState and return. Otherwise, when the state
        is AI_TF_STATE_SIX it returns; else the route (0x516080), 0x516150 with 1, SetState(AI_TF_STATE_SIX), and byte34 is set
        to AI_TF_TICK_BYTE34. The owning vtable is not confirmed (0x5F7810 does not list it); the name is by what it does. */
@@ -123,6 +128,7 @@ void CC_THISCALL S4R_CAITaskForceSquad_ClearMembers(game::ai::taskforce::CAITask
 uint8_t CC_THISCALL S4R_CAITaskForceSquad_Assign(game::ai::taskforce::CAITaskForceSquad *self, uint32_t kind, uint32_t id, uint32_t bits); /* 0x516650 (ret 0xC) */
 void CC_THISCALL S4R_CAITaskForceSquad_StepState(game::ai::taskforce::CAITaskForceSquad *self);                         /* 0x5167F0 (ret 0) */
 void CC_THISCALL S4R_CAITaskForceSquad_RunSubState(game::ai::taskforce::CAITaskForceSquad *self);                       /* 0x516260 (ret 0) */
+uint32_t CC_CDECL S4R_CAITaskForceSquad_MemberValue(uint32_t memberId);                                                /* 0x508960 (cdecl, ret 0) */
 void CC_THISCALL S4R_CAITaskForceSquad_Tick_5179D0(game::ai::taskforce::CAITaskForceSquad *self);                       /* 0x5179D0 (ret 0) */
 void CC_THISCALL S4R_CAITaskForceSquad_CallNotSixFlag(game::ai::taskforce::CAITaskForceSquad *self);                   /* 0x516250 (ret 0) */
 bool CC_THISCALL S4R_CAITaskForceSquad_PartnerTest(game::ai::taskforce::CAITaskForceSquad *self);                     /* 0x515DA0 (ret 0) */

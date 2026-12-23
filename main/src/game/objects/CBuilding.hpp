@@ -178,6 +178,9 @@ public:
     /* 0x426310 (cdecl, one argument (the building type); ret 0): true when the type is 0x34 to 0x39 or 0x4E to 0x4F. The meaning of
        the group is not known. Static. */
     static bool IsTypeGroupA(unsigned typeIndex);
+    /* 0x426340 (cdecl, one argument (the building type); ret 0): true when the type is 0x3A to 0x3F or 0x4C to 0x4D (signed
+       compares). The meaning of the group is not known. Static. */
+    static bool IsTypeGroupB(unsigned typeIndex);
 
     /* the fields, by the original's offsets. The names come from the code that reads or writes them. */
     uint8_t  byte24;                 /* +0x24: zeroed by the constructor (not read elsewhere in the rebuilt code); the meaning is not known */
@@ -242,6 +245,7 @@ void CC_THISCALL S4R_CBuilding_NotifyListWhere(game::simulation::CBuilding *self
 void CC_THISCALL S4R_CBuilding_SubHealthByRole(game::simulation::CBuilding *self, int32_t damage); /* 0x420420 */
 bool CC_CDECL S4R_CBuilding_StateTest(unsigned typeIndex); /* 0x4262E0 */
 bool CC_CDECL S4R_CBuilding_IsTypeGroupA(unsigned typeIndex); /* 0x426310 (ret 0) */
+bool CC_CDECL S4R_CBuilding_IsTypeGroupB(unsigned typeIndex); /* 0x426340 (ret 0) */
 void CC_THISCALL S4R_CBuilding_Save(game::simulation::CBuilding *self, void *stream);
 void CC_THISCALL S4R_CBuilding_Refresh(game::simulation::CBuilding *self);
 game::simulation::DrawRecord *CC_THISCALL S4R_CBuilding_StepAndDraw(game::simulation::CBuilding *self);

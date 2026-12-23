@@ -76,6 +76,10 @@ public:
        gets (flag) the bit 0x10 of its flags at +0x14 (set when the flag is nonzero, cleared otherwise). */
     void SetFlag10(int unused, bool on);
 
+    /* 0x439A80 (thiscall, one stack argument that the original never reads; ret 4; not virtual): the object of the role's word
+       word17C (CObjectList, by id) has its virtual slot 10 run; true when that value (the full eax) is not zero. */
+    bool TargetSlot10NonZero();
+
     /* 0x4257F0 (thiscall, no arguments; ret 0; returns true): virtual slot 10 */
     bool ReturnTrue();
 
@@ -131,5 +135,6 @@ void CC_THISCALL S4R_CSmallTempleRole_Slot6(game::roles::buildings::CSmallTemple
 void CC_THISCALL S4R_CSmallTempleRole_Slot22(game::roles::buildings::CSmallTempleRole *self, game::simulation::ObjectBase *obj, uint8_t flag); /* 0x439AB0 */
 void CC_THISCALL S4R_CSmallTempleRole_Slot3(game::roles::buildings::CSmallTempleRole *self, game::simulation::ObjectBase *obj); /* 0x439810 */
 uint8_t CC_THISCALL S4R_CSmallTempleRole_Slot19(game::roles::buildings::CSmallTempleRole *self, game::simulation::ObjectBase *obj, uint32_t id); /* 0x4396B0 */
+uint8_t CC_THISCALL S4R_CSmallTempleRole_TargetSlot10NonZero(game::roles::buildings::CSmallTempleRole *self, const void *unused); /* 0x439A80 (ret 4) */
 
 #endif

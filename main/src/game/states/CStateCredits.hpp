@@ -17,6 +17,11 @@ public:
     bool HandleEvent(const engine::CEvn_Event *ev) override; /* 0x4c3410 */
     void Open();                                    /* 0x4c3690 */
     static CGameState *CC_CDECL Create(int param);  /* 0x4c3270 */
+
+    /* two of the four dialog procedures: cdecl with the GuiDialogProc arguments, mov al,1; ret (no cleanup): they return true
+       and change nothing. Both have the same listing (0x534A70 and 0x534A80). */
+    static bool CC_CDECL DialogProc2(int event, int ctrl, int param); /* 0x534a70 */
+    static bool CC_CDECL DialogProc3(int event, int ctrl, int param); /* 0x534a80 */
 };
 }
 ::game::states::menus::CStateCredits *CC_THISCALL S4R_CStateCredits_ctor(::game::states::menus::CStateCredits *self, int param);
@@ -25,5 +30,7 @@ void CC_THISCALL S4R_CStateCredits_dtor(::game::states::menus::CStateCredits *se
 bool CC_THISCALL S4R_CStateCredits_Run(::game::states::menus::CStateCredits *self);
 bool CC_THISCALL S4R_CStateCredits_HandleEvent(::game::states::menus::CStateCredits *self, const engine::CEvn_Event *ev);
 void CC_THISCALL S4R_CStateCredits_Open(::game::states::menus::CStateCredits *self);
+bool CC_CDECL S4R_CStateCredits_DialogProc2(int event, int ctrl, int param); /* 0x534A70 */
+bool CC_CDECL S4R_CStateCredits_DialogProc3(int event, int ctrl, int param); /* 0x534A80 */
 
 #endif

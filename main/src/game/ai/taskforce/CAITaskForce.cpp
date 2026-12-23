@@ -435,6 +435,34 @@ uint32_t CAITaskForce::RemoveCandidate(uint32_t id) {
     return reinterpret_cast<RemoveChildSlotFn>(VFUNC(this, 6))(this, member);
 }
 
+/* 0x515030 (cdecl, no arguments, ret 0): when the flag at 0x80727C is set, the flag is cleared and every task force of the global
+   list is deleted through slot 2 (the scalar deleting destructor, flag 1). The destructor unlinks the object, so the head is read
+   again after each call, as the original does. */
+void CAITaskForce::DeleteAll()
+{
+    if (*reinterpret_cast<const uint32_t *>(0x0080727Cu) == 0u)
+        return;
+    *reinterpret_cast<uint32_t *>(0x0080727Cu) = 0u;
+    CAITaskForce *node = GlobalHead();
+    while (node != nullptr) {
+        ((void (CC_THISCALL *)(void *, uint32_t))VFUNC(node, 2))(node, 1u);
+        node = GlobalHead();
+    }
+}
+
+/* 0x515490 (cdecl, one argument: the id, ret 0): for an id above zero (a signed test, as the original), the id's record (AttachRecord,
+   0x508400, flag 0) is taken out of its task force: when it has an owner, the owner's slot 6 (RemoveChild) runs on the record. */
+void CAITaskForce::RemoveOwnedById(int32_t id)
+{
+    if (id <= 0)
+        return;
+    CAITaskForceMember *record = game::ai::AttachRecord(static_cast<uint32_t>(id), 0u);
+    if (record == nullptr || record->owner == nullptr)
+        return;
+    CAITaskForce *owner = record->owner;
+    ((void (CC_THISCALL *)(void *, void *))VFUNC(owner, 6))(owner, record);
+}
+
 } /* namespace game::ai::taskforce */
 
 using game::ai::taskforce::CAITaskForce;
@@ -604,6 +632,16 @@ int32_t CC_CDECL S4R_CAITaskForce_TotalNumberOfTaskForces() {
 }
 
 /* 0x5155A0 */
+void CC_CDECL S4R_CAITaskForce_DeleteAll() {
+    CAITaskForce::DeleteAll();
+    S4R_NO_TAIL_JUMP();
+}
+
+void CC_CDECL S4R_CAITaskForce_RemoveOwnedById(int32_t id) {
+    CAITaskForce::RemoveOwnedById(id);
+    S4R_NO_TAIL_JUMP();
+}
+
 void CC_CDECL S4R_CAITaskForce_CheckGlobalCount() {
     CAITaskForce::CheckGlobalCount();
     /* not a tail call: a jump at the end would hide this function's ret 0 from tools/checkrets.py */

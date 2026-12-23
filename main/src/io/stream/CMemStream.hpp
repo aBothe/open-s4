@@ -95,6 +95,12 @@ public:
     void StoreBytes(const void *src, uint32_t n); /* 0x408420: writes n bytes from src at the cursor */
     void CountDword();                            /* 0x408460: the size grows by four */
     void StoreDword(uint32_t v);                  /* 0x408470: writes a dword at the cursor */
+
+    /* the default callbacks of a stream that has no sink (InitDefault, InitWrap, Dtor): they do nothing.
+       0x408400: fastcall (this in ecx, the bytes in edx, the count on the stack; ret 4). */
+    static void CC_FASTCALL DiscardBytes(CMemStream *self, const void *src, uint32_t n);
+    /* 0x408450: fastcall (this in ecx, the dword in edx; plain ret) */
+    static void CC_FASTCALL DiscardDword(CMemStream *self, uint32_t v);
 };
 
 }
@@ -131,5 +137,9 @@ void CC_STDCALL S4R_CMemStream_WriteDwordV(io::stream::CMemStream *self, uint32_
 uint32_t CC_THISCALL S4R_CMemStream_Checksum(io::stream::CMemStream *self, uint32_t seed); /* 0x4083E0 */
 }
 }
+
+/* hook entry points of the default callbacks (file scope, defined in CMemStream.cpp) */
+void CC_FASTCALL S4R_CMemStream_DiscardBytes(io::stream::CMemStream *self, const void *src, uint32_t n); /* 0x408400 */
+void CC_FASTCALL S4R_CMemStream_DiscardDword(io::stream::CMemStream *self, uint32_t v);                 /* 0x408450 */
 
 #endif

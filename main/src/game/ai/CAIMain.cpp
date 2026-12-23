@@ -70,6 +70,7 @@
 #include "game/ai/AIConstants.hpp"
 #include "game/map/MapSector.hpp"
 #include "game/ai/agents/CAIScheduler.hpp"
+#include "game/ai/taskforce/CAITaskForce.hpp"
 #include "game/states/CStateGame.hpp"
 #include "game/CPlayerManager.hpp"
 #include "game/map/Landscape.hpp"
@@ -86,12 +87,8 @@ using game::ai::CAIMain;
 /* the static objects the manager's parts are built on (their classes are not rebuilt) */
 
 /* original helpers called by the rebuilt code (addresses; the stack cleanup is from tools\rets.py) */
-#define FUN_005031B0_SchedulerCtor ((void (CC_THISCALL *)(void *))0x005031B0)                 /* ret 0 */
-#define FUN_00503240_SchedulerInit ((void (CC_THISCALL *)(void *, void *, int, int, int))0x00503240) /* ret 0x10 */
 #define FUN_00508590_Start         ((void (CC_CDECL *)(void))0x00508590)                      /* ret 0 */
 #define FUN_00515010_Start         ((void (CC_CDECL *)(void))0x00515010)                      /* ret 0 */
-#define FUN_00508FF0_Start         ((void (CC_CDECL *)(void))0x00508FF0)                      /* ret 0 (a machine id check) */
-#define FUN_00515030_Stop          ((void (CC_CDECL *)(void))0x00515030)                      /* ret 0 */
 #define FUN_0050C740_CreatePlayer  ((void *(CC_CDECL *)(int, void *))0x0050C740)              /* ret 0: (player, arg) */
 #define FUN_0050E890_Step         ((void (CC_CDECL *)(void))0x0050E890)  /* ret 0 */
 #define FUN_005153F0_Step         ((void (CC_CDECL *)(void))0x005153F0)  /* ret 0 */
@@ -103,9 +100,9 @@ namespace game::ai {
 CAIMain *CAIMain::Construct()
 {
     this->vtable = AI_VTABLE_IAIMAIN;
-    FUN_005031B0_SchedulerCtor(this->Scheduler());
+    this->Scheduler()->Construct();
     S4R_CAIAgentEvaluation_Ctor(&this->evaluation, &game::ai::CAIEvaluationTable::Instance());   /* the evaluation sub-object (0x505440, rebuilt) */
-    FUN_00503240_SchedulerInit(this->Scheduler(), this->SubObject(), 0x0F, 0x100, 8);
+    this->Scheduler()->Init(this->SubObject(), 0x0F, 0x100, 8);
     this->vtable = AI_VTABLE_CAIMAIN;
     this->active = 0;
     this->flags = 0;
@@ -137,7 +134,7 @@ void CAIMain::Start()
     FUN_00515010_Start();
     this->evaluation.index = 1;   /* the evaluation sub-object's index (the byte the original reads as "started" is this one) */
     this->active = 1;
-    FUN_00508FF0_Start();
+    ApplyMachineTrace();
     S4R_NO_TAIL_JUMP();   /* keeps the ret 0 here (no tail jump) */
 }
 
@@ -175,7 +172,7 @@ void CAIMain::Stop()
     if (!this->active)
         return;
     RemoveAllPlayers();
-    FUN_00515030_Stop();
+    game::ai::taskforce::CAITaskForce::DeleteAll();
     CAIResourceMap::Stop();
     StopPartGlobals();
     this->active = 0;
@@ -283,7 +280,6 @@ bool CAIMain::HasPlayer(int player)
    original kept: types 0, 1 and 12 are only traced, they never reach a player (see BUGS.md). */
 #define FUN_0050E390_Cell ((void (CC_CDECL *)(int, int))0x0050E390)  /* ret 0: (cell x, cell y); not rebuilt yet */
 #define FUN_0050E430_Cell ((void (CC_CDECL *)(int, int))0x0050E430)  /* ret 0: (cell x, cell y); not rebuilt yet */
-#define FUN_00515490_Event  ((void (CC_CDECL *)(int))0x00515490)                   /* ret 0: (b) */
 #define FUN_0050EAC0_Event  ((void (CC_CDECL *)(int, int, int))0x0050EAC0)        /* ret 0: (a, b, flag) */
 #define FUN_0050C520_PlayerEvent ((void (CC_THISCALL *)(void *, int, int, int, int))0x0050C520) /* ret 0x10: the player's object */
 
@@ -397,11 +393,11 @@ void CAIMain::Event(int type, game::map::MapPosition a, int b, int c)
         TransferCellWeight(a.X(), a.Y(), b, c);
         return;
     case 3: case 19:
-        FUN_00515490_Event(b);
+        game::ai::taskforce::CAITaskForce::RemoveOwnedById(b);
         AIEventBroadcast(this, type, a, b, c);
         return;
     case 4: case 5: case 6: case 17: case 18: case 22: case 23: case 24:
-        FUN_00515490_Event(b);
+        game::ai::taskforce::CAITaskForce::RemoveOwnedById(b);
         if (a == 9)
             AIEventBroadcast(this, type, a, b, c);
         else
@@ -545,6 +541,58 @@ void CC_CDECL S4R_CAIMain_SubtractFromPlayerCounter(uint32_t player, uint32_t va
 {
     CAIMain::SubtractFromPlayerCounter(player, value);
     S4R_NO_TAIL_JUMP();   /* keeps the ret 0 here (no tail jump to the static body) */
+}
+
+/* 0x508FF0 (cdecl, no arguments; ret 0): the IAT calls are stdcall; the id is read through 0x5C1038 first. A plain ret ends the function
+   (the callees clean their own argument, 0xBE). */
+void CAIMain::ApplyMachineTrace()
+{
+    const uint32_t machineId = reinterpret_cast<uint32_t (CC_STDCALL *)(void)>(GAME_VAR(void *, 0x005C1038))();
+    if (machineId == 1)
+        reinterpret_cast<void (CC_STDCALL *)(uint32_t)>(GAME_VAR(void *, 0x005C1078))(0xBEu);
+    else
+        reinterpret_cast<void (CC_STDCALL *)(uint32_t)>(GAME_VAR(void *, 0x005C1074))(0xBEu);
+}
+
+/* 0x508FF0 */
+void CC_CDECL S4R_CAIMain_ApplyMachineTrace(void)
+{
+    CAIMain::ApplyMachineTrace();
+    S4R_NO_TAIL_JUMP();   /* keeps the ret 0 here (no tail jump) */
+}
+
+/* 0x5096E0 (cdecl, four arguments; ret 0): the code of -1 becomes 0x43; the key is candidate << 16 | code. The first send takes the count
+   0; the second, with the count, runs only when the count is above zero (a signed compare, as the original's jle). */
+void CAIMain::SendRecruitEvent(uint32_t playerValue, uint32_t candidate, uint32_t code, int32_t count)
+{
+    const uint32_t codeValue = (code == 0xFFFFFFFFu) ? 0x43u : code;
+    const uint32_t key = (candidate << 16) | codeValue;
+    void *const netGame = GAME_VAR(void *, 0x00A32A38);
+    ((void (CC_THISCALL *)(void *, int, int, int, int))0x0057C880)(netGame, 0x13B7, static_cast<int>(key), 0, static_cast<int>(playerValue));
+    if (count > 0)
+        ((void (CC_THISCALL *)(void *, int, int, int, int))0x0057C880)(netGame, 0x13B7, static_cast<int>(key), count, static_cast<int>(playerValue));
+}
+
+/* 0x5096E0 */
+void CC_CDECL S4R_CAIMain_SendRecruitEvent(uint32_t playerValue, uint32_t candidate, uint32_t code, int32_t count)
+{
+    CAIMain::SendRecruitEvent(playerValue, candidate, code, count);
+    S4R_NO_TAIL_JUMP();   /* keeps the ret 0 here (no tail jump) */
+}
+
+/* 0x509730 (cdecl, four arguments; ret 0): the key is key << 16 | kind; the value is sent plus 10000. */
+void CAIMain::SendKindValue(uint32_t playerValue, uint32_t key, uint32_t kind, uint32_t value)
+{
+    void *const netGame = GAME_VAR(void *, 0x00A32A38);
+    ((void (CC_THISCALL *)(void *, int, int, int, int))0x0057C880)(netGame, 0x13B7, static_cast<int>((key << 16) | kind),
+                                                                   static_cast<int>(value + 10000u), static_cast<int>(playerValue));
+}
+
+/* 0x509730 */
+void CC_CDECL S4R_CAIMain_SendKindValue(uint32_t playerValue, uint32_t key, uint32_t kind, uint32_t value)
+{
+    CAIMain::SendKindValue(playerValue, key, kind, value);
+    S4R_NO_TAIL_JUMP();   /* keeps the ret 0 here (no tail jump) */
 }
 
 /* 0x508EE0 (cdecl, two arguments: the player, the kind; ret 0): the table at 0x72CDD8 has one dword for each player and kind,
