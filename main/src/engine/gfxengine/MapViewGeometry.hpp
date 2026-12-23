@@ -1,0 +1,31 @@
+/*
+ * MapViewGeometry.hpp - the globals of GfxEngine.dll (image base 0x18C00000) that place the map on the screen, as read
+ * by the map and screen coordinate functions. The names follow RebuiltGfxEngine_Camera.cpp, which writes most of them.
+ */
+#ifndef S4R_ENGINE_GFXENGINE_MAPVIEWGEOMETRY_HPP
+#define S4R_ENGINE_GFXENGINE_MAPVIEWGEOMETRY_HPP
+
+#include "s4.h"
+#include "engine/gfxengine/GfxEngineGlobals.hpp"
+
+namespace engine::gfxengine {
+
+struct MapViewGeometry {
+    static int32_t &ViewWidth() { return GAME_VAR(int32_t, 0x18C38FF8); }          /* the triangle width, 16.16 */
+    static int32_t &ViewHeight() { return GAME_VAR(int32_t, 0x18C38FFC); }         /* the view height, 16.16 */
+    static int32_t &ScrollX() { return GAME_VAR(int32_t, 0x18C39014); }            /* scroll quotient and fraction */
+    static int32_t &ScrollY() { return GAME_VAR(int32_t, 0x18C39018); }
+    static int32_t &ScrollFracX() { return GAME_VAR(int32_t, 0x18C3901C); }
+    static int32_t &ScrollFracY() { return GAME_VAR(int32_t, 0x18C39020); }
+    static int32_t &LeftGuiBorderWidth() { return GAME_VAR(int32_t, 0x18C39028); } /* SetWidthOfLeftGuiBorder */
+    static int32_t &CameraMode() { return GAME_VAR(int32_t, 0x18C386E8); }         /* SetCameraMode */
+    static float &ViewWidthFloat() { return GAME_VAR(float, 0x18C3A508); }         /* float(view width) */
+    /* 1.65 * [0x18C31138] as an integer, written by 0x18C068D0 */
+    static int32_t &CellScreenScale() { return GAME_VAR(int32_t, 0x18C40938); }
+    static int32_t RenderWidth() { return static_cast<int32_t>(RenderConfig().width); }   /* 0x18C38FD8 */
+    static int32_t RenderHeight() { return static_cast<int32_t>(RenderConfig().height); } /* 0x18C38FDC */
+};
+
+} /* namespace engine::gfxengine */
+
+#endif

@@ -1,0 +1,44 @@
+/*
+ * GfxRuntime.hpp - GfxRuntime: the helpers of GfxEngine.dll that the rebuilt code calls at their addresses (its error
+ * report, its C++ heap, DirectDrawCreate and the device's lifetime functions). The free functions of
+ * GfxEngineGlobals.hpp forward to these members.
+ */
+#ifndef S4R_ENGINE_GFXENGINE_GFXRUNTIME_HPP
+#define S4R_ENGINE_GFXENGINE_GFXRUNTIME_HPP
+
+#include "msvc6.h"
+#include "engine/gfxengine/GfxSurface.hpp"
+
+namespace engine::gfxengine {
+
+struct GfxRuntime {
+    static void ReportError(uint32_t hr, const char *what)      /* 0x18C0FC80, cdecl */
+    { ((void(CC_CDECL *)(uint32_t, const char *))0x18C0FC80)(hr, what); }
+
+    static void *New(uint32_t size)                             /* 0x18C2FF00, cdecl (MSVCRT operator new) */
+    { return ((void *(CC_CDECL *)(uint32_t))0x18C2FF00)(size); }
+
+    static void Delete(void *p)                                 /* 0x18C2FEE8, cdecl (delete) */
+    { ((void(CC_CDECL *)(void *))0x18C2FEE8)(p); }
+
+    /* 0x18C04390, cdecl (rebuilt: GfxSurfaceFactory) */
+    static GfxSurface *NewSurface(bool isNT4)
+    { return ((GfxSurface *(CC_CDECL *)(unsigned char))0x18C04390)(isNT4 ? 1 : 0); }
+
+    /* DirectDrawCreate (ddraw.dll, imported through the thunk 0x18C2FEDC) */
+    static uint32_t DirectDrawCreate(void **dd)
+    { return ((uint32_t(CC_STDCALL *)(void *, void **, void *))0x18C2FEDC)(NULL, dd, NULL); }
+
+    /* 0x18C0EE50 (rebuilt: GfxDeviceLifetime::Construct), thiscall, returns this */
+    static void *DeviceCtor(void *self) { return ((void *(CC_THISCALL *)(void *))0x18C0EE50)(self); }
+    /* 0x18C0EF70 (rebuilt: GfxDeviceLifetime::Destruct), thiscall */
+    static void DeviceDtor(void *self) { ((void(CC_THISCALL *)(void *))0x18C0EF70)(self); }
+    /* 0x18C01E90, thiscall (the cleanup of the software creator; original) */
+    static void DeviceCleanup(void *self) { ((void(CC_THISCALL *)(void *))0x18C01E90)(self); }
+    /* 0x18C0EA50 (rebuilt: GfxFramePresenter::Present), thiscall on the device */
+    static bool DeviceRenderFrame(void *device) { return ((bool(CC_THISCALL *)(void *))0x18C0EA50)(device); }
+};
+
+} // namespace engine::gfxengine
+
+#endif

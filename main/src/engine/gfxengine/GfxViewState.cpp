@@ -1,0 +1,66 @@
+/*
+ * GfxViewState.cpp - 0x18C05420 of GfxEngine.dll: the swap between the main view and the camera view.
+ */
+#include "s4.h"
+#include "engine/gfxengine/GfxViewState.hpp"
+#include "engine/gfxengine/GfxCameraRect.hpp"
+#include "engine/gfxengine/GfxEngineGlobals.hpp"
+#include "engine/gfxengine/GfxScrollState.hpp"
+#include "engine/gfxengine/GfxViewSize.hpp"
+
+namespace engine::gfxengine {
+
+namespace {
+
+template <typename T>
+inline void Exchange(T &a, T &b)
+{
+    const T value = a;
+    a = b;
+    b = value;
+}
+
+} /* namespace */
+
+void GfxViewState::Swap(uint32_t toCamera)
+{
+    GfxCameraRect &camera = GfxCameraRect::Instance();
+    if (static_cast<uint8_t>(toCamera) != 0) {
+        SetPair408F4(camera.x, camera.y);
+        const int32_t x = camera.x;
+        const int32_t y = camera.y;
+        OriginX() = x;
+        OriginY() = y;
+        Table76738() = 0x18C7423C;
+        TwentyFourthPointer() = 0x18C3A02C;
+    } else {
+        SetPair408F4(0, 0);
+        OriginY() = 0;
+        OriginX() = 0;
+        Table76738() = 0x18C74C5C;
+        TwentyFourthPointer() = 0x18C3A028;
+    }
+
+    GfxScrollState &scroll = GfxScrollState::Main();
+    GfxScrollState &cameraScroll = GfxScrollState::Camera();
+    Exchange(scroll.x, cameraScroll.x);
+    Exchange(scroll.y, cameraScroll.y);
+    Exchange(scroll.fracX, cameraScroll.fracX);
+    Exchange(scroll.fracY, cameraScroll.fracY);
+
+    Exchange(GfxViewSize::Main().width, GfxViewSize::Camera().width);
+    Exchange(GfxViewSize::Main().height, GfxViewSize::Camera().height);
+
+    /* the screen rectangle of the render configuration against the camera window */
+    engine::SGfxRenderConfiguration &cfg = RenderConfig();
+    Exchange(cfg.x, camera.x);
+    Exchange(cfg.y, camera.y);
+    Exchange(cfg.width, camera.width);
+    Exchange(cfg.height, camera.height);
+
+    Exchange(LeftBorder(), CameraLeftBorder());
+    Exchange(TriangleScaleBits(), CameraTriangleScaleBits());
+    Exchange(HeightScaleBits(), CameraHeightScaleBits());
+}
+
+} /* namespace engine::gfxengine */

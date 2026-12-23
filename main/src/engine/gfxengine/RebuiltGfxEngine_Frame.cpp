@@ -13,51 +13,32 @@
 #include "engine/gfxengine/RebuiltGfxEngine.hpp"
 #include "engine/gfxengine/GfxDevice.hpp"
 #include "engine/gfxengine/GfxEngineGlobals.hpp"
+#include "engine/gfxengine/ExportGlobals.hpp"
+#include "engine/gfxengine/HardwareProbe.hpp"
+#include "engine/gfxengine/ObjectLayers.hpp"
+#include "engine/gfxengine/VideoMode.hpp"
 
 namespace engine::gfxengine {
 
 namespace {
-
-/* 0x18C3907A: the hardware object rendering flag, set by RebuildRenderEnvironment */
-inline uint8_t &HwObjectRenderingFlag() { return GAME_VAR(uint8_t, 0x18C3907A); }
-/* 0x18C40900: the saved render configuration of EnableVideoMode (copied from 0x18C38FC8 before it is changed) */
-inline engine::SGfxRenderConfiguration &RenderConfigBackup() { return GAME_VAR(engine::SGfxRenderConfiguration, 0x18C40900); }
-/* 0x18C39054, 0x18C39058, 0x18C3905C: three int globals cleared with LayerCells() in the GUI mode (names not known) */
-inline int32_t &GuiModeGlobal39054() { return GAME_VAR(int32_t, 0x18C39054); }
-inline int32_t &GuiModeGlobal39058() { return GAME_VAR(int32_t, 0x18C39058); }
-inline int32_t &GuiModeGlobal3905C() { return GAME_VAR(int32_t, 0x18C3905C); }
 
 /* the original helpers of this part (conventions from their prologues and ret N) */
 
 /* 0x18C10520, cdecl, one argument (the configuration), plain ret: clears the low two flag bits when isNT4 is set */
 inline void ValidateRenderConfig(engine::SGfxRenderConfiguration *cfg)
 { ((void(CC_CDECL *)(engine::SGfxRenderConfiguration *))0x18C10520)(cfg); }
-/* 0x18C02050, cdecl, two arguments, plain ret: sets the size values of the map layer (called with 0, 0 in the GUI mode) */
+/* 0x18C02050, cdecl: LayerGrid::Set (called with 0, 0 in the GUI mode) */
 inline void SetLayerSizeZero()
 { ((void(CC_CDECL *)(uint32_t, uint32_t))0x18C02050)(0, 0); }
-/* 0x18C119D0, cdecl, no arguments */
-inline void InitHardwareStep()
+/* 0x18C119D0, cdecl: MiniMap::UpdateViewFrameSize */
+inline void UpdateMiniMapViewFrame()
 { ((void(CC_CDECL *)())0x18C119D0)(); }
-/* 0x18C08270, stdcall, (this, index), ret 8: releases the surface slot 'index' of the device (result not used here) */
-inline void ReleaseVideoSlot(IGfxEngine *self, int index)
-{ ((bool(CC_STDCALL *)(IGfxEngine *, int))0x18C08270)(self, index); }
-/* 0x18C080B0, stdcall, (this, index, desc), ret 0xC: creates the video surface of slot 'index'; -1 is the failure value */
-inline int32_t CreateVideoSlot(IGfxEngine *self, int index, const void *desc)
-{ return ((int32_t(CC_STDCALL *)(IGfxEngine *, int, const void *))0x18C080B0)(self, index, desc); }
-/* 0x18C08430, stdcall, (this, index, bool), ret 0xC: makes the slot 'index' the active one (result not used here) */
-inline void ActivateVideoSlot(IGfxEngine *self, int index, bool active)
-{ ((bool(CC_STDCALL *)(IGfxEngine *, int, bool))0x18C08430)(self, index, active); }
 /* 0x18C0F5F0, cdecl, one argument (this), plain ret: the render object setup (the rebuilt InitRenderObject, hooked) */
 inline bool InitRenderObjectAt(IGfxEngine *self)
 { return ((bool(CC_CDECL *)(IGfxEngine *))0x18C0F5F0)(self); }
 /* 0x18C05CD0, stdcall, (this, 10 dwords of configuration), ret 0x2C: RebuildRenderEnvironment (the hook of this file) */
 inline bool RebuildRenderEnvironmentAt(IGfxEngine *self, engine::SGfxRenderConfiguration cfg)
 { return ((bool(CC_STDCALL *)(IGfxEngine *, engine::SGfxRenderConfiguration))0x18C05CD0)(self, cfg); }
-/* 0x18C01000, thiscall (self = the device), three stack arguments, ret 0xC: the hardware probe of the device; the
- * result is the error code (0 when hardware rendering is possible) and the out byte receives a flag */
-inline uint32_t ProbeHardwareDevice(GfxDevice *dev, uint8_t *outFlag, uint32_t dwordAtCfgPlusOne, HWND hwnd)
-{ return ((uint32_t(CC_THISCALL *)(GfxDevice *, uint8_t *, uint32_t, HWND))0x18C01000)(dev, outFlag, dwordAtCfgPlusOne, hwnd); }
-
 } /* namespace */
 
 /* 0x18C05CD0: RebuildRenderEnvironment (stdcall, ret 0x2C; this first, then the configuration by value).
@@ -73,7 +54,7 @@ bool RebuiltGfxEngine::RebuildRenderEnvironment(engine::SGfxRenderConfiguration 
 
     /* the flag test reads the configuration before the validation (0x18C10520 changes the flags only with isNT4) */
     bool hwObject = (cfg.flags & GFX_CFG_OBJECT_HW) != 0 && hwObjectPossible != 0;
-    HwObjectRenderingFlag() = hwObject ? 1 : 0;
+    ExportGlobals::HardwareObjectRendering() = hwObject ? 1 : 0;
     if (hwObject)
         GFX_TRACE("GFX ENGINE: Hardware object rendering enabled.");
     else
@@ -84,9 +65,9 @@ bool RebuiltGfxEngine::RebuildRenderEnvironment(engine::SGfxRenderConfiguration 
     /* the GUI mode (guiMode, byte +2 of the configuration) resets the map layer */
     if (cfg.guiMode) {
         LayerCells() = 0;
-        GuiModeGlobal39054() = 0;
-        GuiModeGlobal39058() = 0;
-        GuiModeGlobal3905C() = 0;
+        ObjectLayers::Instance().objects = nullptr;
+        ObjectLayers::Instance().layer2 = nullptr;
+        ObjectLayers::Instance().unknown3905C = 0;
         SetLayerSizeZero();
     }
 
@@ -104,7 +85,7 @@ bool RebuiltGfxEngine::RebuildRenderEnvironment(engine::SGfxRenderConfiguration 
 
     RenderConfig() = cfg;
     LayerFullRedraw() = 1;
-    InitHardwareStep();
+    UpdateMiniMapViewFrame();
     return InitRenderObjectAt(this);
 }
 
@@ -124,8 +105,8 @@ bool RebuiltGfxEngine::EnableVideoMode(uint8_t on)
     if (on == 0) {
         /* 0x18C074A4..0x18C074E8: off */
         renderSetupFlag = 0;
-        RenderConfig() = RenderConfigBackup();
-        ReleaseVideoSlot(this, 0);
+        RenderConfig() = VideoMode::SavedConfig();
+        VideoMode::ReleaseSlot(this, 0);
         engine::SGfxRenderConfiguration cfg = RenderConfig();
         if (RebuildRenderEnvironmentAt(this, cfg))
             return true;
@@ -135,7 +116,7 @@ bool RebuiltGfxEngine::EnableVideoMode(uint8_t on)
 
     /* 0x18C073BF..0x18C07414: on */
     renderSetupFlag = 1;
-    RenderConfigBackup() = RenderConfig();
+    VideoMode::SavedConfig() = RenderConfig();
     engine::SGfxRenderConfiguration &live = RenderConfig();
     live.flags &= 0xFFFFFFFCu;   /* and al,0xFE / and al,0xFD on the low byte: bits 0 and 1 of the flags */
     live.guiMode = true;         /* mov byte [0x18C38FCA], 1 */
@@ -149,25 +130,18 @@ bool RebuiltGfxEngine::EnableVideoMode(uint8_t on)
     }
 
     /* 0x18C0743A..0x18C07493: the slot 0 surface with the descriptor {x = 0, y = 0, width = 640, height = 480, flag = 0} */
-    struct VideoSurfaceDesc {
-        int32_t x;
-        int32_t y;
-        int32_t width;
-        int32_t height;
-        uint8_t flag;
-    };
-    VideoSurfaceDesc desc;
+    VideoMode::SurfaceDesc desc;
     desc.x = 0;
     desc.y = 0;
     desc.width = 640;
     desc.height = 480;
     desc.flag = 0;
-    ReleaseVideoSlot(this, 0);
-    if (CreateVideoSlot(this, 0, &desc) == -1) {
+    VideoMode::ReleaseSlot(this, 0);
+    if (VideoMode::CreateSlot(this, 0, &desc) == -1) {
         GFX_TRACE("GFX ENGINE: Could not create video surface!");
         return false;
     }
-    ActivateVideoSlot(this, 0, true);
+    VideoMode::ActivateSlot(this, 0, true);
     return true;
 }
 
@@ -185,21 +159,7 @@ bool RebuiltGfxEngine::IsHardwareRenderingAvailable()
 
     /* 0x18C0776E..0x18C077D5: the saved configuration (esp+0x3C) and the probe configuration (esp+0x14) */
     engine::SGfxRenderConfiguration saved = RenderConfig();
-    engine::SGfxRenderConfiguration probe;
-    probe.f00 = 1;
-    probe.fullscreen = false;
-    probe.guiMode = false;
-    probe.isNT4 = false;
-    probe.flags = 2;
-    probe.mode = saved.mode;
-    probe.hwnd = 0;
-    probe.width = saved.width;
-    probe.height = saved.height;
-    probe.x = 0;
-    probe.y = 0;
-    probe.f20 = 0;
-    probe.f24 = 0;
-    RenderConfig() = probe;
+    RenderConfig() = HardwareProbe::Config(saved);
 
     if (dev == NULL) {
         /* 0x18C077D7..0x18C07805: the device object (0x76C bytes) and its construction */
@@ -219,7 +179,7 @@ bool RebuiltGfxEngine::IsHardwareRenderingAvailable()
      * byte 1 (an unaligned read: fullscreen, guiMode, isNT4 and the low byte of the flags) and the saved hwnd. */
     uint32_t dwordAtOne;
     memcpy(&dwordAtOne, reinterpret_cast<uint8_t *>(&saved) + 1, sizeof(dwordAtOne));
-    hwError = ProbeHardwareDevice(dev, &hwObjectPossible, dwordAtOne, saved.hwnd);
+    hwError = HardwareProbe::Run(dev, &hwObjectPossible, dwordAtOne, saved.hwnd);
 
     GfxDevice *old = GfxDevice::Current();
     if (old != NULL) {

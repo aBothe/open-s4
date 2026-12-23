@@ -1,6 +1,7 @@
 /*
  * GfxDevice_InitHardware.cpp - 0x18C0DEA0 (rebuilt): the hardware (Direct3D) init of the render engine. Thiscall on the
- * device object in the original (no stack arguments, returns bool in al); here InitHardware(device).
+ * device object in the original (no stack arguments, returns bool in al); here InitHardware(device), which runs
+ * GfxHardwareInit.
  * Ported from ..\..\GfxEngine.dll (listing scratchpad an\18c0dea0.asm); the trace texts, the error names, the error
  * codes and the order of the side effects are the original's. C++ EH of the original is not reproduced.
  *
@@ -27,43 +28,38 @@
  *   IDirectDraw7 on surface34: QueryInterface (slot 0), CreateSurface (slot 6, 0x18), GetAvailableVidMem (slot 23, 0x5C)
  *   IDirect3DDevice7: SetViewport (13), SetRenderState (20), SetTexture (35); SetTextureStageState (37, 0x94) by slot
  *
- * Names: the device fields +0x10 (the IDirect3D7), +0x14 (the landscape device) and +0x18 (the object device) are
- * accessed by offset: GfxDevice.hpp names +0x10 and +0x14 as surface10 and surface14 for other functions, which is
- * not what this function stores there.
+ * Names: the device fields are those of GfxDeviceFields (GfxDevice.hpp names +0x10 and +0x14 surface10 and surface14 for
+ * other functions, which is not what this function stores there).
  */
 #include "s4.h"
 #include "engine/gfxengine/GfxDevice.hpp"
 #include "engine/gfxengine/GfxDevice_InitHardware.hpp"
+#include "engine/gfxengine/GfxHardwareInit.hpp"
+#include "engine/gfxengine/GfxCacheManager.hpp"
+#include "engine/gfxengine/GfxHardwareState.hpp"
+#include "engine/gfxengine/GfxPixelState.hpp"
+#include "engine/gfxengine/GfxSurfaceCalls.hpp"
+#include "engine/gfxengine/GfxSurfaceDescPair.hpp"
+#include "engine/gfxengine/GfxTable40ED8.hpp"
+#include "engine/gfxengine/LandscapeColourRamps.hpp"
 #include "engine/directx/IDirect3D7.hpp"
 #include "engine/directx/IDirect3DDevice7.hpp"
-#include "engine/directx/D3DViewport7.hpp"
 
 namespace engine::gfxengine {
 
 namespace {
-
-#define G_U8(addr) GAME_VAR(uint8_t, addr)
-#define G_U32(addr) GAME_VAR(uint32_t, addr)
-#define G_I32(addr) GAME_VAR(int32_t, addr)
 
 /* a string or a constant of GfxEngine.dll, by its original address */
 #define STR_AT(addr) ((const char *)(uintptr_t)(addr))
 #define DATA_AT(addr) ((const void *)(uintptr_t)(addr))
 
 /* the helper calls of GfxEngine.dll (calling conventions in the header comment above) */
-typedef void(CC_THISCALL *InitVoidFn)(void *self);                                     /* 0x18C27D30, 0x18C04F00, 0x18C03490 */
 typedef uint32_t(CC_THISCALL *DeviceValueFn)(void *self);                              /* 0x18C0DE80 */
 typedef void(CC_THISCALL *ResetObjectsFn)(void *self, uint32_t count);                 /* 0x18C2BA60 */
 typedef void(CC_THISCALL *SetCacheSizeFn)(void *self, uint32_t size);                  /* 0x18C27780 */
-typedef void(CC_THISCALL *CacheInitFn)(void *self, void *p1, void *p2, void *p3);      /* 0x18C034D0 */
 typedef void(CC_THISCALL *TableSetupFn)(void *self, uint32_t index, uint32_t d0, uint32_t d1, uint32_t d2,
                                         uint32_t mode);                                /* 0x18C22D10 */
 typedef void(CC_CDECL *PlainFn)(void);                                                 /* 0x18C0C310 */
-
-/* the wrapper calls (thiscall): Create (slot 0x2C) and the wrapped surface (slot 0x44) */
-typedef uint32_t(CC_THISCALL *WrapCreateFn)(void *self, void *target, uint32_t w, uint32_t h, uint32_t a4, uint32_t a5,
-                                            uint32_t a6, uint32_t a7, uint32_t a8, uint32_t a9, uint32_t a10);
-typedef void *(CC_THISCALL *WrapInnerFn)(void *self);
 
 /* the COM methods that the headers do not declare (stdcall, the object first) */
 typedef uint32_t(CC_STDCALL *QueryInterfaceFn)(void *self, const void *riid, void **ppv);          /* slot 0 */
@@ -73,40 +69,32 @@ typedef uint32_t(CC_STDCALL *D3DSetTextureStageStateFn)(void *self, uint32_t sta
 
 inline void **VT(void *obj) { return *(void ***)obj; }
 
-/* a field of the device at an offset that this function uses (see the file comment) */
-template <typename T>
-inline T &At(void *base, uint32_t offset) { return *reinterpret_cast<T *>(reinterpret_cast<uint8_t *>(base) + offset); }
-
 /* the render configuration bytes of the original: fullscreen (0x18C38FC9), isNT4 (0x18C38FCB), the flags (0x18C38FCC) */
 inline uint32_t FullscreenByte() { return RenderConfig().fullscreen ? 1u : 0u; }
 inline bool IsNT4() { return RenderConfig().isNT4; }
-/* the colour class (0x18C39024): 1 when the mode is 1 */
-inline uint32_t ModeIsOne() { return G_U32(0x18C39024) == 1 ? 1u : 0u; }
 /* the create target: the DirectDraw object for NT4, else the render target at +0x34 */
 inline void *Target(GfxDevice *d) { return IsNT4() ? (void *)d->dd : (void *)d->surface34; }
-/* the flag 0x18C3907A (hardware object rendering): the object textures, the object managers and the cache */
-inline bool HwObjectRendering() { return G_U8(0x18C3907A) != 0; }
-/* the wrapped surface of a wrapper (slot 0x44, no stack arguments) */
-inline void *InnerOf(void *wrapper) { return ((WrapInnerFn)VT(wrapper)[0x44 / 4])(wrapper); }
+inline engine::directx::IDirect3DDevice7 *Device7(void *p) { return static_cast<engine::directx::IDirect3DDevice7 *>(p); }
 /* the 32-bit value of a COM result */
 inline uint32_t Hr(long value) { return static_cast<uint32_t>(value); }
 
 } /* namespace */
 
 /* 0x18C0DEA0: the hardware init. */
-bool InitHardware(GfxDevice *device)
+bool GfxHardwareInit::Run(GfxDevice *gfxDevice)
 {
+    GfxDeviceFields *device = GfxDeviceFields::Of(gfxDevice);
     GFX_TRACE(STR_AT(0x18C39760)); /* "GFX ENGINE: Begin hardware init." */
     if (device->initFlag6F5 != 0 || device->initFlag6F4 != 0) {
         GFX_TRACE(STR_AT(0x18C39414)); /* "GFX ENGINE: INIT HARDWARE: Engine is already initialized!" */
         return true;
     }
 
-    ((InitVoidFn)0x18C27D30)((void *)0x18C76B98);
+    LandscapeColourRamps::Instance()->Fill();
 
     /* the IDirect3D7 object: QueryInterface on the render target (surface34), kept at +0x10 */
-    uint32_t hr = ((QueryInterfaceFn)VT(device->surface34)[0])(device->surface34, DATA_AT(0x18C353D8),
-                                                                &At<void *>(device, 0x10));
+    uint32_t hr = ((QueryInterfaceFn)VT(device->renderTarget)[0])(device->renderTarget, DATA_AT(0x18C353D8),
+                                                                  &device->d3d);
     if (hr != 0) {
         ReportError(hr, STR_AT(0x18C383C0)); /* "QueryD3DInterface" */
         return false;
@@ -118,75 +106,116 @@ bool InitHardware(GfxDevice *device)
     uint32_t cacheSize = 0x100u;
     if (GfxDevice::Current()->flag719 == 0 && LandscapeHwBit() != 0)
         cacheSize = 0x80u;
-    ((SetCacheSizeFn)0x18C27780)(device, cacheSize);
+    ((SetCacheSizeFn)0x18C27780)(gfxDevice, cacheSize);
 
+    if (!CreateLandscapeTextures(gfxDevice, cacheSize))
+        return false;
+    if (GfxHardwareState::ObjectHardware() && !CreateObjectTextures(gfxDevice))
+        return false;
+    if (!CreateRenderDevices(device) || !SetViewports(device) || !SetLandscapeStates(device))
+        return false;
+    if (GfxHardwareState::ObjectHardware() && !SetObjectStates(device))
+        return false;
+    SetupDrawTables(gfxDevice);
+
+    if (GfxHardwareState::ObjectHardware()) {
+        if (!CreatePictureManagers(device) || !CreateCacheSurfaces(device))
+            return false;
+
+        /* the object cache divisor and mask (signed division by 24, as the original does) */
+        GfxHardwareState::CacheMask() = 0xFFFF0000u;
+        GfxHardwareState::CacheDivisor() = static_cast<uint32_t>(GfxHardwareState::ViewWidth() / 24);
+        if (GfxDeviceFields::Of(GfxDevice::Current())->pictureManagers[0] != NULL)
+            GfxHardwareState::Unknown407A0() = GfxHardwareState::Unknown39060();
+    }
+
+    GfxDevice::Current()->initFlag6F5 = 1;
+    GFX_TRACE(STR_AT(0x18C394E0)); /* "GFX ENGINE: Hardware init ok." */
+    return true;
+}
+
+bool GfxHardwareInit::CreateLandscapeTextures(GfxDevice *device, uint32_t size)
+{
+    uint32_t hr;
     /* 44 landscape texture surfaces at +0x48: wrapper, colour target, Create (the size twice, 1, 1, 1, mode, 0, 0, fullscreen) */
-    for (uint32_t i = 0; i < 44; i++) {
+    for (uint32_t i = 0; i < GfxDeviceFields::kLandscapeTextureCount; i++) {
         GfxSurface *surface = NewSurface(IsNT4());
-        At<GfxSurface *>(device, 0x48 + 4 * i) = surface;
+        GfxDeviceFields::Of(device)->landscapeTextures[i] = surface;
         if (surface == NULL) {
             GFX_TRACE(STR_AT(0x18C38388)); /* "GFX ENGINE: Not enough memory to create surface object!" */
             return false;
         }
-        hr = ((WrapCreateFn)VT(surface)[0x2C / 4])(surface, Target(device), cacheSize, cacheSize, 1, 1, 1, ModeIsOne(), 0, 0,
+        hr = GfxSurfaceCalls::Create(surface, Target(device), size, size, 1, 1, 1, GfxPixelState::IsClassOne(), 0, 0,
                                                     FullscreenByte());
         if (hr != 0) {
             ReportError(hr, STR_AT(0x18C39740)); /* "CreateLandscapeTextureSurface" */
             return false;
         }
     }
+    return true;
+}
 
-    if (HwObjectRendering()) {
-        /* two object texture surfaces at +0xF8 (512 x 512) */
-        for (uint32_t i = 0; i < 2; i++) {
-            GfxSurface *surface = NewSurface(IsNT4());
-            At<GfxSurface *>(device, 0xF8 + 4 * i) = surface;
-            if (surface == NULL) {
-                GFX_TRACE(STR_AT(0x18C38388));
-                return false;
-            }
-            hr = ((WrapCreateFn)VT(surface)[0x2C / 4])(surface, Target(device), 0x200, 0x200, 1, 0, 1, 2, 0, 0, FullscreenByte());
-            if (hr != 0) {
-                ReportError(hr, STR_AT(0x18C39724)); /* "CreateObjectTextureSurface" */
-                return false;
-            }
+bool GfxHardwareInit::CreateObjectTextures(GfxDevice *device)
+{
+    uint32_t hr;
+    /* two object texture surfaces at +0xF8 (512 x 512) */
+    for (uint32_t i = 0; i < 2; i++) {
+        GfxSurface *surface = NewSurface(IsNT4());
+        GfxDeviceFields::Of(device)->objectTextures[i] = surface;
+        if (surface == NULL) {
+            GFX_TRACE(STR_AT(0x18C38388));
+            return false;
         }
-        /* two more object texture surfaces at +0x100 (512 x 512) */
-        for (uint32_t i = 0; i < 2; i++) {
-            GfxSurface *surface = NewSurface(IsNT4());
-            At<GfxSurface *>(device, 0x100 + 4 * i) = surface;
-            if (surface == NULL) {
-                GFX_TRACE(STR_AT(0x18C38388));
-                return false;
-            }
-            hr = ((WrapCreateFn)VT(surface)[0x2C / 4])(surface, Target(device), 0x200, 0x200, 0, 0, 1, 2, 0, 0, FullscreenByte());
-            if (hr != 0) {
-                ReportError(hr, STR_AT(0x18C396E8)); /* "CreateObjectTextureSystemMemory" */
-                return false;
-            }
+        hr = GfxSurfaceCalls::Create(surface, Target(device), 0x200, 0x200, 1, 0, 1, 2, 0, 0, FullscreenByte());
+        if (hr != 0) {
+            ReportError(hr, STR_AT(0x18C39724)); /* "CreateObjectTextureSurface" */
+            return false;
         }
     }
+    /* two more object texture surfaces at +0x100 (512 x 512) */
+    for (uint32_t i = 0; i < 2; i++) {
+        GfxSurface *surface = NewSurface(IsNT4());
+        GfxDeviceFields::Of(device)->objectTexturesSystem[i] = surface;
+        if (surface == NULL) {
+            GFX_TRACE(STR_AT(0x18C38388));
+            return false;
+        }
+        hr = GfxSurfaceCalls::Create(surface, Target(device), 0x200, 0x200, 0, 0, 1, 2, 0, 0, FullscreenByte());
+        if (hr != 0) {
+            ReportError(hr, STR_AT(0x18C396E8)); /* "CreateObjectTextureSystemMemory" */
+            return false;
+        }
+    }
+    return true;
+}
 
+bool GfxHardwareInit::CreateRenderDevices(GfxDeviceFields *device)
+{
     /* the landscape render device: CreateDevice(IID_IDirect3DHALDevice, the landscape surface's wrapped surface,
      * &device at +0x14); the device pointer is the 4th argument, pushed before the slot 0x44 call */
-    engine::directx::IDirect3D7 *d3d = At<engine::directx::IDirect3D7 *>(device, 0x10);
-    void *inner = InnerOf(device->landscapeSurface);
-    hr = Hr(d3d->CreateDevice(DATA_AT(0x18C353A8), inner, &At<void *>(device, 0x14)));
+    engine::directx::IDirect3D7 *d3d = static_cast<engine::directx::IDirect3D7 *>(device->d3d);
+    void *inner = GfxSurfaceCalls::Inner(device->landscapeSurface);
+    uint32_t hr = Hr(d3d->CreateDevice(DATA_AT(0x18C353A8), inner, &device->landscapeDevice));
     if (hr != 0) {
         ReportError(hr, STR_AT(0x18C39708)); /* "CreateLandscapeRenderDevice" */
         return false;
     }
 
     /* the object render device at +0x18 (from the final render surface) */
-    inner = InnerOf(device->finalRenderSurface);
-    hr = Hr(d3d->CreateDevice(DATA_AT(0x18C353A8), inner, &At<void *>(device, 0x18)));
+    inner = GfxSurfaceCalls::Inner(device->finalRenderSurface);
+    hr = Hr(d3d->CreateDevice(DATA_AT(0x18C353A8), inner, &device->objectDevice));
     if (hr != 0) {
         ReportError(hr, STR_AT(0x18C396CC)); /* "CreateObjectRenderDevice" */
         return false;
     }
+    return true;
+}
 
+bool GfxHardwareInit::SetViewports(GfxDeviceFields *device)
+{
+    uint32_t hr;
     /* the viewport at +0x1C: (0, 0, width, height, 0.0, 1.0), set on both devices */
-    engine::directx::D3DViewport7 &viewport = At<engine::directx::D3DViewport7>(device, 0x1C);
+    engine::directx::D3DViewport7 &viewport = device->viewport;
     viewport.x = 0;
     viewport.y = 0;
     viewport.width = static_cast<uint32_t>(RenderConfig().width);
@@ -194,21 +223,27 @@ bool InitHardware(GfxDevice *device)
     viewport.minZ = 0.0f;
     viewport.maxZ = 1.0f;
 
-    engine::directx::IDirect3DDevice7 *landDev = At<engine::directx::IDirect3DDevice7 *>(device, 0x14);
+    engine::directx::IDirect3DDevice7 *landDev = Device7(device->landscapeDevice);
     hr = Hr(landDev->SetViewport(&viewport));
     if (hr != 0) {
         ReportError(hr, STR_AT(0x18C396B4)); /* "SetLandscapeViewport" */
         return false;
     }
-    engine::directx::IDirect3DDevice7 *objDev = At<engine::directx::IDirect3DDevice7 *>(device, 0x18);
+    engine::directx::IDirect3DDevice7 *objDev = Device7(device->objectDevice);
     hr = Hr(objDev->SetViewport(&viewport));
     if (hr != 0) {
         ReportError(hr, STR_AT(0x18C396A0)); /* "SetObjectViewport" */
         return false;
     }
+    return true;
+}
 
+bool GfxHardwareInit::SetLandscapeStates(GfxDeviceFields *device)
+{
+    uint32_t hr;
+    engine::directx::IDirect3DDevice7 *landDev = Device7(device->landscapeDevice);
     /* the first landscape texture (+0x48) as the texture of stage 0 */
-    void *texture = InnerOf(At<GfxSurface *>(device, 0x48));
+    void *texture = GfxSurfaceCalls::Inner(device->landscapeTextures[0]);
     hr = Hr(landDev->SetTexture(0, texture));
     if (hr != 0) {
         ReportError(hr, STR_AT(0x18C39684)); /* "SetDefaultLandscapeTexture" */
@@ -251,189 +286,199 @@ bool InitHardware(GfxDevice *device)
         ReportError(hr, STR_AT(0x18C395F8)); /* "SetLandscapeLighting" */
         return false;
     }
+    return true;
+}
 
-    if (HwObjectRendering()) {
-        /* the object side (the object textures and render states) */
-        PlainFn clear = (PlainFn)0x18C0C310;
-        clear();
+bool GfxHardwareInit::SetObjectStates(GfxDeviceFields *device)
+{
+    uint32_t hr;
+    engine::directx::IDirect3DDevice7 *objDev = Device7(device->objectDevice);
+    /* the object side (the object textures and render states) */
+    PlainFn clear = (PlainFn)0x18C0C310;
+    clear();
 
-        void *objectTexture = InnerOf(At<GfxSurface *>(device, 0xF8));
-        hr = Hr(objDev->SetTexture(0, objectTexture));
-        if (hr != 0) {
-            ReportError(hr, STR_AT(0x18C395E0)); /* "SetDefaultObjectTexture" */
-            return false;
-        }
-        hr = Hr(objDev->SetRenderState(9, 1 /* D3DSHADE_FLAT */));
-        if (hr != 0) {
-            ReportError(hr, STR_AT(0x18C395CC)); /* "SetObjectShading" */
-            return false;
-        }
-        hr = Hr(objDev->SetRenderState(0x1D, 0));
-        if (hr != 0) {
-            ReportError(hr, STR_AT(0x18C395B8)); /* "SetObjectLighting" */
-            return false;
-        }
-        hr = Hr(objDev->SetRenderState(0x1B /* D3DRENDERSTATE_ALPHABLENDENABLE */, 1));
-        if (hr != 0) {
-            ReportError(hr, STR_AT(0x18C395A4)); /* "EnableAlphaBlending" */
-            return false;
-        }
-        hr = Hr(objDev->SetRenderState(0x13 /* D3DRENDERSTATE_SRCBLEND */, 5 /* D3DBLEND_SRCALPHA */));
-        if (hr != 0) {
-            ReportError(hr, STR_AT(0x18C39594)); /* "SetSourceBlend" */
-            return false;
-        }
-        hr = Hr(objDev->SetRenderState(0x14 /* D3DRENDERSTATE_DESTBLEND */, 6 /* D3DBLEND_INVSRCALPHA */));
-        if (hr != 0) {
-            ReportError(hr, STR_AT(0x18C39584)); /* "SetDestBlend" */
-            return false;
-        }
-        /* the filter: 2 (linear) when the flag bit 8 of the render flags is set, else 1 (point); MAG then MIN */
-        uint32_t filter = (RenderConfig().flags & GFX_CFG_FILTERING) != 0 ? 2u : 1u;
-        hr = Hr(((D3DSetTextureStageStateFn)VT(objDev)[0x94 / 4])(objDev, 0, 0x10 /* D3DTSS_MAGFILTER */, filter));
-        if (hr != 0) {
-            ReportError(hr, STR_AT(0x18C39570)); /* "SetObjectFiltering" */
-            return false;
-        }
-        hr = Hr(((D3DSetTextureStageStateFn)VT(objDev)[0x94 / 4])(objDev, 0, 0x11 /* D3DTSS_MINFILTER */, filter));
-        if (hr != 0) {
-            ReportError(hr, STR_AT(0x18C39570)); /* "SetObjectFiltering" */
-            return false;
-        }
+    void *objectTexture = GfxSurfaceCalls::Inner(device->objectTextures[0]);
+    hr = Hr(objDev->SetTexture(0, objectTexture));
+    if (hr != 0) {
+        ReportError(hr, STR_AT(0x18C395E0)); /* "SetDefaultObjectTexture" */
+        return false;
+    }
+    hr = Hr(objDev->SetRenderState(9, 1 /* D3DSHADE_FLAT */));
+    if (hr != 0) {
+        ReportError(hr, STR_AT(0x18C395CC)); /* "SetObjectShading" */
+        return false;
+    }
+    hr = Hr(objDev->SetRenderState(0x1D, 0));
+    if (hr != 0) {
+        ReportError(hr, STR_AT(0x18C395B8)); /* "SetObjectLighting" */
+        return false;
+    }
+    hr = Hr(objDev->SetRenderState(0x1B /* D3DRENDERSTATE_ALPHABLENDENABLE */, 1));
+    if (hr != 0) {
+        ReportError(hr, STR_AT(0x18C395A4)); /* "EnableAlphaBlending" */
+        return false;
+    }
+    hr = Hr(objDev->SetRenderState(0x13 /* D3DRENDERSTATE_SRCBLEND */, 5 /* D3DBLEND_SRCALPHA */));
+    if (hr != 0) {
+        ReportError(hr, STR_AT(0x18C39594)); /* "SetSourceBlend" */
+        return false;
+    }
+    hr = Hr(objDev->SetRenderState(0x14 /* D3DRENDERSTATE_DESTBLEND */, 6 /* D3DBLEND_INVSRCALPHA */));
+    if (hr != 0) {
+        ReportError(hr, STR_AT(0x18C39584)); /* "SetDestBlend" */
+        return false;
+    }
+    /* the filter: 2 (linear) when the flag bit 8 of the render flags is set, else 1 (point); MAG then MIN */
+    uint32_t filter = (RenderConfig().flags & GFX_CFG_FILTERING) != 0 ? 2u : 1u;
+    hr = Hr(((D3DSetTextureStageStateFn)VT(objDev)[0x94 / 4])(objDev, 0, 0x10 /* D3DTSS_MAGFILTER */, filter));
+    if (hr != 0) {
+        ReportError(hr, STR_AT(0x18C39570)); /* "SetObjectFiltering" */
+        return false;
+    }
+    hr = Hr(((D3DSetTextureStageStateFn)VT(objDev)[0x94 / 4])(objDev, 0, 0x11 /* D3DTSS_MINFILTER */, filter));
+    if (hr != 0) {
+        ReportError(hr, STR_AT(0x18C39570)); /* "SetObjectFiltering" */
+        return false;
+    }
+    return true;
+}
 
-        ((InitVoidFn)0x18C04F00)((void *)0x18C40ED8);
+/* the table calls (0x18C22D10) and the seven object draw routines, by hardware or software object drawing */
+void GfxHardwareInit::SetupDrawTables(GfxDevice *device)
+{
+    if (GfxHardwareState::ObjectHardware()) {
+        GfxTable40ED8::Instance()->Clear();
         for (uint32_t i = 0; i < 8; i++) {
-            uint32_t d0 = G_U32(0x18C739EC + 12 * i);
-            uint32_t d1 = G_U32(0x18C739EC + 12 * i + 4);
-            uint32_t d2 = G_U32(0x18C739EC + 12 * i + 8);
-            ((TableSetupFn)0x18C22D10)((void *)0x18C737E0, i, d0, d1, d2, 2);
+            const uint32_t *triple = GfxHardwareState::TableTriple(i);
+            ((TableSetupFn)0x18C22D10)((void *)0x18C737E0, i, triple[0], triple[1], triple[2], 2);
         }
-        G_U32(0x18C7673C) = 0x18C08C50;
-        G_U32(0x18C76740) = 0x18C09F30;
-        G_U32(0x18C76744) = 0x18C0A3E0;
-        G_U32(0x18C76748) = 0x18C09230;
-        G_U32(0x18C7674C) = 0x18C0A2C0;
-        G_U32(0x18C76750) = 0x18C0AB30;
-        G_U32(0x18C76754) = 0x18C09110;
+        GfxHardwareState::ObjectProcs()[0] = 0x18C08C50;
+        GfxHardwareState::ObjectProcs()[1] = 0x18C09F30;
+        GfxHardwareState::ObjectProcs()[2] = 0x18C0A3E0;
+        GfxHardwareState::ObjectProcs()[3] = 0x18C09230;
+        GfxHardwareState::ObjectProcs()[4] = 0x18C0A2C0;
+        GfxHardwareState::ObjectProcs()[5] = 0x18C0AB30;
+        GfxHardwareState::ObjectProcs()[6] = 0x18C09110;
     } else {
         /* the same table calls with the mode value of 0x18C0DE80 as the last argument */
         for (uint32_t i = 0; i < 8; i++) {
-            uint32_t d0 = G_U32(0x18C739EC + 12 * i);
-            uint32_t d1 = G_U32(0x18C739EC + 12 * i + 4);
-            uint32_t d2 = G_U32(0x18C739EC + 12 * i + 8);
+            const uint32_t *triple = GfxHardwareState::TableTriple(i);
             uint32_t mode = ((DeviceValueFn)0x18C0DE80)(device);
-            ((TableSetupFn)0x18C22D10)((void *)0x18C737E0, i, d0, d1, d2, mode);
+            ((TableSetupFn)0x18C22D10)((void *)0x18C737E0, i, triple[0], triple[1], triple[2], mode);
         }
-        G_U32(0x18C7673C) = 0x18C160A0;
-        G_U32(0x18C76740) = 0x18C1D060;
-        G_U32(0x18C76744) = 0x18C1EF70;
-        G_U32(0x18C76748) = 0x18C17350;
-        G_U32(0x18C7674C) = 0x18C1E790;
-        G_U32(0x18C76750) = 0x18C22550;
-        G_U32(0x18C76754) = 0x18C16B70;
+        GfxHardwareState::ObjectProcs()[0] = 0x18C160A0;
+        GfxHardwareState::ObjectProcs()[1] = 0x18C1D060;
+        GfxHardwareState::ObjectProcs()[2] = 0x18C1EF70;
+        GfxHardwareState::ObjectProcs()[3] = 0x18C17350;
+        GfxHardwareState::ObjectProcs()[4] = 0x18C1E790;
+        GfxHardwareState::ObjectProcs()[5] = 0x18C22550;
+        GfxHardwareState::ObjectProcs()[6] = 0x18C16B70;
     }
+}
 
-    if (HwObjectRendering()) {
-        /* the two object managers (0x9A4 bytes each) at +0x6FC: the ctor takes the wrapped surfaces of +0xF8 and +0x100
-         * and the object device; the pointer is stored before the NULL check (as the original does) */
-        for (uint32_t i = 0; i < 2; i++) {
-            void *manager = GfxNew(0x9A4);
-            if (manager != NULL) {
-                void *second = InnerOf(At<GfxSurface *>(device, 0x100 + 4 * i));
-                void *first = InnerOf(At<GfxSurface *>(device, 0xF8 + 4 * i));
-                ((CacheInitFn)0x18C034D0)(manager, first, second, objDev);
-            }
-            At<void *>(device, 0x6FC + 4 * i) = manager;
-            if (manager == NULL) {
-                GFX_TRACE(STR_AT(0x18C39530)); /* "GFX ENGINE: No memory to create PictureManager" */
-                return false;
-            }
+bool GfxHardwareInit::CreatePictureManagers(GfxDeviceFields *device)
+{
+    /* the two object managers (0x9A4 bytes each) at +0x6FC: the ctor takes the wrapped surfaces of +0xF8 and +0x100
+     * and the object device; the pointer is stored before the NULL check (as the original does) */
+    for (uint32_t i = 0; i < 2; i++) {
+        void *manager = GfxRuntime::New(0x9A4);
+        if (manager != NULL) {
+            void *second = GfxSurfaceCalls::Inner(device->objectTexturesSystem[i]);
+            void *first = GfxSurfaceCalls::Inner(device->objectTextures[i]);
+            static_cast<GfxCacheManager *>(manager)->Construct(first, second, device->objectDevice);
         }
-
-        /* the video memory for the cache surfaces (the cache size of the DirectDraw object at +0x34) */
-        G_U32(0x18C407A0) = G_U32(0x18C39060);
-        uint32_t caps[4] = {0x1000u, 0u, 0u, 0u};
-        uint32_t total = 0;
-        uint32_t freeMem = 0;
-        void *renderTarget = device->surface34;
-        hr = Hr(((DDAvailVidMemFn)VT(renderTarget)[0x5C / 4])(renderTarget, caps, &total, &freeMem));
-        if (hr != 0) {
-            ReportError(hr, STR_AT(0x18C39560)); /* "GetVideoMemory" */
+        device->pictureManagers[i] = manager;
+        if (manager == NULL) {
+            GFX_TRACE(STR_AT(0x18C39530)); /* "GFX ENGINE: No memory to create PictureManager" */
             return false;
         }
-        GFX_TRACE(STR_AT(0x18C39500), freeMem); /* "GFX ENGINE: Available vid mem for cache is %d" */
+    }
+    return true;
+}
 
-        /* the cache surfaces are made only when the free memory is above 0x118C30 (signed test); the count is zero
-         * until then */
-        At<uint32_t>(device, 0x420) = 0;
-        if (static_cast<int32_t>(freeMem - 0x118C30u) > 0) {
-            /* DDSURFACEDESC2 (0x7C bytes; the helper also writes the 0x6C bytes after it): 512-like 0x200 square,
-             * the pixel format ARGB4444 (flags 0x41, 16 bits, masks 0xF00 / 0xF0 / 0xF / 0xF000), caps 0x5000 */
-            uint32_t desc[0x3A];
-            ((InitVoidFn)0x18C03490)(desc);
-            desc[0x04 / 4] = 0x1007;   /* dwFlags: DDSD_CAPS | DDSD_HEIGHT | DDSD_WIDTH | DDSD_PIXELFORMAT */
-            desc[0x08 / 4] = 0x200;    /* dwHeight */
-            desc[0x0C / 4] = 0x200;    /* dwWidth */
-            desc[0x4C / 4] = 0x41;     /* ddpfPixelFormat.dwFlags */
-            desc[0x50 / 4] = 0;        /* dwFourCC */
-            desc[0x54 / 4] = 0x10;     /* dwRGBBitCount */
-            desc[0x58 / 4] = 0xF00;    /* dwRBitMask */
-            desc[0x5C / 4] = 0xF0;     /* dwGBitMask */
-            desc[0x60 / 4] = 0xF;      /* dwBBitMask */
-            desc[0x64 / 4] = 0xF000;   /* dwRGBAlphaBitMask */
-            desc[0x68 / 4] = 0x5000;   /* ddsCaps.dwCaps */
+bool GfxHardwareInit::CreateCacheSurfaces(GfxDeviceFields *device)
+{
+    uint32_t hr;
+    /* the video memory for the cache surfaces (the cache size of the DirectDraw object at +0x34) */
+    GfxHardwareState::Unknown407A0() = GfxHardwareState::Unknown39060();
+    uint32_t caps[4] = {0x1000u, 0u, 0u, 0u};
+    uint32_t total = 0;
+    uint32_t freeMem = 0;
+    void *renderTarget = device->renderTarget;
+    hr = Hr(((DDAvailVidMemFn)VT(renderTarget)[0x5C / 4])(renderTarget, caps, &total, &freeMem));
+    if (hr != 0) {
+        ReportError(hr, STR_AT(0x18C39560)); /* "GetVideoMemory" */
+        return false;
+    }
+    GFX_TRACE(STR_AT(0x18C39500), freeMem); /* "GFX ENGINE: Available vid mem for cache is %d" */
 
-            /* the count starts at 1 when the free memory differs from 0x198C30 (the original's unsigned "> 0" test) */
-            uint32_t more = (freeMem - 0x198C30u) != 0 ? 1u : 0u;
-            At<uint32_t>(device, 0x420) = more;
-            if (more != 0) {
-                for (;;) {
-                    uint32_t count = At<uint32_t>(device, 0x420);
-                    if (static_cast<int32_t>(count) >= 0xB4)
+    /* the cache surfaces are made only when the free memory is above 0x118C30 (signed test); the count is zero
+     * until then */
+    device->cacheCount = 0;
+    if (static_cast<int32_t>(freeMem - 0x118C30u) > 0) {
+        /* DDSURFACEDESC2 (0x7C bytes; the helper also writes the 0x6C bytes after it): 512-like 0x200 square,
+         * the pixel format ARGB4444 (flags 0x41, 16 bits, masks 0xF00 / 0xF0 / 0xF / 0xF000), caps 0x5000 */
+        GfxSurfaceDescPair desc;
+        desc.Construct();
+        desc.desc7.flags = 0x1007;   /* dwFlags: DDSD_CAPS | DDSD_HEIGHT | DDSD_WIDTH | DDSD_PIXELFORMAT */
+        desc.desc7.height = 0x200;    /* dwHeight */
+        desc.desc7.width = 0x200;    /* dwWidth */
+        desc.desc7.formatFlags = 0x41;     /* ddpfPixelFormat.dwFlags */
+        desc.desc7.fourCC = 0;        /* dwFourCC */
+        desc.desc7.bitCount = 0x10;     /* dwRGBBitCount */
+        desc.desc7.redMask = 0xF00;    /* dwRBitMask */
+        desc.desc7.greenMask = 0xF0;     /* dwGBitMask */
+        desc.desc7.blueMask = 0xF;      /* dwBBitMask */
+        desc.desc7.alphaMask = 0xF000;   /* dwRGBAlphaBitMask */
+        desc.desc7.caps = 0x5000;   /* ddsCaps.dwCaps */
+
+        /* the count starts at 1 when the free memory differs from 0x198C30 (the original's unsigned "> 0" test) */
+        uint32_t more = (freeMem - 0x198C30u) != 0 ? 1u : 0u;
+        device->cacheCount = more;
+        if (more != 0) {
+            for (;;) {
+                uint32_t count = device->cacheCount;
+                if (static_cast<int32_t>(count) >= 0xB4)
+                    break;
+                void *&cacheSurface = device->cacheSurfaces[count];
+                hr = Hr(((DDCreateSurfaceFn)VT(renderTarget)[0x18 / 4])(renderTarget, &desc, &cacheSurface, NULL));
+                if (hr != 0) {
+                    if (hr == 0x8876017Cu) { /* DDERR_OUTOFVIDEOMEMORY: the cache is full */
+                        GFX_TRACE(STR_AT(0x18C3949C), count); /* "%d cache surfaces created. Running out of video mem!" */
                         break;
-                    void *&cacheSurface = At<void *>(device, 0x150 + 4 * count);
-                    hr = Hr(((DDCreateSurfaceFn)VT(renderTarget)[0x18 / 4])(renderTarget, desc, &cacheSurface, NULL));
-                    if (hr != 0) {
-                        if (hr == 0x8876017Cu) { /* DDERR_OUTOFVIDEOMEMORY: the cache is full */
-                            GFX_TRACE(STR_AT(0x18C3949C), count); /* "%d cache surfaces created. Running out of video mem!" */
-                            break;
-                        }
-                        ReportError(hr, STR_AT(0x18C39488)); /* "CreateCacheSurfaces" */
-                        return false;
                     }
-                    hr = Hr(((DDAvailVidMemFn)VT(renderTarget)[0x5C / 4])(renderTarget, caps, &total, &freeMem));
-                    if (hr != 0) {
-                        ReportError(hr, STR_AT(0x18C39560)); /* "GetVideoMemory" */
-                        return false;
-                    }
-                    more = (freeMem - 0x198C30u) != 0 ? 1u : 0u;
-
-                    void *cacheManager = GfxNew(0x824);
-                    if (cacheManager != NULL)
-                        ((CacheInitFn)0x18C034D0)(cacheManager, At<void *>(device, 0x150 + 4 * count), NULL, objDev);
-                    At<void *>(device, 0x424 + 4 * count) = cacheManager;
-                    count = At<uint32_t>(device, 0x420);
-                    if (At<void *>(device, 0x424 + 4 * count) == NULL) {
-                        GFX_TRACE(STR_AT(0x18C39450)); /* "GFX ENGINE: Out of memory while creating CacheManager" */
-                        return false;
-                    }
-                    At<uint32_t>(device, 0x420) = count + 1;
-                    if (more == 0)
-                        break;
+                    ReportError(hr, STR_AT(0x18C39488)); /* "CreateCacheSurfaces" */
+                    return false;
                 }
+                hr = Hr(((DDAvailVidMemFn)VT(renderTarget)[0x5C / 4])(renderTarget, caps, &total, &freeMem));
+                if (hr != 0) {
+                    ReportError(hr, STR_AT(0x18C39560)); /* "GetVideoMemory" */
+                    return false;
+                }
+                more = (freeMem - 0x198C30u) != 0 ? 1u : 0u;
+
+                void *cacheManager = GfxRuntime::New(sizeof(GfxCacheManager));
+                if (cacheManager != NULL)
+                    static_cast<GfxCacheManager *>(cacheManager)->Construct(device->cacheSurfaces[count], NULL, device->objectDevice);
+                device->cacheManagers[count] = cacheManager;
+                count = device->cacheCount;
+                if (device->cacheManagers[count] == NULL) {
+                    GFX_TRACE(STR_AT(0x18C39450)); /* "GFX ENGINE: Out of memory while creating CacheManager" */
+                    return false;
+                }
+                device->cacheCount = count + 1;
+                if (more == 0)
+                    break;
             }
         }
-
-        /* the object cache divisor and mask (signed division of the global at 0x18C38FF8 by 24, as the original does) */
-        G_U32(0x18C3A030) = 0xFFFF0000u;
-        G_U32(0x18C3A028) = static_cast<uint32_t>(G_I32(0x18C38FF8) / 24);
-        if (At<void *>(GfxDevice::Current(), 0x6FC) != NULL)
-            G_U32(0x18C407A0) = G_U32(0x18C39060);
     }
-
-    GfxDevice::Current()->initFlag6F5 = 1;
-    GFX_TRACE(STR_AT(0x18C394E0)); /* "GFX ENGINE: Hardware init ok." */
     return true;
+}
+
+/* 0x18C0DEA0 */
+bool InitHardware(GfxDevice *device)
+{
+    return GfxHardwareInit::Run(device);
 }
 
 } /* namespace engine::gfxengine */

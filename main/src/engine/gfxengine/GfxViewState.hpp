@@ -1,0 +1,44 @@
+/*
+ * GfxViewState.hpp - the globals that describe the view being drawn, and the swap between the main view and the camera
+ * window (0x18C05420). The draws read only the "current" set; Swap exchanges it with the camera's set.
+ */
+#ifndef S4R_ENGINE_GFXENGINE_GFXVIEWSTATE_HPP
+#define S4R_ENGINE_GFXENGINE_GFXVIEWSTATE_HPP
+
+#include "msvc6.h"
+
+namespace engine::gfxengine {
+
+class GfxViewState {
+public:
+    /* 0x18C05420: cdecl, one argument of which only the low byte is read (nonzero: to the camera view; 0: back) */
+    static void Swap(uint32_t toCamera);
+
+    /* the screen position of the view being drawn */
+    static int32_t &OriginX() { return GAME_VAR(int32_t, 0x18C38FF0); }
+    static int32_t &OriginY() { return GAME_VAR(int32_t, 0x18C38FF4); }
+
+    /* SetWidthOfLeftGuiBorder writes the main value; the camera's counterpart is at +4 */
+    static uint32_t &LeftBorder()       { return GAME_VAR(uint32_t, 0x18C39028); }
+    static uint32_t &CameraLeftBorder() { return GAME_VAR(uint32_t, 0x18C3902C); }
+
+    /* floats, only moved here, so kept as dwords: SetTriangleSize / SetCameraTriangleSize write them */
+    static uint32_t &TriangleScaleBits()       { return GAME_VAR(uint32_t, 0x18C39060); }
+    static uint32_t &CameraTriangleScaleBits() { return GAME_VAR(uint32_t, 0x18C39064); }
+    /* floats as dwords: float(view size) of each view; the draws multiply heights by the current one */
+    static uint32_t &HeightScaleBits()       { return GAME_VAR(uint32_t, 0x18C3A508); }
+    static uint32_t &CameraHeightScaleBits() { return GAME_VAR(uint32_t, 0x18C3A50C); }
+
+private:
+    /* 0x18C76738: a table pointer (0x18C74C5C main, 0x18C7423C camera); what the tables hold is not known */
+    static uint32_t &Table76738() { return GAME_VAR(uint32_t, 0x18C76738); }
+    /* 0x18C76318: points to "view width / 24" of the current view (0x18C3A028 main, 0x18C3A02C camera) */
+    static uint32_t &TwentyFourthPointer() { return GAME_VAR(uint32_t, 0x18C76318); }
+
+    /* 0x18C03310 (cdecl, x, y): stores the pair at 0x18C408F4 and 0x18C408F8 (their use is not known) */
+    static void SetPair408F4(int32_t x, int32_t y) { ((void(CC_CDECL *)(int32_t, int32_t))0x18C03310)(x, y); }
+};
+
+} /* namespace engine::gfxengine */
+
+#endif

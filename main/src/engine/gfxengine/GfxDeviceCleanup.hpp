@@ -1,0 +1,24 @@
+/*
+ * GfxDeviceCleanup.hpp - the release of the objects a GfxDevice holds after a failed or finished setup.
+ */
+#ifndef S4R_ENGINE_GFXENGINE_GFXDEVICECLEANUP_HPP
+#define S4R_ENGINE_GFXENGINE_GFXDEVICECLEANUP_HPP
+
+#include "engine/gfxengine/GfxDevice.hpp"
+
+namespace engine::gfxengine {
+
+class GfxDeviceCleanup {
+public:
+    /* 0x18C01E90 (thiscall on the device, no stack arguments). Releases surface14, the primary and test surface
+     * wrappers, surface10, the render target and the DirectDraw object, clearing each pointer; the global DirectDraw
+     * pointer is cleared with the last one. */
+    static void Release(GfxDevice *device);
+
+private:
+    static void DestroyWrapper(GfxSurface *&wrapper);
+};
+
+} /* namespace engine::gfxengine */
+
+#endif

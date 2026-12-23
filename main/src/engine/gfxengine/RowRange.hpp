@@ -1,0 +1,21 @@
+/* RowRange.hpp - an inclusive row range of GfxEngine.dll: the fogging range and the row range of the delta draw */
+#ifndef S4R_ENGINE_GFXENGINE_ROWRANGE_HPP
+#define S4R_ENGINE_GFXENGINE_ROWRANGE_HPP
+
+#include "msvc6.h"
+
+namespace engine::gfxengine {
+
+struct RowRange {
+    int32_t first;
+    int32_t last;
+
+    static RowRange &Fogging() { return GAME_VAR(RowRange, 0x18C38700); }     /* SetFoggingRange */
+    static RowRange &DeltaRedraw() { return GAME_VAR(RowRange, 0x18C39080); } /* the rows the delta draw redraws */
+};
+
+static_assert(sizeof(RowRange) == 8, "RowRange size");
+
+} /* namespace engine::gfxengine */
+
+#endif

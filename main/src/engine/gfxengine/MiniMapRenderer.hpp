@@ -1,0 +1,61 @@
+/*
+ * MiniMapRenderer.hpp - the minimap drawing of GfxEngine.dll into the surface wrapper at GfxDevice +0x108: the full redraw
+ * and the per-frame incremental passes that RenderFrame calls. All are cdecl without arguments and return a bool in al.
+ *
+ * The scales and the grid of cell counts per pixel (the reload values of the countdown) are MiniMap's (MiniMap.hpp).
+ *
+ * The minimap has 160 rows of 160 pixels; row y starts y/2 pixels further left (the slanted map), from x = 80 in the
+ * surface. The incremental passes handle one pixel (terrain) or map cell (objects) of every 8x8 block per frame.
+ */
+#ifndef S4R_ENGINE_GFXENGINE_MINIMAPRENDERER_HPP
+#define S4R_ENGINE_GFXENGINE_MINIMAPRENDERER_HPP
+
+#include "msvc6.h"
+#include "engine/IGfxEngine.hpp"
+#include "engine/gfxengine/MiniMap.hpp"
+#include <stddef.h>
+
+namespace engine::gfxengine {
+
+class MiniMapRenderer {
+public:
+    static bool CC_CDECL Redraw();             /* 0x18C10EC0: the whole terrain, then all objects */
+    static bool CC_CDECL RefreshObjectsStep(); /* 0x18C10C90 */
+    static bool CC_CDECL RefreshTerrainStep(); /* 0x18C10920 */
+    static void CC_CDECL AdvanceScanPhase();   /* 0x18C11B10 */
+
+    static constexpr int kSize = 0xA0;       /* rows and pixels per row */
+    /* the per-pixel grids are 162 x 162, indexed [x * 162 + y] */
+    static constexpr int kGridStride = MiniMap::kGridSide;
+
+    struct Colour {
+        int32_t red, green, blue;
+    };
+    struct TerrainColour {
+        uint8_t red, green, blue;
+    };
+
+private:
+    /* 0x18C737D4 / 0x18C737D8: the pixel of the 8x8 block that the incremental passes handle this frame */
+    static int32_t &ScanX() { return GAME_VAR(int32_t, 0x18C737D4); }
+    static int32_t &ScanY() { return GAME_VAR(int32_t, 0x18C737D8); }
+    /* 0x18C6D150: per pixel, the frames until the object pass or the terrain pass may draw it again (0 = now; an object
+     * with a minimap colour of its own, set by Redraw to 0xFF) */
+    static uint8_t *Countdown() { return reinterpret_cast<uint8_t *>(0x18C6D150); }
+    /* 0x18C667C8: the minimap colour of each landscape type (cell byte 1) */
+    static const TerrainColour *TerrainColours() { return reinterpret_cast<const TerrainColour *>(0x18C667C8); }
+    /* 0x18C739E0, indexed by the owner id (entries 1.. are copied from 0x18C337C0 by 0x18C11B90) */
+    static const Colour *OwnerColours() { return reinterpret_cast<const Colour *>(0x18C739E0); }
+    /* the game's callbacks (SetMiniMapColorCallback, SetOwnerIDCallback) */
+    static ::GfxMiniMapColorProc &ColourProc() { return GAME_VAR(::GfxMiniMapColorProc, 0x18C737DC); }
+    static ::GfxOwnerIdProc &OwnerProc() { return GAME_VAR(::GfxOwnerIdProc, 0x18C76768); }
+
+    static uint16_t TerrainPixel(const uint8_t *cell);
+};
+
+static_assert(sizeof(MiniMapRenderer::Colour) == 12, "owner colour entry");
+static_assert(sizeof(MiniMapRenderer::TerrainColour) == 3, "terrain colour entry");
+
+} /* namespace engine::gfxengine */
+
+#endif

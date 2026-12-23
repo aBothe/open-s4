@@ -1,0 +1,25 @@
+/*
+ * GfxCursorState.hpp - GfxCursorState: the globals of the mouse cursor (written by the common init, undone by the
+ * device destructor).
+ */
+#ifndef S4R_ENGINE_GFXENGINE_GFXCURSORSTATE_HPP
+#define S4R_ENGINE_GFXENGINE_GFXCURSORSTATE_HPP
+
+#include "msvc6.h"
+
+namespace engine::gfxengine {
+
+struct GfxCursorState {
+    static constexpr int kCursorCount = 36;
+
+    static uint8_t &CursorShown() { return GAME_VAR(uint8_t, 0x18C38FA8); }       /* 0: ShowCursor(1) is owed */
+    static uint32_t &Unknown38FAC() { return GAME_VAR(uint32_t, 0x18C38FAC); }     /* set to -1 by the common init */
+    static uint32_t &ClassCursor() { return GAME_VAR(uint32_t, 0x18C665A8); }      /* the class cursor to restore, or 0 */
+    static uint32_t &Instance() { return GAME_VAR(uint32_t, 0x18C665AC); }         /* HINSTANCE of the resources */
+    static uint8_t &CursorClipped() { return GAME_VAR(uint8_t, 0x18C665B0); }      /* ClipCursor is active */
+    static uint32_t *Cursors() { return &GAME_VAR(uint32_t, 0x18C65DCC); }         /* kCursorCount HCURSORs */
+};
+
+} // namespace engine::gfxengine
+
+#endif

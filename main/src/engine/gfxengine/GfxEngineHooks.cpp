@@ -17,6 +17,39 @@
 #include "engine/gfxengine/landscape/VertexBuffer.hpp"
 #include "engine/gfxengine/landscape/VertexTemplates.hpp"
 #include "engine/gfxengine/camera/CameraDraw.hpp"
+#include "engine/gfxengine/DarkLandMap.hpp"
+#include "engine/gfxengine/DdBltFx.hpp"
+#include "engine/gfxengine/DeviceQueries.hpp"
+#include "engine/gfxengine/DisplayModeEnumerator.hpp"
+#include "engine/gfxengine/GfxCacheManager.hpp"
+#include "engine/gfxengine/GfxCursor.hpp"
+#include "engine/gfxengine/GfxDeviceCleanup.hpp"
+#include "engine/gfxengine/GfxDeviceLifetime.hpp"
+#include "engine/gfxengine/GfxFramePresenter.hpp"
+#include "engine/gfxengine/GfxGuiSurfaceTable.hpp"
+#include "engine/gfxengine/GfxSurfaceDescPair.hpp"
+#include "engine/gfxengine/GfxSurfaceFactory.hpp"
+#include "engine/gfxengine/GfxTable40ED8.hpp"
+#include "engine/gfxengine/GfxTemporaryText.hpp"
+#include "engine/gfxengine/GfxViewState.hpp"
+#include "engine/gfxengine/GfxViewport.hpp"
+#include "engine/gfxengine/GuiSurfaceClip.hpp"
+#include "engine/gfxengine/HeightLiftTable.hpp"
+#include "engine/gfxengine/LandscapeColourRamps.hpp"
+#include "engine/gfxengine/LayerGrid.hpp"
+#include "engine/gfxengine/MapProjection.hpp"
+#include "engine/gfxengine/MiniMap.hpp"
+#include "engine/gfxengine/MiniMapRenderer.hpp"
+#include "engine/gfxengine/PlayerColor.hpp"
+#include "engine/gfxengine/PlayerShadeTable.hpp"
+#include "engine/gfxengine/RenderConfigurationCheck.hpp"
+#include "engine/gfxengine/RenderDeviceCreation.hpp"
+#include "engine/gfxengine/RowMaxHeights.hpp"
+#include "engine/gfxengine/ShadeFormat.hpp"
+#include "engine/gfxengine/SoftwareRenderInit.hpp"
+#include "engine/gfxengine/StaticGuiSurfaces.hpp"
+#include "engine/gfxengine/TerrainCells.hpp"
+#include "engine/gfxengine/TexturePageLoader.hpp"
 #include "engine/gfxengine/delta/DeltaBody.hpp"
 
 namespace engine::gfxengine {
@@ -460,6 +493,31 @@ struct GfxHook {
     const char *tag;        /* the S4REBUILD_SKIP name */
 };
 
+/* thiscall wrappers of ports that are static or ordinary member functions */
+void CC_THISCALL HookDeviceCleanupRelease(engine::gfxengine::GfxDevice *device)
+{
+    engine::gfxengine::GfxDeviceCleanup::Release(device);
+}
+engine::gfxengine::DdBltFx *CC_THISCALL HookDdBltFxConstruct(engine::gfxengine::DdBltFx *self) { return self->Construct(); }
+uint32_t CC_THISCALL HookDdBltFxSetFillColor(engine::gfxengine::DdBltFx *self, int32_t red, int32_t green, int32_t blue,
+                                             uint32_t is555)
+{
+    return self->SetFillColor(red, green, blue, (uint8_t)is555);
+}
+void CC_THISCALL HookPlayerShadeSetColor(engine::gfxengine::PlayerShadeTable *self, int32_t player,
+                                         engine::gfxengine::PlayerColor color, engine::gfxengine::ShadeFormat format)
+{
+    self->SetColor(player, color, format);
+}
+engine::gfxengine::ShadeFormat CC_THISCALL HookShadeFormatOf(const engine::gfxengine::GfxDevice *device)
+{
+    return engine::gfxengine::DeviceQueries::ShadeFormatOf(device);
+}
+bool CC_THISCALL HookSoftwareRenderInit(engine::gfxengine::GfxDevice *device)
+{
+    return engine::gfxengine::SoftwareRenderInit::Run(device);
+}
+
 const GfxHook kGfxHooks[] = {
     {0x18C04F80, {0x56, 0x8B, 0xF1, 0x83, 0xC8}, (void *)HookIGfxEngineCtor, "EngineCtor"},
     {0x18C05220, {0x8A, 0x44, 0x24, 0x30, 0x53}, (void *)HookInitEngine, "InitEngine"},
@@ -575,6 +633,52 @@ const GfxHook kGfxHooks[] = {
     {0x18C07380, {0xA1, 0xF4, 0x64, 0xC6, 0x18}, (void *)HookEnableVideoMode, "EnableVideoMode"},
     {0x18C07720, {0x64, 0xA1, 0x00, 0x00, 0x00}, (void *)HookIsHardwareRenderingAvailable, "IsHardwareRenderingAvailable"},
     {0x18C055C0, {0xA1, 0xD4, 0x8F, 0xC3, 0x18}, (void *)HookRenderFrame, "RenderFrame"},
+    {0x18C02070, {0x83, 0xEC, 0x18, 0x53, 0x55}, (void *)&engine::gfxengine::TerrainCells::CanChangeGroundType, "TerrainCells::CanChangeGroundType"},
+    {0x18C02590, {0x8B, 0x15, 0xB4, 0xB6, 0xC3}, (void *)&engine::gfxengine::TerrainCells::UpdateShading, "TerrainCells::UpdateShading"},
+    {0x18C06D30, {0x83, 0xEC, 0x0C, 0xC7, 0x44}, (void *)&engine::gfxengine::HeightLiftTable::FillMain, "HeightLiftTable::FillMain"},
+    {0x18C06D70, {0x83, 0xEC, 0x0C, 0xC7, 0x44}, (void *)&engine::gfxengine::HeightLiftTable::FillCamera, "HeightLiftTable::FillCamera"},
+    {0x18C10920, {0xA1, 0x0C, 0x90, 0xC3, 0x18}, (void *)&engine::gfxengine::MiniMapRenderer::RefreshTerrainStep, "MiniMapRenderer::RefreshTerrainStep"},
+    {0x18C10C90, {0xA1, 0xDC, 0x37, 0xC7, 0x18}, (void *)&engine::gfxengine::MiniMapRenderer::RefreshObjectsStep, "MiniMapRenderer::RefreshObjectsStep"},
+    {0x18C10EC0, {0xA1, 0x0C, 0x90, 0xC3, 0x18}, (void *)&engine::gfxengine::MiniMapRenderer::Redraw, "MiniMapRenderer::Redraw"},
+    {0x18C11B10, {0xA1, 0xD4, 0x37, 0xC7, 0x18}, (void *)&engine::gfxengine::MiniMapRenderer::AdvanceScanPhase, "MiniMapRenderer::AdvanceScanPhase"},
+    {0x18C11720, {0xA1, 0xF4, 0x64, 0xC6, 0x18}, (void *)&engine::gfxengine::MiniMap::DrawViewFrame, "MiniMap::DrawViewFrame"},
+    {0x18C11990, {0xDB, 0x05, 0x08, 0x90, 0xC3}, (void *)&engine::gfxengine::MiniMap::UpdateScale, "MiniMap::UpdateScale"},
+    {0x18C119D0, {0x83, 0xEC, 0x08, 0xA1, 0xDC}, (void *)&engine::gfxengine::MiniMap::UpdateViewFrameSize, "MiniMap::UpdateViewFrameSize"},
+    {0x18C11A40, {0x83, 0xEC, 0x08, 0xB9, 0xA1}, (void *)&engine::gfxengine::MiniMap::CountCells, "MiniMap::CountCells"},
+    {0x18C2C1F0, {0x55, 0x57, 0x8B, 0x7C, 0x24}, (void *)&engine::gfxengine::RowMaxHeights::Build, "RowMaxHeights::Build"},
+    {0x18C02050, {0x8B, 0x44, 0x24, 0x04, 0x8B}, (void *)&engine::gfxengine::LayerGrid::Set, "LayerGrid::Set"},
+    {0x18C06760, {0x83, 0xEC, 0x08, 0xA1, 0x0C}, (void *)&engine::gfxengine::MapProjection::ScreenOffsetOfCell, "MapProjection::ScreenOffsetOfCell"},
+    {0x18C05EC0, {0xA1, 0x0C, 0x90, 0xC3, 0x18}, (void *)&engine::gfxengine::MapProjection::ClosestMapPoint, "MapProjection::ClosestMapPoint"},
+    {0x18C02280, {0xA1, 0xB4, 0xB6, 0xC3, 0x18}, (void *)&engine::gfxengine::DarkLandMap::SetCell, "DarkLandMap::SetCell"},
+    {0x18C05420, {0x8A, 0x44, 0x24, 0x04, 0x84}, (void *)&engine::gfxengine::GfxViewState::Swap, "GfxViewState::Swap"},
+    {0x18C075D0, {0x51, 0xA0, 0x5C, 0x09, 0xC4}, (void *)&engine::gfxengine::GfxTemporaryText::Draw, "GfxTemporaryText::Draw"},
+    {0x18C08560, {0x51, 0x8B, 0x0D, 0xF4, 0x64}, (void *)&engine::gfxengine::GfxGuiSurfaceTable::Draw, "GfxGuiSurfaceTable::Draw"},
+    {0x18C0E910, {0x8B, 0x44, 0x24, 0x04, 0x56}, (void *)&engine::gfxengine::GfxViewport::Set, "GfxViewport::Set"},
+    {0x18C08920, {0x8B, 0x4C, 0x24, 0x04, 0x53}, (void *)&engine::gfxengine::GuiSurfaceClip::Clip, "GuiSurfaceClip::Clip"},
+    {0x18C0F490, {0x8B, 0x0D, 0xF4, 0x64, 0xC6}, (void *)&engine::gfxengine::DeviceQueries::BlitFrameToDib, "DeviceQueries::BlitFrameToDib"},
+    {0x18C0F4E0, {0xA1, 0xF4, 0x64, 0xC6, 0x18}, (void *)&engine::gfxengine::DeviceQueries::IsFlag6F5Set, "DeviceQueries::IsFlag6F5Set"},
+    {0x18C0F500, {0xA1, 0xF4, 0x64, 0xC6, 0x18}, (void *)&engine::gfxengine::DeviceQueries::IsFlag6F4Set, "DeviceQueries::IsFlag6F4Set"},
+    {0x18C08A40, {0x83, 0xEC, 0x18, 0x53, 0x55}, (void *)&engine::gfxengine::StaticGuiSurfaces::Create, "StaticGuiSurfaces::Create"},
+    {0x18C0F350, {0x6A, 0xFF, 0x68, 0x8B, 0x01}, (void *)&engine::gfxengine::RenderDeviceCreation::Run, "RenderDeviceCreation::Run"},
+    {0x18C0F780, {0x53, 0x55, 0x8B, 0x2D, 0x00}, (void *)&engine::gfxengine::TexturePageLoader::Run, "TexturePageLoader::Run"},
+    {0x18C100A0, {0x8B, 0x44, 0x24, 0x04, 0x85}, (void *)&engine::gfxengine::DisplayModeEnumerator::OnRenderTargetMode, "DisplayModeEnumerator::OnRenderTargetMode"},
+    {0x18C10180, {0x8B, 0x44, 0x24, 0x04, 0x85}, (void *)&engine::gfxengine::DisplayModeEnumerator::OnDirectDrawMode, "DisplayModeEnumerator::OnDirectDrawMode"},
+    {0x18C10520, {0x53, 0x55, 0x56, 0x8B, 0x74}, (void *)&engine::gfxengine::RenderConfigurationCheck::Run, "RenderConfigurationCheck::Run"},
+    {0x18C01E90, {0x56, 0x8B, 0xF1, 0x57, 0x33}, (void *)HookDeviceCleanupRelease, "GfxDeviceCleanup::Release"},
+    {0x18C03330, {0x8B, 0xD1, 0x57, 0xB9, 0x19}, (void *)HookDdBltFxConstruct, "DdBltFx::Construct"},
+    {0x18C03350, {0xDB, 0x44, 0x24, 0x04, 0x8A}, (void *)HookDdBltFxSetFillColor, "DdBltFx::SetFillColor"},
+    {0x18C22D10, {0x83, 0xEC, 0x10, 0x8B, 0x44}, (void *)HookPlayerShadeSetColor, "PlayerShadeTable::SetColor"},
+    {0x18C0DE80, {0x8A, 0x81, 0xF5, 0x06, 0x00}, (void *)HookShadeFormatOf, "DeviceQueries::ShadeFormatOf"},
+    {0x18C0DD10, {0x53, 0x8B, 0x1D, 0x00, 0x10}, (void *)HookSoftwareRenderInit, "SoftwareRenderInit::Run"},
+    {0x18C03490, {0x56, 0x8B, 0xD1, 0x57, 0xB9}, (void *)engine::gfxengine::S4R_GfxSurfaceDescPair_Construct, "GfxSurfaceDescPair::Construct"},
+    {0x18C034D0, {0x8B, 0x54, 0x24, 0x08, 0x8B}, (void *)engine::gfxengine::S4R_GfxCacheManager_Construct, "GfxCacheManager::Construct"},
+    {0x18C04390, {0x64, 0xA1, 0x00, 0x00, 0x00}, (void *)engine::gfxengine::S4R_GfxSurfaceFactory_Create, "GfxSurfaceFactory::Create"},
+    {0x18C04F00, {0x8B, 0xD1, 0x57, 0xB9, 0xFF}, (void *)engine::gfxengine::S4R_GfxTable40ED8_Clear, "GfxTable40ED8::Clear"},
+    {0x18C10340, {0x83, 0xEC, 0x0C, 0x8B, 0x44}, (void *)engine::gfxengine::S4R_GfxCursor_Load, "GfxCursor::Load"},
+    {0x18C27D30, {0x83, 0xEC, 0x10, 0xD9, 0x05}, (void *)engine::gfxengine::S4R_LandscapeColourRamps_Fill, "LandscapeColourRamps::Fill"},
+    {0x18C0EA50, {0x83, 0xEC, 0x2C, 0xA0, 0xCC}, (void *)engine::gfxengine::S4R_GfxFramePresenter_Present, "GfxFramePresenter::Present"},
+    {0x18C0EE50, {0x53, 0x56, 0x8B, 0xF1, 0x57}, (void *)engine::gfxengine::S4R_GfxDeviceLifetime_Construct, "GfxDeviceLifetime::Construct"},
+    {0x18C0EF70, {0x51, 0x53, 0x55, 0x8B, 0xE9}, (void *)engine::gfxengine::S4R_GfxDeviceLifetime_Destruct, "GfxDeviceLifetime::Destruct"},
     /* IsResolutionPossible (0x18C0FC90) is rebuilt in RebuiltGfxEngine but NOT hooked: with its hook the game crashed in
      * DDRAW.dll right after "gfx engine created" (access violation at 0xA). Add its entry back once that is fixed. */
 };

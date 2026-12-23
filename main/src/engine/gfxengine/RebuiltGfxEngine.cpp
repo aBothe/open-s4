@@ -13,35 +13,40 @@
 #include "engine/gfxengine/GfxDevice.hpp"
 #include "engine/gfxengine/GfxEngineGlobals.hpp"
 #include "engine/gfxengine/Win32User.hpp"
+#include "engine/gfxengine/DeviceQueries.hpp"
+#include "engine/gfxengine/ExportGlobals.hpp"
+#include "engine/gfxengine/GfxCursorPlacement.hpp"
+#include "engine/gfxengine/GfxCursorState.hpp"
+#include "engine/gfxengine/GfxFrameState.hpp"
+#include "engine/gfxengine/GfxPresentState.hpp"
+#include "engine/gfxengine/IndexWaveTable.hpp"
+#include "engine/gfxengine/MapViewGeometry.hpp"
+#include "engine/gfxengine/EngineCallbacks.hpp"
+#include "engine/gfxengine/EngineSettings.hpp"
+#include "engine/gfxengine/FoggingState.hpp"
+#include "engine/gfxengine/RenderConfigurationCheck.hpp"
+#include "engine/gfxengine/RenderDeviceCreation.hpp"
+#include "engine/gfxengine/SoftwareRenderInit.hpp"
+#include "engine/gfxengine/StaticGuiSurfaces.hpp"
+#include "engine/gfxengine/TexturePageLoader.hpp"
 
 namespace engine::gfxengine {
 
 namespace {
 
-/* the original helpers of the render setup (conventions in GfxEngineGlobals.hpp) */
-inline void ValidateRenderConfig(const SGfxRenderConfiguration *cfg)                    /* 0x18C10520, cdecl */
-{ ((void(CC_CDECL *)(const SGfxRenderConfiguration *))0x18C10520)(cfg); }
-inline void InitHardwareStep()                                                         /* 0x18C119D0, cdecl */
-{ ((void(CC_CDECL *)())0x18C119D0)(); }
-inline bool InitRenderStep()                                                           /* 0x18C0F350, cdecl -> bool */
-{ return ((bool(CC_CDECL *)())0x18C0F350)(); }
-inline void ResetRenderState()                                                         /* 0x18C06D30, cdecl */
-{ ((void(CC_CDECL *)())0x18C06D30)(); }
-inline void SetRenderWindow(IGfxEngine *self, int a, int b)                           /* 0x18C0F9A0, stdcall, 3 args */
-{ ((void(CC_STDCALL *)(IGfxEngine *, int, int))0x18C0F9A0)(self, a, b); }
-inline void SetCameraTriangle(IGfxEngine *self, int value)                             /* 0x18C07E00, stdcall, 2 args */
-{ ((void(CC_STDCALL *)(IGfxEngine *, int))0x18C07E00)(self, value); }
-inline void DeviceUnknown08A40(IGfxEngine *self)                                       /* 0x18C08A40, cdecl */
-{ ((void(CC_CDECL *)(IGfxEngine *))0x18C08A40)(self); }
-inline bool DeviceDrawMode(GfxDevice *dev, bool bit0)                                  /* 0x18C0DEA0 (bit 0) / 0x18C0DD10, thiscall */
-{
-    return bit0 ? ((bool(CC_THISCALL *)(GfxDevice *))0x18C0DEA0)(dev)
-                : ((bool(CC_THISCALL *)(GfxDevice *))0x18C0DD10)(dev);
-}
-inline bool DeviceReady(GfxDevice *dev)                                                /* 0x18C0F780, thiscall -> bool */
-{ return ((bool(CC_THISCALL *)(GfxDevice *))0x18C0F780)(dev); }
-inline bool CreateRenderDevice(GfxDevice *dev)                                         /* 0x18C0D140, thiscall -> bool */
-{ return ((bool(CC_THISCALL *)(GfxDevice *))0x18C0D140)(dev); }
+/* the functions of the render setup that are still original */
+struct OriginalRenderSetup {
+    static void InitHardwareStep() { ((void(CC_CDECL *)())0x18C119D0)(); }        /* 0x18C119D0, cdecl */
+    static void ResetRenderState() { ((void(CC_CDECL *)())0x18C06D30)(); }        /* 0x18C06D30, cdecl */
+    static void SetRenderWindow(IGfxEngine *self, int a, int b)                   /* 0x18C0F9A0, stdcall, 3 args */
+    { ((void(CC_STDCALL *)(IGfxEngine *, int, int))0x18C0F9A0)(self, a, b); }
+    static void SetCameraTriangle(IGfxEngine *self, int value)                    /* 0x18C07E00, stdcall, 2 args */
+    { ((void(CC_STDCALL *)(IGfxEngine *, int))0x18C07E00)(self, value); }
+    static bool InitHardware(GfxDevice *dev)                                      /* 0x18C0DEA0, thiscall */
+    { return ((bool(CC_THISCALL *)(GfxDevice *))0x18C0DEA0)(dev); }
+    static bool CreateRenderDevice(GfxDevice *dev)                                /* 0x18C0D140, thiscall -> bool */
+    { return ((bool(CC_THISCALL *)(GfxDevice *))0x18C0D140)(dev); }
+};
 
 /* a new device object, as the original makes it: operator new(0x76C), then the constructor 0x18C0EE50 */
 GfxDevice *NewDevice()
@@ -61,7 +66,7 @@ RebuiltGfxEngine::RebuiltGfxEngine()
     unk08 = 0;
 
     /* the DirectDraw global and its flag are cleared (no DirectDraw object exists before the engine is made) */
-    GAME_VAR(uint8_t, 0x18C40954) = 0;
+    EngineSettings::ExclusiveModeSet() = 0;
     DirectDrawGlobal() = NULL;
 
     hwError = 0;
@@ -82,8 +87,8 @@ bool RebuiltGfxEngine::InitRenderObject()
     GfxDevice *old = GfxDevice::Current();
     if (old == NULL) {
         GFX_TRACE("GFX ENGINE: Engine is not initialized!");
-        ResetRenderState();
-        SetRenderWindow(this, 1, 0);
+        OriginalRenderSetup::ResetRenderState();
+        OriginalRenderSetup::SetRenderWindow(this, 1, 0);
         GFX_TRACE("GFX ENGINE: Init complete.");
         return true;
     }
@@ -98,20 +103,22 @@ bool RebuiltGfxEngine::InitRenderObject()
     }
 
     /* the NT4 flag (the configuration's isNT4) picks the common init or the other creator */
-    bool ok = RenderConfig().isNT4 != 0 ? dev->InitCommon() : CreateRenderDevice(dev);
-    SetCameraTriangle(this, 0x180000);
+    bool ok = RenderConfig().isNT4 != 0 ? dev->InitCommon() : OriginalRenderSetup::CreateRenderDevice(dev);
+    OriginalRenderSetup::SetCameraTriangle(this, 0x180000);
     if (!ok)
         return false;
     if (RenderConfig().guiMode != 0)
         return true;
 
-    DeviceUnknown08A40(this);
-    if (!DeviceDrawMode(GfxDevice::Current(), (RenderConfig().flags & 1) != 0))
+    StaticGuiSurfaces::Create(this);
+    const bool initialized = (RenderConfig().flags & 1) != 0 ? OriginalRenderSetup::InitHardware(GfxDevice::Current())
+                                                             : SoftwareRenderInit::Run(GfxDevice::Current());
+    if (!initialized)
         return false;
-    if (!DeviceReady(GfxDevice::Current()))
+    if (!TexturePageLoader::Run())
         return false;
-    ResetRenderState();
-    SetRenderWindow(this, 1, 0);
+    OriginalRenderSetup::ResetRenderState();
+    OriginalRenderSetup::SetRenderWindow(this, 1, 0);
     GFX_TRACE("GFX ENGINE: Init complete.");
     return true;
 }
@@ -175,7 +182,7 @@ bool RebuiltGfxEngine::InitEngine(SGfxRenderConfiguration cfg, bool mmx, int &ou
     mmxAllowed = mmx ? 1 : 0;
     outHwInfo = 0x1B;
 
-    ValidateRenderConfig(&cfg);
+    RenderConfigurationCheck::Run(&cfg);
     RenderConfig() = cfg;
 
     if (cfg.isNT4 != 0) {
@@ -208,10 +215,10 @@ bool RebuiltGfxEngine::InitEngine(SGfxRenderConfiguration cfg, bool mmx, int &ou
     /* hardware object rendering: the flag 2 of the configuration and the object's own flag (+0x24) */
     LayerFullRedraw() = 1;
     if ((cfg.flags & 2) != 0 && hwObjectPossible != 0) {
-        GAME_VAR(uint8_t, 0x18C3907A) = 1;
+        ExportGlobals::HardwareObjectRendering() = 1;
         GFX_TRACE("GFX ENGINE: Hardware object rendering enabled.");
     } else {
-        GAME_VAR(uint8_t, 0x18C3907A) = 0;
+        ExportGlobals::HardwareObjectRendering() = 0;
         GFX_TRACE("GFX ENGINE: Hardware object rendering disabled.");
     }
     if (hwObjectPossible != 0) {
@@ -222,8 +229,8 @@ bool RebuiltGfxEngine::InitEngine(SGfxRenderConfiguration cfg, bool mmx, int &ou
         outHwInfo = 0x1B;
     }
 
-    InitHardwareStep();
-    if (!InitRenderStep())
+    OriginalRenderSetup::InitHardwareStep();
+    if (!RenderDeviceCreation::Run())
         return false;
 
     if (hwError == 0 || swError == 0)
@@ -252,7 +259,7 @@ bool RebuiltGfxEngine::IsGuiMode()
 /* 0x18C05E00 */
 int RebuiltGfxEngine::GetGfxMode()
 {
-    return GAME_VAR(int, 0x18C39024);
+    return DeviceQueries::ColourClass();
 }
 
 /* 0x18C05E10 */
@@ -281,10 +288,10 @@ bool RebuiltGfxEngine::IsGfxEngineRebuilded()
 /* 0x18C0FA30: the cursor shape; -1 (no shape set) reads as 0, and 0 is stored back */
 int RebuiltGfxEngine::GetCursorShape()
 {
-    int shape = GAME_VAR(int, 0x18C38FAC);
+    int shape = static_cast<int>(GfxCursorState::Unknown38FAC());
     if (shape == -1) {
         shape = 0;
-        GAME_VAR(int, 0x18C38FAC) = 0;
+        GfxCursorState::Unknown38FAC() = 0;
     }
     return shape;
 }
@@ -292,71 +299,69 @@ int RebuiltGfxEngine::GetCursorShape()
 /* 0x18C06D20 */
 void RebuiltGfxEngine::EnableIconLayer(bool on)
 {
-    GAME_VAR(uint8_t, 0x18C39079) = on ? 1 : 0;
+    EngineSettings::IconLayerEnabled() = on ? 1 : 0;
 }
 
 /* 0x18C06D00 */
 void RebuiltGfxEngine::SetIconCallbacks(GfxIconSelectProc select, GfxIconGetProc get)
 {
-    GAME_VAR(void *, 0x18C76760) = (void *)select;
-    GAME_VAR(void *, 0x18C76764) = (void *)get;
+    EngineCallbacks::IconSelect() = select;
+    EngineCallbacks::IconGet() = get;
 }
 
 /* 0x18C06E10 */
 void RebuiltGfxEngine::SetReloadCallback(GfxReloadProc proc)
 {
-    GAME_VAR(void *, 0x18C665C0) = (void *)proc;
+    EngineCallbacks::Reload() = proc;
 }
 
 /* 0x18C06E20 */
 void RebuiltGfxEngine::SetOwnerIDCallback(GfxOwnerIdProc proc)
 {
-    GAME_VAR(void *, 0x18C76768) = (void *)proc;
+    EngineCallbacks::OwnerId() = proc;
 }
 
 /* 0x18C06B50 */
 void RebuiltGfxEngine::SetMiniMapColorCallback(GfxMiniMapColorProc proc)
 {
-    GAME_VAR(void *, 0x18C737DC) = (void *)proc;
+    EngineCallbacks::MiniMapColor() = proc;
 }
 
 /* 0x18C06DB0 */
 void RebuiltGfxEngine::SetWidthOfLeftGuiBorder(uint32_t width)
 {
-    GAME_VAR(uint32_t, 0x18C39028) = width;
+    MapViewGeometry::LeftGuiBorderWidth() = static_cast<int32_t>(width);
 }
 
 /* 0x18C06E30 */
 void RebuiltGfxEngine::SetTickCounterAddress(void *address)
 {
-    GAME_VAR(void *, 0x18C40950) = address;
+    EngineSettings::TickCounterAddress() = address;
 }
 
 /* 0x18C06C00 */
 void RebuiltGfxEngine::ForceMiniMapRefresh()
 {
-    GAME_VAR(uint8_t, 0x18C39078) = 1;
+    GfxFrameState::MiniMapRefresh() = 1;
 }
 
 /* 0x18C06E40 */
 void RebuiltGfxEngine::SetIndexWave1(uint32_t index, uint8_t value)
 {
-    GAME_VAR(uint8_t, 0x18C66544) = value;
-    GAME_VAR(uint32_t, 0x18C66558) = index;
+    IndexWaveTable::Instance().Store(1, index, value);
 }
 
 /* 0x18C07080 */
 void RebuiltGfxEngine::SetIndexBorderstone(uint32_t index, uint8_t value)
 {
-    GAME_VAR(uint8_t, 0x18C665A0) = value;
-    GAME_VAR(uint32_t, 0x18C665A4) = index;
+    EngineSettings::BorderstoneValue() = value;
+    EngineSettings::BorderstoneIndex() = index;
 }
 
 /* 0x18C07CA0 */
 void RebuiltGfxEngine::SetFoggingUpdateMode(uint32_t mode)
 {
-    GAME_VAR(uint32_t, 0x18CA11F4) = 0xF;
-    GAME_VAR(uint32_t, 0x18C3A510) = mode;
+    FoggingState::SetUpdateMode(mode);
 }
 
 /* 0x18C07E90: the x87 code multiplies the integer by the float constants 24.0, 1.65f and 0.03125 (exact powers of two
@@ -375,88 +380,20 @@ int32_t RebuiltGfxEngine::GetRenderHeight(int32_t value)
     return t >> 16;
 }
 
-/* 0x18C07C40: the step and the fixed value -50000 are stored first; when the step is unchanged the function ends.
- * Otherwise the fading range widens: 0x18C39080 takes the smaller of itself and 0x18C38700, 0x18C39084 the larger of
- * itself and 0x18C38704; the step is kept at 0x18C40A64 and the dirty flag at 0x18C3906C is set. (signed compares) */
+/* 0x18C07C40 */
 void RebuiltGfxEngine::SetFoggingFadingStep(int32_t step)
 {
-    GAME_VAR(int32_t, 0x18CA11F4) = step;
-    GAME_VAR(uint32_t, 0x18C3A510) = 0xFFFF3CB0u;
-    if (step == GAME_VAR(int32_t, 0x18C40A64))
-        return;
-    int32_t lo = GAME_VAR(int32_t, 0x18C38700);
-    if (lo < GAME_VAR(int32_t, 0x18C39080))
-        GAME_VAR(int32_t, 0x18C39080) = lo;
-    int32_t hi = GAME_VAR(int32_t, 0x18C38704);
-    if (hi > GAME_VAR(int32_t, 0x18C39084))
-        GAME_VAR(int32_t, 0x18C39084) = hi;
-    GAME_VAR(int32_t, 0x18C40A64) = step;
-    GAME_VAR(uint8_t, 0x18C3906C) = 1;
+    FoggingState::SetFadingStep(step);
 }
-
-namespace {
-
-/* the 0x28-byte cursor object of the device (cursor71C, cursor744): the box the cursor is drawn in, read by the
- * cursor drawing code. Field offsets as the code uses them. */
-struct CursorBox {
-    int32_t unk00;
-    int32_t x1;        /* +0x04 */
-    int32_t y1;        /* +0x08 */
-    int32_t x2;        /* +0x0C */
-    int32_t y2;        /* +0x10 */
-    int32_t clipLeft;  /* +0x14 */
-    int32_t clipTop;   /* +0x18 */
-    int32_t srcW;      /* +0x1C */
-    int32_t srcH;      /* +0x20 */
-    uint8_t flag;      /* +0x24 */
-    uint8_t pad[3];
-};
-static_assert(sizeof(CursorBox) == 0x28, "CursorBox is the 0x28-byte cursor object");
-
-/* 0x18C10290 (thiscall on the cursor object): a 0x18 square around (x, y), clipped to the render size. */
-void SetCursorBox(CursorBox *box, int x, int y, bool flag)
-{
-    const int width = RenderConfig().width;
-    const int height = RenderConfig().height;
-    box->x1 = x - 8;
-    box->y1 = y - 8;
-    box->x2 = x + 0x18;
-    box->y2 = y + 0x18;
-    box->clipLeft = 0;
-    box->clipTop = 0;
-    box->srcW = 0x20;
-    box->srcH = 0x20;
-    box->flag = flag ? 1 : 0;
-    if (box->y2 > height) {
-        const int over = box->y2 - height;
-        box->y2 = height;
-        box->srcH = 0x20 - over;
-    }
-    if (box->x2 > width) {
-        const int over = box->x2 - width;
-        box->x2 = width;
-        box->srcW = 0x20 - over;
-    }
-    if (box->y1 < 0) {
-        box->clipTop = -box->y1;
-        box->y1 = 0;
-    }
-    if (box->x1 < 0) {
-        box->clipLeft = -box->x1;
-        box->x1 = 0;
-    }
-}
-
-} /* namespace */
 
 /* 0x18C0F9A0: shape 0..0x23 from the cursor handle table; shape out of range does nothing. The cursor is shown or
  * hidden with ShowCursor when the state changes; SetCursor sets the cursor (its result is kept as the current cursor
  * when none was set); the window class cursor is replaced; the shape is kept at 0x18C38FAC. */
 void RebuiltGfxEngine::SetCursorShape(bool show, int shape)
 {
-    if (shape < 0 || shape >= 0x24)
+    if (shape < 0 || shape >= GfxCursorState::kCursorCount)
         return;
-    uint8_t &shown = GAME_VAR(uint8_t, 0x18C38FA8);
+    uint8_t &shown = GfxCursorState::CursorShown();
     if (show) {
         if (shown == 0) {
             user32::ShowCursor(1);
@@ -468,13 +405,13 @@ void RebuiltGfxEngine::SetCursorShape(bool show, int shape)
             shown = 0;
         }
     }
-    const HCURSOR handle = (HCURSOR)(uintptr_t)GAME_VAR(uint32_t, 0x18C65DCC + 4u * shape);
-    if (GAME_VAR(uint32_t, 0x18C665A8) == 0)
-        GAME_VAR(uint32_t, 0x18C665A8) = (uint32_t)(uintptr_t)user32::SetCursor(handle);
+    const HCURSOR handle = (HCURSOR)(uintptr_t)GfxCursorState::Cursors()[shape];
+    if (GfxCursorState::ClassCursor() == 0)
+        GfxCursorState::ClassCursor() = (uint32_t)(uintptr_t)user32::SetCursor(handle);
     else
         user32::SetCursor(handle);
     user32::SetClassLongA(RenderConfig().hwnd, -12 /* GCL_HCURSOR */, (LONG)(uintptr_t)handle);
-    GAME_VAR(int32_t, 0x18C38FAC) = shape;
+    GfxCursorState::Unknown38FAC() = static_cast<uint32_t>(shape);
 }
 
 /* 0x18C0FA60: fix = true keeps the cursor at the mouse position (inside the window), in the box chosen by hide;
@@ -484,14 +421,14 @@ void RebuiltGfxEngine::FixCursor(bool fix, bool hide)
     GfxDevice *dev = GfxDevice::Current();
     if (dev == NULL)
         return;
-    const bool fixed = GAME_VAR(uint8_t, 0x18C665B0) != 0;
+    const bool fixed = GfxCursorState::CursorClipped() != 0;
     if (fixed) {
         if (fix)
             return;
         SetCursorShape(true, unk08);
-        SetCursorBox(reinterpret_cast<CursorBox *>(dev->cursor71C), 0, 0, false);
-        SetCursorBox(reinterpret_cast<CursorBox *>(dev->cursor744), 0, 0, false);
-        GAME_VAR(uint8_t, 0x18C665B0) = 0;
+        GfxCursorPlacement::Set(GfxCursorPlacement::From(dev->cursor71C), 0, 0, false);
+        GfxCursorPlacement::Set(GfxCursorPlacement::From(dev->cursor744), 0, 0, false);
+        GfxCursorState::CursorClipped() = 0;
         return;
     }
     if (!fix)
@@ -499,11 +436,10 @@ void RebuiltGfxEngine::FixCursor(bool fix, bool hide)
     POINT pt = {0, 0};
     user32::GetCursorPos(&pt);
     user32::ScreenToClient(RenderConfig().hwnd, &pt);
-    CursorBox *box = reinterpret_cast<CursorBox *>(hide ? dev->cursor744 : dev->cursor71C);
-    SetCursorBox(box, pt.x, pt.y, true);
+    GfxCursorPlacement::Set(GfxCursorPlacement::From(hide ? dev->cursor744 : dev->cursor71C), pt.x, pt.y, true);
     unk08 = GetCursorShape();
     SetCursorShape(false, unk08);
-    GAME_VAR(uint8_t, 0x18C665B0) = 1;
+    GfxCursorState::CursorClipped() = 1;
 }
 
 /* 0x18C0F850: the frame. A minimised window or the 0x18C40A5C flag ends with success. Without the device, or with
@@ -515,7 +451,7 @@ bool RebuiltGfxEngine::ShowFrame()
 {
     if (user32::IsIconic(RenderConfig().hwnd))
         return true;
-    if (GAME_VAR(uint32_t, 0x18C40A5C) != 0)
+    if (GfxFrameState::ReinitCountdown() != 0)
         return true;
     GfxDevice *dev = GfxDevice::Current();
     if (dev == NULL) {
@@ -543,7 +479,7 @@ bool RebuiltGfxEngine::ShowFrame()
     const RECT dst = {x0, y0, x0 + (LONG)w, y0 + (LONG)h};
     void **vt = *(void ***)dev->primarySurface;
     const uint32_t hr = ((uint32_t(CC_THISCALL *)(void *, const RECT *, void *, const RECT *, uint32_t, void *))vt[0x14 / 4])(
-        dev->primarySurface, &dst, dev->finalRenderSurface, &src, 0x200 /* DDBLT_WAIT */, (void *)(uintptr_t)0x18C66490);
+        dev->primarySurface, &dst, dev->finalRenderSurface, &src, 0x200 /* DDBLT_WAIT */, GfxPresentState::BltFx());
     if (hr != 0) {
         ReportError(hr, "BlitFinalRenderSurfaceToPrimary");
         return false;
@@ -620,13 +556,13 @@ bool RebuiltGfxEngine::IsResolutionPossible(int mode)
 /* 0x18C0FA50 */
 bool RebuiltGfxEngine::IsCursorVisible()
 {
-    return GAME_VAR(uint8_t, 0x18C38FA8) != 0;
+    return GfxCursorState::CursorShown() != 0;
 }
 
 /* 0x18C0FB40 */
 bool RebuiltGfxEngine::IsCursorFixed()
 {
-    return GAME_VAR(uint8_t, 0x18C665B0) != 0;
+    return GfxCursorState::CursorClipped() != 0;
 }
 
 /* 0x18C05CA0: without renderFlag the answer is false; with it, the configuration's flag bit 0 */
