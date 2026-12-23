@@ -5,12 +5,15 @@
  *   Partial: the members of CWarShip.hpp (slots 0, 2, 5, 27, 36, 47, 55, 63 and the dtor body). The constructor is not rebuilt yet.
  */
 
+#include "game/objects/RingScan.hpp"
 #include "msvc6_stream.h"
 #include "msvc6.h"
 #include "s4.h"
 #include "game/objects/DrawRecord.hpp"
 #include "game/objects/CShip.hpp"
 #include "game/objects/CWarShip.hpp"
+#include "game/objects/CPile.hpp"
+#include "game/simulation/CObjectList.hpp"
 #include "util/BlockPool.hpp"
 #include "game/states/CStateGame.hpp"
 
@@ -64,7 +67,7 @@ game::simulation::DrawRecord *game::simulation::CWarShip::StepAndDraw()
     DrawRecord &record = DrawRecord::Instance();
     if (HasFlag(ObjectFlags::Selected)) {
         record.frame = static_cast<uint8_t>(HealthFrame());
-        record.level = ((uint8_t(CC_THISCALL *)(void *))0x0046D1F0u)(this); /* the level's table entry */
+        record.level = static_cast<uint8_t>(LevelTableEntry()); /* the level's table entry */
     }
     return &record;
 }
@@ -87,7 +90,7 @@ void game::simulation::CWarShip::Slot27(const uint8_t *object)
     const uint32_t packed = *reinterpret_cast<const uint32_t *>(object + 0x10);
     const uint32_t x = packed & 0xFFFFu;
     const int32_t y = static_cast<int32_t>(packed) >> 16;
-    const uint8_t found = ((uint8_t(CC_THISCALL *)(void *, uint32_t, int32_t))0x0046D570u)(this, x, y);
+    const uint8_t found = ScanRingCells(x, y);
     if (found == 0) {
         ((void(CC_THISCALL *)(void *, const uint8_t *))0x0046A8F0u)(this, object);
     }
@@ -110,7 +113,7 @@ void game::simulation::CWarShip::Slot36()
     const uint32_t threshold = timerA4
         + *reinterpret_cast<const uint32_t *>(0x005CA4DCu);
     if (threshold < clock) {
-        ((void(CC_THISCALL *)(void *))0x0046D630u)(this);
+        LoadFromNearbyPile();
         const uint32_t object = ((uint32_t(CC_THISCALL *)(void *))0x00467C70u)(this);
         if (object != 0) {
             ((void(CC_THISCALL *)(void *, uint32_t))0x00467D00u)(this, object);
@@ -124,6 +127,102 @@ void CC_THISCALL S4R_CWarShip_Slot36(game::simulation::CWarShip *self)
 {
     self->Slot36();
     S4R_NO_TAIL_JUMP();
+}
+
+/* Entry 4 - q of the table at base, with the original's signed clamp: idx = 4 - q; a negative idx becomes 0, an idx above 4 becomes 4. */
+static uint32_t WarShipLevelPick(uint32_t base, uint32_t q)
+{
+    uint32_t idx = 4u - q;
+    if (static_cast<int32_t>(idx) < 0) {
+        idx = 0u;
+    } else if (static_cast<int32_t>(idx) > 4) {
+        idx = 4u;
+    }
+    return *reinterpret_cast<const uint32_t *>(base + 4u * idx);
+}
+
+/* 0x46D1F0 (thiscall, no arguments; ret 0): see CWarShip.hpp. The original's SEH-free path; eax is the entry. */
+uint32_t game::simulation::CWarShip::LevelTableEntry()
+{
+    const VehicleTypeData *rec = typeData;
+    if (rec == nullptr) {
+        return 0;
+    }
+    const uint8_t byte20 = *(reinterpret_cast<const uint8_t *>(this) + 0x20);
+    if ((byte20 & 0xFu) != 1u) {
+        const uint32_t q = (static_cast<uint32_t>(ammoCount) * 4u) / rec->ammoCapacity54;
+        return WarShipLevelPick(0x0062C4F8u, q);
+    }
+    const uint8_t *g = *reinterpret_cast<uint8_t **>(0x005D78ACu);
+    int32_t n = *reinterpret_cast<const int32_t *>(g + 8);
+    if (n <= 0) {
+        n = 1;
+    }
+    const uint32_t w = static_cast<uint32_t>(byte20) >> 4;
+    uint32_t r = ((uint32_t(CC_CDECL *)(uint32_t))0x004B72F0u)(w);
+    const uint32_t cap = static_cast<uint32_t>(n) * 40u;
+    if (cap == 0) {
+        return 0;                                   /* the original's shared "return 0" path */
+    }
+    if (r > cap) {
+        r = cap;
+    }
+    return WarShipLevelPick(0x0062C4F8u, (r * 4u) / cap);
+}
+
+uint32_t CC_THISCALL S4R_CWarShip_LevelTableEntry(game::simulation::CWarShip *self)
+{
+    const uint32_t result = self->LevelTableEntry();
+    S4R_NO_TAIL_JUMP();   /* keeps the ret 0 of this function */
+    return result;
+}
+
+/* 0x46D570 (thiscall, two stack arguments; ret 8; returns al 1 on a hit): see CWarShip.hpp. Identical to 0x4642F0 except the
+   mixin (+0xA8 here, +0xB0 in CCatapult). The loop runs for entries 0 to the word 0x66E5C6 inclusive. */
+uint8_t game::simulation::CWarShip::ScanRingCells(uint32_t x, int32_t y)
+{
+    return ScanRingForTarget(this, mixin, x, y);
+}
+
+uint8_t CC_THISCALL S4R_CWarShip_ScanRingCells(game::simulation::CWarShip *self, uint32_t x, int32_t y)
+{
+    const uint8_t result = self->ScanRingCells(x, y);
+    S4R_NO_TAIL_JUMP();   /* keeps the ret 8 of this function */
+    return result;
+}
+
+/* 0x46D630 (thiscall, no arguments; ret 0): see CWarShip.hpp. eax is not a result (the caller does not read it). */
+void game::simulation::CWarShip::LoadFromNearbyPile()
+{
+    if (*(reinterpret_cast<const uint8_t *>(this) + 0xC0) == 0) {
+        return;
+    }
+    if (static_cast<uint32_t>(ammoCount) >= typeData->ammoCapacity54) {
+        return;
+    }
+    const uint32_t id = ((uint32_t(CC_THISCALL *)(void *))0x0046D6C0u)(this);
+    if (id == 0) {
+        return;
+    }
+    game::simulation::CPile *pile = static_cast<game::simulation::CPile *>(game::simulation::CObjectList::Instance()[id]);
+    const uint32_t slotA = ((uint32_t(CC_THISCALL *)(void *))VFUNC(this, 55))(this);
+    const int32_t diff = static_cast<int32_t>(pile->amountByte) - static_cast<int32_t>(pile->byte46);
+    const int32_t take = static_cast<int32_t>(slotA * static_cast<uint32_t>(diff));
+    const int32_t room = static_cast<int32_t>(typeData->ammoCapacity54) - static_cast<int32_t>(ammoCount);
+    int32_t smaller = take;
+    if (!(take < room)) {
+        smaller = room;
+    }
+    const uint32_t slotB = ((uint32_t(CC_THISCALL *)(void *))VFUNC(this, 55))(this);
+    const int32_t count = smaller / static_cast<int32_t>(slotB);
+    pile->TakeAmount(count);
+    ammoCount = static_cast<uint8_t>(ammoCount + static_cast<uint8_t>(smaller));
+}
+
+void CC_THISCALL S4R_CWarShip_LoadFromNearbyPile(game::simulation::CWarShip *self)
+{
+    self->LoadFromNearbyPile();
+    S4R_NO_TAIL_JUMP();   /* keeps the ret 0 of this function */
 }
 
 /* 0x46D340 (thiscall, no arguments; ret 0): see CWarShip.hpp. */

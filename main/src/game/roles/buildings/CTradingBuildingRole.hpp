@@ -36,6 +36,7 @@
 namespace game {
 namespace simulation {
 class CBuilding;
+class CPile;
 class ObjectBase;
 }
 namespace tasks {
@@ -322,6 +323,61 @@ public:
        callees do not throw. The name is a guess. */
     void ReleaseOwnedBlocks();
 
+    /* 0x43C490 (thiscall, one argument; ret 4; not virtual): the original is a bare `ret 4` (C2 04 00): nothing runs. Called by
+       CTradePileRole::Slot3 with the slot 15 result. The class is taken from the code around it (0x43C4A0 is this class), not from a vtable. */
+    void NoOpStub(uint32_t value);
+
+    /* 0x43C3E0 (thiscall, three stack arguments: the pile's id, the index, a value that is not read; ret 0xC; not virtual). For an index
+       other than 0: the pile (kind 0x10 object of the id, else null) gives its role's Counter (0x41CB80); when it is nonzero, table180[index]
+       gets the low byte of the counter added and the counter is set to 0 (SetCounter). */
+    void AddCounterToTable180(uint32_t pileId, uint32_t index, uint32_t unused);
+
+    /* 0x43AFD0 (thiscall, three stack arguments: the pile's id, the index, a value that is not read; ret 0xC; not virtual). For an index
+       other than 0: the owner (ownerId, kind 8, else null) gives its sector (0x4202D0); the sector object gets 0x49B010 (ownerId, id, index)
+       and, when table180[index] is nonzero, 0x49ADA0 (ownerId, id, index). */
+    void PileIndexStep(uint32_t pileId, uint32_t oldGood, uint32_t newGood);
+
+    /* 0x43A8D0 (thiscall, three stack arguments: the pile, cellA, cellB; ret 0xC; not virtual). cellA and cellB index the sector objects
+       (0x7798A4) directly. Does nothing when they are equal. Else the pile's slot 15 value and its role's state decide the calls on the
+       two sectors (see the .cpp); then for each index 1..42 with table180[index] nonzero, 0x49B2D0 runs on sector A and 0x49B0D0 on sector B.
+       The eax left by the original is not reproduced (void); CTradePileRole::Slot14 returns straight after it. */
+    void MovePileCells(game::simulation::CPile *pile, uint32_t cellA, uint32_t cellB);
+
+    /* 0x441AC0 (thiscall, one stack argument: the count, signed; ret 4; not virtual). For each pile id of pileIds (footprint tradePileCount of
+       them) while the count is positive: a pile of kind 0x10 whose role has State 0 gets SetState(5) and the count goes down by 8. */
+    void SetPileStatesFive(int32_t count);
+
+    /* 0x441A20 (thiscall, three stack arguments: an argument that is not read, the index, the count; ret 0xC; not virtual). For each pile of
+       pileIds: when its role's State is 3, the count is positive and the pile's slot 10 value is positive, the role gets SetState(4) and
+       0x41CD50 (count, index, pile) on the role; the count goes down by the result. */
+    void TakeFromPiles(uint32_t unused, int32_t index, int32_t count);
+
+    /* 0x4418C0 (thiscall, one stack argument: the ship's id; ret 4; not virtual). field278 gets the id and flag27C is set. The ship is the object
+       of the id when its kind is 2 or 4 (else null). When GetDwordB8 of the ship is zero: SetIdA8 (0x4688B0 of the ship), SetIdAC (the owner's
+       id), SetDwordB8 (2), KeyPairAdd(this, the ship's id, 1, byteBD) and 0x468E50 (1, raw). The eax left by the original at its ret is not
+       reproduced (void); its caller SweepShipTarget returns straight after the call. */
+    void SetShipField278(uint32_t shipId);
+
+    /* 0x43CC40 (thiscall, one stack argument: the new word17C; ret 4; not virtual). When word17C is nonzero, the object of it gets virtual
+       slot 16 with the owner's id. If the owner's id equals the argument, word17C is cleared, SweepEntriesA runs and 0x43E4E0 runs with word17C re-read (normally 0). Else
+       word17C takes the argument, 0x43E4E0 runs with it, the object of word17C gets virtual slot 29 with the owner's id, and when the owner
+       is a building with flag 0x200 DrawIconLinks runs. */
+    void SetWord17C(uint32_t value);
+
+    /* 0x43D3A0 (thiscall, two stack arguments: the index, the delta (signed); ret 8; not virtual). Delta 0: table1D6 loses bit 2 (0x442190),
+       table180[index] and table1AB[index] become 0, and 0x43CEE0 (index) runs unless the owner's flag 0x1000 is set. Delta 100: table1D6 gets
+       bit 2 (0x442160) and both tables become 100. Delta above 0 and below 100: table1D6 gets bit 2, then table180 gets the delta when the sum
+       is at most 100 (else both tables become 100), and table1AB gets the delta. Delta below 0: when table180 plus delta is negative, the same
+       as delta 0 with the sum's clear; else table180 takes the sum, table1AB takes its delta, and 0x43CEE0 runs when the owner has no flag
+       0x1000 and the new table1AB value is 0. */
+    void AddToTable180(uint32_t index, int32_t delta);
+
+    /* 0x43D540 (thiscall, one stack argument: the index; ret 4; not virtual). v = table1D6[index] (signed) with its low two bits cleared
+       (0x4421D0). table1D6 loses the bits of v (0x442190). When v >= 8, table1D6 becomes 0; otherwise mask 4 (v 0) or 8 (v nonzero) is ORed
+       in (0x442160). Then, when the owner is a building (kind 8), 0x4B1750 runs with (owner's high nibble of +0x20, owner, index, the masked
+       table1D6 value). Finally, when v is nonzero, 0x4420A0 (index, v) runs. */
+    void RefreshTable1D6Entry(uint32_t index);
+
     /* fields after the interface's 0x178 bytes; only those used by rebuilt code are named */
     game::buildings::BuildingFootprint *footprint; /* +0x178 */
     uint16_t  word17C;                             /* +0x17C */
@@ -435,6 +491,9 @@ void CC_THISCALL S4R_CTradingBuildingRole_SweepEntriesA(game::roles::buildings::
 void CC_THISCALL S4R_CTradingBuildingRole_SweepEntriesB(game::roles::buildings::CTradingBuildingRole *self); /* 0x43F000 (ret 0) */
 void CC_THISCALL S4R_CTradingBuildingRole_ProbeTradeTargets(game::roles::buildings::CTradingBuildingRole *self); /* 0x43F190 (ret 0) */
 void CC_THISCALL S4R_CTradingBuildingRole_DrawIconLinks(game::roles::buildings::CTradingBuildingRole *self); /* 0x43CD30 (ret 0) */
+void CC_THISCALL S4R_CTradingBuildingRole_SetWord17C(game::roles::buildings::CTradingBuildingRole *self, uint32_t value); /* 0x43CC40 (ret 4) */
+void CC_THISCALL S4R_CTradingBuildingRole_AddToTable180(game::roles::buildings::CTradingBuildingRole *self, uint32_t index, int32_t delta); /* 0x43D3A0 (ret 8) */
+void CC_THISCALL S4R_CTradingBuildingRole_RefreshTable1D6Entry(game::roles::buildings::CTradingBuildingRole *self, uint32_t index); /* 0x43D540 (ret 4) */
 void CC_THISCALL S4R_CTradingBuildingRole_ClearShipTarget(game::roles::buildings::CTradingBuildingRole *self); /* 0x43FBB0 (ret 0) */
 void CC_THISCALL S4R_CTradingBuildingRole_RouteCartGoods(game::roles::buildings::CTradingBuildingRole *self); /* 0x440DF0 (ret 0) */
 void CC_THISCALL S4R_CTradingBuildingRole_ClearDonkeyTarget(game::roles::buildings::CTradingBuildingRole *self); /* 0x4405A0 (ret 0) */
@@ -464,5 +523,12 @@ void CC_THISCALL S4R_CTradingBuildingRole_ServeShipPiles(game::roles::buildings:
 void CC_THISCALL S4R_CTradingBuildingRole_ServeDonkeyPiles(game::roles::buildings::CTradingBuildingRole *self); /* 0x440280 (ret 0) */
 void CC_THISCALL S4R_CTradingBuildingRole_ServeCartPiles(game::roles::buildings::CTradingBuildingRole *self); /* 0x440C60 (ret 0) */
 void CC_THISCALL S4R_CTradingBuildingRole_SweepDonkeyTarget(game::roles::buildings::CTradingBuildingRole *self); /* 0x440620 (ret 0) */
+void CC_THISCALL S4R_CTradingBuildingRole_NoOpStub(game::roles::buildings::CTradingBuildingRole *self, uint32_t value); /* 0x43C490 (ret 4) */
+void CC_THISCALL S4R_CTradingBuildingRole_AddCounterToTable180(game::roles::buildings::CTradingBuildingRole *self, uint32_t pileId, uint32_t index, uint32_t unused); /* 0x43C3E0 (ret 0xC) */
+void CC_THISCALL S4R_CTradingBuildingRole_PileIndexStep(game::roles::buildings::CTradingBuildingRole *self, uint32_t pileId, uint32_t oldGood, uint32_t newGood); /* 0x43AFD0 (ret 0xC) */
+void CC_THISCALL S4R_CTradingBuildingRole_MovePileCells(game::roles::buildings::CTradingBuildingRole *self, game::simulation::CPile *pile, uint32_t cellA, uint32_t cellB); /* 0x43A8D0 (ret 0xC) */
+void CC_THISCALL S4R_CTradingBuildingRole_SetPileStatesFive(game::roles::buildings::CTradingBuildingRole *self, int32_t count); /* 0x441AC0 (ret 4) */
+void CC_THISCALL S4R_CTradingBuildingRole_TakeFromPiles(game::roles::buildings::CTradingBuildingRole *self, uint32_t unused, int32_t index, int32_t count); /* 0x441A20 (ret 0xC) */
+void CC_THISCALL S4R_CTradingBuildingRole_SetShipField278(game::roles::buildings::CTradingBuildingRole *self, uint32_t shipId); /* 0x4418C0 (ret 4) */
 
 #endif

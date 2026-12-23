@@ -41,6 +41,12 @@ public:
        its id (CObjectList) is passed to the filter's virtual slot 0 (thiscall, the object as its argument). When that returns
        true, the object's virtual slot 20 gets the value. The name is a guess from the walk. */
     void NotifyWhere(uint32_t value, void *filter);
+
+    /* 0x47A1D0 (thiscall, no arguments; ret 0; no caller reads eax): walks the list from the first node to the sentinel (the
+       sentinel is re-read on every step). The object of a node's id (id 0 gives none) that is not a pile (kind 0x10) gets virtual
+       slot 17 with (0, 0); then the node is unlinked, freed (0x5AFEF6) and the count goes down by one. Nodes of piles and of
+       missing objects stay. The name is a guess from the walk. */
+    void RemoveNotPilesAndNotify();
 };
 
 }
@@ -51,5 +57,7 @@ void CC_THISCALL S4R_ObjectIdList_RemoveIdAndNotify(game::simulation::ObjectIdLi
 void CC_THISCALL S4R_ObjectIdList_NotifyEach(game::simulation::ObjectIdList *self, uint32_t arg);
 void CC_THISCALL S4R_ObjectIdList_AppendIdAndNotify(game::simulation::ObjectIdList *self, uint32_t value, uint32_t id);
 void CC_THISCALL S4R_ObjectIdList_NotifyWhere(game::simulation::ObjectIdList *self, uint32_t value, void *filter);
+
+CC_THISCALL void S4R_ObjectIdList_RemoveNotPilesAndNotify(game::simulation::ObjectIdList *self); /* 0x47A1D0 */
 
 #endif

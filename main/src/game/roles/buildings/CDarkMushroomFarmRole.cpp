@@ -15,6 +15,7 @@
 #include "game/objects/CBuilding.hpp"
 #include "game/objects/CSettler.hpp"
 #include "game/states/CStateGame.hpp"
+#include "game/tasks/CEntityEvent.hpp"
 
 using game::simulation::ObjectFlags;
 
@@ -278,27 +279,11 @@ void game::roles::buildings::CDarkMushroomFarmRole::Slot6(game::simulation::Obje
 }
 
 /* file-local calls of the helpers (not rebuilt; called by address) */
-typedef void (CC_THISCALL *MushroomObjVoidFn)(void *self, void *obj);
 typedef uint8_t (CC_THISCALL *MushroomObjBoolFn)(void *self, void *obj);
 
 static uint8_t MushroomHelper330(void *self, void *obj)  /* 0x42E330, one argument, returns al */
 {
     return ((MushroomObjBoolFn)0x0042E330)(self, obj);
-}
-
-static void MushroomHelper670(void *self, void *obj)  /* 0x42E670, one argument */
-{
-    ((MushroomObjVoidFn)0x0042E670)(self, obj);
-}
-
-static uint8_t MushroomHelperDE10(void *self, void *obj)  /* 0x42DE10, one argument, returns al */
-{
-    return ((MushroomObjBoolFn)0x0042DE10)(self, obj);
-}
-
-static uint8_t MushroomHelperE1A0(void *self, void *obj)  /* 0x42E1A0, one argument, returns al */
-{
-    return ((MushroomObjBoolFn)0x0042E1A0)(self, obj);
 }
 
 /* the frame clock: the dword at +0x20 of the object at the global 0xA32A04 */
@@ -344,7 +329,7 @@ void game::roles::buildings::CDarkMushroomFarmRole::Slot3(game::simulation::Obje
 
     switch (active) {
     case 1: {
-        if (MushroomHelperDE10(this, obj)) {
+        if (FlagGate(obj)) {
             MushroomExec(obj, 0x1F);
             return;
         }
@@ -361,12 +346,12 @@ void game::roles::buildings::CDarkMushroomFarmRole::Slot3(game::simulation::Obje
     }
     case 3: {
         const uint32_t ticks = MushroomTick();
-        MushroomHelper670(this, obj);
+        CounterEventSlot30(obj);
         if (byte1D != 0) {
             uint8_t flag = 0;
             bool send = true;
             if (static_cast<int32_t>(words180[2]) < framesResult) {
-                if (MushroomHelper330(this, obj) != 0 || MushroomHelperDE10(this, obj) == 0)
+                if (MushroomHelper330(this, obj) != 0 || FlagGate(obj) == false)
                     send = false;
             } else {
                 words180[2] = 0;
@@ -396,7 +381,7 @@ void game::roles::buildings::CDarkMushroomFarmRole::Slot3(game::simulation::Obje
             MushroomExec(obj, 1);
             return;
         }
-        if (MushroomHelperE1A0(this, obj) == 0) {
+        if (!SearchTargetCell(obj)) {
             MushroomExec(obj, 1);
             return;
         }
@@ -424,7 +409,7 @@ void game::roles::buildings::CDarkMushroomFarmRole::Slot3(game::simulation::Obje
             MushroomExec(obj, static_cast<int32_t>(MushroomGfxCount(kind, job)));
             return;
         }
-        MushroomHelper670(this, obj);
+        CounterEventSlot30(obj);
         const uint32_t job = soundSlots[1].job;
         soundSlots[0].active = 0;
         soundSlots[1].active = 1;
@@ -442,7 +427,7 @@ void game::roles::buildings::CDarkMushroomFarmRole::Slot3(game::simulation::Obje
     case 5: {
         if (byte1D != 0)
             MushroomHelper330(this, obj);
-        MushroomHelper670(this, obj);
+        CounterEventSlot30(obj);
         soundSlots[1].active = 0;
         words180[2] = words180[2] + 1;
         active = 3;
@@ -475,4 +460,123 @@ CC_THISCALL void S4R_CDarkMushroomFarmRole_SetFrameTable(game::roles::buildings:
 {
     self->SetFrameTable(*source);
     S4R_NO_TAIL_JUMP();
+}
+
+CC_THISCALL uint8_t S4R_CDarkMushroomFarmRole_FlagGate(game::roles::buildings::CDarkMushroomFarmRole *self, game::simulation::ObjectBase *obj)
+{
+    (void)self;
+    const bool r = game::roles::buildings::CDarkMushroomFarmRole::FlagGate(obj);
+    S4R_NO_TAIL_JUMP();
+    return r ? 1 : 0;
+}
+
+CC_THISCALL uint8_t S4R_CDarkMushroomFarmRole_SearchTargetCell(game::roles::buildings::CDarkMushroomFarmRole *self, game::simulation::ObjectBase *obj)
+{
+    const bool r = self->SearchTargetCell(obj);
+    S4R_NO_TAIL_JUMP();
+    return r ? 1 : 0;
+}
+
+CC_THISCALL void S4R_CDarkMushroomFarmRole_CounterEventSlot30(game::roles::buildings::CDarkMushroomFarmRole *self, game::simulation::ObjectBase *obj)
+{
+    self->CounterEventSlot30(obj);
+    S4R_NO_TAIL_JUMP();
+}
+
+/* 0x42DE10 (thiscall, one argument: the object; ret 4; the ecx is not read, so static): the flag gate. The six offsets at 0x681E20
+   are added to the base pointer at 0x681CF0; the byte at base + offset + the footprint cell (CBuilding::FootprintCellIndex, 0x4202B0)
+   must not have the masked value 4 (byte & 5). Otherwise the result is the inverse of bit 2 of the byte at base + the cell of the
+   point +0x4C (CBuilding::CellOfPoint4C, 0x420290). */
+bool game::roles::buildings::CDarkMushroomFarmRole::FlagGate(game::simulation::ObjectBase *obj)
+{
+    game::simulation::CBuilding *building = static_cast<game::simulation::CBuilding *>(obj);
+    const uint32_t cell = building->FootprintCellIndex();
+    const uint8_t *base = GAME_VAR(const uint8_t *, 0x00681CF0);
+    const uint32_t *offsets = reinterpret_cast<const uint32_t *>(0x00681E20u);
+    for (int k = 0; k < 6; ++k) {
+        const uint8_t *entry = base + offsets[k];
+        if ((entry[cell] & 5) == 4)
+            return false;
+    }
+    const int32_t cell2 = building->CellOfPoint4C();
+    const uint8_t value = base[cell2];
+    return (((~static_cast<int32_t>(value)) >> 2) & 1) != 0;
+}
+
+/* 0x42E1A0 (thiscall, one argument: the object; ret 4; returns al). See the header. The EH frame of the original is not used here
+   (the function has none). The callback is the cdecl function whose address is the first dword of the record at 0x72E154. */
+bool game::roles::buildings::CDarkMushroomFarmRole::SearchTargetCell(game::simulation::ObjectBase *obj)
+{
+    const int32_t race = static_cast<int32_t>(obj->Race());
+    const uint8_t *entry = static_cast<const uint8_t *>(tableEntry);
+    const int32_t sb = static_cast<int8_t>(entry[0x1DE]);
+    const int32_t rowIndex = 11 * (sb + 70 * race);
+    void *const *recordTable = reinterpret_cast<void *const *>(0x0072E154u);
+    const uint32_t callbackAddr = *static_cast<const uint32_t *>(recordTable[rowIndex]);
+    if (callbackAddr == 0)
+        return false;
+
+    const uint32_t limitRow = *reinterpret_cast<const uint32_t *>(entry + 0x1EC);
+    const int32_t limit = *reinterpret_cast<const uint16_t *>(static_cast<uintptr_t>(0x0066E5BEu) + 4u * limitRow);
+    const uint32_t bound = GAME_VAR(uint32_t, 0x006829A8);
+
+    const uint32_t packedPos = static_cast<uint32_t>(static_cast<const game::simulation::CBuilding *>(obj)->point50);
+    const int32_t x = static_cast<int32_t>(packedPos & 0xFFFFu);
+    const int32_t y = static_cast<int32_t>(packedPos) >> 16;
+
+    const int32_t end = words180[3] + 1 + words180[0];
+    if (words180[0] >= end)
+        return false;
+
+    for (;;) {
+        const int32_t i = words180[0];
+        const int32_t dx = *reinterpret_cast<const int8_t *>(static_cast<uintptr_t>(0x0066E6ECu) + 4 * i);
+        const int32_t dy = *reinterpret_cast<const int8_t *>(static_cast<uintptr_t>(0x0066E6EDu) + 4 * i);
+        const int32_t xx = x + dx;
+        const int32_t yy = y + dy;
+        if (static_cast<uint32_t>(xx) < bound && static_cast<uint32_t>(yy) < bound) {
+            const int32_t answer = ((int32_t(CC_CDECL *)(int32_t, int32_t, int32_t))callbackAddr)(xx, yy, 0);
+            if (answer != 0) {
+                const int32_t next = words180[0] + 1;
+                words180[0] = next > limit ? 0 : next;
+                const uint32_t packed = (static_cast<uint32_t>(yy) << 16) + static_cast<uint32_t>(xx);
+                const uint32_t tick = MushroomTick();
+                void *outer = GAME_VAR(void *, 0x00A32A28);
+                void *mgr = *reinterpret_cast<void **>(static_cast<uint8_t *>(outer) + 0x24);
+                const uint32_t objWord18 = *reinterpret_cast<const uint32_t *>(reinterpret_cast<const uint8_t *>(obj) + 0x18);
+                void **mvt = *reinterpret_cast<void ***>(mgr);
+                const uint32_t result = ((uint32_t(CC_THISCALL *)(void *, uint32_t, uint32_t, uint32_t))mvt[7])(mgr, packed, objWord18, 0u);
+                words180[6] = static_cast<int32_t>(result + tick);
+                return true;
+            }
+        }
+        const int32_t next = words180[0] + 1;
+        words180[0] = next;
+        if (next > limit) {
+            words180[0] = 0;
+            return false;
+        }
+        if (next >= end)
+            return false;
+    }
+}
+
+/* 0x42E670 (thiscall, one argument: the object; ret 4). See the header. Only the normal path is ported. */
+void game::roles::buildings::CDarkMushroomFarmRole::CounterEventSlot30(game::simulation::ObjectBase *obj)
+{
+    const int32_t next = words180[4] + 1;
+    words180[4] = next;
+    if (next <= 7)
+        return;
+    words180[4] = 0;
+
+    /* the argument block of the original: a wrapper whose first dword is the vtable 0x5C5318, then the CEntityEvent (event 5,
+       type 0, the data words zero) at +4; the virtual slot 30 gets the event first, then the wrapper */
+    struct EventArg {
+        void *wrapperVtbl;
+        game::tasks::CEntityEvent event;
+    };
+    EventArg arg = {reinterpret_cast<void *>(0x005C5318u), {reinterpret_cast<void *>(0x005C2524u), 5, 0, 0, 0, 0}};
+    void **vt = *reinterpret_cast<void ***>(obj);
+    ((void(CC_THISCALL *)(void *, void *, void *))vt[30])(obj, &arg.event, &arg);
 }

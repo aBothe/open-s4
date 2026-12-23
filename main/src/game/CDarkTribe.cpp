@@ -8,6 +8,7 @@
 #include "StoreVtable.hpp"
 #include "game/CDarkTribe.hpp"
 #include "game/CPlayerManager.hpp"
+#include "game/roles/buildings/CDarkTempleRole.hpp"
 #include "game/EntityConstants.hpp"
 #include "game/buildings/CBuildingLists.hpp"
 #include "game/map/HexDistance.hpp"
@@ -98,9 +99,10 @@ int32_t CDarkTribe::Slot0(uint32_t id)
     if (TileRecordKey(CellOfBuilding(obj)) != TileRecordKey(CellOfBuilding(building))) {
         return 0;
     }
-    /* 0x0042F630 (stdcall, one argument: the building; ret 4; not rebuilt). It does not write ecx, and its callee 0x42EE30 reads
-       [ecx + 0x17C], so ecx is the value of the building's +0x58 dword: it is called here as thiscall with that value as this. */
-    const int32_t found = ((int32_t(CC_THISCALL *)(void *, void *))0x0042F630)(reinterpret_cast<void *>(static_cast<uintptr_t>(value)), building);
+    /* 0x0042F630 (thiscall on the role: the building's +0x58 dword is the role, ecx of the original; ret 4): rebuilt as
+       CDarkTempleRole::SearchPlayerKind35 */
+    auto *role = reinterpret_cast<game::roles::buildings::CDarkTempleRole *>(static_cast<uintptr_t>(value));
+    const int32_t found = static_cast<int32_t>(role->SearchPlayerKind35(building));
     if (found <= 0) {
         return 0;
     }
@@ -111,6 +113,68 @@ int32_t CDarkTribe::Slot0(uint32_t id)
     void **vtbl = *reinterpret_cast<void ***>(target);
     ((void (CC_THISCALL *)(void *, game::tasks::CEntityEvent *))vtbl[0x50 / 4])(target, &event);
     return found;
+}
+
+/* 0x0048EED0 (stdcall, one argument: the id; ret 4; does not read ecx; static). The object of the id gives its cell: the packed
+   point at +0x18 (low word x, high word y, signed), the cell index y * W + x (W at 0x6829A8, the cell words at 0x681DFC), and
+   the record word of that cell (TileRecordKey). The buildings of its player at kind 0x31 are walked through the word at +0x2A.
+   A candidate with bit 0x02000000 whose cell (the packed point at +0x4C) has the same record word takes count = the dword at
+   +0x18C of its role (the dword at +0x58). With count below 5: when count - wanted is below -1 the candidate is taken; when it is
+   -1..1 it is taken if distance + 50 * (count - wanted) is below the best score (the distance is HexDistance of the offsets).
+   The best starts at score 0x4000 and wanted 5; a taken candidate sets wanted = count and the score to the raw distance. The
+   result is the id of the best candidate, 0 when none. */
+int32_t CDarkTribe::SearchNearestId(uint32_t id)
+{
+    ObjectBase *obj = CObjectList::Instance()[id];
+    const uint32_t pos = *reinterpret_cast<const uint32_t *>(reinterpret_cast<const uint8_t *>(obj) + 0x18);
+    const int32_t width = GAME_VAR(int32_t, 0x006829A8);
+    const uint32_t x = pos & 0xFFFFu;
+    const int32_t y = static_cast<int32_t>(pos) >> 16;
+    const uint32_t value = TileRecordKey(static_cast<uint32_t>(width * y) + x);
+    const uint32_t player = obj->Player();
+
+    int32_t best = 0;
+    int32_t bestScore = 0x4000;
+    int32_t wanted = 5;
+    uint32_t candidate = static_cast<uint32_t>(game::buildings::CBuildingLists::Instance().FirstObject(static_cast<int>(player), 0x31));
+    while (candidate != 0) {
+        ObjectBase *cand = CObjectList::Instance()[candidate];
+        if (cand->HasFlag(ObjectFlags::Bit25)) {
+            const uint32_t pos2 = *reinterpret_cast<const uint32_t *>(reinterpret_cast<const uint8_t *>(cand) + 0x4C);
+            const uint32_t x2 = pos2 & 0xFFFFu;
+            const int32_t y2 = static_cast<int32_t>(pos2) >> 16;
+            if (TileRecordKey(static_cast<uint32_t>(width * y2) + x2) == value) {
+                const uint8_t *role = *reinterpret_cast<const uint8_t *const *>(reinterpret_cast<const uint8_t *>(cand) + 0x58);
+                const int32_t count = *reinterpret_cast<const int32_t *>(role + 0x18C);
+                const int32_t dx = static_cast<int32_t>(x2) - static_cast<int32_t>(x);
+                const int32_t dy = y2 - y;
+                const int32_t dist = static_cast<int32_t>(game::map::HexDistance(dx, dy));
+                if (count < 5) {
+                    const int32_t diff = count - wanted;
+                    bool take = false;
+                    if (diff < -1) {
+                        take = true;
+                    } else if (diff <= 1) {
+                        take = dist + diff * 50 < bestScore;
+                    }
+                    if (take) {
+                        best = static_cast<int32_t>(candidate);
+                        wanted = count;
+                        bestScore = dist;
+                    }
+                }
+            }
+        }
+        candidate = *reinterpret_cast<const uint16_t *>(reinterpret_cast<const uint8_t *>(cand) + 0x2A);
+    }
+    return best;
+}
+
+int32_t CC_STDCALL S4R_CDarkTribe_SearchNearestId(uint32_t id)
+{
+    int32_t result = CDarkTribe::SearchNearestId(id);
+    S4R_NO_TAIL_JUMP();
+    return result;
 }
 
 /* 0x0048F1F0 (thiscall, two arguments: the id and the flag; ret 8; vtable slot 1). The result is eax at every exit: -1 when the
@@ -157,8 +221,8 @@ uint32_t CDarkTribe::Slot2(uint32_t id)
     if (obj->settlerKind != SettlerKind::Slaved_settler) {
         return static_cast<uint32_t>(reinterpret_cast<uintptr_t>(obj));
     }
-    /* 0x0048EED0 (stdcall, one argument: the id; ret 4; not rebuilt; does not read ecx) */
-    int32_t r = ((int32_t(CC_STDCALL *)(uint32_t))0x0048EED0)(id);
+    /* 0x0048EED0 (stdcall, one argument: the id; ret 4; rebuilt as SearchNearestId) */
+    int32_t r = SearchNearestId(id);
     if (r > 0) {
         /* 0x0048F020 (stdcall, the id and r; ret 8; not rebuilt; uses C++ EH) */
         return ((uint32_t(CC_STDCALL *)(uint32_t, int32_t))0x0048F020)(id, r);

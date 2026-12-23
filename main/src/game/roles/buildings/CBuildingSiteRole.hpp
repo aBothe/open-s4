@@ -274,6 +274,9 @@ public:
     uint8_t   flag1BD;         /* +0x1BD: read by the stream constructor */
     int32_t   field1C0;        /* +0x1C0: read by the stream constructor; 1 after the default constructor */
     float     amount1C4;       /* +0x1C4: the float read as a text token by the stream constructor (atof); 0 after the default one */
+
+    static void SetCellKindAndTile(int32_t x, int32_t y, int32_t kind); /* 0x401C90 */
+    static int32_t CanPlaceAt(int32_t x, int32_t y);                    /* 0x402970; name is a guess */
 };
 
 static_assert(offsetof(CBuildingSiteRole, field17C) == 0x17C, "field17C");
@@ -358,5 +361,8 @@ void CC_THISCALL S4R_CBuildingSiteRole_ClaimSectorByFlag9(game::roles::buildings
 uint32_t CC_THISCALL S4R_CBuildingSiteRole_AnyPileHasAvailable(game::roles::buildings::CBuildingSiteRole *self); /* 0x42C740 (ret 0) */
 void CC_THISCALL S4R_CBuildingSiteRole_PlaceCellsAndPiles(game::roles::buildings::CBuildingSiteRole *self, game::simulation::ObjectBase *obj); /* 0x42CEE0 (ret 4) */
 int32_t CC_THISCALL S4R_CBuildingSiteRole_ProgressPercent(game::roles::buildings::CBuildingSiteRole *self); /* 0x42D460 (ret 0) */
+
+CC_CDECL void S4R_CBuildingSiteRole_SetCellKindAndTile(int32_t x, int32_t y, int32_t kind); /* 0x401C90 */
+CC_CDECL int32_t S4R_CBuildingSiteRole_CanPlaceAt(int32_t x, int32_t y);                    /* 0x402970 */
 
 #endif

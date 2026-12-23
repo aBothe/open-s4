@@ -364,14 +364,26 @@ int32_t CBarrackRole::RankOfKind(int32_t kind)
     return -1;
 }
 
+/* 0x41D5A0 (cdecl, one argument: the kind; plain ret; static). The index kind - 0x1D (unsigned) selects a class byte in the
+   table below; the class gives an entry of the result table: classes 0, 1, 2, 3, 4 give 1, 2, 3, 4, 0. An index above 0x22
+   gives 0 (the listing's ja to the xor eax). */
+int32_t CBarrackRole::StepPriority(int32_t kind)
+{
+    static const uint8_t kClassOfIndex[35] = {
+        0, 1, 2, 0, 1, 2, 0, 1, 2, 0, 1, 2, 0, 1, 2, 3,
+        4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4,
+        0, 1, 2 };
+    static const int32_t kResultOfClass[5] = { 1, 2, 3, 4, 0 };
+    const uint32_t index = static_cast<uint32_t>(kind) - 0x1Du;
+    if (index > 0x22u)
+        return 0;
+    return kResultOfClass[kClassOfIndex[index]];
+}
+
 namespace {
 
 /* the calls of the step into the original (none of them is rebuilt); the calling conventions are those of the disassembly:
-   0x41D5A0 is cdecl with one argument, the others are thiscall (the object in ecx) */
-int32_t StepPriority(int32_t kind)
-{
-    return ((int32_t(CC_CDECL *)(int32_t))0x0041D5A0)(kind);
-}
+   the others are thiscall (the object in ecx) */
 
 /* 0x41A910 (thiscall, three arguments: the id, the amount, the flag; ret 0xC) on a pile */
 void StepPileCall(game::simulation::ObjectBase *pile, int32_t id, int32_t amount, int32_t flag)
@@ -470,7 +482,7 @@ void StepUnderFlag(game::roles::buildings::CBarrackRole *self, game::simulation:
             continue;
 
         const int32_t kind = entries[i].kind;
-        const int32_t priority = StepPriority(kind);
+        const int32_t priority = CBarrackRole::StepPriority(kind);
         const int32_t z = CBarrackRole::RankOfKind(kind);
         int32_t rank = -1;
         if (z >= 0)
@@ -593,6 +605,13 @@ CC_THISCALL uint8_t S4R_CBarrackRole_Slot22(game::roles::buildings::CBarrackRole
 int32_t CC_CDECL S4R_CBarrackRole_RankOfKind(int32_t kind)
 {
     const int32_t result = game::roles::buildings::CBarrackRole::RankOfKind(kind);
+    S4R_NO_TAIL_JUMP();
+    return result;
+}
+
+int32_t CC_CDECL S4R_CBarrackRole_StepPriority(int32_t kind)
+{
+    const int32_t result = game::roles::buildings::CBarrackRole::StepPriority(kind);
     S4R_NO_TAIL_JUMP();
     return result;
 }

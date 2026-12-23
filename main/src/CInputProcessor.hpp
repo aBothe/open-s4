@@ -664,9 +664,12 @@ bool CC_STDCALL S4R_RowMaskConflict523020(int32_t x, int32_t y, uint32_t count, 
 int32_t CC_STDCALL S4R_SiteSearch428440(int32_t x, int32_t y, int32_t player, int32_t kind, int32_t state); /* 0x428440 */
 uint8_t *CC_THISCALL S4R_CollectByKey4B1C50(uint8_t *container, uint8_t *out, uint8_t *obj); /* 0x4B1C50 */
 uint8_t *CC_STDCALL S4R_CollectByTable4B0CB0(uint8_t *out, uint8_t *obj); /* 0x4B0CB0 */
+bool CC_STDCALL S4R_MatchTradeSlots4B0F70(uint32_t a1, uint32_t a2); /* 0x4B0F70 (stdcall, ret 8) */
+bool CC_STDCALL S4R_MatchTradeSlotsIndex4B1060(uint32_t a1, uint32_t a2, uint32_t index); /* 0x4B1060 (stdcall, ret 0xC) */
+void CC_THISCALL S4R_TradeListSetOwner4B16F0(uint8_t *list, uint8_t *building); /* 0x4B16F0 (thiscall, ret 4) */
 uint32_t CC_THISCALL S4R_ScanFlagged4B1920(uint8_t *self, uint32_t key, uint32_t flag); /* 0x4B1920 */
 uint32_t CC_THISCALL S4R_ScanFlagged4B1980(uint8_t *self, uint8_t *out, uint32_t key, uint32_t flag); /* 0x4B1980 */
-uint32_t CC_CDECL S4R_FindOwnedObjectAtCursor458000(void); /* 0x458000 */
+uint32_t CC_CDECL S4R_FindOwnedObjectAtCursor458000(void); /* 0x458000 */
 /* 0x426710 (cdecl, the record, an event flag and a selection flag byte; ret 0; returns eax): the logic record command. Stores the selection flag
    at +9 and the cursor index (0x4A1D00, or -1); fills ten 16-byte entries (kind at +0xC+16i, two dwords at +0x10 and +0x14, three bytes at
    +0x18..+0x1A) from the player's tables; sets +4 to 0x1C and sends event 0x25A (or 0x25C with the event flag). SEH frame not reproduced. */
@@ -686,6 +689,9 @@ void CC_CDECL S4R_CursorRecord4A18C0(void *record);
    map width (0x6829A8), the neighbours (signed bytes of 0x66E6EC + 4i, i = 0..count at 0x66E5FA) are scanned: the first whose cell
    owner (0x9040F8 + 20 * cell, low nibble) is the player and whose object (0x681DFC) has a nonzero high word at 0x9040FC + 20 * id returns that word. The SEH frame is not reproduced. */
 uint32_t CC_CDECL S4R_CursorIndex4A1D00(void);
+/* 0x4A1E10 (cdecl, no arguments; returns eax = the object of the cursor index, or null): the index from 0x4A1D00; when it is greater than zero
+   (signed) the dword at 0x7798A4 + 4 * index, else 0. No SEH frame, no stack arguments. Callers read eax as the object pointer. */
+void *CC_CDECL S4R_CursorObject4A1E10(void);
 /* 0x4CA970 (thiscall on self, two pointer arguments (x, y); ret 8): the view position of self (+0x34 x, +0x38 y) in cells: x = (+0x34) / (+0x3C >> 16),
    y = (+0x38) / (+0x3C >> 17); then x += (y - (y < 0 ? -1 : 0)) >> 1. The SEH frame is not reproduced; the object is not named yet. */
 void CC_THISCALL S4R_CursorCell4CA970(void *self, int32_t *outX, int32_t *outY);

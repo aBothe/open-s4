@@ -155,6 +155,86 @@ uint32_t game::simulation::CTransportShip::ConsumeCountForKey(uint32_t key, uint
     return static_cast<uint32_t>(remaining);
 }
 
+/* 0x468580 (thiscall, two arguments; ret 8; returns the amount left). See CTransportShip.hpp. The name is a guess. */
+uint32_t game::simulation::CTransportShip::AddCountForKey(uint32_t key, uint32_t amount)
+{
+    int32_t remaining = static_cast<int32_t>(amount);
+    for (TransportCargo &slot : cargo)
+    {
+        if (slot.key != key)
+            continue;
+        const int32_t count = static_cast<int32_t>(slot.count);
+        const int32_t room = 8 - count;
+        if (room == 0)
+            continue;
+        const int32_t taken = room < remaining ? room : remaining;
+        slot.count = static_cast<uint32_t>(count + taken);
+        remaining -= taken;
+    }
+    if (remaining != 0)
+    {
+        for (TransportCargo &slot : cargo)
+        {
+            if (slot.key != 0 || remaining == 0)
+                continue;
+            const int32_t taken = remaining > 8 ? 8 : remaining;
+            slot.count = static_cast<uint32_t>(static_cast<int32_t>(slot.count) + taken);
+            slot.key = key;
+            remaining -= taken;
+        }
+    }
+    if (this->HasFlag(ObjectFlags::SelectedAux))
+        ((void (CC_THISCALL *)(void *, int))VFUNC(this, 37))(this, 1);
+    return static_cast<uint32_t>(remaining);
+}
+
+/* 0x4687A0 (thiscall, one argument: the key; ret 4; returns bool). See CTransportShip.hpp. */
+bool game::simulation::CTransportShip::HasCountForKey(uint32_t key)
+{
+    for (const TransportCargo &slot : cargo)
+    {
+        if (static_cast<int32_t>(slot.count) > 0 && slot.key == key)
+            return true;
+    }
+    return false;
+}
+
+/* 0x468E50 (thiscall, one argument: the flag byte; ret 4). See CTransportShip.hpp. */
+void game::simulation::CTransportShip::SetFlagBD(uint8_t flag)
+{
+    byteBD = flag;
+    if (flag == 0)
+    {
+        dword120 = 0;
+        return;
+    }
+    flags = static_cast<ObjectFlags>(static_cast<uint32_t>(flags) & 0xFFFCFFFFu);
+    if (dword120 == 0 || dword120 == 2)
+        dword120 = 1;
+    else if (dword120 == 1)
+        dword120 = 2;
+}
+
+uint32_t CC_THISCALL S4R_CTransportShip_AddCountForKey(game::simulation::CTransportShip *self, uint32_t key, uint32_t amount)
+{
+    const uint32_t r = self->AddCountForKey(key, amount);
+    S4R_NO_TAIL_JUMP();
+    return r;
+}
+
+bool CC_THISCALL S4R_CTransportShip_HasCountForKey(game::simulation::CTransportShip *self, uint32_t key)
+{
+    const bool r = self->HasCountForKey(key);
+    S4R_NO_TAIL_JUMP();
+    return r;
+}
+
+void CC_THISCALL S4R_CTransportShip_SetFlagBD(game::simulation::CTransportShip *self, uint8_t flag)
+{
+    self->SetFlagBD(flag);
+    S4R_NO_TAIL_JUMP();
+}
+
 /* 0x468780 (thiscall, no arguments; returns bool). See CTransportShip.hpp. The name is a guess. */
 bool game::simulation::CTransportShip::HasAnyCount()
 {

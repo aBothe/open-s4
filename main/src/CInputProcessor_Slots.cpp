@@ -4030,6 +4030,81 @@ uint8_t *CC_STDCALL S4R_CollectByTable4B0CB0(uint8_t *out, uint8_t *obj)
     return out;
 }
 
+namespace {
+
+/* the building of a table id (kind 8, else null): the original's test of byte +0xA on the object of the shared table 0x738A4C */
+game::simulation::ObjectBase *BuildingOfTableId(uint32_t id)
+{
+    game::simulation::ObjectBase *object = game::simulation::CObjectList::Instance()[id];
+    if (object == nullptr || object->kind != game::simulation::ObjectKind::Building)
+        return nullptr;
+    return object;
+}
+
+/* the shared body of 0x4B0F70 (filterIndex false) and 0x4B1060 (filterIndex true, the pair's second dword must equal index). a1 and a2
+   are table ids of buildings. When both exist, the slots of a1 are collected (0x4B0CB0, which uses a1's player) into a block; for each
+   pair the scan 0x4B1920 runs on the container of a2's player (table 0x794F24) with the pair's second dword as key and a1's word at +0xC as
+   flag; the first hit answers true. The block is freed on every path. The SEH frames of the originals (0x5B6A38, 0x5B6A58) only free this
+   block while unwinding and are not reproduced. */
+bool MatchTradeSlots(uint32_t a1, uint32_t a2, bool filterIndex, uint32_t index)
+{
+    game::simulation::ObjectBase *const first = BuildingOfTableId(a1);
+    game::simulation::ObjectBase *const second = BuildingOfTableId(a2);
+    if (first == nullptr || second == nullptr)
+        return false;
+
+    uint8_t block[16] = {};
+    S4R_CollectByTable4B0CB0(block, reinterpret_cast<uint8_t *>(first));
+    uint8_t *const begin = *reinterpret_cast<uint8_t *const *>(block + 4);
+    uint8_t *const end = *reinterpret_cast<uint8_t *const *>(block + 8);
+
+    bool found = false;
+    for (uint8_t *p = begin; p != end; p += 8) {
+        const uint32_t key = *reinterpret_cast<const uint32_t *>(p + 4);
+        if (filterIndex && key != index)
+            continue;
+        uint32_t *const table = *reinterpret_cast<uint32_t *const *>(0x00794F24u);
+        uint8_t *const container = reinterpret_cast<uint8_t *>(static_cast<uintptr_t>(table[second->Player()]));
+        const uint32_t flag = *reinterpret_cast<const uint16_t *>(reinterpret_cast<const uint8_t *>(first) + 0x0C);
+        if (S4R_ScanFlagged4B1920(container, key, flag) != 0) {
+            found = true;
+            break;
+        }
+    }
+    /* 0x5AFEF6: operator delete (cdecl, one argument: begin, called even when it is null) */
+    ((void (CC_CDECL *)(void *))0x005AFEF6u)(begin);
+    return found;
+}
+
+}
+
+/* 0x4B0F70 (stdcall, two arguments; ret 8; returns bool). See MatchTradeSlots. */
+bool CC_STDCALL S4R_MatchTradeSlots4B0F70(uint32_t a1, uint32_t a2)
+{
+    return MatchTradeSlots(a1, a2, false, 0u);
+}
+
+/* 0x4B1060 (stdcall, three arguments: a1, a2, the index; ret 0xC; returns bool). The caller's ecx is not read by the original. */
+bool CC_STDCALL S4R_MatchTradeSlotsIndex4B1060(uint32_t a1, uint32_t a2, uint32_t index)
+{
+    return MatchTradeSlots(a1, a2, true, index);
+}
+
+/* 0x4B16F0 (thiscall on the list, one argument: the building; ret 4). The list's dword at +4 gets the owner player of the building (byte +0x20
+   shifted by 4), then, when the building is not null and the container of that player exists, 0x4B19E0 (LinkBlockNode) runs on the container
+   with the building. The eax left at the ret is not reproduced: the trading building does not read it. */
+void CC_THISCALL S4R_TradeListSetOwner4B16F0(uint8_t *list, uint8_t *building)
+{
+    if (building == nullptr)
+        return;
+    const uint32_t player = reinterpret_cast<const game::simulation::ObjectBase *>(building)->Player();
+    *reinterpret_cast<uint32_t *>(list + 4) = player;
+    uint32_t *const table = *reinterpret_cast<uint32_t *const *>(0x00794F24u);
+    uint8_t *const container = reinterpret_cast<uint8_t *>(static_cast<uintptr_t>(table[player]));
+    if (container != nullptr)
+        S4R_LinkBlockNode4B19E0(container, building);
+}
+
 /* 0x4B1920 (stdcall ret 8 with the caller's ecx passed through as this, which the collector 0x4B1F20 reads; key and flag on the stack;
    returns 1 when a collected slot has key as its second dword, else 0). It collects into a local block, scans [begin, end) with stride 8
    for the second dword == key, then frees begin (also when null). The original's eax after the call to free is not reproduced: the port
@@ -5280,7 +5355,7 @@ void CC_CDECL S4R_CursorRecord4A19B0(void *record, uint32_t flag)
 {
     uint8_t *const rec = static_cast<uint8_t *>(record);
     *reinterpret_cast<uint32_t *>(rec + 0x04u) = 0x21u;
-    void *const object = ((void *(CC_CDECL *)())0x004A1E10u)();
+    void *const object = S4R_CursorObject4A1E10();
     if (object != nullptr) {
         ((void(CC_THISCALL *)(void *, void *))0x0049CCB0u)(object, record);
         rec[0x08] = 1u;
@@ -5308,7 +5383,7 @@ void CC_CDECL S4R_CursorRecord4A18C0(void *record)
     *reinterpret_cast<uint32_t *>(rec + 0x04u) = 0x22u;
     *reinterpret_cast<uint32_t *>(rec + 0x0Cu) = *reinterpret_cast<const uint32_t *>(uintptr_t(0x007D19B4u) + 48u * player);
     uint32_t id = 0xFFFFFFFFu;
-    void *const object = ((void *(CC_CDECL *)())0x004A1E10u)();
+    void *const object = S4R_CursorObject4A1E10();
     if (object != nullptr) {
         uint8_t *const obj = static_cast<uint8_t *>(object);
         const uint32_t current = *reinterpret_cast<const uint32_t *>(rec + 0x40u);
@@ -5406,6 +5481,17 @@ uint32_t CC_CDECL S4R_CursorIndex4A1D00(void)
     }
     S4R_NO_TAIL_JUMP();
     return 0;
+}
+
+/* 0x4A1E10: the object of the cursor index (cdecl, no arguments; eax = object or null). See the declaration in CInputProcessor.hpp. */
+void *CC_CDECL S4R_CursorObject4A1E10(void)
+{
+    const uint32_t index = S4R_CursorIndex4A1D00();
+    void *object = nullptr;
+    if (static_cast<int32_t>(index) > 0) {
+        object = reinterpret_cast<void *>(reinterpret_cast<const uint32_t *>(uintptr_t(0x007798A4u))[index]);
+    }
+    return object;
 }
 
 /* 0x4CA970: the view position in cells (thiscall on self, two out-pointers; ret 8). See the declaration in CInputProcessor.hpp. */

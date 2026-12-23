@@ -24,7 +24,7 @@ public:
     uint32_t GlobalWord62C50C();
 
     /* 0x46D290 (thiscall, no arguments; ret 0; virtual slot 5 of CWarShip 0x5CB250): calls 0x467600 on this; when the bit 0x200 of
-       +0x14 is set, stores the byte results of 0x467D30 and 0x46D1F0 (both thiscall on this, not rebuilt) at 0x732CAC and 0x732CAD.
+       +0x14 is set, stores the byte results of 0x467D30 (not rebuilt) and LevelTableEntry (0x46D1F0, rebuilt) at 0x732CAC and 0x732CAD.
        Returns 0x732C98. The same shape as CCatapult::StepAndDraw. The name is a guess. */
     DrawRecord *StepAndDraw();
 
@@ -37,18 +37,41 @@ public:
     void Dump(msvc6::OStream &stream);
 
     /* 0x46D1B0 (thiscall, one stack argument, the object pointer; ret 4; virtual slot 27 of CWarShip 0x5CB250). When the object
-       has the dword +4 equal to 0x11 and +8 equal to 0xD, it calls 0x46D570 (thiscall, the low word and the signed high word of
-       the dword +0x10 of the object, not rebuilt); when that returns false it calls 0x46A8F0 (thiscall, the object, not rebuilt).
+       has the dword +4 equal to 0x11 and +8 equal to 0xD, it calls ScanRingCells (0x46D570, rebuilt; the low word and the signed high word of
+       the dword +0x10 of the object); when that returns false it calls 0x46A8F0 (thiscall, the object, not rebuilt).
        The name is a guess. */
     void Slot27(const uint8_t *object);
 
     /* 0x46D2C0 (thiscall, no arguments; ret 0; virtual slot 36 of CWarShip 0x5CB250): the warship version of the catapult per-tick
        routine. It reads the clock (the dword +0x20 of the object at 0xA32A04) and the threshold +0xA4 plus the constant at 0x5CA4DC.
-       When the threshold is below the clock, it calls 0x46D630 (thiscall, no arguments, not rebuilt), then 0x467C70 (the
+       When the threshold is below the clock, it calls LoadFromNearbyPile (0x46D630, rebuilt), then 0x467C70 (the
        FindNearbyMarkedObject, rebuilt) and, when that returns an object, 0x467D00 (AddHealthStep, rebuilt) with it; the threshold
        becomes the clock. It always calls 0x47BC10 on the sub-object at +0xA8 with this, the clock and the flags (not rebuilt).
        The flags are (slot 51 returned zero ? 2 : 0) | (clock below +0x70 ? 1 : 0). The name is a guess. */
     void Slot36();
+
+    /* 0x46D1F0 (thiscall, no arguments; ret 0; returns eax, the caller keeps the low byte): the level table entry of the warship.
+       The same code as CCatapult::LevelTableEntry (0x4639F0) with the table at 0x62C4F8 instead of 0x62C1DC. Its clamp differs
+       from the catapult's pick only in the original's signed test: the index is 4 - q, a negative value becomes 0, above 4 becomes 4.
+       When the byte at +0x20 has the low nibble 1, the stat value A (0x4B72F0) of the high nibble clamps the cap 40 * n (n = the
+       dword at [0x5D78AC] + 8, 1 when not positive); a zero cap returns 0. Not a virtual slot. */
+    uint32_t LevelTableEntry();
+
+    /* 0x46D570 (thiscall, two stack arguments x (the low word) and y (signed); ret 8; returns 1 in al on a hit, else 0). Walks the
+       ring table at 0x66E6EC (signed dx and dy per 4-byte entry) for entries 0 to word 0x66E5C6 inclusive, around (x, y). A cell
+       inside the grid (width at 0x6829A8, cells at 0x681E08) with a non-zero word gives an entry of the table at 0x738A4C; the
+       mixin at +0xA8 (0x47D3B0, thiscall on the mixin, arguments this and that entry; not rebuilt) decides. On a hit the mixin's
+       slot 0 runs with (this, the cell word, 0x700000) and the result is 1. The same code as CCatapult::ScanRingCells (0x4642F0),
+       which uses the mixin at +0xB0. */
+    uint8_t ScanRingCells(uint32_t x, int32_t y);
+
+    /* 0x46D630 (thiscall, no arguments; ret 0; no result: the caller 0x46D2C0 does not read eax). When the byte at +0xC0 is set and
+       the byte at +0x6B is below the dword at the record's +0x54: the nearest object from 0x46D6C0 (thiscall, not rebuilt; returns
+       an id) is a pile; the take is (the virtual slot 55 times (the pile's byte +0x45 less its byte +0x46)) and the room (record
+       +0x54 less the byte +0x6B) takes the smaller one as a signed value; the pile gives that many items (CPile::TakeAmount,
+       0x41A560) divided by the slot 55 value again, and the byte at +0x6B grows by the low byte of the smaller value. The name is
+       a guess. */
+    void LoadFromNearbyPile();
 
     /* 0x46D340 (thiscall, no arguments; ret 0; virtual slot 47 of CWarShip 0x5CB250): the record step of the warship, the same
        shape as CCatapult::Slot47 (0x463FE0). It calls ApplyRecord(null) (0x46A3B0). When the byte +0x6C (n) is not zero and the
@@ -91,6 +114,9 @@ uint32_t CC_THISCALL S4R_CWarShip_ClassConstant(game::simulation::CWarShip *self
 uint32_t CC_THISCALL S4R_CWarShip_GlobalWord62C50C(game::simulation::CWarShip *self);
 game::simulation::DrawRecord *CC_THISCALL S4R_CWarShip_StepAndDraw(game::simulation::CWarShip *self);
 void CC_THISCALL S4R_CWarShip_Slot27(game::simulation::CWarShip *self, const uint8_t *object);
+uint32_t CC_THISCALL S4R_CWarShip_LevelTableEntry(game::simulation::CWarShip *self); /* 0x46D1F0 (thiscall, ret 0) */
+uint8_t CC_THISCALL S4R_CWarShip_ScanRingCells(game::simulation::CWarShip *self, uint32_t x, int32_t y); /* 0x46D570 (ret 8) */
+void CC_THISCALL S4R_CWarShip_LoadFromNearbyPile(game::simulation::CWarShip *self); /* 0x46D630 (thiscall, ret 0) */
 void CC_THISCALL S4R_CWarShip_Slot36(game::simulation::CWarShip *self);
 void CC_THISCALL S4R_CWarShip_Slot47(game::simulation::CWarShip *self);
 void CC_THISCALL S4R_CWarShip_DtorBody(game::simulation::CWarShip *self);

@@ -100,6 +100,32 @@ void ObjectIdList::NotifyWhere(uint32_t value, void *filter)
     }
 }
 
+/* 0x47A1D0 (thiscall, no arguments; ret 0): see the header. The next node is read after the virtual call, as the original does. */
+void ObjectIdList::RemoveNotPilesAndNotify()
+{
+    using FreeFn = void(CC_CDECL *)(void *);
+    Node *node = sentinel->next;
+    while (node != sentinel) {
+        ObjectBase *obj = nullptr;
+        if (node->id != 0) {
+            obj = CObjectList::Instance()[node->id];
+        }
+        if (obj != nullptr && obj->kind != ObjectKind::Pile) {
+            void *const *const vtable = *reinterpret_cast<void *const *const *>(obj);
+            using NotifyFn = void(CC_THISCALL *)(void *, uint32_t, uint32_t);
+            reinterpret_cast<NotifyFn>(vtable[17])(obj, 0u, 0u);
+            Node *const next = node->next;
+            node->prev->next = node->next;
+            node->next->prev = node->prev;
+            reinterpret_cast<FreeFn>(static_cast<uintptr_t>(0x005AFEF6u))(node);
+            count = count - 1;
+            node = next;
+        } else {
+            node = node->next;
+        }
+    }
+}
+
 }
 
 bool CC_THISCALL S4R_ObjectIdList_RemoveId(game::simulation::ObjectIdList *self, uint32_t id)
@@ -130,5 +156,11 @@ void CC_THISCALL S4R_ObjectIdList_AppendIdAndNotify(game::simulation::ObjectIdLi
 void CC_THISCALL S4R_ObjectIdList_NotifyWhere(game::simulation::ObjectIdList *self, uint32_t value, void *filter)
 {
     self->NotifyWhere(value, filter);
+    S4R_NO_TAIL_JUMP();
+}
+
+CC_THISCALL void S4R_ObjectIdList_RemoveNotPilesAndNotify(game::simulation::ObjectIdList *self)
+{
+    self->RemoveNotPilesAndNotify();
     S4R_NO_TAIL_JUMP();
 }

@@ -56,6 +56,10 @@ public:
     /* 0x0048F9A0 (thiscall, two arguments: the cell and a flag byte; ret 8; vtable slot 7). The original never reads ecx, so
        it is static: the thunk passes the object and this does not use it. Walks the six neighbour cells of the cell. */
     static bool Slot7(uint32_t cell, uint8_t flag);
+
+    /* 0x0048EED0 (stdcall, one argument: the id; ret 4; static): the id of the best building candidate near the object of the id
+       (see CDarkTribe.cpp), 0 when none */
+    static int32_t SearchNearestId(uint32_t id);
 };
 
 /* hook thunks: CDarkTribe::SetVtableOnly (0x0048FB20), and the vtable slots 0, 1, 2, 3, 4, 5, 6 and 7 */
@@ -68,5 +72,6 @@ uint32_t CC_THISCALL S4R_CDarkTribe_Slot4(CDarkTribe *self, uint32_t a, uint32_t
 bool CC_THISCALL S4R_CDarkTribe_Slot5(CDarkTribe *self, uint32_t player, uint32_t x, uint32_t y); /* 0x0048F840 */
 game::simulation::ObjectBase *CC_THISCALL S4R_CDarkTribe_Slot6(CDarkTribe *self, uint32_t id); /* 0x0048EE30 */
 bool CC_THISCALL S4R_CDarkTribe_Slot7(CDarkTribe *self, uint32_t cell, uint8_t flag); /* 0x0048F9A0 */
+int32_t CC_STDCALL S4R_CDarkTribe_SearchNearestId(uint32_t id); /* 0x0048EED0 (stdcall, ret 4) */
 
 #endif

@@ -465,6 +465,59 @@ int CDonkeyRole::TakeCarried(int kind, int amount)
     return left;
 }
 
+/* 0x448AE0 (thiscall, two arguments: the kind, the amount; ret 8; returns the amount left). See CDonkeyRole.hpp. The original reads the
+   target's flags with no test (a missing target faults at +0x14), as here. */
+int32_t CDonkeyRole::AddCarried(int32_t kind, int32_t amount)
+{
+    int32_t left = amount;
+    for (int k = 0; k < 2; ++k) {
+        if (CarryKey(*this, k) != static_cast<uint32_t>(kind))
+            continue;
+        const int32_t count = static_cast<int32_t>(entries[k].first);
+        const int32_t room = 8 - count;
+        if (room == 0)
+            continue;
+        const int32_t take = (room < left) ? room : left;
+        entries[k].first = static_cast<uint32_t>(count + take);
+        left -= take;
+    }
+    for (int k = 0; k < 2 && left != 0; ++k) {
+        if (CarryKey(*this, k) != 0)
+            continue;
+        const int32_t take = (left > 8) ? 8 : left;
+        entries[k].first = static_cast<uint32_t>(static_cast<int32_t>(entries[k].first) + take);
+        CarryKey(*this, k) = static_cast<uint32_t>(kind);
+        field70 = static_cast<uint32_t>(static_cast<int32_t>(field70) + take);
+        left -= take;
+    }
+
+    game::simulation::ObjectBase *target = TargetSettler(targetId);
+    const uint32_t flags = static_cast<uint32_t>(target->flags);
+    if ((flags & 0x00000600u) != 0)
+        ((void (CC_THISCALL *)(void *, int))VFUNC(this, 33))(this, 1);
+    return left;
+}
+
+/* 0x448D20 (thiscall, one argument: the kind; ret 4; returns bool). See CDonkeyRole.hpp. */
+bool CDonkeyRole::HasCarried(int32_t kind)
+{
+    for (int k = 0; k < 2; ++k) {
+        if (static_cast<int32_t>(entries[k].first) > 0 && CarryKey(*this, k) == static_cast<uint32_t>(kind))
+            return true;
+    }
+    return false;
+}
+
+/* 0x449160 (thiscall, no arguments; ret 0; returns the player of the target). See CDonkeyRole.hpp. The whole eax is compared by the
+   trading building, so the player is returned as a full dword. */
+uint32_t CDonkeyRole::TargetPlayer()
+{
+    game::simulation::ObjectBase *target = TargetSettler(targetId);
+    if (target == nullptr)
+        return 0u;
+    return static_cast<uint32_t>(target->Player());
+}
+
 /* 0x448D50 (thiscall, one argument: the settler; ret 4). See CDonkeyRole.hpp. The kinds are counted with a signed loop; a batch is
    the count itself when it is not above eight (signed), else eight. The settler's position is read again for every batch, as the
    original does. The original leaves the settler in eax; not reproduced. */
@@ -1142,5 +1195,26 @@ int CC_THISCALL S4R_CDonkeyRole_TakeCarried(game::roles::settlers::CDonkeyRole *
 {
     const int result = self->TakeCarried(kind, amount);
     S4R_NO_TAIL_JUMP();   /* keeps the ret 8 of this function */
+    return result;
+}
+
+int32_t CC_THISCALL S4R_CDonkeyRole_AddCarried(game::roles::settlers::CDonkeyRole *self, int32_t kind, int32_t amount)
+{
+    const int32_t result = self->AddCarried(kind, amount);
+    S4R_NO_TAIL_JUMP();   /* keeps the ret 8 of this function */
+    return result;
+}
+
+bool CC_THISCALL S4R_CDonkeyRole_HasCarried(game::roles::settlers::CDonkeyRole *self, int32_t kind)
+{
+    const bool result = self->HasCarried(kind);
+    S4R_NO_TAIL_JUMP();   /* keeps the ret 4 of this function */
+    return result;
+}
+
+uint32_t CC_THISCALL S4R_CDonkeyRole_TargetPlayer(game::roles::settlers::CDonkeyRole *self)
+{
+    const uint32_t result = self->TargetPlayer();
+    S4R_NO_TAIL_JUMP();   /* keeps the ret 0 of this function */
     return result;
 }

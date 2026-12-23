@@ -46,6 +46,20 @@ public:
        The name is a guess. */
     uint32_t ConsumeCountForKey(uint32_t key, uint32_t amount);
 
+    /* 0x468580 (thiscall, two arguments: the key and the amount; ret 8; returns the amount left, in eax). The same shape as
+       ConsumeCountForKey: each element with the key takes min(8 - count, amount) (signed); then each element with key 0 takes
+       min(amount, 8) (signed) and gets the key. When the state word at +0x14 has bit 0x400, slot 37 runs with 1. The name is a guess. */
+    uint32_t AddCountForKey(uint32_t key, uint32_t amount);
+
+    /* 0x4687A0 (thiscall, one argument: the key; ret 4; returns bool): true when one element has the key and a positive count (signed).
+       The name is a guess. */
+    bool HasCountForKey(uint32_t key);
+
+    /* 0x468E50 (thiscall, one argument: the flag byte; ret 4; void in the port): stores the flag at +0xBD. A zero flag also stores 0 at
+       +0x120. A nonzero flag clears the mask 0x30000 of the state word (+0x14) and moves +0x120: 0 or 2 becomes 1, 1 becomes 2, another
+       value stays. The eax left at the ret is not reproduced: the callers 0x43F5B5 and 0x441949 do not read it. The name is a guess. */
+    void SetFlagBD(uint8_t flag);
+
     /* 0x468780 (thiscall, no arguments; returns bool; ret 0): true when any of the eight elements has a nonzero count.
        The flag helper 0x468A40 runs its drain only when this is true. The name is a guess. */
     bool HasAnyCount();
@@ -189,5 +203,8 @@ void CC_THISCALL S4R_CTransportShip_SetIdAC(game::simulation::CTransportShip *se
 uint32_t CC_THISCALL S4R_CTransportShip_ResetSecondaryDispatch(game::simulation::CTransportShip *self); /* 0x468AC0 (ret 0) */
 void CC_THISCALL S4R_CTransportShip_PostPositionOfIdA8(game::simulation::CTransportShip *self); /* 0x4689F0 (ret 0) */
 void CC_THISCALL S4R_CTransportShip_SetPointB0FromObject(game::simulation::CTransportShip *self, uint32_t id); /* 0x468A90 (ret 4) */
+uint32_t CC_THISCALL S4R_CTransportShip_AddCountForKey(game::simulation::CTransportShip *self, uint32_t key, uint32_t amount); /* 0x468580 (ret 8) */
+bool CC_THISCALL S4R_CTransportShip_HasCountForKey(game::simulation::CTransportShip *self, uint32_t key); /* 0x4687A0 (ret 4) */
+void CC_THISCALL S4R_CTransportShip_SetFlagBD(game::simulation::CTransportShip *self, uint8_t flag); /* 0x468E50 (ret 4) */
 
 #endif

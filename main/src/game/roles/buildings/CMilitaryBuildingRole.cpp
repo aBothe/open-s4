@@ -15,6 +15,7 @@
 #include "game/roles/buildings/CMilitaryBuildingRole.hpp"
 #include "game/roles/buildings/BuildingTypeTable.hpp"
 #include "game/roles/buildings/BuildingConstants.hpp"
+#include "game/statistics/CStatistic.hpp"
 #include "game/objects/ObjectBase.hpp"
 #include "game/objects/CBuilding.hpp"
 #include "game/buildings/CBuildingLists.hpp"
@@ -191,9 +192,10 @@ void CMilitaryBuildingRole::Slot6(game::simulation::ObjectBase *obj)
         S4R_SUShortVector_InsertN(reinterpret_cast<util::SUShortVector *>(idVector), idsEnd, missing, &zero);
     } else {
         /* 0x4348D0 gives the size of the list; a list longer than the limit is cut to it (0x4348F0: the end moves to begin + limit) */
-        const uint32_t listSize = ((uint32_t (CC_THISCALL *)(void *))0x004348D0)(idVector);
+        util::SUShortVector *const list = reinterpret_cast<util::SUShortVector *>(idVector);
+        const uint32_t listSize = list->Size();
         if (static_cast<uint32_t>(limit) < listSize)
-            ((void (CC_THISCALL *)(void *, uint16_t *, uint16_t *))0x004348F0)(idVector, idsBegin + limit, idsEnd);
+            list->CopyDown(idsBegin + limit, idsEnd);
     }
 
     /* the object's flag 0x200: the role's slot 22 with (object, 0) */
@@ -411,7 +413,7 @@ void CMilitaryBuildingRole::Slot25(int32_t value)
 /* 0x433070 (thiscall, one argument: the object; ret 4; slot 29). See the header. */
 void CMilitaryBuildingRole::Slot29(game::simulation::ObjectBase *obj)
 {
-    ((void (CC_THISCALL *)(void *, uint32_t))0x004B9960)(reinterpret_cast<void *>(0x00795938), obj->Player());
+    game::statistics::CStatistic::Instance().IncrementPlayerWordE40(obj->Player());
     if (field184 != 0)
         ReleaseField184Target(0);
     ReleaseField182Target(reinterpret_cast<uintptr_t>(obj));
@@ -929,11 +931,62 @@ CC_THISCALL int32_t S4R_CMilitaryBuildingRole_GarrisonIndexOf(game::roles::build
     return r;
 }
 
+/* 0x401CF0 (cdecl, ret 0): thunk to CMilitaryBuildingRole::RangeOfType. The original writes both outs on every path. */
+CC_CDECL void S4R_CMilitaryBuildingRole_RangeOfType(uint32_t type, int32_t *count, int32_t *second)
+{
+    game::roles::buildings::CMilitaryBuildingRole::RangeOfType(type, count, second);
+    S4R_NO_TAIL_JUMP();
+}
+
+/* 0x401D60 (cdecl, ret 0): thunk to CMilitaryBuildingRole::MarkOwnedSpiral */
+CC_CDECL void S4R_CMilitaryBuildingRole_MarkOwnedSpiral(int32_t x, int32_t y, uint32_t type, uint32_t player)
+{
+    game::roles::buildings::CMilitaryBuildingRole::MarkOwnedSpiral(x, y, type, player);
+    S4R_NO_TAIL_JUMP();
+}
+
 CC_THISCALL void S4R_CMilitaryBuildingRole_StepAndDraw(game::roles::buildings::CMilitaryBuildingRole *self,
     game::simulation::CBuilding *building, game::simulation::DrawRecord *record)
 {
     self->StepAndDraw(*building, *record);
     S4R_NO_TAIL_JUMP();
+}
+
+/* 0x401CF0 (cdecl, three arguments; ret 0; static). See the header. Both outs are written on every path. */
+void game::roles::buildings::CMilitaryBuildingRole::RangeOfType(uint32_t type, int32_t *count, int32_t *second)
+{
+    switch (type) {
+    case 0x2E: *count = 0xDAB;  *second = 0x25; return;
+    case 0x2F: *count = 0xF9F;  *second = 0x28; return;
+    case 0x30: *count = 0x1387; *second = 0x2C; return;
+    default:   *count = 0;      *second = 0;    return;
+    }
+}
+
+/* 0x401D60 (cdecl, four arguments; ret 0; static). See the header. The original's EH-free stack slots (the loop counter in the
+   caller's argument area) are not reproduced. */
+void game::roles::buildings::CMilitaryBuildingRole::MarkOwnedSpiral(int32_t x, int32_t y, uint32_t type, uint32_t player)
+{
+    int32_t count = 0;
+    int32_t second = 0;
+    RangeOfType(type, &count, &second);
+    if (count <= 0)
+        return;
+    const int32_t width = GAME_VAR(int32_t, 0x006829A8);
+    const int8_t *const spiral = reinterpret_cast<const int8_t *>(0x0066E6ECu);
+    const uint16_t *const cellWords = GAME_VAR(const uint16_t *, 0x009A4124);
+    uint8_t *const flags = GAME_VAR(uint8_t *, 0x00681CF0);
+    for (int32_t k = 0; k <= count; ++k) {            /* inclusive: count + 1 steps, as the original's loop test */
+        const int32_t px = x + spiral[4 * k];          /* dx at +0 */
+        const int32_t py = y + spiral[4 * k + 1];      /* dy at +1 */
+        if (static_cast<uint32_t>(py) >= static_cast<uint32_t>(width) || static_cast<uint32_t>(px) >= static_cast<uint32_t>(width))
+            continue;
+        const int32_t cell = width * py + px;
+        const uint16_t word = cellWords[cell];
+        const uint32_t firstDword = *reinterpret_cast<const uint32_t *>(reinterpret_cast<const uint8_t *>(0x009040F8u) + 20u * word);
+        if ((firstDword & 0xFu) == player)
+            flags[cell] = static_cast<uint8_t>(flags[cell] | 0x80u);
+    }
 }
 
 /* 0x433DA0 (thiscall, one argument, not read; ret 4). See the header. */
@@ -1441,7 +1494,7 @@ bool game::roles::buildings::CMilitaryBuildingRole::ApproachSettler(game::simula
     const int32_t y = building->pos.Y();
     if (GAME_VAR(uint8_t, 0x006E7E4C) != 0) {
         /* the debug trace: x, y, the type and the player of the building (0x401D60, cdecl) */
-        ((void (CC_CDECL *)(int32_t, int32_t, uint32_t, uint32_t))0x00401D60)(x, y, building->type, building->Player());
+        MarkOwnedSpiral(x, y, building->type, building->Player());
         return false;
     }
 
@@ -1480,7 +1533,7 @@ bool game::roles::buildings::CMilitaryBuildingRole::ApproachSettler(game::simula
         game::map::Landscape::Get().CellWords()[cell] = building->id;
 
         /* the statistic 0x4BA2A0 (thiscall on 0x795938: the other player, the player, the type) and the AI slot 11 (3, ...) */
-        ((void (CC_THISCALL *)(void *, uint32_t, uint32_t, uint32_t))0x004BA2A0)(reinterpret_cast<void *>(0x00795938u), otherPlayer, player, building->type);
+        game::statistics::CStatistic::Instance().CountPlayerKindPair(otherPlayer, player, building->type);
         game::ai::CAIMain::Current()->Event(0x03, static_cast<int>(otherPlayer), static_cast<int>(building->id), static_cast<int>(player));
     }
 

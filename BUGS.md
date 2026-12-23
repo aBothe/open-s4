@@ -215,5 +215,6 @@ Found while rebuilding. Unless noted, the rebuilt code **keeps** the behaviour s
 | 210 | `CSettlers` release to building (0x455A90), `CBuildingLists` owner change (0x4282D0) | An id of the wrong kind leaves a null pointer that is read (+0x14, +0x20). | kept |
 | 211 | `CGeologistRole` deposit report (0x44D940) | A search-ring cell off the map does not advance the ring entry (0x44DAC0 jumps to 0x44DB22), so the loop repeats the same cell forever. Not reproduced in the game. | kept |
 | 212 | `CGeologistRole` deposit report (0x44D940) | The level byte's high nibble is compared with itself (0x44D995), so the branch for "different" never runs. | kept |
+| 213 | `CDonkeyRole` cargo adder (0x448AE0) | A missing target, or one that is not a settler, leaves a null pointer whose flags at +0x14 are then read (0x448B67). Not reproduced in the game. | kept |
 
 Where the rebuild itself differs from the original (not bugs of the game): [docs/rebuild-differences.md](docs/rebuild-differences.md).

@@ -395,6 +395,24 @@ uint32_t game::statistics::CStatistic::PlayerWordE40(uint32_t player)
     return *reinterpret_cast<const uint32_t *>(reinterpret_cast<const uint8_t *>(this) + player * 0x1128u + 0xE40u);
 }
 
+/* 0x4B9960 (thiscall on the statistics object, one stack argument: the player; ret 4). The original computes the counter's address
+   (this + 0x1128 * player + 0xE40) in eax and increments it in place (inc dword [eax]); eax is not read by the caller (the only
+   caller is CMilitaryBuildingRole::Slot29, which writes eax again before reading it), so this is a void member. */
+void game::statistics::CStatistic::IncrementPlayerWordE40(uint32_t player)
+{
+    ++*reinterpret_cast<uint32_t *>(reinterpret_cast<uint8_t *>(this) + player * 0x1128u + 0xE40u);
+}
+
+/* 0x4BA2A0 (thiscall, three stack arguments: first, second, kind; ret 0xC). The index of each counter is kind + 1098 * player (dwords),
+   so the byte offsets are 0x378 + 4 * kind + 0x1128 * first and 0x4C4 + 4 * kind + 0x1128 * second. Both are incremented in place.
+   The original leaves the address of the second counter in eax (not reproduced; no caller reads it). */
+void game::statistics::CStatistic::CountPlayerKindPair(uint32_t first, uint32_t second, uint32_t kind)
+{
+    uint8_t *const self = reinterpret_cast<uint8_t *>(this);
+    ++*reinterpret_cast<uint32_t *>(self + 0x378u + 4u * (kind + 1098u * first));
+    ++*reinterpret_cast<uint32_t *>(self + 0x4C4u + 4u * (kind + 1098u * second));
+}
+
 /* 0x4B9A20 (thiscall, one stack argument: the player; ret 4): the total of table 3 (+0xF50 of the player's block).
    Table 3 (CountKindTable3, +0xE44) counts the kills of kinds 2 and 4 by the attacker, per object type. */
 uint32_t game::statistics::CStatistic::PlayerKind24ByAttackerTotal(uint32_t player)
@@ -461,6 +479,20 @@ uint32_t CC_THISCALL S4R_CStatistic_PlayerWordE40(game::statistics::CStatistic *
     const uint32_t result = self->PlayerWordE40(player);
     S4R_NO_TAIL_JUMP();
     return result;
+}
+
+/* 0x4B9960: thunk to CStatistic::IncrementPlayerWordE40 (thiscall, ret 4) */
+void CC_THISCALL S4R_CStatistic_IncrementPlayerWordE40(game::statistics::CStatistic *self, uint32_t player)
+{
+    self->IncrementPlayerWordE40(player);
+    S4R_NO_TAIL_JUMP();
+}
+
+/* 0x4BA2A0: thunk to CStatistic::CountPlayerKindPair (thiscall, ret 0xC) */
+void CC_THISCALL S4R_CStatistic_CountPlayerKindPair(game::statistics::CStatistic *self, uint32_t first, uint32_t second, uint32_t kind)
+{
+    self->CountPlayerKindPair(first, second, kind);
+    S4R_NO_TAIL_JUMP();
 }
 
 /* 0x4B9A20: thunk to CStatistic::PlayerKind24ByAttackerTotal (thiscall, ret 4) */

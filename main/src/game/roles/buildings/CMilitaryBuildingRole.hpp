@@ -285,6 +285,20 @@ public:
        reproduced. Caller: Slot19. */
     bool ApproachSettler(game::simulation::CBuilding *building, uint32_t id);
 
+    /* 0x401CF0 (cdecl, three arguments: the type and two out pointers; ret 0; static): the spiral count and the second value of a
+       military type. Type 0x2E gives 0xDAB and 0x25, 0x2F gives 0xF9F and 0x28, 0x30 gives 0x1387 and 0x2C; any other type gives 0
+       and 0 (both out values are written on every path). The first out is the count that MarkOwnedSpiral walks. */
+    static void RangeOfType(uint32_t type, int32_t *count, int32_t *second);
+
+    /* 0x401D60 (cdecl, four arguments: x, y, type and player; ret 0; static): the spiral marking, called by ApproachSettler
+       (0x432430) on its debug path. The count of
+       RangeOfType (only when above 0) runs the loop k = 0 .. count INCLUSIVE (count + 1 steps: the original's loop test is one
+       step late). Each step takes the offset pair at 0x66E6EC + 4k (dx, then dy at +1, signed bytes) and the cell (x + dx, y + dy),
+       checked against the width 0x6829A8 with unsigned compares on both coordinates. The cell's word (the pointer 0x9A4124, one word
+       per cell) selects the 20-byte record at 0x9040F8 + 20 * word; when the low nibble of its first dword equals the player, the
+       flag byte at the pointer 0x681CF0 (index y * width + x) gets 0x80. The second out of RangeOfType is not used. */
+    static void MarkOwnedSpiral(int32_t x, int32_t y, uint32_t type, uint32_t player);
+
     /* the fields after the IBuildingRole part (its size is 0x178) */
     void    *typeEntry;      /* +0x178: the building type table entry of the object (set by SetEntry; 0x350 bytes each) */
     uint8_t  count;          /* +0x17C: a counter of the building (its meaning is not known; the dump prints it) */
@@ -371,6 +385,8 @@ CC_STDCALL uint8_t S4R_CMilitaryBuildingRole_AreaCheckOfObject(game::simulation:
 void CC_THISCALL S4R_CMilitaryBuildingRole_ClearField182AndRunState(game::roles::buildings::CMilitaryBuildingRole *self); /* 0x433E40 */
 void CC_THISCALL S4R_CMilitaryBuildingRole_ClearField184AndRunState(game::roles::buildings::CMilitaryBuildingRole *self); /* 0x433E60 */
 int32_t CC_THISCALL S4R_CMilitaryBuildingRole_GarrisonIndexOf(game::roles::buildings::CMilitaryBuildingRole *self, int32_t id); /* 0x434700 */
+void CC_CDECL S4R_CMilitaryBuildingRole_RangeOfType(uint32_t type, int32_t *count, int32_t *second); /* 0x401CF0 (cdecl, ret 0) */
+void CC_CDECL S4R_CMilitaryBuildingRole_MarkOwnedSpiral(int32_t x, int32_t y, uint32_t type, uint32_t player); /* 0x401D60 (cdecl, ret 0) */
 
 void CC_THISCALL S4R_CMilitaryBuildingRole_StepAndDraw(game::roles::buildings::CMilitaryBuildingRole *self, game::simulation::CBuilding *building, game::simulation::DrawRecord *record); /* 0x432CA0 */
 void CC_THISCALL S4R_CMilitaryBuildingRole_ReleaseField182Target(game::roles::buildings::CMilitaryBuildingRole *self, uintptr_t unused); /* 0x433DA0 (ret 4) */

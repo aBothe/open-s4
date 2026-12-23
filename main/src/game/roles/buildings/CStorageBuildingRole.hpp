@@ -108,6 +108,10 @@ public:
        or 0x25A. See the .cpp */
     void Slot22(game::simulation::ObjectBase *object, uint8_t flag);
 
+    /* 0x43A7A0 (thiscall, two arguments: the key (0 to 42) and the value; ret 8; void; not virtual). Sets field180[key] to the low
+       byte of the value, with the cell work of the owner before it. See the .cpp */
+    void SetKeyState(uint32_t key, uint32_t value);
+
     /* the fields after the interface's 0x178 bytes (see the header comment) */
     void     *footprint;    /* +0x178: the footprint record of the object (set by slot 7, SelectFootprint) */
     int32_t   field17C;     /* +0x17C: printed by the dump (int) */
@@ -151,6 +155,7 @@ void CC_THISCALL S4R_CStorageBuildingRole_Slot8(game::roles::buildings::CStorage
 void CC_THISCALL S4R_CStorageBuildingRole_Slot6(game::roles::buildings::CStorageBuildingRole *self, game::simulation::ObjectBase *obj); /* 0x43A150 */
 uint32_t CC_THISCALL S4R_CStorageBuildingRole_FindPileIdForKey(game::roles::buildings::CStorageBuildingRole *self, int32_t key); /* 0x43A6F0 */
 void CC_THISCALL S4R_CStorageBuildingRole_Slot22(game::roles::buildings::CStorageBuildingRole *self, game::simulation::ObjectBase *object, int32_t flag); /* 0x43A480 */
+void CC_THISCALL S4R_CStorageBuildingRole_SetKeyState(game::roles::buildings::CStorageBuildingRole *self, uint32_t key, uint32_t value); /* 0x43A7A0 */
 uint32_t CC_THISCALL S4R_CStorageBuildingRole_SumForKey(game::roles::buildings::CStorageBuildingRole *self, int32_t key); /* 0x43AE10 (ret 4) */
 
 #endif

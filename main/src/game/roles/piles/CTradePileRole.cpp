@@ -11,6 +11,7 @@
 #include "msvc6_stream.h"
 #include "game/EntityConstants.hpp"
 #include "game/roles/piles/CTradePileRole.hpp"
+#include "game/roles/buildings/CTradingBuildingRole.hpp"
 #include "game/roles/piles/PileConstants.hpp"
 #include "game/simulation/CObjectList.hpp"
 #include "game/objects/CPile.hpp"
@@ -30,11 +31,7 @@ using game::simulation::CObjectList;
 #define ORIG_49AB10(s, a, b)  ((void (CC_THISCALL *)(void *, int, unsigned))0x0049AB10)(s, a, b) /* ret 8 */
 #define ORIG_49C6E0(o, a, b)  ((void (CC_THISCALL *)(void *, uint32_t, uint32_t))0x0049C6E0)(o, a, b) /* the sector object's deliver; ret 8 */
 #define ORIG_41A320(p, a)     ((uint32_t (CC_THISCALL *)(void *, int))0x0041A320)(p, a)          /* ret 4; returns eax */
-#define ORIG_43C490(o, a)     ((void (CC_THISCALL *)(void *, uint32_t))0x0043C490)(o, a)         /* ret 4 */
 #define ORIG_43B040(o, a)     ((void (CC_THISCALL *)(void *, uint32_t))0x0043B040)(o, a)         /* ret 4 */
-#define ORIG_43AFD0(o, a, b, c) ((void (CC_THISCALL *)(void *, uint32_t, uint32_t, uint32_t))0x0043AFD0)(o, a, b, c) /* ret 0xC */
-#define ORIG_43C3E0(o, a, b, c) ((void (CC_THISCALL *)(void *, uint32_t, uint32_t, uint32_t))0x0043C3E0)(o, a, b, c) /* ret 0xC */
-#define ORIG_43A8D0(o, p, a, b) ((void (CC_THISCALL *)(void *, void *, uint32_t, uint32_t))0x0043A8D0)(o, p, a, b) /* ret 0xC */
 
 /* the pile's virtual slot 10 is CPile::GetAmountByte (0x419C30, ret 0; the byte at +0x45). The helpers below call it as "GetHealth" */
 #define PILE_VT_GETBYTE21(p)  ((unsigned (CC_THISCALL *)(void *))VFUNC(p, 10))(p)
@@ -267,7 +264,7 @@ void CTradePileRole::Slot3(game::simulation::CPile *pile, uint32_t ignored)
             entry = nullptr;                       /* a building is kind 8; the original reads +0x58 of null here and faults */
         void *object = EntryObject58(entry);
         uint32_t result = PILE_VT_15(pile);
-        ORIG_43C490(object, result);
+        static_cast<game::roles::buildings::CTradingBuildingRole *>(object)->NoOpStub(result);
         if (PILE_VT_GETBYTE21(pile) == 0 && Counter() == 0 && pile->byte47 == 0) {
             if (pile->flag50 != 0) {
                 S4R_RemoveFromCellList(pile, 0, 0);
@@ -325,7 +322,7 @@ void CTradePileRole::Slot14(game::simulation::CPile *pile, uint32_t cellA, uint3
     IPileRole::ReseatInCellList(pile, cellA, cellB);
     game::simulation::ObjectBase *entry = ListEntry(pile->word52);
     if (entry->type == 0x22)
-        ORIG_43A8D0(EntryObject58(entry), pile, cellA, cellB);
+        static_cast<game::roles::buildings::CTradingBuildingRole *>(EntryObject58(entry))->MovePileCells(pile, cellA, cellB);
 }
 
 /* 0x41C950 (thiscall, two arguments: the pile, the object id; ret 8): slot 15. Returns the eax of 0x41A320 (its tail is the call) */
@@ -353,9 +350,9 @@ uint8_t CTradePileRole::Slot18(game::simulation::CPile *pile, uint32_t value)
     uint8_t answer = static_cast<uint8_t>(game::simulation::CPile::ChangeKind(static_cast<game::simulation::CPile *>(pile), static_cast<int>(value)));
     game::simulation::ObjectBase *entry = ListEntry(pile->word52);
     if (entry->type == 0x22)
-        ORIG_43AFD0(EntryObject58(entry), pile->id, result, value);
+        static_cast<game::roles::buildings::CTradingBuildingRole *>(EntryObject58(entry))->PileIndexStep(pile->id, result, value);
     else if (entry->type == 0x21)
-        ORIG_43C3E0(EntryObject58(entry), pile->id, result, value);
+        static_cast<game::roles::buildings::CTradingBuildingRole *>(EntryObject58(entry))->AddCounterToTable180(pile->id, result, value);
     return answer;
 }
 

@@ -87,6 +87,25 @@ public:
     /* 0x4259D0 (thiscall, no arguments; ret 0): virtual slot 28, returns 0x14 */
     int ReturnConstSlot28();
 
+    /* 0x42DE10 (thiscall, one argument: the object; ret 4; the ecx is not read; static): the flag gate. For each of the six
+       offsets at 0x681E20 (added to the base pointer at 0x681CF0), the byte at base + offset + the footprint cell of the object
+       (CBuilding::FootprintCellIndex) with the mask 5 must not be 4, else the result is 0. Then the result is the inverse of bit 2
+       of the byte at base + the cell of the point at +0x4C (CBuilding::CellOfPoint4C). */
+    static bool FlagGate(game::simulation::ObjectBase *obj);
+
+    /* 0x42E1A0 (thiscall, one argument: the object; ret 4; returns al): searches the cells of the table row of the object's kind
+       (the record pointer at 0x72E154 indexed by 11 * (table byte + 70 * race); its first dword is a cdecl callback taking
+       (x, y, 0)) around the object's position within the window words180[3] + 1, from words180[0]. Each in-range cell is passed to
+       the callback; the first nonzero answer ends the search with a true result: the packed cell goes to the manager's slot 7
+       with the object's dword at +0x18 and 0, and words180[6] becomes that result plus the tick. Words180[0] advances and wraps
+       to 0 after the limit word of the table row. Returns false when nothing is found. */
+    bool SearchTargetCell(game::simulation::ObjectBase *obj);
+
+    /* 0x42E670 (thiscall, one argument: the object; ret 4): words180[4] is incremented; when it is above 7 it becomes 0 and the
+       object's virtual slot 30 gets a CEntityEvent (event 5, type 0, data 0) and the record's wrapper. The EH frame of the original
+       is not reproduced; it has no catch block and the event is not destroyed on the normal path. */
+    void CounterEventSlot30(game::simulation::ObjectBase *obj);
+
     void    *tableEntry;    /* +0x178: the type table record (0x68CFB0, 0x350-byte records) set by the frame table choice */
     int32_t  framesResult;   /* +0x17C: the graphics job count (0x586140) of the building's kind and job; set by slot 6 */
     int32_t words180[7];    /* +0x180 .. +0x198: seven dwords, printed by the dump (their meaning is not known) */
@@ -120,5 +139,8 @@ void CC_THISCALL S4R_CDarkMushroomFarmRole_NoOpSlot23(game::roles::buildings::CD
 uint8_t CC_THISCALL S4R_CDarkMushroomFarmRole_CountOwnerRecord(game::roles::buildings::CDarkMushroomFarmRole *self);
 int CC_THISCALL S4R_CDarkMushroomFarmRole_ReturnConstSlot28(game::roles::buildings::CDarkMushroomFarmRole *self);
 void CC_THISCALL S4R_CDarkMushroomFarmRole_SetFrameTable(game::roles::buildings::CDarkMushroomFarmRole *self, game::simulation::ObjectBase *source); /* 0x42DD10 */
+uint8_t CC_THISCALL S4R_CDarkMushroomFarmRole_FlagGate(game::roles::buildings::CDarkMushroomFarmRole *self, game::simulation::ObjectBase *obj); /* 0x42DE10 */
+uint8_t CC_THISCALL S4R_CDarkMushroomFarmRole_SearchTargetCell(game::roles::buildings::CDarkMushroomFarmRole *self, game::simulation::ObjectBase *obj); /* 0x42E1A0 */
+void CC_THISCALL S4R_CDarkMushroomFarmRole_CounterEventSlot30(game::roles::buildings::CDarkMushroomFarmRole *self, game::simulation::ObjectBase *obj); /* 0x42E670 */
 
 #endif

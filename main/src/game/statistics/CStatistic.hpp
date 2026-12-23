@@ -105,6 +105,14 @@ struct CStatistic {
     /* 0x4B9980 (thiscall, one stack argument: the player; ret 4): the dword at +0xE40 of the player's block
        (stride 0x1128). The name is a guess: the field's meaning is not known. */
     uint32_t    PlayerWordE40(uint32_t player);
+    /* 0x4B9960 (thiscall, one stack argument: the player; ret 4; no result in eax that a caller reads): adds one to the dword at
+       +0xE40 of the player's block (stride 0x1128). The counterpart of PlayerWordE40. */
+    void        IncrementPlayerWordE40(uint32_t player);
+    /* 0x4BA2A0 (thiscall, three stack arguments: first, second and kind; ret 0xC): adds one to the dword at +0x378 + 4 * kind of the
+       block of `first` and to the dword at +0x4C4 + 4 * kind of the block of `second` (the kind index is 1098 dwords per player,
+       the block stride 0x1128). The original leaves the address of the second counter in eax; the only caller overwrites eax
+       before reading it. */
+    void        CountPlayerKindPair(uint32_t first, uint32_t second, uint32_t kind);
 
     /* 0x4B9A20 (thiscall, one stack argument: the player; ret 4): the total of table 3 (+0xF50 of the player's block).
        Table 3 (CountKindTable3, +0xE44) counts the kills of kinds 2 and 4 by the attacker, per object type. */
@@ -194,6 +202,10 @@ uint32_t CC_THISCALL S4R_CStatistic_Kind1ByAttackerTotal(game::statistics::CStat
 uint32_t CC_THISCALL S4R_CStatistic_Kind1ByOwnerTotal(game::statistics::CStatistic *self, uint32_t player);
 /* 0x4B9980 (thiscall, one stack argument; ret 4): thunk to CStatistic::PlayerWordE40 */
 uint32_t CC_THISCALL S4R_CStatistic_PlayerWordE40(game::statistics::CStatistic *self, uint32_t player);
+/* 0x4B9960 (thiscall, one stack argument; ret 4): thunk to CStatistic::IncrementPlayerWordE40 */
+void CC_THISCALL S4R_CStatistic_IncrementPlayerWordE40(game::statistics::CStatistic *self, uint32_t player);
+/* 0x4BA2A0 (thiscall, three stack arguments; ret 0xC): thunk to CStatistic::CountPlayerKindPair */
+void CC_THISCALL S4R_CStatistic_CountPlayerKindPair(game::statistics::CStatistic *self, uint32_t first, uint32_t second, uint32_t kind);
 /* 0x4B9A20 (thiscall, one stack argument; ret 4): thunk to CStatistic::PlayerKind24ByAttackerTotal */
 uint32_t CC_THISCALL S4R_CStatistic_Kind24ByAttackerTotal(game::statistics::CStatistic *self, uint32_t player);
 /* 0x4B9AC0 (thiscall, one stack argument; ret 4): thunk to CStatistic::PlayerKind24ByOwnerTotal */

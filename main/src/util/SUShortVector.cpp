@@ -18,3 +18,21 @@ void CC_THISCALL S4R_SUShortVector_InsertN(util::SUShortVector *self, uint16_t *
 {
     self->InsertN(pos, count, value);
 }
+
+/* 0x4348D0 (thiscall, ret 0): the thunk of msvc6::Vector<uint16_t>::Size. The original's sar of the byte difference is the same
+   count as the word pointer difference. */
+uint32_t CC_THISCALL S4R_SUShortVector_Size(util::SUShortVector *self)
+{
+    const uint32_t result = self->Size();
+    S4R_NO_TAIL_JUMP();
+    return result;
+}
+
+/* 0x4348F0 (thiscall, two stack arguments; ret 8): the thunk of msvc6::Vector<uint16_t>::CopyDown. The original also stores the old
+   end into its second stack argument slot; that stack artifact is not reproduced (the caller does not read it). eax is dest. */
+uint16_t *CC_THISCALL S4R_SUShortVector_CopyDown(util::SUShortVector *self, uint16_t *dest, uint16_t *src)
+{
+    uint16_t *const result = self->CopyDown(dest, src);
+    S4R_NO_TAIL_JUMP();
+    return result;
+}

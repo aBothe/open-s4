@@ -94,6 +94,12 @@ public:
        0x62C1DC + 4 * (4 - q) when q <= 4, else entry 0. The name is a guess. */
     uint32_t LevelTableEntry();
 
+    /* 0x4642F0 (thiscall, two stack arguments x and y; ret 8; returns al 1 on a hit, else 0). The ring scan of the warship's
+       0x46D570 with the mixin at +0xB0: walks the ring table 0x66E6EC for entries 0 to the word 0x66E5C6 inclusive around (x, y);
+       a cell in the grid with a non-zero word gives a table entry (0x738A4C) that the mixin's test 0x47D3B0 (not rebuilt) takes,
+       then the mixin's slot 0 runs with (this, the cell word, 0x700000). Its only caller is ConvertEventIntoGoal. */
+    uint8_t ScanRingCells(uint32_t x, int32_t y);
+
     /* 0x463B00 (thiscall, no arguments; ret 0). Virtual slot 5 of CCatapult 0x5C9D58. Calls CWheeler::StepAndDraw (0x46E5E0, the
        address of the rebuilt function) on this. When the bit 0x200 of the dword at +0x14 is set, stores the low byte of
        RatioTableEntry() at 0x732CAC and of LevelTableEntry() at 0x732CAD. Returns the address 0x732C98. */
@@ -118,8 +124,7 @@ public:
 
     /* 0x463E20 (thiscall, one argument: the entity event; ret 4). Virtual slot 27 of CCatapult 0x5C9D58, the class's
        ConvertEventIntoGoal (the name of slot 27 in game/tasks/CEntityEvent.hpp). Only an event 0x11 with type 0xD is handled: its
-       position (data1, x in the low word, y in the high word) goes to 0x4642F0 (thiscall, arguments x and y, returns bool; not
-       named, a position test). When that returns false and the target index at +0xCC is above zero, the object in the table
+       position (data1, x in the low word, y in the high word) goes to ScanRingCells (0x4642F0, rebuilt; a position test). When that returns false and the target index at +0xCC is above zero, the object in the table
        CObjectList at that index with kind 1 gets: 0x449050 (CDonkeyRole::SetTargetPos, ecx = the pointer at its +0x64, the packed
        position) when its word +0xC is 0x3C; and when its word +0xC is 1, the event {vtable 0x5C2524, event 9, type 0, data0 = the
        word at +8 of this, data1 = the high word of the dword at 0x9040FC + 20 * cell, data2 = 0} through its virtual slot 20, then
@@ -171,6 +176,7 @@ void CC_THISCALL S4R_CCatapult_Slot36(game::simulation::CCatapult *self);
 void CC_THISCALL S4R_CCatapult_Slot33(game::simulation::CCatapult *self, uint32_t unusedA, uint32_t factor);
 void CC_THISCALL S4R_CCatapult_ConvertEventIntoGoal(game::simulation::CCatapult *self, game::tasks::CEntityEvent *entityEvent);
 void CC_THISCALL S4R_CCatapult_Slot56(game::simulation::CCatapult *self, uint32_t objectId);
+uint8_t CC_THISCALL S4R_CCatapult_ScanRingCells(game::simulation::CCatapult *self, uint32_t x, int32_t y); /* 0x4642F0 (ret 8) */
 
 void CC_THISCALL S4R_CCatapult_Dump(game::simulation::CCatapult *self, void *stream); /* 0x463940 (thiscall, ret 4) */
 

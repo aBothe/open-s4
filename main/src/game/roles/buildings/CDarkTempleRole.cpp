@@ -5,7 +5,9 @@
    Also rebuilt: slot 5 (0x42F540, the base step and the building image; see StepAndDraw) and slot 6 (0x42EC90; see Slot6).
    Also rebuilt: slot 3 (0x42ED30; see Slot3) and slot 19 (0x42F440; see Slot19).
    Not rebuilt (original code): the constructor 0x42E7F0 and the stream constructor 0x42E9A0 (the istream reads),
-   and the callees 0x42EEE0, 0x42EFF0, 0x42F650, 0x42A660 (called by their addresses). */
+   Rebuilt: 0x42EEE0 (ChooseAndSpendCounter), 0x42F630 (SearchPlayerKind35) and 0x42F650 (NotifyOwnerSettlers).
+   Not rebuilt (original code): the constructor 0x42E7F0 and the stream constructor 0x42E9A0 (the istream reads),
+   and the callees 0x42EFF0, 0x42A660 (called by their addresses). */
 #include "s4.h"
 #include "msvc6.h"
 #include "game/EntityConstants.hpp"
@@ -17,6 +19,8 @@
 #include "game/objects/ObjectBase.hpp"
 #include "game/objects/CBuilding.hpp"
 #include "game/simulation/CObjectList.hpp"
+#include "game/simulation/CSettlers.hpp"
+#include "game/statistics/CStatistic.hpp"
 #include "game/ai/CAIMain.hpp"
 #include "resources/CGfxManager.hpp"
 
@@ -249,8 +253,8 @@ void game::roles::buildings::CDarkTempleRole::Slot3(game::simulation::ObjectBase
         flags &= 0xFFDFFFFFu;
     obj->flags = static_cast<decltype(obj->flags)>(flags);
 
-    /* 0x42EEE0 (thiscall, one argument: the object; ret 4; not rebuilt) */
-    ((void (CC_THISCALL *)(void *, void *))0x0042EEE0)(this, obj);
+    /* 0x42EEE0 (thiscall, one argument: the object; ret 4; rebuilt as ChooseAndSpendCounter; its eax is not read here) */
+    ChooseAndSpendCounter(obj);
 
     if (itemsBegin != nullptr && itemsEnd - itemsBegin != 0) {
         game::simulation::ObjectBase *target = CObjectList::Instance()[static_cast<unsigned>(itemsEnd[-1])];
@@ -267,8 +271,8 @@ void game::roles::buildings::CDarkTempleRole::Slot3(game::simulation::ObjectBase
 
     /* 0x42EFF0 (thiscall, one argument: the object; ret 4; not rebuilt) */
     ((void (CC_THISCALL *)(void *, void *))0x0042EFF0)(this, obj);
-    /* 0x42F650 (its argument is the object on the stack, ret 4; not rebuilt; the ecx of the caller is not read) */
-    ((void (CC_THISCALL *)(void *, void *))0x0042F650)(this, obj);
+    /* 0x42F650 (stdcall-like: the object on the stack, ret 4; rebuilt as NotifyOwnerSettlers; its eax is not read here) */
+    NotifyOwnerSettlers(obj);
     obj->RegisterForLogicUpdate(0x1F);
 }
 
@@ -304,6 +308,152 @@ bool game::roles::buildings::CDarkTempleRole::Slot19(game::simulation::ObjectBas
         ((void (CC_THISCALL *)(void *, int32_t *, uint32_t, uint32_t *))0x0042F6E0)(&mode, itemsEnd, 1, &value);
     }
     return true;
+}
+
+/* 0x42F580 (thiscall, two arguments: the index and the value; ret 8; void). Not virtual; called from the command dispatch
+   (CNetInputProcessor::Process, command 0x13B7). The index must be 1 to 0x42 (signed compares; else nothing). The counter k
+   is the byte of the table at 0x72C2E4 at the index; k 0 does nothing. The original writes the counter through its address
+   (k * 4 + 0x180); the header's counters array is indexed the same way, so an index past 5 writes what the original writes.
+   Flow: value 10000 and more: value -= 10000 and the counter is 0; then value -100 and less: counter 0, return; value 100 and
+   more: counter 100, return; counter 100 and more: counter 100, return; else counter += value; below 0 it is 0; 100 and more
+   it is 99. */
+void game::roles::buildings::CDarkTempleRole::UpdateCounter(int32_t index, int32_t value)
+{
+    if (index <= 0 || index >= 0x43)
+        return;
+    const uint8_t k = reinterpret_cast<const uint8_t *>(static_cast<uintptr_t>(0x0072C2E4u))[index];
+    if (k == 0)
+        return;
+    int32_t &counter = counters[k];
+    if (value >= 10000) {
+        value -= 10000;
+        counter = 0;
+    }
+    if (value <= -100) {
+        counter = 0;
+        return;
+    }
+    if (value >= 100) {
+        counter = 100;
+        return;
+    }
+    if (counter >= 100) {
+        counter = 100;
+        return;
+    }
+    counter += value;
+    if (counter < 0) {
+        counter = 0;
+        return;
+    }
+    if (counter >= 100)
+        counter = 99;
+}
+
+/* 0x42EEE0 (thiscall, one argument: the object; ret 4). The original's eax at each exit, as the code leaves it:
+   (1) the player's counter (dword at 0x7D1B6C + 144 * player, xor 0x27356334) when it is below 10 (its value);
+   (2) else the timer flag: 1 when the tick (+0x20 of the global object at 0xA32A04) minus the role's +0x19C is above 30 and
+       counters[1] is above 0, else 0; the scan of at most six indices from the role's +0x198 (indices 0 and 1 are skipped,
+       a counter above 0 is chosen, the index moves on as (index + 1) % 6); when nothing is chosen and the flag is 0 the
+       exit eax is the quotient of the last step, (index + 1) / 6;
+   (3) the chosen index (the flag's 1 counts as an index when nothing is chosen): the table entry of 0x72C32C gives the value
+       (its dword at +8) for 0x4B7800 (cdecl: player, value; it spends the value from the counter of the player). When it fails,
+       +0x198 becomes the index and eax is 0x4B7800's eax (the whole value, not only al);
+   (4) on success: counters[index] drops by one when it is below 100, 0x42EE30 (not rebuilt) runs with (player, the key at
+       0x5C53F0 + 4 * index, 1), CStatistic::CountPlayerSlot (player, key), +0x19C takes the tick when index is 1, +0x198
+       becomes (index + 1) % 6, and eax is (index + 1) / 6. */
+uint32_t game::roles::buildings::CDarkTempleRole::ChooseAndSpendCounter(game::simulation::ObjectBase *obj)
+{
+    const uint32_t player = obj->Player();
+    const uint32_t cnt = *reinterpret_cast<const uint32_t *>(0x007D1B6Cu + 144u * player) ^ 0x27356334u;
+    int32_t count = static_cast<int32_t>(cnt);
+    uint32_t eax = cnt;
+    if (count < 10)
+        return eax;
+
+    /* the tick of the global object at 0xA32A04 (the dword at +0x20), read before the scan as the original does */
+    const uint32_t tick = *reinterpret_cast<const uint32_t *>(static_cast<const uint8_t *>(GAME_VAR(void *, 0x00A32A04)) + 0x20);
+    int32_t timer = 0;
+    if (static_cast<int32_t>(tick - static_cast<uint32_t>(field19C)) > 0x1E && counters[1] > 0)
+        timer = 1;
+
+    int32_t index = field198;
+    bool chosen = false;
+    for (int step = 0; step < 6; ++step) {
+        if (index != 0 && index != 1) {
+            eax = static_cast<uint32_t>(counters[index]);
+            if (static_cast<int32_t>(eax) > 0) {
+                timer = index;
+                chosen = true;
+                break;
+            }
+        }
+        eax = static_cast<uint32_t>((index + 1) / 6);
+        index = (index + 1) % 6;
+    }
+    if (!chosen) {
+        if (timer == 0)
+            return eax;
+    }
+
+    /* the table of entries at 0x72C32C: the value at +8 of the entry of the timer's index */
+    void *const entry = reinterpret_cast<void *const *>(0x0072C32Cu)[timer];
+    const uint32_t value = *reinterpret_cast<const uint32_t *>(static_cast<const uint8_t *>(entry) + 8);
+    /* 0x4B7800 (cdecl, two arguments: the player and the value; ret 0): eax is kept whole */
+    eax = ((uint32_t(CC_CDECL *)(uint32_t, uint32_t))0x004B7800)(player, value);
+    if (static_cast<uint8_t>(eax) == 0) {
+        field198 = timer;
+        return eax;
+    }
+
+    if (counters[timer] < 100)
+        counters[timer] -= 1;
+    const uint32_t key = *reinterpret_cast<const uint32_t *>(0x005C53F0u + 4u * static_cast<uint32_t>(timer));
+    /* 0x42EE30 (thiscall, three arguments: the player, the key and 1; ret 0xC; not rebuilt) */
+    ((void (CC_THISCALL *)(void *, uint32_t, uint32_t, uint32_t))0x0042EE30)(this, player, key, 1);
+    game::statistics::CStatistic::Instance().CountPlayerSlot(player, key);
+    if (timer == 1)
+        field19C = static_cast<int32_t>(tick);
+    eax = static_cast<uint32_t>((timer + 1) / 6);
+    field198 = (timer + 1) % 6;
+    return eax;
+}
+
+/* 0x42F630 (thiscall on the role, one stack argument: the building; ret 4). The building's player and the kinds 0x35 and 0
+   go to 0x42EE30 (not rebuilt; thiscall on this with (player, 0x35, 0); ret 0xC), whose eax is the result. */
+uint32_t game::roles::buildings::CDarkTempleRole::SearchPlayerKind35(game::simulation::ObjectBase *building)
+{
+    const uint32_t player = building->Player();
+    return ((uint32_t(CC_THISCALL *)(void *, uint32_t, uint32_t, uint32_t))0x0042EE30)(this, player, 0x35, 0);
+}
+
+/* 0x42F650 (stdcall-like: one stack argument, the object; ret 4; the caller's ecx is not read). The settler lookup of the
+   object's player for the kind 0x37 (CSettlers::Lookup, rebuilt); then, while the id is not 0, the object of the id gets the
+   virtual call of slot 29 (no arguments, eax kept); when its al is not 0, the global object at 0x64F0C0 gets its slot 2 with
+   the id, and after three such calls the loop ends with that eax. Otherwise the id becomes the word at +0x2A of the object.
+   The eax at the ret is the last call's: the lookup when the id is 0, else the slot 2 result or the slot 29 result. */
+uint32_t game::roles::buildings::CDarkTempleRole::NotifyOwnerSettlers(game::simulation::ObjectBase *obj)
+{
+    uint32_t eax = game::simulation::CSettlers::Instance().Lookup(obj->Player(), 0x37);
+    uint32_t id = eax;
+    if (id == 0)
+        return eax;
+    uint32_t hits = 0;
+    do {
+        game::simulation::ObjectBase *target = CObjectList::Instance()[id];
+        void **vt = *reinterpret_cast<void ***>(target);
+        eax = ((uint32_t(CC_THISCALL *)(void *))vt[0x74 / 4])(target);
+        if (static_cast<uint8_t>(eax) != 0) {
+            void *global = GAME_VAR(void *, 0x0064F0C0);
+            void **gvt = *reinterpret_cast<void ***>(global);
+            eax = ((uint32_t(CC_THISCALL *)(void *, uint32_t))gvt[8 / 4])(global, id);
+            ++hits;
+            if (hits >= 3)
+                return eax;
+        }
+        id = *reinterpret_cast<const uint16_t *>(reinterpret_cast<const uint8_t *>(target) + 0x2A);
+    } while (id != 0);
+    return eax;
 }
 
 /* 0x42EC90 (thiscall, one argument: the object; ret 4): virtual slot 6, the reset of the building's state. */
@@ -347,4 +497,31 @@ CC_THISCALL uint8_t S4R_CDarkTempleRole_Slot19(game::roles::buildings::CDarkTemp
     bool r = self->Slot19(obj, id);
     S4R_NO_TAIL_JUMP();
     return r ? 1 : 0;
+}
+
+CC_THISCALL void S4R_CDarkTempleRole_UpdateCounter(game::roles::buildings::CDarkTempleRole *self, int32_t index, int32_t value)
+{
+    self->UpdateCounter(index, value);
+    S4R_NO_TAIL_JUMP();
+}
+
+CC_THISCALL uint32_t S4R_CDarkTempleRole_ChooseAndSpendCounter(game::roles::buildings::CDarkTempleRole *self, game::simulation::ObjectBase *obj)
+{
+    uint32_t result = self->ChooseAndSpendCounter(obj);
+    S4R_NO_TAIL_JUMP();
+    return result;
+}
+
+CC_THISCALL uint32_t S4R_CDarkTempleRole_SearchPlayerKind35(game::roles::buildings::CDarkTempleRole *self, game::simulation::ObjectBase *building)
+{
+    uint32_t result = self->SearchPlayerKind35(building);
+    S4R_NO_TAIL_JUMP();
+    return result;
+}
+
+CC_STDCALL uint32_t S4R_CDarkTempleRole_NotifyOwnerSettlers(game::simulation::ObjectBase *obj)
+{
+    uint32_t result = game::roles::buildings::CDarkTempleRole::NotifyOwnerSettlers(obj);
+    S4R_NO_TAIL_JUMP();
+    return result;
 }

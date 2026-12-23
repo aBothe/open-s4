@@ -14,4 +14,9 @@ using SUShortVector = msvc6::Vector<uint16_t>;
 /* 0x41E3F0 (thiscall, pos, count and value as stack arguments, ret 0xC): the fill insert, see SUShortVector.cpp */
 void CC_THISCALL S4R_SUShortVector_InsertN(util::SUShortVector *self, uint16_t *pos, uint32_t count, const uint16_t *value);
 
+/* 0x4348D0 (thiscall, no arguments; ret 0): the element count, the same as msvc6::Vector::Size() (0 when first is null) */
+uint32_t CC_THISCALL S4R_SUShortVector_Size(util::SUShortVector *self);
+/* 0x4348F0 (thiscall, two stack arguments: dest and src; ret 8): msvc6::Vector::CopyDown, the same as 0x4632A0 and 0x4635C0 */
+uint16_t *CC_THISCALL S4R_SUShortVector_CopyDown(util::SUShortVector *self, uint16_t *dest, uint16_t *src);
+
 #endif

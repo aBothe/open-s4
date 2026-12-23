@@ -7,6 +7,7 @@
  *   0x463940) is rebuilt too.
  */
 
+#include "game/objects/RingScan.hpp"
 #include "msvc6.h"
 #include "s4.h"
 #include "game/objects/DrawRecord.hpp"
@@ -352,6 +353,20 @@ CC_THISCALL uint32_t S4R_CCatapult_LevelTableEntry(game::simulation::CCatapult *
     return result;
 }
 
+/* 0x4642F0 (thiscall, two stack arguments; ret 8; returns al 1 on a hit): see CCatapult.hpp. Identical to the warship's 0x46D570
+   except the mixin (+0xB0 here). */
+uint8_t game::simulation::CCatapult::ScanRingCells(uint32_t x, int32_t y)
+{
+    return ScanRingForTarget(this, mixin, x, y);
+}
+
+uint8_t CC_THISCALL S4R_CCatapult_ScanRingCells(game::simulation::CCatapult *self, uint32_t x, int32_t y)
+{
+    const uint8_t result = self->ScanRingCells(x, y);
+    S4R_NO_TAIL_JUMP();   /* keeps the ret 8 of this function */
+    return result;
+}
+
 /* 0x463B00 (thiscall, no arguments; ret 0): virtual slot 5, see CCatapult.hpp. */
 game::simulation::DrawRecord *game::simulation::CCatapult::StepAndDraw()
 {
@@ -443,7 +458,7 @@ void game::simulation::CCatapult::ConvertEventIntoGoal(game::tasks::CEntityEvent
         const uint32_t packed = static_cast<uint32_t>(entityEvent->data1);
         const int32_t x = static_cast<int32_t>(packed & 0xFFFFu);
         const int32_t y = static_cast<int32_t>(packed) >> 16;
-        if (((uint8_t(CC_THISCALL *)(void *, int32_t, int32_t))0x004642F0u)(this, x, y) != 0) {
+        if (ScanRingCells(static_cast<uint32_t>(x), y) != 0) {
             return;
         }
         const int32_t index = mixin.targetId;

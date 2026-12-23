@@ -6,6 +6,8 @@
 
 #include "game/roles/buildings/CWorkshopBuildingRole.hpp"
 #include "game/roles/buildings/CTradingBuildingRole.hpp"
+#include "game/roles/buildings/CDarkTempleRole.hpp"
+#include "game/roles/buildings/CStorageBuildingRole.hpp"
 #include "game/ecosector/CEcoSector.hpp"
 #include "s4.h"
 #include "StoreVtable.hpp"
@@ -150,7 +152,7 @@ void CNetInputProcessor::Process(engine::CEvn_Logic *event)
         void *castSecond = RoleCast(second, 0x00628898u);
         if (castFirst == nullptr || castSecond == nullptr)
             break;
-        ((void (CC_THISCALL *)(void *, uint32_t))0x0043CC40)(castFirst, lParam);
+        static_cast<game::roles::buildings::CTradingBuildingRole *>(castFirst)->SetWord17C(static_cast<uint32_t>(lParam));
         break;
     }
     case 0x138E: { /* slot 5 */
@@ -160,7 +162,7 @@ void CNetInputProcessor::Process(engine::CEvn_Logic *event)
         void *cast = RoleCast(obj, 0x00628898u);
         if (cast == nullptr)
             break;
-        ((void (CC_THISCALL *)(void *, uint32_t, uint32_t))0x0043D3A0)(cast, wParam & 0xFFFFu, lParam);
+        static_cast<game::roles::buildings::CTradingBuildingRole *>(cast)->AddToTable180(static_cast<uint32_t>(wParam & 0xFFFFu), static_cast<int32_t>(lParam));
         break;
     }
     case 0x138F: { /* slot 6 */
@@ -180,7 +182,7 @@ void CNetInputProcessor::Process(engine::CEvn_Logic *event)
         void *cast = RoleCast(obj, 0x00628898u);
         if (cast == nullptr)
             break;
-        ((void (CC_THISCALL *)(void *, uint32_t))0x0043D540)(cast, lParam);
+        static_cast<game::roles::buildings::CTradingBuildingRole *>(cast)->RefreshTable1D6Entry(static_cast<uint32_t>(lParam));
         break;
     }
     case 0x1391: { /* slot 8 */
@@ -388,7 +390,7 @@ void CNetInputProcessor::Process(engine::CEvn_Logic *event)
             break;
         void *cast = RoleCast(obj, 0x006288C0u);
         if (cast != nullptr)
-            ((void (CC_THISCALL *)(void *, uint32_t, uint32_t))0x0043A7A0)(cast, wParam & 0xFFFFu, lParam);
+            static_cast<game::roles::buildings::CStorageBuildingRole *>(cast)->SetKeyState(wParam & 0xFFFFu, lParam);
         break;
     }
     case 0x13B7: { /* slot 29 */
@@ -402,7 +404,8 @@ void CNetInputProcessor::Process(engine::CEvn_Logic *event)
         } else {
             void *cast = RoleCast(obj, 0x00628878u);
             if (cast != nullptr)
-                ((void (CC_THISCALL *)(void *, uint32_t, uint32_t))0x0042F580)(cast, wParam & 0xFFFFu, lParam);
+                static_cast<game::roles::buildings::CDarkTempleRole *>(cast)->UpdateCounter(
+                    static_cast<int32_t>(wParam & 0xFFFFu), static_cast<int32_t>(lParam));
         }
         break;
     }

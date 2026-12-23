@@ -77,6 +77,24 @@ public:
        and the key at +0x17C from the building's first point (+0x48). */
     void SetTypeEntry(game::simulation::CBuilding *building);
 
+    /* 0x42EEE0 (thiscall, one argument: the object; ret 4; not virtual): picks an index of the six counters from +0x198 and
+       spends one unit of the player's counter for it; returns the original's eax at each exit (see the .cpp) */
+    uint32_t ChooseAndSpendCounter(game::simulation::ObjectBase *obj);
+
+    /* 0x42F630 (thiscall, one argument: the building; ret 4; not virtual): 0x42EE30 for the building's player and the kinds 0x35
+       and 0; returns its eax */
+    uint32_t SearchPlayerKind35(game::simulation::ObjectBase *building);
+
+    /* 0x42F650 (stdcall-like, one argument: the object; ret 4; static): the settlers of the object's player (kind 0x37) get the
+       virtual calls described in the .cpp; returns the original's eax */
+    static uint32_t NotifyOwnerSettlers(game::simulation::ObjectBase *obj);
+
+    /* 0x42F580 (thiscall, two arguments: the index, 1 to 0x42, and the value; ret 8; void; not virtual). The byte table at
+       0x72C2E4 gives the counter k of the index (0 means none). The value 10000 and more loses 10000 and resets the counter; -100
+       and less resets it; 100 and more sets it to 100; otherwise the counter (100 at most) gets the value added, is clamped to 0
+       below and to 99 from 100 on. See the .cpp */
+    void UpdateCounter(int32_t index, int32_t value);
+
     /* 0x42E910 and 0x42E920 (thiscall, no arguments; ret 0): virtual slots 10 and 11, return true (mov al, 1) */
     bool ReturnTrueSlot10();
     bool ReturnTrueSlot11();
@@ -137,7 +155,11 @@ void CC_THISCALL S4R_CDarkTempleRole_NoOpSlot22(game::roles::buildings::CDarkTem
 void CC_THISCALL S4R_CDarkTempleRole_NoOpSlot23(game::roles::buildings::CDarkTempleRole *self, int a, int b);
 void CC_THISCALL S4R_CDarkTempleRole_StepAndDraw(game::roles::buildings::CDarkTempleRole *self, game::simulation::CBuilding *building, game::simulation::DrawRecord *record); /* 0x42F540 */
 void CC_THISCALL S4R_CDarkTempleRole_Slot6(game::roles::buildings::CDarkTempleRole *self, game::simulation::ObjectBase *obj); /* 0x42EC90 */
+void CC_THISCALL S4R_CDarkTempleRole_UpdateCounter(game::roles::buildings::CDarkTempleRole *self, int32_t index, int32_t value); /* 0x42F580 */
 void CC_THISCALL S4R_CDarkTempleRole_Slot3(game::roles::buildings::CDarkTempleRole *self, game::simulation::ObjectBase *obj); /* 0x42ED30 */
 uint8_t CC_THISCALL S4R_CDarkTempleRole_Slot19(game::roles::buildings::CDarkTempleRole *self, game::simulation::ObjectBase *obj, uint32_t id); /* 0x42F440 */
+uint32_t CC_THISCALL S4R_CDarkTempleRole_ChooseAndSpendCounter(game::roles::buildings::CDarkTempleRole *self, game::simulation::ObjectBase *obj); /* 0x42EEE0 */
+uint32_t CC_THISCALL S4R_CDarkTempleRole_SearchPlayerKind35(game::roles::buildings::CDarkTempleRole *self, game::simulation::ObjectBase *building); /* 0x42F630 */
+uint32_t CC_STDCALL S4R_CDarkTempleRole_NotifyOwnerSettlers(game::simulation::ObjectBase *obj); /* 0x42F650 (stdcall, ret 4) */
 
 #endif

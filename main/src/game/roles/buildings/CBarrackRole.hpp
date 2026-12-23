@@ -129,6 +129,10 @@ public:
        byte per kind, as STAT_KIND_CLASS in CStatistic_Count.cpp): 2 gives 0, 3 gives 1, 4 gives 2, any other class gives -1. */
     static int32_t RankOfKind(int32_t kind);
 
+    /* 0x41D5A0 (cdecl, one argument: the kind; plain ret; static): the step priority of the kind. The index kind - 0x1D (unsigned,
+       0 to 0x22) selects a class; classes 0 to 3 give 1 to 4, class 4 gives 0; any other index gives 0. */
+    static int32_t StepPriority(int32_t kind);
+
     /* the fields after the interface's 0x178 bytes */
     uint8_t   *footprint;    /* +0x178: the footprint record of the object (slot 7) */
     uint8_t    mode;         /* +0x17C: the state byte, 2 after the constructor (the name is a guess) */
@@ -175,5 +179,6 @@ void CC_THISCALL S4R_CBarrackRole_Slot3(game::roles::buildings::CBarrackRole *se
 void CC_THISCALL S4R_CBarrackRole_Slot6(game::roles::buildings::CBarrackRole *self, game::simulation::ObjectBase *obj); /* 0x41D960 */
 uint8_t CC_THISCALL S4R_CBarrackRole_Slot22(game::roles::buildings::CBarrackRole *self, game::simulation::ObjectBase *obj, int flag); /* 0x41E220 */
 int32_t CC_CDECL S4R_CBarrackRole_RankOfKind(int32_t kind); /* 0x41D610 (cdecl, plain ret) */
+int32_t CC_CDECL S4R_CBarrackRole_StepPriority(int32_t kind); /* 0x41D5A0 (cdecl, plain ret) */
 
 #endif

@@ -351,6 +351,55 @@ void CStorageBuildingRole::Slot22(game::simulation::ObjectBase *object, uint8_t 
     engine::IEventEngine::Current()->SendAMessage(event);
 }
 
+/* 0x43A7A0 (thiscall, two arguments: the key and the value; ret 8; void). Called from the command dispatch (CNetInputProcessor::Process,
+   command 0x13B4). The owner object (the table entry of ownerId, kept only when its kind is a building, else null) gives its sector
+   through 0x4202D0; the cell is the entry of 0x7798A4 for that sector. Value 0: the cell gets 0x49B2D0 (ownerId, key); each listed
+   pile of the footprint (count: the signed byte +0x39) whose slot 15 gives the key gets 0x41A790; then 0x43AC20 (key) gives an id
+   while it is not 0, and 0x43B120 (id) runs on each. Value not 0: when the owner's flag 0x1000 is set, the cell gets 0x49B0D0
+   (ownerId, key). Both: field180[key] gets the low byte of the value. Then, when the owner (read again) is a building of the local
+   player with flag 0x200, 0x43A630 (0x794078, 1) runs. The original's EH frame is not reproduced (no catch; no destructor). */
+void game::roles::buildings::CStorageBuildingRole::SetKeyState(uint32_t key, uint32_t value)
+{
+    game::simulation::ObjectBase *owner = game::simulation::CObjectList::Instance()[ownerId];
+    if (owner != nullptr && owner->kind != game::simulation::ObjectKind::Building)
+        owner = nullptr;
+    const uint32_t sector = ((uint32_t (CC_THISCALL *)(void *))0x004202D0)(owner);
+    void *cell = reinterpret_cast<void *const *>(static_cast<uintptr_t>(0x007798A4u))[sector];
+
+    if (value == 0) {
+        ((uint8_t (CC_THISCALL *)(void *, int32_t, int32_t))0x0049B2D0)(cell, static_cast<int32_t>(ownerId), static_cast<int32_t>(key));
+        /* the count is read again on every pass, as the original does (0x43A82E) */
+        for (int32_t i = 0; i < static_cast<int8_t>(static_cast<uint8_t *>(footprint)[0x39]); ++i) {
+            game::simulation::ObjectBase *pile = game::simulation::CObjectList::Instance()[ids[i]];
+            if (pile == nullptr || pile->kind != game::simulation::ObjectKind::Pile)
+                pile = nullptr;
+            if (static_cast<uint32_t>(((uint32_t (CC_THISCALL *)(void *))VFUNC(pile, 15))(pile)) == key)
+                ((void (CC_THISCALL *)(void *))0x0041A790)(pile);
+        }
+        uint32_t id = ((uint32_t (CC_THISCALL *)(void *, uint32_t))0x0043AC20)(this, key);
+        while (id != 0) {
+            ((void (CC_THISCALL *)(void *, uint32_t))0x0043B120)(this, id);
+            id = ((uint32_t (CC_THISCALL *)(void *, uint32_t))0x0043AC20)(this, key);
+        }
+    } else {
+        const game::simulation::ObjectBase *const o = game::simulation::CObjectList::Instance()[ownerId];
+        if ((static_cast<uint32_t>(o->flags) & 0x1000u) != 0)
+            ((void (CC_THISCALL *)(void *, int32_t, int32_t))0x0049B0D0)(cell, static_cast<int32_t>(ownerId), static_cast<int32_t>(key));
+    }
+
+    field180[key] = static_cast<uint8_t>(value);
+
+    game::simulation::ObjectBase *ownerObj = game::simulation::CObjectList::Instance()[ownerId];
+    if (ownerObj == nullptr || ownerObj->kind != game::simulation::ObjectKind::Building)
+        return;
+    const uint32_t localPlayer = static_cast<uint32_t>(GAME_VAR(int32_t, 0x007D2080));
+    if (static_cast<uint32_t>(ownerObj->Player()) != localPlayer)
+        return;
+    if ((static_cast<uint32_t>(ownerObj->flags) & 0x200u) == 0)
+        return;
+    ((void (CC_THISCALL *)(void *, uint32_t, uint32_t))0x0043A630)(this, 0x00794078u, 1u);
+}
+
 }
 }
 }
@@ -470,6 +519,12 @@ uint32_t CC_THISCALL S4R_CStorageBuildingRole_SumForKey(game::roles::buildings::
 }
 
 /* 0x43A480 (thiscall, two arguments: the object and the flag; ret 8): the thunk of CStorageBuildingRole::Slot22 (virtual slot 22) */
+void CC_THISCALL S4R_CStorageBuildingRole_SetKeyState(game::roles::buildings::CStorageBuildingRole *self, uint32_t key, uint32_t value)
+{
+    self->SetKeyState(key, value);
+    S4R_NO_TAIL_JUMP();
+}
+
 void CC_THISCALL S4R_CStorageBuildingRole_Slot22(game::roles::buildings::CStorageBuildingRole *self, game::simulation::ObjectBase *object, int32_t flag)
 {
     self->Slot22(object, static_cast<uint8_t>(flag));

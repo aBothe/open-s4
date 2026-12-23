@@ -553,6 +553,12 @@ public:
        a tile is skipped when its bit in kVisitBits is set, else the bit is set and each linked tile with the seed's eco sector is queued
        (no visit test when queued) and adds its cell count. The queue holds 0x8000 entries and has no bound check, as the original. */
     static uint32_t FloodEcoSectorCells(uint32_t seed);
+    /* 0x5227C0 (stdcall, three arguments (pass, x, y), ret 0xC): the cell leaves its tile (see the .cpp) */
+    static void CellLeavesTile(uint32_t pass, int32_t x, int32_t y);
+    /* 0x522A40 (stdcall, three arguments (pass, x, y), ret 0xC): the cell takes a flagged tile (see the .cpp) */
+    static void CellTakesFlaggedTile(uint32_t pass, int32_t x, int32_t y);
+    /* 0x521BA0 (cdecl, one stack argument: the owner; ret 0): splits the eco sectors of the owner's record run (see the .cpp) */
+    static void SplitOwnerEcoSectors(uint32_t owner);
 };
 
 } /* namespace game::map */
@@ -641,6 +647,9 @@ void CC_CDECL S4R_CTiling_PendingEcoSectorForOwner(uint32_t owner);             
 uint32_t CC_CDECL S4R_CTiling_SetPendingRecord(uint32_t flags, uint32_t index, uint32_t flag);       /* 0x521A30 (cdecl, ret 0; eax = flags) */
 uint32_t CC_CDECL S4R_CTiling_MergeOwnerEcoSectors(uint32_t owner, uint32_t ecoSector);              /* 0x521FB0 (cdecl, ret 0; eax result) */
 uint32_t CC_CDECL S4R_CTiling_FloodEcoSectorCells(uint32_t seed);                                    /* 0x521330 (cdecl, ret 0; eax result) */
+void CC_STDCALL S4R_CTiling_CellLeavesTile(uint32_t pass, int32_t x, int32_t y);                    /* 0x5227C0 (stdcall, ret 0xC) */
+void CC_STDCALL S4R_CTiling_CellTakesFlaggedTile(uint32_t pass, int32_t x, int32_t y);              /* 0x522A40 (stdcall, ret 0xC) */
+void CC_CDECL S4R_CTiling_SplitOwnerEcoSectors(uint32_t owner);                                     /* 0x521BA0 (cdecl, ret 0) */
 void CC_CDECL S4R_CTiling_CompactWordPool(int32_t budget);                                          /* 0x51EE50 (cdecl, ret 0) */
 
 #endif

@@ -54,6 +54,47 @@ namespace game {
 namespace roles {
 namespace buildings {
 
+/* 0x401C90 (cdecl, three arguments: x, y, kind; ret 0; no caller reads eax). The cell's kind byte (byte +1 of its word in the
+   landscape) becomes kind. When the table byte at 0x681CF8 + kind has bit 0x10, the tiling object's virtual slot 3 runs with
+   (x, y); otherwise slot 5 runs with (x, y) and the cell's step byte (Landscape::StepFlags) becomes (byte & 0xFA) | 2. The
+   cell index is y * width + x with the width at 0x6829A8, read on every call. Name is a guess from the use. */
+void CBuildingSiteRole::SetCellKindAndTile(int32_t x, int32_t y, int32_t kind)
+{
+    const uint32_t cell = static_cast<uint32_t>(GAME_VAR(int32_t, 0x006829A8)) * static_cast<uint32_t>(y) + static_cast<uint32_t>(x);
+    game::map::Landscape::Get().Bytes()[cell * 4u + 1u] = static_cast<uint8_t>(kind);
+    const uint8_t kindBits = GAME_VAR(uint8_t, 0x00681CF8u + static_cast<uint32_t>(kind));
+    void *const tiling = GAME_VAR(void *, 0x005F916Cu);
+    void *const *const vtable = *reinterpret_cast<void *const *const *>(tiling);
+    using SlotFn = void(CC_THISCALL *)(void *, int32_t, int32_t);
+    if ((kindBits & 0x10) != 0) {
+        reinterpret_cast<SlotFn>(vtable[3])(tiling, x, y);
+    } else {
+        reinterpret_cast<SlotFn>(vtable[5])(tiling, x, y);
+        uint8_t *const stepFlags = game::map::Landscape::Get().StepFlags();
+        stepFlags[cell] = static_cast<uint8_t>((stepFlags[cell] & 0xFA) | 2);
+    }
+}
+
+/* 0x402970 (cdecl, two arguments: x, y; ret 0; the callers test eax as a bool). Returns 0 when the cell's word (CellWords,
+   0x681E08) is nonzero; otherwise it checks the six neighbour offsets of the table at 0x681E5C..0x681E70 (dwords added to the
+   cell index y * width + x, width at 0x6829A8): a neighbour word w with w - 1 <= 5 (unsigned) gives 0. A word of 0 passes.
+   Returns 1 when no neighbour fails. The offset table is read on every call. Name is a guess from the use. */
+int32_t CBuildingSiteRole::CanPlaceAt(int32_t x, int32_t y)
+{
+    const int32_t cell = static_cast<int32_t>(static_cast<uint32_t>(GAME_VAR(int32_t, 0x006829A8)) * static_cast<uint32_t>(y)
+                                              + static_cast<uint32_t>(x));
+    uint16_t *const words = game::map::Landscape::Get().CellWords();
+    if (words[cell] != 0)
+        return 0;
+    for (uint32_t d = 4u; d < 0x1Cu; d += 4u) {
+        const int32_t offset = GAME_VAR(int32_t, 0x00681E58u + d);
+        const uint16_t w = words[static_cast<int32_t>(cell + offset)];
+        if (static_cast<uint32_t>(w) - 1u <= 5u)
+            return 0;
+    }
+    return 1;
+}
+
 namespace {
 
 /* the exception of a bad version: an object with only its vptr, thrown with _CxxThrowException (the game's, as in CDecoObject) */
@@ -416,7 +457,7 @@ void CBuildingSiteRole::Slot8()
         ReleaseOwnerCellSectors();
         void *list = reinterpret_cast<uint8_t *>(obj) + 0x5C;
         static_cast<game::simulation::ObjectIdList *>(list)->NotifyEach(static_cast<uint32_t>(reinterpret_cast<uintptr_t>(rec)));
-        ((void (CC_THISCALL *)(void *))0x0047A1D0)(list);
+        static_cast<game::simulation::ObjectIdList *>(list)->RemoveNotPilesAndNotify();
 
         counter18D = 0;
         counter191 = 0;
@@ -840,7 +881,7 @@ void CBuildingSiteRole::PlaceCellsAndPiles(game::simulation::ObjectBase *obj)
     ForEachRowBit(DwordAt(entryAddress + 0x2D4), DwordAt(entryAddress + 0x2D8), x0, y0,
                   [&](int32_t x, int32_t y) {
                       if (CanChangeGroundXY(x, y, 0x1C)) {
-                          ((void(CC_CDECL *)(int32_t, int32_t, int32_t))0x00401C90)(x, y, 0x1C);
+                          SetCellKindAndTile(x, y, 0x1C);
                           UpdateWorldPositionXY(x, y);
                       }
                       ClearCellWordAndFlag(x, y);
@@ -1654,12 +1695,6 @@ uint32_t Site3RecU32(const uint8_t *rec, uint32_t offset)
     return Site3Peek32(Site3Addr(rec), offset);
 }
 
-/* 0x402970 (cdecl, two arguments; not rebuilt): the caller tests the result against zero */
-int32_t Site3Call402970(int32_t a, int32_t b)
-{
-    return ((int32_t(CC_CDECL *)(int32_t, int32_t))0x00402970)(a, b);
-}
-
 /* case 2 (mode 2): the object gets the building role's 0x42CA90 when the field188 is not above zero; else 0x42BD90 and the
    counter18D test. The field188 is read before the call and divided after it (its local value). */
 void Site3Mode2(game::roles::buildings::CBuildingSiteRole *self, game::simulation::ObjectBase *obj)
@@ -1787,7 +1822,7 @@ void Site3Mode7(game::roles::buildings::CBuildingSiteRole *self, game::simulatio
         }
         x++;
         value <<= 1;
-        if (Site3Call402970(x, y) == 0)
+        if (game::roles::buildings::CBuildingSiteRole::CanPlaceAt(x, y) == 0)
             return;
     }
 done:
@@ -1846,7 +1881,7 @@ void Site3Mode4(game::roles::buildings::CBuildingSiteRole *self, game::simulatio
                     lastRow = row;
                     GAME_VAR(uint8_t *, 0x00681E04)[row * width + x] |= 7;
                     game::map::Landscape::Get().CellFlags()[obj->CellIndex()] |= 2;
-                    if (Site3Call402970(x, row) == 0)
+                    if (game::roles::buildings::CBuildingSiteRole::CanPlaceAt(x, row) == 0)
                         flag = true;
                 }
             }
@@ -1899,7 +1934,7 @@ void Site3Mode4(game::roles::buildings::CBuildingSiteRole *self, game::simulatio
                    first loop, not the values of this walk */
                 GAME_VAR(uint8_t *, 0x00681E04)[lastRow * width + lastX] |= 7;
                 game::map::Landscape::Get().CellFlags()[obj->CellIndex()] |= 2;
-                if (Site3Call402970(lastX, lastRow) == 0)
+                if (game::roles::buildings::CBuildingSiteRole::CanPlaceAt(lastX, lastRow) == 0)
                     flag = true;
             }
             game::map::Landscape::Get().ObjectStore()[cell] = 0;
@@ -1920,7 +1955,7 @@ void Site3Mode4(game::roles::buildings::CBuildingSiteRole *self, game::simulatio
         const int32_t y0 = cellY / width + Site3RecS8(rec, 0x29);
         GAME_VAR(uint8_t *, 0x00681E04)[y0 * width + x0] |= 7;
         game::map::Landscape::Get().CellFlags()[obj->CellIndex()] |= 2;
-        if (Site3Call402970(x0, y0) == 0)
+        if (game::roles::buildings::CBuildingSiteRole::CanPlaceAt(x0, y0) == 0)
             return;
     }
 
@@ -2085,6 +2120,19 @@ CC_THISCALL void S4R_CBuildingSiteRole_PlaceCellsAndPiles(game::roles::buildings
 CC_THISCALL int32_t S4R_CBuildingSiteRole_ProgressPercent(game::roles::buildings::CBuildingSiteRole *self)
 {
     auto result = self->ProgressPercent();
+    S4R_NO_TAIL_JUMP();
+    return result;
+}
+
+CC_CDECL void S4R_CBuildingSiteRole_SetCellKindAndTile(int32_t x, int32_t y, int32_t kind)
+{
+    game::roles::buildings::CBuildingSiteRole::SetCellKindAndTile(x, y, kind);
+    S4R_NO_TAIL_JUMP();
+}
+
+CC_CDECL int32_t S4R_CBuildingSiteRole_CanPlaceAt(int32_t x, int32_t y)
+{
+    const int32_t result = game::roles::buildings::CBuildingSiteRole::CanPlaceAt(x, y);
     S4R_NO_TAIL_JUMP();
     return result;
 }
