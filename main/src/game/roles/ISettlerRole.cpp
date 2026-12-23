@@ -913,6 +913,12 @@ void game::roles::ISettlerRole::SetVtableOnly()
     StoreVtable<ISETTLER_VTABLE>(this);
 }
 
+/* 0x458920 (thiscall, one argument: the stream; ret 4; not rebuilt): the base dump, called by address */
+void game::roles::ISettlerRole::OriginalBaseDump(void *self, void *stream)
+{
+    ((void (CC_THISCALL *)(void *, void *))0x00458920)(self, stream);
+}
+
 CC_THISCALL void S4R_ISettlerRole_SetVtableOnly(game::roles::ISettlerRole *self)
 {
     self->SetVtableOnly();

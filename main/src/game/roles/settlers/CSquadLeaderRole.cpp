@@ -124,8 +124,6 @@ void game::roles::settlers::CSquadLeaderRole::MixinSlot4(game::roles::CWarriorBe
 /* the owner's shared follow-up of the secondary slots 1 and 3 (thiscall on the primary object, one argument: the settler; ret 4; not
    rebuilt; the result is not used by the callers) */
 #define ORIG_45D530(owner, s)  ((void (CC_THISCALL *)(void *, game::simulation::ObjectBase *))0x0045D530)(owner, s)
-/* the soldier's secondary slot 3 (thiscall on the mixin, three arguments; ret 0xC; returns eax; not rebuilt) */
-#define ORIG_45CD90(sub, s, a, b)  ((uint32_t (CC_THISCALL *)(void *, game::simulation::ObjectBase *, uint32_t, uint32_t))0x0045CD90)(sub, s, a, b)
 
 /* 0x45D3A0 (on the mixin, one argument: the settler; ret 4; returns eax). Steps, as the original:
    1. r = the soldier's secondary slot 1 (0x45CD60, rebuilt as CSoldierRole::SecondarySlot1) with the settler; the full eax is kept.
@@ -191,7 +189,7 @@ uint32_t CSquadLeaderRole::MixinSlot2(game::roles::CWarriorBehavior *sub, game::
 uint32_t CSquadLeaderRole::MixinSlot3(game::roles::CWarriorBehavior *sub, game::simulation::ObjectBase *settler, uint32_t a2, uint32_t a3)
 {
     ORIG_45D530(CSoldierRole::PrimaryOfSecondary(sub), settler);
-    return ORIG_45CD90(sub, settler, a2, a3);
+    return game::roles::settlers::CSoldierRole::SecondarySlot3(sub, settler, a2, a3); /* 0x45CD90: the soldier's secondary slot 3 */
 }
 
 /* 0x44E500 (thiscall, no arguments; ret 0) */

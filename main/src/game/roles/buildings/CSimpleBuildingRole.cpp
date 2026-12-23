@@ -62,7 +62,7 @@ void CSimpleBuildingRole::Slot6(game::simulation::ObjectBase *obj)
     byte1C = 0;
     active = 1;
     SetType(obj);
-    ((void (CC_THISCALL *)(void *, int32_t))0x00470C70)(obj, 2);
+    obj->RegisterForLogicUpdate(2);
     if (obj->HasFlag(ObjectFlags::Selected)) {
         void **vt = *reinterpret_cast<void ***>(this);
         ((void (CC_THISCALL *)(void *, void *, int))vt[22])(this, obj, 0);

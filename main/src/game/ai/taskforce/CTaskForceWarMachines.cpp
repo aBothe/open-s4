@@ -16,16 +16,15 @@
 #include "game/ai/AIConstants.hpp"
 #include "game/ai/taskforce/CAITaskForce.hpp"
 #include "game/ai/taskforce/CAITaskForceEx.hpp"
+#include "game/ai/taskforce/CAITaskForceSquad.hpp"
 #include "game/ai/AILog.hpp"
 
 namespace game::ai::taskforce {
 
 /* the game's printf-style log (0x508FA0, cdecl, format and arguments) */
 /* the member value of a member id (0x508960, cdecl, one argument) */
-#define FUN_00508960_MemberValue ((uint32_t (CC_CDECL *)(uint32_t memberId))0x00508960)
 /* clears the target queue (0x515C30, thiscall, no arguments) */
 /* pops the first target (0x515C40, thiscall, no arguments) */
-#define FUN_00515C40_PopTarget ((void (CC_THISCALL *)(void *self))0x00515C40)
 
 /* 0x5176D0 (thiscall, one stack argument, ret 4): the kind must be AI_TF_WAR_MACHINE_KIND and the member count must be
    below the limit. The log texts are the game's own strings at 0x660374 and 0x6603BC. */
@@ -65,7 +64,7 @@ void CTaskForceWarMachines::RunStates() {
             if (childHead == nullptr) {
                 return;
             }
-            const uint32_t value = FUN_00508960_MemberValue(childHead->id);
+            const uint32_t value = S4R_CAITaskForceSquad_MemberValue(childHead->id);
             if (static_cast<int32_t>(value) >= 0x40) {
                 return;
             }
@@ -85,7 +84,7 @@ void CTaskForceWarMachines::RunStates() {
                 byte35 = byte36;
                 continue;
             }
-            FUN_00515C40_PopTarget(this);
+            S4R_CAITaskForceEx_PopTarget(this);
             if (target[0] >= 0) {
                 S4R_CAITaskForceDerived_PostFlagAtTarget_517720(this, 0);
                 return;

@@ -119,7 +119,7 @@ void RequestMenu()
         Send(0x269);
 }
 
-void PlayGuiSound(int sound) { ((void (CC_CDECL *)(int))0x005723D0)(sound); }
+void PlayGuiSound(int sound) { S4R_GuiSound(sound); }
 
 } /* namespace */
 

@@ -115,7 +115,7 @@ bool CStateTutorial::StartTutorial(int index)
     for (unsigned i = 0; i < *(unsigned *)(gs + 0x58); i++)
         ::game::CGameSettings::Current()->m_1a0[i] = 0;
     net = (char *)::game::net::CNetGame::Current();
-    ::game::CGameSettings::Current()->m_address[0] = net[0xC] ? FUN_0057b320_GetLocalAddress(*(void **)(net + 8)) : 0x0100007F;
+    ::game::CGameSettings::Current()->m_address[0] = net[0xC] ? S4R_CGameHost_LocalAddress(reinterpret_cast<game::net::CGameHost *>(*(void **)(net + 8))) : 0x0100007F;
     ::game::CGameSettings::Current()->m_gameMode = 4;
     S4R_CNetGame_Start(::game::net::CNetGame::Current(), 1, 1, ::game::CGameSettings::Current()->m_058, NULL);
     CGameStateHandler::PushStateInlined(STATE_GAME, 0);

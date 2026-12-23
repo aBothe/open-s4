@@ -115,7 +115,7 @@ int CCastleRole::Slot27(int n)
    tail-jumps to the military dump (0x431F90), so this calls it with the same arguments. */
 void game::roles::buildings::CCastleRole::Dump(msvc6::OStream &stream)
 {
-    ((void (CC_THISCALL *)(void *, msvc6::OStream *))(uintptr_t)0x00431F90)(this, &stream);
+    reinterpret_cast<game::roles::buildings::CMilitaryBuildingRole *>(this)->Dump(stream); /* 0x431F90 */
 }
 
 /* the hook thunks end in their own ret N: no tail jump (tools\checkrets.py cannot follow a jump) */

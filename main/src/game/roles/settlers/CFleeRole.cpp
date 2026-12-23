@@ -35,7 +35,6 @@ using game::simulation::ObjectFlags;
 /* original functions still called (their calling convention and stack cleanup as in the disassembly) */
 
 /* 0x458920 (thiscall, one argument: the stream; ret 4): ISettlerRole's dump (slot 1 of its vtable), not rebuilt */
-#define ORIG_458920(s, st) ((void (CC_THISCALL *)(void *, void *))0x00458920)(s, st)
 
 #define FLEE_STATE_LOGIC_END   0x11   /* the state whose logic step clears the settler's byte +0x46 */
 
@@ -99,7 +98,7 @@ void CFleeRole::LogicStep(game::simulation::ObjectBase *settler)
 /* 0x449D20 (thiscall, one argument: the stream; ret 4). The base dump runs first, then ' ', 1 (unsigned), ' '. */
 void CFleeRole::Dump(msvc6::OStream &stream)
 {
-    ORIG_458920(this, &stream);
+    game::roles::ISettlerRole::OriginalBaseDump(this, &stream);
     stream << ' ' << 1u << ' ';
 }
 

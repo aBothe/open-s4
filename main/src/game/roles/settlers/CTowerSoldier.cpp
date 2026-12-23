@@ -689,13 +689,12 @@ CC_THISCALL void S4R_CTowerSoldier_Slot7(game::roles::settlers::CTowerSoldier *s
     S4R_NO_TAIL_JUMP();
 }
 
-#define ORIG_458920  ((void (CC_THISCALL *)(void *, void *))0x00458920)
 
 /* 0x45E990 (virtual slot 1; thiscall, one argument: the stream; ret 4): the base dump, then " 1 ", then the bytes +0x2C to
    +0x2F as ints and the dword +0x30 as unsigned, each surrounded by spaces. */
 void game::roles::settlers::CTowerSoldier::Dump(msvc6::OStream &stream)
 {
-    ORIG_458920(this, &stream);
+    game::roles::ISettlerRole::OriginalBaseDump(this, &stream);
     msvc6::OStream &s = stream;
     s << (char)(' ') << (unsigned)(1) << (char)(' ');
     s << (char)(' ') << (int)(byte2C) << (char)(' ');

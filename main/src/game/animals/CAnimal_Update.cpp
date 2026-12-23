@@ -10,6 +10,7 @@
 #include "game/objects/DrawRecord.hpp"
 #include "game/CGameClock.hpp"
 #include "game/animals/CAnimal.hpp"
+#include "game/objects/MovingEntity.hpp"
 #include "game/animals/AnimalKind.hpp"
 #include "game/animals/CAnimalManager.hpp"
 #include "resources/CGfxManager.hpp"
@@ -26,8 +27,6 @@ namespace animals {
    2 = frame = 0, 3 = nothing (the jump table at 0x4138B4) */
 static const uint8_t kUpdateCase[22] = {0, 3, 3, 3, 3, 3, 3, 3, 3, 3, 1, 2, 3, 3, 3, 3, 3, 3, 3, 3, 3, 1};
 
-/* the entity's move/speed (0x479FF0, thiscall, one argument; ret 4; not rebuilt) */
-#define UPD_ENTITY_SPEED(self, v) (((void (CC_THISCALL *)(void *, int))0x00479FF0)((self), (v)))
 /* the sound is playing (0x4F4B00, thiscall with the sound object, one argument; ret 4; not rebuilt) */
 #define UPD_SOUND_BUSY(obj, handle) S4R_CSoundManager_IsRunning((obj), (handle)) /* 0x4F4B00 */
 /* play a sound (0x4F35F0, thiscall with the sound object, four arguments; ret 0x10) */
@@ -120,7 +119,7 @@ void CAnimal::StepMoveByRemainder()
     int remainder = sum % divisor;
     frame = (uint8_t)remainder;
     int speed = ((int)byte79 << 8) / (int)byte75;
-    UPD_ENTITY_SPEED(this, speed);
+    S4R_MovingEntity_ReduceStepRemaining(this, static_cast<uint32_t>(speed)); /* 0x479FF0 */
 }
 
 /* the handler B of UpdateByState (0x41380A): frame becomes the remainder of (byte79 + frame) / frames. With the kind's

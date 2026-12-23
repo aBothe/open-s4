@@ -22,6 +22,8 @@
 #include "game/simulation/CSettlers.hpp"
 #include "game/statistics/CStatistic.hpp"
 #include "game/ai/CAIMain.hpp"
+#include "game/simulation/CMapObjectMgr.hpp"
+#include "util/DwordVector.hpp"
 #include "resources/CGfxManager.hpp"
 
 /* game globals and original functions */
@@ -286,7 +288,7 @@ bool game::roles::buildings::CDarkTempleRole::Slot19(game::simulation::ObjectBas
         /* 0x42A660 (thiscall, two arguments: the object and the id; ret 8; not rebuilt) */
         game::simulation::CBuilding::RemoveIdFromObjects(static_cast<game::simulation::CBuilding *>(static_cast<void *>(obj)), id);
         target->flags = static_cast<decltype(target->flags)>(static_cast<uint32_t>(target->flags) & 0xFFFFFEFFu);
-        ((void (CC_THISCALL *)(void *, uint32_t, uint32_t))0x00476070)(GAME_VAR(void *, 0x00A32A2C), id, 0);
+        S4R_CMapObjectMgr_Kill(static_cast<game::simulation::CMapObjectMgr *>(GAME_VAR(void *, 0x00A32A2C)), id, 0);
         return true;
     }
     if (type == 0x35) {
@@ -294,7 +296,7 @@ bool game::roles::buildings::CDarkTempleRole::Slot19(game::simulation::ObjectBas
         ((void (CC_THISCALL *)(void *, uint32_t))VFUNC(ai, 12))(ai, obj->Player());
         game::simulation::CBuilding::RemoveIdFromObjects(static_cast<game::simulation::CBuilding *>(static_cast<void *>(obj)), id);
         target->flags = static_cast<decltype(target->flags)>(static_cast<uint32_t>(target->flags) & 0xFFFFFEFFu);
-        ((void (CC_THISCALL *)(void *, uint32_t, uint32_t))0x00476070)(GAME_VAR(void *, 0x00A32A2C), id, 0);
+        S4R_CMapObjectMgr_Kill(static_cast<game::simulation::CMapObjectMgr *>(GAME_VAR(void *, 0x00A32A2C)), id, 0);
         return true;
     }
     if (type == 0x34) {
@@ -305,7 +307,7 @@ bool game::roles::buildings::CDarkTempleRole::Slot19(game::simulation::ObjectBas
         uint32_t value = target->id;
         /* util::DwordVector::InsertN (0x42F6E0; the vector object is at +0x1A4, its begin at +0x1A8; ret 0xC; not rebuilt):
            the value is inserted at the end, one time */
-        ((void (CC_THISCALL *)(void *, int32_t *, uint32_t, uint32_t *))0x0042F6E0)(&mode, itemsEnd, 1, &value);
+        S4R_DwordVector_InsertN_42F6E0(reinterpret_cast<util::DwordVector *>(&mode), reinterpret_cast<uint32_t *>(itemsEnd), 1, &value);
     }
     return true;
 }
@@ -470,7 +472,7 @@ void game::roles::buildings::CDarkTempleRole::Slot6(game::simulation::ObjectBase
     field1A0 = 0;
     /* the original copies the list from its end to its end, which copies nothing, and then sets the end to the begin */
     itemsEnd = itemsBegin;
-    ((void (CC_THISCALL *)(void *, int32_t))0x00470C70)(obj, 0x1F);
+    obj->RegisterForLogicUpdate(0x1F);
 }
 
 CC_THISCALL void S4R_CDarkTempleRole_Slot6(game::roles::buildings::CDarkTempleRole *self, game::simulation::ObjectBase *obj)

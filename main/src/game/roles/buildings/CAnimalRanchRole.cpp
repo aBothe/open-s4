@@ -73,17 +73,17 @@ void CAnimalRanchRole::SetTableEntry(game::simulation::ObjectBase *object)
    job id, stored with flag190 + 1 added; the cells of the object (0x420290) get 7 in the table at 0x681E04 and 2 in 0x681CF0. */
 void CAnimalRanchRole::Slot6(game::simulation::ObjectBase *object)
 {
-    ((void (CC_THISCALL *)(void *, void *))0x00444070)(this, object);
+    reinterpret_cast<game::roles::buildings::CWorkUpBuildingRole *>(this)->Slot6(object);
     flag190 = 1;
     soundSlots[0].active = 1;
     soundSlots[0].mode = 0;
     const game::RaceKind kind = object->Race();
     const int id = object->type;
-    const int job = ((int (CC_THISCALL *)(void *, int, int))0x00586090)(resources::CGfxManager::Current(), static_cast<unsigned>(kind), id);
+    const int job = S4R_GfxBuildingJobFirst(resources::CGfxManager::Current(), static_cast<int>(kind), id);
     jobs[0].job = (uint32_t)(job + flag190 + 1);
-    const int cellA = ((int (CC_THISCALL *)(void *))0x00420290)(object);
+    const int cellA = S4R_CBuilding_CellOfPoint4C(static_cast<game::simulation::CBuilding *>(object));
     game::map::Landscape::Get().StepFlags()[cellA] |= 7;
-    const int cellB = ((int (CC_THISCALL *)(void *))0x00420290)(object);
+    const int cellB = S4R_CBuilding_CellOfPoint4C(static_cast<game::simulation::CBuilding *>(object));
     game::map::Landscape::Get().CellFlags()[cellB] |= 2;
 }
 
@@ -224,7 +224,7 @@ void CAnimalRanchRole::Slot3(game::simulation::ObjectBase *obj)
    CWorkUpBuildingRole dump at 0x443F40, called by address; then " 1 " and " flag190 " (the byte at +0x190 as an int). */
 void CAnimalRanchRole::Dump(msvc6::OStream &stream)
 {
-    ((void (CC_THISCALL *)(void *, msvc6::OStream *))(uintptr_t)0x00443F40)(this, &stream);
+    reinterpret_cast<game::roles::buildings::CWorkUpBuildingRole *>(this)->Dump(stream);
     msvc6::OStream &s = stream;
     s << (char)(' ') << (unsigned)(1) << (char)(' ');
     s << (char)(' ') << (int)flag190 << (char)(' ');

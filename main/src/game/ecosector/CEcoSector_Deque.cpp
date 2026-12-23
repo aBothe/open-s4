@@ -10,13 +10,12 @@
 /* the stream operators of MSVCP60 (see ObjectBase_Save.cpp) */
 
 /* 0x478120 (thiscall, the iterator in ecx, no arguments): clears the 16 bytes */
-#define CLEAR_ITERATOR(it)      ((void (CC_THISCALL *)(void *))0x00478120)((it))
 
 /* one record's deque: the walk of CEcoSector::Save at 0x499FA0..0x49A08A. */
 void S4R_SaveUShortDeque(msvc6::OStream &stream, msvc6::DequeRecord<uint16_t> *rec)
 {
     msvc6::DequeIterator<uint16_t> it, end;
-    CLEAR_ITERATOR(&it);
+    S4R_DequeIteratorClear(&it);
     it = rec->begin;
     end = rec->end;
     if (it.cur == end.cur)

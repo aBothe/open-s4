@@ -11,6 +11,7 @@
 #include "game/objects/DrawRecord.hpp"
 #include "msvc6_stream.h"
 #include "game/objects/CWheeler.hpp"
+#include "game/objects/CVehicle.hpp"
 #include "game/persistence/EntityLoad.hpp"
 #include "resources/CGfxManager.hpp"
 #include "game/CPlayerManager.hpp"
@@ -21,7 +22,7 @@ using game::simulation::ObjectFlags;
    address) runs first; then the fields as in the original: ' ' 1u ' ', then ' ' value ' ' for each int at +0xA4, +0xA8, +0xAC. */
 void game::simulation::CWheeler::Write(msvc6::OStream &stream)
 {
-    ((void (CC_THISCALL *)(void *, msvc6::OStream *))(uintptr_t)0x00469610u)(this, &stream);
+    S4R_CVehicle_Write(this, &stream); /* 0x469610: CVehicle::Write */
     stream << ' ' << 1u << ' '
            << ' ' << fieldA4 << ' '
            << ' ' << fieldA8 << ' '

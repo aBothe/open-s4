@@ -3,6 +3,7 @@
  * 0x40DB10 (slot 8), 0x40DB20 (slot 10) and 0x40DAF0 (slot 25).
  */
 #include "game/objects/IAnimatedEntity.hpp"
+#include "game/objects/MovingEntity.hpp"
 #include "game/map/Landscape.hpp"
 #include "s4.h"
 #include "game/objects/DrawRecord.hpp"
@@ -109,7 +110,7 @@ CDecoObject *CDecoObject::InterfaceScalarDeleting(unsigned flags)
    by 0x470B10 (the shared save of the object's base part, not rebuilt: its own fields are not known here). */
 void CDecoObject::SaveInterface(msvc6::OStream &stream)
 {
-    ((void (CC_THISCALL *)(void *, void *))0x00470B10)(this, &stream);
+    S4R_MovingEntity_WriteBase(reinterpret_cast<game::simulation::MovingEntity *>(this), &stream); /* 0x470B10 */
 
     stream << ' '; stream << (unsigned)(1); stream << ' ';        /* the interface's version (1) */
     stream << ' '; stream << (bool)((uint8_t)buildOver); stream << ' ';   /* +0x44 (buildOver) */

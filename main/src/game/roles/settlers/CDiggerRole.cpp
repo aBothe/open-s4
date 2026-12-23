@@ -41,7 +41,6 @@ using game::simulation::CObjectList;
 
 /* original functions still called (their stack cleanup as in the disassembly) */
 #define ORIG_447D70(s, o)            ((uint8_t (CC_THISCALL *)(void *, game::simulation::ObjectBase *))0x00447D70)(s, o) /* ret 4: the digger's cell check */
-#define ORIG_458920(s, st)           ((void (CC_THISCALL *)(void *, void *))0x00458920)(s, st)                        /* ret 4: ISettlerRole's dump (not rebuilt) */
 
 /* the hook thunks end in their own ret N: no tail jump (tools\checkrets.py cannot follow a jump) */
 
@@ -63,7 +62,7 @@ void *ManagerOf(game::simulation::ObjectBase *object)
    ' ' value ' ': 1 (unsigned literal), the word +0x2C (16 bits), the byte +0x2E (int). */
 void CDiggerRole::Dump(msvc6::OStream &stream)
 {
-    ORIG_458920(this, &stream);
+    game::roles::ISettlerRole::OriginalBaseDump(this, &stream);
     stream << ' ' << 1u << ' ';
     stream << ' ' << static_cast<uint16_t>(Word2C()) << ' ';
     stream << ' ' << static_cast<int>(Byte2E()) << ' ';

@@ -81,6 +81,7 @@
 #include "game/tasks/ObjectTaskDispatch.hpp"
 #include "game/simulation/OwnerNotify.hpp"
 #include "CInputProcessor.hpp"
+#include "util/BlockPool.hpp"
 #include "game/objects/ObjectIdList.hpp"
 #include "resources/CGfxManager.hpp"
 #include "game/roles/piles/PileConstants.hpp"
@@ -419,8 +420,6 @@ void CCart::ReleaseGarrisonSlot(uint32_t id)
 }
 
 /* 0x461DF0 (thiscall, one argument: the object id; ret 4). The garrison slot lock; see CCart.hpp. The name is a guess. */
-#define FUN_00526040_Stub  ((void (CC_CDECL *)(void *))0x00526040)
-#define FUN_0049A910_Stub  ((void (CC_THISCALL *)(void *, uint32_t, int32_t))0x0049A910)
 void CCart::LockGarrisonSlot(uint32_t id)
 {
     if (directDamageD4 != 0) {
@@ -435,7 +434,7 @@ void CCart::LockGarrisonSlot(uint32_t id)
                 counterD1++;
 
             game::simulation::ObjectBase *obj = game::simulation::CObjectList::Instance()[id];
-            FUN_00526040_Stub(obj);
+            S4R_CWalking_UnregisterIfListed(reinterpret_cast<game::movement::CWalking *>(obj)); /* 0x526040 */
             game::map::Landscape::Get().CellWords()[obj->CellIndex()] = 0;
             obj->AddFlag(ObjectFlags::Held);
             if (HasGarrisonSlotKind1(obj->id)) {
@@ -444,7 +443,7 @@ void CCart::LockGarrisonSlot(uint32_t id)
                     return; /* the original jumps past the stub here */
                 game::ecosector::CEcoSector *eco = game::ecosector::CEcoSectorManager::Instance().slots[sector];
                 if (eco != nullptr)
-                    FUN_0049A910_Stub(eco, obj->type, static_cast<int32_t>(-1));
+                    eco->AddToWord24(static_cast<int>(obj->type), -1); /* 0x49A910 */
             }
             if (obj->HasFlag(ObjectFlags::Selected))
                 game::CInputProcessor::Instance().RemoveId(static_cast<int>(obj->id));
@@ -456,12 +455,11 @@ void CCart::LockGarrisonSlot(uint32_t id)
 }
 
 /* 0x462C20 (thiscall, one argument: the packed position; ret 4). See CCart.hpp. The name is a guess. */
-#define FUN_00526010_Stub ((void (CC_CDECL *)(void *))0x00526010)
 void CCart::MoveTo(uint32_t packed)
 {
     pos = game::map::MapPosition(static_cast<int>(packed));
     ((void (CC_THISCALL *)(void *, uint32_t))VFUNC(this, 49))(this, packed);
-    FUN_00526010_Stub(this); /* 0x526010 stays original: CWalking::Reregister, but this is a CCart, not a CWalking */
+    S4R_CWalking_Reregister(reinterpret_cast<game::movement::CWalking *>(this)); /* 0x526010: CWalking::Reregister, called on the cart as the original does */
     this->RemoveFlag(ObjectFlags::Held);
     this->AddFlag(ObjectFlags::Visible | ObjectFlags::Selectable);
 }
@@ -622,7 +620,6 @@ void CCart::ApplyDirection(uint32_t flags)
     using VoidArgFn = void(CC_THISCALL *)(void *, uint32_t);
     using BoolArgFn = uint8_t(CC_THISCALL *)(void *, uint32_t);
     using VoidNoArgFn = void(CC_THISCALL *)(void *);
-    using CdeclFn = void(CC_CDECL *)(void *, uint32_t);
     uint8_t *const base = reinterpret_cast<uint8_t *>(this);
     void *const *const vtable = *reinterpret_cast<void *const *const *>(this);
     uint32_t bits = flags;
@@ -647,7 +644,7 @@ void CCart::ApplyDirection(uint32_t flags)
             }
             pos = static_cast<game::map::MapPosition>(newPos);
             reinterpret_cast<VoidNoArgFn>(static_cast<uintptr_t>(0x0047A030u))(this);
-            reinterpret_cast<CdeclFn>(static_cast<uintptr_t>(0x00526060u))(this, oldPos);
+            S4R_CWalking_UpdateRegistration(reinterpret_cast<game::movement::CWalking *>(this), static_cast<int>(oldPos)); /* 0x526060 */
         } else {
             reinterpret_cast<VoidArgFn>(vtable[0xC4 / 4])(this, oldPos);
             bits |= 0x88u;
@@ -676,7 +673,6 @@ bool CCart::TestKindAndNoDirectDamage()
 }
 
 /* 0x4611C0 (thiscall, one argument: the event; ret 4). See CCart.hpp. The name is a guess. */
-#define FUN_0046E230_BaseEvent ((void (CC_THISCALL *)(void *, void *))0x0046E230)
 void CCart::HandleEvent(game::tasks::CEntityEvent *event)
 {
     if (event->event == 9 || event->event == 7) {
@@ -687,7 +683,7 @@ void CCart::HandleEvent(game::tasks::CEntityEvent *event)
     }
     if (event->event == 0x11 && event->type == 0xD)
         field12C = static_cast<int32_t>(static_cast<int>(pos));
-    FUN_0046E230_BaseEvent(this, event);
+    S4R_MovingEntity_HandleEvent46E230(this, event); /* 0x46E230: the base event handler */
 }
 
 /* 0x49C5D0 (thiscall on the sector record; arguments: the object id, then the plan's word1; ret 8, as the caller leaves nothing
@@ -1682,7 +1678,7 @@ game::simulation::CCart *game::simulation::CCart::DeletingDestructor(unsigned fl
 {
     ((void(CC_THISCALL *)(void *))(uintptr_t)0x0045FA90u)(this);
     if (flags & 1u)
-        ((void(CC_CDECL *)(void *))(uintptr_t)0x004609F0u)(this);
+        S4R_BlockPool_FreeShipPool_4609F0(this);
     return this;
 }
 

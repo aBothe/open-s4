@@ -17,6 +17,7 @@
 #include "game/animals/AnimalKind.hpp"
 #include "game/animals/CAnimal.hpp"
 #include "game/objects/MovingEntity.hpp"
+#include "game/animals/AnimalPool.hpp"
 #include "game/animals/RingNode.hpp"
 #include "game/tasks/EntityTaskList.hpp"
 #include "game/ai/AIMapCells.hpp"
@@ -32,7 +33,6 @@ namespace animals {
 #define LAND_ANIMAL_VTBL_ANIMAL ((void *)0x005C2F90)     /* the CAnimal vtable: the object's type while its base is destroyed */
 #define LAND_CLASS_WORD GAME_VAR(int, 0x006276A0)         /* the dword returned by slot 0 (its meaning is not known) */
 #define LAND_BASE_DTOR(p) S4R_MovingEntity_Destruct(reinterpret_cast<game::simulation::MovingEntity *>(p)) /* MovingEntity's destructor, 0x479CD0 */
-#define LAND_POOL_FREE(p) (((void (CC_CDECL *)(void *))0x00418530)((p)))      /* the pool's free (not rebuilt) */
 
 /* 0x417F30 (thiscall, four arguments) */
 CLandAnimal *CLandAnimal::Construct(int x, int y, int kind, int id)
@@ -144,7 +144,7 @@ CLandAnimal *CLandAnimal::ScalarDeleting(unsigned flags)
 {
     Destruct();
     if ((flags & 1) != 0)
-        LAND_POOL_FREE(this);
+        S4R_FreeAnimalBlock(this); /* 0x418530: the pool's free */
     return this;
 }
 

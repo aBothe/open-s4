@@ -13,6 +13,8 @@
 #   the site search of CBuildingLists 0x427610 (random sites, records and grids; its callees are stubs in both runs)
 import random, struct, sys, os
 import pefile
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from rebuilt_entries import rebuilt_entries
 from unicorn import Uc, UcError, UC_ARCH_X86, UC_MODE_32
 from unicorn import x86_const as X
 
@@ -35,17 +37,22 @@ def read_hooks():
     pos = dimg.find(struct.pack('<I', 0x582800) + bytes([0x55, 0x8B, 0xEC, 0x6A, 0xFF]))
     assert pos >= 0, 'hook table not found'
     out = {}
+    ALL_HOOKS.clear()
     while True:
         orig, = struct.unpack_from('<I', dimg, pos)
         rebuilt, = struct.unpack_from('<I', dimg, pos + 12)
         if not 0x401000 <= orig < 0x5C0000 or not DBASE < rebuilt < DBASE + len(dimg):
             return out
+        ALL_HOOKS[orig] = rebuilt
         if orig in WANTED:
             out[orig] = rebuilt
         pos += 24
 
 
+ALL_HOOKS = {}                  # every kHooks entry, filled by read_hooks
 HOOKS = read_hooks()
+
+
 assert set(HOOKS) == WANTED, 'missing hooks: %s' % [hex(a) for a in sorted(WANTED - set(HOOKS))]
 
 HEAP, STACK, STUB, SCRATCH = 0x20000000, 0x30000000, 0x40000000, 0x50000000
@@ -336,7 +343,8 @@ def make_stub(m, bump, value, nargs, retbytes):
 
 
 def redirect(m, callee, stub):
-    m.u.mem_write(callee, b'\xE9' + struct.pack('<i', stub - (callee + 5)))
+    for at in [callee] + rebuilt_entries(ALL_HOOKS, dimg, DBASE, callee):
+        m.u.mem_write(at, b'\xE9' + struct.pack('<i', stub - (at + 5)))
 
 
 def scenario_site(m, s):
@@ -1175,6 +1183,12 @@ def scenario_register794b58(m, addr, callee, flag69):
                   + b'\x8B\x44\x24\x0C' + b'\xA3' + struct.pack('<I', rec + 8)
                   + b'\x31\xC0\xC3')
     redirect(m, callee, stub)
+    if callee == 0x475090:
+        # 0x475090 only forwards its three arguments to the thiscall 0x4749F0, and rebuilt code inlines it, so record there too
+        inner = m.alloc(64)
+        body = bytes(m.u.mem_read(stub, 6 + 3 * 9 + 2))
+        m.u.mem_write(inner, body + b'\xC2\x0C\x00')               # the same recorder, ending in ret 0xC
+        redirect(m, 0x4749F0, inner)
     try:
         eax = m.call(addr, CIP_INSTANCE, (0,), 4)
     except AssertionError as e:

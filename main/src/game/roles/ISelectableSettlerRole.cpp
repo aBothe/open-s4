@@ -34,7 +34,6 @@ using game::simulation::CObjectList;
 #define ISELECTABLE_BASE_VTABLE  0x005C67A8
 
 /* 0x458920 (thiscall, one argument: the stream; ret 4): ISettlerRole's dump (slot 1 of its vtable), not rebuilt */
-#define ORIG_458920 ((void (CC_THISCALL *)(void *, void *))0x00458920)
 
 /* the macro of the hook thunks: the thunk keeps its own ret N (no tail jump, see CGeologistRole.cpp) */
 
@@ -167,7 +166,7 @@ void ISelectableSettlerRole::ResetBaseVtable()
    object), then ' ', 1 (unsigned), ' ', ' ', the flag word (16 bits), ' '. */
 void ISelectableSettlerRole::Dump(msvc6::OStream &stream)
 {
-    ORIG_458920(this, &stream);
+    game::roles::ISettlerRole::OriginalBaseDump(this, &stream);
     stream << ' ' << 1u << ' ';
     stream << ' ' << static_cast<uint16_t>(Word2C()) << ' ';
 }

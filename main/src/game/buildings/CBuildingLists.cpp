@@ -22,6 +22,8 @@
 #include "game/buildings/CBuildingLists.hpp"
 #include "game/buildings/BuildingFootprint.hpp"
 #include "game/roles/IBuildingRole.hpp"
+#include "CInputProcessor.hpp"
+#include "game/roles/buildings/CBuildingSiteRole.hpp"
 #include "game/map/HexDistance.hpp"
 #include "game/simulation/CObjectList.hpp"
 #include "game/objects/CBuilding.hpp"
@@ -685,7 +687,7 @@ int32_t CBuildingLists::FindSite427610(int x, int y, int player, int kind, int m
     }
 
     /* 0x4276F9..0x427713: a kind of the table 0x4262C0 (cdecl, the kind index, true for 7) gives cls 3 and tag 4 */
-    if (((uint8_t(CC_CDECL *)(uint32_t))0x004262C0u)(static_cast<uint32_t>(kind)) != 0u) {
+    if (S4R_CInputProcessor_RecordKindIsSeven(static_cast<uint32_t>(kind))) {
         cls = 3;
         tag = 4u;
     }
@@ -733,7 +735,7 @@ int32_t CBuildingLists::FindSite427610(int x, int y, int player, int kind, int m
         }
 
         /* 0x427828..0x42785B: the first word of the list (the count from 0x420470 is taken again) */
-        const int32_t count2 = ((int32_t(CC_THISCALL *)(void *))0x00420470u)(const_cast<BuildingMaskList *>(list));
+        const int32_t count2 = static_cast<int32_t>(S4R_VectorCount420470(const_cast<BuildingMaskList *>(list)));
         counter = 1u;
         word = count2 != 0 ? Peek32(list->begin) : 0u;
 
@@ -936,8 +938,7 @@ int32_t CBuildingLists::FindSite427610(int x, int y, int player, int kind, int m
     }
 
     /* 0x427BCC..0x427BE7: the placement (0x424750: thiscall, x, y, player, kind, 1) */
-    const uint32_t placed = ((uint32_t(CC_THISCALL *)(void *, int32_t, int32_t, int32_t, int32_t, uint32_t))0x00424750u)(
-        this, x, y, player, kind, 1u);
+    const uint32_t placed = S4R_CBuildingLists_PlaceBuilding424750(this, x, y, player, kind, 1);
     if (placed == 0u) {
         return 0;
     }
@@ -950,7 +951,7 @@ int32_t CBuildingLists::FindSite427610(int x, int y, int player, int kind, int m
 
     /* 0x427BF9..0x427C09: the new building's sub-object (+0x58) gets the call of 0x42B2A0 (thiscall, k, acc; ret 8) */
     void *const sub = static_cast<game::simulation::CBuilding *>(game::simulation::CObjectList::Instance()[placed])->role;
-    ((void(CC_THISCALL *)(void *, int32_t, int32_t))0x0042B2A0u)(sub, static_cast<int32_t>(k), acc);
+    S4R_CBuildingSiteRole_SetSiteSlotAndSize(reinterpret_cast<game::roles::buildings::CBuildingSiteRole *>(sub), static_cast<int32_t>(k), acc);
 
     /* 0x427C0E..0x427CFE: the site's record and its grid; the grid (31 by 31 cells from x - 15, y - 15) takes the scratch
        heights (+0x467DB) into the kind table and the marks; the heights from the kind table give sub+0x17C */
@@ -1050,7 +1051,7 @@ uint32_t CBuildingLists::PlaceBuilding424750(int x, int y, int player, int kind,
     if (flag == 0) {
         owned = 1;
         /* 0x41F570: thiscall, no arguments, on the new object */
-        ((void(CC_THISCALL *)(void *))0x0041F570u)(obj);
+        S4R_CBuilding_MarkFootprint41F570(obj);
         /* 0x4B92C0: thiscall on the object at 0x795938, three arguments (player, kind word, 1) */
         S4R_Add4B92C0(&game::statistics::CStatistic::Instance(), player, static_cast<int32_t>(kindWord), 1);
         obj->AddFlag(ObjectFlags::Bit16);
@@ -1062,7 +1063,7 @@ uint32_t CBuildingLists::PlaceBuilding424750(int x, int y, int player, int kind,
     if (okFlag) {
         const int32_t savedHallTime = manakopterHallTime[player];
         /* 0x425D50: thiscall, three arguments (x, y, player) */
-        ((void(CC_THISCALL *)(void *, int32_t, int32_t, int32_t))0x00425D50u)(this, x, y, player);
+        S4R_CBuildingLists_FindManakopterSite425D50(this, x, y, player);
         manakopterHallTime[player] = savedHallTime;
         /* the pending role was moved above, so the original's release of it (the vtable call) does not run */
         return 0;
@@ -1400,7 +1401,7 @@ uint32_t CC_THISCALL S4R_RoleBaseConstruct428D10(void *self)
         role->jobs[k].counter = 0;
     }
     /* 0x429A30: RoleClearFields, the hooked port, reached at the same address */
-    ((void(CC_THISCALL *)(void *))0x00429A30u)(obj);
+    S4R_RoleClearFields429A30(obj);
     role->level = 0;
     role->field20 = 0;
     /* not a tail call: the object is returned in eax after the call */

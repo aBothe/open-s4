@@ -21,6 +21,7 @@
 #include "s4.h"
 #include "game/net/CSimpleNet.hpp"
 #include "io/PackedEncoder.hpp"
+#include "io/PackedDecoder.hpp"
 #include "msvc6_list.h"
 
 namespace game::net {
@@ -611,9 +612,6 @@ void CC_THISCALL S4R_CSimpleNet_SendPacket(game::net::CSimpleNet *self, uint32_t
    the decoder 0x589230 creates its context (no arguments), 0x589250 decodes (five cdecl arguments), 0x589270 deletes it */
 #define S4R_WINSOCK_recvfrom ((int (CC_STDCALL *)(uint32_t, void *, int, int, void *, int *))IAT_PTR(0x00A32468))
 #define S4R_WINSOCK_sendto   ((int (CC_STDCALL *)(uint32_t, const void *, int, int, const void *, int))IAT_PTR(0x00A32590))
-#define S4R_SIMPLENET_DECODER_NEW    ((void *(CC_CDECL *)(void))0x00589230)
-#define S4R_SIMPLENET_DECODE         ((void (CC_CDECL *)(void *, uint8_t *, uint32_t *, const uint8_t *, uint32_t *))0x00589250)
-#define S4R_SIMPLENET_DECODER_DELETE ((void (CC_CDECL *)(void *))0x00589270)
 
 /* 0x57FC00 (thiscall, two stack arguments: the out pointers; ret 8; virtual slot 7; returns bool): see the header. The name is a guess.
    The ack word is 2 | (header & 0xFFC); the original's upper bits come from an uninitialized local and are not read by the receiver. */
@@ -651,14 +649,14 @@ bool CSimpleNet::ReceivePacket(uint32_t *data, uint32_t *length)
             const uint32_t n = (header >> 12) & 0x3FFu;
             uint32_t packedLen = static_cast<uint32_t>(received) - 4u;
             *reinterpret_cast<uint32_t *>(self + 0x19C) = n;
-            void *const ctx = S4R_SIMPLENET_DECODER_NEW();
+            io::PackedDecoder *const ctx = S4R_PackedDecoder_New();
             *reinterpret_cast<void **>(self + 0x11A8) = ctx;
             uint32_t *const out = reinterpret_cast<uint32_t *>(self + 0x5A0);
             for (int k = 0; k < 0x100; ++k)
                 out[k] = 0;
             uint32_t nLocal = n;
-            S4R_SIMPLENET_DECODE(ctx, self + 0x5A0, &nLocal, self + 0x9A4, &packedLen);
-            S4R_SIMPLENET_DECODER_DELETE(ctx);
+            S4R_PackedDecoder_Core(ctx, self + 0x5A0, reinterpret_cast<int *>(&nLocal), self + 0x9A4, reinterpret_cast<int *>(&packedLen));
+            S4R_PackedDecoder_Delete(ctx);
             *data = reinterpret_cast<uint32_t>(self + 0x5A0);
             *length = n;
         } else {

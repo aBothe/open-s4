@@ -77,7 +77,7 @@ void CAIAgentDarkTribeSquadManager::AttachMembers(uint32_t slot, uint32_t typeAr
 {
     game::ai::sectors::CAIDarkTribeSectorAI *owner = this->owner;
     uint32_t index = AI_DT_SQUAD_TYPE_TABLE[typeArg];
-    FUN_00510710_Set(owner, index);
+    S4R_CAISectorAI_ReleaseEmptyTaskForces(owner, index);
     game::ai::taskforce::CAITaskForce *slotObj = owner->items[slot];
     CAITaskForce *node = owner->group.lists[index];
     game::ai::taskforce::CAITaskForceMember *entry = reinterpret_cast<game::ai::taskforce::CAITaskForce *>(slotObj)->childHead;
@@ -105,7 +105,7 @@ void CAIAgentDarkTribeSquadManager::AttachMembers(uint32_t slot, uint32_t typeAr
     do {
         game::ai::taskforce::CAITaskForceMember *nextEntry = entry->next;
         if (cur == nullptr || cur->childCount >= static_cast<int32_t>(limit))
-            cur = static_cast<CAITaskForce *>(FUN_00514CD0_Bucket(&owner->group, typeArg));
+            cur = S4R_CAITaskForceGroup_CreateTaskForce(&owner->group, typeArg);
         S4R_CAITaskForce_AddCandidate(cur, entry->id, 0);
         entry = nextEntry;
     } while (entry != nullptr);
@@ -127,7 +127,7 @@ void CAIAgentDarkTribeSquadManager::LinkNodes(uint32_t slot)
             list = list->listNext;
         if (list == nullptr || chain == nullptr)
             return;
-        FUN_00514970_Link(list, chain);
+        S4R_CAITaskForce_LinkPartner(list, chain);
         AI_NODE_ORDER(list, 6, 0xFFFFFFFFu, 0);
     }
 }
@@ -185,7 +185,7 @@ uint32_t CAIAgentDarkTribeSquadManager::Tick(uint32_t time, uint32_t arg2)
     AttachMembers(7, 0xB, 3);
     AttachMembers(4, 0xC, 3);
     AttachMembers(9, 0xD, 1);
-    FUN_00510710_Set(owner, 2);
+    S4R_CAISectorAI_ReleaseEmptyTaskForces(owner, 2);
 
     CAITaskForce *best = nullptr;
     int32_t c = owner->items[3]->childCount +
@@ -208,7 +208,7 @@ uint32_t CAIAgentDarkTribeSquadManager::Tick(uint32_t time, uint32_t arg2)
                         owner->group.typeCounts[7] + 1;
         if (static_cast<int32_t>(n) < limit) {
             /* a new node of the bucket 2 gets the two assignments */
-            void *fresh = FUN_00514CD0_Bucket(&owner->group, 2);
+            void *fresh = S4R_CAITaskForceGroup_CreateTaskForce(&owner->group, 2);
             uint32_t packed = (owner->posY << 16) +
                               owner->posX;
             FUN_00510D90_Assign(owner, fresh, packed, 2, 10);

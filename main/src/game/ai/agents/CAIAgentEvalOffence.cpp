@@ -20,7 +20,6 @@
 using game::ai::agents::CAIAgentEvalOffence;
 
 /* 0x512530 (ret 0, thiscall: this = the owner, the player's AI object): the offence evaluation, not rebuilt */
-#define FUN_00512530_OffenceEvaluation ((void (CC_THISCALL *)(void *))0x00512530)
 
 namespace game::ai::agents {
 /* 0x512C80 (ret 0): the body. The original jumps to the base body (0x5030F0). */
@@ -58,7 +57,7 @@ uint32_t CAIAgentEvalOffence::Tick(uint32_t arg1, uint32_t arg2)
 {
     (void)arg1;
     (void)arg2;
-    FUN_00512530_OffenceEvaluation(this->owner);
+    S4R_CAINormalSectorAI_CollectSectorObjects(this->owner);
     return 0;
 }
 } /* namespace game::ai::agents */

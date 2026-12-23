@@ -33,8 +33,5 @@ inline void *PileTargetOf(unsigned index)
 }
 }
 
-/* original functions of the pile roles (thiscall; the stack cleanup as in the disassembly) */
-/* 0x41BE90 (the pile, the stream; ret 4): IPileRole's save */
-#define ORIG_41BE90(p, s)     ((void (CC_THISCALL *)(void *, void *))0x0041BE90)(p, s)
 
 #endif

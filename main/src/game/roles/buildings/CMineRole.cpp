@@ -16,6 +16,7 @@
 #include "game/objects/CPile.hpp"
 #include "game/simulation/CPileManager.hpp"
 #include "game/buildings/BuildingFootprint.hpp"
+#include "game/buildings/CBuildingLists.hpp"
 #include "resources/CGfxManager.hpp"
 #include "game/CPlayerManager.hpp"
 #include "game/CTextMsgHandler.hpp"
@@ -427,10 +428,10 @@ void game::roles::buildings::CMineRole::Slot22(game::simulation::ObjectBase *obj
     GAME_VAR(uint8_t, 0x00794AC4) = object->HasFlag(game::simulation::ObjectFlags::Bit12) ? 1 : 0;
     /* 0x4261D0 with the player (the byte +0x20 >> 4), the type and the mode 0, then 1 */
     const uint32_t player = static_cast<uint32_t>(object->Player());
-    GAME_VAR(uint8_t, 0x00794AC7) = static_cast<uint8_t>(((uint32_t (CC_THISCALL *)(void *, uint32_t, uint32_t, uint32_t))0x004261D0)(
-        reinterpret_cast<void *>(0x006E4F80), player, object->type, 0));
-    GAME_VAR(uint8_t, 0x00794AC8) = static_cast<uint8_t>(((uint32_t (CC_THISCALL *)(void *, uint32_t, uint32_t, uint32_t))0x004261D0)(
-        reinterpret_cast<void *>(0x006E4F80), player, object->type, 1));
+    GAME_VAR(uint8_t, 0x00794AC7) = static_cast<uint8_t>(S4R_CBuildingLists_CountOf(
+        reinterpret_cast<game::buildings::CBuildingLists *>(0x006E4F80), static_cast<int>(player), static_cast<int>(object->type), 0));
+    GAME_VAR(uint8_t, 0x00794AC8) = static_cast<uint8_t>(S4R_CBuildingLists_CountOf(
+        reinterpret_cast<game::buildings::CBuildingLists *>(0x006E4F80), static_cast<int>(player), static_cast<int>(object->type), 1));
     GAME_VAR(uint8_t, 0x00794AC2) = byte1D;
     if (byte1D != 0)
         GAME_VAR(uint8_t, 0x00794AC9) = static_cast<const game::buildings::BuildingFootprint *>(tableEntry)->pad1DE[0];

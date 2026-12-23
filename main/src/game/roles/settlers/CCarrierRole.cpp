@@ -63,7 +63,6 @@ using game::simulation::CObjectList;
 /* original functions still called (their stack cleanup as in the disassembly) */
 #define ORIG_49A8D0(s, id) ((void (CC_THISCALL *)(void *, int))0x0049A8D0)(s, id)               /* ret 4: the eco sector, a settler id (not named) */
 #define ORIG_453C50(s, f, a, b) ((void (CC_THISCALL *)(void *, int, int, int))0x00453C50)(s, f, a, b) /* ret 0xC: the settler; flag, a, b (not named) */
-#define ORIG_458920(s, st) ((void (CC_THISCALL *)(void *, void *))0x00458920)(s, st) /* ret 4: ISettlerRole's dump (not rebuilt) */
 
 namespace game {
 namespace roles {
@@ -644,7 +643,7 @@ int32_t CCarrierRole::GetWordByIndex(uint32_t index)
    ' ' value ' ': 3 (unsigned), the byte +0x2C and the byte +0x2D (int), the words +0x14, +0x2E, +0x30, +0x32, +0x34 and +0x36. */
 void CCarrierRole::Dump(msvc6::OStream &stream)
 {
-    ORIG_458920(this, &stream);
+    game::roles::ISettlerRole::OriginalBaseDump(this, &stream);
     stream << ' ' << 3u << ' ';
     stream << ' ' << static_cast<int>(byte2C) << ' ';
     stream << ' ' << static_cast<int>(byte2D) << ' ';
@@ -964,7 +963,7 @@ int32_t CC_THISCALL S4R_CCarrierRole_SetByte2D(game::roles::settlers::CCarrierRo
 /* 0x445440 (virtual slot 3; thiscall, one argument; ret 4): the cdecl registration of CWalking (0x526010) */
 void game::roles::settlers::CCarrierRole::ReregisterWalker(void *walker)
 {
-    ((void(CC_CDECL *)(void *))(uintptr_t)0x00526010)(walker);
+    reinterpret_cast<game::movement::CWalking *>(walker)->Reregister(); /* 0x526010 */
 }
 
 void CC_THISCALL S4R_CCarrierRole_ReregisterWalker(game::roles::settlers::CCarrierRole *self, void *walker)

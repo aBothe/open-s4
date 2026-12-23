@@ -70,7 +70,7 @@ uint32_t CAIAgentDarkTribeManakopterHalls::Tick(uint32_t time, uint32_t arg2)
         return 0;
     game::ai::sectors::CAIDarkTribeSectorAI *owner = this->owner;
     uint32_t p = owner->PlayerIndex();
-    void *building = FUN_00426040_Find(&game::buildings::CBuildingLists::Instance(), p, AI_DT_HALLS_KIND);
+    void *building = S4R_CBuildingLists_CurrentObject(&game::buildings::CBuildingLists::Instance(), static_cast<int>(p), static_cast<int>(AI_DT_HALLS_KIND));
     if (building == nullptr)
         return 0;
     if (static_cast<game::simulation::ObjectBase *>(building)->HasNoFlag(ObjectFlags::Bit25))

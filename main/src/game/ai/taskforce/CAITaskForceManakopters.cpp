@@ -24,7 +24,6 @@ namespace game::ai::taskforce {
 
 /* SetTarget of the flying entity (0x46EC00, thiscall, two stack arguments (x, y), ret 8; not rebuilt): sets flag 0x0001, the target
    words at +0x4C and +0x4E, then the object manager (0x470C70). */
-#define FUN_0046EC00_SetTarget ((void(CC_THISCALL *)(void *, int32_t, int32_t))0x0046EC00)
 
 /* 0x517E20 (vtable slot 8, thiscall, three stack arguments, ret 0xC; returns a bool): the manakopter kind assignment. */
 uint8_t CAITaskForceManakopters::AssignKindManakopters(uint32_t kind, uint32_t id, uint32_t bits) {
@@ -116,7 +115,7 @@ void CAITaskForceManakopters::UnloadPassengersOf(uint32_t id) {
 void CAITaskForceManakopters::SetTargetOf(uint32_t id, int32_t x, int32_t y) {
     game::simulation::ObjectBase *obj = game::simulation::FlyingEntityOfId(static_cast<int>(id));
     if (obj != nullptr) {
-        FUN_0046EC00_SetTarget(obj, x, y);
+        S4R_IFlyingEntity_SetTarget(reinterpret_cast<game::simulation::IFlyingEntity *>(obj), x, y);
     }
 }
 

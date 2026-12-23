@@ -4,6 +4,7 @@
  */
 #include "s4.h"
 #include "game/objects/IAnimatedEntity.hpp"
+#include "game/objects/ObjectBase.hpp"
 
 namespace game::simulation {
 
@@ -31,7 +32,7 @@ void IAnimatedEntity::DestructBody()
     *reinterpret_cast<void **>(self + 0x3C) = nullptr;
     *reinterpret_cast<void **>(self + 0x40) = nullptr;
     /* ObjectBase::Destruct (0x472570, thiscall, ret 0): the object base's destructor body, not rebuilt */
-    ((void (CC_THISCALL *)(void *))0x00472570)(this);
+    S4R_ObjectBase_Destruct(reinterpret_cast<game::simulation::ObjectBase *>(this)); /* 0x472570 */
 }
 
 } /* namespace game::simulation */

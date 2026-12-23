@@ -755,7 +755,7 @@ void game::map::CTiling::RebuildSectors(uint8_t useManager)
         if (ecoSector == 0 && owner != 0) {
             uint32_t id = 0;
             if (useManager != 0) {
-                id = static_cast<uint32_t>(((int (CC_THISCALL *)(void *, int))0x004A09C0)(&game::ecosector::CEcoSectorManager::Instance(), static_cast<int>(owner)));
+                id = static_cast<uint32_t>(S4R_CEcoSectorManager_AddSectorWrap(&game::ecosector::CEcoSectorManager::Instance(), static_cast<int>(owner)));
             } else {
                 GAME_VAR(uint32_t, kNextEcoSectorId) += 1;
                 id = GAME_VAR(uint32_t, kNextEcoSectorId);
@@ -1245,7 +1245,7 @@ uint32_t CC_CDECL S4R_CTiling_FindNeighbour(uint32_t pos, int32_t value, uint32_
 
 void game::map::CTiling::BuildBlocks()
 {
-    reinterpret_cast<void (CC_CDECL *)()>(0x0051EDE0u)();
+    S4R_CTiling_InitRecordsDefault();
     for (uint32_t i = 0; i < 9; ++i) {
         GAME_VAR(int32_t, kFlaggedTilesByOwner + 4u * i) = 0;
     }
@@ -1822,7 +1822,7 @@ void game::map::CTiling::SplitOwnerEcoSectors(uint32_t owner)
         const int32_t seed = static_cast<int32_t>(f[11 + s]);
         if (seed <= 0)
             continue;
-        const uint32_t newEco = static_cast<uint32_t>(((int(CC_THISCALL *)(void *, int))0x004A09C0)(
+        const uint32_t newEco = static_cast<uint32_t>(S4R_CEcoSectorManager_AddSectorWrap(
             &game::ecosector::CEcoSectorManager::Instance(), static_cast<int>(owner)));
         GAME_VAR(uint32_t, game::map::EcoSectorCells::kAddress + 4u * static_cast<uintptr_t>(newEco)) = 0;
         MoveEcoSectorTiles(static_cast<uint32_t>(seed), newEco);
@@ -1952,7 +1952,7 @@ void game::map::CTiling::PendingEcoSectorForOwner(uint32_t owner)
         MergeOwnerEcoSectors(owner, foundEco);
         return;
     }
-    const uint32_t id = static_cast<uint32_t>(((int(CC_THISCALL *)(void *, int))0x004A09C0)(&game::ecosector::CEcoSectorManager::Instance(), static_cast<int>(owner)));
+    const uint32_t id = static_cast<uint32_t>(S4R_CEcoSectorManager_AddSectorWrap(&game::ecosector::CEcoSectorManager::Instance(), static_cast<int>(owner)));
     const uint32_t pending = GAME_VAR(uint32_t, kPendingRecord);
     GAME_VAR(uint32_t, game::map::EcoSectorCells::kAddress + 4u * static_cast<uintptr_t>(id)) = 0;
     GAME_VAR(uint16_t, (kTileRecords + 6) + 20u * static_cast<uintptr_t>(pending)) = static_cast<uint16_t>(id);

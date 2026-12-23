@@ -40,7 +40,7 @@ int CProductionPileRole::TypeId()
 /* 0x41C170 (thiscall, one argument: the stream; ret 4): slot 1, the save. The interface's save, then " 1 " */
 void CProductionPileRole::Save(msvc6::OStream &stream)
 {
-    ORIG_41BE90(this, &stream);
+    S4R_IPileRole_Dump(this, &stream); /* 0x41BE90: IPileRole::Dump */
     stream << (char)(' ') << (unsigned)(PRODUCTION_VERSION) << (char)(' ');
 }
 

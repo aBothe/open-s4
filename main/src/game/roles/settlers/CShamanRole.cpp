@@ -55,10 +55,8 @@ using game::simulation::CObjectList;
 #define ORIG_4B6E50  ((int (CC_CDECL *)(int, int, int, int, int, int))0x004B6E50) /* ret 0, cdecl: six values (kind, tag, x, y, flags, id); not rebuilt */
 #define ORIG_47B780  ((void (CC_THISCALL *)(void *, void *, int, int))0x0047B780) /* ret 0xC: a step of the second base (not rebuilt) */
 
-#define ORIG_45C600  ((void (CC_THISCALL *)(void *, void *, void *))0x0045C600) /* ret 8: CSoldierRole::ConvertEventIntoGoal; by address, the shaman is not a CSoldierRole */
 #define ORIG_474440  ((void (CC_THISCALL *)(void *, int, int, int, int, int))0x00474440) /* ret 0x14: fills a cell list of the walk (not rebuilt) */
 
-#define ORIG_454590  ((int (CC_THISCALL *)(void *, int))0x00454590)  /* ret 4: the goal check of the settler by a value; returns the low byte used (not rebuilt) */
 #define SHAMAN_JOB_KIND 0x11   /* the kind byte (+0xC) of a job list entry */
 
 #define SHAMAN_GOAL_STEP_A     GAME_VAR(int, 0x00731DA8)  /* subtracted from the goal state for the tag 2 (meaning not known) */
@@ -258,7 +256,10 @@ void CShamanRole::GoalEvent(void *object, int *event)
             pos = 0;
         }
     }
-    ORIG_45C600(this, object, event);
+    /* 0x45C600: CSoldierRole::ConvertEventIntoGoal, called by address (the shaman is not a CSoldierRole) */
+    S4R_CSoldierRole_ConvertEventIntoGoal(reinterpret_cast<game::roles::settlers::CSoldierRole *>(this),
+                                          reinterpret_cast<game::simulation::ObjectBase *>(object),
+                                          reinterpret_cast<game::roles::RoleEvent *>(event));
 }
 
 /* 0x459ED0 (thiscall, one argument: the settler; ret 4; returns 0, 1 or 2). Checks the goal flying entity (the shaman's
@@ -542,7 +543,7 @@ void game::roles::settlers::CShamanRole::StepTarget(game::simulation::ObjectBase
     const int pos = static_cast<int>(MovingOf(settler).pos);
     const int result = reinterpret_cast<int (CC_THISCALL *)(void *, int)>(walkerVtbl[3])(walker, pos);
 
-    const uint8_t low = static_cast<uint8_t>(ORIG_454590(settler, result));
+    const uint8_t low = static_cast<uint8_t>(MovingOf(settler).GoalValue(static_cast<uint32_t>(result))); /* 0x454590 */
     byte5 = static_cast<int8_t>(low);
 
     if ((low & 0xF) >= 6) {

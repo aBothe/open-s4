@@ -47,6 +47,7 @@
 #include "game/simulation/CLogic.hpp"
 #include "game/simulation/CMapObjectMgr.hpp"
 #include "game/movement/CWalking.hpp"
+#include "game/objects/CBuilding.hpp"
 
 using game::simulation::ObjectFlags;
 
@@ -72,8 +73,6 @@ CSettler *CSettler::ConstructForLoad(uint16_t word0C, int id)
 
 /* calls kept original in this function (their addresses; the names are not known) */
 #define CSETTLER_TRACE_FORMAT     ((const char *)0x0062A060)                                              /* the trace line's format */
-#define CSETTLER_SECTOR_SETUP(sector, slot) \
-    ((void (CC_THISCALL *)(void *, unsigned, unsigned))0x0049A910)((sector), (slot), 1u)               /* 0x49A910, ret 8 */
 
 /* 0x453180 (thiscall, seven arguments: x, y, the sub-type word, the player, the owned flag, the role, the id; ret 0x1C): the
    creation constructor that places a settler. The original's order is kept: MovingEntity::Construct, the owned flag and the
@@ -127,7 +126,7 @@ CSettler *CSettler::CreateAndPlace(unsigned x, unsigned y, unsigned subType, uns
         if (sectorId != 0) {
             game::ecosector::CEcoSector *sector = game::ecosector::CEcoSectorManager::Instance().slots[sectorId];
             if (sector->owner == player) {
-                CSETTLER_SECTOR_SETUP(sector, (uint16_t)subType);
+                sector->AddToWord24(static_cast<int>(static_cast<uint16_t>(subType)), 1); /* 0x49A910, ret 8 */
                 if ((uint16_t)subType != 1)
                     S4R_CEcoSector_Push(sector, (int)(uint16_t)subType, (unsigned)this->id);
             }
@@ -708,7 +707,7 @@ uintptr_t *CSettler::FillDrawRecord()
     if ((static_cast<uint32_t>(flags) & 0x00080100u) != 0x100u)
         return nullptr;
     if (GAME_VAR(uint8_t, 0x00794C02) != 0 || GAME_VAR(uint8_t, 0x00794BCC) != 0)
-        ((void (CC_THISCALL *)(void *))0x00470E50)(this);      /* CBuilding::RecordOnScreenValue, called with the settler */
+        S4R_CBuilding_RecordOnScreenValue(reinterpret_cast<game::simulation::CBuilding *>(this)); /* 0x470E50: CBuilding::RecordOnScreenValue, called with the settler */
 
     role->WalkStep(this);
 

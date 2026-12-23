@@ -202,7 +202,7 @@ bool game::ai::sectors::CAIDarkTribeSectorAI::Slot10(const uint32_t *record)
 {
     const uint32_t type = record[0];
     if (type == 0x14) {
-        ((void (CC_THISCALL *)(void *, uint32_t))0x00510440)(this, record[2]);
+        S4R_CAISectorAI_NotifyItemOfKind(this, record[2]);
         return true;
     }
     if (type == 0x1B) {
@@ -236,7 +236,7 @@ bool game::ai::sectors::CAIDarkTribeSectorAI::Slot9()
 
 void game::ai::sectors::CAIDarkTribeSectorAI::Slot1()
 {
-    ((void (CC_THISCALL *)(void *))0x00510480)(this);
+    S4R_CAISectorAI_DrainEvents(this);
     /* the original loads the part's vtable into ecx and calls [ecx+4] with the part as the one stack argument: the vtable is the ecx value */
     void *part = *reinterpret_cast<void **>(reinterpret_cast<char *>(this) + kPart414); /* a pointer stored at +0x414 */
     void **vtable = *reinterpret_cast<void ***>(part);

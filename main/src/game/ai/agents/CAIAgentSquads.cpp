@@ -80,7 +80,6 @@ using game::ai::agents::SAISquadTableEntry;
 #define AI_SQUADS_PLAYER_STRIDE  0x58
 
 /* the owner-side calls (the original's functions, kept as calls; the arguments are the original's) */
-#define FUN_00510C90_RemoveNode  ((void (CC_THISCALL *)(void *owner, void *node))0x00510C90)
 #define FUN_00510E90_Assign      ((void (CC_THISCALL *)(void *owner, void *node, uint32_t value, uint32_t count))0x00510E90)
 #define FUN_00513290_Counts      ((void (CC_THISCALL *)(void *owner, uint32_t a1, uint32_t a2, uint32_t a3, uint32_t a4))0x00513290)
 
@@ -154,7 +153,7 @@ void CAIAgentSquads::AttachMembers(uint32_t slot, uint32_t typeArg, uint32_t lim
 {
     game::ai::sectors::CAINormalSectorAI *owner = this->owner;
     uint32_t index = AI_SQUADS_TYPE_TABLE[typeArg];
-    FUN_00510710_Set(owner, index);
+    S4R_CAISectorAI_ReleaseEmptyTaskForces(owner, index);
     owner = this->owner;
     CAITaskForce *slotObj = owner->items[slot];
     CAITaskForce *node = owner->group.lists[index];
@@ -187,7 +186,7 @@ void CAIAgentSquads::AttachMembers(uint32_t slot, uint32_t typeArg, uint32_t lim
     do {
         game::ai::taskforce::CAITaskForceMember *nextEntry = entry->next;
         if (cur == nullptr || cur->childCount >= static_cast<int32_t>(limit))
-            cur = static_cast<CAITaskForce *>(FUN_00514CD0_Bucket(&owner->group, typeArg));
+            cur = S4R_CAITaskForceGroup_CreateTaskForce(&owner->group, typeArg);
         S4R_CAITaskForce_AddCandidate(cur, entry->id, 0);
         entry = nextEntry;
     } while (entry != nullptr);
@@ -218,7 +217,7 @@ void CAIAgentSquads::LinkNodes(uint32_t slot)
         }
         if (node == nullptr || head == nullptr)
             return;
-        FUN_00514970_Link(node, head);
+        S4R_CAITaskForce_LinkPartner(node, head);
         AI_NODE_ORDER(node, 6, 0xFFFFFFFFu, 0);
     }
 }
@@ -296,7 +295,7 @@ uint32_t CAIAgentSquads::Tick(uint32_t arg1, uint32_t arg2)
                 if (idx < 0) {
                     /* not in the table: order (0, 0, 0), removed from the owner's list, slot 2 */
                     AI_NODE_ORDER(node, 0, 0, 0);
-                    FUN_00510C90_RemoveNode(owner, node);
+                    S4R_CAISectorAI_NotifyChain(owner, node);
                     --nCand;
                     AI_NODE_SLOT2(node, 1);
                 } else {
@@ -353,7 +352,7 @@ uint32_t CAIAgentSquads::Tick(uint32_t arg1, uint32_t arg2)
 
     /* the early exit: a node above twice lim (the largest active value) is removed and its slot 2 called */
     if (S < lim && maxAct > 2 * lim && unflagCount > 0 && maxNode != nullptr) {
-        FUN_00510C90_RemoveNode(owner, maxNode);
+        S4R_CAISectorAI_NotifyChain(owner, maxNode);
         AI_NODE_SLOT2(maxNode, 1);
         return 0x5000;
     }
@@ -362,7 +361,7 @@ uint32_t CAIAgentSquads::Tick(uint32_t arg1, uint32_t arg2)
        order 2 from the bucket object, its flag bit 1, the deficit grows by lim, nUnder grows, and its d is the bucket */
     int32_t cap = (a0 == 0 && S > 0 && lim > S) ? S : lim;
     if (S - deficit >= cap && unflagCount > 0) {
-        CAITaskForce *bucket = static_cast<CAITaskForce *>(FUN_00514CD0_Bucket(&owner->group, 5));
+        CAITaskForce *bucket = S4R_CAITaskForceGroup_CreateTaskForce(&owner->group, 5);
         int32_t idx = S4R_SAISquadTable_FirstUnflagged(&table, 0);
         uint32_t id = table.entry[idx].id;
         AI_NODE_ORDER(bucket, 2, id, 0);

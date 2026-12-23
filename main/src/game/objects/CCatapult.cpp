@@ -17,6 +17,10 @@
 #include "game/objects/CPile.hpp"
 #include "game/objects/ObjectBase.hpp"
 #include "game/objects/CSettler.hpp"
+#include "game/objects/CCart.hpp"
+#include "game/roles/CWarriorBehavior.hpp"
+#include "game/roles/settlers/CDonkeyRole.hpp"
+#include "game/statistics/CStatistic.hpp"
 #include "game/simulation/CObjectList.hpp"
 #include "game/states/CStateGame.hpp"
 #include "game/map/Landscape.hpp"
@@ -83,7 +87,7 @@ CCatapult *CCatapult::Construct(int32_t id, uint32_t arg2, uint32_t arg3, uint32
     CCatapultMixin *const mixinPtr = &mixin;   /* lea edi, [esi+0xB0] */
 
     /* mixin constructor 0x47B320 (CWarriorBehavior::Construct, hooked; thiscall, no arguments; ret 0) */
-    ((void *(CC_THISCALL *)(void *))0x0047B320)(mixinPtr);
+    S4R_CWarriorBehavior_Construct(reinterpret_cast<game::roles::CWarriorBehavior *>(mixinPtr));
 
     mixin.byte18 = 1;
     mixin.targetId = 0;
@@ -92,7 +96,7 @@ CCatapult *CCatapult::Construct(int32_t id, uint32_t arg2, uint32_t arg3, uint32
     mixinPtr->vtbl = reinterpret_cast<void *>(0x005C9D40);
 
     /* mixin init 0x47B350 (CWarriorBehavior::Init, hooked; thiscall, three arguments: the object, -1, 0; ret 0xC) */
-    ((void(CC_THISCALL *)(void *, void *, int32_t, uint32_t))0x0047B350)(mixinPtr, this, -1, 0u);
+    S4R_CWarriorBehavior_Init(reinterpret_cast<game::roles::CWarriorBehavior *>(mixinPtr), this, -1, 0u);
 
     /* the low byte of the seventh argument (test bl, bl in the original) */
     if ((runSlot47Flag & 0xFFu) == 0) {
@@ -331,7 +335,7 @@ uint32_t game::simulation::CCatapult::LevelTableEntry()
             n = 1;
         }
         const uint32_t w = Player();
-        uint32_t r = ((uint32_t(CC_CDECL *)(uint32_t))0x4B72F0u)(w);
+        uint32_t r = static_cast<uint32_t>(S4R_StatValueA(static_cast<int>(w)));
         const uint32_t cap = static_cast<uint32_t>(n) * 40u;
         if (cap == 0) {
             return *reinterpret_cast<uint32_t *>(0x62C1DCu);
@@ -467,7 +471,7 @@ void game::simulation::CCatapult::ConvertEventIntoGoal(game::tasks::CEntityEvent
             if (obj != nullptr && obj->kind == game::simulation::ObjectKind::Settler) {
                 if (obj->settlerKind == SettlerKind::Donkey) {
                     void *role = static_cast<game::simulation::CSettler *>(obj)->role;
-                    ((void(CC_THISCALL *)(void *, uint32_t))0x00449050u)(role, packed);
+                    S4R_CDonkeyRole_SetTargetPos(reinterpret_cast<game::roles::settlers::CDonkeyRole *>(role), packed);
                 }
                 if (obj->settlerKind == SettlerKind::Carrier) {
                     /* the tile record of the cell at this object's position (+0x18 of this): the cell word table 0x681DFC */
@@ -491,7 +495,7 @@ void game::simulation::CCatapult::ConvertEventIntoGoal(game::tasks::CEntityEvent
             }
         }
     }
-    ((void(CC_THISCALL *)(void *, game::tasks::CEntityEvent *))0x0046E230u)(this, entityEvent);
+    S4R_MovingEntity_HandleEvent46E230(this, entityEvent);
 }
 
 CC_THISCALL void S4R_CCatapult_ConvertEventIntoGoal(game::simulation::CCatapult *self, game::tasks::CEntityEvent *entityEvent)
@@ -504,7 +508,7 @@ CC_THISCALL void S4R_CCatapult_ConvertEventIntoGoal(game::simulation::CCatapult 
    (handler 0x5B3E48, try state 0 around the slot-20 call) is not reproduced; its unwind map was not read. */
 void game::simulation::CCatapult::Slot56(uint32_t objectId)
 {
-    ((void(CC_THISCALL *)(void *, uint32_t))0x0046E100u)(this, objectId);   /* CCart::HandleObjectReached */
+    S4R_CCart_HandleObjectReached(reinterpret_cast<game::simulation::CCart *>(this), objectId);   /* CCart::HandleObjectReached (0x46E100) */
     const int32_t a8 = objectIdA8;
     if (a8 <= 0) {
         return;

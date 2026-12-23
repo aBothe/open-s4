@@ -38,9 +38,6 @@
 #define ORIG_452FF0(s)  ((uint32_t (CC_STDCALL *)(void *))0x00452FF0)(s)
 /* the primary object's settler step (thiscall on the primary object, one argument: the settler; ret 4; not rebuilt) */
 #define ORIG_4530C0(owner, s)  ((void (CC_THISCALL *)(void *, game::simulation::ObjectBase *))0x004530C0)(owner, s)
-/* the soldier's secondary slot 3 (thiscall on the mixin, three arguments: the settler and two more; ret 0xC; returns eax; not
-   rebuilt) */
-#define ORIG_45CD90(sub, s, a, b)  ((uint32_t (CC_THISCALL *)(void *, game::simulation::ObjectBase *, uint32_t, uint32_t))0x0045CD90)(sub, s, a, b)
 
 /* the macro of the hook thunks: the thunk keeps its own ret N (no tail jump, see CGeologistRole.cpp) */
 
@@ -169,7 +166,7 @@ uint32_t game::roles::settlers::CSaboteurRole::MixinSlot3(game::roles::CWarriorB
     owner->field64 = static_cast<uint32_t>(game::CGameType::Current()->tick) + 0x2D;
     if ((static_cast<uint32_t>(settler->flags) & 0x10000000u) != 0)
         ORIG_4530C0(owner, settler);
-    return ORIG_45CD90(sub, settler, a2, a3);
+    return game::roles::settlers::CSoldierRole::SecondarySlot3(sub, settler, a2, a3); /* 0x45CD90: the soldier's secondary slot 3 */
 }
 
 /* 0x4529A0 (thiscall, no arguments; ret 0): stores the vtable 0x5C7F80 at +0 and 0x5C7F68 at +0x30, then the original

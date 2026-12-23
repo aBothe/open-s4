@@ -38,6 +38,7 @@
 #include "CInputProcessor.hpp"
 #include "game/tasks/CEntityEvent.hpp"
 #include "game/simulation/ObjectIdList.hpp"
+#include "game/info/CInfoRecord.hpp"
 
 using game::simulation::ObjectFlags;
 using game::simulation::CObjectList;
@@ -428,7 +429,7 @@ void CMilitaryBuildingRole::Slot29(game::simulation::ObjectBase *obj)
         void *child = *reinterpret_cast<void **>(reinterpret_cast<uint8_t *>(target) + 0x64);
         ((void (CC_THISCALL *)(void *, int32_t))VFUNC(child, 12))(child, 0);
         target->flags = static_cast<ObjectFlags>(static_cast<uint32_t>(target->flags) & ~0x100u);
-        ((void (CC_THISCALL *)(void *, uint32_t, int32_t))0x00476070)(GAME_VAR(void *, 0x00A32A2C), id, 0);
+        S4R_CMapObjectMgr_Kill(static_cast<game::simulation::CMapObjectMgr *>(GAME_VAR(void *, 0x00A32A2C)), id, 0);
         idsBegin[i] = 0;
     }
 }
@@ -460,7 +461,7 @@ void CMilitaryBuildingRole::Slot31(game::simulation::ObjectBase *obj, int32_t id
    its field14 is clear, and the byte at +0x21 is above the count, 0x432AE0 is called with the difference and the flag 0. */
 int32_t CMilitaryBuildingRole::Slot27(int32_t size)
 {
-    const int32_t count = ((int32_t (CC_STDCALL *)(int32_t))0x004297D0)(size);
+    const int32_t count = game::roles::IBuildingRole::ScaledCount(size);
     if (count <= 0)
         return 0;
     game::simulation::ObjectBase *object = game::simulation::CObjectList::Instance()[ownerId];
@@ -643,7 +644,8 @@ CC_THISCALL void S4R_CMilitaryBuildingRole_Slot6(game::roles::buildings::CMilita
    the building type. Slot 22 stores its low byte. The mode is the last argument, as the original pushes it first. */
 static uint32_t MilitaryTableValue(uint32_t player, uint32_t word, uint32_t mode)
 {
-    return ((uint32_t (CC_THISCALL *)(void *, uint32_t, uint32_t, uint32_t))0x004261D0)(reinterpret_cast<void *>(0x006E4F80), player, word, mode);
+    return static_cast<uint32_t>(S4R_CBuildingLists_CountOf(reinterpret_cast<game::buildings::CBuildingLists *>(0x006E4F80), static_cast<int>(player),
+                                                            static_cast<int>(word), static_cast<int>(mode)));
 }
 
 /* the pair k of a list: the type byte at base[2k - 1] and the value at base[2k] (the list's first pair starts one byte before its base) */
@@ -660,7 +662,7 @@ static void MilitarySetPair(uint8_t *base, int32_t k, uint8_t type, uint8_t valu
    (flag) or 0x25A goes to the event engine with the lParam 0x794250. */
 void game::roles::buildings::CMilitaryBuildingRole::Slot22(game::simulation::ObjectBase *object, uint8_t flag)
 {
-    ((void (CC_THISCALL *)(void *))0x004A95A0)(reinterpret_cast<void *>(0x00794250));
+    S4R_CInfoRecord_Reset(reinterpret_cast<game::info::CInfoRecord *>(0x00794250));
     GAME_VAR(uint32_t, 0x00794254) = 4;
 
     const uint32_t player = object->Player();
@@ -976,7 +978,7 @@ void game::roles::buildings::CMilitaryBuildingRole::MarkOwnedSpiral(int32_t x, i
     const int8_t *const spiral = reinterpret_cast<const int8_t *>(0x0066E6ECu);
     const uint16_t *const cellWords = GAME_VAR(const uint16_t *, 0x009A4124);
     uint8_t *const flags = GAME_VAR(uint8_t *, 0x00681CF0);
-    for (int32_t k = 0; k <= count; ++k) {            /* inclusive: count + 1 steps, as the original's loop test */
+    for (int32_t k = 0; k <= count; ++k) {            /* inclusive: count is the last index of the spiral */
         const int32_t px = x + spiral[4 * k];          /* dx at +0 */
         const int32_t py = y + spiral[4 * k + 1];      /* dy at +1 */
         if (static_cast<uint32_t>(py) >= static_cast<uint32_t>(width) || static_cast<uint32_t>(px) >= static_cast<uint32_t>(width))
@@ -1004,8 +1006,8 @@ void game::roles::buildings::CMilitaryBuildingRole::ReleaseField182Target(uintpt
     target->flags = static_cast<ObjectFlags>(static_cast<uint32_t>(target->flags) & ~0x100u);
     void *const child = *reinterpret_cast<void **>(reinterpret_cast<uint8_t *>(target) + 0x64);
     ((void (CC_THISCALL *)(void *, int32_t))VFUNC(child, 12))(child, 0);
-    /* 0x476070 (CMapObjectMgr::Kill, thiscall on the manager at 0xA32A2C; the id and 0) */
-    ((void (CC_THISCALL *)(void *, uint32_t, int32_t))0x00476070)(GAME_VAR(void *, 0x00A32A2C), id, 0);
+    /* CMapObjectMgr::Kill (thiscall on the manager at 0xA32A2C; the id and 0) */
+    S4R_CMapObjectMgr_Kill(static_cast<game::simulation::CMapObjectMgr *>(GAME_VAR(void *, 0x00A32A2C)), id, 0);
 }
 
 /* 0x433E00 (thiscall, one argument, not read; ret 4). See the header. */

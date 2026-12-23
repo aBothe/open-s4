@@ -272,10 +272,10 @@ void game::roles::buildings::CDarkMushroomFarmRole::Slot6(game::simulation::Obje
     active = 1;
     const game::RaceKind kind = obj->Race();
     const uint32_t job = soundSlots[2].job;
-    framesResult = static_cast<int32_t>(((uint32_t (CC_THISCALL *)(void *, uint32_t, uint32_t))0x00586140)(resources::CGfxManager::Current(), static_cast<unsigned>(kind), job));
+    framesResult = static_cast<int32_t>(S4R_GfxBuildingFrames(resources::CGfxManager::Current(), static_cast<int>(kind), job));
     for (int i = 0; i < 7; ++i)
         words180[i] = 0;
-    ((void (CC_THISCALL *)(void *, uint32_t))0x00470C70)(obj, 1u);
+    obj->RegisterForLogicUpdate(1);
 }
 
 /* file-local calls of the helpers (not rebuilt; called by address) */
@@ -295,13 +295,13 @@ static uint32_t MushroomTick()
 /* 0x470C70: the object's update with one value (thiscall on the object, ret 4) */
 static void MushroomExec(void *obj, int32_t value)
 {
-    ((void (CC_THISCALL *)(void *, int32_t))0x00470C70)(obj, value);
+    S4R_ObjectBase_RegisterForLogicUpdate(static_cast<game::simulation::ObjectBase *>(obj), value);
 }
 
 /* 0x586140: the graphics count of a kind and a job (thiscall on the graphics manager, ret 0xC) */
 static uint32_t MushroomGfxCount(game::RaceKind kind, uint32_t job)
 {
-    return ((uint32_t (CC_THISCALL *)(void *, uint32_t, uint32_t))0x00586140)(resources::CGfxManager::Current(), static_cast<uint32_t>(kind), job);
+    return S4R_GfxBuildingFrames(resources::CGfxManager::Current(), static_cast<int>(kind), job);
 }
 
 /* 0x42DE70 (thiscall, one argument: the object; ret 4): virtual slot 3. First, when the object's flag 0x200 is set, the
@@ -436,7 +436,7 @@ void game::roles::buildings::CDarkMushroomFarmRole::Slot3(game::simulation::Obje
     }
     default:
         /* 0x4F69B0 (cdecl, one format argument): the log line of the unknown state */
-        ((void (CC_CDECL *)(const char *))0x004F69B0)(reinterpret_cast<const char *>(0x00628A24u));
+        S4R_Trace(reinterpret_cast<const char *>(0x00628A24u));
         return;
     }
 }

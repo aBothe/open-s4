@@ -28,10 +28,10 @@ const int CAStar64::kTurnCost[6] = { 0, 1, 2, 3, 3, 2 };
 #define CAStar64_OUTSIDE_MASK  0xFFFFE040u
 
 /* 0x402D70 (cdecl, one argument: the id; ret 0): the id when the object of the id is a settler (kind 1), else 0. The object
-   table is not part of the search, so the original function is called at its address. */
+   table is not part of the search, so the rebuilt CObjectList::KindOneIdOrZero is called. */
 static unsigned SettlerIdOf(unsigned id)
 {
-    return reinterpret_cast<unsigned(CC_CDECL *)(unsigned)>(0x00402D70)(id);
+    return S4R_CObjectList_KindOneIdOrZero(id);
 }
 
 /* the open list helpers: a push writes the item at count + 1 and sifts it up (the inline loop of the original is SiftUp) */

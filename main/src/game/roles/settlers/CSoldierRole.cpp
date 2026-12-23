@@ -289,8 +289,6 @@ game::roles::settlers::CSoldierRole *game::roles::settlers::CSoldierRole::Primar
 }
 
 /* the settler's goal check (thiscall on the settler, no arguments; ret 0): the caller keeps all 32 bits of eax (not rebuilt) */
-/* the settler's goal check by a value (thiscall on the settler, one argument; ret 4; not rebuilt) */
-#define ORIG_454590(s, v)  ((uint32_t (CC_THISCALL *)(void *, uint32_t))0x00454590)(s, v)
 /* the shared follow-up of the secondary slots (thiscall on the primary object, the settler and a value; ret 8; not rebuilt). Its
    result is not used by the callers. */
 
@@ -317,7 +315,7 @@ uint32_t game::roles::settlers::CSoldierRole::SecondarySlot2(game::roles::CWarri
     reinterpret_cast<uint8_t *>(settler)[0x46] = 0;
     game::movement::CWalking *walker = static_cast<game::simulation::MovingEntity *>(settler)->walker;
     const uint32_t v = ((uint32_t (CC_THISCALL *)(void *, uint32_t, uint32_t))VFUNC(walker, 4))(walker, posBits, 0);
-    const uint32_t r = ORIG_454590(settler, v);
+    const uint32_t r = static_cast<game::simulation::MovingEntity *>(settler)->GoalValue(v); /* 0x454590: the settler's goal check */
     static_cast<game::roles::ISettlerRole *>(PrimaryOfSecondary(sub))->StartSettlerStep(settler, r);
     return r;
 }
@@ -589,10 +587,10 @@ static void CallSettlerId(game::simulation::ObjectBase *settler, uint32_t id)
     ((void (CC_THISCALL *)(void *, uint32_t))0x00454700)(settler, id);
 }
 
-/* 0x526010 (cdecl, one argument: the object; the CWalking registration; not rebuilt) */
+/* 0x526010 (cdecl, one argument: the object; the CWalking registration) */
 static void CallReregister(game::simulation::ObjectBase *object)
 {
-    ((void (CC_CDECL *)(void *))0x00526010)(object);
+    reinterpret_cast<game::movement::CWalking *>(object)->Reregister();
 }
 
 /* 0x45C600 (thiscall, two arguments: the settler, the event; ret 8). Steps, as the original:
@@ -828,7 +826,7 @@ void game::roles::settlers::CSoldierRole::ConvertEventIntoGoal(game::simulation:
 
     /* the default (0x45CC01) */
     if ((FlagsOf(settler) & 0x20000000u) == 0) {
-        ((void (CC_CDECL *)(const char *, uint32_t))0x004F69B0)(
+        S4R_Trace(
             reinterpret_cast<const char *>(static_cast<uintptr_t>(0x0062C004u)), type);
         settler->RegisterForLogicUpdate(1);
     }

@@ -137,12 +137,6 @@ bool CInputProcessor::SelectKindInSector(int kind, uint32_t sector)
     return added;
 }
 
-/* the original helpers (boundary, called by their addresses): 0x4AFB20 (player, pos, flag; ret 0xC; one selection step),
-   0x4AFE90 (player, pos, byte; ret 0xC; returns the byte stored at 0x794C18), 0x4AF740 (no arguments; ret) */
-#define FUN_004afb20_SelectionStep ((uint8_t (CC_THISCALL *)(void *, int, int, int))0x004AFB20)
-#define FUN_004afe90_SelectionEnd  ((uint8_t (CC_THISCALL *)(void *, int, int, int))0x004AFE90)
-#define FUN_004af740               ((void (CC_THISCALL *)(void *))0x004AF740)
-
 /* 0x4AF680 (thiscall, no arguments; ret): the selection state machine (see the header). The position is the packed (x, y) at
    +0x10 (the original reads it as one dword). */
 void CInputProcessor::UpdateSiteScan()
@@ -151,28 +145,28 @@ void CInputProcessor::UpdateSiteScan()
     const int pos = static_cast<int>(modeArgument);
     switch (selectionMode) {
     case SelectionMode::PlaceBuilding:
-        FUN_004afb20_SelectionStep(this, player, pos, 1);
+        TileWindowStep(static_cast<uint32_t>(player), static_cast<uint32_t>(pos), 1u);
         selectionMode = SelectionMode::PlaceBuildingScan;
         return;
     case SelectionMode::PlaceBuildingScan:
-        if (FUN_004afb20_SelectionStep(this, player, pos, 0) == 0) {
-            FUN_004af740(this);
+        if (!TileWindowStep(static_cast<uint32_t>(player), static_cast<uint32_t>(pos), 0u)) {
+            UpdateSiteCursor();
             return;
         }
         selectionMode = SelectionMode::PlaceBuildingRescan;
         ScanDone() = 1;
         ScanRepeatCounter() = 0;
-        FUN_004af740(this);
+        UpdateSiteCursor();
         return;
     case SelectionMode::PlaceBuildingRescan: {
         const int counter = ScanRepeatCounter() + 1;
         ScanRepeatCounter() = counter;
         if (counter > 5) {
             const int flag = ScanDone();
-            ScanDone() = FUN_004afe90_SelectionEnd(this, player, pos, flag);
+            ScanDone() = ScanBuildingSites(static_cast<uint32_t>(player), static_cast<uint32_t>(pos), static_cast<uint32_t>(flag)) ? 1 : 0;
             ScanRepeatCounter() = 0;
         }
-        FUN_004af740(this);
+        UpdateSiteCursor();
         return;
     }
     default:
@@ -375,8 +369,7 @@ void CC_STDCALL S4R_CInputProcessor_RemoveAndKill46C350(uint32_t objectId)
         return;
     if (obj->HasFlag(ObjectFlags::Selected | ObjectFlags::SelectedAux))
         S4R_CInputProcessor_RemoveId(&game::CInputProcessor::Instance(), static_cast<int>(objectId));
-    const uint32_t mgr = reinterpret_cast<uintptr_t>(game::simulation::CMapObjectMgr::Current());
-    ((void(CC_THISCALL *)(void *, uint32_t, uint32_t))0x00476070u)(reinterpret_cast<void *>(static_cast<uintptr_t>(mgr)), objectId, 0u);
+    S4R_CMapObjectMgr_Kill(game::simulation::CMapObjectMgr::Current(), objectId, 0);
     /* not a tail call: a jump at the end would hide this function's ret 4 from tools/checkrets.py */
     S4R_NO_TAIL_JUMP();
 }

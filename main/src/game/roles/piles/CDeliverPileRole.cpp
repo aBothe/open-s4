@@ -44,7 +44,7 @@ int CDeliverPileRole::TypeId()
 /* 0x419910 (thiscall, one argument: the stream; ret 4): slot 1, the save. The interface's save, then " 1 " */
 void CDeliverPileRole::Save(msvc6::OStream &stream)
 {
-    ORIG_41BE90(this, &stream);
+    S4R_IPileRole_Dump(this, &stream); /* 0x41BE90: IPileRole::Dump */
     stream << (char)(' ') << (unsigned)(DELIVER_VERSION) << (char)(' ');
 }
 

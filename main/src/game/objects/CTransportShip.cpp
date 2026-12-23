@@ -20,6 +20,7 @@
 #include "game/objects/CBuilding.hpp"
 #include "game/simulation/CObjectList.hpp"
 #include "game/objects/CCart.hpp"
+#include "game/tasks/KeyPairList.hpp"
 
 using game::simulation::ObjectFlags;
 using game::tasks::CEntityEvent;
@@ -382,7 +383,6 @@ void game::simulation::CTransportShip::RunSecondaryDispatch()
 {
     typedef void(CC_THISCALL *Fn1)(void *, uint32_t);
     typedef void(CC_THISCALL *Fn2)(void *, uint32_t, uint32_t);
-    typedef void(CC_THISCALL *Fn3)(void *, uint32_t, uint32_t, uint32_t);
 
     const uint32_t id = this->id;
 
@@ -403,7 +403,7 @@ void game::simulation::CTransportShip::RunSecondaryDispatch()
             reinterpret_cast<Fn1>(static_cast<uintptr_t>(0x004688A0u))(this, 0u);
             reinterpret_cast<Fn1>(static_cast<uintptr_t>(0x004687D0u))(this, idB);
             void *target = static_cast<game::simulation::CBuilding *>(objB)->role;
-            reinterpret_cast<Fn3>(static_cast<uintptr_t>(0x0043CFC0u))(target, id, 1u, static_cast<uint32_t>(byteBD));
+            S4R_KeyPairList_Add(target, id, 1u, static_cast<uint32_t>(byteBD)); /* 0x43CFC0 (the bool result is not used) */
             PostPositionOfIdA8();
             return;
         }
@@ -531,9 +531,7 @@ void CC_THISCALL S4R_CTransportShip_ApplyCurrentRecordAndCopyKind(game::simulati
     S4R_NO_TAIL_JUMP();
 }
 
-/* the two helpers of the event (not rebuilt): thiscall, no arguments, called at their addresses as the original does */
-#define TRANSPORT_EVENT_HELPER_A ((void(CC_THISCALL *)(void *))(uintptr_t)0x004687F0u)
-#define TRANSPORT_EVENT_HELPER_B ((void(CC_THISCALL *)(void *))(uintptr_t)0x004688C0u)
+/* the two helpers of the event are RunSecondaryDispatch (0x4687F0) and ClearSecondaryIdAndDispatch (0x4688C0) */
 
 /* 0x468CF0 (slot 27): see CTransportShip.hpp. The int at +0xAC is read after the first helper has run, as the original does. */
 void game::simulation::CTransportShip::HandleEvent(const CEntityEvent *ev)
@@ -541,11 +539,11 @@ void game::simulation::CTransportShip::HandleEvent(const CEntityEvent *ev)
     if (ev->event == 9 || ev->event == 7) {
         const int32_t a = static_cast<int32_t>(objectIdA8);
         if (ev->data0 == a) {
-            TRANSPORT_EVENT_HELPER_A(this);
+            RunSecondaryDispatch(); /* 0x4687F0 */
         }
         const int32_t b = static_cast<int32_t>(objectIdAC);
         if (ev->data0 == b) {
-            TRANSPORT_EVENT_HELPER_B(this);
+            ClearSecondaryIdAndDispatch(); /* 0x4688C0 */
         }
     }
     CShip::HandleEvent(ev);
@@ -557,8 +555,6 @@ void CC_THISCALL S4R_CTransportShip_HandleEvent(game::simulation::CTransportShip
     S4R_NO_TAIL_JUMP();
 }
 
-/* the kind helper of the transport (not rebuilt): thiscall, no arguments, called at its address as the original does */
-#define TRANSPORT_KIND_HELPER_468930 ((void(CC_THISCALL *)(void *))(uintptr_t)0x00468930u)
 
 /* 0x468C00 (slot 36): see CTransportShip.hpp. The clock and the interval are read as the original reads them; the kind byte is
    read again after the walk, because the walk can change it (AdvanceWalkResult). */
@@ -594,10 +590,10 @@ void game::simulation::CTransportShip::StepTimerAndWalker()
 
     const uint8_t bc = kindByteBC;
     if (kindByte != bc && bc == 6) {
-        TRANSPORT_KIND_HELPER_468930(this);
+        DispatchPendingTasks(); /* 0x468930 */
     }
     if (flags64 & 0x40) {
-        TRANSPORT_EVENT_HELPER_A(this);
+        RunSecondaryDispatch(); /* 0x4687F0 */
     }
     kindByteBC = kindByte;
 }

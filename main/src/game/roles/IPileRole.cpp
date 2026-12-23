@@ -5,6 +5,7 @@
 #include "msvc6_stream.h"
 #include "game/EntityConstants.hpp"
 #include "game/roles/IPileRole.hpp"
+#include "game/objects/ObjectBase.hpp"
 #include "game/objects/CPile.hpp"
 #include "game/map/CellObjectList.hpp"
 
@@ -253,7 +254,7 @@ void CC_THISCALL S4R_IPileRole_NoOpSlot11(game::roles::IPileRole *self, int32_t 
    eax; the callers do not read it, so the hook is void. */
 void game::roles::IPileRole::Dump(msvc6::OStream &os)
 {
-    ((void (CC_THISCALL *)(void *, void *))0x00408740)(this, &os);
+    S4R_ObjectBase_WriteStamp(reinterpret_cast<game::simulation::ObjectBase *>(this), &os); /* 0x408740: the stamp */
     os << ' '; os << 1u; os << ' ';
     os << ' '; os << savedWord; os << ' ';
 }

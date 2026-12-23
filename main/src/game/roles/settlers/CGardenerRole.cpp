@@ -246,7 +246,7 @@ void CGardenerRole::StateSwitch(game::simulation::ObjectBase *settler)
         return;
     }
     /* the log line of the unknown task (cdecl: the format only) */
-    ((void (CC_CDECL *)(const char *))0x004F69B0)(reinterpret_cast<const char *>(0x00629A44u));
+    S4R_Trace(reinterpret_cast<const char *>(0x00629A44u));
 }
 
 /* the cell mark of the role (cellX, cellY): when cellX is not -1, bit 0x20 of the cell's flag byte (0x681CF0 + y * width + x)

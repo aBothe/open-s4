@@ -128,7 +128,7 @@ static void AppendTask(CAnimal *animal, const game::tasks::CEntityTask *task)
     node->prev = (tail != 0) ? tail : node;
     sentinel->prev = node;
     node->prev->next = node;
-    ((void (CC_CDECL *)(void *, const void *))0x00413E30)(reinterpret_cast<uint8_t *>(node) + 8, task);
+    S4R_CEntityTask_Copy(reinterpret_cast<uint8_t *>(node) + 8, task); /* 0x413E30 */
     *(int *)(list + 8) = *(int *)(list + 8) + 1;
 }
 

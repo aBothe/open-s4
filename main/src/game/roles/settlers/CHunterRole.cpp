@@ -160,7 +160,7 @@ int32_t game::roles::settlers::CHunterRole::ReturnGlobal()
 /* 0x44FA70 (thiscall, one argument; ret 4; virtual slot 3): the cdecl registration 0x526010 with the argument */
 void game::roles::settlers::CHunterRole::ReregisterWalker(void *walker)
 {
-    ((void(CC_CDECL *)(void *))(uintptr_t)0x00526010)(walker);
+    reinterpret_cast<game::movement::CWalking *>(walker)->Reregister(); /* 0x526010 */
 }
 
 void CC_THISCALL S4R_CHunterRole_ReregisterWalker(game::roles::settlers::CHunterRole *self, void *walker)
@@ -186,7 +186,7 @@ int32_t CC_THISCALL S4R_CHunterRole_ReturnGlobal(game::roles::settlers::CHunterR
 /* 0x44FA80 (virtual slot 11; thiscall, one argument; ret 4): the cdecl registration of CWalking (0x526010), then byte2C = 0 */
 void game::roles::settlers::CHunterRole::ReregisterWalkerClearMark(void *walker)
 {
-    ((void(CC_CDECL *)(void *))(uintptr_t)0x00526010)(walker);
+    reinterpret_cast<game::movement::CWalking *>(walker)->Reregister(); /* 0x526010 */
     byte2C = 0;
 }
 

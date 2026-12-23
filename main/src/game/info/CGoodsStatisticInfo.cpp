@@ -11,6 +11,9 @@
 #include "game/CGameType.hpp"
 #include "game/statistics/CStatistic.hpp"
 #include "game/ecosector/CEcoSectorManager.hpp"
+#include "game/ecosector/CEcoSector.hpp"
+#include "game/ecosector/CEcoSectorIterator.hpp"
+#include "CInputProcessor.hpp"
 #include "game/info/CAddToolSideBarInfo.hpp"
 #include "game/info/CEconomyGameInfo.hpp"
 #include "game/info/CExtendedMenuInfo.hpp"
@@ -55,7 +58,7 @@ void CC_CDECL S4R_GoodsStatisticCommand4A1760(void *source, uint32_t unused, uin
             *reinterpret_cast<uint32_t *>(entry + 4) = value;
         }
     } else {
-        void *const cursor = ((void *(CC_CDECL *)())0x004A1E10u)();
+        void *const cursor = S4R_CursorObject4A1E10();
         if (cursor != nullptr) {
             for (uint32_t k = 1; k < 0x2Bu; ++k) {
                 uint8_t *const entry = rec + 0x0Cu + 8u * (k - 1u);
@@ -84,7 +87,7 @@ void CC_CDECL S4R_GoodsStatisticCommand4A1760(void *source, uint32_t unused, uin
 /* 0x4BA690: the refresh of the seven-entry statistic at 0x7949B0 (cdecl, no arguments; ret 0). See the declaration in this header. */
 void CC_CDECL S4R_GoodsStatisticRefresh4BA690(void)
 {
-    ((void(CC_THISCALL *)(void *))0x004A95A0u)(&game::info::CEconomyGameInfo::Instance());
+    S4R_CInfoRecord_Reset(&game::info::CEconomyGameInfo::Instance());
     *reinterpret_cast<uint32_t *>(uintptr_t(0x007949B4u)) = 0x24u;
     uint32_t *entry = reinterpret_cast<uint32_t *>(uintptr_t(0x007949BCu));
     for (uint32_t i = 0; entry < reinterpret_cast<uint32_t *>(uintptr_t(0x00794A10u)); ++i, entry += 3) {
@@ -121,15 +124,15 @@ void CC_THISCALL S4R_PlayerStatSums4BA360(void *self)
     const uint32_t player = game::CPlayerManager::LocalPlayer();
     uint8_t *const iterator = reinterpret_cast<uint8_t *>(uintptr_t(0x007D1B60u + 144u * player));
     uint32_t sum = 0;
-    ((void(CC_THISCALL *)(void *))0x004B8B70u)(iterator);
+    reinterpret_cast<game::ecosector::CEcoSectorIterator *>(iterator)->Reset(); /* 0x4B8B70 */
     for (;;) {
-        const uint32_t id = ((uint32_t(CC_THISCALL *)(void *))0x004B8B80u)(iterator);
+        const uint32_t id = static_cast<uint32_t>(reinterpret_cast<game::ecosector::CEcoSectorIterator *>(iterator)->Next());
         if (id == 0u) {
             break;
         }
         uint8_t *const owner = reinterpret_cast<uint8_t *>(game::ecosector::CEcoSectorManager::Instance().slots[id]);
         if (owner != nullptr && static_cast<uint32_t>(owner[0x12]) == player) {
-            const int32_t value = static_cast<int32_t>(((uint32_t(CC_THISCALL *)(void *, uint32_t))0x0049A900u)(owner, 1u));
+            const int32_t value = static_cast<int32_t>(S4R_CEcoSector_Word24(reinterpret_cast<game::ecosector::CEcoSector *>(owner), 1));
             const int32_t diff = value - static_cast<int32_t>(*reinterpret_cast<const uint16_t *>(owner + 0x20u));
             if (diff > 0) {
                 sum += static_cast<uint32_t>(diff);
@@ -137,7 +140,7 @@ void CC_THISCALL S4R_PlayerStatSums4BA360(void *self)
         }
     }
     *reinterpret_cast<uint32_t *>(uintptr_t(0x00794618u)) = sum;
-    const uint32_t a = ((uint32_t(CC_THISCALL *)(void *, uint32_t))0x004A1620u)(&game::ecosector::CEcoSectorManager::Instance(), player);
+    const uint32_t a = static_cast<uint32_t>(game::ecosector::CEcoSectorManager::Instance().Value(static_cast<int>(player)));
     auto kindSum = [self, player](uint32_t kind) {
         return static_cast<game::statistics::CStatistic *>(self)->KindCount(player, kind);
     };

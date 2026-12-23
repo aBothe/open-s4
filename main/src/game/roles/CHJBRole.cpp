@@ -6,6 +6,7 @@
 #include "game/roles/settlers/CSoldierRole.hpp"
 #include "s4.h"
 #include "game/roles/settlers/CSquadLeaderRole.hpp"
+#include "game/roles/settlers/CShamanRole.hpp"
 #include "game/EntityConstants.hpp"
 #include "game/roles/CHJBRole.hpp"
 #include "game/simulation/CObjectList.hpp"
@@ -71,7 +72,7 @@ void CHJBRole::Slot3(game::simulation::ObjectBase *settler)
 {
     if (settler == nullptr)
         return;
-    ((void (CC_THISCALL *)(void *, game::simulation::ObjectBase *))0x0045B710)(this, settler);
+    S4R_CShamanRole_SetGoalEntry(reinterpret_cast<game::roles::settlers::CShamanRole *>(this), settler); /* 0x45B710 */
     if (settler->HasFlag(game::simulation::ObjectFlags::OutOfAction))
         return;
     GAME_VAR(uint32_t, 0x0072C41C) = settler->Player();
@@ -357,7 +358,7 @@ int32_t CHJBRole::Slot6()
    from the raw bytes, as the header does not declare it. */
 int32_t CHJBRole::Slot17(int32_t amount)
 {
-    const int32_t goal = ((int32_t (CC_THISCALL *)(CHJBRole *, int32_t))0x00452DF0u)(this, amount);
+    const int32_t goal = S4R_ISelectableSettlerRole_AdjustForGoal(reinterpret_cast<game::roles::ISelectableSettlerRole *>(this), amount); /* 0x452DF0 */
     if (goal <= 0) {
         return 0;
     }

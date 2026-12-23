@@ -68,6 +68,7 @@
 #include "game/CGameClock.hpp"
 #include "util/CTraceRing.hpp"
 #include "game/ai/AIConstants.hpp"
+#include "game/statistics/CStatistic.hpp"
 #include "game/map/MapSector.hpp"
 #include "game/ai/agents/CAIScheduler.hpp"
 #include "game/ai/taskforce/CAITaskForce.hpp"
@@ -87,9 +88,7 @@ using game::ai::CAIMain;
 /* the static objects the manager's parts are built on (their classes are not rebuilt) */
 
 /* original helpers called by the rebuilt code (addresses; the stack cleanup is from tools\rets.py) */
-#define FUN_00508590_Start         ((void (CC_CDECL *)(void))0x00508590)                      /* ret 0 */
 #define FUN_0050C740_CreatePlayer  ((void *(CC_CDECL *)(int, void *))0x0050C740)              /* ret 0: (player, arg) */
-#define FUN_0050E890_Step         ((void (CC_CDECL *)(void))0x0050E890)  /* ret 0 */
 
 namespace game::ai {
 
@@ -127,7 +126,7 @@ void CAIMain::Start()
     CAIEvaluationTable::Instance().Reset();
     CAIAreaTable::Instance().Reset();
     CAIPlayerSlotTable::Instance().Reset();
-    FUN_00508590_Start();
+    S4R_CAIMain_StartPartGlobals_508590();
     CAIResourceMap::Init();
     game::ai::taskforce::CAITaskForce::Reset();
     this->evaluation.index = 1;   /* the evaluation sub-object's index (the byte the original reads as "started" is this one) */
@@ -199,7 +198,7 @@ void CAIMain::CreatePlayer(int player, io::stream::CMemStream *arg)
 void CAIMain::Update()
 {
     SetTickValue();
-    FUN_0050E890_Step();
+    S4R_CAIMain_StepCursor();
     if (this->flags == 0)
         return;
     int tick = static_cast<int>(AI_GAME_TICK);
@@ -520,14 +519,14 @@ void CC_CDECL S4R_CAIMain_AddToPlayerCounter(uint32_t player, uint32_t value)
 /* 0x5096A0 (cdecl, two arguments; ret 0): the original 0x4B7760 does the add (see the header) */
 void CAIMain::AddToPlayerCounter(uint32_t player, uint32_t value)
 {
-    reinterpret_cast<void (CC_CDECL *)(uint32_t, uint32_t)>(0x004B7760)(player, value);
+    S4R_CStatistic_AddToValueA(player, value);
     S4R_NO_TAIL_JUMP();   /* keeps the ret 0 here (no tail jump to 0x4B7760) */
 }
 
 /* 0x5096C0 (cdecl, two arguments; ret 0): the original 0x4B77A0 does the subtraction (see the header) */
 void CAIMain::SubtractFromPlayerCounter(uint32_t player, uint32_t value)
 {
-    reinterpret_cast<void (CC_CDECL *)(uint32_t, uint32_t)>(0x004B77A0)(player, value);
+    S4R_CStatistic_SubtractFromValueA(player, value);
     S4R_NO_TAIL_JUMP();   /* keeps the ret 0 here (no tail jump to 0x4B77A0) */
 }
 

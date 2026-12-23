@@ -8,6 +8,7 @@
 #include "msvc6_stream.h"
 #include "game/CGameClock.hpp"
 #include "game/objects/CFerryShip.hpp"
+#include "game/objects/CShip.hpp"
 #include "game/objects/DrawRecord.hpp"
 #include "game/simulation/CObjectList.hpp"
 #include "game/objects/DrawRecord.hpp"
@@ -70,14 +71,13 @@ namespace game::simulation {
 void CFerryShip::BaseDestructor()
 {
     using FreeFn = void(CC_CDECL *)(void *);
-    using ShipBaseDtorFn = void(CC_THISCALL *)(void *);
     uint8_t *const base = reinterpret_cast<uint8_t *>(this);
     *reinterpret_cast<uintptr_t *>(base) = static_cast<uintptr_t>(0x005CA328u);
     reinterpret_cast<FreeFn>(static_cast<uintptr_t>(0x005AFEF6u))(entries.first);
     entries.first = nullptr;
     entries.last = nullptr;
     entries.end = nullptr;
-    reinterpret_cast<ShipBaseDtorFn>(static_cast<uintptr_t>(0x00467500u))(this);
+    S4R_CShip_Dtor(this); /* 0x467500: the CShip destructor body */
 }
 }
 

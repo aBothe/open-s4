@@ -10,6 +10,7 @@
  * Without bit 2 the element destructor is called once through the IAT slot 0x5C109C.
  */
 #include "s4.h"
+#include "msvc6_ehvec.h"
 #include "engine/IEventEngine.hpp"
 
 using engine::CEvn_Logic;
@@ -22,7 +23,7 @@ void *CEvn_Logic::VectorDeletingDestructor(uint8_t flags)
     if (flags & 2) {
         unsigned count = *reinterpret_cast<unsigned *>(reinterpret_cast<char *>(this) - 4);
         void *dtor = IAT_PTR(0x005C109C);
-        ((void (CC_STDCALL *)(void *, unsigned, unsigned, void *))0x005B0286)(this, 0x20, count, dtor);
+        S4R_EhVectorDestructorIterator(this, 0x20, static_cast<int32_t>(count), reinterpret_cast<void (CC_THISCALL *)(void *)>(dtor));
         void *block = reinterpret_cast<char *>(this) - 4;
         if (flags & 1)
             OPERATOR_DELETE(block);

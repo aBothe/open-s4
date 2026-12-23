@@ -14,6 +14,9 @@
 #include "game/objects/CWarShip.hpp"
 #include "game/objects/CPile.hpp"
 #include "game/simulation/CObjectList.hpp"
+#include "game/statistics/CStatistic.hpp"
+#include "game/objects/CShip.hpp"
+#include "game/tasks/CEntityEvent.hpp"
 #include "util/BlockPool.hpp"
 #include "game/states/CStateGame.hpp"
 
@@ -84,7 +87,7 @@ void game::simulation::CWarShip::Slot27(const uint8_t *object)
 {
     if (object == nullptr || *reinterpret_cast<const uint32_t *>(object + 4) != 0x11u
         || *reinterpret_cast<const uint32_t *>(object + 8) != 0xDu) {
-        ((void(CC_THISCALL *)(void *, const uint8_t *))0x0046A8F0u)(this, object);
+        S4R_CShip_HandleEvent(reinterpret_cast<game::simulation::CShip *>(this), reinterpret_cast<const game::tasks::CEntityEvent *>(object)); /* 0x46A8F0 */
         return;
     }
     const uint32_t packed = *reinterpret_cast<const uint32_t *>(object + 0x10);
@@ -92,7 +95,7 @@ void game::simulation::CWarShip::Slot27(const uint8_t *object)
     const int32_t y = static_cast<int32_t>(packed) >> 16;
     const uint8_t found = ScanRingCells(x, y);
     if (found == 0) {
-        ((void(CC_THISCALL *)(void *, const uint8_t *))0x0046A8F0u)(this, object);
+        S4R_CShip_HandleEvent(reinterpret_cast<game::simulation::CShip *>(this), reinterpret_cast<const game::tasks::CEntityEvent *>(object)); /* 0x46A8F0 */
     }
 }
 
@@ -114,9 +117,9 @@ void game::simulation::CWarShip::Slot36()
         + *reinterpret_cast<const uint32_t *>(0x005CA4DCu);
     if (threshold < clock) {
         LoadFromNearbyPile();
-        const uint32_t object = ((uint32_t(CC_THISCALL *)(void *))0x00467C70u)(this);
+        const uint32_t object = S4R_CVehicle_FindNearbyMarkedObject(this);
         if (object != 0) {
-            ((void(CC_THISCALL *)(void *, uint32_t))0x00467D00u)(this, object);
+            S4R_CVehicle_AddHealthStep(this, object);
         }
         timerA4 = clock;
     }
@@ -159,7 +162,7 @@ uint32_t game::simulation::CWarShip::LevelTableEntry()
         n = 1;
     }
     const uint32_t w = static_cast<uint32_t>(byte20) >> 4;
-    uint32_t r = ((uint32_t(CC_CDECL *)(uint32_t))0x004B72F0u)(w);
+    uint32_t r = static_cast<uint32_t>(S4R_StatValueA(static_cast<int>(w)));
     const uint32_t cap = static_cast<uint32_t>(n) * 40u;
     if (cap == 0) {
         return 0;                                   /* the original's shared "return 0" path */
@@ -294,7 +297,7 @@ void game::simulation::CWarShip::DtorBody()
 {
     *reinterpret_cast<void **>(this) = reinterpret_cast<void *>(0x005CB250);
     mixin.vtbl = reinterpret_cast<void *>(0x005CB238);
-    ((void(CC_THISCALL *)(void *))0x00467500u)(this);
+    S4R_CShip_Dtor(reinterpret_cast<game::simulation::CShip *>(this)); /* 0x467500: the CShip destructor body */
 }
 
 void CC_THISCALL S4R_CWarShip_DtorBody(game::simulation::CWarShip *self)

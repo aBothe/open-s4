@@ -56,7 +56,6 @@ using game::simulation::ObjectFlags;
 #define DONKEY_BASE_VTABLE 0x005C67A8
 
 /* original functions still called */
-#define ORIG_458920(s, st) ((void (CC_THISCALL *)(void *, void *))0x00458920)(s, st) /* ret 4: ISettlerRole's dump (not rebuilt) */
 
 namespace game {
 namespace roles {
@@ -653,7 +652,7 @@ void CDonkeyRole::JobStep(game::simulation::ObjectBase *settler)
 
     int st = (int)(int8_t)state;
     if ((unsigned)(st - 6) > 0x1A) {                               /* 0x44878B: the default of the job step */
-        ((void (CC_CDECL *)(const char *, ...))0x004F69B0)(reinterpret_cast<const char *>(0x0062967Cu), st);
+        S4R_Trace(reinterpret_cast<const char *>(0x0062967Cu), st);
     } else {
         switch (st) {
         case 6:                                                    /* 0x4486DA */
@@ -695,8 +694,8 @@ void CDonkeyRole::JobStep(game::simulation::ObjectBase *settler)
         }
 
         default:                                               /* 0x44878B: the other states of the table */
-            ((void (CC_CDECL *)(const char *, ...))0x004F69B0)(reinterpret_cast<const char *>(0x0062967Cu), st);
-            break;
+            S4R_Trace(reinterpret_cast<const char *>(0x0062967Cu), st);
+break;
         }
     }
 
@@ -765,7 +764,7 @@ void CDonkeyRole::LogicUpdate(game::simulation::ObjectBase *settler)
             obj = NULL;
         uint8_t b68 = entries[1].byte08;
         void *mgr = *reinterpret_cast<void **>(reinterpret_cast<uint8_t *>(obj) + 0x58);
-        ((void (CC_THISCALL *)(void *, uint32_t, int, unsigned))0x0043CFC0)(mgr, targetId, 2, b68);
+        S4R_KeyPairList_Add(mgr, targetId, 2, b68); /* 0x43CFC0 */
         int pos = *reinterpret_cast<int *>(reinterpret_cast<uint8_t *>(obj) + 0x4C);
         StartWalk(pos, 0);
         if (!HasTableEntry())
@@ -797,7 +796,7 @@ void CDonkeyRole::LogicUpdate(game::simulation::ObjectBase *settler)
         return;
 
     default:                                                       /* 0x448A32 */
-        ((void (CC_CDECL *)(const char *, ...))0x004F69B0)(reinterpret_cast<const char *>(0x006296A4u));
+        S4R_Trace(reinterpret_cast<const char *>(0x006296A4u));
         settler->RegisterForLogicUpdate(3);
         return;
     }
@@ -821,7 +820,7 @@ CDonkeyRole *CDonkeyRole::DeletingDestructor(uint32_t flags)
 bool CDonkeyRole::Slot33(bool flag)
 {
     game::info::CVehicleLoadInfo &info = game::info::CVehicleLoadInfo::Instance();
-    ((void (CC_THISCALL *)(void *))0x004A95A0)(&info);             /* CInfoRecord::Reset: the size (slot 1), then the zeroing */
+    info.Reset();                                                  /* 0x4A95A0, CInfoRecord::Reset: the size (slot 1), then the zeroing */
     GAME_VAR(uint32_t, 0x00794298) = field50;                      /* +0x08 <- this +0x50 */
     GAME_VAR(uint32_t, 0x0079429C) = entries[0].first;             /* +0x0C <- this +0x54 */
     GAME_VAR(uint32_t, 0x007942A4) = entries[0].field08;           /* +0x14 <- this +0x5C */
@@ -938,7 +937,7 @@ void CDonkeyRole::HandleEvent(game::simulation::ObjectBase *settler, game::roles
 
     /* 0x449744: the other types */
     if ((static_cast<uint32_t>(settler->flags) & 0x20000000u) == 0) {
-        ((void (CC_CDECL *)(const char *, ...))0x004F69B0)(reinterpret_cast<const char *>(0x006296C4u), ev->type);
+        S4R_Trace(reinterpret_cast<const char *>(0x006296C4u), ev->type);
         settler->RegisterForLogicUpdate(1);
     }
 }
@@ -1077,7 +1076,7 @@ bool CC_THISCALL S4R_CDonkeyRole_Slot33(game::roles::settlers::CDonkeyRole *self
    before that (+0x50 for the first entry, the first entry's +0x08 for the second). */
 void game::roles::settlers::CDonkeyRole::Dump(msvc6::OStream &stream)
 {
-    ORIG_458920(this, &stream);
+    game::roles::ISettlerRole::OriginalBaseDump(this, &stream);
     stream << ' ' << 5u << ' ';
     stream << ' ' << static_cast<int>(byte2C) << ' ';
     stream << ' '; stream.OutBoolByte(byte2D); stream << ' ';

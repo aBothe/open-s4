@@ -28,7 +28,6 @@ using game::simulation::ObjectFlags;
 /* the settler's fields the functions use (the settler object is larger than ObjectBase) */
 
 /* original functions still called (their stack cleanup as in the disassembly) */
-#define ORIG_458920(s, st) ((void (CC_THISCALL *)(void *, void *))0x00458920)(s, st) /* ret 4: ISettlerRole's dump (not rebuilt) */
 
 namespace game {
 namespace roles {
@@ -130,7 +129,7 @@ void CDarkGardenerRole::StateSwitch(game::simulation::ObjectBase *settler)
     }
     if (state != 0x10) {
         /* the log line of the unknown state (cdecl: the format, then the state) */
-        ((void (CC_CDECL *)(const char *, ...))0x004F69B0)(reinterpret_cast<const char *>(0x00629500u), static_cast<int>(state));
+        S4R_Trace(reinterpret_cast<const char *>(0x00629500u), static_cast<int>(state));
         return;
     }
 
@@ -277,7 +276,7 @@ void game::roles::settlers::CDarkGardenerRole::LogicUpdate(game::simulation::Obj
     }
 
     default:
-        ((void (CC_CDECL *)(const char *, ...))0x004F69B0)(reinterpret_cast<const char *>(0x00629538u));
+        S4R_Trace(reinterpret_cast<const char *>(0x00629538u));
         return;
     }
 }
@@ -290,7 +289,7 @@ void game::roles::settlers::CDarkGardenerRole::LogicUpdate(game::simulation::Obj
 void game::roles::settlers::CDarkGardenerRole::HandleEvent(game::simulation::ObjectBase *settler, game::tasks::CEntityEvent *ev)
 {
     if (ev->event == 0xD) {                                       /* 0x447126 */
-        ((void (CC_CDECL *)(const char *, ...))0x004F69B0)(reinterpret_cast<const char *>(0x00629560u));
+        S4R_Trace(reinterpret_cast<const char *>(0x00629560u));
         ((void (CC_THISCALL *)(void *, game::simulation::ObjectBase *, void *, int, int, int))VFUNC(this, 32))(
             this, settler, &byte2C, ev->data1, ev->data2, ev->data0);
         return;
@@ -304,7 +303,7 @@ void game::roles::settlers::CDarkGardenerRole::HandleEvent(game::simulation::Obj
         int data0 = ev->data0;
         int data1 = ev->data1;
         if ((data0 & 3) != 0) {                                   /* 0x447112: queue and patrol flags are not handled */
-            ((void (CC_CDECL *)(const char *, ...))0x004F69B0)(reinterpret_cast<const char *>(0x006295B0u));
+            S4R_Trace(reinterpret_cast<const char *>(0x006295B0u));
             return;
         }
         uint16_t word;
@@ -325,7 +324,7 @@ void game::roles::settlers::CDarkGardenerRole::HandleEvent(game::simulation::Obj
 
     if (settler->HasFlag(game::simulation::ObjectFlags::EventHandled))   /* 0x447152 */
         return;
-    ((void (CC_CDECL *)(const char *, ...))0x004F69B0)(reinterpret_cast<const char *>(0x00629600u), (unsigned)ev->event);
+    S4R_Trace(reinterpret_cast<const char *>(0x00629600u), (unsigned)ev->event);
     settler->RegisterForLogicUpdate(1);
 }
 
@@ -567,7 +566,7 @@ int DumpTaskIndex(game::tasks::EntityTaskNode *head, unsigned count, uint16_t ob
    +0x3C, +0x40, +0x44, +0x48 and +0x4C (int). */
 void game::roles::settlers::CDarkGardenerRole::Dump(msvc6::OStream &stream)
 {
-    ORIG_458920(this, &stream);
+    game::roles::ISettlerRole::OriginalBaseDump(this, &stream);
     stream << ' ' << 1u << ' ';
     const unsigned count = static_cast<unsigned>(fields.queueCount);
     stream << ' ' << count << ' ';

@@ -193,7 +193,7 @@ void game::roles::buildings::CManakopterHallRole::Setup(game::simulation::Object
     field188 = 0;
     field18C = 0;
     field190 = 0;
-    ((void (CC_THISCALL *)(void *, int32_t))0x00470C70)(object, 0x0E);
+    object->RegisterForLogicUpdate(0x0E);
 }
 
 CC_THISCALL void S4R_CManakopterHallRole_Setup(game::roles::buildings::CManakopterHallRole *self, game::simulation::ObjectBase *object)

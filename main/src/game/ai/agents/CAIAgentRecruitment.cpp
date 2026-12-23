@@ -16,6 +16,7 @@
 #include "game/ai/agents/CAIAgentRecruitment.hpp"
 #include "game/ai/AIConstants.hpp"
 #include "game/ai/AIObjectTable.hpp"
+#include "game/ai/CAIMain.hpp"
 
 using game::ai::agents::CAIAgentRecruitment;
 
@@ -43,8 +44,6 @@ CAIAgentRecruitment *CAIAgentRecruitment::DeletingDtor(uint32_t flags)
    Boundary (original, called as they are): 0x508AF0 (count of candidates for the owner's record at esi, with 0x18),
    0x5089C0 (predicate on a candidate and the owner's field at +0x104), 0x5089A0 (next candidate), 0x5096E0 (posts an event
    for the candidate: its arguments are the player value at +0xC, the candidate, a code and a count). */
-#define FUN_005089C0_Pred ((bool (CC_CDECL *)(int32_t candidate, uint32_t ownerField))0x005089C0)
-#define FUN_005096E0_Post ((void (CC_CDECL *)(uint32_t playerValue, int32_t candidate, int32_t code, int32_t count))0x005096E0)
 
 namespace {
 
@@ -75,40 +74,40 @@ uint32_t CAIAgentRecruitment::Tick(uint32_t arg1, uint32_t arg2)
     bool bl = (AIRandom().Next() & 1) != 0;
 
     while (count > 0) {
-        if (FUN_005089C0_Pred(count, ownerField)) {
-            FUN_005096E0_Post(playerValue, count, -1, 0);
-            FUN_005096E0_Post(playerValue, count, 0x1D, 0xC);
-            FUN_005096E0_Post(playerValue, count, 0x20, 0xC);
-            FUN_005096E0_Post(playerValue, count, 0x2C, 0xC);
+        if (S4R_AIObjectTable_BuildingCellSectorIs(static_cast<uint32_t>(count), ownerField)) {
+            S4R_CAIMain_SendRecruitEvent(playerValue, count, -1, 0);
+            S4R_CAIMain_SendRecruitEvent(playerValue, count, 0x1D, 0xC);
+            S4R_CAIMain_SendRecruitEvent(playerValue, count, 0x20, 0xC);
+            S4R_CAIMain_SendRecruitEvent(playerValue, count, 0x2C, 0xC);
             if (mode != 1) {
                 if (bl) {
-                    FUN_005096E0_Post(playerValue, count, 0x1E, 2);
-                    FUN_005096E0_Post(playerValue, count, 0x21, 8);
-                    FUN_005096E0_Post(playerValue, count, 0x22, 8);
+                    S4R_CAIMain_SendRecruitEvent(playerValue, count, 0x1E, 2);
+                    S4R_CAIMain_SendRecruitEvent(playerValue, count, 0x21, 8);
+                    S4R_CAIMain_SendRecruitEvent(playerValue, count, 0x22, 8);
                 } else {
-                    FUN_005096E0_Post(playerValue, count, 0x1E, 8);
-                    FUN_005096E0_Post(playerValue, count, 0x1F, 8);
-                    FUN_005096E0_Post(playerValue, count, 0x21, 2);
+                    S4R_CAIMain_SendRecruitEvent(playerValue, count, 0x1E, 8);
+                    S4R_CAIMain_SendRecruitEvent(playerValue, count, 0x1F, 8);
+                    S4R_CAIMain_SendRecruitEvent(playerValue, count, 0x21, 2);
                 }
                 switch (playerKind) {
                 case 0: /* the owner's count at this+0x28 gates three posts */
                     if (*reinterpret_cast<int32_t *>(reinterpret_cast<uint8_t *>(this) + 0x28) > 0) {
-                        FUN_005096E0_Post(playerValue, count, 0x23, 1);
-                        FUN_005096E0_Post(playerValue, count, 0x24, 1);
-                        FUN_005096E0_Post(playerValue, count, 0x25, 1);
+                        S4R_CAIMain_SendRecruitEvent(playerValue, count, 0x23, 1);
+                        S4R_CAIMain_SendRecruitEvent(playerValue, count, 0x24, 1);
+                        S4R_CAIMain_SendRecruitEvent(playerValue, count, 0x25, 1);
                     }
                     break;
                 case 1:
-                    FUN_005096E0_Post(playerValue, count, 0x26, 0xC);
-                    FUN_005096E0_Post(playerValue, count, 0x27, 4);
+                    S4R_CAIMain_SendRecruitEvent(playerValue, count, 0x26, 0xC);
+                    S4R_CAIMain_SendRecruitEvent(playerValue, count, 0x27, 4);
                     break;
                 case 2:
-                    FUN_005096E0_Post(playerValue, count, 0x29, 0xC);
-                    FUN_005096E0_Post(playerValue, count, 0x2A, 4);
+                    S4R_CAIMain_SendRecruitEvent(playerValue, count, 0x29, 0xC);
+                    S4R_CAIMain_SendRecruitEvent(playerValue, count, 0x2A, 4);
                     break;
                 case 4:
-                    FUN_005096E0_Post(playerValue, count, 0x3D, 0xC);
-                    FUN_005096E0_Post(playerValue, count, 0x3E, 4);
+                    S4R_CAIMain_SendRecruitEvent(playerValue, count, 0x3D, 0xC);
+                    S4R_CAIMain_SendRecruitEvent(playerValue, count, 0x3E, 4);
                     break;
                 default:
                     break;

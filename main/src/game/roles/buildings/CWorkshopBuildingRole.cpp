@@ -3,6 +3,7 @@
    0x442940 (slot 28), 0x442B40 (slot 1, the dump), 0x443630 (slot 5), 0x443370 (AdjustField194), 0x4439C0 (ReleaseHolder).
    Not rebuilt: see the header. */
 #include "game/objects/CBuilding.hpp"
+#include "CInputProcessor.hpp"
 #include "s4.h"
 #include "msvc6.h"
 #include "game/EntityConstants.hpp"
@@ -237,7 +238,7 @@ void CWorkshopBuildingRole::SetTableEntry(game::simulation::ObjectBase *obj)
     uint16_t *cells = GAME_VAR(uint16_t *, 0x00A094C8);
     if (cells[cell] < 0xC000)
         return;
-    if (((uint8_t (CC_CDECL *)(uint32_t))0x00426340)(job) == 0)
+    if (game::simulation::CBuilding::IsTypeGroupB(job) == false)
         return;
     reinterpret_cast<uint8_t *>(GAME_VAR(uint16_t *, 0x00A094C8))[cell * 2 + 1] |= 0x10;
 }
@@ -256,7 +257,7 @@ bool CWorkshopBuildingRole::Slot11()
         const int x = (int)(pos & 0xFFFFu);
         const int y = (int)pos >> 16;
         ((void (CC_THISCALL *)(void *, int, int, int, int, int, int, int))VFUNC(sub, 4))(sub, 0x3E, 3, x, y, 0, 0, 0);
-        ((void (CC_THISCALL *)(void *, unsigned))0x0046C350)(reinterpret_cast<void *>(0x00731EF8), static_cast<unsigned>(id));
+        S4R_CInputProcessor_RemoveAndKill46C350(static_cast<unsigned>(id)); /* 0x46C350 (its ecx, 0x731EF8, is not read) */
         field17E = 0;
     }
     return true;
@@ -661,7 +662,7 @@ uint8_t game::roles::buildings::CWorkshopBuildingRole::ReleaseHolder()
     const int x = (int)(pos & 0xFFFFu);
     const int y = (int)pos >> 16;
     ((void (CC_THISCALL *)(void *, int, int, int, int, int, int, int))VFUNC(sub, 4))(sub, 0x3E, 3, x, y, 0, 0, 0);
-    ((void (CC_THISCALL *)(void *, unsigned))0x0046C350)(reinterpret_cast<void *>(0x00731EF8), static_cast<unsigned>(id));
+    S4R_CInputProcessor_RemoveAndKill46C350(static_cast<unsigned>(id)); /* 0x46C350 (its ecx, 0x731EF8, is not read) */
     field17E = 0;
     game::simulation::ObjectBase *const owner = game::simulation::CObjectList::Instance()[ownerId];
     owner->RegisterForLogicUpdate(1);

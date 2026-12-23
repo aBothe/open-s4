@@ -50,6 +50,8 @@
 #include "game/ai/agents/CAIAgentAttack.hpp"
 #include "game/ai/agents/CAIScheduler.hpp"
 #include "game/ai/sectors/CAISectorAI.hpp"
+#include "game/ai/sectors/CAIKeyedRecordList.hpp"
+#include "game/ai/taskforce/CAITaskForceGroup.hpp"
 #include "game/ai/taskforce/CAITaskForce.hpp"
 
 using game::ai::sectors::CAINormalSectorAI;
@@ -171,11 +173,11 @@ void CAINormalSectorAI::Slot8()
         *reinterpret_cast<uint32_t *>(self + kBaseY),
         *reinterpret_cast<uint32_t *>(self + kSectorNumber));
 
-    ((void (CC_THISCALL *)(void *, const char *))0x0050B500)(self + kPart108, "Defence goal 'Influ'");
-    ((void (CC_THISCALL *)(void *, const char *))0x0050B500)(self + kPart294, "Defence goal 'Owner'");
-    ((void (CC_THISCALL *)(void *, const char *))0x0050B500)(self + kPart420, "Offence goal 'Dist'");
-    ((void (CC_THISCALL *)(void *, const char *))0x0050B500)(self + kPart5AC, "Offence goal 'Influ'");
-    ((void (CC_THISCALL *)(void *, const char *))0x0050B500)(self + kPart738, "Offence goal 'Res'");
+    S4R_CAIKeyedRecordList_PrintStub(reinterpret_cast<game::ai::sectors::CAIKeyedRecordList *>(self + kPart108), "Defence goal 'Influ'");
+    S4R_CAIKeyedRecordList_PrintStub(reinterpret_cast<game::ai::sectors::CAIKeyedRecordList *>(self + kPart294), "Defence goal 'Owner'");
+    S4R_CAIKeyedRecordList_PrintStub(reinterpret_cast<game::ai::sectors::CAIKeyedRecordList *>(self + kPart420), "Offence goal 'Dist'");
+    S4R_CAIKeyedRecordList_PrintStub(reinterpret_cast<game::ai::sectors::CAIKeyedRecordList *>(self + kPart5AC), "Offence goal 'Influ'");
+    S4R_CAIKeyedRecordList_PrintStub(reinterpret_cast<game::ai::sectors::CAIKeyedRecordList *>(self + kPart738), "Offence goal 'Res'");
 
     for (uint32_t i = 0; i < kReservoirCount; ++i) {
         uint32_t *reservoir = *reinterpret_cast<uint32_t **>(self + kReservoirs + i * 4);
@@ -203,20 +205,20 @@ bool CAINormalSectorAI::Slot10(const uint32_t *record)
         return true;
     }
     case 13: /* 0x51384A */
-        ((void (CC_THISCALL *)(void *, uint32_t, uint32_t))0x00513B00)(this, record[2], record[3]);
+        S4R_CAINormalSectorAI_AddChild(this, record[2], record[3]);
         return true;
     case 14: /* 0x513862 */
-        ((void (CC_THISCALL *)(void *))0x00513A80)(this);
+        S4R_CAINormalSectorAI_PruneChildren(this);
         return true;
     case 16: { /* 0x513872 */
         const int32_t high = static_cast<int32_t>(record[2]) >> 16;
         const uint32_t low = record[2] & 0xFFFFu;
-        const bool ok = ((bool (CC_CDECL *)(uint32_t, uint32_t))0x00509790)(static_cast<uint32_t>(high), record[3]);
+        const bool ok = S4R_CEcoSectorManager_SerialMatches(static_cast<uint32_t>(high), record[3]);
         if (!ok) {
             return true;
         }
-        ((void (CC_THISCALL *)(void *))0x00513A80)(this);
-        const int32_t index = ((int32_t (CC_THISCALL *)(void *, uint32_t))0x005139F0)(this, low);
+        S4R_CAINormalSectorAI_PruneChildren(this);
+        const int32_t index = S4R_CAINormalSectorAI_FindChild(this, low);
         if (index < 0) {
             return true;
         }
@@ -224,9 +226,9 @@ bool CAINormalSectorAI::Slot10(const uint32_t *record)
         if (*reinterpret_cast<uint32_t *>(child + 0x0C) >= GlobalCounter7D8950()) {
             return true;
         }
-        const uint32_t value = ((uint32_t (CC_CDECL *)(uint32_t))0x005097C0)(low);
+        const uint32_t value = S4R_CEcoSectorManager_SectorSerial(low);
         RemoveChild(low);
-        ((void (CC_THISCALL *)(void *, uint32_t, uint32_t))0x00513B00)(this, low, value);
+        S4R_CAINormalSectorAI_AddChild(this, low, value);
         return true;
     }
     case 20: /* 0x5138DD */
@@ -241,7 +243,7 @@ bool CAINormalSectorAI::Slot10(const uint32_t *record)
         }
         const uint32_t ebp = record[2];
         const uint32_t arg = (ebp == 9 ? 1u : 0u) + 3u;
-        void *obj = ((void *(CC_THISCALL *)(void *, uint32_t))0x00514CD0)(self + kPart5C, arg);
+        void *obj = S4R_CAITaskForceGroup_CreateTaskForce(reinterpret_cast<game::ai::taskforce::CAITaskForceGroup *>(self + kPart5C), arg);
         uint32_t *node = *reinterpret_cast<uint32_t **>(self + kListHead9C4);
         while (node != nullptr) {
             uint32_t *next = reinterpret_cast<uint32_t *>(node[4]);
@@ -254,7 +256,7 @@ bool CAINormalSectorAI::Slot10(const uint32_t *record)
             node = next;
         }
         if (static_cast<int32_t>(*reinterpret_cast<uint32_t *>(static_cast<char *>(obj) + 0x0C)) > 0) {
-            ((void (CC_THISCALL *)(void *))0x00512530)(this);
+            S4R_CAINormalSectorAI_CollectSectorObjects(this);
             if (ebp == 9) {
                 const int32_t idx = ChooseMissionTarget(*reinterpret_cast<taskforce::CAITaskForce *>(obj));
                 if (idx > 0) {
@@ -279,7 +281,7 @@ bool CAINormalSectorAI::Slot10(const uint32_t *record)
     }
     case 31: { /* 0x513707 (falls into the record type 27 call) */
         const uint32_t ebp = S4R_AIObjectTable_ByteNibble20(record[2]);
-        ((void (CC_THISCALL *)(void *, uint32_t, uint32_t))0x0050B5D0)(self + kPart5AC, record[2], 0x7FFFFFFFu);
+        S4R_CAIKeyedRecordList_Insert(reinterpret_cast<game::ai::sectors::CAIKeyedRecordList *>(self + kPart5AC), record[2], 0x7FFFFFFFu);
         S4R_CAIAgentAttack_StartAttack(reinterpret_cast<game::ai::agents::CAIAgentAttack *>(self + kPartAF4), ebp, 0x0Au);
         S4R_CAIAgentAttack_StartAttack(reinterpret_cast<game::ai::agents::CAIAgentAttack *>(self + kPartAF4), record[2], record[3]);
         return true;
@@ -295,7 +297,7 @@ bool CAINormalSectorAI::Slot10(const uint32_t *record)
    the vector's range from its end to its end on that path, an empty range, so the copy is not written here. */
 void CAINormalSectorAI::Slot1()
 {
-    ((void (CC_THISCALL *)(void *))0x00510480)(this);
+    S4R_CAISectorAI_DrainEvents(this);
     char *self = reinterpret_cast<char *>(this);
     /* the sector reference at kSectorRef: its sector number at +0x0C (the same field Slot10 reads) */
     const char *sector = *reinterpret_cast<const char *const *>(self + kSectorRef);

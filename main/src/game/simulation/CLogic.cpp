@@ -24,6 +24,7 @@
 #include "game/CGameType.hpp"
 #include "game/CGameClock.hpp"
 #include "game/statistics/CStatistic.hpp"
+#include "game/info/CGoodsStatisticInfo.hpp"
 #include "game/map/MapCells.hpp"
 #include "game/states/CStateGame.hpp"
 #include "game/objects/ObjectKind.hpp"
@@ -63,11 +64,7 @@ using game::simulation::CLogic;
 
 #define g_noAmbientSound   GAME_VAR(int, 0x007B8BA0)
 
-#define FUN_004b02f0                 ((void (CC_THISCALL *)(void *))0x004B02F0)
-#define FUN_004aaa80_Selection_Update ((void (CC_THISCALL *)(void *))0x004AAA80)
-#define FUN_004ba360_Statistic       ((void (CC_THISCALL *)(void *))0x004BA360)
 #define FUN_004babc0                 ((void (CC_THISCALL *)(void *))0x004BABC0)
-#define FUN_004ca970_ViewCentre      ((void (CC_THISCALL *)(void *, int *x, int *y))0x004CA970)
 #define FUN_00401ad0                 ((void (CC_CDECL *)(int cell))0x00401AD0)
 
 #define LG_INT(off)  (*(int *)((char *)this + (off)))
@@ -258,7 +255,7 @@ void CLogic::UpdateAmbientSound()
         return;
     }
     int x, y;
-    FUN_004ca970_ViewCentre(reinterpret_cast<char * &>(game::states::game::CStateGame::Current()), &x, &y);
+    S4R_CursorCell4CA970(game::states::game::CStateGame::Current(), &x, &y); /* 0x4CA970 */
     unsigned size = (unsigned)game::map::Landscape::Get().Size();
     if (!((unsigned)x < size && (unsigned)y < size))
         return;
@@ -274,8 +271,8 @@ void CLogic::Update()
 {
     /* a player who has left the game loses the selection */
     if (!game::CPlayerManager::Info(::game::CPlayerManager::LocalPlayer()).active && game::CInputProcessor::Instance().selectedIds.first && (game::CInputProcessor::Instance().selectedIds.last - game::CInputProcessor::Instance().selectedIds.first) != 0)
-        FUN_004b02f0(&game::CInputProcessor::Instance());
-    FUN_004aaa80_Selection_Update(&game::CInputProcessor::Instance());
+        S4R_CInputProcessor_ClearSelectionIfAny(&game::CInputProcessor::Instance());
+    S4R_CInputProcessor_RunUpdatePump(&game::CInputProcessor::Instance());
     game::simulation::CMapObjectMgr::Current()->LogicUpdate();
 
     /* two callbacks and the statistics every 16 ticks (phase 14), the eco sectors in phase 15 */
@@ -288,7 +285,7 @@ void CLogic::Update()
         if (Callback2 cb = reinterpret_cast<Callback2>(const_cast<void *>(selectionRefreshFn)))
             cb(static_cast<unsigned>(reinterpret_cast<uintptr_t>(selectionRefreshRecord)), 1, selectionRefreshId);
         if (recordStatistics == 1)
-            FUN_004ba360_Statistic(&CStatistic::Instance());
+            S4R_PlayerStatSums4BA360(&CStatistic::Instance());
     } else if (phase == 0x0F) {
         game::ecosector::S4R_SectorTable_0x4a0920(&game::ecosector::CEcoSectorManager::Instance());
         game::ecosector::S4R_SectorTable_0x4a0940(&game::ecosector::CEcoSectorManager::Instance());
@@ -333,13 +330,13 @@ void CLogic::DtorBody()
 {
     *reinterpret_cast<const void **>(this) = (const void *)0x005D77C8;
     game::animals::CAnimalManager::Instance().ClearBlocks();
-    ((void (CC_THISCALL *)(void *))0x0040E100)(&game::simulation::CDecoObjects::Instance());
-    ((void (CC_THISCALL *)(void *))0x0041B1C0)(game::simulation::CPileManager::Instance());
+    S4R_CDecoObjects_ClearCells(&game::simulation::CDecoObjects::Instance());
+    S4R_CPileManager_ClearCreations(game::simulation::CPileManager::Instance());
     game::buildings::CBuildingLists::Instance().Clear(); /* 0x423EA0 */
     game::simulation::CSettlers::Instance().ClearGrids(); /* 0x454AF0 */
     ((void (CC_THISCALL *)(void *))0x0046BCD0)((void *)0x00731EF8);
-    ((void (CC_THISCALL *)(void *))0x0049FE50)(&game::ecosector::CEcoSectorManager::Instance());
-    ((void (CC_THISCALL *)(void *))0x004B8D20)(&game::statistics::CStatistic::Instance());
+    game::ecosector::CEcoSectorManager::Instance().Reset(); /* 0x49FE50 */
+    game::statistics::CStatistic::Instance().Reset(); /* 0x4B8D20 */
     GAME_VAR(FlyingEntityBuckets, 0x00732BC0).ClearBuckets(); /* 0x46EDE0 */
     void *a = *(void **)((char *)this + 0x20);
     if (a) {

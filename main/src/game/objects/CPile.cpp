@@ -14,6 +14,7 @@
 #include "game/map/TileRecord.hpp"
 #include "game/map/Landscape.hpp"
 #include "game/map/CellObjectList.hpp"
+#include "game/objects/MovingEntity.hpp"
 #include "s4.h"
 #include "game/objects/DrawRecord.hpp"
 #include "game/objects/CPile.hpp"
@@ -51,8 +52,7 @@ namespace game::simulation {
 /* 0x41BBF0 (thiscall, no arguments; ret 0): the sub-record at +0x5C (0x21 bytes zeroed): CTaskEntryList::Clear, called by the
    CTaskEntryList load. The sub-record's load 0x41BC40 and its add 0x41BAC0 are CTaskEntryList::Load and ::Add (subRecord). */
 /* 0x41B4D0 (cdecl, two arguments: the stream, the role type; ret 0): the pile role factory (kept original, the roles family) */
-/* 0x401C40 (cdecl, two arguments: the cell, the id; ret 0): the id of the object in the cell's word (map boundary, kept original) */
-#define CALL_SET_CELL_WORD(cell, id)        ((void (CC_CDECL *)(unsigned, int))0x00401C40)((cell), (id))
+/* 0x401C40 is CPile::SetCellWord (static, see the header): the id of the object in the cell's word */
 
 /* 0x419AD0 (thiscall, eleven arguments; ret 0x2C): the creation constructor (see CPile.hpp). The original's trace-less order
    is kept: the base, the record fields, the sub-object, the kind and position, the cell words, the statistics and the role's
@@ -95,7 +95,7 @@ CPile *CPile::Construct(int x, int y, uint8_t pileKindArg, int amount, uint8_t r
     unsigned cellIndex = (unsigned)(game::map::Landscape::Get().Size() * y + x);
     pos = game::map::MapPosition::Pack(x, y);
     unsigned cell = CellIndex();
-    CALL_SET_CELL_WORD(cell, id);
+    SetCellWord(cell, id);
     game::map::Landscape::Get().StepFlags()[cellIndex] = (uint8_t)(game::map::Landscape::Get().StepFlags()[cellIndex] | 7);
     game::map::Landscape::Get().CellFlags()[cellIndex] = (uint8_t)(game::map::Landscape::Get().CellFlags()[cellIndex] | 2);
     CountAmount(amount, 0);
@@ -637,7 +637,7 @@ game::simulation::DrawRecord *game::simulation::CPile::StepAndDraw()
    ecx = this + 0x5C). The role's slot 1 comes last. */
 void game::simulation::CPile::Dump(msvc6::OStream &os)
 {
-    ((void (CC_THISCALL *)(void *, void *))0x00470B10)(this, &os);
+    S4R_MovingEntity_WriteBase(reinterpret_cast<game::simulation::MovingEntity *>(this), &os); /* 0x470B10 */
     subRecord.Save(os);
     os << ' '; os << 1u; os << ' ';
     os << ' '; os << static_cast<int>(pileKind); os << ' ';

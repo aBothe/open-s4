@@ -6,6 +6,7 @@
  *   Selftest against the original code: `tools\test\priority_selftest.py`.
  */
 #include "msvc6.h"
+#include "CS4InvalidMapException.hpp"
 #include "game/ecosector/CGoodTransportPriority.hpp"
 #include "game/ecosector/TransportPriorityVars.hpp"
 
@@ -293,7 +294,7 @@ static msvc6::IStream &InStamp(msvc6::IStream &s, uint32_t *p)
 static __attribute__((noinline)) void ThrowPriorityVersionError()
 {
     unsigned char ex[0x100];
-    ((void (CC_THISCALL *)(void *))0x00404200)(ex);
+    S4R_CS4InvalidMapException_SetVtableOnlyReturnThis(reinterpret_cast<CS4InvalidMapException *>(ex));
     ((void (CC_CDECL *)(void *, const void *))0x005B0280)(ex, reinterpret_cast<const void *>(0x0060C650));
 }
 

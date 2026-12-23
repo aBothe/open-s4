@@ -39,7 +39,6 @@ using game::simulation::CObjectList;
 /* original functions still called */
 
 /* 0x458920 (thiscall, one argument: the stream; ret 4): ISettlerRole's dump (slot 1 of its vtable), not rebuilt */
-#define ORIG_458920(s, st) ((void (CC_THISCALL *)(void *, void *))0x00458920)(s, st)
 
 namespace game {
 namespace roles {
@@ -50,7 +49,7 @@ namespace settlers {
    the flags (operator delete 0x5AFEF6, cdecl). */
 CDoorRole *CDoorRole::ScalarDeleting(unsigned flags)
 {
-    ((void (CC_THISCALL *)(void *))0x00449A50)(this);
+    static_cast<game::roles::ISettlerRole *>(this)->SetVtableOnly(); /* 0x449A50 */
     if ((flags & 1) != 0)
         ((void (CC_CDECL *)(void *))0x005AFEF6)(this);
     return this;
@@ -59,7 +58,7 @@ CDoorRole *CDoorRole::ScalarDeleting(unsigned flags)
 /* 0x449A60 (thiscall, one argument: the stream; ret 4). The base dump runs first, then ' ', 1 (unsigned), ' '. */
 void CDoorRole::Dump(msvc6::OStream &stream)
 {
-    ORIG_458920(this, &stream);
+    game::roles::ISettlerRole::OriginalBaseDump(this, &stream);
     stream << ' ' << 1u << ' ';
 }
 

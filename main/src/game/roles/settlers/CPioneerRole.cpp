@@ -396,7 +396,7 @@ void game::roles::settlers::CPioneerRole::PrepareWalk(game::simulation::ObjectBa
 {
     word12 = settler->id;
     static_cast<game::simulation::MovingEntity *>(settler)->AddFlag(ObjectFlags::Selectable | ObjectFlags::Bit16 | ObjectFlags::Bit17);
-    ((void(CC_CDECL *)(void *))(uintptr_t)0x00526010)(settler);
+    reinterpret_cast<game::movement::CWalking *>(settler)->Reregister(); /* 0x526010 */
 }
 
 void CC_THISCALL S4R_CPioneerRole_PrepareWalk(game::roles::settlers::CPioneerRole *self, game::simulation::ObjectBase *settler)
@@ -414,7 +414,7 @@ void CC_THISCALL S4R_CPioneerRole_PrepareWalk(game::roles::settlers::CPioneerRol
 void game::roles::settlers::CPioneerRole::ReregisterAndPopQueue(game::simulation::ObjectBase *walker)
 {
     game::simulation::MovingEntity *const entity = static_cast<game::simulation::MovingEntity *>(walker);
-    ((void(CC_CDECL *)(void *))(uintptr_t)0x00526010)(walker);
+    reinterpret_cast<game::movement::CWalking *>(walker)->Reregister(); /* 0x526010 */
     if (queue.size != 0) {
         entity->word48 = 0xFFFFu;
         entity->taskList = &queue;

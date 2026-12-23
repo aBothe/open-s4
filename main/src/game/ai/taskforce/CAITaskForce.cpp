@@ -18,6 +18,8 @@
 #include "s4.h"
 #include "game/ai/taskforce/CAITaskForce.hpp"
 #include "game/ai/taskforce/CAITaskForceEx.hpp"
+#include "game/ai/taskforce/CAITaskForceSquad.hpp"
+#include "game/CPlayerManager.hpp"
 #include "game/ai/taskforce/CAITaskForceDerived.hpp"
 #include "game/ai/taskforce/CAINearbyCounts.hpp"
 #include "game/ai/AIObjectTable.hpp"
@@ -1309,8 +1311,8 @@ void StoreVTable(uint32_t object, uint32_t vtable) { *reinterpret_cast<uint32_t 
 /* the constructor 0x514690 (thiscall, four arguments, ret 0x10): returns eax */
 uint32_t ConstructTaskForce(uint32_t object, uint32_t a, uint32_t b, uint32_t c, uint32_t d)
 {
-    return ((uint32_t(CC_THISCALL *)(void *, uint32_t, uint32_t, uint32_t, uint32_t))0x00514690u)(
-        reinterpret_cast<void *>(uintptr_t(object)), a, b, c, d);
+    return static_cast<uint32_t>(reinterpret_cast<uintptr_t>(S4R_CAITaskForce_Construct(
+        reinterpret_cast<game::ai::taskforce::CAITaskForce *>(uintptr_t(object)), a, static_cast<int32_t>(b), static_cast<int32_t>(c), d)));
 }
 
 } /* namespace */
@@ -1323,7 +1325,7 @@ uint32_t game::ai::taskforce::CAITaskForce::CreateForPlayer(uint32_t player, uin
     if (static_cast<int32_t>(player) > 8 || static_cast<int32_t>(player) < 1) {
         return 0;
     }
-    const uint32_t race = ((uint32_t(CC_CDECL *)(uint32_t))0x00508F80u)(player);
+    const uint32_t race = static_cast<uint32_t>(S4R_CPlayerManager_Race(player));
     const uint32_t caseIndex = *reinterpret_cast<const uint32_t *>(uintptr_t(0x005F75C0u) + 4u * kind) - 1u;
     if (caseIndex > 7u) {
         return 0;
@@ -1343,8 +1345,8 @@ uint32_t game::ai::taskforce::CAITaskForce::CreateForPlayer(uint32_t player, uin
         if (object == 0) {
             return 0;
         }
-        return ((uint32_t(CC_THISCALL *)(void *, uint32_t, uint32_t, uint32_t))0x00516480u)(
-            reinterpret_cast<void *>(uintptr_t(object)), player, kind, 0u);
+        return static_cast<uint32_t>(reinterpret_cast<uintptr_t>(S4R_CAITaskForceSquad_Construct(
+            reinterpret_cast<game::ai::taskforce::CAITaskForceSquad *>(uintptr_t(object)), player, static_cast<int32_t>(kind), 0u)));
     case 2:
         return ((uint32_t(CC_CDECL *)(uint32_t, uint32_t, uint32_t, uint32_t))0x00516AE0u)(race, player, kind, 0u);
     case 3:

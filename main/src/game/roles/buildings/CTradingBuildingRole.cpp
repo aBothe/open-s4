@@ -1642,7 +1642,7 @@ void CTradingBuildingRole::PileIndexStep(uint32_t pileId, uint32_t oldGood, uint
     if (owner == nullptr || TradingKindOf(owner) != 8)
         owner = nullptr;
     /* 0x4202D0 (CBuilding::CellRecordHighWord, thiscall on the object; called with null as the original does) */
-    const uint32_t sector = ((uint32_t (CC_THISCALL *)(void *))0x004202D0)(owner);
+    const uint32_t sector = S4R_CBuilding_CellRecordHighWord(static_cast<game::simulation::CBuilding *>(owner));
     void *target = SectorObjectAt(sector);
     ((void (CC_THISCALL *)(void *, uint32_t, uint32_t, uint32_t))0x0049B010)(target, ownerId, pileId, oldGood);
     if (table180[newGood] != 0)

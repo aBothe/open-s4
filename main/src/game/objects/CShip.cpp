@@ -33,27 +33,21 @@ using game::tasks::CEntityTask;
 namespace game::simulation {
 
 /* the two flags of the step (bytes): either one runs the helper 0x470E50 (their names are not known) */
-/* the helpers of the step (thiscall, no arguments; not rebuilt) */
-#define SHIP_HELPER_470E50        0x00470E50u
-#define SHIP_HELPER_46A020        0x0046A020u
 /* the graphics object (the global CGfxManager) and the result buffer that the sprite is written to */
 #define SHIP_GFX_OBJECT           0x00A32A1Cu
 /* the globals that the step sets */
 /* the fields of the ship */
 #define SHIP_VSLOT_SPRITE         46            /* virtual slot of the speed branch (vtable +0xB8) */
 
-/* the base destructor (CVehicle, 0x469250; thiscall, ret 0; not rebuilt) */
-#define SHIP_BASE_DTOR_ADDR       0x00469250u
+/* the base destructor is CVehicle::DestroyBase (0x469250, S4R_CVehicle_DestroyBase) */
 /* the base load (CVehicle, 0x469300; thiscall, one argument: the stream, ret 4; not rebuilt) */
 #define SHIP_BASE_LOAD_ADDR       0x00469300u
 /* the ship's vtable (CShip) and the one int of the save at +0xA4 */
 #define SHIP_VTBL                 ((void *)0x005CA4E4)
-/* the base writer (CVehicle, 0x469610; thiscall, one argument: the stream; not rebuilt) */
-#define SHIP_BASE_WRITE_ADDR      0x00469610u
 
 CShip::~CShip()
 {
-    ((void (CC_THISCALL *)(void *))(uintptr_t)SHIP_BASE_DTOR_ADDR)(this);
+    S4R_CVehicle_DestroyBase(this); /* 0x469250 */
 }
 
 /* 0x467510: the load constructor (see CShip.hpp). The vtable is stored after the base load, as the original does. */
@@ -73,7 +67,7 @@ CShip *CShip::ConstructForLoad(msvc6::IStream &stream)
 /* 0x4675A0: the save side (see CShip.hpp). The base writer is called at its original address (a CVehicle function). */
 void CShip::Write(msvc6::OStream &stream)
 {
-    ((void (CC_THISCALL *)(void *, msvc6::OStream *))(uintptr_t)SHIP_BASE_WRITE_ADDR)(this, &stream);
+    S4R_CVehicle_Write(this, &stream); /* 0x469610 */
     /* each value is ' ' value ' ': two spaces between the 1 and the int, as the original writes them */
     stream << ' ' << 1u << ' ' << ' ' << static_cast<int>(timerA4) << ' ';
 }

@@ -292,8 +292,8 @@ public:
 
     /* 0x401D60 (cdecl, four arguments: x, y, type and player; ret 0; static): the spiral marking, called by ApproachSettler
        (0x432430) on its debug path. The count of
-       RangeOfType (only when above 0) runs the loop k = 0 .. count INCLUSIVE (count + 1 steps: the original's loop test is one
-       step late). Each step takes the offset pair at 0x66E6EC + 4k (dx, then dy at +1, signed bytes) and the cell (x + dx, y + dy),
+       RangeOfType (only when above 0) runs the loop k = 0 .. count INCLUSIVE (count is the last index:
+       3499, 3999 or 4999). Each step takes the offset pair at 0x66E6EC + 4k (dx, then dy at +1, signed bytes) and the cell (x + dx, y + dy),
        checked against the width 0x6829A8 with unsigned compares on both coordinates. The cell's word (the pointer 0x9A4124, one word
        per cell) selects the 20-byte record at 0x9040F8 + 20 * word; when the low nibble of its first dword equals the player, the
        flag byte at the pointer 0x681CF0 (index y * width + x) gets 0x80. The second out of RangeOfType is not used. */

@@ -28,6 +28,13 @@
 #include "game/ecosector/CEcoSector.hpp"
 #include "game/roles/buildings/CTradingBuildingRole.hpp"
 #include "game/roles/piles/CTradePileRole.hpp"
+#include "game/buildings/CBuildingLists.hpp"
+#include "game/info/CInfoExchangeInt.hpp"
+#include "game/objects/ObjectPairOwner.hpp"
+#include "game/simulation/CSettlers.hpp"
+#include "resources/CGfxManager.hpp"
+#include "resources/CSoundManager.hpp"
+#include "util/SUShortVector.hpp"
 #include "game/ViewPosition.hpp"
 #include "game/buildings/BuildingFootprint.hpp"
 #include "game/buildings/CBuildingLists.hpp"
@@ -210,7 +217,7 @@ bool CInputProcessor::SetRecordStatistics(const engine::CEvn_Event &event)
 {
     simulation::CLogic::Current()->recordStatistics = static_cast<int>(event.wParam) == 1 ? 1 : 0;
     /* 0x4BA360 (thiscall, no arguments) on the statistic object at 0x795938: FUN_004ba360_Statistic in CLogic.cpp */
-    ((void (CC_THISCALL *)(void *))0x004BA360)(&game::statistics::CStatistic::Instance());
+    S4R_PlayerStatSums4BA360(&game::statistics::CStatistic::Instance());
     return false;
 }
 
@@ -219,7 +226,7 @@ bool CInputProcessor::CallFirstSelectedObject(int)
 {
     ObjectBase *obj = CObjectList::Instance()[FirstSelectedId()];
     /* 0x41F960 (thiscall, no arguments, original): the boundary, called by its address */
-    ((void (CC_THISCALL *)(void *))0x0041F960)(obj);
+    S4R_CInfoExchangeInt_Event41F960(obj);
     return true;
 }
 
@@ -230,7 +237,7 @@ bool CInputProcessor::SetLogicCallback(const engine::CEvn_Event &event)
     const uint8_t *record = reinterpret_cast<const uint8_t *>(static_cast<uintptr_t>(event.lParam));
     if (record != nullptr && *reinterpret_cast<const int *>(record + 4) == 0x1C) {
         /* 0x426710 (cdecl, three arguments: the record, 0, the detail flag; original): the boundary */
-        ((void (CC_CDECL *)(const void *, int, int))0x00426710)(record, 0, infoDetailFlag);
+        S4R_LogicRecordCommand426710(const_cast<uint8_t *>(record), 0u, infoDetailFlag);
         SetPanelRefresh(reinterpret_cast<const void *>(0x00426710u), record, infoDetailFlag);
     }
     return false;
@@ -311,7 +318,7 @@ static void SetLogicRecordAt10(const void *fn, const void *info, unsigned word)
 /* 0x4ACCB0 (thiscall, unused; ret 4) */
 bool CInputProcessor::RegisterGroupInfo(int)
 {
-    ((void (CC_CDECL *)(const void *, int, int))0x00475090)(&game::info::CGroupSideBarInfo::Instance(), 0, 0);
+    S4R_CInputProcessor_ForwardFixed4749F0(static_cast<uint32_t>(reinterpret_cast<uintptr_t>(&game::info::CGroupSideBarInfo::Instance())), 0u, 0u);
     SetLogicRecordAt10(reinterpret_cast<const void *>(0x00475090u), &game::info::CGroupSideBarInfo::Instance(), 0);
     return false;
 }
@@ -320,7 +327,7 @@ bool CInputProcessor::RegisterGroupInfo(int)
 bool CInputProcessor::RegisterMagicSpellInfo(int)
 {
     orderArgument = -1;
-    ((void (CC_CDECL *)(const void *, int, int))0x004750B0)(&game::info::CMagicSpellSideBarInfo::Instance(), 0, 0);
+    S4R_CInputProcessor_ForwardFixed474B50(static_cast<uint32_t>(reinterpret_cast<uintptr_t>(&game::info::CMagicSpellSideBarInfo::Instance())), 0u, 0u);
     SetLogicRecordAt10(reinterpret_cast<const void *>(0x004750B0u), &game::info::CMagicSpellSideBarInfo::Instance(), 0);
     return false;
 }
@@ -379,7 +386,7 @@ bool CInputProcessor::RegisterStorageInfo(int)
 bool CInputProcessor::RegisterEyeCatcherInfo(int)
 {
     ClearIconMap();
-    ((void (CC_CDECL *)(const void *, int, int))0x00426990)(&game::info::CEyeCatcherBarInfo::Instance(), 0, 0);
+    S4R_LogicRecordCommand426990(&game::info::CEyeCatcherBarInfo::Instance(), 0u);
     /* 0x4ACFCF-0x4ACFDE: only the function and the record are written; the id is left as it is */
     simulation::CLogic *logic = simulation::CLogic::Current();
     logic->selectionRefreshFn = reinterpret_cast<const void *>(0x00426990u);
@@ -463,8 +470,7 @@ bool CInputProcessor::InternalErrorReturnFalse(const void *)
 bool CInputProcessor::CenterViewOnBuilding(const engine::CEvn_Event &event)
 {
     /* 0x426090 (thiscall on 0x6E4F80, two stack arguments: player, lParam; ret 8; original, boundary) */
-    const uint8_t *node = ((const uint8_t *(CC_THISCALL *)(void *, uint32_t, uint32_t))0x00426090)(
-        &game::buildings::CBuildingLists::Instance(), LocalPlayerIndex(), event.lParam);
+    const uint8_t *node = game::buildings::CBuildingLists::Instance().NextObject(static_cast<int>(LocalPlayerIndex()), static_cast<int>(event.lParam));
     if (node != nullptr) {
         engine::IEventEngine *events = engine::IEventEngine::Current();
         if (events != nullptr) {
@@ -548,7 +554,7 @@ static void CallForwarder59BB90(game::CInputProcessor *self, unsigned first, uns
     /* 0x59BB90 (stdcall, two arguments, ret 8) runs with ecx = the list at this+8: the original sets ecx = [this+8] before each call
        (0x4AE6EB, 0x4AC899); a call with a stale ecx appends into another object's list */
     void *list = self->stateMachine;
-    ((void (CC_THISCALL *)(void *, unsigned, unsigned))0x0059BB90u)(list, first, second);
+    S4R_ListForward(list, first, second);
 }
 
 /* 0x4AE540 (type 0x1394; thiscall, one stack argument, unused; ret 4) */
@@ -688,8 +694,7 @@ bool CInputProcessor::SendPlaceBuilding(const engine::CEvn_Event &event)
     const uint32_t low = position & 0xFFFFu;
     const uint32_t high = position >> 16; /* a logical shift */
     /* 0x427610 (thiscall on 0x6E4F80, five stack arguments; ret 0x14; original, boundary; the decision is positive when > 0) */
-    const int decision = ((int (CC_THISCALL *)(void *, uint32_t, uint32_t, uint32_t, uint32_t, uint32_t))0x00427610)(
-        &game::buildings::CBuildingLists::Instance(), low, high, LocalPlayerIndex(), modeArgument, 0u);
+    const int decision = game::buildings::CBuildingLists::Instance().FindSite427610(static_cast<int>(low), static_cast<int>(high), static_cast<int>(LocalPlayerIndex()), static_cast<int>(modeArgument), 0);
     if (decision > 0) {
         SendLogicToSession(0x13A1, modeArgument, position);
         NotifySelectionReset(0);
@@ -705,7 +710,7 @@ uint32_t CInputProcessor::FindOwnEcoSectorAtCursor()
     int32_t y = 0;
     void *stateGame = game::states::game::CStateGame::Current();
     /* 0x4CA970 (thiscall on the CStateGame object, two out pointers; ret 8; original, boundary) */
-    ((void (CC_THISCALL *)(void *, int32_t *, int32_t *))0x004CA970)(stateGame, &x, &y);
+    S4R_CursorCell4CA970(stateGame, &x, &y);
     const uint32_t width = MapSize();
     const uint32_t player = LocalPlayerIndex();
     const uintptr_t end = 0x0066E87Du;
@@ -890,13 +895,13 @@ bool CInputProcessor::SendOrder13AFAtCursor(const engine::CEvn_Event &event)
 /* 0x455720 (the settler table at 0x72C450; thiscall, two arguments: row a = player, column b = key; ret 8): one dword */
 static uint32_t SettlerTableLookup(uint32_t player, uint32_t key)
 {
-    return ((uint32_t (CC_THISCALL *)(void *, uint32_t, uint32_t))0x00455720u)(&game::simulation::CSettlers::Instance(), player, key);
+    return game::simulation::CSettlers::Instance().Lookup(player, key);
 }
 
 /* 0x4A9710 (cdecl, three arguments; boundary): the area value of the selection state */
 static uint32_t AreaValue4A9710(uint32_t one, uint32_t action, uint32_t table)
 {
-    return ((uint32_t (CC_CDECL *)(uint32_t, uint32_t, uint32_t))0x004A9710u)(one, action, table);
+    return S4R_CInputProcessor_InfoValue(one, action, table);
 }
 
 /* The keys that step the settler lookup of 0x4AD640 */
@@ -995,7 +1000,7 @@ bool CInputProcessor::ApplySelectionAction(const engine::CEvn_Event &event)
         int32_t col = 0;
         int32_t row = 0;
         /* 0x4CA970 (thiscall on the CStateGame object; two out pointers; ret 8; original, boundary) */
-        ((void (CC_THISCALL *)(void *, int32_t *, int32_t *))0x004CA970u)(stateGame, &col, &row);
+        S4R_CursorCell4CA970(stateGame, &col, &row);
         const uint32_t width = MapSize();
         bool changed = false;
         uint32_t sector = 0;
@@ -1073,7 +1078,7 @@ bool CInputProcessor::SendMoveOrder(engine::CEvn_Event &event)
         net->Send(&ev);
     }
     /* 0x4F3640 (thiscall on the object at 0xA32A20, one argument 0xA; ret 4; original, boundary) */
-    ((void (CC_THISCALL *)(void *, uint32_t))0x004F3640u)(resources::CSoundManager::Current(), 0xAu);
+    resources::CSoundManager::Current()->PlayGuiSound(0xAu);
     return true;
 }
 
@@ -1292,7 +1297,7 @@ void CInputProcessor::MarkWorkingAreaCells(uint32_t objectId)
                 const uint8_t markGuard = *reinterpret_cast<const uint8_t *>(0x00A340FEu);
                 if ((markGuard & 1u) == 0u) {
                     *reinterpret_cast<uint8_t *>(0x00A340FEu) = static_cast<uint8_t>(markGuard | 1u);
-                    ((void (CC_THISCALL *)(void *, uint32_t, uint32_t))0x004036E0u)(reinterpret_cast<void *>(0x00A34540u), 0x10u, 0u);
+                    GAME_VAR(util::BlockPool, 0x00A34540).Init(12u, 0x10, 0u);
                     ((int (CC_CDECL *)(void *))0x005B0204u)(reinterpret_cast<void *>(0x004036C0u));
                 }
                 util::TSparseMapU8::Node *node = static_cast<util::TSparseMapU8::Node *>(GAME_VAR(util::BlockPool, 0x00A34540).AllocBlock(12));
@@ -1420,7 +1425,7 @@ bool CInputProcessor::SendTradeDestination(const engine::CEvn_Event &event)
         void *role = static_cast<const simulation::CBuilding *>(firstBuilding)->role;
         const uint32_t buildingId = building->id;
         /* 0x43CB10 (boundary, not a CInputProcessor member; thiscall on the role, one argument: the id; ret 4) */
-        const bool paired = ((bool (CC_THISCALL *)(void *, uint32_t))0x0043CB10u)(role, buildingId);
+        const bool paired = S4R_ObjectPairOwnerCheck43CB10(role, buildingId);
         if (!paired) {
             continue;
         }
@@ -1456,7 +1461,7 @@ bool CInputProcessor::BeginBoxSelection(const engine::CEvn_Event &event)
     boxActive = 1;
     boxPlayer = LocalPlayerIndex();
     /* 0x4B0730 (FirstSelectedValue, called at its address): the object key of the first selected object */
-    const uint32_t key = ((uint32_t (CC_CDECL *)())0x004B0730u)();
+    const uint32_t key = FirstSelectedValue();
     if (drag && key != 0) {
         boxObjectKey = key;
         boxMode = 1;
@@ -1542,16 +1547,16 @@ bool CInputProcessor::SelectAtPosition(const engine::CEvn_Event &event)
     ClearIds();
     if (field0C == 0) {
         /* 0x4AED70 (boundary; thiscall, the x and y arguments; ret 8): a settler id at the position, 0 for none */
-        const uint32_t id = ((uint32_t (CC_THISCALL *)(void *, int32_t, int32_t))0x004AED70u)(this, x, y);
+        const uint32_t id = PickObjectIdAt(x, y);
         if (id != 0) {
             /* 0x4A97C0 (boundary; cdecl, one argument; ret 0) */
-            boxObjectKey = ((uint32_t (CC_CDECL *)(uint32_t))0x004A97C0u)(id);
+            boxObjectKey = ObjectValueOfId(static_cast<int32_t>(id));
             boxMode = 2;
             const ObjectBase *object = CObjectList::Instance()[id];
             BoxSector() = TileAt(MapSize() * static_cast<uint32_t>(object->pos.Y()) + static_cast<uint32_t>(object->pos.X())).Sector();
             BoxAllIterations() = event.wParam & 0x10u;
             /* 0x4AEFD0 (boundary; thiscall, the x and y arguments; ret 8) */
-            ((void (CC_THISCALL *)(void *, int32_t, int32_t))0x004AEFD0u)(this, x, y);
+            SelectSameKindAround(x, y);
         }
     }
     simulation::CLogic::Current()->ClearPanelRefresh();
@@ -1567,7 +1572,7 @@ bool CInputProcessor::SelectPickedObject(const engine::CEvn_Event &event)
     const int32_t y = at.Y();
     const bool drag = ((event.wParam >> 3) & 1u) != 0;
     /* 0x4AED70 (boundary; thiscall, the x and y arguments; ret 8): the object id at the position, 0 for none */
-    const int32_t id = static_cast<int32_t>(((uint32_t (CC_THISCALL *)(void *, int32_t, int32_t))0x004AED70u)(this, x, y));
+    const int32_t id = static_cast<int32_t>(PickObjectIdAt(x, y));
     ObjectBase *object = (id > 0) ? CObjectList::Instance()[id] : nullptr;
     if (object == nullptr) {
         if (drag) {
@@ -1592,9 +1597,9 @@ bool CInputProcessor::SelectPickedObject(const engine::CEvn_Event &event)
         uint32_t firstValue = 0;
         if (HasSelection()) {
             /* 0x4A9790 (boundary; cdecl, one object argument; ret 0) */
-            firstValue = ((uint32_t (CC_CDECL *)(const ObjectBase *))0x004A9790u)(CObjectList::Instance()[FirstSelectedId()]);
+            firstValue = ObjectValue(reinterpret_cast<const uint8_t *>(CObjectList::Instance()[FirstSelectedId()]));
         }
-        const uint32_t objectValue = ((uint32_t (CC_CDECL *)(const ObjectBase *))0x004A9790u)(object);
+        const uint32_t objectValue = ObjectValue(reinterpret_cast<const uint8_t *>(object));
         const bool same = firstValue != 0 && firstValue != 0x10000u && firstValue == objectValue;
         if (!same) {
             ClearIds();
@@ -1655,8 +1660,8 @@ bool CInputProcessor::SelectGroup(const engine::CEvn_Event &event)
     if (flag == 0) {
         ClearIds();
     } else {
-        const uint32_t a = ((uint32_t (CC_CDECL *)())0x004B0730u)();
-        const uint32_t b = ((uint32_t (CC_CDECL *)(uint32_t))0x004A97C0u)(ids[0]);
+        const uint32_t a = FirstSelectedValue();
+        const uint32_t b = ObjectValueOfId(static_cast<int32_t>(ids[0]));
         if (a != b) {
             ClearIds();
         }
@@ -1790,7 +1795,7 @@ bool CInputProcessor::SendStoreGroup(const engine::CEvn_Event &event)
 void CInputProcessor::FinishBoxSelection()
 {
     /* 0x4AEA30 (ApplyBoxSelection; thiscall, no arguments; ret 0) */
-    ((void (CC_THISCALL *)(void *))0x004AEA30u)(this);
+    ApplyBoxSelection();
     boxFinishPending = 0;
 }
 
@@ -1811,7 +1816,7 @@ void CInputProcessor::ApplyBoxSelection()
     if (boxObjectKey == 0) {
         for (int32_t i = 0; i < n; i++) {
             /* 0x4A97C0 (boundary; cdecl, one id argument; ret 0) */
-            const uint32_t v = ((uint32_t (CC_CDECL *)(uint32_t))0x004A97C0u)(ids[i]);
+            const uint32_t v = ObjectValueOfId(static_cast<int32_t>(ids[i]));
             if (static_cast<int32_t>(v & 0xFF0000u) > static_cast<int32_t>(boxObjectKey & 0xFF0000u)) {
                 boxObjectKey = v & 0xFFFF00u;
             }
@@ -1827,7 +1832,7 @@ void CInputProcessor::ApplyBoxSelection()
             }
             ObjectBase *object = CObjectList::Instance()[ids[i]];
             /* 0x4A9790 (boundary; cdecl, one object argument; ret 0) */
-            const uint32_t objKey = ((uint32_t (CC_CDECL *)(ObjectBase *))0x004A9790u)(object);
+            const uint32_t objKey = ObjectValue(reinterpret_cast<const uint8_t *>(object));
             if ((objKey & 0xFFFF00u) != (boxObjectKey & 0xFFFF00u)) {
                 continue;
             }
@@ -1871,11 +1876,11 @@ static uint8_t StateSub3(void *state)
 void CInputProcessor::RunUpdatePump()
 {
     if (boxFinishPending != 0) {
-        ((void (CC_THISCALL *)(void *))0x004AEA20u)(this);
+        FinishBoxSelection();
     } else if (boxActive != 0) {
-        ((void (CC_THISCALL *)(void *))0x004AEA30u)(this);
+        ApplyBoxSelection();
     }
-    ((void (CC_THISCALL *)(void *))0x004AF680u)(this);
+    UpdateSiteScan();
     void *state = game::states::game::CStateGame::Current();
     if (StateSub3(state) == 0) {
         return;
@@ -1884,7 +1889,7 @@ void CInputProcessor::RunUpdatePump()
         uint8_t out[0x20];
         state = game::states::game::CStateGame::Current();
         /* 0x4AABD0 (boundary; thiscall on the CStateGame object, one out pointer; ret 4) */
-        ((void (CC_THISCALL *)(void *, uint8_t *))0x004AABD0u)(state, out);
+        FetchEvent(state, out);
         engine::CEvn_Logic &event = *reinterpret_cast<engine::CEvn_Logic *>(out);
         uint32_t type = event.type;
         if (type >= 0x1389u && type <= 0x13BCu) {
@@ -1896,14 +1901,14 @@ void CInputProcessor::RunUpdatePump()
             if ((event.wParam & 0x14) != 0) {
                 type = 0x1AAu;
             }
-            ((uint32_t (CC_THISCALL *)(void *, uint32_t, uint8_t *))0x0059BAB0u)(stateMachine, type, out);
+            S4R_ListDispatch(stateMachine, type, static_cast<uint32_t>(reinterpret_cast<uintptr_t>(out)));
         } else if (type == 0x1DFu) {
             /* no call: only the vtable reset below */
         } else if (type == 0x1E8u) {
             ((void (CC_THISCALL *)(void *, uint32_t, uint32_t, uint32_t, uint8_t))0x0057C880u)(
                 game::net::CNetGame::Current(), 0x13BBu, event.wParam, event.lParam, event.player);
         } else {
-            ((uint32_t (CC_THISCALL *)(void *, uint32_t, uint8_t *))0x0059BAB0u)(stateMachine, type, out);
+            S4R_ListDispatch(stateMachine, type, static_cast<uint32_t>(reinterpret_cast<uintptr_t>(out)));
         }
         *reinterpret_cast<uint32_t *>(out) = *reinterpret_cast<const uint32_t *>(0x005C10A8u);
     } while (StateSub3(game::states::game::CStateGame::Current()) != 0);
@@ -1931,13 +1936,13 @@ static uint8_t *AllocSparseNode()
     if ((guard & 1u) == 0) {
         *reinterpret_cast<uint8_t *>(0x00A340FCu) = static_cast<uint8_t>(guard | 1u);
         /* 0x4036E0 (boundary; thiscall on the pool, perChunk 0x10, debug 0) */
-        ((void (CC_THISCALL *)(void *, uint32_t, uint32_t))0x004036E0u)(reinterpret_cast<void *>(0x00A34540u), 0x10u, 0u);
+        GAME_VAR(util::BlockPool, 0x00A34540).Init(12u, 0x10, 0u);
         ((void (CC_CDECL *)(void *))0x005B0204u)(reinterpret_cast<void *>(0x004036C0u));
     }
     uint32_t slot = *reinterpret_cast<const uint32_t *>(0x00A34550u);
     if (slot == 0) {
         /* 0x5888A0 (boundary; thiscall on the pool; refill) */
-        ((void (CC_THISCALL *)(void *))0x005888A0u)(reinterpret_cast<void *>(0x00A34540u));
+        GAME_VAR(util::BlockPool, 0x00A34540).Refill();
         slot = *reinterpret_cast<const uint32_t *>(0x00A34550u);
     }
     *reinterpret_cast<uint32_t *>(0x00A34550u) = *reinterpret_cast<const uint32_t *>(slot);
@@ -1987,7 +1992,7 @@ static void InsertIconNode(int32_t row, int32_t x, uint8_t value)
 bool CInputProcessor::ScanBuildingSites(uint32_t player, uint32_t pos, uint32_t flag)
 {
     uint32_t base = static_cast<uint32_t>(reinterpret_cast<uintptr_t>(this));
-    if (((uint8_t (CC_CDECL *)(uint32_t))0x004262C0u)(pos) != 0) {
+    if (RecordKindIsSeven(pos)) {
         base = 0x4Au;
     }
     const int32_t wLimit = static_cast<int32_t>(MapSize()) - 5;
@@ -2025,8 +2030,7 @@ bool CInputProcessor::ScanBuildingSites(uint32_t player, uint32_t pos, uint32_t 
                 x = (x + 16) & ~15;
             } else {
                 /* 0x427610 (boundary; thiscall on 0x6E4F80; x, row, player, pos, 0; ret 0x14) */
-                const int32_t count = ((int32_t (CC_THISCALL *)(void *, int32_t, int32_t, uint32_t, uint32_t, uint32_t))0x00427610u)(
-                    &game::buildings::CBuildingLists::Instance(), x, row, player, pos, 0u);
+                const int32_t count = game::buildings::CBuildingLists::Instance().FindSite427610(x, row, static_cast<int>(player), static_cast<int>(pos), 0);
                 if (count > 0) {
                     InsertIconNode(row, x, static_cast<uint8_t>(static_cast<uint32_t>(count) + static_cast<uint8_t>(base) - 1u));
                 } else {
@@ -2692,7 +2696,7 @@ void CInputProcessor::UpdateSiteCursor()
     const uint32_t type = modeArgument;
     /* 0x4262C0 (boundary; cdecl, one argument; ret 0; the record kind is seven) */
     uint32_t code = 0x0Au;
-    if (((uint8_t (CC_CDECL *)(uint32_t))0x004262C0u)(type) != 0) {
+    if (RecordKindIsSeven(type)) {
         code = 0x4Au;
     }
     void *const state = game::states::game::CStateGame::Current();
@@ -2719,8 +2723,7 @@ void CInputProcessor::UpdateSiteCursor()
             replacedIcon = 0;
         }
         /* the value of the new cell: the building count (0x427610, boundary) plus the code, or zero */
-        const int32_t count = ((int32_t (CC_THISCALL *)(void *, int32_t, int32_t, uint32_t, uint32_t, uint32_t))0x00427610u)(
-            &game::buildings::CBuildingLists::Instance(), curX, curY, player, type, 0u);
+        const int32_t count = game::buildings::CBuildingLists::Instance().FindSite427610(curX, curY, static_cast<int>(player), static_cast<int>(type), 0);
         uint8_t value = 0;
         if (count > 0) {
             value = static_cast<uint8_t>(static_cast<uint32_t>(count) + code - 1u);
@@ -2734,8 +2737,7 @@ void CInputProcessor::UpdateSiteCursor()
             if (static_cast<uint32_t>(nx) >= bound || static_cast<uint32_t>(ny) >= bound) {
                 continue;
             }
-            const int32_t n = ((int32_t (CC_THISCALL *)(void *, int32_t, int32_t, uint32_t, uint32_t, uint32_t))0x00427610u)(
-                &game::buildings::CBuildingLists::Instance(), nx, ny, player, type, 0u);
+            const int32_t n = game::buildings::CBuildingLists::Instance().FindSite427610(nx, ny, static_cast<int>(player), static_cast<int>(type), 0);
             if (n > 0) {
                 InsertIconNode(ny, nx, static_cast<uint8_t>(static_cast<uint32_t>(n) + code - 1u));
             } else {
@@ -2771,13 +2773,11 @@ void CInputProcessor::UpdateSiteCursor()
     if (type == 0x1Fu || type == 0x20u) {
         const uint32_t arg4 = (type == 0x1Fu) ? 0x3Au : 0x34u;
         /* 0x427DD0 (boundary; thiscall on 0x6E4F80; x, row, player, kind; ret 0x10) */
-        arg3 = static_cast<uint32_t>(((int32_t (CC_THISCALL *)(void *, int32_t, int32_t, uint32_t, uint32_t))0x00427DD0u)(
-            &game::buildings::CBuildingLists::Instance(), curX, curY, player, arg4));
+        arg3 = static_cast<uint32_t>(S4R_CallSiteKind427DD0(curX, curY, static_cast<int32_t>(player), static_cast<int32_t>(arg4)));
     }
     const uint32_t race = static_cast<uint32_t>(::game::CPlayerManager::Info(player).race);
     /* 0x586370 (thiscall on [0xA32A1C]; buffer, race, arg3, 1, 0; ret 0x14) */
-    ((void (CC_THISCALL *)(void *, void *, uint32_t, uint32_t, uint32_t, uint32_t))0x00586370u)(
-        resources::CGfxManager::Current(), reinterpret_cast<void *>(0x00794C2Cu), race, arg3, 1u, 0u);
+    S4R_GfxGetBuildingImage(resources::CGfxManager::Current(), reinterpret_cast<uintptr_t *>(0x00794C2Cu), static_cast<int>(race), arg3, 1u, nullptr);
     ((void (CC_STDCALL *)(void *, void *))IAT_PTR(0x005C11A0))(gfx, CursorMarker());
 }
 
@@ -2840,7 +2840,7 @@ void CInputProcessor::SelectSameKindAround(int32_t x, int32_t y)
             continue;
         }
         /* 0x4A9790 (boundary; cdecl, one argument; ret 0) */
-        const uint32_t value = ((uint32_t (CC_CDECL *)(void *))0x004A9790u)(obj);
+        const uint32_t value = ObjectValue(reinterpret_cast<const uint8_t *>(obj));
         if (value != boxObjectKey) {
             continue;
         }
@@ -2919,8 +2919,7 @@ uint32_t CInputProcessor::PickObjectIdAt(int32_t x, int32_t y)
     }
 
     /* 0x4AEBE0 (boundary; stdcall, the candidates out pointer, x and y; ret 0xC; the ecx argument is ignored) */
-    const uint32_t found = ((uint32_t (CC_STDCALL *)(void *, int32_t, int32_t))0x004AEBE0u)(
-        reinterpret_cast<void *>(&cand), x, y);
+    const uint32_t found = FindCandidateAt(reinterpret_cast<void *>(&cand), x, y);
     if (found != 0) {
         /* 0x434930 (boundary; thiscall on the candidates; begin, end; ret 8; a bare ret on disk) */
         ((void (CC_THISCALL *)(void *, uint32_t, uint32_t))0x00434930u)(reinterpret_cast<void *>(&cand),
@@ -3022,7 +3021,7 @@ uint32_t CInputProcessor::FindCandidateAt(void *candidatesPtr, int32_t x, int32_
         }
         int32_t rect[4] = {0, 0, 0, 0};
         /* 0x586860 (GfxGetImageRect; thiscall on [0xA32A1C]; out, kind, a, b; ret 0x10) */
-        ((void (CC_THISCALL *)(void *, int32_t *, uint32_t, uint32_t, uint32_t))0x00586860u)(
+        S4R_GfxGetImageRect(
             resources::CGfxManager::Current(), rect, static_cast<uint32_t>(obj->kind),
             static_cast<unsigned>(obj->Race()), gfxJob);
         const int32_t mapX = obj->pos.X();
@@ -3036,9 +3035,7 @@ uint32_t CInputProcessor::FindCandidateAt(void *candidatesPtr, int32_t x, int32_
             continue;
         }
         /* 0x41E3F0 (InsertN of the local vector; thiscall; end position, count 1, value pointer into out; ret 0xC) */
-        ((void (CC_THISCALL *)(void *, void *, uint32_t, const uint16_t *))0x0041E3F0u)(
-            static_cast<void *>(&local), static_cast<void *>(local.last), 1u,
-            out->first + i);
+        S4R_SUShortVector_InsertN(reinterpret_cast<util::SUShortVector *>(&local), local.last, 1u, out->first + i);
     }
     for (uint32_t j = 0; local.first != nullptr && j < static_cast<uint32_t>(local.last - local.first); ++j) {
         const uint16_t id = local.first[j];
@@ -3081,7 +3078,7 @@ uint32_t CInputProcessor::FirstSelectedValue()
         return 0u;
     }
     /* 0x4A9790 (boundary; cdecl, one argument; ret 0) */
-    return ((uint32_t (CC_CDECL *)(void *))0x004A9790u)(CObjectList::Instance()[self.FirstSelectedId()]);
+    return ObjectValue(reinterpret_cast<const uint8_t *>(CObjectList::Instance()[self.FirstSelectedId()]));
 }
 
 } // namespace game
@@ -3567,7 +3564,7 @@ uint32_t CInputProcessor::ObjectValue(const uint8_t *obj)
     const uint32_t word = object.type;
     const uint32_t flags = object.FlagClass();
     /* 0x4A9710 (boundary; cdecl; kind, word, flags; ret 0) */
-    return ((uint32_t (CC_CDECL *)(uint32_t, uint32_t, uint32_t))0x004A9710u)(kind, word, flags);
+    return S4R_CInputProcessor_InfoValue(kind, word, flags);
 }
 
 } // namespace game
@@ -3638,7 +3635,7 @@ uint32_t CC_THISCALL S4R_FlagOr1C24(uint8_t *self)
 uint32_t CC_STDCALL S4R_TableFlagOr1C24(uint32_t index)
 {
     uint32_t *const table = *reinterpret_cast<uint32_t *const *>(0x00794F24u);
-    return ((uint32_t (CC_THISCALL *)(uint32_t))0x004B2080u)(table[index]);
+    return S4R_FlagOr1C24(reinterpret_cast<uint8_t *>(static_cast<uintptr_t>(table[index])));
 }
 
 /* 0x4A9710 (value of an info triple; cdecl, three arguments (a1, a2, selector), ret 0; no globals, no calls).
@@ -4604,11 +4601,11 @@ uint32_t CC_STDCALL S4R_FindMatchedId4B0CF0(uint8_t *a1, uint8_t *a2, uint8_t *a
             uint8_t *const roleA = reinterpret_cast<uint8_t *>(objA->role);
             uint8_t *const roleB = reinterpret_cast<uint8_t *>(objB->role);
             /* 0x43DEE0: thiscall, one argument, ret 4 (int result) */
-            const int32_t r1 = ((int32_t (CC_THISCALL *)(uint8_t *, uint32_t))0x0043DEE0u)(roleA, iValue);
-            const int32_t r2 = ((int32_t (CC_THISCALL *)(uint8_t *, uint32_t))0x0043DEE0u)(roleB, oValue);
+            const int32_t r1 = S4R_SumMatchedSlots43DEE0(roleA, iValue);
+            const int32_t r2 = S4R_SumMatchedSlots43DEE0(roleB, oValue);
             /* 0x441CD0: thiscall, no arguments, ret 0 (int result) */
-            const int32_t n1 = ((int32_t (CC_THISCALL *)(uint8_t *))0x00441CD0u)(roleA);
-            const int32_t n2 = ((int32_t (CC_THISCALL *)(uint8_t *))0x00441CD0u)(roleB);
+            const int32_t n1 = S4R_CountZeroSlotEntries441CD0(roleA);
+            const int32_t n2 = S4R_CountZeroSlotEntries441CD0(roleB);
             if (r2 >= 0x10 && r1 >= r2) {
                 result = (n2 * 8 >= r2 && n1 * 8 >= r1) ? iKey : 0u;
                 deleteBlock(innerBegin);
@@ -4725,7 +4722,7 @@ namespace game {
 bool CInputProcessor::TileWindowStep(uint32_t player, uint32_t pos, uint32_t flag)
 {
     uint8_t base = 0x0Au;
-    if (((uint8_t (CC_CDECL *)(uint32_t))0x004262C0u)(pos) != 0) {
+    if (RecordKindIsSeven(pos)) {
         base = 0x4Au;
     }
     const int32_t limit = static_cast<int32_t>(MapSize()) - 5;
@@ -4794,8 +4791,7 @@ bool CInputProcessor::TileWindowStep(uint32_t player, uint32_t pos, uint32_t fla
             }
 
             /* 0x427610 (thiscall on 0x6E4F80; x, row, player, pos, 0; ret 0x14) */
-            const int32_t count = ((int32_t (CC_THISCALL *)(void *, int32_t, int32_t, uint32_t, uint32_t, uint32_t))0x00427610u)(
-                &game::buildings::CBuildingLists::Instance(), x, row, player, pos, 0u);
+            const int32_t count = game::buildings::CBuildingLists::Instance().FindSite427610(x, row, static_cast<int>(player), static_cast<int>(pos), 0);
             if (count <= 0) {
                 continue;
             }
@@ -4813,7 +4809,7 @@ bool CInputProcessor::TileWindowStep(uint32_t player, uint32_t pos, uint32_t fla
             const uint8_t guard = *reinterpret_cast<const uint8_t *>(0x00A340FCu);
             if ((guard & 1u) == 0u) {
                 *reinterpret_cast<uint8_t *>(0x00A340FCu) = static_cast<uint8_t>(guard | 1u);
-                ((void (CC_THISCALL *)(void *, uint32_t, uint32_t))0x004036E0u)(pool, 0x10u, 0u);
+                S4R_BlockPool_InitWrapper4036E0(static_cast<util::BlockPool *>(pool), 0x10u, 0u);
                 ((int (CC_CDECL *)(void *))0x005B0204u)(reinterpret_cast<void *>(0x004036C0u));
             }
             if (*reinterpret_cast<const uint32_t *>(0x00A34540u) < 0xCu) {
@@ -4826,7 +4822,7 @@ bool CInputProcessor::TileWindowStep(uint32_t player, uint32_t pos, uint32_t fla
             /* pop the free list (refill 0x5888A0 when empty); the debug variant 0x5888E0 (ecx = pool, one argument) replaces the node */
             uint8_t *fresh = *reinterpret_cast<uint8_t *const *>(0x00A34550u);
             if (fresh == nullptr) {
-                ((void (CC_THISCALL *)(void *))0x005888A0u)(pool);
+                S4R_BlockPool_Refill(static_cast<util::BlockPool *>(pool));
                 fresh = *reinterpret_cast<uint8_t *const *>(0x00A34550u);
             }
             *reinterpret_cast<uint8_t **>(0x00A34550u) = *reinterpret_cast<uint8_t *const *>(fresh);
@@ -4952,10 +4948,10 @@ uint32_t CC_STDCALL S4R_CallSiteKind427DD0(int32_t x, int32_t row, int32_t playe
     uint32_t r = 0u;
     *reinterpret_cast<uint32_t *>(0x006E4F7Cu) = 0u;
     if (kind == 0x3A) {
-        ((int32_t (CC_STDCALL *)(int32_t, int32_t, int32_t, int32_t, int32_t))0x00428440u)(x, row, player, 0x1F, 0);
+        S4R_SiteSearch428440(x, row, player, 0x1F, 0);
         r = *reinterpret_cast<const uint32_t *>(0x006E4F7Cu);
     } else if (kind == 0x34) {
-        ((int32_t (CC_STDCALL *)(int32_t, int32_t, int32_t, int32_t, int32_t))0x00428440u)(x, row, player, 0x20, 0);
+        S4R_SiteSearch428440(x, row, player, 0x20, 0);
         r = *reinterpret_cast<const uint32_t *>(0x006E4F7Cu);
     }
     S4R_NO_TAIL_JUMP(); /* no tail jump: the thunk must end in its own ret 0x10 (checkrets) */
@@ -5251,8 +5247,7 @@ namespace {
 
 uint32_t CallLogicHelper4261D0(uint32_t player, uint32_t kind, uint32_t mode)
 {
-    return ((uint32_t(CC_THISCALL *)(void *, uint32_t, uint32_t, uint32_t))0x004261D0u)(
-        &game::buildings::CBuildingLists::Instance(), player, kind, mode);
+    return static_cast<uint32_t>(game::buildings::CBuildingLists::Instance().CountOf(static_cast<int>(player), static_cast<int>(kind), static_cast<int>(mode)));
 }
 
 uint32_t &DwordAtLogicRecord(uint8_t *base, uint32_t offset) { return *reinterpret_cast<uint32_t *>(base + offset); }
@@ -5268,7 +5263,7 @@ uint32_t CC_CDECL S4R_LogicRecordCommand426710(void *recordPtr, uint32_t eventFl
     record[0x09] = selectByte;
     int32_t index = -1;
     if (selectByte != 0) {
-        index = static_cast<int32_t>(((uint32_t(CC_CDECL *)(void))0x004A1D00u)());
+        index = static_cast<int32_t>(S4R_CursorIndex4A1D00());
     }
 
     for (uint32_t i = 0; i < 10; ++i) {
@@ -5449,7 +5444,7 @@ uint32_t CC_CDECL S4R_CursorIndex4A1D00(void)
     uint32_t x = 0;
     uint32_t y = 0;
     const uintptr_t self = reinterpret_cast<uintptr_t>(game::states::game::CStateGame::Current());
-    ((void(CC_THISCALL *)(void *, uint32_t *, uint32_t *))0x004CA970u)(reinterpret_cast<void *>(self), &x, &y);
+    S4R_CursorCell4CA970(reinterpret_cast<void *>(self), reinterpret_cast<int32_t *>(&x), reinterpret_cast<int32_t *>(&y));
     const uint32_t width = static_cast<uint32_t>(game::map::Landscape::Get().Size());
     if (!(x < width && y < width)) {
         S4R_NO_TAIL_JUMP();

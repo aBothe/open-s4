@@ -267,7 +267,7 @@ void game::roles::buildings::CBarrackRole::Slot6(game::simulation::ObjectBase *o
         const int32_t width = GAME_VAR(int32_t, 0x006829A8);
         const uint16_t cellWord = GAME_VAR(uint16_t *, 0x006829A4)[y * width + x];
         if (cellWord != 0)
-            ((uint32_t(CC_CDECL *)(uint32_t))0x00402DB0)(cellWord);                /* the result is not used */
+            game::simulation::CPile::IdIfPile(cellWord);                            /* the result is not used */
         InsertOneWord(reinterpret_cast<uint8_t *>(this) + 0x180, idsEnd, static_cast<int>(pile));
     }
     if (obj->HasFlag(game::simulation::ObjectFlags::Selected))

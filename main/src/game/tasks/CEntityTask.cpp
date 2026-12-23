@@ -11,6 +11,7 @@
 #include "msvc6.h"
 #include "game/persistence/CPersistence.hpp"
 #include "game/tasks/CEntityTask.hpp"
+#include "game/objects/ObjectBase.hpp"
 
 #define VTBL_ENTITYTASK ((const void *)0x005C3018)
 
@@ -37,15 +38,13 @@ void CC_CDECL S4R_CEntityTask_Copy(void *dst, const void *src)
     d->vtbl = const_cast<void *>(VTBL_ENTITYTASK);
 }
 
-/* 0x408740 (thiscall, one stack argument: the stream): the base record of the task, written first; not rebuilt */
-#define CENTITYTASK_BASE_WRITE_ADDR 0x00408740u
 
 /* 0x472E00 (thiscall, ret 4): the base record (0x408740), then ' ' 1 ' ', then the fields, each as ' ' value ' ':
    type, entity, dir, duration, frames, trigger (ints; dir, duration and frames are signed bytes), x and y (signed
    shorts), gfxJob, word10, word12 (uint16), visible and forward (the bool overload, the low byte of the value). */
 void game::tasks::CEntityTask::Write(msvc6::OStream &stream)
 {
-    ((void (CC_THISCALL *)(void *, msvc6::OStream *))(uintptr_t)CENTITYTASK_BASE_WRITE_ADDR)(this, &stream);
+    S4R_ObjectBase_WriteStamp(reinterpret_cast<game::simulation::ObjectBase *>(this), &stream); /* 0x408740: the base record */
 
     stream << ' ' << 1u << ' ';
     stream << ' ' << static_cast<int>(type) << ' ';

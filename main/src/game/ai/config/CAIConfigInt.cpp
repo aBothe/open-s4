@@ -20,8 +20,8 @@ using game::ai::config::CAIConfigInt;
  * gets the section "AI" (0x628DAC), the key, 1 and 1; then the vtable 0x5C5A14 is stored and the default goes to +8 */
 CAIConfigInt *CAIConfigInt::Construct(const char *key, int32_t value)
 {
-    ((void(CC_THISCALL *)(void *, const char *, const char *, int, int))0x00599320)(
-        this, reinterpret_cast<const char *>(0x00628DAC), key, 1, 1);
+    S4R_ConfigVarBase_ctor(reinterpret_cast<::config::CConfigVar *>(this),
+        reinterpret_cast<const char *>(0x00628DAC), key, 1, 1);
     this->m_vptr = reinterpret_cast<const void *>(0x005C5A14);
     this->m_value = value;
     return this;
@@ -62,7 +62,7 @@ void CC_THISCALL S4R_CAIConfigInt_SetValue(CAIConfigInt *self, int32_t value)
  * runs, then the object is deleted when flags bit 0 is set (test byte [esp+8], 1; call 0x5AFEF6). Returns the object. */
 CAIConfigInt *CC_THISCALL S4R_CAIConfigInt_DeletingDestructor(CAIConfigInt *self, int32_t flags)
 {
-    reinterpret_cast<config::CConfigVar *>(self)->DtorBody();
+    reinterpret_cast<::config::CConfigVar *>(self)->DtorBody();
     if (flags & 1)
         operator delete(self);
     return self;

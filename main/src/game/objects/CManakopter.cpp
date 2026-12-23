@@ -8,6 +8,7 @@
 #include "s4.h"
 #include "game/objects/IFlyingEntity.hpp"
 #include "game/objects/CManakopter.hpp"
+#include "game/movement/CWalking.hpp"
 #include "game/objects/IFlyingEntity.hpp"
 #include "game/objects/ObjectIdList.hpp"
 #include "msvc6_stream.h"
@@ -333,7 +334,7 @@ void CManakopter::Slot25()
     const uint32_t packed = (static_cast<uint32_t>(y) << 16) + static_cast<uint32_t>(x);
     const uint32_t oldPos = static_cast<uint32_t>(static_cast<int>(pos));
     pos = game::map::MapPosition(static_cast<int>(packed));
-    ((void (CC_CDECL *)(void *, uint32_t))0x00526060u)(this, oldPos);
+    S4R_CWalking_UpdateRegistration(reinterpret_cast<game::movement::CWalking *>(this), static_cast<int>(oldPos)); /* 0x526060 */
 
     const int32_t targetX = static_cast<int32_t>(cellX4C);
     const int32_t targetY = static_cast<int32_t>(cellY4E);

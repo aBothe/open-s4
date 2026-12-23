@@ -18,6 +18,7 @@
 #include "s4.h"
 #include "game/ai/sectors/CAIDarkTribeSectorAI.hpp"
 #include "game/ai/AIConstants.hpp"
+#include "game/ai/CAIMain.hpp"
 #include "game/ai/agents/CAIAgent.hpp"
 #include "game/ai/darktribe/CAIAgentDarkTribeRecruitment.hpp"
 #include "game/buildings/CBuildingLists.hpp"
@@ -96,16 +97,16 @@ uint32_t CAIAgentDarkTribeRecruitment::Tick(uint32_t arg1, uint32_t arg2)
     (void)arg2;
     game::ai::sectors::CAIDarkTribeSectorAI *owner = this->owner;
     uint32_t p = owner->PlayerIndex();
-    uint32_t count = FUN_00509690_Count(p);
+    uint32_t count = static_cast<uint32_t>(S4R_CAIMain_PlayerStatValueA(static_cast<int32_t>(p)));
     if (count < AI_RECRUIT_PLAYER_MIN)
         return 1;
     uint32_t flags = AIPlayerSlotFlags(p);
     uint8_t *record = AIPlayerRecord(p);
-    uint32_t c1d = FUN_00508EE0_Count(p, 0x1D);
-    uint32_t c20 = FUN_00508EE0_Count(p, 0x20);
-    uint32_t c34 = FUN_00508EE0_Count(p, 0x34);
-    uint32_t c36 = FUN_00508EE0_Count(p, 0x36);
-    FUN_00508EE0_Count(p, 0x37);            /* the original's call, its result is not used */
+    uint32_t c1d = S4R_CAIMain_PlayerKindCount(p, 0x1D);
+    uint32_t c20 = S4R_CAIMain_PlayerKindCount(p, 0x20);
+    uint32_t c34 = S4R_CAIMain_PlayerKindCount(p, 0x34);
+    uint32_t c36 = S4R_CAIMain_PlayerKindCount(p, 0x36);
+    S4R_CAIMain_PlayerKindCount(p, 0x37);            /* the original's call, its result is not used */
     S4R_CBuildingLists_CountFor(p, 0x31, 2);         /* the original's call, its result is not used */
     int32_t S = static_cast<int32_t>(c20 + c1d);
 
@@ -140,8 +141,8 @@ uint32_t CAIAgentDarkTribeRecruitment::Tick(uint32_t arg1, uint32_t arg2)
     }
 
     uint32_t X = owner->key0F4;
-    FUN_00509730_Set4(p, X, 0x34, static_cast<uint32_t>(Ra));
-    FUN_00509730_Set4(p, X, 0x36, static_cast<uint32_t>(Rb));
+    S4R_CAIMain_SendKindValue(p, X, 0x34, static_cast<uint32_t>(Ra));
+    S4R_CAIMain_SendKindValue(p, X, 0x36, static_cast<uint32_t>(Rb));
 
     /* the record's P+0x14 bounds the tail (signed compare, the original's jge) */
     int32_t bound = *reinterpret_cast<int32_t *>(record + 0x14);
@@ -151,8 +152,8 @@ uint32_t CAIAgentDarkTribeRecruitment::Tick(uint32_t arg1, uint32_t arg2)
         v += 4;
         u += (W * 4 + 0x80) >> 8;
     }
-    FUN_00509730_Set4(p, X, 0x1D, static_cast<uint32_t>(v));
-    FUN_00509730_Set4(p, X, 0x20, static_cast<uint32_t>(u));
+    S4R_CAIMain_SendKindValue(p, X, 0x1D, static_cast<uint32_t>(v));
+    S4R_CAIMain_SendKindValue(p, X, 0x20, static_cast<uint32_t>(u));
     return 0;
 }
 

@@ -16,6 +16,8 @@
 #include "s4.h"
 #include "game/objects/DrawRecord.hpp"
 #include "game/objects/CBuilding.hpp"
+#include "game/objects/MovingEntity.hpp"
+#include "game/ecosector/CEcoSector.hpp"
 #include "game/objects/ObjectIdList.hpp"
 #include "game/simulation/ObjectIdList.hpp"
 #include "game/buildings/CBuildingLists.hpp"
@@ -39,6 +41,7 @@
 #include "game/script/CGameScriptManager.hpp"
 #include "game/map/Landscape.hpp"
 #include "game/map/CellKind.hpp"
+#include "CInputProcessor.hpp"
 
 using game::BuildingKind;
 
@@ -61,14 +64,10 @@ namespace game::simulation {
 #define CALL_LIST_INIT(list, ref)         ((void (CC_THISCALL *)(void *, const void *))0x004204B0)((list), (ref))
 /* 0x420500 (thiscall, two arguments: the out pointer, the node; ret 8): erases one node of the list (the next pointer goes to out) */
 #define CALL_LIST_ERASE(list, out, node)  ((void (CC_THISCALL *)(void *, void **, void *))0x00420500)((list), (out), (node))
-/* 0x426310 (cdecl, one argument: the building type; ret 0): a test of the building type (meaning not known); 0x426340 is
+/* 0x426310 is CBuilding::IsTypeGroupA and 0x4262E0 is CBuilding::StateTest (static members, see the header); 0x426340 is
    CBuilding::IsTypeGroupB */
-#define CALL_TYPE_TEST_A(type)            ((bool (CC_CDECL *)(unsigned))0x00426310)((type))
-/* 0x4262E0 (cdecl, one argument: the state; ret 0): a test of the state word, which adds 0xC to the flags */
-#define CALL_STATE_TEST(state)            ((bool (CC_CDECL *)(unsigned))0x004262E0)((state))
-/* 0x526010 (cdecl, one argument: this; ret 0): the registration after the footprint (kept original) */
-/* 0x41F880 (thiscall, no arguments; ret 0): the step after the role is set on a load (kept original) */
-#define CALL_AFTER_LOAD(self)             ((void (CC_THISCALL *)(void *))0x0041F880)((self))
+/* 0x526010 is CWalking::Reregister (S4R_CWalking_Reregister) */
+/* 0x41F880 is CBuilding::AfterLoadStep (S4R_CBuilding_AfterLoadStep) */
 /* 0x425A40 (cdecl, two arguments: the stream, the building type; ret 0): the building role factory (type -> role object, or NULL) */
 #define CALL_ROLE_FACTORY(stream, type)   ((game::roles::IBuildingRole *(CC_CDECL *)(void *, unsigned))0x00425A40)((stream), (type))
 
@@ -131,14 +130,14 @@ CBuilding *CBuilding::Construct(int x, int y, int type, int player, uint8_t role
 
     /* the state word (+0x0C): 0x20 or 0x1F for the two type tests, else the type itself */
     unsigned state = (unsigned)type;
-    if (CALL_TYPE_TEST_A(type))
+    if (CBuilding::IsTypeGroupA(type))
         state = 0x20;
     else if (IsTypeGroupB(static_cast<unsigned>(type)))
         state = 0x1F;
     this->type = (uint16_t)state;
     kind = ObjectKind::Building;
     this->AddFlag(ObjectFlags::Visible | ObjectFlags::Bit12);
-    if (CALL_STATE_TEST(state))
+    if (CBuilding::StateTest(state))
         this->AddFlag(ClassValue(0xCu));
 
     reinterpret_cast<game::movement::CWalking *>(this)->Reregister();
@@ -185,7 +184,7 @@ CBuilding *CBuilding::ConstructForLoad(msvc6::IStream &stream)
         roleOwned = haveRole ? 1 : 0;
     }
     role = newRole;
-    CALL_AFTER_LOAD(this);
+    AfterLoadStep();
     return this;
 }
 
@@ -347,15 +346,15 @@ void CBuilding::RemoveFromMap(uint8_t value)
         *table = ((*table - kK) | 1u) + kK;
     } else {
         /* the cell entry of a kind-8 building is cleared */
-        const uint32_t cell = ((uint32_t(CC_THISCALL *)(void *))0x00472930u)(this);
+        const uint32_t cell = CellIndex();
         const uint16_t *grid = game::map::Landscape::Get().CellWords();
         const uint32_t id = grid[cell];
-        if (static_cast<int32_t>(id) > 0 && ((uint32_t(CC_CDECL *)(uint32_t))0x00402D90u)(id) != 0u) {
-            const uint32_t again = ((uint32_t(CC_THISCALL *)(void *))0x00472930u)(this);
+        if (static_cast<int32_t>(id) > 0 && CObjectList::KindEightIdOrZero(id) != 0u) {
+            const uint32_t again = CellIndex();
             uint16_t *writable = game::map::Landscape::Get().CellWords();
             writable[again] = 0;
         }
-        ((void(CC_THISCALL *)(void *))0x0041FE40u)(this);
+        FootprintWalk();
 
         /* the tiling object's slot 4 with the removal state: the kind selects the constants */
         uint32_t first  = 0x4Du;
@@ -377,11 +376,11 @@ void CBuilding::RemoveFromMap(uint8_t value)
     /* the role's slot 25 with this object, then the map cell word (kinds other than 3) */
     ((void(CC_THISCALL *)(void *, void *))VSlot41FBA0(role, 25))(role, this);
     if (Race() != game::RaceKind::DarkTribe) {
-        const uint32_t cell = ((uint32_t(CC_THISCALL *)(void *))0x00420290u)(this);
+        const uint32_t cell = static_cast<uint32_t>(CellOfPoint4C());
         const uint16_t w = game::map::Landscape::Get().TileIds()[cell];
         const uint32_t h = game::map::TileRecord::At(w).EcoSector();
         void *owner = game::ecosector::CEcoSectorManager::Instance().slots[h];
-        ((void(CC_THISCALL *)(void *, uint32_t))0x0049C8A0u)(owner, static_cast<uint32_t>(id));
+        static_cast<game::ecosector::CEcoSector *>(owner)->CleanUpBuildingNeed(static_cast<uint32_t>(id));
     }
 
     /* the message for the active player's hall kind */
@@ -391,8 +390,7 @@ void CBuilding::RemoveFromMap(uint8_t value)
 
     byte25 = value;
     if (!eventPath) {
-        ((void(CC_THISCALL *)(void *, uint32_t, uint32_t))0x00476070u)(
-            game::simulation::CMapObjectMgr::Current(), static_cast<uint32_t>(id), 0u);
+        game::simulation::CMapObjectMgr::Current()->Kill(static_cast<uint32_t>(id), 0);
     }
     ((void(CC_THISCALL *)(void *))VSlot41FBA0(role, 11))(role);
     byte25 = 0;
@@ -559,7 +557,7 @@ void CBuilding::FootprintWalk()
     S4R_FootprintBlockInit420250(b1);
     for (;;) {
         if (b1[3] == 0u) {
-            const uint32_t count = reinterpret_cast<uint32_t(CC_THISCALL *)(void *)>(0x00420470u)(reinterpret_cast<void *>(static_cast<uintptr_t>(b1[0])));
+            const uint32_t count = S4R_VectorCount420470(reinterpret_cast<void *>(static_cast<uintptr_t>(b1[0])));
             if (b1[4] >= count) break;
             b1[6] += 1u;
             b1[5] = b1[1];
@@ -772,8 +770,8 @@ void CC_THISCALL S4R_CBuilding_PostEvent(game::simulation::CBuilding *self, cons
    which has no destructor of its own in the rebuilt code, so the rebuilt function keeps no frame. The name is a guess. */
 void game::simulation::CBuilding::RemoveFromWorld()
 {
-    /* CWalking::UnregisterIfListed (0x526040, cdecl, one argument: the object; still called by address here) */
-    ((void (CC_CDECL *)(void *))0x00526040)(this);
+    /* CWalking::UnregisterIfListed (0x526040, cdecl, one argument: the object) */
+    S4R_CWalking_UnregisterIfListed(reinterpret_cast<game::movement::CWalking *>(this));
 
     /* the cell's building word is cleared when bit 24 of the flags (field14) is set */
     if (this->HasFlag(ObjectFlags::Bit24))
@@ -805,8 +803,8 @@ void game::simulation::CBuilding::RemoveFromWorld()
     }
 
     /* the object manager (0xA32A2C) unregisters the logic update: the slot is the manager's answer (managerAnswer), the id the word +8 */
-    void *const manager = game::simulation::CMapObjectMgr::Current();
-    ((void (CC_THISCALL *)(void *, int, int))0x00476940)(manager, managerAnswer, static_cast<int>(id));
+    game::simulation::CMapObjectMgr *const manager = game::simulation::CMapObjectMgr::Current();
+    manager->UnregisterFromLogicUpdate(managerAnswer, static_cast<int>(id));
 
     /* the id leaves the count of its role (0x424A40 on the table at 0x6E4F80, one argument: the id word) */
     game::buildings::CBuildingLists::Instance().Remove(static_cast<uint32_t>(id));
@@ -850,7 +848,7 @@ void game::simulation::CBuilding::SubHealthByRole(int32_t damage)
     if ((static_cast<uint32_t>(serial) & 0x20000000u) != 0)
         return;
     reinterpret_cast<void(CC_THISCALL *)(void *, void *)>(roleVtbl[29])(roleObject, this);
-    reinterpret_cast<void(CC_THISCALL *)(void *, int32_t)>(0x0041FBA0)(this, 0);
+    RemoveFromMap(0);
 }
 
 /* 0x420390 (thiscall, two arguments: the value, the object; ret 8; virtual slot 30): the list walk ObjectIdList::NotifyWhere (0x47A270,
@@ -863,8 +861,8 @@ void game::simulation::CBuilding::NotifyListWhere(int32_t value, void *object)
 /* 0x41F270 (thiscall, no arguments; ret 0; virtual slot 3): see the header. The name is a guess. */
 void game::simulation::CBuilding::Refresh()
 {
-    reinterpret_cast<void(CC_THISCALL *)(void *)>(0x00472840)(this);
-    reinterpret_cast<void(CC_CDECL *)(void *)>(0x00526010)(this);
+    ClearFlagBits9And10();
+    reinterpret_cast<game::movement::CWalking *>(this)->Reregister();
     void *const roleObject = role;
     void **const roleVtbl = *reinterpret_cast<void ***>(roleObject);
     reinterpret_cast<void(CC_THISCALL *)(void *, void *)>(roleVtbl[7])(roleObject, this);
@@ -887,7 +885,7 @@ void game::simulation::CBuilding::RecordOnScreenValue()
     else if (mode == 2)
         mask = 0x00FFFFFFu;
 
-    const uint32_t colour = ((uint32_t(CC_CDECL *)(void *))0x004A9790)((void *)this);
+    const uint32_t colour = game::CInputProcessor::ObjectValue(reinterpret_cast<const uint8_t *>(this));
     const uint32_t saved = *reinterpret_cast<const uint32_t *>(0x00794BE4);
     const ObjectFlags flags14 = this->flags;
     if (!Any(flags14 & ObjectFlags::Selectable) && kind != ObjectKind::Building)
@@ -977,7 +975,7 @@ void game::simulation::CBuilding::PostEvent(const game::tasks::CEntityEvent *eve
     }
 
     if (this->HasNoFlag(ObjectFlags::OnUpdateList))
-        ((void (CC_THISCALL *)(void *, int))0x00470C70)(this, 1);
+        RegisterForLogicUpdate(1);
 
     /* push_back at the end: the insertion point is always the end, so the shift and tail copies of the original are empty */
     if (events.end - events.last >= 1)
@@ -1029,7 +1027,7 @@ game::simulation::DrawRecord *game::simulation::CBuilding::StepAndDraw()
 /* 0x41F160 (thiscall, one argument: the stream; ret 4; virtual slot 1): see the header. */
 void game::simulation::CBuilding::Save(msvc6::OStream &stream)
 {
-    reinterpret_cast<void(CC_THISCALL *)(void *, void *)>(0x00470B10)(this, &stream);
+    S4R_MovingEntity_WriteBase(reinterpret_cast<game::simulation::MovingEntity *>(this), &stream);
     WriteObjectIds(&objects, stream);
     stream << ' ' << 1u << ' ';
     stream << ' ' << point48 << ' ';

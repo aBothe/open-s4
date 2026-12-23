@@ -99,13 +99,12 @@ CSlaveRole &CSlaveRole::Load(msvc6::IStream &stream)
 }
 
 /* the base dump 0x458920 (thiscall, one argument: the stream; ret 4), called as it is (not hooked) */
-#define ORIG_458920  ((void (CC_THISCALL *)(void *, void *))0x00458920)
 
 /* 0x45A390 (thiscall, one argument: the stream; ret 4): slot 1, the debug dump. The original writes " 1 " (the version),
    then the three fields +0x2C, +0x30 and +0x34 as ints, each followed by a space. */
 void CSlaveRole::Dump(msvc6::OStream &stream)
 {
-    ORIG_458920(this, &stream);
+    game::roles::ISettlerRole::OriginalBaseDump(this, &stream);
     msvc6::OStream &s = stream;
     s << (char)(' ') << (unsigned)(1) << (char)(' ');
     s << (char)(' ') << (int)(Dword2C()) << (char)(' ');

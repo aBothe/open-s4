@@ -232,6 +232,10 @@ public:
        vptr 0x5C67A8 at +0x00 and nothing else; the destructor bodies of the derived roles (CBuilderRole, CDiggerRole,
        CDonkeyRole) call them. */
     void SetVtableOnly();
+
+    /* 0x458920 (thiscall, one argument: the stream; ret 4; not rebuilt): the base dump of ISettlerRole, called by address by the
+       derived roles' dumps. The first argument is the role (void * so that the callers pass their this unchanged). */
+    static void OriginalBaseDump(void *self, void *stream);
 };
 
 static_assert(offsetof(ISettlerRole, vtable) == 0x00, "vtable");

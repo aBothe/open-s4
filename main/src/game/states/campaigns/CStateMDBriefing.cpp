@@ -318,7 +318,7 @@ static void StartMissionMap(int campaign, int mission)
     gs = reinterpret_cast<char *>(::game::CGameSettings::Current());
     *(int *)(gs + 0x58) = *(int *)(gs + 0x300);
     char *net           = (char *)::game::net::CNetGame::Current();
-    ::game::CGameSettings::Current()->m_address[0] = net[0xC] ? FUN_0057b320_GetLocalAddress(*(void **)(net + 8)) : 0x0100007F;
+    ::game::CGameSettings::Current()->m_address[0] = net[0xC] ? S4R_CGameHost_LocalAddress(reinterpret_cast<game::net::CGameHost *>(*(void **)(net + 8))) : 0x0100007F;
 
     MsvcWString name;
     FUN_004bdae0_GetPlayerName(&name);

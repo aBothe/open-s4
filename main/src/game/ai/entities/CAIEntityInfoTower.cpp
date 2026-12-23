@@ -11,10 +11,10 @@
 #include "game/ai/entities/CAIEntityInfoEx.hpp"
 #include "game/ai/entities/CAIEntityInfoTower.hpp"
 #include "game/ai/AIObjectTable.hpp"
+#include "game/ai/taskforce/CAITaskForceMember.hpp"
 
 /* the original functions called by AttachToId (not rebuilt): 0x508400 (the holder record of an id, flag 1 attaches one) and
    0x507F10 (the holder setter, thiscall, one argument: the kind, ret 4; returns the info) */
-#define FUN_00507F10_SetInfo      ((game::ai::entities::CAIEntityInfoTower *(CC_THISCALL *)(void *holder, uint32_t kind))0x00507F10)
 
 namespace game::ai::entities {
 
@@ -52,7 +52,7 @@ CAIEntityInfoTower *CAIEntityInfoTower::AttachToId(uint32_t id) {
     game::ai::taskforce::CAITaskForceMember *record = S4R_AIObjectTable_AttachRecord(id, 1);
     if (record == nullptr)
         return nullptr;
-    return FUN_00507F10_SetInfo(record, 0);
+    return static_cast<game::ai::entities::CAIEntityInfoTower *>(S4R_CAITaskForceMember_SetInfo(record, 0));
 }
 
 } /* namespace game::ai::entities */

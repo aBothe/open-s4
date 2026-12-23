@@ -49,6 +49,7 @@
 #include "game/statistics/CStatisticArchive.hpp"
 #include "game/ecosector/CEcoSectorManager.hpp"
 #include "game/net/CNetGame.hpp"
+#include "game/trade/CInternationalTrader.hpp"
 
 using msvc6::CatchTypeFrame;
 using msvc6::MsvcString;
@@ -56,12 +57,10 @@ using msvc6::MsvcString;
 /* the parts that write themselves */
 /* the traders' list, built for the save only (0x14 bytes) */
 #define FUN_004b1340_Traders_ctor    ((void (CC_THISCALL *)(void *))0x004B1340)
-#define FUN_004b1180_Traders_dtor    ((void (CC_THISCALL *)(void *))0x004B1180)
 #define TRADERS_SIZE                 0x14
 #define VTBL_CUserLogoChunk          ((const void *)0x005D9914)
 
 #define FUN_0055e400_SetProgress     ((void (CC_CDECL *)(int))0x0055E400)
-#define FUN_0057cc60_NetSaveDone     ((void (CC_THISCALL *)(void *))0x0057CC60)
 
 #define g_pGroups         GAME_VAR(void *, 0x0062C8DC)
 #define g_saveProgress    GAME_VAR(int, 0x006548CC)
@@ -129,7 +128,7 @@ static void WriteChunks(game::savegame::SaveLocals *l, const MsvcString *path)
     f->Close();
     BBSupportTracePrintF(1, "All done.");
     l->tradersAlive = false;
-    FUN_004b1180_Traders_dtor(l->traders);
+    S4R_CInternationalTrader_SetVtableOnly(reinterpret_cast<game::trade::CInternationalTrader *>(l->traders));
     l->fileAlive = false;
     f->Destruct();
 }
@@ -139,7 +138,7 @@ static void UnwindLocals(game::savegame::SaveLocals *l)
 {
     if (l->tradersAlive) {
         l->tradersAlive = false;
-        FUN_004b1180_Traders_dtor(l->traders);
+        S4R_CInternationalTrader_SetVtableOnly(reinterpret_cast<game::trade::CInternationalTrader *>(l->traders));
     }
     if (l->fileAlive) {
         l->fileAlive = false;
@@ -199,7 +198,7 @@ bool CC_CDECL S4R_WriteSave(const MsvcString *name)
         ok = false;
     }
     if (game::CGameSettings::Current()->m_gameMode == 2)
-        FUN_0057cc60_NetSaveDone(game::net::CNetGame::Current());
+        S4R_CNetGame_NetSaveDone(game::net::CNetGame::Current());
     FUN_0055e400_SetProgress(0);
     path.Free();
     return ok;

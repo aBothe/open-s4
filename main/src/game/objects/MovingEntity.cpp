@@ -15,6 +15,9 @@
 #include "game/objects/CCart.hpp"
 #include "game/simulation/CMapObjectMgr.hpp"
 #include "game/map/Landscape.hpp"
+#include "game/movement/CWalking.hpp"
+#include "game/objects/CShip.hpp"
+#include "game/CFerrySearch.hpp"
 
 using game::simulation::ObjectFlags;
 using game::tasks::CEntityEvent;
@@ -139,8 +142,6 @@ namespace {
 #define GOAL_OFFSET_BEFORE  ((const int32_t *)0x00681E1C)
 #define GOAL_OFFSET_AFTER   ((const int32_t *)0x00681E20)
 
-/* 0x526060 (cdecl, the object and its old position; ret 0): the registry follows an object that moved (a hook, CWalking::UpdateRegistration) */
-#define GOAL_UPDATE_REGISTRY(self, oldPos) (((void(CC_CDECL *)(void *, int))0x00526060)((self), (oldPos)))
 
 /* the walker's virtual slot 5 (CellFlagClear: non-zero when the cell is free) and slot 6 (the cell's step); the original reads
    the low byte of eax, as these helpers do */
@@ -179,7 +180,7 @@ uint32_t MovingEntity::GoalValue(uint32_t value)
         game::map::Landscape::Get().CellWords()[targetCell] = id;
         heading = static_cast<game::map::Heading>(static_cast<uint8_t>(state));
         pos = game::map::MapPosition(stepped);
-        GOAL_UPDATE_REGISTRY(this, packed);
+        S4R_CWalking_UpdateRegistration(reinterpret_cast<game::movement::CWalking *>(this), static_cast<int>(packed)); /* 0x526060 */
         stepRemaining = 0xFFu;
         /* type is read after the registry call (the callee may change it): only the object of type 1 gets the helper */
         if (type == 1 && (value & 0x10u) == 0)
@@ -259,7 +260,8 @@ void CC_THISCALL S4R_MovingEntity_HandleEvent46E230(void *self, void *event)
             const uint32_t argument = static_cast<uint32_t>(ev->data2);
             const uint32_t low = argument & 0xFFFFu;
             const uint32_t high = static_cast<uint32_t>(static_cast<int32_t>(argument) >> 16);
-            const uint32_t object = ((uint32_t(CC_CDECL *)(uint32_t, uint32_t))0x0046C610u)(low, high);
+            const uint32_t object = static_cast<uint32_t>(reinterpret_cast<uintptr_t>(
+                S4R_CFerrySearch_Find(static_cast<int>(low), static_cast<int>(high)))); /* 0x46C610 */
             if (object != 0) {
                 ((void(CC_THISCALL *)(void *, uint32_t))0x00466840u)(reinterpret_cast<void *>(uintptr_t(object)),
                                                                    moving->id);
@@ -267,7 +269,7 @@ void CC_THISCALL S4R_MovingEntity_HandleEvent46E230(void *self, void *event)
             }
         }
         /* not returned above: the base handler runs (the A8 > 0 branch of the original is unreachable here) */
-        ((void(CC_THISCALL *)(void *, void *))0x0046A8F0u)(entity, const_cast<game::tasks::CEntityEvent *>(ev));
+        S4R_CShip_HandleEvent(reinterpret_cast<game::simulation::CShip *>(entity), ev); /* 0x46A8F0 */
         break;
     }
     case 2: {
@@ -304,7 +306,7 @@ void CC_THISCALL S4R_MovingEntity_HandleEvent46E230(void *self, void *event)
         break;
     }
     default:
-        ((void(CC_THISCALL *)(void *, void *))0x0046A8F0u)(entity, const_cast<game::tasks::CEntityEvent *>(ev));
+        S4R_CShip_HandleEvent(reinterpret_cast<game::simulation::CShip *>(entity), ev); /* 0x46A8F0 */
         break;
     }
     S4R_NO_TAIL_JUMP();

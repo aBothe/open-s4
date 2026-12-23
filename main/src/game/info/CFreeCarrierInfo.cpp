@@ -10,6 +10,7 @@
 #include "engine/IEventEngine.hpp"
 #include "game/CPlayerManager.hpp"
 #include "game/ecosector/CEcoSectorManager.hpp"
+#include "CInputProcessor.hpp"
 
 namespace game::info {
 
@@ -41,7 +42,7 @@ uint32_t CFreeCarrierInfo::Command(CFreeCarrierInfo *record, uint32_t flag)
     void *const vtable = *reinterpret_cast<void *const *>(r);
     ((void (CC_THISCALL *)(void *))reinterpret_cast<void *const *>(vtable)[0])(r);
 
-    const uint32_t index = ((uint32_t(CC_CDECL *)(void))0x00458000u)();
+    const uint32_t index = S4R_FindOwnedObjectAtCursor458000();
     bool owned = false;
     uint8_t *object = nullptr;
     if (index != 0) {

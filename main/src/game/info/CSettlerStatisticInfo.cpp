@@ -13,6 +13,7 @@
 #include "game/info/CSettlerStatisticInfo.hpp"
 #include "engine/IEventEngine.hpp"
 #include "game/ecosector/CEcoSectorManager.hpp"
+#include "CInputProcessor.hpp"
 #include "game/CPlayerManager.hpp"
 
 namespace game::info {
@@ -70,7 +71,7 @@ uint32_t CSettlerStatisticInfo::Command(void *source, uint32_t flag)
     int32_t index = 0;
     uint8_t *owner = nullptr;
     if (flagByte != 0) {
-        index = static_cast<int32_t>(((uint32_t(CC_CDECL *)(void))0x004A1D00u)());
+        index = static_cast<int32_t>(S4R_CursorIndex4A1D00());
         if (index > 0) {
             owner = reinterpret_cast<uint8_t *>(game::ecosector::CEcoSectorManager::Instance().slots[static_cast<uint32_t>(index)]);
         }

@@ -13,6 +13,7 @@
 #include "game/ecosector/CEcoSector.hpp"
 #include "game/ecosector/CEcoSectorIterator.hpp"
 #include "game/ecosector/CEcoSectorManager.hpp"
+#include "game/CPlayerGameData.hpp"
 #include "game/ecosector/CEcoSector_Dtor.hpp"
 #include "game/objects/CMapObject.hpp"
 #include "game/ai/CAIMain.hpp"
@@ -35,7 +36,6 @@ using util::SUShortVector;
 
 /* original helpers called through their addresses (boundary of the rebuilt manager code) */
 #define FUN_004A0C80_AddSector      ((int (CC_THISCALL *)(void *, int))0x004A0C80)  /* creates a sector, ret 4 */
-#define FUN_004B8B10_ListRemove     ((void (CC_THISCALL *)(void *, int))0x004B8B10) /* removes an index from an owner's list, ret 4 */
 
 static_assert(offsetof(CEcoSectorManager, tickCounter) == 0x10014, "manager layout");
 static_assert(offsetof(CEcoSectorManager, ids) == 0x1003C, "manager layout");
@@ -384,7 +384,8 @@ void CEcoSectorManager::RemoveSector(int index)
     unsigned owner  = sec->owner;
     unsigned serial = ((SectorSerialView *)sec)->serial;
     ClearSlot(index);
-    FUN_004B8B10_ListRemove((void *)(0x007D1B60 + 0x90 * owner), index);
+    S4R_CPlayerGameData_RemoveSlot(reinterpret_cast<game::CPlayerGameData *>(uintptr_t(0x007D1B60u + 0x90u * owner)),
+                                   static_cast<uint16_t>(index));
     game::ai::CAIMain::Current()->Event(0xE, owner, index, (int)serial); /* the AI manager's slot 11 (0x50B0F0) */
 }
 

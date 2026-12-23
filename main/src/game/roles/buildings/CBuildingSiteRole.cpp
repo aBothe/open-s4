@@ -7,6 +7,7 @@
    0x428D10 (default) and 0x428D70 (stream) are IBuildingRole's and are called by their original addresses. */
 #include "s4.h"
 #include "CInputProcessor.hpp"
+#include "game/simulation/ObjectIdList.hpp"
 #include "game/buildings/CBuildingLists.hpp"
 #include "engine/IEventEngine.hpp"
 #include "engine/IGfxEngine.hpp"
@@ -388,7 +389,7 @@ void CBuildingSiteRole::Slot6(game::simulation::ObjectBase *obj)
     delivered14 = 0;
 
     const game::RaceKind kind = obj->Race();
-    field1A8 = static_cast<int32_t>(((uint32_t (CC_THISCALL *)(void *, uint32_t, uint32_t, uint32_t))0x00585FA0)(resources::CGfxManager::Current(), static_cast<unsigned>(kind), 0x35u, 2u));
+    field1A8 = static_cast<int32_t>(S4R_GfxSettlerFrames(resources::CGfxManager::Current(), static_cast<int>(kind), 0x35u, 2));
 
     const uint32_t needSum = static_cast<uint32_t>(need7) + static_cast<uint32_t>(need32) + static_cast<uint32_t>(need14);
     const int32_t divisor = static_cast<int32_t>(needSum * 200u);
@@ -401,7 +402,7 @@ void CBuildingSiteRole::Slot6(game::simulation::ObjectBase *obj)
     ownerId = obj->id;
 
     PlaceCellsAndPiles(obj);
-    ((void (CC_THISCALL *)(void *, uint32_t))0x00470C70)(obj, 0x10u);
+    obj->RegisterForLogicUpdate(0x10);
 
     void *manager = game::ai::CAIMain::Current();
     void **vt = *reinterpret_cast<void ***>(manager);
@@ -689,7 +690,8 @@ void CBuildingSiteRole::SendBatches(uint32_t x, int32_t y, uint32_t kind, uint32
     void *sink = game::simulation::CPileManager::Instance();
     while (count > 0) {
         const uint32_t batch = count > 8 ? 8u : count;
-        ((void (CC_THISCALL *)(void *, uint32_t, int32_t, uint32_t, uint32_t))0x0041B6F0)(sink, x, y, kind, batch);
+        S4R_CPileManager_DepositNear(static_cast<game::simulation::CPileManager *>(sink), static_cast<int>(x), y, static_cast<int>(kind),
+                                     static_cast<int>(batch));
         count -= batch;
     }
 }
@@ -1013,7 +1015,7 @@ void CBuildingSiteRole::ClearFootprintWords(game::simulation::ObjectBase *obj)
                 const int32_t y = static_cast<int32_t>(obj->CellIndex()) / width - static_cast<int8_t>(entry[1]) + row - 1;
                 const int32_t index = width * y + x;
                 const uint32_t word = words[index];
-                if (word == 0 || ((uint32_t(CC_CDECL *)(uint32_t))0x00402DB0)(word) == 0)
+                if (word == 0 || game::simulation::CPile::IdIfPile(word) == 0)
                     words[index] = 0;
             }
         }
@@ -1170,7 +1172,7 @@ void CBuildingSiteRole::MarkBuildingReady(game::simulation::ObjectBase *obj)
     uint32_t rec[6] = {0x005C2524u, 9u, 0u, 0u, 0u, 0u};
     void *list = reinterpret_cast<uint8_t *>(obj) + 0x5C;
     static_cast<game::simulation::ObjectIdList *>(list)->NotifyEach(static_cast<uint32_t>(reinterpret_cast<uintptr_t>(rec)));
-    ((void(CC_THISCALL *)(void *))0x0047A160)(list);
+    S4R_NotifyObjectIdsAndClear(list);
     obj->flags = static_cast<game::simulation::ObjectFlags>((static_cast<uint32_t>(obj->flags) & 0xFEFFFFFFu) | 0x02000000u);
     ((void(CC_THISCALL *)(void *))0x0041F3D0)(obj);
 }
@@ -1581,8 +1583,7 @@ void game::roles::buildings::CBuildingSiteRole::CheckDeactivateUrgentBuilder(int
 {
     if (flag1BA == 0)
         return;
-    ((void (CC_CDECL *)(const char *, uint32_t))0x004F69B0u)("CheckDeactivateUrgentBuilder - DEACTIVATE for building %u",
-        static_cast<uint32_t>(ownerId));
+    S4R_Trace("CheckDeactivateUrgentBuilder - DEACTIVATE for building %u", static_cast<uint32_t>(ownerId));
     flag1BA = 0;
     const int8_t entryByte7 = static_cast<const int8_t *>(tableEntry)[7];
     game::ecosector::CEcoSector &sector = *game::ecosector::CEcoSectorManager::Instance().slots[n];
@@ -1943,7 +1944,7 @@ void Site3Mode4(game::roles::buildings::CBuildingSiteRole *self, game::simulatio
     walk_done:;
         const int32_t pos2 = static_cast<int32_t>(obj->pos);
         const int32_t idx = ((pos2 >> 16) + Site3RecS8(rec, 0x2B)) * width + Site3RecS8(rec, 0x2A) + (pos2 & 0xFFFF);
-        if (((bool(CC_CDECL *)(unsigned))0x00426340)(static_cast<unsigned>(static_cast<game::simulation::CBuilding *>(obj)->buildingType)))
+        if (game::simulation::CBuilding::IsTypeGroupB(static_cast<unsigned>(static_cast<game::simulation::CBuilding *>(obj)->buildingType)))
             GAME_VAR(uint8_t *, 0x00A094C8)[2 * idx + 1] |= 0x10;
     }
 

@@ -6,6 +6,7 @@
 #include "s4.h"
 #include "msvc6_stream.h"
 #include "game/ecosector/CEcoSector.hpp"
+#include "game/objects/ObjectBase.hpp"
 #include "msvc6_deque.h"
 #include "game/ecosector/EcoSectorQueue.hpp"
 using game::ecosector::CEcoSector;
@@ -45,7 +46,7 @@ static void SaveByteGroup(msvc6::OStream &stream, unsigned char *x)
 /* 0x499C30 (thiscall, one argument: the stream; ret 4): virtual slot 1 */
 void CC_THISCALL S4R_CEcoSector_Save(CEcoSector *self, msvc6::OStream &stream)
 {
-    ((void (CC_THISCALL *)(void *, void *))0x00408740)(self, &stream);   /* the stamp */
+    S4R_ObjectBase_WriteStamp(reinterpret_cast<game::simulation::ObjectBase *>(self), &stream); /* the stamp */
 
     /* the two embedded objects, their Save (slot 1) */
     void *sub1 = &self->supplyPriority, *sub2 = &self->transportPriority;

@@ -16,6 +16,7 @@
 #include "s4.h"
 #include "game/ai/sectors/CAIEcoSectorAIEx.hpp"
 #include "game/ai/AIConstants.hpp"
+#include "game/ecosector/CEcoSectorManager.hpp"
 #include "util/CTraceRing.hpp"
 
 using game::ai::sectors::CAIEcoSectorAIEx;
@@ -25,7 +26,6 @@ namespace {
 /* the body (0x507BA0): thiscall with ecx = the object; kept as the original code */
 #define FUN_00507BA0_Body   ((void (CC_THISCALL *)(CAIEcoSectorAIEx *self))0x00507BA0)
 /* the check of a sector against a player (0x509790): cdecl, two stack arguments */
-#define FUN_00509790_Owns   ((bool (CC_CDECL *)(int32_t sector, int32_t player))0x00509790)
 
 /* the pool of the objects at 0x7D2938: the head of the free list (a signed index); each node is 48 bytes from the base */
 #define AI_ECO_POOL_BASE    0x007D2938u
@@ -93,7 +93,7 @@ void CAIEcoSectorAIEx::Execute()
 {
     if (this->ownedB == nullptr)
         return;
-    if (!FUN_00509790_Owns(this->sector, this->player))
+    if (!S4R_CEcoSectorManager_SerialMatches(static_cast<uint32_t>(this->sector), static_cast<uint32_t>(this->player)))
         return;
 
     TraceBefore(this, AIRandom().counter);

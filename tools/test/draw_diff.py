@@ -15,6 +15,7 @@ from unicorn import x86_const as X
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import dump_diff as d
+from rebuilt_entries import rebuilt_entries
 
 HEAP, STACK, STUB = d.HEAP, d.STACK, d.STUB
 RET = d.RET
@@ -58,8 +59,8 @@ class Machine:
             if target == address or (address == 0x42DA30 and target == 0x432CA0):
                 continue
             stub = self.stub(name, args)
-            for at in (target, d.HOOKS.get(target)):
-                if at is not None:
+            for at in [target] + rebuilt_entries(d.HOOKS, d.dimg, d.DBASE, target):
+                if at != d.HOOKS.get(address):
                     u.mem_write(at, b'\xE9' + struct.pack('<i', stub - at - 5))
         if patched:
             u.mem_write(address, b'\xE9' + struct.pack('<i', d.HOOKS[address] - address - 5))

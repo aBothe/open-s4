@@ -7,6 +7,7 @@
 #include "StoreVtable.hpp"
 #include "msvc6_stream.h"
 #include "game/tasks/CEntityEvent.hpp"
+#include "game/objects/ObjectBase.hpp"
 
 namespace game::tasks {
 
@@ -61,7 +62,7 @@ void CC_THISCALL S4R_CEntityEvent_SetVtableOnly(game::tasks::CEntityEvent *self)
 /* 0x472B90 (thiscall, one argument: the stream; ret 4; virtual slot 1 of 0x5C2524): the debug dump (see CEntityEvent.hpp). */
 void game::tasks::CEntityEvent::Dump(msvc6::OStream &os)
 {
-    ((void (CC_THISCALL *)(void *, msvc6::OStream *))0x00408740u)(this, &os);
+    S4R_ObjectBase_WriteStamp(reinterpret_cast<game::simulation::ObjectBase *>(this), &os); /* 0x408740 */
     os << ' ' << 1u << ' ' << ' ' << event << ' ' << ' ' << type << ' ' << ' ' << data0 << ' ' << ' ' << data1 << ' '
        << ' ' << data2 << ' ';
 }

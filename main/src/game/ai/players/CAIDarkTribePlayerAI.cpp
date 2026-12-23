@@ -229,7 +229,7 @@ void game::ai::players::CAIDarkTribePlayerAI::Slot4()
     /* the cadence: the tick is a multiple of 14 * c (unsigned div, the remainder must be zero) */
     const bool cadence = (a > 0 || b > 0) && c > 0
         && (tick % (static_cast<uint32_t>(c) * 14u)) == 0;
-    if (cadence && ((int32_t (CC_CDECL *)(uint32_t))0x00509690)(value0C) < d) {
+    if (cadence && S4R_CAIMain_PlayerStatValueA(static_cast<int32_t>(value0C)) < d) {
         const int32_t n = static_cast<int32_t>(S4R_CBuildingLists_CountFor(value0C, 0x31, 1));
         const int32_t f = TruncatedSqrt(n);
         const uint32_t amount = static_cast<uint32_t>(f) * static_cast<uint32_t>(b) + static_cast<uint32_t>(a);
@@ -242,7 +242,7 @@ void game::ai::players::CAIDarkTribePlayerAI::Slot4()
         (*reinterpret_cast<game::ai::sectors::CAISectorAI **>(base + kListItems))->ResolvePosition();
     }
     ((void (CC_THISCALL *)(void *))0x0050D0D0)(this);
-    ((void (CC_THISCALL *)(void *))0x0050D470)(this);
+    S4R_CAIPlayerAI_ApplyNodes(reinterpret_cast<CAIPlayerAI *>(this));
 
     void *scheduler = base + kSlot4Scheduler;
     ((void (CC_THISCALL *)(void *, uint32_t, uint32_t))VFUNC(scheduler, 1))(scheduler, tick, 0x1FF);

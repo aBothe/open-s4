@@ -27,6 +27,9 @@
 #include "game/simulation/CLogic.hpp"
 #include "game/statistics/CStatistic.hpp"
 #include "game/map/Landscape.hpp"
+#include "game/objects/MovingEntity.hpp"
+#include "game/objects/CPile.hpp"
+#include "game/movement/ship/CShipSearch.hpp"
 
 using game::BuildingKind;
 
@@ -100,7 +103,6 @@ int CVehicle::HealthFrame()
 /* the helpers (thiscall; not rebuilt): 0x46A160 gets the time and returns the part of it that moves (eax); 0x479FF0
    gets the distance of the step */
 #define VEHICLE_HELPER_46A160 0x0046A160u
-#define VEHICLE_HELPER_479FF0 0x00479FF0u
 
 void CVehicle::AdvanceMotion()
 {
@@ -141,7 +143,7 @@ void CVehicle::AdvanceMotion()
     }
     frame = (uint8_t)remainder;
     const uint32_t distance = (delta << 8) / stepDivisor6A;
-    ((void (CC_THISCALL *)(void *, uint32_t))(uintptr_t)VEHICLE_HELPER_479FF0)(this, distance);
+    S4R_MovingEntity_ReduceStepRemaining(reinterpret_cast<game::simulation::MovingEntity *>(this), distance); /* 0x479FF0 */
 }
 
 }
@@ -211,7 +213,7 @@ void game::simulation::CVehicle::NotifyListSlot20(uint32_t arg)
 void game::simulation::CVehicle::BeginDraw()
 {
     DrawRecord::RecordPickIfRequested(this);
-    reinterpret_cast<void(CC_THISCALL *)(void *)>(0x0046A020)(this); /* AdvanceMotion */
+    S4R_CVehicle_AdvanceMotion(this); /* 0x46A020: AdvanceMotion */
 }
 
 void game::simulation::CVehicle::StoreMoverRecord(DrawRecord &record, uint8_t drawKind) const
@@ -365,7 +367,7 @@ void game::simulation::CVehicle::RegisterIfFlag25()
 /* 0x469230 (see CVehicle.hpp): slot 2, the deleting destructor */
 game::simulation::CVehicle *game::simulation::CVehicle::DeletingDestructor(unsigned flags)
 {
-    ((void (CC_THISCALL *)(void *))0x00469250)(this);
+    S4R_CVehicle_DestroyBase(this); /* 0x469250 */
     if (flags & 1u)
         ((void (CC_CDECL *)(void *))0x005AFEF6)(this);
     return this;
@@ -385,7 +387,7 @@ void game::simulation::CVehicle::SetTypeRecordAndRegister()
     /* kind 2 (byte +0xA) is registered with the ship search at the packed position */
     if (static_cast<uint8_t>(kind) == 2) {
         const uint32_t packed = static_cast<uint32_t>(static_cast<int>(pos));
-        ((int (CC_CDECL *)(uint32_t))0x00526CF0)(packed);
+        S4R_ShipSearch_RegisterAndMark(packed); /* 0x526CF0 */
     }
 }
 
@@ -415,8 +417,7 @@ void game::simulation::CVehicle::LogicUpdate()
     }
 
     /* the vehicle is complete: the debug report, then the virtual slot 40 */
-    ((void (CC_CDECL *)(const char *, uint32_t))0x004F69B0)(
-        reinterpret_cast<const char *>(0x0062C3A0), static_cast<uint32_t>(this->id));
+    S4R_Trace(reinterpret_cast<const char *>(0x0062C3A0), static_cast<uint32_t>(this->id)); /* 0x4F69B0 */
     ((void (CC_THISCALL *)(void *))VFUNC(this, 40))(this);
 }
 
@@ -452,8 +453,7 @@ void game::simulation::CVehicle::RelinkRoleAndNotify()
 
     ((void (CC_THISCALL *)(void *))VFUNC(this, 47))(this);
 
-    ((void (CC_THISCALL *)(void *, uint32_t, uint32_t, uint32_t))0x004B9780)(
-        &game::statistics::CStatistic::Instance(), owner, this->type, 1u);
+    game::statistics::CStatistic::Instance().AddToSlotTable3(owner, static_cast<uint32_t>(this->type), 1u); /* 0x4B9780 */
 
     const uint32_t human = static_cast<uint32_t>(game::CPlayerManager::LocalPlayer());
     if (owner != human)
@@ -463,8 +463,7 @@ void game::simulation::CVehicle::RelinkRoleAndNotify()
     const game::RaceKind nibble = this->Race();
     if (kind - 1u > 3u) {
         /* the debug report for a kind that has no message */
-        ((void (CC_CDECL *)(const char *, ...))0x004F69B0)(
-            reinterpret_cast<const char *>(0x0062C348), static_cast<unsigned>(nibble), kind);
+        S4R_Trace(reinterpret_cast<const char *>(0x0062C348), static_cast<unsigned>(nibble), kind); /* 0x4F69B0 */
         return;
     }
 
@@ -1103,7 +1102,7 @@ uint32_t game::simulation::CVehicle::FindNearbyWord0C17()
         if (cell == 0) {
             continue;
         }
-        const uint32_t id = ((uint32_t(CC_CDECL *)(uint32_t))0x00402D90)(cell);
+        const uint32_t id = game::simulation::CObjectList::KindEightIdOrZero(cell); /* 0x402D90 */
         if (id == 0) {
             continue;
         }
@@ -1155,7 +1154,7 @@ uint32_t game::simulation::CVehicle::FindOwnedNeighbour()
         if (cell == 0) {
             continue;
         }
-        const uint32_t id = ((uint32_t(CC_CDECL *)(uint32_t))0x00402DB0)(cell);
+        const uint32_t id = game::simulation::CPile::IdIfPile(cell); /* 0x402DB0 */
         if (id == 0) {
             continue;
         }

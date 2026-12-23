@@ -22,6 +22,7 @@
 #include "game/simulation/ObjectIdList.hpp"
 #include "game/objects/IFlyingEntity.hpp"
 #include "game/objects/ObjectBase.hpp"
+#include "game/objects/MovingEntity.hpp"
 #include "game/simulation/CObjectList.hpp"
 #include "game/simulation/FlyingEntityBuckets.hpp"
 #include "game/movement/CWalking.hpp"
@@ -171,7 +172,7 @@ void game::simulation::IFlyingEntity::SetTarget(uint32_t x, uint32_t y)
     flags = static_cast<uint16_t>(flags | 1);
     targetX = static_cast<uint16_t>(x);
     targetY = static_cast<uint16_t>(y);
-    ((void (CC_THISCALL *)(void *, int))0x00470C70)(this, 1);
+    S4R_ObjectBase_RegisterForLogicUpdate(reinterpret_cast<game::simulation::ObjectBase *>(this), 1); /* 0x470C70 */
 }
 
 void CC_THISCALL S4R_IFlyingEntity_SetTarget(game::simulation::IFlyingEntity *self, uint32_t x, uint32_t y)
@@ -202,7 +203,7 @@ game::simulation::IFlyingEntity *CC_THISCALL S4R_IFlyingEntity_ScalarDeleting(ga
 /* 0x46EB10 (thiscall, one argument: the stream; ret 4; virtual slot 1): the debug dump (see IFlyingEntity.hpp). */
 void game::simulation::IFlyingEntity::Dump(msvc6::OStream &os)
 {
-    ((void (CC_THISCALL *)(void *, msvc6::OStream *))0x00470B10u)(this, &os);
+    S4R_MovingEntity_WriteBase(reinterpret_cast<game::simulation::MovingEntity *>(this), &os); /* 0x470B10 */
     WriteObjectIds(objectIdList54, os);
     os << ' ' << 1u << ' ' << ' ' << static_cast<int>(static_cast<int8_t>(heading)) << ' ' << ' ' << static_cast<unsigned>(field44)
        << ' ' << ' ' << static_cast<unsigned>(field48) << ' ' << ' ' << static_cast<uint16_t>(targetX) << ' ' << ' '
