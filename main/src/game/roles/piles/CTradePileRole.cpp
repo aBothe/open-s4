@@ -37,7 +37,7 @@ using game::simulation::CObjectList;
 #define ORIG_43C3E0(o, a, b, c) ((void (CC_THISCALL *)(void *, uint32_t, uint32_t, uint32_t))0x0043C3E0)(o, a, b, c) /* ret 0xC */
 #define ORIG_43A8D0(o, p, a, b) ((void (CC_THISCALL *)(void *, void *, uint32_t, uint32_t))0x0043A8D0)(o, p, a, b) /* ret 0xC */
 
-/* the pile's virtual slot 10 is ObjectBase::GetHealth (0x472A60, ret 0) */
+/* the pile's virtual slot 10 is CPile::GetAmountByte (0x419C30, ret 0; the byte at +0x45). The helpers below call it as "GetHealth" */
 #define PILE_VT_GETBYTE21(p)  ((unsigned (CC_THISCALL *)(void *))VFUNC(p, 10))(p)
 /* the pile's virtual slot 15 (offset 0x3C; no arguments, ret 0) */
 #define PILE_VT_15(p)         ((uint32_t (CC_THISCALL *)(void *))VFUNC(p, 15))(p)
@@ -387,6 +387,33 @@ void CTradePileRole::SetCounter(uint32_t value)
     counter = value;
 }
 
+/* 0x41CAC0 (thiscall, one argument: the new state; ret 4). See CTradePileRole.hpp. The second part reads the pile again, as the
+   original does; the amount getter (slot 10) only reads a byte, so the amount of the first part is reused in the first part only. */
+void CTradePileRole::SetState(uint32_t value)
+{
+    if (state == TRADE_STATE_4)
+        field10 = 0;
+    state = value;
+
+    if (value == TRADE_STATE_1 || value == TRADE_STATE_3) {
+        game::simulation::CPile *pile = reinterpret_cast<game::simulation::CPile *>(ListEntry(savedWord));
+        if (pile->flag50 != 0) {
+            const uint32_t amount = PILE_VT_GETBYTE21(pile);
+            if (static_cast<int>(amount) > static_cast<int>(pile->byte46)) {
+                S4R_RemoveFromCellList(pile, amount, 0);
+                pile->flag50 = 0;
+            }
+        }
+    }
+    if (state == TRADE_STATE_2) {
+        game::simulation::CPile *pile = reinterpret_cast<game::simulation::CPile *>(ListEntry(savedWord));
+        if (PILE_VT_GETBYTE21(pile) != 0 && pile->flag50 == 0) {
+            S4R_AddToCellList(pile, 1, 0);
+            pile->flag50 = 1;
+        }
+    }
+}
+
 /* 0x41CDA0 (thiscall, no arguments; ret 0): the field at +0x10 (field10) */
 uint32_t CTradePileRole::Field10()
 {
@@ -543,6 +570,12 @@ CC_THISCALL uint32_t S4R_CTradePileRole_Counter(game::roles::piles::CTradePileRo
 CC_THISCALL void S4R_CTradePileRole_SetCounter(game::roles::piles::CTradePileRole *self, uint32_t value)
 {
     self->SetCounter(value);
+    S4R_NO_TAIL_JUMP();
+}
+
+CC_THISCALL void S4R_CTradePileRole_SetState(game::roles::piles::CTradePileRole *self, uint32_t value)
+{
+    self->SetState(value);
     S4R_NO_TAIL_JUMP();
 }
 

@@ -2,7 +2,7 @@
  * @file CEcoSectorManager.cpp
  * @brief CEcoSectorManager, CMapObject
  * @details
- *   CEcoSectorManager (CEcoSectorManager.hpp, the registry at 0x779890): every 32nd tick it brings, per player, the vector of settler ids to the wanted size (Update 0x49FEE0, Step 0x4A1190, Value 0x4A1620). Also rebuilt: the slots (SetSlot 0x4A0080, ClearSlot 0x4A00C0, RemoveSector 0x4A0D10 and its forward 0x4A0C70, Reset 0x49FE50), the ids (Count 0x49FF70, CountTakenIn 0x49FFA0, RemoveId 0x4A16C0), the bases (0x49FF10, 0x4A1600) and the slot searches (0x4A1F60, 0x4A1FA0, 0x4A1F30, 0x4A09D0, 0x4A09C0). Original: the constructor and destructor (0x49FD20, 0x49FDF0), AddSector 0x4A0C80, and 0x4A0530, 0x4A09E0, 0x4A0D70, 0x4A0F30, 0x4A1BA0
+ *   CEcoSectorManager (CEcoSectorManager.hpp, the registry at 0x779890): every 32nd tick it brings, per player, the vector of settler ids to the wanted size (Update 0x49FEE0, Step 0x4A1190, Value 0x4A1620). Also rebuilt: the slots (SetSlot 0x4A0080, ClearSlot 0x4A00C0, RemoveSector 0x4A0D10 and its forward 0x4A0C70, Reset 0x49FE50), the ids (Count 0x49FF70, CountTakenIn 0x49FFA0, RemoveId 0x4A16C0), the bases (0x49FF10, 0x4A1600), the slot searches (0x4A1F60, 0x4A1FA0, 0x4A1F30, 0x4A09D0, 0x4A09C0) and the absorb of a loser sector (AbsorbSector 0x4A0F30). Original: the constructor and destructor (0x49FD20, 0x49FDF0), AddSector 0x4A0C80, and 0x4A0530, 0x4A09E0, 0x4A0D70, 0x4A1BA0
  */
 
 /* CEcoSectorManager.cpp - CEcoSectorManager (CEcoSectorManager.hpp): every 32nd tick it brings, per player, the vector of
@@ -23,6 +23,8 @@
 #include "game/CPlayerManager.hpp"
 #include "game/map/Landscape.hpp"
 #include "game/objects/CBuilding.hpp"
+#include "game/objects/MovingEntity.hpp"
+#include "game/map/CellObjectList.hpp"
 using engine::CEvn_Event;
 using game::ecosector::CEcoSector;
 using game::ecosector::CEcoSectorIterator;
@@ -452,6 +454,111 @@ void CEcoSectorManager::RemoveId(int owner, unsigned id)
             return;
         }
     }
+}
+
+/* 0x4A0F30 (thiscall, two stack arguments: the survivor and the loser sector ids; ret 8). No EH frame. Order of the original, kept:
+   1. flag0 = 0; the sectors of both ids are read from the table at 0x7798A4.
+   2. The AI manager (g_pAI, 0x65F01C) gets event 0xF through its vtable slot 11 (CAIMain::Event, ret 0x10) with the survivor's owner
+      byte (+0x12) as the position argument, then the survivor and the loser ids.
+   3. Fields of the survivor take the loser's, in this order: byte +0x14, byte +0x15, word +0x18 (16 bits, wrapping), word +0x1A,
+      byte +0x16, byte +0x1C, byte +0x1D.
+   4. Loop over the ten signed bytes of +0x358 (slot i; the key is the table at 0x627FF8 at index i, or 0xF for i = 9): when the
+      loser's byte is above the survivor's, the survivor's AddToBytes358 gets the key and the difference.
+   5. Loop over the survivor's v398 (keys) while the index is below its size: when the loser's v388 byte is above the survivor's
+      v388 byte, AddAmountByKey398 gets the v398 key and the difference.
+   6. Loop over the survivor's v374 (keys) the same way, with the v364 bytes; here the loser's byte only has to be at least the
+      survivor's, so an equal pair still calls AddAmountByKey374 with an amount of 0 (the original has no test for it).
+   7. For each of the 67 slots, the loser's FirstId(slot) list is walked through each object's next id (+0x2A): the object's bit
+      0x40 of +0x14 is cleared and the object goes to the front of the survivor's list (Push(object +0xC, object +8)).
+   8. For each of the 43 entries of the loser's words130 (the first id per index), the same walk; each object goes to the survivor
+      through CellListInsertHead (the survivor as the table, index +0xC, id +8).
+   9. The 67 words at +0x24 of the loser are added to the survivor's words (16 bits, wrapping).
+   The original returns with eax set by the last step; no caller reads it (MergeEcoSectors overwrites eax), so the port is void. */
+void CEcoSectorManager::AbsorbSector(int survivor, int loser)
+{
+    flag0 = 0;
+    CEcoSector *const s = reinterpret_cast<CEcoSector *const *>(0x007798A4u)[survivor];
+    CEcoSector *const l = reinterpret_cast<CEcoSector *const *>(0x007798A4u)[loser];
+    game::ai::CAIMain::Current()->Event(0xF, static_cast<int>(s->owner), survivor, loser);
+
+    s->byte14 = static_cast<uint8_t>(s->byte14 + l->byte14);
+    s->byte15 = static_cast<int8_t>(s->byte15 + l->byte15);
+    s->word18 = static_cast<int16_t>(s->word18 + l->word18);
+    s->word1A = static_cast<int16_t>(s->word1A + l->word1A);
+    s->byte16 = static_cast<int8_t>(s->byte16 + l->byte16);
+    s->byte1C = static_cast<uint8_t>(s->byte1C + l->byte1C);
+    s->byte1D = static_cast<uint8_t>(s->byte1D + l->byte1D);
+
+    /* loop 1: the signed bytes of +0x358 (ten of them) */
+    for (int i = 0; i < 10; i++) {
+        const int32_t sv = s->bytes358[i];
+        const int32_t lv = l->bytes358[i];
+        if (lv > sv) {
+            const uint32_t slot = (i == 9) ? 0xFu : static_cast<uint32_t>(i);
+            const uint32_t key = *reinterpret_cast<const uint32_t *>(static_cast<uintptr_t>(0x00627FF8u + 8u * slot));
+            s->AddToBytes358(key, lv - sv);
+        }
+    }
+
+    /* loop 2: the survivor's keys (v398) bound the loop; the values are the v388 bytes of both sectors (unsigned) */
+    for (uint32_t i = 0;; i++) {
+        if (s->v398.begin == 0 || i >= s->v398.end - s->v398.begin)
+            break;
+        const uint8_t sv = reinterpret_cast<const uint8_t *>(static_cast<uintptr_t>(s->v388.begin))[i];
+        const uint8_t lv = reinterpret_cast<const uint8_t *>(static_cast<uintptr_t>(l->v388.begin))[i];
+        if (lv > sv) {
+            const uint32_t key = reinterpret_cast<const uint8_t *>(static_cast<uintptr_t>(s->v398.begin))[i];
+            s->AddAmountByKey398(key, static_cast<int32_t>(lv) - static_cast<int32_t>(sv));
+        }
+    }
+
+    /* loop 3: the survivor's keys (v374) bound the loop; the values are the v364 bytes; equal values are passed on too */
+    for (uint32_t i = 0;; i++) {
+        if (s->v374.begin == 0 || i >= s->v374.end - s->v374.begin)
+            break;
+        const uint8_t sv = reinterpret_cast<const uint8_t *>(static_cast<uintptr_t>(s->v364.begin))[i];
+        const uint8_t lv = reinterpret_cast<const uint8_t *>(static_cast<uintptr_t>(l->v364.begin))[i];
+        if (lv >= sv) {
+            const uint32_t key = reinterpret_cast<const uint8_t *>(static_cast<uintptr_t>(s->v374.begin))[i];
+            s->AddAmountByKey374(key, static_cast<int32_t>(lv) - static_cast<int32_t>(sv));
+        }
+    }
+
+    /* loop 4: the loser's first id of each of the 67 slots, each list walked through the objects' next ids */
+    for (int slot = 0; slot < 0x43; slot++) {
+        uint32_t id = static_cast<uint32_t>(l->FirstId(slot));
+        while (id != 0) {
+            game::simulation::MovingEntity *const obj =
+                static_cast<game::simulation::MovingEntity *>(game::simulation::CObjectList::Instance()[id]);
+            obj->RemoveFlag(game::simulation::ObjectFlags::InCellList);
+            const uint32_t next = obj->nextListId;
+            s->Push(static_cast<int>(obj->type), static_cast<unsigned>(obj->id));
+            id = next;
+        }
+    }
+
+    /* loop 5: the loser's words130 (first id per index, 43 of them; the same read as AINode::KindLink, 0x49A9A0) */
+    for (int index = 0; index < 0x2B; index++) {
+        uint32_t id = l->words130[index];
+        while (id != 0) {
+            game::simulation::MovingEntity *const obj =
+                static_cast<game::simulation::MovingEntity *>(game::simulation::CObjectList::Instance()[id]);
+            obj->RemoveFlag(game::simulation::ObjectFlags::InCellList);
+            const uint32_t next = obj->nextListId;
+            game::map::CellListInsertHead(s, obj->type, obj->id);
+            id = next;
+        }
+    }
+
+    /* the 67 words at +0x24: the survivor's words take the loser's (16 bits, wrapping) */
+    for (int k = 0; k < 0x43; k++)
+        s->words24[k] = static_cast<uint16_t>(s->words24[k] + l->words24[k]);
+}
+
+void CC_THISCALL S4R_CEcoSectorManager_AbsorbSector(CEcoSectorManager *self, int survivor, int loser)
+{
+    self->AbsorbSector(survivor, loser);
+    S4R_NO_TAIL_JUMP();
 }
 
 /* 0x4A09C0 (ret 4) and 0x4A0C70 (ret 4) are plain forwards: 0x4A0C80 (AddSector, its result returned) and 0x4A0D10 */

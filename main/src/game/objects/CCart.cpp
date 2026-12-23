@@ -1275,8 +1275,8 @@ bool CCart::RingCellsReachLimit() const
 }
 
 /* 0x462830 (thiscall, no arguments; ret 0). See CCart.hpp. The sector of the cart's cell is read first; the ring cells with that
-   sector and an owner nibble that is the cart's owner or zero get the cart's owner. The sector of each ring cell is read by the
-   original's helper 0x462940 (cdecl, two arguments x and y; not rebuilt), called by its address. */
+   sector and an owner nibble that is the cart's owner or zero get the cart's owner. The sector of each ring cell is read by
+   game::map::CTiling::SectorOfCell (0x462940, cdecl, two arguments x and y). */
 void CCart::ClaimRingCells()
 {
     const int32_t width = game::map::Landscape::Get().Size();
@@ -1289,7 +1289,7 @@ void CCart::ClaimRingCells()
         const int32_t ny = y + CART_RING_OFFSETS[4 * i + 1];
         if (static_cast<uint32_t>(ny) >= static_cast<uint32_t>(width) || static_cast<uint32_t>(nx) >= static_cast<uint32_t>(width))
             continue;
-        const uint32_t cellSector = ((uint32_t (CC_CDECL *)(int32_t, int32_t))0x00462940)(nx, ny);
+        const uint32_t cellSector = game::map::CTiling::SectorOfCell(nx, ny);
         if (cellSector != sector)
             continue;
         const uint32_t cell = static_cast<uint32_t>(width * ny + nx);

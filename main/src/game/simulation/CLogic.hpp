@@ -47,6 +47,9 @@ public:
     /* 0x4B2710 (thiscall, one argument: the flags; ret 4; returns this): the scalar deleting destructor, virtual slot 0 of the
      * vtable 0x5D77C8: DtorBody (0x4B2730), then game_delete when bit 0 of the flags is set */
     CLogic *ScalarDtor(uint8_t flags);
+    /* 0x4C73F0 (cdecl in effect, no argument; plain ret; ecx is not read): the modifier keys (0x10 alt, 4 shift, 8 ctrl; the
+     * alt and ctrl pair alone gives 0x10). Static: it reads no object. Called by UpdateCursor. */
+    static uint32_t ModifierKeys();
 };
 static_assert(offsetof(CLogic, panelRefreshFlag) == 0x0C, "panelRefreshFlag");
 static_assert(offsetof(CLogic, selectionRefreshId) == 0x18, "selectionRefreshId");
@@ -58,5 +61,6 @@ void CC_THISCALL S4R_CLogic_UpdateCursor(game::simulation::CLogic *self);
 void CC_THISCALL S4R_CLogic_UpdateAmbientSound(game::simulation::CLogic *self);
 void CC_THISCALL S4R_CLogic_DtorBody(game::simulation::CLogic *self); /* 0x4B2730 */
 game::simulation::CLogic *CC_THISCALL S4R_CLogic_ScalarDtor(game::simulation::CLogic *self, uint8_t flags); /* 0x4B2710 (ret 4) */
+uint32_t CC_CDECL S4R_CLogic_ModifierKeys(void); /* 0x4C73F0 (cdecl, no argument, ret 0) */
 
 #endif

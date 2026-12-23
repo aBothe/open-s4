@@ -35,6 +35,9 @@ public:
     void Slot7(uint32_t a, uint32_t b, uint32_t c, uint32_t d);                           /* 0x5134A0 (slot 7), thiscall, ret 0x10: a record push */
     CAINormalSectorAI *ScalarDtor(uint32_t flags);                                      /* 0x512CD0 (slot 4, thiscall, ret 4) */
     void DtorBody();                                                                     /* 0x512CF0: thiscall, no argument, ret 0 */
+    /* 0x510330 (cdecl, two arguments: the secondary base of the player's AI and a flag; ret 0): the factory of a sector AI (the
+       new block of 0x159C bytes and the constructor 0x512650). Returns the constructor's eax, or null. See the .cpp. */
+    static CAINormalSectorAI *Create(void *secondary, uint32_t flag);
     bool Slot10(const uint32_t *record);                                                   /* 0x5136E0 (slot 10), ret 4: a record dispatch */
     /* 0x513E90 (thiscall, one argument: the entry, ret 4): orders an entry to the sector's cell (subtype 3, slot 8 order at the
        packed cell position, and the scheduler key of the embedded agent kPart C14 when the timer is due). Callers: the moving
@@ -214,5 +217,6 @@ bool CC_THISCALL S4R_CAINormalSectorAI_HasChild(game::ai::sectors::CAINormalSect
 void CC_THISCALL S4R_CAINormalSectorAI_PruneChildren(game::ai::sectors::CAINormalSectorAI *self); /* 0x513A80 (thiscall, ret 0) */
 bool CC_THISCALL S4R_CAINormalSectorAI_ChildRecord_PairIsValid(const game::ai::sectors::CAINormalSectorAI::ChildRecord *self); /* 0x507E10 (thiscall, ret 0) */
 bool CC_THISCALL S4R_CAINormalSectorAI_Slot10(game::ai::sectors::CAINormalSectorAI *self, const uint32_t *record);         /* 0x5136E0 (slot 10, ret 4) */
+game::ai::sectors::CAINormalSectorAI *CC_CDECL S4R_CAINormalSectorAI_Create(void *secondary, uint32_t flag); /* 0x510330 (cdecl, ret 0) */
 
 #endif

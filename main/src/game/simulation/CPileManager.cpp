@@ -71,6 +71,18 @@ void CPileManager::IgnoreId(uint32_t id)
     (void)id;
 }
 
+/* 0x41B5E0 (thiscall, one argument: the id; ret 4). The code at 0x41B600 is byte for byte the same (it has no direct caller that
+   the tools find). A zero id returns 0 without touching the counter. Otherwise the counter goes down by one, then
+   CMapObjectMgr::Kill (0x476070, thiscall, ecx = the pointer at 0xA32A2C, arguments id then 0) runs; the eax it leaves is the
+   result (the original reads it through the ret 4 of this function). */
+uint32_t CPileManager::KillPile(uint32_t id)
+{
+    if (id == 0)
+        return 0;
+    --creations;
+    return ((uint32_t (CC_THISCALL *)(void *, uint32_t, uint32_t))0x00476070)(GAME_VAR(void *, 0x00A32A2C), id, 0);
+}
+
 }
 
 /* the hook entry */
@@ -90,4 +102,14 @@ void CC_STDCALL S4R_CPileManager_IgnoreId_41B620(uint32_t id)
 {
     game::simulation::CPileManager::IgnoreId(id);
     S4R_NO_TAIL_JUMP();
+}
+
+uint32_t CC_THISCALL S4R_CPileManager_KillPile(game::simulation::CPileManager *self, uint32_t id)
+{
+    return self->KillPile(id);
+}
+
+uint32_t CC_THISCALL S4R_CPileManager_KillPile_41B600(game::simulation::CPileManager *self, uint32_t id)
+{
+    return self->KillPile(id);
 }

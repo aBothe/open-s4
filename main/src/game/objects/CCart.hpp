@@ -196,7 +196,7 @@ public:
 
     /* 0x462830 (thiscall, no arguments; ret 0). The same ring as RingCellsReachLimit, but only the sector and the owner nibble are
        tested (no flag or cell word test). Each cell that passes gets the cart's owner through CTiling::ChangeCellOwner (slot 7 of
-       the tiling object at 0x5F916C). The sector of a cell is read through 0x462940 (cdecl, not rebuilt, the sector of the tile of
+       the tiling object at 0x5F916C). The sector of a cell is read through CTiling::SectorOfCell (0x462940, the sector of the tile of
        (x, y)). The name is a guess. */
     void ClaimRingCells();
 

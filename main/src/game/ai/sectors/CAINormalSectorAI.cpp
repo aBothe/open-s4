@@ -92,6 +92,21 @@ uint32_t &GlobalCounter7D8950()
 
 namespace game::ai::sectors {
 
+/* 0x510330 (cdecl, two arguments: the secondary base of the player's AI (this-4 of CAINormalPlayerAI, the caller's list owner) and
+   a flag; ret 0): the factory of a sector AI. operator new (0x5B0242) takes 0x159C bytes; a null block gives null and no
+   constructor. Otherwise the constructor 0x512650 runs on the block (thiscall, ecx = the block, the two arguments in order; its
+   ret 8) and its eax is the result, which is the block (the constructor ends with mov eax, esi). The original's EH frame (its
+   handler 0x5BA7DB unwinds to the new-expression cleanup only when the constructor throws) is not reproduced. The name is a
+   guess. */
+CAINormalSectorAI *CAINormalSectorAI::Create(void *secondary, uint32_t flag)
+{
+    void *block = ((void *(CC_CDECL *)(uint32_t))0x005B0242)(0x159C);
+    if (block == nullptr)
+        return nullptr;
+    void *constructed = ((void *(CC_THISCALL *)(void *, void *, uint32_t))0x00512650)(block, secondary, flag);
+    return reinterpret_cast<CAINormalSectorAI *>(constructed);
+}
+
 /* 0x512E80 (ret 8): slot 5, Load. The tag, a check (1, 1; not used), the base's Load, the tag 2, the group 1 sub-objects
    (slot 0), the group 2 sub-objects (slot 3), the end tag. */
 void CAINormalSectorAI::Load(io::stream::CMemStream &stream)
@@ -571,6 +586,12 @@ void CC_THISCALL S4R_CAINormalSectorAI_Slot8(CAINormalSectorAI *self)
 bool CC_THISCALL S4R_CAINormalSectorAI_Slot9(CAINormalSectorAI *self)
 {
     return self->Slot9();
+}
+
+/* 0x510330 (cdecl, two arguments, ret 0): thunk to CAINormalSectorAI::Create */
+CAINormalSectorAI *CC_CDECL S4R_CAINormalSectorAI_Create(void *secondary, uint32_t flag)
+{
+    return CAINormalSectorAI::Create(secondary, flag);
 }
 
 /* 0x512CD0 (slot 4): thunk to CAINormalSectorAI::ScalarDtor (thiscall, one stack argument, ret 4) */

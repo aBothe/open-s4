@@ -1,7 +1,7 @@
 /* game/roles/piles/CAnyWherePileRole.hpp - the any-where pile role (RTTI CAnyWherePileRole, vtable 0x5C36B4), see IPileRole.
    The object is 8 bytes (the factory case at 0x41B2E0 allocates 8 and stores the vtable): the IPileRole part (the vtable,
    the word at +0x04 that the save and the load use) and two padding bytes. The role has no field of its own.
-   Rebuilt: TypeId (slot 0, 0x419460), slot 4 (0x419550, the pool lookup of the pile's id), slot 9 (0x4194D0, the attach),
+   Rebuilt: TypeId (slot 0, 0x419460), slot 4 (0x419550, KillPile of the pile's id), slot 9 (0x4194D0, the attach),
    slot 10 (0x419530), slot 12 (0x419570), slot 13 (0x419590), slots 15, 16, 17 (no-ops at 0x419430, 0x419440, 0x419450),
    slot 18 (0x4195B0, forwards to 0x41C050) and the scalar deleting destructor (slot 19, 0x419470).
    Also rebuilt: the debug dump (slot 1, 0x4194A0, Dump).
@@ -31,12 +31,12 @@ public:
     int TypeId();
 
     /* 0x419550 (thiscall, one argument: the object, read from the stack, not this; ret 4): virtual slot 4. Replaces the
-       base step of IPileRole: returns the pool lookup 0x41B5E0 (pool 0x68CF60) of the object's id (the word at +0x08) */
+       base step of IPileRole: returns CPileManager::KillPile (0x41B5E0) of the object's id (the word at +0x08) */
     uint32_t Slot4Lookup(game::simulation::ObjectBase *obj);
 
     /* 0x4194D0 (thiscall, one argument: the pile; ret 4): virtual slot 9, the attach of an any-where role to its pile.
        Calls the interface attach, the pile's slot 26, sets the pile's field14 bit 0x100 and roleType 3 and flag50 1, then
-       asks the pile's slot 10: nonzero -> pile->0x41A690(-1, 0) and RegisterForLogicUpdate(0x1F); zero -> the pool lookup
+       asks the pile's slot 10: nonzero -> pile->0x41A690(-1, 0) and RegisterForLogicUpdate(0x1F); zero -> CPileManager::KillPile
        0x41B5E0 of this role's word at +0x04 (the result is not used). */
     void Attach(game::simulation::CPile *pile);
 

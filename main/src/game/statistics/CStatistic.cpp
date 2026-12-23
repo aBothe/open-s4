@@ -647,13 +647,42 @@ void CC_THISCALL S4R_CStatistic_RemoveOfKind(game::statistics::CStatistic *self,
     S4R_NO_TAIL_JUMP();
 }
 
+/* 0x4B9C50 (thiscall on the player's block, five stack arguments: the player, w3, w2, w4 and the flag; ret 0x14). The block is
+   passed as ecx: this + 4 + 0x1128 * player. The sums: +0xBA4 += w3, +0xBA8 += w2, +0xBAC += w4, +0xBC4 += w3 + w2 + w4. The flag
+   is tested as a byte (test bl, bl); when it is set, +0xBB0 += w3, +0xBB4 += w2 and +0xBB8 += w4. Then 0x4B9CE0 (the rebuilt
+   S4R_PlayerStat_Update) runs for the player. Its eax is the eax the original leaves: that function loads the dword at +0x1074
+   first and stores the maximum back after it, and nothing before that load writes +0x1074, so the value is read before the
+   update and returned. No EH frame. */
+uint32_t game::statistics::CStatistic::AddToPlayerSums(char *rec, uint32_t player, uint32_t w3, uint32_t w2, uint32_t w4,
+                                                       uint32_t flag)
+{
+    const uint32_t total = w3 + w2 + w4;
+    auto word = [rec](uint32_t offset) -> uint32_t & { return *reinterpret_cast<uint32_t *>(rec + offset); };
+    word(0xBA4) += w3;
+    word(0xBA8) += w2;
+    word(0xBAC) += w4;
+    word(0xBC4) += total;
+    if (static_cast<uint8_t>(flag) != 0) {
+        word(0xBB0) += w3;
+        word(0xBB4) += w2;
+        word(0xBB8) += w4;
+    }
+    const uint32_t before = word(0x1074);
+    S4R_PlayerStat_Update(rec, static_cast<int>(player));
+    return before;
+}
+
+uint32_t CC_THISCALL S4R_CStatistic_AddToPlayerSums(char *rec, uint32_t player, uint32_t w3, uint32_t w2, uint32_t w4, uint32_t flag)
+{
+    const uint32_t result = game::statistics::CStatistic::AddToPlayerSums(rec, player, w3, w2, w4, flag);
+    S4R_NO_TAIL_JUMP();
+    return result;
+}
+
 /* 0x4B9FC0 (thiscall, four stack arguments: the player, the race, the kind and the amount; ret 0x10). The record is
    0x68CFB0 + 848 * (kind + 83 * race) (the building-type table). Its signed bytes +2, +3 and +4 each times the amount go to the
-   player's sums in 0x4B9C50 (not rebuilt; the block is this + 4 + 0x1128 * player, as ecx for that call), with the flag 1 for a
-   kind from 0x40 to 0x4B (signed compares) and 0 otherwise. The call is the last thing 0x4B9FC0 does, so its eax is the eax of
-   0x4B9C50, which is the eax of 0x4B9CE0 (PlayerStat_Update). That function ends with the block's dword at +0x1074 in eax (loaded
-   before it stores the maximum back, and no earlier step writes +0x1074), so the value is read here before the call: the hook
-   S4R_PlayerStat_Update returns void and leaves no eax of its own. */
+   player's sums through AddToPlayerSums (0x4B9C50), with the flag 1 for a kind from 0x40 to 0x4B (signed compares) and 0
+   otherwise. The call is the last thing 0x4B9FC0 does, so its eax is the eax of 0x4B9C50 (see AddToPlayerSums). */
 uint32_t game::statistics::CStatistic::AddWeightedAmount(uint32_t player, uint32_t race, uint32_t kind, int32_t amount)
 {
     const uint8_t *entry = reinterpret_cast<const uint8_t *>(0x0068CFB0u + 848u * (kind + 83u * race));
@@ -664,11 +693,7 @@ uint32_t game::statistics::CStatistic::AddWeightedAmount(uint32_t player, uint32
     const uint32_t weight4 = static_cast<uint32_t>(static_cast<int8_t>(entry[4])) * value;
 
     char *block = reinterpret_cast<char *>(this) + 4u + 0x1128u * player;
-    const uint32_t eaxAtReturn = *reinterpret_cast<const uint32_t *>(block + 0x1074);
-
-    ((void (CC_THISCALL *)(void *, uint32_t, uint32_t, uint32_t, uint32_t, uint32_t))0x004B9C50)(block, player, weight3, weight2,
-                                                                                               weight4, flag);
-    return eaxAtReturn;
+    return AddToPlayerSums(block, player, weight3, weight2, weight4, flag);
 }
 
 uint32_t CC_THISCALL S4R_CStatistic_AddWeightedAmount(game::statistics::CStatistic *self, uint32_t player, uint32_t race,

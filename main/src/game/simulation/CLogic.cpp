@@ -67,7 +67,6 @@ using game::simulation::CLogic;
 #define FUN_004aaa80_Selection_Update ((void (CC_THISCALL *)(void *))0x004AAA80)
 #define FUN_004ba360_Statistic       ((void (CC_THISCALL *)(void *))0x004BA360)
 #define FUN_004babc0                 ((void (CC_THISCALL *)(void *))0x004BABC0)
-#define FUN_004c73f0_KeyFlags        ((uint8_t (CC_THISCALL *)(void *))0x004C73F0) /* 4 shift, 8 ctrl, 0x10 alt? */
 #define FUN_004ca970_ViewCentre      ((void (CC_THISCALL *)(void *, int *x, int *y))0x004CA970)
 #define FUN_00401ad0                 ((void (CC_CDECL *)(int cell))0x00401AD0)
 
@@ -196,7 +195,7 @@ void CLogic::UpdateCursor()
             engine::IGfxEngine::Current()->SetCursorShape(true, 0);
         return;
     }
-    uint8_t keys  = FUN_004c73f0_KeyFlags(reinterpret_cast<char * &>(game::states::game::CStateGame::Current()));
+    uint8_t keys  = static_cast<uint8_t>(CLogic::ModifierKeys());
     bool    alt   = (keys & 0x10) != 0;
     int     shape = 0;
     if (obj->kind == ObjectKind::Settler) {
@@ -308,6 +307,26 @@ void CLogic::Update()
         UpdateAmbientSound();
 }
 
+/* 0x4C73F0 (cdecl in effect: no argument, plain ret; ecx is never read, so the caller's ecx is ignored): the modifier keys as
+ * GetAsyncKeyState sees them, through the import address at 0x5C187C. Alt (VK_MENU 0x12) gives 0x10, shift (0x10) gives 4 and
+ * ctrl (0x11) gives 8, tested in that order. The set of alt and ctrl alone (0x18, shift not down) becomes 0x10. Returns eax
+ * (the low word of the flags). */
+uint32_t CLogic::ModifierKeys()
+{
+    using GetAsyncKeyStateFn = int16_t (CC_STDCALL *)(int vKey);
+    const GetAsyncKeyStateFn getAsyncKeyState = GAME_VAR(GetAsyncKeyStateFn, 0x005C187C);
+    uint32_t flags = 0;
+    if (static_cast<uint16_t>(getAsyncKeyState(0x12)) != 0)
+        flags |= 0x10;
+    if (static_cast<uint16_t>(getAsyncKeyState(0x10)) != 0)
+        flags |= 0x04;
+    if (static_cast<uint16_t>(getAsyncKeyState(0x11)) != 0)
+        flags |= 0x08;
+    if (flags == 0x18)
+        flags = 0x10;
+    return flags;
+}
+
 /* 0x4B2730: the destructor body of CLogic (thiscall, no argument; ret 0). The calls are the destructors of the static objects
  * at the addresses below, in the original's order; the two owned objects are released through their vtables. */
 void CLogic::DtorBody()
@@ -363,3 +382,4 @@ void CC_THISCALL S4R_CLogic_Update(CLogic *self) { self->CLogic::Update(); }
 void CC_THISCALL S4R_CLogic_SpreadLevels(CLogic *self) { self->SpreadLevels(); }
 void CC_THISCALL S4R_CLogic_UpdateCursor(CLogic *self) { self->UpdateCursor(); }
 void CC_THISCALL S4R_CLogic_UpdateAmbientSound(CLogic *self) { self->UpdateAmbientSound(); }
+uint32_t CC_CDECL S4R_CLogic_ModifierKeys(void) { return CLogic::ModifierKeys(); }

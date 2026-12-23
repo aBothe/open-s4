@@ -11,6 +11,7 @@
    the load constructor (0x448110), the logic step (0x448850, slot 10), the job step (0x4486A0, slot 7), the handler (0x449490,
    slot 14), slot 33 (0x4493D0). The task-end check 0x449370 (TaskEndCheck) is rebuilt.
    Rebuilt, not hooked yet: the field getters 0x448DD0 (ReturnField34) and 0x448EB0 (ReturnField38). */
+#include "game/tasks/KeyPairList.hpp"
 #include "game/objects/CPile.hpp"
 #include "game/roles/SettlerRoleId.hpp"
 #include "s4.h"
@@ -217,6 +218,98 @@ int CDonkeyRole::ReturnField34()
 int CDonkeyRole::ReturnField38()
 {
     return field38;
+}
+
+namespace {
+
+/* the object of an id (the shared table at 0x738A4C) when it is a building (kind 8, the original's test of byte +0xA), else null */
+game::simulation::ObjectBase *BuildingOf(uint32_t id)
+{
+    game::simulation::ObjectBase *object = game::simulation::CObjectList::Instance()[id];
+    if (object == nullptr || object->kind != game::simulation::ObjectKind::Building)
+        return nullptr;
+    return object;
+}
+
+/* the dword at +0x58 of a building: the object that 0x43D230 and 0x43CFC0 run on. A null building reads address 0x58 (the original's fault) */
+void *Owner58(game::simulation::ObjectBase *building)
+{
+    return *reinterpret_cast<void **>(reinterpret_cast<uint8_t *>(building) + 0x58);
+}
+
+/* the dword at +0x4C of a building (a walk position). A null building reads address 0x4C (the original's fault) */
+uint32_t Position4C(game::simulation::ObjectBase *building)
+{
+    return *reinterpret_cast<uint32_t *>(reinterpret_cast<uint8_t *>(building) + 0x4C);
+}
+
+/* 0x43D230 (thiscall, two stack arguments: the target id, the value; ret 8), called on the building's +0x58 object with the value 2 */
+void CallTask43D230(void *owner, uint32_t id)
+{
+    game::tasks::KeyPairRemove(owner, id, 2u);
+}
+
+}
+
+/* 0x448DE0 (thiscall, no arguments; ret 0). See CDonkeyRole.hpp. The order of the calls and of the field writes is the original's. */
+void CDonkeyRole::ReleaseTarget34()
+{
+    if (byte2F != 0 && field34 != 0)
+        CallTask43D230(Owner58(BuildingOf(static_cast<uint32_t>(field34))), targetId);
+    field34 = 0;
+
+    const uint32_t oldField38 = static_cast<uint32_t>(field38);   /* read after the call above, as the original does */
+    if (oldField38 != 0) {
+        game::simulation::ObjectBase *building = BuildingOf(oldField38);
+        if (building != nullptr) {
+            field38 = 0;
+            field34 = static_cast<int>(oldField38);
+            /* 0x43CFC0 is KeyPairAdd; it loads the flag as a byte, so the zero-extended byte +0x68 (entries[1].byte08) is enough */
+            game::tasks::KeyPairAdd(Owner58(building), targetId, 2u, static_cast<uint32_t>(entries[1].byte08));
+            StartWalk(static_cast<int>(Position4C(BuildingOf(static_cast<uint32_t>(field34)))), 0);
+            return;
+        }
+    }
+    TaskEndCheck();
+    ((void (CC_THISCALL *)(void *))0x00449190)(this);
+    game::tasks::SetOwnerValue(this, 0);
+}
+
+/* 0x448EC0 (thiscall, no arguments; ret 0). See CDonkeyRole.hpp. */
+void CDonkeyRole::ReleaseTarget38()
+{
+    const uint32_t oldField38 = static_cast<uint32_t>(field38);
+    field38 = 0;
+    if (byte2E != 0)
+        CallTask43D230(Owner58(BuildingOf(oldField38)), targetId);
+    if (ReturnField34() == 0) {
+        game::tasks::SetOwnerValue(this, 0);
+        ((void (CC_THISCALL *)(void *))0x00449190)(this);
+    }
+}
+
+/* 0x449240 (thiscall, no arguments; ret 0). See CDonkeyRole.hpp. */
+void CDonkeyRole::SwapTargets()
+{
+    game::simulation::ObjectBase *target = game::simulation::CObjectList::Instance()[targetId];
+    if (target == nullptr || target->kind != game::simulation::ObjectKind::Settler)
+        return;
+
+    uint32_t position = static_cast<uint32_t>(prevPos);
+    if (field74 == 1) {
+        if (field38 != 0)
+            position = Position4C(BuildingOf(static_cast<uint32_t>(field38)));
+    } else if (field74 == 2) {
+        if (field34 != 0)
+            position = Position4C(BuildingOf(static_cast<uint32_t>(field34)));
+    }
+    reinterpret_cast<game::simulation::MovingEntity *>(target)->WalkTo(static_cast<int>(position), 0);
+
+    const int previous34 = field34;
+    field34 = field38;
+    field38 = previous34;
+    ((void (CC_THISCALL *)(void *))0x00449800)(this);
+    byte78 = 1;
 }
 
 /* 0x449370 (thiscall, no arguments; ret 0; returns false: the original's al is zero on every path): the task-end check (see
@@ -492,11 +585,11 @@ void CDonkeyRole::HandleEvent(game::simulation::ObjectBase *settler, game::roles
         }
         /* 0x44952E: the byte +0x2D is 0 */
         if (static_cast<int>(ev->objectId) == field34) {
-            ((void (CC_THISCALL *)(void *))0x00448DE0)(this);
+            ReleaseTarget34();
             return;
         }
         if (static_cast<int>(ev->objectId) == field38) {
-            ((void (CC_THISCALL *)(void *))0x00448EC0)(this);
+            ReleaseTarget38();
             settler->RegisterForLogicUpdate(1);
         }
         return;
@@ -517,9 +610,9 @@ void CDonkeyRole::HandleEvent(game::simulation::ObjectBase *settler, game::roles
             return;
         }
         if (!a)
-            ((void (CC_THISCALL *)(void *))0x00448EC0)(this);
+            ReleaseTarget38();
         if (!b)
-            ((void (CC_THISCALL *)(void *))0x00448DE0)(this);
+            ReleaseTarget34();
         return;
     }
 
@@ -743,4 +836,22 @@ void CC_THISCALL S4R_CDonkeyRole_HandleEvent(game::roles::settlers::CDonkeyRole 
 {
     self->HandleEvent(settler, ev);
     S4R_NO_TAIL_JUMP();   /* keeps the ret 8 of this function */
+}
+
+void CC_THISCALL S4R_CDonkeyRole_ReleaseTarget34(game::roles::settlers::CDonkeyRole *self)
+{
+    self->ReleaseTarget34();
+    S4R_NO_TAIL_JUMP();
+}
+
+void CC_THISCALL S4R_CDonkeyRole_ReleaseTarget38(game::roles::settlers::CDonkeyRole *self)
+{
+    self->ReleaseTarget38();
+    S4R_NO_TAIL_JUMP();
+}
+
+void CC_THISCALL S4R_CDonkeyRole_SwapTargets(game::roles::settlers::CDonkeyRole *self)
+{
+    self->SwapTargets();
+    S4R_NO_TAIL_JUMP();
 }

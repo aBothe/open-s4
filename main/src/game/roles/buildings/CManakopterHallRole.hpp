@@ -87,6 +87,10 @@ public:
        0x470C70 with the object and 14. */
     void Setup(game::simulation::ObjectBase *object);
 
+    /* 0x431B90 (thiscall, one argument: the building; ret 4; the result is al): the check of the hall's building; when it passes,
+       active becomes 3 and the building is registered for the logic update with 1. See the .cpp. */
+    uint8_t CheckBuilding(game::simulation::ObjectBase *building);
+
     /* 0x431AA0 (thiscall, one argument: the good index; ret 4): virtual slot 17. Good 7 increments counter180, good 0x14
        increments counter184; any other index prints the trace "Shaman teleported invalid good %s to ManakopterHall."
        with the good's name pair from the table 0x5C58B8 (8 bytes per good). */
@@ -130,6 +134,7 @@ void CC_THISCALL S4R_CManakopterHallRole_NoOp22(game::roles::buildings::CManakop
 uint8_t CC_THISCALL S4R_CManakopterHallRole_ReturnFalse19(game::roles::buildings::CManakopterHallRole *self, int a, int b);
 void CC_THISCALL S4R_CManakopterHallRole_OnGoodTeleported(game::roles::buildings::CManakopterHallRole *self, int good); /* 0x431AA0 */
 void CC_THISCALL S4R_CManakopterHallRole_Setup(game::roles::buildings::CManakopterHallRole *self, game::simulation::ObjectBase *object); /* 0x431780 */
+uint8_t CC_THISCALL S4R_CManakopterHallRole_CheckBuilding(game::roles::buildings::CManakopterHallRole *self, game::simulation::ObjectBase *building); /* 0x431B90 (ret 4) */
 void CC_THISCALL S4R_CManakopterHallRole_Step(game::roles::buildings::CManakopterHallRole *self, game::simulation::CBuilding *building); /* 0x4317F0 */
 void CC_THISCALL S4R_CManakopterHallRole_StepAndDraw(game::roles::buildings::CManakopterHallRole *self, game::simulation::CBuilding *building, game::simulation::DrawRecord *record); /* 0x431A10 */
 void CC_THISCALL S4R_CManakopterHallRole_Dump(game::roles::buildings::CManakopterHallRole *self, void *stream); /* 0x431630 */

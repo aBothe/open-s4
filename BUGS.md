@@ -199,5 +199,8 @@ Found while rebuilding. Unless noted, the rebuilt code **keeps** the behaviour s
 | 194 | `CTradingBuildingRole` entry sweep (0x43EE50) | Entries of kind 1 and 2 can be removed twice in one step, and the index then steps back one place too far. On the first entry the unsigned index wraps and the sweep ends early. | kept |
 | 195 | `CTiling` region test (0x520EC0) | The walk list on the stack (frame of 0x914 bytes) is written without a bounds check. | fixed: the rebuild has 0x1000 entries |
 | 196 | `CTradingBuildingRole` target probe (0x43F190) | The object of this+0x17C is read without a null check, and the donkey branch reads +0x64 of address 0 when the object of this+0x284 is missing or not a settler. | kept |
+| 197 | `CTiling` eco sector tile move (0x521700) | The queue of 0x8000 entries on the stack is written with an index that is neither bounded nor masked. | kept |
+| 198 | `CTiling` tile word flood (0x521570) | The queue has 256 entries and both indexes wrap at 8 bits with no full check, so more than 256 waiting tiles overwrite pending ones. | kept |
+| 199 | `CEcoSectorManager` sector merge (0x4A0F30) | The second loop takes its bound from the surviving sector and reads the bytes of the losing sector at the same index without checking its size. | kept |
 
 Where the rebuild itself differs from the original (not bugs of the game): [docs/rebuild-differences.md](docs/rebuild-differences.md).

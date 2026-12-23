@@ -106,6 +106,12 @@ public:
        DrainIfAnyCount (0x468A40) runs. The name is a guess. */
     void DispatchPendingTasks();
 
+    /* 0x468AC0 (thiscall, no arguments; ret 0; not virtual): reads the dword at +0xB0 first, then DrainIfAnyCount runs, then the
+       position event of CCart::PostPositionEvent (0x46AB60, called on the ship) with x = the low word and y = the high word (signed)
+       of that dword. Then SetByteB4 and SetByteB5 get 0, SetIdA8 and SetIdAC get 0, and the byte +0x124 is set (a drain at the next
+       dispatch). Its eax at the ret is 0 (from SetIdAC). The name is a guess. */
+    uint32_t ResetSecondaryDispatch(); /* eax is 0 at the ret */
+
     /* 0x4687D0 (thiscall, one argument: the id; ret 4; a direct call, not a vtable slot): stores the dword at +0xA8, the
        first id of the secondary dispatch (the id RunSecondaryDispatch and HandleEvent compare with). The name is a guess. */
     void SetIdA8(uint32_t value);
@@ -156,5 +162,6 @@ void CC_THISCALL S4R_CTransportShip_StepTimerAndWalker(game::simulation::CTransp
 void CC_THISCALL S4R_CTransportShip_DispatchPendingTasks(game::simulation::CTransportShip *self);
 void CC_THISCALL S4R_CTransportShip_SetIdA8(game::simulation::CTransportShip *self, uint32_t value); /* 0x4687D0 (ret 4) */
 void CC_THISCALL S4R_CTransportShip_SetIdAC(game::simulation::CTransportShip *self, uint32_t value); /* 0x4688A0 (ret 4) */
+uint32_t CC_THISCALL S4R_CTransportShip_ResetSecondaryDispatch(game::simulation::CTransportShip *self); /* 0x468AC0 (ret 0) */
 
 #endif

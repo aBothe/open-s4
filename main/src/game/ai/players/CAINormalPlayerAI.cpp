@@ -25,6 +25,7 @@
  * The list object's vtable: +0x14 load (object, stream), +0x18 save (object, stream). The secondary base's vtable: +8 is
  * called with ecx = this-4 when the list is empty on load.
  */
+#include "game/ai/sectors/CAINormalSectorAI.hpp"
 #include "s4.h"
 #include "game/ai/players/CAINormalPlayerAI.hpp"
 #include "game/ai/players/CAIPlayerAI.hpp"
@@ -39,7 +40,6 @@ const uint32_t kTagListBegin = 0xA5912002;
 const uint32_t kTagEnd = 0xA5912001;
 
 /* the original code of the base and the factory */
-#define FUN_00510330_Create     ((void *(CC_CDECL *)(void *secondary, uint32_t flag))0x00510330)
 
 typedef void (CC_STDCALL *PartStreamFn)(void *part, io::stream::CMemStream *stream);
 
@@ -71,7 +71,7 @@ void CAINormalPlayerAI::Load(io::stream::CMemStream &stream)
         for (uint32_t i = 0; i < listCount; ++i) {
             /* the secondary base at this-4 is the factory's argument; the new object is loaded and listed */
             void *secondary = reinterpret_cast<char *>(this) - 4;
-            void *object = FUN_00510330_Create(secondary, 0);
+            void *object = game::ai::sectors::CAINormalSectorAI::Create(secondary, 0);
             PartStreamFn loadObject = VtableSlot<PartStreamFn>(object, 0x14);
             loadObject(object, &stream);
             this->items[this->count] = object;

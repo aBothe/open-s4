@@ -48,8 +48,13 @@ public:
        byte). Returns this (the original returns the object in eax). */
     CTaskEntryList *Load(msvc6::IStream &stream);
 
-    /* 0x41BB10 (thiscall, one stack argument: the object id; ret 4): the index of the entry with that id from 0x41BC10 (not rebuilt;
-       -1 when none, then the result is 0). Otherwise the count goes down by one, the entry's flag and amount are read, the last entry
+    /* 0x41BC10 (thiscall, one stack argument: the object id; ret 4): the index of the first entry whose id word equals the id, or -1.
+       The count is read as a byte; the id words are read from the raw bytes (4 bytes an entry), so a count above 8 reads past the
+       entries as the original does. */
+    int32_t FindIndex(uint32_t objectId) const;
+
+    /* 0x41BB10 (thiscall, one stack argument: the object id; ret 4): the index of the entry with that id from FindIndex (-1 when
+       none, then the result is 0). Otherwise the count goes down by one, the entry's flag and amount are read, the last entry
        is copied over the gap (when the gap is not the last one), and the object of the id (CObjectList) gets its slot 17 with
        (flag, 0). Returns the amount, a signed byte. No NULL check on the object, as the original. */
     int32_t Remove(uint32_t objectId);
@@ -77,6 +82,7 @@ CC_THISCALL void S4R_CTaskEntryList_Add(game::tasks::CTaskEntryList *self, int32
                                         int32_t amount); /* 0x41BAC0 (ret 0x10) */
 CC_THISCALL game::tasks::CTaskEntryList *S4R_CTaskEntryList_Load(game::tasks::CTaskEntryList *self, void *stream); /* 0x41BC40 (ret 4) */
 CC_THISCALL int32_t S4R_CTaskEntryList_Remove(game::tasks::CTaskEntryList *self, uint32_t objectId); /* 0x41BB10 (ret 4) */
+CC_THISCALL int32_t S4R_CTaskEntryList_FindIndex(game::tasks::CTaskEntryList *self, uint32_t objectId); /* 0x41BC10 (ret 4) */
 CC_THISCALL void S4R_CTaskEntryList_Save(game::tasks::CTaskEntryList *self, void *stream); /* 0x41BCF0 (ret 4) */
 
 #endif

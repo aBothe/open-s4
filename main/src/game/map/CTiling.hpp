@@ -193,6 +193,11 @@ public:
        with the argument | 1, clears the dword at +0x8004 + 4 * slot and returns the slot */
     static uint32_t AllocateSlot(void *block, uint8_t flag);
 
+    /* 0x523280 (thiscall: the block in ecx, one stack argument, ret 4): when the count at +0 and the slot are both positive
+       (signed), the count drops by one, the slot's flag byte at +4 is cleared and the dword at +0x8004 + 4 * slot becomes -1.
+       Returns 1 when it did so, else 0. */
+    static uint32_t FreeSlot(void *block, int32_t slot);
+
     /* 0x5210F0 (cdecl: the tile, then the new sector id; ret 0; the frame of the original is 0x20008 bytes): the tile and the tiles
        linked to it, reached through tiles of the same sector that share a flag with the tile (mask 0x3C000000 of its flags),
        take the new sector (the word at + 4 of the record). The worklist holds the tiles to visit, the tile itself first. */
@@ -428,17 +433,17 @@ public:
     static void UnlinkRecordsFromCurrent();
 
     /* 0x5217D0 (cdecl, two stack arguments: a, then b; plain ret; name a guess): merges the record b into a. When the sectors
-       differ, MergeSectors(a, b); when the eco sectors differ, MergeEcoSectors(a, b). Then 0x521570 (cdecl, not rebuilt) runs
+       differ, MergeSectors(a, b); when the eco sectors differ, MergeEcoSectors(a, b). Then FloodTileWords (0x521570) runs
        with (b, a), the flood that puts a into the grid words of b. The cell count (bits 13..21) of a becomes the sum of both
-       counts, clamped to 0x100; b's count is cleared. Then 0x51F2B0 (cdecl, not rebuilt) runs with (a, b) and
+       counts, clamped to 0x100; b's count is cleared. Then MergeTileLinks (0x51F2B0) runs with (a, b) and
        TileRecord::Release(b). */
     static void MergeTileRecords(uint32_t a, uint32_t b);
     /* 0x521E90 (cdecl, two stack arguments: a, then b; plain ret; name a guess): RelabelSector(b, the sector of a); then the
-       block at 0x841D30 releases the old sector of b (0x523280, thiscall, one argument, not rebuilt). */
+       block at 0x841D30 releases the old sector of b (FreeSlot, 0x523280). */
     static void MergeSectors(uint32_t a, uint32_t b);
     /* 0x521F30 (cdecl, two stack arguments: a, then b; returns the surviving eco sector in eax; plain ret; name a guess): the
        eco sector with the smaller cell count (a's own when the counts are equal) loses. The tile of the loser (a or b) goes to
-       the survivor (0x521700, cdecl, not rebuilt), SetFlag0 runs, 0x4A0F30 (thiscall, two arguments, not rebuilt) runs with
+       the survivor (MoveEcoSectorTiles, 0x521700), SetFlag0 runs, CEcoSectorManager::AbsorbSector (0x4A0F30) runs with
        (survivor, loser), the loser's count becomes -1 and CEcoSectorManager::RemoveSector(loser) runs. */
     static uint32_t MergeEcoSectors(uint32_t a, uint32_t b);
     /* 0x520EC0 (cdecl, two stack arguments: pos, then tile; returns bool in al; plain ret; name a guess): a walk from the
@@ -448,15 +453,39 @@ public:
        their queue entries are dropped again when all six neighbours hold the seed. Returns false when the queue runs out.
        The original's frame (0x914 bytes) is not reproduced: the walk list is a local array. */
     static bool RegionTouchesTile(uint32_t pos, uint32_t tile);
-    /* 0x521A60 (cdecl, no arguments; plain ret; name a guess): 0x520CC0 (cdecl, not rebuilt) runs with the current record, then
+    /* 0x521A60 (cdecl, no arguments; plain ret; name a guess): RebuildTileLinks (0x520CC0) runs with the current record, then
        for the six deltas of 0x5F91B4 the probe's local index (from the probe position and the walk queue key) gives a mark
        flag per neighbour. For each neighbour k whose mark is clear and whose probe value (0x9040BC + 4k) is the current record,
-       0x520E60 (cdecl, two arguments, not rebuilt) runs with the pass and the probe position plus the delta of 0x5F7FC8 + 4k,
+       SplitCellTile (0x520E60) runs with the pass and the probe position plus the delta of 0x5F7FC8 + 4k,
        then the marks are read again and or-ed into the flags. */
     static void MarkProbeNeighbours();
     /* 0x521980 (cdecl, no arguments; plain ret; name a guess): GatherNeighbourhood(pass, x, y) with the pass at 0x904064 and the
        probe position at 0x9040B8 (x the low word, y the high word, signed). */
     static void GatherProbe();
+    /* 0x521570 (cdecl, two stack arguments: tile, then newTile; plain ret): a flood over the grid of the tile's pass, from the cell
+       of the tile's packed position. A cell whose word is tile takes the low word of newTile; each of its six neighbours (0x86AD48)
+       whose word is tile joins the walk. The walk queue is a ring of 256 cell indexes, as in the original's 0x408-byte frame. */
+    static void FloodTileWords(uint32_t tile, uint32_t newTile);
+    /* 0x51F2B0 (cdecl, two stack arguments: a, then b; plain ret): for each word of the link list of b (count byte at +0, words from
+       +4): when the list of a does not hold the word and the word is not a, TileLinks::AddWord(a, word) (0x51F100) runs, then
+       0x51F190 (cdecl, not rebuilt; index word, value b, replacement a). */
+    static void MergeTileLinks(uint32_t a, uint32_t b);
+    /* 0x521700 (cdecl, two stack arguments: tile, then survivor; plain ret): a walk from tile over the link lists. A record whose eco
+       sector is the eco sector of tile gets the low word of survivor as its eco sector, 0x521420 (cdecl, not rebuilt; record, eco
+       sector of tile, survivor) runs, and the entries of its link list whose owner is the owner of tile join the walk. The original's
+       frame is 0x20008 bytes: a queue of 0x8000 record indexes, not masked. */
+    static void MoveEcoSectorTiles(uint32_t tile, uint32_t survivor);
+    /* 0x520CC0 (cdecl, one stack argument: the tile; plain ret): a 0x100-byte set is reset and filled by TileWalkQueue::FloodFill from
+       the tile's pass and packed position. The old link list is released (TileLinks::ReleaseEntries, read after the flood), a new one
+       is created from the set (TileLinks::Create), stored at +0x10 and added (TileLinks::AddEntries). */
+    static void RebuildTileLinks(uint32_t tile);
+    /* 0x520E60 (cdecl, two stack arguments: pass, then pos; eax = the new index; plain ret): the cell of pos in the grid of pass takes
+       a copy of its tile (CopyTile). 0x520D20 (cdecl, not rebuilt; pass, cell, new index) runs, the new record's position becomes pos,
+       then 0x520C60 (cdecl, not rebuilt; new index) runs. The callers ignore the result. */
+    static uint32_t SplitCellTile(uint32_t pass, uint32_t pos);
+    /* 0x462940 (cdecl, two stack arguments: x, then y; eax = the sector; plain ret): the sector (low word of +4) of the tile of the cell
+       (x, y), the cell at W * y + x of the tile word grid 0x681DFC, W the map width at 0x6829A8. */
+    static uint32_t SectorOfCell(int32_t x, int32_t y);
 };
 
 } /* namespace game::map */
@@ -513,6 +542,7 @@ uint32_t CC_CDECL S4R_CTiling_SectorOfEcoSector(int32_t ecoSector);             
 void CC_CDECL S4R_CTiling_Setup(int32_t width, void *cells, void *flags, void *extra);
 void CC_FASTCALL S4R_CTiling_ResetBlockTable(void *block);
 uint32_t CC_THISCALL S4R_CTiling_AllocateSlot(void *block, uint8_t flag);
+uint32_t CC_THISCALL S4R_CTiling_FreeSlot(void *block, int32_t slot);
 int32_t CC_THISCALL S4R_CTiling_ProbeEdgeCells(game::map::CTiling *self, int32_t unused);
 void CC_THISCALL S4R_CTiling_ExcludeCellRing(game::map::CTiling *self, int32_t x, int32_t y);
 void CC_THISCALL S4R_CTiling_SetCellBit9(game::map::CTiling *self, int32_t x, int32_t y);
@@ -529,5 +559,11 @@ uint32_t CC_CDECL S4R_CTiling_MergeEcoSectors(uint32_t a, uint32_t b);          
 bool CC_CDECL S4R_CTiling_RegionTouchesTile(uint32_t pos, uint32_t tile);                   /* 0x520EC0 (cdecl, ret 0; bool in al) */
 void CC_CDECL S4R_CTiling_MarkProbeNeighbours();                                            /* 0x521A60 (cdecl, ret 0) */
 void CC_CDECL S4R_CTiling_GatherProbe();                                                    /* 0x521980 (cdecl, ret 0) */
+void CC_CDECL S4R_CTiling_FloodTileWords(uint32_t tile, uint32_t newTile);                  /* 0x521570 (cdecl, ret 0) */
+void CC_CDECL S4R_CTiling_MergeTileLinks(uint32_t a, uint32_t b);                           /* 0x51F2B0 (cdecl, ret 0) */
+void CC_CDECL S4R_CTiling_MoveEcoSectorTiles(uint32_t tile, uint32_t survivor);             /* 0x521700 (cdecl, ret 0) */
+void CC_CDECL S4R_CTiling_RebuildTileLinks(uint32_t tile);                                  /* 0x520CC0 (cdecl, ret 0) */
+uint32_t CC_CDECL S4R_CTiling_SplitCellTile(uint32_t pass, uint32_t pos);                   /* 0x520E60 (cdecl, ret 0; eax result) */
+uint32_t CC_CDECL S4R_CTiling_SectorOfCell(int32_t x, int32_t y);                           /* 0x462940 (cdecl, ret 0; eax result) */
 
 #endif

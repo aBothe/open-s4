@@ -7,7 +7,7 @@
    Also rebuilt: slot 22 (0x43D800; its EH frame is not reproduced).
    Also rebuilt: the two list notifications called by the net command dispatch (0x43D500 and 0x441750, not virtual).
    Also rebuilt (not virtual): the entry sweeps 0x43EE50 and 0x43F000, the probe 0x43F190, the icon links 0x43CD30 and the
-   table1D6 clear 0x442190.
+   table1D6 clear 0x442190, the ship target clear 0x43FBB0, the cart route 0x440DF0 and the donkey target clear 0x4405A0.
    Still original: the destructor body (0x43B3F0, EH-framed, it frees the vector at +0x2AC), and the shared slots of the interface.
 
    Fields after the interface's 0x178 bytes (only the ones used by the rebuilt slots are named):
@@ -161,6 +161,26 @@ public:
        nonzero. Called by slot 3 and slot 12 (when the owner is selected) and by RefreshTradePiles. */
     void DrawIconLinks();
 
+    /* 0x43FBB0 (thiscall, no arguments; ret 0; not virtual): the ship of field278 (kind 2 or 4, else null) gets the value 1 at +0xB8
+       (SetDwordB8) and the owner's id goes to it (0x468A90, then 0x4689F0), after KeyPairAdd(building role, field278, 1, byte +0xBD)
+       for the building of the word that 0x43CD10 picks with that byte. Only when that building is of kind 8; then field278 and flag27C
+       are cleared. The name is a guess. */
+    void ClearShipTarget();
+
+    /* 0x440DF0 (thiscall, no arguments; ret 0; not virtual): the cart of field290 (kind 2 or 4, else null) and the building of word17C
+       (kind 8, else null). FindPath (result of 0x58 bytes, flags 2) from the cart's position to the building's +0x4C point: when a path
+       is found, KeyPairAdd(building role, field290, 3, the cart's byte +0x13D), SetPending138(1), ApplyObjectA and
+       RegisterForLogicUpdate(1) run on the cart. Else, for each goods kind 0 to 0x2A with a count (CountGoods) and no 0x43C510 for
+       the kind, the count goes to the pile manager around the building's point in chunks of up to eight (DepositNear) and is removed
+       from the cart (RemoveGoods); then RefreshSectorLink runs on the cart. Both paths clear field290 and flag294. The name is a
+       guess. */
+    void RouteCartGoods();
+
+    /* 0x4405A0 (thiscall, no arguments; ret 0; not virtual): the object of field284 (kind 1, else null) has its task at +0x64; the
+       task gets SetPtrAt34 with the word 0x43CD10 picks with the task's byte +0x68, its +0x38 gets the owner's id (0x448EA0), then
+       SetOwnerValue(1) and 0x448640 run on it. Then field284 and flag288 are cleared. The name is a guess. */
+    void ClearDonkeyTarget();
+
     /* 0x43BB40 (thiscall, one argument: the stream; ret 4): virtual slot 1, the debug dump. The base dump (IBuildingRole::Dump), then
        the fields in the order of the original's dump (see the .cpp): the word at +0x17C, the tables at +0x180, +0x1AB, +0x1D6,
        +0x201 and +0x22C (43 signed bytes each), the run at +0x257, the pile ids, the ints and bools up to +0x298, the 12-byte
@@ -280,5 +300,8 @@ void CC_THISCALL S4R_CTradingBuildingRole_SweepEntriesA(game::roles::buildings::
 void CC_THISCALL S4R_CTradingBuildingRole_SweepEntriesB(game::roles::buildings::CTradingBuildingRole *self); /* 0x43F000 (ret 0) */
 void CC_THISCALL S4R_CTradingBuildingRole_ProbeTradeTargets(game::roles::buildings::CTradingBuildingRole *self); /* 0x43F190 (ret 0) */
 void CC_THISCALL S4R_CTradingBuildingRole_DrawIconLinks(game::roles::buildings::CTradingBuildingRole *self); /* 0x43CD30 (ret 0) */
+void CC_THISCALL S4R_CTradingBuildingRole_ClearShipTarget(game::roles::buildings::CTradingBuildingRole *self); /* 0x43FBB0 (ret 0) */
+void CC_THISCALL S4R_CTradingBuildingRole_RouteCartGoods(game::roles::buildings::CTradingBuildingRole *self); /* 0x440DF0 (ret 0) */
+void CC_THISCALL S4R_CTradingBuildingRole_ClearDonkeyTarget(game::roles::buildings::CTradingBuildingRole *self); /* 0x4405A0 (ret 0) */
 
 #endif

@@ -29,8 +29,13 @@ struct CStatistic {
     uint32_t    KindCount(uint32_t player, uint32_t kind);
     /* 0x4B9FC0 (thiscall, four stack arguments: the player, the race, the kind and the amount; ret 0x10): adds the amount, times the
        signed bytes +2, +3 and +4 of the building-type record (0x68CFB0 + 848 * (kind + 83 * race)), to the player's sums through
-       0x4B9C50 (not rebuilt), with the flag for kinds 0x40..0x4B. Returns the eax the original leaves (see the .cpp). */
+       AddToPlayerSums (0x4B9C50), with the flag for kinds 0x40..0x4B. Returns the eax the original leaves (see the .cpp). */
     uint32_t    AddWeightedAmount(uint32_t player, uint32_t race, uint32_t kind, int32_t amount);
+    /* 0x4B9C50 (thiscall on the player's block rec = this + 4 + 0x1128 * player, five stack arguments: the player, w3, w2, w4 and
+       the flag; ret 0x14): adds w3, w2 and w4 to the block's sums (+0xBA4, +0xBA8, +0xBAC, and their total to +0xBC4), and to
+       +0xBB0, +0xBB4 and +0xBB8 when the flag byte is set; then S4R_PlayerStat_Update runs for the player. Returns the dword at
+       +0x1074 as it was before that update, which is the eax the original leaves. Static: it takes the block, not CStatistic. */
+    static uint32_t AddToPlayerSums(char *rec, uint32_t player, uint32_t w3, uint32_t w2, uint32_t w4, uint32_t flag);
     /* 0x4B9330 (thiscall, three stack arguments; ret 0xC): takes the amount off the player's count of the kind (+0x22C) and off the
        total at +0x610, with no clamp, then calls AddWeightedAmount (0x4B9FC0) with the player's race and the negated amount. */
     void        RemoveOfKind(int player, int kind, int amount); /* 0x4b8ea0 (ret 0xC): takes up to the amount off the player's count of the kind */
@@ -143,6 +148,8 @@ void CC_THISCALL S4R_CStatistic_Subtract(game::statistics::CStatistic *self, int
 uint32_t CC_THISCALL S4R_CStatistic_KindCount(game::statistics::CStatistic *self, uint32_t player, uint32_t kind); /* 0x4B8F00 (ret 8) */
 uint32_t CC_THISCALL S4R_CStatistic_AddWeightedAmount(game::statistics::CStatistic *self, uint32_t player, uint32_t race,
                                                       uint32_t kind, int32_t amount); /* 0x4B9FC0 (ret 0x10) */
+uint32_t CC_THISCALL S4R_CStatistic_AddToPlayerSums(char *rec, uint32_t player, uint32_t w3, uint32_t w2, uint32_t w4,
+                                                    uint32_t flag); /* 0x4B9C50 (ret 0x14; ecx = the player's block) */
 void CC_THISCALL S4R_CStatistic_RemoveOfKind(game::statistics::CStatistic *self, int player, int kind, int amount); /* 0x4B9330 */
 void CC_THISCALL S4R_CStatistic_CountPlayerSlot(game::statistics::CStatistic *self, uint32_t player, uint32_t slot); /* 0x4B91A0 (ret 8) */
 void CC_THISCALL S4R_CStatistic_AddToSlot(game::statistics::CStatistic *self, uint32_t player, uint32_t slot, uint32_t amount); /* 0x4B8F80 (ret 0xC) */

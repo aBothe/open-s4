@@ -19,6 +19,7 @@
 #include "game/objects/DrawRecord.hpp"
 #include "game/objects/CBuilding.hpp"
 #include "game/simulation/CObjectList.hpp"
+#include "game/objects/CCart.hpp"
 
 using game::simulation::ObjectFlags;
 using game::tasks::CEntityEvent;
@@ -270,7 +271,7 @@ void game::simulation::CTransportShip::RunSecondaryDispatch()
         DrainIfAnyCount();
     }
     reinterpret_cast<Fn1>(static_cast<uintptr_t>(0x00468BC0u))(this, 0u);
-    reinterpret_cast<Fn0>(static_cast<uintptr_t>(0x00468AC0u))(this);
+    ResetSecondaryDispatch();
 }
 
 void CC_THISCALL S4R_CTransportShip_RunSecondaryDispatch(game::simulation::CTransportShip *self)
@@ -279,10 +280,34 @@ void CC_THISCALL S4R_CTransportShip_RunSecondaryDispatch(game::simulation::CTran
     S4R_NO_TAIL_JUMP();
 }
 
+/* 0x468AC0 (thiscall, no arguments; ret 0; not virtual). See CTransportShip.hpp. The name is a guess. The dword at +0xB0 is read
+   before DrainIfAnyCount (0x468A40) runs. The position event is CCart::PostPositionEvent (0x46AB60, rebuilt in CCart.cpp), which the
+   original also runs on the ship; the flag argument of 0x46AB60 is not read. A null ship crashes on its +0xB0, as the original does.
+   The eax left at the ret is 0: SetIdAC(0) is the last call that sets it, and the flag store does not touch eax. */
+uint32_t game::simulation::CTransportShip::ResetSecondaryDispatch()
+{
+    const uint32_t point = dwordB0;
+    DrainIfAnyCount();
+    reinterpret_cast<game::simulation::CCart *>(this)->PostPositionEvent(static_cast<int32_t>(point & 0xFFFFu),
+                                                                          static_cast<int32_t>(point) >> 16);
+    game::simulation::SetByteB4(this, 0u);
+    game::simulation::SetByteB5(this, 0u);
+    SetIdA8(0u);
+    SetIdAC(0u);
+    byte124 = 1;
+    return 0;
+}
+
+uint32_t CC_THISCALL S4R_CTransportShip_ResetSecondaryDispatch(game::simulation::CTransportShip *self)
+{
+    const uint32_t result = self->ResetSecondaryDispatch();
+    S4R_NO_TAIL_JUMP();
+    return result;
+}
+
 /* 0x4688C0 (thiscall, no arguments; ret 0). See CTransportShip.hpp. The name is a guess. */
 void game::simulation::CTransportShip::ClearSecondaryIdAndDispatch()
 {
-    typedef void(CC_THISCALL *Fn0)(void *);
     typedef void(CC_THISCALL *Fn1)(void *, uint32_t);
     typedef void(CC_THISCALL *Fn2)(void *, uint32_t, uint32_t);
 
@@ -300,7 +325,7 @@ void game::simulation::CTransportShip::ClearSecondaryIdAndDispatch()
     const uint32_t idWord = id;
     reinterpret_cast<Fn2>(static_cast<uintptr_t>(0x0043D230u))(target, idWord, 1u);
     reinterpret_cast<Fn1>(static_cast<uintptr_t>(0x00468BC0u))(this, 0u);
-    reinterpret_cast<Fn0>(static_cast<uintptr_t>(0x00468AC0u))(this);
+    ResetSecondaryDispatch();
 }
 
 void CC_THISCALL S4R_CTransportShip_ClearSecondaryIdAndDispatch(game::simulation::CTransportShip *self)

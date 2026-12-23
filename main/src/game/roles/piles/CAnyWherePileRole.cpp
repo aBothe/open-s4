@@ -3,7 +3,7 @@
    (slots 15 to 17), 0x4195B0 (slot 18), 0x419470 (slot 19, the scalar deleting destructor).
    0x4194A0 (slot 1, Dump: IPileRole::Dump, then ' ' 1 ' ').
    Not rebuilt yet (original code): the load constructor (0x419320).
-   The pool lookup 0x41B5E0 and the pile helpers 0x41A690, 0x41AA00, 0x41AA50 and the trade role's 0x41C050 are the original's. */
+   The pile helpers 0x41A690, 0x41AA00, 0x41AA50 and the trade role's 0x41C050 are the original's. */
 #include "s4.h"
 #include "msvc6_stream.h"
 #include "game/EntityConstants.hpp"
@@ -22,7 +22,6 @@ using game::simulation::ObjectFlags;
 #define PILE_TICKS_ANYWHERE   0x1F                        /* the RegisterForLogicUpdate argument of the any-where role */
 
 #define ORIG_41AA00(p)        ((void (CC_THISCALL *)(void *))0x00041AA00)(p)        /* ret 0 */
-#define ORIG_41B5E0(p, a)     ((uint32_t (CC_THISCALL *)(void *, unsigned))0x0041B5E0)(p, a) /* ret 4 */
 
 /* the pile's virtual slots: 10 is ObjectBase::GetHealth (0x472A60, ret 0); slot 26 (vtable offset 0x68) is not named yet */
 #define PILE_VT_GETBYTE21(p)  ((unsigned (CC_THISCALL *)(void *))VFUNC(p, 10))(p)
@@ -40,10 +39,10 @@ int CAnyWherePileRole::TypeId()
     return ANYWHERE_TYPE_ID;
 }
 
-/* 0x419550 (thiscall, one argument: the object, read from the stack; ret 4): the pool lookup of the object's id (+0x08) */
+/* 0x419550 (thiscall, one argument: the object, read from the stack; ret 4): CPileManager::KillPile of the object's id (+0x08) */
 uint32_t CAnyWherePileRole::Slot4Lookup(game::simulation::ObjectBase *obj)
 {
-    return ORIG_41B5E0(game::simulation::CPileManager::Instance(), obj->id);
+    return game::simulation::CPileManager::Instance()->KillPile(obj->id);
 }
 
 /* 0x4194D0 (thiscall, one argument: the pile; ret 4): the attach of an any-where role (slot 9) */
@@ -58,8 +57,8 @@ void CAnyWherePileRole::Attach(game::simulation::CPile *pile)
         S4R_AddToCellList(pile, static_cast<uint32_t>(-1), 0);
         pile->RegisterForLogicUpdate(PILE_TICKS_ANYWHERE);
     } else {
-        /* the pool lookup of this role's word at +0x04 (the result is not used) */
-        ORIG_41B5E0(game::simulation::CPileManager::Instance(), savedWord);
+        /* KillPile of this role's word at +0x04 (the result is not used) */
+        game::simulation::CPileManager::Instance()->KillPile(savedWord);
     }
 }
 

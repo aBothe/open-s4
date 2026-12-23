@@ -71,7 +71,6 @@ static inline util::CRandom &AIRandom() { return *GAME_VAR(util::CRandom *, 0x00
 #define FUN_00511B50_Assign     ((uint8_t (CC_THISCALL *)(void *owner, uint32_t *x, uint32_t *y, uint32_t a3, uint32_t a4))0x00511B50) /* ret 0x10 */
 #define FUN_00510D90_Assign     ((void (CC_THISCALL *)(void *owner, void *node, uint32_t pos, uint32_t kind, uint32_t value))0x00510D90) /* ret 0x10 */
 #define FUN_00426040_Find       ((void *(CC_THISCALL *)(void *table, uint32_t p, uint32_t kind))0x00426040) /* ret 8 (table 0x6E4F80) */
-#define FUN_00431B90_Check      ((uint8_t (CC_THISCALL *)(void *role, void *building))0x00431B90)        /* ret 4 */
 #define FUN_00431C00_Other      ((void (CC_THISCALL *)(void *role, void *building))0x00431C00)           /* ret 4 */
 #define FUN_0050BBC0_IterInit   ((void (CC_THISCALL *)(void *iter, uint32_t p, uint32_t kind))0x0050BBC0) /* ret 8 */
 #define FUN_005023F0_Original   ((uint32_t (CC_THISCALL *)(void *self, uint32_t a, uint32_t b))0x005023F0) /* ret 8: the attack's start (not rebuilt; (self, mode, flag)) */

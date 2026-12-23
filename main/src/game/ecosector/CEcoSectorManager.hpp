@@ -37,6 +37,11 @@ public:
     void          Reset();                                 /* 0x49fe50: destroys all slots, empties ids */
     int           CountTakenIn(int sector);                /* 0x49ffa0 */
     void          RemoveId(int owner, unsigned id);        /* 0x4a16c0: swap with last, end -= 1 */
+    /* 0x4A0F30 (thiscall, two stack arguments: the survivor and the loser sector ids, both indexes of the table at 0x7798A4; ret 8):
+       the loser's sector is absorbed by the survivor's (called by CTiling::MergeEcoSectors). flag0 is cleared, the AI manager's
+       event 0xF runs (slot 11), the survivor's byte and word fields take the loser's, the byte vectors are added, the loser's
+       object lists move to the survivor, and the 67 words at +0x24 are added. See the .cpp. */
+    void          AbsorbSector(int survivor, int loser);
     /* the sector table at 0x7798A4 (sectors by id, below 0x4000; an empty entry gives 0 or false). The serial is the dword at +0xC
        of the sector (SetSlot writes it), the owner is the byte at +0x12 (CEcoSector::owner). */
     static uint8_t SectorOwner(uint32_t id);                       /* 0x5097E0 (cdecl, one argument, ret 0) */
@@ -99,4 +104,5 @@ int  CC_THISCALL S4R_CEcoSectorManager_AddSectorWrap(game::ecosector::CEcoSector
 void CC_THISCALL S4R_CEcoSectorManager_Reset(game::ecosector::CEcoSectorManager *self);
 int  CC_THISCALL S4R_CEcoSectorManager_CountTakenIn(game::ecosector::CEcoSectorManager *self, int sector);
 void CC_THISCALL S4R_CEcoSectorManager_RemoveId(game::ecosector::CEcoSectorManager *self, int owner, unsigned id);
+void CC_THISCALL S4R_CEcoSectorManager_AbsorbSector(game::ecosector::CEcoSectorManager *self, int survivor, int loser); /* 0x4A0F30 (ret 8) */
 #endif

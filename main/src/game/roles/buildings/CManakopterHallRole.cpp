@@ -202,6 +202,34 @@ CC_THISCALL void S4R_CManakopterHallRole_Setup(game::roles::buildings::CManakopt
     S4R_NO_TAIL_JUMP();
 }
 
+/* 0x431B90 (thiscall, one argument: the building; ret 4; the result is al). The check of the hall's building. With active 3 the
+   result is 1 at once. Otherwise field17C, counter180 and counter184 must each be at least the globals 0x72C388, 0x72C368 and
+   0x72C378 (signed compares; a smaller one gives 0), and the dword of the table at 0x732BC8 for the building's player (the table
+   has eight-byte entries) must be zero. Then active becomes 3, the building is registered for the logic update with 1, and the
+   result is 1. The original leaves eax = this on the first path; callers read al only, so the port returns the byte. */
+uint8_t game::roles::buildings::CManakopterHallRole::CheckBuilding(game::simulation::ObjectBase *building)
+{
+    if (active == 3)
+        return 1;
+    if (static_cast<int32_t>(field17C) < static_cast<int32_t>(GAME_VAR(uint32_t, 0x0072C388)))
+        return 0;
+    if (static_cast<int32_t>(counter180) < static_cast<int32_t>(GAME_VAR(uint32_t, 0x0072C368)))
+        return 0;
+    if (static_cast<int32_t>(counter184) < static_cast<int32_t>(GAME_VAR(uint32_t, 0x0072C378)))
+        return 0;
+    const unsigned player = building->Player();
+    if (reinterpret_cast<const uint32_t *>(0x00732BC8)[player * 2] != 0)
+        return 0;
+    active = 3;
+    building->RegisterForLogicUpdate(1);
+    return 1;
+}
+
+uint8_t CC_THISCALL S4R_CManakopterHallRole_CheckBuilding(game::roles::buildings::CManakopterHallRole *self, game::simulation::ObjectBase *building)
+{
+    return self->CheckBuilding(building);
+}
+
 /* 0x4317F0 (thiscall, one argument: the building; ret 4): virtual slot 3 (see the header). The name is a guess.
    State 2: field17C goes up by one when it is below counter180, counter184 and the global 0x72C388 (signed compares); then
    RegisterForLogicUpdate(0x1F). State 3: the three counts left are 0x72C388 - field188 (index 0), 0x72C378 - field190 (index 2)

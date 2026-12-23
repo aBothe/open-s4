@@ -42,6 +42,11 @@ public:
        it on this object (the pile manager at 0x68CF60) before the static objects after it are destroyed. */
     void ClearCreations();
 
+    /* 0x41B5E0 (thiscall, one argument: the id; ret 4; the result is the eax of the kill): a zero id returns 0 at once. Otherwise
+       the creation counter goes down by one and CMapObjectMgr::Kill (0x476070, thiscall on the global at 0xA32A2C, arguments id
+       and 0) runs; its eax is returned. The name is a guess. The code at 0x41B600 is the same (see CPileManager.cpp). */
+    uint32_t KillPile(uint32_t id);
+
     /* 0x41B620 (thiscall that never reads ecx; one stack argument: the id; ret 4): a stub of the pile pool. It does nothing with
        the id. Static: the object is not read. */
     static void IgnoreId(uint32_t id);
@@ -61,6 +66,8 @@ int CC_THISCALL S4R_CPileManager_Create(game::simulation::CPileManager *self, in
                                         unsigned roleKind, uint8_t byte4A, uint8_t byte49, uint16_t word4C, uint16_t word4E);
 void CC_THISCALL S4R_CPileManager_DepositNear(game::simulation::CPileManager *self, int x, int y, int value, int count);
 void CC_THISCALL S4R_CPileManager_ClearCreations(game::simulation::CPileManager *self); /* 0x41B1C0 (ret 0) */
+uint32_t CC_THISCALL S4R_CPileManager_KillPile(game::simulation::CPileManager *self, uint32_t id); /* 0x41B5E0 (ret 4) */
+uint32_t CC_THISCALL S4R_CPileManager_KillPile_41B600(game::simulation::CPileManager *self, uint32_t id); /* 0x41B600 (ret 4) */
 void CC_STDCALL S4R_CPileManager_IgnoreId_41B620(uint32_t id); /* 0x41B620 (ret 4) */
 
 #endif
