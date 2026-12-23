@@ -102,6 +102,32 @@ void CC_THISCALL S4R_MovingEntity_Write(game::simulation::MovingEntity *self, ms
 /* the hook entry of MovingEntity::WriteBase (0x470B10, thiscall, one argument; ret 4) */
 void CC_THISCALL S4R_MovingEntity_WriteBase(game::simulation::MovingEntity *self, msvc6::OStream *stream) { self->WriteBase(*stream); S4R_NO_TAIL_JUMP(); }
 
+namespace game::simulation {
+
+/* 0x454550 (thiscall, no arguments; ret 0): the goal check. The flag OutOfAction (0x04000000) gives 0xFFFFFFFF; no walker gives
+   0x48. Otherwise the walker's virtual slot 3 (CWalking::Walk, the position +0x18) gives the value, and 0x454590 (thiscall on this,
+   one argument; ret 4; not rebuilt) gives the answer, which is returned whole. */
+uint32_t MovingEntity::GoalCheck()
+{
+    if (HasFlag(ObjectFlags::OutOfAction))
+        return 0xFFFFFFFFu;
+    game::movement::CWalking *const w = walker;
+    if (w == nullptr)
+        return 0x48u;
+    const int walkResult = ((int(CC_THISCALL *)(void *, int))VFUNC(w, 3))(w, static_cast<int>(pos));
+    return ((uint32_t(CC_THISCALL *)(void *, uint32_t))0x00454590u)(this, static_cast<uint32_t>(walkResult));
+}
+
+}
+
+/* the hook entry of MovingEntity::GoalCheck (0x454550, thiscall, no arguments; ret 0) */
+uint32_t CC_THISCALL S4R_MovingEntity_GoalCheck(game::simulation::MovingEntity *self)
+{
+    const uint32_t result = self->GoalCheck();
+    S4R_NO_TAIL_JUMP();
+    return result;
+}
+
 namespace {
 
 uint32_t CallThisThree46A520(void *self, uint32_t low, uint32_t high)

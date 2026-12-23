@@ -34,6 +34,11 @@ public:
        It becomes 0 when the amount is at least the value; otherwise value - amount, and for the value 0xFF one more than that.
        The name is a guess. */
     void ReduceStepRemaining(uint32_t amount);
+    /* 0x454550 (thiscall, no arguments; ret 0): the goal check of the entity (the settlers and soldiers call it on the settler).
+       0xFFFFFFFF when the flag OutOfAction (0x04000000) is set; 0x48 without a walker (+0x54); else the walker's virtual slot 3
+       (CWalking::Walk) gets the position (+0x18), and its result goes to 0x454590 (thiscall, one argument, ret 4; not rebuilt),
+       whose whole eax is the answer. */
+    uint32_t GoalCheck();
     /* 0x479EC0 (thiscall, one argument: the stream; ret 4; slot 1 of the vtable, the object's Save): the moving record.
        The base record (0x470B10, not rebuilt) first, then ' ' 1 ' ', then the fields as ' ' value ' ': the heading (signed byte
        +0x44), the byte +0x45, the action (byte +0x46), the dword +0x4C, and whether the walker +0x54 is set; the walker's
@@ -107,6 +112,7 @@ void CC_THISCALL S4R_MovingEntity_WalkerSlot6(game::simulation::MovingEntity *se
 void CC_THISCALL S4R_MovingEntity_ReduceStepRemaining(game::simulation::MovingEntity *self, uint32_t amount);
 void CC_THISCALL S4R_MovingEntity_Write(game::simulation::MovingEntity *self, msvc6::OStream *stream);
 void CC_THISCALL S4R_MovingEntity_WriteBase(game::simulation::MovingEntity *self, msvc6::OStream *stream);
+uint32_t CC_THISCALL S4R_MovingEntity_GoalCheck(game::simulation::MovingEntity *self); /* 0x454550 (ret 0) */
 
 /* 0x46E230 (thiscall, one argument: the event (CEntityEvent: type +4, +8, +0xC, +0x10, +0x14); ret 4): the base event handler of the moving
    entities (CCart and CCatapult call it by address). Types 7, 0x11 (with +8 = 0xD), 0x18 and 0x19 have their own code; the others go to 0x46A8F0.

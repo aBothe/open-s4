@@ -1,4 +1,4 @@
-/* game/tasks/TaskEntryList.hpp - a small fixed list of 8 entries (4 bytes each: uint16 object id, then two bytes; the count is the byte at +0x20
+/* game/tasks/TaskEntryList.hpp - the release of the task list (game/tasks/CTaskEntryList.hpp), a small fixed list of 8 entries (4 bytes each: uint16 object id, then two bytes; the count is the byte at +0x20
    of the list). Three functions of the original work on it: 0x41BB60 (thiscall, one argument; ret 4): for each entry with a nonzero id,
    the object's virtual slot 20 is called with the argument; 0x41BBA0 (thiscall, no arguments; ret 0): for each entry with a nonzero id,
    slot 17 is called with (the entry's third byte, 0); then the list is cleared (0x41BBF0: the 32 bytes and the count set to 0).
@@ -12,9 +12,6 @@
 
 namespace game::tasks {
 
-void VisitEntriesSlot20(void *list, uint32_t arg);
-void VisitEntriesSlot17(void *list);
-void ClearEntries(void *list);
 void ReleaseTaskLists(void *self);
 
 }

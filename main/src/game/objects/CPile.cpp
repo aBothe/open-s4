@@ -13,6 +13,7 @@
  */
 #include "game/map/TileRecord.hpp"
 #include "game/map/Landscape.hpp"
+#include "game/map/CellObjectList.hpp"
 #include "s4.h"
 #include "game/objects/DrawRecord.hpp"
 #include "game/objects/CPile.hpp"
@@ -35,7 +36,6 @@ using game::simulation::ObjectFlags;
 using game::persistence::ThrowInvalidEntityVersion;
 using game::tasks::CEntityEvent;
 using game::tasks::ReleaseTaskLists;
-using game::tasks::VisitEntriesSlot20;
 
 namespace game::simulation {
 
@@ -48,9 +48,8 @@ namespace game::simulation {
    are not known) and the cells per row (0x6829A8) */
 
 /* The calls to the original helpers, each with its original address and convention. */
-/* 0x41BBF0 (thiscall, no arguments; ret 0): the sub-object at +0x5C (0x21 bytes zeroed) */
-/* 0x41BC40 (thiscall, one argument: the stream; ret 4): the sub-object's load (the version 1 record) */
-#define CALL_SUBRECORD_LOAD(self, stream)   ((void (CC_THISCALL *)(void *, void *))0x0041BC40)((self), (stream))
+/* 0x41BBF0 (thiscall, no arguments; ret 0): the sub-record at +0x5C (0x21 bytes zeroed): CTaskEntryList::Clear, called by the
+   CTaskEntryList load. The sub-record's load 0x41BC40 and its add 0x41BAC0 are CTaskEntryList::Load and ::Add (subRecord). */
 /* 0x41B4D0 (cdecl, two arguments: the stream, the role type; ret 0): the pile role factory (kept original, the roles family) */
 /* 0x401C40 (cdecl, two arguments: the cell, the id; ret 0): the id of the object in the cell's word (map boundary, kept original) */
 #define CALL_SET_CELL_WORD(cell, id)        ((void (CC_CDECL *)(unsigned, int))0x00401C40)((cell), (id))
@@ -78,7 +77,7 @@ CPile *CPile::Construct(int x, int y, uint8_t pileKindArg, int amount, uint8_t r
     pileKind = pileKindArg;
     roleOwned = roleOwnedArg;
     role = roleArg;
-    S4R_ClearEntries(subRecord);
+    subRecord.Clear();
     amountByte = (uint8_t)amount;
     byte49 = byte49Arg;
     byte4A = byte4AArg;
@@ -173,7 +172,7 @@ CPile *CPile::ConstructForLoad(msvc6::IStream &stream)
     CALL_BASE_LOAD(this, &stream);
     roleOwned = 0;
     role = 0;
-    CALL_SUBRECORD_LOAD(subRecord, &stream);
+    subRecord.Load(stream);
     vtbl = CPILE_VTBL;
 
     unsigned version = 0;
@@ -334,7 +333,7 @@ void game::simulation::CPile::WriteImageRecord(int32_t *record)
 /* 0x41A8C0 (thiscall, one argument: the object id; ret 4): see CPile.hpp. */
 void game::simulation::CPile::QueueStep(int objectId)
 {
-    const int32_t value = ((int32_t(CC_THISCALL *)(void *, int32_t))0x0041BB10u)(subRecord, objectId);
+    const int32_t value = ((int32_t(CC_THISCALL *)(void *, int32_t))0x0041BB10u)(&subRecord, objectId);
     if (value < 0) {
         ((void(CC_THISCALL *)(void *, int32_t))0x0041A490u)(this, -value);
     } else if (value > 0) {
@@ -347,7 +346,7 @@ void game::simulation::CPile::QueueStep(int objectId)
    negated value, above 0 gives 0x41A670 (no argument), 0 does nothing. */
 void game::simulation::CPile::QueueStepSlot16(int32_t objectId)
 {
-    const int32_t value = ((int32_t(CC_THISCALL *)(void *, int32_t))0x0041BB10u)(subRecord, objectId);
+    const int32_t value = ((int32_t(CC_THISCALL *)(void *, int32_t))0x0041BB10u)(&subRecord, objectId);
     if (value < 0) {
         ((void(CC_THISCALL *)(void *, int32_t))0x0041A620u)(this, static_cast<int32_t>(0u - static_cast<uint32_t>(value)));
     } else if (value > 0) {
@@ -468,7 +467,7 @@ uint32_t CC_THISCALL S4R_CPile_GetAmountByte(game::simulation::CPile *self)
 /* 0x41A900 (virtual slot 28; thiscall, one argument; ret 4): the sub-record list visited with the argument */
 void game::simulation::CPile::VisitSubRecordSlot20(uint32_t arg)
 {
-    VisitEntriesSlot20(subRecord, arg);
+    subRecord.VisitSlot20(arg);
 }
 
 void CC_THISCALL S4R_CPile_VisitSubRecordSlot20(game::simulation::CPile *self, uint32_t arg)
@@ -548,7 +547,7 @@ game::simulation::DrawRecord *game::simulation::CPile::StepAndDraw()
 void game::simulation::CPile::Dump(msvc6::OStream &os)
 {
     ((void (CC_THISCALL *)(void *, void *))0x00470B10)(this, &os);
-    ((void (CC_THISCALL *)(void *, void *))0x0041BCF0)(subRecord, &os);
+    ((void (CC_THISCALL *)(void *, void *))0x0041BCF0)(&subRecord, &os);
     os << ' '; os << 1u; os << ' ';
     os << ' '; os << static_cast<int>(pileKind); os << ' ';
     os << ' '; os << static_cast<int>(amountByte); os << ' ';
@@ -580,8 +579,8 @@ void game::simulation::CPile::ReleaseFromWorld()
 
     /* the CEntityEvent of the original's local: vtable 0x5C2524, event 9, type 0, data0 = the id, data1 and data2 zero */
     CEntityEvent event = {(void *)0x005C2524, 9, 0, static_cast<int>(id), 0, 0};
-    VisitEntriesSlot20(subRecord, static_cast<uint32_t>(reinterpret_cast<uintptr_t>(&event)));
-    game::tasks::VisitEntriesSlot17(subRecord);
+    subRecord.VisitSlot20(static_cast<uint32_t>(reinterpret_cast<uintptr_t>(&event)));
+    subRecord.VisitSlot17();
     game::simulation::CMapObjectMgr::Current()->UnregisterFromLogicUpdate(managerAnswer, static_cast<int>(id));
     /* 0x41B620: the pile pool's stub (ret 4, nothing to do); it belongs to the pile manager at 0x68CF60 */
     game::simulation::CPileManager::IgnoreId(static_cast<uint32_t>(id));
@@ -631,20 +630,52 @@ void game::simulation::CPile::GivePileToOwner(uint32_t ownerId)
     ((void (CC_THISCALL *)(void *, uint32_t))VFUNC(owner, 29))(owner, static_cast<uint32_t>(id));
 }
 
-/* 0x41A910 (thiscall, three arguments: the object id, the amount, the flag; ret 0xC): the four arguments of 0x41BAC0 are pushed in
-   the order flag, this pile's id, the object id, the negated amount (so 0x41BAC0 sees them as its first to fourth parameters).
-   Then 0x41A5F0 with the amount. Both are original functions (not rebuilt); the sub-record's class is not known. */
-void game::simulation::CPile::AddEntry(int objectId, int amount, int flag)
+/* 0x41A5F0 (thiscall, one stack argument: the count; ret 4): see CPile.hpp. The byte +0x46 is incremented per item (the original's
+   inc al, 8 bits), and the role is read again for each item (its slot 5 gets this). */
+void game::simulation::CPile::ReserveItems(int count)
 {
-    ((void (CC_THISCALL *)(void *, int, uint32_t, int, int))0x0041BAC0)(subRecord, flag, static_cast<uint32_t>(id), objectId, -amount);
-    ((void (CC_THISCALL *)(void *, int))0x0041A5F0)(this, amount);
+    for (int i = 0; i < count; ++i) {
+        byte46 = static_cast<uint8_t>(byte46 + 1);
+        ((void (CC_THISCALL *)(void *, CPile *))VFUNC(role, 5))(role, this);
+    }
 }
 
-/* 0x41C050 (static; two stack arguments: the pile and the kind; ret 8; ecx is not read): forwards to 0x41AA70 (thiscall on the pile,
-   one argument, ret 4; not rebuilt) and returns its eax in full. */
+/* 0x41A910 (thiscall, three arguments: the object id, the amount, the flag; ret 0xC): the sub-record gets an entry through
+   subRecord.Add (0x41BAC0) with (flag, this pile's id, the object id, the negated amount), then ReserveItems (0x41A5F0) with the amount. */
+void game::simulation::CPile::AddEntry(int objectId, int amount, int flag)
+{
+    subRecord.Add(flag, static_cast<uint32_t>(id), static_cast<uint32_t>(objectId), -amount);
+    ReserveItems(amount);
+}
+
+/* 0x41AA70 (thiscall, one stack argument: the kind; ret 4): see CPile.hpp. The original's order is kept: the kind test (signed), the
+   virtual slot 15 compare, ReleaseTaskLists, then the old amount byte is read (after the call), RemoveIfListed (cell 0), the statistics
+   with -old, the kind store, the statistics with old, and the cell add when flag50 is set. The flag is read after the statistics.
+   Result: al is the bool. Not reproduced: the upper 24 bits of eax, which the original leaves as the callees (CountAmount) left them. */
+bool game::simulation::CPile::ChangeKindTo(int kind)
+{
+    if (kind <= 0 || kind >= 0x2B)
+        return false;
+    const uint32_t current = ((uint32_t (CC_THISCALL *)(void *))VFUNC(this, 15))(this);
+    if (current == static_cast<uint32_t>(kind))
+        return false;
+
+    ReleaseTaskLists(this);
+    const int oldAmount = static_cast<int>(amountByte);
+    game::map::RemoveIfListed(this, 0u);
+    CountAmount(-oldAmount, 0);
+    pileKind = static_cast<uint8_t>(kind);
+    CountAmount(oldAmount, 0);
+    if (flag50 != 0)
+        game::map::AddToCellList(this, 0xFFFFFFFFu, 0u);
+    return true;
+}
+
+/* 0x41C050 (static; two stack arguments: the pile and the kind; ret 8; ecx is not read): ChangeKindTo. The original returns the whole
+   eax of 0x41AA70; here the bool is returned as 0 or 1 (see ChangeKindTo). */
 uint32_t game::simulation::CPile::ChangeKind(CPile *pile, int kind)
 {
-    return ((uint32_t (CC_THISCALL *)(void *, int))0x0041AA70)(pile, kind);
+    return pile->ChangeKindTo(kind) ? 1u : 0u;
 }
 
 CC_THISCALL void S4R_CPile_GivePileToOwner(game::simulation::CPile *self, uint32_t ownerId)
@@ -665,4 +696,17 @@ CC_THISCALL uint32_t S4R_CPile_ChangeKind(void *unusedEcx, game::simulation::CPi
     uint32_t result = game::simulation::CPile::ChangeKind(pile, kind);
     S4R_NO_TAIL_JUMP();
     return result;
+}
+
+bool CC_THISCALL S4R_CPile_ChangeKindTo(game::simulation::CPile *self, int kind)
+{
+    const bool result = self->ChangeKindTo(kind);
+    S4R_NO_TAIL_JUMP();
+    return result;
+}
+
+void CC_THISCALL S4R_CPile_ReserveItems(game::simulation::CPile *self, int count)
+{
+    self->ReserveItems(count);
+    S4R_NO_TAIL_JUMP();
 }

@@ -134,6 +134,10 @@ public:
        RegisterForLogicUpdate(1). */
     void NotifyOwnerListPair(uint32_t a, uint32_t b);
 
+    /* 0x441D30 (thiscall, no arguments; ret 0; not virtual): the trade piles' refresh, run by slot 11, slot 23 and
+       NotifyOwnerListPair. Nothing runs while word17E is zero. See the .cpp for the steps. The name is a guess. */
+    void RefreshTradePiles();
+
     /* 0x43BB40 (thiscall, one argument: the stream; ret 4): virtual slot 1, the debug dump. The base dump (IBuildingRole::Dump), then
        the fields in the order of the original's dump (see the .cpp): the word at +0x17C, the tables at +0x180, +0x1AB, +0x1D6,
        +0x201 and +0x22C (43 signed bytes each), the run at +0x257, the pile ids, the ints and bools up to +0x298, the 12-byte
@@ -243,5 +247,6 @@ void CC_THISCALL S4R_CTradingBuildingRole_Dump(game::roles::buildings::CTradingB
 void CC_THISCALL S4R_CTradingBuildingRole_Slot22(game::roles::buildings::CTradingBuildingRole *self, game::simulation::ObjectBase *object, int32_t flag); /* 0x43D800 */
 void CC_THISCALL S4R_CTradingBuildingRole_NotifyOwnerList(game::roles::buildings::CTradingBuildingRole *self, uint32_t value); /* 0x43D500 (ret 4) */
 void CC_THISCALL S4R_CTradingBuildingRole_NotifyOwnerListPair(game::roles::buildings::CTradingBuildingRole *self, uint32_t a, uint32_t b); /* 0x441750 (ret 8) */
+void CC_THISCALL S4R_CTradingBuildingRole_RefreshTradePiles(game::roles::buildings::CTradingBuildingRole *self); /* 0x441D30 (ret 0) */
 
 #endif

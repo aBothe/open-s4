@@ -12,6 +12,7 @@
  * CStatistic.cpp - CStatistic (the statistics of the running game, at 0x795938): construction, copy and the
  * update every game tick (0x4BA120 and its parts), with the per-player statistic (0x4B9CE0)
  */
+#include "game/statistics/StatisticKindBlock.hpp"
 #include "game/map/MapVisibility.hpp"
 #include "s4.h"
 #include "game/map/CTiling.hpp"
@@ -615,3 +616,18 @@ void CC_THISCALL S4R_Statistic_Update(char *self)
     }
 }
 
+/* 0x4B9330: see the header. The counts are the ones S4R_Add4B92C0 (0x4B92C0) adds to. */
+void game::statistics::CStatistic::RemoveOfKind(int player, int kind, int amount)
+{
+    StatisticKindBlock *const blocks = reinterpret_cast<StatisticKindBlock *>(this);
+    blocks[player].total610 -= amount;
+    blocks[player].byKind[kind] -= amount;
+    const uint32_t race = static_cast<uint32_t>(game::CPlayerManager::Info(player).race);
+    ((void (CC_THISCALL *)(void *, int, uint32_t, int, int))0x004B9FC0)(this, player, race, kind, -amount);
+}
+
+void CC_THISCALL S4R_CStatistic_RemoveOfKind(game::statistics::CStatistic *self, int player, int kind, int amount)
+{
+    self->RemoveOfKind(player, kind, amount);
+    S4R_NO_TAIL_JUMP();
+}

@@ -162,7 +162,7 @@ void CBuildingLists::TakeOut(int player, int kind, uint32_t id)
      id it is set to 0;
    - TakeOut(player, kind, id) (0x426150, rebuilt);
    - owned = (the role at +0x58 gives a nonzero virtual slot 28; the call has no arguments, as in the original, so the slot's
-     ret is taken as 0). When owned, the statistic at 0x795938 gets 0x4B9330 (thiscall, player, kind, 1; not rebuilt);
+     ret is taken as 0). When owned, the statistic at 0x795938 gets CStatistic::RemoveOfKind (0x4B9330; player, kind, 1);
    - AddToCounter(player, kind, owned, -1) (0x426250, rebuilt), then buildingCount is decremented.
    The object is read without a null check, as in the original (a missing id crashes in both). */
 void CBuildingLists::Remove(uint32_t id)
@@ -180,7 +180,7 @@ void CBuildingLists::Remove(uint32_t id)
     game::roles::IBuildingRole *role = static_cast<game::simulation::CBuilding *>(obj)->role;
     const uint32_t owned = ((uint32_t(CC_THISCALL *)(void *))VFUNC(role, 28))(role) != 0 ? 1u : 0u;
     if (owned != 0)
-        ((void (CC_THISCALL *)(void *, int32_t, int32_t, int32_t))0x004B9330)(reinterpret_cast<void *>(0x00795938), player, kind, 1);
+        game::statistics::CStatistic::Instance().RemoveOfKind(player, kind, 1);
     AddToCounter(player, kind, owned, -1);
     --buildingCount;
 }

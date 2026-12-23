@@ -157,3 +157,25 @@ void CC_STDCALL S4R_CInternationalTrader_Save(void *object, void *stream)
     CInternationalTrader::Save(object, stream);
     S4R_NO_TAIL_JUMP();
 }
+
+/* 0x4B1660 / 0x4B1680: the entry table is not checked for the player, nor field1C for the offset (as the original) */
+void game::trade::CInternationalTrader::SetFlag(uint32_t player, uint32_t offset, uint8_t value)
+{
+    GAME_VAR(Entry **, 0x00794F24u)[player]->field1C[offset] = value;
+}
+
+void game::trade::CInternationalTrader::ToggleFlag(uint32_t player, uint32_t offset)
+{
+    uint8_t &flag = GAME_VAR(Entry **, 0x00794F24u)[player]->field1C[offset];
+    flag = (flag == 0) ? 1 : 0;
+}
+
+void CC_STDCALL S4R_CInternationalTrader_SetFlag(uint32_t player, uint32_t offset, uint8_t value)
+{
+    game::trade::CInternationalTrader::SetFlag(player, offset, value);
+}
+
+void CC_STDCALL S4R_CInternationalTrader_ToggleFlag(uint32_t player, uint32_t offset)
+{
+    game::trade::CInternationalTrader::ToggleFlag(player, offset);
+}

@@ -1,7 +1,7 @@
-/* game/tasks/TaskEntryList.cpp - a fixed list of 8 entries (4 bytes each: uint16 id, two bytes; count at +0x20). Owner classes not named.
-   VisitEntriesSlot20 (0x41BB60, thiscall, one argument; ret 4): slot 20 of each entry object with the argument.
-   VisitEntriesSlot17 (0x41BBA0, thiscall, no arguments): slot 17 with (third byte, 0), then ClearEntries.
-   ClearEntries (0x41BBF0): the 32 bytes and the count set to 0.
+/* game/tasks/TaskEntryList.cpp - the walks and the clear of CTaskEntryList, and the release of a pile's list.
+   CTaskEntryList::VisitSlot20 (0x41BB60, thiscall, one argument; ret 4): slot 20 of each entry object with the argument.
+   CTaskEntryList::VisitSlot17 (0x41BBA0, thiscall, no arguments): slot 17 with (the flag byte, 0), then Clear.
+   CTaskEntryList::Clear (0x41BBF0): the 32 bytes and the count set to 0.
    ReleaseTaskLists (0x41A790, thiscall, no arguments; ret 0; SEH frame not reproduced): a type-9 task (value = owner id) to the
    list at +0x5C, the list cleared, then slot 8 (byte +0x47) and slot 6 (byte +0x46) of the owner at +0x58 with the owner.
    The owner calls are callee-pop thiscalls, as the original emits no cleanup after them and nothing consumes a leftover argument.
@@ -10,6 +10,7 @@
 #include "msvc6.h"
 #include "game/tasks/CEntityEvent.hpp"
 #include "game/tasks/TaskEntryList.hpp"
+#include "game/tasks/CTaskEntryList.hpp"
 #include "game/simulation/CObjectList.hpp"
 #include "game/objects/CPile.hpp"
 
@@ -18,63 +19,34 @@ using game::simulation::CPile;
 
 namespace game::tasks {
 
-namespace {
-
-struct Entry {
-    uint16_t id;   /* +0 */
-    uint8_t  a;    /* +2 */
-    uint8_t  b;    /* +3 */
-};
-
-struct EntryList {
-    Entry    entries[8]; /* +0x00 */
-    uint8_t  count;      /* +0x20 */
-};
-static_assert(sizeof(Entry) == 4, "entries are 4 bytes");
-
-EntryList *AsList(void *p)
-{
-    return static_cast<EntryList *>(p);
-}
-
-}
-
 /* 0x41BB60 (thiscall, one argument; ret 4) */
-void VisitEntriesSlot20(void *list, uint32_t arg)
+void CTaskEntryList::VisitSlot20(uint32_t arg)
 {
-    EntryList *l = AsList(list);
-    for (uint32_t i = 0; i < l->count; i++) {
-        const uint16_t id = l->entries[i].id;
+    for (uint32_t i = 0; i < count; i++) {
+        const uint16_t id = entries[i].ObjectId();
         void *obj = (id != 0) ? CObjectList::Instance()[id] : nullptr;
-        if (obj != nullptr) {
-            void **vtbl = *reinterpret_cast<void ***>(obj);
-            ((void (CC_THISCALL *)(void *, uint32_t))vtbl[20])(obj, arg);
-        }
+        if (obj != nullptr)
+            ((void (CC_THISCALL *)(void *, uint32_t))VFUNC(obj, 20))(obj, arg);
     }
 }
 
 /* 0x41BBF0 (no arguments; plain ret): the 32 bytes and the count set to 0 */
-void ClearEntries(void *list)
+void CTaskEntryList::Clear()
 {
-    EntryList *l = AsList(list);
-    for (int i = 0; i < 8; i++)
-        *reinterpret_cast<uint32_t *>(&l->entries[i]) = 0;
-    l->count = 0;
+    __builtin_memset(entries, 0, sizeof(entries));
+    count = 0;
 }
 
 /* 0x41BBA0 (thiscall, no arguments; ret 0): slot 17 of each entry's object, then the list is cleared */
-void VisitEntriesSlot17(void *list)
+void CTaskEntryList::VisitSlot17()
 {
-    EntryList *l = AsList(list);
-    for (uint32_t i = 0; i < l->count; i++) {
-        const uint16_t id = l->entries[i].id;
+    for (uint32_t i = 0; i < count; i++) {
+        const uint16_t id = entries[i].ObjectId();
         void *obj = (id != 0) ? CObjectList::Instance()[id] : nullptr;
-        if (obj != nullptr) {
-            void **vtbl = *reinterpret_cast<void ***>(obj);
-            ((void (CC_THISCALL *)(void *, uint32_t, uint32_t))vtbl[17])(obj, l->entries[i].b, 0u);
-        }
+        if (obj != nullptr)
+            ((void (CC_THISCALL *)(void *, uint32_t, uint32_t))VFUNC(obj, 17))(obj, entries[i].flag, 0u);
     }
-    ClearEntries(list);
+    Clear();
 }
 
 /* 0x41A790 (thiscall, no arguments; ret 0) */
@@ -90,9 +62,8 @@ void ReleaseTaskLists(void *self)
     task.data1 = 0;
     task.data2 = 0;
 
-    void *list = owner->subRecord;
-    VisitEntriesSlot20(list, static_cast<uint32_t>(reinterpret_cast<uintptr_t>(&task)));
-    VisitEntriesSlot17(list);
+    owner->subRecord.VisitSlot20(static_cast<uint32_t>(reinterpret_cast<uintptr_t>(&task)));
+    owner->subRecord.VisitSlot17();
 
     void *child = owner->role;
     if (owner->byte47 > 0) {
@@ -111,18 +82,19 @@ void ReleaseTaskLists(void *self)
 
 CC_THISCALL void S4R_VisitEntriesSlot20(void *self, uint32_t arg)
 {
-    game::tasks::VisitEntriesSlot20(self, arg);
+    static_cast<game::tasks::CTaskEntryList *>(self)->VisitSlot20(arg);
+    S4R_NO_TAIL_JUMP();
 }
 
 CC_THISCALL void S4R_VisitEntriesSlot17(void *self)
 {
-    game::tasks::VisitEntriesSlot17(self);
+    static_cast<game::tasks::CTaskEntryList *>(self)->VisitSlot17();
     S4R_NO_TAIL_JUMP();
 }
 
 CC_THISCALL void S4R_ClearEntries(void *self)
 {
-    game::tasks::ClearEntries(self);
+    static_cast<game::tasks::CTaskEntryList *>(self)->Clear();
     S4R_NO_TAIL_JUMP();
 }
 

@@ -182,6 +182,35 @@ public:
     void HandleEvent(game::tasks::CEntityEvent *event);
     bool ReleaseGarrisonAndPlans();
 
+    /* 0x461180 (thiscall, no arguments; returns bool in al; ret 0). When directDamageD4 is zero it returns false. Otherwise, when
+       0x4626F0 (not rebuilt, thiscall, returns al, the same call as Slot37) is true: 0x462830 (not rebuilt, no arguments, ret 0), then
+       ReleaseGarrisonAndPlans, then 0x461280 (not rebuilt, no arguments, ret 0) run and it returns true. Otherwise false. Called by
+       address from CNetInputProcessor (event 0x1393, slot 10). The name is a guess. */
+    bool ReleaseDirectDamage();
+
+    /* 0x461090 (thiscall, no arguments; returns bool in al; ret 0). Its fs:[0] frame (the handler pushed is 0x5B3D28) only holds the
+       local task event; the frame is not reproduced, and the listing has no catch. When directDamageD4 is zero it returns false.
+       Otherwise each garrison slot with flag4 zero and a non-zero word0 gets the task of type 9 with this cart's id (data0) through the
+       vtable slot 20 of its object (CObjectList, the word8 id), then ReleaseGarrisonAndPlans runs and it returns true. Called by address
+       from CNetInputProcessor (event 0x1395, slot 12). The name is a guess. */
+    bool ReleaseDirectDamageSlots();
+
+    /* 0x461350 (thiscall, no arguments; returns bool in al; ret 0). Returns false when directDamageD4 is set or sectorMatchD5 is zero,
+       and when the cart's cell has no eco sector. Otherwise the three sector sums (SectorChainSum with index 7, 0x20 and 0x12) are
+       compared with the dwords 0x731E88, 0x731EA8 and 0x731EB8: the first sum below its value posts the message 0x9A2, 0x9A3 or 0x9A0
+       (ShowMessageAt with the owner and the position) when the owner is the local player, and the function returns false. When all three
+       reach their values: counterD2 and counterD3 get the BYTES 0x731E98 and 0x731E78, planByteD6 becomes 0, directDamageD4 becomes 1,
+       the garrison slots and the plans are emptied (CopyDown), three plans are inserted (word0 = the dword at 0x731E88 / 0x731EA8 /
+       0x731EB8, word1 = 7 / 0x20 / 0x12, word2 to word4 zero), limitD7 becomes the low byte of the three dwords summed, the bits 0x30000
+       are set in the flags, the id is removed from the selection (CInputProcessor::RemoveId, 0x4AF230), RegisterForLogicUpdate(0x10) runs,
+       kindByte becomes 0x1B, and it returns true. The name is a guess. */
+    bool BeginDirectDamage();
+
+    /* 0x4612D0 (thiscall, no arguments; returns bool in al; ret 0). False when the cart's cell has no eco sector; otherwise true only when
+       SectorChainSum(7) >= [0x731E88], SectorChainSum(0x20) >= [0x731EA8] and SectorChainSum(0x12) >= [0x731EB8] (signed compares).
+       Called by Slot37 (the sector flag 0x79438A). The name is a guess. */
+    bool SectorLevelsReached();
+
     /* 0x460AF0 (thiscall, no arguments; ret 0): the cargo is released. For each goods kind (0 to 42) the goods of the kind are
        deposited around the cart in chunks of up to eight (CPileManager::DepositNear), each chunk removed from the slots; then
        DepositGarrisonPlans, ReleaseGarrison, and the flag bits 0x30000 of field14 are cleared. Called from TakeDamage. */
@@ -321,7 +350,8 @@ public:
     uint8_t  directDamageD4; /* +0xD4: selects the damage path (a guess) */
     uint8_t  sectorMatchD5;  /* +0xD5: set by the step from the sector comparison (a guess) */
     uint8_t  planByteD6;     /* +0xD6: a count that the plan amounts change (CreditGarrisonPlan adds, TakeGarrisonPlanAmount subtracts); the name is a guess */
-    uint8_t  padD7[0xE0 - 0xD7];
+    uint8_t  limitD7;        /* +0xD7: the limit that CountersWithinLimits compares planByteD6 with; BeginDirectDamage sets it */
+    uint8_t  padD8[0xE0 - 0xD8];
     CartGoodsSlot goods[kGoodsSlotCount]; /* +0xE0: the six goods slots (0x48 bytes, to +0x128) */
     uint8_t  flag128;        /* +0x128: a byte set by SetFlag128 (0x461BC0); read by the notify 0x461930 (not rebuilt yet) */
     uint8_t  pad129;
@@ -340,6 +370,7 @@ static_assert(offsetof(CCart, heading) == 0x44, "heading");
 static_assert(offsetof(CCart, garrisonSlots) == 0xB0, "garrisonSlots");
 static_assert(offsetof(CCart, garrisonPlans) == 0xC0, "garrisonPlans");
 static_assert(offsetof(CCart, counterD2) == 0xD2, "counterD2");
+static_assert(offsetof(CCart, limitD7) == 0xD7, "limitD7");
 static_assert(offsetof(CCart, counterD3) == 0xD3, "counterD3");
 static_assert(offsetof(CCart, directDamageD4) == 0xD4, "directDamageD4");
 static_assert(offsetof(CCart, planByteD6) == 0xD6, "planByteD6");
@@ -375,6 +406,10 @@ bool CC_THISCALL S4R_CCart_TestKindAndNoDirectDamage(game::simulation::CCart *se
 void CC_THISCALL S4R_CCart_HandleEvent(game::simulation::CCart *self, game::tasks::CEntityEvent *event);
 bool CC_THISCALL S4R_CCart_ReleaseGarrisonAndPlans(game::simulation::CCart *self);
 void CC_THISCALL S4R_CCart_ReleaseCargo(game::simulation::CCart *self);
+bool CC_THISCALL S4R_CCart_ReleaseDirectDamage(game::simulation::CCart *self); /* 0x461180 (ret 0; bool) */
+bool CC_THISCALL S4R_CCart_ReleaseDirectDamageSlots(game::simulation::CCart *self); /* 0x461090 (ret 0; bool; EH frame not reproduced) */
+bool CC_THISCALL S4R_CCart_BeginDirectDamage(game::simulation::CCart *self); /* 0x461350 (ret 0; bool) */
+bool CC_THISCALL S4R_CCart_SectorLevelsReached(game::simulation::CCart *self); /* 0x4612D0 (ret 0; bool) */
 int CC_THISCALL S4R_CCart_CountGoods(game::simulation::CCart *self, int kind);
 int CC_THISCALL S4R_CCart_AddGoods(game::simulation::CCart *self, int kind, int amount);
 int CC_THISCALL S4R_CCart_RemoveGoods(game::simulation::CCart *self, int kind, int amount);

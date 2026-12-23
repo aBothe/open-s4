@@ -190,5 +190,10 @@ Found while rebuilding. Unless noted, the rebuilt code **keeps** the behaviour s
 | 185 | `CEcoSector::StoreDwordV3A8` (0x49DD10) | Bytes 0 to 2 of the vector are written with no size check. | kept |
 | 186 | `CWorkshopBuildingRole::AdjustField194` (0x443370) | The table at 0x629408 ends with key 0, index -1, but the code tests the key against -1. An unknown key therefore uses the terminator and changes the byte at this+0x193, one before the five bytes of `field194`. | kept |
 | 187 | `CAIResourceMap::SumNeighbours` (0x50E430) | Only x and y themselves are range-checked: the row y-1 of y = 0 reads before the record table and the row y+1 of y = 63 reads past it. | kept |
+| 188 | `CTaskEntryList::Add` (0x41BAC0) | No capacity check: a ninth entry of the eight-entry list is written over the count byte. | kept |
+| 189 | `CTaskEntryList::Load` (0x41BC40) | The count byte of the save is not checked against 8: a damaged save writes past the sub-record into the pile's fields. | kept |
+| 190 | `SAIBuildingChainCursor::Next` (0x5099B0) | A missing object, or one that is not a building, is replaced by 0, and the word at +0x2A of address 0 is then read. | kept |
+| 191 | `0x4490A0` (donkey role, start towards a cart) | When the object of this+0x30 is missing or not a vehicle kind, the code reads byte +0x20 of address 0. | not rebuilt |
+| 192 | `CTiling::MergePendingRecord` (0x522010) | The loop that replaces later duplicates of an entry starts two entries further on, so a duplicate right after it is left for the next pass, which calls 0x5217D0 for it again. | kept |
 
 Where the rebuild itself differs from the original (not bugs of the game): [docs/rebuild-differences.md](docs/rebuild-differences.md).

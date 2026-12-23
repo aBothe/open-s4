@@ -19,7 +19,7 @@ REGISTER, PREDICATE = STUB + 0x200, STUB + 0x210
 OBJECT_TABLE = 0x738A4C
 REGISTER_AT = 0x4767E0          # the object manager's event registration (delta, id), behind ObjectBase 0x470C70
 # the barrack step's callees: address -> number of stack arguments the stub pops (0x4F5E80 is cdecl: it pops none)
-BARRACK_CALLS = {0x49DA90: 1, 0x49B870: 3, 0x41BAC0: 4, 0x41A5F0: 1, 0x454770: 0, 0x454780: 0, 0x454700: 1, 0x49A8A0: 2, 0x4F5E80: 0,
+BARRACK_CALLS = {0x49DA90: 1, 0x49B870: 3, 0x454770: 0, 0x454780: 0, 0x454700: 1, 0x49A8A0: 2, 0x4F5E80: 0,
                  0x47DE90: 2}
 BARRACK_ARGS = dict(BARRACK_CALLS, **{})
 BARRACK_ARGS[0x4F5E80] = 4
@@ -28,7 +28,7 @@ TRIALS, IDS = 400, 8
 FUNCTIONS = {0x41D140: 'ranch', 0x41DB60: 'barrack', 0x42FFC0: 'farm', 0x4307F0: 'gather', 0x436690: 'production', 0x438BF0: 'simple',
              0x439810: 'small temple', 0x443110: 'workshop', 0x444350: 'workup'}
 # virtual slot -> number of stack arguments
-SLOT_ARGS = {10: 0, 14: 1, 15: 0, 18: 2, 20: 1, 22: 2, 26: 2, 30: 1, 31: 1}
+SLOT_ARGS = {5: 1, 10: 0, 14: 1, 15: 0, 17: 2, 18: 2, 20: 1, 22: 2, 26: 2, 30: 1, 31: 1}
 # unrebuilt predicates: address -> number of stack arguments
 PREDICATES = {0x436860: 0, 0x40EE20: 3, 0x40EB20: 4}
 
@@ -151,6 +151,10 @@ def run(address, seed, patched):
         w32(manager + 0x4E4, rng.choice((0, 1)))
         w32(0x7792A0, manager)
         blocks.append((sector, 0x600))
+        for ident in range(1, IDS + 1):                  # the pile's role and task list: 0x41BAC0 and 0x41A5F0 run for real
+            o = read32(OBJECT_TABLE + 4 * ident)
+            w32(o + 0x58, role)
+            w8(o + 0x7C, rng.randrange(7))
     blocks += [(role, 0x300), (building, 0x100)] + [(o, 0x100) for o in names if isinstance(names[o], int)]
     answers = random.Random(seed + 1)
 
@@ -204,7 +208,7 @@ def run(address, seed, patched):
             count = SLOT_ARGS.get(slot)
             if count is None:
                 raise d.Fault('virtual slot %d is not described' % slot)
-            what = [who(arg(i)) if i == 0 and slot not in (14, 20, 31) else arg(i) for i in range(count)]
+            what = [who(arg(i)) if i == 0 and slot not in (14, 17, 20, 31) else arg(i) for i in range(count)]
             result = answers.randrange(12)
             if slot == 14 and address == 0x41DB60:
                 result = answers.randrange(1, IDS + 1)

@@ -31,6 +31,7 @@
  * Rebuilt leaves used: game::ai::ObjectWordC, ObjectListKindIs11, ObjectPackedPosition; Landscape::Size() (the width at 0x6829A8).
  */
 #include "game/map/TileRecord.hpp"
+#include "game/map/NeighbourWalk.hpp"
 #include "s4.h"
 #include "game/map/CellIndex.hpp"
 #include "game/map/Landscape.hpp"
@@ -49,19 +50,13 @@ using game::ai::agents::CAIAgentPioneers;
 namespace {
 
 /* boundary calls: the originals, with their conventions (thiscall with ecx = the object; cdecl for the create) */
-#define FUN_00434140_Step      ((bool (CC_THISCALL *)(void *state, int32_t *x, int32_t *y))0x00434140)
 #define FUN_00506010_Refresh   ((bool (CC_THISCALL *)(void *self, int32_t *x, int32_t *y))0x00506010)
 
-/* the state of the neighbour walk 0x434140 (the object is its ecx): the next neighbour index, the base x and y, the end index
-   (the word at 0x66E5DE) and the owner's key (owner+0x104) */
-struct NeighbourWalk {
-    int32_t  index;   /* +0 */
-    int32_t  baseX;   /* +4 */
-    int32_t  baseY;   /* +8 */
-    int32_t  end;     /* +0xC */
-    uint32_t key;     /* +0x10 */
+/* the neighbour walk (game/map/NeighbourWalk.hpp) with the field that this agent keeps behind it: the owner's key (owner+0x104) */
+struct PioneerWalk : game::map::NeighbourWalk {
+    uint32_t key; /* +0x10 */
 };
-static_assert(sizeof(NeighbourWalk) == 0x14, "NeighbourWalk layout");
+static_assert(sizeof(PioneerWalk) == 0x14, "PioneerWalk layout");
 
 /* the end index of the neighbour walk: the word at 0x66E5DE (zero-extended) */
 int32_t NeighbourEnd()
@@ -156,7 +151,7 @@ uint32_t CAIAgentPioneers::Tick(uint32_t arg1, uint32_t arg2)
     const bool cacheValid = this->cacheX > 0 && this->cacheY > 0 && this->cacheStamp != 0 &&
                             this->cacheStamp + 0x578 > time;
     if (cacheValid) {
-        NeighbourWalk walk = {};
+        PioneerWalk walk = {};
         walk.index = 0;
         walk.baseX = this->cacheX;
         walk.baseY = this->cacheY;
@@ -179,7 +174,7 @@ uint32_t CAIAgentPioneers::Tick(uint32_t arg1, uint32_t arg2)
                 }
                 break;
             }
-            if (!FUN_00434140_Step(&walk, &this->cacheX, &this->cacheY))
+            if (!walk.Step(&this->cacheX, &this->cacheY))
                 break;
         }
     }

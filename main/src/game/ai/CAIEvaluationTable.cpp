@@ -4,15 +4,48 @@
 #include "s4.h"
 #include "game/ai/CAIEvaluationTable.hpp"
 #include "game/CGameType.hpp"
+#include "game/CPlayerManager.hpp"
+#include "game/ai/CAIMain.hpp"
+#include "game/buildings/CBuildingLists.hpp"
 #include "util/CTraceRing.hpp"
 
 #define g_aiPlayerCount  GAME_VAR(int, 0x008076D0)  /* the number of players; the loop runs 1..count */
-
-/* the parts of the per-player evaluation (0x50A4E0) that stay original: thiscall on the entry, one stack argument (the player), ret 4 */
-#define FUN_0050A5C0_Part ((void (CC_THISCALL *)(void *, uint32_t))0x0050A5C0)
-#define FUN_0050A690_Part ((void (CC_THISCALL *)(void *, uint32_t))0x0050A690)
-#define FUN_0050A9B0_Part ((void (CC_THISCALL *)(void *, uint32_t))0x0050A9B0)
+/* 0x4B8F00 (thiscall on the statistics object at 0x795938, two stack arguments: player, kind; ret 8; not rebuilt) */
+#define FUN_004B8F00_StatCount ((uint32_t (CC_THISCALL *)(void *, uint32_t, uint32_t))0x004B8F00)
 #define AI_EVAL_TICK_FORMAT ((const char *)0x0065ED70)  /* '==> Evaluation: AI_tick %u, seed 0x%08x, counter %u' */
+#define AI_EVAL_GOODS_FORMAT ((const char *)0x0065EE2C)  /* 'CAIPlayerEvaluation(Goods): Player %i: %i %i %i %i' */
+#define AI_EVAL_MILUNITS_FORMAT ((const char *)0x0065EE60)  /* 'CAIPlayerEvaluation(MilUnits): Player %i: %i %i %i %i' */
+#define AI_EVAL_MILBUILDINGS_FORMAT ((const char *)0x0065EFD0)  /* 'CAIPlayerEvaluation(MilBuildings): Player %i: %i %i' */
+#define AI_EVAL_SETTLER_FORMAT ((const char *)0x0065EFA4)  /* 'SettlerEvals %i, Eval type %i number: %i' */
+#define AI_EVAL_SETTLEREX_FORMAT ((const char *)0x0065EF78)  /* 'SettlerEvalsEx %i, Eval type %i number: %i' */
+#define AI_EVAL_FIGHTER_FORMAT ((const char *)0x0065EF44)  /* 'FighterNumber %i, FighterValue %i, LeaderValue %i.' */
+#define AI_EVAL_OFFERED_FORMAT ((const char *)0x0065EEFC)  /* 'OfferedSwordmen %i, OfferedBowmen %i, TotalSwordmen %i, TotalBowmen %i.' */
+#define AI_EVAL_SPECIALISTS_FORMAT ((const char *)0x0065EEC0)  /* 'SpecialistsNumber %i, LeadersNumber %i, PriestsNumber %i' */
+#define AI_EVAL_FIGHTEREX_FORMAT ((const char *)0x0065EE98)  /* 'FighterNumberEx %i, FighterValueEx %i' */
+#define AI_EVAL_STRIDE_67 67  /* the player stride of the kind table at 0x72D744 */
+
+namespace {
+
+/* a row of the two settler tables (0x65EB88 and 0x65EC88): the kind to count, the eval type (0..7) and the weight; kind 0 ends */
+struct KindTypeRow {
+    uint32_t kind;
+    uint32_t type;
+    uint32_t weight;
+};
+
+/* a row of the military buildings table (0x65ECE0): the building kind and its weight; kind 0 ends */
+struct KindWeightRow {
+    uint32_t kind;
+    uint32_t weight;
+};
+
+/* the statistic of the player and the kind (0x4B8F00 on the statistics object at 0x795938) */
+uint32_t StatisticCount(uint32_t player, uint32_t kind)
+{
+    return FUN_004B8F00_StatCount(reinterpret_cast<void *>(0x00795938), player, kind);
+}
+
+} /* namespace */
 
 namespace game::ai {
 
@@ -31,9 +64,9 @@ void CAIEvaluationTable::Reset()
 }
 
 /* 0x50A4E0 (ret 4): the tick of the game (0x7D8950) goes into values[0]; one line with the tick, the random seed and the draw
-   count (CGameType::Current() +0x2C and +0x30) goes into the second trace ring when it is on; then the three original parts
-   0x50A5C0, 0x50A690 and 0x50A9B0 run with this entry and the player. The original reads the game type after the ring write;
-   the same order here. */
+   count (CGameType::Current() +0x2C and +0x30) goes into the second trace ring when it is on; then the three parts
+   EvaluateGoods (0x50A5C0), EvaluateSettlers (0x50A690) and EvaluateMilBuildings (0x50A9B0) run with this entry and the player.
+   The original reads the game type after the ring write; the same order here. */
 void CAIEvaluationTable::Entry::Evaluate(uint32_t player)
 {
     values[0] = GAME_VAR(uint32_t, 0x007D8950);
@@ -45,9 +78,160 @@ void CAIEvaluationTable::Entry::Evaluate(uint32_t player)
         e->b = random.seed;
         e->c = random.counter;
     }
-    FUN_0050A5C0_Part(this, player);
-    FUN_0050A690_Part(this, player);
-    FUN_0050A9B0_Part(this, player);
+    EvaluateGoods(player);
+    EvaluateSettlers(player);
+    EvaluateMilBuildings(player);
+}
+
+/* 0x50A5C0 (thiscall, one stack argument: the player; ret 4): the goods part. The race of the player (S4R_CPlayerManager_Race,
+   0x508F80) picks the kind of values[3]: race 1 gives 5, race 2 gives 6, race 4 gives 0x26, any other race gives 0 and no
+   statistic call. The trace line is written after values[5]; the ring write is skipped when the ring is off. */
+void CAIEvaluationTable::Entry::EvaluateGoods(uint32_t player)
+{
+    const int32_t race = S4R_CPlayerManager_Race(player);
+    values[1] = StatisticCount(player, 0x22);
+    values[2] = StatisticCount(player, 8);
+    bool hasKind = true;
+    uint32_t kind = 0;
+    if (race == 1)
+        kind = 5;
+    else if (race == 2)
+        kind = 6;
+    else if (race == 4)
+        kind = 0x26;
+    else
+        hasKind = false;
+    values[3] = hasKind ? StatisticCount(player, kind) : 0;
+    values[4] = values[2] + values[3] + values[1];
+    values[5] = StatisticCount(player, 0x0E);
+    if (util::STraceEntry *e = util::CTraceRing::Evaluation().Next()) {
+        e->format = AI_EVAL_GOODS_FORMAT;
+        e->a = player;
+        e->b = values[1];
+        e->c = values[2];
+        e->d = values[3];
+        e->e = values[5];
+    }
+}
+
+/* 0x50A690 (thiscall, one stack argument: the player; ret 4): the settlers and fighters part.
+   arr[2t] is the number of eval type t and arr[2t + 1] its value (the local 0x1C..0x5B of the original, eight pairs).
+   Table 1 (0x65EB88) and table 2 (0x65EC88) are rows {kind, type, weight} ended by kind 0. Table 1 counts the kind with
+   PlayerKindCount (0x508EE0); table 2 reads the dword 0x72D744[kind + 67 * player]. Each row adds its count to the number of
+   its type and count * weight to the value. Then values[6..16] are the sums named in the comments below, and the trace lines
+   are written in this order: SettlerEvals (per row of table 1), SettlerEvalsEx (per row of table 2), FighterNumber,
+   OfferedSwordmen, SpecialistsNumber, FighterNumberEx, MilUnits. The eval type index is used as the original uses it, so a
+   type above 7 writes past the eight pairs, as the original does. */
+void CAIEvaluationTable::Entry::EvaluateSettlers(uint32_t player)
+{
+    uint32_t arr[16] = {};
+    auto num = [&arr](uint32_t t) -> uint32_t & { return arr[2 * t]; };
+    auto val = [&arr](uint32_t t) -> uint32_t & { return arr[2 * t + 1]; };
+
+    uint32_t counter = 0;
+    for (const KindTypeRow *row = reinterpret_cast<const KindTypeRow *>(0x0065EB88); row->kind != 0; ++row, ++counter) {
+        const uint32_t count = CAIMain::PlayerKindCount(player, row->kind);
+        if (util::STraceEntry *e = util::CTraceRing::Evaluation().Next()) {
+            e->format = AI_EVAL_SETTLER_FORMAT;
+            e->a = counter;
+            e->b = row->type;
+            e->c = count;
+        }
+        num(row->type) += count;
+        val(row->type) += row->weight * count;
+    }
+
+    const uint32_t kindBase = AI_EVAL_STRIDE_67 * player;
+    counter = 0;
+    for (const KindTypeRow *row = reinterpret_cast<const KindTypeRow *>(0x0065EC88); row->kind != 0; ++row, ++counter) {
+        const uint32_t count = reinterpret_cast<const uint32_t *>(0x0072D744)[row->kind + kindBase];
+        if (util::STraceEntry *e = util::CTraceRing::Evaluation().Next()) {
+            e->format = AI_EVAL_SETTLEREX_FORMAT;
+            e->a = counter;
+            e->b = row->type;
+            e->c = count;
+        }
+        num(row->type) += count;
+        val(row->type) += row->weight * count;
+    }
+
+    /* the sums: n1..n7 are num(1..7), v1..v7 are val(1..7) */
+    const uint32_t fighterNumber = num(3) + num(4) + num(5);      /* n3 + n4 + n5 */
+    const uint32_t fighterValue = val(3) + val(4) + val(5);       /* v3 + v4 + v5 */
+    const uint32_t leaderValue = val(6);                          /* v6 */
+    if (util::STraceEntry *e = util::CTraceRing::Evaluation().Next()) {
+        e->format = AI_EVAL_FIGHTER_FORMAT;
+        e->a = fighterNumber;
+        e->b = fighterValue;
+        e->c = leaderValue;
+    }
+
+    values[6] = num(1);
+    values[7] = num(2);
+    values[8] = num(3);
+    values[9] = num(4);
+    if (util::STraceEntry *e = util::CTraceRing::Evaluation().Next()) {
+        e->format = AI_EVAL_OFFERED_FORMAT;
+        e->a = num(1);
+        e->b = num(2);
+        e->c = num(3);
+        e->d = num(4);
+    }
+
+    values[10] = num(5);
+    values[11] = num(6);
+    values[12] = num(7);
+    if (util::STraceEntry *e = util::CTraceRing::Evaluation().Next()) {
+        e->format = AI_EVAL_SPECIALISTS_FORMAT;
+        e->a = num(5);
+        e->b = num(6);
+        e->c = num(7);
+    }
+
+    values[13] = fighterNumber + num(6) + num(7);                 /* n3 + n4 + n5 + n6 + n7 */
+    values[14] = fighterValue + leaderValue;                      /* v3 + v4 + v5 + v6 */
+    values[15] = num(1) + num(2) + num(5) + num(6) + num(7);      /* n1 + n2 + n5 + n6 + n7 */
+    values[16] = val(1) + val(2) + val(5) + val(6);               /* v1 + v2 + v5 + v6 */
+    if (util::STraceEntry *e = util::CTraceRing::Evaluation().Next()) {
+        e->format = AI_EVAL_FIGHTEREX_FORMAT;
+        e->a = num(1) + num(2) + num(5);
+        e->b = val(1) + val(2) + val(5);
+    }
+    if (util::STraceEntry *e = util::CTraceRing::Evaluation().Next()) {
+        e->format = AI_EVAL_MILUNITS_FORMAT;
+        e->a = player;
+        e->b = values[13];
+        e->c = values[14];
+        e->d = values[15];
+        e->e = values[16];
+    }
+}
+
+/* 0x50A9B0 (thiscall, one stack argument: the player; ret 4): the military buildings part. The three building counts of the
+   kinds 0x2E, 0x2F and 0x30 are CBuildingLists::CountFor(player, kind, 2); the table at 0x65ECE0 gives rows {kind, weight},
+   ended by kind 0: each row adds its count to the total and count * weight to the weighted sum. */
+void CAIEvaluationTable::Entry::EvaluateMilBuildings(uint32_t player)
+{
+    values[17] = game::buildings::CBuildingLists::CountFor(player, 0x2E, 2);
+    values[18] = game::buildings::CBuildingLists::CountFor(player, 0x2F, 2);
+    values[19] = game::buildings::CBuildingLists::CountFor(player, 0x30, 2);
+
+    uint32_t total = 0;
+    uint32_t weighted = 0;
+    for (const KindWeightRow *row = reinterpret_cast<const KindWeightRow *>(0x0065ECE0); row->kind != 0; ++row) {
+        const uint32_t count = game::buildings::CBuildingLists::CountFor(player, row->kind, 2);
+        total += count;
+        weighted += row->weight * count;
+    }
+    values[20] = total;
+    values[21] = weighted;
+
+    if (util::STraceEntry *e = util::CTraceRing::Evaluation().Next()) {
+        e->format = AI_EVAL_MILBUILDINGS_FORMAT;
+        e->a = player;
+        e->b = total;
+        e->c = weighted;
+    }
 }
 
 /* 0x50AAA0 */
@@ -63,11 +247,32 @@ void CC_THISCALL S4R_CAIEvaluationTable_EntryReset(CAIEvaluationTable::Entry *se
 void CC_THISCALL S4R_CAIEvaluationTable_Reset(CAIEvaluationTable *self) { self->Reset(); }
 void CC_THISCALL S4R_CAIEvaluationTable_EvaluateAll(CAIEvaluationTable *self) { self->EvaluateAll(); }
 
-/* 0x50A4E0 (thiscall, one argument, ret 4) */
+/* 0x50A4E0 (thiscall, one stack argument: the player; ret 4) */
 void CC_THISCALL S4R_CAIEvaluationTable_Entry_Evaluate_50A4E0(CAIEvaluationTable::Entry *self, uint32_t player)
 {
     self->Evaluate(player);
     S4R_NO_TAIL_JUMP();
 }
 
+}
+
+/* 0x50A5C0 (thiscall, one stack argument: the player; ret 4): thunk to Entry::EvaluateGoods */
+void CC_THISCALL S4R_CAIEvaluationTable_Entry_EvaluateGoods_50A5C0(game::ai::CAIEvaluationTable::Entry *self, uint32_t player)
+{
+    self->EvaluateGoods(player);
+    S4R_NO_TAIL_JUMP();
+}
+
+/* 0x50A690 (thiscall, one stack argument: the player; ret 4): thunk to Entry::EvaluateSettlers */
+void CC_THISCALL S4R_CAIEvaluationTable_Entry_EvaluateSettlers_50A690(game::ai::CAIEvaluationTable::Entry *self, uint32_t player)
+{
+    self->EvaluateSettlers(player);
+    S4R_NO_TAIL_JUMP();
+}
+
+/* 0x50A9B0 (thiscall, one stack argument: the player; ret 4): thunk to Entry::EvaluateMilBuildings */
+void CC_THISCALL S4R_CAIEvaluationTable_Entry_EvaluateMilBuildings_50A9B0(game::ai::CAIEvaluationTable::Entry *self, uint32_t player)
+{
+    self->EvaluateMilBuildings(player);
+    S4R_NO_TAIL_JUMP();
 }

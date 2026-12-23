@@ -11,12 +11,12 @@
    piles: an owned pointer with a flag. The creator passes the role in.
 
    The event vector at +0x38 holds 0x18-byte CEntityEvent records (vtable 0x5C2524), as in CBuilding; the record at +0x5C is
-   a 0x21-byte sub-object of the original (constructor 0x41BBF0, load 0x41BC40, save 0x41BCF0), whose class is not known.
+   a 0x21-byte sub-record of the original (clear 0x41BBF0, load 0x41BC40, save 0x41BCF0), a CTaskEntryList (game/tasks/CTaskEntryList.hpp).
 
    Rebuilt here: the creation constructor 0x419AD0, the load constructor 0x419D30, the destructor body 0x419C70, the scalar
    deleting destructor 0x419C50 (slot 2), the pile pool's alloc 0x41A080 (AllocBlock) and free 0x41A0F0 (the pool at 0x68CF60, a util::BlockPool).
    Also rebuilt: the debug dump (slot 1, 0x419EF0, Dump). Kept original: the getter (slot 0, 0x419C40), slots 3 to 24 (their own
-   addresses in the vtable), the sub-object helpers 0x41BBF0, 0x41BC40, 0x41BCF0, the role factory 0x41B4D0, the cell
+   addresses in the vtable), the sub-record save 0x41BCF0 (the clear 0x41BBF0 and the load 0x41BC40 are CTaskEntryList members now), the role factory 0x41B4D0, the cell
    helper 0x401C40 (the cell word), and the cell index 0x472930. The amount helpers 0x41A500 (AddAmount) and 0x41AAE0
    (CountAmount) are rebuilt here, with their nested helpers 0x49DA10 (CEcoSector::AddStock) and 0x4B8E30 and 0x4B8EA0
    (CStatistic::Add and Subtract). See README.md and BUGS.md. */
@@ -27,6 +27,7 @@
 #include "game/objects/DrawRecord.hpp"
 #include "msvc6_stream.h"
 #include "game/objects/ObjectBase.hpp"
+#include "game/tasks/CTaskEntryList.hpp"
 
 namespace game {
 namespace roles {
@@ -74,7 +75,7 @@ public:
 
     /* 0x41A130 (thiscall, no arguments; ret 0; virtual slot 4): the pile leaves the world. The name is a guess. The cell of the pile
        gets SetCellWord with 0, its step flags become (flags & 0xFA) | 2 and bit 0x2 of its cell flags is cleared. The sub-record
-       gets a CEntityEvent (event 9, data0 = the id) through VisitEntriesSlot20, then VisitEntriesSlot17; the object manager
+       gets a CEntityEvent (event 9, data0 = the id) through CTaskEntryList::VisitSlot20, then VisitSlot17; the object manager
        unregisters the logic update (managerAnswer, id); and the pile pool's stub 0x41B620 (ret 4, does nothing) gets the id. */
     void ReleaseFromWorld();
 
@@ -123,7 +124,7 @@ public:
     void QueueStepSlot16(int32_t objectId);
 
     /* 0x41A900 (thiscall, one argument; ret 4; virtual slot 28): the sub-record list (+0x5C) is visited with the argument
-       (game::tasks::VisitEntriesSlot20, 0x41BB60). The name is a guess. */
+       (CTaskEntryList::VisitSlot20, 0x41BB60). The name is a guess. */
     void VisitSubRecordSlot20(uint32_t arg);
 
     /* 0x419C20 (thiscall, no arguments; ret 0): virtual slot 15, returns the pile kind (the byte at +0x44) */
@@ -155,15 +156,25 @@ public:
        use it). */
     void GivePileToOwner(uint32_t ownerId);
 
-    /* 0x41A910 (thiscall, three arguments: the object id, the amount, the flag; ret 0xC): an entry goes into the sub-record at
-       +0x5C (0x41BAC0, thiscall on the sub-record with four arguments: the flag, this pile's id, the object id and the negated
-       amount; ret 0x10; not rebuilt, the sub-record's class is not known), then the amount is counted by 0x41A5F0 (thiscall, one
-       argument, ret 4; not rebuilt). The name is a guess. */
+    /* 0x41A5F0 (thiscall, one stack argument: the count; ret 4; a direct call, not a vtable slot): for each of the count items the
+       byte at +0x46 goes up by one (8 bits) and the role's virtual slot 5 gets this. The name is a guess (the byte is the number of
+       items claimed by a worker, see TakeAmount). */
+    void ReserveItems(int count);
+
+    /* 0x41A910 (thiscall, three arguments: the object id, the amount, the flag; ret 0xC): an entry goes into the sub-record,
+       TaskList().Add (0x41BAC0: the flag, this pile's id, the object id and the negated amount), then ReserveItems(amount).
+       The name is a guess. */
     void AddEntry(int objectId, int amount, int flag);
 
+    /* 0x41AA70 (thiscall, one stack argument: the kind; ret 4): the pile's kind change. Returns false, and does nothing, when the
+       kind is not in 1..0x2A or is the current kind (GetPileKind, the virtual slot 15). Otherwise: ReleaseTaskLists, the old amount
+       is read, RemoveIfListed (cell 0), CountAmount(-old amount, 0) with the old kind, the kind is stored at +0x44, CountAmount(old
+       amount, 0) with the new kind, and AddToCellList(-1, 0) when flag50 is set. Returns true. The bool is the al of the original;
+       the bits above it in eax are left by the callees and are not reproduced (see CPile.cpp). The name is a guess. */
+    bool ChangeKindTo(int kind);
     /* 0x41C050 (static: the pile is the first stack argument and ecx is not read; two stack arguments; ret 8): the pile's kind
-       change of 0x41AA70 (thiscall on the pile with the kind, one argument, ret 4; not rebuilt). Returns the eax of 0x41AA70 in
-       full (its bool is the low byte). Called by the any-where role's slot 18 and by the trade role's 0x41CA50. The name is a guess. */
+       change, ChangeKindTo. Returns 0 or 1 (the original returns the whole eax of 0x41AA70, see ChangeKindTo). Called by the
+       any-where role's slot 18 (0x4195B0) and by the trade role's 0x41CA50, which reads al. The name is a guess. */
     static uint32_t ChangeKind(CPile *pile, int kind);
 
     /* 0x41AAE0 (thiscall, two arguments: the amount, the sector index; ret 8): the pile's statistics of the amount. A zero amount
@@ -218,7 +229,7 @@ public:
     uint16_t word52;                 /* +0x52: zeroed by the constructor, a ushort of the save */
     uint8_t  roleOwned;              /* +0x54: nonzero when the role object belongs to the pile (freed through its slot 19) */
     game::roles::IPileRole *role;    /* +0x58: the pile role object (IPileRole, see above) */
-    uint8_t  subRecord[0x21];        /* +0x5C..+0x7C: the sub-object of the original (0x41BBF0 zeroes its 0x21 bytes); its class is not known */
+    game::tasks::CTaskEntryList subRecord; /* +0x5C..+0x7C: the sub-record (8 entries and the count) */
 };
 
 static_assert(offsetof(CPile, word2A) == 0x2A, "word2A");
@@ -276,5 +287,7 @@ void CC_THISCALL S4R_CPile_ReleaseFromWorld(game::simulation::CPile *self); /* 0
 void CC_THISCALL S4R_CPile_GivePileToOwner(game::simulation::CPile *self, uint32_t ownerId); /* 0x41A400 (ret 4) */
 void CC_THISCALL S4R_CPile_AddEntry(game::simulation::CPile *self, int objectId, int amount, int flag); /* 0x41A910 (ret 0xC) */
 uint32_t CC_THISCALL S4R_CPile_ChangeKind(void *unusedEcx, game::simulation::CPile *pile, int kind); /* 0x41C050 (static; ret 8) */
+bool CC_THISCALL S4R_CPile_ChangeKindTo(game::simulation::CPile *self, int kind); /* 0x41AA70 (ret 4) */
+void CC_THISCALL S4R_CPile_ReserveItems(game::simulation::CPile *self, int count); /* 0x41A5F0 (ret 4) */
 
 #endif

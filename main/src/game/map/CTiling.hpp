@@ -88,6 +88,13 @@ public:
     static constexpr uintptr_t kProbeValues = 0x009040BC;
     /* 0x904074 (dword): the slot that AdjustCurrentRecordPos reads (the name is a guess). */
     static constexpr uintptr_t kDeltaSlot = 0x00904074;
+    /* 0x904090 (dword): the owner that ScanRecordList stores (the name is a guess). */
+    static constexpr uintptr_t kScanOwner = 0x00904090;
+    /* 0x904098 (dword): the match count of ScanRecordList: 0 when the tile is not in the record list, else 1 plus the number of
+       entries after its first match that equal it. ChangeCellOwner and UnlinkRecordsFromCurrent read it. */
+    static constexpr uintptr_t kScanMatches = 0x00904098;
+    /* 0x90409C (dword): the pending record index that MergePendingRecord joins with the record list. */
+    static constexpr uintptr_t kPendingRecord = 0x0090409C;
     /* 0x9040A0 (dwords, by slot): the index into kDeltaTable for each slot. */
     static constexpr uintptr_t kDeltaIndexOfSlot = 0x009040A0;
     /* 0x5F7FC8 (dwords, by index): the position deltas that AdjustCurrentRecordPos adds to a record's position. */
@@ -405,6 +412,20 @@ public:
        (see the .cpp for the calls and the record and eco sector updates) and then runs UpdateEdgeFlagsAround, 0x5232F0 and the fog's
        slot 7. The caller's ecx is not read: the original overwrites it before its first use. */
     void ChangeCellOwner(int32_t x, int32_t y, uint32_t owner);
+
+    /* 0x5219B0 (cdecl, two stack arguments: the tile, the owner; plain ret; eax result; name a guess): stores the owner and the tile
+       as the current record, scans the record list (count at 0x904068, entries from 0x904078) for the tile and sets the match
+       count at 0x904098. Returns eax as the original leaves it (see the .cpp). */
+    static uint32_t ScanRecordList(uint32_t tile, uint32_t owner);
+
+    /* 0x522010 (cdecl, no arguments, plain ret; name a guess): merges the pending record (0x90409C) with the entries of the record
+       list: an entry of the same masked flags is replaced by the pending record, another entry is linked both ways with it. */
+    static void MergePendingRecord();
+
+    /* 0x522500 (cdecl, no arguments, plain ret; name a guess): when the match count is 1, for each listed record in the range 10 ..
+       0x7FFE other than the current one, for which 0x520EC0 returns 0, unlinks the current record and that record from each other
+       (TileLinks::RemoveFromRecord both ways); when the count is above 1, calls 0x521A60 and 0x521980. See the .cpp. */
+    static void UnlinkRecordsFromCurrent();
 };
 
 } /* namespace game::map */
@@ -468,5 +489,8 @@ void CC_THISCALL S4R_CTiling_ClearExcludedCellRing(game::map::CTiling *self, int
 void CC_THISCALL S4R_CTiling_ClearCellBit9(game::map::CTiling *self, int32_t x, int32_t y);
 void CC_THISCALL S4R_CTiling_ReinitFromGlobals(game::map::CTiling *self, int32_t unused);
 void CC_THISCALL S4R_CTiling_ChangeCellOwner(game::map::CTiling *self, int32_t x, int32_t y, uint32_t owner); /* 0x522B40 (ret 0xC) */
+uint32_t CC_CDECL S4R_CTiling_ScanRecordList(uint32_t tile, uint32_t owner);                /* 0x5219B0 (cdecl, ret 0; eax result) */
+void CC_CDECL S4R_CTiling_MergePendingRecord();                                             /* 0x522010 (cdecl, ret 0) */
+void CC_CDECL S4R_CTiling_UnlinkRecordsFromCurrent();                                       /* 0x522500 (cdecl, ret 0) */
 
 #endif

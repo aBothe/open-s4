@@ -740,7 +740,7 @@ bool game::roles::buildings::CMilitaryBuildingRole::Slot19(game::simulation::Obj
         return true;
     }
 
-    ((void (CC_THISCALL *)(void *, game::simulation::ObjectBase *, uint32_t))0x0042A660)(this, obj, id);
+    game::simulation::CBuilding::RemoveIdFromObjects(static_cast<game::simulation::CBuilding *>(obj), id);
     /* the role: a new 0x34-byte CTowerSoldier (the operator new 0x5B0242, then its constructor 0x45E820, which returns this) */
     void *block = ((void *(CC_CDECL *)(uint32_t))0x005B0242u)(0x34u);
     game::roles::settlers::CTowerSoldier *role = nullptr;

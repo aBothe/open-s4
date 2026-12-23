@@ -19,6 +19,10 @@
  */
 #include "util/TSparseMapU8.hpp"
 #include "CGuiEventHandler.hpp"
+#include "game/ai/SAIBuildingChainCursor.hpp"
+#include "game/tasks/CTaskEntryList.hpp"
+#include "game/ai/ObjectKindSectorKey.hpp"
+#include "game/map/NeighbourWalk.hpp"
 #include "game/net/CNet_Event.hpp"
 #include "io/IFSNode.hpp"
 #include "config/TStaticConfigIntArray.hpp"
@@ -4844,6 +4848,30 @@ static const hooks::Hook kHooks[] = {
     {0x0050E430, {0x8B, 0x54, 0x24, 0x08, 0x83}, (void *)S4R_CAIResourceMap_SumNeighbours_50E430, "game::ai::CAIResourceMap::SumNeighbours (0x50E430)"},
     {0x00515010, {0x57, 0xE8, 0x1A, 0x00, 0x00}, (void *)S4R_CAITaskForce_Reset_515010, "game::ai::taskforce::CAITaskForce::Reset (0x515010)"},
     {0x005153F0, {0x8B, 0x0D, 0x70, 0x70, 0x80}, (void *)S4R_CAITaskForce_Step_5153F0, "game::ai::taskforce::CAITaskForce::Step (0x5153F0)"},
+    {0x00441D30, {0x51, 0x53, 0x56, 0x8B, 0xF1}, (void *)S4R_CTradingBuildingRole_RefreshTradePiles, "game::roles::buildings::CTradingBuildingRole::RefreshTradePiles (0x441D30; thiscall; ret 0)"},
+    {0x004B9330, {0x8B, 0x44, 0x24, 0x04, 0x53}, (void *)S4R_CStatistic_RemoveOfKind, "game::statistics::CStatistic::RemoveOfKind (0x4B9330; thiscall; ret 0xC)"},
+    {0x004B1660, {0x8B, 0x44, 0x24, 0x04, 0x8B}, (void *)S4R_CInternationalTrader_SetFlag, "game::trade::CInternationalTrader::SetFlag (0x4B1660; stdcall; ret 0xC)"},
+    {0x004B1680, {0x8B, 0x44, 0x24, 0x04, 0x8B}, (void *)S4R_CInternationalTrader_ToggleFlag, "game::trade::CInternationalTrader::ToggleFlag (0x4B1680; stdcall; ret 8)"},
+    {0x00454550, {0x56, 0x8B, 0xF1, 0xF7, 0x46}, (void *)S4R_MovingEntity_GoalCheck, "game::simulation::MovingEntity::GoalCheck (0x454550)"},
+    {0x00434140, {0x83, 0xEC, 0x08, 0x8B, 0x41}, (void *)S4R_NeighbourWalk_Step, "game::map::NeighbourWalk::Step (0x434140)"},
+    {0x00508520, {0x8B, 0x44, 0x24, 0x04, 0x56}, (void *)S4R_ObjectKindSectorKey_508520, "game::ai::ObjectKindAndSectorKey (0x508520)"},
+    {0x0042A660, {0x8B, 0x44, 0x24, 0x08, 0x8B}, (void *)S4R_CBuilding_RemoveIdFromObjects_42A660, "game::simulation::CBuilding::RemoveIdFromObjects (0x42A660)"},
+    {0x0041AA70, {0x53, 0x8B, 0x5C, 0x24, 0x08}, (void *)S4R_CPile_ChangeKindTo, "game::simulation::CPile::ChangeKindTo (0x41AA70; thiscall; ret 4)"},
+    {0x0041A5F0, {0x56, 0x57, 0x8B, 0x7C, 0x24}, (void *)S4R_CPile_ReserveItems, "game::simulation::CPile::ReserveItems (0x41A5F0; thiscall; ret 4)"},
+    {0x0041BAC0, {0x33, 0xC0, 0x53, 0x8A, 0x41}, (void *)S4R_CTaskEntryList_Add, "game::tasks::CTaskEntryList::Add (0x41BAC0; thiscall; ret 0x10)"},
+    {0x0041BC40, {0x83, 0xEC, 0x0C, 0x55, 0x57}, (void *)S4R_CTaskEntryList_Load, "game::tasks::CTaskEntryList::Load (0x41BC40; thiscall; ret 4)"},
+    {0x00461180, {0x56, 0x8B, 0xF1, 0x8A, 0x86}, (void *)S4R_CCart_ReleaseDirectDamage, "game::simulation::CCart::ReleaseDirectDamage (0x461180)"},
+    {0x00461090, {0x64, 0xA1, 0x00, 0x00, 0x00}, (void *)S4R_CCart_ReleaseDirectDamageSlots, "game::simulation::CCart::ReleaseDirectDamageSlots (0x461090; EH frame not reproduced)"},
+    {0x00461350, {0x83, 0xEC, 0x14, 0x53, 0x55}, (void *)S4R_CCart_BeginDirectDamage, "game::simulation::CCart::BeginDirectDamage (0x461350)"},
+    {0x004612D0, {0x56, 0x57, 0xE8, 0x59, 0x16}, (void *)S4R_CCart_SectorLevelsReached, "game::simulation::CCart::SectorLevelsReached (0x4612D0)"},
+    {0x005219B0, {0x8B, 0x44, 0x24, 0x08, 0x8B}, (void *)S4R_CTiling_ScanRecordList, "game::map::CTiling::ScanRecordList (0x5219B0; cdecl)"},
+    {0x00522010, {0x83, 0xEC, 0x28, 0x55, 0x8B}, (void *)S4R_CTiling_MergePendingRecord, "game::map::CTiling::MergePendingRecord (0x522010; cdecl)"},
+    {0x00522500, {0xA1, 0x98, 0x40, 0x90, 0x00}, (void *)S4R_CTiling_UnlinkRecordsFromCurrent, "game::map::CTiling::UnlinkRecordsFromCurrent (0x522500; cdecl)"},
+    {0x00509990, {0x8B, 0x44, 0x24, 0x08, 0x56}, (void *)S4R_SAIBuildingChainCursor_Begin, "game::ai::SAIBuildingChainCursor::Begin (0x509990; thiscall; ret 8)"},
+    {0x005099B0, {0x8B, 0x01, 0x85, 0xC0, 0x7E}, (void *)S4R_SAIBuildingChainCursor_Next, "game::ai::SAIBuildingChainCursor::Next (0x5099B0; thiscall; ret 8)"},
+    {0x0050A5C0, {0x53, 0x55, 0x56, 0x57, 0x8B}, (void *)S4R_CAIEvaluationTable_Entry_EvaluateGoods_50A5C0, "game::ai::CAIEvaluationTable::Entry::EvaluateGoods (0x50A5C0; thiscall; ret 4)"},
+    {0x0050A690, {0x83, 0xEC, 0x4C, 0x53, 0x55}, (void *)S4R_CAIEvaluationTable_Entry_EvaluateSettlers_50A690, "game::ai::CAIEvaluationTable::Entry::EvaluateSettlers (0x50A690; thiscall; ret 4)"},
+    {0x0050A9B0, {0x83, 0xEC, 0x08, 0x53, 0x8B}, (void *)S4R_CAIEvaluationTable_Entry_EvaluateMilBuildings_50A9B0, "game::ai::CAIEvaluationTable::Entry::EvaluateMilBuildings (0x50A9B0; thiscall; ret 4)"},
 };
 #define HOOK_COUNT (sizeof kHooks / sizeof kHooks[0])
 

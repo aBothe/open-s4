@@ -37,6 +37,7 @@
 #include "game/ai/players/CAIPlayerAI.hpp"
 #include "io/stream/CMemStream.hpp"
 #include "game/ai/AIConstants.hpp"
+#include "game/ai/ObjectKindSectorKey.hpp"
 #include "game/ai/agents/CAIAgent.hpp"
 #include "game/ai/agents/CAIScheduler.hpp"
 #include "game/ai/taskforce/CAITaskForce.hpp"
@@ -189,7 +190,7 @@ void CAIPlayerAI::NotifySector(uint32_t id, uint32_t kind, uint32_t word)
 }
 
 /* 0x50D470 (thiscall, no arguments; ret 0): for each node of the list at nodeHead, the next node and the id (the zero-extended word
-   at +0) are read first. 0x508520 (cdecl, not rebuilt) gives the kind nibble of the id and the low word of its entry; then
+   at +0) are read first. ObjectKindAndSectorKey (0x508520) gives the kind nibble of the id and the low word of its entry; then
    NotifySector (0x50CF60) runs with (id, kind, word). The node type is not named yet, so its fields are read by offset. */
 void CAIPlayerAI::ApplyNodes()
 {
@@ -199,7 +200,7 @@ void CAIPlayerAI::ApplyNodes()
         const uint32_t id = *reinterpret_cast<const uint16_t *>(node);
         uint32_t kind = 0;
         uint32_t word = 0;
-        ((void (CC_CDECL *)(uint32_t, uint32_t *, uint32_t *))0x00508520)(id, &kind, &word);
+        game::ai::ObjectKindAndSectorKey(id, &kind, &word);
         NotifySector(id, kind, word);
         node = next;
     }

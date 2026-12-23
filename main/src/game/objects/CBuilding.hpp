@@ -120,6 +120,11 @@ public:
     /* 0x420360 (thiscall, one argument: the value; ret 4; virtual slot 16): removes the value from the object list at +0x5C (RemoveIdAndNotify), then calls virtual slot 31 of the role at +0x58 with this and the value */
     void RemoveIdAndNotifyRole(int32_t value);
 
+    /* 0x42A660 (stdcall-like: the building and the id as two stack arguments, ret 8; ecx is not read, so this is static): the id
+       leaves the object list at +0x5C of the building through RemoveIdAndNotify (0x47A140, rebuilt). The callers cast it as
+       thiscall with (this, object, id); that pushes the same two stack arguments, so the first one is the building. */
+    static void RemoveIdFromObjects(CBuilding *building, uint32_t id);
+
     /* 0x41ED90 (thiscall, no arguments; ret 0; virtual slot 28): the role's base step. Calls virtual slot 4 of the role at +0x58
        (IBuildingRole::BaseStep, 0x429E00) with this and returns its result */
     int32_t RoleBaseStep();
@@ -261,5 +266,6 @@ game::simulation::CBuilding *CC_THISCALL S4R_CBuilding_ScalarDeleting(game::simu
 void CC_THISCALL S4R_CBuilding_RecordOnScreenValue(game::simulation::CBuilding *self);
 void CC_THISCALL S4R_CBuilding_PostEvent(game::simulation::CBuilding *self, const game::tasks::CEntityEvent *event);
 void CC_THISCALL S4R_CBuilding_RemoveFromWorld(game::simulation::CBuilding *self);
+void CC_STDCALL S4R_CBuilding_RemoveIdFromObjects_42A660(game::simulation::CBuilding *building, uint32_t id); /* 0x42A660 (stdcall, ret 8) */
 
 #endif

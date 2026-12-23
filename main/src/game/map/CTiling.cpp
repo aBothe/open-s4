@@ -31,6 +31,7 @@ void CC_CDECL S4R_CTiling_SetVtableOnly()
     S4R_NO_TAIL_JUMP();
 }
 #include "game/map/TileRecord.hpp"
+#include "game/map/TileLinks.hpp"
 #include "game/map/Landscape.hpp"
 #include "game/map/EcoSectorCells.hpp"
 #include "game/map/EcoSectorRecordCache.hpp"
@@ -1460,9 +1461,9 @@ void game::map::CTiling::ChangeCellOwner(int32_t x, int32_t y, uint32_t owner)
     uint32_t packed = (((t << 9) | (static_cast<uint32_t>(y) & 0x10u)) << 1) | (static_cast<uint32_t>(x) & 0x10u);
     packed = (packed << 18) | (0x10u << (owner & 31u)) | owner;
 
-    /* 0x521910 is GatherNeighbourhood (pass 0, x, y); 0x5219B0 (cdecl, the tile and the old owner; ret 0) is not rebuilt */
+    /* 0x521910 is GatherNeighbourhood (pass 0, x, y); 0x5219B0 is ScanRecordList (the tile and the old owner) */
     GatherNeighbourhood(0u, x, y);
-    ((void(CC_CDECL *)(uint32_t, uint32_t))0x005219B0)(tile, oldOwner);
+    ScanRecordList(tile, oldOwner);
     GAME_VAR(uint16_t *, kTileIdGrids)[cell] = 0;
 
     /* the record's cell count (bits 13 to 21) drops by one; read after the calls, as the original does */
@@ -1491,7 +1492,7 @@ void game::map::CTiling::ChangeCellOwner(int32_t x, int32_t y, uint32_t owner)
     }
 
     if (static_cast<int32_t>(GAME_VAR(uint32_t, 0x00904068)) >= 3) {
-        ((void(CC_CDECL *)())0x00522500)();
+        UnlinkRecordsFromCurrent();
         if (oldOwner != 0)
             ((void(CC_CDECL *)(uint32_t))0x00521BA0)(oldOwner);
     }
@@ -1509,7 +1510,7 @@ void game::map::CTiling::ChangeCellOwner(int32_t x, int32_t y, uint32_t owner)
                 GAME_VAR(uint32_t, game::map::EcoSectorCells::kAddress + 4u * static_cast<uintptr_t>(newEco)) += 1;
             ((void(CC_THISCALL *)(void *, uint32_t, uint32_t, uint32_t))0x004A09E0)(&game::ecosector::CEcoSectorManager::Instance(), cell, 0u, newEco);
         }
-        ((void(CC_CDECL *)())0x00522010)();
+        MergePendingRecord();
     }
 
     UpdateEdgeFlagsAround(x, y);
@@ -1615,5 +1616,151 @@ void game::map::CTiling::GatherNeighbourhood(uint32_t pass, int32_t x, int32_t y
 void CC_CDECL S4R_CTiling_GatherNeighbourhood(uint32_t pass, int32_t x, int32_t y)
 {
     game::map::CTiling::GatherNeighbourhood(pass, x, y);
+    S4R_NO_TAIL_JUMP();
+}
+
+/* 0x5219B0 (cdecl, two stack arguments: the tile, the owner; plain ret). The original's eax at each ret, as the listing leaves it:
+ *   count (0x904068, signed) below 0: 0 (the scan is skipped; 0x904098 is 0 already).
+ *   tile not in entries 0 .. count: eax = count + 1; 0x904098 stays 0.
+ *   tile found at index i: 0x904074 = i; 0x904098 = 1 + the entries after i equal to the tile (1 when i = count).
+ *     i = count: eax = count + 1. Otherwise eax = 1 when the last entry (count) is the tile, else 0.
+ * The owner goes to 0x904090 and the tile to the current record 0x90406C before anything else. No EH frame. */
+uint32_t game::map::CTiling::ScanRecordList(uint32_t tile, uint32_t owner)
+{
+    GAME_VAR(uint32_t, kScanOwner) = owner;
+    GAME_VAR(uint32_t, kCurrentRecord) = tile;
+    GAME_VAR(uint32_t, kScanMatches) = 0;
+    const int32_t count = GAME_VAR(int32_t, kRecordCount);
+    if (count < 0)
+        return 0;
+    int32_t i = 0;
+    while (i <= count && GAME_VAR(uint32_t, kRecordList + 4u * static_cast<uintptr_t>(i)) != tile)
+        ++i;
+    if (i > count)
+        return static_cast<uint32_t>(i);
+
+    GAME_VAR(uint32_t, kDeltaSlot) = static_cast<uint32_t>(i);
+    GAME_VAR(uint32_t, kScanMatches) = 1;
+    if (i + 1 > count)
+        return static_cast<uint32_t>(i + 1);
+    uint32_t matches = 1;
+    uint32_t last = 0;
+    for (int32_t j = i + 1; j <= count; ++j) {
+        last = (GAME_VAR(uint32_t, kRecordList + 4u * static_cast<uintptr_t>(j)) == tile) ? 1u : 0u;
+        matches += last;
+    }
+    GAME_VAR(uint32_t, kScanMatches) = matches;
+    return last;
+}
+
+uint32_t CC_CDECL S4R_CTiling_ScanRecordList(uint32_t tile, uint32_t owner)
+{
+    const uint32_t r = game::map::CTiling::ScanRecordList(tile, owner);
+    S4R_NO_TAIL_JUMP();
+    return r;
+}
+
+/* 0x522010 (cdecl, no arguments, plain ret). The pending record P (0x90409C) and its masked flags newFlags (the flags without the
+ * cell count, read on entry) are merged with the list entries 0 .. count (0x904068, re-read after each entry). An entry T is
+ * skipped when T is P or 0. Otherwise, with curFlags the flags of T (read before any call):
+ *   curFlags without the cell count = newFlags: 0x5217D0(P, T) (cdecl, two arguments: P, then T). Entry i takes P, and each entry j
+ *     from i + 2 to the count (read after the call) that equals T takes P. Entry i + 1 is not checked here; the next pass handles it.
+ *   else, when P's link list (count byte at +0, words from +4) does not hold T: TileLinks::AddWord(P, T) and AddWord(T, P). Then the
+ *     sectors (low word of +4) of P and T: when they differ and both are not 0, 0x521E90(P, T) (cdecl, two arguments: P, then T;
+ *     the callee reads both: it relabels T's sector group to P's sector with RelabelSector and passes T's old sector to 0x523280).
+ *     Then, when the owner of newFlags equals the owner of curFlags and is not 0, and the eco sector (high word of +4) of T differs
+ *     from that of P (read after 0x521E90), 0x521F30(P, T) (cdecl, two arguments: P, then T).
+ * The original copies T's 20-byte record into a frame local after the AddWord calls and reads only its +4 dword from the copy. The
+ * copy is the record as it is at that point, so the port reads the live sector and eco sector of T instead, with no copy.
+ * No EH frame. */
+void game::map::CTiling::MergePendingRecord()
+{
+    const uint32_t pending = GAME_VAR(uint32_t, kPendingRecord);
+    const uint32_t newFlags = TileRecord::At(pending).Flags() & 0xFFC01FFFu;
+    if (GAME_VAR(int32_t, kRecordCount) < 0)
+        return;
+    int32_t i = 0;
+    do {
+        const uint32_t tile = GAME_VAR(uint32_t, kRecordList + 4u * static_cast<uintptr_t>(i));
+        if (tile != pending && tile != 0) {
+            const uint32_t curFlags = TileRecord::At(tile).Flags();
+            if ((curFlags & 0xFFC01FFFu) == newFlags) {
+                ((void(CC_CDECL *)(uint32_t, uint32_t))0x005217D0)(pending, tile);
+                GAME_VAR(uint32_t, kRecordList + 4u * static_cast<uintptr_t>(i)) = pending;
+                const int32_t count = GAME_VAR(int32_t, kRecordCount);
+                for (int32_t j = i + 2; j <= count; ++j) {
+                    if (GAME_VAR(uint32_t, kRecordList + 4u * static_cast<uintptr_t>(j)) == tile)
+                        GAME_VAR(uint32_t, kRecordList + 4u * static_cast<uintptr_t>(j)) = pending;
+                }
+            } else {
+                /* the link list of P: the count byte at +0 and the words from +4 */
+                const uint8_t *const links = reinterpret_cast<const uint8_t *>(TileRecord::At(pending).Words());
+                const uint32_t linkCount = links[0];
+                bool listed = false;
+                for (uint32_t k = 0; k < linkCount && !listed; ++k)
+                    listed = static_cast<uint32_t>(*reinterpret_cast<const uint16_t *>(links + 4 + 2 * k)) == tile;
+                if (!listed) {
+                    game::map::TileLinks::AddWord(pending, tile);
+                    game::map::TileLinks::AddWord(tile, pending);
+
+                    const uint16_t sectorT = TileRecord::At(tile).Sector();
+                    const uint16_t ecoT = TileRecord::At(tile).EcoSector();
+                    const uint16_t sectorP = TileRecord::At(pending).Sector();
+                    if (sectorP != sectorT && sectorP != 0 && sectorT != 0)
+                        ((void(CC_CDECL *)(uint32_t, uint32_t))0x00521E90)(pending, tile);
+
+                    const uint32_t newOwner = newFlags & 0xFu;
+                    if (newOwner == (curFlags & 0xFu) && newOwner != 0 && ecoT != TileRecord::At(pending).EcoSector())
+                        ((void(CC_CDECL *)(uint32_t, uint32_t))0x00521F30)(pending, tile);
+                }
+            }
+        }
+        ++i;
+    } while (i <= GAME_VAR(int32_t, kRecordCount));
+}
+
+void CC_CDECL S4R_CTiling_MergePendingRecord()
+{
+    game::map::CTiling::MergePendingRecord();
+    S4R_NO_TAIL_JUMP();
+}
+
+/* 0x522500 (cdecl, no arguments, plain ret). With the match count at 0x904098 equal to 1, for each entry i of the record list
+ * (0 .. count, count re-read after each entry; not run when the count is below 0): the entry tile is taken when it is in the
+ * range 10 .. 0x7FFE and is not the current record (0x90406C, read per entry). Its delta is kDeltaTable[kDeltaIndexOfSlot[i]] plus
+ * the probe position (0x9040B8). When 0x520EC0(delta, current) returns 0, RemoveFromRecord(current, tile) runs, and then
+ * RemoveFromRecord(tile, current) with the current record read again after that call. With the count above 1, 0x521A60 and 0x521980
+ * are called (both cdecl, no arguments). Otherwise nothing runs. The original's eax is not read by its callers after the call.
+ * No EH frame. */
+void game::map::CTiling::UnlinkRecordsFromCurrent()
+{
+    const int32_t matches = GAME_VAR(int32_t, kScanMatches);
+    if (matches == 1) {
+        if (GAME_VAR(int32_t, kRecordCount) < 0)
+            return;
+        int32_t i = 0;
+        do {
+            const uint32_t tile = GAME_VAR(uint32_t, kRecordList + 4u * static_cast<uintptr_t>(i));
+            const uint32_t cur = GAME_VAR(uint32_t, kCurrentRecord);
+            if (tile - 10u <= 0x7FF4u && tile != cur) {
+                const uint32_t index = GAME_VAR(uint32_t, kDeltaIndexOfSlot + 4u * static_cast<uintptr_t>(i));
+                const uint32_t delta = GAME_VAR(uint32_t, kDeltaTable + 4u * static_cast<uintptr_t>(index)) + GAME_VAR(uint32_t, kProbePos);
+                const uint8_t kept = ((uint8_t(CC_CDECL *)(uint32_t, uint32_t))0x00520EC0)(delta, cur);
+                if (kept == 0) {
+                    game::map::TileLinks::RemoveFromRecord(GAME_VAR(uint32_t, kCurrentRecord), tile);
+                    game::map::TileLinks::RemoveFromRecord(tile, GAME_VAR(uint32_t, kCurrentRecord));
+                }
+            }
+            ++i;
+        } while (i <= GAME_VAR(int32_t, kRecordCount));
+    } else if (matches > 1) {
+        ((void(CC_CDECL *)())0x00521A60)();
+        ((void(CC_CDECL *)())0x00521980)();
+    }
+}
+
+void CC_CDECL S4R_CTiling_UnlinkRecordsFromCurrent()
+{
+    game::map::CTiling::UnlinkRecordsFromCurrent();
     S4R_NO_TAIL_JUMP();
 }

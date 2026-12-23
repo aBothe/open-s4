@@ -2,6 +2,7 @@
    0x43C0B0 (slot 7), 0x43C100 (slot 8), 0x4415A0 (slot 11), 0x43C2B0 (slot 14), 0x43C440 (slot 17), 0x43C610 (slot 19),
    0x43B3C0 (slot 10), 0x43B390 (slot 13), 0x441640 (slot 23), 0x43B3A0 (slot 28), 0x43C180 (slot 12), 0x43C6F0 (slot 6),
    0x43C8C0 (slot 3), 0x43D500 (NotifyOwnerList), 0x441750 (NotifyOwnerListPair). Not rebuilt: see the header. */
+#include "game/trade/CInternationalTrader.hpp"
 #include "s4.h"
 #include "msvc6.h"
 #include "game/roles/buildings/CTradingBuildingRole.hpp"
@@ -26,6 +27,9 @@
 /* game globals and constants */
 #define TRADING_TYPE_ID        GAME_VAR(int, 0x006293E4)                /* the role's type id (slot 0) */
 #define TRADING_KIND           0xD                                      /* the kind number of the trading building (slot 28) */
+
+/* the rebuilt table forwarder 0x4B16D0 (CInputProcessor_Slots.cpp; stdcall, one argument: the player; ret 4) */
+uint32_t CC_STDCALL S4R_TableFlagOr1C24(uint32_t index);
 
 namespace game {
 namespace roles {
@@ -110,7 +114,7 @@ void CTradingBuildingRole::Slot8()
 /* 0x4415A0 (thiscall, no arguments; ret 0): virtual slot 11, returns true */
 bool CTradingBuildingRole::Slot11()
 {
-    ((void (CC_THISCALL *)(void *))0x00441D30)(this);
+    RefreshTradePiles();
     ((void (CC_THISCALL *)(void *))0x0043EE50)(this);
     ((void (CC_THISCALL *)(void *))0x0043F000)(this);
     ((void (CC_THISCALL *)(void *))0x0043F190)(this);
@@ -200,7 +204,7 @@ void CTradingBuildingRole::Slot23(game::simulation::ObjectBase *obj, game::tasks
     if (ev->event == 9 && ev->data0 == static_cast<int>(word17C)) {
         word17C = 0;
         ((void (CC_THISCALL *)(void *))0x0043EE50)(this);
-        ((void (CC_THISCALL *)(void *))0x00441D30)(this);
+        RefreshTradePiles();
     }
     obj->RegisterForLogicUpdate(0x0E);
 }
@@ -582,6 +586,66 @@ void game::roles::buildings::CTradingBuildingRole::Slot22(game::simulation::Obje
     engine::IEventEngine::Current()->SendAMessage(event);
 }
 
+namespace {
+
+/* 0x41CB60 (thiscall, no arguments; ret 0): CTradePileRole::State, the dword at +8 of the pile's role (called by address) */
+int32_t PileRoleState(void *role)
+{
+    return ((int32_t (CC_THISCALL *)(void *))0x0041CB60)(role);
+}
+
+}
+
+/* 0x441D30 (thiscall, no arguments; ret 0; not virtual). The name is a guess. Nothing runs while word17E is zero. Otherwise
+   0x43F190, 0x43EE50 and 0x43F000 run on the role, word17E is cleared, 0x43CD30 runs on the role, and the owner's cell cleanup runs
+   (the tail of slots 8 and 11, CleanUpOwnerNeed). Then for each trade pile id of pileIds (read again at every step) while the
+   footprint's count (signed byte +0x39) is above the step: the pile object is kept only when it is of kind 0x10, else it is null,
+   and its role (+0x58) is read from it. When 0x41CB60 gives 3, 0x41A790 (the pile's task lists) runs on the pile. Then, when the
+   state is 3, 4 or 5 (each test calls 0x41CB60 again, as the original does), the pile's slot 10 gives 1 (above zero) or 0 for
+   0x41CAC0 on the role, the pile's slot 15 value is the index for 0x442190 with mask 8 and then mask 4 (table1D6 loses those bits),
+   table201 and table22C at the index become 0 and field2B0 becomes 0.
+   Bug of the original kept: a pile id that is not a kind 0x10 object gives a null pile, and its role is read from address 0x58 (a crash).
+   The eax left at the ret is not reproduced: the callers in the exe (0x43E3C0 and 0x4B0F5B) are not checked for a read of eax. */
+void game::roles::buildings::CTradingBuildingRole::RefreshTradePiles()
+{
+    if (word17E == 0)
+        return;
+
+    ((void (CC_THISCALL *)(void *))0x0043F190)(this);
+    ((void (CC_THISCALL *)(void *))0x0043EE50)(this);
+    ((void (CC_THISCALL *)(void *))0x0043F000)(this);
+    word17E = 0;
+    ((void (CC_THISCALL *)(void *))0x0043CD30)(this);
+    CleanUpOwnerNeed();
+
+    if (static_cast<int8_t>(footprint->tradePileCount) <= 0)
+        return;
+
+    int32_t i = 0;
+    do {
+        game::simulation::CPile *pile = static_cast<game::simulation::CPile *>(game::simulation::CObjectList::Instance()[pileIds[i]]);
+        if (pile == nullptr || static_cast<uint8_t>(pile->kind) != 0x10)
+            pile = nullptr;
+        void *const role = pile->role;
+
+        if (PileRoleState(role) == 3)
+            ((void (CC_THISCALL *)(void *))0x0041A790)(pile);
+
+        if (PileRoleState(role) == 3 || PileRoleState(role) == 4 || PileRoleState(role) == 5) {
+            const int32_t slot10 = ((int32_t (CC_THISCALL *)(void *))VFUNC(pile, 10))(pile);
+            ((void (CC_THISCALL *)(void *, uint32_t))0x0041CAC0)(role, slot10 > 0 ? 1u : 0u);
+
+            const uint32_t value = ((uint32_t (CC_THISCALL *)(void *))VFUNC(pile, 15))(pile);
+            ((void (CC_THISCALL *)(void *, uint32_t, uint32_t))0x00442190)(this, value, 8u);
+            ((void (CC_THISCALL *)(void *, uint32_t, uint32_t))0x00442190)(this, value, 4u);
+            table201[value] = 0;
+            table22C[value] = 0;
+            field2B0 = 0;
+        }
+        ++i;
+    } while (i < static_cast<int32_t>(static_cast<int8_t>(footprint->tradePileCount)));
+}
+
 /* 0x43D500 (thiscall, one argument: the value; ret 4; not virtual). The owner is the object of ownerId; it must be a building and the
    list at +0x2AC must be set. Then 0x4B1680 runs on the list with (the owner's player, the value). The list's name is not known. */
 void game::roles::buildings::CTradingBuildingRole::NotifyOwnerList(uint32_t value)
@@ -591,7 +655,7 @@ void game::roles::buildings::CTradingBuildingRole::NotifyOwnerList(uint32_t valu
     game::simulation::ObjectBase *const owner = game::simulation::CObjectList::Instance()[ownerId];
     if (owner == nullptr || static_cast<uint8_t>(owner->kind) != static_cast<uint8_t>(game::simulation::ObjectKind::Building))
         return;
-    ((void (CC_THISCALL *)(void *, uint32_t, uint32_t))0x004B1680)(list2AC, static_cast<uint32_t>(owner->Player()), value);
+    game::trade::CInternationalTrader::ToggleFlag(static_cast<uint32_t>(owner->Player()), value);
 }
 
 /* 0x441750 (thiscall, two arguments: a, b; ret 8; not virtual). The same owner and list test as NotifyOwnerList. 0x4B1660 runs on the
@@ -605,9 +669,9 @@ void game::roles::buildings::CTradingBuildingRole::NotifyOwnerListPair(uint32_t 
     if (owner == nullptr || static_cast<uint8_t>(owner->kind) != static_cast<uint8_t>(game::simulation::ObjectKind::Building))
         return;
     const uint32_t player = static_cast<uint32_t>(owner->Player());
-    ((void (CC_THISCALL *)(void *, uint32_t, uint32_t, uint32_t))0x004B1660)(list2AC, player, a, b);
-    if (((uint8_t (CC_THISCALL *)(void *, uint32_t))0x004B16D0)(list2AC, player) == 0)
-        ((void (CC_THISCALL *)(void *))0x00441D30)(this);
+    game::trade::CInternationalTrader::SetFlag(player, a, static_cast<uint8_t>(b));
+    if (static_cast<uint8_t>(S4R_TableFlagOr1C24(player)) == 0)
+        RefreshTradePiles();
     owner->RegisterForLogicUpdate(1);
 }
 
@@ -700,5 +764,11 @@ CC_THISCALL void S4R_CTradingBuildingRole_NotifyOwnerList(game::roles::buildings
 CC_THISCALL void S4R_CTradingBuildingRole_NotifyOwnerListPair(game::roles::buildings::CTradingBuildingRole *self, uint32_t a, uint32_t b)
 {
     self->NotifyOwnerListPair(a, b);
+    S4R_NO_TAIL_JUMP();
+}
+
+CC_THISCALL void S4R_CTradingBuildingRole_RefreshTradePiles(game::roles::buildings::CTradingBuildingRole *self)
+{
+    self->RefreshTradePiles();
     S4R_NO_TAIL_JUMP();
 }

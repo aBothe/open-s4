@@ -23,7 +23,10 @@ struct CStatistic {
     void        Assign(CStatistic *src); /* 0x4ba180: updates src first, then copies it */
     void        CopyStartValues();       /* 0x4ba860: once per run: the block at +0xA08 of each of the 9 player records (stride 0x1128) to +0x107C */
     void        Add(int player, int kind, int amount);      /* 0x4b8e30 (ret 0xC): adds the amount to the player's count of the kind */
-    void        Subtract(int player, int kind, int amount); /* 0x4b8ea0 (ret 0xC): takes up to the amount off the player's count of the kind */
+    void        Subtract(int player, int kind, int amount);
+    /* 0x4B9330 (thiscall, three stack arguments; ret 0xC): takes the amount off the player's count of the kind (+0x22C) and off the
+       total at +0x610, with no clamp, then calls 0x4B9FC0 (not rebuilt) with the player's race and the negated amount. */
+    void        RemoveOfKind(int player, int kind, int amount); /* 0x4b8ea0 (ret 0xC): takes up to the amount off the player's count of the kind */
     /* 0x4B9020 (thiscall, two stack arguments: the player and the kind; ret 8): counts one event of the player and kind:
        the count of the (player, kind) pair (stride 0x44A, at +4), the player's total at +0x110 of the block (stride 0x1128),
        and +0x224 for kind class 0 or +0x228 for the other classes (kinds of class 1, 6, 7 and 14 count only the total). */
@@ -130,6 +133,7 @@ void CC_THISCALL S4R_CStatistic_AddToRecordA04(game::statistics::CStatistic *sel
 void CC_THISCALL S4R_CStatistic_Assign(game::statistics::CStatistic *self, game::statistics::CStatistic *src);
 void CC_THISCALL S4R_CStatistic_Add(game::statistics::CStatistic *self, int player, int kind, int amount);
 void CC_THISCALL S4R_CStatistic_Subtract(game::statistics::CStatistic *self, int player, int kind, int amount);
+void CC_THISCALL S4R_CStatistic_RemoveOfKind(game::statistics::CStatistic *self, int player, int kind, int amount); /* 0x4B9330 */
 void CC_THISCALL S4R_CStatistic_CountPlayerSlot(game::statistics::CStatistic *self, uint32_t player, uint32_t slot); /* 0x4B91A0 (ret 8) */
 void CC_THISCALL S4R_CStatistic_AddToSlot(game::statistics::CStatistic *self, uint32_t player, uint32_t slot, uint32_t amount); /* 0x4B8F80 (ret 0xC) */
 void CC_THISCALL S4R_CStatistic_AddToSlotTable3(game::statistics::CStatistic *self, uint32_t player, uint32_t slot, uint32_t amount); /* 0x4B9780 (ret 0xC) */

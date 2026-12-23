@@ -201,19 +201,19 @@ void CNetInputProcessor::Process(engine::CEvn_Logic *event)
     case 0x1393: { /* slot 10 */
         void *cast = game::simulation::CCart::CartOfVehicleId(wParam);
         if (cast != nullptr)
-            ((void (CC_THISCALL *)(void *))0x00461180)(cast);
+            static_cast<game::simulation::CCart *>(cast)->ReleaseDirectDamage();
         break;
     }
     case 0x1394: { /* slot 11 */
         void *cast = game::simulation::CCart::CartOfVehicleId(wParam);
         if (cast != nullptr)
-            ((void (CC_THISCALL *)(void *))0x00461350)(cast);
+            static_cast<game::simulation::CCart *>(cast)->BeginDirectDamage();
         break;
     }
     case 0x1395: { /* slot 12 */
         void *cast = game::simulation::CCart::CartOfVehicleId(wParam);
         if (cast != nullptr)
-            ((void (CC_THISCALL *)(void *))0x00461090)(cast);
+            static_cast<game::simulation::CCart *>(cast)->ReleaseDirectDamageSlots();
         break;
     }
     case 0x1396: { /* slot 13: the list of the event goes to the manager at 0x62C8DC (slot 10) and is freed */

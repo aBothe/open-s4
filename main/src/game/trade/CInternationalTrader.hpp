@@ -45,6 +45,11 @@ public:
        dword at +8 of the object as the version, the count (the table's (end - begin) / 4, 0 when the begin is null), then per
        entry the layout Load reads (the counts are the lists' sizes). The name is a guess. */
     static void Save(void *object, void *stream);
+
+    /* 0x4B1660 (stdcall: player, offset, value; ret 0xC): writes byte offset of the player's entry field1C (no checks) */
+    static void SetFlag(uint32_t player, uint32_t offset, uint8_t value);
+    /* 0x4B1680 (stdcall: player, offset; ret 8): that byte becomes 1 when it is zero, else 0 */
+    static void ToggleFlag(uint32_t player, uint32_t offset);
 };
 }
 
@@ -52,5 +57,7 @@ public:
 void CC_THISCALL S4R_CInternationalTrader_SetVtableOnly(game::trade::CInternationalTrader *self);
 void CC_STDCALL S4R_CInternationalTrader_Load(void *object, void *stream); /* 0x4B1360 */
 void CC_STDCALL S4R_CInternationalTrader_Save(void *object, void *stream); /* 0x4B1560 */
+void CC_STDCALL S4R_CInternationalTrader_SetFlag(uint32_t player, uint32_t offset, uint8_t value); /* 0x4B1660 */
+void CC_STDCALL S4R_CInternationalTrader_ToggleFlag(uint32_t player, uint32_t offset); /* 0x4B1680 */
 
 #endif

@@ -15,6 +15,7 @@
    0x45C550, 0x45C1E0, 0x45D010, 0x45D050, 0x45D060 and the interface slots 0x458F20, 0x458C10, 0x444A90,
    0x444AA0, 0x4597F0, 0x452DF0, 0x444AC0, 0x459410, 0x459440, 0x459870, 0x459860, 0x459750, 0x459260,
    0x452D90-0x452DD0 (see the notes at the end of CSquadLeaderRole.cpp). */
+#include "game/map/NeighbourWalk.hpp"
 #include "s4.h"
 #include "game/EntityConstants.hpp"
 #include "game/roles/settlers/CSoldierRole.hpp"
@@ -250,7 +251,6 @@ game::roles::settlers::CSoldierRole *game::roles::settlers::CSoldierRole::Primar
 }
 
 /* the settler's goal check (thiscall on the settler, no arguments; ret 0): the caller keeps all 32 bits of eax (not rebuilt) */
-#define ORIG_454550(s)  ((uint32_t (CC_THISCALL *)(void *))0x00454550)(s)
 /* the settler's goal check by a value (thiscall on the settler, one argument; ret 4; not rebuilt) */
 #define ORIG_454590(s, v)  ((uint32_t (CC_THISCALL *)(void *, uint32_t))0x00454590)(s, v)
 /* the shared follow-up of the secondary slots (thiscall on the primary object, the settler and a value; ret 8; not rebuilt). Its
@@ -262,7 +262,7 @@ game::roles::settlers::CSoldierRole *game::roles::settlers::CSoldierRole::Primar
    3. Returns r. */
 uint32_t game::roles::settlers::CSoldierRole::SecondarySlot1(game::roles::CWarriorBehavior *sub, game::simulation::ObjectBase *settler)
 {
-    const uint32_t r = ORIG_454550(settler);
+    const uint32_t r = static_cast<game::simulation::MovingEntity *>(settler)->GoalCheck();
     static_cast<game::roles::ISettlerRole *>(PrimaryOfSecondary(sub))->StartSettlerStep(settler, r);
     return r;
 }
@@ -708,20 +708,6 @@ CC_THISCALL void S4R_CSoldierRole_ConvertEventIntoGoal(game::roles::settlers::CS
 
 /* ===== 0x45B8C0: the soldier's slot 7 (the settler's attack step; the primary vtable 0x5C967C at +0x1C, shared with CSaboteurRole) ===== */
 
-/* the neighbour walk 0x434140 (thiscall on the state, two arguments: the x and y outputs; ret 8; not rebuilt). Its state: the next
-   index (+0, stored back), the base x (+4), the base y (+8) and the end index (+0xC, the word at 0x66E5CE for this walk). */
-struct SoldierWalkState {
-    int32_t index;
-    int32_t baseX;
-    int32_t baseY;
-    int32_t end;
-};
-
-static bool SoldierWalkStep(SoldierWalkState *state, int32_t *x, int32_t *y)
-{
-    return ((bool (CC_THISCALL *)(void *, int32_t *, int32_t *))0x00434140)(state, x, y);
-}
-
 /* the mixin's secondary virtual slot 0 is not used here: 0x47D3B0 (thiscall on the mixin, two arguments: the settler and the
    object; ret 8; returns al; not rebuilt) */
 static bool SoldierCanHit(game::roles::CWarriorBehavior *mixin, game::simulation::ObjectBase *settler, game::simulation::ObjectBase *obj)
@@ -787,7 +773,7 @@ static int32_t SoldierBaseDamage(const game::simulation::ObjectBase *settler)
       below the product's low byte, then >> 8 added to v.
       Then: when the target's player is the local player (0x7D2080), the alert slots (0x7792F8) get the target's position. The
       target's virtual slot 7 (NotifyWithValue) gets (v, the settler's player). The settler's type (word +0xC) decides:
-      - types 0x3D..0x3F: the spiral walk (SoldierWalkStep, end = the word at 0x66E5CE, base = the target's position, index 0).
+      - types 0x3D..0x3F: the spiral walk (NeighbourWalk::Step, end = the word at 0x66E5CE, base = the target's position, index 0).
         Values: v100 = (table 0x629FC0 by type * v) / 100 and v200 = (...) / 200. For each cell the object id is the word
         at 0x681E08; when the id is above 0 and CObjectList::KindOneIdOrZero(id) gives a non-zero object id k: when k is not
         the target's id, the object k must pass 0x47D3B0 (settler, object) and its distance (HexDistance of its position minus
@@ -858,10 +844,10 @@ uint32_t game::roles::settlers::CSoldierRole::Slot7(game::simulation::ObjectBase
                 const int32_t values[2] = {product / 100, product / 200};
                 const int32_t width = GAME_VAR(int32_t, 0x006829A8);
                 const uint16_t *objectIds = GAME_VAR(uint16_t *, 0x00681E08);
-                SoldierWalkState walk = {0, targetX, targetY, static_cast<int32_t>(GAME_VAR(uint16_t, 0x0066E5CE))};
+                game::map::NeighbourWalk walk = {0, targetX, targetY, static_cast<int32_t>(GAME_VAR(uint16_t, 0x0066E5CE))};
                 int32_t x2 = 0;
                 int32_t y2 = 0;
-                while (SoldierWalkStep(&walk, &x2, &y2)) {
+                while (walk.Step(&x2, &y2)) {
                     const uint16_t id = objectIds[y2 * width + x2];
                     if (id == 0)
                         continue;

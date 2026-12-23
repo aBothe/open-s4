@@ -280,7 +280,7 @@ bool game::roles::buildings::CDarkTempleRole::Slot19(game::simulation::ObjectBas
     if (type == 0x37) {
         field1A0 += 1;
         /* 0x42A660 (thiscall, two arguments: the object and the id; ret 8; not rebuilt) */
-        ((void (CC_THISCALL *)(void *, void *, uint32_t))0x0042A660)(this, obj, id);
+        game::simulation::CBuilding::RemoveIdFromObjects(static_cast<game::simulation::CBuilding *>(static_cast<void *>(obj)), id);
         target->flags = static_cast<decltype(target->flags)>(static_cast<uint32_t>(target->flags) & 0xFFFFFEFFu);
         ((void (CC_THISCALL *)(void *, uint32_t, uint32_t))0x00476070)(GAME_VAR(void *, 0x00A32A2C), id, 0);
         return true;
@@ -288,7 +288,7 @@ bool game::roles::buildings::CDarkTempleRole::Slot19(game::simulation::ObjectBas
     if (type == 0x35) {
         game::ai::CAIMain *ai = game::ai::CAIMain::Current();
         ((void (CC_THISCALL *)(void *, uint32_t))VFUNC(ai, 12))(ai, obj->Player());
-        ((void (CC_THISCALL *)(void *, void *, uint32_t))0x0042A660)(this, obj, id);
+        game::simulation::CBuilding::RemoveIdFromObjects(static_cast<game::simulation::CBuilding *>(static_cast<void *>(obj)), id);
         target->flags = static_cast<decltype(target->flags)>(static_cast<uint32_t>(target->flags) & 0xFFFFFEFFu);
         ((void (CC_THISCALL *)(void *, uint32_t, uint32_t))0x00476070)(GAME_VAR(void *, 0x00A32A2C), id, 0);
         return true;

@@ -850,16 +850,13 @@ ISettlerRole *ISettlerRole::ScalarDeleting(unsigned flags)
     return this;
 }
 
-/* 0x454550 (thiscall, no arguments; ret 0): the settler's goal check (boundary: MovingEntity, not rebuilt); the answer's bits
-   are the step flags, its low nibble a direction (0 to 5) */
-#define ORIG_454550(s)          ((uint8_t (CC_THISCALL *)(void *))0x00454550)(s)
 /* the cell flag bytes of the walk jobs (one per cell; the low 3 bits are tested) */
 #define STEP_FLAG_RELEASE_STEP  0x20   /* slot 9 */
 #define STEP_FLAG_RELEASE       0x40   /* slot 16 with -1 */
 
 void ISettlerRole::BaseStepBody(game::simulation::ObjectBase *settler)
 {
-    const uint8_t answer = ORIG_454550(settler);
+    const uint8_t answer = static_cast<uint8_t>(static_cast<game::simulation::MovingEntity *>(settler)->GoalCheck());
     byte5 = (int8_t)answer;
     if (answer & STEP_FLAG_RELEASE_STEP) {
         ReleaseStep(settler);
@@ -933,7 +930,7 @@ CC_THISCALL int S4R_ISettlerRole_Word22ObjectPos(game::roles::ISettlerRole *self
    settler, no arguments, ret 0; not rebuilt). The whole eax of 0x454550 is returned (the callers read the low byte). */
 uint32_t game::roles::ISettlerRole::SettlerGoalCheck(game::simulation::ObjectBase *settler)
 {
-    return ((uint32_t (CC_THISCALL *)(void *))0x00454550)(settler);
+    return static_cast<game::simulation::MovingEntity *>(settler)->GoalCheck();
 }
 
 /* 0x45CC70 (thiscall, two arguments: the settler, the value; ret 8): see ISettlerRole.hpp. The settler's step byte (+0x45) and action

@@ -1,7 +1,7 @@
 /* game/ai/CAIEvaluationTable.hpp - the per-player evaluation records of the AI, the static object at 0x7D8978: 9 entries
    of 0x58 bytes, indexed by the player. No RTTI: the class name is a guess from its job. Rebuilt: the reset (0x50AA80, with
-   the reset of one entry, 0x50A490) and the reset plus first evaluation of every player (0x50AAA0). The evaluation of one
-   player (0x50A4E0) stays original. */
+   the reset of one entry, 0x50A490), the reset plus first evaluation of every player (0x50AAA0), and the evaluation of one
+   player (0x50A4E0) with its three parts (0x50A5C0 goods, 0x50A690 settlers and fighters, 0x50A9B0 military buildings). */
 #ifndef S4R_CAIEVALUATIONTABLE_HPP
 #define S4R_CAIEVALUATIONTABLE_HPP
 
@@ -12,14 +12,24 @@ namespace game::ai {
 class CAIEvaluationTable {
 public:
     struct Entry {
-        uint32_t values[22];  /* +0x00: the evaluation's results for one player (filled by 0x50A4E0) */
+        uint32_t values[22];  /* +0x00: the evaluation's results for one player (filled by 0x50A4E0 and its parts) */
 
         void Reset();  /* 0x50A490 (ret 0) */
         /* 0x50A4E0 (thiscall, one stack argument: the player index; ret 4): the evaluation of one player. values[0] becomes the game
          * tick (0x7D8950); one line goes to the second trace ring (format "==> Evaluation: AI_tick %u, seed 0x%08x, counter %u", the
-         * tick, the game's random seed and draw count from CGameType::Current()); then three parts run that stay original:
-         * 0x50A5C0, 0x50A690 and 0x50A9B0 (each thiscall on this, with the player, ret 4). */
+         * tick, the game's random seed and draw count from CGameType::Current()); then the three parts below run. */
         void Evaluate(uint32_t player);
+        /* 0x50A5C0 (thiscall, one stack argument: the player; ret 4): the goods part. values[1] and values[2] are the statistics
+         * 0x22 and 0x08 of the player, values[3] the statistic of the race's kind (race 1: 5, race 2: 6, race 4: 0x26; else 0),
+         * values[4] is values[1] + values[2] + values[3], values[5] the statistic 0x0E. One trace line (Goods). */
+        void EvaluateGoods(uint32_t player);
+        /* 0x50A690 (thiscall, one stack argument: the player; ret 4): the settlers and fighters part. Two tables of rows (kind, type,
+         * weight) add a count per eval type; values[6..16] are the sums of those types. Four trace lines and one more. */
+        void EvaluateSettlers(uint32_t player);
+        /* 0x50A9B0 (thiscall, one stack argument: the player; ret 4): the military buildings part. values[17..19] are the building
+         * counts of the kinds 0x2E, 0x2F and 0x30 (CountFor with mode 2); values[20] the total count and values[21] the weighted
+         * sum over the table at 0x65ECE0 (rows of kind and weight, ended by kind 0). One trace line (MilBuildings). */
+        void EvaluateMilBuildings(uint32_t player);
     };
 
     static constexpr int kEntryCount = 9;
@@ -42,5 +52,10 @@ void CC_THISCALL S4R_CAIEvaluationTable_EvaluateAll(CAIEvaluationTable *self);  
 void CC_THISCALL S4R_CAIEvaluationTable_Entry_Evaluate_50A4E0(CAIEvaluationTable::Entry *self, uint32_t player); /* 0x50A4E0 (thiscall, ret 4) */
 
 }
+
+/* hook entry points of the three parts: file scope, thiscall on the entry with the player; ret 4 (CAIEvaluationTable.cpp) */
+void CC_THISCALL S4R_CAIEvaluationTable_Entry_EvaluateGoods_50A5C0(game::ai::CAIEvaluationTable::Entry *self, uint32_t player);      /* 0x50A5C0 */
+void CC_THISCALL S4R_CAIEvaluationTable_Entry_EvaluateSettlers_50A690(game::ai::CAIEvaluationTable::Entry *self, uint32_t player);   /* 0x50A690 */
+void CC_THISCALL S4R_CAIEvaluationTable_Entry_EvaluateMilBuildings_50A9B0(game::ai::CAIEvaluationTable::Entry *self, uint32_t player); /* 0x50A9B0 */
 
 #endif

@@ -84,6 +84,7 @@
 #include "game/roles/piles/PileConstants.hpp"
 #include "game/ai/CAIMain.hpp"
 #include "game/ecosector/CEcoSectorManager.hpp"
+#include "game/ecosector/CEcoManager.hpp"
 #include "game/CPlayerManager.hpp"
 #include "game/CTextMsgHandler.hpp"
 #include "engine/IEventEngine.hpp"
@@ -929,7 +930,7 @@ bool CCart::CountersWithinLimits()
     const int32_t limit = GAME_VAR(int32_t, 0x00731E98);
     if (static_cast<int32_t>(counterD0) < limit)
         return false;
-    return planByteD6 >= padD7[0];
+    return planByteD6 >= limitD7;
 }
 
 /* 0x460A30 (thiscall, no arguments; ret 0): virtual slot 47 of CCart; see CCart.hpp. The record read for kind 7 has no null check,
@@ -1190,6 +1191,118 @@ void CCart::ReleaseGarrison()
     garrisonSlots.last = garrisonSlots.first;
 }
 
+/* 0x461090 (thiscall, no arguments; returns bool in al; ret 0). The original's fs:[0] frame (it pushes the handler 0x5B3D28 and the
+   state -1; the state is 0 around the task post) only holds the local task event, and its normal exit just restores fs:[0]; it is not
+   reproduced here. The task is re-built for every slot, as the original does. The name is a guess. */
+bool CCart::ReleaseDirectDamageSlots()
+{
+    if (directDamageD4 == 0)
+        return false;
+    for (unsigned index = 0;; index++) {
+        /* the list is read again at every step: a task may change it */
+        if (garrisonSlots.first == nullptr || index >= garrisonSlots.Size())
+            break;
+        const game::garrison::CGarrisonSlot &slot = garrisonSlots.first[index];
+        if (slot.flag4 != 0 || slot.word0 == 0)
+            continue;
+        ObjectBase *entity = CObjectList::Instance()[slot.word8];
+        CEntityEvent release = {ENTITY_EVENT_VTBL, 9, 0, id, 0, 0};
+        PostTask(entity, &release);
+    }
+    ReleaseGarrisonAndPlans();
+    return true;
+}
+
+/* the entry-chain sum 0x49A960 (rebuilt: S4R_EntryChainSum49A960, thiscall on the eco sector's record, one stack argument, ret 4) for
+   the eco sector of the index sector and the index */
+static int32_t SectorChainSum(uint16_t sector, uint32_t index)
+{
+    game::ecosector::CEcoSector *const record = game::ecosector::CEcoSectorManager::Instance().slots[sector];
+    return static_cast<int32_t>(S4R_EntryChainSum49A960(reinterpret_cast<uint8_t *>(record), index));
+}
+
+/* 0x461180 (thiscall, no arguments; returns bool in al; ret 0): see CCart.hpp. */
+bool CCart::ReleaseDirectDamage()
+{
+    if (directDamageD4 == 0)
+        return false;
+    if (((uint8_t (CC_THISCALL *)(void *))0x004626F0)(this) == 0)
+        return false;
+    ((void (CC_THISCALL *)(void *))0x00462830)(this);
+    ReleaseGarrisonAndPlans();
+    ((void (CC_THISCALL *)(void *))0x00461280)(this);
+    return true;
+}
+
+/* 0x461350 (thiscall, no arguments; returns bool in al; ret 0). See CCart.hpp. The owner is compared with the local player at 0x7D2080
+   (CPlayerManager::LocalPlayer). The three messages are CTextMsgHandler::ShowMessageAt (0x4F5E80, rebuilt). */
+bool CCart::BeginDirectDamage()
+{
+    if (directDamageD4 != 0 || sectorMatchD5 == 0)
+        return false;
+    const uint16_t tile = game::map::Landscape::Get().TileIds()[CellIndex()];
+    const uint16_t sector = game::map::TileRecord::At(tile).EcoSector();
+    if (sector == 0)
+        return false;
+
+    const int32_t levelA = GAME_VAR(int32_t, 0x00731E88);
+    if (SectorChainSum(sector, 7) < levelA) {
+        if (static_cast<int>(Player()) == game::CPlayerManager::LocalPlayer())
+            game::CTextMsgHandler::ShowMessageAt(0x9A2, static_cast<int>(Player()), pos.X(), pos.Y());
+        return false;
+    }
+    const int32_t levelB = GAME_VAR(int32_t, 0x00731EA8);
+    if (SectorChainSum(sector, 0x20) < levelB) {
+        if (static_cast<int>(Player()) == game::CPlayerManager::LocalPlayer())
+            game::CTextMsgHandler::ShowMessageAt(0x9A3, static_cast<int>(Player()), pos.X(), pos.Y());
+        return false;
+    }
+    const int32_t levelC = GAME_VAR(int32_t, 0x00731EB8);
+    if (SectorChainSum(sector, 0x12) < levelC) {
+        if (static_cast<int>(Player()) == game::CPlayerManager::LocalPlayer())
+            game::CTextMsgHandler::ShowMessageAt(0x9A0, static_cast<int>(Player()), pos.X(), pos.Y());
+        return false;
+    }
+
+    /* all three sums reached their values: the direct damage mode starts */
+    counterD2 = GAME_VAR(uint8_t, 0x00731E98);   /* a byte read, as the original (mov dl, byte ptr) */
+    counterD3 = GAME_VAR(uint8_t, 0x00731E78);
+    planByteD6 = 0;
+    directDamageD4 = 1;
+    garrisonSlots.CopyDown(garrisonSlots.first, garrisonSlots.last);
+    garrisonPlans.CopyDown(garrisonPlans.first, garrisonPlans.last);
+    const game::garrison::CGarrisonPlan planA = {GAME_VAR(uint32_t, 0x00731E88), 7, 0, 0, 0};
+    garrisonPlans.InsertN(garrisonPlans.last, 1, &planA);
+    const game::garrison::CGarrisonPlan planB = {GAME_VAR(uint32_t, 0x00731EA8), 0x20, 0, 0, 0};
+    garrisonPlans.InsertN(garrisonPlans.last, 1, &planB);
+    const game::garrison::CGarrisonPlan planC = {GAME_VAR(uint32_t, 0x00731EB8), 0x12, 0, 0, 0};
+    garrisonPlans.InsertN(garrisonPlans.last, 1, &planC);
+    limitD7 = static_cast<uint8_t>(GAME_VAR(uint8_t, 0x00731EB8) + GAME_VAR(uint8_t, 0x00731EA8) + GAME_VAR(uint8_t, 0x00731E88));
+    this->AddFlag(ObjectFlags::Bit16 | ObjectFlags::Bit17);
+    game::CInputProcessor::Instance().RemoveId(static_cast<int>(id));
+    RegisterForLogicUpdate(0x10u);
+    kindByte = 0x1B;
+    return true;
+}
+
+/* 0x4612D0 (thiscall, no arguments; returns bool in al; ret 0). See CCart.hpp. */
+bool CCart::SectorLevelsReached()
+{
+    const uint16_t tile = game::map::Landscape::Get().TileIds()[CellIndex()];
+    const uint16_t sector = game::map::TileRecord::At(tile).EcoSector();
+    if (sector == 0)
+        return false;
+    /* the thresholds are loaded before each call, as the original does */
+    const int32_t levelA = GAME_VAR(int32_t, 0x00731E88);
+    if (SectorChainSum(sector, 7) < levelA)
+        return false;
+    const int32_t levelB = GAME_VAR(int32_t, 0x00731EA8);
+    if (SectorChainSum(sector, 0x20) < levelB)
+        return false;
+    const int32_t levelC = GAME_VAR(int32_t, 0x00731EB8);
+    return SectorChainSum(sector, 0x12) >= levelC;
+}
+
 }
 
 CC_THISCALL void S4R_CCart_TakeDamage(game::simulation::CCart *self, int amount)
@@ -1214,6 +1327,34 @@ CC_THISCALL bool S4R_CCart_DepositGarrisonPlans(game::simulation::CCart *self)
 CC_THISCALL bool S4R_CCart_ReleaseGarrisonAndPlans(game::simulation::CCart *self)
 {
     const bool result = self->ReleaseGarrisonAndPlans();
+    S4R_NO_TAIL_JUMP();
+    return result;
+}
+
+CC_THISCALL bool S4R_CCart_ReleaseDirectDamage(game::simulation::CCart *self)
+{
+    const bool result = self->ReleaseDirectDamage();
+    S4R_NO_TAIL_JUMP();
+    return result;
+}
+
+CC_THISCALL bool S4R_CCart_ReleaseDirectDamageSlots(game::simulation::CCart *self)
+{
+    const bool result = self->ReleaseDirectDamageSlots();
+    S4R_NO_TAIL_JUMP();
+    return result;
+}
+
+CC_THISCALL bool S4R_CCart_BeginDirectDamage(game::simulation::CCart *self)
+{
+    const bool result = self->BeginDirectDamage();
+    S4R_NO_TAIL_JUMP();
+    return result;
+}
+
+CC_THISCALL bool S4R_CCart_SectorLevelsReached(game::simulation::CCart *self)
+{
+    const bool result = self->SectorLevelsReached();
     S4R_NO_TAIL_JUMP();
     return result;
 }
@@ -1775,7 +1916,7 @@ void game::simulation::CCart::Slot37(uint8_t flag)
 
     /* 0x79438A: sectorMatchD5 and, when directDamageD4 is zero, the result of 0x4612D0 */
     if (sectorMatchD5 != 0 && directDamageD4 == 0)
-        GAME_VAR(uint8_t, 0x0079438A) = ((uint8_t (CC_THISCALL *)(void *))0x004612D0)(this) != 0 ? 1 : 0;
+        GAME_VAR(uint8_t, 0x0079438A) = SectorLevelsReached() ? 1 : 0;
     else
         GAME_VAR(uint8_t, 0x0079438A) = 0;
 
@@ -1866,9 +2007,9 @@ void CCart::Dump(msvc6::OStream &os)
     DumpBool(os, directDamageD4);
     DumpBool(os, sectorMatchD5);
     DumpInt(os, planByteD6);
-    DumpInt(os, padD7[0]);                      /* +0xD7 */
-    /* +0xDC: a dword across the pad bytes D7..DF (read as the original's dword load) */
-    DumpInt(os, *reinterpret_cast<const int32_t *>(&padD7[0xDC - 0xD7]));
+    DumpInt(os, limitD7);                       /* +0xD7 */
+    /* +0xDC: a dword across the pad bytes D8..DF (read as the original's dword load) */
+    DumpInt(os, *reinterpret_cast<const int32_t *>(&padD8[0xDC - 0xD8]));
     DumpInt(os, byte74);
     DumpInt(os, count75);
     DumpInt(os, byte76);

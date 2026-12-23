@@ -1093,6 +1093,20 @@ void CC_THISCALL S4R_CBuilding_RemoveIdAndNotifyRole(game::simulation::CBuilding
     S4R_NO_TAIL_JUMP();
 }
 
+/* 0x42A660 (stdcall-like: the building and the id as two stack arguments; ret 8; ecx is not read): the id leaves the object list at
+   +0x5C through RemoveIdAndNotify (0x47A140, rebuilt, thiscall on the list with one argument). No check of the building, as the original. */
+void game::simulation::CBuilding::RemoveIdFromObjects(CBuilding *building, uint32_t id)
+{
+    building->objects.RemoveIdAndNotify(id);
+}
+
+/* the hook entry of 0x42A660 (stdcall: two stack arguments; ret 8) */
+void CC_STDCALL S4R_CBuilding_RemoveIdFromObjects_42A660(game::simulation::CBuilding *building, uint32_t id)
+{
+    game::simulation::CBuilding::RemoveIdFromObjects(building, id);
+    S4R_NO_TAIL_JUMP();
+}
+
 /* 0x41ED90 (thiscall, no arguments; ret 0; virtual slot 28): the role's base step: virtual slot 4 of the role with this; its result is returned */
 int32_t game::simulation::CBuilding::RoleBaseStep()
 {
