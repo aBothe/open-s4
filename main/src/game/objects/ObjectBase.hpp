@@ -129,6 +129,8 @@ public:
     void RemoveFlag(ObjectFlags f) { flags &= ~f; }
     /* the low nibble of the flags; the meaning of the values is not known */
     unsigned FlagClass() const { return Bits(flags & ObjectFlags::ClassMask); }
+    /* the whole dword, for values handed on as a number */
+    uint32_t FlagBits() const { return Bits(flags); }
 
     /* playerAndRace in halves: the owning player, and the race */
     unsigned Player() const { return playerAndRace >> 4; }

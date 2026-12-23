@@ -150,7 +150,7 @@ void WalkRegistry::Register(simulation::ObjectProperties &w, game::map::MapPosit
         UnregisterIfListed(w); /* 0x526040 */
     WALK_ID_POS[w.id] = pos;
 
-    if (Any(w.flags & simulation::ObjectFlags::ClassMask)) {
+    if (w.HasFlag(simulation::ObjectFlags::ClassMask)) {
         int value;
         if (InfluenceValue(w, &value))
             CWalkingCells::Add(pos.BlockX(), pos.BlockY(), w.Player(), value);
@@ -177,7 +177,7 @@ void WalkRegistry::Unregister(simulation::ObjectProperties &w, game::map::MapPos
         return;
     pos = stored;
     WALK_ID_POS[w.id] = game::map::MapPosition::None();
-    if (Any(w.flags & simulation::ObjectFlags::ClassMask)) {
+    if (w.HasFlag(simulation::ObjectFlags::ClassMask)) {
         int value;
         if (InfluenceValue(w, &value))
             CWalkingCells::Add(pos.BlockX(), pos.BlockY(), w.Player(), -value);

@@ -887,8 +887,7 @@ void game::simulation::CBuilding::RecordOnScreenValue()
 
     const uint32_t colour = game::CInputProcessor::ObjectValue(reinterpret_cast<const uint8_t *>(this));
     const uint32_t saved = *reinterpret_cast<const uint32_t *>(0x00794BE4);
-    const ObjectFlags flags14 = this->flags;
-    if (!Any(flags14 & ObjectFlags::Selectable) && kind != ObjectKind::Building)
+    if (HasNoFlag(ObjectFlags::Selectable) && kind != ObjectKind::Building)
         return;
 
     if (mode == 0)
@@ -1020,7 +1019,7 @@ game::simulation::DrawRecord *game::simulation::CBuilding::StepAndDraw()
     void **const roleVtbl = *reinterpret_cast<void ***>(role);
     reinterpret_cast<void(CC_THISCALL *)(void *, void *, void *)>(roleVtbl[5])(role, this, &record);
     record.SetKindAndVisibility(static_cast<uint8_t>(kind), flags);
-    record.stateKind = Any(flags & ObjectFlags::Selected) ? 0x1C : 0;
+    record.stateKind = HasFlag(ObjectFlags::Selected) ? 0x1C : 0;
     return &record;
 }
 

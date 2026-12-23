@@ -36,6 +36,7 @@ struct ObjectProperties {
     uint16_t type;           /* +0x0C: ObjectBase::type; the registry indexes the influence tables with it */
     uint8_t  pad0E[6];
     ObjectFlags flags;       /* +0x14: ObjectBase::flags; its low nibble decides whether the cell's influence is changed */
+    bool HasFlag(ObjectFlags f) const { return (flags & f) != ObjectFlags{}; }
     map::MapPosition pos;         /* +0x18: the position in whole cells (x low word, y high word; the block in bits 4..15 of each word; game/map/MapPosition.hpp) */
     uint16_t prevId;         /* +0x1C: the previous walker of the cell list (0 = head; 0xFFFF with nextId 0 = not listed) */
     uint16_t nextId;         /* +0x1E: the next walker of the cell list (0 = none) */

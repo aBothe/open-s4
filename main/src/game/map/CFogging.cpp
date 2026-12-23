@@ -812,7 +812,6 @@ void CFogging::ObjectSight(game::simulation::ObjectBase *obj, uint32_t owner)
 {
     const ObjectKind type = obj->kind;
     const uint16_t word = obj->type;
-    const ObjectFlags flag14 = obj->flags;
     const uint32_t pos = static_cast<uint32_t>(static_cast<int>(obj->pos));
     const game::map::MapPosition at((int)pos);
     const int posX = at.X();
@@ -820,7 +819,7 @@ void CFogging::ObjectSight(game::simulation::ObjectBase *obj, uint32_t owner)
 
     if (type == ObjectKind::Building && (word == static_cast<uint16_t>(BuildingKind::Darktemple) ||
                                          word == static_cast<uint16_t>(BuildingKind::Fortress))) {
-        if (!Any(flag14 & ObjectFlags::Bit21))
+        if (obj->HasNoFlag(ObjectFlags::Bit21))
             return;
         SightRing(posX, posY, 0x19);
         return;
@@ -829,13 +828,13 @@ void CFogging::ObjectSight(game::simulation::ObjectBase *obj, uint32_t owner)
     const uint32_t bit = (1u << obj->Player()) >> 1;
     if ((owner & bit) == 0)
         return;
-    if (!Any(flag14 & ObjectFlags::Bit25))
+    if (obj->HasNoFlag(ObjectFlags::Bit25))
         return;
 
     uint32_t level;
     switch (type) {
     case ObjectKind::Settler:
-        if (!Any(flag14 & ObjectFlags::ClassMask) || Any(flag14 & ObjectFlags::Held))
+        if (obj->FlagClass() == 0 || obj->HasFlag(ObjectFlags::Held))
             return;
         level = (word == static_cast<uint16_t>(SettlerKind::Thief)) ? 0x19u : 0x0Fu;
         break;

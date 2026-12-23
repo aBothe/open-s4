@@ -231,9 +231,9 @@ void game::simulation::CVehicle::StoreProgress(DrawRecord &record) const
 
 void game::simulation::CVehicle::MarkSelection(DrawRecord &record, uint8_t selected, uint8_t selectedAux) const
 {
-    if (Any(flags & ObjectFlags::Selected))
+    if (HasFlag(ObjectFlags::Selected))
         record.stateKind = selected;
-    else if (Any(flags & ObjectFlags::SelectedAux))
+    else if (HasFlag(ObjectFlags::SelectedAux))
         record.stateKind = selectedAux;
 }
 

@@ -139,7 +139,7 @@ void CAITaskForceShamans::StepState() {
             return;
         }
         for (CAITaskForceMember *node = childHead; node != nullptr; node = node->next) {
-            if (!Any(game::ai::ObjectField14(node->id) & ObjectFlags::Held)) {
+            if (game::simulation::CObjectList::Instance()[node->id]->HasNoFlag(ObjectFlags::Held)) {
                 return;
             }
         }

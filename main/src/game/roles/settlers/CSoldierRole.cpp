@@ -354,8 +354,8 @@ static uint32_t SendSoldierEvent(uint32_t event, game::simulation::ObjectBase *s
    Bug of the original kept: the target is used without a null check. */
 uint32_t game::roles::settlers::CSoldierRole::SecondarySlot3(game::roles::CWarriorBehavior *sub, game::simulation::ObjectBase *settler, uint32_t targetId, uint32_t mode)
 {
-    if ((game::simulation::Bits(settler->flags) & 0x08000000u) != 0)
-        settler->flags = static_cast<game::simulation::ObjectFlags>(game::simulation::Bits(settler->flags) & ~0x08000000u);
+    if (settler->HasFlag(game::simulation::ObjectFlags::Bit27))
+        settler->RemoveFlag(game::simulation::ObjectFlags::Bit27);
 
     CSoldierRole *primary = PrimaryOfSecondary(sub);
     uint32_t group = 1;
@@ -378,7 +378,7 @@ uint32_t game::roles::settlers::CSoldierRole::SecondarySlot3(game::roles::CWarri
     ((void (CC_THISCALL *)(void *, game::simulation::ObjectBase *))VFUNC(primary, 10))(primary, settler);
     *reinterpret_cast<uint16_t *>(static_cast<uintptr_t>(primary->field50) + 0x10) = 0;
 
-    const uint32_t flagClass = game::simulation::Bits(settler->flags) & 0xFu;
+    const uint32_t flagClass = settler->FlagClass();
     if (flagClass == 3u)
         return SendSoldierEvent(settler->Race() == game::RaceKind::DarkTribe ? 7u : 0u, settler, targetId, 0xFu);
     if (flagClass == 4u) {
@@ -437,17 +437,6 @@ CC_THISCALL void S4R_CSoldierRole_Dump(game::roles::settlers::CSoldierRole *self
    0 = type 1 (0x45C99F), 1 = types 7 and 9 (0x45C62F), 2 = type 17 (0x45C73C), 3 = type 24 (0x45C9DD), 4 = type 25 (0x45C687),
    5 = type 28 (0x45CB2C), 6 = the default (0x45CC01): every other type, and the types above 28. */
 static const uint8_t kConvertCaseOfType[28] = {0, 6, 6, 6, 6, 6, 1, 6, 1, 6, 6, 6, 6, 6, 6, 6, 2, 6, 6, 6, 6, 6, 6, 3, 4, 6, 6, 5};
-
-/* the ObjectFlags bits as a word (the settler's flags at +0x14) */
-static inline uint32_t FlagsOf(const game::simulation::ObjectBase *o)
-{
-    return game::simulation::Bits(o->flags);
-}
-
-static inline void SetFlags(game::simulation::ObjectBase *o, uint32_t value)
-{
-    o->flags = static_cast<game::simulation::ObjectFlags>(value);
-}
 
 /* the role type table entry (44 bytes each, at 0x72E148) of the settler's type and race: the index is type + 70 * race */
 static uint8_t *RoleTypeEntry(const game::simulation::ObjectBase *settler)
@@ -667,10 +656,9 @@ void game::roles::settlers::CSoldierRole::ConvertEventIntoGoal(game::simulation:
 
     case 1: /* types 7 and 9 */
     {
-        const uint32_t flags = FlagsOf(settler);
-        if ((flags & 0x2000u) != 0)
+        if (settler->HasFlag(game::simulation::ObjectFlags::SettlerGoal))
             return;
-        ::SetFlags(settler, flags | 0x2000u);
+        settler->AddFlag(game::simulation::ObjectFlags::SettlerGoal);
         game::roles::GoalTable::SendOwnGoal(settler);
         InitMixin(&mixin, settler, -1, 0u);
         state = 0x1B;
@@ -680,9 +668,8 @@ void game::roles::settlers::CSoldierRole::ConvertEventIntoGoal(game::simulation:
 
     case 2: /* type 17 */
     {
-        const uint32_t flags = FlagsOf(settler);
-        if ((flags & 0x2000u) == 0) {
-            ::SetFlags(settler, flags | 0x80000000u);
+        if (settler->HasNoFlag(game::simulation::ObjectFlags::SettlerGoal)) {
+            settler->AddFlag(game::simulation::ObjectFlags::EventPending);
             return;
         }
         if (event->subType != 13u)
@@ -696,7 +683,7 @@ void game::roles::settlers::CSoldierRole::ConvertEventIntoGoal(game::simulation:
         const int32_t x = static_cast<int32_t>(pos & 0xFFFFu);
         const int32_t y = static_cast<int32_t>(pos) >> 16;
 
-        if (static_cast<int32_t>(pos) > 0 && targetId == 0 && (FlagsOf(settler) & 0x2000u) != 0) {
+        if (static_cast<int32_t>(pos) > 0 && targetId == 0 && settler->HasFlag(game::simulation::ObjectFlags::SettlerGoal)) {
             const int32_t width = game::map::Landscape::Get().Size();
             const uint8_t *flagGrid = game::map::Landscape::Get().CellFlags();
             const int32_t cell = width * y + x;
@@ -729,7 +716,7 @@ void game::roles::settlers::CSoldierRole::ConvertEventIntoGoal(game::simulation:
                         const game::simulation::ObjectBase *obj = game::simulation::CObjectList::Instance()[id];
                         if (obj == nullptr || static_cast<uint8_t>(obj->kind) != 8u)
                             continue;
-                        if ((FlagsOf(obj) & 0x0Fu) != 0x0Cu)
+                        if (obj->FlagClass() != 0x0Cu)
                             continue;
                         if (((obj->playerAndRace ^ settlerByte) & 0xF0u) != 0)
                             continue;
@@ -767,7 +754,7 @@ void game::roles::settlers::CSoldierRole::ConvertEventIntoGoal(game::simulation:
 
         /* the tail (0x45C928) */
         StartGoalPath(settler, entity & 0xFFFFu, static_cast<uint32_t>(static_cast<int32_t>(entity) >> 16), objectId);
-        ::SetFlags(settler, FlagsOf(settler) | 0x80000000u);
+        settler->AddFlag(game::simulation::ObjectFlags::EventPending);
         return;
     }
 
@@ -777,7 +764,7 @@ void game::roles::settlers::CSoldierRole::ConvertEventIntoGoal(game::simulation:
         game::simulation::ObjectBase *obj = game::simulation::CObjectList::Instance()[event->objectId];
         const uint32_t settlerId = settler->id;
         const uint32_t p = ((uint32_t (CC_THISCALL *)(void *, int, uint32_t))VFUNC(obj, 35))(obj, 1, settlerId);
-        if (p != 0 && (FlagsOf(obj) & 0x3000000u) != 0) {
+        if (p != 0 && obj->HasFlag(game::simulation::ObjectFlags::Bit24 | game::simulation::ObjectFlags::Bit25)) {
             StartGoalPath(settler, p & 0xFFFFu, static_cast<uint32_t>(static_cast<int32_t>(p) >> 16), 0u);
             const uint16_t word = EntryGoalWord(entry);
             const int lookup = game::roles::GoalTable::Lookup(static_cast<game::roles::GoalTable *>(ROLE_GOAL_OBJECT),
@@ -786,13 +773,13 @@ void game::roles::settlers::CSoldierRole::ConvertEventIntoGoal(game::simulation:
             if (static_cast<int32_t>(settler->Player()) == game::CPlayerManager::LocalPlayer())
                 reinterpret_cast<game::CInputProcessor *>(static_cast<uintptr_t>(0x00794B98u))->RemoveId(static_cast<int>(settlerId));
             ((void (CC_THISCALL *)(void *, uint32_t))VFUNC(obj, 41))(obj, settlerId);
-            ::SetFlags(settler, FlagsOf(settler) & ~0x2200u);
+            settler->RemoveFlag(game::simulation::ObjectFlags::Selected | game::simulation::ObjectFlags::SettlerGoal);
             ((void (CC_THISCALL *)(void *, uint32_t))VFUNC(ROLE_MANAGER_OBJ, 7))(ROLE_MANAGER_OBJ, settlerId);
             SendAiEvent(0x12, settler->Player(), settlerId, targetId);
             return;
         }
         /* the fail path (0x45CAF7) */
-        ::SetFlags(settler, FlagsOf(settler) | 0x2000u);
+        settler->AddFlag(game::simulation::ObjectFlags::SettlerGoal);
         const uint16_t typeWord = settler->type;
         const int lookup = game::roles::GoalTable::Lookup(static_cast<game::roles::GoalTable *>(ROLE_GOAL_OBJECT),
                                                           settler->Race(), typeWord);
@@ -807,12 +794,13 @@ void game::roles::settlers::CSoldierRole::ConvertEventIntoGoal(game::simulation:
         reinterpret_cast<game::simulation::CSettlers *>(static_cast<uintptr_t>(0x0072C450u))
             ->Report(static_cast<int>(settlerId), static_cast<int>(entity & 0xFFFFu), static_cast<int>(static_cast<int32_t>(entity) >> 16));
         CallReregister(settler);
-        ::SetFlags(settler, (FlagsOf(settler) & ~0x8000u) | 0x2100u);
+        settler->RemoveFlag(game::simulation::ObjectFlags::Held);
+        settler->AddFlag(game::simulation::ObjectFlags::Visible | game::simulation::ObjectFlags::SettlerGoal);
         InitMixin(&mixin, settler, -1, 0u);
         state = 0x1B;
         if ((settler->playerAndRace & 0x0Fu) != 3u)
             SendAiEvent(0x15, settler->Player(), settler->id, targetId);
-        if ((FlagsOf(settler) & 0x20u) == 0)
+        if (settler->HasNoFlag(game::simulation::ObjectFlags::Bit5))
             return;
         game::simulation::ObjectBase *flyer = game::simulation::FlyingEntityOfId(targetId);
         if (flyer != nullptr)
@@ -824,8 +812,8 @@ void game::roles::settlers::CSoldierRole::ConvertEventIntoGoal(game::simulation:
     {
         uint8_t *entry = RoleTypeEntry(settler);
         game::simulation::ObjectBase *obj = game::simulation::FlyingEntityOfId(static_cast<int>(event->objectId));
-        if (obj == nullptr || (FlagsOf(obj) & 0x4000000u) != 0) {
-            ::SetFlags(settler, FlagsOf(settler) | 0x80000000u);
+        if (obj == nullptr || obj->HasFlag(game::simulation::ObjectFlags::OutOfAction)) {
+            settler->AddFlag(game::simulation::ObjectFlags::EventPending);
             return;
         }
         const uint32_t pos = *reinterpret_cast<const uint32_t *>(&obj->pos);
@@ -837,7 +825,7 @@ void game::roles::settlers::CSoldierRole::ConvertEventIntoGoal(game::simulation:
         const int lookup = game::roles::GoalTable::Lookup(static_cast<game::roles::GoalTable *>(ROLE_GOAL_OBJECT),
                                                           settler->Race(), word);
         ((void (CC_THISCALL *)(void *, int, uint32_t))VFUNC(settler, 28))(settler, lookup, word);
-        ::SetFlags(settler, FlagsOf(settler) & ~0x2200u);
+        settler->RemoveFlag(game::simulation::ObjectFlags::Selected | game::simulation::ObjectFlags::SettlerGoal);
         ((void (CC_THISCALL *)(void *, uint32_t))VFUNC(obj, 28))(obj, settler->id);
         return;
     }
@@ -847,7 +835,7 @@ void game::roles::settlers::CSoldierRole::ConvertEventIntoGoal(game::simulation:
     }
 
     /* the default (0x45CC01) */
-    if ((FlagsOf(settler) & 0x20000000u) == 0) {
+    if (settler->HasNoFlag(game::simulation::ObjectFlags::EventHandled)) {
         S4R_Trace(
             reinterpret_cast<const char *>(static_cast<uintptr_t>(0x0062C004u)), type);
         settler->RegisterForLogicUpdate(1);
@@ -892,8 +880,7 @@ static uint32_t SoldierMixinStep(game::roles::CWarriorBehavior *mixin, game::sim
 uint32_t game::roles::settlers::CSoldierRole::RoleStep(game::simulation::ObjectBase *settler)
 {
     game::simulation::MovingEntity *moving = static_cast<game::simulation::MovingEntity *>(settler);
-    const uint32_t flags = game::simulation::Bits(settler->flags);
-    if ((flags & 0x800000u) != 0) {
+    if (settler->HasFlag(game::simulation::ObjectFlags::Bit23)) {
         moving->action = game::EntityAction::InPlace;
         goalFlags = 8;
         settler->RegisterForLogicUpdate(8);
@@ -902,7 +889,7 @@ uint32_t game::roles::settlers::CSoldierRole::RoleStep(game::simulation::ObjectB
         const uint32_t posBits = *reinterpret_cast<const uint32_t *>(&settler->pos);
         game::movement::CWalking *walker = moving->walker;
         const uint32_t v = ((uint32_t (CC_THISCALL *)(void *, uint32_t, uint32_t))VFUNC(walker, 4))(
-            walker, posBits, (flags & 0x400000u) << 6);
+            walker, posBits, settler->HasFlag(game::simulation::ObjectFlags::Bit22) ? 0x10000000u : 0u);
         const uint32_t r = moving->GoalValue(v);
         StartSettlerStep(settler, r);
     }
@@ -986,7 +973,7 @@ uint32_t game::roles::settlers::CSoldierRole::Slot7(game::simulation::ObjectBase
 
     if (stateByte == 0x10) {
         game::simulation::ObjectBase *target = game::simulation::CObjectList::Instance()[taskObjectId];
-        if (target != nullptr && (FlagsOf(target) & 0x2000000u) != 0 && (FlagsOf(target) & 0x30000u) != 0) {
+        if (target != nullptr && target->HasFlag(game::simulation::ObjectFlags::Bit25) && target->HasFlag(game::simulation::ObjectFlags::Bit16 | game::simulation::ObjectFlags::Bit17)) {
             const uint8_t *field60Bytes = reinterpret_cast<const uint8_t *>(static_cast<uintptr_t>(field60));
             const uint32_t b3 = field60Bytes[3];
             const uint32_t settlerPlayer = settler->Player();
@@ -996,7 +983,7 @@ uint32_t game::roles::settlers::CSoldierRole::Slot7(game::simulation::ObjectBase
             dmg = (dmg + 0x7F) >> 8;
             if (dmg == 0)
                 dmg += 1;
-            if ((FlagsOf(settler) & 0x100000u) != 0) {
+            if (settler->HasFlag(game::simulation::ObjectFlags::SettlerTask)) {
                 const uint8_t *config = GAME_VAR(uint8_t *, 0x005D78A4);
                 const int32_t factor = static_cast<int32_t>(*reinterpret_cast<const uint32_t *>(config + 8));
                 dmg += (factor * dmg + 0x7F) >> 8;
@@ -1054,11 +1041,10 @@ uint32_t game::roles::settlers::CSoldierRole::Slot7(game::simulation::ObjectBase
                 }
             } else if (type - 0x29u <= 2u) {
                 /* types 0x29..0x2B: the flag 0x800000 and the random chance */
-                const uint32_t targetFlags = FlagsOf(target);
-                if ((targetFlags & 0x800000u) == 0) {
+                if (target->HasNoFlag(game::simulation::ObjectFlags::Bit23)) {
                     const uint32_t targetRace = target->playerAndRace & 0x0Fu;
                     const uint32_t mask = (targetRace == 3u) ? 0x0Cu : 0x3Cu;
-                    if ((mask & (1u << (targetFlags & 0x0Fu))) != 0) {
+                    if ((mask & (1u << target->FlagClass())) != 0) {
                         const uint32_t seed1 = ClockRandomStep();
                         if ((seed1 >> 16) < GAME_VAR(uint32_t, 0x00731CCC + 4u * type)) {
                             const uint32_t seed2 = ClockRandomStep();
@@ -1068,7 +1054,7 @@ uint32_t game::roles::settlers::CSoldierRole::Slot7(game::simulation::ObjectBase
                             const uint8_t hit = ((uint8_t (CC_THISCALL *)(void *, uint32_t, uint32_t, uint32_t, uint32_t, uint32_t))
                                                      VFUNC(object, 3))(object, 1u, value, targetId, 0u, 0x800000u);
                             if (hit != 0)
-                                ::SetFlags(target, FlagsOf(target) | 0x800000u);
+                                target->AddFlag(game::simulation::ObjectFlags::Bit23);
                         }
                     }
                 }
@@ -1076,7 +1062,7 @@ uint32_t game::roles::settlers::CSoldierRole::Slot7(game::simulation::ObjectBase
         }
     } else if (stateByte == 0x22) {
         game::simulation::ObjectBase *obj = game::simulation::CObjectList::Instance()[taskObjectId];
-        if (obj != nullptr && (FlagsOf(obj) & 0x2000000u) != 0) {
+        if (obj != nullptr && obj->HasFlag(game::simulation::ObjectFlags::Bit25)) {
             const uint32_t race = static_cast<uint32_t>(settler->Race());
             const uint32_t type = settler->type;
             const uint32_t index = race * 70u + type;
@@ -1108,7 +1094,7 @@ uint32_t game::roles::settlers::CSoldierRole::Slot7(game::simulation::ObjectBase
                 byte49 = static_cast<uint8_t>(byte49 + 1);
         }
     }
-    if ((FlagsOf(settler) & 0xC00000u) != 0)
+    if (settler->HasFlag(game::simulation::ObjectFlags::Bit22 | game::simulation::ObjectFlags::Bit23))
         return RoleStep(settler);
     return SoldierMixinStep(&mixin, settler, *reinterpret_cast<const uint32_t *>(reinterpret_cast<const uint8_t *>(game::CGameType::Current())));
 }

@@ -2832,11 +2832,10 @@ void CInputProcessor::SelectSameKindAround(int32_t x, int32_t y)
         if (obj == nullptr || obj->Player() != player) {
             continue;
         }
-        const ObjectFlags flags = obj->flags;
-        if (!Any(flags & (ObjectFlags::Bit24 | ObjectFlags::Bit25))) {
+        if (obj->HasNoFlag(ObjectFlags::Bit24 | ObjectFlags::Bit25)) {
             continue;
         }
-        if (!Any(flags & ObjectFlags::Selectable) && obj->kind != simulation::ObjectKind::Building) {
+        if (obj->HasNoFlag(ObjectFlags::Selectable) && obj->kind != simulation::ObjectKind::Building) {
             continue;
         }
         /* 0x4A9790 (boundary; cdecl, one argument; ret 0) */
@@ -2850,8 +2849,7 @@ void CInputProcessor::SelectSameKindAround(int32_t x, int32_t y)
         }
         /* flag 0x200 is set; the value is the id word (+8) in the low half and the high half of the flags */
         obj->AddFlag(ObjectFlags::Selected);
-        const ObjectFlags flags2 = obj->flags;
-        uint32_t valueWord = (Bits(flags2) & 0xFFFF0000u) | obj->id;
+        uint32_t valueWord = (obj->FlagBits() & 0xFFFF0000u) | obj->id;
         /* 0x41E3F0 (boundary; thiscall on selectedIds; end position, count 1, value pointer; ret 0xC; the InsertN of the vector) */
         ((void (CC_THISCALL *)(void *, void *, uint32_t, uint32_t *))0x0041E3F0u)(&selectedIds, selectedIds.last, 1u, &valueWord);
         if (obj->kind == simulation::ObjectKind::Building) {

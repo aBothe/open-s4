@@ -157,7 +157,7 @@ uint32_t CHJBRole::Slot7(game::simulation::ObjectBase *settler)
         return ((uint32_t (CC_THISCALL *)(void *, game::simulation::ObjectBase *))VFUNC(sub, 4))(sub, settler);
     }
 
-    if ((game::simulation::Bits(settler->flags) & 0x00C00000u) != 0) {
+    if (settler->HasFlag(game::simulation::ObjectFlags::Bit22 | game::simulation::ObjectFlags::Bit23)) {
         reinterpret_cast<game::roles::settlers::CSoldierRole *>(this)->RoleStep(settler);
     } else {
         const uint32_t first = *reinterpret_cast<uint32_t *>(static_cast<void *>(game::CGameType::Current()));

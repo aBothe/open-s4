@@ -215,13 +215,12 @@ int FindNeighbourBuilding(int player, uint32_t pos)
         if (id == 0)
             continue;
         const game::simulation::ObjectBase *object = CObjectList::Instance()[id];
-        const ObjectFlags state = object->flags;
-        if (!Any(state & ObjectFlags::ClassMask))
+        if (object->FlagClass() == 0)
             continue;
         const uint32_t owner = object->Player();
         if (static_cast<uint32_t>(game::CPlayerManager::Team(owner)) == playerTeam)
             continue;
-        if ((state & (ObjectFlags::Bit17 | ObjectFlags::Bit24 | ObjectFlags::Bit25)) != (ObjectFlags::Bit17 | ObjectFlags::Bit25))
+        if (object->HasNoFlag(ObjectFlags::Bit17) || object->HasNoFlag(ObjectFlags::Bit25) || object->HasFlag(ObjectFlags::Bit24))
             continue;
         const uint32_t tile = cellTiles[cell];
         const uint32_t recordOwner = ::game::map::TileRecord::At(tile).OwningPlayer();
@@ -297,15 +296,14 @@ int FindRivalTarget(int group, map::MapPosition pos)
         if (id == 0)
             continue;
         const game::simulation::ObjectBase *object = CObjectList::Instance()[id];
-        const ObjectFlags state = object->flags;
-        if (!Any(state & ObjectFlags::ClassMask))
+        if (object->FlagClass() == 0)
             continue;
         const uint32_t owner = object->Player();
         if (static_cast<uint32_t>(game::CPlayerManager::Team(owner)) == value)
             continue;
-        if ((state & (ObjectFlags::Bit17 | ObjectFlags::Bit24 | ObjectFlags::Bit25)) != (ObjectFlags::Bit17 | ObjectFlags::Bit25))
+        if (object->HasNoFlag(ObjectFlags::Bit17) || object->HasNoFlag(ObjectFlags::Bit25) || object->HasFlag(ObjectFlags::Bit24))
             continue;
-        if (Any(state & ObjectFlags::Bit27))
+        if (object->HasFlag(ObjectFlags::Bit27))
             continue;
         const uint32_t tile = cellTiles[cell];
         const uint32_t recordOwner = ::game::map::TileRecord::At(tile).OwningPlayer();
@@ -404,8 +402,7 @@ void CTowerSoldier::ConvertEventIntoGoal(game::simulation::ObjectBase *settler, 
         this->state = 0x1B;
     } else {
         /* other events: nothing when the settler's state bit 29 is set; otherwise the log and the settler's task 1 */
-        const ObjectFlags state = MovingOf(settler).flags;
-        if (Any(state & ObjectFlags::EventHandled))
+        if (settler->HasFlag(ObjectFlags::EventHandled))
             return;
         S4R_Trace(reinterpret_cast<const char *>(0x0062C004), static_cast<int>(id));
         settler->RegisterForLogicUpdate(1);

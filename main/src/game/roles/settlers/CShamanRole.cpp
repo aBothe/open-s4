@@ -881,7 +881,7 @@ uint32_t game::roles::settlers::CShamanRole::SecondarySlot3(game::simulation::Ob
     const uint32_t eaxAfterGoal = checked ? 0u : static_cast<uint32_t>(reinterpret_cast<uintptr_t>(target));
 
     game::simulation::ObjectBase *object = CObjectList::Instance()[targetId];
-    if (object == nullptr || (game::simulation::Bits(object->flags) & 0x04000000u) != 0)
+    if (object == nullptr || object->HasFlag(game::simulation::ObjectFlags::OutOfAction))
         return eaxAfterGoal;
 
     void *logic = *reinterpret_cast<void **>(reinterpret_cast<uint8_t *>(game::simulation::CLogic::Current()) + 0x20);

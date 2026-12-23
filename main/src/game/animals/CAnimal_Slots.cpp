@@ -21,7 +21,7 @@ namespace animals {
 uint32_t CAnimal::CallObjectUpdateAndGetFlags()
 {
     SLOT_OBJECT_UPDATE(this);                                   /* 0x526040 (cdecl, the walker's unregister) */
-    uint32_t eax = Bits(this->flags);                           /* mov eax,[esi+0x14] */
+    uint32_t eax = FlagBits();                                  /* mov eax,[esi+0x14] */
     if (HasNoFlag(ObjectFlags::Held)) {                         /* test ah,0x80 */
         AddFlag(ObjectFlags::Held);                             /* or ah,0x80: the flag is set in the object */
         eax = CellIndex();                                      /* ObjectBase::CellIndex (0x472930, ret 0) */

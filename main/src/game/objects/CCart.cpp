@@ -959,10 +959,9 @@ void CCart::ApplyCurrentRecord()
 /* 0x462B60 (thiscall, no arguments; ret 0): see CCart.hpp. */
 void CCart::UpdateStateFlags()
 {
-    const ObjectFlags before = this->flags;
-    const bool wasBit400 = Any(before & ObjectFlags::SelectedAux);
+    const bool wasBit400 = HasFlag(ObjectFlags::SelectedAux);
     const bool anyFlag = flag128 != 0 || pad129 != 0 || flag12A != 0;
-    if (Any(before & ObjectFlags::Bit24))
+    if (HasFlag(ObjectFlags::Bit24))
         return;
     ((void (CC_THISCALL *)(void *))VFUNC(this, 44))(this);
     if (directDamageD4 != 0 && CountersWithinLimits() && !anyFlag

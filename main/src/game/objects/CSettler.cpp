@@ -270,10 +270,9 @@ namespace game::simulation {
 /* 0x454510 */
 void CSettler::LogicUpdate()
 {
-    const ObjectFlags flags = this->flags;
-    if (Any(flags & ObjectFlags::OutOfAction))
+    if (HasFlag(ObjectFlags::OutOfAction))
         return;
-    if (Any(flags & ObjectFlags::RoleFirst)) {
+    if (HasFlag(ObjectFlags::RoleFirst)) {
         RemoveFlag(ObjectFlags::RoleFirst);
         if (((uint8_t (CC_THISCALL *)(void *, CSettler *))VFUNC(role, SETTLER_ROLE_SLOT_FIRST))(role, this) != 0)
             return;
@@ -506,13 +505,11 @@ int32_t CSettler::ReleaseKindFlag(int roleKind, int value)
     const uint32_t answer = ((uint32_t (CC_THISCALL *)(void *, int, int))VFUNC(role, 20))(role, roleKind, value);
     if (roleKind != 0)
         return static_cast<int32_t>(answer);
-    uint32_t flagBits = Bits(flags);
     if (value > 0)
-        flagBits |= Bits(ObjectFlags::Bit5);
+        AddFlag(ObjectFlags::Bit5);
     else
-        flagBits &= ~Bits(ObjectFlags::Bit5);
-    flags = static_cast<ObjectFlags>(flagBits);
-    return static_cast<int32_t>(flagBits);
+        RemoveFlag(ObjectFlags::Bit5);
+    return static_cast<int32_t>(FlagBits());
 }
 
 /* 0x454760 (thiscall, one argument; ret 4; virtual slot 18): the role's slot 21 with the kind */
@@ -526,12 +523,9 @@ uint32_t CSettler::KindObjectId(int roleKind)
    again after each call, as the original does. */
 uint32_t CSettler::ReleaseFromWorld()
 {
-    uint32_t flagBits = Bits(flags) & ~Bits(ObjectFlags::Bit28);
-    flags = static_cast<ObjectFlags>(flagBits);
-    if (type < CSETTLER_TYPE_BOUND && (flagBits & 0x0Fu) == 0 && (flagBits & 0x8000u) == 0) {
-        flagBits |= Bits(ObjectFlags::Bit28);
-        flags = static_cast<ObjectFlags>(flagBits);
-    }
+    RemoveFlag(ObjectFlags::Bit28);
+    if (type < CSETTLER_TYPE_BOUND && FlagClass() == 0 && HasNoFlag(ObjectFlags::Held))
+        AddFlag(ObjectFlags::Bit28);
 
     UnregisterUnlessHeld();
     if (IsListed())
@@ -541,9 +535,9 @@ uint32_t CSettler::ReleaseFromWorld()
 
     /* the event path: a type below the bound, a low nibble of zero needs the role's slot 18 to answer 0x12, and bit 8 must be set */
     bool sendEvent = type < CSETTLER_TYPE_BOUND;
-    if (sendEvent && (Bits(flags) & 0x0Fu) == 0)
+    if (sendEvent && FlagClass() == 0)
         sendEvent = ((uint32_t (CC_THISCALL *)(void *))VFUNC(role, 18))(role) == 0x12u;
-    if (sendEvent && (Bits(flags) & 0x100u) != 0) {
+    if (sendEvent && HasFlag(ObjectFlags::Visible)) {
         const unsigned r = game::CGameType::Current()->random.Next();
         const int count = r < 0x547Au ? 1 : (r < 0xA8F5u ? 2 : 3);
         /* the event manager at 0xA32A28 holds the sender at +0x24; its slot 5 gets six arguments (the callee is not named yet) */
@@ -554,9 +548,8 @@ uint32_t CSettler::ReleaseFromWorld()
 
     /* the settler manager (0x72C450) releases the object of the id (CSettlers::ReleaseById, 0x455570) */
     game::simulation::CSettlers::Instance().ReleaseById(static_cast<unsigned>(id));
-    flagBits = Bits(flags) & ~Bits(ObjectFlags::Bit28);
-    flags = static_cast<ObjectFlags>(flagBits);
-    return flagBits;
+    RemoveFlag(ObjectFlags::Bit28);
+    return FlagBits();
 }
 
 }

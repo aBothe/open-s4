@@ -637,7 +637,7 @@ void CGeologistRole::HandleEvent(game::simulation::ObjectBase *settler, game::ro
     case 24: { /* 0x44D2DD: the target object's slot 35 decides; the goal of the object, the removal and the AI call */
         game::simulation::ObjectBase *target = CObjectList::Instance()[ev->objectId];
         const int result = ((int (CC_THISCALL *)(void *, int, unsigned))VFUNC(target, 35))(target, 1, settler->id);
-        if (result != 0 && (game::simulation::Bits(target->flags) & 0x03000000u) != 0) {
+        if (result != 0 && target->HasFlag(game::simulation::ObjectFlags::Bit24 | game::simulation::ObjectFlags::Bit25)) {
             uint8_t *entry = game::roles::GoalTable::Entry(kind, settler->type);
             SetTarget(settler, result);
             const uint16_t word = game::roles::GoalTable::Word(entry, 0);

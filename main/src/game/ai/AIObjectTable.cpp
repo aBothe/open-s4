@@ -156,8 +156,7 @@ bool ObjectKindNibbleFlagged(uint32_t id, uint32_t kind)
     const game::simulation::ObjectBase *object = CObjectList::Instance()[id];
     if (!object)
         return false;
-    const ObjectFlags field14 = object->flags;
-    return (Bits(field14 & ObjectFlags::ClassMask)) == kind && Any(field14 & (ObjectFlags::Bit24 | ObjectFlags::Bit25));
+    return object->FlagClass() == kind && object->HasFlag(ObjectFlags::Bit24 | ObjectFlags::Bit25);
 }
 
 /* 0x508390 (cdecl, one id, plain ret): field14 of the object */
@@ -253,7 +252,7 @@ bool CC_CDECL S4R_AIObjectTable_KindNibbleFlagged(uint32_t id, uint32_t kind)
 
 uint32_t CC_CDECL S4R_AIObjectTable_Field14(uint32_t id)
 {
-    return Bits(game::ai::ObjectField14(id));
+    return game::simulation::CObjectList::Instance()[id]->FlagBits();
 }
 
 uint32_t CC_CDECL S4R_AIObjectTable_WordC(uint32_t id)

@@ -30,8 +30,7 @@ bool IsKindTwelveFlagged(uint32_t id)
     const game::simulation::ObjectBase *obj = ObjectOfId(id);
     if (obj == nullptr)
         return false;
-    const ObjectFlags flags = obj->flags;
-    return (flags & ObjectFlags::ClassMask) == ClassValue(0xCu) && Any(flags & (ObjectFlags::Bit24 | ObjectFlags::Bit25));
+    return obj->FlagClass() == 0xCu && obj->HasFlag(ObjectFlags::Bit24 | ObjectFlags::Bit25);
 }
 
 /* 0x508310: the flag 0x2000000 of the object (bit 25) */

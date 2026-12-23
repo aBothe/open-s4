@@ -92,8 +92,7 @@ void RemoveFromCellList(game::simulation::ObjectBase *self, uint32_t ignored, ui
 /* 0x41AA50 (thiscall; ret 4) */
 void RemoveIfListed(game::simulation::ObjectBase *self, uint32_t cell)
 {
-    const ObjectFlags field14 = self->flags;
-    if (Any(field14 & ObjectFlags::InCellList))
+    if (self->HasFlag(ObjectFlags::InCellList))
         RemoveFromCellList(self, 0xFFFFFFFFu, cell);
 }
 

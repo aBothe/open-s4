@@ -449,15 +449,15 @@ uint32_t CEcoManager::Slot18(const void *, uint32_t id)
    the object argument is not read, and the object pointer is not checked, as in the original */
 uint32_t CEcoManager::Slot20(const void *, uint32_t id)
 {
-    return Any(game::ai::ObjectField14(id) & ObjectFlags::Bit12) ? 1 : 0;
+    return game::simulation::CObjectList::Instance()[id]->HasFlag(ObjectFlags::Bit12) ? 1 : 0;
 }
 
 /* 0x4F89A0 (slot 19, thiscall, two stack arguments, ret 8): 1 when bit 24 of field14 (+0x14) of the object with the given id
    is clear and bit 12 is set, else 0; the object argument is not read and the object pointer is not checked, as in the original */
 uint32_t CEcoManager::Slot19(const void *, uint32_t id)
 {
-    const ObjectFlags field14 = game::ai::ObjectField14(id);
-    return (!Any(field14 & ObjectFlags::Bit24) && Any(field14 & ObjectFlags::Bit12)) ? 1 : 0;
+    const game::simulation::ObjectBase *const object = game::simulation::CObjectList::Instance()[id];
+    return (object->HasNoFlag(ObjectFlags::Bit24) && object->HasFlag(ObjectFlags::Bit12)) ? 1 : 0;
 }
 
 /* 0x4F9330 (slot 41, thiscall, four stack arguments, ret 0x10): the word of the dark tribe cell record table at 0x7DB3A8 for

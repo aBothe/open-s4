@@ -844,7 +844,7 @@ void game::roles::buildings::CMilitaryBuildingRole::StepAndDraw(game::simulation
                                                                 game::simulation::DrawRecord &record)
 {
     constexpr uintptr_t GARRISON_IMAGES = 0x00628E60;  /* [race][type][5] */
-    constexpr uint32_t  FLAG_NO_EXTRA_STEP = 0x10000;  /* of the object of field182; meaning not known */
+    constexpr game::simulation::ObjectFlags FLAG_NO_EXTRA_STEP = game::simulation::ObjectFlags::Bit16;  /* of the object of field182; meaning not known */
     constexpr uint16_t  TYPE_SECOND = 0x2F, TYPE_THIRD = 0x30; /* the other military types count as the first */
     constexpr uint32_t  DRAW_FLAGS = 9;
     constexpr size_t    ENTRY_FLAG_X = 0x2C, ENTRY_FLAG_Y = 0x30; /* of the building type record */
@@ -853,7 +853,7 @@ void game::roles::buildings::CMilitaryBuildingRole::StepAndDraw(game::simulation
 
     if (soundSlots[9].active != 0) {
         jobs[9].job = soundSlots[9].job;
-        if ((game::simulation::Bits(game::simulation::CObjectList::Instance()[field182]->flags) & FLAG_NO_EXTRA_STEP) == 0)
+        if (game::simulation::CObjectList::Instance()[field182]->HasNoFlag(FLAG_NO_EXTRA_STEP))
             ++jobs[9].job;
     }
     RunBaseStep(building);

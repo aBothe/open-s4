@@ -13,6 +13,7 @@
  */
 
 /* game/ai/taskforce/CAITaskForceSquad.cpp - the squad task force's counters and member removal */
+#include "game/simulation/CObjectList.hpp"
 #include "s4.h"
 #include "game/ai/taskforce/CAITaskForceEx.hpp"
 #include "game/ai/taskforce/CAITaskForceSquad.hpp"
@@ -250,7 +251,7 @@ void CAITaskForceSquad::RunSubState()
         return;
     case AI_TF_SUB_68:  /* 0x51636A */
     case AI_TF_SUB_69:  /* 0x51639B: the same test */
-        if (!Any(game::ai::ObjectField14(objectId) & ObjectFlags::Bit25))
+        if (game::simulation::CObjectList::Instance()[objectId]->HasNoFlag(ObjectFlags::Bit25))
             byte35 = 0;
         return;
     case AI_TF_SUB_6A:  /* 0x5163B8 */
@@ -337,7 +338,7 @@ void CAITaskForceSquad::StepState()
         bool allSet = true;
         CAITaskForceMember *member = childHead;
         while (member != nullptr) {
-            if (!Any(game::ai::ObjectField14(member->id) & ObjectFlags::Held))
+            if (game::simulation::CObjectList::Instance()[member->id]->HasNoFlag(ObjectFlags::Held))
                 allSet = false;
             member = member->next;
         }

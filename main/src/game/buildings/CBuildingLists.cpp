@@ -1560,7 +1560,7 @@ uint32_t CBuildingLists::ReachedFlaggedCount(int player, int limit)
         while (id != 0) {
             const game::simulation::CBuilding *const building = static_cast<const game::simulation::CBuilding *>(
                 reinterpret_cast<game::simulation::ObjectBase *const *>(static_cast<uintptr_t>(0x00738A4Cu))[id]);
-            if ((game::simulation::Bits(building->flags) & 0x02000000u) != 0 && building->role->byte1D != 0) {
+            if (building->HasFlag(game::simulation::ObjectFlags::Bit25) && building->role->byte1D != 0) {
                 ++count;
                 if (count >= limit) {
                     return trueResult;
@@ -1595,8 +1595,7 @@ uint32_t CBuildingLists::CountChainAtKey(int32_t player, int32_t kind, uint32_t 
             return id; /* the original leaves the loop with eax = this id */
         }
         const auto *const building = static_cast<const game::simulation::CBuilding *>(obj);
-        const uint32_t flags = game::simulation::Bits(obj->flags);
-        if ((flags & 0x03000000u) != 0) {
+        if (building->HasFlag(game::simulation::ObjectFlags::Bit24 | game::simulation::ObjectFlags::Bit25)) {
             const int32_t point = building->point4C;
             const int32_t width = GAME_VAR(int32_t, 0x006829A8);
             const int32_t cell = static_cast<int32_t>(static_cast<uint32_t>(point >> 16) * static_cast<uint32_t>(width) +
@@ -1605,7 +1604,7 @@ uint32_t CBuildingLists::CountChainAtKey(int32_t player, int32_t kind, uint32_t 
             const uint32_t owner = cellOwners[cell];
             const uint32_t record = *reinterpret_cast<const uint32_t *>(static_cast<uintptr_t>(0x009040FCu) + 20u * owner);
             if ((record >> 16) == key) {
-                if ((flags & 0x02000000u) != 0) {
+                if (building->HasFlag(game::simulation::ObjectFlags::Bit25)) {
                     ++*flaggedCount;
                 } else {
                     ++*unflaggedCount;
