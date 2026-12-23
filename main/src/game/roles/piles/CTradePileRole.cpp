@@ -30,8 +30,6 @@ using game::simulation::CObjectList;
 #define TRADE_TYPE_ID        GAME_VAR(int, 0x00627AD8)   /* the role's type id (slot 0) */
 #define PILEROLE_DELETE_FLAG 0x01                        /* bit 0 of the scalar deleting destructor: free the block */
 
-#define ORIG_41A320(p, a)     ((uint32_t (CC_THISCALL *)(void *, int))0x0041A320)(p, a)          /* ret 4; returns eax */
-
 /* the pile's virtual slot 10 is CPile::GetAmountByte (0x419C30, ret 0; the byte at +0x45). The helpers below call it as "GetHealth" */
 #define PILE_VT_GETBYTE21(p)  ((unsigned (CC_THISCALL *)(void *))VFUNC(p, 10))(p)
 /* the pile's virtual slot 15 (offset 0x3C; no arguments, ret 0) */
@@ -333,7 +331,7 @@ uint32_t CTradePileRole::Slot15(game::simulation::CPile *pile, uint32_t id)
             pile->flag50 = 0;
         }
     }
-    return ORIG_41A320(pile, 3);
+    return pile->ReplaceRole(3);
 }
 
 /* 0x41CA50 (thiscall, two arguments: the pile, the value; ret 8; returns the low byte of 0x41C050): slot 18 */

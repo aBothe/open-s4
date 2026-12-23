@@ -38,6 +38,7 @@
 #include "game/states/campaigns/CStateXMD3Briefing.hpp"
 #include "game/states/campaigns/CStateXMD3Campaigns.hpp"
 #include "io/CFileSystem.hpp"
+#include "game/states/CStateBriefing.hpp"
 
 using engine::CEvn_Event;
 using ::game::CGameSettings;
@@ -73,7 +74,6 @@ using msvc6::MsvcWString;
 #define XMD3B_CAMPAIGN_LAST      0x18
 #define g_xmd3BriefRenderInit    GAME_VAR(uint8_t, 0x007B8964)  /* bit 0: the last render time is set */
 #define g_xmd3BriefLastRender    GAME_VAR(DWORD, 0x007B8960)
-#define g_xmd3Scroller           (*(CTextScroller *)0x00A172A0) /* the scrolling text of dialog 1 */
 #define g_xmd3MapFormat          ((MsvcString *)0x007B8968)     /* four map file formats (filled by the original's static init) */
 
 /* the text ids of the Mission CD 3 campaigns: for each campaign four fields (subtitle, text, picture text, title), 4 missions.
@@ -107,7 +107,7 @@ static void PreloadMissionMap3(int campaign, int mission)
     MsvcString file;
     file.InitEmpty();
     bool loaded = false;
-    if (g_pFileSystem->FindFile(&file, path, XMD3B_FILE_FLAGS)) {
+    if (::io::CFileSystem::Current()->FindFile(&file, path, XMD3B_FILE_FLAGS)) {
         MsvcString arg; /* by value: the callee destroys it */
         MSVCP60_CopyCtor(&arg, &file);
         loaded = ::game::CGameSettings::Current()->LoadMap(arg, 1, 0, 0, 1, 0, g_localAILevel, campaign, 0, 0);
@@ -140,7 +140,7 @@ static void PreloadMissionMap3(int campaign, int mission)
 static void StartPreloadedMission3(int campaign, int mission)
 {
     resources::CGfxManager::Current()->DisableGfxFile(1);
-    if (!FUN_004d0670()) {
+    if (!::game::states::campaigns::CStateBriefing::CopyGfx35To1()) {
         engine::IGuiEngine::Current()->CloseDialog(XMD3B_DLG);
         ::addons::CMissionCD3::Current()->ShowMainScreen(DLG_ERROR, (int)(uintptr_t)MainScreenErrorDialogProc);
         CGameStateHandler::PushState(STATE_MESSAGE, 0x95E);
@@ -195,10 +195,10 @@ CStateXMD3Briefing::CStateXMD3Briefing(int param)
         SetTexts(m_campaign, m_mission);
     } else {
         /* a briefing without a Mission CD 3 campaign: the texts come from the game settings */
-        g_briefingText.Assign(::game::CGameSettings::Current()->m_briefingText);
-        g_briefingPictureText.Assign(::game::CGameSettings::Current()->m_tipsText);
-        g_briefingTitle.Assign(::game::CGameSettings::Current()->m_title);
-        g_briefingSubtitle.Assign(::game::CGameSettings::Current()->m_subtitle);
+        ::game::states::campaigns::CStateBriefing::BodyText().Assign(::game::CGameSettings::Current()->m_briefingText);
+        ::game::states::campaigns::CStateBriefing::PictureText().Assign(::game::CGameSettings::Current()->m_tipsText);
+        ::game::states::campaigns::CStateBriefing::TitleText().Assign(::game::CGameSettings::Current()->m_title);
+        ::game::states::campaigns::CStateBriefing::SubtitleText().Assign(::game::CGameSettings::Current()->m_subtitle);
     }
     Open();
     engine::IGfxEngine::Current()->SetCursorShape(true, 0);
@@ -229,10 +229,10 @@ void CC_CDECL CStateXMD3Briefing::SetTexts(int campaign, int mission)
         return;
     const int k = campaign - XMD3B_CAMPAIGN_FIRST;
     resources::CTextManager *texts = resources::CTextManager::Current();
-    g_briefingSubtitle.Assign(texts->GetText(XMD3B_TEXT_TABLE(k, 0)[mission]));
-    g_briefingText.Assign(texts->GetText(XMD3B_TEXT_TABLE(k, 1)[mission]));
-    g_briefingPictureText.Assign(texts->GetText(XMD3B_TEXT_TABLE(k, 2)[mission]));
-    g_briefingTitle.Assign(texts->GetText(XMD3B_TEXT_TABLE(k, 3)[mission]));
+    ::game::states::campaigns::CStateBriefing::SubtitleText().Assign(texts->GetText(XMD3B_TEXT_TABLE(k, 0)[mission]));
+    ::game::states::campaigns::CStateBriefing::BodyText().Assign(texts->GetText(XMD3B_TEXT_TABLE(k, 1)[mission]));
+    ::game::states::campaigns::CStateBriefing::PictureText().Assign(texts->GetText(XMD3B_TEXT_TABLE(k, 2)[mission]));
+    ::game::states::campaigns::CStateBriefing::TitleText().Assign(texts->GetText(XMD3B_TEXT_TABLE(k, 3)[mission]));
 }
 
 /* 0x549790: the dialog's open handler: the label, the title, the subtitle and the hidden picture controls, the scroller text.
@@ -242,12 +242,12 @@ void CC_CDECL CStateXMD3Briefing::SetTexts(int campaign, int mission)
 void CC_CDECL CStateXMD3Briefing::InitDialog()
 {
     engine::IGuiEngine::Current()->SetControlVisibility(XMD3B_DLG, XMD3B_CTRL_HIDDEN, false);
-    g_xmd3Scroller.SetText(g_briefingText.CStr());
+    CStateXMD3Briefing::Scroller().SetText(::game::states::campaigns::CStateBriefing::BodyText().CStr());
     if (resources::CTextManager::Current() == nullptr)
         return;
     engine::IGuiEngine::Current()->SetText(XMD3B_DLG, XMD3B_TEXT_CTRL_LABEL, resources::CTextManager::Current()->GetText(XMD3B_LABEL_TEXT_ID));
-    engine::IGuiEngine::Current()->SetText(XMD3B_DLG, XMD3B_TEXT_CTRL_TITLE, g_briefingTitle.CStr());
-    engine::IGuiEngine::Current()->SetText(XMD3B_DLG, XMD3B_TEXT_CTRL_SUBTITLE, g_briefingSubtitle.CStr());
+    engine::IGuiEngine::Current()->SetText(XMD3B_DLG, XMD3B_TEXT_CTRL_TITLE, ::game::states::campaigns::CStateBriefing::TitleText().CStr());
+    engine::IGuiEngine::Current()->SetText(XMD3B_DLG, XMD3B_TEXT_CTRL_SUBTITLE, ::game::states::campaigns::CStateBriefing::SubtitleText().CStr());
     engine::IGuiEngine::Current()->SetControlVisibility(XMD3B_DLG, XMD3B_CTRL_IMAGE, false);
     engine::IGuiEngine::Current()->SetControlVisibility(XMD3B_DLG, XMD3B_CTRL_IMAGE_HIDDEN, false);
     engine::IGuiEngine::Current()->SetText(XMD3B_DLG, XMD3B_TEXT_CTRL_PICTURE, g_emptyText);
@@ -286,9 +286,9 @@ bool CC_CDECL CStateXMD3Briefing::DialogProc(int event, int ctrl, int param)
     case GUI_EVENT_WHEEL: {
         short delta = (short)((unsigned)ctrl >> 16);
         if (delta > 0)
-            g_xmd3Scroller.Up();
+            CStateXMD3Briefing::Scroller().Up();
         else if (delta < 0)
-            g_xmd3Scroller.Down();
+            CStateXMD3Briefing::Scroller().Down();
         break;
     }
     case GUI_EVENT_CLICK:
@@ -302,15 +302,15 @@ bool CC_CDECL CStateXMD3Briefing::DialogProc(int event, int ctrl, int param)
             S4R_SendCommand(XMD3B_CMD_OK);
             break;
         case XMD3B_CTRL_SCROLL_UP: /* mirrored from the Mission CD 2 briefing (not verified) */
-            g_xmd3Scroller.Up();
+            CStateXMD3Briefing::Scroller().Up();
             break;
         case XMD3B_CTRL_SCROLL_DOWN:
-            g_xmd3Scroller.Down();
+            CStateXMD3Briefing::Scroller().Down();
             break;
         case XMD3B_CTRL_PICTURE_CHECK: { /* mirrored from the Mission CD 2 briefing (not verified) */
             bool on = (ctrl >> 16) & 1;
             if (on) {
-                engine::IGuiEngine::Current()->SetText(XMD3B_DLG, XMD3B_TEXT_CTRL_PICTURE, g_briefingPictureText.CStr());
+                engine::IGuiEngine::Current()->SetText(XMD3B_DLG, XMD3B_TEXT_CTRL_PICTURE, ::game::states::campaigns::CStateBriefing::PictureText().CStr());
                 engine::IGuiEngine::Current()->SetControlVisibility(XMD3B_DLG, XMD3B_CTRL_IMAGE, true);
             } else {
                 engine::IGuiEngine::Current()->SetText(XMD3B_DLG, XMD3B_TEXT_CTRL_PICTURE, g_emptyText);

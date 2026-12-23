@@ -186,7 +186,7 @@ static int WinMainTryBody(HINSTANCE hInstance)
     S4R_RegisterLibraries();
     resources::CTextManager::Current() = S4R_CreateTextManager(language);
 
-    if (!g_pFileSystem->StartupCheck(1)) {
+    if (!::io::CFileSystem::Current()->StartupCheck(1)) {
         /* text 0x7B1 of the language table explains the failure */
         const char *text = resources::CTextManager::Current()->GetText(0x7B1);
         util::ShowMessage(NULL, text, "S4", MB_OK);

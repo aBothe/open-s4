@@ -2,7 +2,7 @@
    Slot 0 of the vtable is the shared Reset (CInfoRecord, 0x4A95A0); slot 1 is the size function 0x004A9140,
    rebuilt in CSettlerStatisticInfo.cpp as S4R_CSettlerStatisticInfo_GetSize. The constructor 0x004A9120 is rebuilt as CSettlerStatisticInfo::Construct and hooked;
    the CRT's static initializer calls it through the thunk 0x004A9110. Fields: the constructor clears +0x04 and stores the vtable at +0x00; the other fields are not decoded yet.
-   Readers (Ghidra XrefsAll, the object address): 4 data references (FUN_004ab460, FUN_005530c0, and 1 in unnamed code); the constructor store at 0x004A912A.
+   Readers (Ghidra XrefsAll, the object address): 4 data references (CInputProcessor::RegisterSettlerStatisticInfo, FUN_005530c0, and 1 in unnamed code); the constructor store at 0x004A912A.
    The original's other data is not decoded; the object is a fixed-address global, read through Instance(). */
 #ifndef S4R_CSETTLERSTATISTICINFO_HPP
 #define S4R_CSETTLERSTATISTICINFO_HPP

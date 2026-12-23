@@ -4,12 +4,18 @@
 
 #include "msvc6.h"
 #include "game/states/CGameState.hpp"
+#include "msvc6_string.h"
 
 /* a single-player state of CStateLocalType.cpp: created by its factory (the address the state list
  * stores, hooked), keeps the size of the original and has its own vtable */
 namespace game::states::campaigns {
 class CStateBriefing : public CGameState {       /* mission briefing (dialog 0xA); 0x10 bytes, vtable 0x5D8A54 */
 public:
+    /* the texts of the briefing dialog: std::strings at fixed addresses, filled by the briefing states and the save loader */
+    static msvc6::MsvcString &TitleText() { return *reinterpret_cast<msvc6::MsvcString *>(0x007B43DC); }    /* control 0x814 */
+    static msvc6::MsvcString &BodyText() { return *reinterpret_cast<msvc6::MsvcString *>(0x007B43EC); }     /* the scrolling text */
+    static msvc6::MsvcString &SubtitleText() { return *reinterpret_cast<msvc6::MsvcString *>(0x007B43FC); } /* control 0x815 */
+    static msvc6::MsvcString &PictureText() { return *reinterpret_cast<msvc6::MsvcString *>(0x007B440C); }  /* control 0x80A */
     explicit CStateBriefing(int param);            /* 0x4c1310: param = mission << 16 | campaign */
     ~CStateBriefing() override;                    /* 0x4c15f0 (deleting: 0x4c15d0) */
     bool Run() override;                           /* 0x4c1ee0 */

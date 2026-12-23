@@ -54,10 +54,6 @@
 #define g_briefingPictureShown  GAME_VAR(uint8_t, 0x007B4425)
 #define g_briefingRenderInit    GAME_VAR(uint8_t, 0x007B442A)
 #define g_briefingLastRender    GAME_VAR(DWORD, 0x007B43D0)
-#define g_briefingTitle         (*(msvc6::MsvcString *)0x007B43DC) /* control 0x814 */
-#define g_briefingText          (*(msvc6::MsvcString *)0x007B43EC) /* scrolling text */
-#define g_briefingSubtitle      (*(msvc6::MsvcString *)0x007B43FC) /* control 0x815 */
-#define g_briefingPictureText   (*(msvc6::MsvcString *)0x007B440C) /* control 0x80A, shown with the picture */
 #define g_briefingCampaign      GAME_VAR(int, 0x007B441C)
 #define g_briefingMission       GAME_VAR(int, 0x007B4420)
 /* std::string formats built by static initializers (0x4C0F20, 0x4C1120), index campaign - 1:
@@ -74,7 +70,6 @@
 
 /* the scrolling text box of the briefing (object at 0xA0A548) */
 
-#define FUN_004d0670                   ((bool (CC_CDECL *)(void))0x004D0670)
 #define FUN_00535c60_InitStatDetails   ((void (CC_CDECL *)(int))0x00535C60)
 #define StatDetailsDialogProc          ((GuiDialogProc)0x00538AF0) /* dialog 0x15 */
 

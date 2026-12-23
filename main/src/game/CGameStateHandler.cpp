@@ -50,7 +50,7 @@ using engine::CEvn_Event;
 void CGameStateHandler::PushState(GameStateFactory factory, int param)
 {
     GameState state = {factory, param};
-    g_stateList->Insert(g_stateListHead, &state);
+    ::game::StateList::Instance().Insert(::game::StateList::Head(), &state);
 }
 
 /* std::list::insert(end(), state) as VC6 inlined it in some event handlers: the node is linked
@@ -58,7 +58,7 @@ void CGameStateHandler::PushState(GameStateFactory factory, int param)
 void CGameStateHandler::PushStateInlined(GameStateFactory factory, int param)
 {
     GameState state = {factory, param};
-    g_stateList->PushBack(&state);
+    ::game::StateList::Instance().PushBack(&state);
 }
 
 /* g_pEventEngine->SendAMessage(CEvn_Event(type, wParam, lParam)) */
@@ -90,7 +90,7 @@ static bool CommandLineStringEquals(const char *key, const char *def, const char
 bool CC_CDECL CGameStateHandler::Init()
 {
     /* g_stateList.clear() */
-    g_stateList->Erase(g_stateListHead->next, g_stateListHead);
+    ::game::StateList::Instance().Erase(::game::StateList::Head()->next, ::game::StateList::Head());
     g_stateListChanged = 0;
     S4R_CreateTextManagerFromConfig();
 
@@ -207,9 +207,9 @@ void CC_CDECL CGameStateHandler::Shutdown()
         CppDeleteObject(game::net::CNetGame::Current(), 0);
         game::net::CNetGame::Current() = NULL;
     }
-    if (g_pCurrentState) {
-        delete g_pCurrentState; /* virtual: scalar deleting destructor, slot 0 */
-        g_pCurrentState = NULL;
+    if (::game::states::CGameState::Current()) {
+        delete ::game::states::CGameState::Current(); /* virtual: scalar deleting destructor, slot 0 */
+        ::game::states::CGameState::Current() = NULL;
     }
     if (engine::IGuiEngine::Current()) {
         IGuiEngine *gui = engine::IGuiEngine::Current();
@@ -307,20 +307,20 @@ bool CC_CDECL CGameStateHandler::Tick()
     if (g_stateListChanged) {
         g_stateListChanged = 0;
         engine::IEventEngine::Current()->InputBlocked() = 1; /* block input while switching */
-        if (g_pCurrentState) {
-            delete g_pCurrentState;
-            g_pCurrentState = NULL;
+        if (::game::states::CGameState::Current()) {
+            delete ::game::states::CGameState::Current();
+            ::game::states::CGameState::Current() = NULL;
         }
         if (g_stateCount == 0)
             return false;
 
-        StateNode *node = g_stateListHead->next;
-        g_pCurrentState = node->value.factory(node->value.param);
+        StateNode *node = ::game::StateList::Head()->next;
+        ::game::states::CGameState::Current() = node->value.factory(node->value.param);
         node->prev->next = node->next;
         node->next->prev = node->prev;
         game_delete(node);
         g_stateCount--;
-        if (!g_pCurrentState)
+        if (!::game::states::CGameState::Current())
             return false;
         engine::IEventEngine::Current()->InputBlocked() = 0;
     }
@@ -331,9 +331,9 @@ bool CC_CDECL CGameStateHandler::Tick()
         return false;
     if (engine::ISoundEngine::Current())
         ISoundEngine_Perform(engine::ISoundEngine::Current());
-    if (!g_pCurrentState)
+    if (!::game::states::CGameState::Current())
         return true;
     if (engine::IGfxEngine::Current() && engine::IGuiEngine::Current() && engine::IGfxEngine::Current()->IsGfxEngineRebuilded())
         engine::IGuiEngine::Current()->Resize(-1, -1, -1, -1);
-    return g_pCurrentState->Run();
+    return ::game::states::CGameState::Current()->Run();
 }

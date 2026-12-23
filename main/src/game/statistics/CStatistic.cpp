@@ -787,7 +787,6 @@ void CC_THISCALL S4R_Statistic_UpdateValues(char *self)
 
 /* the record fields of the statistic of a player: STAT_I(record, offset) */
 #define STAT_I(rec, off)  (*(int *)((rec) + (off)))
-#define FUN_00507950_AiPlayerValue ((int (CC_CDECL *)(int))0x00507950)  /* the first value of an AI player (0 if none) */
 #define g_statDivisor     GAME_VAR(int, 0x0079F3B0) /* the divisor of the statistic (1000 when not positive) */
 
 /* 0x4b9ce0: the statistic of player p (1-based) in the record at `rec` (this = the record of p, at base + 4 + 0x1128 * p).
@@ -805,7 +804,7 @@ void CC_THISCALL S4R_PlayerStat_Update(char *rec, int player)
         int  s1   = STAT_I(rec, 0xBA8) + STAT_I(rec, 0xBAC) * 2 + STAT_I(rec, 0xBA4);
         int  kind = game::CPlayerManager::Info(player).type;
         bool isAi = CGameSettings::Current() && (kind == 2 || kind == 3) &&
-                    game::ai::CAIMain::Current()->IsActive() && FUN_00507950_AiPlayerValue(player) >= 2;
+                    game::ai::CAIMain::Current()->IsActive() && game::ai::CAIMain::AiPlayerValue(player) >= 2;
         int c = isAi ? s1 : (STAT_I(rec, 0xBB4) + STAT_I(rec, 0xBB8) * 2 + STAT_I(rec, 0xBB0)) * 2;
 
         int div  = g_statDivisor > 0 ? g_statDivisor : 1000;

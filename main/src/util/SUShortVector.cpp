@@ -55,3 +55,13 @@ uint16_t *CC_THISCALL S4R_SUShortVector_Insert(util::SUShortVector *self, uint16
     S4R_NO_TAIL_JUMP();
     return result;
 }
+
+/* 0x442810 (cdecl, two stack arguments; plain ret): the one-word copy used by the selection code. The original reads src only when
+   dest is not null, and returns dest in eax. */
+uint16_t *CC_CDECL S4R_SUShortVector_CopyWord(uint16_t *dest, const uint16_t *src)
+{
+    if (dest != nullptr) {
+        *dest = *src;
+    }
+    return dest;
+}

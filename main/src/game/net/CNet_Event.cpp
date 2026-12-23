@@ -38,3 +38,10 @@ game::net::CNet_Event *CC_THISCALL S4R_CNet_Event_DeletingDestructor(game::net::
     S4R_NO_TAIL_JUMP();
     return result;
 }
+
+/* 0x574EF0 (thiscall, no stack argument; plain ret): the destructor body only */
+void CC_THISCALL S4R_CNet_Event_DestructBody(game::net::CNet_Event *self)
+{
+    self->DestructBody();
+    S4R_NO_TAIL_JUMP();
+}

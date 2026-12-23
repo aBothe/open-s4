@@ -90,5 +90,6 @@ CC_CDECL void S4R_TileLinks_RemoveFromRecord(uint32_t index, uint32_t value);
 CC_CDECL int32_t S4R_TileLinks_FindFreeRun(int32_t words);
 CC_CDECL int32_t S4R_TileLinks_AllocateWords(int32_t count);
 CC_CDECL uint8_t *S4R_TileLinks_AllocateLinks(uint32_t count); /* 0x51F030 (cdecl, ret 0) */
+CC_CDECL void S4R_TileLinks_TouchLinks(); /* 0x51EDD0 (cdecl, no arguments, plain ret): a no-op in this build */
 
 #endif

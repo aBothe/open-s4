@@ -82,5 +82,6 @@ void     CC_THISCALL S4R_CSoundManager_Update(resources::CSoundManager *self);
 bool     CC_THISCALL S4R_CSoundManager_LoadDirPlaylist(resources::CSoundManager *self, const char *dir);
 bool     CC_THISCALL S4R_CSoundManager_LoadPlaylists(resources::CSoundManager *self, int race, const char *dir);
 bool     CC_THISCALL S4R_CSoundManager_LoadRacePlaylists(resources::CSoundManager *self, int race, const char *dir);
+const char *CC_CDECL S4R_CSoundManager_SoundName(unsigned id); /* 0x4F31E0 (cdecl; one stack argument; plain ret) */
 
 #endif

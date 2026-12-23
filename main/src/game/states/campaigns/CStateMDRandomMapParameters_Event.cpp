@@ -81,7 +81,7 @@ using msvc6::MsvcWString;
 
 static game::CGameSettings *Settings() { return ::game::CGameSettings::Current(); }
 static CStateMDRandomMapParameters::State &Block() { return CStateMDRandomMapParameters::Block(); }
-static StateNode *&StateHead() { return g_stateListHead; }
+static StateNode *&StateHead() { return ::game::StateList::Head(); }
 
 static void RefreshGui()
 {
@@ -118,7 +118,7 @@ static void QueueStateBoundary(GameStateFactory factory, int param)
     StateNode *head = StateHead();
     GameState state = {factory, param};
     StateNode *node = ORIG_ADDR(StateNode *(CC_THISCALL *)(StateList *, StateNode *, StateNode *), ADDR_STATE_INSERT)(
-        g_stateList, head, head->prev);
+        &::game::StateList::Instance(), head, head->prev);
     head->prev = node;
     node->prev->next = node;
     ::game::S4R_GameState_Copy(&node->value, &state);

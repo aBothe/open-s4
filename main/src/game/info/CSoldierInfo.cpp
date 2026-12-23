@@ -3,7 +3,7 @@
  * @brief CSoldierInfo (namespace game::info; info record at 0x00794A20, vtable 0x005D7408, size 0x98)
  * @details
  *   `src/game/info/CSoldierInfo.cpp` (with `CSoldierInfo.hpp`)
- *   the constructor 0x004A8FA0 (`Construct`, hooked) and the slot-1 size function 0x004A8FC0 (`GetSize`, hooked); the readers (FUN_004b0320) stay original.
+ *   the constructor 0x004A8FA0 (`Construct`, hooked) and the slot-1 size function 0x004A8FC0 (`GetSize`, hooked); the readers (CInputProcessor::DispatchSelectedKind) are rebuilt.
  */
 
 /* game/info/CSoldierInfo.cpp - the constructor and the slot-1 size function of the info record CSoldierInfo (vtable 0x005D7408,

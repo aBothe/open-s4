@@ -377,3 +377,8 @@ CC_CDECL uint8_t *S4R_TileLinks_AllocateLinks(uint32_t count)
     S4R_NO_TAIL_JUMP();
     return record;
 }
+
+/* 0x51EDD0 (cdecl, no arguments, plain ret): the no-op that the list code calls last. Nothing to do in this build. */
+CC_CDECL void S4R_TileLinks_TouchLinks()
+{
+}

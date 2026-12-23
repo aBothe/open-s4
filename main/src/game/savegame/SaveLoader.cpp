@@ -18,6 +18,7 @@
 #include "game/map/CMapHeader.hpp"
 #include "game/savegame/SaveHeader.hpp"
 #include "game/CPlayerManager.hpp"
+#include "game/states/CStateBriefing.hpp"
 
 using game::CGameSettings;
 using game::CGameStateHandler;
@@ -286,7 +287,7 @@ bool CC_CDECL S4R_LoadSave(MsvcString name)
     S4R_ReadSaveSettings(&name, (CGameSettings *)gs, &l.header);
     game::CGameSettings::Current()->m_isSavegame = 1;
 
-    g_briefingSubtitle.Assign(l.header.subtitle);
+    ::game::states::campaigns::CStateBriefing::SubtitleText().Assign(l.header.subtitle);
 
     if (game::net::CNetGame::Current()) {
         CppDeleteObject(game::net::CNetGame::Current(), 0);

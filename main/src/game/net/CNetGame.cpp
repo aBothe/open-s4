@@ -277,3 +277,20 @@ void *CC_THISCALL S4R_CNetGame_DeletingDestructor(CNetGame *self, uint8_t flags)
     return r;
 }
 
+
+/* 0x57C710 (thiscall, no stack argument; plain ret): the destructor body only */
+void CC_THISCALL S4R_CNetGame_DtorBody(game::net::CNetGame *self)
+{
+    self->DtorBody();
+    S4R_NO_TAIL_JUMP();
+}
+
+/* 0x4D3170 (thiscall, no stack argument; plain ret): when flag0C is set, the host's LocalAddress (0x57B320, rebuilt as
+ * S4R_CGameHost_LocalAddress) is returned for the host at +8; otherwise 127.0.0.1 (0x0100007F) */
+uint32_t CC_THISCALL S4R_CNetGame_HostAddress(game::net::CNetGame *self)
+{
+    if (self->flag0C != 0) {
+        return S4R_CGameHost_LocalAddress(self->host);    /* a tail jump, as the original's */
+    }
+    return 0x0100007F;
+}

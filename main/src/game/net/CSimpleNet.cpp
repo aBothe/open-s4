@@ -1145,3 +1145,14 @@ bool CC_THISCALL S4R_CSimpleNet_OpenSockets(game::net::CSimpleNet *self)
     S4R_NO_TAIL_JUMP();
     return result;
 }
+
+/* 0x5806B0 and 0x580700 (thiscall; two stack arguments; ret 8): reads the node's next link into *out, then unlinks and frees
+ * the node through EraseNode. The original writes the link through out after the free, as here. */
+uint32_t *CC_THISCALL S4R_CSimpleNet_EraseNodeOut(void *list, uint32_t *out, void *node)
+{
+    const uint32_t next = *static_cast<uint32_t *>(node);
+    game::net::CSimpleNet::EraseNode(list, node);
+    *out = next;
+    S4R_NO_TAIL_JUMP();
+    return out;
+}

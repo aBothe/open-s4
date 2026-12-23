@@ -21,6 +21,7 @@
 #include "game/CGameStateHandler.hpp"
 #include "game/states/CStateTutorial.hpp"
 #include "game/net/CNetGame.hpp"
+#include "game/states/CStateBriefing.hpp"
 
 using engine::CEvn_Event;
 using ::game::CGameSettings;
@@ -104,7 +105,7 @@ bool CStateTutorial::StartTutorial(int index)
     }
     engine::IGfxEngine::Current()->SetCursorShape(true, 4);
     engine::IGuiEngine::Current()->EnableEventInput(false);
-    if (!FUN_004d0670()) {
+    if (!::game::states::campaigns::CStateBriefing::CopyGfx35To1()) {
         CGameStateHandler::PushStateInlined(STATE_MESSAGE, 0x95E);
         g_stateListChanged = 1;
         return true;

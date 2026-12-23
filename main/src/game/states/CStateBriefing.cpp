@@ -98,10 +98,10 @@ void CC_CDECL CStateBriefing::SetTexts(int campaign, int mission)
     if ((unsigned)(campaign - 1) > 3)
         return;
     const int *const *ids = kBriefingTextIds[campaign - 1];
-    g_briefingSubtitle.Assign(resources::CTextManager::Current()->GetText(ids[0][mission]));
-    g_briefingText.Assign(resources::CTextManager::Current()->GetText(ids[1][mission]));
-    g_briefingPictureText.Assign(resources::CTextManager::Current()->GetText(ids[2][mission]));
-    g_briefingTitle.Assign(resources::CTextManager::Current()->GetText(ids[3][mission]));
+    ::game::states::campaigns::CStateBriefing::SubtitleText().Assign(resources::CTextManager::Current()->GetText(ids[0][mission]));
+    ::game::states::campaigns::CStateBriefing::BodyText().Assign(resources::CTextManager::Current()->GetText(ids[1][mission]));
+    ::game::states::campaigns::CStateBriefing::PictureText().Assign(resources::CTextManager::Current()->GetText(ids[2][mission]));
+    ::game::states::campaigns::CStateBriefing::TitleText().Assign(resources::CTextManager::Current()->GetText(ids[3][mission]));
 }
 
 CStateBriefing::CStateBriefing(int param)
@@ -120,10 +120,10 @@ CStateBriefing::CStateBriefing(int param)
         SetTexts(m_campaign, m_mission);
     } else {
         /* a map chosen elsewhere: the texts come from the game settings */
-        g_briefingText.Assign(::game::CGameSettings::Current()->m_briefingText);
-        g_briefingPictureText.Assign(::game::CGameSettings::Current()->m_tipsText);
-        g_briefingTitle.Assign(::game::CGameSettings::Current()->m_title);
-        g_briefingSubtitle.Assign(::game::CGameSettings::Current()->m_subtitle);
+        ::game::states::campaigns::CStateBriefing::BodyText().Assign(::game::CGameSettings::Current()->m_briefingText);
+        ::game::states::campaigns::CStateBriefing::PictureText().Assign(::game::CGameSettings::Current()->m_tipsText);
+        ::game::states::campaigns::CStateBriefing::TitleText().Assign(::game::CGameSettings::Current()->m_title);
+        ::game::states::campaigns::CStateBriefing::SubtitleText().Assign(::game::CGameSettings::Current()->m_subtitle);
     }
     Open();
     engine::IGfxEngine::Current()->SetCursorShape(true, 0);
@@ -136,7 +136,7 @@ CStateBriefing::CStateBriefing(int param)
     crt_snprintf(path, 0xFF, g_campaignSpeechFormat[m_campaign - 1].CStr(), m_mission + 1);
     MsvcString file;
     file.InitEmpty();
-    if (!g_pFileSystem->FindFile(&file, path, 0x300004))
+    if (!::io::CFileSystem::Current()->FindFile(&file, path, 0x300004))
         ShowError(DLG_BRIEFING, resources::CTextManager::Current()->GetText(0x95A));
     else
         resources::CSoundManager::Current()->PlaySpeech(file.CStr(), 100, 0x40);
@@ -204,7 +204,7 @@ void CStateBriefing::ShowPreview(bool show)
 static void StartMapFile(const char *path, int campaign, int mission, bool testMap = false)
 {
     resources::CGfxManager::Current()->DisableGfxFile(1);
-    if (!FUN_004d0670()) {
+    if (!CStateBriefing::CopyGfx35To1()) {
         CGameStateHandler::PushState(STATE_MESSAGE, 0x95E);
         g_stateListChanged = 1;
         return;
@@ -216,7 +216,7 @@ static void StartMapFile(const char *path, int campaign, int mission, bool testM
     MsvcString file;
     file.InitEmpty();
     bool loaded = false;
-    if (g_pFileSystem->FindFile(&file, path, 0x300004)) {
+    if (::io::CFileSystem::Current()->FindFile(&file, path, 0x300004)) {
         MsvcString arg; /* by value: the callee destroys it */
         MSVCP60_CopyCtor(&arg, &file);
         loaded = ::game::CGameSettings::Current()->LoadMap(arg, 1, 0, 0, 1, 0, g_localAILevel, -1, 0, 0);
@@ -374,12 +374,12 @@ bool CStateBriefing::HandleEvent(const CEvn_Event *ev)
 void CC_CDECL S4R_InitBriefingDialog()
 {
     engine::IGuiEngine::Current()->SetControlVisibility(DLG_BRIEFING, 0x818, false);
-    CTextScroller::Instance().SetText(g_briefingText.CStr());
+    CTextScroller::Instance().SetText(::game::states::campaigns::CStateBriefing::BodyText().CStr());
     if (!resources::CTextManager::Current())
         return;
     engine::IGuiEngine::Current()->SetText(DLG_BRIEFING, 0x806, resources::CTextManager::Current()->GetText(0x370));
-    engine::IGuiEngine::Current()->SetText(DLG_BRIEFING, 0x814, g_briefingTitle.CStr());
-    engine::IGuiEngine::Current()->SetText(DLG_BRIEFING, 0x815, g_briefingSubtitle.CStr());
+    engine::IGuiEngine::Current()->SetText(DLG_BRIEFING, 0x814, ::game::states::campaigns::CStateBriefing::TitleText().CStr());
+    engine::IGuiEngine::Current()->SetText(DLG_BRIEFING, 0x815, ::game::states::campaigns::CStateBriefing::SubtitleText().CStr());
     engine::IGuiEngine::Current()->SetControlVisibility(DLG_BRIEFING, 0x81A, false);
     engine::IGuiEngine::Current()->SetControlVisibility(DLG_BRIEFING, 0x81B, false);
     engine::IGuiEngine::Current()->SetImages(DLG_BRIEFING, 0x81A, g_briefingImages[g_briefingCampaign * 12 + g_briefingMission], 0);
@@ -415,7 +415,7 @@ bool CC_CDECL S4R_BriefingDialogProc(int event, int ctrl, int param)
         case 0x817: CTextScroller::Instance().Down(); break;
         case 0x819: { /* check box: show the picture (campaign) or the minimap, with its text */
             bool on = (ctrl >> 16) & 1;
-            engine::IGuiEngine::Current()->SetText(DLG_BRIEFING, 0x80A, on ? g_briefingPictureText.CStr() : g_emptyText);
+            engine::IGuiEngine::Current()->SetText(DLG_BRIEFING, 0x80A, on ? ::game::states::campaigns::CStateBriefing::PictureText().CStr() : g_emptyText);
             if (!g_briefingIsCampaign) {
                 engine::IGuiEngine::Current()->SetControlVisibility(DLG_BRIEFING, 0x81B, on);
                 g_briefingPictureShown = on;

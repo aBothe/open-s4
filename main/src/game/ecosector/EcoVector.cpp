@@ -180,3 +180,11 @@ void CC_THISCALL S4R_EcoVector_DestroyQueueRecords(game::ecosector::EcoVector *s
     S4R_NO_TAIL_JUMP();
 }
 
+
+/* 0x4FC190 (thiscall, no arguments; ret 0): see EcoVector.hpp */
+int32_t CC_THISCALL S4R_EcoVector_Count8(const game::ecosector::EcoVector *self)
+{
+    int32_t r = self->Count8();
+    S4R_NO_TAIL_JUMP();
+    return r;
+}

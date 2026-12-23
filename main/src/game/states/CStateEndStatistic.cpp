@@ -35,7 +35,7 @@ CStateEndStatistic::CStateEndStatistic(int)
     S4R_Log("end statistic state created");
     MsvcString music;
     music.InitEmpty();
-    if (g_pFileSystem->FindFile(&music, "Snd\\Romans*.mp3", 0x20001))
+    if (::io::CFileSystem::Current()->FindFile(&music, "Snd\\Romans*.mp3", 0x20001))
         resources::CSoundManager::Current()->PlayMusic(5, 4, music.CStr());
     else
         resources::CSoundManager::Current()->StopMusic();

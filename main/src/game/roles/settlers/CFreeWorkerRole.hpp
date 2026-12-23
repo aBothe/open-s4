@@ -110,5 +110,6 @@ void CC_THISCALL S4R_CFreeWorkerRole_StateSwitch(game::roles::settlers::CFreeWor
 void CC_THISCALL S4R_CFreeWorkerRole_WalkAdvance(game::roles::settlers::CFreeWorkerRole *self, game::simulation::ObjectBase *settler); /* 0x44AA70, ret 4 */
 void CC_THISCALL S4R_CFreeWorkerRole_Dump(game::roles::settlers::CFreeWorkerRole *self, msvc6::OStream *stream); /* 0x44A3A0, ret 4 */
 void CC_THISCALL S4R_CFreeWorkerRole_LogicStep(game::roles::settlers::CFreeWorkerRole *self, game::simulation::ObjectBase *settler); /* 0x44AB80, ret 4 */
+void CC_CDECL S4R_CFreeWorkerRole_LogNotRegistered(const char *text, game::simulation::ObjectBase *settler); /* 0x44A190 (cdecl; ret 0) */
 
 #endif

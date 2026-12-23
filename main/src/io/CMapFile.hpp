@@ -103,6 +103,7 @@ public:
     CMapFile *ScalarDtor(uint8_t flags);                          /* 0x4039D0 (slot 0, thiscall, ret 4): Destruct, then game_delete when bit 0 is set */
     void     Open(const msvc6::MsvcString *name, unsigned mode, bool check); /* 0x403F90 */
     void     Close();                                             /* 0x404220 */
+    void     SetClosedFlag();                                     /* 0x4043D0 (thiscall, no arguments; ret 0): sets the byte at +4 (closed) to 1 */
     unsigned Crc(unsigned from, unsigned to);                     /* 0x404E10 */
 
     /* the tree helpers of the chunk trees (the nil node is the global of the tree, see io/CMapFile.cpp) */
@@ -148,6 +149,7 @@ io::CMapFile *CC_THISCALL S4R_CMapFile_ctor(io::CMapFile *self, int flag);      
 void CC_FASTCALL S4R_CMapFile_dtor(io::CMapFile *self);                            /* 0x403ce0 */
 io::CMapFile *CC_THISCALL S4R_CMapFile_ScalarDtor(io::CMapFile *self, uint8_t flags); /* 0x4039d0 (ret 4) */
 void CC_THISCALL S4R_CMapFile_Open(io::CMapFile *self, const msvc6::MsvcString *name, unsigned mode, int check); /* 0x403f90 */
+void CC_THISCALL S4R_CMapFile_SetClosedFlag(io::CMapFile *self);                                                 /* 0x4043d0 (thiscall, ret 0) */
 void CC_FASTCALL S4R_CMapFile_Close(io::CMapFile *self);                           /* 0x404220 */
 unsigned CC_THISCALL S4R_CMapFile_Crc(io::CMapFile *self, unsigned from, unsigned to); /* 0x404e10 */
 void CC_THISCALL S4R_MapTree_First(io::MapTree *self, io::MapNode **out);                 /* 0x405180 */

@@ -260,7 +260,7 @@ void CStateGame::ApplySoundOptions()
     found.ptr       = NULL;
     found.len       = 0;
     found.res       = 0;
-    if (g_pFileSystem->FindFile(&found, "Snd\\Romans*.mp3", 0x30003))
+    if (::io::CFileSystem::Current()->FindFile(&found, "Snd\\Romans*.mp3", 0x30003))
         resources::CSoundManager::Current()->PlayMusic(race, 0, found.CStr());
     found.Free();
 }

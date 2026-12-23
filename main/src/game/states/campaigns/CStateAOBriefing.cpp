@@ -29,6 +29,7 @@
 #include "game/states/campaigns/CStateAOBriefing.hpp"
 #include "io/CFileSystem.hpp"
 #include "game/GameState.hpp"
+#include "game/states/CStateBriefing.hpp"
 
 using engine::CEvn_Event;
 using ::game::CGameSettings;
@@ -73,7 +74,6 @@ using msvc6::MsvcWString;
 #define g_aoBriefSpeechFormat       ((MsvcString *)0x007B42C0) /* six strings of 0x10 bytes: the speech file of campaign - 0xB */
 #define g_aoBriefMapFormat          ((MsvcString *)0x007B4320) /* six strings of 0x10 bytes: the map file of campaign - 0xB */
 #define g_aoBriefImages             ((const int *)0x005FCD98)  /* [12 * (campaign - 0xB) + mission] */
-#define g_aoBriefScroller           (*(CTextScroller *)0x00A09518) /* the scroll text of this dialog (not the single player's) */
 
 /* the text ids of the Add-On campaigns (index campaign - 0xB): the subtitle, text, picture text and title of mission m
    are base[field][m] (the tables are the original's data). Trojan has 12 missions, the others 4. */
@@ -127,7 +127,7 @@ static void AOBriefingStartMap(int campaign, int mission)
     MsvcString file;
     file.InitEmpty();
     bool loaded = false;
-    if (g_pFileSystem->FindFile(&file, path, AOBRIEF_FILE_FLAGS)) {
+    if (::io::CFileSystem::Current()->FindFile(&file, path, AOBRIEF_FILE_FLAGS)) {
         MsvcString arg; /* by value: the callee destroys it */
         MSVCP60_CopyCtor(&arg, &file);
         loaded = ::game::CGameSettings::Current()->LoadMap(arg, 1, 0, 0, 1, 0, g_localAILevel, campaign, 0, 0);
@@ -206,10 +206,10 @@ CStateAOBriefing::CStateAOBriefing(int param)
         SetTexts(m_campaign, m_mission);
     } else {
         /* a map chosen elsewhere: the texts come from the game settings */
-        g_briefingText.Assign(::game::CGameSettings::Current()->m_briefingText);
-        g_briefingPictureText.Assign(::game::CGameSettings::Current()->m_tipsText);
-        g_briefingTitle.Assign(::game::CGameSettings::Current()->m_title);
-        g_briefingSubtitle.Assign(::game::CGameSettings::Current()->m_subtitle);
+        ::game::states::campaigns::CStateBriefing::BodyText().Assign(::game::CGameSettings::Current()->m_briefingText);
+        ::game::states::campaigns::CStateBriefing::PictureText().Assign(::game::CGameSettings::Current()->m_tipsText);
+        ::game::states::campaigns::CStateBriefing::TitleText().Assign(::game::CGameSettings::Current()->m_title);
+        ::game::states::campaigns::CStateBriefing::SubtitleText().Assign(::game::CGameSettings::Current()->m_subtitle);
     }
     Open();
     engine::IGfxEngine::Current()->SetCursorShape(true, 0);
@@ -220,7 +220,7 @@ CStateAOBriefing::CStateAOBriefing(int param)
     crt_snprintf(path, 0xFF, g_aoBriefSpeechFormat[m_campaign - AOBRIEF_CAMPAIGN_FIRST].CStr(), m_mission + 1);
     MsvcString file;
     file.InitEmpty();
-    if (!g_pFileSystem->FindFile(&file, path, AOBRIEF_FILE_FLAGS)) {
+    if (!::io::CFileSystem::Current()->FindFile(&file, path, AOBRIEF_FILE_FLAGS)) {
         /* bug of the original kept: the error closes dialog 0xA (the single player briefing's dialog), not dialog 7 */
         ShowError(DLG_BRIEFING, resources::CTextManager::Current()->GetText(AOBRIEF_TEXT_NOT_FOUND));
     } else {
@@ -256,10 +256,10 @@ void CC_CDECL CStateAOBriefing::SetTexts(int campaign, int mission)
         return;
     int k = campaign - AOBRIEF_CAMPAIGN_FIRST;
     resources::CTextManager *texts = resources::CTextManager::Current();
-    g_briefingSubtitle.Assign(texts->GetText(kAoBriefTextBase[k][0][mission]));
-    g_briefingText.Assign(texts->GetText(kAoBriefTextBase[k][1][mission]));
-    g_briefingPictureText.Assign(texts->GetText(kAoBriefTextBase[k][2][mission]));
-    g_briefingTitle.Assign(texts->GetText(kAoBriefTextBase[k][3][mission]));
+    ::game::states::campaigns::CStateBriefing::SubtitleText().Assign(texts->GetText(kAoBriefTextBase[k][0][mission]));
+    ::game::states::campaigns::CStateBriefing::BodyText().Assign(texts->GetText(kAoBriefTextBase[k][1][mission]));
+    ::game::states::campaigns::CStateBriefing::PictureText().Assign(texts->GetText(kAoBriefTextBase[k][2][mission]));
+    ::game::states::campaigns::CStateBriefing::TitleText().Assign(texts->GetText(kAoBriefTextBase[k][3][mission]));
 }
 
 /* 0x52FB70: the dialog's open handler: the scroll text, then (with a text manager) the label, the title, the subtitle,
@@ -268,13 +268,13 @@ void CC_CDECL CStateAOBriefing::InitTexts()
 {
     engine::IGuiEngine *gui = engine::IGuiEngine::Current();
     gui->SetControlVisibility(AOBRIEF_DLG, AOBRIEF_CTRL_HIDDEN_3, false);
-    g_aoBriefScroller.SetText(g_briefingText.CStr());
+    CStateAOBriefing::Scroller().SetText(::game::states::campaigns::CStateBriefing::BodyText().CStr());
     resources::CTextManager *texts = resources::CTextManager::Current();
     if (texts == nullptr)
         return;
     gui->SetText(AOBRIEF_DLG, AOBRIEF_CTRL_LABEL, texts->GetText(AOBRIEF_TEXT_LABEL));
-    gui->SetText(AOBRIEF_DLG, AOBRIEF_CTRL_TITLE, g_briefingTitle.CStr());
-    gui->SetText(AOBRIEF_DLG, AOBRIEF_CTRL_SUBTITLE, g_briefingSubtitle.CStr());
+    gui->SetText(AOBRIEF_DLG, AOBRIEF_CTRL_TITLE, ::game::states::campaigns::CStateBriefing::TitleText().CStr());
+    gui->SetText(AOBRIEF_DLG, AOBRIEF_CTRL_SUBTITLE, ::game::states::campaigns::CStateBriefing::SubtitleText().CStr());
     gui->SetControlVisibility(AOBRIEF_DLG, AOBRIEF_CTRL_HIDDEN_4, false);
     gui->SetControlVisibility(AOBRIEF_DLG, AOBRIEF_CTRL_PICTURE, false);
     if (g_briefingCampaign >= AOBRIEF_CAMPAIGN_FIRST)
@@ -311,16 +311,16 @@ bool CC_CDECL CStateAOBriefing::DialogProc(int event, int ctrl, int param)
             S4R_SendCommand(AOBRIEF_CMD_OK);
             break;
         case AOBRIEF_ACT_DOWN:
-            g_aoBriefScroller.Down();
+            CStateAOBriefing::Scroller().Down();
             break;
         case AOBRIEF_ACT_UP:
-            g_aoBriefScroller.Up();
+            CStateAOBriefing::Scroller().Up();
             break;
         case AOBRIEF_ACT_PICTURE: {
             /* the picture check box: its text and the picture are shown with the new check state (bit 16 of ctrl) */
             engine::IGuiEngine *gui = engine::IGuiEngine::Current();
             if (ctrl & 0x10000) {
-                gui->SetText(AOBRIEF_DLG, AOBRIEF_CTRL_PICTURE_TEXT, g_briefingPictureText.CStr());
+                gui->SetText(AOBRIEF_DLG, AOBRIEF_CTRL_PICTURE_TEXT, ::game::states::campaigns::CStateBriefing::PictureText().CStr());
                 gui->SetControlVisibility(AOBRIEF_DLG, AOBRIEF_CTRL_PICTURE, true);
             } else {
                 gui->SetText(AOBRIEF_DLG, AOBRIEF_CTRL_PICTURE_TEXT, g_emptyText);
@@ -342,9 +342,9 @@ bool CC_CDECL CStateAOBriefing::DialogProc(int event, int ctrl, int param)
     case GUI_EVENT_WHEEL: {
         short delta = (short)((unsigned)ctrl >> 16);
         if (delta > 0)
-            g_aoBriefScroller.Up();
+            CStateAOBriefing::Scroller().Up();
         else if (delta < 0)
-            g_aoBriefScroller.Down();
+            CStateAOBriefing::Scroller().Down();
         break;
     }
     default:
@@ -389,7 +389,7 @@ bool CStateAOBriefing::HandleEvent(const CEvn_Event *ev)
         resources::CSoundManager::Current()->StopSounds();
         engine::IGfxEngine::Current()->SetCursorShape(true, 4);
         resources::CGfxManager::Current()->DisableGfxFile(1);
-        if (!FUN_004d0670()) {
+        if (!::game::states::campaigns::CStateBriefing::CopyGfx35To1()) {
             engine::IGuiEngine::Current()->CloseDialog(AOBRIEF_DLG);
             ::addons::CAddOn::Current()->ShowMainScreen(DLG_ERROR, (int)(uintptr_t)MainScreenErrorDialogProc);
             CGameStateHandler::PushState(STATE_MESSAGE, AOBRIEF_TEXT_NO_MAP);

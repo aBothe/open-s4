@@ -3,7 +3,7 @@
  * @brief CStorageSideBarInfo (namespace game::info; info record at 0x00794078, vtable 0x005D7510, size 0x60)
  * @details
  *   `src/game/info/CStorageSideBarInfo.cpp` (with `CStorageSideBarInfo.hpp`)
- *   the constructor 0x004A9530 (`Construct`, hooked) and the slot-1 size function 0x004A9550 (`GetSize`, hooked); the readers (FUN_0043a7a0) stay original.
+ *   the constructor 0x004A9530 (`Construct`, hooked) and the slot-1 size function 0x004A9550 (`GetSize`, hooked); the readers (CStorageBuildingRole::SetKeyState) are rebuilt.
  */
 
 /* game/info/CStorageSideBarInfo.cpp - the constructor and the slot-1 size function of the info record CStorageSideBarInfo (vtable 0x005D7510,

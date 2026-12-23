@@ -220,6 +220,17 @@ CMapFile *CC_THISCALL S4R_CMapFile_ctor(CMapFile *self, int flag)
     return self; /* the original returns this in eax (mov eax, esi), the callers use it */
 }
 
+/* 0x4043D0 (thiscall, no arguments; ret 0): sets the byte at +4 (closed) to 1; CRandomMaps flags the map file this way. */
+void CMapFile::SetClosedFlag()
+{
+    closed = 1;
+}
+
+void CC_THISCALL S4R_CMapFile_SetClosedFlag(CMapFile *self)
+{
+    self->SetClosedFlag();
+}
+
 void CMapFile::Construct(uint8_t a)
 {
     closed = 0;

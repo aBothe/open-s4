@@ -3,7 +3,7 @@
  * @brief CSpecialistsInfo (namespace game::info; info record at 0x00794550, vtable 0x005D7414, size 0x44)
  * @details
  *   `src/game/info/CSpecialistsInfo.cpp` (with `CSpecialistsInfo.hpp`)
- *   the constructor 0x004A8FE0 (`Construct`, hooked) and the slot-1 size function 0x004A9000 (`GetSize`, hooked); the readers (FUN_004b0320) stay original.
+ *   the constructor 0x004A8FE0 (`Construct`, hooked) and the slot-1 size function 0x004A9000 (`GetSize`, hooked); the readers (CInputProcessor::DispatchSelectedKind) are rebuilt.
  */
 
 /* game/info/CSpecialistsInfo.cpp - the constructor and the slot-1 size function of the info record CSpecialistsInfo (vtable 0x005D7414,

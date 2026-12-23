@@ -91,7 +91,7 @@ static void SaveAILevelIfChanged()
 static void PushBackState(GameStateFactory factory, int param)
 {
     GameState state = {factory, param};
-    g_stateList->PushBack(&state);
+    ::game::StateList::Instance().PushBack(&state);
 }
 
 /* 0x4BF5A0 */

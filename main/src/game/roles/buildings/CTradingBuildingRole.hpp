@@ -129,6 +129,12 @@ public:
     /* 0x43B390 (thiscall, one argument; ret 4): virtual slot 13, returns 0 */
     int ReturnZeroSlot13(int unused);
 
+    /* 0x441E90 (thiscall, no arguments; ret 0; not virtual): the shortfall limit, 16 */
+    int32_t ShortfallLimit();
+
+    /* 0x4421D0 (stdcall, one argument; ret 4; static): the byte sign-extended, with its low two bits cleared */
+    static int32_t ClearLowTwoBits(int8_t value);
+
     /* 0x441640 (thiscall, two arguments: the object, then the event; ret 8): virtual slot 23. When the event's number is 9 and its
        data0 equals word17C, word17C is cleared and 0x43EE50 and 0x441D30 run on the role. Then the object's logic update is
        registered with 0x0E (ObjectBase::RegisterForLogicUpdate). */
@@ -583,6 +589,8 @@ int32_t CC_THISCALL S4R_CTradingBuildingRole_TestTable1D6(game::roles::buildings
 void CC_THISCALL S4R_CTradingBuildingRole_SetTarget(game::roles::buildings::CTradingBuildingRole *self, int unused, int target);
 uint8_t CC_THISCALL S4R_CTradingBuildingRole_ReturnTrueSlot10(game::roles::buildings::CTradingBuildingRole *self);
 int CC_THISCALL S4R_CTradingBuildingRole_ReturnZeroSlot13(game::roles::buildings::CTradingBuildingRole *self, int unused);
+int32_t CC_THISCALL S4R_CTradingBuildingRole_ShortfallLimit(game::roles::buildings::CTradingBuildingRole *self); /* 0x441E90 (ret 0) */
+int32_t CC_STDCALL S4R_CTradingBuildingRole_ClearLowTwoBits(int8_t value); /* 0x4421D0 (ret 4) */
 void CC_THISCALL S4R_CTradingBuildingRole_Slot23(game::roles::buildings::CTradingBuildingRole *self, game::simulation::ObjectBase *obj, game::tasks::CEntityEvent *ev);
 int CC_THISCALL S4R_CTradingBuildingRole_KindSlot28(game::roles::buildings::CTradingBuildingRole *self);
 void CC_THISCALL S4R_CTradingBuildingRole_Slot12(game::roles::buildings::CTradingBuildingRole *self); /* 0x43C180 */

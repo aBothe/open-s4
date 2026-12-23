@@ -98,6 +98,7 @@ public:
     bool SetRecord(int32_t index, const uint8_t *record);            /* 0x5001D0 */
     void RemoveRecord(int32_t index);                                /* 0x500260 */
     bool SweepRecords();                                             /* 0x500F30: the teardown sweep of the records */
+    void EraseCell(uint32_t index);                                  /* 0x500EA0: removes one entry of `cells` (see the .cpp) */
     void RecordCellIfNew(uint32_t key);                              /* the cell tail of 0x4FFC90 and 0x500F30 */
     void ExpandFrontier();                                           /* 0x500700: the slot 1 teardown drain (the fewListEntries gate) */
     void RequestManakopterHall();                                    /* 0x5014D0: slot 1's first call; orders a manakopter hall when none stands and the timer is due */
@@ -162,6 +163,7 @@ uint32_t CC_STDCALL S4R_CAIDarkTribe_Slot3(void *self); /* 0x4FF320 (slot 3, std
 uint32_t CC_STDCALL S4R_CAIDarkTribe_ListIdAt(void *self, int32_t index); /* 0x5005D0 (stdcall, ret 8) */
 int32_t CC_STDCALL S4R_CAIDarkTribe_IndexOfValue(void *self, uint32_t value); /* 0x500460 (stdcall, ret 8) */
 bool CC_STDCALL S4R_CAIDarkTribe_RecordSweep_500F30(void *self); /* 0x500F30 (stdcall, ret 4) */
+void CC_THISCALL S4R_CAIDarkTribe_EraseCell_500EA0(void *cellsVector, uint32_t index); /* 0x500EA0 (thiscall on cells, ret 4) */
 bool CC_STDCALL S4R_CAIDarkTribe_EntryFlagged(void *self, const void *entry); /* 0x501350 (stdcall, ret 8; self unused) */
 uint32_t *CC_CDECL S4R_DwordCopy_5019D0(const uint32_t *first, const uint32_t *last, uint32_t *dest); /* 0x5019D0 (cdecl, returns the end of dest) */
 void CC_THISCALL S4R_Vector_417E10(void *self, uint32_t a, uint32_t b); /* 0x417E10 (thiscall, ret 8: does nothing) */

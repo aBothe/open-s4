@@ -8,6 +8,8 @@
 namespace io {
 class CFileSystem {
 public:
+    /* the pointer at 0x65380C: the game\'s file system (the object at 0x7B89B0) */
+    static CFileSystem *&Current() { return GAME_VAR(CFileSystem *, 0x0065380C); }
     bool StartupCheck(int a) { return ((bool (CC_THISCALL *)(io::CFileSystem *, int))VFUNC(this, 1))(this, a); }
     /* std::string out; returns whether a file matching `pattern` was found */
     bool FindFile(msvc6::MsvcString *out, const char *pattern, int flags)

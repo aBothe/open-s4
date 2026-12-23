@@ -71,5 +71,6 @@ static_assert(offsetof(TSparseMapU8, field24) == 0x24, "field24");
 uint8_t CC_THISCALL S4R_TSparseMapU8_LoadChunk(util::TSparseMapU8 *self, io::CMapFile *file, uint32_t id); /* 0x403270 (ret 8) */
 void CC_THISCALL S4R_TSparseMapU8_ReleaseBuckets(util::TSparseMapU8 *self);                                  /* 0x4035F0 (ret 0) */
 void *CC_THISCALL S4R_TSparseMapU8_ScalarDeleting(util::TSparseMapU8 *self, uint32_t flags);                /* 0x4035D0 (ret 4) */
+void CC_STDCALL S4R_TSparseMapU8_Ignored(uint32_t first, uint32_t second);                                  /* 0x4036B0 (stdcall, two arguments; ret 8): a no-op */
 
 #endif

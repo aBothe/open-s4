@@ -37,6 +37,7 @@ using io::CFile;
 #include "game/CTextMsgHandler.hpp"
 #include "game/net/CNetGame.hpp"
 #include "game/net/CGameHost.hpp"
+#include "game/states/CStateBriefing.hpp"
 using game::CGameSettings;
 
 /* the state flag read by StateCode (0x4CF410); not decoded further */
@@ -83,10 +84,6 @@ typedef void *(CC_THISCALL *SaveDataProc)(void *);
 #define GAMETYPE_AENEAS_W         ((const wchar_t *)0x0065D4E4) /* L"Aeneas" */
 #define g_gameTypeDefault         GAME_VAR(int, 0x00A31B30)
 /* texts of the briefing of a loaded savegame (cleared) */
-#define g_saveText0 (*(msvc6::MsvcString *)0x007B43DC)
-#define g_saveText1 (*(msvc6::MsvcString *)0x007B43EC)
-#define g_saveText2 (*(msvc6::MsvcString *)0x007B43FC)
-#define g_saveText3 (*(msvc6::MsvcString *)0x007B440C)
 
 /* ------------------------------------------------------------------------ */
 /* construction                                                             */
@@ -495,10 +492,10 @@ bool CGameSettings::LoadMap(msvc6::MsvcString name, int human, int hostAddress, 
 
     if (((SaveIsSaveProc)VFUNC(g_pObj_65D6D0, 8))(g_pObj_65D6D0, &name, &save)) {
         /* a savegame: the players from its header */
-        g_saveText1.Assign("");
-        g_saveText3.Assign("");
-        g_saveText0.Assign("");
-        g_saveText2.Assign("");
+        ::game::states::campaigns::CStateBriefing::BodyText().Assign("");
+        ::game::states::campaigns::CStateBriefing::PictureText().Assign("");
+        ::game::states::campaigns::CStateBriefing::TitleText().Assign("");
+        ::game::states::campaigns::CStateBriefing::SubtitleText().Assign("");
         m_mapFile.Assign(name);
         void *files = g_pObj_65D6D0;
         uint8_t *hdr = NULL;

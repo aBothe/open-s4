@@ -85,7 +85,7 @@ bool RunFrame(uint8_t &initFlag, DWORD &lastRender)
 static void PushBackState(GameStateFactory factory, int param)
 {
     GameState state = {factory, param};
-    g_stateList->PushBack(&state);
+    ::game::StateList::Instance().PushBack(&state);
 }
 
 /* the events: Esc is sent by the screen as escCommand (this function only returns true for it); the mission

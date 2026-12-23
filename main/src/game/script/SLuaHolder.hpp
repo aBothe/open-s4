@@ -14,7 +14,16 @@ struct SLuaHolder {
     static void *&CurrentState() { return GAME_VAR(void *, 0x00A340E4); }
     /* makes this holder's state the current one */
     void Select() const { CurrentState() = L; }
+    /* 0x47F100 (stdcall, three arguments; ret 0xC; the result is 0 or 1 in eax): lua_doBuffer(data, size, name) (0x5A75A0),
+       returns 1 when the status is 0, else 0. The holder is not used; the original's callers load it into ecx anyway. */
+    static int DoBuffer(const void *data, unsigned size, const char *name)
+    {
+        return ((int (CC_CDECL *)(const void *, unsigned, const char *))0x005A75A0)(data, size, name) == 0 ? 1 : 0; /* neg, sbb, inc: 1 on success */
+    }
 };
+
+/* the thunk of SLuaHolder::DoBuffer (defined in CGameScriptManager.cpp) */
+int CC_STDCALL S4R_SLuaHolder_DoBuffer(const void *data, unsigned size, const char *name); /* 0x47F100 */
 
 } /* namespace game::script */
 

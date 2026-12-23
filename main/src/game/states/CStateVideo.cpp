@@ -147,7 +147,7 @@ bool CStateVideo::PlayVideo(const char *file)
     MsvcString name;
     name.InitEmpty();
     bool played = false;
-    if (g_pFileSystem->FindFile(&name, file, 0x400001)) {
+    if (::io::CFileSystem::Current()->FindFile(&name, file, 0x400001)) {
         if (engine->StartVideo(name.CStr(), VIDEO_WIDTH, VIDEO_HEIGHT)) {
             m_playing = true;
             played = true;

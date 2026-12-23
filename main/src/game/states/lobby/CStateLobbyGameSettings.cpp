@@ -25,6 +25,7 @@
 #include "CInputProcessor.hpp"
 #include "msvc6_ehvec.h"
 #include "StoreVtable.hpp"
+#include "game/states/CGameState.hpp"
 
 using ::game::states::lobby::CStateLobbyGameSettings;
 using ::game::states::lobby::RunFrame;
@@ -112,7 +113,7 @@ bool CStateLobbyGameSettings::Run()
 void CC_CDECL CStateLobbyGameSettings::RedrawStep()
 {
     void *lobby = ((void *(CC_CDECL *)(void *, int, const void *, const void *, int))0x005B03B0)(
-        g_pCurrentState, 0, (const void *)0x00651678, (const void *)0x006525E0, 0);
+        ::game::states::CGameState::Current(), 0, (const void *)0x00651678, (const void *)0x006525E0, 0);
     if (lobby != NULL) {
         void **vt = *(void ***)lobby;
         ((void (CC_THISCALL *)(void *, int))vt[3])(lobby, 1);

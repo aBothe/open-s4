@@ -12,6 +12,10 @@ namespace game {
 /* the list object is msvc6::List<GameState> (allocator +0, head +4 = g_stateListHead, size +8 = g_stateCount) */
 class StateList : public msvc6::List<GameState> {
 public:
+    /* the list object at 0x7B93C8 */
+    static StateList &Instance() { return *reinterpret_cast<StateList *>(0x007B93C8); }
+    /* its end sentinel (the head field of the list, 0x7B93CC) */
+    static StateNode *&Head() { return GAME_VAR(StateNode *, 0x007B93CC); }
     /* std::list::erase(first, last): unlinks and frees the nodes from first up to last; returns last (0x4ed850) */
     StateNode *Erase(StateNode *first, StateNode *last);
     /* std::list::insert(where, value): a new node with the value before where; returns the node (0x4be800) */

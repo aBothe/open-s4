@@ -5,6 +5,7 @@
 #include <stddef.h>
 #include "msvc6.h"
 #include "game/states/CGameState.hpp"
+#include "game/CTextScroller.hpp"
 
 /* The briefing of a Mission CD 2 campaign mission (campaigns 0x11..0x14: roman, viking, maya, trojan). Factory 0x4D6210 (state
  * factory, param = mission << 16 | campaign), 0x10 bytes, vtable 0x5D99F4. The screens are the Mission CD 2's dialog 1
@@ -12,6 +13,8 @@
 namespace game::states::addons {
 class CStateMD2Briefing : public CGameState {
 public:
+    /* the scrolling text of the dialog: the object at 0x00A161C8 */
+    static ::game::CTextScroller &Scroller() { return *reinterpret_cast<::game::CTextScroller *>(0x00A161C8); }
     explicit CStateMD2Briefing(int param);                   /* 0x4d6400: param = mission << 16 | campaign */
     ~CStateMD2Briefing() override;                           /* 0x4d67d0 (deleting: 0x4d67b0) */
     bool Run() override;                                     /* 0x4d7010 */

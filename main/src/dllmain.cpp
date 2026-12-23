@@ -510,6 +510,8 @@ wchar_t *S4R_SaveLoader_CopyWide(wchar_t *dst, const wchar_t *src, unsigned n);
 #include "game/statistics/CLocalStatisticGraph.hpp"
 #include "game/statistics/CPlayerStatisticGraph.hpp"
 #include "resources/CTextManager.hpp"
+#include "game/ecosector/EcoRecordCopy.hpp"
+#include "game/script/SLuaHolder.hpp"
 
 using game::CGameStateHandler;
 using game::CTextMsgHandler;
@@ -5479,6 +5481,47 @@ static const hooks::Hook kHooks[] = {
     {0x0047BC10, {0x83, 0xEC, 0x1C, 0x53, 0x55}, (void *)S4R_CCatapultMixin_StepState, "CCatapultMixin::StepState (0x47BC10)"},
     {0x0049ADA0, {0x83, 0xEC, 0x0C, 0x53, 0x8B}, (void *)S4R_CEcoSector_AddTripleV1B8, "CEcoSector::AddTripleV1B8 (0x49ADA0)"},
     {0x0049BF80, {0x6A, 0xFF, 0x68, 0xC0, 0x5F}, (void *)S4R_CEcoSector_ProcessPendingKinds, "CEcoSector::ProcessPendingKinds (0x49BF80)"},
+    /* wave: callees of rebuilt functions (haiku agents) */
+    {0x004036B0, {0xC2, 0x08, 0x00, 0x90, 0x90}, (void *)S4R_TSparseMapU8_Ignored, "util::TSparseMapU8 no-op (0x4036B0; stdcall; ret 8)"},
+    {0x004043D0, {0xC6, 0x41, 0x04, 0x01, 0xC3}, (void *)S4R_CMapFile_SetClosedFlag, "io::CMapFile::SetClosedFlag (0x4043D0; thiscall; ret 0)"},
+    {0x00410F00, {0x8A, 0x0D, 0x4C, 0x2A, 0x68}, (void *)S4R_CDecoObjects_FreeBlock, "game::simulation::CHive::FreeBlock (0x410F00; cdecl; one argument; ret 0; deco pool 0x682A38)"},
+    {0x00411750, {0x8A, 0x0D, 0x4C, 0x2A, 0x68}, (void *)S4R_CDecoObjects_FreeBlock, "game::simulation::CMushroom::FreeBlock (0x411750; cdecl; one argument; ret 0; deco pool 0x682A38)"},
+    {0x00411DE0, {0x8A, 0x0D, 0x4C, 0x2A, 0x68}, (void *)S4R_CDecoObjects_FreeBlock, "game::simulation::CPlant::FreeBlock (0x411DE0; cdecl; one argument; ret 0; deco pool 0x682A38)"},
+    {0x004123D0, {0x8A, 0x0D, 0x4C, 0x2A, 0x68}, (void *)S4R_CDecoObjects_FreeBlock, "game::simulation::CShadowHerb::FreeBlock (0x4123D0; cdecl; one argument; ret 0; deco pool 0x682A38)"},
+    {0x00412960, {0x8A, 0x0D, 0x4C, 0x2A, 0x68}, (void *)S4R_CDecoObjects_FreeBlock, "game::simulation::CStone::FreeBlock (0x412960; cdecl; one argument; ret 0; deco pool 0x682A38)"},
+    {0x00412EE0, {0x8A, 0x0D, 0x4C, 0x2A, 0x68}, (void *)S4R_CDecoObjects_FreeBlock, "game::simulation::CTree::FreeBlock (0x412EE0; cdecl; one argument; ret 0; deco pool 0x682A38)"},
+    {0x00441E90, {0xB8, 0x10, 0x00, 0x00, 0x00}, (void *)S4R_CTradingBuildingRole_ShortfallLimit, "game::roles::buildings::CTradingBuildingRole::ShortfallLimit (0x441E90; thiscall; ret 0)"},
+    {0x004421D0, {0x0F, 0xBE, 0x44, 0x24, 0x04}, (void *)S4R_CTradingBuildingRole_ClearLowTwoBits, "game::roles::buildings::CTradingBuildingRole::ClearLowTwoBits (0x4421D0; stdcall; ret 4)"},
+    {0x00442810, {0x8B, 0x44, 0x24, 0x04, 0x85}, (void *)S4R_SUShortVector_CopyWord, "util::SUShortVector one-word copy (0x442810; cdecl; plain ret)"},
+    {0x0044A190, {0x8B, 0x44, 0x24, 0x08, 0xF7}, (void *)S4R_CFreeWorkerRole_LogNotRegistered, "game::roles::settlers::LogNotRegistered (0x44A190; cdecl; ret 0)"},
+    {0x0046D170, {0x8A, 0x0D, 0x0C, 0x1F, 0x73}, (void *)S4R_CWarShip_FreeBlock_46D170, "game::simulation::CWarShip::FreeBlock (0x46D170; cdecl; one argument; ret 0; pool 0x731EF8; already in CWarShip.cpp; hook missing from dllmain)"},
+    {0x0047D7D0, {0xC7, 0x01, 0x10, 0xC8, 0x5C}, (void *)S4R_CGameScriptManager_Dtor, "game::script::CGameScriptManager::~CGameScriptManager (0x47D7D0; thiscall; ret 0)"},
+    {0x0047D9A0, {0x53, 0x56, 0x57, 0x8B, 0x7C}, (void *)S4R_CGameScriptManager_SetBuffer, "game::script::CGameScriptManager::SetBuffer (0x47D9A0; thiscall; ret 8)"},
+    {0x0047EA20, {0x83, 0xEC, 0x4C, 0x53, 0x55}, (void *)S4R_CGameScriptManager_LoadBody, "game::script::CGameScriptManager::LoadBody (0x47EA20; thiscall; ret 4)"},
+    {0x0047EAF0, {0x83, 0xEC, 0x48, 0x53, 0x56}, (void *)S4R_CGameScriptManager_SaveBody, "game::script::CGameScriptManager::SaveBody (0x47EAF0; thiscall; ret 4)"},
+    {0x0047EF90, {0x55, 0x57, 0x8B, 0x7C, 0x24}, (void *)S4R_CGameScriptManager_ScriptBaseName, "game::script::CGameScriptManager::ScriptBaseName (0x47EF90; cdecl; ret 0)"},
+    {0x0047F100, {0x8B, 0x44, 0x24, 0x0C, 0x8B}, (void *)game::script::S4R_SLuaHolder_DoBuffer, "game::script::SLuaHolder::DoBuffer (0x47F100; stdcall; ret 0xC)"},
+    {0x0049E8D0, {0x8B, 0x4C, 0x24, 0x04, 0x8B}, (void *)S4R_EcoRecordCopy_CopyPairRange, "game::ecosector::EcoRecordCopy::CopyPairRange (0x49E8D0; stdcall; ret 0xC)"},
+    {0x0049E910, {0x8B, 0x44, 0x24, 0x08, 0x85}, (void *)S4R_EcoRecordCopy_FillPairs, "game::ecosector::EcoRecordCopy::FillPairs (0x49E910; stdcall; ret 0xC)"},
+    {0x0049E940, {0x8B, 0x4C, 0x24, 0x04, 0x8B}, (void *)S4R_EcoRecordCopy_CopyTripleRange, "game::ecosector::EcoRecordCopy::CopyTripleRange (0x49E940; stdcall; ret 0xC)"},
+    {0x0049E990, {0x8B, 0x44, 0x24, 0x08, 0x85}, (void *)S4R_EcoRecordCopy_FillTriples, "game::ecosector::EcoRecordCopy::FillTriples (0x49E990; stdcall; ret 0xC)"},
+    {0x0049E9D0, {0x8B, 0x4C, 0x24, 0x04, 0x8B}, (void *)S4R_EcoRecordCopy_CopyPairRange, "game::ecosector::EcoRecordCopy::CopyPairRange (0x49E9D0; stdcall; ret 0xC)"},
+    {0x0049EA10, {0x8B, 0x44, 0x24, 0x08, 0x85}, (void *)S4R_EcoRecordCopy_FillPairs, "game::ecosector::EcoRecordCopy::FillPairs (0x49EA10; stdcall; ret 0xC)"},
+    {0x0049FC30, {0x8B, 0x44, 0x24, 0x04, 0x85}, (void *)S4R_EcoRecordCopy_CopyPair, "game::ecosector::EcoRecordCopy::CopyPair (0x49FC30; cdecl; ret)"},
+    {0x0049FC50, {0x8B, 0x44, 0x24, 0x04, 0x85}, (void *)S4R_EcoRecordCopy_CopyTriple, "game::ecosector::EcoRecordCopy::CopyTriple (0x49FC50; cdecl; ret)"},
+    {0x0049FC70, {0x8B, 0x44, 0x24, 0x04, 0x85}, (void *)S4R_EcoRecordCopy_CopyPair, "game::ecosector::EcoRecordCopy::CopyPair (0x49FC70; cdecl; ret)"},
+    {0x004D3170, {0x8A, 0x41, 0x0C, 0x84, 0xC0}, (void *)S4R_CNetGame_HostAddress, "game::net::CNetGame::HostAddress (0x4D3170; thiscall; plain ret; LocalAddress when flag0C is set else 127.0.0.1)"},
+    {0x004F02A0, {0x8B, 0x91, 0x00, 0x03, 0x00}, (void *)S4R_CGameSettings_CountHumans, "game::CGameSettings::CountHumans second copy (0x4F02A0; thiscall; plain ret)"},
+    {0x004F31E0, {0x8B, 0x44, 0x24, 0x04, 0x83}, (void *)S4R_CSoundManager_SoundName, "resources::CSoundManager::SoundName (0x4F31E0; cdecl; one stack argument; plain ret)"},
+    {0x004FC190, {0x8B, 0x51, 0x04, 0x85, 0xD2}, (void *)S4R_EcoVector_Count8, "game::ecosector::EcoVector::Count8 (0x4FC190; thiscall; ret 0)"},
+    {0x00500EA0, {0x8B, 0x41, 0x04, 0x56, 0x85}, (void *)S4R_CAIDarkTribe_EraseCell_500EA0, "game::ai::darktribe::CAIDarkTribe::EraseCell (0x500EA0; thiscall on cells; ret 4)"},
+    {0x00507EB0, {0x8B, 0xC1, 0x66, 0x8B, 0x4C}, (void *)S4R_CAITaskForceMember_Construct, "game::ai::taskforce::CAITaskForceMember::Construct (0x507EB0; thiscall; ret 4)"},
+    {0x0051EDD0, {0xC3, 0x90, 0x90, 0x90, 0x90}, (void *)S4R_TileLinks_TouchLinks, "game::map::TileLinks::TouchLinks no-op (0x51EDD0; cdecl; plain ret)"},
+    {0x00526480, {0x8B, 0x44, 0x24, 0x04, 0x8B}, (void *)S4R_ShipRegistry_PackedDistance, "CShipRegistryLeaves::PackedDistance (0x526480; cdecl; two arguments; ret 0; already in CShipRegistryLeaves.cpp; hook missing from dllmain)"},
+    {0x00574EF0, {0xC7, 0x01, 0x70, 0x3F, 0x60}, (void *)S4R_CNet_Event_DestructBody, "game::net::CNet_Event::DestructBody (0x574EF0; thiscall; plain ret)"},
+    {0x0057C710, {0x56, 0x8B, 0xF1, 0x8B, 0x4E}, (void *)S4R_CNetGame_DtorBody, "game::net::CNetGame::DtorBody (0x57C710; thiscall; plain ret)"},
+    {0x005806B0, {0x8B, 0x44, 0x24, 0x08, 0x56}, (void *)S4R_CSimpleNet_EraseNodeOut, "game::net::CSimpleNet::EraseNode with out pointer (0x5806B0; thiscall; two stack arguments; ret 8)"},
+    {0x00580700, {0x8B, 0x44, 0x24, 0x08, 0x56}, (void *)S4R_CSimpleNet_EraseNodeOut, "game::net::CSimpleNet::EraseNode with out pointer (0x580700; thiscall; two stack arguments; ret 8)"},
 };
 #define HOOK_COUNT (sizeof kHooks / sizeof kHooks[0])
 

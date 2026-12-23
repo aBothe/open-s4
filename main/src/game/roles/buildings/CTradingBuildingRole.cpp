@@ -402,6 +402,19 @@ int CTradingBuildingRole::ReturnZeroSlot13(int unused)
     return 0;
 }
 
+/* 0x441E90 (thiscall, no arguments; ret 0): mov eax, 0x10 */
+int32_t CTradingBuildingRole::ShortfallLimit()
+{
+    return 16;
+}
+
+/* 0x4421D0 (stdcall, one argument; ret 4): movsx eax, the byte; and al, 0xFC. The high bits stay the sign bits, so the result is the
+   sign-extended byte with its low two bits cleared */
+int32_t CTradingBuildingRole::ClearLowTwoBits(int8_t value)
+{
+    return static_cast<int32_t>(value) & ~3;
+}
+
 /* 0x441640 (thiscall, two arguments: the object, then the event; ret 8): virtual slot 23 */
 void CTradingBuildingRole::Slot23(game::simulation::ObjectBase *obj, game::tasks::CEntityEvent *ev)
 {
@@ -1800,10 +1813,10 @@ void CTradingBuildingRole::UpdateShortfallForIndex(uint32_t index)
 {
     const int32_t i = static_cast<int32_t>(index);
     const int32_t sum = SumAmountsForIndex(i) + static_cast<int8_t>(table22C[i]);
-    /* 0x441E90 (thiscall, no arguments): mov eax, 0x10; ret. Called by address, as the original does (twice on the path) */
-    const int32_t limit = ((int32_t(CC_THISCALL *)(void *))0x00441E90)(this);
+    /* ShortfallLimit is 0x441E90 (thiscall, no arguments; mov eax, 0x10; ret), read twice on the path as the original does */
+    const int32_t limit = ShortfallLimit();
     if (sum < limit) {
-        const int32_t diff = ((int32_t(CC_THISCALL *)(void *))0x00441E90)(this) - sum;
+        const int32_t diff = ShortfallLimit() - sum;
         table201[i] = static_cast<uint8_t>(diff);
         /* 0x442160: table1D6[index] |= 8 */
         SetTable1D6Bits(i, 8);
@@ -2757,6 +2770,22 @@ int32_t game::roles::buildings::CTradingBuildingRole::SumMatchedPileSlot10(game:
 CC_THISCALL game::roles::IBuildingRole *S4R_CTradingBuildingRole_ScalarDeleting(game::roles::buildings::CTradingBuildingRole *self, unsigned flags)
 {
     game::roles::IBuildingRole *r = self->ScalarDeleting(flags);
+    S4R_NO_TAIL_JUMP();
+    return r;
+}
+
+/* 0x441E90 (thiscall, no arguments; ret 0) */
+CC_THISCALL int32_t S4R_CTradingBuildingRole_ShortfallLimit(game::roles::buildings::CTradingBuildingRole *self)
+{
+    const int32_t r = self->ShortfallLimit();
+    S4R_NO_TAIL_JUMP();
+    return r;
+}
+
+/* 0x4421D0 (stdcall, one argument; ret 4) */
+CC_STDCALL int32_t S4R_CTradingBuildingRole_ClearLowTwoBits(int8_t value)
+{
+    const int32_t r = game::roles::buildings::CTradingBuildingRole::ClearLowTwoBits(value);
     S4R_NO_TAIL_JUMP();
     return r;
 }

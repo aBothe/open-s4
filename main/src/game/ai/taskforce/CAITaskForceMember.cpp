@@ -23,6 +23,20 @@ void CAITaskForceMember::Release()
     }
 }
 
+/* 0x507EB0 (thiscall, one stack argument: the id; ret 4; returns this): the constructor body. Only the low word of the argument
+   is stored, as the original's 16-bit store does. */
+CAITaskForceMember *CAITaskForceMember::Construct(uint16_t newId)
+{
+    id = newId;
+    pairedId = 0;
+    stamp = 0;
+    owner = nullptr;
+    prev = nullptr;
+    next = nullptr;
+    info = nullptr;
+    return this;
+}
+
 /* 0x507F10 (thiscall, one stack argument: the kind; ret 4): the holder's setter (see CAITaskForceMember.hpp). The kind of the
    info is the byte at +4 (the info is a CAIEntityInfoTower in every case the code makes; the base has no data). */
 entities::CAIEntityInfoEx *CAITaskForceMember::SetInfo(uint32_t kind)
@@ -43,6 +57,14 @@ entities::CAIEntityInfoEx *CAITaskForceMember::SetInfo(uint32_t kind)
 void CC_THISCALL S4R_CAITaskForceMember_Release(game::ai::taskforce::CAITaskForceMember *self)
 {
     self->Release();
+}
+
+/* 0x507EB0: thunk to CAITaskForceMember::Construct (thiscall, one stack argument; ret 4; returns this) */
+game::ai::taskforce::CAITaskForceMember *CC_THISCALL S4R_CAITaskForceMember_Construct(game::ai::taskforce::CAITaskForceMember *self, uint32_t id)
+{
+    game::ai::taskforce::CAITaskForceMember *result = self->Construct(static_cast<uint16_t>(id));
+    S4R_NO_TAIL_JUMP();   /* keeps the ret 4 here (no tail jump) */
+    return result;
 }
 
 /* 0x507F10: thunk to CAITaskForceMember::SetInfo (thiscall, one stack argument; ret 4) */

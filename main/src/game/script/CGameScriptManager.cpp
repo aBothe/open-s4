@@ -315,10 +315,11 @@ void CGameScriptManager::Release()
     callback = NULL;
 }
 
-/* 0x47d7d0 (ret 0): the destructor */
+/* 0x47d7d0 (ret 0): the destructor: Release, then the current object (0x7792A4) is cleared */
 CGameScriptManager::~CGameScriptManager()
 {
     Release();
+    Current() = NULL;
 }
 
 /* 0x47DCD0 */
@@ -603,4 +604,40 @@ void CC_THISCALL S4R_CGameScriptManager_ClearHandlers(game::script::CGameScriptM
     self->ClearHandlers();
     /* not a tail call: a jump at the end would hide this slot's ret from tools/checkrets.py */
     S4R_NO_TAIL_JUMP();
+}
+
+/* 0x47D7D0 (thiscall, no arguments; ret 0): the thunk of the destructor (not the deleting one) */
+void CC_THISCALL S4R_CGameScriptManager_Dtor(game::script::CGameScriptManager *self)
+{
+    self->game::script::CGameScriptManager::~CGameScriptManager();
+    /* not a tail call: a jump at the end would hide this slot's ret from tools/checkrets.py */
+    S4R_NO_TAIL_JUMP();
+}
+
+/* 0x47D9A0 (thiscall, two arguments; ret 8; the result is 0 or 1 in eax): the thunk of SetBuffer */
+int CC_THISCALL S4R_CGameScriptManager_SetBuffer(game::script::CGameScriptManager *self, const void *data, unsigned size)
+{
+    return self->SetBuffer(data, size) ? 1 : 0;
+}
+
+/* 0x47EA20 (thiscall, one argument; ret 4): the thunk of LoadBody */
+void CC_THISCALL S4R_CGameScriptManager_LoadBody(game::script::CGameScriptManager *self, void *s)
+{
+    self->LoadBody(s);
+    /* not a tail call: a jump at the end would hide this slot's ret from tools/checkrets.py */
+    S4R_NO_TAIL_JUMP();
+}
+
+/* 0x47EAF0 (thiscall, one argument; ret 4): the thunk of SaveBody */
+void CC_THISCALL S4R_CGameScriptManager_SaveBody(game::script::CGameScriptManager *self, void *s)
+{
+    self->SaveBody(s);
+    /* not a tail call: a jump at the end would hide this slot's ret from tools/checkrets.py */
+    S4R_NO_TAIL_JUMP();
+}
+
+/* 0x47F100 (stdcall, three arguments; ret 0xC; the result is 0 or 1 in eax): the thunk of SLuaHolder::DoBuffer */
+int CC_STDCALL game::script::S4R_SLuaHolder_DoBuffer(const void *data, unsigned size, const char *name)
+{
+    return game::script::SLuaHolder::DoBuffer(data, size, name);
 }

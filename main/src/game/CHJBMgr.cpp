@@ -19,6 +19,7 @@ using msvc6::CatchAllFrame;
 #include "game/CHJBMgr.hpp"
 #include "util/Adler32.hpp"
 #include "game/CPlayerManager.hpp"
+#include "game/net/CNetGame.hpp"
 using game::CHJBMgr;
 
 #define g_hjbEnabled   GAME_VAR(int, 0x00629BC4) /* -1 not yet asked, else 0 / 1 */
@@ -26,7 +27,6 @@ using game::CHJBMgr;
 #define g_cheatsAllowed GAME_VAR(int, 0x00629BC0) /* 1 / -1 after Validate, 0 off */
 #define g_hjbActive    GAME_VAR(int, 0x0072C41C) /* the player the cheat is on for, 0 none */
 #define g_flagA329F5   GAME_VAR(uint8_t, 0x00A329F5)
-#define FUN_0057c880_NetGame_Send ((void (CC_THISCALL *)(void *, int, int, int, int))0x0057C880)
 
 static_assert(offsetof(CHJBMgr, votes) == 8, "CHJBMgr layout");
 
@@ -88,7 +88,7 @@ void CHJBMgr::Ask(int player)
     asker           = player;
     int local       = ::game::CPlayerManager::LocalPlayer();
     bool enabled    = Enabled();
-    FUN_0057c880_NetGame_Send(game::net::CNetGame::Current(), 0x13BC, enabled ? 1 : 0, 0, local);
+    game::net::CNetGame::Current()->SendNetMessage(0x13BC, enabled ? 1 : 0, 0, local);
 }
 
 /* 0x44E130 (ret 4) */
@@ -153,7 +153,7 @@ bool CHJBMgr::CheckDataFile()
     found.ptr       = NULL;
     found.len       = 0;
     found.res       = 0;
-    io::CFileSystem *fs = reinterpret_cast<io::CFileSystem *>(g_pFileSystem);
+    io::CFileSystem *fs = ::io::CFileSystem::Current();
     fs->FindFile(&found, name, 0x100010);
     if (found.len == 0) {
         found.Free();

@@ -751,3 +751,11 @@ bool CC_THISCALL S4R_CSoundManager_LoadRacePlaylists(CSoundManager *self, int ra
 {
     return self->LoadRacePlaylists(race, dir);
 }
+
+/* 0x4F31E0 (cdecl; one stack argument; plain ret): the name of a sound id, "<INVALID>" for ids past the table */
+const char *CC_CDECL S4R_CSoundManager_SoundName(unsigned id)
+{
+    const char *name = SoundName(id);
+    S4R_NO_TAIL_JUMP();
+    return name;
+}

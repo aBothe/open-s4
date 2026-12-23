@@ -32,6 +32,10 @@ public:
        RemoveChild) and its entity info is deleted; both pointers are cleared. The memory is freed by the caller. */
     void Release();
 
+    /* 0x507EB0 (thiscall, one stack argument: the id, read as its low word; ret 4; returns this): the constructor body. The id is
+       stored, every other field is zero. The memory is given by the caller. */
+    CAITaskForceMember *Construct(uint16_t id);
+
     /* 0x507F10 (thiscall, one stack argument: the kind; ret 4; returns the info): the holder's setter. When the info is set and its
        kind (the byte at +4) equals the argument, the info is returned. Otherwise an info that is set is freed (slot 0 with flag 1)
        and cleared, then CAIEntityInfoTower::Create(kind) makes the new info (null for any kind but 0), which is stored and returned. */
@@ -52,5 +56,6 @@ static_assert(sizeof(CAITaskForceMember) == 0x18, "CAITaskForceMember size");
 /* hook entry point (CAITaskForceMember.cpp) */
 void CC_THISCALL S4R_CAITaskForceMember_Release(game::ai::taskforce::CAITaskForceMember *self); /* 0x507EE0 (ret 0) */
 game::ai::entities::CAIEntityInfoEx *CC_THISCALL S4R_CAITaskForceMember_SetInfo(game::ai::taskforce::CAITaskForceMember *self, uint32_t kind); /* 0x507F10 (ret 4) */
+game::ai::taskforce::CAITaskForceMember *CC_THISCALL S4R_CAITaskForceMember_Construct(game::ai::taskforce::CAITaskForceMember *self, uint32_t id); /* 0x507EB0 (ret 4) */
 
 #endif

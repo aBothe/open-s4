@@ -81,7 +81,6 @@ using msvc6::MsvcString;
 
 #define GoalsDialogProc         ((GuiDialogProc)0x00554720) /* dialog 0x23 (assumed: mission goals), original */
 
-#define FUN_0057c980_Session_Send(self, ev) ((self)->Send(ev)) /* CNetGame::Send (0x57C980) */
 
 static void SetTooltip(int param) { engine::IGuiEngine::Current()->SetTooltip(param == -1 ? g_emptyText : resources::CTextManager::Current()->GetText(param)); }
 static void SetTooltipExt(int param) { engine::IGuiEngine::Current()->SetTooltipExt(param == -1 ? g_emptyText : resources::CTextManager::Current()->GetText(param)); }
@@ -229,7 +228,7 @@ void CStateGame::OnGameEnd()
 
     CEvn_Logic ended(0);
     CEvn_Logic::FromImport(&ended, CMD_GAME_ENDED, 0, (uint8_t)::game::CPlayerManager::LocalPlayer());
-    FUN_0057c980_Session_Send(::game::net::CNetGame::Current(), &ended);
+    ::game::net::CNetGame::Current()->Send(&ended);
     EndRequested() = 0;
     char *net = (char *)::game::net::CNetGame::Current();
     (*reinterpret_cast<::game::net::CGameHost **>(net + 8))->FlushEventQueue();
@@ -416,7 +415,7 @@ bool CStateGame::Run()
                     if (SendFA8()) {
                         CEvn_Logic ev(0);
                         CEvn_Logic::FromImport(&ev, CMD_FA8, 1, (uint8_t)::game::CPlayerManager::LocalPlayer());
-                        FUN_0057c980_Session_Send(::game::net::CNetGame::Current(), &ev);
+                        ::game::net::CNetGame::Current()->Send(&ev);
                         Tick0xDC() = tick;
                         SendFA8()  = 0;
                     }
@@ -428,13 +427,13 @@ bool CStateGame::Run()
                             random.Step();
                             if (!(g_syncPlayerMask & EventTarget())) {
                                 CEvn_Logic ev(CMD_RANDOM_SEED, random.seed >> 16, (uint8_t)::game::CPlayerManager::LocalPlayer());
-                                FUN_0057c980_Session_Send(::game::net::CNetGame::Current(), &ev);
+                                ::game::net::CNetGame::Current()->Send(&ev);
                                 SeedSyncTick() = static_cast<unsigned>(::game::CGameClock::Instance().GetTick());
                             }
                         }
                         if (low == 0 && !(g_syncPlayerMask & EventTarget())) {
                             CEvn_Logic ev(CMD_SYNC_FA6, ::game::simulation::CMapObjectMgr::LogicCrc(), (uint8_t)::game::CPlayerManager::LocalPlayer());
-                            FUN_0057c980_Session_Send(::game::net::CNetGame::Current(), &ev);
+                            ::game::net::CNetGame::Current()->Send(&ev);
                         }
                     }
                     S4R_GameRun_Run();

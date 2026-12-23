@@ -3,7 +3,7 @@
  * @brief CTransportpriorityInfo (namespace game::info; info record at 0x007944C8, vtable 0x005D7480, size 0x88)
  * @details
  *   `src/game/info/CTransportpriorityInfo.cpp` (with `CTransportpriorityInfo.hpp`)
- *   the constructor 0x004A9220 (`Construct`, hooked) and the slot-1 size function 0x004A9240 (`GetSize`, hooked); the readers (FUN_004a1b00, FUN_004ab630) stay original.
+ *   the constructor 0x004A9220 (`Construct`, hooked) and the slot-1 size function 0x004A9240 (`GetSize`, hooked); the readers (CEcoSectorManager::ChangeTransportPriorityAndNotify, CInputProcessor::RegisterTransportPriorityInfo) are rebuilt.
  */
 
 /* game/info/CTransportpriorityInfo.cpp - the constructor and the slot-1 size function of the info record CTransportpriorityInfo (vtable 0x005D7480,

@@ -125,7 +125,7 @@ bool CStateXMD3Campaigns::Run()
 static void PushBackState(GameStateFactory factory, int param)
 {
     GameState state = {factory, param};
-    g_stateList->PushBack(&state);
+    ::game::StateList::Instance().PushBack(&state);
 }
 
 /* the AI level (dialog 7) is written to the config when it changed since the last save */

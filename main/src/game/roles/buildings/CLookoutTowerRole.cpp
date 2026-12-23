@@ -19,6 +19,7 @@
 #include "resources/CGfxManager.hpp"
 #include "game/objects/CBuilding.hpp"
 #include "game/CPlayerManager.hpp"
+#include "game/ai/AIMapCells.hpp"
 
 using game::simulation::ObjectFlags;
 
@@ -31,7 +32,6 @@ using game::simulation::CObjectList;
 #define LOOKOUT_TICKS_IDLE         0x1F                     /* the task number passed to RegisterForLogicUpdate on the idle path */
 #define LOOKOUT_TEXT_ID           0x992                    /* the text shown by RunState when the alert kind matches */
 
-#define ORIG_AREA_CHECK      ((bool (CC_CDECL *)(int, int, int, int, int))0x0051CDB0)         /* cdecl(x, y, 0x20, 0x3C, kind) */
 
 /* the dump (the MSVC6 operator<< overloads, the IAT addresses as in IBuildingRole.cpp) */
 
@@ -111,7 +111,7 @@ void CLookoutTowerRole::RunState(game::simulation::ObjectBase *obj)
         int x = obj->pos.X();
         int y = obj->pos.Y();
         int kind = obj->Player();
-        if (!ORIG_AREA_CHECK(x, y, 0x20, 0x3C, kind)) {
+        if (!S4R_AIMapCell_EnemyInArea_51CDB0(x, y, 0x20, 0x3C, kind)) {
             flag17C = 0;
             obj->RegisterForLogicUpdate(LOOKOUT_TICKS_IDLE);
             return;

@@ -23,7 +23,9 @@ public:
     static CGameScriptManager *&OfGameRun() { return GAME_VAR(CGameScriptManager *, 0x007792A0); }
     CGameScriptManager();                                    /* 0x47d740 (ret 0): empty handler lists, the object is the
                                                                 current one (0x7792A4), then Init */
-    ~CGameScriptManager();                                   /* 0x47d7d0 (ret 0): Release */
+    ~CGameScriptManager();                                   /* 0x47d7d0 (ret 0): Release, then the current object is cleared */
+    /* 0x47ef90 (cdecl, one argument; ret 0): the file name after the last path separator, see the loader .cpp */
+    static const char *ScriptBaseName(const char *path);
     void Load(const void *data, unsigned size);              /* 0x47db10 (ret 8): the script text is kept, the handlers are cleared */
     void Start();                                            /* 0x47db40 (ret 0): runs the text, register_functions, new_game */
     void LoadScript(const char *text, unsigned len, const char *file, bool flag); /* 0x47ec40 (ret 0x10): see CGameScriptManager_Loader.cpp */
@@ -60,10 +62,10 @@ private:
     static void ManyEvents(bool add);
     void Init();                                             /* 0x47d7f0 (ret 0): the Lua state, the CScriptManager, the
                                                                 command functions, the table Vars and the library tables */
-    bool SetBuffer(const void *data, unsigned size);         /* 0x47d9a0 (ret 8): copies the text and runs it */
     void CallNewGame();                                      /* 0x47dab0: the global new_game */
     void Release();                                          /* 0x47d940: the registry, the Lua state and the text are freed */
 public:
+    bool SetBuffer(const void *data, unsigned size);         /* 0x47d9a0 (ret 8): copies the text and runs it (public for the hook thunk) */
     void ClearHandlers();                                    /* 0x47d910: every handler list empty (public for the hook thunk) */
     void RunBuffer();                                        /* 0x47da20: runs the text again, when there is one (public for the hook thunk) */
     void RegisterFunctions();                                /* 0x47da40: the global register_functions, while the registry is enabled (public for the hook thunk) */
@@ -106,6 +108,11 @@ void CC_THISCALL S4R_CGameScriptManager_RunBuffer(game::script::CGameScriptManag
 void CC_THISCALL S4R_CGameScriptManager_RegisterFunctions(game::script::CGameScriptManager *self); /* 0x47DA40 */
 void CC_THISCALL S4R_CGameScriptManager_StartResources(game::script::CGameScriptManager *self, int level, int a, int b, int c, int d);
 void CC_THISCALL S4R_CGameScriptManager_DeletingDtor(game::script::CGameScriptManager *self, int flags);
+void CC_THISCALL S4R_CGameScriptManager_Dtor(game::script::CGameScriptManager *self);                 /* 0x47D7D0 */
+int CC_THISCALL S4R_CGameScriptManager_SetBuffer(game::script::CGameScriptManager *self, const void *data, unsigned size); /* 0x47D9A0 */
+void CC_THISCALL S4R_CGameScriptManager_LoadBody(game::script::CGameScriptManager *self, void *s);    /* 0x47EA20 */
+void CC_THISCALL S4R_CGameScriptManager_SaveBody(game::script::CGameScriptManager *self, void *s);    /* 0x47EAF0 */
+const char *CC_CDECL S4R_CGameScriptManager_ScriptBaseName(const char *path);                        /* 0x47EF90 */
 void CC_CDECL S4R_CGameScriptManager_SendPlayerStateEvents(); /* 0x4850B0 */
 bool CC_CDECL S4R_CGameScriptManager_CheckVictory(const char *a, const char *b); /* 0x485230 */
 int CC_CDECL S4R_CGameScriptManager_PlayerHasNoListedBuilding(int player); /* 0x485090 */

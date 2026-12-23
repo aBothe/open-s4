@@ -21,5 +21,6 @@ public:
 }
 
 game::net::CNet_Event *CC_THISCALL S4R_CNet_Event_DeletingDestructor(game::net::CNet_Event *self, uint8_t flags); /* 0x574F00 */
+void CC_THISCALL S4R_CNet_Event_DestructBody(game::net::CNet_Event *self); /* 0x574EF0 (thiscall; plain ret) */
 
 #endif

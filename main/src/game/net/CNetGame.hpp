@@ -70,6 +70,8 @@ void CC_THISCALL S4R_CNetGame_SendTo(game::net::CNetGame *self, engine::CEvn_Eve
 void *CC_THISCALL S4R_CNetGame_ctor(game::net::CNetGame *self, bool flag);
 /* 0x57C6F0: the scalar deleting destructor (see CNetGame::DeletingDestructor) */
 void *CC_THISCALL S4R_CNetGame_DeletingDestructor(game::net::CNetGame *self, uint8_t flags);
+void CC_THISCALL S4R_CNetGame_DtorBody(game::net::CNetGame *self);       /* 0x57C710 (thiscall; plain ret) */
+uint32_t CC_THISCALL S4R_CNetGame_HostAddress(game::net::CNetGame *self); /* 0x4D3170 (thiscall; plain ret): flag0C ? host->LocalAddress : 0x0100007F */
 void CC_THISCALL S4R_CNetGame_NetSaveDone(game::net::CNetGame *self); /* 0x57CC60 (ret 0) */
 bool CC_THISCALL S4R_CNetGame_Poll(game::net::CNetGame *self);       /* 0x57C860 (ret 0) */
 void CC_THISCALL S4R_CNetGame_Pump(game::net::CNetGame *self);       /* 0x57CB40 (ret 0) */

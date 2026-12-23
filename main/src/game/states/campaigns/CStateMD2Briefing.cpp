@@ -29,6 +29,7 @@
 #include "game/states/campaigns/CStateMD2Briefing.hpp"
 #include "game/states/campaigns/CStateMD2Campaigns.hpp"
 #include "io/CFileSystem.hpp"
+#include "game/states/CStateBriefing.hpp"
 
 using engine::CEvn_Event;
 using ::game::CGameSettings;
@@ -67,7 +68,6 @@ using msvc6::MsvcWString;
 #define MD2B_MAP_FORMAT_LENGTH   0x10     /* each map format is a std::string of 0x10 bytes at 0x7B8770 */
 #define g_md2BriefRenderInit     GAME_VAR(uint8_t, 0x007B8760)  /* bit 0: the last render time is set */
 #define g_md2BriefLastRender     GAME_VAR(DWORD, 0x007B8764)
-#define g_md2Scroller            (*(CTextScroller *)0x00A161C8) /* the scrolling text of dialog 1 (its own scroller) */
 #define g_md2MapFormat          ((MsvcString *)0x007B8770)    /* the four map file formats, filled by the original's static init */
 #define g_md2BriefingImages      ((const int *)0x005FF09C)    /* [5 * (campaign - 0x11) + mission] */
 
@@ -102,10 +102,10 @@ CStateMD2Briefing::CStateMD2Briefing(int param)
         SetTexts(m_campaign, m_mission);
     } else {
         /* a briefing without a Mission CD 2 campaign: the texts come from the game settings */
-        g_briefingText.Assign(::game::CGameSettings::Current()->m_briefingText);
-        g_briefingPictureText.Assign(::game::CGameSettings::Current()->m_tipsText);
-        g_briefingTitle.Assign(::game::CGameSettings::Current()->m_title);
-        g_briefingSubtitle.Assign(::game::CGameSettings::Current()->m_subtitle);
+        ::game::states::campaigns::CStateBriefing::BodyText().Assign(::game::CGameSettings::Current()->m_briefingText);
+        ::game::states::campaigns::CStateBriefing::PictureText().Assign(::game::CGameSettings::Current()->m_tipsText);
+        ::game::states::campaigns::CStateBriefing::TitleText().Assign(::game::CGameSettings::Current()->m_title);
+        ::game::states::campaigns::CStateBriefing::SubtitleText().Assign(::game::CGameSettings::Current()->m_subtitle);
     }
     Open();
     engine::IGfxEngine::Current()->SetCursorShape(true, 0);
@@ -137,10 +137,10 @@ void CC_CDECL CStateMD2Briefing::SetTexts(int campaign, int mission)
     const int k = campaign - MD2B_CAMPAIGN_FIRST;
     resources::CTextManager *texts = resources::CTextManager::Current();
     /* the four fields: subtitle (0x7B43FC), text (0x7B43EC), picture text (0x7B440C), title (0x7B43DC) */
-    g_briefingSubtitle.Assign(texts->GetText(kMd2TextBase[k][0][mission]));
-    g_briefingText.Assign(texts->GetText(kMd2TextBase[k][1][mission]));
-    g_briefingPictureText.Assign(texts->GetText(kMd2TextBase[k][2][mission]));
-    g_briefingTitle.Assign(texts->GetText(kMd2TextBase[k][3][mission]));
+    ::game::states::campaigns::CStateBriefing::SubtitleText().Assign(texts->GetText(kMd2TextBase[k][0][mission]));
+    ::game::states::campaigns::CStateBriefing::BodyText().Assign(texts->GetText(kMd2TextBase[k][1][mission]));
+    ::game::states::campaigns::CStateBriefing::PictureText().Assign(texts->GetText(kMd2TextBase[k][2][mission]));
+    ::game::states::campaigns::CStateBriefing::TitleText().Assign(texts->GetText(kMd2TextBase[k][3][mission]));
 }
 
 /* 0x4D71F0 is above; the procedure's open handler is 0x543CA0 (InitDialog): the label, the title, the subtitle and the mission
@@ -148,12 +148,12 @@ void CC_CDECL CStateMD2Briefing::SetTexts(int campaign, int mission)
 void CC_CDECL CStateMD2Briefing::InitDialog()
 {
     engine::IGuiEngine::Current()->SetControlVisibility(MD2B_DLG, MD2B_CTRL_HIDDEN, false);
-    g_md2Scroller.SetText(g_briefingText.CStr());
+    CStateMD2Briefing::Scroller().SetText(::game::states::campaigns::CStateBriefing::BodyText().CStr());
     if (resources::CTextManager::Current() == nullptr)
         return;
     engine::IGuiEngine::Current()->SetText(MD2B_DLG, MD2B_TEXT_CTRL_LABEL, resources::CTextManager::Current()->GetText(MD2B_LABEL_TEXT_ID));
-    engine::IGuiEngine::Current()->SetText(MD2B_DLG, MD2B_TEXT_CTRL_TITLE, g_briefingTitle.CStr());
-    engine::IGuiEngine::Current()->SetText(MD2B_DLG, MD2B_TEXT_CTRL_SUBTITLE, g_briefingSubtitle.CStr());
+    engine::IGuiEngine::Current()->SetText(MD2B_DLG, MD2B_TEXT_CTRL_TITLE, ::game::states::campaigns::CStateBriefing::TitleText().CStr());
+    engine::IGuiEngine::Current()->SetText(MD2B_DLG, MD2B_TEXT_CTRL_SUBTITLE, ::game::states::campaigns::CStateBriefing::SubtitleText().CStr());
     engine::IGuiEngine::Current()->SetControlVisibility(MD2B_DLG, MD2B_CTRL_IMAGE, false);
     engine::IGuiEngine::Current()->SetControlVisibility(MD2B_DLG, MD2B_CTRL_IMAGE_HIDDEN, false);
     int image = g_md2BriefingImages[MD2B_CAMPAIGN_MISSIONS * (g_briefingCampaign - MD2B_CAMPAIGN_FIRST) + g_briefingMission];
@@ -183,7 +183,7 @@ static const char *Md2MapFormat(int campaign)
 static void StartMissionMap2(int campaign, int mission)
 {
     resources::CGfxManager::Current()->DisableGfxFile(1);
-    if (!FUN_004d0670()) {
+    if (!::game::states::campaigns::CStateBriefing::CopyGfx35To1()) {
         engine::IGuiEngine::Current()->CloseDialog(MD2B_DLG);
         ::addons::CMissionCD2::Current()->ShowMainScreen(DLG_ERROR, (int)(uintptr_t)MainScreenErrorDialogProc);
         CGameStateHandler::PushState(STATE_MESSAGE, 0x95E);
@@ -199,7 +199,7 @@ static void StartMissionMap2(int campaign, int mission)
     MsvcString file;
     file.InitEmpty();
     bool loaded = false;
-    if (g_pFileSystem->FindFile(&file, path, MD2B_FILE_FLAGS)) {
+    if (::io::CFileSystem::Current()->FindFile(&file, path, MD2B_FILE_FLAGS)) {
         MsvcString arg; /* by value: the callee destroys it */
         MSVCP60_CopyCtor(&arg, &file);
         loaded = ::game::CGameSettings::Current()->LoadMap(arg, 1, 0, 0, 1, 0, g_localAILevel, campaign, 0, 0);
@@ -281,9 +281,9 @@ bool CC_CDECL CStateMD2Briefing::DialogProc(int event, int ctrl, int param)
     case GUI_EVENT_WHEEL: {
         short delta = (short)((unsigned)ctrl >> 16);
         if (delta > 0)
-            g_md2Scroller.Up();
+            CStateMD2Briefing::Scroller().Up();
         else if (delta < 0)
-            g_md2Scroller.Down();
+            CStateMD2Briefing::Scroller().Down();
         break;
     }
     case GUI_EVENT_CLICK:
@@ -297,15 +297,15 @@ bool CC_CDECL CStateMD2Briefing::DialogProc(int event, int ctrl, int param)
             S4R_SendCommand(MD2B_CMD_OK);
             break;
         case MD2B_CTRL_SCROLL_UP:
-            g_md2Scroller.Up();
+            CStateMD2Briefing::Scroller().Up();
             break;
         case MD2B_CTRL_SCROLL_DOWN:
-            g_md2Scroller.Down();
+            CStateMD2Briefing::Scroller().Down();
             break;
         case MD2B_CTRL_PICTURE_CHECK: { /* the picture text and the picture of the check box */
             bool on = (ctrl >> 16) & 1;
             if (on) {
-                engine::IGuiEngine::Current()->SetText(MD2B_DLG, MD2B_TEXT_CTRL_PICTURE, g_briefingPictureText.CStr());
+                engine::IGuiEngine::Current()->SetText(MD2B_DLG, MD2B_TEXT_CTRL_PICTURE, ::game::states::campaigns::CStateBriefing::PictureText().CStr());
                 engine::IGuiEngine::Current()->SetControlVisibility(MD2B_DLG, MD2B_CTRL_IMAGE, true);
             } else {
                 engine::IGuiEngine::Current()->SetText(MD2B_DLG, MD2B_TEXT_CTRL_PICTURE, g_emptyText);

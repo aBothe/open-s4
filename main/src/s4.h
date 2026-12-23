@@ -186,14 +186,10 @@ struct MsvcTm { int sec, min, hour, mday, mon, year, wday, yday, isdst; };
 #define g_cfgScrollStep         GAME_VAR(int, 0x007B8D78)
 
 /* Objects reached through global pointers */
-#define g_pFileSystem           GAME_VAR(io::CFileSystem *, 0x0065380C) /* -> object at 0x7B89B0 */
 #define g_pDisplayInfo          GAME_VAR(void *, 0x00653B1C)  /* -> object at 0x7B89EC */
 #define g_pObj_65D6D0           GAME_VAR(void *, 0x0065D6D0)
 
-#define g_stateList             ((game::StateList *)0x007B93C8) /* std::list<GameState>, game/StateList.hpp */
-#define g_stateListHead         GAME_VAR(StateNode *, 0x007B93CC)
 #define g_stateCount            GAME_VAR(int, 0x007B93D0)
-#define g_pCurrentState         GAME_VAR(CGameState *, 0x007B93D4)
 #define g_lastMouseTick         GAME_VAR(DWORD, 0x007B93D8)
 #define g_stateListChanged      GAME_VAR(char, 0x007B93DC)
 #define g_quitRequested         GAME_VAR(char, 0x007B93DD)

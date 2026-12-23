@@ -83,7 +83,30 @@ bool CAIDarkTribe::Slot4(uint32_t kind) const
     return (diff & ~3) > 0;
 }
 
-/* 0x500C20 (stdcall with the object; ret 4). See the header. 0x500EA0 (the erase of one entry of `cells`), 0x5011E0 and the
+/* 0x500EA0 (thiscall on `cells`, one stack argument: the index; ret 4): removes the cell at index. When it is not the last
+ * cell, the last cell moves into its place and its cellSlots entry becomes index + 1; the removed cell's entry is cleared and
+ * the end drops by one entry. An index past the end does nothing. The callers read no eax. */
+void CAIDarkTribe::EraseCell(uint32_t index)
+{
+    if (cells.first == nullptr)
+        return;
+    const uint32_t count = cells.Size();
+    if (index >= count)
+        return;
+
+    const uint32_t removed = cells.first[index];
+    const int32_t removedKey = ((static_cast<int32_t>(removed) >> 16) << 6) + static_cast<int32_t>(removed & 0xFFFFu);
+    cellSlots[removedKey] = 0;
+    if (index < count - 1) {
+        const uint32_t moved = cells.first[count - 1];
+        cells.first[index] = moved;
+        const int32_t movedKey = ((static_cast<int32_t>(moved) >> 16) << 6) + static_cast<int32_t>(moved & 0xFFFFu);
+        cellSlots[movedKey] = static_cast<uint16_t>(index + 1);
+    }
+    cells.last = cells.first + (count - 1);
+}
+
+/* 0x500C20 (stdcall with the object; ret 4). See the header. 0x5011E0 and the
  * virtual calls stay original. */
 uint32_t CAIDarkTribe::FindBuildCell()
 {
@@ -1247,6 +1270,11 @@ void CC_THISCALL S4R_CAIDarkTribe_AppendRecord_500180(void *self, const uint64_t
 void CC_STDCALL S4R_CAIDarkTribe_RemoveRecord_500260(void *self, int32_t index) { Tribe(self)->RemoveRecord(index); }
 void CC_STDCALL S4R_CAIDarkTribe_RemoveIndex_500360(void *self, int32_t index) { Tribe(self)->RemoveIndex(index); }
 int32_t CC_STDCALL S4R_CAIDarkTribe_IndexOfVectorValue_500560(void *self, uint32_t value) { return Tribe(self)->IndexOfVectorValue(value); }
+/* 0x500EA0: the ecx is &cells (+0x2074), so the thunk maps it back to the owner before the member runs */
+void CC_THISCALL S4R_CAIDarkTribe_EraseCell_500EA0(void *cellsVector, uint32_t index)
+{
+    Tribe(reinterpret_cast<uint8_t *>(cellsVector) - offsetof(game::ai::darktribe::CAIDarkTribe, cells))->EraseCell(index);
+}
 
 /* 0x500C20: thunk to CAIDarkTribe::FindBuildCell (stdcall with the object, ret 4) */
 uint32_t CC_STDCALL S4R_CAIDarkTribe_FindBuildCell(void *self)

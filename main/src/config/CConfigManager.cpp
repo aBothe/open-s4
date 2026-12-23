@@ -151,7 +151,7 @@ void CC_CDECL S4R_LoadConfigFiles()
     path.ptr       = NULL;
     path.len       = 0;
     path.res       = 0;
-    bool found = g_pFileSystem->FindFile(&path, "Config\\MiscData1.cfg", 0x100002);
+    bool found = ::io::CFileSystem::Current()->FindFile(&path, "Config\\MiscData1.cfg", 0x100002);
     if (found)
         CConfigManager::Current()->LoadFile(path.ptr ? path.ptr : MsvcString_Nullstr, "MISCDATA1");
     path.Free();

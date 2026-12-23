@@ -250,9 +250,9 @@ bool CGameHost::Poll()
             loginStamp = Now();
             if (loginRetries > static_cast<uint32_t>(GAME_VAR(int32_t, 0x00A31BD0) / 1000)) {
                 GameState state = {reinterpret_cast<GameStateFactory>(0x004DC020), 0x968};
-                g_stateList->Insert(g_stateListHead, &state);
+                ::game::StateList::Instance().Insert(::game::StateList::Head(), &state);
                 GameState next = {reinterpret_cast<GameStateFactory>(0x004D4A40), 0};
-                g_stateList->Insert(g_stateListHead, &next);
+                ::game::StateList::Instance().Insert(::game::StateList::Head(), &next);
                 g_stateListChanged = 1;
             }
         }

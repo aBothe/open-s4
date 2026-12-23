@@ -62,7 +62,6 @@ using game::simulation::CObjectList;
 /* settler flag bits (ObjectBase::field14) */
 
 /* original functions still called (their stack cleanup as in the disassembly) */
-#define ORIG_49A8D0(s, id) ((void (CC_THISCALL *)(void *, int))0x0049A8D0)(s, id)               /* ret 4: the eco sector, a settler id (not named) */
 #define ORIG_453C50(s, f, a, b) ((void (CC_THISCALL *)(void *, int, int, int))0x00453C50)(s, f, a, b) /* ret 0xC: the settler; flag, a, b (not named) */
 
 namespace game {
@@ -256,8 +255,8 @@ void CCarrierRole::CarryOrRelease(game::simulation::ObjectBase *settler, int a, 
     int cell = settler->pos.Y() * width + settler->pos.X();
     uint16_t tile = game::map::Landscape::Get().TileIds()[cell];
     uint16_t eco = game::map::TileRecord::At(tile).EcoSector();
-    void *sector = game::ecosector::CEcoSectorManager::Instance().slots[eco];
-    ORIG_49A8D0(sector, (int)settler->id);
+    game::ecosector::CEcoSector *sector = static_cast<game::ecosector::CEcoSector *>(game::ecosector::CEcoSectorManager::Instance().slots[eco]);
+    sector->LeaveSlot(settler->id);
     byte2D = 0;
     ORIG_453C50(settler, (int)flag, a, b);
 }

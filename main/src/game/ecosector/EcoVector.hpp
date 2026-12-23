@@ -24,6 +24,15 @@ struct EcoVector {
         return static_cast<int32_t>(end - begin) / 48;
     }
 
+    /* 0x4FC190 (thiscall, no arguments; ret 0): the element count of a vector of 8-byte items. 0 when begin is null (the original
+       returns 0 then); otherwise (end - begin) as a signed dword shifted right by 3. */
+    int32_t Count8() const
+    {
+        if (begin == 0)
+            return 0;
+        return static_cast<int32_t>(end - begin) >> 3;
+    }
+
     /* 0x423B60 (thiscall, three stack arguments: pos, count, the address of the byte to insert; ret 0xC): vector<byte>::insert(pos, count,
        value). Elements are one byte. The storage is grown as size + max(size, count), the new block comes from game_new and the old one
        goes to game_delete. The eax left at the ret is not reproduced: no caller reads it. */
@@ -40,6 +49,7 @@ static_assert(sizeof(EcoVector) == 0x10, "EcoVector is 0x10 bytes");
 } /* namespace game::ecosector */
 
 int32_t CC_THISCALL S4R_EcoVector_Count48(const game::ecosector::EcoVector *self); /* 0x476FA0 */
+int32_t CC_THISCALL S4R_EcoVector_Count8(const game::ecosector::EcoVector *self); /* 0x4FC190 */
 void CC_THISCALL S4R_EcoVector_InsertBytes(game::ecosector::EcoVector *self, uint32_t pos, uint32_t count, const void *value); /* 0x423B60 (ret 0xC) */
 void CC_THISCALL S4R_EcoVector_DestroyQueueRecords(game::ecosector::EcoVector *self); /* 0x476D10 (ret 0) */
 

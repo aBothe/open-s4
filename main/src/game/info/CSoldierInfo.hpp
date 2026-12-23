@@ -2,7 +2,7 @@
    Slot 0 of the vtable is the shared Reset (CInfoRecord, 0x4A95A0); slot 1 is the size function 0x004A8FC0,
    rebuilt in CSoldierInfo.cpp as S4R_CSoldierInfo_GetSize. The constructor 0x004A8FA0 is rebuilt as CSoldierInfo::Construct and hooked;
    the CRT's static initializer calls it through the thunk 0x004A8F90. Fields: the constructor clears +0x04 and stores the vtable at +0x00; the other fields are not decoded yet.
-   Readers (Ghidra XrefsAll, the object address): 2 data references (FUN_004b0320); the constructor store at 0x004A8FAA.
+   Readers (Ghidra XrefsAll, the object address): 2 data references (CInputProcessor::DispatchSelectedKind); the constructor store at 0x004A8FAA.
    The original's other data is not decoded; the object is a fixed-address global, read through Instance(). */
 #ifndef S4R_CSOLDIERINFO_HPP
 #define S4R_CSOLDIERINFO_HPP

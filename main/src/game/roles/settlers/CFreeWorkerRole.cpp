@@ -753,6 +753,13 @@ CC_THISCALL uint8_t S4R_CFreeWorkerRole_Release(game::roles::settlers::CFreeWork
     return result;
 }
 
+/* 0x44A190 (cdecl, the text and the settler; ret 0) */
+void CC_CDECL S4R_CFreeWorkerRole_LogNotRegistered(const char *text, game::simulation::ObjectBase *settler)
+{
+    game::roles::settlers::LogNotRegistered(text, settler);
+    S4R_NO_TAIL_JUMP();
+}
+
 CC_THISCALL void S4R_CFreeWorkerRole_StateSwitch(game::roles::settlers::CFreeWorkerRole *self, game::simulation::ObjectBase *settler)
 {
     self->StateSwitch(settler);

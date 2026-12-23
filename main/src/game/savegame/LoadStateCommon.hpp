@@ -39,7 +39,6 @@
 #define LOAD_ROWS       18
 
 #define game_operator_plus_sc     ((msvc6::MsvcString * (CC_CDECL *)(msvc6::MsvcString *, const msvc6::MsvcString *, const char *))0x005B0118) /* string + "text" */
-#define g_briefingSubtitle        (*(msvc6::MsvcString *)0x007B43FC) /* control 0x815 of the briefing, CStateLocalType.cpp */
 
 /* MSVCRT, through the game's IAT */
 #define crt_findfirst   ((intptr_t (CC_CDECL *)(const char *, msvc6::MsvcFindData *))IAT_PTR(0x005C1724))

@@ -216,7 +216,7 @@ static bool StartNetGame(void)
         S4R_Trace("GameHost: Unrecoverable network error while starting network for multiplayer webgame!");
         CGameStateHandler::PushState(STATE_MESSAGE, 0x962);
         GameState back = {STATE_MAIN_MENU, 0};
-        g_stateList->PushBack(&back);
+        ::game::StateList::Instance().PushBack(&back);
         g_stateListChanged = 1;
     } else {
         uint8_t isHost = *((uint8_t *)net + 4);
@@ -287,14 +287,14 @@ CStateMainMenu::CStateMainMenu(int param)
         S4R_Trace("MainMenu: Unknown Command!!");
     } else if (p != 0) {
         GameState next = {kSubMenu[p], 0};
-        g_stateList->PushBack(&next);
+        ::game::StateList::Instance().PushBack(&next);
         g_stateListChanged = 1;
     }
 
     /* menu music: a random "Snd\Romans*.mp3" */
     MsvcString music;
     music.InitEmpty();
-    if (g_pFileSystem->FindFile(&music, "Snd\\Romans*.mp3", 0x20001))
+    if (::io::CFileSystem::Current()->FindFile(&music, "Snd\\Romans*.mp3", 0x20001))
         resources::CSoundManager::Current()->PlayMusic(5, 4, music.CStr());
     else
         resources::CSoundManager::Current()->StopMusic();

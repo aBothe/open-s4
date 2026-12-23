@@ -12,7 +12,7 @@ namespace game::script {
 
 /* 0x47ef90: the file name after the last path separator. NULL when the path is empty or ends with a separator. The
  * separator at index 0 is not removed (as the original: the whole path is returned then). */
-static const char *ScriptBaseName(const char *path)
+const char *CGameScriptManager::ScriptBaseName(const char *path)
 {
     if (!path)
         return NULL;
@@ -146,4 +146,10 @@ void CC_THISCALL S4R_CGameScriptManager_LoadScript(game::script::CGameScriptMana
                                                   const char *file, int flag)
 {
     self->LoadScript(text, len, file, (flag & 0xFF) != 0);
+}
+
+/* 0x47EF90 (cdecl, one argument; ret 0): the thunk of ScriptBaseName */
+const char *CC_CDECL S4R_CGameScriptManager_ScriptBaseName(const char *path)
+{
+    return game::script::CGameScriptManager::ScriptBaseName(path);
 }

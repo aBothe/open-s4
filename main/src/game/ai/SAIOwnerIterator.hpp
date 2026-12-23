@@ -2,15 +2,13 @@
    dwords (cur at +0, next at +4). Begin (0x514FC0: cur = 0, next = the bucket owner + 0x5C + 0x68 + index * 4, called with
    the base owner + 0x5C and the bucket index, ret 8) is rebuilt (SAIOwnerIterator.cpp). Next (0x514FE0: walks next while the
    node's +0xC is not above 0, stores the node as cur and its +0x24 as next, returns 1; at the end cur and next are 0 and it
-   returns 0, ret 0) stays the original's call. Namespace game::ai. */
+   returns 0, ret 0) is msvc6::MsvcNodeCursor::SeekNonEmpty. Namespace game::ai. */
 #ifndef S4R_SAIOWNERITERATOR_HPP
 #define S4R_SAIOWNERITERATOR_HPP
 
 #include "msvc6.h"
 #include "game/ai/taskforce/CAITaskForce.hpp"
-
-/* the original's Next (thiscall: the iterator in ecx; ret 0) */
-#define FUN_00514FE0_IterNext  ((uint8_t (CC_THISCALL *)(void *))0x00514FE0)
+#include "msvc6/MsvcNodeCursor.hpp"
 
 namespace game::ai {
 struct SAIOwnerIterator {
@@ -23,7 +21,8 @@ struct SAIOwnerIterator {
     /* the next node with a positive active count; false at the end */
     bool Next()
     {
-        return FUN_00514FE0_IterNext(this) != 0;
+        /* the same two-dword cursor as msvc6::MsvcNodeCursor */
+        return reinterpret_cast<msvc6::MsvcNodeCursor *>(this)->SeekNonEmpty();
     }
 };
 }

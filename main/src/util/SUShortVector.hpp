@@ -22,5 +22,7 @@ uint16_t *CC_THISCALL S4R_SUShortVector_CopyDown(util::SUShortVector *self, uint
 void CC_THISCALL S4R_SUShortVector_DestroyRange(util::SUShortVector *self, uint16_t *first, uint16_t *last);
 /* 0x442240 (thiscall, pos and the value's address as stack arguments; ret 8; eax is the new element's position): the insert of one word */
 uint16_t *CC_THISCALL S4R_SUShortVector_Insert(util::SUShortVector *self, uint16_t *pos, const uint16_t *value);
+/* 0x442810 (cdecl, two stack arguments: dest and src; plain ret; eax is dest): copies one word from src to dest unless dest is null */
+uint16_t *CC_CDECL S4R_SUShortVector_CopyWord(uint16_t *dest, const uint16_t *src);
 
 #endif
