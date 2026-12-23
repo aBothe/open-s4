@@ -106,7 +106,7 @@ Generated from `tools\rtti.py` (the binary's RTTI names) and the source tree: "d
 | CDeliverPileRole | 5C3958 | covered (declared, hooked) | game/roles/piles/CDeliverPileRole.hpp | 8 |
 | CDestructor | 5D6AE0 | not declared |  | 0 |
 | CDiggerRole | 5C6BBC | covered (declared, hooked) | game/roles/settlers/CDiggerRole.hpp | 14 |
-| CDonkeyRole | 5C6D18 | covered (declared, hooked) | game/roles/settlers/CDonkeyRole.hpp | 33 |
+| CDonkeyRole | 5C6D18 | covered (declared, hooked) | game/roles/settlers/CDonkeyRole.hpp | 35 |
 | CDoorRole | 5C6EA4 | covered (declared, hooked) | game/roles/settlers/CDoorRole.hpp | 16 |
 | CEcoManager | 5F5264 | covered (declared, hooked) | game/ecosector/CEcoManager.hpp | 93 |
 | CEconomyGameInfo | 5D7498 | covered (declared, hooked) | game/info/CEconomyGameInfo.hpp | 2 |
@@ -149,7 +149,7 @@ Generated from `tools\rtti.py` (the binary's RTTI names) and the source tree: "d
 | CGuiEventHandler | 602040 | covered (declared, hooked) | CGuiEventHandler.hpp | 9 |
 | CHive | 5C27C4 | covered (declared, hooked) | game/objects/CHive.hpp | 7 |
 | CHJBMgr | 5C7580 | covered (declared, hooked) | game/CHJBMgr.hpp | 8 |
-| CHJBRole | 5C7674 | covered (declared, hooked) | game/roles/CHJBRole.hpp | 8 |
+| CHJBRole | 5C7674 | covered (declared, hooked) | game/roles/CHJBRole.hpp | 10 |
 | CHouseWorkerRole | 5C7890 | covered (declared, hooked) | game/roles/settlers/CHouseWorkerRole.hpp | 12 |
 | CHunterRole | 5C79F8 | covered (declared, hooked) | game/roles/settlers/CHunterRole.hpp | 15 |
 | CInfoExchangeEx | 5D7378 | covered (declared, hooked) | game/info/CInfoExchangeEx.hpp | 2 |
@@ -170,7 +170,7 @@ Generated from `tools\rtti.py` (the binary's RTTI names) and the source tree: "d
 | CMayaCatapult | 5CA04C | covered (declared, hooked) | game/objects/CMayaCatapult.hpp | 6 |
 | CMayaWarShip | 5CB52C | covered (declared, hooked) | game/objects/CMayaWarShip.hpp | 4 |
 | CMilitaryBuildingInfo | 5D73C0 | covered (declared, hooked) | game/info/CMilitaryBuildingInfo.hpp | 2 |
-| CMilitaryBuildingRole | 5C4B9C | covered (declared, hooked) | game/roles/buildings/CMilitaryBuildingRole.hpp | 40 |
+| CMilitaryBuildingRole | 5C4B9C | covered (declared, hooked) | game/roles/buildings/CMilitaryBuildingRole.hpp | 44 |
 | CMineRole | 5C5C98 | covered (declared, hooked) | game/roles/buildings/CMineRole.hpp | 18 |
 | CMissionCD | 5DC270 | covered (declared, hooked) | addons/CMissionCD.hpp | 4 |
 | CMissionCD2 | 5DC2A8 | covered (declared, hooked) | addons/CMissionCD2.hpp | 3 |
@@ -279,11 +279,11 @@ Generated from `tools\rtti.py` (the binary's RTTI names) and the source tree: "d
 | CTaskForceWarShips | 5F76D4 | covered (declared, hooked) | game/ai/taskforce/CTaskForceWarShips.hpp | 1 |
 | CTextMsgHandler | 5F4F04 | covered (declared, hooked) | game/CTextMsgHandler.hpp | 12 |
 | CThiefRole | 5C98C0 | covered (declared, hooked) | game/roles/settlers/CThiefRole.hpp | 18 |
-| CTiling | 5F9210 | covered (declared, hooked) | game/map/CTiling.hpp | 77 |
+| CTiling | 5F9210 | covered (declared, hooked) | game/map/CTiling.hpp | 80 |
 | CTowerSoldier | 5C9A1C | covered (declared, hooked) | game/roles/settlers/CTowerSoldier.hpp | 18 |
 | CTrace | 5F4FE0 | covered (declared, hooked) | util/CTrace.hpp | 6 |
 | CTradePileRole | 5C4098 | covered (declared, hooked) | game/roles/piles/CTradePileRole.hpp | 25 |
-| CTradingBuildingRole | 5C639C | covered (declared, hooked) | game/roles/buildings/CTradingBuildingRole.hpp | 44 |
+| CTradingBuildingRole | 5C639C | covered (declared, hooked) | game/roles/buildings/CTradingBuildingRole.hpp | 48 |
 | CTransportpriorityInfo | 5D7480 | covered (declared, hooked) | game/info/CTransportpriorityInfo.hpp | 2 |
 | CTransportShip | 5CA698 | covered (declared, hooked) | game/objects/CTransportShip.hpp | 21 |
 | CTree | 5C2E44 | covered (declared, hooked) | game/objects/CTree.hpp | 10 |

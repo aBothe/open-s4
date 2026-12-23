@@ -14,19 +14,39 @@
 #include "game/CPlayerManager.hpp"
 #include "game/ai/AIMapCells.hpp"
 #include "game/map/Landscape.hpp"
+#include "game/map/HexDistance.hpp"
+#include "game/astar/RangeTally.hpp"
+#include "game/AlertSlots.hpp"
 #include "game/simulation/CLogic.hpp"
 #include "msvc6_stream.h"
 
-/* the logic's sender (CLogic +0x24) gets its slot 4 with (0x4C, 0, x, y, 0, 0, 0), the settler's position unpacked (x the low
-   word, y the high word, signed). Returns eax. */
+/* the logic's sender (CLogic +0x24) gets its slot 4 with (code, 0, x, y, 0, 0, 0); returns eax. The sender is read from the
+   logic at each call, as the originals do. */
+static uint32_t SendToLogic(uint32_t code, uint32_t x, uint32_t y)
+{
+    void *sender = *reinterpret_cast<void **>(reinterpret_cast<uint8_t *>(game::simulation::CLogic::Current()) + 0x24);
+    return ((uint32_t (CC_THISCALL *)(void *, uint32_t, uint32_t, uint32_t, uint32_t, uint32_t, uint32_t, uint32_t))VFUNC(sender, 4))(
+        sender, code, 0u, x, y, 0u, 0u, 0u);
+}
+
+/* the random step of the clock object at 0xA32A04: the counter at +0x50 goes up, the seed at +0x4C becomes
+   seed * 0x6C078965 + 1. Returns the new seed. */
+static uint32_t StepSeed()
+{
+    uint8_t *clock = reinterpret_cast<uint8_t *>(GAME_VAR(void *, 0x00A32A04));
+    *reinterpret_cast<uint32_t *>(clock + 0x50) += 1u;
+    uint32_t &seed = *reinterpret_cast<uint32_t *>(clock + 0x4C);
+    seed = seed * 0x6C078965u + 1u;
+    return seed;
+}
+
+/* the position of the settler (packed: x low word, y high word) sent with code 0x4C to the logic's sender; returns eax */
 static uint32_t SendHjbPosition(game::simulation::ObjectBase *settler)
 {
     const uint32_t pos = *reinterpret_cast<const uint32_t *>(&settler->pos);
     const uint32_t x = pos & 0xFFFFu;
     const int32_t y = static_cast<int32_t>(pos) >> 16;
-    void *sender = *reinterpret_cast<void **>(reinterpret_cast<uint8_t *>(game::simulation::CLogic::Current()) + 0x24);
-    return ((uint32_t (CC_THISCALL *)(void *, uint32_t, uint32_t, uint32_t, int32_t, uint32_t, uint32_t, uint32_t))VFUNC(sender, 4))(
-        sender, 0x4Cu, 0u, x, y, 0u, 0u, 0u);
+    return SendToLogic(0x4Cu, x, static_cast<uint32_t>(y));
 }
 
 /* 0x45D250 (thiscall, one argument: the stream; ret 4): the squad leader's dump, not rebuilt here; the HJB dump calls it on its
@@ -65,12 +85,11 @@ void CHJBRole::Slot3(game::simulation::ObjectBase *settler)
       settler's slot 6 (AddHealth) gets 1.
    3. When the tick is past field7C and the cell word of the settler's cell minus the word of its team's cell is positive, the
       cell search (cdecl, 0x51D150, the settler's position, radius 13, the owner) finds a cell (found > 0): field7C moves on by
-      0x32 (or to tick + 10), the second base's slot 3 runs with (settler, the cell word at 0x681E08, 4), and 0x44EBD0 (thiscall,
-      the settler, fx, fy) gives the result.
-   4. Health below 8: the random seed at the clock +0x4C is stepped (seed * 0x6C078965 + 1, the clock's +0x50 counts up) and the
-      settler gets AddHealth(((seed >> 16) & 0x40) + 0x18). The sender sends the position, the settler is UnregisterAndHold, 0x44E940
-      (thiscall, the settler; int result) gives the position for SetPosAndRegister, the sender sends the position again, and the
-      second base's slot 4 (with the settler) is the result.
+      0x32 (or to tick + 10), the second base's slot 3 runs with (settler, the cell word at 0x681E08, 4), and SendAndSearch
+      (0x44EBD0, the settler, fx, fy) gives the result.
+   4. Health below 8: the random seed is stepped (StepSeed), and the settler gets AddHealth(((seed >> 16) & 0x40) + 0x18). The
+      sender sends the position, the settler is UnregisterAndHold, ChoosePosition (0x44E940) gives the position for
+      SetPosAndRegister, the sender sends the position again, and the second base's slot 4 (with the settler) is the result.
    5. Health 8 or more: the flags & 0xC00000 call 0x45B860 (thiscall, the settler); otherwise 0x47B780 (thiscall on the second base,
       the settler, the dword that the global at 0xA326C0 points to, 0x10). Then, when the second base's mode byte (this + 0x38) is
       0 and field70 is positive, field70 is the result; else the settler's position is stored in field70 and returned.
@@ -116,22 +135,18 @@ uint32_t CHJBRole::Slot7(game::simulation::ObjectBase *settler)
                 const uint16_t cellWord = GAME_VAR(uint16_t *, 0x00681E08)[index];
                 ((void (CC_THISCALL *)(void *, game::simulation::ObjectBase *, uint32_t, uint32_t))VFUNC(sub, 3))(
                     sub, settler, cellWord, 4u);
-                return ((uint32_t (CC_THISCALL *)(void *, game::simulation::ObjectBase *, int32_t, int32_t))0x0044EBD0)(
-                    this, settler, fx, fy);
+                return SendAndSearch(settler, fx, fy);
             }
         }
     }
 
     if (settler->health < 8) {
-        uint8_t *clock = reinterpret_cast<uint8_t *>(GAME_VAR(void *, 0x00A32A04));
-        *reinterpret_cast<uint32_t *>(clock + 0x50) += 1u;
-        uint32_t &seed = *reinterpret_cast<uint32_t *>(clock + 0x4C);
-        seed = seed * 0x6C078965u + 1u;
+        const uint32_t seed = StepSeed();
         const uint32_t amount = ((seed >> 16) & 0x40u) + 0x18u;
         ((void (CC_THISCALL *)(void *, uint32_t))VFUNC(settler, 6))(settler, amount);
         SendHjbPosition(settler);
         ((void (CC_THISCALL *)(void *))VFUNC(settler, 14))(settler);
-        const int32_t r = ((int32_t (CC_THISCALL *)(void *, game::simulation::ObjectBase *))0x0044E940)(this, settler);
+        const int32_t r = ChoosePosition(settler);
         ((void (CC_THISCALL *)(void *, int32_t))VFUNC(settler, 13))(settler, r);
         SendHjbPosition(settler);
         return ((uint32_t (CC_THISCALL *)(void *, game::simulation::ObjectBase *))VFUNC(sub, 4))(sub, settler);
@@ -153,7 +168,130 @@ uint32_t CHJBRole::Slot7(game::simulation::ObjectBase *settler)
     return pos;
 }
 
-/* 0x44E4A0 (thiscall, no arguments; ret; virtual slot 39): returns true. */
+/* 0x44E940 (thiscall, one argument: the settler; ret 4; int result). The object (ecx) is only saved and never used, so the member
+   is static. The steps, as the original:
+   - the settler's cell (x low word, y high word, the map width at 0x6829A8) gives its id: the low word of the 20-byte record at
+     0x9040FC that the cell word of 0x681DFC selects;
+   - for radius 32, 30, ... (the loop stops after radius 10, or early at radius 20 or less when a better score was found):
+     the seed is stepped (StepSeed); the candidate is (x + dx, y + dy) with dx = (r & 0xF) + radius, negated when bit 8 of
+     r = seed >> 16 is set, and dy = ((r >> 4) & 0xF) + radius, negated when bit 9 is set. 0x44EAC0 (stdcall, three arguments
+     (x, y, id), ret 0xC; not rebuilt, called by address) gives a packed position of a cell or -1;
+   - when it is above 0, RangeTally::Count and RangeTally::CountLinked (radius 15, the settler's player) are taken around the
+     candidate, and score = HexDistance(x - cx, y - cy) + out1[1] - 2 * out1[2] - out2[2] (out1 from Count, out2 from
+     CountLinked). A score above the best (initially -1000000, strictly greater wins) keeps the candidate;
+   - the result: when the best x is above 0, (best y << 16) + best x; else the settler's position. */
+int32_t CHJBRole::ChoosePosition(game::simulation::ObjectBase *settler)
+{
+    const uint32_t pos = *reinterpret_cast<const uint32_t *>(&settler->pos);
+    const int32_t x = static_cast<int32_t>(pos & 0xFFFFu);
+    const int32_t y = static_cast<int32_t>(pos) >> 16;
+    const int32_t cell = GAME_VAR(int32_t, 0x006829A8) * y + x;
+    const uint16_t *cells = GAME_VAR(uint16_t *, 0x00681DFC);
+    const uint32_t id = reinterpret_cast<const uint32_t *>(0x009040FCu)[5u * cells[cell]] & 0xFFFFu;
+
+    int32_t bestScore = -1000000; /* 0xFFF0BDC0 */
+    int32_t bestX = -1;
+    int32_t bestY = -1;
+    int32_t radius = 0x20;
+    do {
+        const uint32_t seed = StepSeed();
+        const uint32_t r = seed >> 16;
+        int32_t dx = static_cast<int32_t>(r & 0xFu) + radius;
+        if ((r & 0x100u) != 0)
+            dx = -dx;
+        int32_t dy = static_cast<int32_t>((r >> 4) & 0xFu) + radius;
+        if ((r & 0x200u) != 0)
+            dy = -dy;
+
+        const int32_t res = ((int32_t (CC_STDCALL *)(int32_t, int32_t, uint32_t))0x0044EAC0)(x + dx, y + dy, id);
+        if (res > 0) {
+            const int32_t candX = res & 0xFFFF;
+            const int32_t candY = res >> 16;
+            const int32_t owner = static_cast<int32_t>(settler->Player());
+            uint32_t out1[6];
+            uint32_t out2[4];
+            game::astar::RangeTally::Count(out1, candX, candY, 15, owner);
+            game::astar::RangeTally::CountLinked(out2, candX, candY, 15, owner);
+            const uint32_t dist = static_cast<uint32_t>(game::map::HexDistance(x - candX, y - candY));
+            const int32_t score = static_cast<int32_t>(dist + out1[1] - 2u * out1[2] - out2[2]);
+            if (score > bestScore) {
+                bestScore = score;
+                bestX = candX;
+                bestY = candY;
+                if (radius <= 0x14)
+                    break;
+            }
+        }
+        radius -= 2;
+    } while (radius > 8);
+
+    if (bestX > 0)
+        return static_cast<int32_t>((static_cast<uint32_t>(bestY) << 16) + static_cast<uint32_t>(bestX));
+    return static_cast<int32_t>(pos);
+}
+
+/* 0x44EBD0 (thiscall, three stack arguments: the settler, fx, fy; ret 0xC; returns eax). The object (ecx) is not used, so the
+   member is static. The steps, as the original:
+   1. The logic's sender gets slot 4 with (0x2A, fx, fy).
+   2. The spiral search 0x51E280 (thiscall; the context below; one stack argument: the out pointer of the found object), not
+      rebuilt, runs. When it returns a false low byte, its eax is the result.
+   3. Loop, at most six times: the seed is stepped; amount = ((seed >> 16) & 7) + 12. When the found object's owner is the
+      dword at 0x7D2080, AlertSlots::Add (0x7792F8, rebuilt) takes its position. Slot 8 of the found object runs with amount.
+      The sender gets slot 4 with (0x38, found x, found y); the sixth result is returned. Otherwise 0x51E280 runs again: a
+      false low byte returns its eax, a true one repeats the loop.
+   The EH frame of the original is not reproduced (it has none in its listing). */
+uint32_t CHJBRole::SendAndSearch(game::simulation::ObjectBase *settler, int32_t fx, int32_t fy)
+{
+    SendToLogic(0x2Au, static_cast<uint32_t>(fx), static_cast<uint32_t>(fy));
+
+    struct SpiralSearch {
+        uint32_t index;  /* +0 */
+        int32_t x;       /* +4 */
+        int32_t y;       /* +8 */
+        uint32_t count;  /* +0xC: the word at 0x66E5D6 */
+        int32_t foundX;  /* +0x10: out, the found position */
+        int32_t foundY;  /* +0x14: out */
+        uint32_t mask;   /* +0x18: the dword of 0x807724 at the settler's owner */
+        uint32_t limit;  /* +0x1C: 0xFC (meaning not known) */
+    };
+    static_assert(sizeof(SpiralSearch) == 0x20, "SpiralSearch");
+    using SearchFn = uint32_t (CC_THISCALL *)(SpiralSearch *, game::simulation::ObjectBase **);
+
+    const uint32_t owner = settler->Player();
+    SpiralSearch ctx{};
+    ctx.index = 0;
+    ctx.x = fx;
+    ctx.y = fy;
+    ctx.count = GAME_VAR(uint16_t, 0x0066E5D6);
+    ctx.mask = reinterpret_cast<const uint32_t *>(0x00807724u)[owner];
+    ctx.limit = 0xFCu;
+
+    game::simulation::ObjectBase *found = nullptr;
+    uint32_t result = reinterpret_cast<SearchFn>(0x0051E280u)(&ctx, &found);
+    if (static_cast<uint8_t>(result) == 0)
+        return result;
+
+    uint32_t visits = 0;
+    for (;;) {
+        const uint32_t seed = StepSeed();
+        const uint32_t amount = ((seed >> 16) & 7u) + 0xCu;
+        if (found->Player() == GAME_VAR(uint32_t, 0x007D2080)) {
+            const uint32_t foundPos = *reinterpret_cast<const uint32_t *>(&found->pos);
+            reinterpret_cast<game::AlertSlots *>(0x007792F8u)->Add(static_cast<int32_t>(foundPos & 0xFFFFu),
+                                                                    static_cast<int32_t>(foundPos) >> 16);
+        }
+        ((void (CC_THISCALL *)(void *, uint32_t))VFUNC(found, 8))(found, amount);
+        const uint32_t sent = SendToLogic(0x38u, static_cast<uint32_t>(ctx.foundX), static_cast<uint32_t>(ctx.foundY));
+        ++visits;
+        if (visits >= 6)
+            return sent;
+        result = reinterpret_cast<SearchFn>(0x0051E280u)(&ctx, &found);
+        if (static_cast<uint8_t>(result) == 0)
+            return result;
+    }
+}
+
+/* 0x44E4A0 (thiscall, no arguments, ret; virtual slot 39): returns true. */
 bool CHJBRole::Slot39()
 {
     return true;
@@ -216,6 +354,22 @@ int32_t CC_THISCALL S4R_CHJBRole_Slot6(CHJBRole *self)
 int32_t CC_THISCALL S4R_CHJBRole_Slot17(CHJBRole *self, int32_t amount)
 {
     const int32_t result = self->Slot17(amount);
+    S4R_NO_TAIL_JUMP();
+    return result;
+}
+
+int32_t CC_THISCALL S4R_CHJBRole_ChoosePosition(CHJBRole *self, game::simulation::ObjectBase *settler)
+{
+    (void)self;
+    const int32_t result = CHJBRole::ChoosePosition(settler);
+    S4R_NO_TAIL_JUMP();
+    return result;
+}
+
+uint32_t CC_THISCALL S4R_CHJBRole_SendAndSearch(CHJBRole *self, game::simulation::ObjectBase *settler, int32_t fx, int32_t fy)
+{
+    (void)self;
+    const uint32_t result = CHJBRole::SendAndSearch(settler, fx, fy);
     S4R_NO_TAIL_JUMP();
     return result;
 }

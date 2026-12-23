@@ -67,6 +67,15 @@ public:
        0x5C7718 at +0x30 (past the members declared here, as the original stores them), then tail-jumps to the soldier's
        destructor body 0x45B2D0 (called by address). */
     void DestructorBody();
+
+    /* 0x44E940 (thiscall, one argument: the settler; ret 4; int result). The object is saved by the original but never used, so
+       the member is static. The position for SetPosAndRegister (a packed cell, or the settler's position). The steps are in the .cpp. */
+    static int32_t ChoosePosition(game::simulation::ObjectBase *settler);
+
+    /* 0x44EBD0 (thiscall, three stack arguments: the settler, fx, fy; ret 0xC; returns eax). The object is not used, so the member
+       is static. Sends 0x2A to the logic's sender, runs the spiral search 0x51E280 and sends 0x38 with the found position. The
+       steps are in the .cpp. */
+    static uint32_t SendAndSearch(game::simulation::ObjectBase *settler, int32_t fx, int32_t fy);
 };
 
 static_assert(offsetof(CHJBRole, word12) == 0x12, "word12");
@@ -86,5 +95,7 @@ int32_t CC_THISCALL S4R_CHJBRole_Slot6(CHJBRole *self);
 int32_t CC_THISCALL S4R_CHJBRole_Slot17(CHJBRole *self, int32_t amount);
 CHJBRole *CC_THISCALL S4R_CHJBRole_ScalarDeleting(CHJBRole *self, unsigned flags); /* 0x44E4B0 */
 void CC_THISCALL S4R_CHJBRole_DestructorBody(CHJBRole *self); /* 0x44E4D0 */
+int32_t CC_THISCALL S4R_CHJBRole_ChoosePosition(CHJBRole *self, game::simulation::ObjectBase *settler); /* 0x44E940 */
+uint32_t CC_THISCALL S4R_CHJBRole_SendAndSearch(CHJBRole *self, game::simulation::ObjectBase *settler, int32_t fx, int32_t fy); /* 0x44EBD0 */
 
 #endif

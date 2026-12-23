@@ -13,7 +13,7 @@
  * Written from the assembly; the Ghidra output was used for the order of the calls. The VC6 tree code
  * the members use is rebuilt where it is verified in full: the iterator increments (0x4054A0, 0x4069A0),
  * the minimum (0x405F00), the subtree clears (0x405C50, 0x406360), the node factory (0x406920) and the range
- * erases (0x4053D0, 0x405740). The single-node erases (0x405850, 0x405F20) and the minimum of tree 2 (0x4068A0)
+ * erases (0x4053D0, 0x405740). The single-node erases (0x405850, 0x405F20)
  * stay original and are called through their addresses, so the nodes and the shared nil nodes keep their
  * layout exactly. Errors are thrown as the original does (CBBException, ThrowInfo 0x60C650); the
  * self-test of a file (0x406DE0) and the chunk reader / writer of the save file are still original.

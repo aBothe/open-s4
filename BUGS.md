@@ -208,5 +208,6 @@ Found while rebuilding. Unless noted, the rebuilt code **keeps** the behaviour s
 | 203 | `CTradingBuildingRole` shortfall count (0x43C510) | A pile id that does not name a pile leaves a null pointer whose vtable is read. | kept |
 | 204 | `CBuildingSiteRole` cell setup (0x42CEE0) | The owner ring search over the table at 0x66E6EC has no end: a footprint cell that is in no ring record runs past the table. | kept |
 | 205 | `CMilitaryBuildingRole` garrison search (0x433E70) | The id list is indexed up to the building type's limit byte (+0xDC), not the list's size; a limit above the size reads past the list. | kept |
+| 206 | `CTradingBuildingRole` dispatch test (0x43EA00) | With the donkey flag set, an id that names no donkey leaves a null pointer whose field at +0x64 is read. | kept |
 
 Where the rebuild itself differs from the original (not bugs of the game): [docs/rebuild-differences.md](docs/rebuild-differences.md).

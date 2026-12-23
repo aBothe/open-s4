@@ -7,7 +7,8 @@
  */
 
 /* CDonkeyRole.cpp - CDonkeyRole (CDonkeyRole.hpp), partial: 0x448050, 0x4480D0, 0x4480B0, 0x4480C0, 0x448580, 0x448670, 0x448820,
-   0x448590, 0x449050, 0x448A90 (QueueStep, slot 9) and 0x4485E0 (CheckTarget, slot 17). Also the helpers 0x449190 (ReturnTargetToPrev),
+   0x448590, 0x449050, 0x448A90 (QueueStep, slot 9) and 0x4485E0 (CheckTarget, slot 17). Also the helpers 0x448AC0 (CarriedCount),
+   0x448B90 (TakeCarried), 0x449190 (ReturnTargetToPrev),
    0x448640 (WakeTarget), 0x448EA0 (SetField38), 0x449800 (ResetSwapState), 0x448D50 (DropCargo) and 0x448F20 (CleanupJob), called
    directly by the rebuilt code (their raw calls are gone). Not rebuilt yet: the dump (0x4482F0, slot 1),
    the load constructor (0x448110), the logic step (0x448850, slot 10), the job step (0x4486A0, slot 7), the handler (0x449490,
@@ -380,18 +381,67 @@ void CDonkeyRole::ResetSwapState()
     field74 = 0;
 }
 
+namespace {
+
+/* the key of carry record k: +0x50 for record 0 (field50), +0x5C for record 1 (the same dword as entries[0].field08); the count
+   of record k is entries[k].first (+0x54 and +0x60) */
+uint32_t &CarryKey(game::roles::settlers::CDonkeyRole &role, int k)
+{
+    return (k == 0) ? role.field50 : role.entries[0].field08;
+}
+
+}
+
+/* 0x448AC0 (thiscall, one argument: the kind; ret 4; returns the count). See CDonkeyRole.hpp. */
+int CDonkeyRole::CarriedCount(int kind)
+{
+    uint32_t sum = 0;
+    for (int k = 0; k < 2; ++k) {
+        if (CarryKey(*this, k) == static_cast<uint32_t>(kind))
+            sum += entries[k].first;
+    }
+    return static_cast<int>(sum);
+}
+
+/* 0x448B90 (thiscall, two arguments: the kind, the amount; ret 8; returns the amount left, in eax). See CDonkeyRole.hpp. The
+   original reads the target's flags with no test, so a missing target faults at +0x14, as here. */
+int CDonkeyRole::TakeCarried(int kind, int amount)
+{
+    if (amount < 0)
+        return 0;
+    int left = amount;
+    for (int k = 0; k < 2; ++k) {
+        if (CarryKey(*this, k) != static_cast<uint32_t>(kind))
+            continue;
+        const int count = static_cast<int>(entries[k].first);
+        const int taken = (count < left) ? count : left;
+        const int rest = count - taken;
+        entries[k].first = static_cast<uint32_t>(rest);
+        if (rest == 0)
+            CarryKey(*this, k) = 0;
+        field6C += static_cast<uint32_t>(taken);
+        left -= taken;
+    }
+
+    game::simulation::ObjectBase *target = TargetSettler(targetId);
+    const uint32_t flags = static_cast<uint32_t>(target->flags);
+    if ((flags & 0x00000600u) != 0)
+        ((void (CC_THISCALL *)(void *, int))VFUNC(this, 33))(this, 1);
+    return left;
+}
+
 /* 0x448D50 (thiscall, one argument: the settler; ret 4). See CDonkeyRole.hpp. The kinds are counted with a signed loop; a batch is
    the count itself when it is not above eight (signed), else eight. The settler's position is read again for every batch, as the
    original does. The original leaves the settler in eax; not reproduced. */
 void CDonkeyRole::DropCargo(game::simulation::ObjectBase *settler)
 {
     for (int kind = 0; kind < 0x2B; ++kind) {
-        int remaining = ((int (CC_THISCALL *)(void *, int))0x00448AC0)(this, kind);
+        int remaining = CarriedCount(kind);
         while (remaining != 0) {
             const int batch = (remaining <= 8) ? remaining : 8;
             const game::map::MapPosition pos = settler->pos;
             game::simulation::CPileManager::Instance()->DepositNear(pos.X(), pos.Y(), kind, batch);
-            ((void (CC_THISCALL *)(void *, int, int))0x00448B90)(this, kind, batch);
+            TakeCarried(kind, batch);
             remaining -= batch;
         }
     }
@@ -1030,4 +1080,18 @@ void CC_THISCALL S4R_CDonkeyRole_CleanupJob(game::roles::settlers::CDonkeyRole *
 {
     self->CleanupJob();
     S4R_NO_TAIL_JUMP();
+}
+
+int CC_THISCALL S4R_CDonkeyRole_CarriedCount(game::roles::settlers::CDonkeyRole *self, int kind)
+{
+    const int result = self->CarriedCount(kind);
+    S4R_NO_TAIL_JUMP();   /* keeps the ret 4 of this function */
+    return result;
+}
+
+int CC_THISCALL S4R_CDonkeyRole_TakeCarried(game::roles::settlers::CDonkeyRole *self, int kind, int amount)
+{
+    const int result = self->TakeCarried(kind, amount);
+    S4R_NO_TAIL_JUMP();   /* keeps the ret 8 of this function */
+    return result;
 }

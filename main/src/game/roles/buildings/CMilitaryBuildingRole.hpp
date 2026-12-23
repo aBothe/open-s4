@@ -251,6 +251,40 @@ public:
        near the owner's position (NeighbourWalk) or takes the id of the list, and calls AssignSlot with the free direction. */
     void SeekGarrisonTarget();
 
+    /* 0x4347D0 (thiscall, one argument: the building; ret 4). The name is a guess. Sends the CEntityEvent (event 9, type 0,
+       data0 the ownerId, data1 and data2 zero) to each object of the building's id list (+0x5C), clears that list, then zeroes
+       field17E and field17F. The EH frame (FuncInfo 0x60EE68, no try block) is not reproduced: its only unwind action stores the
+       event's vtable. Callers: Slot23, Slot31 and SeekGarrisonTarget. */
+    void ReleaseBuildingObjects(game::simulation::CBuilding *building);
+
+    /* 0x433180 (thiscall, two arguments: the class (2 or 3) and a flag byte; ret 8; bool in al). The name is a guess. Class 3 uses
+       field180 (limit: byte +0xDE of the type entry) and the sum field17C + field17E; class 2 uses field181 (limit: byte +0xDD) and
+       field17D + field17F. When the counter is below its limit and the sum is below the limit, a zero flag takes the place (the
+       counter and the class counter go up by one); a nonzero flag only tests. Any other class gives false. */
+    bool TryReservePlace(int32_t cls, uint8_t testOnly);
+
+    /* 0x4335C0 (thiscall, two arguments: the building and an index into the id list; ret 8; void). The name is a guess. Takes the
+       id at the index out of the list (the word is zeroed) and lowers the class counter of the record: count when the record flag
+       at +0xE9 is set, else field17D. The settler of the id leaves the logic update (slot 26); its flags get the class byte of the
+       byte table at 0x72E0B4 (indexed by the settler's type) in the low nibble, and 0x30000. CSettlers::CreateRole (race, type) makes
+       its new role, which AssignFleeRole takes. Then CSettlers::Report (id, the x and y of point48), ObjectBase::Reregister (the
+       0x526010 registration), the flags become (flags & ~0x8000) | 0x2100, and the AI manager's slot 11 gets (0x15, the settler's
+       player, the id, the building's id). The EH frame has no try block and is not reproduced. Callers: Slot25, ReconcileGarrison
+       (0x4332C0) and the unnamed function at 0x433590 (the call at 0x4335AB). */
+    void ReleaseIdToSettler(game::simulation::CBuilding *building, int32_t index);
+
+    /* 0x432430 (thiscall, two arguments: the building and the id of a settler; ret 8; bool in al). The name is a guess. The settler
+       of race 3 (DarkTribe) gives true at once. Otherwise byte +0x1D is set. With the debug flag 0x6E7E4C set, 0x401D60 (cdecl)
+       traces x, y, the type and the player of the building, and the result is false. Else ReleaseField182Target runs, and then:
+       same owner: the AI manager's slot 11 (10, the owner, the building's id, 0) and the event 0x2BD with the building's id.
+       Other owner: 0x476030 (cdecl) with the building's id, the message 0x99E for the local player, the event 0x2BF, RemoveId of the
+       building's id on the input processor (local player), 0x4282D0 on the building lists (the building's id and the other owner),
+       the cell of the position is cleared, FootprintWalk, 0x401E30, MarkFootprint, the cell gets the building's id, 0x4BA2A0 on the
+       statistics (other owner, owner, type), and the AI slot 11 (3, the other owner, the building's id, the owner). Both paths end
+       with 0x401E30 and AssignField182Target(building, 0), and the result is false. The EH frame has no try block and is not
+       reproduced. Caller: Slot19. */
+    bool ApproachSettler(game::simulation::CBuilding *building, uint32_t id);
+
     /* the fields after the IBuildingRole part (its size is 0x178) */
     void    *typeEntry;      /* +0x178: the building type table entry of the object (set by SetEntry; 0x350 bytes each) */
     uint8_t  count;          /* +0x17C: a counter of the building (its meaning is not known; the dump prints it) */
@@ -344,6 +378,10 @@ void CC_THISCALL S4R_CMilitaryBuildingRole_ArmField182Target(game::roles::buildi
 void CC_THISCALL S4R_CMilitaryBuildingRole_FillReservedSlot(game::roles::buildings::CMilitaryBuildingRole *self); /* 0x4336F0 (ret 0) */
 void CC_THISCALL S4R_CMilitaryBuildingRole_AssignField182Target(game::roles::buildings::CMilitaryBuildingRole *self, game::simulation::CBuilding *building, uint8_t flag); /* 0x433CF0 (ret 8) */
 void CC_THISCALL S4R_CMilitaryBuildingRole_RefillClassTwoSlots(game::roles::buildings::CMilitaryBuildingRole *self); /* 0x4337C0 (ret 0) */
+void CC_THISCALL S4R_CMilitaryBuildingRole_ReleaseBuildingObjects(game::roles::buildings::CMilitaryBuildingRole *self, game::simulation::ObjectBase *obj); /* 0x4347D0 (ret 4) */
+bool CC_THISCALL S4R_CMilitaryBuildingRole_TryReservePlace(game::roles::buildings::CMilitaryBuildingRole *self, int32_t cls, uint8_t testOnly); /* 0x433180 (ret 8) */
+void CC_THISCALL S4R_CMilitaryBuildingRole_ReleaseIdToSettler(game::roles::buildings::CMilitaryBuildingRole *self, game::simulation::ObjectBase *obj, int32_t index); /* 0x4335C0 (ret 8) */
+bool CC_THISCALL S4R_CMilitaryBuildingRole_ApproachSettler(game::roles::buildings::CMilitaryBuildingRole *self, game::simulation::ObjectBase *obj, uint32_t id); /* 0x432430 (ret 8) */
 void CC_THISCALL S4R_CMilitaryBuildingRole_ReleaseField184Target(game::roles::buildings::CMilitaryBuildingRole *self, uint8_t flag); /* 0x432710 (ret 4) */
 void CC_THISCALL S4R_CMilitaryBuildingRole_ReconcileGarrison(game::roles::buildings::CMilitaryBuildingRole *self, game::simulation::ObjectBase *obj); /* 0x4332C0 (ret 4) */
 int32_t CC_THISCALL S4R_CMilitaryBuildingRole_AssignSlot(game::roles::buildings::CMilitaryBuildingRole *self, game::simulation::ObjectBase *obj, int32_t index, int32_t mode, uint8_t flag); /* 0x4329F0 (ret 0x10) */

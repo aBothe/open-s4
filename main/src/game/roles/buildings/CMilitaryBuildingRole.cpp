@@ -6,6 +6,8 @@
    0x433070 (Slot29), 0x434750 (Slot31), all shared with CCastleRole.
    Also here: 0x432270 (Slot6, the setup), 0x432790 (Slot19) and 0x434300 (Slot22). Also here: the members AssignSlot (0x4329F0),
    AdjustLevel (0x432AE0), SeekGarrisonTarget (0x433E70), UpdateGarrisonCounters (0x4338D0) and FindGarrisonSlot (0x434680).
+   Also here: ReleaseBuildingObjects (0x4347D0), TryReservePlace (0x433180), ReleaseIdToSettler (0x4335C0) and ApproachSettler
+   (0x432430), the members called by the raw address before.
    Not rebuilt yet (original code): 0x432CA0 (slot 5) and the factory 0x424E52 (the allocation and the constructor's stores). */
 #include "s4.h"
 #include "msvc6.h"
@@ -28,6 +30,12 @@
 #include "game/objects/CSettler.hpp"
 #include "game/roles/GoalTable.hpp"
 #include "game/roles/settlers/CTowerSoldier.hpp"
+#include "game/simulation/CSettlers.hpp"
+#include "game/ai/CAIMain.hpp"
+#include "game/CTextMsgHandler.hpp"
+#include "CInputProcessor.hpp"
+#include "game/tasks/CEntityEvent.hpp"
+#include "game/simulation/ObjectIdList.hpp"
 
 using game::simulation::ObjectFlags;
 using game::simulation::CObjectList;
@@ -359,7 +367,7 @@ uint32_t CMilitaryBuildingRole::Slot23(game::simulation::ObjectBase *obj, const 
         LoadBytesFromEntry();
     } else if (selector == 0x13) {
         if (rec[3] < 0) {
-            ((void (CC_THISCALL *)(void *, game::simulation::ObjectBase *))0x004347D0)(this, obj);
+            ReleaseBuildingObjects(static_cast<game::simulation::CBuilding *>(obj));
             if (field17D > 0 || (field17F > 0 && count == 0)) {
                 field180 = 0;
                 field181 = 1;
@@ -393,7 +401,7 @@ void CMilitaryBuildingRole::Slot25(int32_t value)
         n = (static_cast<int32_t>(reinterpret_cast<uintptr_t>(idsEnd) - reinterpret_cast<uintptr_t>(idsBegin))) >> 1;
     for (int32_t i = 0; i < n; i++) {
         if (idsBegin[i] != 0) {
-            ((void (CC_THISCALL *)(void *, int32_t, int32_t))0x004335C0)(this, value, i);
+            ReleaseIdToSettler(reinterpret_cast<game::simulation::CBuilding *>(static_cast<uintptr_t>(value)), i);
             idsBegin[i] = 0;
         }
     }
@@ -439,7 +447,7 @@ void CMilitaryBuildingRole::Slot31(game::simulation::ObjectBase *obj, int32_t id
             field17F = static_cast<uint8_t>(field17F - 1);
     }
     if (other->Player() != obj->Player()) {
-        ((void (CC_THISCALL *)(void *, game::simulation::ObjectBase *))0x004347D0)(this, obj);
+        ReleaseBuildingObjects(static_cast<game::simulation::CBuilding *>(obj));
         ArmField182Target(reinterpret_cast<uintptr_t>(obj));
     }
 }
@@ -727,8 +735,8 @@ bool game::roles::buildings::CMilitaryBuildingRole::Slot19(game::simulation::Obj
 
     /* 0x432800: a free settler of the same owner (or any object not at the field184 id) with byte +0x1D zero goes through 0x432430 */
     if (byte1D == 0) {
-        const uint8_t probe = ((uint8_t (CC_THISCALL *)(void *, game::simulation::ObjectBase *, uint32_t))0x00432430)(this, obj, id);
-        if (probe != 0) {
+        const bool probe = ApproachSettler(static_cast<game::simulation::CBuilding *>(obj), id);
+        if (probe) {
             game::simulation::CMapObjectMgr::ReleaseId(static_cast<int>(id));
             ((void (CC_THISCALL *)(void *, int32_t))VFUNC(obj, 8))(obj, 10000);
             return true;
@@ -1101,7 +1109,7 @@ void game::roles::buildings::CMilitaryBuildingRole::ReconcileGarrison(game::simu
         index = FindGarrisonSlot(1, 1);
     if (index < 0)
         return;
-    ((void (CC_THISCALL *)(void *, game::simulation::ObjectBase *, int32_t))0x004335C0)(this, obj, index);
+    ReleaseIdToSettler(static_cast<game::simulation::CBuilding *>(obj), index);
     if (first)
         RefillClassTwoSlots();
     else
@@ -1337,14 +1345,165 @@ void game::roles::buildings::CMilitaryBuildingRole::SeekGarrisonTarget()
             return;
         }
         AssignField182Target(building, 1);
-        ((void (CC_THISCALL *)(void *, game::simulation::ObjectBase *))0x004347D0)(this, owner);
+        ReleaseBuildingObjects(building);
         field180 = 0;
         field181 = 0;
-        ((void (CC_THISCALL *)(void *, uint32_t, int32_t))0x00433180)(this, cls, 0);
+        TryReservePlace(static_cast<int32_t>(cls), 0);
         ((void (CC_THISCALL *)(void *, uint32_t, uint32_t))0x00455A90)(reinterpret_cast<void *>(0x0072C450), ownerId, settlerId);
         return;
     }
     AssignField182Target(building, 0);
+}
+
+/* 0x4347D0 (thiscall, one argument: the building; ret 4). See the header. */
+void game::roles::buildings::CMilitaryBuildingRole::ReleaseBuildingObjects(game::simulation::CBuilding *building)
+{
+    game::tasks::CEntityEvent event;
+    event.vtbl = ENTITY_EVENT_VTBL;
+    event.event = 9;
+    event.type = 0;
+    event.data0 = static_cast<int>(ownerId);
+    event.data1 = 0;
+    event.data2 = 0;
+    building->objects.NotifyEach(reinterpret_cast<uint32_t>(&event));
+    game::simulation::NotifyObjectIdsAndClear(&building->objects);
+    field17E = 0;
+    field17F = 0;
+}
+
+/* 0x433180 (thiscall, two arguments: the class and the flag byte; ret 8; bool in al). See the header. */
+bool game::roles::buildings::CMilitaryBuildingRole::TryReservePlace(int32_t cls, uint8_t testOnly)
+{
+    const uint8_t *const entry = static_cast<const uint8_t *>(typeEntry);
+    if (cls == 3) {
+        const int32_t limit = entry[0xDE];
+        if (field180 >= limit || static_cast<int32_t>(count) + field17E >= limit)
+            return false;
+        if (testOnly == 0) {
+            field180 = static_cast<uint8_t>(field180 + 1);
+            field17E = static_cast<uint8_t>(field17E + 1);
+        }
+        return true;
+    }
+    if (cls == 2) {
+        const int32_t limit = entry[0xDD];
+        if (field181 >= limit || static_cast<int32_t>(field17D) + field17F >= limit)
+            return false;
+        if (testOnly == 0) {
+            field181 = static_cast<uint8_t>(field181 + 1);
+            field17F = static_cast<uint8_t>(field17F + 1);
+        }
+        return true;
+    }
+    return false;
+}
+
+/* 0x4335C0 (thiscall, two arguments: the building and the index in the id list; ret 8; void). See the header. */
+void game::roles::buildings::CMilitaryBuildingRole::ReleaseIdToSettler(game::simulation::CBuilding *building, int32_t index)
+{
+    const uint16_t id = idsBegin[index];
+    idsBegin[index] = 0;
+    if (static_cast<const uint8_t *>(typeEntry)[0xE9 + 12 * index] == 0)
+        field17D = static_cast<uint8_t>(field17D - 1);
+    else
+        count = static_cast<uint8_t>(count - 1);
+
+    game::simulation::ObjectBase *const settler = game::simulation::CObjectList::Instance()[id];
+    /* the byte table at 0x72E0B4 (no name yet) gives the class of the settler's type; it goes to the low nibble of the flags */
+    const uint32_t cls = *reinterpret_cast<const uint8_t *>(0x0072E0B4u + settler->type);
+    ((void (CC_THISCALL *)(void *))VFUNC(settler, 26))(settler);
+    settler->UnregisterFromLogicUpdate();
+    settler->flags = static_cast<ObjectFlags>((static_cast<uint32_t>(settler->flags) & ~0x0Fu) | cls | 0x30000u);
+
+    /* a new role of the settler's race and type; the settler takes it (AssignFleeRole owns it) */
+    void *const role = game::simulation::CSettlers::CreateRole(static_cast<int32_t>(settler->Race()), static_cast<int32_t>(settler->type));
+    static_cast<game::simulation::CSettler *>(settler)->AssignFleeRole(role != nullptr ? 1u : 0u,
+                                                                      reinterpret_cast<game::roles::ISettlerRole *>(role));
+
+    const int32_t point48 = building->point48;
+    game::simulation::CSettlers::Instance().Report(static_cast<int32_t>(id), point48 & 0xFFFF, point48 >> 16);
+    settler->Reregister();
+    settler->flags = static_cast<ObjectFlags>((static_cast<uint32_t>(settler->flags) & ~0x8000u) | 0x2100u);
+    game::ai::CAIMain::Current()->Event(0x15, static_cast<int>(settler->Player()), static_cast<int>(id), static_cast<int>(building->id));
+}
+
+/* 0x432430 (thiscall, two arguments: the building and the settler's id; ret 8; bool in al). See the header. */
+bool game::roles::buildings::CMilitaryBuildingRole::ApproachSettler(game::simulation::CBuilding *building, uint32_t id)
+{
+    game::simulation::ObjectBase *const other = game::simulation::CObjectList::Instance()[id];
+    if (other->Race() == game::RaceKind::DarkTribe)
+        return true;
+    byte1D = 1;
+    const int32_t x = building->pos.X();
+    const int32_t y = building->pos.Y();
+    if (GAME_VAR(uint8_t, 0x006E7E4C) != 0) {
+        /* the debug trace: x, y, the type and the player of the building (0x401D60, cdecl) */
+        ((void (CC_CDECL *)(int32_t, int32_t, uint32_t, uint32_t))0x00401D60)(x, y, building->type, building->Player());
+        return false;
+    }
+
+    ReleaseField182Target(reinterpret_cast<uintptr_t>(building));
+    const uint32_t player = building->Player();
+    const uint32_t local = static_cast<uint32_t>(game::CPlayerManager::LocalPlayer());
+    if (player == other->Player()) {
+        /* the same owner: the AI manager's slot 11 (10, the owner, the building's id, 0), then the event 0x2BD */
+        game::ai::CAIMain::Current()->Event(0x0A, static_cast<int>(player), static_cast<int>(building->id), 0);
+        engine::CEvn_Logic event(0x2BDu, building->id, static_cast<uint8_t>(player));
+        engine::IEventEngine *const events = engine::IEventEngine::Current();
+        if (events != nullptr)
+            events->SendAMessage(event);
+    } else {
+        /* another owner: the building's id is marked (0x476030, cdecl), the message 0x99E for the local player, the event 0x2BF */
+        ((void (CC_CDECL *)(uint32_t))0x00476030)(building->id);
+        if (player == local)
+            game::CTextMsgHandler::ShowMessageAt(0x99E, static_cast<int>(player), x, y);
+        engine::CEvn_Logic event(0x2BFu, building->id, static_cast<uint8_t>(player));
+        engine::IEventEngine *const events = engine::IEventEngine::Current();
+        if (events != nullptr)
+            events->SendAMessage(event);
+
+        const uint32_t otherPlayer = other->Player();
+        if (player == local)
+            game::CInputProcessor::Instance().RemoveId(static_cast<int>(building->id));
+        /* the building lists (0x6E4F80, no name yet) get the id and the other player (0x4282D0, thiscall) */
+        ((void (CC_THISCALL *)(void *, uint32_t, uint32_t))0x004282D0)(reinterpret_cast<void *>(0x006E4F80u), building->id, otherPlayer);
+
+        /* the footprint is walked and marked again; the cell of the position gets the building's id */
+        const int32_t cell = y * game::map::Landscape::Get().Size() + x;
+        game::map::Landscape::Get().CellWords()[cell] = 0;
+        building->FootprintWalk();
+        ((void (CC_CDECL *)(int32_t, int32_t))0x00401E30)(x, y);
+        building->MarkFootprint();
+        game::map::Landscape::Get().CellWords()[cell] = building->id;
+
+        /* the statistic 0x4BA2A0 (thiscall on 0x795938: the other player, the player, the type) and the AI slot 11 (3, ...) */
+        ((void (CC_THISCALL *)(void *, uint32_t, uint32_t, uint32_t))0x004BA2A0)(reinterpret_cast<void *>(0x00795938u), otherPlayer, player, building->type);
+        game::ai::CAIMain::Current()->Event(0x03, static_cast<int>(otherPlayer), static_cast<int>(building->id), static_cast<int>(player));
+    }
+
+    ((void (CC_CDECL *)(int32_t, int32_t))0x00401E30)(x, y);
+    AssignField182Target(building, 0);
+    return false;
+}
+
+CC_THISCALL void S4R_CMilitaryBuildingRole_ReleaseBuildingObjects(game::roles::buildings::CMilitaryBuildingRole *self, game::simulation::ObjectBase *obj)
+{
+    self->ReleaseBuildingObjects(static_cast<game::simulation::CBuilding *>(obj));
+}
+
+CC_THISCALL bool S4R_CMilitaryBuildingRole_TryReservePlace(game::roles::buildings::CMilitaryBuildingRole *self, int32_t cls, uint8_t testOnly)
+{
+    return self->TryReservePlace(cls, testOnly);
+}
+
+CC_THISCALL void S4R_CMilitaryBuildingRole_ReleaseIdToSettler(game::roles::buildings::CMilitaryBuildingRole *self, game::simulation::ObjectBase *obj, int32_t index)
+{
+    self->ReleaseIdToSettler(static_cast<game::simulation::CBuilding *>(obj), index);
+}
+
+CC_THISCALL bool S4R_CMilitaryBuildingRole_ApproachSettler(game::roles::buildings::CMilitaryBuildingRole *self, game::simulation::ObjectBase *obj, uint32_t id)
+{
+    return self->ApproachSettler(static_cast<game::simulation::CBuilding *>(obj), id);
 }
 
 CC_THISCALL int32_t S4R_CMilitaryBuildingRole_AssignSlot(game::roles::buildings::CMilitaryBuildingRole *self, game::simulation::ObjectBase *obj, int32_t index, int32_t mode, uint8_t flag)

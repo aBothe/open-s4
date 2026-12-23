@@ -474,7 +474,7 @@ public:
     static void FloodTileWords(uint32_t tile, uint32_t newTile);
     /* 0x51F2B0 (cdecl, two stack arguments: a, then b; plain ret): for each word of the link list of b (count byte at +0, words from
        +4): when the list of a does not hold the word and the word is not a, TileLinks::AddWord(a, word) (0x51F100) runs, then
-       0x51F190 (cdecl, not rebuilt; index word, value b, replacement a). */
+       ReplaceOrAddLinkWord (0x51F190; index word, value b, replacement a). */
     static void MergeTileLinks(uint32_t a, uint32_t b);
     /* 0x521700 (cdecl, two stack arguments: tile, then survivor; plain ret): a walk from tile over the link lists. A record whose eco
        sector is the eco sector of tile gets the low word of survivor as its eco sector, 0x521420 (cdecl, not rebuilt; record, eco
@@ -503,6 +503,21 @@ public:
     /* 0x462940 (cdecl, two stack arguments: x, then y; eax = the sector; plain ret): the sector (low word of +4) of the tile of the cell
        (x, y), the cell at W * y + x of the tile word grid 0x681DFC, W the map width at 0x6829A8. */
     static uint32_t SectorOfCell(int32_t x, int32_t y);
+
+    /* 0x51F190 (cdecl, three stack arguments: index, value, replacement; plain ret; name a guess): ReplaceEntry (0x51ED30) looks for
+       value in the link list of the record at index and sets the replacement word there; when value is not in the list, AddWord
+       (0x51F100) appends replacement to it. The callers ignore eax. */
+    static void ReplaceOrAddLinkWord(uint32_t index, uint32_t value, uint32_t replacement);
+    /* 0x5222C0 (cdecl, one stack argument: the flags; plain ret; name a guess): finds a record of the list at 0x904078 whose flags,
+       without the cell count bits (mask 0xFFC01FFF), equal the argument. When one has a nonzero index, the probe's grid cell takes
+       that index and 0x521A30 (flags, index, 0) runs; otherwise CreateTile makes a tile at the probe position, the cell takes it,
+       CreateTileLinks runs and 0x521A30 (flags, new index, 1) runs. The callers do not read eax. */
+    static void PlaceFlaggedTile(uint32_t flags);
+    /* 0x5223B0 (cdecl, one stack argument: the owner; plain ret; name a guess): owner 0 does nothing. Otherwise the eco sector of the
+       first record of the list with that owner (or a new eco sector from the eco manager, when there is none) is given to the pending
+       record 0x90409C, its cell count is updated, and the eco manager's routine 0x4A09E0 runs for the probe cell. The callers do not
+       read eax. */
+    static void PendingEcoSectorForOwner(uint32_t owner);
 };
 
 } /* namespace game::map */
@@ -585,5 +600,8 @@ uint32_t CC_CDECL S4R_CTiling_SectorOfCell(int32_t x, int32_t y);               
 void CC_CDECL S4R_CTiling_BuildRecordList();                                                /* 0x521890 (cdecl, ret 0) */
 void CC_CDECL S4R_CTiling_CreateTileLinks(uint32_t tile);                                   /* 0x520C60 (cdecl, ret 0) */
 void CC_CDECL S4R_CTiling_ReplaceCellTile(uint32_t pass, uint32_t cell, uint32_t newTile); /* 0x520D20 (cdecl, ret 0) */
+void CC_CDECL S4R_CTiling_ReplaceOrAddLinkWord(uint32_t index, uint32_t value, uint32_t replacement); /* 0x51F190 (cdecl, ret 0) */
+void CC_CDECL S4R_CTiling_PlaceFlaggedTile(uint32_t flags);                                          /* 0x5222C0 (cdecl, ret 0) */
+void CC_CDECL S4R_CTiling_PendingEcoSectorForOwner(uint32_t owner);                                  /* 0x5223B0 (cdecl, ret 0) */
 
 #endif

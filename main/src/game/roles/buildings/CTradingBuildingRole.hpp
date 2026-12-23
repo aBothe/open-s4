@@ -10,6 +10,8 @@
    table1D6 clear 0x442190, the ship target clear 0x43FBB0, the cart route 0x440DF0 and the donkey target clear 0x4405A0.
    Also rebuilt (not virtual): the target word 0x43CD10, the kind shortfall 0x43C510, the building sweep 0x43ED70, the link clear
    0x441960 and the destructor body 0x43B3F0 (ReleaseOwnedBlocks; its EH frame is not reproduced).
+   Also rebuilt (not virtual): the dispatch test 0x43EA00 (IsDispatchDue), the counter sum 0x43E230 (SumCountersForIndex), the owner's
+   action choice 0x441690 (ChooseOwnerAction) and the trade amount sum 0x441430 (SumTradeAmounts).
    Still original: the shared slots of the interface, and the callees of these functions that are not rebuilt.
 
    Fields after the interface's 0x178 bytes (only the ones used by the rebuilt slots are named):
@@ -216,11 +218,11 @@ public:
        the ret (the old word17E) is not reproduced: its only caller, ClearTargetLinks, does not read it. The name is a guess. */
     void ClearWord17EIfEquals(uint32_t id);
 
-    /* 0x43E9C0 (thiscall, no arguments; ret 0; not virtual). 0x441690 (raw, thiscall, returns eax) picks the action: 1 runs 0x43F860,
+    /* 0x43E9C0 (thiscall, no arguments; ret 0; not virtual). ChooseOwnerAction (0x441690) picks the action: 1 runs 0x43F860,
        2 runs 0x440280, 3 runs 0x440C60, else nothing. The name is a guess. */
     void RunOwnerRoleAction();
 
-    /* 0x43ECF0 (thiscall, no arguments; ret 0; not virtual). 0x441690 (raw) picks the action: 1 runs ClearShipTarget, 2 runs
+    /* 0x43ECF0 (thiscall, no arguments; ret 0; not virtual). ChooseOwnerAction (0x441690) picks the action: 1 runs ClearShipTarget, 2 runs
        ClearDonkeyTarget, 3 runs RouteCartGoods, else nothing. The name is a guess. */
     void RunDispatchAction();
 
@@ -237,6 +239,27 @@ public:
        trade piles whose State is 1 (flag 0) or 3 (flag nonzero) and whose slot 15 value is the index; 0 when the index is outside
        0..0x2A or both table180 and table201 are zero at it. The name is a guess. */
     int32_t CountPilesForIndex(int32_t index, uint8_t flag);
+
+    /* 0x43E230 (thiscall, two arguments: the index, the flag (a byte); ret 8; not virtual). The sum of Counter() (0x41CB80) of the trade piles
+       whose State is 1 (flag 0) or 3 (flag nonzero) and whose slot 15 value is the index; 0 when the index is outside 0..0x2A. Both callers
+       (0x43DA60 and 0x441F00, not rebuilt) subtract the result. The name is a guess. */
+    int32_t SumCountersForIndex(int32_t index, uint8_t flag);
+
+    /* 0x43EA00 (thiscall, no arguments; ret 0; not virtual; answers al). True when the dispatch action may run (the only caller, the sweep
+       0x43ED70, runs 0x43ECF0 on it): the carrier of the trade (the ship of field278, the donkey of field284 or the cart of field290) is
+       ready, or no trade pile is served. The name is a guess. See the .cpp for the steps. */
+    bool IsDispatchDue();
+
+    /* 0x441430 (thiscall, one argument: the flag, its low byte; ret 4; not virtual). The sum over the 43 indices of the table1AB value (flag 0)
+       or 0x43DF80 (flag nonzero) when it is positive; with the object of word17C (kind 8) as a target, the index counts only when the target
+       role's KindShortfall is nonzero and TestTable1D6 (mask 2, or 8 with the flag) holds, and then the table1AB value is added. The name is
+       a guess. */
+    int32_t SumTradeAmounts(uint8_t flag);
+
+    /* 0x441690 (thiscall, no arguments; ret 0; not virtual). The owner's action: 0 when word17C and word17E are both zero or the owner (ownerId)
+       is not of kind 8; 3 when PendingOrCellIdFour (0x440B30) of the owner is nonzero; 2 when CellObjectIdOf (0x4401A0) is; else 1 when the
+       object of word17C has the type 0x20, or the object of word17E does (word17C first); else 0. The name is a guess. */
+    uint32_t ChooseOwnerAction();
 
     /* 0x43E3D0 (thiscall, no arguments; ret 0; not virtual). Returns eax as the original leaves it: 0 when the owner (ownerId) is null,
        the owner's pointer when its kind is not 8, the owner's pointer with its low byte replaced by the footprint's pile count when
@@ -391,5 +414,9 @@ int32_t CC_THISCALL S4R_CTradingBuildingRole_CountPilesForIndex(game::roles::bui
 uint32_t CC_THISCALL S4R_CTradingBuildingRole_UpdatePileStates(game::roles::buildings::CTradingBuildingRole *self); /* 0x43E3D0 (ret 0) */
 uint8_t CC_THISCALL S4R_CTradingBuildingRole_HasTradeTarget(game::roles::buildings::CTradingBuildingRole *self, game::simulation::CBuilding *building, uint32_t flag); /* 0x43E870 (ret 8) */
 void CC_THISCALL S4R_CTradingBuildingRole_TryTradeTarget(game::roles::buildings::CTradingBuildingRole *self, game::simulation::CBuilding *building, uint32_t flag); /* 0x43E750 (ret 8) */
+uint8_t CC_THISCALL S4R_CTradingBuildingRole_IsDispatchDue(game::roles::buildings::CTradingBuildingRole *self); /* 0x43EA00 (ret 0) */
+int32_t CC_THISCALL S4R_CTradingBuildingRole_SumCountersForIndex(game::roles::buildings::CTradingBuildingRole *self, int32_t index, uint32_t flag); /* 0x43E230 (ret 8) */
+uint32_t CC_THISCALL S4R_CTradingBuildingRole_ChooseOwnerAction(game::roles::buildings::CTradingBuildingRole *self); /* 0x441690 (ret 0) */
+int32_t CC_THISCALL S4R_CTradingBuildingRole_SumTradeAmounts(game::roles::buildings::CTradingBuildingRole *self, uint32_t flag); /* 0x441430 (ret 4) */
 
 #endif

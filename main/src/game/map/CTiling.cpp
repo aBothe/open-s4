@@ -1515,13 +1515,13 @@ void game::map::CTiling::ChangeCellOwner(int32_t x, int32_t y, uint32_t owner)
         if (oldOwner != 0)
             ((void(CC_CDECL *)(uint32_t))0x00521BA0)(oldOwner);
     }
-    ((void(CC_CDECL *)(uint32_t))0x005222C0)(packed);
+    PlaceFlaggedTile(packed);
 
     if (GAME_VAR(uint32_t, 0x009040D4) != 0) {
         const uint32_t newTile = GAME_VAR(uint32_t, 0x0090409C);
         /* the low word of +4 of the new record (16-bit store, the eco word stays) takes the old sector */
         GAME_VAR(uint16_t, 0x009040FCu + 20u * static_cast<uintptr_t>(newTile)) = static_cast<uint16_t>(oldSector);
-        ((void(CC_CDECL *)(uint32_t))0x005223B0)(owner);
+        PendingEcoSectorForOwner(owner);
     } else {
         if (owner != 0) {
             const uint32_t newEco = TileRecord::At(GAME_VAR(uint32_t, 0x0090409C)).EcoSector();
@@ -1542,6 +1542,119 @@ void game::map::CTiling::ChangeCellOwner(int32_t x, int32_t y, uint32_t owner)
 void CC_THISCALL S4R_CTiling_ChangeCellOwner(game::map::CTiling *self, int32_t x, int32_t y, uint32_t owner)
 {
     self->ChangeCellOwner(x, y, owner);
+    S4R_NO_TAIL_JUMP();
+}
+
+/* 0x51F190 (cdecl, three stack arguments: index, value, replacement; plain ret; name a guess). The argument order is the original's:
+   the index is the first argument (esi), the value the second (ecx) and the replacement the third (edi). The link list is the pointer
+   at +0x10 of the record of the index. ReplaceEntry (0x51ED30) takes the replacement as a word; when it does not replace an entry,
+   AddWord (0x51F100) runs with (index, replacement). The eax left at the ret is not read by the caller. The EH frame: none. */
+void game::map::CTiling::ReplaceOrAddLinkWord(uint32_t index, uint32_t value, uint32_t replacement)
+{
+    uint8_t *const list = GAME_VAR(uint8_t *, kTileRecords + 20u * index + 0x10);
+    if (!TileLinks::ReplaceEntry(list, value, static_cast<uint16_t>(replacement)))
+        TileLinks::AddWord(index, replacement);
+}
+
+void CC_CDECL S4R_CTiling_ReplaceOrAddLinkWord(uint32_t index, uint32_t value, uint32_t replacement)
+{
+    game::map::CTiling::ReplaceOrAddLinkWord(index, value, replacement);
+    S4R_NO_TAIL_JUMP();
+}
+
+/* 0x5222C0 (cdecl, one stack argument: the flags; plain ret; name a guess). The record list (count at 0x904068, entries at 0x904078,
+   count + 1 of them, read while the count is not below zero) is searched for the first record whose flags, without the cell count
+   bits (mask 0xFFC01FFF), equal the argument. The probe's pass (0x904064) and cell (0x904094) select the grid word that takes the
+   tile index. When a record was found and its index is not 0, the word takes that index and 0x521A30 (flags, index, 0) runs. Otherwise
+   CreateTile (0x51E880) makes a tile of the flags at the probe position (0x9040B8), the word takes it, CreateTileLinks (0x520C60) runs
+   and 0x521A30 (flags, new index, 1) runs. Both paths then add one to the record's cell count (flag bits 13..21, at most 0x100). The original does not pop the arguments of CreateTile and CreateTileLinks before the call
+   to 0x521A30; it pops them all with its own add esp, 0x18, which has the same effect as the calls made here. The eax left at the
+   ret is not read by the callers. The EH frame: none. */
+void game::map::CTiling::PlaceFlaggedTile(uint32_t flags)
+{
+    const int32_t count = GAME_VAR(int32_t, kRecordCount);
+    bool found = false;
+    uint32_t index = 0;
+    for (int32_t k = 0; k <= count; ++k) {
+        const uint32_t candidate = GAME_VAR(uint32_t, kRecordList + 4u * static_cast<uintptr_t>(k));
+        if ((GAME_VAR(uint32_t, kTileRecords + 20u * candidate) & 0xFFC01FFFu) == flags) {
+            found = true;
+            index = candidate;
+            break;
+        }
+    }
+    if (found && index != 0) {
+        const uint32_t pass = GAME_VAR(uint32_t, kProbeIndex);
+        const uint32_t cell = GAME_VAR(uint32_t, kProbeCell);
+        GAME_VAR(uint16_t *, kTileIdGrids + 4u * static_cast<uintptr_t>(pass))[cell] = static_cast<uint16_t>(index);
+        ((void(CC_CDECL *)(uint32_t, uint32_t, uint32_t))0x00521A30)(flags, index, 0u);
+    } else {
+        index = CreateTile(flags, MapPosition(static_cast<int>(GAME_VAR(uint32_t, kProbePos))));
+        const uint32_t pass = GAME_VAR(uint32_t, kProbeIndex);
+        const uint32_t cell = GAME_VAR(uint32_t, kProbeCell);
+        GAME_VAR(uint16_t *, kTileIdGrids + 4u * static_cast<uintptr_t>(pass))[cell] = static_cast<uint16_t>(index);
+        CreateTileLinks(index);
+        ((void(CC_CDECL *)(uint32_t, uint32_t, uint32_t))0x00521A30)(flags, index, 1u);
+    }
+    /* both paths: one more cell for the record, in flag bits 13..21, at most 0x100 */
+    uint32_t &recordFlags = GAME_VAR(uint32_t, kTileRecords + 20u * index);
+    uint32_t cells = ((recordFlags >> 13) & 0x1FFu) + 1u;
+    if (cells > 0x100u)
+        cells = 0x100u;
+    recordFlags = (recordFlags & 0xFFC01FFFu) | (cells << 13);
+}
+
+void CC_CDECL S4R_CTiling_PlaceFlaggedTile(uint32_t flags)
+{
+    game::map::CTiling::PlaceFlaggedTile(flags);
+    S4R_NO_TAIL_JUMP();
+}
+
+/* 0x5223B0 (cdecl, one stack argument: the owner; plain ret; name a guess). Owner 0 does nothing. The record list is searched for the
+   first record whose owner (low nibble of the flags) is the argument. When that record has an eco sector (its word at +6), the pending
+   record (0x90409C) takes it, the sector's cell count (0x8F3E0C) rises by one, and the eco manager's routine 0x4A09E0 (thiscall, the
+   probe cell, 0, the eco sector) runs, then 0x521FB0 (cdecl, the owner, the eco sector). Otherwise the eco manager adds a sector for the
+   owner (0x4A09C0, thiscall, one argument; the id comes back in eax), the id's cell count is set to 0 and the pending record takes the
+   id, the count rises by one when the id is not 0, and 0x4A09E0 (the probe cell, 0, the id) runs. The pending record is read before
+   the count store, as the original does. The eax left at the ret is not read by the callers. The EH frame: none. */
+void game::map::CTiling::PendingEcoSectorForOwner(uint32_t owner)
+{
+    if (owner == 0)
+        return;
+    const int32_t count = GAME_VAR(int32_t, kRecordCount);
+    bool found = false;
+    uint32_t record = 0;
+    for (int32_t k = 0; k <= count; ++k) {
+        const uint32_t candidate = GAME_VAR(uint32_t, kRecordList + 4u * static_cast<uintptr_t>(k));
+        if ((GAME_VAR(uint32_t, kTileRecords + 20u * candidate) & 0xFu) == owner) {
+            found = true;
+            record = candidate;
+            break;
+        }
+    }
+    const uint32_t foundEco = found ? static_cast<uint32_t>(GAME_VAR(uint16_t, (kTileRecords + 6) + 20u * record)) : 0u;
+    if (foundEco != 0) {
+        const uint32_t pending = GAME_VAR(uint32_t, kPendingRecord);
+        GAME_VAR(uint16_t, (kTileRecords + 6) + 20u * static_cast<uintptr_t>(pending)) = static_cast<uint16_t>(foundEco);
+        GAME_VAR(uint32_t, game::map::EcoSectorCells::kAddress + 4u * static_cast<uintptr_t>(foundEco)) += 1;
+        const uint32_t cell = GAME_VAR(uint32_t, kProbeCell);
+        ((void(CC_THISCALL *)(void *, uint32_t, uint32_t, uint32_t))0x004A09E0)(&game::ecosector::CEcoSectorManager::Instance(), cell, 0u, foundEco);
+        ((void(CC_CDECL *)(uint32_t, uint32_t))0x00521FB0)(owner, foundEco);
+        return;
+    }
+    const uint32_t id = static_cast<uint32_t>(((int(CC_THISCALL *)(void *, int))0x004A09C0)(&game::ecosector::CEcoSectorManager::Instance(), static_cast<int>(owner)));
+    const uint32_t pending = GAME_VAR(uint32_t, kPendingRecord);
+    GAME_VAR(uint32_t, game::map::EcoSectorCells::kAddress + 4u * static_cast<uintptr_t>(id)) = 0;
+    GAME_VAR(uint16_t, (kTileRecords + 6) + 20u * static_cast<uintptr_t>(pending)) = static_cast<uint16_t>(id);
+    if (id != 0)
+        GAME_VAR(uint32_t, game::map::EcoSectorCells::kAddress + 4u * static_cast<uintptr_t>(id)) += 1;
+    const uint32_t cell = GAME_VAR(uint32_t, kProbeCell);
+    ((void(CC_THISCALL *)(void *, uint32_t, uint32_t, uint32_t))0x004A09E0)(&game::ecosector::CEcoSectorManager::Instance(), cell, 0u, id);
+}
+
+void CC_CDECL S4R_CTiling_PendingEcoSectorForOwner(uint32_t owner)
+{
+    game::map::CTiling::PendingEcoSectorForOwner(owner);
     S4R_NO_TAIL_JUMP();
 }
 
@@ -2018,9 +2131,9 @@ void CC_CDECL S4R_CTiling_FloodTileWords(uint32_t tile, uint32_t newTile)
 }
 
 /* 0x51F2B0 (cdecl, two stack arguments: a, then b; plain ret). The list of b (a count byte at +0, the words from +4) is walked. A word
- * that a's list does not hold, and that is not a, is added to a's list (TileLinks::AddWord, 0x51F100), then 0x51F190 (cdecl, not
- * rebuilt) runs with (word, b, a). b's count and words are read through its list pointer as the original does; a's list is read again
- * for every word. */
+ * that a's list does not hold, and that is not a, is added to a's list (TileLinks::AddWord, 0x51F100), then ReplaceOrAddLinkWord
+ * (0x51F190) runs with (word, b, a). b's count and words are read through its list pointer as the original does; a's list is read
+ * again for every word. */
 void game::map::CTiling::MergeTileLinks(uint32_t a, uint32_t b)
 {
     const uint8_t *const listB = GAME_VAR(const uint8_t *, kTileRecords + 20u * b + 0x10);
@@ -2040,7 +2153,7 @@ void game::map::CTiling::MergeTileLinks(uint32_t a, uint32_t b)
         }
         if (!found && word != a) {
             TileLinks::AddWord(a, word);
-            ((void(CC_CDECL *)(uint32_t, uint32_t, uint32_t))0x0051F190)(word, b, a);
+            ReplaceOrAddLinkWord(word, b, a);
         }
         i += 1;
     } while (i < listB[0]);

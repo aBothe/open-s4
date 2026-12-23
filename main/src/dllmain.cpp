@@ -4988,6 +4988,21 @@ static const hooks::Hook kHooks[] = {
     {0x00434680, {0x53, 0x55, 0x56, 0x8B, 0xF1}, (void *)S4R_CMilitaryBuildingRole_FindGarrisonSlot, "game::roles::buildings::CMilitaryBuildingRole::FindGarrisonSlot (0x434680)"},
     {0x004338D0, {0x51, 0x53, 0x55, 0x56, 0x8B}, (void *)S4R_CMilitaryBuildingRole_UpdateGarrisonCounters, "game::roles::buildings::CMilitaryBuildingRole::UpdateGarrisonCounters (0x4338D0)"},
     {0x00433E70, {0x83, 0xEC, 0x28, 0x53, 0x55}, (void *)S4R_CMilitaryBuildingRole_SeekGarrisonTarget, "game::roles::buildings::CMilitaryBuildingRole::SeekGarrisonTarget (0x433E70)"},
+    {0x00448AC0, {0x56, 0x8B, 0x74, 0x24, 0x08}, (void *)S4R_CDonkeyRole_CarriedCount, "game::roles::settlers::CDonkeyRole::CarriedCount (0x448AC0)"},
+    {0x00448B90, {0x57, 0x8B, 0x7C, 0x24, 0x0C}, (void *)S4R_CDonkeyRole_TakeCarried, "game::roles::settlers::CDonkeyRole::TakeCarried (0x448B90)"},
+    {0x0051F190, {0x8B, 0x4C, 0x24, 0x08, 0x56}, (void *)S4R_CTiling_ReplaceOrAddLinkWord, "game::map::CTiling::ReplaceOrAddLinkWord (0x51F190)"},
+    {0x005222C0, {0x53, 0x56, 0x8B, 0x35, 0x68}, (void *)S4R_CTiling_PlaceFlaggedTile, "game::map::CTiling::PlaceFlaggedTile (0x5222C0)"},
+    {0x005223B0, {0x53, 0x56, 0x57, 0x8B, 0x7C}, (void *)S4R_CTiling_PendingEcoSectorForOwner, "game::map::CTiling::PendingEcoSectorForOwner (0x5223B0)"},
+    {0x0044E940, {0x83, 0xEC, 0x40, 0x8B, 0x44}, (void *)S4R_CHJBRole_ChoosePosition, "game::roles::CHJBRole::ChoosePosition (0x44E940)"},
+    {0x0044EBD0, {0x83, 0xEC, 0x20, 0xA1, 0x28}, (void *)S4R_CHJBRole_SendAndSearch, "game::roles::CHJBRole::SendAndSearch (0x44EBD0)"},
+    {0x0043EA00, {0x83, 0xEC, 0x18, 0x53, 0x55}, (void *)S4R_CTradingBuildingRole_IsDispatchDue, "game::roles::buildings::CTradingBuildingRole::IsDispatchDue (0x43EA00)"},
+    {0x0043E230, {0x51, 0x8B, 0x44, 0x24, 0x08}, (void *)S4R_CTradingBuildingRole_SumCountersForIndex, "game::roles::buildings::CTradingBuildingRole::SumCountersForIndex (0x43E230)"},
+    {0x00441690, {0x53, 0x56, 0x8B, 0xF1, 0x57}, (void *)S4R_CTradingBuildingRole_ChooseOwnerAction, "game::roles::buildings::CTradingBuildingRole::ChooseOwnerAction (0x441690)"},
+    {0x00441430, {0x53, 0x55, 0x56, 0x57, 0x8B}, (void *)S4R_CTradingBuildingRole_SumTradeAmounts, "game::roles::buildings::CTradingBuildingRole::SumTradeAmounts (0x441430)"},
+    {0x004347D0, {0x6A, 0xFF, 0x68, 0x58, 0x2B}, (void *)S4R_CMilitaryBuildingRole_ReleaseBuildingObjects, "game::roles::buildings::CMilitaryBuildingRole::ReleaseBuildingObjects (0x4347D0)"},
+    {0x00433180, {0x8B, 0x44, 0x24, 0x04, 0x53}, (void *)S4R_CMilitaryBuildingRole_TryReservePlace, "game::roles::buildings::CMilitaryBuildingRole::TryReservePlace (0x433180)"},
+    {0x004335C0, {0x64, 0xA1, 0x00, 0x00, 0x00}, (void *)S4R_CMilitaryBuildingRole_ReleaseIdToSettler, "game::roles::buildings::CMilitaryBuildingRole::ReleaseIdToSettler (0x4335C0)"},
+    {0x00432430, {0x6A, 0xFF, 0x68, 0xE2, 0x2A}, (void *)S4R_CMilitaryBuildingRole_ApproachSettler, "game::roles::buildings::CMilitaryBuildingRole::ApproachSettler (0x432430)"},
 };
 #define HOOK_COUNT (sizeof kHooks / sizeof kHooks[0])
 

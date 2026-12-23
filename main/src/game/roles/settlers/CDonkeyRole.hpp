@@ -148,10 +148,20 @@ public:
     void ResetSwapState();
 
     /* 0x448D50 (thiscall, one argument: the settler; ret 4): the role's carried goods are dropped at the settler's position. For each
-       of the 0x2B kinds, the count of the kind (0x448AC0, not rebuilt, called by address) is dropped in batches of at most eight:
-       DepositNear (0x41B6F0) at the settler's position, then 0x448B90 (not rebuilt, called by address) takes the batch from the role.
-       Last, the settler's flags lose the bits 0x30000. The name is a guess. */
+       of the 0x2B kinds, the count of the kind (CarriedCount) is dropped in batches of at most eight: DepositNear (0x41B6F0) at the
+       settler's position, then TakeCarried takes the batch from the role. Last, the settler's flags lose the bits 0x30000.
+       The name is a guess. */
     void DropCargo(game::simulation::ObjectBase *settler);
+
+    /* 0x448AC0 (thiscall, one argument: the kind; ret 4; returns the count): the carried count of the kind, the sum of the counts of
+       the two records whose key equals the kind (keys at +0x50 and +0x5C, counts at +0x54 and +0x60). The name is a guess. */
+    int CarriedCount(int kind);
+
+    /* 0x448B90 (thiscall, two arguments: the kind, the amount; ret 8; returns the amount left, in eax). A negative amount does nothing
+       and returns 0. Otherwise each record of the kind gives up min(count, amount) (its key is cleared when its count reaches zero),
+       the taken amount is added to field6C, and the amount left is returned. Then, when the target (targetId, read at +0x14 with no
+       test, as the original does) has the selection bits 0x600, slot 33 runs with 1. The name is a guess. */
+    int TakeCarried(int kind, int amount);
 
     /* 0x448F20 (thiscall, no arguments; ret 0): the job cleanup. Clears field6C; when byte +0x2E is set, the building of field38
        gets DispatchTaskKindA (targetId, 2); when byte +0x2D is set and byte +0x48 is zero, the pile of word +0x4A gets its slot 15
@@ -246,5 +256,7 @@ int32_t CC_THISCALL S4R_CDonkeyRole_CheckTarget(game::roles::settlers::CDonkeyRo
 void CC_THISCALL S4R_CDonkeyRole_Dump(game::roles::settlers::CDonkeyRole *self, void *stream); /* 0x4482F0, ret 4 */
 bool CC_THISCALL S4R_CDonkeyRole_Slot33(game::roles::settlers::CDonkeyRole *self, bool flag); /* 0x4493D0, ret 4 */
 void CC_THISCALL S4R_CDonkeyRole_HandleEvent(game::roles::settlers::CDonkeyRole *self, game::simulation::ObjectBase *settler, game::roles::RoleEvent *ev); /* 0x449490, ret 8 */
+int CC_THISCALL S4R_CDonkeyRole_CarriedCount(game::roles::settlers::CDonkeyRole *self, int kind); /* 0x448AC0, ret 4 */
+int CC_THISCALL S4R_CDonkeyRole_TakeCarried(game::roles::settlers::CDonkeyRole *self, int kind, int amount); /* 0x448B90, ret 8 */
 
 #endif
