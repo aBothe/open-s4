@@ -8,10 +8,11 @@
 namespace game::ai {
 
 /* 0x50BB70 (thiscall, no arguments; ret 0): Start. */
-void CBitCursor::Start()
+int32_t CBitCursor::Start()
 {
     index = start;
     bit = static_cast<uint32_t>(static_cast<int32_t>(1u << (static_cast<uint32_t>(start) & 31u)) >> 1);
+    return start;
 }
 
 /* 0x50BB90 (thiscall, no arguments; ret 0): Advance. The loop shifts the bit up and steps the index while the index is below the
@@ -38,10 +39,11 @@ uint32_t CBitCursor::Advance()
 
 } /* namespace game::ai */
 
-void CC_THISCALL S4R_CBitCursor_Start(game::ai::CBitCursor *self)
+int32_t CC_THISCALL S4R_CBitCursor_Start(game::ai::CBitCursor *self)
 {
-    self->Start();
+    const int32_t result = self->Start();
     S4R_NO_TAIL_JUMP();
+    return result;
 }
 
 uint32_t CC_THISCALL S4R_CBitCursor_Advance(game::ai::CBitCursor *self)

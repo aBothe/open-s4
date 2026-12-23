@@ -10,6 +10,7 @@
 
 /* CMessageStack.cpp - CMessageStack (CMessageStack.hpp) */
 #include "s4.h"
+#include "engine/IEventEngine.hpp"
 #include "game/net/CMessageStack.hpp"
 #include "game/net/SMsgNode.hpp"
 using game::net::CMessageStack;
@@ -47,11 +48,24 @@ uint32_t CMessageStack::Append(engine::CEvn_Logic *ev)
     headNode->prev           = node;
     node->prev->next         = node;
     /* 0x57C0B0 (cdecl, dst then src): the whole event goes to the node's payload at +8 */
-    ((void (CC_CDECL *)(void *, const void *))0x0057C0B0)(reinterpret_cast<uint8_t *>(node) + 8, ev);
+    engine::CEvn_Logic::CopyTo(reinterpret_cast<uint8_t *>(node) + 8, ev);
     count++;
     const uint32_t now = ((uint32_t(CC_STDCALL *)(void))IAT_PTR(0x005C194C))();
     stamp18            = now;
     return now;
+}
+
+/* 0x57D790 (thiscall, no argument; plain ret; returns al): the state is the expected count. -1 gives false at once. When the count
+ * is above the state, the trace "MsgStacks.cpp: Message stack is: %d expected: %d!" gets (count, state) through S4R_Trace (0x4F69B0).
+ * The result is state == count; the state is read again after the trace, the count is the one read before it. */
+bool CMessageStack::CountMatchesState()
+{
+    if (state == -1)
+        return false;
+    const int32_t n = count;
+    if (n > state)
+        S4R_Trace(reinterpret_cast<const char *>(0x00664A60u), n, state);
+    return state == n;
 }
 
 /* 0x57D720: take every node out of the list, release its object (slot 2) and delete the node */
@@ -111,6 +125,20 @@ CMessageStack *CC_THISCALL S4R_CMessageStack_Construct(CMessageStack *self)
 uint32_t CC_THISCALL S4R_CMessageStack_Append(CMessageStack *self, engine::CEvn_Logic *ev)
 {
     const uint32_t r = self->Append(ev);
+    S4R_NO_TAIL_JUMP();
+    return r;
+}
+
+bool CC_THISCALL S4R_CMessageStack_CountMatchesState(CMessageStack *self)
+{
+    const bool r = self->CountMatchesState();
+    S4R_NO_TAIL_JUMP();
+    return r;
+}
+
+void *CC_CDECL S4R_CEvn_Logic_CopyTo(void *dst, const void *src)
+{
+    void *const r = engine::CEvn_Logic::CopyTo(dst, src);
     S4R_NO_TAIL_JUMP();
     return r;
 }

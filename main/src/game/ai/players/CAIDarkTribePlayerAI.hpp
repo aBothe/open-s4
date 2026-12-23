@@ -36,6 +36,10 @@ public:
      * block, the two arguments; ret 8; not rebuilt) runs on it and its eax is returned; otherwise nullptr. The original's
      * exception frame is cleanup-only (it frees the block when the constructor throws); this port does not reproduce it. */
     static void *CreateListObject(void *secondary, uint32_t value);
+    /* 0x50D760 (thiscall, ecx = the object, one stack argument: the player; ret 4; returns the object in eax): Construct. Runs the
+     * base constructor 0x50C910 with the player and flag 1, then sets the primary vptr 0x5F6A9C (+0) and the secondary vptr 0x5F6A90
+     * (+4). Called by CAIPlayerAI::Create for race 3. */
+    static void *Construct(void *object, int32_t player);
 
     uint32_t vptr;         /* +0x00: the vtable 0x5F6A90 */
     uint8_t  base04[0x08];  /* +0x04: the base's fields as far as the rebuilt code does not use them */
@@ -64,5 +68,6 @@ void CC_STDCALL S4R_CAIDarkTribePlayerAI_Save(game::ai::players::CAIDarkTribePla
 void CC_THISCALL S4R_CAIDarkTribePlayerAI_Slot5(game::ai::players::CAIDarkTribePlayerAI *self);                              /* 0x50DA20 (slot 5, ret 0) */
 void CC_STDCALL S4R_CAIDarkTribePlayerAI_Slot4(game::ai::players::CAIDarkTribePlayerAI *self);                              /* 0x50D8E0 (slot 4, ret 4) */
 void *CC_CDECL S4R_CAIDarkTribePlayerAI_CreateListObject(void *secondary, uint32_t value);                                  /* 0x5103A0 (cdecl) */
+void *CC_THISCALL S4R_CAIDarkTribePlayerAI_Construct(void *object, int32_t player);                                        /* 0x50D760 (thiscall, ret 4; eax) */
 
 #endif

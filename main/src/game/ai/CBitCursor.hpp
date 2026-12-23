@@ -18,8 +18,8 @@ public:
     uint32_t bit;       /* +0x10 */
 
     /* 0x50BB70 (thiscall, no arguments; ret 0): Start. The index becomes the start index, and the bit becomes (1 << start) >> 1
-       (the shift count is taken modulo 32, and the shift is signed). */
-    void Start();
+       (the shift count is taken modulo 32, and the shift is signed). Returns the start index, which the original leaves in eax and its callers test. */
+    int32_t Start();
 
     /* 0x50BB90 (thiscall, no arguments; ret 0): Advance. Moves the cursor to the next index below the limit whose bit is set in the
        mask (the bit moves up one per step). Returns the new index when one is found; otherwise the index and bit become 0 and the
@@ -31,7 +31,7 @@ public:
 
 static_assert(sizeof(game::ai::CBitCursor) == 0x14, "CBitCursor is five dwords");
 
-void CC_THISCALL S4R_CBitCursor_Start(game::ai::CBitCursor *self); /* 0x50BB70 (thiscall, ret 0) */
+int32_t CC_THISCALL S4R_CBitCursor_Start(game::ai::CBitCursor *self); /* 0x50BB70 (thiscall, ret 0) */
 uint32_t CC_THISCALL S4R_CBitCursor_Advance(game::ai::CBitCursor *self); /* 0x50BB90 (thiscall, ret 0) */
 
 #endif

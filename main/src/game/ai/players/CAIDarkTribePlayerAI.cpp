@@ -70,6 +70,16 @@ Fn VtableSlot(void *obj, uint32_t byteOffset)
 
 namespace game::ai::players {
 
+/* 0x50D760 (thiscall, ecx = the object, one stack argument: the player; ret 4; eax = the object): Construct. The base constructor
+   0x50C910 runs with flag 1; then the primary vptr 0x5F6A9C (+0) and the secondary vptr 0x5F6A90 (+4) are set. */
+void *CAIDarkTribePlayerAI::Construct(void *object, int32_t player)
+{
+    CAIPlayerAI::ConstructBase(object, player, 1u);
+    *reinterpret_cast<uint32_t *>(object) = 0x005F6A9Cu;
+    *reinterpret_cast<uint32_t *>(static_cast<char *>(object) + 4) = 0x005F6A90u;
+    return object;
+}
+
 /* 0x5103A0 (cdecl, two stack arguments; returns eax): the list object factory (see the header). The block of 0x418 bytes is
    allocated by operator new (0x5B0242); the constructor 0x511040 runs on it and its eax is the result. */
 void *CAIDarkTribePlayerAI::CreateListObject(void *secondary, uint32_t value)
@@ -276,6 +286,14 @@ void CC_THISCALL S4R_CAIDarkTribePlayerAI_Slot5(CAIDarkTribePlayerAI *self)
 void CC_STDCALL S4R_CAIDarkTribePlayerAI_Save(CAIDarkTribePlayerAI *self, io::stream::CMemStream *stream)
 {
     self->Save(*stream);
+}
+
+/* 0x50D760 (thiscall, one stack argument, ret 4; eax = the object): thunk to CAIDarkTribePlayerAI::Construct */
+void *CC_THISCALL S4R_CAIDarkTribePlayerAI_Construct(void *object, int32_t player)
+{
+    void *result = game::ai::players::CAIDarkTribePlayerAI::Construct(object, player);
+    S4R_NO_TAIL_JUMP();
+    return result;
 }
 
 /* 0x5103A0: thunk to CAIDarkTribePlayerAI::CreateListObject (cdecl, two stack arguments; returns eax) */

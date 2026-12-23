@@ -9,6 +9,10 @@
 #include "msvc6.h"
 #include "msvc6_list.h"
 
+namespace game::simulation {
+class ObjectBase;
+}
+
 namespace game::trade {
 class CInternationalTrader {
 public:
@@ -30,10 +34,11 @@ public:
     struct Entry {
         msvc6::List<Record> first;   /* +0x00 */
         msvc6::List<Record> second;  /* +0x0C */
-        uint8_t pad18[4];            /* +0x18 */
+        int32_t field18;             /* +0x18: a dword compared with the loop index of ReleaseObject (the name is a guess) */
         uint8_t field1C[9];          /* +0x1C */
     };
     static_assert(offsetof(Entry, second) == 0x0C, "CInternationalTrader::Entry::second");
+    static_assert(offsetof(Entry, field18) == 0x18, "CInternationalTrader::Entry::field18");
     static_assert(offsetof(Entry, field1C) == 0x1C, "CInternationalTrader::Entry::field1C");
 
     /* 0x4B1180 (thiscall, no arguments; ret 0): the base-part store of the vptr, and nothing else */
@@ -60,6 +65,14 @@ public:
     static void SetFlag(uint32_t player, uint32_t offset, uint8_t value);
     /* 0x4B1680 (stdcall: player, offset; ret 8): that byte becomes 1 when it is zero, else 0 */
     static void ToggleFlag(uint32_t player, uint32_t offset);
+
+    /* 0x4B0B10 (thiscall, one argument: the object, a building of kind 8, or null; ret 4; returns al). The object is released from
+       this trader's list (field04 is the player): the pairs of the player's entry keyed by the object are gathered (0x4B1C50), and
+       the result is 0 for a null object or a missing entry, 1 when the player differs or nothing is left to do. Otherwise the
+       pairs are passed to the role's 0x441EA0 (when 0x4B16D0 answers), a loop over the entries from index 1 looks for a matched
+       id (0x4B0CF0), and on a match the role and the matched building are notified and the matched building's role gets 0x4419E0.
+       The vector of pairs is freed (operator delete) on every path that allocated it. */
+    bool ReleaseObject(game::simulation::ObjectBase *object);
 };
 static_assert(offsetof(CInternationalTrader, field04) == 0x04, "field04");
 static_assert(offsetof(CInternationalTrader, version08) == 0x08, "version08");
@@ -72,5 +85,6 @@ void CC_STDCALL S4R_CInternationalTrader_Load(void *object, void *stream); /* 0x
 void CC_STDCALL S4R_CInternationalTrader_Save(void *object, void *stream); /* 0x4B1560 */
 void CC_STDCALL S4R_CInternationalTrader_SetFlag(uint32_t player, uint32_t offset, uint8_t value); /* 0x4B1660 */
 void CC_STDCALL S4R_CInternationalTrader_ToggleFlag(uint32_t player, uint32_t offset); /* 0x4B1680 */
+uint8_t CC_THISCALL S4R_CInternationalTrader_ReleaseObject(game::trade::CInternationalTrader *self, game::simulation::ObjectBase *object); /* 0x4B0B10 (ret 4) */
 
 #endif

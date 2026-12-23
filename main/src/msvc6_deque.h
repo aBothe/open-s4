@@ -294,7 +294,7 @@ static_assert(offsetof(DequeRecord<uint16_t>, count) == 0x2C, "DequeRecord::coun
 /* the hook entries of the deque steps (uint16_t elements, the list records of the object manager and the eco sectors) */
 void CC_THISCALL S4R_DequeIteratorClear(msvc6::DequeIterator<uint16_t> *self);
 void CC_THISCALL S4R_DequeIncrement(msvc6::DequeIterator<uint16_t> *self);
-void CC_THISCALL S4R_DequeDecrement(msvc6::DequeIterator<uint16_t> *self);
+msvc6::DequeIterator<uint16_t> *CC_THISCALL S4R_DequeDecrement(msvc6::DequeIterator<uint16_t> *self);
 void CC_THISCALL S4R_DequeAdd(msvc6::DequeIterator<uint16_t> *self, int n);
 void CC_THISCALL S4R_DequeIteratorInit(msvc6::DequeIterator<uint16_t> *self, uint16_t *elem, uint16_t **slot);
 void **CC_CDECL S4R_DequeCopyRange(void *const *first, void *const *last, void **out);

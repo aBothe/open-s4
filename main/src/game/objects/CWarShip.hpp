@@ -66,12 +66,20 @@ public:
     uint8_t ScanRingCells(uint32_t x, int32_t y);
 
     /* 0x46D630 (thiscall, no arguments; ret 0; no result: the caller 0x46D2C0 does not read eax). When the byte at +0xC0 is set and
-       the byte at +0x6B is below the dword at the record's +0x54: the nearest object from 0x46D6C0 (thiscall, not rebuilt; returns
+       the byte at +0x6B is below the dword at the record's +0x54: the nearest object from NearestRival (0x46D6C0; returns
        an id) is a pile; the take is (the virtual slot 55 times (the pile's byte +0x45 less its byte +0x46)) and the room (record
        +0x54 less the byte +0x6B) takes the smaller one as a signed value; the pile gives that many items (CPile::TakeAmount,
        0x41A560) divided by the slot 55 value again, and the byte at +0x6B grows by the low byte of the smaller value. The name is
        a guess. */
     void LoadFromNearbyPile();
+
+    /* 0x46D6C0 (thiscall, no arguments; ret 0; returns eax: the id of the nearest rival pile, or 0). Gives 0 for race 1. It walks the
+       objects of the iterator 0x51C730 / 0x51C780 (buffer of 0xF8 bytes; radius 0x14 around this position); an object of type 0x1F
+       with the same race whose raw field at +0x58 casts (0x5B03B0) to the class 0x627AE0 and whose virtual slot 15 accepts the
+       owner reference (typeData +0x50) gives an id through virtual slot 14. A pile of kind 0x10 with a positive amount (amountByte
+       less byte46) is measured by game::map::HexDistance from this position; the smallest distance (below 0x4000) wins. The name
+       is a guess. */
+    uint32_t NearestRival();
 
     /* 0x46D340 (thiscall, no arguments; ret 0; virtual slot 47 of CWarShip 0x5CB250): the record step of the warship, the same
        shape as CCatapult::Slot47 (0x463FE0). It calls ApplyRecord(null) (0x46A3B0). When the byte +0x6C (n) is not zero and the
@@ -117,6 +125,7 @@ void CC_THISCALL S4R_CWarShip_Slot27(game::simulation::CWarShip *self, const uin
 uint32_t CC_THISCALL S4R_CWarShip_LevelTableEntry(game::simulation::CWarShip *self); /* 0x46D1F0 (thiscall, ret 0) */
 uint8_t CC_THISCALL S4R_CWarShip_ScanRingCells(game::simulation::CWarShip *self, uint32_t x, int32_t y); /* 0x46D570 (ret 8) */
 void CC_THISCALL S4R_CWarShip_LoadFromNearbyPile(game::simulation::CWarShip *self); /* 0x46D630 (thiscall, ret 0) */
+uint32_t CC_THISCALL S4R_CWarShip_NearestRival(game::simulation::CWarShip *self); /* 0x46D6C0 (thiscall, ret 0) */
 void CC_THISCALL S4R_CWarShip_Slot36(game::simulation::CWarShip *self);
 void CC_THISCALL S4R_CWarShip_Slot47(game::simulation::CWarShip *self);
 void CC_THISCALL S4R_CWarShip_DtorBody(game::simulation::CWarShip *self);

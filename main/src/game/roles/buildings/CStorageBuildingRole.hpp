@@ -106,6 +106,16 @@ public:
        or 2 adds 8 - byte47 - slot 10 when the pile's slot 15 equals the key; other states add nothing. See the .cpp */
     uint32_t SumForKey(int32_t key);
 
+    /* 0x43ADA0 (thiscall, no arguments; ret 0; returns eax): the first listed id (the vector at +0x1B0; the count is the footprint's byte
+       +0x39, signed) whose object is a pile (kind 0x10, else null: the role read faults, as the original does) and whose role's State
+       (0x41CB60) is 0; 0 when none. Called by CEcoSector::FindForPile (the owner is a storage). */
+    uint32_t FindIdWithStateZero();
+
+    /* 0x43AD30 (thiscall, two stack arguments: the kind, the id; ret 8; returns bool): the first listed id equal to id (a 16-bit compare
+       with the 32-bit argument) gets its pile role's SetState(2) (0x41CAC0), then the pile's kind (+0x44) gets the low byte of kind.
+       False when no listed id matches. Called by CEcoSector::FindForPile. */
+    bool SetPileKindAndState(uint8_t kind, uint32_t id);
+
     /* 0x43A480 (thiscall, two arguments: the object and the flag, of which only the low byte counts; ret 8): virtual slot 22.
        Sets the globals 0x7945A0 to 0x7945A9 and the pairs at 0x7945AC from the listed objects, then sends the event 0x25C (flag)
        or 0x25A. See the .cpp */
@@ -185,6 +195,8 @@ uint32_t CC_THISCALL S4R_CStorageBuildingRole_FindPileIdForKey(game::roles::buil
 void CC_THISCALL S4R_CStorageBuildingRole_Slot22(game::roles::buildings::CStorageBuildingRole *self, game::simulation::ObjectBase *object, int32_t flag); /* 0x43A480 */
 void CC_THISCALL S4R_CStorageBuildingRole_SetKeyState(game::roles::buildings::CStorageBuildingRole *self, uint32_t key, uint32_t value); /* 0x43A7A0 */
 uint32_t CC_THISCALL S4R_CStorageBuildingRole_SumForKey(game::roles::buildings::CStorageBuildingRole *self, int32_t key); /* 0x43AE10 (ret 4) */
+uint32_t CC_THISCALL S4R_CStorageBuildingRole_FindIdWithStateZero(game::roles::buildings::CStorageBuildingRole *self); /* 0x43ADA0 (ret 0) */
+bool CC_THISCALL S4R_CStorageBuildingRole_SetPileKindAndState(game::roles::buildings::CStorageBuildingRole *self, uint8_t kind, uint32_t id); /* 0x43AD30 (ret 8) */
 uint32_t CC_THISCALL S4R_CStorageBuildingRole_FindIdToRelease(game::roles::buildings::CStorageBuildingRole *self, uint32_t key); /* 0x43AC20 (ret 4) */
 void CC_THISCALL S4R_CStorageBuildingRole_ReleaseListedPile(game::roles::buildings::CStorageBuildingRole *self, uint32_t id); /* 0x43B120 (ret 4) */
 void CC_THISCALL S4R_CStorageBuildingRole_ClearListedPile(game::roles::buildings::CStorageBuildingRole *self, uint32_t id); /* 0x43B040 (ret 4) */

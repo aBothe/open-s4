@@ -8,6 +8,8 @@
 #include "StoreVtable.hpp"
 #include "game/CTutorial.hpp"
 #include "CInputProcessor.hpp"
+#include "engine/IEventEngine.hpp"
+#include "engine/IGuiEngine.hpp"
 #include "game/script/CGameScriptManager.hpp"
 
 using game::script::CGameScriptManager;
@@ -150,4 +152,23 @@ int32_t CC_THISCALL S4R_CTutorial_HandleEvent(CTutorial *self, int32_t *out, con
     const int32_t result = self->HandleEvent(out, msg);
     S4R_NO_TAIL_JUMP();
     return result;
+}
+
+/* 0x004BBFD0 (thiscall, no arguments; ret 0): the teardown, in the original's order. The unrebuilt helpers 0x4BC6D0 and 0x4BC020
+   (ret 0) do not read ecx, so they are called as plain functions. The GUI and event engine calls are the stdcall imports of
+   the original (the GUI object is the global at 0xA32A0C). The original's EH frame is not reproduced: the body does not raise. */
+void CTutorial::Teardown()
+{
+    unknown04 = 0;
+    ((void (CC_CDECL *)(void))0x004BC6D0)();
+    ((void (CC_CDECL *)(void))0x004BC020)();
+    ((void (CC_STDCALL *)(engine::IGuiEngine *, int, bool))IAT_PTR(0x005C12B0))(engine::IGuiEngine::Current(), 0x24, false);
+    ((void (CC_STDCALL *)(engine::IGuiEngine *, void *))IAT_PTR(0x005C12C0))(engine::IGuiEngine::Current(), nullptr);
+    engine::IEventEngine::Current()->UnRegisterHandle(reinterpret_cast<void *>(static_cast<uintptr_t>(kInstance)));
+}
+
+void CC_THISCALL S4R_CTutorial_Teardown(CTutorial *self)
+{
+    self->Teardown();
+    S4R_NO_TAIL_JUMP();
 }

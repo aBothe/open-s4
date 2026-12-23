@@ -152,12 +152,61 @@ bool CMessageStacks::ShiftChannels()
     return true;
 }
 
-/* 0x57E180 (thiscall, one stack argument: the channel; ret 4; returns al). The stacks come from 0x57E0E0 (not rebuilt; it returns
- * the stack of (channel, player) with the player taken as a byte). False at the first player whose stack has a count. */
+/* 0x57E0E0 (thiscall, two stack arguments: the channel, the player; ret 8; returns eax): the stack at (channel, player & 0xFF). The
+ * row of a channel is 0x20 bytes (8 pointers, the player in the low byte). */
+CMessageStack *CMessageStacks::Stack(int channel, int player)
+{
+    return *At(channel, player & 0xFF);
+}
+
+/* 0x57DFD0 (thiscall, one stack argument: out; ret 4; returns out). The first player whose channel-0 stack has a count (in order, the
+ * loop stops there) gives its front event through 0x57D5E0 (not rebuilt; it has an EH frame of its own; called by address into a local
+ * buffer of 0x20 bytes). The copy: +4 to +0x17 (four dwords and the four bytes at +0x14), +0x18 (dword), +0x1C (word), +0x1F (byte) come
+ * from the local; the player byte +0x1E is the player index + 1; +0x1D is not written. When no stack has a count, the event is the
+ * empty one: vtable 0x603F70, type, wParam, lParam, extra, handled, logic18, logic1c and player are 0. The original also reads the
+ * event engine's handle chain (0xA32A10) and writes it into +0x10, and the zero store that follows replaces it: the read is not
+ * made here. */
+engine::CEvn_Logic *CMessageStacks::FrontOfFirstBusyStack(engine::CEvn_Logic *out)
+{
+    CMessageStack *found = nullptr;
+    int32_t        index = 0;
+    for (int32_t i = 0; i < players; ++i) {
+        CMessageStack *const s = *At(0, i);
+        if (s->count != 0) {
+            found = s;
+            index = i;
+            break;
+        }
+    }
+    if (found == nullptr) {
+        out->vtable  = reinterpret_cast<const void *>(static_cast<uintptr_t>(0x00603F70u));
+        out->type    = 0;
+        out->wParam  = 0;
+        out->lParam  = 0;
+        out->extra   = 0;
+        out->handled = 0;
+        out->logic18 = 0;
+        out->logic1c = 0;
+        out->player  = 0;
+        return out;
+    }
+    alignas(4) uint8_t local[0x20];
+    ((void(CC_THISCALL *)(void *, void *))0x0057D5E0)(found, local);
+    uint8_t *const d = reinterpret_cast<uint8_t *>(out);
+    __builtin_memcpy(d + 0x04, local + 0x04, 0x14);
+    __builtin_memcpy(d + 0x18, local + 0x18, 4);
+    __builtin_memcpy(d + 0x1C, local + 0x1C, 2);
+    d[0x1E] = static_cast<uint8_t>(index + 1);
+    d[0x1F] = local[0x1F];
+    out->vtable = reinterpret_cast<const void *>(static_cast<uintptr_t>(0x00603F70u));
+    return out;
+}
+
+/* 0x57E180 (thiscall, one stack argument: the channel; ret 4; returns al). False at the first player whose stack has a count. */
 bool CMessageStacks::ChannelEmpty(int channel)
 {
     for (int pl = 0; pl < players; ++pl) {
-        CMessageStack *const s = ((CMessageStack *(CC_THISCALL *)(void *, int, int))0x0057E0E0)(this, channel, pl);
+        CMessageStack *const s = Stack(channel, pl);
         if (s->count != 0)
             return false;
     }
@@ -166,7 +215,7 @@ bool CMessageStacks::ChannelEmpty(int channel)
 
 /* 0x57E350 (thiscall, two stack arguments: the tick, the mask pointer; ret 8; returns al). The original keeps its result byte in the
  * first argument's slot, starting at 1. diff = tick - tick658 and now = timeGetTime() are taken first. For each player with a flag-0
- * channel-0 stack, the stack at (diff, player) is checked by 0x57D790 (not rebuilt, returns al); when the check fails, the result is 0
+ * channel-0 stack, the stack at (diff, player) is checked by CMessageStack::CountMatchesState (0x57D790); when the check fails, the result is 0
  * and the player's bit is set in *mask (the mask is not cleared). The original then reads the row-1 stack's stamp and compares
  * 71 * reserved08 + stamp with now (unsigned, jae skips): on the taken branch it sets the same bit again, so nothing changes. That
  * comparison is kept here as the reads it makes; the result is not used. */
@@ -180,7 +229,7 @@ bool CMessageStacks::CheckTick(int tick, uint32_t *mask)
         if (row0->flag != 0)
             continue;
         CMessageStack *const s = *At(diff, pl);
-        if (((bool (CC_THISCALL *)(void *))0x0057D790)(s))
+        if (s->CountMatchesState())
             continue;
         ok = false;
         *mask |= 1u << pl;
@@ -188,6 +237,20 @@ bool CMessageStacks::CheckTick(int tick, uint32_t *mask)
         (void)(timeout < now); /* the original sets the same bit again here: no change */
     }
     return ok;
+}
+
+CMessageStack *CC_THISCALL S4R_CMessageStacks_Stack(CMessageStacks *self, int channel, int player)
+{
+    CMessageStack *const r = self->Stack(channel, player);
+    S4R_NO_TAIL_JUMP();
+    return r;
+}
+
+engine::CEvn_Logic *CC_THISCALL S4R_CMessageStacks_FrontOfFirstBusyStack(CMessageStacks *self, engine::CEvn_Logic *out)
+{
+    engine::CEvn_Logic *const r = self->FrontOfFirstBusyStack(out);
+    S4R_NO_TAIL_JUMP();
+    return r;
 }
 
 bool CC_THISCALL S4R_CMessageStacks_ShiftChannels(CMessageStacks *self)

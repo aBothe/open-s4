@@ -79,8 +79,6 @@ using game::ai::agents::SAISquadTableEntry;
 #define AI_SQUADS_PLAYER_RECORD  0x007D89B0                      /* the player's 0x58-byte record (+4 and +8 are the draw's factors) */
 #define AI_SQUADS_PLAYER_STRIDE  0x58
 
-/* the owner-side calls (the original's functions, kept as calls; the arguments are the original's) */
-#define FUN_00513290_Counts      ((void (CC_THISCALL *)(void *owner, uint32_t a1, uint32_t a2, uint32_t a3, uint32_t a4))0x00513290)
 
 /* a field of an object at a byte offset (for the objects that have no type here) */
 template <typename T>
@@ -605,7 +603,7 @@ uint32_t CAIAgentSquads::Tick(uint32_t arg1, uint32_t arg2)
 
     uint32_t packed1 = (static_cast<uint32_t>(V) << 16) | static_cast<uint32_t>(nUnder);
     uint32_t packed2 = (static_cast<uint32_t>(e1) << 16) | static_cast<uint32_t>(deficit);
-    FUN_00513290_Counts(owner, 0x1E, packed2, packed1, 0);
+    owner->PushRecordToChildren(0x1E, packed2, packed1, 0);
 
     int32_t Sf = owner->items[2]->childCount + owner->items[3]->childCount;
     return (Sf <= 10) ? 0u : 0xA000u;

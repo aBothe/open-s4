@@ -44,6 +44,9 @@
 #include "game/ai/sectors/CAISectorAI.hpp"
 #include "game/ai/AIObjectTable.hpp"
 #include "game/ai/players/CAIFreeObjectChain.hpp"
+#include "game/ai/players/CAIDarkTribePlayerAI.hpp"
+#include "game/ai/players/CAINormalPlayerAI.hpp"
+#include "game/CPlayerManager.hpp"
 
 using game::ai::players::CAIPlayerAI;
 
@@ -386,6 +389,60 @@ void CC_STDCALL S4R_CAIPlayerAI_Tick(CAIPlayerAI *self)
 void CC_THISCALL S4R_CAIPlayerAI_NoOpSlot5(CAIPlayerAI *self)
 {
     self->NoOpSlot5();
+}
+
+/* 0x50C910 (thiscall, the object as ecx, the player and the flag; ret 8; not rebuilt): the base constructor, called by address */
+void CAIPlayerAI::ConstructBase(void *object, int32_t player, uint32_t flag)
+{
+    ((void (CC_THISCALL *)(void *, int32_t, uint32_t))0x0050C910u)(object, player, flag);
+}
+
+/* 0x50C740 (cdecl, two stack arguments: the player and the load stream or 0; ret 0; eax = the object): Create. The race of the
+   player (S4R_CPlayerManager_Race) is 3 for a dark tribe player. The first node of the pool at AI_RELEASE_HEAD is taken (the
+   next index at its +4 becomes the head; the new head's field a is set to -1). The object is constructed when the pool gave one.
+   Then the primary vtable slot 2 runs thiscall with no argument (stream 0), or the secondary vtable (object + 4) slot 0 runs
+   stdcall with the object's secondary base and the stream. Bug of the original kept: an empty pool gives a null object, and the
+   vtable reads on it crash. The original's exception frame is cleanup-only and is not reproduced. */
+void *CAIPlayerAI::Create(int32_t player, io::stream::CMemStream *arg)
+{
+    const int32_t race = S4R_CPlayerManager_Race(static_cast<uint32_t>(player));
+
+    char *object = nullptr;
+    const int32_t head = AI_RELEASE_HEAD;
+    if (head >= 0) {
+        char *node = reinterpret_cast<char *>(0x007D9074u + static_cast<uintptr_t>(head) * 692u);
+        const int32_t next = *reinterpret_cast<int32_t *>(node + 4);
+        AI_RELEASE_HEAD = next;
+        if (next >= 0) {
+            *reinterpret_cast<int32_t *>(0x007D9074u + static_cast<uintptr_t>(next) * 692u) = -1;
+        }
+        object = node;
+    }
+
+    void *result = nullptr;
+    if (object != nullptr) {
+        result = (race == 3) ? game::ai::players::CAIDarkTribePlayerAI::Construct(object, player)
+                             : game::ai::players::CAINormalPlayerAI::Construct(object, player);
+    }
+
+    /* the vtable reads of the original: a null result faults here, as it does there */
+    void **primary = *reinterpret_cast<void ***>(result);
+    if (arg == nullptr) {
+        ((void (CC_THISCALL *)(void *))primary[2])(result);
+    } else {
+        void *secondary = static_cast<char *>(result) + 4;
+        void **secondaryVtable = *reinterpret_cast<void ***>(secondary);
+        ((void (CC_STDCALL *)(void *, io::stream::CMemStream *))secondaryVtable[0])(secondary, arg);
+    }
+    return result;
+}
+
+/* 0x50C740 (cdecl, two stack arguments; ret 0; eax = the object): thunk to CAIPlayerAI::Create */
+void *CC_CDECL S4R_CAIPlayerAI_Create(int32_t player, io::stream::CMemStream *arg)
+{
+    void *result = game::ai::players::CAIPlayerAI::Create(player, arg);
+    S4R_NO_TAIL_JUMP();
+    return result;
 }
 
 /* 0x50C890 (slot 3): thunk to CAIPlayerAI::Release (stdcall, ret 4) */

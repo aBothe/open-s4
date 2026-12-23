@@ -13,6 +13,7 @@
 #include "game/CGameSettings.hpp"
 #include "game/CGameType.hpp"
 #include "game/CTextMsgHandler.hpp"
+#include "game/CTutorial.hpp"
 #include "game/net/CNetGame.hpp"
 #include "game/states/CStateGame.hpp"
 #include "engine/IEventEngine.hpp"
@@ -22,7 +23,6 @@
 
 /* the calls of the body that are not rebuilt (their names are not known yet) */
 #define CSTATEGAME_CALL_4E5270      ((void (CC_CDECL *)(void))0x004E5270)
-#define CSTATEGAME_CALL_4BBFD0      ((void (CC_THISCALL *)(void *))0x004BBFD0) /* CTutorial object (0x7B3F98) */
 
 /* the element destructor of the record array (0x4C5300): releases the MsvcString at the record's start */
 static void CC_THISCALL CStateGame_ReleaseRecordString(void *record)
@@ -41,7 +41,7 @@ void CStateGame::DestructBody()
     Timed() = 0;
     CSTATEGAME_CALL_4E5270();
     if (static_cast<::game::CGameType *>(Session20())->IsType4())
-        CSTATEGAME_CALL_4BBFD0((void *)0x007B3F98);
+        CTutorial::Instance().Teardown();
     ReleaseGuiObjects();
     ::game::CTextMsgHandler::Clear();
     ::engine::IGfxEngine::Current()->SetTickCounterAdress(nullptr);

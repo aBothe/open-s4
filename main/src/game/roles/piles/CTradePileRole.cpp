@@ -30,8 +30,6 @@ using game::simulation::CObjectList;
 #define TRADE_TYPE_ID        GAME_VAR(int, 0x00627AD8)   /* the role's type id (slot 0) */
 #define PILEROLE_DELETE_FLAG 0x01                        /* bit 0 of the scalar deleting destructor: free the block */
 
-#define ORIG_49AB10(s, a, b)  ((void (CC_THISCALL *)(void *, int, unsigned))0x0049AB10)(s, a, b) /* ret 8 */
-#define ORIG_49C6E0(o, a, b)  ((void (CC_THISCALL *)(void *, uint32_t, uint32_t))0x0049C6E0)(o, a, b) /* the sector object's deliver; ret 8 */
 #define ORIG_41A320(p, a)     ((uint32_t (CC_THISCALL *)(void *, int))0x0041A320)(p, a)          /* ret 4; returns eax */
 
 /* the pile's virtual slot 10 is CPile::GetAmountByte (0x419C30, ret 0; the byte at +0x45). The helpers below call it as "GetHealth" */
@@ -91,7 +89,7 @@ void CTradePileRole::Slot4(game::simulation::CPile *pile)
     if (entry->type != TRADE_ENTRY_KIND_WORD)
         return;
     uint32_t sectorIndex = reinterpret_cast<game::simulation::CBuilding *>(entry)->CellRecordHighWord();
-    ORIG_49AB10(reinterpret_cast<void **>(game::ecosector::CEcoSectorManager::Instance().slots)[sectorIndex], index, pile->id);
+    static_cast<game::ecosector::CEcoSector *>(reinterpret_cast<void **>(game::ecosector::CEcoSectorManager::Instance().slots)[sectorIndex])->AddPairV1A8(index, pile->id);
 }
 
 /* 0x41CC90 (thiscall, one argument: the pile; ret 4): slot 5 */
@@ -293,7 +291,7 @@ void CTradePileRole::Slot10(game::simulation::CPile *pile)
                 if (entry->HasFlag(game::simulation::ObjectFlags::Bit12)) {
                     void *target = game::ecosector::CEcoSectorManager::Instance().slots[sector];
                     uint32_t result = PILE_VT_15(pile);
-                    ORIG_49C6E0(target, index, result);
+                    static_cast<game::ecosector::CEcoSector *>(target)->PushToKindQueue(index, result);
                 }
             }
             pile->RegisterForLogicUpdate(0x1F);

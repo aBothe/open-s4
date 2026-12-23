@@ -10,7 +10,8 @@
  *   stream's vtable +0x00) and pushed at the end; when the vector is full it grows (new size = size + (1, or size when size > 1), the
  *   items copied, the new item stored, the old block freed through 0x5AFEF6, first, last and end set); tag 0x221AE301.
  *   The original's first copy loop of the old items is never run by the compiled code and is left out.
- *   The helpers 0x50A1A0, 0x50A1F0, 0x50A170 and 0x50A190 are not called: their work is written out in the port.
+ *   The helpers 0x50A1A0 and 0x50A1F0 are the CopyItems and FillItems statics; 0x50A170 is Items::Size (the same value as Count, eax
+ *   returned) and 0x50A190 is DestroyItems (an empty bare ret 8). The rebuilt Load does not call them: their work is written out in the port.
  *   Layout: head at +4, vector at +8 (first +0xC, last +0x10, end +0x14).
  */
 
@@ -141,7 +142,29 @@ void CAIEventQueue::FillItems(CAIEventQueue::Item *dest, uint32_t count, const C
             *dest = *value;
     }
 }
+
+/* 0x50A190 (stdcall, ret 8; begin, end): DestroyItems. The original is a bare ret 8: nothing is freed and nothing is written. */
+void CAIEventQueue::DestroyItems(CAIEventQueue::Item *begin, CAIEventQueue::Item *end)
+{
+    (void)begin;
+    (void)end;
+}
 } /* namespace game::ai */
+
+/* 0x50A170 (thiscall, no stack arguments; ret 0; eax): thunk to Items::Size */
+int32_t CC_THISCALL S4R_CAIEventQueue_Items_Size(const CAIEventQueue::Items *self)
+{
+    const int32_t size = self->Size();
+    S4R_NO_TAIL_JUMP();
+    return size;
+}
+
+/* 0x50A190 (stdcall, ret 8): thunk to CAIEventQueue::DestroyItems */
+void CC_STDCALL S4R_CAIEventQueue_DestroyItems(CAIEventQueue::Item *begin, CAIEventQueue::Item *end)
+{
+    CAIEventQueue::DestroyItems(begin, end);
+    S4R_NO_TAIL_JUMP();
+}
 
 /*
  * 0x509E60 (slot 0, stdcall (self, stream), ret 8): the load, the mirror of the save. The vector is emptied (last = first) and

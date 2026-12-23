@@ -8,6 +8,7 @@
 /* CEcoSector.cpp - CEcoSector (CEcoSector.hpp): the settlers of a sector, in lists per slot */
 #include "s4.h"
 #include "game/ecosector/CEcoSector.hpp"
+#include "game/roles/buildings/CStorageBuildingRole.hpp"
 #include "game/objects/CMapObject.hpp"
 #include "game/objects/CBuilding.hpp"
 #include "game/objects/ObjectKind.hpp"
@@ -45,7 +46,7 @@ void CEcoSector::Push(int slot, unsigned id)
     obj->previousListId = 0;
     unsigned head = slotHead[slot];
     if (head)
-        ((game::simulation::MovingEntity *)CObjectList::Instance()[head])->previousListId = (uint16_t)id;
+        ((game::simulation::MovingEntity *)game::simulation::CObjectList::Instance()[head])->previousListId = (uint16_t)id;
     obj->nextListId = (uint16_t)head;
     slotHead[slot] = (uint16_t)id;
     obj->AddFlag(ObjectFlags::InCellList);
@@ -139,14 +140,14 @@ bool CEcoSector::RemoveTripleV1B8(uint32_t owner, uint32_t id, uint32_t value)
 /* 0x49A7E0 (ret 4) */
 void CEcoSector::Remove(unsigned id)
 {
-    game::simulation::MovingEntity *obj = (game::simulation::MovingEntity *)CObjectList::Instance()[id];
+    game::simulation::MovingEntity *obj = (game::simulation::MovingEntity *)game::simulation::CObjectList::Instance()[id];
     uint16_t prev = obj->previousListId, next = obj->nextListId;
     if (prev)
-        ((game::simulation::MovingEntity *)CObjectList::Instance()[prev])->nextListId = next;
+        ((game::simulation::MovingEntity *)game::simulation::CObjectList::Instance()[prev])->nextListId = next;
     else
         slotHead[obj->type] = next;
     if (next)
-        ((game::simulation::MovingEntity *)CObjectList::Instance()[next])->previousListId = prev;
+        ((game::simulation::MovingEntity *)game::simulation::CObjectList::Instance()[next])->previousListId = prev;
     obj->nextListId = 0;
     obj->previousListId = 0;
     obj->RemoveFlag(ObjectFlags::InCellList);
@@ -498,8 +499,9 @@ static game::roles::IBuildingRole *BuildingRoleOf(game::simulation::ObjectBase *
 
 /* 0x49B360 (thiscall, one argument: the pile; ret 4; returns eax; see the header). The loop keeps bestId (esi in the original),
    bestOwner (the pair's first dword of the best candidate) and bestDistance (starts at 0xFFFF, compared as signed). The pile's kind
-   is read by its virtual slot 15 (no arguments) each time the original reads it. The role's slot 14 and 0x43ADA0 are called as
-   the original does; 0x43AD30 gets (the kind, bestId) as its two stack arguments, as the original pushes them. */
+   is read by its virtual slot 15 (no arguments) each time the original reads it. The role's slot 14 is called as the original
+   does; the storage role's FindIdWithStateZero (0x43ADA0) and SetPileKindAndState (0x43AD30, given (the kind, bestId)) are the
+   rebuilt members of that role. */
 uint32_t game::ecosector::CEcoSector::FindForPile(game::simulation::CPile *pile)
 {
     using PileKindFn = uint32_t (CC_THISCALL *)(void *);
@@ -521,17 +523,17 @@ uint32_t game::ecosector::CEcoSector::FindForPile(game::simulation::CPile *pile)
             continue;
         }
         const uint32_t owner = reinterpret_cast<const uint32_t *>(static_cast<uintptr_t>(v1C8.begin))[i * 2];
-        game::simulation::ObjectBase *const obj = CObjectList::Instance()[owner];
+        game::simulation::ObjectBase *const obj = game::simulation::CObjectList::Instance()[owner];
         game::roles::IBuildingRole *const role = BuildingRoleOf(obj);
         const uint32_t pileKind2 = reinterpret_cast<PileKindFn>(VFUNC(pile, 15))(pile);
         uint32_t found = ((uint32_t(CC_THISCALL *)(void *, uint32_t))VFUNC(role, 14))(role, pileKind2);
         if (found == 0)
-            found = ((uint32_t(CC_THISCALL *)(void *))0x0043ADA0)(role);
+            found = static_cast<game::roles::buildings::CStorageBuildingRole *>(role)->FindIdWithStateZero();
         if (found == 0) {
             ++i;
             continue;
         }
-        game::simulation::ObjectBase *const other = CObjectList::Instance()[found];
+        game::simulation::ObjectBase *const other = game::simulation::CObjectList::Instance()[found];
         const uint32_t pilePos = static_cast<uint32_t>(static_cast<int>(pile->pos));
         const int32_t px = static_cast<int32_t>(pilePos & 0xFFFFu);
         const int32_t py = static_cast<int32_t>(pilePos) >> 16;
@@ -554,9 +556,9 @@ uint32_t game::ecosector::CEcoSector::FindForPile(game::simulation::CPile *pile)
     RemovePairV1A8(bestOwner, bestId);
     const uint32_t pileKind3 = reinterpret_cast<PileKindFn>(VFUNC(pile, 15))(pile);
     ((void(CC_THISCALL *)(void *, uint32_t, uint32_t, uint32_t))0x0049ADA0)(this, bestOwner, bestId, pileKind3);
-    game::roles::IBuildingRole *const ownerRole = BuildingRoleOf(CObjectList::Instance()[bestOwner]);
+    game::roles::IBuildingRole *const ownerRole = BuildingRoleOf(game::simulation::CObjectList::Instance()[bestOwner]);
     const uint32_t pileKind4 = reinterpret_cast<PileKindFn>(VFUNC(pile, 15))(pile);
-    ((void(CC_THISCALL *)(void *, uint32_t, uint32_t))0x0043AD30)(ownerRole, pileKind4, bestId);
+    static_cast<game::roles::buildings::CStorageBuildingRole *>(ownerRole)->SetPileKindAndState(static_cast<uint8_t>(pileKind4), bestId);
     return bestId;
 }
 
@@ -567,10 +569,7 @@ uint32_t CC_THISCALL S4R_CEcoSector_FindForPile49B360(game::ecosector::CEcoSecto
     return result;
 }
 
-/* 0x49D980 (thiscall, one argument: the pile; ret 4). The original's eax is not kept: no caller reads it. The callee 0x49B780 (ret 8,
-   thiscall, its own EH frame stays in the original) is still called by address. */
-#define ORIG_49B780_PRODUCE(s, id, v)   ((void (CC_THISCALL *)(void *, uint32_t, uint32_t))0x0049B780)(s, id, v)
-
+/* 0x49D980 (thiscall, one argument: the pile; ret 4). The original's eax is not kept: no caller reads it. */
 void game::ecosector::CEcoSector::ProducePile(game::simulation::CPile *pile)
 {
     if (pile == nullptr)
@@ -578,13 +577,51 @@ void game::ecosector::CEcoSector::ProducePile(game::simulation::CPile *pile)
     const uint32_t found = FindForPile(pile);
     if (found == 0)
         return;
-    ORIG_49B780_PRODUCE(this, static_cast<uint32_t>(pile->id), found);
+    ProduceEntry(static_cast<uint32_t>(pile->id), found);
 }
 
 void CC_THISCALL S4R_CEcoSector_ProducePile49D980(game::ecosector::CEcoSector *self, game::simulation::CPile *pile)
 {
     self->ProducePile(pile);
     S4R_NO_TAIL_JUMP();
+}
+
+/* 0x49B780 (thiscall, two stack arguments: the pile's id (a1) and the target's id (a2); ret 8; bool in al). The original's EH frame
+   (handler 0x5B5F48, FuncInfo 0x612CC8 with no try block) is not reproduced: its unwind action only covers the event record, which
+   has no destructor. 0x41A950 (the target's list append, thiscall, one argument, ret 4) is still called by address. */
+bool game::ecosector::CEcoSector::ProduceEntry(uint32_t pileId, uint32_t targetId)
+{
+    if (pileId == targetId || pileId == 0 || targetId == 0)
+        return false;
+    game::simulation::ObjectBase *const pileObj = game::simulation::CObjectList::Instance()[pileId];
+    const int32_t packed = static_cast<int32_t>(pileObj->pos);
+    const int32_t x = static_cast<int32_t>(static_cast<uint32_t>(packed) & 0xFFFFu);
+    const int32_t y = packed >> 16;
+    const uint32_t found = static_cast<uint32_t>(NearestFlagged(1, x, y));
+    if (found == 0)
+        return false;
+    Remove(found);
+
+    game::tasks::CEntityEvent event;
+    event.vtbl = reinterpret_cast<void *>(0x005C2524u);
+    event.event = 10;
+    event.type = 0;
+    event.data0 = 0;
+    event.data1 = static_cast<int>(pileId);
+    event.data2 = static_cast<int>(targetId);
+    game::simulation::ObjectBase *const target = game::simulation::CObjectList::Instance()[found];
+    ((void (CC_THISCALL *)(void *, void *))VFUNC(target, 20))(target, &event);
+
+    static_cast<game::simulation::CPile *>(pileObj)->AddEntry(static_cast<int>(found), 1, 2);
+    ((void (CC_THISCALL *)(void *, int))0x0041A950)(game::simulation::CObjectList::Instance()[targetId], static_cast<int>(found));
+    return true;
+}
+
+uint8_t CC_THISCALL S4R_CEcoSector_ProduceEntry49B780(game::ecosector::CEcoSector *self, uint32_t pileId, uint32_t targetId)
+{
+    const uint8_t result = self->ProduceEntry(pileId, targetId) ? 1 : 0;
+    S4R_NO_TAIL_JUMP();
+    return result;
 }
 
 /* 0x49DA90 (thiscall, one stack argument: a byte; ret 4). Word24(1) (the word at +0x26) is compared (signed) with word22 + word20,
@@ -609,7 +646,7 @@ uint8_t CC_THISCALL S4R_CEcoSector_ExceedsLimit(game::ecosector::CEcoSector *sel
 void game::ecosector::CEcoSector::MoveToSlot(uint32_t id, int32_t kind)
 {
     Remove(id);
-    game::simulation::ObjectBase *const obj = CObjectList::Instance()[id];
+    game::simulation::ObjectBase *const obj = game::simulation::CObjectList::Instance()[id];
     game::roles::ISettlerRole *const role = static_cast<game::simulation::CSettler *>(obj)->role;
     ((void (CC_THISCALL *)(void *, int32_t))VFUNC(role, 29))(role, kind);
     ++word22;
@@ -626,7 +663,7 @@ void CC_THISCALL S4R_CEcoSector_MoveToSlot(game::ecosector::CEcoSector *self, ui
    zero. The original's eax is not kept: no caller reads it. */
 void game::ecosector::CEcoSector::LeaveSlot(uint32_t id)
 {
-    game::simulation::ObjectBase *const obj = CObjectList::Instance()[id];
+    game::simulation::ObjectBase *const obj = game::simulation::CObjectList::Instance()[id];
     game::roles::ISettlerRole *const role = static_cast<game::simulation::CSettler *>(obj)->role;
     ((void (CC_THISCALL *)(void *, int32_t))VFUNC(role, 29))(role, 0);
     if (word22 != 0)
@@ -648,7 +685,7 @@ int32_t game::ecosector::CEcoSector::NearestFlagged(int32_t slot, int32_t x, int
     int32_t best = 0;
     uint32_t id = static_cast<uint32_t>(FirstId(slot));
     while (id != 0) {
-        game::simulation::MovingEntity *const obj = static_cast<game::simulation::MovingEntity *>(CObjectList::Instance()[id]);
+        game::simulation::MovingEntity *const obj = static_cast<game::simulation::MovingEntity *>(game::simulation::CObjectList::Instance()[id]);
         if (obj->HasFlag(ObjectFlags::Bit12)) {
             const uint32_t packed = static_cast<uint32_t>(static_cast<int>(obj->pos));
             const int32_t objX = static_cast<int32_t>(packed & 0xFFFFu);
@@ -677,14 +714,14 @@ int32_t CC_THISCALL S4R_CEcoSector_NearestFlagged(game::ecosector::CEcoSector *s
    data words zero) through its virtual slot 20. Returns the found id, or 0 when none. */
 uint32_t game::ecosector::CEcoSector::ClaimNearest(uint32_t objectId, int32_t kind)
 {
-    game::simulation::ObjectBase *const obj = CObjectList::Instance()[objectId];
+    game::simulation::ObjectBase *const obj = game::simulation::CObjectList::Instance()[objectId];
     const uint32_t packed = static_cast<uint32_t>(static_cast<int>(obj->pos));
     const int32_t found = NearestFlagged(kind, static_cast<int32_t>(packed & 0xFFFFu), static_cast<int32_t>(packed) >> 16);
     if (found == 0)
         return 0;
     const uint32_t foundId = static_cast<uint32_t>(found);
     Remove(foundId);
-    CObjectList::Instance()[foundId]->GiveOwnIdTo(objectId);
+    game::simulation::CObjectList::Instance()[foundId]->GiveOwnIdTo(objectId);
 
     game::tasks::CEntityEvent event;
     event.vtbl = reinterpret_cast<void *>(0x005C2524u);
@@ -693,7 +730,7 @@ uint32_t game::ecosector::CEcoSector::ClaimNearest(uint32_t objectId, int32_t ki
     event.data0 = static_cast<int>(objectId);
     event.data1 = 0;
     event.data2 = 0;
-    game::simulation::ObjectBase *const target = CObjectList::Instance()[foundId];
+    game::simulation::ObjectBase *const target = game::simulation::CObjectList::Instance()[foundId];
     ((void (CC_THISCALL *)(void *, void *))VFUNC(target, 20))(target, &event);
     return foundId;
 }
@@ -701,6 +738,48 @@ uint32_t game::ecosector::CEcoSector::ClaimNearest(uint32_t objectId, int32_t ki
 uint32_t CC_THISCALL S4R_CEcoSector_ClaimNearest(game::ecosector::CEcoSector *self, uint32_t objectId, int32_t kind)
 {
     const uint32_t result = self->ClaimNearest(objectId, kind);
+    S4R_NO_TAIL_JUMP();
+    return result;
+}
+
+/* 0x49C5D0 (thiscall, two stack arguments: the object id and the plan's word1; ret 8): see CEcoSector.hpp. The original's SEH frame
+   (fs:[0], the unwind action 0x5B5FF0 that only destroys the event) is not reproduced; the event is a local here. */
+int32_t game::ecosector::CEcoSector::DeliverNearest(uint32_t objectId, uint32_t word1)
+{
+    game::simulation::ObjectBase *const source = game::simulation::CObjectList::Instance()[objectId];
+    const uint32_t link = words130[word1];
+    const uint32_t sourcePos = static_cast<uint32_t>(static_cast<int>(source->pos));
+    const int32_t found = ((int32_t(CC_STDCALL *)(uint32_t, int32_t, int32_t))0x0041B630u)(
+        link, static_cast<int32_t>(sourcePos & 0xFFFFu), static_cast<int32_t>(sourcePos) >> 16);
+    if (found <= 0)
+        return -1;
+
+    game::simulation::ObjectBase *const candidate = game::simulation::CObjectList::Instance()[static_cast<uint32_t>(found)];
+    const uint32_t candidatePos = static_cast<uint32_t>(static_cast<int>(candidate->pos));
+    const int32_t nearest = NearestFlagged(1, static_cast<int32_t>(candidatePos & 0xFFFFu), static_cast<int32_t>(candidatePos) >> 16);
+    if (nearest == 0)
+        return -1;
+
+    const uint32_t nearestId = static_cast<uint32_t>(nearest);
+    Remove(nearestId);
+    static_cast<game::simulation::CPile *>(candidate)->AddEntry(static_cast<int>(nearestId), 1, 2);
+    ((void(CC_THISCALL *)(void *, int32_t))VFUNC(source, 41))(source, static_cast<int32_t>(nearestId));
+
+    game::tasks::CEntityEvent event;
+    event.vtbl = reinterpret_cast<void *>(0x005C2524u);
+    event.event = 0xB;
+    event.type = 0;
+    event.data0 = 1;
+    event.data1 = found;
+    event.data2 = static_cast<int>(objectId);
+    game::simulation::ObjectBase *const target = game::simulation::CObjectList::Instance()[nearestId];
+    ((void(CC_THISCALL *)(void *, void *))VFUNC(target, 20))(target, &event);
+    return nearest;
+}
+
+int32_t CC_THISCALL S4R_CEcoSector_DeliverNearest(game::ecosector::CEcoSector *self, uint32_t objectId, uint32_t word1)
+{
+    const int32_t result = self->DeliverNearest(objectId, word1);
     S4R_NO_TAIL_JUMP();
     return result;
 }

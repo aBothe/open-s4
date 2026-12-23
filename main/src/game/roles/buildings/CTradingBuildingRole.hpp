@@ -337,6 +337,20 @@ public:
        ship to a trade for a building of type 0x20 (see the .cpp). The name is a guess. */
     uint8_t AssignShipToTrade(game::simulation::CBuilding *building, game::simulation::ObjectBase *target, uint32_t flag);
 
+    /* 0x43FF90 (thiscall, three stack arguments: the building, the target, the flag; ret 0xC; answers al; not virtual). The donkey
+       counterpart of AssignShipToTrade: a donkey (kind 1, found near the building's cell or by its cell object) gets the building
+       and the target ids and the target's position, and the event 10 goes to it through its virtual slot 20. Returns 1 when the
+       key-pair count (0x43D330, value 2, flag) is nonzero or the donkey is assigned; 0 when no object is found. */
+    uint8_t AssignDonkeyToTrade(game::simulation::CBuilding *building, game::simulation::ObjectBase *target, uint32_t flag);
+
+    /* 0x43E4E0 (thiscall, one stack argument: the target's id; ret 4; not virtual; no result). The carriers of the trade get the id:
+       the 12-byte entries at +0x2A0 by their kind (dword +4): kind 1 (a ship of kind 2 or 4 with byte +0xBD zero and GetDwordB8 2)
+       gets SetIdA8; kind 2 (a settler's donkey role with entries[1].byte08 zero and field40 2) gets SetPtrAt34; kind 3 (a cart of kind
+       2 or 4 with GetPending138 2) gets SetObjectIdA, and a non-cart entry is removed from the key-pair list (KeyPairList_Remove, 3).
+       Then field278 (a ship) gets SetIdA8 when flag27C is set; else field290 (a cart) gets SetObjectIdA when flag294 is set; else
+       the donkey of field284 gets SetPtrAt34 when flag288 is set. Null objects are passed on as the original does. */
+    void NotifyCarriersOfTarget(uint32_t targetId);
+
     /* 0x43E750 (thiscall, two arguments: the building, the flag; ret 8; not virtual). Void: the original's al is not read by its
        callers (a failed path leaves a stack byte the callers never test). See the .cpp for the steps. The name is a guess. */
     void TryTradeTarget(game::simulation::CBuilding *building, uint32_t flag);
@@ -581,6 +595,8 @@ uint8_t CC_THISCALL S4R_CTradingBuildingRole_AssignIdlePilesForIndex(game::roles
 uint32_t CC_THISCALL S4R_CTradingBuildingRole_ChooseOwnerAction(game::roles::buildings::CTradingBuildingRole *self); /* 0x441690 (ret 0) */
 int32_t CC_THISCALL S4R_CTradingBuildingRole_SumTradeAmounts(game::roles::buildings::CTradingBuildingRole *self, uint32_t flag); /* 0x441430 (ret 4) */
 uint8_t CC_THISCALL S4R_CTradingBuildingRole_AssignShipToTrade(game::roles::buildings::CTradingBuildingRole *self, game::simulation::CBuilding *building, game::simulation::ObjectBase *target, uint32_t flag); /* 0x43F450 (ret 0xC) */
+uint8_t CC_THISCALL S4R_CTradingBuildingRole_AssignDonkeyToTrade(game::roles::buildings::CTradingBuildingRole *self, game::simulation::CBuilding *building, game::simulation::ObjectBase *target, uint32_t flag); /* 0x43FF90 (ret 0xC) */
+void CC_THISCALL S4R_CTradingBuildingRole_NotifyCarriersOfTarget(game::roles::buildings::CTradingBuildingRole *self, uint32_t targetId); /* 0x43E4E0 (ret 4) */
 void CC_THISCALL S4R_CTradingBuildingRole_SweepShipTarget(game::roles::buildings::CTradingBuildingRole *self); /* 0x43FC80 (ret 0) */
 void CC_THISCALL S4R_CTradingBuildingRole_ServeShipPiles(game::roles::buildings::CTradingBuildingRole *self); /* 0x43F860 (ret 0) */
 void CC_THISCALL S4R_CTradingBuildingRole_ServeDonkeyPiles(game::roles::buildings::CTradingBuildingRole *self); /* 0x440280 (ret 0) */

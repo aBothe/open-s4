@@ -2911,10 +2911,9 @@ uint32_t CInputProcessor::PickObjectIdAt(int32_t x, int32_t y)
         if (obj->HasNoFlag(ObjectFlags::Selectable | ObjectFlags::SelectableAux)) {
             continue;
         }
-        uint32_t idValue = id;
-        /* 0x442240 (boundary; thiscall on the candidates; the end value and the id pointer; ret 8; the result is not used) */
-        ((void (CC_THISCALL *)(void *, uint32_t, uint32_t *))0x00442240u)(
-            reinterpret_cast<void *>(&cand), static_cast<uint32_t>(reinterpret_cast<uintptr_t>(cand.last)), &idValue);
+        uint16_t idValue = id;
+        /* 0x442240: the insert of the id at the end of the candidates (the result is not used) */
+        cand.Insert(cand.last, &idValue);
     }
 
     /* 0x4AEBE0 (boundary; stdcall, the candidates out pointer, x and y; ret 0xC; the ecx argument is ignored) */

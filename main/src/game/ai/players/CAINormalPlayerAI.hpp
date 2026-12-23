@@ -33,6 +33,11 @@ public:
     uint8_t  base04[0x40];  /* +0x04: the base CAIPlayerAI's fields and the sub-objects (their layout is not known here) */
     int32_t  count;         /* +0x44: the number of list objects */
     void    *items[0x20];   /* +0x48: the list objects (count entries; the capacity is not known) */
+
+    /* 0x50DB70 (thiscall, ecx = the object, one stack argument: the player; ret 4; returns the object in eax): Construct. Runs the
+     * base constructor 0x50C910 with the player and flag 0, then sets the primary vptr 0x5F6B8C (+0) and the secondary vptr 0x5F6B80
+     * (+4). Called by CAIPlayerAI::Create for the races other than 3. */
+    static void *Construct(void *object, int32_t player);
 };
 }
 
@@ -42,6 +47,7 @@ static_assert(offsetof(game::ai::players::CAINormalPlayerAI, items) == 0x48, "CA
 
 /* hook entry points (the rebuilt code of CAINormalPlayerAI.cpp; stdcall with the object and the stream, ret 8) */
 void CC_STDCALL S4R_CAINormalPlayerAI_Load(game::ai::players::CAINormalPlayerAI *self, io::stream::CMemStream *stream); /* 0x50DBA0 (slot 0) */
+void *CC_THISCALL S4R_CAINormalPlayerAI_Construct(void *object, int32_t player);                                        /* 0x50DB70 (thiscall, ret 4; eax) */
 void CC_THISCALL S4R_CAINormalPlayerAI_AddChainSectors(game::ai::players::CAINormalPlayerAI *self); /* 0x50CCE0 (thiscall, ret 0) */
 void CC_STDCALL S4R_CAINormalPlayerAI_Save(game::ai::players::CAINormalPlayerAI *self, io::stream::CMemStream *stream); /* 0x50DC40 (slot 1) */
 void CC_THISCALL S4R_CAINormalPlayerAI_Slot5(game::ai::players::CAINormalPlayerAI *self);                              /* 0x50DCB0 (slot 5, ret 0) */

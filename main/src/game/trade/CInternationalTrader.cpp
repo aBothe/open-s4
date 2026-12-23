@@ -7,6 +7,9 @@
 #include "s4.h"
 #include "StoreVtable.hpp"
 #include "CInputProcessor.hpp"
+#include "game/ecosector/EcoVector.hpp"
+#include "game/objects/CBuilding.hpp"
+#include "game/simulation/CObjectList.hpp"
 #include "game/trade/CInternationalTrader.hpp"
 
 using game::trade::CInternationalTrader;
@@ -198,4 +201,109 @@ void CC_STDCALL S4R_CInternationalTrader_SetFlag(uint32_t player, uint32_t offse
 void CC_STDCALL S4R_CInternationalTrader_ToggleFlag(uint32_t player, uint32_t offset)
 {
     game::trade::CInternationalTrader::ToggleFlag(player, offset);
+}
+
+namespace {
+
+/* the 8-byte pair at an address of the gathered vector (the first dword is not read by the original's loop) */
+uint32_t *PairAt(uint32_t address)
+{
+    return reinterpret_cast<uint32_t *>(static_cast<uintptr_t>(address));
+}
+
+/* operator delete (0x5AFEF6, cdecl) of a storage block */
+void FreeStorage(uint32_t block)
+{
+    ((void(CC_CDECL *)(void *))0x005AFEF6)(reinterpret_cast<void *>(static_cast<uintptr_t>(block)));
+}
+
+} /* namespace */
+
+/* 0x4B0B10 (thiscall, one argument: the object, a building of kind 8, or null; ret 4; returns al). Listing:
+   - a null object: 0. The player of the object (byte +0x20 >> 4) is compared with field04 (the trader's player); when they
+     differ the result is 1 and nothing else runs.
+   - the first entry is table[field04] (the table at 0x794F24); when it is null the result is 0.
+   - S4R_CollectByKey4B1C50 (entry, the vector, the object) gathers the 8-byte pairs. When the vector's begin is null or its size
+     has no bits above 2 (no pair), the storage is freed and the result is 1.
+   - when S4R_TableFlagOr1C24(player) answers nonzero (its al is tested), 0x441EA0 runs on the object's role with the second
+     dword of every pair.
+   - the loop from index 1 (index 0 is never visited) runs while the index is below the table's count and nothing is matched:
+     an entry with index != entry0.field18, entry0.field1C[index] set, and entry_index.field1C[player of the object] set, is
+     matched by S4R_FindMatchedId4B0CF0 (entry0, entry_index, object); a nonzero id ends the loop.
+   - on a match: 0x4419E0 (the role, the id), 0x43E750 (the role, the object, 1), then the object of the id (from the object list)
+     must be kind 8 to supply its role, which gets 0x4419E0 (the role, the object's id). A non-building id leaves a null object, and
+     the original then reads the role of null (address 0x58, an access violation); this is kept.
+   - the storage of the pairs is freed (operator delete) on every path that allocated it, then the result is 1.
+   The frame's SEH handler (push -1; push 0x5B69F8; fs:[0]) only restores fs:[0] for the locals: it is not reproduced, as it has no
+   catch. The dword stored at the local +0x18 by the original's first loop is never read and is not kept. */
+bool CInternationalTrader::ReleaseObject(game::simulation::ObjectBase *object)
+{
+    if (object == nullptr)
+        return false;
+    const uint32_t player = object->Player();
+    if (static_cast<uint32_t>(field04) != player)
+        return true;
+
+    Entry *const entry0 = TableBegin()[field04];
+    if (entry0 == nullptr)
+        return false;
+
+    game::simulation::CBuilding *const building = static_cast<game::simulation::CBuilding *>(object);
+    void *const role = building->role;
+
+    game::ecosector::EcoVector pairs{};
+    S4R_CollectByKey4B1C50(reinterpret_cast<uint8_t *>(entry0), reinterpret_cast<uint8_t *>(&pairs),
+                           reinterpret_cast<uint8_t *>(object));
+    if (pairs.begin == 0 || ((pairs.end - pairs.begin) & 0xFFFFFFF8u) == 0) {
+        FreeStorage(pairs.begin);
+        return true;
+    }
+
+    if ((S4R_TableFlagOr1C24(static_cast<uint32_t>(field04)) & 0xFFu) != 0) {
+        for (uint32_t at = pairs.begin; at != pairs.end; at += 8) {
+            const uint32_t second = PairAt(at)[1];
+            ((void(CC_THISCALL *)(void *, uint32_t))0x00441EA0)(role, second);
+        }
+    }
+
+    uint32_t matched = 0;
+    for (uint32_t index = 1;; ++index) {
+        Entry **const table = TableBegin();
+        if (table == nullptr)
+            break;
+        const int32_t count = static_cast<int32_t>(reinterpret_cast<uintptr_t>(TableEnd()) - reinterpret_cast<uintptr_t>(table)) >> 2;
+        if (index >= static_cast<uint32_t>(count))
+            break;
+        if (index != static_cast<uint32_t>(entry0->field18) && entry0->field1C[index] != 0) {
+            Entry *const entryIndex = table[index];
+            if (entryIndex->field1C[player] != 0) {
+                matched = S4R_FindMatchedId4B0CF0(reinterpret_cast<uint8_t *>(entry0), reinterpret_cast<uint8_t *>(entryIndex),
+                                                  reinterpret_cast<uint8_t *>(object));
+                if (matched != 0)
+                    break;
+            }
+        }
+    }
+
+    if (matched != 0) {
+        ((void(CC_THISCALL *)(void *, uint32_t))0x004419E0)(role, matched);
+        ((void(CC_THISCALL *)(void *, game::simulation::CBuilding *, uint32_t))0x0043E750)(role, building, 1u);
+
+        game::simulation::ObjectBase *other = game::simulation::CObjectList::Instance()[matched];
+        if (other == nullptr || static_cast<uint8_t>(other->kind) != 8)
+            other = nullptr;
+        /* a null other reads address 0x58 here, as the original does */
+        void *const otherRole = static_cast<game::simulation::CBuilding *>(other)->role;
+        ((void(CC_THISCALL *)(void *, uint32_t))0x004419E0)(otherRole, static_cast<uint32_t>(object->id));
+    }
+
+    FreeStorage(pairs.begin);
+    return true;
+}
+
+uint8_t CC_THISCALL S4R_CInternationalTrader_ReleaseObject(CInternationalTrader *self, game::simulation::ObjectBase *object)
+{
+    const bool result = self->ReleaseObject(object);
+    S4R_NO_TAIL_JUMP();
+    return result ? 1 : 0;
 }

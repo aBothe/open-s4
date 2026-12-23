@@ -22,6 +22,7 @@
 #include "game/map/Landscape.hpp"
 #include "s4.h"
 #include "game/CGameClock.hpp"
+#include "game/CGroupMgr.hpp"
 #include "game/roles/settlers/CShamanRole.hpp"
 #include "game/simulation/ObjectIds.hpp"
 #include "game/simulation/CObjectList.hpp"
@@ -54,8 +55,6 @@ using game::simulation::CObjectList;
 /* original functions still called (their stack cleanup as in the disassembly) */
 #define ORIG_4B6E50  ((int (CC_CDECL *)(int, int, int, int, int, int))0x004B6E50) /* ret 0, cdecl: six values (kind, tag, x, y, flags, id); not rebuilt */
 #define ORIG_47B780  ((void (CC_THISCALL *)(void *, void *, int, int))0x0047B780) /* ret 0xC: a step of the second base (not rebuilt) */
-
-#define ORIG_474440  ((void (CC_THISCALL *)(void *, int, int, int, int, int))0x00474440) /* ret 0x14: fills a cell list of the walk (not rebuilt) */
 
 #define SHAMAN_JOB_KIND 0x11   /* the kind byte (+0xC) of a job list entry */
 
@@ -473,13 +472,6 @@ void game::roles::settlers::CShamanRole::SetGoalEntry(game::simulation::ObjectBa
 }
 
 namespace game::roles::settlers {
-/* the cell list that 0x474440 fills for TakeJob: count, the index of the next entry (0x45C1E0 reads the entry at index,
-   then moves the index on: index + 1 below count, else 0), then the entries */
-struct CShamanJobCellList {
-    int32_t count;
-    int32_t index;
-    int32_t entries[0x60];
-};
 }
 
 /* the field at a byte offset of a raw object, for the fields the rebuild has no names for yet (used by TakeJob only) */
@@ -592,9 +584,10 @@ void game::roles::settlers::CShamanRole::TakeJob(game::simulation::ObjectBase *s
         const int32_t x = TakeJobField<int16_t>(this, 0x0E);
         const int32_t y = TakeJobField<int16_t>(this, 0x10);
         goalFlags = static_cast<int8_t>(0x80);
-        CShamanJobCellList list = {};
-        ORIG_474440(&list, x, y, 1, 1, settler->pos);
-        const int32_t entry = list.entries[list.index];
+        /* the cell list of TakeJob: its count, the index of the next cell (read here, then moved on), then the cells */
+        CGroupMgr::CellList list = {};
+        list.Fill(x, y, 1, 1, static_cast<int32_t>(settler->pos));
+        const int32_t entry = static_cast<int32_t>(list.cells[list.index]);
         list.index = list.index < list.count ? list.index + 1 : 0;
         const int16_t high = static_cast<int16_t>(entry >> 16);
         const int16_t low = static_cast<int16_t>(entry & 0xFFFF);

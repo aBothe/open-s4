@@ -24,6 +24,7 @@
 #include "game/simulation/CObjectList.hpp"
 #include "game/states/CStateGame.hpp"
 #include "game/map/Landscape.hpp"
+#include "game/tasks/CEntityEvent.hpp"
 
 using game::simulation::SettlerKind;
 
@@ -209,7 +210,7 @@ void CC_THISCALL S4R_CCatapult_LoadFromNeighbourPile(game::simulation::CCatapult
 }
 
 /* 0x463BF0 (thiscall, no arguments; ret 0): see CCatapult.hpp. The original has no null check on the record at +0x60, and
-   the same is kept here. The search 0x463C20 is called by address; its SEH frame stays in the original. */
+   the same is kept here. The search is FindTargetInRange (0x463C20). */
 void game::simulation::CCatapult::AcquireTarget()
 {
     if (mixin.targetId != 0) {
@@ -218,7 +219,7 @@ void game::simulation::CCatapult::AcquireTarget()
     if (static_cast<uint32_t>(ammoCount) >= typeData->ammoCapacity54) {
         return;
     }
-    const uint32_t found = ((uint32_t(CC_THISCALL *)(void *))0x00463C20u)(this);
+    const uint32_t found = FindTargetInRange();
     mixin.targetId = static_cast<int32_t>(found);
 }
 
@@ -226,6 +227,66 @@ CC_THISCALL void S4R_CCatapult_AcquireTarget(game::simulation::CCatapult *self)
 {
     self->AcquireTarget();
     S4R_NO_TAIL_JUMP();   /* keeps the ret 0 of this function */
+}
+
+/* 0x463C20 (thiscall, no arguments; ret 0; returns eax, the id of the target or 0): see CCatapult.hpp. The original's SEH frame only
+   holds the state of its calls (its unwind actions do not run on the normal path), so it is not reproduced. */
+uint32_t game::simulation::CCatapult::FindTargetInRange()
+{
+    const uint32_t player = Player();
+    const uint32_t ownPos = static_cast<uint32_t>(static_cast<int>(this->pos));
+    const uint32_t ownX = ownPos & 0xFFFFu;
+    const int32_t ownY = static_cast<int32_t>(ownPos) >> 16;
+    const int32_t found = ((int32_t(CC_THISCALL *)(void *, uint32_t, uint32_t, int32_t, uint32_t))0x004A1BA0u)(
+        reinterpret_cast<void *>(0x00779890u), player, ownX, ownY, typeData->ownerRef50);
+    if (found <= 0)
+        return 0;
+
+    game::simulation::ObjectBase *const obj = game::simulation::CObjectList::Instance()[static_cast<uint32_t>(found)];
+    int32_t limit = static_cast<int32_t>(typeData->ammoCapacity54) - static_cast<int32_t>(ammoCount);
+    const uint32_t objTerm = ((uint32_t(CC_THISCALL *)(void *))VFUNC(obj, 10))(obj);
+    const uint32_t classTerm = ((uint32_t(CC_THISCALL *)(void *))VFUNC(this, 57))(this);
+    if (static_cast<uint32_t>(limit) >= objTerm * classTerm) {
+        const uint32_t again = ((uint32_t(CC_THISCALL *)(void *))VFUNC(obj, 10))(obj);
+        const uint32_t classAgain = ((uint32_t(CC_THISCALL *)(void *))VFUNC(this, 57))(this);
+        limit = static_cast<int32_t>(again * classAgain);
+    }
+
+    uint32_t out = 0;
+    const uint32_t objPos = static_cast<uint32_t>(static_cast<int>(obj->pos));
+    game::simulation::ObjectBase *const hit = reinterpret_cast<game::simulation::ObjectBase *>(
+        ((void *(CC_CDECL *)(uint32_t, uint32_t, uint32_t, int32_t, uint32_t, int32_t, uint32_t *))0x004BBCB0u)(
+            4u, player, objPos & 0xFFFFu, static_cast<int32_t>(objPos) >> 16, ownX, ownY, &out));
+    const uint32_t scaleOut = ((uint32_t(CC_THISCALL *)(void *))VFUNC(this, 57))(this);
+    const int32_t scaled = static_cast<int32_t>(scaleOut * out);
+    if (scaled < limit)
+        limit = scaled;
+    if (hit == nullptr || limit <= 0)
+        return 0;
+
+    if (hit->type == 1) {
+        static_cast<game::simulation::CPile *>(obj)->AddEntry(static_cast<int>(hit->id), 1, 2);
+        ((void(CC_THISCALL *)(void *, uint32_t))VFUNC(this, 41))(this, static_cast<uint32_t>(hit->id));
+    }
+    const int32_t divisor = static_cast<int32_t>(((uint32_t(CC_THISCALL *)(void *))VFUNC(this, 57))(this));
+    const int32_t quotient = limit / divisor;
+
+    game::tasks::CEntityEvent event;
+    event.vtbl = reinterpret_cast<void *>(0x005C2524u);
+    event.event = 0xB;
+    event.type = 0;
+    event.data0 = quotient;
+    event.data1 = found;
+    event.data2 = static_cast<int>(id);
+    ((void(CC_THISCALL *)(void *, void *))VFUNC(hit, 20))(hit, &event);
+    return hit->id;
+}
+
+uint32_t CC_THISCALL S4R_CCatapult_FindTargetInRange(game::simulation::CCatapult *self)
+{
+    const uint32_t result = self->FindTargetInRange();
+    S4R_NO_TAIL_JUMP();   /* keeps the ret 0 of this function */
+    return result;
 }
 
 CC_THISCALL uint32_t S4R_CCatapult_FindNeighbourCell(game::simulation::CCatapult *self, uint32_t unusedA, uint32_t unusedB)

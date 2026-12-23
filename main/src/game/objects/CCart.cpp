@@ -45,8 +45,7 @@
  *   Bugs of the original kept: the notify helpers read the role of a building (+0x58) and the word at +0x4C of the object
  *   of an id without a check, so an id that is not a building crashes there, as the original does (not reached in a test).
  *   A null entity (object id 0) is dereferenced as the original does.
- *   Still original: 0x461BE0 (a state function with an EH frame; called by address from Step), and the boundary calls
- *   0x43D230, 0x43C630, 0x43C670, 0x43CFC0 (the role tasks) and 0x46AB60 DepositGarrisonPlans (0x4625E0).
+ *   Still original: the boundary calls 0x43D230, 0x43C630, 0x43C670, 0x43CFC0 (the role tasks) and 0x46AB60 DepositGarrisonPlans (0x4625E0).
  *   The garrison list is filled by the original (0x462D50, from the constructor). The EH frame of ReleaseGarrison
  *   (handler 0x5B3D88) is not reproduced; its cleanups only store the task vtable, so the rebuilt function has no frame.
  *   Verification: checkrets 0 mismatches (the goods rows: romans1 seed trace identical with the ten new hooks left out,
@@ -107,8 +106,6 @@ namespace game::simulation {
 
 /* the cell's record index (the eco sector's slot index table, 0x681DFC, one word per cell) and the tile records (their ecoSector) and the sector table (0x7798A4) */
 
-/* the helper 0x461BE0 of Step (thiscall, no arguments; not rebuilt yet; it has an SEH frame) */
-#define FUN_00461BE0_CartHelperA ((void (CC_THISCALL *)(void *))0x00461BE0)
 
 /* 0x461220 (thiscall, one argument: the amount; ret 4). Virtual slot 8. */
 void CCart::TakeDamage(int amount)
@@ -686,13 +683,74 @@ void CCart::HandleEvent(game::tasks::CEntityEvent *event)
     S4R_MovingEntity_HandleEvent46E230(this, event); /* 0x46E230: the base event handler */
 }
 
-/* 0x49C5D0 (thiscall on the sector record; arguments: the object id, then the plan's word1; ret 8, as the caller leaves nothing
-   on the stack). Its meaning is not decoded. */
-#define FUN_0049C5D0_SectorDeliver ((void (CC_THISCALL *)(void *, uint32_t, uint32_t))0x0049C5D0)
+/* 0x461BE0 (thiscall, no arguments; ret 0; returns bool in al): see CCart.hpp. The original's EH frame only writes its state; the
+   garrison slot records are locals here (zeroed, so the pads are clear). */
+bool CCart::RefillGarrisonFromCounters()
+{
+    if (static_cast<uint8_t>(counterD2) > 0) {
+        int32_t index = 0;
+        do {
+            const int32_t value = ((int32_t(CC_THISCALL *)(void *, uint32_t, uint32_t))0x00455CD0u)(
+                reinterpret_cast<void *>(0x0072C450u), static_cast<uint32_t>(id), 0x2Fu);
+            if (value > 0) {
+                counterD2 = static_cast<uint8_t>(counterD2 - 1);
+                game::garrison::CGarrisonSlot slot{};
+                slot.word0 = 1;
+                slot.flag4 = 0;
+                slot.word8 = static_cast<uint32_t>(value);
+                slot.wordC = 0x2Fu;
+                garrisonSlots.InsertN(garrisonSlots.last, 1, &slot);
+            }
+            index++;
+        } while (index < static_cast<int32_t>(static_cast<uint8_t>(counterD2)));
+    }
+
+    if (static_cast<uint8_t>(counterD3) == 0)
+        return true;
+    int32_t index = 0;
+    do {
+        const uint16_t tile = game::map::Landscape::Get().TileIds()[CellIndex()];
+        const uint16_t sectorIndex = game::map::TileRecord::At(tile).EcoSector();
+        if (sectorIndex == 0)
+            return false;
+        game::ecosector::CEcoSector *const sector = game::ecosector::CEcoSectorManager::Instance().slots[sectorIndex];
+        if (sector == nullptr)
+            return false;
+        const uint32_t packed = static_cast<uint32_t>(static_cast<int>(this->pos));
+        const int32_t found = sector->NearestFlagged(1, static_cast<int32_t>(packed & 0xFFFFu), static_cast<int32_t>(packed) >> 16);
+        if (found > 0) {
+            const uint32_t foundId = static_cast<uint32_t>(found);
+            sector->Remove(foundId);
+            game::simulation::ObjectBase *const obj = game::simulation::CObjectList::Instance()[foundId];
+            if (obj == nullptr || obj->kind != game::simulation::ObjectKind::Settler)
+                return false;
+
+            game::tasks::CEntityEvent event;
+            event.vtbl = reinterpret_cast<void *>(0x005C2524u);
+            event.event = 0x18;
+            event.type = 0;
+            event.data0 = static_cast<int>(id);
+            event.data1 = 0;
+            event.data2 = 0;
+            ((void(CC_THISCALL *)(void *, void *))VFUNC(obj, 20))(obj, &event);
+            obj->RemoveFlag(game::simulation::ObjectFlags::Selected | game::simulation::ObjectFlags::Selectable);
+
+            counterD3 = static_cast<uint8_t>(counterD3 - 1);
+            game::garrison::CGarrisonSlot slot{};
+            slot.word0 = 1;
+            slot.flag4 = 0;
+            slot.word8 = foundId;
+            slot.wordC = 1;
+            garrisonSlots.InsertN(garrisonSlots.last, 1, &slot);
+        }
+        index++;
+    } while (index < static_cast<int32_t>(static_cast<uint8_t>(counterD3)));
+    return true;
+}
 
 /* 0x4623A0 (thiscall, no arguments; ret 0; returns bool in al). The eco sector of the cart's cell (the tile record's sector, as in
    Step) gives false when it is 0. Otherwise, for each plan of garrisonPlans in order, while word0 is above word3 the sector record
-   (ECO_SECTOR_TABLE) calls 0x49C5D0 with the object id and word1, then word4 is set to the game tick (dword +0x20 of the object at
+   (ECO_SECTOR_TABLE) calls CEcoSector::DeliverNearest (0x49C5D0) with the object id and word1, then word4 is set to the game tick (dword +0x20 of the object at
    0xA32A04). The list is re-read for each plan, and the bound word0 - word3 is re-read after each call, as the original does. An
    empty list gives true. The name is a guess: the meanings of word0 to word4 are not decoded. Called by Step. */
 bool CCart::ServeGarrisonPlans()
@@ -714,7 +772,7 @@ bool CCart::ServeGarrisonPlans()
             int32_t done = 0;
             do {
                 game::ecosector::CEcoSector *record = game::ecosector::CEcoSectorManager::Instance().slots[sector];
-                FUN_0049C5D0_SectorDeliver(record, static_cast<uint32_t>(id), plan->word1);
+                record->DeliverNearest(static_cast<uint32_t>(id), plan->word1);
                 plan->word4 = static_cast<uint32_t>(game::CGameClock::Instance().GetTick());
                 done++;
             } while (done < static_cast<int32_t>(plan->word0) - static_cast<int32_t>(plan->word3));
@@ -844,7 +902,7 @@ void CCart::Step()
     const uint8_t kind = kindByte;
     if (kind == 0x11) {
         if (directDamageD4 != 0) {
-            FUN_00461BE0_CartHelperA(this);
+            RefillGarrisonFromCounters();
             ServeGarrisonPlans();
             RegisterForLogicUpdate(0x10u);
             return;
@@ -858,7 +916,7 @@ void CCart::Step()
     }
     if (kind == 0x1B) {
         if (directDamageD4 != 0) {
-            FUN_00461BE0_CartHelperA(this);
+            RefillGarrisonFromCounters();
             ServeGarrisonPlans();
             RegisterForLogicUpdate(0x10u);
         }
@@ -2211,6 +2269,13 @@ CC_THISCALL void S4R_CCart_Dump(game::simulation::CCart *self, msvc6::OStream *s
 game::simulation::CCart *CC_CDECL S4R_CCart_CartOfVehicleId(uint32_t id)
 {
     game::simulation::CCart *const result = game::simulation::CCart::CartOfVehicleId(id);
+    S4R_NO_TAIL_JUMP();
+    return result;
+}
+
+bool CC_THISCALL S4R_CCart_RefillGarrisonFromCounters(game::simulation::CCart *self)
+{
+    const bool result = self->RefillGarrisonFromCounters();
     S4R_NO_TAIL_JUMP();
     return result;
 }

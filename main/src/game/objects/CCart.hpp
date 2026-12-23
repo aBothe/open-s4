@@ -38,6 +38,16 @@ public:
        updating lastKind. */
     void Step();
 
+    /* 0x461BE0 (thiscall, no arguments; ret 0; returns bool in al): refills the garrison from the counters. While counterD2 (unsigned)
+       is above the index: 0x455CD0 (not rebuilt, thiscall on 0x72C450 with the object id and 0x2F) gives a value; when it is positive,
+       counterD2 goes down and a garrison slot (word0 1, flag4 0, word8 the value, wordC 0x2F) is inserted at the end of garrisonSlots.
+       Then, while counterD3 is above the index: the eco sector of the cell (TileRecord::EcoSector, 0 gives false) finds the nearest
+       flagged object to this position (NearestFlagged slot 1); when one is found it leaves the sector (Remove), must be a settler
+       (kind 1; otherwise false), gets event 0x18 (data0 this id) through slot 20, loses the flags 0x200 and 0x2000, counterD3 goes
+       down and a garrison slot (word0 1, flag4 0, word8 the object id, wordC 1) is inserted. The name is a guess. The original's
+       EH frame only writes its state, so it is not reproduced. Called by Step. */
+    bool RefillGarrisonFromCounters();
+
     /* 0x460C30 (thiscall, no arguments; ret 0; returns the result buffer 0x732C98). It is CCart virtual slot 5 (the vtable 0x5C9B78 at
        +0x14); the twin of CWheeler::StepAndDraw (0x46E5E0, slot 5 of CWheeler), which the walk-test load calls 38 times, so the slot is live.
        The caller of the slot is not identified. The cart's twin of CShip::StepAndDraw. The flags 0x794C02 / 0x794BCC run 0x470E50, and 0x46A020 always runs. The speed byte +0x65 selects the
@@ -476,6 +486,7 @@ void CC_THISCALL S4R_CCart_ReleaseGarrisonSlotAndNotify(game::simulation::CCart 
 void CC_THISCALL S4R_CCart_ApplyCurrentRecord(game::simulation::CCart *self);
 void CC_THISCALL S4R_CCart_NotifyObjectReleased(game::simulation::CCart *self, uint32_t id);
 void CC_THISCALL S4R_CCart_RemoveIdFromList(game::simulation::CCart *self, uint32_t id);
+bool CC_THISCALL S4R_CCart_RefillGarrisonFromCounters(game::simulation::CCart *self); /* 0x461BE0 */
 void CC_THISCALL S4R_CCart_DrawSprite(game::simulation::CCart *self);
 void CC_THISCALL S4R_CCart_Dump(game::simulation::CCart *self, msvc6::OStream *stream); /* 0x460280 (slot 1) */
 game::simulation::CCart *CC_CDECL S4R_CCart_CartOfVehicleId(uint32_t id); /* 0x4B7B10 (cdecl, plain ret) */

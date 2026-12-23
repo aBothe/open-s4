@@ -23,6 +23,9 @@
 #include "game/EntityConstants.hpp"
 #include "game/tasks/CEntityEvent.hpp"
 #include "game/map/Landscape.hpp"
+#include "game/map/BlockList.hpp"
+#include "game/map/BlockCell.hpp"
+#include "game/animals/AnimalKind.hpp"
 
 using game::simulation::ObjectFlags;
 
@@ -47,6 +50,52 @@ void game::roles::buildings::CGatherBuildingRole::StepAndDraw(game::simulation::
     StoreBaseImages(record, building.Player());
     game::simulation::DrawRecord::PileImage *next = record.piles;
     AddObjectRecord(foundId, next);
+}
+
+/* 0x51CC30 (cdecl, five arguments: x, y, radius, checkKind, cellRecord). The nearest object to (x, y) within the radius, among the
+   objects of the 5 x 5 block window of BlockList::Collect. A block's object list starts at the word 20 * blockIndex of 0x9A469C
+   (blockIndex = by * 64 + bx) and continues through each object's nextId (+0x1E). An object counts when the high word of its tile
+   record (0x9040FC + 20 * tile word, the tile at y * width + x, width at 0x6829A8, tile words at 0x681DFC) equals cellRecord, and,
+   when checkKind is set, when KindFlag of its type is not zero. The distance is |dx| + |dy| when dx and dy have different signs,
+   otherwise max(|dx|, |dy|); only a strictly smaller distance replaces the best. Returns the best object's packed position, or -1
+   when the best distance is larger than the radius. */
+int32_t CGatherBuildingRole::FindNearest(int x, int y, int32_t radius, bool checkKind, uint32_t cellRecord)
+{
+    game::map::BlockList list;
+    list.Collect(x, y, radius);
+    const int32_t width = GAME_VAR(int32_t, 0x006829A8);
+    const uint16_t *const cellWords = GAME_VAR(const uint16_t *, 0x00681DFC);
+    int32_t bestDistance = 0x4000;
+    int32_t bestPos = -1;
+    for (uint32_t i = 0; i < list.count; ++i) {
+        const game::map::BlockCell &block = list.cells[i];
+        const uint32_t blockIndex = static_cast<uint32_t>((block.y << 6) + block.x);
+        uint16_t id = *reinterpret_cast<const uint16_t *>(0x009A469Cu + 20u * blockIndex);
+        while (id != 0) {
+            game::simulation::ObjectBase *obj = CObjectList::Instance()[id];
+            const int32_t pos = static_cast<int32_t>(obj->pos);
+            const int32_t objX = pos & 0xFFFF;
+            const int32_t objY = pos >> 16;
+            const uint16_t tile = cellWords[objY * width + objX];
+            const uint32_t record = *reinterpret_cast<const uint32_t *>(0x009040FCu + 20u * tile);
+            bool ok = (record >> 16) == cellRecord;
+            if (ok && checkKind)
+                ok = game::animals::KindFlag(obj->type) != 0;
+            if (ok) {
+                const int32_t dx = objX - x;
+                const int32_t dy = objY - y;
+                const int32_t ax = dx < 0 ? -dx : dx;
+                const int32_t ay = dy < 0 ? -dy : dy;
+                const int32_t distance = ((dx ^ dy) < 0) ? ax + ay : (ax < ay ? ay : ax);
+                if (distance < bestDistance) {
+                    bestDistance = distance;
+                    bestPos = pos;
+                }
+            }
+            id = obj->nextId;
+        }
+    }
+    return bestDistance <= radius ? bestPos : -1;
 }
 
 /* 0x4307F0 (thiscall, one argument: the building; ret 4): virtual slot 3, the step of the gather (the state machine in
@@ -96,9 +145,9 @@ void CGatherBuildingRole::Step(game::simulation::CBuilding *building)
                 if (building->type == 7) {
                     const uint32_t cellRecord = building->CellRecordHighWord();
                     const uint32_t point = static_cast<uint32_t>(building->point50);
-                    const int32_t res = ((int32_t (CC_CDECL *)(uint32_t, int32_t, uint32_t, uint32_t, uint32_t))0x0051CC30)(
-                        point & 0xFFFF, static_cast<int32_t>(point) >> 16,
-                        *reinterpret_cast<uint32_t *>(static_cast<uint8_t *>(typeEntry) + 0x1EC), 1, cellRecord);
+                    const int32_t res = FindNearest(
+                        static_cast<int32_t>(point & 0xFFFF), static_cast<int32_t>(point) >> 16,
+                        static_cast<int32_t>(*reinterpret_cast<uint32_t *>(static_cast<uint8_t *>(typeEntry) + 0x1EC)), true, cellRecord);
                     if (res != -1) {
                         const int32_t cellWidth = game::map::Landscape::Get().Size();
                         const int32_t cellIndex = (res >> 16) * cellWidth + (res & 0xFFFF);
@@ -433,4 +482,9 @@ CC_THISCALL void S4R_CGatherBuildingRole_Step(game::roles::buildings::CGatherBui
 {
     self->Step(building);
     S4R_NO_TAIL_JUMP();
+}
+
+int32_t CC_CDECL S4R_CGatherBuildingRole_FindNearest(int x, int y, int32_t radius, int checkKind, uint32_t cellRecord)
+{
+    return game::roles::buildings::CGatherBuildingRole::FindNearest(x, y, radius, static_cast<uint8_t>(checkKind) != 0, cellRecord);
 }

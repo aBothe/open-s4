@@ -64,6 +64,15 @@ public:
        (thiscall, no arguments, ret 0, not rebuilt: the target search, called by address). The name is a guess. */
     void AcquireTarget();
 
+    /* 0x463C20 (thiscall, no arguments; ret 0; returns eax: the id of the target, or 0). The target search of AcquireTarget. The
+       warrior record (typeData, +0x60) gives the owner reference (+0x50) for 0x4A1BA0 (not rebuilt) with the player and this position;
+       the found object's value (virtual slot 10) times this class constant (slot 57) is compared with the room (ammoCapacity54 less
+       the byte at +0x6B) and the smaller is taken, then 0x4BBCB0 (not rebuilt, cdecl) gives a record with the output word, which is
+       scaled by slot 57 and taken as a limit when smaller. A record of kind type 1 gets CPile::AddEntry (1, 2) on the found object and
+       slot 41 with its id; then event 0xB goes to the record through slot 20 (data0 the limit divided by slot 57, data1 the found id,
+       data2 this id). Returns the record's id. The name is a guess. */
+    uint32_t FindTargetInRange();
+
     /* 0x4643B0 (thiscall, two arguments, not read; ret 8): virtual slot 35 of CCatapult 0x5C9D58. Walks six cells of the
        ring 0x66E6EC (signed x and y offsets, indexed from the byte at +0x44 modulo 6) around the position at +0x18 and returns
        the packed position (y << 16) + x of the first cell that is empty or holds an object whose kind byte is not zero; 0
@@ -165,6 +174,7 @@ game::simulation::CCatapult *CC_THISCALL S4R_CCatapult_DeletingDestructor(game::
 void CC_THISCALL S4R_CCatapult_DtorBody(game::simulation::CCatapult *self); /* 0x463830 (thiscall, ret 0) */
 void CC_THISCALL S4R_CCatapult_LoadFromNeighbourPile(game::simulation::CCatapult *self);
 void CC_THISCALL S4R_CCatapult_AcquireTarget(game::simulation::CCatapult *self); /* 0x463BF0 (thiscall, ret 0) */
+uint32_t CC_THISCALL S4R_CCatapult_FindTargetInRange(game::simulation::CCatapult *self); /* 0x463C20 (thiscall, ret 0) */
 uint32_t CC_THISCALL S4R_CCatapult_FindNeighbourCell(game::simulation::CCatapult *self, uint32_t unusedA, uint32_t unusedB);
 void CC_THISCALL S4R_CCatapult_Slot3(game::simulation::CCatapult *self);
 void CC_THISCALL S4R_CCatapult_Slot47(game::simulation::CCatapult *self);

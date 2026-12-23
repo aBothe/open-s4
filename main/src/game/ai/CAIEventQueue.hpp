@@ -31,6 +31,15 @@ public:
         Item    *first;    /* +0x04 (the object's +0xC) */
         Item    *last;     /* +0x08 (the object's +0x10) */
         Item    *end;      /* +0x0C (the object's +0x14) */
+
+        /* 0x50A170 (thiscall, no stack arguments; ret 0; returns eax): Size. The number of items, (last - first) / 16; zero when the
+           storage is absent (first is null). The same value as CAIEventQueue::Count. */
+        int32_t Size() const
+        {
+            if (first == nullptr)
+                return 0;
+            return static_cast<int32_t>(last - first);
+        }
     };
 
     uint32_t vptr;         /* +0x00: the vtable 0x5F6470 (set by the constructor; not read by the rebuilt slots) */
@@ -57,13 +66,13 @@ public:
     /* 0x50A1F0 (stdcall, ret 0xC; dest, count, value): stores count copies of *value at dest, one item per step; count 0 does
        nothing. A null dest copies nothing but still advances, as the original. Returns nothing. */
     static void FillItems(Item *dest, uint32_t count, const Item *value);
+    /* 0x50A190 (stdcall, ret 8; begin, end): DestroyItems. An empty function in the original: nothing is freed or changed. */
+    static void DestroyItems(Item *begin, Item *end);
 
     /* the number of items: (last - first) / 16, zero when there is no storage */
     int32_t Count() const
     {
-        if (items.first == nullptr)
-            return 0;
-        return static_cast<int32_t>(items.last - items.first);
+        return items.Size();
     }
 };
 }
@@ -83,5 +92,7 @@ game::ai::CAIEventQueue *CC_THISCALL S4R_CAIEventQueue_Construct(game::ai::CAIEv
 /* the vector helpers of the original's Load (stdcall, no object: the items are the arguments) */
 game::ai::CAIEventQueue::Item *CC_STDCALL S4R_CAIEventQueue_CopyItems(const game::ai::CAIEventQueue::Item *first, const game::ai::CAIEventQueue::Item *last, game::ai::CAIEventQueue::Item *dest); /* 0x50A1A0 (ret 0xC) */
 void CC_STDCALL S4R_CAIEventQueue_FillItems(game::ai::CAIEventQueue::Item *dest, uint32_t count, const game::ai::CAIEventQueue::Item *value); /* 0x50A1F0 (ret 0xC) */
+int32_t CC_THISCALL S4R_CAIEventQueue_Items_Size(const game::ai::CAIEventQueue::Items *self);                                                   /* 0x50A170 (thiscall, ret 0; eax) */
+void CC_STDCALL S4R_CAIEventQueue_DestroyItems(game::ai::CAIEventQueue::Item *begin, game::ai::CAIEventQueue::Item *end);                       /* 0x50A190 (ret 8) */
 
 #endif

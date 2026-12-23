@@ -58,6 +58,11 @@ public:
     void Step(game::simulation::CBuilding *building);
     bool ReturnTrueSlot11();
 
+    /* 0x51CC30 (cdecl, five arguments: x, y, radius, checkKind (a byte in the original), cellRecord; the caller cleans up; not
+       a member of the object, so static): the packed position of the nearest matching object within the radius, or -1 (see
+       the .cpp). Called by Step with the type entry's radius and cellRecord = the building's cell record high word. */
+    static int32_t FindNearest(int x, int y, int32_t radius, bool checkKind, uint32_t cellRecord);
+
     /* 0x425460 (thiscall, no arguments; ret 0): virtual slot 10, returns true */
     bool ReturnTrueSlot10();
 
@@ -124,5 +129,7 @@ void CC_THISCALL S4R_CGatherBuildingRole_NoOpSlot23(game::roles::buildings::CGat
 int CC_THISCALL S4R_CGatherBuildingRole_ReturnSixSlot28(game::roles::buildings::CGatherBuildingRole *self);
 void CC_THISCALL S4R_CGatherBuildingRole_Slot6(game::roles::buildings::CGatherBuildingRole *self, game::simulation::ObjectBase *obj); /* 0x4306A0 */
 void CC_THISCALL S4R_CGatherBuildingRole_Step(game::roles::buildings::CGatherBuildingRole *self, game::simulation::CBuilding *building); /* 0x4307F0 */
+
+int32_t CC_CDECL S4R_CGatherBuildingRole_FindNearest(int x, int y, int32_t radius, int checkKind, uint32_t cellRecord); /* 0x51CC30 */
 
 #endif

@@ -83,6 +83,19 @@ public:
        and with key 4, and TakeNode (0x510CD0, CAISectorAI) runs with key 5. The owner's list fields are not named yet. */
     void GiveNodeTarget(void *node, uint32_t value, uint32_t count);
 
+    /* 0x5123B0 (thiscall, no arguments, ret 0; returns al): DefenceEvaluation, defined in CAINormalSectorAI_DefenceEvaluation.cpp.
+       Walks the buildings of the kind cursor (kKindCursor) for the sector number (+0x104). Returns true when the cursor had no
+       current object on entry. */
+    bool DefenceEvaluation();
+    /* 0x513290 (thiscall, four stack arguments: the record a, b, c, d; ret 0x10): PushRecordToChildren. The record is pushed
+       (PushBack) onto the record vector of each child in kChildren, in child order; nothing when the child count is not positive. */
+    void PushRecordToChildren(uint32_t a, uint32_t b, uint32_t c, uint32_t d);
+
+    /* the kind cursor (CBuildingKindCursor, 0x24 bytes) used by DefenceEvaluation; its found object is at +0x18 */
+    enum : uint32_t {
+        kKindCursor = 0xD50
+    };
+
     /* the offsets of the embedded sub-objects (each one's first dword is its vtable pointer): group 1 (Load through vtable
        slot 0, Save through slot 1) and group 2 (Load through slot 3, Save through slot 4) */
     enum : uint32_t {
@@ -224,5 +237,7 @@ void CC_THISCALL S4R_CAINormalSectorAI_GiveNodeTarget(game::ai::sectors::CAINorm
 bool CC_THISCALL S4R_CAINormalSectorAI_ChildRecord_PairIsValid(const game::ai::sectors::CAINormalSectorAI::ChildRecord *self); /* 0x507E10 (thiscall, ret 0) */
 bool CC_THISCALL S4R_CAINormalSectorAI_Slot10(game::ai::sectors::CAINormalSectorAI *self, const uint32_t *record);         /* 0x5136E0 (slot 10, ret 4) */
 game::ai::sectors::CAINormalSectorAI *CC_CDECL S4R_CAINormalSectorAI_Create(void *secondary, uint32_t flag); /* 0x510330 (cdecl, ret 0) */
+bool CC_THISCALL S4R_CAINormalSectorAI_DefenceEvaluation(game::ai::sectors::CAINormalSectorAI *self); /* 0x5123B0 (thiscall, ret 0; returns al) */
+void CC_THISCALL S4R_CAINormalSectorAI_PushRecordToChildren(game::ai::sectors::CAINormalSectorAI *self, uint32_t a, uint32_t b, uint32_t c, uint32_t d); /* 0x513290 (thiscall, ret 0x10) */
 
 #endif

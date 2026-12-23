@@ -37,7 +37,9 @@
 #include "game/tasks/TaskEntryList.hpp"
 #include "game/roles/settlers/CDonkeyRole.hpp"
 #include "game/simulation/ObjectByteFields.hpp"
+#include "game/tasks/KeyPairCount.hpp"
 #include "game/tasks/KeyPairList.hpp"
+#include "game/tasks/ObjectTaskArm.hpp"
 #include "game/tasks/TaskOwnerFields.hpp"
 #include "game/map/Landscape.hpp"
 
@@ -461,11 +463,158 @@ void CTradingBuildingRole::Slot3(game::simulation::CBuilding *building)
     if (owner->HasFlag(game::simulation::ObjectFlags::Bit12)) {
         if (list2AC != nullptr) {
             game::simulation::ObjectBase *const arg = (static_cast<uint8_t>(owner->kind) == 8) ? owner : nullptr;
-            /* 0x4B0B10 (thiscall, one argument; ret 4; the original's list call with the owner) */
-            ((void (CC_THISCALL *)(void *, game::simulation::ObjectBase *))0x004B0B10)(list2AC, arg);
+            static_cast<game::trade::CInternationalTrader *>(list2AC)->ReleaseObject(arg);
         }
         SweepTargetsForBuilding(building);
     }
+}
+
+/* 0x43FF90 (thiscall, three stack arguments: the building, the target, the flag; ret 0xC; answers al; not virtual). The donkey
+ * counterpart of AssignShipToTrade. Listing: when S4R_KeyPairCount(this, 2, flag) is nonzero the answer is 1. Else the object is
+ * found in one of two ways: when 0x440140 (this, building; not rebuilt: the building's cell holds a kind 1 object of type 0x3C)
+ * answers true, the cell object id of the building (S4R_ObjectTaskArm_CellObjectIdOf, zero gives 0) is looked up in the object
+ * list; otherwise the nearest object of kind 1 and type 0x3C to the building's cell (point4C: x in the low word, y in the high
+ * word) is FindNearestObject(1, 0x3C, player, x, y). Without an object the answer is 0. The object's donkey role (its role at +0x64,
+ * DonkeyTaskOf) must have a zero field40 (S4R_TaskOwnerFields_GetDwordAt40), else the answer is 1. Then the donkey gets the
+ * building's id (S4R_CDonkeyRole_SetField38), the target's id (S4R_TaskOwnerFields_SetPtrAt34) and 2 (SetOwnerValue). Its prevPos
+ * becomes the position (+0x18) of the object of its donkeyId when that object is kind 1; a null object reads address 0x18 here, as
+ * the original does. Then S4R_KeyPairList_Add(this, the object's id, 2, flag); the event {vtable 0x5C2524, event 10, type 0,
+ * data0 0, data1 0, data2 the building's id} goes to the object's virtual slot 20; the donkey gets S4R_CDonkeyRole_SetTaskFlag
+ * (flag). The answer is 1. The original's last store (the object of word 17E into the flag argument) is dead and not reproduced.
+ * The frame's SEH handler only restores the trylevel around the event; the event has no destructor call, so nothing is cleaned up
+ * on the normal path and no catch exists. */
+uint8_t CTradingBuildingRole::AssignDonkeyToTrade(game::simulation::CBuilding *building, game::simulation::ObjectBase *target, uint32_t flag)
+{
+    if (S4R_KeyPairCount(this, 2u, flag) != 0)
+        return 1;
+
+    game::simulation::ObjectBase *found = nullptr;
+    if (((uint8_t(CC_THISCALL *)(void *, game::simulation::CBuilding *))0x00440140)(this, building) != 0) {
+        const uint32_t cellObjectId = S4R_ObjectTaskArm_CellObjectIdOf(this, building);
+        if (cellObjectId == 0)
+            return 0;
+        found = game::simulation::CObjectList::Instance()[cellObjectId];
+    } else {
+        const int x = building->point4C & 0xFFFF;
+        const int y = building->point4C >> 16;
+        found = static_cast<game::simulation::ObjectBase *>(
+            S4R_FindNearestObject(1, 0x3Cu, building->Player(), x, y));
+    }
+    if (found == nullptr)
+        return 0;
+
+    game::roles::settlers::CDonkeyRole *const donkey = DonkeyTaskOf(found);
+    if (S4R_TaskOwnerFields_GetDwordAt40(donkey) != 0)
+        return 1;
+
+    S4R_CDonkeyRole_SetField38(donkey, static_cast<uint32_t>(building->id));
+    S4R_TaskOwnerFields_SetPtrAt34(donkey, static_cast<uint32_t>(target->id));
+    S4R_TaskOwnerFields_SetOwnerValue(donkey, 2u);
+
+    game::simulation::ObjectBase *donkeyObject = game::simulation::CObjectList::Instance()[donkey->donkeyId];
+    if (donkeyObject == nullptr || static_cast<uint8_t>(donkeyObject->kind) != 1)
+        donkeyObject = nullptr;
+    /* a null object reads its position (+0x18) here, as the original does */
+    donkey->prevPos = donkeyObject->pos;
+
+    S4R_KeyPairList_Add(this, static_cast<unsigned>(found->id), 2u, flag);
+
+    game::tasks::CEntityEvent entityEvent{};
+    entityEvent.vtbl = ENTITY_EVENT_VTBL;
+    entityEvent.event = 0x0A;
+    entityEvent.type = 0;
+    entityEvent.data0 = 0;
+    entityEvent.data1 = 0;
+    entityEvent.data2 = static_cast<int>(building->id);
+    ((void(CC_THISCALL *)(void *, game::tasks::CEntityEvent *))VFUNC(found, 20))(found, &entityEvent);
+
+    S4R_CDonkeyRole_SetTaskFlag(donkey, flag);
+    return 1;
+}
+
+/* the object of the id when it is of kind 2 or 4 (a cart or a ship), else null (the masks of 0x43E4E0) */
+static game::simulation::ObjectBase *ShipOrCartAt(uint32_t id)
+{
+    game::simulation::ObjectBase *const obj = game::simulation::CObjectList::Instance()[id];
+    if (obj == nullptr)
+        return nullptr;
+    const uint8_t kind = static_cast<uint8_t>(obj->kind);
+    return (kind == 2 || kind == 4) ? obj : nullptr;
+}
+
+/* the object of the id when it is of kind 1 (a settler), else null (the kind 2 entries and the flag288 branch of 0x43E4E0) */
+static game::simulation::ObjectBase *SettlerAt(uint32_t id)
+{
+    game::simulation::ObjectBase *const obj = game::simulation::CObjectList::Instance()[id];
+    if (obj == nullptr || static_cast<uint8_t>(obj->kind) != 1)
+        return nullptr;
+    return obj;
+}
+
+/* 0x43E4E0 (thiscall, one stack argument: the target's id; ret 4; not virtual; no result). Listing:
+ * - the 12-byte entries of +0x2A0 are walked by index (the begin and the count, (end - begin) / 12, are read at each step). An
+ *   entry's id is its dword0 and its kind its dword4. Kind 1: the object of the id (ShipOrCartAt) is a ship; when its byte +0xBD is
+ *   zero and S4R_ObjectByteFields_GetDwordB8 answers 2, S4R_CTransportShip_SetIdA8 gets the target. Kind 2: the settler's donkey
+ *   role (DonkeyTaskOf, a null settler reads its role at address 0x64 as the original does) gets SetPtrAt34 when entries[1].byte08
+ *   is zero and S4R_TaskOwnerFields_GetDwordAt40 answers 2. Kind 3: a cart (ShipOrCartAt) with S4R_CCart_GetPending138 == 2 gets
+ *   S4R_CCart_SetObjectIdA; a non-cart is removed from the key-pair list (S4R_KeyPairList_Remove(this, id, 3)). Other kinds: nothing.
+ * - flag27C: the ship of field278 (ShipOrCartAt) gets SetIdA8 with the target, a null object included (the original calls on it);
+ *   then the function ends.
+ * - else flag294: the cart of field290 (ShipOrCartAt) gets SetObjectIdA when it is not null; then the function ends.
+ * - else flag288: the donkey role of the settler of field284 gets SetPtrAt34.
+ * The first byte at the entry's +0x08 is not read. */
+void CTradingBuildingRole::NotifyCarriersOfTarget(uint32_t targetId)
+{
+    for (uint32_t index = 0;; ++index) {
+        const Entry2A0 *const begin = entries2A0;
+        if (begin == nullptr)
+            break;
+        const int32_t count = static_cast<int32_t>(reinterpret_cast<uintptr_t>(entries2A4) - reinterpret_cast<uintptr_t>(begin)) / 12;
+        if (index >= static_cast<uint32_t>(count))
+            break;
+
+        const Entry2A0 &entry = begin[index];
+        const uint32_t entryId = static_cast<uint32_t>(entry.dword0);
+        switch (entry.dword4) {
+        case 1: {
+            game::simulation::CTransportShip *const ship = static_cast<game::simulation::CTransportShip *>(ShipOrCartAt(entryId));
+            if (ship->byteBD == 0 && S4R_ObjectByteFields_GetDwordB8(ship) == 2)
+                S4R_CTransportShip_SetIdA8(ship, targetId);
+            break;
+        }
+        case 2: {
+            game::roles::settlers::CDonkeyRole *const donkey = DonkeyTaskOf(SettlerAt(entryId));
+            if (donkey->entries[1].byte08 == 0 && S4R_TaskOwnerFields_GetDwordAt40(donkey) == 2)
+                S4R_TaskOwnerFields_SetPtrAt34(donkey, targetId);
+            break;
+        }
+        case 3: {
+            game::simulation::ObjectBase *const cart = ShipOrCartAt(entryId);
+            if (cart == nullptr) {
+                S4R_KeyPairList_Remove(this, entryId, static_cast<unsigned>(entry.dword4));
+            } else if (S4R_CCart_GetPending138(static_cast<game::simulation::CCart *>(cart)) == 2) {
+                S4R_CCart_SetObjectIdA(static_cast<game::simulation::CCart *>(cart), static_cast<int32_t>(targetId));
+            }
+            break;
+        }
+        default:
+            break;
+        }
+    }
+
+    if (flag27C != 0) {
+        game::simulation::ObjectBase *const ship = ShipOrCartAt(static_cast<uint32_t>(field278));
+        S4R_CTransportShip_SetIdA8(static_cast<game::simulation::CTransportShip *>(ship), targetId);
+        return;
+    }
+    if (flag294 != 0) {
+        game::simulation::ObjectBase *const cart = ShipOrCartAt(static_cast<uint32_t>(field290));
+        if (cart != nullptr)
+            S4R_CCart_SetObjectIdA(static_cast<game::simulation::CCart *>(cart), static_cast<int32_t>(targetId));
+        return;
+    }
+    if (flag288 != 0)
+        S4R_TaskOwnerFields_SetPtrAt34(DonkeyTaskOf(SettlerAt(static_cast<uint32_t>(field284))), targetId);
 }
 
 /* 0x43CD10 (thiscall, one argument: the flag, its low byte; ret 4; not virtual): word17E when the flag is nonzero, else word17C. */
@@ -641,7 +790,7 @@ void CTradingBuildingRole::TryTradeTarget(game::simulation::CBuilding *building,
     if (targetType != 0x21 && buildingType != 0x21)
         return;
     if (static_cast<uint8_t>(flag) != 0) {
-        ((uint8_t (CC_THISCALL *)(void *, void *, void *, uint32_t))0x0043FF90)(this, building, target, flag);
+        AssignDonkeyToTrade(building, target, flag);
         return;
     }
     const int32_t n2 = SumTradeAmounts(0);
@@ -652,10 +801,10 @@ void CTradingBuildingRole::TryTradeTarget(game::simulation::CBuilding *building,
             return;
         if (S4R_KeyPairCount(this, 3, 0) != 0)
             return;
-        ((uint8_t (CC_THISCALL *)(void *, void *, void *, uint32_t))0x0043FF90)(this, building, target, 0);
+        AssignDonkeyToTrade(building, target, 0);
         return;
     }
-    if (((uint8_t (CC_THISCALL *)(void *, void *, void *, uint32_t))0x0043FF90)(this, building, target, 0) != 0)
+    if (AssignDonkeyToTrade(building, target, 0) != 0)
         return;
     S4R_ArmTask(this, building, target, 0);
 }
@@ -1965,7 +2114,7 @@ void CTradingBuildingRole::MovePileCells(game::simulation::CPile *pile, uint32_t
     const uint32_t state = pileRole->State();
     if (state == 0) {
         static_cast<game::ecosector::CEcoSector *>(sectorA)->RemovePairV1A8(ownerId, pileId);
-        ((void (CC_THISCALL *)(void *, uint32_t, uint32_t))0x0049AB10)(sectorB, ownerId, pileId);
+        static_cast<game::ecosector::CEcoSector *>(sectorB)->AddPairV1A8(ownerId, pileId);
     } else if (state == 1 || state == 2) {
         static_cast<game::ecosector::CEcoSector *>(sectorA)->RemoveTripleV1B8(ownerId, pileId, value);
         ((void (CC_THISCALL *)(void *, uint32_t, uint32_t, uint32_t))0x0049ADA0)(sectorB, ownerId, pileId, value);
@@ -1973,7 +2122,7 @@ void CTradingBuildingRole::MovePileCells(game::simulation::CPile *pile, uint32_t
     for (uint32_t i = 1; i < 0x2B; ++i) {
         if (table180[i] != 0) {
             ((uint8_t (CC_THISCALL *)(void *, uint32_t, uint32_t))0x0049B2D0)(sectorA, ownerId, i);
-            ((uint8_t (CC_THISCALL *)(void *, uint32_t, uint32_t))0x0049B0D0)(sectorB, ownerId, i);
+            static_cast<game::ecosector::CEcoSector *>(sectorB)->AddOwnerKeyEntry(ownerId, i);
         }
     }
 }
@@ -2106,11 +2255,11 @@ void CTradingBuildingRole::SetWord17C(uint32_t value)
         word17C = 0;
         SweepEntriesA();
         /* the original re-reads word17C after the sweep, which may have changed it */
-        ((void (CC_THISCALL *)(void *, uint32_t))0x0043E4E0)(this, static_cast<uint32_t>(word17C));
+        NotifyCarriersOfTarget(static_cast<uint32_t>(word17C));
         return;
     }
     word17C = static_cast<uint16_t>(value);
-    ((void (CC_THISCALL *)(void *, uint32_t))0x0043E4E0)(this, static_cast<uint16_t>(value));
+    NotifyCarriersOfTarget(static_cast<uint16_t>(value));
     game::simulation::ObjectBase *obj = TradingObjectAt(word17C);
     reinterpret_cast<void (CC_THISCALL *)(void *, uint32_t)>(VFUNC(obj, 29))(obj, ownerId);
     game::simulation::ObjectBase *owner = TradingObjectAt(ownerId);
@@ -3240,6 +3389,19 @@ CC_THISCALL uint8_t S4R_CTradingBuildingRole_AssignShipToTrade(game::roles::buil
     const uint8_t r = self->AssignShipToTrade(building, target, flag);
     S4R_NO_TAIL_JUMP();
     return r;
+}
+
+CC_THISCALL uint8_t S4R_CTradingBuildingRole_AssignDonkeyToTrade(game::roles::buildings::CTradingBuildingRole *self, game::simulation::CBuilding *building, game::simulation::ObjectBase *target, uint32_t flag)
+{
+    const uint8_t r = self->AssignDonkeyToTrade(building, target, flag);
+    S4R_NO_TAIL_JUMP();
+    return r;
+}
+
+CC_THISCALL void S4R_CTradingBuildingRole_NotifyCarriersOfTarget(game::roles::buildings::CTradingBuildingRole *self, uint32_t targetId)
+{
+    self->NotifyCarriersOfTarget(targetId);
+    S4R_NO_TAIL_JUMP();
 }
 
 /* 0x43FC80 (thiscall, no arguments; ret 0) */

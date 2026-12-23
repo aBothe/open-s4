@@ -14,6 +14,7 @@
 #include "game/objects/CWarShip.hpp"
 #include "game/objects/CPile.hpp"
 #include "game/simulation/CObjectList.hpp"
+#include "game/map/HexDistance.hpp"
 #include "game/statistics/CStatistic.hpp"
 #include "game/objects/CShip.hpp"
 #include "game/tasks/CEntityEvent.hpp"
@@ -194,6 +195,58 @@ uint8_t CC_THISCALL S4R_CWarShip_ScanRingCells(game::simulation::CWarShip *self,
     return result;
 }
 
+/* 0x46D6C0 (thiscall, no arguments; ret 0; returns eax, the nearest rival pile's id or 0): see CWarShip.hpp. The original has no
+   SEH frame in this function (the frame at 0x46D890 belongs to another function). The iterator buffer is 0xF8 bytes. */
+uint32_t game::simulation::CWarShip::NearestRival()
+{
+    uint32_t best = 0;
+    int32_t bestDistance = 0x4000;
+    const uint8_t race = static_cast<uint8_t>(Race());
+    if (race == 1)
+        return 0;
+    const uint32_t reference = typeData->ownerRef50;
+    const uint32_t ownPos = static_cast<uint32_t>(static_cast<int>(this->pos));
+    const int32_t ownX = static_cast<int32_t>(ownPos & 0xFFFFu);
+    const int32_t ownY = static_cast<int32_t>(ownPos) >> 16;
+
+    uint8_t iterator[0xF8];
+    ((void(CC_THISCALL *)(void *, int32_t, int32_t, int32_t))0x0051C730u)(iterator, ownX, ownY, 0x14);
+    if (((uint8_t(CC_THISCALL *)(void *))0x0051C780u)(iterator) == 0)
+        return best;
+    do {
+        game::simulation::ObjectBase *const current = *reinterpret_cast<game::simulation::ObjectBase **>(iterator + 0xF4);
+        if (current->type == 0x1F && static_cast<uint8_t>(current->Race()) == race) {
+            void *const raw = *reinterpret_cast<void **>(reinterpret_cast<uint8_t *>(current) + 0x58);
+            void *const cast = ((void *(CC_CDECL *)(void *, int32_t, const void *, const void *, int32_t))0x005B03B0u)(
+                raw, 0, reinterpret_cast<const void *>(0x00627AE0u), reinterpret_cast<const void *>(0x00628900u), 0);
+            if (cast != nullptr && ((uint8_t(CC_THISCALL *)(void *, uint32_t))VFUNC(cast, 15))(cast, reference) != 0) {
+                const uint32_t id = ((uint32_t(CC_THISCALL *)(void *, uint32_t))VFUNC(raw, 14))(raw, reference);
+                game::simulation::ObjectBase *const other = game::simulation::CObjectList::Instance()[id];
+                if (other != nullptr && other->kind == game::simulation::ObjectKind::Pile) {
+                    game::simulation::CPile *const pile = static_cast<game::simulation::CPile *>(other);
+                    if (static_cast<int32_t>(pile->amountByte) - static_cast<int32_t>(pile->byte46) > 0) {
+                        const uint32_t otherPos = static_cast<uint32_t>(static_cast<int>(other->pos));
+                        const int32_t distance = game::map::HexDistance(static_cast<int32_t>(otherPos & 0xFFFFu) - ownX,
+                                                                        (static_cast<int32_t>(otherPos) >> 16) - ownY);
+                        if (distance < bestDistance) {
+                            bestDistance = distance;
+                            best = id;
+                        }
+                    }
+                }
+            }
+        }
+    } while (((uint8_t(CC_THISCALL *)(void *))0x0051C780u)(iterator) != 0);
+    return best;
+}
+
+uint32_t CC_THISCALL S4R_CWarShip_NearestRival(game::simulation::CWarShip *self)
+{
+    const uint32_t result = self->NearestRival();
+    S4R_NO_TAIL_JUMP();   /* keeps the ret 0 of this function */
+    return result;
+}
+
 /* 0x46D630 (thiscall, no arguments; ret 0): see CWarShip.hpp. eax is not a result (the caller does not read it). */
 void game::simulation::CWarShip::LoadFromNearbyPile()
 {
@@ -203,7 +256,7 @@ void game::simulation::CWarShip::LoadFromNearbyPile()
     if (static_cast<uint32_t>(ammoCount) >= typeData->ammoCapacity54) {
         return;
     }
-    const uint32_t id = ((uint32_t(CC_THISCALL *)(void *))0x0046D6C0u)(this);
+    const uint32_t id = NearestRival();
     if (id == 0) {
         return;
     }

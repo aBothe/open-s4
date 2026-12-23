@@ -180,6 +180,14 @@ public:
        object's id as the owner and in the cell word of its position, takes the footprint record (into +0x178, a member of each derived class), calls the object's
        virtual slot 6 with the footprint's byte1F4, then runs the worker 0x42A210 (not rebuilt, thiscall, no arguments). */
     uint32_t BaseInit(game::simulation::ObjectBase *object);
+
+    /* 0x42A210 (thiscall, no arguments; ret 0; the eax it leaves is the result of BaseInit): the worker of the base init. It clears
+       the ten sound slots (+0x9C) and loads them from the footprint's ten source entries (+0x1F8). See the .cpp */
+    uint32_t LoadSoundSlots();
+
+    /* 0x42A3C0 (thiscall, one argument: the kind; ret 4; no result): applies the kind record of the owner's race and the kind (the sound
+       slots, the job counters, the level part). See the .cpp */
+    void ApplyKind(int kind);
     void StoreTargetImage(game::simulation::DrawRecord::TargetImage &at);     /* when byte1D is 1: the object image (0x4544B0) of
                                                                        the target object */
 
@@ -251,5 +259,8 @@ void CC_THISCALL S4R_IBuildingRole_DepositGoods(game::roles::IBuildingRole *self
 void CC_THISCALL S4R_IBuildingRole_BaseSlot8(game::roles::IBuildingRole *self); /* 0x4295A0 (thiscall, ret 0) */
 void CC_THISCALL S4R_IBuildingRole_StoreBaseImages(game::roles::IBuildingRole *self, game::simulation::DrawRecord *record, uint32_t player); /* 0x429930 (thiscall, ret 8) */
 uint8_t CC_THISCALL S4R_IBuildingRole_SearchCandidate(game::roles::IBuildingRole *self, game::simulation::CBuilding *building, int n); /* 0x429A50 (thiscall, ret 8) */
+
+uint32_t CC_THISCALL S4R_IBuildingRole_LoadSoundSlots(game::roles::IBuildingRole *self); /* 0x42A210 (ret 0) */
+void CC_THISCALL S4R_IBuildingRole_ApplyKind(game::roles::IBuildingRole *self, int kind); /* 0x42A3C0 (ret 4) */
 
 #endif

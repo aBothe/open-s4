@@ -19,6 +19,15 @@ public:
 
     static const uint32_t kInstance = 0x007B3F98; /* the global object */
 
+    /* the global object (0x007B3F98) */
+    static CTutorial &Instance() { return *reinterpret_cast<CTutorial *>(static_cast<uintptr_t>(kInstance)); }
+
+    /* +0x00: the vtable pointer (kVtable) */
+    uint32_t vtable;
+
+    /* +0x04: cleared by Teardown; no other use is known */
+    uint32_t unknown04;
+
     /* the event record that the second argument of HandleEvent points to (only the fields the slot reads) */
     struct Message {
         uint32_t unknown00; /* +0x00: not read by the slot */
@@ -37,6 +46,11 @@ public:
        script manager's event handlers (see the .cpp). The this pointer is not read. Always returns 0. */
     int32_t HandleEvent(int32_t *out, const Message *msg);
 
+    /* 0x004BBFD0 (thiscall, no arguments; ret 0): the teardown. Clears +0x04, calls 0x4BC6D0 and 0x4BC020 (not rebuilt; neither reads
+       ecx), sets dialog 0x24 to be not ignored, clears the control status callback, and unregisters the global object (0x7B3F98) as
+       an event handle with the event engine. The handle argument is the global object, not this, as in the original. */
+    void Teardown();
+
 private:
 
     /* the int at +offset of the script manager object (0x7792A0), read at each use */
@@ -45,6 +59,7 @@ private:
 };
 
 static_assert(sizeof(CTutorial::Message) == 0x10, "CTutorial::Message is four dwords");
+static_assert(offsetof(CTutorial, unknown04) == 0x04, "CTutorial::unknown04");
 
 
 
@@ -55,6 +70,9 @@ void CC_CDECL S4R_CTutorial_SetVtableOnly();
 /* hook thunk of CTutorial::HandleEvent (0x004BC040, virtual slot 0) */
 
 int32_t CC_THISCALL S4R_CTutorial_HandleEvent(CTutorial *self, int32_t *out, const CTutorial::Message *msg);
+
+/* hook thunk of CTutorial::Teardown (0x004BBFD0, thiscall, ret 0) */
+void CC_THISCALL S4R_CTutorial_Teardown(CTutorial *self);
 
 
 

@@ -29,8 +29,6 @@ using game::ai::agents::CAIAgentEvalDefence;
 #define AI_EVALDEF_TAG_VALUE   0xA59F5002u   /* before the value */
 #define AI_EVALDEF_TAG_END     0xA59F5001u   /* the end of the part */
 
-/* 0x5123B0 (ret 0, thiscall: this = the owner, the player's AI object): the defence evaluation, not rebuilt */
-#define FUN_005123B0_DefenceEvaluation ((void (CC_THISCALL *)(void *))0x005123B0)
 
 namespace game::ai::agents {
 /* 0x5056C0 (ret 0): the constructor (thiscall, no arguments). The base constructor stores the base vtable first, so this
@@ -86,7 +84,7 @@ uint32_t CAIAgentEvalDefence::Tick(uint32_t arg1, uint32_t arg2)
 {
     (void)arg1;
     (void)arg2;
-    FUN_005123B0_DefenceEvaluation(this->owner);
+    this->owner->DefenceEvaluation();
     return 0;
 }
 } /* namespace game::ai::agents */

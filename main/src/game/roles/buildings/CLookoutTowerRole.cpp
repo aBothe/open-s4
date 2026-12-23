@@ -31,7 +31,6 @@ using game::simulation::CObjectList;
 #define LOOKOUT_TICKS_IDLE         0x1F                     /* the task number passed to RegisterForLogicUpdate on the idle path */
 #define LOOKOUT_TEXT_ID           0x992                    /* the text shown by RunState when the alert kind matches */
 
-#define ORIG_OWNER_CALL      ((void (CC_THISCALL *)(void *, int))0x0042A3C0)                  /* thiscall(manager, 0x10), ret 4 */
 #define ORIG_AREA_CHECK      ((bool (CC_CDECL *)(int, int, int, int, int))0x0051CDB0)         /* cdecl(x, y, 0x20, 0x3C, kind) */
 
 /* the dump (the MSVC6 operator<< overloads, the IAT addresses as in IBuildingRole.cpp) */
@@ -121,10 +120,9 @@ void CLookoutTowerRole::RunState(game::simulation::ObjectBase *obj)
             obj->RegisterForLogicUpdate(LOOKOUT_TICKS_IDLE);
             return;
         }
-        /* the owner's manager (the owner's field at +0x58) gets the value 0x10 (0x42A3C0) */
+        /* the owner's role (the owner's field at +0x58) applies the kind 0x10 (IBuildingRole::ApplyKind, 0x42A3C0) */
         game::simulation::ObjectBase *owner = CObjectList::Instance()[ownerId];
-        void *manager = static_cast<game::simulation::CBuilding *>(owner)->role;
-        ORIG_OWNER_CALL(manager, 0x10);
+        static_cast<game::simulation::CBuilding *>(owner)->role->ApplyKind(0x10);
         if (kind == game::CPlayerManager::LocalPlayer())
             game::CTextMsgHandler::ShowMessageAt(LOOKOUT_TEXT_ID, kind, x, y);
         flag17C = 1;

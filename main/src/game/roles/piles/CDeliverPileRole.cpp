@@ -6,6 +6,7 @@
 #include "game/roles/piles/CDeliverPileRole.hpp"
 #include "game/roles/piles/PileConstants.hpp"
 #include "game/simulation/CObjectList.hpp"
+#include "game/ecosector/CEcoSector.hpp"
 #include "game/roles/IPileRole.hpp"
 #include "game/objects/CPile.hpp"
 #include "game/objects/CBuilding.hpp"
@@ -24,7 +25,6 @@ using game::simulation::CObjectList;
 #define DELIVER_VERSION        1                                          /* the version value of the save text (and of the stream constructor) */
 
 /* original functions still called (their stack cleanup as in the disassembly) */
-#define ORIG_TARGET_DELIVER    ((void (CC_THISCALL *)(void *, unsigned, int))0x0049C6E0)  /* the target object's deliver (thiscall; ret 8) */
 
 namespace game {
 namespace roles {
@@ -86,7 +86,7 @@ void CDeliverPileRole::DeliverStep(game::simulation::CPile *pile)
         void *target = PileTargetOf(index);
         unsigned word52 = pile->word52;
         int value = ((int (CC_THISCALL *)(void *))VFUNC(pile, 15))(pile);
-        ORIG_TARGET_DELIVER(target, word52, value);
+        static_cast<game::ecosector::CEcoSector *>(target)->PushToKindQueue(word52, static_cast<uint32_t>(value));
     }
     pile->RegisterForLogicUpdate(0x1F);
 }

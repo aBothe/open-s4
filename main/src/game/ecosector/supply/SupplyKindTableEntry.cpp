@@ -7,9 +7,6 @@
 #include "s4.h"
 #include "game/ecosector/supply/SupplyKindTableEntry.hpp"
 
-/* the destructor body of the entry (the inner map), still original */
-#define ORIG_48C7D0_DestroyEntry ((void (CC_THISCALL *)(void *))0x0048C7D0)
-
 namespace game::ecosector::supply {
 
 /* 0x48C9C0: the key, then the inlined copy constructor: compare, alloc and multi bytes, a new header, the elements */
@@ -24,11 +21,20 @@ SupplyKindTableEntry *SupplyKindTableEntry::Construct(const int *kindIn, const C
     return this;
 }
 
-/* 0x48ED60 (thiscall, one stack argument: the flags; ret 4; eax = this): the destructor body (0x48C7D0), then operator delete
+/* 0x48C7D0 (thiscall, no arguments; ret 0): the destructor body. The steps are CSupplyKindMap::Destroy's on priorities
+   (erase every element, free the header, release the shared nil node with the _Lockit). The original's SEH-free body has the
+   same bug as Destroy: the size test is followed by a compare of two copies of the same value, so the empty-tree branch is
+   never taken (see CSupplyKindMap.cpp). The original's call of 0x48CE00 (begin) is left out: it writes only a dead local. */
+void SupplyKindTableEntry::DestroyBody()
+{
+    priorities.Destroy();
+}
+
+/* 0x48ED60 (thiscall, one stack argument: the flags; ret 4; eax = this): the destructor body (DestroyBody), then operator delete
    of the entry when bit 0 of flags is set. */
 SupplyKindTableEntry *SupplyKindTableEntry::DeletingDestructor(uint32_t flags)
 {
-    ORIG_48C7D0_DestroyEntry(this);
+    DestroyBody();
     if ((flags & 1) != 0)
         game_delete(this);
     return this;
@@ -56,6 +62,12 @@ game::ecosector::supply::SupplyKindTableEntry *CC_THISCALL S4R_SupplyKindTableEn
                                                                                       const game::ecosector::supply::CSupplyKindMap *source)
 {
     return self->Construct(kind, source);
+}
+
+void CC_THISCALL S4R_SupplyKindTableEntry_DestroyBody(game::ecosector::supply::SupplyKindTableEntry *self)
+{
+    self->DestroyBody();
+    S4R_NO_TAIL_JUMP();
 }
 
 game::ecosector::supply::SupplyKindTableEntry *CC_THISCALL S4R_SupplyKindTableEntry_DeletingDestructor(

@@ -20,5 +20,7 @@ uint32_t CC_THISCALL S4R_SUShortVector_Size(util::SUShortVector *self);
 uint16_t *CC_THISCALL S4R_SUShortVector_CopyDown(util::SUShortVector *self, uint16_t *dest, uint16_t *src);
 /* 0x434930 (thiscall, two stack arguments: first and last; ret 8): a bare ret 8 on disk, so destroying a uint16 range does nothing */
 void CC_THISCALL S4R_SUShortVector_DestroyRange(util::SUShortVector *self, uint16_t *first, uint16_t *last);
+/* 0x442240 (thiscall, pos and the value's address as stack arguments; ret 8; eax is the new element's position): the insert of one word */
+uint16_t *CC_THISCALL S4R_SUShortVector_Insert(util::SUShortVector *self, uint16_t *pos, const uint16_t *value);
 
 #endif

@@ -24,7 +24,7 @@
    0x42CCF0 (ClaimSectorByFlag9) are members now. Helper 0x42C3B0 is not
    rebuilt as a member; 0x42AC60 (OwnerCellRecordWord), 0x42CDA0, 0x42CDE0, 0x42CE10, 0x42CEA0 and 0x42C9E0 (ReleaseOwnerCellSectors)
    are members now; 0x42B2A0 is rebuilt as SetSiteSlotAndSize; 0x42C740 (AnyPileHasAvailable), 0x42CEE0 (PlaceCellsAndPiles) and
-   0x42D460 (ProgressPercent) are members too. Still by address: 0x41F3D0, 0x47A1D0, 0x402970. 0x42A690 is not a member of this
+   0x42D460 (ProgressPercent) are members too. Still by address: 0x47A1D0, 0x402970. 0x42A690 is not a member of this
    class: it reads the typeRecord of TypedBuildingRole (+0x178) and CBuilding::Refresh calls it on any building role; it stays raw.
    The default constructor 0x42A800 and the stream constructor 0x42A960 are rebuilt (ConstructFromStream).
 

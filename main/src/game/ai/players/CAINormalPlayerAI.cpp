@@ -57,6 +57,16 @@ Fn VtableSlot(void *obj, uint32_t byteOffset)
 
 namespace game::ai::players {
 
+/* 0x50DB70 (thiscall, ecx = the object, one stack argument: the player; ret 4; eax = the object): Construct. The base constructor
+   0x50C910 runs with flag 0; then the primary vptr 0x5F6B8C (+0) and the secondary vptr 0x5F6B80 (+4) are set. */
+void *CAINormalPlayerAI::Construct(void *object, int32_t player)
+{
+    CAIPlayerAI::ConstructBase(object, player, 0u);
+    *reinterpret_cast<uint32_t *>(object) = 0x005F6B8Cu;
+    *reinterpret_cast<uint32_t *>(static_cast<char *>(object) + 4) = 0x005F6B80u;
+    return object;
+}
+
 /* 0x50DBA0 (ret 8): slot 0, Load. The tag, then a check (0, 1): when it is above zero the base is loaded, a tag, a
    dword n, and n list objects (each made by the factory and loaded); then the end tag. When the check is zero, the
    secondary base's vtable +8 runs and only the end tag follows. */
@@ -185,6 +195,14 @@ void CC_STDCALL S4R_CAINormalPlayerAI_Load(CAINormalPlayerAI *self, io::stream::
 void CC_STDCALL S4R_CAINormalPlayerAI_Save(CAINormalPlayerAI *self, io::stream::CMemStream *stream)
 {
     self->Save(*stream);
+}
+
+/* 0x50DB70 (thiscall, one stack argument, ret 4; eax = the object): thunk to CAINormalPlayerAI::Construct */
+void *CC_THISCALL S4R_CAINormalPlayerAI_Construct(void *object, int32_t player)
+{
+    void *result = game::ai::players::CAINormalPlayerAI::Construct(object, player);
+    S4R_NO_TAIL_JUMP();
+    return result;
 }
 
 /* 0x50DCB0 (slot 5): thunk to CAINormalPlayerAI::Slot5 (thiscall, ret 0) */

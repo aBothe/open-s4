@@ -50,6 +50,7 @@
 #include "game/roles/settlers/CFleeRole.hpp"
 #include "game/roles/piles/PileConstants.hpp"
 #include "game/objects/CBuilding.hpp"
+#include "game/roles/IBuildingRole.hpp"
 #include "game/map/CFogging.hpp"
 #include "game/ecosector/CEcoSectorManager.hpp"
 
@@ -191,10 +192,6 @@ ISettlerRole &ISettlerRole::Load(msvc6::IStream &stream)
     return *this;
 }
 
-/* the original helper of the object's sub-object (its ecx is the object's +0x58 pointer; ret 4), called with the
-   record's byte +9 when the object is of kind 8 (the original's call 0x42A3C0) */
-#define ORIG_42A3C0(self, v) ((void (CC_THISCALL *)(void *, int))0x0042A3C0)(self, v)
-
 /* the settler's fields by offset: ObjectBase is 0x24 bytes, the rest belongs to the settler's object (not in the
    struct yet): +0x24 and +0x26 are the task's step and word, +0x45 the task flag (their names follow the use in the
    cursor copy; CFleeRole also writes +0x46). */
@@ -243,7 +240,8 @@ void ISettlerRole::SetCursor(game::simulation::ObjectBase *settler, const game::
     if (kindObj != 0 && targetId != 0) {
         game::simulation::ObjectBase *obj = CObjectList::Instance()[targetId];
         if (obj != nullptr && obj->kind == game::simulation::ObjectKind::Building)
-            ORIG_42A3C0(static_cast<game::simulation::CBuilding *>(obj)->role, kindObj);
+            /* the building's role applies the kind (0x42A3C0, IBuildingRole::ApplyKind) */
+            static_cast<game::simulation::CBuilding *>(obj)->role->ApplyKind(kindObj);
     }
 
     goalFlags = 0x48;

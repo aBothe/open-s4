@@ -23,12 +23,12 @@ public:
     void SetLimit(int slot, int value);
     /* 0x4141F0 (thiscall, two arguments): the random block draws the rule 0xB + (draw % 3); when the rule allows
        the position (x, y), quota 1 counts it */
-    void CountRandomKind(int x, int y);
+    int CountRandomKind(int x, int y);
     /* 0x414270 / 0x4142D0 / 0x414330 (thiscall, two arguments): the rule 0xE / 0xF / 0x11 for (x, y) counts in
        quota 2 / 3 / 4 */
-    void CountKind14(int x, int y);
-    void CountKind15(int x, int y);
-    void CountKind17(int x, int y);
+    int CountKind14(int x, int y);
+    int CountKind15(int x, int y);
+    int CountKind17(int x, int y);
 
     util::CRandom *random;   /* +0x00: the quotas' own generator */
     int      pad04;          /* +0x04: not used */
@@ -59,9 +59,9 @@ void CC_FASTCALL S4R_CAnimalQuotas_ReleaseRandom(game::animals::CAnimalQuotas *s
 void CC_THISCALL S4R_CAnimalQuotas_SetLimit1(game::animals::CAnimalQuotas *self, int value);
 void CC_THISCALL S4R_CAnimalQuotas_SetLimit2(game::animals::CAnimalQuotas *self, int value);
 void CC_THISCALL S4R_CAnimalQuotas_SetLimit3(game::animals::CAnimalQuotas *self, int value);
-void CC_THISCALL S4R_CAnimalQuotas_CountRandomKind(game::animals::CAnimalQuotas *self, int x, int y);
-void CC_THISCALL S4R_CAnimalQuotas_CountKind14(game::animals::CAnimalQuotas *self, int x, int y);
-void CC_THISCALL S4R_CAnimalQuotas_CountKind15(game::animals::CAnimalQuotas *self, int x, int y);
-void CC_THISCALL S4R_CAnimalQuotas_CountKind17(game::animals::CAnimalQuotas *self, int x, int y);
+int CC_THISCALL S4R_CAnimalQuotas_CountRandomKind(game::animals::CAnimalQuotas *self, int x, int y);
+int CC_THISCALL S4R_CAnimalQuotas_CountKind14(game::animals::CAnimalQuotas *self, int x, int y);
+int CC_THISCALL S4R_CAnimalQuotas_CountKind15(game::animals::CAnimalQuotas *self, int x, int y);
+int CC_THISCALL S4R_CAnimalQuotas_CountKind17(game::animals::CAnimalQuotas *self, int x, int y);
 
 #endif

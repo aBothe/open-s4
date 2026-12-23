@@ -96,6 +96,9 @@ public:
        is the base's active (+0x04) and flag05 (+0x05). See the .cpp */
     void StartObjectTask(game::simulation::ObjectBase *object);
 
+    /* 0x435890 (thiscall, one argument: the object; ret 4; not virtual): the mine's work step, run by StartObjectTask in state 3. See the .cpp */
+    void RunWork(game::simulation::ObjectBase *obj);
+
     /* 0x435EE0 (thiscall, one stack argument that the original never reads; ret 4; not virtual): the average of the fifteen signed
        bytes of table1A8, the sum divided by 15 (signed division, truncated toward zero, as the listing's magic multiply does). */
     int32_t AverageTable1A8();
@@ -175,5 +178,7 @@ uint32_t CC_THISCALL S4R_CMineRole_FindIdForKey(game::roles::buildings::CMineRol
 void CC_THISCALL S4R_CMineRole_NoOp23(game::roles::buildings::CMineRole *self, int a, int b); /* 0x435880 */
 uint8_t CC_THISCALL S4R_CMineRole_Slot19(game::roles::buildings::CMineRole *self, game::simulation::ObjectBase *obj, uint32_t id); /* 0x4351A0 */
 void CC_THISCALL S4R_CMineRole_Dump(game::roles::buildings::CMineRole *self, void *stream); /* 0x434D80 */
+
+void CC_THISCALL S4R_CMineRole_RunWork(game::roles::buildings::CMineRole *self, game::simulation::ObjectBase *object); /* 0x435890 (ret 4) */
 
 #endif

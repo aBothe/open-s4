@@ -30,6 +30,7 @@ public:
     WNDPROC GetEventFunction() { return ((WNDPROC (CC_STDCALL *)(IEventEngine *))IAT_PTR(0x005C10B4))(this); }
     void    SetGuiEventProc(void *proc) { ((void (CC_STDCALL *)(IEventEngine *, void *))IAT_PTR(0x005C10BC))(this, proc); }
     bool    RegisterHandle(void *handle) { return ((bool (CC_STDCALL *)(IEventEngine *, void *))IAT_PTR(0x005C10C0))(this, handle); }
+    bool    UnRegisterHandle(void *handle) { return ((bool (CC_STDCALL *)(IEventEngine *, void *))IAT_PTR(0x005C10C4))(this, handle); }
     /* data members used by the game */
     HWND   &Window() { return *(HWND *)((char *)this + 0x0C); }
     void  **&CurrentHandle() { return *(void ***)((char *)this + 0x18); }
@@ -67,6 +68,10 @@ struct CEvn_Logic : CEvn_Event {
         vtable = IAT_PTR(0x005C10AC);
     }
     static void FromImport(CEvn_Logic *ev, unsigned type_, unsigned wParam_, uint8_t player_);
+    /* 0x57C0B0 (cdecl, two stack arguments: dst, src; plain ret; returns dst): copies the event src into dst (+4 to +0x17, +0x18,
+     * +0x1C, the player byte +0x1E and the byte +0x1F; the unnamed byte +0x1D is not copied), then dst gets the vtable 0x603F70.
+     * A null dst returns at once; a null src faults, as the original does. */
+    static void *CopyTo(void *dst, const void *src);
     /* 0x402FE0 (vtable slot 2 of 0x5DC46C; thiscall, one stack argument; ret 4): the scalar deleting destructor when flags bit 2
      * is clear (element destructor through IAT 0x5C109C, then free when bit 0 is set; returns this). With bit 2 (array) the element
      * count is the cookie at this-4; the CRT iterator 0x5B0286 destroys the elements, the block at this-4 is freed when bit 0 is
@@ -76,6 +81,7 @@ struct CEvn_Logic : CEvn_Event {
 }
 
 void *CC_THISCALL S4R_CEvn_Logic_VectorDeletingDestructor(engine::CEvn_Logic *self, uint8_t flags); /* 0x402FE0 */
+void *CC_CDECL S4R_CEvn_Logic_CopyTo(void *dst, const void *src); /* 0x57C0B0 (cdecl, ret 0; returns dst) */
 /* ??0CEvn_Event@@QAE@IIIE@Z (EventEngine.dll): CEvn_Event(type, wParam, lParam, flag) */
 #define CEvn_Event_ctor ((engine::CEvn_Event * (CC_THISCALL *)(engine::CEvn_Event *, unsigned, unsigned, unsigned, uint8_t))IAT_PTR(0x005C10B0))
 inline void engine::CEvn_Logic::FromImport(CEvn_Logic *ev, unsigned type_, unsigned wParam_, uint8_t player_)
@@ -85,6 +91,20 @@ inline void engine::CEvn_Logic::FromImport(CEvn_Logic *ev, unsigned type_, unsig
     ev->player  = player_;
     ev->logic18 = 0;
     ev->logic1c = 0;
+}
+inline void *engine::CEvn_Logic::CopyTo(void *dst, const void *src)
+{
+    if (dst == nullptr)
+        return dst;
+    uint8_t       *d = static_cast<uint8_t *>(dst);
+    const uint8_t *s = static_cast<const uint8_t *>(src);
+    __builtin_memcpy(d + 0x04, s + 0x04, 0x14); /* type, wParam, lParam, extra, handled and the three bytes after it */
+    __builtin_memcpy(d + 0x18, s + 0x18, 4);    /* logic18 */
+    __builtin_memcpy(d + 0x1C, s + 0x1C, 2);    /* logic1c */
+    d[0x1E] = s[0x1E];                          /* player */
+    d[0x1F] = s[0x1F];
+    *reinterpret_cast<const void **>(d) = reinterpret_cast<const void *>(static_cast<uintptr_t>(0x00603F70u));
+    return dst;
 }
 #define GetEvnInterfaceVersion        ((int (CC_STDCALL *)(void))IAT_PTR(0x005C1098))
 #define IEventEngine_ctor             ((void *(CC_THISCALL *)(void *))IAT_PTR(0x005C10B8))

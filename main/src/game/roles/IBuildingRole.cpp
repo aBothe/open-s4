@@ -52,6 +52,46 @@ uint32_t NextCycle(uint32_t counter, unsigned count)
     return (counter + 1) % n;
 }
 
+/* one source entry of the footprint's sound table: 0x10 bytes at +0x1F8 of the footprint (ten of them, entry i at +0x1F8 + 16 i);
+   the fields are the offsets read by 0x42A210 */
+struct FootprintSource {
+    uint32_t job;      /* +0x00: the job value (zero: the entry is empty) */
+    uint8_t  index;    /* +0x04: the sound slot the entry goes to */
+    uint8_t  mode;     /* +0x05: 0, 1 or 2: how the job counter advances */
+    uint8_t  param;    /* +0x06: the counter, base or limit value of the entry */
+    uint8_t  pad07;
+    uint32_t soundId;  /* +0x08 */
+    uint8_t  chance;   /* +0x0C */
+    uint8_t  trigger;  /* +0x0D */
+    uint8_t  pad0E[2];
+};
+static_assert(sizeof(FootprintSource) == 0x10, "FootprintSource is 0x10 bytes");
+
+/* one record of the kind table at 0x6E2E68 (0x24 bytes; the index is race * 47 + kind), read by 0x42A3C0 (ApplyKind); the
+   fields are the offsets of that listing. The table is not named in the other files. */
+struct KindEntry {
+    int32_t  count;        /* +0x00: signed; above zero the record gives one sound entry, else the kind's case table */
+    uint8_t  index;        /* +0x04: the sound slot of the entry (and of the job counter) */
+    uint8_t  pad05;
+    uint8_t  param;        /* +0x06: the limit of the entry (zero: the graphics job count) */
+    uint8_t  pad07;
+    uint32_t soundId;      /* +0x08 */
+    uint8_t  chance;       /* +0x0C */
+    uint8_t  trigger;      /* +0x0D */
+    uint8_t  pad0E[2];
+    int32_t  level;        /* +0x10: signed; above zero the level part is set */
+    uint16_t word14;       /* +0x14: the word of the role at +0x168 */
+    uint16_t word16;       /* +0x16: the word of the role at +0x16A */
+    uint8_t  levelLimit;   /* +0x18 */
+    uint8_t  levelFlags;   /* +0x19 */
+    uint8_t  pad1A[2];
+    uint32_t extraSoundId; /* +0x1C */
+    uint8_t  extraChance;  /* +0x20 */
+    uint8_t  extraTrigger; /* +0x21 */
+    uint8_t  pad22[2];
+};
+static_assert(sizeof(KindEntry) == 0x24, "KindEntry is 0x24 bytes");
+
 /* a percent chance: 100 always plays; otherwise the draw rand() % 100 must not exceed the chance */
 bool ChanceHit(uint8_t chance)
 {
@@ -682,8 +722,156 @@ uint32_t IBuildingRole::BaseInit(game::simulation::ObjectBase *object)
     /* the object's virtual slot 6, with the footprint's byte as its one argument (cdecl-free: thiscall, the object is ecx) */
     reinterpret_cast<void(CC_THISCALL *)(void *, uint32_t)>(VFUNC(object, 6))(object, footprint->byte1F4);
 
-    /* the worker (0x42A210, not rebuilt): thiscall, no arguments, it reads this; its eax is left to our caller */
-    return reinterpret_cast<uint32_t(CC_THISCALL *)(void *)>(static_cast<uintptr_t>(0x0042A210u))(this);
+    /* the worker: its eax is left to our caller */
+    return LoadSoundSlots();
+}
+
+/* 0x42A210 (thiscall, no arguments; ret 0). The ten sound slots (200 bytes at +0x9C) are cleared. Then for each of the ten source
+   entries of the footprint (entry i at +0x1F8 + 16 i; the entry's pointer is the footprint + 16 i) that has a job: the job goes to the
+   slot named by the entry's index (+4), the slot gets the mode, sound id, trigger and chance of the entry, its rate is zeroed, and a
+   sound id that is negative and at least 0x6D is zeroed (the test can never hold; kept). Then by the mode:
+   0: jobs[index] = {job, 0}; active = (param != 0);
+   1: jobs[index] = {job, 0}; counter = param; base = param; limit = 0; active = 1;
+   2: when param is nonzero: limit = param; when zero: limit = the graphics job count of the owner's race (0x586140, JobCount) for
+      the job; then counter = 0 and active = 0.
+   Other modes change nothing more. The eax at the return is that of the last entry: the entry pointer for an empty entry, the index
+   for mode 0 and modes above 2, param for mode 1 and for mode 2 with a nonzero param, the job count for mode 2 with a zero param.
+   The EH frame is not in the listing. The index is used without a bound check, as the original does. */
+uint32_t IBuildingRole::LoadSoundSlots()
+{
+    __builtin_memset(soundSlots, 0, sizeof(soundSlots));
+    const game::buildings::BuildingFootprint *footprint =
+        *reinterpret_cast<const game::buildings::BuildingFootprint *const *>(reinterpret_cast<const char *>(this) + 0x178);
+    const char *base = reinterpret_cast<const char *>(footprint);
+    const FootprintSource *sources = reinterpret_cast<const FootprintSource *>(base + 0x1F8);
+    uint32_t eax = 0;
+    for (uint32_t i = 0; i < 10; ++i) {
+        const FootprintSource &src = sources[i];
+        eax = static_cast<uint32_t>(reinterpret_cast<uintptr_t>(base + i * 0x10));
+        if (src.job == 0)
+            continue;
+        eax = src.index;
+        SoundSlot &slot = soundSlots[src.index];
+        slot.job = src.job;
+        slot.mode = src.mode;
+        slot.soundId = src.soundId;
+        slot.trigger = src.trigger;
+        slot.chance = src.chance;
+        if (static_cast<int32_t>(slot.soundId) < 0 && static_cast<int32_t>(slot.soundId) >= 0x6D)
+            slot.soundId = 0;
+        slot.rate = 0;
+        switch (src.mode) {
+        case 0:
+            jobs[src.index].job = src.job;
+            jobs[src.index].counter = 0;
+            slot.active = src.param != 0 ? 1 : 0;
+            break;
+        case 1:
+            jobs[src.index].job = src.job;
+            jobs[src.index].counter = 0;
+            eax = src.param;
+            slot.counter = src.param;
+            slot.base = src.param;
+            slot.limit = 0;
+            slot.active = 1;
+            break;
+        case 2:
+            if (src.param != 0) {
+                eax = src.param;
+                slot.limit = src.param;
+            } else {
+                const game::simulation::ObjectBase *owner = CObjectList::Instance()[ownerId];
+                eax = JobCount(owner->Race(), slot.job);
+                slot.limit = static_cast<uint8_t>(eax);
+            }
+            slot.counter = 0;
+            slot.active = 0;
+            break;
+        default:
+            break;
+        }
+    }
+    return eax;
+}
+
+/* 0x42A3C0 (thiscall, one argument: the kind; ret 4; the result is not read by the callers). The owner (ownerId) gives its race; the
+   kind record is at 0x6E2E68 + 36 * (race * 47 + kind).
+   Above zero count: the job counter jobs[index] = {count, 0}; the sound slot takes the job (count), mode 2, the sound id, trigger and
+   chance (a sound id that is negative and at least 0x6D is zeroed; kept); when the sound id is above zero, the trigger is zero (the
+   counter just set) and the chance hits (ChanceHit), the sound plays at the owner's position. Then, when param is zero, the limit is the
+   graphics job count of the owner's race for the count; otherwise the limit is param; counter = 0 and active = 1.
+   Otherwise (count not above zero): with kind - 0x11 at most 0x1D, the case table (bytes at 0x42A610, dwords at 0x42A604) gives:
+   case 0 (kind - 0x11 below 10): jobs[kind - 0x11].job = the slot's job, slot active = 1;
+   case 1 (below 20): the slot kind - 0x1B gets active = 0;
+   case 2 (below 30): jobs[kind - 0x25] = {0, 0} and the slot kind - 0x25 gets active = 0 and counter = 0.
+   Then, for every case and for a kind outside the table, the level part: when the record's level is above zero, the level = level - 1 ...
+   The level record: level = the record's level; levelLimit = the record's byte; levelCounter = 0; cycle = 0; word168 and word16A from the
+   record; levelFlags = the record's byte; when that is nonzero: nextLimit = the record's byte, level = level - 1 and levelLimit = the
+   resource frame count of the level (0x586810); then extraSoundId, extraTrigger and extraChance from the record.
+   The EH frame is not in the listing. */
+void IBuildingRole::ApplyKind(int kind)
+{
+    game::simulation::ObjectBase *owner = CObjectList::Instance()[ownerId];
+    const uint32_t race = static_cast<uint32_t>(owner->Race());
+    const uint32_t entryAddress = 0x006E2E68u + 36u * (race * 47u + static_cast<uint32_t>(kind));
+    const KindEntry &entry = *reinterpret_cast<const KindEntry *>(static_cast<uintptr_t>(entryAddress));
+
+    if (entry.count > 0) {
+        const uint8_t index = entry.index;
+        jobs[index].job = static_cast<uint32_t>(entry.count);
+        jobs[index].counter = 0;
+        SoundSlot &slot = soundSlots[index];
+        slot.job = static_cast<uint32_t>(entry.count);
+        slot.mode = 2;
+        slot.soundId = entry.soundId;
+        slot.trigger = entry.trigger;
+        slot.chance = entry.chance;
+        if (static_cast<int32_t>(slot.soundId) < 0 && static_cast<int32_t>(slot.soundId) >= 0x6D)
+            slot.soundId = 0;
+        if (static_cast<int32_t>(slot.soundId) > 0 && slot.trigger == jobs[index].counter && ChanceHit(slot.chance))
+            PlaySoundAt(slot.soundId, static_cast<int>(owner->pos));
+        if (entry.param != 0) {
+            slot.limit = entry.param;
+        } else {
+            slot.limit = static_cast<uint8_t>(JobCount(owner->Race(), jobs[index].job));
+        }
+        slot.counter = 0;
+        slot.active = 1;
+    } else {
+        const uint32_t sub = static_cast<uint32_t>(kind) - 0x11u;
+        if (sub <= 0x1Du) {
+            if (sub < 10u) {
+                jobs[sub].job = soundSlots[sub].job;
+                soundSlots[sub].active = 1;
+            } else if (sub < 20u) {
+                soundSlots[kind - 0x1B].active = 0;
+            } else {
+                jobs[kind - 0x25].job = 0;
+                jobs[kind - 0x25].counter = 0;
+                soundSlots[kind - 0x25].active = 0;
+                soundSlots[kind - 0x25].counter = 0;
+            }
+        }
+    }
+
+    /* the level part (the common tail of the original) */
+    if (entry.level > 0) {
+        level = static_cast<uint8_t>(entry.level);
+        levelLimit = entry.levelLimit;
+        levelCounter = 0;
+        cycle = 0;
+        word168 = entry.word14;
+        word16A = entry.word16;
+        levelFlags = entry.levelFlags;
+        if (entry.levelFlags != 0) {
+            nextLimit = entry.levelLimit;
+            level = static_cast<uint8_t>(level - 1);
+            levelLimit = static_cast<uint8_t>(S4R_GfxResourceFrames(resources::CGfxManager::Current(), level));
+        }
+        extraSoundId = entry.extraSoundId;
+        extraTrigger = entry.extraTrigger;
+        extraChance = entry.extraChance;
+    }
 }
 
 /* 0x41CEC0 (thiscall; ret 0): virtual slot 9, empty */
@@ -896,4 +1084,14 @@ void CC_THISCALL S4R_IBuildingRole_StoreBaseImages(game::roles::IBuildingRole *s
 {
     self->StoreBaseImages(*record, player);
     S4R_NO_TAIL_JUMP();
+}
+
+uint32_t CC_THISCALL S4R_IBuildingRole_LoadSoundSlots(game::roles::IBuildingRole *self)
+{
+    return self->LoadSoundSlots();
+}
+
+void CC_THISCALL S4R_IBuildingRole_ApplyKind(game::roles::IBuildingRole *self, int kind)
+{
+    self->ApplyKind(kind);
 }

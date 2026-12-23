@@ -60,6 +60,122 @@ void SendSideBarEvent(void *info, uint8_t flag)
 
 } /* namespace */
 
+/* 0x4743D0 (fastcall: x in ecx, y in edx; ret 0): the low word of the dword at 0x9040FC + 20 * id, id = the word of the cell (x, y)
+   in the cell map at 0x681DFC (row width: the int at 0x6829A8). No bounds check: the caller checks the cell. */
+uint32_t CGroupMgr::CellList::CellValue(int32_t x, int32_t y)
+{
+    const uint32_t width = static_cast<uint32_t>(GAME_VAR(int32_t, 0x006829A8));
+    const uint16_t *const cellWords = GAME_VAR(const uint16_t *, 0x00681DFC);
+    const uint32_t id = cellWords[static_cast<uint32_t>(y) * width + static_cast<uint32_t>(x)];
+    return reinterpret_cast<const uint32_t *>(0x009040FCu)[5u * id] & 0xFFFFu;
+}
+
+/* 0x474400 (fastcall: x in ecx, y in edx; ret 0): as CellValue, with the cell map at 0x9A4128; a word of 0x8000 or more is id 0. */
+uint32_t CGroupMgr::CellList::MaskedCellValue(int32_t x, int32_t y)
+{
+    const uint32_t width = static_cast<uint32_t>(GAME_VAR(int32_t, 0x006829A8));
+    const uint16_t *const cellWords = GAME_VAR(const uint16_t *, 0x009A4128);
+    uint32_t id = cellWords[static_cast<uint32_t>(y) * width + static_cast<uint32_t>(x)];
+    if (id >= 0x8000u) {
+        id = 0u;
+    }
+    return reinterpret_cast<const uint32_t *>(0x009040FCu)[5u * id] & 0xFFFFu;
+}
+
+/* 0x474440 (thiscall on the list, ecx; x, y, count, mode and target as stack arguments; ret 0x14; eax is the list, which no caller
+   reads). The list gets the start cell (x, y) at cells[0]. Let value be CellValue (mode bit 1 clear) or MaskedCellValue, and
+   count2 = value(target) when target > 0, else 0 (target = (y << 16) + x). When value(x, y) > 0 and equals count2, the cells are
+   those around (x, y) (the second loop). Otherwise, count2 > 0 and mode bit 0 set: the first search takes the first cell
+   (x + dx, y + dy) of the spiral table at 0x66E6EC (k = 0 to the word at 0x66E5FA) whose value is count2 (inside the map, both
+   coordinates unsigned below the width); it becomes cells[0] and the anchor of the second loop; none found: the list stays
+   with its start cell and count 0. The second loop (when count > 1, count clamped to 100): the cells 1.. are
+   the anchor + 2 * (dx, dy) of the table entries 1 to 99 (4 bytes each at 0x66E6F0), inside the map and with value count2;
+   the loop ends when the list holds count cells or the table ends. The count written is the number of cells less one (the
+   cells are not written when count is 1 or less). The original's exception frame is not used by the body (no catch). */
+CGroupMgr::CellList *CGroupMgr::CellList::Fill(int32_t x, int32_t y, int32_t cellCount, uint32_t mode, int32_t target)
+{
+    using ValueFn = uint32_t (*)(int32_t, int32_t);
+    const ValueFn value = (mode & 2u) != 0u ? &MaskedCellValue : &CellValue;
+    const uint32_t width = static_cast<uint32_t>(GAME_VAR(int32_t, 0x006829A8));
+
+    count = 0;
+    index = 0;
+    cells[0] = (static_cast<uint32_t>(y) << 16) + static_cast<uint32_t>(x);
+
+    const int32_t count1 = static_cast<int32_t>(value(x, y));
+    const int32_t count2 = target > 0 ? static_cast<int32_t>(value(target & 0xFFFF, target >> 16)) : 0;
+
+    int32_t anchorX = x;
+    int32_t anchorY = y;
+    if (!(count1 > 0 && count1 == count2)) {
+        if (count2 <= 0 || (mode & 1u) == 0u) {
+            return this;
+        }
+        const uint32_t searchCount = GAME_VAR(uint16_t, 0x0066E5FA);
+        bool found = false;
+        for (uint32_t k = 0; k <= searchCount && !found; ++k) {
+            const int8_t *const offsets = reinterpret_cast<const int8_t *>(0x0066E6ECu) + 4u * k;
+            const int32_t candX = x + offsets[0];
+            const int32_t candY = y + offsets[1];
+            if (static_cast<uint32_t>(candX) < width && static_cast<uint32_t>(candY) < width &&
+                static_cast<int32_t>(value(candX, candY)) == count2) {
+                cells[0] = (static_cast<uint32_t>(candY) << 16) + static_cast<uint32_t>(candX);
+                anchorX = candX;
+                anchorY = candY;
+                found = true;
+            }
+        }
+        if (!found) {
+            return this;
+        }
+    }
+
+    if (cellCount <= 1) {
+        return this;
+    }
+    const int32_t limit = cellCount > 100 ? 100 : cellCount;
+    int32_t n = 1;
+    for (uint32_t j = 0; j < 99u; ++j) {
+        const int8_t *const offsets = reinterpret_cast<const int8_t *>(0x0066E6F0u) + 4u * j;
+        const int32_t candX = anchorX + 2 * static_cast<int32_t>(offsets[0]);
+        const int32_t candY = anchorY + 2 * static_cast<int32_t>(offsets[1]);
+        if (static_cast<uint32_t>(candX) < width && static_cast<uint32_t>(candY) < width &&
+            static_cast<int32_t>(value(candX, candY)) == count2) {
+            cells[n] = (static_cast<uint32_t>(candY) << 16) + static_cast<uint32_t>(candX);
+            ++n;
+        }
+        if (n >= limit) {
+            break;
+        }
+    }
+    count = n - 1;
+    return this;
+}
+
+/* 0x474440 hook entry (thiscall on the list; five stack arguments; ret 0x14; returns the list) */
+CGroupMgr::CellList *CC_THISCALL S4R_CGroupMgr_FillCells(CGroupMgr::CellList *self, int32_t x, int32_t y, int32_t count, uint32_t mode, int32_t target)
+{
+    CGroupMgr::CellList *const result = self->Fill(x, y, count, mode, target);
+    S4R_NO_TAIL_JUMP();
+    return result;
+}
+
+/* 0x4743D0 hook entry (fastcall; ret 0) */
+uint32_t CC_FASTCALL S4R_CGroupMgr_CellValue(int32_t x, int32_t y)
+{
+    const uint32_t result = CGroupMgr::CellList::CellValue(x, y);
+    S4R_NO_TAIL_JUMP();
+    return result;
+}
+
+/* 0x474400 hook entry (fastcall; ret 0) */
+uint32_t CC_FASTCALL S4R_CGroupMgr_MaskedCellValue(int32_t x, int32_t y)
+{
+    const uint32_t result = CGroupMgr::CellList::MaskedCellValue(x, y);
+    S4R_NO_TAIL_JUMP();
+    return result;
+}
+
 /* the entries are 204 bytes (0xCC) apart from +0x68 */
 int32_t CGroupMgr::ValueAt68(uint32_t a, uint32_t b)
 {
@@ -248,11 +364,10 @@ void CGroupMgr::DispatchTasks(int32_t count, const uint16_t *ids, uint32_t x, ui
         return;
     }
 
-    /* the walk path: 0x474440 (not rebuilt) fills the cell list from (x, y); the mode is 3 for kind 4, else 1 (the byte at +0xA) */
+    /* the walk path: the cell list fills from (x, y); the mode is 3 for kind 4, else 1 (the byte at +0xA) */
     const uint32_t mode = static_cast<uint8_t>(firstObj->kind) == 4 ? 3u : 1u;
     CGroupMgr::CellList list;
-    ((void (CC_THISCALL *)(void *, int32_t, int32_t, int32_t, int32_t, int32_t))0x00474440u)(
-        &list, static_cast<int32_t>(x), static_cast<int32_t>(y), count, static_cast<int32_t>(mode), static_cast<int32_t>(firstObj->pos));
+    list.Fill(static_cast<int32_t>(x), static_cast<int32_t>(y), count, mode, static_cast<int32_t>(firstObj->pos));
 
     const uint32_t target = (y << 16) + x;
     int32_t remaining = count - first;

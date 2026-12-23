@@ -30,7 +30,7 @@
  *   cell (x, y): 0x50E390 on the centre, then 0x50E430 on the 3 x 3 block, the columns clipped to 0 .. 63.
  *   UpdateAroundPosition (0x50E980, cdecl) calls UpdateCellNeighbourhood(x >> 4, y >> 4). The event's a parameter is
  *   game::map::MapPosition (x low word, y high word), so the type-2 branch calls TransferCellWeight(a.X(), a.Y(), b, c).
- *   Still original, the boundary: the calls 0x50C740, 0x508590, 0x515010, 0x508FF0, 0x515030, 0x5085C0, 0x5085E0,
+ *   Still original, the boundary: the calls 0x508590, 0x515010, 0x508FF0, 0x515030, 0x5085C0, 0x5085E0,
  *   0x50E890, 0x5153F0 (the static objects 0x7D8978, 0x7D8C90 and 0x805F48 are `CAIEvaluationTable`, `CAIAreaTable` and
  *   `CAIPlayerSlotTable`, rebuilt with their reset, load and save; the evaluation of one player, 0x50A4E0, stays
  *   original), and the player objects' slots 0 and 1 (0x50C890, 0x50D4C0). The scheduler (`CAIScheduler.cpp`) and the
@@ -89,8 +89,6 @@ using game::ai::CAIMain;
 
 /* the static objects the manager's parts are built on (their classes are not rebuilt) */
 
-/* original helpers called by the rebuilt code (addresses; the stack cleanup is from tools\rets.py) */
-#define FUN_0050C740_CreatePlayer  ((void *(CC_CDECL *)(int, void *))0x0050C740)              /* ret 0: (player, arg) */
 
 namespace game::ai {
 
@@ -185,13 +183,13 @@ bool CAIMain::IsActive()
 
 /* 0x50AF80 (ret 8): the player's object (creator, thiscall with the player and the arg). The arg is the load
    stream, or 0 when a player is added at run time. The first player of the manager also starts the 0x7D8978 part
-   (0x50AF70, a thunk that sets ecx and jumps to 0x50AAA0). The object (0x50C740, cdecl (player, arg), not
-   rebuilt) is stored in players[player] and the player's bit is set in flags. */
+   (0x50AF70, a thunk that sets ecx and jumps to 0x50AAA0). The object (CAIPlayerAI::Create, 0x50C740, cdecl
+   (player, arg)) is stored in players[player] and the player's bit is set in flags. */
 void CAIMain::CreatePlayer(int player, io::stream::CMemStream *arg)
 {
     if (this->flags == 0)
         CAIEvaluationTable::Instance().EvaluateAll();
-    void *obj = FUN_0050C740_CreatePlayer(player, arg);
+    void *obj = players::CAIPlayerAI::Create(player, arg);
     this->players[player] = obj;
     this->flags |= 1u << player;
 }

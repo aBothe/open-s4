@@ -188,7 +188,7 @@ void CStorageBuildingRole::Slot8()
         if (field180[j] == 0)
             continue;
         if (bit12)
-            ((uint8_t (CC_THISCALL *)(void *, int, int))0x0049B0D0)(cellList, ownerId, j);
+            static_cast<game::ecosector::CEcoSector *>(cellList)->AddOwnerKeyEntry(ownerId, static_cast<uint32_t>(j));
         else
             static_cast<game::ecosector::CEcoSector *>(cellList)->RemoveOwnerKeyEntry(ownerId, static_cast<uint32_t>(j));
     }
@@ -243,6 +243,42 @@ uint32_t CStorageBuildingRole::SumForKey(int32_t key)
         }
     }
     return sum;
+}
+
+/* 0x43ADA0 (thiscall, no arguments; ret 0; returns eax): the first listed id whose pile's role state is 0 (see the header). The
+ * object's kind is tested through the byte +0xA (ObjectKind::Pile); a missing pile reads the role at address 0x58 as the original does. */
+uint32_t CStorageBuildingRole::FindIdWithStateZero()
+{
+    for (int32_t i = 0; i < static_cast<int8_t>(static_cast<uint8_t *>(footprint)[0x39]); ++i) {
+        game::simulation::ObjectBase *pile = game::simulation::CObjectList::Instance()[ids[i]];
+        if (pile == nullptr || pile->kind != game::simulation::ObjectKind::Pile)
+            pile = nullptr;
+        game::simulation::CPile *const cpile = static_cast<game::simulation::CPile *>(pile);
+        /* 0x41CB60 (thiscall, no arguments; ret 0): the state of the pile role (the dword at +8 of the role) */
+        const uint32_t state = reinterpret_cast<game::roles::piles::CTradePileRole *>(cpile->role)->State();
+        if (state == 0)
+            return ids[i];
+    }
+    return 0;
+}
+
+/* 0x43AD30 (thiscall, two stack arguments: the kind, the id; ret 8; returns bool): see the header. The role's SetState(2) (0x41CAC0)
+ * runs first, then the pile's kind (+0x44) takes the low byte of kind. A missing pile faults as the original does. */
+bool CStorageBuildingRole::SetPileKindAndState(uint8_t kind, uint32_t id)
+{
+    const int32_t count = static_cast<int8_t>(static_cast<uint8_t *>(footprint)[0x39]);
+    for (int32_t i = 0; i < count; ++i) {
+        if (static_cast<uint32_t>(ids[i]) != id)
+            continue;
+        game::simulation::ObjectBase *pile = game::simulation::CObjectList::Instance()[ids[i]];
+        if (pile == nullptr || pile->kind != game::simulation::ObjectKind::Pile)
+            pile = nullptr;
+        game::simulation::CPile *const cpile = static_cast<game::simulation::CPile *>(pile);
+        reinterpret_cast<game::roles::piles::CTradePileRole *>(cpile->role)->SetState(2);
+        cpile->pileKind = kind;
+        return true;
+    }
+    return false;
 }
 
 /* 0x43A150 (thiscall, one argument: the object; ret 4): virtual slot 6. The base init, the 43 bytes at +0x180 cleared, the id vector
@@ -426,7 +462,7 @@ void CStorageBuildingRole::ReleaseListedPile(uint32_t id)
 
     const uint32_t value = ((uint32_t (CC_THISCALL *)(void *))VFUNC(pile, 15))(pile);
     static_cast<game::ecosector::CEcoSector *>(cell)->RemoveTripleV1B8(ownerId, id, value);
-    ((void (CC_THISCALL *)(void *, uint32_t, uint32_t))0x0049AB10)(cell, ownerId, id);
+    static_cast<game::ecosector::CEcoSector *>(cell)->AddPairV1A8(ownerId, id);
 
     /* the pile is read again after the calls, as the original does */
     game::simulation::CPile *const cpile = static_cast<game::simulation::CPile *>(pile);
@@ -452,13 +488,13 @@ void CStorageBuildingRole::RefreshSectorEntries(uint32_t sectorIndex)
         game::roles::piles::CTradePileRole *const role
             = reinterpret_cast<game::roles::piles::CTradePileRole *>(static_cast<game::simulation::CPile *>(pile)->role);
         if (role->State() == 0)
-            ((void (CC_THISCALL *)(void *, uint32_t, uint32_t))0x0049AB10)(cell, ownerId, ids[i]);
+            static_cast<game::ecosector::CEcoSector *>(cell)->AddPairV1A8(ownerId, ids[i]);
         else if (role->State() == 1 || role->State() == 2)
             ((void (CC_THISCALL *)(void *, uint32_t, uint32_t, uint32_t))0x0049ADA0)(cell, ownerId, ids[i], key);
     }
     for (int32_t j = 1; j < 0x2B; ++j) {
         if (field180[j] != 0)
-            ((uint8_t (CC_THISCALL *)(void *, uint32_t, int32_t))0x0049B0D0)(cell, ownerId, j);
+            static_cast<game::ecosector::CEcoSector *>(cell)->AddOwnerKeyEntry(ownerId, static_cast<uint32_t>(j));
     }
 }
 
@@ -513,7 +549,7 @@ void game::roles::buildings::CStorageBuildingRole::SetKeyState(uint32_t key, uin
     } else {
         const game::simulation::ObjectBase *const o = game::simulation::CObjectList::Instance()[ownerId];
         if (o->HasFlag(ObjectFlags::Bit12))
-            ((void (CC_THISCALL *)(void *, int32_t, int32_t))0x0049B0D0)(cell, static_cast<int32_t>(ownerId), static_cast<int32_t>(key));
+            static_cast<game::ecosector::CEcoSector *>(cell)->AddOwnerKeyEntry(static_cast<uint32_t>(ownerId), static_cast<uint32_t>(key));
     }
 
     field180[key] = static_cast<uint8_t>(value);
@@ -636,6 +672,20 @@ void CC_THISCALL S4R_CStorageBuildingRole_Slot8(game::roles::buildings::CStorage
 uint32_t CC_THISCALL S4R_CStorageBuildingRole_FindPileIdForKey(game::roles::buildings::CStorageBuildingRole *self, int32_t key)
 {
     uint32_t r = self->FindPileIdForKey(key);
+    S4R_NO_TAIL_JUMP();
+    return r;
+}
+
+uint32_t CC_THISCALL S4R_CStorageBuildingRole_FindIdWithStateZero(game::roles::buildings::CStorageBuildingRole *self)
+{
+    const uint32_t r = self->FindIdWithStateZero();
+    S4R_NO_TAIL_JUMP();
+    return r;
+}
+
+bool CC_THISCALL S4R_CStorageBuildingRole_SetPileKindAndState(game::roles::buildings::CStorageBuildingRole *self, uint8_t kind, uint32_t id)
+{
+    const bool r = self->SetPileKindAndState(kind, id);
     S4R_NO_TAIL_JUMP();
     return r;
 }

@@ -225,5 +225,6 @@ Found while rebuilding. Unless noted, the rebuilt code **keeps** the behaviour s
 | 220 | `CGroupMgr` group side bar (0x4749F0) | Ten states are written from `+0x08` of the 0x2C-byte `CGroupSideBarInfo`; the tenth lands at `+0x2C`, one dword past the record. | kept |
 | 221 | `CStateSlideshow` key count (0x4E1E90) | When `BitBlt` fails the function returns at 0x4E1F95 without releasing the two device contexts or the bitmap. | kept |
 | 222 | `CMenuItemList` remove entry (0x5624C0) | Shifting the later entries down copies only the first byte of each 500-byte text (0x5624F6 to 0x5624FF), while the ids move whole, so ids and texts no longer match. | kept |
+| 223 | `IBuildingRole` sound slots (0x42A210) and kind change (0x42A3C0) | The range check on a sound id zeroes it only when it is below 0 and at least 0x6D (0x42A2AA to 0x42A2B1, 0x42A44B to 0x42A452), which never holds, so out-of-range ids are kept. | kept |
 
 Where the rebuild itself differs from the original (not bugs of the game): [docs/rebuild-differences.md](docs/rebuild-differences.md).

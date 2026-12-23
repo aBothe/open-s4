@@ -112,6 +112,13 @@ public:
     /* 0x49B8F0 (thiscall, two stack arguments: the object id and the kind; ret 8): the nearest flagged object of the kind's slot to
        the object's position leaves its slot, takes the id (GiveOwnIdTo) and gets event 1 through slot 20; returns its id, or 0 */
     uint32_t ClaimNearest(uint32_t objectId, int32_t kind);
+    /* 0x49C5D0 (thiscall, two stack arguments: the object id and the plan's word1; ret 8; returns eax): the delivery of a garrison
+       plan. The link word words130[word1] goes to 0x41B630 (not rebuilt, stdcall) with the object's position; when that finds an
+       object (id > 0), the nearest flagged object of the sector (NearestFlagged slot 1 from that object's position) leaves the sector
+       (Remove), is added to the found object (CPile::AddEntry with 1 and 2), the object gets virtual slot 41 with the id, and the
+       found object gets event 0xB through slot 20 (data0 1, data1 the found id, data2 the object id). Returns the nearest id, or -1
+       when a step finds nothing. The original's SEH frame is not reproduced: its unwind action only destroys the local event. */
+    int32_t DeliverNearest(uint32_t objectId, uint32_t word1);
 
     /* the (owner, key) pairs of v1C8 (8 bytes each: the owner id, then the key); see CEcoSector_OwnerKeys.cpp */
     /* 0x49B5F0 (thiscall, two stack arguments: the owner and the key; ret 8; returns eax): the index of the first pair equal to both,
@@ -120,12 +127,31 @@ public:
     /* 0x49B2D0 (thiscall, two stack arguments: the owner and the key; ret 8; returns al): when FindOwnerKeyEntry finds the pair, the last
        pair of v1C8 is copied over it and the end of v1C8 goes back by one pair; true when it was found, else false */
     bool RemoveOwnerKeyEntry(uint32_t owner, uint32_t key);
+    /* 0x49B0D0 (thiscall, two stack arguments: the owner and the key; ret 8; returns al): when FindOwnerKeyEntry finds no pair, the pair
+       is appended to v1C8 (room in the storage: written at the end; else a new block of size + max(size, 1) pairs, the old pairs copied
+       over) and true is returned; when the pair is found, nothing runs and false is returned. See CEcoSector_PairInsert.cpp. */
+    bool AddOwnerKeyEntry(uint32_t owner, uint32_t key);
+    /* 0x49AB10 (thiscall, two stack arguments: the owner and the id; ret 8; returns al): the same as AddOwnerKeyEntry on v1A8, with
+       FindPairV1A8 (0x49B4E0) as the search. See CEcoSector_PairInsert.cpp. */
+    bool AddPairV1A8(uint32_t owner, uint32_t id);
 
     /* 0x49D980 (thiscall, one argument: the pile; ret 4): does nothing for a null pile. Otherwise 0x49B360 (thiscall, one argument:
-       the pile, not rebuilt) gives a value; when it is nonzero, 0x49B780 (thiscall, two arguments: the pile's word +8, that value;
-       ret 8; not rebuilt) runs. The name is a guess from the callers' comments ("the sector object's produce"). The eax left by the
+       the pile, not rebuilt) gives a value; when it is nonzero, ProduceEntry runs with the pile's id and that value.
+       The name is a guess from the callers' comments ("the sector object's produce"). The eax left by the
        original is not read by any caller (each caller calls 0x470C70 after it or the result is dropped). */
     void ProducePile(game::simulation::CPile *pile);
+
+    /* 0x49B780 (thiscall, two stack arguments: the pile's id and the target's id; ret 8; returns al as a bool): false when the two ids are equal or one of them is 0, or when NearestFlagged
+       (slot 1, at the pile's position) finds no object. Otherwise the found object leaves its slot (Remove), gets the event 10 (data
+       words 0, the pile id, the target id) through its virtual slot 20, the pile (CPile) gets AddEntry (the found id, 1, 2), and the
+       target gets 0x41A950 with the found id (not rebuilt); true. The name is a guess. */
+    bool ProduceEntry(uint32_t pileId, uint32_t targetId);
+
+    /* 0x49C6E0 (thiscall, two stack arguments: the object id and the kind; ret 8; eax is the new count of the queue): the id, as a word,
+       is pushed to the back of the queue of the kind (the 43 EcoSectorQueue records of v188, msvc6::DequeRecord<uint16_t>). The
+       block and map growth is the original's (0x477DA0 and 0x4795A0 are called by address). Used by the building site and the
+       trade and deliver piles (the sector object's deliver). The name is a guess. */
+    uint32_t PushToKindQueue(uint32_t id, uint32_t kind);
 
     /* 0x49B360 (thiscall, one argument: the pile; ret 4; returns eax): walks the (owner, key) pairs of v1C8 in index order. A pair
        whose key is the pile's kind (virtual slot 15) gives its object's building role (BuildingRoleOf) and the role's slot 14 with
@@ -256,14 +282,19 @@ void CC_THISCALL S4R_CEcoSector_MoveToSlot(game::ecosector::CEcoSector *self, ui
 void CC_THISCALL S4R_CEcoSector_LeaveSlot(game::ecosector::CEcoSector *self, uint32_t id); /* 0x49A8D0 (ret 4) */
 int32_t CC_THISCALL S4R_CEcoSector_NearestFlagged(game::ecosector::CEcoSector *self, int32_t slot, int32_t x, int32_t y); /* 0x49B870 (ret 0xC) */
 uint32_t CC_THISCALL S4R_CEcoSector_ClaimNearest(game::ecosector::CEcoSector *self, uint32_t objectId, int32_t kind); /* 0x49B8F0 (ret 8) */
+int32_t CC_THISCALL S4R_CEcoSector_DeliverNearest(game::ecosector::CEcoSector *self, uint32_t objectId, uint32_t word1); /* 0x49C5D0 (ret 8) */
 void CC_THISCALL S4R_CEcoSector_AddToBytes358(game::ecosector::CEcoSector *self, uint32_t key, int32_t amount); /* 0x49DBB0 */
 void CC_THISCALL S4R_CEcoSector_AddAmountByKey398(game::ecosector::CEcoSector *self, uint32_t key, int32_t amount); /* 0x49DC50 */
 void CC_THISCALL S4R_CEcoSector_AddAmountByKey374(game::ecosector::CEcoSector *self, uint32_t key, int32_t amount); /* 0x49DD80 */
 void CC_THISCALL S4R_CEcoSector_SetByte384(game::ecosector::CEcoSector *self, uint8_t flag); /* 0x49DCF0 */
 void CC_THISCALL S4R_CEcoSector_StoreDwordV3A8(game::ecosector::CEcoSector *self, uint32_t value); /* 0x49DD10 */
 void CC_THISCALL S4R_CEcoSector_ProducePile49D980(game::ecosector::CEcoSector *self, game::simulation::CPile *pile); /* 0x49D980 (ret 4) */
+uint8_t CC_THISCALL S4R_CEcoSector_ProduceEntry49B780(game::ecosector::CEcoSector *self, uint32_t pileId, uint32_t targetId); /* 0x49B780 (ret 8) */
+uint32_t CC_THISCALL S4R_CEcoSector_PushToKindQueue49C6E0(game::ecosector::CEcoSector *self, uint32_t id, uint32_t kind); /* 0x49C6E0 (ret 8) */
 uint32_t CC_THISCALL S4R_CEcoSector_FindForPile49B360(game::ecosector::CEcoSector *self, game::simulation::CPile *pile); /* 0x49B360 (ret 4) */
 int32_t CC_THISCALL S4R_CEcoSector_FindOwnerKeyEntry(game::ecosector::CEcoSector *self, uint32_t owner, uint32_t key); /* 0x49B5F0 (ret 8) */
 uint8_t CC_THISCALL S4R_CEcoSector_RemoveOwnerKeyEntry(game::ecosector::CEcoSector *self, uint32_t owner, uint32_t key); /* 0x49B2D0 (ret 8) */
+uint8_t CC_THISCALL S4R_CEcoSector_AddOwnerKeyEntry(game::ecosector::CEcoSector *self, uint32_t owner, uint32_t key); /* 0x49B0D0 (ret 8) */
+uint8_t CC_THISCALL S4R_CEcoSector_AddPairV1A8(game::ecosector::CEcoSector *self, uint32_t owner, uint32_t id); /* 0x49AB10 (ret 8) */
 
 #endif

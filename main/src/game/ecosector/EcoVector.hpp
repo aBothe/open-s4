@@ -28,6 +28,11 @@ struct EcoVector {
        value). Elements are one byte. The storage is grown as size + max(size, count), the new block comes from game_new and the old one
        goes to game_delete. The eax left at the ret is not reproduced: no caller reads it. */
     void InsertBytes(uint32_t pos, uint32_t count, const void *value);
+
+    /* 0x476D10 (thiscall, no arguments; ret 0): the destructor of a vector of EcoSectorQueue records (0x30 bytes, each a
+       msvc6::DequeRecord<uint16_t> at +0). Every record is drained from its front (see msvc6_deque.h), then the storage is freed
+       (operator delete) and begin, end and capacity are zeroed. Called for the eco sector's list at +0x188 by ~CEcoSector. */
+    void DestroyQueueRecords();
 };
 static_assert(sizeof(EcoVector) == 0x10, "EcoVector is 0x10 bytes");
 
@@ -35,5 +40,6 @@ static_assert(sizeof(EcoVector) == 0x10, "EcoVector is 0x10 bytes");
 
 int32_t CC_THISCALL S4R_EcoVector_Count48(const game::ecosector::EcoVector *self); /* 0x476FA0 */
 void CC_THISCALL S4R_EcoVector_InsertBytes(game::ecosector::EcoVector *self, uint32_t pos, uint32_t count, const void *value); /* 0x423B60 (ret 0xC) */
+void CC_THISCALL S4R_EcoVector_DestroyQueueRecords(game::ecosector::EcoVector *self); /* 0x476D10 (ret 0) */
 
 #endif

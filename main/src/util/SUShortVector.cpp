@@ -45,3 +45,13 @@ void CC_THISCALL S4R_SUShortVector_DestroyRange(util::SUShortVector *self, uint1
     (void)first;
     (void)last;
 }
+
+/* 0x442240 (thiscall, pos and the value's address as stack arguments; ret 8): the VC6 insert of one word. The original reads the
+   word at the value's address (mov dx, [ecx]), so the value is a uint16 here. Its callers (PickObjectIdAt and three unrebuilt
+   loops) do not read eax after it; eax is the new element's position and is returned anyway. */
+uint16_t *CC_THISCALL S4R_SUShortVector_Insert(util::SUShortVector *self, uint16_t *pos, const uint16_t *value)
+{
+    uint16_t *const result = self->Insert(pos, value);
+    S4R_NO_TAIL_JUMP();
+    return result;
+}

@@ -50,6 +50,19 @@ public:
         int32_t count;        /* +0x00 */
         int32_t index;        /* +0x04 */
         uint32_t cells[100];  /* +0x08 */
+
+        /* 0x474440 (thiscall on the list, ecx; five stack arguments: x, y, count, mode, target; ret 0x14; returns the list): fills
+           the walk from the cell (x, y) with up to count cells (see the .cpp). The mode bit 1 picks MaskedCellValue, bit 0 lets the
+           walk search for a cell of the target's value. target is a packed cell ((y << 16) + x), zero or negative when there is none. */
+        CellList *Fill(int32_t x, int32_t y, int32_t count, uint32_t mode, int32_t target);
+
+        /* 0x4743D0 (fastcall: x in ecx, y in edx; ret 0): the low word of the dword at 0x9040FC + 20 * id, where id is the word of
+           the cell (x, y) in the cell map at 0x681DFC (the map width is the int at 0x6829A8). */
+        static uint32_t CellValue(int32_t x, int32_t y);
+
+        /* 0x474400 (fastcall: x in ecx, y in edx; ret 0): as CellValue, with the cell map at 0x9A4128, and a word of 0x8000 or more
+           counts as id 0. */
+        static uint32_t MaskedCellValue(int32_t x, int32_t y);
     };
 
     /* 0x474C70 (vtable slot 10; the object in ecx is not used; five stack arguments: count, ids, x, y, flags; ret 0x14; no result that
@@ -126,5 +139,9 @@ void CC_STDCALL S4R_CGroupMgr_DispatchTasks(int32_t count, const uint16_t *ids, 
 /* the hook entries for 0x4749F0 (thiscall on 0x733B00) and 0x474B50 (three stack arguments; ecx not read) */
 void CC_THISCALL S4R_CGroupMgr_FillGroupSideBar(CGroupMgr *self, void *exchange, uint32_t flag, uint32_t unused);
 void CC_STDCALL S4R_CGroupMgr_FillMagicSpellSideBar(void *exchange, uint32_t flag, uint32_t unused);
+/* the hook entries for 0x474440 (thiscall on the list; ret 0x14), 0x4743D0 and 0x474400 (fastcall: x in ecx, y in edx; ret 0) */
+CGroupMgr::CellList *CC_THISCALL S4R_CGroupMgr_FillCells(CGroupMgr::CellList *self, int32_t x, int32_t y, int32_t count, uint32_t mode, int32_t target);
+uint32_t CC_FASTCALL S4R_CGroupMgr_CellValue(int32_t x, int32_t y);
+uint32_t CC_FASTCALL S4R_CGroupMgr_MaskedCellValue(int32_t x, int32_t y);
 
 #endif

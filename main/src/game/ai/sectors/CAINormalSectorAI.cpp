@@ -416,6 +416,19 @@ void CAINormalSectorAI::Slot7(uint32_t a, uint32_t b, uint32_t c, uint32_t d)
     }
 }
 
+/* 0x513290 (thiscall, four stack arguments: the record a, b, c, d; ret 0x10): PushRecordToChildren. Each child in kChildren gets
+   the record pushed onto its record vector (+0x18) with PushBack, in child order, when the child count (kChildCount) is positive.
+   Unlike Slot7 it does not touch the object's own vector at +0x10. */
+void CAINormalSectorAI::PushRecordToChildren(uint32_t a, uint32_t b, uint32_t c, uint32_t d)
+{
+    const Entry16 record = {a, b, c, d};
+    const int32_t count = *reinterpret_cast<const int32_t *>(reinterpret_cast<char *>(this) + kChildCount);
+    ChildRecord **children = reinterpret_cast<ChildRecord **>(reinterpret_cast<char *>(this) + kChildren);
+    for (int32_t i = 0; i < count; ++i) {
+        PushBack(children[i]->entries, record);
+    }
+}
+
 /* 0x513E90 (thiscall, one stack argument: the entry, ret 4): the entry's subtype becomes 3 (SetSubtype, 0x514760), its slot 8
    gets the order (1, the packed cell (+0xFC << 16) + +0xF8, 0). Then, when the owner's timer (+0xC1C plus the game counter) is
    below the limit at +0xC18 and the scheduler at +0xC28 exists, the scheduler's key for the agent at kPartC14 is set to the
@@ -619,6 +632,14 @@ void CC_THISCALL S4R_CAINormalSectorAI_Slot7(CAINormalSectorAI *self, uint32_t a
 {
     self->Slot7(a, b, c, d);
     /* not a tail call: a jump at the end would hide this slot's ret 0x10 from tools/checkrets.py */
+    __asm__ __volatile__("" ::: "memory");
+}
+
+/* 0x513290 (thiscall, four stack arguments, ret 0x10): thunk to CAINormalSectorAI::PushRecordToChildren */
+void CC_THISCALL S4R_CAINormalSectorAI_PushRecordToChildren(CAINormalSectorAI *self, uint32_t a, uint32_t b, uint32_t c, uint32_t d)
+{
+    self->PushRecordToChildren(a, b, c, d);
+    /* not a tail call: a jump at the end would hide the ret 0x10 from tools/checkrets.py */
     __asm__ __volatile__("" ::: "memory");
 }
 

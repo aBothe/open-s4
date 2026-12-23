@@ -160,6 +160,15 @@ public:
        return it too): the removal of a building by the network command 0x138A (the name is a guess). See the .cpp. */
     uint32_t Demolish();
 
+    /* 0x41F3D0 (thiscall, no arguments; ret 0): the building becomes an owned one (CBuilding_BecomeOwned.cpp). Its counters
+       move from unowned to owned (AddToCounter 0x426250, twice), the statistic gets 0x4B92C0 and 0x4B9420 with (player, type, 1),
+       the AI manager's slot 11 gets the event 6 with (player, id), the role comes from the factory 0x424AF0 (building type, race,
+       0) and replaces the old one (the old one is freed when owned), the role's slot 6 gets this, the flags get bit 16, and when
+       the type is 0x22 and the player is the local one, a message is shown. The eax left by the original is not kept: it is the
+       result of the last call or the flag test, and it is not reproduced. The original's EH frame (handler 0x5B22C8) has no
+       catch block; it only destroys the temporary role holder, which is empty on the normal path. */
+    void BecomeOwned();
+
     void LogicUpdate();
 
     CBuilding *Construct(int x, int y, int type, int player, uint8_t roleOwned, game::roles::IBuildingRole *role, int id);
@@ -277,6 +286,7 @@ game::simulation::CBuilding *CC_THISCALL S4R_CBuilding_ScalarDeleting(game::simu
 void CC_THISCALL S4R_CBuilding_RecordOnScreenValue(game::simulation::CBuilding *self);
 void CC_THISCALL S4R_CBuilding_PostEvent(game::simulation::CBuilding *self, const game::tasks::CEntityEvent *event);
 void CC_THISCALL S4R_CBuilding_RemoveFromWorld(game::simulation::CBuilding *self);
+void CC_THISCALL S4R_CBuilding_BecomeOwned41F3D0(game::simulation::CBuilding *self); /* 0x41F3D0 (ret 0) */
 void CC_STDCALL S4R_CBuilding_RemoveIdFromObjects_42A660(game::simulation::CBuilding *building, uint32_t id); /* 0x42A660 (stdcall, ret 8) */
 
 #endif

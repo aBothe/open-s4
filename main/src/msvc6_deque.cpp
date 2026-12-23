@@ -38,9 +38,11 @@ void CC_THISCALL S4R_DequeIncrement(msvc6::DequeIterator<uint16_t> *self)   /* 0
     self->Increment();
 }
 
-void CC_THISCALL S4R_DequeDecrement(msvc6::DequeIterator<uint16_t> *self)   /* 0x478A40 */
+/* returns the iterator: the original keeps it in eax, and its callers read through it */
+msvc6::DequeIterator<uint16_t> *CC_THISCALL S4R_DequeDecrement(msvc6::DequeIterator<uint16_t> *self)   /* 0x478A40 */
 {
     self->Decrement();
+    return self;
 }
 
 void CC_THISCALL S4R_DequeAdd(msvc6::DequeIterator<uint16_t> *self, int n)  /* 0x4781F0 */

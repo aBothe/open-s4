@@ -1,0 +1,138 @@
+/**
+ * @file CEcoSector_PairInsert.cpp
+ * @brief CEcoSector: the appends of 8-byte pairs to v1A8 (AddPairV1A8, 0x49AB10) and to v1C8 (AddOwnerKeyEntry, 0x49B0D0)
+ * @details
+ *   The two originals are the same code on two EcoVectors; only the search and the helper addresses differ (PairCallees).
+ *   Steps, as the listings give them:
+ *   - the search (FindPairV1A8 or FindOwnerKeyEntry) answers -1: the pair is appended and al is 1; otherwise al is 0 and nothing runs.
+ *   - room (capacity - end is at least one pair, or negative): the empty tail is copied (copyRange with first = end), the insert helper
+ *     runs at the new end with a count of 1 minus the pairs it moved, the pair is written over [end, new end) and the end goes up by one pair.
+ *   - no room: a block of rawCount pairs is allocated, rawCount = size + max(size, 1), where size is the pair count when begin is set,
+ *     else 0 (the allocation uses max(rawCount, 0)). The pairs are copied to it, the new pair is inserted after them, the tail copy runs,
+ *     EcoRangeDestroy runs on the old range (a bare ret 8 in the original), the old block is freed, and the vector takes the new block.
+ *   The branch that shifts the tail (0x49B26F in 0x49B0D0, and 0x49ACAF in 0x49AB10) is unreachable: the room path always has pos == end.
+ *   There is no EH frame in either original.
+ *   Callers: the CStorageBuildingRole and CTradingBuildingRole code calls 0x49B0D0 and 0x49AB10 (the casts there ignore the result).
+ */
+#include "s4.h"
+#include "game/ecosector/CEcoSector.hpp"
+#include "game/ecosector/EcoRangeDestroy.hpp"
+
+namespace game::ecosector {
+
+namespace {
+
+/* the original's helpers of one pair list (not rebuilt, called by address with their conventions) */
+struct PairCallees {
+    uintptr_t copyPair;  /* cdecl (src, dst), copies one pair; ret 0 */
+    uintptr_t insertN;   /* thiscall on the vector (pos, count, value pointer); ret 0xC */
+    uintptr_t copyRange; /* thiscall on the vector (first, last, dest); ret 0xC */
+};
+
+/* v1C8 (owner keys): 0x49FC70, 0x49EA10, 0x49E9D0 */
+const PairCallees kOwnerKeyCallees = {0x0049FC70u, 0x0049EA10u, 0x0049E9D0u};
+/* v1A8 (pairs): 0x49FC30, 0x49E910, 0x49E8D0 */
+const PairCallees kPairCallees = {0x0049FC30u, 0x0049E910u, 0x0049E8D0u};
+
+using VectorCall3 = void (CC_THISCALL *)(void *, uint32_t, uint32_t, uint32_t);
+
+/* the append of (first, second) at the end of vec (the shared body of 0x49B0D0 and 0x49AB10); returns al */
+bool AppendPair(EcoVector &vec, uint32_t first, uint32_t second, const PairCallees &cal)
+{
+    /* the pair as the original keeps it on the stack: first at the lower address, second after it */
+    uint32_t pair[2] = {first, second};
+    const uint32_t pairAddress = static_cast<uint32_t>(reinterpret_cast<uintptr_t>(pair));
+
+    const uint32_t end = vec.end;
+    const int32_t freeCount = static_cast<int32_t>(vec.capacity - end) >> 3;
+    if (static_cast<uint32_t>(freeCount) >= 1u) {
+        /* room: the position is the old end (the original's edi and eax are the same here) */
+        const uint32_t pos = end;
+        reinterpret_cast<VectorCall3>(cal.copyRange)(&vec, pos, end, pos + 8u);
+
+        const uint32_t endNow = vec.end;
+        const uint32_t count = 1u - static_cast<uint32_t>(static_cast<int32_t>(endNow - pos) >> 3);
+        reinterpret_cast<VectorCall3>(cal.insertN)(&vec, endNow, count, pairAddress);
+
+        /* the pair is written over [pos, end) as it is after the insert; the original's loop compares with the end it reads here */
+        const uint32_t endAfter = vec.end;
+        for (uint32_t slot = pos; slot != endAfter; slot += 8u) {
+            uint32_t *const dst = reinterpret_cast<uint32_t *>(static_cast<uintptr_t>(slot));
+            dst[0] = first;
+            dst[1] = second;
+        }
+        vec.end = vec.end + 8u;
+        return true;
+    }
+
+    /* no room: a new block */
+    const uint32_t begin = vec.begin;
+    const uint32_t oldSize = (begin != 0) ? static_cast<uint32_t>(static_cast<int32_t>(end - begin) >> 3) : 0u;
+    const uint32_t grow = (begin != 0 && oldSize > 1u) ? oldSize : 1u;
+    const int32_t rawCount = static_cast<int32_t>(oldSize + grow);
+    const uint32_t allocCount = (rawCount < 0) ? 0u : static_cast<uint32_t>(rawCount);
+    const uint32_t block = static_cast<uint32_t>(reinterpret_cast<uintptr_t>(
+        ((void *(CC_CDECL *)(uint32_t))0x005B0242)(allocCount * 8u)));
+
+    /* the old pairs, from begin up to the old end, go to the new block */
+    uint32_t cursor = block;
+    for (uint32_t src = begin; src != end; src += 8u, cursor += 8u)
+        reinterpret_cast<void (CC_CDECL *)(uint32_t, uint32_t)>(cal.copyPair)(src, cursor);
+
+    reinterpret_cast<VectorCall3>(cal.insertN)(&vec, cursor, 1u, pairAddress);
+    cursor += 8u;
+
+    /* the tail after the old position (empty here, as the position is the end) */
+    const uint32_t endBeforeTail = vec.end;
+    reinterpret_cast<VectorCall3>(cal.copyRange)(&vec, end, endBeforeTail, cursor);
+
+    EcoRangeDestroy(&vec, vec.begin, vec.end); /* 0x49E760 / 0x49E780: a bare ret 8 in the original */
+    ((void (CC_CDECL *)(void *))0x005AFEF6)(reinterpret_cast<void *>(static_cast<uintptr_t>(vec.begin)));
+
+    /* the capacity is taken from the raw count (the original stores it before the clamp) */
+    vec.capacity = block + static_cast<uint32_t>(rawCount) * 8u;
+    if (begin != 0) {
+        const uint32_t oldSizeNow = static_cast<uint32_t>(static_cast<int32_t>(vec.end - begin) >> 3);
+        vec.begin = block;
+        vec.end = block + oldSizeNow * 8u + 8u;
+    } else {
+        vec.begin = block;
+        vec.end = block + 8u;
+    }
+    return true;
+}
+
+} /* namespace */
+
+/* 0x49B0D0 (thiscall, two stack arguments: the owner and the key; ret 8; returns al) */
+bool CEcoSector::AddOwnerKeyEntry(uint32_t owner, uint32_t key)
+{
+    if (FindOwnerKeyEntry(owner, key) != -1)
+        return false;
+    return AppendPair(v1C8, owner, key, kOwnerKeyCallees);
+}
+
+/* 0x49AB10 (thiscall, two stack arguments: the owner and the id; ret 8; returns al) */
+bool CEcoSector::AddPairV1A8(uint32_t owner, uint32_t id)
+{
+    if (FindPairV1A8(owner, id) != -1)
+        return false;
+    return AppendPair(v1A8, owner, id, kPairCallees);
+}
+
+} /* namespace game::ecosector */
+
+/* the hook entries (thiscall; the stack cleanup of the original, ret 8) */
+uint8_t CC_THISCALL S4R_CEcoSector_AddOwnerKeyEntry(game::ecosector::CEcoSector *self, uint32_t owner, uint32_t key)
+{
+    const uint8_t result = self->AddOwnerKeyEntry(owner, key) ? 1 : 0;
+    S4R_NO_TAIL_JUMP();
+    return result;
+}
+
+uint8_t CC_THISCALL S4R_CEcoSector_AddPairV1A8(game::ecosector::CEcoSector *self, uint32_t owner, uint32_t id)
+{
+    const uint8_t result = self->AddPairV1A8(owner, id) ? 1 : 0;
+    S4R_NO_TAIL_JUMP();
+    return result;
+}

@@ -3,7 +3,7 @@
  * @brief CEcoSector
  * @details
  *   `src/game/ecosector/CEcoSector_Dtor.cpp` (with `CEcoSector_Dtor.hpp`)
- *   `~CEcoSector` (0x497EA0): the vtable, the sector's arrays freed in the original's order, and the calls of the parts' destructors (0x49E120 is CSupplyKindTable::Destroy; 0x49E210, 0x476D10 stay original; 0x49E780, 0x49E770, 0x49E760 are the no-op EcoRangeDestroy)
+ *   `~CEcoSector` (0x497EA0): the vtable, the sector's arrays freed in the original's order, and the calls of the parts' destructors (0x49E120 is CSupplyKindTable::Destroy; 0x49E210 stays original; the list at +0x188 is EcoVector::DestroyQueueRecords (0x476D10); 0x49E780, 0x49E770, 0x49E760 are the no-op EcoRangeDestroy)
  */
 
 /*
@@ -15,12 +15,13 @@
  * not reproduce it, since nothing in the destructor throws (and the rebuilt code is compiled without exceptions).
  *
  * The table at +0x230 (sub+4, a CSupplyKindTable) is destroyed by CSupplyKindTable::Destroy (0x49E120). Not rebuilt (called at
- * their original addresses, see the boundary below): the releases of the arrays at +0x198 and +0x188 (0x49E210, 0x476D10). Their
- * semantics are not verified.
+ * their original addresses, see the boundary below): the release of the array at +0x198 (0x49E210). The array at +0x188 is
+ * released by EcoVector::DestroyQueueRecords (0x476D10, rebuilt). The semantics of 0x49E210 are not verified.
  */
 #include "s4.h"
 #include "game/ecosector/CEcoSector_Dtor.hpp"
 #include "game/ecosector/EcoRangeDestroy.hpp"
+#include "game/ecosector/EcoVector.hpp"
 #include "game/ecosector/supply/CSupplyKindTable.hpp"
 
 namespace game::ecosector {
@@ -45,7 +46,7 @@ struct S4R_EcoSectorDtorLayout {
     uint8_t       pad004[0x00C - 0x004];
     uint32_t      dtorMarker;              /* +0x00C: set to -1 first; meaning not verified */
     uint8_t       pad010[0x188 - 0x010];
-    S4R_EcoVector v188;                    /* +0x188: released by 0x476D10 */
+    EcoVector     v188;                    /* +0x188: 43 EcoSectorQueue records, released by 0x476D10 */
     S4R_EcoVector v198;                    /* +0x198: released by 0x49E210 */
     S4R_EcoVector v1A8;                    /* +0x1A8: elements by 0x49E760, then freed */
     S4R_EcoVector v1B8;                    /* +0x1B8: elements by 0x49E770, then freed */
@@ -77,9 +78,8 @@ static_assert(offsetof(S4R_EcoSectorDtorLayout, v3A8) == 0x3A8, "CEcoSector layo
 /* the CEcoSector vtable (RTTI) */
 #define S4R_CEcoSector_VTBL 0x005D6BBCu
 
-/* boundary: original helpers, called at their addresses (thiscall; the range helpers take (first, last)) */
+/* boundary: original helper, called at its address (thiscall) */
 #define S4R_EcoSector_Release198   ((void (CC_THISCALL *)(void *))0x0049E210)
-#define S4R_EcoSector_Release188   ((void (CC_THISCALL *)(void *))0x00476D10)
 
 /* release the array's storage (game_delete at 0x5AFEF6) and clear its three pointers */
 static void S4R_EcoVectorFree(S4R_EcoVector *v)
@@ -120,6 +120,6 @@ void CC_THISCALL S4R_CEcoSector_Destruct(void *self)
     S4R_EcoVectorFree(&s->v1A8);
 
     S4R_EcoSector_Release198(&s->v198);
-    S4R_EcoSector_Release188(&s->v188);
+    s->v188.DestroyQueueRecords(); /* 0x476D10 */
     S4R_NO_TAIL_JUMP(); /* keeps the last call in this function: the original's ret 0 is not a tail jump */
 }

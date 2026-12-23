@@ -54,6 +54,16 @@ public:
      * then pushes the object's index onto the free list headed at 0x7D9070 (nodes of 692 bytes from 0x7D9074: field a at +0
      * (set to -1), the old head at +4). The head is set to the index. Static: the object is a stack argument. */
     static void Release(CAIPlayerAI *player);
+    /* 0x50C740 (cdecl, two stack arguments: the player and the load stream or 0; ret 0; returns the object in eax): Create.
+     * Takes the first node of the free pool (AI_RELEASE_HEAD; nodes of 692 bytes from 0x7D9074, the next index at +4), then
+     * constructs a dark tribe player when the player's race is 3 (CAIDarkTribePlayerAI::Construct), else a normal one
+     * (CAINormalPlayerAI::Construct). The object's primary vtable slot 2 runs thiscall with no argument when the stream is 0;
+     * otherwise the secondary vtable (object + 4) slot 0 (Load) runs stdcall with the stream. Returns the object. When the pool is
+     * empty the original dereferences a null object (the crash is kept). The original's exception frame is cleanup-only and is not reproduced. */
+    static void *Create(int32_t player, io::stream::CMemStream *arg);
+    /* 0x50C910 (thiscall, two stack arguments: the player and the flag byte; ret 8; not rebuilt): the base constructor of the three
+     * player AI classes. The derived constructors call it with their flag (1 for the dark tribe, 0 for the normal player). */
+    static void ConstructBase(void *object, int32_t player, uint32_t flag);
     /* 0x50CBA0 (not hooked; the non-deleting destructor body of the class). Sets the vptrs 0x5F6930 (+0) and 0x5F6924 (+4),
      * destroys the sub-objects at +0x23C, +0x214 (through 0x5030F0), +0x1C4, +0x174, +0x124, +0xD4 and +0x84 (through 0x514720),
      * frees the pointer at +0x78 (game_delete), clears +0x78..+0x80, calls slot 0 of each list item (stdcall), clears the list,
@@ -132,5 +142,6 @@ void CC_THISCALL S4R_CAIPlayerAI_StepItems(game::ai::players::CAIPlayerAI *self)
 void CC_THISCALL S4R_CAIPlayerAI_ApplyNodes(game::ai::players::CAIPlayerAI *self);                           /* 0x50D470 (ret 0) */
 void CC_THISCALL S4R_CAIPlayerAI_NotifySector(game::ai::players::CAIPlayerAI *self, uint32_t id, uint32_t kind, uint32_t word); /* 0x50CF60 (ret 0xC) */
 int32_t CC_THISCALL S4R_CAIPlayerAI_AddFreeObjectsToSlotList(game::ai::players::CAIPlayerAI *self); /* 0x50D380 (ret 0) */
+void *CC_CDECL S4R_CAIPlayerAI_Create(int32_t player, io::stream::CMemStream *arg);                  /* 0x50C740 (cdecl, ret 0; eax) */
 
 #endif

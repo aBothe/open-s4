@@ -27,7 +27,8 @@
  *      position (0x5085F0, flag 1). Without a refresh the node must also pass ObjectListKindIs11 (0x508940). The walk has no
  *      count limit. Returns 0.
  *
- * Boundary (kept as calls to the originals): 0x514910, 0x514870, 0x434140, 0x505F70 (the refresh's candidate check), 0x5085F0.
+ * Boundary (kept as calls to the originals): 0x514910, 0x514870, 0x434140, 0x5085F0. The refresh's candidate check 0x505F70 is
+ * rebuilt as CAIAgentPioneers::CandidateCheck.
  * The refresh 0x506010 is rebuilt as CAIAgentPioneers::Refresh.
  * Rebuilt leaves used: game::ai::ObjectWordC, ObjectListKindIs11, ObjectPackedPosition; Landscape::Size() (the width at 0x6829A8).
  */
@@ -50,10 +51,6 @@ using game::ai::agents::CAIAgentPioneers;
 #include "game/CPlayerManager.hpp"
 
 namespace {
-
-/* boundary call: the candidate check of the refresh, the original (thiscall on the agent, two stack arguments (x, y), ret 8).
-   It reads +0x34 (the record low word) and +0x38 (the team), which Refresh sets first. */
-#define FUN_00505F70_Candidate ((void (CC_THISCALL *)(void *self, int32_t x, int32_t y))0x00505F70)
 
 /* the neighbour walk (game/map/NeighbourWalk.hpp) with the field that this agent keeps behind it: the owner's key (owner+0x104) */
 struct PioneerWalk : game::map::NeighbourWalk {
@@ -112,6 +109,30 @@ CAIAgentPioneers *CAIAgentPioneers::DeletingDtor(uint32_t flags)
     return this;
 }
 
+/* 0x505F70 (thiscall, two stack arguments: x, y; ret 8; returns bool; see the header). The record chain and the block words are read
+   as the original does; the candidate is stored only when the difference is below candidateDistance (signed). */
+bool CAIAgentPioneers::CandidateCheck(int32_t x, int32_t y)
+{
+    const uint32_t cell = (static_cast<uint32_t>(y) << 6) + static_cast<uint32_t>(x);
+    const uint16_t *heads = reinterpret_cast<const uint16_t *>(0x0083DC2Cu);
+    uint32_t id = heads[2 * cell];
+    while (id != 0) {
+        const game::map::TileRecord &rec = game::map::TileRecord::At(id);
+        if (rec.Sector() == scanRecordLow && rec.OwningPlayer() == 0) {
+            const int32_t diff = static_cast<int32_t>(BlockWord(9 * cell)) - static_cast<int32_t>(BlockWord(9 * cell + scanTeam));
+            if (diff < candidateDistance) {
+                candidateDistance = diff;
+                const game::map::MapPosition pos = rec.Position();
+                candidateX               = pos.X();
+                candidateY               = pos.Y();
+            }
+            return true;
+        }
+        id = rec.NextId();
+    }
+    return false;
+}
+
 /* 0x506010 (thiscall, two stack arguments: the x and y pointers; ret 8; returns bool). The original's order is kept:
    the record low word of the cell (*y) * stride + *x; 0 returns false at once, before any store. Then candidateX and
    candidateY are 0, candidateDistance is 0x7FFFFFFF, and scanRecordLow and scanTeam are set. The 49 ring offsets (the
@@ -159,14 +180,14 @@ bool CAIAgentPioneers::Refresh(int32_t *x, int32_t *y)
             continue;
         done[k] = true;
         if ((blockBits[index + 1] & ownBits) != 0)
-            FUN_00505F70_Candidate(this, bx, by);
+            CandidateCheck(bx, by);
     }
 
     if (candidateDistance > 0x14 || candidateX <= 0) {
         for (int k = 0; k < 49; ++k) {
             if (done[k])
                 continue;
-            FUN_00505F70_Candidate(this, blockX + ring[2 * k], blockY + ring[2 * k + 1]);
+            CandidateCheck(blockX + ring[2 * k], blockY + ring[2 * k + 1]);
         }
     }
 
@@ -292,6 +313,14 @@ uint32_t CAIAgentPioneers::Tick(uint32_t arg1, uint32_t arg2)
 void CC_THISCALL S4R_CAIAgentPioneers_DtorBody(CAIAgentPioneers *self) { self->DtorBody(); }
 CAIAgentPioneers *CC_THISCALL S4R_CAIAgentPioneers_DeletingDtor(CAIAgentPioneers *self, uint32_t flags) { return self->DeletingDtor(flags); }
 uint32_t CC_THISCALL S4R_CAIAgentPioneers_Tick(CAIAgentPioneers *self, uint32_t arg1, uint32_t arg2) { return self->Tick(arg1, arg2); }
+/* 0x505F70: thunk to CAIAgentPioneers::CandidateCheck (thiscall, two stack arguments, ret 8; returns bool in al) */
+bool CC_THISCALL S4R_CAIAgentPioneers_CandidateCheck(CAIAgentPioneers *self, int32_t x, int32_t y)
+{
+    const bool result = self->CandidateCheck(x, y);
+    S4R_NO_TAIL_JUMP();
+    return result;
+}
+
 /* 0x506010: thunk to CAIAgentPioneers::Refresh (thiscall, two stack arguments, ret 8; returns bool in al) */
 bool CC_THISCALL S4R_CAIAgentPioneers_Refresh(CAIAgentPioneers *self, int32_t *x, int32_t *y)
 {

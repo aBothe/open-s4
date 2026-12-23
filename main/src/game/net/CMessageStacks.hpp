@@ -51,11 +51,20 @@ struct CMessageStacks {
     /* 0x57e110 (thiscall, no argument; ret 0; returns true in al): for each player, the stack of channel 0 moves to the last channel,
        the others move down one channel; that stack gets state -1 and is cleared (0x57D720). */
     bool ShiftChannels();
+    /* 0x57e0e0 (thiscall, two stack arguments: the channel, the player (its low byte); ret 8; returns the stack pointer in eax):
+       the stack at At(channel, player & 0xFF). */
+    CMessageStack *Stack(int channel, int player);
+    /* 0x57dfd0 (thiscall, one stack argument: out; ret 4; returns out): the first player (in order) whose channel-0 stack has a count
+       gets the front event of that stack (0x57D5E0, called by address, fills a local copy) in out: the copy's +4 to +0x17, +0x18 and
+       +0x1C and +0x1F come from the local, the player byte +0x1E is the player index + 1. When no stack has a count, out is set to
+       an empty event (vtable 0x603F70, type, wParam, lParam, extra, handled, logic18, logic1c and player zero; +0x1D, +0x15..+0x17,
+       +0x1F are not written). The chain through the event engine handle (0xA32A10) that the original reads is overwritten by zero. */
+    engine::CEvn_Logic *FrontOfFirstBusyStack(engine::CEvn_Logic *out);
     /* 0x57e180 (thiscall, one stack argument: the channel; ret 4; returns al): true when every player's stack of the channel is
-       empty (count 0). The stacks come from 0x57E0E0 (not rebuilt). */
+       empty (count 0). */
     bool ChannelEmpty(int channel);
     /* 0x57e350 (thiscall, two stack arguments: the tick, the mask pointer; ret 8; returns al): the result starts true. For each player
-       whose channel-0 stack has flag 0, the stack at channel (tick - tick658) is checked by 0x57D790 (not rebuilt); when that fails,
+       whose channel-0 stack has flag 0, the stack at channel (tick - tick658) is checked by CMessageStack::CountMatchesState (0x57D790); when that fails,
        the result is false and bit player is set in *mask. The mask is never cleared here. */
     bool CheckTick(int tick, uint32_t *mask);
     int  Tick() const { return tick654; }        /* used by CGameHost::Tick */
@@ -79,5 +88,7 @@ uint32_t CC_THISCALL S4R_CMessageStacks_AddEvent(game::net::CMessageStacks *self
 bool CC_THISCALL S4R_CMessageStacks_ShiftChannels(game::net::CMessageStacks *self);                                    /* 0x57e110 (ret 0) */
 bool CC_THISCALL S4R_CMessageStacks_ChannelEmpty(game::net::CMessageStacks *self, int channel);                        /* 0x57e180 (ret 4) */
 bool CC_THISCALL S4R_CMessageStacks_CheckTick(game::net::CMessageStacks *self, int tick, uint32_t *mask);             /* 0x57e350 (ret 8) */
+game::net::CMessageStack *CC_THISCALL S4R_CMessageStacks_Stack(game::net::CMessageStacks *self, int channel, int player); /* 0x57e0e0 (ret 8) */
+engine::CEvn_Logic *CC_THISCALL S4R_CMessageStacks_FrontOfFirstBusyStack(game::net::CMessageStacks *self, engine::CEvn_Logic *out); /* 0x57dfd0 (ret 4) */
 
 #endif

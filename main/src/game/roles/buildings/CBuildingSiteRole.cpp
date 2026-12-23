@@ -1143,7 +1143,7 @@ void CBuildingSiteRole::AssignBuilderToSite(game::simulation::ObjectBase *obj)
    minus delivered minus the pile amount, is not zero) claims the sector (ClaimSectorFor7), else ReleaseFlaggedSector; material
    0x20 likewise with ClaimSectorFor32, else ReleaseSectorByFlagC. Then, unless counter18D is zero and the mode is below 3, the
    piles: for pile 7, 0x20 and 0xE the reach (the amount plus the pile byte +0x47) must be below the gap and below 8; then the
-   helper 0x49C6E0 (sector, object id, kind; not rebuilt) runs: for 7 when byte +0x1C of the sector is zero or flag1BB is set,
+   CEcoSector::PushToKindQueue (0x49C6E0; sector, object id, kind) runs: for 7 when byte +0x1C of the sector is zero or flag1BB is set,
    for 0x20 when byte +0x1D is zero or flag1BC is set, and for 0xE at once. */
 void CBuildingSiteRole::UpdateSectorsOf(game::simulation::ObjectBase *obj)
 {
@@ -1171,7 +1171,7 @@ void CBuildingSiteRole::UpdateSectorsOf(game::simulation::ObjectBase *obj)
         if (reach < static_cast<int32_t>(need7) - static_cast<int32_t>(delivered7) && reach < 8) {
             void *sector = SectorOf(n);
             if (static_cast<uint8_t *>(sector)[0x1C] == 0 || flag1BB != 0)
-                ((void(CC_THISCALL *)(void *, uint32_t, uint32_t))0x0049C6E0)(sector, id, 7u);
+                static_cast<game::ecosector::CEcoSector *>(sector)->PushToKindQueue(id, 7u);
         }
     }
     if (pile32 != 0) {
@@ -1179,14 +1179,14 @@ void CBuildingSiteRole::UpdateSectorsOf(game::simulation::ObjectBase *obj)
         if (reach < static_cast<int32_t>(need32) - static_cast<int32_t>(delivered32) && reach < 8) {
             void *sector = SectorOf(n);
             if (static_cast<uint8_t *>(sector)[0x1D] == 0 || flag1BC != 0)
-                ((void(CC_THISCALL *)(void *, uint32_t, uint32_t))0x0049C6E0)(sector, id, 0x20u);
+                static_cast<game::ecosector::CEcoSector *>(sector)->PushToKindQueue(id, 0x20u);
         }
     }
     if (pile14 != 0) {
         const int32_t reach = PileReach(pile14);
         if (reach < static_cast<int32_t>(need14) - static_cast<int32_t>(delivered14) && reach < 8) {
             void *sector = SectorOf(n);
-            ((void(CC_THISCALL *)(void *, uint32_t, uint32_t))0x0049C6E0)(sector, id, 0xEu);
+            static_cast<game::ecosector::CEcoSector *>(sector)->PushToKindQueue(id, 0xEu);
         }
     }
 }
@@ -1197,7 +1197,7 @@ void CBuildingSiteRole::UpdateSectorsOf(game::simulation::ObjectBase *obj)
    ReleaseSectorByFlagC, ReleaseSectorByFlag9 and CheckDeactivateUrgentBuilder run with it. Each pile (7, 0x20, 0xE) that is set
    gets the object's virtual slot 16 with its id and then CPileManager::KillPile (0x41B5E0). A record {0x5C2524, 9, 0, 0, 0, 0} goes
    to the object list at +0x5C (NotifyEach), then the list is cleared (0x47A160, the list in ecx). The flags of the object: bit 24
-   cleared, bit 25 set; then 0x41F3D0 (thiscall on the object; not rebuilt). The original's fs:[0] frame (handler 0x5B2828) is not
+   cleared, bit 25 set; then CBuilding::BecomeOwned (0x41F3D0). The original's fs:[0] frame (handler 0x5B22C8) is not
    reproduced: its state word is set to -1 and 0 and the normal path destroys nothing, so the frame only unwinds. */
 void CBuildingSiteRole::MarkBuildingReady(game::simulation::ObjectBase *obj)
 {
@@ -1229,7 +1229,7 @@ void CBuildingSiteRole::MarkBuildingReady(game::simulation::ObjectBase *obj)
     S4R_NotifyObjectIdsAndClear(list);
     obj->RemoveFlag(ObjectFlags::Bit24);
     obj->AddFlag(ObjectFlags::Bit25);
-    ((void(CC_THISCALL *)(void *))0x0041F3D0)(obj);
+    static_cast<game::simulation::CBuilding *>(obj)->BecomeOwned();
 }
 
 /* 0x42CA90 (thiscall, one argument: the player; ret 4; not virtual): mode 4. When gridSlot is not -1, the grid byte before the
@@ -1724,7 +1724,7 @@ CC_THISCALL void S4R_CBuildingSiteRole_Slot22(game::roles::buildings::CBuildingS
    The helpers 0x42BD90, 0x42BFD0, 0x42BE60, 0x42BC70, 0x42C200 and 0x42CA90 are members now (AssignDiggerToSite,
    UpdateSectorsOf, AssignBuilderToSite, ClearFootprintWords, MarkBuildingReady, ClearGridSlot). Called by their original addresses
    (not rebuilt): 0x402970 (cdecl, two arguments), 0x426340 (cdecl, one argument: the building type group),
-   0x41F3D0 (thiscall, none), and the global object at 0x5F916C (slot 3) and 0xA32A28 (its +0x24 object, slot 4, seven arguments).
+   CBuilding::BecomeOwned (0x41F3D0, thiscall, none), and the global object at 0x5F916C (slot 3) and 0xA32A28 (its +0x24 object, slot 4, seven arguments).
    Rebuilt helpers are called as C++: CBuilding::StateTest (0x4262E0), CBuilding::MarkFootprint (0x41F570), ObjectBase::CellIndex
    (0x472930), ObjectBase::RegisterForLogicUpdate (0x470C70), S4R_VectorCount420470 (0x420470), and S4R_FootprintBlockInit420250
    (0x420250, the walk block of 7 dwords: vector at +0, x at +4, y at +8, value at +0xC, index at +0x10, the x and y of the walk
@@ -1902,7 +1902,7 @@ done:
 }
 
 /* case 8 (mode 8): the cell words of the object (id into 0x681E08, zero into 0x6829A4; the zero is the register bx, which the
-   dispatch set to 0 and no code before this case changes), flags: bit 24 cleared, bit 25 set; then 0x41F3D0 */
+   dispatch set to 0 and no code before this case changes), flags: bit 24 cleared, bit 25 set; then CBuilding::BecomeOwned (0x41F3D0) */
 void Site3Mode8(game::roles::buildings::CBuildingSiteRole *self, game::simulation::ObjectBase *obj)
 {
     (void)self;
@@ -1913,7 +1913,7 @@ void Site3Mode8(game::roles::buildings::CBuildingSiteRole *self, game::simulatio
     game::map::Landscape::Get().ObjectStore()[cellZero] = 0;
     obj->RemoveFlag(ObjectFlags::Bit24);
     obj->AddFlag(ObjectFlags::Bit25);
-    ((void(CC_THISCALL *)(void *))0x0041F3D0)(obj);
+    static_cast<game::simulation::CBuilding *>(obj)->BecomeOwned();
 }
 
 /* case 4 (mode 4): the first loop over the list (+0x2F4..+0x2F8) with the bit tests, the walk over the block at +0x330 (only

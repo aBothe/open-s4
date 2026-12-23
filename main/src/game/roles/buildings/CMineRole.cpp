@@ -11,6 +11,8 @@
 #include "game/simulation/CObjectList.hpp"
 #include "game/roles/RoleConstants.hpp"
 #include "game/roles/buildings/CMineRole.hpp"
+#include "game/EntityConstants.hpp"
+#include "game/tasks/CEntityEvent.hpp"
 #include "game/roles/buildings/BuildingTypeTable.hpp"
 #include "game/roles/buildings/BuildingConstants.hpp"
 #include "game/objects/CPile.hpp"
@@ -217,7 +219,35 @@ void CMineRole::StartObjectTask(game::simulation::ObjectBase *object)
         }
         counter1B8 = 0;
     }
-    ((void (CC_THISCALL *)(void *, void *))0x00435890)(this, object);
+    RunWork(object);
+}
+
+/* 0x435890 (thiscall, one argument: the object; ret 4; not virtual). When byte +0x17D is zero, 0x4359E0 runs with the object first.
+   Then, when the byte is zero, the function returns. Otherwise the byte is decremented and 0x435B30 runs with the object. When 0x435B30
+   gives true, the byte at the pointer stored at the table entry's +0x2C4 is the kind of the event {vtable 0x5C2524, 3, 0, 0, kind, 0};
+   the target object (the id at +0x08) gets it through its virtual slot 20 (0x50), then 0x435EA0 runs with (object, 1). When it gives
+   false, 0x435EA0 runs with (object, 0) and the object gets the logic-update task 0x0E. Both paths then set active 2 and flag05 0.
+   The EH frame of the original is not reproduced: its state word only guards the event record, and its unwinding only stores the
+   vtable again (no other effect). */
+void CMineRole::RunWork(game::simulation::ObjectBase *obj)
+{
+    if (byte17D == 0)
+        ((void (CC_THISCALL *)(void *, void *))0x004359E0)(this, obj);
+    if (byte17D == 0)
+        return;
+    byte17D = static_cast<uint8_t>(byte17D - 1);
+    if (((uint8_t (CC_THISCALL *)(void *, void *))0x00435B30)(this, obj)) {
+        const uint8_t *kind = *reinterpret_cast<const uint8_t *const *>(static_cast<const char *>(tableEntry) + 0x2C4);
+        game::tasks::CEntityEvent event = {ENTITY_EVENT_VTBL, 3, 0, 0, static_cast<int>(*kind), 0};
+        game::simulation::ObjectBase *target = CObjectList::Instance()[targetId];
+        ((void (CC_THISCALL *)(void *, void *))VFUNC(target, 20))(target, &event);
+        ((void (CC_THISCALL *)(void *, void *, int))0x00435EA0)(this, obj, 1);
+    } else {
+        ((void (CC_THISCALL *)(void *, void *, int))0x00435EA0)(this, obj, 0);
+        obj->RegisterForLogicUpdate(0x0E);
+    }
+    active = 2;
+    flag05 = 0;
 }
 
 /* 0x435560 (thiscall, one argument: the key; ret 4): virtual slot 14. The listed ids (+0x18C to +0x190, 16-bit each) are read in
@@ -577,4 +607,9 @@ uint8_t CC_THISCALL S4R_CMineRole_Slot19(game::roles::buildings::CMineRole *self
     uint8_t r = self->Slot19(obj, id) ? 1 : 0;
     S4R_NO_TAIL_JUMP();
     return r;
+}
+
+void CC_THISCALL S4R_CMineRole_RunWork(game::roles::buildings::CMineRole *self, game::simulation::ObjectBase *object)
+{
+    self->RunWork(object);
 }

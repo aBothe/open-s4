@@ -9,6 +9,7 @@
  */
 #include "s4.h"
 #include "game/ecosector/EcoVector.hpp"
+#include "msvc6_deque.h"
 
 namespace game::ecosector {
 
@@ -124,11 +125,42 @@ void EcoVector::InsertBytes(uint32_t pos, uint32_t count, const void *value)
     end = static_cast<uint32_t>(block + size + count);
 }
 
+/* 0x476D10 (thiscall, no arguments; ret 0). The records are EcoSectorQueue (0x30 bytes): the deque of each record is drained
+ * from its front, one element per step: begin.cur moves one uint16 on and the count drops; when the count is 0 or the iterator
+ * reached the end of its block, PopFront frees the block (and the map when the deque is then empty). The records visited are
+ * those from the begin to the end the vector had when the call began (the end is read once). Then the storage is freed and the
+ * three words are zeroed. The original's SEH frame is not reproduced: nothing in the body catches. The eax left at the ret is
+ * not reproduced: no caller reads it (0x5B5D69 is a jump from an unwind funclet, 0x49804C ignores eax). */
+void EcoVector::DestroyQueueRecords()
+{
+    const uint32_t last = end;
+    for (uint32_t p = begin; p != last; p += 0x30) {
+        msvc6::DequeRecord<uint16_t> *rec = reinterpret_cast<msvc6::DequeRecord<uint16_t> *>(static_cast<uintptr_t>(p));
+        while (rec->count != 0) {
+            rec->begin.cur += 1;
+            rec->count -= 1;
+            if (rec->count == 0 || rec->begin.cur == rec->begin.blockEnd)
+                rec->PopFront();
+        }
+    }
+    msvc6::DequeFree(reinterpret_cast<void *>(static_cast<uintptr_t>(begin)));
+    begin = 0;
+    end = 0;
+    capacity = 0;
+}
+
 } /* namespace game::ecosector */
 
 /* 0x423B60 (thiscall, ret 0xC): the hook of EcoVector::InsertBytes */
 void CC_THISCALL S4R_EcoVector_InsertBytes(game::ecosector::EcoVector *self, uint32_t pos, uint32_t count, const void *value)
 {
     self->InsertBytes(pos, count, value);
+    S4R_NO_TAIL_JUMP();
+}
+
+/* 0x476D10 (thiscall, ret 0): the hook of EcoVector::DestroyQueueRecords */
+void CC_THISCALL S4R_EcoVector_DestroyQueueRecords(game::ecosector::EcoVector *self)
+{
+    self->DestroyQueueRecords();
     S4R_NO_TAIL_JUMP();
 }

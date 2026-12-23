@@ -393,11 +393,11 @@ int CC_CDECL S4R_CGameHost_AILevel()
     return level;
 }
 
-/* 0x57A2F0 (thiscall, one stack argument: out; ret 4; returns out). The message stacks are at +0x14 (ecx); their 0x57DFD0 (thiscall,
- * one stack argument, ret 4; not rebuilt) fills out. The original's zero store to a dead slot is not kept. */
+/* 0x57A2F0 (thiscall, one stack argument: out; ret 4; returns out). The message stacks are at +0x14 (ecx); their
+ * CMessageStacks::FrontOfFirstBusyStack (0x57DFD0) fills out. The original's zero store to a dead slot is not kept. */
 engine::CEvn_Logic *CGameHost::NextEvent(CEvn_Logic *out)
 {
-    ((void (CC_THISCALL *)(void *, CEvn_Logic *))0x0057DFD0)(stacks, out);
+    stacks->FrontOfFirstBusyStack(out);
     return out;
 }
 

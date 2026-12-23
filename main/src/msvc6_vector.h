@@ -50,6 +50,15 @@ template <class T> struct Vector {
     /* the usual push_back: insert one element at the end */
     void PushBack(const T &value) { InsertN(last, 1, &value); }
 
+    /* 0x442240 (VC6 insert of one element; thiscall, pos and the value's address as stack arguments, ret 8): inserts *value at
+     * pos (the growth and the moves are those of InsertN with count 1) and returns the position of the new element. */
+    T *Insert(T *pos, const T *value)
+    {
+        const unsigned index = (unsigned)(pos - first);
+        InsertN(pos, 1, value);
+        return first + index;
+    }
+
     /* 0x4632A0 and 0x4635C0 (thiscall, dest and src as stack arguments; ret 8): copies the elements from src up to last to
      * dest, sets last after the copied ones, and returns dest. With dest = first and src = last the list is emptied. */
     T *CopyDown(T *dest, const T *src);
