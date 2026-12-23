@@ -3,8 +3,8 @@
    confirmed (the fields used by the original reach +0x194).
    Rebuilt here: the scalar deleting destructor (slot 2, 0x442980) and its body (0x4429A0), slot 0 (type id), slot 10,
    slot 17, slot 23 and slot 28 (kind).
-   Also rebuilt: the dump (slot 1, 0x442B40), slot 5 (0x443630), slot 7 (0x442CB0, SetTableEntry), slots 13 to 16 (the id walks), slot 11 (0x443950, the id release), and slot 18 (0x4438F0). Also rebuilt: slot 22 (0x443BA0, the production event; its EH frame is not reproduced). Also rebuilt: slot 3 (0x443110, the state machine, see Step). Still original: slot 8
-   and 19 (the EH-framed 0x442F40), and the shared slots of the interface.
+   Also rebuilt: the dump (slot 1, 0x442B40), slot 5 (0x443630), slot 7 (0x442CB0, SetTableEntry), slots 13 to 16 (the id walks), slot 11 (0x443950, the id release), and slot 18 (0x4438F0). Also rebuilt: slot 22 (0x443BA0, the production event; its EH frame is not reproduced). Also rebuilt: slot 3 (0x443110, the state machine, see Step). Also rebuilt: slot 19 (0x442F40,
+   the state and the x87 placement; its EH frame is not reproduced). Still original: slot 8 and the shared slots of the interface.
 
    Fields after the interface's 0x178 bytes (only the ones used by the rebuilt code are named):
      +0x188 ids / +0x18C idsEnd / +0x190 idsCap: a vector of 16-bit object ids (the destructor body frees the begin pointer) */
@@ -100,6 +100,13 @@ public:
        record CVehicleProductionInfo is filled, then the event 0x25C or 0x25A is sent). The EH frame is not reproduced; see the .cpp. */
     void Slot22(game::simulation::ObjectBase *obj, uint8_t flag);
 
+    /* 0x442F40 (thiscall, two arguments: the object and the target id; ret 8; returns true): virtual slot 19. The target's flags and
+       byte +0x46 and the placement (x87) as in the small temple's slot 19; the id's cleanup of the holder field +0x17E (a vehicle
+       of kind 2 or 4 without bit 0x1000000 clears +0x17E and +0x17C); the 0x4435D0 check, else the dispatcher's slot 11 with (7,
+       the player, the object id, 0); then the state (+0x1E0 as in slot 3) and slot 18 (the object, 0) last. The EH frame is not
+       reproduced (see the .cpp). */
+    bool Slot19(game::simulation::ObjectBase *obj, uint32_t id);
+
     /* the fields after the interface's 0x178 bytes (see the header comment) */
     void     *tableEntry;  /* +0x178: the table entry (a 0x350-byte record), read by slot 5 at +0x1DC; set by slot 7 (SetTableEntry) */
     uint8_t   field17C;     /* +0x17C: a byte, printed by the dump (int) */
@@ -149,5 +156,6 @@ void CC_THISCALL S4R_CWorkshopBuildingRole_SetTableEntry(game::roles::buildings:
 bool CC_THISCALL S4R_CWorkshopBuildingRole_Slot11(game::roles::buildings::CWorkshopBuildingRole *self); /* 0x443950 */
 void CC_THISCALL S4R_CWorkshopBuildingRole_SetIdsFlag10(game::roles::buildings::CWorkshopBuildingRole *self, int unused, uint8_t set); /* 0x4438F0 */
 void CC_THISCALL S4R_CWorkshopBuildingRole_Slot22(game::roles::buildings::CWorkshopBuildingRole *self, game::simulation::ObjectBase *obj, uint8_t flag); /* 0x443BA0 */
+uint8_t CC_THISCALL S4R_CWorkshopBuildingRole_Slot19(game::roles::buildings::CWorkshopBuildingRole *self, game::simulation::ObjectBase *obj, uint32_t id); /* 0x442F40 */
 
 #endif

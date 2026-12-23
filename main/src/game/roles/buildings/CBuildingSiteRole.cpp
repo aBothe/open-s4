@@ -1326,3 +1326,65 @@ CC_THISCALL void S4R_CBuildingSiteRole_Slot3(game::roles::buildings::CBuildingSi
     self->Slot3(obj);
     S4R_NO_TAIL_JUMP();
 }
+
+/* 0x42ACB0 (thiscall, one argument: the stream; ret 4): virtual slot 1, the debug dump. The base dump (0x429070, IBuildingRole::Dump)
+   first, then the writes of the original, each item as ' ' value ' ': the list starts with ' ' 1 ' ' (an unsigned), then the
+   dwords and bytes (int), the words (unsigned short), the flags (bool, through OutBoolByte: the byte is pushed as it is) and
+   the int at +0x1C0. The float at +0x1C4 goes through OutFloatBits, which writes ' ', the float and ' '. The need bytes at
+   +0x193, +0x195 and +0x197 and the byte at +0x190 are not printed; the table pointer at +0x178 is not printed. */
+void game::roles::buildings::CBuildingSiteRole::Dump(msvc6::OStream &stream)
+{
+    IBuildingRole::Dump(stream);
+    msvc6::OStream &s = stream;
+    s << ' ' << 1u << ' ';
+    s << ' ' << static_cast<int>(field17C) << ' ';
+    s << ' ' << static_cast<int>(gridSlot) << ' ';
+    s << ' ' << static_cast<int>(field184) << ' ';
+    s << ' ' << static_cast<int>(field188) << ' ';
+    s << ' ' << static_cast<int>(mode18C) << ' ';
+    s << ' ' << static_cast<int>(counter18D) << ' ';
+    s << ' ' << static_cast<int>(byte18E) << ' ';
+    s << ' ' << static_cast<int>(byte18F) << ' ';
+    s << ' ' << static_cast<int>(counter191) << ' ';
+    s << ' ' << static_cast<int>(byte192) << ' ';
+    s << ' ' << static_cast<int>(delivered7) << ' ';
+    s << ' ' << static_cast<int>(delivered32) << ' ';
+    s << ' ' << static_cast<int>(delivered14) << ' ';
+    s << ' ' << static_cast<int>(field19C) << ' ';
+    s << ' ' << static_cast<int>(field1A0) << ' ';
+    s << ' ' << static_cast<int>(field1A4) << ' ';
+    s << ' ' << static_cast<int>(field1A8) << ' ';
+    s << ' ' << static_cast<int>(field1AC) << ' ';
+    s << ' ' << static_cast<uint16_t>(pile7) << ' ';
+    s << ' ' << static_cast<uint16_t>(pile32) << ' ';
+    s << ' ' << static_cast<uint16_t>(pile14) << ' ';
+    s << ' ' << static_cast<uint16_t>(word1B6) << ' ';
+    s << ' ';
+    s.OutBoolByte(flag1B8);
+    s << ' ';
+    s << ' ';
+    s.OutBoolByte(flag1B9);
+    s << ' ';
+    s << ' ';
+    s.OutBoolByte(flag1BA);
+    s << ' ';
+    s << ' ';
+    s.OutBoolByte(flag1BB);
+    s << ' ';
+    s << ' ';
+    s.OutBoolByte(flag1BC);
+    s << ' ';
+    s << ' ';
+    s.OutBoolByte(flag1BD);
+    s << ' ';
+    s << ' ' << static_cast<int>(field1C0) << ' ';
+    uint32_t bits = 0;
+    __builtin_memcpy(&bits, &amount1C4, sizeof bits);
+    s.OutFloatBits(bits);
+}
+
+CC_THISCALL void S4R_CBuildingSiteRole_Dump(game::roles::buildings::CBuildingSiteRole *self, msvc6::OStream *stream)
+{
+    self->Dump(*stream);
+    S4R_NO_TAIL_JUMP();
+}

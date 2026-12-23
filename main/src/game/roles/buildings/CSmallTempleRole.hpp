@@ -3,9 +3,8 @@
    IBuildingRole, then the three fields below.
    Rebuilt here: slots 0, 1, 2, 5, 6, 7, 10, 11, 13, 14, 17, 18, 23 and 28 (0x4257E0, 0x4394D0, 0x425820, 0x439970,
    0x439590, 0x439550, 0x4257F0, 0x425800, 0x4257A0, 0x4257B0, 0x4257C0, 0x439C40, 0x425810, 0x4257D0).
-   Also rebuilt: slots 3 (0x439810) and 22 (0x439AB0); their SEH frames only clean up, see the .cpp.
-   Not rebuilt: slot 19 (0x4396B0, an SEH frame),
-   the stream constructor (0x439440) and the factory (0x42502x, the allocation). */
+   Also rebuilt: slots 3 (0x439810), 19 (0x4396B0) and 22 (0x439AB0); their SEH frames only clean up, see the .cpp.
+   Not rebuilt: the stream constructor (0x439440) and the factory (0x42502x, the allocation). */
 #ifndef S4R_CSMALLTEMPLEROLE_HPP
 #define S4R_CSMALLTEMPLEROLE_HPP
 
@@ -50,6 +49,14 @@ public:
 
     /* 0x439810 (thiscall, one argument: the object; ret 4): virtual slot 3, the logic step of the temple (see the .cpp) */
     void Slot3(game::simulation::ObjectBase *obj);
+
+    /* 0x4396B0 (thiscall, two arguments: the object and the target id; ret 8; returns true): virtual slot 19. Calls slot 18 (the
+       object, 0) first. When byte +0x1D is set, the statistic 0x4B7430 gets the object's player; else +0x1D is set, the target id
+       is stored, and when the object has bit 0x1000 it gets the event (slot 31) with the owner id. Then the target loses 0x100,
+       gets 0x80000 and its byte +0x46 becomes 10; the role's +0x24 and +0x28 get the placement of the owner (x87, see the .cpp).
+       Last, the state: a nonzero byte +0x1E0 of the entry gives flag05 = 0, state 2 and RegisterForLogicUpdate(0x0E), else
+       RegisterForLogicUpdate(0x1F). The original's EH frame is not reproduced (see the .cpp). */
+    bool Slot19(game::simulation::ObjectBase *obj, uint32_t id);
 
     /* 0x4257D0 (thiscall, no arguments; ret 0): virtual slot 28, the small temple's kind number (0x10) */
     int Kind();
@@ -123,5 +130,6 @@ void CC_THISCALL S4R_CSmallTempleRole_StepAndDraw(game::roles::buildings::CSmall
 void CC_THISCALL S4R_CSmallTempleRole_Slot6(game::roles::buildings::CSmallTempleRole *self, game::simulation::ObjectBase *obj); /* 0x439590 */
 void CC_THISCALL S4R_CSmallTempleRole_Slot22(game::roles::buildings::CSmallTempleRole *self, game::simulation::ObjectBase *obj, uint8_t flag); /* 0x439AB0 */
 void CC_THISCALL S4R_CSmallTempleRole_Slot3(game::roles::buildings::CSmallTempleRole *self, game::simulation::ObjectBase *obj); /* 0x439810 */
+uint8_t CC_THISCALL S4R_CSmallTempleRole_Slot19(game::roles::buildings::CSmallTempleRole *self, game::simulation::ObjectBase *obj, uint32_t id); /* 0x4396B0 */
 
 #endif

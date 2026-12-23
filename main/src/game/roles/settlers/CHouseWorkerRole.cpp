@@ -3,7 +3,7 @@
  * @brief CHouseWorkerRole (RTTI)
  * @details
  *   `src/game/roles/CHouseWorkerRole.cpp` (class CHouseWorkerRole, vtable 0x5C7890)
- *   the shared house worker role (stone cutter, woodworker, sawmill worker and others, per the game; the planter is a candidate, unconfirmed): all vtable functions except slot 1 (0x44EEF0, the debug dump through the stream library), which stays original by decision. Rebuilt: LogicUpdate (0x44F3D0, slot 10: the states 0, 1, 3, 4, 5, 0xA, 0x11, 0x18, with the walk), HandleEvent (0x44F720, slot 14: events 1, 3, 4, 9), PopAndUpdate (0x44F6F0, slot 9), TickStep (0x44F070, slot 7), WalkAdvance (0x44F300, slot 8), UnregisterWalk (0x44F010), ClearWalk (0x44F020), MakeWalker (0x44F040), Kind (0x44EEB0), TypeId (0x44EEC0, slot 0), scalar destructor (0x44EED0). Boundary (original): 0x459020, 0x479FD0, 0x526010, 0x5257F0, 0x41A560, 0x469AC0, the base release and steps, the debug dump. Checked: 899 hooks, 0 mismatches; hunt map 60 s with the house worker hooks on and off: 363 of 363 trace lines identical, no crash. Logic states 0, 1, 3, 4, 5, 0xA, 0x11, 0x18 ran; state 2 did not run on this map (unverified).
+ *   the shared house worker role (stone cutter, woodworker, sawmill worker and others, per the game; the planter is a candidate, unconfirmed): all vtable functions, slot 1 (0x44EEF0, Dump, the debug dump through the stream library) included. Rebuilt: LogicUpdate (0x44F3D0, slot 10: the states 0, 1, 3, 4, 5, 0xA, 0x11, 0x18, with the walk), HandleEvent (0x44F720, slot 14: events 1, 3, 4, 9), PopAndUpdate (0x44F6F0, slot 9), TickStep (0x44F070, slot 7), WalkAdvance (0x44F300, slot 8), UnregisterWalk (0x44F010), ClearWalk (0x44F020), MakeWalker (0x44F040), Kind (0x44EEB0), TypeId (0x44EEC0, slot 0), scalar destructor (0x44EED0). Boundary (original): 0x459020, 0x479FD0, 0x526010, 0x5257F0, 0x41A560, 0x469AC0, the base release and steps, the debug dump. Checked: 899 hooks, 0 mismatches; hunt map 60 s with the house worker hooks on and off: 363 of 363 trace lines identical, no crash. Logic states 0, 1, 3, 4, 5, 0xA, 0x11, 0x18 ran; state 2 did not run on this map (unverified).
  */
 
 /* CHouseWorkerRole.cpp - CHouseWorkerRole (CHouseWorkerRole.hpp): 0x44F3D0 (LogicUpdate), 0x44F720 (HandleEvent),
@@ -290,6 +290,17 @@ void *CHouseWorkerRole::MakeWalker(game::simulation::ObjectBase *settler)
     return walker;
 }
 
+/* 0x44EEF0 (thiscall, one argument: the stream; ret 4): virtual slot 1, the debug dump. The base dump (0x458920) runs first; then
+   ' ' 1 ' ' (the stream's operator<< on the char and the unsigned), the float bits of +0x2C (through OutFloatBits, which writes
+   ' ' float ' ' and zeroes the bits of NaN and the infinities as the original does) and the float bits of +0x30 the same way. */
+void CHouseWorkerRole::Dump(msvc6::OStream &stream)
+{
+    ((void (CC_THISCALL *)(void *, void *))0x00458920)(this, &stream);
+    stream << ' ' << 1u << ' ';
+    stream.OutFloatBits(__builtin_bit_cast(uint32_t, walkStepX));
+    stream.OutFloatBits(__builtin_bit_cast(uint32_t, walkStepY));
+}
+
 /* 0x44F300 (thiscall, one argument: the settler; ret 4) */
 void CHouseWorkerRole::WalkAdvance(game::simulation::ObjectBase *settler)
 {
@@ -503,6 +514,12 @@ CC_THISCALL void S4R_CHouseWorkerRole_TickStep(game::roles::settlers::CHouseWork
 CC_THISCALL void S4R_CHouseWorkerRole_WalkAdvance(game::roles::settlers::CHouseWorkerRole *self, game::simulation::ObjectBase *settler)
 {
     self->WalkAdvance(settler);
+}
+
+CC_THISCALL void S4R_CHouseWorkerRole_Dump(game::roles::settlers::CHouseWorkerRole *self, msvc6::OStream *stream)
+{
+    self->Dump(*stream);
+    S4R_NO_TAIL_JUMP();
 }
 
 CC_THISCALL game::roles::settlers::CHouseWorkerRole *S4R_CHouseWorkerRole_ScalarDeleting(game::roles::settlers::CHouseWorkerRole *self, unsigned flags)

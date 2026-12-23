@@ -4698,6 +4698,18 @@ static const hooks::Hook kHooks[] = {
     {0x00522B40, {0x83, 0xEC, 0x08, 0x8B, 0x54}, (void *)S4R_CTiling_ChangeCellOwner, "CTiling::ChangeCellOwner (vtable slot 7) (0x522B40)"},
     {0x004BC040, {0x56, 0x8B, 0x74, 0x24, 0x0C}, (void *)S4R_CTutorial_HandleEvent, "CTutorial::HandleEvent (vtable slot 0) (0x4BC040)"},
     {0x004D0EF0, {0x51, 0xA1, 0xC0, 0x65, 0x7B}, (void *)S4R_CStateLobbyGameSettings_FillRecord, "CStateLobbyGameSettings::FillRecord (vtable slot 4) (0x4D0EF0)"},
+    {0x0044AA70, {0x0F, 0xBE, 0x41, 0x04, 0x83}, (void *)S4R_CFreeWorkerRole_WalkAdvance, "CFreeWorkerRole::WalkAdvance (vtable slot 8; 0x44AA70) (0x44AA70)"},
+    {0x0044A3A0, {0x53, 0x55, 0x56, 0x8B, 0x74}, (void *)S4R_CFreeWorkerRole_Dump, "CFreeWorkerRole::Dump (vtable slot 1; 0x44A3A0) (0x44A3A0)"},
+    {0x0044EEF0, {0x53, 0x56, 0x8B, 0x74, 0x24}, (void *)S4R_CHouseWorkerRole_Dump, "CHouseWorkerRole::Dump (vtable slot 1; 0x44EEF0) (0x44EEF0)"},
+    {0x0046FEC0, {0x83, 0xEC, 0x18, 0x56, 0x8B}, (void *)S4R_CManakopter_Slot25, "CManakopter::Slot25 (vtable slot 25; 0x46FEC0) (0x46FEC0)"},
+    {0x0042ACB0, {0x53, 0x56, 0x57, 0x8B, 0x7C}, (void *)S4R_CBuildingSiteRole_Dump, "CBuildingSiteRole::Dump (vtable slot 1; 0x42ACB0) (0x42ACB0)"},
+    {0x004540A0, {0x83, 0xEC, 0x08, 0x53, 0x55}, (void *)S4R_CSettler_FillDrawRecord, "CSettler::FillDrawRecord (vtable slot 5; 0x4540A0) (0x4540A0)"},
+    {0x004351A0, {0x64, 0xA1, 0x00, 0x00, 0x00}, (void *)S4R_CMineRole_Slot19, "CMineRole::Slot19 (vtable slot 19; 0x4351A0) (0x4351A0)"},
+    {0x00436520, {0x64, 0xA1, 0x00, 0x00, 0x00}, (void *)S4R_CProductionBuildingRole_Slot19, "CProductionBuildingRole::Slot19 (vtable slot 19; 0x436520) (0x436520)"},
+    {0x00438B00, {0x8B, 0x44, 0x24, 0x08, 0x53}, (void *)S4R_CSimpleBuildingRole_Slot19, "CSimpleBuildingRole::Slot19 (vtable slot 19; 0x438B00) (0x438B00)"},
+    {0x004396B0, {0x64, 0xA1, 0x00, 0x00, 0x00}, (void *)S4R_CSmallTempleRole_Slot19, "CSmallTempleRole::Slot19 (vtable slot 19; 0x4396B0) (0x4396B0)"},
+    {0x00442F40, {0x64, 0xA1, 0x00, 0x00, 0x00}, (void *)S4R_CWorkshopBuildingRole_Slot19, "CWorkshopBuildingRole::Slot19 (vtable slot 19; 0x442F40) (0x442F40)"},
+    {0x004441F0, {0x64, 0xA1, 0x00, 0x00, 0x00}, (void *)S4R_CWorkUpBuildingRole_Slot19, "CWorkUpBuildingRole::Slot19 (vtable slot 19 of CWorkUpBuildingRole and CAnimalRanchRole; 0x4441F0) (0x4441F0)"},
 };
 #define HOOK_COUNT (sizeof kHooks / sizeof kHooks[0])
 

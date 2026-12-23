@@ -499,3 +499,30 @@ uint32_t CC_THISCALL S4R_CMineRole_FindIdForKey(game::roles::buildings::CMineRol
     S4R_NO_TAIL_JUMP();
     return r;
 }
+
+/* 0x4351A0 (thiscall, two arguments: the building and the settler's id; ret 8; al = 1): virtual slot 19. The EH frame of
+   the listing is not reproduced (nothing in the body catches). The walk target is 0, 0 for the race nibble 0. */
+bool game::roles::buildings::CMineRole::Slot19(game::simulation::ObjectBase *obj, uint32_t id)
+{
+    game::simulation::CSettler &settler = *static_cast<game::simulation::CSettler *>(game::simulation::CObjectList::Instance()[id]);
+    NoteEnteredSettler(*this, *obj, id);
+    if (static_cast<unsigned>(obj->Race()) == 0) {
+        settler.role->walkX = 0.0f;
+        settler.role->walkY = 0.0f;
+    } else {
+        SetWalkTargetFromFootprint(settler, *static_cast<game::simulation::CBuilding *>(game::simulation::CObjectList::Instance()[ownerId]));
+    }
+    HideEnteredSettler(settler);
+    active = 2;
+    flag05 = 0;
+    obj->RegisterForLogicUpdate(0x0E);
+    return true;
+}
+
+/* 0x4351A0 (thiscall, two arguments: the building and the object id; ret 8): the thunk of CMineRole::Slot19 (virtual slot 19) */
+uint8_t CC_THISCALL S4R_CMineRole_Slot19(game::roles::buildings::CMineRole *self, game::simulation::ObjectBase *obj, uint32_t id)
+{
+    uint8_t r = self->Slot19(obj, id) ? 1 : 0;
+    S4R_NO_TAIL_JUMP();
+    return r;
+}

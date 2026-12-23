@@ -6,3 +6,4 @@
 - Do not commit secrets or the user's game saves in `Save\`; only the test saves in `tools\test\savegames\`.
 - Build and test rules are in `.claude/skills/s4-rebuild/SKILL.md`.
 - One type per header: each top-level class, struct, union or enum goes in its own header; a new header is named after its type (`CellKind.hpp`). Types nested inside a class stay there, and the typedefs, constants, inline helpers and `static_assert`s of a type live with it. Some headers outside `src/game` still hold several types; do not add types to them.
+- Use absolute paths in shell commands, above all when copying, moving or deleting files (quoted: the game folder has spaces). Do not `cd` and then use relative paths: that raises a permission question. Say the same to agents.

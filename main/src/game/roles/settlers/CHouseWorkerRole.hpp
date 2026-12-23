@@ -64,6 +64,10 @@ public:
        below frames, else frames - 1. Other states: nothing. Virtual slot 8. */
     void WalkAdvance(game::simulation::ObjectBase *settler);
 
+    /* 0x44EEF0 (thiscall, one argument: the stream; ret 4): virtual slot 1, the debug dump. The base dump 0x458920 runs first, then
+       ' ' 1 ' ', the float bits of +0x2C and of +0x30 (walkStepX, walkStepY) through OutFloatBits (each ' ' float ' '). */
+    void Dump(msvc6::OStream &stream);
+
     /* the release step of the role (virtual slot 9, 0x451600-style, one argument): the walk is done for this tick */
     void ReleaseStep(game::simulation::ObjectBase *settler);
 
@@ -94,5 +98,6 @@ int CC_THISCALL S4R_CHouseWorkerRole_Kind(game::roles::settlers::CHouseWorkerRol
 game::roles::settlers::CHouseWorkerRole *CC_THISCALL S4R_CHouseWorkerRole_ScalarDeleting(game::roles::settlers::CHouseWorkerRole *self, unsigned flags);
 void CC_THISCALL S4R_CHouseWorkerRole_TickStep(game::roles::settlers::CHouseWorkerRole *self, game::simulation::ObjectBase *settler);
 void CC_THISCALL S4R_CHouseWorkerRole_WalkAdvance(game::roles::settlers::CHouseWorkerRole *self, game::simulation::ObjectBase *settler);
+void CC_THISCALL S4R_CHouseWorkerRole_Dump(game::roles::settlers::CHouseWorkerRole *self, msvc6::OStream *stream); /* 0x44EEF0, ret 4 */
 
 #endif

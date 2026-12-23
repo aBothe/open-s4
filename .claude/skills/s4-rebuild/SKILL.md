@@ -6,7 +6,7 @@ allowed-tools: Agent
 
 # S4Rebuild: rewriting S4_Main.exe in C++
 
-Project: this repository, `Exe\decomp\rebuild\` in the game folder (the game is two levels up: `..\..\S4_Main.exe`;
+Project: this repository, `Exe\decomp\rebuild\` in the game folder (the game is two levels up: `A:\gog-games\Settlers 4 Gold\Exe\S4_Main.exe`;
 paths below starting with `Exe\`, `Config\` or `Log\` are relative to the game folder, the others to the repository).
 Read `README.md` first ("Source files": the layout and where each file's details are; "Documentation": the other documents). The bugs found so far are in `BUGS.md`.
 
@@ -232,7 +232,7 @@ et\`.
   write the conflict in the class header comment, and port the next one. Do not guess a layout to get the port done.
 - A cast to an original address states the callee's convention, and nothing checks it: read the callee's first
   instructions (`ecx` used before written = `CC_THISCALL`, pass the object). `AddObjectRecord` called the thiscall
-  `0x41A2A0` without its pile for months. `& $env:PYTHON -I tools\checkcalls.py ..\..\S4_Main.exe` checks every
+  `0x41A2A0` without its pile for months. `& $env:PYTHON -I tools\checkcalls.py "A:\gog-games\Settlers 4 Gold\Exe\S4_Main.exe"` checks every
   such cast; run it after adding one (its header lists the known harmless hits).
 - An unmapped callee is called through its original address with an ORIG cast, named by its address and what is known
   about it (`((void (CC_THISCALL *)(void *, int32_t, int32_t))0x00432AE0)(this, difference, 0);`). Do not port a

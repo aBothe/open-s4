@@ -2,7 +2,7 @@
    The role (an ISettlerRole subclass, see game/roles/) is owned when the byte at +0x60 is set: the destructor then deletes
    it through its virtual slot 2. The walker of the settler is the MovingEntity's walker (+0x54), whose owner flag is the
    byte at +0x50. The creation constructor 0x453180 (with a trace and an SEH frame) stays original; the debug dump (slot 1,
-   Write, 0x4538D0) is rebuilt. */
+   Write, 0x4538D0) is rebuilt, and so is the draw record (slot 5, FillDrawRecord, 0x4540A0). */
 #ifndef S4R_CSETTLER_HPP
 #define S4R_CSETTLER_HPP
 
@@ -122,6 +122,11 @@ public:
        cleared on every path, so no cleanup runs and it is not reproduced. */
     void AssignFleeRole(unsigned ownsArg, game::roles::ISettlerRole *roleArg);
 
+    /* 0x4540A0 (thiscall, no arguments; ret 0; virtual slot 5): the settler's draw record. Runs the role's WalkStep, then
+       fills the record at 0x732C98 (GfxGetSettlerImage) and the draw globals (see CSettler.cpp); returns 0x732C98, or 0
+       (nothing written) when the flags do not pass the gate. */
+    uintptr_t *FillDrawRecord();
+
     /* 0x4538D0 (thiscall, one argument: the stream; ret 4; virtual slot 1, the object's Save): a debug dump. MovingEntity::Write
        first, then ' ' 1 ' ', then ' ' word48 ' ' (the word +0x48 as a signed short). When word48 is not 0xFFFF: ' ' index ' ', the
        index being the position of the task +0x5C in the task list +0x58 (the nodes counted as a byte before the task; the list's
@@ -173,5 +178,6 @@ void CC_THISCALL S4R_CSettler_Write(game::simulation::CSettler *self, msvc6::OSt
 unsigned CC_THISCALL S4R_CSettler_AddHealthCapped(game::simulation::CSettler *self, int amount); /* 0x4547B0 */
 void CC_THISCALL S4R_CSettler_AssignFleeRole(game::simulation::CSettler *self, unsigned ownsArg, game::roles::ISettlerRole *roleArg);
 void *CC_CDECL S4R_CSettler_AllocBlock(int size);
+uintptr_t *CC_THISCALL S4R_CSettler_FillDrawRecord(game::simulation::CSettler *self); /* 0x4540A0 (slot 5) */
 
 #endif

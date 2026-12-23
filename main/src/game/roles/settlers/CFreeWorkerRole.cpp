@@ -3,12 +3,13 @@
  * @brief CFreeWorkerRole (RTTI)
  * @details
  *   `src/game/roles/settlers/CFreeWorkerRole.cpp` (class CFreeWorkerRole, vtable 0x5C715C, role id 5 = FREE_WORKER)
- *   the free worker role, partly rebuilt. Rebuilt and hooked: Construct (0x44A1D0, the factory's case 5: the base constructor, the vtable, the bytes +0x2C and +0x2D, the word +0x2E and the dwords +0x30 and +0x34 cleared, the last two not named yet), GlobalValue (0x44A210, slot 0), RoleId (0x44A200, slot 18), Unlink (0x44A510, slot 3), MakeWalker (0x44A550, slot 5), ClearWalk (0x44A520, slot 11), the scalar deleting destructor (0x44A220, slot 2). Also rebuilt and hooked: HandleEvent (0x44B0E0, slot 14) and Release (0x44B330, slot 16). Original: the dump (slot 1, 0x44A3A0), the load constructor (0x44A240), the logic step (0x44A580, slot 7), slots 8 (0x44AA70) and 10 (0x44AB80). Checked: checkrets 2124 hooks, 0 mismatches; seed traces identical with the constructor hook on and off for romans1, vikings1 and mayans1 (7/7 each in the menu route; the fast route 6/6 each).
+ *   the free worker role, partly rebuilt. Rebuilt and hooked: Construct (0x44A1D0, the factory's case 5: the base constructor, the vtable, the bytes +0x2C and +0x2D, the word +0x2E and the dwords +0x30 and +0x34 cleared, the last two not named yet), GlobalValue (0x44A210, slot 0), RoleId (0x44A200, slot 18), Unlink (0x44A510, slot 3), MakeWalker (0x44A550, slot 5), ClearWalk (0x44A520, slot 11), the scalar deleting destructor (0x44A220, slot 2). Also rebuilt and hooked: HandleEvent (0x44B0E0, slot 14) and Release (0x44B330, slot 16). Also the dump (slot 1, 0x44A3A0), the logic step (0x44A580, slot 7) and the walk advance (slot 8, 0x44AA70). Original: the load constructor (0x44A240) and slot 10 (0x44AB80). Checked: checkrets 2124 hooks, 0 mismatches; seed traces identical with the constructor hook on and off for romans1, vikings1 and mayans1 (7/7 each in the menu route; the fast route 6/6 each).
  */
 
 /* CFreeWorkerRole.cpp - CFreeWorkerRole (CFreeWorkerRole.hpp), partial: 0x44A210, 0x44A200, 0x44A510, 0x44A550, 0x44A520, 0x44B0B0, 0x44A580 (StateSwitch, slot 7).
-   Not rebuilt yet: the dump (0x44A3A0, slot 1), the load constructor (0x44A240),
-   0x44AA70 (slot 8), 0x44AB80 (slot 10). HandleEvent (0x44B0E0) and Release (0x44B330)
+   Also rebuilt: the dump (0x44A3A0, slot 1, Dump) and the walk advance (0x44AA70, slot 8, WalkAdvance).
+   Not rebuilt yet: the load constructor (0x44A240), 0x44AB80 (slot 10, skipped: a cell scan with
+   calls to unrebuilt functions 0x44B460, 0x4742F0, 0x470C70, 0x5B043E). HandleEvent (0x44B0E0) and Release (0x44B330)
    are rebuilt below. */
 #include "game/roles/SettlerRoleId.hpp"
 #include "s4.h"
@@ -202,6 +203,78 @@ uint8_t CFreeWorkerRole::Release(game::simulation::ObjectBase *settler, int valu
     }
 
     return ReleaseBase(settler, value);
+}
+
+/* 0x44AA70 (thiscall, one argument: the settler; ret 4): virtual slot 8, the walk advance. The original's x87 code is written
+   with float members: each fld / fadd / fstp of the walk floats is one float add with a store. The state (+4, signed) is tested
+   as unsigned against 0x16, then the jump table gives the case: 0 (the frame of the settler modulo frames), 4 and 21 (the frame
+   minus word8), 5 and 22 (the frame plus word8 against frames); the other states return at once. */
+void CFreeWorkerRole::WalkAdvance(game::simulation::ObjectBase *settler)
+{
+    uint8_t &frame = MovingOf(settler).frame;
+    const int st = static_cast<int8_t>(state);
+    if (static_cast<unsigned>(st) > 0x16u)
+        return;
+
+    switch (st) {
+    case 0: {
+        const unsigned b7 = static_cast<uint8_t>(frames);
+        if (b7 != 0) {
+            const unsigned sum = static_cast<uint16_t>(word8) + frame;
+            const uint8_t rem = static_cast<uint8_t>(sum % b7);
+            frame = rem;
+            if (rem == 0 && b7 > 1)
+                frame = 1;
+        } else {
+            frame = 0;
+        }
+        /* word8 times: the walk target (+0x24, +0x28) gains the steps (+0x30, +0x34) */
+        const unsigned count = static_cast<uint16_t>(word8);
+        for (unsigned i = 0; i < count; ++i) {
+            walkX = walkX + __builtin_bit_cast(float, field30);
+            walkY = walkY + __builtin_bit_cast(float, field34);
+        }
+        break;
+    }
+    case 4:
+    case 21: {
+        const uint8_t a = frame;
+        const uint16_t w = static_cast<uint16_t>(word8);
+        if (a <= w)
+            frame = 0;
+        else
+            frame = static_cast<uint8_t>(a - static_cast<uint8_t>(w));
+        break;
+    }
+    case 5:
+    case 22: {
+        const unsigned t = static_cast<uint16_t>(word8) + frame;
+        const unsigned b = static_cast<uint8_t>(frames);
+        if (t < b)
+            frame = static_cast<uint8_t>(t);
+        else if (b != 0)
+            frame = static_cast<uint8_t>(b - 1);
+        else
+            frame = 0;
+        break;
+    }
+    default:
+        break;
+    }
+}
+
+/* 0x44A3A0 (thiscall, one argument: the stream; ret 4): virtual slot 1, the debug dump. The base dump (0x458920) runs first; then
+   ' ' 1 ' ', the byte +0x2C and the byte +0x2D as unsigned values (each ' ' value ' '), the float bits +0x30 and +0x34 through
+   OutFloatBits (its ' ' float ' ' and the field of the ios part set to 0x12 while it writes), then ' ' and the word +0x2E and ' '. */
+void CFreeWorkerRole::Dump(msvc6::OStream &stream)
+{
+    ((void (CC_THISCALL *)(void *, void *))0x00458920)(this, &stream);
+    stream << ' ' << 1u << ' ';
+    stream << ' ' << static_cast<int>(static_cast<uint8_t>(byte2C)) << ' ';
+    stream << ' ' << static_cast<int>(static_cast<uint8_t>(byte2D)) << ' ';
+    stream.OutFloatBits(field30);
+    stream.OutFloatBits(field34);
+    stream << ' ' << word2E << ' ';
 }
 
 namespace {
@@ -426,6 +499,18 @@ CC_THISCALL uint8_t S4R_CFreeWorkerRole_Release(game::roles::settlers::CFreeWork
 CC_THISCALL void S4R_CFreeWorkerRole_StateSwitch(game::roles::settlers::CFreeWorkerRole *self, game::simulation::ObjectBase *settler)
 {
     self->StateSwitch(settler);
+    S4R_NO_TAIL_JUMP();
+}
+
+CC_THISCALL void S4R_CFreeWorkerRole_WalkAdvance(game::roles::settlers::CFreeWorkerRole *self, game::simulation::ObjectBase *settler)
+{
+    self->WalkAdvance(settler);
+    S4R_NO_TAIL_JUMP();
+}
+
+CC_THISCALL void S4R_CFreeWorkerRole_Dump(game::roles::settlers::CFreeWorkerRole *self, msvc6::OStream *stream)
+{
+    self->Dump(*stream);
     S4R_NO_TAIL_JUMP();
 }
 

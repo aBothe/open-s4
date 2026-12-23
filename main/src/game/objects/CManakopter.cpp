@@ -235,11 +235,166 @@ void CManakopter::Delete()
     reinterpret_cast<IFlyingEntity *>(this)->DetachAllObservers();
 }
 
+/* the byte global that the cell flag 4 copies into the health (0x732C78; its name is not known yet) */
+#define MANAKOPTER_HEALTH_BYTE_GLOBAL ((const uint8_t *)(uintptr_t)0x00732C78u)
+
+/* 0x46FEC0 (thiscall, no arguments; ret 0): virtual slot 25 of CManakopter 0x5CBBE4 (the name is a guess). The x87 code is
+   translated one for one: the floats are the int fields converted with fild and rounded with fstp dword.
+   The frame has no EH (no fs:[0] in the listing). The calls, in the original's order:
+     - the event sender (CLogic::Current()->+0x24, read again before each call, as the original does):
+       slot 13 (eventValue48, and the pointers to two unused outputs, x and y), then slot 15, 21, 22, 23
+     - ObjectBase::RegisterForLogicUpdate (0x470C70, rebuilt) with 10, 1 or the slot-15 result
+     - the old position goes to 0x526060 (cdecl: the object, the old position; called by address, not rebuilt)
+     - CSoundManager (0x4F4B00 IsRunning, 0x4F44D0 StopSample, 0x4F35F0 PlaySoundFXAt, all rebuilt) with the handles
+       +0x8C and +0x90 and the sound ids 0x63 and 0x64
+   The locals x and y are the slot-13 outputs; the sound block at the end reads them, so the step uses nx and ny. */
+void CManakopter::Slot25()
+{
+    using SlotThirteenFn = void(CC_THISCALL *)(void *, uint32_t, uint32_t *, int32_t *, int32_t *, uint32_t *);
+    using SlotFifteenFn = uint32_t(CC_THISCALL *)(void *, uint32_t, uint32_t, uint32_t, uint32_t);
+    using SlotTwentyOneFn = void(CC_THISCALL *)(void *, uint32_t, float, float);
+    using SlotTwentyTwoFn = void(CC_THISCALL *)(void *, uint32_t);
+    using SlotTwentyThreeFn = bool(CC_THISCALL *)(void *, uint32_t);
+
+    if (HasFlag(ObjectFlags::OutOfAction))
+        return;
+
+    /* the slot-13 call: the output at +0x24 and at +0x20 are not read; x (+0x14) and y (+0x10) are */
+    uint32_t unusedA = 0;
+    uint32_t unusedB = 0;
+    int32_t x = 0;
+    int32_t y = 0;
+    void *sender = EventSender();
+    reinterpret_cast<SlotThirteenFn>(VFUNC(sender, 13))(sender, eventValue48, &unusedA, &x, &y, &unusedB);
+
+    /* the new position is y << 16 + x (the word of +0x18 is written, the old one is kept for 0x526060) */
+    const uint32_t packed = (static_cast<uint32_t>(y) << 16) + static_cast<uint32_t>(x);
+    const uint32_t oldPos = static_cast<uint32_t>(static_cast<int>(pos));
+    pos = game::map::MapPosition(static_cast<int>(packed));
+    ((void (CC_CDECL *)(void *, uint32_t))0x00526060u)(this, oldPos);
+
+    const int32_t targetX = static_cast<int32_t>(cellX4C);
+    const int32_t targetY = static_cast<int32_t>(cellY4E);
+
+    if (x == targetX && y == targetY)
+    {
+        /* the position is the target cell */
+        if (field84 < -10 || field88 < -50)
+        {
+            /* +5 on field88, then the sender's slot 21 twice (with the words +0x74 and +0x70) */
+            field88 += 5;
+            const float f84 = static_cast<float>(field84);
+            const float f88 = static_cast<float>(field88);
+            sender = EventSender();
+            reinterpret_cast<SlotTwentyOneFn>(VFUNC(sender, 21))(sender, eventValue74, f84, f88);
+            sender = EventSender();
+            reinterpret_cast<SlotTwentyOneFn>(VFUNC(sender, 21))(sender, eventValue70, f84, f88);
+            RegisterForLogicUpdate(1);
+            flags50 = static_cast<uint16_t>(flags50 & ~0x0001u);
+            goto afterSteps;
+        }
+        RegisterForLogicUpdate(10);
+        /* the cell at the new position: when its flag 4 is set, the health takes the byte at 0x732C78 */
+        {
+            const uint32_t cellX = packed & 0xFFFFu;
+            const int32_t rowY = static_cast<int32_t>(packed) >> 16;
+            const int32_t width = *reinterpret_cast<const int32_t *>(0x006829A8u);
+            const uintptr_t cellAddr = reinterpret_cast<uintptr_t>(*reinterpret_cast<uint8_t *const *>(0x00681CF0u))
+                                       + (static_cast<uint32_t>(rowY) * static_cast<uint32_t>(width)) + cellX;
+            if ((*reinterpret_cast<const uint8_t *>(cellAddr) & 4u) != 0)
+                health = *MANAKOPTER_HEALTH_BYTE_GLOBAL;
+        }
+        goto afterSteps;
+    }
+
+    if (field84 > -10 || field88 > -200)
+    {
+        /* -5 on field88, then the sender's slot 21 twice (with the words +0x74 and +0x70) */
+        field88 -= 5;
+        const float f84 = static_cast<float>(field84);
+        const float f88 = static_cast<float>(field88);
+        sender = EventSender();
+        reinterpret_cast<SlotTwentyOneFn>(VFUNC(sender, 21))(sender, eventValue74, f84, f88);
+        sender = EventSender();
+        reinterpret_cast<SlotTwentyOneFn>(VFUNC(sender, 21))(sender, eventValue70, f84, f88);
+        RegisterForLogicUpdate(1);
+        goto afterSteps;
+    }
+
+    /* the position is not the target: one cell towards it in each axis (dx, dy = 1 when the position is not above the
+       target, -1 when it is; 0 when equal) */
+    {
+        int32_t dy = 0;
+        int32_t dx = 0;
+        if (y != targetY)
+            dy = (y <= targetY) ? 1 : -1;
+        if (x != targetX)
+            dx = (x <= targetX) ? 1 : -1;
+        const int32_t nx = x + dx;
+        const int32_t ny = y + dy;
+        sender = EventSender();
+        const uint32_t result = reinterpret_cast<SlotFifteenFn>(VFUNC(sender, 15))(
+            sender, eventValue48, static_cast<uint32_t>(nx), static_cast<uint32_t>(ny), 0u);
+        sender = EventSender();
+        reinterpret_cast<SlotTwentyTwoFn>(VFUNC(sender, 22))(sender, eventValue74);
+        sender = EventSender();
+        reinterpret_cast<SlotTwentyTwoFn>(VFUNC(sender, 22))(sender, eventValue70);
+        if (result != 0)
+            RegisterForLogicUpdate(static_cast<int>(result));
+    }
+
+afterSteps:
+    /* the sender's slot 23 answers whether the step is done; the sounds follow */
+    sender = EventSender();
+    const bool busy = reinterpret_cast<SlotTwentyThreeFn>(VFUNC(sender, 23))(sender, eventValue70);
+    auto *sound = resources::CSoundManager::Current();
+
+    if (!busy)
+    {
+        if (sound->IsRunning(soundHandle8C))
+        {
+            sound->StopSample(soundHandle8C);
+            soundHandle8C = 0xFFFFFFFFu;
+        }
+        if (sound->IsRunning(soundHandle90))
+        {
+            sound->StopSample(soundHandle90);
+            soundHandle90 = 0xFFFFFFFFu;
+        }
+        return;
+    }
+
+    if ((flags50 & 1u) != 0)
+    {
+        /* the sound 0x63 (not looping) plays at the position unless the one in +0x90 still runs */
+        if (!sound->IsRunning(soundHandle90))
+        {
+            sound->StopSample(soundHandle8C);
+            soundHandle8C = 0xFFFFFFFFu;
+            soundHandle90 = sound->PlaySoundFXAt(0x63u, x, y, 0);
+        }
+        return;
+    }
+
+    /* the sound 0x64 (looping) plays at the position unless the one in +0x8C still runs */
+    if (sound->IsRunning(soundHandle8C))
+        return;
+    sound->StopSample(soundHandle90);
+    soundHandle90 = 0xFFFFFFFFu;
+    soundHandle8C = sound->PlaySoundFXAt(0x64u, x, y, 1);
+}
+
 }
 
 CC_THISCALL void S4R_CManakopter_Delete(game::simulation::CManakopter *self)
 {
     self->Delete();
+    S4R_NO_TAIL_JUMP();
+}
+
+CC_THISCALL void S4R_CManakopter_Slot25(game::simulation::CManakopter *self)
+{
+    self->Slot25();
     S4R_NO_TAIL_JUMP();
 }
 

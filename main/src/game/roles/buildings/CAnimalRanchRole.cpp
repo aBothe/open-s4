@@ -2,7 +2,7 @@
    0x41D010 (Destruct, the body of the scalar deleting destructor), 0x41D050 (Dump, slot 1), 0x41D0B0 (SetTableEntry, slot 7),
    0x41D0C0 (Slot6), 0x41D140 (Slot3, the state machine).
    Not rebuilt (original code): the slots shared with CWorkUpBuildingRole (0x444500 slot 5, 0x41CF20 slot 10,
-   0x4449D0 slot 11, 0x444730 slot 13, 0x4446A0 slot 14, 0x444340 slot 17, 0x444970 slot 18, 0x4441F0 slot 19, 0x444790 slot 22,
+   0x4449D0 slot 11, 0x444730 slot 13, 0x4446A0 slot 14, 0x444340 slot 17, 0x444970 slot 18, 0x444790 slot 22,
    0x41CF30 slot 23). The constructor is the factory 0x424C25 (original). */
 #include "s4.h"
 #include "msvc6.h"

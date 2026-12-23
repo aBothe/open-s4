@@ -15,9 +15,10 @@
      17 0x42C8E0 no-op                        19 0x42C3A0 returns true
      20 0x42A8E0 no-op (Init)                 23 0x42A920 no-op
      28 0x42A8F0 returns 0
-   Also rebuilt: slot 3 0x42B3C0 (the mode state machine; jump table 0x42BB30), slot 8 0x42C3F0 (start or stop the site),
-   slot 11 0x42C560 (CrushBuilding), slot 22 0x42D4F0 (the statistics writer; its event is 0x25C or 0x25A).
-   Not rebuilt (still the original code): slot 1 0x42ACB0 (dump, the float part uses the stream's state inline). The helpers
+   Also rebuilt: slot 1 0x42ACB0 (the debug dump; its float goes through OStream::OutFloatBits), slot 3 0x42B3C0 (the mode
+   state machine; jump table 0x42BB30), slot 8 0x42C3F0 (start or stop the site), slot 11 0x42C560 (CrushBuilding), slot 22
+   0x42D4F0 (the statistics writer; its event is 0x25C or 0x25A).
+   Not rebuilt (still the original code): none of the slots above. The helpers
    of slot 3 0x42BD90, 0x42BFD0, 0x42BE60, 0x42BC70, 0x42C200 and 0x42CA90 are not rebuilt either. Helper 0x42C3B0 and
    0x42AC60 are not rebuilt as members either; 0x42B2A0 is rebuilt as SetSiteSlotAndSize.
    The default constructor 0x42A800 and the stream constructor 0x42A960 are rebuilt (ConstructFromStream).
@@ -69,6 +70,11 @@ public:
 
     /* 0x42A8E0 (thiscall, one argument, unused; ret 4): virtual slot 20 (Init of IBuildingRole), no-op for the site */
     void Init(int unused);
+
+    /* 0x42ACB0 (thiscall, one argument: the stream; ret 4): virtual slot 1, the debug dump. The base dump (0x429070, IBuildingRole::Dump)
+       first, then the fields in the original's order, each as ' ' value ' ' (the bytes as int, the words as unsigned short, the flags
+       as bool). The float at +0x1C4 is written by OStream::OutFloatBits (the NaN and infinity zeroing is there). See the .cpp */
+    void Dump(msvc6::OStream &stream);
 
     /* 0x42A920 (thiscall, two arguments; ret 8): virtual slot 23, no-op */
     void NoOpSlot23(int a, int b);
@@ -260,5 +266,6 @@ void CC_THISCALL S4R_CBuildingSiteRole_ReleaseFlaggedSector(game::roles::buildin
 void CC_THISCALL S4R_CBuildingSiteRole_ReleaseSectorByFlag9(game::roles::buildings::CBuildingSiteRole *self, uint32_t sectorId); /* 0x42CEA0 */
 uint32_t CC_THISCALL S4R_CBuildingSiteRole_OwnerCellRecordWord(game::roles::buildings::CBuildingSiteRole *self); /* 0x42AC60 */
 void CC_THISCALL S4R_CBuildingSiteRole_Slot3(game::roles::buildings::CBuildingSiteRole *self, game::simulation::ObjectBase *obj); /* 0x42B3C0 (ret 4) */
+void CC_THISCALL S4R_CBuildingSiteRole_Dump(game::roles::buildings::CBuildingSiteRole *self, msvc6::OStream *stream); /* 0x42ACB0 (ret 4) */
 
 #endif

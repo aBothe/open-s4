@@ -2,7 +2,8 @@
    (DestroyBody), 0x425600 (Kind), 0x444030 (SetTableEntry), 0x41CF20 and 0x4449D0 (ReturnTrue, ReturnTrue11), 0x444340 (NoOp),
    0x41CF30 (NoOp23), 0x444730 and 0x4446A0 (FindIdSlot13, FindIdSlot14), 0x444970 (SetFlag10ForAll), 0x444500 (StepAndDraw).
    The debug dump 0x443F40 (Dump) is rebuilt too, and so are slot 3 (0x444350), slot 22 (0x444790) and the slot 6 setup (0x444070).
-   Not rebuilt (original code): slot 19 0x4441F0 (see the header). */
+   Also rebuilt: slot 19 0x4441F0 (shared with CAnimalRanchRole; the same code as CWorkshopBuildingRole's slot 19 without its
+   +0x17E part and the 0x4435D0 check, and with slot 18 last). Its SEH frame is not reproduced (see the function). */
 #include "s4.h"
 #include "game/objects/CBuilding.hpp"
 #include "msvc6.h"
@@ -535,6 +536,25 @@ CC_THISCALL void S4R_CWorkUpBuildingRole_Slot22(game::roles::buildings::CWorkUpB
 {
     self->Slot22(obj, flag);
     S4R_NO_TAIL_JUMP();
+}
+
+/* 0x4441F0 (thiscall, two arguments: the object and the target id; ret 8; returns true): virtual slot 19 (see the header) */
+bool game::roles::buildings::CWorkUpBuildingRole::Slot19(game::simulation::ObjectBase *obj, uint32_t id)
+{
+    game::simulation::CSettler &settler = *static_cast<game::simulation::CSettler *>(game::simulation::CObjectList::Instance()[id]);
+    NoteEnteredSettler(*this, *obj, id);
+    HideEnteredSettler(settler);
+    SetWalkTargetFromFootprint(settler, *static_cast<game::simulation::CBuilding *>(game::simulation::CObjectList::Instance()[ownerId]));
+    StartEnteredWork(*this, *obj, tableEntry);
+    ((void (CC_THISCALL *)(void *, void *, int32_t))VFUNC(this, 18))(this, obj, 0);
+    return true;
+}
+
+uint8_t CC_THISCALL S4R_CWorkUpBuildingRole_Slot19(game::roles::buildings::CWorkUpBuildingRole *self, game::simulation::ObjectBase *obj, uint32_t id)
+{
+    uint8_t result = self->Slot19(obj, id) ? 1 : 0;
+    S4R_NO_TAIL_JUMP();
+    return result;
 }
 
 CC_THISCALL void S4R_CWorkUpBuildingRole_Slot3(game::roles::buildings::CWorkUpBuildingRole *self, game::simulation::ObjectBase *obj)

@@ -5,7 +5,7 @@ description: Deduce meaningful names for unnamed symbols (fields, offsets, gette
 
 # S4 symbol naming: decode names from evidence, make method code expressive
 
-Repository: `Exe\decomp\rebuild\` (the game is `..\..\S4_Main.exe`). Read `.claude\skills\s4-rebuild\SKILL.md` for the
+Repository: `Exe\decomp\rebuild\` (the game is `A:\gog-games\Settlers 4 Gold\Exe\S4_Main.exe`). Read `.claude\skills\s4-rebuild\SKILL.md` for the
 shell rules (PowerShell for build, test and tools; Bash only for git), the namespace and class rules, and the build and
 test steps. This skill does not repeat them; it says how to find and apply names.
 
@@ -120,7 +120,7 @@ once and does not name a step is not expressive, it is noise.
 - Setup: system Python lacks `pefile`, `capstone`, `ziglang`; create a venv in the scratchpad and install them first.
 - Build: `$env:PYTHON = '<scratchpad>\venv\Scripts\python.exe'; cmd /c .\build.cmd` in the repository folder. Check for
   new errors (warnings from the existing macro redefinitions were already there).
-- Stack cleanup: `& $env:PYTHON -I tools\checkrets.py ..\..\S4_Main.exe build\S4Rebuild.dll` must say 0 mismatches.
+- Stack cleanup: `& $env:PYTHON -I tools\checkrets.py "A:\gog-games\Settlers 4 Gold\Exe\S4_Main.exe" build\S4Rebuild.dll` must say 0 mismatches.
 - Behaviour: `powershell -NoProfile -ExecutionPolicy Bypass -File tools\test\seedrun.ps1 -Mission romans1 -Skip "<full hook names>"`
   and compare with the hooks on. Use the full `kHooks` names; short names skip nothing. Skip every hook whose body you
   touched. `grep -n` the function in `dllmain.cpp` first: a function with no `kHooks[]` entry (or one reached only

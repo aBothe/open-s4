@@ -38,6 +38,7 @@
 #include "game/ecosector/CEcoSector.hpp"
 #include "util/CTraceRing.hpp"
 #include "game/roles/ISettlerRole.hpp"
+#include "resources/CGfxManager.hpp"
 #include "util/BlockPool.hpp"
 #include "game/objects/ObjectKind.hpp"
 #include "game/simulation/CSettlers.hpp"
@@ -670,6 +671,178 @@ void CSettler::Write(msvc6::OStream &stream)
     ((void(CC_THISCALL *)(void *, msvc6::OStream *))VFUNC(role, 1))(role, &stream);
 }
 
+namespace {
+/* a dword of a player record: the player records (0x30 bytes each) start at the table address given */
+inline uint32_t PlayerRecordDword(uintptr_t table, uint32_t player)
+{
+    return *reinterpret_cast<const uint32_t *>(table + player * 0x30u);
+}
+
+/* the team of a player (the dword table at 0x8076DC) */
+inline int32_t TeamOf(uint32_t player)
+{
+    return reinterpret_cast<const int32_t *>(0x008076DCu)[player];
+}
+
+/* the player mask of a player (the dword table at 0x807700) */
+inline uint32_t PlayerMaskOf(uint32_t player)
+{
+    return reinterpret_cast<const uint32_t *>(0x00807700u)[player];
+}
+} /* namespace */
+
+/* 0x4540A0 (thiscall, no arguments; ret 0; virtual slot 5): the settler's draw record. Fills the record at 0x732C98 (its
+   image through GfxGetSettlerImage) and the globals the draw code reads, then returns 0x732C98. Returns 0 and writes nothing
+   when the flag 0x4000000 is set or the flags 0x80100 are not 0x100. The original has no EH frame here.
+   The job (the graphics sequence) is chosen by the flags 0x10000000 and 0x8000000 and by the type (switch table at 0x454460,
+   byte index table at 0x454480). The frame is the settler's byte +0x24, changed in the two walk cases of the team branch.
+   The globals written: 0x732CAC (health share, flag 0x200), 0x732CAD (the mark of flags 0xF00000), 0x732CAE (the role's
+   slot 27 answer with flag 0x200, else '[' with flag 0x400), 0x732CB0 and 0x732CB4 (the role's walk values by flag 0x800),
+   0x732F60 (the kind byte +0x0A), 0x732F62 (the gate 0x80100 == 0x100), 0x732F63 (the low byte of the player record dword),
+   0x732F64 (the step remaining +0x45), 0x732F65 (the heading, 0xFF with flag 0x800). The walk values are the role's float
+   fields +0x24 and +0x28, converted with _ftol (truncation, low dword of the 64-bit result). */
+uintptr_t *CSettler::FillDrawRecord()
+{
+    if ((static_cast<uint32_t>(flags) & 0x04000000u) != 0)
+        return nullptr;
+    if ((static_cast<uint32_t>(flags) & 0x00080100u) != 0x100u)
+        return nullptr;
+    if (GAME_VAR(uint8_t, 0x00794C02) != 0 || GAME_VAR(uint8_t, 0x00794BCC) != 0)
+        ((void (CC_THISCALL *)(void *))0x00470E50)(this);      /* CBuilding::RecordOnScreenValue, called with the settler */
+
+    role->WalkStep(this);
+
+    uint32_t f = static_cast<uint32_t>(flags);
+    int32_t race = static_cast<int32_t>(playerAndRace & 0x0Fu);
+    const uint32_t owner = playerAndRace >> 4;
+    const int32_t local = GAME_VAR(int32_t, 0x007D2080);
+
+    uint32_t job = 0;            /* the graphics job (edi) */
+    uint32_t drawFrame = 0;      /* the frame (ebp) */
+    uint32_t playerDword = 0;    /* the dword at [esp+0x10]: the player record of the owner or of the cell's player */
+
+    if ((f & 0x10000000u) != 0) {
+        if (TeamOf(static_cast<uint32_t>(local)) == TeamOf(owner)) {
+            playerDword = PlayerRecordDword(0x007D19C4u, owner);
+            job = gfxJob;
+            drawFrame = frame;
+        } else {
+            const uint16_t *tiles = GAME_VAR(const uint16_t *, 0x009A4124);
+            const int32_t width = GAME_VAR(int32_t, 0x006829A8);
+            const game::map::MapPosition at = pos;
+            const int cell = at.Y() * width + static_cast<uint16_t>(at.X());
+            const uint32_t tile = tiles[cell];
+            const uint32_t cellOwner = game::map::TileRecord::At(tile).OwningPlayer();
+            const bool unowned = cellOwner == 0;
+            const uint32_t idx = unowned ? static_cast<uint32_t>(local) : cellOwner;
+            playerDword = PlayerRecordDword(0x007D19C4u, idx);
+            race = static_cast<int32_t>(PlayerRecordDword(0x007D19B4u, idx));
+            job = gfxJob;
+            drawFrame = frame;
+
+            if (job == 0x12Fu || job == 0x130u) {
+                const uint32_t secondJob = unowned ? 0x12Cu : 0x2Cu;
+                resources::CGfxManager *gfx = resources::CGfxManager::Current();
+                const int32_t n1 = static_cast<int32_t>(S4R_GfxSettlerFrames(gfx, race, job, 2));
+                const int32_t n2 = static_cast<int32_t>(S4R_GfxSettlerFrames(gfx, race, secondJob, 2));
+                int32_t v = static_cast<int32_t>(drawFrame) - (n1 - n2) / 2;   /* cdq, sub, sar: truncating */
+                if (v < 0)
+                    v = 0;
+                else if (v >= n2)
+                    v = n2 - 1;
+                drawFrame = static_cast<uint32_t>(v);
+                job = secondJob;
+            } else if (unowned) {
+                job = 0x12Au;
+            } else {
+                job = static_cast<uint32_t>(role->entity) + 1u;
+            }
+        }
+    } else {
+        bool gateOk = false;
+        if ((f & 0x08000000u) != 0) {
+            int32_t first = ((int32_t (CC_THISCALL *)(void *))VFUNC(role, 18))(role);
+            gateOk = first == 7;
+            if (!gateOk) {
+                const int32_t second = ((int32_t (CC_THISCALL *)(void *))VFUNC(role, 18))(role);
+                gateOk = second == 0x17;
+            }
+        }
+        bool caseDone = false;
+        if (gateOk && (playerAndRace & 0x0Fu) != 3u) {
+            if ((PlayerMaskOf(static_cast<uint32_t>(local)) & PlayerMaskOf(owner)) == 0)
+                return nullptr;
+            /* the switch on the type (word +0x0C) minus 0x1D; the case table is the byte table at 0x454480 */
+            static const uint8_t kCaseOfKey[35] = {
+                0, 0, 0, 1, 1, 1, 2, 2, 2, 3, 3, 3, 4, 4, 4, 5, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 6, 6, 6,
+            };
+            static const uint32_t kCaseJob[7] = {0xE5, 0xF1, 0x101, 0x10C, 0x115, 0x11E, 0x157};
+            const uint32_t key = static_cast<uint32_t>(type) - 0x1Du;
+            if (key <= 0x22u) {
+                const uint8_t c = kCaseOfKey[key];
+                if (c < 7) {
+                    job = kCaseJob[c];
+                    caseDone = true;
+                }
+            }
+        }
+        if (!caseDone)
+            job = gfxJob;                         /* 0x4542CE: the default, the word +0x26 */
+        playerDword = PlayerRecordDword(0x007D19C4u, owner);
+        drawFrame = frame;
+    }
+
+    /* 0x4542F3: the object of the settler's id (+0x08) and the flag of the global 0x629BC4 gives the race 5 */
+    if (static_cast<uint32_t>(id) == static_cast<uint32_t>(GAME_VAR(int32_t, 0x00629BC8)) && GAME_VAR(int32_t, 0x00629BC4) > 0)
+        race = 5;
+
+    uintptr_t *out = reinterpret_cast<uintptr_t *>(0x00732C98u);
+    S4R_GfxGetSettlerImage(resources::CGfxManager::Current(), out, race, job, drawFrame, static_cast<int8_t>(heading));
+
+    f = static_cast<uint32_t>(flags);
+    if ((f & 0x00000800u) != 0) {
+        GAME_VAR(uint8_t, 0x00732F65) = 0xFF;
+        GAME_VAR(int32_t, 0x00732CB0) = static_cast<int32_t>(static_cast<int64_t>(role->walkX));
+        GAME_VAR(int32_t, 0x00732CB4) = static_cast<int32_t>(static_cast<int64_t>(role->walkY));
+    } else {
+        GAME_VAR(uint8_t, 0x00732F65) = static_cast<uint8_t>(heading);
+        GAME_VAR(int32_t, 0x00732CB0) = 0;
+        GAME_VAR(int32_t, 0x00732CB4) = 0;
+    }
+    GAME_VAR(uint8_t, 0x00732CAE) = 0;
+
+    f = static_cast<uint32_t>(flags);
+    if ((f & 0x00000200u) != 0) {
+        GAME_VAR(uint8_t, 0x00732CAE) = ((uint8_t (CC_THISCALL *)(void *, CSettler *))VFUNC(role, 27))(role, this);
+        const uint32_t cap = HealthCap();
+        if (cap != 0) {
+            const uint32_t q = (7u * static_cast<uint32_t>(health)) / cap;
+            GAME_VAR(uint8_t, 0x00732CAC) = static_cast<uint8_t>(9u - static_cast<uint8_t>(q));
+        }
+    } else if ((f & 0x00000400u) != 0) {
+        GAME_VAR(uint8_t, 0x00732CAE) = 0x5B;
+    }
+
+    f = static_cast<uint32_t>(flags);
+    if ((f & 0x00F00000u) != 0) {
+        uint8_t mark;
+        if ((f & 0x00100000u) != 0)
+            mark = 0x20;
+        else if ((f & 0x00200000u) != 0)
+            mark = 0x23;
+        else
+            mark = (f & 0x00400000u) != 0 ? 0x21 : 0x22;
+        GAME_VAR(uint8_t, 0x00732CAD) = mark;
+    }
+
+    GAME_VAR(uint8_t, 0x00732F64) = stepRemaining;
+    GAME_VAR(uint8_t, 0x00732F63) = static_cast<uint8_t>(playerDword);
+    f = static_cast<uint32_t>(flags);
+    GAME_VAR(uint8_t, 0x00732F62) = (f & 0x00080100u) == 0x100u ? 1 : 0;
+    GAME_VAR(uint8_t, 0x00732F60) = static_cast<uint8_t>(kind);
+    return out;
+}
+
 } /* namespace game::simulation */
 
 /* the hook entry of CSettler::Write (0x4538D0, thiscall, one argument; ret 4) */
@@ -677,4 +850,12 @@ void CC_THISCALL S4R_CSettler_Write(game::simulation::CSettler *self, msvc6::OSt
 {
     self->Write(*stream);
     S4R_NO_TAIL_JUMP();
+}
+
+/* the hook entry of CSettler::FillDrawRecord (0x4540A0, thiscall, no arguments; ret 0) */
+uintptr_t *CC_THISCALL S4R_CSettler_FillDrawRecord(game::simulation::CSettler *self)
+{
+    uintptr_t *result = self->FillDrawRecord();
+    S4R_NO_TAIL_JUMP();
+    return result;
 }

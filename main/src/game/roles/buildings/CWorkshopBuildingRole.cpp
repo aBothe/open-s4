@@ -600,3 +600,37 @@ CC_THISCALL void S4R_CWorkshopBuildingRole_Slot22(game::roles::buildings::CWorks
     self->Slot22(obj, flag);
     S4R_NO_TAIL_JUMP();
 }
+
+/* 0x442F40 (thiscall, two arguments: the object and the target id; ret 8; returns true): virtual slot 19 (see the header) */
+bool game::roles::buildings::CWorkshopBuildingRole::Slot19(game::simulation::ObjectBase *obj, uint32_t id)
+{
+    game::simulation::CSettler &settler = *static_cast<game::simulation::CSettler *>(game::simulation::CObjectList::Instance()[id]);
+    NoteEnteredSettler(*this, *obj, id);
+    HideEnteredSettler(settler);
+    SetWalkTargetFromFootprint(settler, *static_cast<game::simulation::CBuilding *>(game::simulation::CObjectList::Instance()[ownerId]));
+
+    /* the holder field +0x17E: a vehicle without the flag 0x1000000 is released */
+    if (field17E != 0) {
+        game::simulation::ObjectBase *holder = game::simulation::CObjectList::Instance()[field17E];
+        if (holder != nullptr
+            && (holder->kind == game::simulation::ObjectKind::Vehicle || holder->kind == game::simulation::ObjectKind::VehicleAlt)
+            && !holder->HasFlag(game::simulation::ObjectFlags::Bit24)) {
+            field17E = 0;
+            field17C = 0;
+        }
+    }
+    /* 0x4435D0 (not rebuilt; thiscall, no stack arguments): when it answers false, the AI manager gets the event (7, the player,
+       the object id, 0) */
+    if (!reinterpret_cast<bool (CC_THISCALL *)(void *)>(0x004435D0)(this))
+        game::ai::CAIMain::Current()->Event(7, static_cast<int>(obj->Player()), static_cast<int>(obj->id), 0);
+    StartEnteredWork(*this, *obj, tableEntry);
+    ((void (CC_THISCALL *)(void *, void *, int32_t))VFUNC(this, 18))(this, obj, 0);
+    return true;
+}
+
+uint8_t CC_THISCALL S4R_CWorkshopBuildingRole_Slot19(game::roles::buildings::CWorkshopBuildingRole *self, game::simulation::ObjectBase *obj, uint32_t id)
+{
+    uint8_t result = self->Slot19(obj, id) ? 1 : 0;
+    S4R_NO_TAIL_JUMP();
+    return result;
+}

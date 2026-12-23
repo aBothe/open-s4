@@ -1,5 +1,6 @@
 # usage: python -I tools\test\draw_diff.py [S4_Main.exe] [build\S4Rebuild.dll]
-# Differential test of the StepAndDraw methods (virtual slot 5 of the map objects and of the building roles) in a CPU
+# Differential test of the StepAndDraw methods (virtual slot 5 of the map objects and of the building roles) and of the
+# settler's draw record (CSettler slot 5) in a CPU
 # emulator (no game is started; needs pefile and unicorn). Each runs on fake objects, once as the original and once with
 # its kHooks entry patched in. The callees below are recorders; the two runs are compared by the list of
 # calls and by the bytes of the role, the building, the draw record and the globals afterwards.
@@ -49,6 +50,7 @@ class Machine:
             u.mem_map(base, size)
         self.next = HEAP + 0x100
         self.log = []
+        self.results = {}               # name -> function(argument values) giving eax, for the callees that need one
         self.names = []
         self.places = {}
         for target, (name, args) in (CALLEES if callees is None else callees).items():
@@ -119,6 +121,8 @@ class Machine:
         if name == 'base images':
             shown[1] &= 0xFF
         self.log.append((name, this) + tuple(shown))
+        if name in self.results:
+            result = self.results[name](values)
         u.reg_write(X.UC_X86_REG_EAX, result)
         u.reg_write(X.UC_X86_REG_ESP, esp + 4 + 4 * args)
         u.reg_write(X.UC_X86_REG_EIP, ret)
@@ -313,17 +317,114 @@ def run_object(address, seed, patched):
     return m.log, state
 
 
+# ---- the settler's draw record (CSettler slot 5): this is the settler, no arguments
+SETTLER = 0x4540A0
+SETTLER_CALLEES = {
+    0x470E50: ('record pick', 0),
+    0x585FA0: ('gfx frames', 3),       # thiscall on the graphics manager: race, job, 2
+    0x585EB0: ('settler image', 5),    # thiscall on the graphics manager: out, race, job, frame, heading
+}
+CLOCK_POINTER = 0xA32A04
+LOCAL_PLAYER = 0x7D2080
+TEAMS, MASKS = 0x8076DC, 0x807700
+MAP_WIDTH, TILE_IDS, TILE_RECORDS = 0x6829A8, 0x9A4124, 0x9040F8
+ID_FLAG, ID_MATCH = 0x629BC4, 0x629BC8
+CAP_TABLE = 0x72E14A
+FTOL = 0x5B043E                 # the original's _ftol thunk into MSVCRT, which the emulator does not load
+# _ftol: st(0) truncated to a 64-bit integer in edx:eax
+FTOL_CODE = bytes.fromhex('558BEC83C4F4D97DFE668B45FE80CC0C668945FCD96DFCDF7DF4D96DFE8B45F48B55F8C9C3')
+
+
+def build_settler(m, rng):
+    at = STUB + 0x800
+    m.u.mem_write(at, FTOL_CODE)
+    m.u.mem_write(FTOL, b'\xE9' + struct.pack('<i', at - FTOL - 5))
+    obj = m.alloc(0x100, rng)
+    role = m.alloc(0x40, rng)
+    vtable, role_vtable = m.alloc(0x100), m.alloc(0x100)
+    for offset in range(0, 0x100, 4):
+        m.w32(vtable + offset, 0xDEAD0000 + offset)
+        m.w32(role_vtable + offset, 0xBEEF0000 + offset)
+    m.w32(role_vtable + 0x48, m.stub('role slot 18', 0))
+    m.w32(role_vtable + 0x6C, m.stub('role slot 27', 1))
+    m.w32(obj, vtable)
+    m.w32(role, role_vtable)
+    m.w32(obj + 0x64, role)
+    m.places = {'object': (obj, 0x100), 'role': (role, 0x40)}
+    m.u.mem_write(DRAW_GLOBALS[0], rng.randbytes(DRAW_GLOBALS[1]))
+    for flag in PICK_FLAGS:
+        m.w8(flag, rng.choice((0, 0, 1)))
+
+    flags = rng.getrandbits(32) & ~0x04080100 | 0x100       # past the gate, unless chosen otherwise below
+    for bit in (0x10000000, 0x08000000):
+        flags = flags | bit if rng.random() < 0.4 else flags & ~bit
+    if rng.random() < 0.05:
+        flags ^= rng.choice((0x04000000, 0x80000, 0x100))
+    m.w32(obj + 0x14, flags)
+    race, owner = rng.randrange(5), rng.randrange(4)
+    m.w8(obj + 0x20, race | owner << 4)
+    kind = rng.choice((0x1D + rng.randrange(0x23), rng.randrange(0x46)))
+    m.w16(obj + 0x0C, kind)
+    m.w16(obj + 0x26, rng.choice((0x12F, 0x130, rng.randrange(0x200))))
+    ident = rng.randrange(1, 100)
+    m.w16(obj + 8, ident)
+    m.w32(ID_MATCH, rng.choice((ident, ident + 1)))
+    m.w32(ID_FLAG, rng.choice((-1, 0, 1)))
+
+    tick = rng.randrange(1, 100000)
+    clock = m.alloc(0x40, rng)
+    m.w32(clock + 0x20, tick)
+    m.w32(CLOCK_POINTER, clock)
+    m.w32(obj + 0x2C, tick)                                  # no ticks since the last step: WalkStep does nothing else
+
+    x, y, width = rng.randrange(8), rng.randrange(8), 16
+    m.w32(obj + 0x18, x | y << 16)
+    m.w32(MAP_WIDTH, width)
+    tiles = m.alloc(2 * width * 8, rng)
+    m.w32(TILE_IDS, tiles)
+    tile = rng.randrange(1, 8)
+    m.w16(tiles + 2 * (y * width + x), tile)
+    m.w32(TILE_RECORDS + 20 * tile, rng.getrandbits(32) & ~0xF | rng.choice((0, 0, rng.randrange(1, 4))))
+
+    m.w32(LOCAL_PLAYER, rng.randrange(4))
+    for player in range(16):
+        m.w32(TEAMS + 4 * player, rng.randrange(2))
+        m.w32(MASKS + 4 * player, rng.choice((1, 2, 3)))
+    m.u.mem_write(PLAYER_COLOURS - 16, rng.randbytes(48 * 16 + 16))
+    m.u.mem_write(CAP_TABLE + 44 * (kind + 70 * race), struct.pack('<B', rng.choice((0, 1 + rng.randrange(255)))))
+    for at in (0x24, 0x28):
+        m.u.mem_write(role + at, struct.pack('<f', rng.uniform(-5000, 5000)))
+    m.w32(GFX_POINTER, m.alloc(0x100, rng))
+
+    jobs = [rng.choice((7, 0x17, 3)), rng.choice((7, 0x17, 3))]
+    m.results['role slot 18'] = lambda values: jobs.pop(0)
+    m.results['role slot 27'] = lambda values: tick & 0xFF
+    m.results['gfx frames'] = lambda values: (values[1] * 7 + values[0] + ident) % 13 + 1
+    return obj
+
+
+def run_settler(address, seed, patched):
+    m = Machine(address, patched, SETTLER_CALLEES)
+    rng = random.Random(seed)
+    obj = build_settler(m, rng)
+    m.call(address, obj)
+    state = {name: m.read(at, size) for name, (at, size) in m.places.items()}
+    state['draw record'] = m.read(*DRAW_GLOBALS)
+    state['returned'] = struct.pack('<I', m.u.reg_read(X.UC_X86_REG_EAX))
+    return m.log, state
+
+
 def main():
     same = different = missing = 0
-    for address in ADDRESSES + OBJECTS:
+    for address in ADDRESSES + OBJECTS + (SETTLER,):
         if address not in d.HOOKS:
             print('%06X not hooked' % address)
             missing += 1
             continue
         bad = None
         calls = 0
-        once = run if address in ADDRESSES else run_object
-        for trial in range(TRIALS):
+        once = run_settler if address == SETTLER else run if address in ADDRESSES else run_object
+        for trial in range(10 * TRIALS if address == SETTLER else TRIALS):
             seed = address * 1000 + trial
             try:
                 log, state = once(address, seed, False)

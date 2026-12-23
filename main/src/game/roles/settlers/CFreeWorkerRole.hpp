@@ -1,7 +1,8 @@
 /* game/roles/settlers/CFreeWorkerRole.hpp - the free worker settler role (RTTI CFreeWorkerRole, vtable 0x5C715C, role id 5 = FREE_WORKER,
    see RoleCatalog.hpp). PARTIAL: the virtual slots 0, 2, 3, 5, 9, 11, 14, 16 and 18 are rebuilt here (14 and 16: 0x44B0E0 and 0x44B330);
-   the step functions (slots 8, 10: 0x44AA70, 0x44AB80) and the dump and load stay the original code (the logic step, slot 7, 0x44A580, is rebuilt: StateSwitch) (see CFreeWorkerRole.cpp).
-   The constructor (0x44A240) reads the role from the save stream and the dump (slot 1, 0x44A3A0) prints it: both stay original.
+   the step function slot 10 (0x44AB80) and the load constructor (0x44A240) stay the original code; the logic step (slot 7, 0x44A580,
+   StateSwitch), the walk advance (slot 8, 0x44AA70, WalkAdvance) and the dump (slot 1, 0x44A3A0, Dump) are rebuilt (see CFreeWorkerRole.cpp).
+   The constructor (0x44A240) reads the role from the save stream.
    The derived fields start at 0x30 (ISettlerRole is 0x30 bytes); the float at +0x30 and +0x34 are read by the load and the dump
    (field30, field34). The byte at +0x2D is inside the base interface's union with walkStepX (+0x2C) and is addressed as a byte. */
 #ifndef S4R_CFREEWORKERROLE_HPP
@@ -62,6 +63,17 @@ public:
        25 Plant, 28 and 29 Work. The other states and the states outside 0..30 do nothing. */
     void StateSwitch(game::simulation::ObjectBase *settler);
 
+    /* 0x44AA70 (thiscall, one argument: the settler; ret 4): virtual slot 8, the walk advance. The state (+4, signed) selects the
+       case: 0 the settler's frame (+0x24 of the settler) is taken modulo frames (+7) and the walk floats +0x24 and +0x28 are
+       advanced by the floats +0x30 and +0x34, word8 times; 4 and 21 the frame minus word8; 5 and 22 the frame plus word8 with a
+       limit of frames; the other states, and the states outside 0..22, do nothing. */
+    void WalkAdvance(game::simulation::ObjectBase *settler);
+
+    /* 0x44A3A0 (thiscall, one argument: the stream; ret 4): virtual slot 1, the debug dump. The base dump 0x458920 runs first, then
+       ' ' 1 ' ', the byte +0x2C and the byte +0x2D (unsigned) each as ' ' value ' ', the floats +0x30 and +0x34 through
+       OutFloatBits, then ' ' and the word +0x2E. */
+    void Dump(msvc6::OStream &stream);
+
     /* 0x44A220 (thiscall, one argument: the flags; ret 4; returns this): virtual slot 2, the scalar deleting destructor. Its body
        0x44A1C0 is ISettlerRole::SetVtableOnly; the object is freed (0x5AFEF6) only when bit 0 of the flags is set. */
     CFreeWorkerRole *ScalarDeleting(unsigned flags);
@@ -86,5 +98,7 @@ void CC_THISCALL S4R_CFreeWorkerRole_HandleEvent(game::roles::settlers::CFreeWor
 uint8_t CC_THISCALL S4R_CFreeWorkerRole_Release(game::roles::settlers::CFreeWorkerRole *self, game::simulation::ObjectBase *settler, int value); /* 0x44B330, ret 8 */
 game::roles::settlers::CFreeWorkerRole *CC_THISCALL S4R_CFreeWorkerRole_ScalarDeleting(game::roles::settlers::CFreeWorkerRole *self, unsigned flags); /* 0x44A220 */
 void CC_THISCALL S4R_CFreeWorkerRole_StateSwitch(game::roles::settlers::CFreeWorkerRole *self, game::simulation::ObjectBase *settler); /* 0x44A580, ret 4 */
+void CC_THISCALL S4R_CFreeWorkerRole_WalkAdvance(game::roles::settlers::CFreeWorkerRole *self, game::simulation::ObjectBase *settler); /* 0x44AA70, ret 4 */
+void CC_THISCALL S4R_CFreeWorkerRole_Dump(game::roles::settlers::CFreeWorkerRole *self, msvc6::OStream *stream); /* 0x44A3A0, ret 4 */
 
 #endif

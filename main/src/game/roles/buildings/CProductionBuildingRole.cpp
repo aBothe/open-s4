@@ -2,7 +2,7 @@
    0x436160 (slot 1), 0x425260 (slot 0), 0x436330 (slot 7), 0x436D10 (slot 14), 0x436DC0 (slot 13), 0x437310 (slot 18),
    0x425270 (slot 10), 0x425280 (slot 11), 0x436680 (slot 17), 0x425290 (slot 23), 0x425250 (slot 28).
    0x436690 (slot 3), 0x437120 (slot 22).
-   Not rebuilt yet (original code): slot 19 (0x436520), the stream constructor (around 0x436000) and the factory's inline
+   Not rebuilt yet (original code): the stream constructor (around 0x436000) and the factory's inline
    constructor (0x424CE0). */
 #include "s4.h"
 #include "msvc6.h"
@@ -572,4 +572,28 @@ CC_THISCALL int S4R_CProductionBuildingRole_ReturnFourSlot28(game::roles::buildi
     auto result = self->ReturnFourSlot28();
     S4R_NO_TAIL_JUMP();
     return result;
+}
+
+/* 0x436520 (thiscall, two arguments: the building and the settler's id; ret 8; al = 1): virtual slot 19. The EH frame of
+   the listing is not reproduced (nothing in the body catches). */
+bool game::roles::buildings::CProductionBuildingRole::Slot19(game::simulation::ObjectBase *obj, uint32_t id)
+{
+    game::simulation::CSettler &settler = *static_cast<game::simulation::CSettler *>(game::simulation::CObjectList::Instance()[id]);
+    NoteEnteredSettler(*this, *obj, id);
+    HideEnteredSettler(settler);
+    SetWalkTargetFromFootprint(settler, *static_cast<game::simulation::CBuilding *>(game::simulation::CObjectList::Instance()[ownerId]));
+    /* the listing calls CellOfPoint4C (0x420290) on the building and discards the result */
+    static_cast<const game::simulation::CBuilding *>(obj)->CellOfPoint4C();
+    StartEnteredWork(*this, *obj, typeEntry);
+    /* the virtual slot 18 of this role, with (the building, 0) */
+    ((void (CC_THISCALL *)(void *, void *, int32_t))VFUNC(this, 18))(this, obj, 0);
+    return true;
+}
+
+/* 0x436520 (thiscall, two arguments; ret 8): the thunk of CProductionBuildingRole::Slot19 (virtual slot 19) */
+uint8_t CC_THISCALL S4R_CProductionBuildingRole_Slot19(game::roles::buildings::CProductionBuildingRole *self, game::simulation::ObjectBase *obj, uint32_t id)
+{
+    uint8_t r = self->Slot19(obj, id) ? 1 : 0;
+    S4R_NO_TAIL_JUMP();
+    return r;
 }

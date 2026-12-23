@@ -8,7 +8,8 @@
 
    Also rebuilt: slot 1 (0x443F40, the debug dump), slot 3 (0x444350, the logic step) and slot 22 (0x444790, the production event); their EH
    frames (only unwind actions for a local event) are not reproduced.
-   Not rebuilt (original code): slot 6 (0x444070, setup of the entry and the list), slot 19 (0x4441F0, SEH frame, event).
+   Also rebuilt: slot 19 (0x4441F0, shared with CAnimalRanchRole: one hook serves both; the ranch's table entry is this +0x178).
+   Not rebuilt (original code): slot 6 (0x444070, setup of the entry and the list).
    Slots 4, 8, 9, 12, 15, 16, 18-21, 24-27, 29-31 are the interface's (IBuildingRole). */
 #ifndef S4R_CWORKUPBUILDINGROLE_HPP
 #define S4R_CWORKUPBUILDINGROLE_HPP
@@ -96,6 +97,12 @@ public:
        CResourceUpgradeInfo is filled, then the event 0x25C or 0x25A is sent). The EH frame is not reproduced; see the .cpp. */
     void Slot22(game::simulation::ObjectBase *obj, uint8_t flag);
 
+    /* 0x4441F0 (thiscall, two arguments: the object and the target id; ret 8; returns true): virtual slot 19, shared by this class and
+       CAnimalRanchRole (the same code; one hook). Calls nothing before the flag: the target's flags and byte +0x46 and the placement
+       (x87, as the small temple's slot 19), then the state (+0x1E0 of the entry), then slot 18 (the object, 0) last. The EH frame is
+       not reproduced (see the .cpp). */
+    bool Slot19(game::simulation::ObjectBase *obj, uint32_t id);
+
     /* 0x444650 (thiscall, one argument, unused: the object; ret 4): no virtual slot (the ranch's state machine calls it by
        address with its object). True when every object of the id list has its byte +0x45 above its byte +0x46 (unsigned
        compare); the list is walked to its end. The names are guesses from the use. */
@@ -147,6 +154,7 @@ void CC_THISCALL S4R_CWorkUpBuildingRole_SetFlag10ForAll(game::roles::buildings:
 void CC_THISCALL S4R_CWorkUpBuildingRole_Slot3(game::roles::buildings::CWorkUpBuildingRole *self, game::simulation::ObjectBase *obj); /* 0x444350 */
 bool CC_THISCALL S4R_CWorkUpBuildingRole_AllIdsAmountAboveByte46(game::roles::buildings::CWorkUpBuildingRole *self, game::simulation::ObjectBase *unused); /* 0x444650 */
 void CC_THISCALL S4R_CWorkUpBuildingRole_Slot22(game::roles::buildings::CWorkUpBuildingRole *self, game::simulation::ObjectBase *obj, uint8_t flag); /* 0x444790 */
+uint8_t CC_THISCALL S4R_CWorkUpBuildingRole_Slot19(game::roles::buildings::CWorkUpBuildingRole *self, game::simulation::ObjectBase *obj, uint32_t id); /* 0x4441F0 */
 
 void CC_THISCALL S4R_CWorkUpBuildingRole_Slot6(game::roles::buildings::CWorkUpBuildingRole *self, game::simulation::ObjectBase *obj); /* 0x444070 */
 void CC_THISCALL S4R_CWorkUpBuildingRole_Dump(game::roles::buildings::CWorkUpBuildingRole *self, void *stream); /* 0x443F40 */

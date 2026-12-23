@@ -24,8 +24,9 @@ public:
 
     uint8_t      pad24[0x48 - 0x24];
     uint32_t     eventValue48;  /* +0x48: the argument of the event sender's slot 9 in Delete (meaning not known) */
-    uint8_t      pad4C[0x50 - 0x4C];
-    uint16_t     flags50;   /* +0x50: Slot28 clears bit 1 and sets bit 2 (meaning not known) */
+    uint16_t     cellX4C;   /* +0x4C: compared with the x of the position by Slot25 (meaning not known) */
+    uint16_t     cellY4E;   /* +0x4E: compared with the y of the position by Slot25 (meaning not known) */
+    uint16_t     flags50;   /* +0x50: Slot28 clears bit 1 and sets bit 2; Slot25 tests bit 0 (meaning not known) */
     uint8_t      pad52[2];
     ObjectIdList walkers;   /* +0x54: the walker list (12 bytes) */
     uint32_t     listHeader;    /* +0x60: the first field of the settler list; Delete does not read it */
@@ -37,8 +38,8 @@ public:
     uint32_t     field78;       /* +0x78: not named yet (the debug dump writes it as an int) */
     uint32_t     field7C;       /* +0x7C: not named yet (the debug dump writes it as an int) */
     uint32_t     field80;       /* +0x80: not named yet (the debug dump writes it as an int) */
-    uint32_t     field84;       /* +0x84: not named yet (the debug dump writes it as an int) */
-    uint32_t     field88;       /* +0x88: not named yet (the debug dump writes it as an int) */
+    int32_t      field84;       /* +0x84: signed; Slot25 compares it with -10 and changes it (meaning not known; the dump writes it as an int) */
+    int32_t      field88;       /* +0x88: signed; Slot25 compares it with -50, -200 and changes it by 5 (meaning not known; the dump writes it as an int) */
     uint32_t     soundHandle8C; /* +0x8C: the sound that Delete stops second (CSoundManager::StopSample) */
     uint32_t     soundHandle90; /* +0x90: the sound that Delete stops first (CSoundManager::StopSample) */
 
@@ -55,6 +56,14 @@ public:
        with eventValue48, eventValue70 and eventValue74; the sound manager stops soundHandle90 and soundHandle8C; the sender's
        slot 4 gets (0x72, 0x65, the position's low word, its high word, 0, 0, 0) and 0x46EC80 runs on this (IFlyingEntity::DetachAllObservers). */
     void Delete();
+
+    /* 0x46FEC0 (thiscall, no arguments; ret 0): virtual slot 25 of CManakopter 0x5CBBE4 (the name is a guess). One step of the
+       flyer: returns at once when the object is out of action (flag 0x04000000). The event sender's slot 13 gives the new
+       position (y << 16 | x), which is stored and passed to the old position's map update (0x526060). The flag 4 of the cell
+       copies the byte at 0x732C78 into the health. Then the moves towards the words at +0x4C and +0x4E, the sound (0x63 or 0x64)
+       and the sender's slot 21, 22 and 23 calls, with the object manager (RegisterForLogicUpdate) at each step. The full
+       flow is in the .cpp. */
+    void Slot25();
 
     /* 0x46FE90 (thiscall, one argument: the amount of the hit; ret 4): virtual slot 8 of CManakopter 0x5CBBE4. */
     void TakeDamage(int amount);
@@ -97,6 +106,8 @@ public:
 #pragma clang diagnostic push
 #pragma clang diagnostic ignored "-Winvalid-offsetof"
 static_assert(offsetof(CManakopter, eventValue48) == 0x48, "eventValue48");
+static_assert(offsetof(CManakopter, cellX4C) == 0x4C, "cellX4C");
+static_assert(offsetof(CManakopter, cellY4E) == 0x4E, "cellY4E");
 static_assert(offsetof(CManakopter, flags50) == 0x50, "flags50");
 static_assert(offsetof(CManakopter, walkers) == 0x54, "walkers");
 static_assert(offsetof(CManakopter, listHeader) == 0x60, "listHeader");
@@ -123,6 +134,7 @@ game::simulation::CManakopter *CC_THISCALL S4R_CManakopter_DeletingDestructor(ga
 void CC_THISCALL S4R_CManakopter_NotifyWalkers(game::simulation::CManakopter *self, uint32_t arg);
 void CC_THISCALL S4R_CManakopter_Slot30(game::simulation::CManakopter *self, uint32_t arg);
 void CC_THISCALL S4R_CManakopter_TakeDamage(game::simulation::CManakopter *self, int amount);
+void CC_THISCALL S4R_CManakopter_Slot25(game::simulation::CManakopter *self); /* 0x46FEC0, ret 0 */
 void CC_THISCALL S4R_CManakopter_AddToWalkerList(game::simulation::CManakopter *self, uint32_t id);
 void CC_THISCALL S4R_CManakopter_RemoveFromWalkerList(game::simulation::CManakopter *self, uint32_t id);
 

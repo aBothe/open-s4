@@ -12,6 +12,12 @@
 #include "game/simulation/CObjectList.hpp"
 #include "game/objects/CPile.hpp"
 #include "util/SUShortVector.hpp"
+#include "game/EntityConstants.hpp"
+#include "game/objects/CBuilding.hpp"
+#include "game/objects/CSettler.hpp"
+#include "game/roles/ISettlerRole.hpp"
+#include "game/tasks/CEntityEvent.hpp"
+#include "game/ai/CAIMain.hpp"
 
 /* the building image of an object (the rebuilt S4R_GfxGetBuildingImage, 0x586370): the image goes to out (flags 1 the
    building, 2 its construction), and the job counters (ten {job, frame} pairs of the .dil level) to jobs. The roles pass the
@@ -62,6 +68,72 @@ inline void InsertOneWord(void *vec, const void *pos, int id)
     const uint16_t value = static_cast<uint16_t>(id);
     S4R_SUShortVector_InsertN(reinterpret_cast<util::SUShortVector *>(vec),
                               reinterpret_cast<uint16_t *>(const_cast<void *>(pos)), 1, &value);
+}
+
+/* ---- virtual slot 19 of the building roles (a settler enters the building) ---- */
+
+/* the event 8 with the owner id as data0, posted to the building through its virtual slot 31 */
+inline void PostSettlerEnteredEvent(game::simulation::ObjectBase &building, int ownerId)
+{
+    game::tasks::CEntityEvent event = {ENTITY_EVENT_VTBL, 8, 0, ownerId, 0, 0};
+    ((void (CC_THISCALL *)(void *, game::tasks::CEntityEvent *))VFUNC(&building, 31))(&building, &event);
+}
+
+/* the walk target of the settler's role from the owner's footprint point (+0x48) relative to its position:
+   walkX = (dx - dy * 0.5f) * 24.0f and walkY = dy * 24.0f * 0.5. The x87 chain of the listing, one instruction for one (the
+   constants are the exe's: 0x5C5D24 float 0.5, 0x5C5D20 float 24.0, 0x5C5D18 double 0.5); fsubp is written as its bytes
+   DE E9 (st1 = st1 - st0, pop), so that the assembler's operand order cannot reverse it. */
+inline void SetWalkTargetFromFootprint(game::simulation::CSettler &settler, const game::simulation::CBuilding &owner)
+{
+    const int32_t dy = (owner.point48 >> 16) - owner.pos.Y();
+    const int32_t dx = static_cast<int32_t>(owner.point48 & 0xFFFF) - static_cast<uint16_t>(owner.pos.X());
+    __asm__ __volatile__(
+        "fildl (%[dy])\n\t"
+        "fildl (%[dx])\n\t"
+        "fld %%st(1)\n\t"
+        "fmuls 0x005C5D24\n\t"
+        ".byte 0xDE, 0xE9\n\t"
+        "fmuls 0x005C5D20\n\t"
+        "fstps (%[x])\n\t"
+        "fmuls 0x005C5D20\n\t"
+        "fmull 0x005C5D18\n\t"
+        "fstps (%[y])\n\t"
+        :
+        : [dy] "r"(&dy), [dx] "r"(&dx), [x] "r"(&settler.role->walkX), [y] "r"(&settler.role->walkY)
+        : "memory", "st", "st(1)", "st(2)", "st(3)", "st(4)", "st(5)", "st(6)", "st(7)");
+}
+
+/* a settler not yet noted by the role (byte1D) is noted as the role's target; a building with the flag 0x1000 then gets the
+   event. Returns false when the role already had one. */
+inline bool NoteEnteredSettler(game::roles::IBuildingRole &role, game::simulation::ObjectBase &building, uint32_t id)
+{
+    if (role.byte1D != 0)
+        return false;
+    role.byte1D = 1;
+    role.targetId = static_cast<uint16_t>(id);
+    if (building.HasFlag(game::simulation::ObjectFlags::Bit12))
+        PostSettlerEnteredEvent(building, role.ownerId);
+    return true;
+}
+
+/* the settler inside: not drawn, doing something on the spot */
+inline void HideEnteredSettler(game::simulation::CSettler &settler)
+{
+    settler.RemoveFlag(game::simulation::ObjectFlags::Visible);
+    settler.AddFlag(game::simulation::ObjectFlags::Hidden);
+    settler.action = game::EntityAction::InPlace;
+}
+
+/* the next step of the role: the task 0x0E and the role running when the type entry's byte +0x1E0 is set, else the task 0x1F */
+inline void StartEnteredWork(game::roles::IBuildingRole &role, game::simulation::ObjectBase &building, const void *typeEntry)
+{
+    if (static_cast<const uint8_t *>(typeEntry)[0x1E0] != 0) {
+        role.flag05 = 0;
+        building.RegisterForLogicUpdate(0x0E);
+        role.active = 2;
+    } else {
+        building.RegisterForLogicUpdate(0x1F);
+    }
 }
 
 #endif

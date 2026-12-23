@@ -9,7 +9,8 @@
    Also rebuilt: slot 6 (0x434FC0, the setup).
    Also rebuilt: slot 1 (0x434D80, the debug dump).
    Also rebuilt: slot 22 (0x435CA0; its EH frame is not reproduced).
-   Not rebuilt (original code): slot 19 (0x4351A0, EH frame and x87), slot 23 (0x435880).
+   Also rebuilt: slot 19 (0x4351A0; its EH frame is not reproduced; x87 as inline asm).
+   Not rebuilt (original code): slot 23 (0x435880).
    Slots 4, 8, 9, 12, 15, 16, 18, 20, 21, 24-27, 29-31 are the interface's (IBuildingRole). */
 #ifndef S4R_CMINEROLE_HPP
 #define S4R_CMINEROLE_HPP
@@ -91,6 +92,10 @@ public:
        +0x17E) whose slot 15 gives the key; 0 when none does. See the .cpp */
     uint32_t FindIdForKey(int32_t key);
 
+    /* 0x4351A0 (thiscall, two arguments: the building and the object id; ret 8): virtual slot 19. Sets the object's target (the
+       settler of the id) and its flags and the role's two floats; the building gets the logic-update task 0x0E. See the .cpp */
+    bool Slot19(game::simulation::ObjectBase *obj, uint32_t id);
+
     /* 0x435880 (thiscall, two arguments, unused; ret 8; virtual slot 23): a no-op. The name is a guess. */
     void NoOp23(int a, int b);
 
@@ -154,6 +159,7 @@ void CC_THISCALL S4R_CMineRole_Slot6(game::roles::buildings::CMineRole *self, ga
 void CC_THISCALL S4R_CMineRole_Slot22(game::roles::buildings::CMineRole *self, game::simulation::ObjectBase *object, int32_t flag); /* 0x435CA0 */
 uint32_t CC_THISCALL S4R_CMineRole_FindIdForKey(game::roles::buildings::CMineRole *self, int32_t key); /* 0x435560 */
 void CC_THISCALL S4R_CMineRole_NoOp23(game::roles::buildings::CMineRole *self, int a, int b); /* 0x435880 */
+uint8_t CC_THISCALL S4R_CMineRole_Slot19(game::roles::buildings::CMineRole *self, game::simulation::ObjectBase *obj, uint32_t id); /* 0x4351A0 */
 void CC_THISCALL S4R_CMineRole_Dump(game::roles::buildings::CMineRole *self, void *stream); /* 0x434D80 */
 
 #endif

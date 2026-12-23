@@ -4,7 +4,8 @@
    0x4389F0 (slot 7, the type setter with the 0x72E154 kind table).
    0x439140 (slot 22).
    0x438BF0 (slot 3, Step).
-   Not rebuilt yet (original code): slot 19 (0x438B00), the stream constructor (0x438920). */
+   Not rebuilt yet (original code): the stream constructor (0x438920).
+   Also rebuilt: slot 19 (0x438B00). */
 #include "s4.h"
 #include "game/objects/CBuilding.hpp"
 #include "msvc6.h"
@@ -533,4 +534,39 @@ CC_THISCALL void S4R_CSimpleBuildingRole_SetType(game::roles::buildings::CSimple
 {
     self->SetType(building);
     S4R_NO_TAIL_JUMP();
+}
+
+/* 0x438B00 (thiscall, two arguments: the building and the settler's id; ret 8; al = 1): virtual slot 19. Only a building of
+   the type 0x1B gets a walk target, and only there the settler gets the flag Hidden. */
+bool game::roles::buildings::CSimpleBuildingRole::Slot19(game::simulation::ObjectBase *obj, uint32_t id)
+{
+    game::simulation::CSettler &settler = *static_cast<game::simulation::CSettler *>(game::simulation::CObjectList::Instance()[id]);
+    if (byte1D == 0) {
+        byte1D = 1;
+        targetId = static_cast<uint16_t>(id);
+    }
+    if (obj->type == 0x1B) {
+        SetWalkTargetFromFootprint(settler, *static_cast<game::simulation::CBuilding *>(game::simulation::CObjectList::Instance()[ownerId]));
+        settler.AddFlag(game::simulation::ObjectFlags::Hidden);
+    }
+    settler.action = game::EntityAction::InPlace;
+    settler.RemoveFlag(game::simulation::ObjectFlags::Visible);
+    if (reinterpret_cast<const uint8_t *>(typeEntry)[0x1E0] != 0) {
+        flag05 = 0;
+        obj->RegisterForLogicUpdate(0x0E);
+    } else {
+        obj->RegisterForLogicUpdate(0x1F);
+    }
+    active = 2;
+    /* the virtual slot 18 of this role, with (the building, 0) */
+    ((void (CC_THISCALL *)(void *, void *, int32_t))VFUNC(this, 18))(this, obj, 0);
+    return true;
+}
+
+/* 0x438B00 (thiscall, two arguments; ret 8): the thunk of CSimpleBuildingRole::Slot19 (virtual slot 19) */
+uint8_t CC_THISCALL S4R_CSimpleBuildingRole_Slot19(game::roles::buildings::CSimpleBuildingRole *self, game::simulation::ObjectBase *obj, uint32_t id)
+{
+    uint8_t r = self->Slot19(obj, id) ? 1 : 0;
+    S4R_NO_TAIL_JUMP();
+    return r;
 }

@@ -2,7 +2,9 @@
    0x425820 (ScalarDeleting), 0x439550 (SetEntry), 0x439C40 (SetFlag10), 0x4257F0, 0x425800, 0x4257A0, 0x4257B0,
    0x4257C0, 0x425810 (the constant, the field and the empty slots), 0x439970 (StepAndDraw) and 0x439590 (Slot6).
    0x439810 (slot 3) and 0x439AB0 (slot 22).
-   Not rebuilt: 0x4396B0 (see the header), the stream constructor 0x439440. */
+   0x4396B0 (slot 19, the x87 placement in inline asm). Not rebuilt: the stream constructor 0x439440.
+   The EH frame of 0x4396B0 (handler 0x5B2E78) is not reproduced: it only cleans up the local event record while unwinding
+   (the normal path just resets the record's vptr, which is done). */
 #include "s4.h"
 #include "game/objects/CBuilding.hpp"
 #include "msvc6_stream.h"
@@ -431,4 +433,24 @@ CC_THISCALL void S4R_CSmallTempleRole_Slot3(game::roles::buildings::CSmallTemple
 {
     self->Slot3(obj);
     S4R_NO_TAIL_JUMP();
+}
+
+/* 0x4396B0 (thiscall, two arguments: the object and the target id; ret 8; returns true): virtual slot 19 (see the header) */
+bool game::roles::buildings::CSmallTempleRole::Slot19(game::simulation::ObjectBase *obj, uint32_t id)
+{
+    game::simulation::CSettler &settler = *static_cast<game::simulation::CSettler *>(game::simulation::CObjectList::Instance()[id]);
+    ((void (CC_THISCALL *)(void *, void *, int32_t))VFUNC(this, 18))(this, obj, 0);
+    if (!NoteEnteredSettler(*this, *obj, id))
+        game::statistics::CStatistic::AddClampedAmount(obj->Player());
+    HideEnteredSettler(settler);
+    SetWalkTargetFromFootprint(settler, *static_cast<game::simulation::CBuilding *>(game::simulation::CObjectList::Instance()[ownerId]));
+    StartEnteredWork(*this, *obj, entry);
+    return true;
+}
+
+uint8_t CC_THISCALL S4R_CSmallTempleRole_Slot19(game::roles::buildings::CSmallTempleRole *self, game::simulation::ObjectBase *obj, uint32_t id)
+{
+    uint8_t result = self->Slot19(obj, id) ? 1 : 0;
+    S4R_NO_TAIL_JUMP();
+    return result;
 }

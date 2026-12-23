@@ -3,7 +3,7 @@
    Rebuilt here: the scalar deleting destructor (slot 2) and its body, the dump (slot 1), the type id (slot 0), the type
    setter (slot 7), and the slots that return or do nothing (10, 11, 13, 14, 17, 23, 28).
    Also rebuilt: slot 3 (0x438BF0, the state machine), slot 5 (0x4390B0), slot 6 (0x438A70, the start) and slot 22 (0x439140, the
-   selection message). Still original: slot 19 (0x438B00) and the stream constructor (0x438920). */
+   selection message). Also rebuilt: slot 19 (0x438B00; x87 as inline asm). Still original: the stream constructor (0x438920). */
 #ifndef S4R_CSIMPLEBUILDINGROLE_HPP
 #define S4R_CSIMPLEBUILDINGROLE_HPP
 
@@ -54,6 +54,11 @@ public:
 
     /* 0x439140 (thiscall, two arguments: the object and a flag byte; ret 8): virtual slot 22, the selection message (see the .cpp) */
     void Slot22(game::simulation::ObjectBase *obj, uint8_t flag);
+
+    /* 0x438B00 (thiscall, two arguments: the building and the object id; ret 8): virtual slot 19. For a building of type 0x1B the
+       settler's floats and flag 0x80000 are set. Then the target, the settler's flags, the logic-update task (0x0E or 0x1F by the type
+       entry's byte 0x1E0), and the role's virtual slot 18 with (building, 0). Returns true. See the .cpp */
+    bool Slot19(game::simulation::ObjectBase *obj, uint32_t id);
 
     /* 0x4255A0 (thiscall, no arguments; ret 0): virtual slot 10, returns true */
     /* 0x4390B0 (thiscall, two arguments: the object and the out block; ret 8): virtual slot 5. See the .cpp */
@@ -106,6 +111,7 @@ void CC_THISCALL S4R_CSimpleBuildingRole_Destruct(game::roles::buildings::CSimpl
 game::roles::buildings::CSimpleBuildingRole *CC_THISCALL S4R_CSimpleBuildingRole_ScalarDeleting(game::roles::buildings::CSimpleBuildingRole *self, unsigned flags);
 void CC_THISCALL S4R_CSimpleBuildingRole_Dump(game::roles::buildings::CSimpleBuildingRole *self, void *stream);
 void CC_THISCALL S4R_CSimpleBuildingRole_SetType(game::roles::buildings::CSimpleBuildingRole *self, game::simulation::ObjectBase *building); /* 0x4389F0 */
+uint8_t CC_THISCALL S4R_CSimpleBuildingRole_Slot19(game::roles::buildings::CSimpleBuildingRole *self, game::simulation::ObjectBase *obj, uint32_t id); /* 0x438B00 */
 int CC_THISCALL S4R_CSimpleBuildingRole_TypeId(game::roles::buildings::CSimpleBuildingRole *self);
 int CC_THISCALL S4R_CSimpleBuildingRole_ReturnOneSlot28(game::roles::buildings::CSimpleBuildingRole *self);
 void CC_THISCALL S4R_CSimpleBuildingRole_StepAndDraw(game::roles::buildings::CSimpleBuildingRole *self, game::simulation::CBuilding *building, game::simulation::DrawRecord *record);
