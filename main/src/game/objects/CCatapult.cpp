@@ -22,6 +22,7 @@
 #include "game/roles/settlers/CDonkeyRole.hpp"
 #include "game/statistics/CStatistic.hpp"
 #include "game/simulation/CObjectList.hpp"
+#include "game/simulation/ClaimNearestFlaggedInCellPair.hpp"
 #include "game/states/CStateGame.hpp"
 #include "game/map/Landscape.hpp"
 #include "game/tasks/CEntityEvent.hpp"
@@ -254,9 +255,8 @@ uint32_t game::simulation::CCatapult::FindTargetInRange()
 
     uint32_t out = 0;
     const uint32_t objPos = static_cast<uint32_t>(static_cast<int>(obj->pos));
-    game::simulation::ObjectBase *const hit = reinterpret_cast<game::simulation::ObjectBase *>(
-        ((void *(CC_CDECL *)(uint32_t, uint32_t, uint32_t, int32_t, uint32_t, int32_t, uint32_t *))0x004BBCB0u)(
-            4u, player, objPos & 0xFFFFu, static_cast<int32_t>(objPos) >> 16, ownX, ownY, &out));
+    game::simulation::ObjectBase *const hit = game::simulation::ClaimNearestFlaggedInCellPair(
+        4, player, objPos & 0xFFFFu, static_cast<int32_t>(objPos) >> 16, ownX, static_cast<uint32_t>(ownY), &out);
     const uint32_t scaleOut = ((uint32_t(CC_THISCALL *)(void *))VFUNC(this, 57))(this);
     const int32_t scaled = static_cast<int32_t>(scaleOut * out);
     if (scaled < limit)

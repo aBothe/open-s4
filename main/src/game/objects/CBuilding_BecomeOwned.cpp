@@ -31,11 +31,10 @@ void CBuilding::BecomeOwned()
     game::buildings::CBuildingLists::Instance().AddToCounter(static_cast<int>(player), static_cast<int>(kind), 0u, -1);
     game::buildings::CBuildingLists::Instance().AddToCounter(static_cast<int>(player), static_cast<int>(kind), 1u, 1);
 
-    /* the statistic at 0x795938: 0x4B92C0 (rebuilt) and 0x4B9420 (not rebuilt; thiscall, three arguments, ret 0xC; its eax is the
-       address of the counter it changed and is not used here) */
+    /* the statistic at 0x795938: 0x4B92C0 (rebuilt) and CStatistic::AddToKindCounters (0x4B9420; its returned address of the counter
+       it changed is not used here) */
     S4R_Add4B92C0(&game::statistics::CStatistic::Instance(), static_cast<int32_t>(player), kind, 1);
-    ((void (CC_THISCALL *)(void *, int32_t, int32_t, int32_t))0x004B9420)(&game::statistics::CStatistic::Instance(),
-                                                                           static_cast<int32_t>(player), kind, 1);
+    game::statistics::CStatistic::Instance().AddToKindCounters(player, static_cast<uint32_t>(kind), 1);
 
     /* the AI manager (g_pAI at 0x65F01C) gets its slot 11 (CAIMain::Event) with the event 6, the player (as a position word)
        and the object's id */

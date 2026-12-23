@@ -56,6 +56,9 @@
 #include "game/ai/agents/CAIAgentEvaluation.hpp"
 #include "game/ai/agents/CAIAgentEvalDefence.hpp"
 #include "game/ai/agents/CAIAgentEvalOffence.hpp"
+#include "game/simulation/NearbyObjectIterator.hpp"
+#include "game/simulation/ClaimNearestFlaggedInCellPair.hpp"
+bool CC_CDECL S4R_GameRun_Exit();  /* CGameRun.cpp */
 #include "game/ai/agents/CAIAgentAttack.hpp"
 #include "game/ai/agents/CAIAgentIntruderCombat.hpp"
 #include "game/ai/agents/CAIAgentSquads.hpp"
@@ -2450,6 +2453,24 @@ static const hooks::Hook kHooks[] = {
     /* the attack agents (CAIAgentAttack, CAIAgentIntruderCombat, CAIAgentSquads, CAIAgentGlobalSuicideMission,
        agents::CAIAgentSuicideMissions, agents::CAIAgentThieves, agents::CAIAgentTowerOccupation): the lifecycle, and the save and load of
        Attack and GlobalSuicideMission. The three constructors inline in the owner's (0x512650) are not hooked */
+    {0x004BC6D0, {0x33, 0xC0, 0x57, 0xA3, 0x98}, (void *)S4R_CTutorial_ClearStateTables, "CTutorial::ClearStateTables (0x4BC6D0; cdecl; ret 0; returns 0)"},
+    {0x004BC020, {0xA1, 0x0C, 0x2A, 0xA3, 0x00}, (void *)S4R_CTutorial_ResetGuiSize, "CTutorial::ResetGuiSize (0x4BC020; cdecl; ret 0)"},
+    {0x00435EA0, {0x56, 0x8B, 0xF1, 0xBA, 0x58}, (void *)S4R_CMineRole_ShiftTable1A8, "game::roles::buildings::CMineRole::ShiftTable1A8 (0x435EA0; thiscall; ret 8)"},
+    {0x004359E0, {0x53, 0x56, 0x57, 0x8B, 0xF9}, (void *)S4R_CMineRole_TakeOneFromSecondList, "game::roles::buildings::CMineRole::TakeOneFromSecondList (0x4359E0; thiscall; ret 4)"},
+    {0x00435B30, {0x83, 0xEC, 0x0C, 0x53, 0x8B}, (void *)S4R_CMineRole_MarkRandomCell, "game::roles::buildings::CMineRole::MarkRandomCell (0x435B30; thiscall; ret 4; returns al)"},
+    {0x004E5270, {0x8B, 0x0D, 0x88, 0xD5, 0x65}, (void *)S4R_GameRun_Exit, "CGameRun::Exit (0x4E5270; cdecl; ret 0)"},
+    {0x0051C730, {0x53, 0x8B, 0x5C, 0x24, 0x0C}, (void *)S4R_NearbyObjectIterator_Start, "game::simulation::NearbyObjectIterator::Start (0x51C730)"},
+    {0x0051C780, {0x51, 0x53, 0x55, 0x8B, 0xE9}, (void *)S4R_NearbyObjectIterator_Next, "game::simulation::NearbyObjectIterator::Next (0x51C780)"},
+    {0x004B9420, {0x8B, 0x44, 0x24, 0x04, 0x56}, (void *)S4R_CStatistic_AddToKindCounters, "game::statistics::CStatistic::AddToKindCounters (0x4B9420)"},
+    {0x004419E0, {0x66, 0x83, 0xB9, 0x7E, 0x01}, (void *)S4R_CTradingBuildingRole_SetWord17EIfZero, "game::roles::buildings::CTradingBuildingRole::SetWord17EIfZero (0x4419E0)"},
+    {0x00441EA0, {0x53, 0x55, 0x8B, 0x6C, 0x24}, (void *)S4R_CTradingBuildingRole_UpdateShortfallForIndex, "game::roles::buildings::CTradingBuildingRole::UpdateShortfallForIndex (0x441EA0)"},
+    {0x00440140, {0x8B, 0x44, 0x24, 0x04, 0x8B}, (void *)S4R_CTradingBuildingRole_CellHoldsDonkey, "game::roles::buildings::CTradingBuildingRole::CellHoldsDonkey (0x440140)"},
+    {0x0041B630, {0x51, 0x57, 0x8B, 0x7C, 0x24}, (void *)S4R_CEcoSector_NearestPileInChain, "game::ecosector::CEcoSector::NearestPileInChain (0x41B630)"},
+    {0x00510800, {0x8B, 0x44, 0x24, 0x04, 0x83}, (void *)S4R_CAISectorAI_FillDefenceRecord, "CAISectorAI::FillDefenceRecord (0x510800)"},
+    {0x005122E0, {0x53, 0x55, 0x8B, 0x6C, 0x24}, (void *)S4R_CAINormalSectorAI_DefencePair, "CAINormalSectorAI::DefencePair (0x5122E0)"},
+    {0x0050C910, {0x6A, 0xFF, 0x68, 0x03, 0xA7}, (void *)S4R_CAIPlayerAI_ConstructBase, "CAIPlayerAI::ConstructBase (0x50C910)"},
+    {0x004BBCB0, {0x8B, 0x44, 0x24, 0x04, 0x53}, (void *)S4R_ClaimNearestFlaggedInCellPair, "game::simulation::ClaimNearestFlaggedInCellPair (0x4BBCB0)"},
+    {0x00503B00, {0x81, 0xEC, 0xA8, 0x01, 0x00}, (void *)S4R_CAIAgentAttack_AssignAttackers, "agents::CAIAgentAttack::AssignAttackers (0x503B00)"},
     {0x00503540, {0x6A, 0xFF, 0x68, 0x98, 0xA4}, (void *)S4R_CAIAgentAttack_Ctor, "agents::CAIAgentAttack constructor"},
     {0x005035A0, {0x56, 0x8B, 0xF1, 0xE8, 0x18}, (void *)S4R_CAIAgentAttack_DeletingDtor, "agents::CAIAgentAttack deleting destructor"},
     {0x005035C0, {0xE9, 0x2B, 0xFB, 0xFF, 0xFF}, (void *)S4R_CAIAgentAttack_DtorBody, "agents::CAIAgentAttack destructor body"},

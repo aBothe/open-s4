@@ -113,12 +113,19 @@ public:
        the object's position leaves its slot, takes the id (GiveOwnIdTo) and gets event 1 through slot 20; returns its id, or 0 */
     uint32_t ClaimNearest(uint32_t objectId, int32_t kind);
     /* 0x49C5D0 (thiscall, two stack arguments: the object id and the plan's word1; ret 8; returns eax): the delivery of a garrison
-       plan. The link word words130[word1] goes to 0x41B630 (not rebuilt, stdcall) with the object's position; when that finds an
+       plan. The link word words130[word1] goes to NearestPileInChain (0x41B630, stdcall) with the object's position; when that finds an
        object (id > 0), the nearest flagged object of the sector (NearestFlagged slot 1 from that object's position) leaves the sector
        (Remove), is added to the found object (CPile::AddEntry with 1 and 2), the object gets virtual slot 41 with the id, and the
        found object gets event 0xB through slot 20 (data0 1, data1 the found id, data2 the object id). Returns the nearest id, or -1
        when a step finds nothing. The original's SEH frame is not reproduced: its unwind action only destroys the local event. */
     int32_t DeliverNearest(uint32_t objectId, uint32_t word1);
+
+    /* 0x41B630 (stdcall, three stack arguments: the first pile id, x and y; ret 0xC; ecx unused; static). Walks the pile chain from the id
+       (the next id is the word at +0x2A of each pile; 0 ends it). The first object must be a pile (kind 0x10), else the result is 0. A pile
+       whose GetAmountByte differs from its byte +0x46 gets HexDistance(x - its x, y - its y), which its role's virtual slot 11 may change
+       (it takes the distance by pointer). The smallest distance (unsigned, the first on ties) decides: its id is returned, else 0. The name
+       is a guess. */
+    static uint32_t NearestPileInChain(uint32_t id, int32_t x, int32_t y);
 
     /* the (owner, key) pairs of v1C8 (8 bytes each: the owner id, then the key); see CEcoSector_OwnerKeys.cpp */
     /* 0x49B5F0 (thiscall, two stack arguments: the owner and the key; ret 8; returns eax): the index of the first pair equal to both,
@@ -292,6 +299,7 @@ void CC_THISCALL S4R_CEcoSector_ProducePile49D980(game::ecosector::CEcoSector *s
 uint8_t CC_THISCALL S4R_CEcoSector_ProduceEntry49B780(game::ecosector::CEcoSector *self, uint32_t pileId, uint32_t targetId); /* 0x49B780 (ret 8) */
 uint32_t CC_THISCALL S4R_CEcoSector_PushToKindQueue49C6E0(game::ecosector::CEcoSector *self, uint32_t id, uint32_t kind); /* 0x49C6E0 (ret 8) */
 uint32_t CC_THISCALL S4R_CEcoSector_FindForPile49B360(game::ecosector::CEcoSector *self, game::simulation::CPile *pile); /* 0x49B360 (ret 4) */
+uint32_t CC_STDCALL S4R_CEcoSector_NearestPileInChain(uint32_t id, int32_t x, int32_t y); /* 0x41B630 (ret 0xC) */
 int32_t CC_THISCALL S4R_CEcoSector_FindOwnerKeyEntry(game::ecosector::CEcoSector *self, uint32_t owner, uint32_t key); /* 0x49B5F0 (ret 8) */
 uint8_t CC_THISCALL S4R_CEcoSector_RemoveOwnerKeyEntry(game::ecosector::CEcoSector *self, uint32_t owner, uint32_t key); /* 0x49B2D0 (ret 8) */
 uint8_t CC_THISCALL S4R_CEcoSector_AddOwnerKeyEntry(game::ecosector::CEcoSector *self, uint32_t owner, uint32_t key); /* 0x49B0D0 (ret 8) */

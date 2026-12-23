@@ -90,6 +90,9 @@ public:
     /* 0x513290 (thiscall, four stack arguments: the record a, b, c, d; ret 0x10): PushRecordToChildren. The record is pushed
        (PushBack) onto the record vector of each child in kChildren, in child order; nothing when the child count is not positive. */
     void PushRecordToChildren(uint32_t a, uint32_t b, uint32_t c, uint32_t d);
+    /* 0x5122E0 (thiscall, one stack argument: the object id; ret 4): DefencePair (CAINormalSectorAI_DefencePair.cpp). Pairs the object
+       with a partner from the towers list (TakeNode with kind 2, limit 9999). The result in eax differs per exit and no caller reads it. */
+    void DefencePair(uint32_t id);
 
     /* the kind cursor (CBuildingKindCursor, 0x24 bytes) used by DefenceEvaluation; its found object is at +0x18 */
     enum : uint32_t {
@@ -238,6 +241,7 @@ bool CC_THISCALL S4R_CAINormalSectorAI_ChildRecord_PairIsValid(const game::ai::s
 bool CC_THISCALL S4R_CAINormalSectorAI_Slot10(game::ai::sectors::CAINormalSectorAI *self, const uint32_t *record);         /* 0x5136E0 (slot 10, ret 4) */
 game::ai::sectors::CAINormalSectorAI *CC_CDECL S4R_CAINormalSectorAI_Create(void *secondary, uint32_t flag); /* 0x510330 (cdecl, ret 0) */
 bool CC_THISCALL S4R_CAINormalSectorAI_DefenceEvaluation(game::ai::sectors::CAINormalSectorAI *self); /* 0x5123B0 (thiscall, ret 0; returns al) */
+void CC_THISCALL S4R_CAINormalSectorAI_DefencePair(game::ai::sectors::CAINormalSectorAI *self, uint32_t id); /* 0x5122E0 (thiscall, ret 4) */
 void CC_THISCALL S4R_CAINormalSectorAI_PushRecordToChildren(game::ai::sectors::CAINormalSectorAI *self, uint32_t a, uint32_t b, uint32_t c, uint32_t d); /* 0x513290 (thiscall, ret 0x10) */
 
 #endif

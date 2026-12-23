@@ -41,6 +41,8 @@
 #include "game/ai/agents/CAIAgent.hpp"
 #include "game/ai/agents/CAIScheduler.hpp"
 #include "game/ai/taskforce/CAITaskForce.hpp"
+#include "game/ai/taskforce/CAITaskForceSquad.hpp"
+#include "game/ai/agents/CAIAgentGlobalSuicideMission.hpp"
 #include "game/ai/sectors/CAISectorAI.hpp"
 #include "game/ai/AIObjectTable.hpp"
 #include "game/ai/players/CAIFreeObjectChain.hpp"
@@ -391,10 +393,75 @@ void CC_THISCALL S4R_CAIPlayerAI_NoOpSlot5(CAIPlayerAI *self)
     self->NoOpSlot5();
 }
 
-/* 0x50C910 (thiscall, the object as ecx, the player and the flag; ret 8; not rebuilt): the base constructor, called by address */
+/* 0x50C910 (thiscall, the object as ecx, the player and the flag; ret 8): the base constructor of the three player AI classes.
+   The original's EH frame is cleanup-only (no catch) and is not reproduced. The sub-objects are placed where the constructor
+   stores them: the task forces at +0x84, +0xD4, +0x124, +0x174, +0x1C4 and the squad at +0x23C (their members are at the
+   offsets of the destructor, not the kPart values used by Load and Save). The callers ignore eax. */
 void CAIPlayerAI::ConstructBase(void *object, int32_t player, uint32_t flag)
 {
-    ((void (CC_THISCALL *)(void *, int32_t, uint32_t))0x0050C910u)(object, player, flag);
+    CAIPlayerAI *const self = static_cast<CAIPlayerAI *>(object);
+    char *const base = reinterpret_cast<char *>(object);
+
+    /* the temporary vtables of the base body; the last two stores below are the final ones */
+    self->vptr = 0x005F6114u;
+    self->secondaryVptr = 0x005CC820u;
+    self->flag08 = static_cast<uint8_t>(flag);
+    self->playerIndex = static_cast<uint32_t>(player);
+
+    /* the race, and the two lists of the race (the tables are arrays indexed by the race, not pointers) */
+    const int32_t race = S4R_CPlayerManager_Race(static_cast<uint32_t>(player));
+    self->race = static_cast<uint32_t>(race);
+    self->valueList14 = reinterpret_cast<uint32_t *>(static_cast<uintptr_t>(reinterpret_cast<const uint32_t *>(0x0065F188u)[race]));
+    self->valueList18 = reinterpret_cast<uint32_t *>(static_cast<uintptr_t>(reinterpret_cast<const uint32_t *>(0x0065F1B4u)[race]));
+
+    /* the scheduler at +0x1C */
+    game::ai::agents::CAIScheduler *const scheduler =
+        reinterpret_cast<game::ai::agents::CAIScheduler *>(base + kDtorScheduler);
+    scheduler->Construct();
+
+    /* the list count and the eight dwords from +0x4C are cleared */
+    self->listCount = 0;
+    uint32_t *const cleared = reinterpret_cast<uint32_t *>(base + 0x4C);
+    for (uint32_t i = 0; i < 8u; ++i)
+        cleared[i] = 0;
+
+    /* the event queue at +0x6C */
+    reinterpret_cast<game::ai::CAIEventQueue *>(base + 0x6C)->Construct();
+
+    /* five task forces: CAITaskForce::Construct (player, list 1, subtype 1, 0x80000000), then their vtable 0x5F6958 */
+    static const uint32_t kTaskForceOffsets[5] = { 0x84u, 0xD4u, 0x124u, 0x174u, 0x1C4u };
+    for (uint32_t offset : kTaskForceOffsets) {
+        game::ai::taskforce::CAITaskForce *const taskForce =
+            reinterpret_cast<game::ai::taskforce::CAITaskForce *>(base + offset);
+        taskForce->Construct(static_cast<uint32_t>(player), 1u, 1, 0x80000000u);
+        *reinterpret_cast<uint32_t *>(base + offset) = 0x005F6958u;
+    }
+
+    /* the global suicide mission agent at +0x214: CAIAgent::Construct with the name, owner cleared, vtable 0x5F6940 */
+    game::ai::agents::CAIAgentGlobalSuicideMission *const suicide =
+        reinterpret_cast<game::ai::agents::CAIAgentGlobalSuicideMission *>(base + 0x214);
+    static_cast<game::ai::agents::CAIAgent *>(suicide)->Construct(reinterpret_cast<const char *>(0x0065F284u));
+    suicide->owner = nullptr;
+    *reinterpret_cast<uint32_t *>(base + 0x214) = 0x005F6940u;
+
+    /* the squad task force of the suicide target at +0x23C: CAITaskForceSquad::Construct (player, subtype 4, flags 0) */
+    reinterpret_cast<game::ai::taskforce::CAITaskForceSquad *>(base + 0x23C)->Construct(static_cast<uint32_t>(player), 4, 0u);
+
+    /* the final vtables of the base body, then the owner of the agent is this object */
+    self->vptr = 0x005F6930u;
+    self->secondaryVptr = 0x005F6924u;
+    suicide->SetOwner(self);
+
+    /* the scheduler starts with the agent as its node and the values 0x96, 0x100 and 8 */
+    scheduler->Init(static_cast<game::ai::agents::CAIAgent *>(suicide), 0x96u, 0x100u, 8u);
+}
+
+/* 0x50C910: thunk to CAIPlayerAI::ConstructBase (thiscall, two stack arguments, ret 8; returns the object) */
+void *CC_THISCALL S4R_CAIPlayerAI_ConstructBase(void *object, int32_t player, uint32_t flag)
+{
+    game::ai::players::CAIPlayerAI::ConstructBase(object, player, flag);
+    S4R_NO_TAIL_JUMP();
+    return object;
 }
 
 /* 0x50C740 (cdecl, two stack arguments: the player and the load stream or 0; ret 0; eax = the object): Create. The race of the

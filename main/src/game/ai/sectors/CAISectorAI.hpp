@@ -19,6 +19,10 @@ namespace io::stream {
 class CMemStream;
 }
 
+namespace game::ai::entities {
+class CAIEntityInfoEx;
+}
+
 namespace game::ai::sectors {
 class CAISectorAI {
 public:
@@ -65,6 +69,12 @@ public:
     /* 0x511B50 (thiscall, four stack arguments: the x and y pointers, a3, a4; ret 0x10; returns bool): FindAssignPosition. Finds the
      * best building position of kind 0x31 near the start (*x, *y) and writes its packed position back (CAISectorAI_FindAssignPosition.cpp). */
     bool FindAssignPosition(uint32_t *x, uint32_t *y, uint32_t a3, uint32_t a4);
+    /* 0x510800 (thiscall, two stack arguments: the object id and the out pointer (ten dwords); ret 8; returns eax = the info of the
+     * object's record): FillDefenceRecord (CAISectorAI_DefenceRecord.cpp). Calls 0x5090F0 (not rebuilt) with the sector's player, the
+     * packed position of the object and out; takes RangeTally::Count of the position (radius 0x20) and stores its values 3 and 5 at
+     * out[8] and out[9]; then the object's record gets the game tick as its stamp and its info (kind 0) gets the same two values
+     * and the third one. */
+    game::ai::entities::CAIEntityInfoEx *FillDefenceRecord(uint32_t id, uint32_t *out);
 
     uint32_t vptr;          /* +0x00: the vtable 0x5F7060 */
     uint8_t *player;        /* +0x04: the constructor's argument, an object with the player index at +0xC (no class yet) */
@@ -115,5 +125,6 @@ void CC_THISCALL S4R_CAISectorAI_DtorBody(game::ai::sectors::CAISectorAI *self);
 uint32_t CC_THISCALL S4R_CAISectorAI_TakeNode(game::ai::sectors::CAISectorAI *self, void *node, uint32_t value, uint32_t kind, int32_t limit); /* 0x510CD0 (thiscall, ret 0x10) */
 void CC_THISCALL S4R_CAISectorAI_AssignToNode(game::ai::sectors::CAISectorAI *self, void *node, uint32_t pos, uint32_t kind, int32_t count); /* 0x510D90 (thiscall, ret 0x10) */
 bool CC_THISCALL S4R_CAISectorAI_FindAssignPosition(game::ai::sectors::CAISectorAI *self, uint32_t *x, uint32_t *y, uint32_t a3, uint32_t a4); /* 0x511B50 (thiscall, ret 0x10) */
+game::ai::entities::CAIEntityInfoEx *CC_THISCALL S4R_CAISectorAI_FillDefenceRecord(game::ai::sectors::CAISectorAI *self, uint32_t id, uint32_t *out); /* 0x510800 (thiscall, ret 8) */
 
 #endif

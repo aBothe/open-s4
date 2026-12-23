@@ -15,6 +15,7 @@
 #include "game/objects/CPile.hpp"
 #include "game/simulation/CObjectList.hpp"
 #include "game/map/HexDistance.hpp"
+#include "game/simulation/NearbyObjectIterator.hpp"
 #include "game/statistics/CStatistic.hpp"
 #include "game/objects/CShip.hpp"
 #include "game/tasks/CEntityEvent.hpp"
@@ -209,12 +210,12 @@ uint32_t game::simulation::CWarShip::NearestRival()
     const int32_t ownX = static_cast<int32_t>(ownPos & 0xFFFFu);
     const int32_t ownY = static_cast<int32_t>(ownPos) >> 16;
 
-    uint8_t iterator[0xF8];
-    ((void(CC_THISCALL *)(void *, int32_t, int32_t, int32_t))0x0051C730u)(iterator, ownX, ownY, 0x14);
-    if (((uint8_t(CC_THISCALL *)(void *))0x0051C780u)(iterator) == 0)
+    game::simulation::NearbyObjectIterator iterator;
+    iterator.Start(ownX, ownY, 0x14);
+    if (!iterator.Next())
         return best;
     do {
-        game::simulation::ObjectBase *const current = *reinterpret_cast<game::simulation::ObjectBase **>(iterator + 0xF4);
+        game::simulation::ObjectBase *const current = iterator.object;
         if (current->type == 0x1F && static_cast<uint8_t>(current->Race()) == race) {
             void *const raw = *reinterpret_cast<void **>(reinterpret_cast<uint8_t *>(current) + 0x58);
             void *const cast = ((void *(CC_CDECL *)(void *, int32_t, const void *, const void *, int32_t))0x005B03B0u)(
@@ -236,7 +237,7 @@ uint32_t game::simulation::CWarShip::NearestRival()
                 }
             }
         }
-    } while (((uint8_t(CC_THISCALL *)(void *))0x0051C780u)(iterator) != 0);
+    } while (iterator.Next());
     return best;
 }
 

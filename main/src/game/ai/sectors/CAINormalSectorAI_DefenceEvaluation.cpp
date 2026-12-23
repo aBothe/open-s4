@@ -74,7 +74,7 @@ bool CAINormalSectorAI::DefenceEvaluation()
             if (recordLow == sectorNumber) {
                 counter += 10;
                 uint32_t out[10];  /* the record of 0x510800; not zeroed, as in the original */
-                ((void (CC_THISCALL *)(void *, uint32_t, uint32_t *))0x00510800)(this, id, out);
+                FillDefenceRecord(id, out);  /* the info it returns is not used here */
 
                 /* out[9] is the count: the third value is its signed minimum with 0xFFF */
                 const int32_t count = static_cast<int32_t>(out[9]);
@@ -85,7 +85,7 @@ bool CAINormalSectorAI::DefenceEvaluation()
                 reinterpret_cast<CAIKeyedRecordList *>(base + kPart294)->Insert(id, value2);
 
                 loopFlag = static_cast<uint8_t>(loopFlag | (count > 0 ? 1u : 0u));
-                ((void (CC_THISCALL *)(void *, uint32_t))0x005122E0)(this, id);
+                DefencePair(id);
                 id = cursor->Next();
             }
 

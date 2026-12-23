@@ -217,7 +217,7 @@ uint32_t CAIAgentAttack::Tick(uint32_t now, uint32_t arg2)
             uint32_t threshold = (rec[AI_PLAYER_REC_CHANCE] << 16) / 100u;
             uint32_t kind = (draw < threshold) ? 1u : 2u;
             if ((kind == 1 || count > 1) && FindTarget(0, kind) &&
-                FUN_00503B00_AssignAttackers(this, kind == 1)) {
+                AssignAttackers(kind == 1)) {
                 this->state = 1;
                 return 0;
             }

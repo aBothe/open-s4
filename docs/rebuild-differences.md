@@ -41,3 +41,5 @@ Fixed regression of the rebuild: CAIEcoSectorAIEx::DeletingDtor (0x507DA0) divid
 - `CAITaskForceDerived::SendResult` (0x5081A0): the port zeroes the two record dwords the original leaves unset.
 - `CShipSearch::CanRegister` (0x526D40) and `RegisterAndMark` read the y word of a cell as unsigned; the original sign-extends it (`sar` at 0x526D48). Only y of 0x8000 or more differs, which no map size reaches.
 - `CFerryShip::AddFlaggedEntry` (0x466E30) returns false when the entry it just pushed cannot be found; the original reads through the null pointer and faults.
+
+- `CAIAgentAttack::AssignAttackers` (0x503B00) puts at most 50 attack candidates into its heap and ignores the rest. The original has no limit, and the 51st candidate overwrites its return address (BUGS.md 111). The rebuild logs `candidate limit 50 reached` in `S4Rebuild.log` when this happens.

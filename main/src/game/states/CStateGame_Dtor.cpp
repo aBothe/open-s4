@@ -21,8 +21,8 @@
 #include "engine/IGuiEngine.hpp"
 #include "resources/CSoundManager.hpp"
 
-/* the calls of the body that are not rebuilt (their names are not known yet) */
-#define CSTATEGAME_CALL_4E5270      ((void (CC_CDECL *)(void))0x004E5270)
+/* 0x4e5270 (cdecl, no arguments; the game run's exit, rebuilt in game/CGameRun.cpp; its bool result is not read here) */
+bool CC_CDECL S4R_GameRun_Exit();
 
 /* the element destructor of the record array (0x4C5300): releases the MsvcString at the record's start */
 static void CC_THISCALL CStateGame_ReleaseRecordString(void *record)
@@ -39,7 +39,7 @@ void CStateGame::DestructBody()
     *reinterpret_cast<const void **>(this) = reinterpret_cast<const void *>(0x005D8FB0);
     ::game::CGameType::Current() = nullptr;
     Timed() = 0;
-    CSTATEGAME_CALL_4E5270();
+    S4R_GameRun_Exit();
     if (static_cast<::game::CGameType *>(Session20())->IsType4())
         CTutorial::Instance().Teardown();
     ReleaseGuiObjects();

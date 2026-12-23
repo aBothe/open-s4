@@ -16,6 +16,7 @@
 #include "game/objects/MovingEntity.hpp"
 #include "game/simulation/CObjectList.hpp"
 #include "game/objects/CPile.hpp"
+#include "game/roles/IPileRole.hpp"
 #include "game/objects/CSettler.hpp"
 #include "game/roles/ISettlerRole.hpp"
 #include "game/map/HexDistance.hpp"
@@ -565,6 +566,52 @@ uint32_t game::ecosector::CEcoSector::FindForPile(game::simulation::CPile *pile)
 uint32_t CC_THISCALL S4R_CEcoSector_FindForPile49B360(game::ecosector::CEcoSector *self, game::simulation::CPile *pile)
 {
     const uint32_t result = self->FindForPile(pile);
+    S4R_NO_TAIL_JUMP();
+    return result;
+}
+
+/* the pile of an object id: the object of the id when its kind is a pile (0x10), else null (the original's test order) */
+static game::simulation::CPile *PileOfObjectId(uint32_t id)
+{
+    game::simulation::ObjectBase *const obj = game::simulation::CObjectList::Instance()[id];
+    if (obj == nullptr || static_cast<uint8_t>(obj->kind) != 0x10)
+        return nullptr;
+    return static_cast<game::simulation::CPile *>(obj);
+}
+
+/* 0x41B630 (stdcall, three stack arguments: the first pile id, x, y; ret 0xC; ecx unused; static). See the header. The original's SEH
+   frame only unwinds the locals and has no catch: it is not reproduced. */
+uint32_t game::ecosector::CEcoSector::NearestPileInChain(uint32_t id, int32_t x, int32_t y)
+{
+    if (id == 0)
+        return 0;
+    uint32_t result = 0;
+    uint32_t bestDistance = 0xFFFFFFFFu;
+    uint32_t currentId = id;
+    game::simulation::CPile *pile = PileOfObjectId(currentId);
+    while (pile != nullptr) {
+        if (pile->GetAmountByte() != pile->byte46) {
+            uint32_t distance = static_cast<uint32_t>(game::map::HexDistance(x - pile->pos.X(), y - pile->pos.Y()));
+            game::roles::IPileRole *const role = pile->role;
+            /* virtual slot 11 of the pile's role (pile, &distance); the distance may be changed by it */
+            ((void(CC_THISCALL *)(void *, game::simulation::CPile *, uint32_t *))VFUNC(role, 11))(role, pile, &distance);
+            if (distance < bestDistance) {
+                bestDistance = distance;
+                result = currentId;
+            }
+        }
+        currentId = pile->word2A;
+        if (currentId == 0)
+            break;
+        pile = PileOfObjectId(currentId);
+    }
+    return result;
+}
+
+/* 0x41B630 (stdcall, three stack arguments; ret 0xC) */
+uint32_t CC_STDCALL S4R_CEcoSector_NearestPileInChain(uint32_t id, int32_t x, int32_t y)
+{
+    const uint32_t result = game::ecosector::CEcoSector::NearestPileInChain(id, x, y);
     S4R_NO_TAIL_JUMP();
     return result;
 }

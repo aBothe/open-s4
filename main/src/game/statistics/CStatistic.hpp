@@ -58,6 +58,11 @@ struct CStatistic {
     void        CountKindTable2(int player, int kind); /* 0x4B98C0 (ret 8): table at block+0xD30, total +0xE3C; kind < 0x43 only */
     void        CountKindTable3(int player, int kind); /* 0x4B99A0 (ret 8): table at block+0xE44, total +0xF50; no kind check */
     void        CountKindTable4(int player, int kind); /* 0x4B9A40 (ret 8): table at block+0xF54, total +0x1060; no kind check */
+    /* 0x4B9420 (thiscall, three stack arguments: the player, the kind and the amount; ret 0xC; returns eax = the address of the
+       player's +0x760 dword, the counter of the second add): adds the amount to the kind table of the player (dword at block+0x614 +
+       4 * kind, the kind index is kind + 0x44A * player) and then to the dword at block+0x760 (block = this + 0x1128 * player). For
+       kind 83 (0x53) the two are the same dword, so it gets the amount twice, as the original. The name is a guess. */
+    uint32_t   *AddToKindCounters(uint32_t player, uint32_t kind, int32_t amount);
     /* 0x4B7760 (cdecl, two arguments: the player, the amount; ret 0): adds the amount to the first coded value of player p,
        the value S4R_StatValueA reads: the record at 0x7D1B68 + 0x90 * p, its word at +0 gets bit 0 set and its word at +4
        is XOR 0x27356334 coded. Players outside 1..count do nothing. Static: it does not use this. */
@@ -204,6 +209,8 @@ void CC_THISCALL S4R_CStatistic_CountKindTable1(game::statistics::CStatistic *se
 void CC_THISCALL S4R_CStatistic_CountKindTable2(game::statistics::CStatistic *self, int player, int kind);
 void CC_THISCALL S4R_CStatistic_CountKindTable3(game::statistics::CStatistic *self, int player, int kind);
 void CC_THISCALL S4R_CStatistic_CountKindTable4(game::statistics::CStatistic *self, int player, int kind);
+/* 0x4B9420 (thiscall, three stack arguments; ret 0xC): thunk to CStatistic::AddToKindCounters; returns the eax of the original */
+uint32_t CC_THISCALL S4R_CStatistic_AddToKindCounters(game::statistics::CStatistic *self, uint32_t player, uint32_t kind, int32_t amount);
 
 /* the per-tick update, 0x4ba120 and its parts (CStatistic.cpp) */
 void CC_THISCALL S4R_Statistic_Update(char *self);

@@ -25,6 +25,8 @@
 #include "engine/IEventEngine.hpp"
 #include "game/map/Landscape.hpp"
 #include "util/DumpEscapedChar.hpp"
+#include "game/CGameType.hpp"
+#include "game/ai/CAIMain.hpp"
 
 using game::simulation::ObjectFlags;
 
@@ -232,18 +234,18 @@ void CMineRole::StartObjectTask(game::simulation::ObjectBase *object)
 void CMineRole::RunWork(game::simulation::ObjectBase *obj)
 {
     if (byte17D == 0)
-        ((void (CC_THISCALL *)(void *, void *))0x004359E0)(this, obj);
+        TakeOneFromSecondList(obj);
     if (byte17D == 0)
         return;
     byte17D = static_cast<uint8_t>(byte17D - 1);
-    if (((uint8_t (CC_THISCALL *)(void *, void *))0x00435B30)(this, obj)) {
+    if (MarkRandomCell(obj)) {
         const uint8_t *kind = *reinterpret_cast<const uint8_t *const *>(static_cast<const char *>(tableEntry) + 0x2C4);
         game::tasks::CEntityEvent event = {ENTITY_EVENT_VTBL, 3, 0, 0, static_cast<int>(*kind), 0};
         game::simulation::ObjectBase *target = CObjectList::Instance()[targetId];
         ((void (CC_THISCALL *)(void *, void *))VFUNC(target, 20))(target, &event);
-        ((void (CC_THISCALL *)(void *, void *, int))0x00435EA0)(this, obj, 1);
+        ShiftTable1A8(obj, 1);
     } else {
-        ((void (CC_THISCALL *)(void *, void *, int))0x00435EA0)(this, obj, 0);
+        ShiftTable1A8(obj, 0);
         obj->RegisterForLogicUpdate(0x0E);
     }
     active = 2;
@@ -544,6 +546,116 @@ void game::roles::buildings::CMineRole::FillSecondList(game::simulation::ObjectB
     byte17C = kByte17C[index];
 }
 
+/* 0x435EA0 (thiscall, two stack arguments: the object (never read) and the flag, of which only the low byte is read; ret 8; not
+   virtual). The table +0x1A8 loses its first byte: byte k takes byte k+1 for k = 0 to 13 (the 15th byte stays as it was, and is then
+   overwritten). The 15th byte becomes 100 when the flag's low byte is not zero, else 0. */
+void game::roles::buildings::CMineRole::ShiftTable1A8(const void *unused, uint32_t flag)
+{
+    (void)unused;
+    for (int k = 0; k < 14; ++k)
+        table1A8[k] = table1A8[k + 1];
+    table1A8[14] = (static_cast<uint8_t>(flag) != 0) ? 100 : 0;
+}
+
+/* 0x4359E0 (thiscall, one argument: the object; ret 4; not virtual; the EH frame of the listing is not reproduced: nothing in the body
+   catches). The second list (+0x19C) is searched from its start: the first pile (the object of the listed id) whose byte +0x45 is above
+   its byte +0x46 gives one item (TakeAmount 1). The result is 2 when that index is not the first, else 10; without a pile the result is 0.
+   Then the trade-price value v of the object's player (CAIMain::AiPlayerValue, the player is the high nibble of byte +0x20) decides
+   byte +0x17D: when v is above 1, the word +0x17E object's slot 10 value and the random generator of the running game (CGameType
+   of CStateGame, counter and seed) add to the result; with v of 3 or more and no result the draw adds 10 to +0x17D (when its top
+   word is below 0x40000000), with v = 2 the draw gives v + 3 when its top word is below 0x0CCC0000. Finally the result is added to
+   +0x17D (both as bytes). The generator draws are Step() (counter up, seed = seed * 0x6C078965 + 1, the new seed returned). */
+void game::roles::buildings::CMineRole::TakeOneFromSecondList(game::simulation::ObjectBase *obj)
+{
+    int32_t result = 0;
+    uint32_t i = 0;
+    for (;;) {
+        if (ids2Begin == nullptr)
+            break;
+        const uint32_t count = MineListCount(ids2Begin, ids2End);
+        if (i >= count)
+            break;
+        const uint16_t id = ids2Begin[i];
+        game::simulation::CPile *pile = static_cast<game::simulation::CPile *>(CObjectList::Instance()[id]);
+        if (pile->amountByte > pile->byte46) {
+            pile->TakeAmount(1);
+            result = (i != 0) ? 2 : 10;
+            break;
+        }
+        ++i;
+    }
+
+    const int32_t v = game::ai::CAIMain::AiPlayerValue(static_cast<int>(obj->Player()));
+    if (v > 1) {
+        game::simulation::ObjectBase *watched = CObjectList::Instance()[word17E];
+        const int32_t slot10 = ((int32_t (CC_THISCALL *)(void *))VFUNC(watched, 10))(watched);
+        if (result > 0) {
+            if (slot10 < 4)
+                byte17D = static_cast<uint8_t>(byte17D + result + v + 3);
+            else
+                byte17D = static_cast<uint8_t>(byte17D + result + v);
+            return;
+        }
+        if (slot10 < 2) {
+            const uint32_t draw = game::CGameType::Running().random.Step();
+            if (v >= 3) {
+                if ((draw & 0xFFFF0000u) < 0x40000000u)
+                    byte17D = static_cast<uint8_t>(byte17D + 10);
+                return;
+            }
+            if ((draw & 0xFFFF0000u) < 0x0CCC0000u)
+                result = v + 3;
+        }
+    }
+    byte17D = static_cast<uint8_t>(byte17D + result);
+}
+
+/* 0x435B30 (thiscall, one argument: the object; ret 4; not virtual; no EH frame in the listing). The player's value v (AiPlayerValue)
+   gives n = max(v, 1) rounds, the flag a = (v != 0) and the cap (3 when v < 2, 3 - v for v = 2, 0 for v >= 3). In each round the game
+   generator (CGameType::Current, the draw is Step()) gives an index of 6 bits (bits 16..21 of the new seed) into the offset table
+   0x66E6EC (dx, dy as signed bytes, 4 bytes each). The cell at the object's position plus the offset (x = low word, unsigned; y =
+   high word, signed) is used only when both coordinates are below the map width (0x6829A8, unsigned) and its high nibble equals
+   byte +0x17C. Then a second draw gives t = (draw >> 16) & 3, capped at the cap; when t is below the cell's low nibble the cell is
+   set to (byte +0x17C | new low nibble), the new nibble being (low - 1) when low > a, else a, and the function returns true. The
+   cell grid is at 0x681E0C with the row width W (cell = y * W + x). Without a mark it returns false. */
+bool game::roles::buildings::CMineRole::MarkRandomCell(game::simulation::ObjectBase *obj)
+{
+    const int32_t v = game::ai::CAIMain::AiPlayerValue(static_cast<int>(obj->Player()));
+    const int32_t n = (v > 1) ? v : 1;
+    const int32_t flagA = (v != 0) ? 1 : 0;
+    int32_t cap = 3;
+    if (v >= 3)
+        cap = 0;
+    else if (v > 1)
+        cap = 3 - v;
+
+    const uint32_t width = static_cast<uint32_t>(GAME_VAR(int32_t, 0x006829A8));
+    uint8_t *const grid = GAME_VAR(uint8_t *, 0x00681E0C);
+    for (int32_t pass = 0; pass < n; ++pass) {
+        const uint32_t draw = game::CGameType::Current()->NextRandom();
+        const uint32_t index = (draw >> 16) & 0x3Fu;
+        const int32_t dx = static_cast<int8_t>(*reinterpret_cast<const uint8_t *>(static_cast<uintptr_t>(0x0066E6ECu + index * 4u)));
+        const int32_t dy = static_cast<int8_t>(*reinterpret_cast<const uint8_t *>(static_cast<uintptr_t>(0x0066E6EDu + index * 4u)));
+        const uint32_t x = static_cast<uint32_t>(obj->pos.X() + dx);
+        const uint32_t y = static_cast<uint32_t>(obj->pos.Y() + dy);
+        if (y < width && x < width) {
+            const uint32_t cellIndex = y * width + x;
+            const uint8_t cell = grid[cellIndex];
+            if ((cell & 0xF0) == byte17C) {
+                const int32_t t0 = static_cast<int32_t>((game::CGameType::Current()->NextRandom() >> 16) & 3u);
+                const int32_t t = (t0 > cap) ? cap : t0;
+                const int32_t low = cell & 0x0F;
+                if (t < low) {
+                    const int32_t value = (low > flagA) ? low - 1 : flagA;
+                    grid[cellIndex] = static_cast<uint8_t>(byte17C | value);
+                    return true;
+                }
+            }
+        }
+    }
+    return false;
+}
+
 /* 0x4355F0 (thiscall, one argument: the object; ret 4): the thunk of CMineRole::FillSecondList */
 void CC_THISCALL S4R_CMineRole_FillSecondList(game::roles::buildings::CMineRole *self, game::simulation::ObjectBase *obj)
 {
@@ -612,4 +724,26 @@ uint8_t CC_THISCALL S4R_CMineRole_Slot19(game::roles::buildings::CMineRole *self
 void CC_THISCALL S4R_CMineRole_RunWork(game::roles::buildings::CMineRole *self, game::simulation::ObjectBase *object)
 {
     self->RunWork(object);
+}
+
+/* 0x4359E0 (thiscall, one argument: the object; ret 4): the thunk of CMineRole::TakeOneFromSecondList */
+void CC_THISCALL S4R_CMineRole_TakeOneFromSecondList(game::roles::buildings::CMineRole *self, game::simulation::ObjectBase *obj)
+{
+    self->TakeOneFromSecondList(obj);
+    S4R_NO_TAIL_JUMP();
+}
+
+/* 0x435EA0 (thiscall, two stack arguments; ret 8): the thunk of CMineRole::ShiftTable1A8 */
+void CC_THISCALL S4R_CMineRole_ShiftTable1A8(game::roles::buildings::CMineRole *self, const void *unused, uint32_t flag)
+{
+    self->ShiftTable1A8(unused, flag);
+    S4R_NO_TAIL_JUMP();
+}
+
+/* 0x435B30 (thiscall, one argument: the object; ret 4; the result is al): the thunk of CMineRole::MarkRandomCell */
+uint8_t CC_THISCALL S4R_CMineRole_MarkRandomCell(game::roles::buildings::CMineRole *self, game::simulation::ObjectBase *obj)
+{
+    const uint8_t result = self->MarkRandomCell(obj) ? 1 : 0;
+    S4R_NO_TAIL_JUMP();
+    return result;
 }

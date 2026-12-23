@@ -489,7 +489,7 @@ uint8_t CTradingBuildingRole::AssignDonkeyToTrade(game::simulation::CBuilding *b
         return 1;
 
     game::simulation::ObjectBase *found = nullptr;
-    if (((uint8_t(CC_THISCALL *)(void *, game::simulation::CBuilding *))0x00440140)(this, building) != 0) {
+    if (CellHoldsDonkey(building)) {
         const uint32_t cellObjectId = S4R_ObjectTaskArm_CellObjectIdOf(this, building);
         if (cellObjectId == 0)
             return 0;
@@ -1497,6 +1497,50 @@ void CTradingBuildingRole::ClearWord17EIfEquals(uint32_t id)
 {
     if (word17E == id)
         word17E = 0;
+}
+
+/* 0x4419E0 (thiscall, one argument: the id; ret 4; not virtual). See the header. The eax left at the ret is not reproduced (void). */
+void CTradingBuildingRole::SetWord17EIfZero(uint32_t id)
+{
+    if (word17E != 0)
+        return;
+    word17E = static_cast<uint16_t>(id);
+    game::simulation::ObjectBase *const owner = TradingObjectAt(ownerId);
+    if (owner != nullptr && TradingKindOf(owner) == 8 && owner->HasFlag(game::simulation::ObjectFlags::Selected))
+        DrawIconLinks();
+}
+
+/* 0x441EA0 (thiscall, one argument: the index; ret 4; not virtual). See the header. The original's eax at the ret (the 16 of 0x441E90
+   on the early exit, else the address of table22C[index]) is not reproduced: the only caller (CInternationalTrader::ReleaseObject) ignores it. */
+void CTradingBuildingRole::UpdateShortfallForIndex(uint32_t index)
+{
+    const int32_t i = static_cast<int32_t>(index);
+    const int32_t sum = SumAmountsForIndex(i) + static_cast<int8_t>(table22C[i]);
+    /* 0x441E90 (thiscall, no arguments): mov eax, 0x10; ret. Called by address, as the original does (twice on the path) */
+    const int32_t limit = ((int32_t(CC_THISCALL *)(void *))0x00441E90)(this);
+    if (sum < limit) {
+        const int32_t diff = ((int32_t(CC_THISCALL *)(void *))0x00441E90)(this) - sum;
+        table201[i] = static_cast<uint8_t>(diff);
+        /* 0x442160 (thiscall, index and mask; ret 8): table1D6[index] |= mask, not rebuilt; the mask is 8 */
+        ((void(CC_THISCALL *)(void *, int32_t, int32_t))0x00442160)(this, i, 8);
+        table22C[i] = static_cast<uint8_t>(table22C[i] + diff);
+    }
+}
+
+/* 0x440140 (static; one stack argument: the building; ret 4; ecx unused; answers al; not virtual). See the header. The listing reads the
+   object's kind before its null test, so a nonzero cell word of a missing object faults, as in the original. */
+bool CTradingBuildingRole::CellHoldsDonkey(game::simulation::CBuilding *building)
+{
+    const uint32_t width = static_cast<uint32_t>(GAME_VAR(int32_t, 0x006829A8));
+    const uint32_t cell = static_cast<uint32_t>(building->point4C >> 16) * width
+                          + (static_cast<uint32_t>(building->point4C) & 0xFFFFu);
+    const uint16_t word = GAME_VAR(uint16_t *, 0x00681E08)[cell];
+    if (word == 0)
+        return false;
+    game::simulation::ObjectBase *const obj = game::simulation::CObjectList::Instance()[word];
+    if (TradingKindOf(obj) != 1)
+        return false;
+    return obj->type == 0x3C;
 }
 
 /* the byte +0xBD of a ship (the ship is a CTransportShip; the byte is read at each point the original reads it) */
@@ -3284,6 +3328,20 @@ CC_THISCALL void S4R_CTradingBuildingRole_ClearWord17EIfEquals(game::roles::buil
     S4R_NO_TAIL_JUMP();
 }
 
+/* 0x4419E0 (thiscall, one argument: the id; ret 4) */
+CC_THISCALL void S4R_CTradingBuildingRole_SetWord17EIfZero(game::roles::buildings::CTradingBuildingRole *self, uint32_t id)
+{
+    self->SetWord17EIfZero(id);
+    S4R_NO_TAIL_JUMP();
+}
+
+/* 0x441EA0 (thiscall, one argument: the index; ret 4) */
+CC_THISCALL void S4R_CTradingBuildingRole_UpdateShortfallForIndex(game::roles::buildings::CTradingBuildingRole *self, uint32_t index)
+{
+    self->UpdateShortfallForIndex(index);
+    S4R_NO_TAIL_JUMP();
+}
+
 /* 0x43E9C0 (thiscall, no arguments; ret 0) */
 CC_THISCALL void S4R_CTradingBuildingRole_RunOwnerRoleAction(game::roles::buildings::CTradingBuildingRole *self)
 {
@@ -3574,6 +3632,15 @@ CC_THISCALL uint8_t S4R_CTradingBuildingRole_BlockShipInState3(void *unusedEcx, 
 {
     (void)unusedEcx;
     const bool result = game::roles::buildings::CTradingBuildingRole::BlockShipInState3(building);
+    S4R_NO_TAIL_JUMP();   /* keeps the ret 4 of this function */
+    return result ? 1 : 0;
+}
+
+/* 0x440140 (static; ret 4; ecx unused) */
+CC_THISCALL uint8_t S4R_CTradingBuildingRole_CellHoldsDonkey(void *unusedEcx, game::simulation::CBuilding *building)
+{
+    (void)unusedEcx;
+    const bool result = game::roles::buildings::CTradingBuildingRole::CellHoldsDonkey(building);
     S4R_NO_TAIL_JUMP();   /* keeps the ret 4 of this function */
     return result ? 1 : 0;
 }
