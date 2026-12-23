@@ -2,7 +2,8 @@
    ISettlerRole vtable 0x5C9664 at +0x30; the five own slots of 0x5C9664 are 0x47B350, 0x45CD60, 0x45CFB0, 0x45CD90,
    0x45CF80). See CSoldierRole.cpp for the rebuilt functions and for what is still the original code.
    The base is ISelectableSettlerRole: the constructor 0x45B200 calls its constructor 0x452C70 first.
-   Also rebuilt: the dump (slot 1, 0x45B590), and the mixin's slot 3 (0x45CD90, SecondarySlot3).
+   Also rebuilt: the dump (slot 1, 0x45B590), the mixin's slot 3 (0x45CD90, SecondarySlot3), the destructor body (0x45B2D0),
+   the settler step (0x45B860, RoleStep) and the goal path (0x45BF10, StartGoalPath).
    The fields after the base have neutral names where their meaning is not known; the object size is
    not yet read from the factory call. */
 #ifndef S4R_CSOLDIERROLE_HPP
@@ -53,9 +54,23 @@ public:
     void Dump(msvc6::OStream &stream);
 
     /* 0x45B2B0 (thiscall, one argument: the flags; ret 4; returns this): virtual slot 2 of the primary vtable, the scalar deleting
-       destructor. Its body 0x45B2D0 (the soldier's destructor body: it frees the entity list at +0x58 and stores the vtables) is
-       still the original and is called by address; the object is freed only when bit 0 of the flags is set. */
+       destructor. Its body DestructorBody (0x45B2D0: it frees the entity list at +0x58 and stores the vtables) runs first; the
+       object is freed only when bit 0 of the flags is set. */
     CSoldierRole *ScalarDeleting(unsigned flags);
+
+    /* 0x45B2D0 (thiscall, no arguments; ret 0; no result): the destructor body. Stores the primary vtable and the secondary one,
+       clears field50, unlinks and frees every node of the queue (the size goes down by one for each), frees the sentinel, clears
+       the sentinel and the size, then ISelectableSettlerRole::ResetBaseVtable. Called by ScalarDeleting, and by address by the
+       derived destructors (CSaboteurRole, CShamanRole, CSquadLeaderRole, CHJBRole). The eax it leaves is not read by any caller. */
+    void DestructorBody();
+
+    /* 0x45B860 (thiscall, one argument: the settler; ret 4; returns eax): the settler's step by its flags. Its eax at the ret is the
+       settler's logic update slot (+0x30) as the last callee stored it. Slot 7 returns it (see the .cpp). */
+    uint32_t RoleStep(game::simulation::ObjectBase *settler);
+
+    /* 0x45BF10 (thiscall, four arguments: the settler, x, y, mode; ret 0x10; returns al): rebuilds the settler's goal records in the
+       role's queue (the records and the steps are in the .cpp). Returns true when the step is started. */
+    bool StartGoalPath(game::simulation::ObjectBase *settler, uint32_t x, uint32_t y, uint32_t mode);
 
     /* 0x45CF80 (thiscall on the mixin, one argument: the settler; ret 4): slot 4 of the secondary vtable 0x5C9664 (this is the
        mixin at +0x30, so the primary object is this - 0x30). Calls the settler's RegisterForLogicUpdate(1) (0x470C70, hooked),
@@ -132,5 +147,8 @@ void CC_THISCALL S4R_CSoldierRole_Dump(game::roles::settlers::CSoldierRole *self
 void CC_THISCALL S4R_CSoldierRole_ConvertEventIntoGoal(game::roles::settlers::CSoldierRole *self, game::simulation::ObjectBase *settler,
                                                        game::roles::RoleEvent *event); /* 0x45C600 (slot 14) */
 uint32_t CC_THISCALL S4R_CSoldierRole_Slot7(game::roles::settlers::CSoldierRole *self, game::simulation::ObjectBase *settler); /* 0x45B8C0 (slot 7) */
+void CC_THISCALL S4R_CSoldierRole_DestructorBody(game::roles::settlers::CSoldierRole *self); /* 0x45B2D0 (ret 0) */
+uint32_t CC_THISCALL S4R_CSoldierRole_RoleStep(game::roles::settlers::CSoldierRole *self, game::simulation::ObjectBase *settler); /* 0x45B860 (ret 4) */
+bool CC_THISCALL S4R_CSoldierRole_StartGoalPath(game::roles::settlers::CSoldierRole *self, game::simulation::ObjectBase *settler, uint32_t x, uint32_t y, uint32_t mode); /* 0x45BF10 (ret 0x10) */
 
 #endif

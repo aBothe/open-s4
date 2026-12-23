@@ -73,6 +73,13 @@ public:
         return *reinterpret_cast<uint16_t *const *>(0x00681E08);
     }
 
+    /* a word per cell at the pointer 0x68299C: the catapult path classes pass a cell whose word minus one is below 0xBFFF, and
+       CHJBRole::FindKeyCell prefers a cell with a nonzero word. The name is a guess. */
+    uint16_t *PassWords() const
+    {
+        return *reinterpret_cast<uint16_t *const *>(0x0068299C);
+    }
+
     /* the cell flags: a pointer at 0x681CF0 to one byte per cell (the cell index is y * Size() + x; bit 0 blocked, bit 2 and
        bit 4 are used by the AI and the animals; the readers name the bits) */
     uint8_t *CellFlags() const

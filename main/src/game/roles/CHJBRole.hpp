@@ -72,6 +72,11 @@ public:
        the member is static. The position for SetPosAndRegister (a packed cell, or the settler's position). The steps are in the .cpp. */
     static int32_t ChoosePosition(game::simulation::ObjectBase *settler);
 
+    /* 0x44EAC0 (stdcall, three stack arguments: x, y, key; ret 0xC; returns the packed cell (y << 16) + x, or -1). ecx is not read,
+       so the member is static. The only caller is ChoosePosition. The ring search (the steps are in the .cpp) finds the first cell
+       of the key around (x, y). */
+    static int32_t FindKeyCell(int32_t x, int32_t y, uint32_t key);
+
     /* 0x44EBD0 (thiscall, three stack arguments: the settler, fx, fy; ret 0xC; returns eax). The object is not used, so the member
        is static. Sends 0x2A to the logic's sender, runs the spiral search 0x51E280 and sends 0x38 with the found position. The
        steps are in the .cpp. */
@@ -97,5 +102,6 @@ CHJBRole *CC_THISCALL S4R_CHJBRole_ScalarDeleting(CHJBRole *self, unsigned flags
 void CC_THISCALL S4R_CHJBRole_DestructorBody(CHJBRole *self); /* 0x44E4D0 */
 int32_t CC_THISCALL S4R_CHJBRole_ChoosePosition(CHJBRole *self, game::simulation::ObjectBase *settler); /* 0x44E940 */
 uint32_t CC_THISCALL S4R_CHJBRole_SendAndSearch(CHJBRole *self, game::simulation::ObjectBase *settler, int32_t fx, int32_t fy); /* 0x44EBD0 */
+int32_t CC_STDCALL S4R_CHJBRole_FindKeyCell(int32_t x, int32_t y, uint32_t key); /* 0x44EAC0, ret 0xC */
 
 #endif

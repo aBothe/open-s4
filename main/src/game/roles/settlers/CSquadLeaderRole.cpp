@@ -12,6 +12,7 @@
    0x45D250 (Dump, slot 1).
    Not rebuilt yet (original code): the constructor body 0x45D1A0 (exception frame and a stream read), 0x45D530 (called by address),
    and the other secondary slots. The other slots are the soldier's functions (CSoldierRole.cpp). */
+#include "game/roles/settlers/CSoldierRole.hpp"
 #include "s4.h"
 #include "game/roles/settlers/CShamanRole.hpp"
 #include "game/EntityConstants.hpp"
@@ -269,12 +270,12 @@ game::roles::settlers::CSquadLeaderRole *game::roles::settlers::CSquadLeaderRole
 }
 
 /* 0x44E530 (thiscall, no arguments; ret 0): the stores of the squad leader's destructor (0x5C7730 at +0, 0x5C7718 at +0x30), then
-   the soldier's destructor body 0x45B2D0, called by address (the original's tail jump). */
+   the soldier's destructor body 0x45B2D0, called directly (the original's tail jump). */
 void game::roles::settlers::CSquadLeaderRole::DestructorBody()
 {
     *reinterpret_cast<void **>(this) = reinterpret_cast<void *>(0x005C7730);
     mixin.vtable = (void *)0x005C7718;
-    ((void (CC_THISCALL *)(void *))0x0045B2D0)(this);
+    CSoldierRole::DestructorBody();
 }
 
 CC_THISCALL game::roles::settlers::CSquadLeaderRole *S4R_CSquadLeaderRole_ScalarDeleting(game::roles::settlers::CSquadLeaderRole *self, unsigned flags)

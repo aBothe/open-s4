@@ -8,6 +8,7 @@
 #include "game/roles/piles/PileConstants.hpp"
 #include "game/roles/IPileRole.hpp"
 #include "game/objects/CPile.hpp"
+#include "game/ecosector/CEcoSector.hpp"
 #include "game/objects/ObjectBase.hpp"
 #include "msvc6_stream.h"
 #include "game/roles/RoleConstants.hpp"
@@ -20,7 +21,6 @@
 #define PRODUCTION_VERSION     1                                          /* the version value of the save text (and of the stream constructor) */
 
 /* original functions still called (their stack cleanup as in the disassembly) */
-#define ORIG_PRODUCE_TARGET    ((void (CC_THISCALL *)(void *, void *))0x0049D980)         /* the target object's produce (thiscall; ret 4) */
 
 namespace game {
 namespace roles {
@@ -76,8 +76,8 @@ void CProductionPileRole::ProduceStep(game::simulation::CPile *pile)
     if (spare >= 2) {
         unsigned cell = S4R_ObjectBase_CellIndex(reinterpret_cast<game::simulation::ObjectBase *>(pile));
         unsigned id = game::map::Landscape::Get().TileIds()[cell];
-        void *target = PileTargetOf(PileTargetIndex(id));
-        ORIG_PRODUCE_TARGET(target, pile);
+        game::ecosector::CEcoSector *target = static_cast<game::ecosector::CEcoSector *>(PileTargetOf(PileTargetIndex(id)));
+        target->ProducePile(pile);
     }
     pile->RegisterForLogicUpdate(0x1F);
 }

@@ -355,7 +355,7 @@ void CC_THISCALL S4R_CTiling_Init(game::map::CTiling *self, int32_t width, void 
 void game::map::CTiling::Tick()
 {
     if (GAME_VAR(uint32_t, kIsActive) != 0)
-        ((void(CC_CDECL *)(int))0x0051EE50)(0x10);
+        CompactWordPool(0x10);
     game::map::CFogging *const fog = game::map::CFogging::Current();
     typedef void(CC_THISCALL * Fn)(game::map::CFogging *);
     reinterpret_cast<Fn>(VFUNC(fog, 5))(fog);
@@ -365,6 +365,97 @@ void CC_THISCALL S4R_CTiling_Tick(game::map::CTiling *self)
 {
     (void)self;
     game::map::CTiling::Tick();
+}
+
+namespace {
+
+/* the high byte of the pool word at index (the byte at 0x873E05 + 2 * index of the original; the index may be negative) */
+uint8_t PoolHigh(int32_t index)
+{
+    return reinterpret_cast<const uint8_t *>(game::map::TileRecord::WordPool())[2 * index + 1];
+}
+
+} /* namespace */
+
+/* 0x51EE50 (cdecl, one stack argument: the budget; plain ret; eax is not read by any caller, so it is void). See the header.
+   Two passes over the word pool. Pass 1 (the original's loop at 0x51EE67): trims the top mark while the word below it is free
+   (high byte 0xFF), advances the first-free mark while the high byte is below 0xFE, then finds the record start E (high byte 0xFD)
+   scanning down from top - 2. When the free words from the first-free mark F, up to F + (top - E), are all 0xFF, the record at E is
+   moved to F (CopyWordBlock(F, E), which returns the length in eax); both marks move by that length (the top mark down, the first-free
+   mark up) and the counter drops by one. The loop goes on while the counter was not negative before the drop. Pass 2 (0x51EF81):
+   the same trims and advance, but the source is the first word from F that is not 0xFF (no bound), and the top mark is not moved.
+   Its counter is the first pass's counter, and it runs counter + 1 times, stopping early at the same tests. Each early return of
+   the original (the jle/jge exits) leaves the marks as they were stored. The original has no EH frame. */
+void game::map::CTiling::CompactWordPool(int32_t budget)
+{
+    if (budget < 0)
+        return;
+    int32_t counter = budget - 1;
+    for (;;) {
+        int32_t top = GAME_VAR(int32_t, kWordPoolTop);
+        while (PoolHigh(top - 2) == 0xFF)
+            top -= 2;
+        GAME_VAR(int32_t, kWordPoolTop) = top;
+        if (top <= 2)
+            return;
+        int32_t first = GAME_VAR(int32_t, kWordPoolFirstFree);
+        while (PoolHigh(first) < 0xFE)
+            first += 2;
+        GAME_VAR(int32_t, kWordPoolFirstFree) = first;
+        if (first >= top)
+            return;
+        int32_t record = top - 2;
+        while (PoolHigh(record) != 0xFD)
+            record -= 2;
+        const int32_t limit = first - record + top;
+        int32_t scan = first;
+        while (scan < limit && PoolHigh(scan) == 0xFF)
+            scan += 2;
+        if (scan < limit)
+            break; /* the free run at F is too short: pass 2 */
+        const int32_t moved = static_cast<int32_t>(
+            game::map::TileRecord::CopyWordBlock(static_cast<uint32_t>(first), static_cast<uint32_t>(record)));
+        GAME_VAR(int32_t, kWordPoolFirstFree) = GAME_VAR(int32_t, kWordPoolFirstFree) + moved;
+        GAME_VAR(int32_t, kWordPoolTop) = GAME_VAR(int32_t, kWordPoolTop) - moved;
+        const int32_t current = counter;
+        counter = current - 1;
+        if (current < 0)
+            return;
+    }
+
+    /* pass 2: the original enters it with the counter (0x51EF72/0x51EF76); a negative counter exits at once */
+    if (counter < 0)
+        return;
+    int32_t remaining = counter - 1;
+    for (;;) {
+        int32_t top = GAME_VAR(int32_t, kWordPoolTop);
+        while (PoolHigh(top - 2) == 0xFF)
+            top -= 2;
+        GAME_VAR(int32_t, kWordPoolTop) = top;
+        if (top <= 2)
+            return;
+        int32_t first = GAME_VAR(int32_t, kWordPoolFirstFree);
+        while (PoolHigh(first) < 0xFE)
+            first += 2;
+        GAME_VAR(int32_t, kWordPoolFirstFree) = first;
+        if (first >= top)
+            return;
+        int32_t used = first;
+        while (PoolHigh(used) == 0xFF)
+            used += 2;
+        const uint32_t moved = game::map::TileRecord::CopyWordBlock(static_cast<uint32_t>(first), static_cast<uint32_t>(used));
+        GAME_VAR(int32_t, kWordPoolFirstFree) = GAME_VAR(int32_t, kWordPoolFirstFree) + static_cast<int32_t>(moved);
+        const int32_t current = remaining;
+        remaining = current - 1;
+        if (current < 0)
+            return;
+    }
+}
+
+void CC_CDECL S4R_CTiling_CompactWordPool(int32_t budget)
+{
+    game::map::CTiling::CompactWordPool(budget);
+    S4R_NO_TAIL_JUMP();
 }
 
 /* 0x51F4F0 (cdecl, no arguments, ret 0): when the word at 0x9A4130 is set, clears it and the four words 0x9A4134..0x9A4140 */
@@ -1682,7 +1773,9 @@ void CC_CDECL S4R_CTiling_PendingEcoSectorForOwner(uint32_t owner)
  * (pending, entry). eax is the argument at first and the surviving eco sector of the last merge afterwards, so later entries are
  * compared with the survivor. A negative count is returned as the eax value.
  * The eax left at the ret is returned here. The rebuilt PendingEcoSectorForOwner is void and drops it, while the original passes it on
- * (0x5223B0 returns straight after the call, and 0x522A40 returns it to its own callers, which the port has not checked for eax reads). No EH frame. */
+ * (0x5223B0 returns straight after the call, and 0x522A40 returns it to its callers). Those callers were checked: the calls at
+ * 0x522932 and 0x522988 overwrite eax, and 0x522A2D passes it out of the virtual 0x5229C0, whose early exits leave a map index in
+ * eax, so no caller of that slot can depend on the value. No EH frame. */
 uint32_t game::map::CTiling::MergeOwnerEcoSectors(uint32_t owner, uint32_t ecoSector)
 {
     const uint32_t pending = GAME_VAR(uint32_t, kPendingRecord);

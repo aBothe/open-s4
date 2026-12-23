@@ -14,6 +14,7 @@
    0x45CD60 and 0x45CFB0 as CSoldierRole::SecondarySlot1 and SecondarySlot2),
    the state functions (0x45B710, 0x45BE40, 0x45C550, 0x45C1E0, 0x45D010, 0x45D050,
    0x45D060) and the walk / save functions of slots 6 to 38. */
+#include "game/roles/settlers/CSoldierRole.hpp"
 #include "s4.h"
 #include "game/roles/settlers/CSaboteurRole.hpp"
 #include "game/objects/ObjectBase.hpp"
@@ -33,7 +34,6 @@
 #define SABOTEUR_WALK_TYPE    0                           /* the walk type passed to CWalking::Create (the first argument) */
 
 /* the destructor body that the saboteur's destructor tail-jumps to (ret 0, thiscall) */
-#define ORIG_45B2D0  ((void (CC_THISCALL *)(void *))0x0045B2D0)
 /* the random interval of the settler (stdcall, one argument; ret 4; returns eax; not rebuilt, as in CThiefRole) */
 #define ORIG_452FF0(s)  ((uint32_t (CC_STDCALL *)(void *))0x00452FF0)(s)
 /* the primary object's settler step (thiscall on the primary object, one argument: the settler; ret 4; not rebuilt) */
@@ -180,7 +180,7 @@ void CSaboteurRole::ResetVtable()
 {
     *reinterpret_cast<uint32_t *>(this) = SABOTEUR_VTABLE;
     mixin.vtable = reinterpret_cast<void *>(SABOTEUR_OWN_VTABLE);
-    ORIG_45B2D0(this);
+    CSoldierRole::DestructorBody();
     S4R_NO_TAIL_JUMP();
 }
 

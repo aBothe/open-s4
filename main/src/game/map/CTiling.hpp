@@ -103,6 +103,10 @@ public:
     /* 0x869D48 (0x400 dwords, one bit per record index): the visit marks of FloodEcoSectorCells. The callers clear them (0x521BA0 does, with
        rep stosd of 0x400 dwords). */
     static constexpr uintptr_t kVisitBits = 0x00869D48;
+    /* 0x869D38 (dword, signed): the first-free mark of the word pool 0x873E04 (TileLinks::FirstFreeMark). CompactWordPool moves it. */
+    static constexpr uintptr_t kWordPoolFirstFree = 0x00869D38;
+    /* 0x86BDFC (dword, signed): the top mark of the word pool 0x873E04 (TileLinks::TopMark). CompactWordPool moves it. */
+    static constexpr uintptr_t kWordPoolTop = 0x0086BDFC;
     /* 0x9040A0 (dwords, by slot): the index into kDeltaTable for each slot. */
     static constexpr uintptr_t kDeltaIndexOfSlot = 0x009040A0;
     /* 0x5F7FC8 (dwords, by index): the position deltas that AdjustCurrentRecordPos adds to a record's position. */
@@ -332,8 +336,17 @@ public:
     /* 0x51F4F0 (cdecl, no arguments; ret 0): when the word at 0x9A4130 is set, clears it and the four words 0x9A4134..0x9A4140 */
     static void ClearGlobalWords();
 
+    /* 0x51EE50 (cdecl, one stack argument: the budget; plain ret; eax is not read by any caller). Compacts the word pool 0x873E04:
+       the last link record below the top mark (its marker 0xFD at +1) moves down to the first-free run when that run holds its
+       words, else the next used block after the first-free mark moves down to it. Both passes lower or raise the marks at
+       0x869D38 and 0x86BDFC as the original stores them. The budget is a counter: the first pass runs for budget, budget - 1, ...
+       (a move each time); when it stops for a block that does not fit, the second pass runs counter + 1 times with the counter it
+       left. A negative budget does nothing. The original has no EH frame; the callers are the allocator 0x51F030 (budget 0x10 and
+       0x7FFFFFFF in 0x51F067, the second one is read as counter, not a limit on words) and Tick (budget 0x10). */
+    static void CompactWordPool(int32_t budget);
+
     /* 0x5226A0 (thiscall, no arguments; ret 0; vtable slot 2): the body behind Update. When the flag at 0x9A40F8 is set it calls
-       0x51EE50 (cdecl, the argument 0x10), then tail-jumps to slot 5 of the fog object (CFogging::Current). */
+       CompactWordPool (0x51EE50, cdecl, the argument 0x10), then tail-jumps to slot 5 of the fog object (CFogging::Current). */
     static void Tick();
 
     /* 0x522660 (thiscall, no arguments; ret 0; vtable slot 1): when the flag at 0x9A40F8 is set, clears it, calls slot 3 of the
@@ -628,5 +641,6 @@ void CC_CDECL S4R_CTiling_PendingEcoSectorForOwner(uint32_t owner);             
 uint32_t CC_CDECL S4R_CTiling_SetPendingRecord(uint32_t flags, uint32_t index, uint32_t flag);       /* 0x521A30 (cdecl, ret 0; eax = flags) */
 uint32_t CC_CDECL S4R_CTiling_MergeOwnerEcoSectors(uint32_t owner, uint32_t ecoSector);              /* 0x521FB0 (cdecl, ret 0; eax result) */
 uint32_t CC_CDECL S4R_CTiling_FloodEcoSectorCells(uint32_t seed);                                    /* 0x521330 (cdecl, ret 0; eax result) */
+void CC_CDECL S4R_CTiling_CompactWordPool(int32_t budget);                                          /* 0x51EE50 (cdecl, ret 0) */
 
 #endif

@@ -9,6 +9,7 @@
 #include "game/roles/piles/PileConstants.hpp"
 #include "game/simulation/CObjectList.hpp"
 #include "game/objects/CPile.hpp"
+#include "game/objects/CBuilding.hpp"
 #include "game/objects/ObjectBase.hpp"
 #include "game/tasks/TaskEntryList.hpp"
 #include "game/map/CellObjectList.hpp"
@@ -18,8 +19,6 @@ using game::simulation::CObjectList;
 /* the game's values and original functions still called (their stack cleanup as in the disassembly) */
 #define BUILDINGSITE_TYPE_ID GAME_VAR(int, 0x00627700)   /* the role's type id (slot 0) */
 #define PILEROLE_DELETE_FLAG 0x01                        /* bit 0 of the scalar deleting destructor: free the block */
-
-#define ORIG_420300(p, a)     ((void (CC_THISCALL *)(void *, unsigned))0x00420300)(p, a)    /* ret 4 */
 
 /* the pile's virtual slot 15 is ObjectBase::ReturnZero15 (0x40D6F0, ret 0) */
 #define PILE_VT_RETURNZERO15(p) ((unsigned (CC_THISCALL *)(void *))VFUNC(p, 15))(p)
@@ -42,7 +41,7 @@ void CBuildingSitePileRole::Slot2(game::simulation::CPile *pile, void *unused)
     (void)unused;
     void *entry = CObjectList::Instance()[pile->word52];
     unsigned value = PILE_VT_RETURNZERO15(pile);
-    ORIG_420300(entry, value);
+    static_cast<game::simulation::CBuilding *>(entry)->ReleaseToRole(value);
 }
 
 /* 0x419740 (thiscall, one argument: the pile; ret 4): the interface attach, then the pile's role type and flag */

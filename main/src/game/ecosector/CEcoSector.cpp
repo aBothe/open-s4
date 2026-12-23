@@ -11,6 +11,7 @@
 #include "game/objects/CMapObject.hpp"
 #include "game/objects/MovingEntity.hpp"
 #include "game/simulation/CObjectList.hpp"
+#include "game/objects/CPile.hpp"
 
 using game::simulation::ObjectFlags;
 
@@ -330,4 +331,26 @@ int32_t CC_THISCALL S4R_EcoVector_Count48(const game::ecosector::EcoVector *self
 void CC_THISCALL S4R_CEcoSector_StepEachSlot(game::ecosector::CEcoSector *self)
 {
     self->StepEachSlot();
+}
+
+/* 0x49D980 (thiscall, one argument: the pile; ret 4). The original's eax is not kept: no caller reads it. The two callees are
+   not rebuilt and are called by address with their stack cleanup: 0x49B360 (ret 4, thiscall) and 0x49B780 (ret 8, thiscall, its
+   own EH frame stays in the original). */
+#define ORIG_49B360_FIND_FOR_PILE(s, p) ((uint32_t (CC_THISCALL *)(void *, void *))0x0049B360)(s, p)
+#define ORIG_49B780_PRODUCE(s, id, v)   ((void (CC_THISCALL *)(void *, uint32_t, uint32_t))0x0049B780)(s, id, v)
+
+void game::ecosector::CEcoSector::ProducePile(game::simulation::CPile *pile)
+{
+    if (pile == nullptr)
+        return;
+    const uint32_t found = ORIG_49B360_FIND_FOR_PILE(this, pile);
+    if (found == 0)
+        return;
+    ORIG_49B780_PRODUCE(this, static_cast<uint32_t>(pile->id), found);
+}
+
+void CC_THISCALL S4R_CEcoSector_ProducePile49D980(game::ecosector::CEcoSector *self, game::simulation::CPile *pile)
+{
+    self->ProducePile(pile);
+    S4R_NO_TAIL_JUMP();
 }

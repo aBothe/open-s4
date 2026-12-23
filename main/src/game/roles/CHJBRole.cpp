@@ -3,6 +3,7 @@
  * @brief CHJBRole (slot 39, 0x44E4A0)
  */
 
+#include "game/roles/settlers/CSoldierRole.hpp"
 #include "s4.h"
 #include "game/roles/settlers/CSquadLeaderRole.hpp"
 #include "game/EntityConstants.hpp"
@@ -153,7 +154,7 @@ uint32_t CHJBRole::Slot7(game::simulation::ObjectBase *settler)
     }
 
     if ((game::simulation::Bits(settler->flags) & 0x00C00000u) != 0) {
-        ((void (CC_THISCALL *)(void *, game::simulation::ObjectBase *))0x0045B860)(this, settler);
+        reinterpret_cast<game::roles::settlers::CSoldierRole *>(this)->RoleStep(settler);
     } else {
         const uint32_t first = *reinterpret_cast<uint32_t *>(GAME_VAR(void *, 0x00A326C0));
         ((void (CC_THISCALL *)(void *, game::simulation::ObjectBase *, uint32_t, int32_t))0x0047B780)(sub, settler, first, 0x10);
@@ -203,7 +204,7 @@ int32_t CHJBRole::ChoosePosition(game::simulation::ObjectBase *settler)
         if ((r & 0x200u) != 0)
             dy = -dy;
 
-        const int32_t res = ((int32_t (CC_STDCALL *)(int32_t, int32_t, uint32_t))0x0044EAC0)(x + dx, y + dy, id);
+        const int32_t res = FindKeyCell(x + dx, y + dy, id);
         if (res > 0) {
             const int32_t candX = res & 0xFFFF;
             const int32_t candY = res >> 16;
@@ -228,6 +229,55 @@ int32_t CHJBRole::ChoosePosition(game::simulation::ObjectBase *settler)
     if (bestX > 0)
         return static_cast<int32_t>((static_cast<uint32_t>(bestY) << 16) + static_cast<uint32_t>(bestX));
     return static_cast<int32_t>(pos);
+}
+
+/* 0x44EAC0 (stdcall, three stack arguments: x, y, key; ret 0xC; returns the packed cell (y << 16) + x, or -1). ecx is not read.
+   The steps, as the listing:
+   - key <= 0 (signed) gives -1.
+   - The ring at 0x66E6ED (four bytes an entry: dx at 4i - 1, dy at 4i) runs for i = 0 .. count, both ends included; count is the
+     word at 0x66E5FA.
+   - The cell (x + dx, y + dy) must be inside the map (unsigned compares). Its tile word (the grid 0x681DFC) selects the 20-byte record
+     at 0x9040FC, and the low word of the record must equal the key. The cell's word in the grid 0x681E08 must be 0.
+   - A cell whose word in the grid 0x68299C is above 0 is the result at once. Otherwise the first such cell is kept as a fallback
+     (while bestX is still below 0).
+   - Nothing found: -1. */
+int32_t CHJBRole::FindKeyCell(int32_t x, int32_t y, uint32_t key)
+{
+    if (static_cast<int32_t>(key) <= 0)
+        return -1;
+
+    const int32_t width = game::map::Landscape::Get().Size();
+    const int32_t count = static_cast<int32_t>(*reinterpret_cast<const uint16_t *>(uintptr_t(0x0066E5FAu)));
+    const int8_t *ring = reinterpret_cast<const int8_t *>(0x0066E6EDu);
+    int32_t bestX = -1;
+    int32_t bestY = -1;
+    int32_t i = 0;
+    while (i <= count) {
+        const int32_t cx = x + ring[4 * i - 1];
+        const int32_t cy = y + ring[4 * i];
+        ++i;
+        if (static_cast<uint32_t>(cx) >= static_cast<uint32_t>(width) || static_cast<uint32_t>(cy) >= static_cast<uint32_t>(width))
+            continue;
+        const int32_t cell = width * cy + cx;
+        const uint16_t tile = game::map::Landscape::Get().TileIds()[cell];
+        const uint32_t recordKey = reinterpret_cast<const uint32_t *>(0x009040FCu)[5u * tile] & 0xFFFFu;
+        if (recordKey != key)
+            continue;
+        if (game::map::Landscape::Get().CellWords()[cell] != 0)
+            continue;
+        if (game::map::Landscape::Get().PassWords()[cell] > 0) {
+            bestX = cx;
+            bestY = cy;
+            break;
+        }
+        if (bestX < 0) {
+            bestX = cx;
+            bestY = cy;
+        }
+    }
+    if (bestX < 0)
+        return -1;
+    return static_cast<int32_t>((static_cast<uint32_t>(bestY) << 16) + static_cast<uint32_t>(bestX));
 }
 
 /* 0x44EBD0 (thiscall, three stack arguments: the settler, fx, fy; ret 0xC; returns eax). The object (ecx) is not used, so the
@@ -374,6 +424,13 @@ uint32_t CC_THISCALL S4R_CHJBRole_SendAndSearch(CHJBRole *self, game::simulation
     return result;
 }
 
+int32_t CC_STDCALL S4R_CHJBRole_FindKeyCell(int32_t x, int32_t y, uint32_t key)
+{
+    const int32_t result = CHJBRole::FindKeyCell(x, y, key);
+    S4R_NO_TAIL_JUMP();
+    return result;
+}
+
 /* 0x44E4B0 (thiscall, one argument: the flags; ret 4; returns this): virtual slot 2 of the vtable 0x5C768C (at +0), the scalar
    deleting destructor. The object is freed only with bit 0 of the flags. */
 CHJBRole *CHJBRole::ScalarDeleting(unsigned flags)
@@ -385,12 +442,12 @@ CHJBRole *CHJBRole::ScalarDeleting(unsigned flags)
 }
 
 /* 0x44E4D0 (thiscall, no arguments; ret 0): the stores of the original (0x5C7730 at +0, 0x5C7718 at +0x30), then the jump to the
-   soldier's destructor body 0x45B2D0, here a call by address (the original's tail jump). */
+   soldier's destructor body 0x45B2D0, here a direct call (the original's tail jump). */
 void CHJBRole::DestructorBody()
 {
     vtable = 0x005C7730;
     *reinterpret_cast<uintptr_t *>(reinterpret_cast<uint8_t *>(this) + 0x30) = 0x005C7718;
-    ((void (CC_THISCALL *)(void *))0x0045B2D0)(this);
+    reinterpret_cast<game::roles::settlers::CSoldierRole *>(this)->DestructorBody();
 }
 
 CHJBRole *CC_THISCALL S4R_CHJBRole_ScalarDeleting(CHJBRole *self, unsigned flags)

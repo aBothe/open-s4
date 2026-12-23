@@ -64,9 +64,15 @@ public:
 
     /* 0x44CE40 (virtual slot 7; thiscall, one argument: the settler; ret 4): the work step (the name is from its use). State 6:
        the settler's step byte (+0x45) is cleared and the base step (slot 4) runs. States 13 and 31: the release step (slot 9).
-       State 16: when the target is set, 0x44D940 runs, the target's cell mark is cleared and the target is reset; then the release
-       step. Other states: nothing. */
+       State 16: when the target is set, ReportDeposits runs, the target's cell mark is cleared and the target is reset; then the
+       release step. Other states: nothing. */
     void WorkStep(game::simulation::ObjectBase *settler);
+
+    /* 0x44D940 (thiscall, one argument: the settler; ret 4; eax is not read by its only caller, WorkStep): the geologist's report of
+       the deposits around the settler. The cell above the settler selects a base code (0xC2, 0xC5, 0xC8, 0xCB or 0xCE) and a level;
+       0x40E8D0 marks that cell on the deco manager; a ring search counts the deco objects of the base code's kind around the settler,
+       and the messages 0x77F to 0x783 (4 or fewer) or 0x78F to 0x793 (5 or more) are shown. The steps are in the .cpp. */
+    void ReportDeposits(game::simulation::ObjectBase *settler);
 
     /* 0x44CF40 (virtual slot 10; thiscall, one argument: the settler; ret 4): the logic step. A walk check (0x452F40) first; then the
        settler's cursor is set from its task record (0x459020) and the state switch runs: states 7 and 10 walk to the target (the
@@ -171,5 +177,6 @@ void CC_THISCALL S4R_CGeologistRole_HandleEvent(game::roles::settlers::CGeologis
 bool CC_STDCALL S4R_CGeologistRole_CellTest(int x, int y, int a, uint8_t b);
 bool CC_THISCALL S4R_CGeologistRole_SearchTarget(game::roles::settlers::CGeologistRole *self, game::simulation::ObjectBase *settler);
 void CC_THISCALL S4R_CGeologistRole_DestroyBody(game::roles::settlers::CGeologistRole *self);
+void CC_THISCALL S4R_CGeologistRole_ReportDeposits(game::roles::settlers::CGeologistRole *self, game::simulation::ObjectBase *settler); /* 0x44D940, ret 4 */
 
 #endif

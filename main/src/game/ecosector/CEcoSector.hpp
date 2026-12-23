@@ -16,6 +16,10 @@
    members the rebuilt code uses are named. Settlers that belong to a sector hang in a doubly linked
    list per slot (slotHead[n] = first id), linked through the objects' +0x28 (previous id) and +0x2A (next id);
    the object's +0xC is its slot and bit 0x40 of its +0x14 marks it as listed. */
+namespace game::simulation {
+class CPile;
+}
+
 namespace game::ecosector {
 class CEcoSector {
 public:
@@ -67,6 +71,12 @@ public:
        the words at +0x20, +0x22, +0x26, +0x28, +0x2A, +0x2D0 and +0x2EA first; when words26 - words22 - word20 is positive it calls
        KeyValueStep(3, a) and then KeyValueStep(2, b), with a and b the clamped deficits of words2A and words28 (see the .cpp). */
     void StepEachSlot();
+
+    /* 0x49D980 (thiscall, one argument: the pile; ret 4): does nothing for a null pile. Otherwise 0x49B360 (thiscall, one argument:
+       the pile, not rebuilt) gives a value; when it is nonzero, 0x49B780 (thiscall, two arguments: the pile's word +8, that value;
+       ret 8; not rebuilt) runs. The name is a guess from the callers' comments ("the sector object's produce"). The eax left by the
+       original is not read by any caller (each caller calls 0x470C70 after it or the result is dropped). */
+    void ProducePile(game::simulation::CPile *pile);
 
     /* the byte writes of CEcoSector_ByteWrites.cpp (the clamp AddClampedByte is shared by the first three) */
     /* 0x49DBB0 (thiscall, two stack arguments: the key and the amount; ret 8): the key's slot comes from the table at 0x627FF8
@@ -182,5 +192,6 @@ void CC_THISCALL S4R_CEcoSector_AddAmountByKey398(game::ecosector::CEcoSector *s
 void CC_THISCALL S4R_CEcoSector_AddAmountByKey374(game::ecosector::CEcoSector *self, uint32_t key, int32_t amount); /* 0x49DD80 */
 void CC_THISCALL S4R_CEcoSector_SetByte384(game::ecosector::CEcoSector *self, uint8_t flag); /* 0x49DCF0 */
 void CC_THISCALL S4R_CEcoSector_StoreDwordV3A8(game::ecosector::CEcoSector *self, uint32_t value); /* 0x49DD10 */
+void CC_THISCALL S4R_CEcoSector_ProducePile49D980(game::ecosector::CEcoSector *self, game::simulation::CPile *pile); /* 0x49D980 (ret 4) */
 
 #endif

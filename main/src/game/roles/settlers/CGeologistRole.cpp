@@ -10,9 +10,9 @@
    0x44CE10 (CreateWalk), 0x452D90, 0x452DA0, 0x452DB0, 0x452DD0 (the flag word), 0x44CA90 (Load, the stream constructor).
    Rebuilt also: slot 3 ResetQueue (0x44CD50), slot 9 ReleaseStep (0x44D1B0), the destructor body DestroyBody (0x44C980),
    the cell test CellTest (0x44D7C0) and the target search SearchTarget (0x44D550).
-   Not rebuilt yet (original code, see the header): the save 0x44CBD0 (rebuilt elsewhere), the release 0x44D940 (called by address
-   from WorkStep, state 16), slot 7 (0x44CE40, a jump table of states), slot 10 (0x44CF40, a jump table of states),
-   slot 14 (0x44D200), slot 17 (0x452DF0). */
+   Also rebuilt: the deposit report ReportDeposits (0x44D940), called by WorkStep (state 16).
+   Not rebuilt yet (original code, see the header): the save 0x44CBD0 (rebuilt elsewhere), slot 17 (0x452DF0). */
+#include "game/CPlayerManager.hpp"
 #include "s4.h"
 #include "game/EntityConstants.hpp"
 #include "game/roles/settlers/CGeologistRole.hpp"
@@ -20,6 +20,9 @@
 #include "game/movement/CWalking.hpp"
 #include "game/roles/ISettlerRole.hpp"
 #include "game/simulation/CObjectList.hpp"
+#include "game/simulation/CLogic.hpp"
+#include "game/objects/ObjectKind.hpp"
+#include "game/CTextMsgHandler.hpp"
 #include "game/objects/MovingEntity.hpp"
 #include "game/tasks/EntityTaskList.hpp"
 #include "game/map/Landscape.hpp"
@@ -372,7 +375,7 @@ void CGeologistRole::WorkStep(game::simulation::ObjectBase *settler)
         return;
     case 16:
         if (static_cast<int>(targetPos) != 0) {
-            ((void (CC_THISCALL *)(void *, game::simulation::ObjectBase *))0x0044D940)(this, settler);
+            ReportDeposits(settler);
             ClearTargetMark(static_cast<int>(targetPos));
             targetPos = 0;
         }
@@ -381,6 +384,115 @@ void CGeologistRole::WorkStep(game::simulation::ObjectBase *settler)
     default:
         return;
     }
+}
+
+/* 0x44D940 (thiscall, one argument: the settler; ret 4; the member is void because WorkStep, its only caller, does not read eax).
+   The geologist's report. The steps, as the listing:
+   1. c = the settler's cell (ObjectBase::CellIndex, pure; the original calls it twice); x = c % W and y = c / W (signed).
+      b = the byte of the grid 0x681E0C at (x, y - 1). Its high nibble h gives the base code: 1 -> 0xC2, 2 -> 0xC8, 3 -> 0xC5,
+      4 -> 0xCE, 5 -> 0xCB; any other h gives 0xC1 with no level. The level is (low nibble - 1, or 0 when it is 0) / 5.
+      (The original compares the high nibble with itself before the low nibble is used: that branch is dead.)
+   2. The deco manager 0x682A38 gets 0x40E8D0 (thiscall, five arguments, ret 0x14, not rebuilt) with (x, y - 1, base + level, 0, 1).
+      When the third value is 0xC1 (the default), the function ends here.
+   3. The settler's position is read again: sx (low word) and sy (high word, signed).
+   4. A level of 2: the event sender (CLogic::Current() + 0x24) gets slot 4 with (0, 0x26, sx, sy, 0, 0, 0), thiscall.
+   5. The ring at 0x66E6ED (four bytes an entry: dx at 4i - 1, dy at 4i, control at 4i + 1) runs for i = 1, 2, ... while the
+      control byte of the entry is below 4. A cell (sx + dx, sy + dy) inside the map: its object id is the word of the grid
+      0x6829A4; id 0 counts nothing; an object of kind DecoObject whose type is base .. base + 3 is counted.
+      Bug of the original kept: a cell off the map does not advance the entry (0x44DB22). The same entry is tested again, so the
+      loop never ends while its control byte stays below 4. The volatile read only keeps the compiler from assuming it ends.
+   6. The settler's player must be the local player (0x7D2080), or the function ends.
+   7. count >= 5: the message 0x78F (base 0xC2), 0x790 (0xC5), 0x791 (0xC8), 0x792 (0xCB) or 0x793 (0xCE) goes to the settler's
+      player at (sx, sy). 1 <= count <= 4: ends when field50 already holds base; else field50 = base and the message 0x77F to
+      0x783 goes out in the same order. count 0: nothing. */
+void CGeologistRole::ReportDeposits(game::simulation::ObjectBase *settler)
+{
+    const int32_t width = game::map::Landscape::Get().Size();
+    const int32_t cell = static_cast<int32_t>(settler->CellIndex());
+    const int32_t x = cell % width;
+    const int32_t y = cell / width;
+
+    const uint8_t above = game::map::Landscape::Get().LevelBytes()[width * (y - 1) + x];
+    const uint32_t high = above >> 4;
+    int32_t level = above & 0xF;
+    if (level > 0)
+        --level;
+    level /= 5;
+
+    int32_t base = 0xC1;
+    switch (high) {
+    case 1: base = 0xC2; break;
+    case 2: base = 0xC8; break;
+    case 3: base = 0xC5; break;
+    case 4: base = 0xCE; break;
+    case 5: base = 0xCB; break;
+    default: break;
+    }
+    const int32_t arg = (high >= 1 && high <= 5) ? base + level : 0xC1;
+    ((void (CC_THISCALL *)(void *, int32_t, int32_t, int32_t, int32_t, int32_t))0x0040E8D0)(
+        reinterpret_cast<void *>(0x00682A38u), x, y - 1, arg, 0, 1);
+    if (arg == 0xC1)
+        return;
+
+    const uint32_t packed = *reinterpret_cast<const uint32_t *>(&settler->pos);
+    const int32_t sx = static_cast<int32_t>(packed & 0xFFFFu);
+    const int32_t sy = static_cast<int32_t>(packed) >> 16;
+
+    if (level == 2) {
+        void *sender = *reinterpret_cast<void **>(reinterpret_cast<uint8_t *>(game::simulation::CLogic::Current()) + 0x24);
+        ((void (CC_THISCALL *)(void *, int32_t, int32_t, int32_t, int32_t, int32_t, int32_t, int32_t))VFUNC(sender, 4))(
+            sender, 0, 0x26, sx, sy, 0, 0, 0);
+    }
+
+    int32_t count = 0;
+    const int8_t *ring = reinterpret_cast<const int8_t *>(0x0066E6EDu);
+    if (static_cast<uint8_t>(ring[5]) < 4) {
+        int32_t i = 1;
+        do {
+            const int32_t cx = sx + ring[4 * i - 1];
+            const int32_t cy = sy + ring[4 * i];
+            if (static_cast<uint32_t>(cx) >= static_cast<uint32_t>(width) ||
+                static_cast<uint32_t>(cy) >= static_cast<uint32_t>(width)) {
+                /* bug of the original kept (0x44DB22): no advance, so the same entry is tested again */
+                (void)*static_cast<const volatile int8_t *>(&ring[4 * i + 1]);
+                continue;
+            }
+            const uint16_t id = game::map::Landscape::Get().ObjectStore()[width * cy + cx];
+            if (id != 0) {
+                const game::simulation::ObjectBase *obj = CObjectList::Instance()[id];
+                if (obj->kind == game::simulation::ObjectKind::DecoObject && obj->type >= base && obj->type <= base + 3)
+                    ++count;
+            }
+            ++i;
+        } while (static_cast<uint8_t>(ring[4 * i + 1]) < 4);
+    }
+
+    const uint32_t player = settler->Player();
+    if (static_cast<int32_t>(player) != game::CPlayerManager::LocalPlayer())
+        return;
+
+    int32_t index = -1;
+    switch (base) {
+    case 0xC2: index = 0; break;
+    case 0xC5: index = 1; break;
+    case 0xC8: index = 2; break;
+    case 0xCB: index = 3; break;
+    case 0xCE: index = 4; break;
+    default: break;
+    }
+
+    if (count >= 5) {
+        if (index >= 0)
+            game::CTextMsgHandler::ShowMessageAt(0x78F + index, static_cast<int32_t>(player), sx, sy);
+        return;
+    }
+    if (count == 0)
+        return;
+    if (field50 == base)
+        return;
+    field50 = base;
+    if (index >= 0)
+        game::CTextMsgHandler::ShowMessageAt(0x77F + index, static_cast<int32_t>(player), sx, sy);
 }
 
 /* 0x44D530 (thiscall, one argument: the settler; ret 4). The role's state (byte +4) becomes 0x11, then the settler registers
@@ -716,6 +828,12 @@ CC_THISCALL void S4R_CGeologistRole_WorkStep(game::roles::settlers::CGeologistRo
 CC_THISCALL void S4R_CGeologistRole_LogicStep(game::roles::settlers::CGeologistRole *self, game::simulation::ObjectBase *settler)
 {
     self->LogicStep(settler);
+    S4R_NO_TAIL_JUMP();
+}
+
+CC_THISCALL void S4R_CGeologistRole_ReportDeposits(game::roles::settlers::CGeologistRole *self, game::simulation::ObjectBase *settler)
+{
+    self->ReportDeposits(settler);
     S4R_NO_TAIL_JUMP();
 }
 

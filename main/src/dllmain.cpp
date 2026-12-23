@@ -5023,6 +5023,14 @@ static const hooks::Hook kHooks[] = {
     {0x00440C60, {0x83, 0xEC, 0x10, 0x53, 0x55}, (void *)S4R_CTradingBuildingRole_ServeCartPiles, "game::roles::buildings::CTradingBuildingRole::ServeCartPiles (0x440C60)"},
     {0x0043FC80, {0x83, 0xEC, 0x10, 0x53, 0x55}, (void *)S4R_CTradingBuildingRole_SweepShipTarget, "game::roles::buildings::CTradingBuildingRole::SweepShipTarget (0x43FC80)"},
     {0x00440620, {0x83, 0xEC, 0x14, 0x53, 0x55}, (void *)S4R_CTradingBuildingRole_SweepDonkeyTarget, "game::roles::buildings::CTradingBuildingRole::SweepDonkeyTarget (0x440620)"},
+    {0x0051EE50, {0x53, 0x55, 0x56, 0x8B, 0x74}, (void *)S4R_CTiling_CompactWordPool, "game::map::CTiling::CompactWordPool (0x51EE50)"},
+    {0x00420300, {0x56, 0x8B, 0xF1, 0x8B, 0x0D}, (void *)S4R_CBuilding_ReleaseToRole420300, "game::buildings::CBuilding::ReleaseToRole (0x420300)"},
+    {0x0049D980, {0x56, 0x57, 0x8B, 0x7C, 0x24}, (void *)S4R_CEcoSector_ProducePile49D980, "game::ecosector::CEcoSector::ProducePile (0x49D980)"},
+    {0x0044D940, {0x83, 0xEC, 0x10, 0x53, 0x55}, (void *)S4R_CGeologistRole_ReportDeposits, "game::roles::settlers::CGeologistRole::ReportDeposits (0x44D940)"},
+    {0x0044EAC0, {0x8B, 0x44, 0x24, 0x0C, 0x83}, (void *)S4R_CHJBRole_FindKeyCell, "game::roles::CHJBRole::FindKeyCell (0x44EAC0)"},
+    {0x0045B2D0, {0x53, 0x56, 0x57, 0x8B, 0xF9}, (void *)S4R_CSoldierRole_DestructorBody, "game::roles::settlers::CSoldierRole::DestructorBody (0x45B2D0)"},
+    {0x0045B860, {0x56, 0x8B, 0x74, 0x24, 0x08}, (void *)S4R_CSoldierRole_RoleStep, "game::roles::settlers::CSoldierRole::RoleStep (0x45B860)"},
+    {0x0045BF10, {0x83, 0xEC, 0x2C, 0x8A, 0x44}, (void *)S4R_CSoldierRole_StartGoalPath, "game::roles::settlers::CSoldierRole::StartGoalPath (0x45BF10)"},
 };
 #define HOOK_COUNT (sizeof kHooks / sizeof kHooks[0])
 

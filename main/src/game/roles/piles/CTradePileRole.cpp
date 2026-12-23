@@ -18,6 +18,7 @@
 #include "game/tasks/TaskEntryList.hpp"
 #include "game/map/CellObjectList.hpp"
 #include "game/ecosector/CEcoSectorManager.hpp"
+#include "game/ecosector/CEcoSector.hpp"
 #include "game/script/CGameScriptManager.hpp"
 
 using game::simulation::CObjectList;
@@ -28,8 +29,6 @@ using game::simulation::CObjectList;
 
 #define ORIG_49AB10(s, a, b)  ((void (CC_THISCALL *)(void *, int, unsigned))0x0049AB10)(s, a, b) /* ret 8 */
 #define ORIG_49C6E0(o, a, b)  ((void (CC_THISCALL *)(void *, uint32_t, uint32_t))0x0049C6E0)(o, a, b) /* the sector object's deliver; ret 8 */
-#define ORIG_49D980(o, p)     ((void (CC_THISCALL *)(void *, void *))0x0049D980)(o, p)           /* the sector object's produce; ret 4 */
-#define ORIG_420300(o, a)     ((void (CC_THISCALL *)(void *, uint32_t))0x00420300)(o, a)         /* the building's release; ret 4 */
 #define ORIG_41A320(p, a)     ((uint32_t (CC_THISCALL *)(void *, int))0x0041A320)(p, a)          /* ret 4; returns eax */
 #define ORIG_43C490(o, a)     ((void (CC_THISCALL *)(void *, uint32_t))0x0043C490)(o, a)         /* ret 4 */
 #define ORIG_43B040(o, a)     ((void (CC_THISCALL *)(void *, uint32_t))0x0043B040)(o, a)         /* ret 4 */
@@ -242,7 +241,7 @@ void CTradePileRole::Slot2(game::simulation::CPile *pile, uint32_t value)
     if (s == TRADE_STATE_1 || s == TRADE_STATE_3) {
         game::simulation::ObjectBase *entry = ListEntry(pile->word52);
         uint32_t result = PILE_VT_15(pile);
-        ORIG_420300(entry, result);
+        static_cast<game::simulation::CBuilding *>(entry)->ReleaseToRole(result);
     }
     if (State() == TRADE_STATE_2) {
         game::simulation::ObjectBase *entry = ListEntry(pile->word52);
@@ -313,8 +312,8 @@ void CTradePileRole::Slot10(game::simulation::CPile *pile)
         if (entry != nullptr && static_cast<uint8_t>(entry->kind) == 8 && entry->type != 0x22
             && (EntryFlags(entry) & 0x1000u) != 0
             && static_cast<int32_t>(PILE_VT_GETBYTE21(pile)) - static_cast<int32_t>(pile->byte46) >= 1) {
-            void *target = game::ecosector::CEcoSectorManager::Instance().slots[SectorOfCell(pile->CellIndex())];
-            ORIG_49D980(target, pile);
+            game::ecosector::CEcoSector *target = game::ecosector::CEcoSectorManager::Instance().slots[SectorOfCell(pile->CellIndex())];
+            target->ProducePile(pile);
         }
         pile->RegisterForLogicUpdate(0x1F);
     }

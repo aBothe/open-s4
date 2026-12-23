@@ -8,6 +8,7 @@
 #include "game/simulation/CObjectList.hpp"
 #include "game/roles/IPileRole.hpp"
 #include "game/objects/CPile.hpp"
+#include "game/objects/CBuilding.hpp"
 #include "game/objects/ObjectBase.hpp"
 #include "msvc6_stream.h"
 #include "game/roles/RoleConstants.hpp"
@@ -24,7 +25,6 @@ using game::simulation::CObjectList;
 
 /* original functions still called (their stack cleanup as in the disassembly) */
 #define ORIG_TARGET_DELIVER    ((void (CC_THISCALL *)(void *, unsigned, int))0x0049C6E0)  /* the target object's deliver (thiscall; ret 8) */
-#define ORIG_BUILDING_RELEASE  ((void (CC_THISCALL *)(void *, int))0x00420300)            /* the building's release (thiscall, one arg; ret 4) */
 
 namespace game {
 namespace roles {
@@ -57,7 +57,7 @@ void CDeliverPileRole::ReleaseTarget(game::simulation::CPile *pile, int unused)
     game::simulation::ObjectBase *building = CObjectList::Instance()[id];
     if (building != nullptr && building->kind == game::simulation::ObjectKind::Building) {
         int value = ((int (CC_THISCALL *)(void *))VFUNC(pile, 15))(pile);
-        ORIG_BUILDING_RELEASE(building, value);
+        static_cast<game::simulation::CBuilding *>(building)->ReleaseToRole(static_cast<uint32_t>(value));
     }
 }
 

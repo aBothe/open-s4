@@ -36,6 +36,7 @@
 #include "game/ai/CAIMain.hpp"
 #include "game/CPlayerManager.hpp"
 #include "game/ecosector/CEcoSectorManager.hpp"
+#include "game/script/CGameScriptManager.hpp"
 #include "game/map/Landscape.hpp"
 #include "game/map/CellKind.hpp"
 
@@ -677,6 +678,24 @@ int32_t game::simulation::CBuilding::ReturnGlobal628180()
 int32_t CC_THISCALL S4R_CBuilding_ReturnGlobal628180(game::simulation::CBuilding *self)
 {
     const int32_t result = self->ReturnGlobal628180();
+    S4R_NO_TAIL_JUMP();
+    return result;
+}
+
+/* 0x420300 (thiscall, one argument: the value; ret 4; not virtual). Port of the original; no EH frame. When the script manager's
+   count at +0x4A0 is above zero, FireEvent(0x11, type word, value, 1) runs. The role at +0x58 then gets its virtual slot 17 with
+   the value, and that call's eax is returned (the original's last instruction before ret 4 is that call). */
+uint32_t game::simulation::CBuilding::ReleaseToRole(uint32_t value)
+{
+    game::script::CGameScriptManager *manager = game::script::CGameScriptManager::OfGameRun();
+    if (*reinterpret_cast<int32_t *>(reinterpret_cast<uint8_t *>(manager) + 0x4A0) > 0)
+        manager->FireEvent(0x11, static_cast<int32_t>(type), static_cast<int32_t>(value), 1);
+    return ((uint32_t (CC_THISCALL *)(void *, uint32_t))VFUNC(role, 17))(role, value);
+}
+
+uint32_t CC_THISCALL S4R_CBuilding_ReleaseToRole420300(game::simulation::CBuilding *self, uint32_t value)
+{
+    const uint32_t result = self->ReleaseToRole(value);
     S4R_NO_TAIL_JUMP();
     return result;
 }

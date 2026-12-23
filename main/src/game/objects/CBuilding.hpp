@@ -52,6 +52,12 @@ public:
        meaning is not known (no other reader of 0x628180 in the rebuild; the same shape as CPile's getter of 0x627750). */
     int32_t ReturnGlobal628180();
 
+    /* 0x420300 (thiscall, one argument: the value; ret 4; not virtual): when the script manager's count (+0x4A0) is above zero,
+       FireEvent(0x11, the type word +0x0C, value, 1) runs on the manager. Then the role at +0x58 gets its virtual slot 17 with the
+       value, and the eax of that call is the result (no other store). The name is a guess from the callers' comments ("the
+       building's release"). The rebuilt pile wrappers that call it drop the result (see CBuildingSitePileRole.cpp). */
+    uint32_t ReleaseToRole(uint32_t value);
+
     /* 0x420400 (thiscall, one argument: the flag; ret 4; virtual slot 18): returns 0 when the flag is nonzero, else the word at +0x46 (word46), zero-extended */
     uint16_t ReturnWord46WhenZero(int32_t flag);
 
@@ -242,6 +248,7 @@ void CC_THISCALL S4R_CBuilding_FootprintWalk41FE40(game::simulation::CBuilding *
 void CC_THISCALL S4R_FootprintBlockInit420250(void *block); /* 0x420250 (ret 0): initialises the footprint walk block (vector at +0, x at +4, y at +8) */
 void CC_THISCALL S4R_CBuilding_LogicUpdate(game::simulation::CBuilding *self);
 int32_t CC_THISCALL S4R_CBuilding_ReturnGlobal628180(game::simulation::CBuilding *self);
+uint32_t CC_THISCALL S4R_CBuilding_ReleaseToRole420300(game::simulation::CBuilding *self, uint32_t value); /* 0x420300 (ret 4) */
 uint32_t CC_THISCALL S4R_CBuilding_FootprintCellIndex(game::simulation::CBuilding *self);
 int32_t CC_THISCALL S4R_CBuilding_ReturnWord46WhenZero(game::simulation::CBuilding *self, int32_t flag);
 int32_t CC_THISCALL S4R_CBuilding_CellOfPoint4C(game::simulation::CBuilding *self);

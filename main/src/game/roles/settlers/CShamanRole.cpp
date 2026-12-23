@@ -52,12 +52,10 @@ using game::simulation::ObjectFlags;
 using game::simulation::CObjectList;
 
 /* original functions still called (their stack cleanup as in the disassembly) */
-#define ORIG_45B2D0  ((void (CC_THISCALL *)(void *))0x0045B2D0)   /* ret 0: the second base's destructor body (the original's tail jump) */
 #define ORIG_4B6E50  ((int (CC_CDECL *)(int, int, int, int, int, int))0x004B6E50) /* ret 0, cdecl: six values (kind, tag, x, y, flags, id); not rebuilt */
 #define ORIG_47B780  ((void (CC_THISCALL *)(void *, void *, int, int))0x0047B780) /* ret 0xC: a step of the second base (not rebuilt) */
 
 #define ORIG_45C600  ((void (CC_THISCALL *)(void *, void *, void *))0x0045C600) /* ret 8: CSoldierRole::ConvertEventIntoGoal; by address, the shaman is not a CSoldierRole */
-#define ORIG_45BF10  ((void (CC_THISCALL *)(void *, void *, int, int, int))0x0045BF10) /* ret 0x10: a goal step with a position (not rebuilt) */
 #define ORIG_474440  ((void (CC_THISCALL *)(void *, int, int, int, int, int))0x00474440) /* ret 0x14: fills a cell list of the walk (not rebuilt) */
 
 #define ORIG_454590  ((int (CC_THISCALL *)(void *, int))0x00454590)  /* ret 4: the goal check of the settler by a value; returns the low byte used (not rebuilt) */
@@ -243,7 +241,7 @@ void CShamanRole::GoalEvent(void *object, int *event)
     if (type == 3) {
         const game::map::MapPosition goal(event[3]);
         pos = goal;
-        ORIG_45BF10(this, object, goal.X(), goal.Y(), 4);
+        reinterpret_cast<CSoldierRole *>(this)->StartGoalPath(static_cast<game::simulation::ObjectBase *>(object), goal.X(), goal.Y(), 4);
         S4R_ObjectBase_RegisterForLogicUpdate(reinterpret_cast<game::simulation::ObjectBase *>(object), 1);
         return;
     }
@@ -307,7 +305,7 @@ void CShamanRole::DestructorBody()
 {
     *reinterpret_cast<uintptr_t *>(this) = SHAMAN_VTABLE;
     secondaryVtbl = reinterpret_cast<void *>(SHAMAN_VTABLE_BASE2);
-    ORIG_45B2D0(this);
+    reinterpret_cast<CSoldierRole *>(this)->DestructorBody();
     /* no tail jump here either: the call keeps the body's own return */
     S4R_NO_TAIL_JUMP();
 }
